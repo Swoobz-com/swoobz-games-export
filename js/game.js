@@ -1,0 +1,2218 @@
+/* Maze Runner — GLASS BRIDGE controller + canvas render + input.
+ *
+ * Turn-based Squid-Game glass bridge. You + NPCs (NPCs fill empty seats). Each section,
+ * runners act in a RANDOM order (re-shoved every section so no one keeps a first-mover
+ * edge). On your turn you PIONEER an untouched tile (risk → multiplier) or FOLLOW a proven
+ * tile (safe-ish → almost no reward). Every pick SHOVES the board: bombs rescramble and
+ * ramp up, so later actors have a harder time. Land on a bomb → out. Cash out on your turn,
+ * or reach the GOAL for the max. Payout math lives in MazeMath (fair by construction).
+ *
+ *   idle → [section: for each runner in random order → turn → reveal → shove] → gap → next
+ *   your bomb → crash → ended ;  cash out / reach GOAL → ended (win)
+ */
+(function () {
+  'use strict';
+
+  var M = window.MazeMath, A = window.MazeAudio, R = window.MazeRng;
+  var BUILD = 'build 2026-07-16a';   // bump on ship — printed to console so a stale cache is obvious
+
+  // ---- tuning constants (module-const; RG-C5: never derived from game value) ----
+  var TURN_MS = 6000;       // your decision window
+  var THINK_MIN = 550, THINK_MAX = 1200; // NPC "thinking" before it commits
+  var REVEAL_MS = 440;      // stepping onto the chosen tile
+  var SHOVE_MS = 560;       // the hustle — board reshuffles between picks
+  var CRASH_MS = 950;       // bomb detonation hold
+  var GAP_MS = 480;         // pause between sections
+  var PEEK_MS = 1050;       // section start: tiles face-up, bombs + multiplier shown
+  var SPIN_MS = 850;        // then tiles cover and shuffle (spin) to hide the bombs
+  var START_BALANCE = 100000; // $1,000.00 in cents (demo credits)
+  var MIN_BET = 100, MAX_BET = 50000, BET_STEP = 100;
+  var PLAYER_COLOR = '#38bdf8';
+  // NPCs fill in for absent humans. Roster is big enough to fill an 8-seat pot lobby.
+  var NPCS = [
+    { name: 'Vex', color: '#a78bfa', personality: 'greedy' },
+    { name: 'Kilo', color: '#818cf8', personality: 'balanced' },
+    { name: 'Orla', color: '#f472b6', personality: 'cautious' },
+    { name: 'Dax', color: '#fbbf24', personality: 'greedy' },
+    { name: 'Nyx', color: '#2dd4bf', personality: 'cautious' },
+    { name: 'Rho', color: '#fb7185', personality: 'balanced' },
+    { name: 'Zed', color: '#c084fc', personality: 'greedy' },
+  ];
+
+  // ---- WINNER-TAKES-ALL (pot lobby) ----
+  var OP_CENTS = 100;                 // 1 OP = $1 = 100 cents (stakes shown in OP)
+  var WTA_STAKES_OP = [5, 10, 50, 100, 150, 200]; // preset lobby min-stakes
+  var WTA_FIELD = 6;                  // seats per round (you + fillers); NPCs top it up at T-0
+  var WTA_LOBBY_MS = 30000;           // preset lobbies fire a round every 30s
+  var WTA_CREATE_MS = 120000;         // a created lobby stays open up to 2 min
+  var WTA_SPIN_MS = 2600;             // the who-goes-first pointer spin
+  var WTA_REVEAL_MS = 460;            // pioneer steps onto the panel; the tile flips at the end
+  var WTA_HOLD_MS = 520;              // BEAT: green/red shows with only the pioneer on it
+  var WTA_FOLLOW_MS = 420;            // THEN the rest of the pack crosses onto the safe panel
+  var WTA_SHOVE_MS = 300;             // re-cover between pioneering attempts
+  var WTA_GAP_MS = 360;              // pack steps down to the next section
+  var WTA_TURN_MS = 5000;             // your window to pick a panel
+  var WTA_JOIN_STEP_MS = 2600;        // a new player drifts into the lobby this often
+
+  // ---- state ----
+  var S = {
+    mode: 'solo',         // 'solo' (climb & cash) | 'wta' (winner-takes-all pot)
+    phase: 'idle',        // idle | lobby | spin | turn | reveal | shove | crash | gap | ended
+    result: null,         // win | loss | push
+    balance: START_BALANCE,
+    bet: 100,
+    lobby: null,          // WTA lobby: { stakeCents, countdownMs, seats:[], joined, created, totalMs }
+    wta: null,            // WTA round: { stakeCents, field, potCents, frontier, aliveCount, turnPtr, ff, winner }
+    tSpin: 0,             // who-goes-first pointer timer
+    spinFrom: 0, spinTo: 0, spinPick: 0, // spinner easing (seat angles)
+    round: null,          // { seed, seedHash, rng }
+    runners: [],          // [0] = you
+    order: [],            // runner indices, this section's turn order
+    turnIdx: 0,
+    active: -1,           // runner index acting now
+    leadBase: 0,          // who leads — rotates each section so nobody's always first
+    section: null,        // { index, T, shoveStep, tiles:[state], bombSet:Set }
+    pending: null,        // { runnerIdx, tile, isBomb, isPioneer, factor, freshTotal, bombCount }
+    nextSection: 0,
+    // timers
+    tTurn: 0, tThink: 0, tReveal: 0, tShove: 0, tCrash: 0, tGap: 0, tCashout: 0, tShuffle: 0,
+    tHold: 0, tFollow: 0,
+    tickAcc: 0,
+    cameraDepth: 0,
+    flash: 0,
+    tileFx: null,         // { tile, section, t, dur } reveal pop
+    shakeAmp: 0,          // decaying camera shake on a bomb
+    cashFx: null,         // { name, mult, x, y, color, t, dur } a runner banks + leaves
+    peekBombs: null,      // Set — bomb positions shown face-up during the section peek
+    peekMult: 1,          // pioneer multiplier shown during the peek
+    reshuffled: false,    // have we scrambled the bombs after the peek?
+    banner: null,
+    lastFair: null,
+    roundCount: 0,
+    displayMult: 1,       // eased number roll toward the true cashable multiplier
+  };
+
+  // ---- DOM ----
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $('maze');
+  var ctx = canvas.getContext('2d');
+  var VW = 0, VH = 0, DPR = 1;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // atmospheric backdrop — the pyramid shaft (Higgsfield · Soul Location), drawn behind the
+  // whole descent, dimmed under a glass scrim so the panels stay legible. Guarded so the
+  // headless smoke test (no Image constructor) falls back to the gradient below.
+  function loadImg(src) { if (typeof Image === 'undefined') return null; var im = new Image(); im.src = src; return im; }
+  function imgReady(im) { return !!(im && (im.naturalWidth || im.width)); }
+  var bgImg = loadImg('assets/backdrop-tomb.png');   // torchlit tomb-shaft corridor (Higgsfield)
+  function bgIsReady() { return imgReady(bgImg); }
+
+  // carved-stone tile sprites (Higgsfield) — one per state, so the board reads as a grid of ancient
+  // sealed panels (Rug-or-Riches style): base sealed slab, an emerald-lit "opened" face, and a
+  // cracked molten "trap" face. Fall back to the procedural stone texture when not yet loaded.
+  var tileImg = loadImg('assets/tile-stone.png');    // unknown / sealed
+  var tileSafeImg = loadImg('assets/tile-safe.png'); // proven — seal glows emerald
+  var tileBombImg = loadImg('assets/tile-bomb.png'); // bomb — cracked with molten fissure
+  function tileSpriteFor(state) {
+    if (state === 'proven') return tileSafeImg;
+    if (state === 'bomb' || state === 'bombHint') return tileBombImg;
+    return tileImg;
+  }
+  // cover-fit an image into a dest rect (crop overflow, centred) — used for the tile face
+  function drawImgCover(img, dx, dy, dw, dh, alpha) {
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return;
+    var sc = Math.max(dw / iw, dh / ih), sw = dw / sc, sh = dh / sc;
+    var a0 = ctx.globalAlpha; if (alpha != null) ctx.globalAlpha = alpha;
+    ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, dx, dy, dw, dh);
+    ctx.globalAlpha = a0;
+  }
+  // the tile face: the generated stone sprite for this state when loaded, else procedural fallback
+  function drawTileFace(img, dx, dy, dw, dh, dim) {
+    if (dim == null) dim = 1;
+    if (imgReady(img)) { drawImgCover(img, dx, dy, dw, dh, dim); return; }
+    var tex = stoneTexture();
+    if (tex) { var a = ctx.globalAlpha; ctx.globalAlpha = dim; ctx.drawImage(tex, dx, dy, dw, dh); ctx.globalAlpha = a; }
+    else { ctx.fillStyle = 'rgba(38,46,54,' + dim + ')'; ctx.fillRect(dx, dy, dw, dh); }
+  }
+
+  // =====================================================================
+  //  ROUND / RUNNERS
+  // =====================================================================
+  function you() { return S.runners[0]; }
+
+  function seededShuffle(arr, rng) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function makeRunner(id, name, color, isYou, personality) {
+    return {
+      id: id, name: name, color: color, isYou: !!isYou, personality: personality || 'balanced',
+      alive: true, cashed: false, depth: 0, path: [], diedSection: -1, turnPos: -1,
+      rawMult: 1, cashMult: M.ONE_X_BPS,
+      // per-runner risk temperament — the multiplier they're happy to bank at
+      comfort: personality === 'cautious' ? 2.0 : personality === 'greedy' ? 22.0 : 6.5,
+      rx: null, ry: null, bob: id * 1.7,
+    };
+  }
+
+  function startRun() {
+    if (S.phase !== 'idle' && S.phase !== 'ended') return;
+    if (S.balance < MIN_BET) S.balance += START_BALANCE; // demo top-up
+    if (S.bet > S.balance) S.bet = Math.max(MIN_BET, Math.floor(S.balance / BET_STEP) * BET_STEP);
+    S.balance -= S.bet;
+    var seed = R.makeSeed();
+    S.round = { seed: seed, seedHash: R.fnv1a(seed), rng: R.mulberry32(R.seedToInt(seed)) };
+    // Solo is a 4-runner board (you + 3 NPCs — matches the sketch); the full roster is only
+    // for filling a Winner-Takes-All pot lobby.
+    S.runners = [makeRunner(0, 'You', PLAYER_COLOR, true, 'human')]
+      .concat(NPCS.slice(0, 3).map(function (n, i) { return makeRunner(i + 1, n.name, n.color, false, n.personality); }));
+    S.displayMult = 1;
+    S.cashFx = null;
+    S.result = null;
+    S.banner = null;
+    S.pending = null;
+    S.roundCount++;
+    S.cameraDepth = 0;
+    // who leads rotates each round (round 1 → runner 1 first, round 2 → runner 2, …) so
+    // it's never always you; within a round it rotates again per section.
+    S.leadBase = S.roundCount % S.runners.length;
+    $('banner').hidden = true;
+    clearChat();
+    say(randNpc(-1), CHAT.intro, null, 1);
+    beginSection(0);
+  }
+
+  function tilesFor() { return M.TILES; }
+  function freshTiles() { var a = []; for (var i = 0; i < S.section.tiles.length; i++) if (S.section.tiles[i] === 'unknown') a.push(i); return a; }
+  function provenTiles() { var a = []; for (var i = 0; i < S.section.tiles.length; i++) if (S.section.tiles[i] === 'proven') a.push(i); return a; }
+
+  function armBombs() {
+    var fresh = freshTiles();
+    if (fresh.length === 0) { S.section.bombSet = new Set(); return; }
+    var count = M.bombCountFor(S.section.index, S.section.shoveStep, fresh.length);
+    var shuffled = seededShuffle(fresh, S.round.rng);
+    S.section.bombSet = new Set(shuffled.slice(0, count));
+  }
+
+  function beginSection(s) {
+    var T = M.TILES;
+    S.section = { index: s, T: T, shoveStep: 0, tiles: [], bombSet: new Set() };
+    for (var i = 0; i < T; i++) S.section.tiles.push('unknown');
+
+    // turn order: rotate the lead each section so nobody keeps a first-mover edge
+    var n = S.runners.length;
+    var base = (S.leadBase + s) % n;
+    S.order = [];
+    S.runners.forEach(function (r) { r.turnPos = -1; });
+    for (var k = 0; k < n; k++) {
+      var idx = (base + k) % n;
+      if (S.runners[idx].alive && !S.runners[idx].cashed) { S.runners[idx].turnPos = S.order.length; S.order.push(idx); }
+    }
+    S.turnIdx = 0;
+
+    // arm the bombs shown during the PEEK, then we scramble them when the spin starts
+    armBombs();
+    S.peekBombs = new Set(S.section.bombSet);
+    S.peekMult = M.pioneerFactor(T, S.peekBombs.size);
+    S.reshuffled = false;
+    say(randNpc(-1), S.peekBombs.size >= 3 ? CHAT.peekHi : CHAT.peekLo, { n: S.peekBombs.size }, 0.6);
+    S.phase = 'shuffle';
+    S.tShuffle = PEEK_MS + SPIN_MS;
+    updateHud();
+  }
+
+  function setActive(runnerIdx) {
+    S.active = runnerIdx;
+    S.phase = 'turn';
+    var r = S.runners[runnerIdx];
+    if (r.isYou) { S.tTurn = TURN_MS; S.tickAcc = 0; }
+    else { S.tThink = THINK_MIN + Math.random() * (THINK_MAX - THINK_MIN); }
+    updateHud();
+  }
+
+  // ---- a runner commits to a tile ----
+  function commitPick(runnerIdx, tile) {
+    var r = S.runners[runnerIdx];
+    var isProven = S.section.tiles[tile] === 'proven';
+    var isPioneer = !isProven;
+    var fresh = freshTiles();
+    var bombCount = S.section.bombSet.size;
+    var isBomb, factor;
+    if (isPioneer) {
+      isBomb = S.section.bombSet.has(tile);
+      factor = M.pioneerFactor(fresh.length, bombCount);
+    } else {
+      isBomb = false;   // a proven tile is safe for EVERYONE who follows
+      factor = 1;       // …but they earn nothing — the pioneer already claimed the multiplier
+    }
+    S.pending = { runnerIdx: runnerIdx, tile: tile, isBomb: isBomb, isPioneer: isPioneer,
+      factor: factor, freshTotal: fresh.length, bombCount: bombCount };
+    S.phase = 'reveal';
+    S.tReveal = REVEAL_MS;
+    A.playSelect();
+    updateHud();
+  }
+
+  function applyReveal() {
+    var p = S.pending, r = S.runners[p.runnerIdx];
+    r.path[S.section.index] = p.tile;
+    S.tileFx = { tile: p.tile, section: S.section.index, t: 0, dur: reduceMotion ? 0 : 300 };
+    var _rl = layout(); spawnBurst(tileCX(p.tile, _rl), rowY(S.section.index, _rl), p.isBomb ? 'bomb' : 'safe');
+    if (p.isBomb) {
+      r.alive = false; r.diedSection = S.section.index;
+      S.section.tiles[p.tile] = 'bomb';
+      S.flash = 1; A.playCrash();
+      if (!reduceMotion) S.shakeAmp = r.isYou ? 9 : 5; // your bomb hits harder
+      if (r.isYou) say(randNpc(p.runnerIdx), CHAT.youBomb, null, 0.9);
+      else say(randNpc(p.runnerIdx), CHAT.bomb, { who: r.name }, 0.85);
+      if (r.isYou) { S.phase = 'crash'; S.tCrash = CRASH_MS; updateHud(); return; }
+    } else {
+      r.depth = S.section.index + 1;
+      if (p.isPioneer) S.section.tiles[p.tile] = 'proven';
+      r.rawMult *= p.factor;             // every runner banks their own multiplier
+      A.playStep();
+      if (p.isPioneer && !r.isYou) say(randNpc(p.runnerIdx), CHAT.pioneer, null, 0.25);
+    }
+    S.phase = 'shove'; S.tShove = SHOVE_MS;
+    updateHud();
+  }
+
+  function afterShove() {
+    S.section.shoveStep++;   // a real pick shoves the bridge
+    armBombs();
+    advanceTurn();
+  }
+
+  function advanceTurn() {
+    S.turnIdx++;
+    if (S.turnIdx < S.order.length) { setActive(S.order[S.turnIdx]); return; }
+    sectionComplete();
+  }
+
+  function sectionComplete() {
+    if (!you().alive || you().cashed) return; // your round already ended
+    var next = S.section.index + 1;
+    if (next >= M.SECTIONS) { cashOut(true); return; }
+    S.nextSection = next;
+    S.phase = 'gap'; S.tGap = GAP_MS;
+    updateHud();
+  }
+
+  // an NPC decides to bank and leave the bridge (no pick → no shove)
+  function npcCashOut(r) {
+    r.cashed = true;
+    r.cashMult = M.displayMultBps(r.rawMult);
+    S.cashFx = { name: r.name, mult: r.cashMult, x: r.rx, y: r.ry, color: r.color, t: 0, dur: 950 };
+    A.playCash();
+    say(randNpc(r.id), CHAT.cash, { who: r.name, mult: M.formatX(r.cashMult) }, 0.7);
+    S.phase = 'cashout'; S.tCashout = 620;
+    updateHud();
+  }
+
+  // NPC turn: weigh cashing out vs pushing on, like a real player
+  function npcDecide(r) {
+    var fresh = freshTiles();
+    var bombCount = S.section.bombSet.size;
+    var danger = bombCount / Math.max(1, fresh.length);
+    if (r.depth >= 1) {
+      var mult = M.displayMultBps(r.rawMult) / M.ONE_X_BPS;
+      var satisfied = Math.min(1.5, mult / r.comfort);        // near/over their comfort mult?
+      var cashChance = Math.min(0.9, (0.12 + 0.72 * danger) * satisfied);
+      if (Math.random() < cashChance) return { cash: true };
+    }
+    return { cash: false, tile: npcChoose(r) };
+  }
+
+  function cashOut(reachedGoal) {
+    if (!you().alive) return;
+    var displayBps = M.displayMultBps(you().rawMult);
+    var payout = M.settleCents(S.bet, displayBps);
+    S.balance += payout;
+    A.playWin();
+    if (reachedGoal) say(randNpc(0), CHAT.goal, { who: 'You' }, 1);
+    else say(randNpc(0), CHAT.youCash, { mult: M.formatX(displayBps) }, 0.8);
+    S.banner = { kind: 'win', payout: payout, multBps: displayBps, profit: payout - S.bet,
+      reachedGoal: !!reachedGoal, section: you().depth };
+    endRound('win');
+  }
+
+  function autoStop() {
+    if (you().depth >= 1) { cashOut(false); return; }
+    S.balance += S.bet;
+    S.banner = { kind: 'push', payout: S.bet };
+    endRound('push');
+  }
+
+  function crashEnd() {
+    S.banner = { kind: 'loss', betLost: S.bet, section: S.section.index + 1,
+      reachedMult: M.displayMultBps(you().rawMult) };
+    endRound('loss');
+  }
+
+  function endRound(result) {
+    S.result = result;
+    S.phase = 'ended';
+    S.lastFair = { seed: S.round.seed, hash: S.round.seedHash };
+    showBanner();
+    updateHud();
+  }
+
+  // ---- NPC decision ----
+  function npcChoose(r) {
+    var fresh = freshTiles(), proven = provenTiles();
+    var danger = S.section.bombSet.size / Math.max(1, fresh.length);
+    var wantFollow = false;
+    if (r.personality === 'cautious') wantFollow = proven.length > 0;
+    else if (r.personality === 'balanced') wantFollow = proven.length > 0 && danger > 0.45;
+    else wantFollow = proven.length > 0 && danger > 0.7; // greedy: only follow if truly nasty
+    var pool = (wantFollow && proven.length) ? proven : (fresh.length ? fresh : proven);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // =====================================================================
+  //  WINNER-TAKES-ALL — lobby, spinner, pot round (last runner standing)
+  //  Every seat antes the same stake into one pot. Bombs stay CONSTANT each section
+  //  (no ramp). A spinner picks who pioneers first; the pack crosses together on a safe
+  //  panel; a bomb takes the pioneer out. Play runs until one runner is left — they take
+  //  the pot minus the house edge. Fair by symmetry (uniform spinner ⇒ each seat wins 1/N).
+  // =====================================================================
+  function setMode(m) {
+    if (m !== 'solo' && m !== 'wta') return;
+    if (S.phase !== 'idle' && S.phase !== 'ended' && S.phase !== 'lobby') return; // no switching mid-round
+    S.mode = m;
+    S.section = null; S.wta = null; S.pending = null; S.cashFx = null;
+    S.result = null; S.banner = null; S.runners = [];
+    $('banner').hidden = true;
+    if (m === 'wta') wtaEnterLobby();
+    else { S.phase = 'idle'; clearChat(); }
+    updateModeToggle();
+    updateHud(); updateTimerHud();
+  }
+
+  function wtaEnterLobby() {
+    S.mode = 'wta';
+    S.phase = 'lobby';
+    S.section = null; S.wta = null; S.pending = null; S.result = null; S.banner = null;
+    S.runners = []; S.cameraDepth = 0;
+    $('banner').hidden = true;
+    var op = (S.lobby && S.lobby.stakeOp) || 10;
+    S.lobby = {
+      stakeOp: op, stakeCents: op * OP_CENTS,
+      countdownMs: WTA_LOBBY_MS, totalMs: WTA_LOBBY_MS,
+      joined: false, created: false, seats: [], joinTick: 0,
+    };
+    clearChat();
+    pushChatRaw('table', 'rgba(138,151,169,0.9)', 'winner takes the whole pot · good luck');
+    updateHud(); updateTimerHud();
+  }
+
+  function wtaSetStake(op) {
+    if (!S.lobby || S.phase !== 'lobby') return;
+    S.lobby.stakeOp = op; S.lobby.stakeCents = op * OP_CENTS;
+    updateHud();
+  }
+  function wtaJoinToggle() {
+    var lob = S.lobby; if (!lob || S.phase !== 'lobby') return;
+    if (!lob.joined) {
+      if (S.balance < lob.stakeCents) S.balance += START_BALANCE; // demo top-up
+      lob.joined = true;
+      pushChatRaw('You', PLAYER_COLOR, 'joined the table');
+    } else { lob.joined = false; }
+    updateHud();
+  }
+  function wtaCreateLobby() {
+    var lob = S.lobby; if (!lob || S.phase !== 'lobby') return;
+    lob.created = true; lob.totalMs = WTA_CREATE_MS; lob.countdownMs = WTA_CREATE_MS;
+    if (!lob.joined) wtaJoinToggle();
+    pushChatRaw('You', PLAYER_COLOR, 'opened a lobby · 2:00 to fill');
+    updateHud();
+  }
+  function wtaMaybeAddJoiner() {
+    var lob = S.lobby; if (!lob) return;
+    if (lob.seats.length >= WTA_FIELD - 1) return;
+    if (Math.random() < 0.6) {
+      var used = {}; lob.seats.forEach(function (s) { used[s.name] = 1; });
+      var pool = NPCS.filter(function (n) { return !used[n.name]; });
+      var pick = pool.length ? pool[Math.floor(Math.random() * pool.length)]
+        : { name: 'P' + (lob.seats.length + 2), color: '#94a3b8', personality: 'balanced' };
+      lob.seats.push({ name: pick.name, color: pick.color, personality: pick.personality });
+      pushChatRaw(pick.name, pick.color, 'joined the table');
+    }
+  }
+
+  function updateLobby(dt) {
+    var lob = S.lobby; if (!lob) return;
+    lob.countdownMs -= dt;
+    lob.joinTick += dt;
+    if (lob.joinTick >= WTA_JOIN_STEP_MS) { lob.joinTick -= WTA_JOIN_STEP_MS; wtaMaybeAddJoiner(); }
+    // a created lobby fires early once it's full
+    if (lob.created && lob.joined && lob.seats.length >= WTA_FIELD - 1 && lob.countdownMs > 3000) lob.countdownMs = 3000;
+    updateTimerHud();
+    updateLobbyDom();
+    if (lob.countdownMs <= 0) {
+      if (lob.joined) wtaStartRound();
+      else { lob.countdownMs = lob.totalMs; } // no human in the seat — wait for a join
+    }
+  }
+
+  function wtaStartRound() {
+    if (S.phase !== 'lobby' || !S.lobby) return;   // only fire from a lobby (button is hidden otherwise)
+    var lob = S.lobby;
+    var seats = [{ you: true, name: 'You', color: PLAYER_COLOR, personality: 'human' }]
+      .concat(lob.seats.slice(0, WTA_FIELD - 1));
+    var used = {}; seats.forEach(function (s) { used[s.name] = 1; });
+    var pool = NPCS.filter(function (n) { return !used[n.name]; }), pi = 0;
+    while (seats.length < WTA_FIELD) {
+      var n = pool[pi++] || { name: 'Bot' + seats.length, color: '#94a3b8', personality: 'balanced' };
+      if (used[n.name]) continue; used[n.name] = 1;
+      seats.push({ name: n.name, color: n.color, personality: n.personality });
+    }
+    var stakeCents = lob.stakeCents;
+    if (S.balance < stakeCents) S.balance += START_BALANCE;
+    S.balance -= stakeCents;                     // only YOUR ante is real money
+    var seed = R.makeSeed();
+    S.round = { seed: seed, seedHash: R.fnv1a(seed), rng: R.mulberry32(R.seedToInt(seed)) };
+    S.runners = seats.map(function (st, i) {
+      return makeRunner(i, st.you ? 'You' : st.name, st.you ? PLAYER_COLOR : st.color, st.you, st.personality);
+    });
+    var field = S.runners.length;
+    S.wta = {
+      stakeCents: stakeCents, field: field, potCents: M.wtaPotCents(field, stakeCents),
+      payoutBps: M.wtaPayoutBps(field), frontier: 0, aliveCount: field,
+      turnPtr: 0, ff: false, winner: -1, cleared: {},
+    };
+    S.roundCount++;
+    S.cameraDepth = 0; S.displayMult = 1; S.cashFx = null; S.pending = null;
+    S.banner = null; S.result = null;
+    $('banner').hidden = true;
+    clearChat();
+    say(randNpc(-1), CHAT.wtaIntro, null, 1);
+    wtaBeginSection(0, false);
+    wtaSpinStart();
+    updateHud();
+  }
+
+  function wtaBeginSection(idx, reArm) {
+    var T = M.WTA_TILES;
+    S.section = { index: idx, T: T, shoveStep: 0, tiles: [], bombSet: new Set() };
+    for (var i = 0; i < T; i++) S.section.tiles.push('unknown');
+    wtaArmBombs();
+  }
+  function wtaArmBombs() {
+    var fresh = freshTiles();
+    var count = Math.min(M.WTA_BOMBS, Math.max(0, fresh.length - 1)); // always leave ≥1 safe panel
+    var shuffled = seededShuffle(fresh, S.round.rng);
+    S.section.bombSet = new Set(shuffled.slice(0, count));
+  }
+
+  function wtaSpinStart() {
+    S.phase = 'spin';
+    S.tSpin = WTA_SPIN_MS;
+    S.spinIdx = -1;
+    S.spinPick = Math.floor(S.round.rng() * S.runners.length); // uniform → fair first pioneer
+    updateHud();
+  }
+  function wtaSpinEnd() {
+    S.wta.turnPtr = S.spinPick;
+    var r = S.runners[S.spinPick];
+    say(randNpc(S.spinPick), CHAT.wtaFirst, { who: r.isYou ? 'You' : r.name }, 0.9);
+    wtaSetPioneer(S.spinPick);
+  }
+  function wtaSetPioneer(idx) {
+    S.active = idx; S.phase = 'turn';
+    var r = S.runners[idx];
+    if (r.isYou) { S.tTurn = S.wta.ff ? 700 : WTA_TURN_MS; S.tickAcc = 0; }
+    else { S.tThink = S.wta.ff ? 50 : (THINK_MIN * 0.5 + Math.random() * 350); }
+    updateHud();
+  }
+  function wtaNpcPick() { var f = freshTiles(); return f[Math.floor(Math.random() * f.length)]; }
+  function wtaNextPioneer() {
+    var n = S.runners.length;
+    for (var k = 0; k < n; k++) {
+      S.wta.turnPtr = (S.wta.turnPtr + 1) % n;
+      if (S.runners[S.wta.turnPtr].alive) { wtaSetPioneer(S.wta.turnPtr); return; }
+    }
+  }
+
+  function wtaCommit(idx, tile) {
+    if (S.phase !== 'turn' || idx !== S.active) return;
+    if (S.section.tiles[tile] !== 'unknown') return;
+    var isBomb = S.section.bombSet.has(tile);
+    S.pending = { runnerIdx: idx, tile: tile, isBomb: isBomb, isPioneer: true,
+      factor: 1, freshTotal: freshTiles().length, bombCount: S.section.bombSet.size };
+    S.phase = 'reveal'; S.tReveal = S.wta.ff ? 120 : WTA_REVEAL_MS;
+    A.playSelect();
+    updateHud();
+  }
+
+  function wtaApplyReveal() {
+    var p = S.pending, r = S.runners[p.runnerIdx];
+    r.path[S.section.index] = p.tile;
+    S.tileFx = { tile: p.tile, section: S.section.index, t: 0, dur: reduceMotion ? 0 : 280 };
+    var _wl = layout(); spawnBurst(tileCX(p.tile, _wl), rowY(S.section.index, _wl), p.isBomb ? 'bomb' : 'safe');
+    if (p.isBomb) {
+      r.alive = false; r.diedSection = S.section.index; S.wta.aliveCount--;
+      S.section.tiles[p.tile] = 'bomb';
+      S.flash = 1; A.playCrash();
+      if (!reduceMotion) S.shakeAmp = r.isYou ? 9 : 5;
+      say(randNpc(p.runnerIdx), CHAT.wtaBomb, { who: r.isYou ? 'You' : r.name }, 0.9);
+      if (r.isYou) S.wta.ff = true;                 // you're out → fast-forward to the finish
+      if (r.isYou) { S.phase = 'crash'; S.tCrash = CRASH_MS * 0.55; }
+      else { S.phase = 'shove'; S.tShove = S.wta.ff ? 90 : WTA_SHOVE_MS; }
+    } else {
+      S.section.tiles[p.tile] = 'proven';
+      for (var i = 0; i < S.section.T; i++) if (i !== p.tile && S.section.tiles[i] === 'unknown') S.section.tiles[i] = 'gone';
+      S.wta.cleared[S.section.index] = p.tile;
+      // ONLY the pioneer steps onto the panel now — the pack waits for the reveal beat
+      r.depth = S.section.index + 1; r.path[S.section.index] = p.tile;
+      A.playStep();
+      if (!r.isYou) say(randNpc(p.runnerIdx), CHAT.wtaClear, null, 0.22);
+      S.phase = 'hold'; S.tHold = S.wta.ff ? 130 : WTA_HOLD_MS;
+    }
+    updateHud();
+  }
+
+  // after the reveal beat, the rest of the living pack crosses onto the proven panel together
+  function wtaPackFollow() {
+    var idx = S.section.index, tile = S.wta.cleared[idx];
+    S.runners.forEach(function (rr) { if (rr.alive && rr.depth <= idx) { rr.depth = idx + 1; rr.path[idx] = tile; } });
+    S.wta.frontier = idx + 1;
+    A.playStep();
+    S.phase = 'follow'; S.tFollow = S.wta.ff ? 110 : WTA_FOLLOW_MS;
+    updateHud();
+  }
+
+  function wtaAfterResolve() {
+    if (S.wta.aliveCount <= 1) { wtaWinner(); return; }
+    if (S.section.index > 400) { wtaWinner(); return; } // theoretical safety cap
+    if (S.wta.frontier > S.section.index) wtaBeginSection(S.wta.frontier, false); // pack crossed → next section
+    else wtaBeginSection(S.section.index, true);                                   // bomb held → re-arm same
+    wtaNextPioneer();
+  }
+
+  function wtaWinner() {
+    var w = -1; for (var i = 0; i < S.runners.length; i++) if (S.runners[i].alive) { w = i; break; }
+    S.wta.winner = w;
+    var r = w >= 0 ? S.runners[w] : null;
+    if (r && r.isYou) {
+      var payout = M.settleCents(S.wta.stakeCents, S.wta.payoutBps);
+      S.balance += payout;
+      A.playWin();
+      say(randNpc(w), CHAT.wtaWinOther, { who: 'You' }, 1);
+      S.banner = { kind: 'wtawin', payout: payout, profit: payout - S.wta.stakeCents,
+        potCents: S.wta.potCents, stake: S.wta.stakeCents, multBps: S.wta.payoutBps, field: S.wta.field };
+    } else {
+      say(randNpc(w), CHAT.wtaWinOther, { who: r ? r.name : '—' }, 1);
+      S.banner = { kind: 'wtaloss', winner: r ? r.name : '—', stake: S.wta.stakeCents,
+        potCents: S.wta.potCents, field: S.wta.field,
+        diedSection: (you() && you().diedSection >= 0) ? you().diedSection + 1 : 0 };
+    }
+    S.result = (r && r.isYou) ? 'win' : 'loss';
+    S.phase = 'ended';
+    S.lastFair = { seed: S.round.seed, hash: S.round.seedHash };
+    showBanner();
+    updateHud();
+  }
+
+  function updateWta(dt) {
+    var camTarget = S.wta ? S.wta.frontier : 0;   // follow the pack — keep watching after you're out
+    S.cameraDepth += (camTarget - S.cameraDepth) * Math.min(1, dt / 130);
+    S.flash = Math.max(0, S.flash - dt / 280);
+    S.shakeAmp = Math.max(0, S.shakeAmp - dt / 55);
+    if (S.tileFx) { S.tileFx.t += dt; if (S.tileFx.t >= S.tileFx.dur) S.tileFx = null; }
+    if (S.cashFx) { S.cashFx.t += dt; if (S.cashFx.t >= S.cashFx.dur) S.cashFx = null; }
+    S.runners.forEach(function (r) { r.bob += dt * 0.004; });
+
+    if (S.phase === 'lobby') { updateLobby(dt); return; }
+    if (S.phase === 'spin') {
+      S.tSpin -= dt;
+      var sp = 1 - Math.max(0, S.tSpin) / WTA_SPIN_MS, eased = easeOutCubic(sp);
+      var N = S.runners.length, TOTAL = 3 * N + S.spinPick;
+      var idx = Math.floor(eased * TOTAL) % N;
+      if (idx !== S.spinIdx) { S.spinIdx = idx; A.playTick(); }
+      updateTimerHud();
+      if (S.tSpin <= 0) { S.tSpin = 0; S.spinIdx = S.spinPick; wtaSpinEnd(); }
+    } else if (S.phase === 'turn') {
+      var r = S.runners[S.active];
+      if (r.isYou) {
+        S.tTurn -= dt; S.tickAcc += dt;
+        if (S.tickAcc >= 1000 && S.tTurn > 400) { S.tickAcc -= 1000; A.playTick(); }
+        updateTimerHud();
+        if (S.tTurn <= 0) { S.tTurn = 0; wtaCommit(S.active, wtaNpcPick()); } // time up → auto-pick a panel
+      } else {
+        S.tThink -= dt; if (S.tThink <= 0) wtaCommit(S.active, wtaNpcPick());
+      }
+    } else if (S.phase === 'reveal') { S.tReveal -= dt; if (S.tReveal <= 0) wtaApplyReveal(); }
+    else if (S.phase === 'hold') { S.tHold -= dt; if (S.tHold <= 0) wtaPackFollow(); }
+    else if (S.phase === 'follow') { S.tFollow -= dt; if (S.tFollow <= 0) wtaAfterResolve(); }
+    else if (S.phase === 'shove') { S.tShove -= dt; if (S.tShove <= 0) wtaAfterResolve(); }
+    else if (S.phase === 'gap') { S.tGap -= dt; if (S.tGap <= 0) wtaAfterResolve(); }
+    else if (S.phase === 'crash') { S.tCrash -= dt; if (S.tCrash <= 0) wtaAfterResolve(); }
+  }
+
+  // =====================================================================
+  //  LOOP
+  // =====================================================================
+  function update(dt) {
+    updateFx(dt);   // reveal particles + bloom decay (both modes)
+    if (S.mode === 'wta') { updateWta(dt); return; }
+    var camTarget = you() ? you().depth : 0;
+    S.cameraDepth += (camTarget - S.cameraDepth) * Math.min(1, dt / 130);
+    S.flash = Math.max(0, S.flash - dt / 280);
+    S.shakeAmp = Math.max(0, S.shakeAmp - dt / 55);   // decay camera shake
+    if (S.tileFx) { S.tileFx.t += dt; if (S.tileFx.t >= S.tileFx.dur) S.tileFx = null; }
+    if (S.cashFx) { S.cashFx.t += dt; if (S.cashFx.t >= S.cashFx.dur) S.cashFx = null; }
+    S.runners.forEach(function (r) { r.bob += dt * 0.004; });
+    // ease the displayed multiplier toward the true value (number roll).
+    // Before you've cleared a section there's nothing to cash, so show a flat 1.00x
+    // rather than the RTP-folded 0.97x (which would read as "already losing").
+    var trueMult = (you() && you().depth >= 1) ? M.displayMultBps(you().rawMult) / M.ONE_X_BPS : 1;
+    S.displayMult += (trueMult - S.displayMult) * Math.min(1, dt / 120);
+
+    if (S.phase === 'shuffle') {
+      S.tShuffle -= dt;
+      if (S.tShuffle <= SPIN_MS && !S.reshuffled) { armBombs(); S.reshuffled = true; } // scramble under the covers
+      if (S.tShuffle <= 0) { setActive(S.order[0]); }
+      updateTimerHud();
+    } else if (S.phase === 'turn') {
+      var r = S.runners[S.active];
+      if (r.isYou) {
+        S.tTurn -= dt;
+        S.tickAcc += dt;
+        if (S.tickAcc >= 1000 && S.tTurn > 400) { S.tickAcc -= 1000; A.playTick(); }
+        updateTimerHud();
+        if (S.tTurn <= 0) { S.tTurn = 0; autoStop(); }
+      } else {
+        S.tThink -= dt;
+        if (S.tThink <= 0) {
+          var d = npcDecide(r);
+          if (d.cash) npcCashOut(r); else commitPick(S.active, d.tile);
+        }
+      }
+    } else if (S.phase === 'reveal') {
+      S.tReveal -= dt; if (S.tReveal <= 0) applyReveal();
+    } else if (S.phase === 'shove') {
+      S.tShove -= dt; if (S.tShove <= 0) afterShove();
+    } else if (S.phase === 'cashout') {
+      S.tCashout -= dt; if (S.tCashout <= 0) advanceTurn();
+    } else if (S.phase === 'crash') {
+      S.tCrash -= dt; if (S.tCrash <= 0) crashEnd();
+    } else if (S.phase === 'gap') {
+      S.tGap -= dt; if (S.tGap <= 0) beginSection(S.nextSection);
+    }
+  }
+
+  var lastTs = 0, nowTs = 0;
+  function frame(ts) {
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(64, ts - lastTs); lastTs = ts; // cap so a tab-stall can't teleport motion
+    nowTs = ts;
+    syncSize();
+    update(dt);
+    render();
+    tickMultHud(ts);
+    requestAnimationFrame(frame);
+  }
+
+  // eased multiplier count-up owns the HUD number during a round (updateHud sets it otherwise)
+  function tickMultHud(ts) {
+    if (S.phase === 'idle' || S.phase === 'ended' || S.phase === 'lobby') return;
+    if (S.mode === 'wta') { var f = S.wta ? S.wta.field : WTA_FIELD; $('mult-val').textContent = M.formatX(M.wtaPayoutBps(f)); return; }
+    var mv = S.displayMult;
+    $('mult-val').textContent = (mv >= 100 ? mv.toFixed(0) : mv.toFixed(2)) + 'x';
+  }
+
+  // =====================================================================
+  //  LAYOUT
+  // =====================================================================
+  function layout() {
+    var tiles = S.section ? S.section.T : tilesFor();
+    var labelW = VW < 460 ? 40 : 52;
+    var railW = VW < 460 ? 42 : 50;
+    var railX = VW - railW;
+    var gap = tiles >= 5 ? 8 : 10;
+    var avail = (railX - labelW) - gap * (tiles - 1);
+    var tileW = Math.min(avail / tiles, 100);
+    var totalW = tileW * tiles + gap * (tiles - 1);
+    var startX = labelW + ((railX - labelW) - totalW) / 2;
+    var rowPitch = Math.max(80, Math.min(120, VH * 0.2));
+    var tileH = Math.min(rowPitch * 0.5, 52);
+    var originY = VH * 0.5;
+    return { tiles: tiles, tileW: tileW, tileH: tileH, gap: gap, startX: startX,
+      rowPitch: rowPitch, originY: originY, railX: railX, railW: railW, labelW: labelW };
+  }
+  function rowY(rowIndex, L) { return L.originY + (rowIndex - S.cameraDepth) * L.rowPitch; }
+  function tileX(tileIndex, L) { return L.startX + tileIndex * (L.tileW + L.gap); }
+  function tileCX(tileIndex, L) { return tileX(tileIndex, L) + L.tileW / 2; }
+  function sectionDir(sectionIndex) { return (sectionIndex % 2 === 0) ? 1 : -1; }
+  function easeOutBack(t) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInCubic(t) { return t * t * t; }
+  // visible overshoot pop: 1 → ~1.15 → 1 (reference bar rejects <1.06 as imperceptible)
+  function popBump(u) { if (u <= 0 || u >= 1) return 1; return 1 + 0.15 * Math.sin(Math.PI * u); }
+
+  // =====================================================================
+  //  RENDER
+  // =====================================================================
+  function roundRect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, VW, VH);
+    if (S.mode === 'wta') {
+      if (S.phase === 'lobby' || !S.section) { drawWtaPreview(); return; }
+      renderWtaBoard();
+      return;
+    }
+    if (!S.section && S.phase === 'idle') { drawIdlePreview(); return; }
+    if (!S.section) return;
+    var L = layout();
+    var curSection = S.section.index;
+
+    var shook = S.shakeAmp > 0.1;
+    if (shook) { ctx.save(); ctx.translate((Math.random() - 0.5) * 2 * S.shakeAmp, (Math.random() - 0.5) * 2 * S.shakeAmp); }
+
+    drawBackdrop(L);
+
+    // start gate + all sections + GOAL
+    drawPlatform(L, -1, 'START', null);
+    for (var s = 0; s < M.SECTIONS; s++) {
+      var y = rowY(s, L);
+      if (y < -L.rowPitch * 1.5 || y > VH + L.rowPitch * 1.5) continue;
+      drawSectionRow(L, s, curSection);
+    }
+    drawPlatform(L, M.SECTIONS, 'GOAL', null);
+
+    drawSectionLabels(L);
+    drawRailHint(L);
+    drawTrail(L);
+    if (S.phase === 'shove') drawHustle(L);
+    if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) drawTurnHelpers(L);
+    drawRunners(L);
+    drawParticles();   // ember spray / green bloom on the just-resolved tile
+
+    if (shook) ctx.restore();
+
+    if (S.cashFx) drawCashFx();
+
+    if (S.flash > 0) {
+      ctx.fillStyle = 'rgba(244,63,94,' + (S.flash * 0.32).toFixed(3) + ')';
+      ctx.fillRect(0, 0, VW, VH);
+    }
+  }
+
+  function drawCashFx() {
+    var f = S.cashFx, t = f.t / f.dur;
+    var dy = -42 * easeOutCubic(Math.min(1, t));
+    var alpha = t < 0.12 ? t / 0.12 : (t > 0.62 ? Math.max(0, 1 - (t - 0.62) / 0.38) : 1);
+    var x = f.x, y = f.y + dy;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var label = f.name + ' CASHED ' + M.formatX(f.mult);
+    ctx.font = '700 12px ' + fontSans();
+    var bw = ctx.measureText(label).width + 18, bh = 22;
+    roundRect(x - bw / 2, y - bh / 2, bw, bh, 11);
+    ctx.fillStyle = 'rgba(7,11,17,0.86)'; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(52,211,153,0.75)'; ctx.stroke();
+    ctx.fillStyle = '#34d399'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y);
+    ctx.restore();
+  }
+
+  // Backdrop gradients are static per (viewport / column) — cache them so we don't rebuild three
+  // gradient objects every single frame. Keyed on their inputs; rebuilt only when those change.
+  var _bgGrad = null, _bgKey = '';
+  var _scrimGrad = null, _scrimKey = '';
+  var _vigGrad = null, _vigKey = '';
+  function drawBackdrop(L) {
+    // 1) the pyramid-shaft photo (cover-fit, a whisper of parallax with the descent)
+    if (bgIsReady()) {
+      var iw = bgImg.naturalWidth, ih = bgImg.naturalHeight;
+      var s = Math.max(VW / iw, VH / ih), dw = iw * s, dh = ih * s;
+      var par = Math.min(24, S.cameraDepth * 2.2);   // sinks slightly as you descend
+      ctx.drawImage(bgImg, (VW - dw) / 2, (VH - dh) / 2 - par, dw, dh);
+    } else {
+      var bk = VW + 'x' + VH;
+      if (bk !== _bgKey) {
+        _bgGrad = ctx.createLinearGradient(0, 0, 0, VH);
+        _bgGrad.addColorStop(0, '#0a1016'); _bgGrad.addColorStop(0.5, '#0c1319'); _bgGrad.addColorStop(1, '#0a1418');
+        _bgKey = bk;
+      }
+      ctx.fillStyle = _bgGrad; ctx.fillRect(0, 0, VW, VH);
+    }
+    drawTorchGlow();   // flickering firelight on the sconces (additive, before the scrim)
+    // 2) dark-glass scrim down the play column so the panels read over the art
+    if (L) {
+      var tN = S.section ? S.section.T : tilesFor();
+      var padL = L.startX - 22, padR = tileX(tN - 1, L) + L.tileW + 22;
+      var sk = padL.toFixed(1) + '|' + padR.toFixed(1);
+      if (sk !== _scrimKey) {
+        // deeper, cooler well down the play column so the warm sandstone tiles sit IN a recess
+        // instead of camouflaging against the warm wall (figure-ground) — feathered so it still
+        // belongs to the world rather than reading as a pasted-on panel.
+        _scrimGrad = ctx.createLinearGradient(padL, 0, padR, 0);
+        _scrimGrad.addColorStop(0, 'rgba(5,8,12,0)'); _scrimGrad.addColorStop(0.10, 'rgba(5,8,12,0.34)');
+        _scrimGrad.addColorStop(0.5, 'rgba(5,8,12,0.46)'); _scrimGrad.addColorStop(0.90, 'rgba(5,8,12,0.34)');
+        _scrimGrad.addColorStop(1, 'rgba(5,8,12,0)');
+        _scrimKey = sk;
+      }
+      ctx.fillStyle = _scrimGrad; ctx.fillRect(padL, 0, padR - padL, VH);
+      // carved recess lip — a soft shadow just inside each edge + a hair of warm rim light, so the
+      // column reads as a sunken well the board sits in (helped tile/wall separation without a frame).
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0,0,0,0.30)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padL + 11, 0); ctx.lineTo(padL + 11, VH); ctx.moveTo(padR - 11, 0); ctx.lineTo(padR - 11, VH); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,196,130,0.055)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL + 13, 0); ctx.lineTo(padL + 13, VH); ctx.moveTo(padR - 13, 0); ctx.lineTo(padR - 13, VH); ctx.stroke();
+      ctx.restore();
+    }
+    // 3) vignette for depth (warm-black to sit with the torchlit tomb)
+    var vk = VW + 'x' + VH;
+    if (vk !== _vigKey || !_vigGrad) {
+      _vigGrad = ctx.createRadialGradient(VW / 2, VH * 0.5, VH * 0.30, VW / 2, VH * 0.5, VH * 0.95);
+      _vigGrad.addColorStop(0, 'transparent'); _vigGrad.addColorStop(1, 'rgba(6,3,0,0.44)');
+      _vigKey = vk;
+    }
+    ctx.fillStyle = _vigGrad; ctx.fillRect(0, 0, VW, VH);
+    // 4) warm dust motes drifting in the torchlight (ambient — sits behind the board)
+    drawDust();
+  }
+
+  // ambient dust: a fixed field of warm motes drifting slowly upward, twinkling in the torch glow
+  var DUST = null;
+  function dustField() {
+    if (DUST) return DUST;
+    DUST = []; var seed = 99;
+    var r = function () { seed = (seed * 1664525 + 1013904223) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (var i = 0; i < 44; i++) DUST.push({ x: r(), y: r(), sz: 0.5 + r() * 1.7, sp: 0.15 + r() * 0.5, ph: r() * 6.28 });
+    return DUST;
+  }
+  function drawDust() {
+    if (reduceMotion) return;
+    var arr = dustField(), t = nowTs / 1000;
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,214,150,1)';   // warm torch-dust
+    for (var i = 0; i < arr.length; i++) {
+      var d = arr[i];
+      var yy = ((d.y - t * d.sp * 0.02) % 1 + 1) % 1;
+      var px = (d.x + Math.sin(t * 0.3 + d.ph) * 0.015) * VW, py = yy * VH;
+      var tw = 0.35 + 0.35 * Math.sin(t * 1.4 + d.ph);
+      ctx.globalAlpha = 0.10 + 0.16 * tw;
+      ctx.beginPath(); ctx.arc(px, py, d.sz, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // torch flicker — soft additive warm glows at the two wall sconces, breathing like firelight.
+  // Gradients are cached (viewport-keyed); only the per-frame alpha is modulated, so it's cheap.
+  var _torchL = null, _torchR = null, _torchKey = '';
+  function torchGrads() {
+    var k = VW + 'x' + VH; if (k === _torchKey && _torchL) return;
+    var r = VH * 0.55;
+    _torchL = ctx.createRadialGradient(VW * 0.29, VH * 0.30, 0, VW * 0.29, VH * 0.30, r);
+    _torchL.addColorStop(0, 'rgba(255,176,88,0.85)'); _torchL.addColorStop(0.45, 'rgba(255,140,60,0.22)'); _torchL.addColorStop(1, 'rgba(255,120,40,0)');
+    _torchR = ctx.createRadialGradient(VW * 0.71, VH * 0.31, 0, VW * 0.71, VH * 0.31, r);
+    _torchR.addColorStop(0, 'rgba(255,176,88,0.85)'); _torchR.addColorStop(0.45, 'rgba(255,140,60,0.22)'); _torchR.addColorStop(1, 'rgba(255,120,40,0)');
+    _torchKey = k;
+  }
+  function flicker(t, seed) { return 0.6 + 0.24 * Math.sin(t * 11 + seed) + 0.10 * Math.sin(t * 19 + seed * 1.7) + 0.06 * Math.sin(t * 31 + seed * 2.3); }
+  function drawTorchGlow() {
+    if (!bgIsReady()) return;
+    torchGrads();
+    var t = nowTs / 1000;
+    var fL = reduceMotion ? 0.6 : Math.max(0, flicker(t, 0));
+    var fR = reduceMotion ? 0.6 : Math.max(0, flicker(t, 2.4));
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.07 * fL; ctx.fillStyle = _torchL; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = 0.07 * fR; ctx.fillStyle = _torchR; ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+  }
+
+  // reveal particles: an ember spray when a bomb cracks, rising green sparks + a bloom when a seal holds
+  function spawnBurst(cx, cy, kind) {
+    if (reduceMotion) return;
+    if (!S.particles) S.particles = [];
+    var n = kind === 'bomb' ? 18 : 12;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, sp = kind === 'bomb' ? 40 + Math.random() * 100 : 18 + Math.random() * 46;
+      S.particles.push({
+        x: cx, y: cy, kind: kind,
+        vx: Math.cos(a) * sp * (kind === 'bomb' ? 1 : 0.55),
+        vy: kind === 'bomb' ? Math.sin(a) * sp - 34 : -(28 + Math.random() * 52),
+        life: 0, max: kind === 'bomb' ? 540 + Math.random() * 280 : 640 + Math.random() * 320,
+        sz: kind === 'bomb' ? 1.4 + Math.random() * 2.1 : 1 + Math.random() * 1.7,
+      });
+    }
+    S.bloom = { x: cx, y: cy, t: 0, dur: kind === 'bomb' ? 300 : 440, red: kind === 'bomb' };
+  }
+  function updateFx(dt) {
+    if (S.particles && S.particles.length) {
+      for (var i = S.particles.length - 1; i >= 0; i--) {
+        var p = S.particles[i]; p.life += dt;
+        if (p.life >= p.max) { S.particles.splice(i, 1); continue; }
+        var d = dt / 1000;
+        p.x += p.vx * d; p.y += p.vy * d;
+        p.vy += (p.kind === 'bomb' ? 150 : 42) * d;   // embers fall, sparks drift up
+        p.vx *= (1 - 0.6 * d);
+      }
+    }
+    if (S.bloom) { S.bloom.t += dt; if (S.bloom.t >= S.bloom.dur) S.bloom = null; }
+  }
+  function drawParticles() {
+    if (S.bloom) {
+      var b = S.bloom, bp = b.t / b.dur, col = b.red ? '244,120,60' : '52,211,153', rad = 8 + bp * 42;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - bp) * 0.7;
+      var g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, rad);
+      g.addColorStop(0, 'rgba(' + col + ',0.9)'); g.addColorStop(1, 'rgba(' + col + ',0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    if (!S.particles || !S.particles.length) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < S.particles.length; i++) {
+      var p = S.particles[i], lp = p.life / p.max;
+      ctx.globalAlpha = 1 - lp;
+      ctx.fillStyle = p.kind === 'bomb' ? (lp < 0.5 ? 'rgba(255,200,90,1)' : 'rgba(244,90,60,1)') : 'rgba(110,240,180,1)';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.sz * (1 - 0.4 * lp), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // one section = a row of tiles
+  function drawSectionRow(L, s, curSection) {
+    if (S.phase === 'shuffle' && s === S.section.index) { drawShuffleTiles(L, s); return; }
+    var T = (s === S.section.index) ? S.section.T : M.TILES;
+    for (var i = 0; i < T; i++) drawTile(L, s, i, curSection);
+  }
+
+  // section start: PEEK (face-up bombs + multiplier) → COVER & SPIN (shuffle to hide)
+  function drawShuffleTiles(L, s) {
+    var isPeek = S.tShuffle > SPIN_MS;
+    var T = S.section.T, cy = rowY(s, L);
+    for (var i = 0; i < T; i++) {
+      var x = tileX(i, L), y = cy - L.tileH / 2, w = L.tileW, h = L.tileH, cx = x + w / 2;
+      if (isPeek) {
+        var peekIn = Math.min(1, (PEEK_MS + SPIN_MS - S.tShuffle) / 220); // quick reveal-in
+        var isBomb = S.peekBombs.has(i);
+        ctx.save();
+        ctx.globalAlpha = peekIn;
+        // peek: bomb tiles show the cracked trap face; reward tiles show the sealed slab + emerald wash
+        var pk = isBomb ? tileBombImg : tileImg;
+        ctx.save(); roundRect(x, y, w, h, 9); ctx.clip();
+        drawTileFace(pk, x, y, w, h, 1);
+        if (isBomb) { if (!imgReady(pk)) { ctx.fillStyle = 'rgba(244,63,94,0.24)'; ctx.fillRect(x, y, w, h); } }
+        else { ctx.fillStyle = 'rgba(52,211,153,0.16)'; ctx.fillRect(x, y, w, h); }
+        ctx.restore();
+        if (isBomb) { ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 12; }
+        roundRect(x, y, w, h, 9);
+        ctx.lineWidth = 1.8; ctx.strokeStyle = isBomb ? '#f43f5e' : 'rgba(52,211,153,0.55)'; ctx.stroke();
+        ctx.shadowBlur = 0;
+        if (isBomb) drawBomb(cx, cy);
+        else {
+          ctx.fillStyle = 'rgba(56,189,248,0.95)'; ctx.font = '700 13px ' + fontMono();  // canonical cyan
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('×' + S.peekMult.toFixed(2), cx, cy);
+        }
+        ctx.restore();
+      } else {
+        // smooth carousel spin: the covered panels roll continuously in this section's arrow
+        // direction (S1 →, S2 ←, …) and decelerate to a stop — a reel spin, not a flip.
+        var dir = sectionDir(s);
+        var sp = 1 - Math.max(0, S.tShuffle) / SPIN_MS;        // 0..1
+        var settle = 1 - sp;                                   // 1 → 0
+        var pitch = w + L.gap, rowSpan = T * pitch, STEPS = 6;
+        var travel = dir * pitch * STEPS * easeOutCubic(sp);   // ease-out deceleration to rest
+        var homeLeft = tileX(i, L);
+        var rel = (((homeLeft + travel) - L.startX) % rowSpan + rowSpan) % rowSpan; // wrap = carousel
+        var wcx = L.startX + rel + w / 2;
+        var carousel = Math.sin(Math.PI * (rel + w / 2) / rowSpan); // 0 at wrap seam, 1 at centre
+        var depth = 1 - 0.28 * (1 - carousel) * settle;        // cylinder depth (flattens as it stops)
+        var alpha = 1 - 0.7 * (1 - carousel) * settle;         // fade near the seam (hides the wrap)
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(wcx, cy);
+        ctx.scale(depth, depth);
+        // the covered panels ARE sealed stone tiles, rolling in the shuffle
+        ctx.save(); roundRect(-w / 2, -h / 2, w, h, 9); ctx.clip();
+        drawTileFace(tileImg, -w / 2, -h / 2, w, h, 1);
+        ctx.restore();
+        roundRect(-w / 2, -h / 2, w, h, 9);
+        ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(150,172,190,0.3)'; ctx.stroke();
+        if (!imgReady(tileImg)) drawGlyph(0, 0, Math.min(w, h) * 0.24, i * 7 + 2, null);   // rune only on the procedural fallback
+        ctx.restore();
+      }
+    }
+  }
+
+  // ---- carved-stone tile material (ties the board to the pyramid masonry, Abyss-Line-style) ----
+  // A single stone slab texture is baked ONCE to an offscreen canvas (cool blue-grey grain + a
+  // chiselled top-lit / bottom-shadow bevel), then stretched into each tile. Interactive colour
+  // (cyan/emerald/rose) rides on TOP as lighting, so the palette economy is preserved.
+  var _stoneTex = null, _stoneTried = false;
+  function stoneTexture() {
+    if (_stoneTried) return _stoneTex;
+    _stoneTried = true;
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    var oc = document.createElement('canvas'); oc.width = 220; oc.height = 130;
+    var g = oc.getContext && oc.getContext('2d');
+    if (!g || !g.createLinearGradient) return null;
+    var cw = 220, ch = 130;
+    var base = g.createLinearGradient(0, 0, 0, ch);           // top-lit cool stone
+    base.addColorStop(0, '#39434e'); base.addColorStop(0.5, '#2a333c'); base.addColorStop(1, '#1a2027');
+    g.fillStyle = base; g.fillRect(0, 0, cw, ch);
+    var seed = 20260715;                                       // deterministic grain (no per-frame RNG)
+    function rnd() { seed = (seed * 1664525 + 1013904223) & 0x7fffffff; return seed / 0x7fffffff; }
+    for (var n = 0; n < 300; n++) {
+      var gx = rnd() * cw, gy = rnd() * ch, r = 0.4 + rnd() * 1.6, lite = rnd() > 0.5;
+      g.fillStyle = lite ? 'rgba(140,160,175,' + (0.03 + rnd() * 0.05).toFixed(3) + ')'
+                         : 'rgba(0,0,0,' + (0.05 + rnd() * 0.09).toFixed(3) + ')';
+      g.beginPath(); g.arc(gx, gy, r, 0, Math.PI * 2); g.fill();
+    }
+    g.strokeStyle = 'rgba(0,0,0,0.16)'; g.lineWidth = 1;      // a few hairline cracks
+    for (var c = 0; c < 4; c++) {
+      var sx = rnd() * cw, sy = rnd() * ch; g.beginPath(); g.moveTo(sx, sy);
+      for (var k = 0; k < 4; k++) { sx += (rnd() - 0.5) * 46; sy += (rnd() - 0.5) * 34; g.lineTo(sx, sy); }
+      g.stroke();
+    }
+    var bev = g.createLinearGradient(0, 0, 0, ch);            // chiselled bevel baked in
+    bev.addColorStop(0, 'rgba(160,180,195,0.16)'); bev.addColorStop(0.13, 'rgba(160,180,195,0)');
+    bev.addColorStop(0.85, 'rgba(0,0,0,0)'); bev.addColorStop(1, 'rgba(0,0,0,0.32)');
+    g.fillStyle = bev; g.fillRect(0, 0, cw, ch);
+    _stoneTex = oc; return oc;
+  }
+
+  // an abstract engraved glyph (4 pyramid/maze motifs), carved into the slab or lit when active
+  function glyphPath(cx, cy, sz, idx) {
+    var m = ((idx % 4) + 4) % 4;
+    if (m === 0) {                                            // stacked descending chevrons
+      for (var i = -1; i <= 1; i++) { var yy = cy + i * sz * 0.55; ctx.moveTo(cx - sz, yy - sz * 0.25); ctx.lineTo(cx, yy + sz * 0.2); ctx.lineTo(cx + sz, yy - sz * 0.25); }
+    } else if (m === 1) {                                     // stepped pyramid
+      ctx.moveTo(cx - sz, cy + sz * 0.7); ctx.lineTo(cx - sz * 0.42, cy + sz * 0.7); ctx.lineTo(cx - sz * 0.42, cy + sz * 0.08);
+      ctx.lineTo(cx + sz * 0.42, cy + sz * 0.08); ctx.lineTo(cx + sz * 0.42, cy + sz * 0.7); ctx.lineTo(cx + sz, cy + sz * 0.7);
+      ctx.moveTo(cx - sz * 0.18, cy - sz * 0.55); ctx.lineTo(cx + sz * 0.18, cy - sz * 0.55);
+    } else if (m === 2) {                                     // lens / eye
+      ctx.moveTo(cx - sz, cy); ctx.quadraticCurveTo(cx, cy - sz * 0.72, cx + sz, cy); ctx.quadraticCurveTo(cx, cy + sz * 0.72, cx - sz, cy);
+    } else {                                                  // concentric diamonds
+      ctx.moveTo(cx, cy - sz); ctx.lineTo(cx + sz, cy); ctx.lineTo(cx, cy + sz); ctx.lineTo(cx - sz, cy); ctx.closePath();
+      ctx.moveTo(cx, cy - sz * 0.5); ctx.lineTo(cx + sz * 0.5, cy); ctx.lineTo(cx, cy + sz * 0.5); ctx.lineTo(cx - sz * 0.5, cy); ctx.closePath();
+    }
+  }
+  function drawGlyph(cx, cy, sz, idx, lit) {
+    ctx.save();
+    ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var isEye = (((idx % 4) + 4) % 4) === 2;
+    if (lit) {
+      ctx.strokeStyle = lit; ctx.shadowColor = lit; ctx.shadowBlur = 6;
+      ctx.beginPath(); glyphPath(cx, cy, sz, idx); ctx.stroke();
+      if (isEye) { ctx.fillStyle = lit; ctx.beginPath(); ctx.arc(cx, cy, sz * 0.17, 0, Math.PI * 2); ctx.fill(); }
+    } else {                                                  // incised: dark groove + lower lit lip
+      ctx.strokeStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); glyphPath(cx, cy - 0.6, sz, idx); ctx.stroke();
+      ctx.strokeStyle = 'rgba(150,172,190,0.16)'; ctx.beginPath(); glyphPath(cx, cy + 0.7, sz, idx); ctx.stroke();
+      if (isEye) { ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.arc(cx, cy, sz * 0.17, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+
+  function drawTile(L, s, i, curSection) {
+    var x = tileX(i, L), y = rowY(s, L) - L.tileH / 2, w = L.tileW, h = L.tileH;
+    var state = 'locked';
+    if (s === S.section.index) state = S.section.tiles[i]; // unknown | proven | bomb
+    else if (s < S.section.index) state = 'past';          // already-cleared section
+    // reveal armed bombs of the death section at round end
+    if (S.phase === 'ended' && S.result === 'loss' && s === S.section.index && S.section.bombSet.has(i) && state === 'unknown') state = 'bombHint';
+
+    var stroke, lw = 1.5, glow = 0, wash = null, dim = 1;
+    if (state === 'unknown') { stroke = 'rgba(150,172,190,0.34)'; }
+    else if (state === 'proven') { stroke = 'rgba(52,211,153,0.6)'; wash = 'rgba(52,211,153,0.16)'; }
+    else if (state === 'bomb') { stroke = '#f43f5e'; lw = 2; glow = 14; wash = 'rgba(244,63,94,0.24)'; }
+    else if (state === 'bombHint') { stroke = 'rgba(244,63,94,0.4)'; wash = 'rgba(244,63,94,0.10)'; }
+    else if (state === 'past') { stroke = 'rgba(120,140,155,0.16)'; dim = 0.5; }
+    else { stroke = 'rgba(120,140,155,0.12)'; dim = 0.4; } // locked
+
+    ctx.save();
+    // reveal pop — scale the just-resolved tile about its centre
+    if (S.tileFx && S.tileFx.section === s && S.tileFx.tile === i && S.tileFx.dur > 0) {
+      var sc = popBump(S.tileFx.t / S.tileFx.dur);
+      var pcx = x + w / 2, pcy = y + h / 2;
+      ctx.translate(pcx, pcy); ctx.scale(sc, sc); ctx.translate(-pcx, -pcy);
+    }
+    // carved-stone tile face (state sprite / procedural fallback); sprites carry their own colour so
+    // the wash is only a faint reinforce on the end-of-round bomb hint
+    var sprite = tileSpriteFor(state);
+    ctx.save();
+    roundRect(x, y, w, h, 9); ctx.clip();
+    drawTileFace(sprite, x, y, w, h, dim);
+    // wash: normally only a faint reinforce when the sprite isn't loaded — but ALWAYS pull a revealed
+    // bomb toward rose, so the molten-orange sprite reads as danger/death (matching the rose semantic).
+    if (wash && (!imgReady(sprite) || state === 'bomb' || state === 'bombHint')) { ctx.fillStyle = wash; ctx.fillRect(x, y, w, h); }
+    ctx.restore();
+    // chiselled border
+    if (glow > 0) { ctx.shadowColor = stroke; ctx.shadowBlur = glow; }
+    roundRect(x, y, w, h, 9);
+    ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.restore();
+
+    // procedural glyph only when the sprite (which has its own carved seal) isn't loaded
+    if (!imgReady(tileImg) && state === 'unknown') drawGlyph(x + w / 2, y + h / 2, Math.min(w, h) * 0.26, s * 31 + i, null);
+
+    // "you can tap this NOW" halo — only on YOUR turn, on the tiles you may actually pick
+    // (fresh = pioneer → cyan; proven = follow → emerald). Makes the clickable window unmistakable.
+    var yourTurn = S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou;
+    if (yourTurn && s === S.section.index && (state === 'unknown' || state === 'proven')) {
+      var pulse = reduceMotion ? 0.7 : (0.5 + 0.5 * Math.sin(S.tTurn / 180));  // module-const rate (RG-C5 safe)
+      var ring = state === 'proven' ? '52,211,153' : '56,189,248';
+      ctx.save();
+      roundRect(x - 2.5, y - 2.5, w + 5, h + 5, 11);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(' + ring + ',' + (0.4 + 0.4 * pulse).toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(' + ring + ',0.6)'; ctx.shadowBlur = 5 + 7 * pulse;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    var cx = x + w / 2, cy = y + h / 2;
+    if (state === 'bomb') drawBomb(cx, cy);
+    else if (state === 'bombHint') { ctx.globalAlpha = 0.5; drawBomb(cx, cy); ctx.globalAlpha = 1; }
+    else if (state === 'proven') drawCheck(cx, cy, 0.85);
+
+    // seal-break burst — an expanding ring the instant a tile resolves (emerald safe / rose bomb)
+    if (S.tileFx && S.tileFx.section === s && S.tileFx.tile === i && S.tileFx.dur > 0 && (state === 'proven' || state === 'bomb')) {
+      var bp = Math.min(1, S.tileFx.t / S.tileFx.dur);
+      var bc = state === 'bomb' ? '244,63,94' : '52,211,153';
+      var br = w * 0.16 + bp * w * 0.5;
+      ctx.save();
+      ctx.globalAlpha = (1 - bp) * 0.85;
+      ctx.lineWidth = 2.5 * (1 - bp) + 0.6;
+      ctx.strokeStyle = 'rgba(' + bc + ',1)';
+      ctx.shadowColor = 'rgba(' + bc + ',0.8)'; ctx.shadowBlur = 10 * (1 - bp);
+      ctx.beginPath(); ctx.arc(cx, cy, br, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawBomb(cx, cy) {
+    ctx.save();
+    ctx.fillStyle = '#1b1f27'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cx, cy + 1, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath(); ctx.arc(cx - 2.5, cy - 1.5, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#f9a8b8'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx + 4, cy - 5); ctx.quadraticCurveTo(cx + 9, cy - 9, cx + 7, cy - 12); ctx.stroke();
+    ctx.fillStyle = '#fff0a8';
+    ctx.beginPath(); ctx.arc(cx + 7, cy - 13, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function drawCheck(cx, cy, alpha) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(52,211,153,' + alpha + ')'; ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, cy); ctx.lineTo(cx - 1, cy + 5); ctx.lineTo(cx + 7, cy - 6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPlatform(L, rowIndex, label, sub) {
+    var y = rowY(rowIndex, L);
+    if (y < -60 || y > VH + 60) return;
+    var x = L.startX - 6;
+    var w = tileX((S.section ? S.section.T : tilesFor()) - 1, L) + L.tileW + 6 - x;
+    var h = 26;
+    roundRect(x, y - h / 2, w, h, 8);
+    var isGoal = rowIndex >= M.SECTIONS;
+    ctx.fillStyle = isGoal ? 'rgba(52,211,153,0.12)' : 'rgba(56,189,248,0.08)';
+    ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = isGoal ? 'rgba(52,211,153,0.55)' : 'rgba(56,189,248,0.4)';
+    ctx.stroke();
+    ctx.fillStyle = isGoal ? 'rgba(52,211,153,0.95)' : 'rgba(56,189,248,0.85)';
+    ctx.font = '800 12px ' + fontSans();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + w / 2, y);
+  }
+
+  function drawSectionLabels(L) {
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    for (var s = 0; s < M.SECTIONS; s++) {
+      var y = rowY(s, L);
+      if (y < -20 || y > VH + 20) continue;
+      var active = (s === S.section.index);
+      var done = s < S.section.index;
+      var col = active ? '#38bdf8' : (done ? 'rgba(52,211,153,0.7)' : 'rgba(138,151,169,0.7)');
+      ctx.textAlign = 'left'; ctx.fillStyle = col;
+      ctx.font = '800 13px ' + fontSans();
+      ctx.fillText('S' + (s + 1), 6, y - 6);
+      var dir = sectionDir(s), ax = 8, ay = y + 8, len = L.labelW - 20;
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (dir > 0) { ctx.moveTo(ax, ay); ctx.lineTo(ax + len, ay); ctx.moveTo(ax + len - 4, ay - 4); ctx.lineTo(ax + len, ay); ctx.lineTo(ax + len - 4, ay + 4); }
+      else { ctx.moveTo(ax + len, ay); ctx.lineTo(ax, ay); ctx.moveTo(ax + 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax + 4, ay + 4); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // right-rail danger read-out for the current section
+  function drawRailHint(L) {
+    var y = rowY(S.section.index, L);
+    if (y < -20 || y > VH + 20) return;
+    var fresh = freshTiles().length, bombs = S.section.bombSet.size;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var bx = L.railX + L.railW / 2;
+    ctx.fillStyle = 'rgba(244,63,94,0.9)';
+    ctx.font = '700 11px ' + fontMono();
+    ctx.fillText(bombs + '/' + Math.max(fresh, 1), bx, y - 6);
+    ctx.fillStyle = 'rgba(138,151,169,0.7)';
+    ctx.font = '600 8px ' + fontSans();
+    ctx.fillText('BOMBS', bx, y + 7);
+    ctx.restore();
+  }
+
+  function drawTrail(L) {
+    var p = you();
+    if (!p) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56,189,248,0.32)';
+    ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(tileCX(Math.floor(L.tiles / 2), L), rowY(-1, L));
+    for (var s = 0; s < p.depth; s++) { if (p.path[s] == null) continue; ctx.lineTo(tileCX(p.path[s], L), rowY(s, L)); }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHustle(L) {
+    if (!S.pending && S.phase !== 'shove') return;
+    var s = S.section.index, dir = sectionDir(s);
+    var prog = 1 - Math.max(0, S.tShove / SHOVE_MS);
+    var y0 = rowY(s - 1, L), y1 = rowY(s, L), band = y1 - y0;
+    ctx.save();
+    for (var i = 0; i < 7; i++) {
+      var f = (i / 7 + prog * 1.4) % 1;
+      var sy = y0 + f * band;
+      var alpha = 0.10 * (1 - Math.abs(prog - 0.5) * 1.6);
+      if (alpha <= 0) continue;
+      var w = 26 + 40 * (1 - f);
+      var sx = dir > 0 ? L.startX + prog * VW * 0.5 + i * 40 : (L.railX - prog * VW * 0.5 - i * 40);
+      ctx.strokeStyle = 'rgba(56,189,248,' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + dir * w, sy); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // on your turn, tag each tile with what it would do
+  function drawTurnHelpers(L) {
+    var s = S.section.index;
+    var y = rowY(s, L);
+    var fresh = freshTiles().length, bombs = S.section.bombSet.size;
+    var pio = M.pioneerFactor(fresh, bombs);
+    // preview the value you'd actually BANK (RTP folded, matching the meter + cash-out button),
+    // not the raw step factor — so the number you tap equals the number you get.
+    var cashX = M.displayMultBps((you() ? you().rawMult : 1) * pio) / M.ONE_X_BPS;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // dark scrim behind the tiny labels so they never wash out over a bright wall / torch / orb
+    ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 3;
+    for (var i = 0; i < S.section.T; i++) {
+      var st = S.section.tiles[i];
+      if (st === 'bomb') continue;
+      var cx = tileCX(i, L), ty = y + L.tileH / 2 + 11;
+      if (st === 'proven') {
+        // "safe" = no risk, "+0" = no reward — the follow trade-off, both halves spelled out
+        ctx.fillStyle = 'rgba(52,211,153,0.9)'; ctx.font = '700 9px ' + fontSans();
+        ctx.fillText('follow · safe · +0', cx, ty);
+      } else {
+        ctx.fillStyle = 'rgba(56,189,248,0.95)'; ctx.font = '700 9px ' + fontSans();
+        ctx.fillText('pioneer · ' + cashX.toFixed(2) + 'x', cx, ty);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---- runner tokens ----
+  // which tile cell a runner's token sits over (col + row) plus its hover above the tile face.
+  function runnerCell(r, idx, L) {
+    var col, forRow, hover;
+    var isActor = (idx === S.active);
+    if (!r.alive) { col = r.path[r.diedSection]; forRow = r.diedSection; hover = 3; }
+    else if (isActor && (S.phase === 'reveal')) { col = S.pending.tile; forRow = S.section.index; hover = -L.tileH * 0.12; }
+    else { forRow = r.depth - 1; col = forRow >= 0 ? r.path[forRow] : null; hover = -L.tileH * 0.55 - 3; }
+    if (col == null) col = Math.floor(L.tiles / 2);
+    return { col: col, forRow: forRow, hover: hover };
+  }
+  function runnerTarget(r, L, idx, total, cell, co) {
+    // WTA fans the WHOLE pack around the shared gate so the spin picker is legible — widest during
+    // the spin, tighter while crossing. SOLO fans only the runners SHARING one tile (followers pile
+    // onto a proven panel) around that tile's centre, so they separate cleanly instead of stacking.
+    var spread;
+    if (S.mode === 'wta') {
+      var frac = (S.phase === 'spin') ? 0.92 : 0.36;
+      var spacing = Math.min(54, (L.tileW * L.tiles * frac) / Math.max(1, total));
+      spread = (idx - (total - 1) / 2) * spacing;
+    } else {
+      var n = co ? co.count : 1, k = co ? co.rank : 0;
+      var sp = n > 1 ? Math.min(22, (L.tileW * 0.7) / n) : 0;
+      spread = (k - (n - 1) / 2) * sp;
+    }
+    return { x: tileCX(cell.col, L) + spread, y: rowY(cell.forRow, L) + cell.hover };
+  }
+
+  function drawRunners(L) {
+    var total = S.runners.length;
+    // group tokens by the tile cell they occupy, so followers piled on ONE proven tile fan apart
+    // and only the lead tags stay — no overlapping name boxes (the SOLO version of the WTA guard).
+    var occ = {};
+    S.runners.forEach(function (r, i) {
+      if (r.cashed) return;
+      var c = runnerCell(r, i, L); r._cell = c;
+      var key = c.forRow + ':' + c.col;
+      (occ[key] = occ[key] || []).push(i);
+    });
+    var order = S.runners.map(function (r, i) { return i; })
+      .sort(function (a, b) { return (S.runners[a].isYou ? 1 : 0) - (S.runners[b].isYou ? 1 : 0); });
+    order.forEach(function (i) {
+      var r = S.runners[i];
+      if (r.cashed) return;   // banked and left the bridge — see the cash float + rail
+      var c = r._cell || runnerCell(r, i, L);
+      var group = occ[c.forRow + ':' + c.col] || [i];
+      var co = { rank: group.indexOf(i), count: group.length };
+      r._co = co;   // drawToken ladders co-located tags vertically so their boxes never overlap
+      var tgt = runnerTarget(r, L, i, total, c, co);
+      if (r.rx == null) { r.rx = tgt.x; r.ry = tgt.y; }
+      var isActor = (i === S.active);
+      var k = (S.phase === 'reveal' && isActor) ? 0.34 : 0.18;
+      r.rx += (tgt.x - r.rx) * k;
+      r.ry += (tgt.y - r.ry) * k;
+      var bobY = r.alive ? Math.sin(r.bob) * 1.8 : 0;
+      // reveal hop for the active actor
+      var hop = 0;
+      if (isActor && S.phase === 'reveal' && r.alive) {
+        var prog = 1 - Math.max(0, S.tReveal / REVEAL_MS);
+        hop = -Math.sin(prog * Math.PI) * 15;
+      }
+      drawToken(r, r.rx, r.ry + bobY + hop, isActor);
+    });
+  }
+
+  function drawToken(r, x, y, isActor) {
+    var rad = r.isYou ? 12 : 8.5;
+    if (S.mode === 'wta') rad = r.isYou ? 14 : 11;   // bigger orbs — easier to tell 6 apart
+    ctx.save();
+    // during the spin, fade the runners who aren't currently under the picker
+    if (S.mode === 'wta' && S.phase === 'spin' && r.id !== S.spinIdx) ctx.globalAlpha = 0.32;
+    if (!r.alive) {
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = 'rgba(120,130,145,0.5)';
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke();
+      ctx.restore(); return;
+    }
+    // active-actor ring
+    if (isActor && (S.phase === 'turn' || S.phase === 'reveal')) {
+      ctx.strokeStyle = r.isYou ? 'rgba(56,189,248,0.7)' : 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, rad + 5 + Math.sin(r.bob * 2) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (r.isYou) { ctx.shadowColor = r.color; ctx.shadowBlur = 16; }
+    var grd = ctx.createRadialGradient(x - rad * 0.3, y - rad * 0.4, 1, x, y, rad);
+    grd.addColorStop(0, lighten(r.color)); grd.addColorStop(1, r.color);
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.stroke();
+    if (r.isYou) {
+      ctx.fillStyle = 'rgba(4,18,26,0.9)';
+      ctx.beginPath(); ctx.arc(x - 3.4, y - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 3.4, y - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    // turn-order tag. Only YOU + the runner currently acting get the full name box; everyone else
+    // gets just the compact ordinal dot — so followers piled on one proven tile never stack their
+    // name boxes into a blur (the rivals rail already lists every name + multiplier).
+    if (r.alive && S.phase !== 'idle' && S.phase !== 'ended' && r.turnPos >= 0) {
+      // the turn number spins during the shuffle, then locks to this runner's slot
+      var num = r.turnPos + 1;
+      if (S.phase === 'shuffle' && S.tShuffle > SPIN_MS * 0.5) {
+        num = ((Math.floor((PEEK_MS + SPIN_MS - S.tShuffle) / 70) + r.id) % Math.max(1, S.order.length)) + 1;
+      }
+      var acted = (S.phase === 'turn' || S.phase === 'reveal' || S.phase === 'shove' || S.phase === 'cashout') && S.turnIdx > r.turnPos;
+      var current = (r.turnPos === S.turnIdx) && S.phase !== 'gap' && S.phase !== 'shuffle';
+      // co-located tags ladder upward (rank × step) so You + the active runner never touch boxes
+      var coStep = (r._co && r._co.count > 1) ? r._co.rank * 18 : 0;
+      if (r.isYou || isActor) {
+        var label = r.name;
+        var badgeR = 8;
+        ctx.font = '700 9px ' + fontSans();
+        var tw = ctx.measureText(label).width;
+        var bw = tw + 16 + badgeR, bh = 15, bx = x - bw / 2, by = y - rad - bh - 5 - coStep;
+        roundRect(bx, by, bw, bh, 5);
+        ctx.fillStyle = r.isYou ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)'; ctx.fill();
+        ctx.lineWidth = current ? 1.6 : 1;
+        ctx.strokeStyle = current ? '#38bdf8' : (r.isYou ? 'rgba(56,189,248,0.6)' : 'rgba(255,255,255,0.14)');
+        ctx.stroke();
+        // ordinal badge
+        var bcx = bx + badgeR + 1, bcy = by + bh / 2;
+        ctx.beginPath(); ctx.arc(bcx, bcy, badgeR - 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = acted ? 'rgba(255,255,255,0.12)' : (r.isYou ? '#38bdf8' : 'rgba(255,255,255,0.5)'); ctx.fill();
+        ctx.fillStyle = acted ? 'rgba(231,238,247,0.4)' : (r.isYou ? '#04121a' : '#0b111a');
+        ctx.font = '800 9px ' + fontMono(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(num), bcx, bcy + 0.5);
+        // name
+        ctx.fillStyle = acted ? 'rgba(231,238,247,0.4)' : (r.isYou ? '#7dd3fc' : 'rgba(231,238,247,0.75)');
+        ctx.font = '700 9px ' + fontSans(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(label, bcx + badgeR, by + bh / 2 + 0.5);
+        // connector stem
+        ctx.strokeStyle = r.isYou ? 'rgba(56,189,248,0.4)' : 'rgba(255,255,255,0.12)';
+        ctx.beginPath(); ctx.moveTo(x, by + bh); ctx.lineTo(x, y - rad - 1); ctx.stroke();
+      } else {
+        // compact ordinal dot (no name box) — keeps turn order readable without the overlap
+        var dr = 8, dcx = x, dcy = y - rad - dr - 3 - coStep;
+        ctx.beginPath(); ctx.arc(dcx, dcy, dr, 0, Math.PI * 2);
+        ctx.fillStyle = acted ? 'rgba(255,255,255,0.12)' : (current ? 'rgba(56,189,248,0.9)' : 'rgba(255,255,255,0.5)'); ctx.fill();
+        ctx.lineWidth = current ? 1.4 : 1;
+        ctx.strokeStyle = current ? '#38bdf8' : 'rgba(255,255,255,0.2)'; ctx.stroke();
+        ctx.fillStyle = acted ? 'rgba(231,238,247,0.4)' : (current ? '#04121a' : '#0b111a');
+        ctx.font = '800 9px ' + fontMono(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(num), dcx, dcy + 0.5);
+      }
+    }
+    // WTA name tag — only YOU and the active pioneer, so 6 clustered tokens don't overlap
+    // (the rivals rail lists everyone with alive/out status). No turn-order ordinal — order is a live spin.
+    if (S.mode === 'wta' && r.alive && (r.isYou || r.id === S.active) && S.phase !== 'idle' && S.phase !== 'lobby' && S.phase !== 'ended') {
+      var wl = r.name;
+      ctx.font = '700 9px ' + fontSans();
+      var wtw = ctx.measureText(wl).width, wbw = wtw + 12, wbh = 15, wbx = x - wbw / 2, wby = y - rad - wbh - 5;
+      var pion = (r.id === S.active) && (S.phase === 'turn' || S.phase === 'reveal');
+      roundRect(wbx, wby, wbw, wbh, 5);
+      ctx.fillStyle = r.isYou ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)'; ctx.fill();
+      ctx.lineWidth = pion ? 1.6 : 1;
+      ctx.strokeStyle = pion ? '#38bdf8' : (r.isYou ? 'rgba(56,189,248,0.6)' : 'rgba(255,255,255,0.14)');
+      ctx.stroke();
+      ctx.fillStyle = r.isYou ? '#7dd3fc' : 'rgba(231,238,247,0.8)';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(wl, x, wby + wbh / 2 + 0.5);
+      ctx.strokeStyle = r.isYou ? 'rgba(56,189,248,0.4)' : 'rgba(255,255,255,0.12)';
+      ctx.beginPath(); ctx.moveTo(x, wby + wbh); ctx.lineTo(x, y - rad - 1); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawIdlePreview() {
+    var L = layout();
+    drawBackdrop(L);
+    drawPlatform(L, -1, 'START', null);
+    // faint locked sections
+    for (var s = 0; s < M.SECTIONS; s++) {
+      var y = rowY(s, L);
+      if (y < -L.rowPitch || y > VH + L.rowPitch) continue;
+      var T = tilesFor();
+      for (var i = 0; i < T; i++) {
+        var x = tileX(i, L);
+        roundRect(x, y - L.tileH / 2, L.tileW, L.tileH, 9);
+        ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.stroke();
+      }
+    }
+    drawSectionLabels2(L);
+    drawPlatform(L, M.SECTIONS, 'GOAL', null);
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(231,238,247,0.9)'; ctx.font = '700 15px ' + fontSans();
+    ctx.fillText('Press START RUN to enter the glass bridge', VW / 2, rowY(M.SECTIONS, L) + 46);
+    ctx.fillStyle = 'rgba(138,151,169,0.9)'; ctx.font = '400 12px ' + fontSans();
+    ctx.fillText('Runners take turns · pioneer a fresh tile for reward, or follow a safe one', VW / 2, rowY(M.SECTIONS, L) + 66);
+    ctx.restore();
+  }
+  // labels for idle (no S.section yet)
+  function drawSectionLabels2(L) {
+    ctx.save(); ctx.textBaseline = 'middle';
+    for (var s = 0; s < M.SECTIONS; s++) {
+      var y = rowY(s, L);
+      if (y < -20 || y > VH + 20) continue;
+      ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(138,151,169,0.7)';
+      ctx.font = '800 13px ' + fontSans();
+      ctx.fillText('S' + (s + 1), 6, y - 6);
+      var dir = sectionDir(s), ax = 8, ay = y + 8, len = L.labelW - 20;
+      ctx.strokeStyle = 'rgba(138,151,169,0.7)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (dir > 0) { ctx.moveTo(ax, ay); ctx.lineTo(ax + len, ay); ctx.moveTo(ax + len - 4, ay - 4); ctx.lineTo(ax + len, ay); ctx.lineTo(ax + len - 4, ay + 4); }
+      else { ctx.moveTo(ax + len, ay); ctx.lineTo(ax, ay); ctx.moveTo(ax + 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax + 4, ay + 4); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // =====================================================================
+  //  WINNER-TAKES-ALL RENDER (infinite descent — no fixed goal, just attrition)
+  // =====================================================================
+  function renderWtaBoard() {
+    var L = layout();
+    var shook = S.shakeAmp > 0.1;
+    if (shook) { ctx.save(); ctx.translate((Math.random() - 0.5) * 2 * S.shakeAmp, (Math.random() - 0.5) * 2 * S.shakeAmp); }
+    drawBackdrop(L);
+    drawPlatform(L, -1, 'START', null);
+    var lo = Math.max(0, Math.floor(S.cameraDepth) - 2), hi = Math.floor(S.cameraDepth) + 5;
+    for (var s = lo; s <= hi; s++) {
+      var y = rowY(s, L);
+      if (y < -L.rowPitch * 1.5 || y > VH + L.rowPitch * 1.5) continue;
+      drawWtaSectionRow(L, s);
+    }
+    drawWtaSectionLabels(L, lo, hi);
+    drawTrail(L);
+    if (S.phase === 'shove') drawHustle(L);
+    drawRunners(L);
+    drawParticles();   // ember spray / green bloom on the just-resolved panel
+    if (S.phase === 'spin') drawSpinner(L);
+    if (shook) ctx.restore();
+    if (S.cashFx) drawCashFx();
+    if (S.phase !== 'lobby' && S.phase !== 'ended') drawWtaAliveStrip(L);
+    if (S.flash > 0) { ctx.fillStyle = 'rgba(244,63,94,' + (S.flash * 0.32).toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH); }
+  }
+
+  // Always-visible roster strip pinned to the canvas bottom edge — the rivals rail (which
+  // lists who's alive) is hidden < 720px, so on mobile this is the ONLY place a WTA player can
+  // see who's still in. One dot per seat: alive = bright ring + initial, out = dim + strike.
+  function drawWtaAliveStrip(L) {
+    var rs = S.runners; if (!rs || !rs.length) return;
+    var aliveN = 0; for (var a = 0; a < rs.length; a++) if (rs[a].alive) aliveN++;
+    var dotR = 9, gap = 24, capW = 74;                    // caption + N dots, centred
+    var totalW = capW + rs.length * gap;
+    var x0 = VW / 2 - totalW / 2, cy = VH - 22;
+    ctx.save();
+    // scrim so it stays readable over any tiles behind it
+    roundRect(x0 - 12, cy - 17, totalW + 24, 34, 17);
+    ctx.fillStyle = 'rgba(7,11,17,0.78)'; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.stroke();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left'; ctx.font = '800 12px ' + fontSans();
+    ctx.fillStyle = 'rgba(226,232,240,0.92)';
+    ctx.fillText(aliveN + ' still in', x0, cy + 0.5);
+    var dx = x0 + capW + gap / 2;
+    for (var i = 0; i < rs.length; i++) {
+      var r = rs[i];
+      ctx.beginPath(); ctx.arc(dx, cy, dotR, 0, Math.PI * 2);
+      if (r.alive) {
+        ctx.fillStyle = 'rgba(9,13,18,0.9)'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = r.color; ctx.stroke();
+        ctx.fillStyle = r.color; ctx.textAlign = 'center'; ctx.font = '800 10px ' + fontSans();
+        ctx.fillText(r.isYou ? 'Y' : r.name.charAt(0), dx, cy + 0.5);
+      } else {
+        ctx.fillStyle = 'rgba(138,151,169,0.14)'; ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(138,151,169,0.35)'; ctx.stroke();
+        ctx.strokeStyle = 'rgba(138,151,169,0.5)'; ctx.lineWidth = 1.5;   // strike-through = out
+        ctx.beginPath(); ctx.moveTo(dx - 5, cy - 5); ctx.lineTo(dx + 5, cy + 5); ctx.stroke();
+      }
+      dx += gap;
+    }
+    ctx.restore();
+  }
+
+  function drawWtaSectionRow(L, s) {
+    var T = M.WTA_TILES;
+    if (S.section && s === S.section.index) {
+      for (var i = 0; i < T; i++) drawWtaTile(L, s, i, S.section.tiles[i]);
+    } else if (s < S.wta.frontier) {
+      var pt = S.wta.cleared[s];
+      for (var j = 0; j < T; j++) drawWtaTile(L, s, j, j === pt ? 'proven' : 'gone');
+    } else {
+      for (var k = 0; k < T; k++) drawWtaTile(L, s, k, 'locked');
+    }
+  }
+
+  function drawWtaTile(L, s, i, state) {
+    if (state === 'gone') {
+      // vanished panel — a faint ghost so the collapsed section still reads as a path
+      var gx = tileX(i, L), gy = rowY(s, L) - L.tileH / 2;
+      ctx.save(); ctx.globalAlpha = 0.5;
+      roundRect(gx, gy, L.tileW, L.tileH, 9);
+      ctx.setLineDash([3, 5]); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.stroke();
+      ctx.restore(); return;
+    }
+    var x = tileX(i, L), y = rowY(s, L) - L.tileH / 2, w = L.tileW, h = L.tileH;
+    // reveal armed bomb of the death section at round end
+    if (S.phase === 'ended' && s === S.section.index && S.section.bombSet.has(i) && state === 'unknown') state = 'bombHint';
+    var stroke, lw = 1.5, glow = 0, wash = null, dim = 1;
+    if (state === 'unknown') { stroke = 'rgba(150,172,190,0.34)'; }
+    else if (state === 'proven') { stroke = 'rgba(52,211,153,0.6)'; wash = 'rgba(52,211,153,0.16)'; }
+    else if (state === 'bomb') { stroke = '#f43f5e'; lw = 2; glow = 14; wash = 'rgba(244,63,94,0.24)'; }
+    else if (state === 'bombHint') { stroke = 'rgba(244,63,94,0.4)'; wash = 'rgba(244,63,94,0.10)'; }
+    else { stroke = 'rgba(120,140,155,0.12)'; dim = 0.4; } // locked
+    ctx.save();
+    if (S.tileFx && S.tileFx.section === s && S.tileFx.tile === i && S.tileFx.dur > 0) {
+      var sc = popBump(S.tileFx.t / S.tileFx.dur), pcx = x + w / 2, pcy = y + h / 2;
+      ctx.translate(pcx, pcy); ctx.scale(sc, sc); ctx.translate(-pcx, -pcy);
+    }
+    // carved-stone tile face (state sprite / procedural fallback)
+    var spriteW = tileSpriteFor(state);
+    ctx.save();
+    roundRect(x, y, w, h, 9); ctx.clip();
+    drawTileFace(spriteW, x, y, w, h, dim);
+    if (wash && !imgReady(spriteW)) { ctx.fillStyle = wash; ctx.fillRect(x, y, w, h); }
+    ctx.restore();
+    if (glow > 0) { ctx.shadowColor = stroke; ctx.shadowBlur = glow; }
+    roundRect(x, y, w, h, 9);
+    ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.restore();
+    if (!imgReady(tileImg) && state === 'unknown') drawGlyph(x + w / 2, y + h / 2, Math.min(w, h) * 0.26, s * 31 + i, null);
+    // "you can tap this NOW" halo — only when it's YOUR turn to pioneer this section's panel
+    var yourTurnW = S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou;
+    if (yourTurnW && S.section && s === S.section.index && state === 'unknown') {
+      var pulseW = reduceMotion ? 0.7 : (0.5 + 0.5 * Math.sin(S.tTurn / 180));
+      ctx.save();
+      roundRect(x - 2.5, y - 2.5, w + 5, h + 5, 11);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(56,189,248,' + (0.4 + 0.4 * pulseW).toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(56,189,248,0.6)'; ctx.shadowBlur = 5 + 7 * pulseW;
+      ctx.stroke();
+      ctx.restore();
+    }
+    var cx = x + w / 2, cy = y + h / 2;
+    if (state === 'bomb') drawBomb(cx, cy);
+    else if (state === 'bombHint') { ctx.globalAlpha = 0.5; drawBomb(cx, cy); ctx.globalAlpha = 1; }
+    else if (state === 'proven') drawCheck(cx, cy, 0.85);
+  }
+
+  function drawWtaSectionLabels(L, lo, hi) {
+    ctx.save(); ctx.textBaseline = 'middle';
+    for (var s = lo; s <= hi; s++) {
+      var y = rowY(s, L);
+      if (y < -20 || y > VH + 20) continue;
+      var active = S.section && s === S.section.index;
+      var done = s < S.wta.frontier;
+      var col = active ? '#38bdf8' : (done ? 'rgba(52,211,153,0.7)' : 'rgba(138,151,169,0.6)');
+      ctx.textAlign = 'left'; ctx.fillStyle = col; ctx.font = '800 13px ' + fontSans();
+      ctx.fillText('S' + (s + 1), 6, y - 6);
+      var dir = sectionDir(s), ax = 8, ay = y + 8, len = L.labelW - 20;
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (dir > 0) { ctx.moveTo(ax, ay); ctx.lineTo(ax + len, ay); ctx.moveTo(ax + len - 4, ay - 4); ctx.lineTo(ax + len, ay); ctx.lineTo(ax + len - 4, ay + 4); }
+      else { ctx.moveTo(ax + len, ay); ctx.lineTo(ax, ay); ctx.moveTo(ax + 4, ay - 4); ctx.lineTo(ax, ay); ctx.lineTo(ax + 4, ay + 4); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // the who-goes-first picker: a big glow ring + a NAME label + chevron sits over whichever token
+  // is currently lit; it hops between them and eases to a stop on the chosen runner.
+  function drawSpinner(L) {
+    var idx = S.spinIdx; if (idx < 0 || idx >= S.runners.length) return;
+    var r = S.runners[idx]; if (r.rx == null) return;
+    var sp = 1 - Math.max(0, S.tSpin) / WTA_SPIN_MS;
+    var rad = r.isYou ? 14 : 11;
+    var jitter = Math.sin(sp * 40) * (1 - sp) * 2.5;
+    ctx.save();
+    // big glow ring on the lit token
+    ctx.strokeStyle = r.color; ctx.lineWidth = 3; ctx.shadowColor = r.color; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc(r.rx, r.ry, rad + 9 + (1 - sp) * 4, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    // name label above the token
+    var label = r.isYou ? 'YOU' : r.name.toUpperCase();
+    ctx.font = '800 13px ' + fontSans();
+    var tw = ctx.measureText(label).width, bw = tw + 20, bh = 22;
+    var lx = r.rx, ly = r.ry - rad - 30 + jitter;
+    roundRect(lx - bw / 2, ly - bh / 2, bw, bh, 7);
+    ctx.fillStyle = 'rgba(7,11,17,0.92)'; ctx.fill();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = r.color; ctx.stroke();
+    ctx.fillStyle = r.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, lx, ly + 0.5);
+    // chevron pointing down from the label to the token
+    var py = ly + bh / 2 + 3;
+    ctx.beginPath(); ctx.moveTo(lx - 6, py); ctx.lineTo(lx + 6, py); ctx.lineTo(lx, py + 7); ctx.closePath();
+    ctx.fillStyle = r.color; ctx.fill();
+    ctx.restore();
+  }
+
+  // faint bridge behind the lobby overlay
+  function drawWtaPreview() {
+    var L = layout();
+    drawBackdrop(L);
+    drawPlatform(L, -1, 'START', null);
+    for (var s = 0; s < 7; s++) {
+      var y = rowY(s, L);
+      if (y < -L.rowPitch || y > VH + L.rowPitch) continue;
+      for (var i = 0; i < M.WTA_TILES; i++) {
+        var x = tileX(i, L);
+        roundRect(x, y - L.tileH / 2, L.tileW, L.tileH, 9);
+        ctx.fillStyle = 'rgba(255,255,255,0.02)'; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.stroke();
+      }
+    }
+  }
+
+  // =====================================================================
+  //  HUD (DOM)
+  // =====================================================================
+  function updateHud() {
+    $('balance').textContent = M.formatMoney(S.balance);
+    $('round-count').textContent = String(S.roundCount);
+    $('seed-hash').textContent = (S.round && S.phase !== 'idle' && S.phase !== 'lobby') ? S.round.seedHash : '—';
+    updateModeToggle();
+    // the canvas only accepts tile taps on YOUR turn — reflect that in the cursor so it's obvious when
+    var yourTurnNow = S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou;
+    if (canvas && canvas.style) canvas.style.cursor = yourTurnNow ? 'pointer' : 'default';
+
+    if (S.mode === 'wta') {
+      updateHudWta();
+      updateStatus(); updateActionButton(); updateControlsEnabled();
+      updateRail(); updateLobbyDom();
+      return;
+    }
+    $('bet-val').textContent = M.formatMoney(S.bet);
+    var ml0 = $('hud-mult-label'); if (ml0) ml0.textContent = 'MULTIPLIER';
+
+    var cashBps = (you() && you().depth >= 1) ? M.displayMultBps(you().rawMult) : M.ONE_X_BPS;
+    $('mult-val').textContent = M.formatX(cashBps);
+    if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) {
+      var fresh = freshTiles().length, bombs = S.section.bombSet.size;
+      var pio = M.pioneerFactor(fresh, bombs);
+      var cashX = M.displayMultBps((you() ? you().rawMult : 1) * pio) / M.ONE_X_BPS;
+      $('mult-next').textContent = 'pioneer → ' + cashX.toFixed(2) + 'x  ·  ' + bombs + '/' + fresh + ' bombs';
+    } else if (S.phase === 'idle') {
+      $('mult-next').textContent = 'climbs each panel you pioneer';
+    } else { $('mult-next').textContent = ''; }
+
+    updateStatus();
+    updateActionButton();
+    updateControlsEnabled();
+    updateRail();
+  }
+
+  function updateHudWta() {
+    var field = S.wta ? S.wta.field : WTA_FIELD;
+    var payBps = M.wtaPayoutBps(field);
+    var ml = $('hud-mult-label'); if (ml) ml.textContent = 'IF YOU WIN';   // not a climbing multiplier here — a fixed pot payout
+    $('mult-val').textContent = M.formatX(payBps);
+    if (S.phase === 'lobby') { $('mult-next').textContent = 'winner takes the whole pot'; }
+    // the live "N still in" already sits on the board's alive-strip — here show the pot + concept
+    else if (S.wta) { $('mult-next').textContent = 'pot ' + (S.wta.potCents / OP_CENTS) + ' OP · winner takes all'; }
+    else { $('mult-next').textContent = ''; }
+    if (S.lobby) $('bet-val').textContent = S.lobby.stakeOp + ' OP';
+  }
+
+  function updateLobbyDom() {
+    var show = (S.mode === 'wta' && S.phase === 'lobby');
+    var lob = S.lobby;
+    var box = $('lobby'); if (box) box.hidden = !show;
+    if (!show || !lob) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.stake-chip'), function (c) {
+      c.classList.toggle('is-active', parseInt(c.getAttribute('data-op'), 10) === lob.stakeOp);
+    });
+    var field = WTA_FIELD, win = (M.wtaPayoutBps(field) / M.ONE_X_BPS);
+    $('lobby-pot').innerHTML = 'pot <b>' + (field * lob.stakeOp) + ' OP</b> · winner takes <b>×' + win.toFixed(2) + '</b> (' + Math.round(100 / field) + '% to win)';
+    // seat dots — you (if joined) + joiners + empty
+    var seated = (lob.joined ? 1 : 0) + lob.seats.length;
+    var html = '';
+    for (var i = 0; i < field; i++) {
+      if (lob.joined && i === 0) html += '<span class="seat is-you" title="You">Y</span>';
+      else {
+        var j = i - (lob.joined ? 1 : 0);
+        if (j >= 0 && j < lob.seats.length) html += '<span class="seat is-filled" style="border-color:' + lob.seats[j].color + ';color:' + lob.seats[j].color + '">' + lob.seats[j].name.charAt(0) + '</span>';
+        else html += '<span class="seat is-empty">+</span>';
+      }
+    }
+    $('lobby-seats').innerHTML = html;
+    $('lobby-count-note').textContent = seated + '/' + field + ' seated · NPCs fill the rest at start';
+    var secs = Math.max(0, Math.ceil(lob.countdownMs / 1000));
+    var mm = Math.floor(secs / 60), ss = secs % 60;
+    $('lobby-countdown').textContent = mm + ':' + (ss < 10 ? '0' : '') + ss;
+    var jb = $('lobby-join');
+    jb.textContent = lob.joined ? 'START NOW ▸' : '+ JOIN  (' + lob.stakeOp + ' OP)';
+    jb.classList.toggle('is-joined', lob.joined);
+    $('lobby-create').textContent = lob.created ? 'lobby open · 2:00' : 'create a lobby (2 min)';
+  }
+
+  function updateModeToggle() {
+    var busy = (S.mode === 'wta' && S.phase !== 'lobby' && S.phase !== 'ended') ||
+      (S.mode === 'solo' && S.phase !== 'idle' && S.phase !== 'ended');
+    var ms = $('mode-solo'), mw = $('mode-wta');
+    if (!ms || !mw) return;
+    ms.classList.toggle('is-active', S.mode === 'solo');
+    mw.classList.toggle('is-active', S.mode === 'wta');
+    ms.disabled = busy; mw.disabled = busy;
+  }
+
+  function updateStatus() {
+    var el = $('turn-status');
+    if (S.mode === 'wta') return updateStatusWta(el);
+    if (S.phase === 'idle' || S.phase === 'ended') { el.hidden = true; return; }
+    el.hidden = false;
+    el.classList.remove('is-you', 'pulse');
+    var r = S.runners[S.active];
+    if (S.phase === 'shuffle') {
+      if (S.tShuffle > SPIN_MS) { var nb = S.peekBombs ? S.peekBombs.size : 0; el.textContent = nb + (nb === 1 ? ' bomb' : ' bombs') + ' this section · then they shuffle'; }
+      else { el.textContent = 'shuffling the panels…'; }
+    }
+    else if (S.phase === 'turn' && r && r.isYou) { el.textContent = 'YOUR TURN · pioneer or follow'; el.classList.add('is-you', 'pulse'); }
+    else if (S.phase === 'turn' && r) { el.textContent = r.name + ' is choosing…'; }
+    else if (S.phase === 'reveal') { el.textContent = (S.runners[S.pending.runnerIdx].name) + (S.pending.isBomb ? ' steps out…' : ' steps forward…'); }
+    else if (S.phase === 'shove') { el.textContent = 'the bridge shoves…'; }
+    else if (S.phase === 'cashout' && S.cashFx) { el.textContent = S.cashFx.name + ' banks ' + M.formatX(S.cashFx.mult) + ' and walks'; }
+    else if (S.phase === 'crash') { el.textContent = 'bomb'; }
+    else if (S.phase === 'gap') { el.textContent = 'section cleared · next'; }
+  }
+
+  function updateStatusWta(el) {
+    if (S.phase === 'lobby' || S.phase === 'ended') { el.hidden = true; return; }
+    el.hidden = false; el.classList.remove('is-you', 'pulse');
+    if (S.phase === 'spin') {
+      var pk = S.runners[S.spinIdx];
+      el.textContent = 'spinning for who takes the first risk' + (pk ? ' … ' + (pk.isYou ? 'You' : pk.name) : '…');
+    } else if (S.phase === 'turn') {
+      var r = S.runners[S.active];
+      if (r && r.isYou) { el.textContent = 'YOUR TURN · pick a panel (no cashing out)'; el.classList.add('is-you', 'pulse'); }
+      else { el.textContent = (r ? r.name : '') + ' is crossing…'; }
+    } else if (S.phase === 'reveal') { el.textContent = S.runners[S.pending.runnerIdx].name + ' steps onto a panel…'; }
+    else if (S.phase === 'hold') { el.textContent = 'safe · it holds'; }
+    else if (S.phase === 'follow') { el.textContent = 'the pack crosses…'; }
+    else if (S.phase === 'shove') { el.textContent = 'the bridge resets…'; }
+    else if (S.phase === 'gap') { el.textContent = 'safe · moving on'; }
+    else if (S.phase === 'crash') { el.textContent = 'bomb'; }
+  }
+
+  function updateActionButton() {
+    var btn = $('btn-action');
+    btn.classList.remove('is-cashout');
+    if (S.mode === 'wta') {
+      if (S.phase === 'lobby') { btn.textContent = (S.lobby && S.lobby.joined) ? 'START NOW ▸' : 'JOIN · PICK A STAKE'; btn.disabled = false; }
+      else if (S.phase === 'ended') { btn.textContent = 'BACK TO LOBBY ▸'; btn.disabled = false; }
+      else { btn.textContent = 'WINNER TAKES ALL'; btn.disabled = true; }
+      return;
+    }
+    var canCash = you() && you().alive && you().depth >= 1 &&
+      (S.phase === 'turn' || S.phase === 'shove' || S.phase === 'gap');
+    btn.classList.remove('is-hint');
+    if (S.phase === 'idle' || S.phase === 'ended') { btn.textContent = 'START RUN'; btn.disabled = false; }
+    else if (canCash) {
+      // show the coins you'd bank, not just the multiplier, so the value is legible at any bet
+      var cbps = M.displayMultBps(you().rawMult);
+      btn.textContent = 'CASH OUT  ' + M.formatMoney(M.settleCents(S.bet, cbps)) + '  ·  ' + M.formatX(cbps);
+      btn.classList.add('is-cashout'); btn.disabled = false;
+    }
+    // your turn at depth 0 (nothing banked yet to cash): the live target is the BOARD, so make this
+    // a clear directional hint, not a dead grey button that reads as broken.
+    else if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) { btn.textContent = 'TAP A GLOWING TILE ▲'; btn.classList.add('is-hint'); btn.disabled = true; }
+    else { btn.textContent = '···'; btn.disabled = true; }
+  }
+
+  function updateControlsEnabled() {
+    if (S.mode === 'wta') {   // staking is done in the lobby — the bottom bet controls stay idle
+      ['bet-minus', 'bet-plus'].forEach(function (id) { $(id).disabled = true; });
+      Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) { c.disabled = true; c.style.opacity = 0.35; });
+      return;
+    }
+    var locked = (S.phase !== 'idle' && S.phase !== 'ended');
+    ['bet-minus', 'bet-plus'].forEach(function (id) { $(id).disabled = locked; });
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) { c.disabled = locked; c.style.opacity = locked ? 0.4 : 1; });
+    Array.prototype.forEach.call(document.querySelectorAll('.seg'), function (s) { s.style.pointerEvents = locked ? 'none' : 'auto'; s.style.opacity = locked ? 0.5 : 1; });
+  }
+
+  function updateTimerHud() {
+    var el = $('hud-timer');
+    if (S.mode === 'wta') return updateTimerHudWta(el);
+    if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) {
+      var secs = Math.max(0, S.tTurn / 1000);
+      $('timer-label').textContent = 'YOUR TIMER'; $('timer-val').textContent = secs.toFixed(1);
+      el.classList.toggle('is-urgent', S.tTurn < 2000);
+    } else if (S.phase === 'idle') {
+      $('timer-label').textContent = 'GET READY'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent');
+    } else if (S.phase === 'ended') {
+      $('timer-label').textContent = 'ROUND OVER'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent');
+    } else {
+      $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent');
+    }
+  }
+
+  function updateTimerHudWta(el) {
+    if (S.phase === 'lobby') {
+      var secs = Math.max(0, Math.ceil((S.lobby ? S.lobby.countdownMs : 0) / 1000));
+      var mm = Math.floor(secs / 60), ss = secs % 60;
+      $('timer-label').textContent = 'NEXT ROUND'; $('timer-val').textContent = mm + ':' + (ss < 10 ? '0' : '') + ss;
+      el.classList.remove('is-urgent'); return;
+    }
+    if (S.phase === 'spin') { $('timer-label').textContent = 'WHO FIRST'; $('timer-val').textContent = '···'; el.classList.remove('is-urgent'); return; }
+    if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) {
+      var s2 = Math.max(0, S.tTurn / 1000);
+      $('timer-label').textContent = 'PICK NOW'; $('timer-val').textContent = s2.toFixed(1);
+      el.classList.toggle('is-urgent', S.tTurn < 2000); return;
+    }
+    if (S.phase === 'ended') { $('timer-label').textContent = 'ROUND OVER'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent'); return; }
+    $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent');
+  }
+
+  function updateRail() {
+    var list = $('rail-list');
+    list.innerHTML = '';
+    if (!S.runners.length) return;
+    S.runners.forEach(function (r, i) {
+      var li = document.createElement('li');
+      var isActor = (i === S.active) && (S.phase === 'turn' || S.phase === 'reveal');
+      var isWinner = S.mode === 'wta' && S.phase === 'ended' && S.wta && S.wta.winner === i;
+      li.className = 'rival' + (r.isYou ? ' is-you' : '') +
+        (isWinner ? ' is-cashed' : (r.cashed ? ' is-cashed' : (r.alive ? '' : ' is-out'))) +
+        (isActor ? ' is-actor' : '');
+      var stat;
+      if (S.mode === 'wta') {
+        stat = isWinner ? '🏆 WON' : (r.alive ? 'alive' : 'OUT');
+      } else {
+        var myBps = r.depth >= 1 ? M.displayMultBps(r.rawMult) : M.ONE_X_BPS;
+        if (r.cashed) stat = '✓ ' + M.formatX(r.cashMult);
+        else if (!r.alive) stat = 'OUT';
+        else stat = M.formatX(myBps);   // every live runner shows their multiplier, like the board
+      }
+      li.innerHTML =
+        '<span class="rival-dot" style="background:' + r.color + (r.isYou ? ';box-shadow:0 0 8px ' + r.color : '') + '"></span>' +
+        '<span class="rival-name">' + r.name + '</span>' +
+        '<span class="rival-mult">' + stat + '</span>';
+      list.appendChild(li);
+    });
+  }
+
+  function showBanner() {
+    var b = S.banner, el = $('banner');
+    el.classList.remove('win', 'loss');
+    if (!b) { el.hidden = true; return; }
+    if (b.kind === 'wtawin') {
+      el.classList.add('win');
+      $('banner-kicker').textContent = 'YOU TOOK THE POT';
+      $('banner-amt').textContent = '+' + M.formatMoney(b.profit);
+      $('banner-sub').textContent = 'last one standing · ' + (b.potCents / OP_CENTS) + ' OP pot · ' + M.formatX(b.multBps) + ' on your ' + (b.stake / OP_CENTS) + ' OP';
+      el.hidden = false; return;
+    }
+    if (b.kind === 'wtaloss') {
+      el.classList.add('loss');
+      $('banner-kicker').textContent = 'ELIMINATED';
+      $('banner-amt').textContent = '−' + M.formatMoney(b.stake);
+      $('banner-sub').textContent = (b.diedSection ? 'a bomb caught you in S' + b.diedSection + ' · ' : 'you were knocked out · ') + b.winner + ' took the ' + (b.potCents / OP_CENTS) + ' OP pot';
+      el.hidden = false; return;
+    }
+    if (b.kind === 'win') {
+      el.classList.add('win');
+      $('banner-kicker').textContent = b.reachedGoal ? 'YOU REACHED THE GOAL' : 'YOU BANKED';
+      $('banner-amt').textContent = '+' + M.formatMoney(b.profit);
+      $('banner-sub').textContent = 'bet ' + M.formatMoney(S.bet) + '  ·  ' + M.formatX(b.multBps) + '  ·  paid ' + M.formatMoney(b.payout);
+    } else if (b.kind === 'loss') {
+      el.classList.add('loss');
+      $('banner-kicker').textContent = 'BOMB';
+      $('banner-amt').textContent = '−' + M.formatMoney(b.betLost);
+      $('banner-sub').textContent = 'caught a bomb in section S' + b.section + '  ·  you were at ' + M.formatX(b.reachedMult);
+    } else {
+      $('banner-kicker').textContent = 'STOPPED';
+      $('banner-amt').textContent = '±' + M.formatMoney(0);
+      $('banner-sub').textContent = 'no tile chosen · your bet was returned';
+    }
+    el.hidden = false;
+  }
+
+  // =====================================================================
+  //  FAIRNESS MODAL
+  // =====================================================================
+  function openFair() {
+    var f = S.lastFair;
+    if (!f) return;
+    $('fair-hash').textContent = f.hash;
+    $('fair-seed').textContent = f.seed;
+    $('fair-diff').textContent = M.TILES + ' tiles/section · ' + M.SECTIONS + ' sections';
+    var wrap = $('fair-traps'); wrap.innerHTML = '';
+    var note = document.createElement('div');
+    note.className = 'fair-trap-row';
+    note.style.color = 'rgba(138,151,169,0.9)';
+    note.textContent = 'The seed drives every shuffle: turn order, bomb placement, and each shove. Replay it to re-derive this exact run.';
+    wrap.appendChild(note);
+    $('fair-modal').hidden = false;
+  }
+
+  // =====================================================================
+  //  INPUT
+  // =====================================================================
+  function onCanvasPointer(ev) {
+    if (S.phase !== 'turn') return;
+    var r = S.runners[S.active];
+    if (!r || !r.isYou) return;
+    var rect = canvas.getBoundingClientRect();
+    var px = ev.clientX - rect.left, py = ev.clientY - rect.top;
+    var L = layout();
+    var y = rowY(S.section.index, L), T = S.section.T;
+    // FORGIVING hit-test: a click anywhere in the active row's band snaps to the nearest tile column.
+    // Crucial for FOLLOW — a proven tile has a runner's orb (and name tag) sitting on it, which can
+    // fall just above a tight per-tile box; snapping by column means aiming at an occupied tile still
+    // counts. Band reaches high enough for the orb/tag above and the "follow · safe" label below.
+    if (py < y - L.rowPitch * 0.62 || py > y + L.tileH / 2 + 18) return;
+    var firstCx = tileCX(0, L), step = L.tileW + L.gap;
+    var t = Math.round((Math.max(firstCx, Math.min(tileCX(T - 1, L), px)) - firstCx) / step);
+    t = Math.max(0, Math.min(T - 1, t));
+    var st = S.section.tiles[t];
+    if (S.mode === 'wta') {
+      if (st === 'unknown') wtaCommit(S.active, t);        // WTA: pioneer only (a revealed panel is ignored)
+    } else if (st === 'unknown' || st === 'proven') {
+      commitPick(S.active, t);                             // Solo: pioneer a fresh tile OR follow a proven one
+    }
+    // a revealed bomb column is intentionally ignored (following it would be suicide)
+  }
+
+  function onAction() {
+    if (S.mode === 'wta') {
+      if (S.phase === 'lobby') { if (S.lobby && S.lobby.joined) wtaStartRound(); else wtaJoinToggle(); return; }
+      if (S.phase === 'ended') { wtaEnterLobby(); return; }
+      return;
+    }
+    if (S.phase === 'idle' || S.phase === 'ended') { startRun(); return; }
+    if (you() && you().alive && you().depth >= 1 &&
+      (S.phase === 'turn' || S.phase === 'shove' || S.phase === 'gap')) cashOut(false);
+  }
+
+  function adjustBet(delta) {
+    if (S.phase !== 'idle' && S.phase !== 'ended') return;
+    S.bet = clamp(Math.round((S.bet + delta) / BET_STEP) * BET_STEP, MIN_BET, Math.min(MAX_BET, Math.max(MIN_BET, S.balance)));
+    updateHud();
+  }
+  function setBet(v) {
+    if (S.phase !== 'idle' && S.phase !== 'ended') return;
+    if (v === 'max') v = Math.min(MAX_BET, Math.max(MIN_BET, Math.floor(S.balance / BET_STEP) * BET_STEP));
+    S.bet = clamp(v, MIN_BET, Math.min(MAX_BET, Math.max(MIN_BET, S.balance)));
+    updateHud();
+  }
+
+  // =====================================================================
+  //  TABLE CHAT — NPCs banter and react, like a live room
+  // =====================================================================
+  var CHAT_MAX = 40;
+  var CHAT = {
+    intro: ["who's feeling brave", 'here we go again', 'gl all', "let's run it", 'no bottling it this time', 'my turn to win'],
+    peekHi: ['{n} bombs?? nope', 'oof {n} of em', "that's a lot", 'spicy section', 'yeah im cashing early'],
+    peekLo: ['only {n}? easy', 'looks calm', 'free money', "i'll push this one", 'lil baby section'],
+    pioneer: ['clean', 'nice one', 'ballsy', 'bold', 'gg', 'respect', 'sheesh'],
+    bomb: ['ohhh {who} 💥', 'rip {who}', 'F', 'knew it', 'brutal', '{who} gone', 'told ya'],
+    cash: ['smart {who}', 'paper hands lol', 'take the money', 'wise move', '{who} out at {mult}'],
+    youCash: ['gg wp', 'nice {mult}', 'well played', 'clean exit', 'well timed'],
+    youBomb: ['oof', 'so close', 'gg', 'rough one', 'hah'],
+    goal: ['{who} MADE IT 🏁', 'insane run', 'no wayyy', 'goated'],
+    wtaIntro: ['pot looks juicy', 'last one standing', 'no cashing out here', 'winner takes it all', "let's run it"],
+    wtaFirst: ['{who} crosses first, oof', 'gl {who}', '{who} on point 👀', 'rough draw {who}'],
+    wtaClear: ['clean', 'safe', 'phew', 'nice', 'held'],
+    wtaBomb: ['{who} 💥 gone', 'rip {who}', 'F {who}', '{who} out', 'brutal'],
+    wtaWinOther: ['{who} takes the whole pot', 'gg {who} 🏆', '{who} wins it all', 'pot goes to {who}'],
+  };
+  function chatLine(pool) { return pool[Math.floor(Math.random() * pool.length)]; }
+  function randNpc(exceptIdx) {
+    var pool = [];
+    S.runners.forEach(function (r, i) { if (!r.isYou && r.alive && !r.cashed && i !== exceptIdx) pool.push(i); });
+    if (!pool.length) S.runners.forEach(function (r, i) { if (!r.isYou && i !== exceptIdx) pool.push(i); });
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : -1;
+  }
+  function pushChatRaw(name, color, text) {
+    var list = $('chat-list'); if (!list) return;
+    var li = document.createElement('li');
+    li.className = 'chat-msg';
+    li.innerHTML = '<span class="cn" style="color:' + color + '">' + name + '</span>' + text;
+    list.appendChild(li);
+    while (list.children.length > CHAT_MAX) list.removeChild(list.firstChild);
+    list.scrollTop = list.scrollHeight;
+  }
+  function pushChat(runnerIdx, text) {
+    var r = S.runners[runnerIdx]; if (!r) return;
+    pushChatRaw(r.name, r.color, text);
+  }
+  function say(speakerIdx, pool, subs, chance) {
+    if (speakerIdx < 0) return;
+    if (chance != null && Math.random() > chance) return;
+    var t = chatLine(pool);
+    if (subs) for (var k in subs) t = t.split('{' + k + '}').join(subs[k]);
+    pushChat(speakerIdx, t);
+  }
+  function clearChat() { var l = $('chat-list'); if (l) l.innerHTML = ''; }
+
+  // =====================================================================
+  //  UTIL
+  // =====================================================================
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function fontSans() { return 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; }
+  function fontMono() { return 'ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace'; }
+  function lighten(hex) {
+    var c = hex.replace('#', ''), n = parseInt(c, 16);
+    return 'rgb(' + Math.min(255, ((n >> 16) & 255) + 60) + ',' + Math.min(255, ((n >> 8) & 255) + 60) + ',' + Math.min(255, (n & 255) + 60) + ')';
+  }
+  function syncSize() {
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.round(rect.width), h = Math.round(rect.height);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (w !== VW || h !== VH || dpr !== DPR) {
+      VW = w; VH = h; DPR = dpr;
+      canvas.width = Math.round(VW * DPR); canvas.height = Math.round(VH * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+  }
+
+  // =====================================================================
+  //  WIRE UP
+  // =====================================================================
+  function init() {
+    syncSize();
+    canvas.addEventListener('pointerdown', onCanvasPointer);
+    $('btn-action').addEventListener('click', onAction);
+    $('bet-minus').addEventListener('click', function () { adjustBet(-BET_STEP); });
+    $('bet-plus').addEventListener('click', function () { adjustBet(BET_STEP); });
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
+      c.addEventListener('click', function () { var v = c.getAttribute('data-bet'); setBet(v === 'max' ? 'max' : parseInt(v, 10)); });
+    });
+    $('btn-sound').addEventListener('click', function () {
+      var on = !A.isEnabled(); A.setEnabled(on);
+      this.setAttribute('aria-pressed', on ? 'true' : 'false');
+      this.textContent = on ? '♪' : '♪̸';
+    });
+    $('btn-again').addEventListener('click', function () { $('banner').hidden = true; if (S.mode === 'wta') wtaEnterLobby(); else startRun(); });
+    $('btn-help').addEventListener('click', function () { $('help-modal').hidden = false; });
+    $('help-close').addEventListener('click', function () { $('help-modal').hidden = true; });
+    $('btn-fair').addEventListener('click', openFair);
+    $('fair-close').addEventListener('click', function () { $('fair-modal').hidden = true; });
+    // mode toggle (Solo Climb ↔ Winner Takes All)
+    var msBtn = $('mode-solo'), mwBtn = $('mode-wta');
+    if (msBtn) msBtn.addEventListener('click', function () { setMode('solo'); });
+    if (mwBtn) mwBtn.addEventListener('click', function () { setMode('wta'); });
+    // WTA lobby controls
+    Array.prototype.forEach.call(document.querySelectorAll('.stake-chip'), function (c) {
+      c.addEventListener('click', function () { wtaSetStake(parseInt(c.getAttribute('data-op'), 10)); });
+    });
+    var lj = $('lobby-join'); if (lj) lj.addEventListener('click', function () { if (S.phase !== 'lobby') return; if (S.lobby && S.lobby.joined) wtaStartRound(); else wtaJoinToggle(); });
+    var lc = $('lobby-create'); if (lc) lc.addEventListener('click', wtaCreateLobby);
+    updateModeToggle();
+    [$('help-modal'), $('fair-modal')].forEach(function (m) { m.addEventListener('click', function (ev) { if (ev.target === m) m.hidden = true; }); });
+    window.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { $('help-modal').hidden = true; $('fair-modal').hidden = true; }
+      if (ev.key === ' ' && S.mode === 'solo' && (S.phase === 'idle' || S.phase === 'ended')) { ev.preventDefault(); startRun(); }
+      if ((ev.key === 'c' || ev.key === 'C') && S.mode === 'solo') onAction();
+      var n = parseInt(ev.key, 10);
+      if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou && n >= 1 && n <= S.section.T) {
+        var kst = S.section.tiles[n - 1];
+        if (S.mode === 'wta') { if (kst === 'unknown') wtaCommit(S.active, n - 1); }   // WTA: pioneer only
+        else if (kst === 'unknown' || kst === 'proven') commitPick(S.active, n - 1);   // Solo: pioneer OR follow (never a bomb)
+      }
+    });
+    updateHud();
+    updateTimerHud();
+    try { console.log('Maze Runner ' + BUILD + ' — follow enabled (tap a green ✓ tile to follow)'); } catch (e) {}
+    requestAnimationFrame(frame);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
