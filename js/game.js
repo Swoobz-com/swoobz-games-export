@@ -54,6 +54,13 @@
   var WTA_TURN_MS = 5000;             // your window to pick a panel
   var WTA_JOIN_STEP_MS = 2600;        // a new player drifts into the lobby this often
 
+  // ---- living-descent scene tuning (G1; presentation-only, RG-C5: never derived from game value) ----
+  var CAM_BEAT_MS = 520;              // eased overshoot when a fresh section scrolls into view
+  var TORCH_PULSE_MS = 400;           // one-shot torch-bloom pulse fired on a section advance
+  var DEPTH_COOL_MAX = 0.30;          // deepest-section cool-dark grade overlay alpha (0 at S1)
+  var TORCH_DEPTH_DIM = 0.55;         // torch glow dims by up to this fraction as you descend
+  var EMBER_CAP = 10;                 // hard cap on rising ember motes near the torches
+
   // ---- state ----
   var S = {
     mode: 'solo',         // 'solo' (climb & cash) | 'wta' (winner-takes-all pot)
@@ -79,6 +86,9 @@
     tHold: 0, tFollow: 0,
     tickAcc: 0,
     cameraDepth: 0,
+    camTarget: 0,         // last camera target seen (drives the section-advance beat)
+    camBeat: null,        // { from, to, t, dur } eased overshoot on a section advance
+    torchPulse: 0,        // ms remaining on the one-shot torch-bloom pulse
     flash: 0,
     tileFx: null,         // { tile, section, t, dur } reveal pop
     shakeAmp: 0,          // decaying camera shake on a bomb
@@ -178,7 +188,7 @@
     S.banner = null;
     S.pending = null;
     S.roundCount++;
-    S.cameraDepth = 0;
+    S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0;
     // who leads rotates each round (round 1 → runner 1 first, round 2 → runner 2, …) so
     // it's never always you; within a round it rotates again per section.
     S.leadBase = S.roundCount % S.runners.length;
@@ -399,7 +409,7 @@
     S.mode = 'wta';
     S.phase = 'lobby';
     S.section = null; S.wta = null; S.pending = null; S.result = null; S.banner = null;
-    S.runners = []; S.cameraDepth = 0;
+    S.runners = []; S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0;
     $('banner').hidden = true;
     var op = (S.lobby && S.lobby.stakeOp) || 10;
     S.lobby = {
@@ -488,7 +498,8 @@
       turnPtr: 0, ff: false, winner: -1, cleared: {},
     };
     S.roundCount++;
-    S.cameraDepth = 0; S.displayMult = 1; S.cashFx = null; S.pending = null;
+    S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0;
+    S.displayMult = 1; S.cashFx = null; S.pending = null;
     S.banner = null; S.result = null;
     $('banner').hidden = true;
     clearChat();
@@ -621,8 +632,7 @@
   }
 
   function updateWta(dt) {
-    var camTarget = S.wta ? S.wta.frontier : 0;   // follow the pack — keep watching after you're out
-    S.cameraDepth += (camTarget - S.cameraDepth) * Math.min(1, dt / 130);
+    tweenCamera(dt, S.wta ? S.wta.frontier : 0);   // follow the pack — keep watching after you're out
     S.flash = Math.max(0, S.flash - dt / 280);
     S.shakeAmp = Math.max(0, S.shakeAmp - dt / 55);
     if (S.tileFx) { S.tileFx.t += dt; if (S.tileFx.t >= S.tileFx.dur) S.tileFx = null; }
@@ -662,8 +672,7 @@
   function update(dt) {
     updateFx(dt);   // reveal particles + bloom decay (both modes)
     if (S.mode === 'wta') { updateWta(dt); return; }
-    var camTarget = you() ? you().depth : 0;
-    S.cameraDepth += (camTarget - S.cameraDepth) * Math.min(1, dt / 130);
+    tweenCamera(dt, you() ? you().depth : 0);
     S.flash = Math.max(0, S.flash - dt / 280);
     S.shakeAmp = Math.max(0, S.shakeAmp - dt / 55);   // decay camera shake
     if (S.tileFx) { S.tileFx.t += dt; if (S.tileFx.t >= S.tileFx.dur) S.tileFx = null; }
@@ -757,6 +766,33 @@
   // visible overshoot pop: 1 → ~1.15 → 1 (reference bar rejects <1.06 as imperceptible)
   function popBump(u) { if (u <= 0 || u >= 1) return 1; return 1 + 0.15 * Math.sin(Math.PI * u); }
 
+  // ---- descent depth factor (G1): 0 at the first section, 1 at the deepest ----
+  // Read off the EASED cameraDepth (not the raw section index) so darkening/cooling ramps smoothly
+  // on a section advance with no pop. WTA descends past M.SECTIONS → clamps at 1 (fully deep).
+  function depthFactor() { return Math.max(0, Math.min(1, S.cameraDepth / Math.max(1, M.SECTIONS - 1))); }
+
+  // Camera scroll toward a new depth. A change of target (a section advance) fires an easeOutBack
+  // overshoot beat + a one-shot torch-bloom pulse; otherwise it settles exponentially. reduceMotion
+  // keeps the plain settle (no overshoot, no bloom).
+  function tweenCamera(dt, camTarget) {
+    if (camTarget !== S.camTarget) {
+      if (!reduceMotion) {
+        S.camBeat = { from: S.cameraDepth, to: camTarget, t: 0, dur: CAM_BEAT_MS };
+        if (camTarget > S.camTarget) S.torchPulse = TORCH_PULSE_MS;   // bloom only when descending
+      }
+      S.camTarget = camTarget;
+    }
+    if (S.camBeat) {
+      S.camBeat.t += dt;
+      var u = Math.min(1, S.camBeat.t / S.camBeat.dur);
+      S.cameraDepth = S.camBeat.from + (S.camBeat.to - S.camBeat.from) * easeOutBack(u);
+      if (u >= 1) { S.cameraDepth = S.camBeat.to; S.camBeat = null; }
+    } else {
+      S.cameraDepth += (camTarget - S.cameraDepth) * Math.min(1, dt / 130);
+    }
+    if (S.torchPulse > 0) S.torchPulse = Math.max(0, S.torchPulse - dt);
+  }
+
   // =====================================================================
   //  RENDER
   // =====================================================================
@@ -787,6 +823,7 @@
     if (shook) { ctx.save(); ctx.translate((Math.random() - 0.5) * 2 * S.shakeAmp, (Math.random() - 0.5) * 2 * S.shakeAmp); }
 
     drawBackdrop(L);
+    drawBoardWell(L);   // sink the active row into a darkened stone recess (figure-ground)
 
     // start gate + all sections + GOAL
     drawPlatform(L, -1, 'START', null);
@@ -839,6 +876,7 @@
   var _scrimGrad = null, _scrimKey = '';
   var _vigGrad = null, _vigKey = '';
   function drawBackdrop(L) {
+    var depthT = depthFactor();
     // 1) the pyramid-shaft photo (cover-fit, a whisper of parallax with the descent)
     if (bgIsReady()) {
       var iw = bgImg.naturalWidth, ih = bgImg.naturalHeight;
@@ -854,7 +892,13 @@
       }
       ctx.fillStyle = _bgGrad; ctx.fillRect(0, 0, VW, VH);
     }
-    drawTorchGlow();   // flickering firelight on the sconces (additive, before the scrim)
+    // 1b) FAR parallax plane: a soft top/bottom darkening that drifts SLOWER than the image, so the
+    //     shaft reads as receding depth behind the board (cached gradient, translated each frame).
+    drawParallaxFar();
+    drawTorchGlow(depthT);   // flickering firelight on the sconces (dims with depth; additive, before the scrim)
+    // 1c) NEAR parallax plane: soft column shadows hugging the outer edges that shift slightly FASTER
+    //     than the backdrop as you descend — the corridor walls closing in. Subtle (depth, not a ride).
+    drawParallaxNear(depthT);
     // 2) dark-glass scrim down the play column so the panels read over the art
     if (L) {
       var tN = S.section ? S.section.T : tilesFor();
@@ -880,39 +924,175 @@
       ctx.beginPath(); ctx.moveTo(padL + 13, 0); ctx.lineTo(padL + 13, VH); ctx.moveTo(padR - 13, 0); ctx.lineTo(padR - 13, VH); ctx.stroke();
       ctx.restore();
     }
-    // 3) vignette for depth (warm-black to sit with the torchlit tomb)
-    var vk = VW + 'x' + VH;
+    // 3) vignette for depth (warm-black to sit with the torchlit tomb); deepens with descent.
+    //    Keyed on the depth QUANTIZED to 0.05 so the cache still hits between section advances.
+    var dq = Math.round(depthT / 0.05) * 0.05;
+    var vk = VW + 'x' + VH + '|' + dq.toFixed(2);
     if (vk !== _vigKey || !_vigGrad) {
       _vigGrad = ctx.createRadialGradient(VW / 2, VH * 0.5, VH * 0.30, VW / 2, VH * 0.5, VH * 0.95);
-      _vigGrad.addColorStop(0, 'transparent'); _vigGrad.addColorStop(1, 'rgba(6,3,0,0.44)');
+      _vigGrad.addColorStop(0, 'transparent'); _vigGrad.addColorStop(1, 'rgba(6,3,0,' + (0.44 + 0.22 * dq).toFixed(3) + ')');
       _vigKey = vk;
     }
     ctx.fillStyle = _vigGrad; ctx.fillRect(0, 0, VW, VH);
-    // 4) warm dust motes drifting in the torchlight (ambient — sits behind the board)
-    drawDust();
+    // 3b) cool-dark depth grade: a flat cool overlay whose alpha ramps 0 → ~0.30 with depth, so the
+    //     scene cools and darkens the deeper you go (the board is drawn AFTER this, so it stays lit).
+    if (depthT > 0.001) {
+      ctx.fillStyle = 'rgba(10,16,26,' + (DEPTH_COOL_MAX * depthT).toFixed(3) + ')';
+      ctx.fillRect(0, 0, VW, VH);
+    }
+    // 4) warm dust motes + rising ember motes drifting in the torchlight (density scales with depth)
+    drawDust(depthT);
+    drawEmbers(depthT);
   }
 
-  // ambient dust: a fixed field of warm motes drifting slowly upward, twinkling in the torch glow
+  // ---- FAR parallax plane (G1): a cached top/bottom darkening gradient drifting slower than the
+  // image, painted via a vertical translate so the cache holds (rebuilt only on a viewport change). ----
+  var _farGrad = null, _farKey = '';
+  function drawParallaxFar() {
+    var fk = VH.toFixed(0);
+    if (fk !== _farKey || !_farGrad) {
+      _farGrad = ctx.createLinearGradient(0, 0, 0, VH);
+      _farGrad.addColorStop(0, 'rgba(4,7,12,0.55)'); _farGrad.addColorStop(0.28, 'rgba(4,7,12,0)');
+      _farGrad.addColorStop(0.72, 'rgba(4,7,12,0)'); _farGrad.addColorStop(1, 'rgba(4,7,12,0.55)');
+      _farKey = fk;
+    }
+    var slow = reduceMotion ? 0 : Math.min(14, S.cameraDepth * 1.1);   // slower than the image's par
+    ctx.save();
+    ctx.translate(0, -slow);
+    ctx.fillStyle = _farGrad;
+    ctx.fillRect(0, slow - 20, VW, VH + 40);
+    ctx.restore();
+  }
+
+  // ---- NEAR parallax plane (G1): soft baked column-shadow blobs at the outer edges, shifted UP a
+  // bounded amount that runs FASTER than the image as you descend. reduceMotion → static framing. ----
+  var _colShadow = null, _colTried = false;
+  function columnShadowSprite() {
+    if (_colTried) return _colShadow;
+    _colTried = true;
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    var oc = document.createElement('canvas'); oc.width = 96; oc.height = 260;
+    var g = oc.getContext && oc.getContext('2d');
+    if (!g || !g.createRadialGradient) return null;
+    var rg = g.createRadialGradient(48, 130, 4, 48, 130, 128);
+    rg.addColorStop(0, 'rgba(0,0,0,0.5)'); rg.addColorStop(0.55, 'rgba(0,0,0,0.22)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 96, 260);
+    _colShadow = oc; return oc;
+  }
+  function drawParallaxNear(depthT) {
+    var sp = columnShadowSprite(); if (!sp) return;
+    var fast = reduceMotion ? 0 : Math.min(50, S.cameraDepth * 4);   // faster than the image's par (cap 24)
+    var colW = Math.max(64, VW * 0.17), colH = VH * 0.72;
+    var baseA = 0.11 + 0.10 * depthT;                                // walls read closer / darker with depth
+    ctx.save();
+    var ys = [VH * 0.30, VH * 0.72];
+    for (var side = 0; side < 2; side++) {
+      var x = side === 0 ? -colW * 0.34 : VW - colW * 0.66;          // hug the edge, part off-screen
+      for (var k = 0; k < ys.length; k++) {
+        ctx.globalAlpha = baseA;
+        ctx.drawImage(sp, x, ys[k] - fast - colH / 2, colW, colH);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---- recessed board well (G1.5): a soft darkened rounded-rect behind the ACTIVE row band + deeper
+  // inter-tile gutter shadows, so the tiles sit IN the stone. Cached vertical gradient keyed on band
+  // height (constant per layout), painted via a translate so the cache holds while the row scrolls. ----
+  var _wellGrad = null, _wellKey = '';
+  function drawBoardWell(L) {
+    if (!S.section) return;
+    var s = S.section.index, y = rowY(s, L);
+    if (y < -L.rowPitch * 1.3 || y > VH + L.rowPitch * 1.3) return;
+    var tN = S.section.T;
+    var x0 = tileX(0, L) - 16, x1 = tileX(tN - 1, L) + L.tileW + 16;
+    var bandH = L.tileH + 30, top = y - bandH / 2;
+    var wk = bandH.toFixed(1);
+    if (wk !== _wellKey || !_wellGrad) {
+      _wellGrad = ctx.createLinearGradient(0, 0, 0, bandH);
+      _wellGrad.addColorStop(0, 'rgba(2,5,9,0.10)'); _wellGrad.addColorStop(0.5, 'rgba(2,5,9,0.46)');
+      _wellGrad.addColorStop(1, 'rgba(2,5,9,0.14)');
+      _wellKey = wk;
+    }
+    ctx.save();
+    roundRect(x0, top, x1 - x0, bandH, 16); ctx.clip();
+    ctx.translate(0, top);
+    ctx.fillStyle = _wellGrad; ctx.fillRect(x0, 0, x1 - x0, bandH);
+    ctx.restore();
+    // recess rim: a dark top lip so the well reads as sunk into the wall
+    ctx.save();
+    roundRect(x0, top, x1 - x0, bandH, 16);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,0.34)'; ctx.stroke();
+    ctx.restore();
+    // deepen the inter-tile gutter shadow (drawn behind the opaque tile faces → shows only in the gaps).
+    // Skip during the shuffle carousel, when the tiles roll off their home columns.
+    if (S.phase !== 'shuffle') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.30)';
+      for (var i = 0; i < tN - 1; i++) {
+        var gx = tileX(i, L) + L.tileW;
+        ctx.fillRect(gx, y - L.tileH / 2, L.gap, L.tileH);
+      }
+      ctx.restore();
+    }
+  }
+
+  // ambient dust: a fixed field of warm motes drifting slowly upward, twinkling in the torch glow.
+  // The field is built once (64 motes); how many are DRAWN and how bright rises with descent depth.
   var DUST = null;
   function dustField() {
     if (DUST) return DUST;
     DUST = []; var seed = 99;
     var r = function () { seed = (seed * 1664525 + 1013904223) & 0x7fffffff; return seed / 0x7fffffff; };
-    for (var i = 0; i < 44; i++) DUST.push({ x: r(), y: r(), sz: 0.5 + r() * 1.7, sp: 0.15 + r() * 0.5, ph: r() * 6.28 });
+    for (var i = 0; i < 64; i++) DUST.push({ x: r(), y: r(), sz: 0.5 + r() * 1.7, sp: 0.15 + r() * 0.5, ph: r() * 6.28 });
     return DUST;
   }
-  function drawDust() {
+  function drawDust(depthT) {
     if (reduceMotion) return;
+    if (depthT == null) depthT = 0;
     var arr = dustField(), t = nowTs / 1000;
+    var n = Math.min(arr.length, 40 + Math.round(depthT * 24));   // denser air the deeper you go
+    var aBoost = 1 + 0.4 * depthT;
     ctx.save();
     ctx.fillStyle = 'rgba(255,214,150,1)';   // warm torch-dust
-    for (var i = 0; i < arr.length; i++) {
+    for (var i = 0; i < n; i++) {
       var d = arr[i];
       var yy = ((d.y - t * d.sp * 0.02) % 1 + 1) % 1;
       var px = (d.x + Math.sin(t * 0.3 + d.ph) * 0.015) * VW, py = yy * VH;
       var tw = 0.35 + 0.35 * Math.sin(t * 1.4 + d.ph);
-      ctx.globalAlpha = 0.10 + 0.16 * tw;
+      ctx.globalAlpha = (0.10 + 0.16 * tw) * aBoost;
       ctx.beginPath(); ctx.arc(px, py, d.sz, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // rising ember motes near the two torch sconces — warm, additive, floating up. Hard-capped at
+  // EMBER_CAP; how many are lit rises with depth. reduceMotion-gated exactly like the dust.
+  var EMBERS = null;
+  function emberField() {
+    if (EMBERS) return EMBERS;
+    EMBERS = []; var seed = 7;
+    var r = function () { seed = (seed * 1664525 + 1013904223) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (var i = 0; i < EMBER_CAP; i++) EMBERS.push({ side: r() < 0.5 ? 0 : 1, x: r(), y: r(), sp: 0.4 + r() * 0.5, ph: r() * 6.28, sz: 0.8 + r() * 1.3 });
+    return EMBERS;
+  }
+  function drawEmbers(depthT) {
+    if (reduceMotion) return;
+    if (depthT == null) depthT = 0;
+    var arr = emberField(), t = nowTs / 1000;
+    var n = Math.min(EMBER_CAP, 3 + Math.round(depthT * 7));
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(255,150,70,1)';
+    for (var i = 0; i < n; i++) {
+      var e = arr[i];
+      var baseX = e.side === 0 ? VW * 0.29 : VW * 0.71;   // anchored on the torch sconces
+      var yy = ((e.y - t * e.sp * 0.03) % 1 + 1) % 1;
+      var px = baseX + Math.sin(t * 0.5 + e.ph) * VW * 0.05 + (e.x - 0.5) * VW * 0.14;
+      var py = yy * VH;
+      var tw = Math.max(0, 0.4 + 0.5 * Math.sin(t * 2 + e.ph));
+      ctx.globalAlpha = (0.12 + 0.18 * tw) * (0.6 + 0.4 * depthT);
+      ctx.beginPath(); ctx.arc(px, py, e.sz, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -929,17 +1109,23 @@
     _torchR.addColorStop(0, 'rgba(255,176,88,0.85)'); _torchR.addColorStop(0.45, 'rgba(255,140,60,0.22)'); _torchR.addColorStop(1, 'rgba(255,120,40,0)');
     _torchKey = k;
   }
-  function flicker(t, seed) { return 0.6 + 0.24 * Math.sin(t * 11 + seed) + 0.10 * Math.sin(t * 19 + seed * 1.7) + 0.06 * Math.sin(t * 31 + seed * 2.3); }
-  function drawTorchGlow() {
+  // a11y epilepsy fix (G1.7): the old 31 rad/s term was ~4.9Hz (over the 3Hz threshold). Compliant
+  // form keeps the firelight character with 11 rad/s (1.75Hz) + 17 rad/s (2.7Hz) — no >3Hz component.
+  function flicker(t, seed) { return 0.6 + 0.30 * Math.sin(t * 11 + seed) + 0.10 * Math.sin(t * 17 + seed * 1.7); }
+  function drawTorchGlow(depthT) {
     if (!bgIsReady()) return;
+    if (depthT == null) depthT = 0;
     torchGrads();
     var t = nowTs / 1000;
     var fL = reduceMotion ? 0.6 : Math.max(0, flicker(t, 0));
     var fR = reduceMotion ? 0.6 : Math.max(0, flicker(t, 2.4));
+    var dim = 1 - TORCH_DEPTH_DIM * depthT;                                     // fewer/dimmer torches deeper
+    var bloom = reduceMotion ? 1 : (1 + 0.9 * (S.torchPulse / TORCH_PULSE_MS)); // one-shot section-advance flare
+    var base = 0.07 * dim * bloom;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.07 * fL; ctx.fillStyle = _torchL; ctx.fillRect(0, 0, VW, VH);
-    ctx.globalAlpha = 0.07 * fR; ctx.fillStyle = _torchR; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = base * fL; ctx.fillStyle = _torchL; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = base * fR; ctx.fillStyle = _torchR; ctx.fillRect(0, 0, VW, VH);
     ctx.restore();
   }
 
@@ -1141,8 +1327,8 @@
     else if (state === 'proven') { stroke = 'rgba(52,211,153,0.6)'; wash = 'rgba(52,211,153,0.16)'; }
     else if (state === 'bomb') { stroke = '#f43f5e'; lw = 2; glow = 14; wash = 'rgba(244,63,94,0.24)'; }
     else if (state === 'bombHint') { stroke = 'rgba(244,63,94,0.4)'; wash = 'rgba(244,63,94,0.10)'; }
-    else if (state === 'past') { stroke = 'rgba(120,140,155,0.16)'; dim = 0.5; }
-    else { stroke = 'rgba(120,140,155,0.12)'; dim = 0.4; } // locked
+    else if (state === 'past') { stroke = 'rgba(120,140,155,0.16)'; dim = 0.62; }
+    else { stroke = 'rgba(120,140,155,0.12)'; dim = 0.55; } // locked
 
     ctx.save();
     // reveal pop — scale the just-resolved tile about its centre
@@ -1160,6 +1346,13 @@
     // wash: normally only a faint reinforce when the sprite isn't loaded — but ALWAYS pull a revealed
     // bomb toward rose, so the molten-orange sprite reads as danger/death (matching the rose semantic).
     if (wash && (!imgReady(sprite) || state === 'bomb' || state === 'bombHint')) { ctx.fillStyle = wash; ctx.fillRect(x, y, w, h); }
+    // depth relight (G1.4): past/locked rows recede into WARM darkness (not grey opacity) — a warm
+    // dark overlay that thickens with distance from the active row, so they read as receding, not disabled.
+    if (state === 'past' || state === 'locked') {
+      var rdist = Math.abs(s - curSection);
+      var warm = Math.min(0.5, 0.14 + 0.05 * rdist);
+      ctx.fillStyle = 'rgba(20,12,6,' + warm.toFixed(3) + ')'; ctx.fillRect(x, y, w, h);
+    }
     ctx.restore();
     // chiselled border
     if (glow > 0) { ctx.shadowColor = stroke; ctx.shadowBlur = glow; }
@@ -1517,10 +1710,41 @@
     ctx.restore();
   }
 
+  // idle preview (G1.8): the 4 solo runners wait on the START gate, each bobbing on its own phase, so
+  // the pre-run scene breathes instead of sitting dead. reduceMotion → parked still. Pure cosmetic.
+  function drawIdleRunners(L) {
+    var startY = rowY(-1, L);
+    if (startY < -40 || startY > VH + 40) return;
+    var cols = [PLAYER_COLOR, NPCS[0].color, NPCS[1].color, NPCS[2].color];
+    var n = cols.length, t = nowTs / 1000;
+    for (var pi = 0; pi < n; pi++) {
+      var isYou = pi === 0, rad = isYou ? 12 : 8.5;
+      var ox = VW / 2 + (pi - (n - 1) / 2) * 26;
+      var bob = reduceMotion ? 0 : Math.sin(t * 2 + pi * 1.7) * 2.2;
+      var oy = startY - rad - 6 + bob;
+      ctx.save();
+      if (isYou) { ctx.shadowColor = cols[pi]; ctx.shadowBlur = 14; }
+      var g = ctx.createRadialGradient(ox - rad * 0.3, oy - rad * 0.4, 1, ox, oy, rad);
+      g.addColorStop(0, lighten(cols[pi])); g.addColorStop(1, cols[pi]);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(ox, oy, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(ox, oy, rad, 0, Math.PI * 2); ctx.stroke();
+      if (isYou) {
+        ctx.fillStyle = 'rgba(4,18,26,0.9)';
+        ctx.beginPath(); ctx.arc(ox - 3.4, oy - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ox + 3.4, oy - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
   function drawIdlePreview() {
     var L = layout();
     drawBackdrop(L);
     drawPlatform(L, -1, 'START', null);
+    drawIdleRunners(L);   // park the 4 runners on the gate, breathing, so the pre-run scene feels live
     // faint locked sections
     for (var s = 0; s < M.SECTIONS; s++) {
       var y = rowY(s, L);
@@ -1570,6 +1794,7 @@
     var shook = S.shakeAmp > 0.1;
     if (shook) { ctx.save(); ctx.translate((Math.random() - 0.5) * 2 * S.shakeAmp, (Math.random() - 0.5) * 2 * S.shakeAmp); }
     drawBackdrop(L);
+    drawBoardWell(L);   // sink the active row into a darkened stone recess (figure-ground)
     drawPlatform(L, -1, 'START', null);
     var lo = Math.max(0, Math.floor(S.cameraDepth) - 2), hi = Math.floor(S.cameraDepth) + 5;
     for (var s = lo; s <= hi; s++) {
@@ -1656,7 +1881,7 @@
     else if (state === 'proven') { stroke = 'rgba(52,211,153,0.6)'; wash = 'rgba(52,211,153,0.16)'; }
     else if (state === 'bomb') { stroke = '#f43f5e'; lw = 2; glow = 14; wash = 'rgba(244,63,94,0.24)'; }
     else if (state === 'bombHint') { stroke = 'rgba(244,63,94,0.4)'; wash = 'rgba(244,63,94,0.10)'; }
-    else { stroke = 'rgba(120,140,155,0.12)'; dim = 0.4; } // locked
+    else { stroke = 'rgba(120,140,155,0.12)'; dim = 0.55; } // locked
     ctx.save();
     if (S.tileFx && S.tileFx.section === s && S.tileFx.tile === i && S.tileFx.dur > 0) {
       var sc = popBump(S.tileFx.t / S.tileFx.dur), pcx = x + w / 2, pcy = y + h / 2;
@@ -1668,6 +1893,12 @@
     roundRect(x, y, w, h, 9); ctx.clip();
     drawTileFace(spriteW, x, y, w, h, dim);
     if (wash && !imgReady(spriteW)) { ctx.fillStyle = wash; ctx.fillRect(x, y, w, h); }
+    // depth relight (G1.4): locked rows recede into WARM darkness by distance from the active row
+    if (state === 'locked') {
+      var wrd = S.section ? Math.abs(s - S.section.index) : 0;
+      var wwarm = Math.min(0.5, 0.14 + 0.05 * wrd);
+      ctx.fillStyle = 'rgba(20,12,6,' + wwarm.toFixed(3) + ')'; ctx.fillRect(x, y, w, h);
+    }
     ctx.restore();
     if (glow > 0) { ctx.shadowColor = stroke; ctx.shadowBlur = glow; }
     roundRect(x, y, w, h, 9);
