@@ -5,6 +5,7 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new'
 const page = await browser.newPage();
 await page.setViewport({ width: 1180, height: 780, deviceScaleFactor: 1.5 });
 await page.goto('http://localhost:8178', { waitUntil: 'load' });
+await new Promise(r => setTimeout(r, 600)); await page.keyboard.press('Escape'); await new Promise(r => setTimeout(r, 300)); // dismiss first-load help modal (build 16b auto-opens it)
 await new Promise(r => setTimeout(r, 500));
 const btnText = () => page.evaluate(() => (document.getElementById('btn-action')?.textContent || '').trim());
 async function clickSel(sel) { const b = await (await page.$(sel)).boundingBox(); if (b) await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
