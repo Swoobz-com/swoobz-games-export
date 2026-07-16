@@ -853,6 +853,10 @@
   // eased multiplier count-up owns the HUD number during a round (updateHud sets it otherwise)
   function tickMultHud(ts) {
     if (S.phase === 'idle' || S.phase === 'ended' || S.phase === 'lobby') return;
+    // H1.2: ember meter — eased charge, driven purely from the display value (solo: the climbing
+    // multiplier saturating toward the deep end; WTA: the pack's descent progress). Presentation-only.
+    var frac = (S.mode === 'wta') ? depthFactor() : (S.displayMult > 1 ? (1 - 1 / S.displayMult) : 0);
+    var fe = $('mult-fill'); if (fe && fe.style) fe.style.width = (Math.max(0, Math.min(1, frac)) * 100).toFixed(1) + '%';
     if (S.mode === 'wta') { var f = S.wta ? S.wta.field : WTA_FIELD; $('mult-val').textContent = M.formatX(M.wtaPayoutBps(f)); return; }
     // G3.5: single source of truth — the eased top-left value ALSO drives the cash-out button + your rail row,
     // every frame, so all three read the same number while easing (they settle exact at rest).
@@ -2705,7 +2709,12 @@
     var ml0 = $('hud-mult-label'); if (ml0) ml0.textContent = 'MULTIPLIER';
 
     var cashBps = (you() && you().depth >= 1) ? M.displayMultBps(you().rawMult) : M.ONE_X_BPS;
-    $('mult-val').textContent = M.formatX(cashBps);
+    var mvEl = $('mult-val');
+    mvEl.textContent = M.formatX(cashBps);
+    // H1.2: pop the numeral when the cashable multiplier steps up (prev stashed on the element itself — no module state)
+    var prevBps = (mvEl && typeof mvEl._popBps === 'number') ? mvEl._popBps : null;
+    if (mvEl) mvEl._popBps = cashBps;
+    if (prevBps != null && cashBps > prevBps && mvEl.classList) { mvEl.classList.remove('value-pop'); void mvEl.offsetWidth; mvEl.classList.add('value-pop'); }
     if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) {
       var fresh = freshTiles().length, bombs = S.section.bombSet.size;
       var pio = M.pioneerFactor(fresh, bombs);
@@ -2713,6 +2722,7 @@
       $('mult-next').textContent = 'pioneer → ' + cashX.toFixed(2) + 'x  ·  ' + bombs + '/' + fresh + ' bombs';
     } else if (S.phase === 'idle') {
       $('mult-next').textContent = 'climbs each panel you pioneer';
+      var fe0 = $('mult-fill'); if (fe0 && fe0.style) fe0.style.width = '0%';   // H1.2: reset the ember charge at rest
     } else { $('mult-next').textContent = ''; }
 
     updateStatus();
@@ -2824,16 +2834,35 @@
 
   function updateActionButton() {
     var btn = $('btn-action');
-    btn.classList.remove('is-cashout');
+    btn.classList.remove('is-cashout'); btn.classList.remove('is-hint'); btn.classList.remove('is-ticker');
+    // H1.4: live "who is crossing which section" ticker — the action bar is never a dead '···' when it's
+    // not your turn. Shows the actor's name + section + colour chip (CSS thinking-pulse + tension sweep).
+    var setTicker = function (fallback) {
+      var actor = S.runners[S.active];
+      if ((S.phase === 'reveal' || S.phase === 'suspense') && S.pending && S.runners[S.pending.runnerIdx]) actor = S.runners[S.pending.runnerIdx];
+      var sN = S.section ? (S.section.index + 1) : 1;
+      var nm = actor ? (actor.isYou ? 'You' : actor.name) : '';
+      var col = actor ? actor.color : PLAYER_COLOR;
+      var txt;
+      if (S.phase === 'winbeat') { txt = 'you banked it'; col = PLAYER_COLOR; }
+      else if (S.phase === 'suspense') { txt = (nm || 'the runner') + ' steps out…'; }
+      else if (S.phase === 'crash') { txt = 'bomb'; }
+      else if (S.phase === 'shuffle') { txt = 'section ' + sN + ' · shuffling…'; }
+      else if (S.phase === 'spin') { txt = 'spinning for who goes first…'; }
+      else if (S.phase === 'cashout' && S.cashFx) { txt = S.cashFx.name + ' banks and walks'; }
+      else if (actor) { txt = nm + ' is crossing S' + sN; }
+      else { txt = fallback; }
+      if (btn.style && btn.style.setProperty) btn.style.setProperty('--chip', col);
+      btn.textContent = txt; btn.classList.add('is-ticker'); btn.disabled = true;
+    };
     if (S.mode === 'wta') {
       if (S.phase === 'lobby') { btn.textContent = (S.lobby && S.lobby.joined) ? 'START NOW ▸' : 'JOIN · PICK A STAKE'; btn.disabled = false; }
       else if (S.phase === 'ended') { btn.textContent = 'BACK TO LOBBY ▸'; btn.disabled = false; }
-      else { btn.textContent = 'WINNER TAKES ALL'; btn.disabled = true; }
+      else { setTicker('WINNER TAKES ALL'); }
       return;
     }
     var canCash = you() && you().alive && you().depth >= 1 &&
       (S.phase === 'turn' || S.phase === 'shove' || S.phase === 'gap');
-    btn.classList.remove('is-hint');
     if (S.phase === 'idle' || S.phase === 'ended') { btn.textContent = 'START RUN'; btn.disabled = false; }
     else if (canCash) {
       // show the coins you'd bank, not just the multiplier; the eased value settles exact at rest (G3.5)
@@ -2843,7 +2872,7 @@
     // your turn at depth 0 (nothing banked yet to cash): the live target is the BOARD, so make this
     // a clear directional hint, not a dead grey button that reads as broken.
     else if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) { btn.textContent = 'TAP A GLOWING TILE ▲'; btn.classList.add('is-hint'); btn.disabled = true; }
-    else { btn.textContent = '···'; btn.disabled = true; }
+    else { setTicker('watching the bridge…'); }
   }
 
   function updateControlsEnabled() {
@@ -2861,10 +2890,12 @@
   function updateTimerHud() {
     var el = $('hud-timer');
     if (S.mode === 'wta') return updateTimerHudWta(el);
+    var t = 1;   // H1.3: torch-ring fill (1 full .. 0 empty); only your countdown drains it
     if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) {
       var secs = Math.max(0, S.tTurn / 1000);
       $('timer-label').textContent = 'YOUR TIMER'; $('timer-val').textContent = secs.toFixed(1);
       el.classList.toggle('is-urgent', S.tTurn < 2000);
+      t = Math.max(0, Math.min(1, S.tTurn / TURN_MS));
     } else if (S.phase === 'idle') {
       $('timer-label').textContent = 'GET READY'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent');
     } else if (S.phase === 'ended') {
@@ -2872,29 +2903,61 @@
     } else {
       $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent');
     }
+    if (el && el.style && el.style.setProperty) el.style.setProperty('--t', t);
   }
 
   function updateTimerHudWta(el) {
+    // H1.3: same draining torch ring in WTA (only YOUR pick-now countdown drains --t)
+    var setT = function (frac) { if (el && el.style && el.style.setProperty) el.style.setProperty('--t', Math.max(0, Math.min(1, frac))); };
     if (S.phase === 'lobby') {
       var secs = Math.max(0, Math.ceil((S.lobby ? S.lobby.countdownMs : 0) / 1000));
       var mm = Math.floor(secs / 60), ss = secs % 60;
       $('timer-label').textContent = 'NEXT ROUND'; $('timer-val').textContent = mm + ':' + (ss < 10 ? '0' : '') + ss;
-      el.classList.remove('is-urgent'); return;
+      el.classList.remove('is-urgent'); setT(1); return;
     }
-    if (S.phase === 'spin') { $('timer-label').textContent = 'WHO FIRST'; $('timer-val').textContent = '···'; el.classList.remove('is-urgent'); return; }
+    if (S.phase === 'spin') { $('timer-label').textContent = 'WHO FIRST'; $('timer-val').textContent = '···'; el.classList.remove('is-urgent'); setT(1); return; }
     if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) {
       var s2 = Math.max(0, S.tTurn / 1000);
       $('timer-label').textContent = 'PICK NOW'; $('timer-val').textContent = s2.toFixed(1);
-      el.classList.toggle('is-urgent', S.tTurn < 2000); return;
+      el.classList.toggle('is-urgent', S.tTurn < 2000); setT(S.tTurn / WTA_TURN_MS); return;
     }
-    if (S.phase === 'ended') { $('timer-label').textContent = 'ROUND OVER'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent'); return; }
-    $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent');
+    if (S.phase === 'ended') { $('timer-label').textContent = 'ROUND OVER'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent'); setT(1); return; }
+    $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent'); setT(1);
   }
 
   function updateRail() {
     var list = $('rail-list');
     list.innerHTML = '';
     _railYouMult = null;   // rebuilt below; the live ref is kept only for your still-climbing row (G3.5)
+
+    // H1.5: descent depth gauge — vertical S1..Sn ladder, your marker sinks with the section index.
+    var dg = $('depth-gauge');
+    if (dg) {
+      var here = S.section ? S.section.index : -1;
+      var gh = '';
+      for (var s = 0; s < M.SECTIONS; s++) {
+        var rc = 'depth-rung' + ((here >= 0 && s < here) ? ' is-passed' : '') + ((s === here) ? ' is-here' : '');
+        gh += '<li class="' + rc + '"><i class="depth-tick"></i><span class="depth-s">S' + (s + 1) + '</span></li>';
+      }
+      dg.innerHTML = gh;
+    }
+    // descent-log stats line: solo shows deepest run + best banked (localStorage, written by G4);
+    // WTA shows the live pot + alive count instead. '--' when a key is absent. localStorage guarded.
+    var dl = $('depth-log');
+    if (dl) {
+      var logRow = function (k, v) { return '<div class="depth-log-row"><span class="depth-log-k">' + k + '</span><span class="depth-log-v mono">' + v + '</span></div>'; };
+      var html;
+      if (S.mode === 'wta') {
+        html = logRow('pot', S.wta ? ((S.wta.potCents / OP_CENTS) + ' OP') : '--') +
+               logRow('alive', S.wta ? (S.wta.aliveCount + '/' + S.wta.field) : '--');
+      } else {
+        var deepest = null, bestx = null;
+        try { if (window.localStorage) { deepest = window.localStorage.getItem('mr_deepest'); bestx = window.localStorage.getItem('mr_bestx'); } } catch (e) {}
+        html = logRow('deepest', deepest ? ('S' + deepest) : '--') + logRow('best banked', bestx || '--');
+      }
+      dl.innerHTML = html;
+    }
+
     if (!S.runners.length) return;
     S.runners.forEach(function (r, i) {
       var li = document.createElement('li');

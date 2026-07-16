@@ -18,6 +18,17 @@
   --cyan-glow: rgba(56, 189, 248, 0.45);
   --safe: #34d399;
   --trap: #f43f5e;
+  /* carved-stone plaque tokens (H1): warm dark stone lit by torchlight, not gold bling.
+     These sit UNDER the existing dark glass — they lift the panels off the scene, they don't recolor it. */
+  --stone-hi: rgba(255, 236, 205, 0.09);   /* torch-lit top-edge highlight hairline (carved-out lip) */
+  --stone-lo: rgba(0, 0, 0, 0.55);         /* carved bottom shadow hairline */
+  --stone-edge: rgba(120, 92, 60, 0.32);   /* warm stone border */
+  --stone-face-1: rgba(38, 27, 17, 0.52);  /* warm dark stone, top */
+  --stone-face-2: rgba(12, 9, 6, 0.60);    /* warm dark stone, bottom */
+  --ember-1: #b4531d;                       /* deep ember base */
+  --ember-2: #f0a44a;                       /* torch amber */
+  --ember-3: #ffd27a;                       /* hot leading edge */
+  --ember-glow: rgba(240, 150, 60, 0.5);
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
   --radius: 14px;
@@ -81,23 +92,73 @@ body {
 
 .hud-mult, .hud-timer {
   position: absolute; top: 12px; padding: 9px 13px; border-radius: 11px;
-  background: rgba(7, 11, 17, 0.62); border: 1px solid var(--border);
+  /* carved dark-stone plaque: warm gradient layered UNDER the existing dark glass wash */
+  background:
+    linear-gradient(180deg, var(--stone-face-1), var(--stone-face-2)),
+    rgba(7, 11, 17, 0.62);
+  border: 1px solid var(--stone-edge);
+  box-shadow: inset 0 1px 0 var(--stone-hi), inset 0 -1px 0 var(--stone-lo), 0 6px 18px rgba(0,0,0,0.4);
   backdrop-filter: blur(6px); pointer-events: none;
 }
 .hud-mult { left: 12px; }
-.hud-timer { right: 12px; text-align: right; }
+.hud-timer { right: 12px; display: flex; flex-direction: column; align-items: flex-end; }
 .hud-mult-label, .hud-timer-label { font-size: 9px; letter-spacing: 0.22em; color: var(--muted); font-weight: 700; }
-.hud-mult-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 700; color: var(--cyan); line-height: 1.05; margin-top: 2px; text-shadow: 0 0 22px var(--cyan-glow); }
-.hud-mult-next { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-.hud-timer-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 700; line-height: 1.05; margin-top: 2px; }
+/* engraved numeral: cut into the stone (dark rim above) + torch glow below; keeps the cyan job for the multiplier */
+.hud-mult-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 700; color: var(--cyan); line-height: 1.05; margin-top: 2px; text-shadow: 0 -1px 1px rgba(0,0,0,0.55), 0 1px 0 rgba(255,230,190,0.10), 0 0 22px var(--cyan-glow); }
+.hud-mult-next { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+.hud-timer-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; line-height: 1.05; text-shadow: 0 -1px 1px rgba(0,0,0,0.6), 0 1px 0 rgba(255,225,180,0.12); }
 .hud-timer.is-urgent .hud-timer-val { color: var(--trap); }
+
+/* multiplier ember meter (H1.2): slim charge bar under the value; fill driven from the eased display value */
+.mult-meter {
+  position: relative; height: 4px; margin-top: 5px; border-radius: 3px; overflow: hidden;
+  background: rgba(0,0,0,0.5);
+  box-shadow: inset 0 1px 0 rgba(0,0,0,0.6), inset 0 0 0 1px rgba(120,92,60,0.25);
+}
+.mult-meter-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--ember-1), var(--ember-2) 62%, var(--ember-3));
+  box-shadow: 0 0 8px var(--ember-glow);
+  transition: width 140ms linear;
+}
+/* pulsing leading edge — module-const duration */
+.mult-meter-fill::after {
+  content: ''; position: absolute; right: -1px; top: -1px; bottom: -1px; width: 7px; border-radius: 3px;
+  background: linear-gradient(90deg, rgba(255,210,120,0), var(--ember-3));
+  animation: ember-pulse 1100ms ease-in-out infinite;
+}
+@keyframes ember-pulse { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+/* value-pop: brief lift when the cashable multiplier steps up */
+.hud-mult-val.value-pop { animation: mult-pop 260ms ease-out; }
+@keyframes mult-pop { 0% { transform: scale(1); } 38% { transform: scale(1.13); } 100% { transform: scale(1); } }
+
+/* timer torch ring (H1.3): conic drain driven by --t (1 full .. 0 empty), rose in the final 2s */
+.timer-ring {
+  position: relative; margin-top: 4px; width: 50px; height: 50px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: conic-gradient(var(--ring-col, var(--ember-2)) calc(var(--t, 1) * 360deg), rgba(255,255,255,0.05) 0deg);
+  box-shadow: 0 0 10px rgba(240,150,60,0.16);
+}
+.timer-ring::before {
+  content: ''; position: absolute; inset: 4px; border-radius: 50%;
+  background: linear-gradient(180deg, #241a11, #100b07);
+  box-shadow: inset 0 1px 0 var(--stone-hi), inset 0 -1px 0 rgba(0,0,0,0.6);
+}
+.timer-ring .hud-timer-val { position: relative; z-index: 1; margin: 0; }
+.hud-timer.is-urgent .timer-ring { --ring-col: var(--trap); box-shadow: 0 0 14px rgba(244,63,94,0.3); animation: ring-urgent 900ms ease-in-out infinite; }
+@keyframes ring-urgent { 0%,100% { box-shadow: 0 0 10px rgba(244,63,94,0.22); } 50% { box-shadow: 0 0 18px rgba(244,63,94,0.42); } }
 
 /* whose-turn status pill */
 .hud-status {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
   padding: 7px 15px; border-radius: 999px; font-size: 12px; font-weight: 700;
   letter-spacing: 0.02em; white-space: nowrap; pointer-events: none;
-  background: rgba(7, 11, 17, 0.72); border: 1px solid var(--border); backdrop-filter: blur(6px);
+  /* carved-stone pill, matching the HUD plaques */
+  background: linear-gradient(180deg, var(--stone-face-1), var(--stone-face-2)), rgba(7, 11, 17, 0.72);
+  border: 1px solid var(--stone-edge);
+  box-shadow: inset 0 1px 0 var(--stone-hi), inset 0 -1px 0 var(--stone-lo);
+  backdrop-filter: blur(6px);
   color: var(--muted); transition: color 140ms, border-color 140ms;
 }
 .hud-status.is-you { color: #04121a; background: linear-gradient(180deg, #5cc9fb, var(--cyan)); border-color: rgba(56,189,248,0.7); box-shadow: 0 0 22px var(--cyan-glow); }
@@ -137,10 +198,30 @@ body {
 /* rivals rail */
 .rail {
   width: 210px; flex-shrink: 0; display: flex; flex-direction: column;
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--panel); padding: 12px; gap: 8px;
+  border: 1px solid var(--stone-edge); border-radius: var(--radius);
+  /* carved-stone slab: warm gradient over the base panel wash */
+  background: linear-gradient(180deg, rgba(34,24,15,0.30), rgba(10,8,6,0.16)), var(--panel);
+  box-shadow: inset 0 1px 0 var(--stone-hi), inset 0 -1px 0 var(--stone-lo);
+  padding: 12px; gap: 8px;
 }
 .rail-head { font-size: 9px; letter-spacing: 0.2em; color: var(--muted); font-weight: 700; }
+
+/* ---- descent depth gauge (H1.5): vertical S1..Sn torch-lit ladder, marker sinks with depth ---- */
+.depth-head { margin-top: 2px; border-top: 1px solid var(--border); padding-top: 8px; }
+.depth-gauge { list-style: none; position: relative; display: flex; flex-direction: column; padding: 3px 0; flex: 0 0 auto; }
+.depth-gauge::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: rgba(255,255,255,0.06); }
+.depth-rung { display: flex; align-items: center; gap: 9px; height: 15px; }
+.depth-tick { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-left: 3px; position: relative;
+  background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
+.depth-s { font-size: 9.5px; letter-spacing: 0.08em; color: var(--muted-2); font-family: var(--mono); }
+.depth-rung.is-passed .depth-tick { background: rgba(240,150,60,0.4); border-color: rgba(240,150,60,0.45); }
+.depth-rung.is-passed .depth-s { color: var(--muted); }
+.depth-rung.is-here .depth-tick { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan-glow); animation: depth-here 1.6s ease-in-out infinite; }
+.depth-rung.is-here .depth-s { color: var(--text); font-weight: 700; }
+@keyframes depth-here { 0%,100% { box-shadow: 0 0 8px var(--cyan-glow); } 50% { box-shadow: 0 0 15px var(--cyan-glow); } }
+.depth-log { margin-top: 4px; display: flex; flex-direction: column; gap: 3px; }
+.depth-log-row { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+.depth-log-row .depth-log-v { color: var(--muted-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .rail-list { list-style: none; display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; overflow-y: auto; }
 .chat-head { margin-top: 2px; border-top: 1px solid var(--border); padding-top: 8px; }
 .chat-list { list-style: none; display: flex; flex-direction: column; gap: 5px; flex: 1 1 auto; min-height: 54px; overflow-y: auto; }
@@ -171,8 +252,11 @@ body {
 /* ---------- controls ---------- */
 .controls {
   display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap;
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--panel); padding: 10px 12px;
+  border: 1px solid var(--stone-edge); border-radius: var(--radius);
+  /* carved-stone control slab, matching the rail + HUD plaques */
+  background: linear-gradient(180deg, rgba(34,24,15,0.28), rgba(10,8,6,0.14)), var(--panel);
+  box-shadow: inset 0 1px 0 var(--stone-hi), inset 0 -1px 0 var(--stone-lo);
+  padding: 10px 12px;
 }
 .ctl-group { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
 .ctl-label { font-size: 9px; letter-spacing: 0.2em; color: var(--muted); font-weight: 700; }
@@ -184,14 +268,14 @@ body {
   width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 18px; line-height: 1;
   background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
 }
-.step-btn:hover { border-color: var(--border-2); }
+.step-btn:hover { border-color: var(--stone-edge); box-shadow: inset 0 0 12px rgba(240,150,60,0.18); }
 .bet-val { min-width: 64px; text-align: center; font-size: 18px; font-weight: 700; }
 .bet-presets { display: flex; gap: 4px; }
 .chip {
   padding: 3px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 700; cursor: pointer;
   background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--muted);
 }
-.chip:hover { color: var(--text); border-color: var(--border-2); }
+.chip:hover { color: var(--text); border-color: var(--stone-edge); box-shadow: inset 0 0 10px rgba(240,150,60,0.16); }
 
 .segmented { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
 .seg {
@@ -232,6 +316,39 @@ body {
 }
 @keyframes hint-breathe { 0%,100% { background: rgba(56,189,248,0.06); } 50% { background: rgba(56,189,248,0.13); } }
 @media (prefers-reduced-motion: reduce) { .action-btn.is-hint, .action-btn.is-hint:disabled { animation: none; } }
+
+/* live ticker (H1.4): when it's not your turn the action bar reports who is crossing which section,
+   with the actor's colour chip + a thinking pulse + a slim tension sweep — never a dead '···'. */
+.action-btn.is-ticker, .action-btn.is-ticker:disabled {
+  opacity: 1; filter: none; cursor: default;
+  color: var(--muted); font-weight: 700; letter-spacing: 0.03em; font-size: 14px;
+  background: linear-gradient(180deg, var(--stone-face-1), var(--stone-face-2)), var(--panel-2);
+  border: 1px solid var(--stone-edge);
+  box-shadow: inset 0 1px 0 var(--stone-hi), inset 0 -1px 0 var(--stone-lo);
+  position: relative; overflow: hidden; padding-left: 34px;
+}
+.action-btn.is-ticker::before {
+  content: ''; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--chip, var(--muted)); box-shadow: 0 0 8px var(--chip, transparent);
+  animation: ticker-think 1150ms ease-in-out infinite;
+}
+@keyframes ticker-think { 0%,100% { opacity: 0.55; transform: translateY(-50%) scale(0.82); } 50% { opacity: 1; transform: translateY(-50%) scale(1.12); } }
+.action-btn.is-ticker::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,225,180,0.10), transparent);
+  animation: ticker-sweep 2200ms linear infinite;
+}
+@keyframes ticker-sweep { 0% { left: -40%; } 100% { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .action-btn.is-ticker::before { animation: none; }
+  .action-btn.is-ticker::after { animation: none; opacity: 0; }
+  .mult-meter-fill { transition: none; }
+  .mult-meter-fill::after { animation: none; opacity: 0.7; }
+  .hud-mult-val.value-pop { animation: none; }
+  .hud-timer.is-urgent .timer-ring { animation: none; }
+  .depth-rung.is-here .depth-tick { animation: none; }
+}
 
 /* ---------- mode toggle (top bar) ---------- */
 .mode-toggle { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); }
@@ -332,6 +449,10 @@ body {
   .ctl-balance { order: 1; }
   .ctl-bet { order: 2; flex: 1; }
   .hud-mult-val, .hud-timer-val { font-size: 24px; }
+  .hud-timer-val { font-size: 18px; }   /* seat comfortably inside the smaller mobile torch ring */
+  /* stack the whose-turn pill onto its own row BELOW the HUD cards so it can never overlap them */
+  .hud-status { top: 104px; }
+  .timer-ring { width: 44px; height: 44px; }
   .seg { padding: 6px 9px; font-size: 11.5px; }
   .mode-btn { padding: 6px 9px; font-size: 10px; letter-spacing: 0.04em; }
 }

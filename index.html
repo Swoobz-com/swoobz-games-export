@@ -35,13 +35,16 @@
         <div class="hud-mult" id="hud-mult">
           <div class="hud-mult-label" id="hud-mult-label">MULTIPLIER</div>
           <div class="hud-mult-val" id="mult-val">1.00x</div>
+          <div class="mult-meter" aria-hidden="true"><span class="mult-meter-fill" id="mult-fill"></span></div>
           <div class="hud-mult-next" id="mult-next">next row → 1.45x</div>
         </div>
 
-        <!-- timer readout (top-right of stage) -->
+        <!-- timer readout (top-right of stage) — value seated inside a draining torch ring -->
         <div class="hud-timer" id="hud-timer">
           <div class="hud-timer-label" id="timer-label">GET READY</div>
-          <div class="hud-timer-val" id="timer-val">—</div>
+          <div class="timer-ring" id="timer-ring" aria-hidden="true">
+            <div class="hud-timer-val" id="timer-val">—</div>
+          </div>
         </div>
 
         <!-- whose-turn status (top-center of stage) -->
@@ -89,6 +92,10 @@
         <ul class="rail-list" id="rail-list"><!-- filled by JS --></ul>
         <div class="rail-head chat-head">TABLE CHAT</div>
         <ul class="chat-list" id="chat-list"><!-- NPC banter, filled by JS --></ul>
+        <!-- descent depth gauge — your marker sinks S1..Sn as you go deeper; filled by JS -->
+        <div class="rail-head depth-head">DESCENT DEPTH</div>
+        <ol class="depth-gauge" id="depth-gauge" aria-label="Descent depth"><!-- rungs filled by JS --></ol>
+        <div class="depth-log" id="depth-log"><!-- deepest / best banked (or pot / alive in WTA) --></div>
         <div class="rail-foot">
           <div class="rail-foot-line"><span>Round</span><span id="round-count" class="mono">0</span></div>
           <div class="rail-foot-line"><span>Seed commit</span><span id="seed-hash" class="mono">—</span></div>
