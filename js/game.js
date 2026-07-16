@@ -65,6 +65,23 @@
   var LABEL_COMPACT_W = 92;           // below this tile width the under-tile labels collapse to compact chips (mobile)
   var LABEL_MIN_GUTTER = 6;           // guaranteed gap between neighbouring under-tile labels so they never touch
 
+  // ---- beats & celebrations tuning (G3; presentation-only, RG-C5: never derived from win value/streak) ----
+  var SUSPENSE_MS = 700;              // held-breath pause before a PIONEER tile flips (yours + NPC, both modes)
+  var SUSPENSE_PUSH = 0.05;           // camera dolly-in (scale) held during the breath (reduceMotion → skipped)
+  var SOLO_HOLD_MS = 220;             // solo: seal-ring beat after a SAFE reveal before the shove (mirrors WTA_HOLD_MS)
+  var HITSTOP_DEATH_MS = 70;          // freeze-frame punch on YOUR bomb
+  var HITSTOP_WIN_MS = 80;            // freeze-frame punch on your cash-out / GOAL
+  var DEATH_CRACK_MS = 900;           // your stepped tile splitting into two falling halves
+  var DEATH_CRACK_NPC_MS = 520;       // smaller shatter for an NPC / rival elimination
+  var DEATH_DESAT_MAX = 0.42;         // cool-dark desaturation overlay alpha through your CRASH hold
+  var WIN_BEAT_MS = 680;              // celebration hold before the banner slides in
+  var WIN_COIN_CAP = 24;              // hard cap on coin sparks streaming to the BALANCE readout
+  var WIN_TIER_DEEP = 2, WIN_TIER_FULL = 4;  // depth-milestone table: sections 0-1 standard, 2-3 deep, 4+ full takeover
+  var FINALTWO_MS = 1150;             // WTA final-two field-dim + twin-spotlight cinematic
+  var SEAT_FLARE_MS = 620;            // glow flare on the chosen seat after the who-first spin lands
+  var STRIP_SWEEP_MS = 620;           // light sweep across the WTA alive strip on spin landing
+  var SPIN_TRAIL_MS = 260;            // comet after-image lifetime on the lit spinner token
+
   // ---- state ----
   var S = {
     mode: 'solo',         // 'solo' (climb & cash) | 'wta' (winner-takes-all pot)
@@ -87,8 +104,19 @@
     nextSection: 0,
     // timers
     tTurn: 0, tThink: 0, tReveal: 0, tShove: 0, tCrash: 0, tGap: 0, tCashout: 0, tShuffle: 0,
-    tHold: 0, tFollow: 0,
+    tHold: 0, tFollow: 0, tSuspense: 0, tWin: 0,
     tickAcc: 0,
+    // G3 beats & celebrations (all presentation-only)
+    hitStop: 0,                 // frozen-update window (render still runs) — the freeze-frame punch
+    camPush: 0, camPushTarget: 0, // eased camera dolly-in (scale about centre) for the held-breath beat
+    deathFlash: 0,              // punched rose flash on YOUR bomb (sharp first frame, fast decay)
+    deathBeat: null,            // { tile, section, t, dur, mine } cracked-tile split-and-fall
+    winFx: null,                // { x, y, t, dur, tier, tx, ty } cash-out celebration burst
+    coins: null,                // bounded coin sparks streaming to the BALANCE readout
+    finalTwo: null,             // WTA { t, dur, other, seats:[i,i] } down-to-two cinematic
+    seatFlare: null,            // WTA { idx, t, dur } glow flare on the chosen seat
+    stripSweep: 0,              // WTA light-sweep timer across the alive strip
+    spinTrail: null,            // WTA comet after-images on the lit spinner token
     cameraDepth: 0,
     camTarget: 0,         // last camera target seen (drives the section-advance beat)
     camBeat: null,        // { from, to, t, dur } eased overshoot on a section advance
@@ -112,6 +140,7 @@
   var ctx = canvas.getContext('2d');
   var VW = 0, VH = 0, DPR = 1;
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var _railYouMult = null;   // G3.5: live ref to your rail multiplier span so it eases in lock-step with the top-left
 
   // atmospheric backdrop — the pyramid shaft (Higgsfield · Soul Location), drawn behind the
   // whole descent, dimmed under a glass scrim so the panels stay legible. Guarded so the
@@ -155,6 +184,14 @@
   // =====================================================================
   function you() { return S.runners[0]; }
 
+  // clear every G3 beat/celebration FX so a fresh round never inherits a frozen frame or stray particle
+  function resetBeats() {
+    S.hitStop = 0; S.camPush = 0; S.camPushTarget = 0; S.deathFlash = 0;
+    S.deathBeat = null; S.winFx = null; S.coins = null;
+    S.finalTwo = null; S.seatFlare = null; S.stripSweep = 0; S.spinTrail = null;
+    S.tSuspense = 0; S.tWin = 0; S._pendingCredit = 0; _railYouMult = null;
+  }
+
   function seededShuffle(arr, rng) {
     var a = arr.slice();
     for (var i = a.length - 1; i > 0; i--) {
@@ -191,6 +228,8 @@
     S.result = null;
     S.banner = null;
     S.pending = null;
+    resetBeats();                                  // clear any lingering death/win/beat FX from the last round
+    A.startAmbient();                              // torchlit room-tone bed (idempotent; no-op headless) — first round gesture
     S.roundCount++;
     S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0;
     // who leads rotates each round (round 1 → runner 1 first, round 2 → runner 2, …) so
@@ -238,6 +277,8 @@
     say(randNpc(-1), S.peekBombs.size >= 3 ? CHAT.peekHi : CHAT.peekLo, { n: S.peekBombs.size }, 0.6);
     S.phase = 'shuffle';
     S.tShuffle = PEEK_MS + SPIN_MS;
+    S.shuffleWhooshed = false;   // fire the carousel whoosh once, when the tiles start rolling
+    A.playRiser();               // audio (G3.9): tension riser as the section is revealed (peek → spin)
     updateHud();
   }
 
@@ -245,9 +286,21 @@
     S.active = runnerIdx;
     S.phase = 'turn';
     var r = S.runners[runnerIdx];
-    if (r.isYou) { S.tTurn = TURN_MS; S.tickAcc = 0; }
-    else { S.tThink = THINK_MIN + Math.random() * (THINK_MAX - THINK_MIN); }
+    if (r.isYou) { S.tTurn = TURN_MS; S.tickAcc = 0; A.playTurnStart(); }   // audio (G3.9): your-turn torch swell
+    else { S.tThink = THINK_MIN + Math.random() * (THINK_MAX - THINK_MIN); r._thinkTotal = S.tThink; setDeliberation(r); }
     updateHud();
+  }
+
+  // NPC deliberation (G3.8): pick 1-2 COSMETIC candidate tiles the acting NPC will visibly lean toward
+  // and retreat from during its existing THINK window. Uses Math.random only (never the money rng), and
+  // the ACTUAL pick stays npcChoose / wtaNpcPick — this changes pacing/position, never the decision.
+  function setDeliberation(r) {
+    if (reduceMotion) { r._delib = null; return; }
+    var pool = (S.mode === 'wta') ? freshTiles() : freshTiles().concat(provenTiles());
+    if (!pool.length) { r._delib = null; return; }
+    var a = pool[Math.floor(Math.random() * pool.length)];
+    var b = pool.length > 1 ? pool[Math.floor(Math.random() * pool.length)] : a;
+    r._delib = (b === a) ? [a] : [a, b];
   }
 
   // ---- a runner commits to a tile ----
@@ -275,25 +328,31 @@
 
   function applyReveal() {
     var p = S.pending, r = S.runners[p.runnerIdx];
+    S.camPushTarget = 0;                 // the held-breath push relaxes as the seal flips
     r.path[S.section.index] = p.tile;
     S.tileFx = { tile: p.tile, section: S.section.index, t: 0, dur: reduceMotion ? 0 : 300 };
     var _rl = layout(); spawnBurst(tileCX(p.tile, _rl), rowY(S.section.index, _rl), p.isBomb ? 'bomb' : 'safe');
     if (p.isBomb) {
       r.alive = false; r.diedSection = S.section.index;
       S.section.tiles[p.tile] = 'bomb';
-      S.flash = 1; A.playCrash();
       if (!reduceMotion) S.shakeAmp = r.isYou ? 9 : 5; // your bomb hits harder
-      if (r.isYou) say(randNpc(p.runnerIdx), CHAT.youBomb, null, 0.9);
-      else say(randNpc(p.runnerIdx), CHAT.bomb, { who: r.name }, 0.85);
-      if (r.isYou) { S.phase = 'crash'; S.tCrash = CRASH_MS; updateHud(); return; }
-    } else {
-      r.depth = S.section.index + 1;
-      if (p.isPioneer) S.section.tiles[p.tile] = 'proven';
-      r.rawMult *= p.factor;             // every runner banks their own multiplier
-      A.playStep();
-      if (p.isPioneer && !r.isYou) say(randNpc(p.runnerIdx), CHAT.pioneer, null, 0.25);
+      beginDeathBeat(p.tile, S.section.index, r.isYou);   // G3.3: crack + fall (+ hit-stop/desat/plunge if it's you)
+      if (r.isYou) {
+        A.playCrash(); say(randNpc(p.runnerIdx), CHAT.youBomb, null, 0.9);
+        S.phase = 'crash'; S.tCrash = CRASH_MS; updateHud(); return;
+      }
+      A.playCrashDistant();              // NPC death: distant, smaller (no hit-stop / desat)
+      S.flash = 0.55;
+      say(randNpc(p.runnerIdx), CHAT.bomb, { who: r.name }, 0.85);
+      A.playThud();                      // shove start (G3.9): the bridge slams to reset after a fall
+      S.phase = 'shove'; S.tShove = SHOVE_MS; updateHud(); return;
     }
-    S.phase = 'shove'; S.tShove = SHOVE_MS;
+    r.depth = S.section.index + 1;
+    if (p.isPioneer) S.section.tiles[p.tile] = 'proven';
+    r.rawMult *= p.factor;               // every runner banks their own multiplier
+    (p.isPioneer ? A.playStepPioneer() : A.playStep());   // audio (G3.9): risk reveal flare vs plain step
+    if (p.isPioneer && !r.isYou) say(randNpc(p.runnerIdx), CHAT.pioneer, null, 0.25);
+    S.phase = 'hold'; S.tHold = SOLO_HOLD_MS;             // G3.2: seal-ring beat + mult catch-up before the shove
     updateHud();
   }
 
@@ -346,13 +405,16 @@
   function cashOut(reachedGoal) {
     if (!you().alive) return;
     var displayBps = M.displayMultBps(you().rawMult);
-    var payout = M.settleCents(S.bet, displayBps);
-    S.balance += payout;
-    A.playWin();
+    var payout = M.settleCents(S.bet, displayBps);   // amount is fixed here (no rng) — the beat is presentation only
+    A.playWin();                                     // identical fanfare every time (RG-C5)
     if (reachedGoal) say(randNpc(0), CHAT.goal, { who: 'You' }, 1);
     else say(randNpc(0), CHAT.youCash, { mult: M.formatX(displayBps) }, 0.8);
     S.banner = { kind: 'win', payout: payout, multBps: displayBps, profit: payout - S.bet,
       reachedGoal: !!reachedGoal, section: you().depth };
+    // G3.4: hold a celebration beat (coin sparks stream to BALANCE) BEFORE crediting + banner. The credit
+    // is deferred so the readout ticks up as the coins land, not the instant before. reduceMotion → skip.
+    if (beginWinBeat(you().depth)) { S._pendingCredit = payout; S.phase = 'winbeat'; S.tWin = WIN_BEAT_MS; updateHud(); return; }
+    S.balance += payout;
     endRound('win');
   }
 
@@ -505,6 +567,8 @@
     S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0;
     S.displayMult = 1; S.cashFx = null; S.pending = null;
     S.banner = null; S.result = null;
+    resetBeats();                                  // clear any lingering death/win/spinner FX
+    A.startAmbient();                              // torchlit bed (idempotent; no-op headless) — round-start gesture
     $('banner').hidden = true;
     clearChat();
     say(randNpc(-1), CHAT.wtaIntro, null, 1);
@@ -530,20 +594,24 @@
     S.phase = 'spin';
     S.tSpin = WTA_SPIN_MS;
     S.spinIdx = -1;
+    S.spinTrail = [];                                          // fresh comet trail on the lit token
     S.spinPick = Math.floor(S.round.rng() * S.runners.length); // uniform → fair first pioneer
+    A.playRiser();                                            // audio (G3.9): riser building into the who-first spin
     updateHud();
   }
   function wtaSpinEnd() {
     S.wta.turnPtr = S.spinPick;
     var r = S.runners[S.spinPick];
+    A.playThud();                                             // landing clunk (G3.6/3.9)
+    if (!reduceMotion) { S.seatFlare = { idx: S.spinPick, t: 0, dur: SEAT_FLARE_MS }; S.stripSweep = STRIP_SWEEP_MS; }
     say(randNpc(S.spinPick), CHAT.wtaFirst, { who: r.isYou ? 'You' : r.name }, 0.9);
     wtaSetPioneer(S.spinPick);
   }
   function wtaSetPioneer(idx) {
     S.active = idx; S.phase = 'turn';
     var r = S.runners[idx];
-    if (r.isYou) { S.tTurn = S.wta.ff ? 700 : WTA_TURN_MS; S.tickAcc = 0; }
-    else { S.tThink = S.wta.ff ? 50 : (THINK_MIN * 0.5 + Math.random() * 350); }
+    if (r.isYou) { S.tTurn = S.wta.ff ? 700 : WTA_TURN_MS; S.tickAcc = 0; if (!S.wta.ff) A.playTurnStart(); }   // audio (G3.9)
+    else { S.tThink = S.wta.ff ? 50 : (THINK_MIN * 0.5 + Math.random() * 350); r._thinkTotal = S.tThink; if (!S.wta.ff) setDeliberation(r); }
     updateHud();
   }
   function wtaNpcPick() { var f = freshTiles(); return f[Math.floor(Math.random() * f.length)]; }
@@ -568,29 +636,47 @@
 
   function wtaApplyReveal() {
     var p = S.pending, r = S.runners[p.runnerIdx];
+    S.camPushTarget = 0;                            // the held-breath push relaxes as the panel flips
     r.path[S.section.index] = p.tile;
     S.tileFx = { tile: p.tile, section: S.section.index, t: 0, dur: reduceMotion ? 0 : 280 };
     var _wl = layout(); spawnBurst(tileCX(p.tile, _wl), rowY(S.section.index, _wl), p.isBomb ? 'bomb' : 'safe');
     if (p.isBomb) {
       r.alive = false; r.diedSection = S.section.index; S.wta.aliveCount--;
       S.section.tiles[p.tile] = 'bomb';
-      S.flash = 1; A.playCrash();
       if (!reduceMotion) S.shakeAmp = r.isYou ? 9 : 5;
+      beginDeathBeat(p.tile, S.section.index, r.isYou);   // full for you, mini shatter for a rival (G3.3/3.7)
       say(randNpc(p.runnerIdx), CHAT.wtaBomb, { who: r.isYou ? 'You' : r.name }, 0.9);
-      if (r.isYou) S.wta.ff = true;                 // you're out → fast-forward to the finish
-      if (r.isYou) { S.phase = 'crash'; S.tCrash = CRASH_MS * 0.55; }
-      else { S.phase = 'shove'; S.tShove = S.wta.ff ? 90 : WTA_SHOVE_MS; }
+      wtaMaybeFinalTwo();                                 // G3.7: down-to-you-and-{name} cinematic + stinger
+      if (r.isYou) {
+        S.wta.ff = true; A.playCrash();                   // you're out → fast-forward to the finish
+        S.phase = 'crash'; S.tCrash = CRASH_MS * 0.55;
+      } else {
+        S.flash = 0.55; A.playCrashDistant(); A.playThud();
+        S.phase = 'shove'; S.tShove = S.wta.ff ? 90 : WTA_SHOVE_MS;
+      }
     } else {
       S.section.tiles[p.tile] = 'proven';
       for (var i = 0; i < S.section.T; i++) if (i !== p.tile && S.section.tiles[i] === 'unknown') S.section.tiles[i] = 'gone';
       S.wta.cleared[S.section.index] = p.tile;
       // ONLY the pioneer steps onto the panel now — the pack waits for the reveal beat
       r.depth = S.section.index + 1; r.path[S.section.index] = p.tile;
-      A.playStep();
+      A.playStepPioneer();                                // audio (G3.9): every WTA pick is a fresh-tile pioneer risk
       if (!r.isYou) say(randNpc(p.runnerIdx), CHAT.wtaClear, null, 0.22);
       S.phase = 'hold'; S.tHold = S.wta.ff ? 130 : WTA_HOLD_MS;
     }
     updateHud();
+  }
+
+  // G3.7: the instant the field drops to exactly two AND you are one of them — dim + twin spotlights +
+  // 'DOWN TO YOU AND {NAME}' + a single tension stinger. Fires once per round.
+  function wtaMaybeFinalTwo() {
+    if (!S.wta || S.wta._finalTwoFired) return;
+    if (S.wta.aliveCount !== 2 || !you() || !you().alive) return;
+    S.wta._finalTwoFired = true;
+    var seats = [], otherName = '—';
+    for (var i = 0; i < S.runners.length; i++) if (S.runners[i].alive) { seats.push(i); if (!S.runners[i].isYou) otherName = S.runners[i].name; }
+    A.playStinger();
+    S.finalTwo = { t: 0, dur: FINALTWO_MS, other: otherName, seats: seats };   // visual dim gated in render
   }
 
   // after the reveal beat, the rest of the living pack crosses onto the proven panel together
@@ -616,19 +702,25 @@
     S.wta.winner = w;
     var r = w >= 0 ? S.runners[w] : null;
     if (r && r.isYou) {
-      var payout = M.settleCents(S.wta.stakeCents, S.wta.payoutBps);
-      S.balance += payout;
-      A.playWin();
+      var payout = M.settleCents(S.wta.stakeCents, S.wta.payoutBps);   // fixed amount; the beat is presentation only
+      A.playWin();                                                     // identical fanfare every time (RG-C5)
       say(randNpc(w), CHAT.wtaWinOther, { who: 'You' }, 1);
       S.banner = { kind: 'wtawin', payout: payout, profit: payout - S.wta.stakeCents,
         potCents: S.wta.potCents, stake: S.wta.stakeCents, multBps: S.wta.payoutBps, field: S.wta.field };
+      S.result = 'win';
+      // G3.4 celebration beat before the banner; credit deferred so coins land as BALANCE ticks. reduceMotion → skip.
+      if (beginWinBeat(S.section ? S.section.index : 0)) { S._pendingCredit = payout; S.phase = 'winbeat'; S.tWin = WIN_BEAT_MS; updateHud(); return; }
+      S.balance += payout;
     } else {
       say(randNpc(w), CHAT.wtaWinOther, { who: r ? r.name : '—' }, 1);
       S.banner = { kind: 'wtaloss', winner: r ? r.name : '—', stake: S.wta.stakeCents,
         potCents: S.wta.potCents, field: S.wta.field,
         diedSection: (you() && you().diedSection >= 0) ? you().diedSection + 1 : 0 };
+      S.result = 'loss';
     }
-    S.result = (r && r.isYou) ? 'win' : 'loss';
+    finishWtaEnd();
+  }
+  function finishWtaEnd() {
     S.phase = 'ended';
     S.lastFair = { seed: S.round.seed, hash: S.round.seedHash };
     showBanner();
@@ -649,7 +741,13 @@
       var sp = 1 - Math.max(0, S.tSpin) / WTA_SPIN_MS, eased = easeOutCubic(sp);
       var N = S.runners.length, TOTAL = 3 * N + S.spinPick;
       var idx = Math.floor(eased * TOTAL) % N;
-      if (idx !== S.spinIdx) { S.spinIdx = idx; A.playTick(); }
+      if (idx !== S.spinIdx) {
+        S.spinIdx = idx; A.playTick();   // tick cadence already ramps with the easeOutCubic deceleration (G3.6)
+        if (!reduceMotion) {             // comet after-image on the lit token (dense in the fast phase)
+          var lr = S.runners[idx];
+          if (lr && lr.rx != null) { (S.spinTrail = S.spinTrail || []).push({ x: lr.rx, y: lr.ry, color: lr.color, t: 0 }); if (S.spinTrail.length > 8) S.spinTrail.shift(); }
+        }
+      }
       updateTimerHud();
       if (S.tSpin <= 0) { S.tSpin = 0; S.spinIdx = S.spinPick; wtaSpinEnd(); }
     } else if (S.phase === 'turn') {
@@ -662,11 +760,13 @@
       } else {
         S.tThink -= dt; if (S.tThink <= 0) wtaCommit(S.active, wtaNpcPick());
       }
-    } else if (S.phase === 'reveal') { S.tReveal -= dt; if (S.tReveal <= 0) wtaApplyReveal(); }
+    } else if (S.phase === 'reveal') { S.tReveal -= dt; if (S.tReveal <= 0) { if (pioneerBeatOn()) beginSuspense(); else wtaApplyReveal(); } }
+    else if (S.phase === 'suspense') { S.tSuspense -= dt; if (S.tSuspense <= 0) wtaApplyReveal(); }   // G3.1
     else if (S.phase === 'hold') { S.tHold -= dt; if (S.tHold <= 0) wtaPackFollow(); }
     else if (S.phase === 'follow') { S.tFollow -= dt; if (S.tFollow <= 0) wtaAfterResolve(); }
     else if (S.phase === 'shove') { S.tShove -= dt; if (S.tShove <= 0) wtaAfterResolve(); }
     else if (S.phase === 'gap') { S.tGap -= dt; if (S.tGap <= 0) wtaAfterResolve(); }
+    else if (S.phase === 'winbeat') { S.tWin -= dt; if (S.tWin <= 0) { S.balance += (S._pendingCredit || 0); S._pendingCredit = 0; finishWtaEnd(); } }   // G3.4
     else if (S.phase === 'crash') { S.tCrash -= dt; if (S.tCrash <= 0) wtaAfterResolve(); }
   }
 
@@ -674,7 +774,9 @@
   //  LOOP
   // =====================================================================
   function update(dt) {
-    updateFx(dt);   // reveal particles + bloom decay (both modes)
+    // G3.3/3.4 hit-stop: hold ALL logic for a few ms while render keeps drawing — the freeze-frame punch.
+    if (S.hitStop > 0) { S.hitStop = Math.max(0, S.hitStop - dt); return; }
+    updateFx(dt);   // reveal particles + bloom decay + beat FX (both modes)
     if (S.mode === 'wta') { updateWta(dt); return; }
     tweenCamera(dt, you() ? you().depth : 0);
     S.flash = Math.max(0, S.flash - dt / 280);
@@ -687,10 +789,12 @@
     // rather than the RTP-folded 0.97x (which would read as "already losing").
     var trueMult = (you() && you().depth >= 1) ? M.displayMultBps(you().rawMult) / M.ONE_X_BPS : 1;
     S.displayMult += (trueMult - S.displayMult) * Math.min(1, dt / 120);
+    if (Math.abs(trueMult - S.displayMult) < 0.001) S.displayMult = trueMult;   // G3.5: settle EXACT at rest
 
     if (S.phase === 'shuffle') {
       S.tShuffle -= dt;
       if (S.tShuffle <= SPIN_MS && !S.reshuffled) { armBombs(); S.reshuffled = true; } // scramble under the covers
+      if (S.tShuffle <= SPIN_MS && !S.shuffleWhooshed) { S.shuffleWhooshed = true; A.playWhoosh(); } // audio (G3.9): carousel start
       if (S.tShuffle <= 0) { setActive(S.order[0]); }
       updateTimerHud();
     } else if (S.phase === 'turn') {
@@ -709,11 +813,17 @@
         }
       }
     } else if (S.phase === 'reveal') {
-      S.tReveal -= dt; if (S.tReveal <= 0) applyReveal();
+      S.tReveal -= dt; if (S.tReveal <= 0) { if (pioneerBeatOn()) beginSuspense(); else applyReveal(); }
+    } else if (S.phase === 'suspense') {
+      S.tSuspense -= dt; if (S.tSuspense <= 0) applyReveal();       // G3.1: held breath, THEN the flip
+    } else if (S.phase === 'hold') {
+      S.tHold -= dt; if (S.tHold <= 0) { A.playThud(); S.phase = 'shove'; S.tShove = SHOVE_MS; updateHud(); } // G3.2 → shove
     } else if (S.phase === 'shove') {
       S.tShove -= dt; if (S.tShove <= 0) afterShove();
     } else if (S.phase === 'cashout') {
       S.tCashout -= dt; if (S.tCashout <= 0) advanceTurn();
+    } else if (S.phase === 'winbeat') {
+      S.tWin -= dt; if (S.tWin <= 0) { S.balance += (S._pendingCredit || 0); S._pendingCredit = 0; endRound('win'); }
     } else if (S.phase === 'crash') {
       S.tCrash -= dt; if (S.tCrash <= 0) crashEnd();
     } else if (S.phase === 'gap') {
@@ -733,12 +843,23 @@
     requestAnimationFrame(frame);
   }
 
+  // the ONE displayed multiplier string (eased during a round, EXACT at rest) — top-left, cash button, rail
+  function liveMultText() { var mv = S.displayMult; return (mv >= 100 ? mv.toFixed(0) : mv.toFixed(2)) + 'x'; }
+  function cashLabel() {
+    var easedBps = Math.round(S.displayMult * M.ONE_X_BPS);   // DISPLAY only; the real payout uses exact rawMult
+    return 'CASH OUT  ' + M.formatMoney(M.settleCents(S.bet, easedBps)) + '  ·  ' + liveMultText();
+  }
+
   // eased multiplier count-up owns the HUD number during a round (updateHud sets it otherwise)
   function tickMultHud(ts) {
     if (S.phase === 'idle' || S.phase === 'ended' || S.phase === 'lobby') return;
     if (S.mode === 'wta') { var f = S.wta ? S.wta.field : WTA_FIELD; $('mult-val').textContent = M.formatX(M.wtaPayoutBps(f)); return; }
-    var mv = S.displayMult;
-    $('mult-val').textContent = (mv >= 100 ? mv.toFixed(0) : mv.toFixed(2)) + 'x';
+    // G3.5: single source of truth — the eased top-left value ALSO drives the cash-out button + your rail row,
+    // every frame, so all three read the same number while easing (they settle exact at rest).
+    $('mult-val').textContent = liveMultText();
+    var btn = $('btn-action');
+    if (btn && btn.classList && btn.classList.contains('is-cashout')) btn.textContent = cashLabel();
+    if (_railYouMult) { try { _railYouMult.textContent = liveMultText(); } catch (e) { _railYouMult = null; } }
   }
 
   // =====================================================================
@@ -811,6 +932,32 @@
     ctx.closePath();
   }
 
+  // camera transform for a frame: the decaying bomb-shake AND the held-breath dolly-in (scale about
+  // centre). Returns true when a save() was pushed (caller must restore). reduceMotion → no push.
+  function applyCamera() {
+    var shook = S.shakeAmp > 0.1;
+    var pushed = !reduceMotion && S.camPush > 0.0015;
+    if (!shook && !pushed) return false;
+    ctx.save();
+    if (pushed) { var pz = 1 + S.camPush; ctx.translate(VW * 0.5, VH * 0.5); ctx.scale(pz, pz); ctx.translate(-VW * 0.5, -VH * 0.5); }
+    if (shook) ctx.translate((Math.random() - 0.5) * 2 * S.shakeAmp, (Math.random() - 0.5) * 2 * S.shakeAmp);
+    return true;
+  }
+  // cheap desaturation: a cool-dark overlay through YOUR crash hold (dread, not a filter). Screen space.
+  function drawDeathDesat() {
+    if (reduceMotion) return;
+    if (!(S.mode === 'solo' ? S.phase === 'crash' : (S.phase === 'crash' && you() && !you().alive))) return;
+    if (!S.deathBeat || !S.deathBeat.mine) return;
+    var dur = S.mode === 'solo' ? CRASH_MS : CRASH_MS * 0.55;
+    var prog = Math.min(1, (dur - Math.max(0, S.tCrash)) / (dur * 0.35));
+    ctx.fillStyle = 'rgba(10,14,22,' + (DEATH_DESAT_MAX * prog).toFixed(3) + ')';
+    ctx.fillRect(0, 0, VW, VH);
+  }
+  // the punched rose flash on YOUR bomb (sharp first frame ~0.5 alpha, fast decay). Screen space.
+  function drawDeathFlash() {
+    if (S.deathFlash > 0) { ctx.fillStyle = 'rgba(244,63,94,' + (S.deathFlash * 0.5).toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH); }
+  }
+
   function render() {
     ctx.clearRect(0, 0, VW, VH);
     if (S.mode === 'wta') {
@@ -823,8 +970,7 @@
     var L = layout();
     var curSection = S.section.index;
 
-    var shook = S.shakeAmp > 0.1;
-    if (shook) { ctx.save(); ctx.translate((Math.random() - 0.5) * 2 * S.shakeAmp, (Math.random() - 0.5) * 2 * S.shakeAmp); }
+    var cam = applyCamera();   // bomb-shake + held-breath dolly-in
 
     drawBackdrop(L);
     drawBoardWell(L);   // sink the active row into a darkened stone recess (figure-ground)
@@ -844,16 +990,19 @@
     if (S.phase === 'shove') drawHustle(L);
     if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) drawTurnHelpers(L);
     drawRunners(L);
-    drawParticles();   // ember spray / green bloom on the just-resolved tile
+    drawParticles();   // ember spray / green bloom / falling dust on the just-resolved tile
 
-    if (shook) ctx.restore();
+    if (cam) ctx.restore();
 
+    drawDeathDesat();  // cool-dark dread overlay through your crash hold (G3.3)
     if (S.cashFx) drawCashFx();
+    if (S.winFx || (S.coins && S.coins.length)) drawWinFx();   // cash-out celebration (G3.4)
 
     if (S.flash > 0) {
       ctx.fillStyle = 'rgba(244,63,94,' + (S.flash * 0.32).toFixed(3) + ')';
       ctx.fillRect(0, 0, VW, VH);
     }
+    drawDeathFlash();  // punched rose flash on YOUR bomb (G3.3)
   }
 
   function drawCashFx() {
@@ -1157,11 +1306,198 @@
         if (p.life >= p.max) { S.particles.splice(i, 1); continue; }
         var d = dt / 1000;
         p.x += p.vx * d; p.y += p.vy * d;
-        p.vy += (p.kind === 'bomb' ? 150 : 42) * d;   // embers fall, sparks drift up
+        p.vy += (p.kind === 'bomb' ? 150 : p.kind === 'dust' ? 120 : 42) * d;   // embers/dust fall, sparks drift up
         p.vx *= (1 - 0.6 * d);
       }
     }
     if (S.bloom) { S.bloom.t += dt; if (S.bloom.t >= S.bloom.dur) S.bloom = null; }
+    // ---- G3 beat / celebration timers (both modes) ----
+    S.deathFlash = Math.max(0, S.deathFlash - dt / 200);                 // punched rose flash, fast decay
+    S.camPush += (S.camPushTarget - S.camPush) * Math.min(1, dt / 90);   // eased dolly-in / relax
+    if (S.camPushTarget === 0 && S.camPush < 0.0005) S.camPush = 0;
+    if (S.deathBeat) S.deathBeat.t += dt;                                // crack/fall + plunge (held until next round)
+    if (S.finalTwo) { S.finalTwo.t += dt; if (S.finalTwo.t >= S.finalTwo.dur) S.finalTwo = null; }
+    if (S.seatFlare) { S.seatFlare.t += dt; if (S.seatFlare.t >= S.seatFlare.dur) S.seatFlare = null; }
+    if (S.stripSweep > 0) S.stripSweep = Math.max(0, S.stripSweep - dt);
+    if (S.spinTrail && S.spinTrail.length) {
+      for (var st = S.spinTrail.length - 1; st >= 0; st--) { S.spinTrail[st].t += dt; if (S.spinTrail[st].t >= SPIN_TRAIL_MS) S.spinTrail.splice(st, 1); }
+    }
+    updateWinFx(dt);
+  }
+
+  // advance the cash-out celebration: the burst/shockwave hold + the bounded coin sparks homing to BALANCE
+  function updateWinFx(dt) {
+    if (S.winFx) { S.winFx.t += dt; if (S.winFx.t >= S.winFx.dur && (!S.coins || !S.coins.length)) S.winFx = null; }
+    if (S.coins && S.coins.length) {
+      for (var i = S.coins.length - 1; i >= 0; i--) {
+        var c = S.coins[i]; c.t += dt;
+        var e = c.t - c.delay; if (e < 0) continue;
+        var u = e / c.dur;
+        if (u >= 1) { S.coins.splice(i, 1); continue; }
+        var ez = easeInCubic(u);
+        c.x = c.x0 + (c.tx - c.x0) * ez;
+        c.y = c.y0 + (c.ty - c.y0) * ez - Math.sin(u * Math.PI) * c.arc;   // a small arc lift before it lands
+        c.spin += dt * 0.02;
+      }
+    }
+  }
+
+  // ---- G3 beat orchestration (presentation-only; the pick/outcome is already committed) ----
+  function pioneerBeatOn() {
+    // a held-breath beat only where a genuine FRESH-tile risk resolves (pioneer picks), and never during
+    // the WTA fast-forward-to-finish after you're already out.
+    if (!S.pending || !S.pending.isPioneer) return false;
+    if (S.mode === 'wta' && S.wta && S.wta.ff) return false;
+    return true;
+  }
+  function beginSuspense() {
+    S.tSuspense = SUSPENSE_MS;
+    S.phase = 'suspense';
+    if (!reduceMotion) S.camPushTarget = SUSPENSE_PUSH;   // dolly in a hair and hold the breath
+    updateHud();
+  }
+
+  // your bomb = the FULL death beat (hit-stop + punched rose flash here, plunge + desat in render);
+  // an NPC / rival = a SMALLER shatter only. Falling dust for both. Module-const durations (RG-C5).
+  function beginDeathBeat(tile, section, mine) {
+    if (reduceMotion) { if (mine) S.flash = 0.7; return; }   // degrade: static bomb tile + dead-X + a plain rose flash
+    S.deathBeat = { tile: tile, section: section, t: 0, dur: mine ? DEATH_CRACK_MS : DEATH_CRACK_NPC_MS, mine: !!mine };
+    if (mine) { S.hitStop = HITSTOP_DEATH_MS; S.deathFlash = 1; }
+    var _dl = layout(); spawnDust(tileCX(tile, _dl), rowY(section, _dl), mine);
+  }
+  // a short fall of grey stone dust off the shattered panel (bounded, reduceMotion-gated like spawnBurst)
+  function spawnDust(cx, cy, mine) {
+    if (reduceMotion) return;
+    if (!S.particles) S.particles = [];
+    var n = mine ? 10 : 5;
+    for (var i = 0; i < n; i++) {
+      S.particles.push({ x: cx + (Math.random() - 0.5) * 22, y: cy, kind: 'dust',
+        vx: (Math.random() - 0.5) * 26, vy: 8 + Math.random() * 30,
+        life: 0, max: 420 + Math.random() * 320, sz: 0.8 + Math.random() * 1.6 });
+    }
+  }
+
+  // celebration VISUAL tier keys ONLY on the structural depth milestone reached (never money): sections
+  // 0-1 standard, 2-3 deep, 4+ full takeover with a wider shine sweep.
+  function winTier(sectionIdx) { return sectionIdx >= WIN_TIER_FULL ? 2 : sectionIdx >= WIN_TIER_DEEP ? 1 : 0; }
+
+  // start the cash-out / GOAL celebration. Returns false under reduceMotion so the caller finishes at once
+  // with no beat. playWin() (identical every time) is fired by the caller BEFORE this — audio is untiered.
+  function beginWinBeat(sectionIdx) {
+    if (reduceMotion) return false;
+    var L = layout(), p = you();
+    var x = (p && p.rx != null) ? p.rx : tileCX(Math.floor(L.tiles / 2), L);
+    var y = (p && p.ry != null) ? p.ry : rowY(Math.max(0, sectionIdx - 1), L);
+    var tier = winTier(sectionIdx), tgt = balanceScreenPos();
+    S.winFx = { x: x, y: y, t: 0, dur: WIN_BEAT_MS, tier: tier, tx: tgt.x, ty: tgt.y };
+    S.hitStop = HITSTOP_WIN_MS;
+    if (!S.particles) S.particles = [];
+    var burst = 12 + tier * 4;                                // gold + emerald burst at your token
+    for (var i = 0; i < burst; i++) {
+      var a = Math.random() * Math.PI * 2, sp = 30 + Math.random() * 80;
+      S.particles.push({ x: x, y: y, kind: 'win', gold: Math.random() < 0.55,
+        vx: Math.cos(a) * sp * 0.7, vy: Math.sin(a) * sp * 0.7 - 28,
+        life: 0, max: 520 + Math.random() * 300, sz: 1.1 + Math.random() * 1.8 });
+    }
+    var nCoins = Math.min(WIN_COIN_CAP, 16 + tier * 4);       // bounded coin sparks streaming to BALANCE
+    S.coins = [];
+    for (var k = 0; k < nCoins; k++) {
+      var ox = (Math.random() - 0.5) * 26, oy = (Math.random() - 0.5) * 18;
+      S.coins.push({ x0: x + ox, y0: y + oy, x: x + ox, y: y + oy,
+        tx: tgt.x + (Math.random() - 0.5) * 26, ty: tgt.y + (Math.random() - 0.5) * 12,
+        arc: 28 + Math.random() * 46, delay: k * 12, dur: 460 + Math.random() * 160,
+        t: 0, spin: Math.random() * 6.28, r: 2.4 + Math.random() * 1.4 });
+    }
+    return true;
+  }
+  // screen-space centre of the BALANCE readout relative to the canvas, so coin sparks fly toward it
+  // (headless getBoundingClientRect is stubbed → a harmless default; never throws).
+  function balanceScreenPos() {
+    try {
+      var b = $('balance'), mrect = canvas.getBoundingClientRect();
+      if (b && b.getBoundingClientRect) {
+        var br = b.getBoundingClientRect();
+        return { x: (br.left + br.width / 2) - mrect.left, y: (br.top + br.height / 2) - mrect.top };
+      }
+    } catch (e) {}
+    return { x: VW * 0.22, y: -30 };   // fallback: up toward the HUD
+  }
+
+  // the cash-out celebration overlay: warm bloom pulse + emerald shockwave at the token, a tier-2 shine
+  // sweep, and the coin sparks. Drawn in screen space over the board.
+  function drawWinFx() {
+    var f = S.winFx;
+    if (f) {
+      var u = Math.min(1, f.t / f.dur), tier = f.tier;
+      var bloomA = Math.sin(Math.min(1, u * 1.2) * Math.PI) * (0.10 + 0.05 * tier);   // warm bloom pulse
+      if (bloomA > 0.002) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = bloomA;
+        var bg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, Math.max(VW, VH) * (0.5 + 0.12 * tier));
+        bg.addColorStop(0, 'rgba(255,224,150,0.9)'); bg.addColorStop(0.5, 'rgba(255,180,90,0.25)'); bg.addColorStop(1, 'rgba(255,150,60,0)');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, VW, VH); ctx.restore();
+      }
+      var rings = tier >= 1 ? 2 : 1;                                                   // emerald shockwave
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (var ri = 0; ri < rings; ri++) {
+        var ru = Math.min(1, (f.t - ri * 130) / (f.dur * 0.9));
+        if (ru <= 0) continue;
+        var rr = (18 + 46 * (1 + 0.4 * tier)) * ru + 6;
+        ctx.globalAlpha = (1 - ru) * 0.85; ctx.lineWidth = 3 * (1 - ru) + 0.8;
+        ctx.strokeStyle = 'rgba(52,211,153,1)'; ctx.shadowColor = 'rgba(52,211,153,0.8)'; ctx.shadowBlur = 12 * (1 - ru);
+        ctx.beginPath(); ctx.arc(f.x, f.y, rr, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+      if (tier >= 2) {                                                                 // full takeover: wide shine sweep
+        var sw = u * 1.15;
+        if (sw <= 1) {
+          var sx = -VW * 0.5 + sw * VW * 2, sgw = VW * 0.5;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * Math.sin(Math.min(1, sw) * Math.PI);
+          var sg = ctx.createLinearGradient(sx - sgw, 0, sx + sgw, VH);
+          sg.addColorStop(0, 'rgba(255,240,200,0)'); sg.addColorStop(0.5, 'rgba(255,244,214,0.6)'); sg.addColorStop(1, 'rgba(255,240,200,0)');
+          ctx.fillStyle = sg; ctx.fillRect(0, 0, VW, VH); ctx.restore();
+        }
+      }
+    }
+    if (S.coins && S.coins.length) {                                                   // coin sparks → BALANCE
+      ctx.save();
+      for (var i = 0; i < S.coins.length; i++) {
+        var c = S.coins[i]; if (c.t < c.delay) continue;
+        var sq = Math.abs(Math.cos(c.spin));
+        ctx.save(); ctx.translate(c.x, c.y);
+        ctx.fillStyle = '#ffd469';
+        ctx.beginPath(); ctx.arc(0, 0, c.r * (0.4 + 0.6 * sq), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,247,214,0.92)';
+        ctx.beginPath(); ctx.arc(-c.r * 0.25, -c.r * 0.25, c.r * 0.35 * (0.4 + 0.6 * sq), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+
+  // two halves of the shattered panel splitting apart and falling into the dark (G3.3 / G3.7 elimination)
+  function drawCrackHalves(x, y, w, h, sprite, prog, mine) {
+    var fall = mine ? (h * 2.4 + w) : (h * 1.15), cx = x + w / 2;
+    for (var side = 0; side < 2; side++) {
+      var dir = side === 0 ? -1 : 1, ez = easeInCubic(prog);
+      var dy = ez * fall, dx = dir * ez * w * 0.18, ang = dir * prog * (mine ? 0.5 : 0.3);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - prog * (mine ? 0.85 : 1.05));
+      var pcx = cx, pcy = y + h * 0.5;
+      ctx.translate(pcx + dx, pcy + dy); ctx.rotate(ang); ctx.translate(-pcx, -pcy);
+      ctx.beginPath();
+      if (side === 0) { ctx.moveTo(x - 1, y - 1); ctx.lineTo(cx, y - 1); ctx.lineTo(cx, y + h + 1); ctx.lineTo(x - 1, y + h + 1); }
+      else { ctx.moveTo(cx, y - 1); ctx.lineTo(x + w + 1, y - 1); ctx.lineTo(x + w + 1, y + h + 1); ctx.lineTo(cx, y + h + 1); }
+      ctx.closePath(); ctx.clip();
+      roundRect(x, y, w, h, 9); ctx.clip();
+      drawTileFace(sprite, x, y, w, h, 1);
+      ctx.strokeStyle = 'rgba(255,120,60,0.7)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y + h); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function deathBeatFor(s, i) {   // the active crack for THIS tile, or null (t past dur → falls back to static)
+    var d = S.deathBeat;
+    return (d && d.section === s && d.tile === i && d.t < d.dur) ? d : null;
   }
   function drawParticles() {
     if (S.bloom) {
@@ -1173,12 +1509,25 @@
       ctx.restore();
     }
     if (!S.particles || !S.particles.length) return;
+    // additive glowing sparks: bomb embers / safe sparks / win gold+emerald
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (var i = 0; i < S.particles.length; i++) {
-      var p = S.particles[i], lp = p.life / p.max;
+      var p = S.particles[i]; if (p.kind === 'dust') continue;
+      var lp = p.life / p.max;
       ctx.globalAlpha = 1 - lp;
-      ctx.fillStyle = p.kind === 'bomb' ? (lp < 0.5 ? 'rgba(255,200,90,1)' : 'rgba(244,90,60,1)') : 'rgba(110,240,180,1)';
+      if (p.kind === 'bomb') ctx.fillStyle = lp < 0.5 ? 'rgba(255,200,90,1)' : 'rgba(244,90,60,1)';
+      else if (p.kind === 'win') ctx.fillStyle = p.gold ? 'rgba(255,212,105,1)' : 'rgba(110,240,180,1)';
+      else ctx.fillStyle = 'rgba(110,240,180,1)';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.sz * (1 - 0.4 * lp), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    // falling stone dust: normal blend, muted grey — reads as debris, not glow
+    ctx.save();
+    for (var j = 0; j < S.particles.length; j++) {
+      var q = S.particles[j]; if (q.kind !== 'dust') continue;
+      var lq = q.life / q.max;
+      ctx.globalAlpha = (1 - lq) * 0.5; ctx.fillStyle = 'rgba(150,140,128,1)';
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.sz * (1 - 0.3 * lq), 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -1439,12 +1788,21 @@
     else if (state === 'past') { stroke = 'rgba(120,140,155,0.16)'; dim = 0.62; }
     else { stroke = 'rgba(120,140,155,0.12)'; dim = 0.55; } // locked
 
+    // G3.3: the freshly-stepped death tile shatters into two falling halves instead of a static bomb face
+    var db = deathBeatFor(s, i);
+    if (db) { drawCrackHalves(x, y, w, h, tileBombImg, Math.min(1, db.t / db.dur), db.mine); return; }
+
     ctx.save();
-    // reveal pop — scale the just-resolved tile about its centre
+    // reveal pop — scale the just-resolved tile about its centre; during the held breath the PENDING
+    // pioneer tile swells and holds (G3.1) instead
     if (S.tileFx && S.tileFx.section === s && S.tileFx.tile === i && S.tileFx.dur > 0) {
       var sc = popBump(S.tileFx.t / S.tileFx.dur);
       var pcx = x + w / 2, pcy = y + h / 2;
       ctx.translate(pcx, pcy); ctx.scale(sc, sc); ctx.translate(-pcx, -pcy);
+    } else if (!reduceMotion && S.phase === 'suspense' && S.pending && S.pending.tile === i && s === S.section.index) {
+      var ssc = 1 + 0.09 * easeOutCubic(Math.min(1, (1 - Math.max(0, S.tSuspense) / SUSPENSE_MS) * 2));
+      var scx = x + w / 2, scy = y + h / 2;
+      ctx.translate(scx, scy); ctx.scale(ssc, ssc); ctx.translate(-scx, -scy);
     }
     // carved-stone tile face (state sprite / procedural fallback); sprites carry their own colour so
     // the wash is only a faint reinforce on the end-of-round bomb hint
@@ -1468,6 +1826,13 @@
     roundRect(x, y, w, h, 9);
     ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke();
     ctx.shadowBlur = 0;
+    // held-breath tension ring on the pending pioneer tile (G3.1)
+    if (!reduceMotion && S.phase === 'suspense' && S.pending && S.pending.tile === i && s === S.section.index) {
+      var tb = 0.5 + 0.5 * Math.sin(nowTs / 90);
+      roundRect(x - 1.5, y - 1.5, w + 3, h + 3, 10);
+      ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(226,232,240,' + (0.25 + 0.3 * tb).toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(226,232,240,0.5)'; ctx.shadowBlur = 4 + 4 * tb; ctx.stroke(); ctx.shadowBlur = 0;
+    }
     ctx.restore();
 
     // procedural glyph only when the sprite (which has its own carved seal) isn't loaded
@@ -1718,7 +2083,7 @@
     var col, forRow, hover;
     var isActor = (idx === S.active);
     if (!r.alive) { col = r.path[r.diedSection]; forRow = r.diedSection; hover = 3; }
-    else if (isActor && (S.phase === 'reveal')) { col = S.pending.tile; forRow = S.section.index; hover = -L.tileH * 0.12; }
+    else if (isActor && (S.phase === 'reveal' || S.phase === 'suspense')) { col = S.pending.tile; forRow = S.section.index; hover = -L.tileH * 0.12; }  // G3.1: stand on the chosen tile through the held breath
     else { forRow = r.depth - 1; col = forRow >= 0 ? r.path[forRow] : null; hover = -L.tileH * 0.55 - 3; }
     if (col == null) col = Math.floor(L.tiles / 2);
     return { col: col, forRow: forRow, hover: hover };
@@ -1738,6 +2103,19 @@
       spread = (k - (n - 1) / 2) * sp;
     }
     return { x: tileCX(cell.col, L) + spread, y: rowY(cell.forRow, L) + cell.hover };
+  }
+
+  // G3.8: a fractional lean toward the acting NPC's cosmetic candidate tiles over its THINK window —
+  // reach candidate 1, retreat, reach candidate 2, settle. Position/pacing only; the pick is unchanged.
+  function npcLeanOffset(r, prog, L, base) {
+    var c = r._delib; if (!c || !c.length) return { dx: 0, dy: 0 };
+    var target, k;
+    if (prog < 0.4) { target = c[0]; k = prog / 0.4; }
+    else if (prog < 0.55) { target = c[0]; k = 1 - (prog - 0.4) / 0.15; }
+    else if (c.length > 1 && prog < 0.9) { target = c[1]; k = (prog - 0.55) / 0.35; }
+    else { target = c[c.length > 1 ? 1 : 0]; k = Math.max(0, 1 - (prog - 0.9) / 0.1); }
+    var candCX = tileCX(target, L), candCY = rowY(S.section.index, L), leanFrac = 0.42;
+    return { dx: (candCX - base.x) * leanFrac * k, dy: (candCY - base.y) * leanFrac * 0.5 * k };
   }
 
   function drawRunners(L) {
@@ -1761,8 +2139,14 @@
       var co = { rank: group.indexOf(i), count: group.length };
       r._co = co;   // drawToken ladders co-located tags vertically so their boxes never overlap
       var tgt = runnerTarget(r, L, i, total, c, co);
-      if (r.rx == null) { r.rx = tgt.x; r.ry = tgt.y; }
       var isActor = (i === S.active);
+      // G3.8: the acting NPC visibly leans toward 1-2 cosmetic candidate tiles and retreats before it commits
+      if (isActor && !r.isYou && S.phase === 'turn' && r._delib && r._delib.length && !reduceMotion) {
+        var lp = r._thinkTotal ? Math.max(0, Math.min(1, 1 - S.tThink / r._thinkTotal)) : 0;
+        var lean = npcLeanOffset(r, lp, L, tgt);
+        tgt = { x: tgt.x + lean.dx, y: tgt.y + lean.dy };
+      }
+      if (r.rx == null) { r.rx = tgt.x; r.ry = tgt.y; }
       var k = (S.phase === 'reveal' && isActor) ? 0.34 : 0.18;
       r.rx += (tgt.x - r.rx) * k;
       r.ry += (tgt.y - r.ry) * k;
@@ -1789,6 +2173,16 @@
     // during the spin, fade the runners who aren't currently under the picker
     if (S.mode === 'wta' && S.phase === 'spin' && r.id !== S.spinIdx) ctx.globalAlpha = 0.32;
     if (!r.alive) {
+      // G3.3: YOUR medallion plunges out of frame the instant your tile shatters (held through the hit-stop)
+      if (r.isYou && S.deathBeat && S.deathBeat.mine && S.deathBeat.section === r.diedSection && !reduceMotion) {
+        var pp = S.deathBeat.t / 700;
+        var pdy = easeInCubic(Math.min(1.7, pp)) * (VH * 0.9);
+        ctx.globalAlpha = Math.max(0, 1 - pp * 0.55);
+        ctx.translate(x, y + pdy); ctx.rotate(pp * 2.4);
+        if (med) ctx.drawImage(med.canvas, -med.cx, -med.cy, med.cssW, med.cssH);
+        else { ctx.fillStyle = r.color; ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore(); return;
+      }
       // a spent seal: the medallion, desaturated and cracked, under the rose out-mark
       ctx.globalAlpha = 0.5;
       if (med) {
@@ -1810,8 +2204,8 @@
       ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke();
       ctx.restore(); return;
     }
-    // active-actor ring
-    if (isActor && (S.phase === 'turn' || S.phase === 'reveal')) {
+    // active-actor ring (kept through the held-breath suspense)
+    if (isActor && (S.phase === 'turn' || S.phase === 'reveal' || S.phase === 'suspense')) {
       ctx.strokeStyle = r.isYou ? 'rgba(56,189,248,0.7)' : 'rgba(255,255,255,0.4)';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(x, y, rad + 5 + Math.sin(r.bob * 2) * 1.5, 0, Math.PI * 2); ctx.stroke();
@@ -1899,7 +2293,7 @@
       var wl = r.name;
       ctx.font = '700 9px ' + fontSans();
       var wtw = ctx.measureText(wl).width, wbw = wtw + 12, wbh = 15, wbx = x - wbw / 2, wby = y - rad - wbh - 5;
-      var pion = (r.id === S.active) && (S.phase === 'turn' || S.phase === 'reveal');
+      var pion = (r.id === S.active) && (S.phase === 'turn' || S.phase === 'reveal' || S.phase === 'suspense');
       roundRect(wbx, wby, wbw, wbh, 5);
       ctx.fillStyle = r.isYou ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)'; ctx.fill();
       ctx.lineWidth = pion ? 1.6 : 1;
@@ -1926,19 +2320,30 @@
       var ox = VW / 2 + (pi - (n - 1) / 2) * 26;
       var bob = reduceMotion ? 0 : Math.sin(t * 2 + pi * 1.7) * 2.2;
       var oy = startY - rad - 6 + bob;
+      var med = medallionSprite(cols[pi], rad, DPR);   // G2 leftover: the idle preview uses the sculpted medallion
       ctx.save();
       if (isYou) { ctx.shadowColor = cols[pi]; ctx.shadowBlur = 14; }
-      var g = ctx.createRadialGradient(ox - rad * 0.3, oy - rad * 0.4, 1, ox, oy, rad);
-      g.addColorStop(0, lighten(cols[pi])); g.addColorStop(1, cols[pi]);
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(ox, oy, rad, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(ox, oy, rad, 0, Math.PI * 2); ctx.stroke();
-      if (isYou) {
-        ctx.fillStyle = 'rgba(4,18,26,0.9)';
-        ctx.beginPath(); ctx.arc(ox - 3.4, oy - 1, 1.8, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(ox + 3.4, oy - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+      if (med) {
+        ctx.drawImage(med.canvas, ox - med.cx, oy - med.cy, med.cssW, med.cssH);
+        ctx.shadowBlur = 0;
+        if (isYou) {   // glowing cyan gem core (matches drawToken)
+          var gem = ctx.createRadialGradient(ox, oy - 1, 0.5, ox, oy - 1, rad * 0.62);
+          gem.addColorStop(0, 'rgba(226,247,255,0.98)'); gem.addColorStop(0.42, 'rgba(56,189,248,0.92)'); gem.addColorStop(1, 'rgba(56,189,248,0)');
+          ctx.fillStyle = gem; ctx.beginPath(); ctx.arc(ox, oy - 1, rad * 0.62, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {   // smoke-safe fallback: the original gradient orb
+        var g = ctx.createRadialGradient(ox - rad * 0.3, oy - rad * 0.4, 1, ox, oy, rad);
+        g.addColorStop(0, lighten(cols[pi])); g.addColorStop(1, cols[pi]);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(ox, oy, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(ox, oy, rad, 0, Math.PI * 2); ctx.stroke();
+        if (isYou) {
+          ctx.fillStyle = 'rgba(4,18,26,0.9)';
+          ctx.beginPath(); ctx.arc(ox - 3.4, oy - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ox + 3.4, oy - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
       }
       ctx.restore();
     }
@@ -1995,8 +2400,7 @@
   // =====================================================================
   function renderWtaBoard() {
     var L = layout();
-    var shook = S.shakeAmp > 0.1;
-    if (shook) { ctx.save(); ctx.translate((Math.random() - 0.5) * 2 * S.shakeAmp, (Math.random() - 0.5) * 2 * S.shakeAmp); }
+    var cam = applyCamera();   // bomb-shake + held-breath dolly-in
     drawBackdrop(L);
     drawBoardWell(L);   // sink the active row into a darkened stone recess (figure-ground)
     drawPlatform(L, -1, 'START', null);
@@ -2009,13 +2413,64 @@
     drawWtaSectionLabels(L, lo, hi);
     drawTrail(L);
     if (S.phase === 'shove') drawHustle(L);
+    if (S.phase === 'spin') drawSpinTrail(L);   // comet after-images under the picker (G3.6)
     drawRunners(L);
-    drawParticles();   // ember spray / green bloom on the just-resolved panel
+    drawSeatFlare(L);  // glow flare on the seat the spin just chose (G3.6)
+    drawParticles();   // ember spray / green bloom / falling dust on the just-resolved panel
     if (S.phase === 'spin') drawSpinner(L);
-    if (shook) ctx.restore();
+    if (cam) ctx.restore();
+    drawFinalTwo(L);   // down-to-two field dim + twin spotlights (G3.7)
+    drawDeathDesat();  // cool-dark dread overlay while YOU are crashing out (G3.3)
     if (S.cashFx) drawCashFx();
+    if (S.winFx || (S.coins && S.coins.length)) drawWinFx();   // pot-win celebration (G3.4)
     if (S.phase !== 'lobby' && S.phase !== 'ended') drawWtaAliveStrip(L);
     if (S.flash > 0) { ctx.fillStyle = 'rgba(244,63,94,' + (S.flash * 0.32).toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH); }
+    drawDeathFlash();  // punched rose flash on YOUR bomb (G3.3)
+  }
+
+  // comet after-images of the picker as it hops between seats (fresh = bright, aged = faint)
+  function drawSpinTrail(L) {
+    if (reduceMotion || !S.spinTrail || !S.spinTrail.length) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < S.spinTrail.length; i++) {
+      var g = S.spinTrail[i], a = Math.max(0, 1 - g.t / SPIN_TRAIL_MS);
+      ctx.globalAlpha = a * 0.5;
+      ctx.strokeStyle = g.color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(g.x, g.y, 12 + (1 - a) * 8, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // an expanding glow flare on the seat the who-first spin landed on
+  function drawSeatFlare(L) {
+    var f = S.seatFlare; if (!f) return;
+    var r = S.runners[f.idx]; if (!r || r.rx == null) return;
+    var u = Math.min(1, f.t / f.dur);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - u) * 0.9;
+    var rad = 14 + u * 34;
+    var g = ctx.createRadialGradient(r.rx, r.ry, 0, r.rx, r.ry, rad);
+    g.addColorStop(0, 'rgba(255,244,214,0.9)'); g.addColorStop(0.5, 'rgba(255,214,150,0.4)'); g.addColorStop(1, 'rgba(255,214,150,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(r.rx, r.ry, rad, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // final-two cinematic: dim the field, then punch two soft spotlight pools on the survivors (G3.7)
+  function drawFinalTwo(L) {
+    var ft = S.finalTwo; if (!ft || reduceMotion) return;
+    var u = ft.t / ft.dur;
+    var dim = Math.sin(Math.min(1, u * 1.3) * Math.PI) * 0.5;   // fade in then out
+    if (dim <= 0.002) return;
+    ctx.save();
+    ctx.fillStyle = 'rgba(4,6,12,' + dim.toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalCompositeOperation = 'lighter';
+    for (var k = 0; k < ft.seats.length; k++) {
+      var r = S.runners[ft.seats[k]]; if (!r || r.rx == null) continue;
+      var rad = 74;
+      var g = ctx.createRadialGradient(r.rx, r.ry, 0, r.rx, r.ry, rad);
+      g.addColorStop(0, 'rgba(255,240,210,' + (0.34 * (dim / 0.5)).toFixed(3) + ')');
+      g.addColorStop(0.6, 'rgba(255,220,170,' + (0.12 * (dim / 0.5)).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,220,170,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(r.rx, r.ry, rad, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
 
   // Always-visible roster strip pinned to the canvas bottom edge — the rivals rail (which
@@ -2032,6 +2487,18 @@
     roundRect(x0 - 12, cy - 17, totalW + 24, 34, 17);
     ctx.fillStyle = 'rgba(7,11,17,0.78)'; ctx.fill();
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.stroke();
+    // light sweep across the strip on a spin landing (G3.6)
+    if (!reduceMotion && S.stripSweep > 0) {
+      var su = 1 - S.stripSweep / STRIP_SWEEP_MS;
+      ctx.save();
+      roundRect(x0 - 12, cy - 17, totalW + 24, 34, 17); ctx.clip();
+      ctx.globalCompositeOperation = 'lighter';
+      var swx = (x0 - 30) + su * (totalW + 60), sww = 46;
+      var sg = ctx.createLinearGradient(swx - sww, 0, swx + sww, 0);
+      sg.addColorStop(0, 'rgba(255,240,210,0)'); sg.addColorStop(0.5, 'rgba(255,240,210,0.5)'); sg.addColorStop(1, 'rgba(255,240,210,0)');
+      ctx.fillStyle = sg; ctx.fillRect(x0 - 12, cy - 17, totalW + 24, 34);
+      ctx.restore();
+    }
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left'; ctx.font = '800 12px ' + fontSans();
     ctx.fillStyle = 'rgba(226,232,240,0.92)';
@@ -2045,6 +2512,13 @@
         ctx.lineWidth = 2; ctx.strokeStyle = r.color; ctx.stroke();
         ctx.fillStyle = r.color; ctx.textAlign = 'center'; ctx.font = '800 10px ' + fontSans();
         ctx.fillText(r.isYou ? 'Y' : r.name.charAt(0), dx, cy + 0.5);
+        // chosen-seat flare on the strip dot after a spin landing (G3.6)
+        if (!reduceMotion && S.seatFlare && S.seatFlare.idx === i) {
+          var fu = Math.min(1, S.seatFlare.t / S.seatFlare.dur);
+          ctx.save(); ctx.globalAlpha = 1 - fu; ctx.lineWidth = 2; ctx.strokeStyle = r.color;
+          ctx.shadowColor = r.color; ctx.shadowBlur = 8;
+          ctx.beginPath(); ctx.arc(dx, cy, dotR + 3 + fu * 4, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
       } else {
         ctx.fillStyle = 'rgba(138,151,169,0.14)'; ctx.fill();
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(138,151,169,0.35)'; ctx.stroke();
@@ -2080,6 +2554,9 @@
     var x = tileX(i, L), y = rowY(s, L) - L.tileH / 2, w = L.tileW, h = L.tileH;
     // reveal armed bomb of the death section at round end
     if (S.phase === 'ended' && s === S.section.index && S.section.bombSet.has(i) && state === 'unknown') state = 'bombHint';
+    // G3.3/3.7: the freshly-stepped death panel shatters into two falling halves
+    var dbW = deathBeatFor(s, i);
+    if (dbW) { drawCrackHalves(x, y, w, h, tileBombImg, Math.min(1, dbW.t / dbW.dur), dbW.mine); return; }
     var stroke, lw = 1.5, glow = 0, wash = null, dim = 1;
     if (state === 'unknown') { stroke = 'rgba(150,172,190,0.34)'; }
     else if (state === 'proven') { stroke = 'rgba(52,211,153,0.6)'; wash = 'rgba(52,211,153,0.16)'; }
@@ -2090,6 +2567,10 @@
     if (S.tileFx && S.tileFx.section === s && S.tileFx.tile === i && S.tileFx.dur > 0) {
       var sc = popBump(S.tileFx.t / S.tileFx.dur), pcx = x + w / 2, pcy = y + h / 2;
       ctx.translate(pcx, pcy); ctx.scale(sc, sc); ctx.translate(-pcx, -pcy);
+    } else if (!reduceMotion && S.phase === 'suspense' && S.pending && S.pending.tile === i && s === S.section.index) {
+      var sscW = 1 + 0.09 * easeOutCubic(Math.min(1, (1 - Math.max(0, S.tSuspense) / SUSPENSE_MS) * 2));   // G3.1 held-breath swell
+      var scxW = x + w / 2, scyW = y + h / 2;
+      ctx.translate(scxW, scyW); ctx.scale(sscW, sscW); ctx.translate(-scxW, -scyW);
     }
     // carved-stone tile face (state sprite / procedural fallback)
     var spriteW = tileSpriteFor(state);
@@ -2107,6 +2588,13 @@
     if (glow > 0) { ctx.shadowColor = stroke; ctx.shadowBlur = glow; }
     roundRect(x, y, w, h, 9);
     ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); ctx.shadowBlur = 0;
+    // held-breath tension ring on the pending pioneer panel (G3.1)
+    if (!reduceMotion && S.phase === 'suspense' && S.pending && S.pending.tile === i && s === S.section.index) {
+      var tbW = 0.5 + 0.5 * Math.sin(nowTs / 90);
+      roundRect(x - 1.5, y - 1.5, w + 3, h + 3, 10);
+      ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(226,232,240,' + (0.25 + 0.3 * tbW).toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(226,232,240,0.5)'; ctx.shadowBlur = 4 + 4 * tbW; ctx.stroke(); ctx.shadowBlur = 0;
+    }
     ctx.restore();
     if (!imgReady(tileImg) && state === 'unknown') drawGlyph(x + w / 2, y + h / 2, Math.min(w, h) * 0.26, s * 31 + i, null);
     // "you can tap this NOW" halo — only when it's YOUR turn to pioneer this section's panel
@@ -2301,8 +2789,11 @@
     else if (S.phase === 'turn' && r && r.isYou) { el.textContent = 'YOUR TURN · pioneer or follow'; el.classList.add('is-you', 'pulse'); }
     else if (S.phase === 'turn' && r) { el.textContent = r.name + ' is choosing…'; }
     else if (S.phase === 'reveal') { el.textContent = (S.runners[S.pending.runnerIdx].name) + (S.pending.isBomb ? ' steps out…' : ' steps forward…'); }
+    else if (S.phase === 'suspense') { var sr = S.runners[S.pending.runnerIdx]; el.textContent = sr.isYou ? 'does it hold…' : sr.name + ' steps out onto it…'; if (sr.isYou) el.classList.add('is-you', 'pulse'); }
+    else if (S.phase === 'hold') { el.textContent = 'safe · it holds'; }
     else if (S.phase === 'shove') { el.textContent = 'the bridge shoves…'; }
     else if (S.phase === 'cashout' && S.cashFx) { el.textContent = S.cashFx.name + ' banks ' + M.formatX(S.cashFx.mult) + ' and walks'; }
+    else if (S.phase === 'winbeat') { el.textContent = 'you banked it'; el.classList.add('is-you'); }
     else if (S.phase === 'crash') { el.textContent = 'bomb'; }
     else if (S.phase === 'gap') { el.textContent = 'section cleared · next'; }
   }
@@ -2310,6 +2801,10 @@
   function updateStatusWta(el) {
     if (S.phase === 'lobby' || S.phase === 'ended') { el.hidden = true; return; }
     el.hidden = false; el.classList.remove('is-you', 'pulse');
+    // G3.7: the down-to-two cinematic takes the status while it plays
+    if (S.finalTwo && S.finalTwo.t < S.finalTwo.dur && you() && you().alive) {
+      el.textContent = 'DOWN TO YOU AND ' + S.finalTwo.other; el.classList.add('is-you', 'pulse'); return;
+    }
     if (S.phase === 'spin') {
       var pk = S.runners[S.spinIdx];
       el.textContent = 'spinning for who takes the first risk' + (pk ? ' … ' + (pk.isYou ? 'You' : pk.name) : '…');
@@ -2318,10 +2813,12 @@
       if (r && r.isYou) { el.textContent = 'YOUR TURN · pick a panel (no cashing out)'; el.classList.add('is-you', 'pulse'); }
       else { el.textContent = (r ? r.name : '') + ' is crossing…'; }
     } else if (S.phase === 'reveal') { el.textContent = S.runners[S.pending.runnerIdx].name + ' steps onto a panel…'; }
+    else if (S.phase === 'suspense') { var wr = S.runners[S.pending.runnerIdx]; el.textContent = wr.isYou ? 'does it hold…' : wr.name + ' steps onto it…'; if (wr.isYou) el.classList.add('is-you', 'pulse'); }
     else if (S.phase === 'hold') { el.textContent = 'safe · it holds'; }
     else if (S.phase === 'follow') { el.textContent = 'the pack crosses…'; }
     else if (S.phase === 'shove') { el.textContent = 'the bridge resets…'; }
     else if (S.phase === 'gap') { el.textContent = 'safe · moving on'; }
+    else if (S.phase === 'winbeat') { el.textContent = 'you took the pot'; el.classList.add('is-you'); }
     else if (S.phase === 'crash') { el.textContent = 'bomb'; }
   }
 
@@ -2339,9 +2836,8 @@
     btn.classList.remove('is-hint');
     if (S.phase === 'idle' || S.phase === 'ended') { btn.textContent = 'START RUN'; btn.disabled = false; }
     else if (canCash) {
-      // show the coins you'd bank, not just the multiplier, so the value is legible at any bet
-      var cbps = M.displayMultBps(you().rawMult);
-      btn.textContent = 'CASH OUT  ' + M.formatMoney(M.settleCents(S.bet, cbps)) + '  ·  ' + M.formatX(cbps);
+      // show the coins you'd bank, not just the multiplier; the eased value settles exact at rest (G3.5)
+      btn.textContent = cashLabel();
       btn.classList.add('is-cashout'); btn.disabled = false;
     }
     // your turn at depth 0 (nothing banked yet to cash): the live target is the BOARD, so make this
@@ -2398,28 +2894,30 @@
   function updateRail() {
     var list = $('rail-list');
     list.innerHTML = '';
+    _railYouMult = null;   // rebuilt below; the live ref is kept only for your still-climbing row (G3.5)
     if (!S.runners.length) return;
     S.runners.forEach(function (r, i) {
       var li = document.createElement('li');
-      var isActor = (i === S.active) && (S.phase === 'turn' || S.phase === 'reveal');
+      var isActor = (i === S.active) && (S.phase === 'turn' || S.phase === 'reveal' || S.phase === 'suspense');
       var isWinner = S.mode === 'wta' && S.phase === 'ended' && S.wta && S.wta.winner === i;
       li.className = 'rival' + (r.isYou ? ' is-you' : '') +
         (isWinner ? ' is-cashed' : (r.cashed ? ' is-cashed' : (r.alive ? '' : ' is-out'))) +
         (isActor ? ' is-actor' : '');
-      var stat;
+      var stat, youLive = false;
       if (S.mode === 'wta') {
         stat = isWinner ? '🏆 WON' : (r.alive ? 'alive' : 'OUT');
       } else {
-        var myBps = r.depth >= 1 ? M.displayMultBps(r.rawMult) : M.ONE_X_BPS;
         if (r.cashed) stat = '✓ ' + M.formatX(r.cashMult);
         else if (!r.alive) stat = 'OUT';
-        else stat = M.formatX(myBps);   // every live runner shows their multiplier, like the board
+        else if (r.isYou && r.depth >= 1) { stat = liveMultText(); youLive = true; }   // eased, lock-step with top-left
+        else stat = M.formatX(r.depth >= 1 ? M.displayMultBps(r.rawMult) : M.ONE_X_BPS);
       }
       li.innerHTML =
         '<span class="rival-dot" style="background:' + r.color + (r.isYou ? ';box-shadow:0 0 8px ' + r.color : '') + '"></span>' +
         '<span class="rival-name">' + r.name + '</span>' +
         '<span class="rival-mult">' + stat + '</span>';
       list.appendChild(li);
+      if (youLive && li.querySelector) { try { _railYouMult = li.querySelector('.rival-mult'); } catch (e) {} }
     });
   }
 
@@ -2612,6 +3110,7 @@
     });
     $('btn-sound').addEventListener('click', function () {
       var on = !A.isEnabled(); A.setEnabled(on);
+      if (on) A.startAmbient(); else A.stopAmbient();   // toggle the torchlit room-tone bed with sound (G3.9)
       this.setAttribute('aria-pressed', on ? 'true' : 'false');
       this.textContent = on ? '♪' : '♪̸';
     });
