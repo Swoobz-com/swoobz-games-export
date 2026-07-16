@@ -1,102 +1,170 @@
 # HANDOFF — Maze Runner (for the next Claude session)
 
-**Status: build `2026-07-16a`, cache-bust `?v=7` — full 5-agent QA sweep PASSED, all blockers fixed and visually verified. Ship-clean.**
-Last session: 2026-07-15 → 2026-07-16. Read this file top-to-bottom before touching code.
+**Status: build `2026-07-16b`, cache-bust `?v=8` — the six-batch "10x" uplift is IN, verified by a
+7-lens fleet + adjudicated fix rounds (F1, F2). artotty PASS (cohesion 6→8), animotty PASS, verotty
+PASS, jesse re-gate: both old blockers dead. Remaining items are LOW polish + platform-shell
+decisions listed under "next steps".**
+Last session: 2026-07-16 (orchestrated fleet build). Read this file top-to-bottom before touching code.
+Git history in this folder IS the session log — read `git log` for per-batch detail (baseline b2b0d18
+= the old 2026-07-16a build; D1/G1/G2/G3/H1/G4 = the uplift batches; F1/F2 = verify-fleet fixes).
 
 ## What this is
 
-Standalone **zero-build** HTML5 Canvas2D casino game (Squid-Game glass-bridge descent through a torchlit Egyptian tomb). Classic `<script>` tags — **NO React, NO Vite, NO bundler**. Runs from `file://index.html` or any static server. Two modes:
+Standalone **zero-build** HTML5 Canvas2D casino game (Squid-Game glass-bridge descent through a
+torchlit Egyptian tomb). Classic `<script>` tags — **NO React, NO Vite, NO bundler**. Two modes:
 
-- **SOLO CLIMB** — turn-based descent with 3 NPCs. On your turn: **pioneer** a fresh tile (risk → multiplier step ×1/q) or **follow** a proven tile (guaranteed safe, factor 1, **zero reward**). Cash out on your turn.
-- **WINNER TAKES ALL** — 6 seats ante the same stake, a spin picks who crosses first, fixed cyclic turn rotation, last runner standing takes pot × RTP. No cashing out.
+- **SOLO CLIMB** — turn-based descent with 3 NPCs. Pioneer (risk → multiplier step ×1/q) or follow
+  (safe, +0). Cash out on your turn.
+- **WINNER TAKES ALL** — 6 seats ante the same stake (shown in OP, 1 OP = 1.00), spin picks first
+  pioneer, last runner standing takes pot × RTP.
 
 ## The math contract (NEVER break these)
 
-All money logic lives in `js/math.js` (`window.MazeMath`, pure, no DOM). Invariants:
+All money logic lives in `js/math.js` (`window.MazeMath`, pure, no DOM). UNCHANGED through the entire
+uplift — sha256 `c0892ee0d5bc81a589f9c783eff3fbe38a2bc76e7a47ed4a1f244e3c4b772f11` (byte-identical
+since baseline). Invariants:
 
-1. **RTP 96.5%** (`RTP_BPS = 9650`), folded in **exactly once** at cash-out via `displayMultBps()`. Pioneer steps are EV-neutral before the fold (`q · 1/q = 1`) — so no strategy out-earns another.
-2. **Three `Math.floor` truncations** on the money path (`displayMultBps`, `wtaPayoutBps`, `settleCents`) — all house-favored. Never add a `Math.round`/`ceil` to money.
-3. **WTA fairness is by symmetry**: uniform-random first pioneer (`wtaSpinStart`) + fixed cyclic rotation (`wtaNextPioneer`) + i.i.d. fresh board per attempt (`wtaArmBombs`, constant `WTA_BOMBS=1`) ⇒ every seat wins exactly 1/N. The paying line is pot × RTP to the winner. NPC antes are cosmetic (only YOUR ante is real money).
-4. `bombCountFor` never produces a 0-safe board (lone fresh tile is forced safe; otherwise clamped `[1, fresh-1]`).
-5. `math.js` has a load-time `selfCheck()` IIFE that **throws on drift** — if the game won't boot, check the console for its message first.
-6. **RG-C5**: audio `play*()` fns zero-param, animation/FX timings module-const or `nowTs`-driven — never derived from win value/streak. Cosmetic `Math.random` (particle spread, NPC pacing, chat) is fine; money-path randomness comes only from the seeded `S.round.rng` (mulberry32, committed hash shown pre-round).
+1. **RTP 96.5%** (`RTP_BPS = 9650`), folded in exactly once at cash-out via `displayMultBps()`.
+2. **Three `Math.floor` truncations** on the money path — all house-favored. Never add round/ceil.
+3. **WTA fairness by symmetry**: uniform first pioneer + fixed rotation + i.i.d. boards ⇒ 1/N each.
+4. `bombCountFor` never produces a 0-safe board.
+5. `math.js` load-time `selfCheck()` throws on drift — check console first if boot fails.
+6. **RG-C5**: audio `play*()` zero-param, module-const timings; money-path randomness ONLY from the
+   seeded `S.round.rng`. Win-celebration VISUAL tiers key ONLY on the fixed depth-milestone table
+   (`winTier`, `TIER_*` lookup tables — keep them tables, never arithmetic-on-value); `playWin()`
+   amplitude byte-identical always.
+7. **G3 deferred credit**: cash-out/pot credit is applied EXACTLY ONCE at `winbeat` phase expiry
+   (`S._pendingCredit`). The guards that make this safe: `setMode` excludes `winbeat`, `onAction`
+   no-ops during it, PLAY AGAIN only exists post-credit, reduceMotion credits immediately. If you
+   touch endRound/cashOut/wtaWinner, re-verify all four guards.
 
 ## Verification playbook (run ALL after any change)
 
 ```
 cd <this folder>
-node --check js/game.js && node --check js/math.js   # syntax
-node smoke.mjs    # headless DOM/canvas stub drives BOTH modes → must print "NONE — controller ran clean end-to-end" twice
-node sim.mjs      # Monte-Carlo RTP → Solo low-variance 96.5–96.7%; WTA field 6 = 96.50% AND per-seat ≈16.7% (symmetry)
+node --check js/game.js && node --check js/math.js
+node smoke.mjs    # must print "NONE — controller ran clean end-to-end" for BOTH modes AND exit
+node sim.mjs      # Solo low-variance 96.72/96.68/96.66/96.50; WTA field-6 = 96.50% + symmetric seats
 ```
 
-**Visual verification** (real headless Chrome — puppeteer-core is installed in `qa/`):
+**Visual verification** (server + puppeteer-core in `qa/`):
 ```
-node serve.mjs                      # static server on 127.0.0.1:8178 with no-store headers (run it YOURSELF in a user terminal — background processes started by the agent get killed between turns)
+node serve.mjs                      # 127.0.0.1:8178, no-store (run in a USER terminal)
 cd qa
-node capture-start.mjs              # opening beats: peek → shuffle → first turn (proves name-tag de-collision on the START cluster)
-node capture-myturn.mjs             # polls #btn-action → captures the "TAP A GLOWING TILE ▲" hint frame + "CASH OUT <coins> · <mult>x" frame
-node wta-shot.mjs out.png           # WTA spin frame
-node capture-fixes.mjs prefix      # plays ~34 solo turns via geometric taps, captures every 3rd
+node capture-start.mjs / capture-myturn.mjs / wta-shot.mjs out.png / capture-fixes.mjs prefix
 ```
-Reference frames from the QA sign-off live in `qa/frames/` (start-cluster, turn-hint, cashout, bust-banner, peek-bombface, wta-spin) — use them as before/after baselines.
+- **ALL drivers must press Escape ~600ms after page load** — build 16b auto-opens the how-to modal
+  on fresh profiles and every puppeteer run is a fresh profile. The four canonical drivers already
+  do this; any NEW driver you write must too, or its clicks land on the modal scrim.
+- Frame baselines: `qa/frames-verify/` (16b canonical), `qa/frames-g3/` (beat choreography dense
+  frames), `qa/frames-h1/` `qa/frames-g4/` `qa/frames-f1/` `qa/frames-f2/` (batch proofs),
+  `qa/frames-jesse2/` (fresh-player walkthrough, 80 frames), `qa/frames-assess/` (OLD 16a build —
+  before/after comparisons).
 
-**Ship discipline**: bump `var BUILD = 'build YYYY-MM-DDx'` near the top of `js/game.js` (printed to console) AND the `?v=N` on all 5 asset tags in `index.html`. This is the only stale-cache defense.
+**Ship discipline**: bump `var BUILD` in `js/game.js` AND `?v=N` on all index.html asset tags together.
 
-## What the last session did
+## What this session did (the 10x uplift — summary; git log has full detail)
 
-1. **Full 5-agent QA sweep** on the warm-tomb build: game-balance-analyst (math) **PASS** · verotty (regression/RG-C5/perf, ran all gates itself) **PASS, 0 blockers** · jesse (fresh-player comprehension) **PASS** · artotty (casino-AAA art) REVISE · autisk (pixel QA) 1 blocker. Three agents independently converged on the same #1 defect: **Solo name-tags overlapped into mush when 2+ runners clustered on one tile** (following makes this constant, not an edge case).
-2. **Fixed the blocker + high-value backlog** (all in `js/game.js` unless noted, all verified in real-browser frames):
-   - **Name-tag de-collision**: `drawRunners` groups tokens by cell (`runnerCell`, `occ` map, `r._co = {rank,count}`); Solo now fans co-located orbs (`runnerTarget`, cap 22px per runner); `drawToken` gives a **full name box only to You + the active actor** — everyone else gets a compact ordinal dot; co-located tags **ladder vertically** (`coStep = rank × 18`). WTA's own guard (only You + active pioneer tagged) unchanged.
-   - **Figure-ground recess**: play-column scrim deepened (0.34/0.46 alpha) + carved edge lips (shadow line + warm rim light) in `drawBackdrop` — tiles no longer camouflage against the warm wall.
-   - **Bomb reads rose**: in `drawTile` the rose wash now ALWAYS applies over the molten-orange bomb sprite (`state === 'bomb' || 'bombHint'`), matching the death semantic.
-   - **Hint button**: on your turn with nothing to cash, `#btn-action` reads `TAP A GLOWING TILE ▲` with `.is-hint` style (cyan dashed, breathing — `styles.css`) instead of dead grey "PICK A TILE".
-   - **Labels**: `follow · safe · +0` (spells out zero reward) + dark scrim shadow on all tile labels (`drawTurnHelpers`).
-   - **CASH OUT shows coins**: `CASH OUT 1.20 · 1.21x` via `settleCents(S.bet, cbps)` in `updateActionButton`.
-   - **WTA subtitle dedup**: `pot N OP · winner takes all` (the alive-strip already shows "N still in").
-3. **Re-verified after every edit**: syntax OK, smoke clean both modes, RTP byte-identical (all changes render/UI-only).
+Fleet-orchestrated: 9-lens assess (all REVISE) → 6 build batches → 7-lens verify → 2 fix rounds.
+- **D1** audio.js: torchlit-stone palette (noise/filter primitives), ambient bed (brown-noise
+  room-tone + torch-crackle scheduler, `startAmbient/stopAmbient`), 8 new cues. RG-C5 preserved.
+- **G1** game.js scene: depth factor off eased cameraDepth → cool-dark grade/vignette/torch dimming;
+  parallax planes; camera overshoot + torch pulse on section advance; warm relight of past rows;
+  recessed board well; depth-scaled dust + embers; flicker epilepsy fix (no >3Hz component).
+- **G2** game.js tokens/board: 6-layer cached medallion token sprites (smoke-safe fallback);
+  Kilo recolored periwinkle; colored ordinal pins; engraved warm-gold tile stakes; responsive
+  tile-label chips below 92px tile width (mobile collision fix); keycap hints; emerald rim-light.
+- **G3** game.js beats: 700ms held-breath pioneer reveal (suspense phase); solo 220ms hold; death
+  beat (70ms hit-stop, tile crack halves, medallion plunge, desat); win climax (80ms hit-stop,
+  burst + coin sparks to BALANCE, deferred credit, depth-tier table); multiplier single eased
+  source (top-left == CASH OUT == rail); WTA spinner comet + final-two spotlight; NPC deliberation
+  leans; full audio wiring.
+- **H1** styles/index/HUD fns: carved cartouche panels; ember multiplier meter; conic timer ring;
+  live actor ticker (the '...' is gone); sidebar DESCENT DEPTH gauge + stats; mobile pill stacking.
+- **G4** meta/copy/a11y: descent log (mr_deepest/mr_bestx/mr_streak); NPC archetype voices with
+  reactive lines; OP formatted like BALANCE + one-time coachmark; 'Fairness code' + (i); help
+  auto-open once (mr_seen_help); aria-live/aria-selected/focus-trap/focus-visible/hit-targets.
+  Plus a re-derived fix: setMode force-hides #lobby (was left blocking clicks when switching away).
+- **F1** verify fixes: banner sign bug (+-0.04 → -0.04), TIER_* lookup tables, follow-reveal muting
+  (0 particles, faint bloom), bombs-counter clamp, coachmark wording (no 'credits' — RG-C7),
+  baseline em-dash removed from fairness copy, safe-area-inset-bottom, WTA rail overflow fix
+  (footer proven inside panel at 6 runners), mobile hit targets 40/34px, touch-action manipulation.
+- **F2** jesse re-gate fixes: net-negative cash-out shows loss treatment + 'CASHED SHORT' (never
+  win-green); record flourish needs prior record AND net-positive; fairness (i) opens pre-round
+  with placeholders (was silently no-opping on S.lastFair null); inline SVG favicon.
+
+Verify verdicts: artotty PASS (10 dims, all ≥7, cohesion 6→8) · animotty PASS ("death no longer
+out-dramatizes winning") · verotty PASS (all gates re-run, deferred credit proven) · autisk/mobile
+REVISE→fixed in F1 · jesse re-gate REVISE→fixed in F2 · rgc5 FAIL→BLOCKER fixed in F1, remainder
+are platform-shell decisions (below).
 
 ## Gotchas / learnings (non-obvious — trust these)
 
-- **`#mult-val` has TWO writers**: `tickMultHud` (eased count-up during rounds) vs `updateHud` (exact). A transiently lower top-left multiplier vs the rail/button is **intentional juice, not a bug**. Don't "fix" it.
-- **`smoke.mjs` stubs the canvas ctx** — if you use a new ctx API in game.js (e.g. `ellipse`), add a noop to `makeCtx()` in smoke.mjs or smoke throws.
-- **No debug hook ships** (`window.__maze` was removed). Puppeteer drivers must work geometrically (tap coordinates / poll DOM text) — see `qa/capture-myturn.mjs` for the button-polling pattern. Old scratchpad diag scripts that used `__maze` are gone and would not work.
-- **Forgiving hit-test** (`onCanvasPointer`): a click anywhere in the active-row band snaps to the nearest tile column. Solo accepts `unknown || proven` (follow!), WTA `unknown` only, revealed bombs never. Keyboard number keys mirror the same rule. This fixed the "can't follow" bug — the cause was runners' orbs sitting ABOVE the tight per-tile hitbox.
-- **Background processes die between agent turns.** Run `node serve.mjs` in a USER terminal (or `! node serve.mjs` from the prompt). `serve.mjs` sends no-store headers, so no cache worries once it's up. Per DEV-SERVER HYGIENE LAW: before starting a new one, check `netstat -ano | findstr :8178` and only kill a PID whose command line (`Get-CimInstance Win32_Process -Filter "ProcessId=<pid>"`) points at THIS game.
-- **Chrome path** for puppeteer-core: `C:\Program Files\Google\Chrome\Application\chrome.exe`, viewport 1180×780 @ deviceScaleFactor 1.5.
-- **game-balance-analyst has no Bash tool** — it can only do static analysis. Run `node sim.mjs` yourself and hand it the numbers, or use verotty (which runs gates itself) for empirical claims.
-- Art pipeline: tiles/backdrop were generated with Higgsfield (`nano_banana_pro`), cropped/scaled with ffmpeg. Assets: `assets/backdrop-tomb.png`, `tile-stone.png` (sealed), `tile-safe.png` (emerald seal), `tile-bomb.png` (molten crack). `drawTileFace` falls back to procedural stone+glyph if images don't load — keep that fallback alive.
-- Copy register: no em-dashes in user-facing strings; emerald=safe, rose=trap/death, cyan=you/action; warm tomb scene + cool accents is the DELIBERATE direction (user chose it over the default cool register).
+- **`#mult-val`, CASH OUT and the rail your-row now share ONE eased value** (`liveMultText`). The
+  banner shows the exact settled value. Do not reintroduce a second writer.
+- **smoke.mjs stubs the canvas ctx** — new ctx APIs need a noop in `makeCtx()`. The uplift
+  deliberately avoided needing any (scaled arcs instead of `ellipse()`, etc). Offscreen-canvas
+  sprite caches (medallions, column shadows) detect stub contexts via `getImageData` absence and
+  fall back to flat rendering — keep that guard pattern.
+- **No debug hook ships** (`window.__maze` stays removed). Drivers work geometrically; the active
+  row band snap in `onCanvasPointer` is forgiving.
+- **Auto-help modal**: every fresh profile gets it; drivers press Escape (see playbook). It's
+  localStorage-gated (`mr_seen_help`); smoke's stubs have no localStorage — every access is
+  try/catch guarded; keep it that way.
+- **Ambient audio** starts on first round-start gesture and is gated by the sound toggle; all new
+  WebAudio nodes are feature-detected so headless environments stay silent and the process exits.
+- **openFair() must never silently no-op** — it now renders placeholders pre-round (F2). The (i)
+  in the rail and `verify this maze` in the banner both call it.
+- **game-balance-analyst has no Bash** — run sims yourself or use verotty.
+- **Background processes die between agent turns** — run serve.mjs in a user terminal. DEV-SERVER
+  HYGIENE LAW: check `netstat -ano | findstr :8178` and only kill a PID whose command line points
+  at THIS game.
+- Chrome for puppeteer-core: `C:\Program Files\Google\Chrome\Application\chrome.exe`, 1180×780 @1.5.
+- Copy register: no em-dashes; emerald=safe, rose=trap, cyan=you/action (4-job cyan economy);
+  warm tomb + cool accents is deliberate.
+- Art pipeline: backdrop/tiles were Higgsfield-generated (16a era). Everything the uplift added is
+  PROCEDURAL (medallions, HUD, FX) — no credits were spent this session (human-gated).
 
 ## What to do next (ranked)
 
-1. **Re-score pass** (artotty protocol REVISE→fix→re-score): dispatch artotty + autisk on the new build with fresh frames from `qa/` drivers + `qa/frames/` baselines. Expect name-tags 3→8+, state-readability 5→7+. Tell them absolute paths + "standalone Canvas2D, not stormforge".
-2. **Deferred cosmetic backlog** (all optional, none blocking):
-   - Runner orbs → carved-medallion/rim-lit material so they match the painterly tiles (art + `drawToken`).
-   - Torch-bloom focal polish: slightly dim/blur backdrop torch at board level (`drawBackdrop`).
-   - "PIONEER" wording — plainer verb ("GO FIRST" / "RISK IT") per jesse's 10-year-old lens (copy).
-   - WTA "OP" currency unexplained vs Solo's plain balance — one-time tooltip or unify (jesse #4).
-   - WTA "WHO FIRST ···" box visually empty vs Solo's timer box (autisk #4).
-3. **Coverage frames** jesse asked for: a mid-run revealed-bomb frame + a bust moment are now in `qa/frames/` (peek-bombface, bust-banner) — still missing: a live reveal mid-animation with the ember burst. Nice-to-have.
-4. **Never-run QA lenses**: mobile/touch viewports (Pixel 7 / iPhone 14 Pro), accessibility (contrast measured healthy by autisk, but no full WCAG pass), audio design review.
-5. **Balance-analyst observations** (no action required, recorded for honesty): WTA pot is presentation (only your ante is real — consider a one-line disclosure in the help modal); `sim.mjs` Solo shuffles turn order randomly while game.js rotates deterministically (RTP-neutral fidelity nit); WTA volatility is inherently extreme (all-or-nothing) — could warrant a volatility label.
+1. **Platform-shell decisions for Tim/compliance** (rgc5 audit, not code-fixable here):
+   (a) real-currency denomination on BALANCE/BET/banners (bare decimals today); (b) session-limit /
+   self-exclusion / reality-check surface (none in this standalone build — is it embedded in a
+   Swoobz shell that supplies them?); (c) whether the persistent localStorage streak counter should
+   exist / be capped.
+2. **Tier-2 win verification gap**: nobody has SEEN the full-takeover win tier live (needs S5+
+   depth). Per force-state-hooks doctrine, consider a dev-gated force hook (NOT shipped) or a
+   scripted deep run to capture it; artotty + animotty both want the proof frame.
+3. **Deferred polish backlog (all LOW/MEDIUM, recorded by the verify fleet)**: NPC gem cores get
+   the You-orb bevel treatment; in-game reduced-motion toggle (+ live matchMedia listener);
+   solo rail 'OUT' vs '✓ banked' wording pass; mid-run NPC bomb reveal rose shockwave; audible
+   audio-motion sync pass (headed, verify cues land on beats); per-frame token gradient bake if a
+   perf pass ever shows pressure; 'MAX' bet cap (500) unexplained.
+4. **Optional Higgsfield asset batch** (credit-gated, needs Tim's OK): NPC medallion sprite sheet,
+   celebration banner art, cooler bomb-tile variant. The procedural versions are shippable; this is
+   an upgrade, not a gap.
+5. **jesse LOW trivia**: 'NPCs fill the rest at start' jargon, '×5.79 (17% to win)' density.
 
 ## File map
 
 ```
-index.html         shell + help/fair modals; ?v=N cache-bust on 5 tags
-styles.css         dark-glass chassis; .is-hint / .is-cashout button states; tabular-nums on all numeric readouts
-js/rng.js          mulberry32 + seed/hash commit (provably-fair)
-js/math.js         MazeMath — THE money engine + selfCheck (see contract above)
-js/audio.js        MazeAudio — zero-param play fns, module-const timings (RG-C5)
-js/game.js         everything else: state machine S.*, render, HUD, both modes (~2200 lines, IIFE)
-sim.mjs            Monte-Carlo RTP harness (both modes, strategy sweep)
-smoke.mjs          headless end-to-end controller drive (both modes)
-serve.mjs          static server :8178, no-store
-qa/                puppeteer drivers (puppeteer-core installed here) + frames/ baselines
-assets/            backdrop-tomb, tile-stone, tile-safe, tile-bomb (+ legacy backdrop-pyramid)
-README.md          player/developer-facing doc (math model, craft notes)
-HANDOFF.md         this file — keep it updated at the end of every session
+index.html         shell + help/fair modals + coachmark + depth gauge; ?v=8; inline SVG favicon
+styles.css         carved-stone chassis over dark glass; ember meter, timer ring, ticker, gauge,
+                   focus-visible, safe-area, mobile hit targets
+js/rng.js          mulberry32 + seed/hash commit (UNCHANGED)
+js/math.js         MazeMath — THE money engine + selfCheck (UNCHANGED, hash above)
+js/audio.js        MazeAudio — tomb palette, ambient bed, 14 zero-param cues (RG-C5)
+js/game.js         everything else (~2900 lines): state machine incl suspense/hold/winbeat phases,
+                   medallion/scene/beat rendering, HUD fns, descent log, chat voices, a11y
+sim.mjs / smoke.mjs / serve.mjs   harnesses (smoke untouched by the uplift)
+qa/                puppeteer drivers (Escape-patched) + frames-* proof sets + f2-proof.mjs
+assets/            backdrop-tomb, tile-stone, tile-safe, tile-bomb (16a Higgsfield set)
 ```
 
-**Key `js/game.js` anchors** (grep, don't trust line numbers): `onCanvasPointer` (hit-test) · `runnerCell`/`runnerTarget`/`drawRunners`/`drawToken` (tokens + tags) · `drawTile`/`drawTurnHelpers` (tiles + labels) · `drawBackdrop`/`drawTorchGlow`/`drawDust` (scene) · `spawnBurst`/`updateFx`/`drawParticles` (reveal FX) · `updateActionButton`/`updateHud`/`updateHudWta`/`tickMultHud` (HUD) · `wtaSpinStart`/`wtaNextPioneer`/`wtaApplyReveal` (WTA flow) · `BUILD` const (top).
+**Key `js/game.js` anchors** (grep, don't trust line numbers): `depthFactor`/`drawBackdrop`/
+`drawBoardWell` (scene) · `buildMedallion`/`medallionSprite`/`drawToken` (tokens) · `drawTileStake`/
+`drawLabelChip`/`drawKeycap` (board read) · `SUSPENSE_MS`/`beginDeathBeat`/`beginWinBeat`/`winTier`/
+`TIER_*` (beats) · `S._pendingCredit`/`winbeat` (deferred credit) · `liveMultText` (single mult
+source) · `setTicker` (idle bar) · `updateRail` (gauge + descent log) · `updateDescentLog`/
+`readDescentLog` (localStorage) · `CHAT_VOICE`/`sayVoice` (cast) · `openModal`/`closeModal` (focus
+trap) · `openFair` (placeholders pre-round) · `BUILD` const (top).
