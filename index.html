@@ -17,8 +17,8 @@
         <span class="brand-tag">SWOOBZ ORIGINALS</span>
       </div>
       <div class="mode-toggle" role="tablist" aria-label="Game mode">
-        <button id="mode-solo" class="mode-btn is-active" role="tab">SOLO CLIMB</button>
-        <button id="mode-wta" class="mode-btn" role="tab">WINNER TAKES ALL</button>
+        <button id="mode-solo" class="mode-btn is-active" role="tab" aria-selected="true">SOLO CLIMB</button>
+        <button id="mode-wta" class="mode-btn" role="tab" aria-selected="false">WINNER TAKES ALL</button>
       </div>
       <div class="top-actions">
         <button id="btn-help" class="icon-btn" title="How to play" aria-label="How to play">?</button>
@@ -37,6 +37,8 @@
           <div class="hud-mult-val" id="mult-val">1.00x</div>
           <div class="mult-meter" aria-hidden="true"><span class="mult-meter-fill" id="mult-fill"></span></div>
           <div class="hud-mult-next" id="mult-next">next row → 1.45x</div>
+          <!-- G4.6 (a11y): visually-hidden mirror of the SETTLED multiplier for screen readers -->
+          <div class="sr-only" id="mult-sr" aria-live="polite">1.00x</div>
         </div>
 
         <!-- timer readout (top-right of stage) — value seated inside a draining torch ring -->
@@ -48,10 +50,11 @@
         </div>
 
         <!-- whose-turn status (top-center of stage) -->
-        <div class="hud-status" id="turn-status" hidden></div>
+        <div class="hud-status" id="turn-status" hidden aria-live="polite" aria-atomic="true"></div>
 
         <!-- centered result banner -->
-        <div class="banner" id="banner" hidden>
+        <div class="banner" id="banner" hidden aria-live="assertive" aria-atomic="true">
+          <div class="banner-record" id="banner-record" hidden>NEW DEEPEST DESCENT</div>
           <div class="banner-kicker" id="banner-kicker">YOU BANKED</div>
           <div class="banner-amt" id="banner-amt">+0.00</div>
           <div class="banner-sub" id="banner-sub"></div>
@@ -65,13 +68,15 @@
             <div class="lobby-kicker">WINNER TAKES ALL</div>
             <div class="lobby-title">Everyone antes the same stake. Last runner on the bridge takes the whole pot.</div>
             <div class="lobby-sub">Every section has the same bombs. A spin picks who crosses first. No cashing out.</div>
+            <!-- G4.3 (jesse BLOCKER): OP is an undefined currency the first time you see it — one-time coachmark -->
+            <div class="lobby-coachmark" id="lobby-coachmark" hidden>OP are your credits: 1 OP = 1.00</div>
             <div class="lobby-stakes" id="lobby-stakes">
-              <button class="stake-chip" data-op="5" type="button">5 OP</button>
-              <button class="stake-chip is-active" data-op="10" type="button">10 OP</button>
-              <button class="stake-chip" data-op="50" type="button">50 OP</button>
-              <button class="stake-chip" data-op="100" type="button">100 OP</button>
-              <button class="stake-chip" data-op="150" type="button">150 OP</button>
-              <button class="stake-chip" data-op="200" type="button">200 OP</button>
+              <button class="stake-chip" data-op="5" type="button">5.00 OP</button>
+              <button class="stake-chip is-active" data-op="10" type="button">10.00 OP</button>
+              <button class="stake-chip" data-op="50" type="button">50.00 OP</button>
+              <button class="stake-chip" data-op="100" type="button">100.00 OP</button>
+              <button class="stake-chip" data-op="150" type="button">150.00 OP</button>
+              <button class="stake-chip" data-op="200" type="button">200.00 OP</button>
             </div>
             <div class="lobby-pot" id="lobby-pot"></div>
             <div class="lobby-seats" id="lobby-seats"></div>
@@ -91,14 +96,15 @@
         <div class="rail-head">RUNNERS IN THIS DESCENT</div>
         <ul class="rail-list" id="rail-list"><!-- filled by JS --></ul>
         <div class="rail-head chat-head">TABLE CHAT</div>
-        <ul class="chat-list" id="chat-list"><!-- NPC banter, filled by JS --></ul>
+        <ul class="chat-list" id="chat-list" aria-live="polite" aria-relevant="additions"><!-- NPC banter, filled by JS --></ul>
         <!-- descent depth gauge — your marker sinks S1..Sn as you go deeper; filled by JS -->
         <div class="rail-head depth-head">DESCENT DEPTH</div>
         <ol class="depth-gauge" id="depth-gauge" aria-label="Descent depth"><!-- rungs filled by JS --></ol>
         <div class="depth-log" id="depth-log"><!-- deepest / best banked (or pot / alive in WTA) --></div>
         <div class="rail-foot">
           <div class="rail-foot-line"><span>Round</span><span id="round-count" class="mono">0</span></div>
-          <div class="rail-foot-line"><span>Seed commit</span><span id="seed-hash" class="mono">—</span></div>
+          <!-- G4.4 (jesse): 'Seed commit' -> 'Fairness code' + a small (i) that reuses the existing fair modal -->
+          <div class="rail-foot-line"><span class="rail-foot-label">Fairness code <button class="info-btn" id="rail-fair-info" type="button" aria-label="How this maze is verified">i</button></span><span id="seed-hash" class="mono">—</span></div>
         </div>
       </aside>
     </main>
@@ -145,6 +151,7 @@
         <li><b>FOLLOW</b> a proven panel: <b>guaranteed safe</b>, but you earn <b>nothing</b>. The pioneer already claimed that reward.</li>
         <li><b>Every pick makes the unknown panels nastier</b>, and deeper sections (S1 →, S2 ←, S3 →…) ramp up all the way to the <b>GOAL</b>. Land on a bomb and you're out.</li>
         <li><b>Cash out on your turn</b> to bank <span class="mono">bet × multiplier</span>, or push to the GOAL for the max.</li>
+        <li><b>Keyboard:</b> on your turn, press a tile's number key 1-5 to pick it (same as tapping).</li>
       </ol>
       <p class="how-foot">Flat <b>96.5% RTP</b>: each safe step pays exactly the odds you beat, so no strategy out-earns another; only your nerve differs. Every shuffle is fixed and hashed <b>before</b> the round (see “verify this maze” after).</p>
     </div>

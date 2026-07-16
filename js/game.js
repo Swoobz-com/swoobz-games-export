@@ -29,14 +29,16 @@
   var MIN_BET = 100, MAX_BET = 50000, BET_STEP = 100;
   var PLAYER_COLOR = '#38bdf8';
   // NPCs fill in for absent humans. Roster is big enough to fill an 8-seat pot lobby.
+  // `voice` (G4.2) is a pure chat-archetype tag — cosmetic banter flavor only, decoupled from
+  // `personality` (which still drives risk/cash decisions in npcChoose/npcDecide, untouched here).
   var NPCS = [
-    { name: 'Vex', color: '#a78bfa', personality: 'greedy' },
-    { name: 'Kilo', color: '#6d8df8', personality: 'balanced' },  // shifted indigo->periwinkle so it separates from Vex's violet at token size
-    { name: 'Orla', color: '#f472b6', personality: 'cautious' },
-    { name: 'Dax', color: '#fbbf24', personality: 'greedy' },
-    { name: 'Nyx', color: '#2dd4bf', personality: 'cautious' },
-    { name: 'Rho', color: '#fb7185', personality: 'balanced' },
-    { name: 'Zed', color: '#c084fc', personality: 'greedy' },
+    { name: 'Vex', color: '#a78bfa', personality: 'greedy', voice: 'taunter' },
+    { name: 'Kilo', color: '#6d8df8', personality: 'balanced', voice: 'grinder' },  // shifted indigo->periwinkle so it separates from Vex's violet at token size
+    { name: 'Orla', color: '#f472b6', personality: 'cautious', voice: 'bottler' },
+    { name: 'Dax', color: '#fbbf24', personality: 'greedy', voice: 'pioneer' },
+    { name: 'Nyx', color: '#2dd4bf', personality: 'cautious', voice: 'bottler' },
+    { name: 'Rho', color: '#fb7185', personality: 'balanced', voice: 'grinder' },
+    { name: 'Zed', color: '#c084fc', personality: 'greedy', voice: 'taunter' },
   ];
 
   // ---- WINNER-TAKES-ALL (pot lobby) ----
@@ -201,9 +203,10 @@
     return a;
   }
 
-  function makeRunner(id, name, color, isYou, personality) {
+  function makeRunner(id, name, color, isYou, personality, voice) {
     return {
       id: id, name: name, color: color, isYou: !!isYou, personality: personality || 'balanced',
+      voice: voice || null,   // G4.2: chat archetype only — never read by npcChoose/npcDecide
       alive: true, cashed: false, depth: 0, path: [], diedSection: -1, turnPos: -1,
       rawMult: 1, cashMult: M.ONE_X_BPS,
       // per-runner risk temperament — the multiplier they're happy to bank at
@@ -222,7 +225,7 @@
     // Solo is a 4-runner board (you + 3 NPCs — matches the sketch); the full roster is only
     // for filling a Winner-Takes-All pot lobby.
     S.runners = [makeRunner(0, 'You', PLAYER_COLOR, true, 'human')]
-      .concat(NPCS.slice(0, 3).map(function (n, i) { return makeRunner(i + 1, n.name, n.color, false, n.personality); }));
+      .concat(NPCS.slice(0, 3).map(function (n, i) { return makeRunner(i + 1, n.name, n.color, false, n.personality, n.voice); }));
     S.displayMult = 1;
     S.cashFx = null;
     S.result = null;
@@ -338,12 +341,12 @@
       if (!reduceMotion) S.shakeAmp = r.isYou ? 9 : 5; // your bomb hits harder
       beginDeathBeat(p.tile, S.section.index, r.isYou);   // G3.3: crack + fall (+ hit-stop/desat/plunge if it's you)
       if (r.isYou) {
-        A.playCrash(); say(randNpc(p.runnerIdx), CHAT.youBomb, null, 0.9);
+        A.playCrash(); sayVoice('grinder', CHAT.voiceBustDry, null, 0.9);   // G4.2: dry, never cruel about a real-money loss
         S.phase = 'crash'; S.tCrash = CRASH_MS; updateHud(); return;
       }
       A.playCrashDistant();              // NPC death: distant, smaller (no hit-stop / desat)
       S.flash = 0.55;
-      say(randNpc(p.runnerIdx), CHAT.bomb, { who: r.name }, 0.85);
+      var bspk = randNpc(p.runnerIdx); say(bspk, poolFor(CHAT.bomb, 'bomb', bspk), { who: r.name }, 0.85);
       A.playThud();                      // shove start (G3.9): the bridge slams to reset after a fall
       S.phase = 'shove'; S.tShove = SHOVE_MS; updateHud(); return;
     }
@@ -351,7 +354,12 @@
     if (p.isPioneer) S.section.tiles[p.tile] = 'proven';
     r.rawMult *= p.factor;               // every runner banks their own multiplier
     (p.isPioneer ? A.playStepPioneer() : A.playStep());   // audio (G3.9): risk reveal flare vs plain step
-    if (p.isPioneer && !r.isYou) say(randNpc(p.runnerIdx), CHAT.pioneer, null, 0.25);
+    if (p.isPioneer) {   // G4.2: cast reactions — a taunter needles YOUR pioneer pick, others get generic banter
+      if (r.isYou) sayVoice('taunter', CHAT.voicePioneerTaunt, null, 0.35);
+      else { var pspk = randNpc(p.runnerIdx); say(pspk, poolFor(CHAT.pioneer, 'pioneer', pspk), null, 0.25); }
+    } else if (r.isYou) {
+      sayVoice('bottler', CHAT.voiceFollowApprove, null, 0.3);   // G4.2: a nervous bottler approves YOUR safe follow
+    }
     S.phase = 'hold'; S.tHold = SOLO_HOLD_MS;             // G3.2: seal-ring beat + mult catch-up before the shove
     updateHud();
   }
@@ -383,7 +391,7 @@
     r.cashMult = M.displayMultBps(r.rawMult);
     S.cashFx = { name: r.name, mult: r.cashMult, x: r.rx, y: r.ry, color: r.color, t: 0, dur: 950 };
     A.playCash();
-    say(randNpc(r.id), CHAT.cash, { who: r.name, mult: M.formatX(r.cashMult) }, 0.7);
+    var cspk = randNpc(r.id); say(cspk, poolFor(CHAT.cash, 'cash', cspk), { who: r.name, mult: M.formatX(r.cashMult) }, 0.7);
     S.phase = 'cashout'; S.tCashout = 620;
     updateHud();
   }
@@ -409,6 +417,8 @@
     A.playWin();                                     // identical fanfare every time (RG-C5)
     if (reachedGoal) say(randNpc(0), CHAT.goal, { who: 'You' }, 1);
     else say(randNpc(0), CHAT.youCash, { mult: M.formatX(displayBps) }, 0.8);
+    // G4.2: grudging respect from a taunter — keyed on the fixed depth-milestone table (winTier), never the amount
+    if (winTier(you().depth) >= 1) sayVoice('taunter', CHAT.voiceBigCashRespect, null, 0.5);
     S.banner = { kind: 'win', payout: payout, multBps: displayBps, profit: payout - S.bet,
       reachedGoal: !!reachedGoal, section: you().depth };
     // G3.4: hold a celebration beat (coin sparks stream to BALANCE) BEFORE crediting + banner. The credit
@@ -431,10 +441,57 @@
     endRound('loss');
   }
 
+  // =====================================================================
+  //  DESCENT LOG (G4.1) — presentation-only session memory. Solo-only concept: WTA's rail already
+  //  shows its own live pot/alive read (H1). Guarded in try/catch everywhere; smoke.mjs and file://
+  //  have no localStorage, so every access degrades to '--' silently, never throws.
+  // =====================================================================
+  var _descentLogCache = null;
+  function readDescentLog() {
+    if (_descentLogCache) return _descentLogCache;
+    var d = null, b = null, s = null;
+    try { if (window.localStorage) { d = window.localStorage.getItem('mr_deepest'); b = window.localStorage.getItem('mr_bestx'); s = window.localStorage.getItem('mr_streak'); } } catch (e) {}
+    _descentLogCache = { deepest: d, bestx: b, streak: s };
+    return _descentLogCache;
+  }
+  function writeDescentLog(patch) {
+    _descentLogCache = null;   // next read re-hits storage (cheap; writes are once-per-round, not per-frame)
+    try {
+      if (!window.localStorage) return;
+      if (patch.deepest != null) window.localStorage.setItem('mr_deepest', String(patch.deepest));
+      if (patch.bestx != null) window.localStorage.setItem('mr_bestx', patch.bestx);
+      if (patch.streak != null) window.localStorage.setItem('mr_streak', String(patch.streak));
+    } catch (e) {}
+  }
+  // updates the log after a SOLO round settles (mr_deepest = max section reached, mr_bestx = best
+  // banked multiplier string, mr_streak = consecutive cash-outs, breaks on bust). Returns true when
+  // this run beat the deepest-ever record — the ONLY thing that drives the banner's fixed
+  // 'NEW DEEPEST DESCENT' kicker (module-const flourish, never scaled by depth or money).
+  function updateDescentLog(result) {
+    var log = readDescentLog();
+    var prevDeepest = log.deepest != null ? (parseInt(log.deepest, 10) || 0) : 0;
+    var depth = you() ? you().depth : 0;
+    var newRecord = depth > prevDeepest;
+    var patch = {};
+    if (newRecord) patch.deepest = depth;
+    if (result === 'win') {
+      var displayBps = M.displayMultBps(you().rawMult);
+      var prevX = log.bestx ? (parseFloat(log.bestx) || 0) : 0;
+      if (displayBps / M.ONE_X_BPS > prevX) patch.bestx = M.formatX(displayBps);
+      var prevStreak = log.streak != null ? (parseInt(log.streak, 10) || 0) : 0;
+      patch.streak = prevStreak + 1;
+    } else if (result === 'loss') {
+      patch.streak = 0;
+    }
+    writeDescentLog(patch);
+    return newRecord;
+  }
+
   function endRound(result) {
     S.result = result;
     S.phase = 'ended';
     S.lastFair = { seed: S.round.seed, hash: S.round.seedHash };
+    if (S.banner) S.banner.newDeepest = updateDescentLog(result);   // G4.1: presentation-only, no money effect
     showBanner();
     updateHud();
   }
@@ -465,6 +522,11 @@
     S.section = null; S.wta = null; S.pending = null; S.cashFx = null;
     S.result = null; S.banner = null; S.runners = [];
     $('banner').hidden = true;
+    // G4 fix: updateLobbyDom() only runs (and re-hides #lobby) while S.mode === 'wta' (see updateHud), so
+    // switching AWAY from a WTA lobby (a real, always-clickable path — updateModeToggle allows it) left the
+    // full-stage .lobby overlay visible-but-invisible-looking, silently eating every board click underneath
+    // it. Force it closed here; wtaEnterLobby() (below) re-opens it the instant we switch back into 'wta'.
+    var lobBox = $('lobby'); if (lobBox) lobBox.hidden = true;
     if (m === 'wta') wtaEnterLobby();
     else { S.phase = 'idle'; clearChat(); }
     updateModeToggle();
@@ -485,7 +547,22 @@
     };
     clearChat();
     pushChatRaw('table', 'rgba(138,151,169,0.9)', 'winner takes the whole pot · good luck');
+    // G4.3 (jesse BLOCKER): OP is an undefined currency the first time a player sees it — a one-time
+    // coachmark in the lobby card explains it, gated so it can never show twice (localStorage +
+    // an in-memory guard so a no-localStorage session — file://, smoke — still only shows it once).
+    var cm = $('lobby-coachmark');
+    if (cm) cm.hidden = !shouldShowOpCoach();
     updateHud(); updateTimerHud();
+  }
+  var _opCoachShown = false;
+  function shouldShowOpCoach() {
+    if (_opCoachShown) return false;
+    var seen = false;
+    try { if (window.localStorage) seen = !!window.localStorage.getItem('mr_seen_op'); } catch (e) {}
+    _opCoachShown = true;
+    if (seen) return false;
+    try { if (window.localStorage) window.localStorage.setItem('mr_seen_op', '1'); } catch (e) {}
+    return true;
   }
 
   function wtaSetStake(op) {
@@ -516,8 +593,8 @@
       var used = {}; lob.seats.forEach(function (s) { used[s.name] = 1; });
       var pool = NPCS.filter(function (n) { return !used[n.name]; });
       var pick = pool.length ? pool[Math.floor(Math.random() * pool.length)]
-        : { name: 'P' + (lob.seats.length + 2), color: '#94a3b8', personality: 'balanced' };
-      lob.seats.push({ name: pick.name, color: pick.color, personality: pick.personality });
+        : { name: 'P' + (lob.seats.length + 2), color: '#94a3b8', personality: 'balanced', voice: 'grinder' };
+      lob.seats.push({ name: pick.name, color: pick.color, personality: pick.personality, voice: pick.voice });
       pushChatRaw(pick.name, pick.color, 'joined the table');
     }
   }
@@ -545,9 +622,9 @@
     var used = {}; seats.forEach(function (s) { used[s.name] = 1; });
     var pool = NPCS.filter(function (n) { return !used[n.name]; }), pi = 0;
     while (seats.length < WTA_FIELD) {
-      var n = pool[pi++] || { name: 'Bot' + seats.length, color: '#94a3b8', personality: 'balanced' };
+      var n = pool[pi++] || { name: 'Bot' + seats.length, color: '#94a3b8', personality: 'balanced', voice: 'grinder' };
       if (used[n.name]) continue; used[n.name] = 1;
-      seats.push({ name: n.name, color: n.color, personality: n.personality });
+      seats.push({ name: n.name, color: n.color, personality: n.personality, voice: n.voice });
     }
     var stakeCents = lob.stakeCents;
     if (S.balance < stakeCents) S.balance += START_BALANCE;
@@ -555,7 +632,7 @@
     var seed = R.makeSeed();
     S.round = { seed: seed, seedHash: R.fnv1a(seed), rng: R.mulberry32(R.seedToInt(seed)) };
     S.runners = seats.map(function (st, i) {
-      return makeRunner(i, st.you ? 'You' : st.name, st.you ? PLAYER_COLOR : st.color, st.you, st.personality);
+      return makeRunner(i, st.you ? 'You' : st.name, st.you ? PLAYER_COLOR : st.color, st.you, st.personality, st.voice);
     });
     var field = S.runners.length;
     S.wta = {
@@ -645,7 +722,8 @@
       S.section.tiles[p.tile] = 'bomb';
       if (!reduceMotion) S.shakeAmp = r.isYou ? 9 : 5;
       beginDeathBeat(p.tile, S.section.index, r.isYou);   // full for you, mini shatter for a rival (G3.3/3.7)
-      say(randNpc(p.runnerIdx), CHAT.wtaBomb, { who: r.isYou ? 'You' : r.name }, 0.9);
+      if (r.isYou) sayVoice('grinder', CHAT.voiceBustDry, null, 0.6);   // G4.2: dry, never cruel — only your ante was real
+      else { var wbspk = randNpc(p.runnerIdx); say(wbspk, poolFor(CHAT.wtaBomb, 'bomb', wbspk), { who: r.name }, 0.9); }
       wtaMaybeFinalTwo();                                 // G3.7: down-to-you-and-{name} cinematic + stinger
       if (r.isYou) {
         S.wta.ff = true; A.playCrash();                   // you're out → fast-forward to the finish
@@ -661,7 +739,8 @@
       // ONLY the pioneer steps onto the panel now — the pack waits for the reveal beat
       r.depth = S.section.index + 1; r.path[S.section.index] = p.tile;
       A.playStepPioneer();                                // audio (G3.9): every WTA pick is a fresh-tile pioneer risk
-      if (!r.isYou) say(randNpc(p.runnerIdx), CHAT.wtaClear, null, 0.22);
+      if (r.isYou) sayVoice('taunter', CHAT.voicePioneerTaunt, null, 0.3);   // G4.2: taunter needles YOUR pick
+      else { var wcspk = randNpc(p.runnerIdx); say(wcspk, poolFor(CHAT.wtaClear, 'pioneer', wcspk), null, 0.22); }
       S.phase = 'hold'; S.tHold = S.wta.ff ? 130 : WTA_HOLD_MS;
     }
     updateHud();
@@ -705,6 +784,8 @@
       var payout = M.settleCents(S.wta.stakeCents, S.wta.payoutBps);   // fixed amount; the beat is presentation only
       A.playWin();                                                     // identical fanfare every time (RG-C5)
       say(randNpc(w), CHAT.wtaWinOther, { who: 'You' }, 1);
+      // G4.2: grudging respect — keyed on the fixed depth-milestone table (winTier), never the pot amount
+      if (S.section && winTier(S.section.index) >= 1) sayVoice('taunter', CHAT.voiceBigCashRespect, null, 0.5);
       S.banner = { kind: 'wtawin', payout: payout, profit: payout - S.wta.stakeCents,
         potCents: S.wta.potCents, stake: S.wta.stakeCents, multBps: S.wta.payoutBps, field: S.wta.field };
       S.result = 'win';
@@ -1975,8 +2056,8 @@
     ctx.font = '700 11px ' + fontMono();
     ctx.fillText(bombs + '/' + Math.max(fresh, 1), bx, y - 6);
     ctx.fillStyle = 'rgba(138,151,169,0.7)';
-    ctx.font = '600 8px ' + fontSans();
-    ctx.fillText('BOMBS', bx, y + 7);
+    ctx.font = '600 7px ' + fontSans();   // G4.4: one size down from the old single-word caption — 'LEFT' adds a char budget
+    ctx.fillText('BOMBS LEFT', bx, y + 7);   // G4.4 (jesse): 'N/N' read alone as a score, not a countdown — 'left' fixes it
     ctx.restore();
   }
 
@@ -2378,6 +2459,16 @@
     ctx.fillText('Press START RUN to enter the glass bridge', VW / 2, rowY(M.SECTIONS, L) + 46);
     ctx.fillStyle = 'rgba(138,151,169,0.9)'; ctx.font = '400 12px ' + fontSans();
     ctx.fillText('Runners take turns · pioneer a fresh tile for reward, or follow a safe one', VW / 2, rowY(M.SECTIONS, L) + 66);
+    // G4.1: descent log surfaced on the start screen (presentation-only session memory) — '--' when absent
+    var log = readDescentLog();
+    if (log.deepest || log.bestx || log.streak) {
+      var parts = [];
+      if (log.deepest) parts.push('deepest S' + log.deepest);
+      if (log.bestx) parts.push('best ' + log.bestx);
+      if (log.streak) parts.push('streak ' + log.streak);
+      ctx.fillStyle = 'rgba(240,164,74,0.85)'; ctx.font = '700 11px ' + fontMono();
+      ctx.fillText(parts.join('   ·   '), VW / 2, rowY(M.SECTIONS, L) + 88);
+    }
     ctx.restore();
   }
   // labels for idle (no S.section yet)
@@ -2711,6 +2802,9 @@
     var cashBps = (you() && you().depth >= 1) ? M.displayMultBps(you().rawMult) : M.ONE_X_BPS;
     var mvEl = $('mult-val');
     mvEl.textContent = M.formatX(cashBps);
+    // G4.6 (a11y): visually-hidden mirror of the SETTLED multiplier — updated here (discrete state
+    // changes) not in tickMultHud (every rAF), so the aria-live region never spams a screen reader.
+    var srEl = $('mult-sr'); if (srEl) srEl.textContent = M.formatX(cashBps);
     // H1.2: pop the numeral when the cashable multiplier steps up (prev stashed on the element itself — no module state)
     var prevBps = (mvEl && typeof mvEl._popBps === 'number') ? mvEl._popBps : null;
     if (mvEl) mvEl._popBps = cashBps;
@@ -2719,7 +2813,7 @@
       var fresh = freshTiles().length, bombs = S.section.bombSet.size;
       var pio = M.pioneerFactor(fresh, bombs);
       var cashX = M.displayMultBps((you() ? you().rawMult : 1) * pio) / M.ONE_X_BPS;
-      $('mult-next').textContent = 'pioneer → ' + cashX.toFixed(2) + 'x  ·  ' + bombs + '/' + fresh + ' bombs';
+      $('mult-next').textContent = 'pioneer → ' + cashX.toFixed(2) + 'x  ·  ' + bombs + '/' + fresh + ' bombs left';
     } else if (S.phase === 'idle') {
       $('mult-next').textContent = 'climbs each panel you pioneer';
       var fe0 = $('mult-fill'); if (fe0 && fe0.style) fe0.style.width = '0%';   // H1.2: reset the ember charge at rest
@@ -2736,11 +2830,12 @@
     var payBps = M.wtaPayoutBps(field);
     var ml = $('hud-mult-label'); if (ml) ml.textContent = 'IF YOU WIN';   // not a climbing multiplier here — a fixed pot payout
     $('mult-val').textContent = M.formatX(payBps);
+    var srEl = $('mult-sr'); if (srEl) srEl.textContent = M.formatX(payBps);   // G4.6 (a11y) mirror
     if (S.phase === 'lobby') { $('mult-next').textContent = 'winner takes the whole pot'; }
     // the live "N still in" already sits on the board's alive-strip — here show the pot + concept
-    else if (S.wta) { $('mult-next').textContent = 'pot ' + (S.wta.potCents / OP_CENTS) + ' OP · winner takes all'; }
+    else if (S.wta) { $('mult-next').textContent = 'pot ' + formatOp(S.wta.potCents / OP_CENTS) + ' · winner takes all'; }
     else { $('mult-next').textContent = ''; }
-    if (S.lobby) $('bet-val').textContent = S.lobby.stakeOp + ' OP';
+    if (S.lobby) $('bet-val').textContent = formatOp(S.lobby.stakeOp);
   }
 
   function updateLobbyDom() {
@@ -2752,7 +2847,7 @@
       c.classList.toggle('is-active', parseInt(c.getAttribute('data-op'), 10) === lob.stakeOp);
     });
     var field = WTA_FIELD, win = (M.wtaPayoutBps(field) / M.ONE_X_BPS);
-    $('lobby-pot').innerHTML = 'pot <b>' + (field * lob.stakeOp) + ' OP</b> · winner takes <b>×' + win.toFixed(2) + '</b> (' + Math.round(100 / field) + '% to win)';
+    $('lobby-pot').innerHTML = 'pot <b>' + formatOp(field * lob.stakeOp) + '</b> · winner takes <b>×' + win.toFixed(2) + '</b> (' + Math.round(100 / field) + '% to win)';
     // seat dots — you (if joined) + joiners + empty
     var seated = (lob.joined ? 1 : 0) + lob.seats.length;
     var html = '';
@@ -2770,7 +2865,7 @@
     var mm = Math.floor(secs / 60), ss = secs % 60;
     $('lobby-countdown').textContent = mm + ':' + (ss < 10 ? '0' : '') + ss;
     var jb = $('lobby-join');
-    jb.textContent = lob.joined ? 'START NOW ▸' : '+ JOIN  (' + lob.stakeOp + ' OP)';
+    jb.textContent = lob.joined ? 'START NOW ▸' : '+ JOIN  (' + formatOp(lob.stakeOp) + ')';
     jb.classList.toggle('is-joined', lob.joined);
     $('lobby-create').textContent = lob.created ? 'lobby open · 2:00' : 'create a lobby (2 min)';
   }
@@ -2782,6 +2877,8 @@
     if (!ms || !mw) return;
     ms.classList.toggle('is-active', S.mode === 'solo');
     mw.classList.toggle('is-active', S.mode === 'wta');
+    if (ms.setAttribute) ms.setAttribute('aria-selected', S.mode === 'solo' ? 'true' : 'false');   // G4.6 (a11y)
+    if (mw.setAttribute) mw.setAttribute('aria-selected', S.mode === 'wta' ? 'true' : 'false');
     ms.disabled = busy; mw.disabled = busy;
   }
 
@@ -2891,6 +2988,7 @@
     var el = $('hud-timer');
     if (S.mode === 'wta') return updateTimerHudWta(el);
     var t = 1;   // H1.3: torch-ring fill (1 full .. 0 empty); only your countdown drains it
+    el.classList.remove('is-watch');   // G4.6: dimmer/inert look only while genuinely at rest (WATCH), re-added below
     if (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) {
       var secs = Math.max(0, S.tTurn / 1000);
       $('timer-label').textContent = 'YOUR TIMER'; $('timer-val').textContent = secs.toFixed(1);
@@ -2901,7 +2999,7 @@
     } else if (S.phase === 'ended') {
       $('timer-label').textContent = 'ROUND OVER'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent');
     } else {
-      $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent');
+      $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent'); el.classList.add('is-watch');
     }
     if (el && el.style && el.style.setProperty) el.style.setProperty('--t', t);
   }
@@ -2909,6 +3007,7 @@
   function updateTimerHudWta(el) {
     // H1.3: same draining torch ring in WTA (only YOUR pick-now countdown drains --t)
     var setT = function (frac) { if (el && el.style && el.style.setProperty) el.style.setProperty('--t', Math.max(0, Math.min(1, frac))); };
+    el.classList.remove('is-watch');   // G4.6: dimmer/inert look only while genuinely at rest (WATCH), re-added below
     if (S.phase === 'lobby') {
       var secs = Math.max(0, Math.ceil((S.lobby ? S.lobby.countdownMs : 0) / 1000));
       var mm = Math.floor(secs / 60), ss = secs % 60;
@@ -2922,7 +3021,7 @@
       el.classList.toggle('is-urgent', S.tTurn < 2000); setT(S.tTurn / WTA_TURN_MS); return;
     }
     if (S.phase === 'ended') { $('timer-label').textContent = 'ROUND OVER'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent'); setT(1); return; }
-    $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent'); setT(1);
+    $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent'); el.classList.add('is-watch'); setT(1);
   }
 
   function updateRail() {
@@ -2948,12 +3047,13 @@
       var logRow = function (k, v) { return '<div class="depth-log-row"><span class="depth-log-k">' + k + '</span><span class="depth-log-v mono">' + v + '</span></div>'; };
       var html;
       if (S.mode === 'wta') {
-        html = logRow('pot', S.wta ? ((S.wta.potCents / OP_CENTS) + ' OP') : '--') +
+        html = logRow('pot', S.wta ? formatOp(S.wta.potCents / OP_CENTS) : '--') +
                logRow('alive', S.wta ? (S.wta.aliveCount + '/' + S.wta.field) : '--');
       } else {
-        var deepest = null, bestx = null;
-        try { if (window.localStorage) { deepest = window.localStorage.getItem('mr_deepest'); bestx = window.localStorage.getItem('mr_bestx'); } } catch (e) {}
-        html = logRow('deepest', deepest ? ('S' + deepest) : '--') + logRow('best banked', bestx || '--');
+        var log = readDescentLog();   // G4.1: shared cache — written once per round, not read every frame
+        html = logRow('deepest', log.deepest ? ('S' + log.deepest) : '--') +
+               logRow('best banked', log.bestx || '--') +
+               logRow('streak', log.streak ? (log.streak + ' in a row') : '--');
       }
       dl.innerHTML = html;
     }
@@ -2987,19 +3087,21 @@
   function showBanner() {
     var b = S.banner, el = $('banner');
     el.classList.remove('win', 'loss');
+    // G4.1: fixed "NEW DEEPEST DESCENT" flourish — module-const CSS animation, never scaled by depth/money
+    var rec = $('banner-record'); if (rec) rec.hidden = !(b && b.newDeepest);
     if (!b) { el.hidden = true; return; }
     if (b.kind === 'wtawin') {
       el.classList.add('win');
       $('banner-kicker').textContent = 'YOU TOOK THE POT';
       $('banner-amt').textContent = '+' + M.formatMoney(b.profit);
-      $('banner-sub').textContent = 'last one standing · ' + (b.potCents / OP_CENTS) + ' OP pot · ' + M.formatX(b.multBps) + ' on your ' + (b.stake / OP_CENTS) + ' OP';
+      $('banner-sub').textContent = 'last one standing · ' + formatOp(b.potCents / OP_CENTS) + ' pot · ' + M.formatX(b.multBps) + ' on your ' + formatOp(b.stake / OP_CENTS);
       el.hidden = false; return;
     }
     if (b.kind === 'wtaloss') {
       el.classList.add('loss');
       $('banner-kicker').textContent = 'ELIMINATED';
       $('banner-amt').textContent = '−' + M.formatMoney(b.stake);
-      $('banner-sub').textContent = (b.diedSection ? 'a bomb caught you in S' + b.diedSection + ' · ' : 'you were knocked out · ') + b.winner + ' took the ' + (b.potCents / OP_CENTS) + ' OP pot';
+      $('banner-sub').textContent = (b.diedSection ? 'a bomb caught you in S' + b.diedSection + ' · ' : 'you were knocked out · ') + b.winner + ' took the ' + formatOp(b.potCents / OP_CENTS) + ' pot';
       el.hidden = false; return;
     }
     if (b.kind === 'win') {
@@ -3035,7 +3137,43 @@
     note.style.color = 'rgba(138,151,169,0.9)';
     note.textContent = 'The seed drives every shuffle: turn order, bomb placement, and each shove. Replay it to re-derive this exact run.';
     wrap.appendChild(note);
-    $('fair-modal').hidden = false;
+    openModal($('fair-modal'));
+  }
+
+  // =====================================================================
+  //  MODAL FOCUS TRAP (G4.6, a11y) — shared by the how-to and fairness modals: focus the close button
+  //  on open, trap Tab/Shift+Tab inside the dialog, restore focus to whatever triggered it on close.
+  //  Every DOM lookup is guarded (no querySelector/removeEventListener on the smoke.mjs element stubs).
+  // =====================================================================
+  var _modalReturnFocus = null, _activeModalEl = null;
+  function focusablesIn(modal) {
+    if (!modal || !modal.querySelectorAll) return [];
+    return Array.prototype.filter.call(modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (n) { return !n.disabled; });
+  }
+  function modalTrapKeydown(ev) {
+    if (ev.key !== 'Tab') return;
+    var f = focusablesIn(ev.currentTarget);
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+  }
+  function openModal(modalEl) {
+    if (!modalEl) return;
+    _modalReturnFocus = (typeof document !== 'undefined' && document.activeElement) ? document.activeElement : null;
+    modalEl.hidden = false;
+    _activeModalEl = modalEl;
+    var closeBtn = modalEl.querySelector ? modalEl.querySelector('.modal-close') : null;
+    if (closeBtn && closeBtn.focus) { try { closeBtn.focus(); } catch (e) {} }
+    if (modalEl.addEventListener) modalEl.addEventListener('keydown', modalTrapKeydown);
+  }
+  function closeModal(modalEl) {
+    if (!modalEl) return;
+    modalEl.hidden = true;
+    if (modalEl.removeEventListener) modalEl.removeEventListener('keydown', modalTrapKeydown);
+    if (_activeModalEl === modalEl) _activeModalEl = null;
+    if (_modalReturnFocus && _modalReturnFocus.focus) { try { _modalReturnFocus.focus(); } catch (e) {} }
+    _modalReturnFocus = null;
   }
 
   // =====================================================================
@@ -3101,13 +3239,42 @@
     bomb: ['ohhh {who} 💥', 'rip {who}', 'F', 'knew it', 'brutal', '{who} gone', 'told ya'],
     cash: ['smart {who}', 'paper hands lol', 'take the money', 'wise move', '{who} out at {mult}'],
     youCash: ['gg wp', 'nice {mult}', 'well played', 'clean exit', 'well timed'],
-    youBomb: ['oof', 'so close', 'gg', 'rough one', 'hah'],
     goal: ['{who} MADE IT 🏁', 'insane run', 'no wayyy', 'goated'],
     wtaIntro: ['pot looks juicy', 'last one standing', 'no cashing out here', 'winner takes it all', "let's run it"],
     wtaFirst: ['{who} crosses first, oof', 'gl {who}', '{who} on point 👀', 'rough draw {who}'],
     wtaClear: ['clean', 'safe', 'phew', 'nice', 'held'],
     wtaBomb: ['{who} 💥 gone', 'rip {who}', 'F {who}', '{who} out', 'brutal'],
     wtaWinOther: ['{who} takes the whole pot', 'gg {who} 🏆', '{who} wins it all', 'pot goes to {who}'],
+    // G4.2: reactive lines to YOUR moves (never the money-path rng — chance-gated Math.random only)
+    voicePioneerTaunt: ['oh look whos brave', 'here comes the hero', 'lets see it then', 'bold move for someone with a bet on it', 'this ought to be good'],
+    voiceFollowApprove: ['smart, dont be a hero', 'yeah, play it safe', "that's the way", 'sensible pick', 'good, stay alive'],
+    voiceBustDry: ['tough beat', 'that happens', 'rough one', 'it happens to everyone', 'next run'],
+    voiceBigCashRespect: ['okay, respect', 'alright, that was clean', 'fine, nice one', "can't even hate that one"],
+  };
+  // G4.2: per-archetype flavor for the three most-common reaction points (someone pioneers / dies / cashes
+  // out) — this is the "NPCs all share one voice" fix. Speaker's `voice` picks the pool; CHAT.* above stays
+  // as the generic fallback for any runner without a voice tag.
+  var CHAT_VOICE = {
+    taunter: {
+      pioneer: ['oh here we go', 'look at the hero', 'lets see it then', 'bold much', 'here comes the show'],
+      bomb: ['called it', 'told ya', 'HA', 'never doubted it', 'saw that coming'],
+      cash: ['bailing already', 'paper hands', 'cashing out, weak', 'running scared'],
+    },
+    bottler: {
+      pioneer: ['careful with that', "that's a risky one", 'nervous about this', 'yikes, ok'],
+      bomb: ['oh no', "that's scary", 'glad that wasnt me', 'yeah… nope'],
+      cash: ['smart, get out now', 'yes take it', "good, don't push it", "that's the safe play"],
+    },
+    pioneer: {
+      pioneer: ['sending it', 'no risk no reward', 'watch this', 'yolo', 'in we go'],
+      bomb: ['worth the shot', 'oh well', 'had to try it', 'no regrets'],
+      cash: ["could've pushed more tbh", 'fine i guess', 'safe way out'],
+    },
+    grinder: {
+      pioneer: ['steady', 'noted', 'ok then', 'here we go'],
+      bomb: ['unlucky', 'that happens', 'next one'],
+      cash: ['solid', 'good call', 'banked'],
+    },
   };
   function chatLine(pool) { return pool[Math.floor(Math.random() * pool.length)]; }
   function randNpc(exceptIdx) {
@@ -3116,6 +3283,23 @@
     if (!pool.length) S.runners.forEach(function (r, i) { if (!r.isYou && i !== exceptIdx) pool.push(i); });
     return pool.length ? pool[Math.floor(Math.random() * pool.length)] : -1;
   }
+  // G4.2: an alive/uncashed runner matching a specific chat archetype (falls back to any NPC via randNpc
+  // when no such archetype is present in this round's roster — solo only carries 3 of the 4 archetypes).
+  function pickByVoice(voice, exceptIdx) {
+    var pool = [];
+    S.runners.forEach(function (r, i) { if (!r.isYou && r.voice === voice && r.alive && !r.cashed && i !== exceptIdx) pool.push(i); });
+    if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+    return randNpc(exceptIdx);
+  }
+  function voiceOf(idx) { var r = S.runners[idx]; return r && r.voice; }
+  // the flavor pool for a reaction `key` as spoken by `speakerIdx` — that runner's archetype pool if it
+  // has one for this key, else the neutral generic pool passed in.
+  function poolFor(genericPool, key, speakerIdx) {
+    var v = voiceOf(speakerIdx);
+    return (v && CHAT_VOICE[v] && CHAT_VOICE[v][key]) ? CHAT_VOICE[v][key] : genericPool;
+  }
+  // say a reactive line from whichever alive runner matches `voice` (or any NPC if none do)
+  function sayVoice(voice, pool, subs, chance, exceptIdx) { say(pickByVoice(voice, exceptIdx), pool, subs, chance); }
   function pushChatRaw(name, color, text) {
     var list = $('chat-list'); if (!list) return;
     var li = document.createElement('li');
@@ -3142,6 +3326,9 @@
   //  UTIL
   // =====================================================================
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  // G4.3 (jesse BLOCKER): OP amounts render in the SAME numeric format as BALANCE (two decimals,
+  // thousands-separated) so OP reads as real money, not a second unexplained economy.
+  function formatOp(op) { return (op || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' OP'; }
   function fontSans() { return 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; }
   function fontMono() { return 'ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace'; }
   function lighten(hex) {
@@ -3178,10 +3365,12 @@
       this.textContent = on ? '♪' : '♪̸';
     });
     $('btn-again').addEventListener('click', function () { $('banner').hidden = true; if (S.mode === 'wta') wtaEnterLobby(); else startRun(); });
-    $('btn-help').addEventListener('click', function () { $('help-modal').hidden = false; });
-    $('help-close').addEventListener('click', function () { $('help-modal').hidden = true; });
+    $('btn-help').addEventListener('click', function () { openModal($('help-modal')); });
+    $('help-close').addEventListener('click', function () { closeModal($('help-modal')); });
     $('btn-fair').addEventListener('click', openFair);
-    $('fair-close').addEventListener('click', function () { $('fair-modal').hidden = true; });
+    $('fair-close').addEventListener('click', function () { closeModal($('fair-modal')); });
+    // G4.4 (jesse): 'Seed commit' -> 'Fairness code' now carries a small (i) that reuses the same fair modal
+    var rfi = $('rail-fair-info'); if (rfi) rfi.addEventListener('click', openFair);
     // mode toggle (Solo Climb ↔ Winner Takes All)
     var msBtn = $('mode-solo'), mwBtn = $('mode-wta');
     if (msBtn) msBtn.addEventListener('click', function () { setMode('solo'); });
@@ -3193,9 +3382,9 @@
     var lj = $('lobby-join'); if (lj) lj.addEventListener('click', function () { if (S.phase !== 'lobby') return; if (S.lobby && S.lobby.joined) wtaStartRound(); else wtaJoinToggle(); });
     var lc = $('lobby-create'); if (lc) lc.addEventListener('click', wtaCreateLobby);
     updateModeToggle();
-    [$('help-modal'), $('fair-modal')].forEach(function (m) { m.addEventListener('click', function (ev) { if (ev.target === m) m.hidden = true; }); });
+    [$('help-modal'), $('fair-modal')].forEach(function (m) { m.addEventListener('click', function (ev) { if (ev.target === m) closeModal(m); }); });
     window.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape') { $('help-modal').hidden = true; $('fair-modal').hidden = true; }
+      if (ev.key === 'Escape') { closeModal($('help-modal')); closeModal($('fair-modal')); }
       if (ev.key === ' ' && S.mode === 'solo' && (S.phase === 'idle' || S.phase === 'ended')) { ev.preventDefault(); startRun(); }
       if ((ev.key === 'c' || ev.key === 'C') && S.mode === 'solo') onAction();
       var n = parseInt(ev.key, 10);
@@ -3207,6 +3396,14 @@
     });
     updateHud();
     updateTimerHud();
+    // G4.5 (jesse): true first load only — auto-open the how-to modal once, then never again.
+    // localStorage-gated so it degrades silently with no localStorage (file://, smoke.mjs stub window).
+    try {
+      if (window.localStorage && !window.localStorage.getItem('mr_seen_help')) {
+        window.localStorage.setItem('mr_seen_help', '1');
+        openModal($('help-modal'));
+      }
+    } catch (e) {}
     try { console.log('Maze Runner ' + BUILD + ' — follow enabled (tap a green ✓ tile to follow)'); } catch (e) {}
     requestAnimationFrame(frame);
   }

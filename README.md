@@ -8,8 +8,10 @@ Claude prompt to open it in your default browser.)
 
 - **Solo Climb** — descend as deep as you dare and **cash out your own multiplier** any time. Flat
   96.5% RTP, escalating bombs, GOAL = jackpot. (The original mode, described below.)
-- **Winner Takes All** — a **pot lobby**. Everyone antes the *same* stake (5 / 10 / 50 / 100 / 150 /
-  200 OP, or **create a lobby** open up to 2 min); NPCs fill empty seats at start. Bombs stay **constant
+- **Winner Takes All** — a **pot lobby**. Everyone antes the *same* stake (5.00 / 10.00 / 50.00 / 100.00 /
+  150.00 / 200.00 OP — **1 OP = 1.00**, shown to the same two decimals as your balance so it never reads
+  as a second, unexplained currency; a one-time coachmark spells this out the first time the lobby opens
+  — or **create a lobby** open up to 2 min); NPCs fill empty seats at start. Bombs stay **constant
   every section** (pure attrition, no ramp). A **spin** picks who crosses first; the pack crosses a safe
   panel together; a bomb takes the pioneer out. **Last runner standing takes the whole pot** minus the
   house edge — no cashing out. Win = `field × 0.965` of your stake (field 6 → **×5.79**), with a **1/N**
@@ -75,12 +77,45 @@ averages out. `wtaPayoutBps(field) = 9650 × field`; one bomb per 5-tile section
 
 ## Craft notes
 
-- **Register:** dark glass; cyan spent on only four jobs (your token, current multiplier, primary CTA,
-  active selection); emerald = safe, rose = bomb; no gold. RG-C5 celebrations are constant regardless
+- **Register:** dark glass with a carved warm-stone chrome laid under it (HUD plaques, rail, controls,
+  timer ring) lit by torchlight; cyan is still spent on only four jobs (your token, current multiplier,
+  primary CTA, active selection); emerald = safe, rose = bomb. The ember/amber tones are the stone's
+  material under torchlight, not a new semantic win color — RG-C5 celebrations stay constant regardless
   of streak/amount.
 - **Animation** (lifted from `pulse`/`assay`/`vault`): time-based dt-capped rAF (64ms cap), DPR clamp
   at 2, `easeOutCubic`, visible overshoot pop (~1.15) on tile reveal, decaying camera shake on a bomb,
   eased multiplier count-up, `prefers-reduced-motion` collapses effects to end-state.
+- **Living descent:** a depth factor cools/darkens the scene and dims the torches the deeper you go,
+  two procedural parallax planes (a far darkening drift, near column shadows that close in slightly
+  faster), a section-advance camera overshoot + one-shot torch-bloom pulse, and a recessed stone "well"
+  the active row sits in.
+- **Sculpted tokens:** runner medallions are cached offscreen-canvas seals (stone disc, bevel ring,
+  enamel inlay, a unique glyph per runner) instead of flat dots, built once per (color, radius) so the
+  per-frame cost stays one `drawImage`; you carry a glowing cyan gem core.
+- **Suspense / death / win beats:** a held-breath pause before a PIONEER tile flips (yours and NPCs'),
+  a hit-stop + cracked-tile fall + cool-dark desaturation on your bomb, and a hit-stop + coin-spark
+  celebration streaming to the BALANCE readout on a cash-out/GOAL — the celebration's visual size is
+  keyed only to a fixed structural depth-milestone table, never the money amount (RG-C5). Winner Takes
+  All adds a final-two dim + twin-spotlight cinematic and a comet-trailed spinner.
+- **Ambient audio bed:** a quiet brown-noise room tone plus a randomized torch-crackle scheduler runs
+  under the round (starts on your first gesture, stops only with the sound toggle) under the existing
+  RG-C5 SFX discipline — zero-param `play*()` fns, module-const timings, identical win fanfare every
+  time regardless of size or streak.
+- **Descent log:** a small presentation-only memory across rounds (`localStorage`: `mr_deepest`,
+  `mr_bestx`, `mr_streak` — deepest section reached, best banked multiplier, current cash-out streak),
+  shown on the start screen and the rail, with a fixed "NEW DEEPEST DESCENT" flourish on the end banner
+  when you beat your own record (a module-const CSS animation, never scaled by depth or money). Guarded
+  in try/catch everywhere so it degrades to `--` with no `localStorage` (`file://`, headless tests).
+- **Table chat has a cast:** NPCs speak in one of four archetypes — taunter, nervous bottler, reckless
+  pioneer, quiet grinder (a cosmetic `voice` tag, separate from the `personality` that still drives
+  their risk/cash decisions) — plus a few reactions to YOUR moves: a taunter needles when you pioneer, a
+  bottler approves when you follow a safe tile, a dry never-cruel line when you bust, grudging respect
+  on a deep cash-out. All Math.random, chance-gated so the table stays sparse, never the money-path rng.
+- **Accessibility:** `aria-live` regions on the turn status / chat / banner (plus a visually-hidden
+  mirror of the settled multiplier that only updates at rest, never every eased animation frame), a
+  global `:focus-visible` outline, 32px-minimum hit targets on the bet chips, and a shared modal
+  focus-trap (focuses the close button on open, traps Tab, restores focus on close) used by both the
+  how-to and fairness modals — the how-to modal now also auto-opens once on a player's true first load.
 
 ## Design decisions (from Tim's direction)
 
@@ -97,5 +132,7 @@ averages out. `wtaPayoutBps(field) = 9650 × field`; one bomb per 5-tile section
 - Winner-Takes-All field size is fixed at 6 seats (`WTA_FIELD`); could vary per lobby tier.
 - Created lobbies use the same seat-fill as preset lobbies; a real matchmaking backend would replace the
   simulated joiners.
-- NPC AI is simple (greedy/balanced/cautious). In the pot mode NPCs pick uniformly (a coin-flip bridge),
-  which is faithful to the glass-bridge fantasy; richer "reads" could be added.
+- NPC AI is simple (greedy/balanced/cautious) for the pick/cash decisions themselves; the chat `voice`
+  archetype only picks which banter lines an NPC uses and never touches those decisions. In the pot mode
+  NPCs pick uniformly (a coin-flip bridge), which is faithful to the glass-bridge fantasy; richer
+  "reads" (for decisions and/or voice) could be added.
