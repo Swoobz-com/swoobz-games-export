@@ -14,7 +14,7 @@
   'use strict';
 
   var M = window.MazeMath, A = window.MazeAudio, R = window.MazeRng;
-  var BUILD = 'build 2026-07-16a';   // bump on ship — printed to console so a stale cache is obvious
+  var BUILD = 'build 2026-07-16b';   // bump on ship — printed to console so a stale cache is obvious
 
   // ---- tuning constants (module-const; RG-C5: never derived from game value) ----
   var TURN_MS = 6000;       // your decision window
