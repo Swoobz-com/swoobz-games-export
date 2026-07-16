@@ -707,23 +707,23 @@ body {
 .tray-mouth {
   position: relative; height: 26px; border-radius: 7px; overflow: hidden;
   background:
-    radial-gradient(82% 130% at 50% 120%, rgba(255,236,205,0.16), rgba(255,224,180,0.05) 48%, rgba(0,0,0,0) 76%),
+    radial-gradient(82% 130% at 50% 120%, rgba(255,206,140,0.22), rgba(255,190,120,0.07) 48%, rgba(0,0,0,0) 76%),
     linear-gradient(180deg, #05080d 0%, #080d15 55%, #0b1219 100%);
-  box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 -1px 0 rgba(255,255,255,0.09) inset, 0 0 12px rgba(255,232,196,0.10) inset;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 -1px 0 rgba(255,255,255,0.09) inset, 0 0 12px rgba(255,200,130,0.16) inset;
   transition: background 300ms ease, box-shadow 300ms ease;
 }
 /* delivery: the tray-mouth BLOOMS warm in sync with the chute glow, then settles to standby */
 .machine.is-delivering .tray-mouth {
   background:
-    radial-gradient(86% 140% at 50% 122%, rgba(255,238,208,0.26), rgba(255,224,180,0.08) 52%, rgba(0,0,0,0) 76%),
+    radial-gradient(86% 140% at 50% 122%, rgba(255,208,140,0.38), rgba(255,190,120,0.12) 52%, rgba(0,0,0,0) 76%),
     linear-gradient(180deg, #070c12 0%, #0a1119 55%, #0d141d 100%);
-  box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 -1px 0 rgba(255,255,255,0.12) inset, 0 0 18px rgba(255,232,196,0.20) inset;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 -1px 0 rgba(255,255,255,0.12) inset, 0 0 18px rgba(255,200,130,0.30) inset;
   animation: trayBloom var(--chute-glow-ms) ease-out;
 }
 @keyframes trayBloom {
-  0% { box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.55) inset, 0 0 6px rgba(255,232,196,0.06) inset; }
-  55% { box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 0 28px rgba(255,232,196,0.34) inset; }
-  100% { box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 0 18px rgba(255,232,196,0.20) inset; }
+  0% { box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.55) inset, 0 0 6px rgba(255,200,130,0.10) inset; }
+  55% { box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 0 28px rgba(255,200,130,0.48) inset; }
+  100% { box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 0 18px rgba(255,200,130,0.30) inset; }
 }
 .tray-lip {
   position: absolute; top: 0; left: 7%; right: 7%; height: 2px; border-radius: 2px;
