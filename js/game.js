@@ -482,6 +482,7 @@
     var prevDeepest = log.deepest != null ? (parseInt(log.deepest, 10) || 0) : 0;
     var depth = you() ? you().depth : 0;
     var newRecord = depth > prevDeepest;
+    var hadPrior = prevDeepest > 0;   // a "record" implies history: the first-ever run writes the log silently
     var patch = {};
     if (newRecord) patch.deepest = depth;
     if (result === 'win') {
@@ -494,7 +495,7 @@
       patch.streak = 0;
     }
     writeDescentLog(patch);
-    return newRecord;
+    return newRecord && hadPrior;
   }
 
   function endRound(result) {
@@ -3117,7 +3118,9 @@
     var b = S.banner, el = $('banner');
     el.classList.remove('win', 'loss');
     // G4.1: fixed "NEW DEEPEST DESCENT" flourish — module-const CSS animation, never scaled by depth/money
-    var rec = $('banner-record'); if (rec) rec.hidden = !(b && b.newDeepest);
+    // Record flourish only when a net-positive result beat a PRIOR record (jesse: firing on a
+    // first-ever S1 finish, or over a -0.04 net loss, cheapens it and muddies the win/loss read).
+    var rec = $('banner-record'); if (rec) rec.hidden = !(b && b.newDeepest && b.profit >= 0);
     if (!b) { el.hidden = true; return; }
     if (b.kind === 'wtawin') {
       el.classList.add('win');
@@ -3134,8 +3137,10 @@
       el.hidden = false; return;
     }
     if (b.kind === 'win') {
-      el.classList.add('win');
-      $('banner-kicker').textContent = b.reachedGoal ? 'YOU REACHED THE GOAL' : 'YOU BANKED';
+      // jesse re-gate: a net-negative cash (follow then early cash, 0.96x) must never dress as a win.
+      var short = b.profit < 0;
+      el.classList.add(short ? 'loss' : 'win');
+      $('banner-kicker').textContent = b.reachedGoal ? 'YOU REACHED THE GOAL' : (short ? 'CASHED SHORT' : 'YOU BANKED');
       $('banner-amt').textContent = (b.profit >= 0 ? '+' : '') + M.formatMoney(b.profit);
       $('banner-sub').textContent = 'bet ' + M.formatMoney(S.bet) + '  ·  ' + M.formatX(b.multBps) + '  ·  paid ' + M.formatMoney(b.payout);
     } else if (b.kind === 'loss') {
@@ -3155,10 +3160,11 @@
   //  FAIRNESS MODAL
   // =====================================================================
   function openFair() {
+    // Opens for a FRESH player too (jesse re-gate): before any round settles there is no revealed
+    // seed yet, so show the live committed hash and say when the seed unlocks instead of no-opping.
     var f = S.lastFair;
-    if (!f) return;
-    $('fair-hash').textContent = f.hash;
-    $('fair-seed').textContent = f.seed;
+    $('fair-hash').textContent = f ? f.hash : (S.round && S.round.seedHash ? S.round.seedHash : 'shown when a round starts');
+    $('fair-seed').textContent = f ? f.seed : 'revealed when the round ends';
     $('fair-diff').textContent = M.TILES + ' tiles/section · ' + M.SECTIONS + ' sections';
     var wrap = $('fair-traps'); wrap.innerHTML = '';
     var note = document.createElement('div');
