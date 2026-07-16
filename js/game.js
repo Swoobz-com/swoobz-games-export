@@ -31,7 +31,7 @@
   // NPCs fill in for absent humans. Roster is big enough to fill an 8-seat pot lobby.
   var NPCS = [
     { name: 'Vex', color: '#a78bfa', personality: 'greedy' },
-    { name: 'Kilo', color: '#818cf8', personality: 'balanced' },
+    { name: 'Kilo', color: '#6d8df8', personality: 'balanced' },  // shifted indigo->periwinkle so it separates from Vex's violet at token size
     { name: 'Orla', color: '#f472b6', personality: 'cautious' },
     { name: 'Dax', color: '#fbbf24', personality: 'greedy' },
     { name: 'Nyx', color: '#2dd4bf', personality: 'cautious' },
@@ -60,6 +60,10 @@
   var DEPTH_COOL_MAX = 0.30;          // deepest-section cool-dark grade overlay alpha (0 at S1)
   var TORCH_DEPTH_DIM = 0.55;         // torch glow dims by up to this fraction as you descend
   var EMBER_CAP = 10;                 // hard cap on rising ember motes near the torches
+
+  // ---- sculpted-token + board-read tuning (G2; presentation-only, RG-C5: never derived from game value) ----
+  var LABEL_COMPACT_W = 92;           // below this tile width the under-tile labels collapse to compact chips (mobile)
+  var LABEL_MIN_GUTTER = 6;           // guaranteed gap between neighbouring under-tile labels so they never touch
 
   // ---- state ----
   var S = {
@@ -1282,20 +1286,125 @@
     _stoneTex = oc; return oc;
   }
 
-  // an abstract engraved glyph (4 pyramid/maze motifs), carved into the slab or lit when active
-  function glyphPath(cx, cy, sz, idx) {
+  // ---- sculpted medallion runner tokens (G2) ----
+  // A multi-layer stone seal rendered ONCE into an offscreen canvas per (colour, radius, dpr), so the
+  // per-frame cost is a single drawImage. Built at device resolution for crispness. Falls back to the
+  // gradient-circle path when there's no real canvas — the smoke stub's getContext returns a noop ctx
+  // (no getImageData), which we detect and treat as "no sprite" so the controller still runs clean.
+  var _medCache = {};
+  function ordinalInk(hex) {                                 // dark or light number ink to suit a fill colour
+    var c = hex.replace('#', ''), n = parseInt(c, 16);
+    var lum = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+    return lum > 148 ? '#0b111a' : 'rgba(240,245,250,0.95)';
+  }
+  function colorGlyphIdx(color) {                            // stable per-colour glyph pick (0..3)
+    var h = 0; for (var i = 0; i < color.length; i++) h = (h * 31 + color.charCodeAt(i)) & 0x7fffffff;
+    return h % 4;
+  }
+  function medallionSprite(color, rad, dpr) {
+    var key = color + '|' + rad.toFixed(2) + '|' + dpr;
+    if (_medCache.hasOwnProperty(key)) return _medCache[key];   // caches null too (stub env never rebuilds)
+    var sp = buildMedallion(color, rad, dpr);
+    _medCache[key] = sp;
+    return sp;
+  }
+  function buildMedallion(color, rad, dpr) {
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    var oc; try { oc = document.createElement('canvas'); } catch (e) { return null; }
+    var pad = rad + 8, cssW = Math.ceil((rad + pad) * 2), cssH = cssW;
+    oc.width = Math.max(1, Math.round(cssW * dpr));
+    oc.height = Math.max(1, Math.round(cssH * dpr));
+    var g = oc.getContext && oc.getContext('2d');
+    // stub guard: a real 2D context exposes getImageData; the headless smoke noop stub does not.
+    if (!g || typeof g.getImageData !== 'function' || !g.createRadialGradient) return null;
+    try {
+      g.scale(dpr, dpr);
+      var cx = cssW / 2, cy = cssH / 2, gi = colorGlyphIdx(color);
+      // 1. soft contact shadow ellipse under the token (scaled arc — avoids the ellipse() API the stub lacks)
+      g.save();
+      g.translate(cx, cy + rad * 0.64); g.scale(1, 0.42);
+      var sh = g.createRadialGradient(0, 0, rad * 0.15, 0, 0, rad * 1.15);
+      sh.addColorStop(0, 'rgba(0,0,0,0.42)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sh; g.beginPath(); g.arc(0, 0, rad * 1.15, 0, Math.PI * 2); g.fill();
+      g.restore();
+      // 2. stone disc base — warm top-left key light
+      var disc = g.createRadialGradient(cx - rad * 0.32, cy - rad * 0.38, rad * 0.12, cx, cy, rad);
+      disc.addColorStop(0, '#535d69'); disc.addColorStop(0.6, '#333b45'); disc.addColorStop(1, '#151a20');
+      g.fillStyle = disc; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fill();
+      // 3. inner bevel ring — light top edge, dark bottom edge
+      var bevW = Math.max(1.2, rad * 0.14);
+      var bev = g.createLinearGradient(cx, cy - rad, cx, cy + rad);
+      bev.addColorStop(0, 'rgba(232,240,248,0.42)'); bev.addColorStop(0.5, 'rgba(140,150,162,0.05)'); bev.addColorStop(1, 'rgba(0,0,0,0.5)');
+      g.lineWidth = bevW; g.strokeStyle = bev;
+      g.beginPath(); g.arc(cx, cy, rad - bevW * 0.5, 0, Math.PI * 2); g.stroke();
+      // 4. coloured enamel inlay ring per runner (+ gloss highlight + inner shadow line)
+      var ringR = rad * 0.6, ringW = Math.max(2, rad * 0.3);
+      g.lineWidth = ringW; g.strokeStyle = color;
+      g.beginPath(); g.arc(cx, cy, ringR, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = ringW * 0.5; g.strokeStyle = lighten(color); g.lineCap = 'round';
+      g.beginPath(); g.arc(cx, cy, ringR, Math.PI * 1.18, Math.PI * 1.86); g.stroke();
+      g.lineCap = 'butt';
+      g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,0.35)';
+      g.beginPath(); g.arc(cx, cy, ringR - ringW * 0.5, 0, Math.PI * 2); g.stroke();
+      // 5. inlaid glyph per runner id — incised (dark groove + pale metallic lip)
+      var gsz = rad * 0.32;
+      g.lineWidth = Math.max(1, rad * 0.1); g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = 'rgba(0,0,0,0.4)'; g.beginPath(); glyphPath(cx, cy + 0.6, gsz, gi, g); g.stroke();
+      g.strokeStyle = 'rgba(236,242,248,0.5)'; g.beginPath(); glyphPath(cx, cy - 0.3, gsz, gi, g); g.stroke();
+      // 6. subtle warm top rim-light arc + crisp outer contour
+      g.lineWidth = Math.max(1, rad * 0.09); g.lineCap = 'round'; g.strokeStyle = 'rgba(255,241,214,0.5)';
+      g.beginPath(); g.arc(cx, cy, rad - g.lineWidth * 0.5, Math.PI * 1.2, Math.PI * 1.82); g.stroke();
+      g.lineCap = 'butt'; g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,0.45)';
+      g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.stroke();
+    } catch (e) { return null; }
+    return { canvas: oc, cssW: cssW, cssH: cssH, cx: cssW / 2, cy: cssH / 2 };
+  }
+
+  // faint keycap badge (a11y G2.6) in a pickable tile's top-left corner: the number key that picks it.
+  function drawKeycap(x, y, w, h, num) {
+    var kw = Math.min(15, Math.max(10.5, w * 0.2)), kh = kw * 0.82;
+    var kx = x + 2.5, ky = y + 2.5;
+    ctx.save();
+    roundRect(kx, ky, kw, kh, 3);
+    ctx.fillStyle = 'rgba(12,16,22,0.6)'; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(210,220,232,0.3)'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(kx + 2, ky + 1.3); ctx.lineTo(kx + kw - 2, ky + 1.3);
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.stroke();
+    ctx.fillStyle = 'rgba(226,232,240,0.7)';
+    ctx.font = '800 ' + (kh * 0.62).toFixed(1) + 'px ' + fontMono();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(num), kx + kw / 2, ky + kh / 2 + 0.5);
+    ctx.restore();
+  }
+
+  // warm-gold recessed engrave of the step stake INTO a sealed stone face (belongs to the stone).
+  function drawTileStake(x, y, w, h, text) {
+    var fs = Math.max(9, Math.min(13, w * 0.19));
+    var cx = x + w / 2, cy = y + h / 2;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 ' + fs.toFixed(1) + 'px ' + fontMono();
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillText(text, cx + 0.6, cy + 1.0);   // dark groove
+    ctx.fillStyle = 'rgba(255,214,150,0.94)'; ctx.fillText(text, cx, cy - 0.2);   // lit warm-gold face
+    ctx.restore();
+  }
+
+  // an abstract engraved glyph (4 pyramid/maze motifs), carved into the slab or lit when active.
+  // Optional target ctx `g` so the offscreen medallion sprite can reuse the exact same shapes.
+  function glyphPath(cx, cy, sz, idx, g) {
+    g = g || ctx;
     var m = ((idx % 4) + 4) % 4;
     if (m === 0) {                                            // stacked descending chevrons
-      for (var i = -1; i <= 1; i++) { var yy = cy + i * sz * 0.55; ctx.moveTo(cx - sz, yy - sz * 0.25); ctx.lineTo(cx, yy + sz * 0.2); ctx.lineTo(cx + sz, yy - sz * 0.25); }
+      for (var i = -1; i <= 1; i++) { var yy = cy + i * sz * 0.55; g.moveTo(cx - sz, yy - sz * 0.25); g.lineTo(cx, yy + sz * 0.2); g.lineTo(cx + sz, yy - sz * 0.25); }
     } else if (m === 1) {                                     // stepped pyramid
-      ctx.moveTo(cx - sz, cy + sz * 0.7); ctx.lineTo(cx - sz * 0.42, cy + sz * 0.7); ctx.lineTo(cx - sz * 0.42, cy + sz * 0.08);
-      ctx.lineTo(cx + sz * 0.42, cy + sz * 0.08); ctx.lineTo(cx + sz * 0.42, cy + sz * 0.7); ctx.lineTo(cx + sz, cy + sz * 0.7);
-      ctx.moveTo(cx - sz * 0.18, cy - sz * 0.55); ctx.lineTo(cx + sz * 0.18, cy - sz * 0.55);
+      g.moveTo(cx - sz, cy + sz * 0.7); g.lineTo(cx - sz * 0.42, cy + sz * 0.7); g.lineTo(cx - sz * 0.42, cy + sz * 0.08);
+      g.lineTo(cx + sz * 0.42, cy + sz * 0.08); g.lineTo(cx + sz * 0.42, cy + sz * 0.7); g.lineTo(cx + sz, cy + sz * 0.7);
+      g.moveTo(cx - sz * 0.18, cy - sz * 0.55); g.lineTo(cx + sz * 0.18, cy - sz * 0.55);
     } else if (m === 2) {                                     // lens / eye
-      ctx.moveTo(cx - sz, cy); ctx.quadraticCurveTo(cx, cy - sz * 0.72, cx + sz, cy); ctx.quadraticCurveTo(cx, cy + sz * 0.72, cx - sz, cy);
+      g.moveTo(cx - sz, cy); g.quadraticCurveTo(cx, cy - sz * 0.72, cx + sz, cy); g.quadraticCurveTo(cx, cy + sz * 0.72, cx - sz, cy);
     } else {                                                  // concentric diamonds
-      ctx.moveTo(cx, cy - sz); ctx.lineTo(cx + sz, cy); ctx.lineTo(cx, cy + sz); ctx.lineTo(cx - sz, cy); ctx.closePath();
-      ctx.moveTo(cx, cy - sz * 0.5); ctx.lineTo(cx + sz * 0.5, cy); ctx.lineTo(cx, cy + sz * 0.5); ctx.lineTo(cx - sz * 0.5, cy); ctx.closePath();
+      g.moveTo(cx, cy - sz); g.lineTo(cx + sz, cy); g.lineTo(cx, cy + sz); g.lineTo(cx - sz, cy); g.closePath();
+      g.moveTo(cx, cy - sz * 0.5); g.lineTo(cx + sz * 0.5, cy); g.lineTo(cx, cy + sz * 0.5); g.lineTo(cx - sz * 0.5, cy); g.closePath();
     }
   }
   function drawGlyph(cx, cy, sz, idx, lit) {
@@ -1364,19 +1473,43 @@
     // procedural glyph only when the sprite (which has its own carved seal) isn't loaded
     if (!imgReady(tileImg) && state === 'unknown') drawGlyph(x + w / 2, y + h / 2, Math.min(w, h) * 0.26, s * 31 + i, null);
 
-    // "you can tap this NOW" halo — only on YOUR turn, on the tiles you may actually pick
-    // (fresh = pioneer → cyan; proven = follow → emerald). Makes the clickable window unmistakable.
+    // ---- YOUR-TURN affordances on the pickable tiles of the active section ----
     var yourTurn = S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou;
     if (yourTurn && s === S.section.index && (state === 'unknown' || state === 'proven')) {
       var pulse = reduceMotion ? 0.7 : (0.5 + 0.5 * Math.sin(S.tTurn / 180));  // module-const rate (RG-C5 safe)
-      var ring = state === 'proven' ? '52,211,153' : '56,189,248';
-      ctx.save();
-      roundRect(x - 2.5, y - 2.5, w + 5, h + 5, 11);
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(' + ring + ',' + (0.4 + 0.4 * pulse).toFixed(3) + ')';
-      ctx.shadowColor = 'rgba(' + ring + ',0.6)'; ctx.shadowBlur = 5 + 7 * pulse;
-      ctx.stroke();
-      ctx.restore();
+      if (state === 'proven') {
+        // emerald SAFE cue reads as light cast ON the stone (art-director G2.7): an inlay glow pooled
+        // at the top bevel + a rim-light hugging the inset edge, NOT a floating outer ring.
+        ctx.save();
+        roundRect(x, y, w, h, 9); ctx.clip();
+        var eg = ctx.createLinearGradient(x, y, x, y + h);
+        eg.addColorStop(0, 'rgba(52,211,153,' + (0.2 + 0.16 * pulse).toFixed(3) + ')');
+        eg.addColorStop(0.55, 'rgba(52,211,153,0.05)');
+        eg.addColorStop(1, 'rgba(52,211,153,0)');
+        ctx.fillStyle = eg; ctx.fillRect(x, y, w, h);
+        ctx.restore();
+        ctx.save();
+        roundRect(x + 1.3, y + 1.3, w - 2.6, h - 2.6, 8);
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(52,211,153,' + (0.32 + 0.3 * pulse).toFixed(3) + ')';
+        ctx.shadowColor = 'rgba(52,211,153,0.5)'; ctx.shadowBlur = 3 + 3 * pulse;
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // fresh PIONEER tile: cyan "tap this now" selection outline (cyan economy: active selection)
+        ctx.save();
+        roundRect(x - 2.5, y - 2.5, w + 5, h + 5, 11);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(56,189,248,' + (0.4 + 0.4 * pulse).toFixed(3) + ')';
+        ctx.shadowColor = 'rgba(56,189,248,0.6)'; ctx.shadowBlur = 5 + 7 * pulse;
+        ctx.stroke();
+        ctx.restore();
+        // engraved warm-gold stake: the step multiplier you'd BANK, carved into the sealed stone
+        var freshS = freshTiles().length, bombsS = S.section.bombSet.size;
+        var stakeX = M.displayMultBps((you() ? you().rawMult : 1) * M.pioneerFactor(freshS, bombsS)) / M.ONE_X_BPS;
+        drawTileStake(x, y, w, h, 'x' + stakeX.toFixed(2));
+      }
+      drawKeycap(x, y, w, h, i + 1);   // faint keycap: the number key that picks this tile (a11y)
     }
 
     var cx = x + w / 2, cy = y + h / 2;
@@ -1511,7 +1644,9 @@
     ctx.restore();
   }
 
-  // on your turn, tag each tile with what it would do
+  // on your turn, tag each tile with what it would do. Labels sit on a soft dark pill scrim (autisk
+  // contrast fix). Below LABEL_COMPACT_W tile width (mobile) they collapse to compact chips with a
+  // guaranteed gutter so neighbouring labels can never touch, and the font clamps by tile width.
   function drawTurnHelpers(L) {
     var s = S.section.index;
     var y = rowY(s, L);
@@ -1520,24 +1655,61 @@
     // preview the value you'd actually BANK (RTP folded, matching the meter + cash-out button),
     // not the raw step factor — so the number you tap equals the number you get.
     var cashX = M.displayMultBps((you() ? you().rawMult : 1) * pio) / M.ONE_X_BPS;
+    var compact = L.tileW < LABEL_COMPACT_W;
+    var maxW = L.tileW + L.gap - LABEL_MIN_GUTTER;   // widest a label may grow without touching a neighbour
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    // dark scrim behind the tiny labels so they never wash out over a bright wall / torch / orb
-    ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 3;
     for (var i = 0; i < S.section.T; i++) {
       var st = S.section.tiles[i];
       if (st === 'bomb') continue;
-      var cx = tileCX(i, L), ty = y + L.tileH / 2 + 11;
-      if (st === 'proven') {
-        // "safe" = no risk, "+0" = no reward — the follow trade-off, both halves spelled out
-        ctx.fillStyle = 'rgba(52,211,153,0.9)'; ctx.font = '700 9px ' + fontSans();
-        ctx.fillText('follow · safe · +0', cx, ty);
-      } else {
-        ctx.fillStyle = 'rgba(56,189,248,0.95)'; ctx.font = '700 9px ' + fontSans();
-        ctx.fillText('pioneer · ' + cashX.toFixed(2) + 'x', cx, ty);
-      }
+      var cx = tileCX(i, L), ty = y + L.tileH / 2 + (compact ? 9 : 11);
+      if (st === 'proven') drawLabelChip(cx, ty, 'safe', '+0', '52,211,153', compact, maxW, L.tileW);
+      else drawLabelChip(cx, ty, 'pioneer', 'x' + cashX.toFixed(2), '56,189,248', compact, maxW, L.tileW);
     }
     ctx.restore();
+  }
+
+  // one under-tile label: full text on a dark pill when there's room, a compact icon-chip when narrow.
+  // Always fits inside maxW (font shrinks first, then a hard clamp) so labels never collide.
+  function drawLabelChip(cx, ty, kind, value, rgb, compact, maxW, tileW) {
+    var fs = Math.max(7, Math.min(compact ? 9 : 10, tileW * 0.13));
+    var text = compact ? value : (kind === 'safe' ? 'follow · safe · ' + value : 'pioneer · ' + value);
+    var padX = compact ? 5 : 6, iconW = compact ? fs * 0.95 : 0;
+    ctx.font = '700 ' + fs.toFixed(1) + 'px ' + fontSans();
+    var tw = ctx.measureText(text).width, chipW = tw + iconW + padX * 2;
+    while (chipW > maxW && fs > 6.5) {
+      fs -= 0.5; ctx.font = '700 ' + fs.toFixed(1) + 'px ' + fontSans();
+      iconW = compact ? fs * 0.95 : 0; tw = ctx.measureText(text).width; chipW = tw + iconW + padX * 2;
+    }
+    if (chipW > maxW) chipW = maxW;
+    var chipH = fs + 7, bx = cx - chipW / 2, by = ty - chipH / 2;
+    roundRect(bx, by, chipW, chipH, chipH / 2);
+    ctx.fillStyle = 'rgba(8,12,18,0.82)'; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(' + rgb + ',0.55)'; ctx.stroke();
+    var textCx = cx;
+    if (compact) {
+      var ix = bx + padX + iconW * 0.42, iy = ty;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(' + rgb + ',0.95)'; ctx.fillStyle = 'rgba(' + rgb + ',0.95)';
+      ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (kind === 'safe') {                                 // little emerald shield
+        var sw = fs * 0.34;
+        ctx.beginPath();
+        ctx.moveTo(ix - sw, iy - sw * 0.9); ctx.lineTo(ix + sw, iy - sw * 0.9);
+        ctx.lineTo(ix + sw, iy + sw * 0.2); ctx.lineTo(ix, iy + sw * 1.15); ctx.lineTo(ix - sw, iy + sw * 0.2);
+        ctx.closePath(); ctx.fill();
+      } else {                                               // cyan up-chevron
+        var cwd = fs * 0.36;
+        ctx.beginPath();
+        ctx.moveTo(ix - cwd, iy + cwd * 0.55); ctx.lineTo(ix, iy - cwd * 0.65); ctx.lineTo(ix + cwd, iy + cwd * 0.55);
+        ctx.stroke();
+      }
+      ctx.restore();
+      textCx = cx + iconW * 0.5;
+    }
+    ctx.fillStyle = 'rgba(' + rgb + ',0.98)';
+    ctx.font = '700 ' + fs.toFixed(1) + 'px ' + fontSans();
+    ctx.fillText(text, textCx, ty + 0.3);
   }
 
   // ---- runner tokens ----
@@ -1608,15 +1780,33 @@
   function drawToken(r, x, y, isActor) {
     var rad = r.isYou ? 12 : 8.5;
     if (S.mode === 'wta') rad = r.isYou ? 14 : 11;   // bigger orbs — easier to tell 6 apart
+    // one cached sculpted medallion per (colour, radius, dpr); memoised on the runner so the hot path
+    // does no per-frame string alloc. `med` is null when there's no real canvas (smoke → gradient fallback).
+    var med;
+    if (r._med !== undefined && r._medR === rad && r._medD === DPR) med = r._med;
+    else { med = medallionSprite(r.color, rad, DPR); r._med = med; r._medR = rad; r._medD = DPR; }
     ctx.save();
     // during the spin, fade the runners who aren't currently under the picker
     if (S.mode === 'wta' && S.phase === 'spin' && r.id !== S.spinIdx) ctx.globalAlpha = 0.32;
     if (!r.alive) {
+      // a spent seal: the medallion, desaturated and cracked, under the rose out-mark
       ctx.globalAlpha = 0.5;
-      ctx.fillStyle = 'rgba(120,130,145,0.5)';
-      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+      if (med) {
+        ctx.drawImage(med.canvas, x - med.cx, y - med.cy, med.cssW, med.cssH);
+        ctx.globalAlpha = 0.44;
+        ctx.fillStyle = 'rgba(92,98,106,1)';   // cold desaturating wash over the disc
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(120,130,145,0.5)';
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(8,10,14,0.6)'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - rad * 0.55, y - rad * 0.25); ctx.lineTo(x - rad * 0.05, y + rad * 0.1); ctx.lineTo(x + rad * 0.45, y - rad * 0.2);
+      ctx.moveTo(x - rad * 0.05, y + rad * 0.1); ctx.lineTo(x - rad * 0.12, y + rad * 0.6);
+      ctx.stroke();
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke();
       ctx.restore(); return;
     }
@@ -1626,18 +1816,29 @@
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(x, y, rad + 5 + Math.sin(r.bob * 2) * 1.5, 0, Math.PI * 2); ctx.stroke();
     }
+    // sculpted medallion — one drawImage; keep YOU's cyan outer shadow (cast off the sprite's alpha).
+    // Falls back to the original gradient circle when there's no cached sprite.
     if (r.isYou) { ctx.shadowColor = r.color; ctx.shadowBlur = 16; }
-    var grd = ctx.createRadialGradient(x - rad * 0.3, y - rad * 0.4, 1, x, y, rad);
-    grd.addColorStop(0, lighten(r.color)); grd.addColorStop(1, r.color);
-    ctx.fillStyle = grd;
-    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.stroke();
+    if (med) {
+      ctx.drawImage(med.canvas, x - med.cx, y - med.cy, med.cssW, med.cssH);
+      ctx.shadowBlur = 0;
+    } else {
+      var grd = ctx.createRadialGradient(x - rad * 0.3, y - rad * 0.4, 1, x, y, rad);
+      grd.addColorStop(0, lighten(r.color)); grd.addColorStop(1, r.color);
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.stroke();
+    }
     if (r.isYou) {
-      ctx.fillStyle = 'rgba(4,18,26,0.9)';
-      ctx.beginPath(); ctx.arc(x - 3.4, y - 1, 1.8, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(x + 3.4, y - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+      // glowing cyan gem core in place of the two-dot face (static → RG-C5 safe)
+      var gem = ctx.createRadialGradient(x, y - 1, 0.5, x, y - 1, rad * 0.62);
+      gem.addColorStop(0, 'rgba(226,247,255,0.98)');
+      gem.addColorStop(0.42, 'rgba(56,189,248,0.92)');
+      gem.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = gem;
+      ctx.beginPath(); ctx.arc(x, y - 1, rad * 0.62, 0, Math.PI * 2); ctx.fill();
     }
     // turn-order tag. Only YOU + the runner currently acting get the full name box; everyone else
     // gets just the compact ordinal dot — so followers piled on one proven tile never stack their
@@ -1678,13 +1879,16 @@
         ctx.strokeStyle = r.isYou ? 'rgba(56,189,248,0.4)' : 'rgba(255,255,255,0.12)';
         ctx.beginPath(); ctx.moveTo(x, by + bh); ctx.lineTo(x, y - rad - 1); ctx.stroke();
       } else {
-        // compact ordinal dot (no name box) — keeps turn order readable without the overlap
-        var dr = 8, dcx = x, dcy = y - rad - dr - 3 - coStep;
+        // compact ordinal dot carrying the runner's OWN hue on a dark halo scrim — reads as "who +
+        // their turn slot" without a full name box, and never washes out over a bright wall/torch.
+        var dr = 8, dcx = x, dcy = y - rad - dr - 5 - coStep;   // nudged up a touch to clear tile borders
+        ctx.beginPath(); ctx.arc(dcx, dcy, dr + 2, 0, Math.PI * 2);   // dark halo scrim for legibility
+        ctx.fillStyle = 'rgba(6,9,14,0.62)'; ctx.fill();
         ctx.beginPath(); ctx.arc(dcx, dcy, dr, 0, Math.PI * 2);
-        ctx.fillStyle = acted ? 'rgba(255,255,255,0.12)' : (current ? 'rgba(56,189,248,0.9)' : 'rgba(255,255,255,0.5)'); ctx.fill();
-        ctx.lineWidth = current ? 1.4 : 1;
-        ctx.strokeStyle = current ? '#38bdf8' : 'rgba(255,255,255,0.2)'; ctx.stroke();
-        ctx.fillStyle = acted ? 'rgba(231,238,247,0.4)' : (current ? '#04121a' : '#0b111a');
+        ctx.fillStyle = acted ? 'rgba(120,130,145,0.5)' : r.color; ctx.fill();
+        ctx.lineWidth = current ? 1.6 : 1;
+        ctx.strokeStyle = current ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.28)'; ctx.stroke();
+        ctx.fillStyle = acted ? 'rgba(231,238,247,0.5)' : ordinalInk(r.color);
         ctx.font = '800 9px ' + fontMono(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(String(num), dcx, dcy + 0.5);
       }
@@ -1916,6 +2120,7 @@
       ctx.shadowColor = 'rgba(56,189,248,0.6)'; ctx.shadowBlur = 5 + 7 * pulseW;
       ctx.stroke();
       ctx.restore();
+      drawKeycap(x, y, w, h, i + 1);   // faint keycap: the number key that picks this panel (a11y)
     }
     var cx = x + w / 2, cy = y + h / 2;
     if (state === 'bomb') drawBomb(cx, cy);
