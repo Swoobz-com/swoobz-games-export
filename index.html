@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b11" />
+  <title>Swoobz Vending · Swoobz Originals</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='4' fill='%230b111a' stroke='%2338bdf8' stroke-width='1.3'/%3E%3Cpath d='M8 4.2l3.1 1.8v3.6L8 11.4 4.9 9.6V6z' fill='none' stroke='%2338bdf8' stroke-width='1.1' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <div id="app">
+    <!-- ===== Top bar ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">SWOOBZ VENDING</span>
+        <span class="brand-tag">SWOOBZ ORIGINALS</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-sound" class="icon-btn" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">♪</button>
+      </div>
+    </header>
+
+    <!-- ===== Stage: the machine ===== -->
+    <main class="stage" id="stage">
+      <div class="machine" id="machine">
+
+        <!-- brushed-metal top edge + name plate -->
+        <div class="machine-top">
+          <span class="plate mono">SWOOBZ</span>
+        </div>
+
+        <div class="machine-body">
+          <!-- glass window (left) -->
+          <div class="glass" id="glass">
+            <div class="glass-sheen" aria-hidden="true"></div>
+            <div class="shelves" id="shelves"><!-- built by machine.js --></div>
+            <div class="glass-edge" aria-hidden="true"></div>
+          </div>
+
+          <!-- control column (right) -->
+          <div class="control">
+            <!-- LED marquee -->
+            <div class="marquee" aria-hidden="true">
+              <div class="marquee-track" id="marquee-track"></div>
+              <div class="marquee-scan"></div>
+            </div>
+
+            <!-- mini screen -->
+            <div class="mini" id="mini">
+              <div class="mini-glass"></div>
+              <div class="mini-text mono" id="mini-text" role="status" aria-live="polite">SELECT A PACK</div>
+            </div>
+
+            <!-- keypad -->
+            <div class="keypad" id="keypad" aria-label="Pack keypad">
+              <button class="key" data-key="A" aria-label="Select row A">A</button>
+              <button class="key is-dim" data-key="B" aria-label="Row B unavailable" disabled>B</button>
+              <button class="key is-dim" data-key="C" aria-label="Row C unavailable" disabled>C</button>
+              <button class="key" data-key="1" aria-label="Lane 1">1</button>
+              <button class="key" data-key="2" aria-label="Lane 2">2</button>
+              <button class="key" data-key="3" aria-label="Lane 3">3</button>
+              <span class="key-blank" aria-hidden="true"></span>
+              <button class="key is-dim" data-key="0" aria-label="Zero unavailable" disabled>0</button>
+              <span class="key-blank" aria-hidden="true"></span>
+              <button class="key key-ok" data-key="OK" aria-label="Vend selected pack">OK</button>
+              <button class="key key-clr" data-key="CLR" aria-label="Clear selection">CLR</button>
+            </div>
+
+            <!-- pack legend sticker-stack (third selection path, ref2 label cards) -->
+            <div class="legend" id="legend" aria-label="Pack legend"><!-- built by machine.js --></div>
+
+            <!-- card-reader slit (decorative) -->
+            <div class="reader" aria-hidden="true">
+              <span class="reader-led"></span>
+              <span class="reader-slit"></span>
+            </div>
+
+            <!-- dispense hatch -->
+            <div class="hatch" id="hatch" aria-hidden="true">
+              <span class="hatch-chevron"></span>
+              <div class="hatch-door" id="hatch-door">
+                <div class="chute" id="chute">
+                  <div class="chute-pack" id="chute-pack"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PUSH flap (wide pickup door, bottom-left) -->
+          <button class="push-flap" id="push-flap" type="button" aria-label="Push flap to collect your pack" tabindex="-1">
+            <span class="push-flap-face"><span class="push-label">PUSH</span></span>
+          </button>
+        </div>
+
+        <!-- vent grill + feet -->
+        <div class="machine-foot" aria-hidden="true">
+          <div class="vent"></div>
+          <span class="foot foot-l"></span>
+          <span class="foot foot-r"></span>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== Under-tray: energy pips + collection ===== -->
+    <footer class="undertray">
+      <div class="energy" id="energy" aria-label="Vend energy">
+        <span class="energy-label mono">ENERGY</span>
+        <span class="pips" id="pips" aria-hidden="true"></span>
+        <span class="sr-only" id="energy-sr" aria-live="polite">3 of 3 energy ready</span>
+      </div>
+      <button class="collection-btn" id="collection-btn" type="button" aria-haspopup="dialog">
+        <span class="mono">COLLECTION</span>
+        <span class="collection-count mono" id="collection-count">0</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ===== Reveal overlay (pack open + 3 cards) ===== -->
+  <div class="overlay" id="reveal-overlay" hidden>
+    <div class="overlay-scrim" id="reveal-scrim"></div>
+    <div class="reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-title">
+      <h2 class="sr-only" id="reveal-title">Pack reveal</h2>
+      <div class="reveal-pack" id="reveal-pack" aria-hidden="true">
+        <div class="reveal-pack-body"></div>
+        <div class="reveal-pack-tear" id="reveal-pack-tear"></div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="reveal-live sr-only" id="reveal-live" aria-live="polite"></div>
+      <button class="claim-all" id="claim-all" type="button" hidden>CLAIM ALL</button>
+    </div>
+  </div>
+
+  <!-- ===== Collection drawer ===== -->
+  <div class="overlay" id="drawer-overlay" hidden>
+    <div class="overlay-scrim" id="drawer-scrim"></div>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="drawer-title">Your collection</h2>
+        <button class="drawer-close" id="drawer-close" type="button" aria-label="Close collection">×</button>
+      </div>
+      <div class="drawer-list" id="drawer-list"></div>
+      <p class="drawer-empty" id="drawer-empty" hidden>No cosmetics yet. Vend a pack to start your collection.</p>
+      <p class="drawer-note">Cosmetics only. No money path, by design.</p>
+    </div>
+  </div>
+
+  <!-- toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/audio.js?v=1"></script>
+  <script src="js/machine.js?v=1"></script>
+</body>
+</html>
