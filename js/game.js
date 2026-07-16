@@ -79,6 +79,16 @@
   var WIN_BEAT_MS = 680;              // celebration hold before the banner slides in
   var WIN_COIN_CAP = 24;              // hard cap on coin sparks streaming to the BALANCE readout
   var WIN_TIER_DEEP = 2, WIN_TIER_FULL = 4;  // depth-milestone table: sections 0-1 standard, 2-3 deep, 4+ full takeover
+  // RG-C5: celebration intensity per depth-tier (0/1/2) is a FIXED per-tier lookup, never arithmetic on
+  // the tier. Values reproduce the previous per-tier output exactly, so the visuals are unchanged.
+  var TIER_BURST = [12, 16, 20];          // gold+emerald spark count at your token
+  var TIER_COINS = [16, 20, 24];          // coin sparks streaming to BALANCE (still clamped by WIN_COIN_CAP)
+  var TIER_BLOOM = [0.10, 0.15, 0.20];    // warm bloom peak alpha
+  var TIER_BLOOM_R = [0.50, 0.62, 0.74];  // warm bloom radius as a factor of max(VW, VH)
+  var TIER_RINGS = [1, 2, 2];             // emerald shockwave ring count
+  var TIER_RING_SCALE = [1.0, 1.4, 1.8];  // shockwave radius growth factor
+  var FOLLOW_BLOOM_MS = 260;              // RG muting: a zero-reward FOLLOW reveal gets a short bloom only
+  var FOLLOW_BLOOM_A = 0.4;               //   ...and a fainter peak alpha than a rewarded PIONEER reveal
   var FINALTWO_MS = 1150;             // WTA final-two field-dim + twin-spotlight cinematic
   var SEAT_FLARE_MS = 620;            // glow flare on the chosen seat after the who-first spin lands
   var STRIP_SWEEP_MS = 620;           // light sweep across the WTA alive strip on spin landing
@@ -334,7 +344,7 @@
     S.camPushTarget = 0;                 // the held-breath push relaxes as the seal flips
     r.path[S.section.index] = p.tile;
     S.tileFx = { tile: p.tile, section: S.section.index, t: 0, dur: reduceMotion ? 0 : 300 };
-    var _rl = layout(); spawnBurst(tileCX(p.tile, _rl), rowY(S.section.index, _rl), p.isBomb ? 'bomb' : 'safe');
+    var _rl = layout(); spawnBurst(tileCX(p.tile, _rl), rowY(S.section.index, _rl), p.isBomb ? 'bomb' : (p.isPioneer ? 'safe' : 'follow'));
     if (p.isBomb) {
       r.alive = false; r.diedSection = S.section.index;
       S.section.tiles[p.tile] = 'bomb';
@@ -716,7 +726,7 @@
     S.camPushTarget = 0;                            // the held-breath push relaxes as the panel flips
     r.path[S.section.index] = p.tile;
     S.tileFx = { tile: p.tile, section: S.section.index, t: 0, dur: reduceMotion ? 0 : 280 };
-    var _wl = layout(); spawnBurst(tileCX(p.tile, _wl), rowY(S.section.index, _wl), p.isBomb ? 'bomb' : 'safe');
+    var _wl = layout(); spawnBurst(tileCX(p.tile, _wl), rowY(S.section.index, _wl), p.isBomb ? 'bomb' : (p.isPioneer ? 'safe' : 'follow'));
     if (p.isBomb) {
       r.alive = false; r.diedSection = S.section.index; S.wta.aliveCount--;
       S.section.tiles[p.tile] = 'bomb';
@@ -1371,6 +1381,12 @@
   function spawnBurst(cx, cy, kind) {
     if (reduceMotion) return;
     if (!S.particles) S.particles = [];
+    if (kind === 'follow') {
+      // RG muting: a zero-reward FOLLOW reveal earns NO particle burst — only a short, faint emerald
+      // bloom, so it reads visibly quieter than a rewarded PIONEER reveal (module-const timing).
+      S.bloom = { x: cx, y: cy, t: 0, dur: FOLLOW_BLOOM_MS, red: false, maxA: FOLLOW_BLOOM_A };
+      return;
+    }
     var n = kind === 'bomb' ? 18 : 12;
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, sp = kind === 'bomb' ? 40 + Math.random() * 100 : 18 + Math.random() * 46;
@@ -1477,14 +1493,14 @@
     S.winFx = { x: x, y: y, t: 0, dur: WIN_BEAT_MS, tier: tier, tx: tgt.x, ty: tgt.y };
     S.hitStop = HITSTOP_WIN_MS;
     if (!S.particles) S.particles = [];
-    var burst = 12 + tier * 4;                                // gold + emerald burst at your token
+    var burst = TIER_BURST[tier];                             // gold + emerald burst at your token
     for (var i = 0; i < burst; i++) {
       var a = Math.random() * Math.PI * 2, sp = 30 + Math.random() * 80;
       S.particles.push({ x: x, y: y, kind: 'win', gold: Math.random() < 0.55,
         vx: Math.cos(a) * sp * 0.7, vy: Math.sin(a) * sp * 0.7 - 28,
         life: 0, max: 520 + Math.random() * 300, sz: 1.1 + Math.random() * 1.8 });
     }
-    var nCoins = Math.min(WIN_COIN_CAP, 16 + tier * 4);       // bounded coin sparks streaming to BALANCE
+    var nCoins = Math.min(WIN_COIN_CAP, TIER_COINS[tier]);    // bounded coin sparks streaming to BALANCE
     S.coins = [];
     for (var k = 0; k < nCoins; k++) {
       var ox = (Math.random() - 0.5) * 26, oy = (Math.random() - 0.5) * 18;
@@ -1514,19 +1530,19 @@
     var f = S.winFx;
     if (f) {
       var u = Math.min(1, f.t / f.dur), tier = f.tier;
-      var bloomA = Math.sin(Math.min(1, u * 1.2) * Math.PI) * (0.10 + 0.05 * tier);   // warm bloom pulse
+      var bloomA = Math.sin(Math.min(1, u * 1.2) * Math.PI) * TIER_BLOOM[tier];   // warm bloom pulse
       if (bloomA > 0.002) {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = bloomA;
-        var bg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, Math.max(VW, VH) * (0.5 + 0.12 * tier));
+        var bg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, Math.max(VW, VH) * TIER_BLOOM_R[tier]);
         bg.addColorStop(0, 'rgba(255,224,150,0.9)'); bg.addColorStop(0.5, 'rgba(255,180,90,0.25)'); bg.addColorStop(1, 'rgba(255,150,60,0)');
         ctx.fillStyle = bg; ctx.fillRect(0, 0, VW, VH); ctx.restore();
       }
-      var rings = tier >= 1 ? 2 : 1;                                                   // emerald shockwave
+      var rings = TIER_RINGS[tier];                                                    // emerald shockwave
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (var ri = 0; ri < rings; ri++) {
         var ru = Math.min(1, (f.t - ri * 130) / (f.dur * 0.9));
         if (ru <= 0) continue;
-        var rr = (18 + 46 * (1 + 0.4 * tier)) * ru + 6;
+        var rr = (18 + 46 * TIER_RING_SCALE[tier]) * ru + 6;
         ctx.globalAlpha = (1 - ru) * 0.85; ctx.lineWidth = 3 * (1 - ru) + 0.8;
         ctx.strokeStyle = 'rgba(52,211,153,1)'; ctx.shadowColor = 'rgba(52,211,153,0.8)'; ctx.shadowBlur = 12 * (1 - ru);
         ctx.beginPath(); ctx.arc(f.x, f.y, rr, 0, Math.PI * 2); ctx.stroke();
@@ -1587,7 +1603,7 @@
   function drawParticles() {
     if (S.bloom) {
       var b = S.bloom, bp = b.t / b.dur, col = b.red ? '244,120,60' : '52,211,153', rad = 8 + bp * 42;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - bp) * 0.7;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - bp) * (b.maxA || 0.7);
       var g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, rad);
       g.addColorStop(0, 'rgba(' + col + ',0.9)'); g.addColorStop(1, 'rgba(' + col + ',0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, rad, 0, Math.PI * 2); ctx.fill();
@@ -2049,15 +2065,28 @@
     var y = rowY(S.section.index, L);
     if (y < -20 || y > VH + 20) return;
     var fresh = freshTiles().length, bombs = S.section.bombSet.size;
+    var numTxt = bombs + '/' + Math.max(fresh, 1), capTxt = 'BOMBS LEFT';
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // measure both centred lines so the WIDEST keeps its full width inside the canvas safe area
+    ctx.font = '700 11px ' + fontMono(); var wNum = ctx.measureText(numTxt).width;
+    ctx.font = '600 7px ' + fontSans(); var wCap = ctx.measureText(capTxt).width;
+    var halfW = Math.max(wNum, wCap) / 2;
+    // the canvas is clipped to the stage's rounded corners (--radius); near the top/bottom edge that
+    // corner eats into the usable width, so pull the safe-right in by the corner inset at this row.
+    var R = 14, edgePad = 6;                          // R matches --radius (.stage border-radius)
+    var dyEdge = Math.min(y, VH - y);
+    var cornerInset = 0;
+    if (dyEdge < R) { var kk = R - dyEdge; cornerInset = R - Math.sqrt(Math.max(0, R * R - kk * kk)); }
+    var safeRight = VW - edgePad - cornerInset;
     var bx = L.railX + L.railW / 2;
+    if (bx + halfW > safeRight) bx = safeRight - halfW;   // shift left so the full caption never clips
     ctx.fillStyle = 'rgba(244,63,94,0.9)';
     ctx.font = '700 11px ' + fontMono();
-    ctx.fillText(bombs + '/' + Math.max(fresh, 1), bx, y - 6);
+    ctx.fillText(numTxt, bx, y - 6);
     ctx.fillStyle = 'rgba(138,151,169,0.7)';
-    ctx.font = '600 7px ' + fontSans();   // G4.4: one size down from the old single-word caption — 'LEFT' adds a char budget
-    ctx.fillText('BOMBS LEFT', bx, y + 7);   // G4.4 (jesse): 'N/N' read alone as a score, not a countdown — 'left' fixes it
+    ctx.font = '600 7px ' + fontSans();   // G4.4: one size down from the old single-word caption; 'LEFT' adds a char budget
+    ctx.fillText(capTxt, bx, y + 7);      // G4.4 (jesse): 'N/N' read alone as a score, not a countdown; 'left' fixes it
     ctx.restore();
   }
 
@@ -3093,7 +3122,7 @@
     if (b.kind === 'wtawin') {
       el.classList.add('win');
       $('banner-kicker').textContent = 'YOU TOOK THE POT';
-      $('banner-amt').textContent = '+' + M.formatMoney(b.profit);
+      $('banner-amt').textContent = (b.profit >= 0 ? '+' : '') + M.formatMoney(b.profit);
       $('banner-sub').textContent = 'last one standing · ' + formatOp(b.potCents / OP_CENTS) + ' pot · ' + M.formatX(b.multBps) + ' on your ' + formatOp(b.stake / OP_CENTS);
       el.hidden = false; return;
     }
@@ -3107,7 +3136,7 @@
     if (b.kind === 'win') {
       el.classList.add('win');
       $('banner-kicker').textContent = b.reachedGoal ? 'YOU REACHED THE GOAL' : 'YOU BANKED';
-      $('banner-amt').textContent = '+' + M.formatMoney(b.profit);
+      $('banner-amt').textContent = (b.profit >= 0 ? '+' : '') + M.formatMoney(b.profit);
       $('banner-sub').textContent = 'bet ' + M.formatMoney(S.bet) + '  ·  ' + M.formatX(b.multBps) + '  ·  paid ' + M.formatMoney(b.payout);
     } else if (b.kind === 'loss') {
       el.classList.add('loss');

@@ -69,7 +69,7 @@
             <div class="lobby-title">Everyone antes the same stake. Last runner on the bridge takes the whole pot.</div>
             <div class="lobby-sub">Every section has the same bombs. A spin picks who crosses first. No cashing out.</div>
             <!-- G4.3 (jesse BLOCKER): OP is an undefined currency the first time you see it — one-time coachmark -->
-            <div class="lobby-coachmark" id="lobby-coachmark" hidden>OP are your credits: 1 OP = 1.00</div>
+            <div class="lobby-coachmark" id="lobby-coachmark" hidden>OP is the table stake unit: 1 OP = 1.00 from your balance</div>
             <div class="lobby-stakes" id="lobby-stakes">
               <button class="stake-chip" data-op="5" type="button">5.00 OP</button>
               <button class="stake-chip is-active" data-op="10" type="button">10.00 OP</button>
@@ -162,7 +162,7 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fair-title">
       <button class="modal-close" id="fair-close" aria-label="Close">×</button>
       <h2 id="fair-title">Verify this maze</h2>
-      <p class="fair-copy">The maze was decided the instant you pressed START — every trap position was fixed, then hashed into the commitment shown below. Revealing the seed lets you re-derive the exact same maze. Nothing moved based on where you stepped.</p>
+      <p class="fair-copy">The maze was decided the instant you pressed START. Every trap position was fixed, then hashed into the commitment shown below. Revealing the seed lets you re-derive the exact same maze. Nothing moved based on where you stepped.</p>
       <div class="fair-row"><span>Commitment (shown before run)</span><code class="mono" id="fair-hash">—</code></div>
       <div class="fair-row"><span>Server seed (revealed after)</span><code class="mono" id="fair-seed">—</code></div>
       <div class="fair-row"><span>Difficulty</span><code class="mono" id="fair-diff">—</code></div>

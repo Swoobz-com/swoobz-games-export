@@ -57,7 +57,8 @@ body {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding: 10px clamp(8px, 2vw, 18px) 12px;
+  /* keep the 12px baseline as the floor, but lift the action bar above the iOS home indicator */
+  padding: 10px clamp(8px, 2vw, 18px) max(12px, env(safe-area-inset-bottom));
   gap: 10px;
 }
 
@@ -203,12 +204,14 @@ body {
   background: linear-gradient(180deg, rgba(34,24,15,0.30), rgba(10,8,6,0.16)), var(--panel);
   box-shadow: inset 0 1px 0 var(--stone-hi), inset 0 -1px 0 var(--stone-lo);
   padding: 12px; gap: 8px;
+  /* let the column shrink to the panel and never spill its footer over the bet bar */
+  min-height: 0; overflow: hidden;
 }
 .rail-head { font-size: 9px; letter-spacing: 0.2em; color: var(--muted); font-weight: 700; }
 
 /* ---- descent depth gauge (H1.5): vertical S1..Sn torch-lit ladder, marker sinks with depth ---- */
 .depth-head { margin-top: 2px; border-top: 1px solid var(--border); padding-top: 8px; }
-.depth-gauge { list-style: none; position: relative; display: flex; flex-direction: column; padding: 3px 0; flex: 0 0 auto; }
+.depth-gauge { list-style: none; position: relative; display: flex; flex-direction: column; padding: 3px 0; flex: 0 1 auto; min-height: 0; overflow: hidden; }
 .depth-gauge::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: rgba(255,255,255,0.06); }
 .depth-rung { display: flex; align-items: center; gap: 9px; height: 15px; }
 .depth-tick { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-left: 3px; position: relative;
@@ -222,7 +225,7 @@ body {
 .depth-log { margin-top: 4px; display: flex; flex-direction: column; gap: 3px; }
 .depth-log-row { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
 .depth-log-row .depth-log-v { color: var(--muted-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.rail-list { list-style: none; display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; overflow-y: auto; }
+.rail-list { list-style: none; display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .chat-head { margin-top: 2px; border-top: 1px solid var(--border); padding-top: 8px; }
 .chat-list { list-style: none; display: flex; flex-direction: column; gap: 5px; flex: 1 1 auto; min-height: 54px; overflow-y: auto; }
 .chat-msg { font-size: 11px; line-height: 1.35; color: #c2ccd8; animation: chat-in 200ms ease-out; word-break: break-word; }
@@ -455,6 +458,11 @@ body {
   .timer-ring { width: 44px; height: 44px; }
   .seg { padding: 6px 9px; font-size: 11.5px; }
   .mode-btn { padding: 6px 9px; font-size: 10px; letter-spacing: 0.04em; }
+  /* F1 (mobile): comfortable touch targets; glyph sizes stay as-is, only the hit box grows */
+  .step-btn { width: 40px; height: 40px; }
+  .icon-btn { width: 40px; height: 40px; }
+  .modal-close { width: 40px; height: 40px; }
+  .stake-chip { min-height: 34px; }
 }
 @media (max-width: 420px) {
   .bet-presets .chip:nth-child(3) { display: none; }
@@ -522,3 +530,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .banner-record { animation: none; }
 }
+
+/* ---------- F1 (mobile LOW): suppress the 300ms tap delay / double-tap zoom on all tap controls ---------- */
+.action-btn, .chip, .stake-chip, .mode-btn, .step-btn, .icon-btn { touch-action: manipulation; }
