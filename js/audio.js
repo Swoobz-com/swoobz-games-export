@@ -1,22 +1,78 @@
 /* Maze Runner — sound. Exposes window.MazeAudio
  *
- * RG-C5 structural discipline (Swoobz): every play*() is ZERO-parameter, all timings are
- * module constants, and the win fanfare is IDENTICAL regardless of streak, depth, or amount.
- * No escalating "you're on a heater" audio. Synthesised via WebAudio — no asset files.
+ * Palette: "torchlit stone chamber". Foreground cues are built from noise bursts
+ * through resonant filters (stone taps, rubble, torch flares), not bare chiptune
+ * oscillators; a low brown-noise room-tone bed with a randomised torch-crackle
+ * scheduler sits underneath everything. Synthesised via WebAudio — no asset files.
+ *
+ * RG-C5 structural discipline (Swoobz): every play*() is ZERO-parameter, all
+ * amplitudes / durations / intervals are module constants, and the win fanfare is
+ * IDENTICAL regardless of streak, depth, session count or amount. No escalating
+ * "you're on a heater" audio. The only randomness anywhere is the AMBIENT crackle
+ * spacing (CRACKLE_MIN_MS..CRACKLE_MAX_MS) — cosmetic bed timing, never a game value.
+ *
+ * Headless-safe: the smoke harness stubs AudioContext with only createOscillator /
+ * createGain. Every richer node (createBuffer / createBufferSource / createBiquadFilter
+ * / createDelay) is feature-detected and skipped when absent, so no path throws and
+ * startAmbient() is a silent no-op that arms NO timer (the process stays exitable).
  */
 (function () {
   'use strict';
 
-  // ---- module-const timings/levels (never derived from game value) ----
-  var MASTER = 0.16;
-  var TICK_HZ = 660, TICK_MS = 40;
-  var SELECT_HZ = 520, SELECT_MS = 70;
-  var STEP_HZ = 392, STEP_MS = 90;
-  var CRASH_HZ = 90, CRASH_MS = 320;
-  var CASH_HZ = 587, CASH_MS = 130;
-  var FANFARE = [523.25, 659.25, 783.99]; // C5-E5-G5, fixed chord — same for every win
-  var FANFARE_STEP_MS = 90, FANFARE_TONE_MS = 220;
+  // ===================== MODULE CONSTANTS (RG-C5) =========================
+  // Every value below is a module-level constant. None is ever derived from win
+  // value, streak, depth or session. The win fanfare is byte-identical always.
 
+  // Master trim. Foreground peaks are MASTER * <mul> so the whole palette moves
+  // together. The ambient bed is an absolute floor (AMBIENT_GAIN), always under it.
+  var MASTER = 0.16;
+
+  // ---- MIX HIERARCHY (peak gain, quietest -> loudest) --------------------
+  //   ambient bed 0.025  <  crackle 0.05  <  ui-tick 0.36x  <  spinner-tick 0.5x
+  //   <  turn-start 0.7x  <  select 0.9x  <  state transitions ~1.0x
+  // Nothing reaches "in your face" — brand register is the quiet expert at the
+  // stone table, not a slot machine. State transitions are always the loudest,
+  // UI ticks sit below selects, and the ambient layer is the quietest of all.
+
+  // ---- micro-interaction / UI (below state transitions) ------------------
+  var TICK_HZ = 660, TICK_MS = 40, TICK_MUL = 0.5, TICK_LP = 1800;       // spinner tick
+  var SELECT_HZ = 520, SELECT_MS = 70, SELECT_MUL = 0.9, SELECT_LP = 1400; // tile select
+  var UITICK_HP = 2000, UITICK_MS = 20, UITICK_MUL = 0.36;               // 0.4x select peak
+  var CASH_HZ = 587, CASH_MS = 130, CASH_MUL = 1.0, CASH_LP = 2400;      // cash confirm
+
+  // ---- step (noise stone-tap, bandpass sweep ~520 -> 250 Hz) -------------
+  var STEP_BP_HI = 520, STEP_BP_LO = 250, STEP_Q = 6, STEP_MS = 90, STEP_MUL = 1.0;
+  // pioneer flare: bright high-passed torch shimmer layered over the stone tap
+  var FLARE_HP = 1800, FLARE_BP = 3200, FLARE_MS = 120, FLARE_MUL = 0.45;
+
+  // ---- crash (saw sweep + lowpassed rubble + one sub-thump) --------------
+  var CRASH_HZ = 90, CRASH_MS = 320, CRASH_MUL = 1.0, CRASH_LP_OPEN = 2200;
+  var CRASH_RUBBLE_LP = 900, CRASH_RUBBLE_MUL = 0.8;
+  var CRASH_SUB_HZ = 55, CRASH_SUB_MS = 80, CRASH_SUB_MUL = 1.1;
+  // distant crash (NPC deaths): quieter + extra-lowpassed, no sub emphasis
+  var CRASH_DISTANT_MUL = 0.5, CRASH_DISTANT_LP = 700;
+
+  // ---- win fanfare (detuned bell dyads + stone slapback tail) — FIXED -----
+  var FANFARE = [523.25, 659.25, 783.99];        // C5-E5-G5, same chord for every win
+  var FANFARE_STEP_MS = 90, FANFARE_TONE_MS = 220, WIN_MUL = 1.0;
+  var WIN_DETUNE = 1.006;                          // 2nd osc per note, bell shimmer
+  var WIN_DELAY_S = 0.075, WIN_FB = 0.34, WIN_WET = 0.5, WIN_TAIL_LP = 2600; // slapback
+
+  // ---- new state-transition cues -----------------------------------------
+  var TURN_BP = 600, TURN_MS = 150, TURN_MUL = 0.7;                 // your-turn torch swell (< select)
+  var WHOOSH_BP_LO = 400, WHOOSH_BP_HI = 2400, WHOOSH_MS = 260, WHOOSH_MUL = 0.8; // shuffle carousel
+  var THUD_HZ = 120, THUD_LP = 500, THUD_MS = 180, THUD_MUL = 1.0;  // shove / landing thud
+  var RISER_LO = 180, RISER_HI = 900, RISER_LP = 2000, RISER_MS = 420, RISER_MUL = 0.75; // peek->spin
+  var STINGER_HZ = 98, STINGER_DETUNE = 1.01, STINGER_LP = 1400, STINGER_MS = 520, STINGER_MUL = 0.9; // final-two hit
+
+  // ---- ambient bed + torch-crackle scheduler (quietest layer) ------------
+  var NOISE_BUF_SEC = 1;                            // scratch white-noise buffer (short bursts)
+  var AMBIENT_BUF_SEC = 3;                          // looping brown-noise room-tone
+  var AMBIENT_LP = 380, AMBIENT_GAIN = 0.025, AMBIENT_FADE_S = 0.8;
+  var CRACKLE_BP = 2200, CRACKLE_Q = 4, CRACKLE_MS = 45, CRACKLE_GAIN = 0.05;
+  var CRACKLE_MIN_MS = 2000, CRACKLE_MAX_MS = 6000; // randomised bed spacing (cosmetic only)
+
+  // ============================ ENGINE ====================================
   var ctx = null;
   var enabled = true;
 
@@ -26,11 +82,73 @@
       try { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
       catch (e) { ctx = null; }
     }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
     return ctx;
   }
 
-  function tone(freq, ms, type, gainMul) {
+  // ---- feature-detected node builders (return null when the factory is
+  //      absent, e.g. the headless smoke stub — callers then skip that layer) ---
+  var _whiteBuf = null, _brownBuf = null;
+
+  function whiteNoiseBuf() {
+    var c = ac();
+    if (!c || !c.createBuffer) return null;
+    if (_whiteBuf) return _whiteBuf;
+    var len = Math.max(1, Math.floor(c.sampleRate * NOISE_BUF_SEC));
+    var b = c.createBuffer(1, len, c.sampleRate);
+    var d = b.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    _whiteBuf = b;
+    return b;
+  }
+
+  function brownNoiseBuf() {
+    var c = ac();
+    if (!c || !c.createBuffer) return null;
+    if (_brownBuf) return _brownBuf;
+    var len = Math.max(1, Math.floor(c.sampleRate * AMBIENT_BUF_SEC));
+    var b = c.createBuffer(1, len, c.sampleRate);
+    var d = b.getChannelData(0);
+    var last = 0;
+    for (var i = 0; i < len; i++) {
+      var w = Math.random() * 2 - 1;
+      last = (last + 0.02 * w) / 1.02;   // integrate white -> brown (low rumble)
+      d[i] = last * 3.5;
+    }
+    _brownBuf = b;
+    return b;
+  }
+
+  function noiseSrc(buf, loop) {
+    var c = ac();
+    if (!c || !c.createBufferSource || !buf) return null;
+    var s = c.createBufferSource();
+    s.buffer = buf;
+    if (loop) s.loop = true;
+    return s;
+  }
+
+  function filter(type, freq, q) {
+    var c = ac();
+    if (!c || !c.createBiquadFilter) return null;
+    var f = c.createBiquadFilter();
+    f.type = type;
+    f.frequency.setValueAtTime(freq, c.currentTime);
+    if (q != null && f.Q) f.Q.setValueAtTime(q, c.currentTime);
+    return f;
+  }
+
+  // ---- shared envelope: setValue + exponential ramps only (the sole AudioParam
+  //      methods the smoke stub implements) — pluck up, decay to silence ---------
+  function env(g, peak, ms, atkS) {
+    var t0 = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + (atkS || 0.006));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + ms / 1000);
+  }
+
+  // ---- oscillator tone, optionally routed through a filter (warm UI cues) -----
+  function tone(freq, ms, type, mul, filt) {
     var c = ac();
     if (!c) return;
     var t0 = c.currentTime;
@@ -38,50 +156,351 @@
     var g = c.createGain();
     osc.type = type || 'sine';
     osc.frequency.setValueAtTime(freq, t0);
-    var peak = MASTER * (gainMul || 1);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + ms / 1000);
-    osc.connect(g); g.connect(c.destination);
+    env(g, MASTER * (mul || 1), ms, 0.008);
+    osc.connect(g);
+    if (filt) { g.connect(filt); filt.connect(c.destination); }
+    else g.connect(c.destination);
     osc.start(t0); osc.stop(t0 + ms / 1000 + 0.02);
   }
 
-  function playTick()   { tone(TICK_HZ, TICK_MS, 'square', 0.5); }
-  function playSelect() { tone(SELECT_HZ, SELECT_MS, 'triangle', 0.9); }
-  function playStep()   { tone(STEP_HZ, STEP_MS, 'sine', 1); }
-  function playCash()   { tone(CASH_HZ, CASH_MS, 'triangle', 1); }
-
-  function playCrash() {
+  // ---- noise stone-tap: white noise through a sweeping resonant bandpass ------
+  function stoneTap(fHi, fLo, ms, mul) {
     var c = ac();
     if (!c) return;
-    var t0 = c.currentTime;
-    var osc = c.createOscillator();
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    var bp = filter('bandpass', fHi, STEP_Q);
+    if (!src || !bp) return;                 // headless -> silent, no throw
     var g = c.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(CRASH_HZ * 2.4, t0);
-    osc.frequency.exponentialRampToValueAtTime(CRASH_HZ, t0 + CRASH_MS / 1000);
-    g.gain.setValueAtTime(MASTER, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + CRASH_MS / 1000);
-    osc.connect(g); g.connect(c.destination);
-    osc.start(t0); osc.stop(t0 + CRASH_MS / 1000 + 0.02);
+    var t0 = c.currentTime, dur = ms / 1000;
+    bp.frequency.setValueAtTime(fHi, t0);
+    bp.frequency.exponentialRampToValueAtTime(fLo, t0 + dur);
+    env(g, MASTER * mul, ms, 0.004);
+    src.connect(bp); bp.connect(g); g.connect(c.destination);
+    src.start(t0); src.stop(t0 + dur + 0.02);
   }
 
-  // Fixed three-note chord arpeggio — the SAME for a 1.4x cash and a 247x jackpot.
-  function playWin() {
+  // ---- bright torch-flare shimmer layered on a pioneer reveal -----------------
+  function torchFlare() {
     var c = ac();
     if (!c) return;
-    for (var i = 0; i < FANFARE.length; i++) {
-      (function (idx) {
-        setTimeout(function () { tone(FANFARE[idx], FANFARE_TONE_MS, 'triangle', 1); }, idx * FANFARE_STEP_MS);
-      })(i);
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    var hp = filter('highpass', FLARE_HP, 0.7);
+    if (!src || !hp) return;
+    var bp = filter('bandpass', FLARE_BP, 1.2);
+    var g = c.createGain();
+    var t0 = c.currentTime, dur = FLARE_MS / 1000;
+    env(g, MASTER * FLARE_MUL, FLARE_MS, 0.006);
+    src.connect(hp);
+    if (bp) { hp.connect(bp); bp.connect(g); } else hp.connect(g);
+    g.connect(c.destination);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+
+  // ---- crash body: saw sweep (+ optional lowpassed rubble + sub-thump) --------
+  function crashBody(mul, lpFreq, withSub) {
+    var c = ac();
+    if (!c) return;
+    var t0 = c.currentTime, dur = CRASH_MS / 1000;
+    // 1) sawtooth downward sweep
+    var osc = c.createOscillator(), og = c.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(CRASH_HZ * 2.4, t0);
+    osc.frequency.exponentialRampToValueAtTime(CRASH_HZ, t0 + dur);
+    og.gain.setValueAtTime(MASTER * mul, t0);
+    og.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(og);
+    var lp = filter('lowpass', lpFreq, 0.9);
+    if (lp) { og.connect(lp); lp.connect(c.destination); } else og.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+    // 2) lowpassed noise rubble (feature-detected)
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    if (src) {
+      var nlp = filter('lowpass', CRASH_RUBBLE_LP, 0.6);
+      var ng = c.createGain();
+      ng.gain.setValueAtTime(MASTER * mul * CRASH_RUBBLE_MUL, t0);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(nlp ? nlp : ng);
+      if (nlp) nlp.connect(ng);
+      ng.connect(c.destination);
+      src.start(t0); src.stop(t0 + dur + 0.02);
+    }
+    // 3) one short sub-thump (only the near crash gets the body punch)
+    if (withSub) {
+      var sub = c.createOscillator(), sg = c.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(CRASH_SUB_HZ, t0);
+      sg.gain.setValueAtTime(0.0001, t0);
+      sg.gain.exponentialRampToValueAtTime(MASTER * mul * CRASH_SUB_MUL, t0 + 0.01);
+      sg.gain.exponentialRampToValueAtTime(0.0001, t0 + CRASH_SUB_MS / 1000);
+      sub.connect(sg); sg.connect(c.destination);
+      sub.start(t0); sub.stop(t0 + CRASH_SUB_MS / 1000 + 0.02);
     }
   }
 
-  function setEnabled(on) { enabled = !!on; }
+  // ---- win: stone-chamber slapback bus (feedback delay; dry when unsupported) --
+  function winReverbInput() {
+    var c = ac();
+    if (!c) return null;
+    if (!c.createDelay) return c.destination;     // headless -> dry, straight to out
+    var t0 = c.currentTime;
+    var input = c.createGain();
+    input.gain.setValueAtTime(1, t0);
+    input.connect(c.destination);                 // dry path
+    var delay = c.createDelay();
+    delay.delayTime.setValueAtTime(WIN_DELAY_S, t0);
+    var fb = c.createGain(); fb.gain.setValueAtTime(WIN_FB, t0);   // < 1 -> decays
+    var wet = c.createGain(); wet.gain.setValueAtTime(WIN_WET, t0);
+    var lp = filter('lowpass', WIN_TAIL_LP, 0.7);
+    input.connect(delay);
+    delay.connect(fb); fb.connect(delay);         // feedback loop (self-decaying)
+    if (lp) { delay.connect(lp); lp.connect(wet); } else delay.connect(wet);
+    wet.connect(c.destination);
+    return input;
+  }
+
+  function bellNote(freq, startT, dur, dest) {
+    var c = ac();
+    if (!c) return;
+    for (var k = 0; k < 2; k++) {
+      var osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq * (k === 0 ? 1 : WIN_DETUNE), startT);
+      var peak = MASTER * WIN_MUL * (k === 0 ? 1 : 0.7);
+      g.gain.setValueAtTime(0.0001, startT);
+      g.gain.exponentialRampToValueAtTime(peak, startT + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+      osc.connect(g); g.connect(dest);
+      osc.start(startT); osc.stop(startT + dur + 0.02);
+    }
+  }
+
+  // ============================ PUBLIC play* (all zero-param) ==============
+
+  function playTick()   { tone(TICK_HZ, TICK_MS, 'square', TICK_MUL, filter('lowpass', TICK_LP, 0.7)); }
+  function playSelect() { tone(SELECT_HZ, SELECT_MS, 'triangle', SELECT_MUL, filter('lowpass', SELECT_LP, 0.9)); }
+  function playCash()   { tone(CASH_HZ, CASH_MS, 'triangle', CASH_MUL, filter('lowpass', CASH_LP, 0.8)); }
+
+  function playStep()        { stoneTap(STEP_BP_HI, STEP_BP_LO, STEP_MS, STEP_MUL); }
+  function playStepPioneer() { stoneTap(STEP_BP_HI, STEP_BP_LO, STEP_MS, STEP_MUL); torchFlare(); }
+
+  function playCrash()        { crashBody(CRASH_MUL, CRASH_LP_OPEN, true); }
+  function playCrashDistant() { crashBody(CRASH_DISTANT_MUL, CRASH_DISTANT_LP, false); }
+
+  // Fixed three-note bell arpeggio + stone slapback — the SAME for a 1.01x nudge
+  // and a 240x jackpot. Scheduled on the audio clock (no setTimeout).
+  function playWin() {
+    var c = ac();
+    if (!c) return;
+    var t0 = c.currentTime;
+    var dest = winReverbInput();
+    if (!dest) return;
+    for (var i = 0; i < FANFARE.length; i++) {
+      bellNote(FANFARE[i], t0 + i * (FANFARE_STEP_MS / 1000), FANFARE_TONE_MS / 1000, dest);
+    }
+  }
+
+  // soft ~150ms torch-whoosh swell for your-turn start (deliberately below select)
+  function playTurnStart() {
+    var c = ac();
+    if (!c) return;
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    var bp = filter('bandpass', TURN_BP, 0.8);
+    if (!src || !bp) return;
+    var g = c.createGain();
+    var t0 = c.currentTime, dur = TURN_MS / 1000, peak = MASTER * TURN_MUL;
+    bp.frequency.setValueAtTime(TURN_BP * 0.6, t0);
+    bp.frequency.exponentialRampToValueAtTime(TURN_BP * 1.3, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + dur * 0.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(bp); bp.connect(g); g.connect(c.destination);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+
+  // 15-25ms high-passed click for bet / mode / lobby / modal buttons (~0.4x select)
+  function playUiTick() {
+    var c = ac();
+    if (!c) return;
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    var hp = filter('highpass', UITICK_HP, 0.7);
+    if (!src || !hp) return;
+    var g = c.createGain();
+    var t0 = c.currentTime, dur = UITICK_MS / 1000;
+    env(g, MASTER * UITICK_MUL, UITICK_MS, 0.002);
+    src.connect(hp); hp.connect(g); g.connect(c.destination);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+
+  // shuffle-carousel whoosh: noise band swept up then back down
+  function playWhoosh() {
+    var c = ac();
+    if (!c) return;
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    var bp = filter('bandpass', WHOOSH_BP_LO, 0.9);
+    if (!src || !bp) return;
+    var g = c.createGain();
+    var t0 = c.currentTime, dur = WHOOSH_MS / 1000, peak = MASTER * WHOOSH_MUL;
+    bp.frequency.setValueAtTime(WHOOSH_BP_LO, t0);
+    bp.frequency.exponentialRampToValueAtTime(WHOOSH_BP_HI, t0 + dur * 0.5);
+    bp.frequency.exponentialRampToValueAtTime(WHOOSH_BP_LO, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + dur * 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(bp); bp.connect(g); g.connect(c.destination);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+
+  // low shove / landing thud: sine drop (+ optional lowpassed noise body)
+  function playThud() {
+    var c = ac();
+    if (!c) return;
+    var t0 = c.currentTime, dur = THUD_MS / 1000;
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(THUD_HZ, t0);
+    osc.frequency.exponentialRampToValueAtTime(THUD_HZ * 0.5, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(MASTER * THUD_MUL, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    if (src) {
+      var lp = filter('lowpass', THUD_LP, 0.7);
+      var ng = c.createGain();
+      ng.gain.setValueAtTime(MASTER * THUD_MUL * 0.5, t0);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.7);
+      src.connect(lp ? lp : ng);
+      if (lp) lp.connect(ng);
+      ng.connect(c.destination);
+      src.start(t0); src.stop(t0 + dur + 0.02);
+    }
+  }
+
+  // short peek->spin riser with a FIXED pitch ramp (module-const, never value-scaled)
+  function playRiser() {
+    var c = ac();
+    if (!c) return;
+    var t0 = c.currentTime, dur = RISER_MS / 1000;
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(RISER_LO, t0);
+    osc.frequency.exponentialRampToValueAtTime(RISER_HI, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(MASTER * RISER_MUL, t0 + dur * 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    var lp = filter('lowpass', RISER_LP, 1.0);
+    osc.connect(g);
+    if (lp) { g.connect(lp); lp.connect(c.destination); } else g.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+
+  // single low detuned tension hit for the WTA final-two moment
+  function playStinger() {
+    var c = ac();
+    if (!c) return;
+    var t0 = c.currentTime, dur = STINGER_MS / 1000;
+    for (var k = 0; k < 2; k++) {
+      var osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(STINGER_HZ * (k === 0 ? 1 : STINGER_DETUNE), t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(MASTER * STINGER_MUL * (k === 0 ? 1 : 0.7), t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      var lp = filter('lowpass', STINGER_LP, 1.2);
+      osc.connect(g);
+      if (lp) { g.connect(lp); lp.connect(c.destination); } else g.connect(c.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    }
+  }
+
+  // ============================ AMBIENT BED ================================
+  var ambientOn = false;
+  var ambientNodes = null;   // { src, gain }
+  var crackleTimer = null;
+
+  function crackle() {
+    var c = ac();
+    if (!c) return;
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    var bp = filter('bandpass', CRACKLE_BP, CRACKLE_Q);
+    if (!src || !bp) return;
+    var g = c.createGain();
+    var t0 = c.currentTime, dur = CRACKLE_MS / 1000;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(CRACKLE_GAIN, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(bp); bp.connect(g); g.connect(c.destination);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+
+  // Re-arms itself only while ambientOn. Because startAmbient() bails BEFORE
+  // setting ambientOn whenever noise buffers are unsupported (headless), this
+  // scheduler is never entered under the smoke stub — so no timer is ever armed
+  // and the node process stays exitable.
+  function scheduleCrackle() {
+    if (!ambientOn) return;
+    var wait = CRACKLE_MIN_MS + Math.random() * (CRACKLE_MAX_MS - CRACKLE_MIN_MS);
+    crackleTimer = setTimeout(function () {
+      crackleTimer = null;
+      if (!ambientOn) return;
+      crackle();
+      scheduleCrackle();
+    }, wait);
+  }
+
+  function startAmbient() {
+    if (ambientOn) return;                       // idempotent
+    var c = ac();
+    if (!c) return;                              // disabled
+    var src = noiseSrc(brownNoiseBuf(), true);
+    if (!src) return;                            // no buffer support -> no bed, no timer
+    var t0 = c.currentTime;
+    var lp = filter('lowpass', AMBIENT_LP, 0.7);
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(AMBIENT_GAIN, t0 + AMBIENT_FADE_S);
+    src.connect(lp ? lp : g);
+    if (lp) lp.connect(g);
+    g.connect(c.destination);
+    try { src.start(t0); } catch (e) { return; }
+    ambientNodes = { src: src, gain: g };
+    ambientOn = true;
+    scheduleCrackle();
+  }
+
+  function stopAmbient() {
+    ambientOn = false;
+    if (crackleTimer != null) { try { clearTimeout(crackleTimer); } catch (e) {} crackleTimer = null; }
+    if (ambientNodes && ctx) {
+      var t = ctx.currentTime;
+      try {
+        ambientNodes.gain.gain.setValueAtTime(AMBIENT_GAIN, t);
+        ambientNodes.gain.gain.exponentialRampToValueAtTime(0.0001, t + AMBIENT_FADE_S);
+        ambientNodes.src.stop(t + AMBIENT_FADE_S + 0.05);
+      } catch (e) {}
+    }
+    ambientNodes = null;
+  }
+
+  // ============================ TOGGLE ====================================
+  function setEnabled(on) {
+    enabled = !!on;
+    if (!enabled) stopAmbient();                 // muting kills the bed too
+  }
   function isEnabled() { return enabled; }
 
   window.MazeAudio = {
-    playTick, playSelect, playStep, playCash, playCrash, playWin,
-    setEnabled, isEnabled,
+    // existing (timbre-swapped, same signatures)
+    playTick: playTick, playSelect: playSelect, playStep: playStep,
+    playCash: playCash, playCrash: playCrash, playWin: playWin,
+    // new zero-param cues
+    playStepPioneer: playStepPioneer, playCrashDistant: playCrashDistant,
+    playTurnStart: playTurnStart, playUiTick: playUiTick, playWhoosh: playWhoosh,
+    playThud: playThud, playRiser: playRiser, playStinger: playStinger,
+    // ambient bed
+    startAmbient: startAmbient, stopAmbient: stopAmbient,
+    // toggle
+    setEnabled: setEnabled, isEnabled: isEnabled,
   };
 })();
