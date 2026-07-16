@@ -34,36 +34,38 @@
   ];
 
   // cosmetic-only card pools (~8 per pack): table felts, cursors, chat flairs, trails, auras.
+  // cat: cosmetic CATEGORY (felt/trail/aura/cursor/emote/back) -> drives the per-item preview
+  // glyph in the reveal card, so each cosmetic reads as a distinct object, not one hex chip.
   var CARD_POOLS = {
     A1: [
-      { name: 'Slate Table Felt', tier: 'common' },
-      { name: 'Hex Grid Back',    tier: 'common' },
-      { name: 'Cyan Rail Trim',   tier: 'common' },
-      { name: 'Matte Chip Set',   tier: 'common' },
-      { name: 'Signal Dot Cursor',tier: 'rare' },
-      { name: 'Core Pulse Back',  tier: 'rare' },
-      { name: 'Blueprint Felt',   tier: 'rare' },
-      { name: 'Prime Cyan Aura',  tier: 'epic' }
+      { name: 'Slate Table Felt', tier: 'common', cat: 'felt' },
+      { name: 'Hex Grid Back',    tier: 'common', cat: 'back' },
+      { name: 'Cyan Rail Trim',   tier: 'common', cat: 'felt' },
+      { name: 'Matte Chip Set',   tier: 'common', cat: 'felt' },
+      { name: 'Signal Dot Cursor',tier: 'rare',   cat: 'cursor' },
+      { name: 'Core Pulse Back',  tier: 'rare',   cat: 'back' },
+      { name: 'Blueprint Felt',   tier: 'rare',   cat: 'felt' },
+      { name: 'Prime Cyan Aura',  tier: 'epic',   cat: 'aura' }
     ],
     A2: [
-      { name: 'Petal Trail',       tier: 'common' },
-      { name: 'Static Flair',      tier: 'common' },
-      { name: 'Violet Dot Cursor', tier: 'common' },
-      { name: 'Signal Bars Emote', tier: 'common' },
-      { name: 'Holo Hairline Back',tier: 'rare' },
-      { name: 'Pulse Wave Trail',  tier: 'rare' },
-      { name: 'Uplink Flair',      tier: 'rare' },
-      { name: 'Violet Nova Aura',  tier: 'epic' }
+      { name: 'Petal Trail',       tier: 'common', cat: 'trail' },
+      { name: 'Static Flair',      tier: 'common', cat: 'emote' },
+      { name: 'Violet Dot Cursor', tier: 'common', cat: 'cursor' },
+      { name: 'Signal Bars Emote', tier: 'common', cat: 'emote' },
+      { name: 'Holo Hairline Back',tier: 'rare',   cat: 'back' },
+      { name: 'Pulse Wave Trail',  tier: 'rare',   cat: 'trail' },
+      { name: 'Uplink Flair',      tier: 'rare',   cat: 'emote' },
+      { name: 'Violet Nova Aura',  tier: 'epic',   cat: 'aura' }
     ],
     A3: [
-      { name: 'Tomb Ember Felt',  tier: 'common' },
-      { name: 'Ash Grid Back',    tier: 'common' },
-      { name: 'Ember Dot Cursor', tier: 'common' },
-      { name: 'Holo Grid Back',   tier: 'rare' },
-      { name: 'Ember Aura Trail', tier: 'rare' },
-      { name: 'Cinder Flair',     tier: 'rare' },
-      { name: 'Mythic Ember Felt',tier: 'epic' },
-      { name: 'Warm Eclipse Aura',tier: 'epic' }
+      { name: 'Tomb Ember Felt',  tier: 'common', cat: 'felt' },
+      { name: 'Ash Grid Back',    tier: 'common', cat: 'back' },
+      { name: 'Ember Dot Cursor', tier: 'common', cat: 'cursor' },
+      { name: 'Holo Grid Back',   tier: 'rare',   cat: 'back' },
+      { name: 'Ember Aura Trail', tier: 'rare',   cat: 'trail' },
+      { name: 'Cinder Flair',     tier: 'rare',   cat: 'emote' },
+      { name: 'Mythic Ember Felt',tier: 'epic',   cat: 'felt' },
+      { name: 'Warm Eclipse Aura',tier: 'epic',   cat: 'aura' }
     ]
   };
   // per-pack tier weights (A3 skews richer). Cosmetic only, so a plain weighted draw is fine.
@@ -102,15 +104,65 @@
   function hexMarkLg(cls) {
     return '<svg class="' + cls + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.66 5v10L12 22 3.34 17V7z" fill="none" stroke="rgba(56,189,248,0.65)" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 8l3.5 2v4L12 16l-3.5-2v-4z" fill="none" stroke="rgba(56,189,248,0.5)" stroke-width="1.2" stroke-linejoin="round"/></svg>';
   }
-  // a crisp hex outline chip (currentColor) — every card gets a real glyph, common included.
+  // a crisp hex outline chip (currentColor): the generic fallback glyph.
   function hexChip() {
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' +
       '<path d="M12 3l7.79 4.5v9L12 21 4.21 16.5v-9z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>' +
       '<path d="M12 8.4l3.7 2.15v4.3L12 16.6l-3.7-2.15v-4.3z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity="0.7"/></svg>';
   }
+  // per-CATEGORY procedural mini-preview glyph (currentColor, tinted by item theme). Each
+  // cosmetic type reads as its own object: a felt swatch, a fading trail, glow rings, a
+  // pointer, a face plate, a card-back, never one shared hex.
+  function glyphSVG(cat) {
+    var open = '<svg viewBox="0 0 24 24" aria-hidden="true">', close = '</svg>';
+    if (cat === 'felt') {
+      // rounded fabric swatch: filled rect + a woven weft/warp texture
+      return open +
+        '<rect x="3.4" y="6" width="17.2" height="12" rx="2.6" fill="currentColor" fill-opacity="0.20" stroke="currentColor" stroke-width="1.6"/>' +
+        '<path d="M6.2 9.2h11.6M6.2 12h11.6M6.2 14.8h11.6" stroke="currentColor" stroke-width="0.8" opacity="0.45"/>' +
+        '<path d="M9 7.2v9.6M12 7.2v9.6M15 7.2v9.6" stroke="currentColor" stroke-width="0.8" opacity="0.28"/>' + close;
+    }
+    if (cat === 'trail') {
+      // a curved arc with dots fading off the tail
+      return open +
+        '<path d="M4 17.5Q9.5 5.5 20 8.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>' +
+        '<circle cx="5.6" cy="15.6" r="2" fill="currentColor"/>' +
+        '<circle cx="9.4" cy="10.8" r="1.5" fill="currentColor" opacity="0.66"/>' +
+        '<circle cx="13.6" cy="8.6" r="1.1" fill="currentColor" opacity="0.44"/>' +
+        '<circle cx="17.6" cy="8.1" r="0.8" fill="currentColor" opacity="0.28"/>' + close;
+    }
+    if (cat === 'aura') {
+      // concentric glow rings around a hot core
+      return open +
+        '<circle cx="12" cy="12" r="2.7" fill="currentColor" fill-opacity="0.6"/>' +
+        '<circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.7"/>' +
+        '<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.38"/>' + close;
+    }
+    if (cat === 'cursor') {
+      // a classic arrow pointer silhouette
+      return open +
+        '<path d="M6 3.6 6 19 9.7 15.3 12.2 20.6 14.6 19.5 12.1 14.2 17.6 14z" fill="currentColor" fill-opacity="0.9" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>' + close;
+    }
+    if (cat === 'emote') {
+      // a small rounded-square face plate
+      return open +
+        '<rect x="4" y="4" width="16" height="16" rx="5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5"/>' +
+        '<circle cx="9.2" cy="10.4" r="1.3" fill="currentColor"/>' +
+        '<circle cx="14.8" cy="10.4" r="1.3" fill="currentColor"/>' +
+        '<path d="M8.4 14.4Q12 17.6 15.6 14.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' + close;
+    }
+    if (cat === 'back') {
+      // a mini card-back: portrait card with a hex emblem
+      return open +
+        '<rect x="5.6" y="3" width="12.8" height="18" rx="2.6" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.5"/>' +
+        '<path d="M12 7.4l3.3 1.95v3.9L12 15.2l-3.3-1.95v-3.9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity="0.85"/>' +
+        '<path d="M8.4 18.2h7.2" stroke="currentColor" stroke-width="1" opacity="0.5"/>' + close;
+    }
+    return hexChip();
+  }
   // glyphs tint to the item's own cosmetic theme (ember / violet / cyan / slate), not the tier.
-  function themeFor(card) {
-    var n = (card.name || '').toLowerCase();
+  function themeFor(name) {
+    var n = (name || '').toLowerCase();
     if (/ember|cinder|eclipse|tomb|ash|warm|mythic/.test(n)) return 'ember';
     if (/violet|nova|petal|uplink|pulse|signal|static|flair/.test(n)) return 'violet';
     if (/cyan|holo|blueprint|prime|grid|core|rail|hex|dot|bars/.test(n)) return 'cyan';
@@ -132,11 +184,14 @@
       back  += 'M' + (cx - COIL_RX) + ' ' + COIL_MID + ' Q' + cx + ' ' + (COIL_MID - COIL_RY) + ' ' + (cx + COIL_RX) + ' ' + COIL_MID + ' ';
       front += 'M' + (cx - COIL_RX) + ' ' + COIL_MID + ' Q' + cx + ' ' + (COIL_MID + COIL_RY) + ' ' + (cx + COIL_RX) + ' ' + COIL_MID + ' ';
     }
+    // four plies stacked back->front so each loop reads as a rounded, dimensional wire:
+    // dark return ply (behind) · deep under-shadow · mid-metal body · bright top-light.
     return '<svg viewBox="0 0 ' + COIL_VB_W + ' ' + COIL_VB_H + '" preserveAspectRatio="none">' +
       '<g class="coil-spin">' +
         '<path class="coil-back" d="' + back + '" />' +
         '<path class="coil-front-sh" d="' + front + '" />' +
         '<path class="coil-front" d="' + front + '" />' +
+        '<path class="coil-front-hi" d="' + front + '" />' +
       '</g></svg>';
   }
 
@@ -216,7 +271,7 @@
       var p = PACKS[i];
       html += '<button class="legend-row" data-index="' + i + '" type="button" ' +
         'aria-label="Select ' + p.code + ' ' + p.name + ' pack, ' + p.desc + '">' +
-        '<span class="legend-swatch" style="background:' + p.accent + '" aria-hidden="true"></span>' +
+        '<span class="legend-swatch ' + p.klass + '" style="background:' + p.accent + '" aria-hidden="true"></span>' +
         '<span class="legend-body">' +
           '<span class="legend-top"><span class="legend-code mono">' + p.code + '</span>' +
           '<span class="legend-name">' + p.name + '</span></span>' +
@@ -441,7 +496,9 @@
     play('playChime');
 
     var machine = $('machine');
-    machine.classList.add('is-shaking');
+    // tray-bloom hook: the lower dispense-tray mouth lights in sync with the chute glow
+    // (the only presentation state added beyond the existing machine choreography).
+    machine.classList.add('is-shaking', 'is-delivering');
     setTimeout(function () { machine.classList.remove('is-shaking'); }, SHAKE_MS);
 
     setMini('COLLECT BELOW ▾', PACKS[i].name + ' PACK');
@@ -463,6 +520,7 @@
 
     var hatch = $('hatch');
     hatch.classList.remove('is-lit', 'is-clickable');
+    $('machine').classList.remove('is-delivering');
 
     setTimeout(function () {
       flap.classList.remove('is-open');
@@ -497,7 +555,7 @@
   function buildCard(card) {
     var el = document.createElement('div');
     el.className = 'card';
-    var theme = themeFor(card);
+    var theme = themeFor(card.name);
     el.innerHTML =
       '<div class="card-inner">' +
         '<div class="card-face card-back">' +
@@ -507,7 +565,7 @@
         '</div>' +
         '<div class="card-face card-front tier-' + card.tier + '">' +
           '<div class="card-aura glyph-' + theme + '" aria-hidden="true"></div>' +
-          '<div class="card-icon glyph-' + theme + '">' + hexChip() + '</div>' +
+          '<div class="card-icon glyph-' + theme + '">' + glyphSVG(card.cat) + '</div>' +
           '<div class="card-name">' + card.name + '</div>' +
           '<div class="card-tier tier-chip-' + card.tier + '">' + card.tier.toUpperCase() + '</div>' +
         '</div>' +
@@ -618,6 +676,7 @@
     }
     var hatch = $('hatch');
     hatch.classList.remove('is-lit', 'is-clickable');
+    $('machine').classList.remove('is-delivering');
 
     clearSelection();
     lockKeypad(false);
@@ -648,8 +707,10 @@
       var html = '';
       for (var i = 0; i < names.length; i++) {
         var nm = names[i], item = coll[nm];
+        // swatch reads the item's THEME color (consistent with its reveal icon), while the
+        // CHIP still carries the tier read, so identity and rarity are two separate signals.
         html += '<div class="drawer-row">' +
-          '<span class="drawer-swatch swatch-' + item.tier + '"></span>' +
+          '<span class="drawer-swatch theme-' + themeFor(nm) + '"></span>' +
           '<span class="drawer-row-name">' + nm + '</span>' +
           '<span class="drawer-row-tier tier-chip-' + item.tier + '">' + item.tier.toUpperCase() + '</span>' +
           '<span class="drawer-row-count mono">x' + item.count + '</span>' +
