@@ -25,10 +25,18 @@ Then pick a pack. There are three equivalent selection paths:
 - use the keypad (press `A`, then `1` / `2` / `3`), or
 - tap a row in the legend sticker-stack (A1 CORE / A2 SIGNAL / A3 MYTHIC).
 
+Each legend row carries a one-line descriptor (CORE `everyday pulls` / SIGNAL `better RARE
+odds` / MYTHIC `best EPIC odds`); the same line shows on the mini screen when a pack is
+selected. Descriptors stay qualitative on purpose (no odds percentages, no money).
+
 - Press `OK` to vend. `CLR` clears the selection.
 - When the pack lands glowing in the lit hatch, press the **PUSH** flap (or tap the hatch)
   to collect it, then **CLAIM ALL** to keep the cards.
 - The **COLLECTION** button opens your kept cosmetics.
+- The **`i`** button (top bar) opens a small "How it works" modal (pack differences, energy,
+  and the free/cosmetics-only note); Escape closes it with a focus trap, like the drawer.
+- A quiet `VENDS n/3` label sits beside the energy pips. At zero energy the OK key drops its
+  glow to a neutral state (no urgency) and the next pip shows a faint charging shimmer.
 
 ## Files
 
@@ -41,11 +49,21 @@ Then pick a pack. There are three equivalent selection paths:
 ## The machine
 
 Modelled on the client's `ref.png` (black chassis, glass coil shelves on the left, a narrow
-right control column, wide PUSH flap) with the friendly, well-lit register of `ref2`:
-- **Illuminated header ad-panel** with a static, letterspaced SWOOBZ wordmark (warm-white
-  backlight, kept neutral so the cyan economy stays at four jobs).
-- **Backlit shelves**: a warm-white front-top LED strip lights each row so all three A-row
-  packs pop behind the glass while the chassis stays Swoobz dark (stock shelves dimmer).
+right control column, wide PUSH flap) with the friendly, well-lit register of `ref2`. The
+cabinet stands in a cheap-gradient hall (back-wall ambient glow, a floor plane with a soft
+reflection and a grounded contact shadow) and scales up to command the viewport on desktop.
+- **Illuminated header ad-panel** with a static, letterspaced SWOOBZ wordmark and an internal
+  backlight (soft inner glow + top light bar) so it reads as a lit sign (warm-white, kept
+  neutral so the cyan economy stays at four jobs).
+- **Backlit shelves**: a warm-white front-top LED strip lights each row so all three shelves
+  read stocked and lit; the stock rows (B/C) stay only slightly less saturated, never dead.
+- **Front-view helical coils**: each lane's coil is a shaded loop auger (bright near helix +
+  darker return ply) that rotates one turn during a vend; the falling pack is a solid opaque
+  pack that travels in front of the stock rows, then vanishes into the base.
+- **Dispense hatch**: recessed floor + top-lip + dim standby glow at idle (never a black
+  hole); on arrival the interior blooms then settles, and the enlarged waiting pack bobs with
+  a shine (the near-black MYTHIC pack gets an ember rim so it reads against the dark chute).
+- **Lower third**: a lit dispense-tray mouth, a vent grille, and a small SWOOBZ badge plate.
 - **Control column** (the side panel the client likes): a right-to-left SWOOBZ LED marquee,
   a mini screen, a keypad (only `A` + `1`/`2`/`3` live), the legend sticker-stack, a
   card-reader slit with a breathing standby LED, and the dispense hatch. A small down-arrow
@@ -56,12 +74,18 @@ right control column, wide PUSH flap) with the friendly, well-lit register of `r
 Three procedural packs (no image files), one family, distinct designs:
 - **A1 CORE** - slate foil, cyan hex seal.
 - **A2 SIGNAL** - deep violet foil, cyan+violet seal, holo hairline sheen.
-- **A3 MYTHIC** - near-black foil with a sparing amber ember edge (cosmetic, not a money surface).
+- **A3 MYTHIC** - near-black carbon foil; ember-orange lives only as a hot inner seam and a
+  crisp rim glow, with a filled dark-metal seal (bright ember rim + inner glyph). It reads as
+  the darkest pack with the most luminous accent, unmistakably the top tier (not a money surface).
 
 Each reveal draws 3 cosmetic cards (table felts, cursors, chat flairs, trails, auras) from
 a small per-pack pool with a weighted tier draw (COMMON slate / RARE cyan / EPIC violet).
 Because these are cosmetic-only with no fairness surface, `Math.random` is used directly;
-there is no seeded RNG and nothing to tune.
+there is no seeded RNG and nothing to tune. Each card's glyph tints to its own cosmetic
+theme (ember / violet / cyan / slate, not its tier); COMMON gets a real hex-outline glyph.
+The reveal escalates by pack tier, FIXED (never by streak / session / value): CORE is
+standard, SIGNAL adds a rarity aura behind each card, MYTHIC adds the aura plus slightly
+larger cards and a single warm shine sweep. Cards and CLAIM ALL center vertically.
 
 ## Choreography timings (module constants, top of `js/machine.js`)
 
@@ -81,9 +105,14 @@ there is no seeded RNG and nothing to tune.
 | `DONE_HOLD_MS`       | 1500 ms  | "ENJOY" hold before idle copy |
 | `ENERGY_MAX`         | 3        | vend energy pips |
 | `ENERGY_REFILL_MS`   | 20000 ms | one pip refill interval |
+| `IDLE_SUB_MS`        | 4200 ms  | mini-screen second line alternation (idle) |
 
+The coil geometry is also module-const (`COIL_VB_W/H`, `COIL_MID`, `COIL_RX`, `COIL_RY`,
+`COIL_SPAN`); the rotation translates the loop pattern by exactly one `COIL_SPAN` (one turn).
 The CSS keyframe durations in `styles.css` (`--coil-ms`, `--drop-ms`, `--flap-ms`,
-`--marquee-ms`, `--sheen-ms`) mirror these; the marquee cycles every 9 s.
+`--chute-glow-ms`, `--bob-ms`, `--marquee-ms`, `--sheen-ms`) mirror these; the marquee
+cycles every 9 s. At idle the mini screen alternates its second line between a gentle prompt
+and `FREE · COSMETICS ONLY` on a fixed timer.
 
 ## Collection storage
 
@@ -96,9 +125,16 @@ Claimed cosmetics are stored in `localStorage` under the key `sv_collection` as 
 - Restrained cyan economy (four jobs only): selected-slot highlight, the primary CTA
   (OK / PUSH), the LED marquee, and the dispensed-pack glow. Emerald is success/claimed only.
 - Keypad buttons are real `<button>`s with aria-labels; the mini screen is an
-  `aria-live` status; the reveal is announced ("You pulled: ..."); Escape closes the
-  reveal (collecting what you pulled) or the drawer; `:focus-visible` outlines throughout.
+  `aria-live` status; the reveal is announced ("You pulled: ..."); Escape closes the info
+  modal, the reveal (collecting what you pulled), or the drawer; the info modal and drawer
+  trap focus; `:focus-visible` outlines throughout.
 - `prefers-reduced-motion`: the marquee holds a static SWOOBZ, the foil sheen stops, the
-  coil spin and drop become fades/dissolves, and the machine shake is removed.
-- Tap targets are at least 40 px; `safe-area-inset-bottom` padding; no flashing above 3 Hz
-  (the marquee is a smooth scroll, not a blink). Animations use transforms/opacity only.
+  coil spin and drop become fades/dissolves, the chute bloom/bob and reveal shine are
+  removed, and the machine shake is gone.
+- Tap targets are at least 40 px (44 px on mobile, where the grid allows), with
+  `touch-action: manipulation` on every interactive surface; `safe-area-inset-bottom`
+  padding; no flashing above 3 Hz (the marquee is a smooth scroll, not a blink). Animations
+  use transforms/opacity only.
+- Layout folds for the phone: on portrait (412x915, 393x852) the control stays beside the
+  glass and the vertical rhythm compresses so PUSH + hatch + COLLECTION land in the first
+  viewport; a short-height (landscape) query shrinks the machine so the loop fits.

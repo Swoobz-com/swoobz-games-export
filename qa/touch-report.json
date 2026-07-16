@@ -1,0 +1,526 @@
+{
+  "pixel7": {
+    "device": "pixel7",
+    "viewport": "412x915",
+    "errors": [],
+    "hScrollPortrait": {
+      "scrollWidth": 412,
+      "clientWidth": 412,
+      "overflow": false
+    },
+    "layout": {
+      "glassBottom": 494,
+      "controlTop": 502,
+      "controlBottom": 1068,
+      "controlWidth": 369.40625,
+      "glassWidth": 369.40625,
+      "pushFlapTop": 1076,
+      "pushFlapBottom": 1134
+    },
+    "targets": {
+      "#btn-sound": {
+        "x": 361.703125,
+        "y": 10,
+        "w": 40,
+        "h": 40,
+        "centerY": 30,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"A\"]": {
+        "x": 40.296875,
+        "y": 608,
+        "w": 106.46875,
+        "h": 40,
+        "centerY": 628,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"1\"]": {
+        "x": 40.296875,
+        "y": 654,
+        "w": 106.46875,
+        "h": 40,
+        "centerY": 674,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"2\"]": {
+        "x": 152.765625,
+        "y": 654,
+        "w": 106.46875,
+        "h": 40,
+        "centerY": 674,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"3\"]": {
+        "x": 265.234375,
+        "y": 654,
+        "w": 106.46875,
+        "h": 40,
+        "centerY": 674,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"OK\"]": {
+        "x": 40.296875,
+        "y": 746,
+        "w": 218.9375,
+        "h": 40,
+        "centerY": 766,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"CLR\"]": {
+        "x": 265.234375,
+        "y": 746,
+        "w": 106.46875,
+        "h": 40,
+        "centerY": 766,
+        "touchAction": "auto",
+        "visible": true
+      },
+      ".legend-row": {
+        "x": 31.296875,
+        "y": 805,
+        "w": 349.40625,
+        "h": 40,
+        "centerY": 825,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "#push-flap": {
+        "x": 21.296875,
+        "y": 1076,
+        "w": 369.40625,
+        "h": 58,
+        "centerY": 1105,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "#hatch": {
+        "x": 31.296875,
+        "y": 981,
+        "w": 349.40625,
+        "h": 74,
+        "centerY": 1018,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "#collection-btn": {
+        "x": 276.203125,
+        "y": 1185,
+        "w": 125.5625,
+        "h": 40,
+        "centerY": 1205,
+        "touchAction": "auto",
+        "visible": true
+      },
+      ".pack": {
+        "x": 57.859375,
+        "y": 161,
+        "w": 62,
+        "h": 88,
+        "centerY": 205,
+        "touchAction": "auto",
+        "visible": true
+      }
+    },
+    "thumbZone": {
+      "keypadOK": {
+        "centerY": 766,
+        "pctOfViewport": 0.837,
+        "inZone": true
+      },
+      "legendRow": {
+        "centerY": 825,
+        "pctOfViewport": 0.902,
+        "inZone": false
+      },
+      "pushFlap": {
+        "centerY": 1105,
+        "pctOfViewport": 1.208,
+        "inZone": false
+      },
+      "collectionBtn": {
+        "centerY": 1205,
+        "pctOfViewport": 1.317,
+        "inZone": false
+      },
+      "pack": {
+        "centerY": 205,
+        "pctOfViewport": 0.224,
+        "inZone": false
+      }
+    },
+    "safeArea": {
+      "paddingBottom": "14px"
+    },
+    "touchAction": {
+      "[data-key=\"OK\"]": "auto",
+      ".legend-row": "auto",
+      "#push-flap": "auto",
+      "#collection-btn": "auto",
+      ".pack": "auto"
+    },
+    "pathA_glassTapSelect": {
+      "tapDispatched": true,
+      "selected": true,
+      "miniText": "A1 · CORE PACK"
+    },
+    "legendRowCount": 3,
+    "pathB_legendTapSelect": {
+      "tapDispatched": true,
+      "miniText": "SELECT A PACK",
+      "selected": false
+    },
+    "vendTap": {
+      "tapDispatched": true,
+      "box": {
+        "x": 40.296875,
+        "y": 746,
+        "w": 218.9375,
+        "h": 40,
+        "centerY": 766,
+        "touchAction": "auto",
+        "visible": true
+      }
+    },
+    "chuteState": {
+      "hatchLit": false,
+      "state": "n/a"
+    },
+    "claimTap": {
+      "tapDispatched": true,
+      "box": {
+        "x": 21.296875,
+        "y": 1076,
+        "w": 369.40625,
+        "h": 58,
+        "centerY": 1105,
+        "touchAction": "auto",
+        "visible": true
+      }
+    },
+    "revealState": {
+      "claimAllVisible": false,
+      "claimAllBox": {}
+    },
+    "claimAllTap": {
+      "tapDispatched": true
+    },
+    "collectionBtnTap": {
+      "tapDispatched": true
+    },
+    "drawerState": {
+      "drawerOpen": false,
+      "collectionCount": "0"
+    },
+    "soundToggleTap": {
+      "box": {
+        "x": 361.703125,
+        "y": 10,
+        "w": 40,
+        "h": 40,
+        "centerY": 30,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "before": "true",
+      "after": "false",
+      "toggled": true
+    },
+    "hScrollLandscape": {
+      "scrollWidth": 915,
+      "clientWidth": 915,
+      "overflow": false
+    },
+    "landscapeLayout": {
+      "appHeight": 810,
+      "viewportHeight": 412,
+      "appOverflowsViewport": true,
+      "pushFlapVisible": false
+    },
+    "marqueePerf": {
+      "frames": 232,
+      "elapsed": 1000.7999999761582,
+      "approxFps": 232
+    },
+    "marqueeCss": {
+      "animationName": "marquee",
+      "animationDuration": "9s",
+      "willChange": "transform"
+    },
+    "fontSizes": {
+      "marqueeSeg": "13px",
+      "miniText": "11px",
+      "keyLabel": "13px",
+      "legendRow": "13.3333px",
+      "packName": "10px",
+      "pushLabel": "20px"
+    }
+  },
+  "iphone14pro": {
+    "device": "iphone14pro",
+    "viewport": "393x852",
+    "errors": [],
+    "hScrollPortrait": {
+      "scrollWidth": 393,
+      "clientWidth": 393,
+      "overflow": false
+    },
+    "layout": {
+      "glassBottom": 494,
+      "controlTop": 502,
+      "controlBottom": 1068,
+      "controlWidth": 351.375,
+      "glassWidth": 351.375,
+      "pushFlapTop": 1076,
+      "pushFlapBottom": 1134
+    },
+    "targets": {
+      "#btn-sound": {
+        "x": 343.1875,
+        "y": 10,
+        "w": 40,
+        "h": 40,
+        "centerY": 30,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"A\"]": {
+        "x": 39.8125,
+        "y": 608,
+        "w": 100.453125,
+        "h": 40,
+        "centerY": 628,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"1\"]": {
+        "x": 39.8125,
+        "y": 654,
+        "w": 100.453125,
+        "h": 40,
+        "centerY": 674,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"2\"]": {
+        "x": 146.265625,
+        "y": 654,
+        "w": 100.453125,
+        "h": 40,
+        "centerY": 674,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"3\"]": {
+        "x": 252.71875,
+        "y": 654,
+        "w": 100.46875,
+        "h": 40,
+        "centerY": 674,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"OK\"]": {
+        "x": 39.8125,
+        "y": 746,
+        "w": 206.90625,
+        "h": 40,
+        "centerY": 766,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "[data-key=\"CLR\"]": {
+        "x": 252.71875,
+        "y": 746,
+        "w": 100.46875,
+        "h": 40,
+        "centerY": 766,
+        "touchAction": "auto",
+        "visible": true
+      },
+      ".legend-row": {
+        "x": 30.8125,
+        "y": 805,
+        "w": 331.375,
+        "h": 40,
+        "centerY": 825,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "#push-flap": {
+        "x": 20.8125,
+        "y": 1076,
+        "w": 351.375,
+        "h": 58,
+        "centerY": 1105,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "#hatch": {
+        "x": 30.8125,
+        "y": 981,
+        "w": 331.375,
+        "h": 74,
+        "centerY": 1018,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "#collection-btn": {
+        "x": 257.578125,
+        "y": 1185,
+        "w": 125.5625,
+        "h": 40,
+        "centerY": 1205,
+        "touchAction": "auto",
+        "visible": true
+      },
+      ".pack": {
+        "x": 54.375,
+        "y": 161,
+        "w": 62,
+        "h": 88,
+        "centerY": 205,
+        "touchAction": "auto",
+        "visible": true
+      }
+    },
+    "thumbZone": {
+      "keypadOK": {
+        "centerY": 766,
+        "pctOfViewport": 0.899,
+        "inZone": true
+      },
+      "legendRow": {
+        "centerY": 825,
+        "pctOfViewport": 0.968,
+        "inZone": false
+      },
+      "pushFlap": {
+        "centerY": 1105,
+        "pctOfViewport": 1.297,
+        "inZone": false
+      },
+      "collectionBtn": {
+        "centerY": 1205,
+        "pctOfViewport": 1.414,
+        "inZone": false
+      },
+      "pack": {
+        "centerY": 205,
+        "pctOfViewport": 0.241,
+        "inZone": false
+      }
+    },
+    "safeArea": {
+      "paddingBottom": "14px"
+    },
+    "touchAction": {
+      "[data-key=\"OK\"]": "auto",
+      ".legend-row": "auto",
+      "#push-flap": "auto",
+      "#collection-btn": "auto",
+      ".pack": "auto"
+    },
+    "pathA_glassTapSelect": {
+      "tapDispatched": true,
+      "selected": true,
+      "miniText": "A1 · CORE PACK"
+    },
+    "legendRowCount": 3,
+    "pathB_legendTapSelect": {
+      "tapDispatched": true,
+      "miniText": "SELECT A PACK",
+      "selected": false
+    },
+    "vendTap": {
+      "tapDispatched": true,
+      "box": {
+        "x": 39.8125,
+        "y": 746,
+        "w": 206.90625,
+        "h": 40,
+        "centerY": 766,
+        "touchAction": "auto",
+        "visible": true
+      }
+    },
+    "chuteState": {
+      "hatchLit": false,
+      "state": "n/a"
+    },
+    "claimTap": {
+      "tapDispatched": true,
+      "box": {
+        "x": 20.8125,
+        "y": 1076,
+        "w": 351.375,
+        "h": 58,
+        "centerY": 1105,
+        "touchAction": "auto",
+        "visible": true
+      }
+    },
+    "revealState": {
+      "claimAllVisible": false,
+      "claimAllBox": {}
+    },
+    "claimAllTap": {
+      "tapDispatched": true
+    },
+    "collectionBtnTap": {
+      "tapDispatched": true
+    },
+    "drawerState": {
+      "drawerOpen": false,
+      "collectionCount": "0"
+    },
+    "soundToggleTap": {
+      "box": {
+        "x": 343.1875,
+        "y": 10,
+        "w": 40,
+        "h": 40,
+        "centerY": 30,
+        "touchAction": "auto",
+        "visible": true
+      },
+      "before": "true",
+      "after": "false",
+      "toggled": true
+    },
+    "hScrollLandscape": {
+      "scrollWidth": 852,
+      "clientWidth": 852,
+      "overflow": false
+    },
+    "landscapeLayout": {
+      "appHeight": 810,
+      "viewportHeight": 393,
+      "appOverflowsViewport": true,
+      "pushFlapVisible": false
+    },
+    "marqueePerf": {
+      "frames": 241,
+      "elapsed": 1000.3,
+      "approxFps": 241
+    },
+    "marqueeCss": {
+      "animationName": "marquee",
+      "animationDuration": "9s",
+      "willChange": "transform"
+    },
+    "fontSizes": {
+      "marqueeSeg": "13px",
+      "miniText": "11px",
+      "keyLabel": "13px",
+      "legendRow": "13.3333px",
+      "packName": "10px",
+      "pushLabel": "20px"
+    }
+  }
+}

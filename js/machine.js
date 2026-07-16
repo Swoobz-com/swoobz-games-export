@@ -26,10 +26,11 @@
   var TOAST_MS = 2600;
 
   // ============================ DATA =======================================
+  // desc: one quiet qualitative descriptor per pack (no odds %, no money, no hype).
   var PACKS = [
-    { code: 'A1', name: 'CORE',   klass: 'pack-core',   accent: 'linear-gradient(158deg,#33404f,#131a24)' },
-    { code: 'A2', name: 'SIGNAL', klass: 'pack-signal', accent: 'linear-gradient(158deg,#3f2e63,#170f2b)' },
-    { code: 'A3', name: 'MYTHIC', klass: 'pack-mythic', accent: 'linear-gradient(158deg,#1b1712,#0a0806)' }
+    { code: 'A1', name: 'CORE',   klass: 'pack-core',   reveal: 'reveal-core',   desc: 'everyday pulls',   accent: 'linear-gradient(158deg,#33404f,#131a24)' },
+    { code: 'A2', name: 'SIGNAL', klass: 'pack-signal', reveal: 'reveal-signal', desc: 'better RARE odds', accent: 'linear-gradient(158deg,#3f2e63,#170f2b)' },
+    { code: 'A3', name: 'MYTHIC', klass: 'pack-mythic', reveal: 'reveal-mythic', desc: 'best EPIC odds',    accent: 'linear-gradient(158deg,#16130e,#070607)' }
   ];
 
   // cosmetic-only card pools (~8 per pack): table felts, cursors, chat flairs, trails, auras.
@@ -101,24 +102,41 @@
   function hexMarkLg(cls) {
     return '<svg class="' + cls + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.66 5v10L12 22 3.34 17V7z" fill="none" stroke="rgba(56,189,248,0.65)" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 8l3.5 2v4L12 16l-3.5-2v-4z" fill="none" stroke="rgba(56,189,248,0.5)" stroke-width="1.2" stroke-linejoin="round"/></svg>';
   }
-  function iconFor(tier) {
-    if (tier === 'epic') return hexMark();
-    if (tier === 'rare') return hexMark();
-    return '<span style="width:14px;height:14px;border-radius:4px;background:rgba(255,255,255,0.25)"></span>';
+  // a crisp hex outline chip (currentColor) — every card gets a real glyph, common included.
+  function hexChip() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M12 3l7.79 4.5v9L12 21 4.21 16.5v-9z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>' +
+      '<path d="M12 8.4l3.7 2.15v4.3L12 16.6l-3.7-2.15v-4.3z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity="0.7"/></svg>';
+  }
+  // glyphs tint to the item's own cosmetic theme (ember / violet / cyan / slate), not the tier.
+  function themeFor(card) {
+    var n = (card.name || '').toLowerCase();
+    if (/ember|cinder|eclipse|tomb|ash|warm|mythic/.test(n)) return 'ember';
+    if (/violet|nova|petal|uplink|pulse|signal|static|flair/.test(n)) return 'violet';
+    if (/cyan|holo|blueprint|prime|grid|core|rail|hex|dot|bars/.test(n)) return 'cyan';
+    return 'slate';
   }
 
   // ============================ BUILD: coil SVG ============================
+  // A believable front-view helical auger: overlapping loops drawn as ellipse halves.
+  // The dark BACK ply (top arcs) sits behind the bright FRONT ply (bottom arcs); the
+  // front arcs form the cradle the pack base rests in. The pattern is periodic (period
+  // = SPAN), drawn with overhang past both ends, so translating it by exactly one SPAN
+  // during a vend reads as one full turn with no visible seam (the .coil mask fades the
+  // ends so it foreshortens into perspective).
+  var COIL_VB_W = 240, COIL_VB_H = 30, COIL_MID = 15, COIL_RX = 22, COIL_RY = 8.5, COIL_SPAN = 30;
   function coilSVG() {
-    var W = 240, H = 30, loops = 12, amp = 9, mid = 15, step = 3, x, a, top = '', bot = '';
-    for (x = 0; x <= W; x += step) {
-      a = (x / W) * loops * Math.PI * 2;
-      top += (x === 0 ? 'M' : 'L') + x + ',' + (mid + amp * Math.sin(a)).toFixed(1) + ' ';
-      bot += (x === 0 ? 'M' : 'L') + x + ',' + (mid + amp * Math.sin(a + Math.PI)).toFixed(1) + ' ';
+    var back = '', front = '', cx;
+    for (cx = -COIL_SPAN * 2; cx <= COIL_VB_W + COIL_SPAN * 2; cx += COIL_SPAN) {
+      // top (far / return) arc, then bottom (near / cradle) arc, one ellipse per loop
+      back  += 'M' + (cx - COIL_RX) + ' ' + COIL_MID + ' Q' + cx + ' ' + (COIL_MID - COIL_RY) + ' ' + (cx + COIL_RX) + ' ' + COIL_MID + ' ';
+      front += 'M' + (cx - COIL_RX) + ' ' + COIL_MID + ' Q' + cx + ' ' + (COIL_MID + COIL_RY) + ' ' + (cx + COIL_RX) + ' ' + COIL_MID + ' ';
     }
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+    return '<svg viewBox="0 0 ' + COIL_VB_W + ' ' + COIL_VB_H + '" preserveAspectRatio="none">' +
       '<g class="coil-spin">' +
-      '<path d="' + bot + '" fill="none" stroke="#39424e" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<path d="' + top + '" fill="none" stroke="#c3ccd8" stroke-width="2.3" stroke-linecap="round"/>' +
+        '<path class="coil-back" d="' + back + '" />' +
+        '<path class="coil-front-sh" d="' + front + '" />' +
+        '<path class="coil-front" d="' + front + '" />' +
       '</g></svg>';
   }
 
@@ -197,10 +215,13 @@
     for (var i = 0; i < PACKS.length; i++) {
       var p = PACKS[i];
       html += '<button class="legend-row" data-index="' + i + '" type="button" ' +
-        'aria-label="Select ' + p.code + ' ' + p.name + ' pack">' +
+        'aria-label="Select ' + p.code + ' ' + p.name + ' pack, ' + p.desc + '">' +
         '<span class="legend-swatch" style="background:' + p.accent + '" aria-hidden="true"></span>' +
-        '<span class="legend-code mono">' + p.code + '</span>' +
-        '<span class="legend-name">' + p.name + '</span>' +
+        '<span class="legend-body">' +
+          '<span class="legend-top"><span class="legend-code mono">' + p.code + '</span>' +
+          '<span class="legend-name">' + p.name + '</span></span>' +
+          '<span class="legend-desc">' + p.desc + '</span>' +
+        '</span>' +
         '</button>';
     }
     wrap.innerHTML = html;
@@ -242,23 +263,44 @@
   }
 
   // ============================ MINI SCREEN ================================
-  function setMini(text, done) {
-    var el = $('mini-text');
-    if (!el) return;
-    el.textContent = text;
-    if (done) el.classList.add('is-done'); else el.classList.remove('is-done');
+  var IDLE_SUB_MS = 4200;      // idle second-line alternates on a fixed timer (quiet)
+  var idleSubTimer = null, idleSubOn = false;
+  function setMini(text, sub, done) {
+    var el = $('mini-text'), su = $('mini-sub');
+    if (el) { el.textContent = text; if (done) el.classList.add('is-done'); else el.classList.remove('is-done'); }
+    if (su) { su.textContent = sub || ''; su.style.display = sub ? '' : 'none'; }
   }
+  // idle: the second line alternates between a gentle prompt and the free/cosmetics note.
+  function startIdleSub() {
+    stopIdleSub();
+    idleSubOn = false;
+    idleSubTimer = setInterval(function () {
+      if (state !== 'idle') return;
+      idleSubOn = !idleSubOn;
+      var su = $('mini-sub');
+      if (su) { su.textContent = idleSubOn ? 'FREE · COSMETICS ONLY' : 'PICK A1 A2 A3'; su.style.display = ''; }
+    }, IDLE_SUB_MS);
+  }
+  function stopIdleSub() { if (idleSubTimer) { clearInterval(idleSubTimer); idleSubTimer = null; } }
 
   // ============================ ENERGY PIPS ================================
   function renderPips() {
     var pips = $('pips');
     if (pips) {
       var h = '';
-      for (var i = 0; i < ENERGY_MAX; i++) h += '<span class="pip' + (i < energy ? ' is-full' : '') + '"></span>';
+      for (var i = 0; i < ENERGY_MAX; i++) {
+        // the first empty pip (the one charging next) gets a quiet shimmer while at zero
+        var chg = (energy === 0 && i === 0) ? ' is-charging' : '';
+        h += '<span class="pip' + (i < energy ? ' is-full' : '') + chg + '"></span>';
+      }
       pips.innerHTML = h;
     }
+    var count = $('energy-count');
+    if (count) count.textContent = 'VENDS ' + energy + '/' + ENERGY_MAX;
     var sr = $('energy-sr');
     if (sr) sr.textContent = energy + ' of ' + ENERGY_MAX + ' energy ready';
+    // at zero, the OK key drops its armed pulse to a neutral, quiet state (no urgency).
+    document.body.classList.toggle('no-energy', energy === 0);
   }
   function scheduleRefill() {
     if (refillTimer || energy >= ENERGY_MAX) return;
@@ -327,7 +369,8 @@
       else legendRows[g].classList.remove('is-active');
     }
     keypadLight(index);
-    setMini(PACKS[index].code + ' · ' + PACKS[index].name + ' PACK');
+    stopIdleSub();
+    setMini(PACKS[index].code + ' · ' + PACKS[index].name + ' PACK', PACKS[index].desc);
     play('playTick');
   }
 
@@ -338,15 +381,16 @@
     for (var g = 0; g < legendRows.length; g++) legendRows[g].classList.remove('is-active');
     keypadLight(-1);
     setMini('SELECT A PACK');
+    startIdleSub();
   }
 
   // ============================ VEND CHOREOGRAPHY =========================
   function vend() {
     if (state !== 'selected' || selectedIndex < 0) return;
     if (energy <= 0) {
-      setMini('RECHARGING · ONE MOMENT');
+      setMini('RECHARGING · ONE MOMENT', 'next vend charging');
       setTimeout(function () {
-        if (state === 'selected') setMini(PACKS[selectedIndex].code + ' · ' + PACKS[selectedIndex].name + ' PACK');
+        if (state === 'selected') setMini(PACKS[selectedIndex].code + ' · ' + PACKS[selectedIndex].name + ' PACK', PACKS[selectedIndex].desc);
       }, 1400);
       return;
     }
@@ -356,8 +400,9 @@
 
     state = 'vending';
     var i = selectedIndex;
+    stopIdleSub();
     lockKeypad(true);
-    setMini('VENDING...');
+    setMini('VENDING...', PACKS[i].name + ' PACK');
     play('playCoil');
 
     laneEls[i].classList.add('is-spinning');
@@ -370,6 +415,10 @@
     state = 'drop';
     laneEls[i].classList.remove('is-spinning');
     frontPacks[i].classList.remove('is-tipping');
+    // drop the cyan selection ring the instant the pack falls so it reads as a solid
+    // pack, never a translucent cyan-ringed ghost; the live shelf's z-index (CSS) keeps
+    // it painting IN FRONT of the B/C stock rows as it travels down.
+    frontPacks[i].classList.remove('is-selected');
     frontPacks[i].classList.add('is-dropping');
     setTimeout(function () { play('playThud'); }, Math.round(DROP_MS * 0.62));
 
@@ -383,7 +432,11 @@
   function toChute(i) {
     state = 'chute';
     var chutePack = $('chute-pack');
-    if (chutePack) chutePack.style.background = PACKS[i].accent;
+    if (chutePack) {
+      chutePack.style.background = PACKS[i].accent;
+      // carry the pack's family class so the near-black MYTHIC pack gets its hatch rim-light
+      chutePack.className = 'chute-pack ' + PACKS[i].klass;
+    }
     $('hatch').classList.add('is-lit', 'is-clickable');
     play('playChime');
 
@@ -391,7 +444,7 @@
     machine.classList.add('is-shaking');
     setTimeout(function () { machine.classList.remove('is-shaking'); }, SHAKE_MS);
 
-    setMini('COLLECT BELOW ▾');
+    setMini('COLLECT BELOW ▾', PACKS[i].name + ' PACK');
 
     var flap = $('push-flap');
     flap.classList.add('is-ready');
@@ -444,6 +497,7 @@
   function buildCard(card) {
     var el = document.createElement('div');
     el.className = 'card';
+    var theme = themeFor(card);
     el.innerHTML =
       '<div class="card-inner">' +
         '<div class="card-face card-back">' +
@@ -452,7 +506,8 @@
           '<div class="card-back-mark">ORIGINALS</div>' +
         '</div>' +
         '<div class="card-face card-front tier-' + card.tier + '">' +
-          '<div class="card-icon">' + iconFor(card.tier) + '</div>' +
+          '<div class="card-aura glyph-' + theme + '" aria-hidden="true"></div>' +
+          '<div class="card-icon glyph-' + theme + '">' + hexChip() + '</div>' +
           '<div class="card-name">' + card.name + '</div>' +
           '<div class="card-tier tier-chip-' + card.tier + '">' + card.tier.toUpperCase() + '</div>' +
         '</div>' +
@@ -462,14 +517,18 @@
 
   function openReveal(i) {
     state = 'reveal';
-    setMini('OPENING...');
+    setMini('OPENING...', PACKS[i].name + ' PACK');
     drawnCards = drawCards(PACKS[i].code);
 
     var overlay = $('reveal-overlay');
+    // tier-keyed escalation, FIXED per pack tier (never streak/session/value):
+    // CORE standard · SIGNAL adds a rarity aura · MYTHIC adds aura + shine sweep + bigger cards.
+    var revealBox = overlay.querySelector('.reveal');
+    if (revealBox) revealBox.className = 'reveal ' + PACKS[i].reveal;
     var pack = $('reveal-pack');
     var body = pack.querySelector('.reveal-pack-body');
     body.style.background = PACKS[i].accent;
-    pack.classList.remove('is-torn');
+    pack.className = 'reveal-pack ' + PACKS[i].klass;
 
     var cardsWrap = $('cards');
     cardsWrap.innerHTML = '';
@@ -562,9 +621,10 @@
 
     clearSelection();
     lockKeypad(false);
-    setMini('ENJOY', true);
+    stopIdleSub();
+    setMini('ENJOY', 'added to collection', true);
     if (doneTimer) clearTimeout(doneTimer);
-    doneTimer = setTimeout(function () { if (state === 'idle') setMini('SELECT A PACK'); }, DONE_HOLD_MS);
+    doneTimer = setTimeout(function () { if (state === 'idle') { setMini('SELECT A PACK'); startIdleSub(); } }, DONE_HOLD_MS);
     state = 'idle';
   }
 
@@ -600,6 +660,37 @@
     $('drawer-overlay').hidden = false;
   }
   function closeDrawer() { $('drawer-overlay').hidden = true; }
+
+  // ============================ INFO MODAL ================================
+  var infoLastFocus = null;
+  function focusTrap(overlayEl) {
+    return function (e) {
+      if (e.key !== 'Tab' && e.keyCode !== 9) return;
+      var f = overlayEl.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey) { if (document.activeElement === first) { e.preventDefault(); last.focus(); } }
+      else { if (document.activeElement === last) { e.preventDefault(); first.focus(); } }
+    };
+  }
+  var infoTrap = null;
+  function openInfo() {
+    var ov = $('info-overlay');
+    if (!ov) return;
+    infoLastFocus = document.activeElement;
+    ov.hidden = false;
+    infoTrap = focusTrap(ov);
+    ov.addEventListener('keydown', infoTrap);
+    var c = $('info-close');
+    if (c) { try { c.focus(); } catch (e) {} }
+  }
+  function closeInfo() {
+    var ov = $('info-overlay');
+    if (!ov || ov.hidden) return;
+    if (infoTrap) { ov.removeEventListener('keydown', infoTrap); infoTrap = null; }
+    ov.hidden = true;
+    if (infoLastFocus) { try { infoLastFocus.focus(); } catch (e) {} }
+  }
 
   // ============================ TOAST =====================================
   function showToast(html) {
@@ -654,10 +745,15 @@
     on($('drawer-scrim'), 'click', closeDrawer);
     on($('reveal-scrim'), 'click', function () { claimAll(); });
 
-    // Escape closes the reveal (collecting what you pulled) or the drawer
+    on($('btn-info'), 'click', openInfo);
+    on($('info-close'), 'click', closeInfo);
+    on($('info-scrim'), 'click', closeInfo);
+
+    // Escape closes the reveal (collecting what you pulled), the info modal or the drawer
     on(document, 'keydown', function (e) {
       if (e.key === 'Escape' || e.keyCode === 27) {
-        if (!$('reveal-overlay').hidden) claimAll();
+        if (!$('info-overlay').hidden) closeInfo();
+        else if (!$('reveal-overlay').hidden) claimAll();
         else if (!$('drawer-overlay').hidden) closeDrawer();
       }
     });
@@ -667,6 +763,21 @@
     document.addEventListener('pointerdown', unlock);
 
     setMini('SELECT A PACK');
+    startIdleSub();
+  }
+
+  // ---- dev/QA force hooks (force-state-hooks doctrine): deterministic state control for QA
+  // drivers, but DEV-GATED so the shipped page exposes nothing (setEnergy bypasses the energy
+  // pacing, the product's only scarcity). Drivers opt in with ?dev=1.
+  if (/[?&]dev=1\b/.test((window.location && window.location.search) || '')) {
+    window.__svState = function () { return state; };
+    window.__sv = {
+      state: function () { return state; },
+      setEnergy: function (n) { energy = Math.max(0, Math.min(ENERGY_MAX, n | 0)); renderPips(); },
+      select: function (idx) { selectPack(idx); },
+      vend: function () { if (state === 'selected') vend(); },
+      openInfo: openInfo
+    };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
