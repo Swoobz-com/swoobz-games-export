@@ -43,6 +43,22 @@ sim byte-identical, smoke clean both modes, math.js sha256 frozen, every batch):
 Escape-mid-intro → playable game + both flags set, veteran reload clean, hatch board + amber
 regime + TRAPS LEFT live, ZERO console errors.
 
+**Later same evening — R4 + R5 after Tim's live review** ("you didn't add the trap castle";
+"i dont see the opening scene... add the characters for now just dont animate them yet"):
+- **R4 (bc32e40)** — TRAP CASTLE on-screen identity (title/wordmark/aria/fairness+help copy;
+  SOLO CLIMB → SOLO DESCENT) + castle-scene legibility raise via the REGIME tables (lit
+  mid-wall, readable beams, 3 glowing moon-windows, stronger glow-core, brighter active-row
+  timber). Verified on live capture.
+- **R5 (59f2c6a)** — STATIC characters (no animation): 4 playable fighters (Hana Katana,
+  Takeshi Stormyari, Kenji Ashblade, Kaito Kusarigama — PROVISIONAL pick, Tim hasn't chosen;
+  keyed to assets/chars/*.webp) replace the intro tokens (walk-in/tumble/land, whole-sprite
+  CSS transforms only); 6-fighter NPC PFP pool; js/roster.js single manifest
+  (window.MazeRoster, onerror→colored-dot fallback); rail + WTA lobby PFP chips (visual-only
+  hash pick). Intro delivery fixed: 900ms click-grace (Escape/skip button always work) +
+  seen-flag re-versioned mr_seen_intro→mr_seen_intro2 (existing profiles see the finished
+  intro ONCE more). NOTE: qa/reskin-proof.mjs still probes the OLD flag name (logs
+  intro:null — harmless); frames-r5/ is the current proof set.
+
 **Still open before ship** (in order): (1) full verify fleet — artotty/animotty/autisk/jesse/
 verotty/mobile — plus qa frame-baseline re-record (all baselines diff by design now);
 (2) art polish candidates the fleet will likely raise: intro exterior is minimal-flat, board
