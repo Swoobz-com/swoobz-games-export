@@ -180,7 +180,39 @@
        every load below the intro, above the shell. Stake reuses the SAME bet state/handlers as the bottom
        bar (single source). A procedural looping cinematic pane plays beside it. Driven by js/game.js. ===== -->
   <div class="entry-overlay" id="entry-overlay" hidden>
+    <!-- Full-bleed atmospheric backdrop (all procedural DOM/CSS) — castle-over-abyss in season
+         chrome: edge facade silhouettes, far-field lattice moon-windows, warm glow-core from the
+         bottom, sparse slow ember drift (transform/opacity, ≤1.5Hz), the 罠 watermark integrated,
+         and a strong vignette focusing the panels. Kept clearly darker than the glass panels. -->
+    <div class="entry-bg" aria-hidden="true">
+      <div class="entry-bg-sky"></div>
+      <div class="entry-bg-moon entry-bg-moon-1"></div>
+      <div class="entry-bg-moon entry-bg-moon-2"></div>
+      <div class="entry-bg-moon entry-bg-moon-3"></div>
+      <div class="entry-bg-facade entry-bg-facade-l"></div>
+      <div class="entry-bg-facade entry-bg-facade-r"></div>
+      <div class="entry-bg-core"></div>
+      <div class="entry-bg-kanji">罠</div>
+      <div class="entry-bg-embers">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="entry-bg-vignette"></div>
+    </div>
     <div class="entry-shell">
+      <!-- HERO: the cinematic pane (left / on top on mobile) -->
+      <div class="entry-cine" id="entry-cine" aria-hidden="true">
+        <div class="entry-cine-abyss"></div>
+        <div class="entry-cine-core"></div>
+        <div class="entry-cine-facades"></div>
+        <div class="entry-cine-win entry-cine-win-l"></div>
+        <div class="entry-cine-win entry-cine-win-r"></div>
+        <img class="entry-cine-boss" src="assets/trapcommander.webp?v=8" alt="">
+        <div class="entry-cine-veil"></div>
+        <div class="entry-cine-frame"></div>
+        <div class="entry-cine-cap">THE TRAP COMMANDER · WAITS BELOW</div>
+      </div>
+      <!-- BETTING: fixed right column (title/tagline top · stake well · [room for a difficulty
+           block] · CTA + skip pinned toward the bottom with breathing room) -->
       <div class="entry-panel">
         <div class="entry-kanji" aria-hidden="true">罠</div>
         <div class="entry-head">
@@ -201,21 +233,13 @@
             <button data-bet="max" class="entry-chip" type="button">MAX</button>
           </div>
         </div>
-        <button class="entry-cta" id="entry-start" type="button">START DESCENT</button>
-        <label class="entry-skip-row" id="entry-skip-row">
-          <input type="checkbox" id="entry-skip-check"> <span>skip the intro this time</span>
-        </label>
-      </div>
-      <div class="entry-cine" id="entry-cine" aria-hidden="true">
-        <div class="entry-cine-abyss"></div>
-        <div class="entry-cine-core"></div>
-        <div class="entry-cine-facades"></div>
-        <div class="entry-cine-win entry-cine-win-l"></div>
-        <div class="entry-cine-win entry-cine-win-r"></div>
-        <img class="entry-cine-boss" src="assets/trapcommander.webp?v=8" alt="">
-        <div class="entry-cine-veil"></div>
-        <div class="entry-cine-frame"></div>
-        <div class="entry-cine-cap">THE TRAP COMMANDER · WAITS BELOW</div>
+        <!-- reserved space above the CTA for a coming difficulty selector (slots in without relayout) -->
+        <div class="entry-panel-foot">
+          <button class="entry-cta" id="entry-start" type="button">START DESCENT</button>
+          <label class="entry-skip-row" id="entry-skip-row">
+            <input type="checkbox" id="entry-skip-check"> <span>skip the intro this time</span>
+          </label>
+        </div>
       </div>
     </div>
   </div>

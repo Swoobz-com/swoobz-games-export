@@ -1,0 +1,595 @@
+[
+  {
+    "note": "help auto-open on first load",
+    "helpVisible": true
+  },
+  {
+    "helpModal": {
+      "title": "How to run the maze",
+      "body": "×\nHow to run the maze\nTwo ways to play (switch up top). Solo Climb: descend as deep as you dare and cash out your own multiplier any time. Winner Takes All: a pot lobby where everyone antes the same stake, a spin picks who crosses first, and the last runner standing takes the whole pot (bombs stay the same every section, no cashing out).\nThe rules below are for Solo Climb.\nEach new section peeks first. You see the BOMBS and the multiplier, then the panels flip over and shuffle to hide them. You know how many bombs and the reward, not where.\nRunners take turns. The lead rotates each section, so it's never always you. The badge over each runner shows the turn order.\nPIONEER an untouched panel: risky, but if it holds you earn a big multiplier step. The scarier the board, the bigger the reward. You've now proven that panel safe for everyone.\nFOLLOW a proven panel: guaranteed safe, but you earn nothing. The pioneer already claimed that reward.\nEvery pick makes the unknown panels nastier, and deeper sections (S1 →, S2 ←, S3 →…) ramp up all the way to the GOAL. Land on a bomb and you're out.\nCash out on your turn to bank bet × multiplier, or push to the GOAL for the max.\nKeyboard: on your turn, press a tile's number key 1-5 to pick it (same as tapping).\nFlat 96.5% RTP: each safe step pays exactly the odds you beat, so no strategy out-earns another; only your nerve differs. Every shuffle is fixed and hashed before the round (see “verify this maze” after)."
+    }
+  },
+  {
+    "idle": {
+      "btn": "START RUN",
+      "multVal": "1.00x",
+      "multLabel": "MULTIPLIER",
+      "multNext": "climbs each panel you pioneer",
+      "timerLabel": "GET READY",
+      "timerVal": "—",
+      "turnStatus": null,
+      "balance": "1,000.00",
+      "betVal": "1.00",
+      "bannerVis": false,
+      "bannerKicker": "YOU BANKED",
+      "bannerAmt": "+0.00",
+      "bannerSub": "",
+      "bannerRecord": null,
+      "depthLog": "deepest--best banked--streak--",
+      "roundCount": "0",
+      "seedHash": "—",
+      "ladder": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "runners": [],
+      "chat": []
+    }
+  },
+  {
+    "i": 0,
+    "btnChange": "START RUN",
+    "mult": "1.00x",
+    "multNext": "climbs each panel you pioneer",
+    "timer": "GET READY —"
+  },
+  {
+    "i": 1,
+    "btnChange": "section 1 · shuffling…",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 1,
+    "turnStatus": "1 bomb this section · then they shuffle",
+    "mult": "1.00x"
+  },
+  {
+    "i": 11,
+    "btnChange": "Vex is crossing S1",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 11,
+    "turnStatus": "Vex is choosing…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 21,
+    "turnStatus": "Vex steps out…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 23,
+    "btnChange": "Vex steps out…",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 23,
+    "turnStatus": "Vex steps out onto it…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 28,
+    "btnChange": "Vex is crossing S1",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 28,
+    "turnStatus": "the bridge shoves…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 33,
+    "btnChange": "Kilo is crossing S1",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 33,
+    "turnStatus": "Kilo is choosing…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 41,
+    "turnStatus": "Kilo steps out…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 45,
+    "btnChange": "Kilo steps out…",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 45,
+    "turnStatus": "Kilo steps out onto it…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 50,
+    "btnChange": "Kilo is crossing S1",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 50,
+    "turnStatus": "the bridge shoves…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 55,
+    "btnChange": "Orla is crossing S1",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 55,
+    "turnStatus": "Orla is choosing…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 64,
+    "turnStatus": "Orla steps out…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 68,
+    "btnChange": "Orla steps out…",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 68,
+    "turnStatus": "Orla steps out onto it…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 73,
+    "btnChange": "Orla is crossing S1",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 73,
+    "turnStatus": "the bridge shoves…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 78,
+    "btnChange": "TAP A GLOWING TILE ▲",
+    "mult": "1.00x",
+    "multNext": "pioneer → 1.93x  ·  1/2 bombs left",
+    "timer": "YOUR TIMER 5.9"
+  },
+  {
+    "i": 78,
+    "turnStatus": "YOUR TURN · pioneer or follow",
+    "mult": "1.00x"
+  },
+  {
+    "i": 78,
+    "MYTURN_readouts": {
+      "btn": "TAP A GLOWING TILE ▲",
+      "multVal": "1.00x",
+      "multLabel": "MULTIPLIER",
+      "multNext": "pioneer → 1.93x  ·  1/2 bombs left",
+      "timerLabel": "YOUR TIMER",
+      "timerVal": "5.9",
+      "turnStatus": "YOUR TURN · pioneer or follow",
+      "balance": "999.00",
+      "betVal": "1.00",
+      "bannerVis": false,
+      "bannerKicker": "YOU BANKED",
+      "bannerAmt": "+0.00",
+      "bannerSub": "",
+      "bannerRecord": null,
+      "depthLog": "deepest--best banked--streak--",
+      "roundCount": "1",
+      "seedHash": "3a58e4d5",
+      "ladder": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "runners": [
+        "You1.00x",
+        "VexOUT",
+        "KiloOUT",
+        "OrlaOUT"
+      ],
+      "chat": [
+        "Kilono bottling it this time",
+        "Vexlooks calm",
+        "Orlaglad that wasnt me",
+        "Orlaoh no",
+        "Vextold ya"
+      ]
+    }
+  },
+  {
+    "i": 78,
+    "scan": {
+      "cyan": {
+        "xFrac": 0.5,
+        "yFrac": 0.3125,
+        "count": 1169,
+        "total": 4089
+      },
+      "green": null
+    }
+  },
+  {
+    "i": 78,
+    "action": "PIONEER cyan",
+    "at": {
+      "xFrac": 0.5,
+      "yFrac": 0.3125,
+      "count": 1169,
+      "total": 4089
+    }
+  },
+  {
+    "i": 79,
+    "scan": {
+      "cyan": {
+        "xFrac": 0.5,
+        "yFrac": 0.3125,
+        "count": 1202,
+        "total": 5237
+      },
+      "green": null
+    }
+  },
+  {
+    "i": 79,
+    "action": "PIONEER cyan",
+    "at": {
+      "xFrac": 0.5,
+      "yFrac": 0.3125,
+      "count": 1202,
+      "total": 5237
+    }
+  },
+  {
+    "i": 80,
+    "scan": {
+      "cyan": {
+        "xFrac": 0.5,
+        "yFrac": 0.3125,
+        "count": 1161,
+        "total": 3319
+      },
+      "green": null
+    }
+  },
+  {
+    "i": 80,
+    "action": "PIONEER cyan",
+    "at": {
+      "xFrac": 0.5,
+      "yFrac": 0.3125,
+      "count": 1161,
+      "total": 3319
+    }
+  },
+  {
+    "i": 81,
+    "scan": {
+      "cyan": {
+        "xFrac": 0.5,
+        "yFrac": 0.3125,
+        "count": 1198,
+        "total": 3456
+      },
+      "green": null
+    }
+  },
+  {
+    "i": 81,
+    "action": "PIONEER cyan",
+    "at": {
+      "xFrac": 0.5,
+      "yFrac": 0.3125,
+      "count": 1198,
+      "total": 3456
+    }
+  },
+  {
+    "i": 82,
+    "scan": {
+      "cyan": {
+        "xFrac": 0.5,
+        "yFrac": 0.5625,
+        "count": 1190,
+        "total": 5133
+      },
+      "green": null
+    }
+  },
+  {
+    "i": 82,
+    "action": "PIONEER cyan",
+    "at": {
+      "xFrac": 0.5,
+      "yFrac": 0.5625,
+      "count": 1190,
+      "total": 5133
+    }
+  },
+  {
+    "i": 83,
+    "btnChange": "You steps out…",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "YOUR TIMER 2.6"
+  },
+  {
+    "i": 83,
+    "turnStatus": "does it hold…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 88,
+    "btnChange": "bomb",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "YOUR TIMER 2.6"
+  },
+  {
+    "i": 88,
+    "turnStatus": "bomb",
+    "mult": "1.00x"
+  },
+  {
+    "i": 96,
+    "btnChange": "START RUN",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "YOUR TIMER 2.6"
+  },
+  {
+    "i": 96,
+    "DEATH_banner": {
+      "kicker": "BOMB",
+      "amt": "−1.00",
+      "sub": "caught a bomb in section S1  ·  you were at 0.96x",
+      "balance": "999.00"
+    }
+  },
+  {
+    "i": 97,
+    "btnChange": "section 1 · shuffling…",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 97,
+    "turnStatus": "1 bomb this section · then they shuffle",
+    "mult": "1.00x"
+  },
+  {
+    "i": 109,
+    "btnChange": "Kilo is crossing S1",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 109,
+    "turnStatus": "Kilo is choosing…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 116,
+    "turnStatus": "Kilo steps forward…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 120,
+    "btnChange": "Kilo steps out…",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 120,
+    "turnStatus": "Kilo steps out onto it…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 126,
+    "btnChange": "Kilo is crossing S1",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 126,
+    "turnStatus": "safe · it holds",
+    "mult": "1.00x"
+  },
+  {
+    "i": 127,
+    "turnStatus": "the bridge shoves…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 132,
+    "btnChange": "Orla is crossing S1",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "WATCH ··"
+  },
+  {
+    "i": 132,
+    "turnStatus": "Orla is choosing…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 137,
+    "turnStatus": "Orla steps forward…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 140,
+    "turnStatus": "safe · it holds",
+    "mult": "1.00x"
+  },
+  {
+    "i": 142,
+    "turnStatus": "the bridge shoves…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 147,
+    "btnChange": "TAP A GLOWING TILE ▲",
+    "mult": "1.00x",
+    "multNext": "pioneer → 1.29x  ·  1/4 bombs left",
+    "timer": "YOUR TIMER 5.9"
+  },
+  {
+    "i": 147,
+    "turnStatus": "YOUR TURN · pioneer or follow",
+    "mult": "1.00x"
+  },
+  {
+    "i": 147,
+    "scan": {
+      "cyan": {
+        "xFrac": 0.5,
+        "yFrac": 0.5625,
+        "count": 1499,
+        "total": 8197
+      },
+      "green": {
+        "xFrac": 0.3,
+        "yFrac": 0.5625,
+        "count": 2764,
+        "total": 4217
+      }
+    }
+  },
+  {
+    "i": 147,
+    "action": "PIONEER cyan",
+    "at": {
+      "xFrac": 0.5,
+      "yFrac": 0.5625,
+      "count": 1499,
+      "total": 8197
+    }
+  },
+  {
+    "i": 148,
+    "btnChange": "You steps out…",
+    "mult": "1.00x",
+    "multNext": "",
+    "timer": "YOUR TIMER 5.8"
+  },
+  {
+    "i": 148,
+    "turnStatus": "does it hold…",
+    "mult": "1.00x"
+  },
+  {
+    "i": 153,
+    "btnChange": "You is crossing S1",
+    "mult": "1.19x",
+    "multNext": "",
+    "timer": "YOUR TIMER 5.8"
+  },
+  {
+    "i": 153,
+    "turnStatus": "safe · it holds",
+    "mult": "1.19x"
+  },
+  {
+    "i": 154,
+    "btnChange": "CASH OUT  1.25  ·  1.26x",
+    "mult": "1.26x",
+    "multNext": "",
+    "timer": "YOUR TIMER 5.8"
+  },
+  {
+    "i": 154,
+    "turnStatus": "the bridge shoves…",
+    "mult": "1.26x"
+  },
+  {
+    "i": 154,
+    "cashAvailable": "CASH OUT  1.25  ·  1.26x",
+    "multVal": "1.26x",
+    "mult": 1.26,
+    "multNext": "",
+    "ladder": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9"
+    ],
+    "depthLog": "deepest--best banked--streak0 in a row"
+  },
+  {
+    "i": 154,
+    "CASHOUT_banner": {
+      "kicker": "YOU BANKED",
+      "amt": "+0.28",
+      "sub": "bet 1.00  ·  1.29x  ·  paid 1.28",
+      "record": "NEW DEEPEST DESCENT",
+      "balance": "999.28"
+    }
+  },
+  {
+    "events": {
+      "pioneerSuspense": true,
+      "revealSafe": true,
+      "cashWin": true,
+      "followNeg": false,
+      "death": true,
+      "myturn": true
+    }
+  }
+]
