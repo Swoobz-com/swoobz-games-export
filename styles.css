@@ -698,49 +698,83 @@ body {
 .topbar { position: relative; z-index: 52; }        /* mode toggle stays clickable over the entry */
 .modal-scrim { z-index: 55; }                        /* modals sit above the entry screen */
 
-.entry-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+/* =================================================================================
+   SEASON REGISTER (Ronin Zero season / swoobz-player /ds) — ENTRY SCREEN ONLY.
+   Ink near-black over coal glass, hairline bone borders, ONE cyan accent (CTA +
+   active chip), Anton display title, 罠 (wana=trap) watermark. The game's own boss
+   is the Trap Commander — we adopt the season's chrome REGISTER, never Ronin Zero.
+   Tokens are entry-scoped custom props so nothing outside this overlay changes.
+   All luminance ramps stay ≤1.5Hz (epilepsy rail from the G1 fix).
+   ================================================================================= */
+.entry-overlay {
+  /* --- /ds tokens, scoped to the entry screen --- */
+  --e-ink: #07080C;                              /* near-black season ink */
+  --e-coal: rgba(17,19,25,0.90);                 /* coal glass panel over ink */
+  --e-well: rgba(5,6,10,0.72);                   /* darker well inset (stake box) */
+  --e-hair: rgba(233,238,245,0.10);              /* hairline bone/white border ~10% */
+  --e-hair-soft: rgba(233,238,245,0.07);         /* softer hairline ~7% */
+  --e-bone: #E9EEF5;                             /* bone/white type */
+  --e-bone-65: rgba(233,238,245,0.65);           /* tagline */
+  --e-bone-60: rgba(233,238,245,0.60);           /* caption */
+  --e-bone-45: rgba(233,238,245,0.45);           /* micro-labels */
+  --e-cyan: #0EA5E9;                             /* THE one primary accent (CTA fill) */
+  --e-cyan-sm: #00D0DE;                          /* small cyan text (OLED rule) */
+  --e-cyan-30: rgba(14,165,233,0.30);            /* leading rule + active-chip border */
+  --e-cyan-glow: rgba(14,165,233,0.38);          /* CTA hover glow only */
+  --e-anton: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
   padding: calc(76px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
-  background: radial-gradient(1100px 700px at 50% 8%, rgba(20,14,8,0.55), rgba(5,7,12,0.86) 62%), rgba(5,7,12,0.9);
+  background: radial-gradient(1100px 720px at 50% 6%, rgba(14,165,233,0.05), transparent 60%), var(--e-ink);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .entry-shell { width: 100%; max-width: 860px; display: grid; grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
   gap: 18px; align-items: stretch; }
 
-.entry-panel { display: flex; flex-direction: column; gap: 18px; padding: 22px 22px 20px;
-  background: linear-gradient(180deg, var(--stone-face-1), var(--stone-face-2)), rgba(9,13,19,0.86);
-  border: 1px solid var(--stone-edge); border-radius: 16px;
-  box-shadow: 0 1px 0 var(--stone-hi) inset, 0 -1px 0 var(--stone-lo) inset, 0 20px 60px rgba(0,0,0,0.5); }
-.entry-head { display: flex; flex-direction: column; gap: 6px; }
-.entry-wordmark { font: 800 26px/1 var(--sans); letter-spacing: 0.06em; color: var(--text);
-  text-shadow: 0 1px 0 rgba(0,0,0,0.5); }
-.entry-tagline { font-size: 12.5px; color: var(--muted); }
+.entry-panel { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: 24px 22px 20px;
+  background: var(--e-coal); border: 1px solid var(--e-hair); border-radius: 4px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.55); }
+.entry-panel > *:not(.entry-kanji) { position: relative; z-index: 1; }
+/* 罠 (wana = trap) — large decorative watermark bled behind/beside the stake panel */
+.entry-kanji { position: absolute; z-index: 0; right: -26px; bottom: -46px; pointer-events: none;
+  font: 400 260px/0.8 var(--e-anton); color: rgba(233,238,245,0.06); user-select: none; }
+.entry-head { display: flex; flex-direction: column; gap: 8px; }
+/* thin cyan/30 leading rule above the Anton title */
+.entry-wordmark::before { content: ""; display: block; width: 44px; height: 2px; margin-bottom: 12px;
+  background: var(--e-cyan-30); }
+.entry-wordmark { font: 400 40px/0.92 var(--e-anton); letter-spacing: 0.02em; text-transform: uppercase;
+  color: var(--e-bone); }
+.entry-tagline { font: 500 11px/1.4 var(--mono); letter-spacing: 0.02em; color: var(--e-bone-65); }
 
 .entry-stake-block { display: flex; flex-direction: column; gap: 12px; padding: 16px 14px 14px;
-  background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-radius: 12px; }
-.entry-stake-label { font: 700 10px var(--sans); letter-spacing: 0.16em; color: var(--muted-2); }
+  background: var(--e-well); border: 1px solid var(--e-hair-soft); border-radius: 3px; }
+.entry-stake-label { font: 700 10px var(--mono); letter-spacing: 0.18em; color: var(--e-bone-45); }
 .entry-stake-row { display: flex; align-items: center; gap: 12px; }
-.entry-step { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 10px;
-  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-  font: 700 22px var(--sans); line-height: 1; cursor: pointer; touch-action: manipulation; }
-.entry-step:hover { border-color: var(--border-2); background: rgba(255,255,255,0.09); }
-.entry-stake-val { flex: 1; text-align: center; font: 800 30px var(--mono); color: var(--text); letter-spacing: 0.02em; }
+.entry-step { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 999px;
+  background: rgba(233,238,245,0.03); border: 1px solid var(--e-hair); color: var(--e-bone);
+  font: 700 22px var(--sans); line-height: 1; cursor: pointer; touch-action: manipulation; transition: border-color .12s, background .12s; }
+.entry-step:hover { border-color: var(--e-hair); background: rgba(233,238,245,0.08); }
+.entry-stake-val { flex: 1; text-align: center; font: 700 32px var(--mono); color: var(--e-bone); letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums; }
 .entry-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.entry-chip { height: 40px; border-radius: 9px; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
-  color: var(--muted); font: 700 13px var(--mono); cursor: pointer; touch-action: manipulation; }
-.entry-chip:hover { color: var(--text); border-color: var(--border-2); background: rgba(255,255,255,0.06); }
+/* flat glass pills, hairline borders; ACTIVE = #00D0DE text + cyan/30 border (NOT filled) */
+.entry-chip { height: 40px; border-radius: 999px; background: rgba(233,238,245,0.03); border: 1px solid var(--e-hair-soft);
+  color: var(--e-bone-65); font: 700 13px var(--mono); letter-spacing: 0.04em; cursor: pointer; touch-action: manipulation;
+  transition: color .12s, border-color .12s, background .12s; }
+.entry-chip:hover { color: var(--e-bone); border-color: var(--e-hair); background: rgba(233,238,245,0.06); }
+.entry-chip.is-active { color: var(--e-cyan-sm); border-color: var(--e-cyan-30); background: rgba(14,165,233,0.06); }
 
-.entry-cta { height: 52px; border-radius: 12px; border: none; cursor: pointer; touch-action: manipulation;
-  font: 800 16px var(--sans); letter-spacing: 0.06em; color: #04121a;
-  background: linear-gradient(180deg, #5cc9fb, var(--cyan)); box-shadow: 0 0 24px var(--cyan-glow); }
-.entry-cta:hover { filter: brightness(1.06); }
+.entry-cta { height: 52px; border-radius: 4px; border: none; cursor: pointer; touch-action: manipulation;
+  font: 800 15px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--e-ink);
+  background: var(--e-cyan); transition: box-shadow .16s, filter .12s; }
+.entry-cta:hover { box-shadow: 0 0 22px var(--e-cyan-glow); filter: brightness(1.04); }   /* accent glow on hover ONLY */
 .entry-cta:active { transform: translateY(1px); }
-.entry-skip-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-2);
-  cursor: pointer; user-select: none; margin-top: -4px; }
-.entry-skip-row input { width: 15px; height: 15px; accent-color: var(--cyan); cursor: pointer; }
+.entry-skip-row { display: flex; align-items: center; gap: 8px; font: 500 11px var(--mono); letter-spacing: 0.02em;
+  color: var(--e-bone-45); cursor: pointer; user-select: none; margin-top: -4px; }
+.entry-skip-row input { width: 15px; height: 15px; accent-color: var(--e-cyan); cursor: pointer; }
 
 /* ---- the looping procedural cinematic pane (DOM/CSS; ≤1.5Hz ramps; muted — no audio until a gesture) ---- */
-.entry-cine { position: relative; overflow: hidden; border-radius: 16px; min-height: 300px;
-  border: 1px solid var(--stone-edge); background: #06070c;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 1px 0 var(--stone-hi) inset; }
+.entry-cine { position: relative; overflow: hidden; border-radius: 4px; min-height: 300px;
+  border: 1px solid var(--e-hair); background: var(--e-ink);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.55); }
 .entry-cine > * { position: absolute; }
 .entry-cine-abyss { inset: 0; background:
   radial-gradient(120% 80% at 50% 120%, rgba(255,140,80,0.5), rgba(120,60,90,0.14) 52%, transparent 78%),
@@ -760,25 +794,29 @@ body {
 .entry-cine-win-l { left: 14%; top: 20%; animation: entryWinBreathe 7s ease-in-out infinite alternate; }
 .entry-cine-win-r { right: 12%; top: 15%; width: 16%; animation: entryWinBreathe 5.5s ease-in-out infinite alternate; }
 @keyframes entryWinBreathe { from { opacity: 0.55; } to { opacity: 1; } }
+/* season cutout: stronger edge/rim contrast so he reads as a dramatic silhouette (still dark) */
 .entry-cine-boss { left: 50%; top: 6%; width: 60%; transform: translateX(-50%); mix-blend-mode: screen;
-  filter: brightness(0.34); -webkit-mask-image: radial-gradient(ellipse 48% 48% at 50% 42%, #000 50%, transparent 76%);
-  mask-image: radial-gradient(ellipse 48% 48% at 50% 42%, #000 50%, transparent 76%);
+  filter: brightness(0.4) contrast(1.28) saturate(0.9); -webkit-mask-image: radial-gradient(ellipse 46% 47% at 50% 42%, #000 52%, transparent 74%);
+  mask-image: radial-gradient(ellipse 46% 47% at 50% 42%, #000 52%, transparent 74%);
   animation: entryBossBreathe 8s ease-in-out infinite alternate; }
-@keyframes entryBossBreathe { from { filter: brightness(0.3); } to { filter: brightness(0.56); } }   /* slow loom breathe */
+@keyframes entryBossBreathe { from { filter: brightness(0.34) contrast(1.24) saturate(0.9); } to { filter: brightness(0.6) contrast(1.32) saturate(0.9); } }   /* slow loom breathe */
 .entry-cine-veil { inset: 0; background: radial-gradient(ellipse at 50% 34%, transparent 46%, rgba(120,18,26,0.4) 100%); }
-.entry-cine-frame { inset: 0; border-radius: 16px; pointer-events: none;
-  box-shadow: 0 0 0 1px rgba(255,196,130,0.06) inset, 0 30px 60px rgba(0,0,0,0.5) inset; }
-.entry-cine-cap { left: 0; right: 0; bottom: 12px; text-align: center;
-  font: 600 11px var(--sans); letter-spacing: 0.04em; color: rgba(226,232,240,0.72); text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+/* hairline bone pane border (season register) + a faint cyan/30 top rule to tie the pane to the CTA */
+.entry-cine-frame { inset: 0; border-radius: 4px; pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(233,238,245,0.08) inset, 0 30px 60px rgba(0,0,0,0.55) inset; }
+.entry-cine-cap { left: 0; right: 0; bottom: 14px; text-align: center;
+  font: 600 10px var(--mono); letter-spacing: 0.22em; color: var(--e-bone-60); text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
 
 @media (prefers-reduced-motion: reduce) {
   .entry-cine-core, .entry-cine-win, .entry-cine-boss, .entry-cine-facades { animation: none !important; }
-  .entry-cine-core { opacity: 0.85; } .entry-cine-win { opacity: 0.8; } .entry-cine-boss { filter: brightness(0.46); }
+  .entry-cine-core { opacity: 0.85; } .entry-cine-win { opacity: 0.8; }
+  .entry-cine-boss { filter: brightness(0.5) contrast(1.28) saturate(0.9); }
 }
 @media (max-width: 720px) {
   .entry-shell { grid-template-columns: 1fr; max-width: 460px; gap: 14px; }
   .entry-cine { min-height: 170px; order: -1; }            /* cinematic on top, stake controls thumb-reachable below */
-  .entry-wordmark { font-size: 22px; }
+  .entry-wordmark { font-size: 32px; }
+  .entry-kanji { font-size: 190px; right: -18px; bottom: -34px; }
 }
 
 /* ---- R5: fighter PFP chips (cosmetic — a portrait + a thin runner-colour ring; name stays the label) ---- */

@@ -3056,6 +3056,13 @@
     }
     $('bet-val').textContent = M.formatMoney(S.bet);
     var esv = $('entry-stake'); if (esv) esv.textContent = M.formatMoney(S.bet);   // R7: entry stake mirrors the same S.bet
+    // R8: mark the entry preset chip matching the live stake (season active-chip accent; cosmetic, single-source S.bet)
+    var eMaxBet = Math.min(MAX_BET, Math.max(MIN_BET, Math.floor(S.balance / BET_STEP) * BET_STEP));
+    Array.prototype.forEach.call(document.querySelectorAll('.entry-chip'), function (c) {
+      if (!c.classList) return;
+      var v = c.getAttribute('data-bet');
+      c.classList.toggle('is-active', v === 'max' ? (S.bet === eMaxBet) : (parseInt(v, 10) === S.bet));
+    });
     var ml0 = $('hud-mult-label'); if (ml0) ml0.textContent = 'MULTIPLIER';
 
     var cashBps = (you() && you().depth >= 1) ? M.displayMultBps(you().rawMult) : M.ONE_X_BPS;
