@@ -107,6 +107,12 @@ recompute 288 cells 0 mismatches, money-path floors intact, difficulty snapshott
 start, RG-C5 clean). math.js RE-FROZEN at sha256
 c2ded1417ef1a2bf05b10e618b3647cecdb4cc660fafe689cac7eeb22bcca235.
 
+**R12 (8d71aa7)** — shoji-door LOADING SCREEN (Tim's ask): procedural CSS paper doors closed
+from first paint (inline critical CSS), slide open on window-load/2500ms cap (1.1s out-expo,
+transform-only), initial load only; smoke gated on localStorage BEFORE any timer (smoke runs
+setTimeout inline — gate order matters); Escape clears doors+entry via escapeEntry;
+reduced-motion never paints them. Proof qa/door-proof.mjs + door-esc-proof.mjs + frames-doors/.
+
 **Still open before ship** (in order): (1) full verify fleet — artotty/animotty/autisk/jesse/
 verotty/mobile — plus qa frame-baseline re-record (all baselines diff by design now);
 (2) art polish candidates the fleet will likely raise: intro exterior is minimal-flat, board
