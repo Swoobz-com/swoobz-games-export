@@ -1,12 +1,131 @@
 # HANDOFF — Maze Runner (for the next Claude session)
 
-**Status: build `2026-07-16b`, cache-bust `?v=8` — the six-batch "10x" uplift is IN, verified by a
-7-lens fleet + adjudicated fix rounds (F1, F2). artotty PASS (cohesion 6→8), animotty PASS, verotty
-PASS, jesse re-gate: both old blockers dead. Remaining items are LOW polish + platform-shell
-decisions listed under "next steps".**
-Last session: 2026-07-16 (orchestrated fleet build). Read this file top-to-bottom before touching code.
-Git history in this folder IS the session log — read `git log` for per-batch detail (baseline b2b0d18
-= the old 2026-07-16a build; D1/G1/G2/G3/H1/G4 = the uplift batches; F1/F2 = verify-fleet fixes).
+**TWO-TRACK STATUS (updated 2026-07-21):**
+1. **Shipped game**: build `2026-07-16b`, cache-bust `?v=8` — the six-batch "10x" uplift is IN,
+   verified by a 7-lens fleet + fix rounds (F1, F2). artotty PASS (cohesion 6→8), animotty PASS,
+   verotty PASS, jesse re-gate clean. This build is FROZEN under git tag
+   `build-2026-07-16b-preskin` — it is the rollback point.
+2. **TRAP CASTLE reskin (approved, BUILD NOT STARTED)**: Tim approved re-theming this game
+   in place as the Trap Commander's Infinity-Castle-style shifting castle. **Read
+   `RESKIN-PLAN.md` in this folder IMMEDIATELY AFTER this file** — it holds the vision, every
+   locked decision, the v3 intro storyboard, the falling mechanic, safety rails, build phases,
+   the Higgsfield batch proposal, and the 10x ideas awaiting Tim's pick. The reskin session
+   log below ("SESSION 2026-07-21") says exactly where planning stopped.
+
+Read this file top-to-bottom before touching code. Git history in this folder IS the session
+log — `git log` for per-batch detail (baseline b2b0d18 = old 16a; D1/G1/G2/G3/H1/G4 = uplift
+batches; F1/F2 = verify-fleet fixes).
+
+## SESSION 2026-07-21 (evening) — reskin BUILD R1-R3 (trap door + scenes; NO character work)
+
+Tim's GO: "don't animate characters; start building the trap door and the scenes." Built and
+committed three presentation-only batches (codotty maker, orchestrator-verified after each —
+sim byte-identical, smoke clean both modes, math.js sha256 frozen, every batch):
+
+- **R1 (8bd5c00)** — tiles are wooden trap-door HATCHES (hit-geometry byte-identical, drivers
+  unaffected); safe = hatch swings open + token drops/settles; death = flap breaks downward +
+  accelerating plunge out of frame (no bombs/explosions anywhere); round-end reveal = open
+  hatches over void; playPluck/playHatchOpen/playFall/playFallDistant (zero-param, RG-C5);
+  ALL user-facing bombs→traps copy (internal ids like bombSet/bombCountFor unchanged).
+- **R2 (c440eec)** — fully procedural castle-interior-over-abyss backdrop (tomb PNG no longer
+  drawn); depth-REGIME table keyed only on section index (S0-1 amber / S2-3 indigo / S4+
+  crimson) driving bg/lantern/ember/dust/grade/vignette; castle-shift section beat (parallax
+  shear + lattice bloom + playGroan); torch→lantern; G1 epilepsy law verbatim.
+- **R3 (4355cd6)** — v3 "fall is the opening" intro as DOM overlay (js/intro.js, MazeIntro),
+  ported from the approved mockup, party = medallion tokens (no character art); boss loom =
+  assets/trapcommander.webp 77KB with the screen-blend + radial-mask + dark-veil recipe;
+  typed dialogue, 72bpm heartbeat (startHeartbeat/stopHeartbeat, smooth luminance ramps, no
+  >3Hz); localStorage-gated (mr_seen_intro REPLACES auto-help on first entry, end/skip sets
+  BOTH flags → drivers' single Escape still lands in a playable game; smoke's no-localStorage
+  path untouched); skippable always; reduced-motion static; replay button in help modal.
+
+**Proven live** via qa/reskin-proof.mjs (frames in qa/frames-reskin/): intro beats render,
+Escape-mid-intro → playable game + both flags set, veteran reload clean, hatch board + amber
+regime + TRAPS LEFT live, ZERO console errors.
+
+**Still open before ship** (in order): (1) full verify fleet — artotty/animotty/autisk/jesse/
+verotty/mobile — plus qa frame-baseline re-record (all baselines diff by design now);
+(2) art polish candidates the fleet will likely raise: intro exterior is minimal-flat, board
+backdrop reads dark, R1/R2 dead code (tomb bgImg path, tileSpriteFor/drawTileFace) wants a
+cleanup batch, assets/backdrop-tomb.png deletable; (3) heartbeat headed frame-capture vs the
+3Hz law (reasoned, not yet pixel-measured); (4) themotty naming phase (game still titled MAZE
+RUNNER — original name pending), commander ladder/10x picks STILL awaiting Tim; (5) Higgsfield
+scene upgrades remain optional/credit-gated (build is fully procedural today); (6) ship prep:
+BUILD bump + ?v=9 + snapshot tag + this file's full rewrite.
+
+## SESSION 2026-07-21 — reskin planning (what was done, learnings, what's next)
+
+### Done (no game code touched; all planning artifacts)
+- **Research**: Infinity Castle visual dossier + 25 reference images →
+  `art-ref/infinity-castle/REFERENCE.md` (visual DNA, ufotable production notes, an
+  open-source Three.js recreation worth studying, image index, IP safety lines).
+- **Inputs analyzed**: `input/style*.jpg` (SF2 arcade presentation refs), `input/trapcommander.png`
+  (the boss render), `../input/vending/NOT  FINAL MKOMBAT/` (~56 fighter renders on green
+  screen, full-body + PFP each), swoobz-player staging `/ds` (design-system registry = the
+  chrome), `beta.swoobz.com/season` (Season 0, boss Ronin Zero — he stays OUT of this game;
+  Trap Commander is the NEW antagonist this game introduces).
+- **Decisions locked with Tim** (full list in RESKIN-PLAN.md): treatment A (arcade layout +
+  full-res keyed 3D characters — preview artifact
+  claude.ai/code/artifact/415e10d1-f7d9-4230-bece-d27477f63808), reskin IN PLACE, 4 playable
+  fighters + NPCs from the rest, Higgsfield small batch approved in principle (per-item GO
+  still needed).
+- **Intro mockup iterated to v3 with Tim** (three rounds of his notes: v1 reveal-outside →
+  v2 enter-first + boss dialogue → v3 THE FALL IS THE OPENING). Live artifact:
+  claude.ai/code/artifact/5bf1c8f8-e0f4-4278-94b6-5e46a72797db · local:
+  `art-ref/treatment-preview/intro-mockup.html` (+ treatment-pick.html, the A/B/C page).
+  v3 beats: approach → pluck, trapline glows underfoot → floor DROPS them → falling shaft →
+  LAND in first layer → boss types his intro ("TRAP COMMANDER · First of the Commanders")
+  on a 72bpm heartbeat loom → hatch-floor board. Verified frame-by-frame via
+  `qa/intro-mock-verify.mjs` (puppeteer beat-capture; screenshots land in the session
+  scratchpad `preview/`).
+- **Falling mechanic locked** (replaces bombs): safe pick = drop + LAND next room; trap =
+  fall out of frame, heartbeat stops. Same math, same rows.
+- **10x ideas pitched, AWAITING TIM'S PICK** — castle shuffle, boss-as-HUD, commander
+  ladder/collection, one-verb-fall + supporting list. Condensed in RESKIN-PLAN.md bottom
+  section. DO NOT start the visual build until Tim picks.
+
+### Learnings (trust these; they cost iteration)
+- **Mockup-first is Tim's approval loop**: he asked for a visual preview before approving
+  credits, then refined via three note rounds. Pattern that worked: `preview/template.html`
+  (placeholders) → node one-liner injects data-URI assets → publish Artifact + copy to
+  `art-ref/treatment-preview/` + `cmd //c start` to auto-open (he could not find the artifact
+  link the first time — always open it locally for him too).
+- **Roster keying recipe**: green-screen renders key clean with ffmpeg
+  `colorkey=0x00FF00:0.28:0.08,despill=type=green:mix=0.6:expand=0.3`. The trapcommander.png
+  has a DARK bg (not green): for loom effects use `mix-blend-mode:screen` + a radial
+  CSS mask feather + a dark veil layer under him, and pulse `brightness()` — without the mask
+  his rectangular frame shows; without the dark veil he washes out.
+- **Mockup CSS gotcha**: the stage uses `.stage *{position:absolute}` — any flex/grid
+  component inside (dialogue box) needs an explicit `position:static` override for its
+  children or the layout silently collapses.
+- **Copy register applies even in mockups**: em-dash in the boss nameplate was a violation;
+  use `·` (middot). No lip-sync in any generated clip, ever — dialogue lives in a typed text
+  box, the body acts (this also gives every future commander a reusable intro template).
+- **Reference stills are contaminated**: `ic-env-motionbgs.jpg` has a falling Tanjiro figure
+  in the left third — any internal comp must crop `x>1700` (source 3840w). All art-ref images
+  are copyrighted mood reference ONLY, never ship, never a generation style target.
+- **Heartbeat/epilepsy rail**: dread pulse at ~72bpm (1.2Hz) luminance ramps only; the >3Hz
+  ban from the G1 torch fix applies to every new flash effect.
+- Escalation (boss closer, heartbeat faster per depth) must be TABLE-DRIVEN per section
+  index — same RG-C5 doctrine as TIER_*.
+
+### What to do next, in order
+1. Read `RESKIN-PLAN.md` fully. Then get Tim's pick on the 10x ideas (he asked "how do we
+   make it 10x better", got the pitch, has not chosen). Offer the recorded recommendation:
+   boss-as-HUD + commander ladder are the movers; castle shuffle is the juice; one-verb-fall
+   is discipline. A cheap browser mockup of shuffle + boss-reactivity was offered.
+2. Higgsfield batch: write the exact prompts (use `prompt-craft` + `higgsfield-generation`
+   skills; batch list in RESKIN-PLAN.md), show Tim, generate ONLY after per-item GO.
+3. Phase 1 (themotty): theme bible, ORIGINAL game name (never ship "Infinity Castle" — it's
+   ufotable's film title), pick the 4 playable fighters from the roster, commander lore map
+   consistent with /season.
+4. Build phases 2-6 per RESKIN-PLAN.md. In-place edits; after EVERY batch run the
+   verification playbook below (smoke + sim output must stay IDENTICAL — math is
+   byte-frozen, sha256 in "math contract" below). Commit per batch like the uplift did.
+5. Full verify fleet + snapshot + rewrite this HANDOFF when the reskin ships.
+
+**The pre-reskin backlog (tier-2 win force-hook, platform-shell decisions, LOW polish) still
+exists further down this file — it rides along into the reskin rather than blocking it.**
 
 ## What this is
 
