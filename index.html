@@ -155,6 +155,7 @@
         <li><b>Keyboard:</b> on your turn, press a tile's number key 1-5 to pick it (same as tapping).</li>
       </ol>
       <p class="how-foot">Flat <b>96.5% RTP</b>: each safe step pays exactly the odds you beat, so no strategy out-earns another; only your nerve differs. Every shuffle is fixed and hashed <b>before</b> the round (see “verify this maze” after).</p>
+      <button class="how-replay" id="help-replay" type="button">▸ Replay the intro</button>
     </div>
   </div>
 
@@ -171,9 +172,45 @@
     </div>
   </div>
 
+  <!-- ===== TRAP CASTLE intro cinematic (R3) — a full-screen layer above the shell, like the modals.
+       No character art: the party is the game's own medallion tokens. Driven by js/intro.js. ===== -->
+  <div class="intro-overlay" id="intro-overlay" hidden>
+    <div class="intro-stage" id="intro-stage">
+      <!-- beat 1: serene dusk temple exterior (procedural) -->
+      <div class="intro-temple" id="intro-temple">
+        <div class="intro-sky"></div>
+        <div class="intro-sun"></div>
+        <div class="intro-silhouette"></div>
+        <div class="intro-lantern intro-lantern-l"></div>
+        <div class="intro-lantern intro-lantern-r"></div>
+        <div class="intro-ground"></div>
+      </div>
+      <!-- beat 2: the trap outline igniting under the party (amber → rose) -->
+      <div class="intro-trapline" id="intro-trapline"></div>
+      <!-- the party as game medallion tokens (built by intro.js) — never fighter art -->
+      <div class="intro-tokens" id="intro-tokens"></div>
+      <!-- beat 3: the falling shaft -->
+      <div class="intro-shaft" id="intro-shaft"><div class="intro-streaks"></div></div>
+      <!-- beat 4: the abyss they land in -->
+      <div class="intro-abyss" id="intro-abyss"></div>
+      <div class="intro-tokens2" id="intro-tokens2"></div>
+      <!-- beat 5: the boss loom (dark-bg PNG: screen blend + radial mask + dark veil under + brightness pulse) -->
+      <div class="intro-darkveil" id="intro-darkveil"></div>
+      <div class="intro-redveil" id="intro-redveil"></div>
+      <img class="intro-boss" id="intro-boss" src="assets/trapcommander.webp?v=8" alt="The Trap Commander looming">
+      <!-- arcade typed dialogue (no lip-sync — the PNG is static, the text carries the words) -->
+      <div class="intro-dlg" id="intro-dlg">
+        <div class="intro-who" id="intro-who">??? &middot; he knows you are here</div>
+        <div class="intro-line" id="intro-line"><span class="intro-caret"></span></div>
+      </div>
+      <button class="intro-skip" id="intro-skip" type="button">skip ›</button>
+    </div>
+  </div>
+
   <script src="js/rng.js?v=8"></script>
   <script src="js/math.js?v=8"></script>
   <script src="js/audio.js?v=8"></script>
+  <script src="js/intro.js?v=8"></script>
   <script src="js/game.js?v=8"></script>
 </body>
 </html>

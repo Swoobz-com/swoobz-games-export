@@ -3621,6 +3621,15 @@
     $('btn-again').addEventListener('click', function () { $('banner').hidden = true; if (S.mode === 'wta') wtaEnterLobby(); else startRun(); });
     $('btn-help').addEventListener('click', function () { openModal($('help-modal')); });
     $('help-close').addEventListener('click', function () { closeModal($('help-modal')); });
+    // R3: replay the intro cinematic from the how-to modal (close the modal, then play; guarded so a
+    // missing intro layer is a silent no-op). Sets the seen-flags on end so state stays consistent.
+    var helpReplay = $('help-replay');
+    if (helpReplay) helpReplay.addEventListener('click', function () {
+      closeModal($('help-modal'));
+      if (window.MazeIntro && window.MazeIntro.play) window.MazeIntro.play(function () {
+        try { if (window.localStorage) { window.localStorage.setItem('mr_seen_intro', '1'); window.localStorage.setItem('mr_seen_help', '1'); } } catch (e) {}
+      });
+    });
     $('btn-fair').addEventListener('click', openFair);
     $('fair-close').addEventListener('click', function () { closeModal($('fair-modal')); });
     // G4.4 (jesse): 'Seed commit' -> 'Fairness code' now carries a small (i) that reuses the same fair modal
@@ -3650,12 +3659,24 @@
     });
     updateHud();
     updateTimerHud();
-    // G4.5 (jesse): true first load only — auto-open the how-to modal once, then never again.
-    // localStorage-gated so it degrades silently with no localStorage (file://, smoke.mjs stub window).
+    // TRAP-CASTLE (R3): first-entry onboarding. The intro cinematic REPLACES the auto-help modal (it
+    // teaches the core verb — fall/land — better than text). Gated exactly like mr_seen_help: with no
+    // localStorage (file://, smoke.mjs stub window) NOTHING engages, so the smoke path gains zero new
+    // behaviour. When the intro ends OR is skipped it sets BOTH mr_seen_intro AND mr_seen_help, so a
+    // driver's single Escape hits at most one surface (the intro, or — for a profile that already saw
+    // the intro but not help — the help modal). Never both stacked.
     try {
-      if (window.localStorage && !window.localStorage.getItem('mr_seen_help')) {
-        window.localStorage.setItem('mr_seen_help', '1');
-        openModal($('help-modal'));
+      if (window.localStorage) {
+        var seenIntro = !!window.localStorage.getItem('mr_seen_intro');
+        var seenHelp = !!window.localStorage.getItem('mr_seen_help');
+        if (!seenIntro && window.MazeIntro && window.MazeIntro.play) {
+          window.MazeIntro.play(function () {
+            try { window.localStorage.setItem('mr_seen_intro', '1'); window.localStorage.setItem('mr_seen_help', '1'); } catch (e) {}
+          });
+        } else if (!seenHelp) {
+          window.localStorage.setItem('mr_seen_help', '1');
+          openModal($('help-modal'));
+        }
       }
     } catch (e) {}
     try { console.log('Maze Runner ' + BUILD + ' — follow enabled (tap a green ✓ tile to follow)'); } catch (e) {}

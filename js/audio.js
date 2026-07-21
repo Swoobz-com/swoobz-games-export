@@ -77,6 +77,10 @@
   var FALL_DISTANT_MUL = 0.5, FALL_DISTANT_LP = 700, FALL_DISTANT_MS = 340;           // a rival falling, further off
   // castle-shift groan (R2): a low wooden timber creak on a section advance — slow swell, sagging pitch
   var GROAN_HZ = 74, GROAN_HZ2 = 111, GROAN_MS = 620, GROAN_MUL = 0.85, GROAN_LP = 340, GROAN_CREAK_LP = 900;
+  // intro heartbeat (R3): a low lub-dub thump at 72bpm (1.2Hz cycle) under the boss dialogue. Scheduled
+  // on setTimeout like the ambient crackle; FIXED amplitude (RG-C5), gated by the sound toggle.
+  var HEART_HZ = 58, HEART_LP = 220, HEART_THUMP_MS = 110, HEART_MUL = 0.7;
+  var HEART_INTERVAL_MS = 833, HEART_DUB_S = 0.17;   // 60000/72 ≈ 833ms per beat; dub 170ms after the lub
 
   // ---- ambient bed + torch-crackle scheduler (quietest layer) ------------
   var NOISE_BUF_SEC = 1;                            // scratch white-noise buffer (short bursts)
@@ -627,10 +631,55 @@
     ambientNodes = null;
   }
 
+  // ============================ INTRO HEARTBEAT (R3) =======================
+  // A low lub-dub thump repeating at 72bpm under the boss dialogue. Same self-rescheduling setTimeout
+  // pattern as the ambient crackle: startHeartbeat bails BEFORE arming any timer when audio is disabled,
+  // and the scheduler only re-arms while heartOn — so it is never a stray timer (a stopped/muted intro
+  // leaves nothing running). FIXED amplitude, module-const timings (RG-C5). Oscillator-only (no buffers).
+  var heartOn = false, heartTimer = null;
+  function heartThump(delayS, mul) {
+    var c = ac();
+    if (!c) return;
+    var t0 = c.currentTime + delayS, dur = HEART_THUMP_MS / 1000;
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(HEART_HZ, t0);
+    osc.frequency.exponentialRampToValueAtTime(HEART_HZ * 0.6, t0 + dur);   // pitch drops as the thump decays
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(MASTER * HEART_MUL * mul, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    var lp = filter('lowpass', HEART_LP, 0.8);
+    osc.connect(g);
+    if (lp) { g.connect(lp); lp.connect(c.destination); } else g.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  function playHeartbeat() { heartThump(0, 1); heartThump(HEART_DUB_S, 0.6); }   // lub (full) + dub (softer)
+  function scheduleHeart() {
+    if (!heartOn) return;
+    heartTimer = setTimeout(function () {
+      heartTimer = null;
+      if (!heartOn) return;
+      playHeartbeat();
+      scheduleHeart();
+    }, HEART_INTERVAL_MS);
+  }
+  function startHeartbeat() {
+    if (heartOn) return;                         // idempotent
+    var c = ac();
+    if (!c) return;                              // disabled / headless → no-op, arms NO timer
+    heartOn = true;
+    playHeartbeat();
+    scheduleHeart();
+  }
+  function stopHeartbeat() {
+    heartOn = false;
+    if (heartTimer != null) { try { clearTimeout(heartTimer); } catch (e) {} heartTimer = null; }
+  }
+
   // ============================ TOGGLE ====================================
   function setEnabled(on) {
     enabled = !!on;
-    if (!enabled) stopAmbient();                 // muting kills the bed too
+    if (!enabled) { stopAmbient(); stopHeartbeat(); }   // muting kills the bed + the heartbeat too
   }
   function isEnabled() { return enabled; }
 
@@ -646,6 +695,8 @@
     playPluck: playPluck, playHatchOpen: playHatchOpen,
     playFall: playFall, playFallDistant: playFallDistant,
     playGroan: playGroan,   // R2: low wooden castle-shift groan on a section advance
+    // R3 intro heartbeat (72bpm lub-dub; start/stop like the ambient bed)
+    startHeartbeat: startHeartbeat, stopHeartbeat: stopHeartbeat,
     // ambient bed
     startAmbient: startAmbient, stopAmbient: stopAmbient,
     // toggle

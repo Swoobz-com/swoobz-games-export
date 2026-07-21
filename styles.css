@@ -533,3 +533,132 @@ body {
 
 /* ---------- F1 (mobile LOW): suppress the 300ms tap delay / double-tap zoom on all tap controls ---------- */
 .action-btn, .chip, .stake-chip, .mode-btn, .step-btn, .icon-btn { touch-action: manipulation; }
+
+/* ===================================================================================
+   TRAP CASTLE intro cinematic (R3) — a full-screen layer above the shell + modals.
+   No character art: the party is the game's own medallion tokens (coloured discs).
+   Explicit per-layer positioning (NOT a `.intro-stage *{position:absolute}` blanket),
+   so the flex dialogue box never silently collapses (documented mockup gotcha).
+   Epilepsy: the 72bpm heartbeat is a SMOOTH luminance ramp (1.2Hz cycle, two gentle
+   lub-dub peaks, ~2.4Hz max component), never a hard white strobe, no >3Hz anywhere.
+   =================================================================================== */
+.intro-overlay { position: fixed; inset: 0; z-index: 60; background: #05070c; overflow: hidden; }
+.intro-stage { position: absolute; inset: 0; overflow: hidden; }
+
+/* --- beat 1: serene dusk temple exterior (procedural) --- */
+.intro-temple { position: absolute; inset: 0; }
+.intro-sky { position: absolute; inset: 0;
+  background: linear-gradient(180deg, #241a33 0%, #4a3355 34%, #9b5f3c 68%, #c98a4a 84%, #7a4d2c 100%); }
+.intro-sun { position: absolute; left: 50%; bottom: 26%; width: 16%; aspect-ratio: 1; transform: translateX(-50%);
+  border-radius: 50%; background: radial-gradient(circle, rgba(255,224,160,0.95), rgba(255,180,110,0.35) 55%, rgba(255,150,80,0) 72%); }
+.intro-silhouette { position: absolute; left: 18%; right: 18%; bottom: 20%; height: 40%; background: #0c0a12;
+  clip-path: polygon(50% 0, 90% 24%, 100% 24%, 100% 100%, 0 100%, 0 24%, 10% 24%); }
+.intro-silhouette::after { content: ''; position: absolute; left: 42%; right: 42%; bottom: 0; top: 42%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,176,88,0.55), rgba(255,140,60,0.12) 70%, transparent 100%); }
+.intro-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 20%;
+  background: linear-gradient(180deg, #1a120b, #0a0705); }
+.intro-lantern { position: absolute; width: 3.2%; aspect-ratio: 1; border-radius: 40%; top: 40%;
+  background: radial-gradient(circle, rgba(255,196,120,1), rgba(255,150,70,0.3) 60%, transparent 75%);
+  filter: blur(1px); animation: introLant 2.2s ease-in-out infinite alternate; }
+.intro-lantern-l { left: 24%; } .intro-lantern-r { right: 24%; }
+@keyframes introLant { from { opacity: 0.7; } to { opacity: 1; } }
+
+/* --- beat 2: the trap outline igniting under the party --- */
+.intro-trapline { position: absolute; left: 37%; width: 26%; bottom: 19.5%; height: 3.4%; opacity: 0;
+  border: 3px solid #ffca6a; border-radius: 5px; box-shadow: 0 0 18px rgba(255,196,106,0.7), inset 0 0 12px rgba(255,196,106,0.5); }
+
+/* --- the party as game medallion tokens (built by intro.js) --- */
+.intro-tokens, .intro-tokens2 { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%);
+  display: flex; gap: 10px; }
+.intro-tokens2 { opacity: 0; }
+.intro-token { display: block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); }
+
+/* --- beat 3: the falling shaft (regime-banded: amber to indigo to crimson down the depth) --- */
+.intro-shaft { position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(180deg, #1a1206 0%, #12142a 44%, #1e0a0e 100%); }
+.intro-shaft .intro-streaks { position: absolute; inset: -20% 0; background:
+  repeating-linear-gradient(180deg, rgba(255,196,120,0.12) 0 2px, transparent 2px 26px); }
+
+/* --- beat 4: the abyss they land in (glow core below) --- */
+.intro-abyss { position: absolute; inset: 0; opacity: 0;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 118%, rgba(255,120,80,0.5), rgba(120,60,90,0.16) 55%, transparent 78%),
+    linear-gradient(180deg, #0a0812, #14090c); }
+
+/* --- beat 5: the boss loom (dark-bg PNG recipe, verbatim from HANDOFF learnings) --- */
+.intro-darkveil { position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 40%, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.45) 60%, rgba(0,0,0,0.15) 100%); }
+.intro-redveil { position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse at 50% 30%, transparent 45%, rgba(140,20,30,0.55) 100%); }
+.intro-boss { position: absolute; left: 50%; top: 4%; width: 46%; transform: translateX(-50%);
+  opacity: 0; mix-blend-mode: screen; filter: brightness(0.5);
+  -webkit-mask-image: radial-gradient(ellipse 46% 46% at 50% 44%, #000 52%, transparent 76%);
+  mask-image: radial-gradient(ellipse 46% 46% at 50% 44%, #000 52%, transparent 76%); }
+
+/* --- arcade typed dialogue box (no lip-sync: the text carries the words) --- */
+.intro-dlg { position: absolute; left: 6%; right: 6%; bottom: 7%; opacity: 0;
+  background: linear-gradient(180deg, rgba(18,13,7,0.94), rgba(9,6,4,0.94));
+  border: 2px solid #8a6a34; border-radius: 6px; padding: 14px 18px; box-shadow: 0 18px 60px rgba(0,0,0,0.6); }
+.intro-who { font: 700 12px var(--mono); letter-spacing: 0.06em; color: #ffca6a; margin-bottom: 8px; }
+.intro-line { font: 600 clamp(15px, 2.6vw, 22px)/1.4 var(--sans); color: #f2e6d2; min-height: 1.4em; }
+.intro-caret { display: inline-block; width: 0.5em; height: 1.05em; margin-left: 2px; vertical-align: -0.15em;
+  background: #ffca6a; animation: introCaret 0.7s steps(1) infinite; }
+@keyframes introCaret { 50% { opacity: 0; } }
+
+.intro-skip { position: absolute; top: 14px; right: 14px; z-index: 2;
+  background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.22); border-radius: 8px;
+  color: #cbd4e0; font: 600 12px var(--sans); padding: 6px 12px; cursor: pointer; }
+.intro-skip:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+
+/* ---- the sequence (only while .play) ---- */
+.intro-overlay.play .intro-temple { animation: introTempleOut 0.7s ease 6.4s both; }
+@keyframes introTempleOut { to { opacity: 0; } }
+.intro-overlay.play .intro-trapline { animation: introTl 1.6s ease-in 3s both; }
+@keyframes introTl { 0% { opacity: 0; } 28% { opacity: 1; } 55% { opacity: 0.6; border-color: #ffca6a; }
+  78% { opacity: 1; border-color: #ff8a6a; box-shadow: 0 0 22px rgba(255,120,90,0.8), inset 0 0 14px rgba(255,120,90,0.6); } 100% { opacity: 0; } }
+.intro-overlay.play .intro-tokens { animation: introDrop 1.3s cubic-bezier(0.3,0.2,0.7,0.8) 4.2s both; }
+@keyframes introDrop { 0% { transform: translateX(-50%) translateY(0); opacity: 1; }
+  100% { transform: translateX(-50%) translateY(220%); opacity: 0; } }
+.intro-overlay.play .intro-shaft { animation: introShaft 2.6s linear 4.7s both; }
+@keyframes introShaft { 0% { opacity: 0; } 15% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+.intro-overlay.play .intro-shaft .intro-streaks { animation: introRush 0.5s linear 4.7s 6; }
+@keyframes introRush { from { transform: translateY(0); } to { transform: translateY(26px); } }
+.intro-overlay.play .intro-abyss { animation: introAbyss 1.6s ease-out 7s both; }
+@keyframes introAbyss { from { opacity: 0; transform: scale(1.1); } to { opacity: 1; transform: scale(1); } }
+.intro-overlay.play .intro-tokens2 { animation: introLand 0.8s cubic-bezier(0.3,0.9,0.4,1.15) 7.3s both; }
+@keyframes introLand { 0% { opacity: 0; transform: translateX(-50%) translateY(-90%); }
+  55% { opacity: 1; transform: translateX(-50%) translateY(6%); }
+  78% { transform: translateX(-50%) translateY(-3%); } 100% { transform: translateX(-50%) translateY(0); } }
+.intro-overlay.play .intro-darkveil { animation: introDv 1.4s ease 8.4s both; }
+@keyframes introDv { to { opacity: 1; } }
+.intro-overlay.play .intro-boss { animation: introBossIn 1.4s ease-out 8.4s both, introBeat 0.833s ease-in-out 9.6s infinite; }
+@keyframes introBossIn { from { opacity: 0; transform: translateX(-50%) scale(0.94); } to { opacity: 0.92; transform: translateX(-50%) scale(1); } }
+@keyframes introBeat { 0% { filter: brightness(0.5); } 12% { filter: brightness(1.15); } 26% { filter: brightness(0.62); }
+  38% { filter: brightness(1.02); } 60% { filter: brightness(0.5); } 100% { filter: brightness(0.5); } }
+.intro-overlay.play .intro-redveil { animation: introVeilIn 1.4s ease 8.4s both, introVeilBeat 0.833s ease-in-out 9.6s infinite; }
+@keyframes introVeilIn { to { opacity: 0.78; } }
+@keyframes introVeilBeat { 0% { opacity: 0.5; } 12% { opacity: 0.9; } 26% { opacity: 0.56; } 38% { opacity: 0.78; } 60% { opacity: 0.5; } 100% { opacity: 0.5; } }
+.intro-overlay.play .intro-dlg { animation: introDlgIn 0.6s ease 9s both; }
+@keyframes introDlgIn { from { opacity: 0; transform: translateY(8%); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---- prefers-reduced-motion: static final frame, full dialogue, no pulse/plunge (class set by intro.js) ---- */
+.intro-overlay.play.reduced * { animation: none !important; }
+.intro-overlay.play.reduced .intro-temple,
+.intro-overlay.play.reduced .intro-trapline,
+.intro-overlay.play.reduced .intro-tokens,
+.intro-overlay.play.reduced .intro-shaft { opacity: 0; }
+.intro-overlay.play.reduced .intro-abyss,
+.intro-overlay.play.reduced .intro-tokens2,
+.intro-overlay.play.reduced .intro-darkveil,
+.intro-overlay.play.reduced .intro-dlg { opacity: 1; }
+.intro-overlay.play.reduced .intro-tokens2 { transform: translateX(-50%) translateY(0); }
+.intro-overlay.play.reduced .intro-redveil { opacity: 0.55; }
+.intro-overlay.play.reduced .intro-boss { opacity: 0.92; filter: brightness(0.85); }
+
+/* natural-end fade (a SKIP is instant, no fade) */
+.intro-overlay.intro-done { opacity: 0; transition: opacity 300ms ease; }
+
+/* the help-modal 'replay intro' affordance */
+.how-replay { margin-top: 14px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.4);
+  color: var(--cyan); font: 600 13px var(--sans); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+.how-replay:hover { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.6); }
