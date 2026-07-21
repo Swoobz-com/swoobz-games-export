@@ -28,7 +28,8 @@
   };
   var TYPE_MS = 34;                     // per-character typing cadence (module-const)
   var FADE_MS = 300;                    // natural-end fade (a SKIP is instant, no fade)
-  var INTRO_CLICK_GRACE_MS = 900;       // R5: bg-clicks only SKIP after this — kills the accidental click-on-load skip
+  // R6: background clicks NEVER skip (the 900ms grace still ate the intro for anyone who clicks
+  // around on load). Only Escape and the visible skip button skip.
 
   var LINES = [
     'So. New blood drops in.',
@@ -40,7 +41,7 @@
   var active = false;
   var doneCb = null;
   var playStart = 0;
-  var onKey = null, onClick = null, onSkip = null;
+  var onKey = null, onSkip = null;
 
   function $(id) { return document.getElementById(id); }
   function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
@@ -93,7 +94,6 @@
     audio('stopHeartbeat');
     if (onKey) { try { window.removeEventListener('keydown', onKey, true); } catch (e) {} onKey = null; }
     var overlay = $('intro-overlay');
-    if (onClick && overlay) { try { overlay.removeEventListener('click', onClick); } catch (e) {} onClick = null; }
     var skipBtn = $('intro-skip');
     if (onSkip && skipBtn) { try { skipBtn.removeEventListener('click', onSkip); } catch (e) {} onSkip = null; }
     var cb = doneCb; doneCb = null;
@@ -117,14 +117,12 @@
     var reduced = false;
     try { reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-    // Escape ALWAYS skips (drivers depend on it); the skip BUTTON always skips; a stray background
-    // click only skips after INTRO_CLICK_GRACE_MS (R5 — this is why the click-on-load ate the intro).
+    // Escape ALWAYS skips (drivers depend on it); the skip BUTTON always skips. Background clicks
+    // never skip (R6 — every grace window still ate the intro for click-happy loads).
     onKey = function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); finish(true); } };
     window.addEventListener('keydown', onKey, true);
     onSkip = function (ev) { if (ev) ev.stopPropagation(); finish(true); };
     var skipBtn = $('intro-skip'); if (skipBtn) skipBtn.addEventListener('click', onSkip);
-    onClick = function () { if (Date.now() - playStart >= INTRO_CLICK_GRACE_MS) finish(true); };
-    overlay.addEventListener('click', onClick);
 
     overlay.hidden = false;
     // force reflow so the .play transition/animations start cleanly from the initial state

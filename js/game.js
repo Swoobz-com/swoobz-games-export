@@ -15,8 +15,9 @@
 
   var M = window.MazeMath, A = window.MazeAudio, R = window.MazeRng;
   var BUILD = 'build 2026-07-16b';   // bump on ship — printed to console so a stale cache is obvious
-  // R5: re-versioned so every existing profile gets the FINISHED intro exactly once more (was mr_seen_intro).
-  var MR_SEEN_INTRO = 'mr_seen_intro2';
+  // R6: re-versioned again — R5's click-grace still let a background click eat the intro AND set the
+  // seen flag, so profiles bitten by it replay the finished intro exactly once more.
+  var MR_SEEN_INTRO = 'mr_seen_intro3';
 
   // ---- tuning constants (module-const; RG-C5: never derived from game value) ----
   var TURN_MS = 6000;       // your decision window
