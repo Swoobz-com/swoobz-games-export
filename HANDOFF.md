@@ -97,6 +97,16 @@ screen; real difficulty (traps-per-row modes) means UNFREEZING math.js + per-mod
 retune + full RTP re-verify (the fairness modal already has a fair-diff row). Decision offered
 (real modes / skip / WTA-field-size mapping), no answer yet — do NOT ship a fake selector.
 
+**R11 (a31324c, tag r11-difficulty-verified)** — REAL DIFFICULTY MODES, Tim's GO ("go"): the
+one authorized math.js unfreeze. bombCountFor difficulty ramps (easy 1/.25/.20 · normal ==
+legacy verbatim · hard 2/.60/.50, coerce→normal); entry selector in the reserved slot + rail
+mode label + fairness diff row + mr_difficulty persistence; RTP 96.5% PROVEN per mode (10M/
+mode battery, all cells [96.3,96.7], win% easy>normal>hard; legacy 1M rows byte-identical =
+NORMAL is bit-identical to the shipped game). **verotty 4-axis PASS, 0 findings** (grid
+recompute 288 cells 0 mismatches, money-path floors intact, difficulty snapshotted at round
+start, RG-C5 clean). math.js RE-FROZEN at sha256
+c2ded1417ef1a2bf05b10e618b3647cecdb4cc660fafe689cac7eeb22bcca235.
+
 **Still open before ship** (in order): (1) full verify fleet — artotty/animotty/autisk/jesse/
 verotty/mobile — plus qa frame-baseline re-record (all baselines diff by design now);
 (2) art polish candidates the fleet will likely raise: intro exterior is minimal-flat, board
