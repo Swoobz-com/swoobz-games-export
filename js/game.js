@@ -71,8 +71,8 @@
   //      mirrors the WIN_TIER_* / TIER_* pattern — fixed per-band 'r,g,b' lookups, arithmetic only to INDEX).
   //      Bands: sections 0-1 warm AMBER (cozy upper castle) · 2-3 cold INDIGO · 4+ deep CRIMSON (the abyss). ----
   var REGIME_INDIGO = 2, REGIME_CRIMSON = 4;                       // band thresholds (== WIN_TIER_DEEP/FULL cadence)
-  var REGIME_BG_TOP   = ['14,10,6',   '8,10,20',   '16,6,8'];      // structural interior top (darkest)
-  var REGIME_BG_MID   = ['30,20,10',  '16,20,40',  '34,10,14'];    // mid-wall wash
+  var REGIME_BG_TOP   = ['24,17,10',  '14,18,34',  '28,13,15'];    // structural interior top (raised so it never reads black)
+  var REGIME_BG_MID   = ['60,44,26',  '36,46,78',  '66,28,32'];    // mid-wall wash — LIT so the castle interior reads at a glance (R4)
   var REGIME_CORE     = ['255,168,80','120,150,255','255,90,80'];  // abyss glow-core far below (warm gold / indigo / crimson)
   var REGIME_LANTERN  = ['255,176,88','150,180,255','255,120,96']; // lattice-window / lantern light
   var REGIME_EMBER    = ['255,150,70','150,190,255','255,110,80']; // rising motes
@@ -1206,7 +1206,7 @@
     var vk = VW + 'x' + VH + '|' + dq.toFixed(2) + '|' + regime;
     if (vk !== _vigKey || !_vigGrad) {
       _vigGrad = ctx.createRadialGradient(VW / 2, VH * 0.5, VH * 0.30, VW / 2, VH * 0.5, VH * 0.95);
-      _vigGrad.addColorStop(0, 'transparent'); _vigGrad.addColorStop(1, 'rgba(' + REGIME_VIGNETTE[regime] + ',' + (0.44 + 0.22 * dq).toFixed(3) + ')');
+      _vigGrad.addColorStop(0, 'transparent'); _vigGrad.addColorStop(1, 'rgba(' + REGIME_VIGNETTE[regime] + ',' + (0.36 + 0.20 * dq).toFixed(3) + ')');
       _vigKey = vk;
     }
     ctx.fillStyle = _vigGrad; ctx.fillRect(0, 0, VW, VH);
@@ -1232,8 +1232,8 @@
     var g = ctx.createLinearGradient(0, 0, 0, VH);
     g.addColorStop(0, 'rgba(' + REGIME_BG_TOP[regime] + ',1)');
     g.addColorStop(0.42, 'rgba(' + REGIME_BG_MID[regime] + ',1)');
-    g.addColorStop(0.80, 'rgba(' + REGIME_CORE[regime] + ',0.16)');   // the abyss glow-core warms up toward the base
-    g.addColorStop(1, 'rgba(' + REGIME_CORE[regime] + ',0.42)');
+    g.addColorStop(0.80, 'rgba(' + REGIME_CORE[regime] + ',0.24)');   // the abyss glow-core warms up toward the base
+    g.addColorStop(1, 'rgba(' + REGIME_CORE[regime] + ',0.54)');
     _castleGrad = g; _castleKey = k; return g;
   }
   function drawCastleBackdrop(depthT, regime) {
@@ -1245,8 +1245,8 @@
     var bloom = reduceMotion ? 1 : (1 + 0.6 * (S.torchPulse / TORCH_PULSE_MS));
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     var cg = ctx.createRadialGradient(VW * 0.5, VH * 1.06, 0, VW * 0.5, VH * 1.06, VH * 0.72);
-    cg.addColorStop(0, 'rgba(' + core + ',' + (0.5 * bloom).toFixed(3) + ')');
-    cg.addColorStop(0.5, 'rgba(' + core + ',' + (0.16 * bloom).toFixed(3) + ')');
+    cg.addColorStop(0, 'rgba(' + core + ',' + (0.66 * bloom).toFixed(3) + ')');
+    cg.addColorStop(0.5, 'rgba(' + core + ',' + (0.24 * bloom).toFixed(3) + ')');
     cg.addColorStop(1, 'rgba(' + core + ',0)');
     ctx.fillStyle = cg; ctx.fillRect(0, 0, VW, VH);
     ctx.restore();
@@ -1256,9 +1256,9 @@
     for (var f = 0; f < 4; f++) {
       var fy = VH * (0.60 + f * 0.11) - par * (0.4 + f * 0.2);
       var inset = VW * (0.06 + f * 0.07);
-      ctx.fillStyle = 'rgba(' + REGIME_BG_TOP[regime] + ',' + (0.5 - f * 0.09).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(' + REGIME_BG_TOP[regime] + ',' + (0.62 - f * 0.09).toFixed(3) + ')';
       ctx.fillRect(inset + sx * (0.3 + f * 0.2), fy, VW - inset * 2, VH * 0.10);
-      ctx.strokeStyle = 'rgba(' + lant + ',' + (0.05 + 0.02 * f).toFixed(3) + ')';   // a hair of lantern rim on each ledge
+      ctx.strokeStyle = 'rgba(' + lant + ',' + (0.11 + 0.03 * f).toFixed(3) + ')';   // a lantern rim on each receding ledge
       ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(inset + sx, fy); ctx.lineTo(VW - inset, fy); ctx.stroke();
     }
     ctx.restore();
@@ -1267,29 +1267,30 @@
     var beamXs = [VW * 0.14, VW * 0.40, VW * 0.60, VW * 0.86];
     for (var b = 0; b < beamXs.length; b++) {
       var bx = beamXs[b] + sx * (b % 2 === 0 ? 1 : 0.6);
-      ctx.fillStyle = 'rgba(' + REGIME_BG_TOP[regime] + ',0.72)';
+      ctx.fillStyle = 'rgba(' + REGIME_BG_TOP[regime] + ',0.9)';   // solid dark pillar reads against the lit wall
       ctx.fillRect(bx - 9, 0, 18, VH);
-      ctx.strokeStyle = 'rgba(' + lant + ',0.05)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(bx - 9, 0); ctx.lineTo(bx - 9, VH); ctx.stroke();   // lit inner edge
-      ctx.strokeStyle = 'rgba(0,0,0,0.34)';
+      ctx.strokeStyle = 'rgba(' + lant + ',0.18)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx - 8, 0); ctx.lineTo(bx - 8, VH); ctx.stroke();   // lantern-lit inner edge
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(bx + 9, 0); ctx.lineTo(bx + 9, VH); ctx.stroke();   // shadowed outer edge
     }
     ctx.restore();
     // round LATTICE MOON-WINDOWS glowing in the mid distance (paper-screen glow + a cross lattice).
     // Breathe on the lantern flicker (<3Hz, G1 law) and bloom on the castle-shift (one-shot, ≤1.5Hz ramp).
-    var flick = reduceMotion ? 0.85 : flicker(nowTs / 1000, 1.3);
-    drawLatticeWindow(VW * 0.26 + sx * 0.5, VH * 0.30, VH * 0.12, lant, flick * bloom);
-    drawLatticeWindow(VW * 0.74 - sx * 0.5, VH * 0.24, VH * 0.10, lant, flick * bloom * 0.9);
+    var flick = reduceMotion ? 0.9 : flicker(nowTs / 1000, 1.3);
+    drawLatticeWindow(VW * 0.22 + sx * 0.5, VH * 0.30, VH * 0.13, lant, flick * bloom);
+    drawLatticeWindow(VW * 0.78 - sx * 0.5, VH * 0.23, VH * 0.11, lant, flick * bloom * 0.92);
+    drawLatticeWindow(VW * 0.50, VH * 0.16, VH * 0.09, lant, flick * bloom * 0.8);   // a third moon-window high centre
   }
   function drawLatticeWindow(cx, cy, r, rgb, intensity) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, 'rgba(' + rgb + ',' + (0.34 * intensity).toFixed(3) + ')');
-    g.addColorStop(0.6, 'rgba(' + rgb + ',' + (0.12 * intensity).toFixed(3) + ')');
+    g.addColorStop(0, 'rgba(' + rgb + ',' + (0.52 * intensity).toFixed(3) + ')');
+    g.addColorStop(0.6, 'rgba(' + rgb + ',' + (0.20 * intensity).toFixed(3) + ')');
     g.addColorStop(1, 'rgba(' + rgb + ',0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     // paper-screen lattice: a ring + a cross of muntins
-    ctx.globalAlpha = 0.16 * intensity;
+    ctx.globalAlpha = 0.26 * intensity;
     ctx.strokeStyle = 'rgba(' + rgb + ',1)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx - r * 0.72, cy); ctx.lineTo(cx + r * 0.72, cy);
@@ -1382,9 +1383,9 @@
     if (!reduceMotion) {
       var coreC = REGIME_CORE[activeRegime()];
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      var bgg = ctx.createLinearGradient(0, top + bandH, 0, top + bandH + 28);
-      bgg.addColorStop(0, 'rgba(' + coreC + ',0.16)'); bgg.addColorStop(1, 'rgba(' + coreC + ',0)');
-      ctx.fillStyle = bgg; ctx.fillRect(x0, top + bandH, x1 - x0, 28);
+      var bgg = ctx.createLinearGradient(0, top + bandH, 0, top + bandH + 34);
+      bgg.addColorStop(0, 'rgba(' + coreC + ',0.30)'); bgg.addColorStop(1, 'rgba(' + coreC + ',0)');
+      ctx.fillStyle = bgg; ctx.fillRect(x0, top + bandH, x1 - x0, 34);
       ctx.restore();
     }
     // deepen the inter-tile gutter shadow (drawn behind the opaque tile faces → shows only in the gaps).
@@ -2007,10 +2008,14 @@
   }
   // a CLOSED wooden hatch face (planks + grain + hinges); `active` adds the slow amber seam-glow.
   function drawHatchWood(x, y, w, h, dim, seed, active) {
+    // R4: the ACTIVE row is lit brighter timber (the room the player acts in); past/locked rows stay dim
+    // for hierarchy. Same warm-timber material, higher value + plank/lip contrast when active.
+    var wood = active ? [126,90,54, 100,70,40, 72,48,26] : [96,66,38, 74,49,27, 52,33,18];
+    var lipA = active ? 0.34 : 0.2;                       // lit lower-lip of each plank seam
     var g = ctx.createLinearGradient(x, y, x, y + h);    // warm timber, darker toward the base
-    g.addColorStop(0, 'rgba(96,66,38,' + dim.toFixed(3) + ')');
-    g.addColorStop(0.5, 'rgba(74,49,27,' + dim.toFixed(3) + ')');
-    g.addColorStop(1, 'rgba(52,33,18,' + dim.toFixed(3) + ')');
+    g.addColorStop(0, 'rgba(' + wood[0] + ',' + wood[1] + ',' + wood[2] + ',' + dim.toFixed(3) + ')');
+    g.addColorStop(0.5, 'rgba(' + wood[3] + ',' + wood[4] + ',' + wood[5] + ',' + dim.toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(' + wood[6] + ',' + wood[7] + ',' + wood[8] + ',' + dim.toFixed(3) + ')');
     ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
     var simple = dim < 0.7;                               // LOD: receding past/locked rows draw cheaper
     var pn = simple ? 2 : HATCH_PLANKS, ph = h / pn;
@@ -2018,7 +2023,7 @@
       var sy = y + p * ph;
       ctx.strokeStyle = 'rgba(20,12,5,' + (0.55 * dim).toFixed(3) + ')'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x + w, sy); ctx.stroke();
-      ctx.strokeStyle = 'rgba(150,110,66,' + (0.2 * dim).toFixed(3) + ')'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(176,130,80,' + (lipA * dim).toFixed(3) + ')'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, sy + 1.4); ctx.lineTo(x + w, sy + 1.4); ctx.stroke();
     }
     if (!simple) {
@@ -3064,7 +3069,7 @@
       var cashX = M.displayMultBps((you() ? you().rawMult : 1) * pio) / M.ONE_X_BPS;
       $('mult-next').textContent = 'pioneer → ' + cashX.toFixed(2) + 'x  ·  ' + bombs + '/' + fresh + ' traps left';
     } else if (S.phase === 'idle') {
-      $('mult-next').textContent = 'climbs each panel you pioneer';
+      $('mult-next').textContent = 'rises each hatch you pioneer';
       var fe0 = $('mult-fill'); if (fe0 && fe0.style) fe0.style.width = '0%';   // H1.2: reset the ember charge at rest
     } else { $('mult-next').textContent = ''; }
 
@@ -3679,7 +3684,7 @@
         }
       }
     } catch (e) {}
-    try { console.log('Maze Runner ' + BUILD + ' — follow enabled (tap a green ✓ tile to follow)'); } catch (e) {}
+    try { console.log('Trap Castle ' + BUILD + ' — follow enabled (tap a green ✓ tile to follow)'); } catch (e) {}
     requestAnimationFrame(frame);
   }
 
