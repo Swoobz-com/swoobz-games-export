@@ -70,6 +70,13 @@ moon-window breathes ≤1.5Hz, 11s castle-shift, boss webp dark loom). Confirm �
 intro → round auto-starts via the literal #btn-action handler. Escape on entry = idle game, NO
 auto-start — the single-Escape driver contract holds (capture-start.mjs passed UNMODIFIED);
 entry inert on smoke's no-localStorage path. Proof driver qa/r7-proof.mjs + frames-r7/.
+**R8 (42df3b9)** — entry screen restyled to the swoobz-player /ds tokens in the
+beta.swoobz.com/season REGISTER (Tim's ask; Ronin Zero + 斬 stay OUT — register only): ink
+#07080C, coal-glass hairline panels, ANTON display title (Google Fonts link, entry title
+only) + cyan/30 leading rule, well stake box, unfilled active chips (#00D0DE + cyan/30, new
+is-active hook in updateHud), one flat #0EA5E9 CTA, 罠 watermark @6%, mono letterspaced
+caption. Also FIXED an R7 404 (entry pane boss src .png → .webp — the cutout never rendered
+before). Entry-scoped --e-* props; proof qa/r8-proof.mjs + frames-r8b/.
 **DIFFICULTY: NOT SHIPPED, AWAITING TIM** — he asked for a difficulty choice on the entry
 screen; real difficulty (traps-per-row modes) means UNFREEZING math.js + per-mode ladder
 retune + full RTP re-verify (the fairness modal already has a fair-diff row). Decision offered
