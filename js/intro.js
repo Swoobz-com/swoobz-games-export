@@ -26,21 +26,21 @@
     LINE3: 13600,   // line 3 types
     END: 16000      // cinematic resolves → the hatch-floor game behind
   };
-  var TYPE_MS = 34;                 // per-character typing cadence (module-const)
-  var FADE_MS = 300;                // natural-end fade (a SKIP is instant, no fade)
+  var TYPE_MS = 34;                     // per-character typing cadence (module-const)
+  var FADE_MS = 300;                    // natural-end fade (a SKIP is instant, no fade)
+  var INTRO_CLICK_GRACE_MS = 900;       // R5: bg-clicks only SKIP after this — kills the accidental click-on-load skip
 
   var LINES = [
     'So. New blood drops in.',
     'I am the TRAP COMMANDER. First of the Commanders. This castle is mine.',
     'Every floor below is mine to open. Land true, or fall forever.'
   ];
-  // the game's own roster colours — you (cyan) + the three solo NPCs — as the party's medallion tokens
-  var TOKEN_COLORS = ['#38bdf8', '#a78bfa', '#6d8df8', '#f472b6'];
 
   var timers = [];
   var active = false;
   var doneCb = null;
-  var onKey = null, onClick = null;
+  var playStart = 0;
+  var onKey = null, onClick = null, onSkip = null;
 
   function $(id) { return document.getElementById(id); }
   function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
@@ -50,16 +50,23 @@
     try { var A = window.MazeAudio; if (A && typeof A[fn] === 'function') A[fn](); } catch (e) {}
   }
 
-  function buildTokens() {
+  // R5: the party is the 4 playable fighters (STATIC keyed renders — no limb motion; only the whole
+  // sprite is transformed by CSS). Built into both the walking group and the landed group from the
+  // single roster manifest, so the art stays swappable.
+  function buildParty() {
+    var roster = window.MazeRoster;
+    var cast = (roster && roster.playables) ? roster.playables : [];
     ['intro-tokens', 'intro-tokens2'].forEach(function (id) {
       var host = $(id); if (!host) return;
       host.innerHTML = '';
-      for (var i = 0; i < TOKEN_COLORS.length; i++) {
-        var d = document.createElement('span');
-        d.className = 'intro-token';
-        d.style.background = TOKEN_COLORS[i];
-        d.style.boxShadow = '0 0 10px ' + TOKEN_COLORS[i];
-        host.appendChild(d);
+      for (var i = 0; i < cast.length; i++) {
+        var f = document.createElement('div');
+        f.className = 'intro-fighter';
+        var img = document.createElement('img');
+        img.src = cast[i].full;
+        img.alt = '';                  // decorative in the cinematic
+        f.appendChild(img);
+        host.appendChild(f);
       }
     });
   }
@@ -87,6 +94,8 @@
     if (onKey) { try { window.removeEventListener('keydown', onKey, true); } catch (e) {} onKey = null; }
     var overlay = $('intro-overlay');
     if (onClick && overlay) { try { overlay.removeEventListener('click', onClick); } catch (e) {} onClick = null; }
+    var skipBtn = $('intro-skip');
+    if (onSkip && skipBtn) { try { skipBtn.removeEventListener('click', onSkip); } catch (e) {} onSkip = null; }
     var cb = doneCb; doneCb = null;
     function hide() { if (overlay) { overlay.hidden = true; overlay.className = overlay.className.replace(/\s*\bplay\b/, '').replace(/\s*\breduced\b/, '').replace(/\s*\bintro-done\b/, ''); } if (cb) cb(); }
     if (skipped || FADE_MS <= 0) { hide(); }          // SKIP → instant, jump straight to the game
@@ -98,19 +107,23 @@
     if (!overlay || active) { if (onDone) onDone(); return; }   // fail-safe: no overlay → just mark seen
     active = true;
     doneCb = onDone || null;
+    playStart = Date.now();
 
-    // reset dialogue + build the token discs
+    // reset dialogue + build the party (4 static fighter renders)
     var lineEl = $('intro-line'); if (lineEl) lineEl.innerHTML = '<span class="intro-caret"></span>';
     var whoEl = $('intro-who'); if (whoEl) whoEl.innerHTML = '??? &middot; he knows you are here';
-    buildTokens();
+    buildParty();
 
     var reduced = false;
     try { reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-    // skip is available immediately (Escape OR click/tap anywhere on the overlay)
+    // Escape ALWAYS skips (drivers depend on it); the skip BUTTON always skips; a stray background
+    // click only skips after INTRO_CLICK_GRACE_MS (R5 — this is why the click-on-load ate the intro).
     onKey = function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); finish(true); } };
     window.addEventListener('keydown', onKey, true);
-    onClick = function () { finish(true); };
+    onSkip = function (ev) { if (ev) ev.stopPropagation(); finish(true); };
+    var skipBtn = $('intro-skip'); if (skipBtn) skipBtn.addEventListener('click', onSkip);
+    onClick = function () { if (Date.now() - playStart >= INTRO_CLICK_GRACE_MS) finish(true); };
     overlay.addEventListener('click', onClick);
 
     overlay.hidden = false;

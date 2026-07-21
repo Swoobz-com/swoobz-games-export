@@ -15,6 +15,8 @@
 
   var M = window.MazeMath, A = window.MazeAudio, R = window.MazeRng;
   var BUILD = 'build 2026-07-16b';   // bump on ship — printed to console so a stale cache is obvious
+  // R5: re-versioned so every existing profile gets the FINISHED intro exactly once more (was mr_seen_intro).
+  var MR_SEEN_INTRO = 'mr_seen_intro2';
 
   // ---- tuning constants (module-const; RG-C5: never derived from game value) ----
   var TURN_MS = 6000;       // your decision window
@@ -3105,12 +3107,20 @@
     // seat dots — you (if joined) + joiners + empty
     var seated = (lob.joined ? 1 : 0) + lob.seats.length;
     var html = '';
+    var R = window.MazeRoster;   // R5: seat PFPs (cosmetic; onerror falls back to the letter chip)
+    var seatImg = function (pfp, cls, style, letter) {
+      if (pfp) return '<span class="seat ' + cls + '" style="' + style + '"><img class="seat-pfp" src="' + pfp + '" alt="" ' +
+        'onerror="this.style.display=\'none\';this.parentNode.textContent=\'' + letter + '\'"></span>';
+      return '<span class="seat ' + cls + '" style="' + style + '">' + letter + '</span>';
+    };
     for (var i = 0; i < field; i++) {
-      if (lob.joined && i === 0) html += '<span class="seat is-you" title="You">Y</span>';
+      if (lob.joined && i === 0) html += seatImg(R && R.youPfp, 'is-you', '', 'Y');
       else {
         var j = i - (lob.joined ? 1 : 0);
-        if (j >= 0 && j < lob.seats.length) html += '<span class="seat is-filled" style="border-color:' + lob.seats[j].color + ';color:' + lob.seats[j].color + '">' + lob.seats[j].name.charAt(0) + '</span>';
-        else html += '<span class="seat is-empty">+</span>';
+        if (j >= 0 && j < lob.seats.length) {
+          var sc = lob.seats[j].color, pf = (R && R.pfpForName) ? R.pfpForName(lob.seats[j].name) : null;
+          html += seatImg(pf, 'is-filled', 'border-color:' + sc + ';color:' + sc, lob.seats[j].name.charAt(0));
+        } else html += '<span class="seat is-empty">+</span>';
       }
     }
     $('lobby-seats').innerHTML = html;
@@ -3329,8 +3339,16 @@
         else if (r.isYou && r.depth >= 1) { stat = liveMultText(); youLive = true; }   // eased, lock-step with top-left
         else stat = M.formatX(r.depth >= 1 ? M.displayMultBps(r.rawMult) : M.ONE_X_BPS);
       }
-      li.innerHTML =
-        '<span class="rival-dot" style="background:' + r.color + (r.isYou ? ';box-shadow:0 0 8px ' + r.color : '') + '"></span>' +
+      // R5: a round fighter PFP before the name (cosmetic only — never any stat). The colored dot stays
+      // as the onerror fallback so a missing/renamed art file can never break the rail (art is swappable).
+      var dotStyle = 'background:' + r.color + (r.isYou ? ';box-shadow:0 0 8px ' + r.color : '');
+      var pfp = (window.MazeRoster && window.MazeRoster.pfpForRunner) ? window.MazeRoster.pfpForRunner(r) : null;
+      var chip = pfp
+        ? '<img class="rival-pfp" src="' + pfp + '" alt="" style="border-color:' + r.color + '" ' +
+            'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-block\'">' +
+            '<span class="rival-dot" style="display:none;' + dotStyle + '"></span>'
+        : '<span class="rival-dot" style="' + dotStyle + '"></span>';
+      li.innerHTML = chip +
         '<span class="rival-name">' + r.name + '</span>' +
         '<span class="rival-mult">' + stat + '</span>';
       list.appendChild(li);
@@ -3632,7 +3650,7 @@
     if (helpReplay) helpReplay.addEventListener('click', function () {
       closeModal($('help-modal'));
       if (window.MazeIntro && window.MazeIntro.play) window.MazeIntro.play(function () {
-        try { if (window.localStorage) { window.localStorage.setItem('mr_seen_intro', '1'); window.localStorage.setItem('mr_seen_help', '1'); } } catch (e) {}
+        try { if (window.localStorage) { window.localStorage.setItem(MR_SEEN_INTRO, '1'); window.localStorage.setItem('mr_seen_help', '1'); } } catch (e) {}
       });
     });
     $('btn-fair').addEventListener('click', openFair);
@@ -3672,11 +3690,11 @@
     // the intro but not help — the help modal). Never both stacked.
     try {
       if (window.localStorage) {
-        var seenIntro = !!window.localStorage.getItem('mr_seen_intro');
+        var seenIntro = !!window.localStorage.getItem(MR_SEEN_INTRO);
         var seenHelp = !!window.localStorage.getItem('mr_seen_help');
         if (!seenIntro && window.MazeIntro && window.MazeIntro.play) {
           window.MazeIntro.play(function () {
-            try { window.localStorage.setItem('mr_seen_intro', '1'); window.localStorage.setItem('mr_seen_help', '1'); } catch (e) {}
+            try { window.localStorage.setItem(MR_SEEN_INTRO, '1'); window.localStorage.setItem('mr_seen_help', '1'); } catch (e) {}
           });
         } else if (!seenHelp) {
           window.localStorage.setItem('mr_seen_help', '1');

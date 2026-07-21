@@ -567,11 +567,20 @@ body {
 .intro-trapline { position: absolute; left: 37%; width: 26%; bottom: 19.5%; height: 3.4%; opacity: 0;
   border: 3px solid #ffca6a; border-radius: 5px; box-shadow: 0 0 18px rgba(255,196,106,0.7), inset 0 0 12px rgba(255,196,106,0.5); }
 
-/* --- the party as game medallion tokens (built by intro.js) --- */
-.intro-tokens, .intro-tokens2 { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%);
-  display: flex; gap: 10px; }
+/* --- the party as the 4 STATIC playable fighters (built by intro.js from the roster manifest).
+   No limb motion — only the whole sprite is transformed. All four face RIGHT, advancing toward the
+   centred gate. Depth via per-fighter size stagger; each grounded with a soft contact shadow. --- */
+.intro-tokens, .intro-tokens2 { position: absolute; inset: 0; }
 .intro-tokens2 { opacity: 0; }
-.intro-token { display: block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); }
+.intro-fighter { position: absolute; bottom: 19%; transform-origin: bottom center; will-change: transform; }
+.intro-fighter img { display: block; width: auto; height: 31vh; filter: drop-shadow(0 6px 7px rgba(0,0,0,0.5)); }
+.intro-fighter::after { content: ''; position: absolute; left: 50%; bottom: -2%; width: 62%; height: 4%;
+  transform: translateX(-50%); background: radial-gradient(ellipse at center, rgba(0,0,0,0.55), rgba(0,0,0,0) 72%); }
+/* the advancing row: staggered left→right, size = depth (nearest reads biggest) */
+.intro-fighter:nth-child(1) { left: 15%; bottom: 19%; } .intro-fighter:nth-child(1) img { height: 29vh; }
+.intro-fighter:nth-child(2) { left: 30%; bottom: 17.5%; } .intro-fighter:nth-child(2) img { height: 34vh; }
+.intro-fighter:nth-child(3) { left: 45%; bottom: 19%; } .intro-fighter:nth-child(3) img { height: 30vh; }
+.intro-fighter:nth-child(4) { left: 59%; bottom: 20%; } .intro-fighter:nth-child(4) img { height: 27vh; }
 
 /* --- beat 3: the falling shaft (regime-banded: amber to indigo to crimson down the depth) --- */
 .intro-shaft { position: absolute; inset: 0; opacity: 0;
@@ -616,19 +625,36 @@ body {
 .intro-overlay.play .intro-trapline { animation: introTl 1.6s ease-in 3s both; }
 @keyframes introTl { 0% { opacity: 0; } 28% { opacity: 1; } 55% { opacity: 0.6; border-color: #ffca6a; }
   78% { opacity: 1; border-color: #ff8a6a; box-shadow: 0 0 22px rgba(255,120,90,0.8), inset 0 0 14px rgba(255,120,90,0.6); } 100% { opacity: 0; } }
-.intro-overlay.play .intro-tokens { animation: introDrop 1.3s cubic-bezier(0.3,0.2,0.7,0.8) 4.2s both; }
-@keyframes introDrop { 0% { transform: translateX(-50%) translateY(0); opacity: 1; }
-  100% { transform: translateX(-50%) translateY(220%); opacity: 0; } }
+/* the walking group drifts right toward the gate (static art, whole-sprite translate), then the floor
+   drops them: each fighter tumbles down the shaft with a slight per-fighter desync + spin. */
+.intro-overlay.play .intro-tokens .intro-fighter {
+  animation: introWalk 4s ease-out both, introFall 1.7s cubic-bezier(0.3,0.2,0.7,0.85) both;
+  animation-delay: 0s, 4.2s; }
+@keyframes introWalk { from { transform: translateX(-9%); } to { transform: translateX(2%); } }
+@keyframes introFall { 0% { transform: translateX(2%) translateY(0) rotate(0deg); opacity: 1; }
+  15% { opacity: 1; } 100% { transform: translateX(2%) translateY(155%) rotate(var(--spin, 12deg)); opacity: 0; } }
+.intro-overlay.play .intro-tokens .intro-fighter:nth-child(1) { --spin: -15deg; animation-delay: 0s, 4.20s; }
+.intro-overlay.play .intro-tokens .intro-fighter:nth-child(2) { --spin: 12deg;  animation-delay: 0s, 4.34s; }
+.intro-overlay.play .intro-tokens .intro-fighter:nth-child(3) { --spin: -10deg; animation-delay: 0s, 4.26s; }
+.intro-overlay.play .intro-tokens .intro-fighter:nth-child(4) { --spin: 17deg;  animation-delay: 0s, 4.42s; }
 .intro-overlay.play .intro-shaft { animation: introShaft 2.6s linear 4.7s both; }
 @keyframes introShaft { 0% { opacity: 0; } 15% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
 .intro-overlay.play .intro-shaft .intro-streaks { animation: introRush 0.5s linear 4.7s 6; }
 @keyframes introRush { from { transform: translateY(0); } to { transform: translateY(26px); } }
 .intro-overlay.play .intro-abyss { animation: introAbyss 1.6s ease-out 7s both; }
 @keyframes introAbyss { from { opacity: 0; transform: scale(1.1); } to { opacity: 1; transform: scale(1); } }
-.intro-overlay.play .intro-tokens2 { animation: introLand 0.8s cubic-bezier(0.3,0.9,0.4,1.15) 7.3s both; }
-@keyframes introLand { 0% { opacity: 0; transform: translateX(-50%) translateY(-90%); }
-  55% { opacity: 1; transform: translateX(-50%) translateY(6%); }
-  78% { transform: translateX(-50%) translateY(-3%); } 100% { transform: translateX(-50%) translateY(0); } }
+/* they LAND in the first layer: the container reveals, each fighter drops in + settles with a slight
+   per-fighter lean stagger (still standing static art). */
+.intro-overlay.play .intro-tokens2 { animation: introTokens2In 0.01s linear 7.3s both; }
+@keyframes introTokens2In { to { opacity: 1; } }
+.intro-overlay.play .intro-tokens2 .intro-fighter { animation: introLandF 0.8s cubic-bezier(0.3,0.9,0.4,1.15) both; animation-delay: 7.30s; }
+@keyframes introLandF { 0% { opacity: 0; transform: translateY(-85%); }
+  55% { opacity: 1; transform: translateY(6%); } 78% { transform: translateY(-3%); }
+  100% { transform: translateY(0) rotate(var(--lean, 0deg)); } }
+.intro-overlay.play .intro-tokens2 .intro-fighter:nth-child(1) { --lean: -4deg; animation-delay: 7.30s; }
+.intro-overlay.play .intro-tokens2 .intro-fighter:nth-child(2) { --lean: 3deg;  animation-delay: 7.40s; }
+.intro-overlay.play .intro-tokens2 .intro-fighter:nth-child(3) { --lean: -2deg; animation-delay: 7.34s; }
+.intro-overlay.play .intro-tokens2 .intro-fighter:nth-child(4) { --lean: 5deg;  animation-delay: 7.46s; }
 .intro-overlay.play .intro-darkveil { animation: introDv 1.4s ease 8.4s both; }
 @keyframes introDv { to { opacity: 1; } }
 .intro-overlay.play .intro-boss { animation: introBossIn 1.4s ease-out 8.4s both, introBeat 0.833s ease-in-out 9.6s infinite; }
@@ -651,7 +677,7 @@ body {
 .intro-overlay.play.reduced .intro-tokens2,
 .intro-overlay.play.reduced .intro-darkveil,
 .intro-overlay.play.reduced .intro-dlg { opacity: 1; }
-.intro-overlay.play.reduced .intro-tokens2 { transform: translateX(-50%) translateY(0); }
+.intro-overlay.play.reduced .intro-tokens2 .intro-fighter { opacity: 1; transform: none; }
 .intro-overlay.play.reduced .intro-redveil { opacity: 0.55; }
 .intro-overlay.play.reduced .intro-boss { opacity: 0.92; filter: brightness(0.85); }
 
@@ -662,3 +688,9 @@ body {
 .how-replay { margin-top: 14px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.4);
   color: var(--cyan); font: 600 13px var(--sans); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
 .how-replay:hover { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.6); }
+
+/* ---- R5: fighter PFP chips (cosmetic — a portrait + a thin runner-colour ring; name stays the label) ---- */
+.rival-pfp { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: 0 0 auto;
+  border: 1.5px solid rgba(255,255,255,0.35); background: #0c1219; vertical-align: middle; }
+.seat-pfp { width: 100%; height: 100%; border-radius: 7px; object-fit: cover; display: block; }
+.seat { overflow: hidden; padding: 0; }
