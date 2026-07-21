@@ -11,6 +11,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" />
   <link rel="stylesheet" href="styles.css?v=8" />
+  <!-- Critical door cover: guarantees the shoji loading screen paints OPAQUE from the very first
+       frame (styles.css is render-blocking too, this is belt-and-suspenders so the entry can never
+       flash before the doors cover it). Reduced-motion skips the doors entirely (loads to entry). -->
+  <style>
+    .shoji-doors{position:fixed;inset:0;z-index:70;overflow:hidden;background:#07080C}
+    .shoji-doors[hidden]{display:none}
+    @media(prefers-reduced-motion:reduce){.shoji-doors{display:none}}
+  </style>
 </head>
 <body>
   <div id="app">
@@ -288,6 +296,31 @@
         <div class="intro-line" id="intro-line"><span class="intro-caret"></span></div>
       </div>
       <button class="intro-skip" id="intro-skip" type="button">skip ›</button>
+    </div>
+  </div>
+
+  <!-- ===== SHOJI-DOOR LOADING SCREEN — the FIRST surface at page load, covering the whole shell.
+       Two paper-screen doors meet at center (dark timber frame + kumiko lattice over warm translucent
+       washi with a soft lantern backlight glowing behind). CLOSED at first paint (they ARE the loading
+       screen); they SLIDE OPEN outward when the page is READY (window 'load' OR a 2500ms cap) revealing
+       the betting panel. All procedural CSS — no generated art. Driven by js/game.js initDoors(); shown
+       ONLY on initial load, gated on localStorage (smoke's no-localStorage path never engages).
+       prefers-reduced-motion: doors are display:none (page loads straight to the entry). ===== -->
+  <div class="shoji-doors" id="shoji-doors" aria-hidden="true">
+    <div class="shoji-panel shoji-panel-l">
+      <div class="shoji-glow"></div>      <!-- warm lantern backlight behind the paper (breathes ≤1.5Hz) -->
+      <div class="shoji-paper"></div>     <!-- translucent washi + kumiko lattice grid (px-locked, crisp) -->
+      <div class="shoji-frame"></div>     <!-- dark timber outer frame + inner meeting stile -->
+    </div>
+    <div class="shoji-panel shoji-panel-r">
+      <div class="shoji-glow"></div>
+      <div class="shoji-paper"></div>
+      <div class="shoji-frame"></div>
+    </div>
+    <!-- centered seam mark on the meeting line — subtle, not a splash logo (middot register) -->
+    <div class="shoji-seam" aria-hidden="true">
+      <span class="shoji-mark">罠</span>
+      <span class="shoji-label mono">TRAP CASTLE</span>
     </div>
   </div>
 

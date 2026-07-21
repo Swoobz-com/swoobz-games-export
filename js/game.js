@@ -3678,7 +3678,39 @@
   }
   // ESCAPE on entry: dismiss with the current/default stake, mark the intro seen, land in the normal
   // idle playable game with NO auto-start — this preserves the single-Escape driver contract exactly.
-  function escapeEntry() { if (!entryOpen()) return; hideEntry(); markIntroSeen(); }
+  // Also INSTANTLY clears the shoji doors (if still up / mid-slide) so a single Escape at ~600ms lands
+  // straight in the idle playable game (same escapeEntry path the drivers rely on).
+  function escapeEntry() { clearDoors(); if (!entryOpen()) return; hideEntry(); markIntroSeen(); }
+
+  // =====================================================================
+  //  SHOJI-DOOR LOADING SCREEN wiring. The doors are a static-HTML overlay (#shoji-doors),
+  //  CLOSED at first paint (they ARE the loading screen). They slide open outward when the page
+  //  is READY — window 'load' OR a 2500ms hard cap, whichever first (the cap guarantees they never
+  //  hang on a slow font/plate). Shown ONLY on initial load. Gated on window.localStorage exactly
+  //  like showEntry, so smoke's no-localStorage stub never engages a single new behaviour.
+  //  prefers-reduced-motion: doors are display:none in CSS (page loads straight to entry) + JS clears
+  //  the interaction plane. transform-only slide; nothing >3Hz; backlight breathes ≤1.5Hz (CSS).
+  // =====================================================================
+  var doorsOpened = false;                         // guard: the doors open/clear exactly once
+  function slideDoors() {                           // cinematic open (window 'load' / cap)
+    if (doorsOpened) return; doorsOpened = true;
+    var d = $('shoji-doors'); if (!d) return;
+    d.classList.add('is-open');                     // CSS slides the two panels outward (~1.1s out-expo)
+    setTimeout(function () { if (d) { d.style.pointerEvents = 'none'; d.hidden = true; } }, 1300);  // fully remove after the slide
+  }
+  function clearDoors() {                            // instant clear — Escape / reduced-motion (no slide)
+    doorsOpened = true;
+    var d = $('shoji-doors'); if (!d) return;
+    d.style.pointerEvents = 'none'; d.hidden = true;
+  }
+  function initDoors() {
+    try { if (!window.localStorage) return; } catch (e) { return; }   // smoke/file:// → no-op (zero new behaviour)
+    var d = $('shoji-doors'); if (!d) return;
+    var rm = false; try { rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    if (rm) { clearDoors(); return; }               // reduced-motion: no slide, straight to the entry
+    var cap = setTimeout(slideDoors, 2500);         // hard cap so the doors NEVER hang
+    window.addEventListener('load', function () { clearTimeout(cap); slideDoors(); });  // whichever comes first
+  }
 
   // =====================================================================
   //  R11: DIFFICULTY (easy / normal / hard) — the entry selector + persistence + the in-game rail label.
@@ -3802,6 +3834,7 @@
     // window.localStorage exactly as before — with no localStorage (file://, smoke.mjs stub window)
     // NOTHING engages, so the smoke path gains zero new behaviour.
     try { if (window.localStorage && S.mode === 'solo') showEntry(); } catch (e) {}
+    initDoors();   // shoji-door loading screen over the entry (gated on localStorage; no-ops on smoke)
     try { console.log('Trap Castle ' + BUILD + ' — follow enabled (tap a green ✓ tile to follow)'); } catch (e) {}
     requestAnimationFrame(frame);
   }
