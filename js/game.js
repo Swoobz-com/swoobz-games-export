@@ -67,6 +67,12 @@
   var LABEL_COMPACT_W = 92;           // below this tile width the under-tile labels collapse to compact chips (mobile)
   var LABEL_MIN_GUTTER = 6;           // guaranteed gap between neighbouring under-tile labels so they never touch
 
+  // ---- TRAP-CASTLE trap-door hatch re-dress (R1; presentation-only, deterministic grain — no per-frame
+  //      RNG so hatches never shimmer; all timings module-const, active-row glow ≤1.5Hz for epilepsy) ----
+  var HATCH_PLANKS = 3;               // horizontal boards drawn across each closed hatch face
+  var HATCH_DROP_PX = 9;              // how far the runner token drops+settles as it lands through an opened hatch
+  var HATCH_SEAM_HZ_DIV = 700;        // Math.sin(nowTs/DIV) → ~0.23Hz amber seam-glow on the active row (< 1.5Hz law)
+
   // ---- beats & celebrations tuning (G3; presentation-only, RG-C5: never derived from win value/streak) ----
   var SUSPENSE_MS = 700;              // held-breath pause before a PIONEER tile flips (yours + NPC, both modes)
   var SUSPENSE_PUSH = 0.05;           // camera dolly-in (scale) held during the breath (reduceMotion → skipped)
@@ -335,7 +341,7 @@
       factor: factor, freshTotal: fresh.length, bombCount: bombCount };
     S.phase = 'reveal';
     S.tReveal = REVEAL_MS;
-    A.playSelect();
+    A.playPluck();                       // audio (R1): plucked-string cue as a hatch is chosen
     updateHud();
   }
 
@@ -351,10 +357,10 @@
       if (!reduceMotion) S.shakeAmp = r.isYou ? 9 : 5; // your bomb hits harder
       beginDeathBeat(p.tile, S.section.index, r.isYou);   // G3.3: crack + fall (+ hit-stop/desat/plunge if it's you)
       if (r.isYou) {
-        A.playCrash(); sayVoice('grinder', CHAT.voiceBustDry, null, 0.9);   // G4.2: dry, never cruel about a real-money loss
+        A.playFall(); sayVoice('grinder', CHAT.voiceBustDry, null, 0.9);   // audio (R1): falling whoosh + abrupt all-stop (no explosion)
         S.phase = 'crash'; S.tCrash = CRASH_MS; updateHud(); return;
       }
-      A.playCrashDistant();              // NPC death: distant, smaller (no hit-stop / desat)
+      A.playFallDistant();               // NPC death: a rival falls, further off (no hit-stop / desat)
       S.flash = 0.55;
       var bspk = randNpc(p.runnerIdx); say(bspk, poolFor(CHAT.bomb, 'bomb', bspk), { who: r.name }, 0.85);
       A.playThud();                      // shove start (G3.9): the bridge slams to reset after a fall
@@ -364,6 +370,7 @@
     if (p.isPioneer) S.section.tiles[p.tile] = 'proven';
     r.rawMult *= p.factor;               // every runner banks their own multiplier
     (p.isPioneer ? A.playStepPioneer() : A.playStep());   // audio (G3.9): risk reveal flare vs plain step
+    A.playHatchOpen();                   // audio (R1): wooden hatch-open thunk as the floor holds and opens
     if (p.isPioneer) {   // G4.2: cast reactions — a taunter needles YOUR pioneer pick, others get generic banter
       if (r.isYou) sayVoice('taunter', CHAT.voicePioneerTaunt, null, 0.35);
       else { var pspk = randNpc(p.runnerIdx); say(pspk, poolFor(CHAT.pioneer, 'pioneer', pspk), null, 0.25); }
@@ -718,7 +725,7 @@
     S.pending = { runnerIdx: idx, tile: tile, isBomb: isBomb, isPioneer: true,
       factor: 1, freshTotal: freshTiles().length, bombCount: S.section.bombSet.size };
     S.phase = 'reveal'; S.tReveal = S.wta.ff ? 120 : WTA_REVEAL_MS;
-    A.playSelect();
+    A.playPluck();                       // audio (R1): plucked-string cue as a hatch is chosen
     updateHud();
   }
 
@@ -737,10 +744,10 @@
       else { var wbspk = randNpc(p.runnerIdx); say(wbspk, poolFor(CHAT.wtaBomb, 'bomb', wbspk), { who: r.name }, 0.9); }
       wtaMaybeFinalTwo();                                 // G3.7: down-to-you-and-{name} cinematic + stinger
       if (r.isYou) {
-        S.wta.ff = true; A.playCrash();                   // you're out → fast-forward to the finish
+        S.wta.ff = true; A.playFall();                    // audio (R1): falling whoosh + abrupt all-stop → fast-forward
         S.phase = 'crash'; S.tCrash = CRASH_MS * 0.55;
       } else {
-        S.flash = 0.55; A.playCrashDistant(); A.playThud();
+        S.flash = 0.55; A.playFallDistant(); A.playThud();
         S.phase = 'shove'; S.tShove = S.wta.ff ? 90 : WTA_SHOVE_MS;
       }
     } else {
@@ -749,7 +756,7 @@
       S.wta.cleared[S.section.index] = p.tile;
       // ONLY the pioneer steps onto the panel now — the pack waits for the reveal beat
       r.depth = S.section.index + 1; r.path[S.section.index] = p.tile;
-      A.playStepPioneer();                                // audio (G3.9): every WTA pick is a fresh-tile pioneer risk
+      A.playStepPioneer(); A.playHatchOpen();             // audio (G3.9/R1): fresh-tile pioneer step + hatch-open thunk
       if (r.isYou) sayVoice('taunter', CHAT.voicePioneerTaunt, null, 0.3);   // G4.2: taunter needles YOUR pick
       else { var wcspk = randNpc(p.runnerIdx); say(wcspk, poolFor(CHAT.wtaClear, 'pioneer', wcspk), null, 0.22); }
       S.phase = 'hold'; S.tHold = S.wta.ff ? 130 : WTA_HOLD_MS;
@@ -1577,25 +1584,30 @@
   }
 
   // two halves of the shattered panel splitting apart and falling into the dark (G3.3 / G3.7 elimination)
+  // TRAP-CASTLE (R1): the floor GIVES WAY — the hatch flap breaks open DOWNWARD into the void beneath,
+  // accelerating (easeInCubic). No crack-halves, no molten fissure, no explosion. `sprite` param ignored
+  // (kept so both call-sites stay unchanged); `mine` = your death (a longer, harder plunge).
   function drawCrackHalves(x, y, w, h, sprite, prog, mine) {
-    var fall = mine ? (h * 2.4 + w) : (h * 1.15), cx = x + w / 2;
-    for (var side = 0; side < 2; side++) {
-      var dir = side === 0 ? -1 : 1, ez = easeInCubic(prog);
-      var dy = ez * fall, dx = dir * ez * w * 0.18, ang = dir * prog * (mine ? 0.5 : 0.3);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - prog * (mine ? 0.85 : 1.05));
-      var pcx = cx, pcy = y + h * 0.5;
-      ctx.translate(pcx + dx, pcy + dy); ctx.rotate(ang); ctx.translate(-pcx, -pcy);
-      ctx.beginPath();
-      if (side === 0) { ctx.moveTo(x - 1, y - 1); ctx.lineTo(cx, y - 1); ctx.lineTo(cx, y + h + 1); ctx.lineTo(x - 1, y + h + 1); }
-      else { ctx.moveTo(cx, y - 1); ctx.lineTo(x + w + 1, y - 1); ctx.lineTo(x + w + 1, y + h + 1); ctx.lineTo(cx, y + h + 1); }
-      ctx.closePath(); ctx.clip();
-      roundRect(x, y, w, h, 9); ctx.clip();
-      drawTileFace(sprite, x, y, w, h, 1);
-      ctx.strokeStyle = 'rgba(255,120,60,0.7)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y + h); ctx.stroke();
-      ctx.restore();
-    }
+    var ez = easeInCubic(Math.min(1, prog)), cx = x + w / 2;
+    // 1) the dark void revealed under the floor
+    ctx.save();
+    roundRect(x, y, w, h, 9); ctx.clip();
+    var vg = ctx.createRadialGradient(cx, y + h / 2, 1, cx, y + h / 2, Math.max(w, h) * 0.66);
+    vg.addColorStop(0, 'rgba(2,3,5,1)'); vg.addColorStop(0.75, 'rgba(8,9,13,0.85)'); vg.addColorStop(1, 'rgba(14,9,6,0.6)');
+    ctx.fillStyle = vg; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    // 2) the flap, hinged at the TOP edge, swinging down and falling away
+    var drop = ez * (mine ? h * 2.2 + w : h * 1.0), ang = ez * (mine ? 1.15 : 0.7);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - prog * (mine ? 0.8 : 1.05));
+    var hx = cx, hy = y;
+    ctx.translate(hx, hy + drop); ctx.rotate(ang); ctx.translate(-hx, -hy);
+    ctx.save(); roundRect(x, y, w, h, 9); ctx.clip();
+    drawHatchWood(x, y, w, h, 1, (x * 7 + y) | 0, false);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(120,70,30,0.7)'; ctx.lineWidth = 2;   // the splintered leading edge
+    ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.stroke();
+    ctx.restore();
   }
   function deathBeatFor(s, i) {   // the active crack for THIS tile, or null (t past dur → falls back to static)
     var d = S.deathBeat;
@@ -1652,12 +1664,10 @@
         var isBomb = S.peekBombs.has(i);
         ctx.save();
         ctx.globalAlpha = peekIn;
-        // peek: bomb tiles show the cracked trap face; reward tiles show the sealed slab + emerald wash
-        var pk = isBomb ? tileBombImg : tileImg;
+        // peek: trap hatches glow a rose warning seam; reward hatches show a sealed plank + emerald wash
         ctx.save(); roundRect(x, y, w, h, 9); ctx.clip();
-        drawTileFace(pk, x, y, w, h, 1);
-        if (isBomb) { if (!imgReady(pk)) { ctx.fillStyle = 'rgba(244,63,94,0.24)'; ctx.fillRect(x, y, w, h); } }
-        else { ctx.fillStyle = 'rgba(52,211,153,0.16)'; ctx.fillRect(x, y, w, h); }
+        drawHatchWood(x, y, w, h, 1, s * 31 + i, false);
+        ctx.fillStyle = isBomb ? 'rgba(244,63,94,0.22)' : 'rgba(52,211,153,0.16)'; ctx.fillRect(x, y, w, h);
         ctx.restore();
         if (isBomb) { ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 12; }
         roundRect(x, y, w, h, 9);
@@ -1688,13 +1698,12 @@
         ctx.globalAlpha = alpha;
         ctx.translate(wcx, cy);
         ctx.scale(depth, depth);
-        // the covered panels ARE sealed stone tiles, rolling in the shuffle
+        // the covered panels ARE closed wooden trap-door hatches, rolling in the shuffle
         ctx.save(); roundRect(-w / 2, -h / 2, w, h, 9); ctx.clip();
-        drawTileFace(tileImg, -w / 2, -h / 2, w, h, 1);
+        drawHatchWood(-w / 2, -h / 2, w, h, 1, s * 31 + i, false);
         ctx.restore();
         roundRect(-w / 2, -h / 2, w, h, 9);
-        ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(150,172,190,0.3)'; ctx.stroke();
-        if (!imgReady(tileImg)) drawGlyph(0, 0, Math.min(w, h) * 0.24, i * 7 + 2, null);   // rune only on the procedural fallback
+        ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(120,88,52,0.5)'; ctx.stroke();
         ctx.restore();
       }
     }
@@ -1874,6 +1883,103 @@
     ctx.restore();
   }
 
+  // ---- TRAP-CASTLE hatch material (R1) — a floor of wooden trap-door hatches, drawn procedurally so the
+  //      smoke stub (no offscreen getImageData needed) stays clean. Deterministic grain per (seed) → no
+  //      per-frame shimmer, no money-path RNG. Only stubbed ctx ops (grad/rect/line/arc/quad/transform). --
+  function hatchGrainRnd(seed) {                          // tiny LCG seeded per tile (cosmetic grain only)
+    var s = (seed * 2654435761) >>> 0 || 1;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function drawHatchHinge(cx, y, h, dim) {                // an iron strap + two rivets down the hatch
+    ctx.save();
+    ctx.fillStyle = 'rgba(38,34,30,' + (0.8 * dim).toFixed(3) + ')';
+    ctx.fillRect(cx - 2.2, y + 2, 4.4, h - 4);
+    ctx.fillStyle = 'rgba(120,110,96,' + (0.5 * dim).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(cx, y + 5, 1.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, y + h - 5, 1.1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // a CLOSED wooden hatch face (planks + grain + hinges); `active` adds the slow amber seam-glow.
+  function drawHatchWood(x, y, w, h, dim, seed, active) {
+    var g = ctx.createLinearGradient(x, y, x, y + h);    // warm timber, darker toward the base
+    g.addColorStop(0, 'rgba(96,66,38,' + dim.toFixed(3) + ')');
+    g.addColorStop(0.5, 'rgba(74,49,27,' + dim.toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(52,33,18,' + dim.toFixed(3) + ')');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    var simple = dim < 0.7;                               // LOD: receding past/locked rows draw cheaper
+    var pn = simple ? 2 : HATCH_PLANKS, ph = h / pn;
+    for (var p = 1; p < pn; p++) {                        // plank seams: dark groove + a lit lower lip
+      var sy = y + p * ph;
+      ctx.strokeStyle = 'rgba(20,12,5,' + (0.55 * dim).toFixed(3) + ')'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x + w, sy); ctx.stroke();
+      ctx.strokeStyle = 'rgba(150,110,66,' + (0.2 * dim).toFixed(3) + ')'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, sy + 1.4); ctx.lineTo(x + w, sy + 1.4); ctx.stroke();
+    }
+    if (!simple) {
+      var rnd = hatchGrainRnd(seed);                      // faint wood grain (deterministic)
+      ctx.lineWidth = 1;
+      for (var q = 0; q < 6; q++) {
+        var gy = y + 3 + rnd() * (h - 6), a = (0.05 + rnd() * 0.07) * dim;
+        ctx.strokeStyle = (rnd() > 0.5 ? 'rgba(150,110,66,' : 'rgba(28,17,7,') + a.toFixed(3) + ')';
+        ctx.beginPath(); ctx.moveTo(x + 2, gy);
+        ctx.quadraticCurveTo(x + w * 0.5, gy + (rnd() - 0.5) * 4, x + w - 2, gy + (rnd() - 0.5) * 3);
+        ctx.stroke();
+      }
+      drawHatchHinge(x + w * 0.16, y, h, dim);
+      drawHatchHinge(x + w * 0.84, y, h, dim);
+    }
+    if (active) {                                          // amber seam-glow on the active row (≤1.5Hz ramp)
+      var pulse = reduceMotion ? 0.5 : (0.5 + 0.5 * Math.sin(nowTs / HATCH_SEAM_HZ_DIV));
+      var cyy = y + h / 2;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      var sg = ctx.createLinearGradient(x, cyy - 6, x, cyy + 6);
+      sg.addColorStop(0, 'rgba(255,176,74,0)');
+      sg.addColorStop(0.5, 'rgba(255,176,74,' + (0.10 + 0.10 * pulse).toFixed(3) + ')');
+      sg.addColorStop(1, 'rgba(255,176,74,0)');
+      ctx.fillStyle = sg; ctx.fillRect(x, cyy - 6, w, 12);
+      ctx.restore();
+    }
+  }
+  // an OPEN hatch: a dark void below with a state-coloured rim (emerald safe / rose trap) + the open flap
+  // resting against the far edge. `rim` is an 'r,g,b' string.
+  function drawOpenHatch(x, y, w, h, rim, dim) {
+    var cx = x + w / 2, cy = y + h / 2;
+    var g = ctx.createRadialGradient(cx, cy, 1, cx, cy, Math.max(w, h) * 0.62);
+    g.addColorStop(0, 'rgba(2,3,5,' + Math.min(1, 0.92 * dim).toFixed(3) + ')');
+    g.addColorStop(0.7, 'rgba(6,8,12,' + (0.8 * dim).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(16,11,7,' + (0.55 * dim).toFixed(3) + ')');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(52,33,18,' + (0.55 * dim).toFixed(3) + ')';   // the hatch flap flat against the far rim
+    ctx.fillRect(x, y, w, Math.max(2, h * 0.16));
+    ctx.save();
+    roundRect(x + 1.5, y + 1.5, w - 3, h - 3, 8);
+    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(' + rim + ',' + (0.4 * dim).toFixed(3) + ')';
+    ctx.stroke();
+    ctx.restore();
+  }
+  // the closed-hatch flap SWINGING OPEN on a safe reveal (hinged at top, foreshortens away). prog 0..1.
+  function drawHatchFlap(x, y, w, h, prog, seed) {
+    var open = easeOutCubic(Math.min(1, prog)), fh = h * (1 - 0.9 * open);
+    if (fh < 1) return;
+    ctx.save();
+    ctx.globalAlpha = 1 - 0.2 * open;
+    drawHatchWood(x, y, w, fh, 1 - 0.2 * open, seed, false);
+    ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1.4;   // the lifting leading edge
+    ctx.beginPath(); ctx.moveTo(x, y + fh); ctx.lineTo(x + w, y + fh); ctx.stroke();
+    ctx.restore();
+  }
+  // route the tile face by state: closed wood, open void, or the swinging flap on a fresh safe reveal.
+  function drawHatchFace(x, y, w, h, state, dim, seed, active, revealProg, pioneerReveal) {
+    if (state === 'proven') {
+      drawOpenHatch(x, y, w, h, '52,211,153', dim);
+      if (revealProg >= 0 && pioneerReveal) drawHatchFlap(x, y, w, h, revealProg, seed);
+    } else if (state === 'bomb' || state === 'bombHint') {
+      drawOpenHatch(x, y, w, h, '244,63,94', dim);
+    } else {
+      drawHatchWood(x, y, w, h, dim, seed, active);
+    }
+  }
+
   function drawTile(L, s, i, curSection) {
     var x = tileX(i, L), y = rowY(s, L) - L.tileH / 2, w = L.tileW, h = L.tileH;
     var state = 'locked';
@@ -1906,15 +2012,17 @@
       var scx = x + w / 2, scy = y + h / 2;
       ctx.translate(scx, scy); ctx.scale(ssc, ssc); ctx.translate(-scx, -scy);
     }
-    // carved-stone tile face (state sprite / procedural fallback); sprites carry their own colour so
-    // the wash is only a faint reinforce on the end-of-round bomb hint
-    var sprite = tileSpriteFor(state);
+    // TRAP-CASTLE (R1) wooden trap-door hatch face: closed planks (unknown/past/locked), an open void
+    // (proven=safe emerald rim / bomb+bombHint=rose void), or the flap swinging open on a fresh safe reveal.
+    var hatchSeed = s * 31 + i, activeRow = (s === S.section.index);
+    var revealProg = (S.tileFx && S.tileFx.section === s && S.tileFx.tile === i && S.tileFx.dur > 0)
+      ? Math.min(1, S.tileFx.t / S.tileFx.dur) : -1;
+    var pioneerReveal = !!(S.pending && S.pending.isPioneer && S.pending.tile === i);
     ctx.save();
     roundRect(x, y, w, h, 9); ctx.clip();
-    drawTileFace(sprite, x, y, w, h, dim);
-    // wash: normally only a faint reinforce when the sprite isn't loaded — but ALWAYS pull a revealed
-    // bomb toward rose, so the molten-orange sprite reads as danger/death (matching the rose semantic).
-    if (wash && (!imgReady(sprite) || state === 'bomb' || state === 'bombHint')) { ctx.fillStyle = wash; ctx.fillRect(x, y, w, h); }
+    drawHatchFace(x, y, w, h, state, dim, hatchSeed, activeRow, revealProg, pioneerReveal);
+    // wash: a faint state-colour reinforce over the open void (emerald safe / rose trap)
+    if (wash) { ctx.fillStyle = wash; ctx.fillRect(x, y, w, h); }
     // depth relight (G1.4): past/locked rows recede into WARM darkness (not grey opacity) — a warm
     // dark overlay that thickens with distance from the active row, so they read as receding, not disabled.
     if (state === 'past' || state === 'locked') {
@@ -1999,16 +2107,14 @@
     }
   }
 
+  // TRAP-CASTLE (R1): a sprung trap reads as a dark PIT in the floor with a rose danger rim — never a bomb.
   function drawBomb(cx, cy) {
     ctx.save();
-    ctx.fillStyle = '#1b1f27'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(cx, cy + 1, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.28)';
-    ctx.beginPath(); ctx.arc(cx - 2.5, cy - 1.5, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#f9a8b8'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(cx + 4, cy - 5); ctx.quadraticCurveTo(cx + 9, cy - 9, cx + 7, cy - 12); ctx.stroke();
-    ctx.fillStyle = '#fff0a8';
-    ctx.beginPath(); ctx.arc(cx + 7, cy - 13, 2.2, 0, Math.PI * 2); ctx.fill();
+    var g = ctx.createRadialGradient(cx, cy, 0.5, cx, cy, 9);
+    g.addColorStop(0, 'rgba(0,0,0,0.92)'); g.addColorStop(0.7, 'rgba(6,8,12,0.7)'); g.addColorStop(1, 'rgba(20,10,6,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(244,63,94,0.6)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
   function drawCheck(cx, cy, alpha) {
@@ -2066,7 +2172,7 @@
     var y = rowY(S.section.index, L);
     if (y < -20 || y > VH + 20) return;
     var fresh = freshTiles().length, bombs = S.section.bombSet.size;
-    var numTxt = bombs + '/' + Math.max(fresh, 1), capTxt = 'BOMBS LEFT';
+    var numTxt = bombs + '/' + Math.max(fresh, 1), capTxt = 'TRAPS LEFT';
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     // measure both centred lines so the WIDEST keeps its full width inside the canvas safe area
@@ -2268,7 +2374,11 @@
       var bobY = r.alive ? Math.sin(r.bob) * 1.8 : 0;
       // reveal hop for the active actor
       var hop = 0;
-      if (isActor && S.phase === 'reveal' && r.alive) {
+      if (isActor && r.alive && S.tileFx && S.pending && !S.pending.isBomb && S.pending.runnerIdx === i && !reduceMotion) {
+        // TRAP-CASTLE (R1): the runner DROPS through the opened hatch and settles (down, then rest)
+        var du = Math.min(1, S.tileFx.t / S.tileFx.dur);
+        hop = HATCH_DROP_PX * Math.sin(du * Math.PI) * (1 - du * 0.4);
+      } else if (isActor && S.phase === 'reveal' && r.alive) {
         var prog = 1 - Math.max(0, S.tReveal / REVEAL_MS);
         hop = -Math.sin(prog * Math.PI) * 15;
       }
@@ -2697,12 +2807,15 @@
       var scxW = x + w / 2, scyW = y + h / 2;
       ctx.translate(scxW, scyW); ctx.scale(sscW, sscW); ctx.translate(-scxW, -scyW);
     }
-    // carved-stone tile face (state sprite / procedural fallback)
-    var spriteW = tileSpriteFor(state);
+    // TRAP-CASTLE (R1) wooden trap-door hatch face (WTA mirror of the solo board)
+    var hatchSeedW = s * 31 + i, activeRowW = !!(S.section && s === S.section.index);
+    var revealProgW = (S.tileFx && S.tileFx.section === s && S.tileFx.tile === i && S.tileFx.dur > 0)
+      ? Math.min(1, S.tileFx.t / S.tileFx.dur) : -1;
+    var pioneerRevealW = !!(S.pending && S.pending.tile === i);   // every WTA pick is a fresh-tile pioneer
     ctx.save();
     roundRect(x, y, w, h, 9); ctx.clip();
-    drawTileFace(spriteW, x, y, w, h, dim);
-    if (wash && !imgReady(spriteW)) { ctx.fillStyle = wash; ctx.fillRect(x, y, w, h); }
+    drawHatchFace(x, y, w, h, state, dim, hatchSeedW, activeRowW, revealProgW, pioneerRevealW);
+    if (wash) { ctx.fillStyle = wash; ctx.fillRect(x, y, w, h); }
     // depth relight (G1.4): locked rows recede into WARM darkness by distance from the active row
     if (state === 'locked') {
       var wrd = S.section ? Math.abs(s - S.section.index) : 0;
@@ -2843,7 +2956,7 @@
       var fresh = freshTiles().length, bombs = S.section.bombSet.size;
       var pio = M.pioneerFactor(fresh, bombs);
       var cashX = M.displayMultBps((you() ? you().rawMult : 1) * pio) / M.ONE_X_BPS;
-      $('mult-next').textContent = 'pioneer → ' + cashX.toFixed(2) + 'x  ·  ' + bombs + '/' + fresh + ' bombs left';
+      $('mult-next').textContent = 'pioneer → ' + cashX.toFixed(2) + 'x  ·  ' + bombs + '/' + fresh + ' traps left';
     } else if (S.phase === 'idle') {
       $('mult-next').textContent = 'climbs each panel you pioneer';
       var fe0 = $('mult-fill'); if (fe0 && fe0.style) fe0.style.width = '0%';   // H1.2: reset the ember charge at rest
@@ -2920,7 +3033,7 @@
     el.classList.remove('is-you', 'pulse');
     var r = S.runners[S.active];
     if (S.phase === 'shuffle') {
-      if (S.tShuffle > SPIN_MS) { var nb = S.peekBombs ? S.peekBombs.size : 0; el.textContent = nb + (nb === 1 ? ' bomb' : ' bombs') + ' this section · then they shuffle'; }
+      if (S.tShuffle > SPIN_MS) { var nb = S.peekBombs ? S.peekBombs.size : 0; el.textContent = nb + (nb === 1 ? ' trap' : ' traps') + ' this section · then they shuffle'; }
       else { el.textContent = 'shuffling the panels…'; }
     }
     else if (S.phase === 'turn' && r && r.isYou) { el.textContent = 'YOUR TURN · pioneer or follow'; el.classList.add('is-you', 'pulse'); }
@@ -2931,7 +3044,7 @@
     else if (S.phase === 'shove') { el.textContent = 'the bridge shoves…'; }
     else if (S.phase === 'cashout' && S.cashFx) { el.textContent = S.cashFx.name + ' banks ' + M.formatX(S.cashFx.mult) + ' and walks'; }
     else if (S.phase === 'winbeat') { el.textContent = 'you banked it'; el.classList.add('is-you'); }
-    else if (S.phase === 'crash') { el.textContent = 'bomb'; }
+    else if (S.phase === 'crash') { el.textContent = 'the floor gives way'; }
     else if (S.phase === 'gap') { el.textContent = 'section cleared · next'; }
   }
 
@@ -2956,7 +3069,7 @@
     else if (S.phase === 'shove') { el.textContent = 'the bridge resets…'; }
     else if (S.phase === 'gap') { el.textContent = 'safe · moving on'; }
     else if (S.phase === 'winbeat') { el.textContent = 'you took the pot'; el.classList.add('is-you'); }
-    else if (S.phase === 'crash') { el.textContent = 'bomb'; }
+    else if (S.phase === 'crash') { el.textContent = 'the floor gives way'; }
   }
 
   function updateActionButton() {
@@ -2973,7 +3086,7 @@
       var txt;
       if (S.phase === 'winbeat') { txt = 'you banked it'; col = PLAYER_COLOR; }
       else if (S.phase === 'suspense') { txt = (nm || 'the runner') + ' steps out…'; }
-      else if (S.phase === 'crash') { txt = 'bomb'; }
+      else if (S.phase === 'crash') { txt = 'the floor gives way'; }
       else if (S.phase === 'shuffle') { txt = 'section ' + sN + ' · shuffling…'; }
       else if (S.phase === 'spin') { txt = 'spinning for who goes first…'; }
       else if (S.phase === 'cashout' && S.cashFx) { txt = S.cashFx.name + ' banks and walks'; }
@@ -3133,7 +3246,7 @@
       el.classList.add('loss');
       $('banner-kicker').textContent = 'ELIMINATED';
       $('banner-amt').textContent = '−' + M.formatMoney(b.stake);
-      $('banner-sub').textContent = (b.diedSection ? 'a bomb caught you in S' + b.diedSection + ' · ' : 'you were knocked out · ') + b.winner + ' took the ' + formatOp(b.potCents / OP_CENTS) + ' pot';
+      $('banner-sub').textContent = (b.diedSection ? 'a trap caught you in S' + b.diedSection + ' · ' : 'you were knocked out · ') + b.winner + ' took the ' + formatOp(b.potCents / OP_CENTS) + ' pot';
       el.hidden = false; return;
     }
     if (b.kind === 'win') {
@@ -3145,9 +3258,9 @@
       $('banner-sub').textContent = 'bet ' + M.formatMoney(S.bet) + '  ·  ' + M.formatX(b.multBps) + '  ·  paid ' + M.formatMoney(b.payout);
     } else if (b.kind === 'loss') {
       el.classList.add('loss');
-      $('banner-kicker').textContent = 'BOMB';
+      $('banner-kicker').textContent = 'TRAP';
       $('banner-amt').textContent = '−' + M.formatMoney(b.betLost);
-      $('banner-sub').textContent = 'caught a bomb in section S' + b.section + '  ·  you were at ' + M.formatX(b.reachedMult);
+      $('banner-sub').textContent = 'the floor gave way in section S' + b.section + '  ·  you were at ' + M.formatX(b.reachedMult);
     } else {
       $('banner-kicker').textContent = 'STOPPED';
       $('banner-amt').textContent = '±' + M.formatMoney(0);
@@ -3170,7 +3283,7 @@
     var note = document.createElement('div');
     note.className = 'fair-trap-row';
     note.style.color = 'rgba(138,151,169,0.9)';
-    note.textContent = 'The seed drives every shuffle: turn order, bomb placement, and each shove. Replay it to re-derive this exact run.';
+    note.textContent = 'The seed drives every shuffle: turn order, trap placement, and each shove. Replay it to re-derive this exact run.';
     wrap.appendChild(note);
     openModal($('fair-modal'));
   }
@@ -3268,17 +3381,17 @@
   var CHAT_MAX = 40;
   var CHAT = {
     intro: ["who's feeling brave", 'here we go again', 'gl all', "let's run it", 'no bottling it this time', 'my turn to win'],
-    peekHi: ['{n} bombs?? nope', 'oof {n} of em', "that's a lot", 'spicy section', 'yeah im cashing early'],
+    peekHi: ['{n} traps?? nope', 'oof {n} of em', "that's a lot", 'spicy section', 'yeah im cashing early'],
     peekLo: ['only {n}? easy', 'looks calm', 'free money', "i'll push this one", 'lil baby section'],
     pioneer: ['clean', 'nice one', 'ballsy', 'bold', 'gg', 'respect', 'sheesh'],
-    bomb: ['ohhh {who} 💥', 'rip {who}', 'F', 'knew it', 'brutal', '{who} gone', 'told ya'],
+    bomb: ['ohhh {who} dropped', 'rip {who}', 'F', 'knew it', 'brutal', '{who} gone', 'told ya'],
     cash: ['smart {who}', 'paper hands lol', 'take the money', 'wise move', '{who} out at {mult}'],
     youCash: ['gg wp', 'nice {mult}', 'well played', 'clean exit', 'well timed'],
     goal: ['{who} MADE IT 🏁', 'insane run', 'no wayyy', 'goated'],
     wtaIntro: ['pot looks juicy', 'last one standing', 'no cashing out here', 'winner takes it all', "let's run it"],
     wtaFirst: ['{who} crosses first, oof', 'gl {who}', '{who} on point 👀', 'rough draw {who}'],
     wtaClear: ['clean', 'safe', 'phew', 'nice', 'held'],
-    wtaBomb: ['{who} 💥 gone', 'rip {who}', 'F {who}', '{who} out', 'brutal'],
+    wtaBomb: ['{who} fell, gone', 'rip {who}', 'F {who}', '{who} out', 'brutal'],
     wtaWinOther: ['{who} takes the whole pot', 'gg {who} 🏆', '{who} wins it all', 'pot goes to {who}'],
     // G4.2: reactive lines to YOUR moves (never the money-path rng — chance-gated Math.random only)
     voicePioneerTaunt: ['oh look whos brave', 'here comes the hero', 'lets see it then', 'bold move for someone with a bet on it', 'this ought to be good'],

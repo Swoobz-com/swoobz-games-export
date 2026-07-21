@@ -65,6 +65,17 @@
   var RISER_LO = 180, RISER_HI = 900, RISER_LP = 2000, RISER_MS = 420, RISER_MUL = 0.75; // peek->spin
   var STINGER_HZ = 98, STINGER_DETUNE = 1.01, STINGER_LP = 1400, STINGER_MS = 520, STINGER_MUL = 0.9; // final-two hit
 
+  // ---- TRAP-CASTLE re-voice (R1): plucked string on pick, wooden hatch-open thunk, falling whoosh ----
+  // All fixed-pitch, module-const, zero-param (RG-C5). A pluck/hatch/fall replace the old select/step/crash
+  // WOOD & STRING palette without touching any existing cue's amplitude behaviour.
+  var PLUCK_HZ = 330, PLUCK_MS = 260, PLUCK_MUL = 0.8, PLUCK_BP = 900, PLUCK_Q = 8; // biwa-ish plucked note
+  var PLUCK_NOISE_MS = 24, PLUCK_NOISE_MUL = 0.5;                                    // short attack transient
+  var HATCHOPEN_HZ = 176, HATCHOPEN_MS = 170, HATCHOPEN_MUL = 1.0, HATCHOPEN_LP = 620; // hollow wooden thunk
+  var HATCHOPEN_NOISE_LP = 1400, HATCHOPEN_NOISE_MUL = 0.55;                          // dry plank knock body
+  var FALL_BP_HI = 2600, FALL_BP_LO = 160, FALL_SAW_HI = 340, FALL_SAW_LO = 60;       // whoosh sweeps DOWN
+  var FALL_MS = 460, FALL_MUL = 1.0, FALL_NOISE_MUL = 0.85;                           // then an abrupt all-stop
+  var FALL_DISTANT_MUL = 0.5, FALL_DISTANT_LP = 700, FALL_DISTANT_MS = 340;           // a rival falling, further off
+
   // ---- ambient bed + torch-crackle scheduler (quietest layer) ------------
   var NOISE_BUF_SEC = 1;                            // scratch white-noise buffer (short bursts)
   var AMBIENT_BUF_SEC = 3;                          // looping brown-noise room-tone
@@ -414,6 +425,103 @@
     }
   }
 
+  // ---- plucked string (biwa-ish) on a tile pick: a short noise attack transient into a resonant
+  //      bandpass, plus a fast-attack / medium-decay triangle at a FIXED pitch (never value-scaled) ----
+  function playPluck() {
+    var c = ac();
+    if (!c) return;
+    var t0 = c.currentTime, dur = PLUCK_MS / 1000;
+    // the ringing string body (always plays — pure oscillator path)
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(PLUCK_HZ, t0);
+    osc.frequency.exponentialRampToValueAtTime(PLUCK_HZ * 0.985, t0 + dur);   // tiny slack as it decays
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(MASTER * PLUCK_MUL, t0 + 0.004);      // sharp pluck attack
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    var bp = filter('bandpass', PLUCK_BP, PLUCK_Q);
+    osc.connect(g);
+    if (bp) { g.connect(bp); bp.connect(c.destination); } else g.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+    // the pick transient (feature-detected noise burst — headless skips it silently)
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    if (src) {
+      var nbp = filter('bandpass', PLUCK_BP * 1.6, PLUCK_Q);
+      var ng = c.createGain();
+      env(ng, MASTER * PLUCK_MUL * PLUCK_NOISE_MUL, PLUCK_NOISE_MS, 0.001);
+      src.connect(nbp ? nbp : ng);
+      if (nbp) nbp.connect(ng);
+      ng.connect(c.destination);
+      src.start(t0); src.stop(t0 + PLUCK_NOISE_MS / 1000 + 0.02);
+    }
+  }
+
+  // ---- wooden hatch-open thunk on a SAFE reveal: a hollow low knock (sine drop) + a dry lowpassed
+  //      plank-knock noise body. Woodier + a touch higher than the shove THUD. ----
+  function playHatchOpen() {
+    var c = ac();
+    if (!c) return;
+    var t0 = c.currentTime, dur = HATCHOPEN_MS / 1000;
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(HATCHOPEN_HZ, t0);
+    osc.frequency.exponentialRampToValueAtTime(HATCHOPEN_HZ * 0.62, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(MASTER * HATCHOPEN_MUL, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    var lp = filter('lowpass', HATCHOPEN_LP, 0.9);
+    osc.connect(g);
+    if (lp) { g.connect(lp); lp.connect(c.destination); } else g.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    if (src) {
+      var nlp = filter('lowpass', HATCHOPEN_NOISE_LP, 0.7);
+      var ng = c.createGain();
+      env(ng, MASTER * HATCHOPEN_MUL * HATCHOPEN_NOISE_MUL, HATCHOPEN_MS * 0.5, 0.002);
+      src.connect(nlp ? nlp : ng);
+      if (nlp) nlp.connect(ng);
+      ng.connect(c.destination);
+      src.start(t0); src.stop(t0 + dur + 0.02);
+    }
+  }
+
+  // ---- the floor gives way: a falling WHOOSH (bandpass + saw both sweeping DOWN) that ends on an
+  //      abrupt all-stop — no explosion, no reverberant tail. `distant` = a rival falling further off. ----
+  function fallBody(mul, ms, distant) {
+    var c = ac();
+    if (!c) return;
+    var t0 = c.currentTime, dur = ms / 1000;
+    // 1) sawtooth pitch plummeting
+    var osc = c.createOscillator(), og = c.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(FALL_SAW_HI, t0);
+    osc.frequency.exponentialRampToValueAtTime(FALL_SAW_LO, t0 + dur);
+    og.gain.setValueAtTime(MASTER * mul, t0);
+    og.gain.exponentialRampToValueAtTime(MASTER * mul * 0.5, t0 + dur * 0.85);
+    og.gain.setValueAtTime(0.0001, t0 + dur);            // ABRUPT cut → silence (all-stop)
+    var lp = filter('lowpass', distant ? FALL_DISTANT_LP : 2400, 0.9);
+    osc.connect(og);
+    if (lp) { og.connect(lp); lp.connect(c.destination); } else og.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.01);
+    // 2) noise whoosh, bandpass swept high→low (the air rushing past) — feature-detected
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    if (src) {
+      var bp = filter('bandpass', FALL_BP_HI, 0.8);
+      var ng = c.createGain();
+      if (bp) { bp.frequency.setValueAtTime(FALL_BP_HI, t0); bp.frequency.exponentialRampToValueAtTime(FALL_BP_LO, t0 + dur); }
+      ng.gain.setValueAtTime(0.0001, t0);
+      ng.gain.exponentialRampToValueAtTime(MASTER * mul * FALL_NOISE_MUL, t0 + dur * 0.4);
+      ng.gain.exponentialRampToValueAtTime(MASTER * mul * FALL_NOISE_MUL * 0.4, t0 + dur * 0.85);
+      ng.gain.setValueAtTime(0.0001, t0 + dur);          // ABRUPT cut with the body
+      src.connect(bp ? bp : ng);
+      if (bp) bp.connect(ng);
+      ng.connect(c.destination);
+      src.start(t0); src.stop(t0 + dur + 0.01);
+    }
+  }
+  function playFall()        { fallBody(FALL_MUL, FALL_MS, false); }
+  function playFallDistant() { fallBody(FALL_DISTANT_MUL, FALL_DISTANT_MS, true); }
+
   // ============================ AMBIENT BED ================================
   var ambientOn = false;
   var ambientNodes = null;   // { src, gain }
@@ -498,6 +606,9 @@
     playStepPioneer: playStepPioneer, playCrashDistant: playCrashDistant,
     playTurnStart: playTurnStart, playUiTick: playUiTick, playWhoosh: playWhoosh,
     playThud: playThud, playRiser: playRiser, playStinger: playStinger,
+    // TRAP-CASTLE re-voice (R1): pluck on pick · wooden thunk on safe reveal · falling whoosh + all-stop
+    playPluck: playPluck, playHatchOpen: playHatchOpen,
+    playFall: playFall, playFallDistant: playFallDistant,
     // ambient bed
     startAmbient: startAmbient, stopAmbient: stopAmbient,
     // toggle
