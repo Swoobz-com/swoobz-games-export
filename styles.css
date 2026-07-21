@@ -211,6 +211,8 @@ body {
 
 /* ---- descent depth gauge (H1.5): vertical S1..Sn torch-lit ladder, marker sinks with depth ---- */
 .depth-head { margin-top: 2px; border-top: 1px solid var(--border); padding-top: 8px; }
+/* R11: the round's difficulty mirrored beside the gauge — a plain label only (RG-C5: no escalation keyed on it) */
+.rail-diff { margin-left: 6px; font-size: 9px; letter-spacing: 0.14em; color: var(--cyan); font-weight: 700; opacity: 0.85; }
 .depth-gauge { list-style: none; position: relative; display: flex; flex-direction: column; padding: 3px 0; flex: 0 1 auto; min-height: 0; overflow: hidden; }
 .depth-gauge::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: rgba(255,255,255,0.06); }
 .depth-rung { display: flex; align-items: center; gap: 9px; height: 15px; }
@@ -835,6 +837,19 @@ body {
   transition: color .12s, border-color .12s, background .12s; }
 .entry-chip:hover { color: var(--e-bone); border-color: var(--e-hair); background: rgba(233,238,245,0.06); }
 .entry-chip.is-active { color: var(--e-cyan-sm); border-color: var(--e-cyan-30); background: rgba(14,165,233,0.06); }
+
+/* R11 difficulty selector — same flat-glass-pill register as the stake chips. Active = text + border +
+   POSITION (triple-channel, no value colour). The RTP line is a permanent fairness disclosure. */
+.entry-diff { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+.entry-diff-label { font: 700 10px var(--mono); letter-spacing: 0.18em; color: var(--e-bone-45); }
+.entry-diff-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.entry-diff-opt { height: 44px; border-radius: 999px; background: rgba(233,238,245,0.03); border: 1px solid var(--e-hair-soft);
+  color: var(--e-bone-65); font: 700 13px var(--mono); letter-spacing: 0.08em; cursor: pointer; touch-action: manipulation;
+  transition: color .12s, border-color .12s, background .12s; }
+.entry-diff-opt:hover { color: var(--e-bone); border-color: var(--e-hair); background: rgba(233,238,245,0.06); }
+.entry-diff-opt.is-active { color: var(--e-cyan-sm); border-color: var(--e-cyan-30); background: rgba(14,165,233,0.06); }
+.entry-diff-copy { font: 500 11px var(--mono); letter-spacing: 0.02em; color: var(--e-bone-60); min-height: 14px; }
+.entry-diff-rtp { font: 700 10px var(--mono); letter-spacing: 0.05em; color: var(--e-bone-45); }
 
 /* CTA + skip pinned toward the bottom of the column with breathing room (margin-top:auto leaves
    the reserved gap above for a coming difficulty selector without any relayout) */

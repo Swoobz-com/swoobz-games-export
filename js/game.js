@@ -123,6 +123,8 @@
   // ---- state ----
   var S = {
     mode: 'solo',         // 'solo' (climb & cash) | 'wta' (winner-takes-all pot)
+    difficulty: 'normal', // R11: 'easy' | 'normal' | 'hard' — the SELECTED solo mode (entry/idle only);
+                          //      the round's active mode is snapshotted onto S.round.difficulty at start
     phase: 'idle',        // idle | lobby | spin | turn | reveal | shove | crash | gap | ended
     result: null,         // win | loss | push
     balance: START_BALANCE,
@@ -259,6 +261,8 @@
     S.balance -= S.bet;
     var seed = R.makeSeed();
     S.round = { seed: seed, seedHash: R.fnv1a(seed), rng: R.mulberry32(R.seedToInt(seed)) };
+    // R11: LOCK the difficulty for this round now — the entry/idle selector can't change it mid-descent.
+    S.round.difficulty = M.coerceDiff(S.difficulty);
     // Solo is a 4-runner board (you + 3 NPCs — matches the sketch); the full roster is only
     // for filling a Winner-Takes-All pot lobby.
     S.runners = [makeRunner(0, 'You', PLAYER_COLOR, true, 'human')]
@@ -288,7 +292,9 @@
   function armBombs() {
     var fresh = freshTiles();
     if (fresh.length === 0) { S.section.bombSet = new Set(); return; }
-    var count = M.bombCountFor(S.section.index, S.section.shoveStep, fresh.length);
+    // R11: the round's difficulty was snapshotted at start (S.round.difficulty). Solo only — WTA has
+    // no S.round.difficulty, so this coerces to NORMAL, keeping the WTA draw stream byte-identical.
+    var count = M.bombCountFor(S.section.index, S.section.shoveStep, fresh.length, S.round && S.round.difficulty);
     var shuffled = seededShuffle(fresh, S.round.rng);
     S.section.bombSet = new Set(shuffled.slice(0, count));
   }
@@ -529,7 +535,7 @@
   function endRound(result) {
     S.result = result;
     S.phase = 'ended';
-    S.lastFair = { seed: S.round.seed, hash: S.round.seedHash };
+    S.lastFair = { seed: S.round.seed, hash: S.round.seedHash, diff: S.round.difficulty };  // R11: record the mode this round actually ran
     if (S.banner) S.banner.newDeepest = updateDescentLog(result);   // G4.1: presentation-only, no money effect
     showBanner();
     updateHud();
@@ -843,7 +849,7 @@
   }
   function finishWtaEnd() {
     S.phase = 'ended';
-    S.lastFair = { seed: S.round.seed, hash: S.round.seedHash };
+    S.lastFair = { seed: S.round.seed, hash: S.round.seedHash, diff: null };  // R11: pot mode has no difficulty ramp
     showBanner();
     updateHud();
   }
@@ -3299,6 +3305,7 @@
   }
 
   function updateRail() {
+    updateRailDiff();   // R11: keep the 'MODE DESCENT' label in sync with the locked round / selection
     var list = $('rail-list');
     list.innerHTML = '';
     _railYouMult = null;   // rebuilt below; the live ref is kept only for your still-climbing row (G3.5)
@@ -3417,7 +3424,10 @@
     var f = S.lastFair;
     $('fair-hash').textContent = f ? f.hash : (S.round && S.round.seedHash ? S.round.seedHash : 'shown when a round starts');
     $('fair-seed').textContent = f ? f.seed : 'revealed when the round ends';
-    $('fair-diff').textContent = M.TILES + ' tiles/section · ' + M.SECTIONS + ' sections';
+    // R11: show the mode the round actually ran (recorded at start → mid-round selector changes can't lie).
+    // Pot mode (WTA, diff null) has no ramp, so it shows only the board shape, as before.
+    var diffName = (f && 'diff' in f) ? f.diff : (S.mode === 'solo' ? ((S.round && S.round.difficulty) || S.difficulty) : null);
+    $('fair-diff').textContent = (diffName ? diffName.toUpperCase() + ' · ' : '') + M.TILES + ' tiles/section · ' + M.SECTIONS + ' sections';
     var wrap = $('fair-traps'); wrap.innerHTML = '';
     var note = document.createElement('div');
     note.className = 'fair-trap-row';
@@ -3670,6 +3680,48 @@
   // idle playable game with NO auto-start — this preserves the single-Escape driver contract exactly.
   function escapeEntry() { if (!entryOpen()) return; hideEntry(); markIntroSeen(); }
 
+  // =====================================================================
+  //  R11: DIFFICULTY (easy / normal / hard) — the entry selector + persistence + the in-game rail label.
+  //  The ONLY money-path effect is the bombCountFor ramp (locked onto S.round.difficulty at start).
+  //  RG-C5: this is a math/odds lever only — it never touches audio, win-tier, celebration or heartbeat
+  //  tables. All localStorage is try/catch-guarded so the no-localStorage path (file://, smoke) defaults
+  //  to NORMAL and is byte-identical to pre-R11.
+  // =====================================================================
+  var DIFF_COPY = {                              // honest one-line micro-copy per mode (the mono line)
+    easy: 'fewer traps · smaller steps',
+    normal: 'the classic descent',
+    hard: 'more traps · bigger steps',
+  };
+  function loadDifficulty() {
+    var d = 'normal';
+    try { if (window.localStorage) { var v = window.localStorage.getItem('mr_difficulty'); if (v) d = v; } } catch (e) {}
+    return M.coerceDiff(d);                       // invalid/absent → normal
+  }
+  function persistDifficulty(d) { try { if (window.localStorage) window.localStorage.setItem('mr_difficulty', d); } catch (e) {} }
+  // the mode shown in the rail: the LOCKED round mode while a round is live, else the current selection
+  function activeDiff() {
+    return (S.phase !== 'idle' && S.phase !== 'ended' && S.round && S.round.difficulty) ? S.round.difficulty : S.difficulty;
+  }
+  function setDifficulty(d) {
+    // locked once a round is running — the selector only applies at entry / idle / ended
+    if (S.phase !== 'idle' && S.phase !== 'ended' && !entryOpen()) return;
+    S.difficulty = M.coerceDiff(d);
+    persistDifficulty(S.difficulty);
+    syncDifficultyUi();
+  }
+  function syncDifficultyUi() {
+    Array.prototype.forEach.call(document.querySelectorAll('.entry-diff-opt'), function (b) {
+      var on = b.getAttribute('data-diff') === S.difficulty;   // triple-channel: text + border (.is-active) + position
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var copy = $('entry-diff-copy'); if (copy) copy.textContent = DIFF_COPY[S.difficulty] || DIFF_COPY.normal;
+    updateRailDiff();
+  }
+  function updateRailDiff() {
+    var el = $('rail-diff'); if (el) el.textContent = activeDiff().toUpperCase() + ' DESCENT';
+  }
+
   function init() {
     syncSize();
     canvas.addEventListener('pointerdown', onCanvasPointer);
@@ -3686,6 +3738,10 @@
       c.addEventListener('click', function () { var v = c.getAttribute('data-bet'); setBet(v === 'max' ? 'max' : parseInt(v, 10)); });
     });
     var es = $('entry-start'); if (es) es.addEventListener('click', confirmEntry);
+    // R11 difficulty selector (entry screen) — sets S.difficulty, persists it, locked once a round runs
+    Array.prototype.forEach.call(document.querySelectorAll('.entry-diff-opt'), function (b) {
+      b.addEventListener('click', function () { setDifficulty(b.getAttribute('data-diff')); });
+    });
     $('btn-sound').addEventListener('click', function () {
       var on = !A.isEnabled(); A.setEnabled(on);
       if (on) A.startAmbient(); else A.stopAmbient();   // toggle the torchlit room-tone bed with sound (G3.9)
@@ -3735,6 +3791,9 @@
         else if (kst === 'unknown' || kst === 'proven') commitPick(S.active, n - 1);   // Solo: pioneer OR follow (never a bomb)
       }
     });
+    // R11: restore the remembered difficulty (defaults to NORMAL with no localStorage) + paint the selector/rail
+    S.difficulty = loadDifficulty();
+    syncDifficultyUi();
     updateHud();
     updateTimerHud();
     // TRAP-CASTLE (R7): the stake-first ENTRY screen is now the first surface in solo mode. It shows on

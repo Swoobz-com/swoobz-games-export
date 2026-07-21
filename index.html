@@ -103,7 +103,7 @@
         <div class="rail-head chat-head">TABLE CHAT</div>
         <ul class="chat-list" id="chat-list" aria-live="polite" aria-relevant="additions"><!-- NPC banter, filled by JS --></ul>
         <!-- descent depth gauge — your marker sinks S1..Sn as you go deeper; filled by JS -->
-        <div class="rail-head depth-head">DESCENT DEPTH</div>
+        <div class="rail-head depth-head">DESCENT DEPTH <span class="rail-diff mono" id="rail-diff" aria-label="Difficulty mode">NORMAL DESCENT</span></div>
         <ol class="depth-gauge" id="depth-gauge" aria-label="Descent depth"><!-- rungs filled by JS --></ol>
         <div class="depth-log" id="depth-log"><!-- deepest / best banked (or pot / alive in WTA) --></div>
         <div class="rail-foot">
@@ -233,7 +233,19 @@
             <button data-bet="max" class="entry-chip" type="button">MAX</button>
           </div>
         </div>
-        <!-- reserved space above the CTA for a coming difficulty selector (slots in without relayout) -->
+        <!-- R11 difficulty selector — flat glass pills in the season register; NORMAL pre-selected.
+             Selection state is border + text + POSITION (triple-channel), never colour alone. The RTP
+             line is a permanent fairness disclosure (every mode is 96.5%). -->
+        <div class="entry-diff" role="group" aria-label="Difficulty">
+          <div class="entry-diff-label">DIFFICULTY</div>
+          <div class="entry-diff-seg">
+            <button class="entry-diff-opt" data-diff="easy" type="button" aria-pressed="false">EASY</button>
+            <button class="entry-diff-opt is-active" data-diff="normal" type="button" aria-pressed="true">NORMAL</button>
+            <button class="entry-diff-opt" data-diff="hard" type="button" aria-pressed="false">HARD</button>
+          </div>
+          <div class="entry-diff-copy mono" id="entry-diff-copy">the classic descent</div>
+          <div class="entry-diff-rtp mono">RTP 96.5% on every difficulty</div>
+        </div>
         <div class="entry-panel-foot">
           <button class="entry-cta" id="entry-start" type="button">START DESCENT</button>
           <label class="entry-skip-row" id="entry-skip-row">

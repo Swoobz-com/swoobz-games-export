@@ -23,10 +23,25 @@
   // Bombs hidden among the currently-fresh (unknown) tiles. Ramps with depth AND with how
   // "shoved" the board is (each pick reshuffles + adds danger) — so pioneering later is harder.
   // Always leaves at least one safe fresh tile (q > 0) and, while there are ≥2 fresh, ≥1 bomb.
-  var BOMB_BASE = 1, SEC_RAMP = 0.45, SHV_RAMP = 0.40;
-  function bombCountFor(section, shoveStep, freshTotal) {
+  //
+  // DIFFICULTY (R11): these ramp constants are the ONLY difficulty lever. The model stays FAIR in
+  // EVERY mode BY CONSTRUCTION — pioneerFactor = freshTotal/safe exactly cancels the survival odds
+  // and RTP is folded in once at cash-out — so more/fewer traps only reshapes VARIANCE (win% and
+  // the multiplier-step size), never the 96.5% edge. NORMAL's constants are the pre-R11 formula
+  // (BOMB_BASE=1 / SEC_RAMP=0.45 / SHV_RAMP=0.40) verbatim, so with the default param every legacy
+  // call site is bit-identical.
+  var DIFF = {
+    easy:   { base: 1, sec: 0.25, shv: 0.20 },   // fewer traps · smaller steps
+    normal: { base: 1, sec: 0.45, shv: 0.40 },   // == legacy BOMB_BASE / SEC_RAMP / SHV_RAMP
+    hard:   { base: 2, sec: 0.60, shv: 0.50 },   // more traps · bigger steps
+  };
+  var DIFFICULTIES = ['easy', 'normal', 'hard'];
+  // unknown/absent difficulty coerces to NORMAL (the safe, legacy-identical default)
+  function coerceDiff(difficulty) { return Object.prototype.hasOwnProperty.call(DIFF, difficulty) ? difficulty : 'normal'; }
+  function bombCountFor(section, shoveStep, freshTotal, difficulty) {
     if (freshTotal <= 1) return 0;             // a lone fresh tile MUST be safe (no forced death)
-    var raw = BOMB_BASE + Math.floor(section * SEC_RAMP) + Math.floor(shoveStep * SHV_RAMP);
+    var d = DIFF[coerceDiff(difficulty)];
+    var raw = d.base + Math.floor(section * d.sec) + Math.floor(shoveStep * d.shv);
     return Math.max(1, Math.min(raw, freshTotal - 1));
   }
 
@@ -83,6 +98,42 @@
         var b = bombCountFor(s, sh, ft);
         if (b < 1 || b > ft - 1) throw new Error('bomb clamp drift ft=' + ft);
       }
+    // ---- DIFFICULTY ramps (R11) ----
+    // (a) every mode leaves a safe fresh tile AND ≥1 bomb across the whole board space
+    for (var di = 0; di < DIFFICULTIES.length; di++) {
+      var dk = DIFFICULTIES[di];
+      for (var ds = 0; ds <= 8; ds++) for (var dsh = 0; dsh <= 7; dsh++)
+        for (var dft = 2; dft <= TILES; dft++) {
+          var db = bombCountFor(ds, dsh, dft, dk);
+          if (db < 1 || db > dft - 1) throw new Error('difficulty clamp drift ' + dk + ' ft=' + dft);
+        }
+    }
+    // (b) NORMAL == legacy: values computed by hand from the pre-R11 formula
+    //     raw = 1 + floor(section*0.45) + floor(shove*0.40), clamped to [1, fresh-1].
+    //     The default param, explicit 'normal', and any unknown value MUST all match.
+    var NORMAL_TABLE = [
+      [0, 0, 5, 1], [2, 1, 5, 1], [4, 2, 5, 2], [8, 5, 5, 4],
+      [3, 0, 5, 2], [5, 3, 5, 4], [6, 4, 4, 3], [0, 0, 2, 1],
+    ];
+    for (var ni = 0; ni < NORMAL_TABLE.length; ni++) {
+      var row = NORMAL_TABLE[ni], want = row[3];
+      if (bombCountFor(row[0], row[1], row[2], 'normal') !== want) throw new Error('NORMAL legacy drift at ' + row.slice(0, 3));
+      if (bombCountFor(row[0], row[1], row[2]) !== want) throw new Error('NORMAL default-param drift at ' + row.slice(0, 3));
+      if (bombCountFor(row[0], row[1], row[2], 'bogus') !== want) throw new Error('NORMAL coerce drift at ' + row.slice(0, 3));
+    }
+    // (c) monotone ramp everywhere: easy <= normal <= hard (the honest difficulty direction)
+    for (var cs = 0; cs <= 8; cs++) for (var csh = 0; csh <= 7; csh++)
+      for (var cft = 2; cft <= TILES; cft++) {
+        var be = bombCountFor(cs, csh, cft, 'easy'),
+            bn = bombCountFor(cs, csh, cft, 'normal'),
+            bh = bombCountFor(cs, csh, cft, 'hard');
+        if (!(be <= bn && bn <= bh)) throw new Error('difficulty ramp order broke at ' + [cs, csh, cft]);
+      }
+    // (d) lone / empty fresh tile is safe in EVERY mode (never a forced death)
+    for (var li = 0; li < DIFFICULTIES.length; li++) {
+      if (bombCountFor(8, 5, 1, DIFFICULTIES[li]) !== 0) throw new Error('lone fresh must be safe ' + DIFFICULTIES[li]);
+      if (bombCountFor(0, 0, 0, DIFFICULTIES[li]) !== 0) throw new Error('empty fresh must be 0 ' + DIFFICULTIES[li]);
+    }
     // winner-takes-all: pot multiple = field × RTP, and one live bomb keeps q > 0
     if (wtaPayoutBps(8) !== RTP_BPS * 8) throw new Error('WTA payout drift');
     if (wtaPotCents(4, 5000) !== 20000) throw new Error('WTA pot drift');
@@ -92,6 +143,7 @@
   window.MazeMath = {
     ONE_X_BPS: ONE_X_BPS, RTP_BPS: RTP_BPS, SECTIONS: SECTIONS, TILES: TILES,
     bombCountFor: bombCountFor, pioneerFactor: pioneerFactor, followFactor: followFactor,
+    DIFF: DIFF, DIFFICULTIES: DIFFICULTIES, coerceDiff: coerceDiff,
     displayMultBps: displayMultBps, settleCents: settleCents,
     formatX: formatX, formatMoney: formatMoney,
     // winner-takes-all

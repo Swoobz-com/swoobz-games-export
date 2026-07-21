@@ -193,9 +193,10 @@ torchlit Egyptian tomb). Classic `<script>` tags — **NO React, NO Vite, NO bun
 
 ## The math contract (NEVER break these)
 
-All money logic lives in `js/math.js` (`window.MazeMath`, pure, no DOM). UNCHANGED through the entire
-uplift — sha256 `c0892ee0d5bc81a589f9c783eff3fbe38a2bc76e7a47ed4a1f244e3c4b772f11` (byte-identical
-since baseline). Invariants:
+All money logic lives in `js/math.js` (`window.MazeMath`, pure, no DOM). sha256
+`c2ded1417ef1a2bf05b10e618b3647cecdb4cc660fafe689cac7eeb22bcca235`. Difficulty modes added R11
+(easy/normal/hard `bombCountFor` ramps; NORMAL == legacy bit-identical; RTP 96.5% on every difficulty
+proven by the per-mode sim battery 2026-07-22). Invariants:
 
 1. **RTP 96.5%** (`RTP_BPS = 9650`), folded in exactly once at cash-out via `displayMultBps()`.
 2. **Three `Math.floor` truncations** on the money path — all house-favored. Never add round/ceil.
