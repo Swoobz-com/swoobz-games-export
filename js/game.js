@@ -58,10 +58,27 @@
 
   // ---- living-descent scene tuning (G1; presentation-only, RG-C5: never derived from game value) ----
   var CAM_BEAT_MS = 520;              // eased overshoot when a fresh section scrolls into view
-  var TORCH_PULSE_MS = 400;           // one-shot torch-bloom pulse fired on a section advance
-  var DEPTH_COOL_MAX = 0.30;          // deepest-section cool-dark grade overlay alpha (0 at S1)
-  var TORCH_DEPTH_DIM = 0.55;         // torch glow dims by up to this fraction as you descend
-  var EMBER_CAP = 10;                 // hard cap on rising ember motes near the torches
+  var TORCH_PULSE_MS = 400;           // one-shot lattice-glow bloom pulse fired on a section advance
+  var DEPTH_COOL_MAX = 0.30;          // deepest-section depth-grade overlay alpha (0 at S1)
+  var TORCH_DEPTH_DIM = 0.55;         // lantern glow dims by up to this fraction as you descend
+  var EMBER_CAP = 10;                 // hard cap on rising ember motes near the lanterns
+
+  // ---- TRAP-CASTLE castle-shift beat (R2; presentation-only, module-const, RG-C5) ----
+  var CASTLE_SHIFT_MS = 420;          // section-advance: parallax-plane lateral shear duration
+  var CASTLE_SHIFT_PX = 10;           // far-plane lateral shear amplitude (near plane shears the other way, smaller)
+
+  // ---- TRAP-CASTLE depth-regime table (R2; RG-C5: keyed ONLY on the section-index band, NEVER money/value;
+  //      mirrors the WIN_TIER_* / TIER_* pattern — fixed per-band 'r,g,b' lookups, arithmetic only to INDEX).
+  //      Bands: sections 0-1 warm AMBER (cozy upper castle) · 2-3 cold INDIGO · 4+ deep CRIMSON (the abyss). ----
+  var REGIME_INDIGO = 2, REGIME_CRIMSON = 4;                       // band thresholds (== WIN_TIER_DEEP/FULL cadence)
+  var REGIME_BG_TOP   = ['14,10,6',   '8,10,20',   '16,6,8'];      // structural interior top (darkest)
+  var REGIME_BG_MID   = ['30,20,10',  '16,20,40',  '34,10,14'];    // mid-wall wash
+  var REGIME_CORE     = ['255,168,80','120,150,255','255,90,80'];  // abyss glow-core far below (warm gold / indigo / crimson)
+  var REGIME_LANTERN  = ['255,176,88','150,180,255','255,120,96']; // lattice-window / lantern light
+  var REGIME_EMBER    = ['255,150,70','150,190,255','255,110,80']; // rising motes
+  var REGIME_DUST     = ['255,214,150','190,205,255','255,170,150']; // ambient dust
+  var REGIME_GRADE    = ['26,14,4',   '12,18,44',  '32,8,12'];     // depth-grade overlay tint (warm-dark / cool / crimson)
+  var REGIME_VIGNETTE = ['6,3,0',     '3,4,12',    '10,2,4'];      // vignette edge colour
 
   // ---- sculpted-token + board-read tuning (G2; presentation-only, RG-C5: never derived from game value) ----
   var LABEL_COMPACT_W = 92;           // below this tile width the under-tile labels collapse to compact chips (mobile)
@@ -138,7 +155,8 @@
     cameraDepth: 0,
     camTarget: 0,         // last camera target seen (drives the section-advance beat)
     camBeat: null,        // { from, to, t, dur } eased overshoot on a section advance
-    torchPulse: 0,        // ms remaining on the one-shot torch-bloom pulse
+    torchPulse: 0,        // ms remaining on the one-shot lattice-glow bloom pulse
+    shiftSlide: 0,        // R2: ms remaining on the castle-shift parallax lateral shear
     flash: 0,
     tileFx: null,         // { tile, section, t, dur } reveal pop
     shakeAmp: 0,          // decaying camera shake on a bomb
@@ -250,7 +268,7 @@
     resetBeats();                                  // clear any lingering death/win/beat FX from the last round
     A.startAmbient();                              // torchlit room-tone bed (idempotent; no-op headless) — first round gesture
     S.roundCount++;
-    S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0;
+    S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0; S.shiftSlide = 0;
     // who leads rotates each round (round 1 → runner 1 first, round 2 → runner 2, …) so
     // it's never always you; within a round it rotates again per section.
     S.leadBase = S.roundCount % S.runners.length;
@@ -555,7 +573,7 @@
     S.mode = 'wta';
     S.phase = 'lobby';
     S.section = null; S.wta = null; S.pending = null; S.result = null; S.banner = null;
-    S.runners = []; S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0;
+    S.runners = []; S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0; S.shiftSlide = 0;
     $('banner').hidden = true;
     var op = (S.lobby && S.lobby.stakeOp) || 10;
     S.lobby = {
@@ -659,7 +677,7 @@
       turnPtr: 0, ff: false, winner: -1, cleared: {},
     };
     S.roundCount++;
-    S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0;
+    S.cameraDepth = 0; S.camTarget = 0; S.camBeat = null; S.torchPulse = 0; S.shiftSlide = 0;
     S.displayMult = 1; S.cashFx = null; S.pending = null;
     S.banner = null; S.result = null;
     resetBeats();                                  // clear any lingering death/win/spinner FX
@@ -999,15 +1017,22 @@
   // on a section advance with no pop. WTA descends past M.SECTIONS → clamps at 1 (fully deep).
   function depthFactor() { return Math.max(0, Math.min(1, S.cameraDepth / Math.max(1, M.SECTIONS - 1))); }
 
+  // R2 depth-regime: which environmental band the ACTIVE section sits in (0 amber / 1 indigo / 2 crimson).
+  // RG-C5: a pure section-index band lookup (never money/value), so the regime shifts only on a real descent.
+  function regimeFor(sectionIdx) { return sectionIdx >= REGIME_CRIMSON ? 2 : sectionIdx >= REGIME_INDIGO ? 1 : 0; }
+  function activeRegime() { return regimeFor(S.section ? S.section.index : 0); }
+
   // Camera scroll toward a new depth. A change of target (a section advance) fires an easeOutBack
   // overshoot beat + a one-shot torch-bloom pulse; otherwise it settles exponentially. reduceMotion
   // keeps the plain settle (no overshoot, no bloom).
   function tweenCamera(dt, camTarget) {
     if (camTarget !== S.camTarget) {
+      var descending = camTarget > S.camTarget;
       if (!reduceMotion) {
         S.camBeat = { from: S.cameraDepth, to: camTarget, t: 0, dur: CAM_BEAT_MS };
-        if (camTarget > S.camTarget) S.torchPulse = TORCH_PULSE_MS;   // bloom only when descending
+        if (descending) { S.torchPulse = TORCH_PULSE_MS; S.shiftSlide = CASTLE_SHIFT_MS; }   // R2: lattice bloom + castle-shift shear
       }
+      if (descending) A.playGroan();   // audio (R2): low wooden castle-shift groan on a section advance
       S.camTarget = camTarget;
     }
     if (S.camBeat) {
@@ -1019,6 +1044,12 @@
       S.cameraDepth += (camTarget - S.cameraDepth) * Math.min(1, dt / 130);
     }
     if (S.torchPulse > 0) S.torchPulse = Math.max(0, S.torchPulse - dt);
+    if (S.shiftSlide > 0) S.shiftSlide = Math.max(0, S.shiftSlide - dt);   // R2: castle-shift shear timer
+  }
+  // R2: eased lateral shear offset for the castle-shift beat (a sine hump out-and-back → returns to rest).
+  function castleShiftX() {
+    if (reduceMotion || S.shiftSlide <= 0) return 0;
+    return Math.sin((1 - S.shiftSlide / CASTLE_SHIFT_MS) * Math.PI) * CASTLE_SHIFT_PX;
   }
 
   // =====================================================================
@@ -1133,25 +1164,14 @@
   var _vigGrad = null, _vigKey = '';
   function drawBackdrop(L) {
     var depthT = depthFactor();
-    // 1) the pyramid-shaft photo (cover-fit, a whisper of parallax with the descent)
-    if (bgIsReady()) {
-      var iw = bgImg.naturalWidth, ih = bgImg.naturalHeight;
-      var s = Math.max(VW / iw, VH / ih), dw = iw * s, dh = ih * s;
-      var par = Math.min(24, S.cameraDepth * 2.2);   // sinks slightly as you descend
-      ctx.drawImage(bgImg, (VW - dw) / 2, (VH - dh) / 2 - par, dw, dh);
-    } else {
-      var bk = VW + 'x' + VH;
-      if (bk !== _bgKey) {
-        _bgGrad = ctx.createLinearGradient(0, 0, 0, VH);
-        _bgGrad.addColorStop(0, '#0a1016'); _bgGrad.addColorStop(0.5, '#0c1319'); _bgGrad.addColorStop(1, '#0a1418');
-        _bgKey = bk;
-      }
-      ctx.fillStyle = _bgGrad; ctx.fillRect(0, 0, VW, VH);
-    }
-    // 1b) FAR parallax plane: a soft top/bottom darkening that drifts SLOWER than the image, so the
-    //     shaft reads as receding depth behind the board (cached gradient, translated each frame).
+    var regime = activeRegime();
+    // 1) TRAP-CASTLE (R2): a fully-procedural castle interior over the abyss — dark beams, lattice
+    //    moon-windows, stacked facades receding into a warm glow-core far below. The tomb PNG is retired.
+    drawCastleBackdrop(depthT, regime);
+    // 1b) FAR parallax plane: a soft top/bottom darkening that drifts SLOWER than the beams, so the
+    //     hall reads as receding depth behind the board (cached gradient, translated each frame).
     drawParallaxFar();
-    drawTorchGlow(depthT);   // flickering firelight on the sconces (dims with depth; additive, before the scrim)
+    drawLanternGlow(depthT, regime);   // lattice-window + lantern firelight (dims with depth; additive, before the scrim)
     // 1c) NEAR parallax plane: soft column shadows hugging the outer edges that shift slightly FASTER
     //     than the backdrop as you descend — the corridor walls closing in. Subtle (depth, not a ride).
     drawParallaxNear(depthT);
@@ -1180,25 +1200,101 @@
       ctx.beginPath(); ctx.moveTo(padL + 13, 0); ctx.lineTo(padL + 13, VH); ctx.moveTo(padR - 13, 0); ctx.lineTo(padR - 13, VH); ctx.stroke();
       ctx.restore();
     }
-    // 3) vignette for depth (warm-black to sit with the torchlit tomb); deepens with descent.
-    //    Keyed on the depth QUANTIZED to 0.05 so the cache still hits between section advances.
+    // 3) vignette for depth (REGIME edge colour: warm-black amber / cold indigo / crimson); deepens with
+    //    descent. Keyed on the depth QUANTIZED to 0.05 + regime so the cache still hits between advances.
     var dq = Math.round(depthT / 0.05) * 0.05;
-    var vk = VW + 'x' + VH + '|' + dq.toFixed(2);
+    var vk = VW + 'x' + VH + '|' + dq.toFixed(2) + '|' + regime;
     if (vk !== _vigKey || !_vigGrad) {
       _vigGrad = ctx.createRadialGradient(VW / 2, VH * 0.5, VH * 0.30, VW / 2, VH * 0.5, VH * 0.95);
-      _vigGrad.addColorStop(0, 'transparent'); _vigGrad.addColorStop(1, 'rgba(6,3,0,' + (0.44 + 0.22 * dq).toFixed(3) + ')');
+      _vigGrad.addColorStop(0, 'transparent'); _vigGrad.addColorStop(1, 'rgba(' + REGIME_VIGNETTE[regime] + ',' + (0.44 + 0.22 * dq).toFixed(3) + ')');
       _vigKey = vk;
     }
     ctx.fillStyle = _vigGrad; ctx.fillRect(0, 0, VW, VH);
-    // 3b) cool-dark depth grade: a flat cool overlay whose alpha ramps 0 → ~0.30 with depth, so the
-    //     scene cools and darkens the deeper you go (the board is drawn AFTER this, so it stays lit).
+    // 3b) depth grade: a flat REGIME-tinted overlay whose alpha ramps 0 → ~0.30 with depth, so the scene
+    //     shifts warm-amber → cold-indigo → crimson the deeper you go (the board is drawn AFTER this, so it stays lit).
     if (depthT > 0.001) {
-      ctx.fillStyle = 'rgba(10,16,26,' + (DEPTH_COOL_MAX * depthT).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(' + REGIME_GRADE[regime] + ',' + (DEPTH_COOL_MAX * depthT).toFixed(3) + ')';
       ctx.fillRect(0, 0, VW, VH);
     }
-    // 4) warm dust motes + rising ember motes drifting in the torchlight (density scales with depth)
-    drawDust(depthT);
-    drawEmbers(depthT);
+    // 4) dust motes + rising ember motes drifting in the lantern light (REGIME-tinted; density scales with depth)
+    drawDust(depthT, regime);
+    drawEmbers(depthT, regime);
+  }
+
+  // ---- TRAP-CASTLE procedural backdrop (R2): a vast castle interior suspended over the abyss. The base
+  //      gradient (structural top → warm glow-core bottom) is cached per viewport+regime; the beams,
+  //      lattice moon-windows and receding facades are cheap direct draws (arcs/rects/lines) that drift
+  //      with the descent + castle-shift shear. Only stubbed ctx ops — smoke-safe. ----
+  var _castleGrad = null, _castleKey = '';
+  function castleBaseGrad(regime) {
+    var k = VW + 'x' + VH + '|' + regime;
+    if (k === _castleKey && _castleGrad) return _castleGrad;
+    var g = ctx.createLinearGradient(0, 0, 0, VH);
+    g.addColorStop(0, 'rgba(' + REGIME_BG_TOP[regime] + ',1)');
+    g.addColorStop(0.42, 'rgba(' + REGIME_BG_MID[regime] + ',1)');
+    g.addColorStop(0.80, 'rgba(' + REGIME_CORE[regime] + ',0.16)');   // the abyss glow-core warms up toward the base
+    g.addColorStop(1, 'rgba(' + REGIME_CORE[regime] + ',0.42)');
+    _castleGrad = g; _castleKey = k; return g;
+  }
+  function drawCastleBackdrop(depthT, regime) {
+    var core = REGIME_CORE[regime], lant = REGIME_LANTERN[regime];
+    var sx = castleShiftX();                                          // castle-shift lateral shear
+    // base wall + abyss gradient
+    ctx.fillStyle = castleBaseGrad(regime); ctx.fillRect(0, 0, VW, VH);
+    // the GLOW CORE far below — a broad additive radial at bottom-centre, bloomed on a section advance
+    var bloom = reduceMotion ? 1 : (1 + 0.6 * (S.torchPulse / TORCH_PULSE_MS));
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    var cg = ctx.createRadialGradient(VW * 0.5, VH * 1.06, 0, VW * 0.5, VH * 1.06, VH * 0.72);
+    cg.addColorStop(0, 'rgba(' + core + ',' + (0.5 * bloom).toFixed(3) + ')');
+    cg.addColorStop(0.5, 'rgba(' + core + ',' + (0.16 * bloom).toFixed(3) + ')');
+    cg.addColorStop(1, 'rgba(' + core + ',0)');
+    ctx.fillStyle = cg; ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+    // stacked facade silhouettes receding DOWN into the core (darker bands narrowing toward centre)
+    var par = reduceMotion ? 0 : Math.min(30, S.cameraDepth * 2.4);
+    ctx.save();
+    for (var f = 0; f < 4; f++) {
+      var fy = VH * (0.60 + f * 0.11) - par * (0.4 + f * 0.2);
+      var inset = VW * (0.06 + f * 0.07);
+      ctx.fillStyle = 'rgba(' + REGIME_BG_TOP[regime] + ',' + (0.5 - f * 0.09).toFixed(3) + ')';
+      ctx.fillRect(inset + sx * (0.3 + f * 0.2), fy, VW - inset * 2, VH * 0.10);
+      ctx.strokeStyle = 'rgba(' + lant + ',' + (0.05 + 0.02 * f).toFixed(3) + ')';   // a hair of lantern rim on each ledge
+      ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(inset + sx, fy); ctx.lineTo(VW - inset, fy); ctx.stroke();
+    }
+    ctx.restore();
+    // vertical wooden BEAMS / pillars (dark, with a lit inner edge), drifting with the descent + shear
+    ctx.save();
+    var beamXs = [VW * 0.14, VW * 0.40, VW * 0.60, VW * 0.86];
+    for (var b = 0; b < beamXs.length; b++) {
+      var bx = beamXs[b] + sx * (b % 2 === 0 ? 1 : 0.6);
+      ctx.fillStyle = 'rgba(' + REGIME_BG_TOP[regime] + ',0.72)';
+      ctx.fillRect(bx - 9, 0, 18, VH);
+      ctx.strokeStyle = 'rgba(' + lant + ',0.05)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(bx - 9, 0); ctx.lineTo(bx - 9, VH); ctx.stroke();   // lit inner edge
+      ctx.strokeStyle = 'rgba(0,0,0,0.34)';
+      ctx.beginPath(); ctx.moveTo(bx + 9, 0); ctx.lineTo(bx + 9, VH); ctx.stroke();   // shadowed outer edge
+    }
+    ctx.restore();
+    // round LATTICE MOON-WINDOWS glowing in the mid distance (paper-screen glow + a cross lattice).
+    // Breathe on the lantern flicker (<3Hz, G1 law) and bloom on the castle-shift (one-shot, ≤1.5Hz ramp).
+    var flick = reduceMotion ? 0.85 : flicker(nowTs / 1000, 1.3);
+    drawLatticeWindow(VW * 0.26 + sx * 0.5, VH * 0.30, VH * 0.12, lant, flick * bloom);
+    drawLatticeWindow(VW * 0.74 - sx * 0.5, VH * 0.24, VH * 0.10, lant, flick * bloom * 0.9);
+  }
+  function drawLatticeWindow(cx, cy, r, rgb, intensity) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, 'rgba(' + rgb + ',' + (0.34 * intensity).toFixed(3) + ')');
+    g.addColorStop(0.6, 'rgba(' + rgb + ',' + (0.12 * intensity).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    // paper-screen lattice: a ring + a cross of muntins
+    ctx.globalAlpha = 0.16 * intensity;
+    ctx.strokeStyle = 'rgba(' + rgb + ',1)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.72, cy); ctx.lineTo(cx + r * 0.72, cy);
+    ctx.moveTo(cx, cy - r * 0.72); ctx.lineTo(cx, cy + r * 0.72); ctx.stroke();
+    ctx.restore();
   }
 
   // ---- FAR parallax plane (G1): a cached top/bottom darkening gradient drifting slower than the
@@ -1212,11 +1308,11 @@
       _farGrad.addColorStop(0.72, 'rgba(4,7,12,0)'); _farGrad.addColorStop(1, 'rgba(4,7,12,0.55)');
       _farKey = fk;
     }
-    var slow = reduceMotion ? 0 : Math.min(14, S.cameraDepth * 1.1);   // slower than the image's par
+    var slow = reduceMotion ? 0 : Math.min(14, S.cameraDepth * 1.1);   // slower than the beams' par
     ctx.save();
-    ctx.translate(0, -slow);
+    ctx.translate(castleShiftX() * 0.6, -slow);                        // R2: far plane shears with the castle-shift
     ctx.fillStyle = _farGrad;
-    ctx.fillRect(0, slow - 20, VW, VH + 40);
+    ctx.fillRect(-20, slow - 20, VW + 40, VH + 40);
     ctx.restore();
   }
 
@@ -1241,9 +1337,10 @@
     var colW = Math.max(64, VW * 0.17), colH = VH * 0.72;
     var baseA = 0.11 + 0.10 * depthT;                                // walls read closer / darker with depth
     ctx.save();
+    var nsx = -castleShiftX();                                        // R2: near plane shears OPPOSITE the far plane
     var ys = [VH * 0.30, VH * 0.72];
     for (var side = 0; side < 2; side++) {
-      var x = side === 0 ? -colW * 0.34 : VW - colW * 0.66;          // hug the edge, part off-screen
+      var x = (side === 0 ? -colW * 0.34 : VW - colW * 0.66) + nsx;   // hug the edge, part off-screen
       for (var k = 0; k < ys.length; k++) {
         ctx.globalAlpha = baseA;
         ctx.drawImage(sp, x, ys[k] - fast - colH / 2, colW, colH);
@@ -1280,6 +1377,16 @@
     roundRect(x0, top, x1 - x0, bandH, 16);
     ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,0.34)'; ctx.stroke();
     ctx.restore();
+    // R2: the floor platform is suspended over the abyss — hint the regime glow-core seeping up beneath
+    // the active row band (additive, faint, ≤ the beams around it), so the void reads below the hatches.
+    if (!reduceMotion) {
+      var coreC = REGIME_CORE[activeRegime()];
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      var bgg = ctx.createLinearGradient(0, top + bandH, 0, top + bandH + 28);
+      bgg.addColorStop(0, 'rgba(' + coreC + ',0.16)'); bgg.addColorStop(1, 'rgba(' + coreC + ',0)');
+      ctx.fillStyle = bgg; ctx.fillRect(x0, top + bandH, x1 - x0, 28);
+      ctx.restore();
+    }
     // deepen the inter-tile gutter shadow (drawn behind the opaque tile faces → shows only in the gaps).
     // Skip during the shuffle carousel, when the tiles roll off their home columns.
     if (S.phase !== 'shuffle') {
@@ -1303,14 +1410,14 @@
     for (var i = 0; i < 64; i++) DUST.push({ x: r(), y: r(), sz: 0.5 + r() * 1.7, sp: 0.15 + r() * 0.5, ph: r() * 6.28 });
     return DUST;
   }
-  function drawDust(depthT) {
+  function drawDust(depthT, regime) {
     if (reduceMotion) return;
     if (depthT == null) depthT = 0;
     var arr = dustField(), t = nowTs / 1000;
     var n = Math.min(arr.length, 40 + Math.round(depthT * 24));   // denser air the deeper you go
     var aBoost = 1 + 0.4 * depthT;
     ctx.save();
-    ctx.fillStyle = 'rgba(255,214,150,1)';   // warm torch-dust
+    ctx.fillStyle = 'rgba(' + REGIME_DUST[regime || 0] + ',1)';   // R2: regime-tinted lantern dust
     for (var i = 0; i < n; i++) {
       var d = arr[i];
       var yy = ((d.y - t * d.sp * 0.02) % 1 + 1) % 1;
@@ -1332,17 +1439,17 @@
     for (var i = 0; i < EMBER_CAP; i++) EMBERS.push({ side: r() < 0.5 ? 0 : 1, x: r(), y: r(), sp: 0.4 + r() * 0.5, ph: r() * 6.28, sz: 0.8 + r() * 1.3 });
     return EMBERS;
   }
-  function drawEmbers(depthT) {
+  function drawEmbers(depthT, regime) {
     if (reduceMotion) return;
     if (depthT == null) depthT = 0;
     var arr = emberField(), t = nowTs / 1000;
     var n = Math.min(EMBER_CAP, 3 + Math.round(depthT * 7));
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255,150,70,1)';
+    ctx.fillStyle = 'rgba(' + REGIME_EMBER[regime || 0] + ',1)';   // R2: regime-tinted motes
     for (var i = 0; i < n; i++) {
       var e = arr[i];
-      var baseX = e.side === 0 ? VW * 0.29 : VW * 0.71;   // anchored on the torch sconces
+      var baseX = e.side === 0 ? VW * 0.29 : VW * 0.71;   // anchored on the wall lanterns
       var yy = ((e.y - t * e.sp * 0.03) % 1 + 1) % 1;
       var px = baseX + Math.sin(t * 0.5 + e.ph) * VW * 0.05 + (e.x - 0.5) * VW * 0.14;
       var py = yy * VH;
@@ -1353,35 +1460,34 @@
     ctx.restore();
   }
 
-  // torch flicker — soft additive warm glows at the two wall sconces, breathing like firelight.
-  // Gradients are cached (viewport-keyed); only the per-frame alpha is modulated, so it's cheap.
-  var _torchL = null, _torchR = null, _torchKey = '';
-  function torchGrads() {
-    var k = VW + 'x' + VH; if (k === _torchKey && _torchL) return;
-    var r = VH * 0.55;
-    _torchL = ctx.createRadialGradient(VW * 0.29, VH * 0.30, 0, VW * 0.29, VH * 0.30, r);
-    _torchL.addColorStop(0, 'rgba(255,176,88,0.85)'); _torchL.addColorStop(0.45, 'rgba(255,140,60,0.22)'); _torchL.addColorStop(1, 'rgba(255,120,40,0)');
-    _torchR = ctx.createRadialGradient(VW * 0.71, VH * 0.31, 0, VW * 0.71, VH * 0.31, r);
-    _torchR.addColorStop(0, 'rgba(255,176,88,0.85)'); _torchR.addColorStop(0.45, 'rgba(255,140,60,0.22)'); _torchR.addColorStop(1, 'rgba(255,120,40,0)');
-    _torchKey = k;
+  // lantern flicker (R2, was torch) — soft additive glows at the two wall lanterns, breathing like a
+  // paper-screen lamp. Gradients cached (viewport+regime keyed); only per-frame alpha is modulated.
+  var _lantL = null, _lantR = null, _lantKey = '';
+  function lanternGrads(regime) {
+    var k = VW + 'x' + VH + '|' + regime; if (k === _lantKey && _lantL) return;
+    var r = VH * 0.55, c = REGIME_LANTERN[regime];
+    _lantL = ctx.createRadialGradient(VW * 0.29, VH * 0.30, 0, VW * 0.29, VH * 0.30, r);
+    _lantL.addColorStop(0, 'rgba(' + c + ',0.85)'); _lantL.addColorStop(0.45, 'rgba(' + c + ',0.22)'); _lantL.addColorStop(1, 'rgba(' + c + ',0)');
+    _lantR = ctx.createRadialGradient(VW * 0.71, VH * 0.31, 0, VW * 0.71, VH * 0.31, r);
+    _lantR.addColorStop(0, 'rgba(' + c + ',0.85)'); _lantR.addColorStop(0.45, 'rgba(' + c + ',0.22)'); _lantR.addColorStop(1, 'rgba(' + c + ',0)');
+    _lantKey = k;
   }
-  // a11y epilepsy fix (G1.7): the old 31 rad/s term was ~4.9Hz (over the 3Hz threshold). Compliant
-  // form keeps the firelight character with 11 rad/s (1.75Hz) + 17 rad/s (2.7Hz) — no >3Hz component.
+  // a11y epilepsy fix (G1.7, carried over): the old 31 rad/s term was ~4.9Hz (over the 3Hz threshold).
+  // Compliant form keeps the flame character with 11 rad/s (1.75Hz) + 17 rad/s (2.7Hz) — no >3Hz component.
   function flicker(t, seed) { return 0.6 + 0.30 * Math.sin(t * 11 + seed) + 0.10 * Math.sin(t * 17 + seed * 1.7); }
-  function drawTorchGlow(depthT) {
-    if (!bgIsReady()) return;
+  function drawLanternGlow(depthT, regime) {
     if (depthT == null) depthT = 0;
-    torchGrads();
+    lanternGrads(regime);
     var t = nowTs / 1000;
     var fL = reduceMotion ? 0.6 : Math.max(0, flicker(t, 0));
     var fR = reduceMotion ? 0.6 : Math.max(0, flicker(t, 2.4));
-    var dim = 1 - TORCH_DEPTH_DIM * depthT;                                     // fewer/dimmer torches deeper
-    var bloom = reduceMotion ? 1 : (1 + 0.9 * (S.torchPulse / TORCH_PULSE_MS)); // one-shot section-advance flare
+    var dim = 1 - TORCH_DEPTH_DIM * depthT;                                     // fewer/dimmer lanterns deeper
+    var bloom = reduceMotion ? 1 : (1 + 0.9 * (S.torchPulse / TORCH_PULSE_MS)); // one-shot castle-shift flare
     var base = 0.07 * dim * bloom;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = base * fL; ctx.fillStyle = _torchL; ctx.fillRect(0, 0, VW, VH);
-    ctx.globalAlpha = base * fR; ctx.fillStyle = _torchR; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = base * fL; ctx.fillStyle = _lantL; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = base * fR; ctx.fillStyle = _lantR; ctx.fillRect(0, 0, VW, VH);
     ctx.restore();
   }
 

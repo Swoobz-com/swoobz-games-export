@@ -75,6 +75,8 @@
   var FALL_BP_HI = 2600, FALL_BP_LO = 160, FALL_SAW_HI = 340, FALL_SAW_LO = 60;       // whoosh sweeps DOWN
   var FALL_MS = 460, FALL_MUL = 1.0, FALL_NOISE_MUL = 0.85;                           // then an abrupt all-stop
   var FALL_DISTANT_MUL = 0.5, FALL_DISTANT_LP = 700, FALL_DISTANT_MS = 340;           // a rival falling, further off
+  // castle-shift groan (R2): a low wooden timber creak on a section advance — slow swell, sagging pitch
+  var GROAN_HZ = 74, GROAN_HZ2 = 111, GROAN_MS = 620, GROAN_MUL = 0.85, GROAN_LP = 340, GROAN_CREAK_LP = 900;
 
   // ---- ambient bed + torch-crackle scheduler (quietest layer) ------------
   var NOISE_BUF_SEC = 1;                            // scratch white-noise buffer (short bursts)
@@ -522,6 +524,40 @@
   function playFall()        { fallBody(FALL_MUL, FALL_MS, false); }
   function playFallDistant() { fallBody(FALL_DISTANT_MUL, FALL_DISTANT_MS, true); }
 
+  // ---- the castle SHIFTS on a section advance: a low wooden groan — two detuned saws sagging downward
+  //      under a slow swell (like timber taking load) + a dry lowpassed creak. No strike, no explosion. ----
+  function playGroan() {
+    var c = ac();
+    if (!c) return;
+    var t0 = c.currentTime, dur = GROAN_MS / 1000;
+    for (var k = 0; k < 2; k++) {
+      var osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'sawtooth';
+      var f = k === 0 ? GROAN_HZ : GROAN_HZ2;
+      osc.frequency.setValueAtTime(f * 1.06, t0);
+      osc.frequency.exponentialRampToValueAtTime(f, t0 + dur);          // pitch sags as the structure settles
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(MASTER * GROAN_MUL * (k === 0 ? 1 : 0.6), t0 + dur * 0.4); // slow swell
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      var lp = filter('lowpass', GROAN_LP, 0.8);
+      osc.connect(g);
+      if (lp) { g.connect(lp); lp.connect(c.destination); } else g.connect(c.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    }
+    var src = noiseSrc(whiteNoiseBuf(), false);
+    if (src) {
+      var nlp = filter('lowpass', GROAN_CREAK_LP, 0.7);
+      var ng = c.createGain();
+      ng.gain.setValueAtTime(0.0001, t0);
+      ng.gain.exponentialRampToValueAtTime(MASTER * GROAN_MUL * 0.4, t0 + dur * 0.3);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.8);
+      src.connect(nlp ? nlp : ng);
+      if (nlp) nlp.connect(ng);
+      ng.connect(c.destination);
+      src.start(t0); src.stop(t0 + dur + 0.02);
+    }
+  }
+
   // ============================ AMBIENT BED ================================
   var ambientOn = false;
   var ambientNodes = null;   // { src, gain }
@@ -609,6 +645,7 @@
     // TRAP-CASTLE re-voice (R1): pluck on pick · wooden thunk on safe reveal · falling whoosh + all-stop
     playPluck: playPluck, playHatchOpen: playHatchOpen,
     playFall: playFall, playFallDistant: playFallDistant,
+    playGroan: playGroan,   // R2: low wooden castle-shift groan on a section advance
     // ambient bed
     startAmbient: startAmbient, stopAmbient: stopAmbient,
     // toggle
