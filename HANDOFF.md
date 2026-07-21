@@ -77,7 +77,22 @@ only) + cyan/30 leading rule, well stake box, unfilled active chips (#00D0DE + c
 is-active hook in updateHud), one flat #0EA5E9 CTA, 罠 watermark @6%, mono letterspaced
 caption. Also FIXED an R7 404 (entry pane boss src .png → .webp — the cutout never rendered
 before). Entry-scoped --e-* props; proof qa/r8-proof.mjs + frames-r8b/.
-**DIFFICULTY: NOT SHIPPED, AWAITING TIM** — he asked for a difficulty choice on the entry
+**R9 (773885b)** — front-page composition (Tim: "looks very empty... betting ui on the right
+and the cinematic box bigger"): grid 1fr/410px ≥960px, cinematic HERO left (min 66vh, boss
+scaled up), betting column right with CTA pinned low (the gap above .entry-panel-foot is the
+RESERVED SLOT for the difficulty block), mobile stacks cine(34vh)/controls, procedural
+full-bleed bg + vignette. **R10 (b4fcbc8)** — Tim gave ART GO ("you can create art for it...
+keep it in the style and theme"): two Higgsfield nano-banana 2K plates (~2 cr) → assets/
+entry-abyss.webp (page bg; procedural facades/moons retired) + entry-hatchroom.webp (pane
+base, 28s transform push-in; procedural bars/glows retired); boss seated with the
+dark-veil-under loom recipe (z-order fix). Capture driver qa/entry-art-shot.mjs. NOTE: the
+same two plates are strong candidates for the INTRO's exterior/shaft beats and the in-game
+backdrop — not yet wired there.
+**DIFFICULTY: NOT SHIPPED, AWAITING TIM** (asked twice now — treat next mention as GO; design
+confirmed: math is fair-by-construction (pioneerFactor = 1/q, RTP folded once), so difficulty
+= bombCountFor ramp param (EASY gentler / NORMAL = today byte-for-byte / HARD steeper), RTP
+stays 96.5% in ALL modes automatically; still needs math.js unfreeze + per-mode RTP battery +
+new pinned hash + selector in the reserved entry slot + fair-diff row.) — he asked for a difficulty choice on the entry
 screen; real difficulty (traps-per-row modes) means UNFREEZING math.js + per-mode ladder
 retune + full RTP re-verify (the fairness modal already has a fair-diff row). Decision offered
 (real modes / skip / WTA-field-size mapping), no answer yet — do NOT ship a fake selector.
