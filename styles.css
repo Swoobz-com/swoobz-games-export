@@ -689,6 +689,98 @@ body {
   color: var(--cyan); font: 600 13px var(--sans); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
 .how-replay:hover { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.6); }
 
+/* ===================================================================================
+   R7: stake-first ENTRY screen (Swoobz BetEntry register — dark glass, mono numerals,
+   cyan reserved for the single primary CTA). Sits above the game shell, below the intro.
+   The top bar is raised above it so the mode toggle / help / sound stay reachable; modals
+   sit above the entry too. Cinematic pane loops procedurally — all luminance ramps ≤1.5Hz.
+   =================================================================================== */
+.topbar { position: relative; z-index: 52; }        /* mode toggle stays clickable over the entry */
+.modal-scrim { z-index: 55; }                        /* modals sit above the entry screen */
+
+.entry-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  padding: calc(76px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(1100px 700px at 50% 8%, rgba(20,14,8,0.55), rgba(5,7,12,0.86) 62%), rgba(5,7,12,0.9);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.entry-shell { width: 100%; max-width: 860px; display: grid; grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
+  gap: 18px; align-items: stretch; }
+
+.entry-panel { display: flex; flex-direction: column; gap: 18px; padding: 22px 22px 20px;
+  background: linear-gradient(180deg, var(--stone-face-1), var(--stone-face-2)), rgba(9,13,19,0.86);
+  border: 1px solid var(--stone-edge); border-radius: 16px;
+  box-shadow: 0 1px 0 var(--stone-hi) inset, 0 -1px 0 var(--stone-lo) inset, 0 20px 60px rgba(0,0,0,0.5); }
+.entry-head { display: flex; flex-direction: column; gap: 6px; }
+.entry-wordmark { font: 800 26px/1 var(--sans); letter-spacing: 0.06em; color: var(--text);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+.entry-tagline { font-size: 12.5px; color: var(--muted); }
+
+.entry-stake-block { display: flex; flex-direction: column; gap: 12px; padding: 16px 14px 14px;
+  background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-radius: 12px; }
+.entry-stake-label { font: 700 10px var(--sans); letter-spacing: 0.16em; color: var(--muted-2); }
+.entry-stake-row { display: flex; align-items: center; gap: 12px; }
+.entry-step { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 10px;
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  font: 700 22px var(--sans); line-height: 1; cursor: pointer; touch-action: manipulation; }
+.entry-step:hover { border-color: var(--border-2); background: rgba(255,255,255,0.09); }
+.entry-stake-val { flex: 1; text-align: center; font: 800 30px var(--mono); color: var(--text); letter-spacing: 0.02em; }
+.entry-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.entry-chip { height: 40px; border-radius: 9px; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  color: var(--muted); font: 700 13px var(--mono); cursor: pointer; touch-action: manipulation; }
+.entry-chip:hover { color: var(--text); border-color: var(--border-2); background: rgba(255,255,255,0.06); }
+
+.entry-cta { height: 52px; border-radius: 12px; border: none; cursor: pointer; touch-action: manipulation;
+  font: 800 16px var(--sans); letter-spacing: 0.06em; color: #04121a;
+  background: linear-gradient(180deg, #5cc9fb, var(--cyan)); box-shadow: 0 0 24px var(--cyan-glow); }
+.entry-cta:hover { filter: brightness(1.06); }
+.entry-cta:active { transform: translateY(1px); }
+.entry-skip-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-2);
+  cursor: pointer; user-select: none; margin-top: -4px; }
+.entry-skip-row input { width: 15px; height: 15px; accent-color: var(--cyan); cursor: pointer; }
+
+/* ---- the looping procedural cinematic pane (DOM/CSS; ≤1.5Hz ramps; muted — no audio until a gesture) ---- */
+.entry-cine { position: relative; overflow: hidden; border-radius: 16px; min-height: 300px;
+  border: 1px solid var(--stone-edge); background: #06070c;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 1px 0 var(--stone-hi) inset; }
+.entry-cine > * { position: absolute; }
+.entry-cine-abyss { inset: 0; background:
+  radial-gradient(120% 80% at 50% 120%, rgba(255,140,80,0.5), rgba(120,60,90,0.14) 52%, transparent 78%),
+  linear-gradient(180deg, #1a1206 0%, #241a10 40%, #180d0a 100%); }
+.entry-cine-core { left: 0; right: 0; bottom: -20%; height: 70%;
+  background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(255,168,80,0.55), rgba(255,120,60,0.14) 55%, transparent 78%);
+  mix-blend-mode: screen; animation: entryCoreBreathe 6s ease-in-out infinite alternate; }
+@keyframes entryCoreBreathe { from { opacity: 0.6; } to { opacity: 1; } }   /* 0.083Hz luminance ramp */
+.entry-cine-facades { inset: 0; background:
+  linear-gradient(90deg, transparent 8%, rgba(10,7,4,0.55) 9% 12%, transparent 13% 30%, rgba(10,7,4,0.5) 31% 34%, transparent 35% 66%, rgba(10,7,4,0.5) 67% 70%, transparent 71% 88%, rgba(10,7,4,0.55) 89% 92%, transparent 93%);
+  animation: entryFacadeDrift 11s ease-in-out infinite; }
+@keyframes entryFacadeDrift { 0% { transform: translateX(-2.4%) skewX(0deg); }
+  44% { transform: translateX(2%) skewX(0deg); } 49% { transform: translateX(2.2%) skewX(-2.5deg); }  /* the castle-shift shear, ~once per 11s */
+  54% { transform: translateX(2.4%) skewX(0deg); } 100% { transform: translateX(-2.4%) skewX(0deg); } }
+.entry-cine-win { width: 20%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255,176,88,0.5), rgba(255,150,70,0.16) 58%, transparent 74%); }
+.entry-cine-win-l { left: 14%; top: 20%; animation: entryWinBreathe 7s ease-in-out infinite alternate; }
+.entry-cine-win-r { right: 12%; top: 15%; width: 16%; animation: entryWinBreathe 5.5s ease-in-out infinite alternate; }
+@keyframes entryWinBreathe { from { opacity: 0.55; } to { opacity: 1; } }
+.entry-cine-boss { left: 50%; top: 6%; width: 60%; transform: translateX(-50%); mix-blend-mode: screen;
+  filter: brightness(0.34); -webkit-mask-image: radial-gradient(ellipse 48% 48% at 50% 42%, #000 50%, transparent 76%);
+  mask-image: radial-gradient(ellipse 48% 48% at 50% 42%, #000 50%, transparent 76%);
+  animation: entryBossBreathe 8s ease-in-out infinite alternate; }
+@keyframes entryBossBreathe { from { filter: brightness(0.3); } to { filter: brightness(0.56); } }   /* slow loom breathe */
+.entry-cine-veil { inset: 0; background: radial-gradient(ellipse at 50% 34%, transparent 46%, rgba(120,18,26,0.4) 100%); }
+.entry-cine-frame { inset: 0; border-radius: 16px; pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(255,196,130,0.06) inset, 0 30px 60px rgba(0,0,0,0.5) inset; }
+.entry-cine-cap { left: 0; right: 0; bottom: 12px; text-align: center;
+  font: 600 11px var(--sans); letter-spacing: 0.04em; color: rgba(226,232,240,0.72); text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-cine-core, .entry-cine-win, .entry-cine-boss, .entry-cine-facades { animation: none !important; }
+  .entry-cine-core { opacity: 0.85; } .entry-cine-win { opacity: 0.8; } .entry-cine-boss { filter: brightness(0.46); }
+}
+@media (max-width: 720px) {
+  .entry-shell { grid-template-columns: 1fr; max-width: 460px; gap: 14px; }
+  .entry-cine { min-height: 170px; order: -1; }            /* cinematic on top, stake controls thumb-reachable below */
+  .entry-wordmark { font-size: 22px; }
+}
+
 /* ---- R5: fighter PFP chips (cosmetic — a portrait + a thin runner-colour ring; name stays the label) ---- */
 .rival-pfp { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: 0 0 auto;
   border: 1.5px solid rgba(255,255,255,0.35); background: #0c1219; vertical-align: middle; }

@@ -557,6 +557,7 @@
   function setMode(m) {
     if (m !== 'solo' && m !== 'wta') return;
     if (S.phase !== 'idle' && S.phase !== 'ended' && S.phase !== 'lobby') return; // no switching mid-round
+    if (m === 'wta') hideEntry();   // R7: toggling to WTA while the entry screen is up dismisses it (lobby takes over)
     S.mode = m;
     S.section = null; S.wta = null; S.pending = null; S.cashFx = null;
     S.result = null; S.banner = null; S.runners = [];
@@ -3054,6 +3055,7 @@
       return;
     }
     $('bet-val').textContent = M.formatMoney(S.bet);
+    var esv = $('entry-stake'); if (esv) esv.textContent = M.formatMoney(S.bet);   // R7: entry stake mirrors the same S.bet
     var ml0 = $('hud-mult-label'); if (ml0) ml0.textContent = 'MULTIPLIER';
 
     var cashBps = (you() && you().depth >= 1) ? M.displayMultBps(you().rawMult) : M.ONE_X_BPS;
@@ -3627,6 +3629,40 @@
   // =====================================================================
   //  WIRE UP
   // =====================================================================
+  // =====================================================================
+  //  R7: stake-first ENTRY screen (solo). Reuses the SAME bet state/handlers as the bottom bar and the
+  //  SAME round-start path as #btn-action (onAction) — no forked bet math, no new round-start logic.
+  //  localStorage-gated exactly like the intro decision, so smoke (no localStorage) never engages it.
+  // =====================================================================
+  function entryOpen() { var e = $('entry-overlay'); return !!(e && !e.hidden); }
+  function seenIntroFlag() { try { return !!(window.localStorage && window.localStorage.getItem(MR_SEEN_INTRO)); } catch (e) { return false; } }
+  function markIntroSeen() { try { if (window.localStorage) { window.localStorage.setItem(MR_SEEN_INTRO, '1'); window.localStorage.setItem('mr_seen_help', '1'); } } catch (e) {} }
+  function hideEntry() { var e = $('entry-overlay'); if (e) e.hidden = true; }
+  function showEntry() {
+    var e = $('entry-overlay'); if (!e) return;
+    var skipRow = $('entry-skip-row'); if (skipRow) skipRow.hidden = seenIntroFlag();   // the skip-cutscene control only when the intro is unseen
+    var chk = $('entry-skip-check'); if (chk) chk.checked = false;
+    updateHud();                                   // sync #entry-stake to the live S.bet (single source)
+    e.hidden = false;
+  }
+  // START DESCENT: commit is already live (setBet mutated S.bet). Dismiss, then either play the intro
+  // (unseen + not skipped) and AUTO-START on its end via onAction(), or auto-start straight away.
+  function confirmEntry() {
+    if (!entryOpen()) return;
+    var chk = $('entry-skip-check');
+    var skipChecked = !!(chk && chk.checked);
+    hideEntry();
+    if (!seenIntroFlag() && !skipChecked && window.MazeIntro && window.MazeIntro.play) {
+      window.MazeIntro.play(function () { markIntroSeen(); onAction(); });   // intro ends/skips → auto-start the round
+    } else {
+      markIntroSeen();                              // seen already, or the player chose to burn the intro
+      onAction();                                   // auto-start via the exact #btn-action code path
+    }
+  }
+  // ESCAPE on entry: dismiss with the current/default stake, mark the intro seen, land in the normal
+  // idle playable game with NO auto-start — this preserves the single-Escape driver contract exactly.
+  function escapeEntry() { if (!entryOpen()) return; hideEntry(); markIntroSeen(); }
+
   function init() {
     syncSize();
     canvas.addEventListener('pointerdown', onCanvasPointer);
@@ -3636,6 +3672,13 @@
     Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
       c.addEventListener('click', function () { var v = c.getAttribute('data-bet'); setBet(v === 'max' ? 'max' : parseInt(v, 10)); });
     });
+    // R7 entry-screen stake controls — the SAME adjustBet/setBet handlers as the bottom bar (single source)
+    var em = $('entry-minus'); if (em) em.addEventListener('click', function () { adjustBet(-BET_STEP); });
+    var ep = $('entry-plus'); if (ep) ep.addEventListener('click', function () { adjustBet(BET_STEP); });
+    Array.prototype.forEach.call(document.querySelectorAll('.entry-chip'), function (c) {
+      c.addEventListener('click', function () { var v = c.getAttribute('data-bet'); setBet(v === 'max' ? 'max' : parseInt(v, 10)); });
+    });
+    var es = $('entry-start'); if (es) es.addEventListener('click', confirmEntry);
     $('btn-sound').addEventListener('click', function () {
       var on = !A.isEnabled(); A.setEnabled(on);
       if (on) A.startAmbient(); else A.stopAmbient();   // toggle the torchlit room-tone bed with sound (G3.9)
@@ -3671,7 +3714,11 @@
     updateModeToggle();
     [$('help-modal'), $('fair-modal')].forEach(function (m) { m.addEventListener('click', function (ev) { if (ev.target === m) closeModal(m); }); });
     window.addEventListener('keydown', function (ev) {
+      // R7: Escape on the entry screen dismisses it (current stake, intro marked seen) → idle game, NO
+      // auto-start (the single-Escape driver contract). Handled before the modal-close so it wins.
+      if (ev.key === 'Escape' && entryOpen()) { ev.preventDefault(); escapeEntry(); return; }
       if (ev.key === 'Escape') { closeModal($('help-modal')); closeModal($('fair-modal')); }
+      if (entryOpen()) return;   // while the entry screen is up, swallow game hotkeys (no start behind it)
       if (ev.key === ' ' && S.mode === 'solo' && (S.phase === 'idle' || S.phase === 'ended')) { ev.preventDefault(); startRun(); }
       if ((ev.key === 'c' || ev.key === 'C') && S.mode === 'solo') onAction();
       var n = parseInt(ev.key, 10);
@@ -3683,26 +3730,12 @@
     });
     updateHud();
     updateTimerHud();
-    // TRAP-CASTLE (R3): first-entry onboarding. The intro cinematic REPLACES the auto-help modal (it
-    // teaches the core verb — fall/land — better than text). Gated exactly like mr_seen_help: with no
-    // localStorage (file://, smoke.mjs stub window) NOTHING engages, so the smoke path gains zero new
-    // behaviour. When the intro ends OR is skipped it sets BOTH mr_seen_intro AND mr_seen_help, so a
-    // driver's single Escape hits at most one surface (the intro, or — for a profile that already saw
-    // the intro but not help — the help modal). Never both stacked.
-    try {
-      if (window.localStorage) {
-        var seenIntro = !!window.localStorage.getItem(MR_SEEN_INTRO);
-        var seenHelp = !!window.localStorage.getItem('mr_seen_help');
-        if (!seenIntro && window.MazeIntro && window.MazeIntro.play) {
-          window.MazeIntro.play(function () {
-            try { window.localStorage.setItem(MR_SEEN_INTRO, '1'); window.localStorage.setItem('mr_seen_help', '1'); } catch (e) {}
-          });
-        } else if (!seenHelp) {
-          window.localStorage.setItem('mr_seen_help', '1');
-          openModal($('help-modal'));
-        }
-      }
-    } catch (e) {}
+    // TRAP-CASTLE (R7): the stake-first ENTRY screen is now the first surface in solo mode. It shows on
+    // every load, lets the player pick a stake (same bet state as the bottom bar), then START DESCENT
+    // plays the intro (if unseen) and auto-starts the round; Escape dismisses to the idle game. Gated on
+    // window.localStorage exactly as before — with no localStorage (file://, smoke.mjs stub window)
+    // NOTHING engages, so the smoke path gains zero new behaviour.
+    try { if (window.localStorage && S.mode === 'solo') showEntry(); } catch (e) {}
     try { console.log('Trap Castle ' + BUILD + ' — follow enabled (tap a green ✓ tile to follow)'); } catch (e) {}
     requestAnimationFrame(frame);
   }

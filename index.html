@@ -172,6 +172,49 @@
     </div>
   </div>
 
+  <!-- ===== TRAP CASTLE stake-first ENTRY screen (R7) — Swoobz BetEntry register. Solo only; shows on
+       every load below the intro, above the shell. Stake reuses the SAME bet state/handlers as the bottom
+       bar (single source). A procedural looping cinematic pane plays beside it. Driven by js/game.js. ===== -->
+  <div class="entry-overlay" id="entry-overlay" hidden>
+    <div class="entry-shell">
+      <div class="entry-panel">
+        <div class="entry-head">
+          <div class="entry-wordmark">TRAP CASTLE</div>
+          <div class="entry-tagline">Pick your stake · then the floor opens.</div>
+        </div>
+        <div class="entry-stake-block">
+          <div class="entry-stake-label">YOUR STAKE</div>
+          <div class="entry-stake-row">
+            <button class="entry-step" id="entry-minus" type="button" aria-label="Lower stake">–</button>
+            <div class="entry-stake-val mono" id="entry-stake">1.00</div>
+            <button class="entry-step" id="entry-plus" type="button" aria-label="Raise stake">+</button>
+          </div>
+          <div class="entry-chips">
+            <button data-bet="100" class="entry-chip" type="button">1</button>
+            <button data-bet="500" class="entry-chip" type="button">5</button>
+            <button data-bet="2000" class="entry-chip" type="button">20</button>
+            <button data-bet="max" class="entry-chip" type="button">MAX</button>
+          </div>
+        </div>
+        <button class="entry-cta" id="entry-start" type="button">START DESCENT</button>
+        <label class="entry-skip-row" id="entry-skip-row">
+          <input type="checkbox" id="entry-skip-check"> <span>skip the intro this time</span>
+        </label>
+      </div>
+      <div class="entry-cine" id="entry-cine" aria-hidden="true">
+        <div class="entry-cine-abyss"></div>
+        <div class="entry-cine-core"></div>
+        <div class="entry-cine-facades"></div>
+        <div class="entry-cine-win entry-cine-win-l"></div>
+        <div class="entry-cine-win entry-cine-win-r"></div>
+        <img class="entry-cine-boss" src="assets/trapcommander.png?v=8" alt="">
+        <div class="entry-cine-veil"></div>
+        <div class="entry-cine-frame"></div>
+        <div class="entry-cine-cap">the Trap Commander waits below</div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== TRAP CASTLE intro cinematic (R3) — a full-screen layer above the shell, like the modals.
        No character art: the party is the game's own medallion tokens. Driven by js/intro.js. ===== -->
   <div class="intro-overlay" id="intro-overlay" hidden>
