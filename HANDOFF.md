@@ -59,6 +59,22 @@ regime + TRAPS LEFT live, ZERO console errors.
   intro ONCE more). NOTE: qa/reskin-proof.mjs still probes the OLD flag name (logs
   intro:null — harmless); frames-r5/ is the current proof set.
 
+**R6 (dfb56f1)** — background clicks NEVER skip the intro (only Escape + the visible skip/
+continue button); seen-flag re-versioned to mr_seen_intro3 (R5's 900ms click-grace still let a
+post-grace click eat the cinematic AND burn the flag — proven fixed live via
+qa/intro-noskip-proof.mjs).
+**R7 (3d2aba9)** — stake-first ENTRY screen (Tim's ask): solo opens on a Swoobz-BetEntry-
+register overlay (stake stepper + 1/5/20/MAX chips reusing setBet/adjustBet/S.bet, cyan START
+DESCENT, 'skip the intro this time'), with a looping PROCEDURAL cinematic pane (glow-core /
+moon-window breathes ≤1.5Hz, 11s castle-shift, boss webp dark loom). Confirm → (first time)
+intro → round auto-starts via the literal #btn-action handler. Escape on entry = idle game, NO
+auto-start — the single-Escape driver contract holds (capture-start.mjs passed UNMODIFIED);
+entry inert on smoke's no-localStorage path. Proof driver qa/r7-proof.mjs + frames-r7/.
+**DIFFICULTY: NOT SHIPPED, AWAITING TIM** — he asked for a difficulty choice on the entry
+screen; real difficulty (traps-per-row modes) means UNFREEZING math.js + per-mode ladder
+retune + full RTP re-verify (the fairness modal already has a fair-diff row). Decision offered
+(real modes / skip / WTA-field-size mapping), no answer yet — do NOT ship a fake selector.
+
 **Still open before ship** (in order): (1) full verify fleet — artotty/animotty/autisk/jesse/
 verotty/mobile — plus qa frame-baseline re-record (all baselines diff by design now);
 (2) art polish candidates the fleet will likely raise: intro exterior is minimal-flat, board
