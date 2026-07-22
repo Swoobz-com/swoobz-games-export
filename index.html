@@ -207,8 +207,16 @@
       <div class="entry-bg-vignette"></div>
     </div>
     <div class="entry-shell">
-      <!-- HERO: the cinematic pane (left / on top on mobile) -->
-      <div class="entry-cine" id="entry-cine" aria-hidden="true">
+      <!-- HERO: the cinematic pane (left / on top on mobile). R17: Tim's finished trailer plays HERE,
+           inside the pane (object-fit cover, poster = the title card so paint is instant). The trailer is
+           the pane BASE and OWNS it while playing (js/game.js adds .is-cine-video → the procedural
+           hatch-room plate + boss loom step aside; the trailer IS the boss). On 'ended' it holds on the
+           gold title-card frame as the resting backdrop. Autoplay starts MUTED (browser policy); the
+           coal-glass volume chip below unmutes + sets level (persisted mr_vid_vol). preload="metadata" is
+           acceptable now (the entry IS the start surface) — the poster keeps first paint instant. -->
+      <div class="entry-cine" id="entry-cine">
+        <video class="entry-cine-video" id="entry-cine-video" src="assets/intro.mp4?v=1" poster="assets/intro-poster.jpg"
+               preload="metadata" muted loop playsinline webkit-playsinline aria-hidden="true"></video>
         <div class="entry-cine-abyss"></div>
         <div class="entry-cine-core"></div>
         <div class="entry-cine-facades"></div>
@@ -217,7 +225,17 @@
         <img class="entry-cine-boss" src="assets/trapcommander.webp?v=8" alt="">
         <div class="entry-cine-veil"></div>
         <div class="entry-cine-frame"></div>
-        <div class="entry-cine-cap">THE TRAP COMMANDER · WAITS BELOW</div>
+        <div class="entry-cine-cap" id="entry-cine-cap">THE TRAP COMMANDER &middot; WAITS BELOW</div>
+        <!-- coal-glass VOLUME control (R17): speaker chip toggles video.muted; the range slides in on
+             hover/focus AND on tap (touch has no hover — the chip toggles .is-open). Slider drives
+             video.volume 0..1 (0 == muted); keyboard-accessible; ≥44px touch targets; middot copy. -->
+        <div class="entry-cine-audio" id="entry-cine-audio">
+          <button class="entry-cine-mute" id="entry-cine-mute" type="button" aria-pressed="false" aria-label="Unmute video sound">♪̸ muted</button>
+          <input class="entry-cine-vol" id="entry-cine-vol" type="range" min="0" max="1" step="0.01" value="0.8"
+                 aria-label="Video volume">
+        </div>
+        <!-- shown only when autoplay is refused / reduced-motion: explicit user start -->
+        <button class="entry-cine-play" id="entry-cine-play" type="button" aria-label="Play the intro trailer">▸ play</button>
       </div>
       <!-- BETTING: fixed right column (title/tagline top · stake well · [room for a difficulty
            block] · CTA + skip pinned toward the bottom with breathing room) -->
@@ -255,10 +273,9 @@
           <div class="entry-diff-rtp mono">RTP 96.5% on every difficulty</div>
         </div>
         <div class="entry-panel-foot">
+          <!-- R17: START DESCENT now goes STRAIGHT to the round (the trailer already played in the pane
+               above). The old 'skip the intro this time' checkbox is gone — there is no second showing. -->
           <button class="entry-cta" id="entry-start" type="button">START DESCENT</button>
-          <label class="entry-skip-row" id="entry-skip-row">
-            <input type="checkbox" id="entry-skip-check"> <span>skip the intro this time</span>
-          </label>
         </div>
       </div>
     </div>

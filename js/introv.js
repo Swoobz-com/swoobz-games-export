@@ -19,6 +19,14 @@
   var VIDEO_SRC = 'assets/intro.mp4?v=1';   // ?v=1 cache-buster (matches index.html)
   var STALL_MS = 4000;                       // no currentTime progress for this long → stalled → DOM fallback
   var WATCH_MS = 500;                        // progress-watchdog poll cadence (module-const)
+  var VOL_KEY = 'mr_vid_vol', VOL_DEFAULT = 0.8;   // R17: the entry pane's persisted level applies to the replay too
+
+  // R17: the volume the player set on the entry pane (persisted) applies to this fullscreen replay too.
+  function storedVol() {
+    var v = VOL_DEFAULT;
+    try { if (window.localStorage) { var s = window.localStorage.getItem(VOL_KEY); if (s != null) { var n = parseFloat(s); if (isFinite(n)) v = n < 0 ? 0 : n > 1 ? 1 : n; } } } catch (e) {}
+    return v;
+  }
 
   var active = false;
   var doneCb = null;
@@ -98,6 +106,7 @@
     // respect the sound toggle: muted game → muted video. Pause the ambient bed while the video owns audio.
     wasAudioOn = audioEnabled();
     v.muted = !wasAudioOn;
+    try { v.volume = storedVol(); } catch (e) {}   // R17: apply the player's persisted entry-pane level
     if (wasAudioOn) audio('stopAmbient');
 
     // Escape ALWAYS skips (drivers depend on it); the skip BUTTON always skips; background clicks NEVER skip.

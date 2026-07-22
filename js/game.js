@@ -3731,31 +3731,78 @@
   function hideEntry() { var e = $('entry-overlay'); if (e) e.hidden = true; }
   function showEntry() {
     var e = $('entry-overlay'); if (!e) return;
-    var skipRow = $('entry-skip-row'); if (skipRow) skipRow.hidden = seenIntroFlag();   // the skip-cutscene control only when the intro is unseen
-    var chk = $('entry-skip-check'); if (chk) chk.checked = false;
     updateHud();                                   // sync #entry-stake to the live S.bet (single source)
     e.hidden = false;
+    ecStartTrailer();                              // R17: Tim's trailer plays IN the pane (autoplay muted; poster instant)
   }
-  // START DESCENT: commit is already live (setBet mutated S.bet). Dismiss, then either play the intro
-  // (unseen + not skipped) and AUTO-START on its end via onAction(), or auto-start straight away.
+  // START DESCENT (R17): the trailer already played in the entry pane — go STRAIGHT to the round (no second
+  // showing). Pause+unload the pane video (never leave a hidden 8.5MB stream), mark seen for flag consistency.
   function confirmEntry() {
     if (!entryOpen()) return;
-    var chk = $('entry-skip-check');
-    var skipChecked = !!(chk && chk.checked);
+    ecTeardown();
     hideEntry();
-    var api = introApi();
-    if (!seenIntroFlag() && !skipChecked && api && api.play) {
-      api.play(function () { markIntroSeen(); onAction(); });   // video (R16) / DOM fallback ends|skips → auto-start
-    } else {
-      markIntroSeen();                              // seen already, or the player chose to burn the intro
-      onAction();                                   // auto-start via the exact #btn-action code path
-    }
+    markIntroSeen();                               // keep MR_SEEN_INTRO consistent wherever it's still read
+    onAction();                                    // auto-start via the exact #btn-action code path
   }
   // ESCAPE on entry: dismiss with the current/default stake, mark the intro seen, land in the normal
   // idle playable game with NO auto-start — this preserves the single-Escape driver contract exactly.
   // Also INSTANTLY clears the shoji doors (if still up / mid-slide) so a single Escape at ~600ms lands
-  // straight in the idle playable game (same escapeEntry path the drivers rely on).
-  function escapeEntry() { clearDoors(); if (!entryOpen()) return; hideEntry(); markIntroSeen(); }
+  // straight in the idle playable game (same escapeEntry path the drivers rely on). Unloads the pane video.
+  function escapeEntry() { clearDoors(); if (!entryOpen()) return; ecTeardown(); hideEntry(); markIntroSeen(); }
+
+  // =====================================================================
+  //  R17: entry-pane TRAILER + coal-glass VOLUME control. Tim's finished cut (assets/intro.mp4) plays
+  //  inside the cinematic pane (object-fit cover). Autoplay ALWAYS starts MUTED (browser policy + the
+  //  topbar sound toggle: game sound off ⇒ forced muted). The speaker chip + range slider are user
+  //  gestures that may unmute + set video.volume (persisted mr_vid_vol, default 0.8; restored on unmute).
+  //  reduced-motion / autoplay-refused ⇒ poster + a play chip (never auto-start). Everything is inert on
+  //  smoke's no-localStorage path because ecStartTrailer only runs from the localStorage-gated showEntry.
+  // =====================================================================
+  var VID_VOL_KEY = 'mr_vid_vol', VID_VOL_DEFAULT = 0.8;
+  var vidLastVol = VID_VOL_DEFAULT;                 // last non-zero level to restore on unmute
+  function clamp01(x) { x = parseFloat(x); if (!isFinite(x)) return VID_VOL_DEFAULT; return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function loadVidVol() { var v = VID_VOL_DEFAULT; try { if (window.localStorage) { var s = window.localStorage.getItem(VID_VOL_KEY); if (s != null) v = clamp01(s); } } catch (e) {} return v; }
+  function persistVidVol(v) { try { if (window.localStorage) window.localStorage.setItem(VID_VOL_KEY, String(v)); } catch (e) {} }
+  function ecVideo() { return $('entry-cine-video'); }
+  function gameSoundOn() { try { return A && typeof A.isEnabled === 'function' ? !!A.isEnabled() : true; } catch (e) { return true; } }
+  function ecMuteIcon(muted) {
+    var b = $('entry-cine-mute'); if (!b) return;
+    b.textContent = muted ? '♪̸ muted' : '♪ sound';                     // mono chip label (middot register, no em-dash)
+    b.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    b.setAttribute('aria-label', muted ? 'Unmute video sound' : 'Mute video sound');
+  }
+  // set the video volume + the slider position; remember any non-zero level; optionally persist.
+  function ecApplyVol(v, persist, fromSlider) {
+    v = clamp01(v);
+    if (v > 0) vidLastVol = v;
+    var vid = ecVideo(); if (vid) { try { vid.volume = v; } catch (e) {} }
+    var sl = $('entry-cine-vol'); if (sl && !fromSlider) sl.value = String(v);
+    if (persist) persistVidVol(v);
+  }
+  function ecSetMuted(muted) { var vid = ecVideo(); if (vid) { try { vid.muted = muted; } catch (e) {} } ecMuteIcon(muted); }
+  // START the pane trailer: apply stored volume, autoplay MUTED (policy). reduced-motion ⇒ poster + play chip.
+  function ecStartTrailer() {
+    var cine = $('entry-cine'), vid = ecVideo();
+    if (!cine) return;
+    ecApplyVol(loadVidVol(), false, false);        // volume from storage (level applies once the user unmutes)
+    ecMuteIcon(true);                              // chip reflects the muted autoplay state
+    if (!vid || typeof window.HTMLVideoElement === 'undefined') return;   // no video support ⇒ keep procedural pane
+    cine.classList.add('is-cine-video');           // the trailer owns the pane (plate + boss loom step aside)
+    var rm = false; try { rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    try { vid.muted = true; } catch (e) {}         // ALWAYS muted at start (autoplay policy + master-off force)
+    if (rm) { cine.classList.add('needs-play'); return; }   // reduced-motion: never autoplay → poster + play chip
+    try { vid.currentTime = 0; } catch (e) {}
+    try { var p = vid.play(); if (p && typeof p.catch === 'function') p.catch(function () { cine.classList.add('needs-play'); }); }
+    catch (e) { cine.classList.add('needs-play'); }
+  }
+  // pause + UNLOAD the pane video (release the ~8.5MB fetch/decoder; never leave a hidden stream running).
+  function ecTeardown() {
+    var vid = ecVideo(); if (!vid) return;
+    try { vid.pause(); } catch (e) {}
+    try { vid.removeAttribute('src'); vid.load(); } catch (e) {}
+  }
+  // topbar sound toggled OFF ⇒ force the pane trailer muted (never auto-unmute when it's toggled back on).
+  function ecOnGameSound(on) { if (!on && entryOpen()) ecSetMuted(true); }
 
   // =====================================================================
   //  SHOJI-DOOR LOADING SCREEN wiring. The doors are a static-HTML overlay (#shoji-doors),
@@ -3845,6 +3892,28 @@
       c.addEventListener('click', function () { var v = c.getAttribute('data-bet'); setBet(v === 'max' ? 'max' : parseInt(v, 10)); });
     });
     var es = $('entry-start'); if (es) es.addEventListener('click', confirmEntry);
+    // R17: entry-pane trailer VOLUME control — speaker chip toggles video.muted; the range drives
+    // video.volume (0 == muted; unmute restores the last non-zero level). Both are user gestures.
+    var ecMute = $('entry-cine-mute');
+    if (ecMute) ecMute.addEventListener('click', function () {
+      var vid = ecVideo(); if (!vid) return;
+      var willMute = !vid.muted;
+      if (!willMute && (vid.volume === 0)) ecApplyVol(vidLastVol || VID_VOL_DEFAULT, true, false);   // unmute a 0-level → restore
+      ecSetMuted(willMute);
+      var au = $('entry-cine-audio'); if (au) au.classList.toggle('is-open');   // touch has no hover → tap reveals the slider
+    });
+    var ecVol = $('entry-cine-vol');
+    if (ecVol) ecVol.addEventListener('input', function () {
+      var v = clamp01(this.value);
+      ecApplyVol(v, true, true);                    // persist the chosen level; keep the thumb where the user put it
+      ecSetMuted(v === 0);                          // dragging to 0 == muted; above 0 == unmuted (this drag is the gesture)
+    });
+    var ecPlay = $('entry-cine-play');
+    if (ecPlay) ecPlay.addEventListener('click', function () {
+      var cine = $('entry-cine'), vid = ecVideo(); if (!vid) return;
+      if (cine) cine.classList.remove('needs-play');
+      try { var p = vid.play(); if (p && typeof p.catch === 'function') p.catch(function () {}); } catch (e) {}
+    });
     // R11 difficulty selector (entry screen) — sets S.difficulty, persists it, locked once a round runs
     Array.prototype.forEach.call(document.querySelectorAll('.entry-diff-opt'), function (b) {
       b.addEventListener('click', function () { setDifficulty(b.getAttribute('data-diff')); });
@@ -3854,6 +3923,7 @@
       if (on) A.startAmbient(); else A.stopAmbient();   // toggle the torchlit room-tone bed with sound (G3.9)
       this.setAttribute('aria-pressed', on ? 'true' : 'false');
       this.textContent = on ? '♪' : '♪̸';
+      ecOnGameSound(on);                                // R17: game sound OFF ⇒ force the pane trailer muted
     });
     $('btn-again').addEventListener('click', function () { $('banner').hidden = true; if (S.mode === 'wta') wtaEnterLobby(); else startRun(); });
     $('btn-help').addEventListener('click', function () { openModal($('help-modal')); });

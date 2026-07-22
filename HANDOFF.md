@@ -243,6 +243,23 @@ qa/r16-proof.mjs + frames-r16/ (video advances, skip/ended/skip-checkbox/reduced
 paths all PASS). Serving video needs Range/206 — serve.mjs copies for QA must add video/mp4
 mime + Range (see qa/serve-r16.mjs).
 
+**R17 (2026-07-22) — trailer moved ONTO the entry (stake) screen + volume control + loop (Tim's
+asks, superseding R16's placement).** The pane video #entry-cine-video (assets/intro.mp4?v=1,
+poster, preload=metadata, muted autoplay, playsinline, **loop** — Tim: "make sure the video
+loops") is now the .entry-cine BASE in all layouts (procedural plate + boss loom hidden while
+it owns the pane; caption stays on top). START DESCENT goes STRAIGHT to the round (no second
+showing); the 'skip the intro' checkbox is REMOVED; help-modal replay = the R16 MazeIntroV
+fullscreen overlay WITH sound (kept for exactly that path; DOM intro = its reduced/error
+fallback). VOLUME CONTROL: ≥44px speaker chip + coal-glass cyan-thumb slider (tap-reveal, not
+hover-only), drives video.volume, 0==muted, persists as mr_vid_vol (default 0.8), applies to
+the replay overlay too; autoplay ALWAYS starts muted (policy); game topbar sound-off forces
+pane muted. Reduced-motion/autoplay-refused → poster + ▸ PLAY chip. Escape/confirm tears down
++ unloads the stream. Verified independently (smoke both NONE, sim legacy EXACT, hash frozen,
+capture-start UNMODIFIED pass, loop proven live: seek 23.4s → wraps to ~1.7s still playing,
+qa/r17-loop-proof.mjs frame 09). Proof qa/r17-proof.mjs 10 subtests + frames-r17/. NOTE for
+drivers: whitelist regex for the benign unload abort must match `intro\.mp4(\?v=\d+)? ::
+net::ERR_ABORTED` (the ?v suffix).
+
 **FLEET BACKLOG STILL OPEN (next fix batch, ranked)**:
 1. CRITICAL (mobile): entry screen UNUSABLE in phone LANDSCAPE — <960px width-only breakpoint
    stacks portrait layout into a 393-412px-tall viewport, CTA fully below fold, .entry-overlay
