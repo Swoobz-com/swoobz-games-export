@@ -58,7 +58,7 @@
         <div class="hud-timer" id="hud-timer">
           <div class="hud-timer-label" id="timer-label">GET READY</div>
           <div class="timer-ring" id="timer-ring" aria-hidden="true">
-            <div class="hud-timer-val" id="timer-val">—</div>
+            <div class="hud-timer-val" id="timer-val">·</div>
           </div>
         </div>
 
@@ -117,7 +117,7 @@
         <div class="rail-foot">
           <div class="rail-foot-line"><span>Round</span><span id="round-count" class="mono">0</span></div>
           <!-- G4.4 (jesse): 'Seed commit' -> 'Fairness code' + a small (i) that reuses the existing fair modal -->
-          <div class="rail-foot-line"><span class="rail-foot-label">Fairness code <button class="info-btn" id="rail-fair-info" type="button" aria-label="How this castle is verified">i</button></span><span id="seed-hash" class="mono">—</span></div>
+          <div class="rail-foot-line"><span class="rail-foot-label">Fairness code <button class="info-btn" id="rail-fair-info" type="button" aria-label="How this castle is verified">i</button></span><span id="seed-hash" class="mono">·</span></div>
         </div>
       </aside>
     </main>
@@ -177,9 +177,9 @@
       <button class="modal-close" id="fair-close" aria-label="Close">×</button>
       <h2 id="fair-title">Verify this castle</h2>
       <p class="fair-copy">The castle was decided the instant you pressed START. Every trap position was fixed, then hashed into the commitment shown below. Revealing the seed lets you re-derive the exact same castle. Nothing moved based on where you stepped.</p>
-      <div class="fair-row"><span>Commitment (shown before run)</span><code class="mono" id="fair-hash">—</code></div>
-      <div class="fair-row"><span>Server seed (revealed after)</span><code class="mono" id="fair-seed">—</code></div>
-      <div class="fair-row"><span>Difficulty</span><code class="mono" id="fair-diff">—</code></div>
+      <div class="fair-row"><span>Commitment (shown before run)</span><code class="mono" id="fair-hash">·</code></div>
+      <div class="fair-row"><span>Server seed (revealed after)</span><code class="mono" id="fair-seed">·</code></div>
+      <div class="fair-row"><span>Difficulty</span><code class="mono" id="fair-diff">·</code></div>
       <div class="fair-traps" id="fair-traps"></div>
     </div>
   </div>

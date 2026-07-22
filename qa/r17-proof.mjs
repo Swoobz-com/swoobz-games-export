@@ -69,7 +69,7 @@ R.a = { paneVideoVisible: aPaneVis, trailerOwnsPane: aOwnsPane, captionVisible: 
 console.log('(a) entry-pane trailer:', JSON.stringify(R.a));
 
 // ---------------------------------------------------------------------------
-// (b) 'ended' (seek near end) → title-card resting frame held in the pane
+// (b) seek near end → trailer LOOPS (R17 semantics; superseded R16's title-card resting frame)
 // ---------------------------------------------------------------------------
 const bSeek = await page.evaluate(() => {
   const v = document.getElementById('entry-cine-video');
@@ -80,8 +80,8 @@ const bSeek = await page.evaluate(() => {
 await sleep(1500);
 const bEnded = await page.evaluate(() => { const v = document.getElementById('entry-cine-video'); return v ? { ended: v.ended, paused: v.paused, ct: v.currentTime, dur: v.duration } : null; });
 await shot('01b-titlecard-resting');
-R.b = { seek: bSeek, state: bEnded, restingOnEnd: !!(bEnded && (bEnded.ended || bEnded.ct >= bEnded.dur - 0.3)) };
-console.log('(b) ended/title-card:', JSON.stringify(R.b));
+R.b = { seek: bSeek, state: bEnded, looped: !!(bEnded && !bEnded.ended && !bEnded.paused && bEnded.ct < bEnded.dur - 0.5) };
+console.log('(b) loop-wrap:', JSON.stringify(R.b));
 
 // ---------------------------------------------------------------------------
 // (c) unmute chip toggles video.muted
@@ -246,7 +246,7 @@ await b.close();
 // ---- verdict ----
 const pass =
   R.a.paneVideoVisible && R.a.trailerOwnsPane && R.a.captionVisible && R.a.advancing && R.a.introvHidden && R.a.domIntroHidden &&
-  R.b.restingOnEnd &&
+  R.b.looped &&
   R.c.toggled &&
   R.d.entryHidden && R.d.introvHidden && R.d.domIntroHidden && R.d.roundActive && R.d.actionable && R.d.paneUnloaded &&
   R.e.entryHidden && R.e.introvHidden && R.e.domIntroHidden && !R.e.roundActive && R.e.actionable && R.e.paneUnloaded &&

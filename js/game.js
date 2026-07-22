@@ -822,7 +822,7 @@
     if (!S.wta || S.wta._finalTwoFired) return;
     if (S.wta.aliveCount !== 2 || !you() || !you().alive) return;
     S.wta._finalTwoFired = true;
-    var seats = [], otherName = '—';
+    var seats = [], otherName = '·';
     for (var i = 0; i < S.runners.length; i++) if (S.runners[i].alive) { seats.push(i); if (!S.runners[i].isYou) otherName = S.runners[i].name; }
     A.playStinger();
     S.finalTwo = { t: 0, dur: FINALTWO_MS, other: otherName, seats: seats };   // visual dim gated in render
@@ -863,8 +863,8 @@
       if (beginWinBeat(S.section ? S.section.index : 0)) { S._pendingCredit = payout; S.phase = 'winbeat'; S.tWin = WIN_BEAT_MS; updateHud(); return; }
       S.balance += payout;
     } else {
-      say(randNpc(w), CHAT.wtaWinOther, { who: r ? r.name : '—' }, 1);
-      S.banner = { kind: 'wtaloss', winner: r ? r.name : '—', stake: S.wta.stakeCents,
+      say(randNpc(w), CHAT.wtaWinOther, { who: r ? r.name : '·' }, 1);
+      S.banner = { kind: 'wtaloss', winner: r ? r.name : '·', stake: S.wta.stakeCents,
         potCents: S.wta.potCents, field: S.wta.field,
         diedSection: (you() && you().diedSection >= 0) ? you().diedSection + 1 : 0 };
       S.result = 'loss';
@@ -1093,7 +1093,7 @@
   //  RENDER
   // =====================================================================
   function roundRect(x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
+    r = Math.max(0, Math.min(r, w / 2, h / 2));   // w/h can be transiently negative mid-tween; negative r throws IndexSizeError in arcTo
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -3109,7 +3109,7 @@
   function updateHud() {
     $('balance').textContent = M.formatMoney(S.balance);
     $('round-count').textContent = String(S.roundCount);
-    $('seed-hash').textContent = (S.round && S.phase !== 'idle' && S.phase !== 'lobby') ? S.round.seedHash : '—';
+    $('seed-hash').textContent = (S.round && S.phase !== 'idle' && S.phase !== 'lobby') ? S.round.seedHash : '·';
     updateModeToggle();
     // the canvas only accepts tile taps on YOUR turn — reflect that in the cursor so it's obvious when
     var yourTurnNow = S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou;
@@ -3342,9 +3342,9 @@
       el.classList.toggle('is-urgent', S.tTurn < 2000);
       t = Math.max(0, Math.min(1, S.tTurn / TURN_MS));
     } else if (S.phase === 'idle') {
-      $('timer-label').textContent = 'GET READY'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent');
+      $('timer-label').textContent = 'GET READY'; $('timer-val').textContent = '·'; el.classList.remove('is-urgent');
     } else if (S.phase === 'ended') {
-      $('timer-label').textContent = 'ROUND OVER'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent');
+      $('timer-label').textContent = 'ROUND OVER'; $('timer-val').textContent = '·'; el.classList.remove('is-urgent');
     } else {
       $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent'); el.classList.add('is-watch');
     }
@@ -3367,7 +3367,7 @@
       $('timer-label').textContent = 'PICK NOW'; $('timer-val').textContent = s2.toFixed(1);
       el.classList.toggle('is-urgent', S.tTurn < 2000); setT(S.tTurn / WTA_TURN_MS); return;
     }
-    if (S.phase === 'ended') { $('timer-label').textContent = 'ROUND OVER'; $('timer-val').textContent = '—'; el.classList.remove('is-urgent'); setT(1); return; }
+    if (S.phase === 'ended') { $('timer-label').textContent = 'ROUND OVER'; $('timer-val').textContent = '·'; el.classList.remove('is-urgent'); setT(1); return; }
     $('timer-label').textContent = 'WATCH'; $('timer-val').textContent = '··'; el.classList.remove('is-urgent'); el.classList.add('is-watch'); setT(1);
   }
 
