@@ -209,6 +209,23 @@ blur, the round-1 lesson); (4) boss veil-bleed stopgap: tighter loom masks (52/7
 veil tints on intro AND entry pane; FULL fix = trapcommander.webp re-key with real alpha —
 NEEDS TIM'S HIGGSFIELD GO.
 
+**R15 (2026-07-22) — fleet backlog batch (items 1-5 of the list below CLOSED).** codotty maker +
+orchestrator independent verify (smoke both NONE, sim EXACT, math sha unchanged, capture-start
+UNMODIFIED, frames eyeballed): (1) entry phone-LANDSCAPE fixed — .entry-overlay overflow-y:auto
+safety net + margin:auto anti-clip + a compact two-column landscape media query
+(max-width:959px/landscape/max-height:600px); CTA proven visible+tappable on Pixel7+iPhone14Pro
+BOTH orientations. Orchestrator verify caught a maker-missed collision (topbar mode tabs struck
+through the panel title in landscape) — fixed via body:has(#entry-overlay:not([hidden])) .topbar
+display:none SCOPED to that query (topbar returns when entry hides; portrait/desktop unchanged);
+re-proof qa/r15-fix-proof.mjs all 5 cases PASS. (2) board plate read-through: PLATE_BASE_WASH
+0.42→0.30, PLATE_GRADE_A [0.22,0.50,0.48], REGIME_BG_MID raised — richer scene, tiles/labels
+legible, regimes distinct. (3) .intro-skip ≥44px (59x44 / 85x44 measured). (4) tier-2 win
+takeover pushed (TIER_* tier-2 slots + one-shot 680ms crimson edge-flare TIER_FLARE_A keyed on
+winTier only; playWin untouched). (5) exterior beat: plate/sky grade lifted, chevron softened
+(blur+coal), gate-glow diffused, ground edge feathered. (6) death recap now cites the DISPLAYED
+multiplier (1.00x at depth 0); CASH OUT label+pointer suppressed during the shuffle hand-off
+(G3 guards untouched). Proof qa/r15-proof.mjs + frames-r15/ (reqfail/console zero).
+
 **FLEET BACKLOG STILL OPEN (next fix batch, ranked)**:
 1. CRITICAL (mobile): entry screen UNUSABLE in phone LANDSCAPE — <960px width-only breakpoint
    stacks portrait layout into a 393-412px-tall viewport, CTA fully below fold, .entry-overlay

@@ -582,15 +582,18 @@ body {
    lanterns, trapline + party all read on top. Slow transform push-in (transform/opacity only; only its
    first ~6s is on screen before the temple beat ends, so it's a subtle drift). reduced-motion: the whole
    temple is hidden in the static final frame, so no push-in runs. */
+/* R15 (exterior-beat polish): the abyss plate was over-dimmed — lift its presence by easing the dark grade
+   (0.40/0.52/0.66 → 0.26/0.38/0.52) so the temple architecture + lanterns read behind the party. */
 .intro-ext-plate { position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(16,11,22,0.40) 0%, rgba(11,7,15,0.52) 60%, rgba(8,5,10,0.66) 100%),
+  background: linear-gradient(180deg, rgba(16,11,22,0.26) 0%, rgba(11,7,15,0.38) 60%, rgba(8,5,10,0.52) 100%),
     url("assets/entry-abyss.webp?v=8") center / cover no-repeat;
   transform: scale(1.10); }
 .intro-overlay.play .intro-ext-plate { animation: introExtPush 22s linear both; }
 @keyframes introExtPush { from { transform: scale(1.10); } to { transform: scale(1.0); } }
 /* dusk wash — now TRANSLUCENT so the abyss plate architecture reads beneath the dusk mood */
+/* R15: dusk wash eased so the abyss plate architecture reads clearly beneath it (still a warm-dusk mood). */
 .intro-sky { position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(36,26,51,0.55) 0%, rgba(74,51,85,0.42) 34%, rgba(155,95,60,0.34) 68%, rgba(201,138,74,0.28) 84%, rgba(122,77,44,0.44) 100%); }
+  background: linear-gradient(180deg, rgba(36,26,51,0.42) 0%, rgba(74,51,85,0.32) 34%, rgba(155,95,60,0.28) 68%, rgba(201,138,74,0.22) 84%, rgba(122,77,44,0.34) 100%); }
 .intro-sun { position: absolute; left: 50%; bottom: 26%; width: 16%; aspect-ratio: 1; transform: translateX(-50%);
   border-radius: 50%; background: radial-gradient(circle, rgba(255,224,160,0.95), rgba(255,180,110,0.35) 55%, rgba(255,150,80,0) 72%); }
 .intro-silhouette { position: absolute; left: 18%; right: 18%; bottom: 20%; height: 40%; }
@@ -601,15 +604,23 @@ body {
    fill live on that wrapper's ::before with NO blur — the blur is now free to bleed past the clipped
    boundary and feather the edge. The ::after amber gate-glow stays on the unblurred .intro-silhouette
    parent so it still reads as a clean, crisp light source. Static shape treatment, no new motion. */
-.intro-silhouette-mass { position: absolute; inset: 0; filter: blur(2.5px); }
+/* R15: the dark gate mass — softened so its top point no longer reads as a "dead navy chevron". The cool
+   navy (#151020) is warmed toward the plate's coal tone and the fill dropped to 0.86 so the plate bleeds
+   through the mass edges instead of a flat navy cut-out; the blur ancestor still feathers the outer edge. */
+.intro-silhouette-mass { position: absolute; inset: 0; filter: blur(3px); }
 .intro-silhouette-mass::before { content: ''; position: absolute; inset: 0;
-  background: linear-gradient(180deg, #151020 0%, #0c0a12 52%, #070510 100%);
+  background: linear-gradient(180deg, #100b12 0%, #0a070d 52%, #06040a 100%);
   clip-path: polygon(50% 0, 90% 24%, 100% 24%, 100% 100%, 0 100%, 0 24%, 10% 24%);
-  opacity: 0.93; }
-.intro-silhouette::after { content: ''; position: absolute; left: 42%; right: 42%; bottom: 0; top: 42%;
-  background: radial-gradient(ellipse at 50% 100%, rgba(255,176,88,0.55), rgba(255,140,60,0.12) 70%, transparent 100%); }
-.intro-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 20%;
-  background: linear-gradient(180deg, #1a120b, #0a0705); }
+  opacity: 0.86; }
+/* R15: the amber gate-glow — its box edges were reading as a stray warm RECTANGLE behind a fighter. Pull the
+   falloff in (transparent by 80%), drop the peak, and blur the whole glow so only a soft light source reads. */
+.intro-silhouette::after { content: ''; position: absolute; left: 40%; right: 40%; bottom: 0; top: 44%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,176,88,0.40), rgba(255,140,60,0.08) 52%, transparent 80%);
+  filter: blur(7px); }
+/* R15: feather the platform edge — the ground now fades in from transparent at its top so the stage floor
+   meets the black platform as a soft transition, not a hard black line. */
+.intro-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
+  background: linear-gradient(180deg, rgba(26,18,11,0) 0%, #1a120b 34%, #0a0705 100%); }
 .intro-lantern { position: absolute; width: 3.2%; aspect-ratio: 1; border-radius: 40%; top: 40%;
   background: radial-gradient(circle, rgba(255,196,120,1), rgba(255,150,70,0.3) 60%, transparent 75%);
   filter: blur(1px); animation: introLant 2.2s ease-in-out infinite alternate; }
@@ -672,9 +683,14 @@ body {
   background: #ffca6a; animation: introCaret 0.7s steps(1) infinite; }
 @keyframes introCaret { 50% { opacity: 0; } }
 
+/* R15 (mobile HIGH): the skip control is a real ≥44x44 touch target (WCAG/Apple HIG), top-right placement
+   preserved (a placement change is Tim's call). Flex-centred so both the 'skip ›' and the reduced-motion
+   'continue ›' label sit dead-centre in the enlarged box. touch-action kills the 300ms tap delay. */
 .intro-skip { position: absolute; top: 14px; right: 14px; z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; box-sizing: border-box;
   background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.22); border-radius: 8px;
-  color: #cbd4e0; font: 600 12px var(--sans); padding: 6px 12px; cursor: pointer; }
+  color: #cbd4e0; font: 600 12px var(--sans); padding: 8px 14px; cursor: pointer; touch-action: manipulation; }
 .intro-skip:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
 
 /* ---- the sequence (only while .play) ---- */
@@ -782,7 +798,11 @@ body {
   --e-anton: 'Anton', 'Arial Narrow', Impact, sans-serif;
   position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
   padding: calc(76px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
-  background: var(--e-ink); overflow: hidden; }
+  /* R15 (mobile CRITICAL): overflow-y:auto is the safety net — when the stacked shell is taller than a short
+     viewport (phone LANDSCAPE ~393-412px tall, or iPhone PORTRAIT where the 'skip the intro' checkbox sat
+     just past the fold), the START DESCENT CTA + checkbox stay reachable by scrolling instead of being
+     clipped with no recovery. overflow-x stays hidden so the atmospheric backdrop never bleeds a sideways bar. */
+  background: var(--e-ink); overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
 /* =================================================================================
    FULL-BLEED ATMOSPHERIC BACKDROP — kills the empty ink void. All procedural DOM/CSS,
@@ -857,7 +877,11 @@ body {
    centered, max-width ~1360px. Mobile (<960px) stacks: cine on top, betting below.
    ================================================================================= */
 .entry-shell { position: relative; z-index: 1; width: 100%; max-width: 1360px;
-  display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 24px; align-items: stretch; }
+  display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 24px; align-items: stretch;
+  /* R15: margin:auto (not the parent's align/justify-center) does the centring — so when the shell is taller
+     than a short viewport the flex container still scrolls to the TOP of it (the classic align-items:center +
+     overflow clip trap), keeping the whole column reachable. Centred when it fits, scrollable when it doesn't. */
+  margin: auto; }
 
 .entry-panel { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 24px; padding: 28px 26px 24px;
   background: var(--e-coal); border: 1px solid var(--e-hair); border-radius: 6px;
@@ -987,6 +1011,48 @@ body {
   .entry-kanji { font-size: 200px; right: -18px; bottom: -34px; }
   .entry-bg-kanji { font-size: min(42vh, 340px); }
   .entry-bg-facade { width: 40%; }
+}
+
+/* =================================================================================
+   R15 (mobile CRITICAL): PHONE LANDSCAPE — a short viewport (Pixel 7 915x412, iPhone 14 Pro
+   852x393 rotated) is far too flat for the stacked single-column layout (~870px tall) to
+   compose. Restore a HEIGHT-AWARE two-column grid: cinematic pane left, COMPACT controls
+   right, everything shrunk so the START DESCENT CTA composes on-screen inside ~393px without
+   relying on the scroll fallback. Overrides the max-width:959px stack above. Season register,
+   epilepsy rail + reduced-motion rules all inherited unchanged.
+   ================================================================================= */
+@media (max-width: 959px) and (orientation: landscape) and (max-height: 600px) {
+  /* R15 fix (orchestrator verify): in this compact layout the panel rises to the very top, so the
+     game topbar's centered mode tabs struck through the panel's TRAP CASTLE heading (seen on both
+     Pixel 7 and iPhone 14 Pro landscape proofs). While the entry overlay is up, the overlay owns
+     the whole viewport here — the topbar yields (it returns the instant entry hides; [hidden] is
+     the state the :has() tracks). The in-panel wordmark stays as the sole title. Portrait and
+     desktop keep the topbar-over-entry composition unchanged (rule is scoped to this query). */
+  body:has(#entry-overlay:not([hidden])) .topbar { display: none; }
+  .entry-overlay { padding: calc(8px + env(safe-area-inset-top, 0px)) 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    align-items: stretch; }
+  .entry-shell { grid-template-columns: minmax(0, 1.15fr) minmax(288px, 0.85fr); max-width: 100%;
+    gap: 12px; align-items: stretch; height: 100%; margin: 0; }
+  .entry-cine { min-height: 0; height: 100%; }
+  /* the control column becomes its own scroll region as a last resort, but the compact sizing below fits 393px */
+  .entry-panel { padding: 12px 14px; gap: 8px; overflow-y: auto; }
+  .entry-wordmark { font-size: 22px; }
+  .entry-wordmark::before { width: 36px; margin-bottom: 6px; }
+  .entry-tagline { display: none; }                       /* reclaim the vertical band; the CTA carries the intent */
+  .entry-head { gap: 4px; }
+  .entry-stake-block { padding: 9px 12px; gap: 8px; }
+  .entry-stake-label { letter-spacing: 0.14em; }
+  .entry-stake-val { font-size: 26px; }
+  .entry-step { width: 40px; height: 40px; font-size: 20px; }
+  .entry-chips { gap: 6px; }
+  .entry-chip { height: 40px; font-size: 12px; }
+  .entry-diff { margin-top: 8px; gap: 5px; }
+  .entry-diff-seg { gap: 6px; }
+  .entry-diff-opt { height: 40px; font-size: 12px; }      /* keep ≥40px touch target on the difficulty seg */
+  .entry-diff-copy { min-height: 12px; }
+  .entry-panel-foot { margin-top: 8px; gap: 8px; }
+  .entry-cta { height: 46px; font-size: 14px; }
+  .entry-kanji { font-size: 150px; right: -14px; bottom: -24px; }
 }
 
 /* =================================================================================

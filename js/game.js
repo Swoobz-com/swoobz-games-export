@@ -75,7 +75,7 @@
   //      Bands: sections 0-1 warm AMBER (cozy upper castle) · 2-3 cold INDIGO · 4+ deep CRIMSON (the abyss). ----
   var REGIME_INDIGO = 2, REGIME_CRIMSON = 4;                       // band thresholds (== WIN_TIER_DEEP/FULL cadence)
   var REGIME_BG_TOP   = ['24,17,10',  '14,18,34',  '28,13,15'];    // structural interior top (raised so it never reads black)
-  var REGIME_BG_MID   = ['60,44,26',  '36,46,78',  '66,28,32'];    // mid-wall wash — LIT so the castle interior reads at a glance (R4)
+  var REGIME_BG_MID   = ['74,54,30',  '42,54,90',  '80,34,38'];    // mid-wall wash — LIT so the castle interior reads at a glance (R4; R15: raised mid-wall contrast so the plated scene reads richer)
   var REGIME_CORE     = ['255,168,80','120,150,255','255,90,80'];  // abyss glow-core far below (warm gold / indigo / crimson)
   var REGIME_LANTERN  = ['255,176,88','150,180,255','255,120,96']; // lattice-window / lantern light
   var REGIME_EMBER    = ['255,150,70','150,190,255','255,110,80']; // rising motes
@@ -85,8 +85,8 @@
   // R13: per-regime tint alpha applied OVER the R10 hatch-room board plate (drawBoardPlate) so amber /
   //   indigo / crimson each recolour the warm plate distinctly — gentle in amber (keep it warm), stronger
   //   in indigo/crimson to push the plate cold/red. Fixed per-band lookup (RG-C5: keyed on regime, never value).
-  var PLATE_GRADE_A   = [0.34, 0.56, 0.54];                        // amber gentle · indigo/crimson recolour
-  var PLATE_BASE_WASH = 0.42;                                      // base-gradient alpha over the plate (lets the key-art read through)
+  var PLATE_GRADE_A   = [0.22, 0.50, 0.48];                        // R15: less amber wash (0.34→0.22) so the hatch-room plate reads through richer; indigo/crimson eased (0.56/0.54→0.50/0.48) but still recolour distinctly
+  var PLATE_BASE_WASH = 0.30;                                      // R15: base-gradient alpha over the plate lowered 0.42→0.30 (raise plate read-through toward the entry screen's richness)
 
   // ---- sculpted-token + board-read tuning (G2; presentation-only, RG-C5: never derived from game value) ----
   var LABEL_COMPACT_W = 92;           // below this tile width the under-tile labels collapse to compact chips (mobile)
@@ -108,16 +108,23 @@
   var DEATH_CRACK_NPC_MS = 520;       // smaller shatter for an NPC / rival elimination
   var DEATH_DESAT_MAX = 0.42;         // cool-dark desaturation overlay alpha through your CRASH hold
   var WIN_BEAT_MS = 680;              // celebration hold before the banner slides in
-  var WIN_COIN_CAP = 24;              // hard cap on coin sparks streaming to the BALANCE readout
+  var WIN_COIN_CAP = 30;              // R15: hard cap on coin sparks (raised 24→30 so the FULL-tier TIER_COINS[2] isn't clamped)
   var WIN_TIER_DEEP = 2, WIN_TIER_FULL = 4;  // depth-milestone table: sections 0-1 standard, 2-3 deep, 4+ full takeover
   // RG-C5: celebration intensity per depth-tier (0/1/2) is a FIXED per-tier lookup, never arithmetic on
-  // the tier. Values reproduce the previous per-tier output exactly, so the visuals are unchanged.
-  var TIER_BURST = [12, 16, 20];          // gold+emerald spark count at your token
-  var TIER_COINS = [16, 20, 24];          // coin sparks streaming to BALANCE (still clamped by WIN_COIN_CAP)
-  var TIER_BLOOM = [0.10, 0.15, 0.20];    // warm bloom peak alpha
-  var TIER_BLOOM_R = [0.50, 0.62, 0.74];  // warm bloom radius as a factor of max(VW, VH)
-  var TIER_RINGS = [1, 2, 2];             // emerald shockwave ring count
-  var TIER_RING_SCALE = [1.0, 1.4, 1.8];  // shockwave radius growth factor
+  // the tier. R15: the FULL tier (index 2) values are pushed so the top-tier takeover visibly out-celebrates
+  //   tier 0/1 (jesse/artotty MED). Tier 0/1 entries are byte-unchanged; only the fixed tier-2 slot rises.
+  var TIER_BURST = [12, 16, 30];          // gold+emerald spark count at your token
+  var TIER_COINS = [16, 20, 30];          // coin sparks streaming to BALANCE (still clamped by WIN_COIN_CAP)
+  var TIER_BLOOM = [0.10, 0.15, 0.30];    // warm bloom peak alpha
+  var TIER_BLOOM_R = [0.50, 0.62, 0.88];  // warm bloom radius as a factor of max(VW, VH)
+  var TIER_RINGS = [1, 2, 3];             // emerald shockwave ring count
+  var TIER_RING_SCALE = [1.0, 1.4, 2.1];  // shockwave radius growth factor
+  // R15: FULL-tier ONLY — a brief crimson EDGE-FLARE vignette on the top-tier takeover. One-shot, single
+  //   luminance peak over FLARE_EDGE_MS (>=667ms ⇒ ≤1.5Hz epilepsy rail), keyed ONLY on the fixed winTier
+  //   index (0/0 for tiers 0/1, fires at tier 2) — never on win value/streak/session (RG-C5). reduceMotion
+  //   skips it entirely (beginWinBeat early-returns, so S.winFx is never created).
+  var TIER_FLARE_A = [0, 0, 0.30];        // crimson edge-flare peak alpha per tier (only the FULL tier fires)
+  var FLARE_EDGE_MS = 680;                // one-shot flare duration — single sin peak, no repeat (≤1.5Hz)
   var FOLLOW_BLOOM_MS = 260;              // RG muting: a zero-reward FOLLOW reveal gets a short bloom only
   var FOLLOW_BLOOM_A = 0.4;               //   ...and a fainter peak alpha than a rewarded PIONEER reveal
   var FINALTWO_MS = 1150;             // WTA final-two field-dim + twin-spotlight cinematic
@@ -489,8 +496,14 @@
   }
 
   function crashEnd() {
+    // R15 (jesse nit 6a): cite the multiplier the HUD ACTUALLY DISPLAYED at the moment of death, not the
+    // RTP-folded rawMult reading. The top-left MULTIPLIER shows ONE_X (1.00x) until you've banked a safe
+    // tile (depth>=1) — so a first-pick death that only ever showed 1.00x must recap "1.00x", never the
+    // 0.96x rawMult fold. Display-string alignment ONLY — money/settlement still uses the exact rawMult
+    // (untouched below and everywhere else). Mirrors updateHud's cashBps display expression exactly.
+    var shownBps = (you() && you().depth >= 1) ? M.displayMultBps(you().rawMult) : M.ONE_X_BPS;
     S.banner = { kind: 'loss', betLost: S.bet, section: S.section.index + 1,
-      reachedMult: M.displayMultBps(you().rawMult) };
+      reachedMult: shownBps };
     endRound('loss');
   }
 
@@ -998,7 +1011,10 @@
     // every frame, so all three read the same number while easing (they settle exact at rest).
     $('mult-val').textContent = liveMultText();
     var btn = $('btn-action');
-    if (btn && btn.classList && btn.classList.contains('is-cashout')) btn.textContent = cashLabel();
+    // R15 (jesse 6b): only re-light the CASH OUT label while the round is genuinely cashable — never during a
+    // shuffle/spin/reveal hand-off. Belt-and-braces with updateActionButton so no stale frame reads CASH OUT.
+    var cashablePhase = (S.phase === 'turn' || S.phase === 'shove' || S.phase === 'gap');
+    if (btn && btn.classList && btn.classList.contains('is-cashout') && cashablePhase) btn.textContent = cashLabel();
     if (_railYouMult) { try { _railYouMult.textContent = liveMultText(); } catch (e) { _railYouMult = null; } }
   }
 
@@ -1711,6 +1727,19 @@
           var sg = ctx.createLinearGradient(sx - sgw, 0, sx + sgw, VH);
           sg.addColorStop(0, 'rgba(255,240,200,0)'); sg.addColorStop(0.5, 'rgba(255,244,214,0.6)'); sg.addColorStop(1, 'rgba(255,240,200,0)');
           ctx.fillStyle = sg; ctx.fillRect(0, 0, VW, VH); ctx.restore();
+        }
+      }
+      // R15: FULL-tier crimson EDGE-FLARE — a one-shot vignette pulse ringing the frame edges so the top
+      // tier reads as a takeover. Single sin peak over FLARE_EDGE_MS (≤1.5Hz), alpha is a fixed per-tier
+      // lookup (RG-C5: keyed on the tier index only). Drawn over the board, inside the void, not the tokens.
+      var flareA = TIER_FLARE_A[tier];
+      if (flareA > 0) {
+        var fe = Math.sin(Math.min(1, f.t / FLARE_EDGE_MS) * Math.PI) * flareA;
+        if (fe > 0.002) {
+          ctx.save(); ctx.globalAlpha = fe;
+          var eg = ctx.createRadialGradient(VW * 0.5, VH * 0.5, Math.min(VW, VH) * 0.32, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.74);
+          eg.addColorStop(0, 'rgba(210,36,46,0)'); eg.addColorStop(0.68, 'rgba(196,28,40,0.16)'); eg.addColorStop(1, 'rgba(168,20,32,0.92)');
+          ctx.fillStyle = eg; ctx.fillRect(0, 0, VW, VH); ctx.restore();
         }
       }
     }
@@ -3242,6 +3271,7 @@
   function updateActionButton() {
     var btn = $('btn-action');
     btn.classList.remove('is-cashout'); btn.classList.remove('is-hint'); btn.classList.remove('is-ticker');
+    if (btn.style) btn.style.pointerEvents = '';   // R15 (jesse 6b): reset the hit-area each pass; ticker branches re-suppress it
     // H1.4: live "who is crossing which section" ticker — the action bar is never a dead '···' when it's
     // not your turn. Shows the actor's name + section + colour chip (CSS thinking-pulse + tension sweep).
     var setTicker = function (fallback) {
@@ -3261,6 +3291,11 @@
       else { txt = fallback; }
       if (btn.style && btn.style.setProperty) btn.style.setProperty('--chip', col);
       btn.textContent = txt; btn.classList.add('is-ticker'); btn.disabled = true;
+      // R15 (jesse 6b): during a hand-off (shuffle/spin/reveal/crash/…) the control is NOT a cash button —
+      // kill its hit-area too, so a stray tap in the sub-second 'section N · shuffling…' window can't land on
+      // a stale CASH OUT (which no-ops and leaves the fresh player thinking their bank vanished). The is-cashout
+      // class + CASH OUT label are already cleared above; disabled + pointer-events:none makes the suppression total.
+      if (btn.style) btn.style.pointerEvents = 'none';
     };
     if (S.mode === 'wta') {
       if (S.phase === 'lobby') { btn.textContent = (S.lobby && S.lobby.joined) ? 'START NOW ▸' : 'JOIN · PICK A STAKE'; btn.disabled = false; }
