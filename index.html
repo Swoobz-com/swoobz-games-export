@@ -300,6 +300,15 @@
     </div>
   </div>
 
+  <!-- ===== TRAP CASTLE opening cinematic VIDEO (R16) — Tim's finished trailer, plays fullscreen as the
+       first-time cinematic (REPLACES the DOM intro above; that stays as fallback + reduced-motion path).
+       preload="none" so the 8.5MB never taxes first paint — js/introv.js upgrades it to auto on confirm. ===== -->
+  <div class="introv-overlay" id="introv-overlay" hidden>
+    <video class="introv-video" id="introv-video" src="assets/intro.mp4?v=1" poster="assets/intro-poster.jpg"
+           preload="none" playsinline webkit-playsinline></video>
+    <button class="introv-skip" id="introv-skip" type="button">skip ›</button>
+  </div>
+
   <!-- ===== SHOJI-DOOR LOADING SCREEN — the FIRST surface at page load, covering the whole shell.
        Two paper-screen doors meet at center (dark timber frame + kumiko lattice over warm translucent
        washi with a soft lantern backlight glowing behind). CLOSED at first paint (they ARE the loading
@@ -330,6 +339,7 @@
   <script src="js/audio.js?v=8"></script>
   <script src="js/roster.js?v=8"></script>
   <script src="js/intro.js?v=8"></script>
+  <script src="js/introv.js?v=1"></script>
   <script src="js/game.js?v=8"></script>
 </body>
 </html>

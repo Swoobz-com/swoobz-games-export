@@ -11,7 +11,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json',
-  '.mjs': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.mp4': 'video/mp4',
 };
 
 http.createServer((req, res) => {
@@ -21,10 +21,22 @@ http.createServer((req, res) => {
   if (!filePath.startsWith(ROOT)) { res.writeHead(403); res.end('forbidden'); return; }
   readFile(filePath, (err, data) => {
     if (err) { res.writeHead(404); res.end('not found: ' + urlPath); return; }
-    res.writeHead(200, {
-      'Content-Type': MIME[extname(filePath).toLowerCase()] || 'application/octet-stream',
-      'Cache-Control': 'no-store, no-cache, must-revalidate',  // always serve fresh code on refresh
-    });
+    const type = MIME[extname(filePath).toLowerCase()] || 'application/octet-stream';
+    const noStore = 'no-store, no-cache, must-revalidate';   // always serve fresh code on refresh
+    // R16: <video> needs HTTP Range (206) to play/seek the intro mp4 reliably.
+    const range = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? parseInt(range[1], 10) : 0;
+      const end = range[2] ? Math.min(parseInt(range[2], 10), data.length - 1) : data.length - 1;
+      if (start > end || start >= data.length) { res.writeHead(416, { 'Content-Range': 'bytes */' + data.length }); res.end(); return; }
+      res.writeHead(206, {
+        'Content-Type': type, 'Cache-Control': noStore, 'Accept-Ranges': 'bytes',
+        'Content-Range': 'bytes ' + start + '-' + end + '/' + data.length, 'Content-Length': end - start + 1,
+      });
+      res.end(data.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': noStore, 'Accept-Ranges': 'bytes' });
     res.end(data);
   });
 }).listen(PORT, '127.0.0.1', () => console.log('Maze Runner → http://localhost:' + PORT));

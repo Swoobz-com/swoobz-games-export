@@ -758,6 +758,17 @@ body {
 /* natural-end fade (a SKIP is instant, no fade) */
 .intro-overlay.intro-done { opacity: 0; transition: opacity 300ms ease; }
 
+/* ---- R16: fullscreen opening-cinematic VIDEO layer (sits above the DOM intro) ---- */
+.introv-overlay { position: fixed; inset: 0; z-index: 62; background: #000;
+  display: flex; align-items: center; justify-content: center; }
+.introv-video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.introv-skip { position: absolute; top: 14px; right: 14px; z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; box-sizing: border-box;
+  background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.22); border-radius: 8px;
+  color: #cbd4e0; font: 600 12px var(--sans); padding: 8px 14px; cursor: pointer; touch-action: manipulation; }
+.introv-skip:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+
 /* the help-modal 'replay intro' affordance */
 .how-replay { margin-top: 14px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.4);
   color: var(--cyan); font: 600 13px var(--sans); padding: 8px 14px; border-radius: 8px; cursor: pointer; }

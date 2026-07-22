@@ -226,6 +226,23 @@ winTier only; playWin untouched). (5) exterior beat: plate/sky grade lifted, che
 multiplier (1.00x at depth 0); CASH OUT label+pointer suppressed during the shuffle hand-off
 (G3 guards untouched). Proof qa/r15-proof.mjs + frames-r15/ (reqfail/console zero).
 
+**R16 (2026-07-22) — Tim's finished trailer wired as the OPENING VIDEO.** Tim dropped the final
+24s hyperreal cut at input/intro.mp4 (4K/72MB MASTER — keep) and said "use this as starting
+video". Orchestrator transcoded → assets/intro.mp4 (8.5MB 1080p H.264+AAC faststart) +
+assets/intro-poster.jpg (title card). codotty wired js/introv.js (window.MazeIntroV, mirrors
+MazeIntro's contract): entry → START DESCENT → video fullscreen WITH sound (gesture precedes;
+respects sound toggle; ambient bed paused/resumed zero-param) → ended/skip → same onDone →
+round auto-starts. Seen-flag re-versioned mr_seen_intro3→mr_seen_intro4 (single MR_SEEN_INTRO
+const; bitten profiles see the finished intro once). Escape + 44px skip ›  skip; background
+clicks never (R6). preload=none until confirm (8.5MB never taxes first paint). DOM intro
+(js/intro.js) RETAINED as the reduced-motion path + error/stall(4s watchdog) fallback — proven
+live. Note: the deliberate video unload emits one benign net::ERR_ABORTED on intro.mp4 (asset
+serves 206) — proof drivers must whitelist exactly that, nothing else. Verified independently:
+smoke both NONE, sim EXACT, math sha unchanged, capture-start UNMODIFIED pass, 8-subtest proof
+qa/r16-proof.mjs + frames-r16/ (video advances, skip/ended/skip-checkbox/reduced/Escape-idle
+paths all PASS). Serving video needs Range/206 — serve.mjs copies for QA must add video/mp4
+mime + Range (see qa/serve-r16.mjs).
+
 **FLEET BACKLOG STILL OPEN (next fix batch, ranked)**:
 1. CRITICAL (mobile): entry screen UNUSABLE in phone LANDSCAPE — <960px width-only breakpoint
    stacks portrait layout into a 393-412px-tall viewport, CTA fully below fold, .entry-overlay

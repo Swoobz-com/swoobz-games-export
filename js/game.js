@@ -17,7 +17,9 @@
   var BUILD = 'build 2026-07-16b';   // bump on ship — printed to console so a stale cache is obvious
   // R6: re-versioned again — R5's click-grace still let a background click eat the intro AND set the
   // seen flag, so profiles bitten by it replay the finished intro exactly once more.
-  var MR_SEEN_INTRO = 'mr_seen_intro3';
+  // R16: re-versioned to intro4 — the finished VIDEO trailer replaces the DOM-beat intro as the
+  // first-time cinematic, so every existing profile sees the new opening exactly once.
+  var MR_SEEN_INTRO = 'mr_seen_intro4';
 
   // ---- tuning constants (module-const; RG-C5: never derived from game value) ----
   var TURN_MS = 6000;       // your decision window
@@ -3722,6 +3724,9 @@
   // =====================================================================
   function entryOpen() { var e = $('entry-overlay'); return !!(e && !e.hidden); }
   function seenIntroFlag() { try { return !!(window.localStorage && window.localStorage.getItem(MR_SEEN_INTRO)); } catch (e) { return false; } }
+  // R16: the opening cinematic is the finished VIDEO (MazeIntroV) when present; it internally falls
+  // through to the DOM intro (MazeIntro) on error / stall / reduced-motion. Both expose .play(onDone).
+  function introApi() { return (window.MazeIntroV && window.MazeIntroV.play) ? window.MazeIntroV : window.MazeIntro; }
   function markIntroSeen() { try { if (window.localStorage) { window.localStorage.setItem(MR_SEEN_INTRO, '1'); window.localStorage.setItem('mr_seen_help', '1'); } } catch (e) {} }
   function hideEntry() { var e = $('entry-overlay'); if (e) e.hidden = true; }
   function showEntry() {
@@ -3738,8 +3743,9 @@
     var chk = $('entry-skip-check');
     var skipChecked = !!(chk && chk.checked);
     hideEntry();
-    if (!seenIntroFlag() && !skipChecked && window.MazeIntro && window.MazeIntro.play) {
-      window.MazeIntro.play(function () { markIntroSeen(); onAction(); });   // intro ends/skips → auto-start the round
+    var api = introApi();
+    if (!seenIntroFlag() && !skipChecked && api && api.play) {
+      api.play(function () { markIntroSeen(); onAction(); });   // video (R16) / DOM fallback ends|skips → auto-start
     } else {
       markIntroSeen();                              // seen already, or the player chose to burn the intro
       onAction();                                   // auto-start via the exact #btn-action code path
@@ -3857,7 +3863,8 @@
     var helpReplay = $('help-replay');
     if (helpReplay) helpReplay.addEventListener('click', function () {
       closeModal($('help-modal'));
-      if (window.MazeIntro && window.MazeIntro.play) window.MazeIntro.play(function () {
+      var api = introApi();
+      if (api && api.play) api.play(function () {
         try { if (window.localStorage) { window.localStorage.setItem(MR_SEEN_INTRO, '1'); window.localStorage.setItem('mr_seen_help', '1'); } } catch (e) {}
       });
     });
