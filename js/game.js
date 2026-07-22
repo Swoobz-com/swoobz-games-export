@@ -82,6 +82,11 @@
   var REGIME_DUST     = ['255,214,150','190,205,255','255,170,150']; // ambient dust
   var REGIME_GRADE    = ['26,14,4',   '12,18,44',  '32,8,12'];     // depth-grade overlay tint (warm-dark / cool / crimson)
   var REGIME_VIGNETTE = ['6,3,0',     '3,4,12',    '10,2,4'];      // vignette edge colour
+  // R13: per-regime tint alpha applied OVER the R10 hatch-room board plate (drawBoardPlate) so amber /
+  //   indigo / crimson each recolour the warm plate distinctly — gentle in amber (keep it warm), stronger
+  //   in indigo/crimson to push the plate cold/red. Fixed per-band lookup (RG-C5: keyed on regime, never value).
+  var PLATE_GRADE_A   = [0.34, 0.56, 0.54];                        // amber gentle · indigo/crimson recolour
+  var PLATE_BASE_WASH = 0.42;                                      // base-gradient alpha over the plate (lets the key-art read through)
 
   // ---- sculpted-token + board-read tuning (G2; presentation-only, RG-C5: never derived from game value) ----
   var LABEL_COMPACT_W = 92;           // below this tile width the under-tile labels collapse to compact chips (mobile)
@@ -188,8 +193,12 @@
   // headless smoke test (no Image constructor) falls back to the gradient below.
   function loadImg(src) { if (typeof Image === 'undefined') return null; var im = new Image(); im.src = src; return im; }
   function imgReady(im) { return !!(im && (im.naturalWidth || im.width)); }
-  var bgImg = loadImg('assets/backdrop-tomb.png');   // torchlit tomb-shaft corridor (Higgsfield)
-  function bgIsReady() { return imgReady(bgImg); }
+  // R13: the R10 key-art hatch-room plate is the in-game board backdrop BASE, drawn UNDER the full
+  //   procedural castle interior (regime-tinted, see drawBoardPlate). The stale tomb PNG load (retired
+  //   since R2 — loaded but never drawn) is removed here: ~2MB of dead load gone. Guarded like every
+  //   other sprite: headless smoke (no Image ctor) → imgReady false → the full procedural path runs
+  //   unchanged as the fallback scene.
+  var boardImg = loadImg('assets/entry-hatchroom.webp?v=8');   // hatch-room interior (Higgsfield R10 plate)
 
   // carved-stone tile sprites (Higgsfield) — one per state, so the board reads as a grid of ancient
   // sealed panels (Rug-or-Riches style): base sealed slab, an emerald-lit "opened" face, and a
@@ -1175,9 +1184,15 @@
   function drawBackdrop(L) {
     var depthT = depthFactor();
     var regime = activeRegime();
+    // 0) R13: the R10 hatch-room key-art plate as the scene BASE, cover-fit + per-regime tint. Drawn
+    //    FIRST so the whole procedural castle interior below layers on top of it. Skipped until the image
+    //    is ready (first frames / headless smoke) — then step 1's procedural path is the complete fallback.
+    var plated = imgReady(boardImg);
+    if (plated) drawBoardPlate(regime);
     // 1) TRAP-CASTLE (R2): a fully-procedural castle interior over the abyss — dark beams, lattice
-    //    moon-windows, stacked facades receding into a warm glow-core far below. The tomb PNG is retired.
-    drawCastleBackdrop(depthT, regime);
+    //    moon-windows, stacked facades receding into a warm glow-core far below. When a plate is present
+    //    its opaque base gradient is washed back (PLATE_BASE_WASH) so the key-art reads through beneath it.
+    drawCastleBackdrop(depthT, regime, plated);
     // 1b) FAR parallax plane: a soft top/bottom darkening that drifts SLOWER than the beams, so the
     //     hall reads as receding depth behind the board (cached gradient, translated each frame).
     drawParallaxFar();
@@ -1246,11 +1261,26 @@
     g.addColorStop(1, 'rgba(' + REGIME_CORE[regime] + ',0.54)');
     _castleGrad = g; _castleKey = k; return g;
   }
-  function drawCastleBackdrop(depthT, regime) {
+  // R13: the in-game board backdrop BASE — the R10 hatch-room key-art, cover-fit, then a per-regime tint
+  //   (PLATE_GRADE_A) so amber/indigo/crimson each read distinctly over the warm plate. Reuses the shared
+  //   loadImg/imgReady/drawImgCover guards; one drawImage + one fillRect per frame. When the image isn't
+  //   ready this is never called and the procedural scene is the full (unchanged) fallback.
+  function drawBoardPlate(regime) {
+    drawImgCover(boardImg, 0, 0, VW, VH, 1);
+    ctx.fillStyle = 'rgba(' + REGIME_GRADE[regime] + ',' + PLATE_GRADE_A[regime] + ')';
+    ctx.fillRect(0, 0, VW, VH);
+  }
+  function drawCastleBackdrop(depthT, regime, plated) {
     var core = REGIME_CORE[regime], lant = REGIME_LANTERN[regime];
     var sx = castleShiftX();                                          // castle-shift lateral shear
-    // base wall + abyss gradient
-    ctx.fillStyle = castleBaseGrad(regime); ctx.fillRect(0, 0, VW, VH);
+    // base wall + abyss gradient. When a key-art plate is drawn beneath (R13), wash the base gradient back
+    // so the abyss glow-core ramp + wall tone still read WITHOUT hiding the plate — beams/facades/windows
+    // below still draw solid on top, so the castle-shift shear + parallax read exactly as before.
+    if (plated) {
+      ctx.save(); ctx.globalAlpha = PLATE_BASE_WASH; ctx.fillStyle = castleBaseGrad(regime); ctx.fillRect(0, 0, VW, VH); ctx.restore();
+    } else {
+      ctx.fillStyle = castleBaseGrad(regime); ctx.fillRect(0, 0, VW, VH);
+    }
     // the GLOW CORE far below — a broad additive radial at bottom-centre, bloomed on a section advance
     var bloom = reduceMotion ? 1 : (1 + 0.6 * (S.torchPulse / TORCH_PULSE_MS));
     ctx.save(); ctx.globalCompositeOperation = 'lighter';

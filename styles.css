@@ -547,10 +547,21 @@ body {
 .intro-overlay { position: fixed; inset: 0; z-index: 60; background: #05070c; overflow: hidden; }
 .intro-stage { position: absolute; inset: 0; overflow: hidden; }
 
-/* --- beat 1: serene dusk temple exterior (procedural) --- */
+/* --- beat 1: serene dusk temple exterior --- */
 .intro-temple { position: absolute; inset: 0; }
+/* R13: the R10 abyss key-art as the exterior scene BASE, dark-graded so the dusk sky, sun, silhouette,
+   lanterns, trapline + party all read on top. Slow transform push-in (transform/opacity only; only its
+   first ~6s is on screen before the temple beat ends, so it's a subtle drift). reduced-motion: the whole
+   temple is hidden in the static final frame, so no push-in runs. */
+.intro-ext-plate { position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(16,11,22,0.40) 0%, rgba(11,7,15,0.52) 60%, rgba(8,5,10,0.66) 100%),
+    url("assets/entry-abyss.webp?v=8") center / cover no-repeat;
+  transform: scale(1.10); }
+.intro-overlay.play .intro-ext-plate { animation: introExtPush 22s linear both; }
+@keyframes introExtPush { from { transform: scale(1.10); } to { transform: scale(1.0); } }
+/* dusk wash — now TRANSLUCENT so the abyss plate architecture reads beneath the dusk mood */
 .intro-sky { position: absolute; inset: 0;
-  background: linear-gradient(180deg, #241a33 0%, #4a3355 34%, #9b5f3c 68%, #c98a4a 84%, #7a4d2c 100%); }
+  background: linear-gradient(180deg, rgba(36,26,51,0.55) 0%, rgba(74,51,85,0.42) 34%, rgba(155,95,60,0.34) 68%, rgba(201,138,74,0.28) 84%, rgba(122,77,44,0.44) 100%); }
 .intro-sun { position: absolute; left: 50%; bottom: 26%; width: 16%; aspect-ratio: 1; transform: translateX(-50%);
   border-radius: 50%; background: radial-gradient(circle, rgba(255,224,160,0.95), rgba(255,180,110,0.35) 55%, rgba(255,150,80,0) 72%); }
 .intro-silhouette { position: absolute; left: 18%; right: 18%; bottom: 20%; height: 40%; background: #0c0a12;
@@ -590,10 +601,15 @@ body {
 .intro-shaft .intro-streaks { position: absolute; inset: -20% 0; background:
   repeating-linear-gradient(180deg, rgba(255,196,120,0.12) 0 2px, transparent 2px 26px); }
 
-/* --- beat 4: the abyss they land in (glow core below) --- */
+/* --- beat 4/5: the landed layer they drop into + the boss looms in.
+   R13: the R10 hatch-room key-art is the landed-layer scene BASE, dark-graded so it stays UNDER the boss
+   dark-veil recipe (the darkveil/redveil/boss elements draw as separate layers on top). The warm glow-core
+   radial stays topmost of this element's stack; the plate inherits this element's land-in reveal + scale. */
 .intro-abyss { position: absolute; inset: 0; opacity: 0;
   background:
     radial-gradient(ellipse 70% 40% at 50% 118%, rgba(255,120,80,0.5), rgba(120,60,90,0.16) 55%, transparent 78%),
+    linear-gradient(180deg, rgba(10,7,16,0.52) 0%, rgba(10,7,16,0.60) 55%, rgba(20,9,12,0.72) 100%),
+    url("assets/entry-hatchroom.webp?v=8") center / cover no-repeat,
     linear-gradient(180deg, #0a0812, #14090c); }
 
 /* --- beat 5: the boss loom (dark-bg PNG recipe, verbatim from HANDOFF learnings) --- */

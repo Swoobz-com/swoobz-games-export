@@ -182,6 +182,18 @@ transform-only), initial load only; smoke gated on localStorage BEFORE any timer
 setTimeout inline — gate order matters); Escape clears doors+entry via escapeEntry;
 reduced-motion never paints them. Proof qa/door-proof.mjs + door-esc-proof.mjs + frames-doors/.
 
+**R13 (2026-07-22)** — key-art plates wired deeper (HANDOFF next-step #2 done): entry-abyss.webp
+is now the intro EXTERIOR beat base (cover, dark-graded, 22s transform-only push-in; .intro-sky
+made translucent so the architecture reads); entry-hatchroom.webp is the intro LANDED-layer base
+(.intro-abyss stack, under the boss dark-veil recipe — the falling SHAFT stays procedural by
+design) AND the in-game board base: drawBoardPlate() in game.js draws it cover-fit + per-REGIME
+tint (PLATE_GRADE_A/PLATE_BASE_WASH module consts) UNDER the whole R2/R4 procedural scene
+(castleBaseGrad washes to 0.42 alpha only when the plate is ready; full procedural fallback when
+not — smoke-safe). Stale dead bgImg load of backdrop-tomb.png REMOVED (~2MB). Orchestrator
+verified independently: node --check, smoke both NONE, sim EXACT (96.72/96.68/96.66/96.50; all
+difficulty cells in band; WTA symmetric), math.js sha256 unchanged, capture-start.mjs UNMODIFIED
+passes, frames eyeballed. Proof qa/r13-proof.mjs + frames-r13/ (REQFAIL+console listeners: zero).
+
 **Still open before ship** (in order): (1) full verify fleet — artotty/animotty/autisk/jesse/
 verotty/mobile — plus qa frame-baseline re-record (all baselines diff by design now);
 (2) art polish candidates the fleet will likely raise: intro exterior is minimal-flat, board
