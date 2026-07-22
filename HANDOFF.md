@@ -75,16 +75,34 @@ master, KEEP) → `assets/intro.mp4` (8.5MB 1080p web transcode, wired R16/R17).
   fair-by-construction math, dead dev servers, `cmd //c start` for Tim, Higgsfield economy)
   are preserved in the R1-R12 sections below and remain in force.
 
+**SESSION 2026-07-22 (late) — verotty PASS · baselines re-recorded · R18 · decisions landed**:
+- **verotty 4-axis gate on the composed R17 tree: PASS, 0 blocker / 0 major** (report:
+  qa/verotty-r17/REPORT.md; sim rows exact, smoke clean, live driver on :8391, frames
+  eyeballed). Residual: true on-device 60fps pacing unmeasurable headless.
+- **qa frame baselines re-recorded on the R17 tree = new canon** (commit 9873a78; log with
+  per-frame descriptions: qa/baseline-r17-RERECORD.md). mobile16b driver predates the entry
+  screen — needs a rewrite before its next use.
+- **R18 (ef409d0)** — roundRect radius clamped ≥0 (iPhone14Pro IndexSizeError, found by the
+  re-record), user-facing em-dash placeholders → middot, r17-proof subtest (b) retargeted to
+  the R17 LOOP semantics (was a harness false-negative). Full battery green; canonical driver
+  re-run PASS on own :8312 serve copy (qa/serve-8312.mjs, repo-rooted — a serve copy in qa/
+  needs dirname(dirname(...)) or it 404s everything).
+- **Tim's decisions (2026-07-22)**: 10x pick = **Boss-as-HUD** · RG-C8 = **Both** (shell owns
+  policy; game ships hooks + minimal always-accessible UI). Spec: DESIGN-BOSSHUD-RGC8.md
+  (c6eaf11) — read it before building; its build order renumbers to R19=RG-C8, R20=key the
+  masters, R21=Boss-HUD core, R22=biwa audio.
+- **Re-key SOLVED FREE**: inputvideo/character{,1,2}.png are 2048px GREEN-SCREEN masters of
+  the boss PLAYING THE BIWA (standing-profile / standing-3/4 / kneel; alpha nominal, keys
+  with the roster ffmpeg recipe). No Higgsfield needed. Trailer motif (Tim): his biwa twangs
+  OPEN the trap doors — audio stems exist (inputvideo/audio-stems/biwa-twang-1..6).
+
 **WHAT TO DO NEXT (ranked)**:
-1. **Tim's pending decisions — ASK, they gate real work**: (a) trapcommander.webp re-key with
-   real alpha (Higgsfield GO) — the proper fix for the boss veil-bleed (R14 stopgap holds);
-   (b) RG-C8 session-limit/self-exclusion surface: in-game or embedding shell; (c) mr_streak
-   keep/cap; (d) skip-button placement (kept top-right, 44px); (e) the 10x pick (boss-as-HUD /
-   commander ladder / castle shuffle / one-verb-fall); (f) naming-phase GO.
-2. **verotty full adversarial pass** on the composed R17 tree (acceptance/regression/security/
-   perf) — the fleet ran six lenses but verotty's 4-axis gate has not run since R11.
-3. **qa frame-baseline re-record** — every pre-reskin baseline diffs by design; re-record on
-   the R17 tree (frames-verify + the batch proof sets become the new canon).
+1. **Tim's still-pending decisions**: (a) naming-phase GO; (b) mr_streak keep/cap; (c) the 5
+   small design questions at the end of DESIGN-BOSSHUD-RGC8.md (self-exclusion redirect,
+   safety-chip glyph, pose swaps, death twang, WTA reaction scope).
+2. **Build per DESIGN-BOSSHUD-RGC8.md**: R19 RG-C8 hooks+UI → R20 key the green-screen
+   masters (free) → R21 Boss-HUD core → R22 biwa audio (own rg-c5 pass). Battery + commit
+   per batch; orchestrator verifies independently incl. LOOKING at frames.
 4. **Art follow-ups from artotty** (non-blocking): board-side character presence (asset
    decision), the dark title-card resting frame (superseded by the R17 loop — verify it no
    longer matters), Hana palette (fold into the roster/naming phase).
