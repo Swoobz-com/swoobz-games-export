@@ -1,89 +1,101 @@
 # HANDOFF — Maze Runner (for the next Claude session)
 
-# START HERE — instructions for a new session (written by Fable 5, 2026-07-22)
+# START HERE — instructions for a new Fable 5 session (rewritten 2026-07-22 evening, after R17)
 
-**WHAT THIS IS NOW**: the TRAP CASTLE reskin of Maze Runner is BUILT through twelve gated
-batches (R1-R12, all committed on main; ~65% toward ship — CEO brief at
-claude.ai/code/artifact/22343a54-5708-465e-91e7-adfff70c9535). On-screen title is TRAP
-CASTLE (working title; naming phase not done). The game opens: shoji doors → stake +
-difficulty entry screen (season /ds chrome, generated key-art) → fall-opening intro
-cinematic → trap-door hatch gameplay in the castle-over-abyss scene, with static roster
-characters (NO animation — Tim's standing instruction) and REAL easy/normal/hard difficulty.
+**WHAT THIS IS NOW**: the TRAP CASTLE reskin of Maze Runner is BUILT through seventeen gated
+batches (R1-R17, all committed on main, HEAD `c64ce21`; ~80% toward ship). On-screen title is
+TRAP CASTLE (working title; naming phase not done). The game opens: shoji doors → the ENTRY
+(stake+difficulty) screen whose cinematic hero pane PLAYS TIM'S FINISHED 24s TRAILER on loop
+(muted autoplay, speaker chip + volume slider) → START DESCENT goes STRAIGHT into the
+trap-door hatch round (key-art plates re-graded under the procedural castle scene, REAL
+easy/normal/hard). Fullscreen replay with sound lives behind the help modal. Static roster
+characters (NO animation — Tim's standing law). A SIX-LENS VERIFY FLEET has run on the
+composed game and every actionable finding is fixed (R14/R15): jesse PASS (comprehension all
+green, "AAA" verdict), rg-c5 structural PASS, animotty/autisk/artotty/mobile CONDITIONAL→fixed.
 
-**READ ORDER for a fresh session**: (1) this file top-to-bottom; (2) RESKIN-PLAN.md (vision +
-locked decisions — note its "iron rule" hash is superseded by the R11 hash below); (3) IF
-touching the intro trailer work: `inputvideo/CHARACTER-VIDEO-HANDOFF.md` + `CINEMATIC-PLAN.md`
-(a parallel session built a 19.7s hyperreal trailer rough cut there — NOT wired into the game,
-awaiting Tim's cut review). Git log IS the session log: R1..R12 commits carry full detail
-(baseline b2b0d18 = old 16a; D1..G4/F1/F2 = the pre-reskin uplift).
+**READ ORDER for a fresh session**: (1) this file top-to-bottom — the R13..R17 blocks below
+carry the full per-batch detail; (2) RESKIN-PLAN.md (vision + locked decisions — its "iron
+rule" hash is superseded by the R11 hash below); (3) the fleet evidence in `qa/fleet-r13/<lens>/`
+if re-litigating any finding. Git log IS the session log (baseline b2b0d18 = old 16a).
+**Do NOT touch `inputvideo/`** — that is a SEPARATE handoff (Tim, 2026-07-22: game sessions
+work the game handoff only). Its finished product already reached us: `input/intro.mp4` (4K
+master, KEEP) → `assets/intro.mp4` (8.5MB 1080p web transcode, wired R16/R17).
 
 **IRON RULES (current)**:
 - `js/math.js` is RE-FROZEN at sha256
-  `c2ded1417ef1a2bf05b10e618b3647cecdb4cc660fafe689cac7eeb22bcca235` (R11 difficulty modes,
-  verotty 4-axis PASS 0 findings, tag `r11-difficulty-verified`). It was unfrozen EXACTLY
-  once, on Tim's explicit GO. Do not touch it again without the same ceremony: explicit GO →
-  build → full per-mode battery → verotty → re-pin.
-- Rollback points: tag `build-2026-07-16b-preskin` (pre-reskin) · `r11-difficulty-verified`.
+  `c2ded1417ef1a2bf05b10e618b3647cecdb4cc660fafe689cac7eeb22bcca235` (R11, verotty 4-axis
+  PASS, tag `r11-difficulty-verified`). Unfrozen EXACTLY once ever, on Tim's explicit GO. The
+  ceremony to touch it again: explicit GO → build → full per-mode battery → verotty → re-pin.
+- Rollback points: tag `build-2026-07-16b-preskin` · `r11-difficulty-verified`.
 - Verification playbook (below) after EVERY batch: node --check, smoke (both "NONE —" lines),
-  sim (legacy 1M rows must stay 96.72/96.68/96.66/96.50 EXACTLY; difficulty cells in
-  [96.3,96.7]; WTA symmetric), sha256 math.js. Commit per batch; the orchestrator verifies
-  INDEPENDENTLY of the maker's report before committing.
-- NO character animation (Tim, repeated) — characters are static keyed webp only. No
-  "Infinity Castle" naming ever. Ronin Zero + his 斬 stay OUT (season REGISTER is adopted, the
-  game's own kanji is 罠). Copy: middot, never em-dash. No >3Hz anywhere; pulses ≤1.5Hz.
+  sim (legacy 1M rows 96.72/96.68/96.66/96.50 EXACTLY; difficulty cells in [96.3,96.7]; WTA
+  symmetric), sha256 math.js, qa/capture-start.mjs UNMODIFIED. Commit per batch; the
+  orchestrator verifies INDEPENDENTLY of the maker's report — including LOOKING at the proof
+  frames — before committing (this catches real defects; see learnings).
+- NO character animation — static keyed webp only. No "Infinity Castle" naming. Ronin Zero +
+  his 斬 stay OUT (season REGISTER adopted; the game's kanji is 罠). Copy: middot `·`, never
+  em-dash. No >3Hz anywhere; pulses ≤1.5Hz (heartbeat is single-peak 1.2Hz since R14).
+- The intro seen-flag is now **mr_seen_intro4**; pane-video volume persists as **mr_vid_vol**.
+- Port **8178 = Tim's live server** (root serve.mjs, now with video/mp4 MIME + Range/206).
+  Fleet/QA agents get their OWN ports (83xx used so far) with their own serve copies, kill
+  only their own PIDs.
 
-**ORCHESTRATION LEARNINGS this arc (trust these; they cost iteration)**:
-- **The single-Escape driver contract is THE load-bearing constraint** for every new overlay.
-  Pattern that works (entry, intro, doors all follow it): overlay engages ONLY when
-  localStorage exists (= never on smoke's stub path — and gate BEFORE scheduling any timer,
-  smoke runs setTimeout inline); one Escape at ~600ms clears EVERYTHING stacked and lands in
-  the idle playable game; qa/capture-start.mjs run UNMODIFIED is the proof.
-- **Never let background clicks kill a cinematic** (two rounds of Tim "the intro skips
-  instantly" to learn it): only Escape + a visible skip control may skip; a click-grace
-  window is NOT enough. When a skip bug burns a localStorage seen-flag, re-VERSION the key
-  (mr_seen_intro → 2 → 3) so bitten profiles replay once.
-- **Check the network panel / img src extensions**: the R7 boss cutout 404'd for a whole
-  batch (.png src vs .webp asset) and everyone read "faint" as an art choice. A missing
-  asset can masquerade as a style decision — REQFAIL listeners in proof drivers catch this.
-- **The money math is fair-by-construction** (pioneerFactor = 1/q per step, RTP folded once
-  at cash-out): difficulty = bombCountFor ramp constants ONLY, and RTP 96.5% holds in every
-  mode automatically — but PROVE it per mode anyway (10M rounds; 1M is too noisy for HARD's
-  6.8%-survival cells: 96.84@1M → 96.36@10M pure variance).
-- **Dev servers die between agent turns here** — background serve.mjs tasks get killed. Tim
-  runs it himself with `! node .../maze-runner/serve.mjs` (the ! prefix), or restart per
-  turn. Port 8178, hygiene law applies.
-- **Subagent transcripts expire fast** — write every dispatch brief SELF-CONTAINED (working
-  dir, read-order, constraints, acceptance gates, verify commands with expected outputs);
-  assume the agent knows nothing and cannot be resumed later.
-- **Tim's loop**: he reviews live and sends terse notes ("you didn't add the trap castle" =
-  identity strings + scene legibility; "looks very empty" = background + layout). Build the
-  visual, capture a real frame, LOOK at it yourself before committing; open artifacts/pages
-  for him with `cmd //c start` (he may not click bare links). Asking twice = GO.
-- Higgsfield: images ~1cr each via MCP, get_cost preflight + per-batch OK; scenery prompts
-  in lantern/warm-glow language (fire/blood wording trips moderation); nano_banana fine for
-  scenery (dud only for green-screen characters). Plates → webp (5.6MB png → 72KB webp).
+**ORCHESTRATION LEARNINGS (2026-07-22 session — the fleet/video arc; trust these)**:
+- **Independent verify means LOOKING at whole frames, not reading the maker's checklist.**
+  R15's maker proved "CTA visible+tappable" with DOM boxes and shipped landscape frames whose
+  top-right corner showed the topbar tabs striking through the panel title — its own captures
+  contained the defect it missed. The orchestrator eyeball caught it; fix + 5-case re-proof
+  before commit. Instruct makers to describe what they SEE in every frame, then look anyway.
+- **Subagent transcripts expire fast — a bounce-back via SendMessage can fail.** When the fix
+  is small (one CSS rule), the orchestrator edits directly and re-proves; when big, dispatch
+  a FRESH self-contained brief. Never assume a completed agent is resumable.
+- **autisk runs its own fix→retest loop via Task and leaves an UNCOMMITTED working tree.**
+  After an autisk dispatch, expect game-file changes waiting in the tree: diff them, run the
+  full battery yourself, then commit them as their own batch (R14 pattern).
+- **Video-in-game gotchas (R16/R17, all learned the hard way)**: (1) `<video>` needs HTTP
+  Range/206 to play+seek — a naive static server "works" until it doesn't; root serve.mjs is
+  patched, every QA serve copy must be too. (2) The deliberate unload (`removeAttribute('src')
+  + load()`) emits a benign `net::ERR_ABORTED` on the mp4 — proof-driver whitelists must match
+  `intro\.mp4(\?v=\d+)? :: net::ERR_ABORTED` (the `?v` suffix bit one driver) and NOTHING
+  else. (3) Autoplay must start MUTED (no gesture yet); a user gesture later legalizes
+  unmute — never auto-unmute. (4) preload=metadata + poster keeps first paint instant; always
+  pause+unload the stream when its surface hides. (5) Transcode masters: 72MB 4K → 8.5MB
+  1080p faststart did the job; the 4K master stays in input/.
+- **Tim iterates placement in terse steps** ("use this as starting video" → "should be at the
+  beginning where you can chose stake" → "make sure the video loops" → "add a controll volume
+  button"). Build the smallest correct version fast, keep each step a verified commit, and
+  fold late asks into the running batch via SendMessage if the agent is still alive.
+- **Six QA agents in parallel work cleanly** when every brief is self-contained: own port,
+  read-only power rule (write only in qa/fleet-r13/<lens>/), REQFAIL+console listeners
+  mandatory, "what you could NOT reach" required in the report. jesse must stay uninformed —
+  his brief forbids reading engine code/design docs.
+- **CSS-only deltas can't move sim/smoke** (they never load styles.css) — but say so
+  explicitly when abbreviating the battery, never silently skip.
+- Older learnings (single-Escape contract, no-click-skip + flag re-versioning, 404-masquerade,
+  fair-by-construction math, dead dev servers, `cmd //c start` for Tim, Higgsfield economy)
+  are preserved in the R1-R12 sections below and remain in force.
 
 **WHAT TO DO NEXT (ranked)**:
-1. **Trailer cut review** (inputvideo/ handoffs): get Tim's verdict on TRAP-CASTLE-INTRO-v1
-   .mp4, then the single 4K upscale pass; decide whether/how it replaces or augments the
-   in-game DOM intro (js/intro.js). ~339 cr context there.
-2. **Wire the R10 key-art plates deeper**: assets/entry-abyss.webp + entry-hatchroom.webp
-   into the DOM intro's exterior/shaft beats and (re-graded) the in-game board backdrop —
-   the in-game field still runs the R2 procedural scene.
-3. **Full verify fleet** on the composed game (artotty · animotty · autisk · jesse · mobile
-   · rg-c5) + re-record ALL qa frame baselines (every pre-reskin baseline diffs by design)
-   + heartbeat pixel-measure vs the 3Hz law + a deep-run capture of indigo/crimson regimes.
-4. **Naming + lore phase** (themotty): original final title (TRAP CASTLE is a working
-   title), commander lore map consistent with /season, final 4-fighter pick (current
-   Hana/Takeshi/Kenji/Kaito is PROVISIONAL), NPC name/portrait reconciliation.
-5. **Character select screen** (You hard-defaults to Hana via js/roster.js youPfp).
-6. **Tim's 10x pick still pending**: boss-as-HUD / commander ladder (recommended movers) /
-   castle shuffle / one-verb-fall.
-7. **Ship prep**: dead-code cleanup batch (tomb bgImg path, R1 sprite helpers,
-   backdrop-tomb.png + backdrop-pyramid.png deletable), BUILD bump + ?v=9 on ALL asset tags
-   together, snapshot tag, full HANDOFF rewrite. Platform-shell decisions ride along
-   (currency denomination, session-limit surface, Anton = Google-Fonts network dep the
-   embedding shell must supply).
+1. **Tim's pending decisions — ASK, they gate real work**: (a) trapcommander.webp re-key with
+   real alpha (Higgsfield GO) — the proper fix for the boss veil-bleed (R14 stopgap holds);
+   (b) RG-C8 session-limit/self-exclusion surface: in-game or embedding shell; (c) mr_streak
+   keep/cap; (d) skip-button placement (kept top-right, 44px); (e) the 10x pick (boss-as-HUD /
+   commander ladder / castle shuffle / one-verb-fall); (f) naming-phase GO.
+2. **verotty full adversarial pass** on the composed R17 tree (acceptance/regression/security/
+   perf) — the fleet ran six lenses but verotty's 4-axis gate has not run since R11.
+3. **qa frame-baseline re-record** — every pre-reskin baseline diffs by design; re-record on
+   the R17 tree (frames-verify + the batch proof sets become the new canon).
+4. **Art follow-ups from artotty** (non-blocking): board-side character presence (asset
+   decision), the dark title-card resting frame (superseded by the R17 loop — verify it no
+   longer matters), Hana palette (fold into the roster/naming phase).
+5. **themotty naming/lore phase** (needs Tim's GO): final title, commander lore map consistent
+   with /season, final 4-fighter pick, NPC reconciliation.
+6. **Character select screen** (You hard-defaults to Hana via js/roster.js youPfp).
+7. **Ship prep**: dead-code cleanup (R1 sprite helpers tileSpriteFor/drawTileFace,
+   backdrop-tomb.png + backdrop-pyramid.png deletable, R16's fullscreen-open path only
+   reachable via help replay — keep), BUILD bump + `?v` bump on ALL asset tags together,
+   snapshot tag, HANDOFF rewrite. Platform-shell decisions ride along (currency denomination,
+   RG-C8 surface, Anton = Google-Fonts network dep the embedding shell must supply).
 
 ## SESSION 2026-07-21 (evening) — reskin BUILD R1-R3 (trap door + scenes; NO character work)
 
@@ -260,24 +272,12 @@ qa/r17-loop-proof.mjs frame 09). Proof qa/r17-proof.mjs 10 subtests + frames-r17
 drivers: whitelist regex for the benign unload abort must match `intro\.mp4(\?v=\d+)? ::
 net::ERR_ABORTED` (the ?v suffix).
 
-**FLEET BACKLOG STILL OPEN (next fix batch, ranked)**:
-1. CRITICAL (mobile): entry screen UNUSABLE in phone LANDSCAPE — <960px width-only breakpoint
-   stacks portrait layout into a 393-412px-tall viewport, CTA fully below fold, .entry-overlay
-   overflow:hidden = no recovery (styles.css:727-745,820,940-943; evidence qa/fleet-r13/mobile/
-   *-landscape-00-*.png; repro entry-landscape-check.mjs). Fix: overflow-y:auto fallback +
-   height-aware breakpoint. Pre-existing R7-R10, NOT an R13 regression.
-2. HIGH (artotty): in-game board reads dark/sparse — the R13 plate is over-washed (reduce the
-   0.42 castleBaseGrad wash / raise mid-wall contrast); consider board-side character presence.
-3. HIGH (mobile): intro skip button 55x30px < 44px minimum, top-right stretch zone
-   (styles.css:635) — min-height + placement judgment.
-4. MED (artotty): FULL-tier win takeover reads ≈ standard tier — push TIER_* top-tier deltas +
-   tier-keyed ≤1.5Hz edge-flare. MED (artotty): intro exterior beat still flat (plate over-dimmed,
-   dead navy chevron, stray warm rectangle, hard platform edge — partially improved by R14 item 3).
-5. LOW (jesse): death recap shows folded mult ("you were at 0.96x") when HUD showed 1.00x —
-   align to displayed value; suppress CASH OUT label/hit-area during the shuffle hand-off.
-6. Pre-existing/decision items: RG-C8 safety-tool surface (platform-shell, Tim) · mr_streak cap
-   (product, Tim) · trapcommander re-key (Higgsfield credits, Tim) · in-game bottom-bar 32-40px
-   targets (accepted G4.6 floor, future a11y pass) · Hana palette (themotty roster phase).
+**FLEET BACKLOG — items 1-5 (landscape entry CRITICAL, board wash, skip target, tier-2
+takeover + exterior beat, jesse's recap/shuffle nits) were CLOSED by R15 above. STILL OPEN —
+decision-gated only**: RG-C8 safety-tool surface (platform-shell, Tim) · mr_streak cap
+(product, Tim) · trapcommander re-key with real alpha (Higgsfield credits, Tim; R14 stopgap
+holds) · in-game bottom-bar 32-40px targets (accepted G4.6 floor, future a11y pass) · Hana
+palette + board-side character presence (themotty/asset, roster phase).
 
 **Still open before ship** (in order): (1) full verify fleet — artotty/animotty/autisk/jesse/
 verotty/mobile — plus qa frame-baseline re-record (all baselines diff by design now);
