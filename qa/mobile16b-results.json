@@ -2,14 +2,14 @@
   "pixel7": {
     "device": "pixel7",
     "viewport": "412x915@2.625",
-    "helpModalAutoOpened": true,
+    "helpModalAutoOpened": false,
     "helpCloseBtn": {
-      "x": 349,
-      "y": 67.90625,
-      "w": 30,
-      "h": 30,
-      "cx": 364,
-      "cy": 82.90625,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "cx": 0,
+      "cy": 0,
       "touchAction": "auto",
       "display": "block",
       "visibility": "visible",
@@ -17,8 +17,8 @@
       "hidden": false
     },
     "helpCloseHitTarget": {
-      "w": 30,
-      "h": 30,
+      "w": 0,
+      "h": 0,
       "meets44": false
     },
     "helpDismissedByTap": true,
@@ -35,7 +35,7 @@
         "h": 52,
         "cx": 206,
         "cy": 867,
-        "touchAction": "auto",
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -43,25 +43,25 @@
       },
       "betMinus": {
         "x": 134.234375,
-        "y": 765,
-        "w": 30,
-        "h": 30,
-        "cx": 149.234375,
-        "cy": 780,
-        "touchAction": "auto",
+        "y": 755,
+        "w": 40,
+        "h": 40,
+        "cx": 154.234375,
+        "cy": 775,
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
         "hidden": false
       },
       "betPlus": {
-        "x": 240.234375,
-        "y": 765,
-        "w": 30,
-        "h": 30,
-        "cx": 255.234375,
-        "cy": 780,
-        "touchAction": "auto",
+        "x": 250.234375,
+        "y": 755,
+        "w": 40,
+        "h": 40,
+        "cx": 270.234375,
+        "cy": 775,
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -74,7 +74,7 @@
         "h": 32,
         "cx": 150.234375,
         "cy": 817,
-        "touchAction": "auto",
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -87,20 +87,20 @@
         "h": 32,
         "cx": 226.90625,
         "cy": 817,
-        "touchAction": "auto",
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
         "hidden": false
       },
       "modeSolo": {
-        "x": 202.65625,
+        "x": 186.4375,
         "y": 11,
-        "w": 80.953125,
+        "w": 97.171875,
         "h": 23,
-        "cx": 243.1328125,
+        "cx": 235.0234375,
         "cy": 22.5,
-        "touchAction": "auto",
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -113,7 +113,7 @@
         "h": 23,
         "cx": 343.1875,
         "cy": 22.5,
-        "touchAction": "auto",
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -122,24 +122,24 @@
       "helpBtn": {
         "x": 8.234375,
         "y": 41,
-        "w": 34,
-        "h": 34,
-        "cx": 25.234375,
-        "cy": 58,
-        "touchAction": "auto",
+        "w": 40,
+        "h": 40,
+        "cx": 28.234375,
+        "cy": 61,
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
         "hidden": false
       },
       "soundBtn": {
-        "x": 50.234375,
+        "x": 56.234375,
         "y": 41,
-        "w": 34,
-        "h": 34,
-        "cx": 67.234375,
-        "cy": 58,
-        "touchAction": "auto",
+        "w": 40,
+        "h": 40,
+        "cx": 76.234375,
+        "cy": 61,
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -147,11 +147,11 @@
       },
       "stage": {
         "x": 8.234375,
-        "y": 85,
+        "y": 91,
         "w": 395.53125,
-        "h": 642,
+        "h": 626,
         "cx": 206,
-        "cy": 406,
+        "cy": 404,
         "touchAction": "auto",
         "display": "block",
         "visibility": "visible",
@@ -160,11 +160,11 @@
       },
       "canvas": {
         "x": 9.234375,
-        "y": 86,
+        "y": 92,
         "w": 393.53125,
-        "h": 640,
+        "h": 624,
         "cx": 206,
-        "cy": 406,
+        "cy": 404,
         "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
@@ -173,11 +173,11 @@
       },
       "hudMult": {
         "x": 21.234375,
-        "y": 98,
-        "w": 168.859375,
+        "y": 104,
+        "w": 159.984375,
         "h": 85.1875,
-        "cx": 105.6640625,
-        "cy": 140.59375,
+        "cx": 101.2265625,
+        "cy": 146.59375,
         "touchAction": "auto",
         "display": "block",
         "visibility": "visible",
@@ -186,11 +186,11 @@
       },
       "hudTimer": {
         "x": 296.6875,
-        "y": 98,
+        "y": 104,
         "w": 94.078125,
         "h": 80,
         "cx": 343.7265625,
-        "cy": 138,
+        "cy": 144,
         "touchAction": "auto",
         "display": "flex",
         "visibility": "visible",
@@ -219,16 +219,16 @@
         "meets32": true
       },
       "betMinus": {
-        "w": 30,
-        "h": 30,
+        "w": 40,
+        "h": 40,
         "meets44": false,
-        "meets32": false
+        "meets32": true
       },
       "betPlus": {
-        "w": 30,
-        "h": 30,
+        "w": 40,
+        "h": 40,
         "meets44": false,
-        "meets32": false
+        "meets32": true
       },
       "betChip1": {
         "w": 32,
@@ -243,14 +243,14 @@
         "meets32": true
       },
       "helpBtn": {
-        "w": 34,
-        "h": 34,
+        "w": 40,
+        "h": 40,
         "meets44": false,
         "meets32": true
       },
       "soundBtn": {
-        "w": 34,
-        "h": 34,
+        "w": 40,
+        "h": 40,
         "meets44": false,
         "meets32": true
       }
@@ -260,19 +260,19 @@
     "activeTurnRects": {
       "mult": {
         "x": 21.234375,
-        "y": 98,
-        "w": 178.40625,
+        "y": 104,
+        "w": 169.59375,
         "h": 85.1875
       },
       "status": {
         "x": 98.3125,
-        "y": 190,
+        "y": 196,
         "w": 215.375,
         "h": 32
       },
       "timer": {
         "x": 288.625,
-        "y": 98,
+        "y": 104,
         "w": 102.140625,
         "h": 80
       }
@@ -286,7 +286,7 @@
       "h": 52,
       "cx": 206,
       "cy": 867,
-      "touchAction": "auto",
+      "touchAction": "manipulation",
       "display": "block",
       "visibility": "visible",
       "disabled": false,
@@ -300,10 +300,28 @@
     },
     "gotHint": true,
     "gotCash": true,
-    "ticks": 71,
+    "ticks": 238,
     "tileTaps": [
       {
         "x": 0.15,
+        "before": "TAP A GLOWING TILE ▲",
+        "after": "You is crossing S1",
+        "changed": true
+      },
+      {
+        "x": 0.32,
+        "before": "TAP A GLOWING TILE ▲",
+        "after": "You is crossing S1",
+        "changed": true
+      },
+      {
+        "x": 0.5,
+        "before": "TAP A GLOWING TILE ▲",
+        "after": "You is crossing S1",
+        "changed": true
+      },
+      {
+        "x": 0.68,
         "before": "TAP A GLOWING TILE ▲",
         "after": "You is crossing S1",
         "changed": true
@@ -312,25 +330,25 @@
     "actionBtnThumbZonePct": "94.8",
     "playAgainBtn": {
       "x": 106.234375,
-      "y": 425.5,
+      "y": 413,
       "w": 199.515625,
       "h": 50,
       "cx": 205.9921875,
-      "cy": 450.5,
+      "cy": 438,
       "touchAction": "auto",
       "display": "block",
       "visibility": "visible",
       "disabled": false,
       "hidden": false
     },
-    "playAgainThumbZonePct": "49.2",
+    "playAgainThumbZonePct": "47.9",
     "coachmark": {
-      "x": 112.4375,
-      "y": 306.09375,
-      "w": 187.109375,
+      "x": 48.046875,
+      "y": 300.09375,
+      "w": 315.890625,
       "h": 34.09375,
       "cx": 205.9921875,
-      "cy": 323.140625,
+      "cy": 317.140625,
       "touchAction": "auto",
       "display": "block",
       "visibility": "visible",
@@ -341,61 +359,61 @@
       {
         "text": "5.00 OP",
         "w": 75.21875,
-        "h": 30,
+        "h": 34,
         "x": 80.140625,
-        "y": 352.1875
+        "y": 346.1875
       },
       {
         "text": "10.00 OP",
         "w": 82.25,
-        "h": 30,
+        "h": 34,
         "x": 161.359375,
-        "y": 352.1875
+        "y": 346.1875
       },
       {
         "text": "50.00 OP",
         "w": 82.25,
-        "h": 30,
+        "h": 34,
         "x": 249.609375,
-        "y": 352.1875
+        "y": 346.1875
       },
       {
         "text": "100.00 OP",
         "w": 89.28125,
-        "h": 30,
+        "h": 34,
         "x": 66.078125,
-        "y": 388.1875
+        "y": 386.1875
       },
       {
         "text": "150.00 OP",
         "w": 89.28125,
-        "h": 30,
+        "h": 34,
         "x": 161.359375,
-        "y": 388.1875
+        "y": 386.1875
       },
       {
         "text": "200.00 OP",
         "w": 89.28125,
-        "h": 30,
+        "h": 34,
         "x": 256.640625,
-        "y": 388.1875
+        "y": 386.1875
       }
     ],
-    "stakeChipsAllMeet32": false,
+    "stakeChipsAllMeet32": true,
     "lobbyJoin": {
       "x": 42.234375,
-      "y": 552.1875,
+      "y": 554.1875,
       "w": 327.53125,
       "h": 50,
       "cx": 206,
-      "cy": 577.1875,
+      "cy": 579.1875,
       "touchAction": "auto",
       "display": "block",
       "visibility": "visible",
       "disabled": false,
       "hidden": false
     },
-    "lobbyJoinThumbZonePct": "63.1",
+    "lobbyJoinThumbZonePct": "63.3",
     "lobbyJoinHitTarget": {
       "w": 327.53125,
       "h": 50,
@@ -404,7 +422,7 @@
     "landscapeOverflow": {
       "scrollWidth": 915,
       "clientWidth": 915,
-      "scrollHeight": 453,
+      "scrollHeight": 412,
       "clientHeight": 412
     },
     "landscapeActionBtn": {
@@ -414,28 +432,25 @@
       "h": 86,
       "cx": 598.96875,
       "cy": 346,
-      "touchAction": "auto",
+      "touchAction": "manipulation",
       "display": "block",
       "visibility": "visible",
       "disabled": false,
       "hidden": false
     },
-    "consoleErrors": [
-      "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)"
-    ]
+    "consoleErrors": []
   },
   "iphone14pro": {
     "device": "iphone14pro",
     "viewport": "393x852@3",
-    "helpModalAutoOpened": true,
+    "helpModalAutoOpened": false,
     "helpCloseBtn": {
-      "x": 330,
-      "y": 64.125,
-      "w": 30,
-      "h": 30,
-      "cx": 345,
-      "cy": 79.125,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "cx": 0,
+      "cy": 0,
       "touchAction": "auto",
       "display": "block",
       "visibility": "visible",
@@ -443,8 +458,8 @@
       "hidden": false
     },
     "helpCloseHitTarget": {
-      "w": 30,
-      "h": 30,
+      "w": 0,
+      "h": 0,
       "meets44": false
     },
     "helpDismissedByTap": true,
@@ -461,7 +476,7 @@
         "h": 52,
         "cx": 196.5,
         "cy": 804,
-        "touchAction": "auto",
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -469,25 +484,25 @@
       },
       "betMinus": {
         "x": 134,
-        "y": 702,
-        "w": 30,
-        "h": 30,
-        "cx": 149,
-        "cy": 717,
-        "touchAction": "auto",
+        "y": 692,
+        "w": 40,
+        "h": 40,
+        "cx": 154,
+        "cy": 712,
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
         "hidden": false
       },
       "betPlus": {
-        "x": 240,
-        "y": 702,
-        "w": 30,
-        "h": 30,
-        "cx": 255,
-        "cy": 717,
-        "touchAction": "auto",
+        "x": 250,
+        "y": 692,
+        "w": 40,
+        "h": 40,
+        "cx": 270,
+        "cy": 712,
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -500,7 +515,7 @@
         "h": 32,
         "cx": 150,
         "cy": 754,
-        "touchAction": "auto",
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -513,20 +528,20 @@
         "h": 32,
         "cx": 226.671875,
         "cy": 754,
-        "touchAction": "auto",
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
         "hidden": false
       },
       "modeSolo": {
-        "x": 183.890625,
+        "x": 167.671875,
         "y": 11,
-        "w": 80.953125,
+        "w": 97.171875,
         "h": 23,
-        "cx": 224.3671875,
+        "cx": 216.2578125,
         "cy": 22.5,
-        "touchAction": "auto",
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -539,7 +554,7 @@
         "h": 23,
         "cx": 324.421875,
         "cy": 22.5,
-        "touchAction": "auto",
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -548,24 +563,24 @@
       "helpBtn": {
         "x": 8,
         "y": 41,
-        "w": 34,
-        "h": 34,
-        "cx": 25,
-        "cy": 58,
-        "touchAction": "auto",
+        "w": 40,
+        "h": 40,
+        "cx": 28,
+        "cy": 61,
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
         "hidden": false
       },
       "soundBtn": {
-        "x": 50,
+        "x": 56,
         "y": 41,
-        "w": 34,
-        "h": 34,
-        "cx": 67,
-        "cy": 58,
-        "touchAction": "auto",
+        "w": 40,
+        "h": 40,
+        "cx": 76,
+        "cy": 61,
+        "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
         "disabled": false,
@@ -573,11 +588,11 @@
       },
       "stage": {
         "x": 8,
-        "y": 85,
+        "y": 91,
         "w": 377,
-        "h": 579,
+        "h": 563,
         "cx": 196.5,
-        "cy": 374.5,
+        "cy": 372.5,
         "touchAction": "auto",
         "display": "block",
         "visibility": "visible",
@@ -586,11 +601,11 @@
       },
       "canvas": {
         "x": 9,
-        "y": 86,
+        "y": 92,
         "w": 375,
-        "h": 577,
+        "h": 561,
         "cx": 196.5,
-        "cy": 374.5,
+        "cy": 372.5,
         "touchAction": "manipulation",
         "display": "block",
         "visibility": "visible",
@@ -599,11 +614,11 @@
       },
       "hudMult": {
         "x": 21,
-        "y": 98,
-        "w": 168.859375,
+        "y": 104,
+        "w": 159.984375,
         "h": 85.1875,
-        "cx": 105.4296875,
-        "cy": 140.59375,
+        "cx": 100.9921875,
+        "cy": 146.59375,
         "touchAction": "auto",
         "display": "block",
         "visibility": "visible",
@@ -612,11 +627,11 @@
       },
       "hudTimer": {
         "x": 277.921875,
-        "y": 98,
+        "y": 104,
         "w": 94.078125,
         "h": 80,
         "cx": 324.9609375,
-        "cy": 138,
+        "cy": 144,
         "touchAction": "auto",
         "display": "flex",
         "visibility": "visible",
@@ -645,16 +660,16 @@
         "meets32": true
       },
       "betMinus": {
-        "w": 30,
-        "h": 30,
+        "w": 40,
+        "h": 40,
         "meets44": false,
-        "meets32": false
+        "meets32": true
       },
       "betPlus": {
-        "w": 30,
-        "h": 30,
+        "w": 40,
+        "h": 40,
         "meets44": false,
-        "meets32": false
+        "meets32": true
       },
       "betChip1": {
         "w": 32,
@@ -669,94 +684,32 @@
         "meets32": true
       },
       "helpBtn": {
-        "w": 34,
-        "h": 34,
+        "w": 40,
+        "h": 40,
         "meets44": false,
         "meets32": true
       },
       "soundBtn": {
-        "w": 34,
-        "h": 34,
+        "w": 40,
+        "h": 40,
         "meets44": false,
         "meets32": true
       }
     },
     "multVsStatusOverlap": false,
     "timerVsStatusOverlap": false,
-    "activeTurnRects": {
-      "mult": {
-        "x": 21,
-        "y": 98,
-        "w": 178.40625,
-        "h": 85.1875
-      },
-      "status": {
-        "x": 88.8125,
-        "y": 190,
-        "w": 215.375,
-        "h": 32
-      },
-      "timer": {
-        "x": 269.859375,
-        "y": 98,
-        "w": 102.140625,
-        "h": 80
-      }
-    },
-    "activeTurnMultVsStatusOverlap": false,
-    "activeTurnTimerVsStatusOverlap": false,
-    "cashOutBtn": {
-      "x": 18,
-      "y": 778,
-      "w": 357,
-      "h": 52,
-      "cx": 196.5,
-      "cy": 804,
-      "touchAction": "auto",
-      "display": "block",
-      "visibility": "visible",
-      "disabled": false,
-      "hidden": false
-    },
-    "cashOutThumbZonePct": "94.4",
-    "cashOutHitTarget": {
-      "w": 357,
-      "h": 52,
-      "meets44": true
-    },
-    "gotHint": true,
-    "gotCash": true,
-    "ticks": 76,
-    "tileTaps": [
-      {
-        "x": 0.15,
-        "before": "TAP A GLOWING TILE ▲",
-        "after": "You is crossing S1",
-        "changed": true
-      }
-    ],
+    "gotHint": false,
+    "gotCash": false,
+    "ticks": 260,
+    "tileTaps": [],
     "actionBtnThumbZonePct": "94.4",
-    "playAgainBtn": {
-      "x": 96.734375,
-      "y": 394,
-      "w": 199.515625,
-      "h": 50,
-      "cx": 196.4921875,
-      "cy": 419,
-      "touchAction": "auto",
-      "display": "block",
-      "visibility": "visible",
-      "disabled": false,
-      "hidden": false
-    },
-    "playAgainThumbZonePct": "49.2",
     "coachmark": {
-      "x": 102.9375,
-      "y": 274.59375,
-      "w": 187.109375,
-      "h": 34.09375,
-      "cx": 196.4921875,
-      "cy": 291.640625,
+      "x": 42,
+      "y": 260.546875,
+      "w": 309,
+      "h": 50.1875,
+      "cx": 196.5,
+      "cy": 285.640625,
       "touchAction": "auto",
       "display": "block",
       "visibility": "visible",
@@ -767,69 +720,68 @@
       {
         "text": "5.00 OP",
         "w": 75.21875,
-        "h": 30,
+        "h": 34,
         "x": 70.640625,
-        "y": 320.6875
+        "y": 322.734375
       },
       {
         "text": "10.00 OP",
         "w": 82.25,
-        "h": 30,
+        "h": 34,
         "x": 151.859375,
-        "y": 320.6875
+        "y": 322.734375
       },
       {
         "text": "50.00 OP",
         "w": 82.25,
-        "h": 30,
+        "h": 34,
         "x": 240.109375,
-        "y": 320.6875
+        "y": 322.734375
       },
       {
         "text": "100.00 OP",
         "w": 89.28125,
-        "h": 30,
+        "h": 34,
         "x": 56.578125,
-        "y": 356.6875
+        "y": 362.734375
       },
       {
         "text": "150.00 OP",
         "w": 89.28125,
-        "h": 30,
+        "h": 34,
         "x": 151.859375,
-        "y": 356.6875
+        "y": 362.734375
       },
       {
         "text": "200.00 OP",
         "w": 89.28125,
-        "h": 30,
+        "h": 34,
         "x": 247.140625,
-        "y": 356.6875
+        "y": 362.734375
       }
     ],
-    "stakeChipsAllMeet32": false,
+    "stakeChipsAllMeet32": true,
     "lobbyJoin": {
       "x": 42,
-      "y": 520.6875,
+      "y": 530.734375,
       "w": 309,
       "h": 50,
       "cx": 196.5,
-      "cy": 545.6875,
+      "cy": 555.734375,
       "touchAction": "auto",
       "display": "block",
       "visibility": "visible",
       "disabled": false,
       "hidden": false
     },
-    "lobbyJoinThumbZonePct": "64.0",
+    "lobbyJoinThumbZonePct": "65.2",
     "lobbyJoinHitTarget": {
       "w": 309,
       "h": 50,
       "meets44": true
     },
     "consoleErrors": [
-      "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+      "pageerror: IndexSizeError: The radius provided (-11.4) is negative."
     ]
   }
 }
