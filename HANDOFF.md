@@ -194,6 +194,40 @@ verified independently: node --check, smoke both NONE, sim EXACT (96.72/96.68/96
 difficulty cells in band; WTA symmetric), math.js sha256 unchanged, capture-start.mjs UNMODIFIED
 passes, frames eyeballed. Proof qa/r13-proof.mjs + frames-r13/ (REQFAIL+console listeners: zero).
 
+**R14 (2026-07-22) — verify-fleet round 1 results + autisk-loop fixes.** Six-lens fleet ran on the
+R13 tree (evidence qa/fleet-r13/<lens>/): jesse PASS (comprehension all green, AAA verdict) ·
+rg-c5 PASS structurally (hash re-derived, audio/tiers/copy clean) · animotty CONDITIONAL ·
+autisk CONDITIONAL · artotty CONDITIONAL · mobile CONDITIONAL. R14 commits the autisk fix→retest
+loop output (all re-verified by autisk, then playbook re-run by orchestrator: smoke both NONE,
+sim EXACT, math sha unchanged, capture-start UNMODIFIED pass): (1) HEARTBEAT single-peak retune —
+introBeat/introVeilBeat now ONE peak per 833ms cycle = 1.2Hz, closing the animotty(2.46 flashes/s,
+zero margin)+rg-c5(~2.4Hz vs the ≤1.5Hz law) consensus finding; styles.css comment updated;
+(2) rivals-rail clip fix @1366x768 (wide+short media query gives the rail 4-row priority) + visible
+scrollbar + is-scrollable bottom-fade toggle in updateRail (presentation-only class); (3) intro
+gate-silhouette feather (blur on unclipped wrapper .intro-silhouette-mass — clip-path re-clips
+blur, the round-1 lesson); (4) boss veil-bleed stopgap: tighter loom masks (52/76→42/62) + warm
+veil tints on intro AND entry pane; FULL fix = trapcommander.webp re-key with real alpha —
+NEEDS TIM'S HIGGSFIELD GO.
+
+**FLEET BACKLOG STILL OPEN (next fix batch, ranked)**:
+1. CRITICAL (mobile): entry screen UNUSABLE in phone LANDSCAPE — <960px width-only breakpoint
+   stacks portrait layout into a 393-412px-tall viewport, CTA fully below fold, .entry-overlay
+   overflow:hidden = no recovery (styles.css:727-745,820,940-943; evidence qa/fleet-r13/mobile/
+   *-landscape-00-*.png; repro entry-landscape-check.mjs). Fix: overflow-y:auto fallback +
+   height-aware breakpoint. Pre-existing R7-R10, NOT an R13 regression.
+2. HIGH (artotty): in-game board reads dark/sparse — the R13 plate is over-washed (reduce the
+   0.42 castleBaseGrad wash / raise mid-wall contrast); consider board-side character presence.
+3. HIGH (mobile): intro skip button 55x30px < 44px minimum, top-right stretch zone
+   (styles.css:635) — min-height + placement judgment.
+4. MED (artotty): FULL-tier win takeover reads ≈ standard tier — push TIER_* top-tier deltas +
+   tier-keyed ≤1.5Hz edge-flare. MED (artotty): intro exterior beat still flat (plate over-dimmed,
+   dead navy chevron, stray warm rectangle, hard platform edge — partially improved by R14 item 3).
+5. LOW (jesse): death recap shows folded mult ("you were at 0.96x") when HUD showed 1.00x —
+   align to displayed value; suppress CASH OUT label/hit-area during the shuffle hand-off.
+6. Pre-existing/decision items: RG-C8 safety-tool surface (platform-shell, Tim) · mr_streak cap
+   (product, Tim) · trapcommander re-key (Higgsfield credits, Tim) · in-game bottom-bar 32-40px
+   targets (accepted G4.6 floor, future a11y pass) · Hana palette (themotty roster phase).
+
 **Still open before ship** (in order): (1) full verify fleet — artotty/animotty/autisk/jesse/
 verotty/mobile — plus qa frame-baseline re-record (all baselines diff by design now);
 (2) art polish candidates the fleet will likely raise: intro exterior is minimal-flat, board

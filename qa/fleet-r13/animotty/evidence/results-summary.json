@@ -1,0 +1,46 @@
+{
+ "doors": {
+  "present": true,
+  "open": false,
+  "display": "block",
+  "willChange": "transform",
+  "transition": "transform 1.1s cubic-bezier(0.16, 1, 0.3, 1)",
+  "transform": "none"
+ },
+ "entry": {
+  "paneFound": true,
+  "breatherCount": 4,
+  "samples": "[958 samples -> see analysis]"
+ },
+ "intro": {
+  "introPlayed": false,
+  "hb": {
+   "bossFound": true,
+   "redveilFound": true,
+   "samples": "[1369 samples -> heartbeat-trace.json]"
+  }
+ },
+ "ingame": {
+  "esc": {
+   "introHidden": true,
+   "entryHidden": true
+  },
+  "fpsIdle": "[180 deltas]",
+  "fpsPlay": "[300 deltas]"
+ },
+ "reduced": {
+  "doorsPaint": {
+   "present": true,
+   "hidden": true,
+   "display": "none",
+   "leafAnim": "none",
+   "leafTransition": "transform 1.1s cubic-bezier(0.16, 1, 0.3, 1)"
+  },
+  "introReduced": {
+   "paneAnim": null,
+   "overlayClass": "intro-overlay play reduced",
+   "extAnim": "none",
+   "bossAnim": "none"
+  }
+ }
+}

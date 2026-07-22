@@ -227,7 +227,18 @@ body {
 .depth-log { margin-top: 4px; display: flex; flex-direction: column; gap: 3px; }
 .depth-log-row { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
 .depth-log-row .depth-log-v { color: var(--muted-2); font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.rail-list { list-style: none; display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.rail-list { list-style: none; display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; min-height: 0; overflow-y: auto;
+  /* R13: rivals rail is primary info — never let it lose its rows silently. Thin VISIBLE scrollbar
+     (never rely on invisible overlay scrollbars) + a bottom fade that appears only when the list is
+     actually scrollable (JS toggles .is-scrollable in updateRail), so a clipped 4th runner is legible. */
+  scrollbar-width: thin; scrollbar-color: var(--stone-edge) transparent; scrollbar-gutter: stable; }
+.rail-list::-webkit-scrollbar { width: 6px; }
+.rail-list::-webkit-scrollbar-track { background: transparent; }
+.rail-list::-webkit-scrollbar-thumb { background: var(--stone-edge); border-radius: 3px; border: 1px solid rgba(0,0,0,0.15); }
+.rail-list.is-scrollable {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 20px), rgba(0,0,0,0.08));
+          mask-image: linear-gradient(180deg, #000 calc(100% - 20px), rgba(0,0,0,0.08));
+}
 .chat-head { margin-top: 2px; border-top: 1px solid var(--border); padding-top: 8px; }
 .chat-list { list-style: none; display: flex; flex-direction: column; gap: 5px; flex: 1 1 auto; min-height: 54px; overflow-y: auto; }
 .chat-msg { font-size: 11px; line-height: 1.35; color: #c2ccd8; animation: chat-in 200ms ease-out; word-break: break-word; }
@@ -253,6 +264,23 @@ body {
 .rail-foot { border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
 .rail-foot-line { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); }
 .rail-foot-line .mono { color: var(--muted-2); font-size: 10px; }
+
+/* R13 fix (autisk fleet-r13): at a common wide+short laptop viewport (e.g. 1366x768) the .rail column
+   was squeezing .rail-list below its natural 4-row height (chat-list grows, rail-list shrinks first),
+   clipping the always-present 4th solo runner (Orla) with no scroll cue. Below, on wide+short screens
+   only (the mobile <960px layout stacks separately), give the rivals rail — the primary info — height
+   priority for all 4 rows, compact the secondary chat + depth ladder, and shave row padding. The WTA
+   6-seat case still overflows and is covered by the visible scrollbar + bottom-fade affordance above. */
+@media (min-width: 960px) and (max-height: 820px) {
+  .rail { gap: 6px; padding: 10px; }
+  .rival { padding: 5px 9px; }
+  .rival-pfp { width: 24px; height: 24px; }
+  .rail-list { gap: 5px; min-height: 160px; }   /* holds all 4 solo runners; won't shrink below 4 rows */
+  .chat-list { min-height: 36px; }               /* secondary — yields vertical room to the rail */
+  .depth-gauge { padding: 2px 0; }
+  .depth-rung { height: 13px; }                  /* compact S1..S9 ladder */
+  .rail-foot { padding-top: 6px; gap: 3px; }
+}
 
 /* ---------- controls ---------- */
 .controls {
@@ -541,8 +569,9 @@ body {
    No character art: the party is the game's own medallion tokens (coloured discs).
    Explicit per-layer positioning (NOT a `.intro-stage *{position:absolute}` blanket),
    so the flex dialogue box never silently collapses (documented mockup gotcha).
-   Epilepsy: the 72bpm heartbeat is a SMOOTH luminance ramp (1.2Hz cycle, two gentle
-   lub-dub peaks, ~2.4Hz max component), never a hard white strobe, no >3Hz anywhere.
+   Epilepsy: the 72bpm heartbeat is a SMOOTH luminance ramp — ONE gentle peak per 0.833s
+   cycle (1.2Hz, peak-to-peak 833ms >= 666.7ms, so it holds the <=1.5Hz rail as well as the
+   global >3Hz ban), never a hard white strobe. Single-beat (not lub-dub) since the R13 fix.
    =================================================================================== */
 .intro-overlay { position: fixed; inset: 0; z-index: 60; background: #05070c; overflow: hidden; }
 .intro-stage { position: absolute; inset: 0; overflow: hidden; }
@@ -564,8 +593,19 @@ body {
   background: linear-gradient(180deg, rgba(36,26,51,0.55) 0%, rgba(74,51,85,0.42) 34%, rgba(155,95,60,0.34) 68%, rgba(201,138,74,0.28) 84%, rgba(122,77,44,0.44) 100%); }
 .intro-sun { position: absolute; left: 50%; bottom: 26%; width: 16%; aspect-ratio: 1; transform: translateX(-50%);
   border-radius: 50%; background: radial-gradient(circle, rgba(255,224,160,0.95), rgba(255,180,110,0.35) 55%, rgba(255,150,80,0) 72%); }
-.intro-silhouette { position: absolute; left: 18%; right: 18%; bottom: 20%; height: 40%; background: #0c0a12;
-  clip-path: polygon(50% 0, 90% 24%, 100% 24%, 100% 100%, 0 100%, 0 24%, 10% 24%); }
+.intro-silhouette { position: absolute; left: 18%; right: 18%; bottom: 20%; height: 40%; }
+/* R13 round-2 fix: blur MUST live on an ancestor that is NOT itself clipped, otherwise the clip-path
+   re-clips the blurred pixels back to the razor edge (round-1's ::before carried both clip-path AND
+   blur, so the outer edge stayed one-pixel hard). So the dark gate mass now lives on a plain wrapper
+   .intro-silhouette-mass (inset:0, NO clip-path) that carries the blur, and the polygon + gradient
+   fill live on that wrapper's ::before with NO blur — the blur is now free to bleed past the clipped
+   boundary and feather the edge. The ::after amber gate-glow stays on the unblurred .intro-silhouette
+   parent so it still reads as a clean, crisp light source. Static shape treatment, no new motion. */
+.intro-silhouette-mass { position: absolute; inset: 0; filter: blur(2.5px); }
+.intro-silhouette-mass::before { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #151020 0%, #0c0a12 52%, #070510 100%);
+  clip-path: polygon(50% 0, 90% 24%, 100% 24%, 100% 100%, 0 100%, 0 24%, 10% 24%);
+  opacity: 0.93; }
 .intro-silhouette::after { content: ''; position: absolute; left: 42%; right: 42%; bottom: 0; top: 42%;
   background: radial-gradient(ellipse at 50% 100%, rgba(255,176,88,0.55), rgba(255,140,60,0.12) 70%, transparent 100%); }
 .intro-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 20%;
@@ -608,7 +648,7 @@ body {
 .intro-abyss { position: absolute; inset: 0; opacity: 0;
   background:
     radial-gradient(ellipse 70% 40% at 50% 118%, rgba(255,120,80,0.5), rgba(120,60,90,0.16) 55%, transparent 78%),
-    linear-gradient(180deg, rgba(10,7,16,0.52) 0%, rgba(10,7,16,0.60) 55%, rgba(20,9,12,0.72) 100%),
+    linear-gradient(180deg, rgba(12,8,6,0.52) 0%, rgba(12,8,6,0.60) 55%, rgba(20,9,12,0.72) 100%),
     url("assets/entry-hatchroom.webp?v=8") center / cover no-repeat,
     linear-gradient(180deg, #0a0812, #14090c); }
 
@@ -619,8 +659,8 @@ body {
   background: radial-gradient(ellipse at 50% 30%, transparent 45%, rgba(140,20,30,0.55) 100%); }
 .intro-boss { position: absolute; left: 50%; top: 4%; width: 46%; transform: translateX(-50%);
   opacity: 0; mix-blend-mode: screen; filter: brightness(0.5);
-  -webkit-mask-image: radial-gradient(ellipse 46% 46% at 50% 44%, #000 52%, transparent 76%);
-  mask-image: radial-gradient(ellipse 46% 46% at 50% 44%, #000 52%, transparent 76%); }
+  -webkit-mask-image: radial-gradient(ellipse 46% 46% at 50% 44%, #000 42%, transparent 62%);
+  mask-image: radial-gradient(ellipse 46% 46% at 50% 44%, #000 42%, transparent 62%); }
 
 /* --- arcade typed dialogue box (no lip-sync: the text carries the words) --- */
 .intro-dlg { position: absolute; left: 6%; right: 6%; bottom: 7%; opacity: 0;
@@ -677,11 +717,11 @@ body {
 @keyframes introDv { to { opacity: 1; } }
 .intro-overlay.play .intro-boss { animation: introBossIn 1.4s ease-out 8.4s both, introBeat 0.833s ease-in-out 9.6s infinite; }
 @keyframes introBossIn { from { opacity: 0; transform: translateX(-50%) scale(0.94); } to { opacity: 0.92; transform: translateX(-50%) scale(1); } }
-@keyframes introBeat { 0% { filter: brightness(0.5); } 12% { filter: brightness(1.15); } 26% { filter: brightness(0.62); }
-  38% { filter: brightness(1.02); } 60% { filter: brightness(0.5); } 100% { filter: brightness(0.5); } }
+@keyframes introBeat { 0% { filter: brightness(0.5); } 20% { filter: brightness(1.1); } 45% { filter: brightness(0.55); }
+  100% { filter: brightness(0.5); } }
 .intro-overlay.play .intro-redveil { animation: introVeilIn 1.4s ease 8.4s both, introVeilBeat 0.833s ease-in-out 9.6s infinite; }
 @keyframes introVeilIn { to { opacity: 0.78; } }
-@keyframes introVeilBeat { 0% { opacity: 0.5; } 12% { opacity: 0.9; } 26% { opacity: 0.56; } 38% { opacity: 0.78; } 60% { opacity: 0.5; } 100% { opacity: 0.5; } }
+@keyframes introVeilBeat { 0% { opacity: 0.5; } 20% { opacity: 0.9; } 45% { opacity: 0.55; } 100% { opacity: 0.5; } }
 .intro-overlay.play .intro-dlg { animation: introDlgIn 0.6s ease 9s both; }
 @keyframes introDlgIn { from { opacity: 0; transform: translateY(8%); } to { opacity: 1; transform: translateY(0); } }
 
@@ -912,12 +952,12 @@ body {
    boss silhouette looming over the abyss (still dark, same contrast(1.28) treatment) */
 .entry-cine-boss { left: 50%; top: 7%; width: 66%; max-height: 82%; object-fit: contain; object-position: top center;
   transform: translateX(-50%); mix-blend-mode: screen;
-  filter: brightness(0.42) contrast(1.28) saturate(0.9); -webkit-mask-image: radial-gradient(ellipse 46% 47% at 50% 42%, #000 52%, transparent 74%);
-  mask-image: radial-gradient(ellipse 46% 47% at 50% 42%, #000 52%, transparent 74%);
+  filter: brightness(0.42) contrast(1.28) saturate(0.9); -webkit-mask-image: radial-gradient(ellipse 46% 47% at 50% 42%, #000 42%, transparent 62%);
+  mask-image: radial-gradient(ellipse 46% 47% at 50% 42%, #000 42%, transparent 62%);
   animation: entryBossBreathe 8s ease-in-out infinite alternate; }
 @keyframes entryBossBreathe { from { filter: brightness(0.34) contrast(1.24) saturate(0.9); } to { filter: brightness(0.6) contrast(1.32) saturate(0.9); } }   /* slow loom breathe */
 .entry-cine-veil { inset: 0; background:
-  radial-gradient(ellipse 42% 46% at 50% 38%, rgba(4,6,11,0.66), rgba(4,6,11,0.3) 58%, transparent 76%),
+  radial-gradient(ellipse 42% 46% at 50% 38%, rgba(6,5,4,0.66), rgba(6,5,4,0.3) 58%, transparent 76%),
   radial-gradient(ellipse at 50% 34%, transparent 46%, rgba(120,18,26,0.4) 100%); }
 /* seat the veil UNDER the boss (loom recipe: without the dark veil he washes out over a lit plate) */
 .entry-cine-veil { z-index: 1; }

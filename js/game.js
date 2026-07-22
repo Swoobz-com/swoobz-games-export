@@ -3401,6 +3401,10 @@
       list.appendChild(li);
       if (youLive && li.querySelector) { try { _railYouMult = li.querySelector('.rival-mult'); } catch (e) {} }
     });
+    // R13 (autisk fleet-r13): if the rivals list overflows its box (e.g. WTA 6-seat field, or a very
+    // short viewport), flag it so CSS shows the bottom-fade affordance — a clipped runner must be legible.
+    // Presentation-only class toggle; no game state, no money path. clientHeight can be 0 pre-layout — guard.
+    try { list.classList.toggle('is-scrollable', list.scrollHeight > list.clientHeight + 1 && list.clientHeight > 0); } catch (e) {}
   }
 
   function showBanner() {

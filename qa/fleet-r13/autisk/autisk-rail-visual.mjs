@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const b = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const page = await b.newPage();
+await page.setViewport({ width: 1366, height: 768, deviceScaleFactor: 1 });
+await page.goto('http://localhost:8303', { waitUntil: 'load' });
+await sleep(2700);
+await page.keyboard.press('Escape');
+await sleep(700);
+const startBtn = await page.$('#btn-action');
+await startBtn.click();
+await sleep(1800);
+await page.screenshot({ path: 'frames-extra/rail-fix-1366x768.png' });
+await b.close();
