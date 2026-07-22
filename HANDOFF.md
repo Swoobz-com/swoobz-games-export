@@ -1,20 +1,89 @@
 # HANDOFF — Maze Runner (for the next Claude session)
 
-**TWO-TRACK STATUS (updated 2026-07-21):**
-1. **Shipped game**: build `2026-07-16b`, cache-bust `?v=8` — the six-batch "10x" uplift is IN,
-   verified by a 7-lens fleet + fix rounds (F1, F2). artotty PASS (cohesion 6→8), animotty PASS,
-   verotty PASS, jesse re-gate clean. This build is FROZEN under git tag
-   `build-2026-07-16b-preskin` — it is the rollback point.
-2. **TRAP CASTLE reskin (approved, BUILD NOT STARTED)**: Tim approved re-theming this game
-   in place as the Trap Commander's Infinity-Castle-style shifting castle. **Read
-   `RESKIN-PLAN.md` in this folder IMMEDIATELY AFTER this file** — it holds the vision, every
-   locked decision, the v3 intro storyboard, the falling mechanic, safety rails, build phases,
-   the Higgsfield batch proposal, and the 10x ideas awaiting Tim's pick. The reskin session
-   log below ("SESSION 2026-07-21") says exactly where planning stopped.
+# START HERE — instructions for a new session (written by Fable 5, 2026-07-22)
 
-Read this file top-to-bottom before touching code. Git history in this folder IS the session
-log — `git log` for per-batch detail (baseline b2b0d18 = old 16a; D1/G1/G2/G3/H1/G4 = uplift
-batches; F1/F2 = verify-fleet fixes).
+**WHAT THIS IS NOW**: the TRAP CASTLE reskin of Maze Runner is BUILT through twelve gated
+batches (R1-R12, all committed on main; ~65% toward ship — CEO brief at
+claude.ai/code/artifact/22343a54-5708-465e-91e7-adfff70c9535). On-screen title is TRAP
+CASTLE (working title; naming phase not done). The game opens: shoji doors → stake +
+difficulty entry screen (season /ds chrome, generated key-art) → fall-opening intro
+cinematic → trap-door hatch gameplay in the castle-over-abyss scene, with static roster
+characters (NO animation — Tim's standing instruction) and REAL easy/normal/hard difficulty.
+
+**READ ORDER for a fresh session**: (1) this file top-to-bottom; (2) RESKIN-PLAN.md (vision +
+locked decisions — note its "iron rule" hash is superseded by the R11 hash below); (3) IF
+touching the intro trailer work: `inputvideo/CHARACTER-VIDEO-HANDOFF.md` + `CINEMATIC-PLAN.md`
+(a parallel session built a 19.7s hyperreal trailer rough cut there — NOT wired into the game,
+awaiting Tim's cut review). Git log IS the session log: R1..R12 commits carry full detail
+(baseline b2b0d18 = old 16a; D1..G4/F1/F2 = the pre-reskin uplift).
+
+**IRON RULES (current)**:
+- `js/math.js` is RE-FROZEN at sha256
+  `c2ded1417ef1a2bf05b10e618b3647cecdb4cc660fafe689cac7eeb22bcca235` (R11 difficulty modes,
+  verotty 4-axis PASS 0 findings, tag `r11-difficulty-verified`). It was unfrozen EXACTLY
+  once, on Tim's explicit GO. Do not touch it again without the same ceremony: explicit GO →
+  build → full per-mode battery → verotty → re-pin.
+- Rollback points: tag `build-2026-07-16b-preskin` (pre-reskin) · `r11-difficulty-verified`.
+- Verification playbook (below) after EVERY batch: node --check, smoke (both "NONE —" lines),
+  sim (legacy 1M rows must stay 96.72/96.68/96.66/96.50 EXACTLY; difficulty cells in
+  [96.3,96.7]; WTA symmetric), sha256 math.js. Commit per batch; the orchestrator verifies
+  INDEPENDENTLY of the maker's report before committing.
+- NO character animation (Tim, repeated) — characters are static keyed webp only. No
+  "Infinity Castle" naming ever. Ronin Zero + his 斬 stay OUT (season REGISTER is adopted, the
+  game's own kanji is 罠). Copy: middot, never em-dash. No >3Hz anywhere; pulses ≤1.5Hz.
+
+**ORCHESTRATION LEARNINGS this arc (trust these; they cost iteration)**:
+- **The single-Escape driver contract is THE load-bearing constraint** for every new overlay.
+  Pattern that works (entry, intro, doors all follow it): overlay engages ONLY when
+  localStorage exists (= never on smoke's stub path — and gate BEFORE scheduling any timer,
+  smoke runs setTimeout inline); one Escape at ~600ms clears EVERYTHING stacked and lands in
+  the idle playable game; qa/capture-start.mjs run UNMODIFIED is the proof.
+- **Never let background clicks kill a cinematic** (two rounds of Tim "the intro skips
+  instantly" to learn it): only Escape + a visible skip control may skip; a click-grace
+  window is NOT enough. When a skip bug burns a localStorage seen-flag, re-VERSION the key
+  (mr_seen_intro → 2 → 3) so bitten profiles replay once.
+- **Check the network panel / img src extensions**: the R7 boss cutout 404'd for a whole
+  batch (.png src vs .webp asset) and everyone read "faint" as an art choice. A missing
+  asset can masquerade as a style decision — REQFAIL listeners in proof drivers catch this.
+- **The money math is fair-by-construction** (pioneerFactor = 1/q per step, RTP folded once
+  at cash-out): difficulty = bombCountFor ramp constants ONLY, and RTP 96.5% holds in every
+  mode automatically — but PROVE it per mode anyway (10M rounds; 1M is too noisy for HARD's
+  6.8%-survival cells: 96.84@1M → 96.36@10M pure variance).
+- **Dev servers die between agent turns here** — background serve.mjs tasks get killed. Tim
+  runs it himself with `! node .../maze-runner/serve.mjs` (the ! prefix), or restart per
+  turn. Port 8178, hygiene law applies.
+- **Subagent transcripts expire fast** — write every dispatch brief SELF-CONTAINED (working
+  dir, read-order, constraints, acceptance gates, verify commands with expected outputs);
+  assume the agent knows nothing and cannot be resumed later.
+- **Tim's loop**: he reviews live and sends terse notes ("you didn't add the trap castle" =
+  identity strings + scene legibility; "looks very empty" = background + layout). Build the
+  visual, capture a real frame, LOOK at it yourself before committing; open artifacts/pages
+  for him with `cmd //c start` (he may not click bare links). Asking twice = GO.
+- Higgsfield: images ~1cr each via MCP, get_cost preflight + per-batch OK; scenery prompts
+  in lantern/warm-glow language (fire/blood wording trips moderation); nano_banana fine for
+  scenery (dud only for green-screen characters). Plates → webp (5.6MB png → 72KB webp).
+
+**WHAT TO DO NEXT (ranked)**:
+1. **Trailer cut review** (inputvideo/ handoffs): get Tim's verdict on TRAP-CASTLE-INTRO-v1
+   .mp4, then the single 4K upscale pass; decide whether/how it replaces or augments the
+   in-game DOM intro (js/intro.js). ~339 cr context there.
+2. **Wire the R10 key-art plates deeper**: assets/entry-abyss.webp + entry-hatchroom.webp
+   into the DOM intro's exterior/shaft beats and (re-graded) the in-game board backdrop —
+   the in-game field still runs the R2 procedural scene.
+3. **Full verify fleet** on the composed game (artotty · animotty · autisk · jesse · mobile
+   · rg-c5) + re-record ALL qa frame baselines (every pre-reskin baseline diffs by design)
+   + heartbeat pixel-measure vs the 3Hz law + a deep-run capture of indigo/crimson regimes.
+4. **Naming + lore phase** (themotty): original final title (TRAP CASTLE is a working
+   title), commander lore map consistent with /season, final 4-fighter pick (current
+   Hana/Takeshi/Kenji/Kaito is PROVISIONAL), NPC name/portrait reconciliation.
+5. **Character select screen** (You hard-defaults to Hana via js/roster.js youPfp).
+6. **Tim's 10x pick still pending**: boss-as-HUD / commander ladder (recommended movers) /
+   castle shuffle / one-verb-fall.
+7. **Ship prep**: dead-code cleanup batch (tomb bgImg path, R1 sprite helpers,
+   backdrop-tomb.png + backdrop-pyramid.png deletable), BUILD bump + ?v=9 on ALL asset tags
+   together, snapshot tag, full HANDOFF rewrite. Platform-shell decisions ride along
+   (currency denomination, session-limit surface, Anton = Google-Fonts network dep the
+   embedding shell must supply).
 
 ## SESSION 2026-07-21 (evening) — reskin BUILD R1-R3 (trap door + scenes; NO character work)
 

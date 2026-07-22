@@ -65,7 +65,15 @@ SAFETY RAILS (non-negotiable):
 
 ## The iron rule
 
-`js/math.js` stays BYTE-IDENTICAL (sha256 c0892ee0d5bc81a589f9c783eff3fbe38a2bc76e7a47ed4a1f244e3c4b772f11).
+**SUPERSEDED 2026-07-22 (R11)**: math.js was unfrozen ONCE on Tim's explicit GO to add real
+difficulty modes (easy/normal/hard bombCountFor ramps; NORMAL == legacy bit-identical;
+RTP 96.5% proven per mode; verotty PASS) and is RE-FROZEN at sha256
+`c2ded1417ef1a2bf05b10e618b3647cecdb4cc660fafe689cac7eeb22bcca235` — HANDOFF.md carries the
+live contract. The original rule below stands for everything else, with the old hash
+(c0892ee0…) replaced by the new one.
+
+`js/math.js` stays BYTE-IDENTICAL (current sha256 above; historical pre-R11 hash
+c0892ee0d5bc81a589f9c783eff3fbe38a2bc76e7a47ed4a1f244e3c4b772f11).
 RTP 96.5%, solo + WTA, deferred credit + all four winbeat guards, RG-C5 (zero-param audio,
 module-const timings, tier lookup tables). Character choice is COSMETIC ONLY — identical
 odds for every fighter, UI must never imply stats. smoke.mjs + sim.mjs must pass unchanged
