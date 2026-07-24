@@ -91,6 +91,63 @@ body {
 }
 #maze { display: block; width: 100%; height: 100%; touch-action: manipulation; }
 
+/* ===== Boss-as-HUD (R21) — the Trap Commander is the tension meter =====================
+   A right-inner PILLAR hugging the stage edge, anchored bottom, ~38% width / ~64% height. He sits
+   ABOVE the board canvas (z-index 2) but BELOW every readout/overlay so he never occludes a number.
+   pointer-events:none — the board tap-geometry passes straight through. The figure is a STATIC keyed
+   webp; ALL aliveness is container composition (transform/brightness written inline by js/bosshud.js
+   from module-const timings) + a regime-tinted veil + the cold taunt caption. Veil HUE is chosen by
+   [data-regime] (0 amber / 1 indigo / 2 crimson), veil DEPTH by [data-state]. No luminance >1.5Hz. */
+.boss-hud {
+  position: absolute; right: 0; bottom: 0; width: 38%; height: 64%;
+  z-index: 2; pointer-events: none; overflow: hidden;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.boss-veil {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.45;
+  transition: opacity 520ms ease-in-out, background 520ms ease-in-out;
+  /* amber default; overridden per regime below */
+  background: radial-gradient(ellipse 74% 62% at 50% 72%, rgba(255,168,80,0.22), rgba(255,168,80,0.05) 46%, transparent 72%);
+}
+.boss-hud[data-regime="0"] .boss-veil { background: radial-gradient(ellipse 74% 62% at 50% 72%, rgba(255,168,80,0.22), rgba(255,168,80,0.05) 46%, transparent 72%); }
+.boss-hud[data-regime="1"] .boss-veil { background: radial-gradient(ellipse 74% 62% at 50% 72%, rgba(120,150,255,0.22), rgba(120,150,255,0.05) 46%, transparent 72%); }
+.boss-hud[data-regime="2"] .boss-veil { background: radial-gradient(ellipse 74% 62% at 50% 72%, rgba(255,90,80,0.24),  rgba(255,90,80,0.05)  46%, transparent 72%); }
+/* veil DEPTH per state (redundant reinforcement of the position/scale channel, not colour-alone) */
+.boss-hud[data-state="rest"]     .boss-veil { opacity: 0.42; }
+.boss-hud[data-state="watch"]    .boss-veil { opacity: 0.55; }
+.boss-hud[data-state="hunger"]   .boss-veil { opacity: 0.82; }
+.boss-hud[data-state="pluck"]    .boss-veil { opacity: 0.72; }
+.boss-hud[data-state="recoil"]   .boss-veil { opacity: 0.40; }
+.boss-hud[data-state="satisfy"]  .boss-veil { opacity: 0.95; }  /* darkest — the floor took a seat */
+.boss-hud[data-state="withdraw"] .boss-veil { opacity: 0.34; }
+.boss-hud[data-state="shift"]    .boss-veil { opacity: 0.70; }
+.boss-hud[data-state="defeat"]   .boss-veil { opacity: 0.46; }
+.boss-fig {
+  position: relative; z-index: 1; height: 100%; width: auto; max-width: 100%;
+  object-fit: contain; object-position: bottom center;
+  transform-origin: 50% 100%; will-change: transform, filter; pointer-events: none;
+  /* transform + filter are written inline by bosshud.js with per-state module-const transitions */
+}
+.boss-taunt {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+  z-index: 2; max-width: 92%; text-align: center; pointer-events: none; opacity: 0;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; line-height: 1.35;
+  color: var(--text); text-shadow: 0 1px 2px rgba(0,0,0,0.85), 0 0 12px rgba(0,0,0,0.6);
+  padding: 5px 10px; border-radius: 8px;
+  background: linear-gradient(180deg, rgba(12,9,6,0.55), rgba(7,11,17,0.62));
+  border: 1px solid var(--stone-edge); backdrop-filter: blur(4px);
+  transition: opacity 240ms linear;   /* 240 in · dwell · 240 out (bosshud.js drives the dwell) */
+}
+.boss-taunt.is-on { opacity: 1; }
+/* reduced-motion: no transitions, no pulse — state changes swap ONLY the taunt text + static veil tint.
+   bosshud.js also forces transition:none inline; this belt-and-braces the CSS side. */
+@media (prefers-reduced-motion: reduce) {
+  .boss-veil, .boss-fig, .boss-taunt { transition: none !important; }
+}
+/* Hidden on the small breakpoint (same discipline as the rail, which display:none's at 720px) so the
+   board keeps every pixel on a phone. Present as a pillar on desktop/landscape. */
+@media (max-width: 720px) { .boss-hud { display: none; } }
+
 .hud-mult, .hud-timer {
   position: absolute; top: 12px; padding: 9px 13px; border-radius: 11px;
   /* carved dark-stone plaque: warm gradient layered UNDER the existing dark glass wash */

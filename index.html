@@ -47,6 +47,18 @@
       <section class="stage" id="stage">
         <canvas id="maze" aria-label="The descending trap castle"></canvas>
 
+        <!-- Boss-as-HUD (R21). Presentation-only: reads window.MazeState(), drives CONTAINER composition
+             (position/scale/translate/brightness/veil tint/taunt text) — the figure is a STATIC keyed webp,
+             never animated. Clean-cutout path: no .boss-niche, no screen-blend/mask hack. Decorative →
+             aria-hidden. pointer-events:none so it never intercepts a tile tap; z-index 2 sits above the
+             board canvas but below every readout/overlay. display:none on the small breakpoint (rail
+             discipline). Driven by js/bosshud.js (window.MazeBoss). -->
+        <div class="boss-hud" id="boss-hud" data-state="rest" data-regime="0" aria-hidden="true">
+          <div class="boss-veil" id="boss-veil"></div>  <!-- regime-tinted burn veil under the figure -->
+          <img class="boss-fig" id="boss-fig" src="assets/trapcommander.webp?v=10" alt="">
+          <div class="boss-taunt" id="boss-taunt"></div> <!-- cold line; decorative, styled arcade caption -->
+        </div>
+
         <!-- floating multiplier readout (top-left of stage) -->
         <div class="hud-mult" id="hud-mult">
           <div class="hud-mult-label" id="hud-mult-label">MULTIPLIER</div>
@@ -417,6 +429,7 @@
   <script src="js/intro.js?v=10"></script>
   <script src="js/introv.js?v=10"></script>
   <script src="js/game.js?v=10"></script>
+  <script src="js/bosshud.js?v=10"></script>
   <!-- RG-C8 runtime — loaded AFTER game.js so window.MazeRGHost (lock flag + focus-trap bridge) exists. -->
   <script src="js/rg.js?v=10"></script>
 </body>

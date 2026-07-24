@@ -4030,6 +4030,24 @@
     };
   } catch (e) {}
 
+  // Boss-as-HUD (R21): READ-ONLY presentation feed for js/bosshud.js (window.MazeBoss). It rAF-polls
+  // this snapshot and diffs edges — no events are pushed, so the game flow is untouched. NO money-path
+  // data drives boss intensity (RG-C5): the boss keys on phase + regime ONLY, never on bet/win/streak/
+  // session value. Defined at module-eval time (mirrors MazeRGHost) so it exists synchronously; wrapped
+  // in try/catch so smoke's stub window takes the assignment harmlessly (smoke never loads bosshud.js).
+  try {
+    window.MazeState = function () {
+      return {
+        phase: S.phase,                                                 // idle|shuffle|turn|reveal|suspense|hold|shove|gap|cashout|crash|winbeat|ended|lobby|spin
+        mode: S.mode,                                                   // 'solo' | 'wta'
+        regime: (S.section ? regimeFor(S.section.index) : 0),          // 0 amber / 1 indigo / 2 crimson
+        winTier: (S.section ? winTier(S.section.index) : 0),           // 0/1/2 depth-milestone tier
+        youActive: (S.phase === 'turn' && S.runners[S.active] && S.runners[S.active].isYou) || false,
+        youAlive: (typeof you === 'function' && you()) ? !!you().alive : true
+      };
+    };
+  } catch (e) {}
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
