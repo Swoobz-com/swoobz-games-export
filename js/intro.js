@@ -138,10 +138,14 @@
     }
 
     overlay.className += ' play';
+    audio('loadBiwa');                  // R22: prime the biwa samples on this gesture so the LAND twang sounds
     // audio + dialogue + heartbeat scheduled to the CSS beat delays
     later(function () { audio('playPluck'); }, BEATS.PLUCK);
     later(function () { audio('playFall'); }, BEATS.DROP);
-    later(function () { audio('playHatchOpen'); }, BEATS.LAND);
+    // R22: the intro's hatch beat layers the LOW biwa twang (fixed index 0 — the intro has no section,
+    // so the pitch is structural-lowest). Same layered voice as the in-game safe-open. No boss bloom
+    // here (the #boss-hud loom lives only in the in-round stage; js/intro.js owns the intro boss).
+    later(function () { audio('playHatchOpen'); try { var Ai = window.MazeAudio; if (Ai && Ai.biwaTwang && Ai.biwaTwang[0]) Ai.biwaTwang[0](); } catch (e) {} }, BEATS.LAND);
     later(function () { audio('playGroan'); }, BEATS.BOSS);
     later(function () { typeLine(LINES[0]); }, BEATS.LINE1);
     later(function () { audio('startHeartbeat'); }, BEATS.HEART);

@@ -246,7 +246,7 @@
         } else if (s.regime < lastRegime) {
           lastRegime = s.regime;   // new round reset — no SHIFT downward
         }
-        if (now() >= shiftUntil) {
+        if (now() >= shiftUntil && now() >= pluckUntil) {   // hold the one-shot SHIFT / PLUCK bloom before re-targeting
           var t = targetFrom(s);
           // keep the boss on the live regime even without a SHIFT (e.g. round reset to band 0)
           if (t !== lastTarget || s.regime !== curRegime) {
@@ -296,9 +296,23 @@
     rafId = requestAnimationFrame(poll);
   }
 
+  // R22: the biwa-side PLUCK-BLOOM one-shot. Fired by the audio call site on a SAFE hatch-open (with the
+  // twang). Single 300ms brightness/veil peak, non-repeating; the poller holds it for BOSS_PLUCK_MS then
+  // resumes to RECOIL. Reduced-motion shows NO bloom (accessibility). Guarded: a call before boot / with
+  // no DOM / while a bossdev force holds the state is a silent no-op. Effective rate <1.5Hz (reveals are
+  // ≥~700ms apart via the suspense/hold beats).
+  function pluck() {
+    if (!hud || !fig) return;               // not booted / no DOM
+    if (paused) return;                     // bossdev force hook owns the state — don't fight it
+    if (reduced) return;                    // reduced-motion: no bloom
+    applyState('pluck', curRegime, { force: true });
+    pluckUntil = now() + BOSS_PLUCK_MS;
+  }
+
   // public surface (mostly for tests / a controlled teardown)
   window.MazeBoss = {
     boot: boot,
+    pluck: pluck,   // R22: one-shot biwa-side bloom on the safe hatch-open
     state: function () { return { state: curState, regime: curRegime, paused: paused, reduced: reduced }; },
     stop: function () { try { cancelAnimationFrame(rafId); } catch (e) {} clearIdle(); if (tauntTimer) clearTimeout(tauntTimer); }
   };

@@ -82,6 +82,20 @@
   var HEART_HZ = 58, HEART_LP = 220, HEART_THUMP_MS = 110, HEART_MUL = 0.7;
   var HEART_INTERVAL_MS = 833, HEART_DUB_S = 0.17;   // 60000/72 ≈ 833ms per beat; dub 170ms after the lub
 
+  // ---- R22 BIWA TWANG (the boss's signature motif: every safe hatch-open IS his pluck) ----
+  // Six REAL recorded plucks (assets/audio/biwa-twang-1..6.wav), low→high, indexed by STRUCTURAL
+  // section depth ONLY at the call site (RG-C5 — never bet/win/streak/session). Every player is a
+  // ZERO-parameter buffer-source at ONE fixed gain (BIWA_MUL, identical for all six — amplitude is
+  // value-independent; only the samples' own recorded levels differ, no programmatic scaling).
+  // Fetched + decoded on the first sound-unlock gesture, feature-detected exactly like every richer
+  // node: no real AudioContext (no decodeAudioData) OR no fetch → no load, no sound, and the smoke
+  // process still exits silently (its stub context has only createOscillator/createGain).
+  var BIWA_COUNT = 6;
+  var BIWA_MUL   = 2.5;                         // fixed playback gain (× MASTER) — the SAME for every sample
+  var BIWA_SRC   = 'assets/audio/biwa-twang-'; // + (i+1) + '.wav'
+  var biwaBufs = [null, null, null, null, null, null];
+  var biwaLoadStarted = false;
+
   // ---- ambient bed + torch-crackle scheduler (quietest layer) ------------
   var NOISE_BUF_SEC = 1;                            // scratch white-noise buffer (short bursts)
   var AMBIENT_BUF_SEC = 3;                          // looping brown-noise room-tone
@@ -562,6 +576,59 @@
     }
   }
 
+  // ============================ R22 BIWA SAMPLE LOADER + PLAYERS ===========
+  // Kick the fetch+decode of the six wavs. Idempotent, feature-detected: bails BEFORE any fetch when
+  // the context can't decode (headless / disabled), so smoke never touches the network and stays
+  // exitable. Called on the first sound-unlock gesture (startAmbient at round start, and the intro).
+  function loadBiwa() {
+    if (biwaLoadStarted) return;                       // idempotent
+    var c = ac();
+    if (!c || !c.decodeAudioData) return;              // no real ctx / disabled → no load (RG-C5-safe, headless-safe)
+    if (typeof fetch !== 'function') return;           // no fetch → no network, process stays exitable
+    biwaLoadStarted = true;
+    for (var i = 0; i < BIWA_COUNT; i++) {
+      (function (idx) {
+        fetch(BIWA_SRC + (idx + 1) + '.wav')
+          .then(function (r) { return r.arrayBuffer(); })
+          .then(function (ab) {
+            // decodeAudioData: promise form (modern) OR callback form (older Safari) — support both.
+            return new Promise(function (res, rej) {
+              var p;
+              try { p = c.decodeAudioData(ab, function (b) { res(b); }, function (e) { rej(e); }); }
+              catch (e) { rej(e); return; }
+              if (p && p.then) p.then(res, rej);
+            });
+          })
+          .then(function (buf) { biwaBufs[idx] = buf; })
+          .catch(function () {});                        // a missing/undecodable sample simply never sounds
+      })(i);
+    }
+  }
+
+  // One buffer-source at the FIXED amplitude (no value scaling). If the sample is not decoded yet
+  // (first gesture still in flight) it kicks the loader and plays nothing — never throws.
+  function playBiwa(i) {
+    var c = ac();
+    if (!c || !c.createBufferSource) return;           // disabled / headless → silent
+    var buf = biwaBufs[i];
+    if (!buf) { loadBiwa(); return; }                  // not ready: ensure load is running, play nothing this time
+    var t0 = c.currentTime;
+    var src = c.createBufferSource();
+    src.buffer = buf;
+    var g = c.createGain();
+    g.gain.setValueAtTime(MASTER * BIWA_MUL, t0);      // ONE fixed gain for all six (value-independent)
+    src.connect(g); g.connect(c.destination);
+    try { src.start(t0); } catch (e) {}
+  }
+
+  // Six zero-param players, low→high. The call site picks the index by section depth (structural).
+  function twang1() { playBiwa(0); }
+  function twang2() { playBiwa(1); }
+  function twang3() { playBiwa(2); }
+  function twang4() { playBiwa(3); }
+  function twang5() { playBiwa(4); }
+  function twang6() { playBiwa(5); }
+
   // ============================ AMBIENT BED ================================
   var ambientOn = false;
   var ambientNodes = null;   // { src, gain }
@@ -601,6 +668,7 @@
     if (ambientOn) return;                       // idempotent
     var c = ac();
     if (!c) return;                              // disabled
+    loadBiwa();                                  // R22: first sound-unlock gesture also primes the biwa samples (feature-detected)
     var src = noiseSrc(brownNoiseBuf(), true);
     if (!src) return;                            // no buffer support -> no bed, no timer
     var t0 = c.currentTime;
@@ -695,6 +763,9 @@
     playPluck: playPluck, playHatchOpen: playHatchOpen,
     playFall: playFall, playFallDistant: playFallDistant,
     playGroan: playGroan,   // R2: low wooden castle-shift groan on a section advance
+    // R22 biwa motif: six zero-param recorded plucks (low→high) + the first-gesture sample loader.
+    // The call site indexes biwaTwang by STRUCTURAL depth only (RG-C5); loadBiwa is the unlock primer.
+    biwaTwang: [twang1, twang2, twang3, twang4, twang5, twang6], loadBiwa: loadBiwa,
     // R3 intro heartbeat (72bpm lub-dub; start/stop like the ambient bed)
     startHeartbeat: startHeartbeat, stopHeartbeat: stopHeartbeat,
     // ambient bed

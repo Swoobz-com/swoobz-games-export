@@ -433,6 +433,13 @@
     r.rawMult *= p.factor;               // every runner banks their own multiplier
     (p.isPioneer ? A.playStepPioneer() : A.playStep());   // audio (G3.9): risk reveal flare vs plain step
     A.playHatchOpen();                   // audio (R1): wooden hatch-open thunk as the floor holds and opens
+    if (p.isPioneer) {   // R22: a pioneer's SAFE hatch-open IS the boss's biwa pluck — he opened the way.
+      // Pitch = STRUCTURAL depth ONLY (section index, clamped to the 6 samples). NEVER bet/win/streak/session
+      // (RG-C5). Every pioneer reveal is preceded by the 700ms suspense beat, so successive plucks are ≥~700ms
+      // apart → the one-shot boss bloom below stays well under 1.5Hz.
+      if (A.biwaTwang) A.biwaTwang[Math.min(S.section.index, 5)]();
+      try { if (window.MazeBoss && typeof window.MazeBoss.pluck === 'function') window.MazeBoss.pluck(); } catch (e) {}   // one-shot biwa-side bloom on #boss-hud (reduced-motion: no bloom)
+    }
     if (p.isPioneer) {   // G4.2: cast reactions — a taunter needles YOUR pioneer pick, others get generic banter
       if (r.isYou) sayVoice('taunter', CHAT.voicePioneerTaunt, null, 0.35);
       else { var pspk = randNpc(p.runnerIdx); say(pspk, poolFor(CHAT.pioneer, 'pioneer', pspk), null, 0.25); }
