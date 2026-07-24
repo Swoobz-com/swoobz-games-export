@@ -1185,3 +1185,76 @@ body {
   border: 1.5px solid rgba(255,255,255,0.35); background: #0c1219; vertical-align: middle; }
 .seat-pfp { width: 100%; height: 100%; border-radius: 7px; object-fit: cover; display: block; }
 .seat { overflow: hidden; padding: 0; }
+
+/* =====================================================================
+   RG-C8 SAFETY SURFACE (R19) — always-accessible responsible-gambling chrome in the season register
+   (coal-glass hairline panels, the existing cyan accent economy, no new colour). Motion is a plain
+   opacity/entry fade only — nothing >3Hz, no luminance pulse. Nothing here is dismissible-forever.
+   ===================================================================== */
+
+/* ---- persistent topbar safety chip (≥44px — OVERRIDES the in-game 40px icon-btn floor; RG requirement).
+        NEVER display:none on any screen (unlike the bet chip). 🛟 placeholder styled to read as safer-play. ---- */
+.safer-btn { width: 44px; height: 44px; border-radius: 12px; font-size: 18px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; opacity: 1;
+  border-color: var(--border-2); }
+.safer-btn:hover, .safer-btn:focus-visible { color: var(--text); border-color: var(--cyan); background: var(--panel-2); }
+/* keep the 44px floor even inside the mobile media queries that shrink the other icon-btns to 40px */
+@media (max-width: 720px) { .safer-btn { width: 44px; height: 44px; } }
+
+/* ---- entry-screen safer-play link (season register). Covers the R15 phone-landscape case where the
+        topbar + its chip are hidden while the entry is up — always one tap from the entry footer. ---- */
+.entry-safer { align-self: center; min-height: 44px; padding: 8px 12px; background: transparent; border: none;
+  cursor: pointer; touch-action: manipulation; color: var(--e-bone-60); font: 600 11px var(--mono);
+  letter-spacing: 0.06em; text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: var(--e-cyan-30); transition: color .12s; }
+.entry-safer:hover, .entry-safer:focus-visible { color: var(--e-cyan-sm); outline: none; }
+
+/* ---- help-modal 'Play safe' section ---- */
+.how-safe { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+.how-safe-head { font: 700 11px var(--mono); letter-spacing: 0.14em; color: var(--muted); margin-bottom: 8px; }
+.how-safe-line { font-size: 12.5px; color: #cdd7e3; line-height: 1.55; margin-bottom: 10px; }
+.how-safe-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; cursor: pointer; touch-action: manipulation;
+  background: var(--panel); border: 1px solid var(--border-2); color: var(--text);
+  font: 700 12px var(--sans); letter-spacing: 0.03em; transition: 120ms; }
+.how-safe-btn:hover, .how-safe-btn:focus-visible { border-color: var(--cyan); background: var(--panel-2); outline: none; }
+
+/* ---- safety panel (#rg-modal reuses .modal-scrim/.modal; sits above the entry via the shared z-index 55) ---- */
+.rg-card { width: min(440px, 100%); }
+.rg-standalone { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+.rg-session { display: grid; gap: 2px; margin-bottom: 14px; }
+.rg-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12.5px;
+  color: var(--muted); padding: 9px 0; border-top: 1px solid var(--border); }
+.rg-row span.mono { color: var(--text); font-size: 13px; }
+.rg-ackblock { margin: 4px 0 14px; padding: 12px; border: 1px solid var(--cyan); border-radius: 10px;
+  background: rgba(56,189,248,0.06); }
+.rg-ackmsg { font-size: 12.5px; color: #cdd7e3; line-height: 1.55; margin-bottom: 10px; }
+.rg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.rg-btn { min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer; touch-action: manipulation;
+  background: var(--panel); border: 1px solid var(--border-2); color: var(--text);
+  font: 700 13px var(--sans); letter-spacing: 0.02em; transition: 120ms; }
+.rg-btn:hover, .rg-btn:focus-visible { border-color: var(--cyan); background: var(--panel-2); outline: none; }
+.rg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.rg-btn:disabled:hover { border-color: var(--border-2); background: var(--panel); }
+.rg-btn-primary { background: var(--cyan); border-color: var(--cyan); color: #06121a; }
+.rg-btn-primary:hover, .rg-btn-primary:focus-visible { filter: brightness(1.06); background: var(--cyan); }
+.rg-btn-danger { color: #fda4b4; border-color: rgba(244,63,94,0.4); }
+.rg-btn-danger:hover, .rg-btn-danger:focus-visible { border-color: var(--trap); background: rgba(244,63,94,0.08); }
+.rg-foot { margin-top: 14px; font-size: 11px; color: var(--muted-2); line-height: 1.5; }
+
+/* ---- full-screen RG overlays (forced-idle · self-exclusion terminal · reality-check). Above EVERYTHING
+        (topbar 52 · entry 50 · modal 55 · intro 60/62 · shoji 70) so pushed policy is never occluded. ---- */
+.rg-overlay { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(3,5,9,0.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  overflow-y: auto; -webkit-overflow-scrolling: touch; animation: rgOverlayIn .18s ease-out; }
+@keyframes rgOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rg-overlay { animation: none; } }
+.rg-overlay-card { width: min(460px, 100%); margin: auto; text-align: center;
+  background: linear-gradient(180deg, var(--bg2), var(--bg1)); border: 1px solid var(--border-2);
+  border-radius: 16px; padding: 28px 26px; box-shadow: 0 24px 80px rgba(0,0,0,0.6); }
+.rg-overlay-kicker { font: 700 10px var(--mono); letter-spacing: 0.24em; color: var(--cyan); margin-bottom: 10px; }
+.rg-overlay-title { font-size: 20px; margin-bottom: 12px; letter-spacing: 0.01em; }
+.rg-overlay-msg { font-size: 13.5px; color: #cdd7e3; line-height: 1.6; margin-bottom: 18px; }
+.rg-idle .rg-overlay-kicker, .rg-idle .rg-overlay-title { color: inherit; }
+.rg-idle .rg-overlay-kicker { color: var(--ember-2); }
+.rg-idle-safer { width: 100%; }
+.rg-reality .rg-btn-primary { width: 100%; }

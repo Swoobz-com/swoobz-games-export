@@ -187,6 +187,11 @@
     lastFair: null,
     roundCount: 0,
     displayMult: 1,       // eased number roll toward the true cashable multiplier
+    // RG-C8 (R19): ADDITIVE guard flag ONLY. When on, the THREE action entry points (startRun,
+    // confirmEntry/START DESCENT, wtaStartRound) no-op and surface the shell overlay. It NEVER
+    // interrupts an in-flight round or touches any money/odds/timing — the deferred-credit winbeat
+    // path and its four guards are untouched. `terminal` = self-exclusion (never re-enabled).
+    locked: { on: false, message: '', terminal: false },
   };
 
   // ---- DOM ----
@@ -196,6 +201,16 @@
   var VW = 0, VH = 0, DPR = 1;
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var _railYouMult = null;   // G3.5: live ref to your rail multiplier span so it eases in lock-step with the top-left
+
+  // =====================================================================
+  //  RG-C8 (R19) BRIDGE — presentation/flow-only. All calls into the RG runtime (js/rg.js,
+  //  window.MazeRG) are guarded so a missing module (e.g. smoke.mjs, which never loads rg.js) is a
+  //  silent no-op. rgLocked() reads only S.locked (never money/odds). Zero math-path effect.
+  // =====================================================================
+  function rgLocked() { return !!(S.locked && S.locked.on); }
+  function rgReport(type, payload) { try { var g = window.MazeRG; if (g && typeof g.report === 'function') g.report(type, payload); } catch (e) {} }
+  function rgSurface() { try { var g = window.MazeRG; if (g && typeof g.surfaceIdle === 'function') g.surfaceIdle(); } catch (e) {} }
+  function rgTs() { try { return Date.now(); } catch (e) { return 0; } }
 
   // atmospheric backdrop — the pyramid shaft (Higgsfield · Soul Location), drawn behind the
   // whole descent, dimmed under a glass scrim so the panels stay legible. Guarded so the
@@ -274,9 +289,11 @@
 
   function startRun() {
     if (S.phase !== 'idle' && S.phase !== 'ended') return;
+    if (rgLocked()) { rgSurface(); return; }   // RG-C8: forced-idle / self-exclusion blocks the NEXT start only
     if (S.balance < MIN_BET) S.balance += START_BALANCE; // demo top-up
     if (S.bet > S.balance) S.bet = Math.max(MIN_BET, Math.floor(S.balance / BET_STEP) * BET_STEP);
     S.balance -= S.bet;
+    rgReport('stake.placed', { amount: S.bet / 100, mode: 'solo', ts: rgTs() });   // RG-C8: report the stake
     var seed = R.makeSeed();
     S.round = { seed: seed, seedHash: R.fnv1a(seed), rng: R.mulberry32(R.seedToInt(seed)) };
     // R11: LOCK the difficulty for this round now — the entry/idle selector can't change it mid-descent.
@@ -561,6 +578,10 @@
     S.phase = 'ended';
     S.lastFair = { seed: S.round.seed, hash: S.round.seedHash, diff: S.round.difficulty };  // R11: record the mode this round actually ran
     if (S.banner) S.banner.newDeepest = updateDescentLog(result);   // G4.1: presentation-only, no money effect
+    // RG-C8 (R19): report the settlement (credit already applied by this point — deferred-credit path intact).
+    var _stake = S.bet / 100;
+    var _returned = (result === 'loss') ? 0 : ((S.banner && S.banner.payout != null ? S.banner.payout : 0) / 100);
+    rgReport('round.settled', { stake: _stake, returned: _returned, net: _returned - _stake, ts: rgTs() });
     showBanner();
     updateHud();
   }
@@ -686,6 +707,7 @@
 
   function wtaStartRound() {
     if (S.phase !== 'lobby' || !S.lobby) return;   // only fire from a lobby (button is hidden otherwise)
+    if (rgLocked()) { rgSurface(); return; }       // RG-C8: forced-idle / self-exclusion blocks a new WTA ante
     var lob = S.lobby;
     var seats = [{ you: true, name: 'You', color: PLAYER_COLOR, personality: 'human' }]
       .concat(lob.seats.slice(0, WTA_FIELD - 1));
@@ -699,6 +721,7 @@
     var stakeCents = lob.stakeCents;
     if (S.balance < stakeCents) S.balance += START_BALANCE;
     S.balance -= stakeCents;                     // only YOUR ante is real money
+    rgReport('stake.placed', { amount: stakeCents / 100, mode: 'wta', ts: rgTs() });   // RG-C8: report the WTA ante
     var seed = R.makeSeed();
     S.round = { seed: seed, seedHash: R.fnv1a(seed), rng: R.mulberry32(R.seedToInt(seed)) };
     S.runners = seats.map(function (st, i) {
@@ -874,6 +897,10 @@
   function finishWtaEnd() {
     S.phase = 'ended';
     S.lastFair = { seed: S.round.seed, hash: S.round.seedHash, diff: null };  // R11: pot mode has no difficulty ramp
+    // RG-C8 (R19): report the WTA settlement (only YOUR ante is real money; the pot credit, if any, is applied).
+    var _stake = (S.wta ? S.wta.stakeCents : 0) / 100;
+    var _returned = (S.result === 'win' && S.banner && S.banner.payout != null) ? S.banner.payout / 100 : 0;
+    rgReport('round.settled', { stake: _stake, returned: _returned, net: _returned - _stake, ts: rgTs() });
     showBanner();
     updateHud();
   }
@@ -3739,6 +3766,7 @@
   // showing). Pause+unload the pane video (never leave a hidden 8.5MB stream), mark seen for flag consistency.
   function confirmEntry() {
     if (!entryOpen()) return;
+    if (rgLocked()) { rgSurface(); return; }   // RG-C8: START DESCENT blocked while locked (entry stays up behind the overlay)
     ecTeardown();
     hideEntry();
     markIntroSeen();                               // keep MR_SEEN_INTRO consistent wherever it's still read
@@ -3984,6 +4012,23 @@
     try { console.log('Trap Castle ' + BUILD + ' — follow enabled (tap a green ✓ tile to follow)'); } catch (e) {}
     requestAnimationFrame(frame);
   }
+
+  // RG-C8 (R19): host bridge for js/rg.js. Exposes ONLY the additive lock flag + the shared modal
+  // focus-trap + a safe-point read. A "safe point" for a reality-check is strictly BETWEEN rounds
+  // (idle/ended/lobby) — never mid-round — so the check truly pauses with no timer ticking underneath.
+  // Defined at module-eval time (before init) so it exists synchronously when rg.js reads it. No DOM,
+  // no postMessage, no localStorage here — smoke's stub window takes this assignment harmlessly.
+  try {
+    window.MazeRGHost = {
+      isSafePoint: function () { return S.phase === 'idle' || S.phase === 'ended' || S.phase === 'lobby'; },
+      phase: function () { return S.phase; },
+      lock: function (msg) { S.locked = { on: true, message: msg || '', terminal: false }; },
+      unlock: function () { if (S.locked && S.locked.terminal) return; S.locked = { on: false, message: '', terminal: false }; },
+      terminalLock: function () { S.locked = { on: true, message: '', terminal: true }; },
+      openModal: function (el) { openModal(el); },
+      closeModal: function (el) { closeModal(el); },
+    };
+  } catch (e) {}
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

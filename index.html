@@ -36,6 +36,9 @@
       <div class="top-actions">
         <button id="btn-help" class="icon-btn" title="How to play" aria-label="How to play">?</button>
         <button id="btn-sound" class="icon-btn" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">♪</button>
+        <!-- RG-C8 (R19): always-accessible safer-play chip. ≥44px (overrides the 40px icon-btn floor), NEVER
+             display:none on any screen. Opens the #rg-modal safety panel. Driven by js/rg.js. -->
+        <button id="btn-safer" class="icon-btn safer-btn" title="Safer play" aria-label="Safer play tools">🛟</button>
       </div>
     </header>
 
@@ -167,6 +170,12 @@
         <li><b>Keyboard:</b> on your turn, press a tile's number key 1-5 to pick it (same as tapping).</li>
       </ol>
       <p class="how-foot">Flat <b>96.5% RTP</b>: each safe step pays exactly the odds you beat, so no strategy out-earns another; only your nerve differs. Every shuffle is fixed and hashed <b>before</b> the round (see “verify this castle” after).</p>
+      <!-- RG-C8 (R19): permanent 'Play safe' disclosure + always-accessible entry to the safer-play panel. -->
+      <div class="how-safe">
+        <div class="how-safe-head">Play safe</div>
+        <p class="how-safe-line" id="help-safe-line">Safer-play tools are provided by your platform.</p>
+        <button class="how-safe-btn" id="help-safer" type="button">Open safer-play tools</button>
+      </div>
       <button class="how-replay" id="help-replay" type="button">▸ Replay the intro</button>
     </div>
   </div>
@@ -276,6 +285,9 @@
           <!-- R17: START DESCENT now goes STRAIGHT to the round (the trailer already played in the pane
                above). The old 'skip the intro this time' checkbox is gone — there is no second showing. -->
           <button class="entry-cta" id="entry-start" type="button">START DESCENT</button>
+          <!-- RG-C8 (R19): entry-screen safer-play link. Covers the R15 phone-landscape case where the
+               topbar (and its safety chip) is hidden while the entry is up — always one tap from here. -->
+          <button class="entry-safer" id="entry-safer" type="button">Play safe · safer-play tools</button>
         </div>
       </div>
     </div>
@@ -351,6 +363,53 @@
     </div>
   </div>
 
+  <!-- ===== RG-C8 SAFETY SURFACE (R19) — always-accessible responsible-gambling surface. The shell owns
+       policy (limits, reality-checks, self-exclusion); the game reports two facts, obeys pushed policy,
+       and carries this minimal in-game entry point. Driven by js/rg.js (window.MazeRG). Standalone-safe:
+       with no shell the panel shows the neutral notice and no forced-idle is possible. ===== -->
+
+  <!-- safer-play panel (reuses the shared openModal/closeModal focus-trap) -->
+  <div class="modal-scrim rg-scrim" id="rg-modal" hidden>
+    <div class="modal rg-card" role="dialog" aria-modal="true" aria-labelledby="rg-title">
+      <button class="modal-close" id="rg-close" aria-label="Close">×</button>
+      <h2 id="rg-title">Play safe</h2>
+      <p class="rg-standalone" id="rg-standalone">Safer-play tools are provided by your platform.</p>
+      <div class="rg-session" id="rg-session" hidden>
+        <div class="rg-row"><span>Time this session</span><span class="mono" id="rg-elapsed">·</span></div>
+        <div class="rg-row"><span>Staked this session</span><span class="mono" id="rg-stakes">·</span></div>
+      </div>
+      <div class="rg-ackblock" id="rg-panel-ack" hidden>
+        <p class="rg-ackmsg" id="rg-panel-ack-msg"></p>
+        <button class="rg-btn rg-btn-primary" id="rg-panel-ack-btn" type="button">Acknowledge</button>
+      </div>
+      <div class="rg-actions">
+        <button class="rg-btn" id="rg-limits" type="button">Set limits</button>
+        <button class="rg-btn rg-btn-danger" id="rg-exclude" type="button">Self-exclude</button>
+      </div>
+      <p class="rg-foot">Limits and self-exclusion are handled by your platform · this game never holds your funds.</p>
+    </div>
+  </div>
+
+  <!-- forced-idle / self-exclusion terminal lock overlay (blocks the NEXT start; never an in-flight round) -->
+  <div class="rg-overlay rg-idle" id="rg-idle" hidden role="dialog" aria-modal="true" aria-labelledby="rg-idle-title">
+    <div class="rg-overlay-card">
+      <div class="rg-overlay-kicker" id="rg-idle-kicker">SAFER PLAY</div>
+      <h2 class="rg-overlay-title" id="rg-idle-title">Take a break</h2>
+      <p class="rg-overlay-msg" id="rg-idle-msg" aria-live="assertive"></p>
+      <button class="rg-btn rg-btn-primary rg-idle-safer" id="rg-idle-safer" type="button">🛟 Safer-play tools</button>
+    </div>
+  </div>
+
+  <!-- reality-check overlay — pauses at a safe point, explicit Acknowledge required, re-shows on every push -->
+  <div class="rg-overlay rg-reality" id="rg-reality" hidden role="dialog" aria-modal="true" aria-labelledby="rg-reality-title">
+    <div class="rg-overlay-card">
+      <div class="rg-overlay-kicker">REALITY CHECK</div>
+      <h2 class="rg-overlay-title" id="rg-reality-title">A quick check-in</h2>
+      <p class="rg-overlay-msg" id="rg-reality-text" aria-live="assertive"></p>
+      <button class="rg-btn rg-btn-primary" id="rg-reality-ack" type="button">Acknowledge</button>
+    </div>
+  </div>
+
   <script src="js/rng.js?v=8"></script>
   <script src="js/math.js?v=8"></script>
   <script src="js/audio.js?v=8"></script>
@@ -358,5 +417,7 @@
   <script src="js/intro.js?v=8"></script>
   <script src="js/introv.js?v=1"></script>
   <script src="js/game.js?v=8"></script>
+  <!-- RG-C8 runtime — loaded AFTER game.js so window.MazeRGHost (lock flag + focus-trap bridge) exists. -->
+  <script src="js/rg.js?v=1"></script>
 </body>
 </html>
