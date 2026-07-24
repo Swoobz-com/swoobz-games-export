@@ -663,15 +663,14 @@ body {
     url("assets/entry-hatchroom.webp?v=8") center / cover no-repeat,
     linear-gradient(180deg, #0a0812, #14090c); }
 
-/* --- beat 5: the boss loom (dark-bg PNG recipe, verbatim from HANDOFF learnings) --- */
+/* --- beat 5: the boss loom (R20: true-alpha keyed cutout - the screen-blend + radial-mask
+   dark-bg hack is RETIRED; veils stay as scene grading) --- */
 .intro-darkveil { position: absolute; inset: 0; opacity: 0;
   background: radial-gradient(ellipse 60% 60% at 50% 40%, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.45) 60%, rgba(0,0,0,0.15) 100%); }
 .intro-redveil { position: absolute; inset: 0; opacity: 0;
   background: radial-gradient(ellipse at 50% 30%, transparent 45%, rgba(140,20,30,0.55) 100%); }
 .intro-boss { position: absolute; left: 50%; top: 4%; width: 46%; transform: translateX(-50%);
-  opacity: 0; mix-blend-mode: screen; filter: brightness(0.5);
-  -webkit-mask-image: radial-gradient(ellipse 46% 46% at 50% 44%, #000 42%, transparent 62%);
-  mask-image: radial-gradient(ellipse 46% 46% at 50% 44%, #000 42%, transparent 62%); }
+  opacity: 0; filter: brightness(0.5); }
 
 /* --- arcade typed dialogue box (no lip-sync: the text carries the words) --- */
 .intro-dlg { position: absolute; left: 6%; right: 6%; bottom: 7%; opacity: 0;
@@ -980,18 +979,17 @@ body {
 .entry-cine-win-l { left: 14%; top: 20%; animation: entryWinBreathe 7s ease-in-out infinite alternate; }
 .entry-cine-win-r { right: 12%; top: 15%; width: 16%; animation: entryWinBreathe 5.5s ease-in-out infinite alternate; }
 @keyframes entryWinBreathe { from { opacity: 0.55; } to { opacity: 1; } }
-/* season cutout: bigger + more present, stronger edge/rim contrast so he reads as a dramatic
-   boss silhouette looming over the abyss (still dark, same contrast(1.28) treatment) */
+/* season cutout (R20: true-alpha keyed loom - blend/mask hack retired): dark dramatic
+   boss silhouette looming over the abyss (same contrast(1.28) grading) */
 .entry-cine-boss { left: 50%; top: 7%; width: 66%; max-height: 82%; object-fit: contain; object-position: top center;
-  transform: translateX(-50%); mix-blend-mode: screen;
-  filter: brightness(0.42) contrast(1.28) saturate(0.9); -webkit-mask-image: radial-gradient(ellipse 46% 47% at 50% 42%, #000 42%, transparent 62%);
-  mask-image: radial-gradient(ellipse 46% 47% at 50% 42%, #000 42%, transparent 62%);
+  transform: translateX(-50%);
+  filter: brightness(0.42) contrast(1.28) saturate(0.9);
   animation: entryBossBreathe 8s ease-in-out infinite alternate; }
 @keyframes entryBossBreathe { from { filter: brightness(0.34) contrast(1.24) saturate(0.9); } to { filter: brightness(0.6) contrast(1.32) saturate(0.9); } }   /* slow loom breathe */
 .entry-cine-veil { inset: 0; background:
   radial-gradient(ellipse 42% 46% at 50% 38%, rgba(6,5,4,0.66), rgba(6,5,4,0.3) 58%, transparent 76%),
   radial-gradient(ellipse at 50% 34%, transparent 46%, rgba(120,18,26,0.4) 100%); }
-/* seat the veil UNDER the boss (loom recipe: without the dark veil he washes out over a lit plate) */
+/* veil stays UNDER the boss as scene grading (R20: no longer load-bearing - the blend hack is gone) */
 .entry-cine-veil { z-index: 1; }
 .entry-cine-boss { z-index: 2; }
 .entry-cine-frame, .entry-cine-cap { z-index: 3; }

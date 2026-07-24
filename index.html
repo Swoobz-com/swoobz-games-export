@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <!-- Critical door cover: guarantees the shoji loading screen paints OPAQUE from the very first
        frame (styles.css is render-blocking too, this is belt-and-suspenders so the entry can never
        flash before the doors cover it). Reduced-motion skips the doors entirely (loads to entry). -->
@@ -224,14 +224,14 @@
            coal-glass volume chip below unmutes + sets level (persisted mr_vid_vol). preload="metadata" is
            acceptable now (the entry IS the start surface) — the poster keeps first paint instant. -->
       <div class="entry-cine" id="entry-cine">
-        <video class="entry-cine-video" id="entry-cine-video" src="assets/intro.mp4?v=1" poster="assets/intro-poster.jpg"
+        <video class="entry-cine-video" id="entry-cine-video" src="assets/intro.mp4?v=10" poster="assets/intro-poster.jpg"
                preload="metadata" muted loop playsinline webkit-playsinline aria-hidden="true"></video>
         <div class="entry-cine-abyss"></div>
         <div class="entry-cine-core"></div>
         <div class="entry-cine-facades"></div>
         <div class="entry-cine-win entry-cine-win-l"></div>
         <div class="entry-cine-win entry-cine-win-r"></div>
-        <img class="entry-cine-boss" src="assets/trapcommander.webp?v=8" alt="">
+        <img class="entry-cine-boss" src="assets/trapcommander.webp?v=10" alt="">
         <div class="entry-cine-veil"></div>
         <div class="entry-cine-frame"></div>
         <div class="entry-cine-cap" id="entry-cine-cap">THE TRAP COMMANDER &middot; WAITS BELOW</div>
@@ -319,7 +319,7 @@
       <!-- beat 5: the boss loom (dark-bg PNG: screen blend + radial mask + dark veil under + brightness pulse) -->
       <div class="intro-darkveil" id="intro-darkveil"></div>
       <div class="intro-redveil" id="intro-redveil"></div>
-      <img class="intro-boss" id="intro-boss" src="assets/trapcommander.webp?v=8" alt="The Trap Commander looming">
+      <img class="intro-boss" id="intro-boss" src="assets/trapcommander.webp?v=10" alt="The Trap Commander looming">
       <!-- arcade typed dialogue (no lip-sync — the PNG is static, the text carries the words) -->
       <div class="intro-dlg" id="intro-dlg">
         <div class="intro-who" id="intro-who">??? &middot; he knows you are here</div>
@@ -333,7 +333,7 @@
        first-time cinematic (REPLACES the DOM intro above; that stays as fallback + reduced-motion path).
        preload="none" so the 8.5MB never taxes first paint — js/introv.js upgrades it to auto on confirm. ===== -->
   <div class="introv-overlay" id="introv-overlay" hidden>
-    <video class="introv-video" id="introv-video" src="assets/intro.mp4?v=1" poster="assets/intro-poster.jpg"
+    <video class="introv-video" id="introv-video" src="assets/intro.mp4?v=10" poster="assets/intro-poster.jpg"
            preload="none" playsinline webkit-playsinline></video>
     <button class="introv-skip" id="introv-skip" type="button">skip ›</button>
   </div>
@@ -410,14 +410,14 @@
     </div>
   </div>
 
-  <script src="js/rng.js?v=8"></script>
-  <script src="js/math.js?v=8"></script>
-  <script src="js/audio.js?v=8"></script>
-  <script src="js/roster.js?v=8"></script>
-  <script src="js/intro.js?v=8"></script>
-  <script src="js/introv.js?v=1"></script>
-  <script src="js/game.js?v=8"></script>
+  <script src="js/rng.js?v=10"></script>
+  <script src="js/math.js?v=10"></script>
+  <script src="js/audio.js?v=10"></script>
+  <script src="js/roster.js?v=10"></script>
+  <script src="js/intro.js?v=10"></script>
+  <script src="js/introv.js?v=10"></script>
+  <script src="js/game.js?v=10"></script>
   <!-- RG-C8 runtime — loaded AFTER game.js so window.MazeRGHost (lock flag + focus-trap bridge) exists. -->
-  <script src="js/rg.js?v=1"></script>
+  <script src="js/rg.js?v=10"></script>
 </body>
 </html>

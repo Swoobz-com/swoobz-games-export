@@ -14,7 +14,7 @@
   'use strict';
 
   var M = window.MazeMath, A = window.MazeAudio, R = window.MazeRng;
-  var BUILD = 'build 2026-07-16b';   // bump on ship — printed to console so a stale cache is obvious
+  var BUILD = 'build 2026-07-24-r20';   // bump on ship — printed to console so a stale cache is obvious
   // R6: re-versioned again — R5's click-grace still let a background click eat the intro AND set the
   // seen flag, so profiles bitten by it replay the finished intro exactly once more.
   // R16: re-versioned to intro4 — the finished VIDEO trailer replaces the DOM-beat intro as the
