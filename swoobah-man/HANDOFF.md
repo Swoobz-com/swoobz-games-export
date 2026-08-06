@@ -29,7 +29,7 @@ The d-pad sat behind five cards on a 915px viewport: you could watch the maze or
 never both. Shipped in `6cf472a` together with the mote fixes. See that commit message for
 the full verified numbers.
 
-Then `9ac0ff2` replaced the dead HAUL gauge with a **RUNG LADDER** and made the stage a
+Then `94787ae` replaced the dead HAUL gauge with a **RUNG LADDER** and made the stage a
 **full-bleed bezel** — both Tim's calls, made on the evidence above.
 
 > **Two numbers in this file were wrong for a long time; do not re-inherit them.**
