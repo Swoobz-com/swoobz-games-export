@@ -9,6 +9,60 @@ This game: `swoobah-man/`
 
 ---
 
+## SESSION 2 (2026-08-06) — READ THIS BLOCK FIRST
+
+**The build is now in git.** It was entirely untracked — a certified-exact money core with
+no version control at all. Baseline `1a66d66` is the verified pre-session state; work lands
+on branch `swoobah/mobile-p0-and-mote-discipline`.
+
+**§6.A ("screenshot first", blocking) is DONE, and it re-ranked the backlog as that section
+predicted it might.** Desktop was fine. **Mobile was broken**, in two ways no gate could
+see, because both gates are headless and neither has a viewport:
+
+| defect | Pixel 7 412×915 | iPhone 393×852 | now |
+|---|---|---|---|
+| d-pad below the CRT | 1028px | 1019px | **16px** |
+| horizontal overflow (BALANCE clipped off-screen) | +122px | +141px | **none** |
+
+The d-pad sat behind five cards on a 915px viewport: you could watch the maze or steer it,
+never both. Shipped in `6cf472a` together with the mote fixes. See that commit message for
+the full verified numbers.
+
+### New instruments (gitignored, reproduce any number here)
+- `_qa-shots.mjs <port> <outdir>` — device-truth captures. Real headless Chrome, real DPR 3,
+  **rAF alive**, a real round driven through the real loop. Emits PNGs + `metrics.json`.
+- `_qa-orch-motes.mjs` — airborne-mote census against the real rAF clock.
+- `_qa-orch-body.mjs` / `_qa-orch-targets.mjs` — computed mote body + gold identity; touch-target floor.
+- Frozen evidence: `shots-baseline-1a66d66/` (pre-session) and `shots-verify/` (post-fix).
+
+### Two tooling traps beyond the rAF one in §0
+1. **The Chrome extension's `resize_window` silently no-ops below ~1000px.** It returns
+   success and leaves the window at its old size, so the 412×915 check cannot be done that
+   way at all — you will screenshot a desktop layout and believe it is a phone.
+2. **puppeteer's `emulateMediaFeatures()` rejects `hover` and `pointer`.** The touch d-pad is
+   gated on `(hover:none) and (pointer:coarse)`, so without setting those two over **raw CDP**
+   (`Emulation.setEmulatedMedia`) the d-pad is `display:none` and your mobile shots look
+   exactly like a missing-controls defect that isn't there. `_qa-shots.mjs` does this correctly.
+
+### Gate-vs-md5 trap
+Do **not** verify "engine unchanged" by md5-ing the working tree against `git show <ref>:file`.
+This repo has CRLF working-tree files stored as LF, so that comparison reports four false
+"CHANGED" verdicts. Use `git diff --stat <ref> -- <paths>`, which normalises.
+
+### The current art verdict
+`docs/TASTE-REVIEW-2.md` — `taste-guardian`, **MIXED / REVISE_AND_RESUBMIT**, with a
+10-item **PROTECT list** (things a well-meaning agent will break: the cash-out plate is
+deliberately NOT tappable; the two-value cyan split is what makes the GATE win against its
+own maze). Read it before briefing anyone. It contains one arithmetic error, corrected in an
+orchestrator note at the top — **width, not height, binds the canvas scale.**
+
+> **Do not brief anyone with "remove the AI slop particles."** The motes fire 1:1 with a
+> state change and the settled frame has zero. Tim's ban is on *ambient decoration*. That
+> brief would delete a legitimate affordance. What was wrong was the body, the rate and the
+> flight path — all fixed in `6cf472a`.
+
+---
+
 ## 0. Run it in 10 seconds
 
 ```bash
@@ -66,9 +120,15 @@ idle auto-cash-out, the gauge, the motes, provably-fair commitment display.
 **Verified:** `node validate.mjs` → 28/28. `node rtp.mjs 2000000` → 1621 rungs all exactly
 96.000000%, all 11 strategies contain 0.96 in their own 95% CI.
 
-**NOT verified:** I never saw the final render. The browser tool went down mid-session and
-everything after the AUTOMAT conformance pass is proven only by the gates. **Screenshot
-before you trust the layout.**
+**~~NOT verified: I never saw the final render.~~** — resolved in session 2. The render has
+now been seen at 1440×900, 412×915 and 393×852, idle *and* mid-run, with rAF alive. Frozen
+evidence in `shots-baseline-1a66d66/` (before) and `shots-verify/` (after). Desktop was
+sound; mobile was broken and is fixed — see the session-2 block at the top.
+
+**Re-review trigger on taste-guardian:** resubmit with fresh 412×915 + 393×852 captures once
+the stage is a bezel. Findings 4, 5 and 6 get re-run against the new mobile scale, since they
+are partly a function of how small the canvas currently is. On PASS, route to
+`end-to-end-cohesion-reviewer`.
 
 ---
 
@@ -159,31 +219,67 @@ path is the single house-favoured truncation at settlement (fractional lamports)
 
 ## 6. What to do next — ranked
 
-### A. Screenshot first (blocking, 5 minutes)
-Nothing after the AUTOMAT pass has been seen. Open it at 1440×900 **and** 412×915. If the
-layout is wrong, the backlog below re-ranks.
+### A. ~~Screenshot first~~ — **DONE (session 2).** See the session-2 block at the top.
 
-### B. Close the art backlog (taste-guardian's outstanding items)
-1. **The mote body.** Currently a 7px border-radius circle with a feathered glow — the most
-   generic particle body there is, and it abandons the pixel register the instant it leaves
-   the CRT. Fly a **hard 2px gold square** instead: the CRT ejects a pixel into the
-   instrument, and the object crosses the composition seam *as itself*.
-2. **Mote rate-coalescing.** At ~6 dots/sec with 520 ms flights, 3-5 motes are airborne
-   *continuously* and the gauge kicks ~6×/sec. Event-juice becomes a particle fountain
-   purely as a function of event rate. Cap at one mote per ~300 ms window; one kick per
-   landing. (Tim's standing line: *"stop with the particle effects — that is AI slop for
-   iGaming."*)
+### B. Close the art backlog
+1. ~~**The mote body.**~~ **DONE** (`6cf472a`) — hard 2px gold square, integer coordinates,
+   pure translate, `#f0b542` byte-identical to canvas `PAL.orb`.
+2. ~~**Mote rate-coalescing.**~~ **DONE** (`6cf472a`) — one per 300ms, coalesced not queued;
+   measured max 2 airborne over 360 samples of real rAF, was 4-6. Also fixed a real bug found
+   in passing: `cancelMotes()` removed the elements but left their timers running, so dead
+   motes kicked the gauge for up to 520ms after the Warden landed.
 3. **The Warden prologue.** Highest storytelling value in the build. On the fatal eat, the
    dot itself flickers gold→blood for ~6 frames *on its tile*, THEN the eruption. It makes
    "it looked like every other dot, and it was decided before you moved" **shown** instead
-   of stated.
+   of stated. *(In progress at end of session 2 — check `git log` before restarting it.)*
 4. **Sprite authorship.** Five regular polygons with an identical visor rect is programmer
    placeholder. Give each a 2-frame cycle, spend the unused 4-colour allowance on a shade
    ramp, and author silhouettes that express behaviour and heading (the stalker hunts your
    trail — make it read low and long). Make the eaten state that hunter's own visor
    hurrying home.
-5. **Mobile:** d-pad currently sits below four cards. Move it directly under the stage via
-   CSS `order` (no markup change). Re-check topbar reflow at 412px.
+   - `taste-guardian` confirms, and adds: **the cyan sprite is the PLAYER, not a sixth
+     hunter** (proved on the dying frame, where cyan is the only sprite absent). The quintet
+     is grey/fog, magenta, mint-green, lavender, bone-white. **Mint-green and lavender are
+     off AUTOMAT's locked map** and the lavender trips the standing purple ban.
+   - It also rates this *after* the mobile proportion work: sprite work cannot rescue a game
+     that is still the smaller half of the phone.
+5. ~~**Mobile d-pad + topbar reflow.**~~ **DONE** (`6cf472a`). Both were far worse than
+   "polish" — see the session-2 block.
+
+### B′. New, from `docs/TASTE-REVIEW-2.md` — needs a Tim decision before building
+
+6. **The HAUL gauge is dead across the entire played range.** It is linear to 5000×, so
+   `0.00x → 1.33x` moves the needle four or five degrees, and a 5× run — already a good run —
+   moves it ten degrees out of ~200. The second-largest object in the product does not
+   visibly respond to the only thing the player is doing. `taste-guardian` rates this its
+   loudest AI-slop finding, above the motes, and names the speedometer-arc-with-tick-marks as
+   the "a general-purpose AI made this" tell. **Two materially different fixes — Tim's call:**
+   - (a) **log scale**, so 1×-10× owns the first half of the arc and the needle climbs on
+     every single dot; or
+   - (b) **delete the gauge** for something native to this game rather than to dashboards —
+     e.g. a rung ladder showing the multipliers just passed and the few ahead, which is what
+     the ladder mechanic actually *is*.
+7. **Stage-as-bezel instead of stage-as-card**, and give the phone to the game. The stage is
+   currently the same material as the HAUL card — same radius, border, fill — so the CRT is
+   not set into anything, it is just the first card in a stack. Making it a full-bleed bezel
+   (darker than the page, inset rather than raised) is joinery; a card is not. On mobile this
+   also buys a bigger maze — **but only on Pixel-7-class widths**: WIDTH binds the integer
+   scale, and full-bleed takes 412px from scale 4 → **5** (a 25% larger maze at the same
+   crispness) while the 393px iPhone still floors to 4. Re-derived arithmetic is in the
+   orchestrator note at the top of `docs/TASTE-REVIEW-2.md`.
+8. **The double scoreboard.** The CRT prints `SCORE 000150` in the 8px pixel font; the chassis
+   prints `DOTS 15` in Geist Mono, 200px away. Same state, two registers, neither trusting the
+   other. Kill one — the CRT keeps `SCORE`, arcade score belongs in the arcade register.
+9. **The dead black band** at the bottom of the CRT (~44px), where the arcade convention puts
+   lives / fruit / rung state. Currently dead bezel.
+10. **`user-scalable=no`** in the viewport meta (`index.html:5`) blocks pinch-zoom — WCAG 1.4.4.
+11. **Two chassis rules sit on the canvas side of the danger split:** `.hist span.l` and `.risk`
+    use `rgba(255,93,93,…)` — that is the canvas `#ff5d5d`, not the chassis `#e5484d`.
+    HANDOFF §8 blesses the split; these two just leak the wrong way.
+12. **Touch devices ≥901px** (iPad landscape, touch laptops) still get the d-pad below
+    everything: the `display:contents` reorder is gated at ≤900 to preserve the two-column
+    shell. Pre-existing, not a regression. Needs a decision — stack the tablet, or a sticky
+    bottom-anchored pad.
 
 ### C. Then the game itself
 - The **Power Orb** decision Tim hasn't answered: volatility band (hot: +4%/dot, bust
@@ -234,7 +330,8 @@ the repo.
 |---|---|
 | `docs/00-framework-audit.md` *(repo root `docs/`)* | Framework audit — why Swoobz Originals, and the no-RGS finding |
 | `swoobah-man/docs/FRESH-PLAYER.md` | jesse: **FAIL** → 5 reds applied |
-| `swoobah-man/docs/TASTE-REVIEW.md` | taste-guardian: **MIXED**, REVISE_AND_RESUBMIT |
+| `swoobah-man/docs/TASTE-REVIEW.md` | taste-guardian: **MIXED**, REVISE_AND_RESUBMIT (session 1) |
+| `swoobah-man/docs/TASTE-REVIEW-2.md` | taste-guardian: **MIXED**, REVISE_AND_RESUBMIT (session 2, on real screenshots) — **+ the 10-item PROTECT list** |
 | `swoobah-man/docs/PALETTE.md` | 60 measured contrast ratios; violet maze vetoed at 2.79:1 |
 | `swoobah-man/docs/BRAND-AUDIT.md` | **FAIL**-mechanical → applied |
 | `swoobah-man/docs/UI-SPEC.md` | 27 ranked layout rows + a C1-C9 companion table |
