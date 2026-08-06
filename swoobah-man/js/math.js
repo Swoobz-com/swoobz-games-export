@@ -1,0 +1,252 @@
+/* Swoobah Man — MONEY ENGINE (Domain A). Pure, no DOM. window.SwoobahMath
+ *
+ * ── The one load-bearing idea ────────────────────────────────────────────────
+ * Every dot you eat is a rung. The published paytable is a table of INTEGER
+ * multipliers in basis points, M[0..N]. The survival probability is then
+ * DERIVED from the paytable, not the other way round:
+ *
+ *     P(survive n dots) = P_n = M[0] / M[n]           (exact rational)
+ *     p_n = P_n / P_{n-1} = M[n-1] / M[n]             (exact rational)
+ *
+ * With M[0] = TARGET_RTP_BPS = 9600, that gives, at EVERY rung:
+ *
+ *     RTP(n) = P_n · M[n] = (9600 / M[n]) · M[n] = 9600 bps = 96.0000%
+ *
+ * — an integer identity, exactly true for every n, for ANY increasing integer
+ * sequence M. No division, no rounding, nothing to floor. So:
+ *
+ *   • worst-case RTP = best-case RTP = 96.000000%, by construction;
+ *   • cash-out value is a martingale (p_{n+1}·M[n+1] = M[n] identically), so by
+ *     optional stopping EVERY stopping rule — deterministic, randomised,
+ *     adaptive, bot — returns exactly 0.96. There is no +EV button.
+ *
+ * This is deliberately NOT assay's `T(L) = floor(R · Sden / Snum)`. A floored
+ * ladder is correct for a FORCED-COMPLETION game (assayMath.ts:32-51), but this
+ * game is cash-out-anytime: a floor there leaves a per-rung deficit that varies
+ * by rung, which makes realized RTP weakly strategy-dependent. Deriving the
+ * probabilities from integer multipliers removes the floor from the ladder
+ * entirely. The ONLY rounding left in the whole money path is the single
+ * house-favoured truncation at settlement (fractional lamports).
+ *
+ * ── Domain A rules (mirrored from vaultMath.ts / assayMath.ts) ──────────────
+ *   • NO IEEE-754 floats anywhere in the payout or resolution path. BigInt.
+ *   • Floor-toward-zero (house-favoured) at settlement, documented at the call.
+ *   • Fail-closed on out-of-range input.
+ *   • Load-time self-check throws on drift.
+ */
+(function (root) {
+  'use strict';
+
+  var ONE_X_BPS = 10000n;                 // 1.00x
+  var TARGET_RTP_BPS = 9600n;             // 96.00% — M[0], and the RTP identity
+  var MAX_WIN_BPS = 50000000n;            // 5000.00x hard cap (auto-cash)
+  var LAMPORTS_PER_UNIT = 1000000n;       // 6-decimal, same as the Originals
+
+  /* Volatility profiles. `kn/kd` is the per-dot step as an exact rational.
+   * EVERY profile returns exactly 96.00% — the step only reshapes variance,
+   * never the edge. (Same principle as assay's depth tiers and Maze Runner's
+   * difficulty ramp: density sets volatility, never RTP.) */
+  var PROFILES = {
+    low:     { id: 'low',     label: 'STEADY',  kn: 101n, kd: 100n },  // +1%  / dot
+    medium:  { id: 'medium',  label: 'STANDARD', kn: 51n, kd: 50n  },  // +2%  / dot  ← ship
+    high:    { id: 'high',    label: 'STEEP',    kn: 26n, kd: 25n  },  // +4%  / dot
+    extreme: { id: 'extreme', label: 'SHEER',   kn: 27n, kd: 25n  },  // +8%  / dot
+  };
+  var PROFILE_ORDER = ['low', 'medium', 'high', 'extreme'];
+  var DEFAULT_PROFILE = 'medium';
+
+  /**
+   * Build the integer multiplier ladder for a profile.
+   * M[0] = 9600; M[n] = round(M[n-1] * kn / kd); stop at the first rung that
+   * would exceed the cap and CLAMP that rung to exactly MAX_WIN_BPS.
+   *
+   * Clamping the final rung DOWN makes the last step EASIER (p_N = M[N-1]/M[N]
+   * is larger than the uniform step), which is the spec's cap rule. It is NOT
+   * `min(M, cap)` clipping applied at payout time — that would make realized
+   * RTP strategy-dependent and is nowhere in this file.
+   */
+  /* SEED RUNG. M[1] is pinned to 1.01x rather than following the uniform step,
+   * for two reasons the spec asks for at once:
+   *   • p_1 = 9600/10100 = 0.9505 ≤ 0.95, so the VERY FIRST dot already pays a
+   *     profit (a uniform +2% start would leave you underwater until dot 3);
+   *   • it puts a real ~4.95% chance of dying on dot one — the "some rounds
+   *     were never winnable" bite, visible immediately.
+   * A rung with a locally different p_n is explicitly permitted: it is folded
+   * into P, not bolted on, so the RTP identity is untouched. */
+  var SEED_RUNG_BPS = 10100n;
+
+  function buildLadder(profile) {
+    var p = PROFILES[profile];
+    if (!p) throw new Error('swoobah: unknown volatility profile ' + String(profile));
+    var M = [TARGET_RTP_BPS, SEED_RUNG_BPS];
+    for (;;) {
+      var prev = M[M.length - 1];
+      // round-half-up; direction is irrelevant to RTP (the identity holds for
+      // any increasing integer sequence) — it just makes a tidier paytable.
+      var next = (prev * p.kn + p.kd / 2n) / p.kd;
+      if (next <= prev) next = prev + 1n;            // fail-closed: must increase
+      if (next >= MAX_WIN_BPS) { M.push(MAX_WIN_BPS); break; }
+      M.push(next);
+    }
+    return M;
+  }
+
+  var LADDERS = {};
+  for (var i = 0; i < PROFILE_ORDER.length; i++) {
+    LADDERS[PROFILE_ORDER[i]] = buildLadder(PROFILE_ORDER[i]);
+  }
+
+  /** Multiplier in bps after `n` dots. Fail-closed above the cap rung. */
+  function multiplierBps(n, profile) {
+    var M = LADDERS[profile || DEFAULT_PROFILE];
+    if (!M) throw new Error('swoobah: unknown profile');
+    if (!Number.isInteger(n) || n < 0) throw new Error('swoobah: dot count must be a non-negative integer');
+    return n >= M.length ? M[M.length - 1] : M[n];
+  }
+
+  /** Rungs in this profile (the dot count that reaches the 5000x cap). */
+  function capRung(profile) { return LADDERS[profile || DEFAULT_PROFILE].length - 1; }
+
+  /**
+   * Survival probability of reaching n dots, as the EXACT rational
+   * { num: M[0], den: M[n] }. Never evaluated as a float in the money path.
+   */
+  function survivalRational(n, profile) {
+    return { num: TARGET_RTP_BPS, den: multiplierBps(n, profile) };
+  }
+
+  /** Per-dot survival for the n-th dot (1-based), exact: M[n-1] / M[n]. */
+  function stepRational(n, profile) {
+    if (n < 1) throw new Error('swoobah: dot index is 1-based');
+    return { num: multiplierBps(n - 1, profile), den: multiplierBps(n, profile) };
+  }
+
+  /**
+   * Resolve a round from a uniform draw. `uNum / U_DEN` is the draw as an exact
+   * integer fraction (never a float — §4.3). Returns how many dots the player
+   * SURVIVES; the dot at `survived + 1` is the one carrying the Warden.
+   *
+   *   survive n  ⟺  u < P_n  ⟺  uNum · M[n] < M[0] · U_DEN
+   *
+   * Pure integer comparison against the certified table. Monotone in n, so a
+   * binary search is exact.
+   */
+  var U_DEN = 4294967296n;                // 2^32
+
+  function resolveSurvived(uNum, profile) {
+    if (typeof uNum !== 'bigint' || uNum < 0n || uNum >= U_DEN) {
+      throw new Error('swoobah: draw out of band [0, 2^32)');
+    }
+    var M = LADDERS[profile || DEFAULT_PROFILE];
+    var lo = 0, hi = M.length - 1, best = 0;
+    var rhs = TARGET_RTP_BPS * U_DEN;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (uNum * M[mid] < rhs) { best = mid; lo = mid + 1; }
+      else { hi = mid - 1; }
+    }
+    return best;
+  }
+
+  /**
+   * Settlement. The ONE house-favoured truncation in the whole money path:
+   * fractional lamports belong to the house. Everything upstream is exact.
+   */
+  function settleLamports(wagerLamports, mulBps) {
+    if (typeof wagerLamports !== 'bigint' || wagerLamports < 0n) throw new Error('swoobah: bad wager');
+    if (typeof mulBps !== 'bigint' || mulBps < 0n) throw new Error('swoobah: bad multiplier');
+    return (wagerLamports * mulBps) / ONE_X_BPS;      // floor toward zero
+  }
+
+  // ── Display ───────────────────────────────────────────────────────────────
+  function formatMultiplier(bps) {
+    if (bps < 0n) return '0.00x';
+    var whole = bps / ONE_X_BPS;
+    var hundredths = (bps % ONE_X_BPS) / 100n;
+    return whole.toString() + '.' + hundredths.toString().padStart(2, '0') + 'x';
+  }
+  function formatUsd(lamports) {
+    var neg = lamports < 0n, abs = neg ? -lamports : lamports;
+    var whole = abs / LAMPORTS_PER_UNIT;
+    var cents = ((abs % LAMPORTS_PER_UNIT) / 10000n).toString().padStart(2, '0');
+    return (neg ? '-' : '') + whole.toString() + '.' + cents;
+  }
+
+  /** Milestone pips for the meter — fixed display scale, log-spaced. */
+  var MILESTONES_BPS = [20000n, 50000n, 100000n, 500000n, 5000000n, 50000000n];
+  var MILESTONE_LABELS = ['2x', '5x', '10x', '50x', '500x', '5000x'];
+
+  /**
+   * THE single projection function. The gauge fill, the needle, the pip
+   * highlight, the in-maze gate charge and the audio tick ALL call this and
+   * nothing computes its own position — the lesson Pulse paid for when its
+   * SVG pips drifted from the live curve (pulseCurveCanvas.milestonePips.ts:6).
+   * Log scale, because 1.00x → 5000.00x is hopeless linearly.
+   * DISPLAY ONLY — never touches a payout.
+   */
+  function meterFrac(mulBps) {
+    var x = Number(mulBps) / 10000;
+    if (x <= 1) return 0;
+    if (x >= 5000) return 1;
+    /* PIECEWISE log. A single log(1..5000) crams 1x-10x — where virtually every
+     * round actually lives — into the first 27% of the arc, so the needle
+     * barely moves during normal play. Give 1x-10x the first HALF of the dial
+     * and 10x-5000x the second half: the instrument reads where the player is,
+     * and the tail still fits. */
+    if (x <= 10) return 0.5 * (Math.log(x) / Math.log(10));
+    return 0.5 + 0.5 * (Math.log(x / 10) / Math.log(500));
+  }
+
+  // ── Load-time drift gate (mirrors assayMath / vaultMath discipline) ───────
+  function selfCheck() {
+    for (var pi = 0; pi < PROFILE_ORDER.length; pi++) {
+      var id = PROFILE_ORDER[pi];
+      var M = LADDERS[id];
+      if (M[0] !== TARGET_RTP_BPS) throw new Error('swoobah: ' + id + ' M[0] != 9600');
+      if (M[M.length - 1] !== MAX_WIN_BPS) throw new Error('swoobah: ' + id + ' does not end at the 5000x cap');
+      for (var n = 1; n < M.length; n++) {
+        // strictly increasing ⇒ every step probability is < 1 (real risk)
+        if (M[n] <= M[n - 1]) throw new Error('swoobah: ' + id + ' ladder not strictly increasing at ' + n);
+        // THE RTP IDENTITY, checked in exact integers at every single rung:
+        //   P_n · M[n] == 9600  ⟺  (M[0]/M[n]) · M[n] == M[0]
+        var S = survivalRational(n, id);
+        if (S.num * M[n] !== TARGET_RTP_BPS * S.den) {
+          throw new Error('swoobah: RTP identity broken at ' + id + ' rung ' + n);
+        }
+        // martingale: p_n · M[n] == M[n-1]
+        var st = stepRational(n, id);
+        if (st.num * M[n] !== M[n - 1] * st.den) {
+          throw new Error('swoobah: martingale broken at ' + id + ' rung ' + n);
+        }
+      }
+      // cap identity: P_N == R / C
+      var PN = survivalRational(M.length - 1, id);
+      if (PN.num * MAX_WIN_BPS !== TARGET_RTP_BPS * PN.den) {
+        throw new Error('swoobah: cap identity broken for ' + id);
+      }
+    }
+    // settlement spot check: 10.00 wager x 1.9584x = 19.58 (floored)
+    var pay = settleLamports(10000000n, 19584n);
+    if (pay !== 19584000n) throw new Error('swoobah: settle drift, got ' + pay);
+    // resolution boundary: u = 0 must survive every rung; u just under 1 busts at 0
+    if (resolveSurvived(0n, DEFAULT_PROFILE) !== capRung(DEFAULT_PROFILE)) {
+      throw new Error('swoobah: u=0 must ride to the cap');
+    }
+    if (resolveSurvived(U_DEN - 1n, DEFAULT_PROFILE) !== 0) {
+      throw new Error('swoobah: u→1 must bust on the first dot');
+    }
+  }
+  selfCheck();
+
+  root.SwoobahMath = {
+    ONE_X_BPS: ONE_X_BPS, TARGET_RTP_BPS: TARGET_RTP_BPS, MAX_WIN_BPS: MAX_WIN_BPS,
+    LAMPORTS_PER_UNIT: LAMPORTS_PER_UNIT, U_DEN: U_DEN,
+    PROFILES: PROFILES, PROFILE_ORDER: PROFILE_ORDER, DEFAULT_PROFILE: DEFAULT_PROFILE,
+    LADDERS: LADDERS, multiplierBps: multiplierBps, capRung: capRung,
+    survivalRational: survivalRational, stepRational: stepRational,
+    resolveSurvived: resolveSurvived, settleLamports: settleLamports,
+    formatMultiplier: formatMultiplier, formatUsd: formatUsd,
+    MILESTONES_BPS: MILESTONES_BPS, MILESTONE_LABELS: MILESTONE_LABELS,
+    meterFrac: meterFrac, selfCheck: selfCheck,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

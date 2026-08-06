@@ -1,0 +1,388 @@
+/* Swoobah Man — SWOOBZ ORIGINALS CHASSIS.
+ *
+ * Material grammar conformed to AUTOMAT (`originals/vending/`), which Tim named
+ * as the reference. Every panel and every key shares ONE plaque material so the
+ * UI reads as part of the machine, not a web page
+ * (`VendingExperience.tsx:36`). Keys are physical caps: lit along the top edge,
+ * shadowed at the base (`:319-331`).
+ *
+ * Split composition, deliberately: the pixel CRT is the GAME, the instrument
+ * chrome is the CABINET. Same split Abyss and Vault use.
+ */
+
+/* TOKENS — conformed to the shipped Swoobz registry, quoted from
+ * `originals/vending/VendingExperience.tsx:34-56` (the AUTOMAT `T` object) and
+ * `AUTOMAT-DOODLE-SKIN-SPEC.md:33` ("`#00F0FF` registry volt — pulse/vault/
+ * oo_fisher already ship on it") and :38 ("Gold family `#f0b542` UNCHANGED —
+ * shared token with assay/Abyss"). */
+:root {
+  /* bed + plaque */
+  --room: #07090d;
+  --plaque: #14171d;             /* THE panel + key material         */
+  --ink: rgba(13, 15, 21, 0.95); /* structure ink / every border     */
+  --key-top: #282d37;
+  --key-bottom: #1d2129;
+  --card-bg: rgba(16, 20, 27, 0.86);
+  --card-edge: rgba(122, 134, 152, 0.22);
+  --hairline: rgba(255, 255, 255, 0.07);
+  /* text ladder */
+  --text: #e8ecf1;
+  --dim: #9aa3b2;
+  --dim-lift: #b7c1d0;           /* WCAG-safe for <=13px labels      */
+  --faint: #5c6675;
+  /* rule of three */
+  --player: #00f0ff;             /* registry volt = you / selection   */
+  --player-dim: rgba(0, 240, 255, 0.14);
+  --value: #f0b542;              /* gold = money                      */
+  --value-dim: rgba(240, 181, 66, 0.14);
+  /* AUTOMAT #e5484d vs Assay #ff5d5d: they legitimately differ. The CHASSIS
+     runs AUTOMAT's; the CANVAS keeps #ff5d5d in PAL.danger because an 8px
+     pixel-font banner needs the brighter rung (6.98:1 vs 6.06:1 on the
+     void). Only the GOLD family is required to be byte-identical across
+     the two surfaces. */
+  --danger: #e5484d;
+
+  --key: linear-gradient(180deg, var(--key-top) 0%, var(--key-bottom) 100%);
+  --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+  /* Flat plaque, per AUTOMAT: one material for every panel. A bespoke
+     per-card gradient is how a chassis stops reading as one machine. */
+  --card: var(--card-bg);
+  --plate: linear-gradient(100deg, #0b0e14, var(--plaque) 55%, #0b0e14);
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --body: "Geist", system-ui, -apple-system, sans-serif;
+  --r: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(1000px 560px at 50% -12%, #101520 0%, transparent 68%),
+    var(--room);
+  color: var(--text);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 16px 32px;
+  gap: 16px;
+}
+
+/* Numbers are ALWAYS mono; prose is Geist Sans. */
+.wordmark, .rtp-badge, .balance .v, .hero .mult, .hero .cash .v,
+.wager-amt, .chip, .step, .cta, .hist span, .fair, .ghost, .sub b, .dpad button {
+  font-family: var(--mono);
+}
+
+/* ── top plate ───────────────────────────────────────────────────────────── */
+.topbar {
+  width: 100%;
+  max-width: 1080px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  background: var(--plate);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.wordmark { font-size: 14px; letter-spacing: 0.18em; font-weight: 600; }
+.wordmark span { color: var(--player); margin-left: 0.35em; }   /* cyan job 1: the marquee */
+
+.rtp-badge {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--dim-lift);
+  border: 1px solid var(--card-edge);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.rtp-badge b { color: var(--text); font-weight: 500; }
+
+.topbar .spacer { margin-left: auto; }
+
+.balance { text-align: right; line-height: 1.25; }
+.balance .k { font-size: 9px; letter-spacing: 0.16em; color: var(--dim); font-family: var(--mono); }
+.balance .v { font-size: 17px; color: var(--value); font-variant-numeric: tabular-nums; }
+
+/* ── layout ──────────────────────────────────────────────────────────────── */
+.shell {
+  width: 100%;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 900px) { .shell { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── the CRT ─────────────────────────────────────────────────────────────── */
+#stage {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  touch-action: none;
+}
+
+/* cyan job 2: the glass interior light. ONE bloom, not two — a violet phosphor
+   under a cyan halo was both the banned violet+cyan pair and plain haze. Now a
+   single tight holo-teal spill that matches the maze ink it comes from. */
+#screen {
+  display: block;
+  image-rendering: pixelated;
+  background: #000;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    0 0 40px -14px rgba(18, 104, 115, 0.75);
+}
+
+/* ── plaque cards ────────────────────────────────────────────────────────── */
+.col { display: flex; flex-direction: column; gap: 12px; }
+
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r);
+  padding: 14px;
+  /* bolted-plaque bevel — AUTOMAT-DOODLE-SKIN-SPEC.md:114 */
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.05),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+
+/* HAUL gauge — recessed instrument well */
+.gauge-well {
+  position: relative;
+  border-radius: 10px;
+  padding: 8px 6px 4px;
+  background: linear-gradient(180deg, #0a0d13, #05070b);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+}
+.gauge-well svg { display: block; width: 100%; height: auto; }
+
+/* THE MONEY QUESTION: the multiplier is a RATIO and reads neutral; the cash
+   value is MONEY and is the only gold numeral here. A first-timer should never
+   have to work out which of the two is theirs. */
+.hero {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.hero .mult {
+  font-size: 34px; line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.hero .mult.idle { color: var(--faint); }
+.hero .cash { text-align: right; line-height: 1.3; }
+.hero .cash .k { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--dim); }
+.hero .cash .v { font-size: 20px; color: var(--value); font-variant-numeric: tabular-nums; }
+
+.sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--body);
+  font-size: 10px;
+  color: var(--dim-lift);
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--hairline);
+}
+.sub b { color: var(--text); font-weight: 500; }
+
+/* ── keys: physical caps (VendingExperience.tsx:319-331) ─────────────────── */
+.step, .chip, .ghost, .dpad button {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--key);
+  border: 1.5px solid var(--ink);
+  border-radius: 9px;
+  box-shadow: var(--key-shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 44px;
+  transition: filter 110ms ease;
+}
+.step:hover, .chip:hover, .ghost:hover, .dpad button:hover { filter: brightness(1.14); }
+.step:active, .chip:active, .dpad button:active { filter: brightness(0.9); }
+.step:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.wager-row { display: flex; align-items: center; gap: 8px; }
+.step { width: 44px; min-width: 44px; flex: none; font-size: 17px; line-height: 1; }
+.wager-amt {
+  flex: 1; text-align: center;
+  font-size: 26px; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.chips { display: flex; gap: 6px; margin-top: 10px; }
+.chip { flex: 1; font-size: 12px; padding: 0 8px; background: rgba(255, 255, 255, 0.04); border-color: var(--card-edge); }
+/* cyan job 3: the SELECTED chip. Border + dim tint + cyan label. */
+.chip[aria-pressed="true"] {
+  color: var(--player);
+  border-color: var(--player);
+  background: var(--player-dim);
+}
+.chip:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.profiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.profiles .chip { flex: none; padding: 7px 4px; line-height: 1.25; }
+.profiles .chip small { display: block; color: var(--dim); font-size: 9px; margin-top: 3px; }
+.profiles .chip[aria-pressed="true"] small { color: var(--player); opacity: 0.75; }
+
+/* cyan job 4: the ONE commit key. Border + dim fill + cyan label — the AUTOMAT
+   VEND CTA treatment, not a full accent slab. Nothing else on the panel carries
+   a cyan border, so it still reads as the single dominant control. */
+.cta {
+  width: 100%;
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--player);
+  background: var(--player-dim);
+  border: 1.5px solid var(--player);
+  border-radius: 9px;
+  padding: 0 12px;
+  min-height: 52px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: var(--key-shadow);
+  transition: filter 110ms ease;
+}
+.cta:hover { filter: brightness(1.18); }
+.cta:active { filter: brightness(0.92); }
+.cta:disabled {
+  color: var(--faint); border-color: var(--card-edge);
+  background: var(--key); opacity: 0.55; cursor: not-allowed;
+}
+/* while a run is live the CTA is not a control — it is a standing instruction. */
+.cta.gate { color: var(--value); border-color: var(--value); background: var(--value-dim); }
+.cta.gate:focus-visible { outline-color: var(--value); }
+
+button:focus-visible, .chip:focus-visible { outline: 2px solid var(--player); outline-offset: 2px; }
+
+/* ── history ─────────────────────────────────────────────────────────────── */
+.hist { display: flex; gap: 5px; flex-wrap: wrap; }
+.hist span {
+  font-size: 11px; padding: 4px 8px; border-radius: 7px;
+  border: 1px solid var(--card-edge);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--dim-lift);
+  font-variant-numeric: tabular-nums;
+}
+.hist span.w { color: var(--value); border-color: var(--value); background: var(--value-dim); }
+.hist span.l { color: var(--danger); border-color: rgba(255, 93, 93, 0.3); }
+.hist .none { color: var(--dim); border: none; background: none; padding-left: 0; font-family: var(--body); }
+
+/* recessed readout window */
+.fair {
+  font-family: var(--mono);
+  font-size: 9px; color: var(--dim); line-height: 1.65;
+  word-break: break-all;
+  background: linear-gradient(180deg, #06080d, #03050a);
+  border-radius: 8px; padding: 9px 10px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+.fair b { color: var(--dim); font-weight: 500; }
+
+/* ── flying motes: dot → gauge ───────────────────────────────────────────── */
+.mote {
+  position: fixed;
+  width: 7px; height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--value);
+  box-shadow: 0 0 8px 1px rgba(240, 181, 66, 0.8);
+  pointer-events: none;
+  z-index: 40;
+  /* RG-C5: fixed duration + fixed easing. A mote taking you 1.01x -> 1.03x is
+     identical to one taking you 400x -> 408x. Only the number differs. */
+  transition: transform 520ms cubic-bezier(0.34, 0.28, 0.2, 1), opacity 520ms ease-in;
+}
+
+@keyframes gaugeKick { 0% { transform: scale(1); } 38% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.gauge-well.kick { animation: gaugeKick 260ms ease-out; }
+
+/* ── touch d-pad ─────────────────────────────────────────────────────────── */
+.dpad { display: none; flex-direction: column; align-items: center; gap: 6px; }
+.dpad .row { display: flex; gap: 6px; }
+.dpad button { width: 58px; font-size: 14px; }
+@media (hover: none) and (pointer: coarse) { .dpad { display: flex; } }
+
+.ghost { font-size: 10px; letter-spacing: 0.1em; padding: 0 10px; min-height: 32px; color: var(--dim-lift); }
+
+/* ── footer ──────────────────────────────────────────────────────────────── */
+.legend {
+  width: 100%; max-width: 1080px;
+  font-family: var(--body);
+  font-size: 11px; line-height: 1.7;
+  color: var(--dim);
+}
+.legend p { margin: 0 0 7px; }
+.legend b { color: var(--text); font-weight: 500; }
+.legend .warn { color: var(--dim); }
+.legend code {
+  font-family: var(--mono); font-size: 10px; color: var(--dim);
+  background: var(--plaque); border: 1px solid var(--card-edge);
+  border-radius: 4px; padding: 1px 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mote { transition-duration: 200ms; }
+  .gauge-well.kick { animation: none; }
+  #screen { box-shadow: 0 0 0 1.5px var(--ink); }
+  * { transition-duration: 0.01ms !important; }
+}
+
+/* The risk statement sits WITH the bet, not in 10px footer text. A player must
+   not be able to wager without the downside on the same surface as the button. */
+.risk {
+  font-family: var(--body);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--dim-lift);
+  margin: 14px 0 0;
+  padding: 9px 10px;
+  border-left: 2px solid var(--danger);
+  background: rgba(255, 93, 93, 0.06);
+  border-radius: 0 7px 7px 0;
+}
+
+/* The commit key is bare in the column, not inside a card — AUTOMAT's own
+   arrangement. It gets the accent halo the shipped VEND key carries. */
+.commit { display: flex; flex-direction: column; }
+.commit .cta { margin-top: 0; box-shadow: var(--key-shadow), 0 0 18px -4px var(--player-dim); }
+.commit .cta.gate { box-shadow: var(--key-shadow), 0 0 18px -4px var(--value-dim); }
+.commit .sub { border-top: none; padding-top: 8px; margin-top: 2px; justify-content: center; }
