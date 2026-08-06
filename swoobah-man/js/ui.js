@@ -20,7 +20,15 @@
 
   // ── module-const timings (mirrors AssayExperience's COIN_FLY/TALLY set) ──
   var MOTE_FLY_MS = 520;
-  var MOTE_STAGGER_MS = 55;
+  /* RATE-COALESCING WINDOW. At ~6 dots/sec against a 520ms flight the old
+   * one-mote-per-dot rule (plus a 55ms stagger QUEUE) kept 3-5 motes airborne
+   * continuously and kicked the gauge ~6x/sec: event-juice turned into a
+   * particle fountain purely as a function of event rate. One mote per window,
+   * COALESCED — the extra eats inside the window are dropped, never queued,
+   * because a backlog that drains after the eating stops is still a fountain.
+   * Ceiling is now 2 airborne (520 / 300), and the gauge kick can no longer
+   * overlap itself (300 > GAUGE_KICK_MS). */
+  var MOTE_MIN_GAP_MS = 300;
   var GAUGE_KICK_MS = 260;
 
   // gauge geometry
@@ -28,9 +36,13 @@
 
   var el = {};
   var state = null;
-  var pendingMotes = [];
-  var liveMotes = [];
+  var liveMotes = [];          // { el, timer } — the timer IS the landing
+  var lastLaunchAt = -1e9;
   var kickTimer = null;
+
+  function nowMs() {
+    return (root.performance && root.performance.now) ? root.performance.now() : Date.now();
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -94,37 +106,43 @@
   }
 
   /**
-   * Launch a mote from a screen point into the gauge. Staggered so a burst of
-   * dots reads dot-by-dot instead of as a blur (Abyss's COIN_STAGGER_MS).
+   * Launch a mote from a screen point into the gauge — at most one per
+   * MOTE_MIN_GAP_MS. Takes a POSITION and nothing else: no rung, no value, no
+   * streak (RG-C5), so eat #2 and eat #400 fly identically.
    */
   function flyMote(fromX, fromY) {
-    var i = pendingMotes.length;
-    var id = window.setTimeout(function () {
-      pendingMotes = pendingMotes.filter(function (t) { return t !== id; });
-      launch(fromX, fromY);
-    }, i * MOTE_STAGGER_MS);
-    pendingMotes.push(id);
+    var t = nowMs();
+    if (t - lastLaunchAt < MOTE_MIN_GAP_MS) return;   // coalesced away, not queued
+    lastLaunchAt = t;
+    launch(fromX, fromY);
   }
 
   function launch(fromX, fromY) {
     var well = el.well.getBoundingClientRect();
-    var to = { x: well.left + well.width / 2, y: well.top + well.height * 0.72 };
+    /* Integer coordinates end to end. A 2px square parked on a half-pixel is
+     * resampled into a soft 3x3 smudge, which is the exact blur the hard-pixel
+     * body exists to avoid. */
+    var toX = Math.round(well.left + well.width / 2);
+    var toY = Math.round(well.top + well.height * 0.72);
+    var x0 = Math.round(fromX), y0 = Math.round(fromY);
     var m = document.createElement('div');
     m.className = 'mote';
-    m.style.left = fromX + 'px';
-    m.style.top = fromY + 'px';
-    m.style.transform = 'translate(0,0) scale(1)';
+    m.style.left = x0 + 'px';
+    m.style.top = y0 + 'px';
+    m.style.transform = 'translate(0,0)';
     document.body.appendChild(m);
-    liveMotes.push(m);
     // force layout so the transition runs from the start point
     void m.offsetWidth;
-    m.style.transform = 'translate(' + (to.x - fromX) + 'px,' + (to.y - fromY) + 'px) scale(0.55)';
+    // Pure translate: a pixel travels, it does not shrink on the way.
+    m.style.transform = 'translate(' + (toX - x0) + 'px,' + (toY - y0) + 'px)';
     m.style.opacity = '0.15';
-    window.setTimeout(function () {
+    var rec = { el: m, timer: 0 };
+    rec.timer = window.setTimeout(function () {
       m.remove();
-      liveMotes = liveMotes.filter(function (x) { return x !== m; });
-      kickGauge();
+      liveMotes = liveMotes.filter(function (x) { return x !== rec; });
+      kickGauge();                                    // ONE kick, per landing
     }, MOTE_FLY_MS);
+    liveMotes.push(rec);
   }
 
   function kickGauge() {
@@ -136,15 +154,18 @@
   }
 
   /**
-   * THE BUST CANCEL. The instant the Warden lands, kill every pending launch AND
-   * every airborne mote, so nothing arrives in the gauge after you died. Abyss
+   * THE BUST CANCEL. The instant the Warden lands, kill every airborne mote AND
+   * its landing timer, so nothing arrives in the gauge after you died. Abyss
    * shipped this bug and fixed it twice (AssayGridCanvas.tsx:811, .tsx:786).
+   * The old version removed the ELEMENTS but left their timers running, so up
+   * to 520ms of dead motes still kicked the gauge on a corpse — the same bug,
+   * one layer down.
    */
   function cancelMotes() {
-    pendingMotes.forEach(function (t) { window.clearTimeout(t); });
-    pendingMotes = [];
-    liveMotes.forEach(function (m) { m.remove(); });
+    liveMotes.forEach(function (r) { window.clearTimeout(r.timer); r.el.remove(); });
     liveMotes = [];
+    if (kickTimer) { window.clearTimeout(kickTimer); kickTimer = null; }
+    if (el.well) el.well.classList.remove('kick');
   }
 
   // ── readouts ──────────────────────────────────────────────────────────────

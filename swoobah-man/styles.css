@@ -89,7 +89,13 @@ body {
   max-width: 1080px;
   display: flex;
   align-items: center;
+  /* The plate WRAPS. Without this the row is rigid and the last item on it —
+     BALANCE, the player's money — is simply pushed off the right edge and
+     clipped at phone widths. Inert at desktop, where everything still fits on
+     one line. */
+  flex-wrap: wrap;
   gap: 12px;
+  row-gap: 8px;
   padding: 11px 14px;
   background: var(--plate);
   border: 1.5px solid var(--ink);
@@ -116,6 +122,27 @@ body {
 .balance { text-align: right; line-height: 1.25; }
 .balance .k { font-size: 9px; letter-spacing: 0.16em; color: var(--dim); font-family: var(--mono); }
 .balance .v { font-size: 17px; color: var(--value); font-variant-numeric: tabular-nums; }
+
+/* Below ~620px the three plate items cannot share a line: the RTP claim alone
+   measures 281px and it was shoving BALANCE 111-130px past the right edge —
+   the player's money, literally clipped, on the primary surface. So the plate
+   becomes two rows instead of one overflowing row: IDENTITY and MONEY keep the
+   first line (money still flush right, where the eye already goes for it), and
+   the 96% claim drops to a full-width strip beneath them, where it reads as the
+   marquee it is. Deliberately NOT `overflow-x: hidden` — that hides the
+   scrollbar and still loses the balance. */
+@media (max-width: 620px) {
+  .topbar { padding: 10px 12px; }
+  .wordmark { order: 1; }
+  .topbar .spacer { order: 2; }
+  .balance { order: 3; }
+  .rtp-badge {
+    order: 4;
+    flex: 0 0 100%;
+    text-align: center;
+    white-space: normal;   /* at 320px it wraps to two lines instead of pushing */
+  }
+}
 
 /* ── layout ──────────────────────────────────────────────────────────────── */
 .shell {
@@ -318,17 +345,28 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--player); ou
 .fair b { color: var(--dim); font-weight: 500; }
 
 /* ── flying motes: dot → gauge ───────────────────────────────────────────── */
+/* A HARD 2px GOLD PIXEL, not a particle. It was a 7px round blob under a
+   feathered glow — the most generic particle body there is, and it abandoned
+   the pixel register the instant it left the CRT. Now the screen ejects one of
+   its OWN pixels into the instrument and the object crosses the composition
+   seam as itself: no border-radius, no bloom, no shrink in flight (see
+   ui.js `launch` — the transform is a pure translate, on rounded integer
+   coordinates, so the square never lands on a half-pixel and blurs).
+   `--value` is #f0b542, byte-identical to the canvas PAL.orb: HANDOFF §8 makes
+   the GOLD family the one family that must match across canvas and chassis. */
 .mote {
   position: fixed;
-  width: 7px; height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border-radius: 50%;
+  width: 2px; height: 2px;
+  margin: -1px 0 0 -1px;
   background: var(--value);
-  box-shadow: 0 0 8px 1px rgba(240, 181, 66, 0.8);
   pointer-events: none;
   z-index: 40;
   /* RG-C5: fixed duration + fixed easing. A mote taking you 1.01x -> 1.03x is
-     identical to one taking you 400x -> 408x. Only the number differs. */
+     identical to one taking you 400x -> 408x. Only the number differs.
+     MUST track `MOTE_FLY_MS` in ui.js (520): that JS timer IS the landing — it
+     removes the node and kicks the gauge. Drift them and the mote either
+     vanishes mid-flight or hangs after it has arrived. Same class of invisible
+     coupling as STAGE_PAD vs `#stage { padding }` (HANDOFF §5.6). */
   transition: transform 520ms cubic-bezier(0.34, 0.28, 0.2, 1), opacity 520ms ease-in;
 }
 
@@ -338,8 +376,34 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--player); ou
 /* ── touch d-pad ─────────────────────────────────────────────────────────── */
 .dpad { display: none; flex-direction: column; align-items: center; gap: 6px; }
 .dpad .row { display: flex; gap: 6px; }
+/* 58 x 44 caps — above AUTOMAT's locked 44x44 floor
+   (AUTOMAT-DOODLE-SKIN-SPEC.md; min-height comes from the shared key rule). */
 .dpad button { width: 58px; font-size: 14px; }
 @media (hover: none) and (pointer: coarse) { .dpad { display: flex; } }
+
+/* THE TOUCH READING ORDER — the thing that made this unplayable by thumb.
+ * The pad is the 4th child of <body>, so on a phone it landed ~780px BELOW the
+ * bottom of the CRT, behind the HAUL card, the console, the CTA, LAST RUNS and
+ * PROVABLY FAIR. On a 915px-tall viewport that means you can watch the maze or
+ * you can steer it, never both.
+ *
+ * `.shell` collapses to `display: contents`: at this width its grid is already
+ * a single column, so the box has no job left, and dropping it promotes #stage
+ * and .col to body flex items. Then plain `order` lands the pad directly under
+ * the screen with nothing but the body gap (16px) between them. No markup
+ * change, exactly as HANDOFF §6.B5 prescribes.
+ *
+ * Gated on max-width too: a touch LAPTOP above 900px still gets the two-column
+ * shell, which is the only layout `display: contents` would actually destroy. */
+@media (hover: none) and (pointer: coarse) and (max-width: 900px) {
+  .shell { display: contents; }
+  #stage, .col { width: 100%; max-width: 1080px; }
+  .topbar { order: 1; }
+  #stage  { order: 2; }
+  .dpad   { order: 3; }
+  .col    { order: 4; }
+  .legend { order: 5; }
+}
 
 .ghost { font-size: 10px; letter-spacing: 0.1em; padding: 0 10px; min-height: 32px; color: var(--dim-lift); }
 
