@@ -384,5 +384,50 @@ ok('render() completes and paints, idle + live + bust', () => {
   return `${stub.calls.fillRect} fillRect · ${stub.calls.fillText} fillText · ${stub.calls.drawImage} blits`
 })
 
+/* §5.9 again: the death sequence is the most emotionally loaded frame in the
+ * product and the largest block of pure draw code in it, and the check above
+ * only ever renders its FIRST frame. A typo inside the sprite-pose loop would
+ * sail through and only appear as a frozen canvas mid-death, in a browser, on
+ * a bust. Walk a real Warden death and assert each of the four beats actually
+ * paints its own shape — measured by how many rects each beat adds over the
+ * static board, so this fails if the pose loop ever stops emitting pixels. */
+ok('death sequence paints all four beats (prologue / seize / winding / rest)', () => {
+  const G = globalThis.SwoobahGame
+  const T = globalThis.SwoobahTables
+  const s = G.newGame()
+  s.hunters = []                                  // no stuns — keep the walk short
+  arm(s, 3)                                       // the Warden is under dot 4
+  let guard = 0
+  while (s.phase === 'play' && guard < 20000) {
+    const d = stepToNearestOrb(s)
+    if (d) s.player.wantDir = d
+    G.tick(s)
+    guard++
+  }
+  if (s.phase !== 'dying') throw new Error(`never reached the Warden (phase ${s.phase})`)
+  if (!s.warden) throw new Error('dying with no Warden recorded')
+
+  const stub = stubCtx()
+  G.__setContextsForTest(stub.ctx, stub.ctx, { width: 448, height: 576 })
+  const total = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES
+  const rectsAt = []
+  for (let f = 0; f <= total; f++) {
+    const before = stub.calls.fillRect
+    G.render(s)
+    rectsAt.push(stub.calls.fillRect - before)
+    G.tick(s)
+  }
+  if (s.phase !== 'settled') throw new Error(`death did not resolve on time (phase ${s.phase} after ${total}f)`)
+
+  const prologue = rectsAt[2]                     // vector avatar + the revealed dot
+  const seize = rectsAt[7]                        // solid pixel silhouette
+  const winding = rectsAt[12]                     // first sprite pose
+  const rest = rectsAt[total - 5]                 // the Warden's dot alone
+  if (seize - prologue < 100) throw new Error(`seize drew only ${seize - prologue} extra rects`)
+  if (winding - prologue < 40) throw new Error(`winding drew only ${winding - prologue} extra rects`)
+  if (rest > prologue + 10) throw new Error(`rest still drawing ${rest - prologue} extra rects — it never came to rest`)
+  return `dot ${s.round.survived + 1} · +${seize - prologue} rects seized · +${winding - prologue} wound · +${rest - prologue} at rest`
+})
+
 console.log(failures === 0 ? '\nALL GREEN\n' : `\n${failures} FAILURE(S)\n`)
 process.exit(failures === 0 ? 0 : 1)

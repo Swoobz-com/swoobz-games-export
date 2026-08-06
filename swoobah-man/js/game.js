@@ -382,6 +382,73 @@
   var STAGE_PAD = 16;
   var canvas, sctx, back, ctx, scale = 2, cssScale = 2, showDebug = false;
 
+  /* ── THE WARDEN'S DEATH — render timings ──────────────────────────────────
+   *
+   * The fatal eat is the most emotionally loaded frame in the product, so it is
+   * AUTHORED, in four beats, all of them INSIDE the existing 149-frame dying
+   * window: the round still resolves on exactly the frame it always did. These
+   * are presentation constants — they change what you SEE at the fatal eat,
+   * never when or whether it happens.
+   *
+   *  PROLOGUE   6f  The dot you already ate flickers gold→blood ON ITS TILE,
+   *                 at the exact 2×2 geometry every other dot is drawn at,
+   *                 while the world holds still. "It looked like every other
+   *                 dot, and which one it was was decided before you moved" —
+   *                 shown, not stated. ~99 ms, and NOT a tell: the outcome was
+   *                 sealed at bet acceptance, the dot is already eaten, and
+   *                 `tick()` accepts no input in this phase. There is nothing
+   *                 left to dodge — which is the point (§4: never dodgeable).
+   *  SEIZE      3f  The whole avatar goes blood — one flat silhouette. The
+   *                 colour flash is also where the sprite hands over from the
+   *                 vector body to the hard pixel body, so the material change
+   *                 has no seam.
+   *  WINDING   88f  11 sprite poses × 8 game frames — §7.3's own documented
+   *                 grammar, which this build had never actually used. He is
+   *                 WOUND DOWN onto the dot he swallowed: the body is drawn
+   *                 into a bar, the bar turns 45° per pose and shortens, and
+   *                 the blood grows out of the core along it until the bar IS
+   *                 the dot. Discrete held poses, not a per-frame erosion — a
+   *                 smooth version was built first and reads as a dissolve,
+   *                 because 6 px of radius is not enough room for a continuous
+   *                 rotation to register. A TURNING BAR is the one rotational
+   *                 signal that survives at this size.
+   *  REST      52f  Nothing is left but a 2×2 blood pixel on the tile: the same
+   *                 2×2 every gold dot on this board is drawn as, in the
+   *                 Warden's colour, where it always was. The sequence ENDS
+   *                 there and never moves again.
+   *
+   * The whole thing is integer 1×1 fillRects on integer coordinates — no paths,
+   * no rotate, no globalAlpha — so nothing anti-aliases at any scale and the
+   * 4-colour-per-sprite budget is a fact rather than a claim (§5.7: the pixel
+   * pipeline is legally load-bearing).
+   *
+   * RG-C5: every number below is a module constant. Nothing in this sequence
+   * takes a win size, a rung, a multiplier, a streak or a session value as a
+   * parameter — a bust at 1.01× and a bust at 400× render identical frames.
+   */
+  var DEATH_TOTAL_F      = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES;  // 149
+  var DEATH_PROLOGUE_F   = 6;      // ~99 ms at 60.60606 Hz
+  var DEATH_SEIZE_F      = 3;
+  var DEATH_POSES        = 11;     // §7.3: "11 sprite frames × 8 game frames"
+  var DEATH_POSE_F       = 8;      //        11 × 8 = 88 = DEATH_ANIM_FRAMES exactly
+  /* The bar's angle per pose. 45° a pose, EXCEPT the last turns: by pose 9 the
+   * bar is 2 px across, and a 2 px bar at 45° does not quantise to a bar — it
+   * quantises to a five-pixel asterisk, which is precisely the shape this whole
+   * change exists to get rid of. The last turns snap to the axes instead. */
+  var DEATH_ANGLE = [0, 45, 90, 135, 180, 225, 270, 315, 0, 90, 0];
+  /* Half-length and half-width of the bar, per pose. Authored by eye against a
+   * printed pixel preview of all 11 poses, not by formula — the silhouette has
+   * to change by a readable amount every single pose. */
+  var DEATH_HALF_LEN = [6.6, 6.3, 5.8, 5.2, 4.5, 3.8, 3.1, 2.5, 2.1, 1.6, 1.1];
+  var DEATH_HALF_WID = [3.8, 3.0, 2.6, 2.2, 2.0, 1.8, 1.6, 1.4, 1.3, 1.2, 1.1];
+  var DEATH_CORE_GROW    = 0.18;   // how fast the blood eats outward per pose
+  /* Two-state, arcade grammar, resolving to blood so the seize inherits it.
+   * Gold is money and gold means money with NO exceptions — this table is the
+   * one sanctioned exception in the build, six frames long, on one tile. */
+  var WARDEN_FLICKER     = ['orb', 'danger', 'orb', 'danger', 'danger', 'danger'];
+  var AVATAR_MOUTH_REST  = 3;      // frozen intake aperture — the avatar stops
+  var POWER_REST_R       = 2.5;    // power-orb radius once the board is a still life
+
   function setupCanvas() {
     canvas = document.getElementById('screen');
     sctx = canvas.getContext('2d', { alpha: false });
@@ -486,6 +553,12 @@
     }
   }
 
+  /* Once the round is RESOLVED the board is a still life. Nothing on it may go
+   * on breathing: the death has to come to rest, and a power orb pulsing beside
+   * the corpse is exactly the idle loop this build is careful not to have.
+   * Scoped to the two resolved phases only — live play is untouched. */
+  function boardIsSettled(s) { return s.phase === 'dying' || s.phase === 'settled'; }
+
   function drawCollectibles(s) {
     ctx.fillStyle = PAL.orb;
     for (var r = 0; r < ROWS; r++) {
@@ -494,7 +567,7 @@
         ctx.fillRect(c * TILE + 3, r * TILE + MAZE_Y + 3, 2, 2);
       }
     }
-    var pulse = 2.5 + Math.sin(s.frame / 6) * 1.1;
+    var pulse = boardIsSettled(s) ? POWER_REST_R : 2.5 + Math.sin(s.frame / 6) * 1.1;
     ctx.fillStyle = PAL.power;
     for (var r2 = 0; r2 < ROWS; r2++) {
       for (var c2 = 0; c2 < COLS; c2++) {
@@ -571,28 +644,40 @@
     ctx.textAlign = 'left';
   }
 
-  /* The Warden. Not a hunter — an eruption. Angular, rose, and it arrives with
-   * the round already decided. */
+  /** Frames elapsed inside the dying window, clamped. Holds at DEATH_TOTAL_F
+   *  once the phase flips to 'settled', so the rest state renders identically
+   *  on both sides of that boundary and nothing twitches at the seam. */
+  function deathElapsed(s) {
+    var e = DEATH_TOTAL_F - s.deathFrames;
+    return e < 0 ? 0 : (e > DEATH_TOTAL_F ? DEATH_TOTAL_F : e);
+  }
+
+  /* THE WARDEN IS THE DOT. Not a monster that shows up — the collectible that
+   * was always the one, revealed on the tile it was always on. It is drawn at
+   * exactly the geometry drawCollectibles() uses for every other dot (2×2 at
+   * +3,+3 of the tile), because that identity IS the story: for six frames it
+   * is still an ordinary gold dot, and then it isn't, and it never moved.
+   * It is also what is left on the board when everything else has stopped. */
   function drawWarden(s) {
     if (!s.warden) return;
-    var t = Math.min(1, (s.frame - s.warden.start) / 26);
-    var x = s.warden.col * TILE + 4, y = s.warden.row * TILE + MAZE_Y + 4;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(t * 0.9);
-    ctx.globalAlpha = 1 - t * 0.25;
-    ctx.fillStyle = PAL.danger;
-    var spikes = 8, rOut = 4 + t * 13, rIn = rOut * 0.42;
-    ctx.beginPath();
-    for (var i = 0; i < spikes * 2; i++) {
-      var a = (i / (spikes * 2)) * Math.PI * 2;
-      var rr = i % 2 === 0 ? rOut : rIn;
-      if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    var e = deathElapsed(s);
+    var prologue = e < DEATH_PROLOGUE_F;
+    /* Between the two it is not drawn separately: through the seize and the
+     * winding the Warden IS the blood core inside the bar, and drawing a second
+     * 2×2 as well put two red marks on screen a few pixels apart. The last
+     * pose's core lands pixel-for-pixel on this rect, so the handover to the
+     * rest state is exact. */
+    if (!prologue && deathPose(e) < DEATH_POSES) return;
+    ctx.fillStyle = prologue ? PAL[WARDEN_FLICKER[e]] : PAL.danger;
+    ctx.fillRect(s.warden.col * TILE + 3, s.warden.row * TILE + MAZE_Y + 3, 2, 2);
+  }
+
+  /** Sprite-pose index for a point in the dying window: -1 during the seize,
+   *  >= DEATH_POSES once he is wound down and the board is at rest. */
+  function deathPose(e) {
+    return (e < DEATH_PROLOGUE_F + DEATH_SEIZE_F)
+      ? -1
+      : Math.floor((e - DEATH_PROLOGUE_F - DEATH_SEIZE_F) / DEATH_POSE_F);
   }
 
   /* §2 — the protagonist must NOT be a circle with a V-wedge mouth, and must
@@ -600,43 +685,94 @@
    * a leading INTAKE SLOT, and his eating gesture is a squash-swallow along the
    * axis of travel. Different silhouette, different gesture. */
   function drawPlayer(s) {
-    var p = s.player;
-    if (s.phase === 'dying') return drawDeath(s);
-    var x = p.x, y = p.y + MAZE_Y;
-    var horiz = (p.dir === 'left' || p.dir === 'right');
+    /* Keyed on the WARDEN, not on the phase: once he has been taken he stays
+     * taken. Keying it on `dying` alone let the corpse pop back to life —
+     * alive, chewing — the instant the phase flipped to 'settled'. */
+    if (s.warden) return drawDeath(s);
+    var rest = boardIsSettled(s);
     var sq = s.player.stall > 0 ? 0.78 : 1;                    // squash-swallow
+    var open = rest ? AVATAR_MOUTH_REST : 1.6 + Math.abs(Math.sin(s.frame / 5)) * 2.4;
+    var lit = (!rest && s.stunFrames > 0 && (s.frame >> 2) % 2) ? PAL.playerDim : PAL.player;
+    drawAvatar(s.player, sq, open, lit);
+  }
+
+  /** The living avatar: rounded core + the intake slot on the leading edge. */
+  function drawAvatar(p, sq, open, colour) {
+    var horiz = (p.dir === 'left' || p.dir === 'right');
     var w = 12 * (horiz ? sq : 1 / sq) / 2;
     var h = 12 * (horiz ? 1 / sq : sq) / 2;
-
     ctx.save();
-    ctx.translate(x, y);
-    ctx.fillStyle = s.stunFrames > 0 && (s.frame >> 2) % 2 ? PAL.playerDim : PAL.player;
+    ctx.translate(p.x, p.y + MAZE_Y);
+    ctx.fillStyle = colour;
     ctx.beginPath();
     roundRect(ctx, -w, -h, w * 2, h * 2, 4);
     ctx.fill();
-    // the intake slot on the leading edge
-    ctx.fillStyle = PAL.bg;
+    ctx.fillStyle = PAL.bg;                                    // the intake slot
     var d = E.DIRS[p.dir];
-    var open = 1.6 + Math.abs(Math.sin(s.frame / 5)) * 2.4;
     ctx.fillRect(d.dx * (w - 2) - (d.dx ? 1.5 : open), d.dy * (h - 2) - (d.dy ? 1.5 : open),
                  d.dx ? 3 : open * 2, d.dy ? 3 : open * 2);
     ctx.restore();
   }
 
+  /* The four beats. See the DEATH_* block above for what each one is for. */
   function drawDeath(s) {
-    var p = s.player, x = p.x, y = p.y + MAZE_Y;
-    var t = 1 - (s.deathFrames / (T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES));
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.globalAlpha = Math.max(0, 1 - t);
-    ctx.strokeStyle = PAL.player;
-    ctx.lineWidth = 1;
-    for (var i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.arc(0, 0, 2 + t * (10 + i * 6), 0, Math.PI * 2);
-      ctx.stroke();
+    var e = deathElapsed(s);
+    // PROLOGUE — he is held exactly where he was, mid-swallow, and stops. The
+    // reveal belongs to the dot (drawWarden), not to him.
+    if (e < DEATH_PROLOGUE_F) return drawAvatar(s.player, 1, AVATAR_MOUTH_REST, PAL.player);
+    var pose = deathPose(e);                               // -1 = SEIZE
+    if (pose >= DEATH_POSES) return;                       // wound down. REST.
+
+    /* The winding is anchored on the BODY where he was caught and lands on the
+     * TILE where the dot is, so the last pose is pixel-for-pixel the 2×2 that
+     * drawWarden leaves behind. Without the migration the final nub would hop
+     * up to 4 px at the very end. Both coordinates are integers already (entity
+     * positions only ever move in whole pixels), so nothing is being smoothed. */
+    var t = pose < 0 ? 0 : pose / (DEATH_POSES - 1);
+    var bx = s.player.x, by = s.player.y + MAZE_Y;
+    var gx = s.warden.col * TILE + 4, gy = s.warden.row * TILE + MAZE_Y + 4;
+    drawAvatarPixels(Math.round(bx + (gx - bx) * t), Math.round(by + (gy - by) * t), pose);
+  }
+
+  /* The avatar as ACTUAL PIXELS: one 1×1 fillRect per lit pixel, on integer
+   * coordinates. The 12×12 clip reproduces the living body's rounded (radius-4)
+   * box exactly, so the seize lands on the silhouette he was still wearing.
+   *
+   * `pose` < 0 is the solid seize frame. Otherwise it is the index of a sprite
+   * pose: a bar of DEATH_HALF_LEN × DEATH_HALF_WID turned to DEATH_ANGLE, with
+   * the Warden's blood growing out of the core along it and a 1 px dim rim down
+   * the long edges (the maze's own mass/line/core tube grammar, applied to the
+   * thing being wound into it). */
+  function drawAvatarPixels(cx, cy, pose) {
+    var seize = pose < 0, ca = 0, sa = 0, L = 0, W = 0, cl = 0, cw = 0;
+    if (!seize) {
+      var a = DEATH_ANGLE[pose] * Math.PI / 180;
+      ca = Math.cos(a); sa = Math.sin(a);
+      L = DEATH_HALF_LEN[pose]; W = DEATH_HALF_WID[pose];
+      cl = 1 + pose * DEATH_CORE_GROW;
+      cw = 1 + pose * DEATH_CORE_GROW * 0.34;
     }
-    ctx.restore();
+    var last = null;
+    for (var iy = -6; iy <= 5; iy++) {
+      for (var ix = -6; ix <= 5; ix++) {
+        var u = ix + 0.5, v = iy + 0.5;
+        var qa = Math.abs(u) - 2; if (qa < 0) qa = 0;
+        var qb = Math.abs(v) - 2; if (qb < 0) qb = 0;
+        if (qa * qa + qb * qb > 16) continue;             // outside the rounded box
+        var col;
+        if (seize) {
+          col = PAL.danger;
+        } else {
+          var along = Math.abs(u * ca + v * sa), across = Math.abs(v * ca - u * sa);
+          if (along > L || across > W) continue;          // wound in already
+          col = (along <= cl && across <= cw) ? PAL.danger
+              : (across > W - 1) ? PAL.playerDim
+              : PAL.player;
+        }
+        if (col !== last) { ctx.fillStyle = col; last = col; }
+        ctx.fillRect(cx + ix, cy + iy, 1, 1);
+      }
+    }
   }
 
   /* §2 — hunters must NOT have a domed top + scalloped skirt, and must NOT have
@@ -751,7 +887,13 @@
     var o = s.round.outcome;
     if (s.phase === 'idle') banner(['PLACE A BET', 'START RUN →'], PAL.text);
     else if (s.phase === 'ready') banner(['READY'], PAL.power);
-    else if (s.phase === 'dying') banner(['THE WARDEN'], PAL.danger);
+    /* The prologue is UNACCOMPANIED — the dot gets those six frames to itself.
+     * Naming the Warden before it has done anything would put a caption on the
+     * reveal, and a caption arriving early is the one thing that could read as
+     * a warning. The banner lands with the seize instead. */
+    else if (s.phase === 'dying') {
+      if (deathElapsed(s) >= DEATH_PROLOGUE_F) banner(['THE WARDEN'], PAL.danger);
+    }
     else if (s.phase === 'settled' && o) {
       banner(o.won
         ? [SM.formatMultiplier(o.multiplierBps), 'BANKED ' + SM.formatUsd(o.payoutLamports)]
