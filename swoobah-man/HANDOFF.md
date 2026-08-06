@@ -21,12 +21,25 @@ see, because both gates are headless and neither has a viewport:
 
 | defect | Pixel 7 412×915 | iPhone 393×852 | now |
 |---|---|---|---|
-| d-pad below the CRT | 1028px | 1019px | **16px** |
+| d-pad below the CRT | 1028px | 1019px | **12px** |
 | horizontal overflow (BALANCE clipped off-screen) | +122px | +141px | **none** |
+| canvas integer scale | 4 | 4 | **5** (373×480 CSS, +56% area) |
 
 The d-pad sat behind five cards on a 915px viewport: you could watch the maze or steer it,
 never both. Shipped in `6cf472a` together with the mote fixes. See that commit message for
 the full verified numbers.
+
+Then `9ac0ff2` replaced the dead HAUL gauge with a **RUNG LADDER** and made the stage a
+**full-bleed bezel** — both Tim's calls, made on the evidence above.
+
+> **Two numbers in this file were wrong for a long time; do not re-inherit them.**
+> `validate.mjs` was described as "28 checks" when it actually had **35** — the count is now
+> 45, and the honest way to get it is `grep -c '^ok(' validate.mjs`, not the prose.
+> And the scale arithmetic: the stage's usable **WIDTH** binds the integer scale, but the
+> full-bleed width is only half the lever — **stage padding is the other half**. At 16px
+> padding a 393px iPhone floors to 4; at 8px it reaches 5, because
+> `(393 − 16) × 3 / 224 = 5.049`. Both phones now run scale 5. Any claim about what a device
+> can reach is meaningless without stating the padding it assumes.
 
 ### New instruments (gitignored, reproduce any number here)
 - `_qa-shots.mjs <port> <outdir>` — device-truth captures. Real headless Chrome, real DPR 3,
@@ -67,7 +80,7 @@ orchestrator note at the top — **width, not height, binds the canvas scale.**
 
 ```bash
 cd swoobah-man
-node validate.mjs        # 28 engine/render checks — must be ALL GREEN
+node validate.mjs        # 45 engine/render checks — must be ALL GREEN
 node rtp.mjs 2000000     # the RTP proof — analytic + 11 adversarial strategies
 ```
 
@@ -110,14 +123,14 @@ Five hunters chase you but **cost time, never money** (0.7 s stun + knockback).
 | `js/entities.js` | Player + the 5-hunter greedy AI. No pathfinding by design. |
 | `js/game.js` | Fixed-timestep loop @ 60.60606 Hz + the pixel renderer (backbuffer → integer blit). |
 | `js/ui.js` | The Swoobz DOM chassis: HAUL gauge, motes, bet console, fairness strip. |
-| `validate.mjs` | 28 checks incl. a headless render smoke against a stubbed 2D context. |
+| `validate.mjs` | **45** checks incl. a headless render smoke against a stubbed 2D context, a real Warden death, and three token↔constant coupling asserts. |
 | `rtp.mjs` | The RTP proof. Analytic (primary) + Monte Carlo (corroboration only). |
 
 **Working:** the full loop end to end — bet, drive, climb, bust or bank, settle, replay.
 Cornering, wave scheduling, Elroy, tunnels, power orbs, stun, the gate, the Warden, the
 idle auto-cash-out, the gauge, the motes, provably-fair commitment display.
 
-**Verified:** `node validate.mjs` → 28/28. `node rtp.mjs 2000000` → 1621 rungs all exactly
+**Verified:** `node validate.mjs` → 45/45. `node rtp.mjs 2000000` → 1621 rungs all exactly
 96.000000%, all 11 strategies contain 0.96 in their own 95% CI.
 
 **~~NOT verified: I never saw the final render.~~** — resolved in session 2. The render has

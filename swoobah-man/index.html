@@ -33,46 +33,28 @@
 
   <aside class="col">
 
-    <!-- HAUL gauge + hero readout -->
+    <!-- THE RUNG LADDER — replaces the HAUL gauge.
+         The gauge was linear to 5000x, so the entire played range lived in the
+         first four degrees of a 200-degree arc: the second-largest object in
+         the product did not visibly respond to the only thing the player does.
+         A speedometer is also the stock dashboard answer to "show a
+         multiplier" — selected, not authored.
+
+         This game is not a dial, it is a LADDER: every dot is one rung, and
+         "one more dot" is the only decision there is. So show the rungs — the
+         ones just passed, the one you are holding, and the ones one and two
+         dots away — with what each is worth in money. The rows are built in
+         ui.js from LADDER_AHEAD / LADDER_PAST so the row count has exactly one
+         source of truth. -->
     <div class="card">
       <div class="eyebrow">HAUL</div>
-      <div class="gauge-well" id="gauge-well">
-        <!-- ONE HUE. The arc used to run cyan to gold to rose, which told the
-             player that a high multiplier IS danger — but the bust chance is
-             flat at 1.96% per dot, so the instrument was contradicting the
-             game's own honesty. HAUL measures money, so the arc is gold,
-             ramped dark to bright, exactly the TallyDial one-hue move. -->
-        <svg viewBox="0 0 200 104" role="img" aria-label="Haul gauge">
-          <defs>
-            <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%"   stop-color="#8a6a26"/>
-              <stop offset="100%" stop-color="#f0b542"/>
-            </linearGradient>
-          </defs>
-          <!-- machined outer ring, then the recessed track -->
-          <path id="g-ring"  d="" fill="none" stroke="#232830" stroke-width="1" opacity="0.9"/>
-          <path id="g-track" d="" fill="none" stroke="#141920" stroke-width="9" stroke-linecap="round"/>
-          <path id="g-fill"  d="" fill="none" stroke="url(#arcGrad)" stroke-width="9" stroke-linecap="round"/>
-          <g id="g-pips"></g>
-          <line id="g-needle" x1="100" y1="88" x2="100" y2="34"
-                stroke="#f5d98a" stroke-width="2.2" stroke-linecap="round" opacity="0.25"/>
-          <circle cx="100" cy="88" r="5" fill="#1d2129" stroke="#282d37"/>
-          <circle cx="100" cy="88" r="2" fill="#0d0f15"/>
-        </svg>
-      </div>
 
-      <div class="hero">
-        <div class="mult idle" id="mult">0.00x</div>
-        <div class="cash">
-          <div class="k">CASH VALUE</div>
-          <div class="v" id="cash">0.00</div>
-        </div>
-      </div>
+      <div class="ladder" id="ladder" role="img"
+           aria-label="Rung ladder: the multipliers just passed, the one you hold, and the next two"></div>
 
       <div class="sub">
-        <span>DOTS <b id="rung">0</b></span>
-        <span>NEXT <b id="next">1.01x</b></span>
-        <span>MAX <b>5000.00x</b></span>
+        <span>STAKE <b id="stake">10.00</b></span>
+        <span>CAP <b>5000.00x</b></span>
       </div>
     </div>
 

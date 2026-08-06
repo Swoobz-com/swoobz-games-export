@@ -429,5 +429,139 @@ ok('death sequence paints all four beats (prologue / seize / winding / rest)', (
   return `dot ${s.round.survived + 1} · +${seize - prologue} rects seized · +${winding - prologue} wound · +${rest - prologue} at rest`
 })
 
+/* ── the chassis: couplings that used to be comments, and the ladder ────────
+ *
+ * ui.js is loaded LAST on purpose. game.js captured its `UI` reference at load
+ * time (`root.SwoobahUI || {no-ops}`), so the engine above keeps its headless
+ * no-op chassis and nothing here can reach into a DOM that does not exist.
+ * `ladderModel()` is pure — no document, no timing, no colour — which is what
+ * makes it checkable out here at all.
+ */
+console.log('\nchassis — styles.css / ui.js couplings')
+const css = readFileSync(join(here, 'styles.css'), 'utf8')
+const gameSrc = readFileSync(join(here, 'js', 'game.js'), 'utf8')
+const uiSrc = readFileSync(join(here, 'js', 'ui.js'), 'utf8')
+
+ok('§5.6 stage rail: --stage-pad-x in styles.css == STAGE_PAD in game.js', () => {
+  const token = css.match(/--stage-pad-x:\s*(\d+)px/)
+  const konst = gameSrc.match(/var STAGE_PAD = (\d+)/)
+  if (!token) throw new Error('no --stage-pad-x token in styles.css')
+  if (!konst) throw new Error('no STAGE_PAD constant in game.js')
+  if (token[1] !== konst[1]) throw new Error(`css ${token[1]}px vs js ${konst[1]}`)
+  if (!/#stage\s*\{[^}]*padding:[^;]*var\(--stage-pad-x\)/s.test(css)) {
+    throw new Error('#stage does not consume --stage-pad-x')
+  }
+  // and the canvas sizing must MEASURE the rail, not assume it — the bezel
+  // runs a narrower rail on a phone than on desktop, so one constant cannot be
+  // right in both places any more.
+  if (!/function stagePadX/.test(gameSrc) || !/stagePadX\(wrap\)/.test(gameSrc)) {
+    throw new Error('resize() no longer measures the real stage padding')
+  }
+  return `${konst[1]}px desktop rail, measured at runtime for the mobile override`
+})
+ok('mote flight: .mote transition in styles.css == MOTE_FLY_MS in ui.js', () => {
+  // NB: bounded non-greedy, not `[^}]*` — the .mote rule's own comment quotes
+  // `#stage { padding }`, so a "anything but a brace" scan stops inside it.
+  const cssMs = css.match(/\.mote\s*\{[\s\S]{0,900}?transition:\s*transform\s+(\d+)ms/)
+  const jsMs = uiSrc.match(/var MOTE_FLY_MS = (\d+)/)
+  if (!cssMs || !jsMs) throw new Error('could not read both durations')
+  if (cssMs[1] !== jsMs[1]) throw new Error(`css ${cssMs[1]}ms vs js ${jsMs[1]}ms — the mote either vanishes mid-flight or hangs after arriving`)
+  return `${jsMs[1]}ms, both sides`
+})
+ok('landing flash: rungLand in styles.css == LAND_FLASH_MS in ui.js', () => {
+  const cssMs = css.match(/\.rung\.now\.land\s*\{\s*animation:\s*rungLand\s+(\d+)ms/)
+  const jsMs = uiSrc.match(/var LAND_FLASH_MS = (\d+)/)
+  if (!cssMs || !jsMs) throw new Error('could not read both durations')
+  if (cssMs[1] !== jsMs[1]) throw new Error(`css ${cssMs[1]}ms vs js ${jsMs[1]}ms`)
+  return `${jsMs[1]}ms, both sides`
+})
+ok('NO IDLE LOOP: not one infinite animation in the whole chassis', () => {
+  /* The settled frame is completely still, and that stillness is the single
+   * thing separating this build from decorative slop. It is also the first
+   * thing a well-meaning agent breaks by adding "a bit of life", so it is a
+   * gate now rather than a note in a review. */
+  const hits = css.split('\n').map((l, i) => [i + 1, l])
+    .filter(([, l]) => /\binfinite\b|alternate\s+infinite/.test(l))
+  if (hits.length) throw new Error(`styles.css:${hits.map(([n]) => n).join(',')} declares an endless animation`)
+  return 'no `infinite` anywhere in styles.css'
+})
+
+console.log('\nui.js — the rung ladder')
+ok('loads headless (pure model, no DOM at load)', () => {
+  load('ui.js')
+  const U = globalThis.SwoobahUI
+  return `${U.LADDER_ROWS} rows — ${U.LADDER_AHEAD} ahead, 1 holding, ${U.LADDER_PAST} passed`
+})
+
+/** A live round parked at a chosen rung. Everything else held identical. */
+function atRung(rung) {
+  const s = globalThis.SwoobahRound.makeState()
+  s.phase = { kind: 'active' }
+  s.rung = rung
+  s.survived = 100000
+  return s
+}
+
+ok('RG-C5 STRUCTURAL: rung 1 and rung 400 emit the same rows, different numerals', () => {
+  const U = globalThis.SwoobahUI
+  const a = U.ladderModel(atRung(1))
+  const b = U.ladderModel(atRung(400))
+  if (a.length !== U.LADDER_ROWS || b.length !== U.LADDER_ROWS) throw new Error('row count is not fixed')
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].role !== b[i].role) throw new Error(`row ${i}: role ${a[i].role} vs ${b[i].role}`)
+    if (a[i].tag !== b[i].tag) throw new Error(`row ${i}: tag "${a[i].tag}" vs "${b[i].tag}"`)
+  }
+  const now = a.findIndex((r) => r.role === 'now')
+  if (a[now].x === b[now].x) throw new Error('the two rungs print the same multiplier — the test is not testing anything')
+  return `roles ${a.map((r) => r.role).join('/')} identical · ${a[now].x} vs ${b[now].x}`
+})
+ok('the ladder never changes shape: idle, live, cap and bust are all the same rows', () => {
+  /* ROLES, not labels. The label leaves with its numerals — after a bust the
+   * run-up is blank and "+1 DOT" must not hang over an empty slot — but the
+   * BOXES are the same five in the same order in every phase, which is the
+   * property that keeps the card from reflowing and keeps RG-C5 provable. */
+  const U = globalThis.SwoobahUI, R = globalThis.SwoobahRound, S = globalThis.SwoobahMath
+  const shape = (m) => m.map((r) => r.role).join('|')
+  const idle = R.makeState()
+  const live = atRung(12)
+  const cap = atRung(S.capRung(S.DEFAULT_PROFILE))
+  const bust = R.makeState()
+  bust.phase = { kind: 'settled' }
+  bust.rung = 7
+  bust.outcome = { won: false, rung: 7, multiplierBps: 0n, payoutLamports: 0n }
+  const shapes = [idle, live, cap, bust].map((s) => shape(U.ladderModel(s)))
+  if (new Set(shapes).size !== 1) throw new Error('shape drifts between phases: ' + shapes.join(' !== '))
+  return shapes[0]
+})
+ok('nothing is printed ahead of a finished run (no manufactured near-miss)', () => {
+  const U = globalThis.SwoobahUI, R = globalThis.SwoobahRound
+  const bust = R.makeState()
+  bust.phase = { kind: 'settled' }
+  bust.rung = 7
+  bust.outcome = { won: false, rung: 7, multiplierBps: 0n, payoutLamports: 0n }
+  const ahead = U.ladderModel(bust).filter((r) => r.role === 'ahead' || r.role === 'next')
+  const printed = ahead.filter((r) => r.x !== '' || r.v !== '')
+  if (printed.length) throw new Error(`a settled ladder still advertises ${JSON.stringify(printed)}`)
+  // and the same at the cap, where there is genuinely nothing above
+  const capped = atRung(globalThis.SwoobahMath.capRung(globalThis.SwoobahMath.DEFAULT_PROFILE))
+  const over = U.ladderModel(capped).filter((r) => (r.role === 'ahead' || r.role === 'next') && r.x !== '')
+  if (over.length) throw new Error('rungs printed above the 5000x cap')
+  return 'settled and capped ladders both print an empty run-up'
+})
+ok('the money column reads the ladder, not a literal', () => {
+  /* The rung ABOVE you must be the selected profile's next rung — a hardcoded
+   * "1.01x" is a stale value waiting to contradict the lit volatility chip,
+   * which is the bug the old NEXT readout was written to avoid. */
+  const U = globalThis.SwoobahUI, S = globalThis.SwoobahMath
+  for (const p of S.PROFILE_ORDER) {
+    const s = atRung(3)
+    s.profile = p
+    const next = U.ladderModel(s).find((r) => r.role === 'next')
+    const want = S.formatMultiplier(S.multiplierBps(4, p))
+    if (next.x !== want) throw new Error(`${p}: ladder says ${next.x}, ladder table says ${want}`)
+  }
+  return 'all 4 volatility profiles agree with SwoobahMath'
+})
+
 console.log(failures === 0 ? '\nALL GREEN\n' : `\n${failures} FAILURE(S)\n`)
 process.exit(failures === 0 ? 0 : 1)

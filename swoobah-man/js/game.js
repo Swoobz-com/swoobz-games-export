@@ -266,7 +266,7 @@
     }
   }
 
-  /** Screen position of a maze tile, for launching a mote into the gauge.
+  /** Screen position of a maze tile, for launching a mote into the ladder.
    *  Null when there is no canvas (headless gate). */
   function tileScreen(col, row) {
     if (!canvas || !canvas.getBoundingClientRect) return null;
@@ -282,7 +282,7 @@
    *  an outcome sealed at bet acceptance, not a roll of its own. */
   function summonWarden(s) {
     s.warden = { col: s.player.col, row: s.player.row, start: s.frame };
-    UI.cancelMotes();                       // nothing lands in the gauge after you die
+    UI.cancelMotes();                       // nothing lands on the ladder after you die
     s.phase = 'dying';
     s.deathFrames = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES;
     UI.render();
@@ -377,8 +377,16 @@
    * Through a 1x backbuffer every curve becomes stepped and every fractional
    * coordinate is quantised for real. It is also legally load-bearing: the
    * defence is "we reproduce the hardware LIMITS", so reproduce them. */
-  /** MUST track `#stage { padding }` in styles.css — a mismatch silently
-   *  overflows the canvas out of its own card. */
+  /** The stage's horizontal rail, in CSS px. This USED to be a bare constant
+   *  that had to be kept in lockstep with `#stage { padding }` by hand — a
+   *  mismatch silently overflowed the canvas out of its own bezel and nothing
+   *  caught it (HANDOFF §5.6). The bezel now runs a different rail on a phone
+   *  (8px, so the maze reaches integer scale 5) than on desktop (16px), so a
+   *  single hand-kept number could no longer be right in both places.
+   *  `stagePadX()` reads the real computed padding instead; this constant is
+   *  the headless fallback AND the desktop value, and validate.mjs now asserts
+   *  it against the `--stage-pad-x` token in styles.css so the two cannot
+   *  drift. */
   var STAGE_PAD = 16;
   var canvas, sctx, back, ctx, scale = 2, cssScale = 2, showDebug = false;
 
@@ -459,16 +467,28 @@
     window.addEventListener('resize', resize);
   }
 
+  /** Total horizontal padding of the bezel, measured rather than assumed. */
+  function stagePadX(wrap) {
+    if (typeof window === 'undefined' || !window.getComputedStyle) return STAGE_PAD * 2;
+    var cs = window.getComputedStyle(wrap);
+    var l = parseFloat(cs.paddingLeft), r = parseFloat(cs.paddingRight);
+    if (!isFinite(l) || !isFinite(r)) return STAGE_PAD * 2;
+    return l + r;
+  }
+
   function resize() {
     var wrap = document.getElementById('stage');
     /* Height must come from the VIEWPORT, not from #stage — the stage sizes
      * itself to the canvas, so reading its height to size the canvas is a
      * chicken-and-egg that pins the scale at 1x.
+     * WIDTH is the term that actually binds on a phone: at 412x915 / DPR 3 the
+     * height term is 7.24 and the width term is 5.09, so every CSS pixel of
+     * stage width is worth more to this game than any vertical change.
      * The integer scale is computed in DEVICE pixels: on a phone at DPR 2-3
      * that buys a 2-3x sharper, larger canvas while every pixel stays exactly
      * square. CSS size is then the fractional consequence, which is fine. */
     var dpr = window.devicePixelRatio || 1;
-    var maxW = (wrap.clientWidth - STAGE_PAD * 2) * dpr;
+    var maxW = (wrap.clientWidth - stagePadX(wrap)) * dpr;
     var maxH = Math.min(window.innerHeight * 0.76, 820) * dpr;
     scale = Math.max(1, Math.floor(Math.min(maxW / VIEW_W, maxH / VIEW_H)));
     cssScale = scale / dpr;
@@ -600,9 +620,12 @@
     ctx.textAlign = 'left';
   }
 
-  /* The GATE, in-canvas: the pixel echo of the DOM gauge. It charges with the
-   * SAME meterFrac() the gauge needle uses — one projection, everything reads
-   * off it. Dark and inert until a run is live. */
+  /* The GATE, in-canvas. It charges on SwoobahMath.meterFrac() — which is now
+   * this projection's only consumer, since the chassis instrument is a ladder
+   * of literal rungs rather than a needle. Keep the call: an 8px-tall bar has
+   * room for a fraction and none for numerals, so the log projection is exactly
+   * right here, and it stays the ONE place that decides where a multiplier sits
+   * on a scale. Dark and inert until a run is live. */
   /* THE GATE. It used to be an unlabelled 8px square drawn in the power-orb
    * colour with the power-orb pulse — the one exit from the loop, painted like
    * the wallpaper. It is now unmistakable and mimics nothing:

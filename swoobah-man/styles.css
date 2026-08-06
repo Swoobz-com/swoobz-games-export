@@ -42,6 +42,21 @@
      the two surfaces. */
   --danger: #e5484d;
 
+  /* THE BEZEL. Darker than the page, never lighter: the stage is a hole cut in
+     the cabinet with a screen behind it, so it cannot be made of the same
+     plaque as the cards sitting next to it. (`--room` is #07090d; this is
+     below it, deliberately.) */
+  --bezel-top: #05070c;
+  --bezel-bottom: #020407;
+  /* Page gutter and stage rail, as tokens, because two things depend on each
+     other across three files: the full-bleed stage cancels `--page-pad` with a
+     negative margin, and `resize()` in game.js subtracts the stage's real
+     padding to pick the integer canvas scale (HANDOFF §5.6). */
+  --page-pad: 16px;
+  --stage-pad-x: 16px;
+  --stage-pad-y: 16px;
+  --body-gap: 16px;
+
   --key: linear-gradient(180deg, var(--key-top) 0%, var(--key-bottom) 100%);
   --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -2px 3px rgba(0, 0, 0, 0.4);
   /* Flat plaque, per AUTOMAT: one material for every panel. A bespoke
@@ -73,12 +88,12 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 16px 16px 32px;
-  gap: 16px;
+  padding: var(--page-pad) var(--page-pad) 32px;
+  gap: var(--body-gap);
 }
 
 /* Numbers are ALWAYS mono; prose is Geist Sans. */
-.wordmark, .rtp-badge, .balance .v, .hero .mult, .hero .cash .v,
+.wordmark, .rtp-badge, .balance .v, .rung .x, .rung .t, .rung .v,
 .wager-amt, .chip, .step, .cta, .hist span, .fair, .ghost, .sub b, .dpad button {
   font-family: var(--mono);
 }
@@ -155,28 +170,47 @@ body {
 }
 @media (max-width: 900px) { .shell { grid-template-columns: minmax(0, 1fr); } }
 
-/* ── the CRT ─────────────────────────────────────────────────────────────── */
+/* ── the CRT: a BEZEL, not a card ────────────────────────────────────────── */
+/* It used to be built from the same material as the HAUL card beside it — same
+   fill, same 12px radius, same hairline border, raised the same way. So the CRT
+   was not set into anything; it was the first card in a stack, and the join
+   between the pixel world and the web chassis was 16px of padding and nothing
+   else. A card is furniture. A bezel is JOINERY: darker than the page rather
+   than lighter, cut INTO it (inset) rather than raised off it, square rather
+   than rounded, and the screen sits behind its lip. */
 #stage {
   display: grid;
   place-items: center;
-  padding: 16px;
-  background: var(--card);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--r);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  padding: var(--stage-pad-y) var(--stage-pad-x);
+  background: linear-gradient(180deg, var(--bezel-top), var(--bezel-bottom));
+  border: 0;
+  border-radius: 4px;
+  /* A KEY is lit along its top edge and shadowed at the base (AUTOMAT
+     VendingExperience.tsx:319-331). A HOLE is the exact inverse: the top inner
+     edge falls into shadow and the light catches the bottom lip. Getting that
+     backwards is precisely what made this read as a raised card. */
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),          /* the cut edge               */
+    inset 0 18px 28px -20px rgba(0, 0, 0, 1),    /* recess, top                */
+    inset 0 -14px 26px -20px rgba(0, 0, 0, 0.9), /* recess, bottom             */
+    inset 0 -1px 0 rgba(255, 255, 255, 0.035);   /* the lit lower lip          */
   touch-action: none;
 }
 
 /* cyan job 2: the glass interior light. ONE bloom, not two — a violet phosphor
    under a cyan halo was both the banned violet+cyan pair and plain haze. Now a
-   single tight holo-teal spill that matches the maze ink it comes from. */
+   single tight holo-teal spill that matches the maze ink it comes from.
+   The second ring is the bezel's inner lip catching light where the glass is
+   seated — the detail that makes the screen read as SET IN rather than pasted
+   on. It is a 1px hairline, not a glow. */
 #screen {
   display: block;
   image-rendering: pixelated;
   background: #000;
-  border-radius: 3px;
+  border-radius: 2px;
   box-shadow:
-    0 0 0 1.5px var(--ink),
+    0 0 0 1.5px #000,
+    0 0 0 2.5px rgba(255, 255, 255, 0.035),
     0 0 40px -14px rgba(18, 104, 115, 0.75);
 }
 
@@ -202,36 +236,104 @@ body {
   margin-bottom: 10px;
 }
 
-/* HAUL gauge — recessed instrument well */
-.gauge-well {
-  position: relative;
+/* ── THE RUNG LADDER ─────────────────────────────────────────────────────── */
+/* Same recessed instrument well the gauge sat in — the material is the
+   cabinet's, and it now rhymes with the CRT bezel above it: both are cut into
+   the chassis, not laid on top of it. What changed is what is IN the well.
+
+   RIGID GEOMETRY, on purpose. Every row is exactly --rung-h tall and the
+   columns are `minmax(0, 1fr)`, so neither the number of digits nor the size of
+   the win can move a single box: 1.01x and 5000.00x lay out identically. That
+   is what makes RG-C5 provable in pixels rather than asserted in a comment, and
+   it is also why the card never changes height while you are driving. */
+.ladder {
+  --rung-h: 22px;
+  display: grid;
+  grid-auto-rows: var(--rung-h);
   border-radius: 10px;
-  padding: 8px 6px 4px;
-  background: linear-gradient(180deg, #0a0d13, #05070b);
+  padding: 6px;
+  /* MACHINED SLOTS. One hairline per rung, cut into the well itself and
+     therefore present whether or not that rung carries a number yet — so the
+     rungs below you at dot 0, and above you at the cap, read as empty SLOTS on
+     a ladder rather than as dead space. Static geometry: it is the same at
+     every rung, in every phase, and it never moves. */
+  background:
+    repeating-linear-gradient(180deg,
+      transparent 0 calc(var(--rung-h) - 1px),
+      rgba(255, 255, 255, 0.028) calc(var(--rung-h) - 1px) var(--rung-h)),
+    linear-gradient(180deg, #0a0d13, #05070b);
+  background-origin: content-box, padding-box;
+  background-clip: content-box, padding-box;
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
 }
-.gauge-well svg { display: block; width: 100%; height: auto; }
 
-/* THE MONEY QUESTION: the multiplier is a RATIO and reads neutral; the cash
-   value is MONEY and is the only gold numeral here. A first-timer should never
-   have to work out which of the two is theirs. */
-.hero {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 12px;
-}
-.hero .mult {
-  font-size: 34px; line-height: 1;
-  color: var(--text);
+.rung {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 0 7px;
+  border-left: 3px solid transparent;      /* the rail. Only NOW lights it up. */
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  overflow: hidden;
 }
-.hero .mult.idle { color: var(--faint); }
-.hero .cash { text-align: right; line-height: 1.3; }
-.hero .cash .k { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--dim); }
-.hero .cash .v { font-size: 20px; color: var(--value); font-variant-numeric: tabular-nums; }
+/* THE MONEY QUESTION, one rule: the multiplier is a RATIO and reads neutral;
+   the cash column is MONEY and is therefore gold — the same gold as the dots,
+   the balance and the cash-out plate. One hue, one meaning, no exceptions. */
+.rung .x { justify-self: start; font-size: 13px; color: var(--dim-lift); }
+.rung .t {
+  justify-self: center;
+  font-size: 8px; letter-spacing: 0.16em;
+  color: var(--dim);
+}
+.rung .v { justify-self: end; font-size: 13px; color: var(--value); opacity: 0.45; }
+
+/* one dot away — the whole risk/reward decision, so it is the second-loudest
+   row on the card and it says what it costs in words. */
+.rung.next .x { color: var(--text); }
+.rung.next .v { opacity: 0.8; }
+
+/* rungs already behind you: the multiplier only. That money is history, and
+   five gold numerals stacked would compete with the one that is actually yours. */
+.rung.past .x { color: var(--faint); }
+
+/* YOU ARE HERE — four signals at once, so it can never be misread: it is the
+   only lit plate in the well, the only gold rail, the only row at hero size,
+   and the only one that names itself. */
+.rung.now {
+  grid-row: span 2;                        /* exactly 2 grid rows: 44px        */
+  border-left-color: var(--value);
+  border-radius: 0 7px 7px 0;
+  background: var(--value-dim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+.rung.now .x { font-size: 24px; color: var(--text); letter-spacing: -0.01em; }
+.rung.now .t { color: var(--dim-lift); }
+.rung.now .v { font-size: 20px; opacity: 1; }
+/* Before the bet and after a bust the holding is 0.00 — and a zero is not
+   money, so it does not get money's colour. Gold stays earned. */
+.rung.now .x.idle, .rung.now .v.idle { color: var(--faint); opacity: 1; }
+/* Same rule one level up: a busted position keeps the plate (it is still where
+   you are on the ladder) and loses the gold (there is nothing in it). The red
+   already lives on the numeral — a red plate as well would be a fourth shout
+   on a frame that is doing fine with one. */
+.rung.now.lost { border-left-color: var(--faint); background: rgba(255, 255, 255, 0.028); }
+
+/* THE LANDING. The gold pixel arrives from the maze and the money brightens —
+   cause and effect on the row that owns the value. Fixed duration, fired only
+   by a mote landing: at rest this well is completely still, and a landing at
+   1.01x is the same 260ms as a landing at 400x (RG-C5). No transform — scaling
+   a row of numerals resamples the type, and this build's register is hard
+   pixels. MUST track LAND_FLASH_MS in ui.js. */
+@keyframes rungLand {
+  0%   { background: rgba(240, 181, 66, 0.26); }
+  100% { background: var(--value-dim); }
+}
+.rung.now.land { animation: rungLand 260ms ease-out; }
+
+/* the stake is money too, so it is gold; the cap is a ratio, so it is not. */
+#stake { color: var(--value); }
 
 .sub {
   display: flex;
@@ -344,7 +446,7 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--player); ou
 }
 .fair b { color: var(--dim); font-weight: 500; }
 
-/* ── flying motes: dot → gauge ───────────────────────────────────────────── */
+/* ── flying motes: dot → the rung you are holding ────────────────────────── */
 /* A HARD 2px GOLD PIXEL, not a particle. It was a 7px round blob under a
    feathered glow — the most generic particle body there is, and it abandoned
    the pixel register the instant it left the CRT. Now the screen ejects one of
@@ -364,14 +466,11 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--player); ou
   /* RG-C5: fixed duration + fixed easing. A mote taking you 1.01x -> 1.03x is
      identical to one taking you 400x -> 408x. Only the number differs.
      MUST track `MOTE_FLY_MS` in ui.js (520): that JS timer IS the landing — it
-     removes the node and kicks the gauge. Drift them and the mote either
+     removes the node and flashes the rung. Drift them and the mote either
      vanishes mid-flight or hangs after it has arrived. Same class of invisible
      coupling as STAGE_PAD vs `#stage { padding }` (HANDOFF §5.6). */
   transition: transform 520ms cubic-bezier(0.34, 0.28, 0.2, 1), opacity 520ms ease-in;
 }
-
-@keyframes gaugeKick { 0% { transform: scale(1); } 38% { transform: scale(1.03); } 100% { transform: scale(1); } }
-.gauge-well.kick { animation: gaugeKick 260ms ease-out; }
 
 /* ── touch d-pad ─────────────────────────────────────────────────────────── */
 .dpad { display: none; flex-direction: column; align-items: center; gap: 6px; }
@@ -397,12 +496,60 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--player); ou
  * shell, which is the only layout `display: contents` would actually destroy. */
 @media (hover: none) and (pointer: coarse) and (max-width: 900px) {
   .shell { display: contents; }
-  #stage, .col { width: 100%; max-width: 1080px; }
+  .col { width: 100%; max-width: 1080px; }
   .topbar { order: 1; }
   #stage  { order: 2; }
   .dpad   { order: 3; }
   .col    { order: 4; }
   .legend { order: 5; }
+
+  /* ── FULL-BLEED BEZEL: give the phone to the game ──────────────────────────
+   * WIDTH binds the integer canvas scale, not height:
+   *   scale = floor(min((stageWidth - padX) * dpr / 224, innerHeight*0.76*dpr / 288))
+   * At 412x915 / DPR 3 the height term is 7.24 and nowhere near binding, while
+   * the width term was 4.66 — so the maze was 4x purely because the stage was a
+   * 380px card inside a 16px page gutter. Taking the full 412 and narrowing the
+   * bezel rail to 8px makes the width term 5.09, and the 393px iPhone 5.05:
+   * scale 5 on both, a 25% larger maze at exactly the same crispness. That is
+   * what recovers the GATE label and tells the five hunters apart.
+   *
+   * `calc(100% + pad*2)` with a negative inline margin, NOT `100vw`: 100vw
+   * includes a classic scrollbar and would reintroduce the horizontal overflow
+   * this build just spent a session killing.
+   *
+   * `--stage-pad-x` is read back by `resize()` in game.js from the element's
+   * computed style, so this value cannot silently drift out of sync with the
+   * canvas sizing any more (HANDOFF §5.6). */
+  /* 12px between blocks instead of 16: the phone stack is five deep, and the
+     four saved pixels per seam are what put the rung you are HOLDING above the
+     fold on a 852px iPhone as well as a 915px Pixel (measured — it lands at
+     831 of 852 instead of 855 of 852). */
+  :root { --stage-pad-x: 8px; --stage-pad-y: 8px; --body-gap: 12px; }
+  #stage {
+    width: calc(100% + var(--page-pad) * 2);
+    max-width: none;
+    margin-inline: calc(var(--page-pad) * -1);
+    /* joined to the top plate: cabinet, then screen, with no seam of page
+       between them. Cancels the body's flex gap — hence the token, so it
+       cannot overlap the plate if that gap is ever retuned. */
+    margin-top: calc(var(--body-gap) * -1);
+    border-radius: 0;
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+      inset 0 20px 30px -20px rgba(0, 0, 0, 1),
+      inset 0 -20px 30px -20px rgba(0, 0, 0, 1);
+  }
+  /* the control plate goes edge to edge too, or the widest object on the phone
+     sits under a narrower one and the top of the screen reads as two unrelated
+     pieces instead of one machine. */
+  .topbar {
+    width: calc(100% + var(--page-pad) * 2);
+    max-width: none;
+    margin-inline: calc(var(--page-pad) * -1);
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
 }
 
 .ghost { font-size: 10px; letter-spacing: 0.1em; padding: 0 10px; min-height: 32px; color: var(--dim-lift); }
@@ -425,8 +572,8 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--player); ou
 
 @media (prefers-reduced-motion: reduce) {
   .mote { transition-duration: 200ms; }
-  .gauge-well.kick { animation: none; }
-  #screen { box-shadow: 0 0 0 1.5px var(--ink); }
+  .rung.now.land { animation: none; }
+  #screen { box-shadow: 0 0 0 1.5px #000, 0 0 0 2.5px rgba(255, 255, 255, 0.035); }
   * { transition-duration: 0.01ms !important; }
 }
 
