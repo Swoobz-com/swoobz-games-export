@@ -173,4 +173,4 @@ await page.setContent(html, { waitUntil: 'networkidle0' });
 await new Promise((r) => setTimeout(r, 1200));
 await page.screenshot({ path: 'docs/BOARD-DEPTH.png', fullPage: true });
 await browser.close();
-console.log('written: shots-concept/board-depth.png');
+console.log('written: docs/BOARD-DEPTH.png');
