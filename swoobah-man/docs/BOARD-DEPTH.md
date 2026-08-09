@@ -1,7 +1,7 @@
 # BOARD DEPTH + THE PLUSH CREW — proposal
 
 **Date:** 2026-08-09 · **Status:** proposed, nothing built yet
-**Sheet:** `BOARD-DEPTH.png` (this folder) · **Regenerate:** `node concept-board-depth.mjs`
+**Sheet:** `../output/BOARD-DEPTH.png` · **Regenerate:** `node concept-board-depth.mjs`
 
 Source art: `C:\Users\Erstr\OneDrive\Bureaublad\characterpacman\` — 16 renders of a
 **mascot crew**, not one mascot: the same costume on different animals (black furry, ginger

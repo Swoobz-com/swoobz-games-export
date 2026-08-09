@@ -171,6 +171,6 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1560, height: 1200, deviceScaleFactor: 2 });
 await page.setContent(html, { waitUntil: 'networkidle0' });
 await new Promise((r) => setTimeout(r, 1200));
-await page.screenshot({ path: 'docs/BOARD-DEPTH.png', fullPage: true });
+await page.screenshot({ path: 'output/BOARD-DEPTH.png', fullPage: true });
 await browser.close();
-console.log('written: docs/BOARD-DEPTH.png');
+console.log('written: output/BOARD-DEPTH.png');
