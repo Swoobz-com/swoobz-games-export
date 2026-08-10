@@ -113,7 +113,27 @@
      * to have somewhere to fall, and the blur had to come down. #0a1c26 is
      * within a hair of the reference's own #091b25 and still leaves the block
      * face at 3.06:1 against it, above the 3:1 structural floor. */
-    floor: '#0a1c26', floorLift: 'rgba(255,255,255,0.028)', pit: '#01070b',
+    /* MEASURED AGAINST THE REFERENCE, not adjusted by eye. The aligned-edge
+     * audit reads the unshadowed corridor floor at L 23.0 in
+     * 32-premium-2d.jpg and read OURS at L 31.1 — 35% too light, and that gap
+     * was the whole of the ladder deficit: our block face is already within 9%
+     * of the reference's (98.8 vs 90.4) and our face/thickness ratio already
+     * matches it (1.60 vs 1.62). So the ladder is opened from the FLOOR end,
+     * which is also the end that cannot cost anything: a darker floor RAISES
+     * gold-on-floor contrast (8.9:1 -> 9.5:1) instead of eating it.
+     *
+     * Two thirds of the 8-point excess was not the floor colour at all but the
+     * CHECKER on top of it: rgba(255,255,255,0.028) lifts #0a1c26 from L 24.9
+     * to L 31.4, and the reference's corridors show no checker lift worth
+     * measuring (its p90 sits at its own bare floor). The checker earns its
+     * keep as a width cue in motion, so it is reduced rather than deleted —
+     * 0.008 keeps the cue at a third of the strength and stops it flooding the
+     * corridor.
+     *
+     * The face/floor WCAG pair IMPROVES: #17727d on #081a23 is 3.18:1, against
+     * 3.10:1 on the old floor, so the 3:1 structural minimum that pinned the
+     * face colour is still met with more margin than before. */
+    floor: '#081a23', floorLift: 'rgba(255,255,255,0.008)', pit: '#01070b',
     orb: '#f0b542', power: '#f5d98a',          // gold = money (shared registry)
     /* A coin is a MINTED DISC, not a dot: one lighter slash across it and one
      * darker rim under it. Both are shades of the SAME registry gold — the hue
@@ -589,19 +609,83 @@
    * Logical units, TILE = 8. Ratios carried over from the reference art, where
    * the tile is 40px: R 13/40, mass lift 5/40, coin radius 8/40. */
   var SLAB_R      = 2.6;    // 0.325 tile — the corner the corner-rule rounds
-  var MASS_LIFT   = 1.15;   // the block's thickness, peeking out below it
-  /* The lit rim, measured off the reference at 100%: its rim is ~15% of a tile,
-   * where the mock's was 7.5% and read as a hairline rather than as a moulded
-   * edge catching light. 1.0 of 8 is 12.5% with a soft companion over it. */
-  var RIM_W       = 1.0;    // the crisp lit core on the top/left faces
-  var RIM_SOFT_W  = 2.4;    // its soft companion, at RIM_SOFT_A
-  var RIM_SOFT_A  = 0.32;
-  /* Two blurred passes rather than the mock's single hard offset copy. TUNED
-   * FOR ONE-TILE CORRIDORS: at the reference's blur these two together filled
-   * an 8px corridor from both sides and the floor never showed, which reads as
-   * "the board is black" rather than "the blocks are thick". */
-  var CAST_DX     = 0.8, CAST_DY = 1.3, CAST_BLUR = 1.6, CAST_A = 0.42;
-  var CONTACT_DY  = 0.3, CONTACT_BLUR = 0.55, CONTACT_A = 0.4;
+  /* THE BLOCK'S THICKNESS, seen edge-on under its own face.
+   *
+   * 1.15 shipped first and the board read FLAT. Measured rather than argued
+   * about, by `_qa-depth-audit.mjs`, which aligns every block-bottom edge in
+   * both images on that edge and averages the luminance profile (2318 edges in
+   * the reference, 1651 in ours) instead of trusting one hand-placed column:
+   *
+   *     reference 32-premium-2d.jpg   thickness band = 0.30 of a tile
+   *     ours at MASS_LIFT 1.15        thickness band = 0.14 of a tile
+   *
+   * 0.14 x 8 = 1.15, so the instrument recovers the constant exactly and the
+   * gap is real, not an artefact. 0.30 x 8 = 2.4. This is the single biggest
+   * lever on whether the board reads as blocks above a floor: at 3 device
+   * pixels the darker side is a LINE, and a line is a drawing of an edge rather
+   * than the side of a solid. */
+  var MASS_LIFT   = 2.4;
+  /* THE LIT RIM. Now measured off the reference by the same aligned-edge method
+   * as everything else (flip the image and a block's TOP edge becomes the
+   * profiler's bottom-edge case), and the reference turns out to draw a
+   * CHAMFER, not a glow:
+   *
+   *     reference   body 89.5 flat, hard step to 153, FLAT across 0.16 t,
+   *                 hard step down at the block's outer edge
+   *     ours (1.0/2.4/0.32)
+   *                 a 0.26 t RAMP — 97 → 103 → 109 → 119 → 135 → peak 137 for
+   *                 0.04 t → 113 → edge. Never flat, never at full value.
+   *
+   * So the gap was mostly SHAPE. 1.3 of 8 is the reference's own 0.16 t, and a
+   * narrower, fainter companion stops the core smearing into a halo — the
+   * companion exists so the edge is not vector clip-art, not so it becomes a
+   * glow around the block.
+   *
+   * The rim COLOUR is deliberately not touched. The reference's lip renders at
+   * L 153 against our 147, and closing that 4% would mean brightening
+   * PAL.wallLit, whose relative luminance is PINNED at 0.323 because the volt
+   * GATE wins against its own maze on exactly that gap (PROTECT #2, named as
+   * fragile). L 153 would take volt/maze from 2.15x to 1.97x. Six luminance
+   * points is not worth spending a protected margin on. */
+  var RIM_W       = 1.3;    // the crisp lit core on the top/left faces — 0.16 tile
+  var RIM_SOFT_W  = 1.9;    // its soft companion, at RIM_SOFT_A
+  var RIM_SOFT_A  = 0.22;
+  /* THE CAST SHADOW — and the reason it is DIRECTIONAL rather than merely big.
+   *
+   * The first attempt at depth used the reference's apparent blur radially, and
+   * because this maze runs ONE-TILE corridors it filled every corridor from all
+   * four sides and the whole board went black. Backing the blur off to 1.6
+   * fixed the black board and left no shadow at all: the measured profile below
+   * a block was DEAD FLAT at 0.85-0.86 of the open floor from 0.2 t to 0.8 t —
+   * a uniform pool, not a shadow. That is the finding this round exists to fix.
+   *
+   * The fix is not more blur, it is DIRECTION. A canvas shadow is a Gaussian
+   * around an offset silhouette, so it bleeds upward by (blur - dy) and leftward
+   * by (blur - dx). Hold dy >= blur and the shadow can never climb ABOVE its own
+   * caster — a horizontal corridor is then lit from below no matter how long the
+   * shadow gets, which is what makes a deep shadow safe here.
+   *
+   * The numbers come from the reference's own two profiles (down, and right via
+   * the transposed pass), not from taste:
+   *     DOWN   floor darkens to 0.65x under the block and recovers by ~0.65 t
+   *            -> visible shadow ends 5.3 px below an 8 px tile: dy + blur.
+   *     RIGHT  floor darkens to 0.80x and recovers by ~0.28 t
+   *            -> 2.5 px: dx + blur.
+   * dy 4.2 / dx 1.4 / blur 1.1 satisfies both. And because BOTH offsets now
+   * exceed the blur, the shadow bleeds neither upward nor leftward at all: it
+   * exists only down and to the right of the thing casting it, which is the
+   * whole reason a shadow this deep is safe in a one-tile corridor.
+   *
+   * Measured result against the reference, same instrument on both:
+   *     down   ref 15.0 (0.65x floor) at 0.32 t, flat, recovered by 0.70 t
+   *            us  15.9 (0.64x floor) at 0.34 t, flat, recovered by 0.70 t
+   *     right  ref 22.7 of 28.4 (0.80x) over 0.25 t
+   *            us  19.3 of 22.8 (0.84x) over 0.25 t */
+  var CAST_DX     = 1.4, CAST_DY = 4.2, CAST_BLUR = 1.1, CAST_A = 0.50;
+  /* The tight contact darkening. Radial ON PURPOSE (it is the ambient-occlusion
+   * line where two surfaces meet, which has no direction), so it is kept small:
+   * anything wider fights the one light the cast shadow establishes. */
+  var CONTACT_DY  = 0.45, CONTACT_BLUR = 0.6, CONTACT_A = 0.30;
   var SLAB_CORNER = SLAB_R * 1.6;   // the board's own outer corner
   var CHECKER     = 1;      // checker cell, in tiles
   var COIN_R      = 1.45;   // 0.18 tile — leaves the corridor floor some air
@@ -735,13 +819,28 @@
     }
   }
 
-  /** Turn the canvas shadow on for one fill, then off again. */
+  /** Turn the canvas shadow on for one fill, then off again.
+   *
+   *  THE SHADOW PARAMETERS DO NOT GO THROUGH THE TRANSFORM, so this scales them
+   *  by hand. Every other number in the render section is in logical units and
+   *  is carried into device pixels by the one `setTransform(dscale)`; the shadow
+   *  attributes are the single exception in the whole 2D API. Verified rather
+   *  than assumed (`_qa-shadowprobe.mjs`): the same 10-unit shadowOffsetY lands
+   *  at device y=59 under setTransform(1) AND under setTransform(3).
+   *
+   *  Left unscaled, the depth of this board was a function of how big the board
+   *  happened to be: CAST_DY 1.3 meant 0.44 logical px on desktop (dscale 2.95)
+   *  and 0.25 on a Pixel 7 (dscale 5.26) — the shadow shrank on the device with
+   *  the smallest tiles, and the measured profile under a block came back DEAD
+   *  FLAT at 0.85 of the open floor, which is a board with no cast shadow at
+   *  all. Scaling here makes the constants mean what their comments claim and
+   *  makes the board's depth identical at every size. */
   function withShadow(x, colour, blur, dx, dy, alpha, fn) {
     x.save();
     x.shadowColor = colour;
-    x.shadowBlur = blur;
-    x.shadowOffsetX = dx;
-    x.shadowOffsetY = dy;
+    x.shadowBlur = blur * dscale;
+    x.shadowOffsetX = dx * dscale;
+    x.shadowOffsetY = dy * dscale;
     x.globalAlpha = alpha;
     fn();
     x.restore();
@@ -1071,38 +1170,47 @@
     ctx.lineWidth = GATE_W;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    if (live) { ctx.shadowColor = PAL.player; ctx.shadowBlur = GATE_GLOW; }
+    /* `* dscale` for the same reason withShadow() does it: shadowBlur is in
+     * device pixels and skips the transform, so an unscaled GATE_GLOW made the
+     * bloom a different size on every device. */
+    if (live) { ctx.shadowColor = PAL.player; ctx.shadowBlur = GATE_GLOW * dscale; }
     ctx.stroke();
     if (live) ctx.stroke();                        // twice: the bloom accumulates
     ctx.restore();
 
-    /* The label, ENGRAVED into the wall block directly under the arch — (13,2)
-     * is solid, so there is a face there to cut it into. It used to sit on its
-     * own black plate, which on a lit slab reads as a UI tooltip pasted over
-     * the game. A dark offset under the type does the legibility job that the
-     * plate was doing, without putting a hole in the board.
+    /* THE "GATE" LABEL IS GONE, and the arch carries the meaning alone.
      *
-     * It stays. The arch alone is unambiguous to anyone who has banked once;
-     * the label is for the player who has not, and this is the object the whole
-     * loop is aimed at. */
-    ctx.save();
-    /* 5.2 logical px, which is 9.2 CSS px on a 393px iPhone and 15 on desktop.
-     * taste-guardian measured the old label at ~5 physical px on a phone — on
-     * the one object in the game the whole loop is aimed at. The block under
-     * the arch is two tiles wide (13-14, row 2), so "GATE" at this size has
-     * 16 logical px of face to sit on and uses 12.5 of them. */
-    ctx.font = '5.2px "Geist Mono", ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    var ly = gy + TILE + 1.3;
-    ctx.globalAlpha = 0.55;
-    ctx.fillStyle = PAL.pit;
-    ctx.fillText('GATE', cx, ly + 0.5);
-    ctx.globalAlpha = live ? 0.95 : 0.6;
-    ctx.fillStyle = PAL.player;
-    ctx.fillText('GATE', cx, ly);
-    ctx.restore();
-    ctx.textAlign = 'left';
+     * It was illegible at every size and it could not be fixed in place, for
+     * three reasons that compound:
+     *
+     *  1. CYAN ON CYAN, measured. Volt at the alpha it was drawn with, over the
+     *     block face it sat on, is 2.45:1 — against a 4.5:1 floor for body text
+     *     and a 3:1 floor for anything structural. It cannot be recoloured out
+     *     of the problem either: the gate is volt by PROTECT #2, and the block
+     *     under it is the maze's teal by construction.
+     *  2. IT STRADDLED TWO BACKGROUNDS. The label centred on the GATE's own
+     *     column (13.5 tiles) while the solid block beneath spans columns 13-14
+     *     (centre 14.0), so 2.25 logical px of a 12.5 px word hung off the face
+     *     and over the dark corridor. Half the word had one contrast, half had
+     *     another.
+     *  3. AT 5.2 LOGICAL PX it is 9.2 CSS px on a 393px iPhone. Four mono
+     *     glyphs at 9 px are texture, not type, at ANY contrast — and the one
+     *     treatment that would have carried them, an opaque plate, was already
+     *     rejected here as a UI tooltip pasted onto the game world.
+     *
+     * Nothing is lost, because the chassis already says the word FIVE times at
+     * readable sizes, including on the primary CTA during a live run:
+     *     index.html:92   "Walk to the GATE to bank what you have."
+     *     index.html:103  "Cash out by walking into the GATE"
+     *     ui.js:287       the CTA itself — "CASH OUT AT THE GATE"
+     *     ui.js:290       "Drive to the GATE to bank ..."
+     *     ui.js:304       "Cash out by walking into the GATE"
+     * The canvas label was the same word in the one register where it could not
+     * be read. The referent is unambiguous: the arch is the only hollow shape
+     * on the board, the only volt object on it, and the only thing that fills
+     * with gold as your money grows — and §4 settles that cash-out is a PLACE,
+     * which is why no other place here (the tunnels, the power orbs) is
+     * labelled either. */
   }
 
   /** Frames elapsed inside the dying window, clamped. Holds at DEATH_TOTAL_F
