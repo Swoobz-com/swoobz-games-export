@@ -55,6 +55,13 @@
 
   var el = {};
   var state = null;
+  /* The arcade score used to be printed twice — `SCORE 000150` in the 8px pixel
+   * font inside the CRT and `DOTS 15` in Geist Mono 200px away, the same state
+   * in two typographic registers with neither trusting the other
+   * (taste-guardian 4b). The canvas copy is gone with the in-canvas HUD, so
+   * this is now the only one, and `NO CASH VALUE` came with it — that
+   * disclaimer belongs directly under the number it disclaims. */
+  var lastScore = -1;
   var liveMotes = [];          // { el, timer } — the timer IS the landing
   var lastLaunchAt = -1e9;
   var landTimer = null;
@@ -320,9 +327,22 @@
       : 'Commit a run to publish its seed hash.';
   }
 
+  /**
+   * The arcade score, which is NOT money and is labelled as such one line
+   * below. Called from the render loop, so it is a compare on every frame in
+   * which nothing has been eaten and a DOM write on the ones where something
+   * has. Takes the score and nothing else — no rung, no streak, no session
+   * (RG-C5); it changes a numeral and never a duration, a size or a colour.
+   */
+  function setScore(v) {
+    if (v === lastScore || !el.score) return;
+    lastScore = v;
+    el.score.textContent = String(v).padStart(6, '0');
+  }
+
   function bind() {
     el = {
-      balance: $('balance'), wager: $('wager'), stake: $('stake'),
+      balance: $('balance'), wager: $('wager'), stake: $('stake'), score: $('score'),
       hist: $('hist'), fair: $('fair'),
       cta: $('cta'), ctaHint: $('cta-hint'), eyebrow: $('console-eyebrow'),
       betControls: $('bet-controls'), chips: $('chips'), profiles: $('profiles'),
@@ -374,10 +394,11 @@
   }
 
   root.SwoobahUI = {
-    init: function (s) { state = s; bind(); render(); },
+    init: function (s) { state = s; bind(); render(); setScore(0); },
     render: render,
     flyMote: flyMote,
     cancelMotes: cancelMotes,
+    setScore: setScore,
     onCta: function (fn) { $('cta').addEventListener('click', fn); },
     MOTE_FLY_MS: MOTE_FLY_MS,
     LAND_FLASH_MS: LAND_FLASH_MS,

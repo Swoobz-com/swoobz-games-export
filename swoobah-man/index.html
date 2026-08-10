@@ -56,6 +56,21 @@
         <span>STAKE <b id="stake">10.00</b></span>
         <span>CAP <b>5000.00x</b></span>
       </div>
+
+      <!-- THE ARCADE SCORE, and the only copy of it.
+           It used to be printed twice: `SCORE 000150` in the 8px pixel font
+           inside the CRT and again out here, the same state in two typographic
+           registers 200px apart (taste-guardian 4b). The canvas copy came off
+           with the in-canvas HUD; this is the survivor.
+
+           `NO CASH VALUE` travelled with it, deliberately: that disclaimer's
+           whole job is to sit directly under the number it disclaims. It is in
+           the NEUTRAL register, never gold — gold means money in this build and
+           the arcade score is not money, which is exactly what the line says. -->
+      <div class="sub arcade">
+        <span>ARCADE SCORE <b id="score">000000</b></span>
+        <span class="nocash">NO CASH VALUE</span>
+      </div>
     </div>
 
     <!-- bet console -->

@@ -197,21 +197,35 @@ body {
   touch-action: none;
 }
 
-/* cyan job 2: the glass interior light. ONE bloom, not two — a violet phosphor
-   under a cyan halo was both the banned violet+cyan pair and plain haze. Now a
-   single tight holo-teal spill that matches the maze ink it comes from.
-   The second ring is the bezel's inner lip catching light where the glass is
-   seated — the detail that makes the screen read as SET IN rather than pasted
-   on. It is a 1px hairline, not a glow. */
+/* THE CANVAS IS NOW TRANSPARENT AND VECTOR, and everything that used to be
+   done to it from out here is done inside it instead.
+
+   - `image-rendering: pixelated` is gone: there is no bitmap being magnified
+     any more. The backing store is sized in device pixels and the CSS size is
+     derived back from it, so the mapping is exactly 1:1 and `pixelated` would
+     only ever harden an anti-aliased curve that is supposed to be smooth.
+   - `background: #000` is gone: the board draws its own floor, its own rounded
+     outer corners and its own drop shadow into a 4px logical margin. A black
+     element background would put a hard square behind a rounded slab.
+   - the three box-shadows are gone with it. A CSS box-shadow is rectangular;
+     on a transparent canvas holding a rounded board it reads as a glowing
+     rectangle floating behind the game. The "set into the bezel" job those
+     rings were doing is now done by the slab's own cast shadow, which follows
+     the actual silhouette instead of the element box. */
 #screen {
   display: block;
-  image-rendering: pixelated;
-  background: #000;
-  border-radius: 2px;
+  background: transparent;
+  /* THE SLAB'S SHADOW ONTO THE BEZEL. It is out here rather than inside the
+     canvas for a measured reason: an in-canvas shadow needs a margin to fall
+     into, and at the 4px margin it wanted, the MAZE on a 393px iPhone came out
+     narrower than it was before the change. The element box is the board plus
+     one logical pixel, and `resize()` writes a border-radius that tracks the
+     board's own corner at whatever scale it is running, so this follows the
+     same silhouette at a margin cost of 1px instead of 4.
+     Static, and on a composited property — it never repaints the canvas. */
   box-shadow:
-    0 0 0 1.5px #000,
-    0 0 0 2.5px rgba(255, 255, 255, 0.035),
-    0 0 40px -14px rgba(18, 104, 115, 0.75);
+    0 6px 18px -6px rgba(1, 7, 11, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
 /* ── plaque cards ────────────────────────────────────────────────────────── */
@@ -347,6 +361,14 @@ body {
   border-top: 1px solid var(--hairline);
 }
 .sub b { color: var(--text); font-weight: 500; }
+
+/* The arcade score row. Deliberately the QUIETEST thing on the card: it is the
+   only readout here that is not money, and the line under it says so. Mono for
+   the numeral (numbers are always mono), neutral for the colour — gold would be
+   a lie. Tabular so a six-digit score cannot shove the disclaimer sideways. */
+.sub.arcade { margin-top: 7px; padding-top: 7px; }
+.sub.arcade b { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--dim-lift); }
+.sub.arcade .nocash { color: var(--faint); letter-spacing: 0.08em; font-size: 9px; align-self: center; }
 
 /* ── keys: physical caps (VendingExperience.tsx:319-331) ─────────────────── */
 .step, .chip, .ghost, .dpad button {
@@ -573,7 +595,6 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--player); ou
 @media (prefers-reduced-motion: reduce) {
   .mote { transition-duration: 200ms; }
   .rung.now.land { animation: none; }
-  #screen { box-shadow: 0 0 0 1.5px #000, 0 0 0 2.5px rgba(255, 255, 255, 0.035); }
   * { transition-duration: 0.01ms !important; }
 }
 

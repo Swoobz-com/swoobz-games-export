@@ -346,31 +346,48 @@ ok('§5.6 every orb is physically reachable — autopilot clears the maze', () =
 })
 
 console.log('\nrender path — headless canvas stub')
-/* The draw code was never exercised by this gate: a typo in drawMaze/drawGate/
- * drawHud would sail through every other check and only show up as a frozen
- * canvas in a browser. Stub a 2D context, run real frames, and assert the
- * render both COMPLETES and actually paints. */
-function stubCtx() {
-  const calls = { fillRect: 0, fillText: 0, drawImage: 0, arc: 0, fill: 0, stroke: 0 }
+/* The draw code was never exercised by this gate: a typo in drawBoard/drawGate/
+ * drawCollectibles would sail through every other check and only show up as a
+ * frozen canvas in a browser. Stub a 2D context, run real frames, and assert
+ * the render both COMPLETES and actually paints.
+ *
+ * The stub now also records every fillStyle/strokeStyle assigned and every
+ * transform set. That is what lets the assertions below survive the move from
+ * a pixel backbuffer to a vector board: counting `fillRect` used to be a proxy
+ * for "the maze mass painted", and the maze mass is no longer made of
+ * fillRects. Recording the INK proves each layer of the board actually ran. */
+function stubCtx(w = 448) {
+  const calls = {
+    fillRect: 0, fillText: 0, drawImage: 0, arc: 0, ellipse: 0, fill: 0, stroke: 0,
+    clip: 0, clearRect: 0, roundRect: 0, rect: 0, save: 0, restore: 0,
+  }
+  const ink = new Set()
+  const transforms = []
+  const h = Math.round(w * 256 / 232)
   const noop = () => {}
+  const grad = { addColorStop: (_, c) => ink.add(String(c)) }
   const ctx = new Proxy({}, {
     get(_, k) {
-      if (k in calls) return (...a) => { calls[k]++; return undefined }
-      if (k === 'canvas') return { width: 448, height: 576 }
+      if (k in calls) return () => { calls[k]++ }
+      if (k === 'setTransform') return (...a) => { transforms.push(a) }
+      if (k === 'createLinearGradient') return () => grad
+      if (k === 'canvas') return { width: w, height: h }
       if (k === 'measureText') return () => ({ width: 10 })
       return typeof k === 'string' ? noop : undefined
     },
-    set() { return true },
+    set(_, k, v) {
+      if (k === 'fillStyle' || k === 'strokeStyle' || k === 'shadowColor') ink.add(String(v))
+      return true
+    },
   })
-  return { ctx, calls }
+  return { ctx, calls, ink, transforms, w, h }
 }
 
-ok('render() completes and paints, idle + live + bust', () => {
+/** Three real frames — idle, mid-run, and the Warden — through the real render. */
+function threeFrames(stub) {
   const G = globalThis.SwoobahGame
-  const stub = stubCtx()
   const s = G.newGame()
-  // hand the engine our stubbed contexts
-  G.__setContextsForTest(stub.ctx, stub.ctx, { width: 448, height: 576 })
+  G.__setContextsForTest(stub.ctx, { width: stub.w, height: stub.h })
   G.render(s)                                   // idle
   arm(s)
   for (let i = 0; i < 400; i++) { s.player.wantDir = DIRS4[i % 4]; G.tick(s) }
@@ -378,10 +395,125 @@ ok('render() completes and paints, idle + live + bust', () => {
   s.round.survived = 0; s.round.rung = 0
   G.tick(s)
   G.render(s)                                   // warden / settled
-  if (stub.calls.fillRect < 100) throw new Error(`only ${stub.calls.fillRect} fillRect calls — maze mass is not painting`)
-  if (stub.calls.drawImage < 3) throw new Error('backbuffer never blitted to screen')
-  if (stub.calls.fillText < 3) throw new Error('no text painted (HUD / GATE plate missing)')
-  return `${stub.calls.fillRect} fillRect · ${stub.calls.fillText} fillText · ${stub.calls.drawImage} blits`
+  return s
+}
+
+ok('render() completes and paints, idle + live + bust', () => {
+  /* WAS: `fillRect >= 100` (the maze mass was 600-odd 8x8 fillRects) and
+   * `drawImage >= 3` (the 224x288 backbuffer reaching the screen). Neither
+   * exists now — the board is compound paths and there is no backbuffer — so
+   * both would have passed forever on an empty canvas. Replaced with counts of
+   * the primitives the vector board is actually made of. */
+  const stub = stubCtx()
+  threeFrames(stub)
+  const c = stub.calls
+  if (c.fill < 3 * 6) throw new Error(`only ${c.fill} path fills over 3 frames — the board is not painting`)
+  if (c.stroke < 3 * 3) throw new Error(`only ${c.stroke} strokes — the lit rim / coin slash / gate arch is missing`)
+  if (c.roundRect < 3 * 500) throw new Error(`only ${c.roundRect} roundRects — the slab is not being traced per tile`)
+  if (c.arc < 3 * 200) throw new Error(`only ${c.arc} arcs — the coins are not being drawn`)
+  if (c.clearRect < 3) throw new Error('the transparent canvas is never cleared — frames will composite on top of each other')
+  if (c.fillText < 3) throw new Error('no text painted (GATE plate / banner missing)')
+  return `${c.fill} fills · ${c.stroke} strokes · ${c.roundRect} roundRects · ${c.arc} arcs · ${c.fillText} fillText`
+})
+
+ok('render() applies the DEVICE transform, so a DPR-3 phone gets a DPR-3 board', () => {
+  /* This is the check that replaces "backbuffer blitted to screen", and it is a
+   * stronger one. The classic failure of a vector canvas is drawing in logical
+   * units into a backing store sized in device pixels: nothing throws, every
+   * count above still passes, and the board renders into the top-left corner at
+   * a third of its size on exactly the DPR-3 phones this change is for.
+   * Assert the one scale factor that cannot be wrong. */
+  /* A real Pixel 7 backing store: (412 CSS viewport - 16px bezel rail) x DPR 3.
+   * Derived, not a magic number, so the fixture cannot drift out of meaning
+   * the day the board's aspect changes again. */
+  const stub = stubCtx((412 - 16) * 3)
+  threeFrames(stub)
+  const V = globalThis.SwoobahGame.VIEW
+  const want = stub.w / V.W
+  const tileDevicePx = want * V.TILE
+  if (tileDevicePx < 30) {
+    throw new Error(`a Pixel 7 would get a ${tileDevicePx.toFixed(1)}px tile — DPR is not reaching the board`)
+  }
+  const scales = stub.transforms.map((t) => t[0])
+  if (!scales.some((v) => Math.abs(v - want) < 1e-9)) {
+    throw new Error(`no setTransform at the device scale ${want.toFixed(4)} — saw ${JSON.stringify(scales.slice(0, 6))}`)
+  }
+  if (!scales.some((v) => v === 1)) throw new Error('the canvas is never cleared in device space')
+  if (Math.abs(V.scale() - want) > 1e-9) throw new Error(`VIEW.scale() reports ${V.scale()}, not ${want}`)
+  return `${stub.w}px backing store → setTransform(${want.toFixed(4)}) · tile = ${tileDevicePx.toFixed(2)} device px`
+})
+
+ok('every layer of the premium board actually paints its own ink', () => {
+  /* The board is five stacked layers and any one of them can silently stop
+   * painting — a loop that never enters, a colour that resolves to undefined,
+   * a `continue` in the wrong place — without throwing and without changing a
+   * single call count. Assert the INK: each layer's colour has to reach the
+   * context at least once across three real frames. */
+  const stub = stubCtx()
+  threeFrames(stub)
+  const P = globalThis.SwoobahGame.PAL
+  const need = [
+    ['the slab shadow / mouth', P.pit],
+    ['the corridor floor', P.floor],
+    ['the checker', P.floorLift],
+    ['the block mass (thickness)', P.wallMass],
+    ['the lit rim', P.wallLit],
+    ['coin gold', P.orb],
+    ['coin highlight', P.orbHi],
+    ['coin shade', P.orbLo],
+    ['the GATE (volt or its idle filament)', P.player],
+  ]
+  const missing = need.filter(([, hex]) => !stub.ink.has(hex)).map(([name]) => name)
+  if (missing.length) throw new Error(`never painted: ${missing.join(' · ')}`)
+  /* The BODY is the one layer that goes through a gradient rather than a flat
+   * fillStyle, so it is asserted through the gradient's own stops. */
+  const body = [...stub.ink].filter((v) => /^rgb\(/.test(v))
+  if (body.length < 2) throw new Error('the block body gradient has fewer than two stops — the one light is gone')
+  return `${need.length} layers + a ${body.length}-stop body gradient`
+})
+
+ok('THE CORNER RULE: rounded only where BOTH neighbours are empty', () => {
+  /* This one predicate is what turns 600 identical 8x8 tiles into one
+   * continuous slab with soft outer corners and clean inner junctions — the
+   * whole reason the premium look works on a real topology. It is a pure
+   * function, so gate it directly instead of inferring it from a pixel count.
+   * Corner order is roundRect's: [tl, tr, br, bl]. */
+  const G = globalThis.SwoobahGame, Mz = globalThis.SwoobahMaze
+  const grid = Mz.build()
+  const R = (c, r) => G.slabCorners(grid, c, r).map((v) => (v > 0 ? 1 : 0)).join('')
+  const cases = [
+    // the board's own top-left corner: off-board counts as OPEN, so it rounds
+    ['outer corner (0,0)', 0, 0, '1000'],
+    ['outer corner (27,0)', Mz.W - 1, 0, '0100'],
+    ['outer corner (0,30)', 0, Mz.H - 1, '0001'],
+    ['outer corner (27,30)', Mz.W - 1, Mz.H - 1, '0010'],
+    // mid-run of the top border: neighbours left and right are wall → flat
+    ['top border run (10,0)', 10, 0, '0000'],
+  ]
+  for (const [name, c, r, want] of cases) {
+    if (!Mz.isWall(grid, c, r)) throw new Error(`${name} is not a wall — the fixture is wrong`)
+    const got = R(c, r)
+    if (got !== want) throw new Error(`${name}: corners ${got}, expected ${want}`)
+  }
+  /* And the rule holds everywhere: no wall tile may round a corner that faces
+   * another wall, because that is exactly what would re-open the seams. */
+  let rounded = 0, flat = 0
+  for (let r = 0; r < Mz.H; r++) {
+    for (let c = 0; c < Mz.W; c++) {
+      if (!Mz.isWall(grid, c, r)) continue
+      const k = G.slabCorners(grid, c, r)
+      const nb = (cc, rr) => (cc < 0 || cc >= Mz.W || rr < 0 || rr >= Mz.H) ? false : Mz.isWall(grid, cc, rr)
+      const u = nb(c, r - 1), d = nb(c, r + 1), l = nb(c - 1, r), rt = nb(c + 1, r)
+      const want = [(!u && !l), (!u && !rt), (!d && !rt), (!d && !l)]
+      for (let i = 0; i < 4; i++) {
+        if ((k[i] > 0) !== want[i]) throw new Error(`(${c},${r}) corner ${i} is ${k[i]}, rule says ${want[i]}`)
+        if (want[i]) rounded++; else flat++
+      }
+    }
+  }
+  if (rounded === 0) throw new Error('not one corner rounds — the slab is a grid of squares')
+  if (flat === 0) throw new Error('every corner rounds — the slab is a bag of lozenges')
+  return `${rounded} rounded / ${flat} flat across ${rounded + flat} corners of the real 28x31 topology`
 })
 
 /* §5.9 again: the death sequence is the most emotionally loaded frame in the
@@ -408,7 +540,7 @@ ok('death sequence paints all four beats (prologue / seize / winding / rest)', (
   if (!s.warden) throw new Error('dying with no Warden recorded')
 
   const stub = stubCtx()
-  G.__setContextsForTest(stub.ctx, stub.ctx, { width: 448, height: 576 })
+  G.__setContextsForTest(stub.ctx, { width: stub.w, height: stub.h })
   const total = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES
   const rectsAt = []
   for (let f = 0; f <= total; f++) {
@@ -419,14 +551,30 @@ ok('death sequence paints all four beats (prologue / seize / winding / rest)', (
   }
   if (s.phase !== 'settled') throw new Error(`death did not resolve on time (phase ${s.phase} after ${total}f)`)
 
-  const prologue = rectsAt[2]                     // vector avatar + the revealed dot
+  /* The four beats are still measured the same way — how many 1x1 rects each
+   * beat adds over the static board — and the METRIC is now cleaner than it
+   * was, not weaker. The board used to contribute ~600 fillRects of maze mass
+   * to every frame; it is compound paths now, so the only fillRects left in a
+   * dying frame are the death sprite itself, the banner interior and the GATE
+   * charge. The deltas below are therefore almost entirely the sprite.
+   *
+   * The thresholds moved because the BASELINE moved (rest is 0 rects now, not
+   * ~600), not because the bar was lowered: `seize` still has to paint a solid
+   * 12x12 silhouette (>=100 pixels), `winding` still has to paint a whole
+   * sprite pose, and `rest` still has to be flat — and `rest` is now checked
+   * against an ABSOLUTE ceiling rather than "within 10 of the prologue", which
+   * is a tighter statement of the same requirement: at rest the death sequence
+   * paints nothing at all and the board is a still life. */
+  const prologue = rectsAt[2]                     // vector avatar + the revealed coin
   const seize = rectsAt[7]                        // solid pixel silhouette
   const winding = rectsAt[12]                     // first sprite pose
-  const rest = rectsAt[total - 5]                 // the Warden's dot alone
+  const rest = rectsAt[total - 5]                 // the Warden's coin alone
   if (seize - prologue < 100) throw new Error(`seize drew only ${seize - prologue} extra rects`)
   if (winding - prologue < 40) throw new Error(`winding drew only ${winding - prologue} extra rects`)
-  if (rest > prologue + 10) throw new Error(`rest still drawing ${rest - prologue} extra rects — it never came to rest`)
-  return `dot ${s.round.survived + 1} · +${seize - prologue} rects seized · +${winding - prologue} wound · +${rest - prologue} at rest`
+  if (winding >= seize) throw new Error(`winding (${winding}) is not smaller than the seize (${seize}) — the body is not winding down`)
+  if (rest > prologue) throw new Error(`rest draws ${rest} rects vs ${prologue} in the prologue — it never came to rest`)
+  if (rest > 2) throw new Error(`rest still emits ${rest} rects/frame — the settled board must be completely still`)
+  return `dot ${s.round.survived + 1} · prologue ${prologue} · seize ${seize} · wound ${winding} · rest ${rest} rects/frame`
 })
 
 /* ── the chassis: couplings that used to be comments, and the ladder ────────
