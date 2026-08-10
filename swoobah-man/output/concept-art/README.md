@@ -116,3 +116,50 @@ Two constraints for that batch, both learned here:
   requests. Pick a keyable path, or budget a `remove_background` pass.
 - **Anchor on a reference** so identity holds across 24 images, via `media_import_url` +
   the CloudFront URL of an approved character render.
+
+---
+
+# ROUND 2 — the decisive test: can a generated board actually ship?
+
+**Generated 2026-08-10, +12 credits** (3 × 4 cr at 4K). Committed as 1700px JPGs.
+
+| file | question it answers | verdict |
+|---|---|---|
+| `30-relight-aligned.jpg` | feed the REAL aligned board back as a reference — will the model re-render it beautifully while preserving the layout? | **NO.** Gorgeous, and the topology drifted. |
+| `31-topdown-playset.jpg` | what does the photoreal playset look like from the actual gameplay camera? | good, but same alignment problem |
+| `32-premium-2d.jpg` | what does a premium *2D* board look like? | **the answer** |
+
+## The finding
+
+`30` is the important one. It was given `output/BOARD-PLAYSET.jpg` — the real
+28×31 topology — as an image reference, with an explicit instruction to change
+only materials and lighting and to preserve the maze "wall for wall and corridor
+for corridor". It came back **beautiful and wrong**: uniform block rows, a
+tidier and more regular layout, not our maze.
+
+So image-to-image does not preserve grid topology either. Which closes the
+question: **there is no prompt that yields a shippable photoreal board.** Getting
+that look with our layout requires real 3D (three.js) or a 3D scene rendered in
+software we control — a large lift — not generation.
+
+## The recommendation: premium 2D, built procedurally
+
+`32-premium-2d.jpg` is made entirely of primitives — rounded rects, an offset
+drop shadow, a lighter top edge, gold discs with a highlight slash, a neon arch.
+Every one of those is a Canvas2D call, which means it can be drawn **at the exact
+grid, with no AI in the render path and no alignment risk.**
+
+Proven, not asserted: `concept-board-2d.mjs` builds that style on the real
+topology → `output/BOARD-2D.jpg`. Compare it against `output/BOARD-PLAYSET.jpg`
+(the photo-composite attempt) — same maze, and it reads as a designed object
+instead of a flat texture map.
+
+Why 2D wins here beyond alignment:
+- **Scales crisply** at any DPR; photo textures do not, and they bloat the bundle.
+- **Presentation-only** — the engine, the integer grid and the RTP proof are untouched.
+- **The palette already fits it**: `PAL`'s three wall values map straight onto
+  mass / body / lit edge.
+
+The photoreal plush work is not wasted — it goes where it always belonged, on the
+**cabinet**: attract screen, marquee, settle receipt, and the character sprites
+themselves. Board 2D, characters photoreal. See `docs/BOARD-DEPTH.md` §2.
