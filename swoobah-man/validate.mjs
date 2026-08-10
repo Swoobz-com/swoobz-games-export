@@ -520,12 +520,64 @@ ok('THE CORNER RULE: rounded only where BOTH neighbours are empty', () => {
  * product and the largest block of pure draw code in it, and the check above
  * only ever renders its FIRST frame. A typo inside the sprite-pose loop would
  * sail through and only appear as a frozen canvas mid-death, in a browser, on
- * a bust. Walk a real Warden death and assert each of the four beats actually
+ * a bust. Walk a real Warden death and assert each of the five beats actually
  * paints its own shape — measured by how many rects each beat adds over the
- * static board, so this fails if the pose loop ever stops emitting pixels. */
-ok('death sequence paints all four beats (prologue / seize / winding / rest)', () => {
+ * static board, so this fails if the pose loop ever stops emitting pixels.
+ *
+ * IT NOW ALSO GATES BEAT 3, THE PURSUER, on three properties that are the whole
+ * reason the chase is allowed to exist at all:
+ *   • it takes the SAME number of frames every time, from any tile;
+ *   • capture is arithmetic, not a race — the distance to the capture point
+ *     falls monotonically to zero on a fixed frame and the player cannot move
+ *     during it, so there is nothing to outrun;
+ *   • the spawn point is on the board from EVERY open tile of the real
+ *     topology, so the pursuer is on screen from the frame it exists.
+ * These are asserted against the pure exported functions rather than inferred
+ * from pixel counts, and they are in this check rather than a new one so the
+ * gate's own check count does not move. */
+ok('death sequence paints all five beats (reveal / run / seize / winding / rest)', () => {
   const G = globalThis.SwoobahGame
   const T = globalThis.SwoobahTables
+  const Mz = globalThis.SwoobahMaze
+  const D = G.DEATH
+
+  /* THE TIMELINE COUPLING, first: the window is the old one PLUS the run and
+   * nothing else, so no beat that existed before this change can have been
+   * quietly shortened to pay for the new one. */
+  const oldWindow = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES
+  if (D.TOTAL_F !== oldWindow + D.RUN_F) {
+    throw new Error(`dying window is ${D.TOTAL_F}f, not ${oldWindow} + ${D.RUN_F} — a beat was traded away`)
+  }
+  if (D.SEIZE_AT - D.LOCK_AT !== D.RUN_F) throw new Error('the run beat is not RUN_F frames long')
+  if (D.TOTAL_F - D.REST_AT !== 52) throw new Error(`rest is ${D.TOTAL_F - D.REST_AT}f, was 52`)
+  /* 5x the layer-1 player, which is what makes it unoutrunnable rather than
+   * merely fast. Read off the real speed table, not off a remembered number. */
+  const playerPxF = T.pxPerFrame(T.speedFor(1).player)
+  if (Math.abs(D.PURSUER_PX_PER_F / playerPxF - 5) > 1e-9) {
+    throw new Error(`pursuer is ${(D.PURSUER_PX_PER_F / playerPxF).toFixed(2)}x the player, not 5x`)
+  }
+
+  /* CONSTANT DURATION MEANS CONSTANT DISTANCE, and constant distance is only
+   * honest if it FITS. Walk every open tile of the real 28x31 board and prove
+   * the spawn point lands inside it — this is the assertion that fails loudly
+   * if the maze ever changes shape, instead of the pursuer quietly spawning
+   * off-screen and eating the first frames of its own beat. */
+  const grid = Mz.build()
+  let worstRoom = Infinity, worstTile = null, openTiles = 0
+  for (let r = 0; r < Mz.H; r++) {
+    for (let c = 0; c < Mz.W; c++) {
+      if (Mz.isWall(grid, c, r)) continue
+      openTiles++
+      const px = c * G.VIEW.TILE + G.VIEW.TILE / 2, py = r * G.VIEW.TILE + G.VIEW.TILE / 2
+      const sp = G.pursuerSpawn(px, py)
+      if (sp.room < worstRoom) { worstRoom = sp.room; worstTile = [c, r] }
+      if (sp.x < 0 || sp.x > G.VIEW.BOARD_W || sp.y < 0 || sp.y > G.VIEW.BOARD_H) {
+        throw new Error(`from tile ${c},${r} the pursuer would spawn off the board at ` +
+                        `${sp.x.toFixed(1)},${sp.y.toFixed(1)} — reach ${D.PURSUER_REACH} exceeds ${sp.room.toFixed(1)}px of room`)
+      }
+    }
+  }
+
   const s = G.newGame()
   s.hunters = []                                  // no stuns — keep the walk short
   arm(s, 3)                                       // the Warden is under dot 4
@@ -539,42 +591,94 @@ ok('death sequence paints all four beats (prologue / seize / winding / rest)', (
   if (s.phase !== 'dying') throw new Error(`never reached the Warden (phase ${s.phase})`)
   if (!s.warden) throw new Error('dying with no Warden recorded')
 
+  /* CAPTURE IS GUARANTEED, proved on the pure position function rather than on
+   * the render: the gap closes by exactly PURSUER_PX_PER_F every frame and is
+   * zero on DEATH_SEIZE_AT. Driven from the REAL warden of the walk above. */
+  const cap = { x: s.warden.run.x1, y: s.warden.run.y1 }
+  let prevGap = Infinity
+  for (let e = D.LOCK_AT; e <= D.SEIZE_AT; e++) {
+    const p = G.pursuerAt(s.warden, e)
+    if (!p) throw new Error(`no pursuer on frame ${e}, inside its own window`)
+    const gap = Math.hypot(cap.x - p.x, cap.y - p.y)
+    if (gap >= prevGap) throw new Error(`gap did not close on frame ${e}: ${gap.toFixed(2)} vs ${prevGap.toFixed(2)}`)
+    const step = prevGap === Infinity ? D.PURSUER_PX_PER_F : prevGap - gap
+    if (Math.abs(step - D.PURSUER_PX_PER_F) > 1e-6) {
+      throw new Error(`frame ${e} closed ${step.toFixed(4)}px, not the constant ${D.PURSUER_PX_PER_F}`)
+    }
+    prevGap = gap
+  }
+  if (prevGap > 1e-9) throw new Error(`pursuer stopped ${prevGap.toFixed(3)}px short of the capture point`)
+  if (G.pursuerAt(s.warden, D.LOCK_AT - 1)) throw new Error('the pursuer exists before it spawns')
+  if (G.pursuerAt(s.warden, D.SEIZE_AT + 1)) throw new Error('the pursuer outlives the capture')
+
   const stub = stubCtx()
   G.__setContextsForTest(stub.ctx, { width: stub.w, height: stub.h })
-  const total = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES
-  const rectsAt = []
+  const total = D.TOTAL_F
+  const rectsAt = [], fillsAt = []
   for (let f = 0; f <= total; f++) {
-    const before = stub.calls.fillRect
+    const before = stub.calls.fillRect, beforeFill = stub.calls.fill
     G.render(s)
     rectsAt.push(stub.calls.fillRect - before)
+    fillsAt.push(stub.calls.fill - beforeFill)
+    /* THE PLAYER CANNOT RUN. Shove full-speed input into every frame of the
+     * chase from all four directions: `tick()` accepts none of it in the dying
+     * phase, so the capture point cannot move away from the bolt. */
+    s.player.wantDir = DIRS4[f % 4]
     G.tick(s)
   }
   if (s.phase !== 'settled') throw new Error(`death did not resolve on time (phase ${s.phase} after ${total}f)`)
+  if (s.player.x !== s.warden.run.x1 || s.player.y !== s.warden.run.y1) {
+    throw new Error(`the player MOVED during the death (${s.player.x},${s.player.y} vs capture ` +
+                    `${s.warden.run.x1},${s.warden.run.y1}) — the chase would be escapable`)
+  }
 
-  /* The four beats are still measured the same way — how many 1x1 rects each
-   * beat adds over the static board — and the METRIC is now cleaner than it
-   * was, not weaker. The board used to contribute ~600 fillRects of maze mass
-   * to every frame; it is compound paths now, so the only fillRects left in a
-   * dying frame are the death sprite itself, the banner interior and the GATE
-   * charge. The deltas below are therefore almost entirely the sprite.
+  /* The pixel beats are still measured the same way — how many 1x1 rects each
+   * beat adds over the static board — and every sample index is now DERIVED
+   * from the exported timeline instead of being a hand-counted frame number, so
+   * inserting a beat can no longer leave this check silently sampling the wrong
+   * one. That was a real hazard: the old `seize = rectsAt[7]` would now be
+   * pointing at the middle of the run.
    *
-   * The thresholds moved because the BASELINE moved (rest is 0 rects now, not
-   * ~600), not because the bar was lowered: `seize` still has to paint a solid
-   * 12x12 silhouette (>=100 pixels), `winding` still has to paint a whole
-   * sprite pose, and `rest` still has to be flat — and `rest` is now checked
-   * against an ABSOLUTE ceiling rather than "within 10 of the prologue", which
-   * is a tighter statement of the same requirement: at rest the death sequence
-   * paints nothing at all and the board is a still life. */
-  const prologue = rectsAt[2]                     // vector avatar + the revealed coin
-  const seize = rectsAt[7]                        // solid pixel silhouette
-  const winding = rectsAt[12]                     // first sprite pose
-  const rest = rectsAt[total - 5]                 // the Warden's coin alone
-  if (seize - prologue < 100) throw new Error(`seize drew only ${seize - prologue} extra rects`)
-  if (winding - prologue < 40) throw new Error(`winding drew only ${winding - prologue} extra rects`)
+   * The thresholds are unchanged. `seize` still has to paint a solid 12x12
+   * silhouette (>=100 pixels), `winding` still has to paint a whole sprite pose
+   * and be smaller than the seize, and `rest` is still held to an ABSOLUTE
+   * ceiling rather than "within 10 of the prologue".
+   *
+   * The one number that moved is what REST is allowed to contain, and it moved
+   * for a stated reason rather than to make this pass: the GATE is barred from
+   * the lock frame on, and its lintel is a single static fillRect that is still
+   * there at rest. Rest is therefore 1 rect where it used to be 0. It is
+   * STILLNESS, not emptiness, that this gate is protecting — the same rect on
+   * every frame forever is a still life — so the ceiling stays at 2 and the
+   * pixel-level stillness proof is `_qa-death.mjs`'s frame-to-frame diff, which
+   * must be 0 changed pixels across the whole of rest. */
+  const reveal = rectsAt[2]                        // vector avatar + the revealed coin
+  const seize = rectsAt[D.SEIZE_AT + 1]            // solid pixel silhouette
+  const winding = rectsAt[D.WIND_AT + 1]           // first sprite pose
+  const rest = rectsAt[total - 5]                  // the Warden's coin + the shut gate
+  if (seize - reveal < 100) throw new Error(`seize drew only ${seize - reveal} extra rects`)
+  if (winding - reveal < 40) throw new Error(`winding drew only ${winding - reveal} extra rects`)
   if (winding >= seize) throw new Error(`winding (${winding}) is not smaller than the seize (${seize}) — the body is not winding down`)
-  if (rest > prologue) throw new Error(`rest draws ${rest} rects vs ${prologue} in the prologue — it never came to rest`)
+  if (rest > reveal) throw new Error(`rest draws ${rest} rects vs ${reveal} in the reveal — it never came to rest`)
   if (rest > 2) throw new Error(`rest still emits ${rest} rects/frame — the settled board must be completely still`)
-  return `dot ${s.round.survived + 1} · prologue ${prologue} · seize ${seize} · wound ${winding} · rest ${rest} rects/frame`
+
+  /* BEAT 3 HAS TO REACH THE CANVAS. The bolt is a path, not a rect, so it is
+   * invisible to the counter above — a typo inside drawPursuer() would leave
+   * every assertion so far green and ship a chase with no pursuer in it. Count
+   * the path fills instead: the board, the coins, the gate and the held avatar
+   * are identical on both sample frames, so the delta IS the bolt and its
+   * three-frame smear. */
+  const fillsRun = fillsAt[D.LOCK_AT + 3], fillsReveal = fillsAt[2]
+  if (fillsRun - fillsReveal < 4) {
+    throw new Error(`the run frame adds only ${fillsRun - fillsReveal} path fills over the reveal — ` +
+                    'the pursuer and its smear are not painting')
+  }
+  if (fillsAt[D.LOCK_AT] - fillsReveal < 1) throw new Error('nothing appears on the spawn frame')
+  if (fillsAt[D.SEIZE_AT + 1] >= fillsRun) throw new Error('the pursuer is still painting after the capture')
+
+  return `dot ${s.round.survived + 1} · ${total}f window (${D.RUN_F}f run @ ${D.PURSUER_PX_PER_F}px/f = ` +
+         `${D.PURSUER_REACH}px, tightest ray ${worstRoom.toFixed(1)}px at tile ${worstTile} of ${openTiles} open) · ` +
+         `reveal ${reveal} · run +${fillsRun - fillsReveal} fills · seize ${seize} · wound ${winding} · rest ${rest} rects/frame`
 })
 
 /* ── the chassis: couplings that used to be comments, and the ladder ────────

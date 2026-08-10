@@ -19,6 +19,10 @@
   var UI = root.SwoobahUI || {
     init: NOOP, render: NOOP, flyMote: NOOP, cancelMotes: NOOP, onCta: NOOP,
     setScore: NOOP,
+    /* The death sequence's three chassis beats: HOLD the instrument through the
+     * reveal, LOCK it on the frame the pursuer spawns, RELEASE the receipt when
+     * he comes to rest. No-ops headlessly, like everything else here. */
+    holdRun: NOOP, lockRun: NOOP, releaseRun: NOOP,
   };
   var TILE = 8, COLS = M.W, ROWS = M.H;
 
@@ -140,6 +144,14 @@
      * does not move, only its value, so "gold means money, one hue" survives a
      * material treatment (PROTECT #4). */
     orbHi: '#ffdc91', orbLo: '#8a6320',
+    /* THE DEAD COIN. From the frame the run LOCKS, no dot on this board can be
+     * counted any more, so the field stops wearing money's hue. This is not an
+     * exception to "gold means money" (PROTECT #4) — it is that rule enforced in
+     * the one state where the proposition is false. Same three-step material
+     * (seat / face / slash) on a dead slate: 2.51:1 on the corridor floor, so
+     * the field still reads as objects rather than disappearing, and 3.9x
+     * dimmer than gold so it can never be mistaken for it. */
+    orbDead: '#4d5a66', orbDeadHi: '#63717e', orbDeadLo: '#2a333c',
     player: '#00F0FF', playerDim: '#00848C',   // registry volt = player
     text: '#E8ECF1', textDim: '#9AA3B2',       // never pure white
     /* BLOOD IS THE WARDEN'S AND NOTHING ELSE'S. It used to be the chaser's
@@ -237,7 +249,20 @@
       return;
     }
     if (s.phase === 'dying') {                     // the Warden's beat, then the receipt
-      if (--s.deathFrames <= 0) { s.phase = 'settled'; s.settleFrames = T.frames(2); UI.render(); }
+      if (--s.deathFrames <= 0) {
+        s.phase = 'settled'; s.settleFrames = T.frames(2);
+        UI.releaseRun();                           // the receipt, once he is at rest
+      } else if (DEATH_TOTAL_F - s.deathFrames === DEATH_LOCK_AT) {
+        /* THE LOCK, on the same frame the pursuer spawns and not one frame
+         * later. Everything that could still read as a live run stops here: the
+         * multiplier greys and is tagged LOCKED, the CTA reads RUN OVER, the
+         * arcade score greys, the gold leaves every dot on the board and the
+         * GATE is barred. The player can therefore SEE that the outcome was
+         * decided at spawn — which is the only thing that makes a chase
+         * legitimate rather than a manufactured near-miss (RTS 7C). A run that
+         * reached the gate two tiles later would otherwise feel robbed. */
+        UI.lockRun();
+      }
       return;
     }
     if (s.phase === 'settled') {
@@ -377,15 +402,53 @@
     };
   }
 
+  /** THE PURSUER'S SPAWN POINT — a pure function of where you were standing,
+   *  in board-local logical px. It is placed PURSUER_REACH along the ray to the
+   *  farthest board corner: the longest sightline available from that tile, and
+   *  therefore the direction with the most room to run in. The corners are
+   *  scanned in a fixed order and ties keep the first, so this is deterministic
+   *  and takes no RNG, no rung, no wager and no clock.
+   *
+   *  `room` is the distance to that corner, i.e. how much board the ray had.
+   *  It is returned so the gate can prove PURSUER_REACH still fits from EVERY
+   *  open tile of the real topology rather than from the four it was eyeballed
+   *  on. */
+  function pursuerSpawn(px, py) {
+    var best = -1, ux = 0, uy = 0;
+    for (var i = 0; i < 4; i++) {
+      var dx = ((i & 1) ? BOARD_W : 0) - px, dy = ((i & 2) ? BOARD_H : 0) - py;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > best) { best = d; ux = dx / d; uy = dy / d; }
+    }
+    return { x: px + ux * PURSUER_REACH, y: py + uy * PURSUER_REACH, room: best };
+  }
+
   /** THE WARDEN — a sixth entity that exists only to end a run. Never patrols,
-   *  never bluffs, appears exactly once, adjacent, instant. It is the REVEAL of
-   *  an outcome sealed at bet acceptance, not a roll of its own. */
+   *  never bluffs, appears exactly once. It is the REVEAL of an outcome sealed
+   *  at bet acceptance, not a roll of its own.
+   *
+   *  The whole run is pinned HERE, on the frame of the fatal eat: the capture
+   *  point is where you were standing and the spawn point is derived from it,
+   *  both frozen into `s.warden` and never recomputed. Beat 3 is then a linear
+   *  interpolation between two constants — there is no chase to win, no
+   *  pathfinding, no per-frame decision, and nothing for a player to influence,
+   *  which is §4's "never dodgeable" expressed as arithmetic instead of as a
+   *  promise. */
   function summonWarden(s) {
-    s.warden = { col: s.player.col, row: s.player.row, start: s.frame };
+    var spawn = pursuerSpawn(s.player.x, s.player.y);
+    s.warden = {
+      col: s.player.col, row: s.player.row, start: s.frame,
+      run: { x0: spawn.x, y0: spawn.y, x1: s.player.x, y1: s.player.y },
+    };
     UI.cancelMotes();                       // nothing lands on the ladder after you die
     s.phase = 'dying';
-    s.deathFrames = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES;
-    UI.render();
+    s.deathFrames = DEATH_TOTAL_F;
+    /* NOT `UI.render()`. The chassis is HELD exactly as the last live frame
+     * left it for the six frames of the reveal, so the instrument does not
+     * resolve the run before the board has said anything. It is a freeze, not a
+     * fabrication: no value is invented, the previous paint simply stays up.
+     * The lock lands with the pursuer, on DEATH_LOCK_AT, from tick(). */
+    UI.holdRun();
   }
 
   function collect(s) {
@@ -463,7 +526,7 @@
       return;
     }
     s.phase = 'dying';
-    s.deathFrames = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES;
+    s.deathFrames = DEATH_TOTAL_F;
   }
 
   // ── rendering ────────────────────────────────────────────────────────────
@@ -537,12 +600,13 @@
   /* ── THE WARDEN'S DEATH — render timings ──────────────────────────────────
    *
    * The fatal eat is the most emotionally loaded frame in the product, so it is
-   * AUTHORED, in four beats, all of them INSIDE the existing 149-frame dying
-   * window: the round still resolves on exactly the frame it always did. These
-   * are presentation constants — they change what you SEE at the fatal eat,
-   * never when or whether it happens.
+   * AUTHORED, in FIVE beats. These are presentation constants — they change
+   * what you SEE at the fatal eat, never when or whether it happens. The
+   * outcome was sealed at bet acceptance (`Round.eatDot` has already settled
+   * the round before a single one of these frames is drawn) and `tick()`
+   * accepts no input in this phase, so nothing below can be played against.
    *
-   *  PROLOGUE   6f  The dot you already ate flickers gold→blood ON ITS TILE,
+   *  REVEAL     6f  The dot you already ate flickers gold→blood ON ITS TILE,
    *                 at the exact 2×2 geometry every other dot is drawn at,
    *                 while the world holds still. "It looked like every other
    *                 dot, and which one it was was decided before you moved" —
@@ -550,6 +614,28 @@
    *                 sealed at bet acceptance, the dot is already eaten, and
    *                 `tick()` accepts no input in this phase. There is nothing
    *                 left to dodge — which is the point (§4: never dodgeable).
+   *  RUN       37f  THE PURSUER. It spawns 185 logical px away on the frame the
+   *                 run LOCKS, and closes at 5 px/frame — five times the
+   *                 layer-1 player (T.pxPerFrame(80) = 1.0 px/frame), 37.9
+   *                 tiles/second. It runs a straight line THROUGH the maze, not
+   *                 along it, because a thing you might outmanoeuvre is a
+   *                 manufactured near-miss and §4 settles that the Warden is
+   *                 never dodgeable. Capture is not a chase resolved in flight:
+   *                 the spawn point and the capture point are both computed ONCE
+   *                 at `summonWarden()` and the position is a linear
+   *                 interpolation between them, so arrival on frame
+   *                 DEATH_SEIZE_AT is arithmetic rather than an outcome.
+   *
+   *                 CONSTANT DURATION, therefore CONSTANT DISTANCE. The frame
+   *                 count is the fixed quantity and the spawn point follows from
+   *                 it: spawn = player + 185px along the ray to the FARTHEST
+   *                 board corner, which is the direction with the most room.
+   *                 Measured over every open tile of the real 28x31 topology the
+   *                 tightest such ray is 187.02px (tile 12,13, beside the den),
+   *                 so the spawn point is always inside the board and the
+   *                 pursuer is on screen from the frame it exists. validate.mjs
+   *                 asserts that over all 610 open tiles, so it fails loudly if
+   *                 the maze ever changes shape.
    *  SEIZE      3f  The whole avatar goes blood — one flat silhouette. The
    *                 colour flash is also where the sprite hands over from the
    *                 vector body to the hard pixel body, so the material change
@@ -578,11 +664,56 @@
    * takes a win size, a rung, a multiplier, a streak or a session value as a
    * parameter — a bust at 1.01× and a bust at 400× render identical frames.
    */
-  var DEATH_TOTAL_F      = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES;  // 149
   var DEATH_PROLOGUE_F   = 6;      // ~99 ms at 60.60606 Hz
   var DEATH_SEIZE_F      = 3;
   var DEATH_POSES        = 11;     // §7.3: "11 sprite frames × 8 game frames"
   var DEATH_POSE_F       = 8;      //        11 × 8 = 88 = DEATH_ANIM_FRAMES exactly
+  /* BEAT 3. 37 frames = 610 ms at 60.60606 Hz. This is the ONE number that sets
+   * the pursuer's reach, and it is a frame count rather than a distance
+   * precisely so the beat cannot get longer or shorter with where you died. */
+  var DEATH_RUN_F        = 37;
+  /* The dying window grows by exactly the run, and by nothing else: the reveal,
+   * the seize, the winding and the 52 frames of rest are all untouched, so
+   * every beat that existed before this change still occupies the same number
+   * of frames it always did. The round resolves 610 ms later than it used to
+   * and on a fixed frame, not a variable one. */
+  var DEATH_TOTAL_F      = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES
+                         + DEATH_RUN_F;                                          // 186
+  /* Beat boundaries, all DERIVED. `deathElapsed()` is compared against these
+   * and nothing else, so a beat cannot drift out of step with its own comment. */
+  var DEATH_LOCK_AT      = DEATH_PROLOGUE_F;                       //   6 — spawn + lock
+  var DEATH_SEIZE_AT     = DEATH_LOCK_AT + DEATH_RUN_F;            //  43 — capture
+  var DEATH_WIND_AT      = DEATH_SEIZE_AT + DEATH_SEIZE_F;         //  46 — pose 0
+  var DEATH_REST_AT      = DEATH_WIND_AT + DEATH_POSES * DEATH_POSE_F;  // 134 — still
+
+  /* ── THE PURSUER ──────────────────────────────────────────────────────────
+   * FIVE TIMES the player, as a module constant. The player is 1.0 px/frame at
+   * layer 1 (80% of BASE_PX_PER_FRAME 1.25) — 7.58 tiles/s — so this is 5.0
+   * px/frame, 303 px/s, 37.9 tiles/s. It is NOT read off `speedFor(s.layer)`:
+   * a pursuer whose reach changed with the layer would change the spawn
+   * distance, and the whole beat is built on the distance being fixed.
+   *
+   * FORM. Deliberately NOT a yellow wedge-mouth circle: gold is money on this
+   * board and would collide with the coins at exactly the size where it
+   * matters, and a yellow gobbling disc is the single most recognisable
+   * protected element in the genre. This is a blood BOLT — a barbed head drawn
+   * along its own heading, with no eyes, no visor, no mouth and no gold. It is
+   * larger than a corridor is wide (20 x 13 px against an 8 px tile) so it
+   * visibly does not belong to the maze it is crossing. PLACEHOLDER: the shape
+   * is one path and two colours on purpose — the motion is the authored part.
+   *
+   * The GHOSTS are a motion smear, not a particle system: the same silhouette,
+   * on the same line, at the positions it occupied on the previous three
+   * frames, at fixed alphas. They exist because a 5 px/frame object rendered
+   * without one reads as a slow object in every still frame, and stills are how
+   * this sequence gets reviewed. Nothing is emitted, nothing has a lifetime,
+   * and the count is a constant. */
+  var PURSUER_PX_PER_F   = 5.0;
+  var PURSUER_REACH      = DEATH_RUN_F * PURSUER_PX_PER_F;   // 185 logical px
+  var PURSUER_LEN        = 10;     // nose-to-tail half-length, along heading
+  var PURSUER_WID        = 6.5;    // half-width at the shoulders
+  var PURSUER_BARB       = 3.4;    // how far the tail notch bites in
+  var PURSUER_GHOST_A    = [0.42, 0.26, 0.13];   // 3 afterimages, 1 frame apart
   /* The bar's angle per pose. 45° a pose, EXCEPT the last turns: by pose 9 the
    * bar is 2 px across, and a 2 px bar at 45° does not quantise to a bar — it
    * quantises to a five-pixel asterisk, which is precisely the shape this whole
@@ -700,6 +831,11 @@
    * as rust rather than as an unpowered light, and PROTECT #2 wants the gate on
    * the volt side of the two-value split whether or not it is charged. */
   var GATE_IDLE_A = 0.5;
+  /* The SHUT gate is dimmer than the idle one on purpose: idle means "not yet",
+   * shut means "not any more", and the second has to be the quieter of the two
+   * or the board keeps pointing at a destination that no longer exists. */
+  var GATE_SHUT_A = 0.34;
+  var GATE_BAR_H  = 1.2;    // the blood lintel, in logical px
   var SHADOW_A    = 0.32;   // sprite contact shadows
 
   function setupCanvas() {
@@ -771,6 +907,11 @@
     drawHunters(s);
     drawPlayer(s);
     drawWarden(s);
+    /* LAST before the banner, and over everything: the bolt crosses walls, the
+     * den, hunters and coins alike. Drawing it under the maze would make it a
+     * thing moving THROUGH corridors, which is the one reading this beat cannot
+     * afford — nothing about it may look navigable. */
+    drawPursuer(s);
     drawOverlays(s);
   }
 
@@ -1020,8 +1161,11 @@
    * Batched by colour into three paths — 308 coins cost three draw calls, not
    * 924 — and the highlight is a capped line short enough to stay inside its
    * own disc, so no per-coin clip() is needed. */
-  function coinPaths(x, list, rad) {
+  function coinPaths(x, list, rad, dead) {
     var i, cx, cy, hi = rad * 0.5, lo = rad * 0.45;
+    var cFace = dead ? PAL.orbDead : PAL.orb;
+    var cHi   = dead ? PAL.orbDeadHi : PAL.orbHi;
+    var cLo   = dead ? PAL.orbDeadLo : PAL.orbLo;
     /* 1. the seat: a slightly oversized dark disc, pushed down. Oversized on
      *    purpose — the reference's coins carry a dark ring all the way round
      *    AND a heavier pool underneath, which is what stops a flat circle from
@@ -1032,7 +1176,7 @@
       x.moveTo(list[i] + seat, list[i + 1] + COIN_SHADE);
       x.arc(list[i], list[i + 1] + COIN_SHADE, seat, 0, Math.PI * 2);
     }
-    x.fillStyle = PAL.orbLo;
+    x.fillStyle = cLo;
     x.globalAlpha = 0.6;
     x.fill();
     x.globalAlpha = 1;
@@ -1042,7 +1186,7 @@
       x.moveTo(list[i] + rad, list[i + 1]);
       x.arc(list[i], list[i + 1], rad, 0, Math.PI * 2);
     }
-    x.fillStyle = PAL.orb;
+    x.fillStyle = cFace;
     x.fill();
 
     x.beginPath();                                        // 3. the slash
@@ -1051,11 +1195,16 @@
       x.moveTo(cx - hi, cy + lo);
       x.lineTo(cx + lo, cy - hi);
     }
-    x.strokeStyle = PAL.orbHi;
+    x.strokeStyle = cHi;
     x.lineCap = 'round';
     x.lineWidth = rad * 0.38;
     x.stroke();
   }
+
+  /** Has the run LOCKED? True from the frame the pursuer spawns onward, and
+   *  keyed on the death clock alone — never on the rung, the wager or the
+   *  multiplier, so it flips on the same frame at 1.01x and at 400x. */
+  function runLocked(s) { return !!s.warden && deathElapsed(s) >= DEATH_LOCK_AT; }
 
   function drawCollectibles(s) {
     var dots = [], pow = [], r, c, k;
@@ -1066,13 +1215,20 @@
         else if (s.grid.power[k]) { pow.push(MAZE_X + c * TILE + TILE / 2, MAZE_Y + r * TILE + TILE / 2); }
       }
     }
-    if (dots.length) coinPaths(ctx, dots, COIN_R);
+    /* DOTS STOP COUNTING, and you can see it. From the lock frame the field
+     * loses its gold — not because the dots were removed (they are all still
+     * there, in the same places, at the same size) but because none of them is
+     * money any more. It is the largest and least missable of the four lock
+     * signals, and it is the same change at dot 1, where 307 coins go out at
+     * once, as at dot 400. */
+    var dead = runLocked(s);
+    if (dots.length) coinPaths(ctx, dots, COIN_R, dead);
     /* The power orb breathes while a run is LIVE and is a still life the instant
      * it resolves. Both the rate and the amplitude are module constants — this
      * is identical at rung 1 and at rung 400 (RG-C5). */
     if (pow.length) {
       var rad = boardIsSettled(s) ? POWER_REST_R : POWER_R + Math.sin(s.frame / 6) * POWER_BREATH;
-      coinPaths(ctx, pow, rad);
+      coinPaths(ctx, pow, rad, dead);
     }
   }
 
@@ -1121,6 +1277,23 @@
   function drawGate(s) {
     var gx = MAZE_X + M.GATE.col * TILE, gy = MAZE_Y + M.GATE.row * TILE;
     var live = s.round.phase.kind === 'active';
+    /* THE GATE STOPS ACCEPTING — on the lock frame, visibly, on the board.
+     *
+     * The gold charge inside the arch already leaves at the fatal eat, one beat
+     * earlier, and that is deliberate: the fill is the one rung-keyed pixel in
+     * the build, so holding it through the reveal would make six frames of this
+     * sequence render differently at rung 1 and at rung 400. It goes when the
+     * money goes. What lands on the LOCK frame is the closure itself, and it is
+     * rung-invariant: the volt filament drops to a dead slate and a blood
+     * lintel is drawn across the mouth. The arch is the only hollow shape on
+     * the board — barring it is the one change here that needs no caption.
+     *
+     * This deliberately spends PROTECT #2 (the gate wins against its own maze
+     * purely on the volt-to-teal value gap) in the one state where the gate is
+     * supposed to lose: it is no longer a destination, so it no longer gets to
+     * be the brightest thing on the board. It is restored in full the moment a
+     * new round arms, because `s.warden` is cleared there. */
+    var shut = runLocked(s);
     var frac = live ? SM.meterFrac(Round.liveMultiplierBps(s.round)) : 0;
     var cx = gx + TILE / 2, foot = gy + TILE, springs = gy + TILE * 0.42;
     var half = TILE * 0.40;
@@ -1165,8 +1338,8 @@
     ctx.lineTo(cx - half, springs);
     ctx.arc(cx, springs, half, Math.PI, 0);
     ctx.lineTo(cx + half, foot);
-    ctx.strokeStyle = PAL.player;
-    ctx.globalAlpha = live ? 1 : GATE_IDLE_A;
+    ctx.strokeStyle = shut ? PAL.textDim : PAL.player;
+    ctx.globalAlpha = live ? 1 : (shut ? GATE_SHUT_A : GATE_IDLE_A);
     ctx.lineWidth = GATE_W;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -1176,6 +1349,17 @@
     if (live) { ctx.shadowColor = PAL.player; ctx.shadowBlur = GATE_GLOW * dscale; }
     ctx.stroke();
     if (live) ctx.stroke();                        // twice: the bloom accumulates
+
+    /* THE LINTEL. One blood bar across the springing line, so the arch stops
+     * being a way through and becomes a wall with a mark on it. Blood is the
+     * Warden's and nothing else's (see PAL.danger) — and closing this is the
+     * Warden's act, so the hue is carrying its one meaning, not leaking. */
+    if (shut) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = PAL.danger;
+      ctx.fillRect(cx - half - GATE_W / 2, springs - GATE_BAR_H / 2,
+                   half * 2 + GATE_W, GATE_BAR_H);
+    }
     ctx.restore();
 
     /* THE "GATE" LABEL IS GONE, and the arch carries the meaning alone.
@@ -1230,25 +1414,31 @@
   function drawWarden(s) {
     if (!s.warden) return;
     var e = deathElapsed(s);
-    var prologue = e < DEATH_PROLOGUE_F;
-    /* Between the two it is not drawn separately: through the seize and the
-     * winding the Warden IS the blood core inside the bar, and drawing a second
-     * disc as well put two red marks on screen a few pixels apart. The last
-     * pose's core lands on this centre, so the handover to rest is exact. */
-    if (!prologue && deathPose(e) < DEATH_POSES) return;
+    var reveal = e < DEATH_PROLOGUE_F;
+    /* IT NEVER LEAVES THE TILE. The blood coin is on screen continuously from
+     * the second frame of the reveal to the last frame of rest — through the
+     * run it sits ON the held avatar, which is the dot he swallowed still
+     * inside him, and it is the mark the bolt is coming to.
+     *
+     * The seize and the winding are the two beats it is NOT drawn in: there the
+     * Warden IS the blood core inside the bar, and drawing a second disc as well
+     * put two red marks on screen a few pixels apart. The last pose's core lands
+     * on this centre, so the handover back to it at rest is exact. */
+    if (!reveal && e >= DEATH_SEIZE_AT && deathPose(e) < DEATH_POSES) return;
     ctx.beginPath();
     ctx.arc(MAZE_X + s.warden.col * TILE + TILE / 2,
             MAZE_Y + s.warden.row * TILE + TILE / 2, COIN_R, 0, Math.PI * 2);
-    ctx.fillStyle = prologue ? PAL[WARDEN_FLICKER[e]] : PAL.danger;
+    ctx.fillStyle = reveal ? PAL[WARDEN_FLICKER[e]] : PAL.danger;
     ctx.fill();
   }
 
-  /** Sprite-pose index for a point in the dying window: -1 during the seize,
-   *  >= DEATH_POSES once he is wound down and the board is at rest. */
+  /** Sprite-pose index for a point in the dying window: -1 through the reveal,
+   *  the run and the seize, >= DEATH_POSES once he is wound down and at rest.
+   *  Only the winding reads this; the beats before it are keyed on their own
+   *  boundaries, which is why the run could be inserted without touching a
+   *  single number in the pose tables. */
   function deathPose(e) {
-    return (e < DEATH_PROLOGUE_F + DEATH_SEIZE_F)
-      ? -1
-      : Math.floor((e - DEATH_PROLOGUE_F - DEATH_SEIZE_F) / DEATH_POSE_F);
+    return (e < DEATH_WIND_AT) ? -1 : Math.floor((e - DEATH_WIND_AT) / DEATH_POSE_F);
   }
 
   /* §2 — the protagonist must NOT be a circle with a V-wedge mouth, and must
@@ -1302,12 +1492,17 @@
     ctx.restore();
   }
 
-  /* The four beats. See the DEATH_* block above for what each one is for. */
+  /* The five beats. See the DEATH_* block above for what each one is for. */
   function drawDeath(s) {
     var e = deathElapsed(s);
-    // PROLOGUE — he is held exactly where he was, mid-swallow, and stops. The
-    // reveal belongs to the dot (drawWarden), not to him.
-    if (e < DEATH_PROLOGUE_F) return drawAvatar(s.player, 1, AVATAR_MOUTH_REST, PAL.player);
+    /* REVEAL and RUN — he is held exactly where he was, mid-swallow, and stops.
+     * The reveal belongs to the dot (drawWarden) and the run belongs to the
+     * pursuer (drawPursuer); he does not flinch, twitch or brace at either.
+     * That stillness is the point: the thing crossing the board is not
+     * something he is reacting to, it is something that has already happened to
+     * him. He is also the only object in the frame that is still volt, which is
+     * what makes the bolt findable at a glance. */
+    if (e < DEATH_SEIZE_AT) return drawAvatar(s.player, 1, AVATAR_MOUTH_REST, PAL.player);
     var pose = deathPose(e);                               // -1 = SEIZE
     if (pose >= DEATH_POSES) return;                       // wound down. REST.
 
@@ -1362,6 +1557,95 @@
         ctx.fillRect(cx + ix, cy + iy, 1 + PX_BLEED, 1 + PX_BLEED);
       }
     }
+  }
+
+  /** WHERE THE PURSUER IS on a given frame of the dying window, or null if it
+   *  does not exist on that frame. Board-local logical px.
+   *
+   *  Pure, exported, and the ONLY place its position is decided — the gate
+   *  drives this directly to prove that the distance to the capture point falls
+   *  monotonically to zero on DEATH_SEIZE_AT from every starting tile, rather
+   *  than inferring it from pixels. `k` may run past the run window (the smear
+   *  reads earlier frames) and is clamped, never wrapped. */
+  function pursuerAt(w, e) {
+    if (!w || !w.run) return null;
+    if (e < DEATH_LOCK_AT || e > DEATH_SEIZE_AT) return null;
+    var t = (e - DEATH_LOCK_AT) / DEATH_RUN_F;
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    var r = w.run;
+    return { x: r.x0 + (r.x1 - r.x0) * t, y: r.y0 + (r.y1 - r.y0) * t, t: t };
+  }
+
+  /* THE BOLT. One convex head drawn along its own heading: a nose, two
+   * shoulders, two swept-back barbs and a notched tail. No eyes, no visor, no
+   * mouth, no gold, and nothing circular — it must not be mistaken for a hunter
+   * (angular polygons with a horizontal visor slit), for the player (rounded
+   * core with an intake slot), or for a coin. It is deliberately wider than the
+   * 8 px corridor it is crossing.
+   *
+   * PLACEHOLDER, and the effort is in the timing rather than the detailing: two
+   * colours, one path, one rim. Art direction owns the final form. */
+  function boltPath(cx, cy, ux, uy) {
+    var vx = -uy, vy = ux;                     // the across-heading axis
+    var L = PURSUER_LEN, W = PURSUER_WID, B = PURSUER_BARB;
+    /* [along, across], nose first, clockwise. A hard arrowhead with a
+     * swallowtail: the notch B bites FORWARD into the tail, which is what stops
+     * it reading as a triangle and gives the smear something to interleave
+     * with. Every vertex is a ratio of L/W, so the shape is one edit away from
+     * being replaced wholesale by art direction. */
+    var pts = [
+      [ L, 0],
+      [-0.20 * L,  W], [-L,  0.55 * W], [-L + B, 0],
+      [-L, -0.55 * W], [-0.20 * L, -W],
+    ];
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i++) {
+      var px = pts[i][0] * ux + pts[i][1] * vx;
+      var py = pts[i][0] * uy + pts[i][1] * vy;
+      if (i === 0) ctx.moveTo(cx + px, cy + py); else ctx.lineTo(cx + px, cy + py);
+    }
+    ctx.closePath();
+  }
+
+  /** BEAT 3. The pursuer, its smear, and nothing else.
+   *
+   *  RG-C5: every number this reads is a module constant or comes off
+   *  `s.warden.run`, which was frozen from a TILE at the fatal eat. No rung, no
+   *  wager, no multiplier, no streak and no wall-clock reaches this function,
+   *  so the bolt spawns in the same place, moves at the same speed and arrives
+   *  on the same frame at 1.01x as at 400x. */
+  function drawPursuer(s) {
+    if (!s.warden) return;
+    var e = deathElapsed(s);
+    var head = pursuerAt(s.warden, e);
+    if (!head || e >= DEATH_SEIZE_AT) return;
+
+    var r = s.warden.run, dx = r.x1 - r.x0, dy = r.y1 - r.y0;
+    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / d, uy = dy / d;
+
+    ctx.save();
+    // the smear first, so the head sits on top of its own history
+    for (var i = PURSUER_GHOST_A.length - 1; i >= 0; i--) {
+      var g = pursuerAt(s.warden, e - (i + 1));
+      if (!g) continue;
+      ctx.globalAlpha = PURSUER_GHOST_A[i];
+      ctx.fillStyle = PAL.danger;
+      boltPath(MAZE_X + g.x, MAZE_Y + g.y, ux, uy);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    boltPath(MAZE_X + head.x, MAZE_Y + head.y, ux, uy);
+    ctx.fillStyle = PAL.danger;
+    ctx.fill();
+    /* One dark rim, for the same reason every other object on this board has
+     * one: without it a flat shape is pasted onto a lit surface rather than
+     * moving across it. It is the board's own pit shade, not a second red. */
+    ctx.strokeStyle = PAL.pit;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+    ctx.restore();
   }
 
   /* §2 — hunters must NOT have a domed top + scalloped skirt, and must NOT have
@@ -1481,12 +1765,18 @@
     var o = s.round.outcome;
     if (s.phase === 'idle') banner(['PLACE A BET', 'START RUN →'], PAL.text);
     else if (s.phase === 'ready') banner(['READY'], PAL.power);
-    /* The prologue is UNACCOMPANIED — the dot gets those six frames to itself.
-     * Naming the Warden before it has done anything would put a caption on the
-     * reveal, and a caption arriving early is the one thing that could read as
-     * a warning. The banner lands with the seize instead. */
+    /* THE REVEAL AND THE RUN ARE BOTH UNACCOMPANIED — the dot gets its six
+     * frames and the bolt gets its 37, and the word lands on the impact.
+     *
+     * This is the same rule the build already had ("the banner lands with the
+     * seize"), restored: it was written when the seize WAS DEATH_PROLOGUE_F, so
+     * leaving the condition on that constant would have quietly moved the
+     * caption onto the spawn frame and named the Warden before it had done
+     * anything. It also cost real pixels — the banner plate sits on row 21 and
+     * the probe measured it occluding 70% of the bolt for the five frames the
+     * bolt crossed it. Silence, then the hit, then the word. */
     else if (s.phase === 'dying') {
-      if (deathElapsed(s) >= DEATH_PROLOGUE_F) banner(['THE WARDEN'], PAL.danger);
+      if (deathElapsed(s) >= DEATH_SEIZE_AT) banner(['THE WARDEN'], PAL.danger);
     }
     else if (s.phase === 'settled' && o) {
       banner(o.won
@@ -1661,6 +1951,20 @@
     /** The corner rule, exported so validate.mjs can gate it directly rather
      *  than infer it from a pixel count. See slabCorners(). */
     slabCorners: slabCorners,
+    /** THE DEATH TIMELINE, as data — one source of truth for the gate and for
+     *  every `_qa-*` probe. Six scripts used to recompute the dying window as
+     *  `PRE_DEATH_PAUSE + DEATH_ANIM_FRAMES`, which stopped being the length of
+     *  the sequence the moment a beat was inserted into it; an instrument that
+     *  is wrong while reporting a PASS is worse than no instrument. */
+    DEATH: {
+      TOTAL_F: DEATH_TOTAL_F, RUN_F: DEATH_RUN_F,
+      REVEAL_AT: 0, LOCK_AT: DEATH_LOCK_AT, SEIZE_AT: DEATH_SEIZE_AT,
+      WIND_AT: DEATH_WIND_AT, REST_AT: DEATH_REST_AT,
+      PURSUER_PX_PER_F: PURSUER_PX_PER_F, PURSUER_REACH: PURSUER_REACH,
+    },
+    /** Beat 3, as pure functions, so the gate can prove the spawn point fits on
+     *  the board from every open tile and that capture is arithmetic. */
+    pursuerSpawn: pursuerSpawn, pursuerAt: pursuerAt,
     /** Test seam: lets the node gate drive the real render path against a
      *  stubbed 2D context, so a typo in a draw function fails the gate instead
      *  of silently freezing a browser canvas.

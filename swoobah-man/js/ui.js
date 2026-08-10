@@ -53,6 +53,26 @@
   var LADDER_PAST = 2;
   var LADDER_ROWS = LADDER_AHEAD + 1 + LADDER_PAST;
 
+  /* THE DEATH SEQUENCE'S THREE CHASSIS STAGES. The engine owns the clock; this
+   * owns what the instrument says at each stage.
+   *
+   *   0 LIVE     — normal. render() paints from round state.
+   *   1 HELD      — the six frames of the reveal. render() is a NO-OP, so the
+   *                 last live paint stays on the glass. Nothing is invented and
+   *                 nothing is repainted: the instrument simply does not resolve
+   *                 the run before the board has said anything.
+   *   2 LOCKED    — from the frame the pursuer spawns. The run is visibly over
+   *                 and cannot be re-entered, and this is the whole reason the
+   *                 chase is legitimate rather than a manufactured near-miss:
+   *                 the player can SEE that the outcome was decided at spawn.
+   *                 It goes back to 0 when the corpse comes to rest and the
+   *                 receipt lands.
+   *
+   * The stage takes no argument. It cannot be keyed on a rung, a wager or a
+   * streak because there is nothing to key it on (RG-C5, structurally). */
+  var LIVE = 0, HELD = 1, LOCKED = 2;
+  var stage = LIVE;
+
   var el = {};
   var state = null;
   /* The arcade score used to be printed twice — `SCORE 000150` in the 8px pixel
@@ -135,9 +155,16 @@
        *     the run-up is deliberately blank, and "+1 DOT" left hanging over an
        *     empty slot reads as a rung that failed to load. The tag belongs to
        *     its numerals, so it leaves with them. */
+      /* HOLDING while it can still be taken from you, BANKED once it cannot,
+       * LOST once it has been. The third case used to print HOLDING over a
+       * busted 0.00x, which is the small lie a first-timer reads as "is that
+       * still at risk?" — and it becomes an outright contradiction now that the
+       * row is tagged LOCKED three seconds earlier in the same sequence. The
+       * word only ever moves forwards: HOLDING → LOCKED → LOST. */
       rows.push({
         role: role,
-        tag: role === 'now' ? (won ? 'BANKED' : 'HOLDING') : (role === 'next' && x !== '') ? '+1 DOT' : '',
+        tag: role === 'now' ? (won ? 'BANKED' : settled ? 'LOST' : 'HOLDING')
+                            : (role === 'next' && x !== '') ? '+1 DOT' : '',
         x: x,
         v: v,
       });
@@ -255,8 +282,14 @@
   // ── readouts ──────────────────────────────────────────────────────────────
   function render() {
     var s = state;
+    /* THE HELD FRAMES. The round is already settled in the model — `eatDot()`
+     * resolved it before the first pixel of the death moved — so painting here
+     * would resolve the instrument six frames before the board reveals the dot.
+     * Returning leaves the previous live paint up, untouched. */
+    if (stage === HELD) return;
     var active = s.phase.kind === 'active';
     var settled = s.phase.kind === 'settled';
+    var locked = stage === LOCKED;
 
     el.balance.textContent = Math_.formatUsd(s.balanceLamports);
     el.wager.textContent = Math_.formatUsd(s.wagerLamports);
@@ -275,15 +308,41 @@
     el.mult.classList.toggle('idle', mul === 0n);
     el.cash.classList.toggle('idle', mul === 0n);
     el.now.classList.toggle('lost', settled && !s.outcome.won);
-    el.mult.style.color = settled && !s.outcome.won ? 'var(--danger)' : '';
+    /* THE MULTIPLIER GREYS AT SPAWN AND REDDENS AT THE RECEIPT — two states,
+     * two different facts, three seconds apart, and never the other way round.
+     * Grey says DECIDED (the number is dead and cannot move again); the danger
+     * red arrives with the verdict, the history row and the revealed seed. A
+     * red numeral at spawn would spend the loudest colour on the chassis before
+     * the board has finished saying what happened. */
+    el.mult.style.color = locked ? 'var(--faint)'
+                        : settled && !s.outcome.won ? 'var(--danger)' : '';
+    /* The whole card goes dead on the lock frame: past rungs, the cash column,
+     * the stake and the arcade score. `run-locked` carries all of it in CSS so
+     * there is exactly one class to add and one to remove. */
+    document.body.classList.toggle('run-locked', locked);
+    if (locked) el.now.querySelector('.t').textContent = 'LOCKED';
 
-    el.betControls.style.display = active ? 'none' : '';
-    el.eyebrow.textContent = active ? 'RUN LIVE' : settled ? 'RUN SETTLED' : 'SET YOUR RUN';
+    /* The bet console must NOT come back while the pursuer is still running —
+     * `active` is already false by then, so without this the chips, the
+     * steppers and the profile buttons reappear under a live death. */
+    el.betControls.style.display = (active || locked) ? 'none' : '';
+    el.eyebrow.textContent = locked ? 'RUN OVER'
+                           : active ? 'RUN LIVE' : settled ? 'RUN SETTLED' : 'SET YOUR RUN';
 
     // The CTA is a control before and after a run, and a standing instruction
     // during one — gold, because during a run the only thing it says is "the
     // gate is where your money is".
-    if (active) {
+    if (locked) {
+      /* RUN OVER, and not yet NEW RUN. The old build flipped straight to an
+       * ENABLED "NEW RUN" on the fatal eat, three seconds before the corpse had
+       * finished falling — you could start the next round over your own death
+       * animation. This state is a statement, not a control: nothing here is
+       * clickable until he is at rest. */
+      el.cta.textContent = 'RUN OVER';
+      el.cta.className = 'cta over';
+      el.cta.disabled = true;
+      el.ctaHint.innerHTML = '<span>The <b>GATE</b> is closed.</span>';
+    } else if (active) {
       el.cta.textContent = 'CASH OUT AT THE GATE';
       el.cta.className = 'cta gate';
       el.cta.disabled = true;
@@ -326,6 +385,24 @@
         (settled ? '<br><b>revealed seed</b> ' + s.audit.serverSeedHex.slice(0, 32) + '…' : '')
       : 'Commit a run to publish its seed hash.';
   }
+
+  /* ── the death sequence's three chassis beats ──────────────────────────────
+   * Each takes NO argument, on purpose: there is no win size, rung, streak or
+   * session value in this file's death path at all, so "the sequence does not
+   * read the stake" is true by construction rather than by review (RG-C5).
+   * The engine calls them on fixed frames of a fixed-length window. */
+
+  /** The fatal eat. Freeze the instrument for the six frames of the reveal. */
+  function holdRun() { stage = HELD; }
+
+  /** The pursuer spawns. The run is over and the chassis says so, on this
+   *  frame: multiplier grey and tagged LOCKED, CTA RUN OVER, arcade score
+   *  grey, bet console still shut. */
+  function lockRun() { stage = LOCKED; render(); }
+
+  /** He comes to rest. The receipt lands — verdict, history, revealed seed and
+   *  the only enabled control on the page. */
+  function releaseRun() { stage = LIVE; render(); }
 
   /**
    * The arcade score, which is NOT money and is labelled as such one line
@@ -399,6 +476,10 @@
     flyMote: flyMote,
     cancelMotes: cancelMotes,
     setScore: setScore,
+    holdRun: holdRun, lockRun: lockRun, releaseRun: releaseRun,
+    /** Exported so a probe can read which chassis stage the death is in without
+     *  scraping the DOM for it. */
+    stage: function () { return stage; },
     onCta: function (fn) { $('cta').addEventListener('click', fn); },
     MOTE_FLY_MS: MOTE_FLY_MS,
     LAND_FLASH_MS: LAND_FLASH_MS,

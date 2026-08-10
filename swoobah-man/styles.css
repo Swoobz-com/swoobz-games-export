@@ -349,6 +349,33 @@ body {
 /* the stake is money too, so it is gold; the cap is a ratio, so it is not. */
 #stake { color: var(--value); }
 
+/* ── THE LOCK ──────────────────────────────────────────────────────────────
+   Applied on the exact frame the pursuer spawns, removed when the corpse comes
+   to rest. From that frame every readout on this card is a record of something
+   that is over, so it stops wearing the colours of a live run: the gold leaves
+   the cash column, the stake and the plate, and the numerals drop to --faint.
+
+   THREE RULES THIS OBEYS.
+   • It does not animate. The lock is a state, not a transition — a 200ms fade
+     would be the instrument taking its time over the one fact the player most
+     needs instantly, and PROTECT #6 says the settled frame is completely still.
+   • It changes no box, no size and no position, so nothing reflows under the
+     player's thumb at the worst possible moment.
+   • It is one class on <body>, keyed on the death clock and on nothing else, so
+     it lands identically at rung 1 and at rung 400 (RG-C5). */
+.run-locked .rung .x,
+.run-locked .rung .v,
+.run-locked .rung .t,
+.run-locked #stake,
+.run-locked .sub.arcade b { color: var(--faint); }
+.run-locked .rung.now .v { opacity: 1; }
+/* the plate keeps its shape and loses its gold: you are still standing on this
+   rung of the ladder, there is just nothing in it any more. */
+.run-locked .rung.now {
+  border-left-color: var(--faint);
+  background: rgba(255, 255, 255, 0.028);
+}
+
 .sub {
   display: flex;
   justify-content: space-between;
@@ -441,6 +468,20 @@ body {
 /* while a run is live the CTA is not a control — it is a standing instruction. */
 .cta.gate { color: var(--value); border-color: var(--value); background: var(--value-dim); }
 .cta.gate:focus-visible { outline-color: var(--value); }
+/* RUN OVER — the third CTA state, and the only one that is neither volt (a live
+   control) nor gold (a standing instruction during a run). It is a verdict: the
+   key is dead for the length of the death and reads in the danger register,
+   which is the same thing the banner on the board is saying at the same moment.
+   It deliberately overrides `:disabled`'s 0.55 opacity — this is the one
+   disabled control on the page that has to be READ, not merely seen to be off. */
+.cta.over, .cta.over:disabled {
+  color: var(--danger);
+  border-color: rgba(229, 72, 77, 0.42);
+  background: rgba(229, 72, 77, 0.09);
+  opacity: 1;
+  cursor: default;
+  box-shadow: none;
+}
 
 button:focus-visible, .chip:focus-visible { outline: 2px solid var(--player); outline-offset: 2px; }
 
