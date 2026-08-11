@@ -22,13 +22,15 @@ a reviewable diff against it.
 ### The one-line state
 
 Mobile is playable, the board is a premium-2D elevated slab board at ~+48% desktop size, the
-death is an authored four-beat sequence with a 5× pursuer, and **the characters are still
-placeholder polygons** — that is the next job.
+death is an authored four-beat sequence with a 5× pursuer, and **the cast is now authored pixel
+sprites** (`a25f363`) — the placeholder polygons are gone.
 
 ```
-node validate.mjs        48/48 ALL GREEN
+node validate.mjs        57/57 ALL GREEN     (was 48; +9 for the cast, none removed/weakened)
 node rtp.mjs 2000000     EXACTLY 96.000000% at all 1621 rungs, 11/11 strategies
 ```
+
+**Next job: `erratic` needs an animated idle, and the money should count up from zero.** See NEXT.
 
 ---
 
@@ -49,6 +51,8 @@ node rtp.mjs 2000000     EXACTLY 96.000000% at all 1621 rungs, 11/11 strategies
 | `b8f0716`, `7f37ca6` | plush sprites fail at game size; purpose-built drafts succeed |
 | `6ff012b` | **board reads as elevated** + a real device-pixel shadow bug |
 | `f4d90ed` | **the pursuer death sequence** — the board dies when it spawns |
+| `71bfca7` | HANDOFF rewritten as a zero-context brief |
+| `a25f363` | **the cast stops being placeholder, and the gate learns to watch it** — authored pixel sprites, chosen by a 3-way bake-off; +9 gate assertions |
 
 ### The four decisions Tim made, and why they stand
 
@@ -131,6 +135,31 @@ assumed. Check `grep -c '^ok('` before and after, and read every altered asserti
 (stormforge yurei-lines, port 8399) by matching a PowerShell filter on process **name** rather
 than **path**. It was restored. Match on the command line, always.
 
+**11. AN IDENTICAL PASS COUNT ACROSS A BIG DIFF IS THE SYMPTOM, NOT THE EVIDENCE.** (`a25f363`)
+Round 1 of the cast wired 450 lines of render code and `validate.mjs` returned **48 PASS / 0 FAIL
+— exactly the baseline count.** I read the gate diff line by line and mutation-tested the new
+assertion (dropped 1 of the player's 132 cells, watched it go red) and called it verified. An
+adversarial pass then mutated **eight properties the change was supposed to protect** — blanked
+all five hunter sprites (533 → 133 draw calls), reversed every heading, killed the eaten state,
+made the fragile state opaque, **made the player chew at rest (a real idle loop, violating
+PROTECT #6)**, flattened the palette, zeroed the seam guard, rotated the light ramp. **All eight
+left the gate ALL GREEN.** The count could not move because nothing in the gate looked there.
+> The lesson is the **unit** of mutation testing. Mutating the assertion the change **added**
+> proves that assertion works. Mutating the properties the change **protects** proves the gate
+> covers the change. Only the second is verification. Ask *"what would I have to break for this
+> to go red?"* — if that is a short list beside a long diff, the gate is decorative for that diff.
+Fixed in round 2: +9 assertions, 8/8 mutations now red, and a legitimate art tweak
+(`PX_BLEED` 0.06 → 0.09) still passes, so it is not brittle.
+
+**12. Don't gate on a count band when you can gate on the art itself.** I suggested asserting the
+frame's `fillRect` count in "a tight band around 532". That was wrong and the builder said so: a
+count band passes for exactly one sprite set, so the first legitimate art edit either fails it or
+teaches the next agent to widen it. The shape that works is **paired**: a *derived exact* check
+(the render must reproduce `G.CAST` cell-for-cell — never brittle, but blind to deletion, since
+blanking the art blanks the expectation with it) **plus** an *absolute floor on the art itself*
+with measured headroom stated (`MIN_HUNTER_CELLS` 40/196 vs measured 68–100 = 1.7× headroom).
+Neither works alone.
+
 ---
 
 ### THE MATH — what every design idea collides with
@@ -168,17 +197,46 @@ climbs, costing time only** — is specced but not built.
 
 ### NEXT — ranked
 
-**A. The characters.** The only thing on screen that has not caught up with the board. Both
-drafts are committed and both read at 14px (`output/sprites/DRAFT-COMPARE.png`); Tim leaned
-**pixel** twice, I recommended **vector** because the board is smooth slabs and hard pixels
-read as a register clash. Either is viable — pick one and wire it in.
-- The **unsolved** part: five hunters must be distinguishable from each other AND the player at
-  14px, without gold (money), volt (player + GATE) or orange (money-adjacent). AUTOMAT's locked
-  map does not leave five free hues, so **silhouette and value must carry it**. Draft two
-  contrasting hunters and size-test them against each other *before* batching five.
-- Tim also asked for a **sit-down stun pose with ducks circling** — pure presentation, fixed
-  duration tied to `STUN_FRAMES`, and it teaches "time lost, not money" at the moment a player
-  actually asks the question.
+**A. ~~The characters.~~ DONE (`a25f363`).** Tim chose **pixel grammar authored in code** — the
+same technique `drawAvatarPixels` already used for the death. The cast was picked by a three-way
+bake-off (three designers, blind to each other, under *mandated different* strategies so they
+diverge by construction); **cast C, behaviour-led, won on every measured axis.** Design sources
+for all three are committed at `output/sprites/cast-{A,B,C}-*.mjs`; the evidence is
+`output/sprites/CAST-PARADE.png` (true size on top of each row, 4× nearest-neighbour below —
+judge only the true-size strip) and `CAST-COMPARE.png` (all four on the real board).
+
+The instruments are `_qa-cast-metric.mjs` (silhouette IoU), `_qa-cast-value.mjs` (value ladder)
+and `_qa-cast-render.mjs` / `_qa-cast-parade.mjs` (visual). **All of them render the CURRENT
+shipped cast as a control** — that is the point of them; a candidate score is meaningless
+without it.
+
+> **The control found a defect nobody had named.** The complaint on record was "the five hunters
+> look alike". The measurement said the worse problem was the **player**: 0.86 IoU with the
+> stalker, 0.85 with the flanker. Three of six characters were the same fat rounded blob at phone
+> size. *Losing track of which one is you* outranks hunters blurring together. Now 0.29.
+
+**What is left of the character job, ranked:**
+1. **`erratic` needs an animated idle.** It is the weakest of the five and two designers reached
+   that independently, with the same diagnosis: the other four encode a *spatial* fact a
+   silhouette can draw (target on-axis / ahead / lateral / behind), but erratic's rule is
+   *temporal* — a state flip at 8 tiles. **A still pose cannot draw a change of mind.** The
+   honest fix is an idle that visibly rocks between two headings, not more pixels.
+   NB this collides with PROTECT #6 (no idle loop) — it must be gated on `phase === 'live'`, and
+   the new `PROTECT #6` assertion in `validate.mjs` will catch it if it leaks into the settled board.
+2. **A second authored pose per hunter for up/down.** They currently face right when walking
+   vertically (stateless mirror). This matches the pre-`a25f363` build, which had no heading at
+   all, so it is not a regression. **Never solve it by rotation** — several hunters have a ground
+   line (the stalker never uses the top half of its box) and would deform.
+3. **The stalker is 1.81:1 against the LIT teal rim** (`PAL.wallLit`) and depends entirely on its
+   `#c9d0d9` top edge to stay closed when it crosses a wall. That rim is load-bearing, not
+   decoration. Its body over the lit rim is 1.05:1.
+4. **The squash-swallow was dropped, not faked.** On a 12×12 grid every way to express it either
+   destroys the authored corners, breaks the fixed footprint the death reads against, or
+   anti-aliases every cell. Restoring it needs a **second authored 12×12 pose**, not a transform.
+5. **Eaten chaser and ambusher** reduce to similar 2×2 blocks, 1.19:1 apart. Strictly better than
+   the old five identical grey bars, so it was left alone deliberately — not an oversight.
+6. Tim's **sit-down stun pose with ducks circling** — still unbuilt. Pure presentation, fixed
+   duration tied to `STUN_FRAMES`; it teaches "time lost, not money" at the moment a player asks.
 
 **B. Tim's six flagged items from the pursuer round** (in `f4d90ed`'s message). The two worth
 looking at first: the bolt crosses **diagonally through walls** on an orthogonal board and may
@@ -210,6 +268,11 @@ The ones worth knowing:
 | file | what it answers |
 |---|---|
 | `_qa-shots.mjs <port> <dir>` | device-truth captures at 1440×900 / 412×915 / 393×852, real DPR, rAF alive, a real round driven through the real loop |
+| `_qa-cast-metric.mjs [casts…]` | pairwise silhouette IoU + footprint at the true Pixel-7 size. **Always renders the shipped cast as the control** |
+| `_qa-cast-value.mjs [casts…]` | area-weighted value ladder, closest pair, contrast vs both backgrounds — the axis IoU is blind to |
+| `_qa-cast-parade.mjs [casts…]` | the six side by side at TRUE size, and at 4× nearest-neighbour for diagnosis only |
+| `_qa-cast-render.mjs [casts…]` | every cast on the real board at both shipped tile sizes |
+| `_qa-cast-live.mjs` | reads the RUNNING game's canvas back and reconstructs each sprite — proves the *engine* draws the cast, which the renderers above do not |
 | `_qa-depth-audit.mjs` | band structure of our board vs the reference image |
 | `_qa-orch-diff.mjs` | rung-1 vs rung-400 pixel diff **with a same-rung control** |
 | `_qa-pursuer.mjs` | the 13 lock signals, per-frame, across four real deaths |
