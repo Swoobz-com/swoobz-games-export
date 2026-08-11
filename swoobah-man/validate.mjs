@@ -155,6 +155,86 @@ ok('§7.1 hunters never reverse voluntarily', () => {
   if (choice === 'left') throw new Error('hunter reversed to reach the target')
   return `picked "${choice}" rather than turning around`
 })
+ok('§7.2 THE MIRROR: a wall stop can be turned out of, in ALL FOUR headings', () => {
+  /* THE ONE GESTURE NO OTHER CHECK IN THIS FILE MAKES: run into a wall, and
+   * THEN press a direction that is open. That is what a human does and it was
+   * broken — deterministically, for half the game — while everything here
+   * stayed green.
+   *
+   * WHY THE REST OF THE GATE WAS BLIND. Every other driver re-issues its
+   * direction every frame (the BFS autopilot) or every 7-11 frames (the RNG
+   * runs). A BFS bot turns at a junction while still SHORT of the tile centre,
+   * inside the PRE window, which was never broken — it never comes to rest
+   * against a wall at all, and its frame count did not move by one frame across
+   * this fix. An RNG bot escapes because one key in four is the reversal, which
+   * is always legal, so its stalls are geometric with a mean of ~4 re-commands
+   * and the stall check's 130f limit sat INSIDE that tail rather than above it.
+   * Neither instrument can see the defect. This one is built from the gesture.
+   *
+   * WHAT WAS WRONG, so the next person does not reintroduce it:
+   *   1. the PRE/POST window was selected from the SIGN of offCentre() rather
+   *      than from the direction of travel. offCentre() returns -4..+3, so its
+   *      sign only means "before the centre" for a mover heading +x/+y; for a
+   *      LEFT or UP mover PRE and POST are silently swapped. The single offset
+   *      a 3px PRE window cannot reach, -4, is exactly where a left/up mover
+   *      comes to rest when a wall stops it (x%8===0), while right/down stop on
+   *      +3, which POST=4 covers. Hence "it only happens sometimes".
+   *   2. the turn committed only on landing exactly on offset 0, which an axis
+   *      pinned against a wall never reaches, so the heading stayed stale and
+   *      he rode 3-4px off the new corridor's centreline.
+   *
+   * DERIVED AND UNSEEDED: every wall stop on the real 28x31 topology (a tile
+   * whose neighbour in heading H is a wall IS where an H-mover stops) crossed
+   * with every LEGAL perpendicular turn out of it. Nothing to tune, no RNG.
+   * Pre-fix, exactly half of them — the 584 whose heading is left or up — moved
+   * the player 0px, for ever. */
+  const E = globalThis.SwoobahEntities
+  const Mz = globalThis.SwoobahMaze
+  const grid = Mz.build()
+  const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
+  const PERP = { up: ['left', 'right'], down: ['left', 'right'], left: ['up', 'down'], right: ['up', 'down'] }
+  const isOpen = (c, r) => r >= 0 && r < Mz.H && !Mz.isWall(grid, Mz.wrapCol(c, r), r)
+  const stuck = [], stale = [], drifted = []
+  let cases = 0
+  for (let r = 0; r < Mz.H; r++) {
+    for (let c = 0; c < Mz.W; c++) {
+      if (Mz.isWall(grid, c, r)) continue
+      for (const h of ['up', 'left', 'down', 'right']) {
+        if (isOpen(c + STEP[h][0], r + STEP[h][1])) continue        // not a wall stop for this heading
+        for (const w of PERP[h]) {
+          if (!isOpen(c + STEP[w][0], r + STEP[w][1])) continue     // the turn has to be LEGAL
+          cases++
+          const p = { x: E.centreOf(c), y: E.centreOf(r), col: c, row: r,
+                      dir: h, wantDir: null, acc: 0, cornerPx: 0, stall: 0 }
+          for (let i = 0; i < 12; i++) E.updatePlayer(p, grid, 1)   // drive into the wall and stop
+          const rx = p.x, ry = p.y
+          p.wantDir = w                                             // now press the OPEN direction
+          for (let i = 0; i < 24; i++) E.updatePlayer(p, grid, 1)
+          const moved = Math.abs(p.x - rx) + Math.abs(p.y - ry)
+          // after turning, the corridor he is now walking is centred on the OTHER axis
+          const drift = (w === 'left' || w === 'right') ? E.offCentre(p.y) : E.offCentre(p.x)
+          const at = `(${c},${r}) ${h}->${w}`
+          if (moved === 0) stuck.push(at)
+          else {
+            if (p.dir !== w) stale.push(at)
+            if (drift !== 0) drifted.push(`${at} ${drift > 0 ? '+' : ''}${drift}px`)
+          }
+        }
+      }
+    }
+  }
+  if (cases < 500) throw new Error(`only ${cases} wall stops found — the sweep is not covering the board`)
+  const some = (a) => a.slice(0, 4).join(' · ') + (a.length > 4 ? ` … +${a.length - 4} more` : '')
+  if (stuck.length) throw new Error(
+    `${stuck.length}/${cases} LEGAL turns out of a wall stop moved him 0px — he is stuck for ever: ${some(stuck)}`)
+  if (stale.length) throw new Error(
+    `${stale.length}/${cases} turns left p.dir on the OLD heading — the sprite faces the wrong way and ` +
+    `offsetAhead() aims the ambusher and flanker off a direction he is not walking: ${some(stale)}`)
+  if (drifted.length) throw new Error(
+    `${drifted.length}/${cases} turns left him off the new corridor's centreline — a 12px sprite ` +
+    `hugging the wall of an 8px corridor: ${some(drifted)}`)
+  return `${cases} wall stops x legal turns, all 4 headings — every one moves, commits its heading, and lands centred`
+})
 ok('§7.1 no-up tiles block UP in stalk, allow it while fragile', () => {
   const E = globalThis.SwoobahEntities
   const M = globalThis.SwoobahMaze
@@ -265,6 +345,85 @@ ok('player never STALLS (no permanent stick)', () => {
   }
   return `longest motionless run — chaos ${chaos.maxStill}f · solo ${solo.maxStill}f (limit ${LIMIT}f) · ` +
          `speed ${(chaos.travelled / chaos.ticks).toFixed(2)}/${(solo.travelled / solo.ticks).toFixed(2)} px/frame`
+})
+ok('player never STALLS — across MANY seeds, and for a bot that presses like a human', () => {
+  /* THE CHECK ABOVE IS PINNED TO ONE SEED (12345) AND THAT MADE IT DECORATIVE.
+   * It reported `solo 119f (limit 130f)` and went green while the movement bug
+   * below it was live. Run the identical harness on 30 other seeds and it
+   * breached 130f on 8 of them; the limit was not a bound, it was where one
+   * seed happened to land. Two sweeps replace that, and NEITHER relaxes the
+   * existing one — it is untouched above.
+   *
+   * SWEEP 1 keeps the same harness and the same 130f limit (no new number) and
+   * simply stops trusting a single seed.
+   *
+   * SWEEP 2 is the one that matters, and it exists because RANDOM INPUT MASKS
+   * THIS CLASS OF BUG: one key in four is the reversal, which is always legal,
+   * so a random bot always escapes within a few re-commands and its stalls are
+   * geometric with the 130f limit sitting inside the tail. A bot that presses
+   * only directions that are OPEN from its tile — which is what a player with
+   * eyes does — has no such escape hatch. Pre-fix its median motionless run was
+   * 3245 frames, about 54 SECONDS of a dead d-pad, and its max was 3946.
+   *
+   * WHERE THE LIMITS COME FROM, measured, with the headroom stated:
+   *   SWEEP 1  limit 130f, unchanged. Measured max across these 30 seeds: 49f.
+   *            Headroom 2.7x. Pre-fix: 189f, and 8/30 seeds over the limit.
+   *   SWEEP 2  limit 30f. The only legitimate stillness available to a bot that
+   *            never presses into a wall is a sub-1px frame at 90% speed, the
+   *            1f/3f eat stall, and coasting into a dead end between commands
+   *            (<= 7f) — call it ~11f worst case. Measured max: 3f. Headroom
+   *            10x on the measurement, ~3x on the reasoning, and 108x below the
+   *            pre-fix median. It is nowhere near either boundary.
+   * Fixed seed sets, so this is reproducible and cannot drift. */
+  const SWEEP1_LIMIT = 130          // deliberately the same number as the check above
+  const SWEEP2_LIMIT = 30
+  const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
+  /** `openOnly` = press only directions that are OPEN from the current tile. */
+  const longestStill = (seed, openOnly) => {
+    const s = G.newGame()
+    s.hunters = []                                   // isolate movement from stun/knockback
+    arm(s)
+    let rnd = seed
+    const next = () => ((rnd = (rnd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff)
+    let px = s.player.x, py = s.player.y, still = 0, maxStill = 0, at = null, worst = null
+    for (let f = 0; f < 4000; f++) {
+      if (f % 7 === 0) {
+        if (openOnly) {
+          const p = s.player
+          const opts = DIRS4.filter((d) => {
+            const nc = Maze.wrapCol(p.col + STEP[d][0], p.row), nr = p.row + STEP[d][1]
+            return nr >= 0 && nr < Maze.H && !Maze.isWall(s.grid, nc, nr)
+          })
+          if (opts.length) p.wantDir = opts[Math.floor(next() * opts.length) % opts.length]
+        } else s.player.wantDir = DIRS4[Math.floor(next() * 4)]
+      }
+      G.tick(s)
+      if (s.phase === 'settled' || s.phase === 'idle' || s.phase === 'dying') arm(s)
+      const dx = Math.abs(s.player.x - px), dy = Math.abs(s.player.y - py)
+      if (dx === 0 && dy === 0) {
+        if (still === 0) at = `(${s.player.col},${s.player.row}) dir=${s.player.dir}`
+        still++
+        if (still > maxStill) { maxStill = still; worst = at }
+      } else still = 0
+      px = s.player.x; py = s.player.y
+    }
+    return { maxStill, worst }
+  }
+  const sweep = (label, seeds, openOnly, limit) => {
+    const runs = seeds.map((sd) => longestStill(sd, openOnly))
+    const v = runs.map((r) => r.maxStill).sort((a, b) => a - b)
+    const over = runs.filter((r) => r.maxStill > limit)
+    if (over.length) {
+      const w = over.reduce((a, b) => (b.maxStill > a.maxStill ? b : a))
+      throw new Error(`${label}: ${over.length}/${seeds.length} seeds motionless past ${limit}f ` +
+                      `(worst ${w.maxStill}f at ${w.worst})`)
+    }
+    return `${label} max ${v[v.length - 1]}f / ${limit}f over ${seeds.length} seeds`
+  }
+  const A = Array.from({ length: 30 }, (_, i) => 1000 + i * 7919)
+  const B = Array.from({ length: 30 }, (_, i) => 500 + i * 7919)
+  return sweep('random input', A, false, SWEEP1_LIMIT) + ' · ' +
+         sweep('presses only OPEN directions', B, true, SWEEP2_LIMIT)
 })
 ok('dots convert to rungs while a run is live', () => {
   if (chaos.eaten < 40) throw new Error(`only ${chaos.eaten} dots consumed`)

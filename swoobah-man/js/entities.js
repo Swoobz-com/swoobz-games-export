@@ -181,14 +181,46 @@
           if (!M.isWall(grid, nc, nr)) {
             var horizontal = (p.dir === 'left' || p.dir === 'right');
             var along = horizontal ? offCentre(p.x) : offCentre(p.y);
-            var window = along < 0 ? T.CORNER_PRE_PX : T.CORNER_POST_PX;
+            /* WHICH HALF OF THE WINDOW HE IS IN IS RELATIVE TO HIS DIRECTION OF
+             * TRAVEL, NOT TO THE SIGN OF `along`. Do not "simplify" this back to
+             * `along < 0` — that is the bug it replaces, and it reads as correct.
+             * offCentre() returns -4..+3, so a negative offset means "before the
+             * tile centre" ONLY for a mover heading +x/+y. For a LEFT or UP mover
+             * the two halves are swapped, which swaps PRE and POST — and the one
+             * offset a 3px PRE window cannot reach, -4, is exactly where a
+             * left/up mover comes to rest when a wall stops it (x%8===0). Every
+             * turn out of a left/up wall stop was therefore refused, for ever,
+             * while right/down stopped on +3 and POST=4 covered it. That
+             * asymmetry is why the defect read as intermittent.
+             * PRE/POST themselves are verbatim arcade spec and are CORRECT. */
+            var forward = horizontal ? DIRS[p.dir].dx : DIRS[p.dir].dy;   // -1 or +1
+            var past = along * forward;         // <0 short of the centre, >0 beyond it
+            var window = past < 0 ? T.CORNER_PRE_PX : T.CORNER_POST_PX;
             if (Math.abs(along) <= window) {
-              moveOnePx(p, p.dir, grid);                             // ── the doubled step ──
-              moveOnePx(p, p.wantDir, grid);
-              p.cornerPx++;
-              var after = horizontal ? offCentre(p.x) : offCentre(p.y);
-              if (after === 0) { p.dir = p.wantDir; p.wantDir = null; }
-              moved = true;
+              if (past === 0) {
+                p.dir = p.wantDir; p.wantDir = null;                  // dead on the centre — just turn
+              } else {
+                /* THE OLD AXIS ALWAYS STEPS *TOWARDS* THE CENTRE: forwards while
+                 * he is still short of it — that is the corner CUT and the
+                 * doubled displacement this whole mechanic exists for — and
+                 * backwards while he is already past it, which is the corner
+                 * being FINISHED rather than begun. Stepping towards the centre
+                 * can never be blocked, because it never leaves the tile, so the
+                 * centre is always reached and the turn ALWAYS commits.
+                 * The old code stepped forwards in both halves: past the centre
+                 * it walked AWAY from 0, the offset ran 3 -> -4 over the tile
+                 * boundary without ever being 0, and `after === 0` never fired.
+                 * The turn was silently dropped and he carried on 3-4px off the
+                 * corridor centreline with a stale p.dir. Against a wall the
+                 * forward step is blocked outright, so `along` never moved at
+                 * all and the turn could not commit even in principle. */
+                moveOnePx(p, past < 0 ? p.dir : OPPOSITE[p.dir], grid);
+                moveOnePx(p, p.wantDir, grid);                        // ── the doubled step ──
+                p.cornerPx++;
+                var after = horizontal ? offCentre(p.x) : offCentre(p.y);
+                if (after === 0) { p.dir = p.wantDir; p.wantDir = null; }
+                moved = true;
+              }
             }
           }
         }
