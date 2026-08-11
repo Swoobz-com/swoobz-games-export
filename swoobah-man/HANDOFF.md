@@ -9,70 +9,224 @@ This game: `swoobah-man/`
 
 ---
 
-## SESSION 2 (2026-08-06) — READ THIS BLOCK FIRST
+## SESSIONS 2–3 (2026-08-06 → 08-11) — READ THIS BLOCK FIRST
 
-**The build is now in git.** It was entirely untracked — a certified-exact money core with
-no version control at all. Baseline `1a66d66` is the verified pre-session state; work lands
-on branch `swoobah/mobile-p0-and-mote-discipline`.
+Branch **`swoobah/mobile-p0-and-mote-discipline`**, 16 commits on top of baseline
+`1a66d66`. **Not merged to `main`** — `main` still holds only the baseline import. Merge or
+keep reviewing, Tim's call.
 
-**§6.A ("screenshot first", blocking) is DONE, and it re-ranked the backlog as that section
-predicted it might.** Desktop was fine. **Mobile was broken**, in two ways no gate could
-see, because both gates are headless and neither has a viewport:
+**The build was entirely untracked when session 2 started** — a certified-exact money core
+with no version control. `1a66d66` is that verified pre-session state; every change since is
+a reviewable diff against it.
 
-| defect | Pixel 7 412×915 | iPhone 393×852 | now |
-|---|---|---|---|
-| d-pad below the CRT | 1028px | 1019px | **12px** |
-| horizontal overflow (BALANCE clipped off-screen) | +122px | +141px | **none** |
-| canvas integer scale | 4 | 4 | **5** (373×480 CSS, +56% area) |
+### The one-line state
 
-The d-pad sat behind five cards on a 915px viewport: you could watch the maze or steer it,
-never both. Shipped in `6cf472a` together with the mote fixes. See that commit message for
-the full verified numbers.
+Mobile is playable, the board is a premium-2D elevated slab board at ~+48% desktop size, the
+death is an authored four-beat sequence with a 5× pursuer, and **the characters are still
+placeholder polygons** — that is the next job.
 
-Then `94787ae` replaced the dead HAUL gauge with a **RUNG LADDER** and made the stage a
-**full-bleed bezel** — both Tim's calls, made on the evidence above.
+```
+node validate.mjs        48/48 ALL GREEN
+node rtp.mjs 2000000     EXACTLY 96.000000% at all 1621 rungs, 11/11 strategies
+```
 
-> **Two numbers in this file were wrong for a long time; do not re-inherit them.**
-> `validate.mjs` was described as "28 checks" when it actually had **35** — the count is now
-> 45, and the honest way to get it is `grep -c '^ok(' validate.mjs`, not the prose.
-> And the scale arithmetic: the stage's usable **WIDTH** binds the integer scale, but the
-> full-bleed width is only half the lever — **stage padding is the other half**. At 16px
-> padding a 393px iPhone floors to 4; at 8px it reaches 5, because
-> `(393 − 16) × 3 / 224 = 5.049`. Both phones now run scale 5. Any claim about what a device
-> can reach is meaningless without stating the padding it assumes.
+---
 
-### New instruments (gitignored, reproduce any number here)
-- `_qa-shots.mjs <port> <outdir>` — device-truth captures. Real headless Chrome, real DPR 3,
-  **rAF alive**, a real round driven through the real loop. Emits PNGs + `metrics.json`.
-- `_qa-orch-motes.mjs` — airborne-mote census against the real rAF clock.
-- `_qa-orch-body.mjs` / `_qa-orch-targets.mjs` — computed mote body + gold identity; touch-target floor.
-- Frozen evidence: `shots-baseline-1a66d66/` (pre-session) and `shots-verify/` (post-fix).
+### What shipped, in order
 
-### Two tooling traps beyond the rAF one in §0
-1. **The Chrome extension's `resize_window` silently no-ops below ~1000px.** It returns
-   success and leaves the window at its old size, so the 412×915 check cannot be done that
-   way at all — you will screenshot a desktop layout and believe it is a phone.
-2. **puppeteer's `emulateMediaFeatures()` rejects `hover` and `pointer`.** The touch d-pad is
-   gated on `(hover:none) and (pointer:coarse)`, so without setting those two over **raw CDP**
-   (`Emulation.setEmulatedMedia`) the d-pad is `display:none` and your mobile shots look
-   exactly like a missing-controls defect that isn't there. `_qa-shots.mjs` does this correctly.
+| commit | what |
+|---|---|
+| `1a66d66` | baseline: the certified build brought under version control |
+| `6cf472a` | **mobile P0s** — d-pad co-visible with the maze, BALANCE no longer clipped; mote fountain coalesced |
+| `060776f` | HANDOFF updated for session 2 |
+| `e57121b` | **the death moment authored** — the dot takes the body |
+| `94787ae` | **rung ladder replaces the HAUL gauge; stage becomes a full-bleed bezel** |
+| `af15bc0` | fix a fabricated commit hash I had written into HANDOFF |
+| `c06a17e`…`0bcecfb` | board-depth proposal + concept art into `docs/` and `output/` |
+| `e795af4`, `ee509a2` | PLAYSET concept art; a grid-aligned board composited from it |
+| `22f4ecd` | **the decisive 2D-vs-3D test** — settled the direction |
+| `ef29071` | **the premium 2D board** — vector slabs, desktop void closed |
+| `b8f0716`, `7f37ca6` | plush sprites fail at game size; purpose-built drafts succeed |
+| `6ff012b` | **board reads as elevated** + a real device-pixel shadow bug |
+| `f4d90ed` | **the pursuer death sequence** — the board dies when it spawns |
 
-### Gate-vs-md5 trap
-Do **not** verify "engine unchanged" by md5-ing the working tree against `git show <ref>:file`.
-This repo has CRLF working-tree files stored as LF, so that comparison reports four false
-"CHANGED" verdicts. Use `git diff --stat <ref> -- <paths>`, which normalises.
+### The four decisions Tim made, and why they stand
 
-### The current art verdict
-`docs/TASTE-REVIEW-2.md` — `taste-guardian`, **MIXED / REVISE_AND_RESUBMIT**, with a
-10-item **PROTECT list** (things a well-meaning agent will break: the cash-out plate is
-deliberately NOT tappable; the two-value cyan split is what makes the GATE win against its
-own maze). Read it before briefing anyone. It contains one arithmetic error, corrected in an
-orchestrator note at the top — **width, not height, binds the canvas scale.**
+1. **Rung ladder, not a log-scaled gauge.** The gauge was linear to 5000×, so a 1.33× run moved
+   the needle ~4°. It is gone; the ladder shows the rungs just passed, where you are, and —
+   the number that IS the decision — what the next dot is worth.
+2. **Full-bleed bezel, not a card.** Desktop board went 448 → 667px (+47.6%), dead panel each
+   side 276 → 57px. Mobile barely moved (it was already at 94%/99% of usable width) but each
+   phone now takes its own width instead of both quantising to 373.
+3. **Premium 2D, not photoreal 3D.** Settled by test, not taste — see the learnings below.
+4. **A visible 5× pursuer replaces the invisible Warden.** Same economics ("96 or 0"), visible
+   cause.
 
-> **Do not brief anyone with "remove the AI slop particles."** The motes fire 1:1 with a
-> state change and the settled frame has zero. Tim's ban is on *ambient decoration*. That
-> brief would delete a legitimate affordance. What was wrong was the body, the rate and the
-> flight path — all fixed in `6cf472a`.
+---
+
+### LEARNINGS — the ones that will cost you time if you don't read them
+
+**1. My instruments lied to me three times. Build the control first.**
+- An RG-C5 probe reported 161/210 frames differing between a rung-1 and a rung-400 death. The
+  **same-rung control** differed just as much: it was my harness drifting between sequential
+  runs, not the game. *A comparison that reports a difference is worthless until you have
+  shown the identical case reports none.* `_qa-orch-diff.mjs` now carries that control inline.
+- A depth audit sampled hand-placed columns and produced confident wrong numbers about the
+  reference image. `_qa-depth-audit.mjs` was rebuilt to align **every** block edge (2318 in the
+  reference, ~1650 in ours) and derive tile pitch from coin-blob centroids.
+- A stillness test compared **fixed frame counters**, which proves determinism and structurally
+  cannot see time-varying motion. Run the real rAF clock.
+
+**2. `git show <ref>:file | md5sum` is the wrong way to prove "engine unchanged."**
+CRLF working tree vs LF blob ⇒ four false "CHANGED" verdicts. Use
+`git diff --stat <ref> -- <paths>`, which normalises. This nearly got a correct round rejected.
+
+**3. `ctx.shadowBlur/OffsetX/OffsetY` are DEVICE pixels and ignore the CTM.**
+Proved with `_qa-shadowprobe.mjs`. Board depth was therefore a function of display size — the
+shadow was smaller on a phone than on desktop. Anything using canvas shadows must scale by
+`dscale`.
+
+**4. AI cannot produce a grid-aligned maze — not even image-to-image.**
+Fed the real aligned board back in as a reference with an explicit "preserve the maze wall for
+wall" instruction. It came back beautiful and **wrong** — a tidier invented layout. So:
+**geometry stays procedural, generation supplies materials and characters only.** That is why
+the credits went where they did.
+
+**5. Photoreal characters do not survive downscale; the largest colour mass is all that's left.**
+The plush sheets look superb at 5504px and become an orange blob at 28px — and **the orange
+beanie reads as a gold coin**, exactly the failure `PAL` documented at 8px. Larger tiles did
+not rescue it. Purpose-built small characters with a **volt-cyan** beanie work, because the one
+feature that survives is then the feature that says "this is you". Full write-up:
+`output/sprites/README.md`.
+
+**6. A pixel sheet MUST be downscaled with `imageSmoothingEnabled = false`.**
+Smooth-scaling turns it to mush and the comparison slanders it.
+
+**7. Chroma screen beats a grey seamless for keying.** A grey backdrop cannot be separated from
+a near-white hoodie by luminance — tolerance 115 left grey boxes, 150 ate the garment. There is
+no threshold that works. Regenerate on chroma green (or **magenta** when the subject carries a
+cyan rim light, which sits too close to green in the keyer).
+
+**8. Tooling traps that are still live** (beyond the rAF one in §0):
+- The Chrome extension's `resize_window` **silently no-ops below ~1000px** — it returns success
+  and leaves the window alone, so you will screenshot a desktop layout and call it a phone.
+- puppeteer's `emulateMediaFeatures()` **rejects `hover` and `pointer`**; the touch d-pad is
+  gated on `(hover:none) and (pointer:coarse)`, so without setting those over **raw CDP** the
+  d-pad is `display:none` and your mobile shots look like a missing-controls defect that isn't
+  there. `_qa-shots.mjs` does it correctly — copy from there.
+- Do **not** inline 4K sources as base64 into a page; 25MB through `setContent` or an
+  `evaluate()` argument hangs the CDP channel. Serve over HTTP and let the page fetch.
+  `setContent` also leaves a null origin, so `getImageData` taints — serve the HTML from the
+  same origin.
+- **Never run `rtp.mjs` at a reduced N as a cheap smoke.** It is 11 unseeded Monte-Carlo CI
+  checks tuned for 2M; a smaller N throws plausible false failures that get blamed on the diff.
+  It has burned two rounds.
+
+**9. A maker editing the gate it is judged by needs the diff read line by line.**
+Twice `validate.mjs` legitimately had to change (the render checks asserted against a renderer
+that no longer existed). Both times it came out **stricter** — but that has to be verified, not
+assumed. Check `grep -c '^ok('` before and after, and read every altered assertion.
+
+**10. The dev-server law got broken once.** A round killed another project's server
+(stormforge yurei-lines, port 8399) by matching a PowerShell filter on process **name** rather
+than **path**. It was restored. Match on the command line, always.
+
+---
+
+### THE MATH — what every design idea collides with
+
+This came up repeatedly and will again. Keep these numbers to hand:
+
+- **Per-dot EV is exactly 1.** `p × 1.02 = (1/1.02) × 1.02`. Cash-out value is a martingale, so
+  by optional stopping *every* stopping rule returns exactly 0.96 — including a bot.
+- **Skill that changes survival is catastrophic, not marginal.** +0.1pp of positional edge
+  compounds to **149% RTP** over 431 rungs; +1pp → ~7,600%. This is why hunters cost time and
+  never money, why the Warden is never dodgeable, and why the pursuer must always land.
+- **The GATE is not a mathematical safeguard.** An oracle bot that reads the sealed outcome
+  returns **844%** even when forced to walk to the gate — the gate removes only 6.7% of its
+  edge. It is good for feel; it is not protection.
+- **The real vulnerability is visibility, not randomness.** `round.js:79` writes the exact bust
+  dot into client state and `:85` puts the un-revealed server seed beside it. A bot reads the
+  answer; it does not predict it. The fix is server-side commit-reveal, not more entropy.
+- **Rush-to-the-gate is already priced.** The cheapest route eats **33 dots** (1.90×), survived
+  by 50.44% — RTP exactly 96.0000%.
+- **Distribution:** median run **33 dots / 1.90×**, mean 48.5. 65% reach 20 dots, 13% reach
+  100, 0.02% reach the cap. ~5% die on dot one (the pinned seed rung).
+- **Difficulty ≠ RTP.** Four volatility profiles ship, all exactly 96%: STEADY +1% (median 65
+  dots) → **SHEER +8% (median 9 dots)**. That is the hardness dial. Lowering RTP does not make
+  a game harder, it makes it worse value invisibly — and a skill-dependent return has no single
+  number to certify at all.
+
+**The line that was held:** Tim proposed hunters taking money (a ~45% effective RTP) and
+spawning the pursuer *because* a player is close to banking. Both were declined, with reasons:
+the first has no certifiable single RTP and contradicts the published "96% back on average,
+however you play"; the second is the house reacting to the player, which is the one thing here
+that would not survive review. The legitimate version — **rising hunter pressure as the ladder
+climbs, costing time only** — is specced but not built.
+
+---
+
+### NEXT — ranked
+
+**A. The characters.** The only thing on screen that has not caught up with the board. Both
+drafts are committed and both read at 14px (`output/sprites/DRAFT-COMPARE.png`); Tim leaned
+**pixel** twice, I recommended **vector** because the board is smooth slabs and hard pixels
+read as a register clash. Either is viable — pick one and wire it in.
+- The **unsolved** part: five hunters must be distinguishable from each other AND the player at
+  14px, without gold (money), volt (player + GATE) or orange (money-adjacent). AUTOMAT's locked
+  map does not leave five free hues, so **silhouette and value must carry it**. Draft two
+  contrasting hunters and size-test them against each other *before* batching five.
+- Tim also asked for a **sit-down stun pose with ducks circling** — pure presentation, fixed
+  duration tied to `STUN_FRAMES`, and it teaches "time lost, not money" at the moment a player
+  actually asks the question.
+
+**B. Tim's six flagged items from the pursuer round** (in `f4d90ed`'s message). The two worth
+looking at first: the bolt crosses **diagonally through walls** on an orthogonal board and may
+read as a rendering bug; and the player **does not flinch** for 0.61s while it closes.
+
+**C. Money counting up from zero.** Display only. Show profit (`stake × M[n] − stake`) so it
+starts at 0 and climbs with the coins. Keep the label **HOLDING**, never "WON" — it is at risk.
+Fixed tick rate, never faster for bigger amounts.
+
+**D. Rising hunter pressure** — more hunters as the ladder climbs. EV-neutral because they cost
+time. Needs an RG sign-off on whether rising *journey* danger alongside flat *bust* odds reads
+as honest.
+
+**E. Still open from session 1:** `docs/01-ip-clearance.md` is unwritten and is a ship gate;
+audio does not exist; the Power Orb decision is unanswered; **the name** — "Swoobah **Man**"
+pairs the `-MAN` suffix with the protagonist and is the most quotable line in a cease-and-desist.
+
+**F. The thing that blocks real money.** There is no RGS anywhere in the export. See the math
+block: the client holds the answer. Nothing here is real-money-safe until commit-reveal exists
+server-side.
+
+---
+
+### Instruments and evidence
+
+Everything matching `_qa-*.mjs` and `shots*/` is **gitignored** — reproducible, not precious.
+The ones worth knowing:
+
+| file | what it answers |
+|---|---|
+| `_qa-shots.mjs <port> <dir>` | device-truth captures at 1440×900 / 412×915 / 393×852, real DPR, rAF alive, a real round driven through the real loop |
+| `_qa-depth-audit.mjs` | band structure of our board vs the reference image |
+| `_qa-orch-diff.mjs` | rung-1 vs rung-400 pixel diff **with a same-rung control** |
+| `_qa-pursuer.mjs` | the 13 lock signals, per-frame, across four real deaths |
+| `_qa-rgc5.mjs` | full-sequence rung invariance + stillness |
+| `_qa-shadowprobe.mjs` | the device-pixel shadow proof |
+| `concept-board-2d.mjs` / `concept-board-playset.mjs` | regenerate the board concepts from the live maze |
+
+**Tracked** (these survive): `docs/BOARD-DEPTH.md`, `docs/TASTE-REVIEW-2.md`,
+`output/BOARD-2D.jpg`, `output/BOARD-PLAYSET.jpg`, `output/concept-art/`, `output/sprites/`.
+
+> `docs/TASTE-REVIEW-2.md` carries a 10-item **PROTECT list** — read it before briefing anyone.
+> **One item is now false by Tim's instruction:** PROTECT #9 ("the CRT is real — integer scale,
+> scanlines active"). The integer blit, the scanlines and the 224×288 backbuffer were all
+> retired for the board in `ef29071`. Do not let an agent restore them.
+
+**Higgsfield spend this session: 56 credits** (balance ~1051). Full-res CloudFront URLs for
+every generation are recorded in `output/concept-art/README.md` and `output/sprites/README.md`.
 
 ---
 
@@ -80,7 +234,7 @@ orchestrator note at the top — **width, not height, binds the canvas scale.**
 
 ```bash
 cd swoobah-man
-node validate.mjs        # 45 engine/render checks — must be ALL GREEN
+node validate.mjs        # 48 engine/render checks — must be ALL GREEN
 node rtp.mjs 2000000     # the RTP proof — analytic + 11 adversarial strategies
 ```
 
@@ -121,16 +275,16 @@ Five hunters chase you but **cost time, never money** (0.7 s stun + knockback).
 | `js/maze.js` | Original 28×31 topology + a self-validating gate (connectivity, dead ends, spawns). Throws at load on drift. |
 | `js/tables.js` | The §7 arcade tables — speeds, waves, timings, cornering. Verbatim, do not "improve". |
 | `js/entities.js` | Player + the 5-hunter greedy AI. No pathfinding by design. |
-| `js/game.js` | Fixed-timestep loop @ 60.60606 Hz + the pixel renderer (backbuffer → integer blit). |
-| `js/ui.js` | The Swoobz DOM chassis: HAUL gauge, motes, bet console, fairness strip. |
+| `js/game.js` | Fixed-timestep loop @ 60.60606 Hz + the VECTOR board renderer. The 224×288 backbuffer, the integer blit and the scanlines were retired in `ef29071`; geometry is still tile-based (`col*TILE`, TILE 8) so collision never moved. |
+| `js/ui.js` | The Swoobz DOM chassis: the RUNG LADDER (replaced the gauge in `94787ae`), motes, bet console, arcade score, fairness strip, and the HELD/LOCKED/LIVE run stages. |
 | `validate.mjs` | **45** checks incl. a headless render smoke against a stubbed 2D context, a real Warden death, and three token↔constant coupling asserts. |
 | `rtp.mjs` | The RTP proof. Analytic (primary) + Monte Carlo (corroboration only). |
 
 **Working:** the full loop end to end — bet, drive, climb, bust or bank, settle, replay.
 Cornering, wave scheduling, Elroy, tunnels, power orbs, stun, the gate, the Warden, the
-idle auto-cash-out, the gauge, the motes, provably-fair commitment display.
+idle auto-cash-out, the rung ladder, the motes, the 5x pursuer death, provably-fair commitment display.
 
-**Verified:** `node validate.mjs` → 45/45. `node rtp.mjs 2000000` → 1621 rungs all exactly
+**Verified:** `node validate.mjs` → 48/48. `node rtp.mjs 2000000` → 1621 rungs all exactly
 96.000000%, all 11 strategies contain 0.96 in their own 95% CI.
 
 **~~NOT verified: I never saw the final render.~~** — resolved in session 2. The render has
@@ -261,7 +415,8 @@ path is the single house-favoured truncation at settlement (fractional lamports)
 
 ### B′. New, from `docs/TASTE-REVIEW-2.md` — needs a Tim decision before building
 
-6. **The HAUL gauge is dead across the entire played range.** It is linear to 5000×, so
+6. ~~**The HAUL gauge is dead across the entire played range.**~~ **DONE** (`94787ae`) — replaced by the RUNG LADDER, which was Tim's call between the two options below.
+   *Original finding, kept for the reasoning:* It is linear to 5000×, so
    `0.00x → 1.33x` moves the needle four or five degrees, and a 5× run — already a good run —
    moves it ten degrees out of ~200. The second-largest object in the product does not
    visibly respond to the only thing the player is doing. `taste-guardian` rates this its
