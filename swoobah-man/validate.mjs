@@ -355,32 +355,69 @@ console.log('\nrender path — headless canvas stub')
  * transform set. That is what lets the assertions below survive the move from
  * a pixel backbuffer to a vector board: counting `fillRect` used to be a proxy
  * for "the maze mass painted", and the maze mass is no longer made of
- * fillRects. Recording the INK proves each layer of the board actually ran. */
-function stubCtx(w = 448) {
+ * fillRects. Recording the INK proves each layer of the board actually ran.
+ *
+ * ── AND, FOR CAST C, IT RECORDS THE CELLS THEMSELVES (opt-in) ───────────────
+ *
+ * A call COUNT cannot see the cast. Mirroring a hunter, rotating the light ramp
+ * with the heading and letting the player chew at rest all move ink BETWEEN
+ * cells without changing how many cells there are — a round-2 verifier proved
+ * exactly that by mutating each of them and watching this gate stay green. So
+ * `stubCtx(w, true)` additionally records, per fillRect: its origin, its size,
+ * the fillStyle in force, the globalAlpha in force, and the effective x-scale
+ * of the CTM. The last two are what make the protected FRAGILE presentation
+ * (translucent + shrunk) checkable at all, since both live entirely in context
+ * state and never touch a draw call's arguments.
+ *
+ * Recording is OFF by default and every pre-existing caller leaves it off: the
+ * death check renders 187 frames at ~533 rects each and has no use for them. */
+function stubCtx(w = 448, record = false) {
   const calls = {
     fillRect: 0, fillText: 0, drawImage: 0, arc: 0, ellipse: 0, fill: 0, stroke: 0,
     clip: 0, clearRect: 0, roundRect: 0, rect: 0, save: 0, restore: 0,
   }
   const ink = new Set()
   const transforms = []
+  const rects = []
   const h = Math.round(w * 256 / 232)
   const noop = () => {}
   const grad = { addColorStop: (_, c) => ink.add(String(c)) }
+  /* The context state a fillRect is drawn UNDER. `scale` tracks only the x
+   * factor of the CTM, which is all this board ever has: setTransform() sets it
+   * (render() does that once per frame), scale() multiplies it (the fragile
+   * shrink), and save/restore stack it exactly as a real 2D context does. */
+  let fillStyle = '', alpha = 1, scale = 1
+  const stack = []
   const ctx = new Proxy({}, {
     get(_, k) {
+      if (k === 'fillRect') {
+        return (x, y, rw, rh) => {
+          calls.fillRect++
+          if (record) rects.push({ x, y, w: rw, h: rh, ink: fillStyle, a: alpha, s: scale })
+        }
+      }
+      if (k === 'save') return () => { calls.save++; stack.push([fillStyle, alpha, scale]) }
+      if (k === 'restore') return () => {
+        calls.restore++
+        const p = stack.pop()
+        if (p) { fillStyle = p[0]; alpha = p[1]; scale = p[2] }
+      }
+      if (k === 'scale') return (sx) => { scale *= sx }
       if (k in calls) return () => { calls[k]++ }
-      if (k === 'setTransform') return (...a) => { transforms.push(a) }
+      if (k === 'setTransform') return (...a) => { transforms.push(a); scale = a[0] }
       if (k === 'createLinearGradient') return () => grad
       if (k === 'canvas') return { width: w, height: h }
       if (k === 'measureText') return () => ({ width: 10 })
       return typeof k === 'string' ? noop : undefined
     },
     set(_, k, v) {
+      if (k === 'fillStyle') fillStyle = String(v)
+      if (k === 'globalAlpha') alpha = v
       if (k === 'fillStyle' || k === 'strokeStyle' || k === 'shadowColor') ink.add(String(v))
       return true
     },
   })
-  return { ctx, calls, ink, transforms, w, h }
+  return { ctx, calls, ink, transforms, rects, w, h }
 }
 
 /** Three real frames — idle, mid-run, and the Warden — through the real render. */
@@ -639,28 +676,61 @@ ok('death sequence paints all five beats (reveal / run / seize / winding / rest)
    * one. That was a real hazard: the old `seize = rectsAt[7]` would now be
    * pointing at the middle of the run.
    *
-   * The thresholds are unchanged. `seize` still has to paint a solid 12x12
-   * silhouette (>=100 pixels), `winding` still has to paint a whole sprite pose
-   * and be smaller than the seize, and `rest` is still held to an ABSOLUTE
-   * ceiling rather than "within 10 of the prologue".
+   * WHAT REST IS ALLOWED TO CONTAIN moved once, for a stated reason rather than
+   * to make this pass: the GATE is barred from the lock frame on, and its lintel
+   * is a static fillRect that is still there at rest. It is STILLNESS, not
+   * emptiness, that this gate protects — the same rect on every frame forever is
+   * a still life — so the ceiling is 2 and the pixel-level stillness proof is
+   * `_qa-death.mjs`'s frame-to-frame diff, which must be 0 changed pixels.
    *
-   * The one number that moved is what REST is allowed to contain, and it moved
-   * for a stated reason rather than to make this pass: the GATE is barred from
-   * the lock frame on, and its lintel is a single static fillRect that is still
-   * there at rest. Rest is therefore 1 rect where it used to be 0. It is
-   * STILLNESS, not emptiness, that this gate is protecting — the same rect on
-   * every frame forever is a still life — so the ceiling stays at 2 and the
-   * pixel-level stillness proof is `_qa-death.mjs`'s frame-to-frame diff, which
-   * must be 0 changed pixels across the whole of rest. */
-  const reveal = rectsAt[2]                        // vector avatar + the revealed coin
-  const seize = rectsAt[D.SEIZE_AT + 1]            // solid pixel silhouette
-  const winding = rectsAt[D.WIND_AT + 1]           // first sprite pose
-  const rest = rectsAt[total - 5]                  // the Warden's coin + the shut gate
-  if (seize - reveal < 100) throw new Error(`seize drew only ${seize - reveal} extra rects`)
-  if (winding - reveal < 40) throw new Error(`winding drew only ${winding - reveal} extra rects`)
-  if (winding >= seize) throw new Error(`winding (${winding}) is not smaller than the seize (${seize}) — the body is not winding down`)
-  if (rest > reveal) throw new Error(`rest draws ${rest} rects vs ${reveal} in the reveal — it never came to rest`)
+   * ── WHY THE SEIZE AND WINDING ASSERTIONS CHANGED FORM (cast C) ────────────
+   *
+   * They used to read `seize - reveal < 100` and `winding - reveal < 40`. The
+   * SUBTRAHEND was `reveal`, which samples the LIVING player — and that only
+   * ever meant anything while the living player was a vector path: it painted
+   * exactly ONE fillRect (its intake slot), so `- reveal` was subtracting an
+   * incidental constant and the two assertions were ABSOLUTE in disguise,
+   * effectively `seize >= 102` and `winding >= 42`.
+   *
+   * The living player is now the same pixel grid as the seize (cast C), so it
+   * paints its own 132 rects and the differential collapses — measured, not
+   * predicted: reveal 2 -> 133, so `seize - reveal` goes 132 -> 1 and
+   * `winding - reveal` goes 96 -> -35. Keeping the old FORM would fail on a
+   * correct build; keeping the form and lowering the NUMBER is the exact move
+   * HANDOFF §5 forbids. So the subtrahend moves to `rest`, which is the static
+   * board ALONE (no avatar, no pose) and is itself pinned at <= 2 by the check
+   * two lines below — a bounded subtrahend, where `reveal` was an unbounded one.
+   *
+   *   old effective bound      new bound          measured
+   *   seize   >= 102     ->    >= 130 + board     132   STRICTER
+   *   winding >=  42     ->    >=  60 + board      96   STRICTER
+   *
+   * `rest > reveal` is DROPPED because it is now vacuous, not because it was
+   * inconvenient: reveal is 133 and the `rest > 2` ceiling on the next line is
+   * 66x tighter, so nothing that passes 2 could ever have failed 133.
+   *
+   * THREE ASSERTIONS ARE ADDED, and they are the point of the change. game.js
+   * said "the seize lands on the silhouette he was still wearing" in a comment;
+   * with a pixel living body that is now checkable, so it is checked. The seize
+   * must paint EXACTLY the player's occupancy, and the living body must paint
+   * the same silhouette (it differs by the gate's own 1-rect lintel, which is
+   * absent before the lock frame and present after it — hence the <= 2 band). */
+  const reveal = rectsAt[2]                        // the LIVING body + the board
+  const seize = rectsAt[D.SEIZE_AT + 1]            // solid pixel silhouette + the board
+  const winding = rectsAt[D.WIND_AT + 1]           // first sprite pose + the board
+  const rest = rectsAt[total - 5]                  // the board, alone
+  const body = G.CAST.AVATAR_PX                    // lit cells in the player's silhouette
   if (rest > 2) throw new Error(`rest still emits ${rest} rects/frame — the settled board must be completely still`)
+  if (seize - rest < 130) throw new Error(`seize painted ${seize - rest} body rects — not a solid 12x12 silhouette`)
+  if (winding - rest < 60) throw new Error(`winding painted ${winding - rest} rects — not a whole sprite pose`)
+  if (winding >= seize) throw new Error(`winding (${winding}) is not smaller than the seize (${seize}) — the body is not winding down`)
+  if (seize - rest !== body) throw new Error(
+    `the seize painted ${seize - rest} rects but the player's body is ${body} cells — it is seizing a ` +
+    'silhouette he was never wearing (drawAvatarPixels must clip to PLAYER_MASK; if the BOARD changed ' +
+    'what it paints at rest vs at the seize, re-derive this rather than widening it)')
+  if (reveal < body) throw new Error(`the living body painted only ${reveal} rects — it is not the ${body}-cell pixel pose`)
+  if (seize - reveal < 0 || seize - reveal > 2) throw new Error(
+    `the seize adds ${seize - reveal} rects over the living body — the two are not the same silhouette`)
 
   /* BEAT 3 HAS TO REACH THE CANVAS. The bolt is a path, not a rect, so it is
    * invisible to the counter above — a typo inside drawPursuer() would leave
@@ -678,7 +748,550 @@ ok('death sequence paints all five beats (reveal / run / seize / winding / rest)
 
   return `dot ${s.round.survived + 1} · ${total}f window (${D.RUN_F}f run @ ${D.PURSUER_PX_PER_F}px/f = ` +
          `${D.PURSUER_REACH}px, tightest ray ${worstRoom.toFixed(1)}px at tile ${worstTile} of ${openTiles} open) · ` +
-         `reveal ${reveal} · run +${fillsRun - fillsReveal} fills · seize ${seize} · wound ${winding} · rest ${rest} rects/frame`
+         `living ${reveal} · run +${fillsRun - fillsReveal} fills · seize ${seize} · wound ${winding} · ` +
+         `rest ${rest} rects/frame · seize == body == ${body} cells`
+})
+
+/* ── CAST C, UNDER THE SAME LAMP AS THE DEATH ───────────────────────────────
+ *
+ * §5.9 a third time, and this time it was an adversarial review that found it
+ * rather than a frozen canvas. Everything above binds the PLAYER'S DEATH PATH.
+ * A round-2 verifier copied this tree and ran the real gate against eight
+ * mutations, each of which destroys a property the cast is supposed to have:
+ *
+ *   1  blank all five hunter grids          5  let the player chew at rest
+ *   2  invert `mirror` (all face backwards) 6  collapse the cast to one colour
+ *   3  eaten visors paint nothing           7  PX_BLEED = 0
+ *   4  fragile drawn opaque and unshrunk    8  rotate the light ramp with heading
+ *
+ * ALL EIGHT LEFT THIS GATE ALL GREEN. 400 of the 533 fillRects in a normal
+ * frame — every hunter, every eaten visor, every fragile state — had no
+ * executable coverage at all, and PROTECT #6 ("the rest state cannot drift into
+ * an idle loop", game.js) was a sentence in a comment.
+ *
+ * ── WHY A COUNT IS NOT ENOUGH, AND WHAT REPLACED IT ────────────────────────
+ * Mutations 2, 5 and 8 do not change how many cells are painted: mirroring,
+ * chewing and rotating all move INK BETWEEN CELLS. So the stub records each
+ * cell (origin, size, ink, alpha, effective CTM scale) and these checks assert
+ * on the cells, not on the total.
+ *
+ * ── WHERE EVERY BOUND COMES FROM ───────────────────────────────────────────
+ * Two kinds of assertion, deliberately paired, because neither works alone:
+ *
+ *   DERIVED + EXACT — the render must reproduce the authored grid in G.CAST,
+ *   cell for cell, ink for ink. Never brittle: redraw a sprite and the
+ *   expectation redraws with it. Cannot catch a DELETION, because blanking the
+ *   art blanks the expectation too.
+ *
+ *   ABSOLUTE, ON THE ART ITSELF — a hunter has mass, a hunter has a visor, the
+ *   ramp has range, the seam guard is on. These are the ones that catch the
+ *   deletions, so each is stated with its headroom: loose enough that a
+ *   legitimate redraw survives, tight enough that a blanked one does not.
+ *
+ * A count band around today's 533 was considered and rejected as the primary
+ * form: it passes for exactly one sprite set, so the first legitimate art edit
+ * either fails it or teaches the next agent to widen it. The derived difference
+ * below is strictly stronger AND cannot rot — it says "the frame contains
+ * exactly the cast that is authored", whatever the cast becomes. */
+console.log('\nrender path — CAST C (the pixel cast)')
+
+const CAST = G.CAST
+const HUNTER_IDS = ['chaser', 'ambusher', 'flanker', 'erratic', 'stalker']
+/* game.js INK_CODE, as roles into CAST_PAL. Must stay in step with it; the
+ * first check below proves the render agrees, so a divergence fails loudly. */
+const INK_ROLE = { '#': 'body', '+': 'light', '-': 'shade', o: 'dark' }
+const litOf = (g) => g.join('').split('').filter((c) => c !== '.').length
+const coalOf = (g) => g.join('').split('').filter((c) => c === 'o').length
+
+/* THE ABSOLUTE FLOORS. Each is a property of the ART, with today's measured
+ * value and the headroom stated, so the next person can see at a glance whether
+ * their edit is near one.
+ *
+ *  MIN_HUNTER_CELLS 40 of the 196 cells in a 14x14 box = 20.4%. Below about a
+ *      fifth of its box a sprite is a speck, not a silhouette, at the shipped
+ *      1.75 device px per cell. Measured today: 68 (stalker, the leanest) to 100
+ *      (flanker). Headroom 1.7x — a sprite can lose a third of its mass in a
+ *      redraw and still pass; a blanked grid (0) cannot.
+ *  MIN_VISOR_CELLS 2. The eaten state IS the visor and nothing else, and a
+ *      1-cell visor is a speck at this size. Measured: 4 / 4 / 6 / 8 / 8.
+ *      Headroom 2x on the smallest.
+ *  MAX_VISOR_SHARE 0.25. A sprite that is mostly coal has no visor, it has a
+ *      hole. Measured worst 8/68 = 11.8% (stalker). Headroom 2.1x.
+ *  MIN_RAMP_STEP 0.05 relative luminance between adjacent hunters. This is the
+ *      one number that keeps five hunters apart when a one-tile corridor crops
+ *      them to blobs. Measured smallest step 0.112. Headroom 2.2x — the ramp can
+ *      be compressed by half and still pass; collapsed (step 0) it cannot.
+ *  MIN_FLOOR_CONTRAST 4.5:1 of every body over the corridor floor. WCAG's own
+ *      text threshold, quotable rather than invented. game.js promises 6.0:1;
+ *      measured 6.02 (stalker) to 15.33 (chaser). Headroom 1.34x on the worst.
+ *  MAX_PX_BLEED 0.25 of a cell. The guard has to be a HAIR: at a quarter cell
+ *      the overlap is ~1.3 device px at DPR 3 and the ramp turns to mush.
+ *      Measured 0.06. Headroom 4.2x above, and the > 0 test below is the one
+ *      that catches the guard being switched off.
+ *  FRAGILE_ALPHA / FRAGILE_SHRINK are bands, not equalities, because 0.5 and
+ *      0.72 are art direction and may legitimately be tuned. What is PROTECTED
+ *      is that the state is translucent and shrunk at all, so the bands sit
+ *      either side of today's values with room to tune and stop well short of
+ *      opaque (1.0) and unshrunk (1.0), which is the mutation. */
+const MIN_HUNTER_CELLS = 40
+const MIN_VISOR_CELLS = 2
+const MAX_VISOR_SHARE = 0.25
+const MIN_RAMP_STEP = 0.05
+const MIN_FLOOR_CONTRAST = 4.5
+const MAX_PX_BLEED = 0.25
+const FRAGILE_ALPHA = [0.2, 0.85]
+const FRAGILE_SHRINK = [0.45, 0.92]
+const STILL_FRAMES = 48        // ~3 periods of the chew (|sin(f/5)|, period 15.7f)
+
+/** A recording stub, wired into the real renderer. */
+function castStub() {
+  const stub = stubCtx(448, true)
+  G.__setContextsForTest(stub.ctx, { width: stub.w, height: stub.h })
+  return stub
+}
+/** ONE real render of `s`: the cells it emitted, and the call deltas. */
+function frameOf(stub, s) {
+  const at = stub.rects.length
+  const before = { ...stub.calls }
+  G.render(s)
+  const calls = {}
+  for (const k of Object.keys(stub.calls)) calls[k] = stub.calls[k] - before[k]
+  return { rects: stub.rects.slice(at), calls }
+}
+const rkey = (r) => `${r.x},${r.y},${r.w},${r.h},${r.ink},${r.a},${r.s}`
+
+/** The cells ONE sprite added to an otherwise identical frame.
+ *
+ *  Everything else in the two frames is the same state object rendered twice
+ *  with only `s.hunters` swapped, so the sprite must appear as a clean
+ *  contiguous INSERTION between an identical head and an identical tail — and
+ *  this refuses to return anything if it is not. That refusal is the point:
+ *  §0's first learning is that a comparison which reports a difference is
+ *  worthless until the identical case is shown to report none. */
+function spriteRects(bare, full) {
+  let p = 0
+  while (p < bare.length && p < full.length && rkey(bare[p]) === rkey(full[p])) p++
+  let sfx = 0
+  while (sfx < bare.length - p && sfx < full.length - p &&
+         rkey(bare[bare.length - 1 - sfx]) === rkey(full[full.length - 1 - sfx])) sfx++
+  if (p + sfx !== bare.length) {
+    throw new Error(`the sprite is not a clean insertion (${p} leading + ${sfx} trailing of ` +
+                    `${bare.length} bare cells matched) — the rest of the frame moved too, so ` +
+                    'this delta would be measuring something else')
+  }
+  return full.slice(p, full.length - sfx)
+}
+
+/** The cells an authored grid SHOULD paint, as `"x,y" -> ink`, in game.js's own
+ *  drawArt() geometry: origin at the grid centre, `mirror` flipping x. */
+function authoredCells(rows, pal, mirror, onlyRole) {
+  const n = rows.length, half = n / 2, out = new Map()
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const role = INK_ROLE[rows[y].charAt(x)]
+      if (!role) continue
+      if (onlyRole && role !== onlyRole) continue
+      out.set(`${(mirror ? n - 1 - x : x) - half},${y - half}`, pal[role])
+    }
+  }
+  return out
+}
+/** Exact cell-for-cell, ink-for-ink comparison. Also proves no two cells share
+ *  an origin, which is the half of the old drawArt comment that IS true. */
+function sameCells(want, got, what) {
+  const have = new Map()
+  for (const r of got) {
+    const k = `${r.x},${r.y}`
+    if (have.has(k)) throw new Error(`${what}: two cells share the origin ${k} — cell origins must be unique`)
+    have.set(k, r.ink)
+  }
+  const missing = [], wrong = [], extra = []
+  for (const [k, v] of want) {
+    if (!have.has(k)) missing.push(k)
+    else if (have.get(k) !== v) wrong.push(`${k} is ${have.get(k)}, art says ${v}`)
+  }
+  for (const k of have.keys()) if (!want.has(k)) extra.push(k)
+  if (missing.length || wrong.length || extra.length) {
+    throw new Error(`${what}: ${missing.length} cells missing${missing.length ? ' (' + missing.slice(0, 4).join(' ') + ')' : ''}, ` +
+                    `${wrong.length} mis-inked${wrong.length ? ' (' + wrong.slice(0, 3).join('; ') + ')' : ''}, ` +
+                    `${extra.length} unexpected${extra.length ? ' (' + extra.slice(0, 4).join(' ') + ')' : ''}`)
+  }
+}
+/** WCAG relative luminance + contrast ratio, on the palette's own hex. */
+function lum(hex) {
+  const ch = (i) => {
+    const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  }
+  return 0.2126 * ch(0) + 0.7152 * ch(1) + 0.0722 * ch(2)
+}
+const contrast = (a, b) => {
+  const x = lum(a), y = lum(b)
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+
+/** A frame with no hunters in it, and a frame with exactly `list` in it —
+ *  the SAME state object both times, so nothing else can differ. */
+function withHunters(stub, s, list) {
+  const all = s.hunters
+  s.hunters = []
+  const bare = frameOf(stub, s)
+  s.hunters = list
+  const full = frameOf(stub, s)
+  s.hunters = all
+  return { bare, full }
+}
+
+ok('CAST C is ON the board: a frame is the board + the player + all five hunters, exactly', () => {
+  /* MUTATION 1 (blank all five grids) lands here twice: the derived equality
+   * sees the render stop matching the art only if the art still HAS mass, so
+   * the absolute floor below is what actually catches a blanked grid. */
+  const stub = castStub()
+  const s = G.newGame()
+  /* THE CONTROL FIRST. Two renders of the identical state must be
+   * byte-identical, or every delta measured in this section is noise. */
+  const a = frameOf(stub, s), b = frameOf(stub, s)
+  if (a.rects.length !== b.rects.length || a.rects.some((r, i) => rkey(r) !== rkey(b.rects[i]))) {
+    throw new Error('two renders of the SAME state differ — the instrument is drifting, ' +
+                    'every cell delta below would be measuring the harness')
+  }
+  const { bare, full } = withHunters(stub, s, s.hunters)
+  const drawn = full.rects.length - bare.rects.length
+  const art = HUNTER_IDS.map((id) => litOf(CAST.hunters[id]))
+  const authoredTotal = art.reduce((n, v) => n + v, 0)
+  if (drawn !== authoredTotal) {
+    throw new Error(`the five hunters painted ${drawn} cells, their grids hold ${authoredTotal} ` +
+                    `(${HUNTER_IDS.map((id, i) => id + ' ' + art[i]).join(', ')}) — the board is not ` +
+                    'drawing the cast that is authored')
+  }
+  /* THE PLAYER, and the board's own static furniture, in the same breath: a
+   * bare frame is his 132 cells plus whatever fillRects the board itself owns.
+   * Measured today that is exactly ONE (the GATE's lintel). The ceiling of 4
+   * leaves room for a couple more static plates while staying 33x tighter than
+   * the player's own body, so it cannot hide a player who stopped painting. */
+  const furniture = bare.rects.length - CAST.AVATAR_PX
+  if (furniture < 0 || furniture > 4) {
+    throw new Error(`a hunterless frame is ${bare.rects.length} cells against a ${CAST.AVATAR_PX}-cell ` +
+                    `player, i.e. ${furniture} of board furniture — the player is not painting his body`)
+  }
+  /* ABSOLUTE: the art has to BE something. See MIN_HUNTER_CELLS above. */
+  for (const id of HUNTER_IDS) {
+    const g = CAST.hunters[id]
+    if (g.length !== 14 || g.some((row) => row.length !== 14)) {
+      throw new Error(`${id} is not a 14x14 grid — drawHunters() passes a literal 14 to drawArt()`)
+    }
+    if (litOf(g) < MIN_HUNTER_CELLS) {
+      throw new Error(`${id} has only ${litOf(g)} lit cells of 196 — under ${MIN_HUNTER_CELLS} ` +
+                      '(20% of its box) it is a speck at 1.75 device px per cell, not a silhouette')
+    }
+  }
+  return `${full.rects.length} cells = ${furniture} board + ${CAST.AVATAR_PX} player + ${authoredTotal} hunters ` +
+         `(${art.join('/')}), and every one of them authored`
+})
+
+ok('every hunter paints its OWN grid, and MIRRORS to face left', () => {
+  /* MUTATION 2 (invert `mirror`) lands here. A left-facing render is compared
+   * against the mirrored art and a right-facing one against the art as drawn,
+   * cell for cell — so swapping them, or dropping the mirror, or mirroring
+   * everything, all fail with the offending cells named. */
+  const stub = castStub()
+  const s = G.newGame()
+  const out = []
+  for (const id of HUNTER_IDS) {
+    const h = s.hunters.find((x) => x.id === id)
+    const pal = CAST.palette[id]
+    const seen = {}
+    for (const dir of ['right', 'left']) {
+      h.dir = dir
+      const { bare, full } = withHunters(stub, s, [h])
+      const cells = spriteRects(bare.rects, full.rects)
+      seen[dir] = cells
+      sameCells(authoredCells(CAST.hunters[id], pal, dir === 'left'), cells, `${id} facing ${dir}`)
+    }
+    /* THE CONTROL. If a grid were horizontally symmetric the two assertions
+     * above would both pass with the mirror inverted, and this check would be
+     * quietly worthless for that hunter. */
+    const key = (rs) => rs.map((r) => `${r.x},${r.y},${r.ink}`).sort().join(';')
+    if (key(seen.right) === key(seen.left)) {
+      throw new Error(`${id} paints identically facing left and right — its grid is horizontally ` +
+                      'symmetric, so nothing here can see a broken mirror')
+    }
+    out.push(`${id} ${seen.right.length}`)
+  }
+  return out.join(' · ') + ' cells, each == its own grid, and each visibly mirrored'
+})
+
+ok('EATEN paints that hunter\'s own visor, in its own body value, and nothing else', () => {
+  /* MUTATION 3 (eaten visors paint nothing) lands here on the derived equality;
+   * a blanked grid lands on MIN_VISOR_CELLS. */
+  const stub = castStub()
+  const s = G.newGame()
+  const out = []
+  for (const id of HUNTER_IDS) {
+    const g = CAST.hunters[id]
+    const coal = coalOf(g)
+    if (coal < MIN_VISOR_CELLS) throw new Error(`${id} has ${coal} coal cells — it has no visor to show when eaten`)
+    if (coal / litOf(g) > MAX_VISOR_SHARE) {
+      throw new Error(`${id} is ${(100 * coal / litOf(g)).toFixed(0)}% coal — that is a hole, not a visor`)
+    }
+    const h = s.hunters.find((x) => x.id === id)
+    h.dir = 'right'
+    h.eaten = false
+    const alive = withHunters(stub, s, [h])
+    const live = spriteRects(alive.bare.rects, alive.full.rects)
+    h.eaten = true
+    const { bare, full } = withHunters(stub, s, [h])
+    const cells = spriteRects(bare.rects, full.rects)
+    h.eaten = false
+    /* The visor cells of ITS OWN grid, painted in ITS OWN body value — which is
+     * the whole point of the state (coal on the corridor floor is 1.08:1, i.e.
+     * invisible), and is a null-ink pass away from being five identical bars. */
+    const want = new Map()
+    for (const [k] of authoredCells(g, CAST.palette[id], false, 'dark')) want.set(k, CAST.palette[id].body)
+    sameCells(want, cells, `${id} eaten`)
+    if (cells.length >= live.length) throw new Error(`${id} eaten paints ${cells.length} cells vs ${live.length} alive — the body did not go`)
+    /* AND NO CONTACT SHADOW. An eaten hunter is a pair of eyes hurrying home;
+     * standing it on the same ellipse a live one stands on would put it back on
+     * the board as an object. */
+    if (full.calls.ellipse !== bare.calls.ellipse) {
+      throw new Error(`${id} eaten still draws ${full.calls.ellipse - bare.calls.ellipse} contact shadow(s) — it reads as a live hunter`)
+    }
+    out.push(`${id} ${cells.length}`)
+  }
+  return out.join('/') + ' visor cells, each its own, each in its own body value, none with a shadow'
+})
+
+ok('FRAGILE stays translucent + shrunk, with its warning ring', () => {
+  /* MUTATION 4 (opaque + unshrunk) lands here. Both properties live purely in
+   * context state — globalAlpha and the CTM — so they are invisible to every
+   * call count in this file and were completely unguarded. */
+  const stub = castStub()
+  const s = G.newGame()
+  const h = s.hunters.find((x) => x.id === 'chaser')
+  h.dir = 'right'
+  h.mode = 'scatter'
+  const norm = withHunters(stub, s, [h])
+  const normCells = spriteRects(norm.bare.rects, norm.full.rects)
+  if (!normCells.length) throw new Error('a normal hunter paints no cells at all — there is no sprite here to make fragile')
+  const normScale = normCells[0].s
+  if (normCells.some((r) => r.a !== 1)) throw new Error('a NORMAL hunter is already translucent — the control is broken')
+
+  const out = []
+  h.mode = 'fragile'
+  /* BOTH branches: the tightening warning ring while it is warning, and the
+   * steady ring after. The presentation must hold in both. */
+  for (const [label, frames] of [['warning', 0], ['post-warning', 1e6]]) {
+    s.fragileFrames = frames
+    const { bare, full } = withHunters(stub, s, [h])
+    const cells = spriteRects(bare.rects, full.rects)
+    if (cells.length !== normCells.length) {
+      throw new Error(`fragile paints ${cells.length} cells vs ${normCells.length} normal — the fragile ` +
+                      'presentation must be applied by the CONTEXT, not by a second sprite')
+    }
+    const alphas = [...new Set(cells.map((r) => r.a))]
+    if (alphas.length !== 1 || alphas[0] < FRAGILE_ALPHA[0] || alphas[0] > FRAGILE_ALPHA[1]) {
+      throw new Error(`fragile (${label}) body alpha is ${JSON.stringify(alphas)} — must be one value in ` +
+                      `[${FRAGILE_ALPHA}]; alpha 1 is the protected translucency removed`)
+    }
+    const shrink = cells[0].s / normScale
+    if (cells.some((r) => r.s !== cells[0].s)) throw new Error('the fragile sprite is not drawn at ONE scale')
+    if (shrink < FRAGILE_SHRINK[0] || shrink > FRAGILE_SHRINK[1]) {
+      throw new Error(`fragile (${label}) is drawn at ${shrink.toFixed(3)}x the normal scale — must be in ` +
+                      `[${FRAGILE_SHRINK}]; 1.0 is the protected shrink removed`)
+    }
+    // the tightening warning ring: one more arc and one more stroke than normal
+    const arcs = full.calls.arc - bare.calls.arc, strokes = full.calls.stroke - bare.calls.stroke
+    if (arcs < 1 || strokes < 1) {
+      throw new Error(`fragile (${label}) adds ${arcs} arc / ${strokes} stroke over a plain frame — the warning ring is gone`)
+    }
+    out.push(`${label} alpha ${alphas[0]} · ${shrink.toFixed(2)}x · ring +${arcs} arc/+${strokes} stroke`)
+  }
+  h.mode = 'scatter'
+  return out.join(' | ')
+})
+
+ok('PROTECT #6: a settled board is byte-identical on every frame — nothing chews at rest', () => {
+  /* MUTATION 5 (a real idle loop: the player chews at rest) lands here, and it
+   * is the invariant game.js calls "not negotiable" and the one a well-meaning
+   * agent adding "a bit of life" breaks first. It is INVISIBLE to a count: the
+   * chew swaps a 3-cell intake aperture for a 2-cell one, which re-inks four
+   * cells and moves nothing, so every fillRect total is identical either way.
+   * Compare the whole frame — call vector AND every cell's ink — across three
+   * periods of the chew, driving the ONE input the animation reads (s.frame).
+   *
+   * THE CONTROL IS THE OTHER HALF OF THIS CHECK. The same walk at phase `idle`,
+   * where he IS meant to chew, must produce more than one distinct frame. If it
+   * does not, this harness cannot see motion at all and the stillness result
+   * above means nothing. That is §0's first learning, applied. */
+  const stub = castStub()
+  const sig = (f) => JSON.stringify(f.calls) + '|' + f.rects.map(rkey).join(';')
+  const walk = (s) => {
+    const seen = new Set()
+    for (let f = 0; f < STILL_FRAMES; f++) { s.frame = f; seen.add(sig(frameOf(stub, s))) }
+    return seen
+  }
+  const rest = G.newGame()
+  rest.phase = 'settled'
+  rest.round.phase = { kind: 'settled' }
+  const still = walk(rest)
+  const live = walk(G.newGame())                      // phase 'idle' — he chews
+  if (live.size < 2) {
+    throw new Error(`the LIVING board is also identical on all ${STILL_FRAMES} frames — this harness ` +
+                    'cannot see the chew, so it cannot prove the settled board is still either')
+  }
+  if (still.size !== 1) {
+    throw new Error(`a settled board produced ${still.size} distinct frames over ${STILL_FRAMES} — something ` +
+                    'on a resolved board is a function of the frame counter. That is an idle loop.')
+  }
+  const n = [...still][0].split(';').length
+  if (n < CAST.AVATAR_PX) throw new Error(`the settled board is still, but only ${n} cells — it is still because it is empty`)
+  return `${STILL_FRAMES} frames, 1 distinct settled frame of ${n} cells · control: ${live.size} distinct while live`
+})
+
+ok('the VALUE RAMP: five hunters separable on luminance alone', () => {
+  /* MUTATION 6 (the whole cast in one colour) lands here. The cast has no five
+   * free hues — gold is money, volt is the player, blood is the Warden — so
+   * value IS the identity system, and this is the §9 colour-blind rule made
+   * executable rather than asserted in a comment. */
+  const P = CAST.palette
+  const ramp = HUNTER_IDS.map((id) => [id, P[id].body, lum(P[id].body)])
+  if (new Set(ramp.map((r) => r[1].toLowerCase())).size !== HUNTER_IDS.length) {
+    throw new Error('two hunters share a body colour: ' + ramp.map((r) => r[0] + ' ' + r[1]).join(' '))
+  }
+  for (let i = 1; i < ramp.length; i++) {
+    const step = ramp[i - 1][2] - ramp[i][2]
+    if (step < MIN_RAMP_STEP) {
+      throw new Error(`${ramp[i - 1][0]} -> ${ramp[i][0]} is a ${step.toFixed(3)} luminance step ` +
+                      `(min ${MIN_RAMP_STEP}) — a corridor that crops both to a blob cannot tell them apart`)
+    }
+  }
+  for (const [id, hex] of ramp) {
+    const c = contrast(hex, G.PAL.floor)
+    if (c < MIN_FLOOR_CONTRAST) throw new Error(`${id} body is ${c.toFixed(2)}:1 on the corridor floor, under ${MIN_FLOOR_CONTRAST}:1`)
+  }
+  /* The player is NOT on the ramp and must never join it: volt is the one
+   * colour that says "this is you". */
+  if (ramp.some((r) => r[1].toLowerCase() === P.player.body.toLowerCase())) {
+    throw new Error('a hunter is wearing the player\'s volt')
+  }
+  /* And the ramp has to REACH THE CANVAS: a palette that is beautiful in the
+   * source and never assigned is the same defect one indirection later. */
+  const stub = castStub()
+  frameOf(stub, G.newGame())
+  const missing = ramp.filter((r) => !stub.ink.has(r[1])).map((r) => r[0])
+  if (missing.length) throw new Error(`never painted: ${missing.join(' ')}`)
+  return ramp.map((r) => `${r[0]} ${r[2].toFixed(2)}`).join(' > ') +
+         ` · min step ${Math.min(...ramp.slice(1).map((r, i) => ramp[i][2] - r[2])).toFixed(3)}` +
+         ` · worst floor contrast ${Math.min(...ramp.map((r) => contrast(r[1], G.PAL.floor))).toFixed(2)}:1`
+})
+
+ok('the SEAM GUARD is on: every cast cell is drawn 1 + PX_BLEED', () => {
+  /* MUTATION 7 (PX_BLEED = 0) lands here. Logical cells land at a FRACTIONAL
+   * device scale (5.2566 px on a DPR-3 Pixel 7), so two exactly-abutting rects
+   * leave an anti-aliased hairline and the sprite reads as mesh rather than
+   * silhouette. Read the real constant, so this cannot become a 1.06 that keeps
+   * passing after someone turns the guard off. */
+  const B = CAST.PX_BLEED
+  if (!(B > 0)) throw new Error(`PX_BLEED is ${B} — the seam guard is off and every sprite will show hairlines between its cells`)
+  if (B > MAX_PX_BLEED) throw new Error(`PX_BLEED is ${B} of a cell — over ${MAX_PX_BLEED} the overlap fattens the sprite instead of sealing it`)
+  const stub = castStub()
+  const s = G.newGame()
+  const bad = []
+  const check = (cells, what) => {
+    for (const r of cells) if (r.w !== 1 + B || r.h !== 1 + B) { bad.push(`${what} ${r.x},${r.y} ${r.w}x${r.h}`); break }
+  }
+  const bare = frameOf(stub, s)
+  check(bare.rects.filter((r) => r.w <= 2), 'player')
+  for (const id of HUNTER_IDS) {
+    const h = s.hunters.find((x) => x.id === id)
+    const { bare: b, full } = withHunters(stub, s, [h])
+    check(spriteRects(b.rects, full.rects), id)
+  }
+  if (bad.length) throw new Error(`cells not drawn at ${(1 + B).toFixed(2)}: ${bad.join(' · ')}`)
+  return `PX_BLEED ${B} — every cast cell is ${(1 + B).toFixed(2)} logical px, ` +
+         `${((1 + B) * G.VIEW.scale()).toFixed(3)} device px at this scale`
+})
+
+ok('THE LIGHT IS THE BOARD\'S: the player\'s ramp does not turn with his heading', () => {
+  /* MUTATION 8 (rotate the light ramp with the heading) lands here, and it is
+   * the one mutation that is completely invisible to every other check in this
+   * file: the player's occupancy is exactly 4-fold symmetric (0 of 144 cells
+   * differ under a 90-degree rotation), so rotating his whole grid changes
+   * nothing about how many cells paint or where — only WHICH INK each cell
+   * gets. The board's light is fixed from above; a '+' rim that turned with the
+   * sprite would light him from the side the moment he walked up.
+   *
+   * Asserted at phase `settled`, where the aperture is frozen at the authored
+   * depth, so the expectation is exact rather than a function of the chew. */
+  const stub = castStub()
+  const s = G.newGame()
+  s.hunters = []
+  s.phase = 'settled'
+  const P = CAST.palette.player, slot = CAST.slot
+  const body = authoredCells(CAST.player, P, false)
+  const coalSets = new Map()
+  for (const dir of ['right', 'left', 'up', 'down']) {
+    s.player.dir = dir
+    const cells = frameOf(stub, s).rects.filter((r) => r.w <= 2)
+    /* THE SLOT, mapped to this heading exactly as playerArt() maps it — the
+     * only part of him that is allowed to turn. */
+    const wantCoal = new Set()
+    for (let y = slot.y0; y <= slot.y1; y++) {
+      for (let x = slot.x1 - slot.depth + 1; x <= slot.x1; x++) {
+        const [gx, gy] = dir === 'left' ? [11 - x, y]
+                       : dir === 'up' ? [y, 11 - x]
+                       : dir === 'down' ? [11 - y, x]
+                       : [x, y]
+        wantCoal.add(`${gx - 6},${gy - 6}`)
+      }
+    }
+    const want = new Map(body)
+    for (const k of wantCoal) want.set(k, P.dark)
+    sameCells(want, cells, `the player facing ${dir}`)
+    coalSets.set(dir, [...wantCoal].sort().join(' '))
+  }
+  /* THE CONTROL: the slot MUST move, or the heading is invisible and the
+   * assertion above would pass on a sprite that never turns at all. */
+  if (new Set(coalSets.values()).size !== 4) {
+    throw new Error('the intake slot lands on the same cells for two headings — he does not visibly turn')
+  }
+  return `4 headings · ${body.size} body cells world-anchored to PLAYER_BODY_ART, ` +
+         `only the ${slot.depth}x${slot.y1 - slot.y0 + 1} slot turns`
+})
+
+ok('COAL NEVER TOUCHES AIR: no hunter\'s visor sits on a silhouette edge', () => {
+  /* This was a claim in a comment ("Coal is used ONLY inside a body — a coal
+   * outer edge would dissolve into the dark floor and eat the silhouette") and
+   * the round-2 review found it false for the flanker: (10,2) and (10,11) each
+   * had a transparent neighbour, so on floor #081a23, where coal #0D0F15 sits at
+   * 1.08:1, two silhouette-edge cells dissolved. The art is fixed; the claim is
+   * a check now, so the next sprite cannot re-introduce it.
+   *
+   * THE PLAYER IS THE STATED EXCEPTION and is not in scope here: his coal is an
+   * APERTURE cut in from the leading edge — deliberately open to air on one side
+   * because that opening is the gesture — and it is pinned cell-for-cell to
+   * PLAYER_SLOT by the check above. Off-grid counts as air. */
+  let coal = 0
+  const exposed = []
+  for (const id of HUNTER_IDS) {
+    const g = CAST.hunters[id], n = g.length
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        if (g[y].charAt(x) !== 'o') continue
+        coal++
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, ny = y + dy
+          const c = (nx < 0 || nx >= n || ny < 0 || ny >= n) ? '.' : g[ny].charAt(nx)
+          if (c === '.') exposed.push(`${id} (${x},${y}) open to ${dx ? (dx > 0 ? 'the right' : 'the left') : (dy > 0 ? 'below' : 'above')}`)
+        }
+      }
+    }
+  }
+  if (exposed.length) {
+    throw new Error(`${exposed.length} coal cell(s) on the silhouette edge, which dissolve on the ` +
+                    `corridor floor: ${exposed.join(' · ')}`)
+  }
+  return `all ${coal} coal cells across the five hunters are enclosed by body`
 })
 
 /* ── the chassis: couplings that used to be comments, and the ladder ────────

@@ -160,10 +160,13 @@
      * matters. No hunter wears blood, gold (money) or volt (you). Orange is
      * gone too: at 8px beside gold dots it read as money. */
     danger: '#FF5D5D',
-    hunters: {
-      chaser: '#FF2E7E', ambusher: '#3DDC97', flanker: '#9FB6E8',
-      erratic: '#F2F3EF', stalker: '#98A1B3',
-    },
+    /* THE HUNTER HUES USED TO LIVE HERE (`hunters: { chaser: '#FF2E7E', ... }`)
+     * and they are gone with the polygons they coloured. The cast owns its own
+     * palette now — see CAST_PAL below — and it is a VALUE RAMP rather than five
+     * hues, for a reason that was measured rather than preferred: mint-green and
+     * lavender were off AUTOMAT's locked map (the lavender also tripped the
+     * standing purple ban), and every hue that survives the gold / volt / blood /
+     * orange / purple bans lands next to something it is confused with at 14px. */
   };
 
   /* Hunter contact behaviour. Now that the ladder is live this is 'stun' —
@@ -1441,42 +1444,443 @@
     return (e < DEATH_WIND_AT) ? -1 : Math.floor((e - DEATH_WIND_AT) / DEATH_POSE_F);
   }
 
+  /* ── CAST C · THE PIXEL CAST ───────────────────────────────────────────────
+   * Six characters as pixel grids, authored in code and drawn in the grammar
+   * drawAvatarPixels already uses for the death: ONE 1x1 fillRect per lit cell,
+   * on integer coordinates, batched by ink. Source of record for the art is
+   * `output/sprites/cast-C-behaviour.mjs` (the bake-off winner); this is the
+   * wired copy and it is ink-for-ink identical to it.
+   *
+   * INK: '.' transparent · '#' body · '+' light · '-' shade · 'o' dark (coal).
+   *
+   * WHY PIXELS, on a board made of smooth slabs. Hard pixels beside vector
+   * slabs are a register clash on paper, and every other option loses the one
+   * thing that has to survive: five hunters plus a player must stay tellable
+   * apart at a 14.0px tile on a Pixel 7, which is about 1.75 DEVICE PIXELS PER
+   * CELL. At that size a curve is a smear, a 1px flourish does not exist, and
+   * only whole-body proportion reads. So every silhouette here is a proportion
+   * — where the mass sits, which diagonal it runs on, how far its eye is from
+   * its body — derived from that hunter's actual rule in entities.js
+   * targetFor(), not from a wish to look different. The full per-character
+   * derivation is in the cast file's header; the one-liners are on each grid.
+   *
+   * COLOUR IS A VALUE RAMP, not five hues (measured relative luminance 0.856 /
+   * 0.712 / 0.541 / 0.429 / 0.306, alternating warm/cool), so two hunters that a
+   * one-tile corridor crops to a similar blob still separate. Bodies sit at
+   * 6.0:1 or better on the corridor floor.
+   *
+   * THE LIGHT RIM, stated accurately: FOUR of the five hunters carry a '+' rim
+   * along their top edge, and that rim is what keeps the silhouette closed when
+   * one crosses a lit wall. THE CHASER CARRIES NONE — its grid has zero '+'
+   * cells and its `light` is its `body`, so the rim would be a no-op twice over
+   * — and it is the one hunter that does not need one: it is the top of the ramp
+   * and therefore the highest-contrast hunter over the lit slab in the cast
+   * (2.43:1 on PAL.wallLit, where the stalker's body manages 1.05:1). Porcelain
+   * on teal closes its own silhouette. Any NEW hunter drawn below the chaser on
+   * the ramp needs the rim; the chaser is the stated exception, not the pattern.
+   *
+   * Coal is used ONLY INSIDE A HUNTER'S BODY — a coal cell on the outer edge
+   * dissolves into the dark floor (coal #0D0F15 is 1.08:1 on floor #081a23) and
+   * eats the silhouette there. That was NOT true when this comment was first
+   * written: the flanker had two such cells and they were exactly the failure
+   * described. They are fixed (see the flanker's own note) and validate.mjs now
+   * gates the rule on all five grids instead of asserting it in prose.
+   * The PLAYER's coal is the one deliberate exception in the cast and it is a
+   * different thing: his intake slot is an APERTURE cut in from the leading
+   * edge — open to air on exactly one side, by design, because that opening IS
+   * the gesture — and it is pinned cell-for-cell to PLAYER_SLOT by the gate.
+   *
+   * THE LIGHT IS THE BOARD'S, AND IT DOES NOT TURN WITH ANYONE. contactShadow()
+   * already assumes a fixed light from above; the '+' / '-' ramps are authored
+   * to the same light. See PLAYER_SLOT for how the player keeps that ramp world-
+   * anchored while still facing four ways, and drawHunters() for why the hunters
+   * mirror rather than rotate. */
+  var CAST_PAL = {
+    /* Fixed registry colour — volt says "this is you". body === PAL.player and
+     * shade === PAL.playerDim, which is what lets the stun flash stay the exact
+     * colour it has always been. */
+    player:   { body: '#00F0FF', light: '#7CFBFF', shade: '#00848C', dark: '#0D0F15' },
+    /* chaser is the TOP of the ramp on purpose: it is the only hunter that goes
+     * ELROY and stops patrolling entirely, so it is the one that must always be
+     * findable. It is flat (light === body) because there is nothing above
+     * porcelain in the locked palette. */
+    chaser:   { body: '#F2EEE4', light: '#F2EEE4', shade: '#C2B8A6', dark: '#0D0F15' },
+    ambusher: { body: '#d7dce3', light: '#F2EEE4', shade: '#a7b0bc', dark: '#0D0F15' },
+    flanker:  { body: '#C9C2B0', light: '#F2EEE4', shade: '#8f97a3', dark: '#0D0F15' },
+    erratic:  { body: '#a7b0bc', light: '#d7dce3', shade: '#8f97a3', dark: '#0D0F15' },
+    /* stalker is the BOTTOM of the ramp — it hunts your past from behind and
+     * low, so it reads as a shadow on the floor. It is the only hunter whose
+     * `shade` is coal, and that is safe HERE and nowhere else: its shaded cells
+     * are its ground line, which is exactly where contactShadow() already
+     * darkens the slab. Its legibility is carried by the long unbroken lit top
+     * edge — and that edge is the THINNEST margin in the cast, so quote the
+     * worst surface, not the flattering one. Rim #c9d0d9 measures 3.61:1 over
+     * PAL.wall (the mid-teal slab face) but only 1.81:1 over PAL.wallLit (the
+     * lit rim of that slab), and the stalker's BODY over the same lit rim is
+     * 1.05:1 — i.e. on the lit edge of a wall this hunter IS its top line and
+     * nothing else. On the corridor floor where it actually lives it is 6.02:1.
+     * That is not a regression: the retired #98A1B3 rim measured 1.08:1 on the
+     * lit rim, so this is a 1.7x improvement on the worst case. It is still the
+     * floor of the whole cast, and any further darkening of the ramp has to
+     * start by fixing THIS number. */
+    stalker:  { body: '#8f97a3', light: '#c9d0d9', shade: '#0D0F15', dark: '#0D0F15' },
+  };
+
+  /* THE PLAYER'S BODY, 12x12, WITHOUT its intake slot.
+   *
+   * This is cast C's player pose with the coal slot filled back in, so there is
+   * exactly ONE copy of the body in this file and no second grid to drift out of
+   * step: stamping PLAYER_SLOT onto it in the facing-RIGHT orientation
+   * reproduces the authored pose cell for cell.
+   *
+   * He is the only ROUNDED body in the cast, and that is behaviour, not taste:
+   * entities.js updatePlayer() §7.2 CORNERING lets the PLAYER begin a turn
+   * before the tile centre and finish after it, and says in as many words that
+   * hunters cannot — they turn only on tile centres, at 90 degrees. So every
+   * hunter below is cut on hard orthogonal or diagonal edges, and he is not.
+   *
+   * The occupancy is the SAME rounded box drawAvatarPixels clips the death to
+   * (verified: 132 cells, 0/144 mismatch against the qa^2+qb^2 <= 16 mask), which
+   * is what makes the seize land on the silhouette he was still wearing. */
+  var PLAYER_BODY_ART = [
+    '..++++++++..',
+    '.+########+.',
+    '+##########-',
+    '+##########-',
+    '+##########-',
+    '+##########-',
+    '+##########-',
+    '-##########-',
+    '-##########-',
+    '-##########-',
+    '.-########-.',
+    '..--------..',
+  ];
+
+  /* THE INTAKE SLOT, as a rectangle in the facing-RIGHT pose: three cells deep,
+   * cut in from the LEADING edge, four cells tall.
+   *
+   * WHY ONLY THE SLOT MOVES WITH THE HEADING. The body's occupancy is exactly
+   * 4-fold symmetric — 0 of 144 cells differ under a 90-degree rotation, and 0
+   * of 144 under a mirror — so rotating the body is a NO-OP. That is not a
+   * shortcut, it is the whole reason the ramp survives: the board's light is
+   * fixed from above, and a '+' rim that rotated with the sprite would light him
+   * from the SIDE the moment he walked up. Rotating the slot alone gives four
+   * correct headings with the ramp still pinned to the world, at zero cost. */
+  var PLAYER_SLOT = { x1: 11, y0: 4, y1: 7, depth: 3 };
+
+  /* THE FIVE HUNTERS, 14x14, ONE canonical pose each, FACING RIGHT. */
+  var HUNTER_ART_SRC = {
+    /* CHASER — `targetFor` returns the tile you are standing on, recomputed
+     * every tile centre, and it is the only hunter that goes Elroy. So: the
+     * leanest thing in the cast, perfectly symmetric about its own travel axis
+     * (no lateral mass anywhere, because it never deviates), tapering to a point
+     * with ONE coal visor dead on the centre line behind it — its eye is on the
+     * axis because its target is on the axis. Reads as: shortest line to me,
+     * and it does not stop. */
+    chaser: [
+      '..............',
+      '..............',
+      '.###..........',
+      '.#####........',
+      '.#########....',
+      '.###########..',
+      '...#####oo####',
+      '...#####oo##--',
+      '.#########--..',
+      '.#####----....',
+      '.###--........',
+      '.---..........',
+      '..............',
+      '..............',
+    ],
+    /* AMBUSHER — `offsetAhead(player, 4)`. It never targets you; it targets four
+     * tiles ahead of your heading. One gesture: the mass is dumped at the BACK
+     * and a small head is thrown forward and UP on a long neck, with the only
+     * visor in the sprite out in that far head. Its eye is nowhere near its
+     * body. Reads as: it is already where I am going. */
+    ambusher: [
+      '..............',
+      '..........++++',
+      '.........+#oo#',
+      '.........##oo-',
+      '.........----.',
+      '.++++++++#....',
+      '+#######-.....',
+      '#######-......',
+      '#######.......',
+      '-######.......',
+      '.-#####.......',
+      '..-----.......',
+      '..............',
+      '..............',
+    ],
+    /* FLANKER — reflects the CHASER through a 2-ahead pivot, so it arrives on
+     * the side opposite the chaser. The only laterally-massed hunter: two arms
+     * swept forward at the outer tips, above and below, a thin waist, and only a
+     * stub of nose on the travel axis — nearly all of its area sits OFF the line
+     * it moves along. TWO visors, one per arm: it is half of a pincer and it is
+     * watching the flank. The waist gap is the largest hole in the cast.
+     *
+     * ROUND-2 CORRECTION, 2 cells. (10,2) and (10,11) were coal, and each had a
+     * TRANSPARENT neighbour — (10,3) below the upper visor, (10,10) above the
+     * lower one — so on the corridor floor those two cells were the only place
+     * in the cast where the rule three paragraphs up was actually broken: coal
+     * #0D0F15 is 1.08:1 on floor #081a23, so both cells dissolved and each visor
+     * ate a bite out of its own arm's outline. They are now the ink the board's
+     * fixed overhead light dictates for the edge they sit on — (10,2) is a
+     * BOTTOM edge, so shade; (10,11) is a TOP edge, so light — which also closes
+     * each arm's ramp run into an unbroken line. Occupancy is untouched (still
+     * 100 lit cells): only the ink moved. Each visor is now a 3-cell L, and the
+     * two remain each other's 180-degree partner, which is the pincer read. */
+    flanker: [
+      '.....+++++++++',
+      '...######oo##.',
+      '..-------o--..',
+      '.....+####....',
+      '......+##-....',
+      '......+##-....',
+      '......+#####++',
+      '......-#####--',
+      '......-##-....',
+      '......-##-....',
+      '.....#####....',
+      '..+++++++o++..',
+      '...######oo##.',
+      '.....---------',
+    ],
+    /* ERRATIC — not random: a BINARY flip at eight tiles. Far away it charges
+     * you, close up it abandons the chase and bolts for its corner. The shape is
+     * that contradiction held still: a top-heavy head-mass displaced BACKWARD
+     * over a narrow front foot — already tipping away down the diagonal it flees
+     * along — while a short nose still points at you. Two visors, deliberately
+     * misaligned in height and depth, so its two halves look at different
+     * things. It runs the opposite diagonal to the ambusher, which is what keeps
+     * those two apart in silhouette. */
+    erratic: [
+      '.+++++++......',
+      '.+####oo#.....',
+      '.+####oo-.....',
+      '..+######-....',
+      '...+######-...',
+      '....+####oo-..',
+      '.....+###oo#-.',
+      '......+######-',
+      '......-####-..',
+      '.......+##-...',
+      '.......###-...',
+      '........+#-...',
+      '........##-...',
+      '........--....',
+    ],
+    /* STALKER — targets the tile you occupied twenty frames ago, so it cuts the
+     * corner you just turned instead of following you round it. LOW AND LONG,
+     * for a thing that reads the floor: the only sprite that does not use the
+     * top half of its box at all — a long ramp bottom-aligned on the corridor
+     * floor, tapering to a tail behind it (the trail it is standing in) and
+     * rising to a blunt head at the front. Its visor is the only WIDE, low,
+     * horizontal slit in the cast, set just above the ground line: it is
+     * scanning the floor, not the corridor. */
+    stalker: [
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..........++++',
+      '........++####',
+      '......++#oooo#',
+      '...+++###oooo#',
+      '.++###########',
+      '+############-',
+      '.------------.',
+    ],
+  };
+
+  /* ── the cast, compiled ───────────────────────────────────────────────────
+   * Ink codes: 0 transparent · 1 body · 2 light · 3 shade · 4 dark. Compiled
+   * once at load into flat byte arrays so a frame is a tight integer loop and
+   * never a string index. */
+  var INK_CODE = { '.': 0, '#': 1, '+': 2, '-': 3, o: 4 };
+
+  function compileArt(rows) {
+    var n = rows.length, a = new Uint8Array(n * n), y, x;
+    for (y = 0; y < n; y++) {
+      for (x = 0; x < n; x++) a[y * n + x] = INK_CODE[rows[y].charAt(x)] || 0;
+    }
+    return a;
+  }
+
+  /** [body, light, shade, dark] — ink codes 1..4 in order. */
+  function inkList(p) { return [p.body, p.light, p.shade, p.dark]; }
+
+  var PLAYER_BODY_PX = compileArt(PLAYER_BODY_ART);
+
+  /** The player's grid for one heading, with the slot cut `depth` cells in from
+   *  the leading edge. The slot rectangle is authored facing RIGHT and mapped
+   *  onto the heading here; the BODY is untouched, because it is invariant. */
+  function playerArt(dir, depth) {
+    var g = new Uint8Array(PLAYER_BODY_PX), s = PLAYER_SLOT, x, y, gx, gy;
+    for (y = s.y0; y <= s.y1; y++) {
+      for (x = s.x1 - depth + 1; x <= s.x1; x++) {
+        if (dir === 'left')      { gx = 11 - x; gy = y; }
+        else if (dir === 'up')   { gx = y;      gy = 11 - x; }
+        else if (dir === 'down') { gx = 11 - y; gy = x; }
+        else                     { gx = x;      gy = y; }
+        g[gy * 12 + gx] = 4;                             // coal
+      }
+    }
+    return g;
+  }
+
+  /** PLAYER_ART[dir] = [shallow aperture, authored aperture]. Eight grids, built
+   *  ONCE at load — nothing about the sprite is computed inside a frame.
+   *
+   *  The two states are the whole of the chew, and the deep one is the AUTHORED
+   *  pose: drawAvatar picks it whenever `open >= AVATAR_MOUTH_REST`, and at rest
+   *  `open` IS AVATAR_MOUTH_REST, so the settled frame is pinned to the authored
+   *  aperture and does not chew. That coupling is why the rest state cannot
+   *  drift into an idle loop (PROTECT #6). */
+  var PLAYER_ART = (function () {
+    var out = {}, dirs = ['up', 'left', 'down', 'right'], i, d;
+    for (i = 0; i < dirs.length; i++) {
+      d = dirs[i];
+      out[d] = [playerArt(d, PLAYER_SLOT.depth - 1), playerArt(d, PLAYER_SLOT.depth)];
+    }
+    return out;
+  })();
+
+  /** The player's OCCUPANCY (1 per lit cell) and its cell count. drawAvatarPixels
+   *  clips the seize to this, so "the seize lands on the silhouette he was still
+   *  wearing" is a coupling in code rather than a comment in one. Heading-free,
+   *  by the 4-fold symmetry documented on PLAYER_SLOT. */
+  var PLAYER_MASK = (function () {
+    var m = new Uint8Array(144), i;
+    for (i = 0; i < 144; i++) m[i] = PLAYER_BODY_PX[i] ? 1 : 0;
+    return m;
+  })();
+  var PLAYER_PX = (function () {
+    var n = 0, i;
+    for (i = 0; i < 144; i++) n += PLAYER_MASK[i];
+    return n;                                            // 132
+  })();
+
+  var PLAYER_INKS = inkList(CAST_PAL.player);
+  /* THE STUN DIM-FLASH, preserved. Every body ink collapses onto the shade step
+   * — which IS PAL.playerDim (#00848C), the exact colour the flash has always
+   * used — while the coal intake stays, so he dims without going to a flat blob
+   * and the slot still says which way he is facing. */
+  var PLAYER_INKS_DIM = [CAST_PAL.player.shade, CAST_PAL.player.shade,
+                         CAST_PAL.player.shade, CAST_PAL.player.dark];
+
+  var HUNTER_ART = {}, HUNTER_INKS = {}, HUNTER_EYE_INKS = {};
+  (function () {
+    var ids = ['chaser', 'ambusher', 'flanker', 'erratic', 'stalker'], i, id;
+    for (i = 0; i < ids.length; i++) {
+      id = ids[i];
+      HUNTER_ART[id] = compileArt(HUNTER_ART_SRC[id]);
+      HUNTER_INKS[id] = inkList(CAST_PAL[id]);
+      /* THE EATEN STATE, as an ink list rather than a second grid: null skips a
+       * pass entirely, so painting a hunter's own grid with this list paints
+       * ONLY its coal cells — its own visor, and nothing else. In its own BODY
+       * value, because coal on the corridor floor is invisible. */
+      HUNTER_EYE_INKS[id] = [null, null, null, CAST_PAL[id].body];
+    }
+  })();
+
+  /** Paint a compiled n x n grid centred on the current origin, one fillRect per
+   *  lit cell on integer coordinates.
+   *
+   *  Batched into ONE PASS PER INK, so fillStyle is assigned at most four times
+   *  per sprite instead of once per colour change down a row. `mirror` flips
+   *  horizontally (the hunters' left-facing pose). A null ink skips its pass —
+   *  that is what the eaten state uses to paint a visor with no body around it.
+   *
+   *  PASS ORDER IS VISIBLE, at the sub-pixel scale, and the comment that used to
+   *  sit here ("cells never overlap, so pass order is not visible") was wrong.
+   *  No two cells share an ORIGIN — that part is true and the gate checks it —
+   *  but every rect is drawn 1 + PX_BLEED wide, so each cell laps PX_BLEED into
+   *  its right and lower neighbour and THE LATER PASS WINS THE SHARED BOUNDARY
+   *  PIXEL. Order is body -> light -> shade -> coal, so a coal cell always
+   *  bleeds outward over the body cell to its right/below, and never the other
+   *  way. Measured in review at the real pitch (5.2566 device px per logical px
+   *  at DPR 3): the boundary pixel reads 46,49,54 painted body-then-coal and
+   *  143,144,141 painted coal-then-body — a 97/255 shift on roughly 0.32 of a
+   *  device pixel. It is uniform across the cast and it is the price of the seam
+   *  guard below, not a defect; but it means REORDERING THESE PASSES IS AN ART
+   *  CHANGE, not a refactor.
+   *
+   *  PX_BLEED is the existing seam guard: logical pixels land at a FRACTIONAL
+   *  device scale, so two exactly-abutting rects leave an anti-aliased hairline
+   *  and the sprite reads as mesh instead of silhouette. A hair of overlap kills
+   *  it without moving any cell's origin. */
+  function drawArt(px, n, inks, mirror) {
+    var half = n / 2, k, col, x, y, row, set;
+    for (k = 1; k <= 4; k++) {
+      col = inks[k - 1];
+      if (!col) continue;
+      set = false;
+      for (y = 0; y < n; y++) {
+        row = y * n;
+        for (x = 0; x < n; x++) {
+          if (px[row + x] !== k) continue;
+          if (!set) { ctx.fillStyle = col; set = true; }
+          ctx.fillRect((mirror ? n - 1 - x : x) - half, y - half,
+                       1 + PX_BLEED, 1 + PX_BLEED);
+        }
+      }
+    }
+  }
+
   /* §2 — the protagonist must NOT be a circle with a V-wedge mouth, and must
    * not gobble open/closed about its centre. Swoobah Man is a rounded CORE with
-   * a leading INTAKE SLOT, and his eating gesture is a squash-swallow along the
-   * axis of travel. Different silhouette, different gesture. */
+   * a leading INTAKE SLOT. Different silhouette, different gesture. */
   function drawPlayer(s) {
     /* Keyed on the WARDEN, not on the phase: once he has been taken he stays
      * taken. Keying it on `dying` alone let the corpse pop back to life —
      * alive, chewing — the instant the phase flipped to 'settled'. */
     if (s.warden) return drawDeath(s);
     var rest = boardIsSettled(s);
-    var sq = s.player.stall > 0 ? 0.78 : 1;                    // squash-swallow
     var open = rest ? AVATAR_MOUTH_REST : 1.6 + Math.abs(Math.sin(s.frame / 5)) * 2.4;
-    var lit = (!rest && s.stunFrames > 0 && (s.frame >> 2) % 2) ? PAL.playerDim : PAL.player;
-    drawAvatar(s.player, sq, open, lit);
+    var dim = (!rest && s.stunFrames > 0 && (s.frame >> 2) % 2) ? 1 : 0;
+    drawAvatar(s.player, open, dim);
   }
 
-  /** The living avatar: rounded core + the intake slot on the leading edge.
-   *  PLACEHOLDER for this round — the plush-derived sprite crew is a separate
-   *  job. It gets the same contact shadow every other object on the board has,
-   *  because without one it is a flat shape pasted onto a lit surface, but no
-   *  authorship beyond that. */
-  function drawAvatar(p, sq, open, colour) {
-    var horiz = (p.dir === 'left' || p.dir === 'right');
-    var w = 12 * (horiz ? sq : 1 / sq) / 2;
-    var h = 12 * (horiz ? 1 / sq : sq) / 2;
+  /** The living avatar: cast C's 12x12 player pose, one fillRect per lit cell,
+   *  on the same contact shadow every other object on this board stands on.
+   *
+   *  THE SQUASH-SWALLOW IS GONE, and that is a deletion rather than a fake. It
+   *  scaled the body to 12 x 0.78 along travel and 12 / 0.78 across it, and on a
+   *  pixel grid there are only three ways to say that, all of which cost more
+   *  than the gesture is worth: resample the grid (9 x 15 cells — which destroys
+   *  the authored rounded corners at this size AND breaks the fixed 12x12
+   *  footprint the death sequence and the collision read against), drop rows
+   *  (same, plus it eats the ramp), or wrap it in ctx.scale() (which anti-aliases
+   *  every cell, i.e. the one thing this whole grammar exists to avoid). So it
+   *  is dropped and said out loud. The contact shadow, which used to breathe
+   *  with it, is now the constant 6 x 6 it had whenever he was not mid-swallow.
+   *
+   *  WHAT SURVIVES. The stun dim-flash (see PLAYER_INKS_DIM). The heading, via
+   *  the intake slot, which is cut three cells deep from the LEADING edge and
+   *  is the only part of him that turns — the body is rotation-invariant, so the
+   *  light ramp stays anchored to the board's own light (see PLAYER_SLOT). And
+   *  the chew, as a two-state ink swap between a three-cell and a two-cell
+   *  aperture: it re-inks four cells and moves nothing, so the silhouette and
+   *  the lit-cell count are identical on every frame. At rest `open` is the
+   *  frozen AVATAR_MOUTH_REST, so the settled frame does not chew — the board
+   *  stays completely still, which is PROTECT #6 and not negotiable. */
+  function drawAvatar(p, open, dim) {
+    var art = PLAYER_ART[p.dir] || PLAYER_ART.right;
     ctx.save();
-    ctx.translate(p.x + MAZE_X, p.y + MAZE_Y);
-    contactShadow(w, h);
-    ctx.fillStyle = colour;
-    ctx.beginPath();
-    roundRect(ctx, -w, -h, w * 2, h * 2, 4);
-    ctx.fill();
-    ctx.fillStyle = PAL.bg;                                    // the intake slot
-    var d = E.DIRS[p.dir];
-    ctx.fillRect(d.dx * (w - 2) - (d.dx ? 1.5 : open), d.dy * (h - 2) - (d.dy ? 1.5 : open),
-                 d.dx ? 3 : open * 2, d.dy ? 3 : open * 2);
+    /* Integer origin: entity positions only ever move in whole pixels, so this
+     * rounds nothing in practice — it is here so a cell can never land on a
+     * half-coordinate if that ever stops being true. */
+    ctx.translate(Math.round(p.x + MAZE_X), Math.round(p.y + MAZE_Y));
+    contactShadow(6, 6);
+    drawArt(art[open >= AVATAR_MOUTH_REST ? 1 : 0], 12,
+            dim ? PLAYER_INKS_DIM : PLAYER_INKS, false);
     ctx.restore();
   }
 
@@ -1502,7 +1906,7 @@
      * something he is reacting to, it is something that has already happened to
      * him. He is also the only object in the frame that is still volt, which is
      * what makes the bolt findable at a glance. */
-    if (e < DEATH_SEIZE_AT) return drawAvatar(s.player, 1, AVATAR_MOUTH_REST, PAL.player);
+    if (e < DEATH_SEIZE_AT) return drawAvatar(s.player, AVATAR_MOUTH_REST, 0);
     var pose = deathPose(e);                               // -1 = SEIZE
     if (pose >= DEATH_POSES) return;                       // wound down. REST.
 
@@ -1519,8 +1923,19 @@
   }
 
   /* The avatar as ACTUAL PIXELS: one 1×1 fillRect per lit pixel, on integer
-   * coordinates. The 12×12 clip reproduces the living body's rounded (radius-4)
-   * box exactly, so the seize lands on the silhouette he was still wearing.
+   * coordinates. The 12×12 clip IS the living body's occupancy, so the seize
+   * lands on the silhouette he was still wearing.
+   *
+   * That clip used to be a hardcoded rounded-box formula (`qa*qa + qb*qb <= 16`,
+   * radius 4) which reproduced the vector avatar the living render no longer
+   * draws. It now reads PLAYER_MASK — cast C's actual player occupancy — so the
+   * two bodies cannot drift apart. This is a behaviour-preserving swap TODAY —
+   * the cast's rounded core was authored ONTO that mask, and the two were
+   * measured to agree on all 144 cells (132 lit, 0 mismatch) before the formula
+   * came out. It is a real coupling GOING FORWARD: change the player's shape and
+   * the death follows it, instead of seizing a body he never had. validate.mjs
+   * gates the consequence — the seize must paint exactly CAST.AVATAR_PX rects,
+   * and the living body must paint the same silhouette.
    *
    * `pose` < 0 is the solid seize frame. Otherwise it is the index of a sprite
    * pose: a bar of DEATH_HALF_LEN × DEATH_HALF_WID turned to DEATH_ANGLE, with
@@ -1540,9 +1955,7 @@
     for (var iy = -6; iy <= 5; iy++) {
       for (var ix = -6; ix <= 5; ix++) {
         var u = ix + 0.5, v = iy + 0.5;
-        var qa = Math.abs(u) - 2; if (qa < 0) qa = 0;
-        var qb = Math.abs(v) - 2; if (qb < 0) qb = 0;
-        if (qa * qa + qb * qb > 16) continue;             // outside the rounded box
+        if (!PLAYER_MASK[(iy + 6) * 12 + (ix + 6)]) continue;   // outside his body
         var col;
         if (seize) {
           col = PAL.danger;
@@ -1649,29 +2062,46 @@
   }
 
   /* §2 — hunters must NOT have a domed top + scalloped skirt, and must NOT have
-   * two white ovals with direction-tracking pupils. These are ANGULAR shapes
-   * with a single horizontal VISOR SLIT. Five distinct silhouettes so they stay
-   * tellable apart without colour (§9 colour-blind rule).
-   * Fragile presentation is translucency + shrink + a tightening warning ring —
-   * NOT a blue body, NOT a white flash. */
-  var SHAPES = {
-    chaser:   [[0, -7], [7, 0], [0, 7], [-7, 0]],                          // diamond
-    ambusher: [[0, -7], [7, 6], [-7, 6]],                                  // triangle
-    flanker:  [[0, -7], [7, -2], [4, 7], [-4, 7], [-7, -2]],               // pentagon
-    erratic:  [[0, -7], [7, 2], [0, 7], [-7, 2], [0, 0]],                  // chevron
-    stalker:  [[-4, -7], [4, -7], [7, 0], [4, 7], [-4, 7], [-7, 0]],       // hexagon
-  };
-
+   * two white ovals with direction-tracking pupils. Five distinct 14x14 pixel
+   * silhouettes (HUNTER_ART above) that stay tellable apart on SHAPE and VALUE
+   * alone, which is what satisfies the §9 colour-blind rule.
+   *
+   * They used to be five regular polygons — a diamond, a triangle, a pentagon, a
+   * chevron and a hexagon — sharing one identical visor rect, which is programmer
+   * placeholder: five shapes that differ only in vertex count all crop to the
+   * same blob in a one-tile corridor, and the shared visor said nothing about
+   * which one had you.
+   *
+   * Fragile presentation is UNCHANGED and is protected: translucency + shrink +
+   * a tightening warning ring — NOT a blue body, NOT a white flash. */
   function drawHunters(s) {
     for (var i = 0; i < s.hunters.length; i++) {
       var h = s.hunters[i];
-      var x = h.x + MAZE_X, y = h.y + MAZE_Y;
+      var x = Math.round(h.x + MAZE_X), y = Math.round(h.y + MAZE_Y);
+      /* HEADING, and no further. Mirror for left; up and down REUSE the
+       * horizontal pose, which is exactly what shipped before this change (the
+       * polygons had no heading at all), so nothing regresses. They are not
+       * rotated: several of these have a ground line — the stalker never uses
+       * the top half of its box — and turning one on its side would stand its
+       * floor up against a wall. Stateless, so determinism is untouched. */
+      var mirror = (h.dir === 'left');
       ctx.save();
       ctx.translate(x, y);
 
-      if (h.eaten) {                                            // eyes only, heading home
-        ctx.fillStyle = PAL.textDim;
-        ctx.fillRect(-5, -2, 10, 3);
+      if (h.eaten) {
+        /* EATEN: that hunter's OWN visor, in its own colour, hurrying home.
+         *
+         * All five used to draw one identical grey bar, which threw away the
+         * only moment in the game where the cast is reduced to its single most
+         * identifying feature. These cells are lifted straight out of its own
+         * grid (a null ink skips a pass, so ONLY the coal cells paint), so the
+         * chaser's one centred eye, the ambusher's eye out on its far head, the
+         * flanker's two wide-set arm eyes, the erratic's two misaligned ones and
+         * the stalker's low wide slit each read as themselves — 4 to 8 rects.
+         * Painted in the hunter's BODY value, because coal is invisible on the
+         * corridor floor, and with no body and no contact shadow around it, so
+         * it can never be mistaken for a live hunter. */
+        drawArt(HUNTER_ART[h.id], 14, HUNTER_EYE_INKS[h.id], mirror);
         ctx.restore();
         continue;
       }
@@ -1694,16 +2124,26 @@
         ctx.globalAlpha = 0.5;
       }
 
-      var pts = SHAPES[h.id];
-      ctx.fillStyle = PAL.hunters[h.id];
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = PAL.bg;                                   // the visor slit
-      ctx.fillRect(-4, -1.5, 8, 2.5);
+      /* The body last, inside whatever transform the fragile block left in
+       * place: the 0.72 shrink and the 0.5 alpha are applied by the CONTEXT, so
+       * the protected fragile presentation is byte-identical to the one the
+       * polygons got. The visor is part of the grid now rather than an identical
+       * rect stamped over five different shapes.
+       *
+       * THE SEAM GUARD AT THE SHRUNK SIZE, measured rather than asserted. This
+       * used to say "PX_BLEED is a fraction of a cell, so it shrinks with it and
+       * the seam guard holds at either size", which claimed something nobody had
+       * measured. What a synthetic control at the game's own pitch actually
+       * shows is that PX_BLEED never fully closes the seam at EITHER size: at
+       * alpha 1 the joins still under-cover (238 -> 206 of 255 across a
+       * boundary), and at the fragile alpha 0.5 the doubled coverage inside the
+       * overlap overshoots the other way into a slightly brighter lattice
+       * (130 -> 143). Edge roughness rises 1.19-2.39x across the sprite at
+       * NORMAL alpha too, so this is the ordinary edge structure of 1px cells at
+       * a fractional device scale — it is NOT a fragile-specific regression, and
+       * shrinking does not make it worse. That is the true and weaker claim:
+       * the guard degrades no worse shrunk than it does at full size. */
+      drawArt(HUNTER_ART[h.id], 14, HUNTER_INKS[h.id], mirror);
       ctx.restore();
     }
   }
@@ -1815,15 +2255,12 @@
    * anti-aliased curves, and it was costing `canvas.height / (2*scale)` full
    * width fillRects on every single frame. */
 
-  function roundRect(c, x, y, w, h, r) {
-    c.beginPath();
-    c.moveTo(x + r, y);
-    c.arcTo(x + w, y, x + w, y + h, r);
-    c.arcTo(x + w, y + h, x, y + h, r);
-    c.arcTo(x, y + h, x, y, r);
-    c.arcTo(x, y, x + w, y, r);
-    c.closePath();
-  }
+  /* The hand-rolled `roundRect(c,x,y,w,h,r)` helper IS GONE with the vector
+   * avatar, which was its only caller — the living body is a pixel grid now (see
+   * CAST C above). The board and the banner use the NATIVE ctx.roundRect(), which
+   * takes a per-corner radius array and is what the corner rule needs. Leaving a
+   * dead path-builder next to a pixel cast is an invitation to re-path the
+   * avatar, so it went out with the shape it drew. */
 
   // ── input ────────────────────────────────────────────────────────────────
   var KEYS = {
@@ -1951,6 +2388,22 @@
     /** The corner rule, exported so validate.mjs can gate it directly rather
      *  than infer it from a pixel count. See slabCorners(). */
     slabCorners: slabCorners,
+    /** CAST C, as data. The gate reads AVATAR_PX rather than hardcoding 132, and
+     *  the standalone cast renderers can read the WIRED grids rather than the
+     *  design-bake-off file — an instrument that measures a different copy of
+     *  the art than the game draws is an instrument that lies. */
+    CAST: {
+      palette: CAST_PAL,
+      player: PLAYER_BODY_ART, slot: PLAYER_SLOT, hunters: HUNTER_ART_SRC,
+      /** Lit cells in the player's silhouette — the size of the body the seize
+       *  has to land on. See drawAvatarPixels(). */
+      AVATAR_PX: PLAYER_PX,
+      /** The seam guard, exported for the same reason AVATAR_PX is: the gate
+       *  asserts that every cast cell is drawn 1 + PX_BLEED wide, and reading
+       *  the real constant is what stops that assertion from being a hardcoded
+       *  1.06 that keeps passing after someone sets the guard to 0. */
+      PX_BLEED: PX_BLEED,
+    },
     /** THE DEATH TIMELINE, as data — one source of truth for the gate and for
      *  every `_qa-*` probe. Six scripts used to recompute the dying window as
      *  `PRE_DEATH_PAUSE + DEATH_ANIM_FRAMES`, which stopped being the length of
