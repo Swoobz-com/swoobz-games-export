@@ -9,7 +9,125 @@ This game: `swoobah-man/`
 
 ---
 
-## SESSION 4 (2026-08-11 → 08-12) — READ THIS BLOCK FIRST, THEN `docs/PLAN-RUIN-REBUILD.md`
+## SESSION 5 (2026-08-12) — READ THIS BLOCK FIRST. THE RUIN REBUILD IS GO AND UNDER WAY.
+
+Branch `swoobah/mobile-p0-and-mote-discipline`, three new commits on `2fc2269`.
+`node validate.mjs` → **60/60 ALL GREEN** (was 59).
+
+### Tim's decisions this session — all five, do not re-open
+
+1. **GO on the ruin rebuild.**
+2. **The MAP first, characters later** — *"ik voeg later characters toe eerst de map"*. So plan
+   step **R5 (cast re-tune) is deferred**, not skipped. See the cast warning below.
+3. **PITCH only, no yaw.** Controls stay intact.
+4. **"Je mag veel grotere map geven als je wilt."** Taken. Width is nonetheless **pinned at 28**,
+   because width binds the render scale and 28 keeps the on-screen tile at 14.6px on a 412px
+   phone — identical to the shipped board, which is what cast C was measured at. Height is free;
+   the board is 28×34.
+5. **THE GATE COMES OFF VOLT.** This REVERSES §8's "the GATE frame is volt, a documented 5th cyan
+   job". Reason: his photo's pool is turquoise, turquoise sits on top of volt in hue, and volt was
+   doing two jobs at once (a moving player AND a fixed place). Taking the gate off volt frees the
+   oasis to be the colour it is in his map. The new gate colour is **provisional and unmeasured** —
+   it must go through the same law table as everything else.
+
+### What landed
+
+| commit | what |
+|---|---|
+| `1d41816` | the status banner stops encoding a 31-row board; the gate learns to watch it |
+| `2f05204` | `maze.js` learns to see a dead end wider than one tile |
+| `885e8c5` | the ruin board (`output/ruin/layout-D.mjs`) + the four instruments that judge it |
+
+`js/math.js` is **still uncommitted** — Tim parked it (*"praten we later over eerst de map"*).
+
+### LEARNINGS — continuing the numbering
+
+**18. THE HANDOFF'S GATE-RUSH JOB DOES NOT EXIST.** §"THE MATH" and `js/math.js`'s own comment say
+that making the rush pay 1.40× *and* kill ~50% needs more dots on the route, "a maze.js topology
+change". It does not. Survival is **`P = 0.96 / M` exactly** — verified on the real engine at 16 of
+16 sample points across all four profiles. 1.40× **is** 69.1% survival, at every dot count, in
+every profile. 50% death **is** 1.92×. The dot count only decides WHICH PROFILE reaches a given
+payout. Delete that job; do not let anyone re-plan it.
+
+**19. A DOT PATTERN THAT CAN BE WALKED AROUND IS DECORATION, NOT STRUCTURE.** Gold along the wall
+feet — sparse, exactly like the reference — measured **5 dots** spawn→GATE. You cross the entire
+board without eating and bank at 1.05×, which is the "instant cash at 1.01×" the GATE exists to
+make impossible. In a 2-wide corridor a single dotted lane leaves an undotted lane beside it. The
+rule that works is a CUT: **every passage 3 tiles or narrower is full**; courts of 4+ stay bare
+sand. That is also the reference's read — gold in the gaps between stones, open sand between.
+
+**20. A BARE GAP IN A BARRIER COSTS EXACTLY ONE DOT.** Six barrier latitudes → a 7-dot route,
+because you cross each one in a single tile. Standing a short **JAMB** either side turns the doorway
+into a passage several tiles long, every tile of it narrow and therefore golden: **4 → 18 dots**.
+It is also what the openings in the reference actually look like.
+
+**21. MY OWN SPEC WAS THE DEFECT, AND ONLY A RENDER CAUGHT IT.** I ran a 3-way blind bake-off for
+the layout and gave every designer the target *">=60% of open tiles in 2-3 wide passages"*. That
+number was an **eyeball**: the wall segmentation of `map.jpg` had failed, I judged it "not on the
+critical path", and then I guessed the number it would have given. The target rewards density and
+punishes courts — so it drove all three away from the photo, and the designer whose board looked
+MOST like the reference (C, 30% of its tiles in 4-7-wide courts) scored WORST against it. Three
+boards passed most of the numbers and looked wrong: B a dense dungeon, C a barcode.
+> The transferable part: when every candidate satisfies the metric and none satisfies the brief,
+> **suspect the metric, not the candidates** — and get the thing RENDERED early, because the flat
+> placeholder previews and the ratio tables both showed green while the board looked nothing like
+> the target. A dropped measurement that gets replaced by a guess is worse than no measurement,
+> because the guess arrives wearing a number's authority.
+
+**22. THE OTHER TWO WIDTHS OF DEAD END.** There are three, and each needs its own check:
+1-wide mouth (maze.js check (b), the degree-1 walk, complete only on a 1-wide lattice);
+**1-tile choke** of any width (new check (b2), committed in `2f05204`, mutation-proven — and note it
+only fired once check (b) was *disabled*, because the same mutation makes 1-wide dead ends too:
+watching a check fail for the wrong reason is not evidence it works);
+and **2-tile mouth** (`_qa-pockets.mjs`) — a room entered through a 2-wide gap has no degree-1 tile
+and no single-tile cut, so both maze.js checks are structurally blind to it. That check stays
+offline: every adjacent pair is affordable when a layout is authored once, not on every page load.
+
+**23. Bright sand and the shipped cast are incompatible, and this is a consequence of the BOARD.**
+`PLAYER_BODY_ART` measures **1.43:1** against lit sand and the worst hunter **1.46:1**, against a
+3:1 floor. The cast was authored over a near-black floor. The fix measured is a 1px coal silhouette
+outline + ground contact → 9.49:1. It is sprite work and it lands in Tim's deferred "characters
+later" — **but the board change causes it**, so it must not arrive as a surprise.
+
+**24. Two laws cannot hold on a bright-sand board, and one of them was never real.**
+`volt >= 2× the brightest surface` is arithmetically impossible once sand is above L 0.348 — so
+"volt wins globally" died the moment bright sand was accepted, *before* any stone value was chosen.
+The dark-stone candidate that scored 17/17 fails it too. Its sibling law (volt vs the lit wall top)
+was the only thing capping the stone, and capping the stone is what produced a chocolate-brown board
+that nobody would pair with the photo. The gate is carried locally instead, as a **reveal** — a hole
+through the wall whose jamb is occluded by the wall's own thickness, which is a geometry term and
+therefore albedo-independent. **A palette that scores 17/17 against laws derived from a photograph
+while inverting that photograph's most identifying property has falsified its law set.**
+
+### THE STATE OF THE BOARD
+
+`output/ruin/layout-D.mjs` — 28×34, `ALL STRUCTURAL CHECKS PASS`, **18-dot** spawn→GATE route.
+That route pays **1.414× / 67.9%** on STANDARD and **1.968× / 48.8%** on STEEP — i.e. one board
+gives either of the two numbers Tim has ever asked for, by the profile dial alone.
+
+Look at `output/ruin/RUIN-PREVIEW-D.jpg` before touching anything.
+
+### NEXT — ranked
+
+1. **Masonry.** The biggest remaining gap to the photo: block joints, courses, weathering. Blocked
+   on resolution — `characterpacman/map.jpg` is only **1280×720**, so a block is ~45px and the
+   joints are a few pixels. **Tim has been asked for higher-res and for masonry close-ups.**
+2. **The oasis** is a flat turquoise rectangle; the reference has palms, a rim, planting.
+3. **27 rooms sit behind a single 2-wide door** (`_qa-pockets.mjs`). The shipped board has ZERO dead
+   ends of any kind. Get this down before the topology is frozen.
+4. **The new GATE colour** — provisional, unmeasured, must go through `_qa-ruinpal.mjs`.
+5. **Then R2:** encode into `js/maze.js`, re-place patrol targets / dens / NO_UP_TILES, and
+   re-derive everything the blast-radius sweep named — `tables.js` `elroy1At`/`elroy2At` are
+   absolute dot counts tuned for a 244-dot board; `validate.mjs`'s `roundRect >= 1500` / `arc >= 600`
+   floors track wall and dot counts; `PURSUER_REACH` (185px) was fitted to this board's diagonal;
+   `entities.js:65`'s `dist2 >= 64` is an absolute 8-tile threshold.
+6. **Wide corridors change the hunter AI silently.** `legalExits`/`chooseExit` are correct at any
+   width, but "hunters only decide at junctions" degrades to "hunters recompute every tile" in open
+   space, and every existing unit test stays green because they are synthetic single-step checks.
+
+---
+
+## SESSION 4 (2026-08-11 → 08-12) — the ruin PLAN, and the state it left
 
 Branch **`swoobah/mobile-p0-and-mote-discipline`**, 19 commits on baseline `1a66d66`.
 **Not merged to `main`.**
