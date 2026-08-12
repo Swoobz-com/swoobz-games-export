@@ -207,6 +207,66 @@
       if (len > 4) throw new Error('maze: dead end of ' + len + ' tiles at (' + x + ',' + y + ')');
     }
 
+    /* (b2) THE SAME CHECK, IN THE ONE FORM THAT SURVIVES WIDE CORRIDORS.
+     *
+     * Check (b) above walks outward from a tile of degree 1 — a corridor mouth
+     * exactly one tile wide. That is the only kind of dead end a 1-wide lattice
+     * can have, so on this board it is complete. It is also structurally BLIND
+     * the moment a corridor is 2 or 3 tiles wide: a wide dead-end ROOM contains
+     * no degree-1 tile anywhere in it, so (b) never inspects a single cell of
+     * it and the maze reports PASS with a trap room in it. A player driven into
+     * one by a hunter has no second exit, and nothing in the build would have
+     * said so.
+     *
+     * The width-independent form is a REGION property rather than a walk: a
+     * dead end is a piece of the board that hangs off ONE tile. So for every
+     * open tile, flood the rest of the board without it and see what is left
+     * stranded. Whatever gets cut off is reachable only through that single
+     * choke point, at any width. The shipped 28x31 lattice scores 0 here — it
+     * is fully 2-connected — so this costs it nothing and catches the class of
+     * fault that arrives with the wider board.
+     *
+     * WHAT THIS DOES NOT CATCH, stated so the next reader does not trust it
+     * further than it goes: it finds regions behind a ONE-tile choke. A wide
+     * room whose mouth is TWO tiles wide is a 2-cut, and this will not see it —
+     * proving that needs every adjacent PAIR of tiles removed, which is fine
+     * offline but too slow to run at page load. That pair check belongs in the
+     * authoring bench (_qa-layout.mjs), where a layout is designed once, not
+     * here, where this runs on every load.
+     *
+     * Proven by mutation rather than assumed: sealing an avenue so the top of
+     * the board hangs off one tile is caught here (268 tiles behind (1,1)) —
+     * but ONLY after check (b) is disabled, because (b) fires first on the
+     * 1-wide dead ends the same mutation creates. An untested check is
+     * decoration; this one was isolated and watched to fail. */
+    var openTiles = [];
+    for (var or = 0; or < H; or++) for (var oc = 0; oc < W; oc++) {
+      if (!isWall(grid, oc, or)) openTiles.push([oc, or]);
+    }
+    var anchor = [GATE.col, GATE.row];
+    for (var t = 0; t < openTiles.length; t++) {
+      var bc = openTiles[t][0], br = openTiles[t][1];
+      if (bc === anchor[0] && br === anchor[1]) continue;
+      var blocked = key(bc, br), vis = {}, st2 = [anchor], count = 1;
+      vis[key(anchor[0], anchor[1])] = true;
+      while (st2.length) {
+        var cur2 = st2.pop();
+        for (var d2 = 0; d2 < 4; d2++) {
+          var n2c = wrapCol(cur2[0] + D[d2][0], cur2[1]), n2r = cur2[1] + D[d2][1];
+          if (n2r < 0 || n2r >= H) continue;
+          if (isWall(grid, n2c, n2r)) continue;
+          var k2 = key(n2c, n2r);
+          if (k2 === blocked || vis[k2]) continue;
+          vis[k2] = true; count++; st2.push([n2c, n2r]);
+        }
+      }
+      var stranded = openTiles.length - 1 - count;
+      if (stranded > 4) {
+        throw new Error('maze: ' + stranded + ' tiles are reachable only through the single tile (' +
+          bc + ',' + br + ') — that is a dead end whatever its width');
+      }
+    }
+
     // (c) spawns must be on open tiles.
     if (isWall(grid, PLAYER_SPAWN.col, PLAYER_SPAWN.row)) throw new Error('maze: player spawn is a wall');
     for (var h = 0; h < HUNTERS.length; h++) {
