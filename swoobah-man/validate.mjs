@@ -639,6 +639,47 @@ ok('render() applies the DEVICE transform, so a DPR-3 phone gets a DPR-3 board',
   return `${stub.w}px backing store → setTransform(${want.toFixed(4)}) · tile = ${tileDevicePx.toFixed(2)} device px`
 })
 
+ok('the STATUS BANNER lands on the board, not off it — and is derived, not a literal', () => {
+  /* WHY THIS EXISTS. The banner plate is where READY, THE WARDEN, BUST and the
+   * banked amount are printed — the player's only feedback for how a run ended.
+   * Its vertical anchor was written as the bare literal `21 * TILE`, which
+   * silently encoded a 31-row board into the render path: on a board of another
+   * height it lands off the visible area or over the stonework, and the player
+   * loses that feedback with nothing thrown.
+   *
+   * It was made derived (the lower tunnel row, which is what its own comment
+   * always said it sat on). That change was mutation-tested and the gate did NOT
+   * see it: forcing the anchor to row 4 left validate.mjs at 59 PASS, ALL GREEN.
+   * A green gate across that diff proved nothing, which is exactly HANDOFF #11.
+   * So the gate learns to look here.
+   *
+   * Asserted as a PROPERTY, not a number: the plate must lie wholly inside the
+   * board, and it must stay clear of the GATE tile — a banner covering the one
+   * place you can cash out is its own defect. Both survive any topology. */
+  const V = globalThis.SwoobahGame.VIEW
+  const Mz = globalThis.SwoobahMaze
+  const box = V.banner(2)
+  const top = V.PAD !== undefined ? V.PAD : 1
+  const boardTop = top, boardBottom = V.H - top
+  if (box.y0 < boardTop || box.y1 > boardBottom) {
+    throw new Error(`banner box y ${box.y0.toFixed(1)}..${box.y1.toFixed(1)} escapes the board ${boardTop}..${boardBottom}`)
+  }
+  if (box.x0 < 0 || box.x1 > V.W) {
+    throw new Error(`banner box x ${box.x0.toFixed(1)}..${box.x1.toFixed(1)} escapes the board width ${V.W}`)
+  }
+  const gateY = top + Mz.GATE.row * V.TILE
+  if (gateY >= box.y0 - V.TILE && gateY <= box.y1) {
+    throw new Error(`the banner plate covers the GATE row (gate y ${gateY}, plate ${box.y0.toFixed(1)}..${box.y1.toFixed(1)})`)
+  }
+  /* and it must actually track the topology rather than a constant */
+  const lower = Mz.TUNNEL_ROWS[Mz.TUNNEL_ROWS.length - 1]
+  const want = top + lower * V.TILE + 4
+  if (Math.abs((box.y0 + 9) - want) > 1e-9) {
+    throw new Error(`banner anchored at ${(box.y0 + 9).toFixed(1)}, not the lower tunnel row ${lower} (${want})`)
+  }
+  return `plate y ${box.y0.toFixed(1)}..${box.y1.toFixed(1)} inside 0..${V.H}, anchored on tunnel row ${lower}, clear of the GATE`
+})
+
 ok('every layer of the premium board actually paints its own ink', () => {
   /* The board is five stacked layers and any one of them can silently stop
    * painting — a loop that never enters, a colour that resolves to undefined,

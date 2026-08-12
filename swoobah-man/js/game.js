@@ -63,6 +63,21 @@
   var VIEW_H = BOARD_H + PAD * 2;             // 250
   var MAZE_X = PAD, MAZE_Y = PAD;
 
+  /* Where the status banners sit, and where the maker's mark sits. Both used to
+   * be written as bare tile literals — `21 * TILE` and `14 * TILE, 15 * TILE` —
+   * which silently encoded THIS board's shape into the render path. On a board
+   * of a different height the banner lands off the visible area or over the
+   * stonework and the player loses the only feedback that says READY, THE
+   * WARDEN, BUST or what they banked: wrong, with nothing thrown.
+   *
+   * Derived instead, from the thing each one is actually anchored to. The
+   * banner's own comment below already says it sits on the lower tunnel row, so
+   * that is what it reads now. On the shipped 28x31 board these evaluate to
+   * exactly 21 and (14, 15) — the numbers they replace — so this changes no
+   * pixel today and stays correct when the topology moves. */
+  var BANNER_ROW = M.TUNNEL_ROWS[M.TUNNEL_ROWS.length - 1];
+  var MARK_COL = Math.floor(COLS / 2), MARK_ROW = Math.floor(ROWS / 2);
+
   /* PLACEHOLDER PALETTE — see docs/02-palette.md (pending the swoobz.com brand
    * answer). Constraints held from §6.2: one saturated hue for the maze,
    * quantised ramps, NEVER pure #FFFFFF for text. Hues deliberately occupy
@@ -1241,7 +1256,7 @@
    * Deliberately quiet: it is a mark on the cabinet, not a message to read.
    * It is part of the static board, so it lives inside the cached paint. */
   function paintWatermark(x) {
-    var cx = MAZE_X + 14 * TILE, cy = MAZE_Y + 15 * TILE + 4;
+    var cx = MAZE_X + MARK_COL * TILE, cy = MAZE_Y + MARK_ROW * TILE + 4;
     x.save();
     x.font = '5px "Geist Mono", ui-monospace, monospace';
     x.textAlign = 'center';
@@ -2166,7 +2181,7 @@
    * a rounded, slightly translucent slab with a hairline rim now, not a hard
    * black box: on a lit board a hard black box is a hole punched in the floor. */
   function banner(lines, colour) {
-    var y = MAZE_Y + 21 * TILE + 4;
+    var y = MAZE_Y + BANNER_ROW * TILE + 4;
     var w = 92, h = lines.length * 10 + 6;
     ctx.save();
     ctx.textAlign = 'center';
@@ -2380,7 +2395,7 @@
        *  dot the Warden was under, what you banked) legitimately reaches the
        *  canvas. RG-C5 probes measure inside and outside it separately. */
       banner: function (lines) {
-        var y = MAZE_Y + 21 * TILE + 4, w = 92;
+        var y = MAZE_Y + BANNER_ROW * TILE + 4, w = 92;
         return { x0: VIEW_W / 2 - w / 2, x1: VIEW_W / 2 + w / 2,
                  y0: y - 9, y1: y - 9 + (lines || 2) * 10 + 6 };
       },
