@@ -9,28 +9,49 @@ This game: `swoobah-man/`
 
 ---
 
-## SESSIONS 2–3 (2026-08-06 → 08-11) — READ THIS BLOCK FIRST
+## SESSION 4 (2026-08-11 → 08-12) — READ THIS BLOCK FIRST, THEN `docs/PLAN-RUIN-REBUILD.md`
 
-Branch **`swoobah/mobile-p0-and-mote-discipline`**, 16 commits on top of baseline
-`1a66d66`. **Not merged to `main`** — `main` still holds only the baseline import. Merge or
-keep reviewing, Tim's call.
+Branch **`swoobah/mobile-p0-and-mote-discipline`**, 19 commits on baseline `1a66d66`.
+**Not merged to `main`.**
 
-**The build was entirely untracked when session 2 started** — a certified-exact money core
-with no version control. `1a66d66` is that verified pre-session state; every change since is
-a reviewable diff against it.
+### THE HEADLINE: the art direction changed. Read the plan before touching the board.
 
-### The one-line state
+Tim wants the game rebuilt to look like `C:\Users\Erstr\OneDrive\Bureaublad\characterpacman\map.jpg`
+— a sunlit desert sandstone ruin, tilted camera, thick walls, wide sand courts, an oasis,
+gold-and-jade scarab coins. **The full plan is `docs/PLAN-RUIN-REBUILD.md`. It is a PLAN ONLY;
+Tim has not said GO.** Do not start building the ruin until he answers the five questions at the
+end of that doc.
 
-Mobile is playable, the board is a premium-2D elevated slab board at ~+48% desktop size, the
-death is an authored four-beat sequence with a 5× pursuer, and **the cast is now authored pixel
-sprites** (`a25f363`) — the placeholder polygons are gone.
+**The one finding that governs everything:** the look he wants is a property of the **MAZE LAYOUT**,
+not the paint. Our board is a dense 868-tile lattice with one-tile walls and one-tile corridors;
+the reference is a sparse ruin with 2-tile walls and 3–5-tile courts. I proved this by generating
+the material (16 credits, on disk) and compositing it onto the real maze — it comes out looking like
+light tiles with dark grout. Same stone, same light, same coins. **No texture rescues the wrong
+floor plan.**
+
+### State of the tree
 
 ```
-node validate.mjs        57/57 ALL GREEN     (was 48; +9 for the cast, none removed/weakened)
-node rtp.mjs 2000000     EXACTLY 96.000000% at all 1621 rungs, 11/11 strategies
+node validate.mjs        59/59 ALL GREEN
+node rtp.mjs 2000000     96.000000% exact at every rung, BUT 1 red — see UNCOMMITTED below
 ```
 
-**Next job: `erratic` needs an animated idle, and the money should count up from zero.** See NEXT.
+**Committed and safe:**
+| commit | what |
+|---|---|
+| `a25f363` | the cast: authored pixel sprites replace the placeholder polygons (48 → 57 checks) |
+| `98f199f` | HANDOFF for session 3 |
+| `932a0df` | **the cornering stick — Tim's "gets stuck" report, real and severe** (57 → 59 checks) |
+
+**UNCOMMITTED, deliberately, in the working tree:**
+- **`js/math.js`** — `DEFAULT_PROFILE` switched `medium` → `low` (STEADY). Tim approved it. It gives
+  him the two things he asked for: the 33-dot walk to the gate now pays **1.39×** (he asked for
+  ~1.40×) and the median run doubles **34 → 66 dots**. `validate.mjs` 59/59 green on it.
+  **Held because `rtp.mjs` shows one red** — which is NOT a math fault, see LEARNINGS #14.
+- `output/sprites/cast-D-swoobz.mjs` — Tim's plush animals as pixel sprites. Designed, measured,
+  **UNWIRED**. See NEXT.
+- `output/ruin/*.png` — 4 generated 4K plates (16cr). Reusable, do not re-spend.
+- `docs/PLAN-RUIN-REBUILD.md` — the plan.
 
 ---
 
@@ -160,6 +181,60 @@ blanking the art blanks the expectation with it) **plus** an *absolute floor on 
 with measured headroom stated (`MIN_HUNTER_CELLS` 40/196 vs measured 68–100 = 1.7× headroom).
 Neither works alone.
 
+**13. A PERFECTLY-TIMED BOT CANNOT EXERCISE MISTIMED INPUT.** (`932a0df`) Tim reported "the
+character gets stuck sometimes". It was not sometimes: **584 of 1168 legal turns out of a wall stop
+were dead, 50.0%**, deterministically, and only when heading LEFT or UP. The cornering window was
+chosen from the *sign* of the offset instead of the *direction of travel*; `offCentre()` returns
+−4…+3, so "short of the centre" was only true for a +x/+y mover, and the single uncovered pixel
+(`offCentre === −4`) is exactly where a left/up mover parks against a wall.
+> **Why every gate missed it for months is the transferable part, and it is not the seed.** The
+> stall harness drives a BFS autopilot that re-issues its direction EVERY FRAME, so it always turns
+> while still short of the tile centre — inside the half that was never broken — and never rests
+> against a wall. Its maze-clear time is **3143 frames before the fix and 3143 after, bit-identical.**
+> An optimal bot cannot produce the input that breaks the game. When a gate drives itself, ask what
+> input shape it structurally cannot generate. Here the answer was "a human pressing a key late".
+Second lesson from the same fix: the old limit (`longest motionless 119f of 130f`) was **seed luck** —
+across 60 other seeds it breached on 43. And random input MASKS this class, because 1 key in 4 is the
+reversal, which always escapes. A bot that presses only directions that *look open* — what a human
+does — had a median stall of **3135 frames (52 seconds)**.
+
+**14. `rtp.mjs`'s Monte-Carlo half is a FLAKY GATE, and it is pre-existing.** Eleven strategies each
+judged against its **own** 95% CI fails at least once with probability `1 − 0.95¹¹ ≈ 43%` **by
+construction, on mathematically exact input.** Measured: 4 of 14 seeds go red on STEADY — and **5 of
+14 on the OLD STANDARD default**, so this predates any change made here. It only surfaced because the
+shipped seed `0x9e3779b9` happens to be lucky for STANDARD and unlucky for STEADY.
+- **`rtp.mjs` is SEEDED and deterministic** (`let seed = 0x9e3779b9`), despite this HANDOFF previously
+  calling it "unseeded". Re-running it does NOT give an independent sample — I wasted a round learning
+  that. To test noise you must vary the seed.
+- The analytic half is untouched and exact; it is labelled "the primary evidence" and it is.
+- **Tested fix (not applied, needs Tim):** family-wise correction, z 1.96 → 2.84. Passes 11/11 on both
+  profiles at full 2M, and still fails on 10 of 11 strategies against an injected +1% RTP bias — so it
+  removes false positives without losing power. **Do not just widen the bar; this is the principled
+  correction and it must be mutation-tested like any other gate.**
+
+**15. PITCH IS FREE; YAW IS WHAT COSTS THE CONTROLS.** I told Tim twice that tilting the board would
+break the d-pad, citing `docs/BOARD-DEPTH.md`'s rejection of "DEEP TILT". That doc is right but I
+conflated two things and gave bad advice:
+- **YAW** (rotating the grid ~45°, which the reference also has) breaks the control mapping and hides
+  corridors behind walls. Genuinely expensive.
+- **PITCH** (tilting the camera down) costs nothing — horizontal corridors stay horizontal, ← is still
+  left, ↑ is still up — **and pitch alone is what produces the visible wall top + front face, which is
+  the entire 3D read.**
+Proposed and measured: ground squash **0.68**, wall height **1.35 × tile**. Do not repeat my error of
+treating "3D" as one indivisible decision.
+
+**16. FIGURE/GROUND: the sand is the walkable space.** My first ruin composite darkened the floor hard
+to protect the gold, and inverted the board — corridors read as trenches and the light stone read as
+walkable. The money is saved by the **coin design** instead: the generated scarab is a bright gold ring
+around a dark centre, so it carries its own internal contrast and does not need a dark floor. That is
+what lets the corridors stay sand-coloured.
+
+**17. GEOMETRY STAYS PROCEDURAL — now proven a second way.** Learning #4 said AI cannot produce a
+grid-aligned maze. This session confirmed the corollary: generation supplies MATERIAL and it works
+beautifully (`output/ruin/pov-A.png` is exactly the target look), but painting that material onto the
+wrong floor plan does not buy the look. Slice → composite is the right pipeline; it just cannot fix
+topology.
+
 ---
 
 ### THE MATH — what every design idea collides with
@@ -195,7 +270,43 @@ climbs, costing time only** — is specced but not built.
 
 ---
 
-### NEXT — ranked
+### NEXT — ranked (SESSION 4 SET THIS; start here)
+
+> **Start every session by asking Tim which of the three open decisions below he wants to close.
+> Do not start the ruin rebuild without an explicit GO.**
+
+**0-A. THE RUIN REBUILD — blocked on Tim's GO.** `docs/PLAN-RUIN-REBUILD.md` is written, costed and
+gated (R1 layouts → R2 topology → R3 money re-measure → R4 pitched renderer → R5 cast re-tune →
+R6 device QA). Five questions sit at the end of that doc and he has answered none of them. The
+biggest is #2: **how far the layout goes** — a ruin that still reads as Pac-Man, or a genuinely
+sparse ruin with courts. Everything else follows from that. **Ask, don't assume.**
+
+**0-B. `js/math.js` IS UNCOMMITTED AND `rtp.mjs` IS RED.** Do not just commit it and do not just
+"fix" the gate. The state is: STEADY approved by Tim and working (59/59, gate rush 1.39×, median 66
+dots), one Monte-Carlo strategy outside its CI, and that red is the pre-existing flakiness in
+LEARNINGS #14. Three options, all legitimate, all Tim's: apply the tested family-wise correction /
+revert STEADY / ship with the red documented. **Whatever happens, do not leave this dangling a
+third session.**
+
+**0-C. CAST D IS DESIGNED, MEASURED AND UNWIRED.** `output/sprites/cast-D-swoobz.mjs` — Tim's own
+plush roster (white rabbit as the volt player, fox / grey tabby / panda / blue monster / lizard as
+the hunters), uniform reduced to a 2–3px cap + a 1px visor band, no logo. Beats the shipped cast C on
+5 of 6 measures (worst pair 0.45 vs 0.52, value spread 0.588 vs 0.472, player separation 0.104 vs
+0.064); loses slightly on mean IoU (0.346 vs 0.328) because six real animals are all "a body with
+things attached".
+**Two couplings must be solved to wire it, and both are in gates I wrote:**
+1. `validate.mjs` asserts the death seize paints **≥130 of 144 cells**. That encoded cast C's 92%-fill
+   solid block. **No animal with two separated ears can reach it** — the rabbit lights 84. Re-derive
+   the bound (it still has to catch a blanked player: `seize - rest === body` alone is self-satisfying
+   because both sides derive from the art) and mutation-test the new number.
+2. `PLAYER_SLOT`'s "only the aperture turns" trick works because cast C's body is exactly 4-fold
+   symmetric. **A rabbit is not** — on the `up` heading the slot lands in the ear gap.
+**If the ruin rebuild goes ahead, cast D must be re-tuned against sandstone in the SAME round** (it
+was valued against a mid-teal wall; on light stone the panda and the volt rabbit lose their edge).
+
+---
+
+### The older backlog, still valid
 
 **A. ~~The characters.~~ DONE (`a25f363`).** Tim chose **pixel grammar authored in code** — the
 same technique `drawAvatarPixels` already used for the death. The cast was picked by a three-way
@@ -273,6 +384,12 @@ The ones worth knowing:
 | `_qa-cast-parade.mjs [casts…]` | the six side by side at TRUE size, and at 4× nearest-neighbour for diagnosis only |
 | `_qa-cast-render.mjs [casts…]` | every cast on the real board at both shipped tile sizes |
 | `_qa-cast-live.mjs` | reads the RUNNING game's canvas back and reconstructs each sprite — proves the *engine* draws the cast, which the renderers above do not |
+| `_qa-mapref.mjs` | measures Tim's `map.jpg` against the board's three colour laws — this is what proved gold dies at 1.10:1 on bright sand |
+| `_qa-sandstone.mjs` | DERIVES a sandstone palette against those three laws instead of picking one by eye; prints pass/fail per law |
+| `_qa-povmeasure.mjs` | crops the ruin reference for geometric measurement (wall courses, corridor width in coin diameters) |
+| `_qa-stick*.mjs` | the cornering investigation — exhaustive fixed-point scan, press-timing sweep, reachability BFS, live-browser capture |
+| `_qa-rtp-seed.mjs` | `rtp.mjs` with a `SEED` env override. **The only way to tell a real RTP bias from an unlucky seed** — the shipped harness is deterministic |
+| `concept-board-sandstone.mjs` / `concept-board-ruin.mjs` / `concept-board-composite.mjs` | the three ruin concept renders, tracked, regenerable, zero credits |
 | `_qa-depth-audit.mjs` | band structure of our board vs the reference image |
 | `_qa-orch-diff.mjs` | rung-1 vs rung-400 pixel diff **with a same-rung control** |
 | `_qa-pursuer.mjs` | the 13 lock signals, per-frame, across four real deaths |
