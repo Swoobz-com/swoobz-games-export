@@ -9,21 +9,55 @@ This game: `swoobah-man/`
 
 ---
 
-## SESSION 7 (2026-08-13) — READ THIS BLOCK FIRST. THE CAMERA IS READABLE. THE BOARD IS SPEC-COMPLETE AND STILL NOT WIRED — IT NEEDS FIVE DECISIONS FROM TIM.
+## SESSION 7 (2026-08-13) — READ THIS BLOCK FIRST. THE BOARD IS WIRED AND THE CAMERA IS READABLE. THE GAME IS NOW THE 25x50 PAC BOARD.
 
-Branch `swoobah/mobile-p0-and-mote-discipline`. `node validate.mjs` → **60/60 ALL GREEN**.
-New gate `node _qa-xray.mjs <port>` → **5/5 ALL GREEN**.
+Branch `swoobah/mobile-p0-and-mote-discipline`, **three commits**: `fb06ecb` (readability +
+three lying gates), `82e6055` (the coin defects), `24a3898` (the board).
+
+`node validate.mjs` → **61/61 ALL GREEN**. `node _qa-xray.mjs <port>` → **5/5 ALL GREEN**.
 
 ### START HERE — your first ten minutes
 
 ```bash
 cd swoobah-man
-node validate.mjs                 # 60/60 ALL GREEN before you touch anything
+node validate.mjs                 # 61/61 ALL GREEN before you touch anything
 node serve.mjs 5231 &             # _qa-xray needs a server; _qa-povverify starts its OWN
 node _qa-xray.mjs 5231            # 5/5 — the never-occlude rule, measured in PIXELS
 node _qa-povverify.mjs 5233       # the camera, off the real canvas at a real phone
-node _qa-pacaudit.mjs 25 50       # the chosen board, re-derived from its LAYOUT
+node _qa-pacaudit.mjs 25 50       # the board, re-derived from its LAYOUT
+node rtp.mjs 2000000              # analytic exactly 0.960000 — see the alarm note below
 ```
+
+Then **open `index.html`** and look at it. The board is a real Pac-Man maze now.
+
+### THE BOARD IS IN — what changed, and Tim's five decisions as taken
+
+| | old | now |
+|---|---|---|
+| grid | 28 x 31 lattice | **25 x 50** generated island field |
+| collectibles | 308 | **509** |
+| open tiles | 328 | **526** |
+| spawn → GATE | 32 tiles | **57 tiles** |
+| tunnels | rows 9, 21 | rows **18, 33** |
+| autopilot clear | 3143 f (~52 s) | **5391 f (~89 s)** |
+
+Tim's answers, all taken: **GO with the recommended picks** · **`DEATH_RUN_F` 46** ·
+**dens spread down the long axis** · **`js/math.js` still not decided — do not raise it again
+unless he does.** The three technical picks that rode on the GO were ERRATIC radius 9,
+elroy rescaled x1.6526, and tunnel mouth 4 (a two-file change).
+
+`js/math.js` remains uncommitted and parked, deliberately, and is now the ONLY thing in the
+working tree that is not committed.
+
+### RTP: THE ONE ALARM, AND WHY IT IS NOT YOURS
+
+`node rtp.mjs 2000000` reports **1 FAILURE — random target U{1..200} = 0.96238 ±0.20pp**.
+It is PRE-EXISTING and this session did not move it: proven by `git stash`-ing the whole board
+change and re-running, which produced **0.96238 ±0.203pp — identical to the digit** on the old
+board. The analytic cross-check in the same run is **exactly 0.960000 at dots 1, 50, 100 and
+856**, and the analytic form is the authoritative one (survival is derived from an integer
+paytable). `rtp.mjs` is SEEDED, so it reproduces rather than resampling. Do not "fix" the
+math because of it; fix the alarm, or leave it and say so as this note does.
 
 ### WHAT LANDED — steps 1, 2 and 4 of session 6's NEXT list are DONE
 
@@ -87,38 +121,71 @@ that "put the Warden's spawn point off the board the day the camera landed". It 
 were SILENT-WRONG** (real output, wrong pixels). Worst was `_qa-orch-death.mjs:98`, whose
 window feeds the INDEPENDENT RG-C5 check and whose own positive control cannot catch it.
 
-### THE FIVE DECISIONS THAT BLOCK WIRING THE BOARD — every option is measured, none is picked
+### 38. TWO DEFECTS IN THE COIN CODE THIS SESSION SHIPPED, AND THE GATE THAT CAUGHT NEITHER
 
-Everything else for step 3 is ready: the board, and the `HUNTERS` + `NO_UP_TILES` that
-`gen-pac.mjs` does not produce, are authored and every coordinate independently verified
-against `makePac(25,50)` (all five dens open + distinct + degree ≥3; all six no-up tiles open,
-junctions, open above, and no arrival direction strands a hunter; all five patrol targets
-outside the grid). The spec is in the session log below. What is NOT decided:
+Both were in the never-occlude x-ray path, committed in `fb06ecb` and fixed in `82e6055`.
 
-| # | decision | options, measured |
-|---|---|---|
-| 1 | **ERRATIC flip radius** (`entities.js:65`) | keep 8 tiles (`>=64`) · **9** (`>=81`, matches old scatter frequency 17.31% → 16.14%) · 11 (`>=121`, preserves the diagonal fraction but overshoots behaviour by 5.4 pts) |
-| 2 | **elroy thresholds** (`tables.js:25-48`) | rescale x1.6396 (paste-ready 21-row table exists) · or leave, and the chaser's permanent-chase switch slides from 6.49% to 3.96% of the run at layer 1. **Silent either way.** |
-| 3 | **tunnel mouth** (`maze.js` `isTunnel`) | keep 5 (40% of a 25-wide board) · or 4 (restores the old 35.7%) — but 4 is a **two-file change**, `gen-pac.mjs:368-369` holds the same constant and a one-sided change creates bare full-speed tiles |
-| 4 | **`DEATH_RUN_F`** | keep 37 (`PURSUER_REACH` 185px passes with 1.27x slack but drops from 75% to 46% of board height — passes, means less) · or 46 (restores the meaning, costs **+149 ms on every death**; 47 fails loudly) |
-| 5 | **den placement** | spread down the long axis (rows 8/18/21/30/40) · or all-central on the monolith ring. **Measured as within noise of each other** — the wave table's opening 7 s of Patrol relocates every hunter before its den matters. This is an ART call, not a feel one. |
+**`ctx.ellipse()` JOINS SUBPATHS.** It extends the CURRENT subpath — like `arc()`, it draws a
+straight line from the current point to the ellipse's start vertex. The other two coin batches
+only `fill()`, and a degenerate connector encloses no area, so they have always got away with
+it. **The x-ray batch STROKES**, so every connector was painted: a dark wire through the centre
+of every x-rayed coin after the first, **19.7% of all the ink the coin layer put on the board**.
+The money runs read as beads on a cable. One `moveTo`.
 
-Also: the IP note at the top of `maze.js` says hunters ring "a solid central MONOLITH" and
-describes an "8x8 avenue lattice" with tunnels on "rows 9 and 21". **All three become false on
-the new board and must be reworded, not deleted** — it is an IP-distinctiveness record.
+**THE RING WAS STATE-BLIND, SO HALF THE BOARD WAS NOT IN THE LOCK SIGNAL.** At real phone size
+an x-rayed coin is 5.4 x 3.5 CSS px and the ring is 2.63 device px — **two thirds of the coin**
+— and it was `PAL.pit` whether the run was live or locked. An x-rayed LIVE coin measured
+**1.14:1** from the same coin DEAD against this repo's 3:1 floor, on 49% of the board. The
+field going grey is the largest signal this game has. The ring is now `cHi`.
 
-### STILL OPEN FROM BEFORE — unchanged, and one is now in its fifth session
+**AND THE FIRST GATE FOR IT PASSED THE DEFECT IT WAS WRITTEN FOR.** It counted pixels that
+MOVED between live and locked; the state-blind ring scored 0.78 against a 0.50 floor, because
+the fill underneath changes colour whatever the ring does. **Pixels moving was never the claim
+— the claim is that a player can SEE it, which is a COLOUR distance.** It now measures WCAG
+contrast, averaged over the coin's own INK (isolated by the coins-on/coins-off differential)
+rather than over a box, because the box is mostly the surface the coin sits on: the same coins
+measure 1.8:1 boxed and 2.4:1 on ink alone. Calibrated against the real defect (1.44:1 / 98%
+blind) versus the fix (2.36:1 / 13%), and bounded RELATIVE to the open-air control as well as
+absolutely, so it survives a change of palette, sample box or render scale.
 
-1. **GO on wiring 25x50?** Everything is ready and reversible; the five decisions above are the
-   only thing in the way.
+### 39. AN `async` CHECK IN `validate.mjs` PASSES UNCONDITIONALLY
+
+`ok()` calls its function and inspects the RETURN VALUE. It does not await. So an `async`
+check hands it a Promise — truthy, never throws — and prints `[object Promise]` as its
+evidence while asserting nothing. Written here while adding the LAYOUT pin, and caught by
+READING THE OUTPUT rather than the colour. **No check in `validate.mjs` may be async.**
+
+### 40. THE BOARD NEEDED A PIN, BECAUSE EVERY STRUCTURAL CHECK TOLERATES A HAND-EDIT
+
+`js/maze.js`'s LAYOUT is machine-transcribed from `makePac(25,50)`, and its comment says not to
+hand-edit a glyph. That instruction now has an enforcer: the new check compares all 50 rows to
+the generator's and names the row and column on a mismatch. Isolated properly — the first
+mutation tried (moving a wall) went red via the DEAD-END check, which is not evidence, so it
+was re-run with a structurally invisible one (`.` → `o`: same open tile, same collectible
+count, same degree, same connectivity). **`_qa-pacaudit` cannot cover this** — it audits the
+generator's output, not `maze.js`, so it stays green through any hand-edit.
+
+### STILL OPEN — ranked
+
+1. **THE PALETTE INVERSION, and it is now the top blocker.** `wallTop #f4d3ad` is lighter than
+   `sandLit #e4ac72`, so the board reads inside-out — blocks-with-dots rather than walls-around-
+   corridors. **Any wall-height judgement made on this palette is judging the paint**, and
+   height is the next art lever. Note the teal placeholder palette has the same shape: the wall
+   TOP is the brightest surface on the board (Y 0.158) against a corridor floor at Y 0.011,
+   which caps a gold coin on stone at ~2.75:1 whatever its alpha — **126 of 150 x-rayed coins
+   sit under the 3:1 structural floor against their own wall top.** That is this defect
+   expressing itself, not a separate one.
 2. **`walls.png` — re-drop it.** It appeared in `input/` at 12:03 on 13 Aug and was gone by 12:07.
-3. **WHICH PROFILE SHIPS.** `js/math.js` is STILL uncommitted, STILL parked — **fifth session.**
-   It is the only lever that answers Tim's own "play a little bit longer" (STEADY doubles the
-   median run 34 → 66 dots). It was deliberately NOT committed with this session's work.
+   It is almost certainly the masonry reference the art pass has been waiting on since session 5.
+3. **THEN ART** — Tim's stated order, and the board is now the shape it will ship in. Masonry,
+   the oasis, the gate colour. Wall height is a FREE choice again (see never-occlude), so the
+   template's 1.15 tiles is available the moment the art wants it.
 4. **The name.** Unanswered since session 1, still a ship gate.
-5. **The palette inversion is still a blocker for judging wall height.** `wallTop #f4d3ad` is
-   lighter than `sandLit #e4ac72`, so the board reads inside-out. Any height judgement made on
-   the current palette is judging the paint.
+5. **R5 the cast**, still deferred by Tim, and cheaper than it was — the tile is bigger.
+6. `docs/01-ip-clearance.md` unwritten; audio does not exist; no RGS anywhere in the export.
+
+**NOT open: `js/math.js`.** Tim was asked a fourth time this session and chose not to decide.
+It stays parked. **Do not raise it again unless he does.**
 
 ### CARRIED FORWARD — known, not hidden
 
@@ -137,27 +204,12 @@ the new board and must be reworded, not deleted** — it is an IP-distinctivenes
   called by nothing). Unchanged. **Decide.**
 - Deleting the floor checker entirely still leaves `validate.mjs` ALL GREEN.
 
-### THE AUTHORED `HUNTERS` + `NO_UP_TILES`, ready to paste into `js/maze.js`
+### THE AUTHORED `HUNTERS` + `NO_UP_TILES` — **now IN `js/maze.js`**, recorded here as the rationale
 
 Pinned to `makePac(25, 50)` at the default seed — **change the seed or the size and all eleven
-tiles are void.** That pin is not stated in `maze.js` today and should be written in beside them.
-Board facts it assumes, all re-verified here: `GATE (12,1)`, `SPAWN (12,48) dir=left`,
-`TUNNEL_ROWS [18,33]`, 526 open tiles, 505 dots, 0 dead ends.
-
-```js
-  var HUNTERS = [
-    { id: 'chaser',   den: { col: 12, row: 40 }, patrol: { col: 23, row: -3 }, releaseOrder: 0 },
-    { id: 'ambusher', den: { col: 12, row:  8 }, patrol: { col:  1, row: -3 }, releaseOrder: 1 },
-    { id: 'flanker',  den: { col: 10, row: 21 }, patrol: { col: 23, row: 52 }, releaseOrder: 2 },
-    { id: 'erratic',  den: { col: 14, row: 30 }, patrol: { col:  1, row: 52 }, releaseOrder: 3 },
-    { id: 'stalker',  den: { col: 13, row: 18 }, patrol: { col: 12, row: -3 }, releaseOrder: 4 },
-  ];
-  var NO_UP_TILES = [
-    { col:  8, row:  8 }, { col: 16, row:  8 },   // the gate approach
-    { col: 10, row: 26 }, { col: 14, row: 26 },   // the monolith's flank shafts
-    { col:  8, row: 40 }, { col: 16, row: 40 },   // leaving the spawn band
-  ];
-```
+tiles are void.** That pin IS now written into `maze.js` beside them. Board facts, all
+re-verified: `GATE (12,1)`, `SPAWN (12,48) dir=left`, `TUNNEL_ROWS [18,33]`, 526 open tiles,
+509 dots (505 at the old mouth 5), 0 dead ends.
 
 | hunter | den | deg | d→SPAWN | d→GATE | why |
 |---|---|---|---|---|---|
