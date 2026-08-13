@@ -71,6 +71,41 @@ const res = await page.evaluate((K) => {
   /* Pixels that differ between the two renders inside a box centred on a
    * LOGICAL point. The box is deliberately small — a coin's own footprint —
    * so a difference somewhere else in the row cannot be credited to it. */
+  /* MEAN COLOUR over the same box, and the WCAG contrast between two of them.
+   *
+   * A pixel COUNT cannot express "these two states look the same" — the first
+   * version of the lock check counted moved pixels and passed the very defect
+   * it was written for, because a state-blind ring still moves when the fill
+   * under it changes. What was actually wrong was a COLOUR distance, so that
+   * is what is measured. */
+  /* Averaged over the COIN'S OWN INK, not over a square box around it. The box
+   * is mostly the surface the coin sits on, and averaging that in pulled a
+   * measured 3.2:1 separation down to 1.8:1 — the surface is identical in both
+   * states, so every surface pixel included is a pixel of pure dilution.
+   * `onOff` is the coins-on/coins-off differential, so it marks exactly the
+   * pixels the coin layer is responsible for. */
+  const meanInk = (d, onA, onB, lx, ly, half) => {
+    const cx = Math.round(lx * K), cy = Math.round(ly * K), r = Math.round(half * K);
+    let R = 0, G2 = 0, B = 0, n = 0;
+    for (let y = cy - r; y <= cy + r; y++) {
+      if (y < 0 || y >= H) continue;
+      for (let x = cx - r; x <= cx + r; x++) {
+        if (x < 0 || x >= W) continue;
+        const i = (y * W + x) * 4;
+        if (onA[i] === onB[i] && onA[i + 1] === onB[i + 1] && onA[i + 2] === onB[i + 2]) continue;
+        R += d[i]; G2 += d[i + 1]; B += d[i + 2]; n++;
+      }
+    }
+    return n ? [R / n, G2 / n, B / n] : null;
+  };
+  const lum = (c) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  };
+  const contrast = (a, b) => {
+    const la = lum(a), lb = lum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  };
   const movedAt = (da, db, lx, ly, half) => {
     const cx = Math.round(lx * K), cy = Math.round(ly * K), r = Math.round(half * K);
     let n = 0;
@@ -123,6 +158,79 @@ const res = await page.evaluate((K) => {
    * between the two renders. Without it, a renderer that repainted the whole
    * board differently would pass every assertion above by accident. */
   const ctrl = coinMoved(bare.slice(0, 60));
+
+  /* ── 1b. THE LOCK SIGNAL MUST REACH THE X-RAYED HALF OF THE BOARD ────────
+   * When a run locks, every coin goes grey. That is the largest and least
+   * missable of the four lock signals — and 49% of the board is x-rayed, so if
+   * an x-rayed coin barely changes between live and dead, half the signal is
+   * missing and nothing was measuring it.
+   *
+   * It shipped broken for exactly that reason: the ring was `PAL.pit` in both
+   * states, and at real phone size the ring is two thirds of the coin, so an
+   * x-rayed live coin sat 1.14:1 from the same coin dead against a 3:1 floor
+   * while the open-air control managed 2.68:1.
+   *
+   * Measured here as a differential rather than a contrast ratio, to stay in
+   * this file's one method: render the board LIVE and LOCKED, and count the
+   * pixels that move at each coin. The x-rayed coins must move a comparable
+   * amount to the open-air ones — an absolute floor would be satisfiable by a
+   * coin that merely wobbled. */
+  const lockA = G.newGame();
+  const lockB = G.newGame();
+  /* runLocked() is `!!s.warden && deathElapsed(s) >= DEATH_LOCK_AT`, and
+   * `deathElapsed` is `DEATH_TOTAL_F - s.deathFrames` — the death clock counts
+   * DOWN. So a LARGE deathFrames means the death has barely started and the run
+   * is NOT locked; 0 means it is fully elapsed. The first attempt here set
+   * 100000 and locked nothing, which the open-air control caught immediately by
+   * also reading 0.0 — a check whose control moves with its subject is not
+   * measuring the subject.
+   *
+   * The Warden is parked on a tile that carries NO coin, so the one tile it
+   * repaints is never one of the sampled ones. */
+  const park = bare.length ? bare[0] : [1, 1];
+  lockB.warden = { col: park[0], row: park[1], x: park[0] * V.TILE + V.TILE / 2,
+                   y: park[1] * V.TILE + V.TILE / 2 };
+  lockB.deathFrames = 0;
+  const dl1 = shot(A, lockA), dl2 = shot(B, lockB);
+  const lockSep = (list) => list.map(([c, r]) => {
+    const cell = V.cell(c, r);
+    const a = meanInk(dl1, da, db, cell.cx, cell.cy, 1.2);
+    const b = meanInk(dl2, da, db, cell.cx, cell.cy, 1.2);
+    return { c, r,
+             n: movedAt(dl1, dl2, cell.cx, cell.cy, 1.2),
+             k: (a && b) ? contrast(a, b) : 0 };
+  });
+  const lockHid = lockSep(hidden), lockOpen = lockSep(openAir);
+
+  /* ── 1c. THE CONNECTOR WIRE ──────────────────────────────────────────────
+   * `ctx.ellipse()` extends the current subpath, so a batch of ellipses with no
+   * `moveTo` between them is ONE path with straight connectors. Filling hides
+   * that (a degenerate connector encloses no area); STROKING paints it. The
+   * x-ray branch strokes, and shipped a dark wire through the centre of every
+   * x-rayed coin after the first.
+   *
+   * Detected without naming a colour: mask every coin's own footprint, then
+   * count the pixels that the coin layer changed OUTSIDE every mask. Coins draw
+   * inside their own footprints; a wire between them does not. */
+  const mask = new Uint8Array(W * H);
+  for (const [c, r] of orbs) {
+    const cell = V.cell(c, r);
+    const cx = cell.cx * K, cy = cell.cy * K;
+    const rx = 1.35 * K, ry = 1.35 * K;              // generous: 1.35 logical px around the centre
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+      if (y < 0 || y >= H) continue;
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        if (x < 0 || x >= W) continue;
+        mask[y * W + x] = 1;
+      }
+    }
+  }
+  let inkIn = 0, inkOut = 0;
+  for (let i = 0; i < W * H; i++) {
+    const j = i * 4;
+    if (da[j] === db[j] && da[j + 1] === db[j + 1] && da[j + 2] === db[j + 2] && da[j + 3] === db[j + 3]) continue;
+    if (mask[i]) inkIn++; else inkOut++;
+  }
 
   // ── 2. THE CAST, in an east-west corridor with stone directly south ──────
   /* The promise being tested: a 1.75-tile sprite clears a 0.50-tile wall and
@@ -204,7 +312,7 @@ const res = await page.evaluate((K) => {
   return {
     size: [W, H], scale: K,
     counts: { orbs: orbs.length, hidden: hidden.length, openAir: openAir.length, eastWest: eastWest.length },
-    hid, open, ctrl, players, hunters,
+    hid, open, ctrl, players, hunters, lockHid, lockOpen, inkIn, inkOut,
     wallTiles: V.WALL, tile: T, rows: M.H, cols: M.W,
   };
 }, K);
@@ -235,6 +343,50 @@ check('EVERY coin behind stone reaches the screen',
 check('every coin in OPEN AIR reaches the screen (the sampler works)',
   dead(res.open).length === 0,
   `${res.open.length} open-air coins, all drawn · weakest ${worst(res.open)} px moved`);
+
+/* THE LOCK SIGNAL, AS A CONTRAST RATIO — not a pixel count.
+ *
+ * The first version of this check counted pixels that MOVED between live and
+ * locked and required the x-rayed coins to move at least half as much as the
+ * open-air ones. It passed the exact defect it was written for: restoring the
+ * state-blind `PAL.pit` ring still scored 0.78 against a 0.50 floor, because
+ * the fill underneath changes colour whatever the ring does. Pixels moving is
+ * not the claim. The claim is that a player can SEE the difference, and that
+ * is a colour distance.
+ *
+ * 2.0:1 is the floor: the defect measured 1.14:1 (median 1.15), the fix
+ * measures ~3.2:1, and the open-air control — the signal that has always
+ * worked — measures 2.68:1. Anything at or under the working control's own
+ * separation is not a signal. */
+const LOCK_FLOOR = 2.0;
+const LOCK_VS_CONTROL = 0.70;
+const med = (a) => { const s = a.map((x) => x.k).sort((p, q) => p - q); return s[s.length >> 1] || 0; };
+const hidSep = med(res.lockHid), openSep = med(res.lockOpen);
+const rel = hidSep / (openSep || 1);
+const blind = res.lockHid.filter((x) => x.k < LOCK_FLOOR).length;
+const blindPct = 100 * blind / (res.lockHid.length || 1);
+/* CALIBRATED AGAINST THE REAL DEFECT, not against a guess. Restoring the
+ * state-blind `PAL.pit` ring measures 1.44:1 median with 98% of x-rayed coins
+ * under the floor; the fix measures 2.36:1 with 13%. Both bounds sit in that
+ * gap with room on either side. The RELATIVE bound is the important one — the
+ * open-air coins are the lock signal that has always worked, they are measured
+ * in the same run with the same method, and comparing to them survives a
+ * change of palette, of sample box, or of render scale. */
+check('the LOCK SIGNAL reaches the x-rayed half of the board',
+  res.lockHid.length > 0 && hidSep >= LOCK_FLOOR && rel >= LOCK_VS_CONTROL && blindPct <= 25,
+  `x-rayed live-vs-locked separation ${hidSep.toFixed(2)}:1 (floor ${LOCK_FLOOR}:1) · ` +
+  `open-air control ${openSep.toFixed(2)}:1 · relative ${rel.toFixed(2)} (floor ${LOCK_VS_CONTROL}) · ` +
+  `${blind} of ${res.lockHid.length} (${blindPct.toFixed(0)}%, ceiling 25%) under the floor`);
+
+/* THE CONNECTOR WIRE. Coins draw inside their own footprints; a stroked batch
+ * with no moveTo draws a line between them. Anything the coin layer paints
+ * outside every coin's mask is that wire. The shipped defect measured 19.7% of
+ * all coin ink; 4% is a floor that tolerates antialiasing and nothing else. */
+const outPct = 100 * res.inkOut / (res.inkIn + res.inkOut || 1);
+check('the coin layer paints INSIDE the coins, and nowhere else',
+  outPct < 4,
+  `${res.inkOut} of ${res.inkIn + res.inkOut} device px of coin ink fall outside every coin footprint ` +
+  `— ${outPct.toFixed(1)}% (ceiling 4.0%)`);
 
 check('CONTROL: empty floor shows NO coin (the differential is caused by coins)',
   res.ctrl.every((x) => x.n === 0),

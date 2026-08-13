@@ -1576,13 +1576,43 @@
     if (xray) {
       x.beginPath();
       for (i = 0; i < list.length; i += 2) {
+        /* THE `moveTo` IS LOAD-BEARING AND ITS ABSENCE WAS A REAL DEFECT.
+         *
+         * `ellipse()` extends the CURRENT subpath — like `arc()`, it draws a
+         * straight line from the current point to the ellipse's start point
+         * (angle 0, the right vertex). The other two batches in this function
+         * only ever `fill()`, and a degenerate connector encloses no area, so
+         * they get away with it and always have. THIS batch STROKES, so every
+         * connector was painted: measured on the real canvas, a 2.63 device-px
+         * dark wire through the centre of every x-rayed coin after the first
+         * and across all 120 gaps between them — 19.7% of ALL the ink the coin
+         * layer put on the board. The east-west money runs read as beads
+         * threaded on a cable rather than as coins. */
+        x.moveTo(list[i] + rx, list[i + 1]);
         x.ellipse(list[i], list[i + 1], rx, ry, 0, 0, Math.PI * 2);
       }
       x.globalAlpha = 0.62;
       x.fillStyle = cFace;
       x.fill();
-      x.globalAlpha = 0.85;
-      x.strokeStyle = PAL.pit;
+      /* THE RING CARRIES THE STATE, BECAUSE IT IS MOST OF THE COIN.
+       *
+       * It was `PAL.pit` — the same dark ink whether the run was live or
+       * locked. At the real shipping size an x-rayed coin is 5.4 x 3.5 CSS px
+       * and this stroke is 2.63 device px, so the ring is TWO THIRDS of the
+       * blob and the state-carrying fill is 1.7 CSS px tall. Measured
+       * consequence: an x-rayed LIVE coin sat 1.14:1 from the same coin DEAD,
+       * against this repo's 3:1 floor, while the open-air control managed
+       * 2.68:1 — and 49% of the board is x-rayed. When the run locks, the whole
+       * field going grey is the largest lock signal this game has, and half of
+       * it was not participating.
+       *
+       * `cHi` is the coin's own highlight, which is already live/dead aware.
+       * Measured after both fixes: live-vs-dead 3.17:1 (clears the floor), the
+       * coin's legibility against the wall top it sits on rises 2.57 -> 3.26:1,
+       * and it stays 2.15:1 from an open-air coin so "behind stone" still
+       * reads. Full alpha rather than 0.85 because the connector fix above
+       * removed some borrowed darkness the old number was leaning on. */
+      x.strokeStyle = cHi;
       x.lineWidth = Math.max(0.5, rx * 0.22);
       x.stroke();
       x.globalAlpha = 1;
