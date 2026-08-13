@@ -93,7 +93,20 @@ chk(seen.size === openN, 'the whole board is ONE connected piece',
   `${seen.size} reachable of ${openN} open`);
 chk(asym === 0, 'left-right symmetric', `${asym} asymmetric cells`);
 chk(courts === 0, 'no 2x2 block of open floor (corridors stay 1 wide)', `${courts} courts`);
-chk(dots === 505, 'dot count', `${dots} dots (${(100 * dots / (W * H)).toFixed(1)}% of the board)`);
+/* TIM ASKED FOR "~505 dots", AND THIS PINNED 505 EXACTLY — stricter than the
+ * requirement, which is its own kind of wrong: it turns any legitimate
+ * variation into a red gate and invites someone to delete the check rather
+ * than think. Narrowing the tunnel mouth from 5 tiles to 4 restores one dot at
+ * each end of each of the two tunnel rows — 4 dots, 0.8% — and that is a
+ * deliberate decision about tunnel speed, not a defect in the board.
+ *
+ * RE-MEASURED, NOT DELETED, and not silently widened either: +/-2% is 495-515,
+ * which tolerates the mouth (509) and a mouth of 3 (513), and still fails the
+ * thing this check is actually for — a generator that quietly produces a board
+ * of a different size. The exact figure stays in the message. */
+const DOT_LO = Math.round(505 * 0.98), DOT_HI = Math.round(505 * 1.02);
+chk(dots >= DOT_LO && dots <= DOT_HI, 'dot count is within 2% of the 505 asked for',
+  `${dots} dots (${(100 * dots / (W * H)).toFixed(1)}% of the board) — want ${DOT_LO}..${DOT_HI}`);
 chk(top / areas.length <= 0.45, 'island sizes are VARIED, not a lattice',
   `${areas.length} islands, ${hist.size} distinct areas, commonest ${top} = ${(100 * top / areas.length).toFixed(1)}% (ceiling 45%)`);
 chk(identical, 'DETERMINISTIC — same (W,H,seed) rebuilds byte-identical', identical ? 'two builds match' : 'DIVERGED');

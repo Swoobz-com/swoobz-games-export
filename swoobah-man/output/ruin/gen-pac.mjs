@@ -362,11 +362,29 @@ export function makePac(W, H, opts = {}) {
 
   /* dots on every open tile — corridors are 1 wide, so the thickness<=3 cut
    * from the ruin build catches all of them; the tunnel MOUTHS stay bare, as
-   * the shipped board does */
+   * the shipped board does.
+   *
+   * MOUTH IS EXPORTED AND MUST MATCH `isTunnel()` IN js/maze.js, WHICH IS THE
+   * OTHER HALF OF THE SAME CONSTANT. This decides which tiles carry no dot;
+   * `isTunnel()` decides which tiles run at tunnel SPEED. They were both a bare
+   * literal 5 written twice in two files, which agreed by luck rather than by
+   * construction. Move one without the other and you get either ground where a
+   * hunter is slow but there is nothing to collect, or dots that are eaten at
+   * tunnel speed. Measured on the 25x50 board: a one-sided change to 4 leaves 4
+   * such tiles, to 3 leaves 8, and widening to 6 puts 4 dots inside the mouth.
+   *
+   * 4 rather than 5 because 5 is 10 of 25 columns — 40% of the width of this
+   * narrower board, against 35.7% on the 28-wide one it inherited the number
+   * from. NOTE, because the two available measures disagree and the reader
+   * deserves both: as a share of WALKABLE tiles the mouth is 6.10% of the old
+   * board and only 3.80% of this taller one at mouth 5, so by that measure the
+   * tunnel was already less generous here before this change and 4 makes it
+   * less again (3.0%). The width fraction is what was chosen. */
+  const MOUTH = 4;
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (g[r][c] === ' ') g[r][c] = '.';
   for (const r of TUNNEL_ROWS) {
-    for (let c = 0; c < 5; c++) if (g[r][c] === '.') g[r][c] = ' ';
-    for (let c = W - 5; c < W; c++) if (g[r][c] === '.') g[r][c] = ' ';
+    for (let c = 0; c < MOUTH; c++) if (g[r][c] === '.') g[r][c] = ' ';
+    for (let c = W - MOUTH; c < W; c++) if (g[r][c] === '.') g[r][c] = ' ';
   }
   g[GATE.row][GATE.col] = ' ';
   for (const [c, r] of [[1, 2], [W - 2, 2], [1, H - 3], [W - 2, H - 3]]) {

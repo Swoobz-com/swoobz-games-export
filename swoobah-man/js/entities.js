@@ -62,7 +62,19 @@
         return { col: 2 * pivot.col - chaser.col, row: 2 * pivot.row - chaser.row };
       }
       case 'erratic': {
-        var far = dist2({ col: hunter.col, row: hunter.row }, player) >= 64; // >= 8 tiles
+        /* 81 = 9 tiles, re-tuned for the 25x50 board. It was 64 (8 tiles), an
+         * ABSOLUTE distance fitted to a 28x31 board whose diagonal is 41.77
+         * tiles; this board's is 55.90. Three answers were measured and they
+         * disagree, so the one chosen is named rather than implied:
+         *   • keep 8 tiles          — scatter frequency falls 17.31% -> 12.81%
+         *     of all (hunter, player) open-tile pairs. The erratic gets
+         *     meaningfully more aggressive purely because the board grew.
+         *   • 11 tiles (dist2 121)  — preserves the fraction of the DIAGONAL,
+         *     and overshoots the behaviour: 22.69%, 5.4 points too scattery.
+         *   • 9 tiles (dist2 81)    — 16.14%, the closest match to what the
+         *     erratic actually DID on the shipped board. Chosen.
+         * The behaviour is the thing being preserved, not the geometry. */
+        var far = dist2({ col: hunter.col, row: hunter.row }, player) >= 81; // >= 9 tiles
         return far ? { col: player.col, row: player.row } : hunter.patrol;
       }
       case 'stalker':

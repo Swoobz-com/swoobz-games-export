@@ -835,10 +835,28 @@
   var DEATH_SEIZE_F      = 3;
   var DEATH_POSES        = 11;     // §7.3: "11 sprite frames × 8 game frames"
   var DEATH_POSE_F       = 8;      //        11 × 8 = 88 = DEATH_ANIM_FRAMES exactly
-  /* BEAT 3. 37 frames = 610 ms at 60.60606 Hz. This is the ONE number that sets
+  /* BEAT 3. 46 frames = 759 ms at 60.60606 Hz. This is the ONE number that sets
    * the pursuer's reach, and it is a frame count rather than a distance
-   * precisely so the beat cannot get longer or shorter with where you died. */
-  var DEATH_RUN_F        = 37;
+   * precisely so the beat cannot get longer or shorter with where you died.
+   *
+   * WAS 37 (610 ms), AND 37 STILL PASSED — that is exactly why this moved.
+   * `PURSUER_REACH` is `DEATH_RUN_F * PURSUER_PX_PER_F`, and the gate proves it
+   * fits from EVERY open tile. On the old 224x248 board 185 px was 98.92% of
+   * the tightest ray available (187.02 px at tile 12,13) and 74.60% of the
+   * board's height: the bolt visibly came from the far edge. On the 200x400
+   * board the tightest ray is 234.67 px, so 185 px passes with 1.27x slack —
+   * and covers 46.25% of the height. A constant that still passes while meaning
+   * something different is the most expensive kind of silence, and it is the
+   * risk this whole board change is full of.
+   *
+   * 46 restores it: 230 px is 98.01% of the tightest ray, the same reading as
+   * before. 47 (235 px) FAILS LOUDLY — the gate names the tile and the
+   * shortfall — so 46 is the ceiling, not a preference.
+   *
+   * THE COST IS REAL AND IS NOT HIDDEN: this is a duration, so every death now
+   * takes 149 ms longer to resolve (`DEATH_TOTAL_F` 186 -> 195). It is a fixed
+   * frame count, identical at 1.01x and at 400x, so RG-C5 is untouched. */
+  var DEATH_RUN_F        = 46;
   /* The dying window grows by exactly the run, and by nothing else: the reveal,
    * the seize, the winding and the 52 frames of rest are all untouched, so
    * every beat that existed before this change still occupies the same number

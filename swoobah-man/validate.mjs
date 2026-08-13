@@ -5,6 +5,13 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+/* STATIC, not a dynamic import inside a check. `ok()` calls its function and
+ * inspects the RETURN VALUE — it does not await — so an `async` check hands it
+ * a Promise, which is truthy, never throws, and prints "[object Promise]" as
+ * its evidence. It passes unconditionally no matter what it asserts. That was
+ * written here and caught by reading the output rather than the colour; the
+ * rule is simply that no check in this file may be async. */
+import { makePac } from './output/ruin/gen-pac.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const load = (f) => {
@@ -68,10 +75,43 @@ ok('§7.2 layer 17/19/20/21 have no Fragile state', () => {
 })
 
 console.log('\nmaze.js')
-ok('loads + self-validates (28x31, connectivity, dead ends, spawns)', () => {
+/* The title used to read "(28x31, ...)" — a board size baked into a check NAME,
+ * which then printed "28x31" over a 25x50 board and was believed. The size is
+ * reported from the maze itself in the message below; a literal in a title is
+ * documentation that nothing verifies. */
+ok('loads + self-validates (dimensions, connectivity, dead ends, spawns)', () => {
   load('maze.js')
   const s = globalThis.SwoobahMaze.stats
   return `${s.open} open tiles · ${s.orbs} collectibles · ${s.tunnels} tunnels`
+})
+
+ok('the LAYOUT is still exactly what the generator produces', () => {
+  /* THE PIN. `js/maze.js`'s LAYOUT is machine-transcribed from
+   * `makePac(25, 50)` at the default seed, and its own comment says not to
+   * hand-edit a glyph of it. That instruction needs an enforcer: 50 rows of 25
+   * characters is precisely the kind of block where a one-character "tidy-up"
+   * survives every structural check — connectivity, degree, symmetry and the
+   * dot count all tolerate moving a single wall — and then the board no longer
+   * matches the audit (`_qa-pacaudit.mjs`) that certified it, nor the eleven
+   * hand-authored den and no-up coordinates that are pinned to this exact
+   * output.
+   *
+   * Compared row by row so a failure names the row and the column rather than
+   * saying "they differ". */
+  const M2 = globalThis.SwoobahMaze
+  const gen = makePac(M2.W, M2.H)
+  if (gen.LAYOUT.length !== M2.LAYOUT.length) {
+    throw new Error(`maze.js has ${M2.LAYOUT.length} rows, the generator makes ${gen.LAYOUT.length}`)
+  }
+  for (let r = 0; r < gen.LAYOUT.length; r++) {
+    if (gen.LAYOUT[r] === M2.LAYOUT[r]) continue
+    let c = 0
+    while (c < gen.LAYOUT[r].length && gen.LAYOUT[r][c] === M2.LAYOUT[r][c]) c++
+    throw new Error(`row ${r} differs from the generator at col ${c}: maze.js has ` +
+      `'${M2.LAYOUT[r][c]}', makePac(${M2.W},${M2.H}) makes '${gen.LAYOUT[r][c]}' — ` +
+      'the board was hand-edited, or the generator changed under it')
+  }
+  return `${gen.LAYOUT.length} rows byte-identical to makePac(${M2.W}, ${M2.H}) at the default seed`
 })
 ok('§5.6 at least 2 tunnels', () => {
   const n = globalThis.SwoobahMaze.TUNNEL_ROWS.length
@@ -129,7 +169,7 @@ ok('§7.1 FLANKER reflects the chaser through a 2-ahead pivot', () => {
   if (t.col !== 20 || t.row !== 10) throw new Error(`got (${t.col},${t.row})`)
   return '(20,10)'
 })
-ok('§7.1 ERRATIC flips at distance 8, and the 8 is PINNED', () => {
+ok('§7.1 ERRATIC flips at distance 9, and the 9 is PINNED', () => {
   /* THIS CHECK USED TO PIN NOTHING, and the name said otherwise.
    *
    * It sampled exactly two points: a hunter 19 tiles away diagonally (dist2
@@ -161,16 +201,16 @@ ok('§7.1 ERRATIC flips at distance 8, and the 8 is PINNED', () => {
     }
   }
   if (maxScatter >= minChase) throw new Error(`the flip is not monotonic — scatters at dist2 ${maxScatter} but chases at ${minChase}`)
-  if (minChase !== 64) {
+  if (minChase !== 81) {
     /* The sweep reaches dist2 288 (12,12). A radius beyond that never chases
      * inside it, and `Infinity tiles` is a confusing thing to read at 2am. */
     const where = Number.isFinite(minChase)
       ? `dist2 ${minChase} (${Math.sqrt(minChase).toFixed(2)} tiles)`
       : 'no distance at all within the swept 12x12 offsets (radius is over 16.97 tiles)'
-    throw new Error(`ERRATIC flips at ${where}, not the 64 (8 tiles) this check is named for — ` +
+    throw new Error(`ERRATIC flips at ${where}, not the 81 (9 tiles) this check is named for — ` +
                     'if the radius was re-tuned for a new board, re-measure this number, do not delete it')
   }
-  return `chases from dist2 ${minChase} (8.00 tiles), scatters up to ${maxScatter} — swept 169 offsets`
+  return `chases from dist2 ${minChase} (9.00 tiles), scatters up to ${maxScatter} — swept 169 offsets`
 })
 ok('§7.1 targets are NOT clamped to the maze', () => {
   const M = globalThis.SwoobahMaze

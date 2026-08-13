@@ -20,32 +20,51 @@
 
   // ── §7.2 speed table ─────────────────────────────────────────────────────
   // All values are PERCENT of BASE_PX_PER_FRAME. px/frame = pct * 1.25.
-  // elroy1At / elroy2At are ORB-REMAINING thresholds, not speeds.
+  /* elroy1At / elroy2At are ORB-REMAINING thresholds, not speeds — and they are
+   * ABSOLUTE COUNTS, so they are the one column in this table that does not
+   * survive a change of board size on its own.
+   *
+   * RESCALED x 1.6526 (509 collectibles on the 25x50 board over 308 on the old
+   * 28x31 one) so each threshold fires at the same FRACTION of the run it
+   * always did. NB the fraction is what is preserved, not the count: at layer 1
+   * the chaser has always switched to permanent chase with 6.49% of the board
+   * left, and it still does. Left unrescaled it would have fired at 3.96%,
+   * sliding the whole elroy mechanic later into every run — and NOTHING in the
+   * gate would have said so, which is why it is called out here.
+   *
+   * The old figures were 20/10 at layer 1 rising to 120/60 at layer 19+. None
+   * of them ever exceeded the board's own orb count on either board, so plain
+   * proportional rescaling is valid for every row — there is no threshold that
+   * fires immediately or never and needs special handling.
+   *
+   * Only the CHASER reads these (game.js), and `entities.js` makes an elroy
+   * chaser ignore Patrol entirely: this is a permanent-chase switch, not just a
+   * speed bump, which is why its timing is worth this much comment. */
   var SPEED_ROWS = [
-    { layer:  1, player: 80, eating: 71, hunter: 75, tunnel: 40, elroy1At:  20, elroy1:  80, elroy2At: 10, elroy2:  85, fPlayer: 90, fHunter: 50, fragileSec: 6, pulses: 5 },
-    { layer:  2, player: 90, eating: 79, hunter: 85, tunnel: 45, elroy1At:  30, elroy1:  90, elroy2At: 15, elroy2:  95, fPlayer: 95, fHunter: 55, fragileSec: 5, pulses: 5 },
-    { layer:  3, player: 90, eating: 79, hunter: 85, tunnel: 45, elroy1At:  40, elroy1:  90, elroy2At: 20, elroy2:  95, fPlayer: 95, fHunter: 55, fragileSec: 4, pulses: 5 },
-    { layer:  4, player: 90, eating: 79, hunter: 85, tunnel: 45, elroy1At:  40, elroy1:  90, elroy2At: 20, elroy2:  95, fPlayer: 95, fHunter: 55, fragileSec: 3, pulses: 5 },
-    { layer:  5, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  40, elroy1: 100, elroy2At: 20, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 2, pulses: 5 },
-    { layer:  6, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  50, elroy1: 100, elroy2At: 25, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 5, pulses: 5 },
-    { layer:  7, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  50, elroy1: 100, elroy2At: 25, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 2, pulses: 5 },
-    { layer:  8, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  50, elroy1: 100, elroy2At: 25, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 2, pulses: 5 },
-    { layer:  9, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  60, elroy1: 100, elroy2At: 30, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
-    { layer: 10, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  60, elroy1: 100, elroy2At: 30, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 5, pulses: 5 },
-    { layer: 11, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  60, elroy1: 100, elroy2At: 30, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 2, pulses: 5 },
-    { layer: 12, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  80, elroy1: 100, elroy2At: 40, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
-    { layer: 13, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  80, elroy1: 100, elroy2At: 40, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
-    { layer: 14, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  80, elroy1: 100, elroy2At: 40, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 3, pulses: 5 },
-    { layer: 15, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 100, elroy1: 100, elroy2At: 50, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
-    { layer: 16, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 100, elroy1: 100, elroy2At: 50, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
-    { layer: 17, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 100, elroy1: 100, elroy2At: 50, elroy2: 105, fPlayer:  0, fHunter:  0, fragileSec: 0, pulses: 0 },
-    { layer: 18, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 100, elroy1: 100, elroy2At: 50, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
-    { layer: 19, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 120, elroy1: 100, elroy2At: 60, elroy2: 105, fPlayer:  0, fHunter:  0, fragileSec: 0, pulses: 0 },
-    { layer: 20, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 120, elroy1: 100, elroy2At: 60, elroy2: 105, fPlayer:  0, fHunter:  0, fragileSec: 0, pulses: 0 },
+    { layer:  1, player: 80, eating: 71, hunter: 75, tunnel: 40, elroy1At:  33, elroy1:  80, elroy2At: 17, elroy2:  85, fPlayer: 90, fHunter: 50, fragileSec: 6, pulses: 5 },
+    { layer:  2, player: 90, eating: 79, hunter: 85, tunnel: 45, elroy1At:  50, elroy1:  90, elroy2At: 25, elroy2:  95, fPlayer: 95, fHunter: 55, fragileSec: 5, pulses: 5 },
+    { layer:  3, player: 90, eating: 79, hunter: 85, tunnel: 45, elroy1At:  66, elroy1:  90, elroy2At: 33, elroy2:  95, fPlayer: 95, fHunter: 55, fragileSec: 4, pulses: 5 },
+    { layer:  4, player: 90, eating: 79, hunter: 85, tunnel: 45, elroy1At:  66, elroy1:  90, elroy2At: 33, elroy2:  95, fPlayer: 95, fHunter: 55, fragileSec: 3, pulses: 5 },
+    { layer:  5, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  66, elroy1: 100, elroy2At: 33, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 2, pulses: 5 },
+    { layer:  6, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  83, elroy1: 100, elroy2At: 41, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 5, pulses: 5 },
+    { layer:  7, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  83, elroy1: 100, elroy2At: 41, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 2, pulses: 5 },
+    { layer:  8, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  83, elroy1: 100, elroy2At: 41, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 2, pulses: 5 },
+    { layer:  9, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  99, elroy1: 100, elroy2At: 50, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
+    { layer: 10, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  99, elroy1: 100, elroy2At: 50, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 5, pulses: 5 },
+    { layer: 11, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At:  99, elroy1: 100, elroy2At: 50, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 2, pulses: 5 },
+    { layer: 12, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 132, elroy1: 100, elroy2At: 66, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
+    { layer: 13, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 132, elroy1: 100, elroy2At: 66, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
+    { layer: 14, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 132, elroy1: 100, elroy2At: 66, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 3, pulses: 5 },
+    { layer: 15, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 165, elroy1: 100, elroy2At: 83, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
+    { layer: 16, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 165, elroy1: 100, elroy2At: 83, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
+    { layer: 17, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 165, elroy1: 100, elroy2At: 83, elroy2: 105, fPlayer:  0, fHunter:  0, fragileSec: 0, pulses: 0 },
+    { layer: 18, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 165, elroy1: 100, elroy2At: 83, elroy2: 105, fPlayer:100, fHunter: 60, fragileSec: 1, pulses: 3 },
+    { layer: 19, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 198, elroy1: 100, elroy2At: 99, elroy2: 105, fPlayer:  0, fHunter:  0, fragileSec: 0, pulses: 0 },
+    { layer: 20, player:100, eating: 87, hunter: 95, tunnel: 50, elroy1At: 198, elroy1: 100, elroy2At: 99, elroy2: 105, fPlayer:  0, fHunter:  0, fragileSec: 0, pulses: 0 },
     // 21+ — the player SLOWS to 90% and never speeds up again. From here the
     // hunters are permanently faster in a straight line and only cornering
     // keeps you alive. This is the whole late-game.
-    { layer: 21, player: 90, eating: 79, hunter: 95, tunnel: 50, elroy1At: 120, elroy1: 100, elroy2At: 60, elroy2: 105, fPlayer:  0, fHunter:  0, fragileSec: 0, pulses: 0 },
+    { layer: 21, player: 90, eating: 79, hunter: 95, tunnel: 50, elroy1At: 198, elroy1: 100, elroy2At: 99, elroy2: 105, fPlayer:  0, fHunter:  0, fragileSec: 0, pulses: 0 },
   ];
 
   /** Speed row for a layer (clamped to the 21+ row). */
