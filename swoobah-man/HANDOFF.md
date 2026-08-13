@@ -9,7 +9,452 @@ This game: `swoobah-man/`
 
 ---
 
-## SESSION 5 (2026-08-12) — READ THIS BLOCK FIRST. THE RUIN REBUILD IS GO AND UNDER WAY.
+## SESSION 7 (2026-08-13) — READ THIS BLOCK FIRST. THE CAMERA IS READABLE. THE BOARD IS SPEC-COMPLETE AND STILL NOT WIRED — IT NEEDS FIVE DECISIONS FROM TIM.
+
+Branch `swoobah/mobile-p0-and-mote-discipline`. `node validate.mjs` → **60/60 ALL GREEN**.
+New gate `node _qa-xray.mjs <port>` → **5/5 ALL GREEN**.
+
+### START HERE — your first ten minutes
+
+```bash
+cd swoobah-man
+node validate.mjs                 # 60/60 ALL GREEN before you touch anything
+node serve.mjs 5231 &             # _qa-xray needs a server; _qa-povverify starts its OWN
+node _qa-xray.mjs 5231            # 5/5 — the never-occlude rule, measured in PIXELS
+node _qa-povverify.mjs 5233       # the camera, off the real canvas at a real phone
+node _qa-pacaudit.mjs 25 50       # the chosen board, re-derived from its LAYOUT
+```
+
+### WHAT LANDED — steps 1, 2 and 4 of session 6's NEXT list are DONE
+
+**1. `POV_WALL` is 0.50 tile.** Written as `POV_WALL_TILES * TILE`, because it is a height in
+TILES and the px number stops meaning the same thing when TILE moves. Was a bare 14 (1.75
+tiles) — the value that hid 59.6% of the board.
+
+**2. THE NEVER-OCCLUDE RULE IS IN THE REAL RENDERER.** `render()` is now three passes — all
+stone far-to-near, then all coins, then all cast — so stone still occludes stone and ground
+(that is where the depth comes from) but the money and the cast always reach the screen. A
+coin behind stone is x-rayed: dimmed fill + dark ring, and deliberately NO seat and NO slash
+(a coin seen through a block is not touching visible ground and catches no light).
+
+**LOWERING THE WALL WAS NOT THE FIX, AND THE RENDER PROVES IT.** At 0.50 tile a wall still
+hides exactly `0.50 / POV_SQUASH` = 1.0 row, and an east-west corridor is exactly 1 row — so
+after step 1 alone every visible dot run was still vertical. Step 2 is what made the board
+readable. Look at `output/ruin/POV-GAME.png` before and after if you doubt it.
+
+**4. THE SPRITE-CLEARANCE PROMISE IS MEASURED, and it was true for the wrong reason.** The
+player keeps **100%** of its silhouette in an east-west corridor with stone directly south, at
+every depth that has a control tile; hunters 83–120%. But the cast was ALREADY clear at a
+0.50-tile wall *in the old one-pass order too* — a 1.75-tile sprite over a 0.50-tile wall
+barely loses its feet. **The never-occlude rule was needed by the DOTS, not by the cast**, at
+this height. It starts mattering for the cast as the wall grows back toward the template's 1.15.
+
+### THE GATE WAS LYING, IN THREE SEPARATE WAYS. ALL THREE ARE FIXED AND MUTATION-PROVEN.
+
+**33. A RECORDING STUB CANNOT SEE PAINT ORDER, SO IT CANNOT GATE AN OCCLUSION RULE.**
+`validate.mjs` renders through a stub that tallies canvas calls. Revert `render()` to its old
+single pass — which puts the stone back over every coin and undoes the whole change — and the
+suite stays **ALL GREEN**. That was run; it is a measurement, not a worry. "The object exists"
+is not verification, the PIXEL is. Hence `_qa-xray.mjs`: an **A/B pixel differential** (the
+board vs the same board with every coin removed; the sprite present vs absent), which catches
+the one-pass mutation and fails ALONE, with both controls still green.
+
+**34. TWO CHECKS NAMED A CONSTANT IN THEIR TITLE AND PINNED NOTHING.**
+- `§7.1 ERRATIC flips at distance 8` sampled dist2 722 and dist2 1. Every threshold from 2 to
+  721 passes. Verified: `>= 4`, `>= 121` and `>= 400` each left the suite 60/60. It now SWEEPS
+  169 offsets and derives the real flip radius, so the number cannot move silently.
+- `§7.1 targets are NOT clamped` passed on `outside > 0` and printed *"3/5 patrol targets sit
+  outside the grid, **as intended**"* over two that were wrong. It now requires ALL five and
+  names the offenders. This one is live ammunition: patrol row 33 is outside a 31-row board and
+  **inside** a 50-row one, so the old literals copied across would break two hunters silently.
+
+**35. THE WHOLE SUITE IS BLIND TO THE TOPOLOGY CHANGE.** Substituting a real `makePac(25,50)`
+board into `maze.js` — different size, different everything, with *arbitrary* dens and no-up
+tiles — measures **60 PASS / 0 FAIL**. Not one check fires. Fifteen re-derive and survive;
+none of them is protecting the change. **Harden before wiring, not after.** Two are fixed
+above; the elroy thresholds, `PURSUER_REACH`'s meaning and the tunnel mouth are still unpinned.
+
+**36. THE ORB COUNT IN THIS DOCUMENT WAS WRONG, IN TWO PLACES.** §6 and an earlier block both
+say the board is **244** dots. It is **308** (`validate.mjs`: "328 open tiles · 308
+collectibles"). 244 is arcade Pac-Man's number and it propagated. The real ratio to the new
+board is 505/308 = **1.6396**, not 505/244. Every rescale below uses 308.
+
+**37. AN INSTRUMENT INHERITED THE EXACT BUG IT WAS WATCHING FOR.** `_qa-pursuer.mjs:227`
+tested the Warden's board-space spawn `y` against `V.BOARD_H` — the camera's *projected* depth
+(124) rather than `BOARD_PX_H` (248) — the same conflation `game.js` names by name as the bug
+that "put the Warden's spawn point off the board the day the camera landed". It reported
+`on-board: NO` for roughly half of all spawns. Eight probes were audited; **10 of 12 sites
+were SILENT-WRONG** (real output, wrong pixels). Worst was `_qa-orch-death.mjs:98`, whose
+window feeds the INDEPENDENT RG-C5 check and whose own positive control cannot catch it.
+
+### THE FIVE DECISIONS THAT BLOCK WIRING THE BOARD — every option is measured, none is picked
+
+Everything else for step 3 is ready: the board, and the `HUNTERS` + `NO_UP_TILES` that
+`gen-pac.mjs` does not produce, are authored and every coordinate independently verified
+against `makePac(25,50)` (all five dens open + distinct + degree ≥3; all six no-up tiles open,
+junctions, open above, and no arrival direction strands a hunter; all five patrol targets
+outside the grid). The spec is in the session log below. What is NOT decided:
+
+| # | decision | options, measured |
+|---|---|---|
+| 1 | **ERRATIC flip radius** (`entities.js:65`) | keep 8 tiles (`>=64`) · **9** (`>=81`, matches old scatter frequency 17.31% → 16.14%) · 11 (`>=121`, preserves the diagonal fraction but overshoots behaviour by 5.4 pts) |
+| 2 | **elroy thresholds** (`tables.js:25-48`) | rescale x1.6396 (paste-ready 21-row table exists) · or leave, and the chaser's permanent-chase switch slides from 6.49% to 3.96% of the run at layer 1. **Silent either way.** |
+| 3 | **tunnel mouth** (`maze.js` `isTunnel`) | keep 5 (40% of a 25-wide board) · or 4 (restores the old 35.7%) — but 4 is a **two-file change**, `gen-pac.mjs:368-369` holds the same constant and a one-sided change creates bare full-speed tiles |
+| 4 | **`DEATH_RUN_F`** | keep 37 (`PURSUER_REACH` 185px passes with 1.27x slack but drops from 75% to 46% of board height — passes, means less) · or 46 (restores the meaning, costs **+149 ms on every death**; 47 fails loudly) |
+| 5 | **den placement** | spread down the long axis (rows 8/18/21/30/40) · or all-central on the monolith ring. **Measured as within noise of each other** — the wave table's opening 7 s of Patrol relocates every hunter before its den matters. This is an ART call, not a feel one. |
+
+Also: the IP note at the top of `maze.js` says hunters ring "a solid central MONOLITH" and
+describes an "8x8 avenue lattice" with tunnels on "rows 9 and 21". **All three become false on
+the new board and must be reworded, not deleted** — it is an IP-distinctiveness record.
+
+### STILL OPEN FROM BEFORE — unchanged, and one is now in its fifth session
+
+1. **GO on wiring 25x50?** Everything is ready and reversible; the five decisions above are the
+   only thing in the way.
+2. **`walls.png` — re-drop it.** It appeared in `input/` at 12:03 on 13 Aug and was gone by 12:07.
+3. **WHICH PROFILE SHIPS.** `js/math.js` is STILL uncommitted, STILL parked — **fifth session.**
+   It is the only lever that answers Tim's own "play a little bit longer" (STEADY doubles the
+   median run 34 → 66 dots). It was deliberately NOT committed with this session's work.
+4. **The name.** Unanswered since session 1, still a ship gate.
+5. **The palette inversion is still a blocker for judging wall height.** `wallTop #f4d3ad` is
+   lighter than `sandLit #e4ac72`, so the board reads inside-out. Any height judgement made on
+   the current palette is judging the paint.
+
+### CARRIED FORWARD — known, not hidden
+
+- **Five diagnostic probes carry camera fixes that are ON DISK ONLY**, because `.gitignore`
+  has `**/_qa-*.mjs` and only acceptance gates are force-added (session 5's precedent):
+  `_qa-death`, `_qa-deathshot`, `_qa-boardshot`, `_qa-pursuer`, `_qa-stick-live2`. Say the word
+  and they get force-added too.
+- `_qa-rgc5.mjs:152-153` still converts pixels to tiles by naive division, with no inverse
+  projection. Diagnostic-only — it does not feed the verdict, which uses `V.banner()` correctly.
+  Fixing it properly needs an `unproject` on `VIEW`, which does not exist. **Decide.**
+- `_qa-povverify.mjs` counts the browser's own `/favicon.ico` 404 as a page error, so it always
+  reports `1 FAILED` on an otherwise 6/6 run. Still unfiltered.
+- **Probes disagree on who owns the server.** `_qa-xray` expects one running; `_qa-povverify`
+  starts its own and dies with `EADDRINUSE` if you give it a busy port. Pick a convention.
+- The corner rule is still dead in the render with its gate still passing (`slabCorners()` is
+  called by nothing). Unchanged. **Decide.**
+- Deleting the floor checker entirely still leaves `validate.mjs` ALL GREEN.
+
+### THE AUTHORED `HUNTERS` + `NO_UP_TILES`, ready to paste into `js/maze.js`
+
+Pinned to `makePac(25, 50)` at the default seed — **change the seed or the size and all eleven
+tiles are void.** That pin is not stated in `maze.js` today and should be written in beside them.
+Board facts it assumes, all re-verified here: `GATE (12,1)`, `SPAWN (12,48) dir=left`,
+`TUNNEL_ROWS [18,33]`, 526 open tiles, 505 dots, 0 dead ends.
+
+```js
+  var HUNTERS = [
+    { id: 'chaser',   den: { col: 12, row: 40 }, patrol: { col: 23, row: -3 }, releaseOrder: 0 },
+    { id: 'ambusher', den: { col: 12, row:  8 }, patrol: { col:  1, row: -3 }, releaseOrder: 1 },
+    { id: 'flanker',  den: { col: 10, row: 21 }, patrol: { col: 23, row: 52 }, releaseOrder: 2 },
+    { id: 'erratic',  den: { col: 14, row: 30 }, patrol: { col:  1, row: 52 }, releaseOrder: 3 },
+    { id: 'stalker',  den: { col: 13, row: 18 }, patrol: { col: 12, row: -3 }, releaseOrder: 4 },
+  ];
+  var NO_UP_TILES = [
+    { col:  8, row:  8 }, { col: 16, row:  8 },   // the gate approach
+    { col: 10, row: 26 }, { col: 14, row: 26 },   // the monolith's flank shafts
+    { col:  8, row: 40 }, { col: 16, row: 40 },   // leaving the spawn band
+  ];
+```
+
+| hunter | den | deg | d→SPAWN | d→GATE | why |
+|---|---|---|---|---|---|
+| chaser | (12,40) | 4 | 12 | 45 | the south band gets a resident, so the opening is never a free harvest |
+| ambusher | (12,8) | 3 | 50 | 7 | targets 4 AHEAD — and "ahead of you" IS "at the gate" when you are banking |
+| flanker | (10,21) | 3 | 33 | 24 | its target reflects through the player about the chaser, so it needs range |
+| erratic | (14,30) | 3 | 24 | 33 | flips to its corner inside 8 tiles, so it must sit on a choke |
+| stalker | (13,18) | 3 | 37 | 20 | the upper wrap tunnel, as shipped — the fast lane, reachable from both sides |
+
+Shipped baseline for scale: all five dens degree **2**, spawn→gate **32** tiles. New board:
+spawn→gate **57**. Independently re-verified against the real generator (not taken on report):
+every den open + distinct + degree ≥3; every no-up tile open, degree ≥3, open above, and no
+arrival direction leaves zero legal exits; all five patrol targets outside the grid.
+
+**The rationale for SPREADING the dens did not survive measurement, and that is recorded rather
+than buried.** The hypothesis was that central dens leave a 50-row board's opening pressure-free.
+Measured first contact at spawn: **4.7 s all-central vs 5.7 s spread vs 4.0 s shipped** — the
+wave table's opening 7.0 s of Patrol relocates every hunter before its den matters. The spread is
+justified by mechanics (eaten eyes fly back to `h.den`, so five dens on two rows re-seed the whole
+cast into one band; the monolith ring has too few degree-≥3 tiles; a resident in the gate band),
+**not by feel.** If the art wants the ring silhouette, all-central is defensible.
+
+---
+
+## SESSION 6 (2026-08-13) — the camera. THE BOARD IS CHOSEN AND NOT WIRED.
+
+Still on branch `swoobah/mobile-p0-and-mote-discipline`, still at `0b4ae93`. **Nothing was
+committed this session.** `node validate.mjs` → **60/60 ALL GREEN**.
+
+Tim delivered a CAMERA LOCK and asked for the map to be rebuilt under it. The camera is
+built into `js/game.js` and independently verified against the real running game. The board
+that goes under it is designed, measured and NOT yet in `js/maze.js`.
+
+### START HERE — your first ten minutes
+
+```bash
+cd swoobah-man
+node validate.mjs                 # 60/60, ALL GREEN, before you touch anything
+node _qa-povverify.mjs 5209       # the camera, measured off the REAL canvas at a real phone
+node _qa-pacaudit.mjs 25 50       # the chosen board, re-derived from its LAYOUT
+node _qa-pacshot.mjs 25 50        # renders the wall ladder + the hero
+```
+
+Then **LOOK at these, in this order**:
+
+| image | what it is |
+|---|---|
+| `output/ruin/PAC-HERO-050.jpg` | **the board as chosen** — 25x50, wall 0.50. The thing to build. |
+| `output/ruin/PAC-WALL.jpg` | the wall-height ladder with dot visibility measured under each |
+| `input/template how dimenson work.png` | Tim's camera, drawn. The source of every camera constant. |
+| `output/ruin/POV-GAME.png` | the REAL game under the camera, on the OLD board — why the board had to change |
+
+### WHAT TIM ASKED FOR, AND DECIDED — do not re-open
+
+1. **The camera lock is `input/prompt pov.xlsx`.** It is NOT a spreadsheet — 370 bytes of
+   plain text. High-angle front-on one-point perspective, camera south and above looking
+   north and down ~60 degrees, wall tops + near/south faces, left/right faces hidden, near
+   larger and far smaller, converging to top centre. Not orthographic, not isometric, not
+   corner 3/4, not eye-level.
+2. **"build the whole map with this pov ... then we add art and we continue."** Camera and
+   map first; art is a separate later pass. Do not start skinning.
+3. **A Pac-Man maze, not the ruin's latitudes** — *"add more walls in there like in pac man
+   so you won't run into a dead wall."*
+4. **~505 dots, and the map SQUARE.**
+5. **Walls taller than my first proposal**, then — after seeing 2.10 tiles — *"little bit to
+   high dont you think all dots have to be seen and the character eventually also."*
+   **ALL DOTS VISIBLE IS A HARD CONSTRAINT.** So is the character, later.
+6. **Characters come later** — *"i will add the correct characters later."* R5 stays deferred.
+
+### WHAT LANDED — the camera, in `js/game.js`
+
+`git diff --stat`: `js/game.js` 869 lines touched, `validate.mjs` 186 — 788 insertions and 267
+deletions across the two. Both uncommitted, along with `js/math.js` (which carries ONLY the
+pre-existing parked STEADY change from session 4 — nothing this session touched it).
+
+There is now a `── THE CAMERA ──` block near the geometry constants holding four measured
+constants and the projection primitives (`povS`, `povX`, `povY`, `povTileW`, `povCX`,
+`povCY`, `povCell`, `povPoint`). **Every one of the ~21 sites that used to inline
+`MAZE_X + col * TILE` now goes through them** — there was no tile→screen function before,
+which is why a projection change was 21 independent edits and a missed one is silent.
+
+| constant | value | where it came from |
+|---|---|---|
+| `POV_KX` | 1.3125 | near/far span ratio, measured on the template's outer slab |
+| `POV_KY` | 1.500 | near/far ROW HEIGHT, measured on the wall footprint bands |
+| `POV_SQUASH` | 0.50 | cos(60deg), and the template's floor quad is 2608x1397 = 0.484 |
+| `POV_WALL` | 14px (1.75 tiles) | **STALE — must become 0.50 tile when the board is wired** |
+
+Also landed: row-interleaved painter's algorithm (the one-image board cache could not express
+occlusion), trapezoid tiles replacing `roundRect`, sprites scaled by their row, the board
+gradient inverted (top is now FAR), `VIEW_H`/`MAZE_Y` widened for the wall overhang, and the
+gates that pinned the flat formula re-measured rather than deleted.
+
+**Verified independently, not from the maker's report**: `_qa-povverify.mjs` screenshots the
+real game at a real 412px phone and measures the camera off the ALPHA CHANNEL — it never
+reads a projection constant, so a renderer that *declares* perspective while painting flat
+fails it. Convergence measured **1.3093** against the template's 1.3125; yaw drift 0.6px of a
+20.9px tolerance; nothing clipped; silhouette monotonic over all 639 ink rows.
+
+### THE BOARD THAT GOES UNDER IT — designed, measured, NOT WIRED
+
+**25 x 50 · 505 dots · draws 412 x 412 (square) · tile 16.48px · wall 0.50 tile**
+
+Generated by `output/ruin/gen-pac.mjs`, audited by `_qa-pacaudit.mjs` (7 checks, re-derived
+from LAYOUT alone):
+
+```
+ZERO DEAD ENDS        526 open tiles, all degree >= 2, 75 junctions
+ONE connected piece   526 reachable of 526
+left-right symmetric  0 asymmetric cells
+no 2x2 open floor     0 courts (corridors stay 1 wide)
+dot count             505 — exactly Tim's number
+island sizes VARIED   46 islands, 15 distinct areas, commonest 13.0%
+DETERMINISTIC         same (W,H,seed) rebuilds byte-identical
+```
+
+**USE AN ODD WIDTH.** The generator's own sweep report claimed "0 asymmetric cells" on all 198
+boards; re-derived from LAYOUT that is true for the 96 ODD-width boards and false for the 102
+EVEN ones, which each carry exactly 2 — the GATE tile and its mirror. That is inherent rather
+than a defect (a single gate cannot be mirror-symmetric unless it sits on a self-mirroring
+centre column) but it is a real difference, and it is why 25 rather than 24 or 26. An even
+width also never gets a vertical route straight down the middle. **This is a worked example of
+learning 29 — the agent's own summary was green on an axis its numbers did not actually
+cover.**
+
+The tile is **16.48px against today's 14.71px — BIGGER**. That kills the cast-rescoring cost:
+because Pac-Man corridors are 1 wide, every corridor tile carries a dot, so 505 dots fit on
+far less ground and the sprites get MORE room, not less. `gen-ruin.mjs` (the latitude-based
+ruin generator) is kept as the evidence for why this shape won; it needed 34x70 and a 12.12px
+tile for the same dot count.
+
+### LEARNINGS — continuing the numbering
+
+**25. TIM'S TEMPLATE IS NOT A PINHOLE CAMERA, AND BUILDING ONE WOULD HAVE BEEN WRONG.** The
+wall face measures **105px at the far edge and 106px at the near edge (x1.010)** while the
+ground converges x1.31. The extrusion is a CONSTANT SCREEN-SPACE OFFSET. A faithful pinhole
+shrinks the far walls toward nothing and does NOT look like his drawing. It is also the
+friendlier choice — the back of the board stays readable. Do not "fix" this into a real
+camera. Corollary: the prose and the drawing disagreed (the prose says ~60 degrees, which a
+pinhole would honour); **the drawing wins, because it is the thing he actually made.**
+
+**26. NO CAMERA RESCUES THE WRONG FLOOR PLAN, EITHER.** Session 4 proved the ruin LOOK is a
+property of the maze layout, not the paint. This session proved the same for the camera. A
+wall hides `wallTiles / squash` rows of ground behind it. At the shipped 1.75-tile wall and a
+0.50 squash that is **3.9 rows**, and a Pac-Man corridor is ONE row — so the first render of
+the real game under the camera hid **59.6% of the playfield and every east-west corridor**
+(`output/ruin/POV-GAME.png`: every visible dot run is vertical). **No wall height fixes a
+1-tile-corridor lattice** — even at 3px it still hides exactly one row.
+
+**27. RTP IS NOT A DESTINATION, AND RUN LENGTH IS THE PROFILE, NOT THE DOT COUNT.** Tim asked
+for a bigger map "so people can play a little before they reach the 96 RTP". Measured on the
+real ladder (`_qa-dotbudget.mjs`): survival x multiplier is **96.0000% at dots 1, 10, 50 and
+200 in every profile** — you stand on 96% from dot one. And the median run is where survival
+crosses 0.5, which is a property of the per-dot bust rate: **STEADY 66 dots, STANDARD 34,
+STEEP 18**, independent of how many dots are on the floor. More dots cannot lengthen a run.
+The lever for "play longer" is the profile dial parked in `js/math.js`.
+
+**28. I ARGUED FROM A HANDLER I HAD NOT READ, AND IT COST A WHOLE RECOMMENDATION.** I told Tim
+a bigger board was needed because runs that eat the board hit "a state the game has no answer
+for", and quoted 8.47% of STEADY runs doing it. Then I opened `game.js:394-400`: the clear
+phase does `s.layer++; s.grid = M.build()` — **it refills and the run carries on.** Both my
+arguments for a bigger board (headroom, and an unreachable 5000x cap) were wrong. The rule:
+before reasoning about the CONSEQUENCE of a state, open the code that HANDLES it. A confident
+number built on an unread handler is worse than no number.
+
+**29. A GENERATOR THAT REPORTS ITS OWN INVARIANTS IS MARKING ITS OWN HOMEWORK.** The first
+Pac-Man generator reported 0 dead ends, 238 junctions, connected — **all true** — while
+producing a near-uniform field of horizontal bars, which is exactly the "run along it hunting
+for the gap" shape Tim asked to remove. Flood-filled afterwards: **66 of its 80 islands were
+the identical 2x2, an 82.5% share**, and it carried **85 uncounted 2x2 blocks of open floor**.
+Every number was green and the picture was the old failure. The three measurements that would
+have caught it — island-size histogram, court count, repair count — are now in
+`_qa-pacaudit.mjs`, which re-derives everything from the finished LAYOUT strings and never
+reads a counter the generator kept.
+
+**30. I OPTIMISED THE MEASURABLE NUMBER AND QUIETLY ABANDONED THE BRIEF. TIM CAUGHT IT.** I
+recommended a 0.35-tile wall because it maximised floor visibility (80.4%). His template
+measures **1.15 tiles** — I had recommended something **3.3x shorter than the camera he asked
+for**, on the strength of a proxy metric. He asked "are the walls high enough when it comes to
+the pov i told you to make" and he was right. When a number and a brief disagree, say so out
+loud instead of letting the number win silently.
+
+**31. "ALL DOTS VISIBLE" AND "TALL WALLS" ARE GEOMETRICALLY EXCLUSIVE — SO STOP LETTING WALLS
+HIDE DOTS.** A dot sits at its tile's centre, half a row behind the tile's south edge, and a
+row draws only `squash` of a tile deep. So the dot clears the wall only while
+`wallTiles < 0.30 * squash` = **0.15 tiles at 60 degrees**, which is a 2.5px lip. Measured on
+the real board: at Tim's 1.15-tile wall, **34.7% of dots — 175 of 505 — never reach the screen
+at all.** The resolution is not a compromise height. **Stone occludes stone and ground, in
+strict painter's order; the DOTS and the CAST are drawn after all of it and are never
+occluded** — a dot behind stone is drawn through it, dimmed with a dark ring (x-ray
+silhouette). That decouples wall height from readability entirely and makes the height a free
+art choice again. It is implemented in `_qa-pacshot.mjs`'s preview and **still has to be moved
+into the real renderer.**
+
+**32. "SQUARE" IS AMBIGUOUS UNDER A SQUASHED CAMERA, AND THE TWO ANSWERS ARE FAR APART.** The
+ground squashes 0.50, so a board square in TILES draws 2:1 landscape. Screen-square needs
+`H = 2W`. At ~505 dots that is 57x57 (draws 412x220, tile 7.23px) versus 25x50 (draws 412x412,
+tile 16.48px). Ask which one is meant, or answer both — never assume.
+
+### THE INSTRUMENTS BUILT THIS SESSION
+
+All read-only, all committed to disk, none wired into the game.
+
+| file | the question it answers |
+|---|---|
+| `_qa-povtemplate.mjs` | what camera did Tim actually DRAW? Segments the template by colour and solves the projection. Source of all four constants. |
+| `_qa-povverify.mjs` | did the camera land in the REAL game? Measures off the alpha channel at a real 412px phone; reads no constant. |
+| `_qa-povresolve.mjs` | closes the blast-radius sweep's open conditionals against the measured numbers (swipe axis, bolt width, view box, death beat). |
+| `_qa-povshot.mjs` | preview renderer — camera A/B and wall ladders, with `_qa-ruinshot.mjs` kept as the flat CONTROL. |
+| `_qa-povwall.mjs` | how tall may the wall be before the camera eats the game? |
+| `_qa-povocclude.mjs` | per-row and per-tile occlusion on the real board. |
+| `_qa-dotbudget.mjs` | what a bigger board actually changes — RTP, run length, headroom, ceiling. |
+| `_qa-dotpreview.mjs` | candidate boards at TRUE phone scale side by side. |
+| `_qa-pacshot.mjs` | the chosen board at four wall heights, with FLOOR and DOT visibility measured separately, plus the hero render. |
+| `_qa-pacaudit.mjs` | **the acceptance gate for any generated board** — 7 invariants re-derived from LAYOUT alone. |
+| `output/ruin/gen-pac.mjs` | the Pac-Man generator: band packing then cross-band merge. Swept 198 boards (W 12..44 x 6 seeds), re-derived from LAYOUT: **0 dead ends on all 198**. |
+| `output/ruin/gen-ruin.mjs` | the latitude/ruin generator, parameterised. Kept as the evidence for why Pac-Man won. |
+
+### NEXT — ranked, with the gate each step must pass
+
+**1. SET `POV_WALL` TO 0.50 TILE.** It is still 1.75 tiles (14px) in `js/game.js`, which is the
+value that hid 59.6% of the board. One constant. *Gate: `_qa-povverify.mjs` still 6/6.*
+
+**2. MOVE THE NEVER-OCCLUDE RULE INTO THE REAL RENDERER.** Learning 31. Dots and cast draw
+after all stone; occluded ones get the dimmed ring. Today this only exists in the preview.
+*Gate: a new check that renders a forced state with a dot behind stone and pixel-samples it —
+"the object exists" is not verification, the PIXEL is.*
+
+**3. WIRE THE BOARD — `output/ruin/gen-pac.mjs` at 25x50 into `js/maze.js`.** This is the big
+one and it is not a paste. The generator gives `W, H, LAYOUT, TUNNEL_ROWS, GATE, SPAWN`; it
+does NOT give `HUNTERS` (five den/patrol pairs) or `NO_UP_TILES` — **both must be authored for
+the new shape.** The blast-radius sweep already named what else moves:
+- `tables.js:25-48` — `elroy1At`/`elroy2At` are absolute dots-remaining thresholds tuned for a
+  244-dot board. On 505 they fire at a different fraction of the run. **SILENT.**
+- `game.js` `PURSUER_REACH` (185 logical px) was fitted to THIS board's worst-case corner ray
+  of 187.02px. A different board can fail it outright (loud) or pass while no longer meaning
+  what it meant.
+- `entities.js:65` — ERRATIC's `dist2 >= 64` is an absolute 8-tile flip threshold.
+- `maze.js` — `isTunnel()`'s `col <= 4 || col >= W - 5` mouth width, on a 25-wide board.
+- `validate.mjs` — the shape-count assertions must be RE-MEASURED, never deleted.
+*Gate: `node validate.mjs` ALL GREEN, `node rtp.mjs 2000000` exactly 96.000000% at every rung,
+`node _qa-pacaudit.mjs 25 50` 7/7, and record the new median run and gate-rush numbers here.*
+
+**4. THE SPRITE-CLEARANCE CHECK, WHICH IS PROMISED AND UNMEASURED.** I told Tim a 1.75-tile
+sprite should clear a 0.50-tile wall and stay visible even where the ground under it does not.
+That is screen-space geometry and it should hold, **but it has not been measured.** A player
+who vanishes in a corridor is a different problem from a floor that does. *Gate: force a
+hunter and the player into an east-west corridor with stone directly south and pixel-sample
+them — see learning 13, a self-driving bot cannot produce the input that exposes this.*
+
+**5. THE PALETTE INVERSION, WHICH IS NOW A BLOCKER FOR JUDGING HEIGHT.** `wallTop #f4d3ad` is
+LIGHTER than `sandLit #e4ac72`, so above about 1 tile the wall tops become the dominant surface
+and read as the ground plane — the board reads inside-out, blocks-with-dots-on-them rather than
+walls. At 0.75 it barely mattered. **My "2.6 tiles merges into one pale field" verdict was
+probably this, not a geometry limit** — so any future wall-height judgement must be made on a
+corrected palette or it is judging the paint.
+
+**6. THEN ART.** Tim's explicit order. Masonry, the oasis, the gate colour. Note `walls.png`
+(4.8MB) appeared in `input/` at 12:03 on 13 Aug and was gone by 12:07 — **ask him to re-drop
+it**, it is almost certainly the masonry reference open question 1 has been waiting on since
+session 5.
+
+**7. R5 THE CAST — still deferred by Tim, and now CHEAPER.** The 16.48px tile is bigger than
+today's 14.71px, so the sprites gain room. Learning 23's coal-outline work still applies
+against bright sand.
+
+### CARRIED FORWARD — known, not hidden
+
+- **The corner rule is dead in the render but its gate still passes.** `roundRect` cannot
+  express a trapezoid, so `slabCorners()` is now called by nothing. It was not faked. Either it
+  returns as an `arcTo` on the projected quad, or the check retires with it. **Decide.**
+- A <=3-device-px transparent seam at the two extreme columns, top band only. Closing it needs
+  the east/west faces the lock forbids, or ~2.2 logical px of bleed.
+- **Eight `_qa-*` probes still use the dead flat mapping** and will read the wrong pixels:
+  `_qa-boardshot`, `_qa-cast-live`, `_qa-death`, `_qa-deathshot`, `_qa-orch-death`,
+  `_qa-pursuer`, `_qa-rgc5`, `_qa-stick-live2`. Two were in scope and are fixed
+  (`_qa-freeze` hardcoded the gate at (13,1) — correct by coincidence; `_qa-dirs` had
+  `MAZE_Y = 24` against a real 1, so every crop it ever took was 23px off).
+- Pre-existing gate blindness, unrelated to the camera: **deleting the floor checker entirely
+  leaves `validate.mjs` ALL GREEN.** The ink check asserts the colour was assigned, not that
+  geometry was drawn.
+- `_qa-povverify.mjs` counts the browser's own `/favicon.ico` 404 as a page error, so it always
+  reports 1 FAIL on an otherwise 6/6 run. Filter it.
+
+### OPEN QUESTIONS FOR TIM — ask, do not assume
+
+1. **GO on wiring 25x50 at wall 0.50?** Everything above step 3 is ready and reversible.
+2. **`walls.png` — re-drop it.** It vanished from `input/` minutes after it appeared.
+3. **WHICH PROFILE SHIPS.** `js/math.js` is STILL uncommitted and STILL parked, now a fourth
+   session. It is the only lever that answers his own "play a little bit longer" — STEADY
+   doubles the median run 34 → 66 dots. **Do not let it dangle a fifth.**
+4. **The name.** Unanswered since session 1, still a ship gate.
+5. `docs/01-ip-clearance.md` unwritten; audio does not exist; no RGS anywhere in the export.
+
+---
+
+## SESSION 5 (2026-08-12) — the ruin rebuild, and the board it produced
 
 Branch `swoobah/mobile-p0-and-mote-discipline`, four new commits on `2fc2269`.
 `node validate.mjs` → **60/60 ALL GREEN** (was 59).

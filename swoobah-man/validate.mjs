@@ -129,22 +129,71 @@ ok('§7.1 FLANKER reflects the chaser through a 2-ahead pivot', () => {
   if (t.col !== 20 || t.row !== 10) throw new Error(`got (${t.col},${t.row})`)
   return '(20,10)'
 })
-ok('§7.1 ERRATIC flips at distance 8', () => {
+ok('§7.1 ERRATIC flips at distance 8, and the 8 is PINNED', () => {
+  /* THIS CHECK USED TO PIN NOTHING, and the name said otherwise.
+   *
+   * It sampled exactly two points: a hunter 19 tiles away diagonally (dist2
+   * 722, must chase) and one 1 tile away (dist2 1, must scatter). Every
+   * threshold from 2 to 721 satisfies both. Measured by mutation: `dist2 >= 4`
+   * (2 tiles), `>= 121` (11 tiles) and `>= 400` (20 tiles) each left the whole
+   * suite at 60 PASS / ALL GREEN. A check that names a constant in its title
+   * and cannot tell a 2-tile radius from a 20-tile one is decoration, and this
+   * one matters now: the flip radius is one of the absolute tile constants
+   * that has to be re-decided when the board changes shape.
+   *
+   * The fix is not a tighter pair of magic points — it is to stop sampling and
+   * DERIVE the threshold. Sweep every integer offset, find the smallest
+   * squared distance at which the erratic chases, and assert THAT. The number
+   * this prints is the implementation's real behaviour, so it cannot drift
+   * without the gate naming the new value. */
   const E = globalThis.SwoobahEntities
-  const far = E.targetFor({ id: 'erratic', col: 1, row: 1, patrol: { col: 1, row: 33 } }, { col: 20, row: 20, dir: 'up' }, null)
-  if (far.col !== 20 || far.row !== 20) throw new Error('far should chase the player')
-  const near = E.targetFor({ id: 'erratic', col: 19, row: 20, patrol: { col: 1, row: 33 } }, { col: 20, row: 20, dir: 'up' }, null)
-  if (near.col !== 1 || near.row !== 33) throw new Error('near should bolt for its patrol corner')
-  return 'chases far, scatters near'
+  const patrol = { col: 1, row: 33 }, player = { col: 20, row: 20, dir: 'up' }
+  let minChase = Infinity, maxScatter = -1
+  for (let dc = 0; dc <= 12; dc++) {
+    for (let dr = 0; dr <= 12; dr++) {
+      const d2 = dc * dc + dr * dr
+      const t = E.targetFor({ id: 'erratic', col: player.col - dc, row: player.row - dr, patrol }, player, null)
+      const chasing = (t.col === player.col && t.row === player.row)
+      const scattering = (t.col === patrol.col && t.row === patrol.row)
+      if (!chasing && !scattering) throw new Error(`erratic at dist2 ${d2} targeted neither the player nor its patrol corner`)
+      if (chasing) minChase = Math.min(minChase, d2)
+      else maxScatter = Math.max(maxScatter, d2)
+    }
+  }
+  if (maxScatter >= minChase) throw new Error(`the flip is not monotonic — scatters at dist2 ${maxScatter} but chases at ${minChase}`)
+  if (minChase !== 64) {
+    /* The sweep reaches dist2 288 (12,12). A radius beyond that never chases
+     * inside it, and `Infinity tiles` is a confusing thing to read at 2am. */
+    const where = Number.isFinite(minChase)
+      ? `dist2 ${minChase} (${Math.sqrt(minChase).toFixed(2)} tiles)`
+      : 'no distance at all within the swept 12x12 offsets (radius is over 16.97 tiles)'
+    throw new Error(`ERRATIC flips at ${where}, not the 64 (8 tiles) this check is named for — ` +
+                    'if the radius was re-tuned for a new board, re-measure this number, do not delete it')
+  }
+  return `chases from dist2 ${minChase} (8.00 tiles), scatters up to ${maxScatter} — swept 169 offsets`
 })
 ok('§7.1 targets are NOT clamped to the maze', () => {
   const M = globalThis.SwoobahMaze
-  let outside = 0
-  for (const h of M.HUNTERS) {
-    if (h.patrol.row < 0 || h.patrol.row >= M.H || h.patrol.col < 0 || h.patrol.col >= M.W) outside++
+  /* EVERY patrol target, not "at least one".
+   *
+   * This counted how many were outside and passed on `outside > 0`, reporting
+   * "3/5 patrol targets sit outside the grid, AS INTENDED" — the words "as
+   * intended" printed over two hunters that were wrong. That is precisely the
+   * failure this whole board change invites: the old board is 31 rows, so a
+   * patrol row of 33 is outside it; the new one is 50 rows, so the same
+   * literal copied across lands INSIDE the maze and that hunter's scatter
+   * silently stops looping. Measured: 2 of 5 wrong left the suite ALL GREEN.
+   *
+   * The unclamped overflow is what produces the characteristic looping, so it
+   * is a per-hunter property, and each one is now named when it fails. */
+  const inside = M.HUNTERS.filter((h) =>
+    h.patrol.row >= 0 && h.patrol.row < M.H && h.patrol.col >= 0 && h.patrol.col < M.W)
+  if (inside.length) {
+    throw new Error(`${inside.length} of ${M.HUNTERS.length} patrol targets sit INSIDE the ${M.W}x${M.H} maze — ` +
+      inside.map((h) => `${h.id} (${h.patrol.col},${h.patrol.row})`).join(', ') +
+      ' — an unclamped target is what makes scatter loop, so these hunters will not loop')
   }
-  if (outside === 0) throw new Error('every patrol target is inside the maze — the loop behaviour will be wrong')
-  return `${outside}/${M.HUNTERS.length} patrol targets sit outside the grid, as intended`
+  return `all ${M.HUNTERS.length} patrol targets sit outside the ${M.W}x${M.H} grid, as intended`
 })
 ok('§7.1 hunters never reverse voluntarily', () => {
   const E = globalThis.SwoobahEntities
@@ -531,13 +580,19 @@ console.log('\nrender path — headless canvas stub')
  * Recording is OFF by default and every pre-existing caller leaves it off: the
  * death check renders 187 frames at ~533 rects each and has no use for them. */
 function stubCtx(w = 448, record = false) {
+  /* `moveTo`/`lineTo`/`arcTo` joined the tally with the camera: the board's
+   * geometry is no longer expressible as roundRects (a converging quad is not a
+   * rect and four radii cannot say so), so the primitive that proves the stone
+   * is being traced per tile is now the polygon edge. */
   const calls = {
     fillRect: 0, fillText: 0, drawImage: 0, arc: 0, ellipse: 0, fill: 0, stroke: 0,
     clip: 0, clearRect: 0, roundRect: 0, rect: 0, save: 0, restore: 0,
+    moveTo: 0, lineTo: 0, arcTo: 0,
   }
   const ink = new Set()
   const transforms = []
   const rects = []
+  const ellipses = []
   const h = Math.round(w * 256 / 232)
   const noop = () => {}
   const grad = { addColorStop: (_, c) => ink.add(String(c)) }
@@ -554,6 +609,15 @@ function stubCtx(w = 448, record = false) {
           calls.fillRect++
           if (record) rects.push({ x, y, w: rw, h: rh, ink: fillStyle, a: alpha, s: scale })
         }
+      }
+      /* ELLIPSE CENTRES, always recorded — a coin is an ellipse and the only
+       * proof that a PARTICULAR coin reached the screen is that an ellipse was
+       * traced at its projected centre. A bare `ellipse` COUNT cannot say that:
+       * the never-occlude split draws 2 ellipses for a coin in open air and 1
+       * for a coin behind stone, so any single total is satisfiable by drawing
+       * the wrong subset twice. */
+      if (k === 'ellipse') {
+        return (x, y, rx, ry) => { calls.ellipse++; ellipses.push({ x, y, rx, ry, a: alpha }) }
       }
       if (k === 'save') return () => { calls.save++; stack.push([fillStyle, alpha, scale]) }
       if (k === 'restore') return () => {
@@ -576,7 +640,7 @@ function stubCtx(w = 448, record = false) {
       return true
     },
   })
-  return { ctx, calls, ink, transforms, rects, w, h }
+  return { ctx, calls, ink, transforms, rects, ellipses, w, h }
 }
 
 /** Three real frames — idle, mid-run, and the Warden — through the real render. */
@@ -599,17 +663,152 @@ ok('render() completes and paints, idle + live + bust', () => {
    * `drawImage >= 3` (the 224x288 backbuffer reaching the screen). Neither
    * exists now — the board is compound paths and there is no backbuffer — so
    * both would have passed forever on an empty canvas. Replaced with counts of
-   * the primitives the vector board is actually made of. */
+   * the primitives the vector board is actually made of.
+   *
+   * ── AND RE-MEASURED AGAIN FOR THE CAMERA ──────────────────────────────────
+   *
+   * `roundRect >= 3*500` and `arc >= 3*200` were the previous pair, and BOTH
+   * primitives have gone out of the board — not been reduced, gone. A wall tile
+   * is a converging quad, which no rect-plus-four-radii can express; a coin lies
+   * flat on a foreshortened ground, which no circle can. Lowering the two
+   * numbers would have been the exact move HANDOFF §5 forbids, so they are
+   * replaced by the primitives that now carry the same claim — and this time
+   * both thresholds are DERIVED FROM THE REAL TOPOLOGY rather than picked, so
+   * they follow a maze that changes shape instead of quietly going slack:
+   *
+   *   the stone   >= 3 lineTo per wall tile — one trapezoid each, which is the
+   *               fewest edges a four-point quad can be drawn with — and
+   *               ISOLATED by rendering the identical state twice, once on the
+   *               real grid and once on a grid with every wall cleared. The
+   *               delta is the stone and nothing else: the floor, the coins, the
+   *               cast and the gate are identical in both. A plain total would
+   *               have been mostly floor checker and would have stayed green
+   *               with the whole wall pass deleted.
+   *   the money   >= 2 ellipses per coin on a full board (its seat and its
+   *               face), measured on ONE idle frame, where every coin is still
+   *               there — the three-frame total includes eaten ones and would
+   *               have had to be a guess. */
   const stub = stubCtx()
   threeFrames(stub)
   const c = stub.calls
   if (c.fill < 3 * 6) throw new Error(`only ${c.fill} path fills over 3 frames — the board is not painting`)
   if (c.stroke < 3 * 3) throw new Error(`only ${c.stroke} strokes — the lit rim / coin slash / gate arch is missing`)
-  if (c.roundRect < 3 * 500) throw new Error(`only ${c.roundRect} roundRects — the slab is not being traced per tile`)
-  if (c.arc < 3 * 200) throw new Error(`only ${c.arc} arcs — the coins are not being drawn`)
   if (c.clearRect < 3) throw new Error('the transparent canvas is never cleared — frames will composite on top of each other')
   if (c.fillText < 3) throw new Error('no text painted (GATE plate / banner missing)')
-  return `${c.fill} fills · ${c.stroke} strokes · ${c.roundRect} roundRects · ${c.arc} arcs · ${c.fillText} fillText`
+
+  const G = globalThis.SwoobahGame, Mz = globalThis.SwoobahMaze
+  const grid = Mz.build()
+  let walls = 0, coins = 0
+  for (let r = 0; r < Mz.H; r++) {
+    for (let cc = 0; cc < Mz.W; cc++) {
+      if (Mz.isWall(grid, cc, r)) walls++
+      const k = Mz.key(cc, r)
+      if (grid.orbs[k] || grid.power[k]) coins++
+    }
+  }
+  /* Returns the whole stub, not just its tallies — the coin check below needs
+   * WHERE each ellipse was traced, not how many there were. */
+  const frame = (s) => {
+    const st = stubCtx()
+    G.__setContextsForTest(st.ctx, { width: st.w, height: st.h })
+    G.render(s)
+    return st
+  }
+  const withStone = frame(G.newGame()).calls
+  const shot = frame(G.newGame())
+  const bare = G.newGame()
+  for (let i = 0; i < bare.grid.walls.length; i++) bare.grid.walls[i] = false
+  const stone = withStone.lineTo - frame(bare).calls.lineTo
+  if (stone < 3 * walls) {
+    throw new Error(`the ${walls} wall tiles account for ${stone} lineTo — under the ${3 * walls} one ` +
+                    'trapezoid each would take, so the stone is not being traced per tile')
+  }
+  /* THE MONEY CHECK IS NOW POSITIONAL, AND IT HAD TO BECOME SO.
+   *
+   * It WAS `ellipse >= 2 * coins` — a seat and a face each. That number went
+   * red the moment the never-occlude split landed (470 for 308 coins), and the
+   * tempting move was to lower it to match. That is exactly the move HANDOFF
+   * §5 forbids, and here it would also have been WRONG rather than merely
+   * slack: under the split a coin in open air draws 2 ellipses and a coin
+   * behind stone draws 1, so NO single total distinguishes "every coin was
+   * drawn" from "half of them were drawn twice". The count cannot express the
+   * claim any more, so the claim is asserted directly instead.
+   *
+   * EVERY COIN ON THE BOARD MUST HAVE AN ELLIPSE AT ITS OWN PROJECTED CENTRE.
+   * Both branches trace the face at exactly `cell(col,row).cx/cy`; only the
+   * seat (pushed down) and the slash differ. So the projected centre of every
+   * orb and power orb is looked up in the recorded ellipse set. Delete the
+   * x-ray branch and 146 specific coins vanish from that set and are NAMED.
+   *
+   * The centres are re-derived from the MAZE LAYOUT and the EXPORTED CAMERA —
+   * `Mz.build()` plus `G.VIEW.cell()` — never from the renderer's own
+   * occlusion table. A gate that asked the renderer which coins it had decided
+   * to hide would be marking its own homework (learning 29). */
+  const at = new Set(shot.ellipses.map((e) => `${e.x.toFixed(2)},${e.y.toFixed(2)}`))
+  const missing = []
+  for (let r = 0; r < Mz.H; r++) {
+    for (let cc = 0; cc < Mz.W; cc++) {
+      const k = Mz.key(cc, r)
+      if (!grid.orbs[k] && !grid.power[k]) continue
+      const cell = G.VIEW.cell(cc, r)
+      if (!at.has(`${cell.cx.toFixed(2)},${cell.cy.toFixed(2)}`)) missing.push(`(${cc},${r})`)
+    }
+  }
+  if (missing.length) {
+    throw new Error(`${missing.length} of ${coins} coins never reached the screen — nothing was drawn at ` +
+                    `their projected centres: ${missing.slice(0, 8).join(' ')}` +
+                    (missing.length > 8 ? ` …and ${missing.length - 8} more` : '') +
+                    ' — the NEVER-OCCLUDE rule is not holding')
+  }
+  /* The SPLIT is real, and both halves are populated. A board where every coin
+   * took the same branch would satisfy the positional check above while proving
+   * nothing about the x-ray path, so the two are counted separately: an open-air
+   * coin traces 2 ellipses (seat + face) and an x-rayed one traces 1 (face),
+   * so `xray = 2*coins - coinEllipses`.
+   *
+   * THE COINS ARE NOT THE ONLY ELLIPSES IN THE FRAME, and assuming they were
+   * put this line 6 out on the first attempt — it read 146 x-rayed while the
+   * positional check above, which cannot be fooled, named 152. The cast draws
+   * ellipses too. So the entity baseline is MEASURED, by rendering the same
+   * state with every coin removed, and subtracted. A derived count that agrees
+   * with a direct one only because two errors cancelled is the exact shape of
+   * learning 29, and it was caught by having both numbers rather than one. */
+  const coinless = G.newGame()
+  for (let i = 0; i < coinless.grid.orbs.length; i++) { coinless.grid.orbs[i] = false; coinless.grid.power[i] = false }
+  const notCoins = frame(coinless).calls.ellipse
+  const coinEllipses = withStone.ellipse - notCoins
+  const xray = 2 * coins - coinEllipses
+  if (xray <= 0) throw new Error(`no coin took the x-ray branch (${coinEllipses} coin ellipses for ${coins} coins) — ` +
+                                 'either every coin is in open air, or the split is not wired')
+  if (xray >= coins) throw new Error(`all ${coins} coins took the x-ray branch — the open-air path is not being drawn`)
+  /* AND IT IS CROSS-CHECKED against a second, independent derivation of the
+   * SAME number: which coins have stone in front of them, worked out here from
+   * the maze LAYOUT and the exported camera (`VIEW.povY`, `VIEW.WALL`) without
+   * calling into the renderer at all. Only the NEAREST stone south of a tile
+   * needs testing — povY grows with depth, so its top edge is the highest on
+   * screen of any wall behind it.
+   *
+   * Two numbers that must agree is the whole point. The first attempt at the
+   * arithmetic above was 6 out and looked entirely plausible on its own. */
+  let expectHidden = 0
+  for (let r = 0; r < Mz.H; r++) {
+    for (let cc = 0; cc < Mz.W; cc++) {
+      const k = Mz.key(cc, r)
+      if (!grid.orbs[k] && !grid.power[k]) continue
+      for (let q = r + 1; q < Mz.H; q++) {
+        if (!Mz.isWall(grid, cc, q)) continue
+        if (G.VIEW.povY(q) - G.VIEW.WALL < G.VIEW.cell(cc, r).cy) expectHidden++
+        break
+      }
+    }
+  }
+  if (Math.abs(xray - expectHidden) > 2) {
+    throw new Error(`the renderer x-rayed ${xray} coins but the LAYOUT + camera say ${expectHidden} have stone ` +
+                    'in front of them — one of the two is measuring the wrong thing, so neither can be trusted')
+  }
+  return `${c.fill} fills · ${c.stroke} strokes · ${stone} lineTo of stone (${walls} wall tiles) · ` +
+         `all ${coins} coins at their projected centres, ${xray} of them x-rayed behind stone ` +
+         `(${withStone.ellipse} ellipses) · ${c.fillText} fillText`
 })
 
 ok('render() applies the DEVICE transform, so a DPR-3 phone gets a DPR-3 board', () => {
@@ -655,7 +854,22 @@ ok('the STATUS BANNER lands on the board, not off it — and is derived, not a l
    *
    * Asserted as a PROPERTY, not a number: the plate must lie wholly inside the
    * board, and it must stay clear of the GATE tile — a banner covering the one
-   * place you can cash out is its own defect. Both survive any topology. */
+   * place you can cash out is its own defect. Both survive any topology.
+   *
+   * ── RESTATED AGAINST THE CAMERA ───────────────────────────────────────────
+   *
+   * The anchor assertion USED to read `top + lower * TILE + 4`, which is the
+   * FLAT mapping — and under the projection that form does not merely go stale,
+   * it REWARDS THE BUG: leave the banner unprojected and this check stays green
+   * while the plate sits 44 px below the bottom of the board. (It is only the
+   * containment assertion above that caught it at all, and containment cannot
+   * tell "on the right row" from "somewhere on the board".)
+   *
+   * The `+ 4` was never a nudge — it is half a tile, i.e. the flat projection of
+   * the row's own MID-DEPTH. So the projected form is the same sentence, not a
+   * new one: `povY(lower + 0.5)`. The GATE-row clearance is projected for the
+   * same reason, through the same functions the renderer uses, so an instrument
+   * cannot re-derive the camera slightly differently from the board. */
   const V = globalThis.SwoobahGame.VIEW
   const Mz = globalThis.SwoobahMaze
   const box = V.banner(2)
@@ -667,17 +881,24 @@ ok('the STATUS BANNER lands on the board, not off it — and is derived, not a l
   if (box.x0 < 0 || box.x1 > V.W) {
     throw new Error(`banner box x ${box.x0.toFixed(1)}..${box.x1.toFixed(1)} escapes the board width ${V.W}`)
   }
-  const gateY = top + Mz.GATE.row * V.TILE
-  if (gateY >= box.y0 - V.TILE && gateY <= box.y1) {
-    throw new Error(`the banner plate covers the GATE row (gate y ${gateY}, plate ${box.y0.toFixed(1)}..${box.y1.toFixed(1)})`)
+  /* The whole extruded height of the gate's own wall, not just its footprint:
+   * the arch stands POV_WALL above the row it is cut into. */
+  const gateY0 = V.povY(Mz.GATE.row) - V.WALL, gateY1 = V.povY(Mz.GATE.row + 1)
+  if (gateY1 >= box.y0 - V.TILE && gateY0 <= box.y1) {
+    throw new Error(`the banner plate covers the GATE (gate y ${gateY0.toFixed(1)}..${gateY1.toFixed(1)}, ` +
+                    `plate ${box.y0.toFixed(1)}..${box.y1.toFixed(1)})`)
   }
-  /* and it must actually track the topology rather than a constant */
+  /* and it must actually track the topology rather than a constant — through
+   * the projection, which is where the flat form was silently wrong */
   const lower = Mz.TUNNEL_ROWS[Mz.TUNNEL_ROWS.length - 1]
-  const want = top + lower * V.TILE + 4
+  const want = V.povY(lower + 0.5)
   if (Math.abs((box.y0 + 9) - want) > 1e-9) {
-    throw new Error(`banner anchored at ${(box.y0 + 9).toFixed(1)}, not the lower tunnel row ${lower} (${want})`)
+    throw new Error(`banner anchored at ${(box.y0 + 9).toFixed(1)}, not the projected mid-depth of the ` +
+                    `lower tunnel row ${lower} (${want.toFixed(1)}) — a FLAT anchor lands at ` +
+                    `${(top + lower * V.TILE + 4).toFixed(1)}`)
   }
-  return `plate y ${box.y0.toFixed(1)}..${box.y1.toFixed(1)} inside 0..${V.H}, anchored on tunnel row ${lower}, clear of the GATE`
+  return `plate y ${box.y0.toFixed(1)}..${box.y1.toFixed(1)} inside 0..${V.H}, projected onto tunnel row ` +
+         `${lower} (flat would be ${(top + lower * V.TILE + 4).toFixed(1)}), clear of the GATE`
 })
 
 ok('every layer of the premium board actually paints its own ink', () => {
@@ -798,7 +1019,16 @@ ok('death sequence paints all five beats (reveal / run / seize / winding / rest)
    * honest if it FITS. Walk every open tile of the real 28x31 board and prove
    * the spawn point lands inside it — this is the assertion that fails loudly
    * if the maze ever changes shape, instead of the pursuer quietly spawning
-   * off-screen and eating the first frames of its own beat. */
+   * off-screen and eating the first frames of its own beat.
+   *
+   * IT IS BOARD_PX_H, NOT BOARD_H, and the difference is the whole reason this
+   * check had to be restated for the camera. `pursuerSpawn` runs in BOARD px —
+   * the space the player stands in, 224 x 248 — while `VIEW.BOARD_H` is now the
+   * projected DEPTH that 248 becomes on screen, 124. Measuring a board-space ray
+   * against a screen-space height fails every southbound spawn on a board that
+   * is perfectly fine. And containment in board space is the stronger claim
+   * anyway: the projection maps the whole board into the view, so a point inside
+   * the board is on screen by construction. */
   const grid = Mz.build()
   let worstRoom = Infinity, worstTile = null, openTiles = 0
   for (let r = 0; r < Mz.H; r++) {
@@ -808,9 +1038,16 @@ ok('death sequence paints all five beats (reveal / run / seize / winding / rest)
       const px = c * G.VIEW.TILE + G.VIEW.TILE / 2, py = r * G.VIEW.TILE + G.VIEW.TILE / 2
       const sp = G.pursuerSpawn(px, py)
       if (sp.room < worstRoom) { worstRoom = sp.room; worstTile = [c, r] }
-      if (sp.x < 0 || sp.x > G.VIEW.BOARD_W || sp.y < 0 || sp.y > G.VIEW.BOARD_H) {
+      if (sp.x < 0 || sp.x > G.VIEW.BOARD_W || sp.y < 0 || sp.y > G.VIEW.BOARD_PX_H) {
         throw new Error(`from tile ${c},${r} the pursuer would spawn off the board at ` +
                         `${sp.x.toFixed(1)},${sp.y.toFixed(1)} — reach ${D.PURSUER_REACH} exceeds ${sp.room.toFixed(1)}px of room`)
+      }
+      /* and the projected spawn point is on the CANVAS, which is the property
+       * the beat actually sells ("on screen from the frame it exists") */
+      const scr = G.VIEW.point(sp.x, sp.y)
+      if (scr.x < 0 || scr.x > G.VIEW.W || scr.y < 0 || scr.y > G.VIEW.H) {
+        throw new Error(`from tile ${c},${r} the spawn point projects off the canvas at ` +
+                        `${scr.x.toFixed(1)},${scr.y.toFixed(1)} of ${G.VIEW.W}x${G.VIEW.H}`)
       }
     }
   }
@@ -1385,31 +1622,76 @@ ok('the VALUE RAMP: five hunters separable on luminance alone', () => {
          ` · worst floor contrast ${Math.min(...ramp.map((r) => contrast(r[1], G.PAL.floor))).toFixed(2)}:1`
 })
 
-ok('the SEAM GUARD is on: every cast cell is drawn 1 + PX_BLEED', () => {
+ok('the SEAM GUARD is on: every cast cell is one size, and that size is its ROW\'s', () => {
   /* MUTATION 7 (PX_BLEED = 0) lands here. Logical cells land at a FRACTIONAL
    * device scale (5.2566 px on a DPR-3 Pixel 7), so two exactly-abutting rects
    * leave an anti-aliased hairline and the sprite reads as mesh rather than
    * silhouette. Read the real constant, so this cannot become a 1.06 that keeps
-   * passing after someone turns the guard off. */
+   * passing after someone turns the guard off.
+   *
+   * ── RESTATED FOR THE CAMERA: A CELL IS NO LONGER ONE SIZE BOARD-WIDE ──────
+   *
+   * It used to assert the literal `r.w === 1 + B` on every cell of every sprite,
+   * which was the whole truth while every sprite was drawn at one size. Sprites
+   * now take the size of the ROW THEY STAND IN — `povS(row + 0.5)`, 0.762 at the
+   * far edge to 1.000 at the near one — so the old form is false on a correct
+   * build, and simply deleting it would have left the seam guard unguarded.
+   *
+   * The property that survives the camera, and is strictly stronger, is:
+   *
+   *     every cell WITHIN ONE SPRITE is the same size, and that size is
+   *     (1 + PX_BLEED) * povS(row + 0.5)
+   *
+   * — i.e. the guard is still on, the sprite is not sheared, and it is standing
+   * on the board rather than floating at a fixed size over it. It is measured
+   * through the CTM the cell was drawn under (`r.s`), because that is where the
+   * row scale lives: the fillRect arguments never change, which is exactly why
+   * this check was blind to the scaling until it was told to look at the
+   * transform. */
   const B = CAST.PX_BLEED
+  const V = G.VIEW
   if (!(B > 0)) throw new Error(`PX_BLEED is ${B} — the seam guard is off and every sprite will show hairlines between its cells`)
   if (B > MAX_PX_BLEED) throw new Error(`PX_BLEED is ${B} of a cell — over ${MAX_PX_BLEED} the overlap fattens the sprite instead of sealing it`)
   const stub = castStub()
   const s = G.newGame()
   const bad = []
-  const check = (cells, what) => {
-    for (const r of cells) if (r.w !== 1 + B || r.h !== 1 + B) { bad.push(`${what} ${r.x},${r.y} ${r.w}x${r.h}`); break }
+  const seen = []
+  const check = (cells, what, row) => {
+    const want = (1 + B) * V.povS(row + 0.5)
+    let first = null
+    for (const r of cells) {
+      const w = r.w * r.s / V.scale(), h = r.h * r.s / V.scale()
+      if (first === null) first = w
+      if (Math.abs(w - first) > 1e-9 || Math.abs(h - first) > 1e-9) {
+        bad.push(`${what} ${r.x},${r.y} is ${w.toFixed(4)}x${h.toFixed(4)} where its own sprite is ${first.toFixed(4)}`)
+        break
+      }
+      if (Math.abs(w - want) > 1e-9) {
+        bad.push(`${what} on row ${row} draws ${w.toFixed(4)} logical px, not ${want.toFixed(4)} = ` +
+                 `(1 + ${B}) x povS(${row + 0.5}) — the sprite is not the size of the row it stands in`)
+        break
+      }
+    }
+    if (first !== null) seen.push(`${what} r${row} ${first.toFixed(3)}`)
   }
+  /* HUNTERLESS, and that is new. `filter(w <= 2)` used to be labelled "player"
+   * and quietly caught every sprite in the frame — harmless while all six were
+   * drawn at one size, and wrong the moment size became a function of the row:
+   * the first small rect in a frame belongs to whichever sprite stands furthest
+   * north, which is a hunter. Drop them, and what is left is his. */
+  const roster = s.hunters
+  s.hunters = []
   const bare = frameOf(stub, s)
-  check(bare.rects.filter((r) => r.w <= 2), 'player')
+  s.hunters = roster
+  check(bare.rects.filter((r) => r.w <= 2), 'player', s.player.row)
   for (const id of HUNTER_IDS) {
     const h = s.hunters.find((x) => x.id === id)
     const { bare: b, full } = withHunters(stub, s, [h])
-    check(spriteRects(b.rects, full.rects), id)
+    check(spriteRects(b.rects, full.rects), id, h.row)
   }
-  if (bad.length) throw new Error(`cells not drawn at ${(1 + B).toFixed(2)}: ${bad.join(' · ')}`)
-  return `PX_BLEED ${B} — every cast cell is ${(1 + B).toFixed(2)} logical px, ` +
-         `${((1 + B) * G.VIEW.scale()).toFixed(3)} device px at this scale`
+  if (bad.length) throw new Error(bad.join(' · '))
+  return `PX_BLEED ${B} — ${seen.join(' · ')} logical px, each one cell of ` +
+         `(1 + ${B}) x its own row's povS`
 })
 
 ok('THE LIGHT IS THE BOARD\'S: the player\'s ramp does not turn with his heading', () => {
