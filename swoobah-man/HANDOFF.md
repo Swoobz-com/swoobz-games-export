@@ -11,8 +11,77 @@ This game: `swoobah-man/`
 
 ## SESSION 5 (2026-08-12) — READ THIS BLOCK FIRST. THE RUIN REBUILD IS GO AND UNDER WAY.
 
-Branch `swoobah/mobile-p0-and-mote-discipline`, three new commits on `2fc2269`.
+Branch `swoobah/mobile-p0-and-mote-discipline`, four new commits on `2fc2269`.
 `node validate.mjs` → **60/60 ALL GREEN** (was 59).
+
+### START HERE — your first ten minutes
+
+```bash
+cd swoobah-man
+node validate.mjs                             # 60/60, must be ALL GREEN before you touch anything
+node _qa-layout.mjs output/ruin/layout-D.mjs   # the ruin board: ALL STRUCTURAL CHECKS PASS, 18-dot route
+node _qa-pockets.mjs output/ruin/layout-D.mjs  # 27 rooms behind a single 2-wide door — the open defect
+```
+
+Then **LOOK at these three images, in this order**, before forming any opinion. Every wrong turn
+this session came from judging a board by its numbers instead of its render:
+
+| image | what it is |
+|---|---|
+| `output/ruin/RUIN-PREVIEW-D.jpg` | **the board as it stands** — the thing to improve |
+| `output/ruin/RECT.jpg` | Tim's `map.jpg` un-projected to a true top-down. The target. |
+| `output/ruin/PAL-PROOF-PALE.jpg` | the palette, with the reference crop beside it and every law measured |
+
+**NOTHING IS WIRED INTO `js/` YET.** The ruin lives entirely in `output/ruin/` and the instruments.
+`js/maze.js` still holds the shipped 28×31 teal lattice. That is deliberate — the topology is not
+frozen until the masonry and the oasis are right, because both may still move it.
+
+### The instruments — what each one answers
+
+All five are committed (force-added past `.gitignore`'s `**/_qa-*.mjs`, on purpose: that rule is
+right for screenshot probes, but these are the acceptance gates for the whole rebuild and a gate
+that is not in the repo is not a gate).
+
+| file | the question it answers |
+|---|---|
+| `_qa-rectify.mjs` | un-projects `map.jpg` onto its ground plane. `grid` mode draws a labelled % grid to read corners off; `warp [cols]` produces the rectified plate with an optional tile grid. **Self-checking: if the quad is right, the interior walls come out AXIS-ALIGNED.** |
+| `_qa-layout.mjs` | the bench. Passage-thickness histogram, connectivity, region dead ends, and the number that matters — the shortest spawn→GATE route **counted in DOTS**, with what each profile pays for it. Renders a flat preview. |
+| `_qa-pockets.mjs` | the trap the other two cannot see: a room entered through a **2-tile** gap. Offline only — every adjacent pair is affordable when authoring once, not on page load. |
+| `_qa-ruinpal.mjs` | the colour laws. Both candidates (dark stone / pale stone) stay selectable. |
+| `_qa-ruinshot.mjs` | renders a real layout in the real palette under the real pitched camera. **This is the instrument that found the defect three passing boards were hiding.** |
+
+Layout candidates on disk: `layout-D.mjs` (**the one**), plus `layout-{A,B,C}.mjs` from the bake-off
+and `layout-draft.mjs`. Keep A/B/C — they are the evidence for why D is shaped the way it is.
+
+### HOW TO WORK ON THIS — what actually paid off, and what wasted a round
+
+**RENDER IT BEFORE YOU JUDGE IT.** This is the single biggest lesson of the session and it cost the
+most. Three bake-off boards passed nearly every structural number and looked nothing like the
+reference; the palette that scored 17/17 produced chocolate-brown walls nobody would pair with the
+photo. In both cases the defect was obvious within *seconds* of one real render, and invisible in
+every table before it. `_qa-ruinshot.mjs` exists for exactly this — use it early and often.
+
+**THE FLEET, AND WHERE IT EARNED ITS KEEP.** Five agents ran this session.
+- *Worth it:* the **blast-radius sweep** (read-only inventory of what a topology change breaks — it
+  found the banner anchor and the wide-dead-end blindness, both real, both since fixed); the
+  **palette derivation** (it accepted my argument, corrected my reasoning, found a hole in its own
+  pale candidate, and reported what it could NOT make hold — that honesty was the deliverable); the
+  **3-way layout bake-off** under mandated-different strategies (the boards were all wrong, and
+  *comparing three wrong boards is what diagnosed the real problem*).
+- *Wasted:* the **wall segmentation** of `map.jpg`. It came back confidently classifying shadow as
+  stone (55.8% wall where the reference is ~30%), contradicting a measurement already on disk. I
+  discarded it — correctly — but then **guessed the number it would have produced** and wrote that
+  guess into three briefs as a hard target. See learning 21. That was the round-costing mistake.
+
+**VERIFY THE AGENT, NOT ITS REPORT.** The segmentation agent was scrupulously honest about its own
+uncertainty and its result was still unusable; I only knew because I opened the overlay and checked
+it against a prior measurement. Every agent claim here that mattered was re-derived independently
+before being acted on.
+
+**MUTATION-TEST ANYTHING YOU ADD TO A GATE, AND ISOLATE IT.** Both new checks this session were
+mutation-tested. The maze one taught the subtler half: the first mutation went red *via the old
+check*, because the same mutation also creates 1-wide dead ends. Watching a check fail for the wrong
+reason is not evidence it works — disable its neighbour and make it fail alone.
 
 ### Tim's decisions this session — all five, do not re-open
 
@@ -101,29 +170,99 @@ while inverting that photograph's most identifying property has falsified its la
 
 ### THE STATE OF THE BOARD
 
-`output/ruin/layout-D.mjs` — 28×34, `ALL STRUCTURAL CHECKS PASS`, **18-dot** spawn→GATE route.
-That route pays **1.414× / 67.9%** on STANDARD and **1.968× / 48.8%** on STEEP — i.e. one board
-gives either of the two numbers Tim has ever asked for, by the profile dial alone.
+`output/ruin/layout-D.mjs` — 28×34, `ALL STRUCTURAL CHECKS PASS`.
+641 open tiles · 311 wall (32.7%) · 277 dots · **18-dot** spawn→GATE route.
 
-Look at `output/ruin/RUIN-PREVIEW-D.jpg` before touching anything.
+| profile | the gate rush pays | survives |
+|---|---|---|
+| STEADY | 1.196× | 80.3% |
+| **STANDARD** | **1.414×** | 67.9% |
+| **STEEP** | **1.968×** | 48.8% |
+| SHEER | 3.737× | 25.7% |
 
-### NEXT — ranked
+One board gives either of the two numbers Tim has ever asked for (his 1.40×, or the shipped board's
+1.90×/50%) by the profile dial alone. **Do not re-shape the board to chase a rush number** — read
+learning 18 first.
 
-1. **Masonry.** The biggest remaining gap to the photo: block joints, courses, weathering. Blocked
-   on resolution — `characterpacman/map.jpg` is only **1280×720**, so a block is ~45px and the
-   joints are a few pixels. **Tim has been asked for higher-res and for masonry close-ups.**
-2. **The oasis** is a flat turquoise rectangle; the reference has palms, a rim, planting.
-3. **27 rooms sit behind a single 2-wide door** (`_qa-pockets.mjs`). The shipped board has ZERO dead
-   ends of any kind. Get this down before the topology is frozen.
-4. **The new GATE colour** — provisional, unmeasured, must go through `_qa-ruinpal.mjs`.
-5. **Then R2:** encode into `js/maze.js`, re-place patrol targets / dens / NO_UP_TILES, and
-   re-derive everything the blast-radius sweep named — `tables.js` `elroy1At`/`elroy2At` are
-   absolute dot counts tuned for a 244-dot board; `validate.mjs`'s `roundRect >= 1500` / `arc >= 600`
-   floors track wall and dot counts; `PURSUER_REACH` (185px) was fitted to this board's diagonal;
-   `entities.js:65`'s `dist2 >= 64` is an absolute 8-tile threshold.
-6. **Wide corridors change the hunter AI silently.** `legalExits`/`chooseExit` are correct at any
-   width, but "hunters only decide at junctions" degrades to "hunters recompute every tile" in open
-   space, and every existing unit test stays green because they are synthetic single-step checks.
+How D is built, so you can change it safely: six **LATITUDES** of stone with two gaps each, gaps
+offset from the latitude above, segments jogged onto different rows so the eye reads separate stones
+rather than one wall. Each gap has a **JAMB** either side, which is what turns a doorway into a
+passage and is the entire reason the route costs 18 dots instead of 7. Everything else is
+free-standing L and T stones in open sand. The latitudes are declared at the top of the file — move
+a gap, re-run the bench, done. Do not hand-place stone into the generated set.
+
+### NEXT — ranked, with the gate each step has to pass
+
+**1. MASONRY.** The biggest remaining gap to the photo — block joints, courses, weathering. The
+render is smooth flat planes; the reference is stone. **BLOCKED ON RESOLUTION:** `map.jpg` is only
+**1280×720**, so one block is ~45px and its joints are a few pixels — not enough to measure what to
+draw. Tim has been asked for a higher-res version, masonry close-ups, and more maps in the same
+style. *Gate: draw it at the REAL on-screen tile size (14.6px on a 412px phone) before believing it
+— detail that reads at 22px preview scale may be mud at ship scale.*
+
+**2. THE OASIS.** A flat turquoise rectangle today; the reference has palms, a rim and planting, and
+it is the most striking thing in his map. *Gate: `_qa-ruinpal.mjs` — the pool is now the reference's
+own turquoise because Tim took the GATE off volt, so re-measure the hue gap once its real colours
+exist.*
+
+**3. THE NEW GATE COLOUR.** Provisional and **unmeasured**. Currently drawn as a dark opening with a
+pale cool daylight beyond it (`gateJamb` / `gateGlow` in `_qa-ruinshot.mjs`). It must read as "the
+way out", never as something collectable, and be measurably separable from volt (the player),
+turquoise (the pool) and gold (the money). *Gate: a full law row in `_qa-ruinpal.mjs`, same as
+everything else.*
+
+**4. THE 27 SEALED ROOMS.** `_qa-pockets.mjs` reports 27 regions of 5–30 tiles reachable through a
+single 2-wide door. The shipped board has **zero** dead ends of any kind, by explicit design
+(`maze.js` header). Hunters cost time and not money so this is not an EV problem — it is a feel
+problem, and it only shows up when a player is actually cornered. *Gate: get it near zero before the
+topology is frozen; the jambs are the likely cause, so try shortening `JAMB` or widening the gaps to
+4 and re-check the rush.*
+
+**5. ONLY THEN R2 — encode into `js/maze.js`.** Everything above can still move the topology, which
+is why nothing is wired yet. When you do wire it, the blast-radius sweep already named what breaks:
+
+- `tables.js:25-48` — `elroy1At`/`elroy2At` are **absolute dots-remaining** thresholds tuned for a
+  244-dot board. On 277 they fire at a different fraction of the run. **Silent.**
+- `validate.mjs:608-609` — `roundRect >= 1500` / `arc >= 600` track wall and dot counts. **Loud**,
+  and they must be re-measured, not deleted.
+- `game.js:714-715` — `PURSUER_REACH` (185 logical px) was fitted to *this* board's worst-case
+  corner ray of 187.02px. A different board can fail it outright (loud, correct) or pass while no
+  longer meaning what it meant.
+- `entities.js:65` — ERRATIC's `dist2 >= 64` is an absolute 8-tile flip threshold, scale-relative.
+- `maze.js` — re-place `PLAYER_SPAWN`, `GATE`, the five `den`/`patrol` pairs, `NO_UP_TILES`,
+  `TUNNEL_ROWS`, and `isTunnel()`'s `col <= 4 || col >= W - 5` mouth width.
+- `game.js` banner/mark anchors are already derived (`1d41816`) and need nothing.
+- The new `~` water tile must be a **wall for collision** and a separate array for the renderer, so
+  no AI or collision code changes at all.
+
+*Gate: `node validate.mjs` ALL GREEN, `node rtp.mjs 2000000` exactly 96.000000% at every rung. RTP
+cannot move — `rtp.mjs` loads only `js/math.js` and the bust dot is pre-resolved at bet time — but
+run it anyway and record the new median run and gate-rush numbers in this file.*
+
+**6. WIDE CORRIDORS CHANGE THE HUNTER AI, SILENTLY.** `legalExits`/`chooseExit` are mechanically
+correct at any width, but "hunters only decide at junctions" degrades to "hunters recompute every
+tile" once corridors are 2–3 wide and courts are open — they will beeline. Every existing unit test
+stays green because they are synthetic single-step checks. **No gate in the repo can see this.**
+Budget a real play session for it, and see learning 13: a self-driving bot structurally cannot
+produce the input that exposes a movement defect.
+
+**7. R5, THE CAST — deferred by Tim, not skipped.** Read learning 23: the shipped cast measures
+1.43:1 against lit sand and needs a coal outline. Cast D (his plush animals) is designed, measured
+and unwired, and was valued against a **mid-teal** wall — on sandstone the panda and the volt rabbit
+lose their edge, so it must be re-scored against the new board colours in the same round it is wired.
+
+### OPEN QUESTIONS FOR TIM — ask, do not assume
+
+1. **The higher-res `map.jpg` + masonry close-ups + more ruin maps.** Asked, not yet delivered. This
+   is the one thing blocking the biggest remaining gap.
+2. **`js/math.js`** is still uncommitted and still parked (*"praten we later over eerst de map"*).
+   The three options remain: apply the tested family-wise correction (z 1.96 → 2.84), revert STEADY,
+   or ship with the red documented. **Do not let it dangle a fourth session.**
+3. **Which profile ships** on the new board — the 18-dot route makes STANDARD and STEEP both
+   defensible and they feel very different (see the table above).
+4. **The name.** Still unanswered from session 1, still a ship gate: "Swoobah **Man**" pairs the
+   `-MAN` suffix with the protagonist.
+5. `docs/01-ip-clearance.md` unwritten; audio does not exist; no RGS anywhere in the export.
 
 ---
 
