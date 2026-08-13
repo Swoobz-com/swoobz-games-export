@@ -7,28 +7,60 @@ whichever he used).
 Working dir: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
 This game: `swoobah-man/`
 
+### WHAT THIS GAME IS, in sixty seconds
+
+A **real-money maze-chase** for swoobz.com — Pac-Man-shaped, but the money model is a
+**cash-out ladder**, not a slot. Zero build: it is vanilla JS + canvas, so `open index.html`
+and it runs.
+
+- **You walk, you eat dots, each dot raises your multiplier and your risk.** One dot in the maze
+  is secretly the **bust dot**, sealed at bet time in `round.js`. Eating it ends the run.
+- **Cash-out is a PLACE, not a button** — you must walk onto the **GATE** at the far end of the
+  maze. That is the structural anti-bot property: "instant cash at 1.01×" cannot exist when
+  banking is a journey. It is 57 tiles from spawn.
+- **RTP is EXACTLY 96.000000% at every rung**, and it is an integer identity, not a tuned
+  number: the paytable is integer multipliers `M[]` in bps and survival is *derived from it*
+  (`P_n = M[0]/M[n]`), so `P_n · M[n] == 9600` is exact. **Do not replace this with a floored
+  ladder.** See THE RTP CONSTRUCTION further down.
+- **Bust is THE WARDEN** — a sixth entity that erupts adjacent, instantly, once per run, and is
+  **never dodgeable**. If escape were possible, escape becomes skill, and skill moves EV.
+- Five hunters (chaser / ambusher / flanker / erratic / stalker) run the arcade targeting rules
+  verbatim. Contact costs **time**, never money.
+- **No autoplay, no auto-pilot** — shipping one is shipping the bot.
+
+**Not real money yet:** there is no RGS anywhere in the Swoobz export; wager/balance/RNG are
+mock client state in every game.
+
 ---
 
 ## SESSION 7 (2026-08-13) — READ THIS BLOCK FIRST. THE BOARD IS WIRED AND THE CAMERA IS READABLE. THE GAME IS NOW THE 25x50 PAC BOARD.
 
-Branch `swoobah/mobile-p0-and-mote-discipline`, **three commits**: `fb06ecb` (readability +
-three lying gates), `82e6055` (the coin defects), `24a3898` (the board).
+Branch `swoobah/mobile-p0-and-mote-discipline`, **four commits**: `fb06ecb` (readability + three
+lying gates), `82e6055` (the two coin defects), `24a3898` (the board), `8bef46e` (this brief).
 
 `node validate.mjs` → **61/61 ALL GREEN**. `node _qa-xray.mjs <port>` → **5/5 ALL GREEN**.
+`node _qa-pacaudit.mjs 25 50` → **7/7 ALL GREEN**. The working tree is clean except `js/math.js`.
 
 ### START HERE — your first ten minutes
 
 ```bash
 cd swoobah-man
 node validate.mjs                 # 61/61 ALL GREEN before you touch anything
-node serve.mjs 5231 &             # _qa-xray needs a server; _qa-povverify starts its OWN
+node _qa-pacaudit.mjs 25 50       # 7/7 — the board, re-derived from its LAYOUT
+
+node serve.mjs 5231 &             # ONE server. Kill it when you are done (hygiene law).
 node _qa-xray.mjs 5231            # 5/5 — the never-occlude rule, measured in PIXELS
-node _qa-povverify.mjs 5233       # the camera, off the real canvas at a real phone
-node _qa-pacaudit.mjs 25 50       # the board, re-derived from its LAYOUT
-node rtp.mjs 2000000              # analytic exactly 0.960000 — see the alarm note below
+node _qa-povverify.mjs 5233       # DIFFERENT PORT — this one starts its OWN server.
+                                  #   Expect "1 FAILED: page errors" = the favicon 404.
+                                  #   The six real checks above it are the verdict.
+node rtp.mjs 2000000              # 1 FAILURE is PRE-EXISTING — see the alarm note below
 ```
 
-Then **open `index.html`** and look at it. The board is a real Pac-Man maze now.
+Then **open `index.html`** and play it. The board is a real Pac-Man maze now, and nothing in
+this document substitutes for thirty seconds of walking around it.
+
+**Then read, in this order:** `HOW TO WORK ON THIS` (the method — it is the part that generalises),
+`NEXT` (the ranked plan), and `OPEN QUESTIONS FOR TIM` (do not assume these).
 
 ### THE BOARD IS IN — what changed, and Tim's five decisions as taken
 
@@ -108,10 +140,13 @@ tiles — measures **60 PASS / 0 FAIL**. Not one check fires. Fifteen re-derive 
 none of them is protecting the change. **Harden before wiring, not after.** Two are fixed
 above; the elroy thresholds, `PURSUER_REACH`'s meaning and the tunnel mouth are still unpinned.
 
-**36. THE ORB COUNT IN THIS DOCUMENT WAS WRONG, IN TWO PLACES.** §6 and an earlier block both
-say the board is **244** dots. It is **308** (`validate.mjs`: "328 open tiles · 308
-collectibles"). 244 is arcade Pac-Man's number and it propagated. The real ratio to the new
-board is 505/308 = **1.6396**, not 505/244. Every rescale below uses 308.
+**36. THE ORB COUNT IN THIS DOCUMENT WAS WRONG, IN TWO PLACES.** The session-6 block and an
+earlier one both say the old board is **244** dots. It is **308** (`validate.mjs`: "328 open
+tiles · 308 collectibles"). 244 is arcade Pac-Man's number and it propagated unchecked into a
+rescale ratio. **Every ratio derived from it was wrong.** The shipped rescale is 509/308 =
+**1.6526**. The lesson is not "check your arithmetic" — it is that a number quoted in a doc and
+never re-derived from the code is an assumption wearing a measurement's clothes. `js/maze.js`
+self-reports its own count; ask it.
 
 **37. AN INSTRUMENT INHERITED THE EXACT BUG IT WAS WATCHING FOR.** `_qa-pursuer.mjs:227`
 tested the Warden's board-space spawn `y` against `V.BOARD_H` — the camera's *projected* depth
@@ -165,44 +200,141 @@ was re-run with a structurally invisible one (`.` → `o`: same open tile, same 
 count, same degree, same connectivity). **`_qa-pacaudit` cannot cover this** — it audits the
 generator's output, not `maze.js`, so it stays green through any hand-edit.
 
-### STILL OPEN — ranked
+### HOW TO WORK ON THIS — the method that paid, and the one that cost
 
-1. **THE PALETTE INVERSION, and it is now the top blocker.** `wallTop #f4d3ad` is lighter than
-   `sandLit #e4ac72`, so the board reads inside-out — blocks-with-dots rather than walls-around-
-   corridors. **Any wall-height judgement made on this palette is judging the paint**, and
-   height is the next art lever. Note the teal placeholder palette has the same shape: the wall
-   TOP is the brightest surface on the board (Y 0.158) against a corridor floor at Y 0.011,
-   which caps a gold coin on stone at ~2.75:1 whatever its alpha — **126 of 150 x-rayed coins
-   sit under the 3:1 structural floor against their own wall top.** That is this defect
-   expressing itself, not a separate one.
-2. **`walls.png` — re-drop it.** It appeared in `input/` at 12:03 on 13 Aug and was gone by 12:07.
-   It is almost certainly the masonry reference the art pass has been waiting on since session 5.
-3. **THEN ART** — Tim's stated order, and the board is now the shape it will ship in. Masonry,
-   the oasis, the gate colour. Wall height is a FREE choice again (see never-occlude), so the
-   template's 1.15 tiles is available the moment the art wants it.
-4. **The name.** Unanswered since session 1, still a ship gate.
-5. **R5 the cast**, still deferred by Tim, and cheaper than it was — the tile is bigger.
-6. `docs/01-ip-clearance.md` unwritten; audio does not exist; no RGS anywhere in the export.
+**EVERY DEFECT THIS SESSION WAS FOUND BY MEASURING, AND NONE BY LOOKING.** The wire through the
+coins, the dead lock signal, three vacuous checks, an instrument carrying the bug it watched
+for — all of them were invisible in a passing suite and in a screenshot that looked fine. Two
+were in code written the same day. Budget for that: assume your own new code has a defect a
+call-count cannot see, and go find it before Tim does.
 
-**NOT open: `js/math.js`.** Tim was asked a fourth time this session and chose not to decide.
-It stays parked. **Do not raise it again unless he does.**
+**MUTATE THE DEFECT BACK IN, AND MAKE THE GATE FAIL ALONE.** A check that goes red is not
+evidence until you know WHY. The LAYOUT pin's first mutation (move a wall) went red via the
+DEAD-END check — the pin itself was never exercised. Re-run with a mutation only your check can
+see (`.` → `o`: same open tile, same count, same degree, same connectivity). Two of this
+session's gates were rewritten *after* their first version passed the very defect they were
+written for.
 
-### CARRIED FORWARD — known, not hidden
+**CALIBRATE A THRESHOLD AGAINST THE MEASURED DEFECT AND THE MEASURED FIX, never a guess.** The
+lock-signal floor sits between 1.44:1 (broken) and 2.36:1 (fixed) with room on both sides. A
+number picked from a reference measured a different way — autisk's box-averaged 3.17:1 against
+this file's ink-averaged 2.36:1 — will fail a healthy build and get deleted.
+
+**BOUND RELATIVE TO A CONTROL MEASURED IN THE SAME RUN.** The x-rayed coins are judged against
+the open-air coins, which are the lock signal that has always worked. That survives a palette
+change, a different sample box and a different render scale; an absolute number does not.
+
+**RE-DERIVE, DO NOT TRUST — INCLUDING YOUR OWN AGENTS.** Every agent claim that mattered was
+re-run here before being acted on, and it was worth it twice: the audit agent's twelve quoted
+lines were verified verbatim, and the ERRATIC blind spot was re-measured independently (`>= 4`,
+`>= 121`, `>= 400` all green) before the check was rewritten. Conversely the "244 dots" figure
+was in this very document and cost a wrong ratio because nobody asked the code.
+
+**THE FLEET, AND WHERE IT EARNED ITS KEEP.** Four agents ran. All four were worth it, and the
+two best returns were both HONESTY rather than output: the den-authoring agent reported that its
+own design rationale did not survive its own measurement (spread vs central dens are within
+noise) and said so instead of dressing it up; the coin-legibility agent found a defect the brief
+did not know existed (the connector wire) while measuring something else. Brief them read-only,
+demand the stdout, and give them a verification criterion they must run rather than describe.
+
+### THE INSTRUMENTS — what each one answers
+
+| file | the question it answers | in git? |
+|---|---|---|
+| `validate.mjs` | 61 checks — the headless suite. Cheap, runs everywhere, **blind to paint order**. | yes |
+| `_qa-xray.mjs` | **the never-occlude gate.** A/B pixel differential: does the money actually reach the screen, does the lock signal reach the x-rayed half, does the coin layer paint outside the coins, does the cast survive stone to its south. Needs a server. | yes (new) |
+| `_qa-pacaudit.mjs` | **the board acceptance gate** — 7 invariants re-derived from LAYOUT alone. Audits the GENERATOR, so it cannot see a hand-edit to `maze.js`. | yes |
+| `_qa-povverify.mjs` | did the camera land in the REAL game? Measures off the alpha channel at a real 412px phone; reads no projection constant. **Starts its own server.** | yes |
+| `_qa-cast-live.mjs` | drives a real round in real Chrome and reads the canvas back as ASCII grids. The only check that sees orientation and lighting. | yes |
+| `_qa-orch-death.mjs` | the INDEPENDENT RG-C5 death-window verifier. | yes |
+| `output/ruin/gen-pac.mjs` | the board itself. `makePac(25,50)`, deterministic. | yes |
+| `rtp.mjs` | the money proof. Analytic half authoritative, Monte-Carlo half known-flaky. | yes |
+
+### NEXT — ranked, with the gate each step must pass
+
+**1. THE PALETTE INVERSION.** Top blocker, and it blocks the art pass, not just a nicety —
+see below. *Gate: `_qa-ruinpal.mjs`'s law table, plus `_qa-xray.mjs` staying 5/5 (the x-rayed
+coins' contrast against the wall top is measured there and should IMPROVE).* Re-measure the
+"126 of 150 under 3:1" figure after; if it does not move, the palette was not the cause.
+
+**2. ASK TIM TO RE-DROP `walls.png`** before starting masonry. Do not begin the art pass on the
+reference you have; session 5 already burned a round guessing at a measurement.
+
+**3. THEN ART, in Tim's stated order.** The board is the shape it will ship in, so this is now
+unblocked. Masonry, the oasis, the gate colour. **Wall height is a FREE choice** — nothing about
+legibility depends on it any more — so the template's 1.15 tiles is available the moment the art
+wants it. *Gate: change `POV_WALL_TILES` alone, then `_qa-xray.mjs` 5/5 and `_qa-povverify.mjs`
+6/6. If the cast clearance drops below the 60% floor at 1.15, that is the number to bring Tim.*
+
+**4. THE FIVE ORPHANED PROBE FIXES.** `_qa-death`, `_qa-deathshot`, `_qa-boardshot`,
+`_qa-pursuer`, `_qa-stick-live2` carry real camera fixes that exist only on disk. One `git add
+-f` and a sentence to Tim closes it. *Gate: `node --check` each, and run `_qa-pursuer` once —
+its `spawnOnBoard` line should now read YES where it used to read NO.*
+
+**5. HARDEN THE THREE STILL-UNPINNED CONSTANTS** (learning 35). `elroy1At/elroy2At`,
+`PURSUER_REACH`'s *meaning* (it passes; the question is what fraction of the board it covers),
+and the tunnel mouth's two-file coupling. Each wants the same treatment the ERRATIC radius got:
+derive the real value by sweeping, assert THAT, and let the message name it. *Gate: mutate each
+constant and watch its own check go red, alone.*
+
+**6. R5 THE CAST.** Still deferred by Tim, and cheaper than it was — the tile is bigger.
+
+### WHY THE PALETTE INVERSION IS A BLOCKER AND NOT A NICETY
+
+`wallTop #f4d3ad` is lighter than `sandLit #e4ac72`, so the board reads inside-out —
+blocks-with-dots-on-them rather than walls-around-corridors. **Any wall-height judgement made on
+this palette is judging the paint**, and height is the next art lever.
+
+The shipped teal placeholder has the same shape and it is now measured: the wall TOP is the
+BRIGHTEST surface on the board (relative luminance 0.158) against a corridor floor at 0.011.
+That caps a gold coin drawn on stone at **~2.75:1 whatever its alpha**, which is why **126 of
+150 x-rayed coins sit under the repo's 3:1 structural floor against their own wall top**. That
+is this one defect expressing itself, not a second finding — do not file it twice, and do not
+try to fix it by tuning the x-ray alpha, which was measured and caps out at 1.36:1.
+
+### OPEN QUESTIONS FOR TIM — ask, do not assume
+
+1. **`walls.png` — please re-drop it.** It appeared in `input/` at 12:03 on 13 Aug and was gone
+   by 12:07. It is almost certainly the masonry reference the art pass has waited on since
+   session 5. **Ask before starting masonry**, not during.
+2. **The name.** Unanswered since session 1, still a ship gate.
+3. **The corner rule** — `slabCorners()` is dead in the render (a trapezoid is not a `roundRect`)
+   but its gate still passes. Either it returns as an `arcTo` on the projected quad, or the check
+   retires with it. **Decide, do not leave it a fourth session.**
+4. **`_qa-rgc5.mjs`'s pixel→tile conversion** needs an `unproject` on `VIEW` that does not exist.
+   Diagnostic-only. Add the inverse, or drop the tile readout and report screen px.
+
+**NOT open: `js/math.js`.** Tim was asked a fourth time this session and chose **not to decide**.
+It stays parked and uncommitted. **Do not raise it again unless he does.**
+
+**Also still true, unchanged:** `docs/01-ip-clearance.md` is unwritten, audio does not exist, and
+there is NO RGS anywhere in the export — wager/balance/RNG are mock client state in every game.
+None of that is new and none of it blocks the art pass.
+
+### CARRIED FORWARD — known, not hidden. Read this before you trust an instrument.
 
 - **Five diagnostic probes carry camera fixes that are ON DISK ONLY**, because `.gitignore`
   has `**/_qa-*.mjs` and only acceptance gates are force-added (session 5's precedent):
-  `_qa-death`, `_qa-deathshot`, `_qa-boardshot`, `_qa-pursuer`, `_qa-stick-live2`. Say the word
-  and they get force-added too.
-- `_qa-rgc5.mjs:152-153` still converts pixels to tiles by naive division, with no inverse
-  projection. Diagnostic-only — it does not feed the verdict, which uses `V.banner()` correctly.
-  Fixing it properly needs an `unproject` on `VIEW`, which does not exist. **Decide.**
+  `_qa-death`, `_qa-deathshot`, `_qa-boardshot`, `_qa-pursuer`, `_qa-stick-live2`. **A clone of
+  this repo does not have those fixes.** One `git add -f` closes it — see NEXT step 4.
 - `_qa-povverify.mjs` counts the browser's own `/favicon.ico` 404 as a page error, so it always
-  reports `1 FAILED` on an otherwise 6/6 run. Still unfiltered.
-- **Probes disagree on who owns the server.** `_qa-xray` expects one running; `_qa-povverify`
-  starts its own and dies with `EADDRINUSE` if you give it a busy port. Pick a convention.
-- The corner rule is still dead in the render with its gate still passing (`slabCorners()` is
-  called by nothing). Unchanged. **Decide.**
-- Deleting the floor checker entirely still leaves `validate.mjs` ALL GREEN.
+  reports `1 FAILED` on an otherwise 6/6 run. **The six real checks are the verdict.** Filter it.
+- **PROBES DISAGREE ON WHO OWNS THE SERVER, and it will waste your first ten minutes.**
+  `_qa-xray` expects one already running and takes its port; `_qa-povverify` STARTS ITS OWN and
+  dies with `EADDRINUSE` if you hand it a busy one. Give them different ports. Pick a convention
+  and fix it while you are in there.
+- **DEV-SERVER HYGIENE IS LAW HERE.** One live server per game. Before starting one, list node
+  PIDs and check each command line — there are usually stormforge servers running on neighbouring
+  ports and they are OFF LIMITS. Kill your own PID when you are done.
+- Deleting the floor checker entirely still leaves `validate.mjs` ALL GREEN. The ink check
+  asserts the colour was assigned, not that geometry was drawn. Pre-existing, unrelated.
+- **The corner rule is dead in the render but its gate still passes** — `slabCorners()` is called
+  by nothing, because `roundRect` cannot express a trapezoid. It was flagged rather than deleted
+  on purpose; deleting a gate to tidy a diff is the move this repo has been bitten by.
+- **`rtp.mjs` is SEEDED** — re-running it is NOT an independent sample. Use `_qa-rtp-seed.mjs`
+  (SEED env) to tell a real bias from an unlucky seed, and never run `rtp.mjs` at a reduced N as
+  a cheap smoke: it is 11 Monte-Carlo CI checks tuned for 2M and a smaller N throws plausible
+  false failures that then get blamed on your diff.
 
 ### THE AUTHORED `HUNTERS` + `NO_UP_TILES` — **now IN `js/maze.js`**, recorded here as the rationale
 
@@ -216,7 +348,7 @@ re-verified: `GATE (12,1)`, `SPAWN (12,48) dir=left`, `TUNNEL_ROWS [18,33]`, 526
 | chaser | (12,40) | 4 | 12 | 45 | the south band gets a resident, so the opening is never a free harvest |
 | ambusher | (12,8) | 3 | 50 | 7 | targets 4 AHEAD — and "ahead of you" IS "at the gate" when you are banking |
 | flanker | (10,21) | 3 | 33 | 24 | its target reflects through the player about the chaser, so it needs range |
-| erratic | (14,30) | 3 | 24 | 33 | flips to its corner inside 8 tiles, so it must sit on a choke |
+| erratic | (14,30) | 3 | 24 | 33 | flips to its corner inside **9** tiles (retuned), so it must sit on a choke |
 | stalker | (13,18) | 3 | 37 | 20 | the upper wrap tunnel, as shipped — the fast lane, reachable from both sides |
 
 Shipped baseline for scale: all five dens degree **2**, spawn→gate **32** tiles. New board:
