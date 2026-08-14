@@ -133,6 +133,139 @@ ok('tunnel wrap is symmetric', () => {
   return 'ok'
 })
 
+/* ── THE TUNNEL MOUTH — ONE CONSTANT, TWO FILES (learning 35, still unpinned) ─
+ *
+ * `js/maze.js` says so itself at the declaration: "THE TUNNEL MOUTH, and it is
+ * ONE constant living in TWO files". `MOUTH` in `js/maze.js` feeds `isTunnel()`,
+ * which decides which tiles run at tunnel SPEED; `MOUTH` in
+ * `output/ruin/gen-pac.mjs` decides which tiles carry no DOT. Both were a bare
+ * literal 5 written twice and agreeing by luck, and both are now 4 — agreeing by
+ * luck again, because nothing compares them. Move one without the other and you
+ * get ground where a hunter is slow but there is nothing to collect, or dots
+ * eaten at tunnel speed. Neither file EXPORTS the constant (gen-pac's comment
+ * claims "MOUTH IS EXPORTED" and it is not — it is a local `const` inside
+ * `makePac`), so both sides are derived from BEHAVIOUR rather than read:
+ *
+ *   site A  `js/maze.js`               — how many columns `isTunnel()` claims
+ *   site B  `output/ruin/gen-pac.mjs`  — how many columns `makePac()` leaves bare
+ *
+ * and then the CONSEQUENCE the two of them are supposed to produce together is
+ * asserted on the shipped board: on a tunnel row, a tile runs at tunnel speed if
+ * and only if it carries nothing. That second half is what names the offending
+ * tiles when the two numbers are close but not equal. */
+ok('THE TUNNEL MOUTH: js/maze.js and gen-pac.mjs still agree on one constant', () => {
+  const M = globalThis.SwoobahMaze
+  const gen = makePac(M.W, M.H)
+  let speedMouth = null, dotMouth = null
+  for (const row of M.TUNNEL_ROWS) {
+    // site A — the SPEED half, read off isTunnel() itself
+    let l = 0; while (l < M.W && M.isTunnel(l, row)) l++
+    let r = 0; while (r < M.W && M.isTunnel(M.W - 1 - r, row)) r++
+    if (l !== r) throw new Error(`js/maze.js isTunnel() is asymmetric on row ${row}: ${l} columns at the west mouth, ${r} at the east`)
+    if (speedMouth === null) speedMouth = l
+    else if (speedMouth !== l) throw new Error(`isTunnel() gives mouth ${speedMouth} on one tunnel row and ${l} on row ${row}`)
+    // site B — the DOT half, read off what the generator actually leaves bare
+    const g = gen.LAYOUT[row]
+    let gl = 0; while (gl < M.W && g[gl] === ' ') gl++
+    let gr = 0; while (gr < M.W && g[M.W - 1 - gr] === ' ') gr++
+    if (gl !== gr) throw new Error(`gen-pac.mjs leaves ${gl} bare columns at the west mouth of row ${row} and ${gr} at the east`)
+    if (dotMouth === null) dotMouth = gl
+    else if (dotMouth !== gl) throw new Error(`gen-pac.mjs gives mouth ${dotMouth} on one tunnel row and ${gl} on row ${row}`)
+  }
+  if (!(speedMouth >= 1)) throw new Error(`the mouth is ${speedMouth} columns wide — the tunnel has no mouth at all`)
+  if (speedMouth !== dotMouth) {
+    throw new Error(`the two halves disagree: js/maze.js isTunnel() runs ${speedMouth} column(s) at each ` +
+      `mouth (MOUTH ${speedMouth}, js/maze.js:129) but output/ruin/gen-pac.mjs makePac() leaves ` +
+      `${dotMouth} bare (MOUTH ${dotMouth}, gen-pac.mjs:383) — one file was changed without the other`)
+  }
+  /* THE CONSEQUENCE, on the board that actually ships: slow ⟺ bare. */
+  const grid = M.build()
+  const dotsInMouth = [], bareOutside = []
+  for (const row of M.TUNNEL_ROWS) {
+    for (let c = 0; c < M.W; c++) {
+      if (M.isWall(grid, c, row)) continue
+      const i = M.key(c, row)
+      const carries = grid.orbs[i] || grid.power[i]
+      const slow = M.isTunnel(c, row)
+      if (slow && carries) dotsInMouth.push(`${c},${row}`)
+      if (!slow && !carries) bareOutside.push(`${c},${row}`)
+    }
+  }
+  if (dotsInMouth.length) {
+    throw new Error(`${dotsInMouth.length} collectible(s) sit INSIDE the tunnel mouth (${dotsInMouth.join(' ')}) — ` +
+      `they would be eaten at tunnel speed. isTunnel() (js/maze.js:129) says mouth ${speedMouth}; ` +
+      `the board was dotted at gen-pac.mjs:383's mouth ${dotMouth}`)
+  }
+  if (bareOutside.length) {
+    throw new Error(`${bareOutside.length} tile(s) OUTSIDE the mouth carry nothing (${bareOutside.join(' ')}) — ` +
+      `full-speed ground with no money on it. isTunnel() (js/maze.js:129) says mouth ${speedMouth}; ` +
+      `the board was dotted at gen-pac.mjs:383's mouth ${dotMouth}`)
+  }
+  return `MOUTH ${speedMouth} on both sides — js/maze.js isTunnel() and gen-pac.mjs makePac() agree, and on ` +
+         `rows ${M.TUNNEL_ROWS.join(' + ')} every tile that runs slow is bare and every tile that carries a ` +
+         `collectible runs at full speed (0 offenders)`
+})
+
+/* ── THE ELROY THRESHOLDS — the one §7.2 column a board change voids ─────────
+ *
+ * This is a tables.js↔maze.js COUPLING, so it lives here rather than in the
+ * tables.js block: it cannot run before `load('maze.js')` above.
+ *
+ * `elroy1At` / `elroy2At` are ABSOLUTE ORB COUNTS. Every other number in
+ * SPEED_ROWS is a percentage of a speed and survives any board; these two are
+ * counts and mean nothing without the board they were written for. `js/tables.js`
+ * states the invariant in its own comment — each threshold "fires at the same
+ * FRACTION of the run it always did" — and nothing enforced it: substituting a
+ * different board left all 42 of them unrescaled, slid the whole permanent-chase
+ * switch later into every run, and measured 60 PASS / 0 FAIL (HANDOFF 35).
+ *
+ * THE CURRENT COUNT IS ASKED OF `js/maze.js`, NEVER QUOTED. maze.js self-reports
+ * `stats.orbs` off its own LAYOUT, so the denominator is re-derived on every run
+ * and the number 509 appears nowhere in this check. HANDOFF 36 is that a count
+ * copied out of a document was wrong by 64 and poisoned every ratio built on it.
+ *
+ * THE REFERENCE PAIR IS RE-DERIVED FROM CODE TOO, not from a comment. The two
+ * legacy tables and the 308 below are `js/tables.js` and `js/maze.js` AS THEY
+ * STOOD AT `24a3898^` — the commit before the 25x50 rebuild — read back out of
+ * git and EXECUTED, not transcribed: that maze reports `{open:328, orbs:308}`
+ * from its own build(). 308 is also the only integer denominator between 200 and
+ * 800 for which `round(legacy * orbs / D)` reproduces all 42 shipped values, so
+ * the reference pair is pinned by the shipped table itself and not by anyone's
+ * memory of it. */
+ok('§7.2 every elroy threshold still fires at its canonical FRACTION of the board', () => {
+  const rows = globalThis.SwoobahTables.SPEED_ROWS
+  const orbs = globalThis.SwoobahMaze.stats.orbs      // asked of the board, never quoted
+  const LEGACY_ORBS = 308                             // the 28x31 board these counts were authored on
+  const LEGACY_1 = [20, 30, 40, 40, 40, 50, 50, 50, 60, 60, 60, 80, 80, 80, 100, 100, 100, 100, 120, 120, 120]
+  const LEGACY_2 = [10, 15, 20, 20, 20, 25, 25, 25, 30, 30, 30, 40, 40, 40, 50, 50, 50, 50, 60, 60, 60]
+  if (rows.length !== LEGACY_1.length) {
+    throw new Error(`SPEED_ROWS has ${rows.length} layers, the reference table has ${LEGACY_1.length} — ` +
+      'a layer was added or dropped and the reference fractions no longer line up row for row')
+  }
+  for (let i = 0; i < rows.length; i++) {
+    const pairs = [['elroy1At', LEGACY_1[i]], ['elroy2At', LEGACY_2[i]]]
+    for (let j = 0; j < pairs.length; j++) {
+      const col = pairs[j][0], legacy = pairs[j][1]
+      const got = rows[i][col]
+      const want = Math.round(legacy * orbs / LEGACY_ORBS)
+      if (got !== want) {
+        throw new Error(`layer ${rows[i].layer} ${col} is ${got}, which is ${(100 * got / orbs).toFixed(3)}% of ` +
+          `the ${orbs}-collectible board maze.js reports — but it has always fired at ` +
+          `${(100 * legacy / LEGACY_ORBS).toFixed(3)}% (${legacy} of ${LEGACY_ORBS}). At ${orbs} orbs that same ` +
+          `fraction is ${want}. Either the board moved and the table was not rescaled, or this number was edited`)
+      }
+      if (!(got < orbs)) {
+        throw new Error(`layer ${rows[i].layer} ${col} is ${got} on a ${orbs}-collectible board — it would be ` +
+          'true from the first frame, so the chaser is elroy at spawn')
+      }
+    }
+  }
+  return `${2 * rows.length} thresholds over ${rows.length} layers, every one at its reference fraction of the ` +
+         `${orbs} collectibles maze.js reports — layer 1 switches to permanent chase with ` +
+         `${(100 * rows[0].elroy1At / orbs).toFixed(3)}% of the board left (${rows[0].elroy1At} orbs), the same ` +
+         `fraction as ${LEGACY_1[0]}/${LEGACY_ORBS} = ${(100 * LEGACY_1[0] / LEGACY_ORBS).toFixed(3)}%`
+})
+
 console.log('\nentities.js — §7.1 hunter AI')
 ok('loads', () => { load('entities.js'); return 'ok' })
 ok('§7.1 tie-break order is UP > LEFT > DOWN > RIGHT', () => {
@@ -1227,6 +1360,83 @@ ok('death sequence paints all five beats (reveal / run / seize / winding / rest)
          `${D.PURSUER_REACH}px, tightest ray ${worstRoom.toFixed(1)}px at tile ${worstTile} of ${openTiles} open) · ` +
          `living ${reveal} · run +${fillsRun - fillsReveal} fills · seize ${seize} · wound ${winding} · ` +
          `rest ${rest} rects/frame · seize == body == ${body} cells`
+})
+
+/* ── WHAT `PURSUER_REACH` MEANS, NOT MERELY THAT IT FITS ─────────────────────
+ *
+ * The check above proves the spawn point lands ON the board from every open
+ * tile. That is containment, and containment is a CEILING: it fires when the
+ * reach is too big and says nothing at all when it is too small. `game.js` names
+ * the resulting hazard by name — "WAS 37 (610 ms), AND 37 STILL PASSED — that is
+ * exactly why this moved" — a constant that keeps passing while meaning
+ * something different is HANDOFF 35's whole complaint, and PURSUER_REACH was the
+ * one still unpinned. So the meaning is derived the way the ERRATIC radius was:
+ * by SWEEPING, and asserting the swept number.
+ *
+ * WHAT IS SWEPT. `pursuerSpawn` returns `room`, the length of the ray it chose
+ * (the distance to the farthest board corner from that tile). Walking all 526
+ * open tiles gives 526 rays; the reach is judged as a FRACTION of them, which is
+ * a bound relative to something measured in the same run rather than an absolute
+ * px literal — it survives a change of TILE, of board size and of aspect.
+ *
+ * CALIBRATION, against the measured defect and the measured fix rather than a
+ * guess. Both numbers below were measured on this board by re-running the sweep
+ * with DEATH_RUN_F at its old value:
+ *
+ *                                  tightest ray      mean ray
+ *   DEATH_RUN_F 37 (reach 185)       78.83%           56.60%   <- the defect
+ *   DEATH_RUN_F 46 (reach 230)       98.01%           70.37%   <- shipped
+ *   floor asserted here              90%              63%
+ *
+ * and 98.92% is the reading the same constant had on the old 224x248 board, so
+ * the shipped 98.01% is a restoration rather than a new claim. Both floors sit
+ * roughly halfway between the defect and the fix with room on either side.
+ *
+ * TWO FRACTIONS, NOT ONE, because they fail differently: the tightest-ray
+ * utilisation is a single worst tile and moves only when that tile's ray moves,
+ * while the mean moves when the board's SHAPE changes even if the tightest ray
+ * happens to be preserved. A board swap that kept one honest would have to keep
+ * both. The ceiling (<= 1) is restated here so this check is two-sided on its
+ * own and not only via its neighbour. */
+ok('§5.9 what PURSUER_REACH MEANS on this board — swept over every open tile', () => {
+  const G = globalThis.SwoobahGame
+  const Mz = globalThis.SwoobahMaze
+  const V = G.VIEW, D = G.DEATH
+  const grid = Mz.build()
+  let tightest = Infinity, tightestTile = null, widest = -1, widestTile = null, sum = 0, open = 0
+  for (let r = 0; r < Mz.H; r++) {
+    for (let c = 0; c < Mz.W; c++) {
+      if (Mz.isWall(grid, c, r)) continue
+      open++
+      const sp = G.pursuerSpawn(c * V.TILE + V.TILE / 2, r * V.TILE + V.TILE / 2)
+      sum += D.PURSUER_REACH / sp.room
+      if (sp.room < tightest) { tightest = sp.room; tightestTile = `${c},${r}` }
+      if (sp.room > widest) { widest = sp.room; widestTile = `${c},${r}` }
+    }
+  }
+  if (!open) throw new Error('no open tiles to sweep')
+  const util = D.PURSUER_REACH / tightest
+  const mean = sum / open
+  const diag = Math.hypot(V.BOARD_W, V.BOARD_PX_H)
+  if (util > 1) {
+    throw new Error(`reach ${D.PURSUER_REACH}px is ${(100 * util).toFixed(2)}% of the tightest of ${open} rays ` +
+      `(${tightest.toFixed(2)}px at tile ${tightestTile}) — it does not fit and the bolt spawns off the board`)
+  }
+  if (util < 0.90) {
+    throw new Error(`reach ${D.PURSUER_REACH}px crosses only ${(100 * util).toFixed(2)}% of the tightest of ` +
+      `${open} rays (${tightest.toFixed(2)}px at tile ${tightestTile}); shipped is 98.01% and the measured ` +
+      'defect (DEATH_RUN_F 37, reach 185) was 78.83%. The bolt no longer comes from the far edge — it ' +
+      'materialises inside the board. Fix DEATH_RUN_F, do not lower this floor')
+  }
+  if (mean < 0.63) {
+    throw new Error(`reach ${D.PURSUER_REACH}px averages only ${(100 * mean).toFixed(2)}% of the ${open} rays ` +
+      `available (widest ${widest.toFixed(2)}px at tile ${widestTile}); shipped is 70.37% and the measured ` +
+      'defect (reach 185) was 56.60% — the board grew away from the constant, or the constant shrank')
+  }
+  return `reach ${D.PURSUER_REACH}px (${D.RUN_F}f @ ${D.PURSUER_PX_PER_F}px/f) = ${(100 * util).toFixed(2)}% of the ` +
+         `tightest of ${open} rays (${tightest.toFixed(2)}px at tile ${tightestTile}), ${(100 * mean).toFixed(2)}% ` +
+         `of the mean ray, ${(100 * D.PURSUER_REACH / V.BOARD_PX_H).toFixed(2)}% of the board's ` +
+         `${V.BOARD_PX_H}px height and ${(100 * D.PURSUER_REACH / diag).toFixed(2)}% of its ${diag.toFixed(0)}px diagonal`
 })
 
 /* ── CAST C, UNDER THE SAME LAMP AS THE DEATH ───────────────────────────────
