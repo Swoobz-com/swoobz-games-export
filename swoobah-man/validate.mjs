@@ -963,19 +963,35 @@ ok('render() completes and paints, idle + live + bust', () => {
    *
    * Two numbers that must agree is the whole point. The first attempt at the
    * arithmetic above was 6 out and looked entirely plausible on its own. */
+  /* A COIN IS NOT A POINT, and testing it as one is what made this check
+   * disagree with the renderer by 8 the day the wall grew from 0.50 to 1.15
+   * tiles. Stone covers a coin as soon as it reaches the coin's BOTTOM edge, so
+   * the coin's own on-screen half-height belongs in the comparison. Derived
+   * here from exported primitives rather than copied from the renderer — the
+   * width magnification cancels out of it exactly:
+   *
+   *   ry = COIN_R * povS(r+0.5) * rowSquash(r)
+   *      = COIN_R * povS(r+0.5) * (povY(r+1) - povY(r)) / (TILE * povS(r+0.5))
+   *      = COIN_R * (povY(r+1) - povY(r)) / TILE
+   *
+   * so this stays an independent derivation of WHICH coins are hidden and does
+   * not call behindStone(). The tolerance is 0: two correct derivations of the
+   * same set agree exactly, and the +/-2 that used to sit here was absorbing
+   * precisely this defect. */
   let expectHidden = 0
   for (let r = 0; r < Mz.H; r++) {
+    const ry = G.VIEW.COIN_R * (G.VIEW.povY(r + 1) - G.VIEW.povY(r)) / G.VIEW.TILE
     for (let cc = 0; cc < Mz.W; cc++) {
       const k = Mz.key(cc, r)
       if (!grid.orbs[k] && !grid.power[k]) continue
       for (let q = r + 1; q < Mz.H; q++) {
         if (!Mz.isWall(grid, cc, q)) continue
-        if (G.VIEW.povY(q) - G.VIEW.WALL < G.VIEW.cell(cc, r).cy) expectHidden++
+        if (G.VIEW.povY(q) - G.VIEW.WALL < G.VIEW.cell(cc, r).cy + ry) expectHidden++
         break
       }
     }
   }
-  if (Math.abs(xray - expectHidden) > 2) {
+  if (xray !== expectHidden) {
     throw new Error(`the renderer x-rayed ${xray} coins but the LAYOUT + camera say ${expectHidden} have stone ` +
                     'in front of them — one of the two is measuring the wrong thing, so neither can be trusted')
   }

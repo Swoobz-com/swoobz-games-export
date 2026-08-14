@@ -135,7 +135,19 @@
   var POV_KX     = 1.3125;
   var POV_KY     = 1.500;
   var POV_SQUASH = 0.50;
-  var POV_WALL_TILES = 0.50;
+  /* 1.15 TILES — Tim's call, 14 Aug, off the four-height ladder in
+   * output/preview/. It is the value his own camera template measures: the wall
+   * face over the row height is 2.3, and at the 0.50 squash that is 1.15 tiles.
+   *
+   * It was 0.50 while legibility still depended on it. It does not any more —
+   * the never-occlude rule (render()'s three passes) x-rays every coin that
+   * stands behind stone, so no wall height can hide the money. That made this a
+   * FREE choice, and it is now spent on the art rather than on the gate.
+   *
+   * It is also the proportion the STENCIL is authored at (output/marble/
+   * stencil.mjs), so the generated masonry courses land undistorted: pick a
+   * different height later and the side-face art is drawn for the wrong ratio. */
+  var POV_WALL_TILES = 1.15;
   var POV_WALL   = POV_WALL_TILES * TILE;   // 4 logical px at TILE 8
 
   var BOARD_H = Math.round(ROWS * TILE * POV_SQUASH);   // the PROJECTED depth
@@ -2950,7 +2962,14 @@
        *    cell(col,row)  the tile's projected box + its scale, for crops
        *    point(bx,by)   a free board-px position -> screen
        *    WALL           the constant screen extrusion of a wall block */
+      /*    COIN_R  the coin's half-width in BOARD px. Exported because the
+       *            never-occlude gate has to know how big a coin is to re-derive
+       *            which coins stone covers: the renderer x-rays a coin when the
+       *            stone reaches its BOTTOM edge, not its centre, and a gate that
+       *            tests the centre silently under-counts. It agreed at a 0.50
+       *            wall and disagreed by 8 coins at 1.15. */
       povS: povS, povX: povX, povY: povY, point: povPoint, WALL: POV_WALL,
+      COIN_R: COIN_R,
       cell: function (col, row) {
         return {
           x0: povX(col, row + 1), x1: povX(col + 1, row + 1),
