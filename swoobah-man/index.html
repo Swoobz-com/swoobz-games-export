@@ -147,6 +147,10 @@
 <script src="js/entities.js"></script>
 <script src="js/round.js"></script>
 <script src="js/ui.js"></script>
+<!-- THE COIN, as a sprite sheet, BEFORE game.js: game.js reads the global at
+     load and makes its two Image objects once. Loaded after it, the board would
+     paint the procedural fallback coin forever and nothing would say so. -->
+<script src="js/coinsheet.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

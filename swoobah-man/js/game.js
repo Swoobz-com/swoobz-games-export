@@ -1041,6 +1041,27 @@
   var CHECKER     = 1;      // checker cell, in tiles
   var COIN_R      = 1.45;   // 0.18 tile — leaves the corridor floor some air
   var COIN_SHADE  = 0.45;   // how far the coin's own shadow sits below it
+  /* THE X-RAY DIM, as ONE constant. It was a bare 0.62 inside coinPaths, which
+   * was fine while there was one way to paint a coin; there are two now (the
+   * sheet and the paths) and "behind that block" has to be the SAME tell in
+   * both or the fallback reads as a different rule rather than as the same coin
+   * drawn a different way. */
+  var COIN_XRAY_A = 0.62;
+  /* THE SPIN, in frames per sheet cell. A MODULE CONSTANT, and that is the
+   * whole of RG-C5 here: the coin turns at one rate for every player, on every
+   * rung, at every wager, in every session. 6 frames a cell over the sheet's 10
+   * cells is 60 frames — one full turn a second at the arcade's 60.606 Hz. The
+   * same 6 the power orb breathes on, deliberately: two clocks on one board
+   * that are ALMOST the same rate beat against each other. */
+  var COIN_SPIN_F = 6;
+  /* Where the spin RESTS once the round resolves. `boardIsSettled()` stops the
+   * power orb breathing so the death can come to rest, and a field of 509
+   * spinning coins is a far larger idle loop than one pulsing orb — so it stops
+   * on the same predicate. Cell 0 is the widest face the sheet has (22 of its
+   * 48 px, against 2 px edge-on): the coin comes to rest showing its money,
+   * which is the same reasoning as POWER_REST_R resting at the orb's mid
+   * radius rather than wherever the sine happened to be. */
+  var COIN_REST_CELL = 0;
   var POWER_R     = 2.3;    // 0.29 tile
   var POWER_BREATH= 0.4;    // ± while a run is LIVE. Never while it is settled.
   var POWER_REST_R= POWER_R;// power-orb radius once the board is a still life
@@ -1057,6 +1078,70 @@
   var GATE_SHUT_A = 0.34;
   var GATE_BAR_H  = 1.2;    // the blood lintel, in logical px
   var SHADOW_A    = 0.32;   // sprite contact shadows
+
+  /* ── THE COIN SHEET ───────────────────────────────────────────────────────
+   *
+   * `js/coinsheet.js` carries the coin as two 480x48 sprite sheets — ten 48px
+   * cells of one turn about the vertical axis, live and dead — as data URIs.
+   * Why a sprite at all, and why a data URI rather than a linked PNG, is
+   * documented at the top of that file; the short of the second is that a
+   * file://-loaded <img> TAINTS the canvas and every pixel instrument in this
+   * repo reads the board back with getImageData().
+   *
+   * TWO Image OBJECTS, MADE ONCE, HERE. Not per frame, not per row, not per
+   * coin: 509 coins reach the screen every frame and anything allocated inside
+   * that loop is 509 allocations at 60 Hz. Made at module load rather than in
+   * boot() because the node gate never calls boot() — it loads this file and
+   * renders — and a coin the gate cannot see is a coin the gate cannot check.
+   *
+   * `typeof Image` is the headless guard. Every `_qa-*` probe that drives the
+   * renderer in bare node has no Image constructor, gets no sheet, and paints
+   * the procedural coin exactly as it did before this change. */
+  var COIN_CELL = 0, COIN_CELLS = 0;
+  var coinLive = null, coinDead = null;
+  (function () {
+    var S = root.SwoobahCoinSheet;
+    if (!S || typeof Image === 'undefined') return;
+    COIN_CELL = S.CELL; COIN_CELLS = S.CELLS;
+    coinLive = new Image(); coinLive.src = S.live;
+    coinDead = new Image(); coinDead.src = S.dead;
+  })();
+
+  /** The sheet to paint `dead` coins from, or NULL if it cannot be painted yet.
+   *
+   *  A DATA URI STILL DECODES ASYNCHRONOUSLY. It is same-origin and it never
+   *  hits the network, but it is not ready on the frame it is assigned, and the
+   *  board must never render without money on it — not for one frame. Until
+   *  BOTH sheets report decoded this returns null and drawCoinRow falls back to
+   *  the procedural coin, which is why that code is still here.
+   *
+   *  BOTH, not either. The lock signal is the whole field going grey; a live
+   *  sheet that had decoded while the dead one had not would show a locked
+   *  board still paying gold, which is the one thing a lock signal may not do.
+   *
+   *  `complete && naturalWidth` is the browser's own answer and it is read
+   *  live, per frame — cheap (two property reads per row), and it means there
+   *  is no second flag to fall out of step with the images themselves. */
+  function coinSheet(dead) {
+    if (!coinLive || !coinDead) return null;
+    if (!coinLive.complete || !coinLive.naturalWidth) return null;
+    if (!coinDead.complete || !coinDead.naturalWidth) return null;
+    return dead ? coinDead : coinLive;
+  }
+
+  /** THE SPIN: ONE cell index for the WHOLE BOARD, and it is a function of the
+   *  frame counter and nothing else.
+   *
+   *  RG-C5 IS STRUCTURAL HERE, not a comment. The index cannot vary with the
+   *  rung, the wager, the multiplier or the session because none of those is in
+   *  scope — the only argument is the state's frame counter. A per-coin phase
+   *  offset would be a defect of the same family: the board spins in sync, so
+   *  the field reads as one object turning rather than as 509 independent
+   *  animations, and no coin can ever be made to look more alive than another. */
+  function coinCell(s) {
+    if (boardIsSettled(s)) return COIN_REST_CELL;
+    return Math.floor(s.frame / COIN_SPIN_F) % COIN_CELLS;
+  }
 
   function setupCanvas() {
     canvas = document.getElementById('screen');
@@ -1615,7 +1700,7 @@
         x.moveTo(list[i] + rx, list[i + 1]);
         x.ellipse(list[i], list[i + 1], rx, ry, 0, 0, Math.PI * 2);
       }
-      x.globalAlpha = 0.62;
+      x.globalAlpha = COIN_XRAY_A;
       x.fillStyle = cFace;
       x.fill();
       /* THE RING CARRIES THE STATE, BECAUSE IT IS MOST OF THE COIN.
@@ -1676,6 +1761,35 @@
     x.stroke();
   }
 
+  /* THE SAME COINS, PAINTED FROM THE SHEET.
+   *
+   * One `drawImage` per coin, from the one cell the whole board is turned to.
+   * The batching that coinPaths does — three paths per row whatever the row
+   * holds — has no analogue here: a blit is a blit. What it keeps is the
+   * BATCH's other job, which is that the four lists (orb / power x open-air /
+   * x-rayed) each arrive already sorted into one treatment, so the alpha is set
+   * once for a whole list rather than per coin.
+   *
+   * THE FOOTPRINT IS THE COIN'S OWN, UNCHANGED. `r` is the same
+   * `COIN_R * povS(row + 0.5)` the ellipse used for its half-WIDTH, and the
+   * destination is the square of side 2r centred on the tile's projected
+   * centre. The sheet's cells are square and the coin inside them stands up
+   * rather than lying down, so the sprite is taller than the ellipse it
+   * replaces and exactly as wide — which is the point: a flat gold disc
+   * measured 1.40:1 on sandstone and could not be seen, and a struck coin
+   * carries its own near-black.
+   *
+   * NOTHING IS ALLOCATED IN HERE. No object, no array, no closure — 509 coins
+   * a frame at 60 Hz is the one loop in this renderer where that matters. */
+  function coinSprites(x, list, img, cell, r, alpha) {
+    var i, sx = cell * COIN_CELL, d = r * 2;
+    if (alpha !== 1) x.globalAlpha = alpha;
+    for (i = 0; i < list.length; i += 2) {
+      x.drawImage(img, sx, 0, COIN_CELL, COIN_CELL, list[i] - r, list[i + 1] - r, d, d);
+    }
+    if (alpha !== 1) x.globalAlpha = 1;
+  }
+
   /** Has the run LOCKED? True from the frame the pursuer spawns onward, and
    *  keyed on the death clock alone — never on the rung, the wager or the
    *  multiplier, so it flips on the same frame at 1.01x and at 400x. */
@@ -1715,8 +1829,20 @@
      * signals, and it is the same change at dot 1, where 307 coins go out at
      * once, as at dot 400. */
     var dead = runLocked(s);
-    if (dots.length) coinPaths(ctx, dots, COIN_R * sc, COIN_R * sc * sq, dead, false);
-    if (dotsX.length) coinPaths(ctx, dotsX, COIN_R * sc, COIN_R * sc * sq, dead, true);
+    /* ONE decision for the row, taken once: is there a sheet to paint from?
+     * `dead` picks WHICH sheet — the same predicate, `runLocked(s)`, that used
+     * to pick the dead palette. There is no second source of truth for the
+     * lock: the sheets are pixel-identical in geometry and differ only in the
+     * ink, so swapping them IS the palette swap, done to a bitmap. */
+    var img = coinSheet(dead);
+    var cell = img ? coinCell(s) : 0;
+    if (img) {
+      if (dots.length) coinSprites(ctx, dots, img, cell, COIN_R * sc, 1);
+      if (dotsX.length) coinSprites(ctx, dotsX, img, cell, COIN_R * sc, COIN_XRAY_A);
+    } else {
+      if (dots.length) coinPaths(ctx, dots, COIN_R * sc, COIN_R * sc * sq, dead, false);
+      if (dotsX.length) coinPaths(ctx, dotsX, COIN_R * sc, COIN_R * sc * sq, dead, true);
+    }
     /* The power orb breathes while a run is LIVE and is a still life the instant
      * it resolves. Both the rate and the amplitude are module constants — this
      * is identical at rung 1 and at rung 400 (RG-C5). The x-rayed orbs breathe
@@ -1725,8 +1851,13 @@
      * on board position, and RG-C5 is about what the signal is keyed on. */
     if (pow.length || powX.length) {
       var rad = (boardIsSettled(s) ? POWER_REST_R : POWER_R + Math.sin(s.frame / 6) * POWER_BREATH) * sc;
-      if (pow.length) coinPaths(ctx, pow, rad, rad * sq, dead, false);
-      if (powX.length) coinPaths(ctx, powX, rad, rad * sq, dead, true);
+      if (img) {
+        if (pow.length) coinSprites(ctx, pow, img, cell, rad, 1);
+        if (powX.length) coinSprites(ctx, powX, img, cell, rad, COIN_XRAY_A);
+      } else {
+        if (pow.length) coinPaths(ctx, pow, rad, rad * sq, dead, false);
+        if (powX.length) coinPaths(ctx, powX, rad, rad * sq, dead, true);
+      }
     }
   }
 
@@ -2988,6 +3119,19 @@
         return { x0: VIEW_W / 2 - w / 2, x1: VIEW_W / 2 + w / 2,
                  y0: y - 9, y1: y - 9 + (lines || 2) * 10 + 6 };
       },
+    },
+    /** THE COIN, as data. Exported for the same reason AVATAR_PX and PX_BLEED
+     *  are: the gate has to prove the spin is one board-wide index off the
+     *  frame counter, and a gate that hardcodes 6 keeps passing the day someone
+     *  sets COIN_SPIN_F to 1. `ready()` is what lets the gate drive BOTH paint
+     *  paths — the sheet and the procedural fallback — in one process, so the
+     *  fallback is checked in the state it actually runs in rather than assumed
+     *  to work. */
+    COIN: {
+      R: COIN_R, SPIN_F: COIN_SPIN_F, REST_CELL: COIN_REST_CELL,
+      CELL: COIN_CELL, CELLS: COIN_CELLS, XRAY_A: COIN_XRAY_A,
+      cell: coinCell,
+      ready: function () { return !!coinSheet(false); },
     },
     /** CAST C, as data. The gate reads AVATAR_PX rather than hardcoding 132, and
      *  the standalone cast renderers can read the WIRED grids rather than the

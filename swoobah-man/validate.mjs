@@ -486,6 +486,77 @@ ok('RTP identity holds at every rung of the ship profile', () => {
 })
 ok('round.js loads', () => { load('round.js'); return 'ok' })
 
+console.log('\ncoinsheet.js — the coin, as a sprite sheet')
+/** A PNG's own IHDR, read from the data URI. Nothing decodes the image — the
+ *  first 24 bytes of a PNG are the signature, one chunk length, `IHDR`, and the
+ *  width and height as big-endian u32. That is enough to hold the module's
+ *  MANIFEST (CELL, CELLS) against the picture it actually carries. */
+const pngSize = (uri) => {
+  const b = Buffer.from(String(uri).split(',')[1] || '', 'base64')
+  if (b.length < 24 || b.readUInt32BE(0) !== 0x89504e47) throw new Error('not a PNG data URI')
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }
+}
+/* A HEADLESS `Image`, and it is what lets this gate see the coin at all.
+ *
+ * game.js makes its two Image objects at load and gates the sprite path on the
+ * browser's own `complete && naturalWidth`. In bare node there is no Image
+ * constructor, so every `_qa-*` probe gets no sheet and paints the procedural
+ * coin — which is correct for them and useless here: a gate that only ever
+ * exercises the fallback cannot check the thing that ships.
+ *
+ * So the stub reports the sheet's REAL dimensions (read out of the PNG above,
+ * not asserted) and — this is the part that matters — its `complete` flag is
+ * WRITABLE. `coinSheetDecoded(false)` puts the renderer back on the fallback
+ * mid-process, which is how the fallback gets checked in the state it actually
+ * runs in (every page load, until the data URI has decoded) rather than assumed
+ * to work because the code is still there. */
+const MADE_IMAGES = []
+class StubImage {
+  constructor () {
+    this.complete = false; this.naturalWidth = 0; this.naturalHeight = 0; this._src = ''
+    MADE_IMAGES.push(this)
+  }
+  get src () { return this._src }
+  set src (v) {
+    this._src = v
+    const d = pngSize(v)
+    this.complete = true; this.naturalWidth = d.w; this.naturalHeight = d.h
+  }
+}
+globalThis.Image = StubImage
+/** Put every Image the game made into the decoded / not-yet-decoded state. */
+const coinSheetDecoded = (on) => {
+  for (const im of MADE_IMAGES) {
+    im.complete = !!on
+    im.naturalWidth = on ? pngSize(im._src).w : 0
+  }
+}
+ok('loads, and its MANIFEST matches the PNG it carries', () => {
+  load('coinsheet.js')
+  const S = globalThis.SwoobahCoinSheet
+  if (!S) throw new Error('coinsheet.js did not define SwoobahCoinSheet')
+  /* The module DECLARES a cell size and a cell count and the renderer slices on
+   * those two numbers alone. If the picture underneath is a different shape the
+   * board draws a fraction of a coin, or a coin and a sliver of the next one,
+   * and nothing throws — the slice is just arithmetic. Both sheets are held
+   * against their own IHDR, and against each other: the dead sheet is the live
+   * one remapped, so any difference in geometry means it was regenerated rather
+   * than derived and the lock would read as the coins being swapped out. */
+  const live = pngSize(S.live), dead = pngSize(S.dead)
+  for (const [name, d] of [['live', live], ['dead', dead]]) {
+    if (d.w !== S.CELL * S.CELLS || d.h !== S.CELL) {
+      throw new Error(`the ${name} sheet is ${d.w}x${d.h}, but the manifest says ` +
+                      `${S.CELLS} cells of ${S.CELL} (${S.CELL * S.CELLS}x${S.CELL})`)
+    }
+  }
+  if (live.w !== dead.w || live.h !== dead.h) {
+    throw new Error(`live ${live.w}x${live.h} and dead ${dead.w}x${dead.h} are different shapes — ` +
+                    'the dead sheet must be the live one remapped, not a second render')
+  }
+  return `${S.CELLS} cells of ${S.CELL}px · live ${(S.live.length / 1024).toFixed(0)} KB · ` +
+         `dead ${(S.dead.length / 1024).toFixed(0)} KB · data URI (a linked PNG would taint the canvas)`
+})
+
 console.log('\ngame.js — headless engine smoke (real loop, no canvas)')
 ok('loads without a DOM (chassis absent → no-op UI)', () => { load('game.js'); return 'ok' })
 
@@ -766,6 +837,7 @@ function stubCtx(w = 448, record = false) {
   const transforms = []
   const rects = []
   const ellipses = []
+  const images = []
   const h = Math.round(w * 256 / 232)
   const noop = () => {}
   const grad = { addColorStop: (_, c) => ink.add(String(c)) }
@@ -792,6 +864,34 @@ function stubCtx(w = 448, record = false) {
       if (k === 'ellipse') {
         return (x, y, rx, ry) => { calls.ellipse++; ellipses.push({ x, y, rx, ry, a: alpha }) }
       }
+      /* DRAWIMAGE SOURCE + DESTINATION RECTS, always recorded, for exactly the
+       * reason the ellipse centres are: the coin is a SPRITE now, and the only
+       * proof that a PARTICULAR coin reached the screen is that a blit landed
+       * on its projected centre. A `drawImage` COUNT is even weaker here than
+       * the ellipse count was — every coin costs exactly one call whichever
+       * branch it takes, so the total is identical whether the never-occlude
+       * split works or every coin is drawn twice in open air and the x-rayed
+       * half is skipped.
+       *
+       * The SOURCE rect is recorded too, and it carries the spin: which of the
+       * sheet's ten cells the whole board is turned to is `sx / CELL`, and that
+       * is the only place the animation is visible at all to a recording stub.
+       *
+       * All three drawImage arities are normalised to one shape. The 3-arg form
+       * is the board cache's own blit (`drawImage(cv, 0, 0)`), which never runs
+       * headlessly but must not throw if it ever does. */
+      if (k === 'drawImage') {
+        return (im, a, b, c, d, e, f, g, h) => {
+          calls.drawImage++
+          const nine = h !== undefined
+          images.push({
+            sx: nine ? a : 0, sy: nine ? b : 0, sw: nine ? c : 0, sh: nine ? d : 0,
+            x: nine ? e : a, y: nine ? f : b,
+            w: nine ? g : (c === undefined ? 0 : c), h: nine ? h : (d === undefined ? 0 : d),
+            a: alpha,
+          })
+        }
+      }
       if (k === 'save') return () => { calls.save++; stack.push([fillStyle, alpha, scale]) }
       if (k === 'restore') return () => {
         calls.restore++
@@ -813,7 +913,7 @@ function stubCtx(w = 448, record = false) {
       return true
     },
   })
-  return { ctx, calls, ink, transforms, rects, ellipses, w, h }
+  return { ctx, calls, ink, transforms, rects, ellipses, images, w, h }
 }
 
 /** Three real frames — idle, mid-run, and the Warden — through the real render. */
@@ -896,7 +996,7 @@ ok('render() completes and paints, idle + live + bust', () => {
     throw new Error(`the ${walls} wall tiles account for ${stone} lineTo — under the ${3 * walls} one ` +
                     'trapezoid each would take, so the stone is not being traced per tile')
   }
-  /* THE MONEY CHECK IS NOW POSITIONAL, AND IT HAD TO BECOME SO.
+  /* THE MONEY CHECK IS POSITIONAL, AND IT IS NOW A BLIT.
    *
    * It WAS `ellipse >= 2 * coins` — a seat and a face each. That number went
    * red the moment the never-occlude split landed (470 for 308 coins), and the
@@ -904,27 +1004,66 @@ ok('render() completes and paints, idle + live + bust', () => {
    * §5 forbids, and here it would also have been WRONG rather than merely
    * slack: under the split a coin in open air draws 2 ellipses and a coin
    * behind stone draws 1, so NO single total distinguishes "every coin was
-   * drawn" from "half of them were drawn twice". The count cannot express the
-   * claim any more, so the claim is asserted directly instead.
+   * drawn" from "half of them were drawn twice". The count could not express
+   * the claim, so the claim was asserted directly instead.
    *
-   * EVERY COIN ON THE BOARD MUST HAVE AN ELLIPSE AT ITS OWN PROJECTED CENTRE.
-   * Both branches trace the face at exactly `cell(col,row).cx/cy`; only the
-   * seat (pushed down) and the slash differ. So the projected centre of every
-   * orb and power orb is looked up in the recorded ellipse set. Delete the
-   * x-ray branch and 146 specific coins vanish from that set and are NAMED.
+   * ── AND RE-INSTRUMENTED FOR THE SPRITE ────────────────────────────────────
+   *
+   * The coin is a bitmap now (js/coinsheet.js), so there are no coin ellipses
+   * at all and BOTH of the derivations that used to live here are dead: the
+   * positional lookup had nothing to look up, and `xray = 2*coins - ellipses`
+   * had nothing to subtract. Deleting them was not an option and neither was
+   * relaxing them, so the PROPERTIES are kept verbatim and only the INSTRUMENT
+   * changed — `stubCtx` records drawImage destination rects exactly the way it
+   * records ellipse centres, and the same two claims are re-derived off those:
+   *
+   *   (a) EVERY COIN ON THE BOARD MUST HAVE A BLIT AT ITS OWN PROJECTED CENTRE.
+   *       Both branches blit the same square centred on `cell(col,row).cx/cy`;
+   *       only the alpha differs. Skip the x-ray batch and specific coins
+   *       vanish from the set and are NAMED, exactly as before.
+   *   (b) the blit is SQUARE and, for an orb, the coin's own on-screen size —
+   *       `2 * COIN_R * povS(row+0.5)`, re-derived here from exported
+   *       primitives. This is what stops "every coin drawn at one fixed rect"
+   *       from satisfying (a) by accident; a count never could.
    *
    * The centres are re-derived from the MAZE LAYOUT and the EXPORTED CAMERA —
    * `Mz.build()` plus `G.VIEW.cell()` — never from the renderer's own
    * occlusion table. A gate that asked the renderer which coins it had decided
    * to hide would be marking its own homework (learning 29). */
-  const at = new Set(shot.ellipses.map((e) => `${e.x.toFixed(2)},${e.y.toFixed(2)}`))
-  const missing = []
+  const CN = G.COIN
+  if (!CN.ready()) throw new Error('the coin sheet never decoded in the gate — every assertion below ' +
+                                   'would be measuring the procedural fallback instead of what ships')
+  const ikey = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`
+  const blitAt = new Map()
+  for (const im of shot.images) blitAt.set(ikey(im.x + im.w / 2, im.y + im.h / 2), im)
+  const missing = [], misSized = [], offSheet = []
+  /* The SPLIT is real, and both halves are populated. A board where every coin
+   * took the same branch would satisfy (a) above while proving nothing about
+   * the x-ray path. Under the sprite the two branches differ in exactly one
+   * recorded thing — the globalAlpha in force when the blit went out — so that
+   * is what separates them, and `COIN.XRAY_A` is read from the engine rather
+   * than written here as 0.62. */
+  let xray = 0
   for (let r = 0; r < Mz.H; r++) {
     for (let cc = 0; cc < Mz.W; cc++) {
       const k = Mz.key(cc, r)
       if (!grid.orbs[k] && !grid.power[k]) continue
       const cell = G.VIEW.cell(cc, r)
-      if (!at.has(`${cell.cx.toFixed(2)},${cell.cy.toFixed(2)}`)) missing.push(`(${cc},${r})`)
+      const im = blitAt.get(ikey(cell.cx, cell.cy))
+      if (!im) { missing.push(`(${cc},${r})`); continue }
+      if (Math.abs(im.w - im.h) > 1e-9) misSized.push(`(${cc},${r}) ${im.w.toFixed(2)}x${im.h.toFixed(2)}`)
+      else if (grid.orbs[k]) {
+        const want = CN.R * G.VIEW.povS(r + 0.5) * 2
+        if (Math.abs(im.w - want) > 1e-9) {
+          misSized.push(`(${cc},${r}) ${im.w.toFixed(3)} want ${want.toFixed(3)}`)
+        }
+      }
+      /* and it came out of the SHEET — a whole cell of it, off the top row */
+      if (im.sy !== 0 || im.sw !== CN.CELL || im.sh !== CN.CELL || im.sx % CN.CELL !== 0 ||
+          im.sx / CN.CELL >= CN.CELLS) {
+        offSheet.push(`(${cc},${r}) src ${im.sx},${im.sy} ${im.sw}x${im.sh}`)
+      }
+      if (im.a !== 1) xray++
     }
   }
   if (missing.length) {
@@ -933,25 +1072,29 @@ ok('render() completes and paints, idle + live + bust', () => {
                     (missing.length > 8 ? ` …and ${missing.length - 8} more` : '') +
                     ' — the NEVER-OCCLUDE rule is not holding')
   }
-  /* The SPLIT is real, and both halves are populated. A board where every coin
-   * took the same branch would satisfy the positional check above while proving
-   * nothing about the x-ray path, so the two are counted separately: an open-air
-   * coin traces 2 ellipses (seat + face) and an x-rayed one traces 1 (face),
-   * so `xray = 2*coins - coinEllipses`.
-   *
-   * THE COINS ARE NOT THE ONLY ELLIPSES IN THE FRAME, and assuming they were
-   * put this line 6 out on the first attempt — it read 146 x-rayed while the
-   * positional check above, which cannot be fooled, named 152. The cast draws
-   * ellipses too. So the entity baseline is MEASURED, by rendering the same
-   * state with every coin removed, and subtracted. A derived count that agrees
-   * with a direct one only because two errors cancelled is the exact shape of
-   * learning 29, and it was caught by having both numbers rather than one. */
+  if (misSized.length) {
+    throw new Error(`${misSized.length} coins were blitted at the wrong rect — the sprite is square and an ` +
+                    `orb's side is 2 * COIN_R * povS(row+0.5): ${misSized.slice(0, 6).join(' · ')}`)
+  }
+  if (offSheet.length) {
+    throw new Error(`${offSheet.length} coins were not blitted from a whole cell of the ${CN.CELLS}x${CN.CELL} ` +
+                    `sheet: ${offSheet.slice(0, 6).join(' · ')}`)
+  }
+  /* THE CONTROL, and it is the same one the ellipse era needed: prove the blits
+   * counted above belong to the COIN LAYER and not to something else that draws
+   * images. Render the identical state with every coin removed — not one blit
+   * may land on any coin's projected centre. Without it, a renderer that
+   * blitted a sprite over the whole board would satisfy every assertion here.
+   * (A derived count that agrees with a direct one only because two errors
+   * cancelled is the exact shape of learning 29.) */
   const coinless = G.newGame()
   for (let i = 0; i < coinless.grid.orbs.length; i++) { coinless.grid.orbs[i] = false; coinless.grid.power[i] = false }
-  const notCoins = frame(coinless).calls.ellipse
-  const coinEllipses = withStone.ellipse - notCoins
-  const xray = 2 * coins - coinEllipses
-  if (xray <= 0) throw new Error(`no coin took the x-ray branch (${coinEllipses} coin ellipses for ${coins} coins) — ` +
+  const ghosts = frame(coinless).images.filter((im) => blitAt.has(ikey(im.x + im.w / 2, im.y + im.h / 2)))
+  if (ghosts.length) {
+    throw new Error(`${ghosts.length} images still land on coin centres with every coin removed — the blits ` +
+                    'counted above are not the coin layer')
+  }
+  if (xray <= 0) throw new Error(`no coin took the x-ray branch (all ${coins} blitted at full alpha) — ` +
                                  'either every coin is in open air, or the split is not wired')
   if (xray >= coins) throw new Error(`all ${coins} coins took the x-ray branch — the open-air path is not being drawn`)
   /* AND IT IS CROSS-CHECKED against a second, independent derivation of the
@@ -996,8 +1139,109 @@ ok('render() completes and paints, idle + live + bust', () => {
                     'in front of them — one of the two is measuring the wrong thing, so neither can be trusted')
   }
   return `${c.fill} fills · ${c.stroke} strokes · ${stone} lineTo of stone (${walls} wall tiles) · ` +
-         `all ${coins} coins at their projected centres, ${xray} of them x-rayed behind stone ` +
-         `(${withStone.ellipse} ellipses) · ${c.fillText} fillText`
+         `all ${coins} coins blitted from the sheet at their projected centres, ${xray} of them x-rayed ` +
+         `behind stone at alpha ${CN.XRAY_A} · ${c.fillText} fillText`
+})
+
+ok('THE SPIN: one board-wide cell off the frame counter, and off nothing else (RG-C5)', () => {
+  /* WHAT AN ANIMATED COIN CAN GO WRONG AS, and why a count sees none of it.
+   * Every coin costs exactly one drawImage whatever cell it is turned to, so
+   * the call totals are identical for a board that spins, a board frozen on one
+   * frame, a board where each coin carries its own phase offset, and a board
+   * whose spin speeds up as the multiplier climbs. Only the SOURCE RECT tells
+   * them apart, which is why stubCtx records it.
+   *
+   * The last of those four is the reason this check exists at all. RG-C5 is
+   * structural: nothing about how the game moves may be keyed on how much money
+   * is on the line. A coin that spun faster at 50x than at 1.01x would be a
+   * reward signal riding on the animation, and it would be invisible to every
+   * other check in this file. So the money is DRIVEN — same frame counter, four
+   * wildly different rounds — and the cell must not move.
+   *
+   * Every constant is read from the engine (`G.COIN`), never written here: a
+   * gate that hardcodes 6 keeps passing the day someone sets COIN_SPIN_F to 1. */
+  const G = globalThis.SwoobahGame, Mz = globalThis.SwoobahMaze
+  const CN = G.COIN
+  const grid = Mz.build()
+  const centres = new Set()
+  for (let r = 0; r < Mz.H; r++) {
+    for (let cc = 0; cc < Mz.W; cc++) {
+      const k = Mz.key(cc, r)
+      if (grid.orbs[k] || grid.power[k]) centres.add(`${G.VIEW.cell(cc, r).cx.toFixed(2)},${G.VIEW.cell(cc, r).cy.toFixed(2)}`)
+    }
+  }
+  /** The set of sheet cells the COIN LAYER used in one real frame. */
+  const cellsIn = (s) => {
+    const st = stubCtx()
+    G.__setContextsForTest(st.ctx, { width: st.w, height: st.h })
+    G.render(s)
+    const seen = new Set()
+    for (const im of st.images) {
+      if (centres.has(`${(im.x + im.w / 2).toFixed(2)},${(im.y + im.h / 2).toFixed(2)}`)) seen.add(im.sx / CN.CELL)
+    }
+    return seen
+  }
+  /* 1. THE BOARD SPINS IN SYNC. One cell per frame, for all 509 coins. */
+  const live = G.newGame()
+  const walk = []
+  for (let f = 0; f < CN.CELLS * CN.SPIN_F; f++) {
+    live.frame = f
+    const seen = cellsIn(live)
+    if (seen.size !== 1) {
+      throw new Error(`frame ${f} painted the coins from ${seen.size} different sheet cells ` +
+                      `(${[...seen].join(',')}) — the board must spin as ONE object, not 509`)
+    }
+    walk.push([...seen][0])
+  }
+  /* 2. AND IT ACTUALLY TURNS, through every cell the sheet has, on the declared
+   *    period. `floor(frame / SPIN_F) % CELLS` is the claim; a frozen index and
+   *    a wrong period both land here. */
+  const wrong = walk.findIndex((v, f) => v !== Math.floor(f / CN.SPIN_F) % CN.CELLS)
+  if (wrong >= 0) {
+    throw new Error(`frame ${wrong} is on sheet cell ${walk[wrong]}, not the ` +
+                    `${Math.floor(wrong / CN.SPIN_F) % CN.CELLS} that floor(frame/${CN.SPIN_F}) % ${CN.CELLS} asks for`)
+  }
+  if (new Set(walk).size !== CN.CELLS) {
+    throw new Error(`the spin only ever reaches ${new Set(walk).size} of the sheet's ${CN.CELLS} cells over a ` +
+                    'whole period — part of the turn is never drawn')
+  }
+  /* 3. RG-C5. Same frame, four rounds that could not differ more in money. */
+  const RD = globalThis.SwoobahRound
+  const money = [
+    ['idle, no round', () => {}],
+    ['rung 0 at the minimum wager', (s) => { arm(s, 1e9); s.round.rung = 0; s.round.wagerLamports = RD.MIN_WAGER }],
+    ['rung 400 at 100x the wager', (s) => { arm(s, 1e9); s.round.rung = 400; s.round.wagerLamports = RD.MIN_WAGER * 100n }],
+    ['one dot from the Warden', (s) => { arm(s, 1); s.round.rung = 220 }],
+  ]
+  const F = CN.SPIN_F * 3 + 1                      // a frame that is mid-cell, not on a boundary
+  const at = money.map(([name, set]) => {
+    const s = G.newGame(); set(s); s.frame = F
+    const seen = cellsIn(s)
+    if (seen.size !== 1) throw new Error(`${name}: ${seen.size} cells in one frame`)
+    return [name, [...seen][0]]
+  })
+  const spread = new Set(at.map((a) => a[1]))
+  if (spread.size !== 1) {
+    throw new Error('the spin is keyed on the MONEY: at frame ' + F + ' — ' +
+                    at.map(([n, v]) => `${n} -> cell ${v}`).join(' · ') + ' (RG-C5)')
+  }
+  /* 4. AND IT COMES TO REST. A resolved board is a still life (PROTECT #6) —
+   *    509 coins going on turning after the round is over is the largest idle
+   *    loop this board could possibly have. */
+  const rest = G.newGame()
+  rest.phase = 'settled'
+  rest.round.phase = { kind: 'settled' }
+  for (let f = 0; f < CN.CELLS * CN.SPIN_F; f++) {
+    rest.frame = f
+    const seen = cellsIn(rest)
+    if (seen.size !== 1 || [...seen][0] !== CN.REST_CELL) {
+      throw new Error(`a SETTLED board is on sheet cell ${[...seen].join(',')} at frame ${f}, not the ` +
+                      `resting ${CN.REST_CELL} — the coins go on spinning after the round is over`)
+    }
+  }
+  return `${CN.CELLS} cells x ${CN.SPIN_F}f = one turn every ${CN.CELLS * CN.SPIN_F} frames ` +
+         `(${(CN.CELLS * CN.SPIN_F / 60.606).toFixed(2)}s) · one cell per frame for all ${centres.size} coins · ` +
+         `identical across ${money.length} rounds · rests on cell ${CN.REST_CELL}`
 })
 
 ok('render() applies the DEVICE transform, so a DPR-3 phone gets a DPR-3 board', () => {
@@ -1095,22 +1339,38 @@ ok('every layer of the premium board actually paints its own ink', () => {
    * painting — a loop that never enters, a colour that resolves to undefined,
    * a `continue` in the wrong place — without throwing and without changing a
    * single call count. Assert the INK: each layer's colour has to reach the
-   * context at least once across three real frames. */
+   * context at least once across three real frames.
+   *
+   * ── AND THE COIN'S THREE INKS MOVED, SO THIS CHECK FOLLOWED THEM ──────────
+   *
+   * Gold, highlight and shade are in the sprite sheet's pixels now, and a
+   * bitmap sets no fillStyle. Dropping the three rows would have been the exact
+   * move HANDOFF §5 forbids — so they are asserted where they still live: the
+   * PROCEDURAL FALLBACK, which is what the board paints on every single load
+   * until the data URI has finished decoding. That is not dead code and it is
+   * not a hypothetical, it is the first frames of every session, and this is
+   * the only check that runs it. `coinSheetDecoded(false)` puts the renderer
+   * back in that state; three more real frames go through it. */
   const stub = stubCtx()
   threeFrames(stub)
+  coinSheetDecoded(false)
+  const fb = stubCtx()
+  threeFrames(fb)
+  coinSheetDecoded(true)
+  if (!globalThis.SwoobahGame.COIN.ready()) throw new Error('the coin sheet did not come back — every check after this one is measuring the fallback')
   const P = globalThis.SwoobahGame.PAL
   const need = [
-    ['the slab shadow / mouth', P.pit],
-    ['the corridor floor', P.floor],
-    ['the checker', P.floorLift],
-    ['the block mass (thickness)', P.wallMass],
-    ['the lit rim', P.wallLit],
-    ['coin gold', P.orb],
-    ['coin highlight', P.orbHi],
-    ['coin shade', P.orbLo],
-    ['the GATE (volt or its idle filament)', P.player],
+    ['the slab shadow / mouth', P.pit, stub],
+    ['the corridor floor', P.floor, stub],
+    ['the checker', P.floorLift, stub],
+    ['the block mass (thickness)', P.wallMass, stub],
+    ['the lit rim', P.wallLit, stub],
+    ['coin gold (fallback)', P.orb, fb],
+    ['coin highlight (fallback)', P.orbHi, fb],
+    ['coin shade (fallback)', P.orbLo, fb],
+    ['the GATE (volt or its idle filament)', P.player, stub],
   ]
-  const missing = need.filter(([, hex]) => !stub.ink.has(hex)).map(([name]) => name)
+  const missing = need.filter(([, hex, from]) => !from.ink.has(hex)).map(([name]) => name)
   if (missing.length) throw new Error(`never painted: ${missing.join(' · ')}`)
   /* The BODY is the one layer that goes through a gradient rather than a flat
    * fillStyle, so it is asserted through the gradient's own stops. */
@@ -1508,16 +1768,25 @@ function castStub() {
   G.__setContextsForTest(stub.ctx, { width: stub.w, height: stub.h })
   return stub
 }
-/** ONE real render of `s`: the cells it emitted, and the call deltas. */
+/** ONE real render of `s`: the cells it emitted, the blits it emitted, and the
+ *  call deltas.
+ *
+ *  THE BLITS JOINED IT WITH THE SPRITE COIN. A frame signature made of call
+ *  counts and fillRects cannot see a spinning coin at all — the count is one
+ *  drawImage per coin whichever cell of the sheet it is turned to — so PROTECT
+ *  #6 would have gone on reporting a byte-identical settled board while 509
+ *  coins turned on it. */
 function frameOf(stub, s) {
   const at = stub.rects.length
+  const atI = stub.images.length
   const before = { ...stub.calls }
   G.render(s)
   const calls = {}
   for (const k of Object.keys(stub.calls)) calls[k] = stub.calls[k] - before[k]
-  return { rects: stub.rects.slice(at), calls }
+  return { rects: stub.rects.slice(at), images: stub.images.slice(atI), calls }
 }
 const rkey = (r) => `${r.x},${r.y},${r.w},${r.h},${r.ink},${r.a},${r.s}`
+const bkey = (b) => `${b.sx},${b.sy},${b.sw},${b.sh},${b.x},${b.y},${b.w},${b.h},${b.a}`
 
 /** The cells ONE sprite added to an otherwise identical frame.
  *
@@ -1783,7 +2052,12 @@ ok('PROTECT #6: a settled board is byte-identical on every frame — nothing che
    * does not, this harness cannot see motion at all and the stillness result
    * above means nothing. That is §0's first learning, applied. */
   const stub = castStub()
-  const sig = (f) => JSON.stringify(f.calls) + '|' + f.rects.map(rkey).join(';')
+  /* THE BLITS ARE IN THE SIGNATURE, and they had to be: the coin is a sprite
+   * and its spin lives entirely in a drawImage SOURCE rect, which no call count
+   * and no fillRect can see. Without this segment a field of 509 coins could
+   * turn on a settled board and this check would call it byte-identical. */
+  const sig = (f) => JSON.stringify(f.calls) + '|' + f.rects.map(rkey).join(';') +
+                     '|' + f.images.map(bkey).join(';')
   const walk = (s) => {
     const seen = new Set()
     for (let f = 0; f < STILL_FRAMES; f++) { s.frame = f; seen.add(sig(frameOf(stub, s))) }
@@ -1802,9 +2076,18 @@ ok('PROTECT #6: a settled board is byte-identical on every frame — nothing che
     throw new Error(`a settled board produced ${still.size} distinct frames over ${STILL_FRAMES} — something ` +
                     'on a resolved board is a function of the frame counter. That is an idle loop.')
   }
-  const n = [...still][0].split(';').length
+  /* The CELL count is read out of the rects segment alone — the signature has
+   * three segments now and counting `;` across all of them would inflate this
+   * by 509 coin blits, which is exactly how a "still because it is empty" guard
+   * goes quietly slack. */
+  const parts = [...still][0].split('|')
+  const n = parts[1].split(';').length
+  const blits = parts[2] ? parts[2].split(';').length : 0
   if (n < CAST.AVATAR_PX) throw new Error(`the settled board is still, but only ${n} cells — it is still because it is empty`)
-  return `${STILL_FRAMES} frames, 1 distinct settled frame of ${n} cells · control: ${live.size} distinct while live`
+  if (blits < 1) throw new Error('the settled board emitted no blits at all — the coins are not on it, so their ' +
+                                 'stillness is not being proved either')
+  return `${STILL_FRAMES} frames, 1 distinct settled frame of ${n} cells + ${blits} coin blits · ` +
+         `control: ${live.size} distinct while live`
 })
 
 ok('the VALUE RAMP: five hunters separable on luminance alone', () => {
