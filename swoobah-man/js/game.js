@@ -924,7 +924,12 @@
   /* ── PREMIUM 2D BOARD — every number a module constant (RG-C5) ─────────────
    * Logical units, TILE = 8. Ratios carried over from the reference art, where
    * the tile is 40px: R 13/40, mass lift 5/40, coin radius 8/40. */
-  var SLAB_R      = 2.6;    // 0.325 tile — the corner the corner-rule rounds
+  /* The board's own outer corner. It used to be SLAB_R * 1.6 — 1.6x the
+   * per-tile corner the corner rule rounded — and that ratio is recorded here
+   * because SLAB_R retired with the rule and nothing can show the relationship
+   * any more. 2.6 * 1.6 = 4.16. It is the canvas border-radius and the radius
+   * boardOutline() feeds arcTo; both are live. */
+  var SLAB_CORNER = 4.16;
   /* THE BLOCK'S THICKNESS, seen edge-on under its own face.
    *
    * 1.15 shipped first and the board read FLAT. Measured rather than argued
@@ -1021,7 +1026,6 @@
    * same reason the camera hides the east and west faces — nothing on this board
    * casts sideways any more. */
   var CAST_DY = 4.2, CAST_A = 0.50;
-  var SLAB_CORNER = SLAB_R * 1.6;   // the board's own outer corner
   var CHECKER     = 1;      // checker cell, in tiles
   var COIN_R      = 1.45;   // 0.18 tile — leaves the corridor floor some air
   var COIN_SHADE  = 0.45;   // how far the coin's own shadow sits below it
@@ -1224,38 +1228,28 @@
     return occlusionTable(grid)[row * COLS + col] < povCY(row) + ry;
   }
 
-  /* ── THE CORNER RULE, RETIRED FROM THE RENDER ──────────────────────────────
-   * It said: a corner is rounded ONLY where both of its neighbours are empty —
-   * and that one predicate is what fused 600 identical 8x8 tiles into a single
-   * continuous slab with soft outer corners and dead-clean inner junctions.
+  /* ── THE CORNER RULE IS GONE, AND SO IS ITS GATE ───────────────────────────
+   * It said: a corner is rounded ONLY where both of its neighbours are empty,
+   * and that predicate fused 600 identical 8x8 tiles into one continuous slab.
+   * It died with `roundRect` — every wall tile is a TRAPEZOID now, and there is
+   * no argument list that expresses a converging quad — but `slabCorners()` and
+   * the check that pinned it outlived the render by three sessions. Tim retired
+   * both on 14 Aug. The gate was NOT vacuous (removing the export turned it red,
+   * alone); it was a faithful unit test of a function nothing called, which is
+   * worse in one specific way: a green line reading "THE CORNER RULE" is read by
+   * the next session as proof that corners round, when nothing drew one.
    *
-   * IT DIES WITH `roundRect`, and it is not being faked. Every wall tile is now
-   * a TRAPEZOID (its far edge is narrower than its near edge, and both move with
-   * depth), and `roundRect` takes a rect and four radii — there is no argument
-   * list that expresses a converging quad. The thing that now says "this is one
-   * mass and not a grid of tiles" is the EXTRUSION: neighbouring blocks share a
-   * top face at the same height and only the outermost of a run gets a south
-   * face, so a run of stone reads as one solid from its silhouette rather than
-   * from its corner radii.
+   * What says "this is one mass and not a grid of tiles" is the EXTRUSION:
+   * neighbouring blocks share a top face at the same height and only the
+   * outermost of a run gets a south face, so a run of stone reads as one solid
+   * from its silhouette rather than from its corner radii.
    *
-   * `slabCorners()` survives as the exported pure predicate validate.mjs still
-   * pins, and NOTHING IN THE RENDER CALLS IT. That is a live question, not an
-   * oversight: either the rule comes back as an arcTo on the projected quad, or
-   * the gate that holds it should be retired with it. It is flagged rather than
-   * quietly deleted because deleting a gate to make a diff tidy is exactly the
-   * move this repo has been bitten by (HANDOFF §5).
-   *
-   * Returns [tl, tr, br, bl] radii, which is exactly roundRect's argument. */
-  function slabCorners(grid, c, r) {
-    var u = wallAt(grid, c, r - 1), d = wallAt(grid, c, r + 1);
-    var l = wallAt(grid, c - 1, r), rt = wallAt(grid, c + 1, r);
-    return [
-      (!u && !l) ? SLAB_R : 0,
-      (!u && !rt) ? SLAB_R : 0,
-      (!d && !rt) ? SLAB_R : 0,
-      (!d && !l) ? SLAB_R : 0,
-    ];
-  }
+   * IF THE MARBLE / SANDBRICK KIT LANDS, the four-neighbour test comes back —
+   * but as `wallMask()` returning the mask itself, not roundRect radii, and
+   * extended to eight neighbours: the board carries 13 four-neighbour classes
+   * and 25 once concave diagonals count, and 33 tiles get the wrong edge from a
+   * four-mask. That is a different function with a different gate (a PIXEL one),
+   * which is why reviving this one was not the way to get there. */
 
   /* `traceWalls()` and `withShadow()` ARE GONE.
    *
@@ -2976,9 +2970,6 @@
                  y0: y - 9, y1: y - 9 + (lines || 2) * 10 + 6 };
       },
     },
-    /** The corner rule, exported so validate.mjs can gate it directly rather
-     *  than infer it from a pixel count. See slabCorners(). */
-    slabCorners: slabCorners,
     /** CAST C, as data. The gate reads AVATAR_PX rather than hardcoding 132, and
      *  the standalone cast renderers can read the WIRED grids rather than the
      *  design-bake-off file — an instrument that measures a different copy of

@@ -1103,50 +1103,6 @@ ok('every layer of the premium board actually paints its own ink', () => {
   return `${need.length} layers + a ${body.length}-stop body gradient`
 })
 
-ok('THE CORNER RULE: rounded only where BOTH neighbours are empty', () => {
-  /* This one predicate is what turns 600 identical 8x8 tiles into one
-   * continuous slab with soft outer corners and clean inner junctions — the
-   * whole reason the premium look works on a real topology. It is a pure
-   * function, so gate it directly instead of inferring it from a pixel count.
-   * Corner order is roundRect's: [tl, tr, br, bl]. */
-  const G = globalThis.SwoobahGame, Mz = globalThis.SwoobahMaze
-  const grid = Mz.build()
-  const R = (c, r) => G.slabCorners(grid, c, r).map((v) => (v > 0 ? 1 : 0)).join('')
-  const cases = [
-    // the board's own top-left corner: off-board counts as OPEN, so it rounds
-    ['outer corner (0,0)', 0, 0, '1000'],
-    ['outer corner (27,0)', Mz.W - 1, 0, '0100'],
-    ['outer corner (0,30)', 0, Mz.H - 1, '0001'],
-    ['outer corner (27,30)', Mz.W - 1, Mz.H - 1, '0010'],
-    // mid-run of the top border: neighbours left and right are wall → flat
-    ['top border run (10,0)', 10, 0, '0000'],
-  ]
-  for (const [name, c, r, want] of cases) {
-    if (!Mz.isWall(grid, c, r)) throw new Error(`${name} is not a wall — the fixture is wrong`)
-    const got = R(c, r)
-    if (got !== want) throw new Error(`${name}: corners ${got}, expected ${want}`)
-  }
-  /* And the rule holds everywhere: no wall tile may round a corner that faces
-   * another wall, because that is exactly what would re-open the seams. */
-  let rounded = 0, flat = 0
-  for (let r = 0; r < Mz.H; r++) {
-    for (let c = 0; c < Mz.W; c++) {
-      if (!Mz.isWall(grid, c, r)) continue
-      const k = G.slabCorners(grid, c, r)
-      const nb = (cc, rr) => (cc < 0 || cc >= Mz.W || rr < 0 || rr >= Mz.H) ? false : Mz.isWall(grid, cc, rr)
-      const u = nb(c, r - 1), d = nb(c, r + 1), l = nb(c - 1, r), rt = nb(c + 1, r)
-      const want = [(!u && !l), (!u && !rt), (!d && !rt), (!d && !l)]
-      for (let i = 0; i < 4; i++) {
-        if ((k[i] > 0) !== want[i]) throw new Error(`(${c},${r}) corner ${i} is ${k[i]}, rule says ${want[i]}`)
-        if (want[i]) rounded++; else flat++
-      }
-    }
-  }
-  if (rounded === 0) throw new Error('not one corner rounds — the slab is a grid of squares')
-  if (flat === 0) throw new Error('every corner rounds — the slab is a bag of lozenges')
-  return `${rounded} rounded / ${flat} flat across ${rounded + flat} corners of the real 28x31 topology`
-})
-
 /* §5.9 again: the death sequence is the most emotionally loaded frame in the
  * product and the largest block of pure draw code in it, and the check above
  * only ever renders its FIRST frame. A typo inside the sprite-pose loop would
