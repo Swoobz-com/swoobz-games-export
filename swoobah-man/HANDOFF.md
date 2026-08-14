@@ -33,7 +33,181 @@ mock client state in every game.
 
 ---
 
-## SESSION 7 (2026-08-13) — READ THIS BLOCK FIRST. THE BOARD IS WIRED AND THE CAMERA IS READABLE. THE GAME IS NOW THE 25x50 PAC BOARD.
+## SESSION 8 (2026-08-14) — READ THIS BLOCK FIRST. TIM DELIVERED ART. THE ART PASS HAS STARTED AND ITS TOP BLOCKER TURNED OUT NOT TO EXIST.
+
+Branch `swoobah/mobile-p0-and-mote-discipline`, **four commits**: `7039807` (the three unpinned
+constants), `d3d86a0` (the five orphaned probes, now tracked), `ec1b4c8` (the corner rule retired),
+`f6d2251` (wall 1.15 + a real gate defect it exposed).
+
+`node validate.mjs` → **63/63 ALL GREEN** (64 minus the retired corner check). `_qa-pacaudit 25 50`
+→ ALL GREEN. `_qa-xray` → ALL GREEN. `_qa-povverify` → six real checks PASS. Working tree clean
+except `js/math.js`, still parked, still not to be raised.
+
+### START HERE — your first ten minutes
+
+```bash
+cd swoobah-man
+node validate.mjs                 # 63/63 ALL GREEN before you touch anything
+node _qa-pacaudit.mjs 25 50       # the board, re-derived from its LAYOUT
+node serve.mjs 5231 &             # ONE server. Kill it when done (hygiene law).
+node _qa-xray.mjs 5231            # the never-occlude gate, in PIXELS
+node _qa-povverify.mjs 5233       # DIFFERENT PORT. "1 FAILED: page errors" = the favicon 404.
+```
+
+Then **LOOK at these**, in this order — this session is an art session and the pictures are the state:
+
+| image | what it is |
+|---|---|
+| `output/target/TARGET-COMPARE.png` | **the target look.** Real board, real camera, wall 1.15, wearing Tim's sandbrick and marble. The decision picture. |
+| `output/preview/HERO-1.15.jpg` | the board at the chosen wall height |
+| `output/marble/stencil/STENCIL-ALL.png` | **the deliverable Tim's generator consumes** — 25 wall classes on one plate |
+| `output/marble/WALL-CLASSES.png` | the 25 classes as a diagram, with the seam rule marked |
+| `output/charcheck/10-theta-main_B.png` | why the character art has to be regenerated |
+
+### WHAT TIM DELIVERED, AND WHAT IT CHANGED
+
+Four drops, all in `input/`: **`carrara-marble/`** and **`sandbrick/`** (18-piece wall kits, the
+same 18 shapes in two materials, sandbrick also carrying a `floor.jfif`), **`charcater/`** (his
+spelling — 8 character PNGs), and his **material-swap prompt**, which he pasted into the session.
+
+**HIS PIPELINE IS A MATERIAL SWAP OVER A STENCIL, and that is the most useful thing learned this
+session.** The prompt does not generate shapes; it re-materials an INPUT image in which cyan means
+"crown of a wall module" and royal blue means "the height of that module", turning black into
+`#00FF00`. **The geometry comes from the input, so authoring the input is how we get the pieces the
+board actually needs.** That is what `output/marble/stencil.mjs` does.
+
+### 41. THE TOP BLOCKER OF SESSION 7 DID NOT EXIST, AND TIM'S OWN ART IS WHAT PROVED IT
+
+Session 7 ranked THE PALETTE INVERSION as NEXT step 1 — "the board reads inside-out, the wall top
+is brighter than the floor" — and a whole instrument (`_qa-ruinpal.mjs`, 96KB, two gated candidates)
+was built to fix it. **It was a sandstone-ruin premise inherited from `characterpacman/map.jpg`,
+where bright sand paths run between stone.** Both of Tim's kits are the opposite: bright walls on a
+dark floor, which is the arcade read. His `sandbrick/floor.jfif` measures median relative luminance
+**0.071** — a dark brown flagstone. There was nothing to invert.
+
+**The lesson is not "the palette was fine".** It is that a blocker was defined from a reference
+image rather than from the thing being built, and then costed, gated and ranked first for a whole
+session. When the deliverable's own material arrived, the blocker evaporated. **Ask what the ART
+wants before building an instrument to enforce what a photograph wants.**
+
+What survived from that work, and it is the load-bearing part: **the COIN, not the stone, is the
+binding constraint.** A flat gold coin measures ~1.4:1 on any bright ground. That is now the live
+problem — see NEXT.
+
+### 42. `POV_WALL_TILES` IS 1.15, AND CHANGING IT CAUGHT A GATE ROUNDING A COIN TO A POINT
+
+Tim picked 1.15 off a four-height ladder (`output/preview/`, rendered at 0.50 / 1.15 / 1.53 / 2.10).
+It is the value his own camera template measures and the proportion the stencil is authored at.
+
+Changing that one constant turned `validate.mjs` RED — and the failure was real, not a tolerance
+that needed widening:
+
+> the renderer x-rayed 190 coins but the LAYOUT + camera say 182 have stone in front of them
+
+**A COIN IS NOT A POINT.** `behindStone()` takes a half-height and `drawCoinRow` passes the coin's
+own, so the renderer x-rays as soon as stone reaches the coin's BOTTOM edge. The cross-check tested
+its CENTRE. They agreed at a 0.50 wall only because the disputed band fitted inside the `±2`
+tolerance the check carried — **the tolerance was absorbing the exact defect it was written to
+catch.** Tolerance is now ZERO, and the criterion is composed from exported primitives
+(`COIN_R` joined `WALL` on `VIEW` for this and no other reason) rather than by calling
+`behindStone()`, so it stays an independent derivation. The width magnification cancels exactly:
+`ry = COIN_R * (povY(r+1) - povY(r)) / TILE`.
+
+**Proved across the range, not at the height that prompted it.** Sweeping 0.15 / 0.50 / 0.85 / 1.15
+/ 1.53 / 2.10 the two derivations agree exactly at every one: 39 / 135 / 175 / 190 / 222 / 268.
+A fix that only holds where it was written is not a fix.
+
+### 43. NOTHING IS EVER HIDDEN BEHIND A WALL, AND THE PREVIEW RENDERER LIES ABOUT THAT
+
+Tim asked whether the taller wall hides things. Measured in the real game by parking the player in
+an east-west corridor with stone directly south and counting its ink: **2162 / 2159 / 2160 / 2184
+device px at wall 0.50 / 0.85 / 1.15 / 1.53** — flat within 1% while the wall triples. `render()`
+paints all stone, then all coins, then all cast, so the cast is always on top. **A character cannot
+disappear behind a wall at any height.**
+
+But `_qa-pacshot.mjs` — the renderer that drew the ladder Tim CHOSE from — has no never-occlude
+rule and genuinely hides coins. **It made tall walls look worse than they are.** If you put a
+picture in front of Tim, check that it renders the rule the game actually has.
+
+The real cost of the taller wall is the money: coins behind stone go **135 (26.5%) → 190 (37.3%)**
+from 0.50 to 1.15. They all still reach the screen, in the dimmer x-ray treatment.
+
+### 44. THE CHARACTER DROP IS TWO PICTURES IN EIGHT FILES
+
+`input/charcater/` looks like four facings each for `main` and `chaser`. It is not. **Each
+character is ONE render, rotated 90/180/270 on the canvas — bit-identical, MAD 0.00, 100% exact
+RGB**, against a two-different-characters control at MAD 69.50 / 95.3%. Found first from the
+lighting (the highlight orbits exactly 90° per facing with its distance from centre preserved to
+three decimals), then confirmed by direct pixel differential. The transposed file dimensions are
+the same fact showing up a third way.
+
+Consequences: there is **no back-of-head art at all**; the hat is sideways in two facings and
+upside down in a third; and the light turns with the character, which regresses the shipped gate
+`THE LIGHT IS THE BOARD'S`. **Rotation cannot fix a camera angle and reprojection cannot either** —
+tested, not argued: the exact vertical scale the measurement demands (×1.99 / ×2.70) turns the ball
+into an egg (`output/charcheck/12-reproject.png`). For a sphere the silhouette IS the character.
+
+The camera is also wrong and in the opposite direction from the first guess: the beanie cuff's
+ellipse measures **0.25** (main) and **0.18** (chaser) against the board's **0.50**. The art is a
+near eye-level portrait; it needs to be MORE top-down, not less. The regeneration prompt is written
+and its acceptance test is checkable rather than adjectival — *"the cuff must project to an ellipse
+exactly half as tall as it is wide."*
+
+Two more things measured on that art, both of which would survive a re-render and must be fixed in
+it: the white felt label reads at **1.03–1.10:1 against the gold coin** at roughly a coin's size —
+it says "money" — and `chaser`'s four facings separate at **36.1** against `main`'s **55.1** on a
+scale where two different characters measure 60.7, because its sunglasses are the same green as its
+body.
+
+### THE INSTRUMENTS ADDED THIS SESSION
+
+| file | the question it answers | in git? |
+|---|---|---|
+| `output/marble/stencil.mjs` | **authors the stencil plate** Tim's material-swap prompt consumes — 25 classes, one plate, plus `CROPS.json` giving the exact pixel rect to cut each centre tile | no (output/) |
+| `output/preview/wallcheck.mjs` | does a taller wall hide the cast? coins x-rayed per wall height, from the real game | no |
+| `output/target/lift.mjs` | how high must a floating coin sit so no wall covers it | no |
+| `output/target/make-target.mjs` | the target-look mockup: real board, substituted material, measured coin contrast | no |
+| `output/charcheck/_cc-02-rot.mjs` | **rotation vs re-render**, exact pixel differential | no |
+| `output/charcheck/_cc-10-theta4.mjs` | the art's camera elevation, off the brim ellipse | no |
+
+### NEXT — ranked
+
+**1. THE COIN. It is the binding constraint and everything else waits on it.** On sandbrick a flat
+gold coin measures **1.40:1** on stone (3:1 floor); on Carrara **1.25:1**. Three candidates are
+measured in `output/target/` and `output/coin/`: ring/core flat (3.70 on stone but the open-air mean
+drops to 1.64 because it is applied globally), and the **floating 3D ball** Tim proposed — lift
+**8.16 logical px = 1.02 tiles** clears every wall and retires the x-ray branch entirely, at the
+cost of the coin floating 1.7–2.5 rows above its own tile and needing a ground shadow.
+**The renderer already keeps open-air and x-rayed coins in SEPARATE batches** (`dots` vs `dotsX`),
+so a split treatment costs one branch, not a redesign.
+
+**2. THE STENCIL ROUND.** `output/marble/stencil/STENCIL-ALL.png` + `output/marble/PROMPT-EDITED.md`.
+One plate deliberately — a generator run three times does not return the same stone three times, and
+split over sheets the board wears three marbles in patches.
+
+**3. WIRE THE STONE.** Needs a `wallMask()` (8-neighbour, 25 classes) and a trapezoid texture map —
+canvas 2D cannot map a square onto a converging quad directly, so the crown wants horizontal-strip
+slicing. `CROPS.json` already holds the cut rectangles.
+
+**4. THE CAST.** Blocked on Tim's regeneration. When it lands, `CAST_PAL`'s five gates need
+rewriting: the cast is 533 hand-authored pixel-art cells today and bitmap sprites replace the
+system, not just its pixels. **Keep the property, not the check** — especially `the VALUE RAMP`
+(five hunters separable on luminance alone) and `THE LIGHT IS THE BOARD'S`.
+
+**5. THE CAST IDENTITY QUESTION IS OPEN AND IT IS TIM'S.** `CAST_PAL` puts the player on volt
+`#00F0FF` as a reserved "this is you" colour; his art makes the player dark pink and the
+always-findable hunter mid-green. That is the exact defect the last cast bake-off existed to fix.
+
+### STILL TRUE, UNCHANGED
+
+`docs/01-ip-clearance.md` unwritten · no audio · **no RGS anywhere in the export** · the name is
+**parked by Tim on 14 Aug** (do not raise it) · `js/math.js` parked (do not raise it) ·
+`_qa-povverify` always reports `1 FAILED` from the favicon 404 · `rtp.mjs` is SEEDED and carries a
+pre-existing Monte-Carlo alarm that is not yours · probes disagree about who owns the server.
+
+---
+
+## SESSION 7 (2026-08-13) — the board and the camera. THE GAME BECAME THE 25x50 PAC BOARD.
 
 Branch `swoobah/mobile-p0-and-mote-discipline`, **four commits**: `fb06ecb` (readability + three
 lying gates), `82e6055` (the two coin defects), `24a3898` (the board), `8bef46e` (this brief).
