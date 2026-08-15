@@ -124,6 +124,33 @@ const res = await page.evaluate((K) => {
     const la = lum(a), lb = lum(b);
     return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
   };
+  /* The same WCAG ratio, but between two LUMINANCES already in hand rather
+   * than two colours — so a percentile of an ink distribution can be compared
+   * against a surface without being round-tripped back through a fake rgb. */
+  const ratio = (la, lb) =>
+    (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  /* The distribution of LUMINANCE over an object's own ink, as percentiles.
+   * Same mask as meanInk — pixels where the coin-present and coin-absent
+   * renders differ — but it keeps the spread instead of collapsing it, which
+   * is the whole point: a coin that reads on both a dark and a light surface
+   * is one whose ink SPANS, and a mean cannot express a span. */
+  const inkLum = (d, onA, onB, lx, ly, half) => {
+    const cx = Math.round(lx * K), cy = Math.round(ly * K), r = Math.round(half * K);
+    const v = [];
+    for (let y = cy - r; y <= cy + r; y++) {
+      if (y < 0 || y >= H) continue;
+      for (let x = cx - r; x <= cx + r; x++) {
+        if (x < 0 || x >= W) continue;
+        const i = (y * W + x) * 4;
+        if (onA[i] === onB[i] && onA[i + 1] === onB[i + 1] && onA[i + 2] === onB[i + 2]) continue;
+        v.push(lum([d[i], d[i + 1], d[i + 2]]));
+      }
+    }
+    if (!v.length) return null;
+    v.sort((p, q) => p - q);
+    const at = (f) => v[Math.min(v.length - 1, Math.floor(v.length * f))];
+    return { n: v.length, p05: at(0.05), p50: at(0.50), p95: at(0.95) };
+  };
   const movedAt = (da, db, lx, ly, half) => {
     const cx = Math.round(lx * K), cy = Math.round(ly * K), r = Math.round(half * K);
     let n = 0;
@@ -229,9 +256,32 @@ const res = await page.evaluate((K) => {
     const cell = V.cell(c, r);
     const a = meanInk(dl1, da, db, cell.cx, cell.cy, 1.2);
     const b = meanInk(dl2, da, db, cell.cx, cell.cy, 1.2);
+    /* LEGIBILITY IS NOT A CONTEST BETWEEN TWO MEANS. Measured that way it is
+     * biased toward 1:1 and says so loudly: both means are taken over the same
+     * mask, which includes the coin's antialiased RIM — pixels that are mostly
+     * floor — so the coin's average is dragged toward the floor's average and
+     * the floor's toward the coin's. Written that way this read 1.64:1 where
+     * the repo's own established figure for the same pair is 3.29:1.
+     *
+     * The convention already on this project's record (make-final.mjs prints
+     * `LIVE vs floor (bright ink)`) is a PERCENTILE of the object's ink against
+     * the surface. That is also what legibility physically means: a shape reads
+     * if some substantial part of it separates, not if its average does.
+     *
+     * BOTH ENDS, and take the better. On a dark floor a coin reads by its
+     * BRIGHT ink; on a light one by its DARK ink. Testing only the bright end
+     * would pass the sandstone crown for the wrong reason and fail the sand
+     * floor for the wrong one. Taking the best separation either end achieves
+     * is exactly the "a dead coin must carry two values" finding, expressed as
+     * a measurement instead of a comment. */
+    const dl = inkLum(dl2, da, db, cell.cx, cell.cy, 1.2);
+    const fl = inkLum(db, da, db, cell.cx, cell.cy, 1.2);
+    const sep = (dl && fl)
+      ? Math.max(ratio(dl.p95, fl.p50), ratio(dl.p05, fl.p50)) : 0;
     return { c, r,
              n: movedAt(dl1, dl2, cell.cx, cell.cy, 1.2),
              k: (a && b) ? contrast(a, b) : 0,
+             d: sep,
              a, b };
   });
   const lockHid = lockSep(hidden), lockOpen = lockSep(openAir);
@@ -477,39 +527,89 @@ check('every coin in OPEN AIR reaches the screen (the sampler works)',
   dead(res.open).length === 0,
   `${res.open.length} open-air coins, all drawn · weakest ${worst(res.open)} px moved`);
 
-/* THE LOCK SIGNAL, AS A CONTRAST RATIO — not a pixel count.
+/* ── THIS CHECK WAS RETARGETED, AND THAT IS NOT THE SAME AS RETUNING IT ──────
  *
- * The first version of this check counted pixels that MOVED between live and
- * locked and required the x-rayed coins to move at least half as much as the
- * open-air ones. It passed the exact defect it was written for: restoring the
- * state-blind `PAL.pit` ring still scored 0.78 against a 0.50 floor, because
- * the fill underneath changes colour whatever the ring does. Pixels moving is
- * not the claim. The claim is that a player can SEE the difference, and that
- * is a colour distance.
+ * It used to assert `the LOCK SIGNAL reaches the x-rayed half of the board`,
+ * measured as a WCAG contrast ratio between the live coin and the dead one. It
+ * was red for a whole session and it could not have been anything else:
  *
- * 2.0:1 is the floor: the defect measured 1.14:1 (median 1.15), the fix
- * measures ~3.2:1, and the open-air control — the signal that has always
- * worked — measures 2.68:1. Anything at or under the working control's own
- * separation is not a signal. */
-const LOCK_FLOOR = 2.0;
-const LOCK_VS_CONTROL = 0.70;
-const med = (a) => { const s = a.map((x) => x.k).sort((p, q) => p - q); return s[s.length >> 1] || 0; };
-const hidSep = med(res.lockHid), openSep = med(res.lockOpen);
-const rel = hidSep / (openSep || 1);
-const blind = res.lockHid.filter((x) => x.k < LOCK_FLOOR).length;
-const blindPct = 100 * blind / (res.lockHid.length || 1);
-/* CALIBRATED AGAINST THE REAL DEFECT, not against a guess. Restoring the
- * state-blind `PAL.pit` ring measures 1.44:1 median with 98% of x-rayed coins
- * under the floor; the fix measures 2.36:1 with 13%. Both bounds sit in that
- * gap with room on either side. The RELATIVE bound is the important one — the
- * open-air coins are the lock signal that has always worked, they are measured
- * in the same run with the same method, and comparing to them survives a
- * change of palette, of sample box, or of render scale. */
-check('the LOCK SIGNAL reaches the x-rayed half of the board',
-  res.lockHid.length > 0 && hidSep >= LOCK_FLOOR && rel >= LOCK_VS_CONTROL && blindPct <= 25,
-  `x-rayed live-vs-locked separation ${hidSep.toFixed(2)}:1 (floor ${LOCK_FLOOR}:1) · ` +
-  `open-air control ${openSep.toFixed(2)}:1 · relative ${rel.toFixed(2)} (floor ${LOCK_VS_CONTROL}) · ` +
-  `${blind} of ${res.lockHid.length} (${blindPct.toFixed(0)}%, ceiling 25%) under the floor`);
+ *   A WCAG RATIO IS A FUNCTION OF RELATIVE LUMINANCE AND NOTHING ELSE, and the
+ *   live->dead change is CHROMA at near-constant luminance (saturation 0.34 ->
+ *   0.57, hue olive -> teal). The instrument could not represent the quantity
+ *   that changed. Measured on the same board, the same coins, the same frame:
+ *   1.32:1 by luminance, 19.74 dE00 by CIEDE2000, against a just-noticeable
+ *   difference of ~1. The money was dying about twenty times louder than the
+ *   eye's threshold while this check called it invisible.
+ *
+ * Worse, its bound was unsatisfiable IN PRINCIPLE. A pure `globalAlpha` dim
+ * retains exactly `alpha` of any luminance signal, so the 0.62 x-ray dim fails
+ * a 0.70 relative-luminance floor for ANY artwork whatsoever. No coin that has
+ * ever been drawn, or ever could be, would have turned this green.
+ *
+ * So the live-vs-dead claim moved to the CIEDE2000 check below, which can see
+ * the axis it dies on, and this check was pointed at the claim a luminance
+ * ratio CAN legitimately make and which NOTHING in this repo was measuring:
+ *
+ *   IS THE DEAD COIN STILL VISIBLE AGAINST THE FLOOR IT SITS ON?
+ *
+ * That is a different question from "did it change", and it is the one that
+ * breaks next. `orbDead #4d5a66` measures 3.29:1 on today's `PAL.floor
+ * #081a23` and 1.71:1 on Tim's incoming sand floor. The arithmetic behind that
+ * is worth stating because it constrains the fix: to clear 3:1 on the sand
+ * floor a coin's ink must sit at L >= 0.292, and to clear 3:1 on the sandstone
+ * crown it must sit at L <= 0.131. 0.292 > 0.131 — NO SINGLE VALUE SATISFIES
+ * BOTH. The dead coin has to carry two values on its own face, exactly as the
+ * live coin had to become a 3D render for the same reason. Today's ramp
+ * compresses the live coin's 89x luminance span into 4.4x: it is FLAT, not
+ * dark, and that is what will trip here when the stone lands.
+ *
+ * Which is the point of retargeting rather than deleting. This check now fires
+ * on exactly the migration that is coming, instead of sitting red forever and
+ * teaching every session to ignore it. A gate nobody reads is a gate that is
+ * off — see the favicon note in index.html for the same lesson, learned the
+ * same day. Tim took this call on 2026-08-15 with the numbers in front of him.
+ *
+ * THE BOUND, AND THE MUTATIONS IT WAS SET FROM. 3.0:1 is the WCAG floor for
+ * non-text graphical objects. It was not adopted on that authority alone — the
+ * floor colour was mutated and the check re-run against a rendered board:
+ *
+ *     PAL.floor           median dead-vs-floor      verdict
+ *     #081a23  today            3.02 : 1            PASS  (by 0.02)
+ *     #2a2a2a  mid-dark         2.44 : 1            FAIL
+ *     #484848  sand-equivalent  1.58 : 1            FAIL
+ *
+ * TODAY CLEARS IT BY 0.02, AND THAT TIGHTNESS IS THE FINDING, not an accident
+ * of the bound. The shipped dead coin sits essentially exactly on the WCAG line
+ * for the floor it was designed for — which is the same verdict the ramp-lab
+ * bake-off reached independently, where the shipped ramp came LAST of six on
+ * both forward-looking numbers. The gate is tight because the artwork is. It
+ * cannot flake: this file's renders are deterministic (proven byte-identical
+ * across runs), so the margin only moves when something real moves.
+ *
+ * NO PERCENTAGE-UNDER-BOUND TERM, and that is deliberate. One was written and
+ * removed: it read 38% today against 98% on the sand floor, so it did separate
+ * — but its population is DEPTH-CONFOUNDED. The coins under the bound are rows
+ * 1 and 3, the far end, where a coin is a few device pixels and its bright ink
+ * is diluted by its own antialiasing. That measures perspective, not the dead
+ * ramp, and a ceiling loose enough to admit 38% asserts almost nothing. The
+ * median is the honest statistic here; the spread is printed for a human.
+ *
+ * OPEN AIR IS GATED; X-RAYED IS REPORTED. A coin behind stone is dimmed to 0.62
+ * ON PURPOSE — "behind that block" is a real tell and making it as loud as an
+ * open-air coin would delete it. Gating the dimmed ones at the same bar would
+ * be gating a feature as a defect. They are printed so a regression stays
+ * visible, as a finding for a human rather than an assertion made here. */
+const DEADFLOOR = 3.0;
+const medBy = (a, key) => { const s = a.map((x) => x[key]).sort((p, q) => p - q); return s[s.length >> 1] || 0; };
+const pctBy = (a, key, f) => { const s = a.map((x) => x[key]).sort((p, q) => p - q); return s[Math.min(s.length - 1, Math.floor(s.length * f))] || 0; };
+const dfOpen = medBy(res.lockOpen, 'd'), dfHid = medBy(res.lockHid, 'd');
+const dfP10 = pctBy(res.lockOpen, 'd', 0.10);
+check('the DEAD coin is still legible against the floor it sits on',
+  res.lockOpen.length > 0 && dfOpen >= DEADFLOOR,
+  `open-air dead-vs-floor ${dfOpen.toFixed(2)}:1 (floor ${DEADFLOOR}:1, margin ` +
+  `${(dfOpen - DEADFLOOR >= 0 ? '+' : '') + (dfOpen - DEADFLOOR).toFixed(2)}) · ` +
+  `far-field p10 ${dfP10.toFixed(2)}:1 · ` +
+  `x-rayed ${dfHid.toFixed(2)}:1 REPORTED not gated (dimmed to 0.62 by design)`);
 
 /* ── THE SAME CLAIM, MEASURED IN A COLOUR SPACE THAT CAN SEE IT ─────────────
  *
