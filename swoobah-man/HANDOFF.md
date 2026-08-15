@@ -33,7 +33,202 @@ mock client state in every game.
 
 ---
 
-## SESSION 8 (2026-08-14) — READ THIS BLOCK FIRST. TIM DELIVERED ART; THE ART PASS IS UNDER WAY; ONE GATE IS DELIBERATELY RED.
+## SESSION 9 (2026-08-15) — READ THIS BLOCK FIRST. EVERY GATE IS GREEN. THE RED ONE WAS THE INSTRUMENT, NOT THE ART.
+
+Branch `swoobah/mobile-p0-and-mote-discipline`, **two commits**: `c907379` (the chroma gate, the
+metric, the ramp lab, the favicon) · `641ba9a` (the old red check retargeted, on Tim's call).
+
+**ALL FOUR GATES ARE GREEN, and two of them have never been green before.**
+
+```bash
+cd swoobah-man
+node validate.mjs                 # 65 PASS / 0 FAIL
+node _qa-pacaudit.mjs 25 50       # ALL GREEN
+node serve.mjs 5231 &             # ONE server. Kill it when done (hygiene law).
+node _qa-xray.mjs 5231            # ALL GREEN — 8 of 8, FIRST TIME
+node _qa-povverify.mjs 5233       # ALL GREEN — FIRST TIME (the favicon 404 is fixed)
+node output/hfcoin/de2000.mjs --selftest
+```
+
+**`js/math.js` is still parked and still uncommitted. The name is still parked. Do not raise
+either.** `rtp.mjs` was not run: nothing under the money model was touched.
+
+### THE ONE-LINE VERSION
+
+Session 8 left a check red and called it a regression in the coin art. **It was not the art. A
+WCAG contrast ratio is a function of relative luminance ALONE and the coins die on CHROMA** —
+the same coins, the same frame, measure **1.32:1 by luminance and 19.74 ΔE00 by CIEDE2000**
+against a just-noticeable difference of ~1. The money was dying about twenty times louder than
+the eye's threshold while the gate called it invisible. Two sessions of ramp-retuning were
+queued against a non-problem.
+
+### 48. A BOUND CAN BE UNSATISFIABLE IN PRINCIPLE, AND THAT IS DIFFERENT FROM UNMET
+
+The old check wanted the x-rayed live-vs-dead luminance ratio ≥ 2:1 and ≥ 0.70 of the open-air
+control. **A pure `globalAlpha` dim retains exactly `alpha` of any luminance signal**, so at
+`COIN_XRAY_A = 0.62` the relative term fails for *any artwork that has ever been drawn or ever
+could be*. Sweeping the dim confirms it: 0.62→1.55, 0.72→1.67, 0.82→1.81, 0.92→1.96, 1.00→2.08.
+Only "no dimming at all" passes, and that deletes the "behind that block" tell.
+
+**Before retuning artwork against a red gate, write down what the metric is a function of.** If
+the change happened on an axis the metric cannot represent, no artwork will ever turn it green.
+
+### 49. TIM'S TWO CALLS, BOTH TAKEN
+
+- **The dead RAMP does not change.** 18.04 ΔE00 worst-case game-real against a JND of ~1,
+  agreed by three independent routes. The bake-off picture is `output/hfcoin/RAMP-LAB.png`
+  (six candidates quiet→loud, real 15px raster, both surfaces, limitations printed ON the image).
+- **The red check is RETARGETED, not left red and not deleted** → it now asserts *"the DEAD coin
+  is still legible against the floor it sits on"*, the question a luminance ratio CAN answer and
+  which nothing here was asking. It fires on exactly the migration that is coming.
+
+### 50. THE DEAD COIN IS FLAT, NOT DARK — AND THAT IS WHAT BREAKS WHEN THE STONE LANDS
+
+The arithmetic that should govern the ruin rebuild:
+
+```
+to clear 3:1 on the SAND FLOOR  (L 0.064):  ink L >= 0.292
+to clear 3:1 on the CROWN       (L 0.493):  ink L <= 0.131
+                                 0.292 > 0.131  — NO single value satisfies both
+```
+
+**So the dead coin must carry two values on its own face, exactly as the live coin had to become
+a 3D render for the same reason.** Today's ramp compresses the live coin's 89× luminance span
+into **4.4×**. When the stone lands the fix is value RANGE, not hue. The retargeted gate reads
+**3.02:1 today, margin +0.02** — it is knife-edge on the floor it was designed for, which is the
+same verdict the bake-off reached independently (the shipped ramp placed LAST of six on both
+forward-looking numbers).
+
+**And do not reach for a chroma-only death.** `verdigris` (hue→185° at unchanged luminance) was
+the only candidate clearing both surfaces AND the retention bound, and it is disqualified by
+**1% greyscale survival**: a constant-luminance change is invisible to peripheral vision, which
+is exactly where the player's eye is when the lock fires — they are watching their character,
+not the dots.
+
+### 51. THE BANNER PLATE HIDES 6.1% OF THE BOARD, AND THE DEATH HAPPENS UNDER IT — TIM OWES A CALL
+
+**Found this session, diagnosed closed-form, NOT fixed.** `banner()` (`js/game.js:2865–2874`)
+fills a **0.9-alpha `PAL.bg` (#000000) plate**, drawn by `drawOverlays` at `js/game.js:1239` —
+*after* the coin pass (1230) and the cast pass (1231). `BANNER_ROW = M.TUNNEL_ROWS[last] = 33`.
+Its box is 92 × 26 logical px, which spans **6.2 rows, not one**.
+
+- **44 coins damaged** (35 by the plate over rows **31–37**, 15 by the cast, 1 both, **0
+  unexplained** across all 509). **25 are essentially invisible.**
+- Proof is arithmetic, not visual: a 0.9-alpha black fill must leave exactly 0.1× the coin, and
+  every wholly-covered coin agrees **within 0.3 of 255 on every channel**. Setting `phase='play'`
+  restores all 35 at **ΔE 0.00**.
+- **It is NOT a money defect.** `play` is the only phase in which anything moves and it draws no
+  banner: on the first frame of `play`, `(12,33)` reads identical to its control. Nothing is ever
+  hidden while it is collectable.
+- **The cost is the DEATH BEAT.** The plate covers **6.1% of the walkable board** and is drawn
+  over the cast too. A player avatar parked at (12,33) keeps **12%** of its ink under the idle
+  plate and 19% under the settled receipt, against an identical control clear of it. So THE
+  WARDEN erupting on rows 31–34, and the whole settled beat, play under a 90%-opaque plate.
+
+**The call is Tim's** — move the banner off the tunnel row, make the plate translucent, shrink it
+to its text, or accept it. Do not guess.
+
+### 52. THE FIRST PAINT INTO A FRESH CANVAS IS NOT REPRODUCIBLE — AND IT DID NOT MATTER
+
+Two renders of an identical state disagree on **6.09% of pixels, worst 68 levels**, when one is
+the first paint into a fresh canvas; paints 2→5 are **bit-identical**. `_qa-xray.mjs` takes its
+ink mask (`da`/`db`) as first shots and the lock renders (`dl1`/`dl2`) as later ones, so it
+builds a COLD mask and applies it to WARM renders.
+
+**Then it was run against a mutation, and every gate number was byte-identical with two warm-up
+paints added** — 19.74, 30.28, 0.65, 15/182, 89%, 4.3x, all of it. So the bias is real and does
+not reach the numbers. It DID bite a new instrument built during the session, whose noise-derived
+threshold absorbed two rows and reported 31 coins instead of 35. **Warm up any NEW canvas
+instrument; do not go back and "fix" the gate on this account.**
+
+### 53. THE FAVICON WAS NOT COSMETIC — IT WAS A DISABLED ALARM
+
+Every handoff since session ~3 carried *"`_qa-povverify` always reports 1 FAILED, it's the
+favicon"*. The probe's message was only `Failed to load resource: 404` — **it never named the
+resource**, so that was an assumption nobody had checked. Checked from both sides (browser
+`requestfailed` + the probe server's own access log): `/favicon.ico` was the ONLY 404, every
+other resource 200. One inline data-URI favicon (the game's own struck coin; a data URI for the
+same reason `js/coinsheet.js` is one — this game is opened by double-clicking `index.html`) and
+`_qa-povverify` is ALL GREEN, with its `pageerror` channel — the only thing that would catch a
+real script failure — live again for the first time.
+
+**A gate that always reports the same known failure has spent the channel it exists to signal
+on.** Any handoff line of the form *"X always fails, ignore it"* is a TODO wearing a fact's
+clothes.
+
+### HOW TO WORK ON THIS — what paid this session
+
+**RE-DERIVE THE LOAD-BEARING PRIMITIVE, DON'T TRUST ONE IMPLEMENTATION.** CIEDE2000 was written
+three times independently and diffed: **max delta 2.27e-13** over 200k random Lab pairs and
+4.97e-14 over 663 hue-seam and neutral pairs — the exact cases that break naive implementations.
+Every agent that recalled the Sharma reference table flagged, correctly, that it came from memory
+rather than a fetched paper. The diff made the table irrelevant. **Symmetry `dE(a,b)===dE(b,a)`
+and identity `dE(a,a)===0` need no reference values at all and catch the classic hue-mean bug.**
+
+**A MEAN CANNOT SEE A PARTIALLY BLIND OBJECT.** The chroma gate's absolute floor does NOT catch
+the known-bad — a coin whose ring stayed state-blind scored 17.79 against a healthy 19.74, an 11%
+difference for a bug leaving ~44% unchanged. The term that catches it measures **what fraction of
+the object's pixels moved at all** (68% vs 89%), and it is also far more robust to a global dim
+(−2 points where the mean lost 35%). An adversarial attack that drags the mean with a small bright
+patch scored 24.05 — *better than shipped* — and died on coverage at 52%. **Pair distance with
+coverage, always.**
+
+**AND THE SAME TRAP CAUGHT ME TWICE.** The retargeted legibility check, written as a contrast
+between two MEANS, read 1.64:1 where this repo's own figure for the same pair is 3.29:1 — both
+means are taken over the same mask, which includes the coin's antialiased RIM, so each is dragged
+toward the other. **Match the convention already on the record** (`make-final.mjs` prints `LIVE vs
+floor (bright ink)`) rather than inventing a third one.
+
+**CALIBRATE A BOUND BY MUTATION, NOT BY AUTHORITY.** 3.0:1 is the WCAG figure, but it was adopted
+only after mutating `PAL.floor` and re-rendering: today 3.02 PASS · `#0f0f14` PASS · `#2a2a2a`
+2.44 FAIL · `#484848` 1.58 FAIL. **A term that does not separate gets removed, however sensible it
+sounds**: a percentage-under-bound term read 38% today vs 98% on sand, and was cut because its
+population is depth-confounded — the coins under the bound are the far rows, where a coin is a few
+device pixels and its own antialiasing dilutes it. That measures perspective, not the ramp.
+
+### NEXT — ranked, with the gate each step must pass
+
+**1. THE BANNER PLATE.** §51. Tim's call first, then the fix. *Gate: `_qa-xray` 8/8 and a
+re-run of the 509-coin sweep showing 0 damaged, plus the avatar-under-plate ink ratio back near
+100%.*
+
+**2. THE STENCIL ROUND.** Unchanged and still blocked on Tim. Hand him
+`output/marble/stencil/STENCIL-ALL.png` + `output/marble/PROMPT-EDITED.md`. One plate
+deliberately. *Gate: the returned plate keys clean and the four checks in PROMPT-EDITED land.*
+
+**3. WIRE THE STONE.** Needs `wallMask()` (8-neighbour, 25 classes) and a trapezoid texture map;
+`CROPS.json` holds the cut rectangles. **When it lands, expect the retargeted legibility gate to
+fire — that is its job**, and the fix is §50 (value RANGE on the dead coin's face, not hue).
+Re-derive `CH_VS_CONTROL` then: every value-carried treatment measures 0.533–0.623 x-ray
+retention on sandbrick, found independently by two agents, so today's 0.13 of headroom is not to
+be trusted across the migration. *Gate: `_qa-xray` 8/8 and `_qa-povverify` on the stone board.*
+
+**4. THE CAST.** Blocked on Tim regenerating (§44). Keep the property, not the check — especially
+`the VALUE RAMP` and `THE LIGHT IS THE BOARD'S`.
+
+**5. THE CAST IDENTITY QUESTION.** Still open, still Tim's (§5 of session 8).
+
+**6. PERFORMANCE, once the stone lands.** Unchanged.
+
+### OPEN QUESTIONS FOR TIM — ask, do not assume
+
+1. **The banner plate** (§51) — move it off row 33, make it translucent, shrink it to its text,
+   or accept that the death beat plays under it?
+2. Everything session 8 listed that he has not answered. The name and `js/math.js` stay parked.
+
+### STILL TRUE, UNCHANGED
+
+`docs/01-ip-clearance.md` unwritten · no audio · **no RGS anywhere in the export** · the name is
+**parked** · `js/math.js` parked · `rtp.mjs` is SEEDED and carries a pre-existing Monte-Carlo
+alarm that is not yours · **`core.autocrlf=true` here, so md5 against `git show HEAD:` reports
+EVERY file as changed — verify with content-aware `git diff`, never md5-vs-HEAD** · the game sets
+`imageSmoothingQuality` NOWHERE (canvas default) while every harness in `output/hfcoin` sets
+`'high'`, so every coin measurement ever taken used a resampling the game does not — deltas
+measured at 0.00–1.09 ΔE00, nothing flips, but the bias is real.
+
+---
+
+## SESSION 8 (2026-08-14) — TIM DELIVERED ART; THE ART PASS IS UNDER WAY; ONE GATE IS DELIBERATELY RED.
 
 Branch `swoobah/mobile-p0-and-mote-discipline`, **six commits**: `7039807` (three unpinned
 constants) · `d3d86a0` (five orphaned probes tracked) · `ec1b4c8` (the corner rule retired) ·
@@ -285,7 +480,9 @@ widest and passed a strip whose first five frames were identical. The frame-widt
 
 `docs/01-ip-clearance.md` unwritten · no audio · **no RGS anywhere in the export** · the name is
 **parked by Tim on 14 Aug** (do not raise it) · `js/math.js` parked (do not raise it) ·
-`_qa-povverify` always reports `1 FAILED` from the favicon 404 · `rtp.mjs` is SEEDED, carries a
+~~`_qa-povverify` always reports `1 FAILED` from the favicon 404~~ **← FIXED in session 9 (§53);
+it is ALL GREEN. The 404 was real and was never diagnosed — the message never named the
+resource** · `rtp.mjs` is SEEDED, carries a
 pre-existing Monte-Carlo alarm that is not yours, and **was not run this session because nothing
 under the money model was touched** · probes disagree about who owns the server · Higgsfield credits
 are HUMAN-GATED and about 40 of 966 were spent here on 20 images.
