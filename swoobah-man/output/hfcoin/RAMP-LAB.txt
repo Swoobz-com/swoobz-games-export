@@ -1,0 +1,245 @@
+
+THE DEAD-COIN DIAL — how loudly should the money die?
+============================================================================================================
+Every row is the SAME live sprite with a different death applied in code.
+Geometry is bit-identical: only the ink changes. Cell 0 (widest spin frame),
+15 px, the size the coin actually ships at.
+
+dE00 is CIEDE2000 — a PERCEPTUAL distance. dE00 ~ 1 is a just-noticeable
+difference. It is the instrument the WCAG ratio could not be: a pure chroma
+change at constant luminance is invisible to a contrast ratio and enormous to
+this.
+
+GROUNDS
+  sand floor   L 0.064   rgb(100,63,43) — chromaticity from input/sandbrick/floor.jfif
+                            (that plate's own mean is L 0.0650, rgb(101,63,43))
+  sandbrick    L 0.493   rgb(228,176,130) — chromaticity from input/sandbrick/001_1.png
+                            (that plate's own mean is L 0.4193, rgb(212,164,121))
+  old teal     L 0.0091  PAL.floor #081a23 — the board's floor TODAY
+  x-ray        globalAlpha 0.62 (COIN_XRAY_A), 36% of coins
+  GAME-REAL pairs: open-air composites over the FLOOR, x-ray over the STONE,
+  because js/game.js paints every wall before any coin.
+
+============================================================================================================
+THE DIAL — sorted quiet to loud by the WORSE of the two game-real numbers
+------------------------------------------------------------------------------------------------------------
+      candidate            dE00 open      dE00 xray     dial    dead vs   dead vs   verdict
+                           /floor         /stone                floor     stone
+------------------------------------------------------------------------------------------------------------
+ 1.  dim-35                   9.13           5.64      5.64     4.95:1    8.20:1  reads on both
+ 2.  dim-65                  18.78          10.78     10.78     3.12:1    7.49:1  reads on both
+ 3.  soot                    30.13          16.88     16.88     2.11:1   10.05:1  reads on STONE only
+ 4.  ctrl-slate *            34.18          18.04     18.04     1.71:1    6.55:1  reads on STONE only
+ 5.  bone                    36.46          22.08     22.08     8.67:1    1.82:1  reads on FLOOR only
+ 6.  verdigris               32.71          25.27     25.27     7.87:1    9.05:1  reads on both
+------------------------------------------------------------------------------------------------------------
+  * = TODAY'S SHIPPED RAMP (the control)
+  "dead vs surface" is the best separation the dead coin still has on that
+  surface — bright ink against a dark floor, dark ink against bright stone.
+  >= 3:1 is this repo's floor. LIVE for comparison: floor 8.01:1 · stone 9.09:1
+
+============================================================================================================
+WHY EACH ONE IS ON THE DIAL
+------------------------------------------------------------------------------------------------------------
+  dim-35       A THIRD OF TODAY
+               today's exact death, turned down to 35% — the coin dulls; you notice on second glance
+  dim-65       TWO THIRDS OF TODAY
+               today's exact death at 65% — clearly gone off, still recognisably the same coin
+  soot         BURNT OUT (DARKER)
+               all hue removed and value crushed to 45% — the field goes to soot; the loudest death that moves AWAY from the bright stone
+  ctrl-slate   TODAY (SHIPPED)
+               the shipped orbDeadLo/orbDead/orbDeadHi ramp — the CONTROL every number is read against
+  bone         BLEACHED (LIGHTER)
+               all hue removed and value LIFTED — the field goes to bone; the loudest death that moves away from the dark floor, and the direct test of the "1.42:1 from live gold" claim
+  verdigris    PATINA
+               hue rotated to 185 deg at UNCHANGED luminance — the coin oxidises; it keeps every bit of the readability the live coin already passed, and gives up only its hue
+
+============================================================================================================
+ALL FOUR SURFACE x TREATMENT COMBINATIONS  (route M: per-pixel dE00, then mean)
+------------------------------------------------------------------------------------------------------------
+  candidate        floor/open  floor/xray   stone/open  stone/xray   xray retention
+                                                                     floor   stone
+------------------------------------------------------------------------------------------------------------
+  dim-35              9.13        6.75        9.05        5.64    0.739   0.623  < 0.70
+  dim-65             18.78       13.06       18.60       10.78    0.696   0.579  < 0.70
+  soot               30.13       19.91       29.89       16.88    0.661   0.565  < 0.70
+  ctrl-slate         34.18       22.14       33.85       18.04    0.648   0.533  < 0.70
+  bone               36.46       23.91       36.36       22.08    0.656   0.607  < 0.70
+  verdigris          32.71       27.60       32.47       25.27    0.844   0.778
+------------------------------------------------------------------------------------------------------------
+  "xray retention" is dE00(xray) / dE00(open) on the same surface. A pure alpha
+  dim retains exactly alpha of the coin's OWN signal but also mixes the surface
+  in, so this is NOT 0.62 and there is no reason it should be. It is the number
+  a forward-looking relative bound would be written against.
+
+  THE FORWARD-LOOKING TRAP, NAMED. A relative bound of 0.70 on the x-ray would
+  be met on the dark floor today and MISSED on the sandbrick the board is
+  planned to migrate to, for every candidate whose death is carried by VALUE:
+  dim-35 0.623 · dim-65 0.579 · soot 0.565 · ctrl-slate 0.533 · bone 0.607
+  The mechanism is not the alpha. It is that a pure alpha dim mixes the SURFACE
+  into the coin, both surfaces are WARM, and a death carried by value converges
+  on them as it dims. A death carried by CHROMA does not:
+  verdigris 0.778
+
+============================================================================================================
+TWO ROUTES, PRINTED SIDE BY SIDE, NOT AVERAGED
+------------------------------------------------------------------------------------------------------------
+  route M = dE00 per pixel, then the mean, over the REAL kit chromaticity.
+  route O = mean the ink FIRST, then one dE00 — over a flat NEUTRAL grey.
+  These do not commute. Where they disagree, the disagreement is the finding.
+------------------------------------------------------------------------------------------------------------
+  candidate        M floor/open  O floor/open  O-neutral   M stone/xray  O stone/xray  O-neutral
+------------------------------------------------------------------------------------------------------------
+  dim-35                9.13          9.06       9.14          5.64          5.55       6.79
+  dim-65               18.78         17.82      17.99         10.78         10.47      13.01
+  soot                 30.13         29.21      29.40         16.88         18.21      21.05
+  ctrl-slate           34.18         32.57      32.83         18.04         17.14      22.52
+  bone                 36.46         33.16      33.32         22.08         18.58      21.46
+  verdigris            32.71         32.80      32.62         25.27         26.54      25.68
+------------------------------------------------------------------------------------------------------------
+  DIFF AGAINST THE ORCHESTRATOR'S INDEPENDENT RUN — the shipped pair only
+  (their route: flat NEUTRAL grey backing, ink mask "differs from the backing",
+   ONE dE00 between the two mean inks)
+------------------------------------------------------------------------------------------------------------
+     combination      orchestrator   this file      this file    delta vs
+                      published      route O-neut   route M      published
+------------------------------------------------------------------------------------------------------------
+     floor.open           28.19          32.83        34.18        4.64
+     floor.xray           20.04          23.33        22.14        3.29
+     stone.open           27.78          32.82        33.85        5.04
+     stone.xray           18.29          22.52        18.04        4.23
+------------------------------------------------------------------------------------------------------------
+  The two runs AGREE on the sign, the order of magnitude and the conclusion:
+  today's coins die by 18-34 dE00 against a just-noticeable difference of ~1.
+  They DISAGREE on the level, and the residual after matching their backing and
+  their mean-first order is the INK MASK. Theirs is "differs from the backing",
+  which admits the anti-aliased rim — pixels that are mostly surface. Those pull
+  both mean inks toward the surface and therefore toward each other, so a
+  rim-inclusive mask reads LOWER. This file masks on the sprite's own alpha
+  (> 120/255), which is the coin's body. Neither is wrong; they answer
+  slightly different questions, and both are on the record.
+
+============================================================================================================
+IF THE PLAYER CANNOT USE THE CHROMA AXIS — greyscale, bad panel, PERIPHERY
+------------------------------------------------------------------------------------------------------------
+  Both sides flattened to their own relative luminance, then the same dE00.
+  This is the strongest case AGAINST a constant-luminance death, and it is the
+  case that matters most in practice: when the lock fires the player's eye is on
+  their own character, and peripheral vision is largely luminance-driven.
+------------------------------------------------------------------------------------------------------------
+  candidate        full colour   greyscale   survives   greyscale
+                   floor/open    floor/open  the loss   stone/xray
+------------------------------------------------------------------------------------------------------------
+  dim-35               9.13         5.15       56%         3.16
+  dim-65              18.78        10.06       54%         6.02
+  soot                30.13        20.32       67%        12.15
+  ctrl-slate          34.18        16.47       48%         9.65
+  bone                36.46        26.74       73%        15.94
+  verdigris           32.71         0.23        1%         1.39
+------------------------------------------------------------------------------------------------------------
+  Read this against the luminance percentiles below: a candidate whose DEAD
+  median equals its LIVE median has, by construction, nothing left here. NB the
+  coin field is one of FOUR lock signals, so this is not the whole of what such
+  a player gets — but it is all they get from the largest one.
+
+============================================================================================================
+HUE AND CHROMA — the axis the WCAG gate is blind to
+------------------------------------------------------------------------------------------------------------
+  candidate        Lab hue    d(hue) vs   mean      live gold is hue 78.0 deg,
+                   (deg)      live gold   chroma    chroma 41.9
+------------------------------------------------------------------------------------------------------------
+  dim-35             78.1         0.0      24.5
+  dim-65             78.3         0.3      10.0
+  soot              n/a        n/a          0.0    ACHROMATIC — no hue to report
+  ctrl-slate        258.1       179.9       7.8
+  bone              n/a        n/a          0.0    ACHROMATIC — no hue to report
+  verdigris         185.4       107.3      26.3    (gave up up to 75.7 chroma to stay in sRGB at fixed L*)
+
+============================================================================================================
+LUMINANCE PERCENTILES at 15 px  (make-final.mjs's own format)
+------------------------------------------------------------------------------------------------------------
+                                    darkest   median   brightest
+  LIVE   gold                        0.010    0.086    0.863
+  DEAD   dim-35                     0.016    0.067    0.515
+  DEAD   dim-65                     0.022    0.054    0.306
+  DEAD   soot                       0.004    0.020    0.127
+  DEAD   ctrl-slate                 0.033    0.041    0.145
+  DEAD   bone                       0.301    0.445    0.939
+  DEAD   verdigris                  0.010    0.087    0.848
+------------------------------------------------------------------------------------------------------------
+  WCAG of the DEAD coin, per surface        floor 0.064      stone 0.493     old teal 0.0091
+                                          dark / bright   dark / bright   dark / bright
+  dim-35                                 1.72 /  4.95   8.20 /  1.04   1.12 /  9.56
+  dim-65                                 1.57 /  3.12   7.49 /  1.52   1.23 /  6.03
+  soot                                   2.11 /  1.56  10.05 /  3.06   1.09 /  3.00
+  ctrl-slate                             1.38 /  1.71   6.55 /  2.79   1.40 /  3.29
+  bone                                   3.07 /  8.67   1.55 /  1.82   5.93 / 16.73
+  verdigris                              1.90 /  7.87   9.05 /  1.65   1.02 / 15.19
+  LIVE (for comparison)                  1.91 /  8.01   9.09 /  1.68   1.01 / 15.45
+
+============================================================================================================
+THE TWO-VALUE CONSTRAINT — why "reads on both" is not a matter of picking a
+better grey, and why the CONTROL is the one that trips it
+------------------------------------------------------------------------------------------------------------
+  To clear 3:1 against the sand floor a coin needs ink at L >= 0.292.
+  To clear 3:1 against the sandbrick crown it needs ink at L <= 0.131.
+  0.292 > 0.131, so NO SINGLE VALUE SATISFIES BOTH. A coin that must be
+  seen on both surfaces has to carry TWO values on its own face — which is
+  exactly why the LIVE coin is a 3D render rather than a gold shape, and it is
+  just as true of the dead one.
+
+  So the question is never "is the dead ramp dark enough / light enough". It is
+  "does the dead coin keep a wide enough VALUE RANGE". Today's ramp compresses
+  the live range (0.010 .. 0.863, a 89x span) into
+  0.033 .. 0.145 — a 4.4x span — because it maps the whole sheet onto
+  three stops that are themselves only 5.0x apart. It is FLAT, not dark.
+------------------------------------------------------------------------------------------------------------
+  candidate        p05 <= 0.131   p95 >= 0.292   both?
+------------------------------------------------------------------------------------------------------------
+  dim-35          yes 0.016      yes 0.515     yes
+  dim-65          yes 0.022      yes 0.306     yes
+  soot            yes 0.004      NO  0.127     no
+  ctrl-slate      yes 0.033      NO  0.145     no
+  bone            NO  0.301      yes 0.939     no
+  verdigris       yes 0.010      yes 0.848     yes
+  LIVE            yes 0.010      yes 0.863     yes
+------------------------------------------------------------------------------------------------------------
+  NB this whole constraint is a MIGRATION concern, not a live one. Against the
+  board's floor TODAY (old teal, L 0.0091) the shipped dead coin is
+  3.29:1 and clears the bar. It is the move to the sand floor that
+  breaks it. Nothing here is a reason to change anything today.
+
+============================================================================================================
+INTEGRITY CHECKS
+------------------------------------------------------------------------------------------------------------
+  CIEDE2000 vs Sharma/Wu/Dalal's 34 published vectors
+      worst absolute error        4.95e-5   (34/34 within 5e-4)
+  CIEDE2000 symmetry  dE(a,b) == dE(b,a) over 20000 random Lab pairs
+      worst asymmetry             0.00e+0
+  Lab <-> sRGB round trip, 4000 random colours
+      worst channel drift         0 / 255
+  GEOMETRY — alpha channel of each candidate vs the live sheet
+      dim-35              0 px differ, worst 0
+      dim-65              0 px differ, worst 0
+      ctrl-slate          0 px differ, worst 0
+      verdigris           0 px differ, worst 0
+      soot                0 px differ, worst 0
+      bone                0 px differ, worst 0
+  CONTROL reproduces the SHIPPED dead sheet (output/hfcoin/SHEET-31-DEAD.png, cell 0)
+      718 of 30543 channels differ (2.351%), worst 16/255
+      of the differing pixels, 0 are fully opaque; highest alpha seen 249/255
+      -> every difference is on a PARTIAL-ALPHA pixel, i.e. the rim. That is
+         Chrome losing precision in its premultiplied canvas store across the
+         getImageData / putImageData / PNG round trip the shipped sheet went
+         through, not a different transform. The control IS the shipped ramp.
+  GAME PAINT PATH cross-check — 48 px source at the canvas default smoothing
+  (js/*.js never sets imageSmoothingQuality; make-final.mjs sets 'high')
+      dim-35         measured    9.13  ·  game path    9.36  ·  delta   0.23
+      dim-65         measured   18.78  ·  game path   19.29  ·  delta   0.52
+      soot           measured   30.13  ·  game path   30.79  ·  delta   0.65
+      ctrl-slate     measured   34.18  ·  game path   35.19  ·  delta   1.01
+      bone           measured   36.46  ·  game path   37.55  ·  delta   1.09
+      verdigris      measured   32.71  ·  game path   32.71  ·  delta   0.00
+============================================================================================================
+  wrote output/hfcoin/RAMP-LAB.png
+  wrote output/hfcoin/RAMP-LAB.txt

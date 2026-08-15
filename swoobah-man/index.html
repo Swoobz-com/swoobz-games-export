@@ -13,6 +13,18 @@
 <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
+<!-- THE FAVICON, INLINE. Not decoration: without it the page asks for
+     /favicon.ico, gets a 404, and `_qa-povverify` has reported "1 FAILED: page
+     errors" in every session since — so its page-error channel, the one thing
+     that would catch a real script failure, was permanently spent. A suite that
+     always says 1 FAILED is a suite whose failures nobody reads. Verified from
+     both sides (browser requestfailed + server access log): favicon.ico was the
+     ONLY 404 the page produced, and every other resource returned 200.
+
+     A DATA URI, for the same reason `js/coinsheet.js` is one: this game is meant
+     to be opened by double-clicking index.html, and a linked file has to resolve
+     under file:// too. It is the game's own object — the struck coin. -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23f0b542'/><path d='M10.6 5.1C10.6 3.5 5.6 3.3 5.6 5.9 5.6 8.3 10.6 7.5 10.6 9.9 10.6 12.5 5.6 12.3 5.6 10.7' fill='none' stroke='%231e1403' stroke-width='1.7' stroke-linecap='round'/></svg>">
 </head>
 <body>
 
