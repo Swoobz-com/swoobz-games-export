@@ -33,177 +33,262 @@ mock client state in every game.
 
 ---
 
-## SESSION 8 (2026-08-14) — READ THIS BLOCK FIRST. TIM DELIVERED ART. THE ART PASS HAS STARTED AND ITS TOP BLOCKER TURNED OUT NOT TO EXIST.
+## SESSION 8 (2026-08-14) — READ THIS BLOCK FIRST. TIM DELIVERED ART; THE ART PASS IS UNDER WAY; ONE GATE IS DELIBERATELY RED.
 
-Branch `swoobah/mobile-p0-and-mote-discipline`, **four commits**: `7039807` (the three unpinned
-constants), `d3d86a0` (the five orphaned probes, now tracked), `ec1b4c8` (the corner rule retired),
-`f6d2251` (wall 1.15 + a real gate defect it exposed).
+Branch `swoobah/mobile-p0-and-mote-discipline`, **six commits**: `7039807` (three unpinned
+constants) · `d3d86a0` (five orphaned probes tracked) · `ec1b4c8` (the corner rule retired) ·
+`f6d2251` (wall 1.15 + a real gate defect it exposed) · `b6eb130` (this brief + the stencil
+deliverables) · `b2802ff` (the coin becomes a rendered spinning sprite).
 
-`node validate.mjs` → **63/63 ALL GREEN** (64 minus the retired corner check). `_qa-pacaudit 25 50`
-→ ALL GREEN. `_qa-xray` → ALL GREEN. `_qa-povverify` → six real checks PASS. Working tree clean
+`node validate.mjs` → **65/65 ALL GREEN**. `_qa-pacaudit 25 50` → ALL GREEN. `_qa-povverify` → six
+real checks PASS. **`_qa-xray` → 6 PASS / 1 FAIL, and the FAIL is left red on purpose — see
+"THE ONE RED GATE" below. Do not make it green without reading that section.** Working tree clean
 except `js/math.js`, still parked, still not to be raised.
 
 ### START HERE — your first ten minutes
 
 ```bash
 cd swoobah-man
-node validate.mjs                 # 63/63 ALL GREEN before you touch anything
+node validate.mjs                 # 65/65 ALL GREEN before you touch anything
 node _qa-pacaudit.mjs 25 50       # the board, re-derived from its LAYOUT
 node serve.mjs 5231 &             # ONE server. Kill it when done (hygiene law).
-node _qa-xray.mjs 5231            # the never-occlude gate, in PIXELS
+node _qa-xray.mjs 5231            # 6 PASS 1 FAIL — the lock signal, known, diagnosed
 node _qa-povverify.mjs 5233       # DIFFERENT PORT. "1 FAILED: page errors" = the favicon 404.
 ```
 
-Then **LOOK at these**, in this order — this session is an art session and the pictures are the state:
+Then **open `index.html` and watch the coins spin.** Then LOOK at these:
 
 | image | what it is |
 |---|---|
-| `output/target/TARGET-COMPARE.png` | **the target look.** Real board, real camera, wall 1.15, wearing Tim's sandbrick and marble. The decision picture. |
-| `output/preview/HERO-1.15.jpg` | the board at the chosen wall height |
+| `output/target/TARGET-COMPARE.png` | **the target look** — the real board wearing Tim's sandbrick and marble at wall 1.15 |
 | `output/marble/stencil/STENCIL-ALL.png` | **the deliverable Tim's generator consumes** — 25 wall classes on one plate |
-| `output/marble/WALL-CLASSES.png` | the 25 classes as a diagram, with the seam rule marked |
-| `output/charcheck/10-theta-main_B.png` | why the character art has to be regenerated |
+| `output/marble/WALL-CLASSES.png` | those 25 classes as a diagram, with the seam rule marked |
+| `output/charcheck/10-theta-main_B.png` | why the character art must be regenerated |
+| `output/hfcoin/ATSIZE.png` | the generated coins at the size they ship |
 
-### WHAT TIM DELIVERED, AND WHAT IT CHANGED
+### WHAT TIM DELIVERED, AND THE ONE FACT THAT UNLOCKS HIS PIPELINE
 
-Four drops, all in `input/`: **`carrara-marble/`** and **`sandbrick/`** (18-piece wall kits, the
-same 18 shapes in two materials, sandbrick also carrying a `floor.jfif`), **`charcater/`** (his
-spelling — 8 character PNGs), and his **material-swap prompt**, which he pasted into the session.
+Four drops in `input/`: **`carrara-marble/`** and **`sandbrick/`** (18-piece wall kits — the same 18
+shapes in two materials; sandbrick also carries a `floor.jfif`), **`charcater/`** (his spelling —
+8 character PNGs), and he pasted his **material-swap prompt** into the session.
 
-**HIS PIPELINE IS A MATERIAL SWAP OVER A STENCIL, and that is the most useful thing learned this
-session.** The prompt does not generate shapes; it re-materials an INPUT image in which cyan means
-"crown of a wall module" and royal blue means "the height of that module", turning black into
-`#00FF00`. **The geometry comes from the input, so authoring the input is how we get the pieces the
-board actually needs.** That is what `output/marble/stencil.mjs` does.
+**HIS PIPELINE IS A MATERIAL SWAP OVER A STENCIL.** The prompt does not generate shapes; it
+re-materials an INPUT image in which cyan means "the crown of a wall module", royal blue means "the
+height of that module", and black becomes `#00FF00`. **The geometry comes from the input, so
+authoring the input is how you get the pieces the board actually needs.** That is what
+`output/marble/stencil.mjs` does, and it is the single most reusable thing learned this session.
 
 ### 41. THE TOP BLOCKER OF SESSION 7 DID NOT EXIST, AND TIM'S OWN ART IS WHAT PROVED IT
 
-Session 7 ranked THE PALETTE INVERSION as NEXT step 1 — "the board reads inside-out, the wall top
-is brighter than the floor" — and a whole instrument (`_qa-ruinpal.mjs`, 96KB, two gated candidates)
-was built to fix it. **It was a sandstone-ruin premise inherited from `characterpacman/map.jpg`,
-where bright sand paths run between stone.** Both of Tim's kits are the opposite: bright walls on a
-dark floor, which is the arcade read. His `sandbrick/floor.jfif` measures median relative luminance
-**0.071** — a dark brown flagstone. There was nothing to invert.
+Session 7 ranked THE PALETTE INVERSION first — "the board reads inside-out, the wall top is
+brighter than the floor" — and a 96KB instrument (`_qa-ruinpal.mjs`, two gated candidates) exists to
+fix it. **That premise came from a photograph** (`characterpacman/map.jpg`, bright sand paths between
+stone), not from the thing being built. Both of Tim's kits are the opposite: bright walls on a DARK
+floor, which is the arcade read. His `sandbrick/floor.jfif` measures median relative luminance
+**0.071**. There was nothing to invert.
 
-**The lesson is not "the palette was fine".** It is that a blocker was defined from a reference
-image rather than from the thing being built, and then costed, gated and ranked first for a whole
-session. When the deliverable's own material arrived, the blocker evaporated. **Ask what the ART
-wants before building an instrument to enforce what a photograph wants.**
-
-What survived from that work, and it is the load-bearing part: **the COIN, not the stone, is the
-binding constraint.** A flat gold coin measures ~1.4:1 on any bright ground. That is now the live
-problem — see NEXT.
+**The lesson is not "the palette was fine."** It is that a blocker was defined from a reference
+image rather than from the deliverable, then costed, gated and ranked first for a whole session.
+**Ask what the ART wants before building an instrument to enforce what a photograph wants.**
 
 ### 42. `POV_WALL_TILES` IS 1.15, AND CHANGING IT CAUGHT A GATE ROUNDING A COIN TO A POINT
 
-Tim picked 1.15 off a four-height ladder (`output/preview/`, rendered at 0.50 / 1.15 / 1.53 / 2.10).
-It is the value his own camera template measures and the proportion the stencil is authored at.
-
-Changing that one constant turned `validate.mjs` RED — and the failure was real, not a tolerance
-that needed widening:
+Tim picked 1.15 off a rendered four-height ladder (`output/preview/`). It is his own template's
+value and the proportion the stencil is authored at. Changing that one constant turned
+`validate.mjs` RED, and the failure was real:
 
 > the renderer x-rayed 190 coins but the LAYOUT + camera say 182 have stone in front of them
 
 **A COIN IS NOT A POINT.** `behindStone()` takes a half-height and `drawCoinRow` passes the coin's
-own, so the renderer x-rays as soon as stone reaches the coin's BOTTOM edge. The cross-check tested
-its CENTRE. They agreed at a 0.50 wall only because the disputed band fitted inside the `±2`
-tolerance the check carried — **the tolerance was absorbing the exact defect it was written to
-catch.** Tolerance is now ZERO, and the criterion is composed from exported primitives
-(`COIN_R` joined `WALL` on `VIEW` for this and no other reason) rather than by calling
-`behindStone()`, so it stays an independent derivation. The width magnification cancels exactly:
-`ry = COIN_R * (povY(r+1) - povY(r)) / TILE`.
-
-**Proved across the range, not at the height that prompted it.** Sweeping 0.15 / 0.50 / 0.85 / 1.15
-/ 1.53 / 2.10 the two derivations agree exactly at every one: 39 / 135 / 175 / 190 / 222 / 268.
-A fix that only holds where it was written is not a fix.
+own, so the renderer x-rays as soon as stone reaches the coin's BOTTOM edge; the cross-check tested
+its CENTRE. They agreed at 0.50 only because the disputed band fitted inside a `±2` tolerance —
+**the tolerance was absorbing the exact defect it was written to catch.** Tolerance is now ZERO and
+the criterion is composed from exported primitives rather than by calling `behindStone()`, so it
+stays independent. The magnification cancels exactly:
+`ry = COIN_R * (povY(r+1) - povY(r)) / TILE`. **Proved across the range, not at the height that
+prompted it** — sweeping 0.15/0.50/0.85/1.15/1.53/2.10 the two derivations agree at every one:
+39/135/175/190/222/268.
 
 ### 43. NOTHING IS EVER HIDDEN BEHIND A WALL, AND THE PREVIEW RENDERER LIES ABOUT THAT
 
-Tim asked whether the taller wall hides things. Measured in the real game by parking the player in
-an east-west corridor with stone directly south and counting its ink: **2162 / 2159 / 2160 / 2184
-device px at wall 0.50 / 0.85 / 1.15 / 1.53** — flat within 1% while the wall triples. `render()`
-paints all stone, then all coins, then all cast, so the cast is always on top. **A character cannot
-disappear behind a wall at any height.**
+Tim asked whether the taller wall hides things. Measured by parking the player in an east-west
+corridor with stone directly south and counting its ink: **2162 / 2159 / 2160 / 2184 device px at
+wall 0.50 / 0.85 / 1.15 / 1.53** — flat within 1% while the wall triples. `render()` paints all
+stone, then all coins, then all cast, so **the cast can never disappear behind a wall.**
 
-But `_qa-pacshot.mjs` — the renderer that drew the ladder Tim CHOSE from — has no never-occlude
-rule and genuinely hides coins. **It made tall walls look worse than they are.** If you put a
-picture in front of Tim, check that it renders the rule the game actually has.
-
-The real cost of the taller wall is the money: coins behind stone go **135 (26.5%) → 190 (37.3%)**
-from 0.50 to 1.15. They all still reach the screen, in the dimmer x-ray treatment.
+But `_qa-pacshot.mjs` — the renderer that drew the ladder Tim CHOSE from — has no never-occlude rule
+and genuinely hides coins. **It made tall walls look worse than they are.** Before putting a picture
+in front of Tim, check it renders the rule the game actually has.
 
 ### 44. THE CHARACTER DROP IS TWO PICTURES IN EIGHT FILES
 
-`input/charcater/` looks like four facings each for `main` and `chaser`. It is not. **Each
-character is ONE render, rotated 90/180/270 on the canvas — bit-identical, MAD 0.00, 100% exact
-RGB**, against a two-different-characters control at MAD 69.50 / 95.3%. Found first from the
-lighting (the highlight orbits exactly 90° per facing with its distance from centre preserved to
-three decimals), then confirmed by direct pixel differential. The transposed file dimensions are
-the same fact showing up a third way.
+`input/charcater/` looks like four facings each for `main` and `chaser`. Each character is **ONE
+render rotated 90/180/270 on the canvas** — bit-identical, MAD 0.00, 100% exact RGB, against a
+different-characters control at MAD 69.50. Found twice by different routes: the highlight orbits
+exactly 90° per facing with its distance from centre preserved to three decimals, then confirmed by
+direct pixel differential.
 
-Consequences: there is **no back-of-head art at all**; the hat is sideways in two facings and
-upside down in a third; and the light turns with the character, which regresses the shipped gate
-`THE LIGHT IS THE BOARD'S`. **Rotation cannot fix a camera angle and reprojection cannot either** —
-tested, not argued: the exact vertical scale the measurement demands (×1.99 / ×2.70) turns the ball
-into an egg (`output/charcheck/12-reproject.png`). For a sphere the silhouette IS the character.
+So there is **no back-of-head art at all**, the hat is sideways in two facings and upside down in a
+third, and the light turns with the character — regressing the shipped gate `THE LIGHT IS THE
+BOARD'S`. Camera measured off the beanie cuff's ellipse: **0.25 (main) / 0.18 (chaser) against the
+board's 0.50** — a near eye-level portrait; it needs to be MORE top-down, not less. Reprojection was
+tested and rejected (×1.99/×2.70 turns the ball into an egg; for a sphere the silhouette IS the
+character). A regeneration prompt with a CHECKABLE acceptance test is written up in the session:
+*"the cuff must project to an ellipse exactly half as tall as it is wide."*
 
-The camera is also wrong and in the opposite direction from the first guess: the beanie cuff's
-ellipse measures **0.25** (main) and **0.18** (chaser) against the board's **0.50**. The art is a
-near eye-level portrait; it needs to be MORE top-down, not less. The regeneration prompt is written
-and its acceptance test is checkable rather than adjectival — *"the cuff must project to an ellipse
-exactly half as tall as it is wide."*
+Two more defects that would survive a re-render and must be fixed in it: the white felt label reads
+**1.03–1.10:1 against the gold coin** at roughly a coin's size (it says "money"), and `chaser`'s four
+facings separate at **36.1** against `main`'s **55.1** on a scale where two *different characters*
+measure 60.7 — its sunglasses are the same green as its body.
 
-Two more things measured on that art, both of which would survive a re-render and must be fixed in
-it: the white felt label reads at **1.03–1.10:1 against the gold coin** at roughly a coin's size —
-it says "money" — and `chaser`'s four facings separate at **36.1** against `main`'s **55.1** on a
-scale where two different characters measure 60.7, because its sunglasses are the same green as its
-body.
+### 45. THE COIN, AND THE MEASUREMENT THAT DECIDED IT
+
+**The registry gold `#f0b542` and Tim's sandstone crown are the SAME VALUE — 1.05:1.** That is a
+ceiling, not a design that failed: **no shape made only of gold can be seen on that stone.** The
+floor is the mirror image — dark, so gold blazes at 5.69:1 and near-black dies at 1.73:1.
+**A coin legible on both surfaces must carry gold AND near-black on its own face.**
+
+Proved by changing one thing: a coin-on-edge with its struck face marked `#1e1403` instead of dark
+gold went **2.70 → 8.77** on stone and **190 failures → 0**. Eight drawn candidates were measured;
+every one had to choose between reading on the floor and reading on the stone.
+**A rendered 3D coin carries a full value range by construction, so it satisfies both without
+anyone designing for it.** All seven generated candidates passed both gates on the first batch.
+
+Also established, and it killed a theory: **the x-ray dimming was never the problem.** Diagnostic
+1b drew the shipped disc at full strength over stone — 1.86 edge against the x-rayed 1.35, and
+**both fail all 190**. It is the hue's value, not the dim.
+
+### 46. A SPINNING COIN IS TWO RENDERED FRAMES, NOT SIX — AND ONE PROMPT CLAUSE COST A ROUND
+
+A flat disc turning about its vertical axis projects to **width = |cos θ| at constant height**. That
+is not an approximation of the rotation, it IS the rotation, so the face-on frame scaled
+horizontally reproduces every intermediate angle exactly and the far half is the same face MIRRORED
+(past 90° you see the other side, so a struck S reads reversed). `output/hfcoin/synth-spin.mjs` does
+this. **The generator cannot be trusted to space its own angles**: the best of nine strips still
+came back 99/100/61/53/11/8 against the true 100/95/81/59/31/0.
+
+**Scoring a spin is cheap and you should do it**: normalise the frame widths, take the rms against
+`cos` of even angular steps. Under 0.10 reads as rotation; 0.28 reads as a coin that sits still then
+flips. A min/max ratio CANNOT see this — it passed a strip whose first five frames were identical.
+
+**THE PROMPT DEFECT WORTH REMEMBERING.** The first strip was asked for *"a full round coin at 100
+percent width"* and returned a face of aspect **0.46** — a tall ellipse. It obeyed every stated
+constraint and still painted gold tick marks on the board, because nothing said the face had to be
+CIRCULAR. **Say "a perfect circle, exactly as wide as it is tall."** Generators satisfy the
+constraints you write, not the ones you meant.
+
+### 47. WHY `js/coinsheet.js` IS A DATA URI, AND WHY THE DEAD SHEET IS DERIVED
+
+A `file://`-loaded `<img>` **taints the canvas**, and every pixel instrument in this repo —
+`_qa-xray`, `_qa-povverify`, `_qa-cast-live`, the `output/` harnesses — reads the board back with
+`getImageData()`, which throws on a tainted canvas. A linked PNG would have silently disabled the
+whole measuring apparatus the first time anyone opened `index.html` the way this game is meant to be
+opened. **Never make it a linked file.** Rebuild with `node output/hfcoin/pack-sheet.mjs`.
+
+The dead sheet is derived from the live one in code, never generated separately: **the lock is a
+colour change on the SAME object**, so the two must be pixel-identical in geometry or the field
+going grey reads as the coins being swapped out rather than dying.
+
+### THE ONE RED GATE — read this before you touch it
+
+`_qa-xray` → **"the LOCK SIGNAL reaches the x-rayed half of the board"**: x-rayed live-vs-locked
+separation **1.32:1** against a 2:1 floor, 181 of 182 under it. This is a REGRESSION against the
+drawn coin and it is recorded rather than hidden. Three things were established before it was left:
+
+1. **It is not the alpha.** Sweeping `COIN_XRAY_A`: 0.62 → 1.55, 0.72 → 1.67, 0.82 → 1.81,
+   0.92 → 1.96, 1.00 → 2.08. Only NO dimming passes, and that loses the "behind that block" tell.
+2. **A pure alpha dim retains exactly `alpha` of any signal**, so 0.62 fails the check's 0.70
+   relative floor ARITHMETICALLY, for any artwork. The path coin escaped it because its x-ray branch
+   was not a pure dim — it redrew the coin with a ring in a state-aware colour.
+3. **What a player sees is CHROMA at near-constant luminance** (saturation 0.34 → 0.57, hue olive to
+   teal-blue) and the check is a WCAG luminance ratio, which structurally cannot see that.
+
+The same conclusion arrived independently from the dead ramp: `orbDead #4d5a66` measures **2.51:1**
+on the old near-black teal floor — which reproduces the figure written in `js/game.js` exactly — and
+**1.30:1** on Tim's sand floor. It cannot be fixed by lightening it either: a dead coin bright enough
+to read on sand sits **1.42:1** from live gold. **On a light floor the dead state cannot be carried
+by value at all; it has to be carried by chroma.**
+
+**DO NOT retune, weaken or delete this check to go green.** A gate that disagrees with the eye is
+the one you are least entitled to edit. The fix is a NEW chroma-based lock gate plus a re-tuned dead
+treatment, and Tim has been asked for the call.
 
 ### THE INSTRUMENTS ADDED THIS SESSION
 
 | file | the question it answers | in git? |
 |---|---|---|
-| `output/marble/stencil.mjs` | **authors the stencil plate** Tim's material-swap prompt consumes — 25 classes, one plate, plus `CROPS.json` giving the exact pixel rect to cut each centre tile | no (output/) |
-| `output/preview/wallcheck.mjs` | does a taller wall hide the cast? coins x-rayed per wall height, from the real game | no |
-| `output/target/lift.mjs` | how high must a floating coin sit so no wall covers it | no |
+| `output/marble/stencil.mjs` | **authors the stencil plate** Tim's prompt consumes — 25 classes, ONE plate, plus `CROPS.json` giving the exact rect to cut each centre tile | yes |
+| `output/marble/PROMPT-EDITED.md` | the four edits his material-swap prompt needs, with the reason for each | yes |
+| `output/hfcoin/synth-spin.mjs` | builds an EXACT spin from two rendered frames | yes |
+| `output/hfcoin/pack-sheet.mjs` | packs the pair into `js/coinsheet.js` as data URIs | yes |
+| `output/hfcoin/make-final.mjs` | derives the dead sheet and measures the pair | yes |
+| `output/preview/wallcheck.mjs` | does a taller wall hide the cast (no) and how many coins move to x-ray | yes |
+| `output/target/lift.mjs` | how high a floating coin must sit so no wall covers it | yes |
 | `output/target/make-target.mjs` | the target-look mockup: real board, substituted material, measured coin contrast | no |
 | `output/charcheck/_cc-02-rot.mjs` | **rotation vs re-render**, exact pixel differential | no |
 | `output/charcheck/_cc-10-theta4.mjs` | the art's camera elevation, off the brim ellipse | no |
+| `output/cointypes/make-cointypes.mjs` | the eight-design coin bake-off | no |
 
-### NEXT — ranked
+### NEXT — ranked, with the gate each step must pass
 
-**1. THE COIN. It is the binding constraint and everything else waits on it.** On sandbrick a flat
-gold coin measures **1.40:1** on stone (3:1 floor); on Carrara **1.25:1**. Three candidates are
-measured in `output/target/` and `output/coin/`: ring/core flat (3.70 on stone but the open-air mean
-drops to 1.64 because it is applied globally), and the **floating 3D ball** Tim proposed — lift
-**8.16 logical px = 1.02 tiles** clears every wall and retires the x-ray branch entirely, at the
-cost of the coin floating 1.7–2.5 rows above its own tile and needing a ground shadow.
-**The renderer already keeps open-air and x-rayed coins in SEPARATE batches** (`dots` vs `dotsX`),
-so a split treatment costs one branch, not a redesign.
+**1. THE LOCK SIGNAL.** The one red gate. Write a CHROMA-based check (the live/dead delta is a
+saturation and hue change at near-constant luminance, which the WCAG ratio cannot see), then re-tune
+the dead sheet's ramp in `make-final.mjs` against it and repack. *Gate: the new check, plus
+`_qa-xray`'s other six staying green.* **Tim owes a call on how loudly the money should die.**
 
-**2. THE STENCIL ROUND.** `output/marble/stencil/STENCIL-ALL.png` + `output/marble/PROMPT-EDITED.md`.
-One plate deliberately — a generator run three times does not return the same stone three times, and
-split over sheets the board wears three marbles in patches.
+**2. THE STENCIL ROUND.** Hand Tim `output/marble/stencil/STENCIL-ALL.png` +
+`output/marble/PROMPT-EDITED.md`. One plate deliberately — a generator run three times does not
+return the same stone three times, and split over sheets the board wears three marbles in patches.
+*Gate: the returned plate keys clean, and the four checks in PROMPT-EDITED land.*
 
-**3. WIRE THE STONE.** Needs a `wallMask()` (8-neighbour, 25 classes) and a trapezoid texture map —
-canvas 2D cannot map a square onto a converging quad directly, so the crown wants horizontal-strip
-slicing. `CROPS.json` already holds the cut rectangles.
+**3. WIRE THE STONE.** Needs a `wallMask()` — 8-neighbour, 25 classes, NOT the retired
+`slabCorners()` shape — and a trapezoid texture map. Canvas 2D cannot map a square onto a converging
+quad directly, so the crown wants horizontal-strip slicing. `CROPS.json` already holds the cut
+rectangles. *Gate: `_qa-xray` 7/7 and `_qa-povverify` 6/6 on the stone board.*
 
-**4. THE CAST.** Blocked on Tim's regeneration. When it lands, `CAST_PAL`'s five gates need
-rewriting: the cast is 533 hand-authored pixel-art cells today and bitmap sprites replace the
-system, not just its pixels. **Keep the property, not the check** — especially `the VALUE RAMP`
-(five hunters separable on luminance alone) and `THE LIGHT IS THE BOARD'S`.
+**4. THE CAST.** Blocked on Tim regenerating. When it lands, `CAST_PAL`'s five gates need rewriting:
+the cast is 533 hand-authored pixel-art cells today and bitmap sprites replace the SYSTEM, not just
+its pixels. **Keep the property, not the check** — especially `the VALUE RAMP` (five hunters
+separable on luminance alone) and `THE LIGHT IS THE BOARD'S`.
 
-**5. THE CAST IDENTITY QUESTION IS OPEN AND IT IS TIM'S.** `CAST_PAL` puts the player on volt
-`#00F0FF` as a reserved "this is you" colour; his art makes the player dark pink and the
-always-findable hunter mid-green. That is the exact defect the last cast bake-off existed to fix.
+**5. THE CAST IDENTITY QUESTION IS OPEN AND IT IS TIM'S.** `CAST_PAL` reserves volt `#00F0FF` as the
+"this is you" colour and ranks hunters on a luminance ramp; his art makes the player dark pink and
+the always-findable hunter mid-green. That is the exact defect the last cast bake-off existed to fix
+("which one is me" beats "hunters look alike"). If the volt rule is dropped, the four remaining
+hunters need a deliberate tonal spread planned BEFORE they are generated.
+
+**6. PERFORMANCE, once the stone lands.** The coin layer is now a blit per coin, 509 a frame. It is
+fine today; it has not been profiled against a textured wall layer. Bake per depth band if it bites.
+
+### HOW TO WORK ON THIS — what paid this session
+
+**MEASURE THE ART, DO NOT LOOK AT IT.** Every decision that mattered turned on a number the eye
+could not produce: the characters being one rotated render (MAD 0.00), the gold and the sandstone
+being the same value (1.05:1), the spin's evenness (rms against `cos`), the wall hiding nothing
+(player ink flat within 1% while the wall tripled). Three of those contradicted what the picture
+seemed to say.
+
+**RE-DERIVE THE AGENTS, INCLUDING THE GOOD ONES.** Five agents ran and all five were worth it, but
+every load-bearing claim was re-run here before being acted on. It paid twice: the rotation finding
+was reached independently by two routes, and the "8.16px lift" one agent produced was corrected by
+another to 8.70 and by a third to 9.02 — **they still disagree, and that is recorded rather than
+averaged.**
+
+**WHEN A GATE DISAGREES WITH YOUR EYES, THE GATE IS THE THING YOU MAY NOT EDIT.** The lock-signal
+check is red and correct-in-its-own-terms and measuring the wrong quantity, all at once. The move is
+a new gate, not a retuned one.
+
+**AND WHEN YOUR OWN CHECK IS TOO CRUDE, SAY SO.** The first spin-evenness test compared narrowest to
+widest and passed a strip whose first five frames were identical. The frame-width list caught it.
 
 ### STILL TRUE, UNCHANGED
 
 `docs/01-ip-clearance.md` unwritten · no audio · **no RGS anywhere in the export** · the name is
 **parked by Tim on 14 Aug** (do not raise it) · `js/math.js` parked (do not raise it) ·
-`_qa-povverify` always reports `1 FAILED` from the favicon 404 · `rtp.mjs` is SEEDED and carries a
-pre-existing Monte-Carlo alarm that is not yours · probes disagree about who owns the server.
+`_qa-povverify` always reports `1 FAILED` from the favicon 404 · `rtp.mjs` is SEEDED, carries a
+pre-existing Monte-Carlo alarm that is not yours, and **was not run this session because nothing
+under the money model was touched** · probes disagree about who owns the server · Higgsfield credits
+are HUMAN-GATED and about 40 of 966 were spent here on 20 images.
 
 ---
 
