@@ -33,7 +33,12 @@ mock client state in every game.
 
 ---
 
-## SESSION 9 (2026-08-15) — READ THIS BLOCK FIRST. EVERY GATE IS GREEN. THE RED ONE WAS THE INSTRUMENT, NOT THE ART.
+## SESSION 9 (2026-08-15/16) — READ THIS BLOCK FIRST. EVERY GATE IS GREEN — AND TIM HAS REJECTED THE LOOK.
+
+**Two things happened and the second one governs.** The engineering closed: every gate is green,
+two for the first time. Then Tim saw the build preview and pivoted the art direction — see the
+**⚠ ART DIRECTION PIVOT** block below, which supersedes the ranked plan of sessions 7 and 8.
+Read the pivot first if you are only reading one thing.
 
 Branch `swoobah/mobile-p0-and-mote-discipline`, **two commits**: `c907379` (the chroma gate, the
 metric, the ramp lab, the favicon) · `641ba9a` (the old red check retargeted, on Tim's call).
@@ -52,6 +57,74 @@ node output/hfcoin/de2000.mjs --selftest
 
 **`js/math.js` is still parked and still uncommitted. The name is still parked. Do not raise
 either.** `rtp.mjs` was not run: nothing under the money model was touched.
+
+---
+
+## ⚠ ART DIRECTION PIVOT — TIM REJECTED THE CURRENT LOOK, 2026-08-16. READ BEFORE PLANNING ANYTHING.
+
+At the end of session 9, after seeing the build preview, Tim said, verbatim:
+
+> *"i really dont like the style we building for now can we just generated through higgsfield a
+> pacman idea and go from there ? little bit of 3d pov can you genereated and think of new ways to
+> show pacman instead of flat on top ? game mechnics come after"*
+
+**This supersedes the ranked NEXT list of sessions 7 and 8.** Do not start the stencil round, do not
+wire the stone, do not chase the cast regeneration. Those were all steps inside a look he has now
+rejected.
+
+### What the pivot actually asks for
+
+1. **Generate a Pac-Man idea through Higgsfield** and start the look again from those images,
+   rather than continuing to iterate the teal/ruin board.
+2. **A little 3D POV.** He is explicitly asking for *new ways to show a Pac-Man board that are not
+   flat-top-down.* The current camera is a mild perspective tilt on a flat plane; that is the thing
+   he is tired of. Think: over-the-shoulder, low-angle chase, isometric-diorama, first-person in the
+   corridor, a board that is a physical object in a room, a cabinet, a table, a diorama.
+3. **Mechanics come after.** Do NOT re-open the money model, the board topology, or the Warden while
+   exploring the look. The look is the only variable in play.
+
+### CREDITS ARE HUMAN-GATED — THIS IS THE ONE RULE YOU CAN BREAK EXPENSIVELY
+
+Higgsfield spends real credits. About 40 of 966 were spent in session 8 on 20 images. **Do not
+generate anything until Tim has approved the specific batch and its size.** Present the prompts and
+the count FIRST, get a yes, then spend. The free browser-Unlimited path exists for some models and
+should be preferred where it applies — see the `higgsfield-generation` skill for which models bill
+and which do not.
+
+### WHAT SURVIVES THE PIVOT, AND MUST NOT BE RE-LITIGATED
+
+The look is being restarted. **The money model is not.** These are settled and carry a whole
+session's proof each:
+
+- **RTP is EXACTLY 96.000000% at every one of 1621 rungs**, as an integer identity — survival is
+  derived from the paytable (`P_n = M[0]/M[n]`). Do not replace with a floored ladder.
+- **Cash-out is a PLACE (the GATE), not a button.** That is the anti-bot property.
+- **THE WARDEN is instant and never dodgeable.** If escape were possible, skill would move EV.
+- **No autoplay, ever.** Shipping one is shipping the bot.
+- The four gates and everything in §48–§53 below. **The measurement doctrine is not art direction**
+  — it applies to whatever look wins.
+
+### WHAT IS PARKED, NOT DELETED
+
+`output/marble/` (the 25-class stencil + `PROMPT-EDITED.md`), `output/target/` (the material
+mockups), `output/charcheck/` (the cast analysis), and Tim's four `input/` drops all stay on disk.
+If the new direction lands somewhere that can use sandstone or marble, the stencil pipeline and the
+material-swap finding are still the fastest route to it. **The two-surface arithmetic in §50 is
+material-independent and will constrain the new look too.**
+
+### THE OPEN QUESTIONS THE PIVOT CREATES
+
+None of these should be assumed — ask Tim:
+
+1. **Does the 25×50 board survive?** He rejected the *style*, not explicitly the layout. A genuine
+   3D-POV camera may not be able to show a 50-row board at all.
+2. **Does the coin survive?** It is a rendered spinning sprite that measured well on both surfaces
+   (§45–§47). It is the one asset that was already generated rather than drawn.
+3. **Does the volt-means-you rule survive?** It was already in question (§5 of session 8).
+4. **Is this a re-skin or a new build?** A first-person corridor view is not a re-skin of a
+   top-down renderer; it is a different renderer.
+
+---
 
 ### THE ONE-LINE VERSION
 
@@ -186,35 +259,73 @@ sounds**: a percentage-under-bound term read 38% today vs 98% on sand, and was c
 population is depth-confounded — the coins under the bound are the far rows, where a coin is a few
 device pixels and its own antialiasing dilutes it. That measures perspective, not the ramp.
 
-### NEXT — ranked, with the gate each step must pass
+### 54. SCREENSHOTTING THIS GAME — four traps, all of which bit in one afternoon
 
-**1. THE BANNER PLATE.** §51. Tim's call first, then the fix. *Gate: `_qa-xray` 8/8 and a
-re-run of the 509-coin sweep showing 0 damaged, plus the avatar-under-plate ink ratio back near
-100%.*
+You will be capturing a lot of frames during the look exploration. Every one of these produced a
+picture that was WRONG in a way that looked fine:
 
-**2. THE STENCIL ROUND.** Unchanged and still blocked on Tim. Hand him
-`output/marble/stencil/STENCIL-ALL.png` + `output/marble/PROMPT-EDITED.md`. One plate
-deliberately. *Gate: the returned plate keys clean and the four checks in PROMPT-EDITED land.*
+1. **The whole board shares ONE spin cell.** `coinCell(s) = floor(frame / 6) % 10`. Land on cell 4
+   and all 509 struck coins are edge-on and read as gold slivers — which is what shipped in the
+   first preview and made Tim ask why the coin wasn't being used. **Park the spin before shooting**:
+   pause with `p`, set `S.frame` to a multiple of `SPIN_F * CELLS` (60), call `G.render(S)`, then
+   verify `G.COIN.cell(G.state())` is 0 **before AND after** the shutter.
+2. **Never sleep-and-hope for a phase.** A fixed 400 ms after clicking `#cta` left the run in
+   `ready`; 500 ms happened to work. That is a race, not a step. Poll `G.state().phase` until it is
+   what you want, and bail loudly if it never gets there.
+3. **Arrow keys scroll the document as well as driving the player.** On a 412-wide viewport the
+   capture came back showing the ladder with the board entirely out of frame. `window.scrollTo(0,0)`
+   before the shot, and assert `scrollY === 0`.
+4. **Walking far enough to bust paints the board dead.** If you want a live-money frame, walk two
+   tiles, and check the phase after every input rather than at the end.
 
-**3. WIRE THE STONE.** Needs `wallMask()` (8-neighbour, 25 classes) and a trapezoid texture map;
-`CROPS.json` holds the cut rectangles. **When it lands, expect the retargeted legibility gate to
-fire — that is its job**, and the fix is §50 (value RANGE on the dead coin's face, not hue).
-Re-derive `CH_VS_CONTROL` then: every value-carried treatment measures 0.533–0.623 x-ray
-retention on sandbrick, found independently by two agents, so today's 0.13 of headroom is not to
-be trusted across the migration. *Gate: `_qa-xray` 8/8 and `_qa-povverify` on the stone board.*
+And the general one: **look at the frame before you put it in front of Tim.** Three of these four
+were caught only by opening the PNG. The gates were all green the whole time.
 
-**4. THE CAST.** Blocked on Tim regenerating (§44). Keep the property, not the check — especially
-`the VALUE RAMP` and `THE LIGHT IS THE BOARD'S`.
+### NEXT — REWRITTEN FOR THE PIVOT. The old ranked list is dead; see the ⚠ block at the top.
 
-**5. THE CAST IDENTITY QUESTION.** Still open, still Tim's (§5 of session 8).
+**1. THE LOOK EXPLORATION — this is the whole job now.**
 
-**6. PERFORMANCE, once the stone lands.** Unchanged.
+   **1a. Ask the four questions** in "THE OPEN QUESTIONS THE PIVOT CREATES" before generating
+   anything. Especially *"does the 25×50 board survive"* — a first-person corridor camera cannot
+   show a 50-row board, so the answer changes what you are even generating.
+
+   **1b. Design the batch on paper first.** Not one prompt — a spread of genuinely DIFFERENT
+   presentations, because he asked for *"new ways to show pacman instead of flat on top."* A batch
+   of six near-identical top-downs answers nothing. Span the space: over-the-shoulder chase,
+   low-angle in-corridor, isometric diorama, the board as a physical object (cabinet / table /
+   terrarium), a first-person maze, a raised-relief map. Use the `prompt-craft` skill for the block
+   structure and the negative block.
+
+   **1c. GET TIM'S APPROVAL ON THE BATCH AND ITS COST.** Credits are human-gated. Show him the
+   prompt list and the count, get a yes, then spend. Prefer the free browser path where the model
+   allows it — `higgsfield-generation` names which models bill.
+
+   **1d. Present as a picture, not prose.** His method is to answer by looking: a contact sheet of
+   the candidates, numbered, one line each. He picks a row. Do not write him an essay comparing them.
+
+   *Gate: Tim picks a direction. There is no automated gate on taste — do not invent one.*
+
+**2. ONCE A DIRECTION IS PICKED — feasibility before commitment.** Ask what renderer it implies.
+The current one is a 2D canvas painting a tilted plane in three passes. An isometric diorama is a
+re-skin of that; a first-person corridor is **a different renderer** and the honest answer is that
+it is a rebuild, not a pass. Say which it is *before* anyone starts, with the cost.
+
+**3. THE BANNER PLATE (§51) — still real, still Tim's call, and now possibly moot.** A new
+presentation may not have a banner over the board at all. Do not fix it until the look is settled;
+just do not lose it. *Gate if fixed: `_qa-xray` 8/8, the 509-coin sweep showing 0 damaged, and the
+avatar-under-plate ink ratio back near 100%.*
+
+**4. WHAT NOT TO DO.** Do not start the stencil round. Do not wire the stone. Do not chase the cast
+regeneration. Do not touch the money model. All four were correct plans inside a look that has been
+rejected, and all four are recoverable from disk if the new direction wants them.
 
 ### OPEN QUESTIONS FOR TIM — ask, do not assume
 
-1. **The banner plate** (§51) — move it off row 33, make it translucent, shrink it to its text,
-   or accept that the death beat plays under it?
-2. Everything session 8 listed that he has not answered. The name and `js/math.js` stay parked.
+1. **The four pivot questions** in the ⚠ block: does the 25×50 board survive · does the coin survive
+   · does volt-means-you survive · re-skin or rebuild?
+2. **The banner plate** (§51) — deferred until the look is settled, but not forgotten.
+3. Everything session 8 listed that he has not answered. **The name and `js/math.js` stay parked
+   and must not be raised.**
 
 ### STILL TRUE, UNCHANGED
 
