@@ -67,6 +67,16 @@ const PAL = { page:'#0d0f15', floor:'#1b1510', floorLit:'#241c14',
   crown:'#d9c096', crownLit:'#efdcb8', side:'#9c7f56', sideDark:'#5f4c33', edge:'#2e2418',
   jade:'#7fd39a', jadeDark:'#2f6b4c', gold:'#e8b451' }
 
+/* WHERE THE CAST STANDS — and the assertion that keeps it honest.
+ * The first cut of this lab hardcoded (12,9) and (9,6); both are '#'. The rabbit
+ * and the fox were drawn INSIDE STONE and nine panels shipped that way, which is
+ * the same defect class as the cornering stick: a position assumed legal instead
+ * of asserted legal. A tile is never trusted again. */
+const CASTPOS = [['rabbit',12,8], ['fox',10,4], ['panda',16,13]]
+for (const [who,c,r] of CASTPOS) {
+  if (isWall(c,r)) throw new Error('cast placed in a wall: ' + who + ' at (' + c + ',' + r + ') = "' + LAYOUT[r][c] + '"')
+}
+
 function keyed(img) {
   const k = document.createElement('canvas'); k.width = img.width; k.height = img.height
   const x = k.getContext('2d'); x.drawImage(img,0,0)
@@ -128,9 +138,8 @@ function draw(g, S, tilt, wallT) {
     for (let c = C0; c < C0 + VC; c++)                          // coins
       if (isDot(c,r)) jadeCoin(g, px(c)+T/2, py(r)+TH*0.60, T*0.17, tilt)
     const CH = T * 1.55                                         // cast, sorted by row
-    if (r===9)  billboard(g, S.rabbit, px(12)+T/2, py(r)+TH*0.92, CH)
-    if (r===6)  billboard(g, S.fox,    px(9)+T/2,  py(r)+TH*0.92, CH*0.94)
-    if (r===13) billboard(g, S.panda,  px(16)+T/2, py(r)+TH*0.92, CH*0.94)
+    for (const [who, cc, rr] of CASTPOS)
+      if (rr === r) billboard(g, S[who], px(cc)+T/2, py(r)+TH*0.92, who==='rabbit' ? CH : CH*0.94)
   }
   return { VC, VR }
 }

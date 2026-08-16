@@ -65,6 +65,18 @@ const PAL = {
   jade:'#7fd39a', jadeDark:'#2f6b4c', gold:'#e8b451',
 }
 
+/* WHERE THE CAST STANDS — asserted, never assumed.
+ * The first cut hardcoded (12,9) and (9,6). Both are '#'. The rabbit and fox were
+ * drawn INSIDE STONE in the oblique and perspective panels, and in the isometric
+ * panels they silently VANISHED instead — iso only draws cast in its non-wall
+ * branch, so an illegal tile fails invisibly. That is the whole lesson: an
+ * assumed-legal position fails loudly in one renderer and silently in another. */
+const CASTPOS = [['rabbit',12,8], ['fox',10,4], ['panda',16,13]]
+for (const [who,c,r] of CASTPOS) {
+  if (isWall(c,r)) throw new Error('cast in a wall: ' + who + ' (' + c + ',' + r + ') = "' + LAYOUT[r][c] + '"')
+}
+const castHere = (c,r) => CASTPOS.find(p => p[1]===c && p[2]===r)
+
 /* ---------- key the blue seamless off a crew render, in-canvas ---------- */
 function keyed(img) {
   const k = document.createElement('canvas'); k.width = img.width; k.height = img.height
@@ -119,7 +131,7 @@ function topdown(g, S) {
     if (isWall(c,r)) { g.fillStyle = PAL.crown; g.fillRect(ox+c*T, oy+r*T, T, T) }
     else if (isDot(c,r)) { g.fillStyle = PAL.jade; g.beginPath(); g.arc(ox+(c+.5)*T, oy+(r+.5)*T, T*0.17, 0, 6.284); g.fill() }
   }
-  billboard(g, S.rabbit, ox+(12.5)*T, oy+(9)*T, T*2.4)
+  for (const [who,c,r] of CASTPOS) billboard(g, S[who], ox+(c+0.5)*T, oy+(r+1)*T, T*2.4)
 }
 
 /* ================= 2. OBLIQUE / CABINET ================= */
@@ -136,9 +148,8 @@ function oblique(g, S, VC=13, VR=17, C0=6, R0=2) {
       g.fillStyle = PAL.crownLit; g.fillRect(x, y-HGT+T-HGT, T, 2)
     }
     for (let c=C0;c<C0+VC;c++) if (isDot(c,r)) jadeCoin(g, px(c)+T/2, py(r)+T*0.62, T*0.20)
-    if (r === 9) billboard(g, S.rabbit, px(12)+T/2, py(r)+T*0.72, T*1.7)
-    if (r === 6) billboard(g, S.fox, px(9)+T/2, py(r)+T*0.72, T*1.6)
-    if (r === 13) billboard(g, S.panda, px(16)+T/2, py(r)+T*0.72, T*1.6)
+    for (const [who,cc,rr] of CASTPOS)
+      if (rr === r) billboard(g, S[who], px(cc)+T/2, py(r)+T*0.72, who==='rabbit' ? T*1.7 : T*1.6)
   }
 }
 
@@ -166,9 +177,8 @@ function iso(g, S, C0=5, R0=3, N=13) {
       g.fillStyle = ((c+r) & 1) ? PAL.floor : PAL.floorLit; rhomb(x, y, 0); g.fill()
       g.strokeStyle = PAL.edge; g.lineWidth = 1; rhomb(x, y, 0); g.stroke()
       if (isDot(c,r)) jadeCoin(g, x, y+TH/2, 11)
-      if (c===12 && r===9)  billboard(g, S.rabbit, x, y+TH/2+4, 78)
-      if (c===9  && r===6)  billboard(g, S.fox,    x, y+TH/2+4, 72)
-      if (c===16 && r===13) billboard(g, S.panda,  x, y+TH/2+4, 72)
+      const who = castHere(c,r)
+      if (who) billboard(g, S[who[0]], x, y+TH/2+4, who[0]==='rabbit' ? 78 : 72)
     }
   }
 }
@@ -192,15 +202,14 @@ function persp(g, S, R0=2, VR=18) {
       g.fillStyle = PAL.crownLit; g.fillRect(x, yT-HGT, xr-x, 1.6)
     }
     for (let c=0;c<W;c++) if (isDot(c,r)) jadeCoin(g, (px(c,r)+px(c+1,r))/2, yB-2, Math.max(3, T*0.22))
-    if (r===9)  billboard(g, S.rabbit, px(12.5,r), yB, (yB-yT)*3.0)
-    if (r===6)  billboard(g, S.fox,    px(9.5,r),  yB, (yB-yT)*2.8)
-    if (r===13) billboard(g, S.panda,  px(16.5,r), yB, (yB-yT)*2.8)
+    for (const [who,cc,rr] of CASTPOS)
+      if (rr === r) billboard(g, S[who], px(cc+0.5,r), yB, (yB-yT)*(who==='rabbit'?3.0:2.8))
   }
 }
 
 /* ================= 5. ISO + FOLLOW WINDOW ================= */
 function isoFollow(g, S) {
-  const PC = 12, PR = 9, N = 9
+  const PC = CASTPOS[0][1], PR = CASTPOS[0][2], N = 9
   iso(g, S, PC - (N>>1), PR - (N>>1), N)
   const vg = g.createRadialGradient(PANEL_W/2, PANEL_H*0.46, PANEL_W*0.24, PANEL_W/2, PANEL_H*0.46, PANEL_W*0.62)
   vg.addColorStop(0, 'rgba(13,15,21,0)'); vg.addColorStop(1, PAL.page)
