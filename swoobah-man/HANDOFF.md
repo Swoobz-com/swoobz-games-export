@@ -1,11 +1,174 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. Read this top to bottom, then `docs/00-framework-audit.md`
-(repo root) for the framework picture. User is **Tim** (writes Dutch and English; reply in
-whichever he used).
+For the next Opus 5 session. **Read the SESSION 10 block, then "WHAT THIS GAME IS".**
+User is **Tim** (writes Dutch and English; reply in whichever he used).
 
 Working dir: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
-This game: `swoobah-man/`
+This game: `swoobah-man/` — open it by double-clicking `index.html` (zero build).
+
+---
+
+## SESSION 10 (2026-08-16) — THE LOOK RESTARTED, AND IT IS NOW IN THE GAME
+
+### THE ONE-LINE VERSION
+
+The rejected teal board is gone. The game now renders **camera 2 (oblique)** with a
+**pixel-art cast derived from Tim's own crew**, and the board is being repainted as the
+**LAVA FIELD** from `characterpacman/map new.jpg`. Everything below is measured or
+committed; nothing here is an intention.
+
+### WHAT IS IN THE BUILD RIGHT NOW
+
+| | |
+|---|---|
+| camera | **oblique** — `POV_KX 1.0 · POV_KY 1.0 · POV_SQUASH 0.86 · POV_WALL_TILES 0.10` |
+| cast | `js/castsheet.js` — 24px data-URI atlas, 6 characters × 6 ear poses, 36/36 baked |
+| palette | lava field — `wall #f4671b` (the pool), `floor #2b2329` (basalt causeway) |
+| gate | `node validate.mjs` = **64 PASS / 1 FAIL** (explained below, not a break) |
+| credits | **24 spent this session**, ~918 left |
+
+**THE CAMERA WAS FOUR CONSTANTS, NOT A REWRITE.** Oblique is the shipped projection with
+`POV_KX = 1`: that makes `povS(u)` equal 1 at every depth, so nothing converges and the
+wall set can bake once. `POV_KY = 1` makes `povY` linear in the row index. `POV_SQUASH`
+stops meaning depth-squash and becomes the **TILT** knob. Every function the QA harness
+pins (`povS/povX/povY/povCell/povPoint`) keeps its name and signature, which is why
+`validate.mjs` and the ~80 `_qa-*` probes still bind.
+
+**THE CAST FALLS BACK, IT DOES NOT REPLACE.** `castBlit()` returns false when there is no
+`Image` constructor (every bare-node probe) and while the atlas is decoding; the caller
+then paints the authored ASCII grid exactly as before. That is why the whole cast section
+of `validate.mjs` is still green — value ramp, seam guard, THE LIGHT IS THE BOARD'S, COAL
+NEVER TOUCHES AIR.
+
+### THE FIVE THINGS THAT COST ME TIME — READ BEFORE DOING ANYTHING
+
+**1. A CONCEPT RENDER CANNOT ANSWER A BUILDABILITY QUESTION.** I generated 12 then 6
+gorgeous images. Two of the six were not walkable mazes at all — one was raised blocks over
+sunken pits, one a roofed colonnade. They looked perfect on a contact sheet. **Build the
+sample in Canvas2D from the real `js/maze.js` and it is a sample of something that can
+ship.** `output/povlab/povlab.mjs` is that pattern and it is reusable.
+
+**2. JUDGE AT THE SIZE THE PLAYER GETS.** The board panel is **~380 CSS px** on a phone and
+a character is **~39px**. I twice recommended art judged at 1728px.
+`output/heads/headcheck.mjs` and `output/lookpivot2/_realsize.mjs` exist to stop that.
+
+**3. MEASURE ANIMATION AT THE REAL SPEED.** `js/tables.js:16` gives `BASE_PX_PER_FRAME 1.25`
+at 60.60606 Hz with `TILE 8` = **9.47 tiles/s**. My first walk lab ran at 2.2 and looked
+cute; at the real speed it was **37.9 bobs per second**. Tim called it before I measured
+it. **Motion must be REACTIVE, not cyclic** — lean into travel, squash on start/stop/turn,
+ear pose driven by state, zero oscillation. Evidence: `output/povlab/WALK-TRACE.png`.
+
+**4. AN ASSUMED-LEGAL TILE FAILS LOUDLY IN ONE RENDERER AND SILENTLY IN ANOTHER.** I placed
+cast on `#` tiles three separate times. In oblique they drew INSIDE stone; in isometric
+they **vanished**, and I read the missing characters as a composition choice. Every lab now
+asserts its cast positions against the layout at load and throws by name. Do this everywhere.
+
+**5. CHECK THE CHARACTER FOLDER FIRST.** "Our characters" are NOT in this repo. They live in
+`C:\Users\Erstr\OneDrive\Bureaublad\characterpacman\` — 16 renders of the Swoobz mascot
+**crew** (one uniform, different species), plus `map.jpg` and `map new.jpg`. I built a
+whole 12-image batch on the wrong character before finding it.
+
+### MEASUREMENTS THAT ARE SETTLED — do not re-derive
+
+- **Separability.** The crew shares ONE uniform, so only **head/ear SHAPE** and **fur
+  VALUE** carry identity at 39px. Most of the 16 are the same beanie blob: blue monster vs
+  blue monster **IoU 1.000**, black furry vs tabby **0.982** (different species). The set
+  that survives, max pairwise IoU 0.80: **rabbit(120) · fox(101) · ginger(99) · lizard(88)
+  · tiger(80) · black(55)**. Instrument: `output/heads/separability.mjs`.
+- **DOCTRINE CORRECTION.** The cast standard asks for hunters separable on **luminance
+  alone**. That is **unreachable** with this crew — the bright shared uniform dominates
+  every head, so fox 101 and ginger 99 are the same value however they are picked. The
+  achievable criterion is **shape OR value**. Fix the standard, not the art.
+- **The wayfarers are OPAQUE**, so the eyes cannot act and a blink is invisible. All
+  expression is ears + head tilt. That is why the ear-state design exists.
+- **Frame cost is a non-issue.** The whole oblique board paints in **0.32–0.50 ms** on the
+  naive path (a fillRect per tile). Headless desktop, so it ranks rather than certifies.
+
+### THE ONE RED GATE — TRUE, AND IT IS THE CAMERA
+
+`validate.mjs`: *"no coin took the x-ray branch (all 509 blitted at full alpha)"*.
+
+```
+camera 2 : wall face 2.00px vs projected row 6.88px = 29% of the row in front
+old      : wall face 9.20px vs projected row 4.00px = 230%   (2.3 rows deep)
+```
+
+A coin sits at row centre, so at these wall heights **no wall face can ever reach one**.
+The never-occlude rule is now satisfied by GEOMETRY instead of by x-ray. The check proves
+the split is wired by observing an x-rayed coin — a premise that belonged to the tall-wall
+camera. **Left red and named. Retargeting a check is Tim's call** (session 9 §49 set that
+precedent); the honest retarget is *"no coin is ever occluded"*, which this camera
+satisfies directly.
+
+### NEXT — RANKED, WITH THE GATE EACH STEP MUST PASS
+
+**1. THE LAVA ART IS A PALETTE SWAP, NOT THE ART YET.** `characterpacman/map new.jpg` is
+Tim's reference and his instruction is *"use this art 100%, not the map structure"*. The
+build has flat `#f4671b` where the reference has **cracked basalt causeways, molten flow
+with cooled crust islands, and glowing ember dots with bloom**. That needs generated
+TILES, not a colour. Suggested batch: ONE seedream 4K sheet containing (a) a basalt
+causeway tile, (b) a lava pool tile, (c) the causeway lip/edge, on a flat key screen —
+**~1–3 credits**, human-gated. *Gate: the board at 380px still reads route-vs-lava at a
+glance, and `validate.mjs` stays 64+.*
+
+**2. THE FOLLOW CAMERA — the blocker for the whole cast.** `grep scroll|camX|camY|follow`
+in `js/game.js` returns **zero hits**. The board still shows all 25×50, so a 24px sprite
+draws at ~13px and the pixel art turns to mush. Showing ~13 columns puts the cast at native
+size. **Nothing else fixes it** — not more art, not a bigger sprite.
+*Gate: cast drawn at ≥ 1.0× native, `_qa-pacaudit` still green.*
+
+**3. THE COIN IS STILL THE OLD GOLD SPRITE.** Jade won the on-sand bake-off (batch-2 cell
+5, unambiguous) but `js/coinsheet.js` is a separately baked render. On the lava field the
+right answer is probably neither — the reference uses **glowing embers**. Re-bake using
+`output/hfcoin/` as the pattern.
+
+**4. HAND-AUTHOR THE PIXEL CAST.** `js/castsheet.js` is DERIVED pixel art (downsample +
+median-cut) and still reads as "pixelated photo" on the black character (a dark mass) and
+the lizard (a pale blob). Tim approved **24×24**. Hand-clean from these bases the way
+`PLAYER_BODY_ART` is authored (`js/game.js:2189`).
+
+**5. THE BANNER PLATE** (session 9 §51) is still unfixed and still Tim's call.
+
+### WHAT NOT TO DO
+
+Do not re-open the money model. Do not add autoplay. Do not spend a credit without showing
+the prompt list and the count and getting a yes. Do not judge art on a contact sheet. Do
+not build a cyclic walk cycle. Do not "fix" the red gate without asking.
+
+### BUILDABLE FOR THE WEBSITE — verified this session
+
+**There is no website in this export** (no `app/`, no player app, no lobby, no registry).
+"Buildable" means restructured as an Original: `originals/swoobah/` (React 18 + TS + Vite,
+Canvas2D, a zero-prop `<SwoobahExperience/>`) plus a `swoobah-run/` Vite harness — already
+specced at `docs/00-framework-audit.md` §10. **`originals/` is a SEPARATE git repo** from
+this one. Only `oo_fisher` is 3D and it loads zero model files, so baked sprites on
+Canvas2D is the precedented route.
+
+### HOUSE LAWS THAT BIT ME — `~/.claude/skills/swoobz-color-discipline`
+
+**BAN 1 warm + cyan is TOTAL** · **BAN 2 gold is never a primary accent** · **BAN 5 never
+`#000000` or `#FFFFFF`** (the banner plate is a live violation) · **BAN 6 purple or lila in
+ANY slot** — my first 12-image batch broke 1 and 6 in every frame. 4–6 hex per game, cyan
+`#00F0FF` doing exactly four jobs, Geist Sans + Geist Mono, and the HUD is an object inside
+the world drawn by the canvas.
+
+### THE ARTEFACTS THIS SESSION LEFT — every `.mjs` re-runs its own picture
+
+`output/povlab/POV-LAB.png` (six buildable cameras) · `POV-LAB-2.png` (tilt × wall matrix +
+frame cost) · `WALK-TRACE.png` (the 38 Hz proof) · `WALK-CALM.html` (live, real speed) ·
+`output/heads/SEPARABILITY.png` (who is distinguishable) · `HEAD-CHECK.png` ·
+`PIXEL-LAB.png` (resolution bake-off) · `PREVIEW.html` (cast on the board, live) ·
+`INGAME.png` + `INGAME-LAVA.png` (the real game) · `docs/PLAN-LOOK-PIVOT.md` (both batches,
+their prompts and their costs).
+
+### STILL TRUE, UNCHANGED
+
+RTP is **exactly 96.000000%** at all 1621 rungs as an integer identity · cash-out is a
+**PLACE** (the GATE) · the WARDEN is instant and **never dodgeable** · **no autoplay** ·
+no RGS anywhere in the export · `js/math.js` is **parked and uncommitted** · the name is
+**parked** · `core.autocrlf=true`, so verify with content-aware `git diff`, never md5.
+
+---
 
 ### WHAT THIS GAME IS, in sixty seconds
 

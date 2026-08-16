@@ -157,7 +157,9 @@
    * behind stone loses ~16% of its height, at 0.45 ~29%, at 0.65 ~42%
    * (output/povlab/POV-LAB-2.png). Low walls are how the never-occlude rule
    * survives a tilted camera, and they are also the overhead read Tim asked for. */
-  var POV_WALL_TILES = 0.25;
+  /* 0.10 under the lava art: a pool is FLUSH with the causeway, not a block
+   * standing on it, so the only extrusion left is the causeway's own lip. */
+  var POV_WALL_TILES = 0.10;
   var POV_WALL   = POV_WALL_TILES * TILE;   // 4 logical px at TILE 8
 
   var BOARD_H = Math.round(ROWS * TILE * POV_SQUASH);   // the PROJECTED depth
@@ -266,7 +268,14 @@
      * is named as fragile. #42a8b0 sits on our hue at the reference's exact
      * luminance (0.323): 6.18:1 against the floor, and volt (0.695) is still
      * 2.15x above it — on top of being fully saturated, and glowing. */
-    wallMass: '#5f4c33', wall: '#d9c096', wallLit: '#efdcb8',
+    /* LAVA FIELD — from characterpacman/'map new.jpg', Tim 16 Aug. The art
+     * INVERTS what a Pac-Man wall is: there are no raised walls, only ROUTES.
+     * The walkable causeway is dark cracked basalt; the impassable mass is
+     * molten lava, flush with it. So the non-walkable tile is now the BRIGHT
+     * thing and the corridor is the dark thing, which is the reverse of the
+     * sandstone pass — and it is why the wall lip drops to almost nothing.
+     * `wall` is the pool, `wallLit` its glowing edge, `wallMass` the cooled crust. */
+    wallMass: '#7a2d12', wall: '#f4671b', wallLit: '#ffc46b',
     /* The board is a physical slab lying in the bezel. `floor` is the corridor
      * it is cut out of and `pit` is the shadow it throws.
      *
@@ -298,7 +307,7 @@
      * The face/floor WCAG pair IMPROVES: #17727d on #081a23 is 3.18:1, against
      * 3.10:1 on the old floor, so the 3:1 structural minimum that pinned the
      * face colour is still met with more margin than before. */
-    floor: '#1b1510', floorLift: 'rgba(255,255,255,0.012)', pit: '#0d0a07',
+    floor: '#2b2329', floorLift: 'rgba(255,196,107,0.030)', pit: '#160f14',
     orb: '#f0b542', power: '#f5d98a',          // gold = money (shared registry)
     /* A coin is a MINTED DISC, not a dot: one lighter slash across it and one
      * darker rim under it. Both are shades of the SAME registry gold — the hue
