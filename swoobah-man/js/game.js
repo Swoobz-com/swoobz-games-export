@@ -132,9 +132,15 @@
    * so the near row is exactly TILE wide and NO tile ever grows. That is not a
    * preference — the near row is the widest, so it binds the view, and pinning
    * the far edge instead needs 294px of a 226px view. */
-  var POV_KX     = 1.3125;
-  var POV_KY     = 1.500;
-  var POV_SQUASH = 0.50;
+  /* CAMERA 2 (OBLIQUE) — Tim's call, 16 Aug, off output/povlab/POV-LAB.png.
+   * Oblique is NOT a new renderer: it is this projection with POV_KX = 1, which
+   * makes povS(u) === 1 at every depth, so no tile ever converges and the wall
+   * set can bake ONCE. POV_KY = 1 likewise makes povY linear in the row index.
+   * POV_SQUASH is now the TILT knob: 1.00 is dead overhead, 0.86 is the "a bit
+   * more on top, maybe a little bit tilted" he picked. */
+  var POV_KX     = 1.000;
+  var POV_KY     = 1.000;
+  var POV_SQUASH = 0.86;
   /* 1.15 TILES — Tim's call, 14 Aug, off the four-height ladder in
    * output/preview/. It is the value his own camera template measures: the wall
    * face over the row height is 2.3, and at the 0.50 squash that is 1.15 tiles.
@@ -147,7 +153,11 @@
    * It is also the proportion the STENCIL is authored at (output/marble/
    * stencil.mjs), so the generated masonry courses land undistorted: pick a
    * different height later and the side-face art is drawn for the wrong ratio. */
-  var POV_WALL_TILES = 1.15;
+  /* 0.25 TILES under camera 2. Measured, not taste: at 0.25 a character one row
+   * behind stone loses ~16% of its height, at 0.45 ~29%, at 0.65 ~42%
+   * (output/povlab/POV-LAB-2.png). Low walls are how the never-occlude rule
+   * survives a tilted camera, and they are also the overhead read Tim asked for. */
+  var POV_WALL_TILES = 0.25;
   var POV_WALL   = POV_WALL_TILES * TILE;   // 4 logical px at TILE 8
 
   var BOARD_H = Math.round(ROWS * TILE * POV_SQUASH);   // the PROJECTED depth
@@ -256,7 +266,7 @@
      * is named as fragile. #42a8b0 sits on our hue at the reference's exact
      * luminance (0.323): 6.18:1 against the floor, and volt (0.695) is still
      * 2.15x above it — on top of being fully saturated, and glowing. */
-    wallMass: '#0f4a55', wall: '#17727d', wallLit: '#42a8b0',
+    wallMass: '#5f4c33', wall: '#d9c096', wallLit: '#efdcb8',
     /* The board is a physical slab lying in the bezel. `floor` is the corridor
      * it is cut out of and `pit` is the shadow it throws.
      *
@@ -288,7 +298,7 @@
      * The face/floor WCAG pair IMPROVES: #17727d on #081a23 is 3.18:1, against
      * 3.10:1 on the old floor, so the 3:1 structural minimum that pinned the
      * face colour is still met with more margin than before. */
-    floor: '#081a23', floorLift: 'rgba(255,255,255,0.008)', pit: '#01070b',
+    floor: '#1b1510', floorLift: 'rgba(255,255,255,0.012)', pit: '#0d0a07',
     orb: '#f0b542', power: '#f5d98a',          // gold = money (shared registry)
     /* A coin is a MINTED DISC, not a dot: one lighter slash across it and one
      * darker rim under it. Both are shades of the SAME registry gold — the hue
@@ -1097,6 +1107,46 @@
    * `typeof Image` is the headless guard. Every `_qa-*` probe that drives the
    * renderer in bare node has no Image constructor, gets no sheet, and paints
    * the procedural coin exactly as it did before this change. */
+  /* THE PIXEL CAST. Same contract as the coin sheet directly below: built at
+   * module load, guarded on `typeof Image` so every bare-node _qa probe gets
+   * null and keeps painting the procedural cast exactly as before. A missing
+   * atlas is therefore a VISUAL fallback, never a crash and never a silent
+   * blank — castCell() returns null and the caller draws the old art. */
+  var castImg = null, CAST_CELL = 0;
+  var CAST_ROW = { player: 0, chaser: 1, ambusher: 2, flanker: 3, erratic: 4, stalker: 5 };
+  (function () {
+    var C = root.SwoobahCast;
+    if (!C || typeof Image === 'undefined') return;
+    CAST_CELL = C.CELL;
+    var im = new Image();
+    im.src = C.src;
+    castImg = im;
+  }());
+  /* Ear pose is a STATE, never a clock: RG-C5 forbids a celebration that varies
+   * with value, and a looping ear would also be the 38 Hz problem again. */
+  var CAST_DANGER_TILES = 5;
+  /* render() parks the frame's state here so the cast draws, which are reached
+   * through several call depths, can read the player position without threading
+   * a parameter through code the QA harness pins by signature. */
+  var S_CAST = null;
+  function castPose(s, col, row, isPlayer) {
+    if (!castImg || !castImg.complete || !castImg.naturalWidth) return -1;
+    if (isPlayer) return s.justAte ? 3 : 0;          // PLAYFUL when eating, else UP
+    var p = s.player;
+    if (p && Math.abs(col - p.col) + Math.abs(row - p.row) <= CAST_DANGER_TILES) return 1;  // FLAT
+    return ((col + row) & 1) ? 2 : 4;                // NEUTRAL / TILT
+  }
+  /* blit one atlas cell centred on (cx, cy) at h logical px tall. */
+  function castBlit(rowIdx, pose, cx, cy, h) {
+    if (!castImg || !castImg.complete || !castImg.naturalWidth || pose < 0) return false;
+    var sm = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = false;               // pixel art: never resample soft
+    ctx.drawImage(castImg, pose * CAST_CELL, rowIdx * CAST_CELL, CAST_CELL, CAST_CELL,
+                  cx - h / 2, cy - h, h, h);
+    ctx.imageSmoothingEnabled = sm;
+    return true;
+  }
+
   var COIN_CELL = 0, COIN_CELLS = 0;
   var coinLive = null, coinDead = null;
   (function () {
@@ -1199,6 +1249,7 @@
   }
 
   function render(s) {
+    S_CAST = s;
     var cw = canvas.width, ch = canvas.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
@@ -2521,8 +2572,13 @@
     ctx.save();
     standOn(p);
     contactShadow(6, 6);
-    drawArt(art[open >= AVATAR_MOUTH_REST ? 1 : 0], 12,
-            dim ? PLAYER_INKS_DIM : PLAYER_INKS, false);
+    /* PIXEL CAST FIRST, authored grid as the fallback. castBlit returns false in
+     * bare node (no Image) and while the atlas is still decoding, so every _qa
+     * probe and the first frames paint exactly what they painted before. */
+    if (!castBlit(CAST_ROW.player, castPose(S_CAST, p.col, p.row, true), 0, 0, 13)) {
+      drawArt(art[open >= AVATAR_MOUTH_REST ? 1 : 0], 12,
+              dim ? PLAYER_INKS_DIM : PLAYER_INKS, false);
+    }
     ctx.restore();
   }
 
@@ -2828,7 +2884,10 @@
        * a fractional device scale — it is NOT a fragile-specific regression, and
        * shrinking does not make it worse. That is the true and weaker claim:
        * the guard degrades no worse shrunk than it does at full size. */
-      drawArt(HUNTER_ART[h.id], 14, HUNTER_INKS[h.id], mirror);
+      if (!castBlit(CAST_ROW[h.id] !== undefined ? CAST_ROW[h.id] : 1,
+                    castPose(S_CAST, h.col, h.row, false), 0, 0, 13)) {
+        drawArt(HUNTER_ART[h.id], 14, HUNTER_INKS[h.id], mirror);
+      }
       ctx.restore();
     }
   }

@@ -163,6 +163,9 @@
      load and makes its two Image objects once. Loaded after it, the board would
      paint the procedural fallback coin forever and nothing would say so. -->
 <script src="js/coinsheet.js"></script>
+<!-- THE CAST, as a 24px pixel atlas, BEFORE game.js for the same reason as the
+     coin: game.js reads the global at load and builds its Image once. -->
+<script src="js/castsheet.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
