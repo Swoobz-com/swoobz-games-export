@@ -47,13 +47,37 @@
    * never the edge. (Same principle as assay's depth tiers and Maze Runner's
    * difficulty ramp: density sets volatility, never RTP.) */
   var PROFILES = {
-    low:     { id: 'low',     label: 'STEADY',  kn: 101n, kd: 100n },  // +1%  / dot
-    medium:  { id: 'medium',  label: 'STANDARD', kn: 51n, kd: 50n  },  // +2%  / dot  ← ship
+    low:     { id: 'low',     label: 'STEADY',  kn: 101n, kd: 100n },  // +1%  / dot  ← ship
+    medium:  { id: 'medium',  label: 'STANDARD', kn: 51n, kd: 50n  },  // +2%  / dot
     high:    { id: 'high',    label: 'STEEP',    kn: 26n, kd: 25n  },  // +4%  / dot
     extreme: { id: 'extreme', label: 'SHEER',   kn: 27n, kd: 25n  },  // +8%  / dot
   };
   var PROFILE_ORDER = ['low', 'medium', 'high', 'extreme'];
-  var DEFAULT_PROFILE = 'medium';
+  /* SHIPS ON STEADY (Tim, 2026-08-11). The ask was "people can walk straight to
+   * the gate for a 1.40x" and "play a little longer to get the 96%". Both are
+   * the same dial, and it is this one — NOT the 5000x cap, which only 0.0192%
+   * of runs ever reach (identically in every profile, by the identity below).
+   *
+   * The maze fixes the shortest spawn->GATE route at 33 dots. What the profile
+   * changes is what those same 33 dots are WORTH:
+   *
+   *   profile    33-dot gate rush   survives   median run
+   *   STEADY       1.39x              69.1%      66 dots   ← ship
+   *   STANDARD     1.90x              50.4%      34 dots
+   *   STEEP        3.54x              27.1%      18 dots
+   *   SHEER       11.85x               8.1%      10 dots
+   *
+   * RTP is untouched and cannot be touched by this: P_n = M[0]/M[n] makes
+   * P_n * M[n] == 9600 an integer identity at every rung of every profile, so
+   * all four are exactly 96.000000%. The step reshapes VARIANCE, never the edge.
+   *
+   * KNOWN TRADE-OFF, accepted: the gate rush gets safer (31% die, was 50%).
+   * Making it pay 1.40x AND kill ~50% needs MORE DOTS on the gate route — a
+   * maze.js topology change, which is a separate job with its own verify round.
+   * Do not try to recover the danger by making the pursuer react to the player's
+   * position: that is the declined proposal, and it is declined on arithmetic —
+   * +0.1pp of positional edge compounds to ~149% RTP. */
+  var DEFAULT_PROFILE = 'low';
 
   /**
    * Build the integer multiplier ladder for a profile.
