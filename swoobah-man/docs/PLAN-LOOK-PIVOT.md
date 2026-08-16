@@ -124,3 +124,63 @@ Free browser-Unlimited is **not** available to this account right now — `model
 ## GATE
 
 *Tim picks a row.* **There is no automated gate on taste — do not invent one** (HANDOFF NEXT §1d).
+
+---
+
+# BATCH 2 — THE CORRECTION (same session)
+
+Tim: *"i want the pac man make sure to use our characters for it also check the other original
+games for how it looks and character folder and make sure it's buildable for swoobz website"*
+
+## WHAT BATCH 1 GOT WRONG
+
+1. **Wrong cast.** "The character folder" is `C:\Users\Erstr\OneDrive\Bureaublad\characterpacman\` —
+   OUTSIDE this export. 16 renders of the Swoobz mascot **crew**: one uniform (burnt-orange ribbed
+   beanie w/ white stripes + woven label, orange wayfarers, cream ribbed SWOOBZ hoodie w/ the orange
+   double-O, orange-and-white sneakers) on different species. A player plus five hunters, already
+   cast. Batch 1 used `swoobah-man/input/charcater/` — a newer, unrelated pink/violet character.
+2. **Broke two written house colour laws.** BAN 6 *"purple or lila in ANY slot"* (violet in all
+   twelve) and BAN 1 *"warm + cyan: TOTAL"*. Precedent on file closes the argument:
+   *"i still see cyan outline on the wooden theme - this is a violation."*
+
+## WHAT "BUILDABLE FOR SWOOBZ WEBSITE" MEANS — verified
+
+There is **no website in this export** (no `app/`, no player app, no lobby, no registry). Buildable
+means restructured as an Original: `originals/swoobah/` (React 18 + TS + Vite, Canvas2D, a zero-prop
+`<SwoobahExperience/>`) + a `swoobah-run/` Vite harness. `docs/00-framework-audit.md` §10 already
+specs that tree. **`originals/` is a separate git repo** from the root one.
+
+Only one Original is 3D (oo_fisher, Three.js) and it builds every shape from primitives, loading
+**zero model files**. So the route for a photoreal crew is **baked sprites blitted on Canvas2D** —
+precedented twice in-house already: oo_rei's 8 PNG alpha symbols, and this game's own
+`js/coinsheet.js`, which is a baked 3D render in a data-URI sprite sheet.
+
+## THE SIX, AND WHAT EACH ANSWERED
+
+| # | question | answer |
+|---|---|---|
+| 1 | ~8 corridors, map.jpg camera | Crew reads, world reads. Lizard came back OUT of uniform; the blue monster drifts toward a known film character — avoid. |
+| 2 | ~5 corridors | **This is the size at which the IP reads** — beanie label, wayfarers, hoodie all legible. |
+| 3 | ~12 corridors | Identity starts to go: the model itself abandoned the uniform for dark helmets to keep the hunters separable. That is evidence, not a defect. |
+| 4 | cool/dusk — does cool ground buy back cyan? | **Yes — and it solves a second problem free**: on cool stone the orange beanie POPS instead of dissolving into sand. |
+| 5 | jade vs gold discs on sand | **Jade wins decisively.** Gold-on-sand is warm-on-warm and dies; jade separates. map.jpg already had jade. |
+| 6 | over-the-shoulder | Cinematic, but it grew a ceiling and stopped being a maze. Weakest steering camera, as predicted. |
+
+## THE RECOMMENDATION
+
+**Cell 4's register (cool stone at dusk) at cell 2's camera distance (~5-6 corridors), with jade
+collectables.** It is the only combination that satisfies every constraint at once:
+
+- cool ground → **cyan is legal again**, so volt-means-you can survive after all
+- cool ground → the crew's orange stops competing with the floor
+- jade collectables → no warm-on-warm coin collision, and gold is not carrying accent duty (BAN 2)
+- ~5-6 corridors → the crew renders large enough for the IP to survive the downscale
+
+Measured basis: in the shipped 25x50 build a character is ~60px on desktop, **~20px on a phone**, and
+magnified 2x it still does not read as a creature. `output/sprites/README.md` reached the same place
+independently — *"the orange beanie reads as a gold coin"*.
+
+## COST
+
+6 images, `seedream_v4_5`, 1 credit each = **6 credits**. Four reference images uploaded
+(rabbit / fox / panda / map.jpg). Batch 1 + batch 2 = 18 credits total.
