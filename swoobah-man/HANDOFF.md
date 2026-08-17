@@ -1,10 +1,137 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read the SESSION 11 block, then "WHAT THIS GAME IS".**
+For the next Opus 5 session. **Read START HERE, then "WHAT THIS GAME IS".**
 User is **Tim** (writes Dutch and English; reply in whichever he used).
 
 Working dir: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
 This game: `swoobah-man/` — open it by double-clicking `index.html` (zero build).
+
+---
+
+# START HERE — SESSION 12 ORIENTATION (written 2026-08-18)
+
+## 1. WHERE THE GAME IS
+
+Branch **`swoobah/mobile-p0-and-mote-discipline`**, HEAD **`6eb05ad`**. Nothing is on `main`.
+The board was **rebuilt from scratch this session** and the rebuild is merged.
+
+The board is now a **flat slab of near-black cracked basalt with the LAVA RECESSED INTO IT** —
+causeways are the stone top surface, blocked cells are sunken pools, the only vertical geometry
+is a thin lit lip at the drop. Ember dots trace the route. No walls, no gold studs.
+
+```
+ROUTE-vs-LAVA   392 -> 11 of 1100      lava area 24.38% (reference 22.0%)
+frame cost      2.29 -> 0.696 ms       cold bake 988 ms once per load
+_qa-recess      ALL GREEN, 7/7 controls RED
+_qa-lavatex     ROUTE 11/1100 · OFF-SWITCH BLOCKED (see §4.2)
+_qa-pacaudit    ALL GREEN            _qa-rgc5   PASS
+validate.mjs    61 PASS / 4 FAIL     <- all four are ONE instrument blindness, §4.1
+```
+
+**RTP never moved all session.** `round.js` `math.js` `tables.js` `entities.js` are
+byte-identical from `39f3494` to HEAD, verified with `git hash-object`.
+
+## 2. WHAT THIS SESSION DID
+
+| commit | |
+|---|---|
+| `119a4f8` | **STEADY ships** — `js/math.js` unparked after six sessions. The blocker was one red line in `rtp.mjs`; proved it was sampling noise (2M 0.96238 outside → 10M 0.96033 inside, deviation falling as 1/√N) and that the harness has a **43.1% false-alarm rate by construction** (11 strategies × 95% CI). |
+| `0d63c89` | The follow camera as a **dormant knob**, and the measurement that **killed its own justification**. |
+| `aec832a` | Camera ON at `CAM_Z 1.62`, **cyan retired from this game**, the GATE **beacon**, the Warden bolt fixed as presentation-only. |
+| `068984f` | Lava tiles wired — and the textured board turned out **6× cheaper** than the flat one. |
+| `39f3494` | The beacon gate **reformulated**: it was passing a bound the shipped build violated **4.5×**. |
+| `b4263b9` | **The board rebuild** — lava recessed, after the art direction was reset twice. |
+| `6eb05ad` | HANDOFF, and why the OFF-SWITCH must **not** be re-pinned. |
+
+**Two credits spent** (~849 left) on one seedream tile sheet. The rebuild itself used none —
+it is procedural Canvas2D.
+
+## 3. THE FIVE LEARNINGS THAT MATTER MORE THAN THE CODE
+
+**① OPEN THE REFERENCE YOURSELF. DO NOT TRUST PROSE ABOUT IT — INCLUDING THIS FILE.**
+`characterpacman/map new.jpg` was described **three times in one session, twice by the
+orchestrator**, and nobody checked whether the lava was above or below the stone. A whole pass
+was spent extruding lava into standing blocks — the exact inverse of the reference. Look first.
+
+**② A CHECK'S VERDICT DOES NOT COUNT UNTIL THE CHECK HAS BEEN SHOWN TO SEE ITS SUBJECT.**
+A control that must fail is the cheapest proof of sight. **Four** checks ran green this session
+while measuring something else: a bound reading the highest-*alpha* frame instead of the
+highest-*damage* one; a probe that crashed and whose corpse read as "0 FAIL lines = GREEN"; a
+colour law reading the **dots-OFF** frame, which let **1142 px of pure `#FFFFFF` — a banned
+colour — ship**; and a control that got *redder the more wrong the board was*. None was caught
+by review. Every one was caught by measuring the thing itself.
+
+**③ A PERMANENTLY-RED CHECK IS WORSE THAN A DELETED ONE** — it teaches you to skim past red,
+which is exactly how ② survived. A signal that cannot change state is not a signal.
+
+**④ PRE-REGISTER THE BAR.** The method that produced the one trustworthy art verdict all
+session (`output/tilemock2/PREREG.txt`): write thresholds **before reading any pixel**, as a
+formula with the reference's number substituted later; call **ONE instrument module** from the
+reference, the subject **and a deliberately flat control**, so "same instrument on both" is a
+property of the call graph; and **never soften a bar you set** — that tile's blind floor came
+out at 1.100 against the reference's own 1.034 and the art was made to beat it.
+
+**⑤ CHECK THE PREMISE BEFORE YOU OPTIMISE AGAINST IT.** Three shipped premises were false and
+had never been measured: "a 24px sprite draws at ~13px" (it is a **2.79–3.03× upscale**);
+"thin walls are near-white hairlines brighter than any pool" (the reference's **narrowest lava
+is its coolest**, monotonically); "the whole-cell inset gives ~22%" (it gives **5.1%**).
+
+## 4. WHAT TO DO NEXT — RANKED
+
+### 4.1 TEACH `validate.mjs`'s HEADLESS STUB TO SEE A PATH ← start here
+61 PASS / 4 FAIL, and **all four are the same blindness**: the stub records ellipse CENTRES
+while the checks look for BLITS, and the dot has been a **path** since the ember treatment.
+Both properties are already re-proven independently in `_qa-recess` (453/453 dots put real ink
+on a real canvas; 24 renders at 24 frame counters → 1 distinct frame, live-board control). By
+law ② those four verdicts **do not count** until the stub can see them.
+
+### 4.2 REBUILD `_qa-lavatex`'s OFF-SWITCH — DO NOT RE-PIN IT
+It is pinned to `9a37176` + that file's sha256 and prints **BLOCKED**, never FAIL. **Re-pinning
+it to HEAD makes it serve the current file as its own reference — vacuously green.** Pinning to
+any other commit compares against a renderer that no longer exists. `TEX_ON` is still live and
+still gates the tile texture, so the **property** survives; the **method** (a cross-commit byte
+compare) died with the rebuild. Rebuild it as a **within-build** comparison.
+
+### 4.3 COLLAPSE THE DUPLICATE `lipProfile` — one line
+`output/recess/measure.mjs:229` defines its own, while `output/recess/lip.mjs` carries a header
+saying it exists as one function *"so the measurement harness and the acceptance gate cannot
+drift apart"*. They agree to 0.002 today — checked, not assumed. Live duplication of this
+project's exact recurring defect shape.
+
+### 4.4 THEN, THE ART
+- **Pool interiors** — the liquid still does not read as breaking through a skin. Structural:
+  the reference's crust is **rock that fails `isLavaPx`**, a hole in its own lava mask, while
+  ours is painted AS lava and bounded at the classifier floor. The unbounded version was built,
+  measured, thrown away (pools became gravel). See `CSKIN_FLOOR`.
+- **Hand-author the pixel cast** — still open, still free, still the reason characters read as
+  blobs. `js/castsheet.js` is a photo downsample. 24×24 is plenty; arcade sprites read at 16×16.
+- **The banner plate** — session 9 §51, still Tim's call. The beacon's own instrument scores it
+  at **63.1% loss of coin separation, RED**, where the beacon scores 4.61%.
+- `_qa-rgc5.mjs` needs a server on 5188 and waits 500 ms with no `waitForFunction`, so it dies
+  on an undefined-property error instead of a message.
+
+## 5. HOW TO WORK HERE
+
+- **Judge at 377 CSS px**, the size the player gets. Never a contact sheet, never 1728px.
+- **Checkpoint on a side branch.** Three API 529s hit this session; one cost 977 uncommitted
+  insertions of exposure. `swoobah/wip-extrude` exists for exactly this.
+- **Write commit messages to a file and use `git commit -F`.** Backticks and parentheses in a
+  `-m` string break shell quoting; it cost two retries.
+- **`core.autocrlf=true`** — verify with content-aware `git diff` or `git hash-object`, never a
+  raw byte compare, which falsely reports every file as modified.
+- **Dispatch with a brief that names the acceptance criterion and demands honest failure.** The
+  two most valuable reports all session were *"PROCEDURAL OPEN"* against a pre-registered bar
+  and *"the peg is gone, the lattice is not, and it cannot be."*
+- **Credits are human-gated**: show the prompt list and the count, get a yes, then spend.
+
+## 6. SETTLED — DO NOT RE-OPEN
+
+RTP is exactly **96.000000%** as an integer identity · cash-out is a **PLACE** (the GATE) · the
+WARDEN is instant and **never dodgeable** · **no autoplay** · **never-occlude is INTACT** (all
+dots stay visible; fix any read problem in the x-ray TREATMENT) · **the dot density axis is
+CLOSED** (2.62/tile in the reference vs our 1.02 — decorative non-paying beads beside identical
+paying ones is a **trust defect** in a real-money game) · **cyan is retired from this game** ·
+the name is **parked** · no RGS exists anywhere in the export.
 
 ---
 
