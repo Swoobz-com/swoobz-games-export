@@ -166,6 +166,13 @@
 <!-- THE CAST, as a 24px pixel atlas, BEFORE game.js for the same reason as the
      coin: game.js reads the global at load and builds its Image once. -->
 <script src="js/castsheet.js"></script>
+<!-- THE BOARD'S TWO SURFACES — the basalt causeway and the lava pool, as 128px
+     tiles, BEFORE game.js for the same reason the coin and the cast are: game.js
+     reads the global at load and makes its two Image objects once. Loaded after
+     it, the board would paint the flat colours forever and nothing would say
+     so. Data URIs, because a linked PNG under file:// taints the canvas and
+     silently kills every getImageData in the QA suite. -->
+<script src="js/lavatiles.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

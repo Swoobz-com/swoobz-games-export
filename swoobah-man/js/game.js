@@ -502,6 +502,7 @@
     CAM_HY = VIEW_H / (2 * CAM_Z);
     camReady = false;                      // next follow CUTS onto the target
     boardCache = null;                     // the floor is drawn through the camera
+    texBake = null;                        // the bake's density is dscale * CAM_Z
   }
   setZoom(CAM_Z);
 
@@ -1647,6 +1648,271 @@
     return true;
   }
 
+  /* ── THE BOARD'S TWO SURFACES, AS TILES ────────────────────────────────────
+   *
+   * `PAL.floor` and `PAL.wall` were a COLOUR where the reference
+   * (characterpacman/'map new.jpg') has cracked basalt and molten flow with
+   * cooled-crust islands. A colour is not the art. `js/lavatiles.js` carries the
+   * two generated 128px tiles and this is where they land on the board:
+   *
+   *     TILE-TL-floor  the basalt causeway  -> every PAL.floor fill
+   *     TILE-BL-lava   the molten pool      -> every wall TOP FACE
+   *
+   * NOTHING ELSE CHANGES. The south faces, the contact gradients, the lit rims,
+   * the checker, the watermark and the GATE all still paint exactly what they
+   * painted — which is why the hot edge on a pool is still there without a lip
+   * tile: `PAL.wallLit` strokes it in code, on the north and west edges of every
+   * top face, and it is visible in the render Tim approved. The generated lip and
+   * rim tiles are deliberately NOT wired (they are pictures of an EDGE, not
+   * tiles: any crop either repeats the feature as a rigid lattice or discards
+   * the art).
+   *
+   * THE REPEAT IS TWO CELLS, and that is the one decision here. One tile per
+   * cell puts an identical crust blob in every single wall block and the pool
+   * reads as wallpaper. Two cells breaks the lattice and is also 1:1 with the
+   * device on a Pixel 7 (2 cells = 48.4 CSS = 127 device px), so the tile is
+   * never upscaled on the phone the board is judged on.
+   *
+   * THE SWITCH IS `TEX_ON`, IT DEFAULTS ON, AND OFF IS BYTE-IDENTICAL. Off,
+   * `drawBoardTex` returns false on its first line and render() walks the
+   * unchanged flat path — the same relationship `CAM_Z === 1` has to the camera,
+   * and proved the same way (a bit-identical frame hash, `_qa-lavatex.mjs`).
+   *
+   * A DATA URI, NOT A LINKED PNG, for the reason js/coinsheet.js and
+   * js/castsheet.js are: this game is opened by double-clicking index.html, and
+   * under file:// a linked <img> TAINTS the canvas — which would leave the board
+   * looking right while every getImageData in the QA suite threw.
+   *
+   * IT FALLS BACK, IT NEVER HALF-PAINTS. Guarded on `typeof Image` (so every
+   * bare-node probe, and validate.mjs, keeps measuring the flat board exactly as
+   * before) and on BOTH tiles reporting decoded — a data URI still decodes
+   * asynchronously, and a frame with a textured causeway inside a flat pool
+   * would be worse than either. */
+  var TEX_ON = true;
+  var TEX_CELLS = 2;
+  var texFloor = null, texLava = null;
+  (function () {
+    var T = root.SwoobahLavaTiles;
+    if (!T || typeof Image === 'undefined') return;
+    texFloor = new Image(); texFloor.src = T.floor;
+    texLava = new Image(); texLava.src = T.lava;
+  })();
+
+  /** Can the textured board be painted THIS frame? Read live, per frame, for the
+   *  same reason `coinSheet()` reads `complete && naturalWidth` live: it is the
+   *  browser's own answer and there is no second flag to fall out of step. */
+  function texReady() {
+    if (!TEX_ON || !texFloor || !texLava) return false;
+    if (!texFloor.complete || !texFloor.naturalWidth) return false;
+    if (!texLava.complete || !texLava.naturalWidth) return false;
+    return true;
+  }
+
+  /** One tile laid across the board at a TEX_CELLS-cell repeat, lifted by `dy`.
+   *
+   *  ANCHORED TO THE BOARD, NOT THE SCREEN. The pattern's transform is built
+   *  from the projection itself — its origin is the board's own far/left corner
+   *  and its step is TEX_CELLS cells wide and deep — so the texture is a
+   *  property of the stone rather than of where the stone happens to be drawn.
+   *  Under camera 2 (POV_KX = POV_KY = 1) povX is affine in the column and povY
+   *  affine in the row, so ONE pattern with ONE transform lands one texture tile
+   *  on one pair of board cells everywhere, with no per-cell draw call and no
+   *  trapezoid. That property is what makes this affordable at all.
+   *
+   *  `dy` is the wall's extrusion: a top face is drawn POV_WALL above its own
+   *  footprint, so its texture has to be lifted by the same amount or the pool
+   *  would slide against the board it is part of. */
+  function texPattern(x, img, dy) {
+    var p = x.createPattern(img, 'repeat');
+    if (!p || !p.setTransform || typeof DOMMatrix === 'undefined') return null;
+    var w = (povX(1, 0) - povX(0, 0)) * TEX_CELLS;
+    var h = (povY(1) - povY(0)) * TEX_CELLS;
+    p.setTransform(new DOMMatrix()
+      .translateSelf(povX(0, 0), povY(0) + dy)
+      .scaleSelf(w / img.width, h / img.height));
+    return p;
+  }
+
+  /* Set ONLY while the bake is painting. The two fill sites that carry a surface
+   * read it; every other line of paintFloor and drawWallRow is untouched, which
+   * is the point — the tiles replace two fillStyles and nothing else. */
+  var texPaint = false;
+
+  /* THE BAKE. The whole board, painted once into an offscreen canvas, at the
+   * device density the window will be blitted at.
+   *
+   * WHY BAKE-ONCE-BLIT-WINDOW AND NOT A PATTERN PER FRAME. `drawFloor` already
+   * had a `boardCache` blitted whole, and the follow camera BYPASSED it: the
+   * slab depends on camX/camY now, so the cache could not be keyed. This
+   * replaces that bypass instead of fighting it. The bake takes the camera OUT
+   * by pinning it at the board's centre, so what is left is a pure function of
+   * the LAYOUT and the device scale — and the live camera becomes a source
+   * RECTANGLE into it rather than a repaint. Texture complexity is therefore
+   * free at runtime: one drawImage per frame however much detail the tiles carry.
+   *
+   * IT IS 1:1. The bake is at `dscale * CAM_Z` device px per logical px, so the
+   * window's source rect is exactly canvas.width x canvas.height source texels
+   * into exactly that many device pixels — a straight copy, no resampling, and
+   * the tile art reaches the phone at the density it was authored for.
+   *
+   * THE CAMERA IS PINNED, NOT SWITCHED OFF, AND THAT DISTINCTION IS THE WHOLE
+   * FIDELITY OF THIS BAKE. Painting it in BASE space (CAM_ON false) and scaling
+   * the result up is the obvious thing to do and it is WRONG: every line width,
+   * every arc radius and every bleed in this renderer is a constant in LOGICAL
+   * px, so scaling the paint scales those too and the lit rims come out CAM_Z
+   * times too thick. Measured, that was 6.26% of the frame badly wrong against
+   * the render Tim approved. Pinning `camX/camY` at the view centre instead
+   * leaves the projection exactly as the live path computes it — same zoom, same
+   * rim, same radius — and the extra `translate` below is only what puts the
+   * board's own corner back at the bake's origin. The residual is then 0.19%.
+   *
+   * WHAT IS NOT IN IT. The GATE (it is state — a charge level and a lock, not a
+   * surface) and the layer-clear FLASH (the flash inverts the board's ink, which
+   * is the one thing a static bake cannot be). Both fall back to the paint path
+   * they already had. Everything else — the slab, its rounded corners, the
+   * checker, every south face, every contact shadow, every top face, every lit
+   * rim and the maker's mark — is baked.
+   *
+   * THE WALLS DO NOT MOVE, so this survives a layer clear without a rebake:
+   * `M.build()` reads the same LAYOUT every time and only the orbs are ever
+   * removed (the same fact `occlusionTable` is built on). The key is the device
+   * density alone. */
+  var texBake = null;
+  /* THE STONE THAT STANDS IN FRONT OF THE GATE, on its own small layer.
+   *
+   * WHY THIS EXISTS, AND IT IS NOT AN OPTIMISATION. The GATE cannot go in the
+   * bake (it is a readout — a charge level and a lock), so render() draws it
+   * after the blit. That puts it one step LATER in the painter's order than the
+   * row loop did, and the row loop's order was load-bearing: the arch is set
+   * into row 1's south face and its bloom is a 3.4 x dscale DEVICE-px shadow,
+   * which the stone in the row in front of it used to paint over.
+   *
+   * MEASURED, NOT ARGUED. `_qa-followcam.mjs`'s lock check counts the device
+   * pixels that respond to `round.phase.kind`; with the gate drawn last that
+   * count went 1734 -> 2800 and its box widened from 72 to 107 device px, which
+   * took a green check red. The bloom really was escaping.
+   *
+   * SO THE ORDER IS PUT BACK, at O(1): the rows NEARER than the GATE are baked a
+   * SECOND time into a small transparent patch covering the arch's own box plus
+   * its bloom, and that patch is blitted over the gate. Three drawImages a frame
+   * instead of one, the third about 200 x 150 px. It carries EVERY row nearer
+   * than the gate rather than just the next one, so it does not depend on an
+   * argument about which row can reach — the small canvas does the clipping.
+   *
+   * The patch's transform offset is an INTEGER number of device pixels, so its
+   * stone is antialiased on the same sub-pixel phase as the board bake's and
+   * lands bit-identically on top of it. */
+  var texFront = null;
+  /* How many times the bake has actually RUN. Exported: "the bake happens ONCE,
+   * not per frame" is a claim about a counter, and a probe that re-derived it
+   * from frame timings would be measuring its own model. */
+  var texBakes = 0;
+
+  function texBakeBoard(grid) {
+    var k = dscale * CAM_Z;
+    if (texBake && texBake.k === k) return texBake;
+    var w = Math.ceil(VIEW_W * k), h = Math.ceil(VIEW_H * k);
+    var surf = surface(w, h);
+    if (!surf) return null;                                   // headless: no bake
+    /* PIN THE CAMERA AT THE VIEW CENTRE and shift the paint back by what that
+     * costs. With `cam` at the centre, `povX(p) = p * CAM_Z - (VIEW_W/2)(CAM_Z-1)`
+     * — so the board's own left edge lands at the bake's x = 0 once that constant
+     * is translated back in, and a base-space point p sits at exactly `p * k`
+     * device px. That identity is what makes the source rect below trivial. */
+    var wasX = camX, wasY = camY, row;
+    var ox = (VIEW_W / 2) * (CAM_Z - 1), oy = (VIEW_H / 2) * (CAM_Z - 1);
+    camX = VIEW_W / 2; camY = VIEW_H / 2;
+    texPaint = true;
+    try {
+      surf.x.setTransform(dscale, 0, 0, dscale, ox * dscale, oy * dscale);
+      paintFloor(surf.x);
+      var grad = wallGradient(surf.x, PAL.wall);   // the fallback if a pattern fails
+      /* `null` for the state, which is how the GATE stays out: drawWallRow only
+       * draws it when it is given one. */
+      for (row = 0; row < ROWS; row++) drawWallRow(null, surf.x, grid, row, grad, false);
+      texFront = bakeGateFront(grid, ox, oy);
+    } finally {
+      texPaint = false;
+      camX = wasX; camY = wasY;
+    }
+    texBake = { cv: surf.cv, k: k, w: w, h: h };
+    texBakes++;
+    return texBake;
+  }
+
+  /** The GATE's own box plus its bloom, re-baked with ONLY the rows nearer than
+   *  the GATE in it. Called from inside texBakeBoard's pinned-camera block, so
+   *  every povX/povY here is already in the bake's space.
+   *
+   *  `ox`/`oy` are that block's translate; the patch's own origin is subtracted
+   *  as a WHOLE number of device pixels so the stone keeps the board bake's
+   *  sub-pixel phase and overlays it exactly. */
+  function bakeGateFront(grid, ox, oy) {
+    var g0 = M.GATE.row, row;
+    var yB = povY(g0 + 1);
+    var xl = povX(M.GATE.col, g0 + 1), xr = povX(M.GATE.col + 1, g0 + 1);
+    var cx = (xl + xr) / 2, half = (xr - xl) * 0.40;
+    /* shadowBlur is in DEVICE px and skips the transform, so `GATE_GLOW * dscale`
+     * device px is GATE_GLOW LOGICAL px here. Four blur radii plus the stroke is
+     * well past where a gaussian has anything left. */
+    var pad = GATE_GLOW * 4 + GATE_W * 2;
+    var lx = cx - half - pad, ly = yB - POV_WALL_Z * 0.55 - half - pad;
+    var rx = cx + half + pad, ry = yB + pad;
+    var bx = Math.floor((lx + ox) * dscale), by = Math.floor((ly + oy) * dscale);
+    var w = Math.ceil((rx + ox) * dscale) - bx, h = Math.ceil((ry + oy) * dscale) - by;
+    if (!(w > 0 && h > 0)) return null;
+    var surf = surface(w, h);
+    if (!surf) return null;
+    surf.x.setTransform(dscale, 0, 0, dscale, ox * dscale - bx, oy * dscale - by);
+    var grad = wallGradient(surf.x, PAL.wall);
+    for (row = g0 + 1; row < ROWS; row++) drawWallRow(null, surf.x, grid, row, grad, false);
+    return { cv: surf.cv, bx: bx, by: by, w: w, h: h };
+  }
+
+  /** THE WINDOW. One drawImage: the slice of the baked board the camera is
+   *  looking at, into the whole canvas. Returns false if the textured board
+   *  cannot be painted, and the caller then walks the untouched flat path.
+   *
+   *  THE SOURCE ORIGIN IS ROUNDED TO A WHOLE TEXEL, deliberately. A fractional
+   *  source rect makes drawImage resample — a half-texel box blur over the whole
+   *  board, whose strength would change with the camera, i.e. a board that
+   *  breathes when you walk. Rounding costs at most half a DEVICE pixel of slip
+   *  between the board and the sprites drawn over it (0.06 logical px, 0.008 of
+   *  a tile) and buys a straight copy. It is also constant while the camera is
+   *  at rest, which is most frames, so nothing shimmers. */
+  function drawBoardTex(s, flash) {
+    if (!TEX_ON || !CAM_ON || flash || CAM_Z < 1 || !texReady()) return false;
+    if (!canvas || !canvas.width) return false;
+    var b = texBakeBoard(s.grid);
+    if (!b) return false;
+    var sw = canvas.width, sh = canvas.height;
+    if (sw > b.w || sh > b.h) return false;
+    var sx = Math.round((camX - CAM_HX) * b.k);
+    var sy = Math.round((camY - CAM_HY) * b.k);
+    if (sx < 0) sx = 0; else if (sx + sw > b.w) sx = b.w - sw;
+    if (sy < 0) sy = 0; else if (sy + sh > b.h) sy = b.h - sh;
+    texWinX = sx; texWinY = sy;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(b.cv, sx, sy, sw, sh, 0, 0, sw, sh);
+    ctx.restore();
+    return true;
+  }
+  /* Where the last window blit read from, so the GATE's front patch lands on the
+   * same board pixels the board did. Kept here rather than recomputed, so the
+   * two can never drift by a rounding. */
+  var texWinX = 0, texWinY = 0;
+
+  /** The stone in front of the GATE, put back over it. See texFront. */
+  function drawBoardTexFront() {
+    if (!texFront) return;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(texFront.cv, 0, 0, texFront.w, texFront.h,
+                  texFront.bx - texWinX, texFront.by - texWinY, texFront.w, texFront.h);
+    ctx.restore();
+  }
+
   var COIN_CELL = 0, COIN_CELLS = 0;
   var coinLive = null, coinDead = null;
   (function () {
@@ -1746,6 +2012,7 @@
      * corner sits just outside the board's and cannot clip it. */
     canvas.style.borderRadius = ((SLAB_CORNER + PAD) * cssScale).toFixed(2) + 'px';
     boardCache = null;                                  // scale changed, repaint
+    texBake = null;                                     // and rebake at the new density
   }
 
   function render(s) {
@@ -1764,7 +2031,6 @@
      * draw function below still speaks `col * TILE`. */
     ctx.setTransform(dscale, 0, 0, dscale, 0, 0);
 
-    drawFloor(s);
     /* FAR TO NEAR, IN THREE PASSES — see NEVER-OCCLUDE above.
      *
      * It used to be ONE pass of coins-entities-stone per row, which gives the
@@ -1782,9 +2048,27 @@
      * on. Only stone-over-cast is given up, and that is the trade. */
     var flash = boardFlash(s);
     var body = flash ? PAL.wallLit : PAL.wall;
-    var grad = wallGradient(ctx, body);
     var row;
-    for (row = 0; row < ROWS; row++) drawWallRow(s, ctx, s.grid, row, grad, flash);
+    /* THE BOARD, one of two ways. Textured: one drawImage of the window into the
+     * bake, then the GATE — which is the one thing on the board that is state
+     * rather than surface and therefore cannot be baked. Flat: the untouched
+     * path, floor then every row of stone, with the GATE drawn inside its own
+     * row exactly as before.
+     *
+     * THE GATE IS SANDWICHED, NOT APPENDED. Drawing it after the whole board
+     * would let its bloom sit on stone that used to cover it — measured at
+     * 1734 -> 2800 device pixels of extra response, which took
+     * `_qa-followcam.mjs`'s lock check red. So the rows NEARER than the gate go
+     * back over it from their own small baked patch, and the painter's order the
+     * row loop had is restored exactly. */
+    if (!drawBoardTex(s, flash)) {
+      drawFloor(s);
+      var grad = wallGradient(ctx, body);
+      for (row = 0; row < ROWS; row++) drawWallRow(s, ctx, s.grid, row, grad, flash);
+    } else {
+      drawGate(s);
+      drawBoardTexFront();
+    }
     /* THE GATE'S LIGHT, between the stone and the money — see drawGateGlow. It
      * is placed HERE and not with the overlays for a reason that is structural
      * rather than aesthetic: after this line every coin and every character is
@@ -1967,7 +2251,11 @@
      *     on the one device that had none to spare. */
     x.beginPath();
     boardOutline(x);
-    x.fillStyle = PAL.floor;
+    /* THE CAUSEWAY. One fill for the whole slab, so the tile costs one pattern
+     * whatever the board holds. `|| PAL.floor` is not decoration: a context that
+     * cannot make a pattern (a stubbed one, an old engine) paints the flat
+     * colour rather than nothing. */
+    x.fillStyle = (texPaint && texPattern(x, texFloor, 0)) || PAL.floor;
     x.fill();
 
     /* 2 — the corridor floor's checker. Two neighbouring cells differ by 1.8%
@@ -2093,13 +2381,19 @@
       x.fill();
     }
 
-    /* 3 — THE LIT TOP FACE: the footprint, lifted by the constant extrusion. */
+    /* 3 — THE LIT TOP FACE: the footprint, lifted by the constant extrusion.
+     *
+     * THE POOL. Textured, this is the lava tile, lifted by the same extrusion
+     * the face is, so the flow is locked to the board. It REPLACES the body
+     * gradient rather than tinting it — that is what the render Tim approved
+     * shows, and a 0.90->1.10 ramp multiplied over a photographic tile would be
+     * a second light on a surface that already carries its own. */
     x.beginPath();
     for (c = 0; c < COLS; c++) {
       if (!M.isWall(grid, c, row)) continue;
       povCell(x, c, row, -POV_WALL_Z, 0.05);
     }
-    x.fillStyle = grad;
+    x.fillStyle = (texPaint && texPattern(x, texLava, -POV_WALL_Z)) || grad;
     x.fill();
 
     /* 4 — THE LIT EDGE, on the top face's north and west edges where they meet
@@ -2151,8 +2445,13 @@
      * been buried under every block on top of it. */
     if (row === MARK_ROW) paintWatermark(x);
     /* The GATE is architecture set into the top wall, so it belongs to that
-     * wall's row and not to a pass of its own after the board. */
-    if (row === M.GATE.row) drawGate(s);
+     * wall's row and not to a pass of its own after the board.
+     *
+     * ONLY WHEN THERE IS A STATE. The gate is a READOUT — its gold charge is the
+     * live multiplier and its lintel is the lock — so it is the one thing on
+     * this board that is not a surface. `texBakeBoard` paints the surface with
+     * no state and gets no gate; render() draws it itself, one step later. */
+    if (s && row === M.GATE.row) drawGate(s);
   }
 
   /** A palette hex at an alpha. The contact gradient at the foot of every wall
@@ -4038,6 +4337,27 @@
         get DEAD() { return { x: CAM_DZ_X, y: CAM_DZ_Y }; },
         CUT: { x: CAM_CUT_X, y: CAM_CUT_Y }, SNAP_PX: CAM_SNAP_PX,
       },
+      /** THE TILED BOARD, as data + one seam — the same family as
+       *  `VIEW.CAM.zoom` and `CAST.snap`, and there for the same reason: the OFF
+       *  path has to be provable BYTE-IDENTICALLY, and a probe that reloads the
+       *  page between ON and OFF is comparing two boards rather than two paints.
+       *  `TEX_ON` in the source is still the shipped value.
+       *
+       *    on()        read the switch · on(bool) set it
+       *    ready()     are both tiles decoded (a data URI decodes async)
+       *    bakes()     how many times the bake has RUN. "Once, not per frame" is
+       *                a claim about this counter; a probe that inferred it from
+       *                frame timings would be measuring its own model.
+       *    size()      the bake's pixel dimensions and its texels-per-logical-px,
+       *                or null if it has not been built
+       *    CELLS       the repeat, in board cells */
+      TEX: {
+        on: function (v) { if (v !== undefined) TEX_ON = !!v; return TEX_ON; },
+        ready: texReady,
+        bakes: function () { return texBakes; },
+        size: function () { return texBake ? { w: texBake.w, h: texBake.h, k: texBake.k } : null; },
+        CELLS: TEX_CELLS,
+      },
       cell: function (col, row) {
         return {
           x0: povX(col, row + 1), x1: povX(col + 1, row + 1),
@@ -4141,6 +4461,7 @@
       dscale = (canvasLike && canvasLike.width) ? canvasLike.width / VIEW_W : 2;
       cssScale = dscale;
       boardCache = null;
+      texBake = null;
     },
   };
   if (typeof document !== 'undefined') {
