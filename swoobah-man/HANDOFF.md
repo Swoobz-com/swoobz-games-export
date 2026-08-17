@@ -107,14 +107,52 @@ Three findings from it are true regardless of route:
   retargeted once and the retarget was reverted on Tim's instruction. It read 392/1100 with
   side faces; with stone and lava back to two disjoint materials it should recover sharply.
 
-### THE LAW THAT CAME OUT OF TODAY
+### ⛔ SETTLED AND CLOSED — THE DOT DENSITY GAP. DO NOT RE-PROPOSE IT.
 
-**A permanently-red check is worse than a deleted one — it teaches you to skim past red.**
+The reference runs **2.62 dots per tile**; we run **1.02**. That number will tempt a future
+session into adding decorative non-collecting embers between the money dots to close it.
+
+**Tim closed this axis permanently on 2026-08-17 — "NO, and close the axis, not 'no for
+now'."** The reason is not aesthetic: **this is a real-money game, and a bead that does not
+pay sitting beside an identical bead that does is a TRUST DEFECT.** A new player cannot tell
+them apart, which also fails the fresh-player gate.
+
+**The density gap is a DIFFERENCE FROM THE REFERENCE, NOT A DEFECT IN THE BOARD.** With the
+ember treatment, 1.02/tile reads correctly — judged on the real frame, not on the number.
+The dots are the money: 509 dots = 509 rungs of the exact-96% ladder, so their count is the
+math and never an art lever. What was legitimately spent to narrow the gap: the glow is
+elongated along the corridor axis so consecutive halos fuse.
+
+### THE TWO LAWS THAT CAME OUT OF TODAY
+
+**1. A PERMANENTLY-RED CHECK IS WORSE THAN A DELETED ONE — it teaches you to skim past red.**
 That is exactly how the beacon bound survived while the shipped build violated it 4.5x, and
-it is why ROUTE-vs-LAVA got retargeted the moment it became unfixable rather than left to rot.
-The same shape appeared three times in one session: a bound that could never fail, a probe
-that crashed and read as GREEN, and a check that could never go green. **A signal that cannot
-change state is not a signal.**
+it is why ROUTE-vs-LAVA was retargeted the moment it became unfixable rather than left to rot.
+**A signal that cannot change state is not a signal.**
+
+**2. A CHECK'S VERDICT DOES NOT COUNT UNTIL THE CHECK HAS BEEN SHOWN TO SEE ITS SUBJECT. A
+CONTROL THAT MUST FAIL IS THE CHEAPEST PROOF OF SIGHT.**
+
+This is the house method now, and **pre-registration plus forced controls is mandatory for
+any check that gates art.** It exists because the same failure appeared **three times in one
+session** — every one of them ran, passed, and was measuring something else:
+
+- the **beacon bound** measured the highest-**alpha** frame, not the highest-**damage** frame,
+  and passed while the shipped build violated it by **4.5x** (22.82% against a 5% bound)
+- a **probe crashed on its own failure path** and the harness read the corpse as
+  "0 FAIL lines" = **GREEN** — a dead probe certifying success
+- the **colour law read the dots-OFF frame** (`output/recess/measure.mjs`, `const img =
+  noDot`), so the one render that cannot contain a dot was the frame the dot's colour was
+  judged from — and **1142 pixels of pure `#FFFFFF`, a banned colour, shipped past it**
+
+None was caught by review. Each was caught by someone measuring the thing itself.
+
+**The working pattern, from `output/tilemock2/PREREG.txt`:** write the thresholds BEFORE
+reading any pixel, as a formula with the reference's own number substituted later; call ONE
+instrument module from the reference, the subject **and a deliberately flat control**, so
+"same instrument on both" is a property of the call graph; and never soften a bar you set —
+that tile's blind floor came out at **1.100, above the reference's own 1.034**, and it was
+made to beat the reference rather than the bar being lowered.
 
 ---
 

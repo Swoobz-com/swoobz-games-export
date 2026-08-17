@@ -2393,7 +2393,19 @@
   var RECESS_W2   = 0.95;       // ... and of the high one
   var RECESS_WARP = 0.50;       // cells the edge may move, at full thickness
   var RECESS_WT0  = 0.55;       // local half-thickness where warping starts
-  var RECESS_WT1  = 1.10;       // ... and where it is full. A 1-wide vein (0.5) never warps.
+  var RECESS_WT1  = 1.10;       // ... and where it is full.
+  /* A FLOOR UNDER THE WANDER, AND IT IS NEWLY AFFORDABLE. This used to read
+   * "a 1-wide vein (0.5) never warps", and at the time that was correct: the
+   * vein was 0.062 of a cell, so any wander at all broke it into dashes. THE
+   * CHANNEL PASS CHANGED THE PREMISE — a 1-cell wall now carries 0.212 of a
+   * cell, 3.4x the room, and with none of this wander it renders as a
+   * straight-sided ribbon whose width STEPS wherever the thickness field does.
+   * That is half of what "uniform vertical bars" was describing; the value was
+   * the other half. The floor is small enough that it cannot close a channel:
+   * the additive octaves move the edge by at most +-0.036 of a cell against a
+   * half-width of 0.106, so the channel breathes between 0.070 and 0.142 and
+   * never pinches shut. */
+  var RECESS_WMIN = 0.030;      // cells the edge may move even in the thinnest mass
   /* ── AND A DOMAIN WARP, WHICH IS WHAT ACTUALLY UNBUILDS THE RECTANGLE ──────
    *
    * Adding noise to the distance moves the contour ALONG ITS OWN NORMAL, so a
@@ -2521,9 +2533,121 @@
   var CAUST_SD    = 0.150;
   var CAUST_RIDGE = 0.46;       // the white-hot cores
   var CAUST_POW   = 8;
-  var CRACK_T0    = 0.56;       // local thickness at which a crack becomes a pool
+  var CRACK_T0    = 0.56;       // local thickness at which a channel becomes a pool
   var CRACK_T1    = 1.05;       // ... and where it is fully a pool
-  var CRACK_A     = 0.34;       // how much hotter a fissure runs than a pool
+
+  /* ── THE CHANNEL — a 1-cell wall's lava is a NARROW POOL, not a bright stroke.
+   *
+   * WHAT WAS HERE BEFORE, AND WHY IT WAS WRONG. This slot used to hold
+   * CRACK_A = 0.34, "how much hotter a fissure runs than a pool", justified in
+   * the block below by the claim that "the reference does not paint its thin
+   * walls as narrow pools either — it paints them as FISSURES: near-white
+   * hairlines, brighter than any pool interior on the board." That claim was
+   * never measured. It is now, over the reference's own 950x480 ROI at its own
+   * 50 px/tile, by binning every lava pixel on its LOCAL HALF-WIDTH — the
+   * radius of the largest inscribed disc that covers it, which is the only
+   * statistic that can tell a pixel in the middle of a 3 px vein from a pixel
+   * 3 px inside a big pool (output/channels/chanstat.mjs):
+   *
+   *     half-width      0-3    3-5    5-8    8-12   12-18    18+   px
+   *     reference med  .1265  .1527  .1492  .1508  .1636   .1700  Ylin
+   *
+   * THE REFERENCE'S NARROW LAVA IS ITS COOLEST LAVA, monotonically, and the
+   * free-standing channels — narrow AND far from any pool, which is the object
+   * a 1-cell wall actually is — run at 0.704 of the pool median with 41.2% of
+   * their pixels at or below the lava's own p15. They are largely CRUST.
+   *
+   * The shipped board ran them at 1.692 of the pool median with 11.2% crust and
+   * a top decile pinned on the ramp's ceiling — 2.40x the reference's ratio, and
+   * clipped, which is exactly why they read as uniform full-brightness bars.
+   *
+   * WHAT CRACK_A WAS REALLY COMPENSATING FOR IS WIDTH, NOT HEAT. At the shipped
+   * inset a 1-cell wall keeps a vein 0.062 of a cell wide — under one pixel of a
+   * fifteen-pixel cell at 377 CSS px — so it disappeared into the causeway and
+   * ROUTE-vs-LAVA put 51 of 1100 cells on the wrong side of the best brightness
+   * threshold. Painting that same hairline WHITE-HOT is a brightness answer to a
+   * geometry question, and it buys the gate at the cost of the material: a
+   * 3-pixel line has nowhere to put a crust, a hole or a band.
+   *
+   * SO THE INSET IS RELAXED WHERE THE MASS IS THIN, and the heat handed back.
+   * A channel 0.34 of a cell wide can carry the pool's own language at the
+   * pool's own value, and it carries MORE energy per cell than the hot hairline
+   * did — the gate is bought by area rather than by brightness:
+   *
+   *     cell mean over ROUTE's own 60% sample box, wall cell
+   *       hairline   0.103 x 0.34 (vein) + 0.897 x 0.029 (lit stone) = 0.061
+   *       channel    0.603 x 0.14 (vein) + 0.397 x 0.037            = 0.099
+   *
+   * THE WIDENING IS BOUNDED BY THE MAZE, NOT BY TASTE. The domain warp is
+   * clamped to the true field plus RECESS_SLACK, so a pixel on open ground can
+   * never read a distance above 0.26 — and the local inset may therefore never
+   * go to or below 0.26 without letting lava onto a tile the player may walk.
+   * RECESS_M - CHAN_WIDEN = 0.319 keeps 0.059 of a cell of margin, and
+   * `recessInset` asserts it rather than trusting it.
+   *
+   * WHERE THIS CHANGE REACHES, STATED EXACTLY. Every term below is multiplied by
+   * ck, so the change is confined to where ck is not 0 — but ck is a ramp on the
+   * LOCAL THICKNESS and it is worth writing down what that means rather than
+   * claiming "pools are untouched", which is very nearly true and not true:
+   *
+   *   a 1-cell wall            thk 0.50   ck 1.000   inset 0.394   the channel
+   *   a 1.5-cell mass          thk 0.75   ck 0.647   inset 0.421
+   *   a 2-cell wall            thk 1.00   ck 0.029   inset 0.467
+   *   a pool's own boundary    thk 0.97   ck 0.072   inset 0.464
+   *   a pool 0.2 cells in      thk 1.18   ck 0.000   inset 0.469   untouched
+   *
+   * So a pool INTERIOR is byte-identical, and a pool's outermost ~0.2 of a cell
+   * moves by about 0.005 of a cell — a quarter of a raster pixel — and picks up
+   * 7% of the banding. That residue is why the geometric lava area moves by more
+   * than the channels alone account for, and it is not swept into the channel
+   * total in the report. */
+  /* THE WIDTH IS SET BY THE AREA CHECK, NOT BY TASTE, and the two are in direct
+   * tension — every cell of channel widened is board area that stops being
+   * stone. Every number below is `V.RECESS.lava()` off the shipping field, and
+   * 25.00% is the area check's own ceiling, which does not move:
+   *
+   *   git bd089bb, no channel pass                      21.73%
+   *   CHAN_WIDEN 0.150, before the wander and the blur  27.52%
+   *   CHAN_WIDEN 0.075, before the wander and the blur  24.51%
+   *   CHAN_WIDEN 0.075, shipped field                   24.96%   0.04 of margin
+   *   CHAN_WIDEN 0.062, shipped field                   24.38%   SHIPPED
+   *
+   * The wander floor and the thickness blur below cost 0.45 of a point between
+   * them, which is why the width is 0.062 and not the 0.075 the first pass
+   * landed on: a bar with 0.04 of a point under it has not been cleared, it has
+   * been touched.
+   *
+   * IT IS ALSO WHAT KEEPS THE LIP INSTRUMENT POINTED AT LIPS. output/recess's
+   * lipProfile only accepts a crossing with 14 px of pool going inward, so at
+   * 50 px/tile a channel wider than 0.28 of a cell starts supplying crossings of
+   * its own — and a channel is 9 px of lava with its far wall right behind it,
+   * so its "plateau" is not a plateau. Measured: at CHAN_WIDEN 0.15 the lip
+   * check went red with 1 of 4 contact ratios in band and its flat control went
+   * blind. At 0.062 the channel is 0.186 of a cell and cannot qualify. */
+  var CHAN_WIDEN  = 0.062;      // how far the inset relaxes in a full channel, CELLS
+  var CHAN_HEAT   = 0.00;       // residual heat of a channel OVER a pool, ramp units
+  /* the molten half-width, in cells, at which a cooled rock starts to fit at all
+   * and at which it reaches its full pool size. A 1-cell wall sits at 0.106 and
+   * so carries none; a 2-cell wall sits at 0.32 and carries them fully. */
+  var CHAN_ROCK0  = 0.150;
+  var CHAN_ROCK1  = 0.330;
+  /* ── AND THE BANDING, WHICH IS THE PART A SHIFT CANNOT BUY ────────────────
+   * Cooling the channel to the reference's median still left it too EVEN: the
+   * reference's free-standing channels run at CV 0.550 with 41.2% of their
+   * pixels at or below the lava's own p15, ours at CV 0.425 and 26.6%. A pure
+   * shift cannot fix that — to reach 41.2% by dimming alone the channel would
+   * have to go to 0.52 of the pool median, well under the reference's own 0.704,
+   * and the board would simply lose its thin walls again.
+   *
+   * The reference's channel is BIMODAL: molten stretches interrupted by crusted
+   * ones. So the term is a ZERO-MEAN modulation along the run rather than more
+   * cooling — two octaves, incommensurate, at the scale of a cell, which leaves
+   * the median where the heat term put it and moves only the spread. Being
+   * zero-mean in ramp units it is also very slightly POSITIVE in luminance (the
+   * ramp is convex), so it cannot cost the readability gate. */
+  var CHAN_BAND   = 0.115;      // half-swing of the along-run modulation, ramp units
+  var CHAN_BS1    = 1.15;       // cells per lobe of its low octave
+  var CHAN_BS2    = 0.43;       // ... and of its high one, at half amplitude
   var CRUST_S     = 0.78;       // cells per cooled-rock lattice cell
   var CRUST_R0    = 0.085, CRUST_R1 = 0.145;   // rock radius, cells
   var CRUST_P     = 0.44;       // how many of those lattice cells carry a rock
@@ -2620,6 +2744,26 @@
 
   function smooth01(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
 
+  /** THE LOCAL INSET, in cells, as a function of how much of a CHANNEL this is.
+   *
+   *  ck = 0 (a pool) returns RECESS_M exactly, so every pool pixel on the board
+   *  is byte-identical to the build before the channel pass. ck = 1 (a 1-cell
+   *  wall) relaxes it by CHAN_WIDEN.
+   *
+   *  THE FLOOR IS THE MAZE ITSELF AND IT IS ASSERTED, NOT ASSUMED. The domain
+   *  warp is clamped to the true field plus RECESS_SLACK, so the largest
+   *  distance a pixel standing on OPEN GROUND can ever report is RECESS_SLACK.
+   *  An inset at or below that would put lava on a tile the player may walk —
+   *  silently, and only on some rolls of the warp, which is the worst kind of
+   *  bug this renderer can have. The clamp below cannot be reached at the
+   *  shipped constants (0.469 - 0.15 = 0.319 against 0.26) and exists so that
+   *  moving CHAN_WIDEN can never open the maze without someone noticing. */
+  var RECESS_MIN_M = RECESS_SLACK + 0.02;
+  function recessInset(ck) {
+    var m = RECESS_M - CHAN_WIDEN * ck;
+    return m < RECESS_MIN_M ? RECESS_MIN_M : m;
+  }
+
   /** The board's warped distance field, in CELLS, on a RECESS_DFP lattice with
    *  a one-cell OPEN margin all round.
    *
@@ -2668,6 +2812,28 @@
         th[y * w + x] = m;
       }
     }
+    /* SMOOTHED HERE, BEFORE ANYTHING READS IT, so the warp amplitude and the
+     * shader's inset are driven by the SAME field. See the note at `thf`. */
+    (function () {
+      var tmp = new Float64Array(w * h), r = P >> 2, pass, xx, yy, jj, ss, nn;
+      for (pass = 0; pass < 2; pass++) {
+        for (yy = 0; yy < h; yy++) {
+          for (xx = 0; xx < w; xx++) {
+            ss = 0; nn = 0;
+            for (jj = xx - r; jj <= xx + r; jj++) { if (jj < 0 || jj >= w) continue; ss += th[yy * w + jj]; nn++; }
+            tmp[yy * w + xx] = ss / nn;
+          }
+        }
+        for (xx = 0; xx < w; xx++) {
+          for (yy = 0; yy < h; yy++) {
+            ss = 0; nn = 0;
+            for (jj = yy - r; jj <= yy + r; jj++) { if (jj < 0 || jj >= h) continue; ss += tmp[jj * w + xx]; nn++; }
+            th[yy * w + xx] = ss / nn;
+          }
+        }
+      }
+    })();
+
     var d = new Float32Array(w * h);
     /* raw, sampled bilinearly at a fractional SAMPLE position */
     var at = function (sx, sy) {
@@ -2684,6 +2850,7 @@
         i = y * w + x;
         var u = (x + 0.5 - pad) / P;
         var a = RECESS_WARP * smooth01((th[i] - RECESS_WT0) / (RECESS_WT1 - RECESS_WT0));
+        if (a < RECESS_WMIN) a = RECESS_WMIN;      // see A FLOOR UNDER THE WANDER
         var dx2 = (heatNoise(u / RECESS_WD + 33.17, v / RECESS_WD + 9.71) - 0.5) * 2;
         var dy2 = (heatNoise(u / RECESS_WD + 61.33, v / RECESS_WD + 77.09) - 0.5) * 2;
         var k2 = a * RECESS_DOM * P;
@@ -2704,7 +2871,21 @@
       }
     }
     /* `th` is kept, not discarded: the shader needs to know whether it is
-     * standing in a POOL or in a CRACK. See THE CRACK IS HOTTER THAN THE POOL. */
+     * standing in a POOL or in a CHANNEL. See THE CHANNEL.
+     *
+     * AND IT IS SMOOTHED, BECAUSE IT IS A CONTROL NOW AND NOT A LABEL. `th` is a
+     * separable MAX, so along a wall it is a staircase: the running max holds a
+     * plateau until the window's edge picks up or drops a larger sample, and
+     * near a junction — where the mass thickness genuinely jumps — that step is
+     * the full jump, taken in one field sample. While `th` only fed a soft heat
+     * term nobody could see it. It now sets the local INSET, so every one of
+     * those steps became a lateral JOG in the channel's edge of about one field
+     * sample, which at 50 px/tile is 3 px and reads as a mis-cut ribbon
+     * (output/channels/LOOK-v6-wander.png, panels 2-4).
+     *
+     * Two separable box passes at a quarter cell: cheap, C1, and it cannot move
+     * the middle of a long run because a max field is already flat there — it
+     * only ramps the junctions, which is exactly where the staircase was. */
     var thf = new Float32Array(w * h);
     for (i = 0; i < w * h; i++) thf[i] = th[i];
     recDF = { w: w, h: h, pad: pad, P: P, d: d, th: thf };
@@ -2841,9 +3022,22 @@
         var a00 = fd[y0 * fw + x0], a10 = fd[y0 * fw + x0 + 1];
         var a01 = fd[(y0 + 1) * fw + x0], a11 = fd[(y0 + 1) * fw + x0 + 1];
         var D = (a00 + (a10 - a00) * tx) * (1 - ty) + (a01 + (a11 - a01) * tx) * ty;
-        var t = D - RECESS_M;
-        /* how thick is the blocked mass here — a POOL or a CRACK? */
-        var thk = ft[y0 * fw + x0];
+        /* how thick is the blocked mass here — a POOL or a CHANNEL? This is
+         * read BEFORE the threshold now, because the threshold depends on it:
+         * see THE CHANNEL. ck is 1 in a 1-cell wall and 0 in any pool.
+         *
+         * AND IT IS BILINEAR, WHICH IT DID NOT USED TO NEED TO BE. As a nearest
+         * sample this fed nothing but a soft heat term, where a step of one
+         * field sample was invisible. It now sets the local INSET, so the same
+         * step becomes a step in the channel's WIDTH — and a channel whose
+         * width jumps by a field sample every 1/16 of a cell reads as a stack of
+         * mismatched bars, which is a worse artifact than the one being fixed.
+         * Seen at 5x in output/channels/LOOK-v4-band.png before this line. */
+        var t00 = ft[y0 * fw + x0], t10 = ft[y0 * fw + x0 + 1];
+        var t01 = ft[(y0 + 1) * fw + x0], t11 = ft[(y0 + 1) * fw + x0 + 1];
+        var thk = (t00 + (t10 - t00) * tx) * (1 - ty) + (t01 + (t11 - t01) * tx) * ty;
+        var ck = 1 - smooth01((thk - CRACK_T0) / (CRACK_T1 - CRACK_T0));
+        var t = D - recessInset(ck);
         var R, G, B;
 
         if (t >= 0) {
@@ -2867,29 +3061,24 @@
           var rgw = RING_D * (0.45 + 1.20 * heatNoise(u / 1.40 + 5.11, v / 1.40 + 7.33));
           var rg = (t - rgw) / RING_L;
           xv += RING_A * Math.exp(-rg * rg);
-          /* ── THE CRACK IS HOTTER THAN THE POOL, and it is a READABILITY fix
-           * with a physical reason rather than a fudge.
-           *
-           * A 1-cell wall carries a vein 0.062 of a cell wide (see THE RECESS),
-           * and at 377 CSS px that is under one pixel of a fifteen-pixel cell.
-           * Painted at the pool's own value it disappeared into the causeway:
-           * ROUTE-vs-LAVA — the plan's own gate, "can a stranger tell where they
-           * may walk" — put 51 of 1100 cells on the wrong side of the best
-           * brightness threshold, and every one of them was a thin wall.
-           *
-           * The reference does not paint its thin walls as narrow pools either.
-           * It paints them as FISSURES: near-white hairlines, brighter than any
-           * pool interior on the board. That is also what they are — a broad
-           * pool skins over and cools, a narrow channel does not — so the same
-           * local thickness that decides whether the outline may wander decides
-           * how hot the rock in it is, and the recess-wall darkening (which has
-           * no wall to model in a crack) is faded out with it. */
-          var ck = 1 - smooth01((thk - CRACK_T0) / (CRACK_T1 - CRACK_T0));
-          xv += CRACK_A * ck;
-          /* and the lava's own darkened contact against the recess wall */
+          /* ── AND THE CHANNEL RUNS AT THE POOL'S OWN VALUE. See THE CHANNEL:
+           * the reference's narrow lava is its COOLEST lava (0.704 of the pool
+           * median), so the residual is a hair, not a third of the ramp. The
+           * width that makes the gate is bought in `recessInset` above. */
+          if (ck > 0) {
+            xv += CHAN_HEAT * ck;
+            var b1 = heatNoise(u / CHAN_BS1 + 51.71, v / CHAN_BS1 + 13.93) - 0.5;
+            var b2 = heatNoise(u / CHAN_BS2 + 88.17, v / CHAN_BS2 + 67.41) - 0.5;
+            xv += CHAN_BAND * ck * (b1 * 2 + b2) * 0.667;
+          }
+          /* and the lava's own darkened contact against the recess wall — which
+           * a channel now gets TOO. It used to be faded out by ck on the grounds
+           * that a crack has no wall to model; at 0.062 of a cell that was true
+           * only because there was no room for one. A 0.34-cell channel is a
+           * recess with two walls like any other, and this is its cooled edge. */
           if (t < LAVA_EDGE_L) {
             var eL = LAVA_EDGE_LO + (1 - LAVA_EDGE_LO) * (t / LAVA_EDGE_L);
-            xv *= eL + (1 - eL) * ck;
+            xv *= eL;
           }
           if (xv < 0) xv = 0; else if (xv > 1) xv = 1;
           var fi = xv * RECESS_LUT, f0 = fi | 0, ff = fi - f0;
@@ -2902,22 +3091,41 @@
            * and they are also how the value range reaches its bottom decile —
            * a pool of one orange has no low end. Kept off the edge (t large
            * enough) so they never eat the lip. */
-          if (t > CRUST_R1 + 0.06) {
+          /* SCALED TO THE ROOM THERE ACTUALLY IS, AND THE LATTICE DELIBERATELY
+           * NOT. Only the RADIUS scales; scaling the lattice spacing too would
+           * move the sites as the mass thins across the join between a wall and
+           * a block, and a rock whose centre moves while it is being drawn
+           * tears. Fixed sites, shrinking rocks.
+           *
+           * AND IT SCALES TO ZERO RATHER THAN TO SOMETHING SMALL. A 1-cell
+           * wall's molten half-width is 0.106 of a cell and the pool's rock
+           * wants 0.145 plus a 0.055 rim, so a rock cannot fit in a channel at
+           * ANY useful size — and a rock that does not fit is not a small rock,
+           * it is a rock with the t-gate cut through it, which renders as a
+           * 2-pixel black cross (visible top-left of panel 1 in LOOK-v4-band).
+           * The scale is therefore a smooth ramp on the room available, hitting
+           * zero before the clipping starts: a full channel gets NO rock and
+           * takes its crust from the banding instead, and rocks fade back in as
+           * soon as the mass is thick enough to hold one whole. */
+          var room = thk - recessInset(ck);
+          var cs = smooth01((room - CHAN_ROCK0) / (CHAN_ROCK1 - CHAN_ROCK0));
+          if (cs > 0.02 && t > (CRUST_R1 + 0.06) * cs) {
             var gi = Math.floor(u / CRUST_S), gj = Math.floor(v / CRUST_S);
             for (j = gj - 1; j <= gj + 1; j++) {
               for (i = gi - 1; i <= gi + 1; i++) {
                 if (heatHash(i * 19 + 5, j * 23 + 91) >= CRUST_P) continue;
                 var ex = (i + 0.5 + (heatHash(i * 7 + 41, j * 11 + 3) - 0.5) * 1.4) * CRUST_S;
                 var ey = (j + 0.5 + (heatHash(i * 29 + 13, j * 37 + 61) - 0.5) * 1.4) * CRUST_S;
-                var er = CRUST_R0 + heatHash(i * 43 + 77, j * 53 + 19) * (CRUST_R1 - CRUST_R0);
+                var er = (CRUST_R0 + heatHash(i * 43 + 77, j * 53 + 19) * (CRUST_R1 - CRUST_R0)) * cs;
+                var crim = CRUST_RIM * cs;
                 var dx = u - ex, dy = (v - ey) * 1.25;
                 var dr = Math.sqrt(dx * dx + dy * dy);
-                if (dr > er + CRUST_RIM) continue;
+                if (dr > er + crim) continue;
                 if (dr < er) {
-                  var kk = smooth01((er - dr) / 0.02);
+                  var kk = smooth01((er - dr) / (0.02 * cs));
                   R += (CRUST_LIN[0] - R) * kk; G += (CRUST_LIN[1] - G) * kk; B += (CRUST_LIN[2] - B) * kk;
                 } else {
-                  var kr = 1 - (dr - er) / CRUST_RIM;
+                  var kr = 1 - (dr - er) / crim;
                   R += LIGHT_LIN[0] * kr * 0.55; G += LIGHT_LIN[1] * kr * 0.55; B += LIGHT_LIN[2] * kr * 0.55;
                 }
               }
@@ -6448,13 +6656,26 @@
       RECESS: {
         get on() { return RECESS_ON; },
         M: RECESS_M, PPC: RECESS_PPC, DFP: RECESS_DFP,
+        /* WITH NO ARGUMENT THIS IS THE SHIPPED GEOMETRY, INCLUDING THE CHANNEL
+         * WIDENING — the same `recessInset(ck)` the shader thresholds on, off
+         * the same field, so the number the area check reads is the area the
+         * board actually has. Passing an explicit m pins the inset to that
+         * constant instead, which is what the two must-fail controls need
+         * (m = 1.0, the whole-cell erosion; m = 0.5, the saturation boundary).
+         * A first version of this pass left `lava()` on the constant RECESS_M
+         * and the check would then have been green about a board it was not
+         * measuring — the same defect class as reading the dots-off frame. */
         lava: function (m) {
           var F = recDF || recessField(M.build());
-          var n = 0, tot = 0, x, y;
+          var n = 0, tot = 0, x, y, i, mi;
           for (y = F.pad; y < F.h - F.pad; y++) {
             for (x = F.pad; x < F.w - F.pad; x++) {
+              i = y * F.w + x;
               tot++;
-              if (F.d[y * F.w + x] >= (m === undefined ? RECESS_M : m)) n++;
+              mi = m === undefined
+                ? recessInset(1 - smooth01((F.th[i] - CRACK_T0) / (CRACK_T1 - CRACK_T0)))
+                : m;
+              if (F.d[i] >= mi) n++;
             }
           }
           return n / tot;

@@ -25,6 +25,7 @@ import puppeteer from 'puppeteer-core';
 import { readFile } from 'node:fs/promises';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { execFileSync } from 'node:child_process';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { measureAll, cc, edt } from '../tilemock2/metric.mjs';
@@ -48,10 +49,36 @@ const PXT = 50;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg' };
+/* ── THE MUST-FAIL CONTROL FOR THE COLOUR LAW ──────────────────────────────
+ *
+ * A law that cannot be shown going red is decoration, and this one in
+ * particular has to prove it can SEE THE DOTS — that is the exact bug being
+ * repaired. So the control is not a synthetic pixel poked into the frame: it is
+ * the REAL BUILD the defect shipped in, `bd089bb~1`, served from the git blob to
+ * a second page in the SAME browser process, rendered through the same shot and
+ * measured by the same `laws()`. On that build the ROI carries 1142 pure
+ * #FFFFFF dot cores, so a law that is looking at the dots-ON frame MUST report
+ * FAIL on it. If it reports PASS, this file has regressed to reading a frame
+ * without its subject in it and says so. */
+const CONTROL_REF = 'bd089bb~1';
+const CONTROL_GAME = execFileSync('git', ['show', `${CONTROL_REF}:swoobah-man/js/game.js`],
+  { cwd: join(ROOT, '..'), maxBuffer: 64 * 1024 * 1024 });
+const INDEX_HTML = await readFile(join(ROOT, 'index.html'), 'utf8');
+const CONTROL_HTML = INDEX_HTML.replace('<script src="js/game.js"></script>',
+  '<script src="/_control-game.js"></script>');
+
 const server = createServer(async (req, res) => {
   try {
     let rel = decodeURIComponent(new URL(req.url, 'http://l').pathname);
     if (rel === '/') rel = '/index.html';
+    if (rel === '/_control.html') {
+      res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' });
+      res.end(CONTROL_HTML); return;
+    }
+    if (rel === '/_control-game.js') {
+      res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' });
+      res.end(CONTROL_GAME); return;
+    }
     const f = join(ROOT, normalize(rel).replace(/^([/\\])+/, ''));
     if (!f.startsWith(ROOT)) { res.writeHead(403).end(); return; }
     const b = await readFile(f);
@@ -117,8 +144,47 @@ const shots = await page.evaluate(async (ROI_PX, PXT) => {
   V.RECESS.flat(false);
   return { treat, noDot, ctl, lavaFrac: V.RECESS.lava(), M: V.RECESS.M, PPC: V.RECESS.PPC, z, devW };
 }, ROI_PX, PXT);
+
+/* the control build, same process, same shot, same ROI — see THE MUST-FAIL
+ * CONTROL FOR THE COLOUR LAW above */
+const ctlPage = await browser.newPage();
+ctlPage.on('pageerror', (e) => console.log('CONTROL PAGEERROR:', e.message));
+await ctlPage.goto(`http://127.0.0.1:${PORT}/_control.html`, { waitUntil: 'load' });
+await ctlPage.waitForFunction(() => {
+  const g = window.SwoobahGame;
+  return !!(g && g.COIN && g.COIN.ready() && window.SwoobahCast);
+}, { timeout: 30000 });
+const ctlShot = await ctlPage.evaluate(async (ROI_PX, PXT) => {
+  const G = window.SwoobahGame, V = G.VIEW;
+  const z = V.CAM.zoom();
+  const per = (V.povX(1, V.ROWS / 2 + 0.5) - V.povX(0, V.ROWS / 2 + 0.5));
+  const devW = Math.round(PXT / per * V.W);
+  const cv = document.createElement('canvas');
+  cv.width = devW; cv.height = Math.round(devW * V.H / V.W);
+  const x = cv.getContext('2d', { willReadFrequently: true });
+  G.__setContextsForTest(x, cv);
+  V.CAM.zoom(z);
+  const s = G.newGame();
+  s.player.x = 12 * V.TILE + V.TILE / 2;
+  s.player.y = 25 * V.TILE + V.TILE / 2;
+  x.clearRect(0, 0, cv.width, cv.height);
+  G.render(s);
+  s.player.x = -9999; s.player.y = -9999;
+  for (const h of (s.hunters || [])) { h.x = -9999; h.y = -9999; }
+  x.clearRect(0, 0, cv.width, cv.height);
+  G.render(s);
+  const cx = (cv.width - ROI_PX) >> 1, cy = Math.round(cv.height * 0.20);
+  const d = x.getImageData(cx, cy, ROI_PX, ROI_PX);
+  let bin = '';
+  const CH = 32768;
+  for (let i = 0; i < d.data.length; i += CH) bin += String.fromCharCode.apply(null, d.data.subarray(i, i + CH));
+  return { b64: btoa(bin) };
+}, ROI_PX, PXT);
+
 await browser.close();
 server.close();
+
+let lawVerdict = null, lawControlRed = null;
 
 const un = (r) => ({ w: ROI_PX, h: ROI_PX, d: new Uint8ClampedArray(Buffer.from(r.b64, 'base64')) });
 const roiMask = new Uint8Array(ROI_PX * ROI_PX).fill(1);
@@ -301,20 +367,62 @@ report('FLAT CONTROL — bevel and spill switched off', ctl, false);
   console.log(`   [reference          0.1053        0.1489       0.2883       0.5924       0.7769]`);
   console.log(`   V*255 deciles: ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => quant(lv, k / 10).toFixed(0)).join(' ')}   [reference 169 176 182 188 196 206 215 229 246]`);
 
-  /* the colour laws */
-  let bi = -1, bY = -1, cyan = 0, pureK = 0, pureW = 0;
-  for (let i = 0; i < N; i++) {
-    const o = i * 4, r = img.d[o], g = img.d[o + 1], b = img.d[o + 2];
-    if (Y[i] > bY) { bY = Y[i]; bi = i; }
-    const t = hsv(r, g, b);
-    if (t.h >= 160 && t.h <= 200 && t.s > 0.25 && t.v > 0.20) cyan++;
-    if (r === 0 && g === 0 && b === 0) pureK++;
-    if (r === 255 && g === 255 && b === 255) pureW++;
-  }
-  const hx = (i) => '#' + [0, 1, 2].map((k) => img.d[i * 4 + k].toString(16).padStart(2, '0')).join('');
+  /* ── THE COLOUR LAWS, ON BOTH FRAMES ──────────────────────────────────────
+   *
+   * FOLDED BACK FROM output/dots/measure.mjs, WHICH IS WHERE IT WAS FIXED. This
+   * block used to read `img`, which is `noDot`: the DOTS-OFF render. The one
+   * frame in this file that cannot contain a dot was the frame the DOT's colour
+   * was being judged from, so a board whose every coal had a pure #FFFFFF core
+   * — 1142 of them in this ROI, at Ylin 1.0000 against a stated ceiling of
+   * 0.7769 — reported "pure #FFFFFF 0 -> PASS" for as long as it shipped. Dots
+   * off, that ROI genuinely has none, and the number was true about the wrong
+   * picture.
+   *
+   * It is the third instance of one defect class in this project — the beacon
+   * bound that measured the hottest-ALPHA frame rather than the hottest-DAMAGE
+   * one, the probe whose corpse was read as zero FAIL lines, and this. The
+   * shape is always the same: the check ran, it passed, and it was pointed at
+   * something else.
+   *
+   * The dots-off number is still printed, because the surface has to be legal on
+   * its own. The dots-ON number is the one that was missing, and it is the one
+   * the verdict is taken from. */
+  const laws = (im) => {
+    let bi = -1, bY = -1, cyan = 0, pureK = 0, pureW = 0;
+    for (let i = 0; i < N; i++) {
+      const o = i * 4, r = im.d[o], g = im.d[o + 1], b = im.d[o + 2];
+      const yy = lumB(r, g, b);
+      if (yy > bY) { bY = yy; bi = i; }
+      const t = hsv(r, g, b);
+      if (t.h >= 160 && t.h <= 200 && t.s > 0.25 && t.v > 0.20) cyan++;
+      if (r === 0 && g === 0 && b === 0) pureK++;
+      if (r === 255 && g === 255 && b === 255) pureW++;
+    }
+    const hex = '#' + [0, 1, 2].map((k) => im.d[bi * 4 + k].toString(16).padStart(2, '0')).join('');
+    const ceil = bY <= REF_GOT.ceilY + 1e-4, pure = cyan === 0 && pureK === 0 && pureW === 0;
+    return { hex, bY, cyan, pureK, pureW, ceil, pure, ok: ceil && pure };
+  };
   console.log('\n  ══ THE COLOUR LAWS ════════════════════════════════════════');
-  console.log(`   brightest pixel ${hx(bi)} at Ylin ${bY.toFixed(4)}   [ceiling ${REF_GOT.ceilY} — must not exceed]  -> ${bY <= REF_GOT.ceilY + 1e-4 ? 'PASS' : 'FAIL'}`);
-  console.log(`   cyan px ${cyan}  ·  pure #000000 ${pureK}  ·  pure #FFFFFF ${pureW}   -> ${cyan === 0 && pureK === 0 && pureW === 0 ? 'PASS' : 'FAIL'}`);
+  const lawOf = {};
+  for (const [nm, im] of [['dots OFF', noDot], ['dots ON ', treat]]) {
+    const L = lawOf[nm.trim()] = laws(im);
+    console.log(`   ${nm}  brightest ${L.hex} at Ylin ${L.bY.toFixed(4)}   [ceiling ${REF_GOT.ceilY} — must not exceed]  -> ${L.ceil ? 'PASS' : 'FAIL'}`);
+    console.log(`   ${nm}  cyan ${L.cyan} · pure #000000 ${L.pureK} · pure #FFFFFF ${L.pureW}   -> ${L.pure ? 'PASS' : 'FAIL'}`);
+  }
+  lawVerdict = lawOf['dots ON'].ok && lawOf['dots OFF'].ok;
+
+  /* the control: the build the defect shipped in must go RED through this same
+   * function, on the dots-ON frame */
+  const C = laws(un(ctlShot));
+  const ctlRed = !C.ok;
+  console.log(`   [control] git ${CONTROL_REF}, dots ON  brightest ${C.hex} at Ylin ${C.bY.toFixed(4)}`
+    + ` · pure #FFFFFF ${C.pureW}   -> ${ctlRed ? 'RED' : 'GREEN'}`);
+  console.log(`   [control] that build shipped ${C.pureW} pure-white dot cores in this ROI. A law reading the`
+    + ` dots-OFF frame reports 0 for it and passes;`);
+  console.log(`   [control] this one must FAIL it, and does${ctlRed ? '' : ' NOT — THE LAW IS BLIND AGAIN'}.`);
+  lawControlRed = ctlRed;
+  const bY = lawOf['dots OFF'].bY;
+  void bY;
   const stone = [];
   for (let i = 0; i < N; i++) if (!warm[i]) stone.push(i);
   stone.sort((a, b) => Y[a] - Y[b]);
@@ -325,3 +433,16 @@ report('FLAT CONTROL — bevel and spill switched off', ctl, false);
   console.log(`   stone Ylin: d1 ${quant(sY, 0.1).toFixed(4)} med ${median(sY).toFixed(4)} d9 ${quant(sY, 0.9).toFixed(4)}   [reference 0.0093 / 0.0194 / 0.0379]`);
 }
 void edt; void s2l;
+
+/* THE FILE NOW HAS A VERDICT AND AN EXIT CODE. It used to print and return 0
+ * whatever it found, which is the same failure mode as a check that measures the
+ * wrong frame: nothing downstream could tell a good run from a bad one. */
+console.log('\n  ══ VERDICT ════════════════════════════════════════════════');
+console.log(`   colour law (both frames)        ${lawVerdict ? 'PASS' : 'FAIL'}`);
+console.log(`   its must-fail control (${CONTROL_REF})  ${lawControlRed ? 'RED — the law can see the dots' : 'GREEN — THE LAW IS BLIND'}`);
+if (!lawVerdict || !lawControlRed) {
+  console.log('\n   NOT GREEN.');
+  process.exitCode = 1;
+} else {
+  console.log('\n   colour law green, and its control went red.');
+}
