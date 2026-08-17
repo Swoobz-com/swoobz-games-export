@@ -8,7 +8,56 @@ This game: `swoobah-man/` — open it by double-clicking `index.html` (zero buil
 
 ---
 
-## SESSION 11b (2026-08-17, later) — ⚠ THE ART DIRECTION WAS RESET TWICE. READ THIS BEFORE THE BLOCK BELOW.
+## SESSION 11b (2026-08-17/18) — ⚠ THE ART DIRECTION WAS RESET TWICE. READ THIS BEFORE THE BLOCK BELOW.
+
+### THE REBUILD IS MERGED — `b4263b9` on `swoobah/mobile-p0-and-mote-discipline`
+
+Squashed from `swoobah/wip-extrude` (6 checkpoints). **AUTOMAT's `4aa60b5` was deliberately
+EXCLUDED** — it touches only `.gitignore` and `automat/`, zero swoobah-man files, and is not
+this session's work. It remains on that branch.
+
+**`ROUTE-vs-LAVA 392 → 11 of 1100`**, unretargeted, same classifier throughout. Lava area
+24.38%. The four money files are **byte-identical across the entire rebuild** (`39f3494` →
+`b4263b9`), verified with `git hash-object`.
+
+### 🔴 THE THREE THINGS TO DO FIRST, IN THIS ORDER
+
+**1. TEACH `validate.mjs`'s HEADLESS STUB TO SEE A PATH.** It reads **61 PASS / 4 FAIL**, and
+all four are the SAME instrument blindness — the stub records ellipse CENTRES while the checks
+look for BLITS, and the dot has been a PATH since the ember treatment. **Both properties are
+independently re-proven in `_qa-recess`** (453/453 dots put real ink on a real canvas; 24
+renders at 24 frame counters → 1 distinct frame, with a live-board control). Under this repo's
+own law those four verdicts **do not count** until the stub can see them, and four blind checks
+sitting on main is exactly what that law exists to stop.
+
+**2. DO NOT RE-PIN `_qa-lavatex`'s OFF-SWITCH — REBUILD ITS COMPARISON.** It is pinned to
+`9a37176` + that file's sha256 and prints **BLOCKED** (never FAIL) on mismatch. Re-pinning it
+to the merge commit **makes it serve the current file as its own reference — vacuously green,
+measuring nothing.** Pinning to any other commit compares against a renderer that no longer
+exists: `TEX_ON` is still live and still gates the tile texture, but the board around it now
+has perspective, recess shading and embers that no old commit has. **Its PROPERTY (TEX_ON off
+is a clean no-op) is still worth testing; its METHOD — a cross-commit byte compare — died with
+the rebuild.** Rebuild it as a WITHIN-BUILD comparison.
+
+**3. `output/recess/measure.mjs:229` DEFINES ITS OWN `lipProfile`** while
+`output/recess/lip.mjs` carries a header stating it is one function *"so the measurement
+harness and the acceptance gate cannot drift apart"*. Checked rather than assumed: they agree
+to **0.002** today. The duplication is LIVE and is this project's exact recurring defect shape.
+One-line import.
+
+Also open: `_qa-rgc5.mjs` needs an external server on 5188 and waits only 500 ms with no
+`waitForFunction`, so it dies on an undefined-property error instead of a message.
+
+### WHAT THE BOARD STILL IS NOT
+
+The pool interior does **not** yet read as liquid breaking through a skin — it is no longer a
+field with holes punched in it either. Dark:bright component count **1.76 against the
+reference's 1.17**, and the reason is structural: **the reference's dark crust is ROCK and
+fails `isLavaPx`** — it is a hole in the reference's own lava mask — while ours is painted AS
+lava and is therefore bounded at the classifier floor. The unbounded version was built,
+measured and thrown away (interior collapsed to a fifth of the reference's; pools became
+gravel). That trade is recorded in the source at `CSKIN_FLOOR`.
+
 
 ### THE REFERENCE HAS NO WALLS. THIS IS THE THING THAT WAS GOT WRONG.
 
