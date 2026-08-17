@@ -205,9 +205,35 @@ window.__KIT = (function () {
       const mkPat = (x, img, dy) => {
         const pat = x.createPattern(img, 'repeat');
         const w = (V.povX(1, 0) - V.povX(0, 0)) * cells;
-        const h = (V.povY(1) - V.povY(0)) * cells;
+        /* ⚠ THIS PROXY IS NOT FIXED, AND THE ROW BELOW IS WHY — 2026-08-18.
+         *
+         * js/game.js's texRowPat was made PER ROW in both axes. This is meant to
+         * be its independent mirror and it is not: with `row` pinned to 0,
+         * `rowH` is `povY(1) - povY(0)` and `y0` is `povY(0)` — arithmetically
+         * the code that was here before, for ANY POV_KY. Naming it rowH/y0
+         * changes nothing. An earlier version of this comment claimed the
+         * rewrite "stays correct once POV_KY leaves 1". That is false and it is
+         * the exact defect class this file exists to catch: a comment asserting
+         * a property no measurement supports.
+         *
+         * IT CANNOT BE FIXED HERE. The proxy substitutes ONE global pattern at
+         * the moment `fillStyle` is assigned, and at that moment nothing has
+         * been drawn yet — it has no way to know which row the fill is about to
+         * land on. Per-row patterns need the interception moved to `fill`/
+         * `fillRect`, where the path's own geometry names the row. That is a
+         * restructure of the harness, not a line.
+         *
+         * SO: this proxy is affine over the whole board in BOTH axes. It is
+         * already wrong at POV_KX 1.3125 (the X term is pinned to row 0 too) and
+         * it will be wrong in y the moment POV_KY leaves 1. THE STAGE-1 WINDOW
+         * CHECK'S VERDICT DOES NOT COUNT UNDER A PITCHED CAMERA. Fix it before
+         * a pitched camera ships, not before one is judged. */
+        const row = 0;
+        const rowH = V.povY(row + 1) - V.povY(row);
+        const h = rowH * cells;
+        const y0 = V.povY(row) - rowH * row;
         pat.setTransform(new DOMMatrix()
-          .translateSelf(V.povX(0, 0), V.povY(0) + dy)
+          .translateSelf(V.povX(0, 0), y0 + dy)
           .scaleSelf(w / img.width, h / img.height));
         return pat;
       };
