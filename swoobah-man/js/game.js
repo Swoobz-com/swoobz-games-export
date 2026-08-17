@@ -177,12 +177,216 @@
   var POV_KYD = POV_KY - 1;
   var POV_YDEN = ROWS * (1 + POV_KYD / 2);
 
-  /** Width magnification at depth u. s(ROWS) === 1 — the near row is pinned. */
-  function povS(u) { return 1 / (1 + (POV_KX - 1) * (1 - u / ROWS)); }
+  /* ── THE FOLLOW CAMERA ─────────────────────────────────────────────────────
+   *
+   * WHY IT EXISTS. The board is 25 x 50 and the panel is ~380 CSS px, so a
+   * column gets ~15 CSS px and a 24 px atlas cell is drawn into 13 LOGICAL px —
+   * about 24 CSS px on a phone, a figure the size of a fingernail with no room
+   * for a face. SHOWING FEWER COLUMNS IS THE ONLY LEVER that makes the cast
+   * bigger: a bigger sprite would just draw over its neighbours, and more art
+   * cannot buy screen space it is not given. See the Z LADDER below for the
+   * measured numbers.
+   *
+   * WHAT IT IS. ONE screen-space similarity applied INSIDE the projection:
+   *
+   *     screen = (base - cam) * CAM_Z + (VIEW_W/2, VIEW_H/2)
+   *
+   * so every caller still speaks `col * TILE`, and povS / povX / povY / povCell
+   * / povPoint keep their names, arity and return shape — validate.mjs and the
+   * ~80 `_qa-*` probes bind to those signatures and none of them had to change.
+   *
+   * IT IS DELIBERATELY NOT `ctx.scale()`. A transform wrapper would also scale
+   * the banner plate, the debug HUD and shadowBlur (the one 2D-API number that
+   * does not go through the transform, see drawGate), and would then have to be
+   * undone in five places. Folding it into the projection means only things that
+   * are ON THE BOARD move, which is the actual requirement.
+   *
+   * CAM_Z === 1 IS THE OFF SWITCH AND THE REGRESSION CONTROL. At 1 the mapping
+   * is SKIPPED — not computed and found to be an identity, skipped — so the
+   * output is byte-for-byte the build that had no camera in it. `(x - c) * 1 + c`
+   * is NOT guaranteed to return x in IEEE 754, so "it multiplies by one" would
+   * have been a hope rather than a control; the branch makes it a fact.
+   *
+   * ── THE Z LADDER — the knob, and what each value buys ──────────────────────
+   *
+   * MEASURED by `_qa-followcam.mjs` on the real page at a 393 x 852 iPhone 14
+   * Pro viewport, DPR 3, board panel 377 CSS px, 5.599 device px per logical px.
+   * The cast cell is read off the renderer's OWN drawImage call with the live
+   * transform, not worked out from 13 x dscale x Z:
+   *
+   *     Z     cols   rows   column      cast cell         the FIGURE   GATE off
+   *                         CSS px      dev px / CSS px    CSS px      the route
+   *    1.00   25.0   50.0    14.9        73  /  24.3        18.2        0.0%  <- was
+   *    1.25   20.2   40.2    18.7        91  /  30.3        22.7       61.8%
+   *    1.62   15.6   31.0    24.2       118  /  39.3        29.5       71.3%  <- ships
+   *    1.92   13.2   26.1    28.7       140  /  46.6        34.9       76.7%
+   *
+   * THIS CAMERA DOES NOT FIX CRISPNESS, AND THE RECORD SAID IT WOULD. HANDOFF's
+   * ranked item 2 says "a 24px sprite draws at ~13px and the pixel art turns to
+   * mush — nothing else fixes it". That is wrong twice. `13` is the LOGICAL
+   * argument to `castBlit` and stopped being a screen size the day the 224x288
+   * backbuffer came out (see THE LOGICAL BOARD above): measured off the real
+   * drawImage, one atlas pixel already had 3.03 DEVICE pixels at CAM_Z 1.
+   * Nothing was downsampled. And zoom RAISES the upscale factor, so if lumpy
+   * upscaling were the problem this camera would make it worse. The actual
+   * resampling defect is a non-integer scale, and its fix is THE INTEGER SNAP
+   * (see castBlit), which shares nothing with this constant.
+   *
+   * WHAT THIS CAMERA IS FOR IS THE LAST COLUMN OF THE TABLE. The figure inside
+   * the 24px cell occupies only 14 x 18 of it, so at CAM_Z 1 the character
+   * stands 18.2 CSS px — the height of a lowercase letter in body text —
+   * against the "~39px" HANDOFF lesson 2 sets as the size to judge art at. The
+   * whole cast is built on head and ear SHAPE (the crew shares one uniform, so
+   * shape and value are the only identity carriers), and shape needs size. That
+   * is a real problem and showing less board is the only lever on it.
+   *
+   * IT SHIPS AT 1.00 — TODAY'S FRAMING — ON PURPOSE. Two measured reasons. (1)
+   * The camera is no longer self-justifying: it buys legibility, not sharpness,
+   * and how much legibility is worth how much board is a taste call. (2) The
+   * last column is a CLIFF. Cash-out is a PLACE at row 1, 57 tiles from a spawn
+   * at row 48, so the instant the view stops showing the whole board the GATE is
+   * gone for most of a run: 0% -> 61.8% on the FIRST rung, and only 61.8% ->
+   * 76.7% over the entire rest of the ladder. Picking a gentle Z does not
+   * protect it. So the choice is Tim's, the pictures are on disk, and until he
+   * makes it the build renders exactly what it rendered yesterday.
+   *
+   * IF HE PICKS ONE: 1.62 is the smallest Z at which a column is at least one
+   * atlas cell wide (377/24 = 15.71 columns). 1.60 misses by a hair — 15.78
+   * columns, 23.89 CSS px — which is the kind of thing only a measurement finds.
+   *
+   * AND THE LAST COLUMN IS A CLIFF, NOT A GRADIENT — read it before choosing.
+   * The obvious argument for a small Z is "every extra tile of crop is paid for
+   * by the GATE", and the numbers say that argument is WRONG. Cash-out is a
+   * PLACE at row 1, 57 tiles from a spawn at row 48: the moment the view stops
+   * showing the whole board AT ALL, it is gone for most of the run. 0% -> 61.8%
+   * on the very first rung, and only 61.8% -> 76.7% over the whole rest of the
+   * ladder. So the off-screen-GATE problem is created by HAVING a follow camera,
+   * not by how far it is zoomed, and choosing 1.25 to protect the GATE buys 9.5
+   * points of it while costing the cast a third of its size.
+   *
+   * The same holds for the Warden: at 1.62 the bolt's spawn point is off the
+   * canvas from 93.7% of open tiles (measured with the camera centred on the
+   * player, i.e. the best case), so on most deaths it materialises mid-flight
+   * instead of visibly crossing in. Both numbers are REPORTED, and neither is
+   * fixed here: an off-screen indicator and PURSUER_REACH are design decisions
+   * (and PURSUER_REACH is RG-C5-sensitive — camera position is a session value
+   * and may not reach the spawn), so they belong to Tim, not to this constant.
+   *
+   * THE PICTURES DECIDE, NOT THIS COMMENT. `output/followcam/ATSIZE-*.png` are
+   * the four rungs at the size a phone hands the eye. Tim picks by looking; the
+   * number here is one token to change. */
+  var CAM_Z = 1.00;
+  /* Cheap and read on every projected point: hoisted so the hot path is one
+   * boolean test rather than a float compare. */
+  var CAM_ON = false;
+
+  /* THE DEADZONE, in TILES. Nothing moves the camera until the player leaves a
+   * box this big around it — which is what stops a corridor jiggle from turning
+   * into a world that shivers. 1.5 tiles is 12 base px, and the player's own
+   * step is 1.25 base px, so ten frames of walking are absorbed before the
+   * camera admits anything happened. */
+  var CAM_DEAD_TILES = 1.5;
+  /* THE LAG, in LOGIC FRAMES, as a FIRST-ORDER filter: cam += (want - cam) * a,
+   * a = 1 - e^(-1/tau).
+   *
+   * A first-order lag is the zero-overshoot limit and that is why it is here
+   * rather than a spring. A critically-damped spring has no overshoot for a STEP
+   * — but the input here is not a step, it is a RAMP that stops (a player walks
+   * a corridor at 9.47 tiles/s and hits a wall), and a second-order system
+   * carries velocity through that stop and sails past. This one cannot: `cam`
+   * only ever moves a fraction of the remaining gap, so it approaches from one
+   * side and never crosses. That is the whole anti-wobble argument, and
+   * `_qa-followcam.mjs` measures it at the real speed rather than trusting it —
+   * HANDOFF lesson 3, the walk cycle that was cute at 2.2 tiles/s and 37.9 bobs
+   * per second at 9.47.
+   *
+   * THE COST IS LAG, AND IT IS BOUNDED AND STATED: against a target moving at v
+   * base px per frame the steady-state error settles at v/a — 1.25 / 0.1535 =
+   * 8.1 base px = 1.02 tiles. Total offset from centre at full speed is
+   * therefore deadzone + lag = 2.52 tiles, and the player sits that far AHEAD of
+   * centre in the direction of travel. That is the wrong way round for a chase
+   * (you would rather see where you are going), and LOOK-AHEAD IS A DELIBERATE
+   * NON-GOAL here: a lead term is a second mode with its own sign, and a sign
+   * that flips on every direction change is exactly the oscillation this whole
+   * block is written to avoid. If Tim wants it, it is a separate change with its
+   * own measurement. */
+  var CAM_TAU_F = 6;
+  var CAM_A = 1 - Math.exp(-1 / CAM_TAU_F);
+  /* Below this the camera is AT its target, exactly. An exponential approach
+   * never arrives, and "never arrives" means a SETTLED BOARD GOES ON CHANGING
+   * for ever by sub-device-pixel amounts. PROTECT #6 (nothing chews at rest) is
+   * not satisfied by "small", only by "identical", so the tail is snapped off.
+   * 0.01 base px is 1/500th of a device pixel at the phone scale. */
+  var CAM_SNAP_PX = 0.01;
+  /* ── THE TUNNEL WRAP IS A TELEPORT, AND THE CAMERA CUTS ────────────────────
+   *
+   * `entities.js:155` wraps the player from x < 0 to x + PIX_W on the two
+   * TUNNEL_ROWS. To a follow camera that is a target that jumped 200 base px in
+   * one frame, and a smooth filter answers it by sliding the view across the
+   * ENTIRE board — several seconds during which the player is off screen on the
+   * other side, and the fastest the camera ever moves is on the one frame it
+   * should not move at all. So it CUTS: one frame, no interpolation, exactly
+   * what the player did.
+   *
+   * The test is not "did entities.js wrap" — it is how far THE TARGET ITSELF
+   * moved since last frame, so it also covers the respawn, the layer clear and
+   * the first frame of a round, all of which are teleports too and all of which
+   * want the same answer.
+   *
+   * IT IS THE TARGET'S OWN STEP AND NOT THE CAMERA-TO-TARGET DISTANCE, and that
+   * distinction is not academic — it was a bug, and `_qa-followcam.mjs` caught
+   * it. The camera is deliberately allowed to sit a long way from the player:
+   * the CLAMP holds it inside the board while he walks into the bottom row, and
+   * there the gap reaches 86 base px with nothing teleporting at all. Keyed on
+   * that gap, the cut fired spuriously in open play — the measured symptom was
+   * a 12.33 base px camera jolt on a frame the player moved 2 px, at (84, 374).
+   * A teleport is a property of the thing being followed, not of how far behind
+   * the camera happens to be, so that is what is measured.
+   *
+   * 4 TILES. The largest step the player can take in one logic frame is 2 board
+   * px per axis (pxPerFrame 1.25 accumulates to a 1-or-2 px step, and cornering
+   * spends it on two axes rather than doubling either) — so the threshold has
+   * 16x of margin and cannot be reached by walking, while a tunnel wrap is 199
+   * board px and clears it by 6x. `_qa-followcam.mjs` proves both halves: the
+   * cut lands on exactly ONE frame of a real wrap, and a camera without it goes
+   * red on the same trace. */
+  var CAM_CUT_TILES = 4;
+  var CAM_CUT_X = CAM_CUT_TILES * TILE;
+  var CAM_CUT_Y = CAM_CUT_TILES * (BOARD_H / ROWS);
+
+  /* THE CAMERA, in BASE screen space: the point the view is centred on. It is
+   * NOT a board position — it is where the un-zoomed projection put the thing we
+   * are following, which is what lets the mapping be a plain similarity. */
+  var camX = VIEW_W / 2, camY = VIEW_H / 2, camReady = false;
+  /* Last frame's TARGET, so the teleport test can be about the target's own step
+   * rather than about how far the camera is trailing. See CAM_CUT_TILES. */
+  var camTX = 0, camTY = 0;
+  /* Half the visible base-space extent, i.e. how much board the view holds.
+   * Recomputed by setZoom, never by hand. */
+  var CAM_HX = VIEW_W / 2, CAM_HY = VIEW_H / 2;
+  /* The screen extrusion of a wall, THROUGH the camera. POV_WALL itself must
+   * stay unzoomed: it is baked into PAD_TOP and therefore into VIEW_H, and the
+   * canvas may not change size when the zoom does. */
+  var POV_WALL_Z = POV_WALL;
+
+  /** Width magnification at depth u, BEFORE the camera. s(ROWS) === 1 — the
+   *  near row is pinned. */
+  function povS0(u) { return 1 / (1 + (POV_KX - 1) * (1 - u / ROWS)); }
+  /** Screen x of the LEFT edge of column `col` at depth u, before the camera. */
+  function povX0(col, u) { return POV_CX + (col - COLS / 2) * TILE * povS0(u); }
+  /** Screen y of the far edge of row u, before the camera. */
+  function povY0(u) { return MAZE_Y + BOARD_H * (u + POV_KYD * u * u / (2 * ROWS)) / POV_YDEN; }
+
+  /** Width magnification at depth u. */
+  function povS(u) { return CAM_ON ? povS0(u) * CAM_Z : povS0(u); }
   /** Screen x of the LEFT edge of column `col`, at depth u. */
-  function povX(col, u) { return POV_CX + (col - COLS / 2) * TILE * povS(u); }
+  function povX(col, u) {
+    return CAM_ON ? (povX0(col, u) - camX) * CAM_Z + VIEW_W / 2 : povX0(col, u);
+  }
   /** Screen y of the far edge of row u. */
-  function povY(u) { return MAZE_Y + BOARD_H * (u + POV_KYD * u * u / (2 * ROWS)) / POV_YDEN; }
+  function povY(u) {
+    return CAM_ON ? (povY0(u) - camY) * CAM_Z + VIEW_H / 2 : povY0(u);
+  }
   /** Width of one tile, in logical px, at depth u. */
   function povTileW(u) { return TILE * povS(u); }
   /** Centre of tile (col,row) — the point coins, hunters and the mark hang on.
@@ -211,6 +415,96 @@
     return { x: povX(bx / TILE, u), y: povY(u), s: povS(u) };
   }
 
+  /* ── THE CAMERA'S OWN MACHINERY ────────────────────────────────────────────
+   *
+   * All of it is in BASE screen px (the projection before the zoom), because
+   * that is the one space where the deadzone, the clamp and the cut threshold
+   * are all the same kind of number and none of them changes when Z does.
+   *
+   * The deadzone is stated in TILES and converted THROUGH THE PROJECTION rather
+   * than by multiplying by TILE, so it stays 1.5 tiles if POV_SQUASH or POV_KY
+   * ever move again: a tile is `povX0(1) - povX0(0)` wide and a row is the
+   * board's depth over its row count deep. Under camera 2 (KX = KY = 1) those
+   * are 8.00 and 6.88 base px, so the deadzone is a 24 x 20.6 px box — WIDER
+   * than it is tall, in the same ratio the ground itself is squashed. */
+  var CAM_DZ_X = CAM_DEAD_TILES * (povX0(1, ROWS) - povX0(0, ROWS));
+  var CAM_DZ_Y = CAM_DEAD_TILES * (BOARD_H / ROWS);
+
+  /** THE CLAMP. The view may not leave the board — scroll past the slab and its
+   *  rounded outer corner and its thickness lip stop reading, and the player is
+   *  looking at the bezel through a hole.
+   *
+   *  Clamped against the whole VIEW box (board + PAD), not against the board
+   *  alone, so at the extremes the slab's outer edge sits exactly where it sits
+   *  today: at the canvas edge, with its own 1 px margin. */
+  function camClamp() {
+    camX = CAM_HX >= VIEW_W / 2 ? VIEW_W / 2
+         : Math.min(Math.max(camX, CAM_HX), VIEW_W - CAM_HX);
+    camY = CAM_HY >= VIEW_H / 2 ? VIEW_H / 2
+         : Math.min(Math.max(camY, CAM_HY), VIEW_H - CAM_HY);
+  }
+
+  /** Where the camera wants to be: the player's own position, projected by the
+   *  UNZOOMED camera. `povPoint`'s y is the entity's centre depth, so this is
+   *  the middle of the tile he is standing in, not his feet. */
+  function camTarget(s) {
+    var p = s && s.player;
+    if (!p) return { x: VIEW_W / 2, y: VIEW_H / 2 };
+    var u = p.y / TILE;
+    return { x: povX0(p.x / TILE, u), y: povY0(u) };
+  }
+
+  /** CUT: put the camera on its target this frame, with no interpolation. */
+  function camCut(s) {
+    var t = camTarget(s);
+    camX = t.x; camY = t.y;
+    camTX = t.x; camTY = t.y;
+    camClamp();
+    camReady = true;
+  }
+
+  /** One logic frame of follow. Returns nothing; the whole point is that the
+   *  render path reads camX/camY and never computes them.
+   *
+   *  Order is deliberate: TELEPORT first (a wrap is not a movement), then the
+   *  deadzone (does the camera care?), then the lag (how fast may it care), then
+   *  the clamp (may it go there at all). Clamping before the lag would let the
+   *  filter chase a point outside the board and stall against the edge. */
+  function camFollow(s) {
+    if (!CAM_ON) return;
+    var t = camTarget(s);
+    if (!camReady || Math.abs(t.x - camTX) > CAM_CUT_X || Math.abs(t.y - camTY) > CAM_CUT_Y) {
+      camCut(s);
+      return;
+    }
+    camTX = t.x; camTY = t.y;
+    var wantX = camX, wantY = camY;
+    if (t.x > camX + CAM_DZ_X) wantX = t.x - CAM_DZ_X;
+    else if (t.x < camX - CAM_DZ_X) wantX = t.x + CAM_DZ_X;
+    if (t.y > camY + CAM_DZ_Y) wantY = t.y - CAM_DZ_Y;
+    else if (t.y < camY - CAM_DZ_Y) wantY = t.y + CAM_DZ_Y;
+    var dx = wantX - camX, dy = wantY - camY;
+    camX += Math.abs(dx) < CAM_SNAP_PX ? dx : dx * CAM_A;
+    camY += Math.abs(dy) < CAM_SNAP_PX ? dy : dy * CAM_A;
+    camClamp();
+  }
+
+  /** Set the zoom live. THIS IS AN INSTRUMENT SEAM, in the same family as
+   *  `__setContextsForTest`: `_qa-followcam.mjs` renders the whole Z ladder in
+   *  one page load, and a probe that reloads the page per rung measures four
+   *  different boards. CAM_Z above is still the source of truth and the shipped
+   *  value — this only lets a measurement move it. */
+  function setZoom(z) {
+    CAM_Z = (typeof z === 'number' && isFinite(z) && z > 0) ? z : 1;
+    CAM_ON = CAM_Z !== 1;
+    POV_WALL_Z = CAM_ON ? POV_WALL * CAM_Z : POV_WALL;
+    CAM_HX = VIEW_W / (2 * CAM_Z);
+    CAM_HY = VIEW_H / (2 * CAM_Z);
+    camReady = false;                      // next follow CUTS onto the target
+    boardCache = null;                     // the floor is drawn through the camera
+  }
+  setZoom(CAM_Z);
+
   /* Where the status banners sit, and where the maker's mark sits. Both used to
    * be written as bare tile literals — `21 * TILE` and `14 * TILE, 15 * TILE` —
    * which silently encoded THIS board's shape into the render path. On a board
@@ -225,6 +519,35 @@
    * pixel today and stays correct when the topology moves. */
   var BANNER_ROW = M.TUNNEL_ROWS[M.TUNNEL_ROWS.length - 1];
   var MARK_COL = Math.floor(COLS / 2), MARK_ROW = Math.floor(ROWS / 2);
+
+  /* ── THE BANNER IS A READOUT, NOT A THING LYING ON THE BOARD ───────────────
+   *
+   * It was anchored to tunnel row 33 of 50, and under a follow camera that is a
+   * BREAK, not a polish item: READY fires at the spawn (row 48), BUST fires
+   * wherever the player died, and row 33 is on screen for neither. The plate
+   * carries READY / THE WARDEN / BUST / BANKED — the player's ONLY feedback for
+   * how a run ended — so "usually visible" is not a state it may have.
+   *
+   * SO IT IS PINNED TO THE CANVAS, exactly the way the debug HUD below is
+   * (`drawOverlays`: PAD, not MAZE_Y, "precisely so it cannot be mistaken for
+   * an object on the board"). Same mechanism, same reason, no new one invented.
+   *
+   * ITS VALUE IS SEEDED FROM WHERE IT HAS ALWAYS SAT — the projected mid-depth
+   * of the lower tunnel row, evaluated ONCE against the UNZOOMED projection. So
+   * at CAM_Z 1 this is bit-for-bit the number `povCY(BANNER_ROW)` returned
+   * yesterday and the plate does not move by a millionth of a pixel; from here
+   * on it is a screen y and the camera cannot take it away. That is also why it
+   * is `povY0` and not a hand-typed 232.3: change POV_SQUASH and the plate still
+   * lands where the board's own proportions put it.
+   *
+   * KNOWN AND NAMED: validate.mjs:1324-1332 asserts `banner anchor === povY(33.5)`
+   * to 1e-9, and that identity is exactly what this change breaks at any Z > 1.
+   * The premise of that assertion — that the whole board is on the canvas — is
+   * what the camera removes. It is left red rather than retargeted; retargeting
+   * a check is Tim's call (session 9 §49). The honest retarget is "the plate lies
+   * wholly inside the CANVAS and clear of the GATE", which the two assertions
+   * either side of it already make and which this change satisfies at every Z. */
+  var BANNER_Y = povY0(BANNER_ROW + 0.5);
 
   /* PLACEHOLDER PALETTE — see docs/02-palette.md (pending the swoobz.com brand
    * answer). Constraints held from §6.2: one saturated hue for the maze,
@@ -383,6 +706,11 @@
   }
 
   function resetPositions(s) {
+    /* Everything on the board TELEPORTS back to spawn, so the camera cuts with
+     * it instead of gliding across the maze after it. The distance test in
+     * camFollow would catch this on its own; saying it here means the intent
+     * survives someone changing the threshold. */
+    camReady = false;
     s.player = E.makePlayer();
     s.hunters = E.makeHunters();
     s.waveIdx = 0; s.waveFrames = 0;
@@ -411,7 +739,34 @@
   function currentMode(s) { return T.waveMode(s.waveIdx); }
 
   // ── one logic tick ───────────────────────────────────────────────────────
+  /** ONE LOGIC FRAME: the world, and then the camera that is looking at it.
+   *
+   * THE CAMERA MOVES ON THE LOGIC CLOCK, not on rAF, and it moves LAST. Three
+   * reasons, all load-bearing:
+   *
+   *   1  DETERMINISM. The smoothing is a per-frame filter; hang it off rAF and
+   *      its time constant becomes a function of the player's refresh rate, so a
+   *      120 Hz phone gets a different camera from a 60 Hz one. On the fixed
+   *      timestep it is the same camera everywhere and a probe can replay it.
+   *   2  AFTER, not before, so the camera answers where the player IS this
+   *      frame rather than where he was last one. Before-the-body would put a
+   *      permanent one-frame lag into every measurement, and it would land the
+   *      tunnel-wrap CUT on the frame after the wrap — which is a real bug, not
+   *      just an awkward number: for one frame the view is still on the far side
+   *      of the board with nothing in it.
+   *   3  OUTSIDE the early returns, so `freeze`, `ready`, `dying` and `settled`
+   *      still advance it. Those are exactly the frames where the camera most
+   *      needs to be allowed to come to REST on whatever it was chasing.
+   *
+   * It reads the state and writes only camX/camY. Nothing about an outcome, a
+   * wager or a multiplier is in scope here and nothing may be: the camera is
+   * presentation, and RG-C5 is structural (see THE SPIN). */
   function tick(s) {
+    stepLogic(s);
+    camFollow(s);
+  }
+
+  function stepLogic(s) {
     s.frame++;
 
     if (s.freezeFrames > 0) { s.freezeFrames--; return; }   // fragile-hunter eat freeze
@@ -1146,12 +1501,85 @@
     return ((col + row) & 1) ? 2 : 4;                // NEUTRAL / TILT
   }
   /* blit one atlas cell centred on (cx, cy) at h logical px tall. */
+  /* ── THE INTEGER SNAP ──────────────────────────────────────────────────────
+   * ENTIRELY SEPARATE FROM THE CAMERA. It shares no constant with CAM_Z, it is
+   * off by its own switch, and it fixes a different defect. Do not entangle them.
+   *
+   * WHAT IT FIXES, AND WHAT THE RECORD GOT WRONG. HANDOFF's ranked item 2 says
+   * "a 24px sprite draws at ~13px and the pixel art turns to mush". Measured off
+   * this very drawImage call with `getTransform()` read at the instant of the
+   * call (`_qa-followcam.mjs`, real device emulation):
+   *
+   *     Pixel 7      412x915 DPR 2.625   66.93 device px   =  2.7888x the atlas
+   *     iPhone 14Pro 393x852 DPR 3       72.79 device px   =  3.0328x
+   *
+   * The cast is UPSCALED ~3x on a phone. `13` is the LOGICAL argument below, and
+   * it stopped being a screen size the day the 224x288 backbuffer came out —
+   * `setTransform(dscale)` multiplies it by 5.1 to 5.6. NOTHING IS BEING
+   * DOWNSAMPLED. And zooming in RAISES dscale, so a follow camera makes the
+   * upscale LARGER, not sharper: the camera cannot fix this and never could.
+   *
+   * The defect is that the upscale is NON-INTEGER. `imageSmoothingEnabled=false`
+   * is honoured, so each source pixel gets a run of floor(s) or ceil(s)
+   * destination pixels: at 2.7888x a single source column lands 2 px wide in one
+   * place and 3 px in another, in the same row. Sharp, but LUMPY — some of the
+   * artist's pixels are 50% fatter than their neighbours, and which ones changes
+   * with sub-pixel position. That is what reads as "wrong".
+   *
+   * THE FIX IS TO PICK THE DESTINATION SIZE SO THE RATIO IS A WHOLE NUMBER. The
+   * scale is read LIVE off the context rather than recomputed from dscale x povS,
+   * because the transform in force is the ground truth and a re-derivation can
+   * drift from it (it is a different number inside `standOn`'s ctx.scale, and a
+   * different one again under the camera). Only the SCALE has to be integral —
+   * the origin does not: a half-open destination interval of length N contains
+   * exactly N pixel centres wherever it starts, so a fractional origin shifts the
+   * sprite by under a pixel and leaves every run exactly N wide.
+   *
+   * IT SHIPS OFF, AND HERE IS THE MEASURED REASON. On a phone it is a strict win
+   * — Pixel 7 66.93 -> 72 (+7.6%), iPhone 72.79 -> 72 (-1.1%), both exactly 3x.
+   * At DPR 1 IT IS A BAD TRADE: a desktop board maxes at 524 CSS px, so dscale
+   * tops out at 2.594 and 13 x 2.594 / 24 = 1.405 — almost exactly halfway
+   * between 1x and 2x, the worst place on the number line. Nearest-integer picks
+   * 1x, which pins the cast at 24 device px where today it reaches 33.7: a 29%
+   * SHRINK on the surface with the most room. Rounding the other way is worse
+   * (+42%). There is no snap that is right at 1.405; the honest fixes are to
+   * change `h` itself, or to accept 24px on desktop, and both are art calls.
+   * `_qa-followcam.mjs` prints the whole boundary table and the comparison
+   * renders are in output/followcam/ — flip this to true after looking. */
+  var CAST_SNAP = false;
+
+  /** The live device-px-per-logical-px in force on `x`, or 0 if it cannot be
+   *  read. Guarded because the node gate and several probes drive the render
+   *  path through a stub context that has no getTransform; those never reach
+   *  here anyway (castBlit returns false with no `Image`), but a renderer that
+   *  throws inside a QA harness is worse than one that skips an optimisation. */
+  function ctxScaleY(x) {
+    if (!x || typeof x.getTransform !== 'function') return 0;
+    var t = x.getTransform();
+    return (t && isFinite(t.d) && t.d > 0) ? t.d : 0;
+  }
+
+  /** `h` adjusted so that h x (device scale) is a whole multiple of CAST_CELL —
+   *  i.e. every source pixel gets the same number of screen pixels. Nearest
+   *  multiple, never below 1x, and an exact passthrough when it cannot tell. */
+  function castSnapH(x, h) {
+    var d = ctxScaleY(x);
+    if (!d) return h;
+    var n = Math.round(h * d / CAST_CELL);
+    if (n < 1) n = 1;
+    return n * CAST_CELL / d;
+  }
+
   function castBlit(rowIdx, pose, cx, cy, h) {
     if (!castImg || !castImg.complete || !castImg.naturalWidth || pose < 0) return false;
+    var dh = CAST_SNAP ? castSnapH(ctx, h) : h;
     var sm = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = false;               // pixel art: never resample soft
+    /* FEET STAY ON THE GROUND when the size changes: the anchor is (cx, cy) with
+     * the sprite hanging above it, which is the same anchor the unsnapped path
+     * uses, so the snap moves the sprite's TOP and never the tile it stands on. */
     ctx.drawImage(castImg, pose * CAST_CELL, rowIdx * CAST_CELL, CAST_CELL, CAST_CELL,
-                  cx - h / 2, cy - h, h, h);
+                  cx - dh / 2, cy - dh, dh, dh);
     ctx.imageSmoothingEnabled = sm;
     return true;
   }
@@ -1259,6 +1687,13 @@
 
   function render(s) {
     S_CAST = s;
+    /* THE FIRST FRAME HAS TO BE FRAMED. `tick` owns the camera, but a probe is
+     * entitled to call render() against a state that has never been ticked (a
+     * dozen `_qa-*` scripts do exactly that), and a camera still sitting at the
+     * view centre would frame the middle of the board instead of the player. So
+     * the first render CUTS onto the target — the same cut a teleport gets, for
+     * the same reason: there is nothing to interpolate from. */
+    if (CAM_ON && !camReady) camCut(s);
     var cw = canvas.width, ch = canvas.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
@@ -1372,7 +1807,7 @@
       top = Infinity;
       for (r = ROWS - 1; r >= 0; r--) {
         t[r * COLS + c] = top;                       // rows SOUTH of r only
-        if (wallAt(grid, c, r)) top = povY(r) - POV_WALL;
+        if (wallAt(grid, c, r)) top = povY(r) - POV_WALL_Z;
       }
     }
     grid._occTop = t;
@@ -1496,9 +1931,27 @@
    *  board. The top of the screen is the FAR edge under this camera, and a
    *  far-brighter ramp fights the convergence it is drawn over — near things
    *  read as receding. Bright at the near edge, 1.10 down to 0.90 at the far
-   *  one: the same 20% spread, inverted. */
+   *  one: the same 20% spread, inverted.
+   *
+   *  IT STAYS ANCHORED TO THE BOARD UNDER THE FOLLOW CAMERA, AND THAT IS A
+   *  DECISION, NOT AN OVERSIGHT. The endpoints are `povY(0)` and `povY(ROWS)` —
+   *  the board's own far and near edges — so a cropped view sees a SLICE of the
+   *  ramp rather than all of it: at CAM_Z 1.62 the window holds 31.0 of 50 rows,
+   *  so the authored 20% spread reads as 12.4% on screen. Re-anchoring the two
+   *  stops to the CANVAS would restore the full contrast in two lines, and it
+   *  was NOT done, because it would make the light belong to the CAMERA — walk
+   *  north and every block brightens as it slides down the screen. That is
+   *  exactly what "THE LIGHT IS THE BOARD'S" exists to forbid (validate.mjs
+   *  gates it on the player's own ramp), and a world whose lighting swims when
+   *  you walk is a worse defect than a ramp showing less of its range.
+   *
+   *  If the compression turns out to matter by eye, the honest fix is to WIDEN
+   *  the two stops in proportion to the visible fraction — still board-anchored,
+   *  same contrast on screen. That is an art call with a colour-law cost (0.90
+   *  and 1.10 stretched to 0.84/1.16 clips the red channel of the lava #f4671b),
+   *  so it is Tim's, not this function's. */
   function wallGradient(x, body) {
-    var g = x.createLinearGradient(0, povY(0) - POV_WALL, 0, povY(ROWS));
+    var g = x.createLinearGradient(0, povY(0) - POV_WALL_Z, 0, povY(ROWS));
     g.addColorStop(0, shade(body, 0.90));
     g.addColorStop(1, shade(body, 1.10));
     return g;
@@ -1525,7 +1978,7 @@
   function drawWallRow(s, x, grid, row, grad, flash) {
     var mass = flash ? PAL.wall : PAL.wallMass;
     var rim = flash ? PAL.text : PAL.wallLit;
-    var c, yB = povY(row + 1), yT = yB - POV_WALL, any = false;
+    var c, yB = povY(row + 1), yT = yB - POV_WALL_Z, any = false;
 
     /* 2a — the thickness, seen edge-on. Both of its vertical edges are at the
      *      same depth, so the face is a plain quad: converged in x, constant
@@ -1554,7 +2007,7 @@
        *      board px is ~2 px of screen at this squash. It cannot climb ABOVE
        *      its caster, which is the property that made a deep shadow safe in a
        *      one-tile corridor and is now free — the face is in the way. */
-      var climb = POV_WALL * 0.34;
+      var climb = POV_WALL_Z * 0.34;
       var reach = povY(Math.min(ROWS, row + 1 + CAST_DY / TILE)) - yB;
       var g = x.createLinearGradient(0, yB - climb, 0, yB + reach);
       g.addColorStop(0, fade(PAL.pit, 0));
@@ -1574,7 +2027,7 @@
     x.beginPath();
     for (c = 0; c < COLS; c++) {
       if (!M.isWall(grid, c, row)) continue;
-      povCell(x, c, row, -POV_WALL, 0.05);
+      povCell(x, c, row, -POV_WALL_Z, 0.05);
     }
     x.fillStyle = grad;
     x.fill();
@@ -1592,8 +2045,8 @@
       var up = wallAt(grid, c, row - 1), lf = wallAt(grid, c - 1, row);
       if (!up) {
         lit = true;
-        x.moveTo(povX(c, row), povY(row) - POV_WALL + inset);
-        x.lineTo(povX(c + 1, row), povY(row) - POV_WALL + inset);
+        x.moveTo(povX(c, row), povY(row) - POV_WALL_Z + inset);
+        x.lineTo(povX(c + 1, row), povY(row) - POV_WALL_Z + inset);
       }
       if (!lf) {
         lit = true;
@@ -1606,8 +2059,8 @@
          * its near/far span ratio and its yaw reading. Inset, the cap tops out at
          * 0.70 px, inside the canvas, and the segments still join between
          * vertically adjacent tiles because both ends move by the same amount. */
-        x.moveTo(povX(c, row) + inset, povY(row) - POV_WALL + inset);
-        x.lineTo(povX(c, row + 1) + inset, povY(row + 1) - POV_WALL + inset);
+        x.moveTo(povX(c, row) + inset, povY(row) - POV_WALL_Z + inset);
+        x.lineTo(povX(c, row + 1) + inset, povY(row + 1) - POV_WALL_Z + inset);
       }
     }
     if (lit) {
@@ -1676,6 +2129,19 @@
 
   function drawFloor(s) {
     var w = canvas.width, h = canvas.height;
+    /* A MOVING CAMERA HAS NO CACHEABLE FLOOR. The cache exists because the slab
+     * and its checker depend on nothing that changes; under the follow camera
+     * they depend on camX/camY, which change on most frames of a walk. Keying
+     * the cache on the camera would buy a blit on the frames the deadzone
+     * absorbs and cost a FULL-CANVAS drawImage on top of the repaint on every
+     * other one — worse, on the frames that are already the busiest. So the
+     * cache is simply not used while the camera is live, and the direct path
+     * (the one the headless gate has always taken) is used instead.
+     *
+     * It is still deterministic, so a settled board is still byte-identical
+     * frame to frame (PROTECT #6): paintFloor is a pure function of the camera,
+     * and the camera snaps to rest rather than approaching it. */
+    if (CAM_ON) { paintFloor(ctx); return; }
     if (boardCache && boardCache.w === w && boardCache.h === h) {
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1932,7 +2398,7 @@
    * 5px it is already at the floor of legibility, and the row scale spans only
    * 0.76-1.00 across the whole board. */
   function paintWatermark(x) {
-    var cx = povX(MARK_COL, MARK_ROW + 0.5), cy = povCY(MARK_ROW) - POV_WALL;
+    var cx = povX(MARK_COL, MARK_ROW + 0.5), cy = povCY(MARK_ROW) - POV_WALL_Z;
     x.save();
     x.font = '5px "Geist Mono", ui-monospace, monospace';
     x.textAlign = 'center';
@@ -2000,7 +2466,7 @@
     var foot = povY(row + 1);
     var xl = povX(M.GATE.col, row + 1), xr = povX(M.GATE.col + 1, row + 1);
     var cx = (xl + xr) / 2, half = (xr - xl) * 0.40;
-    var springs = foot - POV_WALL * 0.55;
+    var springs = foot - POV_WALL_Z * 0.55;
 
     /* The mouth, so the arch reads as a way THROUGH rather than a hoop laid on
      * the floor: the corridor behind it goes dark. */
@@ -2929,7 +3395,10 @@
    *  The plate itself keeps its FLAT 92 px width and 10 px line spacing. It is
    *  a legibility surface, not a thing lying on the ground — converging it would
    *  make the type on it smaller at the back of the board for no reason. */
-  function bannerY() { return povCY(BANNER_ROW); }
+  /* SCREEN-ANCHORED — see BANNER_Y. This used to be `povCY(BANNER_ROW)` and
+   * returns the identical number at CAM_Z 1; the difference is that it no longer
+   * moves when the camera does. */
+  function bannerY() { return BANNER_Y; }
   function banner(lines, colour) {
     var y = bannerY();
     var w = 92, h = lines.length * 10 + 6;
@@ -3167,8 +3636,39 @@
        *            stone reaches its BOTTOM edge, not its centre, and a gate that
        *            tests the centre silently under-counts. It agreed at a 0.50
        *            wall and disagreed by 8 coins at 1.15. */
-      povS: povS, povX: povX, povY: povY, point: povPoint, WALL: POV_WALL,
+      /** WALL IS A GETTER, and that is not decoration. It is the wall's screen
+       *  extrusion, so it scales with CAM_Z like every other screen distance —
+       *  and validate.mjs's never-occlude cross-check compares `povY(q) - WALL`
+       *  against a projected coin centre. Export the UNZOOMED 0.8 and the two
+       *  sides of that comparison stop being in the same space, which is an
+       *  instrument that is wrong while reporting a PASS. A plain property would
+       *  also be frozen at whatever the zoom was when this literal was built. */
+      get WALL() { return POV_WALL_Z; },
+      povS: povS, povX: povX, povY: povY, point: povPoint,
       COIN_R: COIN_R,
+      /** THE FOLLOW CAMERA, as data + one seam.
+       *
+       *  `zoom()` reads CAM_Z, `zoom(z)` sets it — an INSTRUMENT SEAM in the
+       *  same family as `__setContextsForTest`, so `_qa-followcam.mjs` can
+       *  measure the whole Z ladder in one page load instead of measuring four
+       *  different boards across four reloads. CAM_Z in the source is still the
+       *  shipped value.
+       *
+       *  `at()` is the camera's own position in BASE screen px, read live. A
+       *  probe that re-derived it from the player's position would be measuring
+       *  its own model of the filter rather than the filter — which is the
+       *  failure mode `_qa-pacaudit.mjs`'s header is about.
+       *
+       *  `HALF` is how much board the view holds, in base px, so an instrument
+       *  can ask "is this tile on screen" without re-inventing the clamp. */
+      CAM: {
+        zoom: function (z) { if (z !== undefined) setZoom(z); return CAM_Z; },
+        at: function () { return { x: camX, y: camY, ready: camReady }; },
+        get HALF() { return { x: CAM_HX, y: CAM_HY }; },
+        DEAD_TILES: CAM_DEAD_TILES, TAU_F: CAM_TAU_F, A: CAM_A,
+        get DEAD() { return { x: CAM_DZ_X, y: CAM_DZ_Y }; },
+        CUT: { x: CAM_CUT_X, y: CAM_CUT_Y }, SNAP_PX: CAM_SNAP_PX,
+      },
       cell: function (col, row) {
         return {
           x0: povX(col, row + 1), x1: povX(col + 1, row + 1),
@@ -3216,6 +3716,17 @@
        *  the real constant is what stops that assertion from being a hardcoded
        *  1.06 that keeps passing after someone sets the guard to 0. */
       PX_BLEED: PX_BLEED,
+      /** THE INTEGER SNAP, as a seam. `snap()` reads it, `snap(bool)` sets it —
+       *  the same instrument seam `VIEW.CAM.zoom` is, and for the same reason:
+       *  `_qa-followcam.mjs` shoots SNAPPED and UNSNAPPED versions of the SAME
+       *  frame, and a probe that reloads the page between them is comparing two
+       *  boards rather than two blits. CAST_SNAP in the source is still the
+       *  shipped value. */
+      snap: function (on) { if (on !== undefined) CAST_SNAP = !!on; return CAST_SNAP; },
+      /** The logical draw height of one cast cell — 13. Exported so an
+       *  instrument can compute where the 1x/2x/3x snap boundaries fall without
+       *  hardcoding the literal it is trying to gate. */
+      DRAW_H: 13,
     },
     /** THE DEATH TIMELINE, as data — one source of truth for the gate and for
      *  every `_qa-*` probe. Six scripts used to recompute the dying window as
