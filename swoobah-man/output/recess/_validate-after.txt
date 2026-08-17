@@ -1,0 +1,90 @@
+
+Swoobah Man — validation gate
+
+tables.js
+  PASS  loads — FPS 60.60606
+  PASS  60.606 Hz frame time is 16.5 ms — 16.500 ms
+  PASS  §7.3 second→frame conversions (7s=424, 20s=1212, 5s=303) — 424 / 1212 / 303
+  PASS  §7.2 speed table — layer 1 player is FASTER than hunters — 80% vs 75%
+  PASS  §7.2 speed table — layer 21+ hunters are PERMANENTLY faster — 95% vs 90% — only cornering saves you
+  PASS  §7.2 tunnel slows hunters, never the player — all 21 layers
+  PASS  §7.2 layer 17/19/20/21 have no Fragile state — power orb reverses but no longer frightens
+
+maze.js
+  PASS  loads + self-validates (dimensions, connectivity, dead ends, spawns) — 526 open tiles · 509 collectibles · 2 tunnels
+  PASS  the LAYOUT is still exactly what the generator produces — 50 rows byte-identical to makePac(25, 50) at the default seed
+  PASS  §5.6 at least 2 tunnels — rows 18 + 33
+  PASS  §2 topology differs from the protected layout — 5 hunters, no ghost house, 2 tunnels
+  PASS  tunnel wrap is symmetric — ok
+  PASS  THE TUNNEL MOUTH: js/maze.js and gen-pac.mjs still agree on one constant — MOUTH 4 on both sides — js/maze.js isTunnel() and gen-pac.mjs makePac() agree, and on rows 18 + 33 every tile that runs slow is bare and every tile that carries a collectible runs at full speed (0 offenders)
+  PASS  §7.2 every elroy threshold still fires at its canonical FRACTION of the board — 42 thresholds over 21 layers, every one at its reference fraction of the 509 collectibles maze.js reports — layer 1 switches to permanent chase with 6.483% of the board left (33 orbs), the same fraction as 20/308 = 6.494%
+
+entities.js — §7.1 hunter AI
+  PASS  loads — ok
+  PASS  §7.1 tie-break order is UP > LEFT > DOWN > RIGHT — up > left > down > right
+  PASS  §7.1 offsetAhead keeps the UP+LEFT overflow quirk — UP overflows into -x, as the hardware did
+  PASS  §7.1 CHASER targets the player tile exactly — (7,20)
+  PASS  §7.1 AMBUSHER targets 4 tiles ahead — (11,20)
+  PASS  §7.1 FLANKER reflects the chaser through a 2-ahead pivot — (20,10)
+  PASS  §7.1 ERRATIC flips at distance 9, and the 9 is PINNED — chases from dist2 81 (9.00 tiles), scatters up to 80 — swept 169 offsets
+  PASS  §7.1 targets are NOT clamped to the maze — all 5 patrol targets sit outside the 25x50 grid, as intended
+  PASS  §7.1 hunters never reverse voluntarily — picked "up" rather than turning around
+  PASS  §7.2 THE MIRROR: a wall stop can be turned out of, in ALL FOUR headings — 1840 wall stops x legal turns, all 4 headings — every one moves, commits its heading, and lands centred
+  PASS  §7.1 no-up tiles block UP in stalk, allow it while fragile — (8,8)
+
+math.js + round.js — money layer
+  PASS  math.js loads + self-checks the whole ladder — 4 profiles · ship ladder 856 rungs to 5000x
+  PASS  RTP identity holds at every rung of the ship profile — 857 rungs, all exactly 96.000000% (full proof: node rtp.mjs)
+  PASS  round.js loads — ok
+
+coinsheet.js — the coin, as a sprite sheet
+  PASS  loads, and its MANIFEST matches the PNG it carries — 10 cells of 48px · live 29 KB · dead 24 KB · data URI (a linked PNG would taint the canvas)
+
+game.js — headless engine smoke (real loop, no canvas)
+  PASS  loads without a DOM (chassis absent → no-op UI) — ok
+  PASS  5500 ticks of random input against live hunters, nothing thrown — 5500 ticks · 0 deaths · 114 orbs
+  PASS  no entity ever occupies a wall tile — player + 5 hunters clean across both runs
+  PASS  hunters leave their dens — all 5 released
+  PASS  player never STALLS (no permanent stick) — longest motionless run — chaos 96f · solo 57f (limit 130f) · speed 0.77/0.97 px/frame
+  PASS  player never STALLS — across MANY seeds, and for a bot that presses like a human — random input max 73f / 130f over 30 seeds · presses only OPEN directions max 3f / 30f over 30 seeds
+  PASS  dots convert to rungs while a run is live — 114 dots eaten across the chaos run
+  PASS  §7.2 cornering fires during normal play — 202 cornering pixels in 4000 frames
+  PASS  §7.1 wave scheduler advances patrol→stalk — reached wave phase 5 (stalk)
+  PASS  score stays a non-negative integer — 1420 / 1240
+  PASS  §5.6 every orb is physically reachable — autopilot clears the maze — all 509 collected in 5391 frames (~89 s)
+
+render path — headless canvas stub
+  FAIL  render() completes and paints, idle + live + bust — 509 of 509 coins never reached the screen — nothing was drawn at their projected centres: (1,1) (2,1) (3,1) (4,1) (5,1) (6,1) (7,1) (8,1) …and 501 more — the NEVER-OCCLUDE rule is not holding
+  FAIL  THE SPIN: one board-wide cell off the frame counter, and off nothing else (RG-C5) — frame 0 painted the coins from 0 different sheet cells () — the board must spin as ONE object, not 509
+  PASS  render() applies the DEVICE transform, so a DPR-3 phone gets a DPR-3 board — 1188px backing store → setTransform(5.8812) · tile = 47.05 device px
+  PASS  the STATUS BANNER belongs to the SCREEN, not the board — swept over the whole Z ladder — plate y 231.7..257.7 — BIT-IDENTICAL across 2104 camera states (4 zooms x 526 open tiles), inside 0..355.2 at every one, anchored at CAM_Z 1 on tunnel row 33 (flat would be 269.0), nearest the GATE ever comes is 177.7px clear
+  FAIL  every layer of the premium board actually paints its own ink — never painted: coin highlight (fallback) · coin shade (fallback)
+  PASS  death sequence paints all five beats (reveal / run / seize / winding / rest) — dot 4 · 195f window (46f run @ 5px/f = 230px, tightest ray 234.7px at tile 10,24 of 526 open) · the DRAWN bolt is on canvas for >= 93.6% of the run from every tile (worst 8,12; the SPAWN point itself is on canvas from only 10.1% of them, and is exact at CAM_Z 1) · living 133 · run +4 fills · seize 134 · wound 98 · rest 2 rects/frame · seize == body == 132 cells
+  PASS  §5.9 what PURSUER_REACH MEANS on this board — swept over every open tile — reach 230px (46f @ 5px/f) = 98.01% of the tightest of 526 rays (234.67px at tile 10,24), 70.37% of the mean ray, 57.50% of the board's 400px height and 51.43% of its 447px diagonal
+
+render path — CAST C (the pixel cast)
+  PASS  CAST C is ON the board: a frame is the board + the player + all five hunters, exactly — 533 cells = 1 board + 132 player + 400 hunters (78/69/100/85/68), and every one of them authored
+  PASS  every hunter paints its OWN grid, and MIRRORS to face left — chaser 78 · ambusher 69 · flanker 100 · erratic 85 · stalker 68 cells, each == its own grid, and each visibly mirrored
+  PASS  EATEN paints that hunter's own visor, in its own body value, and nothing else — chaser 4/ambusher 4/flanker 6/erratic 8/stalker 8 visor cells, each its own, each in its own body value, none with a shadow
+  PASS  FRAGILE stays translucent + shrunk, with its warning ring — warning alpha 0.5 · 0.72x · ring +1 arc/+1 stroke | post-warning alpha 0.5 · 0.72x · ring +1 arc/+1 stroke
+  FAIL  PROTECT #6: a settled board is byte-identical on every frame — nothing chews at rest — the settled board emitted no blits at all — the coins are not on it, so their stillness is not being proved either
+  PASS  the VALUE RAMP: five hunters separable on luminance alone — chaser 0.86 > ambusher 0.71 > flanker 0.54 > erratic 0.43 > stalker 0.31 · min step 0.112 · worst floor contrast 5.18:1
+  PASS  the SEAM GUARD is on: every cast cell is one size, and that size is its ROW's — PX_BLEED 0.06 · povSCast = povS x 1.15625, unit at anchor row 25, ONE definition in the renderer (this line calls it) — player r48 1.967 · chaser r40 1.874 · ambusher r8 1.577 · flanker r21 1.685 · erratic r30 1.770 · stalker r18 1.659 logical px, each one cell of (1 + 0.06) x its own row's povSCast
+  PASS  THE LIGHT IS THE BOARD'S: the player's ramp does not turn with his heading — 4 headings · 132 body cells world-anchored to PLAYER_BODY_ART, only the 3x4 slot turns
+  PASS  COAL NEVER TOUCHES AIR: no hunter's visor sits on a silhouette edge — all 30 coal cells across the five hunters are enclosed by body
+
+chassis — styles.css / ui.js couplings
+  PASS  §5.6 stage rail: --stage-pad-x in styles.css == STAGE_PAD in game.js — 16px desktop rail, measured at runtime for the mobile override
+  PASS  mote flight: .mote transition in styles.css == MOTE_FLY_MS in ui.js — 520ms, both sides
+  PASS  landing flash: rungLand in styles.css == LAND_FLASH_MS in ui.js — 260ms, both sides
+  PASS  NO IDLE LOOP: not one infinite animation in the whole chassis — no `infinite` anywhere in styles.css
+
+ui.js — the rung ladder
+  PASS  loads headless (pure model, no DOM at load) — 5 rows — 2 ahead, 1 holding, 2 passed
+  PASS  RG-C5 STRUCTURAL: rung 1 and rung 400 emit the same rows, different numerals — roles ahead/next/now/past/past identical · 1.01x vs 53.52x
+  PASS  the ladder never changes shape: idle, live, cap and bust are all the same rows — ahead|next|now|past|past
+  PASS  nothing is printed ahead of a finished run (no manufactured near-miss) — settled and capped ladders both print an empty run-up
+  PASS  the money column reads the ladder, not a literal — all 4 volatility profiles agree with SwoobahMath
+
+4 FAILURE(S)
+

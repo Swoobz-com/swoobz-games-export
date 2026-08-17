@@ -1,0 +1,28 @@
+
+  XRAY — the never-occlude rule, measured in PIXELS
+  ────────────────────────────────────────────────────────────────────────
+  render 1212 x 2131 device px (6x logical) · wall 14.904 px (1.86 tile) · board 25 x 50
+  CAM_Z 1 — the whole board on canvas (shipped is 1.62; never-occlude is a property of the projection, not of the crop). Cast removed from both renders.
+  509 coins — 175 with stone in front, 334 in open air
+  143 east-west corridor tiles have stone directly south
+
+  PASS   EVERY coin behind stone reaches the screen
+           175 occluded coins, all drawn · weakest 123 px moved
+  PASS   every coin in OPEN AIR reaches the screen (the sampler works)
+           334 open-air coins, all drawn · weakest 155 px moved
+  FAIL   the DEAD coin is still legible against the floor it sits on
+           open-air dead-vs-floor 2.54:1 (floor 3:1, margin -0.46) · far-field p10 2.41:1 · x-rayed 2.38:1 REPORTED not gated (dimmed to 0.62 by design) · THE SAME COINS THROUGH THE OLD MOVING MASK: 2.54:1 open-air, 2.38:1 x-rayed — so this red is the FLOOR, not the mask change
+  PASS   the LOCK SIGNAL is a COLOUR CHANGE the x-rayed coins actually make (CIEDE2000)
+           x-rayed live-vs-locked dE00 18.92 (floor 8.0) · open-air control 30.39 · relative 0.62 (floor 0.52) · 14 of 175 (8%, ceiling 25%) under the floor · 100% of the median x-rayed coin's ink moves >=2.3 dE00 (floor 80%, open-air 100%) · its own spin moves that ink 8.73 dE00 over 10 cells — the lock is 2.2x that (floor 2x, PINNED footprint — the old self-masked yardstick is retired)
+  PASS   CONTROL: the PINNED pixel set sees a half-blind coin, and the old moving mask does not
+           synthetic coin whose right half does not respond to the lock · PINNED 100% -> 50% (drop 50 pts, floor 20) · old MOVING mask 100% -> 100% (drop 0 pts, ceiling 5 — it is blind by construction)
+  PASS   the coin layer DARKENS nothing outside a coin and its own socket (the connector wire)
+           1637 of 765002 device px of coin ink darken something outside the coin+seat mask — 0.21% (ceiling 4.0%) · the coal glow adds 593078 px of LIGHT (77.5%, radius 3.1 coin radii, reported not gated) · MUST-FAIL CONTROL: a synthetic stroke between consecutive same-row x-rayed coins scores 9763 px on this term
+  PASS   CONTROL: empty floor shows NO coin (the differential is caused by coins)
+           17 coinless open tiles sampled · 0 showed movement
+  PASS   the PLAYER keeps >=60% of itself in an east-west corridor with stone directly south
+           4/5 depths measurable · (2,1) 100% [435/435px vs col 1]  (14,13) 100% [441/441px vs col 1]  (18,26) 100% [435/435px vs col 1]  (11,40) 100% [441/441px vs col 1]  (21,48) n/a [441/nullpx vs col null]
+  PASS   every HUNTER keeps >=60% of itself in the same corridor
+           4/5 depths measurable · (2,1) 112% [441/393px vs col 1]  (14,13) 113% [441/390px vs col 1]  (18,26) 85% [375/439px vs col 1]  (11,40) 100% [441/441px vs col 1]  (21,48) n/a [441/nullpx vs col null]
+
+  1 FAILED

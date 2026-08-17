@@ -32,6 +32,7 @@ import { readFile } from 'node:fs/promises';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -48,11 +49,46 @@ const CSS_W = 377, DPR = 2.625, DEV_W = Math.round(CSS_W * DPR);
  * clear of both clamps, on a tile the layout says is open. */
 const SPOT = { col: 12, row: 25 };
 
-/* HEAD's js/game.js, straight out of git — the thing "byte-identical" is
- * measured AGAINST. Reading the working tree would compare the build with
- * itself. */
-const HEAD_GAME = execFileSync('git', ['show', 'HEAD:swoobah-man/js/game.js'],
+/* ── THE FLAT BOARD, PINNED — AND WHY IT IS NOT `HEAD` ──────────────────────
+ *
+ * This was `git show HEAD:...`, and it SELF-INVALIDATED the moment the work it
+ * was written to check got committed. `068984f` put the lava tiles into HEAD, so
+ * from that commit onward the "flat board" this compares against was itself the
+ * textured board, and "TEX_ON=false is byte-identical to the flat board" became
+ * a statement about two copies of the same build. Tim, 17 Aug: "a check whose
+ * reference moves when you commit can only ever be true before it matters."
+ *
+ * So it is pinned to an explicit commit-ish — `9a37176`, the last commit at
+ * which `js/game.js` contained no `TEX_ON` and `js/lavatiles.js` did not exist,
+ * which is what makes it the flat board rather than a date someone liked.
+ *
+ * AND THE COMMIT-ISH IS ITSELF PINNED, by the sha256 of the FILE. A commit-ish
+ * is not immutable in practice: a rebase, a filter or a force-push can move what
+ * `9a37176` resolves to, and then this check would quietly be measuring against
+ * something else with no error anywhere. The content hash cannot be moved by any
+ * git operation. If the two ever disagree this file REFUSES TO RUN rather than
+ * reporting a number it cannot stand behind. */
+const FLAT_REF = '9a37176';
+const FLAT_SHA256 = '6b5d0d03869c904c98764c7fd74641e225aff23c32c5d3b6bd4335035acc4c9a';
+const HEAD_GAME = execFileSync('git', ['show', `${FLAT_REF}:swoobah-man/js/game.js`],
   { cwd: join(ROOT, '..'), maxBuffer: 64 * 1024 * 1024 });
+{
+  const got = createHash('sha256').update(HEAD_GAME).digest('hex');
+  if (got !== FLAT_SHA256) {
+    console.error(`\n  REFERENCE MOVED — ${FLAT_REF}:swoobah-man/js/game.js is sha256 ${got},\n` +
+                  `  not the pinned ${FLAT_SHA256}.\n` +
+                  '  The flat-board reference this whole file measures against is not the file it was\n' +
+                  '  calibrated on. Re-pin deliberately or fix the history; do NOT edit the hash to\n' +
+                  '  make this run.\n');
+    process.exit(2);
+  }
+  if (/TEX_ON/.test(HEAD_GAME.toString('utf8'))) {
+    console.error(`\n  REFERENCE IS NOT FLAT — ${FLAT_REF}:swoobah-man/js/game.js mentions TEX_ON, so it\n` +
+                  '  already carries the textured path. There is nothing for the OFF switch to be\n' +
+                  '  byte-identical TO.\n');
+    process.exit(2);
+  }
+}
 const INDEX = await readFile(join(ROOT, 'index.html'), 'utf8');
 /* The same page in every respect but the build: HEAD's renderer, and no tiles
  * for it to find. */
@@ -665,7 +701,7 @@ console.log(`  frame      ${O.off.w}x${O.off.h} device px (Pixel 7: ${CSS_W} CSS
 
 chk(O.off.live === HEADR.live && HEADR.hasTexSeam === false,
   'THE OFF SWITCH IS BYTE-IDENTICAL TO HEAD — not "looks the same", the same bytes',
-  `HEAD (git show HEAD:js/game.js, served as its own page) ${HEADR.live} · ` +
+  `the FLAT board (git show 9a37176:js/game.js, pinned by sha256, served as its own page) ${HEADR.live} · ` +
   `wired build with TEX off ${O.off.live} · ${O.off.w}x${O.off.h} = ${(O.off.w * O.off.h).toLocaleString()} pixels, ` +
   `two independent 32-bit hashes over every byte · the HEAD page has no VIEW.TEX seam (${HEADR.hasTexSeam})`);
 

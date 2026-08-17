@@ -1,0 +1,312 @@
+
+  FOLLOWCAM — CAM_Z ships at 1.62, motion measured at Z 1.62 · 393x852 phone at DPR 3
+  ------------------------------------------------------------------------------
+
+  panel   canvas 377.0 x 663.0 CSS  =  1131 x 1989 device
+          5.5990 device px / logical px · 1.8663 CSS px / logical px
+  atlas   144x144 sheet · 24px cells · the FIGURE in cell 0 fills 14 x 18 of one
+
+  FAIL   CAM_Z 1 IS STILL THE OFF SWITCH — even though 1.62 now ships, and the ON state is measurably ON
+           PREMISE GONE — povS flat false, povY linear true: the closed form this check compares against is no longer the camera
+  PASS   THE CAST reaches 1.0x native — one atlas pixel gets at least one CSS pixel
+           6 atlas blits in the frame · cell 120.0 device px = 40.00 CSS px against a 24px cell = 1.667x CSS, 5.000x device · the FIGURE stands 30.0 CSS px (18.0 at Z 1)
+  PASS   THE WINDOW crops far enough that a column is at least one atlas cell wide
+           15.59 columns x 31.72 rows on screen, board is 25 x 50 · a column is 24.19 CSS px · ceiling is panel/cell = 377/24 = 15.71 columns
+  PASS   NO OVERSHOOT — the camera never moves faster than the player it follows
+           2400 frames at 9.47 tiles/s (layer 5, 100% = 1.25 px/frame, mean step 0.595 base px) · peak camera step 1.2949 vs peak player step 2.0000 base px · 0 tunnel wrap(s) excluded here and measured on their own below
+           worst frames: f1046 cam 1.29 while the player went (89,386)->(87,386) · f1042 cam 1.29 while the player went (94,386)->(92,386) · f1038 cam 1.28 while the player went (99,386)->(97,386)
+  PASS   NO WOBBLE — the camera turns round no more often than the player does
+           over 2400 frames the player reversed 283 times in x and the camera 10 · worst settling lag from a player reversal to the camera agreeing: 0 frames (tau is 6, so 3 tau = 18)
+  PASS   THE DEADZONE — a sub-deadzone walk moves the player and does not move the world AT ALL
+           from EXACT rest on open tile 10,26 (mid-board, clear of the clamp), walking left for 8 frames: player moved 9.0 board px = 1.13 tiles (want >= 6.0 and < the 12.0 deadzone), camera moved 0.000000 base px · deadzone is 12.00 x 10.32 base px · corroborating: 711 of 2400 roaming frames also moved the player and not the camera
+  PASS   IT COMES TO REST — exactly, not asymptotically (PROTECT #6)
+           held still for 200 frames: the camera last changed on frame 0, and the 200 after it are bit-identical
+  PASS   THE FRAME COST — turning the floor cache off still leaves half the 60 fps budget spare
+           1.748 ms/frame cached at CAM_Z 1 -> 0.616 ms/frame uncached at 1.62, 0.35x · budget 16.67 ms, gate 8.33 · headless desktop, so this ranks rather than certifies
+  PASS   THE TUNNEL WRAP IS A CUT — one frame, and the player is on screen after it
+           wrap on frame 15: player stepped 199.0 board px, camera cut 77.3 base px · 1 frame of large camera movement in the whole 60-frame trace · he lands at screen (172.4, 177.6), inside 0..202 x 0..355.2
+
+  RED    [control] the WINDOW check, fed CAM_Z 1 (the PRE-CAMERA framing, which is no longer what ships)
+           25.0 columns on screen against a ceiling of 15.71 — a column is 14.93 CSS px, 62% of an atlas cell, and the figure is 18.0 CSS px
+  RED    [control] the OVERSHOOT check, fed a NAIVE camera (lerp at the player, no deadzone, no cut) on the REAL wrap trace
+           60 frames · peak naive camera step 21.13 base px against a player peak of 2.00 — 10.6x too fast, all of it on the tunnel wrap
+  RED    [control] the DEADZONE check, fed the same naive camera on the SAME one-tile trace
+           a lerp with no deadzone moved 5.039 base px over the identical 8 frames in which the real camera moved 0.000000 — the check is not passing because nothing was moving
+
+  == THE GATE BEACON — how a player finds a PLACE the camera cropped off =======
+
+  PASS   WHICH WAY — the beacon sits where the ray to the GATE leaves the view, exactly
+           245 of 348 frames on the 58-tile spawn->GATE route carry a beacon · worst bearing error against the TRUE direction 2.22e-16 (bound 1e-9) · the source travels x 93..107 and y -0..0 on a 202 x 355 canvas
+  PASS   YOU ARE NEVER LEFT WITH NEITHER — the arch takes over from the light, with no gap
+           348 frames: 106 show the arch itself, 245 carry the beacon, 3 carry both (the handover), and 0 carry NOTHING · the arch box is re-derived from drawGate's own geometry, not from the GATE tile centre — they disagree at exactly this handover
+  PASS   HOW FAR — reach and intensity both fall monotonically with the distance still to walk
+           over 245 frames spanning 110..375 board px: reach 36.2..59.2 logical px (spread 23.0), alpha 0.159..0.268 (spread 0.109), monotone true · it cannot say "nearer" while you walk away
+           STATED AS A LIMITATION: this is an ANALOGUE channel. Two quantities move together and the discrete beat is ARRIVAL (the light ends as the arch enters) — but it says nearer/further, never "eleven tiles".
+  PASS   IT STAYS IN THE FRAME — the source never runs off, and its light always reaches the canvas
+           0 of 245 sources beyond the rim + their own push (up to 14.8px), 0 discs that miss the canvas entirely
+  PASS   IT SURVIVES THE TUNNEL WRAP — it re-points from the new side on the very next frame
+           wrap on frame 16 · bearing (0.581,-0.814) -> (-0.577,-0.816) · the frame AFTER the wrap agrees with the true bearing from the NEW position to 1.11e-16 · 0 of 60 frames carried no beacon (the GATE was on screen)
+  PASS   THE LIGHT GOES OUT WHEN THE GATE IS BARRED — the beacon stops PAINTING on the lock frame
+           counted at the context rather than inferred from a pixel threshold: one frame before DEATH_LOCK_AT drawGateGlow issues 1 additive disc, at (114.05,-14.38) r 57.65 — agreeing with gateBeacon()'s own answer to 0.00e+0 (bound 1e-9). ON THE LOCK FRAME ITSELF 0; 12 frames later 0
+           gateBeacon() STILL returns a source on all three (reach 57.6px at the lock) — the data function knows nothing about the lock, so reading it would not answer this and the DRAW is what is measured. drawGateGlow gates on runLocked(), the same predicate drawGate bars the mouth with; round.phase.kind stays "active" through the whole dying window because the round does not settle until the receipt
+           REPORTED, NOT GATED, and it is why this is no longer a pixel count: with phase.kind toggled the lock frame still differs by 2734 device px in [587,0,667,50], around the ARCH's own stroke box [611,-41,656,27] — drawGate reads the SAME phase.kind (js/game.js:2807 `live = s.round.phase.kind === 'active'`) and answers with its alpha, its gold fill and its shadowBlur bloom, which is why the differing pixels run a little wider than the stroke. That count WAS the assertion, at a threshold of 2000: it measures 1734 on the FLAT pool and 2044 on the TILED one — one either side of the line, with ZERO discs painted in both cases. THIS run reads 2734
+  PASS   THE BEACON DOES NOT COST THE MONEY — no coin crosses 3:1, at the hottest frame OR anywhere on the route
+           AT THE HOTTEST BEACON (tile 11,17, 128 board px from the GATE, alpha 0.261, reach 58px): 180 coins compared · 0 PUSHED UNDER 3:1 — THAT IS THE ASSERTION · the light reached 7 of them at all, and the nearest coin still standing above the floor sits at 3.24:1 (tile 11,8)
+           ALONG THE WHOLE ROUTE: the identical predicate at 39 stations — EVERY tile of the 58-tile walk that carries a beacon, not a sampled subset · 0 crossings in total · the LOUDEST station is tile 12,34 (alpha 0.205) at 13.88% on coin 14,19 — NOT the hottest-alpha frame, which is the whole reason one frame was not enough · the TIGHTEST coin anywhere is 8,10 at station 10,25, standing at 3.01:1 with 0.014 of headroom left — it reads 3.38:1 with the beacon OFF, so the light cost it 0.363
+           REPORTED, NOT GATED: worst loss at the hottest frame 10.51% at tile 16,2 — the same coin measures 4.61% on the FLAT pool under the identical light, which is why it is a report and not a bound · 4 coins were already under 3:1 before the beacon and 0 of those got worse · 4 are under 3:1 after it
+           the two frames differ by 106489 device pixels (4.7% of the canvas, peak channel delta 479) — WITHOUT THIS THE CHECK WOULD BE VACUOUS: a beacon that drew nothing would score a perfect 0% loss, and an earlier version of this file did exactly that
+           absolute, at the pinned face-on spin cell: worst 1.00:1 / median 5.53:1 with the beacon, 1.00:1 / 5.53:1 without
+
+  ── THE MONEY, WALKED — the 3:1 property at every station on the route ---------
+  station  alpha  board px  coins  touched  CROSS  worst loss (coin)   tightest survivor
+  12,48    0.159       376     86        0      0  0.00%               3.06 (18,22, off 3.06)
+  11,48    0.159       376     99        0      0  0.00%               3.08 (18,22, off 3.08)
+  10,48    0.159       376    111        0      0  0.00%               3.08 (18,22, off 3.08)
+  10,47    0.162       368    113        0      0  0.00%               3.06 (18,22, off 3.06)
+  10,46    0.166       360    110        1      0  1.53% 14,19         3.04 (3,30, off 3.04)
+  10,45    0.169       352    110        1      0  1.53% 14,19         3.06 (18,22, off 3.06)
+  10,44    0.172       344    110        2      0  3.04% 14,19         3.02 (18,22, off 3.02)
+  11,44    0.172       344    100        1      0  5.91% 14,19         3.04 (18,22, off 3.04)
+  12,44    0.172       344     86        1      0  4.62% 14,19         3.08 (18,22, off 3.08)
+  12,43    0.176       336     86        1      0  5.59% 14,19         3.04 (18,22, off 3.04)
+  12,42    0.179       328     86        1      0  9.39% 14,19         3.04 (18,22, off 3.04)
+  12,41    0.182       320     87        2      0  7.90% 14,19         3.02 (18,22, off 3.02)
+  12,40    0.185       312     86        2      0  10.83% 14,19        3.03 (14,20, off 3.10)
+  12,39    0.189       304     85        2      0  9.61% 14,19         3.31 (8,20, off 3.31)
+  12,38    0.192       296     85        2      0  11.05% 14,19        3.05 (18,22, off 3.05)
+  12,37    0.195       288     87        2      0  10.61% 14,19        3.08 (18,22, off 3.08)
+  12,36    0.198       280     85        2      0  11.94% 14,19        3.04 (18,22, off 3.04)
+  12,35    0.202       272     85        2      0  13.50% 14,19        3.08 (18,22, off 3.08)
+  12,34    0.205       264     85        2      0  13.88% 14,19        3.03 (18,22, off 3.03)
+  12,33    0.208       256     99        7      0  13.05% 14,18        3.23 (18,22, off 3.23)
+  12,32    0.212       248     94        7      0  4.61% 14,18         3.19 (18,22, off 3.19)
+  12,31    0.215       240     97        5      0  2.35% 8,16          3.14 (18,22, off 3.14)
+  12,30    0.218       232    100        4      0  1.60% 16,15         3.48 (16,16, off 3.48)
+  11,30    0.218       232    112        5      0  4.41% 8,15          3.26 (3,28, off 3.26)
+  10,30    0.218       233    121        5      0  7.25% 8,15          3.57 (8,16, off 3.57)
+  10,29    0.221       225    124        4      0  8.32% 8,14          3.37 (8,14, off 3.68)
+  10,28    0.224       217    132        7      0  8.17% 8,13          3.54 (8,14, off 3.66)
+  10,27    0.228       209    139        6      0  11.64% 8,12         3.60 (3,27, off 3.60)
+  10,26    0.231       201    141        5      0  9.67% 8,11          3.46 (3,27, off 3.46)
+  10,25    0.234       193    146        4      0  10.75% 8,10         3.01 (8,10, off 3.38)
+  10,24    0.237       185    148        6      0  8.41% 8,9           3.19 (8,10, off 3.38)
+  10,23    0.241       177    166       11      0  11.18% 8,8          3.79 (3,27, off 3.79)
+  10,22    0.244       169    170       12      0  10.17% 8,7          3.75 (17,8, off 3.75)
+  10,21    0.247       161    174       11      0  10.18% 8,6          3.13 (8,6, off 3.49)
+  10,20    0.250       153    179       10      0  12.26% 8,5          3.19 (8,6, off 3.28)
+  10,19    0.254       145    185       10      0  9.18% 8,4           3.18 (8,4, off 3.50)
+  10,18    0.257       137    187        8      0  8.66% 16,3          3.34 (8,4, off 3.52)
+  11,18    0.257       136    181        8      0  10.35% 16,3         3.23 (13,4, off 3.60)
+  11,17    0.261       128    180        7      0  10.51% 16,2         3.24 (11,8, off 3.24)
+  the old check measured tile 11,17 ONLY — the highest ALPHA, which is not the highest damage.
+
+  == WHITE-HOT EMBER — cyan retires from this game =============================
+
+  PASS   THE PLAYER INK IS THE BRIGHTEST THING ON THE BOARD — not white, and never money
+           #FFE7D6 L 0.8327 · beats the next brightest board ink (orbHi #ffdc91 L 0.7449) by 1.12x and the GOLD MONEY (#f0b542 L 0.5197) by 1.60x · R-B spread 41/255 so it reads warm · 12.84:1 on the basalt it lives on · dE00 22.60 from the money
+  PASS   CYAN DOES NOT REACH THE CANVAS — measured on the pixels of a real frame, not on a token
+           2249559 opaque pixels scanned, 0 in the cyan band (165-225 deg above 0.18 chroma) · literal #ffffff 0, literal #000000 0 — REPORTED not gated: the cast atlas is photo-derived and owns its own pixels, so BAN 5 is a claim about authored ink, not about a bitmap
+  PASS   NO PURPLE OR LILA REACHES THE CANVAS (BAN 6)
+           0 pixels in the 255-300 deg band
+
+  RED    [control] the BEARING assertion, fed the NAIVE beacon (clamp the GATE point to the nearest rim, per axis)
+           the same function measures a worst error of 0.0766 on the identical 245 frames where the real beacon measured 2.22e-16 — the naive form points at the wrong part of the rim exactly where the camera is against its clamp, which is the last stretch of every walk
+  RED    [control] the NEVER-NEITHER assertion, fed a beacon that only fires beyond 30.4 tiles ("show it when far")
+           116 of 348 frames would show neither the arch nor a light — the hole lands exactly where the player is closing in on cash-out, which is the worst place on the route to lose the cue
+  RED    [control] the HOW-FAR assertion, fed a CONSTANT beacon (a light that was never keyed on distance)
+           the same function reports monotone=true with a reach spread of 0.0 and an alpha spread of 0.000, against 23.0 / 0.109 for the real one — a constant light passes "monotone" for free, which is why the spread is part of the assertion
+  RED    [control] the WRAP assertion, restated as "the bearing is UNCHANGED across the teleport"
+           the x-bearing moved 1.1587 across the wrap, so the unchanged-form fails — a beacon that did not re-point would be aiming at the far side of the board, through a wall
+  RED    [control] the SAME difference instrument, fed the BANNER PLATE — a known, documented coin-damager
+           the plate is 0.9-alpha black drawn AFTER the coin pass (session 9 §51 measured it damaging 44 of 509 coins, and it is an open complaint). Fed to the identical function on the identical frame it pushes 3 coin(s) under 3:1 against 0 for the beacon — so the RETARGETED assertion, which no longer carries a relative bound at all, still goes red on a real coin-damager. Corroborating and not gated: worst loss 82.6% at tile 14,24 against 10.51% for the beacon, and the plate darkens the coins' OWN faces (it is drawn after them) where the beacon is additive light drawn before them
+  RED    [control] the CYAN scan, fed the retired volt #00F0FF put back into the LIVE palette object
+           1585 cyan-band pixels appear (first: rgb(46,102,100)), against 0 on the shipped palette — the scan is looking at the right frame and can see ink
+  RED    [control] the PLAYER-INK assertion, fed #ffffff — the one ink that trivially wins on brightness
+           it beats every board ink on luminance and the same function still returns false, on BAN 5 and on the warm-spread clause — "brightest" is not the whole assertion
+  RED    [control] the PLAYER-INK assertion, fed the GOLD MONEY itself
+           dE00 from the money is 0.00 against a floor of 15, and L 0.5197 does not beat orbHi — an ink you cannot tell from a coin fails even though it is a fine warm colour
+
+  ── EVERY PAIR THAT MATTERS (WCAG contrast + CIEDE2000, both from the hex) ----
+  pair                                                contrast     dE00
+  PLAYER/GATE ink vs basalt causeway                   12.84:1    76.19
+  PLAYER/GATE ink vs LAVA POOL                          2.60:1    32.39
+  PLAYER/GATE ink vs lava lit rim                       1.32:1    18.37
+  PLAYER/GATE ink vs GOLD money                         1.55:1    22.60
+  PLAYER/GATE ink vs blood (the Warden)                 2.53:1    32.78
+  player DIM vs basalt causeway                         3.96:1    37.25
+  GOLD money vs basalt causeway (where coins sit)       8.29:1    67.76
+  GOLD money vs LAVA POOL                               1.67:1    25.87
+  GOLD money vs LAVA LIT RIM                            1.17:1     5.34
+  gold shade (the coin's own rim) vs lava lit rim       3.44:1    31.87
+  DEAD coin vs basalt causeway                          2.16:1    20.49
+  DEAD coin highlight vs basalt causeway                3.05:1    27.81
+  DEAD coin shade vs basalt causeway                    1.19:1    10.83
+  #ffffff (BANNED) vs LAVA POOL — the CEILING           3.09:1    39.49
+
+  READ THE LAVA ROWS AGAINST THE LAST ONE. Against #f4671b, PURE WHITE itself only reaches
+  3.09:1 — so NO ink that obeys BAN 5 can clear the 3:1 structural floor on the pool.
+  The ember reaches 2.60:1, which is 76% of the whole available range, and it separates
+  by CHROMA there instead: dE00 32.39. The player also never STANDS on lava — a pool is a wall.
+
+  THE GOLD COIN AGAINST THE LAVA, which was asked for by name: 1.67:1 and dE00 25.87
+  on the POOL — weak on value, wide on colour, and coins never sit on a pool anyway (8.29:1 on the
+  basalt they do sit on). The REAL problem is one row down: against the pool's LIT RIM the coin is
+  1.17:1 and dE00 5.34 — about 5 JND, i.e. a gold dot beside a glowing lava edge is very nearly
+  the same colour as it. What saves it is the coin's own dark rim: #8a6320 on that rim is 3.44:1
+  and dE00 31.87. So: a real weakness, carried by the rim rather than by the face, and it
+  belongs to the coin art rather than to this change. On real pixels the LIVE field measures 1.00:1 worst.
+
+  THE DEAD COIN is in the table because it is a KNOWN, separately-owned defect and the only question
+  is whether this build moved it. PAL.floor is #2b2329 and PAL.orbDead is #4d5a66; neither is
+  touched. Analytically 2.16:1 ink-on-ink; on REAL PIXELS at the pinned face-on spin
+  cell, 1.00:1 worst / 1.72:1 median over 180 coins, 175 of them under 3:1 —
+  against 1.00:1 / 5.53:1 (4 under 3:1) for the LIVE field on the identical frame.
+  Same instrument, same camera, same geometry: only the coin ramp differs. This build did not move it.
+
+  ── THE PLAYER ON SCREEN IS NOT THIS INK, AND THAT HAS TO BE SAID -------------
+  In a browser castBlit wins and the figure is the ATLAS's row-0 cell: 200 lit pixels of photo-derived
+  pixel art, mean #c2a27f, brightest pixel rgb(234,219,204) at L 0.7252 against the ember's 0.8327.
+  It measures 6.38:1 on the basalt and 1.29:1 on the lava.
+  CAST_PAL.player (#FFE7D6 / #FFF3EB / #A67859) paints the FALLBACK ONLY —
+  bare node, the first frames while the atlas decodes, and the death winding. Making the SHIPPED figure
+  white-hot is a RE-BAKE of js/castsheet.js: art, not a colour token. Saying otherwise would be hollow.
+  For the record the fallback player vs the fallback chaser (#F2EEE4) is dE00 8.28 — the closest
+  collision in the palette, and it exists only on that path.
+
+  ── THE CHASSIS, where retiring cyan costs the most ---------------------------
+  --player #ffe7d6 · --value #f0b542 · --text #e8ecf1 · --plaque #14171d
+  accent on the plaque 15.09:1 · dE00 from --text 13.32 · dE00 from --value 22.60
+  Volt measured dE00 23.78 against --text. The accent now separates by WARMTH rather than by
+  HUE, and that is a smaller signal on a dark neutral cabinet. Contrast is fine; POP is what is lost.
+  Reported, not gated — if it reads too quiet the fix is a cooler text ladder, and that is a separate call.
+
+  ── THE Z LADDER (measured on the page, not derived) ---------------------------
+     Z      cols    rows    column     cast cell         the figure    GATE off screen
+                             CSS px    dev px / CSS px   CSS px        on the route
+    1.00    25.0    50.0     14.9       72 /  24.0      18.0        0.0%
+    1.25    20.2    41.2     18.7       72 /  24.0      18.0       60.6%
+    1.62    15.6    31.7     24.2      120 /  40.0      30.0       70.7%   <- SHIPPED
+    1.92    13.2    26.7     28.7      120 /  40.0      30.0       76.1%
+
+  ── THE FRAME COST — the floor cache is OFF while the camera is live ------------
+  render()  1.748 ms/frame at CAM_Z 1 (cached slab)  ->  0.616 ms/frame at 1.62 (slab repainted every frame) — 0.35x, against a 16.67 ms budget at 60 fps
+            headless desktop Chrome: this RANKS the two paths, it does not certify a phone
+
+  == THE INTEGER SNAP — a SEPARATE change from the camera, on its own switch ===
+
+  The camera CANNOT fix crispness: zoom raises the device scale, so a non-integer
+  upscale gets LARGER with Z, not sharper. HANDOFF:114-117 reads the LOGICAL 13 as
+  a screen size; measured off the real drawImage it is 2.79-3.03x the 24px atlas.
+
+  viewport          dscale   Z      UNSNAPPED               SNAPPED           change
+                                    dev px  x atlas         dev px  x atlas
+  Pixel 7          5.149   1.00    61.45  2.5604x         72.00  3.0000x   +17.2%
+                           1.25    76.81  3.2005x         72.00  3.0000x   -6.3%
+                           1.62    99.55  4.1479x         96.00  4.0000x   -3.6%
+                           1.92   117.98  4.9160x        120.00  5.0000x   +1.7%
+  iPhone 14 Pro    5.599   1.00    66.83  2.7845x         72.00  3.0000x   +7.7%
+                           1.25    83.53  3.4806x         72.00  3.0000x   -13.8%
+                           1.62   108.26  4.5108x        120.00  5.0000x   +10.8%
+                           1.92   128.31  5.3462x        120.00  5.0000x   -6.5%
+  iPhone SE        3.079   1.00    36.75  1.5313x         48.00  2.0000x   +30.6%
+                           1.25    45.94  1.9142x         48.00  2.0000x   +4.5%
+                           1.62    59.54  2.4807x         48.00  2.0000x   -19.4%
+                           1.92    70.56  2.9401x         72.00  3.0000x   +2.0%
+  desktop 1440     2.079   1.00    24.82  1.0340x         24.82  1.0340x   +0.0%
+                           1.25    31.02  1.2925x         31.02  1.2925x   +0.0%
+                           1.62    40.20  1.6751x         48.00  2.0000x   +19.4%
+                           1.92    47.65  1.9853x         48.00  2.0000x   +0.7%
+  desktop 1920     2.495   1.00    29.78  1.2408x         29.78  1.2408x   +0.0%
+                           1.25    37.22  1.5510x         48.00  2.0000x   +28.9%
+                           1.62    48.24  2.0101x         48.00  2.0000x   -0.5%
+                           1.92    57.18  2.3824x         48.00  2.0000x   -16.0%
+
+  RUN LENGTHS — how wide each of the 24 source columns lands, derived from the
+  MEASURED destination rect and the nearest-neighbour rule (not read back off px):
+    Pixel 7          unsnapped  10x2px + 14x3px
+                     snapped    24x3px
+    iPhone 14 Pro    unsnapped  5x2px + 19x3px
+                     snapped    24x3px
+    iPhone SE        unsnapped  12x1px + 12x2px
+                     snapped    24x2px
+    desktop 1440     unsnapped  24x1px
+                     snapped    24x1px
+    desktop 1920     unsnapped  18x1px + 6x2px
+                     snapped    18x1px + 6x2px
+
+  VERDICT, MEASURED: on the three PHONES the snap moves the sprite by at most 30.6% and lands it on an exact pixel grid — a strict win.
+  At DPR 1 it moves it by up to 0.0%, because 13 x dscale / 24 sits near 1.4 there —
+  halfway between 1x and 2x, the worst place on the number line. There is no snap that is
+  right at 1.4. THAT is why CAST_SNAP is CONDITIONAL rather than a boolean: it snaps at 2x and
+  above and passes through at 1x. Tim's call, 17 Aug, off exactly this table.
+
+  WHERE IT CHANGES ITS MIND — the snap picks round(13 x dscale / 24), so the boundaries
+  are dscale = 2.769 (1x|2x), 4.615 (2x|3x), 6.462 (3x|4x).
+    Pixel 7          dscale  5.149 -> 3x
+    iPhone 14 Pro    dscale  5.599 -> 3x
+    iPhone SE        dscale  3.079 -> 2x
+    desktop 1440     dscale  2.079 -> 1x   (a DPR-1 board maxes at 524 CSS px = dscale 2.594, so DPR 1 is ALWAYS 1x — it never jumps, it is just small)
+    desktop 1920     dscale  2.495 -> 1x   (a DPR-1 board maxes at 524 CSS px = dscale 2.594, so DPR 1 is ALWAYS 1x — it never jumps, it is just small)
+  PASS   THE SNAP DECLINES AT 1x AND ONLY AT 1x — asserted on the measured rect, per surface
+           20 viewport x rung combinations · 17 land on 2x or better and are snapped to an exact integer multiple of the 24px cell · 3 would land on 1x and pass the unsnapped height through BYTE-IDENTICALLY · 0 disagree
+  RED    [control] the assertion "a DPR-1 surface never snaps" — the devicePixelRatio proxy, restated as a rule
+           5 of 8 DPR-1 rows DO snap: desktop 1440 z1.62 40.20->48.00 (2x) · desktop 1440 z1.92 47.65->48.00 (2x) · desktop 1920 z1.25 37.22->48.00 (2x) · desktop 1920 z1.62 48.24->48.00 (2x) · desktop 1920 z1.92 57.18->48.00 (2x)
+           At CAM_Z 1 a DPR-1 board tops out at dscale 2.594 and lands on 1x, which is where "DPR 1 never snaps" came from. povS carries CAM_Z into the transform, so at the shipped 1.62 the same desktop lands on 2x and snapping it is CORRECT. Keying on DPR would have got this wrong; keying on the achieved scale gets it right.
+
+  THE RULE, PER SURFACE, AT EVERY RUNG — n = round(13 x scale / 24), SKIP when n < 2
+  viewport          DPR   Z      unsnapped   n     shipped     verdict
+  Pixel 7          2.625  1.00       61.45   3       72.00   SNAP (17.2%)
+  Pixel 7          2.625  1.25       76.81   3       72.00   SNAP (-6.3%)
+  Pixel 7          2.625  1.62       99.55   4       96.00   SNAP (-3.6%)
+  Pixel 7          2.625  1.92      117.98   5      120.00   SNAP (1.7%)
+  iPhone 14 Pro        3  1.00       66.83   3       72.00   SNAP (7.7%)
+  iPhone 14 Pro        3  1.25       83.53   3       72.00   SNAP (-13.8%)
+  iPhone 14 Pro        3  1.62      108.26   5      120.00   SNAP (10.8%)
+  iPhone 14 Pro        3  1.92      128.31   5      120.00   SNAP (-6.5%)
+  iPhone SE            2  1.00       36.75   2       48.00   SNAP (30.6%)
+  iPhone SE            2  1.25       45.94   2       48.00   SNAP (4.5%)
+  iPhone SE            2  1.62       59.54   2       48.00   SNAP (-19.4%)
+  iPhone SE            2  1.92       70.56   3       72.00   SNAP (2.0%)
+  desktop 1440         1  1.00       24.82   1       24.82   SKIP (unchanged)
+  desktop 1440         1  1.25       31.02   1       31.02   SKIP (unchanged)
+  desktop 1440         1  1.62       40.20   2       48.00   SNAP (19.4%)
+  desktop 1440         1  1.92       47.65   2       48.00   SNAP (0.7%)
+  desktop 1920         1  1.00       29.78   1       29.78   SKIP (unchanged)
+  desktop 1920         1  1.25       37.22   2       48.00   SNAP (28.9%)
+  desktop 1920         1  1.62       48.24   2       48.00   SNAP (-0.5%)
+  desktop 1920         1  1.92       57.18   2       48.00   SNAP (-16.0%)
+
+  ── WHAT LEAVES THE WINDOW — reported, NOT gated (Tim's calls) -----------------
+  THE GATE     off screen for 70.7% of the 58-tile spawn->GATE route (246 of 348 frames). No indicator exists and none was built.
+  THE WARDEN   the bolt's spawn point is off the canvas from 89.9% of the 526 open tiles (473), measured with the camera CENTRED on the player
+
+  renders  24 PNGs. z*.png are 1131x1989 — the TRUE DEVICE PIXELS, 3x life size at 100%.
+           ATSIZE-*.png are 377x663 — the size the phone hands your EYE. Judge on those (HANDOFF lesson 2).
+           player on tile 12,36 · hunter on 10,40 — both asserted open
+           output\recess\_base-followcam\ATSIZE-z1.00-CONTROL.png
+           output\recess\_base-followcam\ATSIZE-z1.25.png
+           output\recess\_base-followcam\ATSIZE-z1.62-SHIPPED.png
+           output\recess\_base-followcam\ATSIZE-z1.92.png
+           output\recess\_base-followcam\SNAP-desktop1440-z1.00-OFF.png
+           output\recess\_base-followcam\SNAP-desktop1440-z1.00-ON.png
+           output\recess\_base-followcam\SNAP-desktop1440-z1.62-OFF.png
+           output\recess\_base-followcam\SNAP-desktop1440-z1.62-ON.png
+           output\recess\_base-followcam\SNAP-pixel7-z1.00-OFF.png
+           output\recess\_base-followcam\SNAP-pixel7-z1.00-ON.png
+           output\recess\_base-followcam\SNAP-pixel7-z1.62-OFF.png
+           output\recess\_base-followcam\SNAP-pixel7-z1.62-ON.png
+           output\recess\_base-followcam\ZOOMCUT-desktop1440-z1.00-OFF.png
+           output\recess\_base-followcam\ZOOMCUT-desktop1440-z1.00-ON.png
+           output\recess\_base-followcam\ZOOMCUT-desktop1440-z1.62-OFF.png
+           output\recess\_base-followcam\ZOOMCUT-desktop1440-z1.62-ON.png
+           output\recess\_base-followcam\ZOOMCUT-pixel7-z1.00-OFF.png
+           output\recess\_base-followcam\ZOOMCUT-pixel7-z1.00-ON.png
+           output\recess\_base-followcam\ZOOMCUT-pixel7-z1.62-OFF.png
+           output\recess\_base-followcam\ZOOMCUT-pixel7-z1.62-ON.png
+           output\recess\_base-followcam\z1.00-CONTROL.png
+           output\recess\_base-followcam\z1.25.png
+           output\recess\_base-followcam\z1.62-SHIPPED.png
+           output\recess\_base-followcam\z1.92.png
+
+  1 FAILED: CAM_Z 1 IS STILL THE OFF SWITCH — even though 1.62 now ships, and the ON state is measurably ON
+

@@ -2313,24 +2313,73 @@ ok('the SEAM GUARD is on: every cast cell is one size, and that size is its ROW\
    * The property that survives the camera, and is strictly stronger, is:
    *
    *     every cell WITHIN ONE SPRITE is the same size, and that size is
-   *     (1 + PX_BLEED) * povS(row + 0.5)
+   *     (1 + PX_BLEED) * povSCast(row + 0.5)
    *
    * — i.e. the guard is still on, the sprite is not sheared, and it is standing
    * on the board rather than floating at a fixed size over it. It is measured
    * through the CTM the cell was drawn under (`r.s`), because that is where the
    * row scale lives: the fillRect arguments never change, which is exactly why
    * this check was blind to the scaling until it was told to look at the
-   * transform. */
+   * transform.
+   *
+   * ── IT IS `povSCast`, NOT `povS`, AND THAT IS THE WHOLE OF THE 17 AUG FIX ──
+   *
+   * `povS` pins s(ROWS) = 1 — the NEAR row — because the near row is the widest
+   * and therefore binds VIEW_W. The CAST is normalised to the MIDDLE row
+   * instead, because pinning the near end put the whole middle of the board just
+   * under a snap boundary and cost the figure a whole rung (30.0 -> 24.0 CSS px
+   * on a 393px iPhone). This check was written before that second scale existed
+   * and re-derived the sprite's size from `povS`, so it failed all six cast
+   * members by exactly 1.15625 — the factor between the two anchors, and nothing
+   * else. The factor lived in the renderer and nowhere else; that is what the
+   * guard was actually reporting.
+   *
+   * THE FIX WAS MADE IN THE RENDERER, NOT HERE. `standOn` no longer multiplies
+   * by anything: the normalisation moved into `povSCast(u)`, one definition in
+   * the projection layer, and THAT FUNCTION is what game.js exports and what
+   * this line calls. The gate and the renderer cannot disagree because they are
+   * running the same code. Nothing was loosened: the tolerance is still 1e-9,
+   * and a sheared sprite, a sprite drawn at another row's size, a sprite pinned
+   * to a fixed size and PX_BLEED turned off all still land here.
+   *
+   * THE ONE THING A SHARED FUNCTION CANNOT CHECK is whether that function is
+   * still DERIVED rather than tuned — so that is pinned separately, against the
+   * projection: the cast must be drawn at unit scale at the anchor row, which is
+   * what "normalised at the anchor" MEANS, and the cast-to-board ratio must be
+   * one CONSTANT across the board rather than a second curve. */
   const B = CAST.PX_BLEED
   const V = G.VIEW
   if (!(B > 0)) throw new Error(`PX_BLEED is ${B} — the seam guard is off and every sprite will show hairlines between its cells`)
   if (B > MAX_PX_BLEED) throw new Error(`PX_BLEED is ${B} of a cell — over ${MAX_PX_BLEED} the overlap fattens the sprite instead of sealing it`)
+  const ROWS = globalThis.SwoobahMaze.H
+  if (typeof V.povSCast !== 'function') {
+    throw new Error('VIEW.povSCast is not exported — the cast\'s scale is not a named function, so it is being applied at a call site and this check cannot see it')
+  }
+  const anchor = V.S_ANCHOR_ROW
+  if (anchor !== ROWS / 2) throw new Error(`the cast anchor is row ${anchor}, not the middle of the world (${ROWS / 2})`)
+  /* povS and povSCast both carry CAM_Z, so unit scale at the anchor IS the zoom. */
+  const z = V.CAM.zoom()
+  if (Math.abs(V.povSCast(anchor) - z) > 1e-12) {
+    throw new Error(`the cast draws at ${(V.povSCast(anchor) / z).toFixed(6)}x at the anchor row ${anchor}, not 1.0 — ` +
+                    'its scale is no longer NORMALISED there, it is tuned')
+  }
+  /* And it must be a pure SCALAR on the board's own scale — one constant at
+   * every depth. A second curve would pass the anchor test and shear the cast
+   * against the board everywhere else. */
+  const kAt = (u) => V.povSCast(u) / V.povS(u)
+  const K = kAt(anchor)
+  for (const u of [0, 7.5, 12, ROWS / 2, 31, 42.5, ROWS]) {
+    if (Math.abs(kAt(u) - K) > 1e-12) {
+      throw new Error(`the cast-to-board scale is ${kAt(u).toFixed(9)} at depth ${u} but ${K.toFixed(9)} at the anchor — ` +
+                      'it is a curve, not the one normalisation constant it is supposed to be')
+    }
+  }
   const stub = castStub()
   const s = G.newGame()
   const bad = []
   const seen = []
   const check = (cells, what, row) => {
-    const want = (1 + B) * V.povS(row + 0.5)
+    const want = (1 + B) * V.povSCast(row + 0.5)
     let first = null
     for (const r of cells) {
       const w = r.w * r.s / V.scale(), h = r.h * r.s / V.scale()
@@ -2341,7 +2390,7 @@ ok('the SEAM GUARD is on: every cast cell is one size, and that size is its ROW\
       }
       if (Math.abs(w - want) > 1e-9) {
         bad.push(`${what} on row ${row} draws ${w.toFixed(4)} logical px, not ${want.toFixed(4)} = ` +
-                 `(1 + ${B}) x povS(${row + 0.5}) — the sprite is not the size of the row it stands in`)
+                 `(1 + ${B}) x povSCast(${row + 0.5}) — the sprite is not the size of the row it stands in`)
         break
       }
     }
@@ -2363,8 +2412,9 @@ ok('the SEAM GUARD is on: every cast cell is one size, and that size is its ROW\
     check(spriteRects(b.rects, full.rects), id, h.row)
   }
   if (bad.length) throw new Error(bad.join(' · '))
-  return `PX_BLEED ${B} — ${seen.join(' · ')} logical px, each one cell of ` +
-         `(1 + ${B}) x its own row's povS`
+  return `PX_BLEED ${B} · povSCast = povS x ${K.toFixed(5)}, unit at anchor row ${anchor}, ONE definition ` +
+         `in the renderer (this line calls it) — ${seen.join(' · ')} logical px, ` +
+         `each one cell of (1 + ${B}) x its own row's povSCast`
 })
 
 ok('THE LIGHT IS THE BOARD\'S: the player\'s ramp does not turn with his heading', () => {

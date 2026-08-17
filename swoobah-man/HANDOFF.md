@@ -8,6 +8,154 @@ This game: `swoobah-man/` — open it by double-clicking `index.html` (zero buil
 
 ---
 
+## SESSION 11b (2026-08-17, later) — ⚠ THE ART DIRECTION WAS RESET TWICE. READ THIS BEFORE THE BLOCK BELOW.
+
+### THE REFERENCE HAS NO WALLS. THIS IS THE THING THAT WAS GOT WRONG.
+
+`characterpacman/map new.jpg` is a **flat slab of near-black cracked basalt with the LAVA
+RECESSED INTO IT**. Causeways are the stone TOP SURFACE; blocked cells are SUNKEN POOLS.
+**There are no raised blocks anywhere.** The only vertical geometry is a thin stone lip at
+the drop, catching light from the lava below.
+
+The build spent a whole pass extruding lava into **standing blocks** — the exact inverse —
+and `POV_WALL_TILES` went to 1.15. Tim caught it. **The image was described three times in
+one session, twice by the orchestrator, and nobody checked whether the lava was above or
+below the stone.** Open the reference yourself; do not trust prose about it, including this
+paragraph.
+
+Measured off 8,680 boundary crossings: **there is no dark vertical face band anywhere in the
+average.** The entire edge event spans 7 reference px = **0.14 of a tile**, and all of it is
+SHADING. `POV_WALL_TILES` belongs near 0 — the lip is an **edge treatment, not geometry**.
+
+### THE NUMBERS THAT MATTER, ALL MEASURED
+
+| | |
+|---|---|
+| reference lava area | **22.0%** of the board |
+| whole-cell inset ("blocked cell with all-blocked neighbours becomes lava") | **5.1%** — WRONG by 4x |
+| the inset that reproduces it | **m = 0.469 cells, SUB-CELL** |
+| lip profile, the acceptance test | FAR peak **2.29** · NEAR min **0.74** · lava contact **0.67–0.78** |
+| brightest pixel in the whole reference | **`#ffe542` at Y 0.7769** — white-hot is NOT white |
+| of the reference | **85.5% sits below Y 0.1** |
+
+`m = 0.469` was confirmed two independent ways agreeing to 0.01: bisecting erosion against
+22.0%, and a reference pool measuring 152 px against a ~50 px cell. **Because m < 0.5 no
+cell's art reaches past its own 8 neighbours** — which is also what keeps the wall-class set
+at 25 rather than exploding.
+
+### 🔴 THE TRAP THAT WILL SILENTLY DELETE YOUR LAVA
+
+**Use a TRUE EDT signed distance for the inset.** A min of per-cell box SDFs **saturates
+interior distance at half a cell and therefore deletes the lava entirely at m = 0.469**. It
+cost one agent an attempt and would be baffling to diagnose inside `game.js`.
+
+### THE ROUTE: PROCEDURAL, DECIDED BY A PRE-REGISTERED GATE
+
+Two procedural tile mocks were built before any board work. The second passed. **The method
+is worth reusing and is the reason the verdict can be trusted:**
+
+- Thresholds written to `output/tilemock2/PREREG.txt` **BEFORE any pixel of either image was
+  read**, as a formula with the reference's own number substituted later.
+- ONE instrument module called by the reference, the tile, **and a deliberately flat
+  control** — so "same instrument on both" is a property of the call graph.
+- The blind floor came out at **1.100, ABOVE the reference's own 1.034**. It was not
+  softened; the tile had to beat the reference and did at **1.121**.
+- An adversarial split run against its own interest: at **≥18 px from any lava, where no
+  spill is possible**, the tile still read 1.119 against the flat control's 0.999 — proving
+  the shading is a property of the stones, not borrowed from the spill term.
+
+**Do not re-derive these thresholds. Re-run that same module on any new render.**
+
+```
+gap 1  per-stone shading   >= 1.100     tile 1.121   reference 1.034
+gap 3  spill S_Y           >= 1.4431    tile 2.0181  reference 1.7385
+gap 3  spill S_W           >= 1.2535    tile 1.3560  reference 1.4225
+```
+
+### THE 3D ATLAS IS COSTED AND PARKED — `docs/PLAN-3D-ATLAS.md`
+
+A real fallback, not a hypothetical: **25 wall classes + 1 causeway → 47 shipped sprites at
+96x84 = 1.45 MiB decoded** (7.6% of the accepted 19.05 MiB bake, which does not change) and
+~1.25 MB inline, rendered offline in headless Blender/Cycles. **Not an active track.**
+Three findings from it are true regardless of route:
+
+- **Vertical flip and 90° rotation are BANNED by measurement** — FAR edges have no stone-side
+  dip and peak 2.29 while NEAR dips to 0.74, so a flip puts a shadow where there is none and
+  the lit wall band on the wrong side. **Horizontal mirror is the only safe symmetry.**
+- **2x2 neighbourhood rendering is dead**: 330 distinct 4x4 patterns = **40.61 MiB, 2.1x the
+  entire bake**, and it only halves the seams.
+- Variants must be **EDGE-CLAMPED** — outline pinned where it meets a cell edge, free
+  mid-cell — or silhouette continuity breaks.
+
+### SETTLED WHILE DOING THIS — do not re-open
+
+- **The dots are the MONEY.** 509 dots = 509 rungs of the exact-96% ladder. The reference
+  runs ~3.8 dots/cell fused into ribbons; matching that literally is a MATH change, not an
+  art change. The chosen fix is to **elongate each dot's glow along the corridor axis** so
+  consecutive halos fuse — count, positions and collection logic never move.
+- **THE GOLD STUDS ARE DEAD.** Every rivet on every border. They were the loudest element in
+  the frame and have no counterpart in the reference.
+- **Never-occlude is INTACT.** A draw-order change was proposed and **withdrawn by Tim** once
+  the session-7 rule was pointed out (*"all dots have to be seen"*). Any read problem is
+  fixed in the x-ray TREATMENT — deeper dim, desaturate, kill bloom, darker ring — never by
+  hiding a dot. **Zero fully-invisible dots is the bar and it was cleared.**
+- **`validate.mjs` reached 65/0 for the first time with WALL 1.15** — because the never-
+  occlude x-ray premise needs walls to hide dots behind. Removing the walls makes it
+  unsatisfiable again and it returns to 64/1. **Tim pre-approved that: "if its premise breaks
+  again, that's correct, note it."** Do not chase it.
+- **`_qa-lavatex` ROUTE-vs-LAVA is the ACCEPTANCE TEST and stays UNRETARGETED.** It was
+  retargeted once and the retarget was reverted on Tim's instruction. It read 392/1100 with
+  side faces; with stone and lava back to two disjoint materials it should recover sharply.
+
+### ⛔ SETTLED AND CLOSED — THE DOT DENSITY GAP. DO NOT RE-PROPOSE IT.
+
+The reference runs **2.62 dots per tile**; we run **1.02**. That number will tempt a future
+session into adding decorative non-collecting embers between the money dots to close it.
+
+**Tim closed this axis permanently on 2026-08-17 — "NO, and close the axis, not 'no for
+now'."** The reason is not aesthetic: **this is a real-money game, and a bead that does not
+pay sitting beside an identical bead that does is a TRUST DEFECT.** A new player cannot tell
+them apart, which also fails the fresh-player gate.
+
+**The density gap is a DIFFERENCE FROM THE REFERENCE, NOT A DEFECT IN THE BOARD.** With the
+ember treatment, 1.02/tile reads correctly — judged on the real frame, not on the number.
+The dots are the money: 509 dots = 509 rungs of the exact-96% ladder, so their count is the
+math and never an art lever. What was legitimately spent to narrow the gap: the glow is
+elongated along the corridor axis so consecutive halos fuse.
+
+### THE TWO LAWS THAT CAME OUT OF TODAY
+
+**1. A PERMANENTLY-RED CHECK IS WORSE THAN A DELETED ONE — it teaches you to skim past red.**
+That is exactly how the beacon bound survived while the shipped build violated it 4.5x, and
+it is why ROUTE-vs-LAVA was retargeted the moment it became unfixable rather than left to rot.
+**A signal that cannot change state is not a signal.**
+
+**2. A CHECK'S VERDICT DOES NOT COUNT UNTIL THE CHECK HAS BEEN SHOWN TO SEE ITS SUBJECT. A
+CONTROL THAT MUST FAIL IS THE CHEAPEST PROOF OF SIGHT.**
+
+This is the house method now, and **pre-registration plus forced controls is mandatory for
+any check that gates art.** It exists because the same failure appeared **three times in one
+session** — every one of them ran, passed, and was measuring something else:
+
+- the **beacon bound** measured the highest-**alpha** frame, not the highest-**damage** frame,
+  and passed while the shipped build violated it by **4.5x** (22.82% against a 5% bound)
+- a **probe crashed on its own failure path** and the harness read the corpse as
+  "0 FAIL lines" = **GREEN** — a dead probe certifying success
+- the **colour law read the dots-OFF frame** (`output/recess/measure.mjs`, `const img =
+  noDot`), so the one render that cannot contain a dot was the frame the dot's colour was
+  judged from — and **1142 pixels of pure `#FFFFFF`, a banned colour, shipped past it**
+
+None was caught by review. Each was caught by someone measuring the thing itself.
+
+**The working pattern, from `output/tilemock2/PREREG.txt`:** write the thresholds BEFORE
+reading any pixel, as a formula with the reference's own number substituted later; call ONE
+instrument module from the reference, the subject **and a deliberately flat control**, so
+"same instrument on both" is a property of the call graph; and never soften a bar you set —
+that tile's blind floor came out at **1.100, above the reference's own 1.034**, and it was
+made to beat the reference rather than the bar being lowered.
+
+---
+
 ## SESSION 11 (2026-08-17) — THE CAMERA IS ON, AND THE REASON IT WAS ASKED FOR WAS FALSE
 
 ### THE ONE-LINE VERSION

@@ -1,0 +1,18 @@
+
+  frame 990x1741 device px · 377 CSS at DPR 2.625 · CAM_Z 1.62
+  VIEW  before 202x355.2 WALL 0.000  ·  after 202x355.2 WALL 0.000
+  first-frame ms (bake included) before 1082/10/6  ·  after 7/7/6
+
+  panel                 BEFORE sha256      AFTER sha256       
+  mid-ATSIZE377         4eced1d4e57f9b52   a8c0ab030b55283b   differ
+  mid-DEVICE            45c954c0d4f45ad0   d119add0219def22   differ
+  open-ATSIZE377        03025cff1704c544   5303c0422bfab568   differ
+  open-DEVICE           c3d218b0dc9efebb   6e2dde05c7886b0b   differ
+  spawn-ATSIZE377       ae5ab21fee059cee   82458e4c4ecd5df8   differ
+  spawn-DEVICE          4baf4fcb862b023c   f0bdd5c17fdcfc3c   differ
+  ROI50-dotsoff         1f833d99cf70ae4d   88af0cccd858a4e1   differ
+
+  every pair differs
+
+  BEFORE js/game.js sha256 970bef803777c9ad  (git 0d68afb)
+  AFTER  js/game.js sha256 e630071fc77f9af6  (working tree)

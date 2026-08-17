@@ -1,0 +1,46 @@
+  DOT STATISTICS — TRY3  (working tree)
+  ----------------------------------------------------------------------------
+  board rendered 899 device px wide so a mid-board cell is 50 px · CAM_Z 1.62
+  ROI 700x700 = 14x14 cells
+  reference 1280x720 native, crop 700x600 at 330,120 — the SIDE-BY-SIDE window
+
+  statistic                                      REFERENCE       BOARD   ratio
+  ----------------------------------------------------------------------------
+  dots detected                                        189          70
+  dot PITCH, px (nearest neighbour, median)          19.07       49.03   2.57x
+    = dots per TILE                                  2.622       1.020   0.39x
+
+  BEAD diameter, px (equiv-area of warm core)         7.31       12.05   1.65x
+    bead diameter / TILE                             0.146       0.241   1.65x
+    bead diameter / PITCH                            0.384       0.246   0.64x
+
+  GLOW D50 (FWHM) diameter, px                        5.71        8.42   1.47x
+    D50 / TILE                                       0.114       0.168   1.47x
+    D50 / PITCH                                      0.300       0.172   0.57x
+  GLOW D10 diameter, px                              10.99       17.63   1.60x
+    D10 / TILE                                       0.220       0.353   1.60x
+    D10 / PITCH                                      0.576       0.360   0.62x
+  CORE-TO-HALO  D50 / D10                            0.520       0.478   0.92x
+
+  peak Ylin at the dot centre                       0.3813      0.2870   0.75x
+  amplitude over the stone floor                    0.3644      0.2729   0.75x
+  stone floor Ylin                                 0.01684     0.01408
+
+  VARIANCE  CV of peak Ylin                         0.5823      0.4076   0.70x
+  VARIANCE  CV of per-dot ink                       0.5319      0.4008   0.75x
+  VARIANCE  CV of bead area                         1.0436      0.4014   0.38x
+
+  INK SHARE — dots / all ROI ink                   0.12982     0.05437   0.42x
+  per-dot ink, mean                                 18.226      29.797   1.63x
+    the dots' footprint, % of the ROI               0.2289      0.1391   0.61x
+
+  HOTTEST dot pixel                           #ffdb8d Y=0.738   #ffc07f Y=0.605
+  pure #FFFFFF pixels in the ROI                         0           0
+
+  CONTROL — the board's ink share measured a SECOND way, with no detector
+    same frame, dots removed from the grid: total ROI ink 38366 -> 36023
+    ink share BY DIFFERENCE 6.105%   ·   BY DETECTOR 5.437%
+    THE TWO AGREE  (the detector also carries the baked ember seat, which the grid switch does not remove)
+
+  the shipped constants this is a measurement of:
+    COIN_R 1.45 logical px · TILE 8 · DOT_HALO_R 3.1 · DOT_HALO_A 0.055

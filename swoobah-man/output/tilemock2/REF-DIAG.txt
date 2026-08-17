@@ -1,0 +1,20 @@
+cobbles: 337
+
+per-cobble luminance-gradient direction, n=337
+  concentration in the IMAGE frame : R = 0.159   mean dir (0.047, -0.152)
+  concentration in the LAVA  frame : R = 0.050   mean dir (0.031, 0.040)
+  (lava frame x' = toward the nearest pool, y' = 90 deg anticlockwise of it)
+  R near 0 = no agreement; R near 1 = every cobble lit from the same side.
+   d 0-8px  n=  28   R_image 0.064   R_lava 0.025  along-lava component -0.019
+   d 8-16px  n=  48   R_image 0.104   R_lava 0.442  along-lava component 0.410
+   d 16-60px  n= 254   R_image 0.204   R_lava 0.037  along-lava component -0.028
+
+median lit/shadow ratio, same cobbles, four choices of axis:
+  fixed global axis (0.216,-0.976)                   median 1.028   p75 1.164  p90 1.343   flat<1.10 66%
+  per-cobble TOWARD-LAVA axis                        median 1.010   p75 1.123  p90 1.271   flat<1.10 71%
+  per-cobble RANDOM axis (null)                      median 0.986   p75 1.103  p90 1.264   flat<1.10 74%
+  per-cobble FITTED axis (upper bound, null-unsafe)  median 1.207   p75 1.371  p90 1.615   flat<1.10 24%
+
+NEIGHBOUR STEP  |ln(Ya/Yb)| over 618 adjacent cobble pairs
+  median 0.1675   p25 0.0709  p75 0.3271  p90 0.5148
+  as a value ratio: median 1.182x  p90 1.673x

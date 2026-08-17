@@ -17,6 +17,47 @@
  * run; that is the measured result, not a worry. "The object exists" is not
  * verification. The PIXEL is.
  *
+ * ── THREE THINGS THIS FILE GOT WRONG, FIXED 17 AUG. Read these before trusting
+ * any number below; each one made it report a confident answer to a question it
+ * was not actually asking.
+ *
+ *  1. THE PIXEL SET USED TO MOVE WITH THE THING UNDER TEST. Every per-coin
+ *     statistic was taken over "the pixels that differ between the coins-on and
+ *     coins-off renders", and the spin yardstick over "the pixels THIS FRAME
+ *     differs in" — a mask that shrinks when the subject paints less. A coin
+ *     drawn at half size produces a half-size mask, and its mean, its
+ *     percentiles and its coverage all come out exactly as if it were whole:
+ *     the instrument cannot see what it did not include. Measured, not feared —
+ *     the HALF-BLIND control below synthesises that coin and the old mask scores
+ *     it identical to the intact one.
+ *
+ *     THE SET IS NOW GEOMETRIC AND FIXED: the dot's own projected ellipse,
+ *     `COIN_R * povS(row+0.5)` by that times `rowSquash(row)`, taken from the
+ *     exported camera. It is the same pixels in every render, in every frame of
+ *     the spin, and in every configuration — so two configurations are compared
+ *     on the same exam. That also retires the OWN/FIXED spin distinction this
+ *     file used to carry: there is one mask now.
+ *
+ *  2. IT RAN UNDER THE FOLLOW CAMERA AND MEASURED THE CROP. At CAM_Z 1.62 the
+ *     view holds 15.6 x 31.0 of a 25 x 50 board, so most of the population is
+ *     simply not on the canvas — and "0 px moved" for an off-screen coin is
+ *     indistinguishable here from "the renderer failed to draw it". It read 7
+ *     FAILURES that way, every one of them an artefact. NEVER-OCCLUDE IS A
+ *     PROPERTY OF THE PROJECTION, NOT OF THE ZOOM (the wall's bite and the
+ *     coin's radius scale together), so the sweep runs at CAM_Z 1 — the
+ *     documented OFF switch — where the whole board is on canvas and the
+ *     population is all 509 coins. The zoom is restored before returning.
+ *     What the SHIPPED camera does to a dot's legibility is a different
+ *     question and it has its own instrument: output/extrude/xrayworst.mjs.
+ *
+ *  3. THE ENTITIES WERE LEFT ON THE BOARD. Coins standing under a hunter are
+ *     identical in the coins-on and coins-off renders — the sprite covers them
+ *     in both — so they read 0 px moved and looked unpainted. HANDOFF flagged 3
+ *     of them. The cast is now removed from BOTH renders of the coin pair, the
+ *     same way section 2 removes it: `row = -1` is never painted by any row
+ *     iteration. The cast section still puts a sprite on the board, because that
+ *     is what it is measuring.
+ *
  * THE METHOD IS AN A/B PIXEL DIFFERENTIAL, not a colour threshold. Two renders
  * of the identical state, differing in exactly one thing, and the question is
  * which pixels moved:
@@ -75,6 +116,10 @@ const res = await page.evaluate((K) => {
   const G = window.SwoobahGame, M = window.SwoobahMaze, V = G.VIEW;
   const W = Math.round(V.W * K), H = Math.round(V.H * K);
 
+  /* CAM_Z 1 — the OFF switch, so the whole board is on canvas. See note 2. */
+  const zShip = V.CAM.zoom();
+  V.CAM.zoom(1);
+
   const mk = () => {
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     return { c, x: c.getContext('2d', { willReadFrequently: true }) };
@@ -86,6 +131,45 @@ const res = await page.evaluate((K) => {
     G.render(s);
     return target.x.getImageData(0, 0, W, H).data;
   };
+  /* Take the cast OFF the board, in BOTH renders of a pair. See note 3. Both
+   * draw functions early-return unless `row === the row being painted`, so a
+   * row of -1 is never painted and the sprite is simply absent — the same
+   * mechanism section 2 uses, and the reason it does not collide with any real
+   * tile the way a "park it somewhere" would. */
+  const noCast = (s) => {
+    s.player.row = -1; s.player.col = -1; s.player.x = -999; s.player.y = -999;
+    for (const h of s.hunters) { h.row = -1; h.col = -1; h.x = -999; h.y = -999; }
+    return s;
+  };
+
+  /* ── THE PINNED PIXEL SET ────────────────────────────────────────────────
+   * A dot's own projected footprint, as DEVICE PIXEL INDICES, computed once
+   * from the exported camera and reused by every statistic in this file. It is
+   * a function of (col,row) alone — not of any render — which is the whole
+   * point: see note 1. `rowSquash` is re-derived here from povY/povS rather
+   * than asked of the renderer, in the same spirit as `occluded` below. */
+  const rowSquash = (r) => (V.povY(r + 1) - V.povY(r)) / (V.TILE * V.povS(r + 0.5));
+  const footCache = new Map();
+  const foot = (c, r) => {
+    const key = c + ',' + r;
+    let f = footCache.get(key);
+    if (f) return f;
+    const cell = V.cell(c, r), sc = V.povS(r + 0.5), sq = rowSquash(r);
+    const cx = cell.cx * K, cy = cell.cy * K;
+    const rx = Math.max(1, V.COIN_R * sc * K), ry = Math.max(1, V.COIN_R * sc * sq * K);
+    const idx = [];
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+      if (y < 0 || y >= H) continue;
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        if (x < 0 || x >= W) continue;
+        const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+        if (dx * dx + dy * dy <= 1) idx.push((y * W + x) * 4);
+      }
+    }
+    f = { idx, cx, cy, rx, ry };
+    footCache.set(key, f);
+    return f;
+  };
   /* Pixels that differ between the two renders inside a box centred on a
    * LOGICAL point. The box is deliberately small — a coin's own footprint —
    * so a difference somewhere else in the row cannot be credited to it. */
@@ -96,25 +180,17 @@ const res = await page.evaluate((K) => {
    * it was written for, because a state-blind ring still moves when the fill
    * under it changes. What was actually wrong was a COLOUR distance, so that
    * is what is measured. */
-  /* Averaged over the COIN'S OWN INK, not over a square box around it. The box
-   * is mostly the surface the coin sits on, and averaging that in pulled a
-   * measured 3.2:1 separation down to 1.8:1 — the surface is identical in both
-   * states, so every surface pixel included is a pixel of pure dilution.
-   * `onOff` is the coins-on/coins-off differential, so it marks exactly the
-   * pixels the coin layer is responsible for. */
-  const meanInk = (d, onA, onB, lx, ly, half) => {
-    const cx = Math.round(lx * K), cy = Math.round(ly * K), r = Math.round(half * K);
-    let R = 0, G2 = 0, B = 0, n = 0;
-    for (let y = cy - r; y <= cy + r; y++) {
-      if (y < 0 || y >= H) continue;
-      for (let x = cx - r; x <= cx + r; x++) {
-        if (x < 0 || x >= W) continue;
-        const i = (y * W + x) * 4;
-        if (onA[i] === onB[i] && onA[i + 1] === onB[i + 1] && onA[i + 2] === onB[i + 2]) continue;
-        R += d[i]; G2 += d[i + 1]; B += d[i + 2]; n++;
-      }
-    }
-    return n ? [R / n, G2 / n, B / n] : null;
+  /* Averaged over the COIN'S OWN FOOTPRINT — the pinned, geometric set, not the
+   * set of pixels that happened to change. The old form ("pixels where the
+   * coins-on and coins-off renders differ") is the moving mask of note 1: it is
+   * a function of the very thing under test, so a coin that painted less shrank
+   * its own exam. A square BOX around the coin is not the answer either — it is
+   * mostly the surface the coin sits on, and averaging that in pulled a measured
+   * 3.2:1 separation down to 1.8:1. The ellipse is the coin and nothing else. */
+  const meanInk = (d, f) => {
+    let R = 0, G2 = 0, B = 0;
+    for (let j = 0; j < f.idx.length; j++) { const i = f.idx[j]; R += d[i]; G2 += d[i + 1]; B += d[i + 2]; }
+    return f.idx.length ? [R / f.idx.length, G2 / f.idx.length, B / f.idx.length] : null;
   };
   const lum = (c) => {
     const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
@@ -129,28 +205,43 @@ const res = await page.evaluate((K) => {
    * against a surface without being round-tripped back through a fake rgb. */
   const ratio = (la, lb) =>
     (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-  /* The distribution of LUMINANCE over an object's own ink, as percentiles.
-   * Same mask as meanInk — pixels where the coin-present and coin-absent
-   * renders differ — but it keeps the spread instead of collapsing it, which
-   * is the whole point: a coin that reads on both a dark and a light surface
-   * is one whose ink SPANS, and a mean cannot express a span. */
-  const inkLum = (d, onA, onB, lx, ly, half) => {
-    const cx = Math.round(lx * K), cy = Math.round(ly * K), r = Math.round(half * K);
+  /* The distribution of LUMINANCE over the same pinned footprint — the spread
+   * rather than the mean, which is the whole point: a coin that reads on both a
+   * dark and a light surface is one whose ink SPANS, and a mean cannot express
+   * a span. */
+  const inkLum = (d, f) => {
     const v = [];
-    for (let y = cy - r; y <= cy + r; y++) {
-      if (y < 0 || y >= H) continue;
-      for (let x = cx - r; x <= cx + r; x++) {
-        if (x < 0 || x >= W) continue;
-        const i = (y * W + x) * 4;
-        if (onA[i] === onB[i] && onA[i + 1] === onB[i + 1] && onA[i + 2] === onB[i + 2]) continue;
-        v.push(lum([d[i], d[i + 1], d[i + 2]]));
-      }
+    for (let j = 0; j < f.idx.length; j++) { const i = f.idx[j]; v.push(lum([d[i], d[i + 1], d[i + 2]])); }
+    if (!v.length) return null;
+    v.sort((p, q) => p - q);
+    const at = (q) => v[Math.min(v.length - 1, Math.floor(v.length * q))];
+    return { n: v.length, p05: at(0.05), p50: at(0.50), p95: at(0.95) };
+  };
+  /* The retired form, kept ONLY so a number that moves can be attributed to the
+   * subject or to the instrument. Never gated on. */
+  const inkLumMoving = (d, onA, onB, f) => {
+    const v = [];
+    for (let j = 0; j < f.idx.length; j++) {
+      const i = f.idx[j];
+      if (onA[i] === onB[i] && onA[i + 1] === onB[i + 1] && onA[i + 2] === onB[i + 2]) continue;
+      v.push(lum([d[i], d[i + 1], d[i + 2]]));
     }
     if (!v.length) return null;
     v.sort((p, q) => p - q);
-    const at = (f) => v[Math.min(v.length - 1, Math.floor(v.length * f))];
+    const at = (q) => v[Math.min(v.length - 1, Math.floor(v.length * q))];
     return { n: v.length, p05: at(0.05), p50: at(0.50), p95: at(0.95) };
   };
+  /* How many pixels OF THE PINNED FOOTPRINT differ between two renders. */
+  const movedIn = (da, db, f) => {
+    let n = 0;
+    for (let j = 0; j < f.idx.length; j++) {
+      const i = f.idx[j];
+      if (da[i] !== db[i] || da[i + 1] !== db[i + 1] || da[i + 2] !== db[i + 2] || da[i + 3] !== db[i + 3]) n++;
+    }
+    return n;
+  };
+  /* The BOX form survives for the CAST section only, where the subject is a
+   * sprite rather than a coin and there is no projected ellipse to pin to. */
   const movedAt = (da, db, lx, ly, half) => {
     const cx = Math.round(lx * K), cy = Math.round(ly * K), r = Math.round(half * K);
     let n = 0;
@@ -169,10 +260,17 @@ const res = await page.evaluate((K) => {
   /* ── the occlusion set, re-derived from LAYOUT + the exported camera ────── */
   const grid0 = M.build();
   const isW = (c, r) => (r < 0 || r >= M.H || c < 0 || c >= M.W) ? false : M.isWall(grid0, c, r);
+  /* A dot is behind stone when the nearest stone SOUTH of it reaches below the
+   * dot's own BOTTOM edge, not its centre — `+ ry`, re-derived here from the
+   * exported camera rather than asked of the renderer. It was written without
+   * the `ry` term, which agreed with the renderer at POV_WALL_TILES 0.50 and
+   * disagrees by 8 coins at 1.15: a population that is 8 coins wrong is a
+   * population, not a rounding. */
   const occluded = (col, row) => {
+    const ry = V.COIN_R * V.povS(row + 0.5) * rowSquash(row);
     for (let q = row + 1; q < M.H; q++) {
       if (!isW(col, q)) continue;
-      return (V.povY(q) - V.WALL) < V.cell(col, row).cy;      // nearest stone only
+      return (V.povY(q) - V.WALL) < V.cell(col, row).cy + ry;   // nearest stone only
     }
     return false;
   };
@@ -198,16 +296,13 @@ const res = await page.evaluate((K) => {
   }
 
   // ── 1. THE COINS ─────────────────────────────────────────────────────────
-  const sA = G.newGame();
+  const sA = noCast(G.newGame());
   const da = shot(A, sA);
-  const sB = G.newGame();
+  const sB = noCast(G.newGame());
   for (let i = 0; i < sB.grid.orbs.length; i++) { sB.grid.orbs[i] = false; sB.grid.power[i] = false; }
   const db = shot(B, sB);
 
-  const coinMoved = (list) => list.map(([c, r]) => {
-    const cell = V.cell(c, r);
-    return { c, r, n: movedAt(da, db, cell.cx, cell.cy, 1.2) };
-  });
+  const coinMoved = (list) => list.map(([c, r]) => ({ c, r, n: movedIn(da, db, foot(c, r)) }));
   const hid = coinMoved(hidden), open = coinMoved(openAir);
   /* THE CONTROL. Open floor that never had a coin must show ZERO movement
    * between the two renders. Without it, a renderer that repainted the whole
@@ -230,8 +325,8 @@ const res = await page.evaluate((K) => {
    * pixels that move at each coin. The x-rayed coins must move a comparable
    * amount to the open-air ones — an absolute floor would be satisfiable by a
    * coin that merely wobbled. */
-  const lockA = G.newGame();
-  const lockB = G.newGame();
+  const lockA = noCast(G.newGame());
+  const lockB = noCast(G.newGame());
   /* runLocked() is `!!s.warden && deathElapsed(s) >= DEATH_LOCK_AT`, and
    * `deathElapsed` is `DEATH_TOTAL_F - s.deathFrames` — the death clock counts
    * DOWN. So a LARGE deathFrames means the death has barely started and the run
@@ -253,9 +348,9 @@ const res = await page.evaluate((K) => {
    * the colours rather than a second scalar is deliberate: the metric then
    * lives in one place, out in node, where it is unit-testable. */
   const lockSep = (list) => list.map(([c, r]) => {
-    const cell = V.cell(c, r);
-    const a = meanInk(dl1, da, db, cell.cx, cell.cy, 1.2);
-    const b = meanInk(dl2, da, db, cell.cx, cell.cy, 1.2);
+    const f = foot(c, r);
+    const a = meanInk(dl1, f);
+    const b = meanInk(dl2, f);
     /* LEGIBILITY IS NOT A CONTEST BETWEEN TWO MEANS. Measured that way it is
      * biased toward 1:1 and says so loudly: both means are taken over the same
      * mask, which includes the coin's antialiased RIM — pixels that are mostly
@@ -274,14 +369,20 @@ const res = await page.evaluate((K) => {
      * floor for the wrong one. Taking the best separation either end achieves
      * is exactly the "a dead coin must carry two values" finding, expressed as
      * a measurement instead of a comment. */
-    const dl = inkLum(dl2, da, db, cell.cx, cell.cy, 1.2);
-    const fl = inkLum(db, da, db, cell.cx, cell.cy, 1.2);
+    const dl = inkLum(dl2, f);
+    const fl = inkLum(db, f);
     const sep = (dl && fl)
       ? Math.max(ratio(dl.p95, fl.p50), ratio(dl.p05, fl.p50)) : 0;
+    /* THE SAME NUMBER THROUGH THE OLD MOVING MASK, carried alongside for one
+     * reason: when a long-standing check moves, the first question is whether
+     * the SUBJECT moved or the INSTRUMENT did, and a report that cannot answer
+     * it is worthless. Both are printed. */
+    const dlM = inkLumMoving(dl2, da, db, f), flM = inkLumMoving(db, da, db, f);
+    const sepM = (dlM && flM) ? Math.max(ratio(dlM.p95, flM.p50), ratio(dlM.p05, flM.p50)) : 0;
     return { c, r,
-             n: movedAt(dl1, dl2, cell.cx, cell.cy, 1.2),
+             n: movedIn(dl1, dl2, f),
              k: (a && b) ? contrast(a, b) : 0,
-             d: sep,
+             d: sep, dm: sepM,
              a, b };
   });
   const lockHid = lockSep(hidden), lockOpen = lockSep(openAir);
@@ -309,28 +410,68 @@ const res = await page.evaluate((K) => {
    * fraction, set out in node. */
   const DE = window.__de2000;
   const PX_JND = 2.3;
-  const inkChanged = (d1, d2, onA, onB, lx, ly, half) => {
-    const cx = Math.round(lx * K), cy = Math.round(ly * K), r = Math.round(half * K);
+  const inkChanged = (d1, d2, f) => {
+    let moved = 0;
+    for (let j = 0; j < f.idx.length; j++) {
+      const i = f.idx[j];
+      const e = DE.deltaE00(DE.srgbToLab([d1[i], d1[i + 1], d1[i + 2]]),
+                            DE.srgbToLab([d2[i], d2[i + 1], d2[i + 2]]));
+      if (e >= PX_JND) moved++;
+    }
+    return f.idx.length ? 100 * moved / f.idx.length : null;
+  };
+  const lockCov = (list) => list.map(([c, r]) => inkChanged(dl1, dl2, foot(c, r)));
+  const covHid = lockCov(hidden), covOpen = lockCov(openAir);
+
+  /* ── 1b-iii. THE MUST-FAIL CONTROL FOR THE PINNED SET ─────────────────────
+   *
+   * A fixed pixel set is only worth having if it CATCHES what a moving one
+   * misses, and that has to be demonstrated rather than argued. So the defect
+   * is synthesised here, in pixels, from renders already in hand — no game
+   * mutation, nothing to restore, deterministic:
+   *
+   *   HALF-BLIND — take the locked render and, inside every coin's footprint,
+   *                put the LIVE pixels back over the right-hand half. That is a
+   *                coin whose right half does not respond to the lock at all.
+   *
+   * Then the same coverage statistic is computed twice over that one synthetic
+   * render: once over the PINNED footprint, and once over the OLD moving mask
+   * (the pixels where coins-on and coins-off differ, intersected with what the
+   * half-blind render still changes). The pinned set must see the damage; the
+   * moving set must not. If ever both see it, or neither does, this file's
+   * central claim is broken and the numbers above mean nothing. */
+  const halfBlind = new Uint8ClampedArray(dl2);
+  for (const [c, r] of hidden.concat(openAir)) {
+    const f = foot(c, r);
+    for (let j = 0; j < f.idx.length; j++) {
+      const i = f.idx[j];
+      const px = (i / 4) % W;
+      if (px + 0.5 < f.cx) continue;                       // left half: leave locked
+      halfBlind[i] = dl1[i]; halfBlind[i + 1] = dl1[i + 1];
+      halfBlind[i + 2] = dl1[i + 2]; halfBlind[i + 3] = dl1[i + 3];
+    }
+  }
+  /* The OLD mask, restored here for exactly one purpose: to be shown blind. */
+  const inkChangedMoving = (d1, d2, onA, onB, f) => {
     let n = 0, moved = 0;
-    for (let y = cy - r; y <= cy + r; y++) {
-      if (y < 0 || y >= H) continue;
-      for (let x = cx - r; x <= cx + r; x++) {
-        if (x < 0 || x >= W) continue;
-        const i = (y * W + x) * 4;
-        if (onA[i] === onB[i] && onA[i + 1] === onB[i + 1] && onA[i + 2] === onB[i + 2]) continue;
-        n++;
-        const e = DE.deltaE00(DE.srgbToLab([d1[i], d1[i + 1], d1[i + 2]]),
-                              DE.srgbToLab([d2[i], d2[i + 1], d2[i + 2]]));
-        if (e >= PX_JND) moved++;
-      }
+    for (let j = 0; j < f.idx.length; j++) {
+      const i = f.idx[j];
+      if (onA[i] === onB[i] && onA[i + 1] === onB[i + 1] && onA[i + 2] === onB[i + 2]) continue;
+      if (d1[i] === d2[i] && d1[i + 1] === d2[i + 1] && d1[i + 2] === d2[i + 2]) continue;
+      n++;
+      const e = DE.deltaE00(DE.srgbToLab([d1[i], d1[i + 1], d1[i + 2]]),
+                            DE.srgbToLab([d2[i], d2[i + 1], d2[i + 2]]));
+      if (e >= PX_JND) moved++;
     }
     return n ? 100 * moved / n : null;
   };
-  const lockCov = (list) => list.map(([c, r]) => {
-    const cell = V.cell(c, r);
-    return inkChanged(dl1, dl2, da, db, cell.cx, cell.cy, 1.2);
-  });
-  const covHid = lockCov(hidden), covOpen = lockCov(openAir);
+  const med = (a) => { const s = a.filter((v) => v != null).sort((p, q) => p - q); return s.length ? s[s.length >> 1] : 0; };
+  const pinnedControl = {
+    intactPinned: med(hidden.map(([c, r]) => inkChanged(dl1, dl2, foot(c, r)))),
+    blindPinned: med(hidden.map(([c, r]) => inkChanged(dl1, halfBlind, foot(c, r)))),
+    intactMoving: med(hidden.map(([c, r]) => inkChangedMoving(dl1, dl2, da, db, foot(c, r)))),
+    blindMoving: med(hidden.map(([c, r]) => inkChangedMoving(dl1, halfBlind, da, db, foot(c, r)))),
+  };
 
   /* ── 1c. THE CONNECTOR WIRE ──────────────────────────────────────────────
    * `ctx.ellipse()` extends the current subpath, so a batch of ellipses with no
@@ -341,25 +482,87 @@ const res = await page.evaluate((K) => {
    *
    * Detected without naming a colour: mask every coin's own footprint, then
    * count the pixels that the coin layer changed OUTSIDE every mask. Coins draw
-   * inside their own footprints; a wire between them does not. */
-  const mask = new Uint8Array(W * H);
-  for (const [c, r] of orbs) {
-    const cell = V.cell(c, r);
-    const cx = cell.cx * K, cy = cell.cy * K;
-    const rx = 1.35 * K, ry = 1.35 * K;              // generous: 1.35 logical px around the centre
-    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
-      if (y < 0 || y >= H) continue;
-      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
-        if (x < 0 || x >= W) continue;
-        mask[y * W + x] = 1;
+   * inside their own footprints; a wire between them does not.
+   *
+   * ── THE CLAIM HAD TO CHANGE, BECAUSE THE LAYER DID ────────────────────────
+   *
+   * "Inside the coins and NOWHERE ELSE" was the whole truth while a dot was a
+   * disc. A live dot is a COAL now and carries a glow (drawDotHalos, radius
+   * DOT_HALO_R = 3.1 coin radii), so the coin layer legitimately paints far
+   * outside any coin's footprint and this check read 92.5% against a 4% ceiling
+   * — a red for a feature. Widening the mask to swallow the glow is not the fix
+   * either: the glow's disc is 4.5 logical px of radius and coins are 8 apart,
+   * so a mask that covers the glow covers the WIRE as well and the check goes
+   * blind to the exact defect it was written for.
+   *
+   * SO IT IS SPLIT ON DIRECTION, WHICH IS THE ONE THING THE TWO DIFFER IN, and
+   * still names no colour:
+   *
+   *   OUT-BRIGHT  ink outside the coin mask that got LIGHTER. That is the
+   *               glow — `lighter` composite, monotonically non-decreasing —
+   *               and it is REPORTED, bounded by the glow's own exported radius
+   *               so a runaway would still show.
+   *   OUT-DARK    ink outside the coin+seat mask that got DARKER. A stroked
+   *               connector between two ellipses is a dark line; nothing the
+   *               coin layer draws on purpose darkens anything beyond the
+   *               x-ray seat. THIS is the gated term, and it keeps the original
+   *               4% ceiling.
+   *
+   * The seat's own outer radius (XRAY_SEAT_R) is read from the export, not
+   * re-derived, so the day someone widens the socket this check does not start
+   * scoring it as a wire. */
+  const DOT = V.DOT || { HALO_R: 3.1, SEAT_R: 1.85 };
+  const paint = (radiiInCoinR, into) => {
+    for (const [c, r] of orbs) {
+      const cell = V.cell(c, r), sc = V.povS(r + 0.5), sq = rowSquash(r);
+      const rx = Math.max(1.35 * K, V.COIN_R * sc * radiiInCoinR * K);
+      const ry = Math.max(1.35 * K, V.COIN_R * sc * sq * radiiInCoinR * K);
+      const cx = cell.cx * K, cy = cell.cy * K;
+      for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+        if (y < 0 || y >= H) continue;
+        for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+          if (x < 0 || x >= W) continue;
+          into[y * W + x] = 1;
+        }
       }
     }
-  }
-  let inkIn = 0, inkOut = 0;
+  };
+  const mask = new Uint8Array(W * H);       // the coin itself, as before
+  paint(1.0, mask);
+  const maskSeat = new Uint8Array(W * H);   // the coin plus its dark socket
+  paint(DOT.SEAT_R, maskSeat);
+  let inkIn = 0, inkOutBright = 0, inkOutDark = 0;
   for (let i = 0; i < W * H; i++) {
     const j = i * 4;
     if (da[j] === db[j] && da[j + 1] === db[j + 1] && da[j + 2] === db[j + 2] && da[j + 3] === db[j + 3]) continue;
-    if (mask[i]) inkIn++; else inkOut++;
+    if (mask[i]) { inkIn++; continue; }
+    const before = db[j] + db[j + 1] + db[j + 2], after = da[j] + da[j + 1] + da[j + 2];
+    if (after >= before) inkOutBright++;
+    else if (!maskSeat[i]) inkOutDark++;
+  }
+  /* THE WIRE'S OWN MUST-FAIL CONTROL. A synthetic dark stroke between the
+   * centres of consecutive x-rayed coins — the exact shape `ctx.ellipse`
+   * without a `moveTo` produces — laid into a copy of the render. The dark term
+   * must count it; if it does not, the term is decoration. */
+  const wired = new Uint8ClampedArray(da);
+  let wirePx = 0;
+  for (let q = 1; q < hidden.length; q++) {
+    const a0 = V.cell(hidden[q - 1][0], hidden[q - 1][1]), a1 = V.cell(hidden[q][0], hidden[q][1]);
+    if (hidden[q - 1][1] !== hidden[q][1]) continue;             // same row = same batch
+    const steps = Math.ceil(Math.hypot(a1.cx - a0.cx, a1.cy - a0.cy) * K);
+    for (let t = 0; t <= steps; t++) {
+      const x = Math.round((a0.cx + (a1.cx - a0.cx) * t / steps) * K);
+      const y = Math.round((a0.cy + (a1.cy - a0.cy) * t / steps) * K);
+      if (x < 0 || x >= W || y < 0 || y >= H) continue;
+      const j = (y * W + x) * 4;
+      wired[j] = wired[j] >> 2; wired[j + 1] = wired[j + 1] >> 2; wired[j + 2] = wired[j + 2] >> 2;
+    }
+  }
+  for (let i = 0; i < W * H; i++) {
+    const j = i * 4;
+    if (wired[j] === db[j] && wired[j + 1] === db[j + 1] && wired[j + 2] === db[j + 2] && wired[j + 3] === db[j + 3]) continue;
+    if (mask[i] || maskSeat[i]) continue;
+    if (wired[j] + wired[j + 1] + wired[j + 2] < db[j] + db[j + 1] + db[j + 2]) wirePx++;
   }
 
   // ── 2. THE CAST, in an east-west corridor with stone directly south ──────
@@ -456,46 +659,43 @@ const res = await page.evaluate((K) => {
    * against itself.
    *
    * Ten renders, one per cell, at the SAME live state — only `frame` differs.
-   * The ink mask is the same coins-on/coins-off differential every other
-   * measurement in this file uses. */
+   *
+   * ── THE YARDSTICK WAS THE WORST OFFENDER, AND IT WAS THE ONE BEING GATED ──
+   *
+   * This file used to compute the spin two ways. FIXED masked every frame to the
+   * cell-0 footprint; OWN masked each frame to ITS OWN ink — and OWN is what the
+   * CH_VS_SPIN bound was taken against. That is the moving mask of note 1 in its
+   * purest form: an edge-on cell paints fewer pixels, so it is scored over fewer,
+   * more central pixels, its mean stays close to the wide face's, the spin looks
+   * SMALLER than it is, and the lock/spin ratio it is divided into comes out
+   * BIGGER. A yardstick that shrinks makes everything measured against it look
+   * longer, which is the precise shape of going green vacuously.
+   *
+   * There is ONE mask now — the pinned footprint — used for the spin exactly as
+   * it is used for the lock, so the ratio is finally between two numbers
+   * measured the same way. The consequence is honest and it is a HARDER bound to
+   * clear, not an easier one: the spin now includes the coverage the silhouette
+   * loses when the coin turns edge-on, which is real ink the eye really receives
+   * at that spot. */
   const SPINS = 10, SPIN_F = 6;               // COIN_CELLS, COIN_SPIN_F
   const spinShots = [];
   for (let i = 0; i < SPINS; i++) {
-    const sp = G.newGame();
+    const sp = noCast(G.newGame());
     sp.frame = i * SPIN_F;
     spinShots.push(shot(A, sp));
   }
-  /* TWO YARDSTICKS, because the spin changes two different things and only one
-   * of them is comparable to what the lock changes.
-   *
-   *   OWN  — each frame masked to ITS OWN ink (the pixels that frame's coin put
-   *          on the board, `shot(f)` against the coins-absent render). This is
-   *          the coin's COLOUR as it turns, with coverage divided out. It is
-   *          the like-for-like yardstick: the live and dead sheets are
-   *          pixel-identical in geometry, so the lock measurement is a pure
-   *          colour change too, and this is the only comparison that puts the
-   *          two on the same footing.
-   *
-   *   FIXED — every frame masked to the SAME cell-0 footprint, so an edge-on
-   *          frame averages in the floor showing through where the wide face
-   *          used to be. That is a COVERAGE change, not a colour change. It is
-   *          reported because it is what the eye receives at that spot, but it
-   *          is not what the lock does, and gating on it would compare a colour
-   *          change against a silhouette change. */
-  const spinInkOwn = hiddenOrb.map(([c, r]) => {
-    const cell = V.cell(c, r);
-    return spinShots.map((d) => meanInk(d, d, db, cell.cx, cell.cy, 1.2));
-  });
-  const spinInkFixed = hiddenOrb.map(([c, r]) => {
-    const cell = V.cell(c, r);
-    return spinShots.map((d) => meanInk(d, da, db, cell.cx, cell.cy, 1.2));
+  const spinInk = hiddenOrb.map(([c, r]) => {
+    const f = foot(c, r);
+    return spinShots.map((d) => meanInk(d, f));
   });
 
+  V.CAM.zoom(zShip);                          // leave the page as it was found
   return {
-    size: [W, H], scale: K,
+    size: [W, H], scale: K, zoomMeasured: 1, zoomShipped: zShip,
     counts: { orbs: orbs.length, hidden: hidden.length, openAir: openAir.length, eastWest: eastWest.length },
-    hid, open, ctrl, players, hunters, lockHid, lockOpen, inkIn, inkOut,
-    hiddenOrb, spinInkOwn, spinInkFixed, spins: SPINS, covHid, covOpen, pxJnd: PX_JND,
+    hid, open, ctrl, players, hunters, lockHid, lockOpen,
+    inkIn, inkOutBright, inkOutDark, wirePx, haloR: DOT.HALO_R, seatR: DOT.SEAT_R,
+    hiddenOrb, spinInk, spins: SPINS, covHid, covOpen, pxJnd: PX_JND, pinnedControl,
     wallTiles: V.WALL, tile: T, rows: M.H, cols: M.W,
   };
 }, K);
@@ -513,6 +713,8 @@ console.log(`\n  XRAY — the never-occlude rule, measured in PIXELS`);
 console.log('  ' + '─'.repeat(72));
 console.log(`  render ${res.size.join(' x ')} device px (${res.scale}x logical) · wall ${res.wallTiles} px ` +
             `(${(res.wallTiles / res.tile).toFixed(2)} tile) · board ${res.cols} x ${res.rows}`);
+console.log(`  CAM_Z ${res.zoomMeasured} — the whole board on canvas (shipped is ${res.zoomShipped}; ` +
+            `never-occlude is a property of the projection, not of the crop). Cast removed from both renders.`);
 console.log(`  ${res.counts.orbs} coins — ${res.counts.hidden} with stone in front, ${res.counts.openAir} in open air`);
 console.log(`  ${res.counts.eastWest} east-west corridor tiles have stone directly south\n`);
 
@@ -609,7 +811,9 @@ check('the DEAD coin is still legible against the floor it sits on',
   `open-air dead-vs-floor ${dfOpen.toFixed(2)}:1 (floor ${DEADFLOOR}:1, margin ` +
   `${(dfOpen - DEADFLOOR >= 0 ? '+' : '') + (dfOpen - DEADFLOOR).toFixed(2)}) · ` +
   `far-field p10 ${dfP10.toFixed(2)}:1 · ` +
-  `x-rayed ${dfHid.toFixed(2)}:1 REPORTED not gated (dimmed to 0.62 by design)`);
+  `x-rayed ${dfHid.toFixed(2)}:1 REPORTED not gated (dimmed to 0.62 by design) · ` +
+  `THE SAME COINS THROUGH THE OLD MOVING MASK: ${medBy(res.lockOpen, 'dm').toFixed(2)}:1 open-air, ` +
+  `${medBy(res.lockHid, 'dm').toFixed(2)}:1 x-rayed — so this red is the FLOOR, not the mask change`);
 
 /* ── THE SAME CLAIM, MEASURED IN A COLOUR SPACE THAT CAN SEE IT ─────────────
  *
@@ -760,8 +964,7 @@ const spreadOf = (sets) => sets.map((frames) => {
   }
   return m;
 });
-const spinOwn = spreadOf(res.spinInkOwn), spinFix = spreadOf(res.spinInkFixed);
-const spinMed = medOf(spinOwn), spinFixMed = medOf(spinFix);
+const spinMed = medOf(spreadOf(res.spinInk));
 const spinRatio = spinMed ? chHid / spinMed : Infinity;
 
 /* COVERAGE: the median x-rayed coin's percentage of ink that individually moves
@@ -779,18 +982,38 @@ check('the LOCK SIGNAL is a COLOUR CHANGE the x-rayed coins actually make (CIEDE
   `(floor ${CH_COVER_PCT}%, open-air ${covOpen.toFixed(0)}%) · ` +
   `its own spin moves that ink ${spinMed.toFixed(2)} dE00 over ${res.spins} cells ` +
   `— the lock is ${spinRatio === Infinity ? 'inf (this coin does not spin)' : spinRatio.toFixed(1) + 'x'} ` +
-  `that (floor ${CH_VS_SPIN}x) ` +
-  `[coverage-inclusive spin ${spinFixMed.toFixed(2)}, not gated]`);
+  `that (floor ${CH_VS_SPIN}x, PINNED footprint — the old self-masked yardstick is retired)`);
+
+/* ── THE PINNED SET, PROVEN AGAINST THE SET IT REPLACED ─────────────────────
+ * The half-blind coin is synthesised in the page (see 1b-iii). Both statistics
+ * are computed over the same synthetic render; the only difference is the mask.
+ * The pinned one must lose coverage, the moving one must not — that gap IS the
+ * reason the change was made, and it is asserted rather than asserted-about. */
+const PC = res.pinnedControl;
+const pinnedDrop = PC.intactPinned - PC.blindPinned;
+const movingDrop = PC.intactMoving - PC.blindMoving;
+check('CONTROL: the PINNED pixel set sees a half-blind coin, and the old moving mask does not',
+  pinnedDrop >= 20 && movingDrop <= 5,
+  `synthetic coin whose right half does not respond to the lock · ` +
+  `PINNED ${PC.intactPinned.toFixed(0)}% -> ${PC.blindPinned.toFixed(0)}% (drop ${pinnedDrop.toFixed(0)} pts, floor 20) · ` +
+  `old MOVING mask ${PC.intactMoving.toFixed(0)}% -> ${PC.blindMoving.toFixed(0)}% ` +
+  `(drop ${movingDrop.toFixed(0)} pts, ceiling 5 — it is blind by construction)`);
 
 /* THE CONNECTOR WIRE. Coins draw inside their own footprints; a stroked batch
- * with no moveTo draws a line between them. Anything the coin layer paints
- * outside every coin's mask is that wire. The shipped defect measured 19.7% of
- * all coin ink; 4% is a floor that tolerates antialiasing and nothing else. */
-const outPct = 100 * res.inkOut / (res.inkIn + res.inkOut || 1);
-check('the coin layer paints INSIDE the coins, and nowhere else',
-  outPct < 4,
-  `${res.inkOut} of ${res.inkIn + res.inkOut} device px of coin ink fall outside every coin footprint ` +
-  `— ${outPct.toFixed(1)}% (ceiling 4.0%)`);
+ * with no moveTo draws a line between them. The shipped defect measured 19.7% of
+ * all coin ink; 4% is a floor that tolerates antialiasing and nothing else. The
+ * term is now the DARKENING one only — see 1c for why, and for the synthetic
+ * wire that proves it still fires. */
+const total = res.inkIn + res.inkOutBright + res.inkOutDark || 1;
+const darkPct = 100 * res.inkOutDark / total;
+const brightPct = 100 * res.inkOutBright / total;
+check('the coin layer DARKENS nothing outside a coin and its own socket (the connector wire)',
+  darkPct < 4 && res.wirePx > 0,
+  `${res.inkOutDark} of ${total} device px of coin ink darken something outside the coin+seat mask ` +
+  `— ${darkPct.toFixed(2)}% (ceiling 4.0%) · the coal glow adds ${res.inkOutBright} px of LIGHT ` +
+  `(${brightPct.toFixed(1)}%, radius ${res.haloR} coin radii, reported not gated) · ` +
+  `MUST-FAIL CONTROL: a synthetic stroke between consecutive same-row x-rayed coins ` +
+  `scores ${res.wirePx} px on this term${res.wirePx > 0 ? '' : ' — THE TERM IS DECORATION'}`);
 
 check('CONTROL: empty floor shows NO coin (the differential is caused by coins)',
   res.ctrl.every((x) => x.n === 0),

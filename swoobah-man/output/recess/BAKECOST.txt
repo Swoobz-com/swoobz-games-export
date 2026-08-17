@@ -1,0 +1,5 @@
+  THE SURFACE, priced (headless desktop Chrome, 990x1741 device px, CAM_Z 1.62)
+    COLD bake  597 ms   the whole board-space shader at 48 px/cell, ONCE per page load
+    WARM bake  2.6 / 1.2 ms   a re-bake (zoom, rotation) — the PROJECTION alone; the raster is density-independent
+    per frame  0.542 ms   one drawImage of the window into the bake
+    bakes      4

@@ -1,0 +1,139 @@
+
+  MEASURE — the shipping renderer, at 11.239 logical px/cell, rendered 899x1581 device px so a mid-board cell is 50 px
+  ROI 700x700 = 14x14 cells at 99,316 · CAM_Z 1.62
+  GEOMETRIC lava area at the shipped inset m=0.469: 21.92% of the board
+
+  ══ TREATMENT — dots on ═══════════════════════════════════════════
+   lava: pool 27.42%  dots 2.79%  warm 30.21%   [reference pool 19.0% warm 21.9%]
+   GAP 1  cobbles 487   equiv width p10 12.8 / med 15.8 / p90 23.8 px   [reference 11.4 / 14.9 / 23.6]
+          lit/shadow on the frozen axis: median 1.173  p25 1.039  p75 1.286
+          flat fraction (<1.10): 33.9%   other axes: toward-lava 0.975  RANDOM 0.996  fitted 1.267
+   GAP 3  d-band      n       Y/far    ref
+           0- 2     9364   3.851    3.357
+           2- 4    15538   2.372    1.989
+           4- 6    13894   1.565    1.501
+           6- 8    12614   1.122    1.302
+           8-10    13124   1.028    1.204
+          10-12    12641   0.994    1.140
+          12-14    13542   0.972    1.094
+          14-16    13133   0.955    1.071
+          16-18    13421   0.942    1.061
+          18-20    13961   0.929    1.054
+          20-22    13755   0.917    1.063
+          22-24    13514   0.917    1.083
+          24-26    14153   0.908    1.093
+          26-28    13720   0.907    1.096
+          28-30    98794   1.059    0.940
+          S_Y = 2.1167   S_W = 1.3371
+   VERDICT  gap1 1.173 vs bar 1.1  -> PASS   (tile 1.121, reference 1.034)
+            flat 33.9% vs bar 82.1%  -> PASS
+            S_Y  2.1167 vs bar 1.4431  -> PASS   (tile 2.0181, reference 1.7385)
+            S_W  1.3371 vs bar 1.2535  -> PASS   (tile 1.356, reference 1.4225)
+
+  ══ TREATMENT — dots OFF (the surface alone) ═══════════════════════════════════════════
+   lava: pool 27.42%  dots 0.07%  warm 27.50%   [reference pool 19.0% warm 21.9%]
+   GAP 1  cobbles 556   equiv width p10 12.7 / med 14.9 / p90 23.9 px   [reference 11.4 / 14.9 / 23.6]
+          lit/shadow on the frozen axis: median 1.212  p25 1.133  p75 1.293
+          flat fraction (<1.10): 18.5%   other axes: toward-lava 1.002  RANDOM 1.002  fitted 1.241
+   GAP 3  d-band      n       Y/far    ref
+           0- 2     9364   4.124    3.357
+           2- 4    15538   2.540    1.989
+           4- 6    13894   1.676    1.501
+           6- 8    12614   1.202    1.302
+           8-10    13124   1.101    1.204
+          10-12    12641   1.065    1.140
+          12-14    13542   1.041    1.094
+          14-16    13133   1.023    1.071
+          16-18    13421   1.008    1.061
+          18-20    13961   0.995    1.054
+          20-22    13755   0.982    1.063
+          22-24    13514   0.982    1.083
+          24-26    14165   0.971    1.093
+          26-28    13911   0.971    1.096
+          28-30   161593   1.008    0.940
+          S_Y = 2.2667   S_W = 1.3583
+   VERDICT  gap1 1.212 vs bar 1.1  -> PASS   (tile 1.121, reference 1.034)
+            flat 18.5% vs bar 82.1%  -> PASS
+            S_Y  2.2667 vs bar 1.4431  -> PASS   (tile 2.0181, reference 1.7385)
+            S_W  1.3583 vs bar 1.2535  -> PASS   (tile 1.356, reference 1.4225)
+
+  ══ FLAT CONTROL — bevel and spill switched off ═══════════════════════════════════════════
+   lava: pool 27.17%  dots 0.15%  warm 27.32%   [reference pool 19.0% warm 21.9%]
+   GAP 1  cobbles 585   equiv width p10 12.7 / med 14.5 / p90 22.1 px   [reference 11.4 / 14.9 / 23.6]
+          lit/shadow on the frozen axis: median 1.001  p25 0.982  p75 1.019
+          flat fraction (<1.10): 97.1%   other axes: toward-lava 1.002  RANDOM 1.000  fitted 1.029
+   GAP 3  d-band      n       Y/far    ref
+           0- 2     9113   3.678    3.357
+           2- 4    15131   1.811    1.989
+           4- 6    13494   1.421    1.501
+           6- 8    12227   1.123    1.302
+           8-10    12698   1.028    1.204
+          10-12    12242   1.006    1.140
+          12-14    13087   1.007    1.094
+          14-16    12696   1.016    1.071
+          16-18    12976   1.015    1.061
+          18-20    13476   1.013    1.054
+          20-22    13285   1.012    1.063
+          22-24    13044   1.020    1.083
+          24-26    13639   1.014    1.093
+          26-28    13406   1.013    1.096
+          28-30   160347   0.994    0.940
+          S_Y = 1.8780   S_W = 1.1758
+
+  ══ THE LIP — the reference's own crossing profile ══════════
+   t      FAR     NEAR    LEFT    RIGHT      (t<0 stone, t=0 the last non-pool px, t>0 lava)
+  -14    0.98    1.01    1.05    1.05
+  -13    0.97    1.00    0.99    1.00
+  -12    0.98    0.99    0.98    0.98
+  -11    0.99    1.01    0.99    0.98
+  -10    1.01    1.01    1.01    1.01
+   -9    1.05    1.00    1.03    1.03
+   -8    1.10    0.96    1.07    1.07
+   -7    1.17    0.92    1.12    1.11
+   -6    1.26    0.88    1.18    1.17
+   -5    1.39    0.88    1.27    1.25
+   -4    1.55    0.98    1.42    1.42
+   -3    1.75    1.23    1.67    1.70
+   -2    2.05    1.67    2.04    2.09
+   -1    2.54    2.36    2.60    2.64
+    0    3.89    3.89    3.67    4.20
+    1    7.01    8.43    8.24    8.76
+    2    9.15   11.09   10.67   10.96
+    3   10.15   12.46   11.94   12.01
+    4   10.82   13.56   12.65   12.77
+    5   11.28   14.64   13.11   13.43
+    6   11.64   15.55   13.69   14.01
+    7   12.00   16.55   14.49   14.72
+    8   12.42   17.59   15.47   15.54
+    9   12.95   18.47   16.49   16.38
+   10   13.55   19.14   17.36   17.23
+   11   14.19   19.52   18.04   17.97
+   12   14.78   19.64   18.65   18.52
+   13   15.29   19.53   19.16   18.80
+   14   15.55   19.22   19.33   18.65
+
+   crossings  FAR 939 · NEAR 1169 · LEFT 1139 · RIGHT 1215
+   FAR peak at t=0        3.89      [reference 2.29]
+   NEAR minimum           0.88      [reference 0.74]
+   FAR    contact t=+1 / plateau  0.533   [reference 0.67-0.78]
+   NEAR   contact t=+1 / plateau  0.479   [reference 0.67-0.78]
+   LEFT   contact t=+1 / plateau  0.508   [reference 0.67-0.78]
+   RIGHT  contact t=+1 / plateau  0.541   [reference 0.67-0.78]
+   every boundary pixel (t=0) brighter than its own stone baseline: YES (min 3.67)
+
+  ══ THE POOLS ══════════════════════════════════════════════
+   16 connected pools in the ROI · largest 10 (cells^2): 14.01 · 6.67 · 6.44 · 4.51 · 3.99 · 3.64 · 3.40 · 2.93 · 2.11 · 2.00
+   median 2.522 · p90 6.55 · >=1 cell^2: 12
+   [REFERENCE 21 pools · largest 9.57 3.37 3.33 2.99 2.97 1.85 1.84 1.73 1.42 0.90 · median 0.755 · p90 3.33 · >=1: 9]
+
+  ══ THE LAVA'S VALUE RANGE ═════════════════════════════════
+   Ylin as sRGB bytes: d1 94 .. d9 166   [reference 91 .. 146; the brief's "89-164"]
+   Ylin d1 0.1108 med 0.1851 d9 0.3807 p99 0.6822 max 0.7769
+   [reference          0.1053        0.1489       0.2883       0.5924       0.7769]
+   V*255 deciles: 170 185 196 202 208 215 225 235 246   [reference 169 176 182 188 196 206 215 229 246]
+
+  ══ THE COLOUR LAWS ════════════════════════════════════════
+   brightest pixel #ffe542 at Ylin 0.7769   [ceiling 0.7769 — must not exceed]  -> PASS
+   cyan px 0  ·  pure #000000 0  ·  pure #FFFFFF 0   -> PASS
+   shadow saturation (darkest stone quartile) 0.496   [tile 0.474 · reference 0.543 by this method]
+   stone Ylin: d1 0.0091 med 0.0148 d9 0.0225   [reference 0.0093 / 0.0194 / 0.0379]

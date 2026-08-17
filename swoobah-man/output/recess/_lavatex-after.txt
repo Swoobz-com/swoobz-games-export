@@ -1,0 +1,50 @@
+
+  LAVATEX — the two tiles on the shipped board
+  ----------------------------------------------------------------------------
+  tiles      128x128 floor · 128x128 lava · 2-cell repeat · data URIs from js/lavatiles.js
+  bake       1604x2821 px at 7.9396 texels per logical px
+  frame      990x1741 device px (Pixel 7: 377 CSS at DPR 2.625) · CAM_Z 1.62
+
+  FAIL   THE OFF SWITCH IS BYTE-IDENTICAL TO HEAD — not "looks the same", the same bytes
+           the FLAT board (git show 9a37176:js/game.js, pinned by sha256, served as its own page) b50eb2a0c9f88058 · wired build with TEX off 6151d03cd55c001e · 990x1741 = 1.723.590 pixels, two independent 32-bit hashes over every byte · the HEAD page has no VIEW.TEX seam (false)
+  RED    [control] the SAME hash, fed the board with the tiles ON — a hash that could not tell them apart would make the check above vacuous
+           TEX on f05ca850e474004c vs HEAD b50eb2a0c9f88058
+  PASS   THE BAKE HAPPENS ONCE, NOT PER FRAME — the whole claim of bake-once-blit-window
+           from a cold board the first render costs 1 bake, and the next 240 frames of a real walk at the real speed cost 0 · the camera moves on most of those frames, which is exactly what made the old floor cache unusable · the bake is 1604x2821 px
+  RED    [control] the same counter, fed a DENSITY CHANGE — a counter stuck at 1 would pass the check above forever
+           changing CAM_Z 1.62 -> 1.25 takes the count 3 -> 4
+  PASS   THE WINDOW LANDS ON THE RIGHT BOARD PIXELS — against the STAGE-1 PROXY RENDER, the artefact that was approved
+           slid over the reference by -2..+2 DEVICE px in each axis, the least-difference alignment is (0, 0) at MAD 35.6346/255, against 36.3051 one px east and 36.4041 one px south · the proxy substituted 2 floor + 100 wall fills, so the reference is genuinely textured
+  FAIL   AND WHAT IS LEFT IS BOUNDED BY HALF A DEVICE PIXEL — the price of rounding the blit to a whole texel, measured against a KNOWN half-pixel shift
+           wired vs reference: 53.395% of pixels differ by more than 24/255 (flat 61.555, edges 99.263) · the SAME reference shifted by exactly 0.5 device px: 7.604% (flat 4.646, edges 19.081) · by 1.0 px: 15.253% (edges 35.199) · the residual is 1.6x heavier on edges than on flat surface, which is what a sub-pixel shift looks like · 0 of the 917.360 badly-different pixels are inside the GATE's own box, so drawing it one step later costs nothing
+  GREEN  [control] the same comparison, fed a reference ONE BOARD CELL away — the texture is a field, so an offset window is invisible by eye and this is the only thing that can see it
+           one cell east 64.681% of pixels badly wrong · one cell south 60.087% · at the right camera 53.396% · and one DEVICE px off, MAD goes 35.6346 -> 36.3051 (east) / 36.4041 (south)
+  FAIL   ROUTE-vs-LAVA — at 377 CSS px a stranger can still tell where they may walk (the plan's own gate)
+           14 of 1100 cells misclassifiable by the best single brightness threshold on the WIRED board (flat control 0 of 1100) · causeway median L 0.01453 · lava median L 0.09256 · gap 2.209x · brightest causeway 0.02061 vs darkest lava 0.01551
+  RED    [control] the same classifier, fed a SHUFFLED labelling — the same brightnesses, labels that mean nothing
+           461 of 1100 wrong (41.91%), against 14 on the real labelling
+  PASS   THE FRAME COST — the textured board stays inside the 8.33 ms half-budget
+           flat 2.291 ms/frame -> textured 0.696 ms/frame (0.30x) at CAM_Z 1.62, 990x1741 · budget 16.67 ms, gate 8.33 · HEADLESS DESKTOP, so this RANKS the two paths rather than certifying a phone · re-baking every frame instead of blitting the window would cost 2.205 ms (3.2x), which is what the bake-once check above is protecting
+  RED    [control] the SAME gate, fed a frame that renders the board 8 times — a budget that cannot be blown is not a budget
+           18.243 ms/frame against the 8.33 gate
+  PASS   THE LAYER-CLEAR FLASH STILL PAINTS — the one phase the bake declines, so the one branch nothing else walks
+           flash frame: no exception, 1.723.590 opaque px of 1.723.590 · and it is a DIFFERENT frame from the unflashed one (b3a3cd85b7b6005f vs f05ca850e474004c), so the flash is still a flash · the board goes flat for those frames by design — a static bake cannot carry an inverted board
+  RED    [control] the same hash, fed the UNFLASHED frame — a check that could not tell a flashed board from a normal one would pass on a board that never flashed
+           flashed b3a3cd85b7b6005f · unflashed f05ca850e474004c
+
+  THE COIN TABLE, RE-MEASURED ON THE WIRED BOARD  (_qa-xray method, 3:1 floor)
+  coin   board     n     min     median  max     under 3:1
+  dead   flat      506   1.044   2.923   6.113   279/506
+  dead   WIRED     506   1.042   3.125   9.339   127/506
+  live   flat      506   1.164   14.441  15.465  21/506
+  live   WIRED     506   1.153   15.482  17.378  21/506
+
+  PASS   THE MONEY DOES NOT GET WORSE UNDER THE TEXTURE — reported, and the dead coin's own defect is NOT this change's
+           dead coin under 3:1 279/506 flat -> 127/506 wired (median 2.923 -> 3.125) · live gold median 14.441 -> 15.482 · the dead ramp is HANDOFF item 2 and is not touched here
+
+  renders  14 PNGs in output/recess/_after-lavatex
+           WIRE-WIRED-*-ATSIZE377.png are 377 CSS px — the size the phone hands your EYE. Judge on those.
+           WIRE-WIRED-board-DEVICE.png vs WIRE-REFERENCE-proxy-DEVICE.png is the window check, by eye.
+
+  3 FAILED: THE OFF SWITCH IS BYTE-IDENTICAL TO HEAD — not "looks the same", the same bytes · AND WHAT IS LEFT IS BOUNDED BY HALF A DEVICE PIXEL — the price of rounding the blit to a whole texel, measured against a KNOWN half-pixel shift · ROUTE-vs-LAVA — at 377 CSS px a stranger can still tell where they may walk (the plan's own gate)
+  1 CONTROL(S) DID NOT GO RED — this probe is blind: the same comparison, fed a reference ONE BOARD CELL away — the texture is a field, so an offset window is invisible by eye and this is the only thing that can see it

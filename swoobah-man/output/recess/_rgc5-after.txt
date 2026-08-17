@@ -1,0 +1,24 @@
+
+RG-C5 death-render equivalence
+  A: bust out of rung 1  (multiplier 1.01x) → outcome won=false rung=1
+  B: bust out of rung 400 (multiplier 53.5204x) → outcome won=false rung=400
+  frames compared: 196 (surface 404x710.4 = 2x logical, byte for byte)
+  frames with ANY differing pixel:            1  [{"f":195,"phase":"settled","n":431,"nOutsideBanner":0}]
+  ...of those, during the dying animation:    0
+  ...of those, differing OUTSIDE the banner:  0
+
+LIVE board, rung 1 vs rung 400 (the probe the death test cannot do)
+  differing pixels: 225 of 287001.6  · confined to tiles col 19.4-20.3, row 3.9-4.8
+  same-rung control: 0 differing pixels (must be 0)
+
+STILLNESS at rest — same state rendered at 8 different frame counters
+  phase 'settled': 0 px move   (must be 0)
+  phase 'dying'  : 0 px move   (must be 0)
+  phase 'play'   : 73 px move   (the power-orb breath — expected non-zero)
+  phase 'idle'   : 71 px move   (the ATTRACT screen — pre-existing, see note)
+
+  VERDICT: PASS — every animated pixel is identical, the control is clean,
+           and the resolved board does not move a pixel across 8 frame
+           counters. Remaining rung-keyed pixels, if any, are listed above
+           with the tiles they occupy — read them before you believe this.
+

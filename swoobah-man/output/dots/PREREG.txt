@@ -1,0 +1,74 @@
+  THE DOTS — WHAT IS WRONG, AND WHAT THE PASS IS AIMED AT
+  ============================================================================
+  Written BEFORE any line of js/game.js was changed, off DOTSTAT-BASE.txt, so
+  the targets cannot be retrofitted to whatever the change happened to produce.
+
+  THE DIAGNOSIS, from the reference and the board measured by ONE function at
+  the reference's own 50 px/tile (output/dots/dotstat.mjs, DOTSTAT-BASE.txt):
+
+    THE BEADS ARE PURE WHITE, AND NOTHING WAS EVER GOING TO SEE IT.
+      1142 pixels of a 700x700 ROI are exactly #FFFFFF and every one of them is
+      a dot centre. The brightest pixel on the board is #ffffff at Ylin 1.0000,
+      against the reference's own ceiling of 0.7769 and a stated law that says
+      never #FFFFFF. It survived because output/recess/measure.mjs runs the
+      colour law on `const img = noDot` — the DOTS-OFF render. The one frame in
+      the file that cannot contain a dot is the frame the dot law was read from.
+      Same class of defect as the stillness check that counts blits.
+
+      The mechanism is in emberPaint: a solid #ffa03c body with a solid #ffdda4
+      core on top of it, both at full alpha under `lighter`, sums to
+      (255, 255, 224) before the halo is added.
+
+    EVERY DOT IS IDENTICALLY WHITE. CV of peak luminance across the field is
+      0.0000 — not low, ZERO — because `meta[i+1]` scales the ellipse RADII and
+      the fill under them is opaque, so the variation can never reach the
+      brightness. The reference reads 0.582. A field of 509 identical clipped
+      discs is the definition of a manufactured lattice.
+
+    THE EDGE IS A CLIFF. D50/D10 = 0.826 on the board against 0.520 on the
+      reference. 0.52 is a Gaussian to two decimals; 0.83 is a top hat. A peg
+      has a hard edge and a bloom does not.
+
+    THE ELONGATION IS REAL AND INVISIBLE. It is carried entirely by the halo,
+      whose whole visible extent (D10 radius 6.8 px) sits INSIDE the annulus at
+      which _qa-recess measures the stretch (1.35-4.2 coin radii = 12.2-38 px).
+      The stretch lives below the 10% level; the eye sees the round bullseye.
+
+    THE TOTAL IS ROUGHLY RIGHT — ink share 0.146 against the reference's 0.130.
+      This is NOT a pass about removing light. It is about redistributing it:
+      the same ink, at 2.6x the peak, in 0.36x the footprint, with no variance.
+
+  THE TARGETS. Reference values in brackets, by the same instrument.
+
+    T1  median peak Ylin              0.30 - 0.45      [ref 0.3813, board 1.0000]
+    T2  D50 / D10  (core-to-halo)     0.48 - 0.62      [ref 0.520,  board 0.826]
+    T3  CV of peak Ylin               >= 0.20          [ref 0.582,  board 0.0000]
+    T4  CV of bead area               >= 0.35          [ref 1.044,  board 0.188]
+    T5  ink share, dots / ROI ink     0.10 - 0.14      [ref 0.1298, board 0.1458]
+    T6  pure #FFFFFF pixels           0                [ref 0,      board 1142]
+        brightest board pixel Ylin    <= 0.7769        [ref 0.7769, board 1.0000]
+
+  WHAT IS DELIBERATELY NOT TARGETED, AND WHY.
+
+    THE BEAD'S ABSOLUTE DIAMETER. The reference runs 2.62 dots per tile; we run
+    exactly 1.010, because 509 dots are 509 rungs of the exact-96.000000% ladder
+    and the count may not move by one byte. We cannot match both the reference's
+    per-dot size and its dot density — they are the same picture seen two ways.
+    Matched per-dot size at our pitch would carry 38% of the reference's light
+    per unit of corridor. So the frame-level statistic (T5, ink share) is the
+    target and the per-dot size is left to fall out of it.
+
+    THE DEAD COAL. `emberPaint`, DOT_BODY_R, DOT_CORE_R and DOT_VAR are the ash
+    path and this pass does not touch them, so the dead coin's contrast against
+    the floor — an open blocker at 2.73:1 with 78/506 under the 3:1 line — is
+    the same number after as before, by construction rather than by measurement.
+    A live coal is LIGHT and a dead one is PAINT; that split already existed as
+    `lighter` vs `source-over`, and this only makes the live half an actual
+    light source.
+
+  THE HARD CONSTRAINTS, none of them retargeted:
+    ROUTE-vs-LAVA          <= 14 of 1100
+    _qa-recess             ALL GREEN, EVERY CONTROL RED
+    pre-registered metric  gap1 >= 1.100 · S_Y >= 1.4431 · S_W >= 1.2535
+    money files            round.js math.js tables.js entities.js byte-identical
+    PROTECT #6             the settled board byte-identical frame to frame
