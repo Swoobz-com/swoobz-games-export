@@ -46,7 +46,7 @@ byte-identical from `39f3494` to HEAD, verified with `git hash-object`.
 **Two credits spent** (~849 left) on one seedream tile sheet. The rebuild itself used none —
 it is procedural Canvas2D.
 
-## 3. THE FIVE LEARNINGS THAT MATTER MORE THAN THE CODE
+## 3. THE SIX LEARNINGS THAT MATTER MORE THAN THE CODE
 
 **① OPEN THE REFERENCE YOURSELF. DO NOT TRUST PROSE ABOUT IT — INCLUDING THIS FILE.**
 `characterpacman/map new.jpg` was described **three times in one session, twice by the
@@ -75,6 +75,19 @@ out at 1.100 against the reference's own 1.034 and the art was made to beat it.
 had never been measured: "a 24px sprite draws at ~13px" (it is a **2.79–3.03× upscale**);
 "thin walls are near-white hairlines brighter than any pool" (the reference's **narrowest lava
 is its coolest**, monotonically); "the whole-cell inset gives ~22%" (it gives **5.1%**).
+
+**⑥ A PROJECTION OF OUR OWN SETTINGS IS NOT A PROPERTY OF THE REFERENCE.** `docs/PLAN-3D-ATLAS.md`
+carried "the tilt and the cell agree" (`acos(0.86) = 30.68°` next to a cell ratio of 0.86) as if
+it corroborated the reference's camera pitch. It cannot: `BOARD_H = ROWS * TILE * POV_SQUASH`
+(`js/game.js:233`) makes the cell ratio and the tilt **the same constant computed twice** — they
+cannot disagree, so agreement proves nothing. `POV_SQUASH = 0.86` was never a measurement of
+`characterpacman/map new.jpg` either; it is what Tim **picked by eye** off a 3-cell contact sheet
+(`js/game.js:139-140`). Nobody had actually measured the reference's camera geometry until a
+dedicated round did (`output/pitch/`): reference **KY 1.9727, KX 1.4405** (near-pinhole), against
+our board's **KY 1.0000**. **Before treating a second number as corroboration, check whether it
+CAN differ from the first at all — if one is computed from the other, agreement is arithmetic,
+not evidence.** Same class of error as citing 30.68° as "elevation" when it is stated everywhere
+as degrees **from nadir** — a label swap nobody checked either.
 
 ## 4. WHAT TO DO NEXT — RANKED
 

@@ -222,6 +222,28 @@ The render camera is orthographic at **acos(0.86) = 30.68° from straight down**
 cell is 8 × 6.88 base px, ratio 0.86, so the tilt and the cell agree). At that tilt the ground
 foreshortens by cos = 0.860 and a **vertical face** by sin = **0.5103**. So in a 96 × 84 sprite:
 
+> **⚠ CIRCULARITY WARNING — added 2026-08-18, after a dedicated camera-measurement round
+> (`output/pitch/`). "The tilt and the cell agree" is an IDENTITY, NOT corroboration.**
+> `js/game.js:233` is `var BOARD_H = Math.round(ROWS * TILE * POV_SQUASH);` — so the cell ratio
+> (6.88 / 8 = 0.86) and `acos(POV_SQUASH)` are the SAME constant, `POV_SQUASH = 0.86`, expressed
+> twice. They cannot possibly disagree, so "the tilt and the cell agree" proves nothing about the
+> reference image — it is arithmetic, not evidence. `POV_SQUASH` is also not a measurement of
+> `characterpacman/map new.jpg` in the first place: it is a value Tim **picked by eye** off a
+> 3-cell contact sheet (`js/game.js:139-140`: *"POV_SQUASH is now the TILT knob: 1.00 is dead
+> overhead, 0.86 is the 'a bit more on top, maybe a little bit tilted' he picked"*; the sweep is
+> `output/povlab/povlab2.mjs:36`, `TILTS = [1.00, 0.86, 0.72]`). `output/atlas-cost/stamping.mjs`
+> (lines 25, 34, 38) reads that same constant back OUT of `js/game.js` by regex and prints
+> `acos(0.86) = 30.68°` — our own setting, read back and mistaken for a property of the
+> reference. Also: 30.68° is stated **from nadir (straight down)**, not as an elevation — do not
+> requote it as "~30.7° elevation" elsewhere, that is a second, separate error stacked on the
+> first. Twelve-plus scripts open the reference for hue/luminance/lava-area/lip-profile; **none
+> of them ever computed a camera angle from it, until this round.** The real measurements, off
+> the reference image, with passing controls: reference frame **KY (near/far row pitch) =
+> 1.9727**, reference frame **KX (horizontal convergence) = 1.4405** (KX² = 2.0751, 5.2% off the
+> measured KY — consistent with the reference being close to a true pinhole), against **our
+> shipped board's KY = 1.0000** (no vertical foreshortening at all). Artefacts:
+> `output/pitch/{PREREG,CALIB,MEASURE,SOLVE}.txt`, `MEASURE.json`, `OVERLAY-*.png`.
+
 | modelled depth d | world | far-wall band on screen | as tile-depth |
 |---|---|---|---|
 | 0.06 tile | 0.48 base px | **3.0 sprite px** | 0.036 |
@@ -377,6 +399,16 @@ The camera to render with: orthographic, pitched **acos(0.86) = 30.68° from str
 as its **3×3-cell neighbourhood and crop the centre cell** — the trick `stencil.mjs` already settled
 on, so bevels land on the true silhouette and interior edges come back flat instead of reading as a
 stack of sugar cubes.
+
+> **⚠ CIRCULARITY WARNING — added 2026-08-18 (see the fuller annotation at §2.3, ~line 221, and
+> `output/pitch/`).** "The two agree" here is the same identity, not a second source: `BOARD_H =
+> ROWS * TILE * POV_SQUASH` (`js/game.js:233`) is exactly why the 6.88-base-px cell and
+> `acos(0.86)` cannot disagree — both are `POV_SQUASH = 0.86`, which Tim **picked by eye** off a
+> contact sheet (`js/game.js:139-140`), not a measurement of the reference's camera. **This
+> paragraph's recommended render pitch (30.68° from nadir) has never been checked against the
+> reference's actual geometry.** A dedicated measurement round found the reference frame is
+> **KY 1.9727, KX 1.4405** (KX² 2.0751, ~pinhole), while our board measures **KY 1.0000** — before
+> committing render-farm cost to this pitch, that gap should be resolved, not assumed closed.
 
 ### 4.2 The candidates, judged on Tim's five factors
 
@@ -721,3 +753,11 @@ a board whose reference measures 22.0 %.**
 | 330 distinct 4×4 patterns → 40.61 MiB | `stamping.mjs` §3, option (c) costing |
 | RGBA/RGB disk ratio 1.393× | `js/lavatiles.js` header: the alpha strip saved 22,721 B off 80,522 |
 | heat field is `(col,row)`-pure | `js/game.js:1939-1945` |
+
+> **⚠ CIRCULARITY WARNING on the "30.68° tilt" row above — added 2026-08-18.** That number is
+> `acos(POV_SQUASH)`, i.e. our own hand-picked constant (`js/game.js:139-140`, Tim's pick off a
+> contact sheet) read back out of `js/game.js` by `stamping.mjs`'s regex — it is not an
+> independent measurement of the reference image's camera. See the full annotations at §2.3
+> (~line 221) and §4.1 (~line 375) for the writeup, and `output/pitch/` for the actual reference
+> geometry: **KY 1.9727, KX 1.4405** (KX² 2.0751, 5.2% off — near-pinhole), against our board's
+> **KY 1.0000** (no vertical foreshortening).

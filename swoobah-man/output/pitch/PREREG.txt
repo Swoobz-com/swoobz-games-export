@@ -1,0 +1,86 @@
+PREREG — CAMERA PITCH, STEP 1 (MEASURE)
+Written 2026-08-18 BEFORE any pixel of the reference or of our render was read by this round.
+House law (4): write the bar first, as a formula, with the reference's own number substituted later.
+House law (2): a check's verdict does not count until the check has been shown to see its subject.
+
+--------------------------------------------------------------------------------
+THE QUESTION
+--------------------------------------------------------------------------------
+Does `characterpacman/map new.jpg` show VERTICAL foreshortening (row pitch shrinking
+with depth) that our render does not have?
+
+--------------------------------------------------------------------------------
+THE DECISION QUANTITIES — the same three, measured by ONE module, on BOTH subjects
+--------------------------------------------------------------------------------
+Let p(d) = the screen distance between two consecutive board rows at depth d,
+    w(d) = the screen distance between two consecutive board columns at depth d.
+
+  Q1  KY = p(near) / p(far)                      the height compression ratio
+  Q2  A(d) = w(d) / p(d)   at d in {far, mid, near}   cell aspect, width:height
+  Q3  KX = w(near) / w(far)                      convergence — CONTROL, not the subject.
+      We already believe we match this at 1.3125. If the instrument disagrees with
+      that on our OWN render, the instrument is wrong and Q1/Q2 do not count.
+
+--------------------------------------------------------------------------------
+THE BAR — pre-registered, in the units the player actually gets
+--------------------------------------------------------------------------------
+"Already agree" is NOT defined as a ratio tolerance picked to be comfortable. It is
+defined as: NOTHING ON SCREEN WOULD MOVE.
+
+  Build povY_ref(u) = the row ladder implied by KY_ref, normalised to the SAME total
+  board depth BOARD_H our board already has (so this isolates PITCH DISTRIBUTION and
+  nothing else).
+  Let D = max over u in [0, ROWS] of | povY_ref(u) - povY_ours(u) |, expressed in
+  CSS px at the judged size ATSIZE377 (board width 377 CSS px).
+
+  AGREE  (report it, change nothing, stop)      iff  D < 1.0 CSS px
+  DIFFER (proceed to step 2)                    iff  D >= 1.0 CSS px
+
+  1.0 CSS px is the smallest displacement that can put a row boundary on a different
+  pixel of the device the player holds. Below it there is no visible change available
+  to buy, whatever the ratios say.
+
+  THIS BAR WILL NOT BE SOFTENED. If D lands at 1.05 the answer is DIFFER and the
+  change is worth ~1px, which is a fact to report, not a bar to move.
+
+--------------------------------------------------------------------------------
+MANDATORY CONTROLS — a control that must fail is the cheapest proof of sight
+--------------------------------------------------------------------------------
+The instrument is called on FOUR subjects through the SAME entry point, so "same
+instrument on all" is a property of the call graph:
+
+  C1  SYNTH-FLAT      a synthetic ladder with pitch ratio EXACTLY 1.000.
+                      Instrument MUST return KY = 1.000 +/- 0.02. If it returns
+                      anything else it is inventing pitch and Q1 is void.
+  C2  SYNTH-PINHOLE   a synthetic ladder generated from a known pinhole with
+                      KY = 1.7227 (= 1.3125^2) built in.
+                      Instrument MUST recover 1.7227 +/- 0.05. If it cannot recover
+                      a pitch it was HANDED, it cannot measure one it was not.
+  S1  REFERENCE       map new.jpg
+  S2  OURS            the live render at ATSIZE377, mid position, CAM_Z 1.62
+
+  C1 and C2 are the proof of sight. They are run and printed EVERY time, and their
+  numbers appear in the reported table beside S1 and S2. A run in which C1 or C2 is
+  out of tolerance produces NO verdict at all.
+
+--------------------------------------------------------------------------------
+MODEL CHECK — reported, never assumed
+--------------------------------------------------------------------------------
+For a true pinhole view of a flat plane, pitch scales as the SQUARE of the horizontal
+scale, so KY = KX^2 is FORCED. js/game.js:88 records a prior measurement off a
+DIFFERENT artefact (Tim's hand template) of KY 1.500 against KX^2 = 1.723, with the
+explicit note "this is not a pinhole".
+
+  The instrument therefore reports, for the reference:
+     KY_ref, KX_ref, KX_ref^2, and the residual of a pinhole fit to the row ladder.
+  A low residual means the reference IS a pinhole and KY is not free — it is KX^2.
+  A high residual means it is not, and KY must be taken from the ladder directly.
+  BOTH numbers are reported. Neither is chosen in advance.
+
+--------------------------------------------------------------------------------
+WHAT THIS ROUND MAY NOT DO
+--------------------------------------------------------------------------------
+- May not modify js/game.js or any file the game loads.
+- May not touch js/round.js, js/math.js, js/tables.js, js/entities.js at all.
+- May not retarget, soften or delete any existing gate.
+- Produces measurements and one table. Nothing else.

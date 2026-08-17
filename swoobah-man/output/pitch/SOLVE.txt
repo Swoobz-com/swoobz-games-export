@@ -1,0 +1,50 @@
+﻿
+  from js/game.js:  ROWS 50  COLS 25  TILE 8  POV_KX 1.3125  POV_SQUASH 0.86  BOARD_H 344  CAM_Z 1.62
+  from MEASURE.json: reference KY 1.9727, 32 rows currently in frame
+
+  POV_KY   rows in frame @row23   frame KY   far row px   near row px   aspect far   aspect near
+  ------------------------------------------------------------------------------------------------
+    1.00            31 (r8-38)     1.0000         6.88          6.88        0.923         1.085
+    1.50            33 (r6-38)     1.2318         5.50          8.26        1.078         0.983
+    2.00            33 (r5-37)     1.4202         4.59          9.17        1.241         0.930
+    2.50            34 (r4-37)     1.6024         3.93          9.83        1.415         0.895
+    3.00            35 (r3-37)     1.8030         3.44         10.32        1.609         0.870
+    3.50            37 (r1-37)     2.0185         3.06         10.70        1.912         0.851
+    4.00            38 (r0-37)     2.2086         2.75         11.01        2.220         0.837
+    4.50            38 (r0-37)     2.3711         2.50         11.26        2.442         0.826
+    5.00            38 (r0-37)     2.5000         2.29         11.47        2.664         0.817
+    6.00            38 (r0-37)     2.6471         1.97         11.79        3.108         0.803
+
+  TARGETS from the reference:  frame KX 1.4405   frame KY 1.9727
+  pinhole residual, recorded per Tim: measured KY 1.9727 vs KX^2 2.0751 = 5.2% — measured is used, derived is not.
+
+  CURRENT   POV_KX 1.3125   POV_KY 1.0000
+     frame        31 rows (r8-38)   KX 1.1749   KY 1.0000
+     row height   board 6.88 -> 6.88 logical px   frame 6.88 -> 6.88
+     cell aspect  frame 0.923 -> 1.085
+     far tile     authored square, drawn at 1.08x its height and 0.79x its width
+     POV_S_CAST   1.1563   cast scale across the frame 0.918 -> 1.079 (swing 17.5%)
+
+  A          POV_KX 1.3125   POV_KY 3.4580
+     frame        36 rows (r2-37)   KX 1.2029   KY 1.9698
+     row height   board 3.09 -> 10.67 logical px   frame 3.39 -> 8.70
+     cell aspect  frame 1.820 -> 0.853
+     far tile     authored square, drawn at 0.55x its height and 0.77x its width
+     POV_S_CAST   1.1563   cast scale across the frame 0.892 -> 1.072 (swing 20.3%)
+
+  B          POV_KX 1.3125   POV_KY 2.5000
+     frame        34 rows (r4-37)   KX 1.1913   KY 1.6024
+     row height   board 3.93 -> 9.83 logical px   frame 4.40 -> 8.30
+     cell aspect  frame 1.415 -> 0.895
+     far tile     authored square, drawn at 0.71x its height and 0.78x its width
+     POV_S_CAST   1.1563   cast scale across the frame 0.900 -> 1.072 (swing 19.1%)
+
+  C          POV_KX 1.7224   POV_KY 3.4584
+     frame        37 rows (r1-37)   KX 1.4405   KY 2.0059
+     row height   board 3.09 -> 10.67 logical px   frame 3.24 -> 8.70
+     cell aspect  frame 1.453 -> 0.779
+     far tile     authored square, drawn at 0.69x its height and 0.59x its width
+     POV_S_CAST   1.3612   cast scale across the frame 0.800 -> 1.153 (swing 44.1%)
+
+  wrote PANELS.json
+

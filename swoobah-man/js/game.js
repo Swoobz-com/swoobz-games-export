@@ -2067,10 +2067,43 @@
    *  taking this sentence's word for it, and its must-fail control is this
    *  function with the old whole-board step put back.
    *
-   *  Y IS NOT PER ROW, deliberately. POV_KY is 1, so povY is linear in the row
-   *  index and every row is exactly the same depth; anchoring y once at the
-   *  board's far edge is what makes the crust FLOW down the board instead of
-   *  restarting at every row seam.
+   *  Y IS PER ROW TOO, AND FOR THE SAME REASON. It used to take the step from
+   *  `povY(1) - povY(0)` — the FAR row's height — and anchor once at `povY(0)`.
+   *  That was correct only while POV_KY is 1, which makes povY linear in the row
+   *  index so every row is exactly the same depth; the comment here used to say
+   *  so, and say it deliberately. The moment POV_KY leaves 1 the far row is the
+   *  SHORTEST on the board, so a far-row step laid down the whole board puts the
+   *  crust too dense at the near edge and slides it against the stone it belongs
+   *  to — the identical defect the paragraph above describes for x at POV_KX
+   *  1.3125, in the other axis.
+   *
+   *  THE ANCHOR IS THE BOARD, NOT THE SCREEN, AND THAT IS WHAT KEEPS IT FLOWING.
+   *  x is anchored at board COLUMN 0 (`povX(0, u)`) with the row's own step;
+   *  y is now anchored at board ROW 0 with the row's own step. Solving
+   *
+   *      povY(row) = translateY + (rowH * n / img.height) * (row / n) * img.height
+   *
+   *  for translateY gives `povY(row) - rowH * row`: the pattern's phase at this
+   *  row is exactly `row / n` tiles, so advancing n rows advances exactly one
+   *  tile and the crust runs continuously down the board instead of restarting
+   *  at every seam. `n` is allowed to be fractional (TEX_CELLS2 is 3.7), which
+   *  is why this is arithmetic and not a modulo.
+   *
+   *  IT PAINTS AN IDENTICAL FRAME AT POV_KY 1, which is what makes it safe to
+   *  land ahead of any camera decision. With a constant pitch P, povY(row) =
+   *  povY(0) + P*row, so translateY collapses to povY(0) — the old literal.
+   *
+   *  MEASURED, NOT ARGUED, and the two claims are not the same claim:
+   *    the ARITHMETIC residual is 2.871e-12 px, not zero — povY(row) goes
+   *    through the camera transform and rowH*row through a multiply, so they
+   *    differ by an ulp or two and "the same number" would be false;
+   *    the RENDERED frame is 0 px different — old body vs new body, 1131x1989,
+   *    every channel.
+   *  `output/pitch/texrow-identity.mjs` is that check. It carries a CONTROL of
+   *  two loads of the SAME code because this frame is not reproducible across a
+   *  reload: the control differs by 217,789 px on its own. The first version of
+   *  that file had no control, read the reload as the treatment, and declared
+   *  this fix unsafe.
    *
    *  `dy` is the wall's extrusion: a top face is drawn POV_WALL above its own
    *  footprint, so its texture has to be lifted by the same amount or the pool
@@ -2080,9 +2113,11 @@
     if (!p || !p.setTransform || typeof DOMMatrix === 'undefined') return null;
     var u = row + 0.5, n = cells || TEX_CELLS, ph = phase || 0;
     var w = (povX(1, u) - povX(0, u)) * n;
-    var h = (povY(1) - povY(0)) * n;
+    var rowH = povY(row + 1) - povY(row);
+    var h = rowH * n;
+    var y0 = povY(row) - rowH * row;
     p.setTransform(new DOMMatrix()
-      .translateSelf(povX(0, u) + w * ph, povY(0) + (dy || 0) + h * ph * 1.7)
+      .translateSelf(povX(0, u) + w * ph, y0 + (dy || 0) + h * ph * 1.7)
       .scaleSelf(w / img.width, h / img.height));
     return p;
   }

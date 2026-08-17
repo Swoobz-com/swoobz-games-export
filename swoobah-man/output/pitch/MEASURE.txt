@@ -1,0 +1,62 @@
+﻿  OURS  1131 x 1989 device px, board CSS 377.0, mid tile (10,23)
+  REF   1280 x 720
+  C1 SYNTH-FLAT: 729 beads, bead r 3.9px, roll -0.000deg, bandTol 7.3, 27 bands, 26 ladder steps over y 55..665 [far n=6 near n=6]
+  C2 SYNTH-PINHOLE: 729 beads, bead r 3.4px, roll 0.000deg, bandTol 7.2, 27 bands, 26 ladder steps over y 53..661 [far n=7 near n=5]
+  S1 REFERENCE: 219 beads, bead r 3.1px, roll 0.009deg, bandTol 3.9, 28 bands, 24 ladder steps over y 112..602 [far n=9 near n=5]
+  S2 OURS: 105 beads, bead r 5.5px, roll 0.160deg, bandTol 13.7, 23 bands, 21 ladder steps over y 98..1751 [far n=6 near n=3]
+
+================================================================================================
+  CAMERA PITCH — STEP 1, MEASURE. One instrument (lattice.mjs), five subjects.
+================================================================================================
+
+  subject              beads  bands  steps    p_far   p_near       KY   per-step       KX
+  --------------------------------------------------------------------------------------------
+  C1 SYNTH-FLAT          729     27     26    24.38    24.38   1.0000     1.0000   1.0000
+  C2 SYNTH-PINHOLE       729     27     26    19.92    30.26   1.5189     1.0174   1.3180
+  S1 REFERENCE           219     28     24    12.04    23.74   1.9727     1.0251   1.4405
+  S2 OURS                105     23     28    62.26    62.35   1.0013     1.0000   1.1443
+
+  CONTROLS — the proof of sight. A run whose controls miss produces NO verdict.
+    C1 truth 1.0000  measured 1.0000  (tol 0.02)  OK
+    C2 truth 1.5212  measured 1.5189  (tol 0.05)  OK   [the camera's derivative ratio kx^2 is 1.7227, a different number by construction]
+    C3 OUR PROJECTION — source constants POV_KX 1.3125 POV_KY 1 POV_SQUASH 0.86
+       true ladder: 32 row centres in frame of 50, pitch 62.40 px CONSTANT, true KY 1.0000
+       instrument read KY 1.0013 and p 62.26 -> 62.35; bands land mean 1.36 px / worst 7.18 px off a real row (a row is 62.4 px)
+       ==> C3 OK
+
+    ==> CONTROLS PASS — the instrument returns ladders it was handed AND recovers our own known one.
+
+  Q2 — CELL ASPECT (bead-to-bead width : row pitch) at three depths
+  subject                far      mid     near   far/near    [width px / pitch px]
+  --------------------------------------------------------------------------------------------
+  C1 SYNTH-FLAT          1.744    1.735    1.744     1.000    42.4/24.3  42.3/24.3  42.4/24.3
+  C2 SYNTH-PINHOLE       1.704    1.503    1.347     1.265    32.2/18.9  37.4/24.9  42.4/31.5
+  S1 REFERENCE           1.670    1.324    1.052     1.587    19.6/11.7  24.3/18.4  28.2/26.8
+  S2 OURS                0.934    1.983    1.058     0.883    57.6/61.7  126.5/63.8  65.9/62.3
+  S2 OURS (exact)        0.919    0.992    1.085     0.847    57.3/62.4  61.9/62.4  67.7/62.4   rows 7/22/38
+                       exact KX across the 32 rows in frame: 1.1808   (full 50-row board: POV_KX 1.3125)
+
+  MODEL CHECK — reported, never used to produce KY.
+  A pinhole puts rows at y = yV + C/(k+k0); "linear" is the same ladder forced straight.
+  C1 SYNTH-FLAT        pinhole rms   6.31 px    linear rms   0.04 px    horizon yV    5450    KX^2 1.0000
+  C2 SYNTH-PINHOLE     pinhole rms  19.97 px    linear rms  13.74 px    horizon yV    5377    KX^2 1.7371
+  S1 REFERENCE         pinhole rms  26.60 px    linear rms  23.16 px    horizon yV    4460    KX^2 2.0751
+  S2 OURS              pinhole rms  86.46 px    linear rms  73.41 px    horizon yV   16744    KX^2 1.3093
+
+================================================================================================
+  THE PRE-REGISTERED BAR — PREREG.txt, written before any pixel was read
+================================================================================================
+
+  Reference KY (frame-edge to frame-edge)        1.9727
+  Ours      KY (same statistic, same instrument)  1.0013   [true value 1.0000]
+
+  The reference's KY, expressed as OUR ladder over the 32 rows now in frame,
+  normalised to the same total depth: full-range pitch ratio 2.4512.
+  Largest row-boundary displacement D = 209.9 device px at row 15 of 32
+                                     = 70.0 CSS px at ATSIZE377 (3.000 device px per CSS px)
+
+  BAR: AGREE if D < 1.0 CSS px.   D = 70.0 CSS px.
+  ==> DIFFER by 70x the bar. Step 2 is justified.
+
+  wrote MEASURE.json + OVERLAY-{C1,C2,S1,S2}.png
+

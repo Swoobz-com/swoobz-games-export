@@ -1,0 +1,12 @@
+﻿
+  frame 1131 x 1989 = 2249559 px, POV_KY = 1 (the shipped value)
+  arithmetic residual  max |povY(row) - rowH*row - povY(0)| = 2.871e-12 px
+
+  CONTROL   new vs new     217789 px differ (9.68%)  worst delta 57
+  TREATMENT new vs old     217789 px differ (9.68%)  worst delta 57
+  TREATMENT new vs old          0 px differ (second new load, same old)
+
+  ==> INDISTINGUISHABLE FROM THE HARNESS'S OWN NOISE. The control shows this frame is not
+      reproducible across reloads, so pixel equality cannot be the test — the treatment
+      sits inside the control and the arithmetic residual above is the real evidence.
+
