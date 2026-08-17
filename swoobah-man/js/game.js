@@ -2521,10 +2521,30 @@
   /* THE RING SITS DEEPER THAN IT DID. At 0.150 cells it landed 7.5 px inside the
    * pool — inside the window the contact ratio takes its PLATEAU from — so it
    * inflated the denominator and read as a bright hoop rather than as the pool's
-   * own flow. The reference's brightest band is 12-15 px in and is broad. */
-  var RING_D      = 0.270;      // the caustic ring that follows the outline
+   * own flow. The reference's brightest band is 12-15 px in and is broad.
+   *
+   * AND IT WAS STILL THREE TIMES THE REFERENCE'S, WHICH NOBODY HAD MEASURED. The
+   * paragraph above set RING_D against the right statistic — "the reference's
+   * plateau rises 7% from t=4 to t=13; a fixed ring took ours to 30%" — and then
+   * never re-read it after the move. Read now, through the gate's own
+   * output/recess/lip.mjs, over the plateau window t=4..14:
+   *
+   *                     FAR      NEAR     LEFT    RIGHT
+   *     reference      + 7.5%   - 2.0%   - 3.1%   + 9.1%
+   *     0d68afb        +23.0%   +26.6%   + 5.1%   +12.2%
+   *     with the rind  +15.8%   +21.1%   + 2.5%   - 1.2%
+   *
+   * The rind takes the LEVEL down and most of the SHAPE with it, but what is left
+   * on FAR and NEAR is the ring: it is the only term on the board whose strength
+   * is a function of depth into the pool, so it is the only thing that can still
+   * be tilting the window. So its amplitude comes down to where the statistic the
+   * comment above already named puts it, and its wander goes deeper so more of it
+   * falls beyond t=14 and stays visible in the pools big enough to hold it. This
+   * is the pool's own caustic band, not a lip term — LAVA_EDGE_LO, CONTACT_A and
+   * TROUGH_A are untouched by this pass and by the rind. */
+  var RING_D      = 0.295;      // the caustic ring that follows the outline
   var RING_L      = 0.120;
-  var RING_A      = 0.16;
+  var RING_A      = 0.178;
   var CAUST_S1    = 0.66;       // cells per lobe of the flow
   var CAUST_S2    = 0.27;       // ... and of its detail
   var CAUST_WARP  = 1.30;       // domain warp, so the flow bends instead of blotching
@@ -2648,11 +2668,206 @@
   var CHAN_BAND   = 0.115;      // half-swing of the along-run modulation, ramp units
   var CHAN_BS1    = 1.15;       // cells per lobe of its low octave
   var CHAN_BS2    = 0.43;       // ... and of its high one, at half amplitude
-  var CRUST_S     = 0.78;       // cells per cooled-rock lattice cell
-  var CRUST_R0    = 0.085, CRUST_R1 = 0.145;   // rock radius, cells
-  var CRUST_P     = 0.44;       // how many of those lattice cells carry a rock
-  var CRUST_LIN   = [0.0150, 0.0052, 0.0072];  // the rock itself
+  /* ── HOW MUCH ROCK A POOL CARRIES, AND WHY IT IS THE ROCKS THAT CARRY IT ────
+   *
+   * The reference's dark crust IS NOT LAVA. Sampled with the project's own
+   * classifier, a cooled plate in one of its pools fails `isLavaPx` outright —
+   * it is basalt, and it is therefore a HOLE in the reference's own lava mask,
+   * which is why the reference measures 19-22% pool where the eye sees more.
+   * That is the fact the first three builds of the crust skin missed: they tried
+   * to paint the crust as DARK LAVA, and dark lava has a floor at Ylin 0.09 (the
+   * classifier's) below which it stops being pool at all. A skin bounded there
+   * can be measured but it cannot be SEEN as rock, because rock is under it.
+   *
+   * So the split is: the ROCKS are the crust and they are the picture, the SKIN
+   * is the flow structure of what is left and it is the lip number. This lattice
+   * therefore goes from 0.72 rocks per square cell to 1.72 — the reference runs
+   * 2-4 in the pools it crusts and none at all in the ones it does not, which is
+   * what CRUST_CS/CRUST_C0 below reproduce. */
+  var CRUST_S     = 0.58;       // cells per cooled-rock lattice cell
+  /* GROWN FROM 0.085/0.145, AND THE SPREAD MATTERS MORE THAN THE MEAN. At the
+   * old pair every rock in the pool was between 8.5 and 14.5 px across at the
+   * reference's own 50 px/tile, which is a uniform sprinkle of identical dots;
+   * the reference's rocks run from ~12 px to ~60 px and come in families. */
+  var CRUST_R0    = 0.082, CRUST_R1 = 0.245;   // rock radius, cells
+  var CRUST_P     = 0.52;       // how many of those lattice cells carry a rock
+  var CRUST_WOB   = 0.30;       // how far the outline leaves the circle
+  /* A ROCK, NOT A HOLE. This was (0.0150, 0.0052, 0.0072) — Ylin 0.0067, under
+   * HALF the causeway's own stone at 0.0156 — painted as a flat fill, so at 15 px
+   * it read as a punched void rather than as a plate of cooled basalt. It is now
+   * 0.72 of the causeway's value and it is SHADED, on the same frozen light axis
+   * every cobble on the board is shaded on. Nothing here approaches #000000 and
+   * the darkest pixel a rock can produce is #190c12. */
+  var CRUST_LIN   = [0.0250, 0.0107, 0.0195];  // the rock itself
+  var CRUST_BEV   = 0.55;       // ... and its own bevel, along LIGHT_L
+  var CRUST_CS    = 2.10;       // cells per lobe of the FAMILY field
+  var CRUST_C0    = 0.28;       // how empty its emptiest stretch gets
   var CRUST_RIM   = 0.055;      // the lava glowing round it
+
+  /* ── THE CRUST SKIN — WHY THE POOLS READ AS ORANGE SHAPES WITH HOLES IN THEM
+   *
+   * Tim, on the reference: "the reference carries dark cooled crust INSIDE the
+   * pool body so bright liquid reads as breaking through; ours read as filled
+   * orange shapes with holes punched in."
+   *
+   * That is a FIGURE/GROUND claim and it is measurable. output/channels/chanstat
+   * §2 component-labels the dark and the bright halves of every pool interior at
+   * the interior's OWN q30, so the split is scale-free and cannot be tuned:
+   *
+   *                        dark blobs   median blob   dark:bright count
+   *     reference              48           67 px          1.17
+   *     0d68afb                41           95 px          1.37
+   *
+   * Ours are FEWER and BIGGER — a field with islands on it. The reference's
+   * cooled skin is finely divided and its bright is what runs BETWEEN the
+   * pieces, which is what "breaking through" means.
+   *
+   * AND IT IS THE SAME DEFECT AS THE LIP RED, WHICH IS THE PART WORTH WRITING
+   * DOWN. The lip gate reads contact / plateau, and the plateau is the pool's own
+   * value 3..13 px inside its edge. Measured with output/interiors/lipdump.mjs,
+   * through the SAME output/recess/lip.mjs the gate imports:
+   *
+   *                        t=4     t=14    the climb across the plateau window
+   *     reference FAR      8.49     9.13    + 7.5%
+   *     reference NEAR     7.10     6.96    - 2.0%
+   *     reference LEFT     8.17     7.92    - 3.1%
+   *     0d68afb   FAR     10.07    13.11    +30.2%
+   *     0d68afb   NEAR    12.99    16.77    +29.1%
+   *     0d68afb   LEFT    12.51    14.19    +13.4%
+   *
+   * THE REFERENCE'S POOL DOES NOT GET BRIGHTER AS YOU GO INTO IT. Ours gains a
+   * third. A denominator that climbs is a contact ratio that falls, and that is
+   * the 0.655 / 0.600 / 0.637 / 0.609 the gate reports.
+   *
+   * PROOF THAT THE RED IS NOT IN THE LIP, AND IT IS CHEAP: the FLAT control —
+   * `VIEW.RECESS.flat`, which switches the ENTIRE lip off, bevel and spill and
+   * contact and trough — reads contact 0.630 / 0.612 / 0.659 / 0.604. The same
+   * numbers. Contact cannot be moved from the stone side because contact is
+   * lava. It is an interior statistic wearing a lip's name.
+   *
+   * SO THE RIND IS DEPTH-RAMPED, and that is the one design decision here. Crust
+   * forms where the surface is oldest and slowest, which is away from the wall
+   * the lava is fed against, and the reference paints it that way — its rims run
+   * clean and its rocks sit in the middle. Ramping the skin in across exactly the
+   * plateau window therefore does the picture and the number with one term, and
+   * because it starts BEYOND the contact pixel the ratio moves by lowering its
+   * denominator rather than by lifting its edge. Nothing on the stone side of the
+   * boundary is touched by any line below.
+   *
+   * THE COOLING CANNOT DELETE LAVA, AND THAT IS ENFORCED RATHER THAN HOPED. The
+   * fire ramp falls under the classifier's own floor (Ylin 0.09, which the ramp
+   * crosses at xv 0.295) well before its bottom, so an unbounded subtraction
+   * would quietly turn interior pixels into NON-POOL — deleting lip crossings,
+   * shrinking the pool mask and costing ROUTE-vs-LAVA, all silently. The cooling
+   * is therefore CLAMPED at CSKIN_FLOOR, which is where that floor sits on the ramp:
+   * the skin cools the MOLTEN part of the pool, which is also what a crust does.
+   *
+   * THE FIRST BUILD OF THIS TERM WAS A GIRAFFE, and the three things that made
+   * it one are worth keeping written down, because each is a different mistake:
+   *
+   *   · the plates were 0.38 of a cell — 19 px at the reference's own scale,
+   *     where the reference's vein cells run 40-70 px. Small cells read as a
+   *     CRACKLE GLAZE, which is a surface pattern, not a raft of rock.
+   *   · the seam was painted HOTTER than the pool (a +0.055 lift). That makes the
+   *     network the figure and inverts the very thing being fixed. The seam is
+   *     now simply the lava the crust has NOT covered — "breaking through" is an
+   *     absence, and painting it as a presence is how a skin becomes a lattice.
+   *   · nothing varied at a scale larger than one plate, so every square inch of
+   *     every pool was equally crusted. Real crust rafts: crusted stretches and
+   *     open molten ones. That is CSKIN_CS/CSKIN_C0, and it is what actually
+   *     stopped it looking printed.
+   *
+   * A WORLEY CELL IS A CONVEX POLYGON and a plate of cooled basalt is not, so the
+   * cell field is read through the caustic's own domain warp at CSKIN_W. Warping
+   * the SAMPLE rather than the distance is the same trick, and for the same
+   * reason, as RECESS_DOM on the pool outline itself.
+   *
+   * AND THE PLATE'S EDGE IS A THRESHOLD, NOT A RAMP. The second build made the
+   * seam a smoothstep over its whole half-width, which is a BLUR: the plates
+   * stopped being plates and the pool went back to being a soft field with soft
+   * veins in it — 2 of 4 contact ratios, and no crust the eye can name. A cooled
+   * raft has an EDGE. So the crack is a width (CSKIN_VEIN, in gap units, which
+   * for two seeds is twice the distance from their bisector — so it is the
+   * crack's full width in cells) with a narrow soft band on it (CSKIN_SOFT) and
+   * a flat interior behind it. Crisp edge, flat plate, molten crack.
+   *
+   * THE FLOOR IS A CLAMP, AND IT HAD TO BECOME ONE. The first build wrote it as
+   * `cool * smoothstep((xv - FLOOR)/KNEE)`, which is not a floor at all: at
+   * xv = 0.39 with a knee of 0.10 that smoothstep is 1.0, so the whole 0.29 of
+   * cooling was subtracted and the pixel landed at 0.10 — a third of the way
+   * UNDER the bound it was advertised as respecting. The second was an honest
+   * soft minimum, `cool * room / (room + cool)`, provably above the floor — and
+   * it never delivered the cooling: a plate sat at 0.62 of the pool's own value
+   * where the reference's sits at a quarter, so the crust could be measured but
+   * not SEEN. A cooled raft is FLAT, so the floor is now a plain clamp: the plate
+   * cools until it reaches the floor and then stops, which is both what the
+   * picture wants and the only form of the three that is trivially provable.
+   *
+   * AND THE FLOOR IS FLAT, AFTER A DEPTH-GATED ONE WAS BUILT AND MEASURED AND
+   * THROWN AWAY. The idea was sound and the measurement killed it, so it is worth
+   * a paragraph rather than a silent deletion. The classifier floor exists to
+   * protect the POOL MASK — a plate under Ylin 0.09 stops being pool, which
+   * deletes lip crossings and shrinks everything downstream — and past 0.30 of a
+   * cell there is no lip window left to protect, so the floor was relaxed there
+   * and the deep middles were allowed to go to real basalt values. It made the
+   * crust darker and it cost far more than it bought (output/interiors/interstat,
+   * dark set at the interior's own q30, same ROI):
+   *
+   *                        interior px   dark/10k   median   largest    d:b
+   *     reference               22750      21.10       67    11%       1.17
+   *     0d68afb                 24295      11.11      190    21%       1.69
+   *     deep floor -0.200        4640      25.86      117    21%       0.71
+   *     deep floor -0.105        4952      28.27      114    19%       0.88
+   *     flat floor (shipped)    18944      19.53      115    10%       1.85
+   *
+   * The relaxed floor collapsed the pool interior to a FIFTH of the reference's
+   * and overshot its blob density by a third, because a rind that leaves the
+   * classifier chops the mask everywhere at once — the pools stop being pools
+   * with crust on them and become gravel. The flat floor lands within 8% of the
+   * reference on blob density and within a point on the largest blob's share.
+   *
+   * WHAT IT COSTS, STATED PLAINLY: the d:b column, which is §2's own verdict
+   * line, goes the WRONG WAY (1.69 -> 1.85 against the reference's 1.17). Our
+   * cooled crust is bounded at Ylin 0.09 because it is LAVA; the reference's is
+   * not bounded at all because it is ROCK. Inside that bound the darkest thirty
+   * per cent of our interior cannot be made to BE the crust, so the bright stays
+   * one connected field. The rocks are the part of this pass that answers that,
+   * and they are not in this statistic — the reference's are not either. */
+  var CSKIN_S     = 0.95;       // cells per plate of cooled rind
+  var CSKIN_JIT   = 0.85;       // how far a plate's seed leaves its lattice cell
+  var CSKIN_W     = 0.35;       // how much of the caustic's warp the plates take
+  var CSKIN_A     = 0.310;      // how far a plate's middle cools, RAMP UNITS
+  var CSKIN_VEIN  = 0.165;      // the molten crack between two plates, cells
+  var CSKIN_SOFT  = 0.050;      // ... and how sharply the plate's edge meets it
+  var CSKIN_VS    = 2.40;       // cells per lobe of the CRACK-WIDTH field
+  /* THE RAMP IS SHORT AND IT SITS WHERE IT DOES FOR A MEASURED REASON. The lip's
+   * plateau runs 3..13 px inside the boundary — 0.06 to 0.26 of a cell — and its
+   * contact pixel is the FIRST lava pixel, one px in. A rind that fades in across
+   * the whole window (0.075 -> 0.265, which the third build used) is only half
+   * present where the window is, so it cools the denominator by half of what it
+   * looks like it should: measured 0.685 / 0.626 against 0.712 / 0.671 for a
+   * WEAKER rind with a shorter ramp. Full by 6 px is what the statistic asks for,
+   * and it still leaves the boundary pixel and its resample neighbours clean. */
+  /* AND IT KEEPS THICKENING AFTER IT HAS FORMED, which is a second gradient and
+   * not the same one. The ramp above decides WHERE there is a rind at all; this
+   * decides how heavy it is, and it grows all the way across the plateau window.
+   * Both the picture and the number want it: crust is oldest and thickest
+   * furthest from the wall the lava is fed against, and the reference's plateau
+   * is FLAT (FAR +7.5%, NEAR -2.0%, LEFT -3.1% from t=4 to t=14) where a build
+   * with a formed-but-uniform rind still climbed +20% / +23% / +5%. A rind of
+   * constant weight lowers the whole plateau and leaves its SHAPE alone, and the
+   * contact ratio is a shape. */
+  var CSKIN_T0    = 0.055;      // where the rind starts, cells from the pool's edge
+  var CSKIN_T1    = 0.125;      // ... and where it is fully formed
+  var CSKIN_G     = 1.25;       // how much heavier it gets by CSKIN_TG, as a fraction
+  var CSKIN_TG    = 0.400;      // where it has finished thickening, cells
+  var CSKIN_MOT   = 0.075;      // the fine speckle on top of it, ramp units
+  var CSKIN_MS    = 0.155;      // its scale, cells
+  var CSKIN_L0    = 0.360;      // the ramp index below which the flow reads COLD
+  var CSKIN_L1    = 0.300;      // ... and how much of the ramp that fades over
+  var CSKIN_CS    = 3.10;       // cells per lobe of the CRUSTED-vs-OPEN field
+  var CSKIN_C0    = 0.26;       // below this the stretch is open molten lava
+  var CSKIN_FLOOR = 0.300;      // the ramp index the classifier's Ylin 0.09 sits at
 
   /* THE EMBER SEATS — the light a coal throws on the stone it sits on, BAKED.
    * Elongated along the corridor the dot is standing in, so consecutive seats
@@ -3008,6 +3223,59 @@
     }
     function enc(v) { return ENC[v <= 0 ? 0 : v >= 1 ? 4096 : (v * 4096) | 0]; }
 
+    /* ── THE TWO LATTICES, RESOLVED ONCE ──────────────────────────────────────
+     *
+     * The crust skin reads NINE plate seeds per lava pixel and the cooled rocks
+     * read nine rock sites, and both used to re-hash every site at every pixel:
+     * 18 hashes for the skin and about 50 for the rocks, over a 1200x2400
+     * surface. Measured with output/interiors/bakebench.mjs, alternated A/B/A/B
+     * in one browser so neither build pays the other's JIT, the bake went from
+     * 822 ms to 988 ms — a fifth, on the one loop that has to finish before the
+     * first frame.
+     *
+     * Both lattices are a few thousand entries. They are resolved here, in the
+     * SAME ORDER and with the SAME hash arguments, so the tables are the values
+     * the per-pixel code was computing and the board is BYTE-IDENTICAL — which
+     * is not asserted, it is checked: output/interiors/shoot.mjs hashes every
+     * panel, and all seven matched across this change.
+     *
+     * The margin is 3 lattice cells on every side. The skin samples a WARPED
+     * coordinate that can leave the board by CSKIN_W x the caustic warp — about
+     * 0.23 of a cell — and then looks one further cell out, so two would do; the
+     * third is there so that moving CSKIN_W or the warp cannot silently walk off
+     * the table and change the art at the board's rim. */
+    var LAT_PAD = 3;
+    var skW = Math.ceil(COLS / CSKIN_S) + 2 * LAT_PAD + 2;
+    var skH = Math.ceil(ROWS / CSKIN_S) + 2 * LAT_PAD + 2;
+    var skX = new Float64Array(skW * skH), skY = new Float64Array(skW * skH);
+    var skA = new Float64Array(skW * skH);
+    for (j = 0; j < skH; j++) {
+      for (i = 0; i < skW; i++) {
+        var gi = i - LAT_PAD, gj = j - LAT_PAD, q = j * skW + i;
+        skX[q] = (gi + 0.5 + (heatHash(gi * 31 + 17, gj * 47 + 5) - 0.5) * CSKIN_JIT) * CSKIN_S;
+        skY[q] = (gj + 0.5 + (heatHash(gi * 59 + 83, gj * 71 + 29) - 0.5) * CSKIN_JIT) * CSKIN_S;
+        skA[q] = 0.50 + heatHash(gi * 13 + 7, gj * 17 + 3);
+      }
+    }
+    var rkW = Math.ceil(COLS / CRUST_S) + 2 * LAT_PAD + 2;
+    var rkH = Math.ceil(ROWS / CRUST_S) + 2 * LAT_PAD + 2;
+    var rkX = new Float64Array(rkW * rkH), rkY = new Float64Array(rkW * rkH);
+    var rkR = new Float64Array(rkW * rkH), rkP1 = new Float64Array(rkW * rkH);
+    var rkP2 = new Float64Array(rkW * rkH), rkOn = new Uint8Array(rkW * rkH);
+    for (j = 0; j < rkH; j++) {
+      for (i = 0; i < rkW; i++) {
+        var ri = i - LAT_PAD, rj = j - LAT_PAD, p = j * rkW + i;
+        var ex0 = (ri + 0.5 + (heatHash(ri * 7 + 41, rj * 11 + 3) - 0.5) * 1.4) * CRUST_S;
+        var ey0 = (rj + 0.5 + (heatHash(ri * 29 + 13, rj * 37 + 61) - 0.5) * 1.4) * CRUST_S;
+        var fam = heatNoise(ex0 / CRUST_CS + 63.11, ey0 / CRUST_CS + 12.97);
+        rkX[p] = ex0; rkY[p] = ey0;
+        rkOn[p] = heatHash(ri * 19 + 5, rj * 23 + 91) < CRUST_P * (CRUST_C0 + (1 - CRUST_C0) * 2 * fam) ? 1 : 0;
+        rkR[p] = CRUST_R0 + Math.pow(heatHash(ri * 43 + 77, rj * 53 + 19), 1.7) * (CRUST_R1 - CRUST_R0);
+        rkP1[p] = heatHash(ri * 97 + 31, rj * 89 + 7) * 6.2832;
+        rkP2[p] = heatHash(ri * 61 + 23, rj * 101 + 53) * 6.2832;
+      }
+    }
+
     for (py = 0; py < H; py++) {
       var v = (py + 0.5) / P;
       /* the field, bilinear, and its gradient — the direction the lava lies in */
@@ -3071,6 +3339,77 @@
             var b2 = heatNoise(u / CHAN_BS2 + 88.17, v / CHAN_BS2 + 67.41) - 0.5;
             xv += CHAN_BAND * ck * (b1 * 2 + b2) * 0.667;
           }
+          /* ── THE COOLED RIND. See THE CRUST SKIN above for why this is the
+           * same change as the lip red.
+           *
+           * A WORLEY CELL FIELD, AND THE CHOICE OF STATISTIC IS THE WHOLE POINT.
+           * q1 is the distance to the nearest plate seed and q2 to the second,
+           * so their DIFFERENCE is zero exactly on a plate boundary and largest
+           * in a plate's middle. Cooling the middle and leaving the boundary hot
+           * makes the bright set a CONNECTED NETWORK by construction — a skin the
+           * liquid comes through — where a blob field (which is what the cooled
+           * ROCKS are, and what the pools read as today) can only ever be islands
+           * laid on a ground. The two are not the same picture at any amplitude.
+           *
+           * The 3x3 search is EXACT because CSKIN_JIT is under 1.0: a seed may
+           * leave its own lattice cell by at most 0.425 of a spacing, so no seed
+           * outside the ring can ever be the nearest or the second nearest. */
+          if (ck < 1) {
+            var dp = smooth01((t - CSKIN_T0) / (CSKIN_T1 - CSKIN_T0)) * (1 - ck);
+            /* CRUSTED HERE, OPEN THERE — read at a scale of three cells, so a
+             * pool is not uniformly rafted over and the eye gets somewhere for
+             * the liquid to be liquid */
+            if (dp > 0.004) dp *= smooth01((heatNoise(u / CSKIN_CS + 71.19, v / CSKIN_CS + 26.83) - CSKIN_C0) / 0.34);
+            if (dp > 0.004) {
+              var su = u + wx * CSKIN_W, sv = v + wy * CSKIN_W;
+              var ki = Math.floor(su / CSKIN_S), kj = Math.floor(sv / CSKIN_S);
+              var q1 = 1e9, q2 = 1e9, pa = 1;
+              for (j = kj - 1; j <= kj + 1; j++) {
+                var sjr = j + LAT_PAD; if (sjr < 0 || sjr >= skH) continue;
+                for (i = ki - 1; i <= ki + 1; i++) {
+                  var sic = i + LAT_PAD; if (sic < 0 || sic >= skW) continue;
+                  var sq = sjr * skW + sic;
+                  var qx = su - skX[sq], qy = sv - skY[sq], qd = qx * qx + qy * qy;
+                  if (qd < q1) { q2 = q1; q1 = qd; pa = skA[sq]; } else if (qd < q2) { q2 = qd; }
+                }
+              }
+              /* ── AND THE PLATES ARE NOT ALL THE SAME PLATE, WHICH IS THE WHOLE
+               * DIFFERENCE BETWEEN CRUST AND A GIRAFFE. One Worley lattice at one
+               * spacing with one crack width and one amplitude produces cells of
+               * one size, one darkness and one outline weight — a printed pattern,
+               * which is what a build with the numbers already in band still
+               * looked like in the small pools. Two terms fix it and both are free:
+               *
+               *   the CRACK WIDTH is a field, so where it runs low the crack
+               *   closes and two plates FUSE into one bigger one. That is what
+               *   gives plate SIZES a distribution instead of a value, and it
+               *   cannot be got by moving CSKIN_S, which only rescales them all.
+               *
+               *   the AMPLITUDE is hashed off the plate's OWN SEED, so one raft
+               *   is nearly cold and its neighbour is barely crusted. Hashing off
+               *   the seed and not the pixel is what makes a plate one plate. */
+              var vw = CSKIN_VEIN * (0.30 + 1.40 * heatNoise(su / CSKIN_VS + 33.71, sv / CSKIN_VS + 84.13));
+              var seam = smooth01((Math.sqrt(q2) - Math.sqrt(q1) - vw) / CSKIN_SOFT) * pa;
+              var mot = heatNoise(su / CSKIN_MS + 91.37, sv / CSKIN_MS + 57.13);
+              /* AND IT FOLLOWS THE FLOW IT IS FORMING ON. A rind divided ONLY by
+               * its own cell lattice is a pattern laid over the pool — the thing
+               * that made the first build a giraffe — because nothing about it
+               * knows where the lava is already moving. Crust forms where the
+               * flow is slowest, which the caustic has already decided: `cold` is
+               * simply how far this pixel sits BELOW the ramp the flow put it on.
+               * The plate still cools where the flow is hot (the 0.42 term), so
+               * the plates stay plates; it cools much harder where the flow is
+               * cold, so the rind and the flow are the same event. */
+              var cold = 1 - smooth01((xv - CSKIN_L0) / CSKIN_L1);
+              /* ONLY EVER A SUBTRACTION. The seam is not lit; it is the lava the
+               * rind has not reached, so the bright network is an ABSENCE of
+               * crust and the crust is the only thing being painted. */
+              var cool = dp * seam * (CSKIN_A + CSKIN_MOT * mot) * (0.46 + 0.54 * cold)
+                       * (1 + CSKIN_G * smooth01((t - CSKIN_T1) / (CSKIN_TG - CSKIN_T1)));
+              xv -= cool;
+              if (xv < CSKIN_FLOOR) xv = CSKIN_FLOOR;
+            }
+          }
           /* and the lava's own darkened contact against the recess wall — which
            * a channel now gets TOO. It used to be faded out by ck on the grounds
            * that a crack has no wall to model; at 0.062 of a cell that was true
@@ -3109,23 +3448,60 @@
            * soon as the mass is thick enough to hold one whole. */
           var room = thk - recessInset(ck);
           var cs = smooth01((room - CHAN_ROCK0) / (CHAN_ROCK1 - CHAN_ROCK0));
-          if (cs > 0.02 && t > (CRUST_R1 + 0.06) * cs) {
+          /* THE GATE GREW WITH THE ROCK, AND IT HAD TO. It is what keeps a rock
+           * from being SLICED by its own depth threshold (the 2-pixel black cross
+           * in LOOK-v4-band), so it has to clear the largest radius the wobble can
+           * reach plus the rim — not the old circle's radius. It also puts every
+           * rock beyond t = 0.316 cells = 15.8 px, which is past the lip's own
+           * plateau window: a rock and its bright rim can no longer land inside
+           * the 3..13 px band the contact ratio is divided by, so the rocks are
+           * out of that measurement entirely and the SKIN carries it alone. */
+          if (cs > 0.02 && t > (CRUST_R1 * (1 + CRUST_WOB) + CRUST_RIM + 0.02) * cs) {
             var gi = Math.floor(u / CRUST_S), gj = Math.floor(v / CRUST_S);
             for (j = gj - 1; j <= gj + 1; j++) {
+              var rjr = j + LAT_PAD; if (rjr < 0 || rjr >= rkH) continue;
               for (i = gi - 1; i <= gi + 1; i++) {
-                if (heatHash(i * 19 + 5, j * 23 + 91) >= CRUST_P) continue;
-                var ex = (i + 0.5 + (heatHash(i * 7 + 41, j * 11 + 3) - 0.5) * 1.4) * CRUST_S;
-                var ey = (j + 0.5 + (heatHash(i * 29 + 13, j * 37 + 61) - 0.5) * 1.4) * CRUST_S;
-                var er = (CRUST_R0 + heatHash(i * 43 + 77, j * 53 + 19) * (CRUST_R1 - CRUST_R0)) * cs;
+                var ric = i + LAT_PAD; if (ric < 0 || ric >= rkW) continue;
+                var rq = rjr * rkW + ric;
+                /* CLUSTERED, NOT SPRINKLED. The reference's rocks come in FAMILIES
+                 * — four or five together and then a clear stretch — and a flat
+                 * per-site probability cannot produce that at any density. The
+                 * family field is read AT THE SITE and never at the pixel (see the
+                 * lattice table above): read at the pixel a rock would appear and
+                 * vanish across its own body. */
+                if (!rkOn[rq]) continue;
+                var ex = rkX[rq], ey = rkY[rq];
+                /* THE SIZE IS SKEWED, NOT UNIFORM, and that is measured. A
+                 * uniform roll gives every rock the same size to within a
+                 * factor of two; the reference runs median 127 px with a p90 of
+                 * 649 and a max of 960 — a 7.6x spread where a uniform roll can
+                 * only ever produce 3x. Skewing the roll and raising the top
+                 * gives the same median with the reference's tail, so a pool
+                 * carries mostly small rubble and occasionally a raft. */
+                var er = rkR[rq] * cs;
                 var crim = CRUST_RIM * cs;
                 var dx = u - ex, dy = (v - ey) * 1.25;
                 var dr = Math.sqrt(dx * dx + dy * dy);
-                if (dr > er + crim) continue;
-                if (dr < er) {
-                  var kk = smooth01((er - dr) / (0.02 * cs));
-                  R += (CRUST_LIN[0] - R) * kk; G += (CRUST_LIN[1] - G) * kk; B += (CRUST_LIN[2] - B) * kk;
+                if (dr > er * (1 + CRUST_WOB) + crim) continue;
+                /* THE OUTLINE IS NOT A CIRCLE. Two angular harmonics with hashed
+                 * phases, so no rock is any other rock rotated — which a single
+                 * harmonic, or a shared phase, would have made them. */
+                var an = Math.atan2(dy, dx);
+                var erw = er * (1 + CRUST_WOB * (
+                  Math.sin(an * 2 + rkP1[rq]) * 0.62 +
+                  Math.sin(an * 3 + rkP2[rq]) * 0.38));
+                if (dr > erw + crim) continue;
+                if (dr < erw) {
+                  var kk = smooth01((erw - dr) / (0.02 * cs));
+                  /* and it is SHADED, on the board's own frozen light axis, so it
+                   * reads as a plate of rock floating in the pool rather than as a
+                   * hole cut out of it */
+                  var rb = 1 + CRUST_BEV * (dx * Lx + dy * Ly) / (erw + 1e-6);
+                  R += (CRUST_LIN[0] * rb - R) * kk;
+                  G += (CRUST_LIN[1] * rb - G) * kk;
+                  B += (CRUST_LIN[2] * rb - B) * kk;
                 } else {
-                  var kr = 1 - (dr - er) / crim;
+                  var kr = 1 - (dr - erw) / crim;
                   R += LIGHT_LIN[0] * kr * 0.55; G += LIGHT_LIN[1] * kr * 0.55; B += LIGHT_LIN[2] * kr * 0.55;
                 }
               }

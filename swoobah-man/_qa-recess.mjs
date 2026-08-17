@@ -19,7 +19,44 @@
  *      control: the SAME measurement on git e074a25, whose halo is a circle.
  *   5  THE LIP PROFILE — FAR peak 2.29 · NEAR minimum 0.74 · lava-side contact
  *      0.67-0.78 of plateau, the reference's own three numbers.
- *      control: the flat board (VIEW.RECESS.flat), which has no lip at all.
+ *      controls: TWO, because the check makes two different claims and the one
+ *      control it had could only ever see one of them.
+ *        a) the flat board (VIEW.RECESS.flat), for the LIP — repointed, see
+ *           THE FLAT CONTROL WAS MEASURING THE RASTER below.
+ *        b) git 0d68afb served from the blob, for the CONTACT RATIO — the real
+ *           build whose pool interiors read 0 of 4 in band. See THE CONTACT ARM
+ *           HAD NO CONTROL AT ALL below.
+ *
+ * ── THE FLAT CONTROL WAS MEASURING THE RASTER ──────────────────────────────
+ *
+ * It asserted `flat FAR peak < 0.75 x treated FAR peak`. t=0 is the FIRST STONE
+ * PIXEL — one pixel from the pool, inside the projection's own resample kernel —
+ * so it carries lava light on a flat board too, and `VIEW.RECESS.flat` switches
+ * off the spill and the bevel and cannot switch off a drawImage. Measured on
+ * 0d68afb: flat 2.77 against treated 3.42, a ratio of 0.81, and the control went
+ * GREEN. It had not been broken by that build; it had been passing because the
+ * treated FAR peak used to be even further over the reference's own 2.29, so the
+ * bound was being cleared by the very excess the project is trying to remove.
+ * A control that gets redder the more wrong the board is, is upside down.
+ *
+ * It is repointed at t = -1 — TWO px out, clear of that kernel — where the value
+ * is the SPILL and the CONTACT lift and nothing else, i.e. exactly what `flat`
+ * removes. On 0d68afb that reads 2.24 / 2.15 / 2.06 / 2.22 treated against
+ * 1.47 / 1.55 / 1.33 / 1.51 flat, and the assertion is the honest one: with the
+ * lip off, the WORST lifted direction of the flat board must fall below the
+ * WEAKEST lifted direction of the treated board.
+ *
+ * ── THE CONTACT ARM HAD NO CONTROL AT ALL ──────────────────────────────────
+ *
+ * The contact ratio is lava divided by lava. `flat` does not touch the lava, so
+ * the flat board's contact is the treated board's contact — measured on 0d68afb,
+ * 0.630 / 0.612 / 0.659 / 0.604 flat against 0.629 / 0.605 / 0.629 / 0.548
+ * treated. The one control this check had was structurally incapable of moving
+ * the arm that was red. So the contact arm gets the control that works on this
+ * project — the REAL BUILD the defect shipped in, served from the git blob to
+ * its own page in the SAME browser process, through the SAME shot and the SAME
+ * lipProfile. 0d68afb reads 0 of 4 in band. If this file ever reports it in
+ * band, the check has stopped seeing pool interiors and says so.
  *
  *   node _qa-recess.mjs [outdir] [port]
  */
@@ -43,11 +80,16 @@ mkdirSync(OUT, { recursive: true });
 const REF = { area: 0.220, lipFar: 2.29, lipNear: 0.74, contact: [0.67, 0.78] };
 const DOTS = 509;
 const BEFORE_REF = 'e074a25';
+/* the build whose POOL INTERIORS are the defect the contact ratio is about */
+const LIPCTL_REF = '0d68afb';
 
 const BEFORE_GAME = execFileSync('git', ['show', `${BEFORE_REF}:swoobah-man/js/game.js`],
   { cwd: join(ROOT, '..'), maxBuffer: 64 * 1024 * 1024 });
+const LIPCTL_GAME = execFileSync('git', ['show', `${LIPCTL_REF}:swoobah-man/js/game.js`],
+  { cwd: join(ROOT, '..'), maxBuffer: 64 * 1024 * 1024 });
 const INDEX = await readFile(join(ROOT, 'index.html'), 'utf8');
 const BEFORE_HTML = INDEX.replace('<script src="js/game.js"></script>', '<script src="/_before-game.js"></script>');
+const LIPCTL_HTML = INDEX.replace('<script src="js/game.js"></script>', '<script src="/_lipctl-game.js"></script>');
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
@@ -58,6 +100,8 @@ const server = createServer(async (req, res) => {
     if (rel === '/') rel = '/index.html';
     if (rel === '/_before.html') { res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' }); res.end(BEFORE_HTML); return; }
     if (rel === '/_before-game.js') { res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' }); res.end(BEFORE_GAME); return; }
+    if (rel === '/_lipctl.html') { res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' }); res.end(LIPCTL_HTML); return; }
+    if (rel === '/_lipctl-game.js') { res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' }); res.end(LIPCTL_GAME); return; }
     const f = join(ROOT, normalize(rel).replace(/^([/\\])+/, ''));
     if (!f.startsWith(ROOT)) { res.writeHead(403).end(); return; }
     const b = await readFile(f);
@@ -180,6 +224,26 @@ window.__GLOW = function (DEV_W) {
 };
 `;
 
+/* ── THE LIP'S ROI, as ONE function injected into EVERY page ──────────────────
+ * The contact control is a different BUILD, so "the same shot" has to be a
+ * property of the call graph rather than of two copies of the same twelve lines.
+ * Nothing here reads a constant the older build might not have. */
+const ROIKIT = `
+window.__ROI = function (PXT, flat) {
+  const K = window.__K, V = K.V;
+  const per = (V.povX(1, V.ROWS / 2 + 0.5) - V.povX(0, V.ROWS / 2 + 0.5));
+  const mdev = Math.round(PXT / per * V.W);
+  V.RECESS.flat(flat);
+  const f = K.frame({ devW: mdev, noDots: true });
+  V.RECESS.flat(false);
+  const cx = (f.w - 700) >> 1, cy = Math.round(f.h * 0.20);
+  const d = f.x.getImageData(cx, cy, 700, 700).data;
+  let s = ''; const CH = 32768;
+  for (let i = 0; i < d.length; i += CH) s += String.fromCharCode.apply(null, d.subarray(i, i + CH));
+  return btoa(s);
+};
+`;
+
 /* ── THE ROUTE CLASSIFIER, and WHICH cells it gets wrong ──────────────────── */
 const ROUTE = `
 window.__ROUTE = function (DEV_W, CSS_W) {
@@ -224,7 +288,7 @@ window.__ROUTE = function (DEV_W, CSS_W) {
 
 /* ── RUN ──────────────────────────────────────────────────────────────────── */
 const { p: page, errs } = await open(`http://127.0.0.1:${PORT}/`);
-await page.evaluate(GLOW); await page.evaluate(ROUTE);
+await page.evaluate(GLOW); await page.evaluate(ROUTE); await page.evaluate(ROIKIT);
 const R = await page.evaluate(async (DEV_W, CSS_W, PXT) => {
   const K = window.__K, V = K.V, M = K.M, G = K.G;
   const out = {};
@@ -351,21 +415,9 @@ const R = await page.evaluate(async (DEV_W, CSS_W, PXT) => {
   out.route = window.__ROUTE(DEV_W, CSS_W);
 
   /* the ROI for the LIP, at the reference's own 50 px per tile */
-  const per = (V.povX(1, V.ROWS / 2 + 0.5) - V.povX(0, V.ROWS / 2 + 0.5));
-  const mdev = Math.round(PXT / per * V.W);
-  const roi = (flat) => {
-    V.RECESS.flat(flat);
-    const f = K.frame({ devW: mdev, noDots: true });
-    const cx = (f.w - 700) >> 1, cy = Math.round(f.h * 0.20);
-    const d = f.x.getImageData(cx, cy, 700, 700).data;
-    let s = ''; const CH = 32768;
-    for (let i = 0; i < d.length; i += CH) s += String.fromCharCode.apply(null, d.subarray(i, i + CH));
-    return btoa(s);
-  };
-  out.roiTreat = roi(false);
-  out.roiFlat = roi(true);
-  V.RECESS.flat(false);
-  void f1;
+  out.roiTreat = window.__ROI(PXT, false);
+  out.roiFlat = window.__ROI(PXT, true);
+  void f1; void V; void M; void G;
   return out;
 }, DEV_W, CSS_W, PXT);
 
@@ -373,6 +425,12 @@ const R = await page.evaluate(async (DEV_W, CSS_W, PXT) => {
 const { p: bpage, errs: berrs } = await open(`http://127.0.0.1:${PORT}/_before.html`);
 await bpage.evaluate(GLOW);
 const BG = await bpage.evaluate((DEV_W) => window.__GLOW(DEV_W), DEV_W);
+
+/* the CONTACT arm's control: the REAL build the interior defect shipped in,
+ * through the SAME __ROI and the SAME lipProfile, in this same process */
+const { p: lpage, errs: lerrs } = await open(`http://127.0.0.1:${PORT}/_lipctl.html`);
+await lpage.evaluate(ROIKIT);
+const LCTL = await lpage.evaluate((PXT) => window.__ROI(PXT, false), PXT);
 await browser.close();
 server.close();
 
@@ -389,6 +447,7 @@ const pc = (v) => (100 * v).toFixed(2) + '%';
 console.log('\n  RECESS — the board as one slab with the lava cut into it');
 console.log('  ' + '-'.repeat(76));
 if (errs.length) console.log('  PAGE ERRORS (after): ' + errs.join(' | '));
+if (lerrs.length) console.log('  PAGE ERRORS (lipctl): ' + lerrs.join(' | '));
 if (berrs.length) console.log('  PAGE ERRORS (before): ' + berrs.join(' | '));
 
 chk(Math.abs(R.area.ship - REF.area) <= 0.03,
@@ -456,10 +515,35 @@ chk(far > 1 && nearMin < 1 && conOK >= 2,
   `${conOK} of 4 in band · every boundary pixel is BRIGHTER than its own stone baseline and the NEAR side alone carries a shadow, ` +
   `which is what makes it a hole rather than a sticker`);
 
+/* CONTROL A — the LIP arm, read where `flat` can actually reach. See THE FLAT
+ * CONTROL WAS MEASURING THE RASTER at the top of this file: t=0 is one pixel out
+ * and lives inside the projection's resample kernel, so it carries lava light
+ * whatever the lip does. t=-1 is two pixels out and carries the spill alone. */
+const DIRS = ['FAR', 'NEAR', 'LEFT', 'RIGHT'];
+const lift = DIRS.map((d) => LP.at(d, -1)), clift = DIRS.map((d) => LC.at(d, -1));
+const liftMin = Math.min.apply(null, lift), cliftMax = Math.max.apply(null, clift);
 const cf = LC.at('FAR', 0), cn = LC.nearMin();
-ctl(cf < far * 0.75 && cn > 0.97,
+ctl(cliftMax < liftMin && cn > 0.97,
   'the SAME profile on the FLAT board (VIEW.RECESS.flat) — no lip, no spill, no bevel',
-  `FAR peak ${cf.toFixed(2)} against ${far.toFixed(2)} · NEAR minimum ${cn.toFixed(2)} against ${nearMin.toFixed(2)} — flat has no shadow to find`);
+  `near-lava stone lift at t=-1 (two px out, clear of the resample kernel): ` +
+  `treated ${lift.map((v) => v.toFixed(2)).join(' / ')} against flat ${clift.map((v) => v.toFixed(2)).join(' / ')} ` +
+  `— the flat board's STRONGEST direction (${cliftMax.toFixed(2)}) must fall below the treated board's WEAKEST ` +
+  `(${liftMin.toFixed(2)}) · NEAR minimum ${cn.toFixed(2)} against ${nearMin.toFixed(2)} — flat has no shadow to find · ` +
+  `the retired t=0 arm reads ${cf.toFixed(2)} against ${far.toFixed(2)}, a ratio of ${(cf / far).toFixed(2)}, and it got ` +
+  `REDDER the further the treated board's FAR peak ran over the reference's own 2.29 — a control that rewards the ` +
+  `excess under repair is upside down`);
+
+/* CONTROL B — the CONTACT arm, which control A is structurally incapable of
+ * moving: contact is lava divided by lava and `flat` does not touch the lava. */
+const LX = lipProfile(un(LCTL));
+const xcon = DIRS.map((d) => LX.contact(d));
+const xOK = xcon.filter((v) => v >= REF.contact[0] && v <= REF.contact[1]).length;
+ctl(xOK < 2,
+  `the SAME shot and the SAME lipProfile on git ${LIPCTL_REF} — the real build whose POOL INTERIORS are the defect`,
+  `contact ${xcon.map((v) => v.toFixed(3)).join(' / ')}, ${xOK} of 4 in band, against this build's ` +
+  `${con.map((v) => v.toFixed(3)).join(' / ')} at ${conOK} of 4 · that build's plateau climbs +23% / +27% / +5% / +12% ` +
+  `across t=4..14 where the reference's is +7.5% / -2.0% / -3.1% / +9.1%, and a denominator that climbs is a contact ` +
+  `ratio that falls · if this line ever goes GREEN the check has stopped seeing pool interiors`);
 
 console.log(`\n  ROUTE-vs-LAVA (the plan's own gate, unretargeted)`);
 console.log(`    ${R.route.wrong} of ${R.route.cells} cells misclassifiable by the best single brightness threshold`);
