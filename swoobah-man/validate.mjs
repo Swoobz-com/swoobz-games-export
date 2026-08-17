@@ -1271,7 +1271,7 @@ ok('render() applies the DEVICE transform, so a DPR-3 phone gets a DPR-3 board',
   return `${stub.w}px backing store → setTransform(${want.toFixed(4)}) · tile = ${tileDevicePx.toFixed(2)} device px`
 })
 
-ok('the STATUS BANNER lands on the board, not off it — and is derived, not a literal', () => {
+ok('the STATUS BANNER belongs to the SCREEN, not the board — swept over the whole Z ladder', () => {
   /* WHY THIS EXISTS. The banner plate is where READY, THE WARDEN, BUST and the
    * banked amount are printed — the player's only feedback for how a run ended.
    * Its vertical anchor was written as the bare literal `21 * TILE`, which
@@ -1285,53 +1285,112 @@ ok('the STATUS BANNER lands on the board, not off it — and is derived, not a l
    * A green gate across that diff proved nothing, which is exactly HANDOFF #11.
    * So the gate learns to look here.
    *
-   * Asserted as a PROPERTY, not a number: the plate must lie wholly inside the
-   * board, and it must stay clear of the GATE tile — a banner covering the one
-   * place you can cash out is its own defect. Both survive any topology.
+   * ── RETARGETED FOR THE LIVE CAMERA, 17 Aug — AND WIDENED, NOT WEAKENED ──────
    *
-   * ── RESTATED AGAINST THE CAMERA ───────────────────────────────────────────
+   * WHAT WENT RED AND WHY IT WAS RIGHT TO. The old third assertion read
    *
-   * The anchor assertion USED to read `top + lower * TILE + 4`, which is the
-   * FLAT mapping — and under the projection that form does not merely go stale,
-   * it REWARDS THE BUG: leave the banner unprojected and this check stays green
-   * while the plate sits 44 px below the bottom of the board. (It is only the
-   * containment assertion above that caught it at all, and containment cannot
-   * tell "on the right row" from "somewhere on the board".)
+   *     |(box.y0 + 9) - povY(lower + 0.5)| <= 1e-9
    *
-   * The `+ 4` was never a nudge — it is half a tile, i.e. the flat projection of
-   * the row's own MID-DEPTH. So the projected form is the same sentence, not a
-   * new one: `povY(lower + 0.5)`. The GATE-row clearance is projected for the
-   * same reason, through the same functions the renderer uses, so an instrument
-   * cannot re-derive the camera slightly differently from the board. */
-  const V = globalThis.SwoobahGame.VIEW
+   * i.e. "the plate is anchored on the PROJECTED mid-depth of the lower tunnel
+   * row". Under a live camera `povY` carries camX/camY, so that sentence now
+   * says "the plate MOVES WITH THE BOARD" — and the plate was deliberately
+   * screen-anchored at 0d63c89, because pinned to absolute row 33 of 50 it is
+   * off screen at exactly the two moments it fires (READY at spawn row 48, BUST
+   * wherever you died). The check was asserting the defect. It reported
+   * 232.3 vs 161.3 at CAM_Z 1.62 and that reading was correct.
+   *
+   * THE HONEST RETARGET IS NOT "drop it". Tim's own proposal was "the plate lies
+   * wholly inside the CANVAS and clear of the GATE" — and he named the problem
+   * with it in the same breath: the two assertions either side ALREADY say that,
+   * so restating it would delete a check and call the deletion a retarget. So
+   * this check now asserts THREE things, and the first is the old sentence:
+   *
+   *   1  THE TOPOLOGY COUPLING, unchanged, evaluated at CAM_Z 1 — the one camera
+   *      state in which screen space and board space agree BY CONSTRUCTION
+   *      (`CAM_Z === 1` is a skipped branch, not a multiply by one). Re-anchor
+   *      the plate to the wrong row and this still fails exactly as it did.
+   *   2  IT DOES NOT MOVE. The plate's box is bit-identical at every rung of the
+   *      Z ladder and from every open tile the player can stand on — 2104
+   *      camera states. THIS IS THE PROPERTY THE OLD FORM COULD NOT EXPRESS, and
+   *      it is what "screen-anchored" actually means. Revert `bannerY()` to
+   *      `povCY(BANNER_ROW)` and 1 still passes while this goes red on the first
+   *      rung above 1.
+   *   3  CONTAINMENT AND GATE CLEARANCE, at every one of those 2104 states
+   *      rather than at the single one the old check looked at. The GATE moves
+   *      with the camera while the plate does not, so "clear of the GATE" is a
+   *      claim about the whole ladder or it is not a claim at all.
+   *
+   * Net: one assertion evaluated once became three assertions evaluated 2104
+   * times, and the sentence that broke is still in there — measured where it is
+   * still true, and joined by the reason it stopped being true everywhere else. */
+  const G = globalThis.SwoobahGame
+  const V = G.VIEW
   const Mz = globalThis.SwoobahMaze
-  const box = V.banner(2)
+  const z0 = V.CAM.zoom()
   const top = V.PAD !== undefined ? V.PAD : 1
-  const boardTop = top, boardBottom = V.H - top
-  if (box.y0 < boardTop || box.y1 > boardBottom) {
-    throw new Error(`banner box y ${box.y0.toFixed(1)}..${box.y1.toFixed(1)} escapes the board ${boardTop}..${boardBottom}`)
-  }
-  if (box.x0 < 0 || box.x1 > V.W) {
-    throw new Error(`banner box x ${box.x0.toFixed(1)}..${box.x1.toFixed(1)} escapes the board width ${V.W}`)
-  }
-  /* The whole extruded height of the gate's own wall, not just its footprint:
-   * the arch stands POV_WALL above the row it is cut into. */
-  const gateY0 = V.povY(Mz.GATE.row) - V.WALL, gateY1 = V.povY(Mz.GATE.row + 1)
-  if (gateY1 >= box.y0 - V.TILE && gateY0 <= box.y1) {
-    throw new Error(`the banner plate covers the GATE (gate y ${gateY0.toFixed(1)}..${gateY1.toFixed(1)}, ` +
-                    `plate ${box.y0.toFixed(1)}..${box.y1.toFixed(1)})`)
-  }
-  /* and it must actually track the topology rather than a constant — through
-   * the projection, which is where the flat form was silently wrong */
   const lower = Mz.TUNNEL_ROWS[Mz.TUNNEL_ROWS.length - 1]
-  const want = V.povY(lower + 0.5)
-  if (Math.abs((box.y0 + 9) - want) > 1e-9) {
-    throw new Error(`banner anchored at ${(box.y0 + 9).toFixed(1)}, not the projected mid-depth of the ` +
-                    `lower tunnel row ${lower} (${want.toFixed(1)}) — a FLAT anchor lands at ` +
-                    `${(top + lower * V.TILE + 4).toFixed(1)}`)
+  const s = G.newGame()
+  const open = []
+  for (let r = 0; r < Mz.H; r++) for (let c = 0; c < Mz.W; c++) if (!Mz.isWall(s.grid, c, r)) open.push([c, r])
+  /* Put him on a tile and let the REAL camera answer. `zoom()` clears camReady,
+   * so the tick that follows CUTS onto him — i.e. every sample is a camera
+   * position the player can actually produce, not an interpolation of one. */
+  const put = (z, c, r) => {
+    V.CAM.zoom(z)
+    s.phase = 'idle'
+    s.player.x = c * V.TILE + V.TILE / 2; s.player.y = r * V.TILE + V.TILE / 2
+    s.player.col = c; s.player.row = r
+    G.tick(s)
   }
-  return `plate y ${box.y0.toFixed(1)}..${box.y1.toFixed(1)} inside 0..${V.H}, projected onto tunnel row ` +
-         `${lower} (flat would be ${(top + lower * V.TILE + 4).toFixed(1)}), clear of the GATE`
+  try {
+    // 1 — THE TOPOLOGY COUPLING, where screen and board agree by construction
+    put(1, open[0][0], open[0][1])
+    const want = V.povY(lower + 0.5)
+    const anchor = V.banner(2).y0 + 9
+    if (Math.abs(anchor - want) > 1e-9) {
+      throw new Error(`at CAM_Z 1 the banner anchors at ${anchor.toFixed(1)}, not the projected mid-depth ` +
+                      `of the lower tunnel row ${lower} (${want.toFixed(1)}) — a FLAT anchor lands at ` +
+                      `${(top + lower * V.TILE + 4).toFixed(1)}`)
+    }
+    // 2 + 3 — it does not move, and it stays legal, from every camera position
+    const ref = V.banner(2)
+    const LADDER = [1, 1.25, 1.62, 1.92]
+    let n = 0, worstGate = Infinity
+    for (const z of LADDER) {
+      for (const [c, r] of open) {
+        put(z, c, r)
+        n++
+        const b = V.banner(2)
+        if (b.x0 !== ref.x0 || b.x1 !== ref.x1 || b.y0 !== ref.y0 || b.y1 !== ref.y1) {
+          throw new Error(`the plate MOVED with the camera: at CAM_Z ${z} from tile ${c},${r} it is ` +
+                          `y ${b.y0.toFixed(3)}..${b.y1.toFixed(3)} x ${b.x0.toFixed(3)}..${b.x1.toFixed(3)}, ` +
+                          `against ${ref.y0.toFixed(3)}..${ref.y1.toFixed(3)} / ${ref.x0.toFixed(3)}..${ref.x1.toFixed(3)} ` +
+                          '— it is anchored to the BOARD, and the board scrolls')
+        }
+        if (b.y0 < top || b.y1 > V.H - top) {
+          throw new Error(`banner box y ${b.y0.toFixed(1)}..${b.y1.toFixed(1)} escapes the canvas ` +
+                          `${top}..${(V.H - top).toFixed(1)} at CAM_Z ${z}`)
+        }
+        if (b.x0 < 0 || b.x1 > V.W) {
+          throw new Error(`banner box x ${b.x0.toFixed(1)}..${b.x1.toFixed(1)} escapes the canvas width ${V.W}`)
+        }
+        /* The whole extruded height of the gate's own wall, not just its
+         * footprint: the arch stands POV_WALL above the row it is cut into. */
+        const gy0 = V.povY(Mz.GATE.row) - V.WALL, gy1 = V.povY(Mz.GATE.row + 1)
+        if (gy1 >= b.y0 - V.TILE && gy0 <= b.y1) {
+          throw new Error(`the banner plate covers the GATE at CAM_Z ${z} from tile ${c},${r} ` +
+                          `(gate y ${gy0.toFixed(1)}..${gy1.toFixed(1)}, plate ${b.y0.toFixed(1)}..${b.y1.toFixed(1)})`)
+        }
+        if (gy1 < b.y0) worstGate = Math.min(worstGate, b.y0 - V.TILE - gy1)
+      }
+    }
+    return `plate y ${ref.y0.toFixed(1)}..${ref.y1.toFixed(1)} — BIT-IDENTICAL across ${n} camera states ` +
+           `(${LADDER.length} zooms x ${open.length} open tiles), inside 0..${V.H} at every one, ` +
+           `anchored at CAM_Z 1 on tunnel row ${lower} (flat would be ${(top + lower * V.TILE + 4).toFixed(1)}), ` +
+           `nearest the GATE ever comes is ${worstGate.toFixed(1)}px clear`
+  } finally {
+    V.CAM.zoom(z0)
+  }
 })
 
 ok('every layer of the premium board actually paints its own ink', () => {
@@ -1379,6 +1438,16 @@ ok('every layer of the premium board actually paints its own ink', () => {
   return `${need.length} layers + a ${body.length}-stop body gradient`
 })
 
+/* HOW MUCH OF ITS OWN RUN THE BOLT HAS TO BE VISIBLE FOR, as a fraction of the
+ * 46 frames. NOT 100%: `boltEntry` deliberately starts the drawn bolt one
+ * PURSUER_LEN OUTSIDE the rim so the head is fully off frame on the spawn frame
+ * and SLIDES in, rather than appearing already half on screen — which would be
+ * the same pop, one frame earlier. That costs the first frame or two of a
+ * 46-frame run wherever the ray is short on screen. 0.85 is a floor with room
+ * in it; the check reports the real worst case, which is what a future change
+ * would move. */
+const MIN_BOLT_SEEN = 0.85
+
 /* §5.9 again: the death sequence is the most emotionally loaded frame in the
  * product and the largest block of pure draw code in it, and the check above
  * only ever renders its FIRST frame. A typo inside the sprite-pose loop would
@@ -1394,7 +1463,9 @@ ok('every layer of the premium board actually paints its own ink', () => {
  *     falls monotonically to zero on a fixed frame and the player cannot move
  *     during it, so there is nothing to outrun;
  *   • the spawn point is on the board from EVERY open tile of the real
- *     topology, so the pursuer is on screen from the frame it exists.
+ *     topology, and the DRAWN bolt is on the canvas for the whole of its run
+ *     from every one of them — which is what "on screen from the frame it
+ *     exists" has to mean once the view stopped showing the whole board.
  * These are asserted against the pure exported functions rather than inferred
  * from pixel counts, and they are in this check rather than a new one so the
  * gate's own check count does not move. */
@@ -1436,25 +1507,119 @@ ok('death sequence paints all five beats (reveal / run / seize / winding / rest)
    * the board is on screen by construction. */
   const grid = Mz.build()
   let worstRoom = Infinity, worstTile = null, openTiles = 0
+  let worstSeen = Infinity, worstSeenTile = null, spawnOnCanvas = 0
+  /* THE CAMERA HAS TO BE ON HIM, and this is not a detail — the first version of
+   * this loop measured every tile through whatever camera position the PREVIOUS
+   * check had left behind, and reported 31.9% visible from tile 1,1. The bolt is
+   * drawn relative to a view, so the view has to be the one that tile produces:
+   * `zoom()` clears camReady, so the tick that follows CUTS the camera onto him.
+   * That is also the BEST case (perfectly centred), which is the right way round
+   * for a floor — anything failing here fails at every camera position. */
+  const zShip = G.VIEW.CAM.zoom()
+  const camS = G.newGame()
+  camS.phase = 'idle'
+  const onTile = (c, r, px, py) => {
+    G.VIEW.CAM.zoom(zShip)
+    camS.player.x = px; camS.player.y = py; camS.player.col = c; camS.player.row = r
+    G.tick(camS)
+  }
   for (let r = 0; r < Mz.H; r++) {
     for (let c = 0; c < Mz.W; c++) {
       if (Mz.isWall(grid, c, r)) continue
       openTiles++
       const px = c * G.VIEW.TILE + G.VIEW.TILE / 2, py = r * G.VIEW.TILE + G.VIEW.TILE / 2
+      onTile(c, r, px, py)
       const sp = G.pursuerSpawn(px, py)
       if (sp.room < worstRoom) { worstRoom = sp.room; worstTile = [c, r] }
       if (sp.x < 0 || sp.x > G.VIEW.BOARD_W || sp.y < 0 || sp.y > G.VIEW.BOARD_PX_H) {
         throw new Error(`from tile ${c},${r} the pursuer would spawn off the board at ` +
                         `${sp.x.toFixed(1)},${sp.y.toFixed(1)} — reach ${D.PURSUER_REACH} exceeds ${sp.room.toFixed(1)}px of room`)
       }
-      /* and the projected spawn point is on the CANVAS, which is the property
-       * the beat actually sells ("on screen from the frame it exists") */
+      /* ── RETARGETED FOR THE LIVE CAMERA, 17 Aug ───────────────────────────
+       *
+       * IT USED TO READ: `VIEW.point(spawn)` lands inside the canvas, from every
+       * open tile. Its own comment named the premise — "on screen from the frame
+       * it exists" — and that premise was a property of a view that showed the
+       * WHOLE BOARD. At CAM_Z 1.62 the window holds 15.6 x 31 of a 25 x 50 board,
+       * so a point 230 board px away is off the canvas from 93.7% of tiles. The
+       * check went red and it was RIGHT to: the beat really was dying.
+       *
+       * BUT THE ASSERTION IT SHOULD HAVE BEEN MAKING ALL ALONG IS ABOUT THE
+       * DRAWN BOLT, NOT ABOUT THE SPAWN POINT. What the beat sells is "something
+       * erupts from far away and crosses the board at you". The spawn's screen
+       * position was a PROXY for that, and it was a good proxy exactly while the
+       * whole board was on screen. So the retarget asserts the thing itself, and
+       * it is four claims where there was one — three of which the old form
+       * could not have made at any zoom:
+       *
+       *   a  THE PRESENTATION DOES NOT LIE ABOUT WHERE IT CAME FROM. The drawn
+       *      entry point lies ON the true ray from the real spawn to the capture
+       *      point (perpendicular offset zero to 1e-9), and never beyond the
+       *      spawn — no invented runway. This is the assertion that stops "make
+       *      the bolt read again" from quietly becoming "move the spawn".
+       *   b  THE HEADING IS THE TRUE HEADING, to 1e-9. A bolt entering on the
+       *      right line but pointing somewhere else reads as skidding.
+       *   c  IT IS ACTUALLY ON SCREEN, for at least MIN_BOLT_SEEN of its frames,
+       *      from EVERY open tile — measured by walking the DRAWN path frame by
+       *      frame. That is the property that died, and the only one that can
+       *      say it came back.
+       *   d  THE OFF SWITCH. At CAM_Z 1 the drawn entry IS the projected spawn,
+       *      to 0 ulp, from all 526 tiles — so the mechanism is provably inert
+       *      on the framing the old assertion was written for, and that old
+       *      assertion is re-run there verbatim rather than deleted.
+       *
+       * NOTE WHAT IS NOT ASSERTED HERE AND MUST NEVER BE: anything about
+       * `pursuerSpawn`'s OUTPUT changing with the camera. It cannot — it takes
+       * (px, py) and nothing else — and the containment assertion above still
+       * proves the real spawn fits on the real board, unzoomed and untouched. */
       const scr = G.VIEW.point(sp.x, sp.y)
-      if (scr.x < 0 || scr.x > G.VIEW.W || scr.y < 0 || scr.y > G.VIEW.H) {
-        throw new Error(`from tile ${c},${r} the spawn point projects off the canvas at ` +
-                        `${scr.x.toFixed(1)},${scr.y.toFixed(1)} of ${G.VIEW.W}x${G.VIEW.H}`)
+      const run = { x0: sp.x, y0: sp.y, x1: px, y1: py }
+      const en = G.boltDrawEntry(run)
+      const vx = en.capture.x - en.spawn.x, vy = en.capture.y - en.spawn.y
+      const wx = en.x - en.spawn.x, wy = en.y - en.spawn.y
+      const vlen = Math.hypot(vx, vy) || 1
+      const off = Math.abs(vx * wy - vy * wx) / vlen
+      if (off > 1e-9) {
+        throw new Error(`from tile ${c},${r} the drawn bolt enters ${off.toFixed(6)}px OFF the true ray ` +
+                        'from the real spawn — the presentation is lying about where it came from')
       }
+      if (en.t < -1e-12 || en.t > 1 + 1e-12) {
+        throw new Error(`from tile ${c},${r} the drawn entry is at t ${en.t} — outside the real ray`)
+      }
+      if (Math.abs(en.ux - vx / vlen) > 1e-9 || Math.abs(en.uy - vy / vlen) > 1e-9) {
+        throw new Error(`from tile ${c},${r} the drawn heading (${en.ux.toFixed(6)},${en.uy.toFixed(6)}) is not ` +
+                        `the projected heading (${(vx / vlen).toFixed(6)},${(vy / vlen).toFixed(6)})`)
+      }
+      const w = { run }
+      let seen = 0
+      for (let k = D.LOCK_AT; k <= D.SEIZE_AT; k++) {
+        const q = G.pursuerAt(w, k)
+        const hx = en.x + (en.capture.x - en.x) * q.t, hy = en.y + (en.capture.y - en.y) * q.t
+        if (hx >= 0 && hx <= G.VIEW.W && hy >= 0 && hy <= G.VIEW.H) seen++
+      }
+      const frac = seen / (D.SEIZE_AT - D.LOCK_AT + 1)
+      if (frac < worstSeen) { worstSeen = frac; worstSeenTile = `${c},${r}` }
+      /* THE OFF SWITCH. At CAM_Z 1 the mapping is a SKIPPED branch, so neither
+       * of these two reads the camera's position at all and no cut is needed. */
+      G.VIEW.CAM.zoom(1)
+      const scr1 = G.VIEW.point(sp.x, sp.y)
+      const en1 = G.boltDrawEntry(run)
+      G.VIEW.CAM.zoom(zShip)
+      if (scr1.x < 0 || scr1.x > G.VIEW.W || scr1.y < 0 || scr1.y > G.VIEW.H) {
+        throw new Error(`from tile ${c},${r} the spawn point projects off the canvas AT CAM_Z 1 at ` +
+                        `${scr1.x.toFixed(1)},${scr1.y.toFixed(1)} of ${G.VIEW.W}x${G.VIEW.H}`)
+      }
+      if (en1.clipped || en1.x !== scr1.x || en1.y !== scr1.y) {
+        throw new Error(`from tile ${c},${r} the drawn entry at CAM_Z 1 is ${en1.x},${en1.y}, not the projected ` +
+                        `spawn ${scr1.x},${scr1.y} — the entry mechanism is not inert on the off switch`)
+      }
+      if (scr.x >= 0 && scr.x <= G.VIEW.W && scr.y >= 0 && scr.y <= G.VIEW.H) spawnOnCanvas++
     }
+  }
+  if (worstSeen < MIN_BOLT_SEEN) {
+    throw new Error(`from tile ${worstSeenTile} the DRAWN bolt is on the canvas for only ` +
+                    `${(100 * worstSeen).toFixed(1)}% of its ${D.RUN_F} frames (floor ` +
+                    `${(100 * MIN_BOLT_SEEN).toFixed(0)}%) — the run beat is being spent off screen`)
   }
 
   const s = G.newGame()
@@ -1590,6 +1755,9 @@ ok('death sequence paints all five beats (reveal / run / seize / winding / rest)
 
   return `dot ${s.round.survived + 1} · ${total}f window (${D.RUN_F}f run @ ${D.PURSUER_PX_PER_F}px/f = ` +
          `${D.PURSUER_REACH}px, tightest ray ${worstRoom.toFixed(1)}px at tile ${worstTile} of ${openTiles} open) · ` +
+         `the DRAWN bolt is on canvas for >= ${(100 * worstSeen).toFixed(1)}% of the run from every tile ` +
+         `(worst ${worstSeenTile}; the SPAWN point itself is on canvas from only ` +
+         `${(100 * spawnOnCanvas / openTiles).toFixed(1)}% of them, and is exact at CAM_Z 1) · ` +
          `living ${reveal} · run +${fillsRun - fillsReveal} fills · seize ${seize} · wound ${winding} · ` +
          `rest ${rest} rects/frame · seize == body == ${body} cells`
 })

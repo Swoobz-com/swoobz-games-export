@@ -28,7 +28,8 @@
  * THE CONTROL. Every claim is ALSO run against a deliberately wrong input, and
  * the probe only exits green if the control went RED:
  *
- *   SIZE / WINDOW   the same assertions at CAM_Z 1 — today's whole-board framing.
+ *   SIZE / WINDOW   the same assertions at CAM_Z 1 — the PRE-CAMERA whole-board
+ *                   framing, which since 17 Aug is the control and nothing else.
  *   MOTION / WRAP   the same assertions against a NAIVE camera law (plain lerp
  *                   at the player, no deadzone, no teleport cut), recomputed
  *                   frame by frame from the SAME REAL player trace the engine
@@ -45,6 +46,7 @@ import { readFile } from 'node:fs/promises';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, dirname } from 'node:path';
+import { contrast, ciede2000, lum, hex2rgb } from './output/camera-on/_colour.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -57,9 +59,10 @@ const PORT = Number(process.argv[3] || 5312);
  * small the cast gets. Everything below is at this panel unless it says so. */
 const PHONE = { width: 393, height: 852, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
 
-/* The rungs rendered to output/followcam/. 1.00 is the control — today's
- * framing, byte for byte. The rest are the ~20 / ~16 / ~13 column framings. Tim
- * picks by LOOKING, which is why they are pictures and not a recommendation. */
+/* The rungs rendered to output/followcam/. 1.00 is now the CONTROL ONLY — the
+ * pre-camera framing, which is no longer what ships. 1.62 is Tim's call of
+ * 17 Aug and is the shipped value; the other two are the ~20 and ~13 column
+ * framings, kept so the ladder stays a ladder rather than a single number. */
 const LADDER = [1.00, 1.25, 1.62, 1.92];
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -96,12 +99,14 @@ await page.waitForFunction(() => {
 /* READ THE SHIPPED ZOOM BEFORE ANYTHING IN THIS FILE HAS TOUCHED IT, so the
  * report is about the build rather than about the probe's own argument. */
 const SHIPPED = await page.evaluate(() => window.SwoobahGame.VIEW.CAM.zoom());
-/* THE CAMERA MAY SHIP OFF, AND IT DOES. `CAM_Z = 1` is the whole-board framing
- * and the regression control, so the FOLLOW behaviour has to be measured at a Z
- * where the camera exists — you cannot measure the wobble of a camera that is
- * not running. TEST_Z is the shipped value when the camera is live, and the
- * ladder's ~16-column rung when it is not. Every motion number below is at
- * TEST_Z and says so; every SIZE number is given for the whole ladder. */
+/* THE CAMERA MAY SHIP OFF — IT NO LONGER DOES, AND THIS STAYS. `CAM_Z = 1` is
+ * the whole-board framing and the regression control, and the moment it stopped
+ * being the shipped value it became ONLY that. The follow behaviour still has to
+ * be measured at a Z where the camera exists — you cannot measure the wobble of
+ * a camera that is not running — so TEST_Z is the shipped value when the camera
+ * is live and the ladder's ~16-column rung when it is not. That fallback is kept
+ * deliberately: it is what lets this file still be run against a build with the
+ * camera switched back off, which is the whole point of an off switch. */
 const TEST_Z = SHIPPED !== 1 ? SHIPPED : 1.62;
 await new Promise((r) => setTimeout(r, 300));
 
@@ -333,21 +338,38 @@ const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z) => {
    * establishing the two premises that make the closed form valid: povS flat
    * (KX = 1) and povY linear (KY = 1). If either ever moves, this says so
    * instead of quietly comparing against the wrong formula. */
-  function offSwitch() {
+  function offSwitch(shipZ) {
     V.CAM.zoom(1);
     const flat = V.povS(0) === 1 && V.povS(V.ROWS) === 1 && V.povS(17.3) === 1;
     const h0 = V.povY(1) - V.povY(0), h1 = V.povY(V.ROWS) - V.povY(V.ROWS - 1);
     const linear = Math.abs(h0 - h1) < 1e-12;
     if (!flat || !linear) return { ok: false, premise: false, flat, linear };
-    let worstX = 0, worstY = 0, n = 0;
-    for (let c = 0; c <= V.COLS; c += 0.5) for (let u = 0; u <= V.ROWS; u += 0.5) {
-      const b = base(c * V.TILE, u * V.TILE);
-      worstX = Math.max(worstX, Math.abs(V.povX(c, u) - b.x));
-      worstY = Math.max(worstY, Math.abs(V.povY(u) - b.y));
-      n++;
-    }
-    return { ok: worstX === 0 && worstY === 0, premise: true, n, worstX, worstY,
-             wall: V.WALL, cols: window_().cols };
+    const sweep = () => {
+      let wx = 0, wy = 0, k = 0;
+      for (let c = 0; c <= V.COLS; c += 0.5) for (let u = 0; u <= V.ROWS; u += 0.5) {
+        const b = base(c * V.TILE, u * V.TILE);
+        wx = Math.max(wx, Math.abs(V.povX(c, u) - b.x));
+        wy = Math.max(wy, Math.abs(V.povY(u) - b.y));
+        k++;
+      }
+      return { wx, wy, k };
+    };
+    const at1 = sweep();
+    const cols1 = window_().cols, wall1 = V.WALL;
+    /* AND THE OTHER HALF OF AN OFF SWITCH: the ON state has to be measurably
+     * DIFFERENT. Before 17 Aug this file only ever proved that CAM_Z 1 is the
+     * identity — which a camera that silently failed to turn on would also
+     * satisfy, and which is now the more likely regression, because 1 is no
+     * longer what ships. So the shipped rung is swept through the SAME closed
+     * form and has to disagree with it by real pixels. */
+    V.CAM.zoom(shipZ);
+    const atShip = sweep();
+    const colsShip = window_().cols, wallShip = V.WALL;
+    V.CAM.zoom(1);
+    return { ok: at1.wx === 0 && at1.wy === 0, premise: true, n: at1.k,
+             worstX: at1.wx, worstY: at1.wy, wall: wall1, cols: cols1,
+             shipZ, shipWorstX: atShip.wx, shipWorstY: atShip.wy,
+             shipCols: colsShip, shipWall: wallShip };
   }
 
   /* ══ THE TRAVERSAL ═══════════════════════════════════════════════════════ */
@@ -627,7 +649,7 @@ const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z) => {
 
   /* ══ RUN IT ══════════════════════════════════════════════════════════════ */
   out.shippedZ = SHIPPED; out.testZ = TEST_Z;
-  out.off = offSwitch();
+  out.off = offSwitch(SHIPPED);
   out.rungs = {};
   const rungs = LADDER.indexOf(SHIPPED) === -1 ? LADDER.concat([SHIPPED]) : LADDER.slice();
   if (rungs.indexOf(TEST_Z) === -1) rungs.push(TEST_Z);
@@ -710,6 +732,410 @@ const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z) => {
   return { out, shots };
 }, LADDER, SHIPPED, TEST_Z);
 
+/* ══ PHASE 1B — THE GATE BEACON AND THE WHITE-HOT PALETTE ════════════════════
+ *
+ * Two things landed with the camera that this file did not previously measure,
+ * and both are the ANSWER to a cost this file itself reported and then refused
+ * to gate ("what leaves the window — Tim's calls"). Now that they are built,
+ * they are gated.
+ *
+ * Every claim below is read off the RUNNING renderer — the beacon's own exported
+ * data, and the canvas's own PIXELS — never off a model of either. */
+const B = await page.evaluate(async (TEST_Z) => {
+  const G = window.SwoobahGame, V = G.VIEW, M = window.SwoobahMaze, T = window.SwoobahTables;
+  const cv = document.querySelector('canvas');
+  const S = G.state();
+  const px2 = cv.getContext('2d');
+  S.paused = true;
+  const out = {};
+
+  const D4 = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  /** the shortest legal route spawn -> GATE, re-derived from M.isWall */
+  function routeToGate() {
+    const key = (c, r) => r * V.COLS + c;
+    const start = M.PLAYER_SPAWN, goal = M.GATE;
+    const prev = new Map([[key(start.col, start.row), null]]);
+    const q = [[start.col, start.row]];
+    while (q.length) {
+      const [c, r] = q.shift();
+      if (c === goal.col && r === goal.row) break;
+      for (const d of Object.keys(D4)) {
+        const nc = M.wrapCol(c + D4[d][0], r), nr = r + D4[d][1];
+        if (nr < 0 || nr >= V.ROWS || M.isWall(S.grid, nc, nr) || prev.has(key(nc, nr))) continue;
+        prev.set(key(nc, nr), [c, r]); q.push([nc, nr]);
+      }
+    }
+    const path = []; let cur = [goal.col, goal.row];
+    while (cur) { path.push(cur); const p = prev.get(key(cur[0], cur[1])); cur = p || null; }
+    return path.reverse();
+  }
+  /** Arm a live round — the beacon only burns while the GATE is accepting, the
+   *  same rule the arch's own bloom runs on. NOTHING IS WAGERED: `commit` is
+   *  never called, the phase is written directly, and no dot can resolve. */
+  function arm() {
+    S.round.phase = { kind: 'active' };
+    S.round.survived = 1e9; S.round.rung = 0; S.round.outcome = null;
+    S.warden = null; S.idleFrames = 0; S.phase = 'play';
+  }
+  function put(c, r) {
+    S.player.x = c * V.TILE + V.TILE / 2; S.player.y = r * V.TILE + V.TILE / 2;
+    S.player.col = c; S.player.row = r; S.player.wantDir = null;
+    S.stunFrames = 0; S.freezeFrames = 0; S.justAte = 0; S.idleFrames = 0;
+    G.tick(S);
+  }
+  /** THE ARCH'S OWN BOX on screen, re-derived exactly as drawGate traces it, so
+   *  "can the player see the gate itself" is measured on the DRAWN geometry
+   *  rather than on the tile centre. Those are different questions and they
+   *  disagree at the handover, which is the frame that matters. */
+  function archBox() {
+    const row = M.GATE.row;
+    const foot = V.povY(row + 1);
+    const xl = V.povX(M.GATE.col, row + 1), xr = V.povX(M.GATE.col + 1, row + 1);
+    const cx = (xl + xr) / 2, half = (xr - xl) * 0.40;
+    const springs = foot - V.WALL * 0.55;
+    return { x0: cx - half, x1: cx + half, y0: springs - half, y1: foot };
+  }
+  const boxOnCanvas = (b) => b.x1 >= 0 && b.x0 <= V.W && b.y1 >= 0 && b.y0 <= V.H;
+
+  /* ── THE WALK, and everything the beacon does on it ───────────────────── */
+  V.CAM.zoom(TEST_Z);
+  const path = routeToGate();
+  const perTile = Math.round(V.TILE / T.BASE_PX_PER_FRAME);
+  const trace = [];
+  for (const [c, r] of path) {
+    for (let f = 0; f < perTile; f++) {
+      arm();
+      put(c, r);
+      const b = G.gateBeacon(S);
+      const me = V.point(S.player.x, S.player.y);
+      const cell = V.cell(M.GATE.col, M.GATE.row);
+      const tx = cell.cx - me.x, ty = cell.cy - me.y;
+      const tl = Math.hypot(tx, ty) || 1;
+      const bx = (M.GATE.col + 0.5) * V.TILE - S.player.x, by = (M.GATE.row + 0.5) * V.TILE - S.player.y;
+      /* THE NAIVE ALTERNATIVE, computed on the same frame: clamp the GATE's
+       * projected point to the nearest rim, per axis. It is the obvious
+       * implementation, and it points somewhere else whenever the camera is
+       * against its clamp — which is the last stretch of every walk. */
+      const nx = Math.min(Math.max(cell.cx, 0), V.W), ny = Math.min(Math.max(cell.cy, 0), V.H);
+      const nvx = nx - me.x, nvy = ny - me.y;
+      const nl = Math.hypot(nvx, nvy) || 1;
+      trace.push({
+        col: c, row: r,
+        board: Math.hypot(bx, by),
+        arch: boxOnCanvas(archBox()),
+        beacon: b ? { x: b.x, y: b.y, ex: b.ex, ey: b.ey, ux: b.ux, uy: b.uy, r: b.r, a: b.a, dist: b.dist, push: b.push } : null,
+        trueU: [tx / tl, ty / tl],
+        naiveU: [nvx / nl, nvy / nl],
+      });
+    }
+  }
+  out.route = { tiles: path.length, frames: trace.length };
+  out.trace = trace;
+
+  /* ── THE TUNNEL WRAP ──────────────────────────────────────────────────── */
+  {
+    const row = M.TUNNEL_ROWS[0];
+    if (M.isWall(S.grid, 2, row)) throw new Error('followcam: tile 2,' + row + ' is a WALL — TUNNEL_ROWS moved');
+    arm();
+    S.player.x = 2 * V.TILE + V.TILE / 2; S.player.y = row * V.TILE + V.TILE / 2;
+    S.player.col = 2; S.player.row = row; S.player.dir = 'left';
+    S.player.acc = 0; S.player.cornerPx = 0;
+    G.render(S);
+    const w = [];
+    for (let f = 0; f < 60; f++) {
+      arm();
+      S.player.wantDir = 'left';
+      S.stunFrames = 0; S.freezeFrames = 0; S.justAte = 0; S.idleFrames = 0;
+      G.tick(S);
+      const b = G.gateBeacon(S);
+      const me = V.point(S.player.x, S.player.y);
+      const cell = V.cell(M.GATE.col, M.GATE.row);
+      const tx = cell.cx - me.x, ty = cell.cy - me.y, tl = Math.hypot(tx, ty) || 1;
+      w.push({ px: S.player.x, col: S.player.col,
+               beacon: b ? { x: b.x, y: b.y, ux: b.ux, uy: b.uy, r: b.r, a: b.a } : null,
+               trueU: [tx / tl, ty / tl] });
+    }
+    let idx = -1;
+    for (let i = 1; i < w.length; i++) if (Math.abs(w[i].px - w[i - 1].px) > V.BOARD_W / 2) { idx = i; break; }
+    out.wrap = { idx, n: w.length, before: idx > 0 ? w[idx - 1] : null, after: idx > 0 ? w[idx] : null,
+                 nulls: w.filter((q) => !q.beacon).length };
+  }
+
+  /* ── COIN LEGIBILITY, ON REAL PIXELS, AS A DIFFERENCE ──────────────────
+   * The beacon is ADDITIVE and painted between the stone pass and the coin
+   * pass, so it structurally cannot touch a coin's own pixels — but it CAN lift
+   * the floor a coin sits on, and that is a contrast claim, so it is measured on
+   * the composited canvas rather than argued from the draw order.
+   *
+   * IT IS MEASURED AS A DIFFERENCE, AND THAT IS THE WHOLE DESIGN OF THIS CHECK.
+   * The absolute coin-vs-floor number on this board belongs to two things that
+   * are not mine: the coin's own SPIN (the whole board shares one spin cell, and
+   * an edge-on cell is a sliver — HANDOFF §54), and the dead-coin ramp (a known,
+   * separately-bisected defect that arrived with the lava floor at 012f759). An
+   * absolute threshold here would be measuring those. So the SAME frame is
+   * rendered with the beacon and without it, and what is asserted is that no
+   * coin got worse.
+   *
+   * THE FIRST VERSION OF THIS SAMPLER WAS WRONG AND SAID SO LOUDLY: it read the
+   * coin's CENTRE pixel and reported 1.00:1 for every coin on the board. The
+   * centre of this coin is rgb(46,26,5) — nearly black — because the sheet is a
+   * 3D render and its face deliberately carries gold AND near-black (js/
+   * coinsheet.js: no all-gold shape can be seen on this stone). A coin is a DISC
+   * with a value range, not a point, so the face is its p85 inside its own drawn
+   * radius and the ground is the median of a ring outside it.
+   *
+   * THE SPIN IS PINNED to the face-on cell in every render here, so the three
+   * frames are comparable to each other. That is not a claim that the coin is
+   * always this legible — it is a claim that the beacon does not change it. */
+  function coinSep() {
+    const k = V.scale();
+    const img = px2.getImageData(0, 0, cv.width, cv.height);
+    const d = img.data;
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const at = (x, y) => {
+      const ix = Math.round(x), iy = Math.round(y);
+      if (ix < 0 || iy < 0 || ix >= cv.width || iy >= cv.height) return null;
+      const i = (iy * cv.width + ix) * 4;
+      return 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
+    };
+    /* the coin's DRAWN radius, read off the renderer's own numbers rather than
+     * assumed: COIN_R logical, times the projection's width scale, times the
+     * device scale. povS is flat under this camera, so povS(0) is that factor. */
+    const rad = V.COIN_R * V.povS(0) * k;
+    const map = new Map();
+    for (let r = 0; r < V.ROWS; r++) {
+      for (let c = 0; c < V.COLS; c++) {
+        if (!S.grid.orbs[M.key(c, r)]) continue;
+        const cell = V.cell(c, r);
+        const cx = cell.cx * k, cy = cell.cy * k;
+        if (cx < rad * 2.6 || cy < rad * 2.6 || cx > cv.width - rad * 2.6 || cy > cv.height - rad * 2.6) continue;
+        const face = [];
+        for (let dy = -rad; dy <= rad; dy += 1) {
+          for (let dx = -rad; dx <= rad; dx += 1) {
+            if (dx * dx + dy * dy > rad * rad * 0.81) continue;
+            const v = at(cx + dx, cy + dy);
+            if (v !== null) face.push(v);
+          }
+        }
+        const ring = [];
+        for (let a = 0; a < 24; a++) {
+          const th = a * Math.PI / 12;
+          const v = at(cx + rad * 1.95 * Math.cos(th), cy + rad * 1.95 * Math.sin(th));
+          if (v !== null) ring.push(v);
+        }
+        if (face.length < 8 || ring.length < 12) continue;
+        face.sort((x, y) => x - y);
+        ring.sort((x, y) => x - y);
+        const lit = face[Math.floor(face.length * 0.85)];
+        const bg = ring[Math.floor(ring.length / 2)];
+        map.set(r * V.COLS + c, { c, r, lit, bg, sep: (Math.max(lit, bg) + 0.05) / (Math.min(lit, bg) + 0.05) });
+      }
+    }
+    return map;
+  }
+  const summary = (m) => {
+    const v = [...m.values()].sort((a, b) => a.sep - b.sep);
+    return { n: v.length, worst: v[0], median: v[Math.floor(v.length / 2)],
+             under3: v.filter((x) => x.sep < 3).length };
+  };
+  /** compare two fields: the worst RELATIVE loss, and how many coins fell under 3:1 */
+  const delta = (base, other) => {
+    let worst = 0, worstAt = null, lost = 0, n = 0;
+    for (const [k, b] of base) {
+      const o = other.get(k);
+      if (!o) continue;
+      n++;
+      const drop = 1 - o.sep / b.sep;
+      if (drop > worst) { worst = drop; worstAt = `${b.c},${b.r}` }
+      if (b.sep >= 3 && o.sep < 3) lost++;
+    }
+    return { worst, worstAt, lost, n };
+  };
+  /* STAND WHERE THE BEACON IS HOTTEST, AND FIND THAT TILE IN THE SAME CAMERA
+   * STATE THE SHOT WILL USE. The first version took the hottest frame off the
+   * route trace, which is walked with a FOLLOWING camera, and then shot it with
+   * a CUT one — and at that tile a cut camera puts the GATE back on screen, so
+   * the beacon was NULL and the whole differential was comparing a frame with
+   * itself. It reported the same 1.34% at alpha 0.26 and at 0.70, which is what
+   * a vacuous measurement looks like if you are lucky enough to notice. */
+  let hot = null;
+  for (const [c, r] of path) {
+    V.CAM.zoom(TEST_Z);                               // clears camReady -> the tick CUTS
+    arm();
+    put(c, r);
+    const b = G.gateBeacon(S);
+    if (b && (!hot || b.a > hot.beacon.a)) hot = { col: c, row: r, board: b.dist, beacon: b };
+  }
+  if (!hot) throw new Error('followcam: no tile on the route carries a beacon under a cut camera');
+  /* ONE TICK, THEN THREE RENDERS OF THE SAME FRAME. The first version of this
+   * ticked between the three, and the hunters walked: a hunter beside a coin
+   * changes that coin's background ring completely, and the "difference" was
+   * measuring the cast rather than the light. It reported a 74.8% loss with the
+   * beacon dimmed, which is what a noisy differential looks like. Nothing moves
+   * between these three renders except one boolean. */
+  V.CAM.zoom(TEST_Z);
+  arm();
+  put(hot.col, hot.row);
+  S.frame = 0;                                        // pin the coin spin, face-on
+  const shoot = (mode) => {
+    S.round.phase = { kind: mode === 'beacon' ? 'active' : 'bet-entry' };
+    S.phase = mode === 'banner' ? 'idle' : 'play';    // 'idle' makes drawOverlays paint the plate
+    S.paused = false; G.render(S); S.paused = true;
+    return coinSep();
+  };
+  /** How many device pixels the two renders differ by — the sanity check that
+   *  makes the whole differential mean something. A beacon that drew NOTHING
+   *  would score a perfect 0% loss, and that is exactly the bug this counts. */
+  const pixelDiff = () => {
+    S.round.phase = { kind: 'active' }; S.phase = 'play';
+    S.paused = false; G.render(S); S.paused = true;
+    const a = px2.getImageData(0, 0, cv.width, cv.height).data;
+    S.round.phase = { kind: 'bet-entry' };
+    S.paused = false; G.render(S); S.paused = true;
+    const b = px2.getImageData(0, 0, cv.width, cv.height).data;
+    let n = 0, worst = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      const d0 = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+      if (d0 > 0) { n++; if (d0 > worst) worst = d0; }
+    }
+    return { n, worst, total: a.length / 4 };
+  };
+  const withB = shoot('beacon');
+  const without = shoot('noBeacon');
+  const withBanner = shoot('banner');
+  out.lit = pixelDiff();
+  S.round.phase = { kind: 'active' }; S.phase = 'play';
+  const liveB = G.gateBeacon(S);
+  out.hot = { col: hot.col, row: hot.row, a: liveB ? liveB.a : 0, r: liveB ? liveB.r : 0,
+              board: hot.board, drew: !!liveB };
+  out.coins = { beacon: summary(withB), plain: summary(without), banner: summary(withBanner),
+                dBeacon: delta(without, withB), dBanner: delta(without, withBanner) };
+  /* and the DEAD field's absolute number, reported for the record — the same
+   * instrument, the same frame, the coins repainted in orbDead */
+  arm();
+  put(hot.col, hot.row);
+  S.warden = { col: S.player.col, row: S.player.row, start: S.frame,
+               run: { x0: S.player.x, y0: S.player.y, x1: S.player.x, y1: S.player.y } };
+  S.phase = 'dying';
+  S.deathFrames = G.DEATH.TOTAL_F - G.DEATH.REST_AT;      // well past the LOCK
+  G.render(S);
+  out.coinsDead = summary(coinSep());
+  S.warden = null;
+
+  /* ── THE LIGHT GOES OUT WHEN THE GATE IS BARRED ────────────────────────
+   * Measured by driving the real dying window rather than by reading the source:
+   * a beacon that is still burning while the Warden crosses is pointing at an
+   * arch that has a blood lintel across it. */
+  {
+    const lit = (e) => {
+      arm();
+      put(hot.col, hot.row);
+      const sp = G.pursuerSpawn(S.player.x, S.player.y);
+      S.warden = { col: S.player.col, row: S.player.row, start: S.frame,
+                   run: { x0: sp.x, y0: sp.y, x1: S.player.x, y1: S.player.y } };
+      S.phase = 'dying';
+      S.deathFrames = G.DEATH.TOTAL_F - e;
+      /* count the beacon's own pixels: render, then render with the round not
+       * active, and diff. That measures what drawGateGlow DID, not what
+       * gateBeacon would return. */
+      S.paused = false; G.render(S); S.paused = true;
+      const a = px2.getImageData(0, 0, cv.width, cv.height).data;
+      const keep = S.round.phase;
+      S.round.phase = { kind: 'bet-entry' };
+      S.paused = false; G.render(S); S.paused = true;
+      const b = px2.getImageData(0, 0, cv.width, cv.height).data;
+      S.round.phase = keep;
+      let n = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++;
+      }
+      return n > 2000;
+    };
+    const late = 12;
+    out.lock = { beforeLock: lit(G.DEATH.LOCK_AT - 1), atLock: lit(G.DEATH.LOCK_AT),
+                 afterLock: lit(G.DEATH.LOCK_AT + late), late };
+    S.warden = null; S.phase = 'play'; arm();
+  }
+
+  /* ── DOES CYAN REACH THE CANVAS — measured on PIXELS ────────────────────
+   * Not on the palette object: a token can be changed while a literal survives
+   * inside a draw function, and the only statement worth making is about what
+   * the player's eye receives. Scans a real frame for the cyan band. */
+  function hueScan() {
+    const img = px2.getImageData(0, 0, cv.width, cv.height);
+    const d = img.data;
+    let cyan = 0, purple = 0, white = 0, black = 0, opaque = 0;
+    let cyanSample = null, purpleSample = null;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 250) continue;
+      opaque++;
+      const R = d[i] / 255, Gc = d[i + 1] / 255, Bl = d[i + 2] / 255;
+      const mx = Math.max(R, Gc, Bl), mn = Math.min(R, Gc, Bl), ch = mx - mn;
+      if (d[i] === 255 && d[i + 1] === 255 && d[i + 2] === 255) white++;
+      if (d[i] === 0 && d[i + 1] === 0 && d[i + 2] === 0) black++;
+      if (ch < 0.18 || mx < 0.18) continue;                 // too grey to have a hue
+      let h;
+      if (mx === R) h = (((Gc - Bl) / ch) % 6) * 60;
+      else if (mx === Gc) h = ((Bl - R) / ch + 2) * 60;
+      else h = ((R - Gc) / ch + 4) * 60;
+      if (h < 0) h += 360;
+      if (h >= 165 && h <= 225) { cyan++; if (!cyanSample) cyanSample = [d[i], d[i + 1], d[i + 2]]; }
+      if (h >= 255 && h <= 300) { purple++; if (!purpleSample) purpleSample = [d[i], d[i + 1], d[i + 2]]; }
+    }
+    return { cyan, purple, white, black, opaque, cyanSample, purpleSample };
+  }
+  arm();
+  put(hot.col, hot.row);
+  S.paused = false; G.render(S); S.paused = true;
+  out.hues = hueScan();
+  /* THE CONTROL: put volt back, in the LIVE palette, and rescan. `G.PAL` is the
+   * renderer's own object, so this is the real ink on the real frame — not a
+   * simulation of what volt would have done. */
+  const keepPlayer = G.PAL.player, keepDim = G.PAL.playerDim;
+  G.PAL.player = '#00F0FF'; G.PAL.playerDim = '#00848C';
+  G.render(S);
+  out.huesCtl = hueScan();
+  G.PAL.player = keepPlayer; G.PAL.playerDim = keepDim;
+  G.render(S);
+
+  out.pal = {};
+  for (const k of ['player', 'playerDim', 'floor', 'wall', 'wallLit', 'wallMass', 'orb', 'orbHi', 'orbLo',
+                   'orbDead', 'orbDeadHi', 'orbDeadLo', 'danger', 'text', 'pit']) out.pal[k] = G.PAL[k];
+  out.castPlayer = G.CAST.palette.player;
+  out.chaser = G.CAST.palette.chaser.body;
+  out.css = {};
+  {
+    const cs = getComputedStyle(document.documentElement);
+    for (const v of ['--player', '--player-dim', '--value', '--text', '--plaque', '--room']) {
+      out.css[v] = cs.getPropertyValue(v).trim();
+    }
+  }
+  /* THE ATLAS PLAYER, measured — the figure a browser actually paints. The
+   * ember tokens above do NOT reach him, and reporting "the player is white-hot"
+   * without this number would be the hollow half of that sentence. */
+  {
+    const C = window.SwoobahCast;
+    const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = C.src; });
+    const cnv = document.createElement('canvas');
+    cnv.width = img.width; cnv.height = img.height;
+    const x = cnv.getContext('2d'); x.drawImage(img, 0, 0);
+    const dd = x.getImageData(0, 0, C.CELL, C.CELL).data;     // row 0 col 0 = the player, pose UP
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    let n = 0, rs = 0, gs = 0, bs = 0, best = -1, bestPx = null;
+    for (let i = 0; i < dd.length; i += 4) {
+      if (dd[i + 3] < 128) continue;
+      n++; rs += dd[i]; gs += dd[i + 1]; bs += dd[i + 2];
+      const L = 0.2126 * lin(dd[i]) + 0.7152 * lin(dd[i + 1]) + 0.0722 * lin(dd[i + 2]);
+      if (L > best) { best = L; bestPx = [dd[i], dd[i + 1], dd[i + 2]]; }
+    }
+    out.atlasPlayer = { lit: n, mean: [Math.round(rs / n), Math.round(gs / n), Math.round(bs / n)],
+                        brightest: bestPx, brightestL: best };
+  }
+  arm();
+  V.CAM.zoom(TEST_Z);
+  return out;
+}, TEST_Z);
+
 /* ══ PHASE 2 — THE INTEGER SNAP, ACROSS REAL VIEWPORTS ═══════════════════════
  * A SEPARATE CONCERN FROM THE CAMERA and measured separately, because it fixes a
  * different defect and ships on its own switch.
@@ -774,7 +1200,8 @@ for (const vp of VIEWPORTS) {
       return [...hist.entries()].sort((a, b) => a[0] - b[0]).map(([w, n]) => `${n}x${w}px`).join(' + ');
     };
     const out = { dscale: V.scale(), cssW: document.querySelector('canvas').getBoundingClientRect().width,
-                  devW: document.querySelector('canvas').width, drawH: G.CAST.DRAW_H, rungs: {} };
+                  devW: document.querySelector('canvas').width, drawH: G.CAST.DRAW_H,
+                  minX: G.CAST.SNAP_MIN_X, dpr: window.devicePixelRatio, rungs: {} };
     for (const z of zList) {
       V.CAM.zoom(z);
       G.CAST.snap(false); const off = measure();
@@ -785,7 +1212,7 @@ for (const vp of VIEWPORTS) {
         onDev: on ? on.devH : 0,   onScale: on ? on.devH / cell : 0,   onRuns: runs(on),
       };
     }
-    V.CAM.zoom(1);
+    V.CAM.zoom(zList[0]);
     return out;
   }, LADDER);
   SNAP.push({ vp: vp.name, ...row });
@@ -894,11 +1321,17 @@ console.log(`          ${f(P.dscale, 4)} device px / logical px · ${f(P.cssScal
 console.log(`  atlas   ${A.sheet[0]}x${A.sheet[1]} sheet · ${A.cell}px cells · the FIGURE in cell 0 fills ${A.figW} x ${A.figH} of one`);
 console.log();
 
-chk(O.off.premise && O.off.ok && O.off.cols >= P.COLS,
-  'CAM_Z 1 IS THE OFF SWITCH — the projection is the pre-camera one, to 0 ulp',
+chk(O.off.premise && O.off.ok && O.off.cols >= P.COLS &&
+    (O.shippedZ === 1 || (O.off.shipWorstX > 1 && O.off.shipCols < P.COLS)),
+  'CAM_Z 1 IS STILL THE OFF SWITCH — even though 1.62 now ships, and the ON state is measurably ON',
   O.off.premise
-    ? `${O.off.n} points swept over the whole board · worst |dx| ${O.off.worstX} px · worst |dy| ${O.off.worstY} px · ` +
-      `wall extrusion back to ${f(O.off.wall, 3)} · ${f(O.off.cols, 1)} columns on screen (the whole board)`
+    ? `AT 1: ${O.off.n} points swept over the whole board · worst |dx| ${O.off.worstX} px · worst |dy| ${O.off.worstY} px · ` +
+      `wall extrusion back to ${f(O.off.wall, 3)} · ${f(O.off.cols, 1)} columns on screen (the whole board)
+` +
+      `           AT THE SHIPPED ${f(O.off.shipZ)}: the SAME sweep against the SAME closed form is off by ` +
+      `${f(O.off.shipWorstX, 1)} px in x and ${f(O.off.shipWorstY, 1)} px in y, the wall is ${f(O.off.shipWall, 3)} ` +
+      `and ${f(O.off.shipCols, 1)} columns are on screen — so the branch is exercised BOTH ways, and a camera that ` +
+      'silently failed to turn on would fail here rather than pass quietly'
     : `PREMISE GONE — povS flat ${O.off.flat}, povY linear ${O.off.linear}: the closed form this check compares against is no longer the camera`);
 
 chk(ship.castCells >= 6 && ship.cellCss >= A.cell,
@@ -961,7 +1394,7 @@ chk(W.wrapIdx >= 0 && W.big === 1 && W.after && W.after.inside,
 
 console.log();
 ctl(ctlR.cols > CEIL,
-  "the WINDOW check, fed CAM_Z 1 (today's whole-board framing)",
+  'the WINDOW check, fed CAM_Z 1 (the PRE-CAMERA framing, which is no longer what ships)',
   `${f(ctlR.cols, 1)} columns on screen against a ceiling of ${f(CEIL, 2)} — a column is ` +
   `${f(ctlR.colCss, 2)} CSS px, ${f(100 * ctlR.colCss / A.cell, 0)}% of an atlas cell, and the figure is ${f(ctlR.figCss, 1)} CSS px`);
 
@@ -974,6 +1407,277 @@ ctl(O.ctlDead.moved > 0,
   'the DEADZONE check, fed the same naive camera on the SAME one-tile trace',
   `a lerp with no deadzone moved ${f(O.ctlDead.moved, 3)} base px over the identical ${O.ctlDead.frames - 1} frames ` +
   `in which the real camera moved ${f(DZ.moved, 6)} — the check is not passing because nothing was moving`);
+
+/* ══ THE GATE BEACON — the answer to a cost this file used only to report ════
+ *
+ * EVERY CONTROL BELOW RUNS THE SAME ASSERTION AGAINST A BROKEN INPUT. Not a
+ * rephrasing of it and not a hand-computed "this would fail": the assertions are
+ * lifted into named functions and the control calls the identical function with
+ * the naive/constant/dead input. A control that is a second implementation of
+ * the check is a second thing that can be wrong. */
+console.log();
+console.log('  == THE GATE BEACON — how a player finds a PLACE the camera cropped off ' + '='.repeat(7));
+console.log();
+const TR = B.trace, beac = TR.filter((t) => t.beacon);
+
+/** THE BEARING ASSERTION: every beacon points along `pick(frame)`, to 1e-9. */
+const bearingErr = (pick) => Math.max(...beac.map((t) => {
+  const u = pick(t);
+  return Math.max(Math.abs(u[0] - t.beacon.ux), Math.abs(u[1] - t.beacon.uy));
+}));
+const errTrue = bearingErr((t) => t.trueU);
+const errNaive = bearingErr((t) => t.naiveU);
+
+chk(beac.length > 0 && errTrue <= 1e-9,
+  'WHICH WAY — the beacon sits where the ray to the GATE leaves the view, exactly',
+  `${beac.length} of ${TR.length} frames on the ${B.route.tiles}-tile spawn->GATE route carry a beacon · ` +
+  `worst bearing error against the TRUE direction ${errTrue.toExponential(2)} (bound 1e-9) · ` +
+  `the source travels x ${f(Math.min(...beac.map((t) => t.beacon.ex)), 0)}..${f(Math.max(...beac.map((t) => t.beacon.ex)), 0)} ` +
+  `and y ${f(Math.min(...beac.map((t) => t.beacon.ey)), 0)}..${f(Math.max(...beac.map((t) => t.beacon.ey)), 0)} ` +
+  `on a ${f(P.VIEW_W, 0)} x ${f(P.VIEW_H, 0)} canvas`);
+
+/** THE NEVER-NEITHER ASSERTION, over a beacon-visibility predicate. */
+const gaps = (hasBeacon) => TR.filter((t) => !t.arch && !hasBeacon(t)).length;
+const gapReal = gaps((t) => !!t.beacon);
+/* THE THRESHOLD IS DERIVED, not picked: the midpoint of the range the real
+ * beacon actually burns over, so the control provably strips the NEARER HALF of
+ * the beacon frames. A hand-typed "12 tiles" stripped nothing — the beacon
+ * never gets closer than 12.9 tiles — and the control came out green, which is
+ * a control that proves nothing. */
+const beaconD = beac.map((t) => t.board);
+const FAR_ONLY = (Math.min(...beaconD) + Math.max(...beaconD)) / 2;
+const gapFarOnly = gaps((t) => !!t.beacon && t.board >= FAR_ONLY);
+const both = TR.filter((t) => t.beacon && t.arch).length;
+chk(gapReal === 0,
+  'YOU ARE NEVER LEFT WITH NEITHER — the arch takes over from the light, with no gap',
+  `${TR.length} frames: ${TR.filter((t) => t.arch).length} show the arch itself, ${beac.length} carry the beacon, ` +
+  `${both} carry both (the handover), and ${gapReal} carry NOTHING · the arch box is re-derived from drawGate's ` +
+  'own geometry, not from the GATE tile centre — they disagree at exactly this handover');
+
+/** THE HOW-FAR ASSERTION: reach and alpha never rise as the distance rises, and
+ *  they actually MOVE (a constant light is monotone for free). */
+const howFar = (rOf, aOf) => {
+  const by = beac.slice().sort((x, y) => x.board - y.board);
+  let ok = true;
+  for (let i = 1; i < by.length; i++) {
+    if (rOf(by[i]) > rOf(by[i - 1]) + 1e-9 || aOf(by[i]) > aOf(by[i - 1]) + 1e-9) ok = false;
+  }
+  const rs = beac.map(rOf), as = beac.map(aOf);
+  const rSp = Math.max(...rs) - Math.min(...rs), aSp = Math.max(...as) - Math.min(...as);
+  return { ok: ok && rSp > 10 && aSp > 0.05, mono: ok, rSp, aSp,
+           rMin: Math.min(...rs), rMax: Math.max(...rs), aMin: Math.min(...as), aMax: Math.max(...as) };
+};
+const HF = howFar((t) => t.beacon.r, (t) => t.beacon.a);
+const meanR = beac.reduce((a, t) => a + t.beacon.r, 0) / beac.length;
+const meanA = beac.reduce((a, t) => a + t.beacon.a, 0) / beac.length;
+const HFctl = howFar(() => meanR, () => meanA);
+chk(HF.ok,
+  'HOW FAR — reach and intensity both fall monotonically with the distance still to walk',
+  `over ${beac.length} frames spanning ${f(Math.min(...beac.map((t) => t.board)), 0)}..${f(Math.max(...beac.map((t) => t.board)), 0)} board px: ` +
+  `reach ${f(HF.rMin, 1)}..${f(HF.rMax, 1)} logical px (spread ${f(HF.rSp, 1)}), alpha ${f(HF.aMin, 3)}..${f(HF.aMax, 3)} ` +
+  `(spread ${f(HF.aSp, 3)}), monotone ${HF.mono} · it cannot say "nearer" while you walk away\n` +
+  '           STATED AS A LIMITATION: this is an ANALOGUE channel. Two quantities move together and the ' +
+  'discrete beat is ARRIVAL (the light ends as the arch enters) — but it says nearer/further, never "eleven tiles".');
+
+const SLACK = 1;
+const runaway = beac.filter((t) => {
+  const PUSH = t.beacon.push + SLACK;
+  return t.beacon.x < -PUSH || t.beacon.x > P.VIEW_W + PUSH ||
+         t.beacon.y < -PUSH || t.beacon.y > P.VIEW_H + PUSH;
+}).length;
+const PUSH = Math.max(...beac.map((t) => t.beacon.push));
+const missed = beac.filter((t) => t.beacon.x + t.beacon.r < 0 || t.beacon.x - t.beacon.r > P.VIEW_W ||
+                                  t.beacon.y + t.beacon.r < 0 || t.beacon.y - t.beacon.r > P.VIEW_H).length;
+chk(runaway === 0 && missed === 0,
+  'IT STAYS IN THE FRAME — the source never runs off, and its light always reaches the canvas',
+  `${runaway} of ${beac.length} sources beyond the rim + their own push (up to ${f(PUSH, 1)}px), ${missed} discs that miss the canvas entirely`);
+
+/** THE WRAP ASSERTION, as a predicate over (before, after). */
+const WR = B.wrap;
+const wrapSane = (a) => !!a && !!a.beacon && isFinite(a.beacon.x) && isFinite(a.beacon.y) &&
+  Math.abs(a.beacon.ux - a.trueU[0]) <= 1e-9 && Math.abs(a.beacon.uy - a.trueU[1]) <= 1e-9;
+const wrapMoved = WR.before && WR.after && WR.before.beacon && WR.after.beacon
+  ? Math.abs(WR.after.beacon.ux - WR.before.beacon.ux) : 0;
+chk(WR.idx > 0 && wrapSane(WR.before) && wrapSane(WR.after) && wrapMoved > 0.01,
+  'IT SURVIVES THE TUNNEL WRAP — it re-points from the new side on the very next frame',
+  WR.idx < 0 ? 'the player never wrapped in 60 frames of walking west on a tunnel row'
+  : `wrap on frame ${WR.idx} · bearing (${f(WR.before.beacon.ux, 3)},${f(WR.before.beacon.uy, 3)}) -> ` +
+    `(${f(WR.after.beacon.ux, 3)},${f(WR.after.beacon.uy, 3)}) · the frame AFTER the wrap agrees with the true ` +
+    `bearing from the NEW position to ${Math.max(Math.abs(WR.after.beacon.ux - WR.after.trueU[0]), Math.abs(WR.after.beacon.uy - WR.after.trueU[1])).toExponential(2)} · ` +
+    `${WR.nulls} of ${WR.n} frames carried no beacon (the GATE was on screen)`);
+
+chk(B.lock && B.lock.beforeLock && !B.lock.atLock && !B.lock.afterLock,
+  'THE LIGHT GOES OUT WHEN THE GATE IS BARRED — on the lock frame, not when the round settles',
+  `one frame before DEATH_LOCK_AT the beacon is ${B.lock.beforeLock ? 'LIT' : 'dark'}; on the lock frame itself ` +
+  `${B.lock.atLock ? 'LIT' : 'dark'}; ${B.lock.late} frames later ${B.lock.afterLock ? 'LIT' : 'dark'} · ` +
+  'round.phase.kind stays "active" through the whole dying window (the round does not settle until the ' +
+  'receipt), so gating on that alone kept the light burning over a barred arch and over the dead field — ' +
+  'this is gated on runLocked() as well, which is the same predicate drawGate bars the mouth with');
+
+/** THE COIN ASSERTION, as a DIFFERENCE: no coin may lose more than 5% of its
+ *  separation, and none may cross from legible to illegible. Applied to the
+ *  beacon, and — identically — to the banner plate, which is the control. */
+const CN = B.coins;
+const coinOk = (d) => d.n > 0 && d.lost === 0 && d.worst <= 0.05;
+chk(coinOk(CN.dBeacon) && B.lit.n > 20000 && B.hot.drew,
+  'THE BEACON DOES NOT COST THE MONEY — the same frame with it and without it, on real pixels',
+  `under the HOTTEST beacon (tile ${B.hot.col},${B.hot.row}, ${f(B.hot.board, 0)} board px from the GATE, ` +
+  `alpha ${f(B.hot.a, 3)}, reach ${f(B.hot.r, 0)}px): ${CN.dBeacon.n} coins compared · worst loss of separation ` +
+  `${f(100 * CN.dBeacon.worst, 2)}%${CN.dBeacon.worstAt ? ' at tile ' + CN.dBeacon.worstAt : ''} · ` +
+  `${CN.dBeacon.lost} coins pushed under 3:1
+` +
+  `           the two frames differ by ${B.lit.n} device pixels (${f(100 * B.lit.n / B.lit.total, 1)}% of the canvas, ` +
+  `peak channel delta ${B.lit.worst}) — WITHOUT THIS THE CHECK WOULD BE VACUOUS: a beacon that drew nothing ` +
+  `would score a perfect 0% loss, and an earlier version of this file did exactly that
+` +
+  `           absolute, at the pinned face-on spin cell: worst ${f(CN.beacon.worst.sep)}:1 / median ` +
+  `${f(CN.beacon.median.sep)}:1 with the beacon, ${f(CN.plain.worst.sep)}:1 / ${f(CN.plain.median.sep)}:1 without`)
+
+/* ══ THE PALETTE ═════════════════════════════════════════════════════════ */
+console.log();
+console.log('  == WHITE-HOT EMBER — cyan retires from this game ' + '='.repeat(29));
+console.log();
+const PALL = B.pal, EM = PALL.player;
+const boardInks = ['orb', 'orbHi', 'wall', 'wallLit', 'wallMass', 'floor', 'danger', 'orbDead']
+  .map((k) => [k, PALL[k], lum(PALL[k])]).sort((a, b) => b[2] - a[2]);
+/** THE PLAYER-INK ASSERTION, as one function, so the controls can be FED it. */
+const inkOk = (hex) => {
+  const sp = hex2rgb(hex)[0] - hex2rgb(hex)[2];
+  return lum(hex) > boardInks[0][2] &&           // brightest thing on the board
+         hex.toLowerCase() !== '#ffffff' &&       // BAN 5
+         sp >= 16 &&                              // visibly warm, not a white
+         contrast(hex, PALL.floor) >= 4.5 &&      // reads where the player lives
+         ciede2000(hex, PALL.orb) >= 15;          // can never be read as money
+};
+chk(inkOk(EM),
+  'THE PLAYER INK IS THE BRIGHTEST THING ON THE BOARD — not white, and never money',
+  `${EM} L ${f(lum(EM), 4)} · beats the next brightest board ink (${boardInks[0][0]} ${boardInks[0][1]} ` +
+  `L ${f(boardInks[0][2], 4)}) by ${f(lum(EM) / boardInks[0][2])}x and the GOLD MONEY (${PALL.orb} ` +
+  `L ${f(lum(PALL.orb), 4)}) by ${f(lum(EM) / lum(PALL.orb))}x · R-B spread ${hex2rgb(EM)[0] - hex2rgb(EM)[2]}/255 ` +
+  `so it reads warm · ${f(contrast(EM, PALL.floor))}:1 on the basalt it lives on · dE00 ${f(ciede2000(EM, PALL.orb))} from the money`);
+
+chk(B.hues.cyan === 0,
+  'CYAN DOES NOT REACH THE CANVAS — measured on the pixels of a real frame, not on a token',
+  `${B.hues.opaque} opaque pixels scanned, ${B.hues.cyan} in the cyan band (165-225 deg above 0.18 chroma) · ` +
+  `literal #ffffff ${B.hues.white}, literal #000000 ${B.hues.black} — REPORTED not gated: the cast atlas is ` +
+  'photo-derived and owns its own pixels, so BAN 5 is a claim about authored ink, not about a bitmap');
+
+chk(B.hues.purple === 0, 'NO PURPLE OR LILA REACHES THE CANVAS (BAN 6)',
+  `${B.hues.purple} pixels in the 255-300 deg band` +
+  (B.hues.purpleSample ? ` (first: rgb(${B.hues.purpleSample.join(',')}))` : ''));
+
+console.log();
+ctl(errNaive > 1e-9,
+  'the BEARING assertion, fed the NAIVE beacon (clamp the GATE point to the nearest rim, per axis)',
+  `the same function measures a worst error of ${f(errNaive, 4)} on the identical ${beac.length} frames where the ` +
+  'real beacon measured ' + errTrue.toExponential(2) + ' — the naive form points at the wrong part of the rim ' +
+  'exactly where the camera is against its clamp, which is the last stretch of every walk');
+
+ctl(gapFarOnly > 0,
+  `the NEVER-NEITHER assertion, fed a beacon that only fires beyond ${f(FAR_ONLY / P.TILE, 1)} tiles ("show it when far")`,
+  `${gapFarOnly} of ${TR.length} frames would show neither the arch nor a light — the hole lands exactly where ` +
+  'the player is closing in on cash-out, which is the worst place on the route to lose the cue');
+
+ctl(!HFctl.ok,
+  'the HOW-FAR assertion, fed a CONSTANT beacon (a light that was never keyed on distance)',
+  `the same function reports monotone=${HFctl.mono} with a reach spread of ${f(HFctl.rSp, 1)} and an alpha spread ` +
+  `of ${f(HFctl.aSp, 3)}, against ${f(HF.rSp, 1)} / ${f(HF.aSp, 3)} for the real one — a constant light passes ` +
+  '"monotone" for free, which is why the spread is part of the assertion');
+
+ctl(!(wrapMoved <= 1e-9),
+  'the WRAP assertion, restated as "the bearing is UNCHANGED across the teleport"',
+  `the x-bearing moved ${f(wrapMoved, 4)} across the wrap, so the unchanged-form fails — a beacon that did not ` +
+  're-point would be aiming at the far side of the board, through a wall');
+
+ctl(!coinOk(CN.dBanner),
+  'the SAME difference instrument, fed the BANNER PLATE — a known, documented coin-damager',
+  `the plate is 0.9-alpha black drawn AFTER the coin pass (session 9 §51 measured it damaging 44 of 509 ` +
+  `coins, and it is an open complaint). Fed to the identical function on the identical frame: worst loss ` +
+  `${f(100 * CN.dBanner.worst, 1)}%${CN.dBanner.worstAt ? ' at tile ' + CN.dBanner.worstAt : ''}, ` +
+  `${CN.dBanner.lost} coins pushed under 3:1, against ${f(100 * CN.dBeacon.worst, 2)}% / ${CN.dBeacon.lost} for the ` +
+  'beacon — so the instrument CAN see an overlay eating a coin, and it is not seeing one here')
+
+ctl(B.huesCtl.cyan > 0,
+  'the CYAN scan, fed the retired volt #00F0FF put back into the LIVE palette object',
+  `${B.huesCtl.cyan} cyan-band pixels appear` +
+  (B.huesCtl.cyanSample ? ` (first: rgb(${B.huesCtl.cyanSample.join(',')}))` : '') +
+  `, against ${B.hues.cyan} on the shipped palette — the scan is looking at the right frame and can see ink`);
+
+ctl(!inkOk('#ffffff'),
+  'the PLAYER-INK assertion, fed #ffffff — the one ink that trivially wins on brightness',
+  'it beats every board ink on luminance and the same function still returns false, on BAN 5 and on the ' +
+  'warm-spread clause — "brightest" is not the whole assertion');
+ctl(!inkOk(PALL.orb),
+  'the PLAYER-INK assertion, fed the GOLD MONEY itself',
+  `dE00 from the money is ${f(ciede2000(PALL.orb, PALL.orb))} against a floor of 15, and L ${f(lum(PALL.orb), 4)} ` +
+  `does not beat ${boardInks[0][0]} — an ink you cannot tell from a coin fails even though it is a fine warm colour`);
+
+/* ── THE FULL MEASURED PALETTE — reported, and this is the record ────────── */
+console.log();
+console.log('  ── EVERY PAIR THAT MATTERS (WCAG contrast + CIEDE2000, both from the hex) ' + '-'.repeat(4));
+const PAIRS = [
+  ['PLAYER/GATE ink vs basalt causeway', EM, PALL.floor],
+  ['PLAYER/GATE ink vs LAVA POOL', EM, PALL.wall],
+  ['PLAYER/GATE ink vs lava lit rim', EM, PALL.wallLit],
+  ['PLAYER/GATE ink vs GOLD money', EM, PALL.orb],
+  ['PLAYER/GATE ink vs blood (the Warden)', EM, PALL.danger],
+  ['player DIM vs basalt causeway', PALL.playerDim, PALL.floor],
+  ['GOLD money vs basalt causeway (where coins sit)', PALL.orb, PALL.floor],
+  ['GOLD money vs LAVA POOL', PALL.orb, PALL.wall],
+  ['GOLD money vs LAVA LIT RIM', PALL.orb, PALL.wallLit],
+  ['gold shade (the coin\'s own rim) vs lava lit rim', PALL.orbLo, PALL.wallLit],
+  ['DEAD coin vs basalt causeway', PALL.orbDead, PALL.floor],
+  ['DEAD coin highlight vs basalt causeway', PALL.orbDeadHi, PALL.floor],
+  ['DEAD coin shade vs basalt causeway', PALL.orbDeadLo, PALL.floor],
+  ['#ffffff (BANNED) vs LAVA POOL — the CEILING', '#ffffff', PALL.wall],
+];
+console.log('  pair                                                contrast     dE00');
+for (const [n, a, b] of PAIRS) {
+  console.log(`  ${n.padEnd(50)} ${f(contrast(a, b)).padStart(7)}:1  ${f(ciede2000(a, b)).padStart(7)}`);
+}
+console.log();
+console.log('  READ THE LAVA ROWS AGAINST THE LAST ONE. Against #f4671b, PURE WHITE itself only reaches');
+console.log(`  ${f(contrast('#ffffff', PALL.wall))}:1 — so NO ink that obeys BAN 5 can clear the 3:1 structural floor on the pool.`);
+console.log(`  The ember reaches ${f(contrast(EM, PALL.wall))}:1, which is ${f(100 * (contrast(EM, PALL.wall) - 1) / (contrast('#ffffff', PALL.wall) - 1), 0)}% of the whole available range, and it separates`);
+console.log(`  by CHROMA there instead: dE00 ${f(ciede2000(EM, PALL.wall))}. The player also never STANDS on lava — a pool is a wall.`);
+console.log();
+console.log(`  THE GOLD COIN AGAINST THE LAVA, which was asked for by name: ${f(contrast(PALL.orb, PALL.wall))}:1 and dE00 ${f(ciede2000(PALL.orb, PALL.wall))}`);
+console.log(`  on the POOL — weak on value, wide on colour, and coins never sit on a pool anyway (${f(contrast(PALL.orb, PALL.floor))}:1 on the`);
+console.log(`  basalt they do sit on). The REAL problem is one row down: against the pool's LIT RIM the coin is`);
+console.log(`  ${f(contrast(PALL.orb, PALL.wallLit))}:1 and dE00 ${f(ciede2000(PALL.orb, PALL.wallLit))} — about 5 JND, i.e. a gold dot beside a glowing lava edge is very nearly`);
+console.log(`  the same colour as it. What saves it is the coin's own dark rim: ${PALL.orbLo} on that rim is ${f(contrast(PALL.orbLo, PALL.wallLit))}:1`);
+console.log(`  and dE00 ${f(ciede2000(PALL.orbLo, PALL.wallLit))}. So: a real weakness, carried by the rim rather than by the face, and it`);
+console.log(`  belongs to the coin art rather than to this change. On real pixels the LIVE field measures ${f(CN.plain.worst.sep)}:1 worst.`);
+console.log();
+console.log(`  THE DEAD COIN is in the table because it is a KNOWN, separately-owned defect and the only question`);
+console.log(`  is whether this build moved it. PAL.floor is ${PALL.floor} and PAL.orbDead is ${PALL.orbDead}; neither is`);
+console.log(`  touched. Analytically ${f(contrast(PALL.orbDead, PALL.floor))}:1 ink-on-ink; on REAL PIXELS at the pinned face-on spin`);
+console.log(`  cell, ${f(B.coinsDead.worst.sep)}:1 worst / ${f(B.coinsDead.median.sep)}:1 median over ${B.coinsDead.n} coins, ${B.coinsDead.under3} of them under 3:1 —`);
+console.log(`  against ${f(CN.plain.worst.sep)}:1 / ${f(CN.plain.median.sep)}:1 (${CN.plain.under3} under 3:1) for the LIVE field on the identical frame.`);
+console.log('  Same instrument, same camera, same geometry: only the coin ramp differs. This build did not move it.');
+
+console.log();
+console.log('  ── THE PLAYER ON SCREEN IS NOT THIS INK, AND THAT HAS TO BE SAID ' + '-'.repeat(13));
+const AP = B.atlasPlayer;
+const apHex = '#' + AP.mean.map((v) => v.toString(16).padStart(2, '0')).join('');
+console.log(`  In a browser castBlit wins and the figure is the ATLAS's row-0 cell: ${AP.lit} lit pixels of photo-derived`);
+console.log(`  pixel art, mean ${apHex}, brightest pixel rgb(${AP.brightest.join(',')}) at L ${f(AP.brightestL, 4)} against the ember's ${f(lum(EM), 4)}.`);
+console.log(`  It measures ${f(contrast(apHex, PALL.floor))}:1 on the basalt and ${f(contrast(apHex, PALL.wall))}:1 on the lava.`);
+console.log(`  CAST_PAL.player (${B.castPlayer.body} / ${B.castPlayer.light} / ${B.castPlayer.shade}) paints the FALLBACK ONLY —`);
+console.log('  bare node, the first frames while the atlas decodes, and the death winding. Making the SHIPPED figure');
+console.log('  white-hot is a RE-BAKE of js/castsheet.js: art, not a colour token. Saying otherwise would be hollow.');
+console.log(`  For the record the fallback player vs the fallback chaser (${B.chaser}) is dE00 ${f(ciede2000(B.castPlayer.body, B.chaser))} — the closest`);
+console.log('  collision in the palette, and it exists only on that path.');
+
+console.log();
+console.log('  ── THE CHASSIS, where retiring cyan costs the most ' + '-'.repeat(27));
+console.log(`  --player ${B.css['--player']} · --value ${B.css['--value']} · --text ${B.css['--text']} · --plaque ${B.css['--plaque']}`);
+console.log(`  accent on the plaque ${f(contrast(B.css['--player'], B.css['--plaque']))}:1 · ` +
+            `dE00 from --text ${f(ciede2000(B.css['--player'], B.css['--text']))} · ` +
+            `dE00 from --value ${f(ciede2000(B.css['--player'], B.css['--value']))}`);
+console.log(`  Volt measured dE00 ${f(ciede2000('#00f0ff', B.css['--text']))} against --text. The accent now separates by WARMTH rather than by`);
+console.log('  HUE, and that is a smaller signal on a dark neutral cabinet. Contrast is fine; POP is what is lost.');
+console.log('  Reported, not gated — if it reads too quiet the fix is a cooler text ladder, and that is a separate call.');
 
 console.log();
 console.log('  ── THE Z LADDER (measured on the page, not derived) ' + '-'.repeat(27));
@@ -1029,7 +1733,8 @@ console.log(`  VERDICT, MEASURED: on the three PHONES the snap moves the sprite 
             `${f(100 * worstPhone, 1)}% and lands it on an exact pixel grid — a strict win.`);
 console.log(`  At DPR 1 it moves it by up to ${f(100 * worstDesk, 1)}%, because 13 x dscale / 24 sits near 1.4 there —`);
 console.log('  halfway between 1x and 2x, the worst place on the number line. There is no snap that is');
-console.log("  right at 1.4. THAT is why CAST_SNAP ships FALSE: it is Tim's call, not this file's.");
+console.log('  right at 1.4. THAT is why CAST_SNAP is CONDITIONAL rather than a boolean: it snaps at 2x and');
+console.log("  above and passes through at 1x. Tim's call, 17 Aug, off exactly this table.");
 const bnd = (n) => `${f(n, 3)}`;
 {
   const dh = SNAP[0].drawH, cell = O.atlas.cell;
@@ -1041,6 +1746,56 @@ const bnd = (n) => `${f(n, 3)}`;
     console.log(`    ${v.vp.padEnd(16)} dscale ${f(v.dscale, 3).padStart(6)} -> ${n}x` +
       (v.vp.startsWith('desktop') ? '   (a DPR-1 board maxes at 524 CSS px = dscale 2.594, so DPR 1 is ALWAYS 1x — it never jumps, it is just small)' : ''));
   }
+}
+
+/* ── THE SNAP IS NOW CONDITIONAL, SO THE CONDITION IS WHAT GETS GATED ───────
+ * `CAST_SNAP` ships TRUE and `CAST_SNAP_MIN_X` is the rule: land on 2x or
+ * better and snap, land on 1x and pass the unsnapped height straight through.
+ * Both halves are asserted on the MEASURED destination rect, per viewport, per
+ * rung — and the boundary is read from the exported constant so this cannot
+ * become a hardcoded 1.5 that keeps passing after someone sets it to 1. */
+const CELL = A.cell;
+const MINX = SNAP[0].minX;
+const snapRows = [];
+for (const v of SNAP) {
+  for (const [z, m] of Object.entries(v.rungs)) {
+    const n = Math.round(m.offDev / CELL);
+    const passthrough = m.onDev === m.offDev;
+    const integral = Math.abs(m.onDev / CELL - Math.round(m.onDev / CELL)) < 1e-9;
+    snapRows.push({ vp: v.vp, dpr: v.dpr, z, n, passthrough, integral,
+                    offDev: m.offDev, onDev: m.onDev,
+                    want: n < MINX ? 'SKIP' : 'SNAP',
+                    ok: n < MINX ? passthrough : (integral && Math.round(m.onDev / CELL) >= MINX) });
+  }
+}
+const snapBad = snapRows.filter((r) => !r.ok);
+chk(snapBad.length === 0 && snapRows.some((r) => r.want === 'SKIP') && snapRows.some((r) => r.want === 'SNAP'),
+  'THE SNAP DECLINES AT 1x AND ONLY AT 1x — asserted on the measured rect, per surface',
+  `${snapRows.length} viewport x rung combinations · ${snapRows.filter((r) => r.want === 'SNAP').length} land on ` +
+  `${MINX}x or better and are snapped to an exact integer multiple of the ${CELL}px cell · ` +
+  `${snapRows.filter((r) => r.want === 'SKIP').length} would land on 1x and pass the unsnapped height through ` +
+  `BYTE-IDENTICALLY · ${snapBad.length} disagree` +
+  (snapBad.length ? '\n           ' + snapBad.slice(0, 4).map((r) => `${r.vp} z${r.z}: ${f(r.offDev, 2)} -> ${f(r.onDev, 2)} (n=${r.n}, wanted ${r.want})`).join(' · ') : ''));
+
+/* THE CONTROL IS THE THING TIM ASKED FOR BY NAME. The rule must be driven by
+ * the ACHIEVED SCALE, not by devicePixelRatio — so the DPR-1 assertion has to
+ * FAIL, and it does, at the shipped zoom. */
+const dpr1 = snapRows.filter((r) => r.dpr === 1);
+const dpr1Snapped = dpr1.filter((r) => !r.passthrough);
+ctl(dpr1Snapped.length > 0,
+  'the assertion "a DPR-1 surface never snaps" — the devicePixelRatio proxy, restated as a rule',
+  `${dpr1Snapped.length} of ${dpr1.length} DPR-1 rows DO snap: ` +
+  dpr1Snapped.map((r) => `${r.vp} z${r.z} ${f(r.offDev, 2)}->${f(r.onDev, 2)} (${r.n}x)`).join(' · ') +
+  '\n           At CAM_Z 1 a DPR-1 board tops out at dscale 2.594 and lands on 1x, which is where "DPR 1 never ' +
+  'snaps" came from. povS carries CAM_Z into the transform, so at the shipped 1.62 the same desktop lands on ' +
+  '2x and snapping it is CORRECT. Keying on DPR would have got this wrong; keying on the achieved scale gets it right.');
+
+console.log();
+console.log('  THE RULE, PER SURFACE, AT EVERY RUNG — n = round(13 x scale / 24), SKIP when n < ' + MINX);
+console.log('  viewport          DPR   Z      unsnapped   n     shipped     verdict');
+for (const r of snapRows) {
+  console.log(`  ${r.vp.padEnd(16)} ${String(r.dpr).padStart(5)}  ${r.z}   ${f(r.offDev, 2).padStart(9)}  ${String(r.n).padStart(2)}   ` +
+    `${f(r.onDev, 2).padStart(9)}   ${r.want}${r.want === 'SNAP' ? ` (${f(100 * (r.onDev / r.offDev - 1), 1)}%)` : ' (unchanged)'}`);
 }
 
 const OW = O.offWindow;

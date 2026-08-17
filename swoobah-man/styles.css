@@ -12,9 +12,14 @@
 
 /* TOKENS — conformed to the shipped Swoobz registry, quoted from
  * `originals/vending/VendingExperience.tsx:34-56` (the AUTOMAT `T` object) and
- * `AUTOMAT-DOODLE-SKIN-SPEC.md:33` ("`#00F0FF` registry volt — pulse/vault/
- * oo_fisher already ship on it") and :38 ("Gold family `#f0b542` UNCHANGED —
- * shared token with assay/Abyss"). */
+ * `AUTOMAT-DOODLE-SKIN-SPEC.md:38` ("Gold family `#f0b542` UNCHANGED — shared
+ * token with assay/Abyss"), which still holds byte for byte.
+ *
+ * ONE TOKEN NOW DEPARTS FROM THE REGISTRY, deliberately and on Tim's call:
+ * `:33` says "`#00F0FF` registry volt — pulse/vault/oo_fisher already ship on
+ * it", and THIS GAME DOES NOT. Its board is a saturated lava field, so volt is
+ * a BAN 1 collision here in a way it is not in a cool-registered Original. See
+ * `--player` below for the replacement and what it costs. */
 :root {
   /* bed + plaque */
   --room: #07090d;
@@ -31,8 +36,27 @@
   --dim-lift: #b7c1d0;           /* WCAG-safe for <=13px labels      */
   --faint: #5c6675;
   /* rule of three */
-  --player: #00f0ff;             /* registry volt = you / selection   */
-  --player-dim: rgba(0, 240, 255, 0.14);
+  /* WHITE-HOT EMBER — Tim's call, 17 Aug. It was `#00f0ff` registry volt, and
+     volt is gone from this game: the board is now a saturated lava field and
+     warm + cyan is a TOTAL ban (`swoobz-color-discipline` BAN 1). The hue is
+     MEASURED off Tim's own reference art — the glowing pellets in
+     `characterpacman/map new.jpg` core at #fdab74, hue 24.1deg — pushed to the
+     top of the value scale so the ink says "you" by being the BRIGHTEST thing
+     rather than the coolest. Byte-identical to `PAL.player` on the canvas, the
+     same coupling `--value` has with `PAL.orb`.
+
+     THE PRICE ON THIS SURFACE IS REAL AND IS NOT HIDDEN. The chassis is a dark
+     neutral cabinet, so volt was carrying selection by HUE against a cool white
+     text ladder; ember carries it by WARMTH instead, and warm-vs-cool at these
+     values is a smaller signal: dE00 13.3 against `--text` #e8ecf1, where volt
+     measured ~60. It clears contrast easily (10.9:1 on the plaque) — what it
+     loses is pop. If that reads too quiet the honest fix is a cooler/darker
+     text ladder, not a second accent, and that is a separate call.
+
+     Four jobs, unchanged: the marquee wordmark, the selected chip, the one CTA,
+     and the focus ring. Nothing new was given the token. */
+  --player: #ffe7d6;             /* white-hot ember = you / selection */
+  --player-dim: rgba(255, 231, 214, 0.14);
   --value: #f0b542;              /* gold = money                      */
   --value-dim: rgba(240, 181, 66, 0.14);
   /* AUTOMAT #e5484d vs Assay #ff5d5d: they legitimately differ. The CHASSIS
@@ -468,7 +492,7 @@ body {
 /* while a run is live the CTA is not a control — it is a standing instruction. */
 .cta.gate { color: var(--value); border-color: var(--value); background: var(--value-dim); }
 .cta.gate:focus-visible { outline-color: var(--value); }
-/* RUN OVER — the third CTA state, and the only one that is neither volt (a live
+/* RUN OVER — the third CTA state, and the only one that is neither ember (a live
    control) nor gold (a standing instruction during a run). It is a verdict: the
    key is dead for the length of the death and reads in the danger register,
    which is the same thing the banner on the board is saying at the same moment.

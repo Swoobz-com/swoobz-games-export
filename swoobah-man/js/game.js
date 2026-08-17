@@ -240,44 +240,44 @@
    * shape and value are the only identity carriers), and shape needs size. That
    * is a real problem and showing less board is the only lever on it.
    *
-   * IT SHIPS AT 1.00 — TODAY'S FRAMING — ON PURPOSE. Two measured reasons. (1)
-   * The camera is no longer self-justifying: it buys legibility, not sharpness,
-   * and how much legibility is worth how much board is a taste call. (2) The
-   * last column is a CLIFF. Cash-out is a PLACE at row 1, 57 tiles from a spawn
-   * at row 48, so the instant the view stops showing the whole board the GATE is
-   * gone for most of a run: 0% -> 61.8% on the FIRST rung, and only 61.8% ->
-   * 76.7% over the entire rest of the ladder. Picking a gentle Z does not
-   * protect it. So the choice is Tim's, the pictures are on disk, and until he
-   * makes it the build renders exactly what it rendered yesterday.
+   * IT SHIPS AT 1.62 — TIM'S CALL, 17 Aug, made against the measured cost above
+   * and against the two prices below, both of which he was shown first.
    *
-   * IF HE PICKS ONE: 1.62 is the smallest Z at which a column is at least one
-   * atlas cell wide (377/24 = 15.71 columns). 1.60 misses by a hair — 15.78
-   * columns, 23.89 CSS px — which is the kind of thing only a measurement finds.
+   * WHY 1.62 AND NOT A GENTLER RUNG. It is the smallest Z at which a column is
+   * at least one atlas cell wide (377/24 = 15.71 columns). 1.60 misses by a hair
+   * — 15.78 columns, 23.89 CSS px — which is the kind of thing only a
+   * measurement finds. And the last column is a CLIFF, not a gradient: the
+   * moment the view stops showing the whole board AT ALL the GATE is gone for
+   * most of the run (0% -> 61.8% on the very first rung, and only 61.8% ->
+   * 76.7% over the whole rest of the ladder), so a gentle Z does not protect it.
+   * The off-screen-GATE problem is created by HAVING a follow camera, not by how
+   * far it is zoomed, and choosing 1.25 to protect the GATE would buy 9.5 points
+   * of it while costing the cast a third of its size.
    *
-   * AND THE LAST COLUMN IS A CLIFF, NOT A GRADIENT — read it before choosing.
-   * The obvious argument for a small Z is "every extra tile of crop is paid for
-   * by the GATE", and the numbers say that argument is WRONG. Cash-out is a
-   * PLACE at row 1, 57 tiles from a spawn at row 48: the moment the view stops
-   * showing the whole board AT ALL, it is gone for most of the run. 0% -> 61.8%
-   * on the very first rung, and only 61.8% -> 76.7% over the whole rest of the
-   * ladder. So the off-screen-GATE problem is created by HAVING a follow camera,
-   * not by how far it is zoomed, and choosing 1.25 to protect the GATE buys 9.5
-   * points of it while costing the cast a third of its size.
+   * THE TWO PRICES, AND WHAT NOW PAYS THEM — neither is left as a report.
    *
-   * The same holds for the Warden: at 1.62 the bolt's spawn point is off the
-   * canvas from 93.7% of open tiles (measured with the camera centred on the
-   * player, i.e. the best case), so on most deaths it materialises mid-flight
-   * instead of visibly crossing in. Both numbers are REPORTED, and neither is
-   * fixed here: an off-screen indicator and PURSUER_REACH are design decisions
-   * (and PURSUER_REACH is RG-C5-sensitive — camera position is a session value
-   * and may not reach the spawn), so they belong to Tim, not to this constant.
+   *   THE GATE is off screen for 71.3% of the 58-tile spawn->GATE route. Cash-out
+   *   is a PLACE, so a player walking toward something he cannot see is not a
+   *   trade-off, it is a broken instruction. `drawGateGlow` below is the answer:
+   *   the GATE's own light, banked against the inside of the view at the true
+   *   bearing, reaching further in as you close. It is a LIGHT, not a HUD.
    *
-   * THE PICTURES DECIDE, NOT THIS COMMENT. `output/followcam/ATSIZE-*.png` are
-   * the four rungs at the size a phone hands the eye. Tim picks by looking; the
-   * number here is one token to change. */
-  var CAM_Z = 1.00;
+   *   THE WARDEN'S BOLT spawns off canvas from 93.7% of the 526 open tiles, so
+   *   the beat "it visibly came from the far edge" was dying in the first frames.
+   *   `boltEntry` below fixes it AS PRESENTATION ONLY: the drawn bolt enters at
+   *   the edge of the VIEW along the true ray from the real spawn. `pursuerSpawn`
+   *   and `PURSUER_REACH` are not touched by one byte — they are RG-C5-sensitive
+   *   (camera position is a session value and may never reach the spawn), and at
+   *   CAM_Z 1 the drawn entry IS the projected spawn, to 0 ulp.
+   *
+   * THE PICTURES DECIDE, NOT THIS COMMENT. `output/camera-on/*.png` are the
+   * board, the indicator at three distances and the bolt mid-flight, all at the
+   * size a phone hands the eye. CAM_Z 1 is still the off switch and still the
+   * regression control, and `_qa-followcam.mjs` proves it is still exact. */
+  var CAM_Z = 1.62;
   /* Cheap and read on every projected point: hoisted so the hot path is one
-   * boolean test rather than a float compare. */
+   * boolean test rather than a float compare. Set by setZoom() below — the
+   * literal here is only what it is before that call runs. */
   var CAM_ON = false;
 
   /* THE DEADZONE, in TILES. Nothing moves the camera until the player leaves a
@@ -645,7 +645,44 @@
      * the field still reads as objects rather than disappearing, and 3.9x
      * dimmer than gold so it can never be mistaken for it. */
     orbDead: '#4d5a66', orbDeadHi: '#63717e', orbDeadLo: '#2a333c',
-    player: '#00F0FF', playerDim: '#00848C',   // registry volt = player
+    /* ── WHITE-HOT EMBER — Tim's call, 17 Aug. CYAN IS RETIRED FROM THIS GAME.
+     *
+     * WHY IT HAD TO GO. The board is saturated lava orange and `#00F0FF` is
+     * registry volt: warm + cyan is a TOTAL ban (`swoobz-color-discipline`
+     * BAN 1), and this palette turned the whole field warm in one commit. Volt
+     * measured 2.19:1 on the pool with dE00 58.5 — it separated beautifully and
+     * it separated by being the one thing in the frame that did not belong.
+     *
+     * WHERE THE REPLACEMENT COMES FROM — the art, not a colour picker.
+     * `output/camera-on/_ember-derive.mjs` reads `characterpacman/map new.jpg`
+     * and isolates the DOTS from the lava by their surround (a bright pixel
+     * ringed by dark basalt is a pellet; a bright pixel ringed by more bright is
+     * a crack in the pool). 4478 pixels qualify; their core measures #fdab74 —
+     * HUE 24.1 deg. That hue, pushed to the top of the value scale, is this ink:
+     * HSL(24.1, 100%, 92%).
+     *
+     * IT IS A VALUE ACCENT, NOT A HUE ACCENT, and that is the whole switch. Volt
+     * said "you" by being the coolest thing on a warm board; this says it by
+     * being the BRIGHTEST thing on any board. Measured (see
+     * `output/camera-on/_pick-ramp.mjs`, and gated in `_qa-followcam.mjs`):
+     *
+     *     L 0.8327 — 1.60x the gold money, 1.35x the lava's lit rim,
+     *                2.87x the pool itself, 44x the basalt causeway
+     *     12.84:1 on the basalt it lives on   (body-text floor is 4.5:1)
+     *      2.60:1 on the lava pool            — and #ffffff itself only reaches
+     *                                           3.09:1 there, so this is 84% of
+     *                                           a ceiling no legal ink can pass
+     *     dE00 22.60 from the gold            — it can never be read as money
+     *     dE00 32.39 from the pool, 18.37 from the pool's lit rim
+     *
+     * THE COST IS STATED: swapping volt for ember drops the separation from the
+     * pool from dE00 58.5 to 32.4. That is still ~32 JND and it buys BAN 1
+     * compliance plus the brightest-value crown, but it is a real loss and the
+     * arch's bloom is now carrying more of the read than it used to.
+     *
+     * NOT #FFFFFF (BAN 5). R-B spread is 41/255, so it is visibly a warm cream
+     * rather than a white, and `_qa-followcam.mjs` asserts both halves. */
+    player: '#FFE7D6', playerDim: '#A67859',   // white-hot ember = player + GATE
     text: '#E8ECF1', textDim: '#9AA3B2',       // never pure white
     /* BLOOD IS THE WARDEN'S AND NOTHING ELSE'S. It used to be the chaser's
      * colour too, so the first death read as "the red hunter got me" — which
@@ -1440,11 +1477,11 @@
   var POWER_BREATH= 0.4;    // ± while a run is LIVE. Never while it is settled.
   var POWER_REST_R= POWER_R;// power-orb radius once the board is a still life
   var GATE_W      = 0.95, GATE_GLOW = 3.4;
-  /* The gate when no run is live. It is the SAME volt object at 42% — dimmed,
+  /* The gate when no run is live. It is the SAME ember object at 42% — dimmed,
    * not recoloured. It used to be `#3a2b10`, a cold brown filament, chosen when
-   * the gate was an 8px square on pure black; on a teal slab a brown arch reads
+   * the gate was an 8px square on pure black; on a lit slab a brown arch reads
    * as rust rather than as an unpowered light, and PROTECT #2 wants the gate on
-   * the volt side of the two-value split whether or not it is charged. */
+   * the ember side of the two-value split whether or not it is charged. */
   var GATE_IDLE_A = 0.5;
   /* The SHUT gate is dimmer than the idle one on purpose: idle means "not yet",
    * shut means "not any more", and the second has to be the quieter of the two
@@ -1535,18 +1572,39 @@
    * exactly N pixel centres wherever it starts, so a fractional origin shifts the
    * sprite by under a pixel and leaves every run exactly N wide.
    *
-   * IT SHIPS OFF, AND HERE IS THE MEASURED REASON. On a phone it is a strict win
-   * — Pixel 7 66.93 -> 72 (+7.6%), iPhone 72.79 -> 72 (-1.1%), both exactly 3x.
-   * At DPR 1 IT IS A BAD TRADE: a desktop board maxes at 524 CSS px, so dscale
-   * tops out at 2.594 and 13 x 2.594 / 24 = 1.405 — almost exactly halfway
-   * between 1x and 2x, the worst place on the number line. Nearest-integer picks
-   * 1x, which pins the cast at 24 device px where today it reaches 33.7: a 29%
-   * SHRINK on the surface with the most room. Rounding the other way is worse
-   * (+42%). There is no snap that is right at 1.405; the honest fixes are to
-   * change `h` itself, or to accept 24px on desktop, and both are art calls.
-   * `_qa-followcam.mjs` prints the whole boundary table and the comparison
-   * renders are in output/followcam/ — flip this to true after looking. */
-  var CAST_SNAP = false;
+   * IT SHIPS ON, AND ONLY WHERE IT WINS — Tim's call, 17 Aug, off the measured
+   * table below. The snap is not a boolean about the BUILD, it is a question
+   * asked of the SURFACE, and the answer differs by surface:
+   *
+   *     Pixel 7        66.93 -> 72.00   3x   +7.6%   SNAP
+   *     iPhone 14 Pro  72.79 -> 72.00   3x   -1.1%   SNAP
+   *     iPhone SE      41.00 -> 48.00   2x  +17.1%   SNAP
+   *     desktop 1440   27.67    1.15x       -13.3%   SKIP
+   *     desktop 1920   33.21    1.38x       -27.7%   SKIP
+   *
+   * 1x IS THE ONE ANSWER THAT IS ALWAYS WRONG, and that is the whole rule. Every
+   * other rung is a small move onto an exact pixel grid; 1x is a COLLAPSE onto
+   * the atlas's own 24 px, which throws away everything the surface was giving.
+   * It is reached only when 13 x scale / 24 rounds down to 1 — i.e. below 1.5,
+   * where the sprite is already so close to native that the snap has nothing
+   * left to buy and 13-28% of the figure to spend. So: snap at 2x and above,
+   * pass through at 1x.
+   *
+   * THE CONDITION IS ON THE ACHIEVED SCALE, NOT ON devicePixelRatio, and that is
+   * deliberate. DPR is a proxy that happens to correlate today (a DPR-1 board
+   * maxes at 524 CSS px, so dscale tops out at 2.594 and desktop lands at 1x at
+   * CAM_Z 1) and it stops correlating the moment anything else moves — a zoom, a
+   * wider panel, a 1.5x Windows display. Reading the live transform asks the only
+   * question that matters: what would this blit actually land on. NOTE that the
+   * camera moves this number: povS carries CAM_Z into the transform, so at
+   * CAM_Z 1.62 the DPR-1 desktop is no longer at 1x and DOES snap. That is the
+   * rule working, not an exception to it — `_qa-followcam.mjs` prints the whole
+   * table at every rung so the consequence is on the page rather than in a head. */
+  var CAST_SNAP = true;
+  /* The lowest integer the snap is allowed to land on. Below this it passes the
+   * unsnapped height straight through. See the block above: 1x is a collapse,
+   * every other rung is an alignment. */
+  var CAST_SNAP_MIN_X = 2;
 
   /** The live device-px-per-logical-px in force on `x`, or 0 if it cannot be
    *  read. Guarded because the node gate and several probes drive the render
@@ -1560,13 +1618,18 @@
   }
 
   /** `h` adjusted so that h x (device scale) is a whole multiple of CAST_CELL —
-   *  i.e. every source pixel gets the same number of screen pixels. Nearest
-   *  multiple, never below 1x, and an exact passthrough when it cannot tell. */
+   *  i.e. every source pixel gets the same number of screen pixels.
+   *
+   *  THREE WAYS OUT, and each is a passthrough of the ORIGINAL `h` rather than a
+   *  clamp, so the unsnapped path is byte-identical wherever the snap declines:
+   *    • the scale cannot be read (stub context, node gate)  -> h
+   *    • the nearest multiple is below CAST_SNAP_MIN_X       -> h
+   *  Only when it lands on 2x or better does it return a snapped height. */
   function castSnapH(x, h) {
     var d = ctxScaleY(x);
     if (!d) return h;
     var n = Math.round(h * d / CAST_CELL);
-    if (n < 1) n = 1;
+    if (n < CAST_SNAP_MIN_X) return h;
     return n * CAST_CELL / d;
   }
 
@@ -1722,6 +1785,13 @@
     var grad = wallGradient(ctx, body);
     var row;
     for (row = 0; row < ROWS; row++) drawWallRow(s, ctx, s.grid, row, grad, flash);
+    /* THE GATE'S LIGHT, between the stone and the money — see drawGateGlow. It
+     * is placed HERE and not with the overlays for a reason that is structural
+     * rather than aesthetic: after this line every coin and every character is
+     * painted over it at full alpha, so an additive wash cannot reach one
+     * coin's own pixels. The banner plate's 44 damaged coins are the defect
+     * this ordering exists to not repeat. */
+    drawGateGlow(s);
     for (row = 0; row < ROWS; row++) drawCoinRow(s, row);
     for (row = 0; row < ROWS; row++) drawEntityRow(s, row);
     /* LAST before the banner, and over everything: the bolt crosses walls, the
@@ -2407,7 +2477,7 @@
     x.fillStyle = PAL.text;
     x.fillText('SWOOBZ', cx, cy);
     x.globalAlpha = 0.20;
-    x.fillStyle = PAL.player;                   // the OO chain, volt, per house
+    x.fillStyle = PAL.player;                   // the OO chain, the player ink, per house
     x.fillRect(cx - 5, cy + 3.4, 10, 0.6);
     x.restore();
     x.textAlign = 'left';
@@ -2421,7 +2491,7 @@
    * on a scale. Dark and inert until a run is live. */
   /* THE GATE, as the reference draws it: a NEON ARCH. Not a pickup, not a
    * pellet, not a square — a piece of architecture set into the top wall, and
-   * the only volt object on the board.
+   * the only white-hot object on the board.
    *
    * PROTECT #2 is what this drawing is for. The maze lattice is a demoted teal
    * whose brightest step is a 0.55px rim at luminance 0.30; the gate is a 0.9px
@@ -2443,12 +2513,12 @@
      * the build, so holding it through the reveal would make six frames of this
      * sequence render differently at rung 1 and at rung 400. It goes when the
      * money goes. What lands on the LOCK frame is the closure itself, and it is
-     * rung-invariant: the volt filament drops to a dead slate and a blood
+     * rung-invariant: the ember filament drops to a dead slate and a blood
      * lintel is drawn across the mouth. The arch is the only hollow shape on
      * the board — barring it is the one change here that needs no caption.
      *
      * This deliberately spends PROTECT #2 (the gate wins against its own maze
-     * purely on the volt-to-teal value gap) in the one state where the gate is
+     * purely on its value gap against its own maze) in the one state the gate is
      * supposed to lose: it is no longer a destination, so it no longer gets to
      * be the brightest thing on the board. It is restored in full the moment a
      * new round arms, because `s.warden` is cleared there. */
@@ -2541,7 +2611,7 @@
      *  1. CYAN ON CYAN, measured. Volt at the alpha it was drawn with, over the
      *     block face it sat on, is 2.45:1 — against a 4.5:1 floor for body text
      *     and a 3:1 floor for anything structural. It cannot be recoloured out
-     *     of the problem either: the gate is volt by PROTECT #2, and the block
+     *     of the problem either: the gate is the player's ink by PROTECT #2, and the block
      *     under it is the maze's teal by construction.
      *  2. IT STRADDLED TWO BACKGROUNDS. The label centred on the GATE's own
      *     column (13.5 tiles) while the solid block beneath spans columns 13-14
@@ -2562,10 +2632,223 @@
      *     ui.js:304       "Cash out by walking into the GATE"
      * The canvas label was the same word in the one register where it could not
      * be read. The referent is unambiguous: the arch is the only hollow shape
-     * on the board, the only volt object on it, and the only thing that fills
+     * on the board, the only white-hot object on it, and the only thing that fills
      * with gold as your money grows — and §4 settles that cash-out is a PLACE,
      * which is why no other place here (the tunnels, the power orbs) is
      * labelled either. */
+  }
+
+  /* ── THE VIEW CLIP — one Liang-Barsky, two customers ───────────────────────
+   *
+   * The GATE beacon and the Warden's bolt both need the same question answered:
+   * where does the straight line between two projected points meet the edge of
+   * the canvas. Writing it twice is how the two answers drift apart, and both of
+   * them are load-bearing (one is the only way a player finds cash-out, the
+   * other is the only thing keeping a presentation fix out of the spawn logic).
+   *
+   * Returns the [t0, t1] sub-interval of the segment that lies INSIDE the view
+   * box, or null if the segment misses it entirely. `t` is the usual 0..1 along
+   * (x0,y0) -> (x1,y1), so `t0 === 0` means "this segment starts on screen" —
+   * which is exactly the test both callers turn out to want. */
+  function viewClip(x0, y0, x1, y1) {
+    var dx = x1 - x0, dy = y1 - y0;
+    var t0 = 0, t1 = 1;
+    var p = [-dx, dx, -dy, dy];
+    var q = [x0, VIEW_W - x0, y0, VIEW_H - y0];
+    for (var i = 0; i < 4; i++) {
+      if (p[i] === 0) { if (q[i] < 0) return null; continue; }
+      var r = q[i] / p[i];
+      if (p[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; }
+      else { if (r < t0) return null; if (r < t1) t1 = r; }
+    }
+    return { t0: t0, t1: t1 };
+  }
+
+  /* ── THE GATE BEACON — how you find a PLACE you cannot see ─────────────────
+   *
+   * THE PROBLEM, MEASURED, NOT ARGUED. Cash-out is a PLACE: `M.GATE` is one tile
+   * at row 1 and the spawn is row 48, 57 tiles away. At CAM_Z 1.62 the view
+   * holds 31 of 50 rows, so `_qa-followcam.mjs` measures the GATE off screen for
+   * 71.3% of the walk. A player is being told to go somewhere that is not there.
+   *
+   * WHAT THIS IS. The GATE's own LIGHT, banked against the inside of the view at
+   * the true bearing. It is not an arrow, a compass, a minimap or a chrome
+   * element: an exit throws light back down the corridor it opens onto, and the
+   * light is stronger the closer you are to it. It is the same object as the
+   * arch's bloom in `drawGate`, seen from too far away to see the arch.
+   *
+   * IT ANSWERS THE TWO QUESTIONS AND IT IS GATED ON BOTH:
+   *
+   *   WHICH WAY  the source sits where the ray from YOU to the GATE leaves the
+   *              canvas — not where the GATE's point clamps to the rim, which is
+   *              the nearest edge and is a different (and sometimes wrong)
+   *              direction. Walk into the light and you are walking at the gate.
+   *              `_qa-followcam.mjs` sweeps the whole route and asserts the
+   *              bearing agrees with the true one to 1e-9 at every step.
+   *   HOW FAR    reach and intensity, together, monotone in the board-space
+   *              distance. Big and bright is close; small and faint is far. The
+   *              probe asserts STRICT monotonicity over the route, so the cue
+   *              can never lie about which way it is moving — and the discrete
+   *              beat is arrival: the beacon ends on exactly the frame the arch
+   *              itself enters the view, so there is never two of it.
+   *
+   *   Stated as a limitation rather than dressed up: "how far" is an ANALOGUE
+   *   channel. It is monotone and redundant (two quantities move together) but
+   *   it is not countable — it says nearer/further, not "eleven tiles".
+   *
+   * WHAT IT DELIBERATELY DOES NOT DO: solve the maze. It is a BEARING, not a
+   * route. A drawn path would hand the player the corridor sequence, and the
+   * corridor sequence is the game.
+   *
+   * WHY IT IS DRAWN BETWEEN THE STONE AND THE MONEY. The banner plate already
+   * damages 44 of 509 coins by lying over them (session 9 §51) and that is an
+   * open complaint; a second offender is not acceptable. Painting the beacon
+   * after the stone pass and BEFORE the coin pass makes it structurally
+   * impossible for it to touch a coin's own pixels — the money and the cast are
+   * drawn on top of it at full alpha, unchanged. It is also physically right:
+   * the light is far away and the money is in front of you. What it CAN do is
+   * lift the floor a coin sits on, so that is measured rather than assumed.
+   *
+   * RG-C5. Every input is a POSITION: the player's board px and `M.GATE`'s tile.
+   * No rung, no wager, no multiplier, no streak, no balance and no clock reaches
+   * it — there is no frame counter in this function at all, which is also why a
+   * settled board stays byte-identical (PROTECT #6). */
+  /** How close counts as "you are on top of it", in BOARD px. Four tiles: the
+   *  beacon is at full strength for the last stretch rather than snapping. */
+  var BEACON_NEAR_PX = 4 * TILE;
+  /** The far end of the ramp is the board's own DIAGONAL, so the normalisation
+   *  is a property of the board rather than a tuned number — change the topology
+   *  and the ramp still spans exactly "next to it" to "as far as it gets". */
+  var BEACON_FAR_PX  = Math.sqrt(BOARD_W * BOARD_W + BOARD_PX_H * BOARD_PX_H);
+  /** Reach, in LOGICAL px, at each end of that ramp. The canvas is 202 x 347, so
+   *  78 is well over a third of its width — a wash you cannot miss — and 26 is a
+   *  rumour. This is the FULL radius of the source; see BEACON_PUSH_F for how
+   *  much of it is on screen. */
+  var BEACON_R_NEAR = 66, BEACON_R_FAR = 30;
+  /** Peak alpha at each end.
+   *
+   * THESE TWO NUMBERS WERE SET BY A MEASUREMENT THAT WENT RED, not by taste. At
+   * 0.42/0.12 with the source only 6 px outside the rim, `_qa-followcam.mjs`
+   * measured the beacon costing ONE coin 56.7% of its separation and pushing it
+   * under 3:1 — my own light eating the money, which is the exact defect the
+   * draw-order was chosen to make impossible and which the draw-order alone does
+   * NOT prevent (it stops the light touching a coin's pixels; it does not stop
+   * the light lifting the floor out from under one).
+   *
+   * The constraint is therefore: additive light bright enough to read at the rim
+   * and dim enough that no coin loses more than 5% of its separation anywhere on
+   * the route. That is measured, per coin, as a DIFFERENCE between the same
+   * frame with and without — see the probe. */
+  var BEACON_A_NEAR = 0.30, BEACON_A_FAR = 0.13;
+  /** How far outside the rim the SOURCE sits, as a fraction of its own reach.
+   *
+   * It was a flat 6 px, which put the gradient's hot core just inside the frame.
+   * As a fraction the core is always off screen and what the player gets is the
+   * OUTER shoulder of the falloff — which is both what distant light looks like
+   * and what keeps the lift off the money. At 0.55 the on-screen part starts
+   * where the gradient has already dropped to about a quarter of its peak. */
+  var BEACON_PUSH_F = 0.25;
+
+  /** The beacon, as data: null when the GATE is on screen (you can see the arch,
+   *  so there is nothing to point at), otherwise where the light comes from, how
+   *  far it reaches and how hard it burns. Pure — reads positions and nothing
+   *  else. Exported so an instrument measures the renderer's own answer. */
+  function gateBeacon(s) {
+    var p = s && s.player;
+    if (!p) return null;
+    var gx = povCX(M.GATE.col, M.GATE.row), gy = povCY(M.GATE.row);
+    if (gx >= 0 && gx <= VIEW_W && gy >= 0 && gy <= VIEW_H) return null;
+    var me = povPoint(p.x, p.y);
+    var ux = gx - me.x, uy = gy - me.y;
+    var ul = Math.sqrt(ux * ux + uy * uy);
+    if (!(ul > 0)) return null;
+    ux /= ul; uy /= ul;
+    /* WHERE THE RAY LEAVES THE VIEW, not where the GATE's point clamps to it.
+     * Those differ whenever the camera is against its clamp — i.e. exactly at
+     * the top of the board, where the player is closest to cashing out. */
+    var seg = viewClip(me.x, me.y, gx, gy);
+    var ex, ey;
+    if (seg && seg.t0 === 0) { ex = me.x + (gx - me.x) * seg.t1; ey = me.y + (gy - me.y) * seg.t1; }
+    else { ex = Math.min(Math.max(gx, 0), VIEW_W); ey = Math.min(Math.max(gy, 0), VIEW_H); }
+    /* THE DISTANCE IS BOARD-SPACE, not screen-space, and that matters: screen
+     * distance is a function of the zoom, so a beacon keyed on it would say
+     * "closer" when the camera pushed in. This says how far you have to WALK. */
+    var bx = (M.GATE.col + 0.5) * TILE - p.x, by = (M.GATE.row + 0.5) * TILE - p.y;
+    var d = Math.sqrt(bx * bx + by * by);
+    var q = (d - BEACON_NEAR_PX) / (BEACON_FAR_PX - BEACON_NEAR_PX);
+    if (q < 0) q = 0; else if (q > 1) q = 1;
+    var rr = BEACON_R_NEAR + (BEACON_R_FAR - BEACON_R_NEAR) * q;
+    var push = rr * BEACON_PUSH_F;
+    return {
+      x: ex + ux * push, y: ey + uy * push,
+      ex: ex, ey: ey, ux: ux, uy: uy, dist: d, q: q, push: push,
+      r: rr,
+      a: BEACON_A_NEAR + (BEACON_A_FAR - BEACON_A_NEAR) * q,
+    };
+  }
+
+  /** `#rrggbb` at alpha `a`, as an rgba() string. The beacon's three stops are
+   *  the SAME ink at three alphas — one colour, three densities — so the light
+   *  cannot drift off the palette by being written out three times. */
+  function inkA(hex, a) {
+    var h = hex.charAt(0) === '#' ? hex.slice(1) : hex;
+    return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' +
+           parseInt(h.slice(4, 6), 16) + ',' + a.toFixed(4) + ')';
+  }
+
+  function drawGateGlow(s) {
+    /* THE OFF SWITCH, stated rather than implied. At CAM_Z 1 the whole board is
+     * on screen and `gateBeacon` would return null anyway — but returning here
+     * makes the pre-camera frame byte-for-byte identical instead of identical-
+     * by-argument, which is the same standard `CAM_ON` holds everywhere else. */
+    if (!CAM_ON) return;
+    /* ONLY WHILE THE GATE IS ACCEPTING, and that is BOTH of drawGate's own two
+     * conditions rather than one of them. RG-C5 standing is unchanged: both are
+     * STATES, not values, and rung 1 and rung 400 produce byte-identical light.
+     *
+     *   phase.kind === 'active'   nothing beckons before a bet is placed
+     *   !runLocked(s)             and nothing beckons after the Warden spawns
+     *
+     * THE SECOND CLAUSE WAS MISSING AND THE RENDER FOUND IT. `phase.kind` stays
+     * 'active' all the way through the dying window — the round does not settle
+     * until the receipt — so a beacon gated on it alone kept burning through the
+     * whole death beat, pointing at an arch that had just been barred. Three
+     * costs, and the third is not cosmetic:
+     *   1  it is a LIE. From the lock frame there is nothing left to walk to;
+     *      drawGate draws the blood lintel across the mouth on that exact frame.
+     *   2  it competes with the bolt, which is the one thing that beat is for.
+     *   3  THE DEAD COIN. From the lock frame the whole field repaints in
+     *      `orbDead`, which measures 2.16:1 ink-on-ink against this floor — a
+     *      known, bisected, separately-owned defect that arrived with the lava
+     *      floor at 012f759. This light is ADDITIVE and would lift the ground
+     *      out from under exactly those coins. Ending here means this change
+     *      cannot touch that number AT ALL, rather than touching it a little. */
+    if (!(s && s.round && s.round.phase.kind === 'active')) return;
+    if (runLocked(s)) return;
+    var b = gateBeacon(s);
+    if (!b) return;
+    ctx.save();
+    /* ADDITIVE, so it is LIGHT and not a plate. `lighter` can only ever raise a
+     * pixel's value, so this can never darken, hide or punch a hole in anything
+     * — which is precisely the failure the banner plate has. */
+    ctx.globalCompositeOperation = 'lighter';
+    var g = typeof ctx.createRadialGradient === 'function'
+      ? ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r) : null;
+    if (g && g.addColorStop) {
+      g.addColorStop(0, inkA(PAL.player, b.a));
+      g.addColorStop(0.45, inkA(PAL.player, b.a * 0.34));
+      g.addColorStop(1, inkA(PAL.player, 0));
+      ctx.fillStyle = g;
+    } else {
+      /* The node gate's stub context has no gradients. Paint the same ink as a
+       * flat disc at the same geometry so a headless check still sees the light
+       * reach the canvas — the SHAPE is not what those checks are about. */
+      ctx.fillStyle = inkA(PAL.player, b.a * 0.34);
+    }
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   /** Frames elapsed inside the dying window, clamped. Holds at DEATH_TOTAL_F
@@ -2666,10 +2949,18 @@
    * anchored while still facing four ways, and drawHunters() for why the hunters
    * mirror rather than rotate. */
   var CAST_PAL = {
-    /* Fixed registry colour — volt says "this is you". body === PAL.player and
-     * shade === PAL.playerDim, which is what lets the stun flash stay the exact
-     * colour it has always been. */
-    player:   { body: '#00F0FF', light: '#7CFBFF', shade: '#00848C', dark: '#0D0F15' },
+    /* WHITE-HOT EMBER — see PAL.player for where the hue comes from and what it
+     * measures. body === PAL.player and shade === PAL.playerDim, which is what
+     * keeps the stun flash exactly one step down its own ramp.
+     *
+     * THIS RAMP PAINTS THE FALLBACK, NOT THE SHIPPED FIGURE, and saying so is
+     * the honest half of "the player goes white-hot". In a browser `castBlit`
+     * wins and the player on screen is the RABBIT CELL OF THE ATLAS — photo-
+     * derived pixel art in the crew uniform, which never wore volt and does not
+     * wear this either. These four inks reach the canvas in bare node (every
+     * `_qa-*` probe), while the atlas decodes, and in the death winding. Making
+     * the shipped figure white-hot is a re-bake of `js/castsheet.js`, i.e. art. */
+    player:   { body: '#FFE7D6', light: '#FFF3EB', shade: '#A67859', dark: '#0D0F15' },
     /* chaser is the TOP of the ramp on purpose: it is the only hunter that goes
      * ELROY and stops patrolling entirely, so it is the one that must always be
      * findable. It is flat (light === body) because there is nothing above
@@ -2939,9 +3230,11 @@
 
   var PLAYER_INKS = inkList(CAST_PAL.player);
   /* THE STUN DIM-FLASH, preserved. Every body ink collapses onto the shade step
-   * — which IS PAL.playerDim (#00848C), the exact colour the flash has always
-   * used — while the coal intake stays, so he dims without going to a flat blob
-   * and the slot still says which way he is facing. */
+   * — which IS PAL.playerDim, one step down the player's own ramp and the exact
+   * relationship the flash has always had (the ink itself moved from volt's
+   * #00848C to the ember's #A67859 on 17 Aug; the STRUCTURE did not) — while the
+   * coal intake stays, so he dims without going to a flat blob and the slot
+   * still says which way he is facing. */
   var PLAYER_INKS_DIM = [CAST_PAL.player.shade, CAST_PAL.player.shade,
                          CAST_PAL.player.shade, CAST_PAL.player.dark];
 
@@ -3099,8 +3392,8 @@
      * pursuer (drawPursuer); he does not flinch, twitch or brace at either.
      * That stillness is the point: the thing crossing the board is not
      * something he is reacting to, it is something that has already happened to
-     * him. He is also the only object in the frame that is still volt, which is
-     * what makes the bolt findable at a glance. */
+     * him. He is also the only object in the frame still wearing the player's
+     * own ember, which is what makes the bolt findable at a glance. */
     if (e < DEATH_SEIZE_AT) return drawAvatar(s.player, AVATAR_MOUTH_REST, 0);
     var pose = deathPose(e);                               // -1 = SEIZE
     if (pose >= DEATH_POSES) return;                       // wound down. REST.
@@ -3190,6 +3483,71 @@
     return { x: r.x0 + (r.x1 - r.x0) * t, y: r.y0 + (r.y1 - r.y0) * t, t: t };
   }
 
+  /* ── THE BOLT'S VISUAL ENTRY — AND WHY IT IS NOT THE SPAWN ─────────────────
+   *
+   * THE BEAT THAT WAS DYING. `PURSUER_REACH` (230 board px, 28.75 tiles) was
+   * tuned so the bolt "visibly came from the far edge" — 98.01% of the tightest
+   * ray on this board, the same reading the 224x248 board had. At CAM_Z 1.62 the
+   * view holds 15.6 x 31 tiles, so the spawn point is off the canvas from 93.7%
+   * of the 526 open tiles. For roughly the first half of its 46 frames the bolt
+   * is simply not on screen, and then it is: it materialises mid-flight, and the
+   * wind-up — the whole reason the reach is what it is — is spent invisibly.
+   *
+   * THE FIX IS THE DRAWN GEOMETRY AND NOTHING ELSE, and the separation is
+   * structural rather than promised:
+   *
+   *   `pursuerSpawn` is NOT touched. Not a byte. It is RG-C5-sensitive — camera
+   *   position is a session value and may never reach it — and it stays a pure
+   *   function of the tile you were standing on.
+   *   `PURSUER_REACH` is NOT retuned. The bolt still crosses 230 board px in 46
+   *   frames at 5.0 px/frame, still 5x the player, still unoutrunnable.
+   *   `pursuerAt` is NOT touched. It is the exported pure function the gate
+   *   drives to prove capture is arithmetic, and this reads its `t` — the
+   *   logic's OWN normalised time — rather than replacing it. Spawn frame,
+   *   arrival frame and every frame between are identical to the byte.
+   *
+   * WHAT MOVES IS ONE POINT: where the drawn line STARTS. The bolt is painted
+   * from where the true ray from the real spawn crosses the edge of the view,
+   * instead of from a spawn that is behind the viewer. It is the same ray, the
+   * same heading (the entry point is ON the segment, so `p1 - entry` is parallel
+   * to `p1 - p0` by construction), and the same arrival. It reads as erupting
+   * from far away because it IS coming from far away — the camera just cannot
+   * see that far, so the drawing starts where the seeing does.
+   *
+   * IT IS ITS OWN OFF SWITCH. When the spawn is already inside the view the clip
+   * returns t0 === 0 and this hands back the projected spawn UNCHANGED, and
+   * drawPursuer then takes the original `povPoint` path rather than an
+   * algebraically-equal one — so at CAM_Z 1, where the spawn is on canvas from
+   * all 526 open tiles, the rendered bolt is byte-identical to the build that
+   * had none of this. `validate.mjs` asserts exactly that, over every tile.
+   *
+   * The entry is pushed one PURSUER_LEN back beyond the rim so the head is fully
+   * outside on frame 0 and SLIDES in over the next two, rather than appearing
+   * already half on screen — which would be the same pop one frame earlier. */
+  function boltEntry(p0x, p0y, p1x, p1y) {
+    var dx = p1x - p0x, dy = p1y - p0y;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    var seg = viewClip(p0x, p0y, p1x, p1y);
+    if (!seg || seg.t0 <= 0 || !(len > 0)) return { x: p0x, y: p0y, t: 0, clipped: false };
+    var t = seg.t0 - PURSUER_LEN / len;
+    if (t < 0) t = 0;
+    return { x: p0x + dx * t, y: p0y + dy * t, t: t, clipped: true };
+  }
+
+  /** The bolt's drawn entry point for a frozen `run`, in SCREEN px. Exported so
+   *  the gate measures the renderer's own answer rather than re-deriving a clip
+   *  that could disagree with it. */
+  function boltDrawEntry(run) {
+    if (!run) return null;
+    var p0 = povPoint(run.x0, run.y0), p1 = povPoint(run.x1, run.y1);
+    var en = boltEntry(p0.x, p0.y, p1.x, p1.y);
+    var dx = p1.x - en.x, dy = p1.y - en.y;
+    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+    return { x: en.x, y: en.y, t: en.t, clipped: en.clipped,
+             spawn: { x: p0.x, y: p0.y }, capture: { x: p1.x, y: p1.y },
+             ux: dx / d, uy: dy / d };
+  }
+
   /* THE BOLT. One convex head drawn along its own heading: a nose, two
    * shoulders, two swept-back barbs and a notched tail. No eyes, no visor, no
    * mouth, no gold, and nothing circular — it must not be mistaken for a hunter
@@ -3247,23 +3605,34 @@
      * and relatively wider toward the far edge rather than narrower. */
     var r = s.warden.run;
     var p0 = povPoint(r.x0, r.y0), p1 = povPoint(r.x1, r.y1);
-    var dx = p1.x - p0.x, dy = p1.y - p0.y;
+    /* WHERE THE DRAWING STARTS — see boltEntry above. `en` IS `p0` whenever the
+     * spawn is already on the canvas, so the heading below is the same vector it
+     * has always been, and the `!en.clipped` branch takes the original code path
+     * rather than an algebraically-equal one. */
+    var en = boltEntry(p0.x, p0.y, p1.x, p1.y);
+    var dx = p1.x - en.x, dy = p1.y - en.y;
     var d = Math.sqrt(dx * dx + dy * dy) || 1;
     var ux = dx / d, uy = dy / d;
+    /* The DRAWN position for a logic frame. It rides `pursuerAt`'s own `t`, so
+     * the beat's timing belongs to the logic and only its start point is the
+     * camera's business. */
+    var drawAt = en.clipped
+      ? function (q) { return { x: en.x + dx * q.t, y: en.y + dy * q.t }; }
+      : function (q) { return povPoint(q.x, q.y); };
 
     ctx.save();
     // the smear first, so the head sits on top of its own history
     for (var i = PURSUER_GHOST_A.length - 1; i >= 0; i--) {
       var g = pursuerAt(s.warden, e - (i + 1));
       if (!g) continue;
-      var gp = povPoint(g.x, g.y);
+      var gp = drawAt(g);
       ctx.globalAlpha = PURSUER_GHOST_A[i];
       ctx.fillStyle = PAL.danger;
       boltPath(gp.x, gp.y, ux, uy);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    var hp = povPoint(head.x, head.y);
+    var hp = drawAt(head);
     boltPath(hp.x, hp.y, ux, uy);
     ctx.fillStyle = PAL.danger;
     ctx.fill();
@@ -3723,6 +4092,10 @@
        *  boards rather than two blits. CAST_SNAP in the source is still the
        *  shipped value. */
       snap: function (on) { if (on !== undefined) CAST_SNAP = !!on; return CAST_SNAP; },
+      /** The lowest integer multiple the snap will accept. Exported so the probe
+       *  can find the 1x|2x boundary from the real constant rather than from a
+       *  hardcoded 1.5 that keeps passing after someone sets it to 1. */
+      SNAP_MIN_X: CAST_SNAP_MIN_X,
       /** The logical draw height of one cast cell — 13. Exported so an
        *  instrument can compute where the 1x/2x/3x snap boundaries fall without
        *  hardcoding the literal it is trying to gate. */
@@ -3742,6 +4115,18 @@
     /** Beat 3, as pure functions, so the gate can prove the spawn point fits on
      *  the board from every open tile and that capture is arithmetic. */
     pursuerSpawn: pursuerSpawn, pursuerAt: pursuerAt,
+    /** THE BOLT'S DRAWN ENTRY, and THE GATE BEACON — the two presentation
+     *  answers to what the camera costs, exported for the same reason
+     *  `pursuerSpawn` is: an instrument that re-derives them is measuring its own
+     *  model. `boltDrawEntry(run)` takes a frozen `s.warden.run` and returns
+     *  screen px; `gateBeacon(s)` returns null when the GATE is on screen.
+     *
+     *  NOTE WHAT IS NOT HERE: nothing that can write to the spawn. `boltEntry`
+     *  reads two PROJECTED points and the canvas box, and hands back a point on
+     *  the segment between them. There is no path from the camera to
+     *  `pursuerSpawn`, and `_qa-followcam.mjs` re-runs the spawn over all 526
+     *  open tiles at four zooms to prove the numbers do not move. */
+    boltDrawEntry: boltDrawEntry, gateBeacon: gateBeacon, viewClip: viewClip,
     /** Test seam: lets the node gate drive the real render path against a
      *  stubbed 2D context, so a typo in a draw function fails the gate instead
      *  of silently freezing a browser canvas.
