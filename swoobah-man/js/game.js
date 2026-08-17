@@ -431,8 +431,45 @@
   /** Screen y of the far edge of row u, before the camera. */
   function povY0(u) { return MAZE_Y + BOARD_H * (u + POV_KYD * u * u / (2 * ROWS)) / POV_YDEN; }
 
-  /** Width magnification at depth u. */
+  /** Width magnification at depth u, for THE BOARD — near row pinned to 1. */
   function povS(u) { return CAM_ON ? povS0(u) * CAM_Z : povS0(u); }
+  /** ── THE CAST'S SCALE. ONE DEFINITION, AND THIS IS IT. ────────────────────
+   *
+   *  THE ANCHOR NORMALISATION IS APPLIED HERE AND NOWHERE ELSE. It used to be a
+   *  bare `povS(row + 0.5) * POV_S_CAST` at the one call site that needed it,
+   *  which put the rule in two places — the renderer knew about the factor and
+   *  every other reader of `povS` did not. The seam guard found that the honest
+   *  way (all six cast members wrong by exactly 1.15625) and the next consumer
+   *  of `povS` would have found it the expensive way.
+   *
+   *  ── WHY IT IS NOT INSIDE `povS` ITSELF, WHICH WAS TRIED AND MEASURED ──────
+   *
+   *  Because `povS` is THE BOARD'S scale and the board is the one thing that
+   *  must not move. Fold the factor into `povS0` and every consumer scales with
+   *  it, including `povX`, so the board grows 15.625% while the cast — which
+   *  already had the factor — does not change by a single pixel. Run, not
+   *  reasoned about (`output/extrude/shot.mjs`, 17 Aug):
+   *
+   *      povS(ROWS)            1        ->  1.15625   (the near row stops being unity)
+   *      near row, base px     200      ->  231.25    against a VIEW_W of 202
+   *      overflow at CAM_Z 1   none     ->  29.25 px  (14.63 each side, CLIPPED)
+   *      cast rung, iPhone     24/30/36 ->  24/30/36  (bit-identical — no gain)
+   *      validate.mjs                       RED: the Warden's spawn point
+   *                                         projects to x = 204.0 of 202
+   *
+   *  So "inside povS" buys nothing and costs the board's near corners at CAM_Z 1
+   *  — which is the OFF switch and the regression control. The reason is worth
+   *  stating because it is not obvious: THE CAST'S GAIN IS A RATIO BETWEEN THE
+   *  CAST AND THE BOARD. A factor applied to both leaves the ratio at 1, so it
+   *  cannot be expressed by any single number inside a scale both of them read.
+   *  It needs two named scales, which is what these two functions are.
+   *
+   *  WHAT THE ONE-DEFINITION RULE ACTUALLY REQUIRES IS MET, AND EXACTLY:
+   *  `standOn` multiplies by nothing, the export below is THIS FUNCTION rather
+   *  than a constant an instrument has to remember to apply, and the seam guard
+   *  reads it — so the cast, the export and the gate cannot disagree, because
+   *  there is only one of them. */
+  function povSCast(u) { return povS(u) * POV_S_CAST; }
   /** Screen x of the LEFT edge of column `col`, at depth u. */
   function povX(col, u) {
     return CAM_ON ? (povX0(col, u) - camX) * CAM_Z + VIEW_W / 2 : povX0(col, u);
@@ -4628,7 +4665,7 @@
      * rather than its near edge. See the POV_S_ANCHOR block: it is one multiply,
      * it moves no board pixel, and it is what puts the figure back on the 30.0
      * CSS px snap rung that restoring POV_KX knocked it off. */
-    var k = povS(e.row + 0.5) * POV_S_CAST;
+    var k = povSCast(e.row + 0.5);
     ctx.scale(k, k);
   }
 
@@ -5334,10 +5371,17 @@
         heat: heatAt, lit: floorLit, COLD: HEAT_COLD,
         FACE_TILES: TEX_FACE_TILES, VEIN: VEIN_T, CELLS2: TEX_CELLS2,
       },
-      /** Where the CAST's scale is normalised — exported so an instrument can
-       *  read the real constant rather than re-deriving 1.15625 and agreeing
-       *  with itself. See POV_S_ANCHOR. */
-      CAST_S: POV_S_CAST,
+      /** THE CAST'S SCALE, AS THE FUNCTION THE RENDERER ITSELF CALLS.
+       *
+       *  A FUNCTION AND NOT A CONSTANT, deliberately. `CAST_S: POV_S_CAST` was
+       *  exported here first and it is the same bug one indirection along: an
+       *  instrument still has to know to multiply by it, so the rule lives in
+       *  the gate as well as in the renderer and the two can drift. Handing out
+       *  `povSCast` means the seam guard measures the sprite against the very
+       *  expression `standOn` scales it by — they cannot disagree because they
+       *  are the same code. The anchor row is where it equals the zoom exactly,
+       *  which is the one identity a gate should pin. */
+      povSCast: povSCast, S_ANCHOR_ROW: POV_S_ANCHOR,
       /** THE DOT'S TWO SURROUNDS, in coin radii, as the real constants.
        *
        *  `_qa-xray.mjs` asserts "the coin layer paints inside the coins and

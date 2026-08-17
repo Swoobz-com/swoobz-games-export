@@ -157,7 +157,10 @@ const KIT = ({ CSS_W, PHONES, SPOTS, tag, shoot }) => {
       convergence: +(nearW / farW).toFixed(6),
       sFar: +(V.povS(0) / z).toFixed(6), sMid: +(V.povS(M.H / 2) / z).toFixed(6),
       sNear: +(V.povS(M.H) / z).toFixed(6),
-      castNorm: +(V.CAST_S || 0).toFixed(6),
+      /* Read off the exported FUNCTION, not a constant — see the note on
+       * VIEW.povSCast. `CAST_S` was the constant and it is retired: an
+       * instrument that multiplies by it is the second definition. */
+      castNorm: +(V.povSCast(M.H / 2) / V.povS(M.H / 2)).toFixed(6),
       nearRowW: +(nearW / z).toFixed(2), farRowW: +(farW / z).toFixed(2),
       /* THE OVERFLOW, RESOLVED RATHER THAN ASSERTED. The near row is wider than
        * VIEW_W, so its own side edges fall outside the bake. The question is
