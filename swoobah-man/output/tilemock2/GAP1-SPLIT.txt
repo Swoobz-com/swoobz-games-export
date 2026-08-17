@@ -1,0 +1,27 @@
+GAP 1 SPLIT BY DISTANCE FROM LAVA — same frozen axis, same regions,
+no parameter touched. The question: is the shading a property of the
+STONES, or only of the spill gradient near the pools?
+
+  frozen axis L = (0.298, -0.955)   bar = 1.100
+
+── REFERENCE ──
+   all cobbles                       n= 337  median 1.034   p75 1.164   flat<1.10 67%
+   cobble mean d  0-8 px             n=  28  median 0.913   p75 1.051   flat<1.10 79%
+   cobble mean d  8-18 px            n=  79  median 1.030   p75 1.123   flat<1.10 73%
+   cobble mean d >=18 px  NO SPILL   n= 230  median 1.048   p75 1.173   flat<1.10 63%
+   every lava-TOUCHING region cut    n= 296  median 1.036   p75 1.163   flat<1.10 67%
+
+── TILE ──
+   all cobbles                       n= 177  median 1.121   p75 1.202   flat<1.10 41%
+   cobble mean d  0-8 px             n=   5  median 1.084   p75 1.159   flat<1.10 60%
+   cobble mean d  8-18 px            n=  15  median 1.132   p75 1.262   flat<1.10 33%
+   cobble mean d >=18 px  NO SPILL   n= 157  median 1.119   p75 1.194   flat<1.10 41%
+   every lava-TOUCHING region cut    n= 162  median 1.117   p75 1.194   flat<1.10 41%
+
+── CONTROL (flat) ──
+   all cobbles                       n= 216  median 0.998   p75 1.008   flat<1.10 93%
+   cobble mean d  0-8 px             n=   7  median 0.930   p75 1.043   flat<1.10 100%
+   cobble mean d  8-18 px            n=  31  median 0.989   p75 1.000   flat<1.10 100%
+   cobble mean d >=18 px  NO SPILL   n= 178  median 0.999   p75 1.012   flat<1.10 92%
+   every lava-TOUCHING region cut    n= 201  median 0.998   p75 1.008   flat<1.10 93%
+

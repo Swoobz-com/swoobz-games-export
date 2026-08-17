@@ -211,16 +211,42 @@
    * survives a tilted camera, and they are also the overhead read Tim asked for. */
   /* 0.10 under the lava art: a pool is FLUSH with the causeway, not a block
    * standing on it, so the only extrusion left is the causeway's own lip. */
-  var POV_WALL_TILES = 1.15;
-  var POV_WALL   = POV_WALL_TILES * TILE;   // 4 logical px at TILE 8
+  /* ── AND NOW IT IS ZERO, BECAUSE THERE ARE NO RAISED BLOCKS ────────────────
+   *
+   * THE RECESS (see the section of that name) makes the board ONE SLAB of
+   * cracked basalt with the lava cut DOWN INTO it. The reference has no walls
+   * standing on a floor — it has a floor with holes in it — so the extrusion
+   * that carried the old block has nothing left to lift. What is left of the
+   * drop is a LIT LIP, and a lip is an EDGE TREATMENT painted into the surface,
+   * not geometry: it is two bands either side of the boundary, authored in
+   * CELLS and measured against the reference's own crossing profile (FAR peak
+   * 2.29 · NEAR minimum 0.74 · lava-side contact 0.67-0.78 of plateau).
+   *
+   * WHAT THIS COSTS, NAMED: `behindStone` can no longer be true for anything,
+   * so the never-occlude x-ray premise is unsatisfiable — nothing can occlude a
+   * dot. validate.mjs's x-ray check goes with it. That is CORRECT rather than a
+   * regression: the check asserted that a dot the stone would have covered is
+   * drawn through it, and no stone covers anything now. */
+  var POV_WALL_TILES = 0;
+  var POV_WALL   = POV_WALL_TILES * TILE;   // 0 logical px — the lip is paint
 
   var BOARD_H = Math.round(ROWS * TILE * POV_SQUASH);   // the PROJECTED depth
 
   /* PAD is the slab's own margin (see the long note above). The camera adds an
-   * asymmetric top margin: walls stand POV_WALL above the projected far edge, so
-   * without it the entire back row of stone is clipped off the canvas. */
+   * asymmetric top margin: walls used to stand POV_WALL above the projected far
+   * edge, so without it the entire back row of stone was clipped off the canvas.
+   *
+   * IT IS FROZEN AT THE EXTRUDED BOARD'S VALUE AND DOES NOT FOLLOW POV_WALL TO
+   * ZERO, DELIBERATELY. PAD_TOP sets VIEW_H, VIEW_H sets the canvas aspect, and
+   * the canvas aspect sets the size of every screenshot this build has ever been
+   * judged on. Letting it collapse with the wall would mean the before/after
+   * pairs were not the same size — which is the one thing the comparison cannot
+   * give up — and would move every followcam / x-ray / povverify baseline for a
+   * reason that has nothing to do with the surface. The margin is now simply the
+   * view's own top margin, and it is a constant. */
+  var POV_HEADROOM = 1.15 * TILE;
   var PAD = 1;
-  var PAD_TOP = PAD + POV_WALL;
+  var PAD_TOP = PAD + POV_HEADROOM;
   var VIEW_W = BOARD_W + PAD * 2;             // 226
   var VIEW_H = BOARD_H + PAD + PAD_TOP;
   var MAZE_X = PAD, MAZE_Y = PAD_TOP;
@@ -420,6 +446,16 @@
    * stay unzoomed: it is baked into PAD_TOP and therefore into VIEW_H, and the
    * canvas may not change size when the zoom does. */
   var POV_WALL_Z = POV_WALL;
+  /* THE GATE STANDS UP ON ITS OWN NOW. Its springing line used to be
+   * `POV_WALL_Z * 0.55` — a fraction of the extrusion every block shared — and
+   * that extrusion is ZERO under THE RECESS, which would have collapsed the arch
+   * into a hoop lying flat on the causeway. So the height is its own named
+   * constant, set to exactly what the extruded board gave it (1.15 tiles x
+   * 0.55), and the arch draws where `_qa-followcam`'s lock box was measured.
+   * The GATE is architecture cut into the board's far rim, and it is the ONE
+   * thing here allowed to have height, because it is a DOORWAY. */
+  var GATE_RISE   = 1.15 * 0.55;             // in TILES
+  var GATE_RISE_Z = GATE_RISE * TILE;        // through the camera; see setZoom
 
   /** Width magnification at depth u, BEFORE the camera. s(ROWS) === 1 — the
    *  near row is pinned, so the board is exactly BOARD_W wide at its widest and
@@ -589,6 +625,10 @@
     CAM_Z = (typeof z === 'number' && isFinite(z) && z > 0) ? z : 1;
     CAM_ON = CAM_Z !== 1;
     POV_WALL_Z = CAM_ON ? POV_WALL * CAM_Z : POV_WALL;
+    GATE_RISE_Z = CAM_ON ? GATE_RISE * TILE * CAM_Z : GATE_RISE * TILE;
+    /* THE RASTER IS NOT DROPPED HERE. A zoom changes the PROJECTION of the
+     * board's surface, not the surface — see recRaster. Dropping it cost a
+     * 600 ms re-shade on every zoom change and bought nothing. */
     CAM_HX = VIEW_W / (2 * CAM_Z);
     CAM_HY = VIEW_H / (2 * CAM_Z);
     camReady = false;                      // next follow CUTS onto the target
@@ -1573,10 +1613,39 @@
   var DOT_SEAT_A   = 0.16;  // the ember's own scorch on the causeway
   var DOT_SEAT_R   = 2.9;   // in coin radii
   var DOT_SEAT_IN  = 1.5;   // and the coin's own footprint, left unlit
-  var DOT_HALO_A   = 0.30;  // the live coal's glow, on screen only
+  var DOT_HALO_A   = 0.21;  // the live coal's glow, on screen only
+  /* ── THE DOT IS A COAL, NOT A STUD ─────────────────────────────────────────
+   *
+   * WHAT WAS WRONG. The dot was painted from `js/coinsheet.js` — a rendered
+   * 3D gold disc with a dark bezel — and at board scale, on 1-tile corridors,
+   * 509 of them read as RIVETS punched along the border of every stone strip.
+   * The reference does not have rivets. It has live coals: a warm cream core
+   * bleeding into orange, with the light spilling onto the stone underneath.
+   *
+   * WHAT DID NOT CHANGE, AND MAY NOT. THE COUNT, THE POSITIONS AND THE
+   * COLLECTION LOGIC. 509 dots ARE the 509 rungs of the exact-96.000000% ladder
+   * — every one of them is money — so this is a change of ART and of nothing
+   * else. `drawCoinRow` still walks the same cells, `collect()` is untouched,
+   * and `_qa-recess.mjs` counts the dots on the rendered board rather than
+   * trusting this paragraph.
+   *
+   * DOT_STUD IS A SEAM, NOT A SETTING. It exists so the stud check has a
+   * must-fail control: with it true the old sheet paints again and the counter
+   * has to go red. It is false in the source and nothing in the game sets it. */
+  var DOT_STUD     = false;
+  var DOT_CORE_R   = 0.27;  // the cream centre, in coin radii
+  var DOT_BODY_R   = 0.68;  // the orange body around it
+  var DOT_CORE_C   = '#ffdda4';   // warm cream — never #FFFFFF
+  var DOT_BODY_C   = '#ffa03c';
+  var DOT_VAR      = 0.19;  // coal-to-coal glow variation, a function of POSITION
+  var DOT_LONG     = 1.62;  // the halo, stretched along the corridor
+  var DOT_SHORT    = 0.72;  // ... and pulled in across it
   var PLATE_ROCK_A = 0.30;  // how much rock the cavern plate shows at all
   var PLATE_FADE_A = 0.55;  // and how far away it is
-  var DOT_HALO_R   = 3.1;
+  /* TIGHTENED from 3.1. At 3.1 coin radii the halo was 0.56 of a tile across and
+   * every one of them was the same size and the same strength, so the field read
+   * as wallpaper rather than as light. */
+  var DOT_HALO_R   = 2.35;
   var CHECKER     = 1;      // checker cell, in tiles
   var COIN_R      = 1.45;   // 0.18 tile — leaves the corridor floor some air
   var COIN_SHADE  = 0.45;   // how far the coin's own shadow sits below it
@@ -2120,6 +2189,753 @@
     return true;
   }
 
+  /* ══════════════════════════════════════════════════════════════════════════
+   * THE RECESS — the board is ONE SLAB and the lava is CUT INTO IT
+   * ══════════════════════════════════════════════════════════════════════════
+   *
+   * WHAT CHANGED, IN ONE SENTENCE. There are no blocks. The board is a flat
+   * slab of near-black cracked basalt, the causeway is its top surface, and the
+   * impassable cells are a HOLE in it with molten rock at the bottom.
+   *
+   * WHY THE OLD BOARD COULD NOT GET THERE. It painted one authored TILE per
+   * cell, so every pool was a CELL: a rounded rectangle on an 8 px lattice,
+   * repeating on the tile's own 2-cell period. The reference's pools are none of
+   * those things — they are large, connected, POURED shapes whose outline
+   * wanders across cells and whose edge is a lit lip. No per-cell fill can
+   * express an outline that does not respect the cell.
+   *
+   * SO THE SURFACE IS A FIELD, NOT A TILING. One signed distance field over the
+   * whole board, and every pixel of the board is a function of it:
+   *
+   *     D(p)  = distance in CELLS from the nearest OPEN cell, warped by noise
+   *     t(p)  = D(p) - RECESS_M          t >= 0 is lava, t < 0 is stone
+   *
+   * THE INSET RECESS_M IS THE WHOLE GEOMETRY, and it is SUB-CELL. Eroding the
+   * blocked mask by a whole cell leaves 5.12% of the board molten against the
+   * reference's ~22% (measured, output/recess/inset.mjs); m = 0.469 cells leaves
+   * 27.41% before the crust islands and the edge darkening take it back down.
+   * It also has to be UNDER half a cell, and that is not a coincidence: this
+   * layout runs 1-cell-wide walls, whose greatest distance from open ground is
+   * exactly 0.5, so any m >= 0.5 deletes them entirely and a quarter of the maze
+   * stops reading as impassable. At 0.469 a 1-cell wall keeps a 0.062-cell VEIN
+   * of lava down its spine — which is exactly what the reference does with its
+   * thin walls, and what the ROUTE-vs-LAVA gate needs to see.
+   *
+   * ── THE TRAP, NAMED, BECAUSE IT IS SILENT ─────────────────────────────────
+   * D MUST COME FROM A TRUE EUCLIDEAN DISTANCE TRANSFORM. The obvious cheap
+   * substitute — the min of a box SDF per blocked cell — SATURATES at half a
+   * cell, because a point inside a 1x1 box is never more than 0.5 from that
+   * box's own edge. Taking a min over the boxes cannot exceed it either. So at
+   * m = 0.469 that version reports 0.00% lava: a board with no lava on it at
+   * all, from code that looks correct. Measured both ways:
+   *
+   *      m        true EDT      min-of-box-SDF
+   *     0.300      39.74%           8.14%
+   *     0.400      31.41%           3.62%
+   *     0.469      27.41%           0.00%          <- the whole pool, deleted
+   *
+   * `recessEDT` below is the exact Felzenszwalb & Huttenlocher transform, the
+   * same algorithm output/tilemock2/metric.mjs measures with.
+   *
+   * ── WHY THE OUTLINE POURS ─────────────────────────────────────────────────
+   * D is warped by two octaves of the board's own value noise before the
+   * threshold, so the pool edge wanders 0.3 of a cell either way and no pool has
+   * a straight side. The warp is SCALED BY THE LOCAL THICKNESS of the blocked
+   * mass, which is the part that matters: a 3-cell island gets the full wander,
+   * and a 1-cell wall — whose vein is only 0.062 wide — gets none, so the thin
+   * veins stay continuous instead of breaking into dashes.
+   *
+   * ── AND WHY IT IS A RASTER ────────────────────────────────────────────────
+   * The surface is drawn ONCE into a board-space raster and projected row by
+   * row into the same bake `texBakeBoard` already builds, so it is still
+   * bake-once-blit-window and still costs one drawImage a frame. Board space
+   * also happens to be the space the pre-registered instrument measures in,
+   * which is not the reason for it but is what makes the measurement honest.
+   */
+  var RECESS_ON   = true;
+  var RECESS_M    = 0.469;      // THE INSET, in CELLS. See above; must be < 0.5.
+  var RECESS_DFP  = 16;         // distance-field samples per cell
+  var RECESS_PPC  = 48;         // surface raster pixels per CELL
+
+  /* the outline's wander */
+  var RECESS_W1   = 2.70;       // cells per lobe of the low warp octave
+  var RECESS_W2   = 0.95;       // ... and of the high one
+  var RECESS_WARP = 0.50;       // cells the edge may move, at full thickness
+  var RECESS_WT0  = 0.55;       // local half-thickness where warping starts
+  var RECESS_WT1  = 1.10;       // ... and where it is full. A 1-wide vein (0.5) never warps.
+  /* ── AND A DOMAIN WARP, WHICH IS WHAT ACTUALLY UNBUILDS THE RECTANGLE ──────
+   *
+   * Adding noise to the distance moves the contour ALONG ITS OWN NORMAL, so a
+   * rectangle stays a rectangle with a wobbly edge — which is exactly what the
+   * first build looked like, and exactly the gap that was ranked first. Moving
+   * the SAMPLE POINT instead lets the contour travel sideways, so a pool bulges
+   * out here and necks in there and its corners stop being corners. It is the
+   * difference between a rounded rectangle and something POURED.
+   *
+   * THE SLACK IS A SAFETY CAP AND IT IS NOT COSMETIC. A domain warp reads the
+   * field from somewhere else, so without a bound it can read a deep-inside-the-
+   * mass distance while standing on a CAUSEWAY and put lava on a tile the player
+   * may walk. The result is clamped to the true field plus RECESS_SLACK, and
+   * since the slack is below the inset (0.30 < 0.469) a pixel on open ground can
+   * never reach the threshold however the warp is rolled. The maze stays exactly
+   * the maze the LAYOUT says it is. */
+  var RECESS_WD   = 3.20;       // cells per lobe of the domain warp
+  var RECESS_DOM  = 1.50;       // its amplitude, as a multiple of RECESS_WARP
+  /* 0.26 IS A MEASURED TRADE, NOT A ROUND NUMBER. The slack is what bounds the
+   * wander, so it is also what decides how much lava a convex corner tile can
+   * lose — and ROUTE-vs-LAVA, the plan's own readability gate, is priced in it
+   * directly: 0.26 -> 8 of 1100 cells misclassifiable, 0.32 -> 33. The extra
+   * 0.06 of a cell bought a wander the eye can barely separate and cost four
+   * times the error on the one number this pass is judged by. */
+  var RECESS_SLACK= 0.26;       // and the cap: lava may never leave its own cell run
+
+  /* THE STONE. Near-black basalt: the reference's own darkest quartile is
+   * linear rgb (0.0228, 0.0064, 0.0099) — a desaturated cool maroon-purple, NOT
+   * a neutral grey and not black. Authored in LINEAR light because every value
+   * operation below (the bevel, the grout, the spill) is a multiply, and a
+   * multiply on an sRGB byte is not a multiply on light. */
+  var STONE_LIN   = [0.0272, 0.0116, 0.0212];
+  var LIGHT_L     = [0.298, -0.955];   // THE FROZEN LIGHT AXIS — tilemock2's
+  /* MEASURED, NOT CHOSEN. The first build ran this stone at Ylin 0.0093 and the
+   * instrument called it: the reference's stone is 0.0093 / 0.0194 / 0.0379 at
+   * d1 / median / d9, so our whole slab was sitting at the reference's DARKEST
+   * decile. Every ratio that has the stone in its denominator — the lip's own
+   * crossing profile above all — was therefore 2x too large from that alone. */
+  var COB_S       = 0.286;      // cobble lattice spacing, in cells
+  var COB_JIT     = 0.40;       // how far a site may leave its lattice cell
+  var COB_MERGE   = 0.20;       // chance two neighbouring cells are ONE cobble
+  var COB_BIG     = 3.40;       // cells per lobe of the slab-size field
+  var COB_GROUT   = 0.062;      // grout half-width, cells
+  var COB_GROUT_D = 0.60;       // and how far down the grout goes
+  var COB_VAR     = 0.30;       // per-cobble value jitter
+  var COB_BEV     = 0.30;       // per-cobble shading along LIGHT_L — GAP 1
+  var COB_GRAIN   = 0.10;       // fine grain inside a cobble
+
+  /* THE SPILL AND THE LIP. Every number here is in CELLS and every one of them
+   * is the reference's own, converted at its 50 px per tile:
+   *
+   *   the spill curve  3.36 / 1.99 / 1.50 / 1.30 / 1.20 / 1.14 / 1.09 at 1,3,
+   *                    5,7,9,11,13 px  ->  1 + 2.18 exp(-d / 3.80 px)
+   *   the crossings    FAR peak 2.29 · NEAR peak 1.60 · LEFT 1.94 · RIGHT 1.90
+   *                    NEAR trough 0.74 at -4 px · LEFT 0.85 · RIGHT 0.80 · FAR none
+   *
+   * THE ASYMMETRY IS THE RECESS ITSELF and it is why the lip is not a stroke.
+   * A hole lit from inside shows you its FAR wall — the wall on the pool's north
+   * edge faces the camera and catches the light, which is the 2.29 — and hides
+   * its NEAR wall behind the lip, which is why the south edge only reaches 1.60
+   * and carries a shadow band behind it instead. A symmetric glow round every
+   * pool is a sticker; this is a hole. */
+  /* SPILL_A AND SPILL_L ARE A FIT, and the thing they are fitted to is the
+   * REFERENCE'S OWN BAND CURVE — 1.99 / 1.50 / 1.30 / 1.20 / 1.14 / 1.09 at
+   * 3 / 5 / 7 / 9 / 11 / 13 px. Two points (3, 1.989) and (11, 1.140) fix both:
+   *
+   *     0.989 / 0.140 = exp(8 / lambda)  ->  lambda = 4.09 px = 0.0818 cells
+   *     A = 0.989 / exp(-3 / 4.09)       ->  A      = 2.06
+   *
+   * and the fit then predicts 1.61 / 1.37 / 1.09 at 5 / 7 / 13 against the
+   * reference's 1.50 / 1.30 / 1.09. It also predicts S_Y — the pre-registered
+   * gap-3 statistic — at 1.74 against the reference's own 1.7385, which is the
+   * check that the fit is of the right shape and not just of the right size. */
+  var SPILL_A     = 1.80;       // the near-lava lift, in the stone's own luminance
+  var SPILL_L     = 0.0818;     // its e-folding distance in CELLS (4.09 px)
+  var SPILL_TILT  = 0.30;       // the FAR wall is lit and the NEAR wall is hidden
+  var CONTACT_A   = 0.30;       // the lit recess wall, at the very edge
+  var CONTACT_L   = 0.036;      // its width, cells (1.5 px)
+  var CONTACT_TILT= 0.42;       // and the same asymmetry, sharper
+  /* CUT FROM 0.46, WHICH INVERTED THE WHOLE SPILL. At 0.46 the shadow band took
+   * the stone 2-16 px from a pool DOWN to 0.55 of the stone further away, so the
+   * board's near-lava stone was darker than its far stone and S_Y read 0.98 —
+   * the reference's own 4-6 px band is 1.50. The band is real (the reference's
+   * NEAR crossing dips to 0.74) but it is a shallow directional trough, not a
+   * moat. */
+  var TROUGH_A    = 0.62;       // the shadow band behind the near lip
+  var TROUGH_D    = 0.105;      // its centre, cells from the edge
+  var TROUGH_L    = 0.048;      // its width
+  var LIGHT_LIN   = [0.8963, 0.1329, 0.0091];   // #f4671b, in linear light
+  /* The luminance of one unit of that light, so "lift" below is a MULTIPLE OF
+   * THE STONE'S OWN LUMINANCE and reads the same as the reference's own
+   * profile — rather than an arbitrary amount of red added to a linear buffer.
+   * That distinction is the difference between a measured lip and a wash. */
+  var LIGHT_Y     = 0.2126 * 0.8963 + 0.7152 * 0.1329 + 0.0722 * 0.0091;
+
+  /* THE LAVA. The ceiling is the REFERENCE'S OWN brightest pixel, #ffe542 at
+   * Ylin 0.7769, and nothing here may exceed it — the top ramp stop IS that
+   * colour. What the board was short of is not the ceiling, it is the RANGE:
+   * deciles 101-139 against the reference's 89-164. So the crust goes darker at
+   * the bottom and the caustic cores go white-hot at the top, and only rarely —
+   * the reference's own lava is past Ylin 0.59 on 1% of its pixels. */
+  /* THE TOP STOP IS 1.7% UNDER THE REFERENCE'S OWN CEILING, DELIBERATELY. At
+   * exactly #ffe542 (Ylin 0.7769) the board measured 0.7798 — over the line by
+   * 0.4% — and the cause is not the ramp: it is the projection's own resampling,
+   * which RINGS at a high-contrast edge and overshoots both ends. The rule is
+   * "must not exceed", so the head-room is spent at the source rather than
+   * argued about at the measurement. */
+  var RECESS_FIRE = [[0.00,  70,  20,  16], [0.20, 132,  36,  18],
+                     [0.44, 194,  60,  22], [0.66, 232, 100,  30],
+                     [0.85, 255, 168,  58], [1.00, 255, 227,  63]];
+  var LAVA_EDGE_L = 0.035;      // the lava's own darkened contact, cells
+  var LAVA_EDGE_LO= 0.93;       // ... and how far down it goes (0.67-0.78 of plateau)
+  /* THE RING SITS DEEPER THAN IT DID. At 0.150 cells it landed 7.5 px inside the
+   * pool — inside the window the contact ratio takes its PLATEAU from — so it
+   * inflated the denominator and read as a bright hoop rather than as the pool's
+   * own flow. The reference's brightest band is 12-15 px in and is broad. */
+  var RING_D      = 0.270;      // the caustic ring that follows the outline
+  var RING_L      = 0.120;
+  var RING_A      = 0.16;
+  var CAUST_S1    = 0.66;       // cells per lobe of the flow
+  var CAUST_S2    = 0.27;       // ... and of its detail
+  var CAUST_WARP  = 1.30;       // domain warp, so the flow bends instead of blotching
+  var CAUST_WS    = 1.90;
+  var CAUST_MID   = 0.378;      // the ramp index the pool sits at
+  var CAUST_SD    = 0.150;
+  var CAUST_RIDGE = 0.46;       // the white-hot cores
+  var CAUST_POW   = 8;
+  var CRACK_T0    = 0.56;       // local thickness at which a crack becomes a pool
+  var CRACK_T1    = 1.05;       // ... and where it is fully a pool
+  var CRACK_A     = 0.34;       // how much hotter a fissure runs than a pool
+  var CRUST_S     = 0.78;       // cells per cooled-rock lattice cell
+  var CRUST_R0    = 0.085, CRUST_R1 = 0.145;   // rock radius, cells
+  var CRUST_P     = 0.44;       // how many of those lattice cells carry a rock
+  var CRUST_LIN   = [0.0150, 0.0052, 0.0072];  // the rock itself
+  var CRUST_RIM   = 0.055;      // the lava glowing round it
+
+  /* THE EMBER SEATS — the light a coal throws on the stone it sits on, BAKED.
+   * Elongated along the corridor the dot is standing in, so consecutive seats
+   * overlap and the run reads as a RIBBON rather than as beads. */
+  /* PULLED IN FROM 0.34 / 0.58 / 0.24, and the reason is the instrument rather
+   * than taste. The ember seats sit on the CORRIDOR CENTRELINE, which on a
+   * 1-tile causeway is 20-25 px from the nearest pool — i.e. squarely inside the
+   * "far" band that gap 3 divides BY. A seat as strong as the lava's own spill
+   * therefore makes the stone far from the lava as bright as the stone next to
+   * it, and S_Y collapses toward 1 no matter what the lip does. Measured: at
+   * 0.34 the board read S_Y 1.04 with the spill working perfectly. */
+  var SEAT_A      = 0.20;
+  var SEAT_LONG   = 0.46;       // cells, along the corridor
+  var SEAT_SHORT  = 0.20;       // cells, across it
+
+  /* THE SHIPPED VALUES OF THE FIVE TERMS THE FLAT CONTROL SWITCHES OFF, kept so
+   * `VIEW.RECESS.flat(false)` restores exactly what the source says rather than
+   * whatever the control left behind. See RECESS.flat. */
+  var REC_SHIP = { bev: COB_BEV, spill: SPILL_A, contact: CONTACT_A,
+                   trough: TROUGH_A, seat: SEAT_A,
+                   long: DOT_LONG, short: DOT_SHORT };
+  var recFlat = false;
+
+  /* THE FIRE RAMP, RESOLVED ONCE INTO LINEAR LIGHT. Built lazily as three
+   * Float32 tables of RECESS_LUT entries.
+   *
+   * IT IS A TABLE FOR A MEASURED REASON AND NOT FOR TIDINESS: `rampAt` returns a
+   * fresh three-element ARRAY, and the pool is ~780,000 pixels of a 48 px/cell
+   * board — so the honest version allocated 780k arrays and called Math.pow
+   * 2.3M times inside the one loop that has to finish before the first frame.
+   * The table is exact at 1024 steps (the output is 8-bit) and costs one lerp. */
+  var RECESS_LUT = 1024;
+  var fireR = null, fireG = null, fireB = null;
+  function recessFireLUT() {
+    if (fireR) return;
+    fireR = new Float32Array(RECESS_LUT + 1);
+    fireG = new Float32Array(RECESS_LUT + 1);
+    fireB = new Float32Array(RECESS_LUT + 1);
+    var s2l = function (b) {
+      var c = b / 255;
+      return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    for (var i = 0; i <= RECESS_LUT; i++) {
+      var c = rampAt(RECESS_FIRE, i / RECESS_LUT);
+      fireR[i] = s2l(c[0]); fireG[i] = s2l(c[1]); fireB[i] = s2l(c[2]);
+    }
+  }
+
+  /** Exact squared Euclidean distance transform (Felzenszwalb & Huttenlocher).
+   *  Two separable passes of a lower envelope of parabolas, O(n).
+   *
+   *  IT IS A TRUE EDT AND THAT IS THE POINT — see the trap in THE RECESS above.
+   *  Returns distance in SAMPLES; the caller divides by RECESS_DFP for cells. */
+  function recessEDT(mask, w, h) {
+    var INF = 1e20, n = Math.max(w, h);
+    var D = new Float64Array(w * h);
+    var f = new Float64Array(n), dd = new Float64Array(n);
+    var v = new Int32Array(n), z = new Float64Array(n + 1);
+    var i, q, k, s, x, y;
+    for (i = 0; i < w * h; i++) D[i] = mask[i] ? 0 : INF;
+    /* one 1-D pass over `f`, leaving the result in `dd` */
+    function pass(m) {
+      k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+      for (q = 1; q < m; q++) {
+        for (;;) {
+          s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+          if (s <= z[k]) k--; else break;
+        }
+        k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+      }
+      k = 0;
+      for (q = 0; q < m; q++) {
+        while (z[k + 1] < q) k++;
+        dd[q] = (q - v[k]) * (q - v[k]) + f[v[k]];
+      }
+    }
+    for (x = 0; x < w; x++) {
+      for (y = 0; y < h; y++) f[y] = D[y * w + x];
+      pass(h);
+      for (y = 0; y < h; y++) D[y * w + x] = dd[y];
+    }
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) f[x] = D[y * w + x];
+      pass(w);
+      for (x = 0; x < w; x++) D[y * w + x] = Math.sqrt(dd[x]);
+    }
+    return D;
+  }
+
+  function smooth01(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
+
+  /** The board's warped distance field, in CELLS, on a RECESS_DFP lattice with
+   *  a one-cell OPEN margin all round.
+   *
+   *  THE MARGIN IS OPEN ON PURPOSE. It is what keeps the board's outer ring a
+   *  stone FRAME — the reference has a stone border with its dot ring running
+   *  along it, not a moat — because a border cell is never more than half a cell
+   *  from the open air outside the slab and so never reaches the inset. */
+  var recDF = null;
+  function recessField(grid) {
+    if (recDF) return recDF;
+    var P = RECESS_DFP, pad = P;
+    var w = COLS * P + 2 * pad, h = ROWS * P + 2 * pad, i, x, y, c, r;
+    var open = new Uint8Array(w * h);
+    for (y = 0; y < h; y++) {
+      r = Math.floor((y - pad) / P);
+      for (x = 0; x < w; x++) {
+        c = Math.floor((x - pad) / P);
+        open[y * w + x] = wallAt(grid, c, r) ? 0 : 1;
+      }
+    }
+    var raw = recessEDT(open, w, h);
+    for (i = 0; i < w * h; i++) raw[i] /= P;                 // samples -> cells
+
+    /* HOW THICK IS THE MASS HERE — a separable max over half a cell. It is the
+     * only thing that tells a 3-cell island from a 1-cell wall, and it is what
+     * decides whether this stretch of edge is allowed to wander. */
+    var R = P >> 1;
+    var t1 = new Float64Array(w * h), th = new Float64Array(w * h), m, j;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        m = 0;
+        for (j = x - R; j <= x + R; j++) {
+          if (j < 0 || j >= w) continue;
+          if (raw[y * w + j] > m) m = raw[y * w + j];
+        }
+        t1[y * w + x] = m;
+      }
+    }
+    for (x = 0; x < w; x++) {
+      for (y = 0; y < h; y++) {
+        m = 0;
+        for (j = y - R; j <= y + R; j++) {
+          if (j < 0 || j >= h) continue;
+          if (t1[j * w + x] > m) m = t1[j * w + x];
+        }
+        th[y * w + x] = m;
+      }
+    }
+    var d = new Float32Array(w * h);
+    /* raw, sampled bilinearly at a fractional SAMPLE position */
+    var at = function (sx, sy) {
+      if (sx < 0) sx = 0; else if (sx > w - 1.001) sx = w - 1.001;
+      if (sy < 0) sy = 0; else if (sy > h - 1.001) sy = h - 1.001;
+      var ix = sx | 0, iy = sy | 0, fx2 = sx - ix, fy2 = sy - iy;
+      var a0 = raw[iy * w + ix], a1 = raw[iy * w + ix + 1];
+      var b0 = raw[(iy + 1) * w + ix], b1 = raw[(iy + 1) * w + ix + 1];
+      return (a0 + (a1 - a0) * fx2) * (1 - fy2) + (b0 + (b1 - b0) * fx2) * fy2;
+    };
+    for (y = 0; y < h; y++) {
+      var v = (y + 0.5 - pad) / P;
+      for (x = 0; x < w; x++) {
+        i = y * w + x;
+        var u = (x + 0.5 - pad) / P;
+        var a = RECESS_WARP * smooth01((th[i] - RECESS_WT0) / (RECESS_WT1 - RECESS_WT0));
+        var dx2 = (heatNoise(u / RECESS_WD + 33.17, v / RECESS_WD + 9.71) - 0.5) * 2;
+        var dy2 = (heatNoise(u / RECESS_WD + 61.33, v / RECESS_WD + 77.09) - 0.5) * 2;
+        var k2 = a * RECESS_DOM * P;
+        var rv = at(x + dx2 * k2, y + dy2 * k2);
+        var n1 = heatNoise(u / RECESS_W1 + 13.71, v / RECESS_W1 + 5.29) - 0.5;
+        var n2 = heatNoise(u / RECESS_W2 + 71.13, v / RECESS_W2 + 29.87) - 0.5;
+        rv += a * (n1 * 2 + n2) * 0.80;
+        /* THE SLACK IS SYMMETRIC, AND THE LOWER HALF OF IT IS A READABILITY FIX
+         * THE ROUTE GATE FOUND. With only the upper cap, the warp could read the
+         * field from far enough away to take ALL the lava out of a convex corner
+         * cell — a 3x4 block's south-east tile, say, whose lava is a triangle in
+         * one corner to begin with. Measured: 51 of 1100 cells sat on the wrong
+         * side of the best brightness threshold and every one of them was a wall
+         * tile the warp had emptied. Bounded both ways, a tile can lose a little
+         * of its lava to the wander but never all of it. */
+        var cap = raw[i] + RECESS_SLACK, flr = raw[i] - RECESS_SLACK;
+        d[i] = rv > cap ? cap : rv < flr ? flr : rv;
+      }
+    }
+    /* `th` is kept, not discarded: the shader needs to know whether it is
+     * standing in a POOL or in a CRACK. See THE CRACK IS HOTTER THAN THE POOL. */
+    var thf = new Float32Array(w * h);
+    for (i = 0; i < w * h; i++) thf[i] = th[i];
+    recDF = { w: w, h: h, pad: pad, P: P, d: d, th: thf };
+    return recDF;
+  }
+
+  /** The cobble lattice: one jittered site per lattice cell, cells UNIONED into
+   *  bigger cobbles where the slab-size field says the stone is coarse.
+   *
+   *  MERGING RATHER THAN DROPPING SITES, and that is not a style choice: a
+   *  dropped site makes the nearest live site two lattice cells away, so a 3x3
+   *  scan returns the wrong neighbour and the crack lands in the wrong place.
+   *  A union keeps every site — the Worley cells are unchanged and correct — and
+   *  simply stops drawing the crack between two cells of the same cobble. It
+   *  also gives IRREGULAR cobbles rather than big round ones, which is what the
+   *  reference's slabs actually look like.
+   *
+   *  The reference's own cobbles measure 11.4 / 14.9 / 23.6 px equivalent width
+   *  (p10 / median / p90) at 50 px per tile, and the extruded board reached only
+   *  18.0 at p90 — big slabs that were not big enough. */
+  var recCob = null;
+  function recessCobbles() {
+    if (recCob) return recCob;
+    var nx = Math.ceil(COLS / COB_S) + 2, ny = Math.ceil(ROWS / COB_S) + 2, i, j;
+    var sx = new Float32Array(nx * ny), sy = new Float32Array(nx * ny);
+    var par = new Int32Array(nx * ny);
+    for (j = 0; j < ny; j++) {
+      for (i = 0; i < nx; i++) {
+        var k = j * nx + i;
+        sx[k] = (i - 1 + 0.5 + (heatHash(i * 3 + 11, j * 5 + 7) - 0.5) * 2 * COB_JIT) * COB_S;
+        sy[k] = (j - 1 + 0.5 + (heatHash(i * 13 + 3, j * 17 + 29) - 0.5) * 2 * COB_JIT) * COB_S;
+        par[k] = k;
+      }
+    }
+    function find(a) { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; }
+    function join(a, b) { a = find(a); b = find(b); if (a !== b) par[b] = a; }
+    for (j = 0; j < ny; j++) {
+      for (i = 0; i < nx; i++) {
+        var k2 = j * nx + i;
+        /* coarse where the slab field is high — that is where the big slabs go */
+        var big = heatNoise(sx[k2] / COB_BIG + 51.7, sy[k2] / COB_BIG + 8.3);
+        var p = COB_MERGE * big * 1.7;
+        if (i + 1 < nx && heatHash(i * 101 + 5, j * 61 + 13) < p) join(k2, k2 + 1);
+        if (j + 1 < ny && heatHash(i * 37 + 91, j * 149 + 23) < p) join(k2, k2 + nx);
+      }
+    }
+    /* per-cobble centroid + value jitter, off the ROOT so a merged cobble has one */
+    var cx = new Float64Array(nx * ny), cy = new Float64Array(nx * ny);
+    var cn = new Int32Array(nx * ny);
+    for (i = 0; i < nx * ny; i++) { var rt = find(i); cx[rt] += sx[i]; cy[rt] += sy[i]; cn[rt]++; }
+    var gx = new Float32Array(nx * ny), gy = new Float32Array(nx * ny);
+    var gr = new Float32Array(nx * ny), gv = new Float32Array(nx * ny);
+    for (i = 0; i < nx * ny; i++) {
+      var r2 = find(i);
+      gx[i] = cx[r2] / cn[r2]; gy[i] = cy[r2] / cn[r2];
+      gr[i] = COB_S * Math.sqrt(cn[r2]) * 0.62;
+      gv[i] = (heatHash(r2 * 7 + 3, r2 * 31 + 17) - 0.5) * 2 * COB_VAR;
+    }
+    var root = new Int32Array(nx * ny);
+    for (i = 0; i < nx * ny; i++) root[i] = find(i);
+    recCob = { nx: nx, ny: ny, sx: sx, sy: sy, root: root, gx: gx, gy: gy, gr: gr, gv: gv };
+    return recCob;
+  }
+
+  /** Which way does the corridor run at (c,r)? DERIVED FROM THE NEIGHBOUR MASK
+   *  and from nothing else: 1 east-west, 2 north-south, 3 a junction (round).
+   *  0 means the cell carries no dot. */
+  var recAxis = null;
+  function recessAxes() {
+    if (recAxis) return recAxis;
+    var a = new Uint8Array(COLS * ROWS), full = M.build(), c, r;
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < COLS; c++) {
+        var k = M.key(c, r);
+        if (!full.orbs[k] && !full.power[k]) continue;
+        var hN = (wallAt(full, c - 1, r) ? 0 : 1) + (wallAt(full, c + 1, r) ? 0 : 1);
+        var vN = (wallAt(full, c, r - 1) ? 0 : 1) + (wallAt(full, c, r + 1) ? 0 : 1);
+        a[r * COLS + c] = hN > vN ? 1 : vN > hN ? 2 : 3;
+      }
+    }
+    recAxis = a;
+    return recAxis;
+  }
+
+  /* THE SURFACE, in board space, at RECESS_PPC px per cell.
+   *
+   * IT IS BUILT ONCE AND KEPT, AND THAT IS A CORRECTNESS POINT AS MUCH AS A
+   * PERFORMANCE ONE. The raster is a pure function of the LAYOUT and of
+   * RECESS_PPC — it does not know the camera, the zoom or the device density,
+   * because it is the board's own SURFACE and none of those change it. Only the
+   * PROJECTION of it depends on the density.
+   *
+   * The first version released it after every bake, to save 10 MiB, and the
+   * price of that was measured rather than guessed: a re-bake (a rotation, or
+   * any probe that drops the context) paid the whole shader again at ~600 ms,
+   * `_qa-lavatex` priced the rebake path at 500 ms/frame, and `_qa-rgc5.mjs` —
+   * which renders a resolved board at many frame counters — TIMED OUT on the
+   * CDP protocol. Kept, a re-bake costs the projection alone. */
+  var recRaster = null;
+
+  function recessRaster(grid) {
+    if (recRaster) return recRaster;
+    var F = recessField(grid), C = recessCobbles(), AX = recessAxes();
+    recessFireLUT();
+    var P = RECESS_PPC, W = COLS * P, H = ROWS * P;
+    var surf = surface(W, H);
+    if (!surf) return null;
+    var im = surf.x.createImageData(W, H), d = im.data;
+    var fw = F.w, fd = F.d, ft = F.th, fpad = F.pad, fp = F.P;
+    var Lx = LIGHT_L[0], Ly = LIGHT_L[1];
+    var px, py, i, j, o;
+
+    /* the sRGB encode, as a table on the linear side — 4096 steps is finer than
+     * the 8-bit output can resolve, so the table costs nothing in accuracy */
+    var ENC = new Uint8Array(4097);
+    for (i = 0; i <= 4096; i++) {
+      var lv = i / 4096;
+      var cv = lv <= 0.0031308 ? lv * 12.92 : 1.055 * Math.pow(lv, 1 / 2.4) - 0.055;
+      ENC[i] = Math.round(cv * 255);
+    }
+    function enc(v) { return ENC[v <= 0 ? 0 : v >= 1 ? 4096 : (v * 4096) | 0]; }
+
+    for (py = 0; py < H; py++) {
+      var v = (py + 0.5) / P;
+      /* the field, bilinear, and its gradient — the direction the lava lies in */
+      var fy = v * fp + fpad - 0.5;
+      var y0 = Math.floor(fy), ty = fy - y0;
+      if (y0 < 0) { y0 = 0; ty = 0; } else if (y0 > F.h - 2) { y0 = F.h - 2; ty = 1; }
+      for (px = 0; px < W; px++) {
+        var u = (px + 0.5) / P;
+        var fx = u * fp + fpad - 0.5;
+        var x0 = Math.floor(fx), tx = fx - x0;
+        if (x0 < 0) { x0 = 0; tx = 0; } else if (x0 > fw - 2) { x0 = fw - 2; tx = 1; }
+        var a00 = fd[y0 * fw + x0], a10 = fd[y0 * fw + x0 + 1];
+        var a01 = fd[(y0 + 1) * fw + x0], a11 = fd[(y0 + 1) * fw + x0 + 1];
+        var D = (a00 + (a10 - a00) * tx) * (1 - ty) + (a01 + (a11 - a01) * tx) * ty;
+        var t = D - RECESS_M;
+        /* how thick is the blocked mass here — a POOL or a CRACK? */
+        var thk = ft[y0 * fw + x0];
+        var R, G, B;
+
+        if (t >= 0) {
+          /* ── LAVA ──────────────────────────────────────────────────────── */
+          var wx = (heatNoise(u / CAUST_WS + 3.11, v / CAUST_WS + 8.77) - 0.5) * CAUST_WARP;
+          var wy = (heatNoise(u / CAUST_WS + 21.33, v / CAUST_WS + 41.09) - 0.5) * CAUST_WARP;
+          var n1 = heatNoise(u / CAUST_S1 + wx + 2.5, v / CAUST_S1 + wy + 6.5);
+          var n2 = heatNoise(u / CAUST_S2 + wx * 2 + 17.9, v / CAUST_S2 + wy * 2 + 31.7);
+          var ridge = 1 - Math.abs(n1 * 2 - 1);
+          var rr = ridge * ridge; rr = rr * rr * rr;            // ridge^6
+          var xv = CAUST_MID + (n1 - 0.5) * 2 * CAUST_SD + (n2 - 0.5) * 2 * CAUST_SD * 0.45
+                 + CAUST_RIDGE * rr;
+          /* THE CAUSTIC RING THAT FOLLOWS THE OUTLINE — the reference's own
+           * brightest band, and its DEPTH WANDERS. Held at a fixed distance it
+           * is a contour offset: coherent all the way round every pool, so it
+           * reads as a drawn hoop AND it shows up as a bump in the averaged
+           * crossing profile (the reference's plateau rises 7% from t=4 to t=13;
+           * a fixed ring took ours to 30%). A caustic is a property of the FLOW,
+           * not of the edge, so its distance is modulated by the same kind of
+           * field the flow is. */
+          var rgw = RING_D * (0.45 + 1.20 * heatNoise(u / 1.40 + 5.11, v / 1.40 + 7.33));
+          var rg = (t - rgw) / RING_L;
+          xv += RING_A * Math.exp(-rg * rg);
+          /* ── THE CRACK IS HOTTER THAN THE POOL, and it is a READABILITY fix
+           * with a physical reason rather than a fudge.
+           *
+           * A 1-cell wall carries a vein 0.062 of a cell wide (see THE RECESS),
+           * and at 377 CSS px that is under one pixel of a fifteen-pixel cell.
+           * Painted at the pool's own value it disappeared into the causeway:
+           * ROUTE-vs-LAVA — the plan's own gate, "can a stranger tell where they
+           * may walk" — put 51 of 1100 cells on the wrong side of the best
+           * brightness threshold, and every one of them was a thin wall.
+           *
+           * The reference does not paint its thin walls as narrow pools either.
+           * It paints them as FISSURES: near-white hairlines, brighter than any
+           * pool interior on the board. That is also what they are — a broad
+           * pool skins over and cools, a narrow channel does not — so the same
+           * local thickness that decides whether the outline may wander decides
+           * how hot the rock in it is, and the recess-wall darkening (which has
+           * no wall to model in a crack) is faded out with it. */
+          var ck = 1 - smooth01((thk - CRACK_T0) / (CRACK_T1 - CRACK_T0));
+          xv += CRACK_A * ck;
+          /* and the lava's own darkened contact against the recess wall */
+          if (t < LAVA_EDGE_L) {
+            var eL = LAVA_EDGE_LO + (1 - LAVA_EDGE_LO) * (t / LAVA_EDGE_L);
+            xv *= eL + (1 - eL) * ck;
+          }
+          if (xv < 0) xv = 0; else if (xv > 1) xv = 1;
+          var fi = xv * RECESS_LUT, f0 = fi | 0, ff = fi - f0;
+          if (f0 >= RECESS_LUT) { f0 = RECESS_LUT - 1; ff = 1; }
+          R = fireR[f0] + (fireR[f0 + 1] - fireR[f0]) * ff;
+          G = fireG[f0] + (fireG[f0 + 1] - fireG[f0]) * ff;
+          B = fireB[f0] + (fireB[f0 + 1] - fireB[f0]) * ff;
+
+          /* THE COOLED ROCKS. They are what the reference floats in its pools,
+           * and they are also how the value range reaches its bottom decile —
+           * a pool of one orange has no low end. Kept off the edge (t large
+           * enough) so they never eat the lip. */
+          if (t > CRUST_R1 + 0.06) {
+            var gi = Math.floor(u / CRUST_S), gj = Math.floor(v / CRUST_S);
+            for (j = gj - 1; j <= gj + 1; j++) {
+              for (i = gi - 1; i <= gi + 1; i++) {
+                if (heatHash(i * 19 + 5, j * 23 + 91) >= CRUST_P) continue;
+                var ex = (i + 0.5 + (heatHash(i * 7 + 41, j * 11 + 3) - 0.5) * 1.4) * CRUST_S;
+                var ey = (j + 0.5 + (heatHash(i * 29 + 13, j * 37 + 61) - 0.5) * 1.4) * CRUST_S;
+                var er = CRUST_R0 + heatHash(i * 43 + 77, j * 53 + 19) * (CRUST_R1 - CRUST_R0);
+                var dx = u - ex, dy = (v - ey) * 1.25;
+                var dr = Math.sqrt(dx * dx + dy * dy);
+                if (dr > er + CRUST_RIM) continue;
+                if (dr < er) {
+                  var kk = smooth01((er - dr) / 0.02);
+                  R += (CRUST_LIN[0] - R) * kk; G += (CRUST_LIN[1] - G) * kk; B += (CRUST_LIN[2] - B) * kk;
+                } else {
+                  var kr = 1 - (dr - er) / CRUST_RIM;
+                  R += LIGHT_LIN[0] * kr * 0.55; G += LIGHT_LIN[1] * kr * 0.55; B += LIGHT_LIN[2] * kr * 0.55;
+                }
+              }
+            }
+            /* THE CEILING IS THE REFERENCE'S OWN BRIGHTEST PIXEL and nothing on
+             * this board may go past it. The ramp cannot — its top stop IS
+             * #ffe542 at Ylin 0.7769 — but the rim above ADDS light to lava that
+             * may already be at the top, and it took the board to 0.8109 on a
+             * handful of pixels. Clamped per channel against the ramp's own top
+             * so the hue stays in the fire family instead of washing out. */
+            if (R > fireR[RECESS_LUT]) R = fireR[RECESS_LUT];
+            if (G > fireG[RECESS_LUT]) G = fireG[RECESS_LUT];
+            if (B > fireB[RECESS_LUT]) B = fireB[RECESS_LUT];
+          }
+        } else {
+          /* ── STONE ─────────────────────────────────────────────────────── */
+          var s = -t;
+          /* the cobble: nearest and second-nearest site over the 3x3 lattice */
+          var ci = Math.floor(u / COB_S) + 1, cj = Math.floor(v / COB_S) + 1;
+          var f1 = 1e9, f2 = 1e9, k1 = -1, k2 = -1;
+          for (j = cj - 1; j <= cj + 1; j++) {
+            if (j < 0 || j >= C.ny) continue;
+            for (i = ci - 1; i <= ci + 1; i++) {
+              if (i < 0 || i >= C.nx) continue;
+              var kk2 = j * C.nx + i;
+              var ddx = u - C.sx[kk2], ddy = v - C.sy[kk2];
+              var dd2 = ddx * ddx + ddy * ddy;
+              if (dd2 < f1) { f2 = f1; k2 = k1; f1 = dd2; k1 = kk2; }
+              else if (dd2 < f2) { f2 = dd2; k2 = kk2; }
+            }
+          }
+          var Y = 1;
+          if (k1 >= 0) {
+            Y += C.gv[k1];
+            /* GAP 1 — the per-stone bevel, along the ONE frozen light axis */
+            var bx = u - C.gx[k1], by = v - C.gy[k1];
+            Y += COB_BEV * (bx * Lx + by * Ly) / C.gr[k1];
+            if (k2 >= 0 && C.root[k2] !== C.root[k1]) {
+              var gsep = Math.sqrt(f2) - Math.sqrt(f1);
+              Y *= 1 - COB_GROUT_D * (1 - smooth01(gsep / COB_GROUT));
+            }
+          }
+          Y *= 1 + COB_GRAIN * (heatNoise(u * 27.3 + 4.1, v * 27.3 + 9.7) - 0.5) * 2;
+          if (Y < 0.02) Y = 0.02;
+          R = STONE_LIN[0] * Y; G = STONE_LIN[1] * Y; B = STONE_LIN[2] * Y;
+
+          /* which way is the lava? the gradient of the field, so the lip knows
+           * whether it is looking at a recess's FAR wall or hiding its NEAR one */
+          var gxg = (fd[y0 * fw + x0 + 1] - fd[y0 * fw + x0]) + (fd[(y0 + 1) * fw + x0 + 1] - fd[(y0 + 1) * fw + x0]);
+          var gyg = (fd[(y0 + 1) * fw + x0] - fd[y0 * fw + x0]) + (fd[(y0 + 1) * fw + x0 + 1] - fd[y0 * fw + x0 + 1]);
+          var gm = Math.sqrt(gxg * gxg + gyg * gyg);
+          var uy = gm > 1e-9 ? gyg / gm : 0;
+
+          var near = Math.exp(-s / SPILL_L);
+          var cb = s / CONTACT_L;
+          var tb = (s - TROUGH_D) / TROUGH_L;
+          /* THE TROUGH IS DIRECTIONAL AND ITS DIRECTION IS THE RECESS. On the
+           * pool's NEAR edge you are looking at the top of the lip with the
+           * unlit wall hidden under it, so the stone just behind it goes DOWN
+           * (the reference reaches 0.74); on its FAR edge you are looking
+           * straight at the lit wall and there is no shadow at all (1.00). East
+           * and west sit between (0.80-0.85). The clamp is what stops the far
+           * edge borrowing a shadow it cannot have. */
+          var dd2 = 0.42 - 0.58 * uy;
+          var dark = TROUGH_A * (dd2 < 0 ? 0 : dd2 > 1 ? 1 : dd2) * Math.exp(-tb * tb);
+          var lift = SPILL_A * (1 + SPILL_TILT * uy) * near
+                   + CONTACT_A * (1 + CONTACT_TILT * uy) * Math.exp(-cb * cb);
+          /* LIFT IS A MULTIPLE OF THE STONE'S OWN LUMINANCE, converted into an
+           * amount of the LAVA'S OWN LIGHT — so the near-lava stone is exactly
+           * (1 + lift) times as bright as it would be with no pool beside it,
+           * and it gets there by being warmer rather than by being greyer. */
+          var Yb = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+          var kl = Yb * lift / LIGHT_Y;
+          R += LIGHT_LIN[0] * kl; G += LIGHT_LIN[1] * kl; B += LIGHT_LIN[2] * kl;
+          if (dark > 0) { R *= 1 - dark; G *= 1 - dark; B *= 1 - dark; }
+
+          /* THE EMBER SEATS — the ribbon. Elongated along the corridor, so the
+           * halo of one dot reaches the next and a run reads as a line of light
+           * rather than as a row of beads. Baked, and off the LAYOUT's dots:
+           * a re-bake mid-run must not repaint the causeway. */
+          var ec = Math.floor(u), er2 = Math.floor(v), seat = 0;
+          for (j = er2 - 1; j <= er2 + 1; j++) {
+            if (j < 0 || j >= ROWS) continue;
+            for (i = ec - 1; i <= ec + 1; i++) {
+              if (i < 0 || i >= COLS) continue;
+              var ax = AX[j * COLS + i];
+              if (!ax) continue;
+              var sdx = u - (i + 0.5), sdy = v - (j + 0.5);
+              var rx = ax === 1 ? SEAT_LONG : SEAT_SHORT;
+              var ry2 = ax === 2 ? SEAT_LONG : SEAT_SHORT;
+              var e2 = (sdx * sdx) / (rx * rx) + (sdy * sdy) / (ry2 * ry2);
+              if (e2 < 6) seat += SEAT_A * Math.exp(-e2);
+            }
+          }
+          if (seat > 0) {
+            var ks = (0.2126 * R + 0.7152 * G + 0.0722 * B) * seat / LIGHT_Y;
+            R += LIGHT_LIN[0] * ks; G += LIGHT_LIN[1] * ks; B += LIGHT_LIN[2] * ks;
+          }
+        }
+        o = (py * W + px) * 4;
+        d[o] = enc(R); d[o + 1] = enc(G); d[o + 2] = enc(B); d[o + 3] = 255;
+      }
+    }
+    surf.x.putImageData(im, 0, 0);
+    recRaster = { cv: surf.cv, w: W, h: H, P: P };
+    return recRaster;
+  }
+
+  /** THE SURFACE, PROJECTED. One drawImage per row, clipped to that row's own
+   *  trapezoid.
+   *
+   *  A ROW IS DRAWN AT ITS NEAR EDGE'S WIDTH, which over-covers the trapezoid
+   *  everywhere (the near edge is the widest), and the clip takes the overshoot
+   *  off. Drawing at the mid-depth width instead would leave an uncovered sliver
+   *  at the two near corners of every row. The cost is the same residual
+   *  `texRowPat` already carries — the row's own convergence, 0.6% of a column
+   *  across one row — spent in the direction that cannot open a hole.
+   *
+   *  HALF A SOURCE PIXEL OF VERTICAL OVERLAP, so neighbouring rows share their
+   *  antialiased seam instead of leaving a hairline of slab between them. */
+  function recessProject(x, grid, row0) {
+    var R = recessRaster(grid);
+    if (!R) return false;
+    var P = R.P, row, hy = 0.5;
+    x.save();
+    x.beginPath(); boardOutline(x); x.clip();
+    for (row = row0 || 0; row < ROWS; row++) {
+      var xl = povX(0, row + 1), xr = povX(COLS, row + 1);
+      var yT = povY(row), yB = povY(row + 1);
+      var pxh = (yB - yT) / P;                       // logical px per source px
+      var sy0 = row * P - hy, sy1 = (row + 1) * P + hy;
+      var dy0 = yT - hy * pxh, dy1 = yB + hy * pxh;
+      if (sy0 < 0) { dy0 += (0 - sy0) * pxh; sy0 = 0; }
+      if (sy1 > R.h) { dy1 -= (sy1 - R.h) * pxh; sy1 = R.h; }
+      x.save();
+      x.beginPath();
+      x.moveTo(povX(0, row) - 0.08, yT - 0.08);
+      x.lineTo(povX(COLS, row) + 0.08, yT - 0.08);
+      x.lineTo(povX(COLS, row + 1) + 0.08, yB + 0.08);
+      x.lineTo(povX(0, row + 1) - 0.08, yB + 0.08);
+      x.closePath();
+      x.clip();
+      x.drawImage(R.cv, 0, sy0, R.w, sy1 - sy0, xl, dy0, xr - xl, dy1 - dy0);
+      x.restore();
+    }
+    x.restore();
+    return true;
+  }
+
   /* Set ONLY while the bake is painting. The two fill sites that carry a surface
    * read it; every other line of paintFloor and drawWallRow is untouched, which
    * is the point — the tiles replace two fillStyles and nothing else. */
@@ -2199,6 +3015,10 @@
    * grid and are called through one argument-less hook; this is that argument,
    * set for exactly the duration of the bake beside `texPaint`. */
   var texGrid = null;
+  /* Did paintFloor put the RECESS down for this bake? drawWallRow reads it, and
+   * so does bakeGateFront — the rows in front of the GATE come off the same
+   * raster and not out of a wall loop that no longer draws walls. */
+  var recPainted = false;
 
   function texBakeBoard(grid) {
     var k = dscale * CAM_Z;
@@ -2251,7 +3071,7 @@
      * device px is GATE_GLOW LOGICAL px here. Four blur radii plus the stroke is
      * well past where a gaussian has anything left. */
     var pad = GATE_GLOW * 4 + GATE_W * 2;
-    var lx = cx - half - pad, ly = yB - POV_WALL_Z * 0.55 - half - pad;
+    var lx = cx - half - pad, ly = yB - GATE_RISE_Z - half - pad;
     var rx = cx + half + pad, ry = yB + pad;
     var bx = Math.floor((lx + ox) * dscale), by = Math.floor((ly + oy) * dscale);
     var w = Math.ceil((rx + ox) * dscale) - bx, h = Math.ceil((ry + oy) * dscale) - by;
@@ -2259,6 +3079,14 @@
     var surf = surface(w, h);
     if (!surf) return null;
     surf.x.setTransform(dscale, 0, 0, dscale, ox * dscale - bx, oy * dscale - by);
+    /* THE ROWS IN FRONT OF THE GATE COME OFF THE SAME RASTER. Under THE RECESS
+     * there is no wall loop left to re-run — the surface is a field, so "every
+     * row nearer than the gate" is a row RANGE into the projection and not a
+     * different code path. Same pixels, same sub-pixel phase, by construction. */
+    if (recPainted) {
+      recessProject(surf.x, grid, g0 + 1);
+      return { cv: surf.cv, bx: bx, by: by, w: w, h: h };
+    }
     var grad = wallGradient(surf.x, PAL.wall);
     for (row = g0 + 1; row < ROWS; row++) drawWallRow(null, surf.x, grid, row, grad, false);
     return { cv: surf.cv, bx: bx, by: by, w: w, h: h };
@@ -2752,6 +3580,18 @@
   function paintFloor(x) {
     var c, r, i;
 
+    /* 0 — THE RECESS OWNS THE WHOLE SURFACE, and that is the change. Stone and
+     *     lava are two sides of ONE field, so they cannot be painted by two
+     *     passes that do not know about each other — the lip is literally the
+     *     boundary between them and has to be drawn from both sides at once.
+     *     When this fires, `drawWallRow` has nothing left to paint but the GATE
+     *     and the maker's mark: there is no block to extrude. */
+    recPainted = false;
+    if (RECESS_ON && texPaint && texGrid && recessProject(x, texGrid)) {
+      recPainted = true;
+      return;
+    }
+
     /* 1 — THE SLAB. The corridor floor, with the board's own soft outer
      *     corners. Its shadow onto the bezel is the element's box-shadow (see
      *     the PAD comment at the top of the file) — keeping it out here is what
@@ -2948,6 +3788,17 @@
     var c, yB = povY(row + 1), yT = yB - POV_WALL_Z, any = false;
     var litBake = texPaint && texCrust && !flash;      // the baked, lit board
 
+    /* THE RECESS ALREADY PAINTED THIS ROW. There is no block to extrude, no
+     * south face to see edge-on and no top face to lift — the surface came off
+     * the field in one piece. What is left in this function is the two things
+     * that are NOT surface: the maker's mark struck into the stone, and the
+     * GATE, which is a readout. */
+    if (recPainted) {
+      if (row === MARK_ROW) paintWatermark(x);
+      if (s && row === M.GATE.row) drawGate(s);
+      return;
+    }
+
     /* 2a — the thickness, seen edge-on. Both of its vertical edges are at the
      *      same depth, so the face is a plain quad: converged in x, constant
      *      POV_WALL in y (the extrusion does not shrink with depth — see THE
@@ -3041,18 +3892,27 @@
        * path the wall is still whatever POV_WALL_TILES says and the old reach is
        * still the right answer for it. */
       var reach = povY(Math.min(ROWS, row + 1 + CAST_DY * (litBake ? WALL_SHADOW_K : 1) / TILE)) - yB;
-      var g = x.createLinearGradient(0, yB - climb, 0, yB + reach);
-      g.addColorStop(0, fade(PAL.pit, 0));
-      g.addColorStop(climb / (climb + reach), fade(PAL.pit, litBake ? WALL_SHADOW_A : CAST_A));
-      g.addColorStop(1, fade(PAL.pit, 0));
-      x.fillStyle = g;
-      x.beginPath();
-      for (c = 0; c < COLS; c++) {
-        if (!M.isWall(grid, c, row) || wallAt(grid, c, row + 1)) continue;
-        x.rect(povX(c, row + 1) - 0.05, yB - climb,
-               povX(c + 1, row + 1) - povX(c, row + 1) + 0.1, climb + reach);
+      /* NaN GUARD, AND IT IS A REAL CRASH THIS BUILD FOUND. `climb` is a
+       * fraction of POV_WALL_Z and POV_WALL_Z IS NOW ZERO, so on the very last
+       * row — where `reach` clamps to zero because there is no row after it to
+       * project to — the stop position `climb / (climb + reach)` is 0/0. Chrome
+       * throws on a non-finite addColorStop and the whole frame dies. The
+       * extruded board never saw it: climb was 4.9 logical px, so the
+       * denominator could not be zero. */
+      if (climb + reach > 1e-9) {
+        var g = x.createLinearGradient(0, yB - climb, 0, yB + reach);
+        g.addColorStop(0, fade(PAL.pit, 0));
+        g.addColorStop(climb / (climb + reach), fade(PAL.pit, litBake ? WALL_SHADOW_A : CAST_A));
+        g.addColorStop(1, fade(PAL.pit, 0));
+        x.fillStyle = g;
+        x.beginPath();
+        for (c = 0; c < COLS; c++) {
+          if (!M.isWall(grid, c, row) || wallAt(grid, c, row + 1)) continue;
+          x.rect(povX(c, row + 1) - 0.05, yB - climb,
+                 povX(c + 1, row + 1) - povX(c, row + 1) + 0.1, climb + reach);
+        }
+        x.fill();
       }
-      x.fill();
     }
 
     /* 3 — THE LIT TOP FACE: the footprint, lifted by the constant extrusion.
@@ -3394,126 +4254,21 @@
    * Scoped to the two resolved phases only — live play is untouched. */
   function boardIsSettled(s) { return s.phase === 'dying' || s.phase === 'settled'; }
 
-  /* COINS, not dots. A minted disc: its own contact shadow, the gold face, one
-   * lighter slash across it. All three shades are the SAME registry hue at
-   * different values, so "gold means money, one hue" survives the material
-   * (PROTECT #4).
+  /* —— coinPaths IS GONE, AND ITS ABSENCE IS THE POINT —————————————————
    *
-   * Batched by colour into three paths PER ROW — a row of coins costs three
-   * draw calls whatever it holds, where the whole board used to cost three for
-   * all 308. That is the price of the painter's algorithm: a coin has to be able
-   * to go behind the wall in front of it, so the batch can only be as wide as
-   * the depth slice it is drawn in. 31 rows x 3 = 93 calls a frame, and most
-   * rows are empty paths that never reach the rasteriser.
+   * It painted A MINTED DISC: a dark seat, a gold face and a specular slash,
+   * with a dark ring on the x-ray branch. That was the right object while a dot
+   * was a COIN. Under the reference it is the wrong object entirely — 509 of
+   * them lining 1-tile causeways read as RIVETS punched down every border — and
+   * a dead function that still knows how to paint one is how the next session
+   * puts them back. emberPaint replaces it, and it is now the ONLY dot paint
+   * there is: the sheet path is behind DOT_STUD (false, a must-fail seam), so
+   * both branches of drawCoinRow lead to the same coal.
    *
-   * THEY ARE ELLIPSES NOW, not arcs. A coin lies FLAT ON THE GROUND, and the
-   * ground is foreshortened, so a circle is the one shape it cannot be: `ry` is
-   * the row's own height over the row's own tile width (~0.53 far, ~0.60 near),
-   * which is the local squash measured off the projection rather than the
-   * POV_SQUASH average asserted at it.
-   *
-   * The highlight is still a capped line short enough to stay inside its own
-   * disc, so no per-coin clip() is needed — but the bound that guarantees it is
-   * now the MINOR axis: half a line width (0.38 ry) past an endpoint at 0.5 ry
-   * is 0.88 ry, still inside. */
-  function coinPaths(x, list, rx, ry, dead, xray) {
-    var i, cx, cy;
-    var cFace = dead ? PAL.orbDead : PAL.orb;
-    var cHi   = dead ? PAL.orbDeadHi : PAL.orbHi;
-    var cLo   = dead ? PAL.orbDeadLo : PAL.orbLo;
-
-    /* THE X-RAY BATCH — a coin the stone in front of it would have covered.
-     *
-     * It takes the SHORT path, not a dimmed version of the long one, and the
-     * two omissions are the whole reason it reads as "behind" rather than as
-     * "faded": no SEAT and no SLASH. The seat is a contact shadow on the
-     * ground, and a coin seen through a block is not touching the ground you
-     * can see — drawing its shadow on the face of the stone in front of it is
-     * the exact tell that would make it look stuck ON the stone. The slash is
-     * a specular highlight, and nothing behind a wall catches the light.
-     *
-     * What is left is a flat dimmed disc inside a dark ring. The ring is what
-     * does the work: an unringed dimmed coin reads as a dull coin, and a
-     * player must be able to tell "that one is behind stone" from "that one is
-     * spent" at a glance, because only one of them is still money. */
-    if (xray) {
-      x.beginPath();
-      for (i = 0; i < list.length; i += 2) {
-        /* THE `moveTo` IS LOAD-BEARING AND ITS ABSENCE WAS A REAL DEFECT.
-         *
-         * `ellipse()` extends the CURRENT subpath — like `arc()`, it draws a
-         * straight line from the current point to the ellipse's start point
-         * (angle 0, the right vertex). The other two batches in this function
-         * only ever `fill()`, and a degenerate connector encloses no area, so
-         * they get away with it and always have. THIS batch STROKES, so every
-         * connector was painted: measured on the real canvas, a 2.63 device-px
-         * dark wire through the centre of every x-rayed coin after the first
-         * and across all 120 gaps between them — 19.7% of ALL the ink the coin
-         * layer put on the board. The east-west money runs read as beads
-         * threaded on a cable rather than as coins. */
-        x.moveTo(list[i] + rx, list[i + 1]);
-        x.ellipse(list[i], list[i + 1], rx, ry, 0, 0, Math.PI * 2);
-      }
-      x.globalAlpha = COIN_XRAY_A;
-      x.fillStyle = cFace;
-      x.fill();
-      /* THE RING CARRIES THE STATE, BECAUSE IT IS MOST OF THE COIN.
-       *
-       * It was `PAL.pit` — the same dark ink whether the run was live or
-       * locked. At the real shipping size an x-rayed coin is 5.4 x 3.5 CSS px
-       * and this stroke is 2.63 device px, so the ring is TWO THIRDS of the
-       * blob and the state-carrying fill is 1.7 CSS px tall. Measured
-       * consequence: an x-rayed LIVE coin sat 1.14:1 from the same coin DEAD,
-       * against this repo's 3:1 floor, while the open-air control managed
-       * 2.68:1 — and 49% of the board is x-rayed. When the run locks, the whole
-       * field going grey is the largest lock signal this game has, and half of
-       * it was not participating.
-       *
-       * `cHi` is the coin's own highlight, which is already live/dead aware.
-       * Measured after both fixes: live-vs-dead 3.17:1 (clears the floor), the
-       * coin's legibility against the wall top it sits on rises 2.57 -> 3.26:1,
-       * and it stays 2.15:1 from an open-air coin so "behind stone" still
-       * reads. Full alpha rather than 0.85 because the connector fix above
-       * removed some borrowed darkness the old number was leaning on. */
-      x.strokeStyle = cHi;
-      x.lineWidth = Math.max(0.5, rx * 0.22);
-      x.stroke();
-      x.globalAlpha = 1;
-      return;
-    }
-    /* 1. the seat: a slightly oversized dark disc, pushed down. Oversized on
-     *    purpose — the reference's coins carry a dark ring all the way round
-     *    AND a heavier pool underneath, which is what stops a flat circle from
-     *    reading as a sticker. The push-down is a GROUND offset, so it is
-     *    foreshortened with the ground it is pushed along. */
-    var sx = rx * 1.14, sy = ry * 1.14, drop = COIN_SHADE * (ry / rx);
-    x.beginPath();
-    for (i = 0; i < list.length; i += 2) {
-      x.ellipse(list[i], list[i + 1] + drop, sx, sy, 0, 0, Math.PI * 2);
-    }
-    x.fillStyle = cLo;
-    x.globalAlpha = 0.6;
-    x.fill();
-    x.globalAlpha = 1;
-
-    x.beginPath();                                        // 2. the face
-    for (i = 0; i < list.length; i += 2) {
-      x.ellipse(list[i], list[i + 1], rx, ry, 0, 0, Math.PI * 2);
-    }
-    x.fillStyle = cFace;
-    x.fill();
-
-    x.beginPath();                                        // 3. the slash
-    for (i = 0; i < list.length; i += 2) {
-      cx = list[i]; cy = list[i + 1];
-      x.moveTo(cx - rx * 0.5, cy + ry * 0.45);
-      x.lineTo(cx + rx * 0.45, cy - ry * 0.5);
-    }
-    x.strokeStyle = cHi;
-    x.lineCap = 'round';
-    x.lineWidth = ry * 0.76;
-    x.stroke();
-  }
+   * WHAT SURVIVED IT: COIN_XRAY_A (still one constant, still the x-ray dim) and
+   * xraySeat (the dark socket that says BEHIND rather than SPENT). Neither can
+   * fire on this board — POV_WALL is zero, so nothing occludes anything — but
+   * they are the never-occlude rule’s own code and the rule outlives the wall. */
 
   /* THE SAME COINS, PAINTED FROM THE SHEET.
    *
@@ -3540,8 +4295,59 @@
     if (alpha !== 1) x.globalAlpha = alpha;
     for (i = 0; i < list.length; i += 2) {
       x.drawImage(img, sx, 0, COIN_CELL, COIN_CELL, list[i] - r, list[i + 1] - r, d, d);
+      studBlits++;
     }
     if (alpha !== 1) x.globalAlpha = 1;
+  }
+  /* HOW MANY TIMES THE GOLD STUD WAS PAINTED, counted at the one call site that
+   * can paint it. Exported: "zero rivets remain" is a claim about a COUNTER, and
+   * a check that re-derived it from pixels would be arguing with antialiasing.
+   * `_qa-recess.mjs` reads it, and its must-fail control sets DOT_STUD true and
+   * watches it go to 509. */
+  var studBlits = 0;
+
+  /** ONE COAL, and the whole batch of them. A warm orange body with a cream
+   *  core, lying flat on the ground it is sitting on.
+   *
+   *  NO RING AND NO SLASH. Both were the coin's: the ring was a struck bezel and
+   *  the slash a specular highlight off metal, and between them they are what
+   *  made 509 dots read as rivets down the side of every causeway. A coal has
+   *  neither. What it has instead is its GLOW (drawDotHalos) and its SCORCH
+   *  (the ember seats, baked into the surface) — light, in the air and on the
+   *  stone, which is what the reference's dots actually are.
+   *
+   *  DEAD IS COLD ASH. Same geometry, same place, no glow, the slate ink the
+   *  lock has always used — so the whole field going grey is still the largest
+   *  lock signal on this board, and it is still one predicate (`runLocked`). */
+  function emberPaint(x, list, meta, rx, ry, dead) {
+    var i, k;
+    /* THE BODY IS LIGHT, NOT PAINT, and that is what stops 509 of these reading
+     * as a pegboard of identical discs. Drawn with `lighter` it fuses into its
+     * own halo instead of stamping a hard-edged orange coin over it, so a coal
+     * has an EDGE THAT GOES OUT rather than a rim. Dead coals are `source-over`:
+     * ash is not a light source, and the whole field going grey is the lock. */
+    if (!dead) { x.save(); x.globalCompositeOperation = 'lighter'; }
+    x.beginPath();
+    for (i = 0; i < list.length; i += 2) {
+      /* THE COALS ARE NOT ALL THE SAME SIZE. `meta[i+1]` is the same per-dot
+       * value the halo's strength uses, and it is a function of the dot's own
+       * COORDINATES — never of the streak, the rung, the wager or the session
+       * (RG-C5). Identical on frame 1 and on frame 100,000. */
+      k = rx * DOT_BODY_R * meta[i + 1];
+      x.moveTo(list[i] + k, list[i + 1]);
+      x.ellipse(list[i], list[i + 1], k, ry * DOT_BODY_R * meta[i + 1], 0, 0, Math.PI * 2);
+    }
+    x.fillStyle = dead ? PAL.orbDead : DOT_BODY_C;
+    x.fill();
+    x.beginPath();
+    for (i = 0; i < list.length; i += 2) {
+      k = rx * DOT_CORE_R * meta[i + 1];
+      x.moveTo(list[i] + k, list[i + 1]);
+      x.ellipse(list[i], list[i + 1], k, ry * DOT_CORE_R * meta[i + 1], 0, 0, Math.PI * 2);
+    }
+    x.fillStyle = dead ? PAL.orbDeadHi : DOT_CORE_C;
+    x.fill();
+    if (!dead) x.restore();
   }
 
   /** Has the run LOCKED? True from the frame the pursuer spawns onward, and
@@ -3561,9 +4367,14 @@
     if (!surf || typeof surf.x.createRadialGradient !== 'function') return null;
     var h = HALO_PX / 2;
     var g = surf.x.createRadialGradient(h, h, 0, h, h, h);
-    g.addColorStop(0, fade(PAL.orbHi, DOT_HALO_A));
-    g.addColorStop(0.38, fade(PAL.orb, DOT_HALO_A * 0.42));
-    g.addColorStop(1, fade(PAL.orb, 0));
+    /* WARM-WHITE CORE INTO ORANGE, which is the reference's own coal and not the
+     * gold the sheet wore. The stop at 0.38 is where the cream has given way
+     * entirely, so the halo is a HOT CENTRE with an orange skirt rather than a
+     * uniform gold blob at three alphas. */
+    g.addColorStop(0, fade(DOT_CORE_C, DOT_HALO_A));
+    g.addColorStop(0.30, fade(DOT_BODY_C, DOT_HALO_A * 0.52));
+    g.addColorStop(0.62, fade(PAL.wall, DOT_HALO_A * 0.20));
+    g.addColorStop(1, fade(PAL.wall, 0));
     surf.x.fillStyle = g;
     surf.x.fillRect(0, 0, HALO_PX, HALO_PX);
     haloSprite = surf.cv;
@@ -3647,19 +4458,34 @@
    *  bloom at any of the three settings, and 1.02-1.84x with `xraySeat` removed.
    *  The tell is the socket; the bloom is legibility, and legibility is the
    *  money. Do not re-argue this one from first principles — it was shot. */
-  function drawDotHalos(x, a, b, c, d, sc) {
+  function drawDotHalos(x, lists, metas, sc) {
     var img = dotHalo();
     if (!img) return;
-    var r = COIN_R * DOT_HALO_R * sc, i, lists = [a, b, c, d], L;
+    var r = COIN_R * DOT_HALO_R * sc, i, L, list, meta;
     x.save();
     x.globalCompositeOperation = 'lighter';
-    for (L = 0; L < 4; L++) {
-      for (i = 0; i < lists[L].length; i += 2) {
-        var px = lists[L][i], py = lists[L][i + 1];
-        if (px < -r || px > VIEW_W + r || py < -r || py > VIEW_H + r) continue;
-        x.drawImage(img, px - r, py - r, r * 2, r * 2);
+    for (L = 0; L < lists.length; L++) {
+      list = lists[L]; meta = metas[L];
+      for (i = 0; i < list.length; i += 2) {
+        var px = list[i], py = list[i + 1];
+        /* THE RIBBON. The halo is stretched ALONG the corridor this coal is
+         * standing in and pulled in ACROSS it, so the glow of one dot reaches
+         * its neighbour and a run of money reads as a line of light rather than
+         * as a row of separate beads. The axis comes from the cell's own open-
+         * neighbour mask (recessAxes) — a junction gets the round one. */
+        var axis = meta[i], rx = r, ry = r;
+        if (axis === 1) { rx = r * DOT_LONG; ry = r * DOT_SHORT; }
+        else if (axis === 2) { rx = r * DOT_SHORT; ry = r * DOT_LONG; }
+        if (px < -rx || px > VIEW_W + rx || py < -ry || py > VIEW_H + ry) continue;
+        /* AND THEY ARE NOT ALL THE SAME COAL. A per-dot strength, keyed on the
+         * dot's own POSITION and on nothing else — never on the streak, the
+         * rung, the wager or the session (RG-C5). It is the same value on frame
+         * 1 and on frame 100,000, and the same at 1.01x and at 400x. */
+        x.globalAlpha = meta[i + 1];
+        x.drawImage(img, px - rx, py - ry, rx * 2, ry * 2);
       }
     }
+    x.globalAlpha = 1;
     x.restore();
   }
 
@@ -3676,18 +4502,27 @@
      * per TILE and costs one array lookup per coin — the southward search that
      * answers it ran once, when the layer was built (see occlusionTable). */
     var dots = [], dotsX = [], pow = [], powX = [], c, k, cx, cy;
+    /* THE PARALLEL META LISTS carry, for each dot, the two things its GLOW needs
+     * and its position does not: which way the corridor runs here (from the
+     * cell's own open-neighbour mask) and how strong this particular coal is
+     * (from the cell's own coordinates). Both are pure functions of WHERE the
+     * dot is — never of the streak, the rung or the session. */
+    var mD = [], mDX = [], mP = [], mPX = [];
+    var AX = recessAxes();
     var sc = povS(row + 0.5), sq = rowSquash(row);
     for (c = 0; c < COLS; c++) {
       k = M.key(c, row);
       var isOrb = s.grid.orbs[k], isPow = !isOrb && s.grid.power[k];
       if (!isOrb && !isPow) continue;
       cx = povCX(c, row); cy = povCY(row);
+      var axis = AX[row * COLS + c] || 3;
+      var jv = 1 + DOT_VAR * (heatHash(c * 5 + 1, row * 3 + 2) - 0.5) * 2;
       /* Tested against the COIN's own half-height, not the tile's: a coin is a
        * flat ellipse lying on the ground, and it is behind the stone only if
        * the stone reaches below its top edge. */
       var hid = behindStone(s.grid, c, row, COIN_R * sc * sq);
-      if (isOrb) { (hid ? dotsX : dots).push(cx, cy); }
-      else { (hid ? powX : pow).push(cx, cy); }
+      if (isOrb) { (hid ? dotsX : dots).push(cx, cy); (hid ? mDX : mD).push(axis, jv); }
+      else { (hid ? powX : pow).push(cx, cy); (hid ? mPX : mP).push(axis, jv); }
     }
     if (!dots.length && !dotsX.length && !pow.length && !powX.length) return;
     /* DOTS STOP COUNTING, and you can see it. From the lock frame the field
@@ -3714,13 +4549,13 @@
      * be counted, the field stops wearing money's hue, and a dead coal does not
      * glow. Same predicate the sheet swap uses — there is no second source of
      * truth for the lock. */
-    if (!dead) drawDotHalos(ctx, dots, dotsX, pow, powX, sc);
-    /* ONE decision for the row, taken once: is there a sheet to paint from?
-     * `dead` picks WHICH sheet — the same predicate, `runLocked(s)`, that used
-     * to pick the dead palette. There is no second source of truth for the
-     * lock: the sheets are pixel-identical in geometry and differ only in the
-     * ink, so swapping them IS the palette swap, done to a bitmap. */
-    var img = coinSheet(dead);
+    if (!dead) drawDotHalos(ctx, [dots, dotsX, pow, powX], [mD, mDX, mP, mPX], sc);
+    /* ONE decision for the row, taken once: is there a STUD to paint?
+     * There is not — see THE DOT IS A COAL, NOT A STUD. `DOT_STUD` is the
+     * must-fail seam and is false in the source, so this walks the ember path
+     * and `studBlits` stays at zero for the whole frame. `dead` still picks the
+     * ink, and it is still the one predicate `runLocked(s)`. */
+    var img = DOT_STUD ? coinSheet(dead) : null;
     var cell = img ? coinCell(s) : 0;
     if (img) {
       if (dots.length) coinSprites(ctx, dots, img, cell, COIN_R * sc, 1);
@@ -3729,8 +4564,11 @@
         coinSprites(ctx, dotsX, img, cell, COIN_R * sc, COIN_XRAY_A);
       }
     } else {
-      if (dots.length) coinPaths(ctx, dots, COIN_R * sc, COIN_R * sc * sq, dead, false);
-      if (dotsX.length) coinPaths(ctx, dotsX, COIN_R * sc, COIN_R * sc * sq, dead, true);
+      if (dots.length) emberPaint(ctx, dots, mD, COIN_R * sc, COIN_R * sc * sq, dead);
+      if (dotsX.length) {
+        xraySeat(ctx, dotsX, COIN_R * sc, sq);
+        emberPaint(ctx, dotsX, mDX, COIN_R * sc, COIN_R * sc * sq, dead);
+      }
     }
     /* The power orb breathes while a run is LIVE and is a still life the instant
      * it resolves. Both the rate and the amplitude are module constants — this
@@ -3744,8 +4582,8 @@
         if (pow.length) coinSprites(ctx, pow, img, cell, rad, 1);
         if (powX.length) { xraySeat(ctx, powX, rad, sq); coinSprites(ctx, powX, img, cell, rad, COIN_XRAY_A); }
       } else {
-        if (pow.length) coinPaths(ctx, pow, rad, rad * sq, dead, false);
-        if (powX.length) coinPaths(ctx, powX, rad, rad * sq, dead, true);
+        if (pow.length) emberPaint(ctx, pow, mP, rad, rad * sq, dead);
+        if (powX.length) { xraySeat(ctx, powX, rad, sq); emberPaint(ctx, powX, mPX, rad, rad * sq, dead); }
       }
     }
   }
@@ -3829,7 +4667,7 @@
     var foot = povY(row + 1);
     var xl = povX(M.GATE.col, row + 1), xr = povX(M.GATE.col + 1, row + 1);
     var cx = (xl + xr) / 2, half = (xr - xl) * 0.40;
-    var springs = foot - POV_WALL_Z * 0.55;
+    var springs = foot - GATE_RISE_Z;
 
     /* The mouth, so the arch reads as a way THROUGH rather than a hoop laid on
      * the floor: the corridor behind it goes dark. */
@@ -5355,6 +6193,82 @@
         bakes: function () { return texBakes; },
         size: function () { return texBake ? { w: texBake.w, h: texBake.h, k: texBake.k } : null; },
         CELLS: TEX_CELLS,
+      },
+      /** THE RECESS, as data + the two seams its checks need.
+       *
+       *  Nothing here is a number a probe could safely re-derive: `M` is THE
+       *  inset the board is cut at, and an instrument that hardcoded 0.469 would
+       *  keep passing the day someone moved it. `lava(m)` runs the SAME true EDT
+       *  the renderer runs, on the SAME field, so "the lava area is 27.4% of the
+       *  board at the shipped inset" is measured through the shipping code path
+       *  rather than through a second implementation that could be right while
+       *  the renderer is wrong.
+       *
+       *    M / PPC / DFP    the inset, the raster density, the field density
+       *    lava(m)          the geometric lava area fraction at inset m
+       *    axis(c,r)        the corridor direction the dot's glow is stretched
+       *                     along — 1 east-west, 2 north-south, 3 junction,
+       *                     0 no dot. Derived from the OPEN-NEIGHBOUR MASK.
+       *    stud(bool)       the must-fail seam: put the gold sheet back
+       *    studs()          how many stud blits the last frame painted
+       *    resetStuds()     zero that counter before a frame */
+      RECESS: {
+        get on() { return RECESS_ON; },
+        M: RECESS_M, PPC: RECESS_PPC, DFP: RECESS_DFP,
+        lava: function (m) {
+          var F = recDF || recessField(M.build());
+          var n = 0, tot = 0, x, y;
+          for (y = F.pad; y < F.h - F.pad; y++) {
+            for (x = F.pad; x < F.w - F.pad; x++) {
+              tot++;
+              if (F.d[y * F.w + x] >= (m === undefined ? RECESS_M : m)) n++;
+            }
+          }
+          return n / tot;
+        },
+        axis: function (c, r) { return recessAxes()[r * COLS + c] || 0; },
+        /** THE FLAT CONTROL, and it is the PRE-REGISTERED one: "my own shader
+         *  with the per-stone bevel and the spill term switched off", which must
+         *  read ~1.00 on gap 1 and ~1.00 on S_Y. An instrument that cannot show
+         *  itself failing is decoration, and this is the seam that makes it fail
+         *  on demand — in the SAME browser process, off the SAME field, with one
+         *  variable. It is false in the source and nothing in the game sets it. */
+        flat: function (v) {
+          if (v !== undefined) {
+            var on = !!v;
+            if (on !== recFlat) {
+              recFlat = on;
+              COB_BEV = on ? 0 : REC_SHIP.bev;
+              SPILL_A = on ? 0 : REC_SHIP.spill;
+              CONTACT_A = on ? 0 : REC_SHIP.contact;
+              TROUGH_A = on ? 0 : REC_SHIP.trough;
+              SEAT_A = on ? 0 : REC_SHIP.seat;
+              recRaster = null;
+              texBake = null;
+            }
+          }
+          return recFlat;
+        },
+        stud: function (v) { if (v !== undefined) { DOT_STUD = !!v; } return DOT_STUD; },
+        /** THE MUST-FAIL CONTROL FOR THE RIBBON: the same halo, made ROUND.
+         *  The elongation check needs something that is provably NOT elongated
+         *  measured through the same code — and the obvious candidate (the old
+         *  build) is not it, because its dot is a standing coin sprite and reads
+         *  1.38x tall before anything is stretched. This is one variable. */
+        roundGlow: function (v) {
+          if (v !== undefined) {
+            var on = !!v;
+            DOT_LONG = on ? 1 : REC_SHIP.long;
+            DOT_SHORT = on ? 1 : REC_SHIP.short;
+          }
+          return DOT_LONG === 1 && DOT_SHORT === 1;
+        },
+        studs: function () { return studBlits; },
+        /** Throw the board-space raster away, so the COLD shade can be timed
+         *  against the WARM re-bake. The one number this change makes worse is
+         *  the one it has to be possible to measure. */
+        drop: function () { recRaster = null; },
+        resetStuds: function () { studBlits = 0; },
       },
       /** THE LIGHT, as the functions that make it — not as numbers a probe
        *  would have to re-derive. `_qa-extrude.mjs` asks "is this floor cell as

@@ -1,0 +1,80 @@
+
+1. THE RECESS — what a modelled pool depth PROJECTS to in the sprite
+   camera: orthographic, 30.68 deg from straight down (acos of POV_SQUASH 0.86)
+   ground foreshortens by cos = 0.860; a VERTICAL face by sin = 0.5103
+   sprite 96 x 84 px covers one cell = 8 x 6.88 base px
+
+   depth d   world     far-wall band on screen      as a fraction
+   (tiles)   (base px) (base px)   (sprite px)      of a tile
+     0.06     0.48     0.245        3.0          0.036 tile-depth
+     0.10     0.80     0.408        5.0          0.059 tile-depth
+     0.12     0.96     0.490        6.0          0.071 tile-depth
+     0.15     1.20     0.612        7.5          0.089 tile-depth
+     0.20     1.60     0.816       10.0          0.119 tile-depth
+     0.30     2.40     1.225       15.0          0.178 tile-depth
+     0.50     4.00     2.041       24.9          0.297 tile-depth
+     1.15     9.20     4.695       57.3          0.682 tile-depth
+
+   REFERENCE: the FAR profile crosses stone->lava plateau in ~3 px of a ~50 px cell
+   = 0.0698 of a tile's projected depth = 5.9 px in a 96x84 sprite
+   -> modelled depth that reproduces it: d = 0.118 tiles = 0.94 base px
+   and the depth at which the far wall would exceed the reference's WHOLE 0.14-tile
+   lip zone (i.e. read as a cliff): d = 0.236 tiles
+
+2a. MIRRORS — how many DISTINCT RENDERS the 25 classes need
+   horizontal   8 mirror pairs + 9 self-symmetric  ->  17 renders instead of 25  (32% fewer)
+   vertical     9 mirror pairs + 7 self-symmetric  ->  16 renders instead of 25  (36% fewer)
+   90-degree    9 mirror pairs + 10 self-symmetric  ->  19 renders instead of 25  (24% fewer)
+   pairs under the HORIZONTAL mirror (the only one the lighting allows — see the plan):
+     11101100 (91)  <->  10110011 (91)
+     10010001 (40)  <->  11001000 (40)
+     01100100 (36)  <->  00110010 (36)
+     11100100 (6)  <->  10110010 (6)
+     11101000 (4)  <->  10110001 (4)
+     11111101 (2)  <->  11111011 (2)
+     01100000 (1)  <->  00110000 (1)
+     11000000 (1)  <->  10010000 (1)
+   self-symmetric under the horizontal mirror (a mirrored draw is a FREE extra variant):
+     10100000 (160)
+     11111111 (55)
+     01010000 (46)
+     01110110 (30)
+     11011001 (25)
+     00100000 (22)
+     10000000 (19)
+     11111001 (3)
+     11110110 (2)
+
+2b. SAME-CLASS ADJACENCY, PER CLASS — the denominator for "how many variants"
+   class            cells   same-class      selfsym?   twins at
+                            neighbour pairs            x1   x2   x4   x4+mirror
+   open              526      571           -       571  286  143    143
+   10100000          160      127          yes      127   64   32     16
+   11101100           91       58           -        58   29   15     15
+   10110011           91       58           -        58   29   15     15
+   11111111           55       38          yes       38   19   10      5
+   01010000           46       44          yes       44   22   11      6
+   01110110           30        4          yes        4    2    1      1
+   11011001           25        2          yes        2    1    1      0
+   TOTAL same-class neighbour pairs: 902 of 2425
+
+2c. THE COSTED PLAN, WITH THE HORIZONTAL MIRROR FOLDED IN
+   plan                                sprites  shipped  identical neighbour pairs
+   n>=30 x1 10-29 x1 n<10 x1 cause x1       26       18       509 of 902
+   n>=30 x2 10-29 x2 n<10 x1 cause x4       42       31       183 of 902
+   n>=30 x4 10-29 x2 n<10 x1 cause x6       64       47       104 of 902
+   n>=30 x4 10-29 x4 n<10 x2 cause x8       84       62        92 of 902
+
+3. SEAMS — does the stone/lava boundary at m = 0.469 ever cross a CELL EDGE?
+   of 2425 shared cell edges on the board (896 of them wall-wall):
+     1529 are pure STONE end to end
+     235 are pure LAVA end to end
+     661 are MIXED — the boundary crosses them (661 wall-wall)
+   e.g. (0,0)-(1,0) (0,0)-(0,1) (1,0)-(2,0) (2,0)-(3,0) (3,0)-(4,0) (4,0)-(5,0)
+   -> 72.7% of shared edges carry ONE material
+
+   OPTION (c), COSTED HONESTLY — "render 2x2 neighbourhoods and cut":
+     distinct 3x3 wall patterns on this board: 86  (the per-cell render context)
+     distinct 4x4 wall patterns:               330  (the context a 2x2 block needs)
+     distinct 2x2 class tuples:                192
+     a 2x2 block sprite is 192x168; 330 of them = 40.61 MiB decoded

@@ -1,0 +1,139 @@
+PRE-REGISTRATION — written BEFORE any number was measured, on either image.
+================================================================================
+Written first so the thresholds cannot be reverse-fitted to the result.
+Order of operations for this run, committed here:
+
+  1. this file
+  2. instrument built + run on the REFERENCE crop  -> gives the bar
+  3. instrument run on a deliberately FLAT CONTROL (my own shader with the
+     per-stone bevel and the spill term switched off) -> must read ~1.0,
+     proving the instrument can fail
+  4. the tile is authored (visual iteration allowed, NO metric run)
+  5. the instrument is run ONCE on the final tile
+  6. verdict
+
+Step 5 happens exactly once. If it fails, the verdict is PROCEDURAL CLOSED.
+No parameter is touched after step 5.
+
+--------------------------------------------------------------------------------
+GAP 1 — PER-STONE SHADING
+--------------------------------------------------------------------------------
+Instrument
+  Both images are measured at 50 px/tile (the reference's native scale; the
+  reference is NOT resampled). Stone pixels are classified by the same
+  hue/saturation/value rule on both. Cobbles are segmented by flood-filling the
+  stone mask minus its crack skeleton (crack = pixel darker than 0.72x the local
+  mean of a radius-6 box). Components of 120..12000 px are kept.
+
+  ONE global light axis L (a unit vector in image space) is used for BOTH
+  images. L is estimated from the reference by least-squares fitting a linear
+  luminance gradient inside each reference cobble and taking the vector median
+  of the per-cobble gradient directions. Using a single fixed axis is what makes
+  the statistic honest: isotropic noise inside a flat stone averages to ~1.0
+  under a fixed split, whereas a per-cobble fitted axis would score noise as
+  shading.
+
+  For each cobble, project its pixels onto L. Let
+      lit    = mean linear luminance of the 35% of pixels highest along L
+      shadow = mean linear luminance of the 35% of pixels lowest along L
+      ratio  = lit / shadow          (a flat stone gives ~1.00)
+  Report the median ratio and the full distribution.
+
+Threshold, committed now
+  PASS iff        median_tile >= 1 + 0.60 * (median_reference - 1)
+  AND hard floor  median_tile >= 1.10
+  AND the flat fraction (cobbles with ratio < 1.10) is no more than
+      (reference flat fraction + 15 percentage points).
+
+--------------------------------------------------------------------------------
+GAP 3 — LAVA SPILL
+--------------------------------------------------------------------------------
+Instrument
+  Both images at 50 px/tile. Euclidean distance transform d from the lava mask,
+  evaluated on stone pixels only, in px at 50 px/tile (so 50 px = 1 tile).
+  Stone pixels are binned by d and the mean LINEAR luminance and the mean
+  warmth (linear R / linear B) are reported per bin. A flat curve is no spill.
+
+  Two scalar summaries, both defined now:
+      S_Y = mean Y over stone with  1 <= d < 12      divided by
+            mean Y over stone with  d >= 28
+      S_W = the same ratio computed on warmth (linear R / linear B).
+
+  The sign of (S - 1) is part of the bar: whatever the reference does near its
+  lava, the tile has to do the same thing, in the same direction.
+
+Threshold, committed now
+  PASS iff        |S_Y_tile - 1| >= 0.60 * |S_Y_ref - 1|
+  AND             sign(S_Y_tile - 1) == sign(S_Y_ref - 1)
+  AND hard floor  |S_Y_tile - 1| >= 0.10
+  AND the warmth arm S_W passes the same three tests with its own reference
+      number.
+
+--------------------------------------------------------------------------------
+AMENDMENT 1 — made before ANY number was measured on EITHER image
+--------------------------------------------------------------------------------
+Two definitions above are unsatisfiable by construction and are corrected here,
+for a reason that comes from board geometry alone and not from any result.
+
+(a) The "far" band d >= 28 px is empty on a causeway. A causeway is ONE tile
+    wide and a tile is 50 px at the measuring scale, so the largest possible
+    distance from lava on a causeway is 25 px, at its centreline. The band is
+    therefore redefined:
+        near = 1 <= d <  8 px
+        far  =      d >= 18 px
+    Both are guaranteed populated on a one-tile causeway. Everything else about
+    S_Y and S_W, including the 0.60 factor, the sign test and the 0.10 floor,
+    is unchanged.
+
+(b) The dots are warm and bright and the classifier calls them lava, so they
+    would act as fake lava sources in the middle of every causeway and as a
+    second light source contaminating the "far" band. Lava is therefore taken
+    to mean POOL lava: warm-classified connected components larger than 400 px
+    at 50 px/tile. Dot-sized components are excluded from the lava mask, and
+    stone within 8 px of one is excluded from the stone sample. Identical rule
+    on both images. The lava AREA FRACTION is reported both ways.
+
+No pixel of either image has been read at the time this amendment is written.
+
+--------------------------------------------------------------------------------
+AMENDMENT 2 — made after the REFERENCE was measured, before the tile existed
+--------------------------------------------------------------------------------
+Two instrument defects, both found by running on the reference and looking at
+the audit images. Disclosed rather than quietly fixed. Neither touches the 0.60
+factor, the sign test or the two 0.10 hard floors.
+
+(a) WARMTH is redefined from linear R/B to the r chromaticity coordinate,
+    linear R/(R+G+B). R/B is unbounded and this reference's shadowed basalt has
+    a linear blue of about 0.002, so the ratio reached 37 on single pixels and
+    the band mean was decided by a handful of them. The r coordinate is bounded
+    in [0,1] and is the same quantity a viewer calls "warmer".
+
+(b) COBBLE SEGMENTATION is redone as a marker watershed. The pre-registered
+    "flood-fill the stone minus its cracks" recovered NINE cobbles on the whole
+    reference board: one leak in one crack merges the entire causeway network
+    into a single over-size component, which the area filter then drops. The
+    replacement seeds each cobble on its own crown (blurred Y above its local
+    mean) and floods downhill from brightest to darkest, so the region walls
+    settle in the dark grout by construction; each region is then eroded 2 px
+    so the grout is not counted as the stone's own shadow. Everything after
+    segmentation -- the single fixed light axis, the 35/35 split, the ratio --
+    is exactly as pre-registered.
+
+    The erosion matters for honesty in ONE direction: it removes the dark
+    outline from the sample, so a flat stone with a dark outline drawn round it
+    -- the previous mock's actual failure -- cannot borrow that outline and
+    score as shaded.
+
+The tile did not exist when this amendment was written.
+
+--------------------------------------------------------------------------------
+WHY 0.60
+--------------------------------------------------------------------------------
+The rule being judged is "flat stones" and "stone next to lava the same value as
+stone far from it". 60% of the reference's own effect is unambiguously neither.
+It is a floor on reproducing the reference's behaviour, not a licence to be
+half as good: it exists so that a tile that is visibly shaded and visibly spilt
+is not failed on a decimal, and so that a tile that is 90% flat cannot pass.
+The two hard floors (0.10 absolute in both gaps) are what actually catch "flat".
+
+Neither number is touched after step 2.

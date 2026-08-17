@@ -1,0 +1,33 @@
+
+  RECESS — the board as one slab with the lava cut into it
+  ----------------------------------------------------------------------------
+  PASS   THE LAVA AREA is the reference's, at the SHIPPED sub-cell inset
+           21.73% of the board at m = 0.469, against the reference's 22.00% inside its own ROI (tolerance 3 points) · measured through the renderer's OWN warped true-EDT field, not a second implementation
+  RED    [control] the SAME field at a WHOLE-CELL inset, and the SAME inset through a min-of-box-SDF — the two ways to get this wrong
+           whole-cell (m = 1.0): 5.36% — the 5.1% the brief names · min-of-box-SDF at m = 0.469: 0.00% — a box SDF saturates at half a cell, so the pool is DELETED · the true EDT at m = 0.5: 20.51%
+  PASS   ZERO GOLD STUDS — not one rivet is painted anywhere on the board
+           0 stud blits in a full frame, counted at coinSprites, the one call site that can paint one
+  RED    [control] the SAME counter, with DOT_STUD put back — a counter stuck at zero would pass the check above forever
+           509 stud blits with the sheet re-enabled
+  PASS   THE MONEY DID NOT MOVE — 509 dots, every one of them ON A ROUTE and every one of them PAINTED
+           509 dots in the layout · 0 on a blocked cell · 0 whose corridor axis the open-neighbour mask cannot name · 453 of 453 put ink on the board (56 excluded: they are under the opaque banner plate) · 509 dots ARE the 509 rungs of the exact-96.000000% ladder, so this is a change of ART and of nothing else
+  RED    [control] the same per-dot test, fed a grid with ONE dot removed
+           452 painted against 453
+  PASS   PROTECT #6 SURVIVES THE COAL — a settled board is byte-identical on every frame, proved on real pixels
+           24 renders of a RESOLVED board at 24 different frame counters produced 1 distinct frame(s) (12d70038) · validate.mjs can no longer see this: its stillness check counts BLITS and the dot is a path again, so it reports "the settled board emitted no blits at all". The property has not changed and is re-proved here at the level it is actually about
+  RED    [control] the same hash, fed a LIVE board over the same frame counters — a hash that could not tell them apart would pass on a board that never moved
+           24 distinct frames while live, against 1 settled
+  PASS   THE GLOW IS STRETCHED ALONG THE CORRIDOR — so consecutive coals fuse into a RIBBON instead of reading as beads
+           east-west dots 2.747x longer along the corridor than across it (n=136) · north-south dots 4.053x (n=316) · the axis comes from the cell's own OPEN-NEIGHBOUR MASK, and the measurement is normalised by the row's own ground squash so a round halo cannot score for free
+  RED    [control] the SAME measurement with the halo made ROUND (VIEW.RECESS.roundGlow) — one variable, same process
+           round: east-west 1.725x · north-south 2.089x, against 2.747 / 4.053 stretched · git e074a25 for reference reads 1.411 / 1.673, and it is NOT a clean control: its dot is a standing COIN SPRITE, taller than it is wide before anything is stretched
+  PASS   THE LIP PROFILE — a RECESS, measured against the reference's own crossing profile
+           FAR peak at t=0 3.24 [reference 2.29] · NEAR minimum 0.96 [reference 0.74] · lava-side contact 0.760 / 0.589 / 0.773 / 0.603 FAR/NEAR/LEFT/RIGHT [reference 0.67-0.78], 2 of 4 in band · every boundary pixel is BRIGHTER than its own stone baseline and the NEAR side alone carries a shadow, which is what makes it a hole rather than a sticker
+  RED    [control] the SAME profile on the FLAT board (VIEW.RECESS.flat) — no lip, no spill, no bevel
+           FAR peak 2.22 against 3.24 · NEAR minimum 0.98 against 0.96 — flat has no shadow to find
+
+  ROUTE-vs-LAVA (the plan's own gate, unretargeted)
+    14 of 1100 cells misclassifiable by the best single brightness threshold
+    worst cells (col,row,L,isWall): (20,29) 0.01551 W · (7,17) 0.0157 W · (11,3) 0.01615 W · (13,29) 0.01676 W · (6,47) 0.01697 W · (18,47) 0.01701 W · (10,17) 0.01702 W · (3,12) 0.01788 W · (23,41) 0.01838 o · (11,13) 0.01854 o · (13,17) 0.01893 o · (3,13) 0.01957 o · (16,1) 0.0203 o · (12,1) 0.02061 o
+
+  ALL GREEN, AND EVERY CONTROL WENT RED

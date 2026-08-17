@@ -1,0 +1,71 @@
+reference 1280x720  native, NOT resampled. Its own scale is 50 px/tile.
+board-quad ROI 449710 px
+
+AREA FRACTION inside the ROI
+  warm-classified (pools + dots) : 25.6%
+  POOL lava only (comp > 400 px) : 22.8%
+  dots                           : 2.9%
+
+GAP 1 — per-stone shading
+  cobbles segmented: 337
+  cobble area px: p10 131  median 223  p90 558   (equiv width 11.4 / 14.9 / 23.6 px)
+  FROZEN LIGHT AXIS  L = (0.298, -0.955)   resultant 0.159
+     image coords, +x right +y down; L points toward the LIT side.
+     so the reference is lit from ABOVE and very slightly from the right.
+
+  lit/shadow ratio on the FROZEN axis  (THE pre-registered statistic)
+     median 1.034   p10 0.816  p25 0.924  p75 1.164  p90 1.326
+     flat fraction (ratio < 1.10): 67.1%
+     distribution:
+       1.0-1.1   226  ########################################
+       1.1-1.2    44  ########
+       1.2-1.3    27  #####
+       1.3-1.4    18  ###
+       1.4-1.5     8  #
+       1.5-1.6     5  #
+       1.6-1.7     4  #
+       1.7-1.8     3  #
+       1.8-1.9     0  
+       1.9-2.0     1  
+       2.0-2.1     1  
+       2.1-  +     0  
+
+  supporting numbers, same cobbles, other axes:
+     per-cobble TOWARD-LAVA axis        median 1.010
+     per-cobble RANDOM axis (the NULL)  median 0.986   p75 1.103
+     per-cobble FITTED axis (max)       median 1.207   p75 1.371
+  NEIGHBOUR STEP |ln(Ya/Yb)| over 618 adjacent cobble pairs:
+     median 0.1675 = 1.182x   p90 0.5148 = 1.673x
+
+GAP 3 — stone luminance vs distance from POOL lava (px @ 50 px/tile)
+   d-band       n     meanY   Y/far   warmth r   W/far
+    0-  2     9726  0.0584  3.007   0.8786   1.717  ############################################################
+    2-  4    15684  0.0342  1.760   0.7504   1.466  ###################################
+    4-  6    14259  0.0261  1.346   0.6764   1.322  ###########################
+    6-  8    12622  0.0229  1.177   0.6421   1.255  ########################
+    8- 10    13216  0.0215  1.109   0.6155   1.203  ######################
+   10- 12    12495  0.0206  1.060   0.5960   1.165  #####################
+   12- 14    13516  0.0198  1.020   0.5793   1.132  ####################
+   14- 16    12524  0.0194  0.998   0.5641   1.102  ####################
+   16- 18    12401  0.0192  0.988   0.5480   1.071  ####################
+   18- 20    12161  0.0191  0.982   0.5304   1.037  ####################
+   20- 22    11426  0.0192  0.987   0.5171   1.010  ####################
+   22- 24    10224  0.0194  1.002   0.5063   0.989  ####################
+   24- 26     9662  0.0196  1.012   0.4972   0.972  ####################
+   26- 28     8209  0.0197  1.017   0.4937   0.965  ####################
+   28- 30    47415  0.0195  1.002   0.5129   1.002  ####################
+  near d in [1,8) n=52291 meanY 0.0337 warmth 0.7279
+  far  d >= 18        n=99097 meanY 0.0194 warmth 0.5117
+  S_Y = 1.7385    S_W = 1.4225
+
+THE BAR — pre-registered formula, reference numbers substituted
+  GAP 1  median must be >= 1.100
+         [1 + 0.60*(1.034-1) = 1.020, hard floor 1.100 -> the floor binds]
+         flat fraction must be <= 82.1%
+  GAP 3  S_Y must be >= 1.4431   (60% of the reference's +0.7385, floor 0.10)
+         S_W must be >= 1.2535   (60% of the reference's +0.4225, floor 0.10)
+
+NOTE, stated before the tile is measured: the blind hard floor of 1.100 on
+gap 1 came out ABOVE the reference's own measured median. The tile therefore
+has to be MORE per-stone-shaded than the reference measures. That threshold
+is not being softened.
