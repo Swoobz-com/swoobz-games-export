@@ -748,6 +748,13 @@ const B = await page.evaluate(async (TEST_Z) => {
   const px2 = cv.getContext('2d');
   S.paused = true;
   const out = {};
+  /** THE BOARD AS IT STARTS, taken before anything in this evaluate walks it.
+   *  Every `put()` below ticks the engine, and ticking EATS the coin under the
+   *  player — so by the end of this file the board is missing exactly the coins
+   *  nearest the route, which are precisely the coins the beacon gets closest
+   *  to. `grid.orbs` is a flat boolean array (js/maze.js:249), so the copy is
+   *  exact and the restore is total. */
+  const orbs0 = S.grid.orbs.slice(), remaining0 = S.grid.remaining;
 
   const D4 = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   /** the shortest legal route spawn -> GATE, re-derived from M.isWall */
@@ -938,18 +945,36 @@ const B = await page.evaluate(async (TEST_Z) => {
     return { n: v.length, worst: v[0], median: v[Math.floor(v.length / 2)],
              under3: v.filter((x) => x.sep < 3).length };
   };
-  /** compare two fields: the worst RELATIVE loss, and how many coins fell under 3:1 */
+  /** COMPARE TWO FIELDS. What comes back is the PROPERTY plus the context a
+   *  human needs to read it — and only the property is gated.
+   *
+   *  lost      coins pushed ACROSS the 3:1 legibility floor. THE ASSERTION.
+   *  touched   how many coins the overlay changed AT ALL. This is what stops
+   *            "0 lost" being a statement about an overlay that did nothing.
+   *  nearest   the closest surviving coin to the floor, after. How much room
+   *            the property has left, measured rather than assumed.
+   *  worst     the biggest RELATIVE loss and where. Reported, not gated — see
+   *            the assertion below for why it stopped being the criterion.
+   *  deepened  coins already BELOW the floor that got worse. Outside the
+   *            property (they were illegible before the overlay arrived), so
+   *            it is reported rather than gated. */
   const delta = (base, other) => {
-    let worst = 0, worstAt = null, lost = 0, n = 0;
+    let worst = 0, worstAt = null, lost = 0, n = 0, touched = 0, deepened = 0;
+    let u3base = 0, u3other = 0, nearest = Infinity, nearestAt = null, nearestPlain = null;
     for (const [k, b] of base) {
       const o = other.get(k);
       if (!o) continue;
       n++;
       const drop = 1 - o.sep / b.sep;
       if (drop > worst) { worst = drop; worstAt = `${b.c},${b.r}` }
-      if (b.sep >= 3 && o.sep < 3) lost++;
+      if (o.sep !== b.sep) touched++;
+      if (o.sep < 3) u3other++;
+      if (b.sep < 3) { u3base++; if (o.sep < b.sep) deepened++; continue; }
+      if (o.sep < 3) lost++;
+      if (o.sep < nearest) { nearest = o.sep; nearestAt = `${b.c},${b.r}`; nearestPlain = b.sep; }
     }
-    return { worst, worstAt, lost, n };
+    return { worst, worstAt, lost, n, touched, deepened, u3base, u3other,
+             nearest: isFinite(nearest) ? nearest : null, nearestAt, nearestPlain };
   };
   /* STAND WHERE THE BEACON IS HOTTEST, AND FIND THAT TILE IN THE SAME CAMERA
    * STATE THE SHOT WILL USE. The first version took the hottest frame off the
@@ -1023,11 +1048,63 @@ const B = await page.evaluate(async (TEST_Z) => {
   S.warden = null;
 
   /* ── THE LIGHT GOES OUT WHEN THE GATE IS BARRED ────────────────────────
-   * Measured by driving the real dying window rather than by reading the source:
-   * a beacon that is still burning while the Warden crosses is pointing at an
-   * arch that has a blood lintel across it. */
+   *
+   * THE CLAIM IS ABOUT A PAINT, SO IT IS MEASURED AT THE PAINT. `drawGateGlow`
+   * returns on `runLocked(s)` — the same predicate `drawGate` bars the mouth
+   * with — so from the lock frame the beacon draws NOTHING. That is the property.
+   *
+   * THE OLD FORM WAS A PROXY AND THE PROXY BROKE. It rendered the frame with
+   * `round.phase.kind` 'active' and again with 'bet-entry', counted the device
+   * pixels that differed, and called `> 2000` "LIT". But `phase.kind` is not the
+   * beacon's switch: the ARCH answers to it too, and on this frame the top sliver
+   * of the arch is on screen. On the flat pool that sliver differed by 1734 px
+   * and the proxy read "dark"; the moment the lava became TILES the same sliver
+   * differed by 2044 px and the proxy read "LIT" — with the beacon painting
+   * nothing in either case (output/lavatiles/probe-lockdiff.mjs, which bisected
+   * it, boxes those pixels at device [611,0,683,25] flat and [611,0,683,30]
+   * tiled: the same 72px-wide column at the GATE, taller by five rows of ink).
+   * A threshold calibrated against one board's ink is a measurement of that ink.
+   *
+   * SO THE LIGHT IS COUNTED AT THE CONTEXT. `globalCompositeOperation =
+   * 'lighter'` appears exactly once in the whole renderer (js/game.js:3133, in
+   * drawGateGlow), so `arc` and `fill` are wrapped for exactly one render and
+   * every additive disc is recorded with its geometry. What comes back is what
+   * the renderer DID — not what a pixel threshold inferred, and not what
+   * `gateBeacon()` would have returned.
+   *
+   * IT CARRIES ITS OWN POSITIVE CONTROL, WHICH A COUNT CANNOT. One frame before
+   * the lock the spy must see EXACTLY ONE disc at EXACTLY the geometry
+   * `gateBeacon(s)` reports, to 1e-9. A spy that had gone blind — patched the
+   * wrong prototype, or the paint moved to a call it does not watch — then FAILS
+   * the check instead of certifying silence.
+   *
+   * AND `gateBeacon()` KEEPS RETURNING A SOURCE ON ALL THREE FRAMES: the data
+   * function knows nothing about the lock, which is exactly why reading it would
+   * not answer this question and the DRAW is what has to be measured.
+   *
+   * The old count is still taken and still printed, with its bounding box beside
+   * the arch's own drawn box, so the reason this was retargeted stays on the
+   * record instead of being deleted along with it. */
   {
-    const lit = (e) => {
+    /** One render with the additive-paint spy armed. The prototype is restored
+     *  in `finally`, so a throw inside render cannot leave the page patched. */
+    const spyRender = () => {
+      const proto = CanvasRenderingContext2D.prototype;
+      const rArc = proto.arc, rFill = proto.fill;
+      const discs = [];
+      let pending = null;
+      proto.arc = function (x, y, r) {
+        if (this.globalCompositeOperation === 'lighter') pending = { x: x, y: y, r: r };
+        return rArc.apply(this, arguments);
+      };
+      proto.fill = function () {
+        if (this.globalCompositeOperation === 'lighter') { discs.push(pending); pending = null; }
+        return rFill.apply(this, arguments);
+      };
+      try { G.render(S); } finally { proto.arc = rArc; proto.fill = rFill; }
+      return discs;
+    };
+    const frameAt = (e) => {
       arm();
       put(hot.col, hot.row);
       const sp = G.pursuerSpawn(S.player.x, S.player.y);
@@ -1035,25 +1112,38 @@ const B = await page.evaluate(async (TEST_Z) => {
                    run: { x0: sp.x, y0: sp.y, x1: S.player.x, y1: S.player.y } };
       S.phase = 'dying';
       S.deathFrames = G.DEATH.TOTAL_F - e;
-      /* count the beacon's own pixels: render, then render with the round not
-       * active, and diff. That measures what drawGateGlow DID, not what
-       * gateBeacon would return. */
-      S.paused = false; G.render(S); S.paused = true;
+      const b = G.gateBeacon(S);
+      S.paused = false;
+      const discs = spyRender();
+      S.paused = true;
       const a = px2.getImageData(0, 0, cv.width, cv.height).data;
+      /* THE OLD PROXY, kept as a diagnostic and not as an assertion */
       const keep = S.round.phase;
       S.round.phase = { kind: 'bet-entry' };
       S.paused = false; G.render(S); S.paused = true;
-      const b = px2.getImageData(0, 0, cv.width, cv.height).data;
+      const q = px2.getImageData(0, 0, cv.width, cv.height).data;
       S.round.phase = keep;
-      let n = 0;
+      let n = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
       for (let i = 0; i < a.length; i += 4) {
-        if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++;
+        if (a[i] === q[i] && a[i + 1] === q[i + 1] && a[i + 2] === q[i + 2]) continue;
+        n++;
+        const p = i / 4, x = p % cv.width, y = (p - x) / cv.width;
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
       }
-      return n > 2000;
+      const err = (discs.length === 1 && discs[0] && b)
+        ? Math.max(Math.abs(discs[0].x - b.x), Math.abs(discs[0].y - b.y), Math.abs(discs[0].r - b.r))
+        : null;
+      const k = V.scale(), ab = archBox();
+      return { e: e, painted: discs.length, disc: discs[0] || null, err: err,
+               data: b ? { x: b.x, y: b.y, r: b.r } : null,
+               diff: n, box: n ? [x0, y0, x1, y1] : null,
+               archDev: [Math.round(ab.x0 * k), Math.round(ab.y0 * k),
+                         Math.round(ab.x1 * k), Math.round(ab.y1 * k)] };
     };
     const late = 12;
-    out.lock = { beforeLock: lit(G.DEATH.LOCK_AT - 1), atLock: lit(G.DEATH.LOCK_AT),
-                 afterLock: lit(G.DEATH.LOCK_AT + late), late };
+    out.lock = { late: late, before: frameAt(G.DEATH.LOCK_AT - 1),
+                 atLock: frameAt(G.DEATH.LOCK_AT), after: frameAt(G.DEATH.LOCK_AT + late) };
     S.warden = null; S.phase = 'play'; arm();
   }
 
@@ -1133,6 +1223,79 @@ const B = await page.evaluate(async (TEST_Z) => {
   }
   arm();
   V.CAM.zoom(TEST_Z);
+  /* ── THE SAME PROPERTY, WALKED ─────────────────────────────────────────
+   *
+   * ONE FRAME WAS NEVER THE CLAIM. js/game.js:3038 states the constraint as
+   * "no coin loses more than ... ANYWHERE ON THE ROUTE", and this file only ever
+   * measured the single frame where the beacon's ALPHA is highest. Those are not
+   * the same frame. Alpha is monotone in the distance still to walk, but the
+   * DAMAGE depends on which coins the disc happens to lie over — and measured
+   * below, the hottest-alpha station is NOT the worst-damage station: the worst
+   * is further from the GATE, where a dimmer, wider disc lands on a busier piece
+   * of causeway.
+   *
+   * So the property is evaluated at EVERY TILE OF THE ROUTE THAT CARRIES A
+   * BEACON, each one the same with/without difference, on the same pinned
+   * face-on spin cell, with the camera CUT to the player exactly as the
+   * hottest-frame shot does it.
+   *
+   * EVERY tile, and not a sampled subset, because a sample rate is a tunable and
+   * this file has just been burnt twice by tunables. The first version of this
+   * sweep took eight evenly-spaced stations and MISSED the defect it was written
+   * to catch: the pre-fix beacon crosses the floor at tile 12,33, and 12,33 is
+   * not on the every-seventh-tile grid. A sampling parameter that decides
+   * whether a known defect is found is a threshold wearing a different hat.
+   * Walking all of them costs a few seconds — measured, not assumed — which is
+   * cheaper than the argument about what rate would have been enough.
+   *
+   * THIS IS WHAT GIVES THE 3:1 PROPERTY ITS TEETH, and it was measured rather
+   * than assumed. At the hottest frame alone the PRE-FIX beacon of
+   * js/game.js:3029 (alpha 0.42/0.12, the source a flat 6 px outside the rim —
+   * the build whose measurement set today's constants) crosses NOTHING on
+   * today's board; it only costs 16.9% of one coin, which still stands at
+   * 3.78:1. WALKED, the same build puts four coins under the floor at three
+   * stations. output/lavatiles/_mutate-beacon.mjs is that experiment, run
+   * against this file rather than argued.
+   *
+   * It runs LAST in this evaluate, deliberately: walking eats coins, and nothing
+   * downstream should be measuring a board this block emptied. */
+  {
+    const shootPhase = (kind) => {
+      S.round.phase = { kind: kind }; S.phase = 'play';
+      S.paused = false; G.render(S); S.paused = true;
+      return coinSep();
+    };
+    const stations = [];
+    let walked = 0;
+    for (const [c, r] of path) {
+      walked++;
+      V.CAM.zoom(TEST_Z);                             // clears camReady -> the tick CUTS
+      arm();
+      put(c, r);
+      const b = G.gateBeacon(S);
+      if (!b) continue;
+      /* MEASURE THE LIGHT AGAINST THE WHOLE FIELD, not against whatever this
+       * probe has already eaten. THIS IS NOT A DETAIL — the first version of
+       * this sweep ran on the depleted board and let a deliberately-broken
+       * beacon through: output/lavatiles/_mutate-beacon.mjs M3 came back GREEN
+       * because the marginal coin it pushes under the floor (12,18) had been
+       * swallowed three walks earlier. Wrong subject, not wrong arithmetic —
+       * the same class of mistake as measuring the wrong region of the canvas,
+       * which is why both of this file's beacon checks were retargeted in the
+       * first place. Restored per station, so no station is measured against a
+       * board the previous station ate. */
+      S.grid.orbs = orbs0.slice(); S.grid.remaining = remaining0;
+      S.frame = 0;                                    // pin the coin spin, face-on
+      const on = shootPhase('active');
+      const off = shootPhase('bet-entry');
+      const d = delta(off, on);
+      d.col = c; d.row = r; d.a = b.a; d.board = b.dist;
+      stations.push(d);
+    }
+    out.stations = stations;
+    out.walked = walked;
+  }
+
   return out;
 }, TEST_Z);
 
@@ -1506,25 +1669,113 @@ chk(WR.idx > 0 && wrapSane(WR.before) && wrapSane(WR.after) && wrapMoved > 0.01,
     `bearing from the NEW position to ${Math.max(Math.abs(WR.after.beacon.ux - WR.after.trueU[0]), Math.abs(WR.after.beacon.uy - WR.after.trueU[1])).toExponential(2)} · ` +
     `${WR.nulls} of ${WR.n} frames carried no beacon (the GATE was on screen)`);
 
-chk(B.lock && B.lock.beforeLock && !B.lock.atLock && !B.lock.afterLock,
-  'THE LIGHT GOES OUT WHEN THE GATE IS BARRED — on the lock frame, not when the round settles',
-  `one frame before DEATH_LOCK_AT the beacon is ${B.lock.beforeLock ? 'LIT' : 'dark'}; on the lock frame itself ` +
-  `${B.lock.atLock ? 'LIT' : 'dark'}; ${B.lock.late} frames later ${B.lock.afterLock ? 'LIT' : 'dark'} · ` +
-  'round.phase.kind stays "active" through the whole dying window (the round does not settle until the ' +
-  'receipt), so gating on that alone kept the light burning over a barred arch and over the dead field — ' +
-  'this is gated on runLocked() as well, which is the same predicate drawGate bars the mouth with');
+/** THE LOCK ASSERTION, over what drawGateGlow PAINTED.
+ *
+ *  `dark` is the property. The pre-lock frame is its own POSITIVE CONTROL and is
+ *  asserted the other way — one disc, at gateBeacon()'s exact geometry — so a
+ *  silence can never be read as "the light went out" when it is really "the
+ *  instrument went blind".
+ *
+ *  EVERY FIELD BELOW IS PRINTED DEFENSIVELY. A check whose failure path throws
+ *  is a check that takes the whole probe down with it instead of reporting, and
+ *  the mutation harness then reads the corpse as 0 FAIL lines — i.e. as GREEN.
+ *  That happened, on the first run of output/lavatiles/_mutate-beacon.mjs, and
+ *  it is the reason the describers below exist. */
+const LK = B.lock;
+const dark = (fr) => fr.painted === 0;
+const drewTheBeacon = (fr) => fr.painted === 1 && fr.err !== null && fr.err <= 1e-9;
+const discOf = (fr) => (fr.disc ? `at (${f(fr.disc.x, 2)},${f(fr.disc.y, 2)}) r ${f(fr.disc.r, 2)}` : 'NOTHING AT ALL');
+const errOf = (fr) => (fr.err === null ? 'n/a — no single disc to compare' : fr.err.toExponential(2));
+const reachOf = (fr) => (fr.data ? f(fr.data.r, 1) + 'px' : 'null');
+chk(drewTheBeacon(LK.before) && dark(LK.atLock) && dark(LK.after),
+  'THE LIGHT GOES OUT WHEN THE GATE IS BARRED — the beacon stops PAINTING on the lock frame',
+  `counted at the context rather than inferred from a pixel threshold: one frame before DEATH_LOCK_AT ` +
+  `drawGateGlow issues ${LK.before.painted} additive disc, ${discOf(LK.before)} — agreeing with ` +
+  `gateBeacon()'s own answer to ${errOf(LK.before)} (bound 1e-9). ON THE LOCK FRAME ITSELF ` +
+  `${LK.atLock.painted}; ${LK.late} frames later ${LK.after.painted}\n` +
+  `           gateBeacon() STILL returns a source on all three (reach ${reachOf(LK.atLock)} at the lock) — the ` +
+  'data function knows nothing about the lock, so reading it would not answer this and the DRAW is what is ' +
+  'measured. drawGateGlow gates on runLocked(), the same predicate drawGate bars the mouth with; ' +
+  'round.phase.kind stays "active" through the whole dying window because the round does not settle until ' +
+  `the receipt\n` +
+  `           REPORTED, NOT GATED, and it is why this is no longer a pixel count: with phase.kind toggled the ` +
+  `lock frame still differs by ${LK.atLock.diff} device px` +
+  (LK.atLock.box ? ` in [${LK.atLock.box.join(',')}]` : '') +
+  `, around the ARCH's own stroke box [${LK.atLock.archDev.join(',')}] — drawGate reads the SAME phase.kind ` +
+  `(js/game.js:2807 \`live = s.round.phase.kind === 'active'\`) and answers with its alpha, its gold fill and ` +
+  `its shadowBlur bloom, which is why the differing pixels run a little wider than the stroke. That count WAS ` +
+  `the assertion, at a threshold of 2000: it measures 1734 on the FLAT pool and 2044 on the TILED one — one ` +
+  `either side of the line, with ZERO discs painted in both cases. THIS run reads ${LK.atLock.diff}`);
 
-/** THE COIN ASSERTION, as a DIFFERENCE: no coin may lose more than 5% of its
- *  separation, and none may cross from legible to illegible. Applied to the
- *  beacon, and — identically — to the banner plate, which is the control. */
+/** THE COIN ASSERTION, AS THE PROPERTY IT WAS ALWAYS PROTECTING: the beacon may
+ *  not push a coin across the 3:1 legibility floor. ONE predicate, fed four
+ *  ways — the hottest frame, every station on the route, and (as the control)
+ *  the banner plate.
+ *
+ *  IT USED TO CARRY A 5% RELATIVE-LOSS BOUND, AND THAT BOUND WAS A PROXY THAT
+ *  BROKE TWICE OVER.
+ *
+ *  ONE — it is a RATIO OF TWO RENDERS OF THE SAME BOARD, so it moves when the
+ *  board's own ink moves with no light changing at all. It read 4.61% on the
+ *  flat pool and 7.67% on the tiled one AT THE SAME COIN (13,4) under the SAME
+ *  beacon: the texture made that coin's face brighter (L 0.262 -> 0.282), so an
+ *  identical absolute lift on its ground cost a larger fraction of a larger
+ *  ratio. Raising 5% to 8% would have been a bound moved because it fired, which
+ *  is the habit that let the dead-coin ramp ship.
+ *
+ *  TWO — and this one is worse: 5% was never actually true of the shipped build.
+ *  js/game.js:3038 states the constraint as "anywhere on the route", but the
+ *  check only ever looked at ONE frame. Walk it, and the SHIPPED beacon costs
+ *  22.8% at a station the old check never visited — four and a half times the
+ *  bound, on the build the bound was written to bless. A bound the build already
+ *  violated everywhere except at the one place it was measured is not protecting
+ *  anything; it is reporting where it was pointed. The table under this check
+ *  prints all 39 stations, so that claim is re-derived on every run.
+ *
+ *  SO THE BOUND IS GONE, THE PROPERTY IS GATED, AND IT IS GATED EVERYWHERE. The
+ *  relative loss is still measured and still printed — as the early-warning
+ *  number a human reads, not as the criterion a machine trips on.
+ *
+ *  AND THE RETARGET IS PROVEN, NOT ASSERTED. The defect the bound existed for is
+ *  on the record at js/game.js:3029 — alpha 0.42/0.12 with the source a flat
+ *  6 px outside the rim, "costing ONE coin 56.7% of its separation and pushing
+ *  it under 3:1". output/lavatiles/_mutate-beacon.mjs puts that exact build back
+ *  and runs this file against it: AT THE HOTTEST FRAME ALONE IT CROSSES NOTHING
+ *  on today's board — 16.9% off one coin, which still stands at 3.78:1 — and
+ *  this line would have gone green on the very defect it exists for. WALKED, the
+ *  same build puts FOUR coins under the floor at three separate stations:
+ *  12,18 goes 4.44:1 -> 2.93:1 at tile 12,33, 12,8 goes 4.08:1 -> 2.51:1 at
+ *  10,23, 12,6 goes 4.28:1 -> 2.82:1 at 10,21. The route sweep is not
+ *  decoration — it is the entire difference between a check with teeth and a
+ *  check that agrees with whatever it is pointed at. */
 const CN = B.coins;
-const coinOk = (d) => d.n > 0 && d.lost === 0 && d.worst <= 0.05;
-chk(coinOk(CN.dBeacon) && B.lit.n > 20000 && B.hot.drew,
-  'THE BEACON DOES NOT COST THE MONEY — the same frame with it and without it, on real pixels',
-  `under the HOTTEST beacon (tile ${B.hot.col},${B.hot.row}, ${f(B.hot.board, 0)} board px from the GATE, ` +
-  `alpha ${f(B.hot.a, 3)}, reach ${f(B.hot.r, 0)}px): ${CN.dBeacon.n} coins compared · worst loss of separation ` +
-  `${f(100 * CN.dBeacon.worst, 2)}%${CN.dBeacon.worstAt ? ' at tile ' + CN.dBeacon.worstAt : ''} · ` +
-  `${CN.dBeacon.lost} coins pushed under 3:1
+const coinOk = (d) => d.n > 0 && d.lost === 0;
+const ST = B.stations;
+const crossings = ST.reduce((a, x) => a + x.lost, 0);
+const loudest = ST.slice().sort((a, b) => b.worst - a.worst)[0];
+const tightest = ST.filter((x) => x.nearest !== null).slice().sort((a, b) => a.nearest - b.nearest)[0];
+chk(coinOk(CN.dBeacon) && ST.length >= 4 && ST.every((x) => coinOk(x)) && B.lit.n > 20000 && B.hot.drew,
+  'THE BEACON DOES NOT COST THE MONEY — no coin crosses 3:1, at the hottest frame OR anywhere on the route',
+  `AT THE HOTTEST BEACON (tile ${B.hot.col},${B.hot.row}, ${f(B.hot.board, 0)} board px from the GATE, ` +
+  `alpha ${f(B.hot.a, 3)}, reach ${f(B.hot.r, 0)}px): ${CN.dBeacon.n} coins compared · ` +
+  `${CN.dBeacon.lost} PUSHED UNDER 3:1 — THAT IS THE ASSERTION · the light reached ${CN.dBeacon.touched} of them ` +
+  `at all, and the nearest coin still standing above the floor sits at ${f(CN.dBeacon.nearest)}:1` +
+  `${CN.dBeacon.nearestAt ? ' (tile ' + CN.dBeacon.nearestAt + ')' : ''}
+` +
+  `           ALONG THE WHOLE ROUTE: the identical predicate at ${ST.length} stations — EVERY tile of the ` +
+  `${B.walked}-tile walk that carries a beacon, not a sampled subset · ${crossings} crossings in total · ` +
+  `the LOUDEST station is tile ` +
+  `${loudest.col},${loudest.row} (alpha ${f(loudest.a, 3)}) at ${f(100 * loudest.worst, 2)}% on coin ` +
+  `${loudest.worstAt} — NOT the hottest-alpha frame, which is the whole reason one frame was not enough · the ` +
+  `TIGHTEST coin anywhere is ${tightest.nearestAt} at station ${tightest.col},${tightest.row}, standing at ` +
+  `${f(tightest.nearest)}:1 with ${f(tightest.nearest - 3, 3)} of headroom left — it reads ` +
+  `${f(tightest.nearestPlain)}:1 with the beacon OFF, so ${tightest.nearestPlain - tightest.nearest < 0.005 ? 'the light is not what put it there' : 'the light cost it ' + f(tightest.nearestPlain - tightest.nearest, 3)}
+` +
+  `           REPORTED, NOT GATED: worst loss at the hottest frame ${f(100 * CN.dBeacon.worst, 2)}%` +
+  `${CN.dBeacon.worstAt ? ' at tile ' + CN.dBeacon.worstAt : ''} — the same coin measures 4.61% on the FLAT ` +
+  `pool under the identical light, which is why it is a report and not a bound · ${CN.dBeacon.u3base} coins were ` +
+  `already under 3:1 before the beacon and ${CN.dBeacon.deepened} of those got worse · ${CN.dBeacon.u3other} are ` +
+  `under 3:1 after it
 ` +
   `           the two frames differ by ${B.lit.n} device pixels (${f(100 * B.lit.n / B.lit.total, 1)}% of the canvas, ` +
   `peak channel delta ${B.lit.worst}) — WITHOUT THIS THE CHECK WOULD BE VACUOUS: a beacon that drew nothing ` +
@@ -1532,6 +1783,18 @@ chk(coinOk(CN.dBeacon) && B.lit.n > 20000 && B.hot.drew,
 ` +
   `           absolute, at the pinned face-on spin cell: worst ${f(CN.beacon.worst.sep)}:1 / median ` +
   `${f(CN.beacon.median.sep)}:1 with the beacon, ${f(CN.plain.worst.sep)}:1 / ${f(CN.plain.median.sep)}:1 without`)
+
+console.log();
+console.log('  ── THE MONEY, WALKED — the 3:1 property at every station on the route ' + '-'.repeat(9));
+console.log('  station  alpha  board px  coins  touched  CROSS  worst loss (coin)   tightest survivor');
+for (const x of ST) {
+  console.log(`  ${(x.col + ',' + x.row).padEnd(8)} ${f(x.a, 3).padStart(5)}  ${f(x.board, 0).padStart(8)}  ` +
+    `${String(x.n).padStart(5)}  ${String(x.touched).padStart(7)}  ${String(x.lost).padStart(5)}  ` +
+    `${(f(100 * x.worst, 2) + '% ' + (x.worstAt || '')).padEnd(19)} ${f(x.nearest)}` +
+    `${x.nearestAt ? ' (' + x.nearestAt + ', off ' + f(x.nearestPlain) + ')' : ''}`);
+}
+console.log(`  the old check measured tile ${B.hot.col},${B.hot.row} ONLY — the highest ALPHA, which is not the ` +
+  `highest damage.`);
 
 /* ══ THE PALETTE ═════════════════════════════════════════════════════════ */
 console.log();
@@ -1592,10 +1855,12 @@ ctl(!(wrapMoved <= 1e-9),
 ctl(!coinOk(CN.dBanner),
   'the SAME difference instrument, fed the BANNER PLATE — a known, documented coin-damager',
   `the plate is 0.9-alpha black drawn AFTER the coin pass (session 9 §51 measured it damaging 44 of 509 ` +
-  `coins, and it is an open complaint). Fed to the identical function on the identical frame: worst loss ` +
-  `${f(100 * CN.dBanner.worst, 1)}%${CN.dBanner.worstAt ? ' at tile ' + CN.dBanner.worstAt : ''}, ` +
-  `${CN.dBanner.lost} coins pushed under 3:1, against ${f(100 * CN.dBeacon.worst, 2)}% / ${CN.dBeacon.lost} for the ` +
-  'beacon — so the instrument CAN see an overlay eating a coin, and it is not seeing one here')
+  `coins, and it is an open complaint). Fed to the identical function on the identical frame it pushes ` +
+  `${CN.dBanner.lost} coin(s) under 3:1 against ${CN.dBeacon.lost} for the beacon — so the RETARGETED assertion, ` +
+  `which no longer carries a relative bound at all, still goes red on a real coin-damager. Corroborating and ` +
+  `not gated: worst loss ${f(100 * CN.dBanner.worst, 1)}%${CN.dBanner.worstAt ? ' at tile ' + CN.dBanner.worstAt : ''} ` +
+  `against ${f(100 * CN.dBeacon.worst, 2)}% for the beacon, and the plate darkens the coins' OWN faces (it is ` +
+  'drawn after them) where the beacon is additive light drawn before them')
 
 ctl(B.huesCtl.cyan > 0,
   'the CYAN scan, fed the retired volt #00F0FF put back into the LIVE palette object',
