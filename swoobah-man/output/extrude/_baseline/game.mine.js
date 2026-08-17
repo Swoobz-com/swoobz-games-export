@@ -1,0 +1,5345 @@
+/* Swoobah Man — GAME LOOP + RENDERER (spec §6.3, §7).
+ *
+ * PLAIN ARCADE BUILD. No money, no ladder, no cash-out, no server. This is the
+ * §11 step-4 deliverable: "playable with a debug HUD, no money."
+ *
+ * Logic runs on a FIXED TIMESTEP at 60.60606 Hz (the arcade rate) via an
+ * accumulator; rendering is decoupled and runs on rAF. Logical resolution is
+ * 224×288, integer-scaled to the viewport. Collision is TILE-BASED — same tile
+ * = contact, no pixel hitboxes.
+ */
+(function (root) {
+  'use strict';
+
+  var M = root.SwoobahMaze, T = root.SwoobahTables, E = root.SwoobahEntities;
+  var SM = root.SwoobahMath, Round = root.SwoobahRound;
+  /* Headless fallback: the node gate loads the engine with no DOM, so the
+   * chassis is absent. The engine must never depend on it existing. */
+  var NOOP = function () {};
+  var UI = root.SwoobahUI || {
+    init: NOOP, render: NOOP, flyMote: NOOP, cancelMotes: NOOP, onCta: NOOP,
+    setScore: NOOP,
+    /* The death sequence's three chassis beats: HOLD the instrument through the
+     * reveal, LOCK it on the frame the pursuer spawns, RELEASE the receipt when
+     * he comes to rest. No-ops headlessly, like everything else here. */
+    holdRun: NOOP, lockRun: NOOP, releaseRun: NOOP,
+  };
+  var TILE = 8, COLS = M.W, ROWS = M.H;
+
+  /* ── THE LOGICAL BOARD ────────────────────────────────────────────────────
+   * The tile grid is UNTOUCHED: every draw call is still `col * TILE`, every
+   * entity position is still in the same logical pixels, and collision has not
+   * moved by so much as a sub-pixel. What changed is what a logical pixel
+   * BECOMES on screen.
+   *
+   * It used to become an integer number of device pixels, because the board was
+   * a real 224x288 backbuffer blitted at `floor(min(w,h))` with smoothing off.
+   * That reproduced 1980 hardware limits, and the board is no longer trying to:
+   * it is a vector slab (see PREMIUM 2D below), so the integer-scale quantiser
+   * has nothing left to protect and costs both phones real width — at scale 5
+   * a 412px Pixel and a 393px iPhone were forced to the SAME 373px canvas.
+   *
+   * Two rows of in-canvas HUD (SCORE / LAYER) and two of dead bezel came off
+   * with it: the arcade score now lives in exactly one typographic register, in
+   * the chassis, with `NO CASH VALUE` directly under it where it always was.
+   * That is 5 rows = 40px of the old 288 handed back to the maze.
+   *
+   * PAD is the slab's own margin inside the canvas, over a TRANSPARENT canvas,
+   * so the board's rounded outer corners and the thickness lip under its bottom
+   * row sit on the bezel rather than inside a black box drawn over it.
+   *
+   * It is ONE logical pixel, and that number was measured rather than chosen.
+   * At PAD 4 the margin ate 3.4% of the canvas width, which on a 393px iPhone
+   * made the MAZE 364 CSS px — narrower than the 373 it had before this change,
+   * even though the canvas itself got wider. Every pixel of margin is taken off
+   * the game on the one device with none to spare. So the slab's drop shadow
+   * onto the bezel moved OUT of the canvas and onto the element, as a CSS
+   * box-shadow with a JS-driven border-radius that tracks the same logical
+   * corner (see `resize()`): same shadow, same silhouette, zero margin cost. */
+  var BOARD_W = COLS * TILE;                  // 224
+  /* THE BOARD'S OWN HEIGHT, IN LOGICAL PX — and deliberately NOT the camera's
+   * `BOARD_H` below, which is the DEPTH that height projects to (124, not 248).
+   *
+   * Everything the engine decides is decided in this space: entities carry x/y
+   * in board px, collision is a tile index, and the Warden's spawn ray is a
+   * distance across the board an entity can stand on. Only the RENDER is
+   * projected. The two numbers were briefly the same thing and are not any
+   * more, so the one place that reasons about the board rather than about the
+   * screen (`pursuerSpawn`) reads this. */
+  var BOARD_PX_H = ROWS * TILE;               // 248
+
+  /* ── THE CAMERA ────────────────────────────────────────────────────────────
+   * `input/prompt pov.xlsx` — Tim's camera lock, verbatim:
+   *
+   *   high-angle front-on ONE-POINT perspective. Camera sits south of the board,
+   *   above it, looking north and down (~60 degrees). Show wall tops and the
+   *   near/south wall faces. Hide the left/right faces. Near walls larger, far
+   *   walls smaller. Left and right bars converge toward the top center. Not
+   *   orthographic top-down. Not isometric. Not corner 3/4. Not eye-level.
+   *
+   * Every constant below is MEASURED off `input/template how dimenson work.png`
+   * by `_qa-povtemplate.mjs`, not read off the prose. Where the drawing and the
+   * prose disagree, the drawing wins — it is the thing he actually made.
+   *
+   *   POV_KX 1.3125  the near row is 1.3125x the width of the far row. Vanishing
+   *                  point measured 1.1px off the centreline of a 2657px frame,
+   *                  so "front-on" is exact and there is NO yaw. That is what
+   *                  keeps the d-pad and the swipe axis test alive.
+   *   POV_KY 1.500   near row HEIGHT over far row height. NOT KX^2 (1.723): a
+   *                  pinhole forces that, and this is not a pinhole — see below.
+   *                  Measured off the wall footprint bands, 20px far -> 30px near.
+   *   POV_SQUASH .50 the ground foreshortening, cos(60deg). Two independent
+   *                  things agree on it: the lock says ~60 degrees, and the
+   *                  template's floor quad is 2608 wide by 1397 deep, which for
+   *                  a square-ish maze is a squash of 0.484.
+   *   POV_WALL  4    the extrusion, in LOGICAL PX, CONSTANT with depth. Written
+   *                  as POV_WALL_TILES x TILE, because it is a HEIGHT IN TILES
+   *                  and the px number stops meaning the same thing the moment
+   *                  TILE moves. It was a bare 14 (1.75 tiles) — the value
+   *                  measured off the template — and that is the value that hid
+   *                  59.6% of the playfield and EVERY east-west corridor on the
+   *                  real board (`output/ruin/POV-GAME.png`). A wall hides
+   *                  `wallTiles / POV_SQUASH` rows of ground behind it: 3.9 rows
+   *                  at 1.75, and a Pac-Man corridor is ONE row. 0.50 tile hides
+   *                  1.0 row, which is the most a 1-wide lattice can afford
+   *                  before a corridor is gone rather than shortened.
+   *
+   *                  THIS IS THE FLOOR'S CONSTRAINT, NOT THE DOTS'. Height is
+   *                  no longer what keeps a dot on screen — dots and cast draw
+   *                  AFTER all stone and are never occluded (see NEVER-OCCLUDE
+   *                  in the painter's note below). Tim's template measures 1.15
+   *                  tiles and that stays the art target; raising it back is a
+   *                  one-constant change whose only cost is FLOOR visibility,
+   *                  measured by `_qa-pacshot.mjs`: 91.6% at 0.15, 80.4% at
+   *                  0.35, 68.6% at 0.75, 62.7% at 1.15.
+   *
+   * THE EXTRUSION IS CONSTANT AND THAT IS THE WHOLE POINT. In the template the
+   * wall face measures 105px at the far edge and 106px at the near edge — x1.010
+   * — while the ground moves x1.31. A true pinhole would shrink the far walls
+   * toward nothing; his drawing does not, and a faithful pinhole would therefore
+   * NOT look like the thing he handed us. It is also the friendlier choice: the
+   * back of the board stays readable. Do not "fix" this into a real camera.
+   *
+   * Depth coordinate `u` runs 0 (far/north) to ROWS (near/south), and is a float
+   * so an entity between rows projects correctly.
+   *
+   *   s(u)      = 1 / (1 + (KX-1)(1 - u/ROWS))        width magnification
+   *   povX(c,u) = centre + (c - COLS/2) * TILE * s(u)
+   *   povY(u)   = BOARD_H * (u + ky*u^2/(2*ROWS)) / (ROWS*(1 + ky/2))
+   *
+   * povY integrates a row height that is linear in depth, which is the simplest
+   * curve hitting both measured endpoints exactly. NEAR IS PINNED: s(ROWS) = 1,
+   * so the near row is exactly TILE wide and NO tile ever grows. That is not a
+   * preference — the near row is the widest, so it binds the view, and pinning
+   * the far edge instead needs 294px of a 226px view. */
+  /* CAMERA 2 (OBLIQUE) — Tim's call, 16 Aug, off output/povlab/POV-LAB.png.
+   * Oblique is NOT a new renderer: it is this projection with POV_KX = 1, which
+   * makes povS(u) === 1 at every depth, so no tile ever converges and the wall
+   * set can bake ONCE. POV_KY = 1 likewise makes povY linear in the row index.
+   * POV_SQUASH is now the TILT knob: 1.00 is dead overhead, 0.86 is the "a bit
+   * more on top, maybe a little bit tilted" he picked. */
+  /* ── PERSPECTIVE RESTORED, 17 Aug — Tim's call, off his own template ───────
+   * POV_KX goes back to the measured 1.3125 and POV_WALL_TILES to 1.15. POV_KY
+   * and POV_SQUASH are UNCHANGED: this is camera 2 with its convergence put
+   * back, not a third camera. */
+  var POV_KX     = 1.3125;
+  var POV_KY     = 1.000;
+  var POV_SQUASH = 0.86;
+  /* ── WHERE THE CAST'S SCALE IS NORMALISED, AND WHY IT IS NOT THE BOARD'S ────
+   *
+   * `s(u) = 1 / (1 + (KX-1)(1 - u/ROWS))` pins s(ROWS) = 1: the NEAR row is
+   * exactly one tile wide and every other row can only be SMALLER. Under camera
+   * 2 (KX = 1) that was vacuous — s was 1 everywhere — and restoring KX made it
+   * expensive in the one place it is not about the board at all: THE CAST.
+   * `standOn` scales the sprite by `povS(row + 0.5)` and `castSnapH` quantises
+   * the result to a whole multiple of the 24 px atlas cell. Pinning the far end
+   * of the range at 1.0 put the whole middle of the board just under a snap
+   * boundary, so the figure dropped a WHOLE RUNG — 30.0 -> 24.0 CSS px on a
+   * 393 px iPhone. That is not 24% of gradual convergence; it is one integer.
+   *
+   * THE FIX IS ONE MULTIPLY, AND IT IS ON THE CAST, NOT ON povS.
+   *
+   * Dividing povS itself by s(ANCHOR) also works and was tried first. It is a
+   * pure scalar, so it leaves the convergence at exactly 1/KX — but it scales
+   * the BOARD too, and the board is the one thing that must not move:
+   *
+   *   the near row goes 200 -> 231.25 base px against a 202 px VIEW_W, so at
+   *   CAM_Z 1 (the OFF switch and the regression control) the board's near
+   *   corners are CLIPPED. Measured: validate.mjs's death-sequence check goes
+   *   red with the spawn point projecting to x = 204.0 of 202.
+   *
+   *   and it costs field of view — the near column goes 12.96 -> 14.99 logical
+   *   px, so the view holds 13.48 columns instead of 15.58. 13.5% of the
+   *   horizontal board, given up to make a sprite bigger.
+   *
+   * Neither is necessary. A cast sprite is already 13 logical px on an 8 px
+   * tile — 1.63 tiles tall — so "one cast cell per tile" was never a claim this
+   * renderer made, and the number that relates the two is free. POV_S_CAST is
+   * that number, and it is DERIVED rather than tuned: it is exactly the
+   * reciprocal of s at the anchor row, so the cast is drawn at 1.0 there and the
+   * whole ±15.6% swing across the board is bit-identical to what the povS
+   * version produced. Same rung table, same swing, no board movement, no FOV.
+   *
+   * ROWS/2 and not a tuned anchor. It is the middle of the world, and it is
+   * within 0.4% of the value that centres the cast's snap rung inside the
+   * board's scale range (24.376 — solved, not guessed).
+   *
+   * THE SWING IS A FEATURE AND TIM TOOK IT, 17 Aug: "keep it, don't compensate.
+   * Nearer being bigger is also just correct." What it is NOT is smooth — the
+   * snap quantises it into rungs, so the cast steps rather than drifts. Where
+   * the steps fall is measured per device by `output/extrude/shot.mjs` and
+   * printed; it is not a number this comment is allowed to assert. */
+  var POV_S_ANCHOR = ROWS / 2;
+  /* Written out rather than calling povS0, because povS0 is defined below and a
+   * hoisted call here would read POV_KX before this line has run. */
+  var POV_S_CAST = 1 + (POV_KX - 1) * (1 - POV_S_ANCHOR / ROWS);
+  /* 1.15 TILES — Tim's call, 14 Aug, off the four-height ladder in
+   * output/preview/. It is the value his own camera template measures: the wall
+   * face over the row height is 2.3, and at the 0.50 squash that is 1.15 tiles.
+   *
+   * It was 0.50 while legibility still depended on it. It does not any more —
+   * the never-occlude rule (render()'s three passes) x-rays every coin that
+   * stands behind stone, so no wall height can hide the money. That made this a
+   * FREE choice, and it is now spent on the art rather than on the gate.
+   *
+   * It is also the proportion the STENCIL is authored at (output/marble/
+   * stencil.mjs), so the generated masonry courses land undistorted: pick a
+   * different height later and the side-face art is drawn for the wrong ratio. */
+  /* 0.25 TILES under camera 2. Measured, not taste: at 0.25 a character one row
+   * behind stone loses ~16% of its height, at 0.45 ~29%, at 0.65 ~42%
+   * (output/povlab/POV-LAB-2.png). Low walls are how the never-occlude rule
+   * survives a tilted camera, and they are also the overhead read Tim asked for. */
+  /* 0.10 under the lava art: a pool is FLUSH with the causeway, not a block
+   * standing on it, so the only extrusion left is the causeway's own lip. */
+  var POV_WALL_TILES = 1.15;
+  var POV_WALL   = POV_WALL_TILES * TILE;   // 4 logical px at TILE 8
+
+  var BOARD_H = Math.round(ROWS * TILE * POV_SQUASH);   // the PROJECTED depth
+
+  /* PAD is the slab's own margin (see the long note above). The camera adds an
+   * asymmetric top margin: walls stand POV_WALL above the projected far edge, so
+   * without it the entire back row of stone is clipped off the canvas. */
+  var PAD = 1;
+  var PAD_TOP = PAD + POV_WALL;
+  var VIEW_W = BOARD_W + PAD * 2;             // 226
+  var VIEW_H = BOARD_H + PAD + PAD_TOP;
+  var MAZE_X = PAD, MAZE_Y = PAD_TOP;
+
+  var POV_CX = MAZE_X + BOARD_W / 2;
+  var POV_KYD = POV_KY - 1;
+  var POV_YDEN = ROWS * (1 + POV_KYD / 2);
+
+  /* ── THE FOLLOW CAMERA ─────────────────────────────────────────────────────
+   *
+   * WHY IT EXISTS. The board is 25 x 50 and the panel is ~380 CSS px, so a
+   * column gets ~15 CSS px and a 24 px atlas cell is drawn into 13 LOGICAL px —
+   * about 24 CSS px on a phone, a figure the size of a fingernail with no room
+   * for a face. SHOWING FEWER COLUMNS IS THE ONLY LEVER that makes the cast
+   * bigger: a bigger sprite would just draw over its neighbours, and more art
+   * cannot buy screen space it is not given. See the Z LADDER below for the
+   * measured numbers.
+   *
+   * WHAT IT IS. ONE screen-space similarity applied INSIDE the projection:
+   *
+   *     screen = (base - cam) * CAM_Z + (VIEW_W/2, VIEW_H/2)
+   *
+   * so every caller still speaks `col * TILE`, and povS / povX / povY / povCell
+   * / povPoint keep their names, arity and return shape — validate.mjs and the
+   * ~80 `_qa-*` probes bind to those signatures and none of them had to change.
+   *
+   * IT IS DELIBERATELY NOT `ctx.scale()`. A transform wrapper would also scale
+   * the banner plate, the debug HUD and shadowBlur (the one 2D-API number that
+   * does not go through the transform, see drawGate), and would then have to be
+   * undone in five places. Folding it into the projection means only things that
+   * are ON THE BOARD move, which is the actual requirement.
+   *
+   * CAM_Z === 1 IS THE OFF SWITCH AND THE REGRESSION CONTROL. At 1 the mapping
+   * is SKIPPED — not computed and found to be an identity, skipped — so the
+   * output is byte-for-byte the build that had no camera in it. `(x - c) * 1 + c`
+   * is NOT guaranteed to return x in IEEE 754, so "it multiplies by one" would
+   * have been a hope rather than a control; the branch makes it a fact.
+   *
+   * ── THE Z LADDER — the knob, and what each value buys ──────────────────────
+   *
+   * MEASURED by `_qa-followcam.mjs` on the real page at a 393 x 852 iPhone 14
+   * Pro viewport, DPR 3, board panel 377 CSS px, 5.599 device px per logical px.
+   * The cast cell is read off the renderer's OWN drawImage call with the live
+   * transform, not worked out from 13 x dscale x Z:
+   *
+   *     Z     cols   rows   column      cast cell         the FIGURE   GATE off
+   *                         CSS px      dev px / CSS px    CSS px      the route
+   *    1.00   25.0   50.0    14.9        73  /  24.3        18.2        0.0%  <- was
+   *    1.25   20.2   40.2    18.7        91  /  30.3        22.7       61.8%
+   *    1.62   15.6   31.0    24.2       118  /  39.3        29.5       71.3%  <- ships
+   *    1.92   13.2   26.1    28.7       140  /  46.6        34.9       76.7%
+   *
+   * THIS CAMERA DOES NOT FIX CRISPNESS, AND THE RECORD SAID IT WOULD. HANDOFF's
+   * ranked item 2 says "a 24px sprite draws at ~13px and the pixel art turns to
+   * mush — nothing else fixes it". That is wrong twice. `13` is the LOGICAL
+   * argument to `castBlit` and stopped being a screen size the day the 224x288
+   * backbuffer came out (see THE LOGICAL BOARD above): measured off the real
+   * drawImage, one atlas pixel already had 3.03 DEVICE pixels at CAM_Z 1.
+   * Nothing was downsampled. And zoom RAISES the upscale factor, so if lumpy
+   * upscaling were the problem this camera would make it worse. The actual
+   * resampling defect is a non-integer scale, and its fix is THE INTEGER SNAP
+   * (see castBlit), which shares nothing with this constant.
+   *
+   * WHAT THIS CAMERA IS FOR IS THE LAST COLUMN OF THE TABLE. The figure inside
+   * the 24px cell occupies only 14 x 18 of it, so at CAM_Z 1 the character
+   * stands 18.2 CSS px — the height of a lowercase letter in body text —
+   * against the "~39px" HANDOFF lesson 2 sets as the size to judge art at. The
+   * whole cast is built on head and ear SHAPE (the crew shares one uniform, so
+   * shape and value are the only identity carriers), and shape needs size. That
+   * is a real problem and showing less board is the only lever on it.
+   *
+   * IT SHIPS AT 1.62 — TIM'S CALL, 17 Aug, made against the measured cost above
+   * and against the two prices below, both of which he was shown first.
+   *
+   * WHY 1.62 AND NOT A GENTLER RUNG. It is the smallest Z at which a column is
+   * at least one atlas cell wide (377/24 = 15.71 columns). 1.60 misses by a hair
+   * — 15.78 columns, 23.89 CSS px — which is the kind of thing only a
+   * measurement finds. And the last column is a CLIFF, not a gradient: the
+   * moment the view stops showing the whole board AT ALL the GATE is gone for
+   * most of the run (0% -> 61.8% on the very first rung, and only 61.8% ->
+   * 76.7% over the whole rest of the ladder), so a gentle Z does not protect it.
+   * The off-screen-GATE problem is created by HAVING a follow camera, not by how
+   * far it is zoomed, and choosing 1.25 to protect the GATE would buy 9.5 points
+   * of it while costing the cast a third of its size.
+   *
+   * THE TWO PRICES, AND WHAT NOW PAYS THEM — neither is left as a report.
+   *
+   *   THE GATE is off screen for 71.3% of the 58-tile spawn->GATE route. Cash-out
+   *   is a PLACE, so a player walking toward something he cannot see is not a
+   *   trade-off, it is a broken instruction. `drawGateGlow` below is the answer:
+   *   the GATE's own light, banked against the inside of the view at the true
+   *   bearing, reaching further in as you close. It is a LIGHT, not a HUD.
+   *
+   *   THE WARDEN'S BOLT spawns off canvas from 93.7% of the 526 open tiles, so
+   *   the beat "it visibly came from the far edge" was dying in the first frames.
+   *   `boltEntry` below fixes it AS PRESENTATION ONLY: the drawn bolt enters at
+   *   the edge of the VIEW along the true ray from the real spawn. `pursuerSpawn`
+   *   and `PURSUER_REACH` are not touched by one byte — they are RG-C5-sensitive
+   *   (camera position is a session value and may never reach the spawn), and at
+   *   CAM_Z 1 the drawn entry IS the projected spawn, to 0 ulp.
+   *
+   * THE PICTURES DECIDE, NOT THIS COMMENT. `output/camera-on/*.png` are the
+   * board, the indicator at three distances and the bolt mid-flight, all at the
+   * size a phone hands the eye. CAM_Z 1 is still the off switch and still the
+   * regression control, and `_qa-followcam.mjs` proves it is still exact. */
+  var CAM_Z = 1.62;
+  /* Cheap and read on every projected point: hoisted so the hot path is one
+   * boolean test rather than a float compare. Set by setZoom() below — the
+   * literal here is only what it is before that call runs. */
+  var CAM_ON = false;
+
+  /* THE DEADZONE, in TILES. Nothing moves the camera until the player leaves a
+   * box this big around it — which is what stops a corridor jiggle from turning
+   * into a world that shivers. 1.5 tiles is 12 base px, and the player's own
+   * step is 1.25 base px, so ten frames of walking are absorbed before the
+   * camera admits anything happened. */
+  var CAM_DEAD_TILES = 1.5;
+  /* THE LAG, in LOGIC FRAMES, as a FIRST-ORDER filter: cam += (want - cam) * a,
+   * a = 1 - e^(-1/tau).
+   *
+   * A first-order lag is the zero-overshoot limit and that is why it is here
+   * rather than a spring. A critically-damped spring has no overshoot for a STEP
+   * — but the input here is not a step, it is a RAMP that stops (a player walks
+   * a corridor at 9.47 tiles/s and hits a wall), and a second-order system
+   * carries velocity through that stop and sails past. This one cannot: `cam`
+   * only ever moves a fraction of the remaining gap, so it approaches from one
+   * side and never crosses. That is the whole anti-wobble argument, and
+   * `_qa-followcam.mjs` measures it at the real speed rather than trusting it —
+   * HANDOFF lesson 3, the walk cycle that was cute at 2.2 tiles/s and 37.9 bobs
+   * per second at 9.47.
+   *
+   * THE COST IS LAG, AND IT IS BOUNDED AND STATED: against a target moving at v
+   * base px per frame the steady-state error settles at v/a — 1.25 / 0.1535 =
+   * 8.1 base px = 1.02 tiles. Total offset from centre at full speed is
+   * therefore deadzone + lag = 2.52 tiles, and the player sits that far AHEAD of
+   * centre in the direction of travel. That is the wrong way round for a chase
+   * (you would rather see where you are going), and LOOK-AHEAD IS A DELIBERATE
+   * NON-GOAL here: a lead term is a second mode with its own sign, and a sign
+   * that flips on every direction change is exactly the oscillation this whole
+   * block is written to avoid. If Tim wants it, it is a separate change with its
+   * own measurement. */
+  var CAM_TAU_F = 6;
+  var CAM_A = 1 - Math.exp(-1 / CAM_TAU_F);
+  /* Below this the camera is AT its target, exactly. An exponential approach
+   * never arrives, and "never arrives" means a SETTLED BOARD GOES ON CHANGING
+   * for ever by sub-device-pixel amounts. PROTECT #6 (nothing chews at rest) is
+   * not satisfied by "small", only by "identical", so the tail is snapped off.
+   * 0.01 base px is 1/500th of a device pixel at the phone scale. */
+  var CAM_SNAP_PX = 0.01;
+  /* ── THE TUNNEL WRAP IS A TELEPORT, AND THE CAMERA CUTS ────────────────────
+   *
+   * `entities.js:155` wraps the player from x < 0 to x + PIX_W on the two
+   * TUNNEL_ROWS. To a follow camera that is a target that jumped 200 base px in
+   * one frame, and a smooth filter answers it by sliding the view across the
+   * ENTIRE board — several seconds during which the player is off screen on the
+   * other side, and the fastest the camera ever moves is on the one frame it
+   * should not move at all. So it CUTS: one frame, no interpolation, exactly
+   * what the player did.
+   *
+   * The test is not "did entities.js wrap" — it is how far THE TARGET ITSELF
+   * moved since last frame, so it also covers the respawn, the layer clear and
+   * the first frame of a round, all of which are teleports too and all of which
+   * want the same answer.
+   *
+   * IT IS THE TARGET'S OWN STEP AND NOT THE CAMERA-TO-TARGET DISTANCE, and that
+   * distinction is not academic — it was a bug, and `_qa-followcam.mjs` caught
+   * it. The camera is deliberately allowed to sit a long way from the player:
+   * the CLAMP holds it inside the board while he walks into the bottom row, and
+   * there the gap reaches 86 base px with nothing teleporting at all. Keyed on
+   * that gap, the cut fired spuriously in open play — the measured symptom was
+   * a 12.33 base px camera jolt on a frame the player moved 2 px, at (84, 374).
+   * A teleport is a property of the thing being followed, not of how far behind
+   * the camera happens to be, so that is what is measured.
+   *
+   * 4 TILES. The largest step the player can take in one logic frame is 2 board
+   * px per axis (pxPerFrame 1.25 accumulates to a 1-or-2 px step, and cornering
+   * spends it on two axes rather than doubling either) — so the threshold has
+   * 16x of margin and cannot be reached by walking, while a tunnel wrap is 199
+   * board px and clears it by 6x. `_qa-followcam.mjs` proves both halves: the
+   * cut lands on exactly ONE frame of a real wrap, and a camera without it goes
+   * red on the same trace. */
+  var CAM_CUT_TILES = 4;
+  var CAM_CUT_X = CAM_CUT_TILES * TILE;
+  var CAM_CUT_Y = CAM_CUT_TILES * (BOARD_H / ROWS);
+
+  /* THE CAMERA, in BASE screen space: the point the view is centred on. It is
+   * NOT a board position — it is where the un-zoomed projection put the thing we
+   * are following, which is what lets the mapping be a plain similarity. */
+  var camX = VIEW_W / 2, camY = VIEW_H / 2, camReady = false;
+  /* Last frame's TARGET, so the teleport test can be about the target's own step
+   * rather than about how far the camera is trailing. See CAM_CUT_TILES. */
+  var camTX = 0, camTY = 0;
+  /* Half the visible base-space extent, i.e. how much board the view holds.
+   * Recomputed by setZoom, never by hand. */
+  var CAM_HX = VIEW_W / 2, CAM_HY = VIEW_H / 2;
+  /* The screen extrusion of a wall, THROUGH the camera. POV_WALL itself must
+   * stay unzoomed: it is baked into PAD_TOP and therefore into VIEW_H, and the
+   * canvas may not change size when the zoom does. */
+  var POV_WALL_Z = POV_WALL;
+
+  /** Width magnification at depth u, BEFORE the camera. s(ROWS) === 1 — the
+   *  near row is pinned, so the board is exactly BOARD_W wide at its widest and
+   *  fits VIEW_W. See POV_S_ANCHOR for where the CAST's scale is normalised, and
+   *  why that is a different question from where the BOARD's is. */
+  function povS0(u) { return 1 / (1 + (POV_KX - 1) * (1 - u / ROWS)); }
+  /** Screen x of the LEFT edge of column `col` at depth u, before the camera. */
+  function povX0(col, u) { return POV_CX + (col - COLS / 2) * TILE * povS0(u); }
+  /** Screen y of the far edge of row u, before the camera. */
+  function povY0(u) { return MAZE_Y + BOARD_H * (u + POV_KYD * u * u / (2 * ROWS)) / POV_YDEN; }
+
+  /** Width magnification at depth u. */
+  function povS(u) { return CAM_ON ? povS0(u) * CAM_Z : povS0(u); }
+  /** Screen x of the LEFT edge of column `col`, at depth u. */
+  function povX(col, u) {
+    return CAM_ON ? (povX0(col, u) - camX) * CAM_Z + VIEW_W / 2 : povX0(col, u);
+  }
+  /** Screen y of the far edge of row u. */
+  function povY(u) {
+    return CAM_ON ? (povY0(u) - camY) * CAM_Z + VIEW_H / 2 : povY0(u);
+  }
+  /** Width of one tile, in logical px, at depth u. */
+  function povTileW(u) { return TILE * povS(u); }
+  /** Centre of tile (col,row) — the point coins, hunters and the mark hang on.
+   *  povY is quadratic, so the centre is povY(row + 0.5) — the projection of the
+   *  tile's mid-depth — NOT the average of its two edges. Those differ, and the
+   *  averaged form drifts the coins off the corridor centreline. */
+  function povCX(col, row) { return povX(col + 0.5, row + 0.5); }
+  function povCY(row) { return povY(row + 0.5); }
+
+  /** Trace one board cell as the TRAPEZOID it now is, lifted by `dy`.
+   *  `bleed` closes the hairline seam between neighbouring trapezoids. */
+  function povCell(x, col, row, dy, bleed) {
+    var b = bleed || 0, yT = povY(row) + (dy || 0), yB = povY(row + 1) + (dy || 0);
+    x.moveTo(povX(col, row) - b, yT);
+    x.lineTo(povX(col + 1, row) + b, yT);
+    x.lineTo(povX(col + 1, row + 1) + b, yB + b);
+    x.lineTo(povX(col, row + 1) - b, yB + b);
+    x.closePath();
+  }
+
+  /** Convert a free logical-px board position (entities carry x/y in board px,
+   *  not tiles) into screen space. This is the ONE place that conversion lives;
+   *  before the camera there were 21 inline copies of `MAZE_X + col * TILE`. */
+  function povPoint(bx, by) {
+    var u = by / TILE;
+    return { x: povX(bx / TILE, u), y: povY(u), s: povS(u) };
+  }
+
+  /* ── THE CAMERA'S OWN MACHINERY ────────────────────────────────────────────
+   *
+   * All of it is in BASE screen px (the projection before the zoom), because
+   * that is the one space where the deadzone, the clamp and the cut threshold
+   * are all the same kind of number and none of them changes when Z does.
+   *
+   * The deadzone is stated in TILES and converted THROUGH THE PROJECTION rather
+   * than by multiplying by TILE, so it stays 1.5 tiles if POV_SQUASH or POV_KY
+   * ever move again: a tile is `povX0(1) - povX0(0)` wide and a row is the
+   * board's depth over its row count deep. Under camera 2 (KX = KY = 1) those
+   * are 8.00 and 6.88 base px, so the deadzone is a 24 x 20.6 px box — WIDER
+   * than it is tall, in the same ratio the ground itself is squashed. */
+  var CAM_DZ_X = CAM_DEAD_TILES * (povX0(1, ROWS) - povX0(0, ROWS));
+  var CAM_DZ_Y = CAM_DEAD_TILES * (BOARD_H / ROWS);
+
+  /** THE CLAMP. The view may not leave the board — scroll past the slab and its
+   *  rounded outer corner and its thickness lip stop reading, and the player is
+   *  looking at the bezel through a hole.
+   *
+   *  Clamped against the whole VIEW box (board + PAD), not against the board
+   *  alone, so at the extremes the slab's outer edge sits exactly where it sits
+   *  today: at the canvas edge, with its own 1 px margin. */
+  function camClamp() {
+    camX = CAM_HX >= VIEW_W / 2 ? VIEW_W / 2
+         : Math.min(Math.max(camX, CAM_HX), VIEW_W - CAM_HX);
+    camY = CAM_HY >= VIEW_H / 2 ? VIEW_H / 2
+         : Math.min(Math.max(camY, CAM_HY), VIEW_H - CAM_HY);
+  }
+
+  /** Where the camera wants to be: the player's own position, projected by the
+   *  UNZOOMED camera. `povPoint`'s y is the entity's centre depth, so this is
+   *  the middle of the tile he is standing in, not his feet. */
+  function camTarget(s) {
+    var p = s && s.player;
+    if (!p) return { x: VIEW_W / 2, y: VIEW_H / 2 };
+    var u = p.y / TILE;
+    return { x: povX0(p.x / TILE, u), y: povY0(u) };
+  }
+
+  /** CUT: put the camera on its target this frame, with no interpolation. */
+  function camCut(s) {
+    var t = camTarget(s);
+    camX = t.x; camY = t.y;
+    camTX = t.x; camTY = t.y;
+    camClamp();
+    camReady = true;
+  }
+
+  /** One logic frame of follow. Returns nothing; the whole point is that the
+   *  render path reads camX/camY and never computes them.
+   *
+   *  Order is deliberate: TELEPORT first (a wrap is not a movement), then the
+   *  deadzone (does the camera care?), then the lag (how fast may it care), then
+   *  the clamp (may it go there at all). Clamping before the lag would let the
+   *  filter chase a point outside the board and stall against the edge. */
+  function camFollow(s) {
+    if (!CAM_ON) return;
+    var t = camTarget(s);
+    if (!camReady || Math.abs(t.x - camTX) > CAM_CUT_X || Math.abs(t.y - camTY) > CAM_CUT_Y) {
+      camCut(s);
+      return;
+    }
+    camTX = t.x; camTY = t.y;
+    var wantX = camX, wantY = camY;
+    if (t.x > camX + CAM_DZ_X) wantX = t.x - CAM_DZ_X;
+    else if (t.x < camX - CAM_DZ_X) wantX = t.x + CAM_DZ_X;
+    if (t.y > camY + CAM_DZ_Y) wantY = t.y - CAM_DZ_Y;
+    else if (t.y < camY - CAM_DZ_Y) wantY = t.y + CAM_DZ_Y;
+    var dx = wantX - camX, dy = wantY - camY;
+    camX += Math.abs(dx) < CAM_SNAP_PX ? dx : dx * CAM_A;
+    camY += Math.abs(dy) < CAM_SNAP_PX ? dy : dy * CAM_A;
+    camClamp();
+  }
+
+  /** Set the zoom live. THIS IS AN INSTRUMENT SEAM, in the same family as
+   *  `__setContextsForTest`: `_qa-followcam.mjs` renders the whole Z ladder in
+   *  one page load, and a probe that reloads the page per rung measures four
+   *  different boards. CAM_Z above is still the source of truth and the shipped
+   *  value — this only lets a measurement move it. */
+  function setZoom(z) {
+    CAM_Z = (typeof z === 'number' && isFinite(z) && z > 0) ? z : 1;
+    CAM_ON = CAM_Z !== 1;
+    POV_WALL_Z = CAM_ON ? POV_WALL * CAM_Z : POV_WALL;
+    CAM_HX = VIEW_W / (2 * CAM_Z);
+    CAM_HY = VIEW_H / (2 * CAM_Z);
+    camReady = false;                      // next follow CUTS onto the target
+    boardCache = null;                     // the floor is drawn through the camera
+    texBake = null;                        // the bake's density is dscale * CAM_Z
+    plateBake = null;                      // and so is the plate behind it
+  }
+  setZoom(CAM_Z);
+
+  /* Where the status banners sit, and where the maker's mark sits. Both used to
+   * be written as bare tile literals — `21 * TILE` and `14 * TILE, 15 * TILE` —
+   * which silently encoded THIS board's shape into the render path. On a board
+   * of a different height the banner lands off the visible area or over the
+   * stonework and the player loses the only feedback that says READY, THE
+   * WARDEN, BUST or what they banked: wrong, with nothing thrown.
+   *
+   * Derived instead, from the thing each one is actually anchored to. The
+   * banner's own comment below already says it sits on the lower tunnel row, so
+   * that is what it reads now. On the shipped 28x31 board these evaluate to
+   * exactly 21 and (14, 15) — the numbers they replace — so this changes no
+   * pixel today and stays correct when the topology moves. */
+  var BANNER_ROW = M.TUNNEL_ROWS[M.TUNNEL_ROWS.length - 1];
+  var MARK_COL = Math.floor(COLS / 2), MARK_ROW = Math.floor(ROWS / 2);
+
+  /* ── THE BANNER IS A READOUT, NOT A THING LYING ON THE BOARD ───────────────
+   *
+   * It was anchored to tunnel row 33 of 50, and under a follow camera that is a
+   * BREAK, not a polish item: READY fires at the spawn (row 48), BUST fires
+   * wherever the player died, and row 33 is on screen for neither. The plate
+   * carries READY / THE WARDEN / BUST / BANKED — the player's ONLY feedback for
+   * how a run ended — so "usually visible" is not a state it may have.
+   *
+   * SO IT IS PINNED TO THE CANVAS, exactly the way the debug HUD below is
+   * (`drawOverlays`: PAD, not MAZE_Y, "precisely so it cannot be mistaken for
+   * an object on the board"). Same mechanism, same reason, no new one invented.
+   *
+   * ITS VALUE IS SEEDED FROM WHERE IT HAS ALWAYS SAT — the projected mid-depth
+   * of the lower tunnel row, evaluated ONCE against the UNZOOMED projection. So
+   * at CAM_Z 1 this is bit-for-bit the number `povCY(BANNER_ROW)` returned
+   * yesterday and the plate does not move by a millionth of a pixel; from here
+   * on it is a screen y and the camera cannot take it away. That is also why it
+   * is `povY0` and not a hand-typed 232.3: change POV_SQUASH and the plate still
+   * lands where the board's own proportions put it.
+   *
+   * KNOWN AND NAMED: validate.mjs:1324-1332 asserts `banner anchor === povY(33.5)`
+   * to 1e-9, and that identity is exactly what this change breaks at any Z > 1.
+   * The premise of that assertion — that the whole board is on the canvas — is
+   * what the camera removes. It is left red rather than retargeted; retargeting
+   * a check is Tim's call (session 9 §49). The honest retarget is "the plate lies
+   * wholly inside the CANVAS and clear of the GATE", which the two assertions
+   * either side of it already make and which this change satisfies at every Z. */
+  var BANNER_Y = povY0(BANNER_ROW + 0.5);
+
+  /* PLACEHOLDER PALETTE — see docs/02-palette.md (pending the swoobz.com brand
+   * answer). Constraints held from §6.2: one saturated hue for the maze,
+   * quantised ramps, NEVER pure #FFFFFF for text. Hues deliberately occupy
+   * different roles than the arcade original.
+   *
+   * §6.2's "pure #000 void" is retired for the BOARD and only for the board. It
+   * was a CRT-phosphor constraint from the pixel era, and depth cannot read on
+   * a surface that has no surface. Every measured consequence is in the wall
+   * comment below; black is still what plates behind text are made of. */
+  var PAL = {
+    bg: '#000000',                             // plates behind text; never the board
+    /* THE MAZE IS STRUCTURE, NOT AN ACCENT. It was violet, which measured
+     * 2.79:1 against the void — under the 3:1 UI floor — and violet-on-black
+     * beside a cyan halo is the banned pair. No shipped Original spends an
+     * accent on structure; Pulse/Assay/Vending all keep chrome neutral.
+     * This is Pulse's hologram ink (`PulseSceneBackdrop.tsx:94`,
+     * rgba(41,230,255,0.45) -> #126873): the world's grid is dim holo ink and
+     * it stops competing with the money and the player.
+     *
+     * RETUNED for the premium 2D slab, against colours MEASURED out of
+     * output/concept-art/32-premium-2d.jpg (body #1f6a6f, thickness #104048,
+     * lit rim #48a8a8, floor #091b25). Three quantised steps survive, but they
+     * are now MATERIAL rather than ink: `wallMass` is the block's thickness
+     * seen edge-on, `wall` is its face, `wallLit` is the rim where the face
+     * meets open air on the light side.
+     *
+     * The face went #126873 -> #17727d for one measured reason: the corridor
+     * floor is no longer pure black (the slab has to sit ON something for any
+     * of this depth to read), and against the new floor #0a1c26 the old face
+     * measures 2.70:1 — under the 3:1 structural floor. #17727d restores it to
+     * 3.10:1. The concept art's own face/floor pair measures 2.77:1; this is
+     * deliberately a little better than the reference.
+     *
+     * THE LIT RIM IS PINNED TO THE REFERENCE'S OWN LUMINANCE, and that is a
+     * PROTECT #2 decision, not an aesthetic one. The rim rose from #1A96A6
+     * (relative luminance 0.248) because at the old value it did not read as a
+     * moulded edge at all. It was briefly at #4ab4bd (0.378) — BRIGHTER than
+     * the reference's #48a8a8 (0.322) — which pulled the volt-to-maze gap down
+     * to 1.84x. The gate wins against its own maze purely on that gap, and it
+     * is named as fragile. #42a8b0 sits on our hue at the reference's exact
+     * luminance (0.323): 6.18:1 against the floor, and volt (0.695) is still
+     * 2.15x above it — on top of being fully saturated, and glowing. */
+    /* LAVA FIELD — from characterpacman/'map new.jpg', Tim 16 Aug. The art
+     * INVERTS what a Pac-Man wall is: there are no raised walls, only ROUTES.
+     * The walkable causeway is dark cracked basalt; the impassable mass is
+     * molten lava, flush with it. So the non-walkable tile is now the BRIGHT
+     * thing and the corridor is the dark thing, which is the reverse of the
+     * sandstone pass — and it is why the wall lip drops to almost nothing.
+     * `wall` is the pool, `wallLit` its glowing edge, `wallMass` the cooled crust. */
+    wallMass: '#7a2d12', wall: '#f4671b', wallLit: '#ffc46b',
+    /* The board is a physical slab lying in the bezel. `floor` is the corridor
+     * it is cut out of and `pit` is the shadow it throws.
+     *
+     * The floor is #0a1c26, not black and not #071720 either. This maze runs
+     * ONE-TILE corridors, so a shadow tuned by eye on the reference (whose
+     * corridors are wider relative to its blur) pooled across the entire width
+     * of every corridor and the whole board went uniformly black — the depth
+     * cancelled itself out. The floor had to come up far enough for the shadow
+     * to have somewhere to fall, and the blur had to come down. #0a1c26 is
+     * within a hair of the reference's own #091b25 and still leaves the block
+     * face at 3.06:1 against it, above the 3:1 structural floor. */
+    /* MEASURED AGAINST THE REFERENCE, not adjusted by eye. The aligned-edge
+     * audit reads the unshadowed corridor floor at L 23.0 in
+     * 32-premium-2d.jpg and read OURS at L 31.1 — 35% too light, and that gap
+     * was the whole of the ladder deficit: our block face is already within 9%
+     * of the reference's (98.8 vs 90.4) and our face/thickness ratio already
+     * matches it (1.60 vs 1.62). So the ladder is opened from the FLOOR end,
+     * which is also the end that cannot cost anything: a darker floor RAISES
+     * gold-on-floor contrast (8.9:1 -> 9.5:1) instead of eating it.
+     *
+     * Two thirds of the 8-point excess was not the floor colour at all but the
+     * CHECKER on top of it: rgba(255,255,255,0.028) lifts #0a1c26 from L 24.9
+     * to L 31.4, and the reference's corridors show no checker lift worth
+     * measuring (its p90 sits at its own bare floor). The checker earns its
+     * keep as a width cue in motion, so it is reduced rather than deleted —
+     * 0.008 keeps the cue at a third of the strength and stops it flooding the
+     * corridor.
+     *
+     * The face/floor WCAG pair IMPROVES: #17727d on #081a23 is 3.18:1, against
+     * 3.10:1 on the old floor, so the 3:1 structural minimum that pinned the
+     * face colour is still met with more margin than before. */
+    floor: '#2b2329', floorLift: 'rgba(255,196,107,0.030)', pit: '#160f14',
+    orb: '#f0b542', power: '#f5d98a',          // gold = money (shared registry)
+    /* A coin is a MINTED DISC, not a dot: one lighter slash across it and one
+     * darker rim under it. Both are shades of the SAME registry gold — the hue
+     * does not move, only its value, so "gold means money, one hue" survives a
+     * material treatment (PROTECT #4). */
+    orbHi: '#ffdc91', orbLo: '#8a6320',
+    /* THE DEAD COIN. From the frame the run LOCKS, no dot on this board can be
+     * counted any more, so the field stops wearing money's hue. This is not an
+     * exception to "gold means money" (PROTECT #4) — it is that rule enforced in
+     * the one state where the proposition is false. Same three-step material
+     * (seat / face / slash) on a dead slate: 2.51:1 on the corridor floor, so
+     * the field still reads as objects rather than disappearing, and 3.9x
+     * dimmer than gold so it can never be mistaken for it. */
+    orbDead: '#4d5a66', orbDeadHi: '#63717e', orbDeadLo: '#2a333c',
+    /* ── WHITE-HOT EMBER — Tim's call, 17 Aug. CYAN IS RETIRED FROM THIS GAME.
+     *
+     * WHY IT HAD TO GO. The board is saturated lava orange and `#00F0FF` is
+     * registry volt: warm + cyan is a TOTAL ban (`swoobz-color-discipline`
+     * BAN 1), and this palette turned the whole field warm in one commit. Volt
+     * measured 2.19:1 on the pool with dE00 58.5 — it separated beautifully and
+     * it separated by being the one thing in the frame that did not belong.
+     *
+     * WHERE THE REPLACEMENT COMES FROM — the art, not a colour picker.
+     * `output/camera-on/_ember-derive.mjs` reads `characterpacman/map new.jpg`
+     * and isolates the DOTS from the lava by their surround (a bright pixel
+     * ringed by dark basalt is a pellet; a bright pixel ringed by more bright is
+     * a crack in the pool). 4478 pixels qualify; their core measures #fdab74 —
+     * HUE 24.1 deg. That hue, pushed to the top of the value scale, is this ink:
+     * HSL(24.1, 100%, 92%).
+     *
+     * IT IS A VALUE ACCENT, NOT A HUE ACCENT, and that is the whole switch. Volt
+     * said "you" by being the coolest thing on a warm board; this says it by
+     * being the BRIGHTEST thing on any board. Measured (see
+     * `output/camera-on/_pick-ramp.mjs`, and gated in `_qa-followcam.mjs`):
+     *
+     *     L 0.8327 — 1.60x the gold money, 1.35x the lava's lit rim,
+     *                2.87x the pool itself, 44x the basalt causeway
+     *     12.84:1 on the basalt it lives on   (body-text floor is 4.5:1)
+     *      2.60:1 on the lava pool            — and #ffffff itself only reaches
+     *                                           3.09:1 there, so this is 84% of
+     *                                           a ceiling no legal ink can pass
+     *     dE00 22.60 from the gold            — it can never be read as money
+     *     dE00 32.39 from the pool, 18.37 from the pool's lit rim
+     *
+     * THE COST IS STATED: swapping volt for ember drops the separation from the
+     * pool from dE00 58.5 to 32.4. That is still ~32 JND and it buys BAN 1
+     * compliance plus the brightest-value crown, but it is a real loss and the
+     * arch's bloom is now carrying more of the read than it used to.
+     *
+     * NOT #FFFFFF (BAN 5). R-B spread is 41/255, so it is visibly a warm cream
+     * rather than a white, and `_qa-followcam.mjs` asserts both halves. */
+    player: '#FFE7D6', playerDim: '#A67859',   // white-hot ember = player + GATE
+    text: '#E8ECF1', textDim: '#9AA3B2',       // never pure white
+    /* BLOOD IS THE WARDEN'S AND NOTHING ELSE'S. It used to be the chaser's
+     * colour too, so the first death read as "the red hunter got me" — which
+     * destroys the "hunters cost time, never money" promise exactly when it
+     * matters. No hunter wears blood, gold (money) or volt (you). Orange is
+     * gone too: at 8px beside gold dots it read as money. */
+    danger: '#FF5D5D',
+    /* THE HUNTER HUES USED TO LIVE HERE (`hunters: { chaser: '#FF2E7E', ... }`)
+     * and they are gone with the polygons they coloured. The cast owns its own
+     * palette now — see CAST_PAL below — and it is a VALUE RAMP rather than five
+     * hues, for a reason that was measured rather than preferred: mint-green and
+     * lavender were off AUTOMAT's locked map (the lavender also tripped the
+     * standing purple ban), and every hue that survives the gold / volt / blood /
+     * orange / purple bans lands next to something it is confused with at 14px. */
+  };
+
+  /* Hunter contact behaviour. Now that the ladder is live this is 'stun' —
+   * hunter contact costs ~0.7 s and a knockback, NEVER money. Only the Warden
+   * ends a run, and the Warden is the reveal of a sealed outcome. */
+  var CONTACT_MODE = 'stun';
+
+  // ── deterministic cosmetic PRNG (fragile wander only — never an outcome) ──
+  function mulberry32(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s + 0x6d2b79f5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var S = null;   // the whole game state
+
+  function newGame() {
+    return {
+      grid: M.build(),
+      player: E.makePlayer(),
+      hunters: E.makeHunters(),
+      rand: mulberry32(0x53574f42),                // "SWOB" — cosmetic wander only
+      round: Round.makeState(),
+      warden: null, settleFrames: 0, idleFrames: 0,
+      layer: 1, score: 0, high: loadHigh(), lives: 3,
+      phase: 'idle', phaseFrames: T.TIMING.READY_DELAY_FIRST,
+      waveIdx: 0, waveFrames: 0,
+      fragileFrames: 0, fragileChain: 0, freezeFrames: 0,
+      stunFrames: 0, deathFrames: 0, flashFrames: 0, justAte: 0,
+      trail: [], frame: 0, cornerGain: 0, paused: false,
+    };
+  }
+
+  function loadHigh() {
+    try { return parseInt(localStorage.getItem('swoobah-high') || '0', 10) || 0; } catch (e) { return 0; }
+  }
+  function saveHigh(v) {
+    try { localStorage.setItem('swoobah-high', String(v)); } catch (e) { /* private mode */ }
+  }
+
+  function resetPositions(s) {
+    /* Everything on the board TELEPORTS back to spawn, so the camera cuts with
+     * it instead of gliding across the maze after it. The distance test in
+     * camFollow would catch this on its own; saying it here means the intent
+     * survives someone changing the threshold. */
+    camReady = false;
+    s.player = E.makePlayer();
+    s.hunters = E.makeHunters();
+    s.waveIdx = 0; s.waveFrames = 0;
+    s.fragileFrames = 0; s.fragileChain = 0;
+    s.trail = [];
+  }
+
+  // ── §7.1 wave scheduler ──────────────────────────────────────────────────
+  function advanceWaves(s) {
+    if (s.fragileFrames > 0) return;                 // waves PAUSE during Fragile
+    var waves = T.wavesFor(s.layer);
+    var len = waves[s.waveIdx];
+    if (len === Infinity) return;                    // phase 8 runs forever
+    s.waveFrames++;
+    if (s.waveFrames >= len) {
+      s.waveFrames = 0;
+      s.waveIdx = Math.min(s.waveIdx + 1, waves.length - 1);
+      // Forced reversal for every hunter outside the den on EVERY patrol↔stalk
+      // transition — overrides the never-reverse rule (§7.1).
+      for (var i = 0; i < s.hunters.length; i++) {
+        var h = s.hunters[i];
+        if (h.mode !== 'den' && !h.eaten) h.pendingReverse = true;
+      }
+    }
+  }
+  function currentMode(s) { return T.waveMode(s.waveIdx); }
+
+  // ── one logic tick ───────────────────────────────────────────────────────
+  /** ONE LOGIC FRAME: the world, and then the camera that is looking at it.
+   *
+   * THE CAMERA MOVES ON THE LOGIC CLOCK, not on rAF, and it moves LAST. Three
+   * reasons, all load-bearing:
+   *
+   *   1  DETERMINISM. The smoothing is a per-frame filter; hang it off rAF and
+   *      its time constant becomes a function of the player's refresh rate, so a
+   *      120 Hz phone gets a different camera from a 60 Hz one. On the fixed
+   *      timestep it is the same camera everywhere and a probe can replay it.
+   *   2  AFTER, not before, so the camera answers where the player IS this
+   *      frame rather than where he was last one. Before-the-body would put a
+   *      permanent one-frame lag into every measurement, and it would land the
+   *      tunnel-wrap CUT on the frame after the wrap — which is a real bug, not
+   *      just an awkward number: for one frame the view is still on the far side
+   *      of the board with nothing in it.
+   *   3  OUTSIDE the early returns, so `freeze`, `ready`, `dying` and `settled`
+   *      still advance it. Those are exactly the frames where the camera most
+   *      needs to be allowed to come to REST on whatever it was chasing.
+   *
+   * It reads the state and writes only camX/camY. Nothing about an outcome, a
+   * wager or a multiplier is in scope here and nothing may be: the camera is
+   * presentation, and RG-C5 is structural (see THE SPIN). */
+  function tick(s) {
+    stepLogic(s);
+    camFollow(s);
+  }
+
+  function stepLogic(s) {
+    s.frame++;
+
+    if (s.freezeFrames > 0) { s.freezeFrames--; return; }   // fragile-hunter eat freeze
+
+    if (s.phase === 'idle') return;                // waiting on a bet — nothing moves
+    if (s.phase === 'ready') {
+      if (--s.phaseFrames <= 0) { s.phase = 'play'; }
+      return;
+    }
+    if (s.phase === 'dying') {                     // the Warden's beat, then the receipt
+      if (--s.deathFrames <= 0) {
+        s.phase = 'settled'; s.settleFrames = T.frames(2);
+        UI.releaseRun();                           // the receipt, once he is at rest
+      } else if (DEATH_TOTAL_F - s.deathFrames === DEATH_LOCK_AT) {
+        /* THE LOCK, on the same frame the pursuer spawns and not one frame
+         * later. Everything that could still read as a live run stops here: the
+         * multiplier greys and is tagged LOCKED, the CTA reads RUN OVER, the
+         * arcade score greys, the gold leaves every dot on the board and the
+         * GATE is barred. The player can therefore SEE that the outcome was
+         * decided at spawn — which is the only thing that makes a chase
+         * legitimate rather than a manufactured near-miss (RTS 7C). A run that
+         * reached the gate two tiles later would otherwise feel robbed. */
+        UI.lockRun();
+      }
+      return;
+    }
+    if (s.phase === 'settled') {
+      if (s.settleFrames > 0) s.settleFrames--;
+      return;
+    }
+    if (s.phase === 'clear') {
+      if (--s.flashFrames <= 0) {
+        s.layer++;
+        s.grid = M.build();
+        resetPositions(s);
+        s.phase = 'ready'; s.phaseFrames = T.TIMING.READY_DELAY;
+      }
+      return;
+    }
+    if (s.phase !== 'play') return;
+
+    var spd = T.speedFor(s.layer);
+    var p = s.player;
+
+    // ── player ──
+    if (s.stunFrames > 0) {
+      s.stunFrames--;
+    } else {
+      var eating = s.justAte > 0;
+      var pPct = s.fragileFrames > 0 ? (spd.fPlayer || spd.player) : (eating ? spd.eating : spd.player);
+      p.acc += T.pxPerFrame(pPct);
+      var px = 0; while (p.acc >= 1) { px++; p.acc -= 1; }
+      E.updatePlayer(p, s.grid, px);
+      if (s.justAte > 0) s.justAte--;
+    }
+
+    // trail buffer — the STALKER targets where you WERE, so it cuts the corner
+    // you just turned instead of following you round it.
+    s.trail.push({ col: p.col, row: p.row });
+    if (s.trail.length > 24) s.trail.shift();
+    var trailTile = s.trail.length >= 20 ? s.trail[s.trail.length - 20] : null;
+
+    collect(s);
+    if (s.phase !== 'play') return;
+
+    /* THE GATE — walking onto it banks the run. Cash-out is a destination, not
+     * a button, so it can never be instant. */
+    if (p.col === M.GATE.col && p.row === M.GATE.row && s.round.phase.kind === 'active') {
+      Round.cashOut(s.round, false);
+      s.phase = 'settled'; s.settleFrames = T.frames(2);
+      UI.cancelMotes(); UI.render();
+      return;
+    }
+
+    /* ANTI-STALL. Standing still must never walk you UP the ladder (that would
+     * be the laziest possible bot). Idling forces a CASH-OUT at the current
+     * multiplier instead — it resolves the round, and it is player-favourable. */
+    s.idleFrames = (s.justAte > 0) ? 0 : s.idleFrames + 1;
+    if (s.idleFrames > T.frames(30) && s.round.phase.kind === 'active') {
+      Round.cashOut(s.round, true);
+      s.phase = 'settled'; s.settleFrames = T.frames(2);
+      UI.cancelMotes(); UI.render();
+      return;
+    }
+
+    // ── fragile window ──
+    if (s.fragileFrames > 0) {
+      s.fragileFrames--;
+      if (s.fragileFrames === 0) {
+        for (var i = 0; i < s.hunters.length; i++) {
+          if (s.hunters[i].mode === 'fragile') s.hunters[i].mode = currentMode(s);
+        }
+        // NOTE: no forced reversal when Fragile ENDS (§7.1). Deliberate.
+      }
+    } else {
+      advanceWaves(s);
+    }
+
+    // ── hunters ──
+    var chaser = s.hunters[0];
+    var elroy1 = s.grid.remaining <= spd.elroy1At;
+    var elroy2 = s.grid.remaining <= spd.elroy2At;
+    for (var j = 0; j < s.hunters.length; j++) {
+      var h = s.hunters[j];
+      h.trail = trailTile;
+
+      if (h.mode === 'den') {                                  // staggered release
+        if (s.frame > h.releaseOrder * T.TIMING.RELEASE_STAGGER + T.frames(0.5)) {
+          h.mode = currentMode(s);
+        }
+        continue;
+      }
+      if (h.mode !== 'fragile' && !h.eaten) h.mode = currentMode(s);
+
+      // ELROY — the CHASER speeds up and IGNORES patrol entirely once the board
+      // thins out. This is what makes the endgame of every maze feel like a hunt.
+      h.elroy = false;
+      var pct;
+      if (h.eaten) {
+        pct = 130;                                             // eyes hurry home, never slowed
+      } else if (h.mode === 'fragile') {
+        pct = spd.fHunter || 50;
+      } else if (h.id === 'chaser' && elroy2) {
+        pct = spd.elroy2; h.elroy = true;
+      } else if (h.id === 'chaser' && elroy1) {
+        pct = spd.elroy1; h.elroy = true;
+      } else {
+        pct = spd.hunter;
+      }
+      // §7.2 tunnel: hunters drop to 40-50%. The player is NOT slowed, and
+      // returning eyes are not slowed. Biggest player advantage in the game.
+      if (!h.eaten && M.isTunnel(h.col, h.row)) pct = Math.min(pct, spd.tunnel);
+
+      h.acc += T.pxPerFrame(pct);
+      var hpx = 0; while (h.acc >= 1) { hpx++; h.acc -= 1; }
+
+      var prevCol = h.col, prevRow = h.row;
+      E.updateHunter(h, s.grid, hpx, p, { col: chaser.col, row: chaser.row }, s.rand);
+
+      if (h.eaten && h.col === h.den.col && h.row === h.den.row) {
+        h.eaten = false; h.mode = currentMode(s);
+      }
+      checkContact(s, h, prevCol, prevRow);
+      if (s.phase !== 'play') return;
+    }
+  }
+
+  /** Screen position of a maze tile, for launching a mote into the ladder.
+   *  Null when there is no canvas (headless gate). */
+  function tileScreen(col, row) {
+    if (!canvas || !canvas.getBoundingClientRect) return null;
+    var r = canvas.getBoundingClientRect();
+    /* CSS px per logical px, read off the element's REAL box rather than from
+     * `cssScale`. The board's CSS size is now a fraction of a device pixel
+     * divided by DPR, so deriving it from the rect is both exact and immune to
+     * a stale resize. */
+    var k = r.width / VIEW_W;
+    /* Through the camera, like every other tile→screen mapping in the file. A
+     * mote that launched from the flat position would leave the ladder from a
+     * point the coin it represents was never drawn at. */
+    return {
+      x: r.left + povCX(col, row) * k,
+      y: r.top + povCY(row) * k,
+    };
+  }
+
+  /** THE PURSUER'S SPAWN POINT — a pure function of where you were standing,
+   *  in board-local logical px. It is placed PURSUER_REACH along the ray to the
+   *  farthest board corner: the longest sightline available from that tile, and
+   *  therefore the direction with the most room to run in. The corners are
+   *  scanned in a fixed order and ties keep the first, so this is deterministic
+   *  and takes no RNG, no rung, no wager and no clock.
+   *
+   *  `room` is the distance to that corner, i.e. how much board the ray had.
+   *  It is returned so the gate can prove PURSUER_REACH still fits from EVERY
+   *  open tile of the real topology rather than from the four it was eyeballed
+   *  on. */
+  function pursuerSpawn(px, py) {
+    var best = -1, ux = 0, uy = 0;
+    for (var i = 0; i < 4; i++) {
+      /* BOARD_PX_H, not the camera's projected BOARD_H: the corners scanned here
+       * are the corners of the board the player is standing on, and this whole
+       * function runs in board px. Reading the projected depth would shorten
+       * every southbound ray by half and put the spawn point off the board. */
+      var dx = ((i & 1) ? BOARD_W : 0) - px, dy = ((i & 2) ? BOARD_PX_H : 0) - py;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > best) { best = d; ux = dx / d; uy = dy / d; }
+    }
+    return { x: px + ux * PURSUER_REACH, y: py + uy * PURSUER_REACH, room: best };
+  }
+
+  /** THE WARDEN — a sixth entity that exists only to end a run. Never patrols,
+   *  never bluffs, appears exactly once. It is the REVEAL of an outcome sealed
+   *  at bet acceptance, not a roll of its own.
+   *
+   *  The whole run is pinned HERE, on the frame of the fatal eat: the capture
+   *  point is where you were standing and the spawn point is derived from it,
+   *  both frozen into `s.warden` and never recomputed. Beat 3 is then a linear
+   *  interpolation between two constants — there is no chase to win, no
+   *  pathfinding, no per-frame decision, and nothing for a player to influence,
+   *  which is §4's "never dodgeable" expressed as arithmetic instead of as a
+   *  promise. */
+  function summonWarden(s) {
+    var spawn = pursuerSpawn(s.player.x, s.player.y);
+    s.warden = {
+      col: s.player.col, row: s.player.row, start: s.frame,
+      run: { x0: spawn.x, y0: spawn.y, x1: s.player.x, y1: s.player.y },
+    };
+    UI.cancelMotes();                       // nothing lands on the ladder after you die
+    s.phase = 'dying';
+    s.deathFrames = DEATH_TOTAL_F;
+    /* NOT `UI.render()`. The chassis is HELD exactly as the last live frame
+     * left it for the six frames of the reveal, so the instrument does not
+     * resolve the run before the board has said anything. It is a freeze, not a
+     * fabrication: no value is invented, the previous paint simply stays up.
+     * The lock lands with the pursuer, on DEATH_LOCK_AT, from tick(). */
+    UI.holdRun();
+  }
+
+  function collect(s) {
+    var p = s.player, i = M.key(p.col, p.row);
+    if (s.grid.orbs[i]) {
+      s.grid.orbs[i] = false; s.grid.remaining--;
+      s.score += T.SCORE.ORB;
+      s.player.stall = T.TIMING.EAT_STALL_ORB;                 // 1-frame movement stall
+      s.justAte = 8;
+      // ── the rung ──
+      var res = Round.eatDot(s.round);
+      if (res === 'bust') { summonWarden(s); return; }
+      if (res === 'climb' || res === 'cap') {
+        var pt = tileScreen(p.col, p.row);
+        if (pt) UI.flyMote(pt.x, pt.y);
+        UI.render();
+        if (res === 'cap') { s.phase = 'settled'; s.settleFrames = T.frames(2); }
+      }
+      onCollect(s);
+    } else if (s.grid.power[i]) {
+      s.grid.power[i] = false; s.grid.remaining--;
+      s.score += T.SCORE.POWER_ORB;
+      s.player.stall = T.TIMING.EAT_STALL_POWER;               // 3-frame stall
+      s.justAte = 8;
+      var spd = T.speedFor(s.layer);
+      if (spd.fragileSec > 0) {
+        s.fragileFrames = T.frames(spd.fragileSec);
+        s.fragileChain = 0;                                    // chain resets on each Power Orb
+        for (var j = 0; j < s.hunters.length; j++) {
+          var h = s.hunters[j];
+          if (h.mode !== 'den' && !h.eaten) { h.mode = 'fragile'; h.pendingReverse = true; }
+        }
+      } else {
+        // Layer 17+ / 19+: the Power Orb still REVERSES hunters but no longer
+        // makes them Fragile (§7.2). The scariest moment in the game.
+        for (var k = 0; k < s.hunters.length; k++) {
+          if (s.hunters[k].mode !== 'den' && !s.hunters[k].eaten) s.hunters[k].pendingReverse = true;
+        }
+      }
+      onCollect(s);
+    }
+  }
+
+  function onCollect(s) {
+    if (s.score > s.high) { s.high = s.score; saveHigh(s.high); }
+    if (s.grid.remaining <= 0) {
+      s.phase = 'clear';
+      s.flashFrames = T.TIMING.LAYER_CLEAR_FLASHES * T.TIMING.LAYER_CLEAR_FLASH_F * 2;
+    }
+  }
+
+  /* Tile-based collision. §7.2 PASS-THROUGH QUIRK: if the player and a hunter
+   * swap tiles in the same frame, no contact registers. Deterministic, and part
+   * of the feel — keep it. */
+  function checkContact(s, h, prevCol, prevRow) {
+    var p = s.player;
+    var same = (h.col === p.col && h.row === p.row);
+    var swapped = (prevCol === p.col && prevRow === p.row && h.col !== p.col);
+    if (!same || swapped) return;
+    if (h.eaten) return;
+
+    if (h.mode === 'fragile') {
+      var idx = Math.min(s.fragileChain, T.SCORE.FRAGILE_CHAIN.length - 1);
+      s.score += T.SCORE.FRAGILE_CHAIN[idx];
+      s.fragileChain++;
+      h.eaten = true; h.mode = currentMode(s);
+      s.freezeFrames = T.TIMING.FRAGILE_CONTACT_FREEZE;        // ~1 s, everything halted
+      if (s.score > s.high) { s.high = s.score; saveHigh(s.high); }
+      return;
+    }
+
+    if (CONTACT_MODE === 'stun') {
+      // MONEY DESIGN (§5.3): costs time and position, never money.
+      if (s.stunFrames <= 0) s.stunFrames = T.TIMING.STUN_FRAMES;
+      return;
+    }
+    s.phase = 'dying';
+    s.deathFrames = DEATH_TOTAL_F;
+  }
+
+  // ── rendering ────────────────────────────────────────────────────────────
+  /* PREMIUM 2D VECTOR BOARD — the look of output/concept-art/32-premium-2d.jpg,
+   * built procedurally on the real 28x31 topology.
+   *
+   * This replaces the TRUE PIXEL PIPELINE (a 224x288 backbuffer blitted at an
+   * integer scale with smoothing off, plus scanlines). That pipeline existed to
+   * reproduce 1980 hardware limits and it did so honestly — but the board is no
+   * longer pretending to be 1980 hardware, so every constraint that only served
+   * that claim is gone with it: the blit, the integer quantiser and the
+   * scanlines. Everything now draws ONCE, straight to the visible canvas,
+   * through a single fractional `setTransform(k,0,0,k,0,0)` where
+   * `k = canvas.width / VIEW_W` — so a DPR-3 phone renders the board at DPR 3
+   * and there is no reason for any edge on it to be soft.
+   *
+   * ── THE PAINTER'S ALGORITHM, AND WHY THE ONE-IMAGE BOARD HAD TO GO ────────
+   *
+   * The board USED to be one cached image drawn UNDER every entity. Under the
+   * camera that is not an optimisation, it is a wrong answer: a wall now stands
+   * POV_WALL px above its own footprint, so a wall one row SOUTH of you is
+   * BETWEEN you and the camera and has to cover you, while the identical wall
+   * one row NORTH must not. One image cannot express that, in either order.
+   *
+   * So the frame is painted FAR TO NEAR, one row at a time:
+   *
+   *     the floor                       (cached — it no longer changes)
+   *     for row = 0 .. ROWS-1:
+   *         the coins of that row
+   *         every entity standing in that row
+   *         the walls of that row        (top face, south face, contact)
+   *     the pursuer                      (over everything, by design)
+   *     the overlays
+   *
+   * A wall at row r covers `povY(r) - POV_WALL` down to `povY(r+1)`, which is
+   * three-and-a-half rows of screen at this squash, so occlusion is not a
+   * detail here — it is most of what makes the extrusion read as height rather
+   * than as a pattern. Everything an entity can hide behind is drawn after it;
+   * everything it can stand in front of is drawn before it. There is no
+   * per-object depth sort and no z buffer, because the row IS the depth key.
+   *
+   * The stack inside one row, per the reference:
+   *   1  the corridor floor + its faint checker  (whole board, cached, layer 0)
+   *   2  the SOUTH FACE — the block's thickness seen edge-on, drawn only where
+   *      the tile in front of it is open, plus a short contact gradient where
+   *      that face meets the floor
+   *   3  the lit TOP FACE — the footprint, lifted by the constant POV_WALL
+   *   4  a lit rim on the top face's north and west edges where they meet open
+   *      air, so one light direction still reads across the whole board.
+   *
+   * WHAT THE DEPTH IS MADE OF NOW. The two blurred `withShadow` compound-path
+   * passes are GONE with the one-image board — they were the expensive part, and
+   * a Gaussian around an offset silhouette was a drawing of thickness. The
+   * thickness is now geometry: an actual face, of an actual height, with the
+   * floor darkening under it. That is also why two of the cast constants
+   * survive: CAST_DY (the 4.2 board px of measured reach) and CAST_A (its
+   * measured depth) now set how far the contact gradient spills off the foot
+   * and how dark it is there, rather than a shadowOffset and a shadowBlur.
+   *
+   * PERFORMANCE. Only the floor is cached (slab + checker), and it depends on
+   * nothing that changes. The walls are drawn live, ~540 trapezoids of four
+   * points each, which is what buys the occlusion. Coins batch PER ROW instead
+   * of per board — three paths a row rather than three for the whole board. The
+   * node gate has no `document`, so it takes the uncached path and therefore
+   * still exercises every line of the real board code. */
+  /** The stage's horizontal rail, in CSS px. This USED to be a bare constant
+   *  that had to be kept in lockstep with `#stage { padding }` by hand — a
+   *  mismatch silently overflowed the canvas out of its own bezel and nothing
+   *  caught it (HANDOFF §5.6). The bezel now runs a different rail on a phone
+   *  (8px, so the maze reaches integer scale 5) than on desktop (16px), so a
+   *  single hand-kept number could no longer be right in both places.
+   *  `stagePadX()` reads the real computed padding instead; this constant is
+   *  the headless fallback AND the desktop value, and validate.mjs now asserts
+   *  it against the `--stage-pad-x` token in styles.css so the two cannot
+   *  drift. */
+  var STAGE_PAD = 16;
+  /* Device pixels per LOGICAL pixel. Fractional on purpose — a vector board has
+   * no integer-scale constraint, and that constraint was costing both phones
+   * real width (a 412px Pixel and a 393px iPhone were quantised to the same
+   * 373px canvas). `cssScale` is the same number in CSS px, for hit-testing. */
+  var canvas, ctx, dscale = 2, cssScale = 2, showDebug = false;
+  /* Share of the viewport height the board may occupy, and a hard ceiling.
+   * WIDTH still binds on both phones (at 412x915 the height term is 679 CSS px
+   * against a width term of 396), so this only ever moves desktop — which is
+   * the point: desktop was using 65% of its available width and leaving 276px
+   * of dead panel each side (taste-guardian finding 4). */
+  var BOARD_H_FRAC = 0.82, BOARD_H_CAP = 900, BOARD_W_MIN = 160;
+
+  /* ── THE WARDEN'S DEATH — render timings ──────────────────────────────────
+   *
+   * The fatal eat is the most emotionally loaded frame in the product, so it is
+   * AUTHORED, in FIVE beats. These are presentation constants — they change
+   * what you SEE at the fatal eat, never when or whether it happens. The
+   * outcome was sealed at bet acceptance (`Round.eatDot` has already settled
+   * the round before a single one of these frames is drawn) and `tick()`
+   * accepts no input in this phase, so nothing below can be played against.
+   *
+   *  REVEAL     6f  The dot you already ate flickers gold→blood ON ITS TILE,
+   *                 at the exact 2×2 geometry every other dot is drawn at,
+   *                 while the world holds still. "It looked like every other
+   *                 dot, and which one it was was decided before you moved" —
+   *                 shown, not stated. ~99 ms, and NOT a tell: the outcome was
+   *                 sealed at bet acceptance, the dot is already eaten, and
+   *                 `tick()` accepts no input in this phase. There is nothing
+   *                 left to dodge — which is the point (§4: never dodgeable).
+   *  RUN       37f  THE PURSUER. It spawns 185 logical px away on the frame the
+   *                 run LOCKS, and closes at 5 px/frame — five times the
+   *                 layer-1 player (T.pxPerFrame(80) = 1.0 px/frame), 37.9
+   *                 tiles/second. It runs a straight line THROUGH the maze, not
+   *                 along it, because a thing you might outmanoeuvre is a
+   *                 manufactured near-miss and §4 settles that the Warden is
+   *                 never dodgeable. Capture is not a chase resolved in flight:
+   *                 the spawn point and the capture point are both computed ONCE
+   *                 at `summonWarden()` and the position is a linear
+   *                 interpolation between them, so arrival on frame
+   *                 DEATH_SEIZE_AT is arithmetic rather than an outcome.
+   *
+   *                 CONSTANT DURATION, therefore CONSTANT DISTANCE. The frame
+   *                 count is the fixed quantity and the spawn point follows from
+   *                 it: spawn = player + 185px along the ray to the FARTHEST
+   *                 board corner, which is the direction with the most room.
+   *                 Measured over every open tile of the real 28x31 topology the
+   *                 tightest such ray is 187.02px (tile 12,13, beside the den),
+   *                 so the spawn point is always inside the board and the
+   *                 pursuer is on screen from the frame it exists. validate.mjs
+   *                 asserts that over all 610 open tiles, so it fails loudly if
+   *                 the maze ever changes shape.
+   *  SEIZE      3f  The whole avatar goes blood — one flat silhouette. The
+   *                 colour flash is also where the sprite hands over from the
+   *                 vector body to the hard pixel body, so the material change
+   *                 has no seam.
+   *  WINDING   88f  11 sprite poses × 8 game frames — §7.3's own documented
+   *                 grammar, which this build had never actually used. He is
+   *                 WOUND DOWN onto the dot he swallowed: the body is drawn
+   *                 into a bar, the bar turns 45° per pose and shortens, and
+   *                 the blood grows out of the core along it until the bar IS
+   *                 the dot. Discrete held poses, not a per-frame erosion — a
+   *                 smooth version was built first and reads as a dissolve,
+   *                 because 6 px of radius is not enough room for a continuous
+   *                 rotation to register. A TURNING BAR is the one rotational
+   *                 signal that survives at this size.
+   *  REST      52f  Nothing is left but a 2×2 blood pixel on the tile: the same
+   *                 2×2 every gold dot on this board is drawn as, in the
+   *                 Warden's colour, where it always was. The sequence ENDS
+   *                 there and never moves again.
+   *
+   * The whole thing is integer 1×1 fillRects on integer coordinates — no paths,
+   * no rotate, no globalAlpha — so nothing anti-aliases at any scale and the
+   * 4-colour-per-sprite budget is a fact rather than a claim (§5.7: the pixel
+   * pipeline is legally load-bearing).
+   *
+   * RG-C5: every number below is a module constant. Nothing in this sequence
+   * takes a win size, a rung, a multiplier, a streak or a session value as a
+   * parameter — a bust at 1.01× and a bust at 400× render identical frames.
+   */
+  var DEATH_PROLOGUE_F   = 6;      // ~99 ms at 60.60606 Hz
+  var DEATH_SEIZE_F      = 3;
+  var DEATH_POSES        = 11;     // §7.3: "11 sprite frames × 8 game frames"
+  var DEATH_POSE_F       = 8;      //        11 × 8 = 88 = DEATH_ANIM_FRAMES exactly
+  /* BEAT 3. 46 frames = 759 ms at 60.60606 Hz. This is the ONE number that sets
+   * the pursuer's reach, and it is a frame count rather than a distance
+   * precisely so the beat cannot get longer or shorter with where you died.
+   *
+   * WAS 37 (610 ms), AND 37 STILL PASSED — that is exactly why this moved.
+   * `PURSUER_REACH` is `DEATH_RUN_F * PURSUER_PX_PER_F`, and the gate proves it
+   * fits from EVERY open tile. On the old 224x248 board 185 px was 98.92% of
+   * the tightest ray available (187.02 px at tile 12,13) and 74.60% of the
+   * board's height: the bolt visibly came from the far edge. On the 200x400
+   * board the tightest ray is 234.67 px, so 185 px passes with 1.27x slack —
+   * and covers 46.25% of the height. A constant that still passes while meaning
+   * something different is the most expensive kind of silence, and it is the
+   * risk this whole board change is full of.
+   *
+   * 46 restores it: 230 px is 98.01% of the tightest ray, the same reading as
+   * before. 47 (235 px) FAILS LOUDLY — the gate names the tile and the
+   * shortfall — so 46 is the ceiling, not a preference.
+   *
+   * THE COST IS REAL AND IS NOT HIDDEN: this is a duration, so every death now
+   * takes 149 ms longer to resolve (`DEATH_TOTAL_F` 186 -> 195). It is a fixed
+   * frame count, identical at 1.01x and at 400x, so RG-C5 is untouched. */
+  var DEATH_RUN_F        = 46;
+  /* The dying window grows by exactly the run, and by nothing else: the reveal,
+   * the seize, the winding and the 52 frames of rest are all untouched, so
+   * every beat that existed before this change still occupies the same number
+   * of frames it always did. The round resolves 610 ms later than it used to
+   * and on a fixed frame, not a variable one. */
+  var DEATH_TOTAL_F      = T.TIMING.PRE_DEATH_PAUSE + T.TIMING.DEATH_ANIM_FRAMES
+                         + DEATH_RUN_F;                                          // 186
+  /* Beat boundaries, all DERIVED. `deathElapsed()` is compared against these
+   * and nothing else, so a beat cannot drift out of step with its own comment. */
+  var DEATH_LOCK_AT      = DEATH_PROLOGUE_F;                       //   6 — spawn + lock
+  var DEATH_SEIZE_AT     = DEATH_LOCK_AT + DEATH_RUN_F;            //  43 — capture
+  var DEATH_WIND_AT      = DEATH_SEIZE_AT + DEATH_SEIZE_F;         //  46 — pose 0
+  var DEATH_REST_AT      = DEATH_WIND_AT + DEATH_POSES * DEATH_POSE_F;  // 134 — still
+
+  /* ── THE PURSUER ──────────────────────────────────────────────────────────
+   * FIVE TIMES the player, as a module constant. The player is 1.0 px/frame at
+   * layer 1 (80% of BASE_PX_PER_FRAME 1.25) — 7.58 tiles/s — so this is 5.0
+   * px/frame, 303 px/s, 37.9 tiles/s. It is NOT read off `speedFor(s.layer)`:
+   * a pursuer whose reach changed with the layer would change the spawn
+   * distance, and the whole beat is built on the distance being fixed.
+   *
+   * FORM. Deliberately NOT a yellow wedge-mouth circle: gold is money on this
+   * board and would collide with the coins at exactly the size where it
+   * matters, and a yellow gobbling disc is the single most recognisable
+   * protected element in the genre. This is a blood BOLT — a barbed head drawn
+   * along its own heading, with no eyes, no visor, no mouth and no gold. It is
+   * larger than a corridor is wide (20 x 13 px against an 8 px tile) so it
+   * visibly does not belong to the maze it is crossing. PLACEHOLDER: the shape
+   * is one path and two colours on purpose — the motion is the authored part.
+   *
+   * The GHOSTS are a motion smear, not a particle system: the same silhouette,
+   * on the same line, at the positions it occupied on the previous three
+   * frames, at fixed alphas. They exist because a 5 px/frame object rendered
+   * without one reads as a slow object in every still frame, and stills are how
+   * this sequence gets reviewed. Nothing is emitted, nothing has a lifetime,
+   * and the count is a constant. */
+  var PURSUER_PX_PER_F   = 5.0;
+  var PURSUER_REACH      = DEATH_RUN_F * PURSUER_PX_PER_F;   // 185 logical px
+  var PURSUER_LEN        = 10;     // nose-to-tail half-length, along heading
+  var PURSUER_WID        = 6.5;    // half-width at the shoulders
+  var PURSUER_BARB       = 3.4;    // how far the tail notch bites in
+  var PURSUER_GHOST_A    = [0.42, 0.26, 0.13];   // 3 afterimages, 1 frame apart
+  /* The bar's angle per pose. 45° a pose, EXCEPT the last turns: by pose 9 the
+   * bar is 2 px across, and a 2 px bar at 45° does not quantise to a bar — it
+   * quantises to a five-pixel asterisk, which is precisely the shape this whole
+   * change exists to get rid of. The last turns snap to the axes instead. */
+  var DEATH_ANGLE = [0, 45, 90, 135, 180, 225, 270, 315, 0, 90, 0];
+  /* Half-length and half-width of the bar, per pose. Authored by eye against a
+   * printed pixel preview of all 11 poses, not by formula — the silhouette has
+   * to change by a readable amount every single pose. */
+  var DEATH_HALF_LEN = [6.6, 6.3, 5.8, 5.2, 4.5, 3.8, 3.1, 2.5, 2.1, 1.6, 1.1];
+  var DEATH_HALF_WID = [3.8, 3.0, 2.6, 2.2, 2.0, 1.8, 1.6, 1.4, 1.3, 1.2, 1.1];
+  var DEATH_CORE_GROW    = 0.18;   // how fast the blood eats outward per pose
+  /* Two-state, arcade grammar, resolving to blood so the seize inherits it.
+   * Gold is money and gold means money with NO exceptions — this table is the
+   * one sanctioned exception in the build, six frames long, on one tile. */
+  var WARDEN_FLICKER     = ['orb', 'danger', 'orb', 'danger', 'danger', 'danger'];
+  var AVATAR_MOUTH_REST  = 3;      // frozen intake aperture — the avatar stops
+  /* 1x1 logical pixels are now drawn at a FRACTIONAL device scale, so two
+   * adjacent ones leave an anti-aliased hairline between them and the wound-down
+   * body reads as a mesh instead of a silhouette. A hair of overlap kills the
+   * seam without moving a single pixel's origin. */
+  var PX_BLEED           = 0.06;
+
+  /* ── PREMIUM 2D BOARD — every number a module constant (RG-C5) ─────────────
+   * Logical units, TILE = 8. Ratios carried over from the reference art, where
+   * the tile is 40px: R 13/40, mass lift 5/40, coin radius 8/40. */
+  /* The board's own outer corner. It used to be SLAB_R * 1.6 — 1.6x the
+   * per-tile corner the corner rule rounded — and that ratio is recorded here
+   * because SLAB_R retired with the rule and nothing can show the relationship
+   * any more. 2.6 * 1.6 = 4.16. It is the canvas border-radius and the radius
+   * boardOutline() feeds arcTo; both are live. */
+  var SLAB_CORNER = 4.16;
+  /* THE BLOCK'S THICKNESS, seen edge-on under its own face.
+   *
+   * 1.15 shipped first and the board read FLAT. Measured rather than argued
+   * about, by `_qa-depth-audit.mjs`, which aligns every block-bottom edge in
+   * both images on that edge and averages the luminance profile (2318 edges in
+   * the reference, 1651 in ours) instead of trusting one hand-placed column:
+   *
+   *     reference 32-premium-2d.jpg   thickness band = 0.30 of a tile
+   *     ours at MASS_LIFT 1.15        thickness band = 0.14 of a tile
+   *
+   * 0.14 x 8 = 1.15, so the instrument recovers the constant exactly and the
+   * gap is real, not an artefact. 0.30 x 8 = 2.4. This is the single biggest
+   * lever on whether the board reads as blocks above a floor: at 3 device
+   * pixels the darker side is a LINE, and a line is a drawing of an edge rather
+   * than the side of a solid.
+   *
+   * `MASS_LIFT` IS GONE, and the number it carried is now POV_WALL. The two
+   * disagreed by 5.8x while POV_WALL was 14 (1.75 tiles) — the height
+   * `_qa-ruinshot.mjs` drew through the whole ruin build — and that gap was
+   * recorded here rather than silently rescaled, because 2.4 was measured off
+   * 32-premium-2d.jpg, a near-top-down board showing a thickness LIP, and the
+   * two are not the same claim about the same picture.
+   *
+   * POV_WALL IS NOW 4 (0.50 tile), so the gap has closed to 1.7x and from the
+   * other side: the camera's extrusion is now SHORTER than the old lip-derived
+   * 2.4 rather than 5.8x taller. That is a floor-visibility decision (a 1-wide
+   * corridor cannot afford to lose more than one row behind stone), not an art
+   * one. Which height the board ships at is still art direction — Tim's own
+   * template measures 1.15 tiles — and the old measurement stays here as the
+   * record of what the OLD reference showed. */
+  /* THE LIT RIM. Now measured off the reference by the same aligned-edge method
+   * as everything else (flip the image and a block's TOP edge becomes the
+   * profiler's bottom-edge case), and the reference turns out to draw a
+   * CHAMFER, not a glow:
+   *
+   *     reference   body 89.5 flat, hard step to 153, FLAT across 0.16 t,
+   *                 hard step down at the block's outer edge
+   *     ours (1.0/2.4/0.32)
+   *                 a 0.26 t RAMP — 97 → 103 → 109 → 119 → 135 → peak 137 for
+   *                 0.04 t → 113 → edge. Never flat, never at full value.
+   *
+   * So the gap was mostly SHAPE. 1.3 of 8 is the reference's own 0.16 t, and a
+   * narrower, fainter companion stops the core smearing into a halo — the
+   * companion exists so the edge is not vector clip-art, not so it becomes a
+   * glow around the block.
+   *
+   * The rim COLOUR is deliberately not touched. The reference's lip renders at
+   * L 153 against our 147, and closing that 4% would mean brightening
+   * PAL.wallLit, whose relative luminance is PINNED at 0.323 because the volt
+   * GATE wins against its own maze on exactly that gap (PROTECT #2, named as
+   * fragile). L 153 would take volt/maze from 2.15x to 1.97x. Six luminance
+   * points is not worth spending a protected margin on. */
+  var RIM_W       = 1.3;    // the crisp lit core on the top/left faces — 0.16 tile
+  var RIM_SOFT_W  = 1.9;    // its soft companion, at RIM_SOFT_A
+  var RIM_SOFT_A  = 0.22;
+  /* THE CAST SHADOW — and the reason it is DIRECTIONAL rather than merely big.
+   *
+   * The first attempt at depth used the reference's apparent blur radially, and
+   * because this maze runs ONE-TILE corridors it filled every corridor from all
+   * four sides and the whole board went black. Backing the blur off to 1.6
+   * fixed the black board and left no shadow at all: the measured profile below
+   * a block was DEAD FLAT at 0.85-0.86 of the open floor from 0.2 t to 0.8 t —
+   * a uniform pool, not a shadow. That is the finding this round exists to fix.
+   *
+   * The fix is not more blur, it is DIRECTION. A canvas shadow is a Gaussian
+   * around an offset silhouette, so it bleeds upward by (blur - dy) and leftward
+   * by (blur - dx). Hold dy >= blur and the shadow can never climb ABOVE its own
+   * caster — a horizontal corridor is then lit from below no matter how long the
+   * shadow gets, which is what makes a deep shadow safe here.
+   *
+   * The numbers come from the reference's own two profiles (down, and right via
+   * the transposed pass), not from taste:
+   *     DOWN   floor darkens to 0.65x under the block and recovers by ~0.65 t
+   *            -> visible shadow ends 5.3 px below an 8 px tile: dy + blur.
+   *     RIGHT  floor darkens to 0.80x and recovers by ~0.28 t
+   *            -> 2.5 px: dx + blur.
+   * dy 4.2 / dx 1.4 / blur 1.1 satisfies both. And because BOTH offsets now
+   * exceed the blur, the shadow bleeds neither upward nor leftward at all: it
+   * exists only down and to the right of the thing casting it, which is the
+   * whole reason a shadow this deep is safe in a one-tile corridor.
+   *
+   * Measured result against the reference, same instrument on both:
+   *     down   ref 15.0 (0.65x floor) at 0.32 t, flat, recovered by 0.70 t
+   *            us  15.9 (0.64x floor) at 0.34 t, flat, recovered by 0.70 t
+   *     right  ref 22.7 of 28.4 (0.80x) over 0.25 t
+   *            us  19.3 of 22.8 (0.84x) over 0.25 t
+   *
+   * WHAT SURVIVES THE CAMERA. `CAST_DY` and `CAST_A` — the measured reach and
+   * the measured depth — now drive the contact gradient at the foot of every
+   * south face (see drawWallRow). `CAST_DX`, `CAST_BLUR`, `CONTACT_DY`,
+   * `CONTACT_BLUR` and `CONTACT_A` described a canvas Gaussian and are gone with
+   * it: there is no offset silhouette any more, because the thickness is drawn
+   * as an actual face. The RIGHT-hand profile above is unrepresented for the
+   * same reason the camera hides the east and west faces — nothing on this board
+   * casts sideways any more. */
+  var CAST_DY = 4.2, CAST_A = 0.50;
+
+  /* ── THE EXTRUDED, LIT BOARD — every number the baked stone is painted with.
+   *
+   * ALL OF THEM ARE MODULE CONSTANTS AND NONE OF THEM READS STATE. Not the
+   * clock, not the balance, not the streak, not the rung, not the session. That
+   * is RG-C5 satisfied by construction rather than by audit, and it is also what
+   * makes a settled board byte-identical (PROTECT #6): the whole of this
+   * lighting is a pure function of (col,row) and these values, evaluated once
+   * into the bake. There is no per-frame paint here at all. */
+  var HEAT_COLD    = 0.060; // below this a pool has skinned over completely
+  var LIP_BUCKETS  = 5;     // heat classes for the cliff's hot lip
+  var LIP_CORE_A   = 0.55;  // the chamfer right under the pool's edge
+  var LIP_MID_A    = 0.34, LIP_T1 = 0.13;
+  var LIP_LOW_A    = 0.09,  LIP_T2 = 0.46;
+  var FACE_AO_A    = 0.72;  // the cliff darkening into the floor it stands on
+  var FACE_AO_T    = 0.42;
+  var WALL_SHADOW_K = 2.4;  // a 1.15-tile cliff throws further than a 1-tile object
+  var WALL_SHADOW_A = 0.62;
+  var ISLAND_N     = 4;     // cooled plates per cell at full cold, 0 at full heat
+  var ISLAND_R0    = 0.09, ISLAND_R1 = 0.21;   // plate radius, in tile widths
+  var ISLAND_FLAT  = 1.35;  // plates lie ON the pool, so they take its foreshortening
+  var ISLAND_SHADE_A = 0.16;// and sit a little below its surface
+  var JITTER_STEPS = 4;     // per-block value variation, so no two blocks match
+  var JITTER_A     = 0.06;
+  var BEVEL_K      = 0.26;  // the top face's moulded edge, as a share of the lift
+  var BEVEL_LIT_A  = 0.13, BEVEL_DARK_A = 0.30;
+  var RIM_BUCKETS  = 4;     // heat classes for the lit edge
+  var RIM_CORE_K   = 0.55;  // the crisp core, against a pool that now carries its own edge
+  var DOT_SEAT_A   = 0.16;  // the ember's own scorch on the causeway
+  var DOT_SEAT_R   = 2.6;   // in coin radii
+  var DOT_HALO_A   = 0.30;  // the live coal's glow, on screen only
+  var PLATE_ROCK_A = 0.30;  // how much rock the cavern plate shows at all
+  var PLATE_FADE_A = 0.55;  // and how far away it is
+  var DOT_HALO_R   = 3.1;
+  var CHECKER     = 1;      // checker cell, in tiles
+  var COIN_R      = 1.45;   // 0.18 tile — leaves the corridor floor some air
+  var COIN_SHADE  = 0.45;   // how far the coin's own shadow sits below it
+  /* THE X-RAY DIM, as ONE constant. It was a bare 0.62 inside coinPaths, which
+   * was fine while there was one way to paint a coin; there are two now (the
+   * sheet and the paths) and "behind that block" has to be the SAME tell in
+   * both or the fallback reads as a different rule rather than as the same coin
+   * drawn a different way. */
+  var COIN_XRAY_A = 0.62;
+  /* THE SPIN, in frames per sheet cell. A MODULE CONSTANT, and that is the
+   * whole of RG-C5 here: the coin turns at one rate for every player, on every
+   * rung, at every wager, in every session. 6 frames a cell over the sheet's 10
+   * cells is 60 frames — one full turn a second at the arcade's 60.606 Hz. The
+   * same 6 the power orb breathes on, deliberately: two clocks on one board
+   * that are ALMOST the same rate beat against each other. */
+  var COIN_SPIN_F = 6;
+  /* Where the spin RESTS once the round resolves. `boardIsSettled()` stops the
+   * power orb breathing so the death can come to rest, and a field of 509
+   * spinning coins is a far larger idle loop than one pulsing orb — so it stops
+   * on the same predicate. Cell 0 is the widest face the sheet has (22 of its
+   * 48 px, against 2 px edge-on): the coin comes to rest showing its money,
+   * which is the same reasoning as POWER_REST_R resting at the orb's mid
+   * radius rather than wherever the sine happened to be. */
+  var COIN_REST_CELL = 0;
+  var POWER_R     = 2.3;    // 0.29 tile
+  var POWER_BREATH= 0.4;    // ± while a run is LIVE. Never while it is settled.
+  var POWER_REST_R= POWER_R;// power-orb radius once the board is a still life
+  var GATE_W      = 0.95, GATE_GLOW = 3.4;
+  /* The gate when no run is live. It is the SAME ember object at 42% — dimmed,
+   * not recoloured. It used to be `#3a2b10`, a cold brown filament, chosen when
+   * the gate was an 8px square on pure black; on a lit slab a brown arch reads
+   * as rust rather than as an unpowered light, and PROTECT #2 wants the gate on
+   * the ember side of the two-value split whether or not it is charged. */
+  var GATE_IDLE_A = 0.5;
+  /* The SHUT gate is dimmer than the idle one on purpose: idle means "not yet",
+   * shut means "not any more", and the second has to be the quieter of the two
+   * or the board keeps pointing at a destination that no longer exists. */
+  var GATE_SHUT_A = 0.34;
+  var GATE_BAR_H  = 1.2;    // the blood lintel, in logical px
+  var SHADOW_A    = 0.32;   // sprite contact shadows
+
+  /* ── THE COIN SHEET ───────────────────────────────────────────────────────
+   *
+   * `js/coinsheet.js` carries the coin as two 480x48 sprite sheets — ten 48px
+   * cells of one turn about the vertical axis, live and dead — as data URIs.
+   * Why a sprite at all, and why a data URI rather than a linked PNG, is
+   * documented at the top of that file; the short of the second is that a
+   * file://-loaded <img> TAINTS the canvas and every pixel instrument in this
+   * repo reads the board back with getImageData().
+   *
+   * TWO Image OBJECTS, MADE ONCE, HERE. Not per frame, not per row, not per
+   * coin: 509 coins reach the screen every frame and anything allocated inside
+   * that loop is 509 allocations at 60 Hz. Made at module load rather than in
+   * boot() because the node gate never calls boot() — it loads this file and
+   * renders — and a coin the gate cannot see is a coin the gate cannot check.
+   *
+   * `typeof Image` is the headless guard. Every `_qa-*` probe that drives the
+   * renderer in bare node has no Image constructor, gets no sheet, and paints
+   * the procedural coin exactly as it did before this change. */
+  /* THE PIXEL CAST. Same contract as the coin sheet directly below: built at
+   * module load, guarded on `typeof Image` so every bare-node _qa probe gets
+   * null and keeps painting the procedural cast exactly as before. A missing
+   * atlas is therefore a VISUAL fallback, never a crash and never a silent
+   * blank — castCell() returns null and the caller draws the old art. */
+  var castImg = null, CAST_CELL = 0;
+  var CAST_ROW = { player: 0, chaser: 1, ambusher: 2, flanker: 3, erratic: 4, stalker: 5 };
+  (function () {
+    var C = root.SwoobahCast;
+    if (!C || typeof Image === 'undefined') return;
+    CAST_CELL = C.CELL;
+    var im = new Image();
+    im.src = C.src;
+    castImg = im;
+  }());
+  /* Ear pose is a STATE, never a clock: RG-C5 forbids a celebration that varies
+   * with value, and a looping ear would also be the 38 Hz problem again. */
+  var CAST_DANGER_TILES = 5;
+  /* render() parks the frame's state here so the cast draws, which are reached
+   * through several call depths, can read the player position without threading
+   * a parameter through code the QA harness pins by signature. */
+  var S_CAST = null;
+  function castPose(s, col, row, isPlayer) {
+    if (!castImg || !castImg.complete || !castImg.naturalWidth) return -1;
+    if (isPlayer) return s.justAte ? 3 : 0;          // PLAYFUL when eating, else UP
+    var p = s.player;
+    if (p && Math.abs(col - p.col) + Math.abs(row - p.row) <= CAST_DANGER_TILES) return 1;  // FLAT
+    return ((col + row) & 1) ? 2 : 4;                // NEUTRAL / TILT
+  }
+  /* blit one atlas cell centred on (cx, cy) at h logical px tall. */
+  /* ── THE INTEGER SNAP ──────────────────────────────────────────────────────
+   * ENTIRELY SEPARATE FROM THE CAMERA. It shares no constant with CAM_Z, it is
+   * off by its own switch, and it fixes a different defect. Do not entangle them.
+   *
+   * WHAT IT FIXES, AND WHAT THE RECORD GOT WRONG. HANDOFF's ranked item 2 says
+   * "a 24px sprite draws at ~13px and the pixel art turns to mush". Measured off
+   * this very drawImage call with `getTransform()` read at the instant of the
+   * call (`_qa-followcam.mjs`, real device emulation):
+   *
+   *     Pixel 7      412x915 DPR 2.625   66.93 device px   =  2.7888x the atlas
+   *     iPhone 14Pro 393x852 DPR 3       72.79 device px   =  3.0328x
+   *
+   * The cast is UPSCALED ~3x on a phone. `13` is the LOGICAL argument below, and
+   * it stopped being a screen size the day the 224x288 backbuffer came out —
+   * `setTransform(dscale)` multiplies it by 5.1 to 5.6. NOTHING IS BEING
+   * DOWNSAMPLED. And zooming in RAISES dscale, so a follow camera makes the
+   * upscale LARGER, not sharper: the camera cannot fix this and never could.
+   *
+   * The defect is that the upscale is NON-INTEGER. `imageSmoothingEnabled=false`
+   * is honoured, so each source pixel gets a run of floor(s) or ceil(s)
+   * destination pixels: at 2.7888x a single source column lands 2 px wide in one
+   * place and 3 px in another, in the same row. Sharp, but LUMPY — some of the
+   * artist's pixels are 50% fatter than their neighbours, and which ones changes
+   * with sub-pixel position. That is what reads as "wrong".
+   *
+   * THE FIX IS TO PICK THE DESTINATION SIZE SO THE RATIO IS A WHOLE NUMBER. The
+   * scale is read LIVE off the context rather than recomputed from dscale x povS,
+   * because the transform in force is the ground truth and a re-derivation can
+   * drift from it (it is a different number inside `standOn`'s ctx.scale, and a
+   * different one again under the camera). Only the SCALE has to be integral —
+   * the origin does not: a half-open destination interval of length N contains
+   * exactly N pixel centres wherever it starts, so a fractional origin shifts the
+   * sprite by under a pixel and leaves every run exactly N wide.
+   *
+   * IT SHIPS ON, AND ONLY WHERE IT WINS — Tim's call, 17 Aug, off the measured
+   * table below. The snap is not a boolean about the BUILD, it is a question
+   * asked of the SURFACE, and the answer differs by surface:
+   *
+   *     Pixel 7        66.93 -> 72.00   3x   +7.6%   SNAP
+   *     iPhone 14 Pro  72.79 -> 72.00   3x   -1.1%   SNAP
+   *     iPhone SE      41.00 -> 48.00   2x  +17.1%   SNAP
+   *     desktop 1440   27.67    1.15x       -13.3%   SKIP
+   *     desktop 1920   33.21    1.38x       -27.7%   SKIP
+   *
+   * 1x IS THE ONE ANSWER THAT IS ALWAYS WRONG, and that is the whole rule. Every
+   * other rung is a small move onto an exact pixel grid; 1x is a COLLAPSE onto
+   * the atlas's own 24 px, which throws away everything the surface was giving.
+   * It is reached only when 13 x scale / 24 rounds down to 1 — i.e. below 1.5,
+   * where the sprite is already so close to native that the snap has nothing
+   * left to buy and 13-28% of the figure to spend. So: snap at 2x and above,
+   * pass through at 1x.
+   *
+   * THE CONDITION IS ON THE ACHIEVED SCALE, NOT ON devicePixelRatio, and that is
+   * deliberate. DPR is a proxy that happens to correlate today (a DPR-1 board
+   * maxes at 524 CSS px, so dscale tops out at 2.594 and desktop lands at 1x at
+   * CAM_Z 1) and it stops correlating the moment anything else moves — a zoom, a
+   * wider panel, a 1.5x Windows display. Reading the live transform asks the only
+   * question that matters: what would this blit actually land on. NOTE that the
+   * camera moves this number: povS carries CAM_Z into the transform, so at
+   * CAM_Z 1.62 the DPR-1 desktop is no longer at 1x and DOES snap. That is the
+   * rule working, not an exception to it — `_qa-followcam.mjs` prints the whole
+   * table at every rung so the consequence is on the page rather than in a head. */
+  var CAST_SNAP = true;
+  /* The lowest integer the snap is allowed to land on. Below this it passes the
+   * unsnapped height straight through. See the block above: 1x is a collapse,
+   * every other rung is an alignment. */
+  var CAST_SNAP_MIN_X = 2;
+
+  /** The live device-px-per-logical-px in force on `x`, or 0 if it cannot be
+   *  read. Guarded because the node gate and several probes drive the render
+   *  path through a stub context that has no getTransform; those never reach
+   *  here anyway (castBlit returns false with no `Image`), but a renderer that
+   *  throws inside a QA harness is worse than one that skips an optimisation. */
+  function ctxScaleY(x) {
+    if (!x || typeof x.getTransform !== 'function') return 0;
+    var t = x.getTransform();
+    return (t && isFinite(t.d) && t.d > 0) ? t.d : 0;
+  }
+
+  /** `h` adjusted so that h x (device scale) is a whole multiple of CAST_CELL —
+   *  i.e. every source pixel gets the same number of screen pixels.
+   *
+   *  THREE WAYS OUT, and each is a passthrough of the ORIGINAL `h` rather than a
+   *  clamp, so the unsnapped path is byte-identical wherever the snap declines:
+   *    • the scale cannot be read (stub context, node gate)  -> h
+   *    • the nearest multiple is below CAST_SNAP_MIN_X       -> h
+   *  Only when it lands on 2x or better does it return a snapped height. */
+  function castSnapH(x, h) {
+    var d = ctxScaleY(x);
+    if (!d) return h;
+    var n = Math.round(h * d / CAST_CELL);
+    if (n < CAST_SNAP_MIN_X) return h;
+    return n * CAST_CELL / d;
+  }
+
+  function castBlit(rowIdx, pose, cx, cy, h) {
+    if (!castImg || !castImg.complete || !castImg.naturalWidth || pose < 0) return false;
+    var dh = CAST_SNAP ? castSnapH(ctx, h) : h;
+    var sm = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = false;               // pixel art: never resample soft
+    /* FEET STAY ON THE GROUND when the size changes: the anchor is (cx, cy) with
+     * the sprite hanging above it, which is the same anchor the unsnapped path
+     * uses, so the snap moves the sprite's TOP and never the tile it stands on. */
+    ctx.drawImage(castImg, pose * CAST_CELL, rowIdx * CAST_CELL, CAST_CELL, CAST_CELL,
+                  cx - dh / 2, cy - dh, dh, dh);
+    ctx.imageSmoothingEnabled = sm;
+    return true;
+  }
+
+  /* ── THE BOARD'S TWO SURFACES, AS TILES ────────────────────────────────────
+   *
+   * `PAL.floor` and `PAL.wall` were a COLOUR where the reference
+   * (characterpacman/'map new.jpg') has cracked basalt and molten flow with
+   * cooled-crust islands. A colour is not the art. `js/lavatiles.js` carries the
+   * two generated 128px tiles and this is where they land on the board:
+   *
+   *     TILE-TL-floor  the basalt causeway  -> every PAL.floor fill
+   *     TILE-BL-lava   the molten pool      -> every wall TOP FACE
+   *
+   * NOTHING ELSE CHANGES. The south faces, the contact gradients, the lit rims,
+   * the checker, the watermark and the GATE all still paint exactly what they
+   * painted — which is why the hot edge on a pool is still there without a lip
+   * tile: `PAL.wallLit` strokes it in code, on the north and west edges of every
+   * top face, and it is visible in the render Tim approved. The generated lip and
+   * rim tiles are deliberately NOT wired (they are pictures of an EDGE, not
+   * tiles: any crop either repeats the feature as a rigid lattice or discards
+   * the art).
+   *
+   * THE REPEAT IS TWO CELLS, and that is the one decision here. One tile per
+   * cell puts an identical crust blob in every single wall block and the pool
+   * reads as wallpaper. Two cells breaks the lattice and is also 1:1 with the
+   * device on a Pixel 7 (2 cells = 48.4 CSS = 127 device px), so the tile is
+   * never upscaled on the phone the board is judged on.
+   *
+   * THE SWITCH IS `TEX_ON`, IT DEFAULTS ON, AND OFF IS BYTE-IDENTICAL. Off,
+   * `drawBoardTex` returns false on its first line and render() walks the
+   * unchanged flat path — the same relationship `CAM_Z === 1` has to the camera,
+   * and proved the same way (a bit-identical frame hash, `_qa-lavatex.mjs`).
+   *
+   * A DATA URI, NOT A LINKED PNG, for the reason js/coinsheet.js and
+   * js/castsheet.js are: this game is opened by double-clicking index.html, and
+   * under file:// a linked <img> TAINTS the canvas — which would leave the board
+   * looking right while every getImageData in the QA suite threw.
+   *
+   * IT FALLS BACK, IT NEVER HALF-PAINTS. Guarded on `typeof Image` (so every
+   * bare-node probe, and validate.mjs, keeps measuring the flat board exactly as
+   * before) and on BOTH tiles reporting decoded — a data URI still decodes
+   * asynchronously, and a frame with a textured causeway inside a flat pool
+   * would be worse than either. */
+  var TEX_ON = true;
+  var TEX_CELLS = 2;
+  /* THE BEAT LAYER — see texRowPat2. 3.7 shares no period with 2 inside 37
+   * cells, which is wider than the board, and the phase offset stops the two
+   * layers from starting on the same pixel at the board's own corner. */
+  var TEX_CELLS2 = 3.7, TEX_PHASE2 = 0.37, TEX_BEAT_A = 0.50;
+  var texFloor = null, texLava = null;
+  (function () {
+    var T = root.SwoobahLavaTiles;
+    if (!T || typeof Image === 'undefined') return;
+    texFloor = new Image(); texFloor.src = T.floor;
+    texLava = new Image(); texLava.src = T.lava;
+  })();
+
+  /** Can the textured board be painted THIS frame? Read live, per frame, for the
+   *  same reason `coinSheet()` reads `complete && naturalWidth` live: it is the
+   *  browser's own answer and there is no second flag to fall out of step. */
+  function texReady() {
+    if (!TEX_ON || !texFloor || !texLava) return false;
+    if (!texFloor.complete || !texFloor.naturalWidth) return false;
+    if (!texLava.complete || !texLava.naturalWidth) return false;
+    return true;
+  }
+
+  /** One tile laid across ROW `row` at a TEX_CELLS-cell repeat, lifted by `dy`.
+   *
+   *  ANCHORED TO THE BOARD, NOT THE SCREEN. The pattern's transform is built
+   *  from the projection itself — its origin is the row's own left edge and its
+   *  step is TEX_CELLS columns wide — so the texture is a property of the stone
+   *  rather than of where the stone happens to be drawn.
+   *
+   *  IT IS PER ROW, AND THAT IS A FIX, NOT A REFINEMENT. It used to be ONE
+   *  pattern for the whole board, whose step was `povX(1,0) - povX(0,0)` — the
+   *  FAR row's column width. That is correct only while povX is affine in the
+   *  column INDEPENDENTLY OF DEPTH, which is true at POV_KX = 1 and false at
+   *  1.3125: the near row is 1.3125x wider than the far one, so a far-row step
+   *  laid across the whole board put the crust down 31.2% too DENSE at the near
+   *  edge and slid it ~189 device px against the blocks it belongs to. A
+   *  converging quad is not expressible as one affine pattern; a ROW is, because
+   *  every point in it is at (very nearly) one depth. Fifty setTransforms, at
+   *  bake time, once.
+   *
+   *  THE RESIDUAL IS THE ROW'S OWN CONVERGENCE and it is named: the row's top
+   *  edge is at s(row) and its bottom at s(row+1), and this uses the mid-depth
+   *  s(row+0.5) for both. At POV_KX 1.3125 over 50 rows that is 0.60% of a
+   *  column width across one row — a quarter of a device pixel. `_qa-extrude.mjs`
+   *  measures the convergence of the PAINT against the geometry rather than
+   *  taking this sentence's word for it, and its must-fail control is this
+   *  function with the old whole-board step put back.
+   *
+   *  Y IS NOT PER ROW, deliberately. POV_KY is 1, so povY is linear in the row
+   *  index and every row is exactly the same depth; anchoring y once at the
+   *  board's far edge is what makes the crust FLOW down the board instead of
+   *  restarting at every row seam.
+   *
+   *  `dy` is the wall's extrusion: a top face is drawn POV_WALL above its own
+   *  footprint, so its texture has to be lifted by the same amount or the pool
+   *  would slide against the board it is part of. */
+  function texRowPat(x, img, row, dy, cells, phase) {
+    var p = x.createPattern(img, 'repeat');
+    if (!p || !p.setTransform || typeof DOMMatrix === 'undefined') return null;
+    var u = row + 0.5, n = cells || TEX_CELLS, ph = phase || 0;
+    var w = (povX(1, u) - povX(0, u)) * n;
+    var h = (povY(1) - povY(0)) * n;
+    p.setTransform(new DOMMatrix()
+      .translateSelf(povX(0, u) + w * ph, povY(0) + (dy || 0) + h * ph * 1.7)
+      .scaleSelf(w / img.width, h / img.height));
+    return p;
+  }
+
+  /** The SAME tile, twice, at two scales that share no common period — and this
+   *  is what actually stops the board reading as wallpaper.
+   *
+   *  A tile at a 2-cell repeat puts an identical crust blob every 2 cells, which
+   *  on a 377 CSS px view is twelve identical stamps across the frame. Every
+   *  per-cell fix for that (a tint, a mirror, a phase jump) draws the CELL GRID
+   *  while removing the tile grid, which is a worse artefact than the one it
+   *  replaces: rock does not come in 8 px squares.
+   *
+   *  Two incommensurate scales have no such boundary anywhere. 2 cells and 3.7
+   *  cells beat against each other with a period of 37 cells — wider than the
+   *  whole board — so no stamp is ever repeated inside a frame, and the seam
+   *  count is zero because neither layer has a seam. It is one extra fill.
+   *
+   *  IT IS NOT NOISE AND IT IS NOT RANDOM. Both layers are the same authored
+   *  tile at the same board anchor; the board is still deterministic to the bit,
+   *  and both still CONVERGE with the geometry because both go through the same
+   *  per-row transform. */
+  function texRowPat2(x, img, row, dy) {
+    return texRowPat(x, img, row, dy, TEX_CELLS2, TEX_PHASE2);
+  }
+
+  /** The same tile laid on a wall's SOUTH FACE — a vertical section, not more
+   *  ground stood on its end. Same horizontal step as the row's floor (so the
+   *  rock is continuous around the lip), one whole tile over the face's height.
+   *
+   *  The face's two vertical edges are both at depth row+1, so unlike the top
+   *  face this quad is a plain rectangle and the pattern lands on it exactly. */
+  function texFacePat(x, img, row, tiles) {
+    var p = x.createPattern(img, 'repeat');
+    if (!p || !p.setTransform || typeof DOMMatrix === 'undefined') return null;
+    var u = row + 1, t = tiles || TEX_FACE_TILES;
+    var w = (povX(1, u) - povX(0, u)) * TEX_CELLS * (t / TEX_FACE_TILES);
+    p.setTransform(new DOMMatrix()
+      .translateSelf(povX(0, u) + (tiles ? w * TEX_PHASE2 : 0), povY(u) - POV_WALL_Z)
+      .scaleSelf(w / img.width, (POV_WALL_Z * t) / img.height));
+    return p;
+  }
+
+  /* ── THE HEAT FIELD — WHY THE POOL IS NOT ONE COLOUR ───────────────────────
+   *
+   * THE PROBLEM IT SOLVES, AS A NUMBER. 724 of 1250 cells are wall, so painting
+   * every wall top face as open molten rock puts 55.8-60.4% of the frame at one
+   * saturated mid-orange (`output/extrude/lavafrac.mjs`, the loose ruler).
+   * Tim's own reference — `characterpacman/map new.jpg`, cropped to its board —
+   * measures 22.7% on the SAME ruler. The board was not 95% orange because the
+   * tile is wrong; it was 95% orange because a lava field is mostly CRUST and we
+   * were painting all of it as pool.
+   *
+   * WHAT IT IS. A deterministic scalar over the board: 1 is open molten rock, 0
+   * is rock that cooled over long enough ago to be black. Two octaves of value
+   * noise (one at region scale, one at block scale) times a falloff from the
+   * board's outer edge. Nothing in it reads the clock, the balance, the streak
+   * or the session — it is a pure function of (col,row) and the constants below,
+   * which is what makes it RG-C5 safe by construction and what makes a settled
+   * board byte-identical (PROTECT #6).
+   *
+   * IT DOES FOUR OF TIM'S SIX SCOPE ITEMS AT ONCE, which is why it is one field
+   * and not four systems:
+   *
+   *   VALUE STRUCTURE  most cells are cold, so most of the frame is dark stone
+   *   NON-REPEATING    neighbouring cells get different vein variants, so the
+   *                    SAME tile art reads differently cell to cell
+   *   THE LIGHT        the field IS the light source. Floor spill, wall-top rim,
+   *                    the lip chamfer and the ambient dim are all read off it,
+   *                    so the light and the thing emitting it cannot disagree
+   *   THE PALETTE RAMP white-hot core -> orange -> deep red -> cooled crust is
+   *                    the vein ramp, and where a cell sits on it is its heat
+   *
+   * THE EDGE FALLOFF IS THE VIGNETTE, AND IT IS STRUCTURAL RATHER THAN POST.
+   * "Falls off to near-black at the board's outer edges" is not a darkening laid
+   * over the frame (that would be scope item 9, which Tim cut) — it is that
+   * there is no lava out there to light it. Same picture, honest cause. */
+  var HEAT_REGION = 8.5;      // cells across one region of the coarse field
+  var HEAT_DETAIL = 5.0;      // cells across one blotch of the fine field
+  var HEAT_MIX    = 0.86;     // how much of the field is region rather than blotch
+  var HEAT_EDGE   = 3.5;      // cells of cooling inward from the board's rim
+  var HEAT_BIAS   = 0.383;     // the field's own centre; above it a cell is hot
+  var HEAT_GAIN   = 2.60;     // how hard the field is pushed to its two ends
+  /* Integer hash -> [0,1). Math.imul so the multiply stays 32-bit on every
+   * engine; a float multiply here would lose the low bits and the field would
+   * differ between browsers, which a byte-identical board cannot afford. */
+  function heatHash(i, j) {
+    var n = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ 0x5f356495;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+  /** Smooth value noise — bilinear between four hashed lattice points, with the
+   *  cubic smoothstep that stops the lattice showing as a grid. */
+  function heatNoise(x, y) {
+    var i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
+    var u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    var a = heatHash(i, j), b = heatHash(i + 1, j);
+    var c = heatHash(i, j + 1), d = heatHash(i + 1, j + 1);
+    var t = a + (b - a) * u;
+    return t + ((c + (d - c) * u) - t) * v;
+  }
+  var heatCache = null;
+  /** The heat of cell (c,r), 0..1. Built once for the whole board — it is a
+   *  function of the LAYOUT's dimensions and of nothing that changes. */
+  function heatAt(c, r) {
+    if (!heatCache) {
+      heatCache = new Float32Array(COLS * ROWS);
+      for (var rr = 0; rr < ROWS; rr++) {
+        var ey = Math.min(rr + 0.5, ROWS - 0.5 - rr) / HEAT_EDGE;
+        ey = ey >= 1 ? 1 : ey * ey * (3 - 2 * ey);
+        for (var cc = 0; cc < COLS; cc++) {
+          var ex = Math.min(cc + 0.5, COLS - 0.5 - cc) / HEAT_EDGE;
+          ex = ex >= 1 ? 1 : ex * ex * (3 - 2 * ex);
+          var n = HEAT_MIX * heatNoise(cc / HEAT_REGION + 3.71, rr / HEAT_REGION + 11.37)
+            + (1 - HEAT_MIX) * heatNoise(cc / HEAT_DETAIL + 61.13, rr / HEAT_DETAIL + 17.91);
+          var v = (n - HEAT_BIAS) * HEAT_GAIN + 0.5;
+          v = v < 0 ? 0 : v > 1 ? 1 : v;
+          heatCache[rr * COLS + cc] = v * ex * ey;
+        }
+      }
+    }
+    return (c < 0 || c >= COLS || r < 0 || r >= ROWS) ? 0 : heatCache[r * COLS + c];
+  }
+
+  /* ── THE TWO MATERIALS ARE ONE TILE ────────────────────────────────────────
+   *
+   * `texLava` is a photograph of molten rock: bright channels around dark cooled
+   * islands. Both materials the board needs are already in it — what was missing
+   * is the ability to say HOW MUCH of a given cell is channel.
+   *
+   * So the tile is re-mapped ONCE, at bake time, into:
+   *
+   *   texCrust    every pixel pushed down onto a cooled-basalt ramp. The crack
+   *               STRUCTURE survives; only its value and saturation leave. This
+   *               is what a pool looks like once it has skinned over.
+   *   texVein[k]  the channels alone, on a transparent ground, on the hot ramp —
+   *               five variants whose only difference is HOW WIDE a channel has
+   *               to be to survive. k = 0 keeps only the whitest cores; k = 4
+   *               keeps everything the eye would call lava.
+   *
+   * A cell is then CRUST + the vein variant its heat asks for. Because both come
+   * from the same source pixels the two register exactly, so a cell reads as one
+   * continuous piece of rock that is more or less crusted over — not as two
+   * textures cross-faded.
+   *
+   * THE NORMALISATION IS READ OFF THE TILE, NOT TYPED. The ramps are indexed by
+   * the tile's own luminance normalised between its 2nd and 98th percentile, so
+   * re-rolling the tile art does not silently re-tune every threshold below.
+   *
+   * getImageData IS SAFE HERE and that is not luck: js/lavatiles.js is a DATA
+   * URI (see the note above), so the canvas is never tainted. A linked PNG under
+   * file:// would throw here and take the whole board down. */
+  var TEX_FACE_TILES = 1.0;                  // whole tiles down one wall face
+  var TEX_FACE_TILES2 = 1.85;                // its beat layer, incommensurate
+  var VEIN_STEPS = 5;
+  /* Where a channel has to sit on the tile's own value range to survive, per
+   * variant. Tuned against the measured lava fraction, not by eye — see
+   * `output/extrude/lavafrac.mjs` and the LAVA IS AN ACCENT check. */
+  var VEIN_T = [0.860, 0.700, 0.530, 0.330, 0.100];
+  var VEIN_SOFT = 0.075;                     // the channel's own soft shoulder
+  var texCrust = null, texVein = null;
+  var texDerived = false;
+
+  /** Interpolate a stop table `[[t, r,g,b], ...]` at t. */
+  function rampAt(tab, t) {
+    var i = 0;
+    while (i < tab.length - 2 && t > tab[i + 1][0]) i++;
+    var a = tab[i], b = tab[i + 1];
+    var f = b[0] === a[0] ? 0 : (t - a[0]) / (b[0] - a[0]);
+    f = f < 0 ? 0 : f > 1 ? 1 : f;
+    return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+  }
+  /* COOLED BASALT. Darker than the causeway at its floor and lighter at its
+   * peak, so a wall top is a different MATERIAL from the corridor it stands over
+   * rather than the same grey at a different height. */
+  var CRUST_RAMP = [[0, 20, 15, 15], [0.42, 52, 41, 38], [0.78, 88, 68, 60], [1, 124, 98, 84]];
+  /* THE FIRE RAMP — white-hot core, orange, deep red, cooled crust. Its middle
+   * two stops ARE `PAL.wall` and `PAL.wallLit`, and its bottom stop is
+   * `PAL.wallMass`: the palette did not need new colours, it needed the ones it
+   * had put in an order. The top stop is a warm off-white and never #FFFFFF. */
+  var FIRE_RAMP = [[0, 122, 45, 18], [0.42, 178, 62, 22], [0.68, 244, 103, 27],
+                   [0.87, 255, 196, 107], [1, 255, 233, 192]];
+
+  function texDeriveTiles() {
+    if (texDerived) return !!texCrust;
+    texDerived = true;
+    if (!texLava || !texLava.naturalWidth) { texDerived = false; return false; }
+    var w = texLava.naturalWidth, h = texLava.naturalHeight;
+    var s0 = surface(w, h);
+    if (!s0) return false;
+    s0.x.drawImage(texLava, 0, 0);
+    var src;
+    try { src = s0.x.getImageData(0, 0, w, h); } catch (e) { return false; }
+    var d = src.data, n = w * h, i;
+    var lum = new Float32Array(n);
+    for (i = 0; i < n; i++) {
+      lum[i] = (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) / 255;
+    }
+    /* the tile's own 2nd/98th percentile, by histogram — no sort of 16k floats */
+    var hist = new Int32Array(256), k;
+    for (i = 0; i < n; i++) hist[Math.min(255, (lum[i] * 255) | 0)]++;
+    var lo = 0, hi = 255, acc = 0;
+    for (k = 0; k < 256; k++) { acc += hist[k]; if (acc >= n * 0.02) { lo = k / 255; break; } }
+    acc = 0;
+    for (k = 255; k >= 0; k--) { acc += hist[k]; if (acc >= n * 0.02) { hi = k / 255; break; } }
+    var span = Math.max(1e-3, hi - lo);
+
+    var cs = surface(w, h);
+    if (!cs) return false;
+    var cim = cs.x.createImageData(w, h), cd = cim.data;
+    var vs = [], vim = [], vd = [];
+    for (k = 0; k < VEIN_STEPS; k++) {
+      var sv = surface(w, h);
+      if (!sv) return false;
+      vs.push(sv); vim.push(sv.x.createImageData(w, h)); vd.push(vim[k].data);
+    }
+    for (i = 0; i < n; i++) {
+      var t = (lum[i] - lo) / span;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      var c = rampAt(CRUST_RAMP, t);
+      cd[i * 4] = c[0]; cd[i * 4 + 1] = c[1]; cd[i * 4 + 2] = c[2]; cd[i * 4 + 3] = 255;
+      var f = rampAt(FIRE_RAMP, t);
+      for (k = 0; k < VEIN_STEPS; k++) {
+        var a = (t - VEIN_T[k]) / VEIN_SOFT;
+        a = a < 0 ? 0 : a > 1 ? 1 : a;
+        a = a * a * (3 - 2 * a);
+        vd[k][i * 4] = f[0]; vd[k][i * 4 + 1] = f[1]; vd[k][i * 4 + 2] = f[2];
+        vd[k][i * 4 + 3] = (a * 255) | 0;
+      }
+    }
+    cs.x.putImageData(cim, 0, 0);
+    texCrust = cs.cv;
+    texVein = [];
+    for (k = 0; k < VEIN_STEPS; k++) { vs[k].x.putImageData(vim[k], 0, 0); texVein.push(vs[k].cv); }
+    return true;
+  }
+
+  /* Set ONLY while the bake is painting. The two fill sites that carry a surface
+   * read it; every other line of paintFloor and drawWallRow is untouched, which
+   * is the point — the tiles replace two fillStyles and nothing else. */
+  var texPaint = false;
+
+  /* THE BAKE. The whole board, painted once into an offscreen canvas, at the
+   * device density the window will be blitted at.
+   *
+   * WHY BAKE-ONCE-BLIT-WINDOW AND NOT A PATTERN PER FRAME. `drawFloor` already
+   * had a `boardCache` blitted whole, and the follow camera BYPASSED it: the
+   * slab depends on camX/camY now, so the cache could not be keyed. This
+   * replaces that bypass instead of fighting it. The bake takes the camera OUT
+   * by pinning it at the board's centre, so what is left is a pure function of
+   * the LAYOUT and the device scale — and the live camera becomes a source
+   * RECTANGLE into it rather than a repaint. Texture complexity is therefore
+   * free at runtime: one drawImage per frame however much detail the tiles carry.
+   *
+   * IT IS 1:1. The bake is at `dscale * CAM_Z` device px per logical px, so the
+   * window's source rect is exactly canvas.width x canvas.height source texels
+   * into exactly that many device pixels — a straight copy, no resampling, and
+   * the tile art reaches the phone at the density it was authored for.
+   *
+   * THE CAMERA IS PINNED, NOT SWITCHED OFF, AND THAT DISTINCTION IS THE WHOLE
+   * FIDELITY OF THIS BAKE. Painting it in BASE space (CAM_ON false) and scaling
+   * the result up is the obvious thing to do and it is WRONG: every line width,
+   * every arc radius and every bleed in this renderer is a constant in LOGICAL
+   * px, so scaling the paint scales those too and the lit rims come out CAM_Z
+   * times too thick. Measured, that was 6.26% of the frame badly wrong against
+   * the render Tim approved. Pinning `camX/camY` at the view centre instead
+   * leaves the projection exactly as the live path computes it — same zoom, same
+   * rim, same radius — and the extra `translate` below is only what puts the
+   * board's own corner back at the bake's origin. The residual is then 0.19%.
+   *
+   * WHAT IS NOT IN IT. The GATE (it is state — a charge level and a lock, not a
+   * surface) and the layer-clear FLASH (the flash inverts the board's ink, which
+   * is the one thing a static bake cannot be). Both fall back to the paint path
+   * they already had. Everything else — the slab, its rounded corners, the
+   * checker, every south face, every contact shadow, every top face, every lit
+   * rim and the maker's mark — is baked.
+   *
+   * THE WALLS DO NOT MOVE, so this survives a layer clear without a rebake:
+   * `M.build()` reads the same LAYOUT every time and only the orbs are ever
+   * removed (the same fact `occlusionTable` is built on). The key is the device
+   * density alone. */
+  var texBake = null;
+  /* THE STONE THAT STANDS IN FRONT OF THE GATE, on its own small layer.
+   *
+   * WHY THIS EXISTS, AND IT IS NOT AN OPTIMISATION. The GATE cannot go in the
+   * bake (it is a readout — a charge level and a lock), so render() draws it
+   * after the blit. That puts it one step LATER in the painter's order than the
+   * row loop did, and the row loop's order was load-bearing: the arch is set
+   * into row 1's south face and its bloom is a 3.4 x dscale DEVICE-px shadow,
+   * which the stone in the row in front of it used to paint over.
+   *
+   * MEASURED, NOT ARGUED. `_qa-followcam.mjs`'s lock check counts the device
+   * pixels that respond to `round.phase.kind`; with the gate drawn last that
+   * count went 1734 -> 2800 and its box widened from 72 to 107 device px, which
+   * took a green check red. The bloom really was escaping.
+   *
+   * SO THE ORDER IS PUT BACK, at O(1): the rows NEARER than the GATE are baked a
+   * SECOND time into a small transparent patch covering the arch's own box plus
+   * its bloom, and that patch is blitted over the gate. Three drawImages a frame
+   * instead of one, the third about 200 x 150 px. It carries EVERY row nearer
+   * than the gate rather than just the next one, so it does not depend on an
+   * argument about which row can reach — the small canvas does the clipping.
+   *
+   * The patch's transform offset is an INTEGER number of device pixels, so its
+   * stone is antialiased on the same sub-pixel phase as the board bake's and
+   * lands bit-identically on top of it. */
+  var texFront = null;
+  /* How many times the bake has actually RUN. Exported: "the bake happens ONCE,
+   * not per frame" is a claim about a counter, and a probe that re-derived it
+   * from frame timings would be measuring its own model. */
+  var texBakes = 0;
+
+  /* The LAYOUT the bake was painted from. paintFloor's lighting passes need the
+   * grid and are called through one argument-less hook; this is that argument,
+   * set for exactly the duration of the bake beside `texPaint`. */
+  var texGrid = null;
+
+  function texBakeBoard(grid) {
+    var k = dscale * CAM_Z;
+    if (texBake && texBake.k === k) return texBake;
+    var w = Math.ceil(VIEW_W * k), h = Math.ceil(VIEW_H * k);
+    var surf = surface(w, h);
+    if (!surf) return null;                                   // headless: no bake
+    texDeriveTiles();          // crust + the five vein widths, once, from texLava
+    /* PIN THE CAMERA AT THE VIEW CENTRE and shift the paint back by what that
+     * costs. With `cam` at the centre, `povX(p) = p * CAM_Z - (VIEW_W/2)(CAM_Z-1)`
+     * — so the board's own left edge lands at the bake's x = 0 once that constant
+     * is translated back in, and a base-space point p sits at exactly `p * k`
+     * device px. That identity is what makes the source rect below trivial. */
+    var wasX = camX, wasY = camY, row;
+    var ox = (VIEW_W / 2) * (CAM_Z - 1), oy = (VIEW_H / 2) * (CAM_Z - 1);
+    camX = VIEW_W / 2; camY = VIEW_H / 2;
+    texPaint = true;
+    texGrid = grid;
+    try {
+      surf.x.setTransform(dscale, 0, 0, dscale, ox * dscale, oy * dscale);
+      paintFloor(surf.x);
+      var grad = wallGradient(surf.x, PAL.wall);   // the fallback if a pattern fails
+      /* `null` for the state, which is how the GATE stays out: drawWallRow only
+       * draws it when it is given one. */
+      for (row = 0; row < ROWS; row++) drawWallRow(null, surf.x, grid, row, grad, false);
+      texFront = bakeGateFront(grid, ox, oy);
+    } finally {
+      texPaint = false;
+      texGrid = null;
+      camX = wasX; camY = wasY;
+    }
+    texBake = { cv: surf.cv, k: k, w: w, h: h };
+    texBakes++;
+    return texBake;
+  }
+
+  /** The GATE's own box plus its bloom, re-baked with ONLY the rows nearer than
+   *  the GATE in it. Called from inside texBakeBoard's pinned-camera block, so
+   *  every povX/povY here is already in the bake's space.
+   *
+   *  `ox`/`oy` are that block's translate; the patch's own origin is subtracted
+   *  as a WHOLE number of device pixels so the stone keeps the board bake's
+   *  sub-pixel phase and overlays it exactly. */
+  function bakeGateFront(grid, ox, oy) {
+    var g0 = M.GATE.row, row;
+    var yB = povY(g0 + 1);
+    var xl = povX(M.GATE.col, g0 + 1), xr = povX(M.GATE.col + 1, g0 + 1);
+    var cx = (xl + xr) / 2, half = (xr - xl) * 0.40;
+    /* shadowBlur is in DEVICE px and skips the transform, so `GATE_GLOW * dscale`
+     * device px is GATE_GLOW LOGICAL px here. Four blur radii plus the stroke is
+     * well past where a gaussian has anything left. */
+    var pad = GATE_GLOW * 4 + GATE_W * 2;
+    var lx = cx - half - pad, ly = yB - POV_WALL_Z * 0.55 - half - pad;
+    var rx = cx + half + pad, ry = yB + pad;
+    var bx = Math.floor((lx + ox) * dscale), by = Math.floor((ly + oy) * dscale);
+    var w = Math.ceil((rx + ox) * dscale) - bx, h = Math.ceil((ry + oy) * dscale) - by;
+    if (!(w > 0 && h > 0)) return null;
+    var surf = surface(w, h);
+    if (!surf) return null;
+    surf.x.setTransform(dscale, 0, 0, dscale, ox * dscale - bx, oy * dscale - by);
+    var grad = wallGradient(surf.x, PAL.wall);
+    for (row = g0 + 1; row < ROWS; row++) drawWallRow(null, surf.x, grid, row, grad, false);
+    return { cv: surf.cv, bx: bx, by: by, w: w, h: h };
+  }
+
+  /* ── THE PLATE BEHIND THE SLAB ─────────────────────────────────────────────
+   *
+   * WHY IT EXISTS NOW AND DID NOT BEFORE. At POV_KX 1 the board was a rectangle
+   * exactly as wide as the view, so the canvas was always full. At 1.3125 it is
+   * a TRAPEZOID: the far row is 176 base px against a 202 px view, so as soon as
+   * the camera clamps against the left or right edge of the board a wedge of
+   * canvas opens beside the far rows — measured at up to 39 CSS px on a 377 px
+   * panel. Through that wedge you saw the bezel, which reads as the board having
+   * a hole in it rather than as a world.
+   *
+   * IT IS A DARK PLATE AND NOTHING ELSE. Tim descoped the cavern: no lava falls,
+   * no mushrooms, no steam. This is cooled rock, far away and unlit, and its
+   * whole job is to be something rather than nothing.
+   *
+   * IT MOVES SLOWER THAN THE BOARD, which is the only reason it reads as being
+   * BEHIND rather than as a border painted on the canvas. PARALLAX_K of the
+   * board's own window offset — one number, module-const, and it is a function
+   * of the camera and of nothing else, so a settled board still does not move.
+   *
+   * IT IS BAKED AT A QUARTER DENSITY, deliberately: it carries no detail the eye
+   * can resolve at this value, it is behind everything, and a full-density plate
+   * would cost as much memory as the board. 0.28 Mpx / 1.1 MiB against the
+   * board's 5.9 Mpx / 22.5 MiB. */
+  var PARALLAX_K = 0.42;
+  var PLATE_DIV = 4;
+  var PLATE_CELLS = 5.5;
+  var plateBake = null;
+
+  function bakePlate() {
+    var k = dscale * CAM_Z / PLATE_DIV;
+    if (plateBake && plateBake.k === k) return plateBake;
+    var w = Math.ceil(VIEW_W * k), h = Math.ceil(VIEW_H * k);
+    var surf = surface(w, h);
+    if (!surf) return null;
+    var x = surf.x;
+    x.fillStyle = PAL.pit;
+    x.fillRect(0, 0, w, h);
+    if (texCrust) {
+      var p = x.createPattern(texCrust, 'repeat');
+      if (p && p.setTransform && typeof DOMMatrix !== 'undefined') {
+        var t = (w / COLS) * PLATE_CELLS;
+        p.setTransform(new DOMMatrix().scaleSelf(t / texCrust.width, t / texCrust.width));
+        x.globalAlpha = PLATE_ROCK_A;
+        x.fillStyle = p;
+        x.fillRect(0, 0, w, h);
+        x.globalAlpha = 1;
+      }
+    }
+    /* darkest at the far edge, where the cavern goes away from the light */
+    var g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, fade(PAL.bg, PLATE_FADE_A));
+    g.addColorStop(1, fade(PAL.bg, PLATE_FADE_A * 0.45));
+    x.fillStyle = g;
+    x.fillRect(0, 0, w, h);
+    plateBake = { cv: surf.cv, k: k, w: w, h: h };
+    return plateBake;
+  }
+
+  /** The plate, blitted under the board at PARALLAX_K of its travel. */
+  function drawPlate() {
+    if (!TEX_ON || !CAM_ON || !canvas || !canvas.width) return;
+    var p = bakePlate();
+    if (!p) return;
+    var kb = dscale * CAM_Z;
+    var sx = (camX - CAM_HX) * kb * PARALLAX_K / PLATE_DIV;
+    var sy = (camY - CAM_HY) * kb * PARALLAX_K / PLATE_DIV;
+    var sw = canvas.width / PLATE_DIV, sh = canvas.height / PLATE_DIV;
+    if (sx < 0) sx = 0; else if (sx + sw > p.w) sx = p.w - sw;
+    if (sy < 0) sy = 0; else if (sy + sh > p.h) sy = p.h - sh;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(p.cv, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
+  /** THE WINDOW. One drawImage: the slice of the baked board the camera is
+   *  looking at, into the whole canvas. Returns false if the textured board
+   *  cannot be painted, and the caller then walks the untouched flat path.
+   *
+   *  THE SOURCE ORIGIN IS ROUNDED TO A WHOLE TEXEL, deliberately. A fractional
+   *  source rect makes drawImage resample — a half-texel box blur over the whole
+   *  board, whose strength would change with the camera, i.e. a board that
+   *  breathes when you walk. Rounding costs at most half a DEVICE pixel of slip
+   *  between the board and the sprites drawn over it (0.06 logical px, 0.008 of
+   *  a tile) and buys a straight copy. It is also constant while the camera is
+   *  at rest, which is most frames, so nothing shimmers. */
+  function drawBoardTex(s, flash) {
+    if (!TEX_ON || !CAM_ON || flash || CAM_Z < 1 || !texReady()) return false;
+    if (!canvas || !canvas.width) return false;
+    var b = texBakeBoard(s.grid);
+    if (!b) return false;
+    var sw = canvas.width, sh = canvas.height;
+    if (sw > b.w || sh > b.h) return false;
+    var sx = Math.round((camX - CAM_HX) * b.k);
+    var sy = Math.round((camY - CAM_HY) * b.k);
+    if (sx < 0) sx = 0; else if (sx + sw > b.w) sx = b.w - sw;
+    if (sy < 0) sy = 0; else if (sy + sh > b.h) sy = b.h - sh;
+    texWinX = sx; texWinY = sy;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(b.cv, sx, sy, sw, sh, 0, 0, sw, sh);
+    ctx.restore();
+    return true;
+  }
+  /* Where the last window blit read from, so the GATE's front patch lands on the
+   * same board pixels the board did. Kept here rather than recomputed, so the
+   * two can never drift by a rounding. */
+  var texWinX = 0, texWinY = 0;
+
+  /** The stone in front of the GATE, put back over it. See texFront. */
+  function drawBoardTexFront() {
+    if (!texFront) return;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(texFront.cv, 0, 0, texFront.w, texFront.h,
+                  texFront.bx - texWinX, texFront.by - texWinY, texFront.w, texFront.h);
+    ctx.restore();
+  }
+
+  var COIN_CELL = 0, COIN_CELLS = 0;
+  var coinLive = null, coinDead = null;
+  (function () {
+    var S = root.SwoobahCoinSheet;
+    if (!S || typeof Image === 'undefined') return;
+    COIN_CELL = S.CELL; COIN_CELLS = S.CELLS;
+    coinLive = new Image(); coinLive.src = S.live;
+    coinDead = new Image(); coinDead.src = S.dead;
+  })();
+
+  /** The sheet to paint `dead` coins from, or NULL if it cannot be painted yet.
+   *
+   *  A DATA URI STILL DECODES ASYNCHRONOUSLY. It is same-origin and it never
+   *  hits the network, but it is not ready on the frame it is assigned, and the
+   *  board must never render without money on it — not for one frame. Until
+   *  BOTH sheets report decoded this returns null and drawCoinRow falls back to
+   *  the procedural coin, which is why that code is still here.
+   *
+   *  BOTH, not either. The lock signal is the whole field going grey; a live
+   *  sheet that had decoded while the dead one had not would show a locked
+   *  board still paying gold, which is the one thing a lock signal may not do.
+   *
+   *  `complete && naturalWidth` is the browser's own answer and it is read
+   *  live, per frame — cheap (two property reads per row), and it means there
+   *  is no second flag to fall out of step with the images themselves. */
+  function coinSheet(dead) {
+    if (!coinLive || !coinDead) return null;
+    if (!coinLive.complete || !coinLive.naturalWidth) return null;
+    if (!coinDead.complete || !coinDead.naturalWidth) return null;
+    return dead ? coinDead : coinLive;
+  }
+
+  /** THE SPIN: ONE cell index for the WHOLE BOARD, and it is a function of the
+   *  frame counter and nothing else.
+   *
+   *  RG-C5 IS STRUCTURAL HERE, not a comment. The index cannot vary with the
+   *  rung, the wager, the multiplier or the session because none of those is in
+   *  scope — the only argument is the state's frame counter. A per-coin phase
+   *  offset would be a defect of the same family: the board spins in sync, so
+   *  the field reads as one object turning rather than as 509 independent
+   *  animations, and no coin can ever be made to look more alive than another. */
+  function coinCell(s) {
+    if (boardIsSettled(s)) return COIN_REST_CELL;
+    return Math.floor(s.frame / COIN_SPIN_F) % COIN_CELLS;
+  }
+
+  function setupCanvas() {
+    canvas = document.getElementById('screen');
+    /* ALPHA ON. The slab has rounded outer corners and throws its own shadow;
+     * both need the bezel to show through, or the board is a rounded rectangle
+     * sitting inside a visible black square. */
+    ctx = canvas.getContext('2d');
+    resize();
+    window.addEventListener('resize', resize);
+  }
+
+  /** Total horizontal padding of the bezel, measured rather than assumed. */
+  function stagePadX(wrap) {
+    if (typeof window === 'undefined' || !window.getComputedStyle) return STAGE_PAD * 2;
+    var cs = window.getComputedStyle(wrap);
+    var l = parseFloat(cs.paddingLeft), r = parseFloat(cs.paddingRight);
+    if (!isFinite(l) || !isFinite(r)) return STAGE_PAD * 2;
+    return l + r;
+  }
+
+  function resize() {
+    var wrap = document.getElementById('stage');
+    /* Height must come from the VIEWPORT, not from #stage — the stage sizes
+     * itself to the canvas, so reading its height to size the canvas is a
+     * chicken-and-egg that pins the board at its minimum.
+     *
+     * WIDTH still binds on a phone and HEIGHT still binds on desktop, but there
+     * is no `floor()` any more, and that is the whole point of the change: the
+     * board takes exactly the space it is given. At 412x915 that is 396 CSS px
+     * and at 393x852 it is 377 — two different numbers, where the integer
+     * quantiser used to force both phones down to the same 373.
+     *
+     * The backing store is sized in DEVICE pixels and the CSS size is derived
+     * back from it, so the mapping is exactly 1:1 and nothing is resampled. */
+    var dpr = window.devicePixelRatio || 1;
+    var availW = wrap.clientWidth - stagePadX(wrap);
+    var availH = Math.min(window.innerHeight * BOARD_H_FRAC, BOARD_H_CAP);
+    var cssW = Math.min(availW, availH * (VIEW_W / VIEW_H));
+    if (!(cssW > BOARD_W_MIN)) cssW = BOARD_W_MIN;      // pre-layout / hidden
+    var devW = Math.round(cssW * dpr);
+    dscale = devW / VIEW_W;
+    var devH = Math.round(VIEW_H * dscale);
+    canvas.width = devW;
+    canvas.height = devH;
+    canvas.style.width = (devW / dpr) + 'px';
+    canvas.style.height = (devH / dpr) + 'px';
+    cssScale = dscale / dpr;
+    /* The element's corner tracks the SLAB's corner, in CSS px, so the
+     * box-shadow that stands in for the board's drop shadow follows the same
+     * silhouette the canvas draws. A fixed CSS radius would be right at one
+     * scale and wrong at the other two. PAD is added so the element's rounded
+     * corner sits just outside the board's and cannot clip it. */
+    canvas.style.borderRadius = ((SLAB_CORNER + PAD) * cssScale).toFixed(2) + 'px';
+    boardCache = null;                                  // scale changed, repaint
+    texBake = null;                                     // and rebake at the new density
+  }
+
+  function render(s) {
+    S_CAST = s;
+    /* THE FIRST FRAME HAS TO BE FRAMED. `tick` owns the camera, but a probe is
+     * entitled to call render() against a state that has never been ticked (a
+     * dozen `_qa-*` scripts do exactly that), and a camera still sitting at the
+     * view centre would frame the middle of the board instead of the player. So
+     * the first render CUTS onto the target — the same cut a teleport gets, for
+     * the same reason: there is nothing to interpolate from. */
+    if (CAM_ON && !camReady) camCut(s);
+    var cw = canvas.width, ch = canvas.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    /* ONE transform, applied once: logical units in, device pixels out. Every
+     * draw function below still speaks `col * TILE`. */
+    ctx.setTransform(dscale, 0, 0, dscale, 0, 0);
+
+    /* FAR TO NEAR, IN THREE PASSES — see NEVER-OCCLUDE above.
+     *
+     * It used to be ONE pass of coins-entities-stone per row, which gives the
+     * stone real occlusion over both. It still gives the stone real occlusion
+     * over STONE and over the GROUND, which is where the depth comes from — but
+     * the money and the cast now come out from under it, because a 1-wide
+     * corridor cannot afford to lose a whole row to the block in front of it.
+     *
+     *   1  every row of stone, far to near   (occludes stone + ground)
+     *   2  every row of coins, far to near   (x-rayed where stone is in front)
+     *   3  every row of cast,  far to near   (never dimmed)
+     *
+     * Within passes 2 and 3 the row is still the depth key, so a near hunter
+     * still covers a far one and the cast still covers the coin it is standing
+     * on. Only stone-over-cast is given up, and that is the trade. */
+    var flash = boardFlash(s);
+    var body = flash ? PAL.wallLit : PAL.wall;
+    var row;
+    /* THE BOARD, one of two ways. Textured: one drawImage of the window into the
+     * bake, then the GATE — which is the one thing on the board that is state
+     * rather than surface and therefore cannot be baked. Flat: the untouched
+     * path, floor then every row of stone, with the GATE drawn inside its own
+     * row exactly as before.
+     *
+     * THE GATE IS SANDWICHED, NOT APPENDED. Drawing it after the whole board
+     * would let its bloom sit on stone that used to cover it — measured at
+     * 1734 -> 2800 device pixels of extra response, which took
+     * `_qa-followcam.mjs`'s lock check red. So the rows NEARER than the gate go
+     * back over it from their own small baked patch, and the painter's order the
+     * row loop had is restored exactly. */
+    /* THE PLATE, first, under everything. It only paints where the board does
+     * not reach — the wedges the trapezoid opens beside the far rows — because
+     * the board blit is opaque and lands on top of it. */
+    drawPlate();
+    if (!drawBoardTex(s, flash)) {
+      drawFloor(s);
+      var grad = wallGradient(ctx, body);
+      for (row = 0; row < ROWS; row++) drawWallRow(s, ctx, s.grid, row, grad, flash);
+    } else {
+      drawGate(s);
+      drawBoardTexFront();
+    }
+    /* THE GATE'S LIGHT, between the stone and the money — see drawGateGlow. It
+     * is placed HERE and not with the overlays for a reason that is structural
+     * rather than aesthetic: after this line every coin and every character is
+     * painted over it at full alpha, so an additive wash cannot reach one
+     * coin's own pixels. The banner plate's 44 damaged coins are the defect
+     * this ordering exists to not repeat. */
+    drawGateGlow(s);
+    for (row = 0; row < ROWS; row++) drawCoinRow(s, row);
+    for (row = 0; row < ROWS; row++) drawEntityRow(s, row);
+    /* LAST before the banner, and over everything: the bolt crosses walls, the
+     * den, hunters and coins alike. Drawing it under the maze would make it a
+     * thing moving THROUGH corridors, which is the one reading this beat cannot
+     * afford — nothing about it may look navigable. Under the camera that is
+     * also the one object exempt from the row loop, deliberately: it is not on
+     * the board, it is crossing in front of it. */
+    drawPursuer(s);
+    drawOverlays(s);
+  }
+
+  /** Everything standing in row `row`, in the order it may occlude: hunters,
+   *  then the player, then the Warden's dot (which is the last thing left on
+   *  the board and must never be buried by a corpse drawn over it). */
+  function drawEntityRow(s, row) {
+    drawHunters(s, row);
+    drawPlayer(s, row);
+    drawWarden(s, row);
+  }
+
+  /** Is (c,r) a wall, treating everything OFF the board as open?
+   *
+   *  Deliberately not `M.isWall`, which reports out-of-range rows as solid and
+   *  wraps columns through the tunnels. For DRAWING, off-board is open air:
+   *  that is what rounds the four outer corners of the slab, and what puts a
+   *  finished edge on the eight wall stubs that flank the two tunnel mouths. */
+  function wallAt(grid, c, r) {
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return false;
+    return M.isWall(grid, c, r);
+  }
+
+  /* ── NEVER-OCCLUDE: WHY THE MONEY AND THE CAST LEFT THE ROW LOOP ───────────
+   *
+   * Tim, on the wall height: "all dots have to be seen and the character
+   * eventually also." Measured, that is geometrically impossible to satisfy
+   * with height alone. A dot sits at its tile's CENTRE — half a row behind the
+   * tile's south edge — and a row draws only POV_SQUASH of a tile deep, so a
+   * dot clears the stone in front of it only while the wall is shorter than
+   * 0.30 x POV_SQUASH = 0.15 tiles. That is a 2.5px lip, not a wall. At Tim's
+   * own template height of 1.15 tiles, 175 of 505 dots — 34.7% — never reach
+   * the screen at all, and at the 0.50 tile the board ships at a wall still
+   * hides exactly 1.0 row, which is exactly one whole east-west corridor.
+   * THERE IS NO HEIGHT THAT SOLVES THIS on a lattice whose corridors are one
+   * tile wide. Lowering the wall until the dots appear means having no walls.
+   *
+   * So the walls stop being ALLOWED to hide them. Stone occludes stone and
+   * ground, in strict painter's order — that is what carries the depth, and it
+   * is untouched. The dots and the cast are drawn AFTER all of it and always
+   * reach the screen. A dot the stone would have covered is drawn THROUGH it:
+   * same position, dimmed, with a dark ring, so it reads as "behind that
+   * block" rather than as floating on top of it. It is the standard x-ray
+   * silhouette every 3D game with collectibles behind geometry uses.
+   *
+   * WHAT THIS BUYS is not readability, it is FREEDOM: wall height is now a
+   * pure art choice, because nothing about the game's legibility depends on it
+   * any more. The camera can go back to the template's 1.15 tiles the moment
+   * the art wants it, and no dot moves.
+   *
+   * The cast is NOT dimmed. A coin you cannot quite see costs you a coin; a
+   * player or a hunter you cannot quite see costs you the run, and this game
+   * kills you on contact. At 0.50 tile the point is nearly moot anyway — a
+   * sprite stands 1.75 tiles and the wall is 0.50, so only its feet were ever
+   * behind stone — but it is stated rather than assumed, and step 4 of the
+   * HANDOFF measures it in real pixels rather than trusting this sentence. */
+
+  /** For every tile, the SCREEN Y of the TOP of the nearest stone to its SOUTH
+   *  (between it and the camera), or +Infinity where there is none.
+   *
+   *  Only the NEAREST wall south needs testing: `povY` increases with depth, so
+   *  the nearest wall's top edge is the HIGHEST on screen of any wall south of
+   *  the tile. If that one does not reach the dot, none behind it can.
+   *
+   *  Walls do not move for the life of a grid — only orbs are removed — so this
+   *  is built ONCE per layer and cached on the grid, not recomputed per frame.
+   *  A per-coin southward scan would be ~25k iterations a frame on a 505-dot
+   *  board, which is exactly the kind of cost that shows up as a dropped frame
+   *  on a phone three sessions later. */
+  function occlusionTable(grid) {
+    if (grid._occTop) return grid._occTop;
+    var t = new Float64Array(COLS * ROWS), c, r, top;
+    for (c = 0; c < COLS; c++) {
+      top = Infinity;
+      for (r = ROWS - 1; r >= 0; r--) {
+        t[r * COLS + c] = top;                       // rows SOUTH of r only
+        if (wallAt(grid, c, r)) top = povY(r) - POV_WALL_Z;
+      }
+    }
+    grid._occTop = t;
+    return t;
+  }
+
+  /** Would stone have covered something drawn at tile (col,row) with half-height
+   *  `ry` on screen? */
+  function behindStone(grid, col, row, ry) {
+    return occlusionTable(grid)[row * COLS + col] < povCY(row) + ry;
+  }
+
+  /* ── THE CORNER RULE IS GONE, AND SO IS ITS GATE ───────────────────────────
+   * It said: a corner is rounded ONLY where both of its neighbours are empty,
+   * and that predicate fused 600 identical 8x8 tiles into one continuous slab.
+   * It died with `roundRect` — every wall tile is a TRAPEZOID now, and there is
+   * no argument list that expresses a converging quad — but `slabCorners()` and
+   * the check that pinned it outlived the render by three sessions. Tim retired
+   * both on 14 Aug. The gate was NOT vacuous (removing the export turned it red,
+   * alone); it was a faithful unit test of a function nothing called, which is
+   * worse in one specific way: a green line reading "THE CORNER RULE" is read by
+   * the next session as proof that corners round, when nothing drew one.
+   *
+   * What says "this is one mass and not a grid of tiles" is the EXTRUSION:
+   * neighbouring blocks share a top face at the same height and only the
+   * outermost of a run gets a south face, so a run of stone reads as one solid
+   * from its silhouette rather than from its corner radii.
+   *
+   * IF THE MARBLE / SANDBRICK KIT LANDS, the four-neighbour test comes back —
+   * but as `wallMask()` returning the mask itself, not roundRect radii, and
+   * extended to eight neighbours: the board carries 13 four-neighbour classes
+   * and 25 once concave diagonals count, and 33 tiles get the wrong edge from a
+   * four-mask. That is a different function with a different gate (a PIXEL one),
+   * which is why reviving this one was not the way to get there. */
+
+  /* `traceWalls()` and `withShadow()` ARE GONE.
+   *
+   * traceWalls built the whole wall set as ONE compound roundRect path, which
+   * was the right shape for a board painted in a single pass and is the wrong
+   * shape for one painted row by row: a compound path cannot be interleaved with
+   * the things it has to occlude. withShadow existed only to blur that path
+   * twice, and those two passes were the expensive part of the old frame.
+   *
+   * The one fact worth keeping from withShadow's comment, because it is still
+   * live in drawGate(): SHADOW PARAMETERS DO NOT GO THROUGH THE TRANSFORM.
+   * Every other number in this section is logical and is carried into device
+   * pixels by the single `setTransform(dscale)`; shadowBlur/OffsetX/OffsetY are
+   * the one exception in the whole 2D API and must be multiplied by `dscale`
+   * by hand. Verified rather than assumed (`_qa-shadowprobe.mjs`): the same
+   * 10-unit shadowOffsetY lands at device y=59 under setTransform(1) AND under
+   * setTransform(3). */
+
+  /** Trace the projected board's outline — a TRAPEZOID with the slab's own
+   *  rounded outer corners, which is what the canvas element's border-radius is
+   *  tracking (see `resize()`). roundRect cannot express it; arcTo can. */
+  function boardOutline(x) {
+    var pts = [
+      [povX(0, 0), povY(0)], [povX(COLS, 0), povY(0)],
+      [povX(COLS, ROWS), povY(ROWS)], [povX(0, ROWS), povY(ROWS)],
+    ];
+    var n = pts.length, i, a = pts[n - 1], b = pts[0];
+    x.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    for (i = 0; i < n; i++) {
+      b = pts[i];
+      var c = pts[(i + 1) % n];
+      x.arcTo(b[0], b[1], c[0], c[1], SLAB_CORNER);
+    }
+    x.closePath();
+  }
+
+  /**
+   * Paint the FLOOR into `x` — the slab and its checker, and nothing else.
+   *
+   * This is everything that is left of the old cached board: the walls moved out
+   * of the cache the moment they had to be interleaved with the entities they
+   * occlude. What remains depends on nothing that changes at all (not even the
+   * layer-clear flash, which only ever touched the stone), so it is still
+   * painted once per size and blitted thereafter.
+   */
+  /* ── HOW MUCH POOL-LIGHT REACHES A CORRIDOR CELL ───────────────────────────
+   * The lava is the ONLY light source, so a stretch of causeway with a hot pool
+   * beside it is warm and a stretch out at the board's rim, where the field has
+   * cooled to nothing, is nearly black. Inverse-square-ish over a small
+   * neighbourhood, normalised by the same weights so a cell hemmed in by hot
+   * stone reaches 1 and a cell with one hot neighbour does not. */
+  var FLOOR_LIT_R = 2;
+  var FLOOR_SPILL_A = 0.30;      // the warm wash at full light
+  var FLOOR_DARK_A = 0.34;       // the dim at no light — this is the "vignette"
+  var LIT_BUCKETS = 12;          // quantised so the whole board is 2x12 fills
+  function floorLit(grid, c, r) {
+    var sum = 0, wsum = 0, dc, dr, w, d2;
+    for (dr = -FLOOR_LIT_R; dr <= FLOOR_LIT_R; dr++) {
+      for (dc = -FLOOR_LIT_R; dc <= FLOOR_LIT_R; dc++) {
+        d2 = dc * dc + dr * dr;
+        if (d2 === 0 || d2 > FLOOR_LIT_R * FLOOR_LIT_R + 0.5) continue;
+        w = 1 / (1 + d2);
+        wsum += w;
+        if (wallAt(grid, c + dc, r + dr)) sum += w * heatAt(c + dc, r + dr);
+      }
+    }
+    return wsum ? sum / wsum : 0;
+  }
+
+  /**
+   * Paint the FLOOR into `x` — the slab, its checker, and (in the bake only)
+   * the light the pools throw onto it.
+   *
+   * This is everything that is left of the old cached board: the walls moved out
+   * of the cache the moment they had to be interleaved with the entities they
+   * occlude. What remains depends on nothing that changes at all (not even the
+   * layer-clear flash, which only ever touched the stone), so it is still
+   * painted once per size and blitted thereafter.
+   */
+  function paintFloor(x) {
+    var c, r, i;
+
+    /* 1 — THE SLAB. The corridor floor, with the board's own soft outer
+     *     corners. Its shadow onto the bezel is the element's box-shadow (see
+     *     the PAD comment at the top of the file) — keeping it out here is what
+     *     lets the margin be 1px instead of 4, which is 3.4% of the maze back
+     *     on the one device that had none to spare.
+     *
+     *     TEXTURED, IT IS ONE FILL PER ROW rather than one for the slab. See
+     *     texRowPat: a single whole-board pattern is only correct while povX is
+     *     affine independently of depth, and at POV_KX 1.3125 it is not. Fifty
+     *     fills, at bake time, once. */
+    if (texPaint && texFloor) {
+      x.save();
+      x.beginPath(); boardOutline(x); x.clip();
+      for (r = 0; r < ROWS; r++) {
+        x.beginPath();
+        var yT = povY(r) - 0.06, yB = povY(r + 1) + 0.06;
+        x.moveTo(povX(-1, r), yT); x.lineTo(povX(COLS + 1, r), yT);
+        x.lineTo(povX(COLS + 1, r + 1), yB); x.lineTo(povX(-1, r + 1), yB);
+        x.closePath();
+        x.fillStyle = texRowPat(x, texFloor, r, 0) || PAL.floor;
+        x.fill();
+        x.globalAlpha = TEX_BEAT_A;
+        x.fillStyle = texRowPat2(x, texFloor, r, 0) || PAL.floor;
+        x.fill();
+        x.globalAlpha = 1;
+      }
+      x.restore();
+    } else {
+      x.beginPath();
+      boardOutline(x);
+      /* `|| PAL.floor` is not decoration: a context that cannot make a pattern
+       * (a stubbed one, an old engine) paints the flat colour rather than
+       * nothing. */
+      x.fillStyle = (texPaint && texRowPat(x, texFloor, 0, 0)) || PAL.floor;
+      x.fill();
+    }
+
+    /* 2 — the corridor floor's checker. Two neighbouring cells differ by 1.8%
+     *     of white: at rest you do not see it, in motion it gives the corridors
+     *     a measurable width. Batched into one path, one trapezoid per cell —
+     *     and the checker is now also the clearest read of the convergence
+     *     itself, because it is the only thing on the board drawn on every tile.
+     *     The bleed closes the hairline between neighbouring trapezoids. */
+    x.save();
+    x.beginPath();
+    boardOutline(x);
+    x.clip();
+    x.beginPath();
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < COLS; c++) {
+        if (((Math.floor(c / CHECKER) + Math.floor(r / CHECKER)) & 1) !== 0) continue;
+        povCell(x, c, r, 0, 0.05);
+      }
+    }
+    x.fillStyle = PAL.floorLift;
+    x.fill();
+    x.restore();
+
+    /* 3 — THE POOLS' LIGHT ON THE CAUSEWAY, and its absence. Baked only: this
+     *     is a property of the LAYOUT (which cells are hot stone) and of nothing
+     *     that changes, so it belongs in the one-off paint and not in a frame.
+     *
+     *     TWO PASSES, BOTH BUCKETED. Every open cell is put in one of twelve
+     *     light buckets and each bucket is ONE path and ONE fill, so the whole
+     *     board's lighting costs 24 fills rather than 1052. The dim pass is what
+     *     takes the board's outer edges to near-black — there is no lava out
+     *     there, so nothing lights them. It is not a vignette laid over the
+     *     frame; scope item 9 (post-FX) is cut and this is not it. */
+    if (!texPaint || !texGrid) return;
+    var bins = [], b;
+    for (i = 0; i <= LIT_BUCKETS; i++) bins.push(null);
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < COLS; c++) {
+        if (wallAt(texGrid, c, r)) continue;
+        b = Math.round(floorLit(texGrid, c, r) * LIT_BUCKETS);
+        (bins[b] || (bins[b] = [])).push(c, r);
+      }
+    }
+    x.save();
+    x.beginPath(); boardOutline(x); x.clip();
+    for (b = 0; b <= LIT_BUCKETS; b++) {
+      if (!bins[b]) continue;
+      var lit = b / LIT_BUCKETS;
+      x.beginPath();
+      for (i = 0; i < bins[b].length; i += 2) povCell(x, bins[b][i], bins[b][i + 1], 0, 0.06);
+      if (lit < 1) {
+        x.fillStyle = fade(PAL.pit, FLOOR_DARK_A * (1 - lit) * (1 - lit));
+        x.fill();
+      }
+      if (lit > 0) {
+        x.globalCompositeOperation = 'lighter';
+        x.fillStyle = fade(PAL.wall, FLOOR_SPILL_A * lit * lit);
+        x.fill();
+        x.globalCompositeOperation = 'source-over';
+      }
+    }
+    x.restore();
+
+    /* 4 — THE EMBER SEATS. Every dot on this board is a live coal sitting on
+     *     the causeway, and a coal warms the stone it sits on. One low warm
+     *     patch per dot position, baked, batched into one fill per row.
+     *
+     *     IT IS THE LAYOUT'S DOTS, NOT THE LIVE GRID'S, and that is deliberate:
+     *     a bake triggered mid-run (a rotation changes dscale and re-bakes) must
+     *     produce the SAME board as the bake at spawn, or the causeway would
+     *     visibly change under the player. What survives a collection is a faint
+     *     scorch, which is what a coal that has sat somewhere leaves. */
+    var full = M.build();
+    x.save();
+    x.globalCompositeOperation = 'lighter';
+    x.fillStyle = fade(PAL.orbHi, DOT_SEAT_A);
+    for (r = 0; r < ROWS; r++) {
+      var sc = povS(r + 0.5), sq = rowSquash(r), any = false;
+      x.beginPath();
+      for (c = 0; c < COLS; c++) {
+        var k = M.key(c, r);
+        if (!full.orbs[k] && !full.power[k]) continue;
+        any = true;
+        x.moveTo(povCX(c, r) + COIN_R * DOT_SEAT_R * sc, povCY(r));
+        x.ellipse(povCX(c, r), povCY(r), COIN_R * DOT_SEAT_R * sc,
+                  COIN_R * DOT_SEAT_R * sc * sq, 0, 0, Math.PI * 2);
+      }
+      if (any) x.fill();
+    }
+    x.restore();
+  }
+
+  /** THE BODY GRADIENT — one ramp down the whole board rather than a per-tile
+   *  one, so the light falls ACROSS the composition instead of restating itself
+   *  on every block. Built once per frame and handed to every row.
+   *
+   *  IT RUNS THE OTHER WAY NOW. It used to be bright at the top, which was the
+   *  right answer while the top of the screen was simply the top of a flat
+   *  board. The top of the screen is the FAR edge under this camera, and a
+   *  far-brighter ramp fights the convergence it is drawn over — near things
+   *  read as receding. Bright at the near edge, 1.10 down to 0.90 at the far
+   *  one: the same 20% spread, inverted.
+   *
+   *  IT STAYS ANCHORED TO THE BOARD UNDER THE FOLLOW CAMERA, AND THAT IS A
+   *  DECISION, NOT AN OVERSIGHT. The endpoints are `povY(0)` and `povY(ROWS)` —
+   *  the board's own far and near edges — so a cropped view sees a SLICE of the
+   *  ramp rather than all of it: at CAM_Z 1.62 the window holds 31.0 of 50 rows,
+   *  so the authored 20% spread reads as 12.4% on screen. Re-anchoring the two
+   *  stops to the CANVAS would restore the full contrast in two lines, and it
+   *  was NOT done, because it would make the light belong to the CAMERA — walk
+   *  north and every block brightens as it slides down the screen. That is
+   *  exactly what "THE LIGHT IS THE BOARD'S" exists to forbid (validate.mjs
+   *  gates it on the player's own ramp), and a world whose lighting swims when
+   *  you walk is a worse defect than a ramp showing less of its range.
+   *
+   *  If the compression turns out to matter by eye, the honest fix is to WIDEN
+   *  the two stops in proportion to the visible fraction — still board-anchored,
+   *  same contrast on screen. That is an art call with a colour-law cost (0.90
+   *  and 1.10 stretched to 0.84/1.16 clips the red channel of the lava #f4671b),
+   *  so it is Tim's, not this function's. */
+  function wallGradient(x, body) {
+    var g = x.createLinearGradient(0, povY(0) - POV_WALL_Z, 0, povY(ROWS));
+    g.addColorStop(0, shade(body, 0.90));
+    g.addColorStop(1, shade(body, 1.10));
+    return g;
+  }
+
+  /** Is the board mid layer-clear flash? */
+  function boardFlash(s) {
+    return (s.phase === 'clear') &&
+           (Math.floor(s.flashFrames / T.TIMING.LAYER_CLEAR_FLASH_F) % 2 === 0);
+  }
+
+  /** ONE ROW OF STONE, far edge to near edge.
+   *
+   *  Order inside the row is the order the camera meets the surfaces: the SOUTH
+   *  FACE and its contact shadow first (they sit lowest on screen and belong to
+   *  the block behind them as much as to this one), then the lit TOP FACE over
+   *  it, then the rim. Every block in the row is batched per pass, so a row of
+   *  stone costs four fills and two strokes however many tiles it holds.
+   *
+   *  The SOUTH FACE is drawn ONLY where the tile in front is open. Where it is
+   *  not, the neighbour's own top face lands on exactly that band and the face
+   *  would be painting under it — which is also why a run of stone reads as one
+   *  mass: only the outermost tile of the run has a visible thickness. */
+  function drawWallRow(s, x, grid, row, grad, flash) {
+    var mass = flash ? PAL.wall : PAL.wallMass;
+    var rim = flash ? PAL.text : PAL.wallLit;
+    var c, yB = povY(row + 1), yT = yB - POV_WALL_Z, any = false;
+    var litBake = texPaint && texCrust && !flash;      // the baked, lit board
+
+    /* 2a — the thickness, seen edge-on. Both of its vertical edges are at the
+     *      same depth, so the face is a plain quad: converged in x, constant
+     *      POV_WALL in y (the extrusion does not shrink with depth — see THE
+     *      CAMERA). */
+    x.beginPath();
+    for (c = 0; c < COLS; c++) {
+      if (!M.isWall(grid, c, row) || wallAt(grid, c, row + 1)) continue;
+      any = true;
+      var xl = povX(c, row + 1) - 0.05, xr = povX(c + 1, row + 1) + 0.05;
+      x.moveTo(xl, yT); x.lineTo(xr, yT); x.lineTo(xr, yB); x.lineTo(xl, yB);
+      x.closePath();
+    }
+    if (any && litBake) {
+      /* THE FACE IS A CLIFF OF ROCK, NOT A BROWN RECTANGLE. At WALL 0.10 the
+       * thickness was a 1.3 px lip and a flat fill was the honest amount of
+       * detail for it; at 1.15 tiles it is 14.9 screen px and 13.7-18% of the
+       * frame, and the single ugliest thing in the render. Three passes, all
+       * batched across the whole row:
+       *
+       *   MATERIAL   the crust tile laid as a vertical section (texFacePat), so
+       *              the rock is continuous around the lip
+       *   THE LIP    a hot chamfer under the pool's edge, fading down the cliff.
+       *              Bucketed by the cell's own HEAT, so a cliff under cooled
+       *              crust is not lit by a pool that is not there
+       *   AO         the face darkening into the corridor floor it stands on
+       *
+       * The lip pass is `lighter` because it is LIGHT — a source-over warm
+       * would flatten the rock's own value into a wash. */
+      x.fillStyle = texFacePat(x, texCrust, row) || mass;
+      x.fill();
+      x.globalAlpha = TEX_BEAT_A;
+      x.fillStyle = texFacePat(x, texCrust, row, TEX_FACE_TILES2) || mass;
+      x.fill();
+      x.globalAlpha = 1;
+
+      var gd = x.createLinearGradient(0, yT, 0, yB);
+      gd.addColorStop(0, fade(PAL.pit, 0));
+      gd.addColorStop(FACE_AO_T, fade(PAL.pit, FACE_AO_A * 0.28));
+      gd.addColorStop(1, fade(PAL.pit, FACE_AO_A));
+      x.fillStyle = gd;
+      x.fill();
+
+      var hb = [], hi, ci;
+      for (c = 0; c < COLS; c++) {
+        if (!M.isWall(grid, c, row) || wallAt(grid, c, row + 1)) continue;
+        hi = Math.round(heatAt(c, row) * LIP_BUCKETS);
+        (hb[hi] || (hb[hi] = [])).push(c);
+      }
+      x.save();
+      x.globalCompositeOperation = 'lighter';
+      for (hi = 1; hi <= LIP_BUCKETS; hi++) {
+        if (!hb[hi]) continue;
+        var hv = hi / LIP_BUCKETS;
+        var gl = x.createLinearGradient(0, yT, 0, yB);
+        gl.addColorStop(0, fade(PAL.wallLit, LIP_CORE_A * hv));
+        gl.addColorStop(LIP_T1, fade(PAL.wallLit, LIP_MID_A * hv));
+        gl.addColorStop(LIP_T2, fade(PAL.wall, LIP_LOW_A * hv));
+        gl.addColorStop(1, fade(PAL.wall, 0));
+        x.fillStyle = gl;
+        x.beginPath();
+        for (ci = 0; ci < hb[hi].length; ci++) {
+          var cc = hb[hi][ci];
+          x.rect(povX(cc, row + 1) - 0.05, yT,
+                 povX(cc + 1, row + 1) - povX(cc, row + 1) + 0.1, POV_WALL_Z);
+        }
+        x.fill();
+      }
+      x.restore();
+    } else if (any) {
+      x.fillStyle = mass;
+      x.fill();
+    }
+    if (any) {
+      /* 2b — THE CONTACT, and it is the whole of what the two blurred
+       *      compound-path passes used to buy. A short gradient standing on the
+       *      foot of the face: darkest exactly where the two surfaces meet, up
+       *      the bottom third of the face (the ambient-occlusion line, which has
+       *      no direction) and forward onto the floor in front of it.
+       *
+       *      The forward reach is not a taste number — it is CAST_DY, the 4.2
+       *      board px the reference's own profile measured below a block, put
+       *      through the projection like everything else on the ground: 4.2
+       *      board px is ~2 px of screen at this squash. It cannot climb ABOVE
+       *      its caster, which is the property that made a deep shadow safe in a
+       *      one-tile corridor and is now free — the face is in the way. */
+      var climb = POV_WALL_Z * 0.34;
+      /* THE SHADOW GREW WITH THE BLOCK THAT CASTS IT. CAST_DY is the reference's
+       * measured drop below a 1-tile object; a 1.15-tile cliff throws further,
+       * and WALL_SHADOW_K is that proportion — the ONE new number here, and it
+       * is a ratio of heights rather than a taste value. Baked only: on the flat
+       * path the wall is still whatever POV_WALL_TILES says and the old reach is
+       * still the right answer for it. */
+      var reach = povY(Math.min(ROWS, row + 1 + CAST_DY * (litBake ? WALL_SHADOW_K : 1) / TILE)) - yB;
+      var g = x.createLinearGradient(0, yB - climb, 0, yB + reach);
+      g.addColorStop(0, fade(PAL.pit, 0));
+      g.addColorStop(climb / (climb + reach), fade(PAL.pit, litBake ? WALL_SHADOW_A : CAST_A));
+      g.addColorStop(1, fade(PAL.pit, 0));
+      x.fillStyle = g;
+      x.beginPath();
+      for (c = 0; c < COLS; c++) {
+        if (!M.isWall(grid, c, row) || wallAt(grid, c, row + 1)) continue;
+        x.rect(povX(c, row + 1) - 0.05, yB - climb,
+               povX(c + 1, row + 1) - povX(c, row + 1) + 0.1, climb + reach);
+      }
+      x.fill();
+    }
+
+    /* 3 — THE LIT TOP FACE: the footprint, lifted by the constant extrusion.
+     *
+     * THE POOL. Textured, this is the lava tile, lifted by the same extrusion
+     * the face is, so the flow is locked to the board. It REPLACES the body
+     * gradient rather than tinting it — that is what the render Tim approved
+     * shows, and a 0.90->1.10 ramp multiplied over a photographic tile would be
+     * a second light on a surface that already carries its own. */
+    x.beginPath();
+    for (c = 0; c < COLS; c++) {
+      if (!M.isWall(grid, c, row)) continue;
+      povCell(x, c, row, -POV_WALL_Z, 0.05);
+    }
+    if (litBake) {
+      /* THE POOL IS MOSTLY CRUST, AND THAT IS THE WHOLE VALUE FIX. Base coat is
+       * the cooled tile; the molten channels are then painted back ONLY as wide
+       * as the cell's own heat asks for. Six classes (cold, plus five vein
+       * widths), each ONE path and ONE fill for the row — so the pool costs six
+       * fills a row however many blocks it holds, and neighbouring cells get
+       * DIFFERENT classes, which is what stops the same tile reading as
+       * wallpaper. See THE HEAT FIELD. */
+      x.fillStyle = texRowPat(x, texCrust, row, -POV_WALL_Z) || PAL.wallMass;
+      x.fill();
+      x.globalAlpha = TEX_BEAT_A;
+      x.fillStyle = texRowPat2(x, texCrust, row, -POV_WALL_Z) || PAL.wallMass;
+      x.fill();
+      x.globalAlpha = 1;
+      var vb = [], vi, vj;
+      for (c = 0; c < COLS; c++) {
+        if (!M.isWall(grid, c, row)) continue;
+        var hh = heatAt(c, row);
+        if (hh < HEAT_COLD) continue;                     // skinned right over
+        vi = Math.floor(hh * VEIN_STEPS);
+        if (vi > VEIN_STEPS - 1) vi = VEIN_STEPS - 1;
+        (vb[vi] || (vb[vi] = [])).push(c);
+      }
+      for (vi = 0; vi < VEIN_STEPS; vi++) {
+        if (!vb[vi]) continue;
+        x.beginPath();
+        for (vj = 0; vj < vb[vi].length; vj++) povCell(x, vb[vi][vj], row, -POV_WALL_Z, 0.05);
+        x.fillStyle = texRowPat(x, texVein[vi], row, -POV_WALL_Z) || PAL.wall;
+        x.fill();
+        x.globalAlpha = TEX_BEAT_A;
+        x.fillStyle = texRowPat2(x, texVein[vi], row, -POV_WALL_Z) || PAL.wall;
+        x.fill();
+        x.globalAlpha = 1;
+      }
+      /* ── THE COOLED PLATES — WHAT ACTUALLY KILLS THE WALLPAPER ─────────────
+       *
+       * The heat field varies at REGION scale (5-8.5 cells), which is what makes
+       * one part of the board a pool and another a cold mass — but inside one
+       * pool every cell is in the same vein class, so what you see there is the
+       * tile, repeating on its own 2-cell lattice. That is the repetition Tim
+       * named, and no amount of per-cell tinting fixes it: a flat tint over a
+       * cell is a RECTANGLE, and drawing the grid on top of the grid is worse
+       * than the grid.
+       *
+       * So the thing that breaks it is not aligned to the lattice at all.
+       * Islands of cooled crust, placed by hash at CONTINUOUS positions inside
+       * (and across) each cell, at hashed radii, denser where the pool is
+       * cooler. They are not painted flat — they are a CLIP through which the
+       * crust tile is drawn, so a plate is made of the same rock as everything
+       * else and carries its own cracks.
+       *
+       * This is the answer to "author 25 wall classes", arrived at from the
+       * other end: an authored class set says which EDGES a block has, and the
+       * repetition is not on the edges, it is in the middle. One path, one clip,
+       * one fill per row.
+       *
+       * `heatHash` again, on a different lattice offset, so the plates are a
+       * different field from the heat and the two do not correlate. */
+      var isl = false;
+      x.save();
+      x.beginPath();
+      for (c = 0; c < COLS; c++) {
+        if (!M.isWall(grid, c, row)) continue;
+        var ih = heatAt(c, row);
+        if (ih < HEAT_COLD) continue;                 // already all crust
+        var nIs = Math.round(ISLAND_N * (1 - ih) + 0.35);
+        for (var q = 0; q < nIs; q++) {
+          var h1 = heatHash(c * 5 + q * 131 + 17, row * 7 + q * 251 + 41);
+          var h2 = heatHash(c * 11 + q * 313 + 71, row * 13 + q * 97 + 5);
+          var h3 = heatHash(c * 17 + q * 59 + 29, row * 19 + q * 181 + 83);
+          var ex = povX(c, row) + (povX(c + 1, row) - povX(c, row)) * (0.10 + h1 * 0.80);
+          var ey = povY(row) - POV_WALL_Z + (povY(row + 1) - povY(row)) * (0.10 + h2 * 0.80);
+          var er = povTileW(row + 0.5) * (ISLAND_R0 + h3 * ISLAND_R1);
+          isl = true;
+          x.moveTo(ex + er, ey);
+          x.ellipse(ex, ey, er, er * rowSquash(row) * ISLAND_FLAT, h1 * Math.PI, 0, Math.PI * 2);
+        }
+      }
+      if (isl) {
+        x.clip();
+        x.beginPath();
+        for (c = 0; c < COLS; c++) {
+          if (!M.isWall(grid, c, row)) continue;
+          povCell(x, c, row, -POV_WALL_Z, 0.05);
+        }
+        x.fillStyle = texRowPat(x, texCrust, row, -POV_WALL_Z) || PAL.wallMass;
+        x.fill();
+        x.fillStyle = fade(PAL.pit, ISLAND_SHADE_A);
+        x.fill();
+      }
+      x.restore();
+
+      /* PER-BLOCK VARIATION, on top of the class variation. A hash-driven value
+       * jitter in four steps, so two neighbouring cells that happen to land in
+       * the same vein class still do not read as one repeated stamp. */
+      var jb = [], ji;
+      for (c = 0; c < COLS; c++) {
+        if (!M.isWall(grid, c, row)) continue;
+        ji = Math.floor(heatHash(c + 7, row + 3) * JITTER_STEPS);
+        (jb[ji] || (jb[ji] = [])).push(c);
+      }
+      for (ji = 0; ji < JITTER_STEPS; ji++) {
+        if (!jb[ji] || ji === (JITTER_STEPS >> 1)) continue;
+        x.beginPath();
+        for (vj = 0; vj < jb[ji].length; vj++) povCell(x, jb[ji][vj], row, -POV_WALL_Z, 0.05);
+        var jd = (ji - (JITTER_STEPS >> 1)) / (JITTER_STEPS >> 1);
+        x.fillStyle = jd < 0 ? fade(PAL.pit, -jd * JITTER_A)
+                             : fade(PAL.wallLit, jd * JITTER_A * 0.55);
+        x.fill();
+      }
+      /* THE CHAMFER on the top face's own moulded edges — light where the block
+       * faces the board's light (north and west), dark where it turns away
+       * (east). Flat strips rather than gradients: at 377 CSS px the bevel is
+       * ~1.3 px wide and a gradient inside it is not resolvable, so the strip
+       * buys the same read for one fill per direction per row. */
+      var bw = POV_WALL_Z * BEVEL_K, bi;
+      for (bi = 0; bi < 3; bi++) {
+        x.beginPath();
+        var drew = false;
+        for (c = 0; c < COLS; c++) {
+          if (!M.isWall(grid, c, row)) continue;
+          var xl2 = povX(c, row), xr2 = povX(c + 1, row);
+          var yt2 = povY(row) - POV_WALL_Z, yb2 = povY(row + 1) - POV_WALL_Z;
+          if (bi === 0 && !wallAt(grid, c, row - 1)) { drew = true; x.rect(xl2, yt2, xr2 - xl2, bw * 0.45); }
+          if (bi === 1 && !wallAt(grid, c - 1, row)) { drew = true; x.rect(xl2, yt2, bw * 0.40, yb2 - yt2); }
+          if (bi === 2 && !wallAt(grid, c + 1, row)) { drew = true; x.rect(xr2 - bw * 0.40, yt2, bw * 0.40, yb2 - yt2); }
+        }
+        if (!drew) continue;
+        x.fillStyle = bi === 2 ? fade(PAL.pit, BEVEL_DARK_A) : fade(PAL.wallLit, BEVEL_LIT_A);
+        x.fill();
+      }
+    } else {
+      x.fillStyle = (texPaint && texRowPat(x, texLava, row, -POV_WALL_Z)) || grad;
+      x.fill();
+    }
+
+    /* 4 — THE LIT EDGE, on the top face's north and west edges where they meet
+     *     open air, so one light direction still reads across the whole board.
+     *     A soft companion under a crisp core: the reference's rim is not a hard
+     *     line, and a hard line is what made the 2D mock read as vector clip-art
+     *     rather than a moulded surface. The rounded shoulder that used to close
+     *     the two into a corner went with the corner rule. */
+    /* KEYED TO HEAT WHEN THE BOARD IS LIT. A rim is the pool's own edge catching
+     * its own light; a block whose pool has skinned over has nothing to catch,
+     * and painting `#ffc46b` along every edge of every block regardless was a
+     * large part of what made the frame one orange field. Four buckets, so the
+     * whole row still costs a bounded number of strokes. */
+    var rimB = [], rimI;
+    if (litBake) {
+      for (c = 0; c < COLS; c++) {
+        if (!M.isWall(grid, c, row)) continue;
+        rimI = Math.round(heatAt(c, row) * RIM_BUCKETS);
+        if (rimI > 0) (rimB[rimI] || (rimB[rimI] = [])).push(c);
+      }
+      for (rimI = 1; rimI <= RIM_BUCKETS; rimI++) {
+        if (!rimB[rimI]) continue;
+        rimStroke(x, grid, row, rimB[rimI], rim, rimI / RIM_BUCKETS);
+      }
+      if (row === MARK_ROW) paintWatermark(x);
+      if (s && row === M.GATE.row) drawGate(s);
+      return;
+    }
+    x.beginPath();
+    var lit = false, inset = RIM_W / 2;
+    for (c = 0; c < COLS; c++) {
+      if (!M.isWall(grid, c, row)) continue;
+      var up = wallAt(grid, c, row - 1), lf = wallAt(grid, c - 1, row);
+      if (!up) {
+        lit = true;
+        x.moveTo(povX(c, row), povY(row) - POV_WALL_Z + inset);
+        x.lineTo(povX(c + 1, row), povY(row) - POV_WALL_Z + inset);
+      }
+      if (!lf) {
+        lit = true;
+        /* THE WEST RIM CARRIES THE SAME `inset` AS THE NORTH ONE, and on the far
+         * row that is not symmetry for its own sake. PAD_TOP is PAD + POV_WALL
+         * exactly — room for the wall's top FACE and not a pixel more — so a
+         * vertical line starting flush with that face hangs its round cap
+         * (RIM_SOFT_W/2 = 0.95 px) off the top of the canvas. `_qa-povverify.mjs`
+         * caught it as 3 stray ink pixels in device row 0, which also poisoned
+         * its near/far span ratio and its yaw reading. Inset, the cap tops out at
+         * 0.70 px, inside the canvas, and the segments still join between
+         * vertically adjacent tiles because both ends move by the same amount. */
+        x.moveTo(povX(c, row) + inset, povY(row) - POV_WALL_Z + inset);
+        x.lineTo(povX(c, row + 1) + inset, povY(row + 1) - POV_WALL_Z + inset);
+      }
+    }
+    if (lit) {
+      x.save();
+      x.lineCap = 'round';
+      x.strokeStyle = rim;
+      x.globalAlpha = RIM_SOFT_A;
+      x.lineWidth = RIM_SOFT_W;
+      x.stroke();
+      x.globalAlpha = 1;
+      x.lineWidth = RIM_W;
+      x.stroke();
+      x.restore();
+    }
+
+    /* The maker's mark is struck into the stone, so it is painted WITH the stone
+     * it is struck into — one row, once. Inside the cached floor it would have
+     * been buried under every block on top of it. */
+    if (row === MARK_ROW) paintWatermark(x);
+    /* The GATE is architecture set into the top wall, so it belongs to that
+     * wall's row and not to a pass of its own after the board.
+     *
+     * ONLY WHEN THERE IS A STATE. The gate is a READOUT — its gold charge is the
+     * live multiplier and its lintel is the lock — so it is the one thing on
+     * this board that is not a surface. `texBakeBoard` paints the surface with
+     * no state and gets no gate; render() draws it itself, one step later. */
+    if (s && row === M.GATE.row) drawGate(s);
+  }
+
+  /** The lit edge for ONE set of columns in a row, at one intensity. Same
+   *  geometry the flat path strokes (north and west edges only, same inset, same
+   *  soft-under-crisp pair) — only the alpha is the cell's own heat. */
+  function rimStroke(x, grid, row, cols, rim, k) {
+    var inset = RIM_W / 2, i, c, any = false;
+    x.beginPath();
+    for (i = 0; i < cols.length; i++) {
+      c = cols[i];
+      if (!wallAt(grid, c, row - 1)) {
+        any = true;
+        x.moveTo(povX(c, row), povY(row) - POV_WALL_Z + inset);
+        x.lineTo(povX(c + 1, row), povY(row) - POV_WALL_Z + inset);
+      }
+      if (!wallAt(grid, c - 1, row)) {
+        any = true;
+        x.moveTo(povX(c, row) + inset, povY(row) - POV_WALL_Z + inset);
+        x.lineTo(povX(c, row + 1) + inset, povY(row + 1) - POV_WALL_Z + inset);
+      }
+    }
+    if (!any) return;
+    x.save();
+    x.lineCap = 'round';
+    x.strokeStyle = rim;
+    x.globalAlpha = RIM_SOFT_A * k;
+    x.lineWidth = RIM_SOFT_W;
+    x.stroke();
+    x.globalAlpha = k * RIM_CORE_K;
+    x.lineWidth = RIM_W;
+    x.stroke();
+    x.restore();
+  }
+
+  /** A palette hex at an alpha. The contact gradient at the foot of every wall
+   *  needs PAL.pit fading to nothing, and writing that as an `rgba(1,7,11,...)`
+   *  literal would fork the palette at the one place nobody would look. */
+  function fade(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  /** Multiply a #rrggbb by a factor, clamped. Used for the board's one light. */
+  function shade(hex, f) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.min(255, Math.round(((n >> 16) & 255) * f));
+    var g = Math.min(255, Math.round(((n >> 8) & 255) * f));
+    var b = Math.min(255, Math.round((n & 255) * f));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  /* THE FLOOR CACHE. The slab and its checker are a pure function of the device
+   * size and of nothing else — not even the layer-clear flash, which only ever
+   * touched the stone — so they are painted once at device resolution and
+   * blitted after that.
+   *
+   * IT USED TO BE THE WHOLE BOARD, and that is the change this camera forced:
+   * the walls had to leave the cache to be interleaved with the entities they
+   * occlude. What that costs is real (~540 trapezoids a frame, plus their faces
+   * and rims) and what it bought back is the two blurred compound-path passes,
+   * which were the expensive part of the old paint and are gone.
+   *
+   * The node gate has no `document`, so `surface()` returns null there and
+   * render() takes the direct path — which is deliberate: the gate then walks
+   * every line of the real floor code instead of a drawImage. */
+  var boardCache = null;
+
+  function surface(w, h) {
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    var cv = document.createElement('canvas');
+    if (!cv || typeof cv.getContext !== 'function') return null;
+    cv.width = w; cv.height = h;
+    var c2 = cv.getContext('2d');
+    return c2 ? { cv: cv, x: c2 } : null;
+  }
+
+  function drawFloor(s) {
+    var w = canvas.width, h = canvas.height;
+    /* A MOVING CAMERA HAS NO CACHEABLE FLOOR. The cache exists because the slab
+     * and its checker depend on nothing that changes; under the follow camera
+     * they depend on camX/camY, which change on most frames of a walk. Keying
+     * the cache on the camera would buy a blit on the frames the deadzone
+     * absorbs and cost a FULL-CANVAS drawImage on top of the repaint on every
+     * other one — worse, on the frames that are already the busiest. So the
+     * cache is simply not used while the camera is live, and the direct path
+     * (the one the headless gate has always taken) is used instead.
+     *
+     * It is still deterministic, so a settled board is still byte-identical
+     * frame to frame (PROTECT #6): paintFloor is a pure function of the camera,
+     * and the camera snaps to rest rather than approaching it. */
+    if (CAM_ON) { paintFloor(ctx); return; }
+    if (boardCache && boardCache.w === w && boardCache.h === h) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(boardCache.cv, 0, 0);
+      ctx.restore();
+      return;
+    }
+    var surf = surface(w, h);
+    if (!surf) { paintFloor(ctx); return; }                  // headless gate
+    surf.x.setTransform(dscale, 0, 0, dscale, 0, 0);
+    paintFloor(surf.x);
+    boardCache = { cv: surf.cv, w: w, h: h };
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(surf.cv, 0, 0);
+    ctx.restore();
+  }
+
+  /* Once the round is RESOLVED the board is a still life. Nothing on it may go
+   * on breathing: the death has to come to rest, and a power orb pulsing beside
+   * the corpse is exactly the idle loop this build is careful not to have.
+   * Scoped to the two resolved phases only — live play is untouched. */
+  function boardIsSettled(s) { return s.phase === 'dying' || s.phase === 'settled'; }
+
+  /* COINS, not dots. A minted disc: its own contact shadow, the gold face, one
+   * lighter slash across it. All three shades are the SAME registry hue at
+   * different values, so "gold means money, one hue" survives the material
+   * (PROTECT #4).
+   *
+   * Batched by colour into three paths PER ROW — a row of coins costs three
+   * draw calls whatever it holds, where the whole board used to cost three for
+   * all 308. That is the price of the painter's algorithm: a coin has to be able
+   * to go behind the wall in front of it, so the batch can only be as wide as
+   * the depth slice it is drawn in. 31 rows x 3 = 93 calls a frame, and most
+   * rows are empty paths that never reach the rasteriser.
+   *
+   * THEY ARE ELLIPSES NOW, not arcs. A coin lies FLAT ON THE GROUND, and the
+   * ground is foreshortened, so a circle is the one shape it cannot be: `ry` is
+   * the row's own height over the row's own tile width (~0.53 far, ~0.60 near),
+   * which is the local squash measured off the projection rather than the
+   * POV_SQUASH average asserted at it.
+   *
+   * The highlight is still a capped line short enough to stay inside its own
+   * disc, so no per-coin clip() is needed — but the bound that guarantees it is
+   * now the MINOR axis: half a line width (0.38 ry) past an endpoint at 0.5 ry
+   * is 0.88 ry, still inside. */
+  function coinPaths(x, list, rx, ry, dead, xray) {
+    var i, cx, cy;
+    var cFace = dead ? PAL.orbDead : PAL.orb;
+    var cHi   = dead ? PAL.orbDeadHi : PAL.orbHi;
+    var cLo   = dead ? PAL.orbDeadLo : PAL.orbLo;
+
+    /* THE X-RAY BATCH — a coin the stone in front of it would have covered.
+     *
+     * It takes the SHORT path, not a dimmed version of the long one, and the
+     * two omissions are the whole reason it reads as "behind" rather than as
+     * "faded": no SEAT and no SLASH. The seat is a contact shadow on the
+     * ground, and a coin seen through a block is not touching the ground you
+     * can see — drawing its shadow on the face of the stone in front of it is
+     * the exact tell that would make it look stuck ON the stone. The slash is
+     * a specular highlight, and nothing behind a wall catches the light.
+     *
+     * What is left is a flat dimmed disc inside a dark ring. The ring is what
+     * does the work: an unringed dimmed coin reads as a dull coin, and a
+     * player must be able to tell "that one is behind stone" from "that one is
+     * spent" at a glance, because only one of them is still money. */
+    if (xray) {
+      x.beginPath();
+      for (i = 0; i < list.length; i += 2) {
+        /* THE `moveTo` IS LOAD-BEARING AND ITS ABSENCE WAS A REAL DEFECT.
+         *
+         * `ellipse()` extends the CURRENT subpath — like `arc()`, it draws a
+         * straight line from the current point to the ellipse's start point
+         * (angle 0, the right vertex). The other two batches in this function
+         * only ever `fill()`, and a degenerate connector encloses no area, so
+         * they get away with it and always have. THIS batch STROKES, so every
+         * connector was painted: measured on the real canvas, a 2.63 device-px
+         * dark wire through the centre of every x-rayed coin after the first
+         * and across all 120 gaps between them — 19.7% of ALL the ink the coin
+         * layer put on the board. The east-west money runs read as beads
+         * threaded on a cable rather than as coins. */
+        x.moveTo(list[i] + rx, list[i + 1]);
+        x.ellipse(list[i], list[i + 1], rx, ry, 0, 0, Math.PI * 2);
+      }
+      x.globalAlpha = COIN_XRAY_A;
+      x.fillStyle = cFace;
+      x.fill();
+      /* THE RING CARRIES THE STATE, BECAUSE IT IS MOST OF THE COIN.
+       *
+       * It was `PAL.pit` — the same dark ink whether the run was live or
+       * locked. At the real shipping size an x-rayed coin is 5.4 x 3.5 CSS px
+       * and this stroke is 2.63 device px, so the ring is TWO THIRDS of the
+       * blob and the state-carrying fill is 1.7 CSS px tall. Measured
+       * consequence: an x-rayed LIVE coin sat 1.14:1 from the same coin DEAD,
+       * against this repo's 3:1 floor, while the open-air control managed
+       * 2.68:1 — and 49% of the board is x-rayed. When the run locks, the whole
+       * field going grey is the largest lock signal this game has, and half of
+       * it was not participating.
+       *
+       * `cHi` is the coin's own highlight, which is already live/dead aware.
+       * Measured after both fixes: live-vs-dead 3.17:1 (clears the floor), the
+       * coin's legibility against the wall top it sits on rises 2.57 -> 3.26:1,
+       * and it stays 2.15:1 from an open-air coin so "behind stone" still
+       * reads. Full alpha rather than 0.85 because the connector fix above
+       * removed some borrowed darkness the old number was leaning on. */
+      x.strokeStyle = cHi;
+      x.lineWidth = Math.max(0.5, rx * 0.22);
+      x.stroke();
+      x.globalAlpha = 1;
+      return;
+    }
+    /* 1. the seat: a slightly oversized dark disc, pushed down. Oversized on
+     *    purpose — the reference's coins carry a dark ring all the way round
+     *    AND a heavier pool underneath, which is what stops a flat circle from
+     *    reading as a sticker. The push-down is a GROUND offset, so it is
+     *    foreshortened with the ground it is pushed along. */
+    var sx = rx * 1.14, sy = ry * 1.14, drop = COIN_SHADE * (ry / rx);
+    x.beginPath();
+    for (i = 0; i < list.length; i += 2) {
+      x.ellipse(list[i], list[i + 1] + drop, sx, sy, 0, 0, Math.PI * 2);
+    }
+    x.fillStyle = cLo;
+    x.globalAlpha = 0.6;
+    x.fill();
+    x.globalAlpha = 1;
+
+    x.beginPath();                                        // 2. the face
+    for (i = 0; i < list.length; i += 2) {
+      x.ellipse(list[i], list[i + 1], rx, ry, 0, 0, Math.PI * 2);
+    }
+    x.fillStyle = cFace;
+    x.fill();
+
+    x.beginPath();                                        // 3. the slash
+    for (i = 0; i < list.length; i += 2) {
+      cx = list[i]; cy = list[i + 1];
+      x.moveTo(cx - rx * 0.5, cy + ry * 0.45);
+      x.lineTo(cx + rx * 0.45, cy - ry * 0.5);
+    }
+    x.strokeStyle = cHi;
+    x.lineCap = 'round';
+    x.lineWidth = ry * 0.76;
+    x.stroke();
+  }
+
+  /* THE SAME COINS, PAINTED FROM THE SHEET.
+   *
+   * One `drawImage` per coin, from the one cell the whole board is turned to.
+   * The batching that coinPaths does — three paths per row whatever the row
+   * holds — has no analogue here: a blit is a blit. What it keeps is the
+   * BATCH's other job, which is that the four lists (orb / power x open-air /
+   * x-rayed) each arrive already sorted into one treatment, so the alpha is set
+   * once for a whole list rather than per coin.
+   *
+   * THE FOOTPRINT IS THE COIN'S OWN, UNCHANGED. `r` is the same
+   * `COIN_R * povS(row + 0.5)` the ellipse used for its half-WIDTH, and the
+   * destination is the square of side 2r centred on the tile's projected
+   * centre. The sheet's cells are square and the coin inside them stands up
+   * rather than lying down, so the sprite is taller than the ellipse it
+   * replaces and exactly as wide — which is the point: a flat gold disc
+   * measured 1.40:1 on sandstone and could not be seen, and a struck coin
+   * carries its own near-black.
+   *
+   * NOTHING IS ALLOCATED IN HERE. No object, no array, no closure — 509 coins
+   * a frame at 60 Hz is the one loop in this renderer where that matters. */
+  function coinSprites(x, list, img, cell, r, alpha) {
+    var i, sx = cell * COIN_CELL, d = r * 2;
+    if (alpha !== 1) x.globalAlpha = alpha;
+    for (i = 0; i < list.length; i += 2) {
+      x.drawImage(img, sx, 0, COIN_CELL, COIN_CELL, list[i] - r, list[i + 1] - r, d, d);
+    }
+    if (alpha !== 1) x.globalAlpha = 1;
+  }
+
+  /** Has the run LOCKED? True from the frame the pursuer spawns onward, and
+   *  keyed on the death clock alone — never on the rung, the wager or the
+   *  multiplier, so it flips on the same frame at 1.01x and at 400x. */
+  function runLocked(s) { return !!s.warden && deathElapsed(s) >= DEATH_LOCK_AT; }
+
+  /* The coal's glow, rendered ONCE into its own small canvas. Null in bare node
+   * (no document), which is why every headless probe still counts exactly the
+   * draw calls it counted before. */
+  var haloSprite = null, haloTried = false;
+  var HALO_PX = 48;
+  function dotHalo() {
+    if (haloTried) return haloSprite;
+    haloTried = true;
+    var surf = surface(HALO_PX, HALO_PX);
+    if (!surf || typeof surf.x.createRadialGradient !== 'function') return null;
+    var h = HALO_PX / 2;
+    var g = surf.x.createRadialGradient(h, h, 0, h, h, h);
+    g.addColorStop(0, fade(PAL.orbHi, DOT_HALO_A));
+    g.addColorStop(0.38, fade(PAL.orb, DOT_HALO_A * 0.42));
+    g.addColorStop(1, fade(PAL.orb, 0));
+    surf.x.fillStyle = g;
+    surf.x.fillRect(0, 0, HALO_PX, HALO_PX);
+    haloSprite = surf.cv;
+    return haloSprite;
+  }
+
+  /** Stamp the coal glow under every dot of this row that is ON SCREEN. */
+  function drawDotHalos(x, a, b, c, d, sc) {
+    var img = dotHalo();
+    if (!img) return;
+    var r = COIN_R * DOT_HALO_R * sc, i, lists = [a, b, c, d], L;
+    x.save();
+    x.globalCompositeOperation = 'lighter';
+    for (L = 0; L < 4; L++) {
+      for (i = 0; i < lists[L].length; i += 2) {
+        var px = lists[L][i], py = lists[L][i + 1];
+        if (px < -r || px > VIEW_W + r || py < -r || py > VIEW_H + r) continue;
+        x.drawImage(img, px - r, py - r, r * 2, r * 2);
+      }
+    }
+    x.restore();
+  }
+
+  /** The local ground foreshortening of row `row`: its own screen height over
+   *  its own screen tile width. POV_SQUASH is the AVERAGE of this across the
+   *  board; a coin has to lie flat on the row it is actually on. */
+  function rowSquash(row) {
+    return (povY(row + 1) - povY(row)) / povTileW(row + 0.5);
+  }
+
+  function drawCoinRow(s, row) {
+    /* FOUR batches now, not two: each of coins and power orbs splits into the
+     * ones in open air and the ones with stone in front of them. The split is
+     * per TILE and costs one array lookup per coin — the southward search that
+     * answers it ran once, when the layer was built (see occlusionTable). */
+    var dots = [], dotsX = [], pow = [], powX = [], c, k, cx, cy;
+    var sc = povS(row + 0.5), sq = rowSquash(row);
+    for (c = 0; c < COLS; c++) {
+      k = M.key(c, row);
+      var isOrb = s.grid.orbs[k], isPow = !isOrb && s.grid.power[k];
+      if (!isOrb && !isPow) continue;
+      cx = povCX(c, row); cy = povCY(row);
+      /* Tested against the COIN's own half-height, not the tile's: a coin is a
+       * flat ellipse lying on the ground, and it is behind the stone only if
+       * the stone reaches below its top edge. */
+      var hid = behindStone(s.grid, c, row, COIN_R * sc * sq);
+      if (isOrb) { (hid ? dotsX : dots).push(cx, cy); }
+      else { (hid ? powX : pow).push(cx, cy); }
+    }
+    if (!dots.length && !dotsX.length && !pow.length && !powX.length) return;
+    /* DOTS STOP COUNTING, and you can see it. From the lock frame the field
+     * loses its gold — not because the dots were removed (they are all still
+     * there, in the same places, at the same size) but because none of them is
+     * money any more. It is the largest and least missable of the four lock
+     * signals, and it is the same change at dot 1, where 307 coins go out at
+     * once, as at dot 400. */
+    var dead = runLocked(s);
+    /* THE COAL'S OWN GLOW. A dot is an ember sitting on cold stone, and the
+     * stone under it carries a baked scorch (see paintFloor's EMBER SEATS);
+     * this is the part of that light that is IN THE AIR, so it cannot be baked —
+     * it has to leave with the dot when the dot is eaten.
+     *
+     * ONE SPRITE, BLITTED. A radial gradient built per coin would be 509
+     * gradient objects a frame; the falloff is a fixed shape, so it is rendered
+     * once into a small canvas and stamped. `lighter`, because it is light.
+     *
+     * ON-SCREEN ONLY, and that is the whole of its cost control: the row loop
+     * walks all 50 rows and most of them are outside a 31-row window, so the
+     * blit is skipped for every dot the camera cannot see.
+     *
+     * NOT WHEN THE RUN IS LOCKED. From the lock frame no dot on this board can
+     * be counted, the field stops wearing money's hue, and a dead coal does not
+     * glow. Same predicate the sheet swap uses — there is no second source of
+     * truth for the lock. */
+    if (!dead) drawDotHalos(ctx, dots, dotsX, pow, powX, sc);
+    /* ONE decision for the row, taken once: is there a sheet to paint from?
+     * `dead` picks WHICH sheet — the same predicate, `runLocked(s)`, that used
+     * to pick the dead palette. There is no second source of truth for the
+     * lock: the sheets are pixel-identical in geometry and differ only in the
+     * ink, so swapping them IS the palette swap, done to a bitmap. */
+    var img = coinSheet(dead);
+    var cell = img ? coinCell(s) : 0;
+    if (img) {
+      if (dots.length) coinSprites(ctx, dots, img, cell, COIN_R * sc, 1);
+      if (dotsX.length) coinSprites(ctx, dotsX, img, cell, COIN_R * sc, COIN_XRAY_A);
+    } else {
+      if (dots.length) coinPaths(ctx, dots, COIN_R * sc, COIN_R * sc * sq, dead, false);
+      if (dotsX.length) coinPaths(ctx, dotsX, COIN_R * sc, COIN_R * sc * sq, dead, true);
+    }
+    /* The power orb breathes while a run is LIVE and is a still life the instant
+     * it resolves. Both the rate and the amplitude are module constants — this
+     * is identical at rung 1 and at rung 400 (RG-C5). The x-rayed orbs breathe
+     * on the SAME clock and by the same amount: an orb behind stone that
+     * pulsed differently from one in the open would be a second signal riding
+     * on board position, and RG-C5 is about what the signal is keyed on. */
+    if (pow.length || powX.length) {
+      var rad = (boardIsSettled(s) ? POWER_REST_R : POWER_R + Math.sin(s.frame / 6) * POWER_BREATH) * sc;
+      if (img) {
+        if (pow.length) coinSprites(ctx, pow, img, cell, rad, 1);
+        if (powX.length) coinSprites(ctx, powX, img, cell, rad, COIN_XRAY_A);
+      } else {
+        if (pow.length) coinPaths(ctx, pow, rad, rad * sq, dead, false);
+        if (powX.length) coinPaths(ctx, powX, rad, rad * sq, dead, true);
+      }
+    }
+  }
+
+  /* The maker's mark, struck into the monolith at the heart of the maze — the
+   * one large solid face the board has. Every shipped Original carries one
+   * (AUTOMAT's canvas marquee, Pulse's maker's mark); this build had none.
+   * Deliberately quiet: it is a mark on the cabinet, not a message to read.
+   *
+   * It is struck into the TOP FACE of the monolith, so it rides the same
+   * POV_WALL lift the stone does — a mark drawn on the footprint would be
+   * underneath the block it is struck into. It is not scaled with the row: at
+   * 5px it is already at the floor of legibility, and the row scale spans only
+   * 0.76-1.00 across the whole board. */
+  function paintWatermark(x) {
+    var cx = povX(MARK_COL, MARK_ROW + 0.5), cy = povCY(MARK_ROW) - POV_WALL_Z;
+    x.save();
+    x.font = '5px "Geist Mono", ui-monospace, monospace';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.globalAlpha = 0.14;
+    x.fillStyle = PAL.text;
+    x.fillText('SWOOBZ', cx, cy);
+    x.globalAlpha = 0.20;
+    x.fillStyle = PAL.player;                   // the OO chain, the player ink, per house
+    x.fillRect(cx - 5, cy + 3.4, 10, 0.6);
+    x.restore();
+    x.textAlign = 'left';
+  }
+
+  /* The GATE, in-canvas. It charges on SwoobahMath.meterFrac() — which is now
+   * this projection's only consumer, since the chassis instrument is a ladder
+   * of literal rungs rather than a needle. Keep the call: an 8px-tall bar has
+   * room for a fraction and none for numerals, so the log projection is exactly
+   * right here, and it stays the ONE place that decides where a multiplier sits
+   * on a scale. Dark and inert until a run is live. */
+  /* THE GATE, as the reference draws it: a NEON ARCH. Not a pickup, not a
+   * pellet, not a square — a piece of architecture set into the top wall, and
+   * the only white-hot object on the board.
+   *
+   * PROTECT #2 is what this drawing is for. The maze lattice is a demoted teal
+   * whose brightest step is a 0.55px rim at luminance 0.30; the gate is a 0.9px
+   * arch at 0.695 WITH a bloom. It wins against its own maze on that value gap,
+   * and it can never read as a collectible because nothing else on the board is
+   * a hollow arch you walk through.
+   *
+   * The gold charge inside it is the one place a value reaches the canvas: the
+   * gate is where your money is, and it fills as your money grows. It is a
+   * READOUT, not animation timing or intensity — nothing about the arch's
+   * shape, stroke, bloom or hum changes with the rung. Flagged in the build
+   * report because it is the only rung-keyed pixel left on the board. */
+  function drawGate(s) {
+    var live = s.round.phase.kind === 'active';
+    /* THE GATE STOPS ACCEPTING — on the lock frame, visibly, on the board.
+     *
+     * The gold charge inside the arch already leaves at the fatal eat, one beat
+     * earlier, and that is deliberate: the fill is the one rung-keyed pixel in
+     * the build, so holding it through the reveal would make six frames of this
+     * sequence render differently at rung 1 and at rung 400. It goes when the
+     * money goes. What lands on the LOCK frame is the closure itself, and it is
+     * rung-invariant: the ember filament drops to a dead slate and a blood
+     * lintel is drawn across the mouth. The arch is the only hollow shape on
+     * the board — barring it is the one change here that needs no caption.
+     *
+     * This deliberately spends PROTECT #2 (the gate wins against its own maze
+     * purely on its value gap against its own maze) in the one state the gate is
+     * supposed to lose: it is no longer a destination, so it no longer gets to
+     * be the brightest thing on the board. It is restored in full the moment a
+     * new round arms, because `s.warden` is cleared there. */
+    var shut = runLocked(s);
+    var frac = live ? SM.meterFrac(Round.liveMultiplierBps(s.round)) : 0;
+    /* IT STANDS UP IN THE WALL NOW. The arch used to be drawn on the gate tile's
+     * own 8x8 footprint, which was correct while the camera was overhead and is
+     * a hoop lying on the floor under this one. It is set into the SOUTH FACE of
+     * the wall the tile sits in, so it shares that face's geometry exactly: its
+     * feet on the tile's near edge, its width the tile's near-edge width, and
+     * its height a fraction of the same constant POV_WALL every block is
+     * extruded by. 0.55 + half/POV_WALL is ~0.72 of the wall, so the whole arch
+     * fits inside the stone it is cut through — which is the entire read. */
+    var row = M.GATE.row;
+    var foot = povY(row + 1);
+    var xl = povX(M.GATE.col, row + 1), xr = povX(M.GATE.col + 1, row + 1);
+    var cx = (xl + xr) / 2, half = (xr - xl) * 0.40;
+    var springs = foot - POV_WALL_Z * 0.55;
+
+    /* The mouth, so the arch reads as a way THROUGH rather than a hoop laid on
+     * the floor: the corridor behind it goes dark. */
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx - half, foot);
+    ctx.lineTo(cx - half, springs);
+    ctx.arc(cx, springs, half, Math.PI, 0);
+    ctx.lineTo(cx + half, foot);
+    ctx.closePath();
+    ctx.fillStyle = PAL.pit;
+    ctx.fill();
+
+    if (live) {                                    // gold: the money inside
+      var h = (foot - (springs - half) - 1.2) * frac;   // the arch's own height
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = PAL.orb;
+      ctx.fillRect(cx - half, foot - h, half * 2, h);
+      /* Low-frequency hum, not a flicker (2-state, arcade grammar) — and now
+       * gated on boardIsSettled() like everything else that moves.
+       *
+       * Found by _qa-rgc5.mjs's new stillness probe, which renders a RESOLVED
+       * board at eight different frame counters and counts what moves: this
+       * hum was the last thing on the board still breathing after the round was
+       * over, 12 px of it. The engine does not normally produce a resolved
+       * `phase` with a live `round` — but "normally" is not a guarantee, and
+       * PROTECT #6 is the one property this build is not allowed to lose. */
+      if (!boardIsSettled(s) && Math.floor(s.frame / 26) % 2 === 0) {
+        ctx.fillStyle = PAL.power;
+        ctx.fillRect(cx - half, foot - h, half * 2, 0.5);
+      }
+      ctx.restore();
+    }
+
+    // the arch itself, with its bloom
+    ctx.beginPath();
+    ctx.moveTo(cx - half, foot);
+    ctx.lineTo(cx - half, springs);
+    ctx.arc(cx, springs, half, Math.PI, 0);
+    ctx.lineTo(cx + half, foot);
+    ctx.strokeStyle = shut ? PAL.textDim : PAL.player;
+    ctx.globalAlpha = live ? 1 : (shut ? GATE_SHUT_A : GATE_IDLE_A);
+    ctx.lineWidth = GATE_W;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    /* `* dscale` because shadowBlur is in DEVICE pixels and skips the transform
+     * — the one exception in the whole 2D API (see the note where withShadow()
+     * used to be). Unscaled, GATE_GLOW made the bloom a different size on every
+     * device. */
+    if (live) { ctx.shadowColor = PAL.player; ctx.shadowBlur = GATE_GLOW * dscale; }
+    ctx.stroke();
+    if (live) ctx.stroke();                        // twice: the bloom accumulates
+
+    /* THE LINTEL. One blood bar across the springing line, so the arch stops
+     * being a way through and becomes a wall with a mark on it. Blood is the
+     * Warden's and nothing else's (see PAL.danger) — and closing this is the
+     * Warden's act, so the hue is carrying its one meaning, not leaking. */
+    if (shut) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = PAL.danger;
+      ctx.fillRect(cx - half - GATE_W / 2, springs - GATE_BAR_H / 2,
+                   half * 2 + GATE_W, GATE_BAR_H);
+    }
+    ctx.restore();
+
+    /* THE "GATE" LABEL IS GONE, and the arch carries the meaning alone.
+     *
+     * It was illegible at every size and it could not be fixed in place, for
+     * three reasons that compound:
+     *
+     *  1. CYAN ON CYAN, measured. Volt at the alpha it was drawn with, over the
+     *     block face it sat on, is 2.45:1 — against a 4.5:1 floor for body text
+     *     and a 3:1 floor for anything structural. It cannot be recoloured out
+     *     of the problem either: the gate is the player's ink by PROTECT #2, and the block
+     *     under it is the maze's teal by construction.
+     *  2. IT STRADDLED TWO BACKGROUNDS. The label centred on the GATE's own
+     *     column (13.5 tiles) while the solid block beneath spans columns 13-14
+     *     (centre 14.0), so 2.25 logical px of a 12.5 px word hung off the face
+     *     and over the dark corridor. Half the word had one contrast, half had
+     *     another.
+     *  3. AT 5.2 LOGICAL PX it is 9.2 CSS px on a 393px iPhone. Four mono
+     *     glyphs at 9 px are texture, not type, at ANY contrast — and the one
+     *     treatment that would have carried them, an opaque plate, was already
+     *     rejected here as a UI tooltip pasted onto the game world.
+     *
+     * Nothing is lost, because the chassis already says the word FIVE times at
+     * readable sizes, including on the primary CTA during a live run:
+     *     index.html:92   "Walk to the GATE to bank what you have."
+     *     index.html:103  "Cash out by walking into the GATE"
+     *     ui.js:287       the CTA itself — "CASH OUT AT THE GATE"
+     *     ui.js:290       "Drive to the GATE to bank ..."
+     *     ui.js:304       "Cash out by walking into the GATE"
+     * The canvas label was the same word in the one register where it could not
+     * be read. The referent is unambiguous: the arch is the only hollow shape
+     * on the board, the only white-hot object on it, and the only thing that fills
+     * with gold as your money grows — and §4 settles that cash-out is a PLACE,
+     * which is why no other place here (the tunnels, the power orbs) is
+     * labelled either. */
+  }
+
+  /* ── THE VIEW CLIP — one Liang-Barsky, two customers ───────────────────────
+   *
+   * The GATE beacon and the Warden's bolt both need the same question answered:
+   * where does the straight line between two projected points meet the edge of
+   * the canvas. Writing it twice is how the two answers drift apart, and both of
+   * them are load-bearing (one is the only way a player finds cash-out, the
+   * other is the only thing keeping a presentation fix out of the spawn logic).
+   *
+   * Returns the [t0, t1] sub-interval of the segment that lies INSIDE the view
+   * box, or null if the segment misses it entirely. `t` is the usual 0..1 along
+   * (x0,y0) -> (x1,y1), so `t0 === 0` means "this segment starts on screen" —
+   * which is exactly the test both callers turn out to want. */
+  function viewClip(x0, y0, x1, y1) {
+    var dx = x1 - x0, dy = y1 - y0;
+    var t0 = 0, t1 = 1;
+    var p = [-dx, dx, -dy, dy];
+    var q = [x0, VIEW_W - x0, y0, VIEW_H - y0];
+    for (var i = 0; i < 4; i++) {
+      if (p[i] === 0) { if (q[i] < 0) return null; continue; }
+      var r = q[i] / p[i];
+      if (p[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; }
+      else { if (r < t0) return null; if (r < t1) t1 = r; }
+    }
+    return { t0: t0, t1: t1 };
+  }
+
+  /* ── THE GATE BEACON — how you find a PLACE you cannot see ─────────────────
+   *
+   * THE PROBLEM, MEASURED, NOT ARGUED. Cash-out is a PLACE: `M.GATE` is one tile
+   * at row 1 and the spawn is row 48, 57 tiles away. At CAM_Z 1.62 the view
+   * holds 31 of 50 rows, so `_qa-followcam.mjs` measures the GATE off screen for
+   * 71.3% of the walk. A player is being told to go somewhere that is not there.
+   *
+   * WHAT THIS IS. The GATE's own LIGHT, banked against the inside of the view at
+   * the true bearing. It is not an arrow, a compass, a minimap or a chrome
+   * element: an exit throws light back down the corridor it opens onto, and the
+   * light is stronger the closer you are to it. It is the same object as the
+   * arch's bloom in `drawGate`, seen from too far away to see the arch.
+   *
+   * IT ANSWERS THE TWO QUESTIONS AND IT IS GATED ON BOTH:
+   *
+   *   WHICH WAY  the source sits where the ray from YOU to the GATE leaves the
+   *              canvas — not where the GATE's point clamps to the rim, which is
+   *              the nearest edge and is a different (and sometimes wrong)
+   *              direction. Walk into the light and you are walking at the gate.
+   *              `_qa-followcam.mjs` sweeps the whole route and asserts the
+   *              bearing agrees with the true one to 1e-9 at every step.
+   *   HOW FAR    reach and intensity, together, monotone in the board-space
+   *              distance. Big and bright is close; small and faint is far. The
+   *              probe asserts STRICT monotonicity over the route, so the cue
+   *              can never lie about which way it is moving — and the discrete
+   *              beat is arrival: the beacon ends on exactly the frame the arch
+   *              itself enters the view, so there is never two of it.
+   *
+   *   Stated as a limitation rather than dressed up: "how far" is an ANALOGUE
+   *   channel. It is monotone and redundant (two quantities move together) but
+   *   it is not countable — it says nearer/further, not "eleven tiles".
+   *
+   * WHAT IT DELIBERATELY DOES NOT DO: solve the maze. It is a BEARING, not a
+   * route. A drawn path would hand the player the corridor sequence, and the
+   * corridor sequence is the game.
+   *
+   * WHY IT IS DRAWN BETWEEN THE STONE AND THE MONEY. The banner plate already
+   * damages 44 of 509 coins by lying over them (session 9 §51) and that is an
+   * open complaint; a second offender is not acceptable. Painting the beacon
+   * after the stone pass and BEFORE the coin pass makes it structurally
+   * impossible for it to touch a coin's own pixels — the money and the cast are
+   * drawn on top of it at full alpha, unchanged. It is also physically right:
+   * the light is far away and the money is in front of you. What it CAN do is
+   * lift the floor a coin sits on, so that is measured rather than assumed.
+   *
+   * RG-C5. Every input is a POSITION: the player's board px and `M.GATE`'s tile.
+   * No rung, no wager, no multiplier, no streak, no balance and no clock reaches
+   * it — there is no frame counter in this function at all, which is also why a
+   * settled board stays byte-identical (PROTECT #6). */
+  /** How close counts as "you are on top of it", in BOARD px. Four tiles: the
+   *  beacon is at full strength for the last stretch rather than snapping. */
+  var BEACON_NEAR_PX = 4 * TILE;
+  /** The far end of the ramp is the board's own DIAGONAL, so the normalisation
+   *  is a property of the board rather than a tuned number — change the topology
+   *  and the ramp still spans exactly "next to it" to "as far as it gets". */
+  var BEACON_FAR_PX  = Math.sqrt(BOARD_W * BOARD_W + BOARD_PX_H * BOARD_PX_H);
+  /** Reach, in LOGICAL px, at each end of that ramp. The canvas is 202 x 347, so
+   *  78 is well over a third of its width — a wash you cannot miss — and 26 is a
+   *  rumour. This is the FULL radius of the source; see BEACON_PUSH_F for how
+   *  much of it is on screen. */
+  var BEACON_R_NEAR = 66, BEACON_R_FAR = 30;
+  /** Peak alpha at each end.
+   *
+   * THESE TWO NUMBERS WERE SET BY A MEASUREMENT THAT WENT RED, not by taste. At
+   * 0.42/0.12 with the source only 6 px outside the rim, `_qa-followcam.mjs`
+   * measured the beacon costing ONE coin 56.7% of its separation and pushing it
+   * under 3:1 — my own light eating the money, which is the exact defect the
+   * draw-order was chosen to make impossible and which the draw-order alone does
+   * NOT prevent (it stops the light touching a coin's pixels; it does not stop
+   * the light lifting the floor out from under one).
+   *
+   * The constraint is therefore: additive light bright enough to read at the rim
+   * and dim enough that no coin loses more than 5% of its separation anywhere on
+   * the route. That is measured, per coin, as a DIFFERENCE between the same
+   * frame with and without — see the probe. */
+  var BEACON_A_NEAR = 0.30, BEACON_A_FAR = 0.13;
+  /** How far outside the rim the SOURCE sits, as a fraction of its own reach.
+   *
+   * It was a flat 6 px, which put the gradient's hot core just inside the frame.
+   * As a fraction the core is always off screen and what the player gets is the
+   * OUTER shoulder of the falloff — which is both what distant light looks like
+   * and what keeps the lift off the money. At 0.55 the on-screen part starts
+   * where the gradient has already dropped to about a quarter of its peak. */
+  var BEACON_PUSH_F = 0.25;
+
+  /** The beacon, as data: null when the GATE is on screen (you can see the arch,
+   *  so there is nothing to point at), otherwise where the light comes from, how
+   *  far it reaches and how hard it burns. Pure — reads positions and nothing
+   *  else. Exported so an instrument measures the renderer's own answer. */
+  function gateBeacon(s) {
+    var p = s && s.player;
+    if (!p) return null;
+    var gx = povCX(M.GATE.col, M.GATE.row), gy = povCY(M.GATE.row);
+    if (gx >= 0 && gx <= VIEW_W && gy >= 0 && gy <= VIEW_H) return null;
+    var me = povPoint(p.x, p.y);
+    var ux = gx - me.x, uy = gy - me.y;
+    var ul = Math.sqrt(ux * ux + uy * uy);
+    if (!(ul > 0)) return null;
+    ux /= ul; uy /= ul;
+    /* WHERE THE RAY LEAVES THE VIEW, not where the GATE's point clamps to it.
+     * Those differ whenever the camera is against its clamp — i.e. exactly at
+     * the top of the board, where the player is closest to cashing out. */
+    var seg = viewClip(me.x, me.y, gx, gy);
+    var ex, ey;
+    if (seg && seg.t0 === 0) { ex = me.x + (gx - me.x) * seg.t1; ey = me.y + (gy - me.y) * seg.t1; }
+    else { ex = Math.min(Math.max(gx, 0), VIEW_W); ey = Math.min(Math.max(gy, 0), VIEW_H); }
+    /* THE DISTANCE IS BOARD-SPACE, not screen-space, and that matters: screen
+     * distance is a function of the zoom, so a beacon keyed on it would say
+     * "closer" when the camera pushed in. This says how far you have to WALK. */
+    var bx = (M.GATE.col + 0.5) * TILE - p.x, by = (M.GATE.row + 0.5) * TILE - p.y;
+    var d = Math.sqrt(bx * bx + by * by);
+    var q = (d - BEACON_NEAR_PX) / (BEACON_FAR_PX - BEACON_NEAR_PX);
+    if (q < 0) q = 0; else if (q > 1) q = 1;
+    var rr = BEACON_R_NEAR + (BEACON_R_FAR - BEACON_R_NEAR) * q;
+    var push = rr * BEACON_PUSH_F;
+    return {
+      x: ex + ux * push, y: ey + uy * push,
+      ex: ex, ey: ey, ux: ux, uy: uy, dist: d, q: q, push: push,
+      r: rr,
+      a: BEACON_A_NEAR + (BEACON_A_FAR - BEACON_A_NEAR) * q,
+    };
+  }
+
+  /** `#rrggbb` at alpha `a`, as an rgba() string. The beacon's three stops are
+   *  the SAME ink at three alphas — one colour, three densities — so the light
+   *  cannot drift off the palette by being written out three times. */
+  function inkA(hex, a) {
+    var h = hex.charAt(0) === '#' ? hex.slice(1) : hex;
+    return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' +
+           parseInt(h.slice(4, 6), 16) + ',' + a.toFixed(4) + ')';
+  }
+
+  function drawGateGlow(s) {
+    /* THE OFF SWITCH, stated rather than implied. At CAM_Z 1 the whole board is
+     * on screen and `gateBeacon` would return null anyway — but returning here
+     * makes the pre-camera frame byte-for-byte identical instead of identical-
+     * by-argument, which is the same standard `CAM_ON` holds everywhere else. */
+    if (!CAM_ON) return;
+    /* ONLY WHILE THE GATE IS ACCEPTING, and that is BOTH of drawGate's own two
+     * conditions rather than one of them. RG-C5 standing is unchanged: both are
+     * STATES, not values, and rung 1 and rung 400 produce byte-identical light.
+     *
+     *   phase.kind === 'active'   nothing beckons before a bet is placed
+     *   !runLocked(s)             and nothing beckons after the Warden spawns
+     *
+     * THE SECOND CLAUSE WAS MISSING AND THE RENDER FOUND IT. `phase.kind` stays
+     * 'active' all the way through the dying window — the round does not settle
+     * until the receipt — so a beacon gated on it alone kept burning through the
+     * whole death beat, pointing at an arch that had just been barred. Three
+     * costs, and the third is not cosmetic:
+     *   1  it is a LIE. From the lock frame there is nothing left to walk to;
+     *      drawGate draws the blood lintel across the mouth on that exact frame.
+     *   2  it competes with the bolt, which is the one thing that beat is for.
+     *   3  THE DEAD COIN. From the lock frame the whole field repaints in
+     *      `orbDead`, which measures 2.16:1 ink-on-ink against this floor — a
+     *      known, bisected, separately-owned defect that arrived with the lava
+     *      floor at 012f759. This light is ADDITIVE and would lift the ground
+     *      out from under exactly those coins. Ending here means this change
+     *      cannot touch that number AT ALL, rather than touching it a little. */
+    if (!(s && s.round && s.round.phase.kind === 'active')) return;
+    if (runLocked(s)) return;
+    var b = gateBeacon(s);
+    if (!b) return;
+    ctx.save();
+    /* ADDITIVE, so it is LIGHT and not a plate. `lighter` can only ever raise a
+     * pixel's value, so this can never darken, hide or punch a hole in anything
+     * — which is precisely the failure the banner plate has. */
+    ctx.globalCompositeOperation = 'lighter';
+    var g = typeof ctx.createRadialGradient === 'function'
+      ? ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r) : null;
+    if (g && g.addColorStop) {
+      g.addColorStop(0, inkA(PAL.player, b.a));
+      g.addColorStop(0.45, inkA(PAL.player, b.a * 0.34));
+      g.addColorStop(1, inkA(PAL.player, 0));
+      ctx.fillStyle = g;
+    } else {
+      /* The node gate's stub context has no gradients. Paint the same ink as a
+       * flat disc at the same geometry so a headless check still sees the light
+       * reach the canvas — the SHAPE is not what those checks are about. */
+      ctx.fillStyle = inkA(PAL.player, b.a * 0.34);
+    }
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /** Frames elapsed inside the dying window, clamped. Holds at DEATH_TOTAL_F
+   *  once the phase flips to 'settled', so the rest state renders identically
+   *  on both sides of that boundary and nothing twitches at the seam. */
+  function deathElapsed(s) {
+    var e = DEATH_TOTAL_F - s.deathFrames;
+    return e < 0 ? 0 : (e > DEATH_TOTAL_F ? DEATH_TOTAL_F : e);
+  }
+
+  /* THE WARDEN IS THE DOT. Not a monster that shows up — the collectible that
+   * was always the one, revealed on the tile it was always on. It is drawn at
+   * exactly the geometry drawCoinRow() uses for every other coin (COIN_R at the
+   * tile centre, scaled and squashed by ITS OWN ROW like every other coin),
+   * because that identity IS the story: for six frames it is still an ordinary
+   * gold coin, and then it isn't, and it never moved. It is also what is left on
+   * the board when everything else stopped. */
+  function drawWarden(s, row) {
+    if (!s.warden || s.warden.row !== row) return;
+    var e = deathElapsed(s);
+    var reveal = e < DEATH_PROLOGUE_F;
+    /* IT NEVER LEAVES THE TILE. The blood coin is on screen continuously from
+     * the second frame of the reveal to the last frame of rest — through the
+     * run it sits ON the held avatar, which is the dot he swallowed still
+     * inside him, and it is the mark the bolt is coming to.
+     *
+     * The seize and the winding are the two beats it is NOT drawn in: there the
+     * Warden IS the blood core inside the bar, and drawing a second disc as well
+     * put two red marks on screen a few pixels apart. The last pose's core lands
+     * on this centre, so the handover back to it at rest is exact. */
+    if (!reveal && e >= DEATH_SEIZE_AT && deathPose(e) < DEATH_POSES) return;
+    var rx = COIN_R * povS(row + 0.5);
+    ctx.beginPath();
+    ctx.ellipse(povCX(s.warden.col, row), povCY(row), rx, rx * rowSquash(row),
+                0, 0, Math.PI * 2);
+    ctx.fillStyle = reveal ? PAL[WARDEN_FLICKER[e]] : PAL.danger;
+    ctx.fill();
+  }
+
+  /** Sprite-pose index for a point in the dying window: -1 through the reveal,
+   *  the run and the seize, >= DEATH_POSES once he is wound down and at rest.
+   *  Only the winding reads this; the beats before it are keyed on their own
+   *  boundaries, which is why the run could be inserted without touching a
+   *  single number in the pose tables. */
+  function deathPose(e) {
+    return (e < DEATH_WIND_AT) ? -1 : Math.floor((e - DEATH_WIND_AT) / DEATH_POSE_F);
+  }
+
+  /* ── CAST C · THE PIXEL CAST ───────────────────────────────────────────────
+   * Six characters as pixel grids, authored in code and drawn in the grammar
+   * drawAvatarPixels already uses for the death: ONE 1x1 fillRect per lit cell,
+   * on integer coordinates, batched by ink. Source of record for the art is
+   * `output/sprites/cast-C-behaviour.mjs` (the bake-off winner); this is the
+   * wired copy and it is ink-for-ink identical to it.
+   *
+   * INK: '.' transparent · '#' body · '+' light · '-' shade · 'o' dark (coal).
+   *
+   * WHY PIXELS, on a board made of smooth slabs. Hard pixels beside vector
+   * slabs are a register clash on paper, and every other option loses the one
+   * thing that has to survive: five hunters plus a player must stay tellable
+   * apart at a 14.0px tile on a Pixel 7, which is about 1.75 DEVICE PIXELS PER
+   * CELL. At that size a curve is a smear, a 1px flourish does not exist, and
+   * only whole-body proportion reads. So every silhouette here is a proportion
+   * — where the mass sits, which diagonal it runs on, how far its eye is from
+   * its body — derived from that hunter's actual rule in entities.js
+   * targetFor(), not from a wish to look different. The full per-character
+   * derivation is in the cast file's header; the one-liners are on each grid.
+   *
+   * COLOUR IS A VALUE RAMP, not five hues (measured relative luminance 0.856 /
+   * 0.712 / 0.541 / 0.429 / 0.306, alternating warm/cool), so two hunters that a
+   * one-tile corridor crops to a similar blob still separate. Bodies sit at
+   * 6.0:1 or better on the corridor floor.
+   *
+   * THE LIGHT RIM, stated accurately: FOUR of the five hunters carry a '+' rim
+   * along their top edge, and that rim is what keeps the silhouette closed when
+   * one crosses a lit wall. THE CHASER CARRIES NONE — its grid has zero '+'
+   * cells and its `light` is its `body`, so the rim would be a no-op twice over
+   * — and it is the one hunter that does not need one: it is the top of the ramp
+   * and therefore the highest-contrast hunter over the lit slab in the cast
+   * (2.43:1 on PAL.wallLit, where the stalker's body manages 1.05:1). Porcelain
+   * on teal closes its own silhouette. Any NEW hunter drawn below the chaser on
+   * the ramp needs the rim; the chaser is the stated exception, not the pattern.
+   *
+   * Coal is used ONLY INSIDE A HUNTER'S BODY — a coal cell on the outer edge
+   * dissolves into the dark floor (coal #0D0F15 is 1.08:1 on floor #081a23) and
+   * eats the silhouette there. That was NOT true when this comment was first
+   * written: the flanker had two such cells and they were exactly the failure
+   * described. They are fixed (see the flanker's own note) and validate.mjs now
+   * gates the rule on all five grids instead of asserting it in prose.
+   * The PLAYER's coal is the one deliberate exception in the cast and it is a
+   * different thing: his intake slot is an APERTURE cut in from the leading
+   * edge — open to air on exactly one side, by design, because that opening IS
+   * the gesture — and it is pinned cell-for-cell to PLAYER_SLOT by the gate.
+   *
+   * THE LIGHT IS THE BOARD'S, AND IT DOES NOT TURN WITH ANYONE. contactShadow()
+   * already assumes a fixed light from above; the '+' / '-' ramps are authored
+   * to the same light. See PLAYER_SLOT for how the player keeps that ramp world-
+   * anchored while still facing four ways, and drawHunters() for why the hunters
+   * mirror rather than rotate. */
+  var CAST_PAL = {
+    /* WHITE-HOT EMBER — see PAL.player for where the hue comes from and what it
+     * measures. body === PAL.player and shade === PAL.playerDim, which is what
+     * keeps the stun flash exactly one step down its own ramp.
+     *
+     * THIS RAMP PAINTS THE FALLBACK, NOT THE SHIPPED FIGURE, and saying so is
+     * the honest half of "the player goes white-hot". In a browser `castBlit`
+     * wins and the player on screen is the RABBIT CELL OF THE ATLAS — photo-
+     * derived pixel art in the crew uniform, which never wore volt and does not
+     * wear this either. These four inks reach the canvas in bare node (every
+     * `_qa-*` probe), while the atlas decodes, and in the death winding. Making
+     * the shipped figure white-hot is a re-bake of `js/castsheet.js`, i.e. art. */
+    player:   { body: '#FFE7D6', light: '#FFF3EB', shade: '#A67859', dark: '#0D0F15' },
+    /* chaser is the TOP of the ramp on purpose: it is the only hunter that goes
+     * ELROY and stops patrolling entirely, so it is the one that must always be
+     * findable. It is flat (light === body) because there is nothing above
+     * porcelain in the locked palette. */
+    chaser:   { body: '#F2EEE4', light: '#F2EEE4', shade: '#C2B8A6', dark: '#0D0F15' },
+    ambusher: { body: '#d7dce3', light: '#F2EEE4', shade: '#a7b0bc', dark: '#0D0F15' },
+    flanker:  { body: '#C9C2B0', light: '#F2EEE4', shade: '#8f97a3', dark: '#0D0F15' },
+    erratic:  { body: '#a7b0bc', light: '#d7dce3', shade: '#8f97a3', dark: '#0D0F15' },
+    /* stalker is the BOTTOM of the ramp — it hunts your past from behind and
+     * low, so it reads as a shadow on the floor. It is the only hunter whose
+     * `shade` is coal, and that is safe HERE and nowhere else: its shaded cells
+     * are its ground line, which is exactly where contactShadow() already
+     * darkens the slab. Its legibility is carried by the long unbroken lit top
+     * edge — and that edge is the THINNEST margin in the cast, so quote the
+     * worst surface, not the flattering one. Rim #c9d0d9 measures 3.61:1 over
+     * PAL.wall (the mid-teal slab face) but only 1.81:1 over PAL.wallLit (the
+     * lit rim of that slab), and the stalker's BODY over the same lit rim is
+     * 1.05:1 — i.e. on the lit edge of a wall this hunter IS its top line and
+     * nothing else. On the corridor floor where it actually lives it is 6.02:1.
+     * That is not a regression: the retired #98A1B3 rim measured 1.08:1 on the
+     * lit rim, so this is a 1.7x improvement on the worst case. It is still the
+     * floor of the whole cast, and any further darkening of the ramp has to
+     * start by fixing THIS number. */
+    stalker:  { body: '#8f97a3', light: '#c9d0d9', shade: '#0D0F15', dark: '#0D0F15' },
+  };
+
+  /* THE PLAYER'S BODY, 12x12, WITHOUT its intake slot.
+   *
+   * This is cast C's player pose with the coal slot filled back in, so there is
+   * exactly ONE copy of the body in this file and no second grid to drift out of
+   * step: stamping PLAYER_SLOT onto it in the facing-RIGHT orientation
+   * reproduces the authored pose cell for cell.
+   *
+   * He is the only ROUNDED body in the cast, and that is behaviour, not taste:
+   * entities.js updatePlayer() §7.2 CORNERING lets the PLAYER begin a turn
+   * before the tile centre and finish after it, and says in as many words that
+   * hunters cannot — they turn only on tile centres, at 90 degrees. So every
+   * hunter below is cut on hard orthogonal or diagonal edges, and he is not.
+   *
+   * The occupancy is the SAME rounded box drawAvatarPixels clips the death to
+   * (verified: 132 cells, 0/144 mismatch against the qa^2+qb^2 <= 16 mask), which
+   * is what makes the seize land on the silhouette he was still wearing. */
+  var PLAYER_BODY_ART = [
+    '..++++++++..',
+    '.+########+.',
+    '+##########-',
+    '+##########-',
+    '+##########-',
+    '+##########-',
+    '+##########-',
+    '-##########-',
+    '-##########-',
+    '-##########-',
+    '.-########-.',
+    '..--------..',
+  ];
+
+  /* THE INTAKE SLOT, as a rectangle in the facing-RIGHT pose: three cells deep,
+   * cut in from the LEADING edge, four cells tall.
+   *
+   * WHY ONLY THE SLOT MOVES WITH THE HEADING. The body's occupancy is exactly
+   * 4-fold symmetric — 0 of 144 cells differ under a 90-degree rotation, and 0
+   * of 144 under a mirror — so rotating the body is a NO-OP. That is not a
+   * shortcut, it is the whole reason the ramp survives: the board's light is
+   * fixed from above, and a '+' rim that rotated with the sprite would light him
+   * from the SIDE the moment he walked up. Rotating the slot alone gives four
+   * correct headings with the ramp still pinned to the world, at zero cost. */
+  var PLAYER_SLOT = { x1: 11, y0: 4, y1: 7, depth: 3 };
+
+  /* THE FIVE HUNTERS, 14x14, ONE canonical pose each, FACING RIGHT. */
+  var HUNTER_ART_SRC = {
+    /* CHASER — `targetFor` returns the tile you are standing on, recomputed
+     * every tile centre, and it is the only hunter that goes Elroy. So: the
+     * leanest thing in the cast, perfectly symmetric about its own travel axis
+     * (no lateral mass anywhere, because it never deviates), tapering to a point
+     * with ONE coal visor dead on the centre line behind it — its eye is on the
+     * axis because its target is on the axis. Reads as: shortest line to me,
+     * and it does not stop. */
+    chaser: [
+      '..............',
+      '..............',
+      '.###..........',
+      '.#####........',
+      '.#########....',
+      '.###########..',
+      '...#####oo####',
+      '...#####oo##--',
+      '.#########--..',
+      '.#####----....',
+      '.###--........',
+      '.---..........',
+      '..............',
+      '..............',
+    ],
+    /* AMBUSHER — `offsetAhead(player, 4)`. It never targets you; it targets four
+     * tiles ahead of your heading. One gesture: the mass is dumped at the BACK
+     * and a small head is thrown forward and UP on a long neck, with the only
+     * visor in the sprite out in that far head. Its eye is nowhere near its
+     * body. Reads as: it is already where I am going. */
+    ambusher: [
+      '..............',
+      '..........++++',
+      '.........+#oo#',
+      '.........##oo-',
+      '.........----.',
+      '.++++++++#....',
+      '+#######-.....',
+      '#######-......',
+      '#######.......',
+      '-######.......',
+      '.-#####.......',
+      '..-----.......',
+      '..............',
+      '..............',
+    ],
+    /* FLANKER — reflects the CHASER through a 2-ahead pivot, so it arrives on
+     * the side opposite the chaser. The only laterally-massed hunter: two arms
+     * swept forward at the outer tips, above and below, a thin waist, and only a
+     * stub of nose on the travel axis — nearly all of its area sits OFF the line
+     * it moves along. TWO visors, one per arm: it is half of a pincer and it is
+     * watching the flank. The waist gap is the largest hole in the cast.
+     *
+     * ROUND-2 CORRECTION, 2 cells. (10,2) and (10,11) were coal, and each had a
+     * TRANSPARENT neighbour — (10,3) below the upper visor, (10,10) above the
+     * lower one — so on the corridor floor those two cells were the only place
+     * in the cast where the rule three paragraphs up was actually broken: coal
+     * #0D0F15 is 1.08:1 on floor #081a23, so both cells dissolved and each visor
+     * ate a bite out of its own arm's outline. They are now the ink the board's
+     * fixed overhead light dictates for the edge they sit on — (10,2) is a
+     * BOTTOM edge, so shade; (10,11) is a TOP edge, so light — which also closes
+     * each arm's ramp run into an unbroken line. Occupancy is untouched (still
+     * 100 lit cells): only the ink moved. Each visor is now a 3-cell L, and the
+     * two remain each other's 180-degree partner, which is the pincer read. */
+    flanker: [
+      '.....+++++++++',
+      '...######oo##.',
+      '..-------o--..',
+      '.....+####....',
+      '......+##-....',
+      '......+##-....',
+      '......+#####++',
+      '......-#####--',
+      '......-##-....',
+      '......-##-....',
+      '.....#####....',
+      '..+++++++o++..',
+      '...######oo##.',
+      '.....---------',
+    ],
+    /* ERRATIC — not random: a BINARY flip at eight tiles. Far away it charges
+     * you, close up it abandons the chase and bolts for its corner. The shape is
+     * that contradiction held still: a top-heavy head-mass displaced BACKWARD
+     * over a narrow front foot — already tipping away down the diagonal it flees
+     * along — while a short nose still points at you. Two visors, deliberately
+     * misaligned in height and depth, so its two halves look at different
+     * things. It runs the opposite diagonal to the ambusher, which is what keeps
+     * those two apart in silhouette. */
+    erratic: [
+      '.+++++++......',
+      '.+####oo#.....',
+      '.+####oo-.....',
+      '..+######-....',
+      '...+######-...',
+      '....+####oo-..',
+      '.....+###oo#-.',
+      '......+######-',
+      '......-####-..',
+      '.......+##-...',
+      '.......###-...',
+      '........+#-...',
+      '........##-...',
+      '........--....',
+    ],
+    /* STALKER — targets the tile you occupied twenty frames ago, so it cuts the
+     * corner you just turned instead of following you round it. LOW AND LONG,
+     * for a thing that reads the floor: the only sprite that does not use the
+     * top half of its box at all — a long ramp bottom-aligned on the corridor
+     * floor, tapering to a tail behind it (the trail it is standing in) and
+     * rising to a blunt head at the front. Its visor is the only WIDE, low,
+     * horizontal slit in the cast, set just above the ground line: it is
+     * scanning the floor, not the corridor. */
+    stalker: [
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..........++++',
+      '........++####',
+      '......++#oooo#',
+      '...+++###oooo#',
+      '.++###########',
+      '+############-',
+      '.------------.',
+    ],
+  };
+
+  /* ── the cast, compiled ───────────────────────────────────────────────────
+   * Ink codes: 0 transparent · 1 body · 2 light · 3 shade · 4 dark. Compiled
+   * once at load into flat byte arrays so a frame is a tight integer loop and
+   * never a string index. */
+  var INK_CODE = { '.': 0, '#': 1, '+': 2, '-': 3, o: 4 };
+
+  function compileArt(rows) {
+    var n = rows.length, a = new Uint8Array(n * n), y, x;
+    for (y = 0; y < n; y++) {
+      for (x = 0; x < n; x++) a[y * n + x] = INK_CODE[rows[y].charAt(x)] || 0;
+    }
+    return a;
+  }
+
+  /** [body, light, shade, dark] — ink codes 1..4 in order. */
+  function inkList(p) { return [p.body, p.light, p.shade, p.dark]; }
+
+  var PLAYER_BODY_PX = compileArt(PLAYER_BODY_ART);
+
+  /** The player's grid for one heading, with the slot cut `depth` cells in from
+   *  the leading edge. The slot rectangle is authored facing RIGHT and mapped
+   *  onto the heading here; the BODY is untouched, because it is invariant. */
+  function playerArt(dir, depth) {
+    var g = new Uint8Array(PLAYER_BODY_PX), s = PLAYER_SLOT, x, y, gx, gy;
+    for (y = s.y0; y <= s.y1; y++) {
+      for (x = s.x1 - depth + 1; x <= s.x1; x++) {
+        if (dir === 'left')      { gx = 11 - x; gy = y; }
+        else if (dir === 'up')   { gx = y;      gy = 11 - x; }
+        else if (dir === 'down') { gx = 11 - y; gy = x; }
+        else                     { gx = x;      gy = y; }
+        g[gy * 12 + gx] = 4;                             // coal
+      }
+    }
+    return g;
+  }
+
+  /** PLAYER_ART[dir] = [shallow aperture, authored aperture]. Eight grids, built
+   *  ONCE at load — nothing about the sprite is computed inside a frame.
+   *
+   *  The two states are the whole of the chew, and the deep one is the AUTHORED
+   *  pose: drawAvatar picks it whenever `open >= AVATAR_MOUTH_REST`, and at rest
+   *  `open` IS AVATAR_MOUTH_REST, so the settled frame is pinned to the authored
+   *  aperture and does not chew. That coupling is why the rest state cannot
+   *  drift into an idle loop (PROTECT #6). */
+  var PLAYER_ART = (function () {
+    var out = {}, dirs = ['up', 'left', 'down', 'right'], i, d;
+    for (i = 0; i < dirs.length; i++) {
+      d = dirs[i];
+      out[d] = [playerArt(d, PLAYER_SLOT.depth - 1), playerArt(d, PLAYER_SLOT.depth)];
+    }
+    return out;
+  })();
+
+  /** The player's OCCUPANCY (1 per lit cell) and its cell count. drawAvatarPixels
+   *  clips the seize to this, so "the seize lands on the silhouette he was still
+   *  wearing" is a coupling in code rather than a comment in one. Heading-free,
+   *  by the 4-fold symmetry documented on PLAYER_SLOT. */
+  var PLAYER_MASK = (function () {
+    var m = new Uint8Array(144), i;
+    for (i = 0; i < 144; i++) m[i] = PLAYER_BODY_PX[i] ? 1 : 0;
+    return m;
+  })();
+  var PLAYER_PX = (function () {
+    var n = 0, i;
+    for (i = 0; i < 144; i++) n += PLAYER_MASK[i];
+    return n;                                            // 132
+  })();
+
+  var PLAYER_INKS = inkList(CAST_PAL.player);
+  /* THE STUN DIM-FLASH, preserved. Every body ink collapses onto the shade step
+   * — which IS PAL.playerDim, one step down the player's own ramp and the exact
+   * relationship the flash has always had (the ink itself moved from volt's
+   * #00848C to the ember's #A67859 on 17 Aug; the STRUCTURE did not) — while the
+   * coal intake stays, so he dims without going to a flat blob and the slot
+   * still says which way he is facing. */
+  var PLAYER_INKS_DIM = [CAST_PAL.player.shade, CAST_PAL.player.shade,
+                         CAST_PAL.player.shade, CAST_PAL.player.dark];
+
+  var HUNTER_ART = {}, HUNTER_INKS = {}, HUNTER_EYE_INKS = {};
+  (function () {
+    var ids = ['chaser', 'ambusher', 'flanker', 'erratic', 'stalker'], i, id;
+    for (i = 0; i < ids.length; i++) {
+      id = ids[i];
+      HUNTER_ART[id] = compileArt(HUNTER_ART_SRC[id]);
+      HUNTER_INKS[id] = inkList(CAST_PAL[id]);
+      /* THE EATEN STATE, as an ink list rather than a second grid: null skips a
+       * pass entirely, so painting a hunter's own grid with this list paints
+       * ONLY its coal cells — its own visor, and nothing else. In its own BODY
+       * value, because coal on the corridor floor is invisible. */
+      HUNTER_EYE_INKS[id] = [null, null, null, CAST_PAL[id].body];
+    }
+  })();
+
+  /** Paint a compiled n x n grid centred on the current origin, one fillRect per
+   *  lit cell on integer coordinates.
+   *
+   *  Batched into ONE PASS PER INK, so fillStyle is assigned at most four times
+   *  per sprite instead of once per colour change down a row. `mirror` flips
+   *  horizontally (the hunters' left-facing pose). A null ink skips its pass —
+   *  that is what the eaten state uses to paint a visor with no body around it.
+   *
+   *  PASS ORDER IS VISIBLE, at the sub-pixel scale, and the comment that used to
+   *  sit here ("cells never overlap, so pass order is not visible") was wrong.
+   *  No two cells share an ORIGIN — that part is true and the gate checks it —
+   *  but every rect is drawn 1 + PX_BLEED wide, so each cell laps PX_BLEED into
+   *  its right and lower neighbour and THE LATER PASS WINS THE SHARED BOUNDARY
+   *  PIXEL. Order is body -> light -> shade -> coal, so a coal cell always
+   *  bleeds outward over the body cell to its right/below, and never the other
+   *  way. Measured in review at the real pitch (5.2566 device px per logical px
+   *  at DPR 3): the boundary pixel reads 46,49,54 painted body-then-coal and
+   *  143,144,141 painted coal-then-body — a 97/255 shift on roughly 0.32 of a
+   *  device pixel. It is uniform across the cast and it is the price of the seam
+   *  guard below, not a defect; but it means REORDERING THESE PASSES IS AN ART
+   *  CHANGE, not a refactor.
+   *
+   *  PX_BLEED is the existing seam guard: logical pixels land at a FRACTIONAL
+   *  device scale, so two exactly-abutting rects leave an anti-aliased hairline
+   *  and the sprite reads as mesh instead of silhouette. A hair of overlap kills
+   *  it without moving any cell's origin. */
+  function drawArt(px, n, inks, mirror) {
+    var half = n / 2, k, col, x, y, row, set;
+    for (k = 1; k <= 4; k++) {
+      col = inks[k - 1];
+      if (!col) continue;
+      set = false;
+      for (y = 0; y < n; y++) {
+        row = y * n;
+        for (x = 0; x < n; x++) {
+          if (px[row + x] !== k) continue;
+          if (!set) { ctx.fillStyle = col; set = true; }
+          ctx.fillRect((mirror ? n - 1 - x : x) - half, y - half,
+                       1 + PX_BLEED, 1 + PX_BLEED);
+        }
+      }
+    }
+  }
+
+  /* §2 — the protagonist must NOT be a circle with a V-wedge mouth, and must
+   * not gobble open/closed about its centre. Swoobah Man is a rounded CORE with
+   * a leading INTAKE SLOT. Different silhouette, different gesture. */
+  function drawPlayer(s, row) {
+    if (s.player.row !== row) return;                // another row owns him
+    /* Keyed on the WARDEN, not on the phase: once he has been taken he stays
+     * taken. Keying it on `dying` alone let the corpse pop back to life —
+     * alive, chewing — the instant the phase flipped to 'settled'. */
+    if (s.warden) return drawDeath(s);
+    var rest = boardIsSettled(s);
+    var open = rest ? AVATAR_MOUTH_REST : 1.6 + Math.abs(Math.sin(s.frame / 5)) * 2.4;
+    var dim = (!rest && s.stunFrames > 0 && (s.frame >> 2) % 2) ? 1 : 0;
+    drawAvatar(s.player, open, dim);
+  }
+
+  /** The living avatar: cast C's 12x12 player pose, one fillRect per lit cell,
+   *  on the same contact shadow every other object on this board stands on.
+   *
+   *  THE SQUASH-SWALLOW IS GONE, and that is a deletion rather than a fake. It
+   *  scaled the body to 12 x 0.78 along travel and 12 / 0.78 across it, and on a
+   *  pixel grid there are only three ways to say that, all of which cost more
+   *  than the gesture is worth: resample the grid (9 x 15 cells — which destroys
+   *  the authored rounded corners at this size AND breaks the fixed 12x12
+   *  footprint the death sequence and the collision read against), drop rows
+   *  (same, plus it eats the ramp), or wrap it in ctx.scale() (which anti-aliases
+   *  every cell, i.e. the one thing this whole grammar exists to avoid). So it
+   *  is dropped and said out loud. The contact shadow, which used to breathe
+   *  with it, is now the constant 6 x 6 it had whenever he was not mid-swallow.
+   *
+   *  WHAT SURVIVES. The stun dim-flash (see PLAYER_INKS_DIM). The heading, via
+   *  the intake slot, which is cut three cells deep from the LEADING edge and
+   *  is the only part of him that turns — the body is rotation-invariant, so the
+   *  light ramp stays anchored to the board's own light (see PLAYER_SLOT). And
+   *  the chew, as a two-state ink swap between a three-cell and a two-cell
+   *  aperture: it re-inks four cells and moves nothing, so the silhouette and
+   *  the lit-cell count are identical on every frame. At rest `open` is the
+   *  frozen AVATAR_MOUTH_REST, so the settled frame does not chew — the board
+   *  stays completely still, which is PROTECT #6 and not negotiable. */
+  function drawAvatar(p, open, dim) {
+    var art = PLAYER_ART[p.dir] || PLAYER_ART.right;
+    ctx.save();
+    standOn(p);
+    contactShadow(6, 6);
+    /* PIXEL CAST FIRST, authored grid as the fallback. castBlit returns false in
+     * bare node (no Image) and while the atlas is still decoding, so every _qa
+     * probe and the first frames paint exactly what they painted before. */
+    if (!castBlit(CAST_ROW.player, castPose(S_CAST, p.col, p.row, true), 0, 0, 13)) {
+      drawArt(art[open >= AVATAR_MOUTH_REST ? 1 : 0], 12,
+              dim ? PLAYER_INKS_DIM : PLAYER_INKS, false);
+    }
+    ctx.restore();
+  }
+
+  /** PUT A SPRITE ON THE BOARD: move the origin to where the entity is standing
+   *  and take the size of the row it is standing in.
+   *
+   *  POSITION is continuous — `povPoint` projects the free board-px position, so
+   *  a sprite crossing a tile boundary does not step. SIZE is quantised to the
+   *  ROW, `povS(row + 0.5)`, and that is deliberate rather than lazy: scaling by
+   *  the exact depth makes a sprite breathe as it walks up a corridor, which
+   *  reads as a defect, and the whole span of the projection is 0.762 to 1.000
+   *  over 31 rows — 0.77% a row, which is nothing to step by and everything to
+   *  wobble by.
+   *
+   *  The origin is still ROUNDED. Entity positions only ever move in whole board
+   *  pixels; the projection makes their screen position fractional, and rounding
+   *  it back keeps the pixel cast landing on the same sub-pixel phase in a row
+   *  instead of shimmering along it. */
+  function standOn(e) {
+    var pt = povPoint(e.x, e.y);
+    ctx.translate(Math.round(pt.x), Math.round(pt.y));
+    /* POV_S_CAST is where the CAST's scale is normalised — the board's mid row
+     * rather than its near edge. See the POV_S_ANCHOR block: it is one multiply,
+     * it moves no board pixel, and it is what puts the figure back on the 30.0
+     * CSS px snap rung that restoring POV_KX knocked it off. */
+    var k = povS(e.row + 0.5) * POV_S_CAST;
+    ctx.scale(k, k);
+  }
+
+  /** One soft ellipse under a sprite, in the board's own light direction, so it
+   *  sits ON the slab instead of floating over it. Module-const geometry. */
+  function contactShadow(w, h) {
+    ctx.save();
+    ctx.globalAlpha = SHADOW_A;
+    ctx.beginPath();
+    ctx.ellipse(0.4, h * 0.62, w * 0.78, h * 0.34, 0, 0, Math.PI * 2);
+    ctx.fillStyle = PAL.pit;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* The five beats. See the DEATH_* block above for what each one is for. */
+  function drawDeath(s) {
+    var e = deathElapsed(s);
+    /* REVEAL and RUN — he is held exactly where he was, mid-swallow, and stops.
+     * The reveal belongs to the dot (drawWarden) and the run belongs to the
+     * pursuer (drawPursuer); he does not flinch, twitch or brace at either.
+     * That stillness is the point: the thing crossing the board is not
+     * something he is reacting to, it is something that has already happened to
+     * him. He is also the only object in the frame still wearing the player's
+     * own ember, which is what makes the bolt findable at a glance. */
+    if (e < DEATH_SEIZE_AT) return drawAvatar(s.player, AVATAR_MOUTH_REST, 0);
+    var pose = deathPose(e);                               // -1 = SEIZE
+    if (pose >= DEATH_POSES) return;                       // wound down. REST.
+
+    /* The winding is anchored on the BODY where he was caught and lands on the
+     * TILE where the dot is, so the last pose is pixel-for-pixel the 2×2 that
+     * drawWarden leaves behind. Without the migration the final nub would hop
+     * up to 4 px at the very end.
+     *
+     * THE MIGRATION IS INTERPOLATED IN BOARD SPACE and projected once, not
+     * interpolated on screen: the two ends are a body position and a tile
+     * centre, both board px, and projecting each end separately would put the
+     * path through the camera twice. */
+    var t = pose < 0 ? 0 : pose / (DEATH_POSES - 1);
+    var bx = s.player.x, by = s.player.y;
+    var gx = s.warden.col * TILE + TILE / 2, gy = s.warden.row * TILE + TILE / 2;
+    ctx.save();
+    standOn({ x: bx + (gx - bx) * t, y: by + (gy - by) * t, row: s.warden.row });
+    drawAvatarPixels(0, 0, pose);
+    ctx.restore();
+  }
+
+  /* The avatar as ACTUAL PIXELS: one 1×1 fillRect per lit pixel, on integer
+   * coordinates. The 12×12 clip IS the living body's occupancy, so the seize
+   * lands on the silhouette he was still wearing.
+   *
+   * That clip used to be a hardcoded rounded-box formula (`qa*qa + qb*qb <= 16`,
+   * radius 4) which reproduced the vector avatar the living render no longer
+   * draws. It now reads PLAYER_MASK — cast C's actual player occupancy — so the
+   * two bodies cannot drift apart. This is a behaviour-preserving swap TODAY —
+   * the cast's rounded core was authored ONTO that mask, and the two were
+   * measured to agree on all 144 cells (132 lit, 0 mismatch) before the formula
+   * came out. It is a real coupling GOING FORWARD: change the player's shape and
+   * the death follows it, instead of seizing a body he never had. validate.mjs
+   * gates the consequence — the seize must paint exactly CAST.AVATAR_PX rects,
+   * and the living body must paint the same silhouette.
+   *
+   * `pose` < 0 is the solid seize frame. Otherwise it is the index of a sprite
+   * pose: a bar of DEATH_HALF_LEN × DEATH_HALF_WID turned to DEATH_ANGLE, with
+   * the Warden's blood growing out of the core along it and a 1 px dim rim down
+   * the long edges (the maze's own mass/line/core tube grammar, applied to the
+   * thing being wound into it). */
+  function drawAvatarPixels(cx, cy, pose) {
+    var seize = pose < 0, ca = 0, sa = 0, L = 0, W = 0, cl = 0, cw = 0;
+    if (!seize) {
+      var a = DEATH_ANGLE[pose] * Math.PI / 180;
+      ca = Math.cos(a); sa = Math.sin(a);
+      L = DEATH_HALF_LEN[pose]; W = DEATH_HALF_WID[pose];
+      cl = 1 + pose * DEATH_CORE_GROW;
+      cw = 1 + pose * DEATH_CORE_GROW * 0.34;
+    }
+    var last = null;
+    for (var iy = -6; iy <= 5; iy++) {
+      for (var ix = -6; ix <= 5; ix++) {
+        var u = ix + 0.5, v = iy + 0.5;
+        if (!PLAYER_MASK[(iy + 6) * 12 + (ix + 6)]) continue;   // outside his body
+        var col;
+        if (seize) {
+          col = PAL.danger;
+        } else {
+          var along = Math.abs(u * ca + v * sa), across = Math.abs(v * ca - u * sa);
+          if (along > L || across > W) continue;          // wound in already
+          col = (along <= cl && across <= cw) ? PAL.danger
+              : (across > W - 1) ? PAL.playerDim
+              : PAL.player;
+        }
+        if (col !== last) { ctx.fillStyle = col; last = col; }
+        ctx.fillRect(cx + ix, cy + iy, 1 + PX_BLEED, 1 + PX_BLEED);
+      }
+    }
+  }
+
+  /** WHERE THE PURSUER IS on a given frame of the dying window, or null if it
+   *  does not exist on that frame. Board-local logical px.
+   *
+   *  Pure, exported, and the ONLY place its position is decided — the gate
+   *  drives this directly to prove that the distance to the capture point falls
+   *  monotonically to zero on DEATH_SEIZE_AT from every starting tile, rather
+   *  than inferring it from pixels. `k` may run past the run window (the smear
+   *  reads earlier frames) and is clamped, never wrapped. */
+  function pursuerAt(w, e) {
+    if (!w || !w.run) return null;
+    if (e < DEATH_LOCK_AT || e > DEATH_SEIZE_AT) return null;
+    var t = (e - DEATH_LOCK_AT) / DEATH_RUN_F;
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    var r = w.run;
+    return { x: r.x0 + (r.x1 - r.x0) * t, y: r.y0 + (r.y1 - r.y0) * t, t: t };
+  }
+
+  /* ── THE BOLT'S VISUAL ENTRY — AND WHY IT IS NOT THE SPAWN ─────────────────
+   *
+   * THE BEAT THAT WAS DYING. `PURSUER_REACH` (230 board px, 28.75 tiles) was
+   * tuned so the bolt "visibly came from the far edge" — 98.01% of the tightest
+   * ray on this board, the same reading the 224x248 board had. At CAM_Z 1.62 the
+   * view holds 15.6 x 31 tiles, so the spawn point is off the canvas from 93.7%
+   * of the 526 open tiles. For roughly the first half of its 46 frames the bolt
+   * is simply not on screen, and then it is: it materialises mid-flight, and the
+   * wind-up — the whole reason the reach is what it is — is spent invisibly.
+   *
+   * THE FIX IS THE DRAWN GEOMETRY AND NOTHING ELSE, and the separation is
+   * structural rather than promised:
+   *
+   *   `pursuerSpawn` is NOT touched. Not a byte. It is RG-C5-sensitive — camera
+   *   position is a session value and may never reach it — and it stays a pure
+   *   function of the tile you were standing on.
+   *   `PURSUER_REACH` is NOT retuned. The bolt still crosses 230 board px in 46
+   *   frames at 5.0 px/frame, still 5x the player, still unoutrunnable.
+   *   `pursuerAt` is NOT touched. It is the exported pure function the gate
+   *   drives to prove capture is arithmetic, and this reads its `t` — the
+   *   logic's OWN normalised time — rather than replacing it. Spawn frame,
+   *   arrival frame and every frame between are identical to the byte.
+   *
+   * WHAT MOVES IS ONE POINT: where the drawn line STARTS. The bolt is painted
+   * from where the true ray from the real spawn crosses the edge of the view,
+   * instead of from a spawn that is behind the viewer. It is the same ray, the
+   * same heading (the entry point is ON the segment, so `p1 - entry` is parallel
+   * to `p1 - p0` by construction), and the same arrival. It reads as erupting
+   * from far away because it IS coming from far away — the camera just cannot
+   * see that far, so the drawing starts where the seeing does.
+   *
+   * IT IS ITS OWN OFF SWITCH. When the spawn is already inside the view the clip
+   * returns t0 === 0 and this hands back the projected spawn UNCHANGED, and
+   * drawPursuer then takes the original `povPoint` path rather than an
+   * algebraically-equal one — so at CAM_Z 1, where the spawn is on canvas from
+   * all 526 open tiles, the rendered bolt is byte-identical to the build that
+   * had none of this. `validate.mjs` asserts exactly that, over every tile.
+   *
+   * The entry is pushed one PURSUER_LEN back beyond the rim so the head is fully
+   * outside on frame 0 and SLIDES in over the next two, rather than appearing
+   * already half on screen — which would be the same pop one frame earlier. */
+  function boltEntry(p0x, p0y, p1x, p1y) {
+    var dx = p1x - p0x, dy = p1y - p0y;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    var seg = viewClip(p0x, p0y, p1x, p1y);
+    if (!seg || seg.t0 <= 0 || !(len > 0)) return { x: p0x, y: p0y, t: 0, clipped: false };
+    var t = seg.t0 - PURSUER_LEN / len;
+    if (t < 0) t = 0;
+    return { x: p0x + dx * t, y: p0y + dy * t, t: t, clipped: true };
+  }
+
+  /** The bolt's drawn entry point for a frozen `run`, in SCREEN px. Exported so
+   *  the gate measures the renderer's own answer rather than re-deriving a clip
+   *  that could disagree with it. */
+  function boltDrawEntry(run) {
+    if (!run) return null;
+    var p0 = povPoint(run.x0, run.y0), p1 = povPoint(run.x1, run.y1);
+    var en = boltEntry(p0.x, p0.y, p1.x, p1.y);
+    var dx = p1.x - en.x, dy = p1.y - en.y;
+    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+    return { x: en.x, y: en.y, t: en.t, clipped: en.clipped,
+             spawn: { x: p0.x, y: p0.y }, capture: { x: p1.x, y: p1.y },
+             ux: dx / d, uy: dy / d };
+  }
+
+  /* THE BOLT. One convex head drawn along its own heading: a nose, two
+   * shoulders, two swept-back barbs and a notched tail. No eyes, no visor, no
+   * mouth, no gold, and nothing circular — it must not be mistaken for a hunter
+   * (angular polygons with a horizontal visor slit), for the player (rounded
+   * core with an intake slot), or for a coin. It is deliberately wider than the
+   * 8 px corridor it is crossing.
+   *
+   * PLACEHOLDER, and the effort is in the timing rather than the detailing: two
+   * colours, one path, one rim. Art direction owns the final form. */
+  function boltPath(cx, cy, ux, uy) {
+    var vx = -uy, vy = ux;                     // the across-heading axis
+    var L = PURSUER_LEN, W = PURSUER_WID, B = PURSUER_BARB;
+    /* [along, across], nose first, clockwise. A hard arrowhead with a
+     * swallowtail: the notch B bites FORWARD into the tail, which is what stops
+     * it reading as a triangle and gives the smear something to interleave
+     * with. Every vertex is a ratio of L/W, so the shape is one edit away from
+     * being replaced wholesale by art direction. */
+    var pts = [
+      [ L, 0],
+      [-0.20 * L,  W], [-L,  0.55 * W], [-L + B, 0],
+      [-L, -0.55 * W], [-0.20 * L, -W],
+    ];
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i++) {
+      var px = pts[i][0] * ux + pts[i][1] * vx;
+      var py = pts[i][0] * uy + pts[i][1] * vy;
+      if (i === 0) ctx.moveTo(cx + px, cy + py); else ctx.lineTo(cx + px, cy + py);
+    }
+    ctx.closePath();
+  }
+
+  /** BEAT 3. The pursuer, its smear, and nothing else.
+   *
+   *  RG-C5: every number this reads is a module constant or comes off
+   *  `s.warden.run`, which was frozen from a TILE at the fatal eat. No rung, no
+   *  wager, no multiplier, no streak and no wall-clock reaches this function,
+   *  so the bolt spawns in the same place, moves at the same speed and arrives
+   *  on the same frame at 1.01x as at 400x. */
+  function drawPursuer(s) {
+    if (!s.warden) return;
+    var e = deathElapsed(s);
+    var head = pursuerAt(s.warden, e);
+    if (!head || e >= DEATH_SEIZE_AT) return;
+
+    /* THE HEADING IS TAKEN ON SCREEN, not on the board. The run is a straight
+     * line in board px, but the camera converges x with depth, so the projected
+     * chord does not point where the board vector points — and a bolt drawn
+     * along the wrong axis reads as skidding sideways. Project both ends and
+     * take the direction between them.
+     *
+     * THE BOLT ITSELF IS NOT SCALED with the row, deliberately: it is not on the
+     * board, it is crossing in front of it, and `_qa-povresolve.mjs` S13 measured
+     * the one property that has to hold — 13px of bolt against a tile that is
+     * 8px near and 6.1px far, so it stays wider than the corridor everywhere,
+     * and relatively wider toward the far edge rather than narrower. */
+    var r = s.warden.run;
+    var p0 = povPoint(r.x0, r.y0), p1 = povPoint(r.x1, r.y1);
+    /* WHERE THE DRAWING STARTS — see boltEntry above. `en` IS `p0` whenever the
+     * spawn is already on the canvas, so the heading below is the same vector it
+     * has always been, and the `!en.clipped` branch takes the original code path
+     * rather than an algebraically-equal one. */
+    var en = boltEntry(p0.x, p0.y, p1.x, p1.y);
+    var dx = p1.x - en.x, dy = p1.y - en.y;
+    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / d, uy = dy / d;
+    /* The DRAWN position for a logic frame. It rides `pursuerAt`'s own `t`, so
+     * the beat's timing belongs to the logic and only its start point is the
+     * camera's business. */
+    var drawAt = en.clipped
+      ? function (q) { return { x: en.x + dx * q.t, y: en.y + dy * q.t }; }
+      : function (q) { return povPoint(q.x, q.y); };
+
+    ctx.save();
+    // the smear first, so the head sits on top of its own history
+    for (var i = PURSUER_GHOST_A.length - 1; i >= 0; i--) {
+      var g = pursuerAt(s.warden, e - (i + 1));
+      if (!g) continue;
+      var gp = drawAt(g);
+      ctx.globalAlpha = PURSUER_GHOST_A[i];
+      ctx.fillStyle = PAL.danger;
+      boltPath(gp.x, gp.y, ux, uy);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    var hp = drawAt(head);
+    boltPath(hp.x, hp.y, ux, uy);
+    ctx.fillStyle = PAL.danger;
+    ctx.fill();
+    /* One dark rim, for the same reason every other object on this board has
+     * one: without it a flat shape is pasted onto a lit surface rather than
+     * moving across it. It is the board's own pit shade, not a second red. */
+    ctx.strokeStyle = PAL.pit;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* §2 — hunters must NOT have a domed top + scalloped skirt, and must NOT have
+   * two white ovals with direction-tracking pupils. Five distinct 14x14 pixel
+   * silhouettes (HUNTER_ART above) that stay tellable apart on SHAPE and VALUE
+   * alone, which is what satisfies the §9 colour-blind rule.
+   *
+   * They used to be five regular polygons — a diamond, a triangle, a pentagon, a
+   * chevron and a hexagon — sharing one identical visor rect, which is programmer
+   * placeholder: five shapes that differ only in vertex count all crop to the
+   * same blob in a one-tile corridor, and the shared visor said nothing about
+   * which one had you.
+   *
+   * Fragile presentation is UNCHANGED and is protected: translucency + shrink +
+   * a tightening warning ring — NOT a blue body, NOT a white flash. */
+  function drawHunters(s, row) {
+    for (var i = 0; i < s.hunters.length; i++) {
+      var h = s.hunters[i];
+      if (h.row !== row) continue;                   // another row owns him
+      /* HEADING, and no further. Mirror for left; up and down REUSE the
+       * horizontal pose, which is exactly what shipped before this change (the
+       * polygons had no heading at all), so nothing regresses. They are not
+       * rotated: several of these have a ground line — the stalker never uses
+       * the top half of its box — and turning one on its side would stand its
+       * floor up against a wall. Stateless, so determinism is untouched. */
+      var mirror = (h.dir === 'left');
+      ctx.save();
+      standOn(h);
+
+      if (h.eaten) {
+        /* EATEN: that hunter's OWN visor, in its own colour, hurrying home.
+         *
+         * All five used to draw one identical grey bar, which threw away the
+         * only moment in the game where the cast is reduced to its single most
+         * identifying feature. These cells are lifted straight out of its own
+         * grid (a null ink skips a pass, so ONLY the coal cells paint), so the
+         * chaser's one centred eye, the ambusher's eye out on its far head, the
+         * flanker's two wide-set arm eyes, the erratic's two misaligned ones and
+         * the stalker's low wide slit each read as themselves — 4 to 8 rects.
+         * Painted in the hunter's BODY value, because coal is invisible on the
+         * corridor floor, and with no body and no contact shadow around it, so
+         * it can never be mistaken for a live hunter. */
+        drawArt(HUNTER_ART[h.id], 14, HUNTER_EYE_INKS[h.id], mirror);
+        ctx.restore();
+        continue;
+      }
+
+      contactShadow(7, 7);
+      var fragile = (h.mode === 'fragile');
+      if (fragile) {
+        var pulses = T.speedFor(s.layer).pulses || 5;
+        var warn = s.fragileFrames < pulses * T.TIMING.WARN_PULSE_FRAMES;
+        var tighten = warn ? (s.fragileFrames % T.TIMING.WARN_PULSE_FRAMES) / T.TIMING.WARN_PULSE_FRAMES : 1;
+        ctx.globalAlpha = 0.45;
+        ctx.scale(0.72, 0.72);
+        // the tightening warning ring replaces the protected blue→white flash
+        ctx.strokeStyle = PAL.text;
+        ctx.globalAlpha = warn ? 0.35 + 0.5 * (1 - tighten) : 0.25;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 8 + (warn ? tighten * 4 : 3), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.5;
+      }
+
+      /* The body last, inside whatever transform the fragile block left in
+       * place: the 0.72 shrink and the 0.5 alpha are applied by the CONTEXT, so
+       * the protected fragile presentation is byte-identical to the one the
+       * polygons got. The visor is part of the grid now rather than an identical
+       * rect stamped over five different shapes.
+       *
+       * THE SEAM GUARD AT THE SHRUNK SIZE, measured rather than asserted. This
+       * used to say "PX_BLEED is a fraction of a cell, so it shrinks with it and
+       * the seam guard holds at either size", which claimed something nobody had
+       * measured. What a synthetic control at the game's own pitch actually
+       * shows is that PX_BLEED never fully closes the seam at EITHER size: at
+       * alpha 1 the joins still under-cover (238 -> 206 of 255 across a
+       * boundary), and at the fragile alpha 0.5 the doubled coverage inside the
+       * overlap overshoots the other way into a slightly brighter lattice
+       * (130 -> 143). Edge roughness rises 1.19-2.39x across the sprite at
+       * NORMAL alpha too, so this is the ordinary edge structure of 1px cells at
+       * a fractional device scale — it is NOT a fragile-specific regression, and
+       * shrinking does not make it worse. That is the true and weaker claim:
+       * the guard degrades no worse shrunk than it does at full size. */
+      if (!castBlit(CAST_ROW[h.id] !== undefined ? CAST_ROW[h.id] : 1,
+                    castPose(S_CAST, h.col, h.row, false), 0, 0, 13)) {
+        drawArt(HUNTER_ART[h.id], 14, HUNTER_INKS[h.id], mirror);
+      }
+      ctx.restore();
+    }
+  }
+
+  /* THE IN-CANVAS HUD IS GONE — `SCORE 000150` in the 8px pixel font and
+   * `LAYER 01` in the opposite corner, plus the two rows of dead bezel under
+   * them. That is 40px of the old 288 handed back to the maze, and it settles
+   * taste-guardian finding 4b: the same arcade score was being printed twice,
+   * in two typographic registers, 200px apart, and neither register trusted the
+   * other to carry it.
+   *
+   * The score did NOT get deleted with the rows. It moved, whole, into the
+   * chassis (`#score` under the ladder) — and `NO CASH VALUE` moved WITH it,
+   * still directly under the number it disclaims, because that separation of
+   * arcade score from money is the RG affordance in this build and it belongs
+   * to the score, not to the canvas. */
+
+  /* Banners sit on the row-21 tunnel, clear of the den cluster, and carry their
+   * own backing plate so they stay legible over coins and hunters. The plate is
+   * a rounded, slightly translucent slab with a hairline rim now, not a hard
+   * black box: on a lit board a hard black box is a hole punched in the floor. */
+  /** The banner's anchor: the MID-DEPTH of the lower tunnel row, projected.
+   *
+   *  It used to be `MAZE_Y + BANNER_ROW * TILE + 4`, and the `+ 4` was half a
+   *  tile — i.e. the flat projection of the row's own centre. So the projected
+   *  form is not a re-choice, it is the same sentence through the camera: the
+   *  plate stays centred on the row its comment has always said it sits on, and
+   *  it now moves with that row instead of landing 44 px below the board.
+   *
+   *  The plate itself keeps its FLAT 92 px width and 10 px line spacing. It is
+   *  a legibility surface, not a thing lying on the ground — converging it would
+   *  make the type on it smaller at the back of the board for no reason. */
+  /* SCREEN-ANCHORED — see BANNER_Y. This used to be `povCY(BANNER_ROW)` and
+   * returns the identical number at CAM_Z 1; the difference is that it no longer
+   * moves when the camera does. */
+  function bannerY() { return BANNER_Y; }
+  function banner(lines, colour) {
+    var y = bannerY();
+    var w = 92, h = lines.length * 10 + 6;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.beginPath();
+    ctx.roundRect(VIEW_W / 2 - w / 2, y - 9, w, h, 2.2);
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = PAL.bg;
+    ctx.fill();
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 0.5;
+    ctx.strokeStyle = PAL.wallLit;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.font = '8px "Geist Mono", ui-monospace, monospace';
+    ctx.textBaseline = 'top';
+    for (var i = 0; i < lines.length; i++) {
+      ctx.fillStyle = i === 0 ? colour : PAL.textDim;
+      if (i > 0) ctx.font = '7px "Geist Mono", ui-monospace, monospace';
+      ctx.fillText(lines[i], VIEW_W / 2, y - 6 + i * 10);
+    }
+    ctx.restore();
+    ctx.textAlign = 'left';
+  }
+
+  /* Guard: if a render ever throws, the rAF chain would die silently and the
+   * game would freeze mid-frame with no console trace. Log once and keep the
+   * loop alive instead. */
+  function safeRender(s) {
+    try { render(s); }
+    catch (err) {
+      if (!safeRender.warned) { safeRender.warned = true; console.error('[swoobah] render failed:', err); }
+    }
+  }
+
+  function drawOverlays(s) {
+    var o = s.round.outcome;
+    if (s.phase === 'idle') banner(['PLACE A BET', 'START RUN →'], PAL.text);
+    else if (s.phase === 'ready') banner(['READY'], PAL.power);
+    /* THE REVEAL AND THE RUN ARE BOTH UNACCOMPANIED — the dot gets its six
+     * frames and the bolt gets its 37, and the word lands on the impact.
+     *
+     * This is the same rule the build already had ("the banner lands with the
+     * seize"), restored: it was written when the seize WAS DEATH_PROLOGUE_F, so
+     * leaving the condition on that constant would have quietly moved the
+     * caption onto the spawn frame and named the Warden before it had done
+     * anything. It also cost real pixels — the banner plate sits on row 21 and
+     * the probe measured it occluding 70% of the bolt for the five frames the
+     * bolt crossed it. Silence, then the hit, then the word. */
+    else if (s.phase === 'dying') {
+      if (deathElapsed(s) >= DEATH_SEIZE_AT) banner(['THE WARDEN'], PAL.danger);
+    }
+    else if (s.phase === 'settled' && o) {
+      banner(o.won
+        ? [SM.formatMultiplier(o.multiplierBps), 'BANKED ' + SM.formatUsd(o.payoutLamports)]
+        : ['BUST', 'DOT ' + (s.round.survived + 1)], o.won ? PAL.power : PAL.danger);
+    }
+    else if (s.paused) banner(['PAUSED'], PAL.text);
+
+    if (showDebug) {
+      var spd = T.speedFor(s.layer);
+      var lines = [
+        'mode ' + currentMode(s) + ' w' + s.waveIdx + ' ' + s.waveFrames + 'f',
+        'orbs ' + s.grid.remaining + '/' + s.grid.orbCount,
+        'spd p' + spd.player + ' h' + spd.hunter + ' t' + spd.tunnel,
+        'elroy ' + (s.grid.remaining <= spd.elroy2At ? '2' : s.grid.remaining <= spd.elroy1At ? '1' : '-'),
+        'fragile ' + s.fragileFrames + 'f  chain ' + s.fragileChain,
+        'corner px ' + s.player.cornerPx,
+        'tile ' + s.player.col + ',' + s.player.row + ' dir ' + s.player.dir,
+        'contact ' + CONTACT_MODE,
+      ];
+      /* THE ONE SITE DELIBERATELY LEFT UNPROJECTED. This is a dev HUD pinned to
+       * the CANVAS's own corner, not an object on the board — `PAD`, not
+       * `MAZE_Y`, precisely so it cannot be mistaken for one. Projecting it
+       * would put the debug text on the ground plane, in perspective. */
+      ctx.save();
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.fillRect(PAD + 2, PAD + 2, 104, lines.length * 8 + 4);
+      ctx.fillStyle = PAL.player;
+      ctx.font = '6px "Geist Mono", ui-monospace, monospace';
+      for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], PAD + 5, PAD + 5 + i * 8);
+      ctx.restore();
+    }
+  }
+
+  /* `drawScanlines()` IS GONE, with the integer blit it lived on. It painted one
+   * black line per rendered pixel row onto the SCREEN canvas after the blit, and
+   * it only made sense while the board was claiming to be a 224x288 CRT. On a
+   * vector slab rendered at device resolution it is a moiré generator over
+   * anti-aliased curves, and it was costing `canvas.height / (2*scale)` full
+   * width fillRects on every single frame. */
+
+  /* The hand-rolled `roundRect(c,x,y,w,h,r)` helper IS GONE with the vector
+   * avatar, which was its only caller — the living body is a pixel grid now (see
+   * CAST C above). The board and the banner use the NATIVE ctx.roundRect(), which
+   * takes a per-corner radius array and is what the corner rule needs. Leaving a
+   * dead path-builder next to a pixel cast is an invitation to re-path the
+   * avatar, so it went out with the shape it drew. */
+
+  // ── input ────────────────────────────────────────────────────────────────
+  var KEYS = {
+    ArrowUp: 'up', ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right',
+    w: 'up', a: 'left', s: 'down', d: 'right',
+    W: 'up', A: 'left', S: 'down', D: 'right',
+  };
+
+  function bindInput() {
+    window.addEventListener('keydown', function (ev) {
+      var dir = KEYS[ev.key];
+      if (dir) { S.player.wantDir = dir; ev.preventDefault(); return; }
+      if (ev.key === 'Enter' && S.phase === 'over') { S = newGame(); return; }
+      if (ev.key === 'p' || ev.key === 'P') S.paused = !S.paused;
+      if (ev.key === 'F1' || ev.key === '`') { showDebug = !showDebug; ev.preventDefault(); }
+    });
+
+    var t0 = null;
+    var stage = document.getElementById('stage');
+    stage.addEventListener('touchstart', function (ev) {
+      t0 = { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+    }, { passive: true });
+    stage.addEventListener('touchend', function (ev) {
+      if (!t0) return;
+      var t = ev.changedTouches[0];
+      var dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+      if (Math.abs(dx) < 16 && Math.abs(dy) < 16) return;
+      S.player.wantDir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      t0 = null;
+    }, { passive: true });
+
+    document.querySelectorAll('[data-dir]').forEach(function (b) {
+      var fire = function (ev) { ev.preventDefault(); S.player.wantDir = b.getAttribute('data-dir'); };
+      b.addEventListener('touchstart', fire, { passive: false });
+      b.addEventListener('mousedown', fire);
+    });
+    var dbg = document.getElementById('btn-debug');
+    if (dbg) dbg.addEventListener('click', function () { showDebug = !showDebug; });
+    var rst = document.getElementById('btn-reset');
+    if (rst) rst.addEventListener('click', function () { S = newGame(); });
+  }
+
+  // ── the fixed-timestep loop ──────────────────────────────────────────────
+  var acc = 0, last = 0, fps = 0, fpsAcc = 0, fpsN = 0;
+
+  function frame(now) {
+    if (!last) last = now;
+    var dt = Math.min(now - last, 250);       // clamp after a tab-switch
+    last = now;
+    acc += dt;
+    var guard = 0;
+    while (acc >= T.FRAME_MS && guard < 8) {
+      if (!S.paused) tick(S);
+      acc -= T.FRAME_MS; guard++;
+    }
+    safeRender(S);
+    /* The arcade score moved off the canvas into the chassis, so someone has to
+     * keep the two in step. `setScore` writes the DOM only when the number
+     * actually changes, so at rest this is a compare and nothing else. */
+    UI.setScore(S.score);
+    fpsAcc += dt; fpsN++;
+    if (fpsAcc >= 500) { fps = Math.round(1000 / (fpsAcc / fpsN)); fpsAcc = 0; fpsN = 0; }
+    var el = document.getElementById('fps');
+    if (el) el.textContent = fps + ' fps';
+    requestAnimationFrame(frame);
+  }
+
+  function boot() {
+    setupCanvas();
+    S = newGame();
+    bindInput();
+    UI.init(S.round);
+
+    /* The one CTA. In bet-entry it commits (which RESOLVES the whole round
+     * server-side before a pixel moves); once settled it arms the next run.
+     * While a run is live the CTA is disabled — you cash out at the GATE. */
+    UI.onCta(function () {
+      if (S.round.phase.kind === 'bet-entry') {
+        Round.commit(S.round).then(function (ok) {
+          if (!ok) return;
+          S.grid = M.build();
+          resetPositions(S);
+          S.warden = null; S.idleFrames = 0; S.score = 0;
+          S.phase = 'ready'; S.phaseFrames = T.TIMING.READY_DELAY;
+          UI.render();
+        });
+      } else if (S.round.phase.kind === 'settled') {
+        Round.newRound(S.round);
+        S.warden = null; S.phase = 'idle';
+        resetPositions(S);
+        UI.render();
+      }
+    });
+
+    requestAnimationFrame(frame);
+  }
+
+  /* `newGame` + `tick` are exported so the node gate can run the real engine
+   * headlessly (no canvas, no DOM) — see validate.mjs. */
+  root.SwoobahGame = {
+    boot: boot, state: function () { return S; }, PAL: PAL,
+    newGame: newGame, tick: tick, currentMode: currentMode, CONTACT_MODE: CONTACT_MODE,
+    render: render,
+    /** THE VIEW GEOMETRY, as data.
+     *
+     *  Six probe scripts used to hardcode `224` and `288` and `MAZE_Y = 24`,
+     *  which meant the instruments could go quietly wrong the moment the board
+     *  changed shape — and an instrument that is wrong while reporting a PASS
+     *  is worse than no instrument. Read it from here instead. */
+    VIEW: {
+      W: VIEW_W, H: VIEW_H, TILE: TILE, COLS: COLS, ROWS: ROWS,
+      /** X/Y are the projected board's BOUNDING BOX origin, and under the camera
+       *  that is all they can be: X is the near (widest) row's left edge and Y is
+       *  the far edge's screen y. There is no longer any single origin such that
+       *  `X + col * TILE` is a tile — use the projection below for that. */
+      X: MAZE_X, Y: MAZE_Y, PAD: PAD, BOARD_W: BOARD_W,
+      /** The projected DEPTH of the board (124), and its LOGICAL height (248).
+       *  Anything reasoning about where an entity can stand wants the second;
+       *  anything reasoning about the screen wants the first. Conflating them is
+       *  what put the Warden's spawn point off the board the day the camera
+       *  landed. */
+      BOARD_H: BOARD_H, BOARD_PX_H: BOARD_PX_H,
+      /** THE CAMERA, as functions, so an instrument can never re-derive it
+       *  slightly differently from the renderer. Six probe scripts used to
+       *  hardcode `MAZE_Y + row * TILE`; that mapping no longer exists.
+       *    povS(u)        width magnification at depth u (rows, 0 = far)
+       *    povX(col, u)   screen x of a column edge at that depth
+       *    povY(u)        screen y of the far edge of row u
+       *    cell(col,row)  the tile's projected box + its scale, for crops
+       *    point(bx,by)   a free board-px position -> screen
+       *    WALL           the constant screen extrusion of a wall block */
+      /*    COIN_R  the coin's half-width in BOARD px. Exported because the
+       *            never-occlude gate has to know how big a coin is to re-derive
+       *            which coins stone covers: the renderer x-rays a coin when the
+       *            stone reaches its BOTTOM edge, not its centre, and a gate that
+       *            tests the centre silently under-counts. It agreed at a 0.50
+       *            wall and disagreed by 8 coins at 1.15. */
+      /** WALL IS A GETTER, and that is not decoration. It is the wall's screen
+       *  extrusion, so it scales with CAM_Z like every other screen distance —
+       *  and validate.mjs's never-occlude cross-check compares `povY(q) - WALL`
+       *  against a projected coin centre. Export the UNZOOMED 0.8 and the two
+       *  sides of that comparison stop being in the same space, which is an
+       *  instrument that is wrong while reporting a PASS. A plain property would
+       *  also be frozen at whatever the zoom was when this literal was built. */
+      get WALL() { return POV_WALL_Z; },
+      povS: povS, povX: povX, povY: povY, point: povPoint,
+      COIN_R: COIN_R,
+      /** THE FOLLOW CAMERA, as data + one seam.
+       *
+       *  `zoom()` reads CAM_Z, `zoom(z)` sets it — an INSTRUMENT SEAM in the
+       *  same family as `__setContextsForTest`, so `_qa-followcam.mjs` can
+       *  measure the whole Z ladder in one page load instead of measuring four
+       *  different boards across four reloads. CAM_Z in the source is still the
+       *  shipped value.
+       *
+       *  `at()` is the camera's own position in BASE screen px, read live. A
+       *  probe that re-derived it from the player's position would be measuring
+       *  its own model of the filter rather than the filter — which is the
+       *  failure mode `_qa-pacaudit.mjs`'s header is about.
+       *
+       *  `HALF` is how much board the view holds, in base px, so an instrument
+       *  can ask "is this tile on screen" without re-inventing the clamp. */
+      CAM: {
+        zoom: function (z) { if (z !== undefined) setZoom(z); return CAM_Z; },
+        at: function () { return { x: camX, y: camY, ready: camReady }; },
+        get HALF() { return { x: CAM_HX, y: CAM_HY }; },
+        DEAD_TILES: CAM_DEAD_TILES, TAU_F: CAM_TAU_F, A: CAM_A,
+        get DEAD() { return { x: CAM_DZ_X, y: CAM_DZ_Y }; },
+        CUT: { x: CAM_CUT_X, y: CAM_CUT_Y }, SNAP_PX: CAM_SNAP_PX,
+      },
+      /** THE TILED BOARD, as data + one seam — the same family as
+       *  `VIEW.CAM.zoom` and `CAST.snap`, and there for the same reason: the OFF
+       *  path has to be provable BYTE-IDENTICALLY, and a probe that reloads the
+       *  page between ON and OFF is comparing two boards rather than two paints.
+       *  `TEX_ON` in the source is still the shipped value.
+       *
+       *    on()        read the switch · on(bool) set it
+       *    ready()     are both tiles decoded (a data URI decodes async)
+       *    bakes()     how many times the bake has RUN. "Once, not per frame" is
+       *                a claim about this counter; a probe that inferred it from
+       *                frame timings would be measuring its own model.
+       *    size()      the bake's pixel dimensions and its texels-per-logical-px,
+       *                or null if it has not been built
+       *    CELLS       the repeat, in board cells */
+      TEX: {
+        on: function (v) { if (v !== undefined) TEX_ON = !!v; return TEX_ON; },
+        ready: texReady,
+        bakes: function () { return texBakes; },
+        size: function () { return texBake ? { w: texBake.w, h: texBake.h, k: texBake.k } : null; },
+        CELLS: TEX_CELLS,
+      },
+      /** Where the CAST's scale is normalised — exported so an instrument can
+       *  read the real constant rather than re-deriving 1.15625 and agreeing
+       *  with itself. See POV_S_ANCHOR. */
+      CAST_S: POV_S_CAST,
+      cell: function (col, row) {
+        return {
+          x0: povX(col, row + 1), x1: povX(col + 1, row + 1),
+          y0: povY(row), y1: povY(row + 1),
+          cx: povCX(col, row), cy: povCY(row), s: povS(row + 0.5),
+        };
+      },
+      /** Device px per logical px, live. Fractional — there is no integer
+       *  scale any more; that is the point of the change. */
+      scale: function () { return dscale; },
+      /** The banner plate's logical box: the ONE region where a value (which
+       *  dot the Warden was under, what you banked) legitimately reaches the
+       *  canvas. RG-C5 probes measure inside and outside it separately. */
+      banner: function (lines) {
+        var y = bannerY(), w = 92;
+        return { x0: VIEW_W / 2 - w / 2, x1: VIEW_W / 2 + w / 2,
+                 y0: y - 9, y1: y - 9 + (lines || 2) * 10 + 6 };
+      },
+    },
+    /** THE COIN, as data. Exported for the same reason AVATAR_PX and PX_BLEED
+     *  are: the gate has to prove the spin is one board-wide index off the
+     *  frame counter, and a gate that hardcodes 6 keeps passing the day someone
+     *  sets COIN_SPIN_F to 1. `ready()` is what lets the gate drive BOTH paint
+     *  paths — the sheet and the procedural fallback — in one process, so the
+     *  fallback is checked in the state it actually runs in rather than assumed
+     *  to work. */
+    COIN: {
+      R: COIN_R, SPIN_F: COIN_SPIN_F, REST_CELL: COIN_REST_CELL,
+      CELL: COIN_CELL, CELLS: COIN_CELLS, XRAY_A: COIN_XRAY_A,
+      cell: coinCell,
+      ready: function () { return !!coinSheet(false); },
+    },
+    /** CAST C, as data. The gate reads AVATAR_PX rather than hardcoding 132, and
+     *  the standalone cast renderers can read the WIRED grids rather than the
+     *  design-bake-off file — an instrument that measures a different copy of
+     *  the art than the game draws is an instrument that lies. */
+    CAST: {
+      palette: CAST_PAL,
+      player: PLAYER_BODY_ART, slot: PLAYER_SLOT, hunters: HUNTER_ART_SRC,
+      /** Lit cells in the player's silhouette — the size of the body the seize
+       *  has to land on. See drawAvatarPixels(). */
+      AVATAR_PX: PLAYER_PX,
+      /** The seam guard, exported for the same reason AVATAR_PX is: the gate
+       *  asserts that every cast cell is drawn 1 + PX_BLEED wide, and reading
+       *  the real constant is what stops that assertion from being a hardcoded
+       *  1.06 that keeps passing after someone sets the guard to 0. */
+      PX_BLEED: PX_BLEED,
+      /** THE INTEGER SNAP, as a seam. `snap()` reads it, `snap(bool)` sets it —
+       *  the same instrument seam `VIEW.CAM.zoom` is, and for the same reason:
+       *  `_qa-followcam.mjs` shoots SNAPPED and UNSNAPPED versions of the SAME
+       *  frame, and a probe that reloads the page between them is comparing two
+       *  boards rather than two blits. CAST_SNAP in the source is still the
+       *  shipped value. */
+      snap: function (on) { if (on !== undefined) CAST_SNAP = !!on; return CAST_SNAP; },
+      /** The lowest integer multiple the snap will accept. Exported so the probe
+       *  can find the 1x|2x boundary from the real constant rather than from a
+       *  hardcoded 1.5 that keeps passing after someone sets it to 1. */
+      SNAP_MIN_X: CAST_SNAP_MIN_X,
+      /** The logical draw height of one cast cell — 13. Exported so an
+       *  instrument can compute where the 1x/2x/3x snap boundaries fall without
+       *  hardcoding the literal it is trying to gate. */
+      DRAW_H: 13,
+    },
+    /** THE DEATH TIMELINE, as data — one source of truth for the gate and for
+     *  every `_qa-*` probe. Six scripts used to recompute the dying window as
+     *  `PRE_DEATH_PAUSE + DEATH_ANIM_FRAMES`, which stopped being the length of
+     *  the sequence the moment a beat was inserted into it; an instrument that
+     *  is wrong while reporting a PASS is worse than no instrument. */
+    DEATH: {
+      TOTAL_F: DEATH_TOTAL_F, RUN_F: DEATH_RUN_F,
+      REVEAL_AT: 0, LOCK_AT: DEATH_LOCK_AT, SEIZE_AT: DEATH_SEIZE_AT,
+      WIND_AT: DEATH_WIND_AT, REST_AT: DEATH_REST_AT,
+      PURSUER_PX_PER_F: PURSUER_PX_PER_F, PURSUER_REACH: PURSUER_REACH,
+    },
+    /** Beat 3, as pure functions, so the gate can prove the spawn point fits on
+     *  the board from every open tile and that capture is arithmetic. */
+    pursuerSpawn: pursuerSpawn, pursuerAt: pursuerAt,
+    /** THE BOLT'S DRAWN ENTRY, and THE GATE BEACON — the two presentation
+     *  answers to what the camera costs, exported for the same reason
+     *  `pursuerSpawn` is: an instrument that re-derives them is measuring its own
+     *  model. `boltDrawEntry(run)` takes a frozen `s.warden.run` and returns
+     *  screen px; `gateBeacon(s)` returns null when the GATE is on screen.
+     *
+     *  NOTE WHAT IS NOT HERE: nothing that can write to the spawn. `boltEntry`
+     *  reads two PROJECTED points and the canvas box, and hands back a point on
+     *  the segment between them. There is no path from the camera to
+     *  `pursuerSpawn`, and `_qa-followcam.mjs` re-runs the spawn over all 526
+     *  open tiles at four zooms to prove the numbers do not move. */
+    boltDrawEntry: boltDrawEntry, gateBeacon: gateBeacon, viewClip: viewClip,
+    /** Test seam: lets the node gate drive the real render path against a
+     *  stubbed 2D context, so a typo in a draw function fails the gate instead
+     *  of silently freezing a browser canvas.
+     *
+     *  TWO arguments now, not three: there is no backbuffer and no blit, so
+     *  there is no second context to hand over. The device scale is derived
+     *  from the target canvas exactly as `resize()` derives it, which is what
+     *  makes the gate's transform assertion mean something. */
+    __setContextsForTest: function (targetCtx, canvasLike) {
+      ctx = targetCtx;
+      canvas = canvasLike;
+      dscale = (canvasLike && canvasLike.width) ? canvasLike.width / VIEW_W : 2;
+      cssScale = dscale;
+      boardCache = null;
+      texBake = null;
+      plateBake = null;
+    },
+  };
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
