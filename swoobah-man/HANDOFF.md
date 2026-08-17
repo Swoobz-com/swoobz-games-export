@@ -1,10 +1,144 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read the SESSION 10 block, then "WHAT THIS GAME IS".**
+For the next Opus 5 session. **Read the SESSION 11 block, then "WHAT THIS GAME IS".**
 User is **Tim** (writes Dutch and English; reply in whichever he used).
 
 Working dir: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
 This game: `swoobah-man/` — open it by double-clicking `index.html` (zero build).
+
+---
+
+## SESSION 11 (2026-08-17) — THE CAMERA IS ON, AND THE REASON IT WAS ASKED FOR WAS FALSE
+
+### THE ONE-LINE VERSION
+
+The follow camera ships at **`CAM_Z 1.62`**, the cast finally reads, cyan is **retired from
+this game**, and the GATE now emits a light you walk towards. Along the way the
+justification session 10 gave for the camera was **measured and falsified**, and a **real
+shipped defect** was found that no gate had reported.
+
+### COMMITS
+
+| | |
+|---|---|
+| `119a4f8` | STEADY ships — `js/math.js` unparked after six sessions |
+| `0d63c89` | the follow camera as a DORMANT knob + the measurement that killed its premise |
+| `aec832a` | camera ON at 1.62, cyan retired, the GATE beacon, the Warden bolt fixed |
+
+### ⚠ TWO CLAIMS IN THE SESSION 10 BLOCK BELOW ARE FALSE. DO NOT ACT ON THEM.
+
+**1. "a 24px sprite draws at ~13px and the pixel art turns to mush."** Measured on real
+devices by intercepting the renderer's own `drawImage` with `ctx.getTransform()` read at
+the instant of the call:
+
+```
+Pixel 7       412x915 DPR 2.625   sprite 66.93 device px = 2.7888x the 24px atlas
+iPhone 14 Pro 393x852 DPR 3       sprite 72.79 device px = 3.0328x
+```
+
+The cast is **UPSCALED ~3x, not shrunk**. `h = 13` in `castBlit` is a LOGICAL argument and
+stopped being a screen size when the 224x288 backbuffer was removed; reading it as a pixel
+count drops `dscale`, which is >1 on every phone.
+
+**2. "Nothing else fixes it — not more art, not a bigger sprite."** Backwards: zoom RAISES
+`dscale`, so the camera makes a non-integer nearest-neighbour upscale BIGGER. The real
+defect is that the factor is not an integer (each source pixel gets `floor` or `ceil`
+device px — at 2.7888x, single columns measurably land at BOTH 2 and 3 px wide in one row),
+and underneath that, **the art is a photo downsample with no silhouette**. The camera helps
+LEGIBILITY (the figure went 18.2 -> 29.5 CSS px and the crew is now tellable apart). It
+does not help crispness at all.
+
+**3. "THE ONE RED GATE" was WRONG WHEN WRITTEN, not merely stale.** Written at `012f759`,
+where `_qa-xray` was already **4-red** and `_qa-povverify` **3-red**. `validate.mjs` was
+run, reasoned about correctly, and generalised into a whole-suite claim. Session 9's "all
+green" by contrast was TRUE when written and went stale at `4bd0ced`. **The document's
+measurements are reliable; its coverage claims are not.** Re-run a suite before repeating
+a claim about it.
+
+### WHAT IS IN THE BUILD NOW
+
+| | |
+|---|---|
+| camera | `CAM_Z 1.62` — 15.6 cols x 31.0 rows, figure 29.5 CSS px |
+| snap | `CAST_SNAP true`, declining at 1x only (drives off achieved scale, never DPR) |
+| player/GATE | **`#FFE7D6`** white-hot ember — DERIVED from `map new.jpg`, not picked |
+| cyan | **RETIRED.** 0 cyan-band pixels across 2,186,223 opaque; control puts back 2280 |
+| GATE | the BEACON — its own light banked against the inside of the view |
+| gates | `validate.mjs` 64 PASS / 1 FAIL · `_qa-followcam` 20 PASS + 12 controls RED · `_qa-pacaudit` ALL GREEN |
+| credits | **2 spent** this session (851.43 -> ~849), both on the lava tile sheets |
+
+**THE EMBER IS DERIVED.** `output/camera-on/_ember-derive.mjs` isolates the pellets from
+the lava BY THEIR SURROUND — bright pixel ringed by dark basalt is a pellet, ringed by more
+bright is a crack in the pool. 4478 qualify, core `#fdab74`, hue 24.1°. The naive "top
+0.02% by luminance" returns `#ffd944`, which is the lava, not the dots.
+
+**THE BEACON IS A BEARING, NOT A NORTH EDGE.** The source sits where the ray from the
+player to the GATE leaves the canvas (worst bearing error 2.22e-16). A north bleed is right
+only while the gate is due north, and it is not — the camera clamps at the top of the board,
+so on the last stretch the gate is up-AND-across. Reach and alpha fall with distance still
+to WALK (board space, so a zoom cannot fake "closer"), and the light ends as the arch
+enters: 348 frames on the route, 104 arch, 247 beacon, 3 both, **0 neither**.
+
+### 🔴 THE OPEN BLOCKER — THE DEAD COIN, AND IT IS REAL
+
+```
+96840f5  floor #081a23 teal   dead-vs-floor 3.018:1   124/327 under 3:1
+4bd0ced  floor #1b1510 warm   dead-vs-floor 3.068:1    90/506
+012f759  floor #2b2329 LAVA   dead-vs-floor 2.525:1   501/506   <- SHIPPED
+```
+
+Causally isolated by mutating `PAL.floor` live under HEAD's camera with coin art and
+geometry held fixed — swap the floor back and it returns above 3:1. CIEDE2000 barely moved
+(13.14 -> 13.49) while the LUMINANCE ratio collapsed. At ship scale the dead coins read as
+**rivets in the causeway metalwork**.
+
+**Severity is bounded:** the LIVE coin is **12.689:1** and unmistakable. This is a
+DEATH-BEAT legibility defect, **not** a money-visibility defect.
+
+**The fix, predicted in session 9 and still right:** the dead ramp must carry **TWO VALUES**
+on the coin's face — it currently compresses the live coin's 89x luminance span into 4.4x.
+**Do not retune the 3:1 bound.** A gate that shipped at +0.02 was a prediction, and it fired
+on exactly the migration it was aimed at.
+
+### INSTRUMENTS THAT LIE — fix before trusting them
+
+- `_qa-povverify` **"the board CONVERGES" is GREEN FOR THE WRONG REASON**: `ratio 208.8`,
+  off a ~5px sliver of `PAL.wallLit #ffc46b` spilling ~1 CSS px below the board's
+  bottom-left corner. It honestly FAILED at 1.0097 one commit earlier. **Worse than a red.**
+- `_qa-xray` 4-red: three are dead premises (they gate on `counts.hidden > 0`, unsatisfiable
+  since `POV_WALL_TILES 0.10`), one is the real dead-coin defect above.
+- `validate.mjs:1146-1245` builds `centres` from all 509 coins but asserts only
+  `seen.size === 1`, never `seen.size === centres.size` — it would sail through a PARTIAL
+  cull with its strings still claiming "509". Latent; nothing is culled today.
+- `_qa-xray.mjs:201-205` — the coin A/B differential does not strip entities, so 3 coins
+  standing under hunter sprites read 0px and look unpainted. Fix as at `:405`.
+
+### NEXT — RANKED
+
+1. **THE LAVA TILES ARE MID-FLIGHT.** 2 credits spent. `output/lavatiles/SHEET-02-styled.png`
+   is the good roll (style-locked to `map new.jpg`, flat top-down, uniform stone scale).
+   `SHEET-01.png` has perspective baked in and is probably unusable. Plan + the agreed gate:
+   `docs/PLAN-LAVA-TILES.md`. **The wiring is bake-once-blit-window** — one `drawImage` per
+   frame, so texture cost is free. Watch whether the textured causeway moves the dead coin.
+2. **THE DEAD RAMP** — two values on the coin's face. The one place the GAME, not an
+   instrument, is wrong.
+3. **HAND-AUTHOR THE CAST.** Tim deferred this in favour of the tiles, knowingly. It is why
+   characters read as blobs AND why **the player is not actually white-hot** — in a browser
+   `castBlit` wins and the figure is the atlas's photo-derived rabbit (mean `#c2a27f`); the
+   colour token paints only the fallback. 24x24 is plenty — arcade sprites read at 16x16.
+4. **THE GOLD COIN vs THE LAVA'S LIT RIM** — 1.17:1 at dE00 5.34, about 5 JND. Saved only
+   by the coin's own dark rim `#8a6320` (3.44:1). Coin-art problem, carried by the rim.
+5. **THE BANNER PLATE** (session 9 §51) — now has a hard number: the beacon's own instrument
+   scores the plate at **63.1% loss of coin separation and RED**, where the beacon scores
+   4.61%. Still Tim's call.
+
+### WHAT NOT TO DO
+
+Do not re-open the money model. Do not add autoplay. Do not spend a credit without showing
+the prompt list and the count and getting a yes. Do not retarget a gate without asking — but
+DO classify every red as *premise broke* vs *I broke it*, and never take a suite's health
+from a claim in this document without re-running it. Do not judge art on a contact sheet.
+Do not put cyan back in this game.
 
 ---
 
@@ -85,6 +219,7 @@ whole 12-image batch on the wrong character before finding it.
   naive path (a fillRect per tile). Headless desktop, so it ranks rather than certifies.
 
 ### THE ONE RED GATE — TRUE, AND IT IS THE CAMERA
+### ⚠ SESSION 11: THIS HEADING WAS WRONG WHEN WRITTEN. At `012f759`, `_qa-xray` was already 4-red and `_qa-povverify` 3-red. Only `validate.mjs` was re-run. See the session 11 block.
 
 `validate.mjs`: *"no coin took the x-ray branch (all 509 blitted at full alpha)"*.
 
@@ -116,6 +251,13 @@ in `js/game.js` returns **zero hits**. The board still shows all 25×50, so a 24
 draws at ~13px and the pixel art turns to mush. Showing ~13 columns puts the cast at native
 size. **Nothing else fixes it** — not more art, not a bigger sprite.
 *Gate: cast drawn at ≥ 1.0× native, `_qa-pacaudit` still green.*
+
+> ⚠ **SESSION 11: BOTH CLAIMS IN THIS ITEM ARE FALSE — see the session 11 block at the top.**
+> The sprite is UPSCALED 2.79–3.03×, not drawn at 13px (`h` is logical px, and `dscale` > 1
+> on every phone). And zoom makes the non-integer upscale worse, not better. The camera was
+> still built and SHIPPED at `CAM_Z 1.62`, but on a different justification: legibility of
+> the crew, 18.2 → 29.5 CSS px. It cost the GATE 71.3% of the route, which is what the
+> BEACON was built to pay for.
 
 **3. THE COIN IS STILL THE OLD GOLD SPRITE.** Jade won the on-sand bake-off (batch-2 cell
 5, unambiguous) but `js/coinsheet.js` is a separately baked render. On the lava field the
