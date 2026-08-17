@@ -1613,7 +1613,7 @@
   var DOT_SEAT_A   = 0.16;  // the ember's own scorch on the causeway
   var DOT_SEAT_R   = 2.9;   // in coin radii
   var DOT_SEAT_IN  = 1.5;   // and the coin's own footprint, left unlit
-  var DOT_HALO_A   = 0.21;  // the live coal's glow, on screen only
+  var DOT_HALO_A   = 0.065; // the live coal's glow, on screen only
   /* ── THE DOT IS A COAL, NOT A STUD ─────────────────────────────────────────
    *
    * WHAT WAS WRONG. The dot was painted from `js/coinsheet.js` — a rendered
@@ -1633,19 +1633,150 @@
    * must-fail control: with it true the old sheet paints again and the counter
    * has to go red. It is false in the source and nothing in the game sets it. */
   var DOT_STUD     = false;
-  var DOT_CORE_R   = 0.27;  // the cream centre, in coin radii
-  var DOT_BODY_R   = 0.68;  // the orange body around it
-  var DOT_CORE_C   = '#ffdda4';   // warm cream — never #FFFFFF
-  var DOT_BODY_C   = '#ffa03c';
-  var DOT_VAR      = 0.19;  // coal-to-coal glow variation, a function of POSITION
+  var DOT_CORE_R   = 0.27;  // the cream centre, in coin radii — THE ASH ONLY
+  var DOT_BODY_R   = 0.68;  // the orange body around it   — THE ASH ONLY
+  /* ── THE COAL'S INK, SAMPLED OFF THE REFERENCE RATHER THAN REMEMBERED ──────
+   *
+   * "A warm cream core bleeding into orange" is what the note below this block
+   * says the reference's dots are, and it is wrong — it was taken from the
+   * single hottest PIXEL in the picture (#ffdb8d) rather than from the dots.
+   * Read at radius over all 189 dots in the ROI (output/dots/refcolour.mjs):
+   *
+   *     band px    hex        Ylin     sat    hue    Y/peak
+   *     0-1.5      #e88451   0.3461   0.651     20    0.908
+   *     1.5-3      #c35f45   0.1967   0.646     12    0.516
+   *     3-4.5      #83322a   0.0763   0.679      5    0.200
+   *     4.5-6      #542528   0.0338   0.560    356    0.089
+   *     6-8        #46232a   0.0271   0.500    348    0.071
+   *
+   * THE REFERENCE'S COAL IS A SATURATED ORANGE AND IT NEVER LOSES ITS COLOUR:
+   * saturation 0.65 at the centre and it stays above 0.44 all the way out. It
+   * COOLS TOWARD RED as it goes — hue 20 to 5 to 356 — the way a real coal does.
+   * The pale cream belongs to the few brightest coals only, which is why it is
+   * one small stop at the very centre here and not the body of the thing.
+   *
+   * THIS IS NOT COSMETIC. The board's white core measured saturation 0.000, so
+   * the warm classifier that this project measures everything with did not see
+   * the dots as fire at all — they fell through into the STONE population and
+   * dragged its 99.9th percentile to 1.0000. Ink that is warm enough to be
+   * classified as warm is ink that reads as fire. */
+  var DOT_TIP_C    = '#ffb968';   // the pale kernel the brightest coals show
+  var DOT_CORE_C   = '#ff9a48';   // the coal itself — hue 27, sat 0.72
+  var DOT_BODY_C   = '#ff6e28';   // cooling outward
+  var DOT_EDGE_C   = '#d8431a';   // and going red at the rim, as the reference does
+  var DOT_VAR      = 0.19;  // ash-to-ash size variation, a function of POSITION
   var DOT_LONG     = 1.62;  // the halo, stretched along the corridor
   var DOT_SHORT    = 0.72;  // ... and pulled in across it
+  /* ── THE LIVE COAL IS A BLOOM, NOT A BULLSEYE ──────────────────────────────
+   *
+   * WHAT WAS WRONG, AND WHY NOTHING CAUGHT IT. `emberPaint` draws a solid
+   * #ffa03c body with a solid #ffdda4 core on top of it, both at full alpha
+   * under `lighter`. Those two sum to (255, 255, 224) before the halo is added,
+   * so EVERY COAL ON THIS BOARD HAD A PURE WHITE CENTRE — 1142 #FFFFFF pixels
+   * in a 700x700 ROI at the reference's own 50 px/tile, all of them dot
+   * centres, and the board's brightest pixel was #ffffff at Ylin 1.0000 against
+   * a stated ceiling of 0.7769 and a stated law that says never #FFFFFF.
+   *
+   * It survived because the colour law is measured on the DOTS-OFF frame
+   * (output/recess/measure.mjs, `const img = noDot`) — the one render in the
+   * file that cannot contain a dot. Dots off, the same ROI has 0 white pixels
+   * and a ceiling of 0.7656, which is the number the checkpoint reports. The
+   * instrument was pointed one frame to the left of the object under test.
+   *
+   * THREE THINGS FOLLOW FROM THAT CLIP AND ALL THREE ARE THE PEGBOARD:
+   *
+   *   IT IS THE LOUDEST OBJECT THE FRAME CAN HOLD. 2.62x the reference's peak,
+   *   at the top of the encodable range, 509 times, on near-black basalt.
+   *
+   *   IT CANNOT VARY. `meta` scaled the ellipse RADII and the fill under them
+   *   was opaque, so a smaller coal clipped to exactly the same white as a
+   *   larger one: CV of peak luminance across the whole field 0.0000, against
+   *   the reference's 0.582. Identical repeated elements ARE a lattice.
+   *
+   *   IT HAS AN EDGE. D50/D10 measured 0.826 against the reference's 0.520 —
+   *   0.52 is a Gaussian to two decimals and 0.83 is a top hat. The stretch
+   *   along the corridor is real (2.7x / 4.1x) and INVISIBLE, because the whole
+   *   of the bead's visible extent (D10 radius 6.8 px) sits inside the annulus
+   *   the stretch is measured over: the ribbon lives below the 10% level while
+   *   the eye is reading a round bullseye above it.
+   *
+   * WHAT REPLACES IT. ONE GRADIENT SPRITE with the falloff of a bloom, blitted
+   * at a per-dot alpha. The peak becomes a dial (`lighter` adds alpha x colour,
+   * so it cannot run away to white), the edge goes out instead of stopping, and
+   * the variation can finally reach the BRIGHTNESS, which is where the
+   * reference keeps almost all of its own.
+   *
+   * THE ASH IS NOT TOUCHED. `emberPaint`, DOT_BODY_R, DOT_CORE_R and DOT_VAR
+   * are the DEAD path only from here on, so the dead coin's contrast against
+   * the floor — this project's open blocker at 2.73:1 — is the same number
+   * after this change as before it, by construction and not by measurement. */
+  /* THE BEAD IS WIDER THAN THE REFERENCE'S AND THAT IS THE ARITHMETIC, NOT A
+   * PREFERENCE. The reference runs 2.62 dots per tile and we run exactly 1.010,
+   * because 509 dots are 509 rungs of the exact-96.000000% ladder and the count
+   * cannot move. Its coal carries a half-amplitude width of 4.5 px at 50 px per
+   * tile; matching that at our pitch would put 38% of the reference's light
+   * along a given yard of causeway. Integrated light goes as amplitude x width
+   * squared, so holding the light per unit of corridor at the reference's own
+   * peak needs a bead about 1.6x as wide. That is what this is. */
+  var DOT_BEAD_R   = 1.80;  // the live coal's sprite radius, in coin radii
+  var DOT_BEAD_A   = 0.88;  // and the alpha its centre is stamped at
+  /* HOW MUCH OF THE HALO'S ANISOTROPY THE BEAD ITSELF TAKES. Not a second
+   * elongation setting: it is a fraction of DOT_LONG/DOT_SHORT, so
+   * `VIEW.RECESS.roundGlow(true)` — the must-fail control — flattens the bead
+   * and the halo together and stays ONE variable. A bead that carried its own
+   * pair would leave the control measuring half the change. */
+  var DOT_BEAD_AN  = 0.62;
+  /* THE COAL-TO-COAL BRIGHTNESS VARIATION, and it only ever goes DOWN.
+   *
+   * DOWNWARD BECAUSE OF THE CEILING AND BECAUSE OF THE REFERENCE. A symmetric
+   * +/- would put the brightest coal at 1.5x DOT_BEAD_A and straight back
+   * through 0.7769; and the reference's own field is not symmetric either —
+   * its dots run from a bright few down to some that have nearly gone out.
+   * So DOT_BEAD_A is the CEILING of the field, not its centre.
+   *
+   * IT IS A FUNCTION OF THE CELL'S OWN COORDINATES AND OF NOTHING ELSE — never
+   * the streak, the rung, the wager or the session (RG-C5). Identical on frame
+   * 1 and on frame 100,000, and identical at 1.01x and at 400x.
+   *
+   * THE FLOOR IS A MONEY DECISION. 509 dots are 509 rungs; a rung the player
+   * cannot see is a rung they cannot take. Even at the bottom of the range the
+   * dimmest coal carries ~8:1 against its own stone, where the dead coin —
+   * which this project accepts as legible — sits at 2.73:1.
+   *
+   * SQUARED, AND THAT IS THE SHAPE OF THE REFERENCE'S FIELD RATHER THAN A
+   * CONVENIENCE. A flat draw takes the median coal down by half the range and
+   * costs the field its brightness for no gain in how VARIED it looks: what
+   * reads as variation is a few coals well away from the rest, not everything
+   * uniformly greyed. Squaring puts the median at 0.82 of full and still sends
+   * the tail to 0.28 — measured, the median peak goes UP and the coefficient of
+   * variation goes up with it, which a linear draw cannot do at once. */
+  var DOT_BEAD_VA  = 0.72;
+  /* Ash and light are keyed off DIFFERENT hashes of the same cell, so a coal
+   * that is small is not also automatically the dim one — one lattice with two
+   * independent variations does not read as a lattice with one. */
+  var DOT_VAR_KX   = 7, DOT_VAR_KY = 11;
   var PLATE_ROCK_A = 0.30;  // how much rock the cavern plate shows at all
   var PLATE_FADE_A = 0.55;  // and how far away it is
-  /* TIGHTENED from 3.1. At 3.1 coin radii the halo was 0.56 of a tile across and
-   * every one of them was the same size and the same strength, so the field read
-   * as wallpaper rather than as light. */
-  var DOT_HALO_R   = 2.35;
+  /* TIGHTENED from 3.1 to 2.35, then WIDENED AND HALVED to 3.10 / 0.105.
+   *
+   * The 2.35 note below is right about the failure it names and wrong about the
+   * cure. "Every one of them the same size and the same strength" was the
+   * defect — and tightening the halo did not fix it, it moved it: the strength
+   * was never varying at all (see THE LIVE COAL IS A BLOOM), and pulling the
+   * glow in only made the bright bullseye a larger share of what a coal is.
+   *
+   * A HALO THAT REACHES ITS NEIGHBOUR IS THE POINT OF HAVING ONE. At 2.35 coin
+   * radii the glow covered 69% of the gap to the next dot along the corridor
+   * and stopped; at 3.10 it covers 88% of it, so a run of money is a run of
+   * LIGHT with beads in it rather than beads with light around them. The alpha
+   * is halved at the same time, so the causeway gains reach and loses ink —
+   * which is the direction ROUTE-vs-LAVA needs, and it is measured, not hoped.
+   *
+   * THE OLD NOTE, kept because its diagnosis is the one this pass acted on:
+   *   "At 3.1 coin radii the halo was 0.56 of a tile across and every one of
+   *    them was the same size and the same strength, so the field read as
+   *    wallpaper rather than as light." */
+  var DOT_HALO_R   = 3.10;
   var CHECKER     = 1;      // checker cell, in tiles
   var COIN_R      = 1.45;   // 0.18 tile — leaves the corridor floor some air
   var COIN_SHADE  = 0.45;   // how far the coin's own shadow sits below it
@@ -4320,34 +4451,38 @@
    *  lock has always used — so the whole field going grey is still the largest
    *  lock signal on this board, and it is still one predicate (`runLocked`). */
   function emberPaint(x, list, meta, rx, ry, dead) {
-    var i, k;
+    var i, m, k;
     /* THE BODY IS LIGHT, NOT PAINT, and that is what stops 509 of these reading
      * as a pegboard of identical discs. Drawn with `lighter` it fuses into its
      * own halo instead of stamping a hard-edged orange coin over it, so a coal
      * has an EDGE THAT GOES OUT rather than a rim. Dead coals are `source-over`:
-     * ash is not a light source, and the whole field going grey is the lock. */
-    if (!dead) { x.save(); x.globalCompositeOperation = 'lighter'; }
+     * ash is not a light source, and the whole field going grey is the lock.
+     *
+     * THAT ARGUMENT WAS RIGHT ABOUT THE COMPOSITE AND WRONG ABOUT THE OBJECT,
+     * and the measurement is above at THE LIVE COAL IS A BLOOM: two opaque
+     * ellipses under `lighter` do not fuse into anything, they sum to white.
+     * The live coal is `drawDotBeads` now and this is the ASH ONLY — same
+     * geometry, same ink, same constants as the day the lock was tuned, so the
+     * dead coin's 2.73:1 is untouched by the pass that fixed the live one. */
     x.beginPath();
-    for (i = 0; i < list.length; i += 2) {
-      /* THE COALS ARE NOT ALL THE SAME SIZE. `meta[i+1]` is the same per-dot
-       * value the halo's strength uses, and it is a function of the dot's own
-       * COORDINATES — never of the streak, the rung, the wager or the session
-       * (RG-C5). Identical on frame 1 and on frame 100,000. */
-      k = rx * DOT_BODY_R * meta[i + 1];
+    for (i = 0, m = 0; i < list.length; i += 2, m += 3) {
+      /* THE ASH IS NOT ALL THE SAME SIZE. `meta[m+1]` is a function of the
+       * dot's own COORDINATES — never of the streak, the rung, the wager or the
+       * session (RG-C5). Identical on frame 1 and on frame 100,000. */
+      k = rx * DOT_BODY_R * meta[m + 1];
       x.moveTo(list[i] + k, list[i + 1]);
-      x.ellipse(list[i], list[i + 1], k, ry * DOT_BODY_R * meta[i + 1], 0, 0, Math.PI * 2);
+      x.ellipse(list[i], list[i + 1], k, ry * DOT_BODY_R * meta[m + 1], 0, 0, Math.PI * 2);
     }
     x.fillStyle = dead ? PAL.orbDead : DOT_BODY_C;
     x.fill();
     x.beginPath();
-    for (i = 0; i < list.length; i += 2) {
-      k = rx * DOT_CORE_R * meta[i + 1];
+    for (i = 0, m = 0; i < list.length; i += 2, m += 3) {
+      k = rx * DOT_CORE_R * meta[m + 1];
       x.moveTo(list[i] + k, list[i + 1]);
-      x.ellipse(list[i], list[i + 1], k, ry * DOT_CORE_R * meta[i + 1], 0, 0, Math.PI * 2);
+      x.ellipse(list[i], list[i + 1], k, ry * DOT_CORE_R * meta[m + 1], 0, 0, Math.PI * 2);
     }
     x.fillStyle = dead ? PAL.orbDeadHi : DOT_CORE_C;
     x.fill();
-    if (!dead) x.restore();
   }
 
   /** Has the run LOCKED? True from the frame the pursuer spawns onward, and
@@ -4372,13 +4507,84 @@
      * entirely, so the halo is a HOT CENTRE with an orange skirt rather than a
      * uniform gold blob at three alphas. */
     g.addColorStop(0, fade(DOT_CORE_C, DOT_HALO_A));
-    g.addColorStop(0.30, fade(DOT_BODY_C, DOT_HALO_A * 0.52));
+    g.addColorStop(0.30, fade(DOT_EDGE_C, DOT_HALO_A * 0.52));
     g.addColorStop(0.62, fade(PAL.wall, DOT_HALO_A * 0.20));
     g.addColorStop(1, fade(PAL.wall, 0));
     surf.x.fillStyle = g;
     surf.x.fillRect(0, 0, HALO_PX, HALO_PX);
     haloSprite = surf.cv;
     return haloSprite;
+  }
+
+  /* ── THE LIVE COAL ─────────────────────────────────────────────────────────
+   *
+   * The bead itself, rendered ONCE into its own small canvas, for the same
+   * reason the halo is: 509 of them a frame at 60 Hz, and the falloff is a
+   * fixed shape. Null in bare node, so every headless probe still counts the
+   * draw calls it counted before.
+   *
+   * THE STOPS ARE A GAUSSIAN, and that is not a figure of speech. The
+   * reference's dots measure D50/D10 = 0.520 and a true Gaussian is
+   * sqrt(ln2/ln10) = 0.549; the board's stacked ellipses measured 0.826, which
+   * is a disc with an edge. These five stops put the half-amplitude crossing at
+   * 0.295 of the sprite radius and the tenth at 0.571 — a ratio of 0.517 in
+   * alpha, and a little under that in luminance because the ink cools from
+   * cream to orange on the way out, which is what a coal does.
+   *
+   * IT COOLS OUTWARD, IT DOES NOT JUST FADE. Cream only for the innermost
+   * third; orange from there. A bloom that keeps its core colour to the edge
+   * reads as a lamp behind frosted glass. */
+  var beadSprite = null, beadTried = false;
+  var BEAD_PX = 64;
+  function dotBead() {
+    if (beadTried) return beadSprite;
+    beadTried = true;
+    var surf = surface(BEAD_PX, BEAD_PX);
+    if (!surf || typeof surf.x.createRadialGradient !== 'function') return null;
+    var h = BEAD_PX / 2;
+    var g = surf.x.createRadialGradient(h, h, 0, h, h, h);
+    g.addColorStop(0.00, fade(DOT_TIP_C, DOT_BEAD_A));
+    g.addColorStop(0.07, fade(DOT_TIP_C, DOT_BEAD_A * 0.94));
+    g.addColorStop(0.16, fade(DOT_CORE_C, DOT_BEAD_A * 0.74));
+    g.addColorStop(0.30, fade(DOT_CORE_C, DOT_BEAD_A * 0.44));
+    g.addColorStop(0.44, fade(DOT_BODY_C, DOT_BEAD_A * 0.19));
+    g.addColorStop(0.56, fade(DOT_EDGE_C, DOT_BEAD_A * 0.055));
+    g.addColorStop(0.74, fade(DOT_EDGE_C, DOT_BEAD_A * 0.012));
+    g.addColorStop(1.00, fade(DOT_EDGE_C, 0));
+    surf.x.fillStyle = g;
+    surf.x.fillRect(0, 0, BEAD_PX, BEAD_PX);
+    beadSprite = surf.cv;
+    return beadSprite;
+  }
+
+  /** THE LIVE COALS OF ONE ROW. `lighter`, because a coal is light — the same
+   *  reason the halo is, and the reason the DEAD branch is not: ash is paint.
+   *
+   *  IT LIES FLAT ON ITS OWN ROW (`ry` carries the row's squash, exactly as
+   *  `emberPaint` did) and it leans along the corridor, at DOT_BEAD_AN of the
+   *  halo's own anisotropy — so the ribbon is finally something the eye can
+   *  see rather than a statistic living under the tenth-amplitude line.
+   *
+   *  NOTHING IS ALLOCATED IN HERE. Two cursors, no divide: `list` is
+   *  x,y pairs and `meta` is axis,size,alpha triples. */
+  function drawDotBeads(x, list, meta, rx, ry) {
+    var img = dotBead();
+    if (!img) return;
+    var i, m, ax, lx, ly, sz;
+    var lo = 1 + (DOT_LONG - 1) * DOT_BEAD_AN;
+    var sh = 1 + (DOT_SHORT - 1) * DOT_BEAD_AN;
+    x.save();
+    x.globalCompositeOperation = 'lighter';
+    for (i = 0, m = 0; i < list.length; i += 2, m += 3) {
+      ax = meta[m]; sz = meta[m + 1];
+      lx = rx * DOT_BEAD_R * sz; ly = ry * DOT_BEAD_R * sz;
+      if (ax === 1) { lx *= lo; ly *= sh; }
+      else if (ax === 2) { lx *= sh; ly *= lo; }
+      x.globalAlpha = meta[m + 2];
+      x.drawImage(img, list[i] - lx, list[i + 1] - ly, lx * 2, ly * 2);
+    }
+    x.globalAlpha = 1;
+    x.restore();
   }
 
   /* ── THE X-RAYED DOT'S DARK SEAT ───────────────────────────────────────────
@@ -4461,27 +4667,32 @@
   function drawDotHalos(x, lists, metas, sc) {
     var img = dotHalo();
     if (!img) return;
-    var r = COIN_R * DOT_HALO_R * sc, i, L, list, meta;
+    var r = COIN_R * DOT_HALO_R * sc, i, m, L, list, meta;
     x.save();
     x.globalCompositeOperation = 'lighter';
     for (L = 0; L < lists.length; L++) {
       list = lists[L]; meta = metas[L];
-      for (i = 0; i < list.length; i += 2) {
+      for (i = 0, m = 0; i < list.length; i += 2, m += 3) {
         var px = list[i], py = list[i + 1];
         /* THE RIBBON. The halo is stretched ALONG the corridor this coal is
          * standing in and pulled in ACROSS it, so the glow of one dot reaches
          * its neighbour and a run of money reads as a line of light rather than
          * as a row of separate beads. The axis comes from the cell's own open-
          * neighbour mask (recessAxes) — a junction gets the round one. */
-        var axis = meta[i], rx = r, ry = r;
-        if (axis === 1) { rx = r * DOT_LONG; ry = r * DOT_SHORT; }
-        else if (axis === 2) { rx = r * DOT_SHORT; ry = r * DOT_LONG; }
+        /* THE GLOW IS THIS COAL'S GLOW. It takes the same SIZE variation the
+         * bead takes and the same BRIGHTNESS variation, because a small dim
+         * coal that threw a full-sized full-strength halo would put the
+         * variation back where it started: identical from a step away. */
+        var rr = r * meta[m + 1];
+        var axis = meta[m], rx = rr, ry = rr;
+        if (axis === 1) { rx = rr * DOT_LONG; ry = rr * DOT_SHORT; }
+        else if (axis === 2) { rx = rr * DOT_SHORT; ry = rr * DOT_LONG; }
         if (px < -rx || px > VIEW_W + rx || py < -ry || py > VIEW_H + ry) continue;
         /* AND THEY ARE NOT ALL THE SAME COAL. A per-dot strength, keyed on the
          * dot's own POSITION and on nothing else — never on the streak, the
          * rung, the wager or the session (RG-C5). It is the same value on frame
          * 1 and on frame 100,000, and the same at 1.01x and at 400x. */
-        x.globalAlpha = meta[i + 1];
+        x.globalAlpha = meta[m + 2];
         x.drawImage(img, px - rx, py - ry, rx * 2, ry * 2);
       }
     }
@@ -4517,12 +4728,23 @@
       cx = povCX(c, row); cy = povCY(row);
       var axis = AX[row * COLS + c] || 3;
       var jv = 1 + DOT_VAR * (heatHash(c * 5 + 1, row * 3 + 2) - 0.5) * 2;
+      /* THE SECOND VARIATION, AND THE ONE THAT WAS MISSING. `jv` moves the
+       * coal's SIZE and always did; what it could never move is how BRIGHT the
+       * coal is, because the ink under it was opaque — CV of peak luminance
+       * across the whole field measured 0.0000. `ja` is that, keyed on a
+       * DIFFERENT hash of the same cell so size and strength do not travel
+       * together, and it only ever subtracts (see DOT_BEAD_VA: the ceiling and
+       * the reference both want the base to be the top of the field, not its
+       * middle). A pure function of (c, row) — never the streak, the rung, the
+       * wager or the session. RG-C5. */
+      var jh = heatHash(c * DOT_VAR_KX + 3, row * DOT_VAR_KY + 5);
+      var ja = 1 - DOT_BEAD_VA * jh * jh;
       /* Tested against the COIN's own half-height, not the tile's: a coin is a
        * flat ellipse lying on the ground, and it is behind the stone only if
        * the stone reaches below its top edge. */
       var hid = behindStone(s.grid, c, row, COIN_R * sc * sq);
-      if (isOrb) { (hid ? dotsX : dots).push(cx, cy); (hid ? mDX : mD).push(axis, jv); }
-      else { (hid ? powX : pow).push(cx, cy); (hid ? mPX : mP).push(axis, jv); }
+      if (isOrb) { (hid ? dotsX : dots).push(cx, cy); (hid ? mDX : mD).push(axis, jv, ja); }
+      else { (hid ? powX : pow).push(cx, cy); (hid ? mPX : mP).push(axis, jv, ja); }
     }
     if (!dots.length && !dotsX.length && !pow.length && !powX.length) return;
     /* DOTS STOP COUNTING, and you can see it. From the lock frame the field
@@ -4563,11 +4785,19 @@
         xraySeat(ctx, dotsX, COIN_R * sc, sq);
         coinSprites(ctx, dotsX, img, cell, COIN_R * sc, COIN_XRAY_A);
       }
-    } else {
-      if (dots.length) emberPaint(ctx, dots, mD, COIN_R * sc, COIN_R * sc * sq, dead);
+    } else if (dead) {
+      /* ASH. Flat slate ink, `source-over`, the geometry the lock was tuned on. */
+      if (dots.length) emberPaint(ctx, dots, mD, COIN_R * sc, COIN_R * sc * sq, true);
       if (dotsX.length) {
         xraySeat(ctx, dotsX, COIN_R * sc, sq);
-        emberPaint(ctx, dotsX, mDX, COIN_R * sc, COIN_R * sc * sq, dead);
+        emberPaint(ctx, dotsX, mDX, COIN_R * sc, COIN_R * sc * sq, true);
+      }
+    } else {
+      /* A LIVE COAL. One bloom sprite, `lighter`, at this coal's own strength. */
+      if (dots.length) drawDotBeads(ctx, dots, mD, COIN_R * sc, COIN_R * sc * sq);
+      if (dotsX.length) {
+        xraySeat(ctx, dotsX, COIN_R * sc, sq);
+        drawDotBeads(ctx, dotsX, mDX, COIN_R * sc, COIN_R * sc * sq);
       }
     }
     /* The power orb breathes while a run is LIVE and is a still life the instant
@@ -4581,9 +4811,12 @@
       if (img) {
         if (pow.length) coinSprites(ctx, pow, img, cell, rad, 1);
         if (powX.length) { xraySeat(ctx, powX, rad, sq); coinSprites(ctx, powX, img, cell, rad, COIN_XRAY_A); }
+      } else if (dead) {
+        if (pow.length) emberPaint(ctx, pow, mP, rad, rad * sq, true);
+        if (powX.length) { xraySeat(ctx, powX, rad, sq); emberPaint(ctx, powX, mPX, rad, rad * sq, true); }
       } else {
-        if (pow.length) emberPaint(ctx, pow, mP, rad, rad * sq, dead);
-        if (powX.length) { xraySeat(ctx, powX, rad, sq); emberPaint(ctx, powX, mPX, rad, rad * sq, dead); }
+        if (pow.length) drawDotBeads(ctx, pow, mP, rad, rad * sq);
+        if (powX.length) { xraySeat(ctx, powX, rad, sq); drawDotBeads(ctx, powX, mPX, rad, rad * sq); }
       }
     }
   }

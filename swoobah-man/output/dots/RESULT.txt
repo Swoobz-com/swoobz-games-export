@@ -1,0 +1,215 @@
+  THE DOT PASS — what was wrong, what changed, and what it measures
+  ============================================================================
+  BEFORE = git 84628d9 (js/game.js sha256 50bc8b9fe8744b7e)
+  AFTER  = working tree (js/game.js sha256 7814fa3dc8acb1c0)
+  Targets were written to PREREG.txt BEFORE any line of js/game.js changed.
+
+  WHAT TO LOOK AT, IN ORDER
+    DOTS-01-mid-BEFORE-vs-AFTER.png     the pair at 377 CSS px — the size a
+    DOTS-02-open-BEFORE-vs-AFTER.png    phone actually shows. Same camera,
+    DOTS-03-spawn-BEFORE-vs-AFTER.png   same size, every panel hashed.
+    DOTS-04-REFERENCE-vs-BEFORE-vs-AFTER.png   all three at 50 px/tile
+    DOTS-05-DETAIL-6X.png                      the coal itself
+    DOTSTAT-BEFORE.txt / DOTSTAT-AFTER.txt     the full statistic tables
+    RENDERS.txt                                every panel's sha256
+
+  ── THE DIAGNOSIS ─────────────────────────────────────────────────────────
+
+  THE BEADS WERE PURE WHITE AND NOTHING COULD SEE IT. 1142 pixels of a
+  700x700 ROI were exactly #FFFFFF, every one of them a dot centre, and the
+  brightest pixel on the board was #ffffff at Ylin 1.0000 — over the
+  reference's own ceiling of 0.7769, and against a stated law that says never
+  #FFFFFF. Two opaque ellipses (#ffa03c body, #ffdda4 core) under `lighter`
+  sum to (255,255,224) before the halo is added.
+
+  IT SURVIVED BECAUSE THE COLOUR LAW IS READ OFF THE DOTS-OFF FRAME.
+  output/recess/measure.mjs line ~275: `const img = noDot`. The one render in
+  the file that cannot contain a dot is the frame the dot's colour was judged
+  from. Dots off, the same ROI has 0 white pixels and a ceiling of 0.7656 —
+  which is the number the checkpoint reports and it is true and it is not
+  about the dots. Same defect class as the stillness check that counts blits.
+  output/dots/measure.mjs now runs the colour law on BOTH frames.
+
+  EVERY DOT WAS IDENTICALLY WHITE. CV of peak luminance across the field was
+  0.0000 — not low, ZERO — because the per-dot variation scaled the ellipse
+  RADII and the fill under them was opaque, so a smaller coal clipped to
+  exactly the same white as a larger one. The reference reads 0.582.
+
+  THE EDGE WAS A CLIFF. D50/D10 0.826 against the reference's 0.520. 0.52 is
+  a Gaussian to two decimals; 0.83 is a top hat. Measured at radius, the old
+  dot was still at 64% of peak 5 px out and at 3.7% by 7 px.
+
+  THE STRETCH WAS REAL AND INVISIBLE. The whole visible extent of the dot
+  (D10 radius 6.8 px) sat INSIDE the annulus _qa-recess measures the stretch
+  over (1.35-4.2 coin radii = 12.2-38 px). The ribbon lived below the tenth-
+  amplitude line while the eye read a round bullseye above it.
+
+  THE TOTAL WAS ROUGHLY RIGHT. Ink share 0.146 against the reference's 0.130.
+  This was never a pass about removing light — it is about redistributing it.
+
+  ── THE REFERENCE'S DOT, SAMPLED AT RADIUS (refcolour.mjs, n=189) ─────────
+
+    band px    hex        Ylin     sat    hue    Y/peak
+    0-1.5      #e88451   0.3461   0.651     20    0.908
+    1.5-3      #c35f45   0.1967   0.646     12    0.516
+    3-4.5      #83322a   0.0763   0.679      5    0.200
+    4.5-6      #542528   0.0338   0.560    356    0.089
+
+  The reference's coal is a SATURATED ORANGE that never loses its colour, and
+  it COOLS TOWARD RED outward. The "warm cream core" the old code was written
+  to was taken from the single hottest PIXEL in the picture, not from its dots.
+  Our white core measured saturation 0.000, so the project's own warm mask did
+  not classify the dots as fire at all — they fell into the STONE population
+  and dragged its 99.9th percentile to 1.0000.
+
+  ── THE MEASUREMENTS, ONE FUNCTION OVER BOTH IMAGES, 50 PX/TILE ───────────
+
+    statistic                       REFERENCE     BEFORE      AFTER   target
+    peak Ylin at the dot centre        0.3813     1.0000     0.3838   T1 .30-.45  MET
+    D50 / D10 (core-to-halo)            0.520      0.826      0.434   T2 .48-.62  MISSED
+    CV of peak Ylin                     0.582      0.000      0.446   T3 >= .20   MET
+    CV of bead area                     1.044      0.188      0.481   T4 >= .35   MET
+    ink share, dots / ROI ink          0.1298     0.1458     0.0432   T5 .10-.14  MISSED
+    pure #FFFFFF pixels                     0       1142          0   T6 = 0      MET
+    brightest pixel, dots ON        #ffe542    #ffffff    #ffe33f   <= 0.7769   MET
+      its Ylin                         0.7769     1.0000     0.7656
+
+    D50 diameter px                      5.71      11.22       6.45
+    bead diameter px                     7.31      11.78      10.67
+    dots per tile                       2.622      1.010      1.017
+    per-dot ink                          18.2       90.5       24.1
+    core colour at 0-1.5px            #e88451    #ffffff    #e09566
+      its saturation / hue           .651 / 20   .000 / 0  .545 / 23
+    Y/peak at 1.5-3px                   0.516      0.974      0.589
+    Y/peak at 3-4.5px                   0.200      0.695      0.367
+
+  THE BRIGHTEST THING ON THE BOARD IS NOW THE LAVA. With the dots ON it is
+  #ffe33f at Ylin 0.7656 — the pool's own ceiling. Before, it was a dot.
+
+  THE TWO MISSED TARGETS ARE THE SAME FACT, AND IT IS A FIXED ONE.
+  The reference runs 2.622 dots per tile; we run 1.017, because 509 dots are
+  509 rungs of the exact-96.000000% ladder and the count cannot move by a byte.
+
+    T2  We substitute halo REACH for dot COUNT — the ribbon between our beads
+        has to be carried by one dot's skirt where the reference has 1.6 more
+        dots in the same span. That widens D10 and lowers D50/D10. The bead
+        CORE now matches the reference almost exactly (D50 6.45 vs 5.71 px,
+        peak 0.3838 vs 0.3813); the deviation is entirely in the faint skirt.
+        Cutting the halo to hit 0.52 would put the elongation check (which is
+        measured on the halo) at risk for a number that describes a deliberate
+        substitution.
+
+    T5  The band was written off a statistic I later found to be biased. The
+        detector integrates each image's dots over its own footprint, and at
+        2.6 dots/tile the reference's union covers 22.9% of the ROI against
+        our 12.7% — so it sweeps up a great deal of causeway that is not dot.
+        Recorded here rather than quietly retargeted. The unbiased version of
+        the same question is in causeway.mjs and it is MET, below.
+
+  ── THE DOMINANCE NUMBER THAT NEEDS NO ATTRIBUTION (causeway.mjs) ─────────
+  Every non-warm pixel in the ROI, as a distribution. No detector, no aperture,
+  no pixel assigned to anything.
+
+    ROI                    stone%     med       p99   p99.9     >4x    >8x   >16x
+    REFERENCE                76.0  0.0207   0.0845  0.0896   4.39%  0.01%  0.01%
+    BEFORE                   71.1  0.0158   0.0872  1.0000   4.02%  0.50%  0.50%
+    AFTER                    70.8  0.0155   0.0852  0.0899   5.17%  0.00%  0.00%
+
+  The share of causeway carrying blinding pixels went 0.50% -> 0.00% against
+  the reference's 0.01%, and the 99.9th percentile went 1.0000 -> 0.0899
+  against the reference's 0.0896. That is the pegboard signature erased at the
+  frame level, measured without deciding what a dot is.
+
+  ── THE TUNING LOG ────────────────────────────────────────────────────────
+    tag      peak    D50/D10  CVpeak  CVarea  ink/dot  D50px  #FFF   hottest
+    BEFORE  1.0000     0.826   0.000   0.188     90.5  11.22  1142  #ffffff
+    TRY1    0.2069     0.467   0.397   0.691     14.9   7.15     0  #d0a38b   bead sprite, first cut — far too dim
+    TRY2    0.3432     0.458   0.343   0.318     31.0   7.54     0  #ffca90   ink re-authored off the reference
+    TRY3    0.2870     0.478   0.408   0.401     29.8   8.42     0  #ffc07f   sharper skirt, more variance
+    TRY4    0.3895     0.487   0.430   0.435     33.6   8.36     0  #ffc886   squared variation — best on paper
+    TRY5    0.4254     0.436   0.443   0.468     26.3   6.48     0  #ffd38f   crisp kernel restored — best on screen
+    TRY6    0.3838     0.434   0.446   0.481     24.1   6.45     0  #ffc989   halo pulled back, peak on reference
+    AFTER   0.3838     0.434   0.446   0.481     24.1   6.45     0  #ffc989
+    REFERENCE 0.3813   0.520   0.582   1.044     18.2   5.71     0  #ffdb8d
+
+  TRY4 was closest on the statistics and TRY5 was clearly better on the board,
+  which is a disagreement worth naming rather than resolving by preference:
+  TRY5's D50/D10 fell because its HALO widened D10, not because its core was
+  softer. TRY6 keeps TRY5's crisp kernel and pulls the halo back, and lands
+  the peak on the reference's to three decimal places.
+
+  ── THE GATES, ALL RE-RUN, NOTHING RETARGETED ─────────────────────────────
+
+  _qa-recess.mjs           ALL GREEN, EVERY CONTROL RED. THE FILE IS UNTOUCHED
+                           — no expected value and no threshold moved.
+    509 dots, 0 off-route, 0 without an axis, 453/453 painted (control 452)
+    ROUTE-vs-LAVA   14 of 1100, and the SAME 14 worst cells as at 84628d9
+    elongation      2.626x / 3.693x  (bound > 1.35; was 2.747 / 4.053)
+      control       1.735x / 2.127x  (bound < 0.80x of the above) RED
+    PROTECT #6      24 renders at 24 frame counters -> 1 distinct frame
+      control       24 distinct while live
+    zero studs 0 (control 509) · lava area 21.73% · lip FAR 3.24 NEAR 0.96
+
+  the pre-registered instrument (metric.mjs IMPORTED, bars untouched)
+    gap 1 median  1.195  >= 1.100   PASS   (84628d9 read 1.197)
+    gap 1 flat    24.9%  <= 82.1%   PASS   (84628d9 read 26.9%)
+    gap 3 S_Y    2.0424  >= 1.4431  PASS   (84628d9 read 1.9707)
+    gap 3 S_W    1.3461  >= 1.2535  PASS   (84628d9 read 1.3390)
+    colour laws, DOTS OFF   brightest #ffe33f 0.7656 · white 0 · cyan 0  PASS
+    colour laws, DOTS ON    brightest #ffe33f 0.7656 · white 0 · cyan 0  PASS
+                            (this second line did not exist before; it is the
+                             line that would have caught the white)
+
+  _qa-pacaudit.mjs         ALL GREEN — 509 dots, zero dead ends, one connected
+                           piece, symmetric, no 2x2 court, deterministic
+  _qa-rgc5.mjs             PASS — the death is byte-identical at rung 1 and
+                           rung 400, settled and dying both move 0 px
+
+  MONEY FILES, content-aware git hash-object against the 84628d9 blobs
+    js/round.js      ef1de09a7e44 == ef1de09a7e44   IDENTICAL
+    js/math.js       fdf2366ee7a8 == fdf2366ee7a8   IDENTICAL
+    js/tables.js     adf5f71c5827 == adf5f71c5827   IDENTICAL
+    js/entities.js   093c2fdae4cc == 093c2fdae4cc   IDENTICAL
+    js/game.js       8f47ac2e2f33 vs 65b17ec5f495   the only file this touched
+
+  ── WHAT CHANGED IN js/game.js ────────────────────────────────────────────
+  Presentation only, and only the LIVE coal.
+
+    dotBead() + drawDotBeads()   NEW. One gradient sprite, blitted, `lighter`,
+                                 at a per-dot alpha. Replaces two stacked
+                                 opaque ellipses on the live path.
+    emberPaint()                 now the DEAD path only. Same geometry, same
+                                 ink, same DOT_BODY_R / DOT_CORE_R / DOT_VAR —
+                                 so the dead coin's 2.73:1 and its 78/506 under
+                                 the 3:1 line are untouched BY CONSTRUCTION.
+    DOT_TIP_C / CORE_C / BODY_C / EDGE_C   the coal's ink, sampled off the
+                                 reference at radius instead of remembered.
+    DOT_BEAD_R 1.80 · DOT_BEAD_A 0.88 · DOT_BEAD_AN 0.62 · DOT_BEAD_VA 0.72
+    DOT_HALO_R 2.35 -> 3.10 · DOT_HALO_A 0.21 -> 0.065  (wider reach, half the
+                                 ink — the direction ROUTE-vs-LAVA needs)
+    the per-dot meta list         2 values -> 3: axis, SIZE, BRIGHTNESS. The
+                                 brightness one is what never existed.
+
+  RG-C5. Both per-dot values are pure functions of the cell's own (c, row)
+  through heatHash, on two different keys, and of nothing else — never the
+  streak, the rung, the wager, the session or the frame. The brightness draw
+  is squared and one-sided so DOT_BEAD_A is the CEILING of the field. Proved
+  on pixels by _qa-rgc5 and by PROTECT #6 in _qa-recess.
+
+  ── THE HONEST READ ───────────────────────────────────────────────────────
+  THE PEG IS GONE. THE LATTICE IS NOT, AND IT CANNOT BE.
+  What made it read as hardware — identical, hard-edged, blown-out white discs
+  punched into the stone, brighter than the lava — is fixed and measured. The
+  dots are now embers: the lava's own hue, a soft edge, visibly varied, and no
+  longer the loudest object in the frame.
+  What remains is that 509 dots at one per tile ARE a regular lattice, and the
+  reference gets its continuous delicate trail from 2.6 dots per tile. No glow
+  shape closes that gap. The only lever that would is more dots — which is the
+  money, and not mine to move. If Tim wants the reference's density, the way
+  to get it inside the constraint is decorative non-collecting embers BETWEEN
+  the money dots: that is a DESIGN decision (it changes what a dot means to
+  the player) and it needs his call and a comprehension check, not a quiet
+  edit.
+  One residual at 6x: the reference's beads have a slightly defined, almost
+  sealed edge where ours are pure glow. Closing that means giving the coal a
+  thin dark seat, which is a change to the baked floor, not to the dot.
