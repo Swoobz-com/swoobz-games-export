@@ -87,3 +87,194 @@ GATES THIS JOB MUST CLEAR BEFORE IT IS DONE
   cast separation  the five hunters still separable on luminance
   validate.mjs     61 PASS / 4 FAIL, its known state — no new failure
   _qa-pacaudit     ALL GREEN
+
+================================================================================
+AMENDMENT 1 — written 2026-08-18 by the ORCHESTRATOR, BEFORE the lower-body
+gradient existed in the source and BEFORE any amplitude was probed.
+Nothing above this line is deleted; a prereg that edits its own history is not
+a prereg. Everything above stands as written and is superseded only where this
+amendment says so explicitly.
+================================================================================
+
+WHY THIS AMENDMENT EXISTS
+  Tim's instruction of 18 Aug: "The bar is the statistic that found the defect:
+  shell down/up to the reference's 0.945, tolerance stated before tuning, and
+  solve the amplitude from two probes like the LAVA_EDGE_LO fix — two
+  measurements, not iteration toward whatever passes." And: "retire those three
+  as vacuous and say so in the prereg file rather than leaving them to green
+  vacuously forever."
+
+  This file is amended by the orchestrator and NOT by the agent that will tune
+  against it. Author and tuner are separated on purpose: house law 8 was
+  produced by a prereg whose own controls passed, and the cheapest structural
+  defence against that is that the party who sets the bar cannot move it.
+
+--------------------------------------------------------------------------------
+A. THE THREE VACUOUS BARS ARE RETIRED
+--------------------------------------------------------------------------------
+  RETIRED: B2 DENSITY  ·  B3 SLAB MIX  ·  B4 IRREGULARITY.
+
+  Evaluated in output/stones/STONES.txt against the board Tim rejected on a
+  close-up, they read:
+      B2  7.55 vs 7.43 stones/tile   =  1.7% off   GREEN  (bar 20%)
+      B3  29.4% vs 33.2% top-decile  = 11%   off   GREEN  (bar 20%)
+      B4  1.94 vs 2.11               =  0.92x      GREEN  (bar >= 0.80x)
+
+  All three are GREEN on the rejected board. C1 of this file requires B1 AND B2
+  AND B3 all RED there, so C1 does not fail as written, and a bar that cannot
+  distinguish the rejected board from an accepted one measures nothing that was
+  rejected. They are retired as VACUOUS rather than kept and quietly passed:
+  a permanently-green check teaches the reader to skim past green, which is
+  house law 3 in its other direction.
+
+  They are retired, NOT inverted or re-tuned. No number in them is moved. If a
+  future round wants a density or slab-mix bar it must derive one that reads RED
+  on the rejected board first, and prove that before adopting it.
+
+  B1 IS NOT RETIRED — IT IS RESTATED, once, in its anchor-free form, because its
+  "in CELLS" framing is not well-posed (the reference's px-per-tile is not
+  recoverable from the picture; the two framings point in OPPOSITE directions).
+      B1'  OURS diameter / local band width within 15% of REF's 0.257
+      today 0.218 = 15.2% off -> RED, which is what C1 needs.
+  This is the restatement STONES.txt already derived; it is adopted verbatim and
+  not re-derived here.
+
+  B5/B6 stand, with the amendment STONES.txt already named: the ordering
+  lit > flank > contact is already true on the rejected board, so B5's ordering
+  clause alone cannot gate anything. The load-bearing part of B5 is now B7 below.
+
+--------------------------------------------------------------------------------
+B. THE BAR FOR THE LOWER-BODY GRADIENT — stated before any probe
+--------------------------------------------------------------------------------
+  Let SHELL(A) be `baseMed` as computed today by output/stones/stones.mjs
+  `amplitude()` — the p50 over band stones of
+      (mean Y of the 40% lowest-t shell pixels) / (mean Y of the 40% highest-t)
+  with t = p · L, L = (0.257, -0.967) FROZEN, shell = the region's 2-px erosion
+  ring. Same function, same L, same band, same segmentation, both subjects.
+  Published values, not re-derived: REFERENCE 0.945 · OURS 1.018 · flat 0.990.
+
+  B7  BASE SHADOW      |SHELL(A*) - 0.945|  <=  0.20 x (1.018 - 0.945)  =  0.0146
+                       i.e. SHELL(A*) in [0.9304, 0.9596]
+
+      TWO-SIDED ON PURPOSE. Overshoot is a defect, not extra credit: a shell
+      well under 0.930 is a black skirt painted round every stone, which is the
+      same "drawn outline" failure as 1.018 with the sign flipped.
+
+      The tolerance is 20% of the gap being closed. It is a formula over two
+      numbers that were both published before this amendment was written; it is
+      not a number chosen to be reachable, and it may not be widened afterwards
+      for any reason including a near miss.
+
+  C-G1 MUST-FAIL CONTROL, and this one is real — it fails on the shipped board:
+      With the gradient amplitude set to 0, SHELL(0) must
+        (i)  be OUTSIDE B7's band  [0.9304, 0.9596]   — the treatment-off build
+             must FAIL the bar, or the bar is not measuring the treatment; and
+        (ii) satisfy |SHELL(0) - 1.018| <= 0.0146     — the switch must return
+             the board to its own published pre-change value, which is what
+             proves the probe sees this subject and that nothing else moved.
+      Served by string substitution or an in-page hook in the SAME browser
+      process off the SAME field, one variable — the pattern `VIEW.RECESS.flat`
+      already uses. NOT a separate render, NOT a separate page load.
+      (House law 2: two loads of the same code differed by 217,789 px.)
+
+  C-G2 THE PROBE MUST BE SHOWN TO SEE THE MECHANISM BEFORE IT IS USED TO SOLVE.
+      One deliberately ABSURD amplitude is run FIRST and SHELL is reported for
+      it. If SHELL does not move well outside the band in the intended direction
+      at an absurd amplitude, the mechanism does not drive this statistic and
+      the solve is abandoned and reported — not retried at other amplitudes.
+      House law 1: a number that does not move is a change that never ran, and
+      the cheapest test is to make it absurd and look.
+
+--------------------------------------------------------------------------------
+C. HOW THE AMPLITUDE IS SOLVED — two measurements, not iteration
+--------------------------------------------------------------------------------
+  SHELL(0) is already known and is re-measured as C-G1. Two further probes at
+  A = a1 and A = a2, both non-zero, chosen BEFORE their results are read (from
+  the absurd probe's slope) and recorded in the deliverable. Fit the straight
+  line through the three measured points and solve SHELL(A*) = 0.945 for A*.
+  Then ONE confirming run at A*.
+
+  IF THE CONFIRMING RUN MISSES B7's BAND, THAT IS A NON-LINEARITY FINDING AND IT
+  IS REPORTED AS ONE. Exactly one further solve is then permitted, using the
+  four real points and a stated non-linear form. Beyond that the job stops and
+  reports. At no point is A nudged toward whatever passes: every A that is ever
+  rendered is either a probe chosen in advance or the solution of a stated fit.
+
+--------------------------------------------------------------------------------
+D. THE THREE GUARDS — reported always, and each has a NAMED REMEDY
+--------------------------------------------------------------------------------
+  These are not pass/fail on the deliverable. They are quantities that MUST
+  appear in the final report before/after, because the gradient can move each of
+  them and a bar landed by wrecking two neighbouring statistics in silence is
+  the defect this repo keeps rediscovering.
+
+  G1  FIXED lit/shadow, frozen axis, eroded core.  REF 1.046 · OURS 1.116.
+      Ours is ALREADY too strong. The frozen axis L is within 16 degrees of
+      vertical, so a DOWN-axis body gradient is very nearly collinear with it
+      and can be expected to inflate G1 further.
+      TRIP-WIRE: |G1_after - 1.046| > 0.070  (i.e. worse than today's 1.116).
+      NAMED REMEDY IF IT TRIPS: lower COB_BEV and re-solve A*. Clamp the art,
+      never the check. Report both the tripped value and the post-remedy value.
+
+  G2  CONTACT stone / grout-shell.  REF 1.177 · OURS 1.406.
+      Ours is already the darker shell. Darkening the shell's lower arc moves
+      this further from the reference; darkening the core's lower body moves it
+      back. Which wins is NOT predictable and is therefore measured, not argued.
+      TRIP-WIRE: |G2_after - 1.177| > 0.229  (i.e. worse than today's 1.406).
+      NAMED REMEDY IF IT TRIPS: lower COB_GROUT_D and re-solve A*.
+
+  G3  SEGMENTATION STABILITY. The segmenter is a watershed on luminance, so a
+      luminance change can change what a stone IS. Report OURS p50 equivalent
+      diameter in cells before and after. If it moves by more than 10%, EVERY
+      size number quoted from STONES.txt is stale on the new board and must be
+      re-read there rather than quoted. Today: p50 0.283 cells.
+
+--------------------------------------------------------------------------------
+E. THE ARBITRATION MEASUREMENT — run FIRST, it decides what the report says
+--------------------------------------------------------------------------------
+  The brief's mechanism claim is "the reference's dark base is a broad AO
+  gradient across each stone's lower body". The repo's own published numbers
+  can be read the other way, and one measurement settles it. It costs one probe
+  and it runs BEFORE the shader is touched.
+
+  Both statistics already exist and are already printed. Expressed as DOWN/UP so
+  they are on one scale, taken at face value from STONES.txt:
+
+        subject      core down/up (1/G1)     shell down/up (B7)     shell - core
+        reference          0.956                   0.945               -0.011
+        ours               0.896                   1.018               +0.122
+
+  READ THAT WAY, OUR BODY GRADIENT IS ALREADY 2.4x THE REFERENCE'S AND THE ENTIRE
+  DEFICIT IS IN THE RING: the reference's shell merely CONTINUES its body
+  gradient a little further, while ours REVERSES it. If that survives
+  measurement, a broader body gradient moves the core statistic AWAY from the
+  reference and reaches B7 only through the outermost 2 px of the region — i.e.
+  it would land the number by an accident of where the ring is, which is the
+  "drawn outline" failure wearing the other sign.
+
+  IT IS A HYPOTHESIS, NOT A FINDING, FOR ONE STATED REASON: the core ratio comes
+  from splitRatio with frac = 0.35 and the shell ratio from a hand-rolled split
+  with frac = 0.40, so the two are near-comparable but not identical, and house
+  law 3 says derive expected values with the SAME function that produces
+  measured ones.
+
+  E1  MEASURE core down/up and shell down/up on BOTH subjects with ONE frac and
+      ONE function, on the UNCHANGED board, and print the four numbers and the
+      shell-minus-core difference for each subject. No shader change precedes it.
+
+  E1 DOES NOT GATE THE BUILD AND DOES NOT STOP IT. The gradient is built either
+  way — that call is Tim's and he has made it twice. E1 exists so that the
+  result is reported with the mechanism's standing known, instead of discovered
+  after the amplitude has been tuned.
+
+--------------------------------------------------------------------------------
+F. WHAT THIS AMENDMENT DOES NOT CHANGE
+--------------------------------------------------------------------------------
+  The "WHAT THIS JOB MAY NOT DO" and "GATES THIS JOB MUST CLEAR" sections above
+  stand unaltered, including: no camera constant moves, no engine/math file is
+  touched, no threshold in any existing gate is moved, and if the change tips a
+  gate THE ART IS CLAMPED, NOT THE CHECK.
+
+  The COB_S size nudge is NOT part of this bar and may not be moved while B7 is
+  being solved. It is a separate change with its own before/after, landed after
+  and alone, per Tim's instruction of 18 Aug.
