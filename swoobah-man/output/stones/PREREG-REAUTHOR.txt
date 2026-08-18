@@ -278,3 +278,97 @@ F. WHAT THIS AMENDMENT DOES NOT CHANGE
   The COB_S size nudge is NOT part of this bar and may not be moved while B7 is
   being solved. It is a separate change with its own before/after, landed after
   and alone, per Tim's instruction of 18 Aug.
+
+================================================================================
+AMENDMENT 2 — ERRATUM, written 2026-08-18 by the ORCHESTRATOR after the maker
+reported that AMENDMENT 1's stated axis is inconsistent with its own stated
+published values. The maker is correct. The error is mine and it is corrected
+here rather than quietly.
+================================================================================
+
+--------------------------------------------------------------------------------
+E2-1. THE AXIS NUMERAL IN AMENDMENT 1 SECTION B IS WRONG
+--------------------------------------------------------------------------------
+  AMENDMENT 1 section B says "with t = p · L, L = (0.257, -0.967) FROZEN".
+  THAT NUMERAL IS WRONG. It is struck.
+
+  What stones.mjs actually does, at lines 754-755, verified in the source:
+
+      const refAmpProbe = amplitude(refAll.regs, refM.Y, RW, [0, -1]);
+      const L = refAmpProbe.lightDir || [0, -1];
+
+  L is DERIVED — the resultant of the per-stone luminance-gradient directions
+  over ALL counted reference regions — and it is then passed to all three
+  amplitude() calls (refAmp, oursAmp, flatAmp) at lines 830-832. STONES.txt S7
+  prints it and says so in words: "mean direction L = (0.485, -0.874) ... L is
+  FROZEN here and used for every subject."
+
+  (0.257, -0.967) is a DIFFERENT quantity printed a few lines below it: the
+  per-stone gradient agreement mean direction of the REFERENCE BAND subset
+  (R 0.253). It is a reported statistic, not the split axis. I took it from an
+  adjacent printed line instead of from the call graph. That is the repo's own
+  house law 6 — a number that sits next to another number is not the same
+  number — committed by the person quoting the house laws.
+
+  THE ERROR IS PROVED BY THE REFERENCE ITSELF, not by argument:
+      reference SHELL under L = (0.485, -0.874)   0.9447   = the published 0.945
+      reference SHELL under L = (0.257, -0.967)   0.9253   = not any published value
+      reference G1    under L = (0.485, -0.874)   1.0456   = the published 1.046
+  Only one axis reproduces the numbers the bar is written against. An axis under
+  which the reference does not read its own published value cannot be the axis
+  that produced it.
+
+--------------------------------------------------------------------------------
+E2-2. WHAT THIS ERRATUM DOES NOT DO — IT DOES NOT MOVE A BAR
+--------------------------------------------------------------------------------
+  UNCHANGED, all three: the target 0.945 · the published baseline 1.018 · the
+  tolerance 0.20 x (1.018 - 0.945) = 0.0146, hence the band [0.9304, 0.9596].
+
+  B7's OPERATIVE clause was always the function, and it is quoted verbatim from
+  AMENDMENT 1 section B: "Let SHELL(A) be `baseMed` as computed today by
+  output/stones/stones.mjs `amplitude()`". The numeral was a descriptive gloss
+  on that function and it described it wrongly. The function is unchanged, the
+  bar it produces is unchanged, and the maker measured against the function.
+
+  This erratum RESTORES the axis that generated the bar's own numbers. It does
+  not widen, soften or retarget anything, and it may not be read as licence to.
+  A verifier who freezes L at the struck numeral will read SHELL(A*) = 0.9701
+  and record a FAIL against an axis under which the REFERENCE fails too.
+
+--------------------------------------------------------------------------------
+E2-3. SECTION D's "TODAY'S" BASELINES ARE STALE — recorded, NOT moved
+--------------------------------------------------------------------------------
+  AMENDMENT 1 section D cites G1 1.116 and G2 1.406 as "today's" values, taken
+  from STONES.txt's OURS column. Commit da1d160's own message tabulates
+  COB_CONTACT 0.00 -> shell 1.018 and COB_CONTACT 0.22 -> shell 1.010, i.e. that
+  column was measured on a COB_CONTACT = 0 build while the shipped source has
+  0.22. Measured on the shipped board the maker reads G1 1.108-1.120 and G2
+  1.497-1.598.
+
+  CONSEQUENCE, stated so the verdict is read correctly and not re-litigated:
+  G2's trip-wire (|x - 1.177| > 0.229) was ALREADY VIOLATED by the board this
+  job started from, at 0.42 before the change. It is therefore not evidence
+  against the gradient, and the gradient's contribution to it must be read as a
+  delta from the true starting value, not from 1.406.
+
+  THE TRIP-WIRES ARE NOT MOVED. A guard whose baseline was stale is reported
+  with its baseline corrected, not re-cut to a value that flatters the result.
+
+  AND THE SAME CAVEAT IS APPLIED TO B7's OWN BASELINE, because it would be
+  self-serving to apply it only where it helps: if the shipped pre-change SHELL
+  is 1.010 rather than the published 1.018, the tolerance formula gives
+  0.20 x (1.010 - 0.945) = 0.0130 and the band tightens to [0.9320, 0.9580].
+  The delivered 0.9565 is |0.0115| from target and PASSES under the tightened
+  band as well. B7's verdict is therefore robust to the correction. If a future
+  measurement puts the pre-change baseline lower still, this arithmetic is
+  redone before the verdict is quoted, not after.
+
+--------------------------------------------------------------------------------
+E2-4. THE STANDING INSTRUCTION THIS PRODUCES
+--------------------------------------------------------------------------------
+  Every constant quoted into a bar in this repo must be quoted FROM THE CALL
+  GRAPH THAT USES IT, with the file and line recorded, and never from a printed
+  report line that happens to sit near it. Where a bar names both a function and
+  a numeral and they disagree, THE FUNCTION WINS and the numeral is struck by
+  erratum — because the function is what produced the reference value the bar is
+  written against.
