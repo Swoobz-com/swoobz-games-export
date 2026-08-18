@@ -19,6 +19,18 @@
  * variable — VIEW.RECESS.flat(true) zeroes the per-stone bevel and the spill —
  * so the instrument is shown to still read flat when flat is what it sees.
  *
+ * THE LIP PROFILE IS IMPORTED AND NOT TRANSCRIBED, and that is a repair. This
+ * file used to carry its OWN copy of `lipProfile` — sixty lines duplicating
+ * ./lip.mjs, whose header says in its first sentence that it exists as ONE
+ * function "so the measurement harness and the acceptance gate cannot drift
+ * apart". They had already drifted: the copy here scanned from a T+1 margin
+ * where lip.mjs scans from T+2, and it indexed without the `p < 0 || p >= N`
+ * bounds guards, so the two were qualifying different sets of crossings and
+ * reporting them under the same name. Collapsed 18 Aug, in the same pass that
+ * gave the FAR/NEAR arms their own vertical ruler — because a duplicated
+ * function is exactly the thing that would have got the new ruler in one file
+ * and not the other.
+ *
  *   node measure.mjs [port]
  */
 import puppeteer from 'puppeteer-core';
@@ -30,6 +42,7 @@ import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { measureAll, cc, edt } from '../tilemock2/metric.mjs';
 import { lumB, hsv, s2l, isLavaPx, median, quant, savePixels, openPage, nnUp, crop } from '../tilemock2/lib2.mjs';
+import { lipProfile, T as LIP_T, VPC_SRC } from './lip.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -99,6 +112,10 @@ await page.waitForFunction(() => {
   const g = window.SwoobahGame;
   return !!(g && g.COIN && g.COIN.ready() && window.SwoobahCast);
 }, { timeout: 30000 });
+/* the VERTICAL px-per-cell field, from ./lip.mjs — the FAR and NEAR arms of the
+ * lip profile walk DOWN the board and `per` below is an ACROSS measurement, so
+ * they need their own ruler. See the two-rulers section in lip.mjs. */
+await page.evaluate(VPC_SRC);
 
 const ROI_PX = 700;                       // 14 x 14 cells at 50 px per tile
 const shots = await page.evaluate(async (ROI_PX, PXT) => {
@@ -136,7 +153,12 @@ const shots = await page.evaluate(async (ROI_PX, PXT) => {
     let bin = '';
     const CH = 32768;
     for (let i = 0; i < d.data.length; i += CH) bin += String.fromCharCode.apply(null, d.data.subarray(i, i + CH));
-    return { b64: btoa(bin), full: cv.toDataURL('image/png'), devW, devH: cv.height, cx, cy, per };
+    /* the ROI's DOWN-the-board cell size, scanline by scanline, against the same
+     * mid-board anchor `per` is taken at — constant at POV_KY = 1, not constant
+     * the moment it moves */
+    const g = window.__VPC ? window.__VPC(V, cv.width / V.W, cy, ROI_PX) : null;
+    return { b64: btoa(bin), full: cv.toDataURL('image/png'), devW, devH: cv.height, cx, cy, per,
+             vpc: g && g.vpc, vref: g && g.ref };
   }
   const treat = shot(false, false);
   const noDot = shot(false, true);
@@ -225,71 +247,9 @@ function report(name, img, want) {
   return R;
 }
 
-/* ── the LIP PROFILE, the reference's own four crossings ──────────────────── */
-function lipProfile(img) {
-  const W = img.w, H = img.h, N = W * H;
-  const warm = new Uint8Array(N), Y = new Float64Array(N);
-  for (let i = 0; i < N; i++) {
-    const o = i * 4;
-    Y[i] = lumB(img.d[o], img.d[o + 1], img.d[o + 2]);
-    warm[i] = isLavaPx(img.d[o], img.d[o + 1], img.d[o + 2]) ? 1 : 0;
-  }
-  const { lab, sizes } = cc(warm, W, H);
-  const pool = new Uint8Array(N);
-  for (let i = 0; i < N; i++) if (warm[i] && sizes[lab[i]] > 400) pool[i] = 1;
-  const T = 14;
-  const dirs = {
-    /* FAR: stone ABOVE, lava below — walk UP out of the pool */
-    FAR: { sx: 0, sy: -1 }, NEAR: { sx: 0, sy: 1 }, LEFT: { sx: -1, sy: 0 }, RIGHT: { sx: 1, sy: 0 },
-  };
-  const out = {};
-  for (const [nm, D] of Object.entries(dirs)) {
-    const acc = new Float64Array(2 * T + 1), cnt = new Int32Array(2 * T + 1);
-    let n = 0;
-    for (let y = T + 1; y < H - T - 1; y++) {
-      for (let x = T + 1; x < W - T - 1; x++) {
-        const i = y * W + x;
-        if (!pool[i]) continue;
-        const back = i + D.sy * W + D.sx;                 // one step out of the pool
-        if (pool[back]) continue;
-        /* require T clean stone px going out, and T pool px going in */
-        let good = true;
-        for (let t = 1; t <= T; t++) {
-          const p = i + (D.sy * W + D.sx) * t;
-          if (pool[p] || warm[p]) { good = false; break; }
-        }
-        if (!good) continue;
-        for (let t = 0; t < T; t++) {
-          const p = i - (D.sy * W + D.sx) * t;
-          if (!pool[p]) { good = false; break; }
-        }
-        if (!good) continue;
-        /* baseline: the crossing's own stone at t = -14..-10 */
-        let b = 0;
-        for (let t = 10; t <= T; t++) b += Y[i + (D.sy * W + D.sx) * t];
-        b /= (T - 10 + 1);
-        if (b <= 0) continue;
-        n++;
-        /* THE REFERENCE'S OWN INDEXING, and it is off by one from the obvious
-         * one. In output/tilemock/REF-PROFILE.txt t = 0 is the LAST NON-LAVA
-         * pixel (#892712, Ylin 0.0685 — under the classifier's 0.09) and t = +1
-         * is the first lava pixel. `i` here is the first POOL pixel and `step`
-         * points out of the pool, so the reference's t maps to i + step*(1 - t).
-         * A first run of this file read t = 0 as the first POOL pixel and
-         * reported a FAR peak of 8.13 where the same board reads 4.60. */
-        for (let k = -T; k <= T; k++) {
-          const p = i + (D.sy * W + D.sx) * (1 - k);
-          if (p < 0 || p >= N) continue;
-          acc[k + T] += Y[p] / b; cnt[k + T]++;
-        }
-      }
-    }
-    const prof = [];
-    for (let k = 0; k <= 2 * T; k++) prof.push(cnt[k] ? acc[k] / cnt[k] : NaN);
-    out[nm] = { n, prof };
-  }
-  return { out, T };
-}
+/* ── the LIP PROFILE ──────────────────────────────────────────────────────────
+ * IT LIVES IN ./lip.mjs AND IT IS THE ONE THE ACCEPTANCE GATE RUNS. The copy
+ * that used to sit here is gone — see the header. */
 
 const treat = un(shots.treat), noDot = un(shots.noDot), ctl = un(shots.ctl);
 await (async () => {
@@ -308,8 +268,12 @@ report('FLAT CONTROL — bevel and spill switched off', ctl, false);
 
 /* ── the LIP ──────────────────────────────────────────────────────────────── */
 {
-  const LP = lipProfile(noDot), T = LP.T;
+  const T = LIP_T;
+  const LP = lipProfile(noDot, shots.noDot.vpc ? { vpc: shots.noDot.vpc, ref: shots.noDot.vref } : null);
   console.log('\n  ══ THE LIP — the reference\'s own crossing profile ══════════');
+  console.log(`   FAR/NEAR stepped in the VERTICAL px-per-cell at each crossing's own depth`
+    + ` (${LP.ruled ? `ruler ${LP.out.FAR.scMin.toFixed(4)}-${LP.out.FAR.scMax.toFixed(4)} of the mid-board anchor` : 'NO GEOMETRY — falling back to the horizontal ruler'})`
+    + `, LEFT/RIGHT in the horizontal one the render scale fixes`);
   console.log('   t      FAR     NEAR    LEFT    RIGHT      (t<0 stone, t=0 the last non-pool px, t>0 lava)');
   for (let k = -T; k <= T; k++) {
     const row = ['FAR', 'NEAR', 'LEFT', 'RIGHT'].map((d) => {
@@ -318,15 +282,14 @@ report('FLAT CONTROL — bevel and spill switched off', ctl, false);
     });
     console.log(`  ${String(k).padStart(3)}   ${row.join('   ')}`);
   }
-  const P = (d) => LP.out[d].prof;
-  const at = (d, t) => P(d)[t + T];
-  const plateau = (d) => { let s = 0, n = 0; for (let t = 4; t <= T; t++) { if (!isNaN(at(d, t))) { s += at(d, t); n++; } } return s / n; };
-  const nearMin = (() => { let m = Infinity; for (let t = -12; t <= -1; t++) { const v = at('NEAR', t); if (!isNaN(v) && v < m) m = v; } return m; })();
+  /* at / plateau / nearMin / contact come off LP as well — they were a second
+   * transcription of lip.mjs's own four lines and had the same drift risk */
+  const at = LP.at, nearMin = LP.nearMin();
   console.log(`\n   crossings  FAR ${LP.out.FAR.n} · NEAR ${LP.out.NEAR.n} · LEFT ${LP.out.LEFT.n} · RIGHT ${LP.out.RIGHT.n}`);
   console.log(`   FAR peak at t=0        ${at('FAR', 0).toFixed(2)}      [reference ${REF_GOT.lipFar}]`);
   console.log(`   NEAR minimum           ${nearMin.toFixed(2)}      [reference ${REF_GOT.lipNear}]`);
   for (const d of ['FAR', 'NEAR', 'LEFT', 'RIGHT']) {
-    console.log(`   ${d.padEnd(6)} contact t=+1 / plateau  ${(at(d, 1) / plateau(d)).toFixed(3)}   [reference ${REF_GOT.contact[0]}-${REF_GOT.contact[1]}]`);
+    console.log(`   ${d.padEnd(6)} contact t=+1 / plateau  ${LP.contact(d).toFixed(3)}   [reference ${REF_GOT.contact[0]}-${REF_GOT.contact[1]}]`);
   }
   const anyDark = (() => {
     let worst = Infinity, at0 = [];
