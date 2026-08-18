@@ -1,0 +1,565 @@
+STONE-SIZE AND STONE-SHADING DISTRIBUTION — the reference vs our shipped board
+==============================================================================
+instrument  output/stones/stones.mjs      segmentation SEG = {"sigma":1.2,"lmR":5,"k":1.02,"minSeed":8}
+constants   PXT 50  band 0.95..1.05xPXT  raw area [40,12000] px  reject lava at
+            median Y >= 0.09 or median r-chroma >= 0.85   slab = diam >= 0.75 cells   decile 0.1
+
+C1  SYNTHETIC GROUND TRUTH — can the segmenter measure a stone at all?
+    two Voronoi cobble fields built here at 50 px/tile, true equivalent
+    diameter 14 and 30 px by construction (one seed per D x D cell).
+    D_true 14 px -> n  962   measured diam p10 12.0  p50 14.0  p90 18.7   p50/true 1.00x
+             the compactness cut (0.55) discards 0 of 962 — these are TRUE
+             stones, so anything above ~0 here would mean the cut eats stones.
+    D_true 30 px -> n  350   measured diam p10 7.1  p50 26.4  p90 31.8   p50/true 0.88x
+             the compactness cut (0.55) discards 8 of 358 — these are TRUE
+             stones, so anything above ~0 here would mean the cut eats stones.
+    SEPARATION p50(30)/p50(14) = 1.88x against a truth of 2.14x
+    => the segmenter DOES track true stone size. It COMPRESSES the
+       range (it splits big stones), so every "ours is smaller" below is
+       CONSERVATIVE and every "ours is bigger" is not.
+
+C0  THE BAND-WIDTH INSTRUMENT, TESTED WHERE THE ANSWER IS KNOWN — our board
+    A dark band's width is 2 x the distance-transform ridge away from lava.
+    Our board states its own answer: VIEW.RECESS.M is the inset, IN CELLS,
+    at which lava starts inside a wall cell, so the stone band between two
+    pools across a one-cell corridor MUST be 1 + 2*M cells wide. This is a
+    PREDICTION made from the renderer's constant, not a fit.
+    ridge points 4743, band widths in CELLS (exact per-row scale):
+         0.2-   0.4 cells     15  
+         0.4-   0.5 cells     15  
+         0.5-   0.6 cells      2  
+         0.6-   0.7 cells      3  
+         0.7-   0.8 cells      2  
+         0.8-   1.0 cells      2  
+         1.1-   1.2 cells      1  
+         1.2-   1.3 cells      3  #
+         1.3-   1.4 cells     96  ##
+         1.4-   1.6 cells     69  ######################
+         1.6-   1.7 cells   1432  ####################################
+         1.7-   1.8 cells   1096  ############################################
+         1.8-   1.9 cells    609  ##############################
+         1.9-   2.0 cells    454  ######################
+         2.0-   2.2 cells    498  ###############
+         2.2-   2.3 cells    110  ##########
+         2.3-   2.4 cells     97  ####
+         2.4-   2.5 cells     68  ###
+         2.5-   2.6 cells     76  ##
+         2.6-   2.8 cells     32  ##
+         2.8-   2.9 cells     27  #
+         2.9-   3.0 cells      9  #
+         3.0-   3.1 cells     11  
+         3.1-   3.2 cells      1  
+         3.2-   3.4 cells      1  
+         3.5-   3.6 cells      3  
+    mode 1.759 cells   against the prediction 1 + 2*0.469 = 1.938 cells
+    -> error -9.3%
+    => the band-width instrument is CORRECT to within 12% on a known answer.
+
+    C0b THE SECOND RULER — the MAZE PERIOD. A maze alternates corridor and
+    wall, so the lava mask along a scanline is periodic; autocorrelation of
+    it, lag normalised by the exact per-row cell width, must show its first
+    peak at 2 CELLS wherever walls are one cell. Independent of the inset.
+        1.05 cells        ###
+        1.15 cells    ====
+        1.25 cells  ===========
+        1.35 cells  =================
+        1.45 cells  =======================
+        1.55 cells  =============================
+        1.65 cells  ==================================
+        1.75 cells  ======================================
+        1.85 cells  ====================================
+        1.95 cells  ===================================
+        2.05 cells  ==================================
+        2.15 cells  ================================
+        2.25 cells  =============================
+        2.35 cells  ==========================
+        2.45 cells  =======================
+        2.55 cells  ===================
+        2.65 cells  ==============
+        2.75 cells  ===========
+        2.85 cells  =======
+        2.95 cells    ====
+        3.05 cells      ==
+        3.15 cells      ==
+        3.25 cells        #
+        3.35 cells       =
+        3.45 cells        ###
+        3.55 cells        ####
+        3.65 cells        ########
+        3.75 cells        #########
+        3.85 cells        #############
+        3.95 cells        ##############
+        4.05 cells        ################   <== FIRST PEAK
+        4.15 cells        ##############
+        4.25 cells        #########
+        4.35 cells        #######
+        4.45 cells        #####
+        4.55 cells        ###
+        4.65 cells        #
+        4.75 cells        
+        4.85 cells     ===
+        4.95 cells   =====
+    first peak at 4.05 cells against the prediction of 2.00 -> error 102.5%
+    => C0b FAILS, and it fails in an instructive way. The autocorrelation
+    peak is sharp and real — our maze simply does not repeat every 2 cells,
+    it repeats every 4.1. So the instrument measures a period correctly and
+    the RULE "period / 2 = one tile" is FALSE on the one board where the
+    answer is known. It is therefore NOT used on the reference either.
+    The period is still reported for both subjects below, as information.
+
+    WHERE THAT LEAVES THE REFERENCE SCALE, stated plainly: the band-width
+    instrument is validated, but band -> tile needs the INSET, which the
+    reference does not tell us; the period instrument is validated, but
+    period -> tile needs the maze LAYOUT, which the reference does not tell
+    us either. THE REFERENCE'S PX-PER-TILE IS NOT RECOVERABLE FROM THE
+    PICTURE ALONE. Every earlier round asserted 50 and moved on. This one
+    routes the comparison around the anchor instead — see the RULER-FREE
+    statistic, which needs no tile at all.
+
+    NOTE, and it matters for the comparison: our stone band is ~1.94 CELLS
+    wide because the lava is inset inside the wall cell, and it is a band
+    whether it crosses a corridor or a wall. The reference has an inset
+    too — its pools are rounded rectangles set inside their blocks — but
+    we do not know its value. That is why "stones across a band" is
+    reported beside the band width itself rather than instead of it.
+
+    (A COMB FIT — sum(exp(2*pi*i*v/T)) over the band widths, on the premise
+     that they are integer multiples of one tile — was written first and
+     this same control KILLED it: the resultant rises monotonically with T
+     because at large T every phase collapses to zero, so its maximum is an
+     artefact. It reported 96 px on a board whose tile is 50. It is gone.)
+
+S1  SCALE — px per TILE on the reference
+  PRIOR WORK, verbatim: output/tilemock2/REF-BAR.txt line 1 and
+  refbar.mjs line 35 say "reference 1280x720  native, NOT resampled. Its
+  own scale is 50 px/tile."; output/tilemock/refscale.mjs says the round
+  before it had divided by "an ASSUMED cell size of 46px". Neither file
+  DERIVES the 50 — it is asserted — and both apply it as ONE number to a
+  perspective image whose near rows are ~1.34x the scale of its far rows,
+  so wherever it is right it is right in one place only.
+
+  MEASURED HERE: the same band-width instrument C0 just validated, over
+  646 ridge points, with depth divided out by the board quad's own
+  width so the histogram is in px AT MID-BOARD (y 361):
+        12.0-  18.0 px        3  #
+        18.0-  24.0 px        9  ##
+        24.0-  30.0 px        3  #####
+        30.0-  36.0 px       27  #####
+        36.0-  42.0 px       11  ##########
+        42.0-  48.0 px       47  ############
+        48.0-  54.0 px       42  #############################
+        54.0-  60.0 px      158  ############################################
+        60.0-  66.0 px      178  ##########################################
+        66.0-  72.0 px       27  ###########################
+        72.0-  78.0 px       24  #########
+        78.0-  84.0 px       24  #########
+        84.0-  90.0 px       27  #######
+        90.0-  96.0 px       10  #####
+        96.0- 102.0 px        7  ##
+       102.0- 108.0 px        2  #
+       108.0- 114.0 px        2  ###
+       114.0- 120.0 px       21  #####
+       120.0- 126.0 px       17  #####
+       126.0- 132.0 px        5  ###
+       156.0- 162.0 px        2  
+    mode 57.3 px    p25 55.2 px    median 60.7 px
+
+
+  AND THE SECOND RULER, the maze period, the same one C0b validated on our
+  board — autocorrelation of the pool mask, lag normalised to mid-board:
+          42 px           #####
+          50 px     =========
+          58 px     ================
+          66 px     ===============
+          74 px     ======
+          82 px           #
+          90 px           ######
+          98 px           #########
+         106 px           #######
+         114 px      =====
+         122 px     ===================
+         130 px     ===============================
+         138 px     ====================================
+         146 px     ===================================
+         154 px     ===========================
+         162 px     ================
+         170 px       ====
+         178 px           ##########
+         186 px           ######################
+         194 px           ########################
+         202 px           ################
+         210 px           ###
+         218 px     =============
+         226 px     ============================
+         234 px     =====================================
+         242 px     =====================================
+         250 px     =================================
+         258 px     ==========================
+    first repeat at 190.0 px at mid-board. On our board the same statistic
+    reads 4.05 cells, so IF the two mazes repeat on the same layout period
+    the reference's tile would be 46.9 px. That "IF" is not checkable
+    from either picture, which is exactly what C0b established.
+
+  WHAT THE ANCHOR IS, AND WHAT IT IS NOT
+    the three candidates, none of them derivable without an extra premise:
+      band width          57.3 px   (needs the reference's inset)
+      period / 2          95.0 px   (needs walls to be one tile — false on ours)
+      period / ours-period 46.9 px   (needs the two layouts to match)
+    ADOPTED: 50 px per tile AT MID-BOARD — the same number every earlier
+    round used, kept for continuity, and now correctly carried across depth
+    by the quad-width profile instead of applied flat. IT IS ASSERTED, NOT
+    DERIVED, and this file will not pretend otherwise. The three candidates
+    above span 47..95 px, so a reference size quoted in CELLS
+    carries roughly a x2.0 uncertainty. EVERY CONCLUSION BELOW IS
+    STATED ON THE RULER-FREE STATISTIC, WHICH CARRIES NONE OF IT.
+  ADOPTED  tile(y) = 50.00 px x quadWidth(y)/quadWidth(361)
+           = 42.4 px at the far row, 50.0 px at mid-board, 57.6 px at the near row.
+  implied column count 18.4 — constant with depth by construction
+  (the depth profile IS the quad width), so that is the model speaking, not
+  evidence. The evidence is C0 and the histogram above.
+  SENSITIVITY: every reference "cells" number scales as 1/tile, so under the
+  band-width candidate (57.3 px) they would all be 0.87x what is printed.
+  THE RULER-FREE STATISTIC — a stone's diameter as a fraction of the band it
+  lies in — is immune to all of this and is why it leads every table below.
+
+OUR BOARD — the shipped renderer, through output/pitch/grab.mjs
+  canvas 1131x1989 device px · CAM_Z 1.62 · dpr 3 · viewport 393x852
+  the projection's own ladder: a cell is 42.3 px wide at row 0,
+  72.0 px at row 49, and passes 50 px at rows 13..23.
+  row pitch there 46.6 px vs cell width 47.5 px:
+  the projected cell is 0.980x taller than wide. Every "cells" number below
+  uses cellArea = cellWidth^2 and so IGNORES that — a -2.0% error on area,
+  -1.0% on diameter. Stated, not hidden; both are far below the effect.
+  geometry provenance: the ladders above were read AFTER the render that was
+  measured; they differ from grab.mjs's own frame by at most 7.5 px of row
+  position (the game loop eases the camera between the two calls).
+
+  LAVA REJECTED AT THE REGION LEVEL (S3): reference 11 regions, 2.7% of segmented area;
+  SHORE STRIPS DISCARDED (compactness < 0.55): reference 144 regions holding 43.7% of the
+  segmented area; ours 383 holding 24.3%. MAGENTA on the overlays.
+  This is the defect the SLAB TRIAL below found: before the cut, the largest
+  "stone" on BOTH subjects was a ribbon hugging a lava shore that the
+  watershed never seeded, and it was carrying the slab statistics.
+  ours 6 regions, 0.1% of segmented area. They are RED on the overlays.
+
+==============================================================================
+S4 / S5 / S6 — THE DISTRIBUTION
+==============================================================================
+
+A) AT A MATCHED SCALE — only stones whose local scale is 47.5..52.5 px per tile.
+   reference: image rows 273..449      ours: board rows 13..23 (canvas y 437..1025)
+
+  REFERENCE   n = 312 stones
+    stones per TILE of stone                7.43   (ROI stone area 42.0 cells)
+    RULER-FREE  diameter / local band width p50 0.257  p90 0.473   (n 312)
+                => stones ACROSS one band            3.88
+                the band the stones sit in is        0.98 cells wide
+    area  px      p10     53  p50    113  p90    377  max   1083
+    area  cells^2 p10  0.020  p50  0.045  p90  0.151  max  0.411
+    diam  px      p10    7.3  p50   10.6  p90   19.4  max   32.9
+    diam  cells   p10  0.142  p50  0.212  p90  0.389  max  0.641
+    major axis    px p50 16.2  p90 33.9      cells p50 0.320  p90 0.676
+    THICKNESS (inscribed disc)  px p50 8.9  p90 14.1   cells p50 0.173  p90 0.280
+    compactness thickness/sqrt(area)  p50 0.84   (disc 1.13, square 1.00, cut at 0.55)
+    aspect major/minor     p50 1.60  p90 2.55   (1.00 = equant)
+    irregularity P^2/4piA  p50 2.11  p90 3.29   (1.00 = a disc)
+    SLAB/CHIP MIX  top decile (31) holds 33.2% of the segmented area, bottom decile 2.6%   (uniform = 10%/10%)
+    NEAR-TILE SLABS  >=0.60 cells: 2   >=0.75 cells: 0   >=0.90 cells: 0
+
+  OURS        n = 1359 stones
+    stones per TILE of stone                7.55   (ROI stone area 179.9 cells)
+    RULER-FREE  diameter / local band width p50 0.218  p90 0.370   (n 1359)
+                => stones ACROSS one band            4.59
+                the band the stones sit in is        1.43 cells wide
+    area  px      p10     68  p50    197  p90    480  max   1479
+    area  cells^2 p10  0.027  p50  0.080  p90  0.191  max  0.607
+    diam  px      p10    8.2  p50   14.0  p90   21.9  max   38.5
+    diam  cells   p10  0.164  p50  0.283  p90  0.437  max  0.779
+    major axis    px p50 19.5  p90 37.1      cells p50 0.392  p90 0.739
+    THICKNESS (inscribed disc)  px p50 12.6  p90 17.1   cells p50 0.251  p90 0.340
+    compactness thickness/sqrt(area)  p50 0.88   (disc 1.13, square 1.00, cut at 0.55)
+    aspect major/minor     p50 1.48  p90 2.38   (1.00 = equant)
+    irregularity P^2/4piA  p50 1.94  p90 2.86   (1.00 = a disc)
+    SLAB/CHIP MIX  top decile (136) holds 29.4% of the segmented area, bottom decile 2.1%   (uniform = 10%/10%)
+    NEAR-TILE SLABS  >=0.60 cells: 26   >=0.75 cells: 1   >=0.90 cells: 0
+      the >=0.75-cell slabs, largest first (cells): 0.78
+
+B) WHOLE BOARD, every stone converted with its OWN local scale.
+
+  REFERENCE   n = 938 stones
+    stones per TILE of stone                6.90   (ROI stone area 135.9 cells)
+    RULER-FREE  diameter / local band width p50 0.240  p90 0.430   (n 938)
+                => stones ACROSS one band            4.16
+                the band the stones sit in is        1.05 cells wide
+    area  px      p10     53  p50    119  p90    361  max   1083
+    area  cells^2 p10  0.021  p50  0.049  p90  0.145  max  0.457
+    diam  px      p10    7.3  p50   10.9  p90   19.0  max   32.9
+    diam  cells   p10  0.146  p50  0.221  p90  0.381  max  0.676
+    major axis    px p50 16.6  p90 32.6      cells p50 0.336  p90 0.659
+    THICKNESS (inscribed disc)  px p50 8.9  p90 14.4   cells p50 0.182  p90 0.292
+    compactness thickness/sqrt(area)  p50 0.84   (disc 1.13, square 1.00, cut at 0.55)
+    aspect major/minor     p50 1.62  p90 2.60   (1.00 = equant)
+    irregularity P^2/4piA  p50 2.10  p90 3.25   (1.00 = a disc)
+    SLAB/CHIP MIX  top decile (94) holds 30.4% of the segmented area, bottom decile 2.7%   (uniform = 10%/10%)
+    NEAR-TILE SLABS  >=0.60 cells: 4   >=0.75 cells: 0   >=0.90 cells: 0
+
+  OURS        n = 4521 stones
+    stones per TILE of stone                7.66   (ROI stone area 590.0 cells)
+    RULER-FREE  diameter / local band width p50 0.217  p90 0.375   (n 4521)
+                => stones ACROSS one band            4.62
+                the band the stones sit in is        1.39 cells wide
+    area  px      p10     67  p50    195  p90    490  max   3615
+    area  cells^2 p10  0.026  p50  0.077  p90  0.183  max  1.259
+    diam  px      p10    8.2  p50   14.0  p90   22.1  max   60.1
+    diam  cells   p10  0.161  p50  0.277  p90  0.428  max  1.122
+    major axis    px p50 19.8  p90 36.5      cells p50 0.391  p90 0.721
+    THICKNESS (inscribed disc)  px p50 12.0  p90 18.0   cells p50 0.244  p90 0.337
+    compactness thickness/sqrt(area)  p50 0.87   (disc 1.13, square 1.00, cut at 0.55)
+    aspect major/minor     p50 1.51  p90 2.40   (1.00 = equant)
+    irregularity P^2/4piA  p50 1.96  p90 2.84   (1.00 = a disc)
+    SLAB/CHIP MIX  top decile (452) holds 30.8% of the segmented area, bottom decile 2.1%   (uniform = 10%/10%)
+    NEAR-TILE SLABS  >=0.60 cells: 71   >=0.75 cells: 13   >=0.90 cells: 3
+      the >=0.75-cell slabs, largest first (cells): 1.12 0.93 0.93 0.88 0.86 0.86 0.83 0.81 0.81 0.80 0.78 0.78 0.76
+
+  OURS-FLAT (C2, bevel off)   n = 4943 stones
+    stones per TILE of stone                8.38   (ROI stone area 590.0 cells)
+    RULER-FREE  diameter / local band width p50 0.236  p90 0.515   (n 4943)
+                => stones ACROSS one band            4.24
+                the band the stones sit in is        1.32 cells wide
+    area  px      p10     73  p50    196  p90    477  max   4539
+    area  cells^2 p10  0.030  p50  0.077  p90  0.180  max  1.580
+    diam  px      p10    8.5  p50   14.0  p90   21.8  max   67.4
+    diam  cells   p10  0.172  p50  0.278  p90  0.424  max  1.257
+    major axis    px p50 20.2  p90 36.4      cells p50 0.396  p90 0.726
+    THICKNESS (inscribed disc)  px p50 12.0  p90 18.0   cells p50 0.242  p90 0.332
+    compactness thickness/sqrt(area)  p50 0.86   (disc 1.13, square 1.00, cut at 0.55)
+    aspect major/minor     p50 1.54  p90 2.51   (1.00 = equant)
+    irregularity P^2/4piA  p50 2.00  p90 2.99   (1.00 = a disc)
+    SLAB/CHIP MIX  top decile (494) holds 30.1% of the segmented area, bottom decile 2.3%   (uniform = 10%/10%)
+    NEAR-TILE SLABS  >=0.60 cells: 70   >=0.75 cells: 9   >=0.90 cells: 2
+      the >=0.75-cell slabs, largest first (cells): 1.26 1.09 0.86 0.83 0.81 0.81 0.80 0.76 0.75
+
+C) THE SAME at the PRIOR ROUND'S floor of 120 px, for continuity with
+   output/tilemock2 (ref 11.4 / 14.9 / 23.6 px; its authored TILE PLATE
+   11.7 / 14.4 / 18.0 px — that round never measured the shipped board):
+   REFERENCE  n 467   equiv width px p10 11.6  p50 15.0  p90 21.7   cells p50 0.299  p90 0.439
+   OURS-BOARD n 3312   equiv width px p10 12.0  p50 15.7  p90 24.1   cells p50 0.306  p90 0.464
+   (this round does NOT erode before measuring and that round did, so both
+    run larger than its numbers; the RATIO between subjects is comparable.)
+
+==============================================================================
+S7 — LIT / SHADOW / CONTACT AMPLITUDE AT THAT STONE SCALE
+==============================================================================
+  LIGHT DIRECTION, inferred: a least-squares luminance plane is fitted inside
+  every reference stone and the unit gradient directions are averaged. The
+  resultant is R = 0.196 over 608 stones (0 = no agreement at all,
+  1 = one key light), mean direction L = (0.485, -0.874) in image coords,
+  +x right +y down, pointing at the LIT side: the reference is lit from
+  ABOVE and slightly from the RIGHT. R that low is itself the finding —
+  the reference has NO single key on its stones; the dominant light is the
+  lava, which is local. L is FROZEN here and used for every subject.
+
+  REFERENCE (band)   n = 194 stones
+    RAMP   plane range / mean            p50 0.296   p90 0.754
+      permutation NULL                   p50 0.072   p90 0.196   signal/null 4.09x
+    FIXED  lit/shadow, frozen axis  p25 0.942  p50 1.046  p75 1.169  p90 1.353
+      random-axis NULL              p50 0.999  p75 1.099       flat fraction (<1.10) 64.4%
+    CONTACT stone / grout-shell     p50 1.177  p90 1.357   (n 194)
+      shell down-light / up-light   p50 0.945    (<1 = the stone has a dark base)
+    per-stone gradient agreement  R 0.253   mean dir (0.257, -0.967)
+
+  OURS      (band)   n = 1142 stones
+    RAMP   plane range / mean            p50 0.356   p90 0.603
+      permutation NULL                   p50 0.054   p90 0.117   signal/null 6.62x
+    FIXED  lit/shadow, frozen axis  p25 1.014  p50 1.116  p75 1.216  p90 1.315
+      random-axis NULL              p50 0.998  p75 1.121       flat fraction (<1.10) 46.4%
+    CONTACT stone / grout-shell     p50 1.406  p90 1.771   (n 1142)
+      shell down-light / up-light   p50 1.018    (<1 = the stone has a dark base)
+    per-stone gradient agreement  R 0.426   mean dir (0.223, -0.975)
+
+  OURS-FLAT (C2)     n = 1264 stones
+    RAMP   plane range / mean            p50 0.087   p90 0.237
+      permutation NULL                   p50 0.026   p90 0.066   signal/null 3.39x
+    FIXED  lit/shadow, frozen axis  p25 0.976  p50 1.000  p75 1.029  p90 1.063
+      random-axis NULL              p50 1.000  p75 1.028       flat fraction (<1.10) 96.0%
+    CONTACT stone / grout-shell     p50 1.346  p90 1.692   (n 1264)
+      shell down-light / up-light   p50 0.990    (<1 = the stone has a dark base)
+    per-stone gradient agreement  R 0.028   mean dir (0.993, -0.118)
+
+==============================================================================
+THE SLAB TRIAL — is a "near-tile slab" a stone, or a pool that got through?
+  (the rejection rule: median Y >= 0.09 or median r-chroma >= 0.85. Reference
+   stone pixels run median r-chroma 0.555, p90 0.839, p99 0.930.)
+  REFERENCE — the 12 largest counted regions
+     rank    area   diam(cells)  thick(cells)  compact   medianY   r-chroma   at (x,y)
+        1    1083       0.641        0.547     0.85    0.0247      0.450   742,409
+        2    1002       0.623        0.390     0.63    0.0293      0.502   722,389
+        3     919       0.592        0.509     0.86    0.0276      0.465   688,404
+        4     868       0.676        0.378     0.56    0.0246      0.686   1006,133
+        5     828       0.561        0.475     0.85    0.0258      0.461   588,406
+        6     795       0.520        0.340     0.65    0.0309      0.481   587,510
+        7     778       0.563        0.361     0.64    0.0215      0.465   877,346
+        8     777       0.610        0.350     0.57    0.0210      0.759   647,209
+        9     772       0.579        0.336     0.58    0.0203      0.490   507,290
+       10     753       0.575        0.356     0.62    0.0229      0.496   770,280
+       11     750       0.485        0.396     0.82    0.0167      0.499   158,591
+       12     731       0.535        0.354     0.66    0.0167      0.531   233,381
+
+  OURS      — the 12 largest counted regions
+     rank    area   diam(cells)  thick(cells)  compact   medianY   r-chroma   at (x,y)
+        1    3615       1.122        0.870     0.78    0.0022      0.692   439,1113
+        2    3026       0.928        0.540     0.58    0.0206      0.508   541,1714
+        3    2588       0.828        0.597     0.72    0.0206      0.478   30,1943
+        4    2524       0.857        0.485     0.57    0.0175      0.459   1069,1635
+        5    2483       0.930        0.713     0.77    0.0024      0.692   692,1123
+        6    2354       0.857        0.475     0.55    0.0186      0.484   349,1444
+        7    2326       0.813        0.469     0.58    0.0201      0.600   117,1750
+        8    2239       0.883        0.736     0.83    0.0023      0.692   717,1091
+        9    2211       0.812        0.562     0.69    0.0194      0.486   539,1609
+       10    2041       0.780        0.510     0.65    0.0164      0.520   32,1579
+       11    1776       0.761        0.507     0.67    0.0142      0.483   145,1346
+       12    1753       0.731        0.475     0.65    0.0168      0.496   1097,1493
+
+  WHAT THE COMPACTNESS CUT THREW AWAY — the 6 largest of each, as pictures
+  in DISCARDED-STRIPS.png, and as numbers here:
+     REFERENCE  7405px/0.26  6464px/0.29  3890px/0.29  3504px/0.21  3132px/0.42  2927px/0.33
+     OURS       5366px/0.32  4427px/0.35  4323px/0.43  4275px/0.33  4145px/0.20  4008px/0.38
+     (area px / compactness. A shore ribbon runs 0.2-0.4; a real stone 0.8+.)
+
+==============================================================================
+C3 — DO THE TWO SUBJECTS COME OUT DIFFERENT?
+==============================================================================
+  statistic                            reference        ours        ref/ours
+  diameter / local band width  p50        0.257       0.218     1.18x
+  stones ACROSS one band                   3.88        4.59     0.85x
+  p50 equivalent diameter, px              10.6        14.0     0.76x
+  p90 equivalent diameter, px              19.4        21.9     0.89x
+  p50 equivalent diameter, cells          0.212       0.283     0.75x
+  p90 equivalent diameter, cells          0.389       0.437     0.89x
+  stones per tile of stone                 7.43        7.55     0.98x
+  top-decile area share                   0.332       0.294     1.13x
+  aspect p50                               1.60        1.48     1.08x
+  irregularity p50                         2.11        1.94     1.09x
+
+  => CLEARLY DIFFERENT on at least one size statistic (>20%)
+
+C2 — DOES THE AMPLITUDE STATISTIC FAIL WHEN THE BEVEL IS SWITCHED OFF?
+  FIXED lit/shadow  ours 1.116  ->  flat 1.000   (its random-axis null 1.000)
+  RAMP / its null   ours 6.62x  ->  flat 3.39x
+  size p50 cells    ours 0.277  ->  flat 0.278   (the grout is untouched, so this must NOT move)
+  => the amplitude instrument CAN be made to read flat.
+
+==============================================================================
+WHAT A RE-AUTHOR MUST HIT
+==============================================================================
+  THE RULER-FREE TARGETS FIRST. These cannot be moved by any argument about
+  the reference's tile size, because no tile size enters them.
+  a stone is this fraction of its band  0.257   (we are at 0.218)
+  stones ACROSS one band width          3.9     (we are at 4.6)
+
+  CONVERTED TO OUR CELLS, self-consistently: the transfer is the RATIO of
+  the two band-relative sizes, 1.183x, applied to our own measured sizes. No
+  reference tile enters it, and both sides of the ratio come from the same
+  statistic on the same code path, so the band definition cancels.
+  p50 equivalent diameter, cells     0.335   (we are at 0.283)
+  p90 equivalent diameter, cells     0.517   (we are at 0.437)
+  i.e. GROW EVERY STONE BY 1.18x LINEAR (1.40x in area) and the field lands
+  on the reference stones-per-band. That is the whole size instruction.
+
+  AND AS MEASURED IN THE REFERENCE'S OWN CELLS at the adopted anchor
+  (50.0 px/tile at mid-board; x0.87 under the band-rule alternative):
+  stones per tile of stone           7.4     (we are at 7.6)
+  p50 equivalent diameter, cells     0.212   (we are at 0.283)
+  p90 equivalent diameter, cells     0.389   (we are at 0.437)
+  max equivalent diameter, cells     0.641   (we are at 0.779)
+  top-decile share of stone area     33%     (we are at 29%)
+  near-tile slabs >= 0.75 cells      0 in the band   (we have 1)
+  aspect p50                         1.60    (we are at 1.48)
+  irregularity p50                   2.11    (we are at 1.94)
+  FIXED lit/shadow p50               1.046   (we are at 1.116; flat control 1.000)
+  RAMP over its own null             4.09x    (we are at 6.62x)
+  stone / contact-shell              1.177   (we are at 1.406)
+  shell down-light / up-light        0.945   (we are at 1.018)
+
+
+==============================================================================
+WHAT THE MEASUREMENT ACTUALLY SAYS — read this before quoting any number
+==============================================================================
+  1. OUR STONES ARE NOT TOO SMALL IN ABSOLUTE TERMS. At a matched 50 px per
+     tile our p50 stone is 14.0 px against the reference's 10.6 px — ours
+     are 1.32x BIGGER. The prior round's "18.0 vs 23.6" was measured on
+     tilemock2 authored TILE PLATE, not on the shipped board, and through a
+     segmentation that was counting lava-shore ribbons as stones.
+  2. THEY ARE TOO SMALL RELATIVE TO THE BAND THEY ARE LAID INTO, by 1.18x.
+     Our stone band measures 1.43 cells and the reference's 0.98; ours
+     therefore reads as 4.6 stones across where the reference reads 3.9.
+     That is the size finding, and it needs no reference tile.
+  3. THE SIZE SPREAD IS ONLY MILDLY DIFFERENT — top-decile share 33% vs
+     29%, p90/p50 1.83 vs 1.56. "A few big slabs among chips" is
+     NOT what separates the two boards. C1 says the segmenter compresses the
+     range, so this understates both sides alike, not one of them.
+  4. THE PER-STONE SHADING IS ALREADY STRONGER THAN THE REFERENCE'S —
+     lit/shadow 1.116 vs 1.046, ramp over null 6.6x vs 4.1x.
+     Whatever "no 3D in the stones" is, it is NOT a missing bevel.
+  5. WHAT IS ACTUALLY DIFFERENT IN THE SHADING IS THE CONTACT AND ITS
+     DIRECTION. Our grout is much darker than the reference's relative to the
+     stone (1.406 vs 1.177) and it is UNDIRECTIONAL: our contact shell
+     reads 1.018 down-light over up-light — the same darkness all the way
+     round, which is a drawn OUTLINE — where the reference reads 0.945, a shell
+     darker at the stone BASE. An outlined stone is flat; a stone with a
+     dark base is sitting on something.
+  6. AND THE LIGHT IS ORGANISED DIFFERENTLY. Per-stone gradient agreement is
+     R 0.43 on ours against 0.25 on the reference: our stones are all lit
+     from one global direction, the reference's are each lit by the nearest
+     lava. Ours reads as an embossed pattern, the reference as rock near fire.
+
+
+==============================================================================
+THE PRE-REGISTERED BARS OF output/stones/PREREG-REAUTHOR.txt, EVALUATED ON
+THE BOARD AS IT SHIPS TODAY — i.e. is its C1 must-fail control actually red?
+==============================================================================
+  That file pre-registers B1..B6 and states C1: "THE CURRENT GRAVEL BOARD
+  MUST READ RED on B1/B2/B3." It was written before these numbers existed.
+  Substituting them:
+
+  B1 SIZE        p50 0.283 vs 0.212 cells = 33% off  -> RED (bar 15%)
+                 p90 0.437 vs 0.389 cells = 12% off  -> GREEN
+  B2 DENSITY     7.55 vs 7.43 stones/tile = 1.7% off -> GREEN (bar 20%)
+  B3 SLAB MIX    29.4% vs 33.2% top-decile = 11% off -> GREEN (bar 20%)
+  B4 IRREGULAR   1.94 vs 2.11 = 0.92x -> GREEN (bar >= 0.80x)
+
+  C1 REQUIRES B1 AND B2 AND B3 ALL RED ON THIS BOARD: THEY ARE NOT.
+  ==> THE MUST-FAIL CONTROL FOR THE WHOLE JOB DOES NOT FAIL AS WRITTEN.
+      B2 and B3 are ALREADY GREEN on the board Tim rejected on a close-up.
+      A gate those two bars can pass is not measuring what he rejected, and
+      a re-author held to them could ship a field that moves nothing.
+      This is a finding about the BARS, not about the board, and it is
+      reported rather than fixed here — this file does not own that file.
+
+  AND B1 IS NOT WELL-POSED AS WRITTEN. It is stated "in CELLS", but the
+  reference's px-per-tile is NOT derivable from the picture (see C0/C0b and
+  S1: three defensible candidates spanning ~2x). The two framings of B1 point
+  in OPPOSITE directions:
+      in the reference's own cells at the adopted anchor, ours are 1.33x TOO BIG
+      relative to the band each is laid into, ours are 1.18x TOO SMALL
+  Only the second is anchor-free. B1 should be restated against it:
+      "OURS diameter / local band width within 15% of REF's 0.257"
+  which today reads 0.218 = 15% off -> RED, as C1 needs.
+
+  B5/B6 THREE TONES: the ordering lit > flank > contact is ALREADY TRUE on
+  this board (stone / contact-shell 1.406, and lit/shadow 1.116), so B5
+  as written can be satisfied by the field Tim rejected. What is MISSING is
+  not a contact tone but its DIRECTION — our shell is equally dark all round
+  (down-light/up-light 1.018) where the reference's is darker at the BASE
+  (0.945). B5 needs that asymmetry as a bar or it will pass on an outline.
+
+OVERLAYS — judge these BEFORE the table:
+  output/stones/SIDE-BY-SIDE.png    both subjects, 3x, at their own px/tile
+  output/stones/REF-SEG.png         the whole reference, every counted stone
+  output/stones/OURS-SEG.png        the whole board, every counted stone
+  output/stones/REF-SEG-ZOOM.png    3x inside the 50 px/tile band
+  output/stones/OURS-SEG-ZOOM.png   3x inside the 50 px/tile band
+  output/stones/SYN-14-SEG.png      ground-truth control, D = 14 px
+  output/stones/SYN-30-SEG.png      ground-truth control, D = 30 px
+  output/stones/TOP-REGIONS.png     the 6 biggest counted stones of each
+  output/stones/DISCARDED-STRIPS.png the 6 biggest regions the cut removed

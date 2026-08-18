@@ -3708,6 +3708,42 @@
             if (k2 >= 0 && C.root[k2] !== C.root[k1]) {
               var gsep = Math.sqrt(f2) - Math.sqrt(f1);
               var gw = 1 - smooth01(gsep / COB_GROUT);
+              /* ── THE SEAM BELONGS TO THE UP-LIGHT STONE, NOT TO THE NEARER ONE
+               * A grout pixel is owned by whichever site is NEARER, and every
+               * shading term above keys off that owner. For the seam at stone
+               * A's dark base the nearer site is usually the neighbour B — and
+               * relative to B that seam is on B's LIT side, so the bevel
+               * BRIGHTENS exactly the pixel that should be A's base shadow.
+               * Measured: our shell reads down-light/up-light 0.999 (a stone
+               * with no base at all, i.e. a drawn outline) against the
+               * reference's 0.945 — and switching the bevel OFF moves us to
+               * 0.971, MORE directional than leaving it on. A term that gets
+               * better when you disable it is a term with its sign flipped by
+               * ownership.
+               *
+               * A seam is physically at the base of one particular stone, and
+               * that is the same stone whichever side of the midline the pixel
+               * falls on — so choosing it by geometry rather than by proximity
+               * is what makes the term survive ownership.
+               *
+               * AND THE AXIS IS NOT THE LIGHT. Keying this to the local light —
+               * which now points at the nearest pool — moved the measured shell
+               * from 0.999 to 1.029, i.e. further from the reference's 0.945,
+               * and the reason is in the reference itself: its per-stone light
+               * agreement is R 0.253, no single key at all, yet it still reads
+               * 0.945 on a FROZEN axis. A base shadow that survives having no
+               * key light is not a shading term, it is AMBIENT OCCLUSION — the
+               * seam under a stone is dark because the stone is over it. That
+               * has one direction and it is DOWN, always, whatever the lava is
+               * doing. So the seam belongs to the stone ABOVE it. */
+              var upx, upy;
+              if (C.gy[k1] <= C.gy[k2]) { upx = C.gx[k1]; upy = C.gy[k1]; }
+              else { upx = C.gx[k2]; upy = C.gy[k2]; }
+              var sx2 = u - upx, sy2 = v - upy;
+              var sn = Math.sqrt(sx2 * sx2 + sy2 * sy2);
+              /* +1 where the seam sits BELOW the stone above it (its base, in
+               * shadow), -1 where it sits above (its lit top edge) */
+              var seamSide = sn > 1e-9 ? sy2 / sn : 0;
               /* ── TONE 3 — THE CONTACT SHADOW, AND IT IS THE ONE WE HAD NONE OF
                * The grout was SYMMETRIC: every crack darkened by the same amount
                * whichever side of the stone it lay on. A real stone occludes the
@@ -3720,9 +3756,7 @@
                * centroid and -1 where it is on the shaded side, so the depth runs
                * GROUT_D -/+ COB_CONTACT. Clamped, because a crack may not go
                * negative (a glowing seam) or eat the whole value. */
-              var bn = Math.sqrt(bx * bx + by * by);
-              var side = bn > 1e-9 ? (bx * Lxs + by * Lys) / bn : 0;
-              var gd = COB_GROUT_D - COB_CONTACT * side;
+              var gd = COB_GROUT_D + COB_CONTACT * seamSide;
               if (gd < 0) gd = 0; else if (gd > 0.95) gd = 0.95;
               Y *= 1 - gd * gw;
             }
