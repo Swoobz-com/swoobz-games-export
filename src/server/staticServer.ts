@@ -58,10 +58,20 @@ interface ByteRange {
  * Multi-range is deliberately in the IGNORE bucket: answering it needs a multipart/byteranges body,
  * and RFC 9110 §14.2 explicitly allows a server to respond with the whole entity instead. No
  * browser media element asks for one.
+ *
+ * INVALID and UNSATISFIABLE are NOT the same bucket, and conflating them was a real bug here.
+ * RFC 9110 §14.1.1: an int-range is INVALID when last-pos is present and less than first-pos
+ * (`bytes=5-3`). §14.2 permits ignoring an invalid ranges-specifier entirely — it does NOT make it
+ * a 416. 416 is reserved for a range that is well-formed but cannot be met (first-pos past the end,
+ * `bytes=999-` on a 256-byte clip). Answering 416 to a malformed header tells a client its
+ * well-formed seeks will fail too, which is exactly the wrong signal to hand a video element.
  */
 export function parseRange(header: string | undefined, size: number): ByteRange | null | 'unsatisfiable' {
   if (header === undefined) return null;
-  const unit = /^bytes=(.+)$/.exec(header.trim());
+  // The range UNIT is case-insensitive (RFC 9110 §14.1). A case-sensitive match sent `BYTES=0-99`
+  // down the ignore path and answered a full 200 — legal, but it silently disables seeking for any
+  // client that happens to upper-case the unit.
+  const unit = /^bytes=(.+)$/i.exec(header.trim());
   if (!unit) return null;
   if (unit[1].includes(',')) return null;
   const parts = /^(\d*)-(\d*)$/.exec(unit[1].trim());
@@ -78,11 +88,20 @@ export function parseRange(header: string | undefined, size: number): ByteRange 
     end = size - 1;
   } else {
     start = Number(rawStart);
+    const declaredEnd = rawEnd === '' ? Infinity : Number(rawEnd);
+    // INVALID -> ignore (serve the full 200), judged on the RAW header values.
+    // This MUST happen before the clamp: `bytes=999-1200` on a 256-byte entity is a well-formed
+    // range that is merely unsatisfiable and has to stay a 416, but once its end is pinned to 255
+    // it is indistinguishable from a backwards `bytes=5-3`. Comparing post-clamp values would
+    // silently convert that 416 into a 200.
+    if (declaredEnd < start) return null;
     // Open-ended `bytes=N-` runs to the end; an end past the entity clamps rather than 416s.
-    end = rawEnd === '' ? size - 1 : Math.min(Number(rawEnd), size - 1);
+    end = rawEnd === '' ? size - 1 : Math.min(declaredEnd, size - 1);
   }
   if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
-  if (size === 0 || start >= size || start > end) return 'unsatisfiable';
+  // UNSATISFIABLE -> 416. Well-formed, but the entity has no such bytes. `size === 0` stays first:
+  // on an empty entity every spelling degenerates to end === -1, and that is a 416, not an ignore.
+  if (size === 0 || start >= size) return 'unsatisfiable';
   return { start, end };
 }
 

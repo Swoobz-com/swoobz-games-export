@@ -221,6 +221,36 @@ describe('createStandoffServer — range requests', () => {
     expect(res.status).toBe(200);
     expect(res.body.length).toBe(256);
   });
+
+  // The range UNIT is case-insensitive (RFC 9110 §14.1). This used to fall down the ignore path and
+  // answer a full 200 — legal, but it silently disables seeking for a client that upper-cases it.
+  it('an upper-case BYTES= unit is honoured, not ignored', async () => {
+    const res = await raw('/assets/clip.webm', { headers: { Range: 'BYTES=0-99' } });
+    expect(res.status).toBe(206);
+    expect(res.headers['content-range']).toBe('bytes 0-99/256');
+    expect(res.body.length).toBe(100);
+    expect(res.body[0]).toBe(0);
+    expect(res.body[99]).toBe(99);
+  });
+
+  // INVALID is not UNSATISFIABLE. last-pos < first-pos is a malformed spec (RFC 9110 §14.1.1) and
+  // §14.2 allows ignoring it; 416 is for a well-formed range the entity cannot meet. Answering 416
+  // here tells a video element its well-formed seeks will fail too.
+  it('a BACKWARDS range is invalid — ignored and served as a full 200, never a 416', async () => {
+    const res = await raw('/assets/clip.webm', { headers: { Range: 'bytes=5-3' } });
+    expect(res.status).toBe(200);
+    expect(res.body.length).toBe(256);
+  });
+
+  // POSITIVE CONTROL for the fix above. `bytes=999-1200` is well-formed AND unsatisfiable, and once
+  // its end clamps to 255 it looks exactly as backwards as `bytes=5-3`. If the invalid-range check
+  // is ever moved to the post-clamp values, this flips to 200 and the 416 path dies silently.
+  it('a well-formed range past the end is STILL 416, even though its clamped end precedes its start', async () => {
+    const res = await raw('/assets/clip.webm', { headers: { Range: 'bytes=999-1200' } });
+    expect(res.status).toBe(416);
+    expect(res.headers['content-range']).toBe('bytes */256');
+    expect(res.body.length).toBe(0);
+  });
 });
 
 describe('createStandoffServer — the relay rides the same server', () => {
