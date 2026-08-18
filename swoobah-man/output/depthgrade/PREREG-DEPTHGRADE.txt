@@ -1,0 +1,480 @@
+PREREG — JOB 2, THE DEPTH GRADE.  MEASUREMENT HALF.
+Written 2026-08-18 BEFORE any depth statistic of either subject was computed by this round.
+
+MEASURED AGAINST
+  repo HEAD          aa4199eebe49910fabb2550e0842226e9a1552e9
+  branch             swoobah/mobile-p0-and-mote-discipline
+  js/game.js blob    61777d3a108d9447a75474ef9a509cb4f72735ed
+  reference          C:\Users\Erstr\OneDrive\Bureaublad\characterpacman\map new.jpg  (1280x720)
+  NOTE  a second agent is editing js/game.js concurrently. Every number in
+        DEPTHGRADE.txt is against the blob above and NO other. If the blob moves,
+        the run is void, not averaged.
+
+WHAT THE AUTHOR HAD ALREADY SEEN WHEN THIS FILE WAS WRITTEN, stated so it cannot be
+mistaken for a blind prereg: both pictures had been LOOKED AT (the reference, and
+output/pitch/BOARD-2-MID-ATSIZE377.png). By eye the reference's far rows look darker
+and softer than its near rows. NO statistic of either subject had been computed. Every
+number below is a bar, never a result.
+
+House law (2): a check's verdict does not count until the check has been shown to see
+its subject. House law (4): the bar is a formula written first, with the reference's
+own number substituted later. House law (8): before trusting a prereg, run it against
+the thing it is supposed to reject.
+
+================================================================================
+AMENDMENT 1 — 2026-08-18, AFTER THE FIRST RUN, BEFORE ANY DEPTH RESULT WAS READ
+================================================================================
+THE DEPTH BASIS CHANGES FROM ROW PITCH p(y) TO COLUMN WIDTH w(y). The amendment is
+forced by a CONTROL, not chosen for a result, and the control's numbers are these:
+
+  (a) D0 FAILED on the row pitch. Run on OUR board, where the projection knows the
+      answer exactly, the bead ROW-PITCH ladder recovered the projection's own
+      normalised depth to only |dd| = 0.113 (three estimators tried; a cubic band
+      ladder made it 0.19 and went NEGATIVE on the reference). The row pitch is the
+      FIRST DIFFERENCE of band positions, so it inherits their noise amplified; on
+      the reference its 24 samples visibly spike (22.8 px at y 371 against 18.0 px
+      at y 392, adjacent depths). An instrument that cannot recover a ladder it was
+      handed cannot measure one it was not.
+  (b) The bead COLUMN-WIDTH ladder on the reference is clean: 7 samples from the
+      bands with >= 7 beads, MONOTONE, spanning y 106..617, i.e. the whole board:
+        19.61  20.80  22.01  24.32  25.86  26.89  28.24 px
+      Its end-to-end ratio is 1.4401 against the 1.4405 published independently in
+      output/pitch/MEASURE.txt. (The bands with FEWER than 7 beads return 160..227
+      px — whole multiples of a cell, because a sparse row's gaps are all multi-cell
+      — which is why the filter exists and why it is stated here.)
+  (c) On OUR board the column width needs no instrument at all: the projection hands
+      it back exactly, per row, in device px.
+  (d) Column width is also the profile output/stones/STONES.txt already used for the
+      reference's depth ("depth divided out by the board quad's own width").
+
+CONSEQUENTLY D0 IS REPLACED. Proof of sight for the reference's ladder is now:
+  D0a  C1 SYNTH-FLAT      a synthetic bead lattice with column-width ratio EXACTLY
+                          1.000. The instrument MUST return 1.000 +/- 0.02 and a
+                          normalised depth flat to |dd| <= 0.05, or it is inventing
+                          depth and there is no verdict.
+  D0b  C2 SYNTH-CONVERGE  a synthetic bead lattice built at the reference's own
+                          operating point, column-width ratio 1.4405. The instrument
+                          MUST recover it to +/- 0.05 AND recover the generator's own
+                          normalised depth to |dd| <= 0.05.
+  D0c  The reference's recovered ratio is reported beside output/pitch's independently
+                          published 1.4405. Agreement is corroboration only because
+                          the two runs are different calls on different code paths;
+                          this is stated rather than assumed.
+
+AND THE COORDINATE'S OWN UNCERTAINTY IS NOW A REPORTED QUANTITY. Neither subject is a
+pinhole (KX^2 != KY on both), so a normalised depth built on the pitch and one built
+on the width are NOT the same reparametrisation. |d_pitch - d_width| is printed for
+both subjects. Every conclusion that depends on WHERE in depth something happens
+carries that spread; the far/near AMPLITUDE does not, because both coordinates agree
+at the two ends by construction.
+
+================================================================================
+0.  WHAT THIS ROUND IS AND IS NOT
+================================================================================
+IS:  the measurement half of Job 2. It measures the reference's and our board's
+     luminance / contrast / saturation / apparent-sharpness profile AS A FUNCTION OF
+     DEPTH, states the transfer, and pre-registers the bar the implementation must
+     later clear.
+IS NOT: the implementation. This round writes NOTHING outside output/depthgrade/.
+     It does not touch js/, any _qa-*.mjs, or any existing prereg.
+
+ORTHOGONALITY TO JOB 1, claimed here and TESTED in section 6:
+     Job 1's terms are PER-STONE  — a gradient inside one cobble, its axis and its
+                                    contact shell.
+     Job 2's terms are PER-ROW    — one scalar per depth, applied to whatever the
+                                    stone already is.
+     These are separable only if the per-stone term does not itself vary with depth.
+     That is a claim about the pictures, so it is measured, not asserted.
+
+================================================================================
+1.  THE DEPTH COORDINATE — the hard part, solved before any statistic
+================================================================================
+Our board's depth is known EXACTLY (the projection hands back its own row ladder).
+The reference's px-per-tile is NOT recoverable from the picture — output/stones/
+STONES.txt C0/C0b prove three defensible candidates spanning ~2x and kill a comb fit
+that looked convincing. So a per-row grade cannot be transferred through "tiles".
+
+THE RULER-FREE DEPTH COORDINATE, defined here and used for both subjects:
+
+    p(y)  = the local ROW PITCH in image px at image row y
+            (the screen distance between two consecutive board rows at that depth)
+
+    d(y)  = ( ln p(y) - ln p(y_far) ) / ( ln p(y_near) - ln p(y_far) )      in [0,1]
+            0 at the far edge of the measured ladder, 1 at the near edge.
+
+WHY IT NEEDS NO TILE.  d is built only from RATIOS of p. Any global scale factor —
+px per tile, image resampling, a different render size — multiplies every p by the
+same constant and cancels in every ratio. No inset, no maze layout, no anchor enters.
+This is the depth analogue of STONES.txt's ruler-free size statistic (stone diameter
+over local band width).
+
+WHY IT IS MEASURABLE ON THE REFERENCE.  The reference carries its own row ladder in
+its BEADS: output/pitch/lattice.mjs recovers 28 bead bands over y 112..602 and their
+pitches, with published controls (SYNTH-FLAT, SYNTH-PINHOLE and our own projection).
+This round re-runs that instrument itself rather than quoting it.
+
+  D0  PROOF OF SIGHT, MANDATORY.  The same ladder instrument is run on OUR board,
+      where the projection's answer is known exactly. It must recover it:
+         max over the visible rows of | d_lattice(y) - d_projection(y) |  <=  0.05
+      A run in which D0 misses produces NO reference depth verdict at all. The
+      reference's ladder is only credible because the identical code recovers ours.
+
+  D1  THE ONE ASSUMPTION, STATED.  d normalises each subject to its own far/near
+      ends, so the two coordinates coincide only if the two frames span the SAME
+      DEPTH RATIO. That is not assumed, it is measured and printed:
+         KY(S) = p(y_near) / p(y_far)     for each subject
+      The transfer is legitimate iff  | ln KY(OURS) - ln KY(REF) | <= ln(1.10).
+      If it is larger, d is reported in each subject's own coordinate and the
+      implementation is handed the reference profile PLUS the exact re-scaling it
+      would have to assume. A stated assumption is a deliverable.
+
+  D2  THE LENGTH UNIT is p(y) itself — one row pitch — so every window, radius and
+      lag in this round is in ROW PITCHES on both subjects and carries no anchor.
+      Its one soft spot is stated in advance: on our board a bead band IS a board row
+      (proved against the projection by D0); on the reference a bead band is a bead
+      row, which we cannot prove is one board row. If the reference beads skip rows,
+      every WINDOW SIZE here is out by that integer — but d is a ratio and is immune.
+
+================================================================================
+2.  THE DECISION QUANTITIES — same code, both subjects, per depth bin
+================================================================================
+Bins: 6 equal bins in d over [0,1].  Bin 1 is the FAR bin, bin 6 the NEAR bin.
+Stone pixels: ROI AND NOT warm (the repo's own lava classifier) AND at least 0.20
+row pitches from any dot, so bead bloom is not counted as stone.
+
+  M1  MEDIAN STONE LUMINANCE.  Y*(S,b) = median linear Y (the repo's own lumB) over
+      stone pixels in bin b, DIVIDED by that subject's whole-ROI median stone Y.
+      A ratio: the two subjects' exposures cannot enter.
+
+  M2  LOCAL CONTRAST.  For a sample stone pixel, over the stone pixels within a disc
+      of radius 0.5 row pitches:
+         c = ( p84 - p16 ) / ( 2 * median )      of linear Y
+      C(S,b) = median of c over samples in bin b.
+      DEFENCE OF THE DEFINITION: it is a relative amplitude (exposure cancels), it is
+      percentile-based (a lava shore inside the window cannot dominate it), and its
+      window is a fixed PHYSICAL size on both subjects (0.5 row pitches), so
+      perspective alone cannot move it.
+      ITS NULLS, both required:
+        N1 HISTOGRAM NULL — recompute c after permuting the Y values among the stone
+           pixels of the SAME BIN. Destroys spatial structure, keeps the histogram.
+           C/N1 < 1 quantifies how much of the bin's spread is spatial structure at
+           scales LARGER than the window. A contrast number with no null is not
+           interpretable and will not be printed without this one.
+        N2 CROSS-AXIS NULL — the identical statistic binned along the board's
+           HORIZONTAL axis (where there is no depth) instead of along d. The far/near
+           ratio measured across x-bins is the amplitude a "grade" can reach by
+           accident on this board.
+
+  M3  SATURATION.  median over stone pixels of  (max-min)/max  of the LINEAR RGB
+      triple, and beside it the repo's own r-chromaticity rw = R/(R+G+B).
+      Reported as a ratio to the subject's own whole-ROI median, like M1.
+
+  M4  APPARENT SHARPNESS (ACUTANCE).
+         A(S,b) = median |Y(x+h1) - Y(x-h1)|  /  median |Y(x+h2) - Y(x-h2)|
+      with h1 = 0.15 and h2 = 0.60 row pitches, sampled on stone pixels.
+      WHAT IT IS A FUNCTION OF, written down before any retune (house law 5):
+         (a) the texture's spectral slope,
+         (b) optical/render blur,
+         (c) the CODEC — the reference is a JPEG and ours is a lossless buffer,
+         (d) the sampling resolution in px per row.
+      It is constructed to be invariant to (d) ALONE by expressing both lags in row
+      pitches — but only while both lags exceed the sampling floor, so a bin whose
+      h1 < 1.5 px is printed as UNMEASURABLE, never as a number.
+      Because (d) cannot be fully removed by construction, the primary acutance
+      comparison is on a RESOLUTION-MATCHED pair: our device buffer box-downsampled
+      in linear light to the size the player is judged at (ATSIZE377 = /3), which
+      brings our px-per-row to within ~15% of the reference's. Native and matched are
+      both printed. If they disagree in DIRECTION, no acutance verdict is issued.
+      ITS PROOF OF SIGHT, MANDATORY:
+        N3 INSERTED-BLUR CONTROL — the NEAR bin of each subject is re-measured after
+           a Gaussian blur of sigma = 0.10 row pitches. A(near) MUST fall by at least
+           10% relative on both subjects. If A cannot see a blur that was inserted by
+           hand, it cannot see one that was baked in, and M4 produces no verdict.
+
+  M5  BIN COUNTS AND CONFOUNDS, printed beside every statistic, never after it:
+      stone-pixel count, stone count, pool-lava area fraction, and M1 recomputed on
+      only those stone pixels whose distance to lava is within [0.3, 0.8] row pitches
+      — so "the far rows are darker" cannot be "the far rows have less fire in them".
+      A BIN IS REPORTABLE only if it holds >= 2000 stone pixels AND >= 12 stones.
+      A thinner bin is printed as THIN with its counts and is excluded from every bar.
+
+================================================================================
+3.  THE BARS — pre-registered, as formulas, the reference's numbers substituted later
+================================================================================
+Let  L(S,b) = ln Y*(S,b),  and  G(S) = Y*(S, NEAR) / Y*(S, FAR)   (the grade
+amplitude; G < 1 means the far rows are DARKER than the near ones).
+
+  B1  AMPLITUDE.       | ln G(OURS) - ln G(REF) |  <=  ln(1.15)
+  B2  SHAPE.           RMS over reportable bins of ( L(OURS,b) - L(REF,b) )  <=  ln(1.10)
+                       (each L taken relative to its own subject's median, per M1, so
+                       this compares PROFILES and not exposures)
+  B3  MONOTONE.        Y*(OURS,.) monotone in d in the same DIRECTION as the
+                       reference's, every step within -0.02 in ln of monotone.
+                       IF THE REFERENCE IS NOT MONOTONE, B3 IS VOID and says so —
+                       a bar that demands a property the target does not have is a
+                       bar aimed at nothing.
+  B4  SATURATION.      | ln S*(OURS,b) - ln S*(REF,b) |  <=  ln(1.15) for every
+                       reportable bin.
+  B5  ACUTANCE.        | ln A(OURS,b) - ln A(REF,b) |  <=  ln(1.20) for every
+                       reportable bin, on the RESOLUTION-MATCHED pair, and only if
+                       N3 passed on both subjects.
+  B6  NEAR ROWS CHANGE LEAST — a BOUND on the transfer function itself, evaluable
+                       without rendering anything:
+                         for every row with d >= 0.85:  | gain(d) - 1 |  <=  0.02
+                         gain(d) monotone non-decreasing in d
+                         gain(d) in [G_MIN, 1] for every d
+  B7  DOT-CORE FLOOR.  After the grade, in EVERY bin:
+                         median dot-core linear Y  >=  0.85 x its value today
+                         dot-core Y / local stone Y  >=  its value today
+                       i.e. a dot may lose brightness only more slowly than the stone
+                       it sits on, so the bead never gets closer to the floor.
+  B8  CLAMP, NEVER THE CHECK.  If the implemented grade tips any existing gate, the
+                       ONLY quantity permitted to move is the single scalar G_MIN,
+                       raised until the gate is green, and the raised value must be
+                       printed in the implementation's report. No bar in this file,
+                       and no existing gate, may be retargeted, softened or deleted.
+                       The gates known to be at risk are named now so the report
+                       cannot pick a convenient one later:
+                         _qa-recess (lip contrast), _qa-povverify, _qa-pacaudit,
+                         the dead-coin-on-floor legibility check (3.02:1 today,
+                         margin +0.02 — the thinnest margin in the repo and the one
+                         a luminance grade is most likely to eat), validate.mjs.
+
+================================================================================
+4.  THE MUST-FAIL CONTROLS — the cheapest proof this bar can see its subject
+================================================================================
+This repo has already shipped a prereg whose controls PASS (output/stones/
+PREREG-REAUTHOR.txt: three of six bars were already green on the board Tim rejected).
+That is the failure this section exists to prevent, and every control here is
+EVALUATED IN THIS ROUND, on today's board, before the bar is adopted.
+
+  C-RED-1  THE BOARD AS IT SHIPS TODAY MUST READ RED ON B1 AND B2.
+           Today's board has no depth grade of any kind. If it nevertheless lands
+           inside B1 and B2, then the reference's grade is one we already have and
+           THE BRIEF'S PREMISE IS REFUTED — which is reported as the finding, and no
+           grade is built. Either outcome is a result; a silent pass is not.
+
+  C-RED-2  A WRONG-AXIS GRADE MUST READ RED. The identical statistic is computed with
+           the depth bins replaced by HORIZONTAL bins across the board (M2's N2). If
+           the reference's profile along x is as strong as along d, the "depth" story
+           is dead and B1/B2 are measuring a gradient, not a depth grade. Required:
+             | ln G_x(REF) |  <=  0.5 x | ln G_d(REF) |
+           If it is not, this round reports NO depth grade.
+
+  C-RED-3  THE DOT FLOOR MUST BE ABLE TO FAIL. B7 is evaluated on a MUTANT grade
+           with the floor DISABLED (the far-row gain applied to dot cores at full
+           strength) using today's measured dot-core luminances. That mutant MUST
+           read RED on B7. A floor that nothing can breach is not a floor.
+
+  C-RED-4  THE ACUTANCE STATISTIC MUST SEE A BLUR (N3 above).
+
+  C-RED-5  THE DEPTH LADDER MUST SEE DEPTH (D0 above): the lattice instrument run on
+           our own board must recover the projection's own ladder to |dd| <= 0.05.
+
+A run in which C-RED-2, C-RED-4 or C-RED-5 does not go the required way produces NO
+verdict on the statistic it guards. C-RED-1 and C-RED-3 going the WRONG way are
+findings, and are reported as findings rather than repaired.
+
+================================================================================
+5.  THE TRANSFER FUNCTION — its form is fixed here, its constants are not
+================================================================================
+ONE function, row index in, grade out. Its FORM is pre-registered so the fit cannot
+be chosen after the data are seen:
+
+    d      = normalised log-depth of the row, from the projection's own ladder
+    gain(d)   = clamp( GF^(1-d) , G_MIN , 1 )        luminance multiplier
+    sat(d)    = clamp( SF^(1-d) , S_MIN , 1 )        saturation multiplier
+    blur(d)   = BF * (1-d) * p(d)                    gaussian sigma, in px, 0 at near
+    dotGain(d)= max( gain(d) , DOT_FLOOR )           DOT_FLOOR pre-set at 0.85
+
+Two free constants per channel (GF, G_MIN), (SF, S_MIN), one for blur (BF), and they
+are fitted to the RESIDUAL profile — the reference's profile DIVIDED BY ours — so the
+grade transports only the DIFFERENCE and never the reference's exposure. The fit's
+residual is printed. A log-linear form is chosen because gain(d)=1 at d=1 is then
+exact by construction, which is what makes B6 a property of the function rather than
+an intention.
+
+================================================================================
+6.  THE ORTHOGONALITY TEST — reported whatever it says
+================================================================================
+  O1  Job 1's own statistic (per-stone plane RAMP = plane range / stone mean, with
+      its permutation null) computed PER DEPTH BIN. If RAMP varies with depth by more
+      than 20% across bins on either subject, the two jobs are NOT separable and that
+      is a finding worth more than the table.
+  O2  M1 recomputed on per-stone MEANS (one value per stone) instead of per-pixel.
+      If the depth trend survives, it is a level shift per row — Job 2's term. If it
+      only exists per-pixel, it is a within-stone term — Job 1's.
+  O3  A permutation test on the depth trend: Spearman rho between each stone's mean Y
+      and its d, against 2000 shuffles of the stone-to-depth assignment. The p-value
+      is printed with the rho. A trend with no p-value is not printed.
+
+================================================================================
+8.  THE EVALUATION — appended after the run, nothing above was edited
+================================================================================
+Everything from here down was written AFTER the measurement. Nothing above this
+line was changed except by amendment 1, which is dated and reasoned. The full
+numbers are in DEPTHGRADE.txt; this is the scorecard of THIS FILE against itself.
+
+  THE CONTROLS
+    D0a  SYNTH-FLAT       KX truth 1.0000  measured 1.0002            PASS
+    D0b  SYNTH-CONVERGE   KX truth 1.4405  measured 1.4426,           PASS
+                          max |d - d_truth| 0.0098 against a bar of 0.05
+    D0c  the reference reads KX 1.4363 against output/pitch's
+         independently published 1.4405                               corroborates
+    D1   |ln KX(ours)/KX(ref)| 0.0177 against ln(1.10) 0.0953         PASS
+    C-RED-2 CROSS-AXIS    |ln Gx(REF)| 0.0608 against the required
+                          <= 0.5|ln Gd| = 0.0402                      FAIL
+    C-RED-4 INSERTED BLUR drop 7.9% (ref) / 6.5% (ours) against 10%   FAIL
+    C-RED-1 TODAY IS RED  B1 RED at 0.1405 vs 0.1398 — by 0.5%
+                          B2 GREEN at 0.0727 vs 0.0953                PARTIAL FAIL
+    C-RED-3 DOT FLOOR     the fitted gain reaches 0.9566, never 0.85  FAIL (vacuous)
+    C-RED-5 = D0                                                      PASS
+
+  WHAT THAT MEANS, AND IT IS NOT A TECHNICALITY
+  C-RED-2 failing is not a defect in the instrument — it is the answer. The
+  reference's stone luminance varies MORE across the board than down it (max/min
+  1.32 vs 1.18), and O4 ranks four rival orderings on the same stones:
+      luminance <- radius from board centre  R^2 0.170  p 0.0005
+      luminance <- across-board offset       R^2 0.102  p 0.0005
+      luminance <- distance to lava          R^2 0.022  p 0.006
+      luminance <- DEPTH                     R^2 0.0007 p 0.635
+  THE REFERENCE HAS NO DEPTH GRADE IN LUMINANCE. Per section 4 of this file,
+  C-RED-2 failing means this round issues NO depth verdict on M1, and that is
+  reported as the finding rather than worked around. The luminance clause of the
+  brief is refuted the same way Job 1's premise was.
+
+  B7 IS VACUOUS AS WRITTEN, and C-RED-3 is what caught it: a dot floor of 0.85
+  cannot be breached by a grade whose strongest gain is 0.9566. B7 binds only if
+  an implementation chooses a grade stronger than the measurement supports. It is
+  left in place, unmoved, with that stated.
+
+  B3 IS VOID: the reference's own Y* profile is not monotone in d, so a bar
+  demanding monotonicity is aimed at nothing.
+
+  B5 HAS NO VERDICT because C-RED-4 failed. The control fired in the right
+  direction and well above the statistic's own noise (7.9% against 0.5% on the
+  reference) but under the 10% this file demanded. The 10% was chosen without
+  knowing the statistic's sensitivity — a defect of this prereg, not of the art.
+  IT IS NOT MOVED. What would have been needed to make M4 usable is a larger
+  inserted blur or a bar set from a measured sensitivity curve; neither is done
+  here, and B5 therefore stands unresolved.
+
+  AND THE ONE THIS FILE GOT WRONG, said plainly: B1/B2 were pointed at luminance
+  because the brief points there. B2's must-fail control does NOT fail. That is
+  the identical defect output/stones/PREREG-REAUTHOR.txt carries and which section
+  4 of this file was written to prevent. It could not be prevented by care in
+  writing the bar, because the channel the bar measures has no depth structure to
+  bite on. The lesson is not "write the bar better" — it is that A MUST-FAIL
+  CONTROL CAN FAIL TO FAIL BECAUSE THE PREMISE IS WRONG, and when it does, that is
+  information about the premise.
+
+================================================================================
+9.  W1 / W2 — A SECOND, NON-BLIND PREREG FOR THE IMPLEMENTATION HALF
+================================================================================
+NOT BLIND, AND LABELLED AS SUCH. Written after the measurement, because O4 found
+the reference's depth-ordered signal is its COLOUR TEMPERATURE:
+      warmth <- DEPTH   R^2 0.126  p 0.0005  on the reference
+      warmth <- DEPTH   R^2 0.049  p 0.0005  on ours
+      and depth is the strongest of all four rival predictors for warmth on BOTH.
+A bar chosen after the data is weaker evidence than one chosen before. The only
+thing that makes it usable is that its controls are run, printed, and pass.
+
+  warmth(b) = median linear r-chromaticity / median linear b-chromaticity over the
+              bin's stone pixels;  warmth*(b) = that over the subject's own median.
+  Gw(S)     = warmth*(near bin) / warmth*(far bin).
+
+  W1  | ln Gw(OURS) - ln Gw(REF) |  <=  ln(1.15)
+  W2  RMS over reportable bins of ( ln warmth*(OURS,b) - ln warmth*(REF,b) ) <= ln(1.10)
+
+  ITS THREE CONTROLS, ALL EVALUATED, ALL PRINTED IN DEPTHGRADE.txt:
+   W-CTL-1  TODAY MUST BE RED.
+            W1 = 0.3403, 2.44x its bar.   W2 = 0.1409, 1.48x its bar.   RED. PASS.
+            (the numbers that make it red: Gw(REF) 0.6243 against Gw(OURS) 0.8774 —
+             the reference's far edge is 1.60x warmer than its near edge, ours only
+             1.14x)
+   W-CTL-2  A RIGHT-SIZED GRADE POINTING THE WRONG WAY MUST BE RED. The reference's
+            own profile reversed far-for-near: W1 0.9422 RED, W2 0.3004 RED. PASS.
+            Without this the bar could be measuring spread rather than a grade.
+   W-CTL-3  THE BAR MUST BE SATISFIABLE. The reference's own profile substituted for
+            ours: W1 0.0000 GREEN, W2 0.0000 GREEN. PASS.
+
+  AND THE CAVEAT THAT MUST TRAVEL WITH IT: the reference's warmth profile is
+      1.502  1.103  1.062  0.938  0.918  0.938      (far -> near)
+  so the effect is CONCENTRATED IN THE FAR BIN — bin 1 sits 36% above bin 2 and
+  bins 2..6 are nearly flat. The pre-registered log-linear form WF^(1-d) carries a
+  0.1043 ln residual for that, and WF = 1.1788 therefore UNDER-warms the far edge
+  and OVER-warms the middle. Bin 1 is also the bin against the far ROI boundary,
+  where the board's outer rim and the cave behind it are closest, and THIS ROUND
+  DID NOT SEPARATE "the far ROWS are warmer" from "the far RIM is warmer". An
+  implementation that swaps the ramp for a lookup table would bake in whichever it
+  is. That separation is one more ROI split and is NOT DONE HERE.
+
+================================================================================
+10.  WHAT THIS ROUND DID NOT VERIFY — stated plainly, none of it hidden
+================================================================================
+A stated assumption is a deliverable; a hidden one is the defect this repo keeps
+paying for. Everything here is a limit of THIS round, not a finding.
+
+ 1. NO GRADE WAS IMPLEMENTED, so B8 (clamp the grade, never the check) is stated
+    and UNTESTED. No existing gate — _qa-recess, _qa-povverify, _qa-pacaudit,
+    validate.mjs, the dead-coin-on-floor legibility check at 3.02:1 with a +0.02
+    margin — was run against a graded board. Whether any of them tips, and what
+    G_MIN would have to become, is unknown.
+
+ 2. THE REFERENCE'S ROI POLYGON IS NOT MEASURED. The board quad is inherited
+    VERBATIM from output/stones/stones.mjs (yTop 92, xTopL 252, xTopR 1032,
+    yBot 630, xBotL 112, xBotR 1170, inset 16), where it is hand-typed. Only the
+    LADDER inside it is measured here. The quad is used for the ROI and for the
+    cross-axis coordinate; the depth coordinate does not depend on it.
+
+ 3. "ONE BEAD BAND = ONE BOARD ROW" is proved on our board (against the
+    projection) and ASSUMED on the reference. d is immune — it is a ratio — but
+    every WINDOW SIZE in this round would be out by that integer if the reference's
+    beads skip rows. The measured cell aspect (w/p 1.74 far, 1.02 near) is the only
+    evidence against skipping, and it is weak evidence.
+
+ 4. THE FAR BIN IS NOT SEPARATED FROM THE FAR RIM. Bin 1 carries most of the
+    warmth effect and also abuts the ROI's far boundary, where the board's outer
+    rim and the cave behind it are closest. "The far ROWS are warmer" and "the far
+    RIM is warmer" would look identical to this instrument.
+
+ 5. OUR BOARD'S ROI IS CLIPPED ON THE RIGHT AT NEAR ROWS. The projection puts the
+    near rows wider than the 1131 px canvas, so our cross-axis coordinate does not
+    cover our board symmetrically at near depth. It decided nothing here — ours
+    reads ax R^2 0.0012 — but our cross-axis null is not a symmetric measurement
+    and the REFERENCE's is what C-RED-2 turned on.
+
+ 6. ACUTANCE HAS NO VERDICT (C-RED-4 under its bar), so "blur baked into far rows"
+    is neither supported nor refuted by this round. BF is set to 0 in grade.mjs for
+    that reason and not because a blur was measured and found to be zero.
+
+ 7. CODEC IS NOT SEPARATED. The reference is a JPEG at 1280x720; ours is a lossless
+    device buffer. Contrast and acutance both see that. The resolution match
+    (box-downsample in linear light to the reference's px-per-column) removes the
+    sampling difference but not the compression.
+
+ 8. THE LAVA-DISTANCE CONTROL IS APPROXIMATE. Distance-to-lava is an isotropic
+    pixel distance divided by an isotropic board unit sqrt(w*p); board space is
+    anisotropic (aspect 1.02..1.74 on the reference), so the 0.3..0.8 band is a
+    band of slightly varying width in board terms.
+
+ 9. THE MEASUREMENT REDIRECTS THE JOB, AND THAT IS A DECISION, NOT A MEASUREMENT.
+    Whether Tim wants a colour-temperature grade instead of the luminance one the
+    brief names has not been asked. Nothing here should be built before he does.
+
+10. R^2 IS SMALL EVERYWHERE. The strongest single relationship in either picture is
+    the reference's luminance against radius at R^2 0.170, and warmth against depth
+    is 0.126. Stone-to-stone scatter dominates both. The effects are real (p 0.0005
+    on 333 stones) and they are small; a grade built on them will be a subtle one.
+
+================================================================================
+7.  WHAT THIS ROUND MAY NOT DO
+================================================================================
+- May not modify js/game.js or any file the game loads, or anything under swoobah-man/js/.
+- May not modify, retarget, soften or delete any _qa-*.mjs or any existing prereg.
+- May not commit.
+- Writes ONLY inside swoobah-man/output/depthgrade/.
+- Serves the repo READ-ONLY on port 5711 and kills its own server and browser in a
+  finally block.
+- Grabs our board ONCE and reuses that frame for every statistic, so a concurrent
+  edit to js/game.js cannot average itself into the numbers.

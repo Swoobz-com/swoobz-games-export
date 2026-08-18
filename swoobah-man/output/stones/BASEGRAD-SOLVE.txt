@@ -1,0 +1,39 @@
+BASE SHADOW — output/stones/basegrad.mjs
+==============================================================================
+mode solve   segmentation SEG = {"sigma":1.2,"lmR":5,"k":1.02,"minSeed":8}   canvas 1131x1989
+frozen axis L (derived as stones.mjs does, over 938 reference regions)
+   L        = (0.485, -0.874)     <- the axis the PUBLISHED 0.945 / 1.018 were computed on
+   L_PREREG = (0.257, -0.967)     <- the numeral AMENDMENT 1 quotes
+ours band rows 13..23 (canvas y 437..1025)
+reference band image rows 273..449, 312 stones
+the base shot reports the AO hook as PRESENT, amplitude 1.3443
+
+SOLVE — three measured points, one straight line, one confirming run
+  pre-declared a1 = 0.6  a2 = 1.2   (BASEGRAD-PREDECLARED.txt)
+
+  THE BUILD SERVED TO THIS RUN — read back over HTTP from this process's own server
+    js/game.js  435333 bytes  sha256 dc67f3d8f604ec59795d84f4d04af6e70ef9916842f1e30704fb957c3b19c0e8
+    COB_BEV 0.18 · COB_GROUT_D 0.6 · COB_GROUT 0.062 · COB_CONTACT 0.22 · COB_S 0.286 · COB_VAR 0.3 · COB_GRAIN 0.1
+    COB_AO_D0 0.33 · COB_AO_D1 1 · COB_AO_A in the file 1.3443 (OVERRIDDEN by the hook on every shot below)
+  camera state (projection-ladder hash, one page load, constant here) cam 1992943096
+
+  A          SHELL      SHELL(L_PREREG)   G1 fixed   G2 contact   G3 p50 cells   band n   frame fp
+  0           0.9955     0.9947         1.0717     1.4565       0.2857       1332   530759295
+  0.6         0.9902     1.0051         1.1167     1.5737       0.2922       1300   2173465890
+  1.2         0.9505     0.9421         1.1229     1.7218       0.2976       1191   1299843015
+
+  FIT   SHELL(A) = 1.00125 - 0.03752 A   (ordinary least squares, three points)
+        residual at A=0: measured 0.99550 - fitted 1.00125 = -0.00575
+        residual at A=0.6: measured 0.99024 - fitted 0.97874 = +0.01150
+        residual at A=1.2: measured 0.95048 - fitted 0.95623 = -0.00575
+  SOLVE SHELL(A*) = 0.945  ->  A* = 1.4994
+
+  THE CONFIRMING RUN — the only other amplitude rendered
+  1.4994      0.9343     0.9433         1.1158     1.7636       0.2985       1169   316271916
+
+  B7   |SHELL(A*) - 0.945| = 0.01067  against 0.0146
+  B7   band [0.9304, 0.9596]  ->  IN BAND
+
+  C-G1 THE MUST-FAIL CONTROL (amplitude 0, same process, same frame, one variable)
+    (i)  SHELL(0) = 0.9955 outside [0.9304, 0.9596] ?  YES — the treatment-off build FAILS the bar
+    (ii) |SHELL(0) - 1.018| = 0.0225  <= 0.0146 ?  NO

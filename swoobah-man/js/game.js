@@ -2545,8 +2545,107 @@
   var COB_CONTACT = 0.22;       // directional depth of the base shadow
   var COB_LIT_D0  = 0.10;       // cells: lava-lit until here
   var COB_LIT_D1  = 0.55;       // ... and plain 'up' beyond here
+  /* ── TONE 0 — THE BODY'S OWN BASE SHADOW, AND IT IS NOT A SECOND BEVEL ─────
+   * WHAT IT IS. A broad darkening across the LOWER BODY of each cobble, on the
+   * frozen DOWN axis in board space, in units of the stone's OWN radius — so
+   * it is scale-free and a slab and a chip get the same shadow in proportion,
+   * not the same shadow in pixels.
+   *
+   * WHAT IT IS NOT, and both halves matter:
+   *   - NOT THE KEY LIGHT. It never turns with the lava. That was measured:
+   *     keying the contact term to the local lava light moved the shell
+   *     statistic 0.999 -> 1.029, i.e. AWAY from the reference's 0.945, while
+   *     the reference itself has per-stone light agreement R 0.253 — no key at
+   *     all — and still reads 0.945 on a frozen axis. A shadow that survives
+   *     having no key light is AMBIENT OCCLUSION and its direction is DOWN.
+   *   - NOT A SEAM. COB_CONTACT modulates the crack; this shades the BODY. The
+   *     two are the same physical fact at two scales and they agree on axis by
+   *     construction (COB_CONTACT picks its owner by `C.gy[k1] <= C.gy[k2]`,
+   *     which is this same DOWN). Neither replaces the other: the seam term was
+   *     measured under-powered by ~9x and the grout depth clamps long before it
+   *     could carry this, which is why a second, broader term exists at all.
+   *   - NOT AN OUTLINE. The whole point is that it must not hug the edge. The
+   *     statistic it answers to reads only the outer 2-px ring, so a thin edge
+   *     darkening would satisfy the number and reproduce the very defect being
+   *     removed. The stops below are chosen to shade the lower THIRD of the
+   *     body and are stated here so that narrowing them is visible as a change.
+   *
+   * THE STOPS, IN RADII. The body runs n = (v - centroid) / radius over about
+   * [-1, +1]. D0 0.33 starts the ramp a third of the way down from the centre;
+   * D1 1.00 reaches full at the bottom of the body. That is the bottom third of
+   * the stone's height, ~0.12 cells of smooth ramp on a p50 stone against the
+   * grout's 0.062-cell half-width — four times the seam's scale, which is what
+   * "broad, not seam-hugging" means in numbers.
+   *
+   * WHAT IT ANSWERS TO. `baseMed` in output/stones/stones.mjs `amplitude()` —
+   * the shell's down-light / up-light on the frozen axis, reference 0.945. The
+   * bar is PREREG-REAUTHOR.txt AMENDMENT 1 B7, |SHELL - 0.945| <= 0.0146, and
+   * it was written by another party before this term existed.
+   *
+   * HOW 1.4994 WAS ARRIVED AT, AND IT WAS NEVER NUDGED. §D's named remedy for
+   * the tripped guard G1 moved COB_BEV 0.30 -> 0.18 (see that constant below),
+   * and §D requires A* to be re-solved after it moves, so the whole of §C was
+   * run again from the beginning on the remedied build. One absurd probe first
+   * (A = 2 -> SHELL 0.9301, against 0.9955 at A = 0) to show the mechanism
+   * still drives the statistic on the new shader; then the two amplitudes
+   * DECLARED IN ADVANCE from that chord (BASEGRAD-PREDECLARED.txt round 2:
+   * a1 0.60, a2 1.20 — the same pair, because the same rule applied to a chord
+   * that barely moved returns the same numbers); then the straight line through
+   * the three measured points,
+   *        SHELL(A) = 1.00125 - 0.03752 A     (0.9955 / 0.9902 / 0.9505)
+   * solved at 0.945; then ONE confirming run, which read 0.9343 — in band on
+   * the first attempt, so the single further solve the amendment allows for a
+   * non-linearity was not needed and not used.
+   *
+   * WHICH BUILD THAT SOLVE RAN AGAINST IS RECORDED, NOT ASSERTED. Round 1's
+   * BASEGRAD-SOLVE.txt was taken off a build that had no encoder floor and a
+   * different COB_AO_A, and an auditor reading it would have concluded the job
+   * failed its own must-fail control. `solve` mode now reads js/game.js back
+   * OVER THE WIRE from the server it is measuring and prints its sha256 and
+   * every COB_* constant into the artefact. The recorded solve is the shipped
+   * solve because the record says which bytes it served.
+   *
+   * VIEW.RECESS.baseAO(0) is its must-fail control, one variable in one
+   * process: it returns the shell to 0.9955 on the measurement path this solve
+   * ran on, and to 1.0079 on the second path (see COB_BEV below). Against the
+   * published 1.018 those are |0.0225| and |0.0101| — clause (ii)'s 0.0146
+   * tolerance falls BETWEEN them, so that clause's verdict is a property of
+   * which instrument path measured it. Clause (i) — the treatment-off board
+   * must FAIL B7's band — holds on both, with room. */
+  var COB_AO_A    = 1.4994;     // amplitude — SOLVED, see above. Never nudged.
+  var COB_AO_D0   = 0.33;       // radii: the ramp starts here, below the centre
+  var COB_AO_D1   = 1.00;       // ... and is full at the bottom of the body
   var COB_VAR     = 0.30;       // per-cobble value jitter
-  var COB_BEV     = 0.30;       // per-cobble shading along LIGHT_L — GAP 1
+  /* 0.30 -> 0.18 IS GUARD G1's NAMED REMEDY, APPLIED. The base shadow added
+   * above is nearly collinear with the frozen light axis, so it inflates the
+   * per-stone lit/shadow ratio this bevel carries and trips AMENDMENT 1 §D's
+   * |G1 - 1.046| > 0.070. §D names the fix in its own words: "lower COB_BEV and
+   * re-solve A*". Both halves were done, in that order, and A* above is the
+   * root of a fit re-run on THIS bevel and not carried over from the old one.
+   *
+   * WHAT IT BUYS, at the solved amplitude, on both measurement paths:
+   *     COB_BEV 0.30   G1 1.1604 (path 1) · 1.1273 (path 2)   TRIPPED, both
+   *     COB_BEV 0.18   G1 1.1158 (path 1) · 1.0959 (path 2)   inside, both
+   * On path 1 that is |G1 - 1.046| = 0.0698 against a 0.070 trip-wire — inside
+   * by 0.0002, which is NOT a margin. It is quoted as "inside" only because the
+   * trip-wire is a stated number; nobody should read it as headroom.
+   *
+   * WHY ROUND 1 DECLINED THIS AND WHY THAT IS NOW SUPERSEDED. Round 1 read
+   * SHELL(0) = 1.0135 at bevel 0.30 and 0.9955 at bevel 0.18 and concluded the
+   * bevel drags the must-fail control's clause (ii) out of tolerance. Those two
+   * numbers are from DIFFERENT MEASUREMENT PATHS, not from one path at two
+   * bevels. Measured within one path, three loads each, bit-identical:
+   *     path 1 (probe/solve, the main page)    0.30 -> 1.0104   0.18 -> 0.9955
+   *     path 2 (mut, a secondary page)         0.30 -> 1.0135   0.18 -> 1.0079
+   * The bevel moves SHELL(0) by 0.0056 on path 2; the PATH moves it by 0.0124
+   * at the same bevel. The path term is larger than the effect round 1
+   * attributed to the bevel, and larger than half of clause (ii)'s own
+   * tolerance. Its cause is NOT established: the projection ladder, the ROI and
+   * the amplitude are bit-identical across the two paths, and grabRef was ruled
+   * out (the base shot and a probe row at the same amplitude either side of it
+   * agree on every field). That is an open instrument finding, recorded here
+   * because a verdict quoted without its path is not a verdict. */
+  var COB_BEV     = 0.18;       // per-cobble shading along LIGHT_L — GAP 1
   var COB_GRAIN   = 0.10;       // fine grain inside a cobble
 
   /* THE SPILL AND THE LIP. Every number here is in CELLS and every one of them
@@ -3016,7 +3115,7 @@
    * whatever the control left behind. See RECESS.flat. */
   var REC_SHIP = { bev: COB_BEV, spill: SPILL_A, contact: CONTACT_A,
                    trough: TROUGH_A, seat: SEAT_A,
-                   long: DOT_LONG, short: DOT_SHORT };
+                   long: DOT_LONG, short: DOT_SHORT, ao: COB_AO_A };
   var recFlat = false;
 
   /* THE FIRE RAMP, RESOLVED ONCE INTO LINEAR LIGHT. Built lazily as three
@@ -3705,6 +3804,19 @@
             /* TONE 1 and TONE 2 — the lit top and the shadowed flank */
             var bx = u - C.gx[k1], by = v - C.gy[k1];
             Y += COB_BEV * (bx * Lxs + by * Lys) / C.gr[k1];
+            /* TONE 0 — THE BASE SHADOW ACROSS THE LOWER BODY. Board-space DOWN,
+             * in radii of this cobble, through the file's ONE smooth01. See the
+             * COB_AO_* block for what this is, what it is not, and which
+             * measurement it answers to. It is applied BEFORE the grout multiply
+             * so the seam sits inside the shadow the body is already casting,
+             * rather than beside it. */
+            var aoN = (v - C.gy[k1]) / (C.gr[k1] + 1e-9);
+            var aoK = COB_AO_A * smooth01((aoN - COB_AO_D0) / (COB_AO_D1 - COB_AO_D0));
+            /* the clamp is a floor on the stone, not a shape on the ramp: it is
+             * unreachable at any solved amplitude and exists so an ABSURD probe
+             * cannot drive the body negative and flip the statistic's sign. */
+            if (aoK > 0.95) aoK = 0.95;
+            Y *= 1 - aoK;
             if (k2 >= 0 && C.root[k2] !== C.root[k1]) {
               var gsep = Math.sqrt(f2) - Math.sqrt(f1);
               var gw = 1 - smooth01(gsep / COB_GROUT);
@@ -3762,7 +3874,51 @@
             }
           }
           Y *= 1 + COB_GRAIN * (heatNoise(u * 27.3 + 4.1, v * 27.3 + 9.7) - 0.5) * 2;
-          if (Y < 0.02) Y = 0.02;
+          /* THE STONE'S DARK FLOOR, AND 0.060 IS DERIVED FROM THE ENCODER, NOT
+           * PICKED. 0.02 let the board paint pure #000000 once the base shadow
+           * went in, and `output/dots/measure.mjs`'s colour law rejects a single
+           * pure-black pixel outright — measured 0 before the shadow and 1172
+           * after. THE STONE FIELD IS CLAMPED, NOT THE CHECK.
+           *
+           * AND IT IS NOT ENOUGH, WHICH IS THE JOB'S OPEN BLOCKER. The bound
+           * below is derived for the BOARD's own encode. measure.mjs reads a
+           * LOBBY frame, and the PLACE A BET plate is 0.9-alpha black, so every
+           * board byte under it is multiplied by 0.1 before it is counted. At
+           * Y = 0.060 the stone encodes to roughly #050204; a tenth of that is
+           * #000000 in all three channels. The floor is therefore short by
+           * about an order of magnitude AGAINST THE PLATE, and no floor that
+           * closed that gap would still be a floor — it would be a tenfold lift
+           * of the darkest stone, i.e. the shadow deleted. Measured on the
+           * final build: 480 / 452 pure-black pixels through measure.mjs, and
+           * ZERO on the un-paused PLAY frame at device resolution, which has no
+           * plate over the board. The board never reaches the black point; the
+           * plate takes it there. Raising this floor was NOT attempted: it is
+           * the wrong lever and the decision is the plate's owner's.
+           *
+           * The arithmetic. `enc` is a 4096-step table indexed by `(v*4096)|0`,
+           * so ANY linear channel below 1/4096 = 2.4414e-4 encodes to byte 0.
+           * The only term that MULTIPLIES this stone after Y is fixed is the
+           * trough, which reaches 1 - TROUGH_A = 0.38; the spill, the contact
+           * and the ember seat all ADD, so they can only help. The tightest
+           * channel is GREEN at STONE_LIN[1] = 0.0116. So the floor must satisfy
+           *     0.0116 x Y x 0.38  >=  1/4096      ->  Y >= 0.0554
+           * and 0.060 is that bound with 8% of margin. It is a floor on VALUE,
+           * not a floor on the shadow: it binds only where the stone would have
+           * quantised to black anyway.
+           *
+           * THE "BYTE-IDENTICAL" CLAIM THAT USED TO END THIS BLOCK IS RETRACTED.
+           * It rested on `basegrad.mjs`'s frame fingerprint, and that hash is
+           * not fit to certify identity: it samples one channel of every 997th
+           * pixel across the WHOLE canvas, including surfaces that are not the
+           * board. Measured here, three page loads of the identical build
+           * returned SHELL/G1/G2/G3/band-n agreeing to sixteen significant
+           * figures while the fingerprint took three different values — so the
+           * hash moves when the picture does not, and a claim of identity built
+           * on it says nothing. An independent verifier's SHA-256 comparison of
+           * the A = 0 board with and without this floor found 15 of 1,723,590
+           * pixels differing by 1 LSB. Not byte-identical; 8.7e-6 of the frame,
+           * one code value each. That is the honest statement of the check. */
+          if (Y < 0.060) Y = 0.060;
           R = STONE_LIN[0] * Y; G = STONE_LIN[1] * Y; B = STONE_LIN[2] * Y;
 
           /* `uy` and `lipW` are HOISTED above the lava/stone branch now — the
@@ -7355,6 +7511,15 @@
             if (on !== recFlat) {
               recFlat = on;
               COB_BEV = on ? 0 : REC_SHIP.bev;
+              /* THE BASE SHADOW IS A PER-STONE SHADING TERM AND IT BELONGS IN
+               * THIS LIST. Leaving it out was tried and _qa-recess caught it in
+               * one run: its LIP control compares the near-lava stone lift on
+               * the treated board against the flat one, and a flat board that
+               * still carries a broad body shadow is not flat — the control
+               * stopped going red, i.e. the probe went BLIND. A shading term
+               * that survives `flat` makes every check that uses `flat` weaker
+               * without saying so. */
+              COB_AO_A = on ? 0 : REC_SHIP.ao;
               SPILL_A = on ? 0 : REC_SHIP.spill;
               CONTACT_A = on ? 0 : REC_SHIP.contact;
               TROUGH_A = on ? 0 : REC_SHIP.trough;
@@ -7364,6 +7529,30 @@
             }
           }
           return recFlat;
+        },
+        /** THE MUST-FAIL CONTROL FOR THE BASE SHADOW — AMENDMENT 1's C-G1.
+         *  `baseAO(0)` must put the shell statistic back OUTSIDE the bar's band
+         *  and back on the board's own published pre-change value; if it does
+         *  not, the bar is not measuring this term. It is also how every probe
+         *  amplitude is served, so no amplitude is ever explored by writing the
+         *  file — one variable, one browser process, one field, the pattern
+         *  `flat` above already uses.
+         *
+         *  IT MUST DROP recRaster AND texBake AND THAT IS NOT HOUSEKEEPING. The
+         *  stone is baked into a board-space raster and then into a texture; a
+         *  hook that changed the constant without dropping both would re-measure
+         *  the PREVIOUS bake and return a byte-identical number, which is this
+         *  project's most expensive recurring mistake (HANDOFF learning 1: a
+         *  number that does not move at all is a change that never ran).
+         *
+         *  `null` restores the shipped amplitude from REC_SHIP, so restoring
+         *  gives back what the SOURCE says rather than whatever a probe left. */
+        baseAO: function (a) {
+          if (a !== undefined) {
+            var na = a === null ? REC_SHIP.ao : +a;
+            if (na !== COB_AO_A) { COB_AO_A = na; recRaster = null; texBake = null; }
+          }
+          return COB_AO_A;
         },
         stud: function (v) { if (v !== undefined) { DOT_STUD = !!v; } return DOT_STUD; },
         /** THE MUST-FAIL CONTROL FOR THE PITCHED LIP: the same board with the

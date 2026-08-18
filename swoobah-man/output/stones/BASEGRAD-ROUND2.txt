@@ -1,0 +1,375 @@
+JOB 1 — ROUND 2. THE G1 REMEDY, THE RE-SOLVE, AND THE BLOCKER THAT SURVIVED.
+Written 2026-08-18. Nothing in PREREG-REAUTHOR.txt was edited, and no bar,
+tolerance, gate file or gate threshold was moved by this round.
+
+Round 1 was returned FAIL on one blocker and two majors. This file is the record
+of what was done about each, and what is still open. Every number in it was
+measured this round unless it is explicitly attributed to someone else.
+
+================================================================================
+0. THE ONE-LINE VERDICT
+================================================================================
+  The G1 remedy is APPLIED and works: COB_BEV 0.30 -> 0.18, A* re-solved to
+  1.4994, B7 IN BAND on both measurement paths, G1 back inside its trip-wire.
+  THE COLOUR LAW IS STILL RED and it got worse, 429/404 -> 480/452 pure #000000.
+  No amplitude satisfies both B7 and the colour law: the two admissible
+  intervals are DISJOINT by measurement. The residual is not the stone field —
+  it is the 0.9-alpha PLACE A BET plate multiplying the board by 0.1 before the
+  law counts it. That decision is not this job's to take and the job stops here
+  with the numbers it owes.
+
+================================================================================
+1. THE REMEDY — COB_BEV BEFORE -> AFTER
+================================================================================
+  AMENDMENT 1 §D, G1: "NAMED REMEDY IF IT TRIPS: lower COB_BEV and re-solve A*.
+  Clamp the art, never the check. Report both the tripped value and the
+  post-remedy value."
+
+    COB_BEV   0.30  ->  0.18        written to js/game.js
+    COB_AO_A  1.3443 -> 1.4994      re-solved AFTER the bevel moved, per §D
+
+  G1 at the solved amplitude, both bevels, both measurement paths:
+
+    COB_BEV 0.30   G1 1.1604 (path 1) · 1.1273 (path 2)   |G1-1.046| 0.1144 / 0.0813   TRIPPED
+    COB_BEV 0.18   G1 1.1158 (path 1) · 1.0959 (path 2)   |G1-1.046| 0.0698 / 0.0499   inside
+
+  ON PATH 1 THAT IS INSIDE BY 0.0002 AND THAT IS NOT A MARGIN. It is quoted as
+  "inside" only because 0.070 is a stated number. Nobody should read it as
+  headroom, and a rounding difference in the segmenter would flip it.
+
+--------------------------------------------------------------------------------
+1a. WHY ROUND 1 DECLINED THIS, AND WHY THAT REASON DOES NOT HOLD
+--------------------------------------------------------------------------------
+  Round 1's js/game.js comment declined the remedy because COB_BEV 0.18 gave
+  SHELL(0) = 0.9955 on one load and 1.0079 on another, failing C-G1 clause (ii)
+  on one. Its verifier ran 0.18 four times, got 1.0079 every time, and called
+  the remedy clear. BOTH WERE SAMPLING ONE MEASUREMENT PATH EACH.
+
+  Measured this round WITHIN each path, one variable, repeats bit-identical to
+  sixteen significant figures:
+
+    path                              COB_BEV 0.30      COB_BEV 0.18     loads
+    path 1  probe/solve, main page      1.0104            0.9955          2 / 7
+    path 2  mut, a secondary page       1.0135            1.0079          4 / 5
+
+  "loads" is how many independent page loads returned that exact value. Every
+  load of a given (path, bevel) pair agreed on SHELL, G1, G2, G3 and band n to
+  every digit printed. 18 loads in total across the round.
+
+    the BEVEL moves SHELL(0) by   0.0149 (path 1) · 0.0056 (path 2)
+    the PATH  moves SHELL(0) by   0.0031 at bevel 0.30 · 0.0124 at bevel 0.18
+
+  So the between-path term is of the same order as the effect round 1 attributed
+  to the bevel, and it is comparable to clause (ii)'s whole tolerance (0.0146).
+  Round 1's two numbers were one path each; the verifier's four were one path
+  four times. Neither was a load-to-load spread and neither was a camera state.
+
+  WHAT THE PATH DIFFERENCE IS NOT — ruled out by measurement, not by argument:
+    - not the camera. `cam`, a hash of the projection ladder (every row edge,
+      every row's cell width, the board centre, the zoom, the canvas size), is
+      1992943096 on EVERY load of BOTH paths in this whole round.
+    - not the ROI. Each probe row is now measured through the base shot's ROI
+      AND through its own; the two agree on every field, every row.
+    - not grabRef. The base shot is taken BEFORE grabRef and every probe row
+      after it; at the SAME amplitude they agree bit-for-bit (SHELL 0.9569,
+      G1 1.1604, G2 1.7772, G3 0.2992, band n 1156).
+    - not load-to-load noise. Five loads of path 1 and five of path 2 each
+      returned identical values on every field.
+
+  THE CAUSE IS NOT ESTABLISHED AND IS STATED AS UNVERIFIED. What is established
+  is that an absolute SHELL level may not be quoted without its path, and that
+  C-G1 clause (ii)'s verdict at COB_BEV 0.18 is a property of the instrument
+  path (0.0225 = FAIL on path 1, 0.0101 = PASS on path 2) rather than of the
+  board. The remedy was applied because §D names it and the orchestrator
+  directed it; this is the caveat that goes with it, not a hedge on it.
+
+================================================================================
+2. THE RE-SOLVE — §C RUN AGAIN FROM THE BEGINNING ON THE REMEDIED BUILD
+================================================================================
+  Full artefact: BASEGRAD-SOLVE.txt (regenerated) · BASEGRAD-PREDECLARED.txt
+  (round-2 stage 1 and stage 2 blocks, each written before the amplitudes they
+  declare were rendered).
+
+  C-G2, THE ABSURD PROBE, re-run because the shader changed:
+      A = 0    SHELL 0.9955
+      A = 2    SHELL 0.9301      moves 0.065 in the intended direction
+      A = 10   SHELL 0.9165      declared in advance as NOT a candidate
+
+  PRE-DECLARED PROBES: a1 = 0.60, a2 = 1.20. Round 1's pair, unchanged, because
+  the same stated rule applied to this build's chord (implied A* 1.545 against
+  round 1's 1.58) returns the same two numbers. Deriving a new pair from a chord
+  that barely moved would have been a free parameter dressed as a method.
+
+  THE FIT, ordinary least squares, three points, stated form:
+      SHELL(A) = 1.00125 - 0.03752 A        (0.9955 / 0.9902 / 0.9505)
+      residuals  -0.00575 / +0.01150 / -0.00575
+      SOLVE SHELL(A*) = 0.945   ->   A* = 1.4994
+
+  THE ONE CONFIRMING RUN:  A = 1.4994  ->  SHELL 0.9343   IN BAND, first attempt.
+  The single further solve §C allows for a non-linearity was not needed and was
+  not used. No amplitude was ever nudged: every A rendered in this round is a
+  probe declared in advance, the root of the fit above, or a guard measurement
+  explicitly labelled as one.
+
+  THE BUILD THE SOLVE SERVED IS RECORDED IN THE ARTEFACT ITSELF. `solve` mode
+  now reads js/game.js back OVER HTTP from the server it is measuring and prints
+  its byte count, its sha256 and every COB_* constant. Round 1's recorded solve
+  was taken off a build with no encoder floor and COB_AO_A 0 — visible in that
+  file's own header ("the AO hook as PRESENT, amplitude 0.0000") and confirmed
+  here: its A = 0 and A = 0.60 rows reproduce bit-for-bit on today's build,
+  while its A = 1.20 row does not, which is exactly where the floor first binds.
+
+================================================================================
+3. B7 AND C-G1 ON THE FINAL BUILD — 8 LOADS AT A*, EVERY ONE LABELLED
+================================================================================
+  B7:   |SHELL(A*) - 0.945| <= 0.0146,  band [0.9304, 0.9596]
+
+    path 1, 6 independent page loads — the solve's confirming run, four probe
+    runs, and one more run made AFTER every source comment was rewritten (so it
+    doubles as the check that the edits did not stop the page running). All six
+    bit-identical on SHELL, G1, G2, G3 and band n:
+        SHELL(1.4994) = 0.9343    |0.9343 - 0.945| = 0.0107    IN BAND
+    path 2, 2 independent page loads (mut), both bit-identical:
+        SHELL(1.4994) = 0.9484    |0.9484 - 0.945| = 0.0034    IN BAND
+
+  C-G1's A = 0 arm was measured on 7 path-1 loads and 5 path-2 loads.
+
+  B7 IS ROBUST TO AMENDMENT 2 §E2-3's TIGHTENING. That erratum says that if the
+  true pre-change baseline is below the published 1.018 the tolerance formula is
+  redone. Done, on this round's own measured pre-change baselines (COB_BEV 0.30,
+  A = 0):
+      path 1 baseline 1.0104  ->  tol 0.2 x 0.0654 = 0.01308  ->  [0.9319, 0.9581]
+              reading 0.9343  IN BAND
+      path 2 baseline 1.0135  ->  tol 0.2 x 0.0685 = 0.01370  ->  [0.9313, 0.9587]
+              reading 0.9484  IN BAND
+
+  C-G1, the must-fail control, one process, one field, one variable:
+    (i)  SHELL(0) outside [0.9304, 0.9596]?
+             path 1  0.9955  YES        path 2  1.0079  YES
+         The treatment-off build FAILS the bar on both paths, with room. The bar
+         is measuring the treatment.
+    (ii) |SHELL(0) - 1.018| <= 0.0146?
+             path 1  0.0225  NO         path 2  0.0101  YES
+         SPLIT, and section 1a is why. At COB_BEV 0.30 this clause passes on
+         both paths (0.0076 / 0.0045). Clause (ii) compares against a value
+         published from a THIRD render (stones.mjs's), so it is inherently a
+         cross-path comparison and it carries a term larger than half its own
+         tolerance. That is reported, not resolved.
+
+================================================================================
+4. THE THREE GUARDS, BEFORE -> AFTER, AGAINST §D's TRIP-WIRES
+================================================================================
+  "Before" = the board round 2 started from (round 1 shipped: COB_BEV 0.30,
+  COB_AO_A 1.3443). "Treatment-off" = the final build with baseAO(0).
+  Path 1 unless marked.
+
+  G1  FIXED lit/shadow.   REF 1.046.   TRIP-WIRE |G1 - 1.046| > 0.070
+        before            1.1604      0.1144    TRIPPED
+        treatment-off     1.0717      0.0257    inside
+        AFTER             1.1158      0.0698    inside by 0.0002 — see §1
+        AFTER, path 2     1.0959      0.0499    inside
+      REMEDY APPLIED. This is the guard the whole round was about.
+
+  G2  CONTACT stone / grout-shell.   REF 1.177.   TRIP-WIRE |G2 - 1.177| > 0.229
+        before            1.7772      0.6002    TRIPPED
+        treatment-off     1.4565      0.2795    TRIPPED ALREADY, with no gradient
+        AFTER             1.7636      0.5866    TRIPPED
+        AFTER, path 2     1.8704      0.6934    TRIPPED
+      AMENDMENT 2 §E2-3 predicted this: G2's trip-wire was already violated by
+      the board this job started from, so it is not evidence against the
+      gradient. The gradient's own contribution is +0.307 on top of a baseline
+      that was already 0.28 over. §D's named remedy is "lower COB_GROUT_D and
+      re-solve A*" and it is NOT applied, for a measured reason: round 1's
+      BASEGRAD-MUT.txt ran COB_GROUT_D 0.60 -> 0.201 and the band stone count
+      collapsed from 1113 to 513. A remedy that deletes half the stone field is
+      not a clamp on the art, it is a different board, and it needs its own
+      before/after and its own decision.
+
+  G3  SEGMENTATION STABILITY.   >10% means every STONES.txt size number is stale
+        treatment-off     0.2857 cells
+        AFTER             0.2985 cells      +4.5%
+        AFTER, path 2     0.3028 from 0.2877    +5.2%
+        against §D's stated "today: p50 0.283"  ->  +5.5%
+      UNDER 10% ON EVERY COMPARISON. The size numbers quoted from STONES.txt are
+      NOT stale and may still be quoted.
+
+================================================================================
+5. THE COLOUR LAW ON THE FINAL BUILD — QUOTED, AND IT IS RED
+================================================================================
+  `node output/dots/measure.mjs`, verbatim, final build:
+
+     dots OFF  brightest #e8ecf1 at Ylin 0.8350   [ceiling 0.7769]  -> FAIL
+     dots OFF  cyan 0 · pure #000000 480 · pure #FFFFFF 0   -> FAIL
+     dots ON   brightest #e8ecf1 at Ylin 0.8350   [ceiling 0.7769]  -> FAIL
+     dots ON   cyan 0 · pure #000000 452 · pure #FFFFFF 0   -> FAIL
+
+  THE THREE-POINT HISTORY, all three measured this round through the same
+  unmodified measure.mjs:
+
+     pre-change HEAD 303c869      pure #000000     0 /   0     PASS
+     round 1 shipped              pure #000000   429 / 404     FAIL
+     round 2 final                pure #000000   480 / 452     FAIL
+
+  The brightest-pixel FAIL (#e8ecf1 at Ylin 0.8350) IS PRE-EXISTING: it reads
+  identically on pre-change HEAD. It is the PLACE A BET plate's text inside the
+  ROI and it is not this job's. It is quoted so that the red block is not read
+  as four new failures.
+
+  measure.mjs, its ROI and its thresholds were NOT touched by this round.
+
+--------------------------------------------------------------------------------
+5a. WHY LOWERING THE BEVEL DID NOT CLEAR IT
+--------------------------------------------------------------------------------
+  The expectation was that lifting the darkest flank pixels might take the count
+  to zero by itself. It does lift them — but the remedy also RAISES A*, because
+  a lighter bevel leaves more of the gap to 0.945 for the shadow to close
+  (1.3443 -> 1.4994), and a larger amplitude drives more of each stone's lower
+  body onto the encoder floor. The second effect wins. 429 -> 480.
+
+--------------------------------------------------------------------------------
+5b. THE TWO ADMISSIBLE INTERVALS ARE DISJOINT — measured, not argued
+--------------------------------------------------------------------------------
+  Pure #000000 against amplitude, on measure.mjs's OWN frame, its own device
+  width and its own ROI, one page load, one variable (BASEGRAD-BLACK.txt). The
+  instrument is validated end to end: run at round 1's shipped constants it
+  reproduces measure.mjs's published 429 / 404 exactly, and run again at the
+  final constants it reproduces 480 / 452 exactly.
+
+      A         1.4994   1.3443   1.0    0.9    0.8    0.6   0.4   0
+      #000000   480/452  419/394  244/229 66/59  15/14  3/3   0/0   0/0
+      SHELL     0.9343   0.9569*  0.9558 0.9537 0.9664 0.9902  -   0.9955
+                                                (* at COB_BEV 0.30)
+
+      B7 needs SHELL <= 0.9596      ->  A >= 0.9 on the measured ladder
+      the colour law needs 0        ->  A <= 0.4 on the measured ladder
+
+  THERE IS NO AMPLITUDE THAT SATISFIES BOTH.
+
+--------------------------------------------------------------------------------
+5c. THE FALLBACK THE BRIEF ASKED FOR — the lowest A that still holds B7
+--------------------------------------------------------------------------------
+  Measured ladder, path 1, one load: A = 0.7 -> 0.9649 (out) · 0.8 -> 0.9664
+  (out) · 0.9 -> 0.9537 (IN). The lowest amplitude ON THE MEASURED LADDER that
+  holds B7 is therefore A = 0.9. It is a ladder, not a proven infimum.
+
+      at A = 0.9:   SHELL 0.9537    B7 IN BAND, |0.945 - 0.9537| = 0.0087
+                    pure #000000    66 / 59      STILL RED
+                    G1 1.1253       |G1 - 1.046| = 0.0793   TRIPS §D's wire
+                    G2 1.6580 · G3 0.2964
+
+  WHAT THE ART COSTS THERE, IN PLAIN WORDS. Dropping the amplitude from 1.4994
+  to 0.9 makes the base shadow about 40% weaker. The statistic barely notices —
+  0.9537 against 0.9343, both in band, which is exactly section 6's point — but
+  the picture does: the shadow that makes a cobble read as a solid sitting on
+  its neighbours becomes a tint, and the field slides back toward the mosaic
+  Tim rejected. And it buys nothing: the colour law is still red at 66 / 59, and
+  G1 — the guard this entire round's remedy exists to repair — TRIPS AGAIN at
+  0.0793. So the band-edge amplitude is worse on the guard, worse on the art,
+  and still fails the blocker. It is reported because it was asked for, not
+  because it is a candidate.
+
+--------------------------------------------------------------------------------
+5d. WHERE THE BLACK ACTUALLY IS, AND WHY IT IS NOT THE STONE FIELD
+--------------------------------------------------------------------------------
+  Every pure-#000000 pixel sits in one horizontal band of the ROI (rows 622-695
+  of 700, device rows ~993-1066 of 1855) — the PLACE A BET plate. The plate is
+  0.9-alpha black, so every board byte beneath it is multiplied by 0.1 before
+  the law counts it. At the encoder floor Y = 0.060 the stone encodes to about
+  #050204; a tenth of that is #000000 in all three channels.
+
+  THE BOARD ITSELF NEVER REACHES THE BLACK POINT. On the un-paused PLAY frame at
+  device resolution — the frame a player in a run actually gets, with no plate
+  over the board — pure #000000 is ZERO at BOTH A = 0 and A = 1.4994
+  (BASEGRAD-PICS.txt, both framings regenerated this round).
+
+  The encoder floor is not the lever. It was derived against the board's own
+  encode and is short by about an order of magnitude against a 0.9-alpha plate;
+  a floor that closed that gap would be a tenfold lift of the darkest stone,
+  i.e. the shadow deleted. It was not raised.
+
+================================================================================
+6. C-G2 IS WEAKER THAN IT READS — SHELL IS NOT MONOTONE IN A
+================================================================================
+  Round 1's verifier reported SHELL 0.9368 at A = 10 on the pre-remedy build,
+  i.e. back inside B7's band and ABOVE its own A = 2 reading. That turn-up is
+  NOT reproduced on the remedied build over {0, 2, 10} (0.9955 > 0.9301 >
+  0.9165, monotone). But non-monotonicity IS reproduced here, twice, on the
+  final build, one load, one variable:
+
+      A      0.6     0.7     0.8     0.9     1.0     1.1     1.2    1.4994
+      SHELL  0.9902  0.9649  0.9664  0.9537  0.9558  0.9513  0.9505 0.9343
+                             ^ up             ^ up
+
+  AND EVERY AMPLITUDE FROM 0.9 UPWARD SITS INSIDE B7's BAND. A wide interval of
+  A passes the bar. So:
+
+    AN IN-BAND SHELL READING IS NOT PROOF THAT THE AMPLITUDE IS THE SOLVED ONE.
+
+  C-G2 shows only that the mechanism drives the statistic; it does not make the
+  root of the fit the unique value that lands. The claim this job is entitled to
+  is "A* is the root of a stated fit through three pre-declared points, and it
+  confirms in band" — not "the number landing in band shows A* is right". A
+  later reader must not upgrade the one into the other. This is now also printed
+  by `solve` mode itself so the caveat travels with the artefact.
+
+================================================================================
+7. THE FULL GATE SUITE ON THE FINAL BUILD
+================================================================================
+  validate.mjs      61 PASS / 4 FAIL — IDENTICAL to its known state. All four
+                    are the headless-stub blindness (the stub records ellipse
+                    centres and the dot is a PATH). No new failure.
+  _qa-recess        ALL GREEN, AND EVERY CONTROL WENT RED — 8 of 8.
+  ROUTE-vs-LAVA     17 of 1150 cells, unchanged from round 1 (HEAD 16). The
+                    extra cell is open cell (3,13), present in the worst-cells
+                    list at L 0.01808 and marked 'o'. Same attribution as round 1.
+  _qa-pacaudit      ALL GREEN — 526 open tiles, one piece, symmetric, 509 dots.
+  colour law        FAIL — 480 / 452 pure #000000. Section 5.
+  cast separation   UNCHANGED BY CONSTRUCTION: js/castsheet.js is byte-identical
+                    to 303c869 (git hash-object), so no cast luminance moved.
+  RTP               UNCHANGED BY CONSTRUCTION: js/round.js, js/math.js,
+                    js/tables.js and js/entities.js are all byte-identical to
+                    303c869. The exact-96.000000% identity cannot have moved.
+
+  git hash-object, worktree vs `git show 303c869:...`:
+      round.js     ef1de09a7e443ad21e000798c5dd85ad91935038   IDENTICAL
+      math.js      fdf2366ee7a861aa43dae6401478b454d19ae092   IDENTICAL
+      tables.js    adf5f71c5827a043444280fbcaf63dfe7b2ccb51   IDENTICAL
+      entities.js  093c2fdae4cc312506636c149edba8fa4b8691cd   IDENTICAL
+  Of the ten files in js/, only game.js differs from HEAD.
+
+================================================================================
+8. THE FRAME FINGERPRINT IS A CHANGE DETECTOR, NOT AN IDENTITY CERTIFICATE
+================================================================================
+  `fp` samples ONE channel of every 997th pixel of the WHOLE canvas, board and
+  not-board alike. Three page loads of an identical build returned SHELL, G1,
+  G2, G3 and band-n equal to sixteen significant figures while `fp` took three
+  different values. So a MOVED fp still means something ran, and an UNMOVED fp
+  is still house law 1's warning sign — but "same fp" may not be quoted as "same
+  picture". Round 1's encoder-floor comment claimed the A = 0 board renders
+  "BYTE-IDENTICAL with it in place (same frame fingerprint)"; THAT CLAIM IS
+  RETRACTED IN THE SOURCE. An independent verifier's SHA-256 comparison found 15
+  of 1,723,590 pixels differing by 1 LSB — 8.7e-6 of the frame, one code value
+  each. Not byte-identical. (That 15/1,723,590 figure is the verifier's and was
+  not re-derived here.)
+
+================================================================================
+9. WHAT IS UNVERIFIED, STATED PLAINLY
+================================================================================
+  - THE CAUSE OF THE TWO-PATH SHELL DIFFERENCE. Camera, ROI, grabRef and
+    load-to-load noise are all ruled out by measurement. What remains is not
+    identified. Until it is, no absolute SHELL level in this repo should be
+    quoted without saying which path produced it, and C-G1 clause (ii) cannot be
+    decided to its own 0.0146 tolerance.
+  - THE 15 / 1,723,590 LSB FIGURE is quoted from the round-1 verifier and was
+    not re-derived this round.
+  - A = 0.9 IS THE LOWEST B7-HOLDING AMPLITUDE ON A MEASURED LADDER, not a
+    proven infimum. SHELL is non-monotone, so a lower in-band pocket is not
+    excluded by the points measured.
+  - THE COLOUR-LAW SWEEP instrument (basegrad `black` mode) reproduces
+    measure.mjs exactly at two independent operating points but is a
+    reconstruction of measure.mjs's frame and ROI, not that file's own code.
+    Only the colour-law arithmetic itself (hsv / lumB) is the imported original.
+    Every verdict in section 5 is quoted from measure.mjs, never from the sweep.
+  - NO RTP SIMULATION WAS RUN. The claim rests on byte-identity of the four
+    engine files, which is stronger than a sampled sim but is a different kind
+    of evidence and is labelled as such.

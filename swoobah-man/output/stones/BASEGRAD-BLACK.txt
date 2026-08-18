@@ -1,0 +1,21 @@
+BASE SHADOW — output/stones/basegrad.mjs
+==============================================================================
+mode black   segmentation SEG = {"sigma":1.2,"lmR":5,"k":1.02,"minSeed":8}   canvas 1131x1989
+frozen axis L (derived as stones.mjs does, over 938 reference regions)
+   L        = (0.485, -0.874)     <- the axis the PUBLISHED 0.945 / 1.018 were computed on
+   L_PREREG = (0.257, -0.967)     <- the numeral AMENDMENT 1 quotes
+ours band rows 13..23 (canvas y 437..1025)
+reference band image rows 273..449, 312 stones
+the base shot reports the AO hook as PRESENT, amplitude 1.4994
+
+THE COLOUR LAW vs THE BASE-SHADOW AMPLITUDE — measure.mjs's frame, ONE page load
+  build served: COB_BEV 0.18 · COB_GROUT_D 0.6 · COB_AO_A in file 1.4994
+  js/game.js sha256 379b5ac9585c71c785f08c298cfbb55dfc5586045a30951ad492d191cb1cb5b9
+
+  A          dotsOFF #000000   dotsON #000000   cyan OFF/ON   #FFFFFF OFF/ON   brightest (dotsON)
+  0.9                   66               59           0/0              0/0   #e8ecf1 Ylin 0.8350
+      #000000 bbox in the 700x700 ROI:  dotsOFF 117..634..581..695   dotsON 117..634..581..691
+      -> cyan/black/white clause FAIL
+
+  measure.mjs is the gate and it is untouched. This mode is the SEARCH, not the verdict:
+  the shipped amplitude is re-measured by measure.mjs itself and that output is what counts.

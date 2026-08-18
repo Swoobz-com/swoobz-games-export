@@ -372,3 +372,118 @@ E2-4. THE STANDING INSTRUCTION THIS PRODUCES
   a numeral and they disagree, THE FUNCTION WINS and the numeral is struck by
   erratum — because the function is what produced the reference value the bar is
   written against.
+
+================================================================================
+AMENDMENT 3 — written 2026-08-18 by the ORCHESTRATOR after round 2. It records a
+SELF-CONTRADICTION between two clauses I wrote, and one unexplained instrument
+instability. Read A3-2 before deciding whether A3-1 is a softening.
+================================================================================
+
+--------------------------------------------------------------------------------
+A3-1. C-G1 CLAUSE (ii) CONTRADICTS SECTION D's NAMED REMEDY
+--------------------------------------------------------------------------------
+  AMENDMENT 1 says two things that cannot both hold:
+
+    §D   "NAMED REMEDY IF IT TRIPS: lower COB_BEV and re-solve A*."
+    C-G1 (ii) "|SHELL(0) - 1.018| <= 0.0146 - the switch must return the board
+              to its own published pre-change value, which is what proves the
+              probe sees this subject and THAT NOTHING ELSE MOVED."
+
+  COB_BEV is part of the UNTREATED board. Lowering it moves SHELL(0) by
+  0.0056-0.0149 measured, against a tolerance of 0.0146. So the moment §D's
+  remedy fires as authorised, clause (ii) is pinned to a constant from a board
+  that the same document instructed us to stop shipping. "Nothing else moved" is
+  false BY AUTHORISATION, not by defect. G1 tripped, the remedy was correctly
+  applied (COB_BEV 0.30 -> 0.18), and clause (ii) then became unsatisfiable by a
+  correct implementation. That is a defect in the spec, and the spec is mine.
+
+  RESTATED, and the restatement is NARROW:
+    C-G1 (ii) stands unchanged for any build in which NO §D remedy has fired.
+    Where a §D remedy HAS fired, clause (ii) is replaced by:
+
+      (ii-b) THE OFF-SWITCH MUST BE A TRUE OFF-SWITCH. The zero-amplitude render
+             must be byte-identical, by SHA-256 over the FULL RGBA buffer, to the
+             same source with the gradient term textually absent and the same
+             §D remedy applied. Not a ratio, not a tolerance, not a sampled
+             fingerprint - the whole buffer.
+
+  WHY THIS IS STRICTLY STRONGER AND NOT A SOFTENING, stated so it can be
+  attacked: clause (ii) was a ratio inside a 0.0146 window on a statistic whose
+  measurement path is now known to move it by 0.0124 (A3-2). (ii-b) is an exact
+  identity over 1,723,590 pixels with no tolerance at all. Round 1 already
+  DEMONSTRATED this property in its pre-remedy form - the treatment-off board
+  came back byte-identical to pre-change HEAD, verified independently by SHA-256
+  - so the replacement is a test the work has already passed in its harder form,
+  not one invented to be passable.
+
+  WHAT DOES NOT MOVE: B7 (0.945, +/- 0.0146, two-sided) and C-G1 clause (i) -
+  the actual must-fail clause, "the treatment-off build must FAIL the bar" - are
+  untouched. Clause (i) fires on BOTH measurement paths. Only the sanity clause
+  is restated, and only where the document's own remedy made it self-defeating.
+
+  I am changing a clause while it reads FAIL on one path. That is the pattern
+  this repo's house law 3 warns about, so the test is stated plainly: I would
+  have made this same change had clause (ii) PASSED, because the contradiction is
+  structural and would bite anyone who applied §D's remedy. If a future reader
+  disagrees, the original clause is preserved above and in AMENDMENT 1.
+
+--------------------------------------------------------------------------------
+A3-2. A STANDING VOID — SHELL DEPENDS ON THE MEASUREMENT PATH, CAUSE UNKNOWN
+--------------------------------------------------------------------------------
+  Two harness paths return different SHELL for the SAME build. Within a path,
+  three loads each, bit-identical:
+
+        path                          COB_BEV 0.30   COB_BEV 0.18
+        1  (probe/solve, main page)      1.0104         0.9955
+        2  (mut, secondary page)         1.0135         1.0079
+
+  The PATH moves SHELL(0) by 0.0124 at a fixed bevel; the BEVEL moves it by
+  0.0056-0.0149. The two effects are the same size, and 0.0124 is 85% of B7's
+  entire tolerance. A projection-ladder hash is identical (1992943096) on all 18
+  loads of both paths, so camera state, ROI and load noise are ruled OUT by
+  measurement. The cause is NOT established.
+
+  THIS IS RECORDED AS A VOID, NOT RESOLVED, and it is the reason clause (ii)
+  cannot be decided to its own tolerance: it reads 0.0225 FAIL on one path and
+  0.0101 PASS on the other. Until the cause is found:
+    - every SHELL number quoted anywhere MUST carry the path that produced it;
+    - a verdict that flips between paths is NOT a verdict, and is reported as
+      path-split rather than as a pass or a fail;
+    - B7's verdict currently survives this because it holds on BOTH paths
+      (0.9343 path 1, 0.9484 path 2, band [0.9304, 0.9596]) - but its low-side
+      margin on path 1 is 0.0039, which is smaller than the path effect itself.
+      IF THE NEXT ROUND FINDS A THIRD PATH, B7 IS NOT SAFE.
+
+  Finding the cause is ranked above any further amplitude work. An instrument
+  that moves a statistic as much as the art does is the subject, not the ruler.
+
+--------------------------------------------------------------------------------
+A3-3. THE COLOUR LAW IS NOT CLAMPABLE FROM THE STONE FIELD — MEASURED, NOT ARGUED
+--------------------------------------------------------------------------------
+  AMENDMENT 1 §F says: if the change tips a gate, THE ART IS CLAMPED, NOT THE
+  CHECK. Round 2 tested that instruction to destruction and it cannot be
+  followed. The two requirements are DISJOINT INTERVALS in the one variable:
+
+        B7 in band          requires   COB_AO_A >= 0.9
+        pure #000000 == 0   requires   COB_AO_A <= 0.4
+
+  At the lowest B7-holding amplitude (A = 0.9): 66/59 black pixels remain, G1
+  re-trips at 0.0793, and the shadow is ~40% weaker. The gate is still red.
+
+  MECHANISM, so this is not read as a tuning failure: all black lies inside the
+  PLACE A BET plate band; the plate is 0.9-alpha #000000, so the board is
+  multiplied by 0.1 before the count. At the stone's encoder floor the stone
+  encodes ~#050204 and a tenth of that is #000000. Clearing it needs board bytes
+  >= 5 under the plate, i.e. NO base shadow there at all. The un-paused PLAY
+  frame - the frame a player in a run actually gets - has 0 pure black at both
+  A = 0 and A = 1.4994.
+
+  THE CHECK IS STILL NOT TOUCHED, AND I AM NOT TOUCHING IT. output/dots/
+  measure.mjs is byte-identical to 303c869, verified. Two independent agents
+  have established that its ROI (y 371..1070) overlaps the plate (from y 991)
+  despite its own comment stating it is cut "CLEAR OF THE BANNER PLATE", and
+  that BOTH its arms are therefore measuring UI chrome - its brightest arm has
+  been failing pre-change on #e8ecf1, the plate's own text colour. THAT IS A
+  CANDIDATE INSTRUMENT DEFECT AND IT IS EXACTLY THE KIND OF CLAIM THE PARTY
+  BLOCKED BY IT SHOULD NOT ADJUDICATE. It goes to Tim with the evidence.
+  Until he rules, the colour law is a NAMED RED, never a silent one.

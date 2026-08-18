@@ -1,0 +1,125 @@
+PRE-DECLARATION OF THE TWO PROBE AMPLITUDES — written BEFORE either was run,
+and before any amplitude other than 0 and the absurd 2 had been rendered.
+AMENDMENT 1 §C: "Two further probes at A = a1 and A = a2, both non-zero, chosen
+BEFORE their results are read (from the absurd probe's slope) and recorded in
+the deliverable."
+
+WHAT WAS KNOWN WHEN THESE WERE CHOSEN — three measured points, one process,
+one pinned frame, byte-identical repeat:
+
+  A = 0     SHELL 1.0135   frame fp 3941197479
+  A = 2     SHELL 0.9270   frame fp 4035097802     (the absurd probe, C-G2)
+  A = 0     SHELL 1.0135   frame fp 3941197479     (repeat: byte-identical)
+
+THE SLOPE THAT CHOOSES THEM
+  chord over [0, 2]:  (0.9270 - 1.0135) / 2  =  -0.04325 SHELL per unit A
+  target 0.945 on that chord:  A = (1.0135 - 0.945) / 0.04325  =  1.58
+
+  The chord is measured ACROSS the 0.95 clamp — at A = 2 the ramp saturates for
+  every pixel below ~0.66 radii — so the chord UNDERSTATES the near-origin
+  slope, and the true A* is at or below 1.58.
+
+DECLARED:
+  a1 = 0.60
+  a2 = 1.20
+
+  Both non-zero. They straddle the lower two thirds of [0, 1.58], so a straight
+  line through {0, a1, a2} is fitted where the term is expected to live rather
+  than extrapolated to it, and both sit below where the 0.95 clamp bites hard.
+
+  A* is then the solution of the straight line through the THREE measured
+  points, and there is exactly ONE confirming run at A*. If that run misses
+  B7's band [0.9304, 0.9596] it is reported as a NON-LINEARITY FINDING.
+
+================================================================================
+ROUND 2 — STAGE 1, written BEFORE any amplitude was rendered on the remedied
+build. Nothing above this line is deleted or edited; the round-1 declaration
+above stands as the record of what was declared then.
+================================================================================
+
+WHY THERE IS A ROUND 2 DECLARATION AT ALL
+  An independent verifier reproduced AMENDMENT 1 §D's named remedy for the
+  tripped guard G1 — "lower COB_BEV and re-solve A*" — and found it clears
+  C-G1 clause (ii) on 4 of 4 loads, against round 1's claim that it failed on
+  one. Round 1 had compared a substituted build against an UNSUBSTITUTED one.
+  The remedy is therefore applied: COB_BEV 0.30 -> 0.18, written to js/game.js.
+
+  §D: "NAMED REMEDY IF IT TRIPS: lower COB_BEV and re-solve A*." The remedy
+  MOVES the statistic, so round 1's A* = 1.3443 is stale and the solve is run
+  again from the beginning on the remedied build, with the same §C discipline.
+
+WHAT WILL BE RENDERED IN STAGE 1, AND WHY EACH ONE
+  A = 0    the treatment-off control, C-G1.
+  A = 2    C-G2's ABSURD PROBE, re-run because the build changed. Its only job
+           is to show the mechanism still drives the statistic on the remedied
+           shader, and to give the chord from which a1 and a2 are chosen.
+  A = 10   a SECOND absurd probe, run for one reason only: the round-1 verifier
+           reported SHELL = 0.9368 at A = 10, i.e. BACK INSIDE B7's band, so
+           SHELL is NOT monotone in A and "in band" is not a unique signature of
+           the solved amplitude. That is a weakness in C-G2 and it is going into
+           the deliverable, so it is measured on THIS build rather than quoted
+           from another.
+
+  A = 10 IS NOT A CANDIDATE. It may not be adopted as A* under any result. If
+  the fit's solution happened to land near it that would be a coincidence, and
+  the shipped value is still the root of the stated fit and nothing else.
+
+WHAT WILL BE RENDERED IN STAGE 2
+  a1 and a2, both non-zero, chosen from the A = 0 -> A = 2 chord by the same
+  rule round 1 used (straddle the lower two thirds of the chord's implied A*,
+  both below where the 0.95 clamp bites hard), declared in a STAGE 2 block
+  appended below BEFORE either is rendered, then the straight line through the
+  three points {0, a1, a2}, then exactly ONE confirming run at its root.
+
+WHAT MAY NOT HAPPEN, restated because it is the whole point
+  A is never nudged toward whatever passes — not toward B7's band, and not
+  toward the colour law's black count. If the confirming run misses B7 that is
+  a NON-LINEARITY FINDING and is reported as one. If the colour law is still
+  red at the solved A*, that is reported with its number and the job stops for
+  the orchestrator's call; it is not fixed by moving A.
+
+--------------------------------------------------------------------------------
+ROUND 2 — STAGE 2, written after the stage-1 probes were read and BEFORE a1 or
+a2 was rendered.
+--------------------------------------------------------------------------------
+WHAT STAGE 1 MEASURED — remedied build (COB_BEV 0.18), one browser, one pinned
+frame, one variable, camera state cam 1992943096:
+
+  A = 0     SHELL 0.9955      pure #000000 0
+  A = 2     SHELL 0.9301      (C-G2's absurd probe)
+  A = 10    SHELL 0.9165      (the monotonicity probe — NOT a candidate)
+
+C-G2 IS SATISFIED: at an absurd amplitude the statistic moves 0.065 in the
+intended direction, from well above B7's band to below it. The mechanism drives
+this statistic on the remedied shader, so the solve may proceed.
+
+MONOTONICITY, measured rather than assumed: over {0, 2, 10} on THIS build and
+THIS path SHELL is monotone decreasing (0.9955 > 0.9301 > 0.9165). The round-1
+verifier reported 0.9368 at A = 10 on the PRE-remedy build, i.e. back inside
+B7's band and above its own A = 2 reading. That turn-up is NOT reproduced here
+and is NOT claimed; what is recorded is that a turn-up has been observed on this
+mechanism at least once, so an in-band SHELL reading is not by itself proof that
+the amplitude is the solved one. C-G2 is weaker than it reads and the deliverable
+says so.
+
+THE CHORD THAT CHOOSES a1 AND a2 — the same rule round 1 used, applied to this
+build's own chord:
+  chord over [0, 2]:  (0.9301 - 0.9955) / 2  =  -0.0327 SHELL per unit A
+  target 0.945 on that chord:  A = (0.9955 - 0.945) / 0.0327  =  1.545
+  The chord is measured ACROSS the 0.95 clamp, so it understates the
+  near-origin slope and the true A* is at or below 1.545.
+
+DECLARED:
+  a1 = 0.60
+  a2 = 1.20
+
+  These are round 1's declared amplitudes, unchanged, and that is deliberate:
+  the rule ("both non-zero, straddling the lower two thirds of the chord's
+  implied A*, both below where the 0.95 clamp bites hard") returns the same two
+  numbers because this build's chord-implied A* (1.545) is materially the same
+  as round 1's (1.58). Re-deriving a NEW pair from a chord that barely moved
+  would be a free parameter dressed up as a method.
+
+  A* is then the root of the ordinary-least-squares line through the THREE
+  measured points {0, 0.60, 1.20}, and there is exactly ONE confirming run at
+  A*. If it misses [0.9304, 0.9596] that is a NON-LINEARITY FINDING.

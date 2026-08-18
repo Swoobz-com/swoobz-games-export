@@ -1,0 +1,33 @@
+BASE SHADOW — output/stones/basegrad.mjs
+==============================================================================
+mode mut   segmentation SEG = {"sigma":1.2,"lmR":5,"k":1.02,"minSeed":8}   canvas 1131x1989
+frozen axis L (derived as stones.mjs does, over 938 reference regions)
+   L        = (0.485, -0.874)     <- the axis the PUBLISHED 0.945 / 1.018 were computed on
+   L_PREREG = (0.257, -0.967)     <- the numeral AMENDMENT 1 quotes
+ours band rows 13..23 (canvas y 437..1025)
+reference band image rows 273..449, 312 stones
+the base shot reports the AO hook as PRESENT, amplitude 1.4994
+
+MUTATED BUILDS — served, never written. amplitude probed at 0 and 1.4994
+  Each build is its own PAGE LOAD and a page load lands in one of a small
+  number of DISCRETE camera states. `cam` is a hash of the projection ladder
+  ONLY, so it is the state label: rows with the SAME cam are comparable in
+  absolute level, rows with different cam are not. Round 1 and its verifier
+  each sampled ONE state and reached opposite verdicts about COB_BEV.
+
+  build                       A       SHELL      G1 fixed   G2 contact   G3 p50   band n   cam
+  COB_BEV=0.18               0         1.0079     1.0631     1.5484   0.2877    1286   1992943096
+  COB_BEV=0.18               1.4994    0.9484     1.0959     1.8704   0.3028    1116   1992943096
+                             wrote BASEGRAD-MUT-0.png
+                             delta   -0.0595    +0.0328    +0.3220   +0.0151   <- WITHIN THIS LOAD
+
+  COB_BEV=0.18               0         1.0079     1.0631     1.5484   0.2877    1286   1992943096
+  COB_BEV=0.18               1.4994    0.9484     1.0959     1.8704   0.3028    1116   1992943096
+                             wrote BASEGRAD-MUT-1.png
+                             delta   -0.0595    +0.0328    +0.3220   +0.0151   <- WITHIN THIS LOAD
+
+  COB_BEV=0.3                0         1.0135     1.1084     1.5983   0.2904    1268   1992943096
+  COB_BEV=0.3                1.4994    0.9535     1.1273     1.9202   0.3044    1100   1992943096
+                             wrote BASEGRAD-MUT-2.png
+                             delta   -0.0600    +0.0189    +0.3220   +0.0139   <- WITHIN THIS LOAD
+

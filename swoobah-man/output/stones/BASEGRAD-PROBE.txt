@@ -1,0 +1,29 @@
+BASE SHADOW — output/stones/basegrad.mjs
+==============================================================================
+mode probe   segmentation SEG = {"sigma":1.2,"lmR":5,"k":1.02,"minSeed":8}   canvas 1131x1989
+frozen axis L (derived as stones.mjs does, over 938 reference regions)
+   L        = (0.485, -0.874)     <- the axis the PUBLISHED 0.945 / 1.018 were computed on
+   L_PREREG = (0.257, -0.967)     <- the numeral AMENDMENT 1 quotes
+ours band rows 13..23 (canvas y 437..1025)
+reference band image rows 273..449, 312 stones
+the base shot reports the AO hook as PRESENT, amplitude 1.4994
+
+PROBES — one browser, one pinned frame, one variable
+  camera state (projection-ladder hash, constant across every row here) cam 1992943096
+  BASE SHOT (BEFORE grabRef, amplitude 1.4994 straight from the file):  SHELL 0.9343   G1 1.1158   G2 1.7636   G3 0.2985   band n 1169   cam 1992943096
+  A          SHELL      SHELL(L_PREREG)   G1 fixed   G2 contact   G3 p50 cells   band n   frame fp
+  0           0.9955     0.9947         1.0717     1.4565       0.2857       1332   530759295
+      own-ROI  SHELL 0.9955   G1 1.0717   G2 1.4565   G3 0.2857   band n 1332   cam 1992943096 (= base)
+      pure #000000 pixels 0   <- the colour law is clean
+  1.4994      0.9343     0.9433         1.1158     1.7636       0.2985       1169   316271916
+      own-ROI  SHELL 0.9343   G1 1.1158   G2 1.7636   G3 0.2985   band n 1169   cam 1992943096 (= base)
+      pure #000000 pixels 368  box x 319..805 y 1072..1149  e.g. 323,1072 inROI · 324,1072 inROI · 325,1072 inROI · 326,1072 inROI · 327,1072 inROI · 328,1072 inROI
+
+  (frame fp is a sampled hash of the raw frame — ONE CHANNEL of every 997th
+   pixel of the WHOLE canvas, board and not-board alike. IT IS A CHANGE
+   DETECTOR, NOT AN IDENTITY CERTIFICATE, and round 2 measured the difference:
+   three page loads of an identical build returned SHELL/G1/G2/G3/band-n equal
+   to sixteen significant figures while fp took three different values. A
+   MOVED fp still means something ran; an UNMOVED fp is house law 1's warning
+   sign; but "same fp" may NOT be quoted as "same picture", and any claim of
+   byte-identity has to come from a hash of the pixels that are being claimed.)

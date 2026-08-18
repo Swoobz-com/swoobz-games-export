@@ -123,8 +123,16 @@
  */
 import { serveRepo, launch, grabOurs, grabRef, savePng } from '../pitch/grab.mjs';
 import { masks, cc, edt, cobbles, SEG } from '../tilemock2/metric.mjs';
-import { median, quant, meanOf, crop, nnUp, blank, blit, label, l2s, LAVA_Y }
+import { median, quant, crop, nnUp, blank, blit, label, l2s, LAVA_Y }
   from '../tilemock2/lib2.mjs';
+/* THE REGION DEFINITION AND THE AMPLITUDE STATISTICS LIVE IN ONE PLACE. They
+ * used to be defined here, but this file is a SCRIPT — it serves the repo and
+ * runs the whole measurement at import time — so a second round that needs the
+ * SAME stones and the SAME `baseMed` could not import them and would have had
+ * to copy them. Moved verbatim to ./seg.mjs; nothing here changed but the
+ * import. See seg.mjs's header for the one factoring that was done and for the
+ * check that proves the move was faithful. */
+import { regionsOf, amplitude, REJ_RW, MIN_COMPACT } from './seg.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -139,10 +147,8 @@ const BAND       = [0.95, 1.05];  // the "at 50 px/tile" band, as a fraction of 
 const MIN_RAW    = 40;            // px, S3
 const MAX_RAW    = 12000;         // px, S3
 const LEGACY_MIN = 120;           // px, the prior round's floor, for continuity
-const REJ_RW     = 0.85;          // r-chromaticity, region-level lava rejection
-const MIN_COMPACT = 0.55;         // inscribed thickness / sqrt(area); below this a
-                                  // region is a SHORE STRIP, not a stone. 0.55 is a
-                                  // 3.3:1 rectangle; a disc is 1.13, a square 1.00.
+/* REJ_RW (0.85, region-level lava rejection) and MIN_COMPACT (0.55, the shore-
+ * strip cut) are imported from ./seg.mjs with the code that applies them. */
 const SLAB_D     = 0.75;          // cells, the near-tile slab definition, S5
 const SLAB_ALT   = [0.60, 0.90];
 const DECILE     = 0.10;          // S5
@@ -156,88 +162,6 @@ const out = [];
 const say = (s = '') => { out.push(s); console.log(s); };
 const f = (v, n = 2) => (Number.isFinite(v) ? v.toFixed(n) : '  -  ');
 
-/* ══════════════════════════════════════════════════════════════════════════
- * regions
- * ═════════════════════════════════════════════════════════════════════════ */
-
-/** every region of the watershed labelling, with its shape statistics.
- *  `lab` is the FULL labelling (un-eroded, unfiltered) `cobbles` returns; `keep`
- *  is its 2-px erosion. A region is dropped if any pixel lies outside `roi` — it
- *  is clipped and its size is not its size — or if it is LAVA (S3). */
-/** the diameter of the largest disc that fits inside a region. A STONE is a
- *  compact object, so this is close to sqrt(area); a SHORE STRIP — the ribbon
- *  of stone along a lava edge that the watershed leaves unseeded and dumps into
- *  one long region — has a thickness far below its sqrt(area). Computed with
- *  the same exact EDT the rest of the file uses, on the region's own bounding
- *  box padded by one pixel so the box edge counts as outside. */
-function thickness(px, w) {
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const p of px) {
-    const x = p % w, y = (p / w) | 0;
-    if (x < x0) x0 = x; if (x > x1) x1 = x;
-    if (y < y0) y0 = y; if (y > y1) y1 = y;
-  }
-  const bw = x1 - x0 + 3, bh = y1 - y0 + 3;
-  const outside = new Uint8Array(bw * bh).fill(1);
-  for (const p of px) outside[((p / w | 0) - y0 + 1) * bw + ((p % w) - x0 + 1)] = 0;
-  const D = edt(outside, bw, bh);
-  let m = 0;
-  for (const p of px) {
-    const v = D[((p / w | 0) - y0 + 1) * bw + ((p % w) - x0 + 1)];
-    if (v > m) m = v;
-  }
-  return 2 * m;
-}
-
-function regionsOf(lab, keep, roi, M, w, h, minArea, maxArea) {
-  const bucket = new Map(), touched = new Set();
-  for (let i = 0; i < w * h; i++) {
-    const id = lab[i];
-    if (id < 0) continue;
-    if (!roi[i]) { touched.add(id); continue; }
-    let a = bucket.get(id);
-    if (!a) { a = []; bucket.set(id, a); }
-    a.push(i);
-  }
-  const regs = [], rejected = [], strips = [];
-  for (const [id, px] of bucket) {
-    if (touched.has(id)) continue;
-    if (px.length < minArea || px.length > maxArea) continue;
-    const mY = median(px.map((p) => M.Y[p]));
-    const mRW = median(px.map((p) => M.rw[p]));
-    let mx = 0, my = 0;
-    for (const p of px) { mx += p % w; my += (p / w) | 0; }
-    mx /= px.length; my /= px.length;
-    if (mY >= LAVA_Y || mRW >= REJ_RW) { rejected.push({ id, px, area: px.length, cx: mx, cy: my, mY, mRW }); continue; }
-    const th = thickness(px, w), comp = th / Math.sqrt(px.length);
-    if (comp < MIN_COMPACT) { strips.push({ id, px, area: px.length, cx: mx, cy: my, thick: th, comp }); continue; }
-    let sxx = 0, sxy = 0, syy = 0;
-    for (const p of px) {
-      const dx = (p % w) - mx, dy = ((p / w) | 0) - my;
-      sxx += dx * dx; sxy += dx * dy; syy += dy * dy;
-    }
-    sxx /= px.length; sxy /= px.length; syy /= px.length;
-    const tr = sxx + syy, det = sxx * syy - sxy * sxy;
-    const disc = Math.max(0, tr * tr / 4 - det);
-    const l1 = tr / 2 + Math.sqrt(disc), l2 = Math.max(1e-9, tr / 2 - Math.sqrt(disc));
-    const set = new Set(px);
-    let per = 0;
-    for (const p of px) {
-      const x = p % w, y = (p / w) | 0;
-      if (x === 0 || !set.has(p - 1)) per++;
-      if (x === w - 1 || !set.has(p + 1)) per++;
-      if (y === 0 || !set.has(p - w)) per++;
-      if (y === h - 1 || !set.has(p + w)) per++;
-    }
-    regs.push({
-      id, px, eroded: px.filter((p) => keep[p]), shell: px.filter((p) => !keep[p]),
-      area: px.length, cx: mx, cy: my, thick: th, comp,
-      major: 4 * Math.sqrt(l1), minor: 4 * Math.sqrt(l2),
-      aspect: Math.sqrt(l1 / l2), per, irreg: (per * per) / (4 * Math.PI * px.length),
-    });
-  }
-  return { regs, rejected, strips };
-}
 
 /* ══════════════════════════════════════════════════════════════════════════
  * S1 — the ruler
@@ -365,94 +289,6 @@ function histPlot(H, unit) {
       String(H.bins.get(k)).padStart(5) + '  ' + '#'.repeat(Math.round(44 * H.sm[i] / mx)));
   }
   return lines;
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
- * S7 — amplitude
- * ═════════════════════════════════════════════════════════════════════════ */
-let rngS = 987654321;
-const rnd = () => (rngS = (rngS * 1664525 + 1013904223) >>> 0) / 4294967296;
-
-function planeRamp(px, Y, w, values) {
-  let mx = 0, my = 0;
-  for (const p of px) { mx += p % w; my += (p / w) | 0; }
-  mx /= px.length; my /= px.length;
-  let sxx = 0, sxy = 0, syy = 0, sxz = 0, syz = 0;
-  for (let k = 0; k < px.length; k++) {
-    const p = px[k], dx = (p % w) - mx, dy = ((p / w) | 0) - my, dz = values ? values[k] : Y[p];
-    sxx += dx * dx; sxy += dx * dy; syy += dy * dy; sxz += dx * dz; syz += dy * dz;
-  }
-  const det = sxx * syy - sxy * sxy;
-  if (Math.abs(det) < 1e-9) return null;
-  const a = (sxz * syy - syz * sxy) / det, b = (syz * sxx - sxz * sxy) / det;
-  let lo = Infinity, hi = -Infinity, sum = 0;
-  for (let k = 0; k < px.length; k++) {
-    const p = px[k], dx = (p % w) - mx, dy = ((p / w) | 0) - my;
-    const v = a * dx + b * dy;
-    if (v < lo) lo = v; if (v > hi) hi = v;
-    sum += values ? values[k] : Y[p];
-  }
-  const mean = sum / px.length, m = Math.hypot(a, b);
-  return { rel: mean > 0 ? (hi - lo) / mean : NaN, dir: m > 1e-12 ? [a / m, b / m] : null };
-}
-
-function splitRatio(px, Y, w, L, frac = 0.35) {
-  const t = px.map((p) => ({ t: (p % w) * L[0] + (((p / w) | 0)) * L[1], y: Y[p] }));
-  t.sort((a, b) => a.t - b.t);
-  const k = Math.max(4, Math.floor(t.length * frac));
-  let lo = 0, hi = 0;
-  for (let i = 0; i < k; i++) lo += t[i].y;
-  for (let i = t.length - k; i < t.length; i++) hi += t[i].y;
-  return (lo / k) > 0 ? (hi / k) / (lo / k) : NaN;
-}
-
-function amplitude(regs, Y, w, L) {
-  const ramp = [], rampNull = [], fixed = [], rand = [], contact = [], baseDir = [], dirs = [];
-  for (const r of regs) {
-    const px = r.eroded;
-    if (px.length < 30) continue;
-    const P = planeRamp(px, Y, w, null);
-    if (!P) continue;
-    ramp.push(P.rel);
-    if (P.dir) dirs.push(P.dir);
-    const vals = px.map((p) => Y[p]);
-    for (let i = vals.length - 1; i > 0; i--) {
-      const j = (rnd() * (i + 1)) | 0;
-      const t = vals[i]; vals[i] = vals[j]; vals[j] = t;
-    }
-    const PN = planeRamp(px, Y, w, vals);
-    if (PN) rampNull.push(PN.rel);
-    fixed.push(splitRatio(px, Y, w, L));
-    const ang = rnd() * 6.2831853;
-    rand.push(splitRatio(px, Y, w, [Math.cos(ang), Math.sin(ang)]));
-    if (r.shell.length >= 12) {
-      const sm = meanOf(r.shell.map((p) => Y[p]));
-      const rm = meanOf(px.map((p) => Y[p]));
-      if (sm > 0) contact.push(rm / sm);
-      const st = r.shell.map((p) => ({ t: (p % w) * L[0] + (((p / w) | 0)) * L[1], y: Y[p] }))
-        .sort((a, b) => a.t - b.t);
-      const k = Math.max(3, Math.floor(st.length * 0.4));
-      let dn = 0, up = 0;
-      for (let i = 0; i < k; i++) dn += st[i].y;
-      for (let i = st.length - k; i < st.length; i++) up += st[i].y;
-      if (up > 0) baseDir.push((dn / k) / (up / k));
-    }
-  }
-  let sx = 0, sy = 0;
-  for (const d of dirs) { sx += d[0]; sy += d[1]; }
-  const m = Math.hypot(sx, sy);
-  return {
-    n: ramp.length,
-    rampMed: median(ramp), rampP90: quant(ramp, 0.9),
-    nullMed: median(rampNull), nullP90: quant(rampNull, 0.9),
-    fixedMed: median(fixed), fixedP25: quant(fixed, 0.25), fixedP75: quant(fixed, 0.75),
-    fixedP90: quant(fixed, 0.9),
-    flat: fixed.filter((v) => v < 1.10).length / (fixed.length || 1),
-    randMed: median(rand), randP75: quant(rand, 0.75),
-    contactMed: median(contact), contactP90: quant(contact, 0.9), contactN: contact.length,
-    baseMed: median(baseDir),
-    lightDir: m > 1e-9 ? [sx / m, sy / m] : null, lightR: dirs.length ? m / dirs.length : 0,
-  };
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

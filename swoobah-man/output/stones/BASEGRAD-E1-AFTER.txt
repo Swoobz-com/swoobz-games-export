@@ -1,0 +1,38 @@
+BASE SHADOW — output/stones/basegrad.mjs
+==============================================================================
+mode e1   segmentation SEG = {"sigma":1.2,"lmR":5,"k":1.02,"minSeed":8}   canvas 1131x1989
+frozen axis L (derived as stones.mjs does, over 938 reference regions)
+   L        = (0.485, -0.874)     <- the axis the PUBLISHED 0.945 / 1.018 were computed on
+   L_PREREG = (0.257, -0.967)     <- the numeral AMENDMENT 1 quotes
+ours band rows 13..23 (canvas y 437..1025)
+reference band image rows 273..449, 312 stones
+the base shot reports the AO hook as PRESENT, amplitude 1.3443
+
+THE BASELINE, RE-DERIVED THROUGH THIS FILE — the check that the glue is right
+  SHELL (baseMed, L derived)   0.9569     published OURS 1.018
+  SHELL (baseMed, L_PREREG)    0.9489
+  G1 FIXED lit/shadow          1.1604     published 1.116
+  G2 CONTACT stone/shell       1.7772     published 1.406
+  G3 p50 diam, cells, band     0.2992     published 0.283
+  band stones 1156 (published 1359 in the size table, 1019 reached the amplitude stage; published 1142)
+  REFERENCE SHELL              0.9447     published 0.945
+  REFERENCE G1                 1.0456     published 1.046
+  REFERENCE G2                 1.1771     published 1.177
+  REFERENCE SHELL under L_PREREG 0.9253   against the published 0.945
+  REFERENCE G1    under L_PREREG 1.0520   against the published 1.046
+
+E1 — CORE vs SHELL, ONE FRAC THROUGH ONE FUNCTION (seg.mjs `downUp`)
+  Both columns are over the SAME stones: a region counts only if it has
+  >= 30 eroded pixels AND >= 12 shell pixels, which is the intersection of
+  the two filters `amplitude` applies. p50 over stones, both subjects.
+
+  frac = 0.40   <== PRIMARY: this is the shell split baseMed itself uses
+    subject      n     core down/up   shell down/up   shell - core
+    reference    194        0.9519         0.9447        -0.0072
+    ours        1019        0.8736         0.9569        +0.0833
+
+  frac = 0.35   (sensitivity: this is the frac the CORE statistic G1 uses)
+    subject      n     core down/up   shell down/up   shell - core
+    reference    194        0.9564         0.9426        -0.0138
+    ours        1019        0.8618         0.9288        +0.0671
+
