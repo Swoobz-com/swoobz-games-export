@@ -78,7 +78,21 @@ export interface FighterDef {
    *  Clips inherit the art's facing, so they mirror with it - but directional ACTING in a
    *  mirrored character's clips must be prompted in ART space (opposite of screen space). */
   faces: 'left' | 'right';
-  portrait: FighterPortrait; // head-crop params for HUD medallions + select tiles
+  /** ⚠ DEPRECATED as of phase 307, and OPTIONAL — nothing reads it any more. A new fighter should
+   *  NOT supply it; ship `assets/enemies/<id>-pfp.webp` instead and every portrait surface fits by
+   *  construction.
+   *
+   *  It was a hand-tuned head window {headX, headY, zoom} into `still` (the full-body cutout). Phase
+   *  288 took the SELECT TILES off it after 4 of 12 came out mis-framed; phase 307 took the last
+   *  consumer, the in-fight HUD medallion, off it for the same reason — measured across all 12, four
+   *  were broken in the circle and two showed no face at all. Both surfaces now cover-fit the
+   *  purpose-built 512² PFP plate.
+   *
+   *  Kept OPTIONAL rather than deleted so the twelve measured values survive in-tree for anyone who
+   *  needs to revert; kept out of the REQUIRED set so no future character author is made to invent
+   *  numbers that no code path consumes and no gate can check. If it is still unread a few phases
+   *  from now, delete it and the `fit='crop'` branch of <Portrait> together. */
+  portrait?: FighterPortrait;
   /** THE VARIANT LAW (contract §10): a state may own ONE clip OR a LIST of interchangeable takes.
    *  Variants are DIFFERENT takes of the SAME state (same acting family — a strike is still a
    *  strike — but distinct actions), so a repeated win never looks pixel-identical. A single clip

@@ -150,8 +150,9 @@ const CAL = {
   nameP1: { x0: 13.4, x1: 31.0, y0: 4.7, y1: 8.8 },
   nameP2: { x0: 69.0, x1: 86.6, y0: 4.7, y1: 8.8 },
   // Circular portrait RINGS baked into the art. cx/cy = ring centre (% stage), r = radius as %
-  // of stage WIDTH. These are per-SLOT stage positions and stay here; the per-CHARACTER head
-  // crop (headX/headY/zoom) now lives in each FighterDef.portrait and travels with the fighter.
+  // of stage WIDTH. These are per-SLOT stage positions and are the WHOLE medallion geometry as of
+  // phase 307: both slots cover-fit the square PFP plate, so there is no longer any per-CHARACTER
+  // component to merge in (FighterDef.portrait is deprecated — see types.ts).
   portraitP1: { cx: 7.0, cy: 13.3, r: 4.75 },
   portraitP2: { cx: 93.0, cy: 13.3, r: 4.75 },
   // Fighters on the cathedral floor. cx = centre of mass (% width), feetY = floor line (% h),
@@ -1353,8 +1354,11 @@ function CharacterTile({
           blob, lady-kurotachi as dark shoulders. `assets/enemies/<id>-pfp.webp` is a 512-square
           head-and-shoulders crop produced by scripts/key-enemies.mjs and already used by the node
           card, so every character is framed correctly BY CONSTRUCTION and a new fighter needs no
-          tuning at all. `def.portrait` still drives the in-fight HUD medallion, which is a circular
-          mask over the live still and genuinely does need the per-character centre.
+          tuning at all. Phase 307: the in-fight HUD medallion now does the same, so `def.portrait`
+          has NO consumer left and is deprecated (see types.ts). The claim that a circular mask
+          "genuinely does need the per-character centre" was wrong — measured across all 12, the
+          circle was the surface the hand-tuned crop failed WORST on: eclipse-ofuda showed only the
+          top of its hat and ir37 the back of its helmet, neither with a face.
           Not mirrored: the PFP is authored facing the viewer, so a flip would only mirror the face. */}
       <div className="fr-select-crop">
         <img className="fr-select-pfp" src={`${assetBase}assets/enemies/${def.id}-pfp.webp`} alt="" draggable={false} />
@@ -1643,8 +1647,12 @@ export function FightExperience(): JSX.Element {
         ? friendOpponentId
         : derivedOpponentId;
   const p2Def = getFighter(opponentId);
-  const p1Still = `${ASSET_BASE}${p1Def.still}`;
-  const p2Still = `${ASSET_BASE}${p2Def.still}`;
+  // NB no p1Still/p2Still here any more (phase 307): the medallions were their only consumers and
+  // now render the PFP plate. `def.still` is still MANDATORY and still has its other consumers —
+  // the fighter box behind the clip, the select preview, and the whole character under
+  // prefers-reduced-motion — which build their own paths from the def.
+  // p1Mirrored/p2Mirrored survive and still drive THE FACING RULE on the FIGHTER stack; they are
+  // deliberately NOT passed to the medallions, whose plates are frontal (see the call sites).
   const p1Mirrored = isMirrored(p1Def, 'p1');
   const p2Mirrored = isMirrored(p2Def, 'p2');
 
@@ -2527,12 +2535,36 @@ export function FightExperience(): JSX.Element {
                 {friend.autoPlay ? 'RIVAL LEFT, AUTO PLAY' : 'RIVAL CONNECTION LOST'}
               </div>
             )}
-            {/* Slot ring geometry (CAL) + per-character head crop (def.portrait) — merged so the
-                medallion frames each fighter's head wherever they land. */}
-            <Portrait url={p1Still} cfg={{ ...CAL.portraitP1, ...p1Def.portrait }} mirrored={p1Mirrored} />
+            {/* BOTH medallions render the purpose-built 512² PFP plate, cover-fit — phase 307.
+                Until now only the campaign ENEMY did. p1 (and the CPU p2) scaled `def.still` — the
+                full-body cutout — by a hand-tuned {headX, headY, zoom}, which is the same mechanism
+                phase 288 removed from the select tiles and left standing here. Tim, playing:
+                "make sure character that are playable fix perfect in those banners in the top".
+
+                Measured on all 12 before switching (montages + per-character read): BETTER on 8,
+                EQUAL on 4, WORSE on none — and FOUR were genuinely broken in the circle, two of them
+                showing no face whatsoever: eclipse-ofuda rendered only the top of its kasa hat,
+                ir37-pink-tessen the rear quarter of its helmet, gargoyle-spear sat hard against the
+                left edge with ~42% of the circle empty, thorn-warden small and low-right with its
+                crown cut. The PFP is authored FOR a square, so every fighter now fits BY
+                CONSTRUCTION rather than by twelve magic numbers that no gate could check.
+
+                mirrored={false} IS DELIBERATE ON ALL THREE, not copied. All 12 PFPs are frontal
+                camera-facing busts, so a mirror buys no directionality — and passing the slot flag
+                through would actively damage two of them: `p2Mirrored` is TRUE for the entire
+                roster (every fighter is faces:'right', and isMirrored flips anything in the p2
+                slot), which would mirror the authored kanji on eclipse-ofuda's and ir48's paper
+                tags AND render the same fighter flipped as a CPU opponent but unflipped as a
+                campaign boss. The select tile already renders these plates unmirrored — one
+                identity everywhere. THE FACING RULE still governs the FIGHTER stack; it does not
+                reach a frontal bust. */}
+            <Portrait
+              url={`${ASSET_BASE}assets/enemies/${p1Def.id}-pfp.webp`}
+              cfg={CAL.portraitP1}
+              mirrored={false}
+              fit="cover"
+            />
             {mode === 'campaign' && campaignNode ? (
-              // Enemy PFP, cover-fit in the circular frame (the head crop belongs to the fighter
-              // still, not the enemy portrait art). Not mirrored: the PFP is authored facing in.
               <Portrait
                 url={`${ASSET_BASE}assets/enemies/${campaignNode.enemy.id}-pfp.webp`}
                 cfg={CAL.portraitP2}
@@ -2540,7 +2572,12 @@ export function FightExperience(): JSX.Element {
                 fit="cover"
               />
             ) : (
-              <Portrait url={p2Still} cfg={{ ...CAL.portraitP2, ...p2Def.portrait }} mirrored={p2Mirrored} />
+              <Portrait
+                url={`${ASSET_BASE}assets/enemies/${p2Def.id}-pfp.webp`}
+                cfg={CAL.portraitP2}
+                mirrored={false}
+                fit="cover"
+              />
             )}
           </>
         )}

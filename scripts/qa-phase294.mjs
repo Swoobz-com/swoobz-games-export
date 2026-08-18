@@ -514,6 +514,105 @@ for (const dev of [
   await page.close();
 }
 
+// ============================================================================================
+// PART H — THE HUD MEDALLIONS (phase 307). Tim, playing: "make sure character that are playable
+// fix perfect in those banners in the top". Until 307 the p1 medallion scaled the FULL-BODY cutout
+// by a hand-tuned {headX, headY, zoom}; measured across all 12, four were broken in the circle and
+// two showed no face at all. Both slots now cover-fit the purpose-built 512² PFP plate.
+//
+// This part exists because that change shipped with NOTHING able to observe it: JSX has zero unit
+// coverage, and every "portrait" assertion in Parts C-F is about the ROTATE CURTAIN, not these.
+// Written against the four gate-holes in AGENTS.md:
+//   LIVENESS — every check carries an app-mounted term, so none of it can pass against a blank page.
+//   THE THING THAT MATTERS — it asserts the rendered SOURCE and that the pixels actually decoded
+//     (naturalWidth > 0). "An <img> exists" would pass with a 404 behind it.
+//   NOT THE EASY THING — it also pins mirrored=false, which is the one way this change could
+//     visibly regress: p2Mirrored is TRUE for the whole roster, and passing it through would mirror
+//     the authored kanji on eclipse-ofuda's and ir48's paper tags.
+//   BOTH BRANCHES — the campaign enemy and the CPU opponent are different code paths (line ~2560).
+// ============================================================================================
+{
+  const readMedallions = (page) => page.evaluate(() => {
+    const frames = [...document.querySelectorAll('.fr-portrait-frame')];
+    return {
+      // LIVENESS TERM: the fight stage must actually be mounted. Every assertion below ANDs on this.
+      mounted: !!document.querySelector('.fr-stage') && frames.length > 0,
+      count: frames.length,
+      shots: frames.map((f) => {
+        const img = f.querySelector('img');
+        const inner = f.querySelector('.fr-portrait');
+        const t = inner ? getComputedStyle(inner).transform : 'none';
+        // matrix(a,...) — a < 0 is a horizontal flip. 'none' and an identity matrix are both fine.
+        const flipped = /^matrix/.test(t) && parseFloat(t.slice(7).split(',')[0]) < 0;
+        return {
+          src: img ? img.getAttribute('src') : null,
+          decoded: img ? img.naturalWidth > 0 : false,
+          natural: img ? `${img.naturalWidth}x${img.naturalHeight}` : null,
+          objectFit: img ? getComputedStyle(img).objectFit : null,
+          flipped,
+        };
+      }),
+    };
+  });
+
+  const assertBoth = async (page, label) => {
+    const m = await readMedallions(page);
+    const both = m.mounted && m.count === 2;
+    rec(`H-${label} two medallions render on a mounted stage`, both, JSON.stringify({ mounted: m.mounted, count: m.count }));
+    if (!both) return; // never assert on shots we did not actually observe
+    const allPfp = m.shots.every((s) => !!s.src && s.src.endsWith('-pfp.webp'));
+    rec(`H-${label} BOTH medallions use the purpose-built -pfp plate, not the full-body still`, allPfp,
+      JSON.stringify(m.shots.map((s) => s.src)));
+    const allDecoded = m.shots.every((s) => s.decoded);
+    rec(`H-${label} both plates actually DECODED (a 404 behind an <img> is not a pass)`, allDecoded,
+      JSON.stringify(m.shots.map((s) => s.natural)));
+    const square = m.shots.every((s) => s.natural === '512x512');
+    rec(`H-${label} both plates are the 512² authored square`, square, JSON.stringify(m.shots.map((s) => s.natural)));
+    const covered = m.shots.every((s) => s.objectFit === 'cover');
+    rec(`H-${label} both cover-fit the circle (fits BY CONSTRUCTION, not by tuned numbers)`, covered,
+      JSON.stringify(m.shots.map((s) => s.objectFit)));
+    const noneFlipped = m.shots.every((s) => !s.flipped);
+    rec(`H-${label} NEITHER medallion is mirrored (would flip the authored kanji)`, noneFlipped,
+      JSON.stringify(m.shots.map((s) => s.flipped)));
+  };
+
+  // H1 — CAMPAIGN branch: p1 = the player's pick, p2 = campaignNode.enemy.id.
+  {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.goto(`http://localhost:${PORT}/?dev=1`, { waitUntil: 'networkidle2' });
+    await sleep(800);
+    await clickText(page, 'PRESS TO BEGIN'); await sleep(500);
+    await clickText(page, 'CONQUEST MAP'); await sleep(700);
+    await clickText(page, 'KUROHAMA'); await sleep(700);
+    await clickText(page, 'STAKE'); await sleep(3400);
+    await assertBoth(page, 'campaign');
+    await page.screenshot({ path: `${OUT}/K-medallions-campaign.png` });
+    await page.close();
+  }
+
+  // H2 — CPU branch: p2 comes from the OTHER arm of the ternary, so campaign passing proves nothing
+  // about it. This is the arm that carried the mirrored={p2Mirrored} trap.
+  {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle2' });
+    await sleep(800);
+    // The CPU flow has one step the campaign flow does not: mode -> charSelect -> CONFIRM -> stake.
+    // The campaign reaches its stake straight off the node card (phase 288 put the fighter pick ON
+    // the card), so the two paths genuinely differ and a driver written for one does not drive the
+    // other. My first version omitted CONFIRM and never reached a match — caught only because the
+    // liveness term below reported mounted:false instead of quietly asserting nothing.
+    await clickText(page, 'PRESS TO BEGIN'); await sleep(500);
+    await clickText(page, 'BRUTE'); await sleep(700);
+    await clickText(page, 'CONFIRM'); await sleep(700);
+    await clickText(page, 'STAKE'); await sleep(3400);
+    await assertBoth(page, 'cpu');
+    await page.screenshot({ path: `${OUT}/K-medallions-cpu.png` });
+    await page.close();
+  }
+}
+
 await browser.close();
 const failed = results.filter((r) => !r.pass);
 console.log(`\n=== ${results.length - failed.length}/${results.length} PASS ===`);
