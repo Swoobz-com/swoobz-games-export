@@ -56,7 +56,14 @@
    * onto the bezel moved OUT of the canvas and onto the element, as a CSS
    * box-shadow with a JS-driven border-radius that tracks the same logical
    * corner (see `resize()`): same shadow, same silhouette, zero margin cost. */
-  var BOARD_W = COLS * TILE;                  // 224
+  /* 200. The `// 224` that stood here was STALE — left over from a 28-column
+   * board that was retired, and `COLS` is `M.W` which is 25. It cost real time
+   * on 18 Aug: the wedge the pitched camera opens was reasoned about as "131.7
+   * logical px of board against a 139.5 px window" off the wrong width, and the
+   * conclusion was right while the magnitude was nearly half of the truth. A
+   * comment carrying a number that the line above it computes is a trap; if you
+   * change COLS or TILE, delete these rather than update them. */
+  var BOARD_W = COLS * TILE;                  // 200 = 25 x 8
   /* THE BOARD'S OWN HEIGHT, IN LOGICAL PX — and deliberately NOT the camera's
    * `BOARD_H` below, which is the DEPTH that height projects to (124, not 248).
    *
@@ -288,7 +295,7 @@
   var POV_HEADROOM = 1.15 * TILE;
   var PAD = 1;
   var PAD_TOP = PAD + POV_HEADROOM;
-  var VIEW_W = BOARD_W + PAD * 2;             // 226
+  var VIEW_W = BOARD_W + PAD * 2;             // 202 — see BOARD_W: the old 226 was stale too
   var VIEW_H = BOARD_H + PAD + PAD_TOP;
   var MAZE_X = PAD, MAZE_Y = PAD_TOP;
 

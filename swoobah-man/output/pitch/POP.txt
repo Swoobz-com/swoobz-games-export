@@ -1,0 +1,151 @@
+POP HUNT — js/game.js sha256 afb1310e51682f57cb80213d7fc011bb97d343370e6f48af845ab59f253a927d (422372 bytes, snapshot pinned for the run)
+
+FRAME: 377 CSS px panel, device 1131x1989, dpr 3, devPerCss 3.0000, dscale 5.5990, CAM_Z 1.62
+CAST: DRAW_H 13, CELL 24, snap true, SNAP_MIN_X 2, anchor row 25
+CAM: DEAD_TILES 1.5, DEAD {"x":12,"y":10.32}, CUT {"x":32,"y":27.52}, TAU_F 6, A 0.153518, SNAP_PX 0.01
+
+── RUNG BOUNDARIES (bisected on the shipped povSCast) ──
+  boundary u      rows          below (n / dev / CSS)     above (n / dev / CSS)
+  u= 16.3505    15|16        n4 / 96 / 32.00        n5 / 120 / 40.00
+  u= 35.0529    34|35        n5 / 120 / 40.00        n6 / 144 / 48.00
+  u= 48.0007    47|48        n6 / 144 / 48.00        n7 / 168 / 56.00
+
+── THE FILTER AUDIT: every 9-arg blit shape seen in run A ──
+       523  img 459x806 src 282.75x497.25 dst 1131x1989
+       523  img 1833x3222 src 1131x1989 dst 1131x1989
+       523  img 209x238 src 209x238 dst 209x238
+       401  img 144x144 src 24x24 dst 12.44x12.44
+       302  img 144x144 src 24x24 dst 14.14x14.14
+       226  img 144x144 src 24x24 dst 13.72x13.72
+       292  img 144x144 src 24x24 dst 12.46x12.46
+       150  img 144x144 src 24x24 dst 13.26x13.26
+        57  img 144x144 src 24x24 dst 13.9x13.9
+        28  img 144x144 src 24x24 dst 12.08x12.08
+        36  img 144x144 src 24x24 dst 12.25x12.25
+        35  img 144x144 src 24x24 dst 13.43x13.43
+        43  img 144x144 src 24x24 dst 12.42x12.42
+        36  img 144x144 src 24x24 dst 13.6x13.6
+        74  img 144x144 src 24x24 dst 12.59x12.59
+        35  img 144x144 src 24x24 dst 13.77x13.77
+        37  img 144x144 src 24x24 dst 13.94x13.94
+        34  img 144x144 src 24x24 dst 14.11x14.11
+        44  img 144x144 src 24x24 dst 12.76x12.76
+        37  img 144x144 src 24x24 dst 11.9x11.9
+        44  img 144x144 src 24x24 dst 12.93x12.93
+        52  img 144x144 src 24x24 dst 12.04x12.04
+        45  img 144x144 src 24x24 dst 13.1x13.1
+        36  img 144x144 src 24x24 dst 12.18x12.18
+       123  img 144x144 src 24x24 dst 12.55x12.55
+        35  img 144x144 src 24x24 dst 12.32x12.32
+       110  img 144x144 src 24x24 dst 12.66x12.66
+        86  img 144x144 src 24x24 dst 12.77x12.77
+       103  img 144x144 src 24x24 dst 12.89x12.89
+        27  img 144x144 src 24x24 dst 12.6x12.6
+        27  img 144x144 src 24x24 dst 12.74x12.74
+        27  img 144x144 src 24x24 dst 12.88x12.88
+        60  img 144x144 src 24x24 dst 13.02x13.02
+        27  img 144x144 src 24x24 dst 13.58x13.58
+        27  img 144x144 src 24x24 dst 13.44x13.44
+        27  img 144x144 src 24x24 dst 13.16x13.16
+        27  img 144x144 src 24x24 dst 13.3x13.3
+        19  img 144x144 src 24x24 dst 13.86x13.86
+        35  img 144x144 src 24x24 dst 13x13
+        18  img 144x144 src 24x24 dst 14x14
+        27  img 144x144 src 24x24 dst 13.11x13.11
+        26  img 144x144 src 24x24 dst 14.28x14.28
+        34  img 144x144 src 24x24 dst 13.22x13.22
+        28  img 144x144 src 24x24 dst 14.42x14.42
+        26  img 144x144 src 24x24 dst 11.65x11.65
+        28  img 144x144 src 24x24 dst 11.76x11.76
+        38  img 144x144 src 24x24 dst 11.88x11.88
+        28  img 144x144 src 24x24 dst 11.99x11.99
+        27  img 144x144 src 24x24 dst 12.1x12.1
+        27  img 144x144 src 24x24 dst 12.21x12.21
+        27  img 144x144 src 24x24 dst 12.33x12.33
+
+── A route @ layer 1 (shipped first layer), hunters live
+   frames with a player blit: 523 / route 58 tiles, reached=true
+   nominal px/frame 1.0000 (eating 0.8875), MEASURED mean 0.8659 max 2.00  ->  6.560 tiles/s measured
+   RAW SAMPLES off the intercepted drawImage (frame, row, dh local, CTM.d, dh*d device, CSS):
+      f   0  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   1  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   2  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   3  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f 521  row  2   dh 13.111510  d 7.321811  -> 96.000000 dev  = 32.000 CSS
+      f 522  row  1   dh 13.223849  d 7.259611  -> 96.000000 dev  = 32.000 CSS
+   distinct rungs seen: [4,5,6,7]  = CSS [32,40,48,56]
+   rung changes: 3   POPS (a change that reverses within 20f): 0   [4 float-level changes discarded as same-rung IEEE 754 noise]
+      f22  row 48->47   n7 -> n6   56.0 -> 48.0 CSS
+      f162  row 35->34   n6 -> n5   48.0 -> 40.0 CSS
+      f366  row 16->15   n5 -> n4   40.0 -> 32.0 CSS
+   row purity: {"label":"A route @ layer 1 (shipped first layer), hunters live","rowsSeen":48,"rowsWithMoreThanOneHeight":0,"maxCamYSpreadWithinOneRow":8.593745307797604}
+
+── B route @ layer 5 (player 100% = 1.25 px/frame), hunters live
+   frames with a player blit: 524 / route 58 tiles, reached=true
+   nominal px/frame 1.2500 (eating 1.0875), MEASURED mean 0.8642 max 4.00  ->  6.547 tiles/s measured
+   RAW SAMPLES off the intercepted drawImage (frame, row, dh local, CTM.d, dh*d device, CSS):
+      f   0  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   1  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   2  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   3  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f 522  row  2   dh 13.111510  d 7.321811  -> 96.000000 dev  = 32.000 CSS
+      f 523  row  1   dh 13.223849  d 7.259611  -> 96.000000 dev  = 32.000 CSS
+   distinct rungs seen: [4,5,6,7]  = CSS [32,40,48,56]
+   rung changes: 3   POPS (a change that reverses within 20f): 0   [4 float-level changes discarded as same-rung IEEE 754 noise]
+      f19  row 48->47   n7 -> n6   56.0 -> 48.0 CSS
+      f137  row 35->34   n6 -> n5   48.0 -> 40.0 CSS
+      f394  row 16->15   n5 -> n4   40.0 -> 32.0 CSS
+   row purity: {"label":"B route @ layer 5 (player 100% = 1.25 px/frame), hunters live","rowsSeen":48,"rowsWithMoreThanOneHeight":0,"maxCamYSpreadWithinOneRow":11.005327108696633}
+
+── C route @ layer 5, hunters parked (player alone)
+   frames with a player blit: 440 / route 58 tiles, reached=true
+   nominal px/frame 1.2500 (eating 1.0875), MEASURED mean 1.0296 max 4.00  ->  7.800 tiles/s measured
+   RAW SAMPLES off the intercepted drawImage (frame, row, dh local, CTM.d, dh*d device, CSS):
+      f   0  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   1  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   2  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   3  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f 438  row  2   dh 13.111510  d 7.321811  -> 96.000000 dev  = 32.000 CSS
+      f 439  row  1   dh 13.223849  d 7.259611  -> 96.000000 dev  = 32.000 CSS
+   distinct rungs seen: [4,5,6,7]  = CSS [32,40,48,56]
+   rung changes: 3   POPS (a change that reverses within 20f): 0   [4 float-level changes discarded as same-rung IEEE 754 noise]
+      f19  row 48->47   n7 -> n6   56.0 -> 48.0 CSS
+      f137  row 35->34   n6 -> n5   48.0 -> 40.0 CSS
+      f310  row 16->15   n5 -> n4   40.0 -> 32.0 CSS
+   row purity: {"label":"C route @ layer 5, hunters parked (player alone)","rowsSeen":48,"rowsWithMoreThanOneHeight":0,"maxCamYSpreadWithinOneRow":9.226904671573209}
+
+── HUNTER SOAK (3000 frames, every cast row that got blitted) ──
+   castRow 0: 3000 blits, rungs [4,5,6,7] = CSS [32,40,48,56], changes 26, POPS(<=20f) 0, POPS(<=40f) 1, reversal gaps [35]
+   castRow 1: 3000 blits, rungs [4,5,6,7] = CSS [32,40,48,56], changes 10, POPS(<=20f) 1, POPS(<=40f) 3, reversal gaps [20,27,34,122,128,271,520]  worst: n7->n6 and back after 20 frames
+   castRow 2: 3000 blits, rungs [4,5] = CSS [32,40], changes 11, POPS(<=20f) 0, POPS(<=40f) 0, reversal gaps [74,128,128,128,129,196,196,209]
+   castRow 3: 3000 blits, rungs [4,5,6,7] = CSS [32,40,48,56], changes 12, POPS(<=20f) 0, POPS(<=40f) 0, reversal gaps [48,61,68,68,127]
+   castRow 4: 3000 blits, rungs [4,5,6,7] = CSS [32,40,48,56], changes 18, POPS(<=20f) 0, POPS(<=40f) 3, reversal gaps [28,28,28,46,60,69,69,102]
+   castRow 5: 3000 blits, rungs [4,5] = CSS [32,40], changes 7, POPS(<=20f) 0, POPS(<=40f) 0, reversal gaps [55,127,242,283,549,602]
+
+── ADVERSARIAL: stand at a boundary and reverse on a cadence ──
+   boundary u=16.351  rows 15|16  col 1  (32 <-> 40 CSS)
+      cadence EVERY FRAME (synthetic)        rungs [4,5]  449 changes (448 POPS) in 600f = 45.35/s, median gap 1f
+      cadence 6f = 10.10 rev/s               rungs [4,5]  45 changes (42 POPS) in 600f = 4.55/s, median gap 6f
+      cadence 10f = 6.06 rev/s               rungs [4,5]  25 changes (24 POPS) in 600f = 2.53/s, median gap 10f
+      cadence 16f = 3.79 rev/s               rungs [5]  0 changes (0 POPS) in 600f = 0.00/s, median gap nullf
+      cadence 24f = 2.53 rev/s               rungs [4,5]  24 changes (12 POPS) in 600f = 2.42/s, median gap 1f
+      cadence 36f = 1.68 rev/s               rungs [4,5]  16 changes (8 POPS) in 600f = 1.62/s, median gap 4f
+      cadence 60f = 1.01 rev/s               rungs [4,5]  9 changes (4 POPS) in 600f = 0.91/s, median gap 110f
+   boundary u=35.053  rows 34|35  col 1  (40 <-> 48 CSS)
+      cadence EVERY FRAME (synthetic)        rungs [5,6]  449 changes (448 POPS) in 600f = 45.35/s, median gap 1f
+      cadence 6f = 10.10 rev/s               rungs [5,6]  45 changes (42 POPS) in 600f = 4.55/s, median gap 6f
+      cadence 10f = 6.06 rev/s               rungs [5,6]  25 changes (24 POPS) in 600f = 2.53/s, median gap 10f
+      cadence 16f = 3.79 rev/s               rungs [5,6]  36 changes (18 POPS) in 600f = 3.64/s, median gap 1f
+      cadence 24f = 2.53 rev/s               rungs [5,6]  24 changes (12 POPS) in 600f = 2.42/s, median gap 1f
+      cadence 36f = 1.68 rev/s               rungs [5,6]  16 changes (8 POPS) in 600f = 1.62/s, median gap 4f
+      cadence 60f = 1.01 rev/s               rungs [5,6]  9 changes (4 POPS) in 600f = 0.91/s, median gap 110f
+   boundary u=48.001  rows 47|48  col 1  (48 <-> 56 CSS)
+      cadence EVERY FRAME (synthetic)        rungs [6,7]  447 changes (446 POPS) in 600f = 45.15/s, median gap 1f
+      cadence 6f = 10.10 rev/s               rungs [6,7]  30 changes (28 POPS) in 600f = 3.03/s, median gap 6f
+      cadence 10f = 6.06 rev/s               rungs [6,7]  37 changes (35 POPS) in 600f = 3.74/s, median gap 10f
+      cadence 16f = 3.79 rev/s               rungs [6,7]  37 changes (36 POPS) in 600f = 3.74/s, median gap 20f
+      cadence 24f = 2.53 rev/s               rungs [6,7]  24 changes (11 POPS) in 600f = 2.42/s, median gap 36f
+      cadence 36f = 1.68 rev/s               rungs [6,7]  15 changes (7 POPS) in 600f = 1.52/s, median gap 57f
+      cadence 60f = 1.01 rev/s               rungs [6,7]  9 changes (4 POPS) in 600f = 0.91/s, median gap 102f
+
+BURST: output/pitch/POP-BURST.png  ["389:40.0","390:40.0","391:40.0","392:40.0","393:40.0","394:32.0","395:32.0","396:32.0","397:32.0","398:32.0","399:32.0"]

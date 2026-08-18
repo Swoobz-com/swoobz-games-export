@@ -7,6 +7,17 @@
   camera clamp half-extent  x 62.35  y 109.63 base px
   deadzone 1.5 tiles = 12.00 x 10.32 base px
   swept 1672 camera positions over 526 open tiles
+  camX attained [62.35, 139.65] against the clamp [62.35, 139.65]  -> BOTH ENDS ATTAINED
+  camY attained [109.63, 245.57] against the clamp [109.63, 245.57]
+
+  CONTROL — the same gap code, on rows whose edges are OFF the canvas.
+    camera at (101.00, 245.57), player on the near row
+    row 49  edges -59.84 .. 261.84 logical  ->  gap L 0.00  R 0.00
+    row 48  edges -57.56 .. 259.56 logical  ->  gap L 0.00  R 0.00
+    row 47  edges -55.35 .. 257.35 logical  ->  gap L 0.00  R 0.00
+    row 40  edges -41.45 .. 243.45 logical  ->  gap L 0.00  R 0.00
+    row  0  off canvas vertically — not measured
+    a row whose left edge is off canvas reads gap 0: YES — the detector can output zero
 
   WRAP ROWS counted from the layout: [18, 33]
   M.TUNNEL_ROWS declares:            [18, 33]
@@ -15,22 +26,25 @@
     row 33  "    .................    "
 
   ── THE ANSWER, PER WRAP CORRIDOR ─────────────────────────────────────
+  At 1474 of the 1672 swept camera positions (88.2%) at least ONE wrap mouth is on canvas with background beside it.
 
-  ROW 18   (row scale s = 1.1133; visible at 1215 of 1672 camera positions)
+  ROW 18   (row scale s = 1.1133; visible at 1222 of 1672 camera positions)
+    the mouth draws 16.6 x 17.8 CSS px per cell   (8 cells run at tunnel speed on this row)
     LEFT  MOUTH  EXPOSED.  worst 52.29 logical px = 97.6 CSS px of background beside it
-            at player tile (1,1) board px (12.0,11.0)  cam (62.35,109.63)
-            exposed at 825 of the 1215 positions where the row is on canvas (67.9%)
+            at player tile (1,1) board px (12.0,12.0)  cam (62.35,109.63)
+            exposed at 558 of the 1222 positions where the row is on canvas (45.7%)
     RIGHT MOUTH  EXPOSED.  worst 52.29 logical px = 97.6 CSS px of background beside it
-            at player tile (23,18) board px (185.0,147.0)  cam (139.65,109.63)
-            exposed at 275 of the 1215 positions where the row is on canvas (22.6%)
+            at player tile (20,1) board px (167.0,11.0)  cam (139.65,109.63)
+            exposed at 558 of the 1222 positions where the row is on canvas (45.7%)
 
   ROW 33   (row scale s = 1.3081; visible at 1672 of 1672 camera positions)
+    the mouth draws 19.5 x 24.7 CSS px per cell   (8 cells run at tunnel speed on this row)
     LEFT  MOUTH  EXPOSED.  worst 32.81 logical px = 61.2 CSS px of background beside it
-            at player tile (1,1) board px (12.0,11.0)  cam (62.35,109.63)
-            exposed at 944 of the 1672 positions where the row is on canvas (56.5%)
+            at player tile (1,1) board px (12.0,12.0)  cam (62.35,109.63)
+            exposed at 627 of the 1672 positions where the row is on canvas (37.5%)
     RIGHT MOUTH  EXPOSED.  worst 32.81 logical px = 61.2 CSS px of background beside it
-            at player tile (23,18) board px (185.0,147.0)  cam (139.65,109.63)
-            exposed at 254 of the 1672 positions where the row is on canvas (15.2%)
+            at player tile (20,1) board px (167.0,11.0)  cam (139.65,109.63)
+            exposed at 627 of the 1672 positions where the row is on canvas (37.5%)
 
   ── PASS B · THE REAL WALK (no teleport, deadzone + lag live) ─────────
     row 18 walking left   worst mouth exposure 52.29 logical = 97.6 CSS px   (frame 71, player x 19.0, cam 62.35)
@@ -39,9 +53,13 @@
     row 33 walking right  worst mouth exposure 32.81 logical = 61.2 CSS px   (frame 68, player x 169.0, cam 139.65)
 
   ── THE ENVELOPE OVER EVERY SWEPT CAMERA POSITION ─────────────────────
-    LEFT   max 69.17 logical = 129.1 CSS px  at board row 1, player tile (1,1), cam (62.35,109.63)
-    RIGHT  max 69.17 logical = 129.1 CSS px  at board row 18, player tile (23,18), cam (139.65,109.63)
-    BOTH   max 69.17 logical = 129.1 CSS px total  at board row 18, player tile (23,18)
+    LEFT   max 69.17 logical = 129.1 CSS px  at board row 0, player tile (1,1), cam (62.35,109.63)
+    RIGHT  max 69.17 logical = 129.1 CSS px  at board row 0, player tile (20,1), cam (139.65,109.63)
+    BOTH   max 69.17 logical = 129.1 CSS px total  at board row 0, player tile (20,1)
+
+    RECONCILIATION with cave.mjs, which sweeps only the 58-tile spawn->GATE route:
+      worst TOTAL gap ON THAT ROUTE 25.07 logical = 46.8 CSS px  at board row 0, player tile (10,22), camX 89.56
+      the route hugs the centre column, so camX never reaches its clamp — that is the whole difference.
 
   ── PER-ROW ENVELOPE (worst left / right over every camera position) ──
      row |  left CSS | right CSS |            row |  left CSS | right CSS
@@ -71,8 +89,14 @@
       23 |      86.7 |      86.7         |     48 |       9.4 |       9.4        
       24 |      84.4 |      84.4         |     49 |       5.2 |       5.2        
 
+  wrote C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\pitch\WRAPEXPOSE-row18-left.png
+    red tint = the exposed region · magenta post = the left wrap mouth of row 18
+
   wrote C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\pitch\WRAPEXPOSE-row18-right.png
     red tint = the exposed region · magenta post = the right wrap mouth of row 18
+
+  wrote C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\pitch\WRAPEXPOSE-row33-left.png
+    red tint = the exposed region · magenta post = the left wrap mouth of row 33
 
   wrote C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\pitch\WRAPEXPOSE-row33-right.png
     red tint = the exposed region · magenta post = the right wrap mouth of row 33

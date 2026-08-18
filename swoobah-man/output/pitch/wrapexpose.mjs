@@ -123,12 +123,27 @@ try {
       G.tick(S);
     };
 
+    /* PUT AND *CUT*. `camFollow` only cuts when the TARGET's own step clears
+     * CAM_CUT (4 tiles), so two probes on neighbouring tiles leave the camera
+     * lagging out of the PREVIOUS probe — every sample would then be attributed
+     * to a position it was not actually at. Found by the left/right asymmetry it
+     * produced on a mirrored board (825 vs 275 exposed samples), which symmetry
+     * says is impossible. So each probe is preceded by a teleport to whichever
+     * end of the board is >= 20 rows away, which forces the cut, and the camera
+     * then sits EXACTLY on its own clamped target. Pass B is where the lag lives. */
+    const FAR_A = [12 * V.TILE + V.TILE / 2, 1 * V.TILE + V.TILE / 2];
+    const FAR_B = [12 * V.TILE + V.TILE / 2, 48 * V.TILE + V.TILE / 2];
+    const putCut = (px, py) => {
+      put(...(py / V.TILE > V.ROWS / 2 ? FAR_A : FAR_B));
+      put(px, py);
+    };
+
     /* Is row rr's band on the canvas at all, vertically? */
     const rowOnCanvas = (rr) => V.povY(rr + 1) > 0 && V.povY(rr) < V.H;
 
     /* ── PASS A · THE TELEPORT SWEEP ────────────────────────────────────────── */
-    const blankSide = () => ({ gap: -1, edge: null, row: -1, px: 0, py: 0, camX: 0, camY: 0 });
-    const env = { left: blankSide(), right: blankSide(), total: { gap: -1, row: -1, px: 0, py: 0, camX: 0, camY: 0 } };
+    const blankSide = () => ({ gap: -1, edge: null, boardRow: -1, px: 0, py: 0, camX: 0, camY: 0, tileCol: -1, tileRow: -1 });
+    const env = { left: blankSide(), right: blankSide(), total: blankSide() };
     const perRow = {};              // envelope per BOARD row, for the row table
     const wrapAcc = {};
     for (const r of wrapRows) {
@@ -139,10 +154,16 @@ try {
       };
     }
 
+    let camXmin = Infinity, camXmax = -Infinity, camYmin = Infinity, camYmax = -Infinity;
+    let anyMouthExposed = 0;
     for (const [px, py, tc, tr] of probes) {
-      put(px, py);
+      putCut(px, py);
       const cam = V.CAM.at();
-      const P = { px: S.player.x, py: S.player.y, col: S.player.col, row: S.player.row,
+      if (cam.x < camXmin) camXmin = cam.x;
+      if (cam.x > camXmax) camXmax = cam.x;
+      if (cam.y < camYmin) camYmin = cam.y;
+      if (cam.y > camYmax) camYmax = cam.y;
+      const P = { px: S.player.x, py: S.player.y, col: S.player.col, playerRow: S.player.row,
                   tileCol: tc, tileRow: tr, camX: cam.x, camY: cam.y };
       for (let rr = 0; rr < V.ROWS; rr++) {
         if (!rowOnCanvas(rr)) continue;
@@ -152,14 +173,16 @@ try {
         if (!perRow[rr]) perRow[rr] = { row: rr, left: -1, right: -1 };
         if (gl > perRow[rr].left) perRow[rr].left = gl;
         if (gr > perRow[rr].right) perRow[rr].right = gr;
-        if (gl > env.left.gap) env.left = { gap: gl, edge: xl, row: rr, ...P };
-        if (gr > env.right.gap) env.right = { gap: gr, edge: xr, row: rr, ...P };
-        if (gl + gr > env.total.gap) env.total = { gap: gl + gr, row: rr, ...P };
+        if (gl > env.left.gap) env.left = { ...P, gap: gl, edge: xl, boardRow: rr };
+        if (gr > env.right.gap) env.right = { ...P, gap: gr, edge: xr, boardRow: rr };
+        if (gl + gr > env.total.gap) env.total = { ...P, gap: gl + gr, boardRow: rr };
       }
+      let anyMouth = false;
       for (const r of wrapRows) {
         const A = wrapAcc[r];
         A.seen++;
         if (!rowOnCanvas(r)) continue;
+        if (V.povX(0, r + 0.5) > 0 || V.povX(V.COLS, r + 0.5) < V.W) anyMouth = true;
         A.visible++;
         const xl = V.povX(0, r + 0.5), xr = V.povX(V.COLS, r + 0.5);
         /* THE MOUTH'S OWN SIGNED POSITION, not a clamped gap: a NEGATIVE xl means
@@ -170,6 +193,7 @@ try {
         if (xl > 0) A.left.exposedSamples++;
         if (xr < V.W) A.right.exposedSamples++;
       }
+      if (anyMouth) anyMouthExposed++;
     }
 
     /* ── PASS B · THE REAL WALK, one logic frame at a time, no cut ──────────── */
@@ -197,14 +221,63 @@ try {
       }
     }
 
-    /* ── THE PICTURE. Re-put the worst wrap-mouth case per row and read pixels. */
+    /* ── THE ROUTE-RESTRICTED FIGURE, for reconciliation ─────────────────────
+     * `cave.mjs` sweeps the shortest spawn -> GATE route and reports the worst
+     * TOTAL gap on it. That is a different question from this file's (which
+     * sweeps every tile), and the two answers differ by a lot — so the route
+     * number is recomputed HERE, by the same code, rather than left as two
+     * unreconciled figures in two reports. */
+    const D4 = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    const kk = (c, r) => r * V.COLS + c;
+    const prev = new Map([[kk(M.PLAYER_SPAWN.col, M.PLAYER_SPAWN.row), null]]);
+    const q = [[M.PLAYER_SPAWN.col, M.PLAYER_SPAWN.row]];
+    while (q.length) {
+      const [c, r] = q.shift();
+      if (c === M.GATE.col && r === M.GATE.row) break;
+      for (const d of Object.keys(D4)) {
+        const nc = M.wrapCol(c + D4[d][0], r), nr = r + D4[d][1];
+        if (nr < 0 || nr >= V.ROWS || M.isWall(grid, nc, nr) || prev.has(kk(nc, nr))) continue;
+        prev.set(kk(nc, nr), [c, r]); q.push([nc, nr]);
+      }
+    }
+    const route = []; let cur = [M.GATE.col, M.GATE.row];
+    while (cur) { route.push(cur); cur = prev.get(kk(cur[0], cur[1])) || null; }
+    route.reverse();
+    let routeWorst = { gap: -1, boardRow: -1, col: -1, row: -1, camX: 0 };
+    for (const [c, r] of route) {
+      putCut(c * V.TILE + V.TILE / 2, r * V.TILE + V.TILE / 2);
+      const cam = V.CAM.at();
+      for (let rr = 0; rr < V.ROWS; rr++) {
+        if (!rowOnCanvas(rr)) continue;
+        const gl = Math.max(0, Math.min(V.povX(0, rr + 0.5), V.W));
+        const gr = Math.max(0, V.W - Math.max(V.povX(V.COLS, rr + 0.5), 0));
+        if (gl + gr > routeWorst.gap) routeWorst = { gap: gl + gr, boardRow: rr, col: c, row: r, camX: cam.x };
+      }
+    }
+    routeWorst.len = route.length;
+
+    /* ── THE MUST-FAIL CONTROL ───────────────────────────────────────────────
+     * A detector that cannot report ZERO is decoration. Same code path, same
+     * frame: the NEAR rows are wider than the window, so at a centred camera
+     * their edges are OFF the canvas and the gap must read exactly 0. If this
+     * block reports anything but 0 the whole sheet above is void. */
+    putCut(12 * V.TILE + V.TILE / 2, 49 * V.TILE - 1);
+    const ctrl = { camX: V.CAM.at().x, camY: V.CAM.at().y, rows: [] };
+    for (const rr of [49, 48, 47, 40, 0]) {
+      const on = rowOnCanvas(rr);
+      const xl = V.povX(0, rr + 0.5), xr = V.povX(V.COLS, rr + 0.5);
+      ctrl.rows.push({ row: rr, on, xl, xr,
+                       gl: on ? Math.max(0, Math.min(xl, V.W)) : null,
+                       gr: on ? Math.max(0, V.W - Math.max(xr, 0)) : null });
+    }
+
+    /* ── THE PICTURES. Re-put the worst case per wrap row PER SIDE. */
     const shots = [];
-    for (const r of wrapRows) {
+    for (const r of wrapRows) for (const side of ['left', 'right']) {
       const A = wrapAcc[r];
-      const side = A.left.best >= A.right.best ? 'left' : 'right';
-      const at = side === 'left' ? A.left.at : A.right.at;
+      const at = A[side].at;
       if (!at) continue;
-      put(at.px, at.py); G.render(S); G.render(S);
+      putCut(at.px, at.py); G.render(S); G.render(S);
       const ctx = cv.getContext('2d', { willReadFrequently: true });
       const im = ctx.getImageData(0, 0, cv.width, cv.height);
       let s = ''; const CH = 32768;
@@ -230,9 +303,20 @@ try {
       CAM: { HALF: V.CAM.HALF, DEAD: V.CAM.DEAD, DEAD_TILES: V.CAM.DEAD_TILES, CUT: V.CAM.CUT },
       wrapRows, declared, layoutRows,
       counts: { openTiles: openTiles.length, probes: probes.length },
+      camRange: { xMin: camXmin, xMax: camXmax, yMin: camYmin, yMax: camYmax },
+      ctrl,
       env, perRow: Object.values(perRow), wrap: Object.values(wrapAcc), walks, shots,
-      /* the board's own geometry at the two wrap depths, camera-independent */
-      geom: wrapRows.map((r) => ({ row: r, s: V.povS(r + 0.5) })),
+      anyMouthExposed, routeWorst,
+      /* THE MOUTH'S OWN DRAWN SIZE, camera-position independent: povX/povY only
+       * TRANSLATE with camX/camY, so a tile's width and a row's depth at a given
+       * row are fixed once CAM_Z is. This is the size a tunnel-mouth asset has to
+       * be authored at. */
+      geom: wrapRows.map((r) => ({
+        row: r, s: V.povS(r + 0.5),
+        tileW: V.povX(1, r + 0.5) - V.povX(0, r + 0.5),
+        rowH: V.povY(r + 1) - V.povY(r),
+        mouthCells: (() => { let n = 0; for (let c = 0; c < V.COLS; c++) if (M.isTunnel(c, r)) n++; return n; })(),
+      })),
     };
   }, ATSIZE);
 
@@ -248,6 +332,20 @@ try {
   say(`  camera clamp half-extent  x ${R.CAM.HALF.x.toFixed(2)}  y ${R.CAM.HALF.y.toFixed(2)} base px`);
   say(`  deadzone ${R.CAM.DEAD_TILES} tiles = ${R.CAM.DEAD.x.toFixed(2)} x ${R.CAM.DEAD.y.toFixed(2)} base px`);
   say(`  swept ${R.counts.probes} camera positions over ${R.counts.openTiles} open tiles`);
+  say(`  camX attained [${R.camRange.xMin.toFixed(2)}, ${R.camRange.xMax.toFixed(2)}] against the clamp` +
+      ` [${R.CAM.HALF.x.toFixed(2)}, ${(R.VIEW.W - R.CAM.HALF.x).toFixed(2)}]  ` +
+      `-> ${Math.abs(R.camRange.xMin - R.CAM.HALF.x) < 1e-6 && Math.abs(R.camRange.xMax - (R.VIEW.W - R.CAM.HALF.x)) < 1e-6 ? 'BOTH ENDS ATTAINED' : 'clamp NOT reached'}`);
+  say(`  camY attained [${R.camRange.yMin.toFixed(2)}, ${R.camRange.yMax.toFixed(2)}] against the clamp` +
+      ` [${R.CAM.HALF.y.toFixed(2)}, ${(R.VIEW.H - R.CAM.HALF.y).toFixed(2)}]`);
+  say('');
+  say('  CONTROL — the same gap code, on rows whose edges are OFF the canvas.');
+  say(`    camera at (${R.ctrl.camX.toFixed(2)}, ${R.ctrl.camY.toFixed(2)}), player on the near row`);
+  for (const c of R.ctrl.rows) {
+    if (!c.on) { say(`    row ${String(c.row).padStart(2)}  off canvas vertically — not measured`); continue; }
+    say(`    row ${String(c.row).padStart(2)}  edges ${c.xl.toFixed(2)} .. ${c.xr.toFixed(2)} logical  ->  gap L ${c.gl.toFixed(2)}  R ${c.gr.toFixed(2)}`);
+  }
+  const ctrlZero = R.ctrl.rows.filter((c) => c.on && c.xl < 0).every((c) => c.gl === 0);
+  say(`    a row whose left edge is off canvas reads gap 0: ${ctrlZero ? 'YES — the detector can output zero' : 'NO — INSTRUMENT BROKEN'}`);
   say('');
   say(`  WRAP ROWS counted from the layout: [${R.wrapRows.join(', ')}]`);
   say(`  M.TUNNEL_ROWS declares:            [${R.declared.join(', ')}]`);
@@ -255,11 +353,15 @@ try {
   for (const l of R.layoutRows) say(`    row ${String(l.row).padStart(2)}  "${l.line}"`);
   say('');
   say('  ── THE ANSWER, PER WRAP CORRIDOR ─────────────────────────────────────');
+  say(`  At ${R.anyMouthExposed} of the ${R.counts.probes} swept camera positions ` +
+      `(${(100 * R.anyMouthExposed / R.counts.probes).toFixed(1)}%) at least ONE wrap mouth is on canvas with background beside it.`);
   const verdicts = [];
   for (const A of R.wrap) {
     const g = R.geom.find((x) => x.row === A.row);
     say('');
     say(`  ROW ${A.row}   (row scale s = ${g.s.toFixed(4)}; visible at ${A.visible} of ${A.seen} camera positions)`);
+    say(`    the mouth draws ${px(g.tileW)} x ${px(g.rowH)} CSS px per cell` +
+        `   (${g.mouthCells} cells run at tunnel speed on this row)`);
     for (const side of ['left', 'right']) {
       const S2 = A[side];
       const exposed = S2.best > 0;
@@ -290,11 +392,16 @@ try {
   say('');
   say('  ── THE ENVELOPE OVER EVERY SWEPT CAMERA POSITION ─────────────────────');
   say(`    LEFT   max ${R.env.left.gap.toFixed(2)} logical = ${px(R.env.left.gap)} CSS px` +
-      `  at board row ${R.env.left.row}, player tile (${R.env.left.tileCol},${R.env.left.tileRow}), cam (${R.env.left.camX.toFixed(2)},${R.env.left.camY.toFixed(2)})`);
+      `  at board row ${R.env.left.boardRow}, player tile (${R.env.left.tileCol},${R.env.left.tileRow}), cam (${R.env.left.camX.toFixed(2)},${R.env.left.camY.toFixed(2)})`);
   say(`    RIGHT  max ${R.env.right.gap.toFixed(2)} logical = ${px(R.env.right.gap)} CSS px` +
-      `  at board row ${R.env.right.row}, player tile (${R.env.right.tileCol},${R.env.right.tileRow}), cam (${R.env.right.camX.toFixed(2)},${R.env.right.camY.toFixed(2)})`);
+      `  at board row ${R.env.right.boardRow}, player tile (${R.env.right.tileCol},${R.env.right.tileRow}), cam (${R.env.right.camX.toFixed(2)},${R.env.right.camY.toFixed(2)})`);
   say(`    BOTH   max ${R.env.total.gap.toFixed(2)} logical = ${px(R.env.total.gap)} CSS px total` +
-      `  at board row ${R.env.total.row}, player tile (${R.env.total.tileCol},${R.env.total.tileRow})`);
+      `  at board row ${R.env.total.boardRow}, player tile (${R.env.total.tileCol},${R.env.total.tileRow})`);
+  say('');
+  say(`    RECONCILIATION with cave.mjs, which sweeps only the ${R.routeWorst.len}-tile spawn->GATE route:`);
+  say(`      worst TOTAL gap ON THAT ROUTE ${R.routeWorst.gap.toFixed(2)} logical = ${px(R.routeWorst.gap)} CSS px` +
+      `  at board row ${R.routeWorst.boardRow}, player tile (${R.routeWorst.col},${R.routeWorst.row}), camX ${R.routeWorst.camX.toFixed(2)}`);
+  say(`      the route hugs the centre column, so camX never reaches its clamp — that is the whole difference.`);
 
   say('');
   say('  ── PER-ROW ENVELOPE (worst left / right over every camera position) ──');
