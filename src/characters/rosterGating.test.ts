@@ -112,21 +112,53 @@ describe('fighterUnlockedByNode — node -> the fighter it makes newly playable 
 
   it('never returns an id that getFighter would throw on', () => {
     // The receipt renders getFighter(id).name. getFighter THROWS on an unknown id by contract, and it
-    // would throw INSIDE the victory render — a white screen at the exact moment of winning. Node 2 is
-    // the live tripwire: its enemy.id is 'kitsune-tanto', which is NOT in the registry.
-    expect(FIGHTERS['kitsune-tanto']).toBeUndefined();
+    // would throw INSIDE the victory render — a white screen at the exact moment of winning.
     for (const node of CAMPAIGN_NODES) {
       const id = fighterUnlockedByNode(node.id);
       if (id !== null) expect(FIGHTERS[id]).toBeDefined();
     }
   });
 
-  it('reads fighterId, not enemy.id, wherever the two disagree', () => {
+  // PHASE 305. This REPLACES a test called "reads fighterId, not enemy.id, wherever the two
+  // disagree", whose only evidence was node 2 carrying fighterId 'oni-tetsubo' against enemy.id
+  // 'kitsune-tanto'. Tim played node 2 and reported the consequence — a demon fighting under a fox
+  // nameplate — and ruled the identity should be the demon everywhere. Making them agree DELETED
+  // that test's only witness: with no divergent node left, "reads fighterId not enemy.id" is
+  // unobservable through the live table and the old test would have passed while asserting nothing.
+  //
+  // So the guard is inverted into something stronger. Divergence is now FORBIDDEN rather than
+  // tolerated-and-defended-against, which is exactly Tim's ruling expressed as an invariant: the
+  // identity a player is shown IS the body that fights them, on every node, not just node 2.
+  it('NO node may diverge: the enemy you are shown is the fighter you actually fight', () => {
+    for (const node of CAMPAIGN_NODES) {
+      expect(
+        node.enemy.id,
+        `node ${node.id} (${node.name}) shows enemy '${node.enemy.id}' but fights fighterId ` +
+          `'${node.fighterId}'. That divergence is the phase-305 defect: the map card, nameplate ` +
+          `and HUD medallion all derive from enemy.id while the animated body comes from ` +
+          `fighterId, so a player sees one character and fights another. Point them at the same ` +
+          `fighter. If a node genuinely must show art that is not its body, re-read ` +
+          `fighterUnlockedByNode's docblock FIRST — it reads fighterId on purpose.`,
+      ).toBe(node.fighterId);
+    }
+  });
+
+  it('every enemy identity resolves to a real registry fighter', () => {
+    // Guards the OTHER half. enemy.id drives asset paths (assets/enemies/<id>.webp and <id>-pfp.webp)
+    // and, now that it equals fighterId, it must also survive getFighter. Before phase 305 node 2's
+    // enemy.id was absent from the registry entirely, which is why announcing it would have thrown.
+    for (const node of CAMPAIGN_NODES) {
+      expect(FIGHTERS[node.enemy.id], `node ${node.id} enemy id '${node.enemy.id}' is not in FIGHTERS`).toBeDefined();
+    }
+  });
+
+  it('node 2 is the ONI, not the fox (Tim, 2026-08-18)', () => {
+    // A named pin on the reported defect, so a re-skin cannot quietly restore it.
     const node2 = CAMPAIGN_NODES.find((n) => n.id === 2)!;
     expect(node2.fighterId).toBe('oni-tetsubo');
-    expect(node2.enemy.id).toBe('kitsune-tanto');
-    // If this ever starts returning the enemy id, the assertion above about getFighter fires too.
-    expect(fighterUnlockedByNode(2)).not.toBe(node2.enemy.id);
+    expect(node2.enemy.id).toBe('oni-tetsubo');
+    expect(node2.enemy.name).toBe('ONI TETSUBO');
+    expect(FIGHTERS['kitsune-tanto']).toBeUndefined(); // the fox is still not a fighter
   });
 
   it('the announced fighter is exactly the one the select grid then offers', () => {

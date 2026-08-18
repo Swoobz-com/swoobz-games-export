@@ -151,9 +151,19 @@ export const CAMPAIGN_NODES: CampaignNodeDef[] = [
   // assets all remain wired — re-adding a reward is one registry-row edit.
   { id: 1, name: 'KUROHAMA DOCKS', title: 'Dockmaster of Kurohama', roundsToWin: 2, multBps: 13200n, fighterId: 'sora-yari', arenaId: 'docks', enemy: { id: 'sora-yari', name: 'SORA YARI' } },
   // phase 283: fighterId was 'volta' (a deleted placeholder house fighter). Repointed to oni-tetsubo,
-  // which is a real 11-clip kit. The ENEMY IDENTITY is unchanged — the map card, name and reveal art
-  // stay KITSUNE TANTO; only the animated body that fights you is now the oni.
-  { id: 2, name: 'ASHEN TORII', title: 'Keeper of the Ashen Torii', roundsToWin: 2, multBps: 14930n, fighterId: 'oni-tetsubo', arenaId: 'torii', enemy: { id: 'kitsune-tanto', name: 'KITSUNE TANTO' } },
+  // which is a real 11-clip kit — but the ENEMY IDENTITY was deliberately left as KITSUNE TANTO, so
+  // node 2 showed a fox on the map card, the nameplate and the HUD medallion while an ONI actually
+  // fought you. TIM PLAYED IT AND REPORTED IT (2026-08-18): "im in map 2 but character looks like a
+  // demon but top banner shows a fox". Phase 305 makes the identity agree with the body — his ruling
+  // was "make it the DEMON everywhere". oni-tetsubo.webp + oni-tetsubo-pfp.webp already exist, so
+  // this is a data change with no new art.
+  //
+  // ⚠ NODE 2 STILL UNLOCKS NOTHING, and that is unchanged by this: oni-tetsubo is in
+  // ALWAYS_AVAILABLE_FIGHTER_IDS, so beating node 2 grants no new pick. It now at least reads
+  // honestly (you beat the oni, and the oni was always yours) instead of implying a fox you can
+  // never have. The kitsune-tanto ART IS DELIBERATELY LEFT ON DISK (public/assets/enemies/) — it is
+  // the head start on a real fox fighter if that character is ever built.
+  { id: 2, name: 'ASHEN TORII', title: 'Keeper of the Ashen Torii', roundsToWin: 2, multBps: 14930n, fighterId: 'oni-tetsubo', arenaId: 'torii', enemy: { id: 'oni-tetsubo', name: 'ONI TETSUBO' } },
   { id: 3, name: 'WHISPERING BAMBOO', title: 'Blade of the Bamboo Sea', roundsToWin: 2, defense: { kind: 'bulk', amount: 1 }, multBps: 16890n, fighterId: 'thorn-warden', arenaId: 'bamboo', enemy: { id: 'thorn-warden', name: 'THORN WARDEN' } },
   { id: 4, name: 'SNOWFANG PASS', title: 'Sentinel of Snowfang', roundsToWin: 2, defense: { kind: 'shield', amount: 1 }, multBps: 19100n, fighterId: 'hollow-pale', arenaId: 'snowfang', enemy: { id: 'hollow-pale', name: 'HOLLOW PALE' } },
   { id: 5, name: 'KAWA CROSSING', title: 'Duelist of the Crossing', roundsToWin: 2, defense: { kind: 'bulk', amount: 1 }, multBps: 21610n, fighterId: 'satoshi-odachi', arenaId: 'kawa', enemy: { id: 'satoshi-odachi', name: 'SATOSHI ODACHI' } },

@@ -46,9 +46,14 @@ export function isFighterSelectable(fighterId: string, beaten: readonly boolean[
  *  and until phase 294 nothing on screen ever said so.
  *
  *  ⚠ It reads `node.fighterId`, NEVER `node.enemy.id`, because fighterId is what isFighterSelectable
- *  actually gates on. The two diverge on node 2 (fighterId 'oni-tetsubo', enemy.id 'kitsune-tanto')
- *  and 'kitsune-tanto' is not in the FIGHTERS registry at all — announcing the enemy id would hand
- *  getFighter() an unknown id, which THROWS by contract (AGENTS.md), inside the victory render.
+ *  actually gates on. KEEP IT THAT WAY EVEN THOUGH NO NODE DIVERGES ANY MORE. Until phase 305 node 2
+ *  carried fighterId 'oni-tetsubo' against enemy.id 'kitsune-tanto', an id absent from the FIGHTERS
+ *  registry — announcing the enemy id would have handed getFighter() an unknown id, which THROWS by
+ *  contract (AGENTS.md), inside the victory render. Phase 305 made every node's two ids agree, so
+ *  that specific trap is no longer LIVE and swapping this to `enemy.id` would pass every test today.
+ *  It is still wrong: enemy.id is presentation data and fighterId is what the gate reads, so the two
+ *  are free to diverge again the moment someone re-skins a node. `rosterGating.test.ts` now forbids
+ *  divergence outright, which is what keeps this honest — that test is the tripwire, not node 2.
  *
  *  The bossNodeId round-trip is what makes node 2 correctly return null for free: oni-tetsubo is in
  *  ALWAYS_AVAILABLE_FIGHTER_IDS, so bossNodeId gives null, which is not 2. That keeps the "one place
