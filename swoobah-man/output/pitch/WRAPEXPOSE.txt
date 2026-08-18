@@ -1,0 +1,78 @@
+
+  WRAPEXPOSE — do the wrap-tunnel mouths ever enter the exposed region?
+  ========================================================================
+  CAM_Z 1.62   VIEW 202 x 355.2 logical   BOARD_W 200  PAD 1
+  canvas 377.0 CSS px wide, 5.599 device px per logical px
+  figures quoted at a 377 CSS px board: 1.8663 CSS px per logical px
+  camera clamp half-extent  x 62.35  y 109.63 base px
+  deadzone 1.5 tiles = 12.00 x 10.32 base px
+  swept 1672 camera positions over 526 open tiles
+
+  WRAP ROWS counted from the layout: [18, 33]
+  M.TUNNEL_ROWS declares:            [18, 33]
+  agree: YES
+    row 18  "    .................    "
+    row 33  "    .................    "
+
+  ── THE ANSWER, PER WRAP CORRIDOR ─────────────────────────────────────
+
+  ROW 18   (row scale s = 1.1133; visible at 1215 of 1672 camera positions)
+    LEFT  MOUTH  EXPOSED.  worst 52.29 logical px = 97.6 CSS px of background beside it
+            at player tile (1,1) board px (12.0,11.0)  cam (62.35,109.63)
+            exposed at 825 of the 1215 positions where the row is on canvas (67.9%)
+    RIGHT MOUTH  EXPOSED.  worst 52.29 logical px = 97.6 CSS px of background beside it
+            at player tile (23,18) board px (185.0,147.0)  cam (139.65,109.63)
+            exposed at 275 of the 1215 positions where the row is on canvas (22.6%)
+
+  ROW 33   (row scale s = 1.3081; visible at 1672 of 1672 camera positions)
+    LEFT  MOUTH  EXPOSED.  worst 32.81 logical px = 61.2 CSS px of background beside it
+            at player tile (1,1) board px (12.0,11.0)  cam (62.35,109.63)
+            exposed at 944 of the 1672 positions where the row is on canvas (56.5%)
+    RIGHT MOUTH  EXPOSED.  worst 32.81 logical px = 61.2 CSS px of background beside it
+            at player tile (23,18) board px (185.0,147.0)  cam (139.65,109.63)
+            exposed at 254 of the 1672 positions where the row is on canvas (15.2%)
+
+  ── PASS B · THE REAL WALK (no teleport, deadzone + lag live) ─────────
+    row 18 walking left   worst mouth exposure 52.29 logical = 97.6 CSS px   (frame 71, player x 19.0, cam 62.35)
+    row 18 walking right  worst mouth exposure 52.29 logical = 97.6 CSS px   (frame 76, player x 180.0, cam 139.65)
+    row 33 walking left   worst mouth exposure 32.81 logical = 61.2 CSS px   (frame 68, player x 31.0, cam 62.35)
+    row 33 walking right  worst mouth exposure 32.81 logical = 61.2 CSS px   (frame 68, player x 169.0, cam 139.65)
+
+  ── THE ENVELOPE OVER EVERY SWEPT CAMERA POSITION ─────────────────────
+    LEFT   max 69.17 logical = 129.1 CSS px  at board row 1, player tile (1,1), cam (62.35,109.63)
+    RIGHT  max 69.17 logical = 129.1 CSS px  at board row 18, player tile (23,18), cam (139.65,109.63)
+    BOTH   max 69.17 logical = 129.1 CSS px total  at board row 18, player tile (23,18)
+
+  ── PER-ROW ENVELOPE (worst left / right over every camera position) ──
+     row |  left CSS | right CSS |            row |  left CSS | right CSS
+       0 |     129.1 |     129.1         |     25 |      82.1 |      82.1        
+       1 |     127.6 |     127.6         |     26 |      79.7 |      79.7        
+       2 |     126.1 |     126.1         |     27 |      77.2 |      77.2        
+       3 |     124.5 |     124.5         |     28 |      74.7 |      74.7        
+       4 |     122.9 |     122.9         |     29 |      72.1 |      72.1        
+       5 |     121.3 |     121.3         |     30 |      69.5 |      69.5        
+       6 |     119.7 |     119.7         |     31 |      66.8 |      66.8        
+       7 |     118.0 |     118.0         |     32 |      64.0 |      64.0        
+       8 |     116.4 |     116.4         |     33 |      61.2 |      61.2 <- WRAP
+       9 |     114.6 |     114.6         |     34 |      58.3 |      58.3        
+      10 |     112.9 |     112.9         |     35 |      55.4 |      55.4        
+      11 |     111.1 |     111.1         |     36 |      52.4 |      52.4        
+      12 |     109.3 |     109.3         |     37 |      49.3 |      49.3        
+      13 |     107.4 |     107.4         |     38 |      46.1 |      46.1        
+      14 |     105.5 |     105.5         |     39 |      42.8 |      42.8        
+      15 |     103.6 |     103.6         |     40 |      39.5 |      39.5        
+      16 |     101.6 |     101.6         |     41 |      36.1 |      36.1        
+      17 |      99.6 |      99.6         |     42 |      32.6 |      32.6        
+      18 |      97.6 |      97.6 <- WRAP |     43 |      29.0 |      29.0        
+      19 |      95.5 |      95.5         |     44 |      25.3 |      25.3        
+      20 |      93.4 |      93.4         |     45 |      21.5 |      21.5        
+      21 |      91.2 |      91.2         |     46 |      17.6 |      17.6        
+      22 |      89.0 |      89.0         |     47 |      13.6 |      13.6        
+      23 |      86.7 |      86.7         |     48 |       9.4 |       9.4        
+      24 |      84.4 |      84.4         |     49 |       5.2 |       5.2        
+
+  wrote C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\pitch\WRAPEXPOSE-row18-right.png
+    red tint = the exposed region · magenta post = the right wrap mouth of row 18
+
+  wrote C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\pitch\WRAPEXPOSE-row33-right.png
+    red tint = the exposed region · magenta post = the right wrap mouth of row 33

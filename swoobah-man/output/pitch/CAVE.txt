@@ -1,0 +1,13 @@
+﻿
+  worst exposure over the route: 24.4 CSS px at board row 0, player at (10,5), path step 51
+  sampled 2130449 board px and 9279 exposed px
+
+  STONE   p01 0.00550   p05 0.00717   median 0.01749
+  CAVE    p05 0.00303   median 0.00484   p95 0.00716
+  cave texture contrast (p95-p05) 0.00413
+
+  TIM'S BAR: the cave must be DARKER THAN THE DARKEST STONE.
+    cave median 0.00484 vs stone p01 0.00550  -> PASS
+    cave median 0.00484 vs stone p05 0.00717  -> PASS
+  A HINT OF TEXTURE: contrast 0.00413 -> present
+

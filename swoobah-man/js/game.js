@@ -142,8 +142,49 @@
    * POV_KX goes back to the measured 1.3125 and POV_WALL_TILES to 1.15. POV_KY
    * and POV_SQUASH are UNCHANGED: this is camera 2 with its convergence put
    * back, not a third camera. */
-  var POV_KX     = 1.3125;
-  var POV_KY     = 1.000;
+  /* ── AND NOW BOTH AXES COME OFF THE REFERENCE ITSELF, 18 Aug ───────────────
+   * Tim's call from the five-panel side-by-side (output/pitch/PITCH-SHEET.png):
+   * "A and B are current, squashed; C is the only panel that actually recedes."
+   *
+   * EVERY NUMBER ABOVE THIS LINE CAME FROM `input/template how dimenson work.png`
+   * — Tim's hand drawing. That was a stand-in while the reference was
+   * unmeasured, and it stood in for six sessions. `characterpacman/map new.jpg`
+   * is now MEASURED, on both axes, so the template retires.
+   *
+   *   reference   frame KX 1.4405   frame KY 1.9727
+   *   C           frame KX 1.4406   frame KY 1.9878
+   *
+   * KY IS THE MEASURED ONE, NOT KX^2. A true pinhole forces KY = KX^2 = 2.0751;
+   * the ladder measures 1.9727, a 5.2% residual. Measured beats derived, and
+   * that 5.2% is recorded rather than smoothed away — it is also the strongest
+   * evidence the two axes are real, because they were measured independently
+   * (bead spacing down a corridor, bead spacing across a row) and agree through
+   * a law neither of them was fitted to.
+   *
+   * THE CONSTANTS BELOW ARE FRAME QUANTITIES SOLVED BACK TO BOARD ONES. The
+   * reference shows its whole board; our camera at CAM_Z 1.62 shows 37 of 50
+   * rows, so POV_KX/POV_KY over the full board are NOT the frame's KX/KY. They
+   * are a 2-D fixed point — compressing the far rows pulls more rows into the
+   * window, which moves the depth range the frame's convergence is measured
+   * across — and `output/pitch/solve.mjs` is that solve. Do not re-derive them
+   * by hand; re-run it.
+   *
+   * WHAT THIS COSTS, ALL MEASURED, NONE OF IT SOFTENED:
+   *   the far row is 3.24 logical px against a flat 6.88 — the stone tile is
+   *     authored square and is drawn at 0.53x its height there;
+   *   the lip's ridge excess at the far row falls from +50.6% to +7.2%, which
+   *     is a RE-BAKE of the lip, not a reason to soften the camera (Tim, 18 Aug);
+   *   the board's far row is 131.7 logical px wide against a 139.5 px window,
+   *     so the slab's own edge comes into frame. That is not a defect either:
+   *     the reference's board ends too, and the silhouette against dark cave is
+   *     what makes it an OBJECT. See THE CAVE below.
+   *   +5 rows in frame, which partly refunds the look-ahead the camera cost.
+   *
+   * THE CAST IS UNAFFECTED IN SIZE. povSCast -> povS -> povS0 carry no POV_KY
+   * term and `standOn` scales uniformly, so pitch moves cast POSITION only.
+   * Measured at 32.0 CSS px far / 48.0 near against the 24.0 floor. */
+  var POV_KX     = 1.7224;
+  var POV_KY     = 3.4584;
   var POV_SQUASH = 0.86;
   /* ── WHERE THE CAST'S SCALE IS NORMALISED, AND WHY IT IS NOT THE BOARD'S ────
    *
@@ -3868,11 +3909,48 @@
   var PARALLAX_K = 0.42;
   var PLATE_DIV = 4;
   var PLATE_CELLS = 5.5;
+  /* THE GRAIN — the second crust pass, laid AFTER the darkening gradient so the
+   * fade cannot crush it. Solved against a pre-registered pair of bars rather
+   * than picked: the exposed region must stay DARKER THAN THE DARKEST STONE
+   * (Tim's bar, board p01) and must show a texture contrast the eye can find.
+   * A coarser repeat than PLATE_CELLS on purpose — this is a cavern wall metres
+   * behind the slab, and matching the board's own stone scale would read as
+   * more board. `output/pitch/cave.mjs` is the instrument; do not retune these
+   * by eye, re-run it. */
+  var PLATE_GRAIN_A = 0.16;
+  var PLATE_GRAIN_CELLS = 9.0;
+  /* THE SINK — one black wash AFTER the grain, so it scales the level and the
+   * grain's contrast TOGETHER. The grain is a normal composite, so it lifts the
+   * cavern as well as texturing it: at GRAIN_A 0.16 the exposed region measured
+   * median 0.00579 against the board's darkest-stone p01 of 0.00550, i.e. it
+   * broke Tim's bar to buy the texture. Lowering GRAIN_A would trade the
+   * contrast away one-for-one; a wash trades neither, it just moves both down.
+   *
+   * SOLVED, NOT NUDGED. Compositing is in sRGB, so a black wash at alpha a
+   * scales relative luminance by about (1 - a)^2.4. Wanting the median at
+   * ~0.0040 from 0.00579 is a factor of 0.69, so a = 1 - 0.69^(1/2.4) = 0.143.
+   * Verified by re-running output/pitch/cave.mjs, which is the only thing
+   * allowed to say whether it landed. */
+  var PLATE_SINK_A = 0.15;
   var plateBake = null;
 
   function bakePlate() {
     var k = dscale * CAM_Z / PLATE_DIV;
-    if (plateBake && plateBake.k === k) return plateBake;
+    /* ── THE CACHE KEY INCLUDES THE CRUST, AND IT HAD TO ──────────────────────
+     * `render()` calls drawPlate() BEFORE drawBoardTex(), and the crust is
+     * derived lazily by the board's own bake — so on the very first frame
+     * texCrust is still null, both crust passes below are skipped, and the
+     * plate caches as a bare fill plus a gradient. Keying only on `k` meant it
+     * never re-derived: the cavern has been shipping FLAT since the plate was
+     * written, and no amount of tuning PLATE_ROCK_A could have shown up.
+     *
+     * Found by making the plate magenta and looking (output/pitch/platewho.mjs)
+     * after a grain pass changed the exposed region by exactly nothing — to
+     * five decimal places, which is not a tuning problem, it is a change that
+     * never ran. The zoom-cycle "rebake" I tried first proved nothing, because
+     * returning the zoom to 1.62 returns `k` to the same value and hits the
+     * same cache. */
+    if (plateBake && plateBake.k === k && plateBake.crust === !!texCrust) return plateBake;
     var w = Math.ceil(VIEW_W * k), h = Math.ceil(VIEW_H * k);
     var surf = surface(w, h);
     if (!surf) return null;
@@ -3896,7 +3974,40 @@
     g.addColorStop(1, fade(PAL.bg, PLATE_FADE_A * 0.45));
     x.fillStyle = g;
     x.fillRect(0, 0, w, h);
-    plateBake = { cv: surf.cv, k: k, w: w, h: h };
+    /* ── THE GRAIN GOES ON AFTER THE FADE, AND THAT IS THE WHOLE FIX ──────────
+     * The crust above is laid down BEFORE the darkening gradient, so the fade
+     * crushes it: measured in the exposed region at POV_KX 1.7224, the plate's
+     * texture contrast (p95 - p05 of relative luminance) was 0.00009 — flat to
+     * three decimal places, a void rather than rock. The plate was doing the
+     * half of its job it was written for (it IS darker than the darkest stone:
+     * 0.00236 against the board's p01 of 0.00550) and none of the other half.
+     *
+     * A second, lighter pass of the SAME crust after the gradient gives the
+     * grain back without lifting the level, because the two knobs are now
+     * separate: PLATE_FADE_A sets how dark the cavern is, PLATE_GRAIN_A sets
+     * how much rock you can see in it. Tim's bar — darker than the darkest
+     * stone — is the constraint on the first and is re-measured by
+     * output/pitch/cave.mjs, which is where both numbers above come from.
+     *
+     * NOT A NEW BAKE. This is the plate that already exists, at the same
+     * quarter density, with one extra fillRect at bake time. Per frame it is
+     * still the one drawImage drawPlate() already did. */
+    if (texCrust && PLATE_GRAIN_A > 0) {
+      var pg = x.createPattern(texCrust, 'repeat');
+      if (pg && pg.setTransform && typeof DOMMatrix !== 'undefined') {
+        var tg = (w / COLS) * PLATE_GRAIN_CELLS;
+        pg.setTransform(new DOMMatrix().scaleSelf(tg / texCrust.width, tg / texCrust.width));
+        x.globalAlpha = PLATE_GRAIN_A;
+        x.fillStyle = pg;
+        x.fillRect(0, 0, w, h);
+        x.globalAlpha = 1;
+      }
+    }
+    if (PLATE_SINK_A > 0) {
+      x.fillStyle = fade(PAL.bg, PLATE_SINK_A);
+      x.fillRect(0, 0, w, h);
+    }
+    plateBake = { cv: surf.cv, k: k, w: w, h: h, crust: !!texCrust };
     return plateBake;
   }
 
