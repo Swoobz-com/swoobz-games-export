@@ -33,6 +33,14 @@ node marketing-demo/preview.mjs      # then open http://localhost:5346
 That preview runs it exactly the way Vercel will — same file serving, no shortcuts — so if it works
 there it will work live.
 
+**⛔ Opening `out/index.html` by double-clicking it does NOT work — it renders a blank page.** Vite
+emits root-absolute paths (`/assets/index-*.js`), which under `file://` resolve to the drive root,
+and the entry is a `type="module" crossorigin` script, which the browser blocks from a `file://`
+origin (`origin 'null'`) regardless of the path. Measured in real Chrome: `#root` has 0 children and
+the console carries two `blocked by CORS policy` errors. Use `preview.mjs`, or deploy it. Making
+double-click work is possible but is a real change — relative `base` plus a classic (non-module)
+bundle — not a config tweak.
+
 ---
 
 ## Before you publish — read this bit
