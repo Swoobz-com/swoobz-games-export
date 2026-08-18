@@ -2577,6 +2577,39 @@
   var TROUGH_A    = 0.62;       // the shadow band behind the near lip
   var TROUGH_D    = 0.105;      // its centre, cells from the edge
   var TROUGH_L    = 0.048;      // its width
+  /* ── THE LIP IS AUTHORED IN CELLS AND DRAWN IN SCREEN PX, AND UNDER PITCH
+   *    THOSE STOPPED BEING PROPORTIONAL ─────────────────────────────────────
+   *
+   * Every width above is in CELLS, painted into a board-space raster that does
+   * not know the camera, and `recessProject` then warps each row to screen. At
+   * POV_KY 1 every row warped by the same amount, so a band authored at 0.036
+   * cells was the same thickness on screen wherever it sat. At POV_KY 3.4584 it
+   * is not: the far row draws at 0.449x the flat row's height and the near row
+   * at 1.551x, so the lip THINS exactly where it is already hardest to see.
+   *
+   * Measured at 377 CSS px, the ridge's excess over the stone plateau at the
+   * far row: +50.6% flat, +7.2% pitched. Not a dimmer lip — very nearly no lip.
+   *
+   * THE COMPENSATION IS ANISOTROPIC, AND THAT IS THE WHOLE POINT. Only the
+   * VERTICAL extent is compressed. A boundary whose normal is vertical has its
+   * band running across the screen and squashed; a boundary whose normal is
+   * horizontal has its band running down the screen, and the y-compression does
+   * not touch it. `uy` is already the gradient's vertical component, so
+   * `uy * uy` weights the correction by exactly how much of the band is in the
+   * squashed axis. Widening isotropically would fatten every east-west edge for
+   * a compression it never suffered.
+   *
+   * IT RESTORES, IT DOES NOT INVENT. The factor is the flat row pitch over this
+   * row's pitch, so a fully-compensated lip is the SAME SCREEN TREATMENT AT
+   * EVERY DEPTH — which is what an edge treatment is, and which is the flat
+   * camera's behaviour that the reference bounds in `_qa-recess` were set
+   * against. At POV_KY 1, POV_KYD is 0 and the factor is exactly 1 at every
+   * row: this is bit-identical on an unpitched board, by construction.
+   *
+   * The clamp exists so that raising POV_KY further cannot make the far rows'
+   * bands run into each other; it binds at POV_KY above ~4.6. */
+  var LIP_COMP_ON  = true;
+  var LIP_COMP_MAX = 2.6;
   var LIGHT_LIN   = [0.8963, 0.1329, 0.0091];   // #f4671b, in linear light
   /* The luminance of one unit of that light, so "lift" below is a MULTIPLE OF
    * THE STONE'S OWN LUMINANCE and reads the same as the reference's own
@@ -3361,6 +3394,11 @@
 
     for (py = 0; py < H; py++) {
       var v = (py + 0.5) / P;
+      /* THE ROW'S OWN SCREEN COMPRESSION, hoisted because it is a function of
+       * depth alone. flat pitch / this row's pitch — see the LIP_COMP block. */
+      var lipComp = (LIP_COMP_ON && POV_KYD !== 0)
+        ? Math.min(LIP_COMP_MAX, (1 + POV_KYD / 2) / (1 + POV_KYD * v / ROWS))
+        : 1;
       /* the field, bilinear, and its gradient — the direction the lava lies in */
       var fy = v * fp + fpad - 0.5;
       var y0 = Math.floor(fy), ty = fy - y0;
@@ -3638,9 +3676,12 @@
           var gm = Math.sqrt(gxg * gxg + gyg * gyg);
           var uy = gm > 1e-9 ? gyg / gm : 0;
 
-          var near = Math.exp(-s / SPILL_L);
-          var cb = s / CONTACT_L;
-          var tb = (s - TROUGH_D) / TROUGH_L;
+          /* the band widths, corrected for THIS row's vertical compression and
+           * weighted by how much of this boundary lies in the squashed axis */
+          var lipW = 1 + (lipComp - 1) * uy * uy;
+          var near = Math.exp(-s / (SPILL_L * lipW));
+          var cb = s / (CONTACT_L * lipW);
+          var tb = (s - TROUGH_D * lipW) / (TROUGH_L * lipW);
           /* THE TROUGH IS DIRECTIONAL AND ITS DIRECTION IS THE RECESS. On the
            * pool's NEAR edge you are looking at the top of the lip with the
            * unlit wall hidden under it, so the stone just behind it goes DOWN
@@ -7233,6 +7274,21 @@
           return recFlat;
         },
         stud: function (v) { if (v !== undefined) { DOT_STUD = !!v; } return DOT_STUD; },
+        /** THE MUST-FAIL CONTROL FOR THE PITCHED LIP: the same board with the
+         *  per-row compensation switched OFF, i.e. the lip authored in cells and
+         *  left to be squashed by the camera. It is what the far rows looked
+         *  like before the re-bake (+7.2% ridge excess against +50.6% flat), and
+         *  it is the only way to show that the far-row lip is carried by the
+         *  compensation rather than by something else that happens to be there.
+         *  One variable, same process, same field. False restores the shipped
+         *  board. */
+        lipComp: function (v) {
+          if (v !== undefined) {
+            var on = !!v;
+            if (on !== LIP_COMP_ON) { LIP_COMP_ON = on; recRaster = null; texBake = null; }
+          }
+          return LIP_COMP_ON;
+        },
         /** THE MUST-FAIL CONTROL FOR THE RIBBON: the same halo, made ROUND.
          *  The elongation check needs something that is provably NOT elongated
          *  measured through the same code — and the obvious candidate (the old

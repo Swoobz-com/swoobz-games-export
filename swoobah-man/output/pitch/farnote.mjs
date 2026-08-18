@@ -24,7 +24,7 @@ import { lumPlane, median } from './lattice.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const IDS = ['CURRENT', 'A', 'B', 'C'];
+const IDS = (process.argv[3] || 'CURRENT,A,B,C').split(',');
 const R = JSON.parse(await readFile(join(HERE, 'PANELS-RESULT.json'), 'utf8'));
 
 const browser = await puppeteer.launch({

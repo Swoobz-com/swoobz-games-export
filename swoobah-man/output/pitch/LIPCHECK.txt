@@ -1,0 +1,18 @@
+﻿
+  far row: flat r7 20.8 CSS px tall · pitched r1 10.0 CSS px
+  measured on a 377px decode of a 1131px device buffer
+
+  subject             SCREEN ruler (farnote's)      CELL ruler (depth-aware)      windows
+  ----------------------------------------------------------------------------------------------
+  FLAT (POV_KY 1)     1.1215  +12.2%                1.1215  +12.2%                peak3 plateau6-10
+  PITCH, comp OFF     1.0504  +5.0%                 0.7328  +-26.7%               peak1 plateau3-5
+  PITCH, comp ON      1.1061  +10.6%                0.6979  +-30.2%               peak1 plateau3-5
+
+  CONTROL: comp ON and comp OFF must differ, or the change did not run.
+    screen |on-off| 0.05571 · cell |on-off| 0.03490  -> OK, it ran
+
+  TIM'S TARGET: far-row ridge excess >= +25%, a floor.
+    on the SCREEN ruler he set it against:  +10.6%  -> MISS
+    on the CELL ruler, against flat's own +12.2%:  +-30.2%  -> MISS
+    recovery of the flat board's lip, cell ruler: -249% (uncompensated -220%)
+
