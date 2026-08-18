@@ -65,6 +65,78 @@ const PHONE = { width: 393, height: 852, deviceScaleFactor: 3, isMobile: true, h
  * framings, kept so the ladder stays a ladder rather than a single number. */
 const LADDER = [1.00, 1.25, 1.62, 1.92];
 
+/* ══ THE PROJECTION THIS FILE IS POINTED AT ══════════════════════════════════
+ *
+ * UNTIL 18 AUG THIS FILE'S PREMISE WAS "povS IS FLAT AND povY IS LINEAR", i.e.
+ * POV_KX = POV_KY = 1 — camera 2, the oblique board. It was asserted rather than
+ * assumed, and on 18 Aug it FIRED: Tim picked panel C off the five-panel sheet
+ * (output/pitch/PITCH-SHEET.png) and js/game.js now reads POV_KX 1.7224,
+ * POV_KY 3.4584, solved back from the reference's own measured frame KX 1.4405 /
+ * KY 1.9727 (output/pitch/{PREREG,MEASURE,SOLVE,PANELS}.txt).
+ *
+ * SO THE TRIPWIRE IS RETARGETED, NOT REMOVED, AND IT IS AIMED THE OTHER WAY. It
+ * used to say "this camera has no pitch"; it now says "this camera has EXACTLY
+ * THIS pitch". Both are the same kind of statement — a premise the rest of the
+ * file's closed form depends on — and the retarget only moves which projection
+ * the closed form is written for. The numbers below are the ONLY place this file
+ * knows them: they are NOT read out of js/game.js (POV_KX / POV_KY are module
+ * locals and are deliberately not exported), so a drift in either constant makes
+ * the live projection disagree with these and this file goes red. That is the
+ * whole point — a probe that read the constant it is checking would agree with
+ * any value the renderer happened to hold.
+ *
+ * WHAT `POV_KY != 1` COSTS EVERY MEASUREMENT DOWNSTREAM, named rather than
+ * absorbed: povY is now QUADRATIC in the row index. The far row is 3.09 logical
+ * px deep and the near row 10.67 against a flat 6.88, so THERE IS NO LONGER A
+ * ROW HEIGHT — every "px per row" in this file has to be taken at the depth it
+ * is used at. See window_() for the one that was wrong.
+ *
+ *   s(u)  = 1 / (1 + (KX-1)(1 - u/ROWS))               ... s(ROWS) === 1
+ *   y(u)  = MAZE_Y + BOARD_H (u + (KY-1)u^2/(2 ROWS)) / (ROWS (1 + (KY-1)/2)) */
+const PITCH = { KX: 1.7224, KY: 3.4584 };
+/* The read-back bound. KX and KY are recovered from the LIVE projection by
+ * closed form — KX = 1/povS(0) exactly, and KY = h(ROWS)/h(0) where h is the
+ * central difference of povY, which is EXACT for a quadratic at any step — so
+ * this is a float round-trip and nothing else. Any real drift (back to the
+ * template's 1.3125, or to the pinhole's KX^2 = 2.0751, or to 1) is 0.1 or
+ * bigger, four orders above where this bound sits, so the bound has never had a
+ * judgement call in it. */
+const K_TOL = 1e-9;
+
+/* ══ THE MUST-FAIL CONTROL FOR THE PREMISE ITSELF ════════════════════════════
+ *
+ * A TRIPWIRE THAT HAS ONLY EVER BEEN SEEN GREEN IS NOT A TRIPWIRE. The premise
+ * above is the one check in this file with no `ctl()` beside it — a control for
+ * it would have to be a DIFFERENT CAMERA, and there is only one build. So the
+ * different camera is made, the way `_qa-recess.mjs`'s KYCTL control makes one:
+ * the SHIPPED js/game.js is read, the projection constant is substituted IN A
+ * STRING, and the result is served over HTTP in its place.
+ *
+ *   MUT_KX=1.3125 node _qa-followcam.mjs out 5481     the template's convergence
+ *   MUT_KY=1 node _qa-followcam.mjs out 5481          camera 2's linear povY
+ *
+ * IT NEVER WRITES js/game.js. Nothing on disk changes, the substitution lives
+ * for the lifetime of one node process, and with neither variable set the server
+ * is byte-identical to what it was — the mutated branch is not even built.
+ *
+ * IF THE SUBSTITUTION EVER STOPS MATCHING IT THROWS, rather than quietly serving
+ * the shipped projection and reporting a control that could not have moved. */
+const MUT = {};
+for (const nm of ['POV_KX', 'POV_KY']) {
+  const v = process.env['MUT_' + nm.slice(4)];
+  if (v !== undefined && v !== '') MUT[nm] = Number(v);
+}
+const MUTATED = Object.keys(MUT).length > 0;
+const MUT_GAME = MUTATED ? await (async () => {
+  let src = await readFile(join(ROOT, 'js', 'game.js'), 'utf8');
+  for (const [nm, v] of Object.entries(MUT)) {
+    const re = new RegExp(`(var ${nm}(\\s*)= )[0-9.]+;`);
+    if (!re.test(src)) throw new Error(`followcam: the premise control cannot bend ${nm} — js/game.js no longer declares it as a bare literal`);
+    src = src.replace(re, `$1${v};`);
+  }
+  return src;
+})() : null;
+
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -72,6 +144,11 @@ const server = createServer(async (req, res) => {
   try {
     let rel = decodeURIComponent(new URL(req.url, 'http://l').pathname);
     if (rel === '/') rel = '/index.html';
+    if (MUTATED && rel === '/js/game.js') {
+      res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' });
+      res.end(MUT_GAME);
+      return;
+    }
     const f = join(ROOT, normalize(rel).replace(/^([/\\])+/, ''));
     if (!f.startsWith(ROOT)) { res.writeHead(403).end(); return; }
     const b = await readFile(f);
@@ -113,7 +190,7 @@ await new Promise((r) => setTimeout(r, 300));
 /* ══ EVERYTHING BELOW RUNS IN THE PAGE ═══════════════════════════════════════
  * One evaluate, one page load. Splitting it per rung would rebuild the board and
  * measure four different mazes; `VIEW.CAM.zoom()` exists so it does not have to. */
-const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z) => {
+const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z, PITCH, K_TOL) => {
   const G = window.SwoobahGame, V = G.VIEW, M = window.SwoobahMaze, T = window.SwoobahTables;
   const cv = document.querySelector('canvas');
   const S = G.state();
@@ -180,6 +257,12 @@ const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z) => {
   function window_() {
     const near = V.ROWS;                          // the widest row binds the width
     const colW = V.povX(1, near) - V.povX(0, near);
+    /* THE FAR ROW'S PITCH, AND IT IS LABELLED AS SUCH RATHER THAN AS "rowH".
+     * It was called rowH and used as THE row height for the partial-tile
+     * remainders below, which was true only while povY was linear. It is now the
+     * SMALLEST pitch on the board — 3.09 logical px against the near row's
+     * 10.67 — so dividing a remainder by it overstated that remainder by up to
+     * 3.45x. Reported for the record; the remainders no longer touch it. */
     const rowH = V.povY(1) - V.povY(0);
     let cLo = null, cHi = null, rLo = null, rHi = null;
     for (let c = 0; c <= V.COLS; c++) {
@@ -192,14 +275,44 @@ const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z) => {
     }
     /* boundaries clipped off the canvas mean a PARTIAL tile is showing, so the
      * integer span understates; the remainder is added back from the projected
-     * pitch, which is also read off the projection */
+     * pitch, which is also read off the projection.
+     *
+     * COLUMNS ARE STILL ONE PITCH, AND THAT IS NOT AN OVERSIGHT. povX's width
+     * scale s(u) depends on the DEPTH and not on the column, so at a fixed depth
+     * every column on the board is exactly colW wide — `near` here — and one
+     * pitch is the right pitch for both remainders. povY has no such freedom:
+     * its argument IS the depth.
+     *
+     * ROWS TAKE EACH PARTIAL ROW'S OWN PITCH, 18 Aug. Both remainders used to
+     * divide by the FAR row's height, which under a linear povY was every row's
+     * height and is now the shortest of fifty. The row hanging off the TOP of
+     * the canvas is row rLo-1 and its pitch is povY(rLo) - povY(rLo-1); the one
+     * hanging off the BOTTOM is row rHi and its pitch is povY(rHi+1) - povY(rHi)
+     * — the tallest rows on the board, and the two the old form was most wrong
+     * about. Only the row immediately outside each boundary can be partial: any
+     * row beyond it is wholly off the canvas and contributes nothing. */
     const cols = cHi === null ? 0 : (cHi - cLo)
       + (cLo > 0 ? V.povX(cLo, near) / colW : 0)
       + (cHi < V.COLS ? (V.W - V.povX(cHi, near)) / colW : 0);
-    const rows = rHi === null ? 0 : (rHi - rLo)
+    const pTop = rHi !== null && rLo > 0 ? V.povY(rLo) - V.povY(rLo - 1) : null;
+    const pBot = rHi !== null && rHi < V.ROWS ? V.povY(rHi + 1) - V.povY(rHi) : null;
+    const fTop = pTop === null ? 0 : V.povY(rLo) / pTop;
+    const fBot = pBot === null ? 0 : (V.H - V.povY(rHi)) / pBot;
+    const rows = rHi === null ? 0 : (rHi - rLo) + fTop + fBot;
+    /* AND THE OLD EXPRESSION'S ANSWER, kept and printed beside the new one. It
+     * is the only way to SEE that the correction moved the ruler and not the
+     * bar: on a LINEAR povY every pitch is the far row's pitch, so these two are
+     * identical by construction, and the run against the POV_KY = 1 control
+     * build prints them equal. The gap between them on the shipped board is
+     * exactly the size of the defect. */
+    const rowsOld = rHi === null ? 0 : (rHi - rLo)
       + (rLo > 0 ? V.povY(rLo) / rowH : 0)
       + (rHi < V.ROWS ? (V.H - V.povY(rHi)) / rowH : 0);
-    return { cols, rows, colW, rowH };
+    return { cols, rows, rowsOld, colW, rowH,
+             /* the two pitches the remainders actually used and the fractions
+              * they produced, so the row count can be re-derived by hand from
+              * the printed numbers rather than believed */
+             rowHTop: pTop, rowHBot: pBot, fracTop: fTop, fracBot: fBot, rLo, rHi };
   }
   const onScreen = (col, row) => {
     const c = V.cell(col, row);
@@ -310,13 +423,47 @@ const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z) => {
     S.player.acc = 0; S.player.cornerPx = 0; S.player.stall = 0;
   }
 
-  /* the base-space (un-zoomed) projection of a board-px position. Closed form,
-   * valid only because the off-switch check below proves povS is flat and povY
-   * linear on this camera; it is used ONLY by the control's naive law, never by
-   * a measurement of the real one. */
+  /* ── THE CLOSED FORM, WRITTEN FOR THE PITCHED CAMERA ──────────────────────
+   *
+   * The base-space (un-zoomed) projection of a board-px position, re-derived
+   * here from PITCH and from the board's own exported dimensions — never from
+   * the renderer's functions, or it would agree with them by construction.
+   *
+   * IT WAS THE FLAT FORM UNTIL 18 AUG and it is now the pitched one. The old
+   * pair was `x = BCX + (col - COLS/2)*TILE` and `y = Y + BOARD_H*u/ROWS`: no
+   * `s(u)` in x because povS was 1 at every depth, and a straight line in y
+   * because povY was linear in the row index. Both of those were PREMISES, both
+   * were asserted by offSwitch() below, and both are now false. Left alone this
+   * function would have gone on returning a projection nothing in the build
+   * uses — and it is read by three things that would all have quietly become
+   * measurements of the wrong board:
+   *
+   *   offSwitch()  compares the LIVE povX/povY against it at CAM_Z 1. That is
+   *                the identity the off switch IS, so this is where a stale
+   *                closed form does the most damage: it would report the camera
+   *                as broken while the camera was fine.
+   *   naive()      the CONTROL camera's target. A control aimed at a point the
+   *                real camera never chases is a control that goes red for the
+   *                wrong reason, which is the same as not having one.
+   *   deadzone()   picks a tile provably clear of the clamp. Off by the pitch,
+   *                it can pick a tile that is AT the clamp, where every camera
+   *                absorbs every frame and the deadzone test passes on anything.
+   *
+   * X IS NOW DEPTH-DEPENDENT and that is not a detail: `base` takes a board-px
+   * position and the DEPTH of that position is what sets the row's width, so the
+   * two arguments stopped being separable the moment KX left 1. */
+  const KX = PITCH.KX, KY = PITCH.KY, KYD = KY - 1;
+  const YDEN = V.ROWS * (1 + KYD / 2);
+  /** width magnification at depth u — s(ROWS) === 1, the near row is pinned */
+  const s0 = (u) => 1 / (1 + (KX - 1) * (1 - u / V.ROWS));
+  /** screen y of the far edge of row u — QUADRATIC in u, so far rows are short
+   *  and near rows are tall while the total depth stays BOARD_H */
+  const y0 = (u) => V.Y + V.BOARD_H * (u + KYD * u * u / (2 * V.ROWS)) / YDEN;
   const BCX = V.X + V.BOARD_W / 2;
-  const base = (px, py) => ({ x: BCX + (px / V.TILE - V.COLS / 2) * V.TILE,
-                              y: V.Y + V.BOARD_H * (py / V.TILE) / V.ROWS });
+  const base = (px, py) => {
+    const u = py / V.TILE;
+    return { x: BCX + (px / V.TILE - V.COLS / 2) * V.TILE * s0(u), y: y0(u) };
+  };
 
   /* ══ THE MEASUREMENT, per rung ═══════════════════════════════════════════ */
   function measure(z) {
@@ -329,21 +476,71 @@ const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z) => {
     return { z: V.CAM.zoom(), castCells: cast.length,
              cellDev, cellCss: cellDev / DPR,
              figCss: cellDev * atlas.figH / atlas.cell / DPR,
-             colCss: w.colW * cssScale, cols: w.cols, rows: w.rows, wall: V.WALL };
+             colCss: w.colW * cssScale, cols: w.cols, rows: w.rows, wall: V.WALL,
+             /* the row pitches the row count was actually built from — printed
+              * so `rows` can be re-derived by hand rather than believed */
+             rLo: w.rLo, rHi: w.rHi, rowHFar: w.rowH, rowHTop: w.rowHTop, rowHBot: w.rowHBot,
+             fracTop: w.fracTop, fracBot: w.fracBot, rowsOld: w.rowsOld };
   }
 
-  /* ══ THE OFF SWITCH ══════════════════════════════════════════════════════
+  /* ══ THE OFF SWITCH, AND THE PITCH IT IS MEASURED IN ═════════════════════
+   *
    * CAM_Z 1 must BE the projection that existed before the camera did — not
-   * "close to it". Re-derived from the exported CONSTANTS, and only after
-   * establishing the two premises that make the closed form valid: povS flat
-   * (KX = 1) and povY linear (KY = 1). If either ever moves, this says so
-   * instead of quietly comparing against the wrong formula. */
+   * "close to it". Re-derived from the exported board dimensions and PITCH, and
+   * only after establishing the premise that makes the closed form valid.
+   *
+   * ── THE PREMISE IS RETARGETED, 18 AUG, AND IT IS NOT WEAKER ───────────────
+   *
+   * It used to be `povS flat && povY linear` — literally KX === 1 and KY === 1 —
+   * and it FIRED on 18 Aug, correctly, on the frame Tim's pick landed. The
+   * temptation at that point is to delete it: the thing it was guarding against
+   * has happened on purpose, so the guard "is wrong". That is exactly backwards.
+   * The premise was never "the camera is flat"; it was "the camera is the one
+   * the closed form below is written for, and I will not compare against a
+   * formula that has stopped describing it". So it now asserts the CURRENT
+   * camera with the same force it asserted the old one:
+   *
+   *   THE CONVERGENCE   povS is s(u) = 1/(1 + (KX-1)(1 - u/ROWS)) with
+   *                     KX = PITCH.KX, and the NEAR row is pinned: povS(ROWS)
+   *                     is exactly 1, which is the identity the whole board's
+   *                     width budget rests on (BOARD_W must fit VIEW_W).
+   *   THE PITCH         povY is the quadratic, with KY = PITCH.KY.
+   *
+   * BOTH ARE STATED TWICE, ON PURPOSE, AND THE TWO STATEMENTS FAIL DIFFERENTLY:
+   *
+   *   1  THE CONSTANT, READ BACK OFF THE LIVE PROJECTION. s(0) = 1/KX exactly,
+   *      so KX = 1/povS(0). And povY is a quadratic, so its CENTRAL DIFFERENCE
+   *      h(u) = (povY(u+1) - povY(u-1))/2 is its exact derivative at any step —
+   *      h(u) = B(1 + (KY-1)u/ROWS), so h(ROWS)/h(0) = KY, with B, MAZE_Y and
+   *      BOARD_H all cancelling. Neither read-back knows the closed form's
+   *      shape, so this arm survives an algebra mistake in y0/s0 above.
+   *   2  THE WHOLE FUNCTION, at every quarter row from 0 to ROWS. A constant can
+   *      be right while the curve is wrong — swap the u^2 term for a u^1.5 and
+   *      the endpoints still land — so the residual against s0/y0 is taken over
+   *      the entire depth range and not at three sample points.
+   *
+   * A drift in either constant fails BOTH arms; a drift in the FORM fails only
+   * the second, and that is the arm the old `povS(17.3) === 1` third sample was
+   * reaching for. */
   function offSwitch(shipZ) {
     V.CAM.zoom(1);
-    const flat = V.povS(0) === 1 && V.povS(V.ROWS) === 1 && V.povS(17.3) === 1;
-    const h0 = V.povY(1) - V.povY(0), h1 = V.povY(V.ROWS) - V.povY(V.ROWS - 1);
-    const linear = Math.abs(h0 - h1) < 1e-12;
-    if (!flat || !linear) return { ok: false, premise: false, flat, linear };
+    /* the constants, recovered from the live projection */
+    const kx = 1 / V.povS(0);
+    const pin = V.povS(V.ROWS);
+    const hAt = (u) => (V.povY(u + 1) - V.povY(u - 1)) / 2;
+    const hFar = hAt(0), hNear = hAt(V.ROWS);
+    const ky = hNear / hFar;
+    /* and the whole curve, against the closed form the sweep below uses */
+    let sRes = 0, yRes = 0;
+    for (let u = 0; u <= V.ROWS; u += 0.25) {
+      sRes = Math.max(sRes, Math.abs(V.povS(u) - s0(u)));
+      yRes = Math.max(yRes, Math.abs(V.povY(u) - y0(u)));
+    }
+    const conv  = Math.abs(kx - KX) <= K_TOL && Math.abs(pin - 1) <= K_TOL && sRes <= 1e-12;
+    const pitch = Math.abs(ky - KY) <= K_TOL && yRes <= 1e-9;
+    const premise = { kx, ky, pin, sRes, yRes, hFar, hNear, conv, pitch,
+                      wantKX: KX, wantKY: KY, flatRowH: V.BOARD_H / V.ROWS };
+    if (!conv || !pitch) return { ok: false, premise: false, ...premise };
     const sweep = () => {
       let wx = 0, wy = 0, k = 0;
       for (let c = 0; c <= V.COLS; c += 0.5) for (let u = 0; u <= V.ROWS; u += 0.5) {
@@ -369,7 +566,7 @@ const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z) => {
     return { ok: at1.wx === 0 && at1.wy === 0, premise: true, n: at1.k,
              worstX: at1.wx, worstY: at1.wy, wall: wall1, cols: cols1,
              shipZ, shipWorstX: atShip.wx, shipWorstY: atShip.wy,
-             shipCols: colsShip, shipWall: wallShip };
+             shipCols: colsShip, shipWall: wallShip, ...premise };
   }
 
   /* ══ THE TRAVERSAL ═══════════════════════════════════════════════════════ */
@@ -730,7 +927,7 @@ const R = await page.evaluate(async (LADDER, SHIPPED, TEST_Z) => {
 
   V.CAM.zoom(SHIPPED);
   return { out, shots };
-}, LADDER, SHIPPED, TEST_Z);
+}, LADDER, SHIPPED, TEST_Z, PITCH, K_TOL);
 
 /* ══ PHASE 1B — THE GATE BEACON AND THE WHITE-HOT PALETTE ════════════════════
  *
@@ -908,9 +1105,21 @@ const B = await page.evaluate(async (TEST_Z) => {
     /* the coin's DRAWN radius, read off the renderer's own numbers rather than
      * assumed: COIN_R logical, times the projection's width scale, times the
      * device scale. povS is flat under this camera, so povS(0) is that factor. */
-    const rad = V.COIN_R * V.povS(0) * k;
     const map = new Map();
     for (let r = 0; r < V.ROWS; r++) {
+      /* ── THE DISC IS PER ROW, AND IT WAS NOT ───────────────────────────────
+       * This read `V.COIN_R * V.povS(0) * k` under a comment saying "povS is
+       * flat under this camera, so povS(0) is that factor". That was true at
+       * POV_KX 1 and has been FALSE since the convergence was restored on
+       * 17 Aug — povS(0) is the FAR row's scale, the smallest on the board, so
+       * every near coin was being sampled with a disc too small: by 1.31x then
+       * and by 1.72x at POV_KX 1.7224.
+       *
+       * IT MATTERS BECAUSE IT MOVES A VERDICT, NOT JUST A NUMBER. The beacon
+       * check reads a coin crossing the 3:1 floor by 0.02, and it was reading
+       * it with this ruler. A bound argued from a broken ruler is not a bound.
+       * The fix is the ruler; not one threshold in this file moves. */
+      const rad = V.COIN_R * V.povS(r + 0.5) * k;
       for (let c = 0; c < V.COLS; c++) {
         if (!S.grid.orbs[M.key(c, r)]) continue;
         const cell = V.cell(c, r);
@@ -1475,6 +1684,15 @@ const f = (n, d = 2) => Number(n).toFixed(d);
 const CEIL = P.cssW / A.cell;              // columns that fit if one column == one atlas cell
 
 console.log();
+if (MUTATED) {
+  console.log();
+  console.log('  ' + '!'.repeat(78));
+  console.log('  MUST-FAIL CONTROL RUN — js/game.js is being SERVED with ' +
+    Object.entries(MUT).map(([k, v]) => `${k} bent to ${v}`).join(' and ') + '.');
+  console.log('  Nothing on disk was touched. THE PREMISE LINE BELOW IS EXPECTED TO GO RED; every');
+  console.log('  check after it is measuring a board that does not ship and means nothing.');
+  console.log('  ' + '!'.repeat(78));
+}
 console.log(`  FOLLOWCAM — CAM_Z ships at ${f(O.shippedZ)}${O.shippedZ === 1 ? " (OFF — today's whole-board framing)" : ''}` +
             `, motion measured at Z ${f(O.testZ)} · ${PHONE.width}x${PHONE.height} phone at DPR ${P.dpr}`);
 console.log('  ' + '-'.repeat(78));
@@ -1484,18 +1702,45 @@ console.log(`          ${f(P.dscale, 4)} device px / logical px · ${f(P.cssScal
 console.log(`  atlas   ${A.sheet[0]}x${A.sheet[1]} sheet · ${A.cell}px cells · the FIGURE in cell 0 fills ${A.figW} x ${A.figH} of one`);
 console.log();
 
+/* THE PITCH IS ASSERTED FIRST, AND THE OFF SWITCH SECOND, IN ONE LINE — because
+ * they are one statement: "the projection at CAM_Z 1 is EXACTLY the camera Tim
+ * picked, and the camera term is the only thing CAM_Z adds to it". Splitting
+ * them would let the identity sweep report green against a closed form that had
+ * stopped describing the build, which is precisely the failure the retargeted
+ * premise exists to make impossible. */
 chk(O.off.premise && O.off.ok && O.off.cols >= P.COLS &&
     (O.shippedZ === 1 || (O.off.shipWorstX > 1 && O.off.shipCols < P.COLS)),
-  'CAM_Z 1 IS STILL THE OFF SWITCH — even though 1.62 now ships, and the ON state is measurably ON',
+  `THE PITCH IS POV_KX ${PITCH.KX} / POV_KY ${PITCH.KY}, AND CAM_Z 1 IS STILL THE OFF SWITCH ON IT`,
   O.off.premise
-    ? `AT 1: ${O.off.n} points swept over the whole board · worst |dx| ${O.off.worstX} px · worst |dy| ${O.off.worstY} px · ` +
-      `wall extrusion back to ${f(O.off.wall, 3)} · ${f(O.off.cols, 1)} columns on screen (the whole board)
+    ? `THE PROJECTION, read back off the live functions: POV_KX = 1/povS(0) = ${O.off.kx.toFixed(6)} against ` +
+      `${PITCH.KX} (|d| ${Math.abs(O.off.kx - PITCH.KX).toExponential(2)}, bound ${K_TOL.toExponential(0)}) and the ` +
+      `near row pinned at povS(ROWS) = ${O.off.pin.toFixed(12)} · POV_KY = h(ROWS)/h(0) = ${O.off.ky.toFixed(6)} ` +
+      `against ${PITCH.KY} (|d| ${Math.abs(O.off.ky - PITCH.KY).toExponential(2)}), h being povY's own central ` +
+      `difference, which is EXACT for a quadratic: the far row is ${f(O.off.hFar, 2)} logical px deep and the near ` +
+      `row ${f(O.off.hNear, 2)}, against ${f(O.off.flatRowH, 2)} if povY were still linear
+` +
+      `           AND THE WHOLE CURVE, not just its two ends: over ${4 * P.ROWS + 1} depths at quarter-row steps the ` +
+      `live povS differs from s(u) = 1/(1+(KX-1)(1-u/ROWS)) by at most ${O.off.sRes.toExponential(2)} and the live ` +
+      `povY from the quadratic by at most ${O.off.yRes.toExponential(2)} logical px — a constant can be right while ` +
+      `the curve is wrong, so both are stated
+` +
+      `           AT CAM_Z 1: ${O.off.n} points swept over the whole board · worst |dx| ${O.off.worstX} px · worst ` +
+      `|dy| ${O.off.worstY} px · wall extrusion back to ${f(O.off.wall, 3)} · ${f(O.off.cols, 1)} columns on screen ` +
+      `(the whole board)
 ` +
       `           AT THE SHIPPED ${f(O.off.shipZ)}: the SAME sweep against the SAME closed form is off by ` +
       `${f(O.off.shipWorstX, 1)} px in x and ${f(O.off.shipWorstY, 1)} px in y, the wall is ${f(O.off.shipWall, 3)} ` +
       `and ${f(O.off.shipCols, 1)} columns are on screen — so the branch is exercised BOTH ways, and a camera that ` +
       'silently failed to turn on would fail here rather than pass quietly'
-    : `PREMISE GONE — povS flat ${O.off.flat}, povY linear ${O.off.linear}: the closed form this check compares against is no longer the camera`);
+    : `THE CAMERA IS NOT THE ONE THIS FILE IS POINTED AT. Read back off the live projection: POV_KX = 1/povS(0) = ` +
+      `${O.off.kx.toFixed(6)} (want ${PITCH.KX}), near-row pin povS(ROWS) = ${O.off.pin.toFixed(12)} (want 1), ` +
+      `POV_KY = h(ROWS)/h(0) = ${O.off.ky.toFixed(6)} (want ${PITCH.KY}) · worst |povS - s(u)| ` +
+      `${O.off.sRes.toExponential(2)} (bound 1e-12), worst |povY - y(u)| ${O.off.yRes.toExponential(2)} px ` +
+      `(bound 1e-9) · convergence ${O.off.conv ? 'OK' : 'WRONG'}, pitch ${O.off.pitch ? 'OK' : 'WRONG'}
+` +
+      `           EITHER js/game.js's POV_KX/POV_KY have drifted from the 18 Aug pick, or the projection's FORM has ` +
+      `changed under them. Nothing below this line has been compared against the right board: the closed form, the ` +
+      `naive control and the deadzone's clamp-clearance all read the same s(u) and y(u) this premise just failed on.`);
 
 chk(ship.castCells >= 6 && ship.cellCss >= A.cell,
   'THE CAST reaches 1.0x native — one atlas pixel gets at least one CSS pixel',
@@ -1503,10 +1748,24 @@ chk(ship.castCells >= 6 && ship.cellCss >= A.cell,
   `against a ${A.cell}px cell = ${f(ship.cellCss / A.cell, 3)}x CSS, ${f(ship.cellDev / A.cell, 3)}x device · ` +
   `the FIGURE stands ${f(ship.figCss, 1)} CSS px (${f(ctlR.figCss, 1)} at Z 1)`);
 
+/* THE ROW COUNT IS NOT THE ONE THIS FILE USED TO PRINT, and the difference is
+ * the instrument rather than the camera: under a quadratic povY the two PARTIAL
+ * rows at the canvas edges are the TALLEST on the board and the old remainder
+ * divided them both by the FAR row's pitch — the shortest. The integer span was
+ * always right; only the fractions moved. Both pitches are printed so the
+ * arithmetic can be redone by hand off this line. */
 chk(ship.cols <= CEIL,
   'THE WINDOW crops far enough that a column is at least one atlas cell wide',
   `${f(ship.cols, 2)} columns x ${f(ship.rows, 2)} rows on screen, board is ${P.COLS} x ${P.ROWS} · ` +
-  `a column is ${f(ship.colCss, 2)} CSS px · ceiling is panel/cell = ${f(P.cssW, 0)}/${A.cell} = ${f(CEIL, 2)} columns`);
+  `a column is ${f(ship.colCss, 2)} CSS px · ceiling is panel/cell = ${f(P.cssW, 0)}/${A.cell} = ${f(CEIL, 2)} columns\n` +
+  `           the rows: boundaries ${ship.rLo}..${ship.rHi} land on the canvas, so ${ship.rHi - ship.rLo} WHOLE rows, ` +
+  `plus ${ship.rowHTop === null ? 'no top partial (the far edge is on screen)' :
+     f(ship.fracTop, 3) + ' of row ' + (ship.rLo - 1) + ' at its own ' + f(ship.rowHTop, 2) + ' px pitch'} ` +
+  `and ${ship.rowHBot === null ? 'no bottom partial (the near edge is on screen)' :
+     f(ship.fracBot, 3) + ' of row ' + ship.rHi + ' at its own ' + f(ship.rowHBot, 2) + ' px pitch'} · ` +
+  `dividing BOTH partials by the far row's ${f(ship.rowHFar, 2)} px pitch instead — the form this file used until ` +
+  `18 Aug — reads ${f(ship.rowsOld, 2)} rows. On a LINEAR povY the two are identical by construction; the gap ` +
+  `between them here is the whole size of the defect, and it is why the 31.0 on the record is not this board`);
 
 const TV = O.trav;
 chk(TV.peakCam <= TV.peakPl + 1e-9,
@@ -1661,13 +1920,32 @@ const wrapSane = (a) => !!a && !!a.beacon && isFinite(a.beacon.x) && isFinite(a.
   Math.abs(a.beacon.ux - a.trueU[0]) <= 1e-9 && Math.abs(a.beacon.uy - a.trueU[1]) <= 1e-9;
 const wrapMoved = WR.before && WR.after && WR.before.beacon && WR.after.beacon
   ? Math.abs(WR.after.beacon.ux - WR.before.beacon.ux) : 0;
+/* PRINTED DEFENSIVELY, FOR THE REASON THE LOCK ASSERTION BELOW ALREADY GIVES.
+ * This describer read `WR.before.beacon.ux` unguarded, and on 18 Aug the pitched
+ * camera made `WR.before.beacon` NULL — the +5 rows the pitch pulls into frame
+ * put the GATE on screen at the wrap, so no beacon fires there and there is no
+ * bearing to print. The check's VERDICT was already false and correct; the
+ * describer threw while building the failure text and took the whole probe down
+ * with it, so the run died at this line with every check after it unreported and
+ * a mutation harness would have read the corpse as GREEN. The PREDICATE ABOVE IS
+ * UNCHANGED — not one clause added, removed or loosened. Only the sentence that
+ * explains it can now survive its own failure. */
+const bearOf = (a) => (a && a.beacon ? `(${f(a.beacon.ux, 3)},${f(a.beacon.uy, 3)})` : 'NO BEACON — the GATE was on screen');
+const wrapErrOf = (a) => (a && a.beacon
+  ? Math.max(Math.abs(a.beacon.ux - a.trueU[0]), Math.abs(a.beacon.uy - a.trueU[1])).toExponential(2)
+  : 'n/a — no beacon on that frame');
 chk(WR.idx > 0 && wrapSane(WR.before) && wrapSane(WR.after) && wrapMoved > 0.01,
   'IT SURVIVES THE TUNNEL WRAP — it re-points from the new side on the very next frame',
   WR.idx < 0 ? 'the player never wrapped in 60 frames of walking west on a tunnel row'
-  : `wrap on frame ${WR.idx} · bearing (${f(WR.before.beacon.ux, 3)},${f(WR.before.beacon.uy, 3)}) -> ` +
-    `(${f(WR.after.beacon.ux, 3)},${f(WR.after.beacon.uy, 3)}) · the frame AFTER the wrap agrees with the true ` +
-    `bearing from the NEW position to ${Math.max(Math.abs(WR.after.beacon.ux - WR.after.trueU[0]), Math.abs(WR.after.beacon.uy - WR.after.trueU[1])).toExponential(2)} · ` +
-    `${WR.nulls} of ${WR.n} frames carried no beacon (the GATE was on screen)`);
+  : `wrap on frame ${WR.idx} · bearing ${bearOf(WR.before)} -> ${bearOf(WR.after)} · the frame AFTER the wrap ` +
+    `agrees with the true bearing from the NEW position to ${wrapErrOf(WR.after)} · ` +
+    `${WR.nulls} of ${WR.n} frames carried no beacon (the GATE was on screen)` +
+    (wrapSane(WR.before) && wrapSane(WR.after) ? ''
+      : `\n           THE TRACE CANNOT EXERCISE THE PROPERTY ON THIS CAMERA. A re-pointing beacon can only be ` +
+        `measured on a frame that HAS one, and under POV_KY ${PITCH.KY} the far rows compress enough to hold the ` +
+        `GATE in frame on TUNNEL_ROWS[0], where this trace walks — and there gateBeacon() correctly returns null. ` +
+        `That is a PREMISE gone, not a beacon defect, and retargeting it means choosing a different trace, which is ` +
+        `a call this file does not get to make on its own.`));
 
 /** THE LOCK ASSERTION, over what drawGateGlow PAINTED.
  *
