@@ -54,11 +54,53 @@
  * ruler — which is precisely the defect above, and _qa-recess.mjs's must-fail
  * control calls it that way ON PURPOSE, on a POV_KY = 3.4584 board, to show the
  * two rulers disagree there and agree on the shipped one.
+ *
+ * ── AND THERE IS A THIRD NUMBER: HOW MANY PIXELS THE BUDGET GIVES A CELL ─────
+ *
+ * `geo` corrects for DEPTH and it corrects one axis. It cannot say anything
+ * about the RESOLUTION the ROI was rendered at, and that is a separate question
+ * with the same shape: `t` is an index in pixels, so doubling the render's pixel
+ * budget halves the board distance one `t` covers, and the profile silently
+ * stops being about the same board positions.
+ *
+ * `px` is that factor — PIXELS PER BOARD UNIT, where a board unit is whatever
+ * one pixel was at the budget the bounds were set on (a mid-board cell at 50
+ * device px across). It multiplies the ruler and nothing else: every sample
+ * offset, the guard, the reach, the scan margin and the pool's own minimum area
+ * scale with it, so `at(d, t)`, `plateau`, `nearMin` and `contact` keep meaning
+ * the same board positions at any budget and the two budgets can be put in one
+ * table. It defaults to 1, and at 1 every expression it enters is a
+ * multiplication by exactly 1.0 — the existing callers get the same bits.
+ *
+ * WHAT IT IS FOR: the board this ships on is pitched, so a band authored in
+ * CELLS is drawn into a raster that does not know the camera and then MINIFIED
+ * vertically on its way to the screen. A dip that is 1.7 raster px wide can
+ * land under one device pixel, and a one-pixel-wide feature measured at one
+ * pixel of resolution is a feature averaged with its neighbours. Rendering the
+ * SAME board area at twice the budget and reading it in the same board units is
+ * how you tell "the dip is not there" from "the dip is under the ruler".
  */
 import { lumB, isLavaPx } from '../tilemock2/lib2.mjs';
 import { cc } from '../tilemock2/metric.mjs';
 
 export const T = 14;
+
+/* ── AND ONE MORE SPLIT: THE PROFILE BY DEPTH, WITHIN THE ONE ROI ─────────────
+ * A cross-BUDGET comparison cannot settle "did the pitch thin this band or did
+ * it only hide it", because the profile is anchored on the pool MASK BOUNDARY —
+ * the outermost pixel the classifier calls pool — and that pixel sits half a
+ * pixel OF THE CURRENT BUDGET inside the true edge. Double the budget and the
+ * whole profile slides a quarter of a board unit outward, on any board, pitched
+ * or flat. The windows scale; the anchor cannot.
+ *
+ * What IS clean is a split by DEPTH inside one ROI at one budget: the same
+ * pools, the same anchor bias, the same everything, and only the row's own
+ * vertical compression different. If the contact ratio climbs as the rows get
+ * shorter, compression is doing it; if it is flat across depth, it is not.
+ * Binned on the DIMENSIONLESS depth ruler so the bins mean the same thing at
+ * every budget and on every camera. Report-only: nothing here enters `at`,
+ * `plateau`, `contact` or `nearMin`. */
+export const SCBINS = [0, 0.85, 0.95, 1.05, 99];
 
 /* THE VERTICAL PX-PER-CELL FIELD, as browser-side source injected into every
  * page the harnesses open — the same code on the shipped build, on the flat
@@ -90,7 +132,7 @@ window.__VPC = function (V, sc, y0, n) {
 };
 `;
 
-export function lipProfile(img, geo) {
+export function lipProfile(img, geo, px = 1) {
   const W = img.w, H = img.h, N = W * H;
   const warm = new Uint8Array(N), Y = new Float64Array(N);
   for (let i = 0; i < N; i++) {
@@ -100,7 +142,12 @@ export function lipProfile(img, geo) {
   }
   const { lab, sizes } = cc(warm, W, H);
   const pool = new Uint8Array(N);
-  for (let i = 0; i < N; i++) if (warm[i] && sizes[lab[i]] > 400) pool[i] = 1;
+  /* THE MINIMUM POOL IS AN AREA, so it scales as the SQUARE of the budget. Left
+   * at a flat 400 it would admit blobs at 2x that a quarter of their pixels
+   * could not admit at 1x, and the two budgets would be measuring different sets
+   * of pools while reporting them side by side. `400 * 1 * 1` is 400. */
+  const AMIN = 400 * px * px;
+  for (let i = 0; i < N; i++) if (warm[i] && sizes[lab[i]] > AMIN) pool[i] = 1;
 
   /* ── THE TWO RULERS, KEPT APART ON PURPOSE ────────────────────────────────
    * yRuler  the VERTICAL px-per-cell at the crossing's own depth, over the
@@ -131,25 +178,42 @@ export function lipProfile(img, geo) {
 
   const dirs = { FAR: [0, -1], NEAR: [0, 1], LEFT: [-1, 0], RIGHT: [1, 0] };
   const out = {};
+  /* the scan margin is the profile's half-span IN PIXELS, which is T board units
+   * at `px` pixels each. At px = 1 this is T and the loops start where they
+   * always started. */
+  const MRG = Math.round(T * px);
   for (const [nm, D] of Object.entries(dirs)) {
     const step = D[1] * W + D[0];                  // one step OUT of the pool
     const VERT = D[0] === 0;                       // FAR / NEAR walk down the board
     const ruler = VERT ? yRuler : xRuler;
     const acc = new Float64Array(2 * T + 1), cnt = new Int32Array(2 * T + 1);
     let n = 0, scMin = Infinity, scMax = -Infinity;
-    for (let y = T + 2; y < H - T - 2; y++) {
+    /* the same accumulator, once per DEPTH BIN — see SCBINS */
+    /* `bnum` and `bsum`, NOT `bn` and `bsc`: the crossing's own baseline below
+     * declares `let b = 0, bn = 0` in the scan block and `sc` is the ruler, so
+     * either short name is shadowed the moment it is used. */
+    const NB = SCBINS.length - 1, bacc = [], bcnt = [];
+    const bnum = new Int32Array(NB), bsum = new Float64Array(NB);
+    for (let k = 0; k < NB; k++) { bacc.push(new Float64Array(2 * T + 1)); bcnt.push(new Int32Array(2 * T + 1)); }
+    for (let y = MRG + 2; y < H - MRG - 2; y++) {
       /* THE SCALE IS THE CROSSING'S OWN DEPTH'S, not the board's. Taken per
        * scanline because that is what a depth is on this projection. */
       const sc = ruler(y);
       if (sc < scMin) scMin = sc;
       if (sc > scMax) scMax = sc;
+      /* PIXELS PER BOARD UNIT HERE: the depth correction times the budget. Only
+       * `q` reaches the geometry below; `sc` stays the dimensionless ruler this
+       * function has always reported, so scMin/scMax do not change meaning when
+       * the budget does. At px = 1, q === sc to the bit. */
+      const q = sc * px;
+      let bi = 0; while (bi < NB - 1 && sc >= SCBINS[bi + 1]) bi++;
       /* the guard and the reach, in PIXELS, so they cover the same CELL span
        * the samples do. `round` and not `ceil`: at a ruler of 1 +/- one ulp,
        * ceil would step to 15/17 and silently change which crossings qualify
        * on the very board this is supposed to leave alone. */
-      const G = Math.max(1, Math.round(T * sc));
-      const reach = Math.round((T + 1) * sc) + 1;
-      for (let x = T + 2; x < W - T - 2; x++) {
+      const G = Math.max(1, Math.round(T * q));
+      const reach = Math.round((T + 1) * q) + 1;
+      for (let x = MRG + 2; x < W - MRG - 2; x++) {
         const i = y * W + x;
         if (!pool[i] || pool[i + step]) continue;   // the pool's own boundary px
         if (VERT && (y - reach < 0 || y + reach >= H)) continue;
@@ -167,29 +231,40 @@ export function lipProfile(img, geo) {
         if (!good) continue;
         let b = 0, bn = 0;                          // the crossing's OWN baseline
         for (let t = 10; t <= T; t++) {
-          const v = sample(i, t * sc, step);
+          const v = sample(i, t * q, step);
           if (isNaN(v)) { bn = 0; break; }
           b += v; bn++;
         }
         if (!bn) continue;
         b /= bn;
         if (b <= 0) continue;
-        n++;
+        n++; bnum[bi]++; bsum[bi] += sc;
         for (let k = -T; k <= T; k++) {
-          const v = sample(i, (1 - k) * sc, step);
+          const v = sample(i, (1 - k) * q, step);
           if (isNaN(v)) continue;
           acc[k + T] += v / b; cnt[k + T]++;
+          bacc[bi][k + T] += v / b; bcnt[bi][k + T]++;
         }
       }
     }
     const prof = [];
     for (let k = 0; k <= 2 * T; k++) prof.push(cnt[k] ? acc[k] / cnt[k] : NaN);
-    out[nm] = { n, prof, scMin, scMax };
+    const bins = [];
+    for (let k = 0; k < NB; k++) {
+      if (!bnum[k]) continue;
+      const pf = [];
+      for (let j = 0; j <= 2 * T; j++) pf.push(bcnt[k][j] ? bacc[k][j] / bcnt[k][j] : NaN);
+      let s = 0, c = 0;
+      for (let t = 4; t <= T; t++) { const v = pf[t + T]; if (!isNaN(v)) { s += v; c++; } }
+      bins.push({ lo: SCBINS[k], hi: SCBINS[k + 1], n: bnum[k], sc: bsum[k] / bnum[k],
+                  contact: pf[1 + T] / (s / c), far: pf[0 + T] });
+    }
+    out[nm] = { n, prof, scMin, scMax, bins };
   }
   const at = (d, t) => out[d].prof[t + T];
   const plateau = (d) => { let s = 0, c = 0; for (let t = 4; t <= T; t++) { const v = at(d, t); if (!isNaN(v)) { s += v; c++; } } return s / c; };
   return {
-    out, at, plateau, ruled: HAS_Y,
+    out, at, plateau, ruled: HAS_Y, px,
     contact: (d) => at(d, 1) / plateau(d),
     nearMin: () => { let m = Infinity; for (let t = -12; t <= -1; t++) { const v = at('NEAR', t); if (!isNaN(v) && v < m) m = v; } return m; },
   };

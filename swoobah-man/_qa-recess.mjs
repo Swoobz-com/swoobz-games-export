@@ -203,6 +203,19 @@ const browser = await puppeteer.launch({
 
 const CSS_W = 377, DPR = 2.625, DEV_W = Math.round(CSS_W * DPR);
 const PXT = 50;
+/* ── THE SUPERSAMPLE PROBE, OFF BY DEFAULT ────────────────────────────────────
+ * `RECESS_SS=2 node _qa-recess.mjs` renders the SAME board area a second time at
+ * S x the pixel budget and prints the lip profile at both, in the same board
+ * units, beside each other. It is a DIAGNOSTIC and it touches nothing: no bound
+ * moves, no check is added to FAIL or BLIND, and at the default S = 1 not one
+ * extra pixel is read. It exists to answer one question — the lava-side contact
+ * dip is authored 0.035 cells wide, the projection MINIFIES it vertically on a
+ * pitched board, and a dip narrower than a device pixel is a dip averaged with
+ * whatever is beside it. If the ratios move toward the reference band when the
+ * pixels get smaller, the red is the instrument's resolution; if they sit still,
+ * it is the art. Reading it needs both budgets AND the POV_KY = 1 board, where a
+ * supersample must change almost nothing because nothing is compressed there. */
+const SS = Math.max(1, Math.round(Number(process.env.RECESS_SS || 1)));
 
 /* ── the shared page toolkit, injected into BOTH builds as one string ─────── */
 const KIT = `
@@ -317,20 +330,30 @@ window.__GLOW = function (DEV_W) {
  * The contact control is a different BUILD, so "the same shot" has to be a
  * property of the call graph rather than of two copies of the same twelve lines.
  * Nothing here reads a constant the older build might not have. */
+/* ── AND THE THIRD ARGUMENT IS THE PIXEL BUDGET ───────────────────────────────
+ * `S` is a SUPERSAMPLE factor and it multiplies BOTH axes: the render goes to
+ * S x PXT device px per mid-board cell and the crop to 700 x S, so the SAME
+ * BOARD AREA comes back with S times the pixels down each side. It is not a
+ * second ruler — the vertical ruler above corrects for DEPTH and corrects one
+ * axis, and a budget change is neither. Read the result with lipProfile(..., S)
+ * and every window inside it scales with the pixels. S = 1 is the shipped shot,
+ * unchanged: `PXT * 1` and `700 * 1` are exact. */
 const ROIKIT = `
-window.__ROI = function (PXT, flat) {
+window.__ROI = function (PXT, flat, S) {
   const K = window.__K, V = K.V;
+  S = S || 1;
   /* THE HORIZONTAL RULER. This is the ACROSS-a-row px-per-cell at the mid-board
    * anchor depth, and picking mdev from it is what puts a cell at PXT device px
    * wide. It is the right ruler for the LEFT and RIGHT arms and it is the only
    * one this function used to hand out. */
   const per = (V.povX(1, V.ROWS / 2 + 0.5) - V.povX(0, V.ROWS / 2 + 0.5));
-  const mdev = Math.round(PXT / per * V.W);
+  const mdev = Math.round(PXT * S / per * V.W);
+  const N = 700 * S;
   V.RECESS.flat(flat);
   const f = K.frame({ devW: mdev, noDots: true });
   V.RECESS.flat(false);
-  const cx = (f.w - 700) >> 1, cy = Math.round(f.h * 0.20);
-  const d = f.x.getImageData(cx, cy, 700, 700).data;
+  const cx = (f.w - N) >> 1, cy = Math.round(f.h * 0.20);
+  const d = f.x.getImageData(cx, cy, N, N).data;
   let s = ''; const CH = 32768;
   for (let i = 0; i < d.length; i += CH) s += String.fromCharCode.apply(null, d.subarray(i, i + CH));
   /* THE VERTICAL RULER, which is a DIFFERENT NUMBER and at POV_KY != 1 a
@@ -338,8 +361,9 @@ window.__ROI = function (PXT, flat) {
    * the same device px the pixels are in, anchored at the SAME mid-board row
    * per is taken at — so the FAR and NEAR arms are normalised down the board
    * exactly as LEFT and RIGHT are across it. */
-  const g = window.__VPC ? window.__VPC(V, f.w / V.W, cy, 700) : null;
-  return { b64: btoa(s), vpc: g && g.vpc, ref: g && g.ref, per: per, devW: mdev };
+  const g = window.__VPC ? window.__VPC(V, f.w / V.W, cy, N) : null;
+  return { b64: btoa(s), vpc: g && g.vpc, ref: g && g.ref, per: per, devW: mdev,
+           n: N, ss: S, cx: cx, cy: cy, devH: f.h };
 };
 `;
 
@@ -520,6 +544,11 @@ const R = await page.evaluate(async (DEV_W, CSS_W, PXT) => {
   return out;
 }, DEV_W, CSS_W, PXT);
 
+/* the SUPERSAMPLE, on the SHIPPED board: the same ROI, S times the pixels down
+ * each side. Taken as its own evaluate so the default run's payload is byte for
+ * byte the one it always returned. */
+const SSROI = SS > 1 ? await page.evaluate((PXT, S) => window.__ROI(PXT, false, S), PXT, SS) : null;
+
 /* the CONTROL for the glow: the SAME measurement on the board with a round halo */
 const { p: bpage, errs: berrs } = await open(`http://127.0.0.1:${PORT}/_before.html`);
 await bpage.evaluate(GLOW);
@@ -537,11 +566,16 @@ const LCTL = await lpage.evaluate((PXT) => window.__ROI(PXT, false), PXT);
 const { p: kpage, errs: kerrs } = await open(`http://127.0.0.1:${PORT}/_kyctl.html`);
 await kpage.evaluate(ROIKIT);
 const KROI = await kpage.evaluate((PXT) => window.__ROI(PXT, false), PXT);
+/* the SAME supersample on the POV_KY = 1 board — the SANITY CHECK for the one
+ * above. That board has no vertical compression, so its dip is already resolved
+ * at 1x and a finer render has almost nothing to recover: if the two budgets
+ * disagree HERE, the scaling is wrong and the pitched comparison means nothing. */
+const SSKROI = SS > 1 ? await kpage.evaluate((PXT, S) => window.__ROI(PXT, false, S), PXT, SS) : null;
 await browser.close();
 server.close();
 
 /* ── report ───────────────────────────────────────────────────────────────── */
-const un = (r) => ({ w: 700, h: 700, d: new Uint8ClampedArray(Buffer.from(r.b64, 'base64')) });
+const un = (r) => { const n = r.n || 700; return { w: n, h: n, d: new Uint8ClampedArray(Buffer.from(r.b64, 'base64')) }; };
 /* THE RULER, handed to lipProfile beside the pixels. `geo(r)` is the honest
  * one; `null` is the OLD horizontal-only one, and the only thing allowed to
  * pass it is the must-fail control below. */
@@ -697,6 +731,69 @@ ctl(kNew.ruled && kVert > 0.02 && kHorz < 1e-12 && shipSame < 1e-6,
   `cannot be right at both ends) · LEFT/RIGHT disagree by ${kHorz.toExponential(1)} — the two arms that keep the horizontal ` +
   `ruler are BIT-IDENTICAL, so the correction did not leak into arms it does not own · and on a POV_KY = 1 board the ` +
   `two rulers agree to ${shipSame.toExponential(1)}, which is why not one bound in this file moved: the ruler changed, the bar did not`);
+
+/* ── THE SUPERSAMPLE PROBE — DIAGNOSTIC, NO BOUND, NO VERDICT ─────────────────
+ * See THE SUPERSAMPLE PROBE at the top. Nothing below appends to FAIL or BLIND;
+ * it prints two budgets of the same board area side by side and lets the numbers
+ * say which of the two possible reds this is. */
+if (SS > 1 && SSROI && SSKROI) {
+  const conOf = (L) => DIRS.map((d) => L.contact(d));
+  const nBand = (c) => c.filter((v) => v >= REF.contact[0] && v <= REF.contact[1]).length;
+  const vspan = (r) => {
+    let lo = Infinity, hi = -Infinity;
+    for (const q of (r.vpc || [])) { if (q < lo) lo = q; if (q > hi) hi = q; }
+    return [lo, hi];
+  };
+  const row = (label, r, S) => {
+    const L = lipProfile(un(r), geo(r), S);
+    const c = conOf(L), v = vspan(r);
+    return { label, S, L, c, ok: nBand(c), ref: r.ref,
+             far: L.at('FAR', 0), near: L.nearMin(),
+             n: DIRS.map((d) => L.out[d].n), v };
+  };
+  const rows = [row('SHIPPED  POV_KY 3.4584', R.roiTreat, 1), row('SHIPPED  POV_KY 3.4584', SSROI, SS),
+                row(`CONTROL  POV_KY ${KYCTL.KY.toFixed(3)}`, KROI, 1), row(`CONTROL  POV_KY ${KYCTL.KY.toFixed(3)}`, SSKROI, SS)];
+  console.log(`\n  THE SUPERSAMPLE PROBE — the SAME board area at ${1}x and ${SS}x the pixel budget, read in the SAME BOARD UNITS`);
+  console.log(`  ${'-'.repeat(76)}`);
+  console.log(`  the lava-side contact band is authored 0.035 cells wide and the stone-side lit band 0.036`);
+  console.log(`  (js/game.js LAVA_EDGE_L / CONTACT_L, quoted) — so what matters is device px per CELL, below.`);
+  console.log('');
+  console.log('  board / budget                 ROI px/cell (V)   contact FAR/NEAR/LEFT/RIGHT      in band   FAR t=0   NEARmin   crossings FAR/NEAR/LEFT/RIGHT');
+  for (const q of rows) {
+    console.log(`  ${(q.label + '   ' + q.S + 'x').padEnd(30)} ` +
+      `${(q.v[0].toFixed(1) + '-' + q.v[1].toFixed(1)).padStart(15)}   ` +
+      `${q.c.map((v) => v.toFixed(3)).join(' / ').padEnd(31)}  ${String(q.ok).padStart(4)} of 4   ` +
+      `${q.far.toFixed(2).padStart(7)}   ${q.near.toFixed(2).padStart(7)}   ${q.n.join(' / ')}`);
+  }
+  const [s1, s2, k1, k2] = rows;
+  const dmax = (a, b) => Math.max.apply(null, a.c.map((v, i) => Math.abs(v - b.c[i])));
+  console.log('');
+  console.log(`  pitched board, contact moved by at most ${dmax(s1, s2).toFixed(3)} between budgets ` +
+    `(${s1.c.map((v) => v.toFixed(3)).join('/')} -> ${s2.c.map((v) => v.toFixed(3)).join('/')})`);
+  console.log(`  POV_KY ${KYCTL.KY.toFixed(3)} board, contact moved by at most ${dmax(k1, k2).toFixed(3)} between budgets ` +
+    `— THE SANITY CHECK: an uncompressed board has nothing for a finer render to recover, so a LARGE`);
+  console.log(`  number here would mean the scaling is wrong and the pitched row above means nothing`);
+  console.log(`  crossings ${s1.n.reduce((a, b) => a + b, 0)} -> ${s2.n.reduce((a, b) => a + b, 0)} on the pitched board ` +
+    `(the same board area, so a real supersample must qualify substantially more)`);
+
+  /* ── THE SPLIT THAT IS NOT CONFOUNDED ──────────────────────────────────────
+   * See the SCBINS header in lip.mjs. The two rows above cannot be subtracted
+   * from each other, because the profile is anchored on the pool MASK BOUNDARY
+   * and that anchor sits half a pixel OF THE CURRENT BUDGET inside the true
+   * edge — so a supersample slides every near-edge sample outward on ANY board.
+   * This split holds the budget, the pools and the anchor bias fixed and varies
+   * only the row's own compression. */
+  console.log(`\n  BY DEPTH, INSIDE ONE ROI AT ONE BUDGET — same pools, same anchor bias, only the row height different`);
+  console.log(`  contact ratio per depth bin, as  contact (n) @ device px per cell`);
+  for (const q of rows) {
+    for (const d of DIRS) {
+      const bs = q.L.out[d].bins || [];
+      if (bs.length < 2) { if (d === 'FAR') console.log(`  ${(q.label + '  ' + q.S + 'x').padEnd(28)} ONE DEPTH BIN ONLY — nothing to split`); continue; }
+      console.log(`  ${(q.label + '  ' + q.S + 'x  ' + d).padEnd(34)}` + bs.map((b) =>
+        `  ${b.contact.toFixed(3)} (${String(b.n).padStart(4)}) @ ${(b.sc * q.ref).toFixed(1)}`).join(''));
+    }
+  }
+}
 
 console.log(`\n  ROUTE-vs-LAVA (the plan's own gate, unretargeted)`);
 console.log(`    ${R.route.wrong} of ${R.route.cells} cells misclassifiable by the best single brightness threshold`);
