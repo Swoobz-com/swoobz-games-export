@@ -36,7 +36,7 @@ const TARGET = 0.25;
 /* a server that can serve a POV_KY = 1 build, for the flat baseline. The
  * substitution is on a STRING; js/game.js is never written. Same pattern as
  * _qa-recess.mjs's KYCTL control. */
-let PATCH_KY = false;
+let PATCH_KY = false, PATCH_KX = false;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -48,10 +48,18 @@ const server = createServer(async (req, res) => {
     if (!f.startsWith(ROOT)) { res.writeHead(403).end(); return; }
     let b = await readFile(f);
     if (PATCH_KY && rel.replace(/\\/g, '/').endsWith('/js/game.js')) {
-      const s = b.toString('utf8');
-      const re = /var POV_KY\s*=\s*[\d.]+;/;
-      if (!re.test(s)) throw new Error('POV_KY marker moved');
-      b = Buffer.from(s.replace(re, 'var POV_KY     = 1.000;'), 'utf8');
+      let s = b.toString('utf8');
+      const ry = /var POV_KY\s*=\s*[\d.]+;/, rx = /var POV_KX\s*=\s*[\d.]+;/;
+      if (!ry.test(s) || !rx.test(s)) throw new Error('POV_K marker moved');
+      s = s.replace(ry, 'var POV_KY     = 1.000;');
+      /* ── AND KX TOO, WHEN ASKED, BECAUSE "FLAT" WAS AMBIGUOUS ──────────────
+       * The +50.6% baseline Tim's +25% floor was set against came off
+       * PANEL-CURRENT.png, which is POV_KX 1.3125 / POV_KY 1. Patching only KY
+       * gives POV_KX 1.7224 / POV_KY 1 — a board that has never shipped and
+       * that nobody measured. Two different "flat"s, and comparing the wrong
+       * one is how a target loses its basis. */
+      if (PATCH_KX) s = s.replace(rx, 'var POV_KX     = 1.3125;');
+      b = Buffer.from(s, 'utf8');
     }
     res.writeHead(200, { 'content-type': TYPES[extname(f).toLowerCase()] || 'application/octet-stream',
                          'cache-control': 'no-store' });
@@ -169,13 +177,16 @@ try {
    * frame in a different run; on a metric under suspicion, the reference point
    * has to come through the same code as the subjects. POV_KY is substituted in
    * a served string — js/game.js is never written. */
-  PATCH_KY = true;
-  const flat = await shoot(true);
+  PATCH_KY = true; PATCH_KX = true;
+  const shipped = await shoot(true);        // KX 1.3125 / KY 1 — the board farnote called CURRENT
+  PATCH_KX = false;
+  const flat = await shoot(true);           // KX 1.7224 / KY 1 — flat pitch, shipped convergence
   PATCH_KY = false;
   const on = await shoot(true);
   const off = await shoot(false);
 
-  const SUB = [['FLAT (POV_KY 1)', flat], ['PITCH, comp OFF', off], ['PITCH, comp ON', on]];
+  const SUB = [['CURRENT KX1.31 KY1', shipped], ['flat KX1.72 KY1', flat],
+               ['PITCH, comp OFF', off], ['PITCH, comp ON', on]];
   await savePng(page, join(HERE, 'LIP-ON.png'), ridgeOf(on, 'screen').img);
   await savePng(page, join(HERE, 'LIP-OFF.png'), ridgeOf(off, 'screen').img);
 
@@ -193,7 +204,15 @@ try {
   }
   const exOn = R2['PITCH, comp ON'].screen, exOff = R2['PITCH, comp OFF'].screen;
   const cOn = R2['PITCH, comp ON'].cell, cOff = R2['PITCH, comp OFF'].cell;
-  const cFlat = R2['FLAT (POV_KY 1)'].cell;
+  const cFlat = R2['flat KX1.72 KY1'].cell;
+  const sCur = R2['CURRENT KX1.31 KY1'].screen;
+  console.log(`\n  THE BASELINE RECONCILIATION. farnote.mjs read the CURRENT board at +50.6% on the`);
+  console.log(`  screen ruler; this instrument reads it at +${(sCur * 100).toFixed(1)}%.`);
+  console.log(`    ${Math.abs(sCur - 0.506) < 0.08
+    ? 'RECONCILED — the two agree, so +50.6% was sound and the earlier +12.2% was the\n'
+      + '    WRONG BOARD (KX 1.7224 / KY 1, which has never shipped and nobody measured).'
+    : 'STILL DOES NOT RECONCILE — the gap is not the KX difference. The +25% target has\n'
+      + '    no established basis and must not be scored against until this is explained.'}`);
   console.log(`\n  CONTROL: comp ON and comp OFF must differ, or the change did not run.`);
   console.log(`    screen |on-off| ${Math.abs(exOn - exOff).toFixed(5)} · cell |on-off| ${Math.abs(cOn - cOff).toFixed(5)}` +
     `  -> ${Math.abs(cOn - cOff) > 1e-4 ? 'OK, it ran' : 'NO VERDICT — identical'}`);

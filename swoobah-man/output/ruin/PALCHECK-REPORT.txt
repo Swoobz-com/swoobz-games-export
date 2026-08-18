@@ -1,0 +1,160 @@
+
+  PALCHECK — the shipped renderer, the shipped 25x50 board, three palettes
+  ────────────────────────────────────────────────────────────────────────────
+  logical view 202 x 206 · board 25 x 50 · TILE 8 · wall 4px (0.50 tile)
+  measured at 1212 x 1236 device px (6x logical)
+  phone render 1040 x 1060 device px (Pixel 7: 412 CSS, DPR 2.625)
+
+  ── TEAL (as shipped) ──
+     SURFACE LUMINANCE, ranked (measured on the real render, not on a hex)
+       surface                        rel.lum   min     max      n   mean hex
+       COIN ink, x-rayed             0.398   0.361  0.420    135   #a8ae78
+       wall LIT RIM (N edge)         0.323   0.323  0.323    120   #42a8b0
+       COIN ink, open air            0.312   0.253  0.571    374   #b69349
+       GATE arch (brightest px)      0.271   0.271  0.271      1   #079daa
+       wall TOP face                 0.138   0.113  0.161    155   #17727d
+       wall SOUTH face (mass)        0.057   0.057  0.057    120   #0f4a55
+       corridor FLOOR (plain)        0.009   0.009  0.010    167   #091a23
+       corridor FLOOR + checker      0.009   0.009  0.010    160   #081a23
+       contact band (darkest row)    0.005   0.005  0.005     33   #051218
+
+     WHOLE FRAME — every painted pixel assigned to its nearest named surface
+       surface                        rel.lum   share
+       coin highlight                0.624     1.9%
+       coin face (gold)              0.493     2.1%
+       wall LIT RIM                  0.318     9.7%
+       wall TOP face (near, x1.10)   0.154    27.0%
+       coin seat                     0.154     1.6%
+       wall TOP face (far, x0.90)    0.123    20.1%
+       wall SOUTH face (mass)        0.052    12.7%
+       corridor FLOOR                0.011    24.8%
+       contact band (darkest)        0.002     0.0%
+       distribution over 1291747 painted px: p50 0.125 · p90 0.323 · p99 0.628 · max 0.745
+
+     X-RAYED coins vs the surface they are drawn over (their own wall top) — n=135
+       coin MEAN ink          135 under 3:1   min 1.76 · median 2.06 · mean 2.06 · max 2.52
+       coin best EDGE step     96 under 3:1   min 2.30 · median 2.71 · mean 2.77 · max 3.49
+       the median coin (5,26): ink #aab07a on #217f8a = 2.06:1 mean, 2.71:1 best edge
+     OPEN-AIR coins on the corridor floor (the control) — n=374
+       coin MEAN ink            0 under 3:1   min 4.97 · median 6.13 · mean 6.09 · max 10.41
+       coin best EDGE step      0 under 3:1   min 12.27 · median 13.45 · mean 13.39 · max 13.66
+
+  ── DARK STONE (17/17 gates) ──
+     SURFACE LUMINANCE, ranked (measured on the real render, not on a hex)
+       surface                        rel.lum   min     max      n   mean hex
+       COIN ink, open air            0.481   0.454  0.595    374   #e4b057
+       corridor FLOOR + checker      0.469   0.455  0.470    160   #eba966
+       corridor FLOOR (plain)        0.468   0.450  0.470    167   #eba966
+       COIN ink, x-rayed             0.389   0.371  0.400    135   #d29e56
+       GATE arch (brightest px)      0.231   0.231  0.231      1   #299291
+       wall TOP face                 0.141   0.115  0.165    155   #985930
+       wall LIT RIM (N edge)         0.086   0.086  0.086    120   #7b4523
+       wall SOUTH face (mass)        0.045   0.045  0.045    120   #533523
+       contact band (darkest row)    0.036   0.035  0.037     33   #4b2e1b
+
+     WHOLE FRAME — every painted pixel assigned to its nearest named surface
+       surface                        rel.lum   share
+       coin highlight                0.729     1.0%
+       text                          0.501     0.0%
+       coin face (gold)              0.469     2.4%
+       corridor FLOOR                0.462    24.9%
+       volt (gate / player)          0.309     0.0%
+       coin seat                     0.253     0.0%
+       wall TOP face (near, x1.10)   0.165    27.4%
+       wall TOP face (far, x0.90)    0.126    22.3%
+       wall LIT RIM                  0.086     9.6%
+       wall SOUTH face (mass)        0.044    12.4%
+       contact band (darkest)        0.026     0.0%
+       distribution over 1291747 painted px: p50 0.150 · p90 0.470 · p99 0.633 · max 0.745
+
+     X-RAYED coins vs the surface they are drawn over (their own wall top) — n=135
+       coin MEAN ink          135 under 3:1   min 2.34 · median 2.52 · mean 2.50 · max 2.73
+       coin best EDGE step      0 under 3:1   min 3.19 · median 3.46 · mean 3.43 · max 3.71
+       the median coin (9,18): ink #d09d57 on #8f532c = 2.52:1 mean, 3.53:1 best edge
+     OPEN-AIR coins on the corridor floor (the control) — n=374
+       coin MEAN ink          374 under 3:1   min 1.00 · median 1.03 · mean 1.04 · max 1.24
+       coin best EDGE step    374 under 3:1   min 1.53 · median 1.76 · mean 1.75 · max 1.78
+
+  ── PALE SANDSTONE (2 gates FAIL) ──
+     SURFACE LUMINANCE, ranked (measured on the real render, not on a hex)
+       surface                        rel.lum   min     max      n   mean hex
+       COIN ink, x-rayed             0.564   0.551  0.570    135   #edbe75
+       wall TOP face                 0.508   0.411  0.601    155   #e1b48b
+       COIN ink, open air            0.483   0.455  0.596    374   #e3b159
+       corridor FLOOR + checker      0.471   0.457  0.472    160   #e4ac72
+       corridor FLOOR (plain)        0.471   0.452  0.472    167   #e4ac72
+       GATE arch (brightest px)      0.319   0.319  0.319      1   #51a7a0
+       wall LIT RIM (N edge)         0.312   0.312  0.312    120   #c48c5b
+       wall SOUTH face (mass)        0.162   0.162  0.162    120   #a35e40
+       contact band (darkest row)    0.085   0.081  0.088     33   #79452e
+
+     WHOLE FRAME — every painted pixel assigned to its nearest named surface
+       surface                        rel.lum   share
+       coin highlight                0.712     1.3%
+       wall TOP face (near, x1.10)   0.572    22.7%
+       coin face (gold)              0.513     1.9%
+       corridor FLOOR                0.479    34.5%
+       wall TOP face (far, x0.90)    0.432    14.2%
+       wall LIT RIM                  0.314    11.6%
+       volt (gate / player)          0.262     0.0%
+       wall SOUTH face (mass)        0.164    12.0%
+       coin seat                     0.100     1.8%
+       contact band (darkest)        0.030     0.0%
+       distribution over 1291747 painted px: p50 0.472 · p90 0.584 · p99 0.667 · max 0.745
+
+     X-RAYED coins vs the surface they are drawn over (their own wall top) — n=135
+       coin MEAN ink          135 under 3:1   min 1.13 · median 1.23 · mean 1.22 · max 1.34
+       coin best EDGE step    135 under 3:1   min 1.32 · median 1.38 · mean 1.40 · max 1.50
+       the median coin (15,26): ink #eebf75 on #daaa7f = 1.23:1 mean, 1.38:1 best edge
+     OPEN-AIR coins on the corridor floor (the control) — n=374
+       coin MEAN ink          374 under 3:1   min 1.00 · median 1.02 · mean 1.04 · max 1.24
+       coin best EDGE step    374 under 3:1   min 1.52 · median 1.75 · mean 1.74 · max 1.77
+
+  ── DARK STONE + ring/core coin (DIAGNOSTIC) ──
+     SURFACE LUMINANCE, ranked (measured on the real render, not on a hex)
+       surface                        rel.lum   min     max      n   mean hex
+       corridor FLOOR + checker      0.469   0.455  0.470    160   #eba966
+       corridor FLOOR (plain)        0.468   0.450  0.470    167   #eba966
+       GATE arch (brightest px)      0.231   0.231  0.231      1   #299291
+       COIN ink, open air            0.205   0.188  0.228    374   #9a7741
+       COIN ink, x-rayed             0.196   0.166  0.232    135   #9a7345
+       wall TOP face                 0.141   0.115  0.165    155   #985930
+       wall LIT RIM (N edge)         0.086   0.086  0.086    120   #7b4523
+       wall SOUTH face (mass)        0.045   0.045  0.045    120   #533523
+       contact band (darkest row)    0.036   0.035  0.037     33   #4b2e1b
+
+     WHOLE FRAME — every painted pixel assigned to its nearest named surface
+       surface                        rel.lum   share
+       coin highlight                0.731     0.8%
+       text                          0.501     0.0%
+       coin seat                     0.484     0.8%
+       corridor FLOOR                0.459    24.7%
+       volt (gate / player)          0.309     0.0%
+       wall TOP face (near, x1.10)   0.163    26.9%
+       wall TOP face (far, x0.90)    0.126    22.6%
+       wall LIT RIM                  0.086     9.7%
+       wall SOUTH face (mass)        0.044    12.7%
+       contact band (darkest)        0.031     0.5%
+       coin face (gold)              0.008     1.3%
+       distribution over 1291747 painted px: p50 0.146 · p90 0.470 · p99 0.498 · max 0.745
+
+     X-RAYED coins vs the surface they are drawn over (their own wall top) — n=135
+       coin MEAN ink          135 under 3:1   min 1.16 · median 1.44 · mean 1.41 · max 1.72
+       coin best EDGE step    135 under 3:1   min 2.40 · median 2.65 · mean 2.64 · max 2.91
+       the median coin (15,26): ink #9c7547 on #91542d = 1.44:1 mean, 2.66:1 best edge
+     OPEN-AIR coins on the corridor floor (the control) — n=374
+       coin MEAN ink          374 under 3:1   min 1.66 · median 2.03 · mean 2.01 · max 2.16
+       coin best EDGE step      0 under 3:1   min 7.72 · median 8.99 · mean 8.88 · max 9.00
+
+  images:
+    output/ruin/PALCHECK-TEAL.png
+    output/ruin/PALCHECK-TEAL-DETAIL.png
+    output/ruin/PALCHECK-DARK.png
+    output/ruin/PALCHECK-DARK-DETAIL.png
+    output/ruin/PALCHECK-PALE.png
+    output/ruin/PALCHECK-PALE-DETAIL.png
+    output/ruin/PALCHECK-DARKCOIN.png
+    output/ruin/PALCHECK-DARKCOIN-DETAIL.png
+    output/ruin/PALCHECK-TRIPTYCH.png
+    output/ruin/PALCHECK-TRIPTYCH-DETAIL.png
+

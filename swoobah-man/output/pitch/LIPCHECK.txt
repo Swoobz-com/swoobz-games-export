@@ -4,9 +4,15 @@
 
   subject             SCREEN ruler (farnote's)      CELL ruler (depth-aware)      windows
   ----------------------------------------------------------------------------------------------
-  FLAT (POV_KY 1)     1.1215  +12.2%                1.1215  +12.2%                peak3 plateau6-10
+  CURRENT KX1.31 KY1  1.4907  +49.1%                1.4907  +49.1%                peak3 plateau6-10
+  flat KX1.72 KY1     1.1215  +12.2%                1.1215  +12.2%                peak3 plateau6-10
   PITCH, comp OFF     1.0504  +5.0%                 0.7328  +-26.7%               peak1 plateau3-5
   PITCH, comp ON      1.1061  +10.6%                0.6979  +-30.2%               peak1 plateau3-5
+
+  THE BASELINE RECONCILIATION. farnote.mjs read the CURRENT board at +50.6% on the
+  screen ruler; this instrument reads it at +49.1%.
+    RECONCILED — the two agree, so +50.6% was sound and the earlier +12.2% was the
+    WRONG BOARD (KX 1.7224 / KY 1, which has never shipped and nobody measured).
 
   CONTROL: comp ON and comp OFF must differ, or the change did not run.
     screen |on-off| 0.05571 · cell |on-off| 0.03490  -> OK, it ran
