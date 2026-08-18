@@ -1387,15 +1387,101 @@ const B = await page.evaluate(async (TEST_Z) => {
   put(hot.col, hot.row);
   S.paused = false; G.render(S); S.paused = true;
   out.hues = hueScan();
-  /* THE CONTROL: put volt back, in the LIVE palette, and rescan. `G.PAL` is the
-   * renderer's own object, so this is the real ink on the real frame — not a
-   * simulation of what volt would have done. */
-  const keepPlayer = G.PAL.player, keepDim = G.PAL.playerDim;
-  G.PAL.player = '#00F0FF'; G.PAL.playerDim = '#00848C';
-  G.render(S);
-  out.huesCtl = hueScan();
-  G.PAL.player = keepPlayer; G.PAL.playerDim = keepDim;
-  G.render(S);
+  /* ══ THE CONTROL: put volt back, in the LIVE palette, and rescan ═══════════
+   *
+   * `G.PAL` is the renderer's own object, so this is the real ink on the real
+   * frame — not a simulation of what volt would have done. That much is
+   * unchanged. TWO THINGS ABOUT IT WERE WRONG, and both were found by the
+   * projection landing rather than by reading it:
+   *
+   * 1  IT WENT BLIND ON THE PITCHED BOARD, 18 AUG. The control put the volt into
+   *    PAL.player, which is where it used to live. On camera 2 (POV_KY = 1) that
+   *    painted 1760 cyan-band pixels and the control went red. On Tim's panel C
+   *    (POV_KY 3.4584) THE IDENTICAL INJECTION PAINTS 0 — same code, same frame,
+   *    only the projection differs — so the control could no longer turn the
+   *    check red, and a control that cannot go red is not a control.
+   *
+   *    WHY, measured rather than argued. PAL.player has exactly one OPAQUE
+   *    consumer that can reach this frame: drawGate's arch stroke (js/game.js
+   *    5723 `strokeStyle = shut ? PAL.textDim : PAL.player`, stroked at 5733 and
+   *    again at 5734). The GATE is on row 1 — the FAR row — and under KY 3.4584
+   *    the far row is 3.09 logical px deep against a flat 6.88, so the arch is
+   *    3.06 px tall; POV_WALL_TILES is 0, so it gets no extrusion to stand on;
+   *    and at the hottest-beacon tile the whole arch box lands at
+   *    y -11.25..-8.18 against a canvas 355.2 logical px tall. THAT IS 0% OF IT
+   *    ON THE CANVAS. What is left of the player ink on this frame is
+   *    drawGateGlow's beacon, which is ADDITIVE at alpha <= 0.238 over a
+   *    near-black floor: it changes FIVE FIGURES of device px — the control
+   *    prints that count on every run, beside the 0 it reaches in the band — and
+   *    not one of them clears hueScan's OWN 0.18 chroma / 0.18 value floor, so
+   *    the scan correctly counts none of them as cyan. The check was fine; the
+   *    control was pointed at a paint that had left the canvas.
+   *
+   * 2  IT RENDERED A FRAME THE CHECK NEVER SAW. `G.render(S)` was called with
+   *    `S.paused` still true, and drawOverlays paints the PAUSED banner on a
+   *    paused state — so the control was scanning a board with a plate and a
+   *    caption over it while the check above scanned one without. `shot()` below
+   *    renders the check's own frame, the same way line 1388 does.
+   *
+   * SO IT IS RE-ROUTED THROUGH PAL.pit, AND THE CHOICE IS STRUCTURAL RATHER THAN
+   * LUCKY. pit is the board's own shade: the cavern plate is a full-canvas
+   * `fillRect` of it (js/game.js:4006), every floor row is darkened with
+   * `fade(PAL.pit, ...)` by its own light (4590), and contactShadow puts a disc
+   * of it under the player and under every hunter (6528) — and the player is on
+   * the canvas on every frame this camera renders, which is the one thing a
+   * follow camera guarantees. It does not depend on the GATE being framed, on a
+   * wall having height, or on a banner being up. On the shipped pitched board it
+   * puts SIX FIGURES of cyan-band px on the canvas — printed, not asserted as a
+   * constant, because the only thing this control is entitled to require is that
+   * the number is not zero.
+   *
+   * AND THE CONTROL NOW PROVES ITS OWN SIGHT, which is the whole point:
+   *
+   *   painted   device px the injection CHANGED. A control that paints nothing
+   *             reads exactly like a subject that is not there — that is the
+   *             #FFFFFF defect, where a colour law was judged from the one
+   *             render that could not contain its subject. Asserted, not
+   *             assumed: 0 here makes this control GREEN and the run BLIND.
+   *   revert    device px still differing after the restore. This control runs
+   *             in the middle of the evaluate and everything downstream measures
+   *             the same canvas, so it may not leave a tinted board behind it.
+   *             0 is the assertion.
+   *
+   * Two renders of the same state are BIT-IDENTICAL on this build (measured:
+   * 0 px over three consecutive renders), so `painted` has no noise floor to
+   * clear — any nonzero count is the injection and nothing else. */
+  {
+    const VOLT = '#00F0FF', VOLT_DIM = '#00848C';
+    const rawPx = () => px2.getImageData(0, 0, cv.width, cv.height).data;
+    /** the CHECK'S OWN FRAME — unpaused, exactly as line 1388 takes it */
+    const shot = () => { S.paused = false; G.render(S); S.paused = true; };
+    const changed = (a, b) => {
+      let n = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++;
+      }
+      return n;
+    };
+    const SHIPPED_PX = rawPx();
+    /** Put the volt into the LIVE palette, re-render the check's own frame, scan
+     *  it, and put the palette back. Returns the hue scan PLUS the two numbers
+     *  that decide whether that scan was looking at anything at all. */
+    const inject = (keys) => {
+      const keep = {};
+      for (const k of Object.keys(keys)) { keep[k] = G.PAL[k]; G.PAL[k] = keys[k]; }
+      shot();
+      const h = hueScan(), on = rawPx();
+      for (const k of Object.keys(keep)) G.PAL[k] = keep[k];
+      shot();
+      return Object.assign(h, { keys: Object.keys(keys).join(' + '),
+                                painted: changed(SHIPPED_PX, on),
+                                revert: changed(SHIPPED_PX, rawPx()) });
+    };
+    out.huesCtl = inject({ pit: VOLT });
+    /* THE OLD ROUTE, KEPT AND MEASURED rather than deleted — it is the evidence
+     * for the paragraph above, re-derived on every run instead of believed. */
+    out.huesCtlOld = inject({ player: VOLT, playerDim: VOLT_DIM });
+  }
 
   out.pal = {};
   for (const k of ['player', 'playerDim', 'floor', 'wall', 'wallLit', 'wallMass', 'orb', 'orbHi', 'orbLo',
@@ -2140,11 +2226,43 @@ ctl(!coinOk(CN.dBanner),
   `against ${f(100 * CN.dBeacon.worst, 2)}% for the beacon, and the plate darkens the coins' OWN faces (it is ` +
   'drawn after them) where the beacon is additive light drawn before them')
 
-ctl(B.huesCtl.cyan > 0,
-  'the CYAN scan, fed the retired volt #00F0FF put back into the LIVE palette object',
-  `${B.huesCtl.cyan} cyan-band pixels appear` +
-  (B.huesCtl.cyanSample ? ` (first: rgb(${B.huesCtl.cyanSample.join(',')}))` : '') +
-  `, against ${B.hues.cyan} on the shipped palette — the scan is looking at the right frame and can see ink`);
+/* THE CYAN CONTROL, RE-ARMED AND SELF-PROVING. Three clauses, and the first two
+ * are about the CONTROL rather than about the check:
+ *   painted > 0    the injection reached the canvas. Without this, "0 cyan" from
+ *                  a control is indistinguishable from "0 cyan" from a frame
+ *                  that never carried the ink — which is the #FFFFFF defect
+ *                  exactly, and is how this control went blind on 18 Aug.
+ *   revert === 0   it handed the board back untouched, so nothing downstream is
+ *                  measuring a tinted canvas.
+ *   cyan > 0       and only then: the scan can see the band it is asserting on. */
+const CY = B.huesCtl, CYP = B.huesCtlOld;
+ctl(CY.painted > 0 && CY.revert === 0 && CY.cyan > 0,
+  `the CYAN scan, fed the retired volt #00F0FF put back into the LIVE palette object (PAL.${CY.keys})`,
+  (CY.painted === 0
+    ? 'THE INJECTION PAINTED NOTHING — 0 device px changed on the frame. The cyan count below is therefore a ' +
+      'statement about a frame that never carried the ink, NOT about cyan being absent, and this control is ' +
+      'BLIND: the check above may not be read as green on the strength of it. '
+    : `THE INJECTION PAINTED ${CY.painted} device px — asserted by the control ITSELF, because a control that ` +
+      'silently paints nothing reads exactly like a subject that is not there. ') +
+  `${CY.cyan} land in the cyan band` +
+  (CY.cyanSample ? ` (first: rgb(${CY.cyanSample.join(',')}))` : '') +
+  `, against ${B.hues.cyan} on the shipped palette` +
+  (CY.painted > 0 && CY.cyan > 0
+    ? ' — so the scan is looking at the right frame and can see ink\n'
+    : ' — WHICH SETTLES NOTHING EITHER WAY. Re-route the injection through a paint path that renders on ' +
+      'this board; do not relax what the scan asserts.\n') +
+  `           AND IT GIVES THE BOARD BACK: ${CY.revert} device px differ from the shipped render after the ` +
+  'restore (0 is the assertion — this control runs mid-evaluate and everything after it measures the same canvas)\n' +
+  `           ROUTED THROUGH PAL.${CY.keys} ON 18 AUG, AND THIS IS THE MEASUREMENT THAT FORCED IT: fed instead to ` +
+  `PAL.player + PAL.playerDim — where the volt actually used to live — the identical injection changes ` +
+  `${CYP.painted} device px and puts ${CYP.cyan} of them in the band. On a POV_KY = 1 build it puts 1760 there. ` +
+  `PAL.player's only OPAQUE consumer that can reach this frame is drawGate's arch stroke, and the GATE is on the ` +
+  `FAR row: under POV_KY ${PITCH.KY} that row is 3.09 logical px deep, POV_WALL_TILES is 0 so the arch gets no ` +
+  'extrusion to stand on, and the whole arch box sits ABOVE the canvas — 0% of it on screen. What is left is ' +
+  "drawGateGlow's ADDITIVE beacon, and additive light at alpha <= 0.238 over a near-black floor never clears " +
+  "hueScan's own 0.18 chroma / 0.18 value floor. PAL.pit does not depend on the GATE being framed: it is the " +
+  'full-canvas cavern plate, the per-row floor darkening, and the contact shadow under the player — who is on ' +
+  'screen on every frame a FOLLOW camera renders, which is the one thing this camera guarantees');
 
 ctl(!inkOk('#ffffff'),
   'the PLAYER-INK assertion, fed #ffffff — the one ink that trivially wins on brightness',
