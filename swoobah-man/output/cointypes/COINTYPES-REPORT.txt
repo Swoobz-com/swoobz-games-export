@@ -1,0 +1,171 @@
+  SWOOBAH MAN — SIX COIN TYPES.  Every number below was produced by
+    cd swoobah-man && node output/cointypes/make-cointypes.mjs 5231
+  on the real renderer, the real 25x50 board and the real camera.  The lift
+  8.16 logical px comes from `node output/target/lift.mjs 5231`.
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  board 25 x 50 · 509 collectibles · POV_WALL_TILES 1.15 (POV_WALL 9.20 logical px)
+  Pixel 7: 412 CSS px, 8 px rail each side, DPR 2.625 -> 1040 x 1087 device px, 5.1485 device px per logical px
+  a coin at the NEAREST row is 14.88 x 8.93 device px; at the FARTHEST 11.40 x 6.00
+  the two populations, fixed ONCE off the shipped flat-coin predicate and identical for every type:
+    190 coins have stone in front of them (37.3%) · 319 are in open air
+    the brief expected 190 — MATCHED
+
+  TWO CONTROLS, both on the teal board with no material attached (the unpatched renderer has no
+  material hooks, so it cannot draw Tim’s stone at all and a textured comparison would prove nothing).
+    C1  the six hook sites are INERT when nothing is attached: BYTE-IDENTICAL to unpatched HEAD
+    C2  panel 1 IS the shipped coin (coins.mjs `disc` vs coinPaths): BYTE-IDENTICAL to unpatched HEAD
+
+  THE LIFT 8.16 IS A FLAT COIN’S NUMBER AND A BALL NEEDS MORE THAN IT.
+    lift that clears every wall for a FLAT ELLIPSE (lowest pixel ry below centre): 8.16 logical px
+    lift that clears every wall for a BALL     (lowest pixel COIN_R = 1.45 below centre): 9.02 logical px
+    Vertical world px do NOT shrink with depth in this projection (POV_WALL is constant), so a ball’s
+    lowest pixel is 1.45 below its centre AT EVERY DEPTH while a flat coin’s is 0.58 far / 0.87 near.
+    Panel 3 is rendered at the briefed 8.16, and at that height 135 of 509 balls still overlap the stone in
+    front of them. This is a fact for whoever owns HOW HIGH; it is not re-litigated here.
+
+  METHOD.  Each coin’s INK is isolated by a coins-on / coins-off differential and compared
+  against the coins-off surface in the same box, following the coin’s own LIFT — never a sample
+  box average, which is mostly the ground the coin sits on.  MEAN INK is the honest number for a
+  ONE-TONE coin; BEST EDGE (the 10th/90th percentile of the ink against the same surface) is the
+  only fair number for a TWO-TONE one whose mean sits between its tones.  Both are printed and the
+  honest one is named per row.  The floor is this repo’s 3:1 structural minimum.
+
+  SANDBRICK — wall top rel.lum 0.493 · corridor floor rel.lum 0.050
+
+    WHY THIS IS HARD, before any coin is designed. Every ink the coin is allowed to use, against the
+    two surfaces it has to be found on. This is a property of the PALETTE and Tim’s STONE, not of any
+    coin shape — no arrangement of the first three rows can beat the number in the first three rows.
+      ink                 hex        rel.lum    vs WALL TOP    vs FLOOR
+      orb               #f0b542      0.520         1.05:1      5.69:1
+      orbHi             #ffdc91      0.745         1.46:1      7.94:1
+      orbLo             #8a6320      0.144         2.80:1      1.94:1
+      core #1e1403      #1e1403      0.008         9.39:1      1.73:1
+      white             #ffffff      1.000         1.93:1     10.48:1
+
+    AS DRAWN — everything the panel shows
+      for 1/1b/2/5/6 the ground contact mark is under the coin and is IN this number; for 3 and 4 it has detached and is not
+      type                           STILL BEHIND   |  the 190 OVER STONE           |  the 319 in OPEN AIR
+                                     STONE  (of 509) |   mean    edge   <3:1(honest) |   mean    edge   <3:1(honest)
+      1  FLAT DISC (as it ships)       190         |    1.20    1.35        190    |    3.35    6.94         25
+      1b FLAT DISC, x-ray OFF [DIAG]   190         |    1.10    1.86        190    |    3.35    6.94         25
+      2  FLAT RING + DARK CORE         190         |    1.27    4.38         32    |    2.57    6.76          0
+      3  FLOATING SPHERE               135         |    1.23    2.03        124    |    2.43    5.08         66
+      4  COIN ON EDGE                  182         |    1.36    2.70        190    |    2.48    5.39        314
+      5  FACETED GEM                   190         |    1.33    2.19        175    |    2.56    6.24          0
+      6  THICK TOKEN / CHIP            190         |    1.27    2.70        142    |    2.85    6.90          0
+      4c ON EDGE + #1e1403 [DIAG]      182         |    1.46    3.44         60    |    2.30    5.39          0
+
+    BODY ONLY — the seat suppressed in all six
+      the coin bodies compared to each other and to nothing else
+      type                           STILL BEHIND   |  the 190 OVER STONE           |  the 319 in OPEN AIR
+                                     STONE  (of 509) |   mean    edge   <3:1(honest) |   mean    edge   <3:1(honest)
+      1  FLAT DISC (as it ships)       190         |    1.20    1.35        190    |    4.48    6.94          8
+      1b FLAT DISC, x-ray OFF [DIAG]   190         |    1.21    1.57        190    |    4.48    6.94          8
+      2  FLAT RING + DARK CORE         190         |    1.20    8.68          0    |    3.21    6.94          0
+      3  FLOATING SPHERE               135         |    1.22    1.83        121    |    2.93    5.35         66
+      4  COIN ON EDGE                  182         |    1.21    2.70        190    |    3.23    6.58         18
+      5  FACETED GEM                   190         |    1.24    2.50        176    |    3.02    6.39          0
+      6  THICK TOKEN / CHIP            190         |    1.21    2.70        142    |    3.31    6.91          0
+      4c ON EDGE + #1e1403 [DIAG]      182         |    1.34    8.77          0    |    2.92    6.58          0
+
+    honest statistic: 1=mean  1b=mean  2=EDGE  3=EDGE  4=mean  5=EDGE  6=EDGE  4c=EDGE
+
+  CARRARA MARBLE — wall top rel.lum 0.560 · corridor floor rel.lum 0.050
+
+    WHY THIS IS HARD, before any coin is designed. Every ink the coin is allowed to use, against the
+    two surfaces it has to be found on. This is a property of the PALETTE and Tim’s STONE, not of any
+    coin shape — no arrangement of the first three rows can beat the number in the first three rows.
+      ink                 hex        rel.lum    vs WALL TOP    vs FLOOR
+      orb               #f0b542      0.520         1.07:1      5.69:1
+      orbHi             #ffdc91      0.745         1.30:1      7.94:1
+      orbLo             #8a6320      0.144         3.14:1      1.94:1
+      core #1e1403      #1e1403      0.008        10.55:1      1.73:1
+      white             #ffffff      1.000         1.72:1     10.48:1
+
+    AS DRAWN — everything the panel shows
+      for 1/1b/2/5/6 the ground contact mark is under the coin and is IN this number; for 3 and 4 it has detached and is not
+      type                           STILL BEHIND   |  the 190 OVER STONE           |  the 319 in OPEN AIR
+                                     STONE  (of 509) |   mean    edge   <3:1(honest) |   mean    edge   <3:1(honest)
+      1  FLAT DISC (as it ships)       190         |    1.14    1.27        190    |    3.34    6.94         26
+      1b FLAT DISC, x-ray OFF [DIAG]   190         |    1.18    1.96        190    |    3.34    6.94         26
+      2  FLAT RING + DARK CORE         190         |    1.40    4.84         17    |    2.57    6.75          0
+      3  FLOATING SPHERE               135         |    1.26    2.08        129    |    2.43    5.08         66
+      4  COIN ON EDGE                  182         |    1.50    3.07        190    |    2.46    5.38        314
+      5  FACETED GEM                   190         |    1.48    2.39        167    |    2.55    6.24          0
+      6  THICK TOKEN / CHIP            190         |    1.38    3.01         90    |    2.85    6.89          0
+      4c ON EDGE + #1e1403 [DIAG]      182         |    1.60    3.81         35    |    2.30    5.38          0
+
+    BODY ONLY — the seat suppressed in all six
+      the coin bodies compared to each other and to nothing else
+      type                           STILL BEHIND   |  the 190 OVER STONE           |  the 319 in OPEN AIR
+                                     STONE  (of 509) |   mean    edge   <3:1(honest) |   mean    edge   <3:1(honest)
+      1  FLAT DISC (as it ships)       190         |    1.14    1.27        190    |    4.48    6.94         10
+      1b FLAT DISC, x-ray OFF [DIAG]   190         |    1.13    1.42        190    |    4.48    6.94         10
+      2  FLAT RING + DARK CORE         190         |    1.27    9.70          0    |    3.21    6.93          0
+      3  FLOATING SPHERE               135         |    1.27    1.90        126    |    2.93    5.35         66
+      4  COIN ON EDGE                  182         |    1.36    3.08        190    |    3.23    6.57         22
+      5  FACETED GEM                   190         |    1.39    2.81        126    |    3.02    6.39          0
+      6  THICK TOKEN / CHIP            190         |    1.33    3.01         90    |    3.30    6.91          0
+      4c ON EDGE + #1e1403 [DIAG]      182         |    1.50   10.05          0    |    2.91    6.57          0
+
+    honest statistic: 1=mean  1b=mean  2=EDGE  3=EDGE  4=mean  5=EDGE  6=EDGE  4c=EDGE
+
+  THE GEOMETRY EACH TYPE ACTUALLY HAS (logical px, at the NEAR row / at the FAR row)
+    type                          body lift    lowest pixel below ground   screen half-height
+    1  FLAT DISC (as it ships)       0.00 /  0.00        0.87 /   0.58          0.87 /   0.58
+    1b FLAT DISC, x-ray OFF [DIAG]   0.00 /  0.00        0.87 /   0.58          0.87 /   0.58
+    2  FLAT RING + DARK CORE         0.00 /  0.00        0.87 /   0.58          0.87 /   0.58
+    3  FLOATING SPHERE              -8.16 / -8.16       -6.71 /  -6.71          1.45 /   1.45
+    4  COIN ON EDGE                 -1.45 / -1.45        0.00 /   0.00          1.45 /   1.45
+    5  FACETED GEM                  -1.02 / -1.30        0.87 /   0.58          1.89 /   1.89
+    6  THICK TOKEN / CHIP           -0.40 / -0.40        0.87 /   0.58          1.27 /   0.98
+    4c ON EDGE + #1e1403 [DIAG]     -1.45 / -1.45        0.00 /   0.00          0.87 /   0.58
+
+  SAMPLE-BOX INTEGRITY, AND THE ONE THING THIS INSTRUMENT DOES NOT DO CLEANLY.
+  The box is 2.2 logical px half-width — 4.4 x 4.4 logical px, about half a tile wide and one near row
+  tall — centred on the coin BODY, identical for all six.  "border ink" counts ink pixels touching the
+  box edge.  It is NOT zero for the tall types, and the reason is worth stating rather than hiding: a
+  standing coin, a gem and a ball are 2.9-3.8 logical px tall while rows are 3.22 apart at the far end,
+  so the coin on the NEXT row reaches into this coin’s box.  The leaked ink is the same design in the
+  same gold, so it barely moves a contrast ratio — but it is a real contaminant and the ranking below
+  should not be read to two decimal places for types 3, 4 and 5.  It changes nothing at one decimal.
+    material   type                            AS DRAWN: ink px / border    BODY ONLY: ink px / border
+    sandbrick  1  FLAT DISC (as it ships)            89855 /     69            75417 /     44
+    sandbrick  1b FLAT DISC, x-ray OFF [DIAG]        85733 /     73            62451 /     27
+    sandbrick  2  FLAT RING + DARK CORE              86966 /     73            63632 /     27
+    sandbrick  3  FLOATING SPHERE                   146140 /   3978           121677 /   1851
+    sandbrick  4  COIN ON EDGE                      198948 /  13151           134193 /   2468
+    sandbrick  5  FACETED GEM                       189373 /   8676           147213 /   3585
+    sandbrick  6  THICK TOKEN / CHIP                135159 /   1313           111314 /    692
+    sandbrick  4c ON EDGE + #1e1403 [DIAG]          198948 /  13151           134193 /   2468
+    carrara    1  FLAT DISC (as it ships)            89930 /     69            75492 /     44
+    carrara    1b FLAT DISC, x-ray OFF [DIAG]        85733 /     73            62451 /     27
+    carrara    2  FLAT RING + DARK CORE              86967 /     73            63633 /     27
+    carrara    3  FLOATING SPHERE                   146307 /   3982           121846 /   1855
+    carrara    4  COIN ON EDGE                      198978 /  13151           134224 /   2468
+    carrara    5  FACETED GEM                       189427 /   8676           147271 /   3585
+    carrara    6  THICK TOKEN / CHIP                135160 /   1313           111315 /    692
+    carrara    4c ON EDGE + #1e1403 [DIAG]          198978 /  13151           134224 /   2468
+
+  IMAGES
+    output/cointypes/COINTYPE-1-flat-disc-sandbrick.png
+    output/cointypes/COINTYPE-1b-flat-disc-noxray-sandbrick.png
+    output/cointypes/COINTYPE-2-ring-core-sandbrick.png
+    output/cointypes/COINTYPE-3-sphere-sandbrick.png
+    output/cointypes/COINTYPE-4-on-edge-sandbrick.png
+    output/cointypes/COINTYPE-5-gem-sandbrick.png
+    output/cointypes/COINTYPE-6-chip-sandbrick.png
+    output/cointypes/COINTYPE-4c-on-edge-darkcore-sandbrick.png
+    output/cointypes/COINTYPE-1-flat-disc-carrara.png
+    output/cointypes/COINTYPE-1b-flat-disc-noxray-carrara.png
+    output/cointypes/COINTYPE-2-ring-core-carrara.png
+    output/cointypes/COINTYPE-3-sphere-carrara.png
+    output/cointypes/COINTYPE-4-on-edge-carrara.png
+    output/cointypes/COINTYPE-5-gem-carrara.png
+    output/cointypes/COINTYPE-6-chip-carrara.png
+    output/cointypes/COINTYPE-4c-on-edge-darkcore-carrara.png
+    output/cointypes/COINTYPES-COMPARE.png
+    output/cointypes/COINTYPES-DETAIL.png
+    output/cointypes/COINTYPES-ACTUAL-SIZE.png
+    output/cointypes/COINTYPES-ZOOM.png
+    output/cointypes/COINTYPES-CARRARA.png

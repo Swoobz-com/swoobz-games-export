@@ -1,0 +1,82 @@
+
+  SWOOBAH MAN — TARGET-LOOK MOCKUP.  Every number below was produced by
+  `node output/target/make-target.mjs 5231`, on the real renderer.
+  ────────────────────────────────────────────────────────────────────────────────────────────────
+  board 25 x 50 · 526 open tiles · 509 collectibles · POV_WALL_TILES 1.15 (POV_WALL 9.20 logical px)
+  Pixel 7: 412 CSS px, 8 px stage rail each side, DPR 2.625 -> 1040 x 1087 device px, 5.1485 device px per logical px
+  material scale: kit bar cross-section 85 source px = 1 game tile = 64 world px; world field 1600 x 3200
+  biggest solid stone island on this board: 3 x 8 tiles at col 11, row 22
+
+  CONTROL — panel A rendered through the UNPATCHED js/game.js is BYTE-IDENTICAL to panel A here,
+  so the three hook sites are inert when no material is attached and the baseline has not moved.
+
+  COINS BEHIND STONE at 1.15, re-derived from the shipped predicate
+    occlusionTable/behindStone form: nearest wall south, povY(q) - WALL < povY(row+0.5) + COIN_R*(povY(r+1)-povY(r))/TILE
+    190 of 509 collectibles are x-rayed  (37.3%)
+    the brief expected 190 — MATCHED
+
+  SOURCE MATERIAL, measured off Tim’s files
+    sandCrown  mean #f7c69c rel.lum 0.627   p03 #cb9a6f 0.370   p95 #ffd3ab 0.708
+    sandSide   mean #b9885d rel.lum 0.285   p03 #8a592e 0.127   p95 #cd9c71 0.379
+    marbCrown  mean #d5d9e2 rel.lum 0.692   p03 #a9adb6 0.417   p95 #e6eaf3 0.821
+    marbSide   mean #8f939c rel.lum 0.292   p03 #787c85 0.201   p95 #9a9ea7 0.341
+    floor      mean #653f2b rel.lum 0.065   p03 #45271c 0.028   p95 #744936 0.087
+
+  DERIVED PALETTE (only these five hexes move per material; the coin, the volt and the cast do not)
+    sand   wall #f7c69c  wallMass #b9885d  wallLit(rim) #ffecc0  floor #653f2b  pit #1d100c
+    marb   wall #d5d9e2  wallMass #8f939c  wallLit(rim) #ffffff  floor #653f2b  pit #1d100c
+
+  THE MONEY, per panel — WCAG contrast of the coin’s OWN INK against the surface it is drawn over.
+  Ink is isolated by the coins-on / coins-off differential (the method _qa-xray.mjs uses); a box
+  average is mostly the surface the coin sits on and dilutes the measurement.
+
+  TWO NUMBERS, because the pack contains a TWO-TONE coin.  MEAN INK answers "does the coin as a
+  whole separate from its ground" and is the right number for the shipped one-hue coin.  BEST EDGE
+  (the 10th/90th percentile of the coin’s own ink against the same surface) answers "can I see it",
+  and it is the only fair number for a ring/core coin whose mean sits between its two tones.
+
+    panel                               X-RAYED (on stone)                  OPEN AIR (on floor)
+                                   n  med-mean  med-EDGE  <3:1(mean)    n  med-mean  med-EDGE  <3:1(mean)
+    A — AS IT SHIPS TODAY            190      2.37      3.31       159    319      6.11     13.45         0
+    B — SANDBRICK                    190      1.24      1.40       190    319      3.66      7.00         2
+    C — CARRARA MARBLE               190      1.13      1.25       190    319      3.66      7.00         2
+    D — SANDBRICK + RING/CORE COIN   190      1.29      3.70       188    319      1.64      7.00       319
+    M — MUTATION (per-tile bevel)    190      1.66      2.05       190    319      3.66      7.00         2
+
+    panel                             wall TOP rel.lum   corridor FLOOR rel.lum   wall-top : floor
+    A — AS IT SHIPS TODAY                    0.137                 0.010                3.14:1
+    B — SANDBRICK                            0.493                 0.050                5.42:1
+    C — CARRARA MARBLE                       0.560                 0.050                6.09:1
+    D — SANDBRICK + RING/CORE COIN           0.493                 0.050                5.42:1
+    M — MUTATION (per-tile bevel)            0.292                 0.050                3.41:1
+
+  THE SEAM TEST — is a multi-tile island ONE SLAB, or a stack of cubes?  MEASURED, not judged.
+  Relative-luminance step across every wall/wall boundary that sits inside a mass (a 2x3 block of
+  stone for the E-W pairs, 1x4 for the N-S ones, so no lit rim, no south face and no contact band
+  can reach the samples), SIGNED, against the |step| the same distance INSIDE the tile.
+  A per-tile bevel shows up as a consistently POSITIVE boundary step (the shaded south-east of one
+  tile butting the lit north-west of the next).  Continuous material gives noise around zero.
+  Row M is the DEFECT PUT BACK ON PURPOSE — the number is only evidence because it moves.
+
+    panel                           E-W: boundary  |interior|  ratio      N-S: boundary  |interior|  ratio      n
+    A — AS IT SHIPS TODAY               +0.0000      0.0002   0.00            +0.0000      0.0000   0.00    383
+    B — SANDBRICK                       -0.0005      0.0104   0.05            +0.0035      0.0088   0.40    383
+    C — CARRARA MARBLE                  +0.0000      0.0064   0.00            +0.0017      0.0063   0.27    383
+    D — SANDBRICK + RING/CORE COIN      -0.0005      0.0104   0.05            +0.0035      0.0088   0.40    383
+    M — MUTATION (per-tile bevel)       +0.0910      0.0754   1.21            +0.0838      0.0813   1.03    383
+
+  IMAGES
+    output/target/TARGET-A-teal.png
+    output/target/TARGET-A-teal-DETAIL4x.png
+    output/target/TARGET-B-sandbrick.png
+    output/target/TARGET-B-sandbrick-DETAIL4x.png
+    output/target/TARGET-C-carrara.png
+    output/target/TARGET-C-carrara-DETAIL4x.png
+    output/target/TARGET-D-sandbrick-ringcoin.png
+    output/target/TARGET-D-sandbrick-ringcoin-DETAIL4x.png
+    output/target/TARGET-M-MUTATION-sugarcube.png
+    output/target/TARGET-M-MUTATION-sugarcube-DETAIL4x.png
+    output/target/TARGET-COMPARE.png
+    output/target/TARGET-DETAIL-2x-phonepixels.png
+    output/target/TARGET-DETAIL-supersampled.png
+    output/target/TARGET-SEAM-RULE-PROOF.png

@@ -1,0 +1,147 @@
+
+  SWOOBAH MAN — THE FLOATING BALL.  Every number below was produced by
+  `node output/coin/make-coin.mjs 5231`, on the real renderer, the real 25x50 board,
+  the real camera at POV_WALL_TILES 1.15, the sandbrick material, at Pixel 7 scale.
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  canvas 1040 x 1087 device px · 5.1485 device px per logical px
+  one NEAR tile 40.7 x 24.5 device px · one FAR tile 31.5 x 16.7 device px
+  wall extrusion 9.20 logical px (47.4 device px), constant with depth
+  509 collectibles · 190 of them have stone in front of them by the SHIPPED flat predicate (37.3%)
+
+  THE GEOMETRY, RE-DERIVED HERE (the brief’s numbers, checked rather than trusted)
+    lift a FLAT coin needs so no wall covers it   8.16 logical px = 1.02 tiles   (brief: 8.16 / 1.02)
+    lift a BALL needs                             8.68 logical px = 1.09 tiles
+    A BALL NEEDS MORE THAN A FLAT COIN and the brief’s 8.16 does not include it: a sphere in the air
+    projects to a CIRCLE, so its half-height is rx, while a coin lying on the foreshortened ground has
+    half-height rx*rowSquash (0.40 far, 0.59 near). The difference is 0.52 logical px.
+
+  1 — COINS COVERED BY STONE.  MEASURED IN PIXELS, not derived from the lift.
+  Each panel is rendered twice at 6x: the shipped never-occlude order (coins after all stone) and
+  again with the coins drawn INLINE in the stone pass — true painter’s order. A coin no stone covers
+  is byte-identical in the two. Ink lost is stone in front of it.
+
+    panel                                  coins  COVERED  >10% of ink lost   median loss   worst
+    1 — FLAT, AS IT SHIPS                   509      192               190        100.0%  100.0%
+    2 — FLAT + RING / CORE                  509      192               190        100.0%  100.0%
+    3 — FLOATING BALL, no anchor            509      124                35          4.4%   18.1%
+    4 — FLOATING BALL + GROUND SHADOW       509      124                30          4.4%   18.1%
+    5 — FLOATING BALL + SHADOW, 0.60 tile   509      148               136        100.0%  100.0%
+
+    0 — 3D BALL, NOT lifted (rests on its tile)  509      192               182        100.0%  100.0%
+    4c — BALL + SHADOW at the ball’s OWN lift  509        0                 0             —       —
+    (4c is panel 4 lifted 8.709999999999999 instead of 8.16 — the BALL’s own requirement, derived in this run.
+     It is NOT one of the five; it is here so panel 4’s non-zero coverage is shown to be the 0.52 px, not the idea.)
+
+  THE INSTRUMENT’S OWN POSITIVE CONTROL, because a zero nobody has watched go non-zero is not evidence:
+  panel 1 is the SHIPPED coin, and the shipped predicate says 190 coins have stone in front of them.
+  The pixel differential measures 192. They agree (the predicate is a bounding test on the coin’s bottom edge; the
+  pixels are the truth, so a small disagreement at the margin is the predicate being conservative).
+
+  2 — THE MONEY.  WCAG contrast of the coin’s OWN INK against what is behind it, ink isolated by the
+  coins-on / coins-off differential (never a sample box). Two sets of coins, fixed across all five
+  panels so they are the same coins: STONE = the 190 the shipped flat predicate puts behind stone,
+  FLOOR = the other 319. MEAN INK answers "does it separate as a whole"; EDGE (10th/90th percentile of
+  its own ink) answers "can I see it", and is the only fair number for a two-tone coin.
+
+    panel                                  ON STONE (n=190 )          ON FLOOR (n=319 )
+                                        mean   edge  <3:1        mean   edge  <3:1
+    1 — FLAT, AS IT SHIPS                 1.24   1.39   190        3.37   6.97     6
+    2 — FLAT + RING / CORE                1.25   3.63   190        1.61   6.97   319
+    3 — FLOATING BALL, no anchor          1.36   3.23   190        1.96   5.18   318
+    4 — FLOATING BALL + GROUND SHADOW     1.30   3.23   190        1.53   4.65   318
+    5 — FLOATING BALL + SHADOW, 0.60 tile  1.09   1.69   190        1.51   4.63   318
+    0 — 3D BALL, NOT lifted (rests on its tile)  1.08   1.73   190        2.00   5.27   319
+    4c — BALL + SHADOW at the ball’s OWN lift  1.31   3.31   190        1.44   4.39   318
+  P0 is NOT one of the five: it is Tim’s "more 3d looking dot" WITHOUT the "flows in the air" half —
+  the same shaded sphere resting on its own tile, x-ray branch intact, not one coin displaced.
+
+    the surface each set is actually drawn over (median relative luminance of the pixels behind the ink)
+    1 — FLAT, AS IT SHIPS                 stone-set 0.442   floor-set 0.064
+    2 — FLAT + RING / CORE                stone-set 0.442   floor-set 0.064
+    3 — FLOATING BALL, no anchor          stone-set 0.273   floor-set 0.066
+    4 — FLOATING BALL + GROUND SHADOW     stone-set 0.273   floor-set 0.066
+    5 — FLOATING BALL + SHADOW, 0.60 tile  stone-set 0.401   floor-set 0.066
+
+  2b — THE DISPLACEMENT, which is the lift’s real cost and is not the same thing as occlusion.
+  A lifted coin MOVES on screen — about two rows north — while the maze stays put, so it can end up
+  drawn over the TOP FACE of a block, where it reads as sitting ON the stone. Counted by sampling the
+  coins-off render under each coin’s drawn centre: wall top is 0.44 relative luminance on this
+  material and corridor floor is 0.06, a 7x gap, so one threshold (0.20) separates them cleanly.
+
+    panel                                coins drawn OVER A WALL TOP   of 509
+    1 — FLAT, AS IT SHIPS                          177  (34.8%)   
+    2 — FLAT + RING / CORE                         177  (34.8%)   
+    3 — FLOATING BALL, no anchor                   153  (30.1%)   
+    4 — FLOATING BALL + GROUND SHADOW              153  (30.1%)   
+    5 — FLOATING BALL + SHADOW, 0.60 tile          173  (34.0%)   
+    4c — BALL + SHADOW at the ball’s OWN lift         163  (32.0%)
+  In panels 1 and 2 those are the x-rayed coins — drawn DIM, with a ring, so they announce themselves
+  as "behind that block". In the ball panels they are drawn at FULL strength with no such tell.
+
+  3 — THE GROUND SHADOW: DOES IT REACH THE SCREEN?  Panels 3 and 4 differ by the shadow and by nothing
+  else, so the differential between them IS the shadow’s ink. Panel 5 is differenced against a control
+  rendered at the same lift with the shadow off.
+
+  And a shadow nobody can see is not an anchor, so its CONTRAST is reported too: the shadowed ground
+  against the same ground unshadowed, WCAG, over the shadow’s own pixels only.
+
+    panel                                coins with ANY shadow ink      shadow contrast, mean / darkest decile
+                                        of 190 STONE   of 319 FLOOR       on stone          on floor
+    4 — FLOATING BALL + GROUND SHADOW        43 / 190      319 / 319    1.03 / 1.05       1.19 / 1.52
+    5 — FLOATING BALL + SHADOW, 0.60 tile     43 / 190      318 / 319    1.03 / 1.05       1.20 / 1.51
+  The repo’s structural floor is 3:1.
+
+  AND THIS IS NOT A BAD CHOICE OF ALPHA — IT IS A CEILING. A contact shadow can only ever DARKEN the
+  ground it is painted on, and this corridor floor is already nearly black. The most contrast any
+  shadow can reach on it, at alpha 1.0 in pure black, is (0.064 + 0.05) / 0.05 = 2.28:1 —
+  under the 3:1 floor before a single pixel is drawn. On the WALL TOP a shadow would reach 9.8:1,
+  which is plenty — and the wall top is exactly where a shadow must NOT be drawn, because that is
+  the block in FRONT of the coin, not the ground under it. The anchor has nowhere to live.
+
+  4 — THE CAST.  A sprite stands 1.75 tiles; the ball now floats at 1.02. The player and all five
+  hunters were placed on COIN TILES — the same six tiles in every panel — and rendered. This one is a
+  LOOK, not a number: see COIN-CAST.png. The six tiles are (12,44) (6,40) (18,40) (10,33) (16,30) (10,26)
+
+  THE SHADING SWEEP.  One constant moved, everything else identical: how far out the gradient’s
+  terminator stop sits, as a multiple of the ball’s own radius. Above ~1.2 the dark side falls
+  OUTSIDE the silhouette and the ball’s real darkest tone is a mid-gold; at 1.00 the terminator
+  reaches the rim. The shipped choice here is 1.10.
+
+    gradient outer radius     coin vs stone (edge)   coin vs floor (edge)   mean on stone   mean on floor
+      1.45 of rx                 2.02:1                 5.54:1            1.11            2.71
+      1.25 of rx                 2.53:1                 5.36:1            1.17            2.30
+      1.10 of rx   <- used      3.23:1                 5.18:1            1.36            1.96
+      1.00 of rx                 3.72:1                 5.02:1            1.45            1.72
+      0.92 of rx                 4.19:1                 4.81:1            1.60            1.57
+
+  CONSTANTS THE BALL IS DRAWN WITH (one place, so they can be argued with)
+    light direction        (-0.36, -0.4) of rx — north-west, the direction drawWallRow lights its rims from
+    gradient stops         0.00 PAL.orbHi #ffdc91 -> 0.30 PAL.orb #f0b542 -> 0.66 PAL.orbLo #8a6320 -> 1.00 terminator #3d2906
+    gradient outer radius  1.10 of rx  (swept — see above)
+    specular               #fff6dd at alpha 0.88, radius 0.26 of rx
+    shadow                 1.3x the coin radius, alpha 0.55, offset (0.18, 0.1) of rx
+    ball radius on screen  14.8 device px across at the near end, 11.5 at the far end
+    the flat coin, same    14.8 x 8.9 near, 11.5 x 6.1 far
+
+  IMAGES
+    output/coin/COIN-P1-flat-as-ships.png
+    output/coin/COIN-P2-flat-ringcore.png
+    output/coin/COIN-P3-ball-noshadow.png
+    output/coin/COIN-P4-ball-shadow.png
+    output/coin/COIN-P5-ball-shadow-060.png
+    output/coin/COIN-P4c-ball-shadow-corrected.png
+    output/coin/COIN-P0-ball-resting.png
+    output/coin/COIN-COMPARE.png
+    output/coin/COIN-DETAIL-2x.png
+    output/coin/COIN-AMBIGUITY.png
+    output/coin/COIN-CAST.png
+
+  COST NOTE, stated because it is real: a radial gradient cannot be batched. The shipped coin layer is
+  3 draw calls per row whatever it holds; the ball is one gradient + one fill + one specular PER COIN,
+  509 of them a frame. A shipping implementation would have to bake the ball to an offscreen sprite per
+  depth band and blit it. That is not a reason to reject the look, but it is not free either.
+
+  ADDED AFTERWARDS by `node output/coin/crop-cast.mjs 5231` (run it AFTER make-coin.mjs, which
+  rewrites this file): output/coin/COIN-CAST-2x.png — the three sprite positions cropped out of
+  COIN-CAST.png at 2x, each paired with the same region without a sprite. The whole-board cast sheet
+  cannot answer "does the ball clutter the cast"; this can.

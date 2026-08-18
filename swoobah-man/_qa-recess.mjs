@@ -141,7 +141,22 @@ const LIPCTL_GAME = execFileSync('git', ['show', `${LIPCTL_REF}:swoobah-man/js/g
  * above, pointed at a build that does not exist yet instead of one that did.
  * If either substitution ever stops matching, this throws rather than quietly
  * serving the shipped projection and reporting a control that cannot move. */
-const KYCTL = { KX: 1.7224, KY: 3.4584 };
+/* ── THE CONTROL SUBSTITUTES THE BOARD WE DO NOT SHIP, AND THAT FLIPPED ──────
+ * This was `{ KX: 1.7224, KY: 3.4584 }` — written when the shipped board was
+ * POV_KY 1, so bending it to 3.4584 produced something the ruler had to be
+ * wrong about. Those constants ARE the shipped board now, so the substitution
+ * became a no-op serving the current file as its own reference — vacuously
+ * green, measuring nothing. It is the identical trap HANDOFF records for
+ * _qa-lavatex's off-switch, and it caught this file within hours of the camera
+ * landing.
+ *
+ * So the arms swap. The DISAGREEMENT is now measured on the SHIPPED (pitched)
+ * board, where the old horizontal-only ruler really is wrong; the AGREEMENT —
+ * the clause proving the ruler change moved no bound — is measured on this
+ * substituted POV_KY 1 build, which is the board where the two rulers must
+ * coincide. POV_KX is deliberately NOT substituted: it plays no part in a
+ * vertical normalisation, and bending it would confound the control. */
+const KYCTL = { KY: 1.000 };
 const SHIP_GAME = await readFile(join(ROOT, 'js', 'game.js'), 'utf8');
 const KYCTL_GAME = (() => {
   const rx = (nm, v) => {
@@ -150,7 +165,7 @@ const KYCTL_GAME = (() => {
     src = src.replace(re, `$1${v};`);
   };
   let src = SHIP_GAME;
-  rx('POV_KX', KYCTL.KX); rx('POV_KY', KYCTL.KY);
+  rx('POV_KY', KYCTL.KY);
   return src;
 })();
 
@@ -650,9 +665,15 @@ ctl(xOK < 2,
  * can move this arm, in exactly the way `flat` could never move the contact
  * ratio. It takes a board where the ruler HAS to change: the same source with
  * POV_KX/POV_KY bent to 1.7224 / 3.4584, ONE set of pixels, measured twice. */
-const kNew = lipProfile(un(KROI), geo(KROI));
-const kOld = lipProfile(un(KROI), null);          // the OLD ruler, on purpose
-const shipOld = lipProfile(un(R.roiTreat), null); // and on the SHIPPED board, where it must not matter
+/* the DISAGREEMENT arm, on the SHIPPED pitched board — where the old
+ * horizontal-only ruler genuinely is in the wrong units */
+const kNew = LP;                                  // shipped ROI, honest ruler
+const kOld = lipProfile(un(R.roiTreat), null);    // shipped ROI, OLD ruler, on purpose
+/* the AGREEMENT arm, on the substituted POV_KY 1 build — the board where a
+ * vertical and a horizontal px-per-cell are the same number, so the two rulers
+ * must coincide and the ruler change is proved to have moved no bound */
+const flatNew = lipProfile(un(KROI), geo(KROI));
+const flatOld = lipProfile(un(KROI), null);
 const maxRel = (A, B, d) => {
   let m = 0;
   for (let t = -LIP_T; t <= LIP_T; t++) {
@@ -665,15 +686,16 @@ const maxRel = (A, B, d) => {
 };
 const kVert = Math.max(maxRel(kOld, kNew, 'FAR'), maxRel(kOld, kNew, 'NEAR'));
 const kHorz = Math.max(maxRel(kOld, kNew, 'LEFT'), maxRel(kOld, kNew, 'RIGHT'));
-const shipSame = Math.max.apply(null, DIRS.map((d) => maxRel(shipOld, LP, d)));
+const shipSame = Math.max.apply(null, DIRS.map((d) => maxRel(flatOld, flatNew, d)));
 ctl(kNew.ruled && kVert > 0.02 && kHorz < 1e-12 && shipSame < 1e-6,
-  `the SAME pixels off a POV_KY = ${KYCTL.KY} board, measured with the OLD horizontal-only ruler and with the new one`,
-  `bent board, FAR peak at t=0: OLD ruler ${kOld.at('FAR', 0).toFixed(2)} -> RED (wrong units) against NEW ruler ` +
+  `the SAME pixels off the SHIPPED pitched board, measured with the OLD horizontal-only ruler and with the new one ` +
+  `(the agreement arm uses a substituted POV_KY = ${KYCTL.KY} build)`,
+  `pitched board, FAR peak at t=0: OLD ruler ${kOld.at('FAR', 0).toFixed(2)} -> RED (wrong units) against NEW ruler ` +
   `${kNew.at('FAR', 0).toFixed(2)} -> GREEN · NEAR minimum OLD ${kOld.nearMin().toFixed(2)} against NEW ${kNew.nearMin().toFixed(2)} · ` +
   `worst disagreement across the FAR/NEAR profiles ${(100 * kVert).toFixed(2)}% (must exceed 2%: the vertical px-per-cell runs ` +
   `${kNew.out.FAR.scMin.toFixed(4)}-${kNew.out.FAR.scMax.toFixed(4)} of the anchor across this ROI, so a board-wide constant ` +
   `cannot be right at both ends) · LEFT/RIGHT disagree by ${kHorz.toExponential(1)} — the two arms that keep the horizontal ` +
-  `ruler are BIT-IDENTICAL, so the correction did not leak into arms it does not own · and on the SHIPPED POV_KY = 1 board the ` +
+  `ruler are BIT-IDENTICAL, so the correction did not leak into arms it does not own · and on a POV_KY = 1 board the ` +
   `two rulers agree to ${shipSame.toExponential(1)}, which is why not one bound in this file moved: the ruler changed, the bar did not`);
 
 console.log(`\n  ROUTE-vs-LAVA (the plan's own gate, unretargeted)`);
