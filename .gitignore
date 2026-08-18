@@ -35,3 +35,6 @@ qa-boss/staged-s30/
 # else — and `getFighter` THROWS on an unknown id by contract, so the pull would break the game
 # rather than degrade it. Proven with `git check-ignore -v` before the fix.
 /characters/
+
+# Hand-off builds staged for someone else (phase 310). Generated, often >150MB, never tracked.
+/output/
