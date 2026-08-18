@@ -1,0 +1,89 @@
+PREREG — JOB 1, THE STONE REBUILD
+Written 2026-08-18 BEFORE the reference's stone-size distribution had been reported.
+The reference's own numbers are substituted into the formulas below when they arrive;
+they are NOT chosen after seeing them, and no bar here may be softened afterwards.
+
+House law (4): write the bar first, as a formula, with the reference's number
+substituted later. House law (2): a check's verdict does not count until the check
+has been shown to see its subject; a control that must fail is the cheapest proof.
+
+--------------------------------------------------------------------------------
+WHAT TIM ASKED FOR, in his words
+--------------------------------------------------------------------------------
+"Our stones pass the shading ratio but are too SMALL to carry it — gravel where the
+reference has boulders. Re-author the stone field to it: fewer, larger cobbles,
+irregular sizes, occasional near-tile slabs. Each stone gets three readable tones —
+lit top (light from nearest lava, 'up' in deep stone), shadowed flank, and a CONTACT
+SHADOW at its base where it meets neighbours. The base shadow is the strongest
+volume cue and we have none."
+
+--------------------------------------------------------------------------------
+THE BARS — formulas now, reference numbers substituted on arrival
+--------------------------------------------------------------------------------
+Let REF_* be the reference's measured values and OURS_* ours, both measured by the
+SAME segmentation through the SAME code path, both expressed in CELLS.
+
+  B1  SIZE            OURS_p50_diam  within 15% of REF_p50_diam
+                      OURS_p90_diam  within 15% of REF_p90_diam
+      Two percentiles, not one: matching p90 alone can be done by adding a handful
+      of giants to unchanged gravel, which is not what "boulders" means.
+
+  B2  DENSITY         OURS_stones_per_tile within 20% of REF_stones_per_tile
+      Fewer stones is half the ask and is not implied by B1 — a field can hit the
+      size percentiles and still be over-populated if the stones overlap.
+
+  B3  SLAB MIX        OURS_top_decile_area_share within 20% (relative) of REF's
+      This is the "occasional near-tile slabs" test. It is a SHARE, so it cannot be
+      satisfied by scaling everything up uniformly — which B1 alone could be.
+
+  B4  IRREGULARITY    OURS median outline irregularity >= 0.80 x REF's
+      One-sided on purpose: more irregular than the reference is not a defect,
+      rounder is. A Voronoi field's natural failure is convex blobs.
+
+  B5  THREE TONES     On a sample of our stones, all three must be present and
+                      ORDERED, per stone:
+                        lit_top > flank > contact
+                      with lit_top / flank within 20% of REF's ratio and
+                      flank / contact within 20% of REF's ratio.
+      ORDERED is the load-bearing word. Amplitude alone can be met by a bevel with
+      no contact shadow at all, which is exactly the state being fixed.
+
+  B6  CONTACT EXISTS  The contact term must be shown to be DOING something:
+                      with it switched off, B5's ordering must break.
+      This is the must-fail control for the new tone, not a number.
+
+--------------------------------------------------------------------------------
+THE MUST-FAIL CONTROL FOR THE WHOLE JOB
+--------------------------------------------------------------------------------
+  C1  THE CURRENT GRAVEL BOARD MUST READ RED on B1/B2/B3.
+      It is the board Tim rejected on a close-up, so a size gate that passes it is
+      not measuring size. The pre-change constants are recorded here so the control
+      can always be rebuilt:
+
+        COB_S 0.286 · COB_JIT 0.40 · COB_MERGE 0.20 · COB_BIG 3.40
+        COB_GROUT 0.062 · COB_GROUT_D 0.60 · COB_VAR 0.30 · COB_BEV 0.30
+        COB_GRAIN 0.10
+
+      The control is served as a string substitution over js/game.js, never a write,
+      the pattern _qa-recess and _qa-followcam already use.
+
+--------------------------------------------------------------------------------
+WHAT THIS JOB MAY NOT DO
+--------------------------------------------------------------------------------
+- May not change the board layout, the dot positions, the ladder, or ANY of
+  js/round.js, js/math.js, js/tables.js, js/entities.js.
+- May not move POV_KX, POV_KY, POV_SQUASH, CAM_Z, or any camera constant.
+- May not move a threshold in any existing gate. If the rebuild tips ROUTE-vs-LAVA
+  or the colour law, THE STONE FIELD IS CLAMPED, NOT THE CHECK.
+- May not soften a bar in this file after reading a result.
+
+--------------------------------------------------------------------------------
+GATES THIS JOB MUST CLEAR BEFORE IT IS DONE
+--------------------------------------------------------------------------------
+  _qa-recess       ALL GREEN, 7 of 7 controls RED (now 8 with the size instrument)
+  ROUTE-vs-LAVA    reported, and the delta attributed — a stone rebuild changes the
+                   causeway's texture, so this is the check most at risk
+  colour law       no cyan, no purple, no banned literal
+  cast separation  the five hunters still separable on luminance
+  validate.mjs     61 PASS / 4 FAIL, its known state — no new failure
+  _qa-pacaudit     ALL GREEN

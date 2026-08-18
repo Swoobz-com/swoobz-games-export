@@ -2533,6 +2533,18 @@
   var COB_BIG     = 3.40;       // cells per lobe of the slab-size field
   var COB_GROUT   = 0.062;      // grout half-width, cells
   var COB_GROUT_D = 0.60;       // and how far down the grout goes
+  /* ── THE THIRD TONE, AND THE LIGHT THAT MAKES THE FIRST TWO MEAN SOMETHING ──
+   * COB_CONTACT is the directional part of the grout: the seam at a stone's base
+   * is darker on its shaded flank and lighter on its lit one, which is the base
+   * shadow the field had none of. At 0 the grout is symmetric again and the
+   * board reverts to a mosaic — that is the must-fail control for tone 3.
+   * COB_LIT_D0/D1 are where the light stops being the nearest pool and becomes
+   * plain 'up', in CELLS of distance into the stone.
+   * AMPLITUDES ARE PENDING THE REFERENCE MEASUREMENT (output/stones/) and are
+   * set here at the structure's plausible values, not at measured ones. */
+  var COB_CONTACT = 0.22;       // directional depth of the base shadow
+  var COB_LIT_D0  = 0.10;       // cells: lava-lit until here
+  var COB_LIT_D1  = 0.55;       // ... and plain 'up' beyond here
   var COB_VAR     = 0.30;       // per-cobble value jitter
   var COB_BEV     = 0.30;       // per-cobble shading along LIGHT_L — GAP 1
   var COB_GRAIN   = 0.10;       // fine grain inside a cobble
@@ -3675,12 +3687,44 @@
           var Y = 1;
           if (k1 >= 0) {
             Y += C.gv[k1];
-            /* GAP 1 — the per-stone bevel, along the ONE frozen light axis */
+            /* ── THE LIGHT COMES FROM THE NEAREST LAVA, AND 'UP' IN DEEP STONE ──
+             * GAP 1 was a bevel along ONE frozen axis, which is right for a board
+             * lit from off-stage and wrong for a slab with molten holes cut into
+             * it: a cobble beside a pool is lit BY the pool, from whichever side
+             * the pool is on. The field increases into lava (`t = D - inset`), so
+             * its gradient — hoisted above the branch — points AT the nearest
+             * lava, and that is the light vector near a pool. Far from any pool
+             * there is nothing to be lit by and it falls back to LIGHT_L, which
+             * is [0.298, -0.955]: up the screen. One blend, by distance. */
+            var glm = gm > 1e-9 ? 1 / gm : 0;
+            var wl = 1 - smooth01((-t - COB_LIT_D0) / COB_LIT_D1);
+            var Lxs = (gxg * glm) * wl + Lx * (1 - wl);
+            var Lys = (gyg * glm) * wl + Ly * (1 - wl);
+            var lnm = Math.sqrt(Lxs * Lxs + Lys * Lys);
+            if (lnm > 1e-9) { Lxs /= lnm; Lys /= lnm; } else { Lxs = Lx; Lys = Ly; }
+            /* TONE 1 and TONE 2 — the lit top and the shadowed flank */
             var bx = u - C.gx[k1], by = v - C.gy[k1];
-            Y += COB_BEV * (bx * Lx + by * Ly) / C.gr[k1];
+            Y += COB_BEV * (bx * Lxs + by * Lys) / C.gr[k1];
             if (k2 >= 0 && C.root[k2] !== C.root[k1]) {
               var gsep = Math.sqrt(f2) - Math.sqrt(f1);
-              Y *= 1 - COB_GROUT_D * (1 - smooth01(gsep / COB_GROUT));
+              var gw = 1 - smooth01(gsep / COB_GROUT);
+              /* ── TONE 3 — THE CONTACT SHADOW, AND IT IS THE ONE WE HAD NONE OF
+               * The grout was SYMMETRIC: every crack darkened by the same amount
+               * whichever side of the stone it lay on. A real stone occludes the
+               * crack at its own base — the seam on the shaded flank sits in the
+               * stone's shadow and the seam on the lit side catches light — and
+               * that base shadow is the strongest volume cue a cobble has. A
+               * uniform crack draws a MOSAIC; a directional one draws STONES.
+               *
+               * `side` is +1 where the seam is on the lit side of this stone's
+               * centroid and -1 where it is on the shaded side, so the depth runs
+               * GROUT_D -/+ COB_CONTACT. Clamped, because a crack may not go
+               * negative (a glowing seam) or eat the whole value. */
+              var bn = Math.sqrt(bx * bx + by * by);
+              var side = bn > 1e-9 ? (bx * Lxs + by * Lys) / bn : 0;
+              var gd = COB_GROUT_D - COB_CONTACT * side;
+              if (gd < 0) gd = 0; else if (gd > 0.95) gd = 0.95;
+              Y *= 1 - gd * gw;
             }
           }
           Y *= 1 + COB_GRAIN * (heatNoise(u * 27.3 + 4.1, v * 27.3 + 9.7) - 0.5) * 2;
