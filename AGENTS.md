@@ -27,7 +27,7 @@ Three modes: **VERSUS CPU** (quick duel, flat 1.92x at 96% RTP), **CONQUEST** (t
 | Size | ~8.7k lines across the four files that matter (see the Map). 12 fighters, 10 arenas, 10 campaign nodes. |
 | Money | A **practice bank**, not real funds. $1000, restorable in one click. Nothing here touches a payment rail. |
 | Repo | Its own git repo. Remote `export` → `Swoobz-com/swoobz-games-export`, branch **`standoff`**. |
-| State | Phase 300. `tsc` 0 · 276 tests / 17 files · build clean · 2M-match math sim passing. |
+| State | Phase 311. `tsc` 0 · 281 tests / 17 files · build clean · 60/60 render gate · 2M-match math sim passing. |
 
 ## 2. Running it
 
@@ -48,17 +48,22 @@ They touch campaign progress only, never money.
 
 ```bash
 npx tsc --noEmit                                                 # must be 0
-npx vitest run --pool=forks --poolOptions.forks.singleFork=true  # 276 tests / 17 files as of phase 300
+npx vitest run --pool=forks --poolOptions.forks.singleFork=true  # 281 tests / 17 files as of phase 311
 npm run build                                                    # tsc --noEmit && vite build
 npx vite-node scripts/campaign-rtp-sim.mjs                       # 2M matches/node, proves the economy
 
 # The UI gates need a dev server already running, and drive real Chrome against it:
-node scripts/qa-phase294.mjs                    # 48 render assertions   (QA_PORT, default 5342)
+node scripts/qa-phase294.mjs                    # 60 render assertions   (QA_PORT, default 5342)
 node scripts/qa-phase294-receipt.mjs --port N   # plays real matches to reach the receipt states
 
 # THE ROSTER SHOWCASE — a standalone page of all 12 fighters, for showing people the game:
 npx vite-node scripts/build-character-showcase.mjs          # -> characters/index.html (86MB, gitignored)
 npx vite-node scripts/build-character-showcase.mjs --full   # every take, not one per state (~162MB)
+
+# THE MARKETING DEMO — a static build for a host that runs no Node (phase 309):
+node marketing-demo/build-demo.mjs               # -> marketing-demo/out/ (179MB, gitignored, deploy this)
+node marketing-demo/preview.mjs [folder]         # serve it the way a static host will — NO relay, on purpose
+node scripts/qa-mobile-payload.mjs --port N      # what a PHONE actually downloads, cold cache
 ```
 
 The showcase is **generated from the shipped manifests** (`src/characters/index.ts`, `rosterGating.ts`,
@@ -66,6 +71,27 @@ The showcase is **generated from the shipped manifests** (`src/characters/index.
 whole update. It is self-contained (open the html directly, no server), responsive down to a 2-column
 phone layout, and loads no video until a state is tapped. Never hand-edit `characters/` — it is
 gitignored output, same rule as every other generated-pixel folder here.
+
+**The demo hides VS FRIEND via `VITE_STANDOFF_NO_RELAY=1`, and that is not optional.** The relay is a
+websocket riding the Node process that serves the game; a static host runs none, so `wss://<host>/fr-ws`
+is never answered and CREATE ROOM could only spin and fail. It is a DISPLAY gate — the relay, the
+transport and their 21 tests are untouched, so **moving to a Node host is a rebuild WITHOUT the flag,
+not a revert.** The flag is unset on every normal build; `npm run build` still ships the mode.
+
+**258MB is what is ON DISK, not what a player downloads.** Measured cold-cache on an emulated Pixel 7
+against the production server: **1.49 MB** to a playable title, **~29 MB** through a first match (the
+character clips are the entire cost, and they arrive per FIGHTER — a heavy pairing is worse). Answer
+any "how big is it" question with `qa-mobile-payload.mjs`, never with `du`.
+
+⚠ **THE GAME and THE SHOWCASE behave OPPOSITELY on a double-click, and conflating them wastes an
+afternoon.** `characters/index.html` (the showcase) is a standalone page that DOES open straight off
+disk — that is the point of it. **`dist/index.html` (the game) does NOT: it renders a BLANK PAGE.**
+Two independent causes, either fatal alone: vite sets no `base`, so paths are root-absolute and
+resolve to the DRIVE ROOT under `file://` (the errors read `file:///C:/assets/...`); and the entry is
+`<script type="module" crossorigin>`, which a browser refuses to load from a `file://` origin
+regardless of path — so fixing the paths alone would not help. Measured in real Chrome: `#root` has 0
+children and the console carries 2× `blocked by CORS policy`. Serve the game, never double-click it.
+Making double-click work needs `base: './'` PLUS a classic non-module bundle; it has not been done.
 
 ⚠ **Use those vitest flags whenever a dev server or Chrome is running.** The shared worker pool
 otherwise dies with `Worker exited unexpectedly` and reports something like `1 passed (2)` — one file
@@ -159,7 +185,7 @@ Three invariants a CTO should know are enforced, not hoped for:
 Stated plainly, because this repo's worst incidents all began with a confident unverified claim.
 
 **Proven by execution:** the economy (2M matches/node); the 96% ceiling (exact integer test + positive
-control); 286 unit tests over engine, provider, persistence, roster and the relay; 46 real-Chrome render
+control); 281 unit tests over engine, provider, persistence, roster and the relay; 60 real-Chrome render
 assertions; the production server booted and probed (200/404/403/206/416 + two real websocket clients
 completing create → join → pair → pick).
 
@@ -180,7 +206,7 @@ completing create → join → pair → pick).
 
 ```bash
 npx tsc --noEmit                                              # must be 0
-npx vitest run --pool=forks --poolOptions.forks.singleFork=true  # 276 tests / 17 files as of phase 300
+npx vitest run --pool=forks --poolOptions.forks.singleFork=true  # 281 tests / 17 files as of phase 311
 npm run build                                                 # tsc --noEmit && vite build
 npm start                                                     # serve dist + the VS FRIEND relay (PORT, default 5340)
 ```
@@ -340,9 +366,21 @@ dispatches on an inert node, so a `.click()`-based probe measures nothing AND si
 
 ## Generated-asset discipline
 
-**Never commit generated pixels.** `qa-boss/raw/`, `qa-boss/staged-s30/`, `qa-boss/frames/` and
-`qa-boss/decisions/` are gitignored and regenerable. Findings go in the markdown; the pixels stay local.
-Shipped clips under `public/assets/` ARE tracked.
+**Never commit generated pixels.** `qa-boss/raw/`, `qa-boss/staged-s30/`, `qa-boss/frames/`,
+`/characters/` and `/output/` are gitignored and regenerable. Findings go in the markdown; the pixels
+stay local. Shipped clips under `public/assets/` ARE tracked.
+
+**⚠ ANCHOR EVERY IGNORE PATTERN WITH A LEADING SLASH.** A trailing-slash pattern without one matches
+a directory of that name **at any depth**. `characters/` was written in phase 302 for the showcase
+output at the repo root; it also swallowed **`src/characters/`**, the home of all 12 fighter
+manifests. Nobody noticed for four phases because gitignore does not apply to already-TRACKED files —
+so it only bites a NEW file, and the new file it bites is step 3 of "Adding a character":
+`git add src/characters/<new-id>.ts` staged **nothing, silently**. A 13th fighter would have run
+perfectly for its author and been missing for everyone who pulled, and `getFighter` THROWS on an
+unknown id, so the pull breaks the game rather than degrading it. Fixed in phase 306 to
+`/characters/`. **When you add a character, confirm the manifest actually staged.** And when you fix
+an ignore rule, keep a positive control that the thing it was written for is STILL ignored — a fix
+that merely deletes the rule also "passes".
 
 **Re-generating an artifact relocates its defect.** Measured 7 of 7: every re-roll fixed its named defect
 and broke a *different* constraint the previous version satisfied (fixed a 222px overrun → went frontal;
@@ -358,7 +396,7 @@ view. Assert real box INTERSECTION, and look at the screenshot.
 
 ## Gates that cannot fail
 
-`scripts/qa-phase294.mjs` (48 render assertions) and `scripts/qa-phase294-receipt.mjs` (plays real
+`scripts/qa-phase294.mjs` (60 render assertions) and `scripts/qa-phase294-receipt.mjs` (plays real
 matches) are the ONLY mechanical guard on `FightExperience.tsx`: there is no jsdom and vitest only
 matches `src/**/*.test.ts`, so **JSX has zero unit coverage and a green `vitest` proves nothing about
 it.** Four holes were found in those drivers by mutation-testing them in a throwaway `git worktree`,
@@ -376,6 +414,24 @@ and every one is a pattern worth re-checking in any gate you write here:
    shared via an `::1` vs `127.0.0.1` split produced a confident 13/30 against a pre-phase-294 build.
    The suite now aborts (exit 2) if the served source lacks the markers it is testing.
 
+Three more from phase 305-309, all of them mistakes I made and something else caught:
+
+5. **Removing a divergence DELETES the test whose only witness it was.** `rosterGating.test.ts` had
+   "reads fighterId, not enemy.id, wherever the two disagree" — a real guard, whose entire evidence
+   was node 2 diverging. Making the two agree (phase 305) would have left it passing while asserting
+   nothing. The fix was to INVERT it: divergence is now FORBIDDEN on every node, so the property is
+   guarded by a rule rather than by one node's accident. **When you remove a condition, grep for the
+   test that depended on it existing.**
+6. **Assert UNREACHABILITY, not elimination.** The demo build first asserted the relay path `/fr-ws`
+   was absent from the bundle and failed — correctly, because `fightProvider.ts` imports
+   `WsTransport` at module scope, so ~1kB of dead transport survives no matter what. The property
+   that matters is that nothing can REACH it. Assert the entry points (the panel's copy), with a
+   positive control against the source so a renamed string fails loudly instead of matching nothing.
+7. **Judge a value on the RAW input, before any clamp.** `parseRange` compared start/end after
+   clamping the end to `size-1`, which makes a well-formed-but-unsatisfiable `bytes=999-1200` (a 416)
+   indistinguishable from a malformed backwards `bytes=5-3` (a 200). Same class as the facing rule:
+   measure the thing itself, not a normalised shadow of it.
+
 **Verify with the user's input device, not with the DOM API.** `element.click()` dispatches on an
 `inert` node, so an inert check written that way measures nothing — and worse, it commits a real pick
 and silently advances the match under the rest of the run.
@@ -389,6 +445,22 @@ unusable band — a shipped, accepted clip that fails a band convicts the BAND, 
 Start your OWN server on your OWN port with `--strictPort` (`vite.config.ts` pins 5340). Before killing
 anything, verify via the PID's **command line** that it belongs to this project — other projects and
 other agents run servers on neighbouring ports. Kill your own PID when you finish.
+
+**A "killed" background task does NOT mean a dead process.** Three times across sessions 33-34 the
+task wrapper was reported killed and the vite process kept listening, untracked by any harness —
+that is what leaves a mystery server on 5340 for the next session to find. After killing, re-check
+`netstat` rather than trusting the notification.
+
+**A command line may be RELATIVE, so a name-based guard gives a false negative.** `node server.mjs`
+launched from this directory shows as `"node.exe" server.mjs` and contains neither the project name
+nor a path — a `-like '*streetfighter*'` filter says "not mine" and skips it. Identify an ambiguous
+server POSITIVELY instead: fetch a URL only this project serves (e.g. `/assets/enemies/
+oni-tetsubo-pfp.webp`, 35242 bytes) and match the response.
+
+**Two servers at once need two ORIGINS, not two ports on one origin — and that is a feature.**
+Campaign progress lives in `localStorage`, which is per-origin, so a second server on a different
+port is a clean sandbox: you can use the `?dev=1` CONQUER hooks freely without touching the run
+someone is playing on 5340. Use that instead of asking a player to give up their save.
 
 ## Adding a character
 

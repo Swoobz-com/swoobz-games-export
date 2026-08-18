@@ -1,6 +1,219 @@
 # HANDOFF — STANDOFF (RPS-as-MK-fighter), for a fresh Opus 5 session
 
-## ★★★★★★★★★★ SESSION 33 — START HERE (2026-08-07 → 08-09) ★★★★★★★★★★
+## ★★★★★★★★★★ SESSION 34 — START HERE (2026-08-18) ★★★★★★★★★★
+
+**Read `AGENTS.md` first — all of it.** Then this block. Sessions 33 and below are history and are
+still true except where this block says otherwise.
+
+Eight commits, phases **304-311**. HEAD is **`0fd6989`**. ⚠ **NOTHING IS PUSHED.** `export/standoff`
+is still at `545f80a` (phase 303) and local `main` is **8 commits ahead**; `main` has no upstream
+configured, so `git status` will not warn you. Push with `git push export main:standoff`. Tim was
+asked three times and has not answered — **ask again before you build on top of this.**
+
+| gate | result | how to run |
+|---|---|---|
+| typecheck | **0** | `npx tsc --noEmit` |
+| tests | **281 / 17 files** (was 276) | `npx vitest run --pool=forks --poolOptions.forks.singleFork=true` |
+| build | **exit 0** — JS 264.38 kB (gzip 78.52), CSS 58.51 kB (gzip 10.11) | `npm run build` |
+| campaign math | **2M matches/node PASS**, all ten on-model | `npx vite-node scripts/campaign-rtp-sim.mjs` |
+| render gate | **60/60** real Chrome (was 48/48) | `node scripts/qa-phase294.mjs` (needs a dev server; `QA_PORT`) |
+| receipt gate | 6/6 | `node scripts/qa-phase294-receipt.mjs --port N` |
+| mobile payload | **NEW** — boot 1.49 MB, match 28.88 MB, 0 non-2xx | `node scripts/qa-mobile-payload.mjs --port N` |
+
+⚠ **A dev server may STILL be listening on 5340 (PID 9952 at the time of writing).** Its background
+task was reported "killed" and the vite process survived anyway — the SECOND time that happened this
+session, and it is what left session 33's PID 46084 squatting on `[::1]:5340` for me to find. A
+"killed" task notification is not a dead process. Verify a PID's COMMAND LINE before killing it, and
+note the command line may be RELATIVE (`node.exe server.mjs`) and so may not contain the project
+name — identify it by fetching a URL only this project serves instead.
+
+### ▶ TIM'S RULINGS THIS SESSION
+
+1. **Node 2 is the DEMON everywhere** (phase 305). He was offered three shapes and picked this one.
+   Making the fox real (a full clip kit for `kitsune-tanto`) was costed and DECLINED FOR NOW — its
+   art is deliberately still on disk.
+2. **The demo hosts on Vercel** (phase 309). That answers the deploy question FOR MARKETING only —
+   it does not answer it for the product, because VS FRIEND still cannot run on a static host.
+
+### ▶ WHAT SHIPPED
+
+**304 — the Range parser.** Two of session 33's three server residuals. `bytes=5-3` is a MALFORMED
+spec (RFC 9110 §14.1.1) and was being answered 416, which is for a well-formed range the entity
+cannot meet; the range unit is also case-insensitive and `BYTES=` was being ignored. The third
+residual (the SPA fallback serving directories) was deliberately NOT changed — for a single-page app
+that is defensible behaviour, and changing it risks routes nobody has enumerated.
+
+**305 — node 2 stops showing a fox while an oni fights you.** Tim, playing: *"im in map 2 but
+character looks like a demon but top banner shows a fox."* Node 2 was the ONLY node whose
+`fighterId` (`oni-tetsubo`, the animated body) and `enemy.id` (`kitsune-tanto`, the map card,
+nameplate, node card AND HUD medallion) disagreed. Phase 283 created it deliberately and the comment
+said so. It was wrong from the player's seat.
+
+**306 — `.gitignore` was swallowing every new fighter manifest.** Found by the phase-305 commit
+failing. See below; this is the highest-blast-radius thing in this session.
+
+**307 — the HUD medallions.** Tim: *"make sure character that are playable fix perfect in those
+banners in the top."* Both slots now cover-fit the purpose-built 512² PFP plate. `def.portrait` is
+deprecated and OPTIONAL.
+
+**308 — mobile payload measurement.** A new permanent instrument, because 258MB was the wrong number
+to answer "is it too much MB" with.
+
+**309/310/311 — `marketing-demo/`.** A folder that builds a Vercel-hostable demo, staged for hand-off
+in `output/standoff-demo/`, plus the warning that double-clicking `index.html` is a blank page.
+
+### ⛔ THE ONE THAT WOULD HAVE BITTEN SOMEONE ELSE — phase 306
+
+`.gitignore:27` read **`characters/`** — a trailing-slash pattern with NO leading slash, which
+matches a directory of that name **at any depth**. Written in phase 302 for the 86MB showcase output
+at the repo root, it also matched **`src/characters/`**, the home of all 12 fighter manifests.
+
+The 12 existing manifests were fine because **gitignore does not apply to already-TRACKED files** —
+which is exactly why it went unnoticed for four phases. It only bites a NEW file, and the new file it
+bites is step 3 of "Adding a character" in AGENTS.md:
+
+```
+$ touch src/characters/kitsune-tanto.ts && git add src/characters/kitsune-tanto.ts
+  -> staged NOTHING, with no error
+```
+
+A 13th fighter would run perfectly for whoever built it and be **missing for everyone who pulled** —
+and since `getFighter` THROWS on an unknown id by contract, the pull BREAKS the game rather than
+degrading it. Fixed to `/characters/`, verified with a positive control that the 86MB showcase output
+is still ignored. **If you add a character, confirm `git add` actually staged the manifest.**
+
+### LEARNINGS — the ones that will save you a wrong claim
+
+1. **PLAYING FOUND IT AGAIN.** Node 2 shipped for ~28 phases behind green gates, an explicit comment
+   describing the divergence, and a test that asserted it. Tim found it in one session of play. That
+   is now three separate sessions where the defect that mattered came from playing, not from a gate.
+2. **Making two things agree can DELETE the test that proved they were read correctly.** A test named
+   "reads fighterId, not enemy.id, wherever the two disagree" existed BECAUSE node 2 diverged. Once
+   they agreed it would have passed while asserting nothing — `gate-vacuous-pass`, the class this
+   repo has found eight of. The fix was to INVERT it: divergence is now forbidden on every node. When
+   you remove a condition, go looking for the test whose only witness it was.
+3. **MY OWN FIX WAS NEARLY WRONG THREE TIMES, AND EACH TIME SOMETHING ELSE CAUGHT IT.**
+   - The Range fix compared start/end AFTER the end-clamp. `bytes=999-1200` on a 256-byte entity is
+     well-formed-but-unsatisfiable and looks identical to a backwards range once clamped, so that
+     draft turned a shipped 416 into a 200. **The existing test caught it, not my reasoning.**
+   - The demo build asserted the relay path `/fr-ws` was absent. It is not, and never will be:
+     `fightProvider.ts` imports `WsTransport` at module scope. I had asserted whole-module
+     ELIMINATION when the property that matters is UNREACHABILITY — the easy thing to grep for
+     instead of the thing that counts, which is this repo's own gate-hole lesson pointed at me.
+   - My new render-gate driver omitted the CONFIRM step the CPU flow has and the campaign flow does
+     not. It reported `mounted:false` instead of quietly passing, **because the liveness term was
+     there**. Write the liveness term.
+4. **Mutation-test in the LIVE tree with a blob-SHA proof, not a worktree.** `git hash-object <file>`
+   before and after is a complete proof the tree is untouched, and it is far cheaper than a worktree
+   (which needs node_modules to run vitest). Used seven times this session, every mutant killed.
+5. **A gate that measures the artifact must survive the artifact being replaced.** The medallion
+   comment claimed the circular mask "genuinely does need the per-character centre". Measured across
+   all 12, the circle was the surface the hand-tuned crop failed WORST on: eclipse-ofuda showed only
+   the top of a hat, ir37 the back of a helmet — neither with a face. A confident comment is not
+   evidence.
+6. **"On disk" is not "downloaded."** `dist` is 258MB; a phone downloads **1.49 MB** to a playable
+   title and ~30MB for a first match. Answering the MB question from the disk figure would have been
+   alarming and wrong. Measure transfer with CDP `encodedDataLength`, cold cache, on the PRODUCTION
+   server — gzip is exactly what makes the disk number misleading.
+7. **A "killed" background task does not mean a dead process.** Twice this session vite survived its
+   task being reported killed. And a process's command line may be RELATIVE, so a `-like '*project*'`
+   guard gives a FALSE NEGATIVE — identify a server by fetching a URL only it serves.
+8. **A build script that cannot fail is not a build script.** `build-demo.mjs` asserts its own three
+   claims and has a MUST_EXIST list, because "prune everything" would otherwise report a clean, tiny,
+   completely broken build.
+
+### ▶ WHAT TO DO NEXT — in this order
+
+1. **ASK TIM THE FIVE OPEN DECISIONS.** All five were put to him this session and none answered. In
+   the order they matter:
+   - **`?dev=1` still hands out the whole roster, and a PUBLIC LINK is now going out.** Two clicks
+     permanently unlock the progression phase 294 exists to make feel earned. Not a money leak (every
+     node is -EV) but it is now materially more exposed than when session 33 raised it.
+   - **Push the 8 commits?**
+   - **Delete the 66MB of dead clips from `public/`?** 25 unreferenced `fighter-1-*.webm` /
+     `fighter-2-*.webm` from the original two-fighter prototype. NOT deleted — destructive and
+     possibly provenance. The demo build already prunes them from its own copy, and a full mobile
+     playthrough of the pruned build returned **0 non-2xx**, which is the evidence they are dead.
+     The four `.png` in that set ARE referenced, but only by `scripts/key-fighters.mjs`.
+   - **Should double-clicking `index.html` work?** Today it is a blank page (two independent causes,
+     see below). Making it work needs `base: './'` PLUS a classic non-module bundle — a real change
+     to a format that currently works, so it was not done unasked.
+   - **The deploy target for the PRODUCT.** Vercel answers it for the demo only; VS FRIEND needs a
+     Node host and is hidden in the demo build.
+2. **The `fight.css` design-hook findings are UNRESOLVED, not dismissed.** A hook flags 66 items
+   (gradient text on the STANDOFF wordmark, `Space Grotesk`). `fight.css` was untouched all session
+   (last modified phase 300), so these are pre-existing art direction. They were NOT waived: the
+   tool's own rule is that a waiver needs Tim's explicit confirmation. Options put to him: leave,
+   waive, or a real art-direction pass. **Do not silence them on your own authority.**
+3. **Session 33's residuals that are still open:** the 800x600 / 4:3 node-card clipping,
+   `.fr-select-gate` at its 8px floor under ~1024px, and locked select tiles not being focusable so a
+   keyboard user never meets the CONQUEST signpost.
+4. **`qa-boss/qa-mobile/`'s 36 portrait screenshots are still pictures of the rotate prompt** —
+   inherited from session 33, unchanged.
+
+### THE MARKETING DEMO — how it works
+
+```
+node marketing-demo/build-demo.mjs                       -> marketing-demo/out/   (179MB, deploy this)
+node marketing-demo/preview.mjs [folder]                 -> serve it like a static host, NO relay
+node scripts/qa-mobile-payload.mjs --port N              -> re-measure the phone payload
+output/standoff-demo/{DEPLOY-THIS/, READ-ME-FIRST.md}    -> staged for Tim to zip. /output/ is gitignored.
+```
+
+**VS FRIEND is hidden in that build by `VITE_STANDOFF_NO_RELAY=1`.** A static host runs no Node
+process, so `wss://<host>/fr-ws` is never answered and CREATE ROOM could only spin and fail. It is a
+DISPLAY gate: the relay, the transport and their 21 tests are untouched, so **moving to a Node host
+is a rebuild WITHOUT the flag, not a revert.** The flag is unset on every normal build.
+
+**Double-clicking `index.html` renders a BLANK PAGE**, and both readmes now say so. Two independent
+causes, either fatal alone: vite sets no `base` so paths are root-absolute and resolve to the DRIVE
+ROOT under `file://` (the failures literally read `file:///C:/assets/...`), and the entry is
+`<script type="module" crossorigin>`, which a browser refuses to load from a `file://` origin
+regardless of path. Measured in real Chrome: `#root` has 0 children, 2× `blocked by CORS policy`.
+
+### WHAT I DID NOT DO — so you do not assume it
+
+- **Nothing was pushed.** `export/standoff` is 8 commits behind.
+- **Nothing was deployed.** No Vercel account was touched, and **whether 179MB fits Vercel's
+  per-deployment cap is UNVERIFIED** — it varies by plan and I had no account to test against. The
+  README tells marketing to escalate rather than improvise. Levers if it is rejected: re-encode the
+  clips (untested, unquantified — do not quote a number) or ship a reduced roster.
+- **No clip was generated and no character was added.** No credits were spent.
+- **`public/assets/` was not touched** — the 66MB prune happens only in the demo's copy.
+- **`src/ui/fight.css` was not touched** (verified: empty diff across all 8 commits).
+- **No engine MATH changed.** `fightCampaign.ts` changed only node 2's `enemy` field and comments;
+  the 2M sim re-measures 66.018 / 74.636 / 46.125 / 52.170 / 59.011 / 55.176 / 62.408 / 40.838 /
+  46.230 / 9.590 — unchanged, node 2 still x1.49.
+- **No headed human look at the new HUD.** The gate proves WHAT renders; it cannot tell you whether
+  two grey studio plates side by side please the eye. That is Tim's call and artotty's.
+- **The `-pfp` switch has no per-character art review.** The measurement said BETTER 8 / EQUAL 4 /
+  WORSE 0, and the four EQUALs are honest trades (oni and hollow-pale lose horn/antler TIPS to the
+  circular mask, gain a frontal face). Evidence montages were written to a session scratchpad that
+  will NOT survive; re-measure rather than trust the summary if it matters.
+- **No real phone, no real cellular, no iOS Safari.** The payload byte counts are exact; the load
+  TIMES are localhost and not representative.
+
+### DECISION REGISTER — carried forward
+
+- **Tim, 2026-08-18 (s34): node 2 is the DEMON everywhere.** The identity you are shown IS the body
+  you fight, now enforced on every node by `rosterGating.test.ts`. Making the fox a real fighter was
+  costed and declined for now; its art stays on disk as the head start if that changes.
+- **Tim, 2026-08-18 (s34): the marketing demo hosts on Vercel**, with VS FRIEND hidden. Demo only —
+  the product's deploy target is still open.
+- **Tim, 2026-08-09:** THE STAKE LOCK IS REMOVED. A stake change can never destroy a run.
+- **Tim, 2026-08-07 (s33):** the 51.2% mean return / 48.8% house edge is CONFIRMED against three
+  costed alternatives. Closed — do not re-open without a new ruling.
+- **Tim, 2026-08-07 (s33):** portrait gets a ROTATE PROMPT; landscape untouched.
+- **Tim, 2026-08-09 (s33):** the node card shows WIN CHANCE and PAYS only; RETURNS is out.
+- **Tim, 2026-08-09 (s33):** no "NODE 1..10" vocabulary in character selection.
+- **Tim, 2026-08-07:** FROZEN CATHEDRAL is out of the arena roster.
+- **Tim, 2026-08-06:** `gorvak` and `volta` can never be characters.
+- **Tim, 2026-08-06:** the three free-roster fighters stay selectable from a fresh profile.
+- **Open, never answered:** the five in "WHAT TO DO NEXT" item 1, plus whether real money is ever
+  attached. If it is, the minimum is a server-held balance + server-side settle re-derived from the
+  server's own node table, then dev-gate `resetBank` and add commit-reveal for PvP picks.
+
+## ★★★★★★★★★★ SESSION 33 (2026-08-07 → 08-09) ★★★★★★★★★★
 
 **Read `AGENTS.md` first — all of it.** It now opens with five orientation sections (what this is, how
 to run it, the architecture, the money model, what is actually proven) before the rules, so it is the
