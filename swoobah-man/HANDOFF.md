@@ -46,7 +46,7 @@ byte-identical from `39f3494` to HEAD, verified with `git hash-object`.
 **Two credits spent** (~849 left) on one seedream tile sheet. The rebuild itself used none —
 it is procedural Canvas2D.
 
-## 3. THE SIX LEARNINGS THAT MATTER MORE THAN THE CODE
+## 3. THE SEVEN LEARNINGS THAT MATTER MORE THAN THE CODE
 
 **① OPEN THE REFERENCE YOURSELF. DO NOT TRUST PROSE ABOUT IT — INCLUDING THIS FILE.**
 `characterpacman/map new.jpg` was described **three times in one session, twice by the
@@ -88,6 +88,39 @@ our board's **KY 1.0000**. **Before treating a second number as corroboration, c
 CAN differ from the first at all — if one is computed from the other, agreement is arithmetic,
 not evidence.** Same class of error as citing 30.68° as "elevation" when it is stated everywhere
 as degrees **from nadir** — a label swap nobody checked either.
+
+**⑦ A STATISTIC CAN BE CORRECT AND STILL NOT BE PORTABLE. `contact` IS NOT BUDGET-PORTABLE, AND A
+RETARGET THAT ASSUMED IT WAS WOULD HAVE BROKEN THE GATE.** `_qa-recess`'s LIP PROFILE read the
+lava-side contact out of band on the pitched board, and the obvious story was a sampling artefact —
+the pitch squeezing the contact dip below the instrument's resolution. Tim pre-authorised
+retargeting the gate to measure at supersampled resolution if that turned out to be true. **It was
+not, and the test that showed so is the one that failed its own control.** Supersampling to 2x the
+pixel budget moves the pitched board's contact by 0.127 — but it moves a **`POV_KY = 1` board, which
+has no vertical compression at all, by 0.125.** A supersample that shifts an uncompressed board as
+far as a compressed one is not measuring compression. The cause: `contact` is anchored on `at(d,1)`,
+the outermost pixel the classifier calls pool, which sits about **half a pixel _of the current
+budget_** inside the true edge — halve the pixel and every near-edge sample slides outward, on any
+board. Corroborated three ways in one run: LEFT/RIGHT are never vertically compressed and drop just
+as much; the `KY = 1` board drops the same; NEAR-min, taken deep in the stone, barely moves.
+
+**So the retarget is REFUSED, and refusing it is the load-bearing part:** measuring at supersampled
+resolution takes the `POV_KY = 1` control board from **3 of 4 IN band to 1 of 4 OUT** — it would
+fail a board the reference band was calibrated to accept, and the reference is a **photograph** that
+cannot be re-rendered at 100 px/tile to recalibrate against. If a camera-aware retarget is ever
+wanted, the honest form is **per-depth at a fixed budget**; those bins exist and are printed
+(`RECESS_SS=2`), unapplied and unproven.
+
+**What ended the debate was a depth split, not the supersample.** Within one frame at one budget the
+**highest**-resolution bin carried the **worst** contact — `0.956 @ 59.7 px/cell` against
+`0.758 @ 53.1`. If sub-pixel averaging set this ratio, that bin would be the best. It is the worst,
+at both budgets. **When a resolution story is on the table, order the data by resolution: a
+non-monotone result kills it outright and costs one run.**
+
+The verdict was that the art genuinely lacked the contact shadow — and that the deficit **predated
+the camera** (`POV_KY = 1` already read 3 of 4, with LEFT at 0.784 over the band's 0.78). Fixed in
+the art: the lava-side rim now takes the same anisotropic compensation as the stone bands (it was
+the ONE band in the raster that never did, which is why `lipComp(false)` moved contact by <0.005),
+and `LAVA_EDGE_LO` went 0.93 -> 0.76. **4 of 4 in band, no bar moved.**
 
 ## 4. WHAT TO DO NEXT — RANKED
 

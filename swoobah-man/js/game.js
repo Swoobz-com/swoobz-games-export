@@ -2633,7 +2633,7 @@
                      [0.44, 194,  60,  22], [0.66, 232, 100,  30],
                      [0.85, 255, 168,  58], [1.00, 255, 227,  63]];
   var LAVA_EDGE_L = 0.035;      // the lava's own darkened contact, cells
-  var LAVA_EDGE_LO= 0.93;       // ... and how far down it goes (0.67-0.78 of plateau)
+  var LAVA_EDGE_LO= 0.76;       // solved 18 Aug: 4 of 4 in the reference band
   /* THE RING SITS DEEPER THAN IT DID. At 0.150 cells it landed 7.5 px inside the
    * pool — inside the window the contact ratio takes its PLATEAU from — so it
    * inflated the denominator and read as a bright hoop rather than as the pool's
@@ -3411,6 +3411,20 @@
         var a00 = fd[y0 * fw + x0], a10 = fd[y0 * fw + x0 + 1];
         var a01 = fd[(y0 + 1) * fw + x0], a11 = fd[(y0 + 1) * fw + x0 + 1];
         var D = (a00 + (a10 - a00) * tx) * (1 - ty) + (a01 + (a11 - a01) * tx) * ty;
+        /* ── WHICH WAY IS THE LAVA — HOISTED, BECAUSE BOTH SIDES NEED IT ───────
+         * The field's gradient tells a band whether it is looking at a recess's
+         * FAR wall or hiding its NEAR one, and `uy` is the part of that which
+         * the camera's y-compression acts on. It used to be computed inside the
+         * STONE branch only, which is why the LAVA-side rim was the one band in
+         * this raster that never received the anisotropic correction — and that
+         * is exactly why VIEW.RECESS.lipComp(false) moved the contact ratios by
+         * under 0.005 while moving the stone-side ridge by half. One
+         * definition, above the branch, so the two sides cannot drift. */
+        var gxg = (fd[y0 * fw + x0 + 1] - fd[y0 * fw + x0]) + (fd[(y0 + 1) * fw + x0 + 1] - fd[(y0 + 1) * fw + x0]);
+        var gyg = (fd[(y0 + 1) * fw + x0] - fd[y0 * fw + x0]) + (fd[(y0 + 1) * fw + x0 + 1] - fd[y0 * fw + x0 + 1]);
+        var gm = Math.sqrt(gxg * gxg + gyg * gyg);
+        var uy = gm > 1e-9 ? gyg / gm : 0;
+        var lipW = 1 + (lipComp - 1) * uy * uy;
         /* how thick is the blocked mass here — a POOL or a CHANNEL? This is
          * read BEFORE the threshold now, because the threshold depends on it:
          * see THE CHANNEL. ck is 1 in a 1-cell wall and 0 in any pool.
@@ -3536,8 +3550,12 @@
            * that a crack has no wall to model; at 0.062 of a cell that was true
            * only because there was no room for one. A 0.34-cell channel is a
            * recess with two walls like any other, and this is its cooled edge. */
-          if (t < LAVA_EDGE_L) {
-            var eL = LAVA_EDGE_LO + (1 - LAVA_EDGE_LO) * (t / LAVA_EDGE_L);
+          /* WIDENED BY THE ROW'S OWN COMPRESSION, like every band on the stone
+           * side. See the hoisted `lipW` above: this rim is on the LAVA side of
+           * the same boundary and is squashed by the same amount. */
+          var eLw = LAVA_EDGE_L * lipW;
+          if (t < eLw) {
+            var eL = LAVA_EDGE_LO + (1 - LAVA_EDGE_LO) * (t / eLw);
             xv *= eL;
           }
           if (xv < 0) xv = 0; else if (xv > 1) xv = 1;
@@ -3669,16 +3687,12 @@
           if (Y < 0.02) Y = 0.02;
           R = STONE_LIN[0] * Y; G = STONE_LIN[1] * Y; B = STONE_LIN[2] * Y;
 
-          /* which way is the lava? the gradient of the field, so the lip knows
-           * whether it is looking at a recess's FAR wall or hiding its NEAR one */
-          var gxg = (fd[y0 * fw + x0 + 1] - fd[y0 * fw + x0]) + (fd[(y0 + 1) * fw + x0 + 1] - fd[(y0 + 1) * fw + x0]);
-          var gyg = (fd[(y0 + 1) * fw + x0] - fd[y0 * fw + x0]) + (fd[(y0 + 1) * fw + x0 + 1] - fd[y0 * fw + x0 + 1]);
-          var gm = Math.sqrt(gxg * gxg + gyg * gyg);
-          var uy = gm > 1e-9 ? gyg / gm : 0;
+          /* `uy` and `lipW` are HOISTED above the lava/stone branch now — the
+           * lava-side rim needs the same two numbers, and two copies of a
+           * gradient is this project's exact recurring defect shape. */
 
           /* the band widths, corrected for THIS row's vertical compression and
            * weighted by how much of this boundary lies in the squashed axis */
-          var lipW = 1 + (lipComp - 1) * uy * uy;
           var near = Math.exp(-s / (SPILL_L * lipW));
           var cb = s / (CONTACT_L * lipW);
           var tb = (s - TROUGH_D * lipW) / (TROUGH_L * lipW);
