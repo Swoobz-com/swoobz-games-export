@@ -68,6 +68,12 @@ const FR_BET_THEME: BetConsoleTheme = {
 
 const ASSET_BASE = import.meta.env.BASE_URL;
 
+/** Whether VS FRIEND is OFFERED. False only in a build made for a static host, which runs no Node
+ *  process and therefore cannot answer the relay's websocket upgrade — see vite-env.d.ts. A
+ *  presentation gate, not a feature removal: the relay, the transport and their tests are untouched.
+ *  Read once at module scope so it is a build-time constant and vite can drop the dead branch. */
+const RELAY_AVAILABLE = import.meta.env.VITE_STANDOFF_NO_RELAY !== '1';
+
 // The selected arena lives in the EXPERIENCE (like playerId), NOT the provider — the provider
 // stays identity-agnostic. Persisted to localStorage with the same try/catch pattern as the
 // practice-bank balance in the provider; a corrupt/absent/unknown value falls back to the first
@@ -3095,6 +3101,13 @@ export function FightExperience(): JSX.Element {
                         ))}
                       </div>
                     </div>
+                    {/* HIDDEN ENTIRELY on a static-host build (phase 309). VS FRIEND needs the
+                        websocket relay that rides the Node process serving the game; a static host
+                        runs none, so CREATE ROOM would spin and fail. Offering a mode that cannot
+                        work is worse than not offering it — especially in a demo someone is
+                        presenting. RELAY_AVAILABLE is a build-time constant, so this whole branch is
+                        dropped from the demo bundle rather than merely hidden with CSS. */}
+                    {RELAY_AVAILABLE && (
                     <div className="fr-card">
                       <h3 style={{ fontSize: 'calc(var(--sh) * 2.4)' }}>INVITE A FRIEND</h3>
                       <button
@@ -3126,6 +3139,7 @@ export function FightExperience(): JSX.Element {
                         JOIN
                       </button>
                     </div>
+                    )}
                   </div>
                 </>
               ) : (
