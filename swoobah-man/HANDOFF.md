@@ -8,7 +8,172 @@ This game: `swoobah-man/` — open it by double-clicking `index.html` (zero buil
 
 ---
 
-# START HERE — SESSION 12 ORIENTATION (written 2026-08-18)
+# START HERE — SESSION 13 ORIENTATION (written 2026-08-18)
+
+*(Session 12's block follows this one and is still true where it is not contradicted here.
+Where they disagree, THIS block wins — the camera changed.)*
+
+## 1. WHERE THE GAME IS
+
+Branch **`swoobah/mobile-p0-and-mote-discipline`**, HEAD **`da1d160`**. Nothing on `main`.
+**NOTHING IS MERGED. A render set is waiting for Tim's phone and that look gates everything.**
+
+**THE CAMERA CHANGED. It is now the reference's, on both axes, and it was Tim's pick from a
+five-panel side-by-side.**
+
+```
+POV_KX 1.3125 -> 1.7224      frame KX 1.4406 against the reference's 1.4405
+POV_KY 1.000  -> 3.4584      frame KY 1.9878 against the reference's 1.9727
+POV_SQUASH 0.86 · CAM_Z 1.62 · POV_WALL_TILES 0   (unchanged)
+```
+
+The board **recedes** now: far rows are short, near rows tall, and the slab reads as an object
+that ends. `input/template how dimenson work.png` — Tim's hand drawing, which every projection
+constant came off for six sessions — **is retired.** The reference is measured.
+
+```
+validate.mjs      61 PASS /  4 FAIL   <- IDENTICAL to its pre-camera state, all four the
+                                         known headless-stub blindness (§4.1 of session 12)
+_qa-pacaudit      ALL GREEN
+_qa-recess        ALL GREEN, 7 of 7 controls RED   · ROUTE-vs-LAVA 16 of 1150
+_qa-povverify     ALL GREEN, both controls RED     · convergence 1.6992 in 1.7224 +/- 0.06
+_qa-followcam     19 PASS / 1 FAIL, 11 RED / 1 GREEN
+_qa-lavatex       stage-1 proxy NAMED-VOID under a pitched camera (see 4.4)
+```
+
+**RTP never moved.** `round.js` `math.js` `tables.js` `entities.js` untouched all session.
+
+## 2. WHAT THIS SESSION DID
+
+| commit | |
+|---|---|
+| `4b28be1` | **The reference's camera measured for the first time** — and two premises it rested on were our own numbers. `texRowPat`'s Y-analogue defect fixed. |
+| `6b73f82` | The recess lip's FAR/NEAR arms were stepped in the **horizontal** cell size. Fixed; duplicate `lipProfile` collapsed. |
+| `50a77b8` | **The constants land**, plus: the cavern plate has been shipping **FLAT since it was written**. |
+| `781deb1` | Every wrap mouth is in the wedge. `BOARD_W`'s comment was lying (`// 224`; it is 200). |
+| `4d60fca` | Followcam tripwire retargeted to the pick; **`coinSep`'s ruler was broken and it was flipping a verdict.** |
+| `296fa22` | Cast rung-pop: **CLEAN**, and "move the boundaries first" had no target. |
+| `c6684d4` | `_qa-povverify` retargeted as a MEASUREMENT — the old one could not fail. |
+| `c61891a` | The cyan control was aimed at a paint the pitch had lifted off the canvas. |
+| `bc8bc3e` | **The LIP gate goes green by the art entering the reference's band.** |
+| `da1d160` | JOB 1: the brief's premise refuted, my own prereg was blind, base shadow needs a different mechanism. |
+
+## 3. THE LEARNINGS — READ THESE BEFORE THE CODE
+
+**① A NUMBER THAT DOES NOT MOVE AT ALL IS A CHANGE THAT NEVER RAN. This happened FOUR times
+in one session and the signature is identical every time.** A grain pass changed its subject by
+exactly nothing to five decimals (a cache keyed on the wrong thing). A "rebake" that cycled the
+zoom 1.62 -> 1.61 -> 1.62 returned `k` to the same value and hit the same cache, proving nothing.
+A stone statistic read "unchanged to three decimals" because a **syntax error in my own comment
+block** made the page throw, the probe time out, and the output file keep its PREVIOUS contents.
+**When a result is byte-identical after a change, do not interpret it — find out whether the code
+ran.** The cheapest test: make it absurd (paint the thing magenta) and look.
+
+**② RUN THE CONTROL BEFORE THE TREATMENT, NOT AFTER.** A no-op fix "failed" at 217,789 differing
+pixels of 2.25M — and two loads of the SAME code also differed by 217,789. The frame is not
+reproducible across a page reload; the treatment had measured the reload. Aligned, old vs new was
+**0 px**.
+
+**③ WHEN A CONTROL FAILS, SUSPECT THE TRUTH CONSTANT BEFORE THE TOLERANCE.** A synthetic pinhole
+control missed twice; neither miss was the tolerance. First an area-weighted estimator biased by
+the very effect it measured; then a "truth" that was the camera's *derivative* ratio (1.7227) while
+the instrument reports a *windowed end* ratio (1.5212) for the identical ladder. **Widening the
+tolerance would have cleared both real bugs.** Derive expected values with the SAME function that
+produces measured ones.
+
+**④ A STATISTIC CAN BE CORRECT AND NOT PORTABLE.** See learning ⑦ below — `contact` is not
+budget-portable, and a supersampled retarget would have failed a board the reference band was
+calibrated to accept.
+
+**⑤ THE INSTRUMENT IS WRONG MORE OFTEN THAN THE ART. Three gate reds this session were rulers.**
+`coinSep` sized its disc with `povS(0)` — the FAR row's scale — under a comment saying "povS is
+flat under this camera", false since 17 Aug; fixing it flipped a FAIL to PASS with its must-fail
+control still red. The recess lip's vertical arms carried a horizontal ruler. `_qa-povverify`
+measured the canvas instead of the board. **Before retuning art against a red, write down what the
+metric is a function of.**
+
+**⑥ A CONTROL GOES VACUOUS WHEN THE THING IT MUTATES BECOMES THE SHIPPED VALUE.** `_qa-recess`'s
+ruler control substituted `POV_KX 1.7224 / POV_KY 3.4584` — "the board we do not ship" — and the
+camera pick made those the shipped constants, so it served the current file as its own reference
+and went green. **Every string-substitution control in this repo has this failure mode. When a
+constant changes, grep the gates for it.**
+
+**⑦ ORDER THE DATA BY THE THING YOUR STORY BLAMES.** The LIP red looked like a sampling artefact.
+The supersample test *failed its own control* — a `POV_KY = 1` board with no compression moved 0.125
+where the pitched board moved 0.127. What actually ended it in one run: a depth split showing the
+**highest**-resolution bin had the **WORST** contact (0.956 @ 59.7 px/cell vs 0.758 @ 53.1). A
+non-monotone result kills a resolution story outright.
+
+**⑧ I WROTE A PRE-REGISTRATION WHOSE CONTROLS PASS.** Three of six bars in
+`output/stones/PREREG-REAUTHOR.txt` already pass on the board Tim rejected. **Before trusting a
+prereg, run it against the thing it is supposed to reject.**
+
+## 4. WHAT TO DO NEXT — RANKED
+
+### 4.1 TIM'S PHONE — everything else is behind this
+`output/pitch/BOARD-{1-SPAWN,2-MID,3-GATE}-{ATSIZE377,DEVICE,FARROW6X}.png`. Judge on ATSIZE377
+only; the 6x crops are inspection and are taken off the CSS frame deliberately, never the device
+buffer. **Nothing merges before he looks.**
+
+### 4.2 THE STONE BASE SHADOW — Job 1's residual, and the mechanism is named
+The defect is confirmed and is NOT size and NOT bevel:
+
+```
+shell down-light / up-light     reference 0.945   ours 1.018   (<1 = the stone has a base)
+per-stone lit/shadow            reference 1.046   ours 1.136   <- ours is ALREADY STRONGER
+stone diameter, matched scale   reference 10.6px  ours 14.0px  <- ours is ALREADY BIGGER
+stones across a band            reference 3.88    ours 4.63    <- the ONLY real size finding, 1.19x
+```
+
+The axis is **ambient occlusion, not the key light** — keying it to the local lava light made it
+worse (1.029), and the reference has per-stone light agreement R 0.253 (no key at all) yet still
+reads 0.945 on a frozen axis. `COB_CONTACT` (a directional grout depth, seam claimed by the stone
+ABOVE it) is structurally right and moves 1.018 -> 1.010, but is **under-powered by ~9x** and the
+grout clamps. **Modulating a thin seam cannot make this shadow. The next mechanism is a broad
+gradient across each stone's LOWER BODY.** Tim has not approved that build.
+
+### 4.3 JOBS 2 AND 3 ARE SPECIFIED AND NOT STARTED
+**Job 2 — DEPTH GRADE:** measure the reference's median stone luminance and local contrast per
+depth bin; implement as ONE function, row index in — luminance/saturation at blit time, blur baked
+into far rows. Dot cores keep a stated floor, near rows change least, and **if the grade tips a
+check, clamp the grade, never the check.**
+**Job 3 — GLOWING CRACKS + CAVE WALLS:** crack glow driven by the existing lava-distance field,
+hardest on wall-mass stone, faintest on causeways; cave walls get banded strata painted **into the
+plate, not geometry**. Deliverable is the HERO PAIR — our board at the reference's whole-board
+framing beside the reference, same size.
+
+### 4.4 THE THREE STANDING REDS/VOIDS, all named, none silent
+- **`IT SURVIVES THE TUNNEL WRAP`** — PREMISE BROKE. The pitch holds the GATE in frame on
+  `TUNNEL_ROWS[0]`, so `gateBeacon()` correctly returns null and there is no beacon to re-point.
+  Proven by scoring PASS on a `POV_KY = 1` build with the same file. Retargeting means choosing a
+  different trace — Tim's call.
+- **`_qa-lavatex`'s stage-1 proxy** — affine over the whole board in BOTH axes; already wrong at
+  POV_KX 1.3125. Cannot be fixed in place (it picks one global pattern when `fillStyle` is
+  assigned, before anything is drawn). **Its verdict does not count under a pitched camera.**
+- **`validate.mjs`'s 4 FAIL** — the headless stub records ellipse CENTRES and the dot is a PATH.
+  Pre-existing, unchanged by the camera, both properties re-proven in `_qa-recess`.
+
+### 4.5 THE WRAP MOUTHS ARE IN THE WEDGE — art, not a blocker
+All four (`TUNNEL_ROWS = [18, 33]`, both sides). Worst 97.6 CSS px of a 377 px frame, on 88.2% of
+camera positions. The mouth cell draws 16.6x17.8 CSS px on row 18 and 19.5x24.7 on row 33 — two
+sizes, and left/right are exact mirrors, so it is one asset per row plus a flip. Tim: "we'll art a
+tunnel mouth later — do not block on it."
+
+## 5. HOW TO WORK HERE — additions to session 12's list
+
+- **Every `output/pitch/*.mjs` and `output/stones/*.mjs` re-runs its own picture.** `grab.mjs` is
+  the one IO path (serve, launch, grabOurs, grabRef, savePng) — use it rather than a second copy.
+- **Constants are patched at SERVE TIME, never written**, when exploring: `_qa-recess`'s `KYCTL`,
+  `_qa-followcam`'s `MUT_KX`/`MUT_KY`, `output/pitch/panels.mjs`. Follow that pattern.
+- **`output/pitch/PREREG.txt` is the method that worked**: bar written as a formula before any
+  pixel was read, in the units the player gets (CSS px at 377), and not softened when the answer
+  came in at 70x the bar.
+- **A comment restating what the line above computes is a trap.** `// 224` next to
+  `COLS * TILE` cost real time; both are corrected and annotated.
+
+---
+
+# SESSION 12 ORIENTATION (written 2026-08-18)
 
 ## 1. WHERE THE GAME IS
 
