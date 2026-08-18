@@ -1,4 +1,4 @@
-POP HUNT — js/game.js sha256 afb1310e51682f57cb80213d7fc011bb97d343370e6f48af845ab59f253a927d (422372 bytes, snapshot pinned for the run)
+POP HUNT — js/game.js sha256 7fad90f0aba4c679e231bf425387b4a6d316f49ff9362df22947a0ef506e6b4d (422978 bytes, snapshot pinned for the run)
 
 FRAME: 377 CSS px panel, device 1131x1989, dpr 3, devPerCss 3.0000, dscale 5.5990, CAM_Z 1.62
 CAST: DRAW_H 13, CELL 24, snap true, SNAP_MIN_X 2, anchor row 25
@@ -65,7 +65,7 @@ CAM: DEAD_TILES 1.5, DEAD {"x":12,"y":10.32}, CUT {"x":32,"y":27.52}, TAU_F 6, A
 
 ── A route @ layer 1 (shipped first layer), hunters live
    frames with a player blit: 523 / route 58 tiles, reached=true
-   nominal px/frame 1.0000 (eating 0.8875), MEASURED mean 0.8659 max 2.00  ->  6.560 tiles/s measured
+   nominal px/frame 1.0000 (eating 0.8875 ceilingSeen=false), MEASURED mean 0.8659 max 2.00  ->  6.560 tiles/s measured
    RAW SAMPLES off the intercepted drawImage (frame, row, dh local, CTM.d, dh*d device, CSS):
       f   0  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
       f   1  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
@@ -79,27 +79,29 @@ CAM: DEAD_TILES 1.5, DEAD {"x":12,"y":10.32}, CUT {"x":32,"y":27.52}, TAU_F 6, A
       f162  row 35->34   n6 -> n5   48.0 -> 40.0 CSS
       f366  row 16->15   n5 -> n4   40.0 -> 32.0 CSS
    row purity: {"label":"A route @ layer 1 (shipped first layer), hunters live","rowsSeen":48,"rowsWithMoreThanOneHeight":0,"maxCamYSpreadWithinOneRow":8.593745307797604}
+   THE FRAME: 25-38 board rows visible; most rungs on screen at once 3 = [40,48,56] CSS (a 1.400x swing inside ONE picture, at f0)
 
 ── B route @ layer 5 (player 100% = 1.25 px/frame), hunters live
-   frames with a player blit: 524 / route 58 tiles, reached=true
-   nominal px/frame 1.2500 (eating 1.0875), MEASURED mean 0.8642 max 4.00  ->  6.547 tiles/s measured
+   frames with a player blit: 440 / route 58 tiles, reached=true
+   nominal px/frame 1.2500 (eating 1.0875 ceilingSeen=false), MEASURED mean 1.0296 max 4.00  ->  7.800 tiles/s measured
    RAW SAMPLES off the intercepted drawImage (frame, row, dh local, CTM.d, dh*d device, CSS):
       f   0  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
       f   1  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
       f   2  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
       f   3  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
-      f 522  row  2   dh 13.111510  d 7.321811  -> 96.000000 dev  = 32.000 CSS
-      f 523  row  1   dh 13.223849  d 7.259611  -> 96.000000 dev  = 32.000 CSS
+      f 438  row  2   dh 13.111510  d 7.321811  -> 96.000000 dev  = 32.000 CSS
+      f 439  row  1   dh 13.223849  d 7.259611  -> 96.000000 dev  = 32.000 CSS
    distinct rungs seen: [4,5,6,7]  = CSS [32,40,48,56]
    rung changes: 3   POPS (a change that reverses within 20f): 0   [4 float-level changes discarded as same-rung IEEE 754 noise]
       f19  row 48->47   n7 -> n6   56.0 -> 48.0 CSS
       f137  row 35->34   n6 -> n5   48.0 -> 40.0 CSS
-      f394  row 16->15   n5 -> n4   40.0 -> 32.0 CSS
-   row purity: {"label":"B route @ layer 5 (player 100% = 1.25 px/frame), hunters live","rowsSeen":48,"rowsWithMoreThanOneHeight":0,"maxCamYSpreadWithinOneRow":11.005327108696633}
+      f310  row 16->15   n5 -> n4   40.0 -> 32.0 CSS
+   row purity: {"label":"B route @ layer 5 (player 100% = 1.25 px/frame), hunters live","rowsSeen":48,"rowsWithMoreThanOneHeight":0,"maxCamYSpreadWithinOneRow":9.226904671573209}
+   THE FRAME: 25-38 board rows visible; most rungs on screen at once 3 = [40,48,56] CSS (a 1.400x swing inside ONE picture, at f0)
 
 ── C route @ layer 5, hunters parked (player alone)
    frames with a player blit: 440 / route 58 tiles, reached=true
-   nominal px/frame 1.2500 (eating 1.0875), MEASURED mean 1.0296 max 4.00  ->  7.800 tiles/s measured
+   nominal px/frame 1.2500 (eating 1.0875 ceilingSeen=false), MEASURED mean 1.0296 max 4.00  ->  7.800 tiles/s measured
    RAW SAMPLES off the intercepted drawImage (frame, row, dh local, CTM.d, dh*d device, CSS):
       f   0  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
       f   1  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
@@ -113,14 +115,33 @@ CAM: DEAD_TILES 1.5, DEAD {"x":12,"y":10.32}, CUT {"x":32,"y":27.52}, TAU_F 6, A
       f137  row 35->34   n6 -> n5   48.0 -> 40.0 CSS
       f310  row 16->15   n5 -> n4   40.0 -> 32.0 CSS
    row purity: {"label":"C route @ layer 5, hunters parked (player alone)","rowsSeen":48,"rowsWithMoreThanOneHeight":0,"maxCamYSpreadWithinOneRow":9.226904671573209}
+   THE FRAME: 25-38 board rows visible; most rungs on screen at once 3 = [40,48,56] CSS (a 1.400x swing inside ONE picture, at f0)
+
+── D route @ layer 5, SPEED CEILING — eat stall + eating speed suppressed, exactly 1.25 px/frame = 9.4697 tiles/s
+   frames with a player blit: 337 / route 58 tiles, reached=true
+   nominal px/frame 1.2500 (eating 1.0875 ceilingSeen=true), MEASURED mean 1.3452 max 4.00  ->  10.191 tiles/s measured
+   RAW SAMPLES off the intercepted drawImage (frame, row, dh local, CTM.d, dh*d device, CSS):
+      f   0  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   1  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   2  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f   3  row 48   dh 13.901849  d 12.084723  -> 168.000000 dev  = 56.000 CSS
+      f 335  row  2   dh 13.111510  d 7.321811  -> 96.000000 dev  = 32.000 CSS
+      f 336  row  1   dh 13.223849  d 7.259611  -> 96.000000 dev  = 32.000 CSS
+   distinct rungs seen: [4,5,6,7]  = CSS [32,40,48,56]
+   rung changes: 3   POPS (a change that reverses within 20f): 0   [4 float-level changes discarded as same-rung IEEE 754 noise]
+      f14  row 48->47   n7 -> n6   56.0 -> 48.0 CSS
+      f105  row 35->34   n6 -> n5   48.0 -> 40.0 CSS
+      f237  row 16->15   n5 -> n4   40.0 -> 32.0 CSS
+   row purity: {"label":"D route @ layer 5, SPEED CEILING — eat stall + eating speed suppressed, exactly 1.25 px/frame = 9.4697 tiles/s","rowsSeen":48,"rowsWithMoreThanOneHeight":0,"maxCamYSpreadWithinOneRow":9.364659974487637}
+   THE FRAME: 25-38 board rows visible; most rungs on screen at once 3 = [40,48,56] CSS (a 1.400x swing inside ONE picture, at f0)
 
 ── HUNTER SOAK (3000 frames, every cast row that got blitted) ──
-   castRow 0: 3000 blits, rungs [4,5,6,7] = CSS [32,40,48,56], changes 26, POPS(<=20f) 0, POPS(<=40f) 1, reversal gaps [35]
-   castRow 1: 3000 blits, rungs [4,5,6,7] = CSS [32,40,48,56], changes 10, POPS(<=20f) 1, POPS(<=40f) 3, reversal gaps [20,27,34,122,128,271,520]  worst: n7->n6 and back after 20 frames
-   castRow 2: 3000 blits, rungs [4,5] = CSS [32,40], changes 11, POPS(<=20f) 0, POPS(<=40f) 0, reversal gaps [74,128,128,128,129,196,196,209]
-   castRow 3: 3000 blits, rungs [4,5,6,7] = CSS [32,40,48,56], changes 12, POPS(<=20f) 0, POPS(<=40f) 0, reversal gaps [48,61,68,68,127]
-   castRow 4: 3000 blits, rungs [4,5,6,7] = CSS [32,40,48,56], changes 18, POPS(<=20f) 0, POPS(<=40f) 3, reversal gaps [28,28,28,46,60,69,69,102]
-   castRow 5: 3000 blits, rungs [4,5] = CSS [32,40], changes 7, POPS(<=20f) 0, POPS(<=40f) 0, reversal gaps [55,127,242,283,549,602]
+   castRow 0: 3000 blits, rungs [4,5,6,7] = CSS [32,40,48,56], changes 24, POPS(<=20f) 0, POPS(<=40f) 0, reversal gaps []
+   castRow 1: 3000 blits, rungs [4,5,6] = CSS [32,40,48], changes 13, POPS(<=20f) 0, POPS(<=40f) 1, reversal gaps [33,54,55,114,121,141,190,190]
+   castRow 2: 3000 blits, rungs [4,5] = CSS [32,40], changes 7, POPS(<=20f) 0, POPS(<=40f) 0, reversal gaps [127,128,210,210,332,527]
+   castRow 3: 3000 blits, rungs [4,5,6,7] = CSS [32,40,48,56], changes 14, POPS(<=20f) 0, POPS(<=40f) 2, reversal gaps [28,34,68,75,120,128,135,148]
+   castRow 4: 3000 blits, rungs [5,6,7] = CSS [40,48,56], changes 14, POPS(<=20f) 0, POPS(<=40f) 0, reversal gaps [48,89,100,102,102,102,102,182]
+   castRow 5: 3000 blits, rungs [4,5] = CSS [32,40], changes 10, POPS(<=20f) 1, POPS(<=40f) 1, reversal gaps [20,47,48,55,195,202,242,446]  worst: n5->n4 and back after 20 frames
 
 ── ADVERSARIAL: stand at a boundary and reverse on a cadence ──
    boundary u=16.351  rows 15|16  col 1  (32 <-> 40 CSS)
@@ -148,4 +169,9 @@ CAM: DEAD_TILES 1.5, DEAD {"x":12,"y":10.32}, CUT {"x":32,"y":27.52}, TAU_F 6, A
       cadence 36f = 1.68 rev/s               rungs [6,7]  15 changes (7 POPS) in 600f = 1.52/s, median gap 57f
       cadence 60f = 1.01 rev/s               rungs [6,7]  9 changes (4 POPS) in 600f = 0.91/s, median gap 102f
 
-BURST: output/pitch/POP-BURST.png  ["389:40.0","390:40.0","391:40.0","392:40.0","393:40.0","394:32.0","395:32.0","396:32.0","397:32.0","398:32.0","399:32.0"]
+── ATLAS ROW -> HUNTER, measured by rendering one hunter at a time ──
+   {"chaser":1,"ambusher":2,"flanker":3,"erratic":4,"stalker":5}
+
+BURST: output/pitch/POP-BURST.png  ["305:40.0","306:40.0","307:40.0","308:40.0","309:40.0","310:32.0","311:32.0","312:32.0","313:32.0","314:32.0","315:32.0"]
+HUNTER BURST: castRow 5 = stalker, gap 20f, replay matches soak = true  {"at":4,"atPrev":5,"back":5,"backPrev":4}
+              ["289:40","290:40","291:40","292:32","293:32","294:32","295:32","296:32","297:32","298:32","299:32","300:32","301:32","302:32","303:32","304:32","305:32","306:32","307:32","308:32","309:32","310:32","311:32","312:40","313:40","314:40","315:40"]
