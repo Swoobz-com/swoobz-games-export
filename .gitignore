@@ -24,4 +24,14 @@ qa-boss/staged-s30/
 # Same rule as every other generated-pixel folder here: the BUILDER is tracked, the copies are not.
 # Regenerate it any time; it derives the roster, the clip lists and the unlock gating from the
 # shipped manifests, so it cannot drift from the game.
-characters/
+#
+# ⚠ THE LEADING SLASH IS LOAD-BEARING — do not drop it. This read `characters/` until phase 306,
+# and a trailing-slash pattern with NO leading slash matches a directory of that name at ANY DEPTH,
+# so it also swallowed `src/characters/` — the home of all 12 fighter manifests and the single
+# source of truth for the roster. The existing manifests were unaffected because gitignore does not
+# apply to already-TRACKED files, which is exactly why this went unnoticed. But it sits directly on
+# step 3 of "Adding a character" in AGENTS.md: `git add src/characters/<new-id>.ts` staged NOTHING
+# and said nothing, so a new fighter would run perfectly for its author and be missing for everyone
+# else — and `getFighter` THROWS on an unknown id by contract, so the pull would break the game
+# rather than degrade it. Proven with `git check-ignore -v` before the fix.
+/characters/
