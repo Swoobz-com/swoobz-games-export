@@ -1,0 +1,127 @@
+PREREG — STEP 3c · THE DROP FACE LANDS IN THE RENDERER
+Written 2026-08-21 BEFORE any face code exists in js/game.js, and BEFORE step 3b's solve
+returned. The bar is therefore independent of the number it will be applied to.
+THE ORCHESTRATOR WROTE THIS. THE MAKER DID NOT. (house law section 5)
+
+--------------------------------------------------------------------------------
+WHAT LANDS
+--------------------------------------------------------------------------------
+The drop face at K = 0.458 of the local stone band width (Tim, LOCKED, not a free
+parameter), plus RECESS_M as returned by step 3b's joint solve (output/joint/SOLVE.txt).
+
+Until now the face has only ever existed as a COMPOSITE MOCK — DROPMOCK.txt unverified
+item (f), "THE MOCK IS A COMPOSITE, NOT A RENDER". This is the round that makes it real.
+
+--------------------------------------------------------------------------------
+THE ONE LINE THAT WILL SILENTLY REPEAT AN OLD DEFECT
+--------------------------------------------------------------------------------
+    H_row = K * bandWidth(row) * lipComp          NOT * lipW
+
+DROPMOCK.txt:185. A face lies ENTIRELY IN THE SQUASHED AXIS. The recess lip already
+shipped this defect once — session 13, `6b73f82`: "the recess lip's FAR/NEAR arms were
+stepped in the HORIZONTAL cell size". Using lipW here repeats it exactly.
+**B0: the maker must quote the line it wrote, with file and line, in its report.**
+
+--------------------------------------------------------------------------------
+THE TWO PREDICTIONS. PRE-REGISTERED WITH THEIR NUMBERS, BEFORE THE CODE EXISTS.
+--------------------------------------------------------------------------------
+These are the two things Tim named. They are PREDICTIONS, so they may come back refuted,
+and a refuted prediction reported honestly is a result. They are NOT bars in the sense
+that failing them blocks the commit — see the outcome rule at the bottom.
+
+P1  TROUGH MIGRATION — the dark edge band moves from the FAR class to the CAMERA-FACING
+    class.
+    THE MECHANISM IS A SIGN IN THE SHIPPED SOURCE, not a tuning value:
+        js/game.js:4330   var dd2 = 0.42 - 0.58 * uy;
+        js/game.js:4331   var dark = TROUGH_A * clamp(dd2) * Math.exp(-tb * tb);
+    `uy` is the vertical component of the distance field's gradient and points TOWARD the
+    lava. On a CAMERA-FACING edge uy = +1, so dd2 = -0.16 and CLAMPS TO ZERO: no shadow.
+    On a FAR edge uy = -1, so dd2 = 1.0: the full trough. The board's only dark edge band
+    sits on the class that structurally CANNOT carry a wall, and the class that can
+    carries none. That is not a tuning error — it is the RECESS MODEL: right for a hole
+    cut into a slab, wrong for a slab standing in a sea.
+    MEASURED STARTING VALUES (DROPMOCK.txt:150-153), over the edge's own depth window:
+        our FAR-class trough            0.919   (whole ROI 0.224 · DROPFACE bin 0.388)
+        our CAMERA-FACING trough        0.279   shipped
+        our CAMERA-FACING at K=0.458    0.544   = 1.95x the shipped board (mock)
+        the REFERENCE's far-class trough 0.048  — it has essentially NO band there
+    PREDICTION: after this round the far-class trough comes DOWN toward 0.048 and the
+    camera-facing trough is the larger of the two.
+
+P2  INVERSION CORRECTION — the ratio itself.
+        reference camera-facing / far = 4.13x
+        ours                          = 0.61x     (DROPFACE.txt 1)
+    THE FACE IS ONLY HALF THE FIX and DROPMOCK.txt:162 says so outright: "Step 3 has to
+    bring the far-edge trough down as well, or the board keeps its inversion and merely
+    grows a wall on top of it." The face fixes the NUMERATOR. The denominator is dd2.
+    PREDICTION: the ratio crosses 1.0 and moves toward 4.13.
+
+--------------------------------------------------------------------------------
+*** THE METHOD CONSTRAINT THAT MATTERS MOST: ONE VARIABLE AT A TIME ***
+--------------------------------------------------------------------------------
+The face and the dd2 change are TWO changes and they will be measured as two.
+THREE STATES, EACH MEASURED, IN THIS ORDER:
+    S0  shipped                        (the control — measured FIRST, house law)
+    S1  S0 + the face                  (numerator only)
+    S2  S1 + the far-trough change     (denominator too)
+Report P1 and P2's quantities at ALL THREE. A single measurement of S2 cannot tell
+anyone which half did the work, and "the face fixed the inversion" is exactly the kind of
+clean, plausible, wrong entry that learning (4) of session 14 was written about — a ratio
+can be moved from either end, so DECOMPOSE BEFORE ATTRIBUTING.
+
+--------------------------------------------------------------------------------
+THE BARS
+--------------------------------------------------------------------------------
+B0  The scaling line is quoted with file and line, and it uses lipComp, not lipW.
+
+B1  THE 3b SOLVE SURVIVES CONTACT WITH THE RENDERER. This is step 3b's B5, carried
+    forward as promised rather than buried. V(m*) measured on the REAL rendered board —
+    visible lava after face occlusion — must land within 0.01 of 0.220.
+    IF IT DOES NOT, the difference between the mock's face footprint and the renderer's
+    IS THE FINDING and must be reported as one. Do not retune m to hide it.
+
+B2  THE VEIN AND THE CENSUS, re-run on the real render, not carried over from 3b:
+    the lava vein down every 1-cell wall stays continuous, and ROUTE-vs-LAVA is reported
+    (shipped board reads 14 of 1150). Above 40 of 1150 STOPS THE ROUND — that is a
+    playability change wearing an art solve's clothes and it is Tim's call.
+
+B3  THE MONEY IS UNTOUCHED. js/round.js, js/math.js, js/tables.js, js/entities.js
+    byte-identical against 0bad3d6, proven with git hash-object.
+
+B4  validate.mjs stays 61 PASS / 4 FAIL (the known headless-stub set). Any NEW failure
+    blocks the commit.
+
+B5  _qa-recess and _qa-pacaudit are re-run and reported. They will MOVE — the face is
+    stone over lava and both read the lava mask. Moving is expected; SILENTLY moving is
+    not. Name every number that moves. DO NOT RE-PIN A SINGLE GATE: section 4.0c
+    re-baselines the board-level set ONCE, on the new board, in the map round.
+
+--------------------------------------------------------------------------------
+WHAT THIS ROUND MAY NOT DO — three of these are traps already measured
+--------------------------------------------------------------------------------
+- MAY NOT BUILD THE STEP RIDGES. Measured as a DIFFERENT treatment — half height,
+  symmetric, no lit foot — and nothing in the renderer makes a stone->stone height change.
+  (HANDOFF section 4.3)
+- MAY NOT REFIT THE CROWN. SPILL_A / CONTACT_A were fitted as "the lit recess wall" under
+  a model in which nothing hangs below. Under a drop that band is the CROWN OF A WALL, a
+  role never derived for it, and it is probably wrong. **FLAG IT, DO NOT FIX IT** — one
+  variable. It becomes its own round with its own bar.
+- MAY NOT CHANGE K. 0.458 is locked by Tim's eye and the two-reference measurement.
+- MAY NOT TOUCH COB_*, CRACK_*, GRADE_*, PLATE_INK, COB_S. COB_AO_A is step 3d's ladder
+  and is judged BY TIM on the faced board; this round does not move it.
+- MAY NOT re-baseline, re-pin, or widen any existing gate.
+
+--------------------------------------------------------------------------------
+THE OUTCOME RULE, PRE-COMMITTED
+--------------------------------------------------------------------------------
+B0-B5 decide whether this commits. P1 and P2 decide what the record says afterwards.
+
+If P1/P2 come back REFUTED — the trough does not migrate, or the ratio does not cross 1 —
+that is REPORTED AS REFUTED and the face still lands, because the face's justification is
+Tim's eye on the mock and the 0.458 anchor, not the inversion argument. A refuted
+prediction changes the NEXT round's target; it does not retroactively unbuild this one.
+
+If the far-trough change turns out to need more than a sign — if bringing the far class
+down breaks the pool read on far edges — STOP AT S1, ship the face alone, and report S2 as
+attempted-and-reverted with the measurement that stopped it. A half-fix that is KNOWN to
+be a half-fix is worth more than a whole one nobody measured.
