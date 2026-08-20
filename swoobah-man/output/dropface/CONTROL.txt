@@ -1,0 +1,138 @@
+THE DROP FACE — SYNTHETIC GROUND TRUTH for output/dropface/facedet.mjs
+====================================================================================
+constants  {"CONE":0.866,"CONE_ALT":0.7071,"STEP":0.5,"WALK_HB":1,"WALK_A":2,"WALK_CAP":80,"SMOOTH":1,"PLATEAU_SKIP":0.2,"PLATEAU_Q":0.7,"PLATEAU_Q_ALT":0.85,"TROUGH_HI":0.8,"TROUGH_MIN":0.05,"PAIR_RATIO":2,"HALF":0.5,"BEAD_R":2,"MIN_HB":4,"MIN_SEG":6}
+
+C1  RECOVERY — one flat field per TRUE face height, everything else fixed.
+    truth H is in px. S = camera-facing class, N = far class (no face exists
+    there by construction: a 2-px bevel under a shore glow), EW = the side
+    class (a 2-px vertical bevel and NO side face by construction).
+
+    truthH    n_S   S:h_agg   S:h_seg  p10..p90   S:depth  N:depth  S/N   PAIRED   nSegFACE/nSeg | EW:h EW:depth
+         0    920     9.69     9.70  8.8..10.8    0.092   0.104   0.9   no face    14/ 16      |   2.12  0.218
+         3    803     2.57     2.55  2.1..4.1    0.251   0.024  10.3   FACE       14/ 14      |   2.16  0.229
+         6    807     5.01     5.10  4.9..5.4    0.650   0.027  24.1   FACE       14/ 14      |   2.04  0.203
+        10   1125     8.91     8.89  8.8..9.1    0.683   0.015  46.0   FACE       14/ 14      |   2.05  0.214
+        16   1733    13.91    13.80  13.7..14.8    0.678   0.004 180.9   FACE      113/113      |   2.63  0.250
+        24   4002    20.58    20.46  20.2..21.3    0.271   0.003  87.8   FACE       65/ 65      |   2.55  0.224
+        32   2750    27.40    19.97  13.4..27.2    0.083   0.010   8.5   FACE      235/235      |   2.25  0.237
+
+    h_agg / truth:  H3:0.86  H6:0.83  H10:0.89  H16:0.87  H24:0.86  H32:0.86
+    CALIBRATION  h_reported = 0.8560 * H_true + 0.079 px   (n 6)
+    INVERSE (what a reported h means)  H_true = ( h - 0.079 ) / 0.8560
+    worst residual 0.27 px
+    ==> the estimator TRACKS true face height with a stated, near-linear bias.
+        Every reported height below is the RAW half-recovery height; the
+        calibrated value is printed beside it where it matters.
+
+C2  THE NULL — a SHORE AND NOTHING ELSE, on both edges, no bevel, H = 0.
+    If the detector reports a face here, every number it produces is one.
+      class S   n  934  aggregate depth  0.0192 (bar 0.05)  verdict NO FACE  ok   segments calling FACE 10/16
+      class N   n  744  aggregate depth  0.1505 (bar 0.05)  verdict FACE h=13.19  <<< FALSE POSITIVE   segments calling FACE 9/15
+      class EW  n  334  aggregate depth  0.0723 (bar 0.05)  verdict FACE h=2.05  <<< FALSE POSITIVE   segments calling FACE 23/24
+      BEVEL-ONLY (H 0, a 2-px dark bevel present, shore on the far edge only):
+        S  FACE h=9.69  depth 0.092   segments calling FACE 14/16
+      => THE ABSOLUTE FLOOR SEPARATES A DARK SKIRT FROM A BARE SHORE. It does NOT by
+         itself separate a 2-px bevel from a 20-px face — the HEIGHT does.
+
+C3  DEPTH — the same field PITCHED, twice: a face fixed in WORLD units (its px
+    height grows with the local scale) and one fixed in SCREEN px. Normalised
+    by the local bead spacing the first must be FLAT and the second must FALL.
+    WORLD-FIXED  true H 9.3 px at the far row -> 17.6 px at the near row
+    y-bin    nSeg  anchor px    h px   h/anchor   TRUE h/anchor
+       84       2      15.60    8.41     0.5391     0.6364
+      183      25      17.91    9.90     0.5528     0.6364
+      258      35      19.66   10.85     0.5517     0.6364
+      341      28      21.60   11.83     0.5478     0.6364
+      430      29      23.67   12.02     0.5078     0.6364
+      529      27      25.98   13.94     0.5365     0.6364
+       -> normalised max/min 1.089   monotone in depth: no
+    SCREEN-FIXED  true H 9.3 px at the far row -> 14.0 px at the near row
+    y-bin    nSeg  anchor px    h px   h/anchor   TRUE h/anchor
+       58      39      14.99   11.79     0.7864     0.9337
+      195      20      18.19   11.98     0.6584     0.7697
+      273      27      20.01   12.64     0.6317     0.6997
+      357      29      21.97   12.18     0.5544     0.6372
+      449      30      24.12   12.64     0.5242     0.5805
+      548      26      26.43   12.11     0.4581     0.5298
+       -> normalised max/min 1.717   monotone in depth: YES
+
+C4  TEXTURE CONTINUITY — the same H, once with the cobble field carried DOWN
+    the face and once with the face left FLAT. The statistic must tell them
+    apart, and it is paired: face band vs the top surface of the SAME edge.
+    faceTex   h_agg    seam density face / top     grain face / top      n
+      ON      15.98    0.0076 / 0.0940 =  0.081      0.2467 / 0.2356 =  1.049   2106
+      OFF     15.84    0.0036 / 0.1007 =  0.036      0.0289 / 0.2382 =  0.120   2064
+    ==> a face that carries the cobble field and one that does not are
+        separated by BOTH statistics; the ratio a real subject returns is
+        read against these two poles, never against 1.00 in the abstract.
+
+C5  WHEN THE LIT BASE IS HOT ENOUGH TO BE CLASSIFIED AS LAVA. isLavaPx is
+    Y > 0.09 AND hue 0..60 AND sat > 0.35; a base band brighter than that
+    joins the WARM mask and the boundary the walk starts from MOVES UP the
+    face. This is the one way a real face can be systematically under-read.
+      lit base warm (still stone)     h_agg  15.98   truth 18   ratio 0.888
+      lit base HOT (classified lava)   h_agg  14.96   truth 18   ratio 0.831
+
+C6  PORTABILITY — THE TROUGH FLOOR IS A FUNCTION OF A SUBJECT'S OWN
+    TEXTURE CONTRAST, so a bar set on one board is not automatically legal on
+    another. The same H = 0 field (no face at all) at three cobble contrasts:
+    if the trough floor a faceless field produces reaches TROUGH_MIN, the
+    detector will report a face on that subject where none exists.
+      texA  seamK   local contrast C   H=0 trough depth (S and N)      verdict under an ABSOLUTE 0.20 bar and under the PAIRED rule
+      0.08  0.72         0.1000           0.0543   N 0.0749  S/N  0.73  absolute: no face   PAIRED: no face  ok
+      0.16  0.52         0.1430           0.0918   N 0.1035  S/N  0.89  absolute: no face   PAIRED: no face  ok
+      0.32  0.32         0.2422           0.1463   N 0.1478  S/N  0.99  absolute: no face   PAIRED: no face  ok
+      0.48  0.22         0.3151           0.1771   N 0.1760  S/N  1.01  absolute: no face   PAIRED: no face  ok
+      0.70  0.15         0.5174           0.2185   N 0.2815  S/N  0.78  absolute: FACE <<< FALSE   PAIRED: no face  ok
+      0.95  0.10         0.8829           0.2985   N 0.4220  S/N  0.71  absolute: FACE <<< FALSE   PAIRED: no face  ok
+    FOR SCALE: output/depthgrade/DEPTHGRADE.txt measures whole-board local
+    contrast C at 0.21 on the reference and 0.53 on our board, on a disc of
+    0.5 cells. That is a DIFFERENT window from the one above and the two are
+    not the same number, but the ORDERING is the point: our board is the
+    higher-contrast subject and therefore the one at risk here.
+
+C9  THE RANGE LIMIT, MEASURED DIRECTLY — how much of its own walk may a face
+    fill before the estimator breaks? The walk cannot run past the band it is
+    in, so this is set by making the TOP SURFACE narrower at a fixed true H.
+    THE REFERENCE SITS AT h/walk 0.71-0.88, so this table is the one that says
+    whether its height is trustworthy.
+      TS px  H_true  walk px  h px   h/walk   h/H_true   verdict
+         40      20     28.0   18.33    0.655      0.916   on the C1 calibration
+         34      20     25.0   18.01    0.720      0.900   on the C1 calibration
+         28      20     22.0   16.58    0.754      0.829   on the C1 calibration
+         22      20     19.0   16.14    0.850      0.807   on the C1 calibration
+         18      20     17.0     n/a      n/a        n/a   LOST (no trough)
+         14      20     15.0    7.44    0.496      0.372   OFF the calibration
+    ==> the estimator fails SAFE: past its range it returns NO HEIGHT rather
+        than an inflated one. Read the reference h/walk column against this.
+
+C8  A SHALLOW FACE — the combination the reference actually presents. Every
+    C1 field had a face at 0.30x the top surface brightness, which makes a
+    deep trough. The reference stones are lit almost flat (STONES.txt: fixed
+    lit/shadow 1.046, no key light at all), so its face can be TALL and only
+    slightly darker. H is held at 16 px and the face brightness is swept.
+      faceDark   S:depth   N:depth   S/N    h px   h/truth(16)   PAIRED verdict
+        0.30     0.6777    0.0037  180.9   13.91       0.869     FACE
+        0.55     0.4214    0.0036  118.5   13.31       0.832     FACE
+        0.75     0.2174    0.0055   39.2   12.81       0.801     FACE
+        0.85     0.1198    0.0055   21.6   12.72       0.795     FACE
+        0.95     0.0372    0.0055    6.7     n/a         n/a     NO FACE
+    ==> read the reference own trough depth against this table before
+        believing any height it returns.
+
+C7  THE PAIRED ESTIMATOR — the FAR class of the SAME field as the null, so no
+    absolute trough bar is needed. D(s) = profile_FAR - profile_CAMERA-FACING;
+    the height is where the two converge (D < 0.05 and stays).
+      truthH   D_max    h_paired   h_paired/truth   h_trough   verdict
+          0    1.014      8.37            n/a   9.690801   FACE
+          3    1.372      5.78          1.925   2.565039   FACE
+          6    1.353      6.08          1.014   5.007568   FACE
+         10    1.091      9.62          0.962   8.909402   FACE
+         16    1.004     14.58          0.911   13.906261   FACE
+         24    0.283     20.84          0.868   20.579611   FACE
+         32    0.069       n/a            n/a   27.396782   NO FACE (no separation)
+    CALIBRATION  h_paired = 0.7550 * H_true + 2.469 px  (n 5)
+    worst residual 1.04 px
+    NULL, bare shore both edges, no face: D_max 0.093  ->  FACE h=5.77  <<< FALSE POSITIVE
+    NULL, faceless + a 2-px bevel:        D_max 1.014  ->  FACE h=8.37
+    THE C6 FIELD THAT BROKE THE ABSOLUTE BAR (C 0.517, faceless): D_max 1.114  ->  FACE h=8.71  <<< STILL FALSE

@@ -1,0 +1,633 @@
+THE DROP FACE — STEP 1, THE MEASUREMENT. The vertical stone face where the
+reference's blocks and causeways drop into the lava, and what our board has
+at the same edges. A MEASUREMENT ROUND: nothing the game loads was modified.
+====================================================================================
+repo HEAD          8777e45073d65d2c5da52a62f5a3c3e3bb2653c1
+js/game.js blob    71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d   (re-checked after the run at the foot of this file)
+instrument         output/dropface/facedet.mjs — segmentation IMPORTED, not rewritten:
+                   metric.mjs masks/edt/cc · crackdet warmClasses/bandCoord/ridges/segments
+IO                 output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0 + TEX.bakes() >= 1
+OURS  1131x1989  raw-RGBA SHA-256 04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+      pure-#000000 opaque px 0   camHash 1846292052   CAM_Z 1.62   dpr 3   viewport 393x852
+REF   1280x720   raw-RGBA SHA-256 2d5948e234229c2a4b60a8b615772629a1fc3171efe8a7a1e20737632208d4b8
+      ROI = output/stones/stones.mjs:621 board quad, copied verbatim
+constants          {"CONE":0.866,"CONE_ALT":0.7071,"STEP":0.5,"WALK_HB":1,"WALK_A":2,"WALK_CAP":80,"SMOOTH":1,"PLATEAU_SKIP":0.2,"PLATEAU_Q":0.7,"PLATEAU_Q_ALT":0.85,"TROUGH_HI":0.8,"TROUGH_MIN":0.05,"PAIR_RATIO":2,"HALF":0.5,"BEAD_R":2,"MIN_HB":4,"MIN_SEG":6}
+
+====================================================================================
+THE METHOD, AND EVERY THRESHOLD, BEFORE ANY NUMBER
+====================================================================================
+M1 THE GEOMETRY. LOOKED AT FIRST: PEEK-REF.png and PEEK-REF-8X.png are raw
+   crops of the reference at 4x and 8x, cut and read before the detector was
+   written. What they show: the stone stands ABOVE the lava, the camera looks
+   from the SOUTH and tilted down, so a slab's SOUTH wall faces the camera and
+   projects BELOW its own top surface. Down an image column the order is
+       [top surface] -> [FACE] -> [lava]
+   and a slab's NORTH wall is hidden, where the order is [lava] -> [top
+   surface] with no face at all. A CAMERA-FACING edge is therefore one whose
+   outward stone normal points UP the image; a FAR edge is one whose normal
+   points DOWN. They are never averaged anywhere in this file.
+
+M2 THE WALK. At every stone->lava boundary pixel (the stone pixels whose lava
+   distance is in [1,2)) the outward normal is the gradient of the lava
+   distance transform. The walk steps along it at 0.5 px out to
+   min(1.0 x local band half-width, 2.0 x local bead spacing, 80 px). A walk
+   that meets a bead zone (2 bead radii) before its end is DROPPED, not
+   truncated: the plateau is the top surface and a bead halo inside it would
+   inflate it and deepen every skirt.
+
+M3 THE HEIGHT. TOP-SURFACE LEVEL = the 0.70 quantile of the walk past its
+   first 20% (a fixed outer WINDOW was written first and FAILED its own
+   control: a true 24-px face put its own body in the window and came back as
+   "no trough"). TROUGH = the minimum over the first 80%. FACE TOP = where the
+   profile half-recovers out of the trough. That half-recovery height is the
+   reported number, in px, at the depth it was measured at.
+
+M4 THE PRESENCE RULE IS PAIRED AND THAT IS THE ROUND'S ONE METHODOLOGICAL
+   FINDING. An ABSOLUTE trough bar is NOT portable between these two subjects:
+   CONTROL.txt C6 measures the trough a FACELESS field produces as a function
+   of its own cobble contrast, and at C 0.52 a field with no face at all reads
+   FACE h 9.5 px. The FAR class of the SAME picture cannot carry a face but
+   carries the same cobbles, exposure, shore light and contrast, so it is used
+   as the null:   FACE  <=>  depth_S >= 2.0 x depth_N  AND  depth_S >= 0.05.
+   C6 shows the paired rule staying correct out to C 0.88 where the absolute
+   one fails from C 0.52.
+
+M5 WHAT IS BEING MEASURED IS A DARK SKIRT. A still picture cannot separate a
+   geometric wall from a painted band of the same height and profile, and this
+   file does not claim to. It measures the skirt; whether the reference's
+   skirt is a wall is argued from its texture and its lit base (A5), not from
+   the height.
+
+CALIBRATION AND ERROR RATES: output/dropface/CONTROL.txt, run on slab fields
+whose face height is known by construction. Headlines:
+  C1 recovery    h_reported = 0.8560 * H_true + 0.079 px, worst residual 0.27 px,
+                 over H_true 3..24 px; every H >= 3 detected, 235/235 segments
+  C1 null        H_true 0 with a bevel: S/N 0.9 -> NO FACE
+  C8 shallow     a face only 0.75-0.85x as bright as its top surface still
+                 recovers at 0.80x of truth; at 0.95x (trough 0.037) it is lost
+  C3 depth       world-fixed 1.09 non-monotone vs screen-fixed 1.72 monotone
+  C4 texture     poles: cobbles carried down = grain ratio 1.049, seam 0.081;
+                 a flat face = grain ratio 0.120, seam 0.036
+  C9 range       measured directly by narrowing the top surface at a fixed true
+                 H: at h/walk 0.66 / 0.72 / 0.75 / 0.85 the recovery is
+                 0.92 / 0.90 / 0.83 / 0.81 of truth, and past that the estimator
+                 returns NO HEIGHT rather than an inflated one. It fails SAFE,
+                 and it UNDER-reads as the face fills more of its own walk.
+
+====================================================================================
+A0  WHERE THE TWO SUBJECTS SIT ON THE PORTABILITY AXIS
+====================================================================================
+      REFERENCE local contrast C  0.3967
+      OURS      local contrast C  0.5157
+  C6 (faceless fields):  C 0.100 -> trough 0.054 · 0.143 -> 0.092 · 0.242 -> 0.146
+                         C 0.315 -> 0.177 · 0.517 -> 0.219 · 0.883 -> 0.299
+  So an ABSOLUTE trough of ~0.20 is what a FACELESS board of our contrast
+  produces. Nothing below is decided on an absolute trough.
+
+====================================================================================
+A1  THE ANCHORS — every scale used here, and NONE of them is a tile.
+====================================================================================
+  output/stones/STONES.txt C0/C0b/S1 established that the reference's
+  px-per-tile is NOT recoverable from the picture: three defensible candidates
+  spanning ~2x (band width 57.3 px · period/2 95.0 px · period-ratio 46.9 px),
+  and a comb fit that its own control killed. Face height is therefore reported
+  against scales the picture DOES supply, and the spread between them IS the
+  uncertainty band.
+
+  REFERENCE
+    y-bin        n beads   bead SPACING px   bead DIAMETER px   band width px   pool width px
+     137- 232         54           13.71               7.31            48.0           16.0
+     232- 327         29           21.32               7.98            58.5           30.0
+     327- 421         21           23.64               9.17            66.0           24.0
+     421- 516         35           26.18              10.22            64.0           24.0
+     516- 611         10           31.06               6.96            36.1           31.1
+    WHOLE ROI       157           20.29               7.74            58.9
+    bead spacing / bead diameter = 2.623
+
+  OURS
+    y-bin        n beads   bead SPACING px   bead DIAMETER px   band width px   pool width px
+      43- 432         89           41.18               9.97            92.0           30.0
+     432- 820         61           49.61              12.15           100.0           32.0
+     820-1209         46           54.39              12.15           104.0           36.1
+    1209-1597         30           58.56              13.37           126.0           42.0
+    1597-1986         34           59.38              14.75           114.0           52.1
+    WHOLE ROI       278           49.69              11.26           108.9
+    bead spacing / bead diameter = 4.415
+
+  A1b  IS THE BEAD-SPACING ANCHOR ITSELF SOUND? Tested where the answer is
+  known. OUR board hands back its own projection ladder (cellWDev, exact), so
+  the bead-spacing ladder is checked against it directly; the reference has no
+  such truth, so it is checked against the board quad own width profile — the
+  ruler-free depth ladder output/stones/stones.mjs:633 already defines.
+    REFERENCE
+      y-bin        bead spacing   the picture own local scale   ratio (should be constant)
+       137- 232          13.71                       0.9007       15.217
+       232- 327          21.32                       0.9540       22.352
+       327- 421          23.64                       1.0073       23.465
+       421- 516          26.18                       1.0606       24.688
+       516- 611          31.06                       1.1139       27.882
+      -> ratio max/min 1.832    bead ladder far->near 2.266x  vs  the picture own 1.237x
+    OURS
+      y-bin        bead spacing   the picture own local scale   ratio (should be constant)
+        43- 432          41.18                      45.1605        0.912
+       432- 820          49.61                      48.8968        1.015
+       820-1209          54.39                      52.4728        1.037
+      1209-1597          58.56                      55.9822        1.046
+      1597-1986          59.38                      59.6404        0.996
+      -> ratio max/min 1.147    bead ladder far->near 1.442x  vs  the picture own 1.321x
+    ==> ON OUR BOARD the bead-spacing anchor reproduces a projection it was
+        never told about. ON THE REFERENCE IT DOES NOT: the far bins read a
+        spacing far smaller than the quad profile allows, which is the nearest-
+        neighbour picking a bead in a PARALLEL chain wherever the chains run
+        closer together than the beads do. THE REFERENCE FAR-BIN BEAD SPACING
+        IS NOT USABLE, and every depth-normalised number below is given against
+        BOTH it and the quad profile.
+
+  THE TWO BEAD ANCHORS DISAGREE BETWEEN THE SUBJECTS, exactly as STONES.txt
+  recorded: spacing/diameter is 2.62 on the reference and 4.41 on ours,
+  a factor of 1.683. Any height quoted in bead DIAMETERS and any height quoted
+  in bead SPACINGS therefore cannot both be right as a cross-subject transfer.
+  Both are printed and the spread is the band.
+
+  ONE ANCHOR IS DIFFERENT, and it is the one that makes a transfer legal at
+  all: on OUR board a bead is drawn once per OPEN CELL (js/game.js
+  drawCoinRow walks s.grid.orbs cell by cell), so OUR bead spacing IS one cell
+  by construction. On the reference it is a bead spacing and nothing more.
+  A height in BEAD SPACINGS is in CELLS on our side and in an unnamed unit on
+  the reference's. It is NOT a claim that the reference's bead spacing is its
+  tile — but if it were (one dot per tile is the Pac-Man convention and this
+  reference is a Pac-Man board), the two would be directly comparable.
+
+====================================================================================
+A2  FACE HEIGHT. CAMERA-FACING AND FAR, NEVER AVERAGED.
+====================================================================================
+  A PROJECTED HEIGHT IN PX CANNOT BE POOLED ACROSS DEPTH — the same world
+  height is a different number of pixels at each row — so the headline is the
+  PER-DEPTH-BIN aggregate, and the whole-ROI aggregate is printed only as a
+  diagnostic. (It is diluted: on the reference it reads a trough of
+  0.199 where the depth bins read 0.2-0.4.)
+
+  REFERENCE   walks: CAMERA-FACING 673 · FAR 763 · EAST/WEST 1310
+    y-bin       class   walks  depth_S  depth_N   S/N   PAIRED    h px   h calib   h shallow   walk px   h/walk
+     137- 232   S         84    0.070   0.085    0.8   no         n/a      n/a        n/a     20.0      n/a
+     137- 232   EW       109    0.085   0.085    1.0   no         n/a      n/a        n/a     19.0      n/a
+     232- 327   S        124    0.208   0.037    5.6   no         n/a      n/a        n/a     25.0      n/a
+     232- 327   EW       283    0.035   0.037    0.9   no         n/a      n/a        n/a     30.9      n/a
+     327- 421   S         96    0.204   0.067    3.0   FACE     24.19    28.17      30.24     27.5    0.881
+     327- 421   EW       346    0.038   0.067    0.6   no         n/a      n/a        n/a     32.7      n/a
+     421- 516   S        151    0.371   0.161    2.3   FACE     23.43    27.28      29.28     33.0    0.710
+     421- 516   EW       284    0.059   0.161    0.4   no         n/a      n/a        n/a     30.0      n/a
+     516- 611   S        218    0.311   0.038    8.2   FACE     23.12    26.91      28.90     28.0    0.826
+     516- 611   EW       287    0.064   0.038    1.7   no         n/a      n/a        n/a     18.4      n/a
+    WHOLE ROI   S        673    0.199   0.048    4.1   FACE     23.73
+    WHOLE ROI   EW      1310    0.038   0.048    0.8   no         n/a
+
+  OURS   walks: CAMERA-FACING 957 · FAR 952 · EAST/WEST 3377
+    y-bin       class   walks  depth_S  depth_N   S/N   PAIRED    h px   h calib   h shallow   walk px   h/walk
+      43- 432   S         80    0.373   0.318    1.2   no         n/a      n/a        n/a     36.0      n/a
+      43- 432   EW       257    0.194   0.318    0.6   no         n/a      n/a        n/a     42.0      n/a
+     432- 820   S        217    0.270   0.266    1.0   no         n/a      n/a        n/a     50.0      n/a
+     432- 820   EW       496    0.122   0.266    0.5   no         n/a      n/a        n/a     51.5      n/a
+     820-1209   S         80    0.510   0.263    1.9   no         n/a      n/a        n/a     51.0      n/a
+     820-1209   EW       733    0.075   0.263    0.3   no         n/a      n/a        n/a     52.0      n/a
+    1209-1597   S        308    0.241   0.388    0.6   no         n/a      n/a        n/a     56.0      n/a
+    1209-1597   EW       703    0.149   0.388    0.4   no         n/a      n/a        n/a     69.8      n/a
+    1597-1986   S        272    0.282   0.309    0.9   no         n/a      n/a        n/a     69.9      n/a
+    1597-1986   EW      1186    0.095   0.309    0.3   no         n/a      n/a        n/a     56.0      n/a
+    WHOLE ROI   S        957    0.136   0.224    0.6   no       37.07
+    WHOLE ROI   EW      3377    0.042   0.224    0.2   no         n/a
+
+  THE SAME HEIGHTS AGAINST EVERY ANCHOR, per depth bin, CAMERA-FACING only.
+  The spread ACROSS anchors is the uncertainty this picture cannot remove.
+  REFERENCE
+    y-bin        h px   / bead SPACING   / bead DIAMETER   / band width   / pool width
+     137- 232      —  no camera-facing face at this depth
+     232- 327      —  no camera-facing face at this depth
+     327- 421    24.19          1.0234           2.6387        0.3665        1.0079
+     421- 516    23.43          0.8947           2.2928        0.3661        0.9761
+     516- 611    23.12          0.7443           3.3236        0.6411        0.7425
+    MEDIAN OVER BINS             0.8947           2.6387        0.3665        0.9761
+    ... shallow-corrected        1.1184           3.2984        0.4581        1.2202
+
+  OURS
+    y-bin        h px   / bead SPACING   / bead DIAMETER   / band width   / pool width
+      43- 432      —  no camera-facing face at this depth
+     432- 820      —  no camera-facing face at this depth
+     820-1209      —  no camera-facing face at this depth
+    1209-1597      —  no camera-facing face at this depth
+    1597-1986      —  no camera-facing face at this depth
+
+  AND THE PER-EDGE-SEGMENT SPREAD (a segment is an 8-connected run of
+  classified boundary; pixels along one edge are not independent samples):
+    REFERENCE  S   segments  37  with a trough  32  h px p10 11.6  p50 20.7  p90 24.5   trough p50 0.324
+    REFERENCE  N   segments  36  with a trough  26  h px p10 9.4  p50 18.7  p90 35.1   trough p50 0.189
+    REFERENCE  EW  segments  61  with a trough  43  h px p10 7.2  p50 16.4  p90 27.6   trough p50 0.193
+    OURS       S   segments  49  with a trough  46  h px p10 6.4  p50 21.1  p90 40.6   trough p50 0.818
+    OURS       N   segments  43  with a trough  34  h px p10 10.1  p50 24.7  p90 45.0   trough p50 0.819
+    OURS       EW  segments 185  with a trough 168  h px p10 11.9  p50 33.2  p90 55.2   trough p50 0.492
+
+====================================================================================
+A3  DOES IT SCALE WITH THE PITCH? ORDERED BY DEPTH, FAR ROW FIRST.
+====================================================================================
+  A within-subject test: it needs no absolute anchor. A face that is a fixed
+  height in WORLD units projects proportionally to the local cell size, so
+  h / (a local in-picture scale) must be FLAT with depth. CONTROL.txt C3 shows
+  the discriminator working on known truth: world-fixed max/min 1.09 and
+  NON-monotone; screen-fixed 1.72 and MONOTONE.
+
+  REFERENCE  — CAMERA-FACING edges only
+    y-bin      walks   bead sp px   pic scale    h px    h/beadsp   h/picScale   h/beaddiam   h/band
+     137- 232      84        13.71      0.9007      —   no face at this depth
+     232- 327     124        21.32      0.9540      —   no face at this depth
+     327- 421      96        23.64      1.0073   24.19      1.0234      24.0136       2.6387   0.3665
+     421- 516     151        26.18      1.0606   23.43      0.8947      22.0884       2.2928   0.3661
+     516- 611     218        31.06      1.1139   23.12      0.7443      20.7522       3.3236   0.6411
+    -> RAW h in px             max/min 1.046   monotone: YES
+    -> h / bead spacing        max/min 1.375   monotone: YES
+    -> h / the picture scale   max/min 1.157   monotone: YES   (n 3 bins)
+
+  OURS  — CAMERA-FACING edges only
+    y-bin      walks   bead sp px   pic scale    h px    h/beadsp   h/picScale   h/beaddiam   h/band
+      43- 432      80        41.18     45.1605      —   no face at this depth
+     432- 820     217        49.61     48.8968      —   no face at this depth
+     820-1209      80        54.39     52.4728      —   no face at this depth
+    1209-1597     308        58.56     55.9822      —   no face at this depth
+    1597-1986     272        59.38     59.6404      —   no face at this depth
+    -> too few bins with a face to test a trend
+
+====================================================================================
+A4  WHICH EDGES CARRY FACES, AND HOW MUCH OF THE LOOK IS EAST/WEST
+====================================================================================
+  SKIRT AREA is summed PER DEPTH BIN as (classified boundary px in the bin) x
+  (that class's measured skirt height in the bin), because a px height at one
+  depth is not a px height at another. The FAR class carries no face by
+  construction, so its own skirt is this picture's bevel/AO baseline and the
+  subtracted column removes it.
+
+  REFERENCE
+    y-bin       len S   len N   len EW    h S     h N    h EW   trough S/N/EW      area S    area EW   EW share
+     137- 232      84      90      109   18.8    18.6    17.9   0.07/0.09/0.08       1580       1955     55.3%   <- every class at this depth is at the texture floor: NOISE
+     232- 327     124      81      283    0.0     0.0     0.0   0.21/0.04/0.03          0          0      0.0%
+     327- 421      96     234      346   24.2     0.0     0.0   0.20/0.07/0.04       2322          0      0.0%
+     421- 516     151     182      284   23.4    27.4    20.8   0.37/0.16/0.06       3538       5917     62.6%
+     516- 611     218     176      287   23.1     0.0     0.0   0.31/0.04/0.06       5039          0      0.0%
+    TOTAL                                                           12479       7873     38.7%
+    BASELINE-SUBTRACTED                                              7376          0      0.0%
+    PRESENCE-GATED  (only classes that pass the paired rule at that depth)     10899          0      0.0%
+    THE EVIDENCE BEHIND THAT ROW, whole-ROI trough depth:  CAMERA-FACING 0.199  ·  FAR 0.048  ·  EAST/WEST 0.038
+      EAST/WEST vs the FAR baseline = 0.79x  (1.00 = the side edges look exactly like the edges that cannot have a face)
+
+  OURS
+    y-bin       len S   len N   len EW    h S     h N    h EW   trough S/N/EW      area S    area EW   EW share
+      43- 432      80     139      257   43.2    10.7    30.0   0.37/0.32/0.19       3454       7714     69.1%
+     432- 820     217     102      496   37.4    21.0    19.4   0.27/0.27/0.12       8106       9628     54.3%
+     820-1209      80     235      733   37.9    11.1    33.7   0.51/0.26/0.08       3028      24700     89.1%
+    1209-1597     308     328      703   21.2    17.1    38.7   0.24/0.39/0.15       6532      27203     80.6%
+    1597-1986     272     148     1186   32.0    30.4    41.3   0.28/0.31/0.09       8701      48932     84.9%
+    TOTAL                                                           29820     118177     79.9%
+    BASELINE-SUBTRACTED                                              9983      49576     83.2%
+    PRESENCE-GATED  (only classes that pass the paired rule at that depth)         0          0      0.0%
+    THE EVIDENCE BEHIND THAT ROW, whole-ROI trough depth:  CAMERA-FACING 0.136  ·  FAR 0.224  ·  EAST/WEST 0.042
+      EAST/WEST vs the FAR baseline = 0.19x  (1.00 = the side edges look exactly like the edges that cannot have a face)
+
+  THE RAW ROW IS AN UPPER BOUND AND IT IS NOISE-DOMINATED. A height is only
+  meaningful where a trough exists; at the texture floor the estimator still
+  returns a number and it means nothing. The PRESENCE-GATED row is the answer,
+  and the trough line under it is the evidence, because it needs no height at all.
+
+  THE SOUTH-ONLY SIMPLIFICATION, AS A NUMBER. Our camera has NO YAW — povX in
+  js/game.js is a pure horizontal scale about the board centre, so no wall on
+  our board can ever present an east or west face — while the reference is
+  slightly off-axis and does show some. Whatever share of the reference's
+  skirt area sits on EAST/WEST edges is the part of the look a south-only face
+  structurally cannot reproduce. That number is printed above.
+
+====================================================================================
+A5  THE FACE'S VERTICAL PROFILE
+====================================================================================
+  REFERENCE
+    depth bin y 516-611, 218 camera-facing walks, 176 far walks.
+    s = 0 at the lava boundary. Y is a fraction of that class's OWN top-surface level.
+      s px   s/h    CAMERA-FACING Y   FAR Y    N-S    warmth S   warmth N
+       0.5   0.02          3.6539  1.8322  -1.8217    0.9245    0.8651  ##############################################################################################################
+       1.5   0.06          2.8925  1.1411  -1.7515    0.9134    0.7197  #######################################################################################
+       2.5   0.11          2.2476  1.0720  -1.1756    0.8963    0.5512  ###################################################################
+       3.5   0.15          1.7131  1.0459  -0.6672    0.8790    0.5328  ###################################################
+       4.5   0.19          1.3465  1.0060  -0.3405    0.8565    0.5306  ########################################
+       5.5   0.24          1.1405  0.9949  -0.1456    0.8427    0.5198  ##################################
+       6.5   0.28          1.0737  0.9819  -0.0918    0.8245    0.5168  ################################
+       7.5   0.32          0.9742  0.9727  -0.0015    0.8075    0.4957  #############################
+       8.5   0.37          0.9117  0.9727  0.0610    0.8039    0.4929  ###########################
+       9.5   0.41          0.8610  0.9540  0.0931    0.7894    0.4903  ##########################
+      10.5   0.45          0.8264  0.9576  0.1312    0.7841    0.4873  #########################
+      11.5   0.50          0.8118  0.9579  0.1461    0.7802    0.4881  ########################
+      12.5   0.54          0.7780  0.9321  0.1540    0.7747    0.4903  #######################
+      13.5   0.58          0.7487  0.9403  0.1916    0.7675    0.4906  ######################
+      14.5   0.63          0.7491  0.9242  0.1751    0.7566    0.4929  ######################
+    LUMINANCE TOP-TO-BOTTOM   s/h 0.90 0.7092  ·  0.70 0.7315  ·  0.50 0.8118  ·  0.30 1.0173  ·  0.10 2.2476
+    WARMTH  (r-chroma)        s/h 0.90 0.5353  ·  0.70 0.7412  ·  0.50 0.7802  ·  0.30 0.8139  ·  0.10 0.8963
+    TROUGH  Y/top 0.6916 at s 18.5 px = 0.80 h
+    LIT BASE  peak Y/top 3.1740 at s 0.5 px;  half-height reaches s 3.25 px
+              = 0.141 OF THE FACE   ·   peak/trough 4.589   ·   warmth peak/trough 1.351
+    TEXTURE CONTINUITY, paired: the face band [0.20h,0.80h] against the TOP SURFACE
+    of the SAME edge [1.25h,1.85h] — never against a global average.
+      dark-seam density   face 0.0316   top 0.0841   ratio 0.376   (204 edges, 72041/55734 px)
+      grain (p84-p16)/2m  face 0.2872   top 0.1519   paired ratio 1.890
+      CONTROL.txt C4 poles: cobbles carried DOWN the face = seam 0.081, grain 1.049;
+                            a FLAT face                   = seam 0.036, grain 0.120
+      CAVEAT, STATED: the GRAIN statistic is inflated by the face own vertical
+      luminance ramp, and on the reference that ramp is far stronger than in the
+      control (the profile above falls about 2x across the band the statistic is
+      taken over). The SEAM DENSITY is the ramp-insensitive arm — it counts
+      curvature ridges and excludes every ridge parallel to the walk — so the
+      texture verdict is read off the seam density, the grain corroborating only.
+    CROSS-CHECK, the S-minus-N difference estimator: D_max 0.144  h n/a px.
+    IT IS REPORTED AND NOT USED: CONTROL.txt C7 shows it carries a floor of
+    ~8 px from the shore-glow difference between the two classes, so it cannot
+    distinguish a short face from none. It is a corroboration, not a height.
+
+  OURS
+    NO CAMERA-FACING FACE AT ANY DEPTH (whole-ROI depth_S 0.136 vs depth_N 0.224, S/N 0.61).
+    The profile below is printed anyway, so the shape can be judged.
+    depth bin y 820-1209, 80 camera-facing walks, 235 far walks.
+    s = 0 at the lava boundary. Y is a fraction of that class's OWN top-surface level.
+      s px   s/h    CAMERA-FACING Y   FAR Y    N-S    warmth S   warmth N
+       0.5    n/a          2.7255  3.7784  1.0529    0.8142    0.8791  ##################################################################################
+       1.5    n/a          0.9420  2.3185  1.3765    0.7134    0.7157  ############################
+       2.5    n/a          0.8288  1.6089  0.7801    0.6898    0.6767  #########################
+       3.5    n/a          0.8737  1.1375  0.2638    0.6366    0.6563  ##########################
+       4.5    n/a          0.9636  0.9837  0.0202    0.6031    0.6318  #############################
+       5.5    n/a          0.9599  0.8897  -0.0701    0.5778    0.6203  #############################
+       6.5    n/a          1.0003  0.8561  -0.1442    0.5555    0.6056  ##############################
+       7.5    n/a          1.0394  0.7280  -0.3115    0.5368    0.5954  ###############################
+       8.5    n/a          1.0358  0.6006  -0.4352    0.5387    0.5863  ###############################
+       9.5    n/a          0.9803  0.6195  -0.3608    0.5505    0.5763  #############################
+      10.5    n/a          0.9961  0.6768  -0.3192    0.5658    0.5569  ##############################
+      11.5    n/a          1.0391  0.8223  -0.2168    0.5612    0.5464  ###############################
+      12.5    n/a          1.0054  0.9213  -0.0842    0.5926    0.5351  ##############################
+      13.5    n/a          0.9747  0.9403  -0.0344    0.6115    0.5243  #############################
+      14.5    n/a          0.9875  0.9313  -0.0562    0.5776    0.5135  ##############################
+      15.5    n/a          0.9308  0.9283  -0.0024    0.5775    0.5097  ############################
+      16.5    n/a          0.9132  0.9118  -0.0014    0.5115    0.5073  ###########################
+      17.5    n/a          0.8702  0.9205  0.0503    0.5088    0.5018  ##########################
+      18.5    n/a          0.9120  0.8796  -0.0323    0.4908    0.5004  ###########################
+      19.5    n/a          0.9580  0.8739  -0.0841    0.4918    0.4967  #############################
+      20.5    n/a          0.9682  0.8643  -0.1039    0.4877    0.4941  #############################
+      21.5    n/a          0.9373  0.8590  -0.0783    0.4853    0.4968  ############################
+      22.5    n/a          0.9506  0.8429  -0.1077    0.4897    0.4974  #############################
+      23.5    n/a          0.9853  0.8587  -0.1266    0.4885    0.4962  ##############################
+      24.5    n/a          1.0054  0.8834  -0.1219    0.4882    0.4970  ##############################
+      25.5    n/a          0.9980  0.8663  -0.1317    0.4937    0.4941  ##############################
+      26.5    n/a          1.0124  0.8768  -0.1356    0.4952    0.4913  ##############################
+      27.5    n/a          1.0129  0.8661  -0.1468    0.4997    0.4882  ##############################
+      28.5    n/a          1.0221  0.8362  -0.1859    0.5031    0.4870  ###############################
+      29.5    n/a          1.0527  0.8729  -0.1798    0.5473    0.4856  ################################
+      30.5    n/a          1.0226  0.8894  -0.1332    0.6340    0.4829  ###############################
+      31.5    n/a          0.7741  0.8840  0.1099    0.6451    0.4845  #######################
+      32.5    n/a          0.3308  0.8587  0.5280    0.6295    0.4861  ##########
+      33.5    n/a          0.4168  0.8686  0.4518    0.5602    0.4877  #############
+      34.5    n/a          0.5359  0.8983  0.3624    0.5277    0.4889  ################
+      35.5    n/a          0.6584  0.9045  0.2461    0.5090    0.4886  ####################
+      36.5    n/a          0.6529  0.8918  0.2390    0.5116    0.4889  ####################
+      37.5    n/a          0.7026  0.8364  0.1337    0.5161    0.4896  #####################
+      38.5    n/a          0.7274  0.8435  0.1162    0.5166    0.4941  ######################
+      39.5    n/a          0.7508  0.7496  -0.0011    0.5173    0.4951  #######################
+      40.5    n/a          0.6953  0.7145  0.0192    0.5114    0.5000  #####################
+      41.5    n/a          0.7299  0.7125  -0.0175    0.5104    0.5000  ######################
+      42.5    n/a          0.6367  0.7243  0.0875    0.5088    0.5102  ###################
+      43.5    n/a          0.5382  0.7692  0.2310    0.5169    0.5165  ################
+      44.5    n/a          0.6135  0.8273  0.2137    0.5192    0.5151  ##################
+      45.5    n/a          0.5058  0.9099  0.4041    0.5153    0.5124  ###############
+      46.5    n/a          0.6203  0.9144  0.2941    0.5306    0.5104  ###################
+      47.5    n/a          0.7848  0.9351  0.1503    0.5368    0.5096  ########################
+      48.5    n/a          0.8552  0.9193  0.0640    0.5273    0.5052  ##########################
+      49.5    n/a          0.9694  0.8096  -0.1597    0.5157    0.5137  #############################
+      50.5    n/a          0.9745  0.8483  -0.1262    0.5169    0.5224  #############################
+      51.5    n/a          0.9326  0.8286  -0.1040    0.5040    0.5304  ############################
+      52.5    n/a          0.9303  0.7756  -0.1547    0.5052    0.5351  ############################
+      53.5    n/a          0.9326  0.6928  -0.2398    0.5080    0.5506  ############################
+    TEXTURE CONTINUITY, paired: the face band [0.20h,0.80h] against the TOP SURFACE
+    of the SAME edge [1.25h,1.85h] — never against a global average.
+      dark-seam density   face 0.0000   top 0.0000   ratio 0.000   (0 edges, 0/0 px)
+      grain (p84-p16)/2m  face n/a   top n/a   paired ratio n/a
+      CONTROL.txt C4 poles: cobbles carried DOWN the face = seam 0.081, grain 1.049;
+                            a FLAT face                   = seam 0.036, grain 0.120
+      CAVEAT, STATED: the GRAIN statistic is inflated by the face own vertical
+      luminance ramp, and on the reference that ramp is far stronger than in the
+      control (the profile above falls about 2x across the band the statistic is
+      taken over). The SEAM DENSITY is the ramp-insensitive arm — it counts
+      curvature ridges and excludes every ridge parallel to the walk — so the
+      texture verdict is read off the seam density, the grain corroborating only.
+    CROSS-CHECK, the S-minus-N difference estimator: D_max 1.177  h 4.55 px.
+    IT IS REPORTED AND NOT USED: CONTROL.txt C7 shows it carries a floor of
+    ~8 px from the shore-glow difference between the two classes, so it cannot
+    distinguish a short face from none. It is a corroboration, not a height.
+
+====================================================================================
+A6  THE FACE / SHORE SEPARATION, ITS RULE, AND ITS ERROR RATE
+====================================================================================
+  THE RULE, restated. A face and a lava shore-glow both sit at a stone->lava
+  boundary and both are bright at the bottom. They differ in what comes NEXT
+  going into the stone: a shore decays to the top surface FROM ABOVE and never
+  goes below it; a face puts a TROUGH between the bright base and the top
+  surface. Presence is decided by comparing that trough to the FAR class of
+  the same picture (M4), which cannot carry a face.
+
+  ERROR RATES, MEASURED, on synthetic fields whose answer is known:
+    MISS   0 of 220 edge segments over H_true 3..24 px (C1); the paired rule
+           called FACE on every H >= 3 field and NO FACE on H = 0
+    FALSE  H_true 0 with a 2-px bevel:      S/N 0.9  -> no face   (C1)
+           bare shore on both edges:        S 0.019 vs N 0.150    (C2)
+           faceless at C 0.52 (our contrast): S/N 0.78 -> no face (C6)
+           faceless at C 0.88:                S/N 0.71 -> no face (C6)
+    LOST   a face only 0.95x as bright as its top surface (trough 0.037) is
+           NOT detected (C8). Anything shallower than that is invisible here.
+
+  ON REAL DATA, the in-picture check: a FAR edge cannot carry a face, so every
+  FAR segment with a trough is this picture's own bevel / AO / cast shadow.
+    REFERENCE  FAR segments with a trough >= 0.05: 26/36   median h 18.72 px   median trough 0.189
+               CAMERA-FACING the same: 32/37   median h 20.66 px   median trough 0.324
+    OURS       FAR segments with a trough >= 0.05: 34/43   median h 24.69 px   median trough 0.819
+               CAMERA-FACING the same: 46/49   median h 21.12 px   median trough 0.818
+
+====================================================================================
+A7  THE STEP RIDGES — REPORT ONLY
+====================================================================================
+  Tim circled block-on-block step terracing bottom-right. Is it a SECOND
+  treatment or the SAME face appearing at a stone->stone height change? The
+  discriminator is whether its height and profile match the stone->lava faces.
+  DETECTION: dark ridges (crackdet.ridges sign -1, on a locally normalised
+  luminance so the face itself cannot win every pixel) inside stone, at least
+  1.0 local bead spacing from any lava, ridge normal within 30 deg of
+  vertical, in runs of at least 0.6 bead spacings. Their dark-band THICKNESS
+  is the same half-recovery rule applied to BOTH normals and summed, so the
+  number is commensurable with a face height.
+
+  REFERENCE
+    dark-ridge px in stone 39476 · near-horizontal AND far from lava 6183 · runs >= 12 px: 116 · measurable: 59
+    step-ridge dark-band THICKNESS px   p10 4.43   p50 12.94   p90 26.81
+    in bead spacings                    p50 0.6377
+    the same subject's CAMERA-FACING stone->lava face   p50 23.43 px = 0.8947 bead spacings
+    RATIO  step-ridge thickness / stone->lava face height = 0.552
+    PROFILE  upper-arm / lower-arm half-width 1.140  (1.00 = the band is symmetric about its own ridge)
+             lower plateau / upper plateau    1.016  (>1 = the stone BELOW the ridge is brighter, i.e. lit at the step's foot)
+
+  OURS
+    dark-ridge px in stone 153294 · near-horizontal AND far from lava 23862 · runs >= 30 px: 74 · measurable: 66
+    step-ridge dark-band THICKNESS px   p10 4.55   p50 6.36   p90 16.50
+    in bead spacings                    p50 0.1281
+    the same subject's CAMERA-FACING stone->lava face   p50 n/a px = n/a bead spacings
+    RATIO  step-ridge thickness / stone->lava face height = n/a
+    PROFILE  upper-arm / lower-arm half-width 1.055  (1.00 = the band is symmetric about its own ridge)
+             lower plateau / upper plateau    1.000  (>1 = the stone BELOW the ridge is brighter, i.e. lit at the step's foot)
+
+====================================================================================
+PROVENANCE AND PICTURES
+====================================================================================
+  js/game.js blob BEFORE the run  71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+  js/game.js blob AFTER  the run  71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+  ==> UNCHANGED — every number above is against that one blob
+  repo HEAD at the time of the run 8777e45073d65d2c5da52a62f5a3c3e3bb2653c1
+  (a concurrent agent committed to this branch while this ran; js/game.js did
+   not move, and this round wrote only inside output/dropface/)
+  OVERLAYS — judge these BEFORE the tables:
+    PEEK-REF.png / PEEK-REF-8X.png      the raw reference, LOOKED AT FIRST
+    REF-FACES.png / REF-FACES-ZOOM.png  green = camera-facing · magenta = far
+    OURS-FACES.png / OURS-FACES-ZOOM.png blue = east/west · YELLOW = the measured
+                                        top of the face at that depth
+    REF-BAND.png / OURS-BAND.png        the MEASURED FACE BAND painted onto the
+                                        art at 4x/3x, raw above, band below —
+                                        the picture to judge the height by eye
+    SYN-FACES.png                       the synthetic control, raw | marked
+====================================================================================
+WHAT THE MEASUREMENT ACTUALLY SAYS — read this before quoting any number
+====================================================================================
+
+1. THE REFERENCE HAS A CAMERA-FACING DARK SKIRT AND OUR BOARD DOES NOT. This is
+   the whole finding and it does not depend on any anchor, any tile, or any
+   absolute threshold. In each picture the FAR edges are the null — a far edge
+   cannot show a wall — and the comparison is within one picture:
+     REFERENCE  camera-facing trough 0.199  ·  far 0.048  ·  ratio 4.13x
+     OURS       camera-facing trough 0.136  ·  far 0.224  ·  ratio 0.61x
+   OURS IS INVERTED. Our deepest skirt is on the FAR edges, at every one of the
+   five depth bins, and our camera-facing edges never clear the far baseline.
+   That is consistent with the recess lip having been sized off the far profile.
+
+2. FACE HEIGHT, WITH ITS BAND. It is measurable in 3 of the reference's 5 depth
+   bins (the two far bins are UNMEASURABLE, not empty — see 6).
+     RAW half-recovery height   24.19 · 23.43 · 23.12 px, median 23.43 px
+     calibrated (C1)            27.28 px
+     shallow-corrected (C8)     29.28 px  <- the reference's trough is shallow, so use this
+   AND AGAINST EVERY ANCHOR THE PICTURE SUPPLIES (raw / shallow-corrected):
+     bead SPACING     0.895 / 1.118      bead DIAMETER   2.639 / 3.298
+     band WIDTH       0.367 / 0.458      pool WIDTH      0.976 / 1.220
+   THE ANCHORS DO NOT AGREE AND THAT DISAGREEMENT IS THE UNCERTAINTY. In bead
+   spacings the face is about nine tenths of a spacing; in bead diameters it is
+   about two and a half. STONES.txt already recorded those two disagreeing by
+   1.35x between the subjects; measured here the disagreement is 1.68x.
+
+   ON TIM'S "ROUGHLY A THIRD OF A TILE": the reference has no recoverable tile,
+   so the estimate cannot be confirmed or refuted as stated. What CAN be said:
+     - against the reference's own BAND WIDTH the face is 0.46 of a band,
+       and a band on our board is 1 + 2*RECESS.M = about 1.94 cells wide, so if the
+       reference's band were also ~1.94 cells the face would be about 0.89 cells;
+     - against the reference's BEAD SPACING it is 1.12 of a spacing, and if a
+       bead sits on every tile (the Pac-Man convention, and it is exactly true on
+       OUR board) that is 1.12 of a tile;
+     - against the ADOPTED 50 px/tile of STONES.txt S1 (asserted, not derived) it
+       is 0.59 of a tile at mid-board.
+   THOSE THREE SPAN 0.59 TO 1.12 TILES. Tim's third of a tile sits
+   inside that band but the band is too wide for the estimate to be called
+   confirmed. THE ANCHOR-FREE FORM IS THE ONE A BAR SHOULD BE WRITTEN ON:
+     THE FACE IS 0.458 OF THE LOCAL STONE BAND WIDTH, or equivalently 1.220 of the
+     local POOL width. Both are ratios of two things the picture supplies at the
+     same depth, and neither needs a tile.
+
+3. IT DOES NOT SCALE WITH THE PITCH — it is nearly CONSTANT IN PIXELS.
+     raw h px, far to near:      24.19  23.43  23.12   max/min 1.046
+     h / bead spacing:           max/min 1.375, MONOTONE falling toward the viewer
+   A world-fixed face would grow toward the viewer in proportion to the local
+   cell; this one does not move at all. CONTROL.txt C3 shows the discriminator
+   working on known truth (world-fixed 1.09 non-monotone, screen-fixed 1.72
+   monotone), so the shape of this result is the screen-fixed one.
+   THE CAVEAT THAT KEEPS IT FROM BEING A VERDICT: it rests on THREE bins, the
+   two far bins are unmeasurable, and the depth span those three cover is only
+   1.106x of scale. A 1.046x spread over a 1.106x scale change is weak evidence for
+   EITHER story. Reported as a LEAN, not a finding.
+
+4. THE EAST/WEST FACE IS NOT DETECTABLE, SO THE SOUTH-ONLY SIMPLIFICATION COSTS
+   ESSENTIALLY NOTHING.
+     REFERENCE whole-ROI trough:  camera-facing 0.199  far 0.048  east/west 0.038
+     east/west over the far baseline 0.79x — the side edges read like the edges
+     that cannot carry a face at all. 0 of the 5 depth bins pass the presence
+     rule on east/west, and the presence-gated east/west area share is 0.0%.
+   AS AN UPPER BOUND, NOT A ZERO: a face whose trough is under about 0.04 is
+   invisible to this instrument (C8), and the east/west trough is 0.038. So the
+   honest statement is "no east/west face is detectable", and the size of what
+   could be hiding under that is a face no more than ~0.95x as dark as its own
+   top surface. THE SOUTH-ONLY REPRODUCTION IS THEREFORE NOT A KNOWN LOSS — it
+   is a loss of at most what sits below the detection floor.
+
+5. THE VERTICAL PROFILE, and it is what says the skirt is a WALL and not a
+   painted band. In the reference's best-sampled depth bin:
+     a LIT BASE at the bottom, peaking 3.17x the top surface's own level at the
+     lava boundary and falling to half of that by 3.25 px = 0.14 OF THE FACE;
+     it is 4.59x the trough and 1.35x warmer;
+     LUMINANCE then falls monotonically to a trough of 0.69 at 0.80 of the face,
+     i.e. the body of the face is about 30% DARKER than the surface it belongs to;
+     WARMTH falls monotonically up the face, 0.90 at the base to 0.54 at the top —
+     the face is lit from BELOW, by the lava, which is exactly what Tim described;
+     TEXTURE: the dark-seam density inside the face is 0.032 against 0.084 on the
+     top surface of the SAME edge, a ratio of 0.38 — against control poles of
+     0.081 for a face carrying the cobble field and 0.036 for a flat one. The
+     reference is FOUR TIMES the "cobbles carried down" pole, so the cobbles do
+     not merely continue down the face, the face is MORE seamed than its own top.
+
+6. WHAT COULD NOT BE ESTABLISHED — stated as unverified, not omitted.
+   (a0) HOW MUCH OF ITS OWN WALK THE REFERENCE FACE FILLS, and why that is not
+       a defect here. The h/walk column in A2 reads 0.881 / 0.710 / 0.826 for the
+       three measurable bins. C9 swept exactly that ratio on known truth and
+       found the recovery falling from 0.92 at h/walk 0.66 to 0.81 at 0.85, and
+       then the face being LOST rather than inflated. So the reference height is
+       inside the validated range and, if anything, is UNDER-read there — which
+       is the same direction as the C8 shallow-trough correction and is why the
+       shallow-corrected column is the one to quote.
+       THE BIN WITH THE MOST MARGIN (y 421-516, h/walk 0.710, C9 recovery 0.90)
+       reads 23.43 px, against 24.19 and 23.12 in the two tighter bins: the three
+       agree to 4.6%, which is what a range artefact would not do.
+   (a) THE TWO FAR DEPTH BINS. The walk cannot run past the band it is in, and
+       in those bins the walk is 20 and 25 px long against a face measured at
+       23 px. C9 shows the estimator losing a face past h/walk ~0.85.
+       Those bins are UNMEASURABLE, not faceless, and no reading from them
+       is quoted anywhere above.
+   (b) WHETHER THE SKIRT IS GEOMETRY. A still picture cannot separate a wall
+       from a painted band of the same height and profile. The lit base, the warmth
+       gradient and the seam density are consistent with a wall and are not proof.
+   (c) THE REFERENCE'S TILE. Unchanged from STONES.txt: not recoverable. Every
+       number above that mentions a tile is conditional and says so.
+   (d) THE REFERENCE'S FAR-ROW BEAD SPACING is not usable (A1b): its ladder runs
+       2.27x across the ROI where the picture's own quad profile allows 1.24x.
+       The same instrument reproduces our board's projection to 1.15 max/min, so
+       the defect is the reference's dense parallel bead chains, not the code.
+   (e) OUR BOARD'S OWN NUMBERS ARE AT THE TEXTURE FLOOR. Our local contrast is
+       0.516, and C6 measured a FACELESS field at C 0.517 producing a trough of 0.219.
+       Our camera-facing bins read 0.24-0.51 and our far bins 0.26-0.39. Our board
+       is statistically indistinguishable from a faceless board of its own
+       contrast on the camera-facing edges. That is a CEILING on what can be said
+       about our board from a single frame, and it is why the presence rule here
+       is paired and not absolute.
+   (f) THE STEP RIDGES ARE MEASURED BUT THE SAMPLE IS SMALL. 59 measurable runs
+       on the reference, and the detector cannot tell a step from a wide grout
+       seam except by thickness.
+
+7. THE STEP RIDGES — the verdict asked for, with its evidence.
+   The reference's near-horizontal dark bands far from lava are HALF the height
+   of its stone->lava faces (12.94 px against 23.43 px, ratio 0.55) and they have
+   NO LIT FOOT: the stone below such a band is 1.016x the stone above it, against
+   a stone->lava face whose base peaks at 3.17x its own top surface. So they are
+   NOT the same treatment appearing at a stone->stone height change — they are
+   shorter, symmetric about their own centreline (1.14 upper/lower) and unlit.
+   THEY ARE NOT FREE. Nothing in the current renderer produces a stone->stone
+   height change, so they would need a second height field over the wall mass
+   plus its own shading pass. Recommend NOT building them this round.
+

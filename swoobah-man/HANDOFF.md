@@ -145,6 +145,47 @@ reveals it was measuring something stale, that finding outranks the fix.
 
 ## 4. WHAT TO DO NEXT — RANKED
 
+### 4.0d THE INSTRUMENT LEDGER — four non-determinisms, three fixed, one named and gated
+Every measured number in this project comes off this instrument. Four sources of
+non-determinism have been found; **three are fixed at root and the fourth is gated, not solved.**
+
+| # | source | status | fix |
+|---|---|---|---|
+| 1 | **GPU rasterizer** | FIXED | `--disable-gpu` in `PIN_ARGS`. Identical bytes rendered boards differing in **9.93% of pixels** without it. |
+| 2 | **the animation clock** | FIXED | `S.frame = 0` in `grabOurs`. The coin sheet's spin cell is `floor(frame/6)%10` — **one cell shared by all 509 coins** — so the shot's frame was a function of wall-clock latency. Flags alone left **5 distinct hashes in 6 renders**. |
+| 3 | **the ready-condition** | FIXED | `&& VIEW.TEX.bakes() >= 1` in `grab.mjs`. It waited for ASSETS and for nothing that had **painted**, so lazily-built sprites rasterised *inside* the measured frame. Forced arm 8/8 → 0/8, p = 1.55e-4. |
+| 4 | **UNKNOWN** | **NAMED AND GATED** | Low-rate off-frames survive all three fixes. A first attribution (`grabRef` decoding the reference JPEG) is **explicitly refuted** — an off-frame appeared on a page `grabRef` never touched. |
+
+**THE GATE FOR #4** (Tim, 2026-08-20): fingerprint-gated subject selection — 3 probe pages → modal
+hash → the analysis page redrawn until it matches → **every rejected page reported.** That makes
+numbers reproducible with the cause unknown.
+**AND ITS REJECTION RATE IS A REPORTED NUMBER IN EVERY RUN THAT USES IT** — pages drawn, pages
+rejected, rate. **ESCALATION RULE, set now rather than later: if the rate exceeds 1 IN 10 PAGES on
+any run, the workaround is masking something growing and the hunt happens then.**
+
+**WHY THIS LEDGER EXISTS:** four verdicts in one session were overturned by instruments, not art —
+a bar solved on a two-mode ruler, a "lava-dominant" board that was a dead code path, a primary bar
+that was frame-conditional, and a size statistic that was measuring detector completeness. **The
+instrument has been wrong more often than the art, and this table is the cheapest way to stop
+re-learning it.**
+
+### 4.0e THE TOOLBOX — reusable instruments, kept because the map round will want them
+- **MUTUAL-BEST IoU REGION MATCHER** (`output/stones/FIXPOP/fixpop.mjs`). Pixel Jaccard, IoU > 0.5,
+  mutual best — **one-to-one by arithmetic**, no greedy pass, since two regions of one labelling
+  are disjoint and cannot both cover half the same target. Collisions 29/7 at IoU 0.3/0.4 and
+  **ZERO at 0.5/0.6/0.7**. Self-match against an **independent re-render**: 1135/1135, 0 unmatched
+  either side, min IoU 1.000000 — **error rate 0 in 1135**. Translated must-fail controls collapse
+  99.5% → 1.2% across 1–8 px.
+  **This is the instrument this session lacked at the start**: it is what separates "the art
+  changed" from "the sample changed", and it is the reason the SHELL question got a real answer
+  instead of a plausible one. **§4.0c's map round re-baselines everything ONCE on a new board —
+  use this to do it**, and to prove any before/after is comparing the same objects.
+- **THE RE-ROLL CONTROL** (`output/stones/cobpics.mjs`). Re-roll a field at the SAME scale and
+  diff: it separates "this statistic responds to the change" from "this statistic responds to any
+  re-lattice at all". It killed an 87% per-pixel diff down to a real 12%.
+- **THE FINGERPRINT GATE** (above) and the **no-op control** pattern: a fix to an instrument must
+  be shown to change *nothing* on the subject it was not meant to affect.
+
 ### 4.0c ⚠ DIRECTION DECISION 2026-08-20 — THE BOARD WILL BE REPLACED WITH A COMPACT MAP
 **THIS REVERSES "the 25×50 board stays". Read it before planning any round.** Decided by Tim;
 **no work has started and none starts until the sequence below reaches it.**
