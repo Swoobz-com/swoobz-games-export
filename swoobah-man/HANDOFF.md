@@ -184,6 +184,43 @@ It is a REAL regression and it is **queued for its own pass AFTER Job 3**, for a
 against ground that is about to move. When it runs, its baseline is fresh-measured per law ⑨ —
 the `3.02:1 / +0.02` recorded further down this file is stale and must not be quoted.
 
+> **⚠ BASELINE SETTLED 2026-08-20 — THE PASS USES 2.75:1, NOT 2.68 (Tim).** The COB_S round
+> re-measured it on the **pinned** instrument and read **2.75:1**. The `2.68:1` above was taken
+> **unpinned**, so **0.07 of its −0.32 margin was instrument path, not art**. This is law ⑨'s
+> third instance in one session and the most instructive one: the figure had *already* been
+> corrected once (3.02 → 2.68) and the correction was *itself* taken on the wrong instrument.
+> **A number is not fixed by being corrected — it is fixed by being re-measured on the pinned
+> instrument in the round that uses it.** The dead-coin pass starts from **2.75:1, margin −0.25**.
+
+### 4.0b PARKED BY TIM 2026-08-20 — STONE SCALE. DO NOT REOPEN WITHOUT HIM.
+`COB_S` **re-locks at 0.286**. It was unlocked for one round, refuted as a lever, and re-locked.
+No stone-scale work happens without Tim reopening it. Three artefacts are recorded so that a
+future round starts from them instead of rediscovering them:
+
+1. **THE SIGN OF THE SIZE ERROR IS UNKNOWN — reconcile the two pool definitions before ANY
+   future size bar.** Our p50 stone diameter is **14.0 px / 0.283 cells and did not move**
+   between the two rounds that disagreed; the reversal is entirely in the **band**, which moved
+   1.43 → 1.17 cells. This repo carries **two incompatible pool definitions**, and the direction
+   flips with the choice: **stones pool → ours 1.19× TOO BIG · cracks pool → ours 0.87× TOO
+   SMALL.** No size bar is trustworthy until that is settled.
+2. **THE "×2 IDENTITY" IS NOT AN IDENTITY.** Seam-spacing-in-band-half-widths is not twice
+   diameter-over-band by geometry. Exactly, `S2/S1 = 2/(ρ·D)` — the factor is **detector
+   completeness**, not geometry. Proven on synthetic Voronoi fields of known diameter in bands
+   of known width: a **true 2.14× size change moves S2 by only 1.075×** while S1 moves 1.537×.
+   The reference appearing to satisfy it (0.514 vs 0.538) was its completeness sitting near 1.
+   **A cross-subject comparison of S2 is not a size comparison.**
+3. **THE ONE LEAD, AND IT IS NOT A BAR.** Grain autocorrelation half-lag is the only statistic
+   that survived a **re-roll control** (same `COB_S`, different lattice): a per-pixel diff said
+   87% of stone pixels moved, the re-roll control said 75%, so six sevenths of that was
+   re-rolling and not scale. Half-lag reads **1.50 / 1.85 / 2.54 CSS px** across a 4.20× chord
+   and moves **0.01 px** under the re-roll; the reference reads **2.87** at the bead anchor —
+   which **supports growing the stones**, on an instrument **no bar is written on and which has
+   no synthetic ground-truth control yet**. A lead. Validate it before believing it.
+
+Also settled by that round: `COB_BIG` needs no change (top-decile share moves 2.8% across a
+4.20× chord, less than the crack term's own effect), and `COB_GROUT` correctly stays fixed in
+cells (crack FWHM / band width already matches at 0.0652 vs 0.0606, both in cells).
+
 ### 4.1 TIM'S PHONE — everything else is behind this
 `output/pitch/BOARD-{1-SPAWN,2-MID,3-GATE}-{ATSIZE377,DEVICE,FARROW6X}.png`. Judge on ATSIZE377
 only; the 6x crops are inspection and are taken off the CSS frame deliberately, never the device
