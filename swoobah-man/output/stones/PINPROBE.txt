@@ -1,0 +1,52 @@
+PINPROBE — is the rasterizer pinned?  output/stones/pinprobe.mjs
+==============================================================================================
+the ONE build every row below renders:  js/game.js  438799 bytes  sha256 c2dcf5dc8c9f0bff37a27c6f2438bdac67f968c7cce396329571d2f46a564884
+served on port 5542, read back over the wire, so every condition is proved to be the same bytes
+2 fresh browser launches x 3 fresh pages = 6 measured renders per condition
+
+── unpinned  ──────────────────────────────────────────────────────────
+   args: --no-sandbox --force-color-profile=srgb --disable-lcd-text --hide-scrollbars
+   launch 0 page 0   1131x1989   sha256 59b11dfa7f919314395afe8bd70f7c660d52c64fc298daa2e59241b616d782e0   black      0   cam 1846292052
+   launch 0 page 1   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   launch 0 page 2   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   launch 1 page 0   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   launch 1 page 1   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   launch 1 page 2   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   DISTINCT RAW-RGBA HASHES: 2   <= NOT PINNED    distinct camera states: 1 (the camera is NOT the variable)
+   two of those states differ in 303368 of 2249559 px (13.49%), maxdelta 61, box x 0..1130 y 0..1988
+   of which 2120 px lie inside the 191x81 HUD text box (0.7% of the difference)
+
+── unpinned + warm-up  ────────────────────────────────────────────────
+   args: --no-sandbox --force-color-profile=srgb --disable-lcd-text --hide-scrollbars   + a discarded warm-up page before every measured page
+   launch 0 page 0   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   launch 0 page 1   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   launch 0 page 2   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   launch 1 page 0   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   launch 1 page 1   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   launch 1 page 2   1131x1989   sha256 17ad37d90f4b92f7616e790774ea5ff59c846bfdb0699d043d61beed3ca01b08   black      0   cam 1846292052
+   DISTINCT RAW-RGBA HASHES: 1   <= CONSTANT    distinct camera states: 1 (the camera is NOT the variable)
+
+── pinned (--disable-gpu)  ────────────────────────────────────────────
+   args: --no-sandbox --force-color-profile=srgb --disable-lcd-text --hide-scrollbars --disable-gpu
+   launch 0 page 0   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   launch 0 page 1   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   launch 0 page 2   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   launch 1 page 0   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   launch 1 page 1   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   launch 1 page 2   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   DISTINCT RAW-RGBA HASHES: 1   <= CONSTANT    distinct camera states: 1 (the camera is NOT the variable)
+
+── pinned + warm-up  ──────────────────────────────────────────────────
+   args: --no-sandbox --force-color-profile=srgb --disable-lcd-text --hide-scrollbars --disable-gpu   + a discarded warm-up page before every measured page
+   launch 0 page 0   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   launch 0 page 1   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   launch 0 page 2   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   launch 1 page 0   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   launch 1 page 1   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   launch 1 page 2   1131x1989   sha256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18   black      0   cam 1846292052
+   DISTINCT RAW-RGBA HASHES: 1   <= CONSTANT    distinct camera states: 1 (the camera is NOT the variable)
+
+VERDICT
+  constant across all 6 renders: unpinned + warm-up · pinned (--disable-gpu) · pinned + warm-up
+  A condition is only adopted if it is the CHEAPEST one that is constant — a flag that a
+  constant condition does not need is an unmeasured change to the instrument.

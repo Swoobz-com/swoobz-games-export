@@ -7,15 +7,45 @@ frozen axis L (derived as stones.mjs does, over 938 reference regions)
 ours band rows 13..23 (canvas y 437..1025)
 reference band image rows 273..449, 312 stones
 the base shot reports the AO hook as PRESENT, amplitude 1.4994
+the base shot's RENDER-STATE FINGERPRINT   sha256 99f4cdeaab6f43de680cd8227acc2332b297e1e73d2fa5a764070ea2bdcb4a91  pure#000000 0  cam 1992943096
 
 THE COLOUR LAW vs THE BASE-SHADOW AMPLITUDE — measure.mjs's frame, ONE page load
   build served: COB_BEV 0.18 · COB_GROUT_D 0.6 · COB_AO_A in file 1.4994
-  js/game.js sha256 379b5ac9585c71c785f08c298cfbb55dfc5586045a30951ad492d191cb1cb5b9
+  js/game.js sha256 72949963878bac13bcee496660f9df2dcac22c8fe90a80568f005caf1dc31153
 
   A          dotsOFF #000000   dotsON #000000   cyan OFF/ON   #FFFFFF OFF/ON   brightest (dotsON)
-  0.9                   66               59           0/0              0/0   #e8ecf1 Ylin 0.8350
-      #000000 bbox in the 700x700 ROI:  dotsOFF 117..634..581..695   dotsON 117..634..581..691
-      -> cyan/black/white clause FAIL
+  1.4994                 0                0           0/0              0/0   #e8ecf1 Ylin 0.8350
+      FINGERPRINT  dotsOFF sha256 e08e798cd0596e7800cf11476d28baec864676911ba4a087c177b247aa2d6c6b
+                   dotsON  sha256 7a5801557b2126688a107be094884435a2816be9630a92fff5e2a7155a7a09d8
+      -> BET/IDLE frame, cyan/black/white clause PASS
+      PLAY frame   dotsOFF #000000 0 · cyan 0 · #FFFFFF 0    dotsON #000000 0 · cyan 0 · #FFFFFF 0   brightest #ffe33f Ylin 0.7656
+      FINGERPRINT  play dotsOFF sha256 2cc8ad9e0247d5955ec93ec7d030ce0b89bdc5bf15d4c34bd017c2be09a299cd
+                   play dotsON  sha256 22c54d6607cd9b85708ca0170e66fb6a71ce06ee171495264d8b63003b46a984
+      -> PLAY frame, cyan/black/white clause PASS
+  0.9                    0                0           0/0              0/0   #e8ecf1 Ylin 0.8350
+      FINGERPRINT  dotsOFF sha256 8d73125a486add290787549b6df095d4b02123186f6f1a1c4226fb13864bd6f8
+                   dotsON  sha256 51ac692cb9f2124e1c7c3bcd53454f62c379a4c1ecdc43d2fe299fd1f5eff2dc
+      -> BET/IDLE frame, cyan/black/white clause PASS
+      PLAY frame   dotsOFF #000000 0 · cyan 0 · #FFFFFF 0    dotsON #000000 0 · cyan 0 · #FFFFFF 0   brightest #ffe33f Ylin 0.7656
+      FINGERPRINT  play dotsOFF sha256 d52e7ed8185c555a8b15d65d5787df9ed9d4f0dfaffc7bee8f9d02f9a2a94861
+                   play dotsON  sha256 cfc3e3bf57cb6a6a4bbc90ab3c60cb5070a5329473f1f06b0cdf7b47831f01c4
+      -> PLAY frame, cyan/black/white clause PASS
+  0.4                    0                0           0/0              0/0   #e8ecf1 Ylin 0.8350
+      FINGERPRINT  dotsOFF sha256 d8aa3433d61c0486b7fa13b2d5c22b860c597a6eed62ac7c71479265d6311cee
+                   dotsON  sha256 07a44e9d3d514fc9572ee0e6451de8e4f1335f0f9729f762b4f9adfbad03c1df
+      -> BET/IDLE frame, cyan/black/white clause PASS
+      PLAY frame   dotsOFF #000000 0 · cyan 0 · #FFFFFF 0    dotsON #000000 0 · cyan 0 · #FFFFFF 0   brightest #ffe33f Ylin 0.7656
+      FINGERPRINT  play dotsOFF sha256 faebccd329875d903edcc8637984464dec77510072606daf8b9d16e7aa68ee78
+                   play dotsON  sha256 1b24683e227d4d1124c8e176df9835c0288a7fcc4d32e01813f548329cf2016a
+      -> PLAY frame, cyan/black/white clause PASS
+  0                      0                0           0/0              0/0   #e8ecf1 Ylin 0.8350
+      FINGERPRINT  dotsOFF sha256 9b5bdde5cdc07c9d98ef2b1ba096c94c21720717b3eba983a27c9248deff432c
+                   dotsON  sha256 31228df37eca21b0bea99cdd9adb824372d404efdc2c9a73e430e44f749cd329
+      -> BET/IDLE frame, cyan/black/white clause PASS
+      PLAY frame   dotsOFF #000000 0 · cyan 0 · #FFFFFF 0    dotsON #000000 0 · cyan 0 · #FFFFFF 0   brightest #ffe33f Ylin 0.7656
+      FINGERPRINT  play dotsOFF sha256 e45434ae24ed3248bf2a54d1eeb7ade749071e784204c237e7cad8cab71d93a3
+                   play dotsON  sha256 9b1b07a997a92122f9633df35580d9ae740b2996203f450818aaba5ae3ab31c3
+      -> PLAY frame, cyan/black/white clause PASS
 
   measure.mjs is the gate and it is untouched. This mode is the SEARCH, not the verdict:
   the shipped amplitude is re-measured by measure.mjs itself and that output is what counts.

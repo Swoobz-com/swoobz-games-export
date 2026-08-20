@@ -43,6 +43,22 @@ _qa-lavatex       stage-1 proxy NAMED-VOID under a pitched camera (see 4.4)
 
 **RTP never moved.** `round.js` `math.js` `tables.js` `entities.js` untouched all session.
 
+### ⚠ TWO THINGS THAT LOOK COSMETIC AND ARE NOT (added 20 Aug)
+
+**1. `PLATE_INK` in `js/game.js` is LOAD-BEARING. Never put `#000000` back.** Every banner plate
+(PLACE A BET / READY / PAUSED / THE WARDEN) is filled at **0.9 alpha OVER the board**, so a pure-black
+plate publishes a tenth of the board and rounds a dark stone to byte 0 — which is exactly what
+`output/dots/measure.mjs`'s banned-literal arm counts. Measured: **2006/1562 pure-black px with
+`#000000`, 0/0 with `#0b0709`**, one constant, no other change.
+
+**2. THE MEASUREMENT INSTRUMENT IS PINNED — `output/pitch/grab.mjs` `PIN_ARGS` + `warmup()` +
+`S.frame = 0`.** The biggest source of "the same bytes render two different boards" was never the
+rasterizer: `s.frame` free-runs from page load and drives the coin sheet's spin cell (one cell shared
+by all 509 coins). Unpinned, 6 renders of one build gave 5 distinct raw-RGBA hashes, two differing in
+13.55% of the canvas. Pinned, all 6 are identical (`output/stones/PINPROBE.txt`). **Any number quoted
+from before 20 Aug was taken on an unpinned instrument.** A harness that may not be edited is pinned
+from outside with `node --import ./output/pitch/pin.mjs <harness>`.
+
 ## 2. WHAT THIS SESSION DID
 
 | commit | |

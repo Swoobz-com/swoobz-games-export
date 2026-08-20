@@ -7,17 +7,20 @@ frozen axis L (derived as stones.mjs does, over 938 reference regions)
 ours band rows 13..23 (canvas y 437..1025)
 reference band image rows 273..449, 312 stones
 the base shot reports the AO hook as PRESENT, amplitude 1.4994
+the base shot's RENDER-STATE FINGERPRINT   sha256 99f4cdeaab6f43de680cd8227acc2332b297e1e73d2fa5a764070ea2bdcb4a91  pure#000000 0  cam 1992943096
 
 PROBES — one browser, one pinned frame, one variable
   camera state (projection-ladder hash, constant across every row here) cam 1992943096
-  BASE SHOT (BEFORE grabRef, amplitude 1.4994 straight from the file):  SHELL 0.9343   G1 1.1158   G2 1.7636   G3 0.2985   band n 1169   cam 1992943096
+  BASE SHOT (BEFORE grabRef, amplitude 1.4994 straight from the file):  SHELL 0.9545   G1 1.0920   G2 1.8728   G3 0.3014   band n 1141   cam 1992943096
   A          SHELL      SHELL(L_PREREG)   G1 fixed   G2 contact   G3 p50 cells   band n   frame fp
-  0           0.9955     0.9947         1.0717     1.4565       0.2857       1332   530759295
-      own-ROI  SHELL 0.9955   G1 1.0717   G2 1.4565   G3 0.2857   band n 1332   cam 1992943096 (= base)
+  1.4994      0.9545     0.9696         1.0920     1.8728       0.3014       1141   3461968802
+      own-ROI  SHELL 0.9545   G1 1.0920   G2 1.8728   G3 0.3014   band n 1141   cam 1992943096 (= base)
       pure #000000 pixels 0   <- the colour law is clean
-  1.4994      0.9343     0.9433         1.1158     1.7636       0.2985       1169   316271916
-      own-ROI  SHELL 0.9343   G1 1.1158   G2 1.7636   G3 0.2985   band n 1169   cam 1992943096 (= base)
-      pure #000000 pixels 368  box x 319..805 y 1072..1149  e.g. 323,1072 inROI · 324,1072 inROI · 325,1072 inROI · 326,1072 inROI · 327,1072 inROI · 328,1072 inROI
+      FINGERPRINT  sha256 99f4cdeaab6f43de680cd8227acc2332b297e1e73d2fa5a764070ea2bdcb4a91  pure#000000 0  cam 1992943096
+  0           1.0065     1.0088         1.0659     1.5567       0.2878       1285   2805068899
+      own-ROI  SHELL 1.0065   G1 1.0659   G2 1.5567   G3 0.2878   band n 1285   cam 1992943096 (= base)
+      pure #000000 pixels 0   <- the colour law is clean
+      FINGERPRINT  sha256 91b01f9e0de560d5440fac36b439ffb2e15190fbefc974b0c3e43e0dc2a3cfae  pure#000000 0  cam 1992943096
 
   (frame fp is a sampled hash of the raw frame — ONE CHANNEL of every 997th
    pixel of the WHOLE canvas, board and not-board alike. IT IS A CHANGE

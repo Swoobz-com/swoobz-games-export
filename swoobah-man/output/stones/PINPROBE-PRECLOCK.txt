@@ -1,0 +1,64 @@
+PINPROBE — THE PRE-CLOCK RUN, kept because output/pitch/grab.mjs cites it.
+This is the SAME file run BEFORE 'S.frame = 0' existed in grabOurs. It is the evidence that
+the launch flags alone do not close the void: --disable-gpu gave 4 distinct raw-RGBA hashes
+over 6 renders and --disable-gpu + warm-up gave 5. PINPROBE.txt is the run WITH the clock
+pinned. Neither file may be read without the other.
+
+PINPROBE — is the rasterizer pinned?  output/stones/pinprobe.mjs
+==============================================================================================
+the ONE build every row below renders:  js/game.js  438799 bytes  sha256 c2dcf5dc8c9f0bff37a27c6f2438bdac67f968c7cce396329571d2f46a564884
+served on port 5541, read back over the wire, so every condition is proved to be the same bytes
+2 fresh browser launches x 3 fresh pages = 6 measured renders per condition
+
+── unpinned  ──────────────────────────────────────────────────────────
+   args: --no-sandbox --force-color-profile=srgb --disable-lcd-text --hide-scrollbars
+   launch 0 page 0   1131x1989   sha256 a634219135da7a2b02fddada7e1f57ef8726159518674d4badf4ec2a3f6bdd10   black      0   cam 1846292052
+   launch 0 page 1   1131x1989   sha256 b88990b8d8fae728c6f561aa4494b3acf524338dc91a6cdfca2521a14ff65226   black      0   cam 1846292052
+   launch 0 page 2   1131x1989   sha256 a634219135da7a2b02fddada7e1f57ef8726159518674d4badf4ec2a3f6bdd10   black      0   cam 1846292052
+   launch 1 page 0   1131x1989   sha256 a634219135da7a2b02fddada7e1f57ef8726159518674d4badf4ec2a3f6bdd10   black      0   cam 1846292052
+   launch 1 page 1   1131x1989   sha256 a634219135da7a2b02fddada7e1f57ef8726159518674d4badf4ec2a3f6bdd10   black      0   cam 1846292052
+   launch 1 page 2   1131x1989   sha256 3f701b4166215c6d76cf05a7eafca8cbd4690168753b43ab948234fbebc3bd48   black      0   cam 1846292052
+   DISTINCT RAW-RGBA HASHES: 3   <= NOT PINNED    distinct camera states: 1 (the camera is NOT the variable)
+   two of those states differ in 896 of 2249559 px (0.04%), maxdelta 2, box x 178..1130 y 15..62
+   of which 0 px lie inside the 191x81 HUD text box (0.0% of the difference)
+
+── unpinned + warm-up  ────────────────────────────────────────────────
+   args: --no-sandbox --force-color-profile=srgb --disable-lcd-text --hide-scrollbars   + a discarded warm-up page before every measured page
+   launch 0 page 0   1131x1989   sha256 29530da9aebcc7ffad9afed805500a695bd73b08192a659202350cbdcd9cc298   black      0   cam 1846292052
+   launch 0 page 1   1131x1989   sha256 5d62de83696ce40f83862b2ebb7222bfc04733961c88ee24d483dbeafcef05fb   black      0   cam 1846292052
+   launch 0 page 2   1131x1989   sha256 a634219135da7a2b02fddada7e1f57ef8726159518674d4badf4ec2a3f6bdd10   black      0   cam 1846292052
+   launch 1 page 0   1131x1989   sha256 a634219135da7a2b02fddada7e1f57ef8726159518674d4badf4ec2a3f6bdd10   black      0   cam 1846292052
+   launch 1 page 1   1131x1989   sha256 c4473ae51e79809e55a64b3a7ec0fcc6abea902d925cf57f4fdbc7b32d59f6e7   black      0   cam 1846292052
+   launch 1 page 2   1131x1989   sha256 d637bc6a6f80004c5f9d611d34b2e66cd26affaaf6dbc0238935a05e441bd50a   black      0   cam 1846292052
+   DISTINCT RAW-RGBA HASHES: 5   <= NOT PINNED    distinct camera states: 1 (the camera is NOT the variable)
+   two of those states differ in 304777 of 2249559 px (13.55%), maxdelta 61, box x 0..1130 y 0..1988
+   of which 2120 px lie inside the 191x81 HUD text box (0.7% of the difference)
+
+── pinned (--disable-gpu)  ────────────────────────────────────────────
+   args: --no-sandbox --force-color-profile=srgb --disable-lcd-text --hide-scrollbars --disable-gpu
+   launch 0 page 0   1131x1989   sha256 838bcd74605e9ef96327b23806cee02832f2b04faabd909dd2ce69b669dc2402   black      0   cam 1846292052
+   launch 0 page 1   1131x1989   sha256 64a1008c8124a515aa9d3e7d7fab5ad42ec8f3463b3b6117a4b05757579a4e90   black      0   cam 1846292052
+   launch 0 page 2   1131x1989   sha256 64a1008c8124a515aa9d3e7d7fab5ad42ec8f3463b3b6117a4b05757579a4e90   black      0   cam 1846292052
+   launch 1 page 0   1131x1989   sha256 dc1dbfc65a2eb9536a71d6b2c2c1a218027c5c76b70a603bf48bc885afd39107   black      0   cam 1846292052
+   launch 1 page 1   1131x1989   sha256 03d7a01127ca7f626df5543a51bd0b35a844cc02422e300f2ad242db4a19828d   black      0   cam 1846292052
+   launch 1 page 2   1131x1989   sha256 03d7a01127ca7f626df5543a51bd0b35a844cc02422e300f2ad242db4a19828d   black      0   cam 1846292052
+   DISTINCT RAW-RGBA HASHES: 4   <= NOT PINNED    distinct camera states: 1 (the camera is NOT the variable)
+   two of those states differ in 1272 of 2249559 px (0.06%), maxdelta 6, box x 177..1130 y 14..61
+   of which 0 px lie inside the 191x81 HUD text box (0.0% of the difference)
+
+── pinned + warm-up  ──────────────────────────────────────────────────
+   args: --no-sandbox --force-color-profile=srgb --disable-lcd-text --hide-scrollbars --disable-gpu   + a discarded warm-up page before every measured page
+   launch 0 page 0   1131x1989   sha256 03d7a01127ca7f626df5543a51bd0b35a844cc02422e300f2ad242db4a19828d   black      0   cam 1846292052
+   launch 0 page 1   1131x1989   sha256 5e45efbb7d37bae90abf658fefac38e40764c0d69fc25d12c571a44ece49f91b   black      0   cam 1846292052
+   launch 0 page 2   1131x1989   sha256 13061e37eb12993e43d73a38a699c9c5917e9c3650e3199a3cfadeedf68d19ed   black      0   cam 1846292052
+   launch 1 page 0   1131x1989   sha256 13061e37eb12993e43d73a38a699c9c5917e9c3650e3199a3cfadeedf68d19ed   black      0   cam 1846292052
+   launch 1 page 1   1131x1989   sha256 c23ec0558b7263adbe252bb616f7f836f222137be581924a8fb1343e4263f38c   black      0   cam 1846292052
+   launch 1 page 2   1131x1989   sha256 dc1dbfc65a2eb9536a71d6b2c2c1a218027c5c76b70a603bf48bc885afd39107   black      0   cam 1846292052
+   DISTINCT RAW-RGBA HASHES: 5   <= NOT PINNED    distinct camera states: 1 (the camera is NOT the variable)
+   two of those states differ in 1174 of 2249559 px (0.05%), maxdelta 6, box x 178..1130 y 15..60
+   of which 0 px lie inside the 191x81 HUD text box (0.0% of the difference)
+
+VERDICT
+  NO CONDITION RETURNED A CONSTANT HASH. The instrument is not pinned by any of them.
+  A condition is only adopted if it is the CHEAPEST one that is constant — a flag that a
+  constant condition does not need is an unmeasured change to the instrument.

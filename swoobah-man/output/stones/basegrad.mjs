@@ -36,7 +36,7 @@
  * IO is output/pitch/grab.mjs — the one path. This file writes only its own
  * report and its own pictures.
  */
-import { serveRepo, launch, grabOurs, grabRef, savePng } from '../pitch/grab.mjs';
+import { serveRepo, launch, grabOurs, grabRef, savePng, warmup, fp256, blackCount } from '../pitch/grab.mjs';
 import { masks, cobbles, SEG } from '../tilemock2/metric.mjs';
 import { median, quant, crop, nnUp, blank, blit, label, hsv, lumB } from '../tilemock2/lib2.mjs';
 import { regionsOf, amplitude, downUp } from './seg.mjs';
@@ -75,6 +75,10 @@ let browser = null;
 const RESULT = { mode: MODE, seg: SEG, shots: [] };
 try {
   browser = await launch();
+  /* AMENDMENT 4 §A4-1(a): a DISCARDED warm-up page before the measured one.
+   * The first page of a launch pays for cold font, decode and canvas state; it
+   * is not the page any number here comes off. */
+  await warmup(browser, PORT);
   const page = await browser.newPage();
   page.on('pageerror', (e) => console.log('PAGEERROR:', e.message));
 
@@ -107,6 +111,14 @@ try {
         aoNow = V.RECESS.baseAO();
       }
       V.CAM.zoom(1.62);
+      /* THE ANIMATION CLOCK IS PINNED — see the long note at the same line of
+       * output/pitch/grab.mjs. `s.frame` is free-running from page load and
+       * drives the coin sheet's spin cell (one cell shared by all 509 coins),
+       * the power orb's breath, the gate arch's hum and the avatar's mouth. It
+       * is the largest term in A3-2's "measurement path" split and it is not
+       * the rasterizer. 0 is what newGame() returns, i.e. the frame the gate
+       * output/dots/measure.mjs has always rendered. */
+      S.frame = 0;
       G.render(S);
       const x = cv.getContext('2d', { willReadFrequently: true });
       const im = x.getImageData(0, 0, cv.width, cv.height);
@@ -145,9 +157,21 @@ try {
                     camZ: V.CAM.zoom(), dpr: window.devicePixelRatio,
                     RECESS_M: V.RECESS.M, PPC: V.RECESS.PPC } };
     }, grab.P.midCol, grab.P.midRow, ao === undefined ? null : ao);
-    return { w: o.w, h: o.h, d: new Uint8ClampedArray(Buffer.from(o.b64, 'base64')),
-             P: o.P, ao: o.ao, hook: o.hook, fp: o.fp, fpN: o.fpN, cam: o.cam };
+    const img = { w: o.w, h: o.h, d: new Uint8ClampedArray(Buffer.from(o.b64, 'base64')),
+                  P: o.P, ao: o.ao, hook: o.hook, fp: o.fp, fpN: o.fpN, cam: o.cam };
+    /* AMENDMENT 4 §A4-1(b): the RENDER-STATE FINGERPRINT, and it is a SHA-256
+     * over the FULL RGBA buffer, computed in node off the bytes this shot
+     * actually returned. `fp` above stays because a moved sampled hash is still
+     * house law 1's "something ran" signal, but it is not quotable as identity
+     * and no verdict below rests on it. A row without `sha` is not a
+     * measurement. */
+    img.sha = fp256(img);
+    img.black = blackCount(img);
+    return img;
   }
+
+  /** every measured row prints this, per A4-1(b) */
+  const FP = (shot) => `sha256 ${shot.sha}  pure#000000 ${shot.black}  cam ${shot.cam}`;
 
   /** THE ROI, BUILT FROM THE SHOT'S OWN LADDERS — never from another shot's.
    *  The camera is NOT reproducible across a page load (grabOurs leaves the
@@ -269,7 +293,9 @@ try {
   say(`ours band rows ${rowLo}..${rowHi} (canvas y ${f(oursBandY[0], 0)}..${f(oursBandY[1], 0)})`);
   say(`reference band image rows ${refBandY[0]}..${refBandY[1]}, ${refBandRegs.length} stones`);
   say(`the base shot reports the AO hook as ${base.hook ? `PRESENT, amplitude ${f(base.ao, 4)}` : 'ABSENT (unchanged source)'}`);
+  say(`the base shot's RENDER-STATE FINGERPRINT   ${FP(base)}`);
   say('');
+  RESULT.baseFp = { sha: base.sha, black: base.black, cam: base.cam };
   RESULT.L = L; RESULT.L_PREREG = L_PREREG;
   RESULT.hook = base.hook; RESULT.baseAo = base.ao;
 
@@ -379,8 +405,9 @@ try {
       say(`      own-ROI  SHELL ${f(Sown.shell, 4)}   G1 ${f(Sown.g1, 4)}   G2 ${f(Sown.g2, 4)}   G3 ${f(Sown.g3, 4)}   band n ${Sown.nBand}` +
           `   cam ${shot.cam}${shot.cam === base.cam ? ' (= base)' : '  <== DIFFERENT CAMERA FROM THE BASE SHOT'}`);
       say(`      pure #000000 pixels ${nk}` + (nk ? `  box x ${kx0}..${kx1} y ${ky0}..${ky1}  e.g. ${kSample.join(' · ')}` : '   <- the colour law is clean'));
+      say(`      FINGERPRINT  ${FP(shot)}`);
       if (drift > 0.5) say(`      camera drift ${f(drift, 2)} px between this shot's ladder and the ROI's — the ROI may not fit`);
-      RESULT.shots.push({ a, ao: shot.ao, fp: shot.fp, drift,
+      RESULT.shots.push({ a, ao: shot.ao, fp: shot.fp, sha: shot.sha, black: shot.black, cam: shot.cam, drift,
                           shell: S.shell, shellPre: S.shellPre, g1: S.g1, g2: S.g2,
                           g3: S.g3, g3all: S.g3all, nBand: S.nBand, nAmp: S.nAmp });
     }
@@ -432,7 +459,9 @@ try {
       say(`  ${String(a).padEnd(9)} ${f(S.shell, 4).padStart(8)}   ${f(S.shellPre, 4).padStart(8)}` +
           `        ${f(S.g1, 4).padStart(7)}    ${f(S.g2, 4).padStart(7)}      ${f(S.g3, 4).padStart(7)}` +
           `      ${String(S.nBand).padStart(5)}   ${shot.fp}`);
-      RESULT.shots.push({ a, ao: shot.ao, fp: shot.fp, shell: S.shell, shellPre: S.shellPre,
+      say(`      FINGERPRINT  ${FP(shot)}`);
+      RESULT.shots.push({ a, ao: shot.ao, fp: shot.fp, sha: shot.sha, black: shot.black, cam: shot.cam,
+                          shell: S.shell, shellPre: S.shellPre,
                           g1: S.g1, g2: S.g2, g3: S.g3, g3all: S.g3all, nBand: S.nBand, nAmp: S.nAmp });
     }
     /* ordinary least squares on three points — stated form, no weighting */
@@ -455,6 +484,7 @@ try {
     say(`  ${String(f(Astar, 4)).padEnd(9)} ${f(SC.shell, 4).padStart(8)}   ${f(SC.shellPre, 4).padStart(8)}` +
         `        ${f(SC.g1, 4).padStart(7)}    ${f(SC.g2, 4).padStart(7)}      ${f(SC.g3, 4).padStart(7)}` +
         `      ${String(SC.nBand).padStart(5)}   ${shotC.fp}`);
+    say(`      FINGERPRINT  ${FP(shotC)}`);
     say('');
     say(`  B7   |SHELL(A*) - 0.945| = ${f(Math.abs(SC.shell - TARGET), 5)}  against 0.0146`);
     say(`  B7   band [${LO}, ${HI}]  ->  ${inBand ? 'IN BAND' : 'MISS — this is a NON-LINEARITY FINDING and is reported as one'}`);
@@ -553,6 +583,7 @@ try {
           res.end(b);
         } catch { res.writeHead(404).end('no'); }
       }).listen(port);
+      await warmup(browser, port);          // A4-1(a): one discarded page per measured page
       const pg = await browser.newPage();
       pg.on('pageerror', (e) => console.log('PAGEERROR:', e.message));
       const grab = await grabOurs(pg, port);
@@ -566,9 +597,11 @@ try {
         const shot = await shoot(a, pg, grab);
         if (!RR) RR = roiOf(shot, grab);
         const S = statsOf(shot, tag, RR);
-        rows.push({ a, shell: S.shell, g1: S.g1, g2: S.g2, g3: S.g3, nBand: S.nBand, fp: shot.fp, cam: shot.cam });
+        rows.push({ a, shell: S.shell, g1: S.g1, g2: S.g2, g3: S.g3, nBand: S.nBand,
+                    fp: shot.fp, sha: shot.sha, black: shot.black, cam: shot.cam });
         say(`  ${tag.padEnd(26)} ${String(a).padEnd(7)} ${f(S.shell, 4).padStart(8)}    ${f(S.g1, 4).padStart(7)}    ` +
             `${f(S.g2, 4).padStart(7)}   ${f(S.g3, 4).padStart(6)}   ${String(S.nBand).padStart(5)}   ${shot.cam}`);
+        say(`  ${' '.repeat(26)} FINGERPRINT  ${FP(shot)}`);
         /* AND LOOK AT IT. A remedy judged only on the statistic it repairs is
          * how a board gets clamped into something nobody would ship. */
         if (a === A) {
@@ -618,6 +651,7 @@ try {
      *   node basegrad.mjs black 0 1.3443 1.6
      */
     const PXT_M = 50, ROI_PX = 700;
+    await warmup(browser, PORT);            // A4-1(a): discarded page before the measured one
     const pg = await browser.newPage();
     pg.on('pageerror', (e) => console.log('PAGEERROR:', e.message));
     await pg.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load' });
@@ -660,7 +694,7 @@ try {
         const z = V.CAM.zoom();
         const per = (V.povX(1, V.ROWS / 2 + 0.5) - V.povX(0, V.ROWS / 2 + 0.5));
         const devW = Math.round(PXTv / per * V.W);
-        function shot(noDots) {
+        function shot(noDots, play) {
           V.RECESS.flat(false);
           const cv = document.createElement('canvas');
           cv.width = devW; cv.height = Math.round(devW * V.H / V.W);
@@ -668,6 +702,19 @@ try {
           G.__setContextsForTest(x, cv);
           V.CAM.zoom(z);
           const s = G.newGame();
+          /* THE UN-PAUSED PLAY FRAME — the frame a player in a run actually
+           * gets. measure.mjs renders G.newGame() as it comes, i.e. phase
+           * 'idle', which paints the PLACE A BET plate over the board; that is
+           * the frame its ROI overlaps and the frame the banned-literal arm has
+           * always been counting. `play` switches the SAME canvas, the SAME ROI
+           * and the SAME colour-law code to the frame with no plate on it, so
+           * the two can be reported side by side instead of one standing in for
+           * the other. One variable: the phase. */
+          if (play) {
+            s.round.phase = { kind: 'active' };
+            s.round.survived = 1e9; s.round.rung = 0; s.round.outcome = null;
+            s.warden = null; s.idleFrames = 0; s.phase = 'play'; s.paused = false;
+          }
           s.player.x = 12 * V.TILE + V.TILE / 2;
           s.player.y = 25 * V.TILE + V.TILE / 2;
           if (noDots) for (let i = 0; i < s.grid.orbs.length; i++) { s.grid.orbs[i] = false; s.grid.power[i] = false; }
@@ -684,20 +731,41 @@ try {
           for (let i = 0; i < d.data.length; i += CH) bin += String.fromCharCode.apply(null, d.data.subarray(i, i + CH));
           return { b64: btoa(bin), cx, cy, devW, devH: cv.height };
         }
-        const treat = shot(false), noDot = shot(true);
-        return { treat, noDot, ao: V.RECESS.baseAO() };
+        const treat = shot(false, false), noDot = shot(true, false);
+        const pTreat = shot(false, true), pNoDot = shot(true, true);
+        return { treat, noDot, pTreat, pNoDot, ao: V.RECESS.baseAO() };
       }, ROI_PX, PXT_M, a);
       const N = ROI_PX * ROI_PX;
-      const LT = laws(new Uint8ClampedArray(Buffer.from(o.treat.b64, 'base64')), N);
-      const LN = laws(new Uint8ClampedArray(Buffer.from(o.noDot.b64, 'base64')), N);
+      const dT = new Uint8ClampedArray(Buffer.from(o.treat.b64, 'base64'));
+      const dN = new Uint8ClampedArray(Buffer.from(o.noDot.b64, 'base64'));
+      const LT = laws(dT, N);
+      const LN = laws(dN, N);
       say(`  ${String(a).padEnd(9)} ${String(LN.pureK).padStart(14)}   ${String(LT.pureK).padStart(14)}` +
           `   ${String(LN.cyan + '/' + LT.cyan).padStart(11)}   ${String(LN.pureW + '/' + LT.pureW).padStart(14)}` +
           `   ${LT.hex} Ylin ${f(LT.bY, 4)}`);
+      /* A4-1(b): every measured row carries a render-state fingerprint. These
+       * are SHA-256 over the ROI's own full RGBA buffer — the exact bytes the
+       * colour law was evaluated on, not the frame they were cut from. */
+      say(`      FINGERPRINT  dotsOFF sha256 ${fp256({ d: dN, w: ROI_PX })}`);
+      say(`                   dotsON  sha256 ${fp256({ d: dT, w: ROI_PX })}`);
       if (LT.pureK || LN.pureK)
-        say(`      #000000 bbox in the ${ROI_PX}x${ROI_PX} ROI:  dotsOFF ${LN.box ? LN.box.join('..') : '-'}   dotsON ${LT.box ? LT.box.join('..') : '-'}`);
-      say(`      -> cyan/black/white clause ${(LN.cyan + LN.pureK + LN.pureW === 0 && LT.cyan + LT.pureK + LT.pureW === 0) ? 'PASS' : 'FAIL'}`);
+        say(`      #000000 bbox in the ${ROI_PX}x${ROI_PX} ROI (x0,y0,x1,y1):  dotsOFF ${LN.box ? LN.box.join(',') : '-'}   dotsON ${LT.box ? LT.box.join(',') : '-'}`);
+      say(`      -> BET/IDLE frame, cyan/black/white clause ${(LN.cyan + LN.pureK + LN.pureW === 0 && LT.cyan + LT.pureK + LT.pureW === 0) ? 'PASS' : 'FAIL'}`);
+      /* ── AND THE SAME LAW ON THE UN-PAUSED PLAY FRAME ────────────────────
+       * Same canvas, same ROI, same code, one variable: no plate over the
+       * board. It is quoted even when it is clean, because a frame that was
+       * already green is the baseline that says the plate repaint did not move
+       * it — "it was fine before" is not a measurement. */
+      const dPT = new Uint8ClampedArray(Buffer.from(o.pTreat.b64, 'base64'));
+      const dPN = new Uint8ClampedArray(Buffer.from(o.pNoDot.b64, 'base64'));
+      const PT = laws(dPT, N), PN = laws(dPN, N);
+      say(`      PLAY frame   dotsOFF #000000 ${PN.pureK} · cyan ${PN.cyan} · #FFFFFF ${PN.pureW}` +
+          `    dotsON #000000 ${PT.pureK} · cyan ${PT.cyan} · #FFFFFF ${PT.pureW}   brightest ${PT.hex} Ylin ${f(PT.bY, 4)}`);
+      say(`      FINGERPRINT  play dotsOFF sha256 ${fp256({ d: dPN, w: ROI_PX })}`);
+      say(`                   play dotsON  sha256 ${fp256({ d: dPT, w: ROI_PX })}`);
+      say(`      -> PLAY frame, cyan/black/white clause ${(PN.cyan + PN.pureK + PN.pureW === 0 && PT.cyan + PT.pureK + PT.pureW === 0) ? 'PASS' : 'FAIL'}`);
       RESULT.black.push({ a, aoReadBack: o.ao, roi: { cx: o.treat.cx, cy: o.treat.cy, devW: o.treat.devW, devH: o.treat.devH },
-                          dotsOff: LN, dotsOn: LT });
+                          dotsOff: LN, dotsOn: LT, playOff: PN, playOn: PT });
     }
     await pg.close();
     say('');
@@ -756,7 +824,9 @@ try {
         S.paused = false;
         V.RECESS.baseAO(aoAmp);
         V.CAM.zoom(1.62);
+        S.frame = 0;   // the pinned animation clock — see grab.mjs grabOurs
         G.render(S);   // cold bake
+        S.frame = 0;
         G.render(S);   // the frame that is kept
         /* THE COLOUR LAW's pure-#000000 clause, counted on THIS frame — the
          * one a player in a run actually gets, at device resolution, with no

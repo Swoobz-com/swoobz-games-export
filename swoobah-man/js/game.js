@@ -7162,6 +7162,37 @@
    * returns the identical number at CAM_Z 1; the difference is that it no longer
    * moves when the camera does. */
   function bannerY() { return BANNER_Y; }
+  /* ── THE PLATE'S INK IS LOAD-BEARING. DO NOT PUT #000000 BACK. ─────────────
+   *
+   * This plate is filled at globalAlpha 0.9 OVER THE BOARD, so whatever it is
+   * painted with, one tenth of the board survives underneath it. Painted pure
+   * black, that tenth is the whole story: at the stone's encoder floor the board
+   * reads about #050204 there, a tenth of that rounds to #000000, and
+   * output/dots/measure.mjs — which bans a pure-black literal anywhere in its
+   * ROI, and whose ROI overlaps this plate — counted 2006 / 1562 pure-black
+   * pixels on the shipped board, every one of them inside this rect.
+   *
+   * THE FIX IS THE PLATE, NOT THE CHECK AND NOT THE STONE. Tim's call, recorded
+   * in output/stones/PREREG-REAUTHOR.txt A4-3. The gate bans painting a
+   * pure-black literal; we stop painting one. COB_AO_A does not move.
+   *
+   * WHY THIS VALUE AND NOT A TUNED ONE. Chrome quantises globalAlpha 0.9 to an
+   * 8-bit alpha of 230, and premultiplies, so over a board byte of ZERO the
+   * composite is round(v * 230/255) = round(0.902 v). For that to be non-zero on
+   * the pessimistic (truncating) reading needs v >= 2, in EVERY channel — one
+   * channel surviving is not enough, because the check tests r==0 && g==0 && b==0.
+   *
+   *     #0b0709 = (11, 7, 9)  ->  composite over a BLACK board = (10, 6, 8)
+   *
+   * That is 6 to 10 bytes clear of the black point where 1 would do, and it
+   * holds at EVERY board darkness because the board only ever adds. The fix is
+   * therefore structural: no stone, at any amplitude, can drive this plate to
+   * #000000. It is not a value chosen to make a count come out at zero.
+   *
+   * It stays a NEAR-black on purpose: at 0.9 alpha the plate's own contribution
+   * moves by at most 10 of 255 in one channel, so the legibility surface the
+   * type sits on reads the same. */
+  var PLATE_INK = '#0b0709';
   function banner(lines, colour) {
     var y = bannerY();
     var w = 92, h = lines.length * 10 + 6;
@@ -7170,7 +7201,7 @@
     ctx.beginPath();
     ctx.roundRect(VIEW_W / 2 - w / 2, y - 9, w, h, 2.2);
     ctx.globalAlpha = 0.9;
-    ctx.fillStyle = PAL.bg;
+    ctx.fillStyle = PLATE_INK;      // NOT PAL.bg — see the note above bannerY()
     ctx.fill();
     ctx.globalAlpha = 0.5;
     ctx.lineWidth = 0.5;

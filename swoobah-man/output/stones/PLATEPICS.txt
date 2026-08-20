@@ -1,0 +1,30 @@
+THE PLATE REPAINT — one variable, one pinned browser
+========================================================================================
+AFTER  = js/game.js on disk, 440775 bytes, PLATE_INK #0b0709
+BEFORE = the same bytes with PLATE_INK substituted to '#000000' on port 5552
+
+THE THREE POSITIONS — this file restates boardshots.mjs's tile glue, so the tiles are checked
+  1-SPAWN   tile (12,48)   BOARDSHOTS.json says (12,48)  ->  MATCH
+  2-MID     tile (10,23)   BOARDSHOTS.json says (10,23)  ->  MATCH
+  3-GATE    tile (12,2)   BOARDSHOTS.json says (12,2)  ->  MATCH
+
+1. THE BET SCREEN — where the change is
+   pixels that differ between BEFORE and AFTER: 71611 of 2249559 (3.183%)
+   their bounding box: x 308..822  y 1062..1207   = 515 x 146 device px
+   MAX PER-CHANNEL DELTA inside the plate, away from the text: R 10 · G 6 · B 8 · A 0
+   (the type is drawn at alpha 1 over the plate and so is identical in both frames —
+    it does not appear in this diff at all, which is why no separate text rule is needed)
+   wrote PLATE-BEFORE-4X.png and PLATE-IDLE-BEFORE-377.png   idle frame sha256 7acf9bd9fef25643bb93db116d0a89832e54d2f8c539d446b05b5d4c0715e93d
+   wrote PLATE-AFTER-4X.png and PLATE-IDLE-AFTER-377.png   idle frame sha256 6f4cc52606ebf1a21a09453015fdcd4f928e7fd93db322b0e8e9ee9b538d5751
+
+2. THE PLAY FRAMES — where the change must NOT be, by SHA-256 over the full RGBA buffer
+   1-SPAWN   BEFORE 980d5b2f5f415fc297242881674ba5d27473a820ce04f7486946707cb0c032f7
+             AFTER  980d5b2f5f415fc297242881674ba5d27473a820ce04f7486946707cb0c032f7   -> BIT-IDENTICAL
+   2-MID     BEFORE 8980736532b665c7eed08709ecf235c5c0b94e3cf48d6b1a6cb87e9f84e60ac3
+             AFTER  8980736532b665c7eed08709ecf235c5c0b94e3cf48d6b1a6cb87e9f84e60ac3   -> BIT-IDENTICAL
+   3-GATE    BEFORE 8a574c73d36469038591a57ef7ad860173b5766af01313e1dee9ce7c1e35d025
+             AFTER  8a574c73d36469038591a57ef7ad860173b5766af01313e1dee9ce7c1e35d025   -> BIT-IDENTICAL
+   CAUSEWAY  BEFORE 6bf37ff3f1f68a1dd2e2cdfc58548764844f8cc6ceffd1b065ee806d7fbfc161
+             AFTER  6bf37ff3f1f68a1dd2e2cdfc58548764844f8cc6ceffd1b065ee806d7fbfc161   -> BIT-IDENTICAL
+
+   VERDICT: the repaint is CONFINED TO THE PLATE — three play positions and the causeway crop all bit-identical: YES

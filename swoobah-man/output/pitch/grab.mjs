@@ -11,6 +11,7 @@
  */
 import puppeteer from 'puppeteer-core';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,12 +41,159 @@ export function serveRepo(port) {
   return { server, ROOT };
 }
 
-export function launch() {
+/* ── THE PINNED INSTRUMENT — AMENDMENT 4 §A4-1(a) ───────────────────────────
+ *
+ * A4-1 named the cause of A3-2's void "Chrome's rasterizer was never pinned".
+ * MEASURED, THAT IS ONLY THE SMALLER HALF, and the bigger half is not the
+ * rasterizer at all. output/stones/PINPROBE.txt renders the SAME bytes 6 times
+ * (2 fresh launches x 3 fresh pages) under four conditions and hashes the FULL
+ * RGBA buffer. Before `S.frame` was pinned below, the flags alone could not fix
+ * it: --disable-gpu gave FOUR distinct hashes over 6 renders and --disable-gpu
+ * plus a warm-up page gave FIVE, two of which differed in 13.55% of the canvas
+ * at maxdelta 61. That term is the ANIMATION CLOCK, and it is pinned at the
+ * `S.frame = 0` line in grabOurs below, where it is explained.
+ *
+ * WITH THE CLOCK PINNED, the flags and the warm-up each close what is left, and
+ * each was shown to do so ALONE — which is why both are kept and why nothing
+ * else was added:
+ *
+ *   condition                        distinct raw-RGBA SHA-256 over 6 renders
+ *   unpinned, no warm-up                       2   (13.49%, maxdelta 61, the
+ *                                                   FIRST page of the FIRST
+ *                                                   launch against all others)
+ *   unpinned + warm-up                         1
+ *   --disable-gpu, no warm-up                  1
+ *   --disable-gpu + warm-up                    1   <- ADOPTED
+ *
+ * WHY EACH FLAG IS IN THE SET:
+ *
+ *   --disable-gpu             The residual after the clock is a FIRST-PAGE
+ *                             effect: with GPU raster available Chrome can
+ *                             raster the first page of a launch before the GPU
+ *                             process is serving and later pages after it, so
+ *                             one launch contains two rasterizers. Software-only
+ *                             removes the choice AND removes the driver: a
+ *                             verifier on different hardware re-renders the same
+ *                             bytes. The warm-up alone also returns a constant
+ *                             hash, but it returns a GPU hash, and a GPU hash is
+ *                             a property of this machine. This flag is what
+ *                             makes the fingerprint portable.
+ *   --force-color-profile=srgb  pins colour management to sRGB, so a byte does
+ *                             not depend on the display profile of the machine.
+ *   --disable-lcd-text        subpixel antialiasing makes text raster depend on
+ *                             an assumed subpixel order; greyscale AA does not.
+ *   --hide-scrollbars         a scrollbar changes LAYOUT and therefore the
+ *                             canvas' CSS size — a geometry pin, and it predates
+ *                             this amendment.
+ *   --no-sandbox              environment, unrelated to raster; predates this.
+ *
+ * WHAT IS DELIBERATELY NOT HERE: --disable-font-subpixel-positioning,
+ * --disable-partial-raster, --disable-skia-runtime-opts, --deterministic-mode.
+ * Each is a plausible determinism flag and NONE is needed — the set below is
+ * already constant over 6 renders and 2 launches. A flag added "for safety"
+ * that the measurement does not demand is an unmeasured change to the
+ * instrument, which is the exact defect this amendment exists to close.
+ *
+ * NOTE FOR A VERIFIER: --disable-gpu is a DIFFERENT raster state, not a return
+ * to a previous one. On the same build the warm-up-only condition hashes
+ * 17ad37d9... and the pinned condition c596ad24.... Every number in this round
+ * is re-baselined on the pinned one; a number quoted from before 20 Aug was
+ * taken on an unpinned instrument and is not comparable at full precision.
+ */
+export const PIN_ARGS = Object.freeze([
+  '--no-sandbox',
+  '--force-color-profile=srgb',
+  '--disable-lcd-text',
+  '--hide-scrollbars',
+  '--disable-gpu',
+]);
+
+/** The pre-pin argument set, kept ONLY so the determinism experiment can
+ *  re-render the state it replaced. Nothing measured may launch with it. */
+export const UNPINNED_ARGS = Object.freeze([
+  '--no-sandbox', '--force-color-profile=srgb', '--disable-lcd-text', '--hide-scrollbars',
+]);
+
+export function launch(args = PIN_ARGS) {
   return puppeteer.launch({
     executablePath: CHROME, headless: true,
-    args: ['--no-sandbox', '--force-color-profile=srgb', '--disable-lcd-text', '--hide-scrollbars'],
+    args: [...args],
     protocolTimeout: 600000,
   });
+}
+
+/** THE DISCARDED WARM-UP PAGE — AMENDMENT 4 §A4-1(a), second half.
+ *
+ *  A fresh renderer process has cold font, image-decode and canvas state, and
+ *  the first page of a launch pays for all of it. The residual after
+ *  --disable-gpu is a 487-px load-noise floor in a 32x37 HUD text box measured
+ *  on identical builds; a page that has already loaded and rastered the same
+ *  document does not have it. This page is opened, driven to the SAME ready
+ *  condition, forced to raster and read back its own canvas, and then CLOSED —
+ *  nothing it produces is ever measured.
+ *
+ *  It takes the port rather than a URL because every harness in this round
+ *  serves the repo from grab.mjs's own serveRepo.
+ */
+export async function warmup(browser, port) {
+  const p = await browser.newPage();
+  try {
+    await p.setViewport({ width: 393, height: 852, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    await p.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' });
+    await p.waitForFunction(() => {
+      const g = window.SwoobahGame;
+      return !!(g && g.COIN && g.COIN.ready() && window.SwoobahCast && g.VIEW.CAM);
+    }, { timeout: 30000 });
+    /* force the raster AND the read-back path, which is what the measured page
+     * will do; a page that only loaded has not exercised getImageData */
+    await p.evaluate(() => {
+      const cv = document.querySelector('canvas');
+      const x = cv.getContext('2d', { willReadFrequently: true });
+      x.getImageData(0, 0, cv.width, cv.height);
+    });
+  } finally { await p.close(); }
+}
+
+/** THE RENDER-STATE FINGERPRINT — AMENDMENT 4 §A4-1(b).
+ *
+ *  SHA-256 over the FULL raw RGBA buffer. Not a sample: round 1 called a frame
+ *  "byte-identical" on a fingerprint that hashed one channel of every 997th
+ *  pixel while 15 px actually differed. `box` is an OPTIONAL exclusion
+ *  rectangle {x0,y0,x1,y1} inclusive — if it is ever used, the row that quotes
+ *  the hash must say so, because a hash with a hole in it is a hash of a
+ *  different picture.
+ */
+export function fp256(img, box = null) {
+  const src = img.d || img;
+  let buf = Buffer.from(src.buffer, src.byteOffset, src.length);
+  if (box) {
+    buf = Buffer.from(buf);                       // copy: never mutate the subject
+    for (let y = box.y0; y <= box.y1; y++)
+      buf.fill(0, (y * img.w + box.x0) * 4, (y * img.w + box.x1 + 1) * 4);
+  }
+  return createHash('sha256').update(buf).digest('hex');
+}
+
+/** The cheap proxy A4-1(b) permits: the count of pure #000000 opaque pixels. */
+export function blackCount(img) {
+  const d = img.d || img;
+  let n = 0;
+  for (let i = 0; i < d.length; i += 4)
+    if (!d[i] && !d[i + 1] && !d[i + 2] && d[i + 3] === 255) n++;
+  return n;
+}
+
+/** The CAMERA state alone, from the ladders grabOurs already hands back, so a
+ *  pixel difference can be attributed to the rasterizer rather than to the
+ *  follow-cam having eased a different number of frames. Same mix as
+ *  basegrad.mjs's `cam`, computed in node off P instead of in the page. */
+export function camHash(P) {
+  let ch = 2166136261 >>> 0;
+  const mix = (v) => { ch = (ch ^ (Math.round(v * 4096) | 0)) >>> 0; ch = Math.imul(ch, 16777619) >>> 0; };
+  for (const v of P.rowsDev) mix(v);
+  for (const v of P.cellWDev) mix(v);
+  mix(P.camZ); mix(P.dpr); mix(P.devPerLogical);
+  return ch >>> 0;
 }
 
 const decode = (o) => ({ w: o.w, h: o.h, d: new Uint8ClampedArray(Buffer.from(o.b64, 'base64')), P: o.P });
@@ -94,7 +242,33 @@ export async function grabOurs(page, port) {
     S.player.acc = 0; S.player.cornerPx = 0;
     S.stunFrames = 0; S.freezeFrames = 0; S.justAte = 0;
     S.hunters.forEach((h) => { h.x = -999; h.y = -999; h.col = -9; h.row = -9; h.eaten = true; });
-    G.tick(S); V.CAM.zoom(1.62); G.render(S);
+    G.tick(S); V.CAM.zoom(1.62);
+    /* ── THE ANIMATION CLOCK IS PINNED, AND THIS IS THE REAL CAUSE OF A3-2 ────
+     * `s.frame` is a free-running counter incremented by the page's own rAF
+     * loop from the moment the document loads, and this shot reads the LIVE
+     * state, so its value here is a function of wall-clock latency and nothing
+     * else. Four terms of the renderer are keyed on it:
+     *
+     *   js/game.js:4414  the COIN SPIN CELL, floor(frame/6) % 10 — ONE cell
+     *                    shared by all 509 coins, so a different frame repaints
+     *                    every coin on the board
+     *   js/game.js:5836  the power orb's breathing radius, sin(frame/6)
+     *   js/game.js:5958  the gate arch's 2-state hum, floor(frame/26) % 2
+     *   js/game.js:6700  the avatar's mouth, |sin(frame/5)|
+     *
+     * Measured before this line existed: six renders of the SAME bytes returned
+     * five distinct raw-RGBA SHA-256s, two of which differed in 13.55% of the
+     * canvas at maxdelta 61 — the coin sheet — while the projection-ladder hash
+     * was identical on all of them. AMENDMENT 4 attributed that to Chrome's
+     * rasterizer; the rasterizer was never the biggest term.
+     *
+     * PINNED TO 0, and 0 is not a value chosen from a result: it is what
+     * newGame() itself returns (js/game.js:915), so it is the frame
+     * output/dots/measure.mjs — the gate — has always rendered, and pinning
+     * here makes the measurement and the gate commensurable instead of two
+     * different moments of the same animation. */
+    S.frame = 0;
+    G.render(S);
     const x = cv.getContext('2d', { willReadFrequently: true });
     const im = x.getImageData(0, 0, cv.width, cv.height);
     let s2 = ''; const CH = 32768;

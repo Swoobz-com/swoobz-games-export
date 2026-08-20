@@ -1,0 +1,72 @@
+{
+ "origSha": "72949963878bac13bcee496660f9df2dcac22c8fe90a80568f005caf1dc31153",
+ "cases": [
+  {
+   "id": "A",
+   "why": "pure-black BOARD patch OUTSIDE the plate, repainted build",
+   "rows": [
+    {
+     "frame": "dots OFF",
+     "cyan": 0,
+     "black": 64,
+     "white": 0,
+     "verdict": "FAIL"
+    },
+    {
+     "frame": "dots ON",
+     "cyan": 0,
+     "black": 64,
+     "white": 0,
+     "verdict": "FAIL"
+    }
+   ],
+   "red": true,
+   "sha": "c255886d9b46d76378609d942e59440e4a3dc7e87c44b66164d8e65c61022098"
+  },
+  {
+   "id": "B",
+   "why": "pure-black BOARD under the plate, REPAINTED plate #0b0709",
+   "rows": [
+    {
+     "frame": "dots OFF",
+     "cyan": 0,
+     "black": 0,
+     "white": 0,
+     "verdict": "PASS"
+    },
+    {
+     "frame": "dots ON",
+     "cyan": 0,
+     "black": 0,
+     "white": 0,
+     "verdict": "PASS"
+    }
+   ],
+   "red": false,
+   "sha": "d6893e1f51d1fe0e2dcdcd53f6521ac9d0cd9ed6bc8bffa6fbcc532a1d47b82c"
+  },
+  {
+   "id": "C",
+   "why": "the SAME injection, PRE-CHANGE plate #000000",
+   "rows": [
+    {
+     "frame": "dots OFF",
+     "cyan": 0,
+     "black": 33453,
+     "white": 0,
+     "verdict": "FAIL"
+    },
+    {
+     "frame": "dots ON",
+     "cyan": 0,
+     "black": 33453,
+     "white": 0,
+     "verdict": "FAIL"
+    }
+   ],
+   "red": true,
+   "sha": "88289106544332245b4b1b003815ffbfe687a5fd4f0cf7c766358ac00d2f7854"
+  }
+ ],
+ "restored": true
+}

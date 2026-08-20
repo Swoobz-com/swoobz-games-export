@@ -1,0 +1,27 @@
+BLACKCTL — the colour law's must-fail control, through the repainted plate
+========================================================================================
+js/game.js as shipped: 440775 bytes  sha256 72949963878bac13bcee496660f9df2dcac22c8fe90a80568f005caf1dc31153
+the gate is output/dots/measure.mjs, unmodified, run as: node --import <pin.mjs> output/dots/measure.mjs <port>
+
+── CASE A  pure-black BOARD patch OUTSIDE the plate, repainted build
+   substitutions applied: 1, each exactly once · served build sha256 c255886d9b46d76378609d942e59440e4a3dc7e87c44b66164d8e65c61022098
+   pinned YES · warm-up YES · measure.mjs exit 0
+   dots OFF  pure #000000     64 · cyan 0 · pure #FFFFFF 0   -> FAIL
+   dots ON   pure #000000     64 · cyan 0 · pure #FFFFFF 0   -> FAIL
+   VERDICT: the banned-literal clause is RED   <- as required
+
+── CASE B  pure-black BOARD under the plate, REPAINTED plate #0b0709
+   substitutions applied: 1, each exactly once · served build sha256 d6893e1f51d1fe0e2dcdcd53f6521ac9d0cd9ed6bc8bffa6fbcc532a1d47b82c
+   pinned YES · warm-up YES · measure.mjs exit 0
+   dots OFF  pure #000000      0 · cyan 0 · pure #FFFFFF 0   -> PASS
+   dots ON   pure #000000      0 · cyan 0 · pure #FFFFFF 0   -> PASS
+   VERDICT: the banned-literal clause is GREEN
+
+── CASE C  the SAME injection, PRE-CHANGE plate #000000
+   substitutions applied: 2, each exactly once · served build sha256 88289106544332245b4b1b003815ffbfe687a5fd4f0cf7c766358ac00d2f7854
+   pinned YES · warm-up YES · measure.mjs exit 0
+   dots OFF  pure #000000  33453 · cyan 0 · pure #FFFFFF 0   -> FAIL
+   dots ON   pure #000000  33453 · cyan 0 · pure #FFFFFF 0   -> FAIL
+   VERDICT: the banned-literal clause is RED   <- as required
+
+js/game.js RESTORED: sha256 72949963878bac13bcee496660f9df2dcac22c8fe90a80568f005caf1dc31153  IDENTICAL to the pre-run file
