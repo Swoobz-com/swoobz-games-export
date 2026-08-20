@@ -275,10 +275,54 @@ export async function grabOurs(page, port, before = null) {
    * published counts were taken through the pre-clause condition. A rerun now
    * measures a strictly better-defined instrument and may not reproduce the
    * distinct-hash counts that file records; that is the clause working. */
+  /* ── THE FONT, AWAITED EXPLICITLY — AND WHY THE OBVIOUS CHECK IS NOT USED ───
+   *
+   * The board paints text: paintWatermark() strikes SWOOBZ into the top face of
+   * the centre monolith at 5px "Geist Mono" (js/game.js:6279), in perspective,
+   * inside the measured region. Canvas fillText ignores font-display and draws
+   * with whatever face is RESIDENT at the instant of the call, so a page measured
+   * before the face lands renders that mark in a fallback.
+   *
+   * ⚠ `document.fonts.check('8px "Geist Mono"')` IS NOT A READY SIGNAL, AND THIS
+   * WAS MEASURED RATHER THAN REASONED. It was this round's first draft of the
+   * clause. On the shipped build with both font hosts aborted at the request
+   * layer — no @font-face rules loaded at all, `document.fonts.size === 0` — it
+   * still returned TRUE on 4 pages of 4 (output/font/PROBE-BEFORE.txt). That is
+   * correct per spec: check() answers "can this text be rendered", and with no
+   * matching face the fallback renders it. It returns true in EXACTLY the case it
+   * would have been added to catch. A check that cannot see its subject does not
+   * get to vote — house law, and it applies to a clause in the ready condition as
+   * much as to a bar in a prereg.
+   *
+   * SO THE FACE IS LOADED AND THEN ASSERTED BY STATUS. `document.fonts.load()`
+   * requests the face and resolves when it is usable; `.status === 'loaded'` on a
+   * FontFace is a property of the FACE, not of the renderer's ability to draw
+   * something. The two together are a real signal, and the load is DETERMINISTIC
+   * now that the bytes are a data: URI in styles.css rather than a CDN fetch —
+   * there is no network left for it to be a function of.
+   *
+   * THE FOUR SIZES ARE THE FOUR THE RENDERER ACTUALLY PAINTS (js/game.js:6279,
+   * 7658, 7662, 7724). Loading the family at one size does not guarantee another
+   * is resident, and listing them from the call sites rather than picking a round
+   * number is the same rule the rest of this file follows: quote the constant
+   * from the thing that produces it. */
+  await page.evaluate(async () => {
+    await Promise.all(['5px "Geist Mono"', '6px "Geist Mono"', '7px "Geist Mono"',
+                       '8px "Geist Mono"'].map((f) => document.fonts.load(f)));
+    await document.fonts.ready;
+  });
   await page.waitForFunction(() => {
     const g = window.SwoobahGame;
+    /* the FACE reports loaded — not "some font can draw this". See above. */
+    let mono = false;
+    document.fonts.forEach((f) => { if (f.family.indexOf('Geist Mono') >= 0 && f.status === 'loaded') mono = true; });
     return !!(g && g.COIN && g.COIN.ready() && window.SwoobahCast && g.VIEW.CAM
-              && g.VIEW.TEX && g.VIEW.TEX.bakes() >= 1);
+              && g.VIEW.TEX && g.VIEW.TEX.bakes() >= 1
+              /* THE CAST ATLAS, NOT THE CAST MODULE. `window.SwoobahCast` above
+               * is a plain object that decodes nothing; this is the decode.
+               * See the note on CAST.ready() in js/game.js. */
+              && g.CAST && g.CAST.ready()
+              && mono);
   }, { timeout: 30000 });
   const o = await page.evaluate((beforeSrc) => {
     const G = window.SwoobahGame, V = G.VIEW, M = window.SwoobahMaze;

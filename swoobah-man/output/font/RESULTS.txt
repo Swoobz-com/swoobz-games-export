@@ -1,0 +1,153 @@
+RESULTS — STEP 3a · THE NETWORK FONT AND THE LAST READY-CONDITION HOLE
+Measured 2026-08-21 against output/font/PREREG.txt, committed at 73d76d1 before any
+of the four files was touched. Every bar below is quoted from the artefact that
+produced it, not from memory.
+
+Artefacts: PROBE-BEFORE.txt/.json · PROBE-AFTER.txt/.json · CONTROL.txt/.json
+Harnesses: fontprobe.mjs (B1/B2) · control.mjs (B3/B4) · mkfaces.mjs (the CSS block)
+
+================================================================================
+THE SIX BARS
+================================================================================
+
+B1  NO-OP ON THE NETWORKED FRAME ............................ PASS
+    BEFORE, networked, 4 pages:  04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+    AFTER,  networked, 4 pages:  04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+    Bit-identical, 1 distinct fingerprint in 4 on both sides. The inlined variable
+    face rasterises to the same bytes the CDN's did — which is what "reproduces the
+    CDN" has to mean if it is to mean anything. B1's failure branch never fired.
+    NOTE: 04461f84 is the canonical fingerprint session 14 published. The instrument
+    reproduced it independently here, on a machine that had not been primed with it.
+
+B2  OFFLINE DETERMINISM — THE POINT ......................... PASS
+    BEFORE: networked 04461f84 vs blocked 8ec97cf3 — 4 pages of 4, DIFFERENT.
+            1407 px of 2,249,559 (0.0625%), maxdelta 33, in ONE box:
+            x 593..692 (100 wide), y 1111..1132 (22 tall), dead centre of the board.
+            That is paintWatermark() — SWOOBZ at 5px Geist Mono struck into the top
+            face of the centre monolith (js/game.js:6279). The banner and the dev HUD
+            do not draw in `play`, so the watermark is the whole of it.
+            THIS ARM IS WHY THE VERDICT COUNTS: it shows the check can see its subject.
+    AFTER:  networked and blocked are the SAME hash, 04461f84, 4 pages of 4,
+            0 differing px, maxdelta 0.
+            And stronger than "blocking changes nothing": the blocked arm reports
+            `aborted: none` — the font hosts are never REQUESTED. There is nothing
+            left to block.
+
+B3  MUST-FAIL CONTROL FOR B2 .............................. PASS (RED)
+    One character of the inlined Geist Mono base64 flipped ('R' -> 'A' at offset
+    48331) and the instrument REFUSED to return a frame at all.
+    That is the stronger red, and it is worth naming: the OLD condition would have
+    handed back a board drawn in the fallback face and called it canonical. The new
+    one declines to measure a board it cannot vouch for.
+
+B4  THE CAST ATLAS ......... CLAUSE LANDS — AND section 4.4 IS QUALIFIED, NOT CONFIRMED
+    Three arms, in the order they were run, including the two that failed.
+
+    B4a  CPU THROTTLING (x1/x8/x20, 9 pages) ....... 0 of 9 admitted, 1 timeout.
+         The race-#4 technique, and it is aimed at the WRONG VARIABLE: throttling
+         slows the atlas decode and the board bake together, and `bakes() >= 1`
+         already requires a completed paint. A uniform slowdown cannot expose an
+         ORDERING defect. Reported because it failed.
+
+    B4b  THE ISOLATING FORCE — the atlas src rewritten to a URL served 3000 ms late,
+         so the module still parses at once and the board still bakes on schedule.
+            waitUntil 'load'            : 0 of 3 admitted
+            waitUntil 'domcontentloaded': 3 of 3 admitted
+                 OLD fires at +1442/1503/1525 ms with CAST.ready() FALSE,
+                 module present, bakes 1 — the avatar at that instant is PROCEDURAL.
+                 NEW fires at +2995/3026/3013 ms, i.e. it waits the delay out.
+
+    *** THE FINDING, AND IT CORRECTS THE RECORD ***
+    Two claims were being run together and they are not the same claim.
+
+      THE CONDITION IS INCOMPLETE — PROVEN, on demand, 3 of 3. `window.SwoobahCast`
+      tests that a plain object parsed; the atlas is an `new Image()` in game.js and
+      nothing waited for it.
+
+      BUT THE NAVIGATION WAS MASKING IT. grabOurs navigates `waitUntil: 'load'`, and
+      the load event awaits an <img> whose fetch began during initial script
+      execution — precisely what the atlas is. goto() was already paying for the
+      decode. So the hole was NOT reachable on the real instrument, and the first two
+      attempts at this arm came back 0 of N for that reason.
+
+      HANDOFF section 4.4 therefore OVERSTATES today's exposure. The cast atlas was
+      not an open hole in the instrument's sight; it was a hole held shut by a
+      navigation option nobody chose for that purpose and nothing records as
+      load-bearing. Switch goto() to domcontentloaded, or make the atlas lazy the way
+      dotBead() is, and it opens silently.
+
+      THE CLAUSE STILL LANDS — free, correct, and it converts an accident into a
+      guarantee. The honest ledger entry is "closed by construction; was masked by
+      the navigation", NOT "a live hole fixed".
+
+      The 11,614 px / 4-of-4 figure in section 4.4 is NOT re-measured here. Quantifying
+      it needs a pose seam grabOurs does not expose, and inventing one would mean a
+      second copy of the pose — the defect grab.mjs's own header exists to prevent.
+
+B5  THE MONEY IS UNTOUCHED ................................. PASS
+    git hash-object against 0bad3d6, not asserted:
+      js/round.js     ef1de09a7e443ad21e000798c5dd85ad91935038   IDENTICAL
+      js/math.js      fdf2366ee7a861aa43dae6401478b454d19ae092   IDENTICAL
+      js/tables.js    adf5f71c5827a043444280fbcaf63dfe7b2ccb51   IDENTICAL
+      js/entities.js  093c2fdae4cc312506636c149edba8fa4b8691cd   IDENTICAL
+
+B6  THE SUITE DOES NOT REGRESS ............................. PASS
+    validate.mjs — 61 PASS / 4 FAILURE(S). Identical to the recorded baseline, and
+    all four are the known headless-stub blindness (session 12 section 4.1): the stub
+    sees no coin blits, so NEVER-OCCLUDE, THE SPIN, the ink-layer check and PROTECT #6
+    all fail for want of a subject rather than for want of art.
+
+================================================================================
+P1 — THE PREDICTION. NOT ESTABLISHED. LEDGER ROW 4 STAYS OPEN AND NAMED.
+================================================================================
+HYPOTHESIS was that the network font IS non-determinism #4.
+
+WHAT WAS MEASURED: nothing that bears on it. Both BEFORE arms returned 1 distinct
+fingerprint in 4 and both AFTER arms returned 1 in 4. No off-frame occurred in 16
+pages, so there was no off-frame to attribute.
+
+WHAT THE ROUND LEARNED THAT BEARS ON IT ANYWAY, and it points AWAY from the
+hypothesis: B4b established that `waitUntil: 'load'` awaits subresources whose fetch
+began during initial script execution. The Google stylesheet and the font file it
+pulls are in that class. So the font race was very likely masked by the same
+mechanism that masked the cast atlas — which makes the font an UNLIKELY candidate for
+a defect whose signature is off-frames that survive every existing fix.
+
+THIS IS AN INFERENCE, NOT A MEASUREMENT, AND IT IS LABELLED AS ONE.
+
+PER THE PRE-COMMITTED OUTCOME RULE (PREREG, P1, points 2 and 3): a counting arm may
+not close row 4, and row 4 is closed ONLY by a forced arm that reproduces the
+off-frame on demand before the fix. That arm was NOT run. **ROW 4 STAYS OPEN.**
+P1 is neither confirmed nor refuted; it is now disfavoured, for a stated reason.
+
+================================================================================
+WHAT THIS ROUND CHANGED, IN FULL
+================================================================================
+index.html      the three Google Fonts <link>s removed; nothing else.
+styles.css      +74,928 bytes — two @font-face rules, generated, between markers.
+js/game.js      CAST.ready() EXPORTED. No render path touched; no art constant touched.
+output/pitch/grab.mjs
+                the font awaited explicitly, then asserted by FACE STATUS; CAST.ready()
+                added as a conjunct to the ready condition.
+new             output/font/{PREREG,RESULTS,PROBE-*,CONTROL}.txt, mkfaces.mjs,
+                fontprobe.mjs, control.mjs, geist.woff2, geistmono.woff2, OFL-GEIST.txt
+
+================================================================================
+TWO THINGS LEFT NAMED RATHER THAN FIXED
+================================================================================
+1. `document.fonts.check()` IS NOT A READY SIGNAL, and this cost a draft of the
+   clause. On the shipped build with both font hosts aborted — `document.fonts.size`
+   0, no faces at all — `check('8px "Geist Mono"')` returned TRUE on 4 pages of 4. It
+   answers "can this text be rendered", and the fallback renders it. It returns true
+   in exactly the case it would have been added to catch. The clause that shipped
+   loads the face and then asserts `FontFace.status === 'loaded'`.
+   THE GENERAL FORM: a readiness check that consults the RENDERER's capability rather
+   than the RESOURCE's state will pass on the resource's absence.
+
+2. `warmup()`'s ready condition (grab.mjs:143-146) is the PRE-session-14 one — no
+   `bakes()`, no cast, no font — while its own comment at :131 says the page is
+   "driven to the SAME ready condition". It is not, and has not been since the bakes
+   clause landed. NOT CHANGED HERE: the warm-up page is discarded and nothing it
+   produces is measured, so altering it would be an undeclared instrument change for
+   no measured gain. It is recorded so the next session finds a lying comment already
+   named rather than believing it.

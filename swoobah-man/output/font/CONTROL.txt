@@ -1,0 +1,68 @@
+B4a — CPU THROTTLING. RAN FIRST, REPORTED BECAUSE IT FAILED.
+     The race-#4 technique, applied here — and it does not reproduce.
+      x 1 run 0  CAST.ready()=true (bakes=1)
+      x 1 run 1  CAST.ready()=true (bakes=1)
+      x 1 run 2  CAST.ready()=true (bakes=1)
+      x 8 run 0  CAST.ready()=true (bakes=1)
+      x 8 run 1  CAST.ready()=true (bakes=1)
+      x 8 run 2  CAST.ready()=true (bakes=1)
+      x20 run 0  CAST.ready()=true (bakes=1)
+      x20 run 1  TIMEOUT — page never baked (starved, not a verdict)
+      x20 run 2  CAST.ready()=true (bakes=1)
+     ADMITTED UNDECODED: 0 of 9. The force is AIMED AT THE
+     WRONG VARIABLE and that is the finding, not a clean bill of health:
+     throttling slows the atlas decode and the board bake TOGETHER, so it
+     cannot separate them, and `bakes() >= 1` already requires a completed
+     paint. A uniform slowdown can never expose an ORDERING defect.
+
+B4b — THE FORCE THAT ISOLATES THE ATLAS: its src is rewritten to a URL
+      served LATE, so the module and the bake are untouched.
+      RUN UNDER BOTH NAVIGATION WAITS, because the first attempt at this arm
+      came back 0 of 4 and the reason turned out to be the navigation, not
+      the condition. See the verdict below — it changes what section 4.4 claims.
+      [load             ] run 0  OLD + 182ms CAST.ready()=true  (module=true, bakes=1)   NEW + 241ms   avatar at OLD = atlas
+      [load             ] run 1  OLD + 163ms CAST.ready()=true  (module=true, bakes=1)   NEW + 218ms   avatar at OLD = atlas
+      [load             ] run 2  OLD + 172ms CAST.ready()=true  (module=true, bakes=1)   NEW + 233ms   avatar at OLD = atlas
+      [domcontentloaded ] run 0  OLD +1442ms CAST.ready()=false (module=true, bakes=1)   NEW +2995ms   avatar at OLD = PROCEDURAL
+      [domcontentloaded ] run 1  OLD +1503ms CAST.ready()=false (module=true, bakes=1)   NEW +3026ms   avatar at OLD = PROCEDURAL
+      [domcontentloaded ] run 2  OLD +1525ms CAST.ready()=false (module=true, bakes=1)   NEW +3013ms   avatar at OLD = PROCEDURAL
+
+      ADMITTED UNDECODED — waitUntil 'load'            : 0 of 3
+      ADMITTED UNDECODED — waitUntil 'domcontentloaded': 3 of 3
+
+      ⚠ THE VERDICT, AND IT QUALIFIES HANDOFF section 4.4 RATHER THAN
+        CONFIRMING IT. Two separate things were being conflated:
+
+        THE CONDITION IS INCOMPLETE — PROVEN. Under domcontentloaded the old
+        condition fires with the module present, the board baked, and the
+        atlas NOT drawable. castBlit() returns false there and the renderer
+        paints the PROCEDURAL avatar. Reached on demand, not counted.
+
+        BUT THE NAVIGATION WAS MASKING IT. grabOurs navigates with
+        waitUntil: "load", and the load event AWAITS an <img> whose fetch was
+        started during initial script execution — which is exactly what the
+        atlas is. So goto() was already paying for the decode, and the hole
+        was NOT reachable on the real instrument. That is why the first two
+        attempts at this arm came back 0 of N, and reporting those as a clean
+        bill of health would have been the mistake.
+
+        SO section 4.4 OVERSTATES TODAY'S EXPOSURE. The cast atlas was not an
+        open hole in the instrument; it was a hole held shut by a navigation
+        option nobody chose for that purpose, and which nothing records as
+        load-bearing. Change goto() to domcontentloaded, or make the atlas
+        lazy the way dotBead() is, and it opens — silently.
+        The clause still lands: it is free, it is correct, and it converts an
+        accident into a guarantee. But the honest ledger entry is "closed by
+        construction, was masked by the navigation" — NOT "a live hole fixed".
+        Pixel cost is not re-measured here; section 4.4 records 11,614 px, the
+        avatar, and that number was taken under a deferral that escaped load.
+
+B3 — MUST-FAIL CONTROL FOR B2: corrupt one character of the inlined
+     Geist Mono base64 and the instrument must refuse or change.
+     corrupted 1 character at offset 48331 ('R' -> 'A')
+     ✓ RED — the instrument REFUSED to hand back a frame:
+       NetworkError: A network error occurred.
+       This is the stronger red. The old condition would have returned a
+       frame drawn in the FALLBACK face and called it canonical; the new
+       one declines to measure a board it cannot vouch for.
+     styles.css restored.

@@ -1,0 +1,148 @@
+{
+ "b4a": {
+  "runs": [
+   {
+    "rate": 1,
+    "i": 0,
+    "cast": true,
+    "coin": true,
+    "bakes": 1
+   },
+   {
+    "rate": 1,
+    "i": 1,
+    "cast": true,
+    "coin": true,
+    "bakes": 1
+   },
+   {
+    "rate": 1,
+    "i": 2,
+    "cast": true,
+    "coin": true,
+    "bakes": 1
+   },
+   {
+    "rate": 8,
+    "i": 0,
+    "cast": true,
+    "coin": true,
+    "bakes": 1
+   },
+   {
+    "rate": 8,
+    "i": 1,
+    "cast": true,
+    "coin": true,
+    "bakes": 1
+   },
+   {
+    "rate": 8,
+    "i": 2,
+    "cast": true,
+    "coin": true,
+    "bakes": 1
+   },
+   {
+    "rate": 20,
+    "i": 0,
+    "cast": true,
+    "coin": true,
+    "bakes": 1
+   },
+   {
+    "rate": 20,
+    "i": 1,
+    "cast": "TIMEOUT"
+   },
+   {
+    "rate": 20,
+    "i": 2,
+    "cast": true,
+    "coin": true,
+    "bakes": 1
+   }
+  ],
+  "admitted": 0,
+  "total": 9,
+  "timeouts": 1
+ },
+ "b4b": {
+  "runs": [
+   {
+    "nav": "load",
+    "i": 0,
+    "atOld": {
+     "cast": true,
+     "mod": true,
+     "bakes": 1
+    },
+    "tOldMs": 182,
+    "tNewMs": 241
+   },
+   {
+    "nav": "load",
+    "i": 1,
+    "atOld": {
+     "cast": true,
+     "mod": true,
+     "bakes": 1
+    },
+    "tOldMs": 163,
+    "tNewMs": 218
+   },
+   {
+    "nav": "load",
+    "i": 2,
+    "atOld": {
+     "cast": true,
+     "mod": true,
+     "bakes": 1
+    },
+    "tOldMs": 172,
+    "tNewMs": 233
+   },
+   {
+    "nav": "domcontentloaded",
+    "i": 0,
+    "atOld": {
+     "cast": false,
+     "mod": true,
+     "bakes": 1
+    },
+    "tOldMs": 1442,
+    "tNewMs": 2995
+   },
+   {
+    "nav": "domcontentloaded",
+    "i": 1,
+    "atOld": {
+     "cast": false,
+     "mod": true,
+     "bakes": 1
+    },
+    "tOldMs": 1503,
+    "tNewMs": 3026
+   },
+   {
+    "nav": "domcontentloaded",
+    "i": 2,
+    "atOld": {
+     "cast": false,
+     "mod": true,
+     "bakes": 1
+    },
+    "tOldMs": 1525,
+    "tNewMs": 3013
+   }
+  ],
+  "delayMs": 3000,
+  "admittedLoad": 0,
+  "admittedDcl": 3,
+  "totalPerNav": 3
+ },
+ "b3": {
+  "refused": true,
+  "error": "NetworkError: A network error occurred."
+ }
+}

@@ -8321,6 +8321,34 @@
        *  can find the 1x|2x boundary from the real constant rather than from a
        *  hardcoded 1.5 that keeps passing after someone sets it to 1. */
       SNAP_MIN_X: CAST_SNAP_MIN_X,
+      /** IS THE ATLAS PAINTABLE YET — the COIN.ready() pattern above, and it is
+       *  here because its ABSENCE was the last named hole in the instrument's
+       *  sight (HANDOFF section 4.4).
+       *
+       *  WHAT THE HARNESS WAS ACTUALLY TESTING. Every measuring harness gated on
+       *  `window.SwoobahCast`, and js/castsheet.js is a PLAIN OBJECT —
+       *  {CELL, POSES, ROWS, POSE, src}. It decodes nothing. The decode is the
+       *  `new Image()` at the top of this file, and until it completes
+       *  castPose() returns -1, castBlit() returns false, and the renderer
+       *  quietly falls back to the procedural polygon avatar. So the condition
+       *  proved the MODULE had parsed and was read as proof the ATLAS was
+       *  drawable — two different claims, and a page measured between them
+       *  renders a different avatar. Measured cost: the frame changes 4/4,
+       *  11,614 px.
+       *
+       *  READ LIVE, per call, for the same reason coinSheet() is: the browser's
+       *  own `complete && naturalWidth` is the answer, and a cached flag beside
+       *  the image is a second source of truth that can fall out of step with it.
+       *
+       *  TRUE IN BARE NODE, deliberately. `typeof Image === 'undefined'` leaves
+       *  castImg null and the renderer paints the procedural cast BY DESIGN —
+       *  that is the shipped headless path, not a pending decode. Reporting
+       *  false there would hang every _qa probe that waits on this, which is the
+       *  opposite of what it is for. */
+      ready: function () {
+        if (typeof Image === 'undefined') return true;
+        return !!(castImg && castImg.complete && castImg.naturalWidth);
+      },
       /** The logical draw height of one cast cell — 13. Exported so an
        *  instrument can compute where the 1x/2x/3x snap boundaries fall without
        *  hardcoding the literal it is trying to gate. */

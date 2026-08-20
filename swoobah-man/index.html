@@ -6,12 +6,29 @@
 <title>SWOOBAH MAN · Swoobz Originals</title>
 <!-- Geist + Geist Mono were NAMED in every font stack but never loaded, so the
      whole chassis was rendering in system fallbacks and every typographic
-     decision in it was theoretical. The stacks below still degrade gracefully
-     offline. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;600;700&display=swap">
+     decision in it was theoretical. That was fixed by fetching them from
+     fonts.googleapis.com — which fixed the chassis and introduced a worse
+     problem one level down.
+
+     THE FONT NOW SHIPS IN styles.css AS TWO data: URIs. This page requests
+     NOTHING over the network. Three reasons, in the order they matter:
+
+       1. THIS GAME IS OPENED BY DOUBLE-CLICKING THIS FILE. A CDN stylesheet
+          under file:// is a cross-origin fetch that may or may not resolve
+          depending on the machine, the network and the day.
+       2. THE BOARD PAINTS IN THIS FONT. paintWatermark() (js/game.js:6279)
+          strikes SWOOBZ into the top face of the centre monolith at 5px Geist
+          Mono, in perspective. Measured with the two font hosts aborted at the
+          request layer, the board moved 1407 px in a 100x22 box at its centre,
+          4 pages of 4 (output/font/PROBE-BEFORE.txt). Every art constant in
+          this project is solved against that board.
+       3. A relatively-linked .woff2 would NOT have fixed it. Fonts are
+          CORS-gated and file:// gives each file an opaque origin, so the font
+          would be blocked while the stylesheet loaded. The data URI is the
+          requirement, not the tidy option — the same reason js/coinsheet.js
+          and js/castsheet.js are data URIs.
+
+     Regenerate with `node output/font/mkfaces.mjs`; verify with `--check`. -->
 <link rel="stylesheet" href="styles.css">
 <!-- THE FAVICON, INLINE. Not decoration: without it the page asks for
      /favicon.ico, gets a 404, and `_qa-povverify` has reported "1 FAILED: page
