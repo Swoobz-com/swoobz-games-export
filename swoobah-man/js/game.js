@@ -647,68 +647,94 @@
    * SAME NUMBER AS grade.mjs's WF 1.1788 — that one is a LEAST-SQUARES fit to
    * six residual bins in the MEASUREMENT WINDOW's coordinate, and a
    * least-squares fit through a nearly-flat middle does not put the ENDPOINTS
-   * anywhere in particular. W1 is an endpoint bar. Shipping the fitted value
-   * would have landed W1 at 0.203 against a bar of 0.1398 — red — which is
-   * exactly why W-2 says solve rather than fit.
+   * anywhere in particular. W1 is an endpoint bar.
    *
-   * HOW IT WAS SOLVED (output/depthgrade/PROBES-DECLARED.txt, written before
-   * the probes were rendered; output/depthgrade/WARMFIT.txt for the run):
-   *     zero point  WF 1.00   Gw 0.8879   ln Gw -0.11891
-   *     probe A     WF 1.45   Gw 0.7495   ln Gw -0.28830
-   *     probe B     WF 2.00   Gw 0.6268   ln Gw -0.46712
-   *     straight line   slope -0.50116   fit rms 0.0081 ln   n 3
-   *     target      ln Gw(REF) -0.47108   ->   GRADE_WF 2.0408
-   * The slope has an independent prediction and it agrees: the ramp is
-   * log-linear in d, so d(ln Gw)/d(ln WF) must be -(d(bin 6) - d(bin 1)),
-   * which the shader's own ramp puts at -0.5338.
+   * ── RE-SOLVED 2026-08-20 FOR THE **REORDERED** PIPELINE ───────────────────
+   * The grade now runs on the stone's OWN TONE, before the spill (see its call
+   * site). That changes the transfer function between this constant and the
+   * measured warmth, so the previous round's solve (2.0408, against a grade
+   * applied AFTER the spill) is stale and was NOT reused. Declared before the
+   * probes were rendered in output/depthgrade/PROBES-DECLARED-2B.txt; run in
+   * WARMFIT-2B-PROBES.txt and WARMFIT-2B-CONFIRM.txt:
+   *     zero point  WF 1.00   Gw 0.8879   ln Gw -0.11891   fp256 c596ad24...
+   *     probe A     WF 1.45   Gw 0.7593   ln Gw -0.27540   fp256 be7d5059...
+   *     probe B     WF 2.00   Gw 0.6402   ln Gw -0.44600   fp256 cb5ae111...
+   *     straight line   slope -0.47055   fit rms 0.0089 ln   n 3
+   *     target      ln Gw(REF) -0.47108   ->   GRADE_WF 2.1400
+   *     CONFIRMING RUN at 2.1400:  W1 0.0008 against a bar of 0.1398.
+   * The confirming run landed the target to four decimal places, so the
+   * straight-line form survives the move and no non-linearity solve was needed.
+   *
+   * THE ZERO POINT IS THE SAME BYTES BEFORE AND AFTER THE MOVE — fp256
+   * c596ad24..., identical to the hash output/pitch/grab.mjs published for the
+   * pinned condition before this job existed. At WF 1 the shader takes gK === 1
+   * and skips the branch, so WHERE the branch sits cannot matter. That is
+   * W-1's off switch re-proved on the moved pipeline rather than assumed.
+   *
+   * HOW MUCH AUTHORITY THE MOVE COST, MEASURED: slope went -0.50116 (grade
+   * after the spill) -> -0.47055 (grade before it) on the SAME three declared
+   * amplitudes, so the dilution D = 0.939. Only 6% of the grade's leverage on
+   * stone warmth came through the spill. The step-2 independent slope
+   * prediction -(d6 - d1) = -0.53384 is now an UPPER BOUND rather than a
+   * prediction, and the measured slope is under it, as the arithmetic requires.
    *
    * ── AND IT IS NOT THE SOLVED VALUE THAT SHIPS. THE GRADE IS CLAMPED. ──────
    *
-   * At the solved 2.0408 the confirming run put W1 at 0.0077 against a bar of
-   * 0.1398 — the amplitude bar green with two decimal places to spare — AND IT
-   * TIPPED AN EXISTING CHECK. output/dots/measure.mjs's S_W arm (the spill
-   * WARMTH ratio: mean r-chromaticity of stone 1..8 px from lava over stone
-   * >= 18 px from it) went PASS -> FAIL on BOTH gated frames:
+   * output/dots/measure.mjs's S_W arm (the spill WARMTH ratio: mean
+   * r-chromaticity of stone 1..8 px from lava over stone >= 18 px from it,
+   * bar 1.2535) is what bounds this constant, and THE MOVE MADE THAT BOUND
+   * TIGHTER, NOT LOOSER. Both tables are on the pinned instrument, measure.mjs
+   * byte-identical (a038196b) throughout:
    *
-   *     GRADE_WF   S_W dots ON   S_W dots OFF     bar 1.2535
-   *       1.00       1.2850         1.2975        PASS  (the margin it had: +0.0315)
-   *       1.25       1.2542         1.2620        PASS  <- SHIPPED
-   *       1.30       1.2501         1.2574        FAIL on dots ON
-   *       1.45       1.2392         1.2448        FAIL
-   *       2.0408     1.2024         1.2020        FAIL   (the solved amplitude)
+   *              GRADE AFTER THE SPILL        GRADE BEFORE THE SPILL (SHIPPED)
+   *   GRADE_WF   S_W ON    S_W OFF            S_W ON    S_W OFF       W1
+   *     1.00     1.2850    1.2975  PASS       1.2850    1.2975 PASS   0.3522 RED
+   *     1.10        -         -               1.2691    1.2804 PASS   0.2926 RED
+   *     1.15        -         -               1.2581    1.2677 PASS   0.2740 RED  <- SHIPPED
+   *     1.20        -         -               1.2527    1.2618 FAIL   0.2675 RED
+   *     1.25     1.2542    1.2620  PASS       1.2475    1.2561 FAIL   0.2553 RED
+   *     1.30     1.2501    1.2574  FAIL       1.2425    1.2506 FAIL   0.2360 RED
+   *     1.45     1.2392    1.2448  FAIL       1.2288    1.2356 FAIL   0.1957 RED
+   *     2.00        -         -               1.1876    1.1894 FAIL   0.0251 GREEN
    *
-   * WHY A WARMTH GRADE EATS THAT ARM, stated because it is not obvious and
-   * because it is NOT a defect in the check: r-chromaticity is R/(R+G+B),
-   * bounded above by 1. Warming every stone pixel in a row pushes both
-   * populations toward that ceiling, and the near-lava population — which
-   * already carries lava light and so already sits higher — compresses more.
-   * The ratio therefore falls even though the underlying R/B of both
-   * populations is multiplied by exactly the same factor. The spill did not get
-   * weaker; the coordinate it is measured in ran out of room.
+   * SO THE ANSWER TO "IS THERE AN AMPLITUDE WHERE BOTH ARE GREEN" IS NO, AND
+   * THE MOVE MOVED IT FURTHER AWAY. W1 needs WF >= 1.590 (from the fit); S_W
+   * tolerates WF <= 1.193 (interpolated between the 1.15 that passes and the
+   * 1.20 that fails). Before the move the same two numbers were 1.536 and
+   * 1.267. The shortfall widened from a factor of 1.21 to a factor of 1.33.
+   *
+   * WHY A WARMTH GRADE EATS THAT ARM, and why moving it EARLIER makes it worse
+   * — stated because the second half is counter-intuitive and it is what this
+   * round measured. r-chromaticity is R/(R+G+B), bounded above by 1, so warming
+   * both populations pushes both toward that ceiling and the near-lava one,
+   * already higher, compresses more: the ratio falls even though the underlying
+   * R/B of both is multiplied by the same factor. Applying the grade to the
+   * BASE ONLY does not spare the near-lava population — it warms it LESS than
+   * the far one, because a larger share of its chroma is ungraded lava light.
+   * The two effects push the same way. `S_W` is not a defect here; it is
+   * measuring a real consequence of a real grade in a saturating coordinate.
    *
    * THAT ARGUMENT CHANGES NOTHING, AND THAT IS THE POINT. PREREG-DEPTHGRADE
    * W-7 / B8: if the grade tips an existing check, THE GRADE IS CLAMPED, NEVER
    * THE CHECK — no gate file, no threshold, no ROI, and not an argument that
    * the instrument is wrong either, because the party a check blocks is not the
    * party who gets to retire it. So the single scalar this file is allowed to
-   * move was moved until the check went green again, and 1.25 is that value:
-   * measured green on both frames, reproduced EXACTLY on a repeat run of the
-   * pinned instrument (1.2542 / 1.2620 twice), one 0.05 step below the 1.30
-   * that is red.
+   * move was moved until the check went green again, and 1.15 is that value:
+   * green on BOTH gated frames, one 0.05 step below the 1.20 that is red.
    *
-   * WHAT THE CLAMP COSTS, PRINTED RATHER THAN BURIED: W1 goes back to 0.2461,
-   * RED at 1.76x its bar. THE TWO CANNOT BOTH BE SATISFIED ON THIS BOARD — the
-   * largest amplitude S_W tolerates is about 1.267 and the amplitude W1 needs
-   * is 2.04 — and choosing between them is not this file's call. The solved
-   * value is recorded above so that raising this constant to 2.0408 is a
-   * one-line change the day that call is made.
+   * WHAT THE CLAMP COSTS, PRINTED RATHER THAN BURIED: W1 stays RED at 0.2740,
+   * 1.96x its bar, and the shipped amplitude closes 22.2% of the warmth gap
+   * (against 30.1% at the 1.25 the previous ordering could carry). The solved
+   * 2.1400 is recorded above so that raising this constant is a one-line change
+   * the day that call is made — and it EXCEEDS GRADE_WMAX 2.00, which is
+   * reported here as a finding and is NOT a reason to raise the bound.
    *
    * NOT DONE, and recorded so it is not quietly revived: the obvious way to
    * keep both is to spare the near-lava stone from the grade. That is folding
    * DISTANCE TO LAVA into the ramp, which W-3 excludes by name along with
    * radius and across-board offset. It would also make the grade a function of
    * something other than the row, which is the one thing this ramp promises. */
-  var GRADE_WF      = 1.25;
+  var GRADE_WF      = 1.15;
   /* THE BOUND. It is not decoration and it is not a tuning knob: it is what
    * stops a modulation of this ramp — the animation pass is going to have one —
    * shipping an amplitude nobody measured.
@@ -4123,6 +4149,40 @@
           if (Y < 0.060) Y = 0.060;
           R = STONE_LIN[0] * Y; G = STONE_LIN[1] * Y; B = STONE_LIN[2] * Y;
 
+          /* ── JOB 2 — THE DEPTH GRADE, AND THIS IS ITS ONE CALL SITE ────────
+           * FIRST — on the stone's OWN TONE, before one photon of lava light is
+           * added — and inside the STONE branch only.
+           *
+           * IT USED TO BE LAST, and the move is Tim's call and it is PHYSICAL
+           * rather than tactical: atmospheric depth warms the stone's own
+           * response to light, but the direct light off a pool of lava is
+           * lava-coloured at any depth. Grading the spill graded the fire.
+           *
+           * WHAT IT IS NOT: it is not a second predictor and it is not a
+           * distance-to-lava key. `gradeWarm(v)` is the SAME single function of
+           * the row, called at the same one place per row; only the point in the
+           * arithmetic where its result is applied has moved. W-3 still binds —
+           * one ramp, one definition, row index in.
+           *
+           * WHY THE TROUGH AND THE SEAT MAY SIT WHERE THEY SIT. `gradeWarmApply`
+           * is homogeneous of degree 1 (scaling its input scales its output by
+           * the same factor, because the renormalisation is a ratio), so the
+           * trough's `1 - dark` MULTIPLY commutes with it exactly and moving the
+           * grade across it would change nothing. The spill, the contact and the
+           * ember seat ADD, and addition does not commute with it — those three
+           * are what this move is about, and they are now all downstream.
+           *
+           * STONE ONLY, unchanged: a depth grade over FIRE would tint the one
+           * thing the board reads its depth from, and the dots are not in this
+           * raster at all (a bead is a light source, not a lit surface, and it
+           * is painted per-frame since it can be eaten) — which is what makes
+           * V2's dot-core floor a property of WHERE this line is rather than of
+           * an exemption written into it. */
+          if (gK !== 1) {
+            var GW = gradeWarmApply(R, G, B, gK);
+            R = GW[0]; G = GW[1]; B = GW[2];
+          }
+
           /* `uy` and `lipW` are HOISTED above the lava/stone branch now — the
            * lava-side rim needs the same two numbers, and two copies of a
            * gradient is this project's exact recurring defect shape. */
@@ -4175,23 +4235,6 @@
             R += LIGHT_LIN[0] * ks; G += LIGHT_LIN[1] * ks; B += LIGHT_LIN[2] * ks;
           }
 
-          /* ── JOB 2 — THE DEPTH GRADE, AND THIS IS ITS ONE CALL SITE ────────
-           * LAST, and inside the STONE branch only, both deliberately.
-           *   LAST, because the prereg's own separability test defines Job 2 as
-           *     "one scalar per depth, applied to whatever the stone already
-           *     is" — the spill, the contact lift and the ember seat are part
-           *     of what the stone is, so grading before them would grade a
-           *     stone the board never shows.
-           *   STONE ONLY, because a depth grade over FIRE would tint the one
-           *     thing the board reads its depth from, and because the dots are
-           *     not in this raster at all (a bead is a light source, not a lit
-           *     surface, and it is painted per-frame since it can be eaten) —
-           *     which is what makes V2's dot-core floor a property of WHERE
-           *     this line is rather than of an exemption written into it. */
-          if (gK !== 1) {
-            var GW = gradeWarmApply(R, G, B, gK);
-            R = GW[0]; G = GW[1]; B = GW[2];
-          }
         }
         o = (py * W + px) * 4;
         d[o] = enc(R); d[o + 1] = enc(G); d[o + 2] = enc(B); d[o + 3] = 255;
@@ -7402,17 +7445,48 @@
    * the pessimistic (truncating) reading needs v >= 2, in EVERY channel — one
    * channel surviving is not enough, because the check tests r==0 && g==0 && b==0.
    *
-   *     #0b0709 = (11, 7, 9)  ->  composite over a BLACK board = (10, 6, 8)
+   * ── TWO VALUES ARE PROVEN, AND EITHER MAY SHIP. ───────────────────────────
+   * Tim's call, 2026-08-20: the plate becomes the board's OWN STONE TONE rather
+   * than a near-black, so it reads as a darkened piece of the same rock instead
+   * of a hole cut in the floor. #2d1c28 is not picked by eye — it is STONE_LIN
+   * [0.0272, 0.0116, 0.0212] encoded to sRGB, i.e. the board's stone at full
+   * value. And because Job 3's crack glow will change the light AROUND this
+   * plate, he may want the near-black back; so BOTH values carry their full
+   * colour-law proof HERE, and a flip between them is one constant and NO
+   * re-verification. Numbers from output/depthgrade/PLATEBLIND.txt, on the
+   * pinned instrument, with output/dots/measure.mjs's own arm IMPORTED:
    *
-   * That is 6 to 10 bytes clear of the black point where 1 would do, and it
-   * holds at EVERY board darkness because the board only ever adds. The fix is
-   * therefore structural: no stone, at any amplitude, can drive this plate to
-   * #000000. It is not a value chosen to make a count come out at zero.
+   *                              #0b0709 (11,7,9)     #2d1c28 (45,28,40)
+   *   composite over board 0     (10, 6, 8)           (41, 25, 36)
+   *   tightest channel           G at 6               G at 25      (2 is enough)
+   *   identity vs the real frame EXACT                EXACT
+   *   measure.mjs cyan/black/white, dots OFF and dots ON:  0/0/0 on all four
+   *   text #e8ecf1  best / WORST 16.98 / 14.34 : 1     14.06 / 10.69 : 1
+   *   text #9aa3b2  best / WORST  7.92 /  6.69 : 1      6.56 /  4.99 : 1
+   *        (WORST = over the brightest board px under the plate, (255,212,61),
+   *         read off the PLAY frame which draws no banner. Bar 4.5:1 body.)
+   *   isLavaPx(ink)              false                false
+   *   isLavaPx(composite over 0) false                false — Y 0.0129 vs the
+   *        classifier's 0.09, and hue 318.8deg vs its 0..60 band: it fails BOTH
+   *        gates independently, so the plate is not a new subject for the lava
+   *        segmentation and feeds no new POOL to cc (13 pools at both inks, and
+   *        13 at #000000 too).
    *
-   * It stays a NEAR-black on purpose: at 0.9 alpha the plate's own contribution
-   * moves by at most 10 of 255 in one channel, so the legibility surface the
-   * type sits on reads the same. */
-  var PLATE_INK = '#0b0709';
+   * The structural argument holds at both: the board only ever ADDS, so no
+   * stone at any darkness can drive either plate to #000000.
+   *
+   * ── AND THE NAMED BLIND SPOT TRAVELS WITH THEM. ───────────────────────────
+   * Neither value fixes it and neither was expected to: an art-side defect UNDER
+   * this plate is invisible to the colour law over the 38480 px = 7.85% of
+   * measure.mjs's ROI the plate covers. Measured by injection at both inks —
+   * pure black, pure white AND cyan are all hidden under the plate and all fire
+   * outside it. HANDOFF §4.4 carries the full table; it is named, not silent.
+   *
+   * DO NOT PUT #000000 BACK. It is the one value with NO margin: composite over
+   * a black board is (0,0,0), it counted 2006/1562 pure-black px on the shipped
+   * board, and the same injection under it reads RED — which is why it stays in
+   * PLATEBLIND.txt as the control that makes the arm fire. */
+  var PLATE_INK = '#2d1c28';
   function banner(lines, colour) {
     var y = bannerY();
     var w = 92, h = lines.length * 10 + 6;

@@ -1,0 +1,148 @@
+W-2 — THE TWO PROBE AMPLITUDES FOR THE **REORDERED** PIPELINE, DECLARED IN
+WRITING BEFORE THEY ARE RENDERED
+================================================================================
+Written 2026-08-20, AFTER the application point moved and BEFORE any frame of
+the moved pipeline was measured.
+
+  repo HEAD                     5924c9a
+  branch                        swoobah/mobile-p0-and-mote-discipline
+  js/game.js blob AT HEAD       5f4a375ed94f8e761bbb17f1e7d7b695fe522339
+  js/game.js blob AS DECLARED   (the reorder, uncommitted — printed by the run)
+
+WHY A SECOND DECLARATION EXISTS AT ALL. Step 2's solve (PROBES-DECLARED.txt,
+WARMFIT.txt) is STALE, not wrong. It solved GRADE_WF = 2.0408 against a pipeline
+that applied the grade to the FINAL stone colour — spill, contact and ember seat
+included. Tim's call moves the grade to the stone's OWN TONE, before one photon
+of lava light is added. That changes the transfer function between GRADE_WF and
+the measured warmth, so the old fit's slope, intercept and solved amplitude are
+all quantities of a pipeline that no longer exists. Re-solving is mandatory;
+re-using 2.0408 would be exactly the "figure in a file is history, not a
+measurement" defect (HANDOFF learning ⑨).
+
+--------------------------------------------------------------------------------
+WHAT IS ALREADY KNOWN, AND WHAT DELIBERATELY IS NOT
+--------------------------------------------------------------------------------
+THE ZERO POINT IS KNOWN AND IT DID NOT MOVE, and that is a prediction this file
+makes before the run rather than a result it reports after it. At WF = 1 the
+shader takes `gK = sqrt(gradeWarm(v)) === 1` and SKIPS the branch entirely — the
+same code the board ran before the term existed — so moving where that branch
+sits cannot change the OFF frame by one byte. The OFF row must therefore return
+
+    fp256  c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18
+    Gw(OURS) 0.8879      ln Gw  -0.11891      W1 0.3522 RED
+
+IF IT DOES NOT, the reorder has changed the un-graded board and the whole round
+is void, not adjusted. (This doubles as W-1's off-switch re-proof.)
+
+THE TARGET, read from DEPTHGRADE.json and not re-derived:
+    Gw(REF) 0.62432943   ln Gw(REF)  -0.47108
+    the drop required from the zero point:  -0.35217 in ln Gw
+
+WHAT IS **NOT** KNOWN, STATED SO THE FIT CANNOT BE CREDITED WITH PREDICTING IT:
+the SLOPE. Step 2 could predict its slope independently, because the ramp is
+log-linear in d and the grade multiplied the whole stone chroma, giving
+    d(ln Gw)/d(ln WF)  =  -( d(bin 6) - d(bin 1) )  =  -0.53384
+against a measured -0.50116. That prediction NO LONGER APPLIES DIRECTLY. With
+the grade on the base only, each stone pixel's R/B is multiplied by `warm` on
+its BASE component and by 1 on its lava-light component, so the composite is
+warmed by an effective exponent DILUTED by the ungraded share:
+
+    |slope_new|  =  D x |slope_old|,   D in (0, 1]
+
+and D — the mean ungraded-light share, weighted the way the chromaticity median
+weights it — is NOT computable from anything this round has in hand. So:
+
+  -0.53384 IS DECLARED HERE AS AN **UPPER BOUND** ON |slope|, NOT A PREDICTION.
+  A measured |slope| ABOVE it would mean the reorder increased the grade's
+  authority over warmth, which the arithmetic forbids, and would be a red on the
+  instrument rather than a result.
+
+  THE INDEPENDENT CHECK THAT SURVIVES THE MOVE, and it is declared before it is
+  run: the ABSURD CONTROL. WF 6 with the bound lifted to 99 is rendered, and its
+  apparent slope over [1, 6] is compared with the fitted slope over [1, 2]. In
+  step 2 those agreed to 0.5% (-0.53673 vs -0.53384). Here they are compared
+  with no expected value stated in advance beyond the bound above — agreement
+  corroborates the straight-line form over a 6x range; disagreement is a
+  NON-LINEARITY FINDING and is reported as one. The absurd control is NOT a fit
+  point, for the same reason it was not one in step 2.
+
+  AND D IS ITSELF A DELIVERABLE. `D = slope_new / slope_old` is measured by this
+  round and is the honest number for "how much authority over warmth the grade
+  gave up by moving off the spill". It is reported whatever it says.
+
+--------------------------------------------------------------------------------
+THE TWO PROBES
+--------------------------------------------------------------------------------
+        PROBE A     GRADE_WF = 1.45        ln WF = 0.37156
+        PROBE B     GRADE_WF = 2.00        ln WF = 0.69315
+
+THEY ARE THE SAME TWO AMPLITUDES STEP 2 DECLARED. That is the reason, not a
+coincidence, and it is the strongest reason available:
+
+  1. IT MAKES THE MOVE THE ONLY VARIABLE. Step 2 measured Gw at exactly 1.00 /
+     1.45 / 2.00 on the pinned instrument. Re-measuring the SAME three
+     amplitudes on the reordered pipeline gives three paired readings whose
+     ONLY difference is where the operator is applied. The dilution D then falls
+     out of the two fits directly instead of being argued for. Choosing fresh
+     amplitudes would have thrown that pairing away for nothing.
+
+  2. 2.00 IS STILL THE LARGEST AMPLITUDE THAT CAN BE PROBED WITHOUT LIFTING A
+     BOUND. GRADE_WMAX is 2.00 and warm(d) = WF^(1-d) reaches WF only at d = 0,
+     so WF = 2.00 TOUCHES the bound at exactly one row and is nowhere flattened
+     by it. No fit point may need a lifted bound — that rule is inherited from
+     PROBES-DECLARED.txt §3 and is not softened here.
+
+  3. THE ABSCISSAE ARE STILL EVENLY SPREAD: 0 / 0.372 / 0.693 in ln WF, so no
+     single point dominates the slope.
+
+  4. THEY ARE BOTH INSIDE THE OPERATING RANGE. WF 6 probes the chromaticity
+     statistic's saturation, not the board, and is a control only.
+
+  KNOWN AND ACCEPTED IN ADVANCE: because |slope_new| <= |slope_old|, the solved
+  amplitude will be at least step 2's 2.0150-2.0408 and probably larger, so the
+  solve is an EXTRAPOLATION past PROBE B rather than the interpolation step 2
+  enjoyed. That is stated here rather than discovered later. It cannot be fixed
+  by choosing a bigger probe, because a bigger probe runs into GRADE_WMAX and
+  would measure the clamp. The confirming run is what tests the extrapolation,
+  and if it misses that is a NON-LINEARITY FINDING under §d below.
+
+--------------------------------------------------------------------------------
+WHAT HAPPENS AFTER THEY ARE RENDERED — fixed here so it cannot be chosen later
+--------------------------------------------------------------------------------
+  a) A straight line is fitted to (ln WF, ln Gw) over the THREE points
+     {1, 1.45, 2.00}. The fit's rms residual is printed.
+  b) GRADE_WF is solved as exp( ( ln Gw(REF) - intercept ) / slope ).
+  c) That value is written into js/game.js ONCE and ONE confirming run is made.
+  d) IF THE CONFIRMING RUN MISSES W1, THAT IS A NON-LINEARITY FINDING and is
+     reported as one. Exactly one further solve is then permitted, with its form
+     STATED BEFORE it is fitted, and then this stops. The amplitude is never
+     walked toward whatever turns the bar green.
+  e) IF THE SOLVED VALUE EXCEEDS GRADE_WMAX = 2.00, that is reported as a
+     finding and THE BOUND IS NOT RAISED to accommodate it. A bound moved
+     because the answer came close to it is not a bound. (Inherited verbatim.)
+
+--------------------------------------------------------------------------------
+THE S_W LADDER — declared here too, because a search is not a fit
+--------------------------------------------------------------------------------
+The second question this round exists to answer is whether the reorder bought
+any headroom against output/dots/measure.mjs's S_W arm (bar 1.2535). That is a
+SEARCH for the largest amplitude the arm tolerates, which PREREG-DEPTHGRADE B8 /
+W-7 explicitly sanctions ("the ONLY quantity permitted to move is the single
+scalar ... raised until the gate is green"). It is not a fit and it is not
+subject to §d. It is declared anyway so the ladder cannot be trimmed after the
+fact:
+
+    RUNG 1   the same five amplitudes step 2 mapped, so the two rounds' S_W
+             tables are directly comparable:  1.00 · 1.25 · 1.30 · 1.45 · 2.00
+    RUNG 2   ONE bisection pass between the last green and the first red, to
+             0.05, on BOTH gated frames (dots ON and dots OFF).
+
+  measure.mjs is NOT touched, at any rung, for any reason. It is run through
+  `node --import ./output/pitch/pin.mjs`, which installs the pinned flags from
+  OUTSIDE the harness, and its blob is printed before and after every run.
+
+  THE ANSWER THIS ROUND OWES TIM IS A TABLE, NOT A CONCLUSION: W1 and S_W at
+  each amplitude, side by side, and the direct answer to "is there an amplitude
+  where both are green". If there is not, the largest S_W-green amplitude ships,
+  the fraction of the warmth gap it closes is stated, and the round STOPS there.
+  No amplitude creeps toward whatever passes and S_W is not touched.

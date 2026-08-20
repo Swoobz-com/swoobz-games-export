@@ -1,0 +1,47 @@
+WARMTH GRADE — the implementation half, measured on the pinned instrument
+======================================================================================
+repo HEAD          85ca21a3d25c6d0541d2b1e5f53c6b6f1aa042b3
+js/game.js blob    4b27c03427a194628c6ee36a99f3b6211030e17a
+instrument         output/depthgrade/warmfit.mjs on output/pitch/grab.mjs
+                   PIN_ARGS + warmup() + S.frame = 0   (PREREG-REAUTHOR A4-1)
+reference          READ from DEPTHGRADE.json, HEAD aa4199eebe, game blob 88d3b9796c
+                   warmth* far->near  1.502  1.103  1.062  0.938  0.918  0.938
+                   Gw(REF) 0.6243   published W1 today 0.3403   W2 0.1409
+bars               W1 |ln Gw(OURS) - ln Gw(REF)| <= ln(1.15) = 0.1398
+                   W2 RMS(ln warmth*ours - ln warmth*ref)   <= ln(1.10) = 0.0953
+
+── off (WF 1)   3352 ms
+   fp256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18
+   pure #000000 0 · in-page GRADE_WF 1 · WMAX 2 · ROI 1965190 px · lava 483059 · pool 453537 · dots 312
+   ramp warm(bin)      1.0000  1.0000  1.0000  1.0000  1.0000  1.0000   (the shader's OWN function, at each bin's mid row)
+   warmth  far->near   1.5823  1.5237  1.4735  1.4646  1.4450  1.4049
+   warmth*             1.0771  1.0372  1.0030  0.9970  0.9836  0.9563
+   Y*                  1.0119  1.0243  0.9955  1.0000  0.9844  0.9840   (V5)
+   stone px per bin     150942  193763  211920  173733  285463  238120
+   Gw 0.8879   W1 0.3522 RED     W2 0.1452 RED
+   V1 cyan 0   ·  V2 dot core median Y 0.432240  (n 312)
+   V5 ABSOLUTE whole-ROI median stone Y 0.013362   ·  dot core / stone 32.348
+
+── WF 2.14   3323 ms
+   fp256 20a25c79d936f8cbba871f5be53b54b03430ce2afa62b8ba9441c85e41f294d9
+   pure #000000 0 · in-page GRADE_WF 2.14 · WMAX 2 · ROI 1965190 px · lava 483272 · pool 453586 · dots 313
+   ramp warm(bin)      1.9810  1.8501  1.7040  1.5732  1.4456  1.3324   (the shader's OWN function, at each bin's mid row)
+   warmth  far->near   3.0178  2.7702  2.5013  2.3085  2.0670  1.8827
+   warmth / row 1      1.9073  1.8181  1.6975  1.5761  1.4304  1.3401   <- what the grade actually did, per bin
+   warmth*             1.2549  1.1519  1.0401  0.9599  0.8595  0.7829
+   Y*                  1.0124  1.0280  0.9976  1.0054  0.9886  0.9834   (V5)
+   stone px per bin     150818  193664  211858  173605  285341  237384
+   Gw 0.6239   W1 0.0008 GREEN   W2 0.1098 RED
+   V1 cyan 0   ·  V2 dot core median Y 0.432861  (n 313)
+   V5 ABSOLUTE whole-ROI median stone Y 0.013330   ·  dot core / stone 32.472
+
+======================================================================================
+THE SOLVE — a straight line through ln WF vs ln Gw, and the target substituted
+======================================================================================
+   WF        1   ln WF   0.0000   Gw 0.8879   ln Gw  -0.1189   fit -0.1189
+   WF     2.14   ln WF   0.7608   Gw 0.6239   ln Gw  -0.4718   fit -0.4718
+   slope -0.46388   intercept -0.11891   fit rms 0.000000 ln  n 2
+   target ln Gw(REF) -0.47108
+   ==> SOLVED GRADE_WF = 2.1365
+
+js/game.js blob after the run  4b27c03427a194628c6ee36a99f3b6211030e17a   ==> UNCHANGED

@@ -53,6 +53,42 @@
  * silently dropped.
  *
  *   node output/extrude/xrayworst.mjs [port]      (expects serve.mjs running)
+ *
+ * ── 2026-08-20: WHY THIS FILE THREW, AND WHAT THE THROW WAS TELLING US ────────
+ *
+ * It died on the BASELINE with `Cannot read properties of undefined (reading
+ * 'from')` at `const w0 = R.worst[0]` — i.e. NOTHING WAS MEASURED. Diagnosed,
+ * not guessed:
+ *
+ *     hidden 0 · open 509        V.WALL 0        POV_WALL_TILES 0
+ *
+ * THE X-RAY POPULATION IS EMPTY AND HAS BEEN SINCE SESSION 12 REBUILT THE BOARD.
+ * The board no longer extrudes its walls — blocked cells are RECESSED pools and
+ * the lip is paint — so no stone stands in front of any dot. js/game.js says so
+ * itself at the `xraySeat` block: "Neither can fire on this board — POV_WALL is
+ * zero, so nothing occludes anything". The crash was not a bug in the arithmetic
+ * below; it was the only signal that this harness's SUBJECT had ceased to exist.
+ *
+ * AND THAT MATTERS MORE THAN THE CRASH, because the repair a lazy reading
+ * suggests — guard the empty list — turns a throw into a VACUOUS GREEN:
+ * "0 fully invisible of 0 measured" is a bar nothing can fail. ZERO-FULLY-
+ * INVISIBLE is a pre-registered bar (PREREG-DEPTHGRADE W-5/V2) and a bar that
+ * cannot go red is decoration.
+ *
+ * WHAT CHANGED HERE, AND WHAT DELIBERATELY DID NOT:
+ *   - NO ASSERTION IS WEAKENED. `reached` is the same count, the footprint is
+ *     the same ellipse, `sep` is the same percentile ratio, the worst-across-
+ *     positions rule is unchanged, and the X-RAYED arm is still reported with
+ *     its own population size (it will read 0 until a wall stands up again).
+ *   - THE MEASURED POPULATION IS NOW EVERY DOT, not only the x-rayed ones. The
+ *     question ZERO-FULLY-INVISIBLE asks — "did 0 device px of this dot reach
+ *     the screen" — is well posed for an open-air dot too, and on this board it
+ *     is the ONLY population it is posed for at all.
+ *   - A MUST-FAIL CONTROL IS ADDED, because the arm now has to be shown to be
+ *     able to fire: cells that carry NO dot (and no dot within 2 cells, so no
+ *     coal bloom leaks in) are pushed through the IDENTICAL footprint code and
+ *     must read `reached == 0`. If they do not, the A/B pair differs for some
+ *     reason other than the dot layer and the arm has no verdict.
  */
 import puppeteer from 'puppeteer-core';
 import { readFile } from 'node:fs/promises';
@@ -103,14 +139,31 @@ const out = await page.evaluate(async ({ CSS_W, PHONES }) => {
     return false;
   };
 
-  const hidden = [], open = [];
+  const hidden = [], open = [], subjects = [];
   for (let r = 0; r < M.H; r++) {
     for (let c = 0; c < M.W; c++) {
       const k = M.key(c, r);
       if (!(grid0.orbs[k] || grid0.power[k])) continue;
-      (occluded(c, r) ? hidden : open).push([c, r, !!grid0.power[k]]);
+      const xr = occluded(c, r);
+      (xr ? hidden : open).push([c, r, !!grid0.power[k]]);
+      subjects.push([c, r, !!grid0.power[k], xr]);
     }
   }
+
+  /* ── THE MUST-FAIL CONTROL, AND ITS FIRST FORM WAS WRONG ───────────────────
+   *
+   * The obvious control — "a cell with no dot near it must read reached == 0" —
+   * WAS BUILT AND IT FOUND NO CELLS: on this board every one of the 741 dotless
+   * cells has a dot within 2 cells, so the control had a population of 0 and was
+   * itself vacuous. That is recorded rather than deleted, because "the control
+   * returned nothing" is the same failure this file exists to stop.
+   *
+   * WHAT REPLACES IT IS A MUTATION, in the house form: a handful of named dots
+   * are DELETED from the A render and their own footprints are re-measured. If
+   * `reached` cannot read 0 for a dot that is genuinely not drawn, it cannot read
+   * 0 for a dot that is drawn and invisible, and ZERO-FULLY-INVISIBLE has no
+   * verdict. The same dots read > 0 in the unmutated pair at the same camera
+   * position, so the control moves in BOTH directions off ONE variable. */
 
   const lum = (R, Gg, B) => {
     const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
@@ -131,7 +184,7 @@ const out = await page.evaluate(async ({ CSS_W, PHONES }) => {
 
     const shot = (s) => { x.clearRect(0, 0, W, H); G.render(s); return x.getImageData(0, 0, W, H).data; };
 
-    const mkState = (pcol, prow, noOrbs) => {
+    const mkState = (pcol, prow, noOrbs, kill) => {
       const s = G.newGame();
       s.player.x = pcol * T + T / 2; s.player.y = prow * T + T / 2;
       s.player.col = pcol; s.player.row = prow;
@@ -151,6 +204,9 @@ const out = await page.evaluate(async ({ CSS_W, PHONES }) => {
        * only phase in which a dot is money. */
       s.phase = 'play';
       if (noOrbs) for (let i = 0; i < s.grid.orbs.length; i++) { s.grid.orbs[i] = false; s.grid.power[i] = false; }
+      /* THE MUTATION: these named dots alone are removed. ONE variable against
+       * the A render — everything else on the frame is the same call. */
+      if (kill) for (const [c, r] of kill) { const i = M.key(c, r); s.grid.orbs[i] = false; s.grid.power[i] = false; }
       return s;
     };
 
@@ -179,7 +235,55 @@ const out = await page.evaluate(async ({ CSS_W, PHONES }) => {
     }
 
     const best = new Map();                              // "c,r" -> worst reading
+    /* ONE window, ONE `reached`, ONE `sep` — extracted so the mutation control
+     * below cannot take a different code path from the subjects. Returns null
+     * when the footprint is not fully on canvas. */
+    const measureCell = (A, B, c, r, isPow, isXr, pc, pr) => {
+      const cell = V.cell(c, r);
+      const sc = V.povS(r + 0.5), sq = rowSquash(r);
+      const rx = V.COIN_R * sc * k, ry = V.COIN_R * sc * sq * k;
+      const cx = cell.cx * k, cy = cell.cy * k;
+      const OUT = 3.4;                                  // annulus outer, in coin radii
+      if (cx - rx * OUT < 1 || cx + rx * OUT > W - 1 || cy - ry * OUT < 1 || cy + ry * OUT > H - 1) return null;
+      const ink = [], sur = [], inkC = [0, 0, 0], surC = [0, 0, 0];
+      let reached = 0, inN = 0, surN = 0;
+      const y0 = Math.floor(cy - ry * OUT), y1 = Math.ceil(cy + ry * OUT);
+      const x0 = Math.floor(cx - rx * OUT), x1 = Math.ceil(cx + rx * OUT);
+      for (let py = y0; py <= y1; py++) {
+        for (let px = x0; px <= x1; px++) {
+          const dx = (px + 0.5 - cx) / rx, dy = (py + 0.5 - cy) / ry;
+          const d2 = dx * dx + dy * dy;
+          const i = (py * W + px) * 4;
+          if (d2 <= 1) {
+            ink.push(lum(A[i], A[i + 1], A[i + 2]));
+            inkC[0] += A[i]; inkC[1] += A[i + 1]; inkC[2] += A[i + 2]; inN++;
+            if (A[i] !== B[i] || A[i + 1] !== B[i + 1] || A[i + 2] !== B[i + 2]) reached++;
+          } else if (d2 >= 2.4 * 2.4 && d2 <= OUT * OUT) {
+            /* OUTSIDE the dark seat ring (XRAY_SEAT_R is 1.85 radii) so the
+             * surround is the MATERIAL, not the treatment's own shadow. */
+            sur.push(lum(B[i], B[i + 1], B[i + 2]));
+            surC[0] += B[i]; surC[1] += B[i + 1]; surC[2] += B[i + 2]; surN++;
+          }
+        }
+      }
+      if (!inN || !surN) return null;
+      ink.sort((p, q) => p - q); sur.sort((p, q) => p - q);
+      const surMed = pct(sur, 0.5);
+      const sep = Math.max(ratio(pct(ink, 0.95), surMed), ratio(pct(ink, 0.05), surMed));
+      return {
+        c, r, pow: isPow, xray: !!isXr, from: [pc, pr],
+        sep: +sep.toFixed(4),
+        inkP05: +pct(ink, 0.05).toFixed(5), inkP50: +pct(ink, 0.5).toFixed(5), inkP95: +pct(ink, 0.95).toFixed(5),
+        surMed: +surMed.toFixed(5), surP95: +pct(sur, 0.95).toFixed(5),
+        inkRGB: inkC.map((v) => Math.round(v / inN)),
+        surRGB: surC.map((v) => Math.round(v / surN)),
+        reached, inN, surN,
+        cssPx: +(rx * 2 / ph.dpr).toFixed(2),
+      };
+    };
+
     let framesUsed = 0;
+    const control = { spot: null, live: [], killed: [] };
     for (const [pc, pr] of SPOTS) {
       /* Clear camReady so the camera CUTS onto this position — without it the
        * second and every later position renders the first one's view. */
@@ -188,63 +292,66 @@ const out = await page.evaluate(async ({ CSS_W, PHONES }) => {
       V.CAM.zoom(1.62);
       const B = shot(mkState(pc, pr, true));
       framesUsed++;
-      for (const [c, r, isPow] of hidden) {
+      const onThisFrame = [];
+      for (const [c, r, isPow, isXr] of subjects) {
         if (Math.abs(c - pc) <= 3 && Math.abs(r - pr) <= 3) continue;   // under the cast
-        const cell = V.cell(c, r);
-        const sc = V.povS(r + 0.5), sq = rowSquash(r);
-        const rx = V.COIN_R * sc * k, ry = V.COIN_R * sc * sq * k;
-        const cx = cell.cx * k, cy = cell.cy * k;
-        const OUT = 3.4;                                  // annulus outer, in coin radii
-        if (cx - rx * OUT < 1 || cx + rx * OUT > W - 1 || cy - ry * OUT < 1 || cy + ry * OUT > H - 1) continue;
-        const ink = [], sur = [], inkC = [0, 0, 0], surC = [0, 0, 0];
-        let reached = 0, inN = 0, surN = 0;
-        const y0 = Math.floor(cy - ry * OUT), y1 = Math.ceil(cy + ry * OUT);
-        const x0 = Math.floor(cx - rx * OUT), x1 = Math.ceil(cx + rx * OUT);
-        for (let py = y0; py <= y1; py++) {
-          for (let px = x0; px <= x1; px++) {
-            const dx = (px + 0.5 - cx) / rx, dy = (py + 0.5 - cy) / ry;
-            const d2 = dx * dx + dy * dy;
-            const i = (py * W + px) * 4;
-            if (d2 <= 1) {
-              ink.push(lum(A[i], A[i + 1], A[i + 2]));
-              inkC[0] += A[i]; inkC[1] += A[i + 1]; inkC[2] += A[i + 2]; inN++;
-              if (A[i] !== B[i] || A[i + 1] !== B[i + 1] || A[i + 2] !== B[i + 2]) reached++;
-            } else if (d2 >= 2.4 * 2.4 && d2 <= OUT * OUT) {
-              /* OUTSIDE the dark seat ring (XRAY_SEAT_R is 1.85 radii) so the
-               * surround is the MATERIAL, not the treatment's own shadow. */
-              sur.push(lum(B[i], B[i + 1], B[i + 2]));
-              surC[0] += B[i]; surC[1] += B[i + 1]; surC[2] += B[i + 2]; surN++;
-            }
-          }
-        }
-        if (!inN || !surN) continue;
-        ink.sort((p, q) => p - q); sur.sort((p, q) => p - q);
-        const surMed = pct(sur, 0.5);
-        const sep = Math.max(ratio(pct(ink, 0.95), surMed), ratio(pct(ink, 0.05), surMed));
-        const rec = {
-          c, r, pow: isPow, from: [pc, pr],
-          sep: +sep.toFixed(4),
-          inkP05: +pct(ink, 0.05).toFixed(5), inkP50: +pct(ink, 0.5).toFixed(5), inkP95: +pct(ink, 0.95).toFixed(5),
-          surMed: +surMed.toFixed(5), surP95: +pct(sur, 0.95).toFixed(5),
-          inkRGB: inkC.map((v) => Math.round(v / inN)),
-          surRGB: surC.map((v) => Math.round(v / surN)),
-          reached, inN, surN,
-          cssPx: +(rx * 2 / ph.dpr).toFixed(2),
-        };
+        const rec = measureCell(A, B, c, r, isPow, isXr, pc, pr);
+        if (!rec) continue;
+        onThisFrame.push(rec);
         const prev = best.get(`${c},${r}`);
         /* WORST across the positions it was seen from — a dot that reads on one
          * frame and not on another has a failure, not an average. */
         if (!prev || rec.sep < prev.sep) best.set(`${c},${r}`, rec);
       }
+
+      /* ── THE MUTATION CONTROL, run ONCE, at the first position that offered
+       * enough on-canvas dots. Six named dots are DELETED from the A render and
+       * nothing else changes; their own footprints are then pushed through the
+       * IDENTICAL `measureCell`. Every one must read `reached == 0`, while the
+       * unmutated readings of the same six at the same position are kept beside
+       * them — so the control is shown to move in both directions. */
+      if (!control.spot && onThisFrame.length >= 6) {
+        const pick = onThisFrame.slice(0, 6);
+        /* THE 8-NEIGHBOURHOOD GOES WITH IT, and the reason is arithmetic, not
+         * caution. A coal's halo is drawn at COIN_R * DOT_HALO_R * DOT_LONG =
+         * 1.45 * 3.10 * 1.62 = 7.28 LOGICAL px along the corridor, and a
+         * neighbour's footprint starts at TILE - COIN_R = 6.55 px away — so a
+         * surviving neighbour PAINTS INSIDE the deleted dot's footprint. A first
+         * run of this control deleted the centres only and read 87 px reached on
+         * the one dot of six that still had a live neighbour, which is the
+         * measurement that produced this line. At two tiles the nearest edge is
+         * 14.55 px, well outside 7.28, so Chebyshev 1 is exactly enough. */
+        const kill = [];
+        for (const w of pick) for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) kill.push([w.c + dc, w.r + dr]);
+        V.CAM.zoom(1.62);
+        const Ck = shot(mkState(pc, pr, false, kill.filter(([c, r]) => c >= 0 && c < M.W && r >= 0 && r < M.H)));
+        framesUsed++;
+        control.spot = [pc, pr];
+        for (const w of pick) {
+          const m = measureCell(Ck, B, w.c, w.r, w.pow, w.xray, pc, pr);
+          control.live.push({ c: w.c, r: w.r, reached: w.reached });
+          control.killed.push({ c: w.c, r: w.r, reached: m ? m.reached : -1 });
+        }
+      }
     }
     const all = [...best.values()];
     all.sort((a, b) => a.sep - b.sep);
+    const xrayAll = all.filter((a) => a.xray);
     results[ph.id] = {
       dpr: ph.dpr, devW, canvas: [W, H], logicalPerDev: +(1 / k).toFixed(4),
       hidden: hidden.length, open: open.length, framesUsed,
-      measured: all.length, unseen: hidden.length - all.length,
+      measured: all.length, unseen: (hidden.length + open.length) - all.length,
+      /* THE X-RAYED ARM, kept whole and reported with its own population size.
+       * It reads 0 of 0 on this board — see the header. A count of 0 out of a
+       * population of 0 is printed as VACUOUS, never as a pass. */
+      xrayMeasured: xrayAll.length,
+      xrayInvisible: xrayAll.filter((a) => a.reached === 0).length,
+      /* THE LIVE ZERO-FULLY-INVISIBLE ARM — every dot, whatever is in front of
+       * it. Same `reached`, same footprint, same worst-across-positions rule. */
       invisible: all.filter((a) => a.reached === 0).length,
       invisibleList: all.filter((a) => a.reached === 0).map((a) => `(${a.c},${a.r})`),
+      /* THE MUST-FAIL MUTATION CONTROL: the same six dots, drawn and deleted. */
+      control,
       worst: all.slice(0, 12),
       /* THE BRIGHTEST SURROUND — Tim's actual worst case is not the lowest
        * ratio in general but the dot standing on the brightest side face. */
@@ -289,8 +396,14 @@ const out = await page.evaluate(async ({ CSS_W, PHONES }) => {
       shots[`XRAY-${tag}-${w.c}-${w.r}-8x`] = z.toDataURL('image/png');
     }
     /* And the whole frame the worst dot lives in, at 377 CSS px — the size the
-     * verdict is actually taken at. */
+     * verdict is actually taken at.
+     *
+     * GUARDED, and the guard is NOT the fix — it is what stops an empty
+     * population from LOOKING like a crash when the real finding is the empty
+     * population. If nothing was measured the report says so in words; it does
+     * not throw, and it does not print a verdict either. */
     const w0 = R.worst[0];
+    if (w0) {
     V.CAM.zoom(1.62);
     const s = G.newGame();
     s.player.x = w0.from[0] * T + T / 2; s.player.y = w0.from[1] * T + T / 2;
@@ -303,6 +416,7 @@ const out = await page.evaluate(async ({ CSS_W, PHONES }) => {
     sxx.imageSmoothingEnabled = true; sxx.imageSmoothingQuality = 'high';
     sxx.drawImage(cv, 0, 0, small.width, small.height);
     shots['XRAY-FRAME-ATSIZE377'] = small.toDataURL('image/png');
+    }
   }
 
   return { results, hidden: hidden.length, open: open.length, shots };
@@ -323,15 +437,31 @@ for (const ph of PHONES) {
 writeFileSync(join(HERE, 'xrayworst.json'), JSON.stringify(out, null, 1));
 
 const hex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
-console.log('\n  THE X-RAYED DOT vs THE MATERIAL BEHIND IT — at 377 CSS px, shipped camera\n');
-console.log(`  ${out.hidden} of ${out.hidden + out.open} dots have stone in front of them\n`);
+console.log('\n  THE DOT vs THE MATERIAL BEHIND IT — at 377 CSS px, shipped camera\n');
+console.log(`  ${out.hidden} of ${out.hidden + out.open} dots have stone in front of them`
+  + (out.hidden === 0 ? '   <- THE X-RAY POPULATION IS EMPTY (POV_WALL_TILES 0)' : '') + '\n');
 for (const ph of PHONES) {
   const R = out.results[ph.id];
   console.log(`  ${ph.label}   canvas ${R.canvas.join('x')} device px   ${R.framesUsed} camera positions`);
-  console.log(`    measured ${R.measured}/${R.hidden} x-rayed dots   never on canvas ${R.unseen}   ` +
+  console.log(`    measured ${R.measured}/${R.hidden + R.open} dots   never on canvas ${R.unseen}   ` +
               `dot ${R.worst.length ? R.worst[0].cssPx : '?'} CSS px wide`);
-  console.log(`    FULLY INVISIBLE (0 device px of the dot reached the screen): ${R.invisible}` +
-              (R.invisible ? '  ' + R.invisibleList.slice(0, 10).join(' ') : ''));
+  console.log(`    X-RAYED ARM  ${R.xrayInvisible} fully invisible of ${R.xrayMeasured} measured  -> ` +
+              (R.xrayMeasured === 0 ? 'VACUOUS — no dot on this board has stone in front of it' : (R.xrayInvisible === 0 ? 'PASS' : 'FAIL')));
+  console.log(`    ZERO-FULLY-INVISIBLE (0 device px of the dot reached the screen): ${R.invisible}` +
+              (R.invisible ? '  ' + R.invisibleList.slice(0, 10).join(' ') : '') +
+              `  -> ${R.invisible === 0 ? 'PASS' : 'FAIL'}`);
+  {
+    const C = R.control;
+    const n = C.killed.length;
+    const allZero = n > 0 && C.killed.every((w) => w.reached === 0);
+    const allLive = n > 0 && C.live.every((w) => w.reached > 0);
+    console.log(`    MUST-FAIL CONTROL  ${n} named dots DELETED from the A render at ${C.spot ? `(${C.spot.join(',')})` : '—'}`);
+    console.log(`      drawn   ${C.live.map((w) => `(${w.c},${w.r}) ${w.reached}px`).join('  ')}`);
+    console.log(`      deleted ${C.killed.map((w) => `(${w.c},${w.r}) ${w.reached}px`).join('  ')}`);
+    console.log(`      -> ${n === 0 ? 'NO CONTROL — VERDICT VOID'
+      : (allZero && allLive) ? 'CONTROL HOLDS — reached goes >0 -> 0 off one variable, so ZERO-FULLY-INVISIBLE can fire'
+      : 'CONTROL BROKEN — VERDICT VOID'}`);
+  }
   console.log(`    median separation ${R.medianSep.toFixed(2)}:1`);
   console.log('\n    WORST BY SEPARATION            tile     sep      dE00   ink            surround');
   for (const w of R.worst.slice(0, 5)) {

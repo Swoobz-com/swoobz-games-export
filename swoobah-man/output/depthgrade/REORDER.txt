@@ -1,0 +1,447 @@
+STEP 2b — THE GRADE MOVES BEFORE THE SPILL, AND THE PLATE BECOMES STONE
+======================================================================================
+Written 2026-08-20 AFTER the runs. Every number below is quoted from a run whose
+raw-RGBA SHA-256 fingerprint is printed beside it in WARMFIT-2B-PROBES.txt,
+WARMFIT-2B-CONFIRM.txt, PLATEBLIND.txt, XRAYWORST-{BEFORE,AFTER}.txt, or from a
+gate whose own output is quoted verbatim.
+
+  repo HEAD at the start      5924c9a
+  repo HEAD during the round  85ca21a   (the orchestrator committed a DOCTRINE-ONLY
+                              commit mid-round: HANDOFF laws 9 and 10. Every
+                              protected blob is bit-identical across it — checked.)
+  branch                      swoobah/mobile-p0-and-mote-discipline
+  js/game.js  before          5f4a375ed94f8e761bbb17f1e7d7b695fe522339
+  js/game.js  after           4c322c8488dab4dbfa8a1bfc681b2e217a1cd05a
+  measure.mjs                 a038196bbccadadd96c5e8fd069a3dbbe0970242  UNCHANGED
+  both preregs                UNCHANGED
+
+======================================================================================
+1.  WHERE THE GRADE APPLIES NOW, AND THERE IS STILL EXACTLY ONE RAMP
+======================================================================================
+It applies to the stone's OWN TONE, immediately after
+    R = STONE_LIN[0] * Y;  G = STONE_LIN[1] * Y;  B = STONE_LIN[2] * Y;
+and BEFORE `lift` (SPILL_A + CONTACT_A), before the trough, before the ember seat.
+It used to be the last thing in the stone branch, after all three.
+
+ONE RAMP, PROVED BY GREP RATHER THAN CLAIMED:
+    js/game.js:743   function gradeWarm(v)              the ramp, ONE definition
+    js/game.js:751   function gradeWarmApply(...)       the operator, ONE definition
+    js/game.js:3714  var gK = Math.sqrt(gradeWarm(v));  ONE evaluation, per row
+    js/game.js:4156  var GW = gradeWarmApply(R,G,B,gK); ONE application site
+(the two other hits are the VIEW.GRADE export and prose.)
+
+W-3 still binds and nothing was added to the key: `gradeDepth(row)` in, one scalar
+out. No distance-to-lava, no radius, no across-board offset.
+
+WHY THE TROUGH AND THE SEAT MAY SIT WHERE THEY SIT, and it is arithmetic:
+`gradeWarmApply` is homogeneous of degree 1, so the trough's `1 - dark` MULTIPLY
+commutes with it exactly. The spill, the contact and the ember seat ADD, and
+addition does not commute — those three are what the move is about and all three
+are now downstream.
+
+======================================================================================
+2.  W-1 — THE OFF SWITCH, RE-PROVED ON THE MOVED PIPELINE
+======================================================================================
+    off (WF 1)   fp256 c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18
+                 Gw 0.8879   W1 0.3522 RED   W2 0.1452 RED   cyan 0   pure #000000 0
+
+That hash is BIT-IDENTICAL to the one output/pitch/grab.mjs published for the
+pinned condition before this job existed, and identical to step 2's own OFF row.
+It was reproduced on three separate fresh pages across three invocations.
+This is a PREDICTION THIS ROUND MADE IN WRITING BEFORE RUNNING IT
+(PROBES-DECLARED-2B.txt): at WF 1 the shader takes gK === 1 and skips the branch,
+so WHERE the branch sits cannot matter. The hook still drops `recRaster` and
+`texBake` — unchanged code, and the amplitude rows below could not differ from
+each other if it did not.
+
+======================================================================================
+3.  THE POST-MOVE ABSURD PROBE — RUN, AND LOOKED AT
+======================================================================================
+    WF 6 @ WMAX 99   fp256 b9aa5498fccdd78e1e6f8a8a7f5780a38febc809770075e0f5a1083c7b85ca62
+    ramp warm(bin)   5.1192  4.2623  3.5117  2.9089  2.3848  1.9669   <- a RAMP, not a clamp
+    warmth / row 1   4.8378  4.1643  3.4247  2.8745  2.3949  1.9785
+    Gw 0.3631   ln Gw -1.0130
+
+PICTURE: WARM-ABSURD-PAIR.png (off | absurd, both at 377). LOOKED AT, and the
+right panel's far rows are visibly red-hot stone against the left's near-neutral
+basalt, with the ramp fading toward the near rows — and THE LAVA IS UNCHANGED,
+which is the stone-only clause showing up in the picture rather than in a comment.
+The previous round's absurd proof does NOT carry over and was not reused.
+
+APPARENT SLOPE over [1, 6]:  (-1.0130 - -0.11891) / 1.7918  =  -0.49899
+against the fitted slope over [1, 2] of -0.47055 — they agree to 5.7% over a 6x
+range, so the straight-line form survives the move. Both are UNDER the declared
+upper bound of -0.53384, as the arithmetic requires (see §4).
+
+======================================================================================
+4.  THE SOLVE — declared, fitted, predicted, confirmed
+======================================================================================
+DECLARED BEFORE RENDERING (PROBES-DECLARED-2B.txt):
+    PROBE A  GRADE_WF 1.45      PROBE B  GRADE_WF 2.00
+    reasons: (1) they are step 2's OWN two amplitudes, so the two rounds' fits
+    differ in ONE thing — the application point — and their slope ratio IS the
+    dilution the move caused; (2) 2.00 touches GRADE_WMAX at exactly one row
+    (d = 0) and is nowhere flattened by it, so no fit point needs a lifted bound;
+    (3) the abscissae stay evenly spread at 0 / 0.372 / 0.693 in ln WF.
+
+MEASURED:
+    WF 1.00   Gw 0.8879   ln Gw -0.1189   fp256 c596ad24...
+    WF 1.45   Gw 0.7593   ln Gw -0.2754   fp256 be7d5059...
+    WF 2.00   Gw 0.6402   ln Gw -0.4460   fp256 cb5ae111...
+    slope -0.47055   intercept -0.11308   fit rms 0.008891 ln   n 3
+    target ln Gw(REF) -0.47108        ==>  SOLVED GRADE_WF = 2.1400
+
+THE INDEPENDENT PREDICTION, AND IT IS A BOUND NOT A PREDICTION NOW — declared as
+such before the run. Step 2 could predict d(ln Gw)/d(ln WF) = -(d6 - d1) =
+-0.53384 because the grade multiplied the whole stone chroma. With the grade on
+the base only, each pixel's R/B is multiplied by `warm` on its base component and
+by 1 on its lava-light component, so |slope| can only be DILUTED:
+    |slope_new| = D x |slope_old|,  D in (0,1]
+    measured    D = 0.47055 / 0.50116 = 0.9389
+ONLY 6.1% OF THE GRADE'S LEVERAGE ON STONE WARMTH CAME THROUGH THE SPILL. And the
+measured slope is under the bound, which is the check that survives the move.
+
+THE CONFIRMING RUN, ONE run, at the solved value, through the same one-variable
+hook step 2 used (js/game.js blob UNCHANGED throughout, printed by the harness):
+    WF 2.1400  fp256 20a25c79d936f8cbba871f5be53b54b03430ce2afa62b8ba9441c85e41f294d9
+    Gw 0.6239   W1 0.0008 GREEN   (bar 0.1398)
+It landed the target to four decimal places. NO non-linearity finding; the one
+further solve §d permits was not needed and was not taken.
+
+§e FIRES AND IS REPORTED, NOT ACCOMMODATED: the solved 2.1400 EXCEEDS
+GRADE_WMAX = 2.00. The bound was NOT raised. For the record of what the clamp
+would do there: warm(d) = WF^(1-d) exceeds 2.00 only for rows with d < 0.089, and
+bin 1's mid row sits at d 0.0886 and read 1.9810 — so at 2.1400 the clamp bites
+only on a hair of the board's far edge, outside the measured bins. That is a
+description of the clamp, not a licence to move it.
+
+======================================================================================
+5.  THE TABLE THE ROUND EXISTS TO PRODUCE — W1 x S_W ACROSS AMPLITUDE
+======================================================================================
+All rows on the pinned instrument. W1 from warmfit.mjs (fingerprints in
+WARMFIT-2B-*.txt); S_W from output/dots/measure.mjs run through
+`node --import ./output/pitch/pin.mjs`, byte-identical (a038196b) at every rung,
+verified before and after each one. Bars: W1 <= 0.1398, S_W >= 1.2535.
+
+   GRADE_WF   Gw       W1              S_W dots ON      S_W dots OFF     both?
+   ------------------------------------------------------------------------------
+     1.00     0.8879   0.3522  RED     1.2850  PASS     1.2975  PASS     no
+     1.10     0.8365   0.2926  RED     1.2691  PASS     1.2804  PASS     no
+     1.15     0.8211   0.2740  RED     1.2581  PASS     1.2677  PASS     no   <- SHIPPED
+     1.20     0.8158   0.2675  RED     1.2527  FAIL     1.2618  PASS     no
+     1.25     0.8059   0.2553  RED     1.2475  FAIL     1.2561  PASS     no
+     1.30     0.7905   0.2360  RED     1.2425  FAIL     1.2506  FAIL     no
+     1.45     0.7593   0.1957  RED     1.2288  FAIL     1.2356  FAIL     no
+     2.00     0.6402   0.0251  GREEN   1.1876  FAIL     1.1894  FAIL     no
+     2.14     0.6239   0.0008  GREEN     -                -              no
+
+   THE DIRECT ANSWER:  NO. There is no amplitude where W1 and S_W are both green.
+
+   W1 needs      GRADE_WF >= 1.590   (from the fit: ln Gw <= -0.33128)
+   S_W tolerates GRADE_WF <= 1.193   (interpolated between the 1.15 that passes
+                                      and the 1.20 that fails, on dots ON)
+   The shortfall is a factor of 1.33.
+
+======================================================================================
+6.  THE HEADROOM THE REORDER BOUGHT, AS A NUMBER: IT IS NEGATIVE
+======================================================================================
+The move did not buy headroom. It COST headroom, on both axes, and the same table
+run against the previous ordering is the proof:
+
+                              GRADE AFTER THE SPILL   GRADE BEFORE IT (shipped)
+   largest S_W-green WF, grid  1.25                    1.15
+   S_W ceiling, interpolated   1.2585                  1.1926
+   WF that W1 needs            1.5364                  1.5900
+   shortfall factor            1.21                    1.33
+   S_W at WF 1.25, dots ON     1.2542  PASS            1.2475  FAIL
+   S_W at WF 1.45, dots ON     1.2392                  1.2288
+   warmth gap closed at the
+     largest S_W-green WF      30.1%                   22.2%
+
+   HEADROOM GAINED = -0.10 in GRADE_WF on the measured 0.05 grid
+                   = -0.0834 in ln WF
+                   = -0.0659 on the interpolated ceiling (1.2585 -> 1.1926, -5.2%)
+   GAP CLOSED, LOST = 7.9 percentage points (30.1% -> 22.2%)
+
+   (both ceilings are interpolated between the last PASS and the first FAIL on
+    dots ON, from the two tables above, with the same arithmetic. js/game.js's
+    "about 1.267" for the old ceiling is step 2's own estimate and is superseded
+    by 1.2585 here, which is computed from step 2's OWN two published rows.)
+
+WHY, and it is worth stating because the brief's hypothesis was the opposite. The
+hypothesis was that S_W is driven by r_near, the spill dominates r_near, and
+leaving the spill ungraded would hold S_W. The first two clauses are true and the
+third does not follow. r-chromaticity is R/(R+G+B), bounded above by 1, so warming
+BOTH populations pushes both toward that ceiling and the near-lava one, already
+higher, compresses more — the ratio falls even though the underlying R/B of both
+is multiplied by the same factor. Grading the BASE ONLY does not spare the
+near-lava population; it warms it LESS than the far one, because a larger share of
+its chroma is ungraded lava light. The two effects push the SAME WAY. And the
+"far" population is not far: measure.mjs's bands are 1..8 px and >= 18 px at 50 px
+per tile, i.e. 0.02..0.16 and >= 0.36 of a tile, so on a 1-tile causeway BOTH
+populations carry lava light and the base-only grade dilutes both.
+
+PER THE STOP-RULE, THIS ROUND STOPS HERE. The largest S_W-green amplitude ships,
+the gap closed is stated, and no amplitude was walked toward anything.
+`measure.mjs` was not touched, at any rung, for any reason.
+
+======================================================================================
+7.  THE SHIPPED VERDICTS
+======================================================================================
+SHIPPED: GRADE_WF = 1.15, grade applied to the stone's own tone.
+    fp256 f624d30671b0c08e60933bd3b530f9904a422ded50a2a399e8166855423ca64c
+    W1 0.2740  RED   (bar 0.1398 — 1.96x)
+    W2 0.1335  RED   (bar 0.0953 — 1.40x)
+    S_W 1.2579 dots ON / 1.2674 dots OFF   PASS, margin +0.0044 / +0.0139
+        reproduced EXACTLY on a second pinned run: 1.2579 / 1.2674
+    W-1 control, WF 1: W1 0.3522 RED, on the published no-op hash — the green
+        can be made red off one variable.
+
+W2 STAYING RED IS EXPECTED AND IS NOT SOFTENED. §9 of the prereg predicted it in
+advance: the reference's warmth is CONCENTRATED IN THE FAR BIN and a log-linear
+ramp cannot carry that shape. Measured, per bin, at the shipped amplitude:
+
+   bin (far->near)        1        2        3        4        5        6
+   ref  warmth*        1.502    1.103    1.062    0.938    0.918    0.938
+   ours warmth*        1.1010   1.0579   1.0093   0.9907   0.9562   0.9040
+   residual ln       +0.3106  +0.0417  +0.0509  -0.0547  -0.0408  +0.0369
+
+   RMS over all six bins            0.1335   RED   against 0.0953
+   RMS over bins 2..6 ONLY          0.0455   green against 0.0953
+   bin 1's share of the squared residual   90.3%
+
+   W2 IS RED BECAUSE OF BIN 1 ALONE. Prereg §9's own caveat also stands unchanged
+   and unresolved: that round DID NOT separate "the far ROWS are warmer" from
+   "the far RIM is warmer", and bin 1 is the bin against the far ROI boundary.
+
+======================================================================================
+8.  W-4 — THE RESIDUAL, REPORTED AND NOT ABSORBED
+======================================================================================
+Three different honest denominators, all stated so none can be quoted as the
+flattering one:
+
+  (a) ON THE AMPLITUDE (ENDPOINT) AXIS, which is what W1 measures.
+      gap = ln Gw(off) - ln Gw(REF) = -0.11891 - -0.47108 = 0.35217
+      closed at WF 1.15 = (0.19710 - 0.11891) / 0.35217 = 22.2%
+      ==> 77.8% OF THE AMPLITUDE GAP IS NOT REPRODUCED.
+
+  (b) ON THE SHAPE AXIS, which is what W2 measures.
+      the reference's own structure, RMS(ln warmth*) about 1 = 0.1799
+      residual after the grade                                = 0.1335
+      residual with NO grade at all                           = 0.1452
+      ==> the board reproduces 25.8% of the reference's warmth SHAPE, of which
+          19.3 points were already there before this job existed. THE GRADE ITSELF
+          ADDS 6.5 POINTS.
+
+  (c) ON THE EXPLANATORY AXIS, which is the one that bounds every future round.
+      DEPTH explains R^2 0.126 of the reference's stone warmth (p 0.0005, 333
+      stones). Even a PERFECT depth grade leaves ~87% of the reference's
+      stone-to-stone warmth variance unexplained, because it is not depth.
+
+  A bar that goes green while explaining an eighth of the signal must say so.
+  This one is not even green.
+
+======================================================================================
+9.  THE FIVE GUARDS — before and after, at the shipped amplitude
+======================================================================================
+  V1  NO CYAN
+      before  cyan 0 (warmfit, whole frame) · measure.mjs cyan 0 on BOTH frames
+      after   cyan 0 (warmfit, whole frame) · measure.mjs cyan 0 on BOTH frames
+      -> UNMOVED. And the grade cannot walk toward blue by construction:
+         warm(d) >= 1 on every row, anchored at the board's nearest row.
+
+  V2  DOT-CORE LUMINANCE FLOOR + ZERO-FULLY-INVISIBLE
+      dot core median Y   before (WF 1) 0.432240   after (WF 1.15) 0.432270
+      dot core / stone    before 32.348            after 32.427
+      -> +0.007% on the core, and the RATIO to the stone it sits on IMPROVED.
+         The dots are not in this raster at all, so this is a property of WHERE
+         the call site is, not of an exemption.
+      ZERO-FULLY-INVISIBLE, on the FIXED harness (see §11):
+         0 fully invisible of 509 dots measured, both phones, before AND after.
+         MUST-FAIL CONTROL HOLDS: six named dots deleted from the A render read
+         105/102/100/104/101/104 px drawn -> 0/0/0/0/0/0 deleted.
+
+  V3  ROUTE-vs-LAVA AT THE CAUSEWAY/LAVA BOUNDARY  (_qa-recess)
+      before  16 of 1150      after  16 of 1150      -> NO ADDED CELL.
+      (the prereg's "today 17 of 1150" was stale; 16 is the fresh baseline,
+       measured in this round, per law 9.)
+
+  V4  THE DEAD COIN  (_qa-xray)
+      before  2.68:1 open-air dead-vs-floor, margin -0.32, far-field p10 2.39:1
+      after   2.68:1                       , margin -0.32, far-field p10 2.39:1
+      -> IDENTICAL. Neither the reorder nor the plate touched it. It is RED and
+         it was RED before this round; it is queued after Job 3 by Tim's call and
+         NOTHING about it was changed here. The 3.02:1 / +0.02 and the 2.75:1 /
+         -0.25 both on record are stale against this measurement.
+
+  V5  STONE LUMINANCE PER DEPTH BIN
+      Y* before (WF 1)    1.0119  1.0243  0.9955  1.0000  0.9844  0.9840
+      Y* after (WF 1.15)  1.0143  1.0267  0.9979  1.0024  0.9976  0.9868
+      worst bin moves +1.34% (bin 5), whole-ROI median stone Y 0.013362 ->
+      0.013330 (-0.24%). The operator preserves Y exactly in linear light; what
+      moves is the 8-bit encode. -> NOT DOING SOMETHING IT WAS NOT ASKED TO DO.
+
+======================================================================================
+10. THE PLATE
+======================================================================================
+  PLATE_INK  #0b0709 -> #2d1c28. Same 0.9 alpha, same rect, same stroke.
+  Everything below is in PLATEBLIND.txt with its method; the HANDOFF §4.4 entry
+  carries the blind-spot half.
+
+  MINIMUM-SAFE ARITHMETIC. Chrome quantises globalAlpha 0.9 to an 8-bit 230, so
+  composite(a) = round(ink*230/255 + a*25/255). Over a board value of 0:
+      #2d1c28 = (45, 28, 40)  ->  (41, 25, 36)
+      margins over byte 0:  41 / 25 / 36,  tightest channel GREEN at 25
+      (#0b0709 gave (10, 6, 8), tightest 6; the check needs 2 in EVERY channel)
+  The identity is not a model: the darkest ink-controlled pixel in the real frame
+  is EXACTLY (41,25,36). And it holds at every board darkness because the board
+  only ever ADDS — so no stone at any amplitude can drive this plate to #000000.
+
+  COLOUR LAW, BOTH FRAMES, from output/dots/measure.mjs itself, pinned:
+      dots OFF   cyan 0 · pure #000000 0 · pure #FFFFFF 0   -> PASS
+      dots ON    cyan 0 · pure #000000 0 · pure #FFFFFF 0   -> PASS
+      reproduced identically on a second pinned run.
+
+  THE MUST-FAIL CONTROL RE-RUN. 40x40 px of pure black injected OUTSIDE the plate
+  -> RED at 1600 px, at BOTH inks. And the historical control still fires: at
+  PLATE_INK #000000 the frame is RED at 1524 px with no injection at all, and the
+  same injection UNDER the plate reads RED at 3124 px.
+
+  THE BLIND SPOT, RE-MEASURED AND WIDER THAN IT WAS NAMED. 38,480 px = 7.85% of
+  measure.mjs's ROI (and clipped by the ROI's own bottom edge, so the true rect is
+  larger). Pure black, pure WHITE and CYAN are ALL hidden under the plate at BOTH
+  inks and all three fire outside it. The magnitude change the lighter plate
+  causes is specific: the cyan case used to be hidden by TWO independent
+  conditions (h 187.8deg INSIDE the banned band, saved by v 0.129 <= 0.20) and is
+  now hidden by ONE (h 216.0deg, but v 0.239 and s 0.328 both now CLEAR their
+  gates). Full table in HANDOFF §4.4.
+
+  isLavaPx / THE POOL PROMOTION — VERIFIED, NOT ASSUMED, on two independent
+  grounds as predicted:
+      isLavaPx(#2d1c28)                    false
+      isLavaPx(its composite over board 0) false
+          Ylin 0.0129 against the classifier's Y > 0.09       (7.0x under)
+          hue 318.8deg against its 0..60 band                 (outside)
+      POOLs in the ROI: 13 at #2d1c28, 13 at #0b0709, 13 at #000000
+      warm px in the ROI: 139073 / 139067 / 139065 — the ink moves it by 6 px of
+      490,000, and the ~650 warm px inside the plate BOX are the same at all
+      three inks INCLUDING pure black, so they are not the fill (they are the
+      plate's own 0.5-alpha rim in PAL.wallLit #ffc46b and bright board showing
+      through at 10%). PRE-EXISTING, unchanged by the ink, and NOT a new subject.
+
+  TEXT CONTRAST, re-verified because the margin genuinely narrowed. The surface is
+  the plate FILL, whose two ends are composite(0) and composite(brightest board
+  pixel under the plate) — the latter read off the PLAY frame, which draws no
+  banner, at (255,212,61):
+      #e8ecf1 PAL.text     14.06:1 best   10.69:1 WORST   -> PASS (bar 4.5:1)
+      #9aa3b2 PAL.textDim   6.56:1 best    4.99:1 WORST   -> PASS (bar 4.5:1)
+      at #0b0709 the same pair read 16.98 / 14.34 and 7.92 / 6.69.
+  #9aa3b2 at 4.99:1 is now the thinnest text margin in the build, +0.49 over the
+  bar, down from +2.19. It PASSES; it is named because it is thin.
+
+  THE BRIGHTEST-PIXEL ARM IS UNCHANGED and still FAILS pre-existing on #e8ecf1 —
+  the plate's own text — at Ylin 0.8350 against a 0.7769 ceiling, identically at
+  #0b0709, #2d1c28 and #000000. It is a UI surface inside a board ROI, which is
+  the ROI defect §4.4 already names. Not fixed, not used to clear anything.
+
+======================================================================================
+11. AN INSTRUMENT DEFECT THIS ROUND FOUND, AND IT IS IN THE ONE ROW THAT MATTERS
+     MOST — THE SHIPPED AMPLITUDE
+======================================================================================
+FOUND because a row moved that could not move. Re-running the W1 ladder after the
+plate change, the WF 1.15 row came back Gw 0.8022 / W1 0.2507 where two earlier
+runs had both returned Gw 0.8211 / W1 0.2740 — same ramp (1.1357 ... 1.0541 at
+every bin, printed by the shader itself), different pixels
+(fp256 ed4ff7e2... vs f624d306...), absolute median stone Y 0.013686 vs 0.013330.
+
+THE MECHANISM, isolated:
+    VIEW.GRADE.wf(a) drops recRaster and texBake ONLY when `a !== GRADE_WF`.
+When the probed amplitude EQUALS the value on disk, the hook is a NO-OP, nothing
+is invalidated, and the harness then measures whatever bake the page's own rAF
+loop happened to make BEFORE grabOurs set the camera to CAM_Z 1.62. That is a
+RACE, and it is only reachable at ONE amplitude: the shipped one. Every other
+amplitude changes the constant, forces the rebuild, and is immune. `ship` (no
+hook at all) is exposed for the same reason.
+
+FREQUENCY, measured — six fresh pages at WF 1.15 with GRADE_WF 1.15 on disk
+(WARMFIT-2B-SHIP-REPEATS.txt):
+    f624d306 x5   ed4ff7e2 x1        i.e. it lost 1 draw in 6.
+
+WHICH READING IS THE BOARD, and the deciding argument is NOT the vote:
+  (a) IT IS NON-MONOTONE AND THAT IS IMPOSSIBLE. warm(d) = WF^(1-d) is monotone
+      increasing in WF at every row, so Gw must be monotone DECREASING in WF.
+      The bad draw puts Gw 0.8022 at WF 1.15 BELOW Gw 0.8158 at WF 1.20. An
+      impossible ordering disqualifies it whatever its frequency.
+  (b) It also reports `warmth / row 1` of 1.1642 in bin 1 against a ramp of
+      1.1357 — a base-only grade cannot warm a pixel by MORE than its own ramp,
+      because the dilution is <= 1 by construction.
+  (c) The forced-rebuild path agrees with the 5/6 majority: WF 1.15 hooked while
+      the disk carried 1.25 returned f624d306 exactly, in a different invocation.
+
+THE REMEDY, VERIFIED 6 of 6 (WARMFIT-2B-SHIP-FORCED.txt) AND IT NEEDS NO FILE
+CHANGE: probe the shipped amplitude as `1.15@1.999` — `V.GRADE.wmax(1.999)` is a
+CHANGE to a bound and therefore invalidates both bakes, while clamping nothing
+(the ramp's own maximum at WF 1.15 is 1.1357, far under 1.999). The ramp printed
+by the shader is identical, and six fresh pages returned f624d306 six times.
+
+EVERY NUMBER IN THIS DOCUMENT IS FROM THE FORCED-REBUILD PATH. Audited row by
+row: the three fit points and the confirming run all ran with the disk at 1.25,
+so all four forced a rebuild; the ladder's 1.25 row was exposed in the first
+ladder and was re-measured with a forced rebuild in the second, returning the
+identical fp256 d90c7352 and Gw 0.8059. **Exactly one row in the saved outputs is
+a lost draw: the WF 1.15 row of WARMFIT-2B-W1LADDER.txt (fp256 ed4ff7e2). It is
+left in place, named here, and it is not the number this round reports.**
+
+WHAT IS NOT AFFECTED: output/dots/measure.mjs never calls the hook — it renders
+from disk into its own canvas and calls V.RECESS.flat() per shot — and its
+shipped reading reproduced EXACTLY on two independent pinned runs
+(1.2579 / 1.2674 twice), with the S_W ladder strictly monotone in WF at all eight
+rungs, which a stale-bake artefact would break. The PICTURES from timshots.mjs
+render from disk with no hook and are therefore exposed to the same 1-in-6 draw;
+they are pictures, not measurements, and at WF 1.15 the two draws differ by
+0.02 in Gw, which is well under what an eye takes off a 377 px frame.
+
+======================================================================================
+12. output/extrude/xrayworst.mjs — FIXED, AND THE THROW WAS THE FINDING
+======================================================================================
+It died on the BASELINE with `Cannot read properties of undefined (reading
+'from')` at `const w0 = R.worst[0]`. DIAGNOSED, not patched:
+
+      hidden 0 · open 509        V.WALL 0        POV_WALL_TILES 0
+
+THE X-RAY POPULATION IS EMPTY AND HAS BEEN SINCE SESSION 12 REBUILT THE BOARD.
+Blocked cells are RECESSED pools and the lip is paint, so no stone stands in front
+of any dot. js/game.js says so itself at the `xraySeat` block. The crash was the
+only signal that the harness's SUBJECT had ceased to exist — and the lazy repair,
+guarding the empty list, would have turned a throw into "0 fully invisible of 0
+measured", a bar nothing can fail.
+
+WHAT CHANGED: no assertion was weakened. Same `reached`, same footprint ellipse,
+same percentile `sep`, same worst-across-positions rule. The x-rayed arm is kept
+and prints its own population size, so it reads VACUOUS rather than PASS. The
+measured population is now EVERY dot, because "did 0 device px of this dot reach
+the screen" is well posed for an open-air dot and is the only population it is
+posed for at all on this board. And a MUTATION CONTROL was added, because the arm
+now has to be shown able to fire.
+
+  RESULT on the final build (XRAYWORST-AFTER.txt; identical on the baseline):
+      measured 509/509 dots, never on canvas 0, both phones
+      X-RAYED ARM             0 fully invisible of 0 measured -> VACUOUS
+      ZERO-FULLY-INVISIBLE    0 -> PASS
+      MUST-FAIL CONTROL       drawn 105/102/100/104/101/104 px
+                              deleted 0/0/0/0/0/0 px  -> CONTROL HOLDS
+      median separation       5.13:1 (Pixel 7) / 5.12:1 (iPhone 14 Pro)
+
+  THE CONTROL'S OWN FIRST FORM WAS WRONG AND IT IS RECORDED IN THE FILE. "A cell
+  with no dot within 2 cells" found ZERO candidates on this board — a control with
+  a population of 0, which is the failure this whole entry is about. And deleting
+  a dot without its 8-neighbourhood left ONE of six reading 87 px, because a
+  neighbour's halo is drawn at COIN_R * DOT_HALO_R * DOT_LONG = 7.28 logical px
+  and the neighbouring footprint starts at TILE - COIN_R = 6.55 px away. At two
+  tiles the nearest edge is 14.55 px, so Chebyshev 1 is exactly enough.
+
+  AND THE SAME DISEASE IS IN _qa-xray.mjs, WHICH IS **NOT** FIXED: its x-ray arms
+  all evaluate on the empty set (`EVERY coin behind stone reaches the screen`
+  FAIL; the lock-signal arm `0 of 0 (0%)` FAIL; both its own controls FAIL). It
+  reads IDENTICALLY before and after this round. Pre-existing, reported, not used
+  to clear anything, and retargeting it is Tim's call.

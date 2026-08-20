@@ -1,0 +1,112 @@
+THE PLATE — colour-law arithmetic re-proven, and the named blind spot re-measured
+======================================================================================
+repo HEAD          85ca21a3d25c6d0541d2b1e5f53c6b6f1aa042b3
+js/game.js blob    59bb042c14606df445e8dc3292bfae54d1517d8a   (PLATE_INK on disk: #0b0709)
+measure.mjs blob   a038196bbccadadd96c5e8fd069a3dbbe0970242   NOT RUN HERE and NOT EDITED — its arm is imported
+geometry           measure.mjs's own: ROI 700x700, a mid-board cell at 50 device px
+alpha              globalAlpha 0.9 -> 8-bit 230;  composite(a) = round(ink*230/255 + a*25/255)
+
+── THE PLATE, LOCALISED BY DIFFERENCE (#0b0709 vs the marker #00ff00)
+   pixels the ink controls   36790
+   bounding box in the ROI   x 110..590  y 620..699   = 38480 px = 7.85% of the 700x700 ROI
+   ROI origin in the frame   177,371  of a 1055x1855 canvas
+   THE BLIND SPOT IS THE BOX, not the fill: an art-side defect anywhere
+   under the plate is composited, including under the text and the rim.
+   brightest BOARD px under the box, read off the PLAY frame (no banner): (255, 212, 61)  Ylin 0.6868
+
+── PLATE_INK #0b0709   <- the value on disk
+   ink bytes                 (11, 7, 9)
+   MINIMUM-SAFE ARITHMETIC   composite over a board value of 0 = (10, 6, 8)
+                             margin over byte 0, per channel     10 / 6 / 8   (2 per channel is what the check needs)
+                             tightest channel G at 6
+   plate rect in the ROI     x 110..590  y 620..699   38480 px = 7.85% of the ROI
+   darkest plate-fill px     (10, 6, 8)   vs composite(0) (10, 6, 8)  -> IDENTITY HOLDS
+   brightest plate-fill px   (231, 235, 240)   Ylin 0.82697
+   TEXT contrast — the surface is the plate FILL, so its two ends are
+     composite(0) (10, 6, 8) and composite(brightest board) (35, 27, 14)
+     #e8ecf1 PAL.text     16.98:1 best   14.34:1 WORST  -> PASS
+     #9aa3b2 PAL.textDim  7.92:1 best   6.69:1 WORST  -> PASS
+     project bar: 4.5:1 body / 3:1 UI  (docs/PALETTE.md §4, WCAG 2.2)
+   isLavaPx(ink)             false   ·  isLavaPx(composite over 0) false
+                             composite hsv h 330.0deg s 0.400 v 0.039  ·  Ylin 0.0021
+                             classifier wants Y > 0.09 AND hue 0..60 AND sat > 0.35
+   isLavaPx over the frame   whole ROI 139067 warm px in 13 POOLs (132408 px)
+                             inside the plate BOX 663  ·  on INK-CONTROLLED px 651  ·  those promoted to a POOL 651
+   INJECTION — 40x40 px of art-side defect, same arm, both placements
+     what                 where     what the frame gets   cyan / black / white   arm
+     baseline, no injection                                  0 /     0 /     0   GREEN
+     pure #000000         OUTSIDE   (0,0,0      )  1600px     0 /  1600 /     0   RED    <- seen, the control fires
+     pure #000000         UNDER     (10,6,8     )  1600px     0 /     0 /     0   GREEN  <- HIDDEN, this is the blind spot
+                          the composite's own hsv: h 330.0deg  s 0.400  v 0.039   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
+     pure #FFFFFF         OUTSIDE   (255,255,255)  1600px     0 /     0 /  1600   RED    <- seen, the control fires
+     pure #FFFFFF         UNDER     (35,31,33   )  1600px     0 /     0 /     0   GREEN  <- HIDDEN, this is the blind spot
+                          the composite's own hsv: h 330.0deg  s 0.114  v 0.137   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
+     cyan #00F0FF         OUTSIDE   (0,240,255  )  1600px  1600 /     0 /     0   RED    <- seen, the control fires
+     cyan #00F0FF         UNDER     (10,30,33   )  1600px     0 /     0 /     0   GREEN  <- HIDDEN, this is the blind spot
+                          the composite's own hsv: h 187.8deg  s 0.697  v 0.129   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
+   brightest pixel arm       #e8ecf1 at Ylin 0.8350  [ceiling 0.7769]  -> FAIL
+
+── PLATE_INK #2d1c28
+   ink bytes                 (45, 28, 40)
+   MINIMUM-SAFE ARITHMETIC   composite over a board value of 0 = (41, 25, 36)
+                             margin over byte 0, per channel     41 / 25 / 36   (2 per channel is what the check needs)
+                             tightest channel G at 25
+   plate rect in the ROI     x 110..590  y 620..699   38480 px = 7.85% of the ROI
+   darkest plate-fill px     (41, 25, 36)   vs composite(0) (41, 25, 36)  -> IDENTITY HOLDS
+   brightest plate-fill px   (231, 235, 240)   Ylin 0.82697
+   TEXT contrast — the surface is the plate FILL, so its two ends are
+     composite(0) (41, 25, 36) and composite(brightest board) (66, 46, 42)
+     #e8ecf1 PAL.text     14.06:1 best   10.69:1 WORST  -> PASS
+     #9aa3b2 PAL.textDim  6.56:1 best   4.99:1 WORST  -> PASS
+     project bar: 4.5:1 body / 3:1 UI  (docs/PALETTE.md §4, WCAG 2.2)
+   isLavaPx(ink)             false   ·  isLavaPx(composite over 0) false
+                             composite hsv h 318.8deg s 0.390 v 0.161  ·  Ylin 0.0129
+                             classifier wants Y > 0.09 AND hue 0..60 AND sat > 0.35
+   isLavaPx over the frame   whole ROI 139073 warm px in 13 POOLs (132414 px)
+                             inside the plate BOX 669  ·  on INK-CONTROLLED px 657  ·  those promoted to a POOL 657
+   INJECTION — 40x40 px of art-side defect, same arm, both placements
+     what                 where     what the frame gets   cyan / black / white   arm
+     baseline, no injection                                  0 /     0 /     0   GREEN
+     pure #000000         OUTSIDE   (0,0,0      )  1600px     0 /  1600 /     0   RED    <- seen, the control fires
+     pure #000000         UNDER     (41,25,36   )  1600px     0 /     0 /     0   GREEN  <- HIDDEN, this is the blind spot
+                          the composite's own hsv: h 318.8deg  s 0.390  v 0.161   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
+     pure #FFFFFF         OUTSIDE   (255,255,255)  1600px     0 /     0 /  1600   RED    <- seen, the control fires
+     pure #FFFFFF         UNDER     (66,50,61   )  1600px     0 /     0 /     0   GREEN  <- HIDDEN, this is the blind spot
+                          the composite's own hsv: h 318.8deg  s 0.242  v 0.259   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
+     cyan #00F0FF         OUTSIDE   (0,240,255  )  1600px  1600 /     0 /     0   RED    <- seen, the control fires
+     cyan #00F0FF         UNDER     (41,49,61   )  1600px     0 /     0 /     0   GREEN  <- HIDDEN, this is the blind spot
+                          the composite's own hsv: h 216.0deg  s 0.328  v 0.239   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
+   brightest pixel arm       #e8ecf1 at Ylin 0.8350  [ceiling 0.7769]  -> FAIL
+
+── PLATE_INK #000000
+   ink bytes                 (0, 0, 0)
+   MINIMUM-SAFE ARITHMETIC   composite over a board value of 0 = (0, 0, 0)
+                             margin over byte 0, per channel     0 / 0 / 0   (2 per channel is what the check needs)
+                             tightest channel R at 0
+   plate rect in the ROI     x 110..590  y 620..699   38480 px = 7.85% of the ROI
+   darkest plate-fill px     (0, 0, 0)   vs composite(0) (0, 0, 0)  -> IDENTITY HOLDS
+   brightest plate-fill px   (231, 235, 240)   Ylin 0.82697
+   TEXT contrast — the surface is the plate FILL, so its two ends are
+     composite(0) (0, 0, 0) and composite(brightest board) (25, 21, 6)
+     #e8ecf1 PAL.text     17.70:1 best   15.37:1 WORST  -> PASS
+     #9aa3b2 PAL.textDim  8.26:1 best   7.17:1 WORST  -> PASS
+     project bar: 4.5:1 body / 3:1 UI  (docs/PALETTE.md §4, WCAG 2.2)
+   isLavaPx(ink)             false   ·  isLavaPx(composite over 0) false
+                             composite hsv h 0.0deg s 0.000 v 0.000  ·  Ylin 0.0000
+                             classifier wants Y > 0.09 AND hue 0..60 AND sat > 0.35
+   isLavaPx over the frame   whole ROI 139065 warm px in 13 POOLs (132406 px)
+                             inside the plate BOX 661  ·  on INK-CONTROLLED px 649  ·  those promoted to a POOL 649
+   INJECTION — 40x40 px of art-side defect, same arm, both placements
+     what                 where     what the frame gets   cyan / black / white   arm
+     baseline, no injection                                  0 /  1524 /     0   RED
+     pure #000000         OUTSIDE   (0,0,0      )  1600px     0 /  3124 /     0   RED    <- seen, the control fires
+     pure #000000         UNDER     (0,0,0      )  1600px     0 /  3124 /     0   RED    <- SEEN
+                          the composite's own hsv: h 0.0deg  s 0.000  v 0.000   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
+     pure #FFFFFF         OUTSIDE   (255,255,255)  1600px     0 /  1524 /  1600   RED    <- seen, the control fires
+     pure #FFFFFF         UNDER     (25,25,25   )  1600px     0 /  1524 /     0   RED    <- SEEN
+                          the composite's own hsv: h 0.0deg  s 0.000  v 0.098   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
+     cyan #00F0FF         OUTSIDE   (0,240,255  )  1600px  1600 /  1524 /     0   RED    <- seen, the control fires
+     cyan #00F0FF         UNDER     (0,24,25    )  1600px     0 /  1524 /     0   RED    <- SEEN
+                          the composite's own hsv: h 182.4deg  s 1.000  v 0.098   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
+   brightest pixel arm       #e8ecf1 at Ylin 0.8350  [ceiling 0.7769]  -> FAIL
+

@@ -146,8 +146,12 @@ reveals it was measuring something stale, that finding outranks the fix.
 ## 4. WHAT TO DO NEXT — RANKED
 
 ### 4.0 QUEUED AND DELIBERATELY NOT NOW — THE DEAD COIN (Tim, 2026-08-20)
-The dead coin reads **2.75:1 against the floor it sits on, margin −0.25**, i.e. under the 3.00
-bar, and has been since the camera change — before the base shadow and before the warmth grade.
+The dead coin reads **2.68:1 against the floor it sits on, margin −0.32** — re-measured on the
+pinned instrument 2026-08-20 by `node _qa-xray.mjs`, **identical before and after** the warmth
+grade's reorder and the plate repaint, so neither touched it. *(The `2.75:1 / −0.25` this block
+carried until then was itself stale — law ⑨ applies to this file's own figures.)* It is under
+the 3.00 bar and has been since the camera change — before the base shadow and before the
+warmth grade.
 It is a REAL regression and it is **queued for its own pass AFTER Job 3**, for a stated reason:
 **Job 3's crack glow changes the very floor the coin sits on**, so fixing it now means measuring
 against ground that is about to move. When it runs, its baseline is fresh-measured per law ⑨ —
@@ -185,21 +189,107 @@ hardest on wall-mass stone, faintest on causeways; cave walls get banded strata 
 plate, not geometry**. Deliverable is the HERO PAIR — our board at the reference's whole-board
 framing beside the reference, same size.
 
-### 4.4 THE THREE STANDING REDS/VOIDS, all named, none silent
+### 4.4 THE STANDING REDS/VOIDS, all named, none silent
 
 - **THE COLOUR LAW'S NAMED BLIND SPOT** (accepted by Tim, 2026-08-20 — recorded because a
   blind spot with a name is fine and a silent one is how this session's worst bugs happened).
-  **An art-side pure black underneath the bet plate is INVISIBLE to the colour law in that
-  ~7% rect. The play frame has full coverage.** Proven by injection: pure black *outside*
-  the plate → RED at 64 px; the same injection *under* it → GREEN; the same injection against
-  the old `#000000` plate → RED at 33,453 px. The lost sensitivity was a **10× amplification
-  artefact** — at 0.9 alpha the arm read `0.1 × board` and called anything ≤ byte 5 "pure
-  black". The check measures the composited frame the player sees, and that frame now
-  genuinely contains none. The arm stays red-capable over the other ~93% of the ROI at 1:1.
-  Related and still OPEN: `measure.mjs`'s ROI (y 371..1070) overlaps the plate (from y 991)
-  despite its own comment claiming it is cut "CLEAR OF THE BANNER PLATE", so **both** arms
-  read UI chrome — which is also why its brightest arm has failed pre-change on `#e8ecf1`,
-  the plate's own text colour. Not fixed, not used to clear any job.
+  **RE-MEASURED 2026-08-20 at the new `PLATE_INK #2d1c28`**, on the pinned instrument, with
+  `measure.mjs`'s own arm IMPORTED (`output/depthgrade/plateblind.mjs` → `PLATEBLIND.txt`).
+  The entry is not softened: it got **WIDER**, and one of its two safety margins is gone.
+
+  **An art-side defect underneath the bet plate is INVISIBLE to the colour law over
+  38,480 px = 7.85% of `measure.mjs`'s 700×700 ROI** (box x 110..590, y 620..699; the ROI's
+  own origin is 177,371 of a 1055×1855 canvas, so the plate is clipped by the ROI's bottom
+  edge and the true rect is larger). **The play frame has full coverage.** The plate is
+  located by DIFFERENCE — the pixels that move when the ink moves — so the rect cannot go
+  stale the way a transcribed one can.
+
+  **IT IS NOT ONLY PURE BLACK. Pure white and cyan are hidden too, at BOTH inks.** 40×40 px
+  injected, same arm, both placements:
+
+  | injected art-side | frame gets @ `#0b0709` | @ `#2d1c28` | UNDER | OUTSIDE |
+  |---|---|---|---|---|
+  | `#000000` | (10,6,8) | (41,25,36) | GREEN — hidden | RED 1600 px |
+  | `#FFFFFF` | (35,31,33) | (66,50,61) | GREEN — hidden | RED 1600 px |
+  | cyan `#00F0FF` | (10,30,33) | (41,49,61) | GREEN — hidden | RED 1600 px |
+
+  and the control that makes the arm fire is still there: at `#000000` the same injection
+  UNDER the plate reads **RED** (3124 px), on a frame that is already RED at 1524 px with no
+  injection at all.
+
+  **WHAT THE LIGHTER PLATE CHANGED, AND IT IS A REAL LOSS.** The cyan case used to be hidden
+  by TWO independent conditions and is now hidden by ONE. At `#0b0709` the composite is
+  h 187.8° s 0.697 **v 0.129** — inside the cyan hue band, saved only by the value gate
+  (v > 0.20). At `#2d1c28` it is **h 216.0°** s 0.328 **v 0.239** — it now CLEARS the value
+  gate and the saturation gate, and is outside the hue band by 16°. A cyan art defect under
+  the plate is still invisible; the margin hiding it is now hue alone.
+
+  Related and still OPEN: `measure.mjs`'s ROI overlaps the plate despite its own comment
+  claiming it is cut "CLEAR OF THE BANNER PLATE", so **both** arms read UI chrome — which is
+  also why its brightest arm fails pre-change on `#e8ecf1`, the plate's own text colour
+  (Ylin 0.8350 against a 0.7769 ceiling, unchanged at every ink including `#000000`).
+  Not fixed, not used to clear any job.
+
+- **BOTH PLATE INKS ARE COLOUR-LAW-PROVEN — a flip between them needs NO re-verification.**
+  Recorded at Tim's instruction: if Job 3's crack glow makes the stone-toned plate read
+  wrong, going back is **one constant** and nothing else. Full numbers live in the comment
+  above `PLATE_INK` in `js/game.js` and in `PLATEBLIND.txt`; the headline pair:
+
+  | | `#0b0709` (11,7,9) | `#2d1c28` (45,28,40) |
+  |---|---|---|
+  | composite over board 0 | (10, 6, 8) | (41, 25, 36) |
+  | tightest channel (2 needed) | G at **6** | G at **25** |
+  | identity vs the real frame | EXACT | EXACT |
+  | `measure.mjs` cyan / black / white, dots OFF **and** ON | 0/0/0 | 0/0/0 |
+  | `#e8ecf1` text, best / **worst** | 16.98 / **14.34** : 1 | 14.06 / **10.69** : 1 |
+  | `#9aa3b2` text, best / **worst** | 7.92 / **6.69** : 1 | 6.56 / **4.99** : 1 |
+  | `isLavaPx(ink)` / of its composite | false / false | false / false |
+  | POOLs in the ROI | 13 | 13 |
+
+  *worst* = over the brightest board pixel under the plate, (255,212,61), read off the PLAY
+  frame which draws no banner. Bar is 4.5:1 body (`docs/PALETTE.md` §4). **`#2d1c28` clears
+  it on both inks, but `#9aa3b2` at 4.99:1 is now the thinnest text margin in the build** —
+  +0.49 over the bar, down from +2.19. `#000000` stays DISQUALIFIED: no margin at all, and
+  it is kept in `PLATEBLIND.txt` only as the control that makes the arm go red.
+
+- **⚠ THE ONE AMPLITUDE `warmfit.mjs` CANNOT PIN IS THE SHIPPED ONE** (found 2026-08-20).
+  `VIEW.GRADE.wf(a)` drops `recRaster`/`texBake` **only when `a !== GRADE_WF`**. Probe the
+  value that is already on disk — or use `ship`, which calls no hook at all — and nothing is
+  invalidated, so the harness measures whatever bake the page's own rAF loop made **before**
+  `grabOurs` set `CAM_Z 1.62`. **A race, reachable at exactly one amplitude.** Measured over
+  six fresh pages at `WF 1.15` with 1.15 on disk: **5 × `f624d306` (Gw 0.8211), 1 × `ed4ff7e2`
+  (Gw 0.8022)** — it loses about 1 draw in 6. The bad draw is disqualified by arithmetic, not
+  by the vote: it puts Gw *below* the WF 1.20 reading, and `Gw` must be monotone decreasing in
+  WF because `warm(d) = WF^(1-d)` is monotone increasing at every row; it also reports a bin-1
+  warming of 1.1642 against its own ramp's 1.1357, which a base-only grade cannot do.
+  **REMEDY, verified 6/6 and needing no file change: probe the shipped amplitude as
+  `1.15@1.999`.** `V.GRADE.wmax(1.999)` *changes* a bound, so it invalidates both bakes, and it
+  clamps nothing (the ramp's max at WF 1.15 is 1.1357). **Every future round that quotes the
+  shipped amplitude must use that form, or force the rebuild some other way.** One saved row
+  is a lost draw and is named rather than deleted: the `WF 1.15` row of
+  `output/depthgrade/WARMFIT-2B-W1LADDER.txt`.
+
+- **THE X-RAY POPULATION IS EMPTY, AND IT KILLED ONE HARNESS AND HOLLOWED ANOTHER** (found
+  2026-08-20 while fixing `output/extrude/xrayworst.mjs` per law ⑩). The harness threw
+  `Cannot read properties of undefined (reading 'from')` on the BASELINE. **The cause was not
+  the arithmetic — it was that nothing was measured:** `hidden 0 · open 509`, because
+  `POV_WALL_TILES` is 0 and session 12's rebuild made blocked cells RECESSED pools, so **no
+  stone stands in front of any dot**. `js/game.js` says so itself at the `xraySeat` block:
+  *"Neither can fire on this board — POV_WALL is zero, so nothing occludes anything"*.
+  - `xrayworst.mjs` is **FIXED and runs**. No assertion was weakened. The x-rayed arm is kept
+    and now prints its own population size, so it reads **`0 of 0 → VACUOUS`** rather than a
+    pass. `ZERO-FULLY-INVISIBLE` is now carried by EVERY dot — **0 of 509 fully invisible,
+    PASS on both phones** — and it has a **mutation control**: six named dots are DELETED
+    from the A render and their footprints must read `reached == 0` (they read 105/102/100/
+    104/101/104 px drawn → 0/0/0/0/0/0 deleted). *The control's own first form was wrong and
+    that is recorded in the file:* "a dotless cell ≥2 cells from any dot" found **zero
+    candidates** on this board, and deleting a dot without its 8-neighbourhood leaves a
+    neighbour's halo (7.28 logical px) painting inside a footprint that starts 6.55 px away.
+  - **`_qa-xray.mjs` HAS THE SAME DISEASE AND IS NOT FIXED.** Its x-ray arms all evaluate on
+    the empty set: `EVERY coin behind stone reaches the screen` FAIL, the LOCK-SIGNAL arm
+    `dE00 0.00 · 0 of 0 (0%)` FAIL, both its own controls FAIL. **Identical before and after
+    this round's changes** — pre-existing, not a regression, and not used to clear anything.
+    Retargeting it is Tim's call, same shape as the tunnel-wrap premise below.
 
 - **`IT SURVIVES THE TUNNEL WRAP`** — PREMISE BROKE. The pitch holds the GATE in frame on
   `TUNNEL_ROWS[0]`, so `gateBeacon()` correctly returns null and there is no beacon to re-point.
