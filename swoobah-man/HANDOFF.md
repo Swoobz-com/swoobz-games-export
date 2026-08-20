@@ -237,6 +237,38 @@ board; a 31-row whole-board framing is a different camera problem.
 **THE 25×50 BOARD AND ITS LAYOUT STAY INTACT ON THE BRANCH THROUGHOUT. The switch is ONE
 REVERTIBLE COMMIT.**
 
+#### 4.0c-AMENDMENT 2026-08-20 — THE VISUAL STACK COMES FIRST; THE MONEY IS DEFERRED, NOT SKIPPED
+**Tim reprioritised: 3D face → compact map → whole-board camera run FIRST. The RTP / ladder
+re-derivation moves to a LATER, SEPARATE MATH PASS.**
+
+**The map round is now a VISUAL round.** Solve layout candidates from the **cast-floor
+constraint** (whole-board visible, reference proportions, ~28×31 or whatever the constraint
+allows) · **re-solve the CAMERA for whole-board framing** — `POV_KX/KY/SQUASH` and `CAM_Z` were
+derived for a 50-row *receding* board and must be re-measured against **both references' lattices**
+for a compact framing · render the candidates with the **full art stack plus the face** · **Tim
+picks from frames.**
+
+**THE FOUR GUARD RAILS ON THE DEFERRED MONEY. These are not softenings of anything above.**
+1. **`js/round.js`, `js/math.js`, `js/tables.js`, `js/entities.js` stay BYTE-IDENTICAL through the
+   entire visual stack** — exactly as they have all session. The visual rounds have no business in
+   them.
+2. **The new layout runs with the dot/route wiring in a PREVIEW state.** The ladder is NOT
+   re-derived, so **the build is NOT SHIPPABLE** — recorded here AND as a banner comment at the
+   LAYOUT definition itself: **correct look, provisional math.**
+3. **The LAYOUT byte-pin gate retargets to the new board with the word `PROVISIONAL` in its name**,
+   so no future session can mistake the preview for a certified board.
+4. **THE MATH PASS IS A NAMED QUEUED ROUND AND IT MUST RUN BEFORE ANYTHING SHIPS**: ladder
+   re-derived to exact **96.000000%**, **full-N** `rtp.mjs` (never reduced), `validate.mjs` green.
+   **Every money warning in §4.0c above stands unweakened** — deferring when it happens does not
+   soften what it must do.
+
+**ORDER FROM HERE:** face mock (now, parallel with the instrument hunt) → Tim judges → map
+candidates + camera re-solve → Tim picks → face + map land as the **PREVIEW BUILD** → Tim's phone
+**for the LOOK** → then the math pass certifies it.
+
+Dead coin, the `S_W` retarget and all board-statistic re-baselining wait for the new board as
+already decided — and now naturally fall behind the math pass as well.
+
 ### 4.0a CARRY-ITEMS FOR THE NEXT ROUND (Tim, 2026-08-20 — none of them block Job 3)
 
 1. **FIX THE `VIEW.GRADE.wf()` PROBE RACE.** The hook drops `recRaster`/`texBake` only when
