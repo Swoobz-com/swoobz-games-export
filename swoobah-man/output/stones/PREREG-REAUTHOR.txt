@@ -487,3 +487,120 @@ A3-3. THE COLOUR LAW IS NOT CLAMPABLE FROM THE STONE FIELD — MEASURED, NOT ARG
   CANDIDATE INSTRUMENT DEFECT AND IT IS EXACTLY THE KIND OF CLAIM THE PARTY
   BLOCKED BY IT SHOULD NOT ADJUDICATE. It goes to Tim with the evidence.
   Until he rules, the colour law is a NAMED RED, never a silent one.
+
+================================================================================
+AMENDMENT 4 — written 2026-08-20 by the ORCHESTRATOR. A3-2's void is CLOSED, its
+framing was WRONG, and two numbers I put in front of Tim were properties of the
+instrument rather than of the build. Corrections first, decisions second.
+================================================================================
+
+--------------------------------------------------------------------------------
+A4-1. THE CAUSE OF THE SPLIT: THE HARNESS NEVER PINNED CHROME'S RASTERIZER
+--------------------------------------------------------------------------------
+  A3-2 named two "measurement paths" and instructed that every SHELL number carry
+  its path. THAT REMEDY CANNOT WORK, because the label does not determine the
+  value: three runs of the SAME mode on the SAME bytes returned 0.9484 / 0.9343 /
+  0.9484, i.e. `probe` alone produces both of the states I attributed to two
+  different harnesses.
+
+  Isolated by measurement, not argument. Same browser, same server, same build,
+  same pinned shot, first page vs a later page:
+
+      CMP [main page] vs [2nd page]  223,320 of 2,249,559 px differ (9.93%)
+                                      maxdelta 202, box = the whole canvas
+
+  while every state the harness records is IDENTICAL — projection-ladder hash
+  1992943096, canvas 1131x1989, cssW 377, dpr 3, texture bake, fonts, orb count,
+  mid cell. Eliminated by measurement: camera, ROI, load noise, `grabRef`, the
+  substituting server, the shared LCG (baseMed/fixedMed/contactMed consume no
+  rnd() at all), dpr, viewport, bake density.
+
+  ISOLATED BY REMOVING THE VARIABLE:
+      default args      223,299 px differ (9.93%)   whole canvas
+      --disable-gpu       1,570 px differ (0.07%)   HUD text only
+
+  And `--disable-gpu` is a THIRD state, not a return to one of the two:
+  SHELL 0.9545, black 1592 where the shipped run reads 480.
+
+  MAGNITUDE: the unmodelled term is 0.0124 to 0.0202 of SHELL — 42% to 69% of
+  B7's entire tolerance — and it moves G1, G2, G3, the band stone count and the
+  black count as well.
+
+  THE STANDING INSTRUCTION, replacing A3-2's:
+    (a) PIN THE RASTERIZER — a fixed launch-flag set in output/pitch/grab.mjs and
+        output/dots/measure.mjs, plus a discarded WARM-UP page before the
+        measured page.
+    (b) PRINT A RENDER-STATE FINGERPRINT ON EVERY MEASURED ROW — a SHA-256 of the
+        raw RGBA buffer (the pure-black count works as a cheap proxy). A row
+        without one is not a measurement.
+    (c) THEN RE-BASELINE B7, G1, G2, G3 and the black ladder ONCE on the pinned
+        instrument.
+  No further amplitude work precedes (a)-(c). The build itself needs no change to
+  survive them: B7 lands in band on ALL THREE observed states (0.9343 / 0.9484 /
+  0.9545, band [0.9304, 0.9596]), C-G1(i) fires on all three, and C-G1(ii-b)'s
+  SHA-256 identity is EXACT — 0 of 2,249,559 px — against a load-noise floor of
+  487 px measured on the same build. What is in doubt is PRECISION, not the
+  verdict.
+
+--------------------------------------------------------------------------------
+A4-2. TWO NUMBERS IN A3-3 ARE CORRECTED. THE CONCLUSION SURVIVES AND STRENGTHENS
+--------------------------------------------------------------------------------
+  A3-3 stated the disjoint intervals as "B7 needs COB_AO_A >= 0.9" and "at
+  A = 0.9, G1 re-trips at 0.0793". Verified against measure.mjs and the
+  instrument on three render states:
+
+    CONFIRMED, quoted from measure.mjs itself, one-line-diff copies:
+        A = 1.4994   pure #000000  480 / 452   FAIL
+        A = 0.9      pure #000000   66 /  59   FAIL
+        A = 0.4      pure #000000    0 /   0   PASS
+      -> "zero pure black requires A <= 0.4" STANDS, measured by the gate.
+
+    CORRECTED:
+      "B7 needs A >= 0.9" is FALSE on two of three states — at A = 0.9, SHELL
+      reads 0.9671 and 0.9726, both OUTSIDE the band. Restated: THE B7 FLOOR IS
+      AT LEAST 0.9 AND RISES WITH THE RENDER STATE.
+      "G1 re-trips at 0.0793 at A = 0.9" is FALSE on two of three states (1.1114
+      and 1.1053, both inside the wire). THE CLAUSE IS WITHDRAWN until it is
+      measured on a pinned instrument.
+
+  THE DISJOINTNESS CONCLUSION IS UNAFFECTED AND IS NOW STRONGER: the true B7
+  floor is ABOVE 0.9 while zero-black requires <= 0.4, so the gap between the two
+  intervals is wider than reported, not narrower. The escalation stands on the
+  corrected numbers.
+
+  Also corrected: A3-1 describes (ii-b) as "an exact identity over 1,723,590
+  pixels". The frame is 1131x1989 = 2,249,559 px. The 1,723,590 figure was
+  inherited from round 1 and describes a different buffer. The TEST is unchanged
+  — full-buffer SHA-256, no tolerance — and it passed exactly.
+
+--------------------------------------------------------------------------------
+A4-3. TIM'S TWO DECISIONS, RECORDED
+--------------------------------------------------------------------------------
+  THE COLOUR LAW — DECIDED: change the PLATE, not the check and not the art.
+  The PLACE A BET plate is painted 0.9-alpha #000000, so it publishes a tenth of
+  the board and any sufficiently dark stone rounds to pure black. It is repainted
+  a near-black (target #0b0709 or equivalent) at the SAME alpha: visually
+  identical at 0.9, and the composite cannot reach byte 0 at ANY board darkness,
+  so the fix is robust rather than tuned.
+
+  This is NOT a check move and NOT an art clamp. output/dots/measure.mjs stays
+  byte-identical. COB_AO_A stays 1.4994. The gate bans painting a pure-black
+  literal and we stop painting one — that is compliance with the check, not
+  evasion of it.
+
+  NOT ADOPTED, and recorded so it is not silently revived: measure.mjs's ROI
+  (y 371..1070) does overlap the plate (from y 991) despite its own comment
+  claiming it is cut "CLEAR OF THE BANNER PLATE", and both its arms therefore
+  read UI chrome — its brightest arm has been failing pre-change on #e8ecf1, the
+  plate's own text colour. That remains an OPEN, UNFIXED instrument question. It
+  was not used to clear this job, because the party blocked by a check must not
+  be the party that retires it.
+
+  THE DEPTH GRADE — DECIDED: grade WARMTH, not luminance.
+  Job 2 measured that the reference has no depth grade in luminance (rho 0.0258,
+  p 0.635; depth last of four predictors at R2 0.0007, behind radius-from-centre
+  at 0.170) and that the cross-axis control fails. Colour temperature does carry
+  depth on BOTH subjects (reference 2.75 -> 1.71 far-to-near, ours 1.59 -> 1.40).
+  The brief's luminance clause is retired as refuted BY MEASUREMENT.
+  output/depthgrade/grade.mjs's WF term is the one that gets wired; GF/SF/BF do
+  not. It is gated on the pinned instrument of A4-1, not before.
