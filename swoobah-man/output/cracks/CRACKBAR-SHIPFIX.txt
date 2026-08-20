@@ -1,0 +1,71 @@
+CRACKBAR — repo HEAD 590f49cc47cc482d7e6f8b271073b1037d2f9f81
+          js/game.js blob 350fad000b0109c8c31bf04035afa71588176e98
+          IO output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0
+          mode SHIPFIX SHIP= LITALL=V.RECESS.crackLit(1); LITNONE=V.RECESS.crackLit(0);
+
+ROW SHIP
+  before                 
+  raw-RGBA SHA-256       04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  B-C1  warmth           1.9630      band [1.7048, 2.0712]
+  B-C1b warmth, long     2.6979      floor 2.895   (n 33054)
+  B-C2  glow share       0.5442      band [0.535, 0.75]
+  B-C3  crack lum        2.0339      ceiling 2.450
+        crack lum / ROI  1.3875
+        bright  67476 px  dark  56514 px  stone 1678065 px  shore 1153
+        dens   bright 0.04021  dark 0.03368   w/band 0.0541
+  S7    glow share  CAUSEWAY 0.5179 (n 62067)   WALL-MASS 0.5706 (n 61923)
+        stone: median Y 0.01605  median warmth 1.907   [5757 ms]
+  u-bin  n      lum     warm
+   0.00    2906    2.354  2.340
+   0.13    6991    1.795  1.579
+   0.25    9956    1.851  1.734
+   0.38   15445    2.013  2.164
+   0.50   12450    2.070  2.136
+   0.63    8894    2.034  1.963
+   0.75    6572    2.056  1.914
+   0.88    4262    3.094  2.270
+
+ROW LITALL
+  before                 V.RECESS.crackLit(1);
+  raw-RGBA SHA-256       52082ebf4c552fd1b3b78948a15c5004f1d20b09fa88b90d443d181b5e8dc16b
+  B-C1  warmth           2.4665      band [1.7048, 2.0712]
+  B-C1b warmth, long     2.8247      floor 2.895   (n 40353)
+  B-C2  glow share       0.6163      band [0.535, 0.75]
+  B-C3  crack lum        1.9203      ceiling 2.450
+        crack lum / ROI  1.3729
+        bright  76781 px  dark  47799 px  stone 1677975 px  shore 1207
+        dens   bright 0.04576  dark 0.02849   w/band 0.0467
+  S7    glow share  CAUSEWAY 0.5944 (n 61682)   WALL-MASS 0.6378 (n 62898)
+        stone: median Y 0.01710  median warmth 2.159   [5720 ms]
+  u-bin  n      lum     warm
+   0.00    3237    2.076  2.482
+   0.13    8042    1.708  2.085
+   0.25   11370    1.778  2.348
+   0.38   17903    1.906  2.627
+   0.50   14084    1.920  2.652
+   0.63   10199    1.925  2.467
+   0.75    7448    1.964  2.418
+   0.88    4498    2.938  2.478
+
+ROW LITNONE
+  before                 V.RECESS.crackLit(0);
+  raw-RGBA SHA-256       f624d30671b0c08e60933bd3b530f9904a422ded50a2a399e8166855423ca64c
+  B-C1  warmth           0.9720      band [1.7048, 2.0712]
+  B-C1b warmth, long     1.6106      floor 2.895   (n 22038)
+  B-C2  glow share       0.4188      band [0.535, 0.75]
+  B-C3  crack lum        2.4500      ceiling 2.450
+        crack lum / ROI  1.3490
+        bright  54820 px  dark  76079 px  stone 1675902 px  shore 1018
+        dens   bright 0.03271  dark 0.04540   w/band 0.0652
+  S7    glow share  CAUSEWAY 0.3870 (n 69125)   WALL-MASS 0.4543 (n 61774)
+        stone: median Y 0.01392  median warmth 1.638   [6196 ms]
+  u-bin  n      lum     warm
+   0.00    2413    2.926  1.121
+   0.13    5370    2.034  0.791
+   0.25    7826    2.066  0.922
+   0.38   12499    2.609  0.927
+   0.50    9978    2.527  0.972
+   0.63    7305    2.345  0.985
+   0.75    5745    2.450  1.022
+   0.88    3684    3.964  1.082
+

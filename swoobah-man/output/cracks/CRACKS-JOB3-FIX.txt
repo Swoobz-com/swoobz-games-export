@@ -1,0 +1,560 @@
+JOB 3 FIX ROUND — THE ANSWER TO THE VERIFIER'S FAIL
+Written by the MAKER. The verifier returned FAIL on CRACKS-JOB3.txt: 2 blockers,
+5 majors. NONE OF THEM IS THE SHADER — all five bars reproduce to 4 dp. The
+failures are in a deliverable picture, an undisclosed pre-registration deviation,
+and the frame selection behind the primary bar.
+
+NOTHING IN THE ART MOVED. CRACK_A is still 1.4523 and CRACK_LIT still 0.667.
+
+repo HEAD              590f49cc47cc482d7e6f8b271073b1037d2f9f81
+js/game.js blob        350fad000b0109c8c31bf04035afa71588176e98  UNCHANGED
+js/round.js            ef1de09a7e443ad21e000798c5dd85ad91935038  = 590f49c
+js/math.js             fdf2366ee7a861aa43dae6401478b454d19ae092  = 590f49c
+js/tables.js           adf5f71c5827a043444280fbcaf63dfe7b2ccb51  = 590f49c
+js/entities.js         093c2fdae4cc312506636c149edba8fa4b8691cd  = 590f49c
+output/dots/measure.mjs a038196bbccadadd96c5e8fd069a3dbbe0970242 UNCHANGED (the gate)
+output/channels/probe.mjs                                        UNCHANGED (see §5)
+output/cracks/crackbar.mjs · cracks.mjs · crackdet.mjs           UNCHANGED
+
+THE ONE SOURCE CHANGE OF THIS ROUND is four lines of condition in
+output/pitch/grab.mjs — the ready-condition of §4 — plus its comment. It is the
+IO path, not the renderer and not a gate. pics.mjs's hero section is rewritten
+(§1) and two new experiment files are added (racex.mjs, firstbake.mjs).
+
+================================================================================
+1. BLOCKER — THE HERO PAIR PHOTOGRAPHED A DEAD CODE PATH
+================================================================================
+js/game.js:4755 `drawBoardTex()` opens with
+
+    if (!TEX_ON || !CAM_ON || flash || CAM_Z < 1 || !texReady()) return false;
+
+and :886 sets `CAM_ON = CAM_Z !== 1`. So at CAM_Z == 1.00 the FIRST guard rejects
+(CAM_ON false) and below 1.00 the FOURTH does. pics.mjs:150 picked the hero zoom
+from [1.00, 0.85, 0.70, 0.60, 0.50, 0.42] and took the first that fits: EVERY
+RUNG TRIPS THE GUARD. The renderer then "walks the untouched flat path" —
+drawBoardTex's own header says so — and the baked, cobbled, cracked board is
+never painted. Six candidate hero frames, none of them of this build's board.
+
+MEASURED, one variable, the absurd amplitude C-C2 used, at two zooms
+(PICS-FIXROUND.txt):
+
+    CAM_Z 1.00   crackA(12) moves       0 px  (0.0000% of the canvas)
+                 shipped 6302f1fe0e73a105   crackA(12) 6302f1fe0e73a105
+                 — the two whole-canvas fingerprints are IDENTICAL
+    CAM_Z 1.01   crackA(12) moves  414064 px  (18.4065% of the canvas)
+                 shipped 17a8a274fa604727   crackA(12) b01c922602678f02
+
+A term at 8.3x the shipped amplitude that changes ZERO pixels is not a faint
+effect. It is an unreached branch.
+
+  ── 1a. THE "LAVA-DOMINANT" READING IS WITHDRAWN ──────────────────────────────
+  590f49c's commit message says: "At the reference's whole-board framing our
+  board reads orange-with-dark-bars against a reference that is stone-dominant".
+  THAT IS FALSE AND IT IS WITHDRAWN. It was read off the dead path. The commit
+  message cannot be edited without rewriting history, so the withdrawal is
+  recorded here and inline in CRACKS-JOB3.txt; anyone quoting 590f49c's message
+  must quote this paragraph with it.
+
+  Measured on the board the renderer actually draws, masks().warm inside each
+  subject's own board rectangle (PICS-FIXROUND.txt):
+
+      REFERENCE, its board quad              22.90%   (130366 of 569204 px)
+      OURS, term ON,  whole canvas           25.11%   (564964 of 2249559 px)
+      OURS, term OFF, whole canvas           25.00%   (562407 of 2249559 px)
+      the engine's own V.RECESS.lava()       24.38%   the GEOMETRIC lava area
+      probe.mjs, both blobs                  24.38%   [its bar 22.00 +/- 3.00]
+
+  Nearly equal — a spread of about two points across four different ways of
+  asking. And the decisive number is the last pair: THE CRACK TERM MOVED WARM
+  AREA BY +0.11 PERCENTAGE POINTS (25.00 -> 25.11). A term that adds a ninth of
+  one percent of warm area cannot have made a board lava-dominant.
+
+  (Our figure is taken over the WHOLE canvas, which includes the bet plate and
+  the HUD — neither is board — so it is if anything an UNDER-count of our board's
+  own warm share. The orchestrator's brief quotes 24.69% for the reference and
+  25.98-27.23% for ours from a different window. Different windows, same verdict:
+  nearly equal.)
+
+  WHAT IS REAL AND STAYS: the ASPECT AND LAYOUT difference. Ours is 25x50
+  portrait; the reference is landscape. PIC-HERO-PAIR.png shows it at a glance
+  and it dwarfs anything the crack term does.
+
+  ── 1b. THE PAIR, RE-SHOT AT A LEGAL ZOOM, WITH ITS ROW COUNT ON THE PICTURE ──
+  The ladder is now ASCENDING from the lowest zoom the renderer will actually
+  paint, and a row counts as IN FRAME only when its whole band AND its whole
+  width land on the canvas — the width from the projection's own per-row
+  cellWDev, because a POV row's width is a function of its depth:
+
+      zoom 1.01   rows FULLY in frame 49/50   touching 50/50
+      zoom 1.05   rows FULLY in frame 44/50   touching 49/50
+      zoom 1.10   rows FULLY in frame 36/50   touching 48/50
+      zoom 1.20   rows FULLY in frame 24/50   touching 45/50
+      zoom 1.62   rows FULLY in frame  0/50   touching 37/50   <- the SHIPPED zoom
+
+  PIC-HERO-PAIR.png — ours at CAM_Z 1.01, 1121x1931 device px, shown 312x538,
+  beside the reference's own board quad 1058x538 at the same height.
+  ours, hero framing, raw-RGBA SHA-256  17a8a274fa604727f3718803eb2280603e0c2c6
+  THE ROW COUNT IS PRINTED ON THE PLATE, in the board's own PLATE_INK, together
+  with the reason no better framing exists.
+
+  ── 1c. THE FINDING, STATED PLAINLY ───────────────────────────────────────────
+  HANDOFF 4.3's WHOLE-BOARD HERO FRAMING IS NOT PRODUCIBLE ON THE SHIPPED
+  RENDERER. No zoom >= 1.01 fits all 50 rows — 1.01 is already the widest legal
+  rung and it loses one — and no zoom <= 1.00 renders the real board at all.
+  That is a fact about the renderer, not about a picture. It is not repaired
+  here: repairing it means either a camera constant (forbidden this round) or
+  lifting the CAM_Z >= 1 guard on the bake, which is a change to the shipping
+  render path and belongs to whoever owns that decision.
+
+================================================================================
+2. BLOCKER — AN UNDISCLOSED PRE-REGISTRATION DEVIATION
+================================================================================
+CRACKS-PREDECLARED.txt §2, written BEFORE any probe, declares C-C2's absurd
+amplitude in writing:
+
+      AMPLITUDE          CRACK_A = 4.0   (5.7x the predicted A*, plainly absurd)
+
+THE EXECUTED PROBE WAS 12.0 (CRACKBAR-C12.txt:4, `A12=V.RECESS.crackA(12);`).
+CRACKS-JOB3.txt §2 prints "12.0000 ... C-C2, the absurd probe" without a word
+about the change, and A = 4.0 appears in NO artefact of the round.
+
+IT IS LOAD-BEARING, NOT COSMETIC. CRACKS-SOLVE.txt §3 defines the one permitted
+further solve as a log-log line "through the two MEASURED points that BRACKET the
+target — A = 0.70 (0.9859) and A = 12 (12.3775)". The shipped CRACK_A = 1.4523 is
+therefore a direct function of the undeclared endpoint.
+
+  ── 2a. WAS A = 4.0 EVER RENDERED AND DISCARDED? ──────────────────────────────
+  THE RECORD CONTAINS NO A = 4.0 MEASUREMENT. crackbar.mjs writes
+  CRACKBAR-<MODE>.txt and .json for every row-mode invocation; the complete set
+  on disk before this round was C3 (0.35, 0.70), C12 (0, 12), CONFIRM1 (47.0670),
+  SOLVE2 (1.4523), SHIP, SHIPX — six files, and every `js` string in every row of
+  every one of them is listed in §2's table. No orphan file, no orphan PNG, no
+  4.0 anywhere.
+
+  I AM NOT THE AGENT THAT RAN THE ORIGINAL ROUND AND CANNOT TESTIFY TO WHAT WAS
+  RUN AND NOT WRITTEN DOWN. So the honest statement is the disjunction, and both
+  branches are faults:
+    - if A = 4.0 was never rendered, this is an undisclosed deviation from a
+      written pre-registration — the round changed its own declared probe and
+      said nothing; or
+    - if A = 4.0 was rendered and discarded, that is ALSO a C-C2 violation ("Do
+      not retry at other amplitudes") AND a records violation, and it would mean
+      the reported absurd probe was chosen after seeing a result.
+  The record is consistent with the first and cannot exclude the second.
+
+  WHY 12 MIGHT HAVE BEEN CHOSEN, RECONSTRUCTED FROM THE PHYSICS AND OFFERED AS
+  INFERENCE, NOT AS THE MAKER'S REASON: CRACKS-SOLVE.txt §2 derives that a seam
+  only enters the detector's BRIGHT population at A >= 0.80, and C-C2's job is to
+  prove the statistic SEES the mechanism. A = 4.0 clears that threshold — it is
+  not too small — so "12 was needed to clear the threshold" does not survive the
+  round's own arithmetic. That reason is unavailable.
+
+  ── 2b. A = 4.0, MEASURED ─────────────────────────────────────────────────────
+  CRACKBAR-C4.txt, on the fixed instrument, one variable, its own fingerprint:
+
+      ROW A4   V.RECESS.crackA(4.0);
+      raw-RGBA SHA-256  4ca5d84c0abd832434a654ea40cc70ecdedf90632d16c25b1b56327cadb314cf
+      B-C1  warmth        5.0814    band [1.7048, 2.0712]
+      B-C1b warmth, long  6.7284    floor 2.895
+      B-C2  glow share    0.6854    band [0.535, 0.75]
+      B-C3  crack lum     3.4147    ceiling 2.450
+
+  C-C2 IS SATISFIED AT THE DECLARED AMPLITUDE. 5.0814 is far outside the band in
+  the warm direction, so the declared probe would have passed its own stop
+  clause. The deviation bought nothing.
+
+  ── 2c. BOTH SOLVES, ON THE SAME STATED FORM ─────────────────────────────────
+  CRACKS-SOLVE.txt §3's form, unchanged: a straight line in log(warmR) against
+  log(A) through the two MEASURED points that bracket the target 1.888.
+
+    bracket        slope      A*        rendered at A*   B-C1 read   vs target
+    0.70 / 12      0.890370   1.4523    SHIPPED           1.9630      +3.97%
+    0.70 / 4.0     0.940821   1.3964    1.3965 rendered   1.8727      -0.81%
+
+  A* SENSITIVITY TO THE BRACKET: -3.85%, 1.4523 -> 1.3964. The declared-endpoint
+  solve is the more accurate of the two against the 1.888 target.
+
+  THE SENSITIVITY AMPLITUDE WAS RENDERED, because a modelled number is not a
+  measurement. CRACKBAR-SENS.txt:
+
+      ROW A1396   V.RECESS.crackA(1.3965);
+      raw-RGBA SHA-256  a3b1ef053e0b91a701e6e4ac2d365eacac186c088c17b4569f2b45bc82cf2dbc
+      B-C1  warmth        1.8727   [1.7048, 2.0712]  INSIDE
+      B-C1b warmth, long  2.5954   floor 2.895       MISSES (by 11.54% of value)
+      B-C2  glow share    0.5362   [0.535, 0.75]     INSIDE, margin 0.0012
+      B-C3  crack lum     2.0285   ceiling 2.450     INSIDE
+
+  ── 2d. THE SHIPPED CONSTANT DOES NOT MOVE, AND HERE IS WHY ──────────────────
+  THE RE-SOLVE DOES NOT PUT THE SHIPPED CONSTANT OUTSIDE B-C1's BAND, and it does
+  not change ANY bar's verdict: at both amplitudes B-C1 is inside, B-C2 is
+  inside, B-C3 is inside and B-C1b misses. What it does change is WHICH margins
+  are thin — the declared-bracket amplitude centres B-C1 better and spends almost
+  all of B-C2's headroom (0.0012 against 0.0092) while widening B-C1b's miss from
+  7.31% to 11.54% of value.
+
+  So CRACK_A STAYS AT 1.4523, for three reasons, and the third is the one that
+  decides it:
+    (i)  the re-solve does not demand a move — no verdict changes;
+    (ii) moving it invalidates every fingerprint, every picture and every guard
+         row in the round, for a 3.85% amplitude change;
+    (iii) CHOOSING BETWEEN TWO AMPLITUDES AFTER SEEING BOTH READ OUT IS EXACTLY
+         WHAT C-C3 FORBIDS. "No amplitude is ever nudged toward whatever passes"
+         has to mean the same thing when the nudge would look like an
+         improvement. Both numbers are published above; the choice between them
+         is the orchestrator's and not the tuner's.
+
+================================================================================
+3. MAJOR — B-C1 WAS FRAME-CONDITIONAL, AND A FILE NAMED "SHIP" RECORDED IT FAILING
+================================================================================
+  CRACKBAR-SHIP.txt   fp f7a5697a...   B-C1 = 2.2226   OUTSIDE [1.7048, 2.0712]
+  CRACKBAR-SHIPX.txt  fp 04461f84...   B-C1 = 1.9630   INSIDE
+
+Both are the shipped board. The headline quoted SHIPX. The file called SHIP
+records the FAILING frame and the round did not say so.
+
+STATED AS THE VERDICT IT WAS: ON THE INSTRUMENT AS THIS ROUND FOUND IT, B-C1 WAS
+FRAME-CONDITIONAL — PASS at 1.9630 on 117 of 120 fresh pages, FAIL at 2.2226 on
+the other 3. Both numbers, both fingerprints, one board.
+
+  ── 3a. THE RACE, RE-RUN PROPERLY ─────────────────────────────────────────────
+  The round claimed "2 of 24 fresh pages" and "33 against 3". NEITHER HAS AN
+  ARTEFACT. CRACKS-RACE.txt — the only race file the round wrote — records
+  "distinct boards over 24 fresh pages: 1", on the term-ON board. No file
+  anywhere records 33 against 3. Those counts are withdrawn.
+
+  Re-run at 120 fresh pages, TERM OFF and TERM ON as SEPARATE EXPERIMENTS, each
+  keeping its own file (output/cracks/racex.mjs; every frame through grab.mjs):
+
+    file                    board       n     distinct   composition
+    RACEX-BEFORE-OFF.txt    crackA 0    120   1          120 x f624d306
+    RACEX-BEFORE-ON.txt     shipped     120   2          117 x 04461f84 + 3 x f7a5697a
+    RACEX-AFTER-OFF.txt     crackA 0    120   1          120 x f624d306
+    RACEX-AFTER-ON.txt      shipped     120   1          120 x 04461f84
+
+  THE TWO EXPERIMENTS ARE DIFFERENT AND ARE KEPT APART. The term-OFF board did
+  not produce a second frame once in 120 pages on this machine, so the round's
+  "2 of 24 on bytes identical to e3a2a85" did not reproduce at five times the n.
+  The term-ON board did: 3 of 120 = 2.50%.
+
+================================================================================
+4. MAJOR — THE FRAME RACE, FIXED AT ITS ROOT
+================================================================================
+THE VERIFIER'S LEAD WAS RIGHT AND IT IS NOW ESTABLISHED RATHER THAN PROBABLE.
+grab.mjs's ready-condition waited for `COIN.ready()`, `SwoobahCast` and
+`VIEW.CAM` — three ASSET conditions — and for NOTHING ABOUT THE PAGE HAVING
+PAINTED. Half this renderer's sprites are built lazily on the first frame that
+needs them, `dotBead()` at js/game.js:5981 behind a `beadTried` latch being the
+largest. On a page that has not painted they rasterise INSIDE the measured frame.
+
+  ── 4a. THE CORRELATION IS PERFECT ────────────────────────────────────────────
+  racex.mjs reads `V.TEX.bakes()` after every shot. grabOurs sets CAM_Z 1.62,
+  which changes the bake's `k` and forces a bake for the measured shot, so a page
+  that had already painted reads 2 and a page that had not reads 1.
+
+      RACEX-BEFORE-ON.txt   bakes histogram: 1->3   2->117
+      the three 1s ARE the three f7a5697a frames — 3 of 3, no exceptions
+
+  ── 4b. AND IT IS FORCED, NOT WAITED FOR ──────────────────────────────────────
+  A rate is a property of how busy the machine is. This machine, idle, produced
+  the defect at 2.50% where the verifier saw ~3.3%; a count experiment at that
+  rate is under-powered whatever the n (see 4d). So the condition was FORCED:
+  output/cracks/firstbake.mjs defers the page's FIRST requestAnimationFrame by
+  3000 ms via page.evaluateOnNewDocument — the game loop schedules itself
+  recursively, so that defers its whole paint loop — and then calls the REAL
+  grabOurs, unforked and untouched.
+
+      FIRSTBAKE-BEFORE.txt      (grab.mjs blob df9b0078, WITHOUT the clause)
+        NORMAL  · term ON     4/4  04461f849bf5df2f   bakes 2
+        DELAYED · term ON     4/4  f7a5697a280f197b   bakes 1   <- THE ALTERNATE
+        NORMAL  · term OFF    4/4  f624d30671b0c08e   bakes 2
+        DELAYED · term OFF    4/4  ed4ff7e21573f125   bakes 1
+
+      FIRSTBAKE-AFTER.txt       (grab.mjs blob 4d704eb4, WITH the clause)
+        all four cells         4/4 each, bakes 2, canonical hash
+
+  THE DELAYED TERM-ON CELL REPRODUCES f7a5697a EXACTLY — the same whole-canvas
+  SHA-256 that CRACKBAR-SHIP.txt records B-C1 = 2.2226 on — four times out of
+  four, deterministically, off one variable that touches no renderer code.
+  That is the mechanism, isolated.
+
+  ── 4c. THE FIX ───────────────────────────────────────────────────────────────
+  output/pitch/grab.mjs, grabOurs' waitForFunction, ONE added conjunct:
+
+        && g.VIEW.TEX && g.VIEW.TEX.bakes() >= 1
+
+  grab.mjs REMAINS THE ONE IO PATH. It is not forked; racex.mjs and
+  firstbake.mjs both import grabOurs from it. warmup() is deliberately NOT
+  changed: its output is discarded, and changing two things at once would make
+  the unchanged canonical fingerprints unattributable.
+
+  IT DOES NOT CHANGE THE SUBJECT, AND THE PICTURES PROVE IT. The canonical
+  fingerprints are the ones the round already published — 04461f84 shipped,
+  f624d306 with the term off — over 240 fresh pages and 16 forced ones after the
+  change. And pics.mjs was re-run end to end through the fixed instrument:
+
+      PIC-CAUSEWAY-AFTER-4x.png    byte-identical to 590f49c
+      PIC-CAUSEWAY-BEFORE-4x.png   byte-identical
+      PIC-CAUSEWAY-PAIR-4x.png     byte-identical
+      PIC-CRACKED-PAIR-4x.png      byte-identical
+      PIC-ATSIZE377-PAIR.png       byte-identical
+      PIC-VS-REFERENCE.png         byte-identical
+      PIC-HERO-PAIR.png            CHANGED — it is the one that was wrong
+      PIC-HERO-OURS.png            CHANGED — same
+
+  Six of eight deliverable pictures came back bit-for-bit through a changed
+  instrument. The two that moved are the two this round set out to move.
+
+  ── 4d. WHAT THE n CAN AND CANNOT EXCLUDE. SAID PLAINLY. ─────────────────────
+  THE COUNT EXPERIMENT ALONE DOES NOT PROVE THE FIX, AND I AM NOT GOING TO CLAIM
+  IT DOES.
+    - BEFORE, term ON: 3 of 120 = 2.50%.
+    - AFTER, term ON: 0 of 120. One-sided 95% upper bound on the residual rate
+      1 - 0.05^(1/120) = 2.47%. So n = 120 excludes a residual rate ABOVE about
+      2.5% and NOTHING BELOW IT.
+    - The before rate is 2.50% — right at that bound. Fisher exact on
+      (3 of 120) against (0 of 120): under the null the probability all three
+      events land in the before arm is (120/240)(119/239)(118/238) = 0.1234
+      one-sided, ~0.25 two-sided. NOT SIGNIFICANT.
+    - To reject the null at 5% one-sided by counting alone, the before arm needs
+      about five events, i.e. n ~ 200 PER ARM at a 2.5% rate. I ran 120.
+  WHAT DOES CARRY THE PROOF is 4b: 8 forced DELAYED runs before the change, 8 of
+  8 defective; 8 after, 0 of 8. Fisher exact two-sided p = 2/C(16,8) = 1.55e-4.
+  And it is not really a statistic at all — it is the mechanism reproduced on
+  demand and then removed by the clause that names it.
+
+  ── 4e. B-C1, RE-MEASURED ON THE FIXED INSTRUMENT ────────────────────────────
+  CRACKBAR-SHIPFIX.txt, three rows, one variable each:
+
+      SHIP      fp 04461f84...  B-C1 1.9630  B-C1b 2.6979  B-C2 0.5442  B-C3 2.0339
+      LITALL    fp 52082ebf...  B-C1 2.4665  B-C1b 2.8247  B-C2 0.6163  B-C3 1.9203
+      LITNONE   fp f624d306...  B-C1 0.9720  B-C1b 1.6106  B-C2 0.4188  B-C3 2.4500
+
+  Every figure is character-for-character identical to CRACKBAR-SHIPX.txt and
+  CRACKBAR-SHIP.txt's LITALL/LITNONE rows. B-C1 IS NO LONGER FRAME-CONDITIONAL:
+  one hash over 120 fresh pages, and the alternate frame is unreachable through
+  the fixed instrument even when its condition is forced.
+
+  ── 4f. A SECOND FILE'S DIAGNOSIS IS COLLATERAL, AND IT IS RECORDED NOT ACTED ON
+  The DELAYED term-OFF cell reproduces ed4ff7e2..., whose 8-character prefix is
+  the one HANDOFF 4.4 records for the `warmfit.mjs` race ("5 x f624d306
+  (Gw 0.8211), 1 x ed4ff7e2 (Gw 0.8022) ... it loses about 1 draw in 6") and
+  attributes to `VIEW.GRADE.wf(a)` failing to invalidate at the shipped
+  amplitude. HERE THAT SAME BOARD IS PRODUCED WITH NO wf() CALL AT ALL, off
+  nothing but a page that has not painted. That is evidence HANDOFF 4.4's
+  diagnosis is at least incomplete and that the two "races" are one defect.
+  NOT re-litigated here: its remedy (`1.15@1.999`) is another round's, and the
+  8-character prefix is all the record gives to match on.
+
+================================================================================
+5. MAJOR — G-C1's BASELINE, AND AN INSTRUMENT DEFECT THAT IS NOT FIXED
+================================================================================
+The correction is the ORCHESTRATOR'S and it is applied verbatim as
+PREREG-CRACKS.txt AMENDMENT C2. In short: PREREG-CRACKS.txt line ~185 dismissed
+"the 17 an older file records" and asserted 16. 17 WAS RIGHT.
+`output/channels/probe.mjs:129` does `wrong.slice(0, 16)`, so ANY TRUE COUNT >= 16
+DISPLAYS EXACTLY SIXTEEN CELLS — a truncation read as a count.
+
+CONFIRMED HERE through probe.mjs's own baseline-by-git-blob path, which serves
+the committed js/game.js rather than a hand-reverted tree:
+
+    e3a2a85   ROUTE-vs-LAVA  17 of 1150   [probe.mjs's bar <= 14]  REGRESSED
+    590f49c   ROUTE-vs-LAVA  14 of 1150   [probe.mjs's bar <= 14]  OK
+    _qa-recess (the GATE, working tree)   14 of 1150, ALL GREEN
+
+G-C1 IS RE-STATED AS 17 -> 14. The guard still did not trip; the count improved
+by three and landed exactly on the bar. AND THE CORRECTION CUTS THE ROUND'S WAY:
+at 17 the PRE-CHANGE board was already OVER probe.mjs's own bar. The crack term
+did not degrade this guard — it is what brought it back to the line.
+
+THE JOINED SET, DERIVED FROM COUNTS. 17 - 6 + 4 = 15, not 14, which is the
+arithmetic refusing the round's attribution. Measured (full lists in AMENDMENT C2):
+    in both              10 cells — 8 wall, plus (11,13)o and (16,1)o
+    LEFT, certain         6 WALL cells (18,47) (10,17) (13,20) (11,29) (3,47) (6,47)
+    JOINED    AT MOST FOUR, AT LEAST THREE open cells:
+              (3,13) (10,25) (16,17) (12,1) — the seventeenth BEFORE cell is
+              hidden by the truncation and may be one of them. Both readings
+              balance: 17-6-1+4 = 14 and 17-6-0+3 = 14.
+    (11,13) DID NOT JOIN — it is in the BEFORE list.
+    (12,1) is in AFTER at L 0.03577 and the round did not name it at all.
+
+The luminances ARE checkable, from _qa-recess rather than probe.mjs, and they
+show what happened: the round's quoted band "L 0.0189-0.0193" is exactly the four
+cells it named — a band drawn around a set taken off a truncated list. It
+includes (11,13), which was already there, and excludes (12,1) at nearly twice
+the distance from the threshold.
+
+WHAT SURVIVES: the failure mode does lean causeway-side (open cells go from 2 of
+the 16 displayed to 6 of 14, and every candidate join is an open cell). WHAT DOES
+NOT: "all four are causeway-side" as a claim about a NAMED four. It is not
+attributable from the record as it stands.
+
+probe.mjs:129 IS REPORTED AND DELIBERATELY NOT FIXED — it is gate-adjacent
+(_qa-recess carries the same classifier) and the party correcting a bar may not
+edit the instrument that reads it. Rule for every future round: read `wrong`,
+never the length of `worst`.
+
+A LOOSE END, LABELLED AS ONE: output/depthgrade/REORDER.txt V3 is the proximate
+source of the 16 ("before 16 of 1150, after 16 of 1150 ... the prereg's 'today
+17 of 1150' was stale"), and it attributes the number to _qa-recess. But
+_qa-recess slices its worst list at TWENTY and prints the true `wrong` count, so
+it cannot manufacture a 16 the way probe.mjs can. Either REORDER.txt's number
+came from probe.mjs and was mislabelled, or the board genuinely read 16 at that
+commit and 17 by e3a2a85. I DID NOT RESOLVE THIS: running _qa-recess against
+e3a2a85 needs a blob-serving arm it does not have. Unverified, and recorded so
+the next round does not assume either way.
+
+================================================================================
+6. MAJOR — B-C2 AND B-C4 ARE ONE NUMBER WITH TWO MARGINS
+================================================================================
+B-C4's dark share is ARITHMETICALLY 1 - B-C2. 0.4558 = 1 - 0.5442, exactly, on
+every row of every file. It is not a second statistic and it never was.
+
+AND ITS TEETH DO NOT EXIST. B-C4 says "A shader that lights every seam fails B-C2
+from above even if its warmth is perfect." Measured — CRACKBAR-SHIPFIX.txt row
+LITALL, `V.RECESS.crackLit(1)`, EVERY seam lit, fp 52082ebf...:
+
+    glow share 0.6163   band [0.535, 0.75]   COMFORTABLY INSIDE
+
+The ceiling is UNREACHABLE BY THE MECHANISM B-C4 NAMES. The upper must-fail
+control did not exit the band, so B-C4 CONTRIBUTED NO INDEPENDENT VERDICT to this
+round. (Why: even with the selection carrying no information at all, only 62% of
+seam length clears the detector's brightness threshold. The dark third is mostly
+not the selection's doing — it is the detector's.)
+
+RE-STATED AS ONE ROW:
+    GLOW SHARE   0.5442   floor 0.535 (B-C2)   ceiling 0.75 (B-C2 / B-C4)
+                          margin below +0.0092      margin above +0.2058
+
+================================================================================
+7. MAJOR — ONE DENOMINATOR, AND THE ERROR BUDGET'S BIGGER TERM
+================================================================================
+THE DENOMINATOR IS THE MEASURED VALUE. Chosen because it is the only one every
+row has: B-C1 is two-sided (so "the bar" is ambiguous), B-C4's bar is another
+bar's ceiling, and C-C4's rates are themselves rates of misclassified PIXELS,
+i.e. fractions of the measured population. Margin over value is the like-for-like.
+
+    bar     statistic          value    bound              margin   /VALUE
+    B-C1    crack warmth       1.9630   [1.7048, 2.0712]   0.1082    5.51%
+    B-C1b   long-seam warmth   2.6979   >= 2.895          -0.1971    7.31%  MISS
+    B-C2    glow share         0.5442   >= 0.535           0.0092    1.69%
+    B-C3    crack lum          2.0339   <= 2.450           0.4161   20.46%
+    B-C4    (= B-C2 upper)     0.5442   <= 0.750           0.2058   37.82%
+
+AGAINST C-C4's OWN RATES (false-crack 7.34% against our grid, 1.62% synthetic,
+false-shore 0.89%):
+    B-C3 and B-C4 clear 7.34% -> VERDICTS
+    B-C1 5.51% and B-C2 1.69% do not -> NOT VERDICTS, as the round said
+    B-C1b's MISS IS 7.31% AGAINST 7.34% — ON THE LINE, by 0.03 of a percentage
+    point, not the comfortable 6.8% the round printed over the bar. It is not a
+    verdict either, and it is a hair's breadth from being one.
+
+  ── 7a. THE FRAME-SELECTION TERM, WHICH THE BUDGET OMITTED ───────────────────
+    term                                          moves B-C1 by   /value  /tolerance
+    FRAME SELECTION (04461f84 vs f7a5697a)           0.2596       13.22%    1.42x
+    crack/shore rule, false-crack vs our grid            -         7.34%    0.80x
+    crack/shore rule, false-crack synthetic              -         1.62%    0.18x
+    crack/shore rule, false-shore                        -         0.89%    0.10x
+
+  THE OMITTED TERM IS THE LARGEST ONE. It is 1.80x the crack/shore rule and
+  1.42x the WHOLE of B-C1's tolerance (0.1832). An error budget that names the
+  classifier and not the raster is measuring the smaller half.
+  AFTER §4's fix that term is ZERO by construction on this instrument, and the
+  budget's largest surviving term is the 7.34% the round already carried.
+
+================================================================================
+8. MAJOR — S6, RESTATED
+================================================================================
+THE PROPERTY S6 NAMES HOLDS, and it is provable by inspection rather than by
+vote: `crackSeam(rootA, rootB, gw)` at js/game.js:3737 reads the SORTED root
+pair and nothing else — no draw order, no frame counter, no Math.random — so
+which third of the seams stays dark is a pure function of the seam's own
+identity, stable across bakes and loads.
+
+BUT "FOUR BAKES, ONE HASH" IS A CLAIM ABOUT FOUR DRAWS, AND IT IS FALSE OF
+THIRTY. 3 of 120 fresh pages returned a different whole-canvas fingerprint. Four
+draws at a 2.5% rate miss it 90% of the time; the experiment could not have
+found what it was quoted as excluding.
+
+S6's STATUS, AS IT SHOULD HAVE BEEN WRITTEN:
+    THE DARK-SEAM SELECTION IS DETERMINISTIC — by construction, and the four-bake
+    experiment is consistent with it.
+    THE WHOLE-CANVAS FINGERPRINT WAS NOT, FOR A REASON OUTSIDE THIS TERM — the
+    unpainted-page defect of §4, which moves the DOTS and leaves the baked stone
+    bit-identical. S6's own gate rationale (the settled-board byte-identity
+    checks) was therefore exposed by the instrument, not by the shader.
+    IT IS NOW BOTH: 240 fresh pages, 2 boards, 2 hashes, 0 alternates.
+
+================================================================================
+9. THE GUARDS THE VERIFIER COULD NOT RUN. ALL RUN, ALL QUOTED.
+================================================================================
+Every one of these was UNCONFIRMED going in. Full outputs in
+output/cracks/GUARD-*.txt.
+
+  _qa-recess            ALL GREEN, AND EVERY CONTROL WENT RED — its own closing
+                        line. 6 PASS arms, 8 RED controls. (The round said
+                        "7 of 7 controls RED"; the file's arms today are 6 and 8.
+                        The verdict line is the file's own.)
+                        ROUTE-vs-LAVA 14 of 1150.
+                        Needs git object e074a25 — PRESENT in this repo
+                        (`git cat-file -t e074a25` -> commit), which is why the
+                        verifier's mirror could not run it.
+
+  _qa-povverify         ALL GREEN, AND EVERY CONTROL WENT RED.
+                        convergence 1.6992 inside 1.7224 +/- 0.06 by 0.0368;
+                        NOT VACUOUS, tightest transparent margin 8px on 50 rows;
+                        control MUT (POV_KX back to 1.3125) reads 1.3059, 6.9x
+                        outside; control at the shipped zoom reports VACUOUS.
+
+  xrayworst.mjs (G-C6)  ZERO-FULLY-INVISIBLE: 0  -> PASS, on BOTH phones.
+                        MUST-FAIL CONTROL HOLDS on both: six named dots deleted
+                        from the A render, reached goes >0 -> 0 off one variable.
+                        The X-RAYED arm reads 0 fully invisible of 0 measured ->
+                        VACUOUS, which is HANDOFF 4.4's named finding (POV_WALL
+                        is zero, nothing occludes anything), not a new one.
+                        It needed `node serve.mjs 5188`; the server was started,
+                        used, and killed by PID.
+
+  G-C2 COLOUR LAW       output/dots/measure.mjs, BOTH FRAMES:
+  (both frames)           dots OFF  cyan 0 · pure #000000 0 · pure #FFFFFF 0 PASS
+                          dots ON   cyan 0 · pure #000000 0 · pure #FFFFFF 0 PASS
+                        The `#e8ecf1` brightest arm reads Ylin 0.8350 against a
+                        0.7769 ceiling -> FAIL, IDENTICAL on both frames. That is
+                        HANDOFF 4.4's pre-existing plate-text arm.
+                        The same run re-confirms G-C4: S_W 1.2057 dots-on /
+                        1.2086 dots-off against 1.2535 -> FAIL, exactly the trip
+                        the prereg said to expect and not to act on.
+
+  G-C3 POOL CENSUS      output/depthgrade/plateblind.mjs, all three inks:
+                          #0b0709   139640 warm px in 13 POOLs
+                          #2d1c28   139646 warm px in 13 POOLs   <- on disk
+                          #000000   139639 warm px in 13 POOLs
+                        13 POOLs AT EVERY PLATE INK. S3's self-referential trap
+                        did not spring.
+
+  G-C5 DEAD COIN        2.68:1, floor 3:1, margin -0.32, far-field p10 2.39:1.
+                        REPRODUCED EXACTLY, and the source is `_qa-xray.mjs`, not
+                        `_qa-followcam.mjs` — which measures a different thing on
+                        the same defect and reads 2.16:1 ink-on-ink, 2.33:1
+                        median / 1.08:1 worst over 216 coins on real pixels.
+                        Measured and reported only, per G-C5. Not touched.
+                        NOTE: `_qa-xray.mjs` exits with 6 FAILED. Five of those
+                        six are HANDOFF 4.4's named disease — the x-ray
+                        population is EMPTY, so every arm about a coin behind
+                        stone fails vacuously — and the sixth is this dead coin.
+                        Pre-existing, named, not this round's, not fixed here.
+
+================================================================================
+10. WHAT IS STILL NOT CLOSED, SAID RATHER THAN LEFT
+================================================================================
+  - HANDOFF 4.3's whole-board hero framing (§1c). Not producible; needs a
+    decision that is not this round's to take.
+  - B-C1b still MISSES, and on the consistent denominator it misses by 7.31%
+    against a 7.34% error rate — so it is neither a pass nor a verdict. The cause
+    is unchanged and named in CRACKS-JOB3.txt §4: our seam network is 2.5x too
+    dense because COB_S sets it and COB_S is locked.
+  - Whether A = 4.0 was ever rendered and discarded (§2a). The record cannot
+    answer it; only the agent that ran the round can.
+  - REORDER.txt V3's "16" (§5). Unresolved.
+  - `_qa-xray.mjs`'s five vacuous FAILs, and `probe.mjs:129`. Both reported, both
+    deliberately untouched.
+  - NOT COMMITTED. Working tree only.

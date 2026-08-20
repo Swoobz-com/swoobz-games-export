@@ -268,6 +268,9 @@ against itself rather than hiding inside its own reading, and it is right.
   every time: a constraint written for its INTENT, and a bar written for its
   MEASURABILITY, that were never checked against each other.
 
+  [SEE ALSO AMENDMENT C2 AT THE FOOT OF THIS FILE — G-C1's baseline of "16" is
+   MINE AND IT IS WRONG. The number is 17.]
+
   RESTATED. S4's intent was that the seam must not be made to READ by brightness
   — the measurement's governing finding is that our cracks are ALREADY brighter
   than the reference's (2.450 against 1.901) and that adding luminance would
@@ -289,3 +292,83 @@ against itself rather than hiding inside its own reading, and it is right.
   WHAT DOES NOT MOVE: B-C1, B-C1b, B-C2, B-C3 and B-C4 keep their numbers and
   their bands. No tolerance is widened. Had B-C3 risen, this erratum would not
   have been written and the term would have been the thing to change.
+
+================================================================================
+AMENDMENT C2 — ERRATUM, written 2026-08-20 by the ORCHESTRATOR after an
+independent verifier failed the round. G-C1's BASELINE IS MINE AND IT IS WRONG,
+and the way it is wrong is that I corrected a correct number to an incorrect one.
+================================================================================
+
+  SECTION 4, G-C1 SAYS: "ROUTE-vs-LAVA. Today 16 of 1150, measured this round —
+  NOT the 17 an older file records."
+
+  17 WAS RIGHT AND MY CORRECTION WAS BACKWARDS. output/channels/probe.mjs:129
+  does `wrong.slice(0, 16)`, so ANY TRUE COUNT >= 16 DISPLAYS EXACTLY SIXTEEN
+  CELLS. What I read as a count was the length of a truncated worst-list. Two
+  blob-verified mirrors give e3a2a85 -> 17 and 590f49c -> 14.
+
+  CONFIRMED IN THIS REPO by the FIX ROUND, through probe.mjs's own BASELINE-BY-
+  GIT-BLOB path (`node probe.mjs <tag> <port> <ref>`), which serves the committed
+  js/game.js rather than a hand-reverted working tree:
+
+    e3a2a85   ROUTE-vs-LAVA  17 of 1150   [probe.mjs's own bar: <= 14] REGRESSED
+    590f49c   ROUTE-vs-LAVA  14 of 1150   [probe.mjs's own bar: <= 14] OK
+
+  G-C1 IS THEREFORE RE-STATED AS 17 -> 14, and the guard still did not trip: the
+  count IMPROVED by three and landed exactly on probe.mjs's own bar. Note what
+  the correction also exposes and what section 4 did not say: at 17 the PRE-CHANGE
+  board was already OVER that bar. The crack term did not degrade this guard, it
+  is what brought it back to the line.
+
+  THE JOINED SET MUST BE DERIVED FROM COUNTS, NOT FROM THE WORST LIST. The
+  round's own attribution — "SIX wall cells left the set; FOUR OPEN cells joined
+  it: (10,25) (3,13) (11,13) (16,17)" — is arithmetic on the truncated list:
+  16 - 6 + 4 = 14 balances, 17 - 6 + 4 = 15 does not. Measured:
+
+    BEFORE, 17 true, SIXTEEN DISPLAYED (one cell is unobservable by construction)
+      (11,3)W (13,29)W (3,20)W (13,3)W (20,29)W (9,39)W (18,47)W (10,17)W
+      (5,7)W (13,20)W (3,7)W (11,29)W (3,47)W (6,47)W (11,13)o (16,1)o
+    AFTER, 14 true, ALL FOURTEEN DISPLAYED
+      (11,3)W (13,29)W (3,20)W (13,3)W (5,7)W (20,29)W (9,39)W (3,7)W
+      (3,13)o (10,25)o (16,17)o (11,13)o (16,1)o (12,1)o
+
+    in both          10 cells — 8 wall, and (11,13)o and (16,1)o
+    LEFT, certain     6 WALL cells: (18,47) (10,17) (13,20) (11,29) (3,47) (6,47)
+    JOINED            AT MOST FOUR and AT LEAST THREE open cells:
+                      (3,13)o (10,25)o (16,17)o (12,1)o — because the seventeenth
+                      BEFORE cell is hidden by the truncation and MAY be one of
+                      these four. Both readings balance: 17-6-1+4 = 14 with the
+                      hidden cell leaving, 17-6-0+3 = 14 with it staying.
+
+  SO: (11,13) DID NOT JOIN — it is in the BEFORE set. (12,1) DID join or was
+  always there, and the round did not name it at all.
+
+  THE LUMINANCES ARE VERIFIABLE, THOUGH NOT FROM probe.mjs — _qa-recess.mjs, the
+  GATE, prints the whole set with values and its list is identical to probe.mjs's
+  AFTER list, cell for cell:
+      (11,3) 0.01274 W · (13,29) 0.01501 W · (3,20) 0.01559 W · (13,3) 0.01573 W
+      (5,7) 0.01593 W · (20,29) 0.01604 W · (9,39) 0.01802 W · (3,7) 0.01814 W
+      (10,25) 0.01890 o · (3,13) 0.01899 o · (11,13) 0.01907 o · (16,17) 0.01934 o
+      (16,1) 0.02131 o · (12,1) 0.03577 o
+  The round's quoted band "L 0.0189-0.0193" is exactly the four cells it named —
+  which is the tell. It is a band drawn around a set chosen from a truncated
+  list: it includes (11,13), which was already there, and it excludes (12,1) at
+  L 0.03577, an open cell in the AFTER set nearly twice as far from the
+  threshold as anything in the quoted band.
+
+  WHAT SURVIVES OF THE ROUND'S READING: the failure mode does lean to the
+  causeway side. Open cells go from 2 of the 16 displayed BEFORE to 6 of 14
+  AFTER, and every candidate join is an open cell. WHAT DOES NOT SURVIVE: the
+  claim that a NAMED four are all causeway-side. It is not attributable from the
+  record as it stands, because one member of the BEFORE set cannot be seen.
+
+  probe.mjs:129 IS RECORDED AS AN INSTRUMENT DEFECT AND IS DELIBERATELY NOT
+  FIXED. It is gate-adjacent — _qa-recess.mjs carries the same classifier — and
+  the party correcting a bar may not edit the instrument that reads it. The
+  defect is: a display truncation at exactly the value a reader is most likely to
+  mistake for a count. Any future round quoting a ROUTE-vs-LAVA figure must read
+  `wrong` and never the length of `worst`.
+
+  WHAT DOES NOT MOVE: no bar in section 1, no control in section 2, no clause in
+  section 3. G-C1's REMEDY is unchanged and still not applied, because the guard
+  still has not tripped.

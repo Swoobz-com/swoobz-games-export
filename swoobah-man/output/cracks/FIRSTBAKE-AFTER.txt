@@ -1,0 +1,34 @@
+FIRSTBAKE AFTER — repo HEAD 590f49cc47cc482d7e6f8b271073b1037d2f9f81
+          js/game.js blob            350fad000b0109c8c31bf04035afa71588176e98
+          output/pitch/grab.mjs blob 4d704eb4d094b524c105aeef69dbf750279ae971   <- THE INSTRUMENT UNDER TEST
+          the perturbation: the page's FIRST requestAnimationFrame deferred 3000 ms
+          (() => { const raf = window.requestAnimationFrame.bind(window); let first = true; window.requestAnimationFrame = (cb) => { if (first) { first = false; return setTimeout(() => raf(cb), 3000); } return raf(cb); }; })()
+
+  NORMAL  · term ON  (shipped board)
+    run 0  04461f849bf5df2f  bakes 2
+    run 1  04461f849bf5df2f  bakes 2
+    run 2  04461f849bf5df2f  bakes 2
+    run 3  04461f849bf5df2f  bakes 2
+    distinct over 4: 1   04461f849bf5df2f x4
+
+  DELAYED · term ON  (shipped board)
+    run 0  04461f849bf5df2f  bakes 2
+    run 1  04461f849bf5df2f  bakes 2
+    run 2  04461f849bf5df2f  bakes 2
+    run 3  04461f849bf5df2f  bakes 2
+    distinct over 4: 1   04461f849bf5df2f x4
+
+  NORMAL  · term OFF (crackA 0)
+    run 0  f624d30671b0c08e  bakes 2
+    run 1  f624d30671b0c08e  bakes 2
+    run 2  f624d30671b0c08e  bakes 2
+    run 3  f624d30671b0c08e  bakes 2
+    distinct over 4: 1   f624d30671b0c08e x4
+
+  DELAYED · term OFF (crackA 0)
+    run 0  f624d30671b0c08e  bakes 2
+    run 1  f624d30671b0c08e  bakes 2
+    run 2  f624d30671b0c08e  bakes 2
+    run 3  f624d30671b0c08e  bakes 2
+    distinct over 4: 1   f624d30671b0c08e x4
+

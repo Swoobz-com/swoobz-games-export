@@ -4,6 +4,18 @@ touched; the measurement it was written from, output/cracks/CRACKS.txt, is
 byte-identical to e3a2a85 and was restored after the re-run (its new-build twin
 is AFTER-CRACKS.txt).
 
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ ⚠ THIS FILE HAS BEEN CORRECTED. An independent verifier returned FAIL on  │
+  │ it — 2 blockers, 5 majors — and none of them was the shader: all five     │
+  │ bars reproduce to 4 dp. The corrections are marked [FIX ROUND] inline     │
+  │ below and the whole answer is CRACKS-JOB3-FIX.txt. Nothing in the shader  │
+  │ moved; CRACK_A is still 1.4523 and CRACK_LIT still 0.667.                 │
+  │ WHAT WAS WRONG: a deliverable picture photographed a dead code path; a    │
+  │ pre-registration deviation was never disclosed; the primary bar's frame   │
+  │ was selected rather than fixed; and G-C1's baseline was a truncated list  │
+  │ read as a count.                                                          │
+  └──────────────────────────────────────────────────────────────────────────┘
+
 repo HEAD            e3a2a85   (NOT COMMITTED — working tree only)
 js/game.js  before   4c322c8488dab4dbfa8a1bfc681b2e217a1cd05a
 js/game.js  after    350fad000b0109c8c31bf04035afa71588176e98
@@ -39,6 +51,15 @@ confirms the trap did not spring — see G-C3.
 ================================================================================
 2. THE SOLVE
 ================================================================================
+[FIX ROUND — AN UNDISCLOSED PRE-REGISTRATION DEVIATION. CRACKS-PREDECLARED.txt
+ §2 declares C-C2's absurd amplitude as CRACK_A = 4.0, IN WRITING, BEFORE ANY
+ PROBE. The executed probe was 12.0 (CRACKBAR-C12.txt). The table below prints
+ 12.0000 without a word about it, and A = 4.0 appears in no artefact of this
+ round. It is load-bearing: CRACKS-SOLVE.txt §3's one permitted further solve is
+ drawn through "the two MEASURED points that BRACKET the target — A = 0.70 and
+ A = 12", so the shipped 1.4523 is a direct function of the undeclared endpoint.
+ Disclosed, and A = 4.0 now measured, in CRACKS-JOB3-FIX.txt §2.]
+
 Full record: CRACKS-PREDECLARED.txt (before any probe) and CRACKS-SOLVE.txt.
 
   CRACK_A     warmR      note
@@ -60,12 +81,34 @@ arithmetic was never wrong (it predicted 13.12 at A = 12 against a measured
 ================================================================================
 3. THE BARS, on the canonical board 04461f849..., by BOTH instruments
 ================================================================================
+[FIX ROUND — B-C1's ROW IS FRAME-CONDITIONAL AS THIS ROUND MEASURED IT. On the
+ instrument as it stood, the shipped board rendered TWO frames: 04461f849...
+ reads 1.9630 (PASS) and f7a5697a... reads 2.2226 (FAIL, outside the band), the
+ second at 3 of 120 fresh pages. CRACKBAR-SHIP.txt — a file named SHIP — records
+ the FAILING one. The instrument is now fixed and the alternate is unreachable;
+ the row below stands on the fixed instrument, re-measured in CRACKBAR-SHIPFIX.txt.
+ See CRACKS-JOB3-FIX.txt §3 and §4.]
+
                           crackbar.mjs   cracks.mjs (untouched)   bar
   B-C1  warmth               1.9630            1.963              [1.7048, 2.0712]  PASS
   B-C1b warmth, long seams   2.6979            2.698              >= 2.895          MISS
   B-C2  glow share           0.5442            0.5442             [0.535, 0.75]     PASS
   B-C3  crack lum            2.0339            2.034              <= 2.450          PASS
   B-C4  dark share of seam   45.58%            45.58%             ~ a third         PASS
+
+[FIX ROUND — B-C4 IS NOT A SECOND STATISTIC. Its dark share is arithmetically
+ 1 - B-C2: 0.4558 = 1 - 0.5442, exactly. And its stated failure mode cannot
+ occur — `crackLit(1)`, EVERY seam lit, reads glow share 0.6163, comfortably
+ inside [0.535, 0.75], so the ceiling is unreachable by the mechanism the clause
+ names. Report B-C2 and B-C4 as ONE number with TWO margins. See
+ CRACKS-JOB3-FIX.txt §6.]
+
+[FIX ROUND — THE DENOMINATORS BELOW ARE MIXED. B-C1's 5.5% is its margin over
+ its own VALUE; B-C1b's 6.8%, B-C3's 17.0% and B-C4's 27.4% are over their BARS.
+ On one consistent denominator B-C1b's margin is 7.31% against the rule's 7.34%
+ — ON THE LINE, not the comfortable 6.8% printed. And the budget names the
+ classifier while omitting the raster, which is the bigger term. Re-printed with
+ one denominator and the frame term added in CRACKS-JOB3-FIX.txt §7.]
 
 C-C4 APPLIED HONESTLY, IN BOTH DIRECTIONS. The crack/shore rule's own measured
 error rates are false-crack 1.62% synthetic / 7.34% against our grid, false-shore
@@ -102,6 +145,18 @@ the stone reads warmer and faintly reticulated, but the molten-seam read only
 appears at the 4x crop. A sparser, thicker network would survive the downsample;
 this one averages into a tint.
 
+[FIX ROUND — THE HERO PAIR PHOTOGRAPHED A DEAD CODE PATH, AND THE READING TAKEN
+ OFF IT IS WITHDRAWN. pics.mjs picked the hero zoom from [1.00, 0.85, 0.70, 0.60,
+ 0.50, 0.42]; js/game.js:4755 returns false when CAM_Z < 1 and :886 sets
+ CAM_ON = CAM_Z !== 1, so EVERY rung of that ladder rejects the baked board and
+ the renderer walks its own untouched flat path. THE READING THAT OUR BOARD IS
+ "LAVA-DOMINANT" AGAINST A STONE-DOMINANT REFERENCE — carried in 590f49c's commit
+ message, which cannot be edited without rewriting history — IS FALSE AND IS
+ WITHDRAWN. Measured on the board the renderer actually draws, the two are nearly
+ equal. THE ASPECT/LAYOUT DIFFERENCE IS REAL AND STAYS. And HANDOFF 4.3's
+ whole-board hero framing is NOT PRODUCIBLE on this renderer. See
+ CRACKS-JOB3-FIX.txt §1.]
+
 C-FLAT RESTATED so the after-frame is attributable: on the board the measurement
 round measured, switching every per-stone and near-lava term off dropped the
 bright-ridge density only to 0.726x — TWO THIRDS OF WHAT LOOKED LIKE GLOW WAS
@@ -113,6 +168,12 @@ list. So the 0.726 -> 0.591 move is exactly the new term and nothing else.
 ================================================================================
 5. THE GUARDS
 ================================================================================
+  [FIX ROUND — THE BEFORE COUNT IS 17, NOT 16, AND THE ATTRIBUTION BELOW DOES
+   NOT FOLLOW. `output/channels/probe.mjs:129` prints `wrong.slice(0, 16)`, so
+   any true count >= 16 DISPLAYS EXACTLY SIXTEEN CELLS — a truncation read as a
+   count. 17 - 6 + 4 = 15, not 14, which is the arithmetic saying so. The named
+   four are not all joins: (11,13) is already in the BEFORE set. See
+   CRACKS-JOB3-FIX.txt §5 and PREREG-CRACKS.txt AMENDMENT C2.]
   G-C1  ROUTE-vs-LAVA   16 of 1150 BEFORE  ->  14 of 1150 AFTER.  Did not trip.
         SIX wall cells left the set (their seams brightened away from the
         threshold); FOUR OPEN cells joined it, all at L 0.0189-0.0193, and all
@@ -147,6 +208,13 @@ list. So the 0.726 -> 0.591 move is exactly the new term and nothing else.
 ================================================================================
 6. S6 AND S7
 ================================================================================
+[FIX ROUND — S6's STATUS IS RESTATED. The PROPERTY S6 names holds: `crackSeam`
+ reads only the sorted root pair, so the dark-seam selection is deterministic
+ and that is provable by inspection. But "four bakes, one hash" is a claim about
+ FOUR draws, and it is false of thirty: 3 of 120 fresh pages returned a different
+ whole-canvas fingerprint. The selection is deterministic; THE WHOLE-CANVAS
+ FINGERPRINT WAS NOT, for a reason outside this term. See CRACKS-JOB3-FIX.txt §8.]
+
 S6 DETERMINISM — PASS. Four bakes across three loads and two page objects, one
 hash 04461f849...: page A bake 1, page B bake 2 of one document, page C bake 3
 of one document (forced by `crackA(V.RECESS.crackA())`, a no-op IN VALUE that
@@ -167,6 +235,13 @@ off the maze module), not a classifier.
 ================================================================================
 7. AN INSTRUMENT FINDING THAT IS NOT THIS ROUND'S, AND IT CAN FLIP A VERDICT
 ================================================================================
+[FIX ROUND — THIS WHOLE SECTION IS SUPERSEDED. The counts below have no
+ artefact: CRACKS-RACE.txt, the only race file this round wrote, records
+ "distinct boards over 24 fresh pages: 1", and no file anywhere records "33
+ against 3". The mechanism guess was right and it is now ESTABLISHED, ISOLATED
+ and FIXED — see CRACKS-JOB3-FIX.txt §4 and the new clause in
+ output/pitch/grab.mjs. Do not quote the numbers below.]
+
 Two of 24 fresh pages returned a DIFFERENT raw-RGBA SHA-256 on the board with
 this term SWITCHED OFF — i.e. on bytes identical to e3a2a85. The difference is
 307079 px = 13.65% of the canvas at maxdelta 64 and RACE-DIFF-8x.png shows what

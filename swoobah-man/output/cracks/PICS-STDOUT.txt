@@ -1,0 +1,30 @@
+PICS — repo HEAD 590f49cc47cc482d7e6f8b271073b1037d2f9f81
+       js/game.js blob            350fad000b0109c8c31bf04035afa71588176e98
+       output/pitch/grab.mjs blob 4d704eb4d094b524c105aeef69dbf750279ae971
+
+  AFTER   raw-RGBA SHA-256  04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  BEFORE  raw-RGBA SHA-256  f624d30671b0c08e60933bd3b530f9904a422ded50a2a399e8166855423ca64c   (V.RECESS.crackA(0))
+  the stoniest 191x143 window on the board: (633, 1389)
+  the most-dotted (causeway) window: (537, 597)
+  PIC-VS-REFERENCE.png — BEFORE | AFTER | REFERENCE, scale-matched at 1.593x
+
+  THE GUARD, MEASURED — crackA(12) against the shipped amplitude, one variable:
+    CAM_Z 1.00   crackA(12) moves       0 px  (0.0000% of the canvas)   <- DEAD PATH: the board is not drawn
+               shipped 6302f1fe0e73a105   crackA(12) 6302f1fe0e73a105
+    CAM_Z 1.01   crackA(12) moves  414064 px  (18.4065% of the canvas)   the board is drawn
+               shipped 17a8a274fa604727   crackA(12) b01c922602678f02
+  zoom 1.01  rows FULLY in frame 49/50   touching the frame 50/50   board box x 10..1133 y 58..2003  canvas 1131x1989
+  zoom 1.05  rows FULLY in frame 44/50   touching the frame 49/50   board box x 18..1169 y 60..2020  canvas 1131x1989
+  zoom 1.10  rows FULLY in frame 36/50   touching the frame 48/50   board box x 28..1216 y 63..2052  canvas 1131x1989
+  zoom 1.20  rows FULLY in frame 24/50   touching the frame 45/50   board box x 21..1266 y 69..2034  canvas 1131x1989
+  zoom 1.62  rows FULLY in frame  0/50   touching the frame 37/50   board box x -98..1439 y -7..2022  canvas 1131x1989
+  PIC-HERO-PAIR.png — ours at CAM_Z 1.01 (1121x1931 device px, shown 312x538), 49 of 50 rows fully in frame
+                      beside the reference's board quad (1058x538)
+  ours, hero framing, raw-RGBA SHA-256  17a8a274fa604727f3718803eb2280603e0c2c6ec5dc8182f2ccf3d5b08d7a12
+
+  WARM SHARE — masks().warm, each subject inside its own board rectangle
+    REFERENCE board quad          22.90%   (130366 of 569204 px)
+    OURS, term ON  (whole canvas) 25.11%   (564964 of 2249559 px)
+    OURS, term OFF (whole canvas) 25.00%   (562407 of 2249559 px)
+    the engine's own V.RECESS.lava()  24.38%  — the GEOMETRIC lava area
+    ==> nearly equal. THE "LAVA-DOMINANT" READING IS WITHDRAWN.

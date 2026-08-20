@@ -1,7 +1,7 @@
 THE PLATE — colour-law arithmetic re-proven, and the named blind spot re-measured
 ======================================================================================
-repo HEAD          85ca21a3d25c6d0541d2b1e5f53c6b6f1aa042b3
-js/game.js blob    59bb042c14606df445e8dc3292bfae54d1517d8a   (PLATE_INK on disk: #0b0709)
+repo HEAD          590f49cc47cc482d7e6f8b271073b1037d2f9f81
+js/game.js blob    350fad000b0109c8c31bf04035afa71588176e98   (PLATE_INK on disk: #2d1c28)
 measure.mjs blob   a038196bbccadadd96c5e8fd069a3dbbe0970242   NOT RUN HERE and NOT EDITED — its arm is imported
 geometry           measure.mjs's own: ROI 700x700, a mid-board cell at 50 device px
 alpha              globalAlpha 0.9 -> 8-bit 230;  composite(a) = round(ink*230/255 + a*25/255)
@@ -14,7 +14,7 @@ alpha              globalAlpha 0.9 -> 8-bit 230;  composite(a) = round(ink*230/2
    under the plate is composited, including under the text and the rim.
    brightest BOARD px under the box, read off the PLAY frame (no banner): (255, 212, 61)  Ylin 0.6868
 
-── PLATE_INK #0b0709   <- the value on disk
+── PLATE_INK #0b0709
    ink bytes                 (11, 7, 9)
    MINIMUM-SAFE ARITHMETIC   composite over a board value of 0 = (10, 6, 8)
                              margin over byte 0, per channel     10 / 6 / 8   (2 per channel is what the check needs)
@@ -30,7 +30,7 @@ alpha              globalAlpha 0.9 -> 8-bit 230;  composite(a) = round(ink*230/2
    isLavaPx(ink)             false   ·  isLavaPx(composite over 0) false
                              composite hsv h 330.0deg s 0.400 v 0.039  ·  Ylin 0.0021
                              classifier wants Y > 0.09 AND hue 0..60 AND sat > 0.35
-   isLavaPx over the frame   whole ROI 139067 warm px in 13 POOLs (132408 px)
+   isLavaPx over the frame   whole ROI 139640 warm px in 13 POOLs (132512 px)
                              inside the plate BOX 663  ·  on INK-CONTROLLED px 651  ·  those promoted to a POOL 651
    INJECTION — 40x40 px of art-side defect, same arm, both placements
      what                 where     what the frame gets   cyan / black / white   arm
@@ -46,7 +46,7 @@ alpha              globalAlpha 0.9 -> 8-bit 230;  composite(a) = round(ink*230/2
                           the composite's own hsv: h 187.8deg  s 0.697  v 0.129   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
    brightest pixel arm       #e8ecf1 at Ylin 0.8350  [ceiling 0.7769]  -> FAIL
 
-── PLATE_INK #2d1c28
+── PLATE_INK #2d1c28   <- the value on disk
    ink bytes                 (45, 28, 40)
    MINIMUM-SAFE ARITHMETIC   composite over a board value of 0 = (41, 25, 36)
                              margin over byte 0, per channel     41 / 25 / 36   (2 per channel is what the check needs)
@@ -62,7 +62,7 @@ alpha              globalAlpha 0.9 -> 8-bit 230;  composite(a) = round(ink*230/2
    isLavaPx(ink)             false   ·  isLavaPx(composite over 0) false
                              composite hsv h 318.8deg s 0.390 v 0.161  ·  Ylin 0.0129
                              classifier wants Y > 0.09 AND hue 0..60 AND sat > 0.35
-   isLavaPx over the frame   whole ROI 139073 warm px in 13 POOLs (132414 px)
+   isLavaPx over the frame   whole ROI 139646 warm px in 13 POOLs (132518 px)
                              inside the plate BOX 669  ·  on INK-CONTROLLED px 657  ·  those promoted to a POOL 657
    INJECTION — 40x40 px of art-side defect, same arm, both placements
      what                 where     what the frame gets   cyan / black / white   arm
@@ -94,19 +94,19 @@ alpha              globalAlpha 0.9 -> 8-bit 230;  composite(a) = round(ink*230/2
    isLavaPx(ink)             false   ·  isLavaPx(composite over 0) false
                              composite hsv h 0.0deg s 0.000 v 0.000  ·  Ylin 0.0000
                              classifier wants Y > 0.09 AND hue 0..60 AND sat > 0.35
-   isLavaPx over the frame   whole ROI 139065 warm px in 13 POOLs (132406 px)
-                             inside the plate BOX 661  ·  on INK-CONTROLLED px 649  ·  those promoted to a POOL 649
+   isLavaPx over the frame   whole ROI 139639 warm px in 13 POOLs (132511 px)
+                             inside the plate BOX 662  ·  on INK-CONTROLLED px 650  ·  those promoted to a POOL 650
    INJECTION — 40x40 px of art-side defect, same arm, both placements
      what                 where     what the frame gets   cyan / black / white   arm
-     baseline, no injection                                  0 /  1524 /     0   RED
-     pure #000000         OUTSIDE   (0,0,0      )  1600px     0 /  3124 /     0   RED    <- seen, the control fires
-     pure #000000         UNDER     (0,0,0      )  1600px     0 /  3124 /     0   RED    <- SEEN
+     baseline, no injection                                  0 /  1115 /     0   RED
+     pure #000000         OUTSIDE   (0,0,0      )  1600px     0 /  2715 /     0   RED    <- seen, the control fires
+     pure #000000         UNDER     (0,0,0      )  1600px     0 /  2715 /     0   RED    <- SEEN
                           the composite's own hsv: h 0.0deg  s 0.000  v 0.000   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
-     pure #FFFFFF         OUTSIDE   (255,255,255)  1600px     0 /  1524 /  1600   RED    <- seen, the control fires
-     pure #FFFFFF         UNDER     (25,25,25   )  1600px     0 /  1524 /     0   RED    <- SEEN
+     pure #FFFFFF         OUTSIDE   (255,255,255)  1600px     0 /  1115 /  1600   RED    <- seen, the control fires
+     pure #FFFFFF         UNDER     (25,25,25   )  1600px     0 /  1115 /     0   RED    <- SEEN
                           the composite's own hsv: h 0.0deg  s 0.000  v 0.098   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
-     cyan #00F0FF         OUTSIDE   (0,240,255  )  1600px  1600 /  1524 /     0   RED    <- seen, the control fires
-     cyan #00F0FF         UNDER     (0,24,25    )  1600px     0 /  1524 /     0   RED    <- SEEN
+     cyan #00F0FF         OUTSIDE   (0,240,255  )  1600px  1600 /  1115 /     0   RED    <- seen, the control fires
+     cyan #00F0FF         UNDER     (0,24,25    )  1600px     0 /  1115 /     0   RED    <- SEEN
                           the composite's own hsv: h 182.4deg  s 1.000  v 0.098   [cyan arm wants h 160..200 AND s>0.25 AND v>0.20]
    brightest pixel arm       #e8ecf1 at Ylin 0.8350  [ceiling 0.7769]  -> FAIL
 

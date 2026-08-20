@@ -1,0 +1,27 @@
+CRACKBAR — repo HEAD 590f49cc47cc482d7e6f8b271073b1037d2f9f81
+          js/game.js blob 350fad000b0109c8c31bf04035afa71588176e98
+          IO output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0
+          mode C4 A4=V.RECESS.crackA(4.0);
+
+ROW A4
+  before                 V.RECESS.crackA(4.0);
+  raw-RGBA SHA-256       4ca5d84c0abd832434a654ea40cc70ecdedf90632d16c25b1b56327cadb314cf
+  B-C1  warmth           5.0814      band [1.7048, 2.0712]
+  B-C1b warmth, long     6.7284      floor 2.895   (n 68671)
+  B-C2  glow share       0.6854      band [0.535, 0.75]
+  B-C3  crack lum        3.4147      ceiling 2.450
+        crack lum / ROI  2.4087
+        bright 103841 px  dark  47655 px  stone 1676296 px  shore 1186
+        dens   bright 0.06195  dark 0.02843   w/band 0.0293
+  S7    glow share  CAUSEWAY 0.6701 (n 75763)   WALL-MASS 0.7008 (n 75733)
+        stone: median Y 0.01685  median warmth 1.990   [5751 ms]
+  u-bin  n      lum     warm
+   0.00    4361    2.962  5.037
+   0.13   11034    3.020  4.975
+   0.25   16424    3.306  5.081
+   0.38   24851    3.422  5.795
+   0.50   18581    3.415  5.366
+   0.63   13117    3.446  5.114
+   0.75    9779    3.377  4.482
+   0.88    5694    3.818  4.817
+

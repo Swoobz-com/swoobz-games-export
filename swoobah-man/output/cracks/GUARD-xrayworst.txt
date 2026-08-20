@@ -1,0 +1,55 @@
+
+  THE DOT vs THE MATERIAL BEHIND IT — at 377 CSS px, shipped camera
+
+  0 of 509 dots have stone in front of them   <- THE X-RAY POPULATION IS EMPTY (POV_WALL_TILES 0)
+
+  Pixel 7        412x915 DPR 2.625   canvas 990x1741 device px   41 camera positions
+    measured 509/509 dots   never on canvas 0   dot 6.55 CSS px wide
+    X-RAYED ARM  0 fully invisible of 0 measured  -> VACUOUS — no dot on this board has stone in front of it
+    ZERO-FULLY-INVISIBLE (0 device px of the dot reached the screen): 0  -> PASS
+    MUST-FAIL CONTROL  6 named dots DELETED from the A render at (4,2)
+      drawn   (8,1) 105px  (9,1) 102px  (10,1) 100px  (11,1) 104px  (13,1) 101px  (14,1) 104px
+      deleted (8,1) 0px  (9,1) 0px  (10,1) 0px  (11,1) 0px  (13,1) 0px  (14,1) 0px
+      -> CONTROL HOLDS — reached goes >0 -> 0 off one variable, so ZERO-FULLY-INVISIBLE can fire
+    median separation 5.17:1
+
+    WORST BY SEPARATION            tile     sep      dE00   ink            surround
+      seen from ( 8,39)            ( 8,26)   1.562:1    8.92  #43231d  #2e181f  L 0.015  278px reached
+      seen from (17,33)            (21,26)   1.638:1    8.63  #41221e  #2a161d  L 0.013  274px reached
+      seen from ( 3,33)            ( 8,34)   1.641:1    7.33  #402120  #2b171e  L 0.016  357px reached
+      seen from ( 8,15)            (16,15)   1.711:1    5.27  #3e201f  #30181e  L 0.015  190px reached
+      seen from (11, 8)            ( 9, 1)   1.713:1   10.64  #4e2723  #2b161c  L 0.014  101px reached
+
+    ON THE BRIGHTEST SIDE FACE     tile     sep      dE00   ink            surround
+      seen from (16,14)            (15, 8)   4.354:1   20.50  #804636  #371d23  L 0.021  141px reached
+      seen from ( 8,15)            ( 3, 8)   5.745:1   20.19  #78412e  #351c23  L 0.020  141px reached
+      seen from ( 8, 9)            ( 3,14)   4.551:1   23.46  #824733  #301a21  L 0.020  184px reached
+      seen from (10,25)            ( 3,13)   2.601:1   11.65  #552e29  #301a22  L 0.019  177px reached
+      seen from (16,14)            (11, 1)   6.430:1   18.26  #763d2a  #391f24  L 0.019  102px reached
+
+  iPhone 14 Pro  393x852 DPR 3   canvas 1131x1989 device px   41 camera positions
+    measured 509/509 dots   never on canvas 0   dot 6.55 CSS px wide
+    X-RAYED ARM  0 fully invisible of 0 measured  -> VACUOUS — no dot on this board has stone in front of it
+    ZERO-FULLY-INVISIBLE (0 device px of the dot reached the screen): 0  -> PASS
+    MUST-FAIL CONTROL  6 named dots DELETED from the A render at (4,2)
+      drawn   (8,1) 130px  (9,1) 130px  (10,1) 128px  (11,1) 130px  (13,1) 128px  (14,1) 130px
+      deleted (8,1) 0px  (9,1) 0px  (10,1) 0px  (11,1) 0px  (13,1) 0px  (14,1) 0px
+      -> CONTROL HOLDS — reached goes >0 -> 0 off one variable, so ZERO-FULLY-INVISIBLE can fire
+    median separation 5.21:1
+
+    WORST BY SEPARATION            tile     sep      dE00   ink            surround
+      seen from (16,26)            ( 8,26)   1.563:1    8.92  #43231d  #2e181f  L 0.015  362px reached
+      seen from (16, 8)            ( 8,34)   1.664:1    7.60  #412120  #2b171e  L 0.016  462px reached
+      seen from (16,14)            (21,26)   1.669:1    8.41  #40221e  #2a161d  L 0.013  361px reached
+      seen from (21,27)            (16,15)   1.687:1    5.27  #3e201f  #30181e  L 0.015  247px reached
+      seen from (21,21)            ( 9, 1)   1.718:1   10.89  #4f2723  #2b161c  L 0.014  133px reached
+
+    ON THE BRIGHTEST SIDE FACE     tile     sep      dE00   ink            surround
+      seen from (21,21)            (15, 8)   4.299:1   20.32  #7f4636  #371d23  L 0.021  182px reached
+      seen from ( 8,15)            ( 3, 8)   5.674:1   20.42  #78412e  #341c23  L 0.020  185px reached
+      seen from (12,21)            ( 3,14)   4.651:1   23.63  #824732  #301a21  L 0.020  242px reached
+      seen from (10,25)            ( 3,13)   2.420:1   11.65  #552e29  #301a22  L 0.020  229px reached
+      seen from (20, 8)            (11, 1)   6.024:1   18.83  #783e2a  #391f24  L 0.019  130px reached
+
+  numbers in output/extrude/xrayworst.json
+

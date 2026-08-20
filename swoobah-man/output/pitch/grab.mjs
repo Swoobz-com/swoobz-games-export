@@ -226,9 +226,59 @@ export async function grabOurs(page, port, before = null) {
   await page.setViewport({ width: 393, height: 852, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   page.on('pageerror', (e) => console.log('PAGEERROR:', e.message));
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' });
+  /* ── THE READY CONDITION, AND THE THIRD SOURCE OF NON-DETERMINISM ──────────
+   *
+   * `V.TEX.bakes() >= 1` IS THE WHOLE OF THIS ROUND'S CHANGE TO THIS FILE, and
+   * it closes a defect the other three clauses could not see: they wait for
+   * ASSETS (the coin sheet decoded, the cast module present, the camera object
+   * built) and NONE of them waits for the page to have PAINTED.
+   *
+   * WHY THAT MATTERS. Half this renderer's sprites are built LAZILY, once per
+   * document, on the first frame that needs them — `dotBead()` at
+   * js/game.js:5981 is the largest, guarded by a `beadTried` latch. On a page
+   * whose own rAF loop has already run a frame they are already rasterised and
+   * the measured shot merely blits them. On a page that has NOT yet painted,
+   * every one of them is rasterised INSIDE the measured frame, and Chrome does
+   * not always raster a radial gradient to the same bytes on a cold canvas as
+   * on a warm one. The result is a SECOND board, differing by a ring at every
+   * one of the 509 dots plus a left-edge wedge, with the baked stone
+   * bit-identical — and it moves the crack-warmth statistic by 0.2596, which is
+   * 1.42x the whole of that bar's tolerance.
+   *
+   * `bakes()` IS THE PAINT SIGNAL AND NOT A PROXY FOR ONE. `drawBoardTex()` is
+   * called by `render()` before the sprite passes, and `texBakeBoard()` bumps
+   * this counter the first time it builds the raster, so `bakes() >= 1` is true
+   * exactly when the page's own loop has completed a frame that reached the
+   * board. grabOurs then sets CAM_Z 1.62, which changes the bake's `k` and
+   * forces a second bake for the measured shot — which is why a healthy row
+   * reads `bakes 2` and the defective one reads `bakes 1`.
+   *
+   * MEASURED, NOT ASSERTED (output/cracks/):
+   *   RACEX-BEFORE-ON.txt   120 fresh pages, shipped board, this file WITHOUT
+   *                         the clause: 117 x 04461f84 + 3 x f7a5697a, and the
+   *                         bakes histogram is 1->3, 2->117 — every one of the
+   *                         three odd frames is a page that had never painted.
+   *   FIRSTBAKE-BEFORE.txt  the same condition FORCED rather than waited for
+   *                         (the page's first rAF deferred 3000 ms): 4 of 4
+   *                         f7a5697a on the shipped board and 4 of 4 ed4ff7e2
+   *                         with the crack term off. Deterministic.
+   *   FIRSTBAKE-AFTER.txt   the identical perturbation WITH this clause: the
+   *                         wait absorbs the delay and the canonical board comes
+   *                         back every time.
+   *
+   * IT DOES NOT CHANGE WHAT IS MEASURED. The canonical fingerprints are the ones
+   * this round already published — 04461f849... shipped, f624d3067... with the
+   * term off — so this is a clause that removes an alternative, not one that
+   * chooses a different subject.
+   *
+   * NOTE FOR A VERIFIER RE-RUNNING AN OLDER FILE: output/stones/pinprobe.mjs's
+   * published counts were taken through the pre-clause condition. A rerun now
+   * measures a strictly better-defined instrument and may not reproduce the
+   * distinct-hash counts that file records; that is the clause working. */
   await page.waitForFunction(() => {
     const g = window.SwoobahGame;
-    return !!(g && g.COIN && g.COIN.ready() && window.SwoobahCast && g.VIEW.CAM);
+    return !!(g && g.COIN && g.COIN.ready() && window.SwoobahCast && g.VIEW.CAM
+              && g.VIEW.TEX && g.VIEW.TEX.bakes() >= 1);
   }, { timeout: 30000 });
   const o = await page.evaluate((beforeSrc) => {
     const G = window.SwoobahGame, V = G.VIEW, M = window.SwoobahMaze;

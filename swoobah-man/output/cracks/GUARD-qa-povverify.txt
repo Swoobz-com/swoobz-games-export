@@ -1,0 +1,39 @@
+
+  POVVERIFY — the camera, measured off the real canvas
+  ────────────────────────────────────────────────────────────────────────
+  canvas 1044 x 1836 device px   measured at CAM_Z 1 (set by this probe; the shipped zoom is 1.62)
+  VIEW declares TILE 8  X 1  Y 10.2  W 202  H 355.2  COLS 25  ROWS 50  BOARD_H 344  WALL 0
+  50 scanlines, one per board row, at povY(row + 0.5) · base px -> device px = 5.1683
+
+  PASS   the board CONVERGES (this is what a flat render fails)
+           near row 1028px at y=1803, far row 605px at y=61, ratio 1.6992 — flat would be 1.0000 · both spans re-read 3 rAFs later as 1028/605, so this is a settled frame and not a half-finished bake
+  PASS   convergence matches the template's Kx 1.7224
+           measured 1.6992, want 1.7224 +/- 0.06 (miss 0.0232, 0.0368 to spare) · the projection predicts 1.7029 on these same two scanlines — the ink agrees with the geometry to 0.22% · the remaining 0.0195 is the half-row of convergence left outside the outermost rows' MID-depths, and it is spent out of this tolerance deliberately
+  PASS   NEAR (bottom) is the wide end, not the far end
+           near row 1028px (l 8 r 1035) at y=1803, far row 605px (l 219 r 823) at y=61 — 423px wider, over 1742px of depth
+  PASS   the board is not sliced off the canvas, and the BACK ROW is really there
+           48px clear above the topmost ink, 0px below the bottom-most (canvas 1836 tall) · 4.7px of rim stands above the projected far edge povY(0)=52.7, and 4.4px of thickness lip below povY(ROWS)=1830.6 · the far row's own scanline carries 605px of ink, so the back row is measured and not inferred
+  PASS   FRONT-ON — the measured silhouette sits on the projected centreline
+           worst |measured midpoint - povX(COLS/2, u)| is 1.0px over 50 rows, tolerance 20.9px · far row l/r 219/823, near row l/r 8/1035 — the two edges move in opposite directions, which is what makes this a measurement of symmetry rather than of a rectangle
+  PASS   the silhouette widens monotonically toward the camera — EVERY step, not just no backsteps
+           0 of 49 steps failed to grow (budget 2, for antialias ties) · 0 true backsteps · smallest step +1px, mean +8.6px · a constant-width silhouette scores 49 of 49 here, which is how this check can fail
+
+  CONTROLS — a check that has not been shown able to fail is decoration
+  RED    [control] the SAME measurement on a build with POV_KX substituted back to 1.3125 (a string over js/game.js, served over HTTP — never a write)
+           MUT reads 1.3059 (near 1033px / far 791px), which misses 1.7224 by 0.4165 against a tolerance of 0.06 — 6.9x outside · the SHIPPED board reads 1.6992, inside by 0.0368 · the probe did NOT fall over on that build: it still converges (1.31 > 1.15), near is still the wide end, the silhouette is still strictly inside the canvas, and the ratio still agrees with that build's OWN projection to 0.05% — it is the Kx arm that moved · the monotonic arm reddens there too (2 non-growing steps, 2 true backsteps, against 0 and 0 shipped): a far row 186px wider re-cuts the tunnel mouths that bite the silhouette's edge, which is a second piece of evidence that arm is live rather than a formality
+  RED    [control] the SAME vacuity predicate fed the SHIPPED-ZOOM frame, where the silhouette IS the canvas
+           at CAM_Z 1.62: 25 of 50 sampled rows are not even on the canvas (the far rows are scrolled off the top), the near row reads l=0 r=1043 of 1044 — span 1044 = the full canvas width — so the tightest margin is 0px and the predicate reports VACUOUS · THIS IS THE STATE THE OLD FILE MEASURED IN, and it is why its ratio was 1.0000 at any POV_KX
+  PASS   NOT VACUOUS — the measured silhouette is strictly inside the canvas on every sampled row
+           tightest transparent margin 8px on any of the 50 sampled rows (far row l=219 r=823, near row l=8 r=1035, canvas 1044 wide) · 0 dead rows, 0 off-canvas · if this ever reads 0 the six checks above have degraded back into measuring the crop, and it says so before they do
+
+  SHIP-SCALE READABILITY (this viewport is a real 412px phone at DPR 3)
+    at CAM_Z 1, MEASURED: near board 1028 device px = 342.7 CSS px, far board 605 = 201.7 CSS px
+    at CAM_Z 1, MEASURED: near tile 13.71 CSS px   far tile 8.07 CSS px
+    at CAM_Z 1, MEASURED: board depth on screen 580.7 CSS px
+    at the SHIPPED CAM_Z 1.62, from the projection (the silhouette is cropped, so this is not a measurement):
+      near tile 22.17 CSS px   far tile 13.02 CSS px
+
+  wrote output/ruin/POV-GAME.png (the shipped frame) and output/ruin/POV-GAME-Z1.png (the frame measured)
+
+  ALL GREEN, AND EVERY CONTROL WENT RED
+
