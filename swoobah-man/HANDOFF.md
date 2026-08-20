@@ -156,6 +156,17 @@ reveals it was measuring something stale, that finding outranks the fix.
    verified 6/6 with no file change: probe as `1.15@1.999`. **Fix the hook properly.** Tim:
    *"an instrument hook that races at exactly the shipped value is a stale-number generator,
    law ⑨'s natural predator."*
+   **⚠ UPDATED 2026-08-20 — THIS DIAGNOSIS IS AT LEAST INCOMPLETE, AND THE ROOT CAUSE IS
+   PROBABLY ELSEWHERE.** The Job 3 fix round produced the alternate frame prefix `ed4ff7e2…`
+   — the one this item blames on `wf()`'s conditional invalidation — **with no `wf()` call at
+   all**, by deferring the page's first rAF. The real mechanism it found is that
+   `output/pitch/grab.mjs`'s ready-condition waited for assets (coin sheet, cast module,
+   camera) and for nothing that had **painted**, so on a page whose loop had not yet completed
+   a frame (`VIEW.TEX.bakes() === 0`) every lazily-built sprite rasterised *inside* the
+   measured frame. Fixed there with `&& VIEW.TEX.bakes() >= 1`; forced arm 8/8 → 0/8,
+   p = 1.55e-4. **The two "races" are probably ONE defect.** The `wf()` hook's conditional
+   invalidation is still wrong and still worth fixing, but do NOT assume it explains the
+   frames it was blamed for — re-measure before attributing anything to it.
 2. **`_qa-xray.mjs`'s extinct population** — see §4.4. Same disease, not repaired.
 3. **WATCH `#9aa3b2` AT 4.99:1.** It is now **the thinnest text margin in the build** (+0.49
    against the 4.5:1 body bar, down from +2.19 at the old plate ink). **If any future plate or
