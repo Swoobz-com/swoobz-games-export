@@ -372,3 +372,32 @@ and the way it is wrong is that I corrected a correct number to an incorrect one
   WHAT DOES NOT MOVE: no bar in section 1, no control in section 2, no clause in
   section 3. G-C1's REMEDY is unchanged and still not applied, because the guard
   still has not tripped.
+
+================================================================================
+AMENDMENT C3 — THE DECLARED-BRACKET SOLVE, RECORDED AND UNCHOSEN
+Written 2026-08-20 by the ORCHESTRATOR at Tim's instruction.
+================================================================================
+  The fix round disclosed that C-C2's absurd probe was DECLARED at CRACK_A = 4.0
+  and EXECUTED at 12.0, and that the one permitted further solve brackets on the
+  executed point. Both solves are now measured and both are published:
+
+      bracket 0.70 / 12.0   ->  A* 1.4523   renders warmth 1.9630   +3.97% off
+      bracket 0.70 /  4.0   ->  A* 1.3964   renders warmth 1.8727   -0.81% off
+      sensitivity of A* to the bracket: -3.85%
+
+  THE SHIPPED CONSTANT REMAINS CRACK_A = 1.4523. The 1.3964 solve is recorded
+  here as the DECLARED-BRACKET RESULT, UNCHOSEN, for two stated reasons:
+
+  1. CHOOSING BETWEEN TWO AMPLITUDES AFTER SEEING BOTH OUTCOMES IS EXACTLY WHAT
+     C-C3 FORBIDS, and it stays forbidden when the alternative flatters. A rule
+     that only binds when it costs nothing is not a rule. The maker reached this
+     conclusion unprompted and declined the switch; Tim confirmed it.
+
+  2. AND THE DIFFERENCE IS NOT MEASURABLE ANYWAY. The two solves differ by
+     3.85%, INSIDE the crack/shore rule's own 7.34% false-crack rate (C-C4).
+     Neither B-C1 nor any other bar changes verdict between them. Switching
+     would trade a discipline for an improvement the instrument cannot resolve.
+
+  If a future round re-derives CRACK_A for an independent reason — a changed
+  lattice under COB_S is the obvious one — it starts from a freshly declared
+  bracket and does NOT inherit either number.

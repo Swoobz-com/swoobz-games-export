@@ -1,0 +1,187 @@
+PREREG — THE COB_S ROUND (stone density / scale)
+Written 2026-08-20 by the ORCHESTRATOR, BEFORE COB_S moves. The party who sets
+the bar is not the party who tunes against it.
+
+Per HANDOFF law ⑨ every OUR-side baseline below is written as "measure it this
+round on the pinned instrument", never quoted from an older file. Only the
+REFERENCE's values are carried in, because the reference is a fixed photograph
+and its numbers are properties of it, not of a build.
+
+================================================================================
+0. STOP — TWO OF THE THREE MEASUREMENTS THAT MOTIVATE THIS ROUND DISAGREE, AND
+   THE BIGGEST ONE IS THE SUSPECT
+================================================================================
+The round was called on three readings pointing at one root cause. Two of them
+are the same physical quantity expressed two ways, and on OUR board they do not
+agree.
+
+  STONES.txt:254-272   diameter / local band width      REF 0.257   OURS 0.218
+  CRACKS.txt:510       band half-widths between seams   REF 0.538   OURS 0.200
+
+Seam spacing is a stone diameter, and a band half-width is half a band width, so
+the second statistic should be almost exactly TWICE the first:
+
+  REFERENCE   2 x 0.257 = 0.514   against its measured 0.538   ->  4.7% apart. CONSISTENT.
+  OURS        2 x 0.218 = 0.436   against its measured 0.200   ->  2.18x apart. NOT CONSISTENT.
+
+  ==> THE REFERENCE IS SELF-CONSISTENT UNDER BOTH INSTRUMENTS AND WE ARE NOT.
+      The disagreement is a property of OUR board, or of an instrument reading
+      our board, and NOT of the reference.
+
+WHY THIS MATTERS MORE THAN ANYTHING ELSE IN THIS FILE. The two readings imply
+different corrections:
+        from diameter / band   ->  grow stones 1.18x linear
+        from seam spacing      ->  grow stones 2.69x linear
+Tuning COB_S to the second would take diameter / band from 0.218 to about 0.585
+against the reference's 0.257 — MORE THAN TWICE TOO BIG — i.e. it would destroy
+a size match that four rounds of measurement established, in order to satisfy a
+statistic that contradicts our own other statistic.
+
+  THE NAMED SUSPECT, and it is not a guess: C-FLAT measured that TWO THIRDS of
+  our bright ridges are the colourless COB_BEV crown highlight and not seams at
+  all. A seam-spacing instrument that counts those ridges would read our spacing
+  roughly 2-3x too tight — which is the size and the sign of the discrepancy.
+
+  E-S1  RECONCILE BEFORE TARGETING. Measure BOTH statistics on BOTH subjects
+        through ONE code path, this round, on the pinned instrument. Report the
+        2x identity above for each subject. Then state which instrument is
+        wrong, or that both are right and the identity fails for a stated
+        reason. NO COB_S VALUE IS SOLVED BEFORE THIS IS ANSWERED.
+
+  E-S1 DOES NOT STOP THE ROUND. The bar below targets the ruler-free
+  diameter/band reading (1.18x) whatever E-S1 finds, because it is the statistic
+  with the validated ground-truth control (STONES.txt C1, synthetic Voronoi
+  fields at known diameters) and no scale anchor can corrupt it. If E-S1 shows
+  the seam-spacing instrument is sound and the identity genuinely fails, THAT IS
+  A FINDING FOR TIM and the round reports it rather than retargeting itself.
+
+================================================================================
+1. THE BARS
+================================================================================
+Let OURS_0 be each statistic measured THIS ROUND on the unchanged board, pinned,
+with its fingerprint printed beside it. Tolerances are formulas over OURS_0 and
+the reference, fixed before OURS_0 is read.
+
+  B-S1  STONE SIZE RELATIVE TO ITS BAND — the primary bar, TWO-SIDED, ruler-free
+        | (diameter / local band width) - 0.257 |  <=  0.20 x | 0.257 - OURS_0 |
+
+        Ruler-free is why it is primary: the reference's px-per-tile is NOT
+        recoverable (STONES.txt C0/C0b/S1, three candidates spanning ~2x), and
+        this statistic needs no tile on either side. Two-sided because
+        overshooting into boulders is the same defect class as gravel.
+
+  B-S2  IS NOT A SECOND BAR. "Stones across one band" is 1 / (diameter / band) —
+        the SAME NUMBER inverted, exactly as B-C4 turned out to be 1 - B-C2 last
+        round. It is REPORTED beside B-S1 (reference 3.88) as a second
+        expression, and it contributes NO independent verdict. Do not count it.
+
+  B-S3  THE LONG-SEAM FLOOR IS UNCHANGED AND THIS ROUND IS HOW IT CLEARS HONESTLY
+        B-C1b: long-seam (>= 10 px) crack warmth ratio >= 2.895, last measured
+        2.698. It is NOT retargeted, NOT widened, and NOT re-derived. A denser
+        network has no long seams, so if the density story is right this clears
+        as a CONSEQUENCE of B-S1 landing. If B-S1 lands and B-C1b still misses,
+        the density story is wrong and that is the round's finding.
+
+================================================================================
+2. THE CONTROLS
+================================================================================
+  C-S1  MUST-FAIL. With COB_S at its pre-round value the board must read OURS_0
+        on B-S1 and must FAIL B-S1's band. One variable, same process, and the
+        hook MUST invalidate recRaster and texBake UNCONDITIONALLY — never
+        "only when the value differs from the shipped one" (§4.0a carry-item 1,
+        and note its diagnosis was itself corrected on 20 Aug: the real
+        mechanism was grab.mjs's ready-condition, now fixed).
+
+  C-S2  ABSURD PROBE FIRST. One deliberately absurd COB_S, reported and LOOKED
+        AT, before any solving. If B-S1 does not move well outside the band in
+        the intended direction, the mechanism does not drive it: abandon and
+        report.
+
+  C-S3  TWO PROBES, NOT ITERATION. Zero known; two COB_S values DECLARED IN
+        WRITING BEFORE THEY ARE RENDERED, with reasons; fit; solve; ONE
+        confirming run. A miss is a NON-LINEARITY FINDING, then exactly one
+        further solve with a stated form, then stop. And a specific warning
+        earned last round: state the DECLARED absurd amplitude and the EXECUTED
+        one, and if they differ, say so at the time — an undisclosed substitution
+        made the crack round's shipped constant a function of an undeclared
+        endpoint.
+
+================================================================================
+3. HOW COB_S MAY MOVE
+================================================================================
+  S-1  COB_S MOVES ALONE. No other constant in the same change. Standing rule.
+
+  S-2  THE ONE GENUINE COUPLING, NAMED, AND NOT BUNDLED. Every COB_* constant
+       scales with COB_S automatically except one:
+           COB_JIT   dimensionless multiplier of COB_S      scales  OK
+           gr        COB_S * sqrt(n) * 0.62                 scales  OK
+           the lattice, the site positions, the 3x3 scan    scale   OK
+           COB_GROUT 0.062 CELLS - grout half-width         FIXED, and correctly
+                     so: crack FWHM / band width measured 0.0652 against the
+                     reference's 0.0606, ALREADY RIGHT, and both terms are in
+                     cells so COB_S does not move that ratio.
+           COB_BIG   3.40 CELLS per lobe of the slab-size field   <-- FIXED IN
+                     CELLS WHILE THE COBBLES GROW. Grow COB_S by k and the
+                     number of cobbles per slab-lobe falls by k^2, so the slab
+                     field modulates merge over fewer cobbles and the slab /
+                     top-decile mix can move.
+       POSITION: COB_S MOVES ALONE FIRST AND THE SLAB SHARE IS MEASURED. COB_BIG
+       is NOT touched in this round. If the top-decile area share moves
+       materially, COB_BIG comes back to Tim as ITS OWN change with its own
+       before/after — never bundled, and never silently. B3 (slab mix) is a
+       RETIRED bar, so this is a reported quantity, not a gate.
+
+  S-3  No other art constant moves: COB_AO_A 1.4994, COB_BEV 0.18, COB_CONTACT
+       0.22, COB_GROUT_D 0.60, CRACK_A 1.4523, CRACK_LIT 0.667, GRADE_WF 1.15,
+       PLATE_INK #2d1c28, and every camera constant. None of js/round.js,
+       js/math.js, js/tables.js, js/entities.js. RTP must not move.
+
+================================================================================
+4. THE GUARDS — expect coupled movement, report it, do not panic
+================================================================================
+Every red is CLASSIFIED as PREMISE-BROKE (the check assumed something COB_S
+legitimately changed) or SELF-INFLICTED (the art got worse), and reds go to Tim
+WITH THE FRAMES. Clamp the art, never the check.
+
+  V-S1  THE BASE SHADOW MUST SURVIVE. B7's SHELL down/up in [0.9304, 0.9596] and
+        C-G1(i) still firing. This took four rounds and a solved amplitude;
+        bigger stones change the shell's geometry, so this is the guard most at
+        risk. If it trips, the named remedy is to RE-SOLVE COB_AO_A by the same
+        two-probe discipline — as a stated consequence, reported, not a tune.
+  V-S2  G1 (fixed lit/shadow) and G2 (contact stone/shell) reported before/after
+        against their measured-this-round baselines. G2 has been tripped since
+        before the base-shadow round; that is history, not this round's doing.
+  V-S3  THE CRACK STATISTICS RE-MEASURED: B-C1 warmth (band [1.7048, 2.0712]),
+        B-C2 glow share [0.535, 0.75], and the dark share. The dark-seam
+        selection RE-SEEDS from new seam identities when the lattice changes, so
+        S6 DETERMINISM MUST BE RE-PROVEN — bake twice in one process and once on
+        a fresh page, raw-RGBA SHA-256 identical. On the fixed instrument this
+        should now hold on every page; if it does not, that is a bigger finding
+        than COB_S.
+  V-S4  ROUTE-vs-LAVA. Baseline measured this round (it read 14 after the crack
+        term, and the pre-crack board was 17 — over probe.mjs's own bar of 14).
+        Report the count and attribute any added cell. Named remedy if it trips:
+        clamp on causeway cells.
+  V-S5  COLOUR LAW both frames: cyan / pure black / pure white all 0.
+  V-S6  CAST VALUE-SEPARATION: five hunters still separable on luminance, with
+        the min step reported.
+  V-S7  THE SPILL AND LIP INSTRUMENTS. Band geometry changes under COB_S, so
+        _qa-recess's LIP PROFILE and the spill terms are expected to move.
+        Report them; classify any red.
+  V-S8  THE DEAD COIN: MEASURE AND REPORT ONLY. It reads 2.68:1. Its own pass is
+        queued AFTER this round precisely because COB_S changes the floor it
+        sits on. DO NOT FIX IT HERE.
+  V-S9  ZERO-FULLY-INVISIBLE via xrayworst.mjs INCLUDING its mutation control.
+
+================================================================================
+5. THE DELIVERABLE
+================================================================================
+  - before/after at Tim's close-up crop zoom
+  - the causeway crop
+  - the three positions at 377  <-- THE DECISION FRAME. Tim: the density change
+    is the first art move in three rounds that should be visible at player size.
+    If it is not visible at 377, say so plainly; that is the round's verdict on
+    whether stone scale was ever the thing.
+  - the hero pair re-shot at CAM_Z 1.01, 49 of 50 rows, with the limitation
+    printed on the plate as established.
+  All on the final build, pinned, one variable, fingerprints on every row.
