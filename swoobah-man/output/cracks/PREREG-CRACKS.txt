@@ -1,0 +1,253 @@
+PREREG — JOB 3, THE GLOWING CRACKS
+Written 2026-08-20 by the ORCHESTRATOR, BEFORE any crack shader exists, from the
+numbers in output/cracks/CRACKS.txt. The party who sets the bar is not the party
+who tunes against it — house law, earned by PREREG-REAUTHOR's own controls
+passing on the board Tim rejected.
+
+Every number below is quoted FROM output/cracks/CRACKS.txt, measured this round
+on the pinned instrument. Per HANDOFF law ⑨ no figure is carried in from an
+older file: a HANDOFF number is history, not a measurement.
+
+================================================================================
+0. WHAT THE MEASUREMENT KILLED, AND WHAT IT PUT IN ITS PLACE
+================================================================================
+THE BRIEF SAID: "crack glow driven by the existing lava-distance field, hardest
+on wall-mass stone, faintest on causeways."
+
+THE REFERENCE SAYS THERE IS NO SUCH RELATIONSHIP.
+    rho(distance-to-lava, crack luminance) = 0.0015 at p 0.965, n = 1188 segments
+    five robustness arms split 2 significant-positive / 1 negative / 2 null
+    no |rho| anywhere exceeds 0.18  (< 3.3% of variance)
+    the weak trend that does exist runs the OTHER way: glow share 0.696 in the
+    thinnest fifth of stone against 0.611 in the thickest
+Arms that disagree in sign are not an axis. The only real structure on the axis
+was the first bin (u < 0.13), and that was shore residue, excluded.
+
+DECIDED BY TIM 2026-08-20: the glow is a CONSTANT along the seam. There is NO
+distance-to-lava term. His causeway clause survives as a NAMED REMEDY, not as
+the design — see G-C1.
+
+AND THE DEFECT IS NOT BRIGHTNESS. Ours is ALREADY brighter than the reference:
+    crack peak / adjacent stone     REFERENCE 1.901    OURS 2.450
+    crack warmth / adjacent stone   REFERENCE 1.888    OURS 0.972
+    ...on long seams (>= 10 px)     REFERENCE 4.178    OURS 1.611
+    crack FWHM / local band width   REFERENCE 0.0606   OURS 0.0652   (0.93x, right)
+    shore-ridge luminance / stone   REFERENCE 6.18     OURS 7.69     (SPILL_A fine)
+    glowing share of seam length    REFERENCE 0.652    OURS 0.419
+Our seams are not warmer than the stone they run through (0.972 ~ 1). The C-FLAT
+control shows two thirds of our "glow" is our own colourless bevel highlight:
+switching every per-stone and near-lava term off drops our bright-ridge density
+only to 0.726x.
+
+  ==> ADDING LUMINANCE WOULD MAKE THE BOARD BRIGHTER WITHOUT MAKING IT READ AS
+      FIRE. The deficit is WARMTH. That is what this bar is written on.
+
+================================================================================
+1. THE BARS
+================================================================================
+All statistics are as computed by output/cracks/cracks.mjs + crackdet.mjs, the
+SAME code path on both subjects, with the crack/shore rule whose measured error
+rates are C-C4 below. Every measured row carries the pinned raw-RGBA SHA-256
+fingerprint; a row without one is not a measurement (PREREG-REAUTHOR A4-1(b)).
+
+  B-C1  CRACK WARMTH — the primary bar, TWO-SIDED
+        |crack_warmth_ratio - 1.888|  <=  0.20 x (1.888 - 0.972)  =  0.1832
+        i.e. the ratio lands in [1.7048, 2.0712]
+
+        Two-sided for the reason the black skirt and the blue-far tint were:
+        overshoot is the right shape at the wrong amplitude and gets NO CREDIT.
+        The tolerance is 20% of the gap being closed — the same form B7 used —
+        over two numbers published before this bar was written, and it may not
+        be widened afterwards for any reason including a near miss.
+
+  B-C1b LONG SEAMS — a DIRECTIONAL sub-target, one-sided, wide band
+        long-seam (>= 10 px) crack warmth ratio  >=  2.895
+        (halfway from our 1.611 to the reference's 4.178)
+
+        Taken because it costs no new machinery — same instrument, same run, a
+        subset already computed — and because it catches a failure the all-seam
+        bar cannot see: a shader that warms short seams and leaves the long ones
+        cold would land B-C1 while missing the reference's strongest signal
+        (its long-seam gap is 2.59x against the all-seam 1.94x).
+
+        ONE-SIDED AND WIDE ON PURPOSE. It is a floor, not a target, so it cannot
+        be satisfied by tuning the subset against the whole — the way to pass it
+        is to warm every seam, which is what the shader does anyway. There is no
+        upper clause here; B-C1 already forbids overshoot on the population that
+        contains these seams.
+
+  B-C2  GLOW SHARE — A DIRECTION WITH A WIDE BAND, DELIBERATELY NOT A TARGET
+        glowing share of seam length lands in [0.535, 0.75]
+        (floor = halfway from our 0.419 to the reference's 0.652)
+
+        THE BAND IS WIDE ON PURPOSE AND MAY NOT BE TIGHTENED. Glow share is the
+        SCALE-EXPOSED statistic: the reference's px-per-tile is not recoverable
+        (STONES.txt C0/C0b/S1), the detector is invariant at 1.59x but FAILS at
+        2.144x, and this statistic moves 0.42 -> 0.67 on our own frame across
+        that range. A two-decimal target here would be a measurement of the
+        unknown scale, not of the art. Warmth is far less exposed, which is why
+        B-C1 carries the weight.
+
+  B-C3  LUMINANCE MAY NOT RISE — one-sided
+        crack peak / adjacent stone  <=  2.450, today's value.
+        Ours already exceeds the reference's 1.901. CLOSING that gap is OUT OF
+        SCOPE this round by Tim's decision, because the bevel highlight that
+        carries two thirds of our ridge signal reaches back into COB_BEV 0.18
+        and the base-shadow round's solved state. This bar exists so the crack
+        work cannot quietly make an already-too-bright statistic worse.
+
+  B-C4  NOT EVERY SEAM GLOWS
+        "All seams glow" is false for BOTH boards — the reference's share is
+        0.652, not 1.00. B-C2's ceiling of 0.75 is this clause's teeth: roughly
+        a third of seam length must remain dark. A shader that lights every seam
+        fails B-C2 from above even if its warmth is perfect.
+
+================================================================================
+2. THE CONTROLS
+================================================================================
+  C-C1  MUST-FAIL, and it is real — it fails on the board as it ships today.
+        With the crack-warmth term switched off, the crack warmth ratio must
+          (i)  fall OUTSIDE B-C1's band [1.7048, 2.0712]; and
+          (ii) land within 0.1832 of today's published 0.972.
+        One variable, same browser process, same field, an in-page hook or a
+        serve-time substitution. THE HOOK MUST INVALIDATE recRaster AND texBake
+        UNCONDITIONALLY — not "only when the value differs from the shipped
+        one", which is the exact defect §4.0a carry-item 1 records for
+        VIEW.GRADE.wf(): a hook that races at precisely the shipped value is a
+        stale-number generator.
+
+  C-C2  PROVE THE STATISTIC SEES THE MECHANISM BEFORE SOLVING.
+        Run ONE deliberately absurd amplitude first, report the ratio, and LOOK
+        at the render. If the statistic does not move well outside the band in
+        the intended direction, the mechanism does not drive it: abandon the
+        solve and report. Do not retry at other amplitudes.
+
+  C-C3  THE SOLVE IS TWO PROBES, NOT ITERATION.
+        Zero known; two amplitudes DECLARED IN WRITING BEFORE THEY ARE RENDERED,
+        with reasons; straight-line fit; solve; ONE confirming run. A miss is a
+        NON-LINEARITY FINDING reported as one, then exactly one further solve
+        with a stated form, then stop. No amplitude is ever nudged toward
+        whatever passes. Predict the slope independently from the shader's own
+        constants where possible — that check is what made the warmth solve
+        trustworthy.
+
+  C-C4  THE CRACK/SHORE RULE CARRIES ITS MEASURED ERROR, and it is not re-tuned
+        in this round. As measured: synthetic false-crack 1.62%, miss 0.00%;
+        against our own grid truth false-shore 0.89%, false-crack 7.34%; and a
+        structural blind zone below u = 0.052 where the rule cannot answer.
+        Any verdict whose margin is smaller than these rates is NOT a verdict.
+
+================================================================================
+3. HOW THE SHADER MAY BE BUILT
+================================================================================
+  S1  ONE function, evaluated once per seam pixel, ONE definition. A second copy
+      of it is this repo's exact recurring defect.
+
+  S2  NO DISTANCE-TO-LAVA TERM. Constant along the seam (section 0).
+
+  S3  THE FIELD, WHERE ANY IS NEEDED, COMES FROM THE RENDERER'S OWN GEOMETRY AND
+      NEVER FROM metric.mjs masks(). This is a live trap, not a style note:
+      masks() promotes any warm component over 400 px to a POOL and already
+      mislabels 7.7% of the reference's warm area and 15.0% of OURS. Glowing
+      seams are warm components. A crack field derived from masks().pool becomes
+      SELF-REFERENTIAL the moment the cracks light — the same mechanism the
+      ember rim was refused for, arriving in the main build. Our renderer knows
+      which cells are pools exactly; use that.
+
+  S4  WARMTH, NOT LUMINANCE (B-C3). The term shifts hue; it does not add light.
+
+  S5  No COB_* constant moves, no camera constant, no COB_S, no GRADE_* constant,
+      no PLATE_INK, and none of js/round.js, js/math.js, js/tables.js,
+      js/entities.js. RTP must not move; prove it with git hash-object.
+
+  S6  THE DARK-SEAM SELECTION IS DETERMINISTIC — SEEDED FROM SEAM IDENTITY,
+      STABLE ACROSS BAKES AND LOADS. B-C4 requires roughly a third of seam
+      length to stay dark, and WHICH third must be a pure function of the seam
+      itself (its site pair / root ids), never of draw order, frame counter,
+      Math.random, or anything that survives a rebake differently.
+      THIS IS A GATE REQUIREMENT, NOT TIDINESS: the settled-board byte-identity
+      checks — C-G1(ii-b)'s full-buffer SHA-256 among them — break outright if
+      the same board bakes two different dark-seam sets, and law ⑨ gets a fresh
+      instance the next time somebody quotes a number taken across a rebake.
+      Prove it: bake the board twice in one process and once across a fresh
+      page, and show the raw-RGBA SHA-256 identical.
+
+  S7  THE DARK THIRD MAY NOT CORRELATE WITH THE ROUTE. Measure the glow share
+      on causeway cells against non-causeway cells and report both. If routes
+      systematically get the dark seams — or systematically get the lit ones —
+      the selection is encoding the maze and must be re-seeded on something
+      orthogonal to it. A player must not be able to read the safe path off
+      which seams glow.
+
+================================================================================
+4. THE GUARDS — reported always, each with a named remedy or a STOP
+================================================================================
+  G-C1  ROUTE-vs-LAVA. Today 16 of 1150, measured this round — NOT the 17 an
+        older file records. Report the count and attribute any added cell.
+        NAMED REMEDY, and this is where Tim's causeway clause lives: if it
+        trips, DIM ON CAUSEWAY CELLS SPECIFICALLY. Clamp the art, never the
+        threshold.
+
+  G-C2  THE COLOUR LAW, both frames. A warm term can clip toward white and a
+        banned literal is a banned literal however it arrived. cyan / pure black
+        / pure white all stay at 0. REMEDY: clamp the warm end of the ramp.
+
+  G-C3  THE POOL CENSUS. 13 POOLs in the ROI at every plate ink, measured in the
+        plate round. Glowing seams are warm components and S3 explains why they
+        may be promoted. Report the census. A change here is a FINDING about
+        masks(), not licence to dim the art before Tim has seen it.
+
+  G-C4  S_W IS RECORDED AND CANNOT BLOCK THIS ROUND (Tim, 2026-08-20).
+        S_W reads r-chroma near lava over far from lava. Crack glow adds warm
+        pixels to stone keyed by distance from lava — THE EXACT POPULATION S_W
+        READS — so it WILL move, and a trip is EXPECTED.
+        RUN IT, RECORD THE VERDICT, DO NOT STOP, DO NOT CLAMP THE CRACKS FOR IT,
+        DO NOT TOUCH THE CHECK. S_W is a NAMED INSTRUMENT DEFECT (HANDOFF §4.4):
+        it is driven toward 1 by any global warm multiplier whatever the physics
+        does, and its "far" band starts at 0.36 tile so both populations already
+        carry lava light. A metric that cannot certify the property it names must
+        not gate the art that exposes it. A trip here is EVIDENCE FOR the queued
+        retarget, not evidence against the cracks.
+        ROUTE-vs-LAVA (G-C1) CAN block. S_W cannot. That asymmetry is the whole
+        point: one of them measures the board, the other measures its own
+        coordinate running out of room.
+
+  G-C5  THE DEAD COIN. Measure and report only. It reads 2.68:1 as last
+        measured; both the 3.02 and the 2.75 on record are stale. It is queued
+        for its own pass AFTER this job precisely because crack glow changes the
+        floor it sits on (HANDOFF §4.0). DO NOT FIX IT HERE.
+
+  G-C6  ZERO-FULLY-INVISIBLE via the now-working output/extrude/xrayworst.mjs,
+        including its mutation control. Law ⑩: a harness that throws is a RED,
+        not a gap, and _qa-recess-level evidence is corroboration, never a
+        substitute.
+
+  G-C7  THE FULL GATE SUITE, quoted: _qa-recess (ALL GREEN, every control RED),
+        _qa-pacaudit, validate.mjs (61 PASS / 4 FAIL with the sets identical),
+        cast separation, _qa-povverify.
+
+================================================================================
+5. THE DELIVERABLE
+================================================================================
+  Tim's standing picture set, all on the final build, pinned, one variable:
+    - the causeway close-up at the crop zoom
+    - the three positions at 377
+    - a cracked-vs-uncracked pair
+    - THE BEFORE/AFTER PAIR AGAINST THE REFERENCE CROP. Tim: "the molten-seam
+      read is the whole point of this job, and Tim's eye is the gate." The
+      numbers rank; the eye decides.
+  Plus HANDOFF §4.3's own long-standing ask, which this job finally makes
+  possible: THE HERO PAIR — our board at the reference's whole-board framing,
+  beside the reference, at the same size.
+
+  C-FLAT'S FINDING GOES IN THE REPORT so the after frame's change is
+  ATTRIBUTABLE: two thirds of our current "glow" is the colourless bevel
+  highlight (switching every per-stone and near-lava term off drops our
+  bright-ridge density only to 0.726x). Without that stated, a reader cannot
+  tell how much of any improvement is the new warm term and how much was
+  already on the board looking like glow.
+
+  And a plain statement of the residual: how much of the reference's crack
+  character the build does NOT reproduce, in the same honest form the warmth
+  round used. A bar going green while explaining a fraction of the signal must
+  say so.
