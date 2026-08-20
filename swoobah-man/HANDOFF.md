@@ -145,6 +145,22 @@ reveals it was measuring something stale, that finding outranks the fix.
 
 ## 4. WHAT TO DO NEXT — RANKED
 
+### 4.0a CARRY-ITEMS FOR THE NEXT ROUND (Tim, 2026-08-20 — none of them block Job 3)
+
+1. **FIX THE `VIEW.GRADE.wf()` PROBE RACE.** The hook drops `recRaster`/`texBake` only when
+   `a !== GRADE_WF`, so probing the value already on disk (or `ship`, which calls no hook)
+   invalidates nothing and races the page's own rAF bake. **It is reachable at exactly one
+   amplitude — the shipped one.** Six fresh pages at `WF 1.15` gave 5× `Gw 0.8211` and
+   1× `0.8022`; the bad draw was disqualified by *arithmetic* (non-monotone in WF, and a bin-1
+   warming above its own ramp — both impossible for a base-only grade), not by vote. Remedy
+   verified 6/6 with no file change: probe as `1.15@1.999`. **Fix the hook properly.** Tim:
+   *"an instrument hook that races at exactly the shipped value is a stale-number generator,
+   law ⑨'s natural predator."*
+2. **`_qa-xray.mjs`'s extinct population** — see §4.4. Same disease, not repaired.
+3. **WATCH `#9aa3b2` AT 4.99:1.** It is now **the thinnest text margin in the build** (+0.49
+   against the 4.5:1 body bar, down from +2.19 at the old plate ink). **If any future plate or
+   board change grazes it, the value goes to TIM, not to the agent making the change.**
+
 ### 4.0 QUEUED AND DELIBERATELY NOT NOW — THE DEAD COIN (Tim, 2026-08-20)
 The dead coin reads **2.68:1 against the floor it sits on, margin −0.32** — re-measured on the
 pinned instrument 2026-08-20 by `node _qa-xray.mjs`, **identical before and after** the warmth
@@ -290,6 +306,34 @@ framing beside the reference, same size.
     `dE00 0.00 · 0 of 0 (0%)` FAIL, both its own controls FAIL. **Identical before and after
     this round's changes** — pre-existing, not a regression, and not used to clear anything.
     Retargeting it is Tim's call, same shape as the tunnel-wrap premise below.
+
+- **`S_W` IS A NAMED INSTRUMENT DEFECT — GREEN ON IT DOES NOT CERTIFY SPILL WARMTH WHILE A
+  GLOBAL WARM GRADE IS ACTIVE** (Tim, 2026-08-20). `measure.mjs`'s spill-warmth arm is
+  `r_near/r_far` on r-chromaticity `r = R/(R+G+B)`. Warming by `w` gives
+  `r' = w·r / (w·r + 1 − r)`, so **`S_W → 1` monotonically as `w` rises, whatever the physics
+  does** — both populations approach the ceiling and the higher one compresses more. The arm
+  cannot distinguish "the spill lost its warmth advantage" from "everything got warmer".
+  Second, independent defect: its **"far from lava" band starts at ≥18 px = 0.36 tile**, so
+  BOTH populations carry lava light and the separation it assumes does not exist.
+  Measured consequence — this arm, not the art, set the shipped warmth amplitude:
+  `W1` needs `GRADE_WF ≥ 1.5900`, `S_W` allows `≤ 1.1926`, shortfall **1.33×**, and the grade
+  ships at **1.15** closing only **22.2%** of the warmth gap.
+  **NOT RETARGETED, and deliberately not now.** Queued for its own pass **after Job 3**, for
+  the dead-coin reason: crack glow adds warm pixels to stone keyed by distance-to-lava —
+  *the exact population a spill-warmth metric reads* — so a metric built today is calibrated
+  against ground Job 3 moves. When it runs: **orchestrator writes the bar first**, the
+  replacement must measure the spill's warmth **ADVANTAGE** robustly (an unbounded ratio, so a
+  global multiplier cancels, plus a genuinely far band), and it must be **mutation-proven RED
+  on a board whose spill has genuinely lost its warmth BEFORE it may go green on ours.**
+  `measure.mjs` stays byte-identical until Tim rules on that evidence.
+
+- **`_qa-xray.mjs` HAS THE SAME DISEASE `xrayworst.mjs` HAD, AND IS NOT FIXED.** The x-ray
+  population is **extinct** — `POV_WALL_TILES` is 0, so no stone stands in front of any dot,
+  and it has been that way since session 12's board rebuild. `xrayworst.mjs` was fixed by
+  keeping its arm and printing `0 of 0 → VACUOUS` rather than guarding the empty list, which
+  would have made `ZERO-FULLY-INVISIBLE` a **vacuous green**; the bar is now carried by all
+  509 dots with a mutation control (6 dots deleted → 0 px each). `_qa-xray.mjs` was reported,
+  not repaired: identical 4 PASS / 6 FAIL before and after. **Law ⑩ applies to it too.**
 
 - **`IT SURVIVES THE TUNNEL WRAP`** — PREMISE BROKE. The pitch holds the GATE in frame on
   `TUNNEL_ROWS[0]`, so `gateBeacon()` correctly returns null and there is no beacon to re-point.
