@@ -198,15 +198,69 @@ class Heap {
  *  its neighbourhood), then flood downhill from brightest to darkest so the
  *  region boundaries settle in the dark grout by construction. Each region is
  *  then eroded 2 px so the grout itself is not counted as the stone's shadow.
+ *
+ * ── seedM / floodM — THE PRE-GLOW SEAM (added 2026-08-20) ──────────────────
+ *
+ * THE DEFECT THIS CLOSES, diagnosed in output/stones/FIXPOP/FIXPOP.txt and NOT
+ * re-derived here. Both of this segmenter's load-bearing assumptions are
+ * assumptions about the GROUT, and a lit seam breaks both:
+ *
+ *   (1) SEEDING assumes a cobble's crown is the only thing above its own local
+ *       mean. A lit seam is above its local mean too, so the seam joins the
+ *       crowns it touches into ONE seed component — the seed count falls
+ *       4820 -> 2785 (-42%) on a stone mask that moved by 0.15%.
+ *   (2) FLOODING assumes the boundary between two labels settles in the DARK
+ *       grout "by construction". On a lit board the grout is the BRIGHT part,
+ *       so the heap pops it first and one label races along the seam into its
+ *       neighbour's body.
+ *
+ * The merged bodies are then deleted downstream by the compactness cut and the
+ * 12000-px ceiling, so the counted population falls 1135 -> 488 and the
+ * survivors are the low-lift residue. NEITHER the cut nor the ceiling is the
+ * cause and neither is touched here.
+ *
+ * THE FIX IS A SOURCE, NOT A HEURISTIC. A stone is a GEOMETRIC object and the
+ * crack term is a LIGHTING term — it does not move a stone (FIXPOP measured the
+ * stone mask unchanged to 0.15%). So the partition is derived from the PRE-GLOW
+ * field, which the renderer knows exactly (`V.RECESS.crackA(0)`), and the
+ * statistics are then read off the LIT image over that partition. There is no
+ * "what is a lit seam" classifier to tune, and therefore nothing to tune it on.
+ *
+ *   seedM   the masks the SEEDS and the seeding domain come from.
+ *   floodM  the masks the FLOOD descends. Defaults to seedM, which is what a
+ *           caller wants: (2) above is as real as (1), and a partition seeded
+ *           correctly but flooded on a lit board still has its boundaries
+ *           dragged along the seams. Passing floodM = M explicitly is the
+ *           SEEDS-ONLY variant, kept so that choice can be MEASURED rather than
+ *           argued (see output/stones/SEEDFIX/).
+ *
+ * THE DEFAULT IS A STRICT NO-OP. seedM = null gives SM = M and FM = SM, so the
+ * two branches below collapse to the exact expressions this function had before
+ * the parameters existed — the same single blurStone call, the same `stone`,
+ * the same `Yb`. Every existing caller passes three arguments (depth.mjs,
+ * basegrad.mjs, fixpop.mjs, recon.mjs, stones.mjs, gap1split.mjs, refdiag.mjs,
+ * measureAll below), so no published number moves. That is not asserted: the
+ * pre-edit file is kept verbatim at output/stones/SEEDFIX/metric-8777e45.mjs
+ * and the two are run side by side on the crack-OFF board, the crack-ON board
+ * and the reference photograph, comparing `lab`, `keep`, `nSeed` and every
+ * downstream statistic exactly.
  */
-export function cobbles(img, M, roiMask) {
+export function cobbles(img, M, roiMask, seedM = null, floodM = null) {
   const w = img.w, h = img.h, n = w * h;
-  const stone = new Uint8Array(n);
-  for (let i = 0; i < n; i++) stone[i] = M.warm[i] ? 0 : 1;
-  const Yb = blurStone(M.Y, stone, w, h, SEG.sigma);
-  const lm = localMean(Yb, stone, w, h, SEG.lmR);
+  const SM = seedM || M;
+  const FM = floodM || SM;
+  const stoneS = new Uint8Array(n);
+  for (let i = 0; i < n; i++) stoneS[i] = SM.warm[i] ? 0 : 1;
+  const YbS = blurStone(SM.Y, stoneS, w, h, SEG.sigma);
+  const lm = localMean(YbS, stoneS, w, h, SEG.lmR);
   const seed = new Uint8Array(n);
-  for (let i = 0; i < n; i++) seed[i] = stone[i] && Yb[i] > SEG.k * lm[i] ? 1 : 0;
+  for (let i = 0; i < n; i++) seed[i] = stoneS[i] && YbS[i] > SEG.k * lm[i] ? 1 : 0;
+  let stone = stoneS, Yb = YbS;
+  if (FM !== SM) {
+    stone = new Uint8Array(n);
+    for (let i = 0; i < n; i++) stone[i] = FM.warm[i] ? 0 : 1;
+    Yb = blurStone(FM.Y, stone, w, h, SEG.sigma);
+  }
   const S = cc(seed, w, h);
   const lab = new Int32Array(n).fill(-1);
   const heap = new Heap(1 << 18);

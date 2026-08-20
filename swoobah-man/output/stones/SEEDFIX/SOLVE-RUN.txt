@@ -1,0 +1,131 @@
+SOLVE — TASK 4, AND THE TWO THINGS SEEDFIX LEFT OWING
+================================================================================
+swoobah-man · branch swoobah/mobile-p0-and-mote-discipline · HEAD cecf3bc4e52c3c1a0f75d9c229ae1143e7935121
+js/game.js blob 71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+
+DECLARED BEFORE ANY AMPLITUDE IS RENDERED
+--------------------------------------------------------------------------------
+  TARGET       0.945
+  TOL_FRAC     0.2
+  BAND_OLD     [0.9304,0.9596]
+  ABSURD       6
+  A1           0.3
+  A2           0.7
+  FIT          "least-squares straight line through (0,S0), (A1,S1), (A2,S2); solve SHELL(A*) = 0.945"
+  MISS         "a confirming run outside the band is a NON-LINEARITY FINDING; exactly one further solve with a stated form is then permitted, and beyond that the job stops and reports"
+  GATE_PROBES  16
+  GATE_ESCALATE 0.1
+  G1_WIRE      0.07
+  G1_PUB       1.046
+  G2_WIRE      0.229
+  G2_PUB       1.177
+  G3_WIRE      0.1
+  POPULATION: every amplitude is read over ONE region set — the pre-glow partition
+  of the SHIPPED board (crackA(0), COB_AO_A as the source says). A p50 over a
+  moving population is the defect this round exists to close.
+
+THE REFERENCE, RE-MEASURED THIS RUN (law 9 — nothing is quoted as current)
+  L = (0.485362, -0.874313)   rows 273..449   312 band stones
+  SHELL 0.9447055389946435   G1 1.045589987603922   G2 1.177080088909670
+  published: 0.945 / 1.046 / 1.177
+
+THE FINGERPRINT GATE — 16 fresh crack-OFF pages, so the RATE is a number
+--------------------------------------------------------------------------------
+  distinct crack-OFF fingerprints over 16 fresh pages: 2
+     71b1cf809a678a8c...  x15   <- modal, the subject
+     879d6ae48239b41e...  x1
+
+  analysis page accepted on attempt 1
+  crack-OFF frames drawn 17   off-subject 1   RATE 0.0588
+  bar 0.1 -> under threshold
+
+ROI  band rows 13..23  (canvas y 437..1025)   1131x1989
+OFF frame  71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05
+SHIP frame df8ec8baf94ea2c35d07ec6d336fedda4e40795f3199537ad7aabe2f8be80e1f   CRACK_A 1.4523  COB_AO_A 1.4994
+
+THE FIXED POPULATION: 1135 band stones, from the pre-glow partition of the
+shipped board. seeds 4820. Every amplitude below is read over THESE regions.
+
+THE 2x2 ART GRID, all four cells over the SAME 1135-stone population
+--------------------------------------------------------------------------------
+  crack   COB_AO_A     SHELL              G1        G2        G3      ampN   frame sha256
+  OFF  ship      1.4994  0.9550351691228113  1.0963    1.8751    0.3018   1019   71b1cf809a678a8c...
+  ON   ship      1.4994  0.8106603283158921  1.1518    1.2690    0.3018   1019   df8ec8baf94ea2c3...
+  OFF  0         0.0000  1.206508106864485   1.0127    1.4239    0.3018   1019   fb5e788f0eea9fbb...
+  ON   0         0.0000  0.9596364216573994  1.0699    0.9979    0.3018   1019   2db84fc7ca40940e...
+
+  the crack-ON/AO-0 board re-rendered a second time on this page reproduces the
+  first byte for byte? YES
+
+  V — DOES THIS RUN REPRODUCE THE SEEDFIX ROUND, on a DIFFERENT page?
+     OFF  ship  SHELL 0.9550351691228113   SEEDFIX: 0.9550351691228113  EXACT
+     ON   ship  SHELL 0.8106603283158921   SEEDFIX: 0.8106603283158921  EXACT
+     band n 1135   SEEDFIX: 1135
+
+  the CRACK term, at COB_AO_A ship : -0.144375
+  the CRACK term, at COB_AO_A 0    : -0.246872
+  the BASE SHADOW, crack ON        : -0.148976
+  the BASE SHADOW, crack OFF       : -0.251473
+
+  the same board read over ITS OWN pre-glow partition (the repaired instrument):
+     ON ship  SHELL 0.8106603283158921  n 1135  seeds 4820
+     ON 0     SHELL 0.9399844170994381  n 1290  seeds 5331
+     the population moves 1135 -> 1290 between the two art states, which is why
+     the SOLVE below holds it fixed.
+
+C-G2  THE ABSURD PROBE, RUN FIRST — COB_AO_A = 6
+--------------------------------------------------------------------------------
+  returned COB_AO_A 6.0000   frame cbe0c0fa1ba43cf7...   differs from ship? YES
+  SHELL 0.6471866506318078   against ship 0.8106603283158921   move -0.163474
+  => the mechanism DRIVES this statistic
+
+C-G1 / B7's BAND, RE-DERIVED ON THE REPAIRED PINNED INSTRUMENT
+--------------------------------------------------------------------------------
+  treatment-off baseline SHELL(0)          0.9596364216573994   over 1135 stones
+  tolerance 0.2 x |0.959636 - 0.945|          0.0029272843
+  RE-DERIVED BAND                          [0.942073, 0.947927]
+  the band as previously written           [0.9304, 0.9596]
+  C-G1 (i): is SHELL(0) OUTSIDE the band?  YES
+     ⚠ NOTE THIS IS TAUTOLOGICAL. The band is TARGET +/- 0.20 x |S0 - TARGET|, so S0 is
+     outside it for ANY S0 != TARGET. Clause (i) carries no information about this
+     board. It only LOOKED informative while S0 sat far from the target.
+  shipped SHELL                            0.8106603283158921   OUT OF the re-derived band
+
+THE TWO DECLARED PROBES — A1 = 0.3, A2 = 0.7, declared above before any render
+--------------------------------------------------------------------------------
+  A = 0.3000 (declared 0.3)  SHELL 0.9452294482103559  frame ae89cfe7fb0fb6f4...
+  A = 0.7000 (declared 0.7)  SHELL 0.9225979743706080  frame f79a1ba3b124c9ea...
+  declared == executed? YES
+
+THE FIT AND THE SOLVE
+--------------------------------------------------------------------------------
+  point  A 0.0000   SHELL 0.9596364216573994
+  point  A 0.3000   SHELL 0.9452294482103559
+  point  A 0.7000   SHELL 0.9225979743706080
+  least-squares line   SHELL(A) = 0.9601913691 - 0.05311026307 x A
+  residuals            -5.549e-4  9.712e-4  -4.162e-4
+  solve SHELL(A*) = 0.945   ->   A* = 0.2860345294
+
+THE ONE CONFIRMING RUN
+--------------------------------------------------------------------------------
+  requested A* 0.2860345294   the hook returned 0.2860345294   MATCH
+  frame 9c8b4aafeb2e178ec6d5b7b5aa123012c36dd1b3fdfb64a031a3089c347990cf   black 0
+  SHELL 0.9458229365674412   |SHELL - 0.945| = 0.00082293657
+  against the RE-DERIVED band [0.942073, 0.947927]  ->  IN BAND
+  against the OLD band        [0.9304, 0.9596]  ->  IN BAND
+
+  the SAME board read over ITS OWN pre-glow partition (what the repaired instrument
+  says about the delivered board, printed beside the fixed-population number rather
+  than instead of it):
+     SHELL 0.8785686193934210   n 1271   seeds 5276
+     G1 1.1255   G2 1.0361   G3 0.2918
+
+  THE GUARDS, AMENDMENT 1 §D — reference centres RE-MEASURED this run
+     G1  before 1.1518  after 1.0853   |after - 1.0456| = 0.0397   wire 0.07  ->  ok   (published centre 1.046)
+     G2  before 1.2690  after 1.0451   |after - 1.1771| = 0.1320   wire 0.229  ->  ok   (published centre 1.177)
+     G3  before 0.3018  after 0.3018   move 0.00%   wire 10%  ->  ok
+     (G3 over the FIXED population cannot move — the regions are the same objects.
+      The number that CAN move is the own-partition one: 0.3018 -> 0.2918, 3.30%)
+
+REVERSIBILITY  restored frame df8ec8baf94ea2c3...  == SHIP? YES   CRACK_A 1.4523  COB_AO_A 1.4994
+

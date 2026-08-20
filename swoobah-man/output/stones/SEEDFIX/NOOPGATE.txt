@@ -1,0 +1,19 @@
+NOOPGATE — measureAll, old file vs new file, every scalar, === and no tolerance
+================================================================================
+  SUBJECT A — the REFERENCE photograph
+     scalars compared  old 456   new 456   same key set? true
+     differing scalars 0
+     spot values      gap1.n 337 / 337   gap1.fixedMed 1.0336540930614986 / 1.0336540930614986
+                      gap3.S_Y 1.7384942204842622 / 1.7384942204842622   area.warm 0.2563318583086878 / 0.2563318583086878
+     => NO-OP.
+  board frame sha256 8d2e1b6556b0cb70115537cc5caa5b7bea16e329dfba7e1914c30495d3a8c5f9   CRACK_A 1.4523   COB_AO_A 1.4994
+  SUBJECT B — the SHIPPED board, crack term ON
+     scalars compared  old 1342   new 1342   same key set? true
+     differing scalars 0
+     spot values      gap1.n 1223 / 1223   gap1.fixedMed 1.0855467974250805 / 1.0855467974250805
+                      gap3.S_Y 1.7125006809500638 / 1.7125006809500638   area.warm 0.25281899307437117 / 0.25281899307437117
+     => NO-OP.
+
+==> measureAll IS UNCHANGED BY THE EDIT ON BOTH SUBJECTS: YES
+    output/dots/measure.mjs and output/recess/measure.mjs call measureAll with three
+    arguments, so the gate's transitive path through cobbles is byte-identical too.

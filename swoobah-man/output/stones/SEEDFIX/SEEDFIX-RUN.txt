@@ -1,0 +1,268 @@
+SEEDFIX — THE SEEDING FIX, ITS NO-OP CONTROL, AND B7 RE-MEASURED
+================================================================================
+swoobah-man · branch swoobah/mobile-p0-and-mote-discipline · HEAD cecf3bc4e52c3c1a0f75d9c229ae1143e7935121
+IO output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0 + TEX.bakes() >= 1
+SEG (new file) {"sigma":1.2,"lmR":5,"k":1.02,"minSeed":8}
+SEG (8777e45)  {"sigma":1.2,"lmR":5,"k":1.02,"minSeed":8}   identical? true
+
+THE FILES THIS ROUND MAY NOT TOUCH — git hash-object against 8777e45
+--------------------------------------------------------------------------------
+  SAME  swoobah-man/js/round.js                      ef1de09a7e443ad21e000798c5dd85ad91935038
+  SAME  swoobah-man/js/math.js                       fdf2366ee7a861aa43dae6401478b454d19ae092
+  SAME  swoobah-man/js/tables.js                     adf5f71c5827a043444280fbcaf63dfe7b2ccb51
+  SAME  swoobah-man/js/entities.js                   093c2fdae4cc312506636c149edba8fa4b8691cd
+  SAME  swoobah-man/js/game.js                       71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+  SAME  swoobah-man/validate.mjs                     de304140ce46adb50d594d15bc81ec40508a79cc
+  SAME  swoobah-man/output/dots/measure.mjs          a038196bbccadadd96c5e8fd069a3dbbe0970242
+  SAME  swoobah-man/output/channels/probe.mjs        c079f4f742b9e20c927e38a8fc52897855cdd12f
+  18 _qa-*.mjs gates enumerated, 0 moved
+  => every frozen file identical to 8777e45? YES
+
+C1  THE SUBJECT, CHOSEN BY FINGERPRINT BEFORE ANY STATISTIC IS COMPUTED
+--------------------------------------------------------------------------------
+  Three probe pages render crack-OFF and hand back nothing but a SHA-256; the
+  modal fingerprint is the subject; the analysis page is redrawn until it
+  renders that subject. No statistic exists on any page before it is accepted
+  or rejected, so nothing about the result can select the page.
+  probe 1  crack-OFF frame sha256 8fcbd302fe4f8496e9acc4c65bc2e02843e12c8dc27883a534f9386d216e1d39
+  probe 2  crack-OFF frame sha256 71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05
+  probe 3  crack-OFF frame sha256 71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05
+  => canonical crack-OFF board 71b1cf809a678a8c... (2 of 3 probes)
+  analysis page accepted on attempt 1
+
+  THE FINGERPRINT-GATE REJECTION RATE, reported as a number every run:
+     crack-OFF frames drawn 4   off-subject 1   rate 0.2500
+     escalation threshold 0.1 (1 in 10)  ->  *** EXCEEDED — the workaround is masking something growing; the hunt happens now ***
+
+THE BUILD THIS PROCESS ACTUALLY SERVED, read back over the wire:
+   COB_S 0.286  COB_AO_A 1.4994  COB_BEV 0.18  COB_GROUT_D 0.60  COB_CONTACT 0.22  CRACK_A 1.4523  CRACK_LIT 0.667
+   js/game.js sha256 4c954e5e459eb04586ab5802914275a31ff6fa7e201183be5dfd5ed6f3867bbe   478740 bytes
+
+C0  THE HOOKS ARE THE VARIABLE — seven shots, ONE page, ONE camera
+--------------------------------------------------------------------------------
+  SHIP   untouched             CRACK_A 1.4523  COB_AO_A 1.4994  sha256 df8ec8baf94ea2c35d07ec6d336fedda4e40795f3199537ad7aabe2f8be80e1f  black     0  cam 1992943096
+  OFF    crackA(0)             CRACK_A 0.0000  COB_AO_A 1.4994  sha256 71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05  black     0  cam 1992943096
+  ON     crackA(null)          CRACK_A 1.4523  COB_AO_A 1.4994  sha256 df8ec8baf94ea2c35d07ec6d336fedda4e40795f3199537ad7aabe2f8be80e1f  black     0  cam 1992943096
+  OFF2   crackA(0) again       CRACK_A 0.0000  COB_AO_A 1.4994  sha256 71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05  black     0  cam 1992943096
+  AO0    crack ON,  baseAO(0)  CRACK_A 1.4523  COB_AO_A 0.0000  sha256 2db84fc7ca40940e0971b303a539bde38f219ed49c397b2eaba6a00ce8886fd7  black     0  cam 1992943096
+  AO0OFF crack OFF, baseAO 0   CRACK_A 0.0000  COB_AO_A 0.0000  sha256 fb5e788f0eea9fbb751e81cabb35bc6ebdeae4593d9c501e1c7a0eda16b4e78d  black     0  cam 1992943096
+  SHIP2  both restored         CRACK_A 1.4523  COB_AO_A 1.4994  sha256 df8ec8baf94ea2c35d07ec6d336fedda4e40795f3199537ad7aabe2f8be80e1f  black     0  cam 1992943096
+  same camera on all seven?            YES
+  ON reproduces SHIP byte for byte?    YES
+  OFF2 reproduces OFF byte for byte?   YES
+  OFF differs from ON?                 YES — the crack variable ran
+  AO0 differs from SHIP?               YES — the baseAO variable ran
+  SHIP2 reproduces SHIP byte for byte? YES — both hooks are fully reversible
+
+ROI  band rows 13..23  (canvas y 437..1025)   canvas 1131x1989
+
+§1  THE NO-OP CONTROL — the edited file against the pre-edit file, THREE subjects
+================================================================================
+  metric-8777e45.mjs is `git show 8777e45:...metric.mjs` verbatim, with only its
+  own import path re-pointed at the shared lib2.mjs. Both files are imported into
+  THIS process and run on the SAME masks. Compared: nSeed, the FULL lab array
+  (2,249,559 entries), the FULL keep array, the comps count, and every downstream
+  statistic with === and no tolerance.
+
+  SUBJECT 1 — the crack-OFF board (no lit seams: the demanded control)
+     nSeed        old   4820   new   4820   SAME
+     comps        old   2408   new   2408   SAME
+     lab array    0 of 2249559 entries differ
+     keep array   0 of 2249559 entries differ
+     regionsOf    old regs 3798 / lava 5 / strips 460   new regs 3798 / lava 5 / strips 460
+     statistics   IDENTICAL to full double precision on all 10 keys
+     SHELL        old 0.9534223841646878   new 0.9534223841646878
+     => NO-OP.
+  SUBJECT 2 — the crack-ON board (lit seams present: proves the DEFAULT path is untouched there too)
+     nSeed        old   2785   new   2785   SAME
+     comps        old   1223   new   1223   SAME
+     lab array    0 of 2249559 entries differ
+     keep array   0 of 2249559 entries differ
+     regionsOf    old regs 1840 / lava 5 / strips 463   new regs 1840 / lava 5 / strips 463
+     statistics   IDENTICAL to full double precision on all 10 keys
+     SHELL        old 0.9472579816521831   new 0.9472579816521831
+     => NO-OP.
+  SUBJECT 3 — the REFERENCE photograph
+     nSeed        old   2551   new   2551   SAME
+     lab array    0 of 921600 entries differ
+     keep array   0 of 921600 entries differ
+     => NO-OP.
+
+  ==> THE DEFAULT PATH IS A NO-OP ON ALL THREE SUBJECTS: YES
+
+FROZEN AXIS L, derived over 938 reference regions exactly as
+stones.mjs / basegrad.mjs derive it:  L = (0.485362, -0.874313)
+REFERENCE, matched-scale rows 273..449, 312 band stones, measured THIS RUN:
+   SHELL 0.9447055389946435   G1 1.045589987603922   G2 1.177080088909670
+   B7's target is the published 0.945 and it does not move; the measured value is
+   printed beside it so the reader can see the ruler reads its own subject.
+
+§2  SEED COUNTS AND POPULATIONS — BEFORE AND AFTER, BOTH STATES
+================================================================================
+  "seeds" is cobbles' own nSeed: the number of connected seed components at or
+  above SEG.minSeed, i.e. the number of labels the watershed starts from.
+
+  state / instrument                                   seeds   labels->band   lava  strips
+  crack OFF   instrument as it was (8777e45)            4820    3798 -> 1135      5     460
+  crack OFF   instrument REPAIRED (default path)        4820    3798 -> 1135      5     460
+  crack ON    instrument as it was (8777e45)            2785    1840 ->  488      5     463
+  crack ON    REPAIRED, pre-glow seed AND flood         4820    3798 -> 1135      5     460
+  crack ON    variant: pre-glow SEEDS only, LIT flood   4820    3694 -> 1108      5     478
+  crack OFF   MUST-FAIL: repair INVERTED (LIT seed field)  2785    1840 ->  488      5     463
+
+  the crack term costs the un-repaired instrument 2035 seeds (-42.2%)
+  the repaired instrument returns the ON seed count to the OFF seed count exactly: YES
+  THE MUST-FAIL: feeding the LIT field as the seed source to the UNLIT board
+  collapses it too — 4820 -> 2785 seeds, band 1135 -> 488. The collapse follows
+  the SEED FIELD, not the measured board, which is the mechanism stated as a test.
+  internal consistency: repaired-ON lab vs OFF lab differ in 0 of 2249559 entries (must be 0 — cobbles never reads img.d)
+
+§3  THE ACCEPTANCE CRITERIA, AS DECLARED BEFORE THE RUN
+================================================================================
+  (a) CENSUS  crack-ON band population >= 90% of the crack-OFF census
+      crack-OFF census 1135   bar 1022   crack-ON REPAIRED 1135   => MET
+      (un-repaired, for the record: 488)
+
+  (b) SELF-MATCH  the matcher against an INDEPENDENT RE-RENDER of the same state
+      OFF n 1135   OFF2 n 1135
+      matched 1135   unmatched OFF 0   unmatched OFF2 0   collisions 0
+      lowest IoU over matched pairs 1.0000000   => MET
+      the must-fail arm — the same regions TRANSLATED:
+        shift 1 px ->  1129 / 1135  (99.5%)
+        shift 2 px ->   930 / 1135  (81.9%)
+        shift 4 px ->   157 / 1135  (13.8%)
+        shift 8 px ->    14 / 1135  (1.2%)
+
+  the cross-state match, crack OFF against crack ON:
+     instrument as it was               matched   279 / 1135   unmatched OFF  856   unmatched ON  209   coll 0   IoU p50 0.8465 min 0.5032
+     REPAIRED                           matched  1135 / 1135   unmatched OFF    0   unmatched ON    0   coll 0   IoU p50 1.0000 min 1.0000
+     variant: pre-glow SEEDS only       matched  1086 / 1135   unmatched OFF   49   unmatched ON   22   coll 0   IoU p50 0.8139 min 0.5035
+
+  (c) THE GRADIENT — loss rate ordered by seam LIFT, the criterion that proves the
+      fix addressed the MECHANISM rather than restoring a count by some other route.
+      LIFT = mean(Y_on)/mean(Y_off) - 1 over each crack-OFF stone's OWN pixels,
+      computed independently of that stone's fate.
+
+     INSTRUMENT AS IT WAS — this is the control that shows the table CAN read a steep gradient   (lost 856 of 1135)
+       decile   LIFT range              n    lost   loss rate
+          1    0.0000 .. 0.0275       113     18    15.9%
+          2    0.0276 .. 0.0730       114     56    49.1%
+          3    0.0731 .. 0.1047       113     83    73.5%
+          4    0.1048 .. 0.1328       114     89    78.1%
+          5    0.1335 .. 0.1592       113     95    84.1%
+          6    0.1596 .. 0.1873       114     96    84.2%
+          7    0.1875 .. 0.2210       113    100    88.5%
+          8    0.2210 .. 0.2593       114    106    93.0%
+          9    0.2595 .. 0.3231       113    103    91.2%
+         10    0.3236 .. 1.0616       114    110    96.5%
+       spread max/min 6.06x   monotone non-decreasing in 8 of 9 steps
+
+     REPAIRED   (lost 0 of 1135)
+       decile   LIFT range              n    lost   loss rate
+          1    0.0000 .. 0.0275       113      0    0.0%
+          2    0.0276 .. 0.0730       114      0    0.0%
+          3    0.0731 .. 0.1047       113      0    0.0%
+          4    0.1048 .. 0.1328       114      0    0.0%
+          5    0.1335 .. 0.1592       113      0    0.0%
+          6    0.1596 .. 0.1873       114      0    0.0%
+          7    0.1875 .. 0.2210       113      0    0.0%
+          8    0.2210 .. 0.2593       114      0    0.0%
+          9    0.2595 .. 0.3231       113      0    0.0%
+         10    0.3236 .. 1.0616       114      0    0.0%
+       spread max/min undefined (0 lost in every decile)   monotone non-decreasing in 9 of 9 steps
+
+     variant: pre-glow SEEDS only, LIT flood   (lost 49 of 1135)
+       decile   LIFT range              n    lost   loss rate
+          1    0.0000 .. 0.0275       113      2    1.8%
+          2    0.0276 .. 0.0730       114      4    3.5%
+          3    0.0731 .. 0.1047       113      7    6.2%
+          4    0.1048 .. 0.1328       114      4    3.5%
+          5    0.1335 .. 0.1592       113      3    2.7%
+          6    0.1596 .. 0.1873       114      2    1.8%
+          7    0.1875 .. 0.2210       113      8    7.1%
+          8    0.2210 .. 0.2593       114      2    1.8%
+          9    0.2595 .. 0.3231       113      5    4.4%
+         10    0.3236 .. 1.0616       114     12    10.5%
+       spread max/min 6.00x   monotone non-decreasing in 5 of 9 steps
+
+      bar: spread <= 1.5x and the monotonicity breaks.
+      REPAIRED spread undefined — 0 lost of 1135 in every decile  => MET
+      STATED PLAINLY: with 0 losses the spread is 0/0 and the ordering has nothing to
+      order. The criterion is met BY CONSTRUCTION, not by a measurement that could
+      have come out otherwise — see §5. The control above is what stops that being a
+      confident zero: the SAME code on the SAME stones reads 15.9% -> 96.5% next door.
+
+§4  B7 RE-MEASURED ON THE REPAIRED, PINNED INSTRUMENT
+================================================================================
+  every row carries the raw-RGBA SHA-256 of the frame it was measured on.
+
+  row                                       SHELL              G1        G2        G3      bandN  ampN  contN
+  REFERENCE (target subject)               0.9447055389946435  1.0456    1.1771       -        312   194   194
+     frame: the reference photograph, decoded by the same Chrome
+  crack OFF  as-it-was == repaired         0.9550351691228113  1.0963    1.8751    0.3018    1135  1019  1019
+     frame sha256 71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05  black 0
+  crack ON   as-it-was (the defect)        0.9734273747571356  1.1105    1.5074    0.2766     488   372   372
+     frame sha256 df8ec8baf94ea2c35d07ec6d336fedda4e40795f3199537ad7aabe2f8be80e1f  black 0
+  crack ON   REPAIRED                      0.8106603283158921  1.1518    1.2690    0.3018    1135  1019  1019
+     frame sha256 df8ec8baf94ea2c35d07ec6d336fedda4e40795f3199537ad7aabe2f8be80e1f  black 0
+  crack ON   variant: SEEDS only           0.9630032635144640  1.1292    1.4658    0.3078    1108   960   960
+     frame sha256 df8ec8baf94ea2c35d07ec6d336fedda4e40795f3199537ad7aabe2f8be80e1f  black 0
+  baseAO 0, crack ON  as-it-was            1.014754968041992   1.0532    1.2357    0.2295     443   298   298
+     frame sha256 2db84fc7ca40940e0971b303a539bde38f219ed49c397b2eaba6a00ce8886fd7  black 0
+  baseAO 0, crack ON  REPAIRED   <- B7 baseline 0.9399844170994381  1.0827    1.0037    0.2886    1290  1131  1131
+     frame sha256 2db84fc7ca40940e0971b303a539bde38f219ed49c397b2eaba6a00ce8886fd7  black 0
+
+  B7's BAND, RE-DERIVED. The target 0.945 does not move — the reference is a fixed
+  photograph. Only the tolerance's BASELINE is re-measured, on the repaired pinned
+  instrument, using B7's own formula 0.20 x |baseline - 0.945|.
+
+     treatment-off baseline SHELL(baseAO 0)   0.9399844170994381
+     tolerance 0.20 x |0.939984 - 0.945|          0.0010031166
+     RE-DERIVED BAND                          [0.943997, 0.946003]
+     the band as previously written           [0.9304, 0.9596]  (both its numbers unpinned — A5-2)
+
+     SHELL on the shipped board, REPAIRED     0.8106603283158921
+     |SHELL - 0.945|                          0.13433967
+     ==> B7 on the repaired instrument: OUT OF BAND   (against the re-derived band)
+         and against the old band:      OUT OF BAND
+
+§5  THE FIXED-POPULATION COMPARISON
+================================================================================
+  On the repaired instrument the OFF and ON populations are THE SAME REGIONS by
+  construction, so "fixed population" and "all band stones" are the same set and
+  the delta below needs no matcher at all. That is the point of the repair, and it
+  is also why §3(b) and §3(c) are identities under it rather than measurements.
+
+  SHELL, crack OFF                                  0.9550351691228113   n 1135
+  SHELL, crack ON, instrument as it was             0.9734273747571356   n 488
+  SHELL, crack ON, REPAIRED                         0.8106603283158921   n 1135
+  delta as the un-repaired all-stones number reads it  +0.018392   (FIXPOP: +0.018392)
+  delta on the REPAIRED instrument, same regions       -0.144375   (FIXPOP fixed-pop: +0.051616)
+
+  FIXPOP's own fixed population, re-derived here: 216 pairs (FIXPOP: 216)
+     SHELL OFF                                      0.8987501780882483   (FIXPOP: 0.8987501780882483)
+     SHELL ON over the ON instrument's own regions   0.9503659102509372   (FIXPOP: 0.9503659102509372)
+     SHELL ON over THE SAME OFF REGIONS (repaired)   0.8010164008647179
+     delta, FIXPOP's way                             +0.051616
+     delta, repaired (identical pixel sets)          -0.097734
+     the difference between those two is everything FIXPOP's IoU>0.5 matching let
+     the ON region's SHAPE contribute, on stones it called the same stone.
+
+  IS THE IMPORTED PARTITION STILL A PARTITION OF THE LIT BOARD?
+     band regions whose pixels are WARM on the lit board: 161 of 351696 px (0.046%)
+     regions rejected as LAVA by regionsOf on the lit board: 5   (on the unlit board: 5)
+     regions cut as STRIPS on the lit board: 460   (unlit: 460)
+
+  pictures: SEEDFIX-OFF-3x.png · SEEDFIX-ON-OLD-3x.png · SEEDFIX-ON-FIXED-3x.png
+  Same band, same camera, same crop. Region boundaries drawn over the frame.
+
+VERDICT
+================================================================================
+  NO-OP on the unlit board (and on the lit board, and on the reference)  PASS
+  CENSUS   1135 >= 1022                                          PASS
+  SELF-MATCH  1135/1135, min IoU 1.000000                          PASS
+  GRADIENT flattened                                                    PASS
+  fingerprint-gate rejection rate 0.2500 (bar 0.1)                       ESCALATE
+  B7 on the repaired instrument                                         OUT OF BAND
+  => TASK 4 (re-solve COB_AO_A) FIRES.
+

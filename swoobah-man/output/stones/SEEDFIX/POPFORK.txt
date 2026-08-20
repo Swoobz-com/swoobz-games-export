@@ -1,0 +1,42 @@
+POPFORK — the same four amplitudes over TWO fixed partitions
+================================================================================
+frozen axis L, DERIVED here over 938 reference regions = (0.485362119635, -0.874313223521)
+reference SHELL re-measured here 0.9447055389946435 over 312 band stones (target stays the published 0.945)
+the canonical crack-OFF subject is declared as 71b1cf809a678a8c...
+
+  probe 1  71b1cf809a678a8c...
+  probe 2  71b1cf809a678a8c...
+  probe 3  71b1cf809a678a8c...
+  modal 71b1cf809a678a8c... (3/3)   == the declared subject? YES
+  analysis page accepted on attempt 1
+  gate: 4 crack-OFF frames drawn, 0 off-subject, rate 0.0000
+
+THE TWO PARTITIONS
+--------------------------------------------------------------------------------
+  P_SHIP  seeds 4820   band stones 1135   frame 71b1cf809a678a8c...  COB_AO_A 1.4994
+  P_ZERO  seeds 5331   band stones 1290   frame fb5e788f0eea9fbb...  COB_AO_A 0.0000
+  p50 diameter in cells  P_SHIP 0.3018   P_ZERO 0.2886
+
+SHELL AT FOUR AMPLITUDES, EACH READ OVER BOTH PARTITIONS
+--------------------------------------------------------------------------------
+  COB_AO_A      over P_SHIP (n 1135)      over P_ZERO (n 1290)     difference   frame sha256
+  0.0000000000  0.9596364216573994     0.9399844170994381     -0.019652    2db84fc7ca40940e...
+  0.2860345294  0.9458229365674412     0.8670498376295190     -0.078773    9c8b4aafeb2e178e...
+  0.7000000000  0.9225979743706080     0.7528281602106898     -0.169770    f79a1ba3b124c9ea...
+  1.4994000000  0.8106603283158921     0.6214750173627290     -0.189185    df8ec8baf94ea2c3...
+
+  the shipped row reproduces the canonical SHIP frame df8ec8ba...? YES
+  and its P_SHIP reading reproduces SEEDFIX/SOLVE's 0.8106603283158921? EXACT
+
+THE SAME SOLVE, RUN ON EACH PARTITION — same three points (A <= 0.7), same fit form
+--------------------------------------------------------------------------------
+  over P_SHIP   SHELL(A) = 0.9601515704 - 0.05313949668 x A   ->  A* = 0.2851282256
+  over P_ZERO   SHELL(A) = 0.9413652317 - 0.2679756867 x A   ->  A* = -0.01356379890
+
+  IS B7 REACHABLE AT A NON-NEGATIVE AMPLITUDE?
+     over P_SHIP  YES, at A* = 0.285128
+     over P_ZERO  NO — A* is negative; the board with NO base shadow already reads below 0.945
+     SHELL at COB_AO_A = 0:  P_SHIP 0.9596364216573994   P_ZERO 0.9399844170994381
+     the two partitions differ on ONE frame by -0.019652, against B7's whole
+     tolerance of 0.0029273 — a factor of 6.7x.
+

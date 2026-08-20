@@ -1,0 +1,220 @@
+{
+ "decl": {
+  "TARGET": 0.945,
+  "TOL_FRAC": 0.2,
+  "BAND_OLD": [
+   0.9304,
+   0.9596
+  ],
+  "ABSURD": 6,
+  "A1": 0.3,
+  "A2": 0.7,
+  "FIT": "least-squares straight line through (0,S0), (A1,S1), (A2,S2); solve SHELL(A*) = 0.945",
+  "MISS": "a confirming run outside the band is a NON-LINEARITY FINDING; exactly one further solve with a stated form is then permitted, and beyond that the job stops and reports",
+  "GATE_PROBES": 16,
+  "GATE_ESCALATE": 0.1,
+  "G1_WIRE": 0.07,
+  "G1_PUB": 1.046,
+  "G2_WIRE": 0.229,
+  "G2_PUB": 1.177,
+  "G3_WIRE": 0.1
+ },
+ "rows": [],
+ "gate": {
+  "probes": [
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "879d6ae48239b41e4e6d897d51d4c4fcbc1137e9cca9232bcba76813c2442378"
+  ],
+  "tally": [
+   [
+    "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+    15
+   ],
+   [
+    "879d6ae48239b41e4e6d897d51d4c4fcbc1137e9cca9232bcba76813c2442378",
+    1
+   ]
+  ],
+  "modalOff": "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+  "drawn": 17,
+  "offSubject": 1,
+  "rate": 0.058823529411764705
+ },
+ "grid": [
+  {
+   "nm": "OFF  ship",
+   "shell": 0.9550351691228113,
+   "g1": 1.096324373253611,
+   "g2": 1.8750503652675627,
+   "ampN": 1019,
+   "contactN": 1019,
+   "g3": 0.30175359780067224,
+   "n": 1135,
+   "sha": "71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05",
+   "black": 0,
+   "crack": 0,
+   "ao": 1.4994
+  },
+  {
+   "nm": "ON   ship",
+   "shell": 0.8106603283158921,
+   "g1": 1.1517944378397762,
+   "g2": 1.2689881598835304,
+   "ampN": 1019,
+   "contactN": 1019,
+   "g3": 0.30175359780067224,
+   "n": 1135,
+   "sha": "df8ec8baf94ea2c35d07ec6d336fedda4e40795f3199537ad7aabe2f8be80e1f",
+   "black": 0,
+   "crack": 1.4523,
+   "ao": 1.4994
+  },
+  {
+   "nm": "OFF  0",
+   "shell": 1.2065081068644845,
+   "g1": 1.0126789440060735,
+   "g2": 1.4239322232837581,
+   "ampN": 1019,
+   "contactN": 1019,
+   "g3": 0.30175359780067224,
+   "n": 1135,
+   "sha": "fb5e788f0eea9fbb751e81cabb35bc6ebdeae4593d9c501e1c7a0eda16b4e78d",
+   "black": 0,
+   "crack": 0,
+   "ao": 0
+  },
+  {
+   "nm": "ON   0",
+   "shell": 0.9596364216573994,
+   "g1": 1.0699370338615415,
+   "g2": 0.9978794013496023,
+   "ampN": 1019,
+   "contactN": 1019,
+   "g3": 0.30175359780067224,
+   "n": 1135,
+   "sha": "2db84fc7ca40940e0971b303a539bde38f219ed49c397b2eaba6a00ce8886fd7",
+   "black": 0,
+   "crack": 1.4523,
+   "ao": 0
+  }
+ ],
+ "solve": {
+  "pts": [
+   [
+    0,
+    0.9596364216573994
+   ],
+   [
+    0.3,
+    0.9452294482103559
+   ],
+   [
+    0.7,
+    0.922597974370608
+   ]
+  ],
+  "slope": -0.05311026306860296,
+  "icept": 0.9601913691023221,
+  "Astar": 0.2860345293846368,
+  "absurd": {
+   "A": 6,
+   "shell": 0.6471866506318078
+  }
+ },
+ "ref": {
+  "shell": 0.9447055389946435,
+  "g1": 1.0455899876039219,
+  "g2": 1.1770800889096704,
+  "n": 312,
+  "L": [
+   0.48536211963472914,
+   -0.8743132235210005
+  ]
+ },
+ "reproduce": {
+  "offShip": 0.9550351691228113,
+  "onShip": 0.8106603283158921,
+  "n": 1135
+ },
+ "own": {
+  "onShip": {
+   "shell": 0.8106603283158921,
+   "g1": 1.1517944378397762,
+   "g2": 1.2689881598835304,
+   "ampN": 1019,
+   "contactN": 1019,
+   "g3": 0.30175359780067224,
+   "n": 1135,
+   "seeds": 4820,
+   "sha": "df8ec8baf94ea2c35d07ec6d336fedda4e40795f3199537ad7aabe2f8be80e1f",
+   "crack": 1.4523,
+   "ao": 1.4994
+  },
+  "on0": {
+   "shell": 0.9399844170994381,
+   "g1": 1.0827486618756523,
+   "g2": 1.003701447039206,
+   "ampN": 1131,
+   "contactN": 1131,
+   "g3": 0.2885583175356021,
+   "n": 1290,
+   "seeds": 5331,
+   "sha": "2db84fc7ca40940e0971b303a539bde38f219ed49c397b2eaba6a00ce8886fd7",
+   "crack": 1.4523,
+   "ao": 0
+  }
+ },
+ "band": {
+  "S0": 0.9596364216573994,
+  "tol": 0.002927284331479885,
+  "band": [
+   0.94207271566852,
+   0.9479272843314799
+  ],
+  "ship": 0.8106603283158921
+ },
+ "confirm": {
+  "A": 0.2860345293846368,
+  "shell": 0.9458229365674412,
+  "g1": 1.0853340454375855,
+  "g2": 1.0450582954948058,
+  "ampN": 1019,
+  "contactN": 1019,
+  "g3": 0.30175359780067224,
+  "n": 1135,
+  "sha": "9c8b4aafeb2e178ec6d5b7b5aa123012c36dd1b3fdfb64a031a3089c347990cf",
+  "black": 0,
+  "crack": 1.4523,
+  "ao": 0.2860345293846368,
+  "own": {
+   "shell": 0.878568619393421,
+   "g1": 1.125528491334969,
+   "g2": 1.036089026749528,
+   "ampN": 1119,
+   "contactN": 1119,
+   "g3": 0.2917919743020722,
+   "n": 1271,
+   "seeds": 5276,
+   "sha": "9c8b4aafeb2e178ec6d5b7b5aa123012c36dd1b3fdfb64a031a3089c347990cf",
+   "crack": 1.4523,
+   "ao": 0.2860345293846368
+  },
+  "inNew": true,
+  "inOld": true
+ },
+ "reversible": true
+}
