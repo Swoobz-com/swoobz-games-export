@@ -1,0 +1,632 @@
+FIXPOP — THE FIXED-POPULATION TEST
+================================================================================
+swoobah-man · branch swoobah/mobile-p0-and-mote-discipline · HEAD 456b897
+js/game.js blob 71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+served over the wire: sha256 4c954e5e459eb04586ab5802914275a31ff6fa7e201183be5dfd5ed6f3867bbe
+                      478740 bytes · CRACK_A 1.4523 · CRACK_LIT 0.667 · COB_AO_A 1.4994
+                      COB_S 0.286 · COB_BEV 0.18 · COB_GROUT_D 0.6 · COB_CONTACT 0.22
+
+A MEASUREMENT ROUND. No shipped file was changed. Nothing was solved. No constant
+is proposed and no bar is touched. Everything written is inside
+output/stones/FIXPOP/. Nothing is committed.
+
+Every number below was measured in this run, on the pinned instrument, with a
+raw-RGBA SHA-256 beside it. The figures this round follows up — +0.018392,
+1135 -> 488, 1019 -> 372, 0.3018 -> 0.2766, and the addendum's 0.2574 / 0.3068 /
+0.1653 / 0.1437 — are used ONLY as REPRODUCTION TARGETS in the two validity
+gates, and are re-derived here before anything is concluded from them (house
+law 9).
+
+  the run          output/stones/FIXPOP/fixpop.mjs
+  the log          FIXPOP-RUN.txt          every row, every fingerprint
+  the data         FIXPOP.json
+  the pictures     FIXPOP-OFF-3x.png · FIXPOP-ON-3x.png · FIXPOP-FATE-3x.png
+                   LOOK AT THESE FIRST. The two board crops are the same band,
+                   same camera, crack term off and on. Nothing about the stones
+                   changes shape; the GROUT goes from near-black to lit orange.
+
+
+================================================================================
+0. METHOD AND THRESHOLDS — WRITTEN BEFORE ANY NUMBER
+================================================================================
+
+0.1 THE TWO STATES. ONE browser process, ONE page load, ONE variable:
+
+      OFF = V.RECESS.crackA(0)      the molten seam removed
+      ON  = V.RECESS.crackA(null)   restored to what the SOURCE says
+
+    The hook drops recRaster AND texBake UNCONDITIONALLY, so neither state can
+    be a stale bake. Two git mirrors were rejected deliberately: the camera is
+    not reproducible across a page load, and a matcher that pairs regions by
+    position cannot survive the follow-cam having eased a different number of
+    frames. Both shots of a pair are ASSERTED to carry the same projection-
+    ladder hash before anything is matched.
+
+0.2 THE INSTRUMENT. output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0 +
+    TEX.bakes() >= 1 — is the only IO. The stone definition, the 2-px erosion,
+    the lava rejection, the shore-strip cut and every amplitude statistic are
+    IMPORTED from output/stones/seg.mjs and output/tilemock2/metric.mjs, so
+    nothing about the subject is written twice.
+
+    WHAT IS COPIED, AND HOW THE COPY IS PROVED. basegrad.mjs is a SCRIPT that
+    runs its whole measurement at import time, so its `shoot()` pose and its
+    `roiOf()` ladder arithmetic — about 60 lines — could not be imported and are
+    copied. The copy is validated END TO END by V1 below, not by inspection.
+
+0.3 THE STATISTIC. SHELL = `baseMed` out of seg.mjs `amplitude()`: the p50 over
+    band stones of (mean Y of the 40% lowest-t SHELL pixels) / (mean Y of the
+    40% highest-t), t = p·L, shell = the region's own 2-px erosion ring.
+    G1 = fixedMed · G2 = contactMed · G3 = p50 diameter in cells.
+    L is derived exactly as stones.mjs derives it, over every counted reference
+    region: L = (0.485362, -0.874313), from 938 regions.
+
+0.4 THE MATCHING RULE. Two regions are THE SAME STONE iff their pixel sets have
+    Jaccard overlap STRICTLY GREATER than 0.5, mutual best.
+
+    The 0.5 is not taste. Above 0.5 the matching is one-to-one BY ARITHMETIC:
+    if A matched B and A' matched B with IoU > 0.5 each, then |A n B| > 0.5|B|
+    and |A' n B| > 0.5|B|, so A and A' would share a pixel — impossible, the
+    regions of one labelling are disjoint. No greedy pass, no tie-break, no
+    ordering dependence. Sensitivity is run at 0.3 / 0.4 / 0.6 / 0.7.
+
+0.5 THE FIXED POPULATION. A matched pair enters it only if BOTH members
+    contribute to EVERY amplitude statistic in their own state: eroded >= 30 px,
+    a non-singular plane fit, shell >= 12 px, and a finite split on both axes.
+    That is the union of amplitude()'s own drop conditions, evaluated with
+    amplitude()'s own imported functions. Anything weaker leaves SHELL and G2
+    taken over different sets again, which is the defect under test. The report
+    asserts that amplitude()'s own n is equal on both sides.
+
+0.6 PART C's CLASSES, in this order:
+      warm share >= 0.50 of the region's pixels        -> WENT_WARM
+      two or more heirs each taking >= 0.20            -> SPLIT
+      otherwise the single dominant heir's disposition under regionsOf's own
+      tests, in regionsOf's own order (clipped, area floor, area ceiling, lava,
+      compactness), plus:
+        heir is a counted stone and is the dominant heir of >= 2 lost regions
+                                                       -> MERGED
+        heir is a counted stone outside the band rows  -> LEFT_BAND
+        heir is a counted stone, none of the above     -> SHRANK
+      A lost region's LIFT — mean(Y_on)/mean(Y_off) - 1 over ITS OWN pixels — is
+      computed independently of its fate, so it can be used to order the losses.
+
+0.7 THE CONTROLS, all run, all reported, none of them optional:
+      C0   the hook is the variable: four shots, one page, one camera
+      C1   THE SUBJECT IS CHOSEN BY FINGERPRINT BEFORE ANY STATISTIC EXISTS
+      V1   the copied pose/ROI/band must reproduce both boards
+      A1   the matcher against itself
+      A2   the matcher against an independent RE-RENDER of the same state
+      A3   the matcher against translated copies (must collapse)
+      C-CLS the classifier against mutated destination maps (every class must
+            be shown able to fire)
+      V2/V2b the addendum's four parked numbers, re-derived on their own subject
+      C3   the off-frame census
+
+
+================================================================================
+1. THE INSTRUMENT ROWS
+================================================================================
+
+1.1 C0 — THE HOOK IS THE VARIABLE, and it is byte-reproducible within a page
+
+      SHIP  (untouched)     CRACK_A 1.4523  sha256 df8ec8baf94ea2c3...  cam 1992943096
+      OFF   crackA(0)       CRACK_A 0.0000  sha256 71b1cf809a678a8c...  cam 1992943096
+      ON    crackA(null)    CRACK_A 1.4523  sha256 df8ec8baf94ea2c3...  cam 1992943096
+      OFF2  crackA(0) again CRACK_A 0.0000  sha256 71b1cf809a678a8c...  cam 1992943096
+
+      same camera on all four                YES
+      restore reproduces untouched           YES, byte for byte
+      the two OFF renders are identical      YES, byte for byte
+      OFF differs from ON                    YES — the variable ran
+      pure #000000 count on every shot        0
+
+      71b1cf80... is the fingerprint SHELLBISECT's ARM CTL published for the
+      pre-crack board, reached there by SUBSTITUTING the constant in a scratch
+      mirror. Reaching the same 32 bytes through the RUNTIME HOOK is an
+      independent confirmation that the hook and the file edit are the same
+      change. df8ec8ba... is that round's HEAD board.
+
+1.2 C1 — THE SUBJECT WAS CHOSEN BY ITS FINGERPRINT, BEFORE ANY STATISTIC
+
+    This instrument still draws an OFF-FRAME at a low rate, and I walked into it
+    twice while building this round (§7a). So the canonical board is declared
+    FIRST and by the FRAME: three probe pages render crack-OFF and hand back
+    nothing but a SHA-256; the modal fingerprint is the subject; the analysis
+    page is re-drawn until it renders that subject. No statistic is computed on
+    any page before it is accepted or rejected, so nothing about the result can
+    select the page.
+
+      probe 1  71b1cf809a678a8c...
+      probe 2  71b1cf809a678a8c...
+      probe 3  879d6ae48239b41e...      <- an off-frame
+      => canonical crack-OFF board 71b1cf80... (2 of 3), analysis page accepted
+         on attempt 1.
+
+1.3 V1 — THE VALIDITY GATE. Does the copied pose / ROI / band reproduce the two
+    boards this round follows up? The targets are reproduction targets; nothing
+    in this file is computed from them.
+
+      statistic   crack OFF measured here     crack ON measured here      target OFF / ON
+      SHELL       0.9550351691228113          0.9734273747571356          0.9550351691228113 / 0.9734273747571356
+      G1          1.096324373253611           1.110536703192798           1.096324373253611  / 1.1105367031927984
+      G2          1.875050365267563           1.507441988277665           1.8750503652675627 / 1.507441988277665
+      G3          0.3017535978006722          0.2766136530603145          0.30175359780067224 / 0.276614
+      band n      1135                        488                         1135 / 488
+      amp n       1019                        372                         1019 / 372
+
+    ==> BOTH BOARDS REPRODUCE TO FULL DOUBLE PRECISION. The copy is faithful.
+
+1.4 THE ENDPOINT SPREAD, measured rather than trusted. Five fresh pages, the
+    order of the two shots reversed on two of them:
+
+      page  order    OFF SHELL              ON SHELL               band n     matched  FIXPOP OFF            FIXPOP ON             n
+        1  OFF,ON   0.9550351691228113  0.9734273747571356   1135/488      279   0.8987501780882483  0.9503659102509372  216
+        2  OFF,ON   0.9550351691228113  0.9734273747571356   1135/488      279   0.8987501780882483  0.9503659102509372  216
+        3  ON,OFF   0.9550351691228113  0.9734273747571356   1135/488      279   0.8987501780882483  0.9503659102509372  216
+        4  OFF,ON   0.9550351691228113  0.9734273747571356   1135/488      279   0.8987501780882483  0.9503659102509372  216
+        5  ON,OFF   0.9550351691228113  0.9734273747571356   1135/488      279   0.8987501780882483  0.9503659102509372  216
+
+      distinct OFF SHELL values 1, spread 0.0000000000
+      distinct ON  SHELL values 1, spread 0.0000000000
+      distinct FIXPOP values    1 and 1, spread 0.0000000000 both
+      distinct OFF frame SHA-256 1 · distinct ON frame SHA-256 1
+
+    The spread on the accepted subject is zero at the resolution of a double,
+    and it is zero on the FIXED-POPULATION statistic too — which matters,
+    because that statistic depends on a matching and could have been unstable
+    without the underlying numbers being. It is not, and the match count (279)
+    and fixed-population size (216) are identical on all five pages, in both
+    shot orders. Every movement reported below is real.
+
+
+================================================================================
+2. PART A — THE MATCHER, ITS CONTROL, AND ITS ERROR RATE
+================================================================================
+
+THE RULE, restated: pixel Jaccard IoU > 0.5, mutual best, one-to-one by the
+arithmetic in §0.4.
+
+A1  IDENTITY SELF-MATCH — the array against itself
+      1135 / 1135 matched, 0 unmatched, 0 collisions.
+
+A2  RE-RENDER SELF-MATCH — THE CONTROL THAT CAN ACTUALLY FAIL. The same state
+    rendered a SECOND time from a fresh bake (crackA(0) -> crackA(null) ->
+    crackA(0)) and matched against the first:
+
+      OFF n 1135   OFF2 n 1135
+      1135 matched · 0 unmatched OFF · 0 unmatched OFF2 · 0 collisions
+      lowest IoU over the matched pairs 1.000000
+
+      ==> 100% MATCHED, ONE-TO-ONE, NO SPLITS, NO MERGES.
+
+    THE ERROR RATE OF THE RULE IS THEREFORE 0 IN 1135, i.e. 0.0000% false
+    separations on an independent re-render of the same state. That is the only
+    condition where the true answer is known, and it is where the rate is
+    measured.
+
+A3  THE MUST-FAIL CONTROL — the same regions TRANSLATED. A matcher that still
+    reports 100% on a moved copy is not looking at position:
+
+      shift 1 px -> 1129 / 1135   99.5%
+      shift 2 px ->  930 / 1135   81.9%
+      shift 3 px ->  499 / 1135   44.0%
+      shift 4 px ->  157 / 1135   13.8%
+      shift 6 px ->   20 / 1135    1.8%
+      shift 8 px ->   14 / 1135    1.2%
+
+A4  THE CROSS-STATE MATCH — crack OFF against crack ON, same page, same camera
+
+      OFF band n 1135    ON band n 488
+      matched 279 · unmatched OFF 856 · unmatched ON 209 · collisions 0
+      IoU over matched pairs   p05 0.5507  p50 0.8465  p95 1.0000  min 0.5032
+      centroid distance, px    p50 0.955   p90 4.362   max 9.105
+
+    THRESHOLD SENSITIVITY, so the reader can see the answer is not a function of
+    the 0.5:
+
+      IoU > 0.3 -> 371 matched, 29 collisions   <- one-to-one FAILS below 0.5,
+      IoU > 0.4 -> 336 matched,  7 collisions      exactly as §0.4 predicts
+      IoU > 0.5 -> 279 matched,  0 collisions
+      IoU > 0.6 -> 241 matched,  0 collisions
+      IoU > 0.7 -> 205 matched,  0 collisions
+
+    The collision counts are themselves a check on the rule: they are non-zero
+    only below the threshold where uniqueness is provable, and zero at and above
+    it. That is the arithmetic of §0.4 showing up in the data.
+
+
+================================================================================
+3. PART B — THE FOUR NUMBERS
+================================================================================
+
+The FIXED POPULATION is 216 matched pairs, each member of which contributes to
+every amplitude statistic in its own state (279 matched pairs before that
+filter). amplitude()'s own n: OFF ramp 216 / contact 216, ON ramp 216 /
+contact 216 — the two p50s are taken over the same number of members.
+
+  SHELL                        crack OFF              crack ON              delta
+    1/2  ALL band stones    0.9550351691228113   0.9734273747571356      +0.018392
+    3/4  FIXED population   0.8987501780882483   0.9503659102509372      +0.051616
+         the fixed-sample move is 2.806x the all-stones move
+
+  G1                           crack OFF              crack ON              delta
+         ALL band stones    1.096324373253611    1.110536703192798       +0.014212
+         FIXED population   1.085656967659370    1.115182238437971       +0.029525
+         the fixed-sample move is 2.077x the all-stones move
+
+  G2                           crack OFF              crack ON              delta
+         ALL band stones    1.875050365267563    1.507441988277665       -0.367608
+         FIXED population   1.729910744399028    1.509924543852282       -0.219986
+         the fixed-sample move is 0.598x the all-stones move
+
+  G3                           crack OFF              crack ON              delta
+         ALL band stones    0.3017535978006722   0.2766136530603145      -0.025140
+         FIXED population   0.3088467103173375   0.3041715040028855      -0.004675
+         the fixed-sample move is 0.186x the all-stones move
+
+  SENSITIVITY — the same four over ALL 279 MATCHED PAIRS, with no amplitude-
+  contribution filter (G3 needs no filter at all, so this is its cleaner row):
+
+         SHELL  0.9026400674644824 -> 0.9517539136044449   +0.049114
+         G1     1.082732703310669  -> 1.114705053153486    +0.031972
+         G2     1.700708286350930  -> 1.510053185773496    -0.190655
+         G3     0.2816997910609519 -> 0.2661233929793485   -0.015576
+
+  reference, measured this run on the same axis: SHELL 0.9447055389946435,
+  G1 1.045589987603922, G2 1.177080088909670, over 312 band stones.
+
+3.1 WHAT THESE FOUR SAY, BEFORE ANY INTERPRETATION IS PUT ON THEM
+
+  THE BRIEF'S FIRST BRANCH IS THE ONE THAT FIRES, AND IT FIRES HARDER THAN THE
+  BRIEF EXPECTED. SHELL does not merely still move on a fixed sample — it moves
+  2.8x AS FAR. On 216 stones that are the same stones in both states, matched
+  one-to-one at IoU p50 0.85 and centroid p50 0.955 px, the crack term moves the
+  base-shadow statistic +0.051616. The all-stones +0.018392 is the SMALLER
+  number, not the larger one.
+
+  THE HYPOTHESIS "IT DOES NOT MOVE ON A FIXED SAMPLE, SO THE ART IS FINE" IS
+  DEAD. It is not weakened; it is the opposite of what the data does.
+
+  AND THE SAMPLE DID CHANGE, MASSIVELY — 856 of 1135, §4. Both things are true,
+  and on SHELL they pull in OPPOSITE directions:
+
+        the move on identical stones                 +0.051616
+        the residual, i.e. everything the change of
+        sample contributes (by subtraction)          -0.033224
+        --------                                     ---------
+        the move as the all-stones statistic reads it +0.018392
+
+  The residual is an identity, not a second measurement, and it is stated as
+  one. What it says is that the population the crack term destroys was, on
+  average, a HIGH-SHELL population: removing it drags the ON p50 down and hides
+  most of the shading move.
+
+  THE FIXED POPULATION IS NOT A RANDOM SUBSAMPLE, AND THIS MUST NOT BE READ AS
+  IF IT WERE. It is the SURVIVORS, and survivors are systematically the stones
+  the crack term barely lit (p50 LIFT 0.0597 against 0.1864 for the lost, §4.3).
+  On the crack-OFF board those 216 read SHELL 0.8988 where all 1135 read 0.9550
+  — an offset of 0.056, larger than the effect under study. So:
+
+    - the +0.051616 is an unbiased measurement of what the crack term does to
+      THOSE 216 STONES, one variable, same camera, same frame pair;
+    - it is NOT an estimate of what the term does to the whole band, and the
+      whole band cannot be measured, because 75% of it does not exist as a
+      measurable object in the ON state;
+    - and the +0.018392 is not that estimate either. It is a mixture of a
+      shading change and a change of subject.
+
+  G1 behaves like SHELL (2.08x). G2 and G3 behave the other way: 60% and 19% of
+  their all-stones moves survive, i.e. G3 — the size statistic — is mostly the
+  sample, which is exactly what §4 shows it must be.
+
+
+================================================================================
+4. PART C — WHERE THE 856 WENT
+================================================================================
+
+4.1 THE INVENTORY IS VALIDATED FIRST. The disposition map is rebuilt from the
+    raw labelling and cross-checked against regionsOf's own three outputs:
+    KEPT 1840 against regs 1840 · LAVA 5 against rejected 5 · STRIP 463 against
+    strips 463. Exact.
+
+4.2 THE WHOLE-ROI LABEL INVENTORY OF BOTH STATES — before any band or matching
+    enters. THIS IS THE MECHANISM, AND IT IS NOT THE ONE THE BRIEF EXPECTED:
+
+    disposition      crack OFF   crack ON   change    p50 area px OFF/ON   total area px OFF/ON
+    KEPT                  3798       1840    -1958        233 /     195     1189905 /   784719
+    BELOW_FLOOR            171        161      -10         33 /      31        5291 /     4836
+    ABOVE_CEILING            0          7       +7          - /   16191           0 /   150068
+    LAVA                     5          5       +0        322 /     322        1758 /     1758
+    STRIP                  460        463       +3        585 /     616      346226 /   577052
+    CLIPPED                386        309      -77          0 /       0       29109 /    51447
+    ALL LABELS            4820       2785    -2035
+    watershed seeds       4820       2785    -2035
+    ROI px NOT warm    1572868    1570461    -2407   <- the stone mask itself
+
+    READ THE LAST TWO ROWS FIRST.
+
+    THE STONE MASK DID NOT MOVE. 2407 px of 1,572,868 = 0.15%. Nothing left the
+    stone through the warm/lava classifier. The lava-rejection hypothesis in the
+    brief is REFUTED, not merely unpopulated: LAVA is 5 regions in both states,
+    the same 5, the same 1758 px.
+
+    WHAT COLLAPSED IS THE SEEDING. The watershed's own seed count falls
+    4820 -> 2785, -42%, and every label is one seed, so the labelling has 2035
+    fewer members on a stone mask that is the same stone mask. cobbles() seeds
+    where Yb > 1.02 x local mean; a LIT SEAM is above its local mean, so the
+    seam becomes seed, adjacent stones flood into ONE label through it, and the
+    partition coarsens.
+
+    AND THE STONE AREA IS CONSERVED — it MOVED between dispositions:
+        KEPT           -405186 px
+        STRIP          +230826 px
+        ABOVE_CEILING  +150068 px
+        CLIPPED         +22338 px
+        BELOW_FLOOR       -455 px
+        ------------------------
+        net             -2409 px   against a stone-mask change of -2407 px
+    The accounting closes to 2 px in 1.57 million. The stone did not vanish and
+    it did not get smaller: it was re-partitioned into objects the counting
+    rules reject — elongated ribbons that follow the seam network (compactness
+    below 0.55 -> STRIP) and blobs over the 12000 px ceiling.
+
+4.3 THE FATE TABLE — 856 of the OFF state's 1135 band stones have no counterpart
+    in the ON state. Their total area is 276940 px = 78.7% of the OFF band stone
+    area.
+
+      class            n     share of lost n    lost area px   share of lost area
+      MERGED         300         35.0%              91513          33.0%
+      STRIP          258         30.1%              84534          30.5%
+      SPLIT          136         15.9%              49288          17.8%
+      ABOVE_CEILING   81          9.5%              29994          10.8%
+      CLIPPED         43          5.0%              14800           5.3%
+      SHRANK          34          4.0%               5513           2.0%
+      LEFT_BAND        3          0.4%               1251           0.5%
+      BELOW_FLOOR      1          0.1%                 47           0.0%
+      WENT_WARM        0          0.0%                  0           0.0%
+      LAVA             0          0.0%                  0           0.0%
+      NO_HEIR          0          0.0%                  0           0.0%
+
+    AND THE OTHER DIRECTION, so the ledger balances: 209 ON band stones have no
+    OFF counterpart — regions the crack term CREATED as counted stones.
+    1135 - 856 + 209 = 488, the ON count exactly.
+
+    THE BRIEF'S TWO NAMED HYPOTHESES BOTH LOSE. "Dropped below the floor" is ONE
+    region out of 856. "Reclassified as lava" is ZERO. 95.5% of the loss by
+    count is MERGED + STRIP + SPLIT + ABOVE_CEILING — four faces of one thing,
+    a coarser partition whose members the shape rules then reject.
+
+    THE EMPTY CLASSES ARE NOT CONFIDENT ZEROS. The same classifier, re-run
+    against destination maps mutated for the purpose:
+      BELOW_FLOOR  with MIN_RAW raised to 1e9      677 of 856 classify BELOW_FLOOR
+      LAVA         with the lava gates at -1       595 of 856 classify LAVA
+      STRIP        with MIN_COMPACT raised to 99   595 of 856 classify STRIP
+      SPLIT        on a synthetic 50/50 ledger     SPLIT
+      MERGED       on a heir claimed by 2 losses   MERGED
+      WENT_WARM    on an all-warm destination      WENT_WARM
+    Every class this table reports as empty is a class the classifier fills on
+    demand.
+
+    THIS CORRECTS SHELLBISECT §7's REASONING. That round wrote "fewer AND
+    smaller is inconsistent with merging — merging gives fewer and larger". The
+    premise is right and the inference is wrong, because merging here is
+    followed by REJECTION: the merged bodies become strips (p50 area 585 -> 616,
+    total 346226 -> 577052) and ceiling-busters (0 -> 7 labels holding 150068
+    px), and both are deleted from the counted pool. What survives to be counted
+    is the small, unmerged residue, so the counted p50 diameter falls
+    (15.03 -> 13.80 px) while the underlying partition gets COARSER.
+
+4.4 ORDERED BY THE THING THE STORY BLAMES. LIFT = mean(Y_on)/mean(Y_off) - 1
+    over each OFF stone's OWN pixels — computed independently of its fate.
+    Deciles over ALL 1135 OFF band stones, so the loss rate is a rate:
+
+      decile   LIFT range            n     lost   loss rate
+        1     0.0000 .. 0.0275     113      18      15.9%
+        2     0.0276 .. 0.0730     114      56      49.1%
+        3     0.0731 .. 0.1047     113      83      73.5%
+        4     0.1048 .. 0.1328     114      89      78.1%
+        5     0.1335 .. 0.1592     113      95      84.1%
+        6     0.1596 .. 0.1873     114      96      84.2%
+        7     0.1875 .. 0.2210     113     100      88.5%
+        8     0.2210 .. 0.2593     114     106      93.0%
+        9     0.2595 .. 0.3231     113     103      91.2%
+       10     0.3236 .. 1.0616     114     110      96.5%
+
+      strictly monotone non-decreasing? NO — ONE single-decile inversion
+      (8 -> 9, 93.0% -> 91.2%, 1.8 points). Nine of ten steps rise.
+      mean LIFT-rank of a LOST stone 656.1 of 1135; of a SURVIVOR 297.6.
+      p50 LIFT   lost 0.1864   survived 0.0597
+
+    A 6.1x spread in loss rate across the LIFT ordering, monotone in nine of ten
+    steps. The lit seam is what selects which stones stop being countable.
+
+
+================================================================================
+5. ADDENDUM — DOES THE COLLAPSE EXPLAIN THE PARKED TWO-POOL SIGN CONTRADICTION?
+================================================================================
+
+THE TWO POOL DEFINITIONS, as code:
+  STONES pool  metric.mjs masks().pool — a 4-connected WARM component over
+               400 px. band = 2 x the largest EDT-from-pool inside the stone.
+  CRACKS pool  crackdet.mjs warmClasses() — a morphological OPENING of the warm
+               mask at 2.0 bead radii, so anything thinner than one pool core is
+               NOT pool. band = 2 x median bandCoord half-width.
+The statistic is S1 = sqrt(area) / band, p50. Same stones, two denominators.
+
+V2 / V2b — THE VALIDITY GATE. The four parked numbers, re-derived:
+      REF  stones pool  0.2574034550711700   target 0.2574   OK
+      REF  cracks pool  0.1652563825043848   target 0.1653   OK
+      OURS stones pool  0.3067888285220508   target 0.3068   OK
+      OURS cracks pool  0.1437471056468732   target 0.1437   OK
+    The two OURS rows are quoted on THEIR OWN SUBJECT — the grabOurs frame
+    (sha 04461f849bf5df2f...) through recon.mjs's ROI, 494 band stones — because
+    that is what the parked numbers were taken on. Measured instead on
+    basegrad.mjs's re-shot frame through ITS ROI they read 0.3060 / 0.1429, and
+    the ~0.0008 difference is that named change of subject and nothing else.
+
+5.1 THE FOUR ASKED FOR (on the FIXPOP frames, S1 p50):
+
+    population         pool      crack OFF   crack ON   OURS/REF OFF   OURS/REF ON
+    ALL band stones    STONES     0.2607      0.3060      1.0129x        1.1886x
+    ALL band stones    CRACKS     0.1340      0.1429      0.8108x        0.8645x
+    FIXED (matched)    STONES     0.3046      0.3114      1.1835x        1.2097x
+    FIXED (matched)    CRACKS     0.1398      0.1410      0.8458x        0.8530x
+
+    reference   STONES pool 0.2574 (n 312)   CRACKS pool 0.1653 (n 312)
+
+5.2 THE LOAD-BEARING SENTENCE
+
+    NO. THE TWO DEFINITIONS STILL DISAGREE IN SIGN WITH THE POPULATION HELD
+    FIXED, AND THE DISAGREEMENT IS BARELY AFFECTED BY HOLDING IT.
+
+    On the fixed population, crack term ON: stones pool 1.2097x TOO BIG, cracks
+    pool 0.8530x TOO SMALL. Crack term OFF: 1.1835x too big, 0.8458x too small.
+    The sign flips with the pool in all four cells. The population collapse is
+    NOT the explanation, and the "0.87x too small" reading does NOT move toward
+    the stones-pool reading when the crack term is off — it moves from 0.8645x
+    to 0.8108x, i.e. slightly FURTHER away.
+
+5.3 WHAT THE CONTRADICTION IS INSTEAD, RE-MEASURED HERE
+
+    It is the denominator, and it is a property of the two POOL MASKS on OUR
+    board specifically:
+
+      band width, px, p50 over the band stones
+        OURS OFF   stones 68.0    cracks 116.0     ratio 1.71
+        OURS ON    stones 58.1    cracks 111.8     ratio 1.92
+        REFERENCE  stones 50.0    cracks  66.0     ratio 1.32
+
+      pool pixels in the ROI
+        OURS OFF   stones 498258  cracks 415400    cracks/stones 0.834
+        OURS ON    stones 498485  cracks 414840    cracks/stones 0.832
+        REFERENCE  stones 102366  cracks  94421    cracks/stones 0.922
+
+    The two pools disagree about OUR band by 1.92x and about the REFERENCE's by
+    1.32x — a 1.45x asymmetry. The opening at 2.0 bead radii deletes our thin
+    wall vein and does not delete the reference's pools, so our band grows under
+    the cracks definition and the ratio inverts. That is the same mechanism
+    COBS.txt §1.5 recorded; it is re-measured here on the pinned instrument and
+    it survives the fixed population.
+
+5.4 ONE CAUTION, REPORTED AND NOT ACTED ON
+
+    The STONES-pool number is itself population-sensitive by MORE than the
+    quantity it is used to argue about. On the crack-OFF board it reads 1.0129x
+    over all band stones and 1.1835x over the fixed population — a 0.17x swing
+    from the choice of pool membership alone, on ONE board with ONE denominator
+    definition. Any future size bar written on this statistic has to state which
+    population it is over.
+
+    NOTHING IS REOPENED. COB_S stays locked at 0.286. No stone-scale value is
+    proposed here and none is implied. The reconciliation asked for is reported:
+    the two definitions do not reconcile, one clean instrument does not fall out
+    of this round, and the parked entry's "the sign is unknown" remains the
+    correct state of that question.
+
+
+================================================================================
+6. PART D — THE CONSEQUENCE, STATED AS EVIDENCE
+================================================================================
+
+The brief offered three readings. The evidence supports BOTH of the first two,
+in these proportions, and it rules out the second AS AN EXCLUSIVE EXPLANATION.
+
+  (a) THE BASE SHADOW GENUINELY CHANGED.  SUPPORTED, and it is the LARGER of
+      the two terms. On 216 stones that are the same stones in both states,
+      matched one-to-one on a matcher with a measured 0-in-1135 error rate,
+      SHELL moves +0.051616 — 2.806x the all-stones +0.018392, and away from
+      the reference's 0.9447, not toward it. G1 moves +0.029525, 2.077x its own
+      all-stones move. The proposition "SHELL does not move on a fixed sample,
+      so the art is fine and B7 needs re-deriving" IS REFUTED BY MEASUREMENT.
+
+  (b) THE SAMPLE CHANGED.  ALSO SUPPORTED, and it is enormous: 856 of 1135 band
+      stones (75.4% by count, 78.7% by area) have no counterpart, and 209 new
+      ones appear. On SHELL it acts in the OPPOSITE direction to (a) and hides
+      64% of the shading move: +0.051616 on identical stones becomes +0.018392
+      once the sample is allowed to change. On G3 it is almost the whole story
+      (only 19% of the size move survives), and on G2 it is 40%.
+
+  (c) THEREFORE, AND THIS IS THE PART NEITHER BRANCH OF THE BRIEF CONTAINS:
+      the +0.018392 IS NOT A CLEAN MEASUREMENT OF EITHER TERM. It is a mixture
+      of a real shading change and a change of subject, and the two have
+      opposite signs, so the number understates the shading. A solve aimed at
+      moving that number by a stated amount would be aiming at a target whose
+      value depends on which stones the segmenter can still see.
+
+      Equally, the fixed-population +0.051616 is not a whole-band figure: the
+      fixed population IS the survivors, and the survivors are the low-LIFT
+      stones (p50 LIFT 0.0597 vs 0.1864), reading SHELL 0.8988 on the OFF board
+      against the full population's 0.9550. The unbiased whole-band answer is
+      not obtainable from this board, because 75% of the band has no measurable
+      counterpart in the ON state.
+
+  AND ONE FINDING THAT SITS UNDER ALL OF IT: the population did not collapse
+  because stones stopped existing. The stone mask is unchanged to 0.15%, no
+  region became lava, and one region fell under the area floor. The watershed's
+  SEED COUNT fell 4820 -> 2785 because a lit seam is brighter than its own local
+  mean and therefore seeds, and the merged bodies were then deleted by the
+  compactness cut and the area ceiling. THE SEGMENTER IS RE-READING A LIT BOARD.
+
+  WHAT IS NOT SAID HERE, DELIBERATELY: whether COB_AO_A should be re-solved,
+  whether B7 should be re-derived, and what either would be aimed at. Those are
+  Tim's calls and taking them in this file would destroy the evidence.
+
+
+================================================================================
+7. WHAT I COULD NOT ESTABLISH — STATED PLAINLY AS UNVERIFIED
+================================================================================
+
+a) THE OFF-FRAME'S CAUSE IS UNKNOWN. Across the four executions of this file
+   the instrument drew four distinct crack-OFF fingerprints: the canonical
+   71b1cf80..., plus 065ffc43..., cdef8841... and 879d6ae4... . One of them —
+   879d6ae4... with SHELL 0.9532 and band n 1135/487 — is the pair SHELLBISECT
+   already recorded as an off-frame on this board.
+   I INITIALLY BLAMED grabRef() for it, because the first execution decoded the
+   reference JPEG inside the measured page. THAT ATTRIBUTION IS NOT SUPPORTED: a
+   later execution drew an off-frame on a page grabRef never touched. The
+   reference is on its own page in the shipped harness anyway, but the cause is
+   not established and is recorded as not established.
+   In THIS run's 8 pages, 7 drew the canonical board and 1 did not, and the
+   analysis page was selected by fingerprint BEFORE any statistic existed.
+   Within a page the treatment is byte-reproducible (C0), so the residual is a
+   page-load term and not the crack hook.
+
+b) THE FIXED POPULATION IS NOT A RANDOM SUBSAMPLE and no correction for that is
+   attempted. §3.1 states the bias and its size (SHELL 0.8988 vs 0.9550 on the
+   same board) rather than adjusting for it. An inverse-probability reweighting
+   by LIFT decile was NOT run.
+
+c) THE DECOMPOSITION IN §3.1 (+0.051616 shading, -0.033224 sample) IS AN
+   IDENTITY, NOT TWO MEASUREMENTS. Only the first term is measured; the second
+   is what is left over. It is labelled that way everywhere it appears.
+
+d) I DID NOT MEASURE THE SEED MASK ITSELF, only the seed COUNT that cobbles()
+   returns. The claim "a lit seam is above its own local mean and therefore
+   seeds" is read off the code and corroborated by the seed count, the LIFT
+   ordering and the two pictures — it is not a direct measurement of which
+   pixels became seeds.
+
+e) THE 0.20 SPLIT SHARE AND THE 0.50 WARM SHARE ARE DECLARED, NOT DERIVED. The
+   IoU 0.5 is derived (§0.4); those two are not, and no sensitivity was run on
+   them. They govern only the boundary between SPLIT / MERGED / WENT_WARM, not
+   the total loss count, and WENT_WARM is empty by 3 orders of magnitude, so a
+   different warm share would not populate it.
+
+f) MERGED IS DEFINED BY THE DOMINANT-HEIR COUNT, so a merge of two OFF regions
+   where one of them keeps IoU > 0.5 with the merged body counts as one MERGED
+   and one match, not as two MERGED. That is the honest reading of a merge that
+   is mostly one stone, and it means the MERGED count of 300 is a LOWER bound on
+   how many stones were absorbed into another label.
+
+g) ONLY THE BAND ROWS (13..23, canvas y 437..1025) WERE MATCHED. The whole-ROI
+   inventory in §4.2 is reported over the whole ROI, but the fate table, the
+   matcher and every Part B number are band-only, exactly as SHELL is.
+
+h) THE ADDENDUM RUNS ON THE STONES-POOL AND CRACKS-POOL BANDS ONLY. It does NOT
+   re-run the cracks round's seam-spacing statistic S2, its rho, or its
+   completeness term, so nothing here bears on the "x2 identity" artefact
+   recorded in HANDOFF §4.0b item 2.
+
+i) NO PICTURE OF THE REFERENCE IS PRODUCED and no reference overlay is shown.
+   The reference enters only as the frozen axis L and as the addendum's
+   denominator, both of which are numbers this run re-derived.
