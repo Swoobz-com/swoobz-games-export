@@ -1,0 +1,58 @@
+[pin] puppeteer.launch is pinned to: --no-sandbox --force-color-profile=srgb --disable-lcd-text --hide-scrollbars --disable-gpu
+[pin] a discarded warm-up page precedes the first http navigation of every browser
+[pin] warm-up page loaded and discarded: http://127.0.0.1:5188/
+
+  THE DOT vs THE MATERIAL BEHIND IT — at 377 CSS px, shipped camera
+
+  0 of 509 dots have stone in front of them   <- THE X-RAY POPULATION IS EMPTY (POV_WALL_TILES 0)
+
+  Pixel 7        412x915 DPR 2.625   canvas 990x1741 device px   41 camera positions
+    measured 509/509 dots   never on canvas 0   dot 6.55 CSS px wide
+    X-RAYED ARM  0 fully invisible of 0 measured  -> VACUOUS — no dot on this board has stone in front of it
+    ZERO-FULLY-INVISIBLE (0 device px of the dot reached the screen): 0  -> PASS
+    MUST-FAIL CONTROL  6 named dots DELETED from the A render at (4,2)
+      drawn   (8,1) 105px  (9,1) 102px  (10,1) 100px  (11,1) 104px  (13,1) 101px  (14,1) 104px
+      deleted (8,1) 0px  (9,1) 0px  (10,1) 0px  (11,1) 0px  (13,1) 0px  (14,1) 0px
+      -> CONTROL HOLDS — reached goes >0 -> 0 off one variable, so ZERO-FULLY-INVISIBLE can fire
+    median separation 5.22:1
+
+    WORST BY SEPARATION            tile     sep      dE00   ink            surround
+      seen from ( 4,45)            ( 8,26)   1.589:1    8.87  #44241e  #2d181e  L 0.015  276px reached
+      seen from ( 3,33)            ( 8,34)   1.671:1    7.79  #412221  #2a171e  L 0.015  357px reached
+      seen from (17,33)            (21,26)   1.673:1    8.69  #42231f  #29161c  L 0.013  274px reached
+      seen from ( 8, 3)            (16,15)   1.738:1    5.44  #3f2020  #2f181e  L 0.015  185px reached
+      seen from ( 8,15)            ( 9, 1)   1.742:1   11.27  #4f2824  #2a151c  L 0.014  100px reached
+
+    ON THE BRIGHTEST SIDE FACE     tile     sep      dE00   ink            surround
+      seen from (10,25)            (15, 8)   4.414:1   19.97  #7e4637  #371d23  L 0.020  143px reached
+      seen from ( 8, 9)            ( 3,14)   4.579:1   23.70  #824833  #301a21  L 0.020  184px reached
+      seen from ( 8,15)            ( 3, 8)   5.845:1   20.42  #78412e  #341c23  L 0.020  141px reached
+      seen from ( 8,27)            ( 3,13)   2.626:1   11.83  #562f2a  #301a22  L 0.019  177px reached
+      seen from (16,14)            (11, 1)   6.486:1   17.93  #763d2a  #391f23  L 0.019  102px reached
+
+  iPhone 14 Pro  393x852 DPR 3   canvas 1131x1989 device px   41 camera positions
+    measured 509/509 dots   never on canvas 0   dot 6.55 CSS px wide
+    X-RAYED ARM  0 fully invisible of 0 measured  -> VACUOUS — no dot on this board has stone in front of it
+    ZERO-FULLY-INVISIBLE (0 device px of the dot reached the screen): 0  -> PASS
+    MUST-FAIL CONTROL  6 named dots DELETED from the A render at (4,2)
+      drawn   (8,1) 130px  (9,1) 130px  (10,1) 128px  (11,1) 130px  (13,1) 128px  (14,1) 130px
+      deleted (8,1) 0px  (9,1) 0px  (10,1) 0px  (11,1) 0px  (13,1) 0px  (14,1) 0px
+      -> CONTROL HOLDS — reached goes >0 -> 0 off one variable, so ZERO-FULLY-INVISIBLE can fire
+    median separation 5.27:1
+
+    WORST BY SEPARATION            tile     sep      dE00   ink            surround
+      seen from (16,26)            ( 8,26)   1.581:1    8.87  #44241e  #2d181e  L 0.015  362px reached
+      seen from ( 4, 2)            ( 8,34)   1.682:1    7.62  #412221  #2a161d  L 0.015  463px reached
+      seen from (16,14)            (21,26)   1.699:1    8.23  #41221f  #29161c  L 0.013  361px reached
+      seen from (21,27)            (16,15)   1.736:1    5.44  #3f2020  #2f181e  L 0.015  247px reached
+      seen from (21,21)            ( 9, 1)   1.737:1   10.81  #4f2824  #2b161c  L 0.014  133px reached
+
+    ON THE BRIGHTEST SIDE FACE     tile     sep      dE00   ink            surround
+      seen from (21,21)            (15, 8)   4.340:1   20.56  #804737  #371d23  L 0.020  182px reached
+      seen from (12,21)            ( 3,14)   4.726:1   23.86  #834833  #301a21  L 0.020  242px reached
+      seen from ( 8,15)            ( 3, 8)   5.761:1   20.38  #79412f  #341c23  L 0.020  185px reached
+      seen from (10,25)            ( 3,13)   2.440:1   11.83  #562f2a  #301a22  L 0.019  229px reached
+      seen from (11, 8)            (11, 1)   6.058:1   18.73  #783e2a  #381f23  L 0.019  131px reached
+
+  numbers in output/extrude/xrayworst.json
+

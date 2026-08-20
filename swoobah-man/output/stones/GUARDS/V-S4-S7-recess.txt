@@ -1,0 +1,40 @@
+[pin] puppeteer.launch is pinned to: --no-sandbox --force-color-profile=srgb --disable-lcd-text --hide-scrollbars --disable-gpu
+[pin] a discarded warm-up page precedes the first http navigation of every browser
+[pin] warm-up page loaded and discarded: http://127.0.0.1:5395/
+
+  RECESS — the board as one slab with the lava cut into it
+  ----------------------------------------------------------------------------
+  PASS   THE LAVA AREA is the reference's, at the SHIPPED sub-cell inset
+           24.38% of the board at m = 0.469, against the reference's 22.00% inside its own ROI (tolerance 3 points) · measured through the renderer's OWN warped true-EDT field, not a second implementation
+  RED    [control] the SAME field at a WHOLE-CELL inset, and the SAME inset through a min-of-box-SDF — the two ways to get this wrong
+           whole-cell (m = 1.0): 5.36% — the 5.1% the brief names · min-of-box-SDF at m = 0.469: 0.00% — a box SDF saturates at half a cell, so the pool is DELETED · the true EDT at m = 0.5: 18.95%
+  PASS   ZERO GOLD STUDS — not one rivet is painted anywhere on the board
+           0 stud blits in a full frame, counted at coinSprites, the one call site that can paint one
+  RED    [control] the SAME counter, with DOT_STUD put back — a counter stuck at zero would pass the check above forever
+           509 stud blits with the sheet re-enabled
+  PASS   THE MONEY DID NOT MOVE — 509 dots, every one of them ON A ROUTE and every one of them PAINTED
+           509 dots in the layout · 0 on a blocked cell · 0 whose corridor axis the open-neighbour mask cannot name · 469 of 469 put ink on the board (40 excluded: they are under the opaque banner plate) · 509 dots ARE the 509 rungs of the exact-96.000000% ladder, so this is a change of ART and of nothing else
+  RED    [control] the same per-dot test, fed a grid with ONE dot removed
+           468 painted against 469
+  PASS   PROTECT #6 SURVIVES THE COAL — a settled board is byte-identical on every frame, proved on real pixels
+           24 renders of a RESOLVED board at 24 different frame counters produced 1 distinct frame(s) (568a6938) · validate.mjs can no longer see this: its stillness check counts BLITS and the dot is a path again, so it reports "the settled board emitted no blits at all". The property has not changed and is re-proved here at the level it is actually about
+  RED    [control] the same hash, fed a LIVE board over the same frame counters — a hash that could not tell them apart would pass on a board that never moved
+           24 distinct frames while live, against 1 settled
+  PASS   THE GLOW IS STRETCHED ALONG THE CORRIDOR — so consecutive coals fuse into a RIBBON instead of reading as beads
+           east-west dots 2.725x longer along the corridor than across it (n=136) · north-south dots 3.102x (n=316) · the axis comes from the cell's own OPEN-NEIGHBOUR MASK, and the measurement is normalised by the row's own ground squash so a round halo cannot score for free
+  RED    [control] the SAME measurement with the halo made ROUND (VIEW.RECESS.roundGlow) — one variable, same process
+           round: east-west 1.678x · north-south 1.572x, against 2.725 / 3.102 stretched · git e074a25 for reference reads 1.408 / 1.670, and it is NOT a clean control: its dot is a standing COIN SPRITE, taller than it is wide before anything is stretched
+  PASS   THE LIP PROFILE — a RECESS, measured against the reference's own crossing profile
+           FAR peak at t=0 5.32 [reference 2.29] · NEAR minimum 0.92 [reference 0.74] · lava-side contact 0.793 / 0.689 / 0.794 / 0.715 FAR/NEAR/LEFT/RIGHT [reference 0.67-0.78], 2 of 4 in band · every boundary pixel is BRIGHTER than its own stone baseline and the NEAR side alone carries a shadow, which is what makes it a hole rather than a sticker · FAR/NEAR are stepped in the VERTICAL px-per-cell at each crossing's own depth (ruler 0.7600-1.0436 of the mid-board anchor across this ROI), LEFT/RIGHT in the horizontal one the render scale already fixes
+  RED    [control] the SAME profile on the FLAT board (VIEW.RECESS.flat) — no lip, no spill, no bevel
+           near-lava stone lift at t=-1 (two px out, clear of the resample kernel): treated 3.11 / 4.51 / 3.59 / 3.54 against flat 1.96 / 2.46 / 1.99 / 1.75 — the flat board's STRONGEST direction (2.46) must fall below the treated board's WEAKEST (3.11) · NEAR minimum 0.97 against 0.92 — flat has no shadow to find · the retired t=0 arm reads 4.14 against 5.32, a ratio of 0.78, and it got REDDER the further the treated board's FAR peak ran over the reference's own 2.29 — a control that rewards the excess under repair is upside down
+  RED    [control] the SAME shot and the SAME lipProfile on git 0d68afb — the real build whose POOL INTERIORS are the defect
+           contact 0.625 / 0.609 / 0.629 / 0.552, 0 of 4 in band, against this build's 0.793 / 0.689 / 0.794 / 0.715 at 2 of 4 · that build's plateau climbs +23% / +27% / +5% / +12% across t=4..14 where the reference's is +7.5% / -2.0% / -3.1% / +9.1%, and a denominator that climbs is a contact ratio that falls · if this line ever goes GREEN the check has stopped seeing pool interiors
+  RED    [control] the SAME pixels off the SHIPPED pitched board, measured with the OLD horizontal-only ruler and with the new one (the agreement arm uses a substituted POV_KY = 1 build)
+           pitched board, FAR peak at t=0: OLD ruler 5.42 -> RED (wrong units) against NEW ruler 5.32 -> GREEN · NEAR minimum OLD 0.94 against NEW 0.92 · worst disagreement across the FAR/NEAR profiles 27.02% (must exceed 2%: the vertical px-per-cell runs 0.7600-1.0436 of the anchor across this ROI, so a board-wide constant cannot be right at both ends) · LEFT/RIGHT disagree by 0.0e+0 — the two arms that keep the horizontal ruler are BIT-IDENTICAL, so the correction did not leak into arms it does not own · and on a POV_KY = 1 board the two rulers agree to 7.8e-15, which is why not one bound in this file moved: the ruler changed, the bar did not
+
+  ROUTE-vs-LAVA (the plan's own gate, unretargeted)
+    13 of 1150 cells misclassifiable by the best single brightness threshold
+    worst cells (col,row,L,isWall): (11,3) 0.01178 W · (13,3) 0.0135 W · (13,29) 0.01447 W · (5,7) 0.01481 W · (3,20) 0.01514 W · (20,29) 0.01565 W · (3,7) 0.01723 W · (9,39) 0.01746 W · (13,20) 0.01768 W · (10,17) 0.01791 W · (18,47) 0.0182 W · (16,1) 0.02065 o · (12,1) 0.03543 o
+
+  ALL GREEN, AND EVERY CONTROL WENT RED

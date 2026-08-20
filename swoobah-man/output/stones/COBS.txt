@@ -1,0 +1,570 @@
+THE COB_S ROUND — stone density / scale
+================================================================================
+MAKER's report against output/stones/PREREG-COBS.txt.
+
+  repo HEAD              c4b7c7b
+  js/game.js  before     350fad000b0109c8c31bf04035afa71588176e98
+  js/game.js  after      71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+  instrument             output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0
+                         + TEX.bakes() >= 1, unchanged (blob 4d704eb4)
+
+  ############################################################################
+  #  COB_S DID NOT MOVE. IT IS STILL 0.286.                                  #
+  #  C-S2's OWN ABANDON CLAUSE FIRED: THE MECHANISM DOES NOT DRIVE THE BAR.  #
+  #  The only change to js/game.js is TWO INSTRUMENT HOOKS (+50 / -1 lines). #
+  #  The shipped frame is BYTE-IDENTICAL to the pre-round board:             #
+  #     04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45     #
+  #  — the same raw-RGBA SHA-256 the crack round published for SHIP          #
+  #    (output/cracks/CRACKBAR-SHIPFIX.txt). No art moved. RTP untouched.    #
+  ############################################################################
+
+================================================================================
+1. E-S1 — THE RECONCILIATION, AND ITS VERDICT
+   full run: output/stones/RECON.txt · RECON.json
+================================================================================
+
+1.1 THE VALIDITY GATE FIRED, AND IT IS THE ROUND'S FIRST FINDING.
+
+recon.mjs measures BOTH statistics on BOTH subjects in one process off one frame
+per subject, and refuses to conclude anything until it reproduces the four
+published numbers it is reconciling. Three of the four reproduce. One does not:
+
+  STONES.txt:254  REF  diameter / band    measured 0.2574   published 0.257   OK
+  CRACKS.txt:510  REF  half-widths/seam   measured 0.5375   published 0.538   OK
+  CRACKS.txt:510  OURS half-widths/seam   measured 0.2148   published 0.200   OK
+  STONES.txt:271  OURS diameter / band    measured 0.3068   published 0.218   MISS by 0.0888
+
+  AND THE ONE THAT MISSES IS NOT A TRANSCRIPTION ERROR — IT IS A DIFFERENT
+  BOARD. Serving `V.RECESS.crackA(0)` reproduces CRACKS.txt's published
+  "term off" fingerprint f624d30671b0... EXACTLY and its half-widths/seam
+  reads 0.2000 — the published value to four decimals. The code path is the
+  published code path. What no longer exists is STONES.txt's SUBJECT:
+  that file was written 18 Aug 13:16, i.e. BEFORE the base shadow
+  (COB_AO_A 0 -> 1.4994), BEFORE COB_BEV 0.30 -> 0.18, BEFORE Job 2's depth
+  grade, BEFORE Job 3's crack term, and it rendered through stones.mjs's own
+  `shoot()` on an UNPINNED instrument.
+
+  ==> MEASURED THIS ROUND, ON THE PINNED INSTRUMENT, ON THE BOARD AS IT SHIPS:
+      B-S1's OURS_0 IS 0.3068, NOT 0.218, AND THE SIGN OF THE SIZE FINDING IS
+      REVERSED. The reference reads 0.2574. Ours is 1.19x TOO BIG on this
+      statistic, where the prereg's prose says 1.18x too small.
+      This is law (9) doing exactly what it was adopted for, on the prereg's
+      own headline number.
+
+  AND THE REVERSAL IS ENTIRELY IN THE BAND, NOT IN THE STONE. B-S1 is a ratio
+  and only one of its two terms moved:
+
+      OUR STONE DIAMETER, matched band   STONES.txt 18 Aug   this round
+        p50, px                                 14.0            13.98
+        p50, in cells                          0.283           0.2833
+      THE BAND IT IS DIVIDED BY
+        width, in cells                         1.43             1.17
+
+      The numerator is the SAME to three decimals across five days, four
+      shipped constants and a change of instrument. The denominator moved 18%.
+      So "our stones are the wrong size" was never what this statistic was
+      saying — and section 1.5 shows the band term is the one with two
+      incompatible definitions in this repo, and the one that flips the sign
+      depending on which is used.
+
+1.2 THE "x2" IDENTITY IS NOT AN IDENTITY. IT NEVER WAS.
+
+With A = stone area, L = DETECTED seam length, W = local band width, D = stone
+diameter, S1 = D/W and S2 = (A/L)/(W/2), then with no assumption whatever
+
+        S2 / S1  =  2A / (L D)  =  2 / (rho D),        rho = L / A
+
+so the factor between the two statistics is 2/(rho*D), and rho*D — detected seam
+length per stone diameter — is a property of HOW MUCH OF THE NETWORK THE
+DETECTOR FINDS. The prereg's "the second = 2x the first" is the special case
+rho*D = 1. Measured, matched-scale band, one code path:
+
+                              REFERENCE      OURS
+    S1  diameter / band          0.2574     0.3068
+    S2  half-widths / seam       0.5375     0.2148
+    S2 / (2 x S1)                 1.044      0.350     <- 1.000 = the premise holds
+    rho x D                      0.5993     1.0331
+    2 / (rho x D)                 3.337      1.936
+    detection completeness        0.558      1.175     <- rho / rho_segmentation
+
+  READ THE LAST ROW FIRST. "Completeness" is the detected ridge length over the
+  SEGMENTATION's own boundary length, both on the same subject, under one
+  digital-length convention (a label boundary is 2 px thick and a ridge is 1,
+  so the boundary count is halved). The convention is identical on both
+  subjects, which is what makes the RATIO mean something; the absolute carries
+  a staircase bias I did not calibrate out (section 9e).
+
+  The reference "satisfies" the identity by coincidence: its detector recovers
+  a little over half of its own segmented seam network, and 2/(rho*D) happens
+  to land near 2. Ours recovers MORE ridge length than its segmentation has
+  boundary — i.e. the detector is finding ridges INSIDE stones, which is
+  splitting — and the factor lands near 1. The two completenesses differ by
+  2.11x. Neither number is a property of stone size.
+
+  AND THE CROSS-CHECK THAT MAKES THAT ATTRIBUTION STICK: rho_segmentation x D,
+  the same quantity taken off the SEGMENTATION rather than the detector, reads
+  1.074 on the reference and 0.879 on ours — within 22%, i.e. roughly the shape
+  constant it should be. It is the DETECTED rho x D that differs 1.72x. The
+  difference lives in the detector, not in the field.
+
+1.3 C-E1 — GROUND TRUTH KILLS THE 2.69x ASK OUTRIGHT.
+
+Voronoi cobble fields of KNOWN diameter inside lava-bounded bands of KNOWN
+width, built the way STONES.txt C1 built the fields that validated the
+segmenter, run through the identical code path:
+
+    D_true 14 px, band 200   S1 0.1109   S2 0.1082   S2/(2 x S1) 0.488
+    D_true 30 px, band 200   S1 0.1704   S2 0.1163   S2/(2 x S1) 0.341
+
+  The claimed identity is FALSE BY 2-3x ON A FIELD BUILT TO SATISFY IT.
+  And over a TRUE 2.14x change of stone size:
+
+    S1       0.1109 -> 0.1704   = 1.537x    (compressive, but it tracks)
+    S2       0.1082 -> 0.1163   = 1.075x    <- SEVEN AND A HALF PERCENT
+    rho x D   1.284 ->  2.163   = 1.685x    (a size-free constant would read 1.00)
+
+  ==> THE SEAM-SPACING STATISTIC IS NOT A SIZE STATISTIC. A 2.14x change of
+      stone size moves it 7.5%. The "grow stones 2.69x linear" that was read
+      off it is not a size instruction and never was.
+
+1.4 C-E2 — THE NAMED SUSPECT IS REFUTED, MEASURED, ONE VARIABLE.
+
+`VIEW.RECESS.bev(0)` — COB_BEV alone, in process, off the same field (the new
+hook exists precisely because `flat(true)` zeroes SEVEN terms and cannot answer
+this). Fingerprint db1003fdad6ce8e79e51541574898bfe5f751245ab68467d10c40b4569bcb9ed:
+
+    bright-ridge density  0.04021 -> 0.03819    = 0.950x
+    S2                     0.2148 -> 0.2221     target 2 x S1 = 0.6136
+    fraction of the gap closed                  0.018
+
+  C-FLAT's "two thirds of our bright ridges are the bevel crown" was measured
+  through `flat`, i.e. seven terms at once. Measured one at a time on today's
+  board: `flat(true)` drops bright ridges to 0.590x, `crackA(0)` alone to
+  0.812x, `bev(0)` alone to 0.950x. THE BEVEL IS THE SMALLEST OF THE THREE.
+  The suspect named in the prereg is not the cause.
+
+1.5 AND THE TWO INSTRUMENTS DO NOT SHARE A BAND. THE SIGN DEPENDS ON WHICH.
+
+stones.mjs measures the band as 2 x the distance transform away from
+metric.mjs `masks().pool` (a warm component over 400 px). cracks.mjs measures it
+as `bandCoord`'s hb over `warmClasses`' THICKNESS-based M2 pool. On the
+reference the two agree; on our board they do not, because our wall lava is a
+0.062-cell vein that a thickness rule does not call a pool at all:
+
+                    pool px (stones / cracks)   band in the matched rows
+    REFERENCE         102366 / 94421  = 0.922      50.0 px / 66.0 px
+    OURS              505515 / 422831 = 0.836      58.6 px / 114.0 px
+
+  ONE STATISTIC, TWO POOL MASKS, OPPOSITE SIGNS:
+    on the STONES pool   REF 0.2574  OURS 0.3068  -> ours 1.19x TOO BIG
+    on the CRACKS pool   REF 0.1653  OURS 0.1437  -> ours 0.87x TOO SMALL
+
+1.6 THE VERDICT ASKED FOR: WHICH INSTRUMENT IS WRONG.
+
+  THE SEAM-SPACING INSTRUMENT IS WRONG AS A SIZE RULER, and it is wrong on
+  ground truth, not by argument (1.3). That satisfies the FIRST branch of Tim's
+  stop-condition — "anything that shows the seam-spacing instrument is
+  misreading our board" — so this round did NOT stop at E-S1; it proceeded to
+  step 2, and step 2's law-(9) baseline is what reversed the sign (1.1).
+
+  BUT THE HONEST ANSWER IS BIGGER THAN "ONE OF THEM". Both instruments saturate
+  at our stone scale. The reference's stones are ~0.21 cells and both rulers
+  resolve them; ours are ~0.28 cells and sit at the edge, where the segmenter
+  splits and the ridge detector finds MORE seam than the field contains
+  (completeness 1.175 > 1). C-S2 below makes that measurable rather than
+  arguable.
+
+================================================================================
+2. BASELINES, MEASURED THIS ROUND (law 9). Every row on the pinned instrument.
+================================================================================
+ALL OURS ROWS ON  raw-RGBA SHA-256  04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+(which is the pre-round board's own published fingerprint — this round changed no art)
+
+  B-S1  diameter / local band width   0.3068   p90 0.7556   n 494   (REF 0.2574)
+  B-S2  stones across one band        3.260                        (REF 3.885)
+        half-widths between seams     0.2148                        (REF 0.5375)
+        D50 stone diameter            13.98 px   band 58.6 px native / 114.0 matched
+  B-C1  crack warmth                  1.9630     band [1.7048, 2.0712]      IN BAND
+  B-C1b long-seam warmth  (= B-S3)    2.6979     floor 2.895                MISSES
+  B-C2  glow share                    0.5442     band [0.535, 0.75]         IN BAND
+  V-S1  SHELL down/up (L derived)     0.9734     band [0.9304, 0.9596]      OUTSIDE
+        SHELL under L_PREREG          0.9475     same band                  INSIDE
+  V-S2  G1 fixed lit/shadow           1.1105     |G1 - 1.046| = 0.0645, trip 0.070
+        G2 contact stone/shell        1.5074     (published 1.406)
+  V-S4  ROUTE-vs-LAVA                 13 of 1150 (_qa-recess; bar <= 14)
+  V-S5  colour law cyan/black/white   0 / 0 / 0  both frames
+  V-S6  cast value ramp min step      0.112      worst floor contrast 5.18:1
+  V-S8  dead coin vs its floor        2.75:1     margin -0.25   (PINNED path)
+  step7 top-decile area share         0.4804     (REF 0.3320)
+        d p50 in cells                0.2833     (STONES.txt's own 0.283 — unmoved)
+
+  THE INSTRUMENT REPRODUCES THE REFERENCE EVERYWHERE IT IS CHECKABLE:
+    REF diameter/band 0.2574 vs published 0.257 · REF half-widths/seam 0.5375 vs
+    0.538 · REF SHELL 0.9447 vs 0.945 · REF G1 1.0456 vs 1.046 · REF G2 1.1771
+    vs 1.177 · REF top-decile 0.3320 vs 33.2%. Six published reference numbers,
+    six reproductions. What moved is OUR BOARD, not the ruler.
+
+================================================================================
+3. THE CONTROLS
+================================================================================
+
+3.1 C-S1 — THE MUST-FAIL. GREEN (i.e. it fails as required).
+
+  `V.RECESS.cobS(0.286)` — the pre-round value, served through the hook —
+  renders 04461f849b..., reads B-S1 = 0.3068, and B-S1's band computed from
+  that same OURS_0 is [0.24704, 0.26696]. 0.3068 IS OUTSIDE IT. The board as it
+  stands fails its own bar, which is what C-S1 requires.
+
+3.2 THE HOOK INVALIDATES UNCONDITIONALLY, AND IT IS PROVEN OFF THE BAKE COUNTER,
+    NOT OFF A FINGERPRINT.   output/stones/HOOKPROOF.txt
+
+  "It returned the same bytes" proves nothing — a hook that did nothing would
+  too. So the proof is `VIEW.TEX.bakes()` across a VALUE NO-OP:
+
+    cobS(cobS())     bakes 2 -> 2 -> 3    REBAKED    expected YES   OK
+    bev(bev())       bakes 2 -> 2 -> 3    REBAKED    expected YES   OK
+    crackA(crackA()) bakes 2 -> 2 -> 3    REBAKED    expected YES   OK
+    baseAO(baseAO()) bakes 2 -> 2 -> 2    no         expected no    OK  <- CONTROL
+
+  The control is the conditional hook §4.0a names, and it says "no" — so the
+  counter can distinguish. THE FIRST VERSION OF THIS PROBE FAILED ITS OWN
+  CONTROL and the cause was the instrument, not the hook: grabOurs sets
+  CAM_Z 1.62 before `before` runs, which changes the bake's `k`, so the next
+  render owes a re-bake whatever any hook does. One leading `G.render(S)`
+  absorbs the debt. (Learning (2): the control was run before the treatment,
+  it went red, and it was the ruler.)
+
+3.3 C-S2 — THE ABSURD PROBE. DECLARED BEFORE RENDERING, AND IT ENDS THE ROUND.
+
+  DECLARED (output/stones/PREDECLARED-COBS.txt block 1, written before any
+  probe was rendered):  COB_S 0.600  and  COB_S 0.143.
+  EXECUTED:             COB_S 0.600  and  COB_S 0.143.
+  THEY ARE THE SAME. No substitution, disclosed or otherwise.
+
+    COB_S     B-S1     D50 px   stones/band   half-widths/seam   raw-RGBA SHA-256
+    0.143    0.2508    12.65       3.987           0.2017        85ef235c2...
+    0.286    0.3068    13.98       3.260           0.2148        04461f849...   <- the file
+    0.600    0.2622    12.21       3.813           0.3091        711b2964e...
+
+  THE TRUE STONE SIZE IS EXACTLY PROPORTIONAL TO COB_S. It is the cobble
+  lattice spacing in cells: `recessCobbles()` lays one site per COB_S x COB_S
+  cell and sets each cobble's radius to COB_S * sqrt(n) * 0.62. So the table
+  above spans a 4.20x TRUE change of stone scale.
+
+  AND THE BAR READS IT AS PLUS OR MINUS SEVEN PERCENT, NON-MONOTONE, WITH THE
+  SHIPPED VALUE AT A LOCAL MAXIMUM. Worse for the bar: BOTH ABSURD EXTREMES
+  LAND INSIDE B-S1's OWN BAND [0.24704, 0.26696] — 0.2508 and 0.2622 — while
+  the value it is supposed to move away from sits OUTSIDE it. A bar satisfied by both a 2.10x growth
+  and a 0.50x shrink is not measuring stone size.
+
+  C-S2's clause, verbatim from the prereg: "If B-S1 does not move well outside
+  the band in the intended direction, the mechanism does not drive it: abandon
+  and report."   ==> IT FIRED. ABANDONED. REPORTED.
+
+  THE CHANGE RAN — this is not learning (1). Three distinct fingerprints, and
+  the frames are in output/stones/COBPIC-CLOSEUP-4x.png: 0.143 is gravel,
+  0.600 is slabs, and you can see it from across the room. THE ART MOVED
+  ENORMOUSLY AND THE NUMBER DID NOT. That is learning (5) — the instrument is
+  wrong more often than the art — in its purest form so far.
+
+3.4 C-S3 — NOT RUN, AND THAT IS THE POINT.
+
+  The two solving probes were DECLARED IN WRITING before rendering
+  (PREDECLARED-COBS.txt block 2: COB_S 0.2400 and COB_S 0.2200, with reasons).
+  THEY WERE NOT EXECUTED. No fit was made, no constant was solved, no
+  confirming run was taken. Solving a shipped constant against a bar that C-S2
+  has just shown the constant does not drive would be fitting to noise.
+  DECLARED 0.2400 / 0.2200 · EXECUTED none. Said here, at the time.
+
+================================================================================
+4. THE BARS
+================================================================================
+  B-S1   TWO-SIDED, |(diam/band) - 0.257| <= 0.20 x |0.257 - OURS_0|
+         OURS_0 measured this round 0.3068
+         tolerance 0.20 x |0.257 - 0.3068| = 0.00996 -> band [0.24704, 0.26696]
+         BOARD READS 0.3068, i.e. 0.0498 off target against a 0.00996
+         tolerance                          ->  RED, by 5.0x the tolerance
+         AND UNREACHABLE BY THE CONSTANT THIS ROUND OWNS (3.3).
+         Note the direction: the bar as written, with its baseline measured
+         per law (9), asks for stones ~1.19x SMALLER. The prereg's prose asks
+         for 1.18x BIGGER. The formula and the prose disagree because the
+         prose quoted a 18-Aug number for a board that no longer exists.
+
+  B-S2   REPORTED, NOT A VERDICT, NOT DOUBLE-COUNTED.
+         stones across one band  OURS 3.260   REFERENCE 3.885.
+         It is 1/B-S1 and contributes nothing independent, exactly as the
+         prereg says.
+
+  B-S3   B-C1b long-seam warmth 2.6979 against the floor 2.895  ->  MISSES,
+         by 0.197. It is UNCHANGED from the crack round (2.6979 there,
+         2.6979 here) because nothing this round touched it.
+         The prereg asks: "If B-S1 lands and B-C1b still misses, the density
+         story is wrong and that is the round's finding." The answer came back
+         in a stronger form than the question anticipated: B-S1 CANNOT BE
+         LANDED BY DENSITY AT ALL, so the density story is not merely wrong
+         about B-C1b, it has no lever on its own primary bar.
+
+================================================================================
+5. THE GUARDS — V-S1..V-S9
+================================================================================
+EVERY GUARD READING IS A PROPERTY OF A BOARD THIS ROUND DID NOT TOUCH. The
+shipped frame is byte-identical to the pre-round frame (04461f849b..., the crack
+round's own published SHIP fingerprint), so every red below is PRE-EXISTING.
+Classified anyway, because "nothing changed" is a claim and the classification is
+what makes it checkable.
+
+  V-S1  THE BASE SHADOW — RED, PREMISE-BROKE (for this round), AND A REAL
+        PRE-EXISTING REGRESSION THAT TIM SHOULD SEE.
+        SHELL 0.9734 against B7's [0.9304, 0.9596]. The basegrad round SOLVED
+        this to 0.9343 and CONFIRMED it; it now sits 0.014 above the band's top.
+        Nothing in this round moved it — the frame is bit-identical — so it was
+        moved by whatever last changed stone luminance (Job 2's depth grade
+        and/or Job 3's crack term are the candidates; NOT ATTRIBUTED, because
+        attributing it needs a probe seam basegrad.mjs does not have and I may
+        not add one to the instrument that scores the bar).
+        AND THE VERDICT IS AXIS-DEPENDENT: under the PRE-REGISTERED light axis
+        the same frame reads SHELL 0.9475, which is INSIDE the band. The
+        reference reproduces on both paths (0.9447 vs the published 0.945).
+        REMEDY NOT APPLIED, DELIBERATELY. Re-solving COB_AO_A was pre-approved
+        as a PERMITTED CONSEQUENCE of a COB_S change. There is no COB_S change.
+        Applying it here would be a new tune wearing a consequence's clothes.
+        There is therefore NO separable COB_AO_A diff to report: the count is
+        zero hunks.
+
+  V-S2  G1 1.1105, |G1 - 1.046| = 0.0645 against the 0.070 trip-wire — INSIDE,
+        and as the source comment already says, that is not headroom.
+        G2 1.5074 against the published 1.406. TRIPPED, and tripped since
+        before the base-shadow round — history, not this round's doing. Both
+        PREMISE-BROKE for this round by bit-identity.
+
+  V-S3  THE CRACK STATISTICS AND S6 DETERMINISM — GREEN.
+        B-C1 1.9630 in [1.7048, 2.0712] · B-C2 0.5442 in [0.535, 0.75] ·
+        dark share: dark 56514 px against bright 67476 px.
+        DETERMINISM RE-PROVEN as required (output/stones/GUARDS/V-S3-det.txt):
+        four bakes — page A bake 1, page B bake 2 of one document, page C bake 3
+        of one document, page D a fresh page — ONE raw-RGBA SHA-256,
+        04461f849b... And the REUSED-PAGE PROBE, which the crack round recorded
+        as a standing IO-path defect, now returns IDENTICAL on both navigations.
+        That is better than the prereg expected, and it is reported as a change
+        in the instrument's behaviour, not claimed as this round's doing.
+
+  V-S4  ROUTE-vs-LAVA 13 of 1150 through `_qa-recess` (bar <= 14) — GREEN.
+        The prereg's baseline of 14 came from the crack round's own probe
+        (output/cracks/GC1-AFTER.txt), a different harness. Both are reported;
+        13 is the one measured this round, and no cell was added by this round
+        because no cell could be — nothing rendered differently.
+
+  V-S5  THE COLOUR LAW — GREEN. cyan 0 · pure #000000 0 · pure #FFFFFF 0, dots
+        OFF and dots ON. The brightest-pixel arm still FAILS at #e8ecf1
+        Ylin 0.8350 against a 0.7769 ceiling — that is HANDOFF §4.4's named,
+        already-open finding (the ROI overlaps the banner plate and both arms
+        read UI chrome), unchanged to four decimals.
+
+  V-S6  CAST VALUE SEPARATION — GREEN. chaser 0.86 > ambusher 0.71 > flanker
+        0.54 > erratic 0.43 > stalker 0.31, MIN STEP 0.112, worst floor
+        contrast 5.18:1.
+
+  V-S7  THE SPILL AND LIP INSTRUMENTS — GREEN. `_qa-recess` ALL GREEN with all
+        7 controls RED, including the LIP PROFILE arm (treated 3.11/4.51/3.59/
+        3.54 against flat 1.96/2.46/1.99/1.75). Band geometry could not move:
+        COB_S did not move.
+
+  V-S8  THE DEAD COIN — MEASURED AND REPORTED ONLY, NOT FIXED, as instructed.
+        2.75:1 against its floor, margin -0.25.
+        AND AN INSTRUMENT NOTE THAT MATTERS FOR ITS OWN PASS: HANDOFF §4.0
+        records 2.68:1 from 20 August. That reading was taken UNPINNED —
+        `_qa-xray.mjs` launches Chrome with only `--no-sandbox
+        --force-color-profile=srgb`. Run through `output/pitch/pin.mjs` on the
+        identical board it reads 2.75:1. 0.07 of this coin's -0.25 margin is
+        instrument path. The queued dead-coin pass should fix its ruler before
+        it tunes anything.
+
+  V-S9  ZERO-FULLY-INVISIBLE — GREEN, with its mutation control RED.
+        0 fully-invisible dots; the 6-dot deletion control drives "reached"
+        from >0 to 0, so the check can fire; median separation 5.22:1 and
+        5.27:1 across the two devices.
+        AND IT THREW BEFORE IT RAN (law (10), recorded not hidden):
+        `output/extrude/xrayworst.mjs` and `_qa-xray.mjs` both need an EXTERNAL
+        server — `node serve.mjs 5188` — and die with ERR_CONNECTION_REFUSED
+        without one. That is a standing carry-item, not a result; both were
+        re-run with the server up and the numbers above are from those runs.
+
+================================================================================
+6. STEP 7 — THE COB_BIG / SLAB-SHARE MEASUREMENT (reported, never gated: B3 is
+   a RETIRED bar). COB_BIG was NOT touched.
+================================================================================
+  top-decile share of segmented stone area, matched-scale band:
+
+    REFERENCE                       0.3320    (STONES.txt's own 33.2% — reproduced)
+    OURS as it ships (COB_S 0.286)  0.4804
+    OURS with crackA(0)             0.3079
+    slabs >= 0.75 cells, ours       37 of 494 in the matched band
+                                    (the REFERENCE's own count was NOT
+                                     re-measured this round — see the note at
+                                     the end of this section — STONES.txt
+                                     records 0 for it)
+
+  OURS IS SLAB-HEAVIER THAN THE REFERENCE BY 1.45x ON THIS STATISTIC TODAY,
+  where STONES.txt recorded 0.294 against 0.332 on 18 August. Nothing about
+  COB_BIG changed between those two readings; what changed is the board and the
+  instrument (see 1.1). Treat 0.4804 as the measurement and 0.294 as history.
+
+  WHAT COB_S DOES TO IT — the whole point of step 7, since growing COB_S by k
+  drops cobbles per slab-lobe by k^2 — is MEASURED, over the absurd chord
+  (output/stones/RECON-SLAB-STDOUT.txt, RECON-ROWS-ABSURD.txt):
+
+    COB_S      top-decile share    d p50 in cells   slabs >=0.60   >=0.75
+    0.143          0.4791              0.2516            64          44
+    0.286          0.4804              0.2833            63          37   <- the file
+    0.600          0.4668              0.2471            36          17
+    crackA(0)      0.3079                 -               -           -
+
+  ==> COB_S DOES NOT MOVE THE SLAB MIX. Over a 4.20x TRUE change of stone
+      scale the top-decile share moves 2.8% (0.4791 -> 0.4668), which is
+      smaller than the gap between the crack term being on and off (0.4804 vs
+      0.3079). COB_BIG therefore does NOT need to come back to Tim on account
+      of anything in this round, and no COB_BIG change is proposed.
+      COB_GROUT was likewise not touched: crack FWHM / band width is already
+      right and both its terms are in cells, so COB_S cannot move that ratio.
+
+  A NOTE ON THE "d p50 in cells" AND SLAB COLUMNS, BECAUSE THEY WERE WRONG
+  TWICE BEFORE THEY WERE RIGHT. In the first two runs of recon.mjs this line
+  passed a REGION to a function that takes a ROW INDEX, and then a FLOAT
+  centroid to a typed array — and BOTH times the answer came back as a
+  confident "0 slabs" on every subject rather than as a NaN. A plausible zero
+  is the most expensive kind of wrong number: it agrees with the reference's
+  true 0 and it does not look broken. It was caught by the counts being
+  identically zero where STONES.txt records a non-zero for ours, fixed, and the
+  fix is verified by `d p50 in cells` now reading 0.2833 against STONES.txt's
+  own 0.283 for the same quantity.
+
+================================================================================
+7. THE PICTURES — output/stones/COBPIC-*.png · COBPICS.txt
+================================================================================
+  Nothing shipped, so there is no before/after to photograph. What is
+  photographed instead answers the question the deliverable actually asks:
+
+  COBPIC-CLOSEUP-4x.png       the close-up crop, COB_S 0.143 | 0.286 | 0.600
+                              (at 4x it is not subtle: 0.143 is gravel and
+                               0.600 is slabs you can count individually)
+  COBPIC-CAUSEWAY-4x.png      the causeway crop, same three
+  COBPIC-1-SPAWN-ATSIZE377.png
+  COBPIC-2-MID-ATSIZE377.png  THE DECISION FRAME — the three positions at 377
+  COBPIC-3-GATE-ATSIZE377.png
+  COBPIC-REROLL-CONTROL-377.png   the control that makes the 377 verdict mean something
+  COBPIC-HERO-PAIR.png        CAM_Z 1.01, 49 of 50 rows, limitation on the plate
+  COBPIC-VS-REFERENCE.png     ours 0.286 | ours 0.600 | the reference, bead-matched
+
+  IS THE DENSITY CHANGE VISIBLE AT 377? YES — BUT ONLY AS GRAIN, AND THE
+  NAIVE MEASUREMENT OF IT IS A TRAP.
+
+  A per-pixel difference at 377 says 87.1% of STONE pixels move by >= 2 bytes
+  between COB_S 0.286 and 0.600. THAT NUMBER IS MOSTLY WORTHLESS, and the
+  control says so: re-rolling the lattice at the SAME SCALE (COB_S 0.2870,
+  0.35% larger — indistinguishable to any eye) moves 74.9%. Six sevenths of
+  the "visible change" is the texture being re-rolled, not resized.
+
+  THE STATISTIC THAT SURVIVES ITS CONTROL is the horizontal autocorrelation
+  half-lag of stone luminance at 377 CSS px — the perceived grain radius, in
+  the pixels the player's screen actually has:
+
+    position     COB_S 0.143    0.286    0.600     RE-ROLL CONTROL (0.2870)
+    1-SPAWN          2.04       2.81     4.15
+    2-MID            1.50       1.85     2.54            1.86  (against 1.85)
+    3-GATE           1.64       2.05     2.95
+
+    THE REFERENCE, at the bead-radius anchor (/1.883)      2.87 CSS px
+
+  Monotone in COB_S, and it moves 0.01 px when the lattice is re-rolled at the
+  same scale. AND THE EYE AGREES WITH IT WHERE IT IS LARGEST: at 1-SPAWN the
+  near rows carry the biggest cells and the biggest spread (2.04 / 2.81 / 4.15),
+  and in COBPIC-1-SPAWN-ATSIZE377.png you can count individual cobbles in the
+  0.600 panel and cannot in the 0.143 one. At 2-MID and 3-GATE the same change
+  reads as a change of texture rather than of structure, because the frame is
+  half lava and COB_S does not touch lava. So stone scale IS a thing the player can see — and the honest
+  size reading it gives is that our grain at mid-board (1.85) is 0.64x the
+  reference's (2.87), i.e. the ORIGINAL "grow the stones" direction is
+  supported after all — by an instrument neither bar is written on, at an
+  anchor that carries STONES.txt's own ~2x uncertainty, and with a
+  position-dependence (2.81 at spawn vs 1.85 at mid) that no single number
+  survives. IT IS REPORTED, NOT PROPOSED AS A BAR: it has had one control and
+  no ground truth, and a bar written on it by the party who would tune against
+  it is the defect this project keeps catching.
+
+================================================================================
+8. WHAT CHANGED IN js/game.js, AND THE PROOF THAT NOTHING ELSE DID
+================================================================================
+  +50 / -1 lines, all of it instrument seam:
+    - `VIEW.RECESS.cobS(x)`  the COB_S probe seam. Drops recCob AND recRaster
+      AND texBake UNCONDITIONALLY. recCob is the one that matters: the whole
+      lattice is memoised there and every part of it is a function of COB_S, so
+      a hook that dropped only the two rasters would rebuild them from the OLD
+      lattice and hand back a byte-identical board — learning (1) exactly.
+    - `VIEW.RECESS.bev(a)`   COB_BEV alone, because `flat` is seven variables
+      and E-S1's named suspect needed one.
+    - `REC_SHIP.cobS`        so `cobS(null)` restores what the SOURCE says.
+
+  NOT ONE ART CONSTANT'S DECLARATION IS IN THE DIFF — checked mechanically:
+      git diff -- swoobah-man/js/game.js | grep -E "^[-+].*var (COB_|CRACK_|SPILL_|GRADE_|PLATE_|POV_|CAM_|RECESS_)"
+      -> EMPTY.
+  COB_S is 0.286 · COB_AO_A 1.4994 · COB_BEV 0.18 · COB_CONTACT 0.22 ·
+  COB_GROUT_D 0.60 · COB_BIG 3.40 · CRACK_A 1.4523 · CRACK_LIT 0.667 ·
+  GRADE_WF 1.15 · PLATE_INK #2d1c28 · every camera constant — all untouched.
+
+  git hash-object, working tree against HEAD c4b7c7b:
+    js/round.js       ef1de09a7e443ad21e000798c5dd85ad91935038   UNCHANGED
+    js/math.js        fdf2366ee7a861aa43dae6401478b454d19ae092   UNCHANGED
+    js/tables.js      adf5f71c5827a043444280fbcaf63dfe7b2ccb51   UNCHANGED
+    js/entities.js    093c2fdae4cc312506636c149edba8fa4b8691cd   UNCHANGED
+    validate.mjs      de304140ce46adb50d594d15bc81ec40508a79cc   UNCHANGED
+    rtp.mjs           ea154c618090e0ceaad109a292cd7e08cf97c19d   UNCHANGED
+    output/dots/measure.mjs         a038196bbccadadd96c5e8fd069a3dbbe0970242  UNCHANGED
+    output/channels/probe.mjs       c079f4f742b9e20c927e38a8fc52897855cdd12f  UNCHANGED
+    output/pitch/grab.mjs           4d704eb4d094b524c105aeef69dbf750279ae971  UNCHANGED
+    output/stones/PREREG-COBS.txt   f3243853f11d8fb4a91e85f00d589c0b73f90839  UNCHANGED
+    output/cracks/PREREG-CRACKS.txt 08879d32c88d3e21fc83cca2e4e8e94bbc5f581c  UNCHANGED
+    output/stones/stones.mjs        bf13c7d34238f99d17e4c7fd8de69b315d63617e  UNCHANGED
+    output/stones/basegrad.mjs      dad35a8050bba6a023d54ba3541f382d10e39785  UNCHANGED
+    output/stones/seg.mjs           2887b490455b892030a6449a863fe64c85f1e887  UNCHANGED
+    output/cracks/crackbar.mjs      61d40013c4e5b9450dc4ffd55d112793568f8c73  UNCHANGED
+    output/cracks/crackdet.mjs      9e56ad5502779f1370e252940652e8849129089d  UNCHANGED
+    output/tilemock2/metric.mjs     1bea6d485c43c4ba3e1a6625d5d9cabd5a1b23f9  UNCHANGED
+  js/game.js  350fad00 -> 71bd680d   (the two hooks; validate.mjs 61 PASS /
+  4 FAIL, IDENTICAL to the recorded known-headless-stub state.)
+  NOT COMMITTED. Nothing staged.
+
+================================================================================
+9. UNVERIFIED — stated plainly, not omitted
+================================================================================
+  (a) WHY the crack term moves the segmentation so hard is NOT established.
+      `crackA(0)` moves B-S1 0.3068 -> 0.2612 and the region count 1798 ->
+      3756 while the two pool masks stay within 0.4% of each other, so the
+      mechanism is inside `cobbles()`'s own seeding / flood and not in the pool
+      classifier I first suspected. I measured that it does; I did not
+      establish how. It matters because it is 92% of the gap between OURS_0 and
+      the reference on the primary bar.
+  (b) WHAT MOVED V-S1's SHELL from the solved 0.9343 to today's 0.9734 is not
+      attributed. Job 2's depth grade and Job 3's crack term are the candidates
+      by timing alone. Attributing it needs a probe seam basegrad.mjs does not
+      have, and I did not add one to the instrument that scores the bar.
+  (c) THE GRAIN STATISTIC (section 7) has had ONE control (the re-roll) and NO
+      ground truth. Its comparison to the reference rides on the bead-radius
+      anchor, which carries STONES.txt's unrecoverable-px-per-tile uncertainty.
+      It is a lead, not a bar.
+  (d) THE EXACT IDENTITY S2/S1 = 2/(rho*D) is exact only under matched
+      definitions of A and W. Under the CRACKS pool for both, the reference
+      closes to 2.6% (3.253 measured vs 3.337 predicted); ours does not
+      (1.634 vs 1.905, 14% apart), because S1's band is a per-region median of
+      hb while S2's is a median over crack pixels. The DIRECTION of every
+      conclusion in section 1 is robust to that; the second decimal is not.
+  (e2) THE REFERENCE'S near-tile SLAB COUNTS were not re-measured this round.
+      The harness bug described in section 6 was found after the reference pass
+      had run and the re-run was spent on OUR rows, which are the ones the
+      round's conclusions rest on. The reference's TOP-DECILE SHARE — the
+      quantity step 7 actually asks for — WAS measured this round (0.3320) and
+      reproduces STONES.txt's 33.2% exactly.
+  (f) NO CAUSAL CLAIM ABOUT THE REFERENCE. Its detection completeness of 0.558
+      is measured against its own segmentation under one digital-length
+      convention. The convention is identical on both subjects, which is what
+      makes the RATIO meaningful; the absolute carries a staircase bias I did
+      not calibrate out.

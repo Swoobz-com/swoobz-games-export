@@ -1,0 +1,113 @@
+E-S1 — THE RECONCILIATION. Both statistics, both subjects, ONE process.
+====================================================================================
+repo HEAD c4b7c7b6561914ef5e9323386de275791ddf71de
+js/game.js blob 71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+IO output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0 + TEX.bakes() >= 1
+segmentation SEG = {"sigma":1.2,"lmR":5,"k":1.02,"minSeed":8}   crack detector RATIO_MIN 1.2
+
+SUBJECTS
+  REFERENCE  1280x720  ROI = the board quad  ·  matched-scale rows 273..449
+  OURS       1131x1989  CAM_Z 1.62  raw-RGBA SHA-256 04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+             matched-scale board rows 13..23  (canvas y 444..1032)
+
+  [reference measured in 9862 ms]
+  [ours measured in 26572 ms]
+
+VALIDITY GATE — does this file reproduce the four published numbers it is
+reconciling? If it does not, nothing below it is evidence.
+  OK    STONES.txt:254  REF  diameter / band   measured 0.2574   published 0.257   |d| 0.0004 (tol 0.01)
+  MISS  STONES.txt:271  OURS diameter / band   measured 0.3068   published 0.218   |d| 0.0888 (tol 0.01)
+  OK    CRACKS.txt:510  REF  half-widths/seam  measured 0.5375   published 0.538   |d| 0.0005 (tol 0.03)
+  OK    CRACKS.txt:510  OURS half-widths/seam  measured 0.2148   published 0.200   |d| 0.0148 (tol 0.03)
+  ==> THE TRANSCRIPTION IS NOT THE PUBLISHED CODE PATH — STOP.
+
+====================================================================================
+THE IDENTITY ON EACH SUBJECT — matched-scale band
+====================================================================================
+  REFERENCE
+    S1  diameter / local band width      NATIVE pool 0.2574   MATCHED pool 0.1653   (n 312)
+    S2  band half-widths between seams   0.5375   = (17.74 px stone per px seam) / (33.00 px band half-width)
+    claimed identity  S2 / (2 x S1)      1.044   (1.000 = the prereg's premise holds)
+    TRUE identity     S2 / S1            2.0882 native · 3.2526 matched
+                      2 / (rho x D)      3.3373      rho 0.05638 px seam per px stone · D 10.63 px
+    rho x D   DETECTED seam per diameter 0.5993
+    rho x D   SEGMENTED (every boundary) 1.0735
+    detection completeness  rho / rhoSeg 0.5582
+    STEP 7 slab mix  top-decile area share 0.3320  bottom 0.0261  slabs >=0.75 cells 0
+
+  OURS
+    S1  diameter / local band width      NATIVE pool 0.3068   MATCHED pool 0.1437   (n 494)
+    S2  band half-widths between seams   0.2148   = (13.53 px stone per px seam) / (63.00 px band half-width)
+    claimed identity  S2 / (2 x S1)      0.350   (1.000 = the prereg's premise holds)
+    TRUE identity     S2 / S1            0.7002 native · 1.4945 matched
+                      2 / (rho x D)      1.9359      rho 0.07389 px seam per px stone · D 13.98 px
+    rho x D   DETECTED seam per diameter 1.0331
+    rho x D   SEGMENTED (every boundary) 0.8790
+    detection completeness  rho / rhoSeg 1.1754
+    STEP 7 slab mix  top-decile area share 0.4804  bottom 0.0101  slabs >=0.75 cells 0
+
+WHOLE ROI (the framing the cracks statistic is computed on):
+  REFERENCE
+    S1  diameter / local band width      NATIVE pool 0.2404   MATCHED pool 0.1744   (n 938)
+    S2  band half-widths between seams   0.5375   = (17.74 px stone per px seam) / (33.00 px band half-width)
+    claimed identity  S2 / (2 x S1)      1.118   (1.000 = the prereg's premise holds)
+    TRUE identity     S2 / S1            2.2363 native · 3.0827 matched
+                      2 / (rho x D)      3.2521      rho 0.05638 px seam per px stone · D 10.91 px
+    rho x D   DETECTED seam per diameter 0.6150
+    rho x D   SEGMENTED (every boundary) 1.1017
+    detection completeness  rho / rhoSeg 0.5582
+    STEP 7 slab mix  top-decile area share 0.3320  bottom 0.0261  slabs >=0.75 cells 0
+
+  OURS
+    S1  diameter / local band width      NATIVE pool 0.2898   MATCHED pool 0.1315   (n 1798)
+    S2  band half-widths between seams   0.2148   = (13.53 px stone per px seam) / (63.00 px band half-width)
+    claimed identity  S2 / (2 x S1)      0.371   (1.000 = the prereg's premise holds)
+    TRUE identity     S2 / S1            0.7413 native · 1.6337 matched
+                      2 / (rho x D)      1.9045      rho 0.07389 px seam per px stone · D 14.21 px
+    rho x D   DETECTED seam per diameter 1.0502
+    rho x D   SEGMENTED (every boundary) 0.8934
+    detection completeness  rho / rhoSeg 1.1754
+    STEP 7 slab mix  top-decile area share 0.4804  bottom 0.0101  slabs >=0.75 cells 0
+
+THE TWO POOL MASKS — the band definitions the two instruments do NOT share
+  REFERENCE   stones pool   102366 px   cracks pool    94421 px   ratio 0.922
+  OURS        stones pool   505515 px   cracks pool   422831 px   ratio 0.836
+  band width in the matched rows, px    REFERENCE native 50.0 matched 66.0
+                                        OURS      native 58.6 matched 114.0
+
+====================================================================================
+C-E1  GROUND TRUTH — Voronoi cobbles of KNOWN diameter in bands of KNOWN
+      width, every seam a real seam. What does rho x D read on a field
+      whose network is complete?
+====================================================================================
+  D_true 14 px   band 200 px   n  2172 stones   D_measured 13.9 px
+      S1 native 0.1109  matched 0.0693   (D/W truth 0.0700)
+      S2        0.1082      S2 / (2 x S1) 0.488
+      rho x D   DETECTED 1.2840   SEGMENTED 1.5912   completeness 0.807
+  D_true 30 px   band 200 px   n   868 stones   D_measured 25.2 px
+      S1 native 0.1704  matched 0.1204   (D/W truth 0.1500)
+      S2        0.1163      S2 / (2 x S1) 0.341
+      rho x D   DETECTED 2.1631   SEGMENTED 1.9450   completeness 1.112
+  SCALE RECOVERY over a TRUE 2.14x change of stone size:
+      S1  0.1109 -> 0.1704   = 1.537x
+      S2  0.1082 -> 0.1163   = 1.075x
+      rho x D  1.284 -> 2.163   = 1.685x  (a SIZE-FREE constant would read 1.00x)
+
+====================================================================================
+C-E2  THE NAMED SUSPECT — COB_BEV = 0, ONE VARIABLE, same process, same
+      field. C-FLAT: two thirds of our bright ridges are the colourless
+      crown highlight. Does suppressing it move S2 toward 2 x S1 = 0.614?
+====================================================================================
+  BEV 0.18 (shipped)   04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+      S1 0.3068   S2 0.2148   2 x S1 0.6136
+      bright   67476 px   dark   56514 px   stone  1678065 px
+      rho 0.07389   rho x D 1.0331   completeness 1.1754
+  BEV 0                db1003fdad6ce8e79e51541574898bfe5f751245ab68467d10c40b4569bcb9ed
+      S1 0.2993   S2 0.2221   2 x S1 0.5986
+      bright   64026 px   dark   55763 px   stone  1676492 px
+      rho 0.07145   rho x D 0.9639   completeness 1.1569
+  BRIGHT-RIDGE DENSITY  0.04021 -> 0.03819  = 0.950x
+  S2 MOVES              0.2148 -> 0.2221   target 2 x S1 = 0.6136
+  fraction of the gap closed  0.018
+
+wrote RECON.txt / RECON.json

@@ -1,0 +1,53 @@
+RECON rows — one probe per fresh page, ALL statistics off ONE code path
+====================================================================================
+repo HEAD c4b7c7b6561914ef5e9323386de275791ddf71de
+js/game.js blob 71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+IO output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0 + TEX.bakes() >= 1
+
+matched-scale board rows 13..23  (canvas y 444..1032)
+
+ROW SHIP
+  before                 (none — the file as it stands)
+  raw-RGBA SHA-256       04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  page reports           COB_S 0.2860   COB_BEV 0.1800
+  B-S1  diam / band      0.3068   p90 0.7556   n 494
+  B-S2  stones / band    3.260   (reported, NOT a second bar)
+        matched-pool S1  0.1437      whole-ROI native 0.2898
+        D50 13.98 px   band 58.6 px native · 114.0 px matched
+        stones n  1798  strips   459  lava-rejected 5
+  S2    half-widths/seam 0.2148   rho 0.07389  rhoD 1.0331  complete 1.1754
+  crack B-C1  warmth     1.9630   band [1.7048, 2.0712]
+        B-C1b long-seam  2.6979   floor 2.895
+        B-C2  glow share 0.5442   band [0.535, 0.75]
+        bright   67476  dark   56514  stone  1678065   [6721 ms]
+
+ROW CRACKOFF
+  before                 V.RECESS.crackA(0);
+  raw-RGBA SHA-256       f624d30671b0c08e60933bd3b530f9904a422ded50a2a399e8166855423ca64c
+  page reports           COB_S 0.2860   COB_BEV 0.1800
+  B-S1  diam / band      0.2612   p90 0.5932   n 1132
+  B-S2  stones / band    3.829   (reported, NOT a second bar)
+        matched-pool S1  0.1340      whole-ROI native 0.2513
+        D50 15.10 px   band 67.3 px native · 116.0 px matched
+        stones n  3756  strips   454  lava-rejected 5
+  S2    half-widths/seam 0.2000   rho 0.07811  rhoD 1.1794  complete 0.9324
+  crack B-C1  warmth     0.9720   band [1.7048, 2.0712]
+        B-C1b long-seam  1.6106   floor 2.895
+        B-C2  glow share 0.4188   band [0.535, 0.75]
+        bright   54820  dark   76079  stone  1675902   [7461 ms]
+
+ROW FLAT
+  before                 V.RECESS.flat(true);
+  raw-RGBA SHA-256       00bffbeee109a4344ff1d843f65fa3dffc3f0b75ee83cd705fb9f7a892f7c0c8
+  page reports           COB_S 0.2860   COB_BEV 0.0000
+  B-S1  diam / band      0.2414   p90 0.5433   n 1376
+  B-S2  stones / band    4.142   (reported, NOT a second bar)
+        matched-pool S1  0.1252      whole-ROI native 0.2409
+        D50 14.21 px   band 67.9 px native · 116.0 px matched
+        stones n  4626  strips   478  lava-rejected 6
+  S2    half-widths/seam 0.2179   rho 0.07248  rhoD 1.0302  complete 0.8050
+  crack B-C1  warmth     1.0467   band [1.7048, 2.0712]
+        B-C1b long-seam  4.9714   floor 2.895
+        B-C2  glow share 0.3277   band [0.535, 0.75]
+        bright   39832  dark   81728  stone  1677081   [7869 ms]
+

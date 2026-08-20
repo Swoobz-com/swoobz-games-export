@@ -3412,7 +3412,7 @@
   var REC_SHIP = { bev: COB_BEV, spill: SPILL_A, contact: CONTACT_A,
                    trough: TROUGH_A, seat: SEAT_A,
                    long: DOT_LONG, short: DOT_SHORT, ao: COB_AO_A,
-                   crack: CRACK_A, crackLit: CRACK_LIT };
+                   crack: CRACK_A, crackLit: CRACK_LIT, cobS: COB_S };
   var recFlat = false;
 
   /* THE FIRE RAMP, RESOLVED ONCE INTO LINEAR LIGHT. Built lazily as three
@@ -8037,6 +8037,55 @@
             if (na !== COB_AO_A) { COB_AO_A = na; recRaster = null; texBake = null; }
           }
           return COB_AO_A;
+        },
+        /** ── THE COB_S ROUND'S PROBE SEAM — THE STONE LATTICE'S OWN SPACING ──
+         *
+         *  `cobS(x)` sets the cobble lattice spacing in CELLS. It is how C-S1's
+         *  must-fail control, C-S2's absurd probe and C-S3's two DECLARED
+         *  amplitudes are served: one variable, one browser process, off the
+         *  same field, never by writing the file — a file write is a different
+         *  build and a different bake, and the comparison would then be between
+         *  two things instead of one.
+         *
+         *  IT DROPS recCob AS WELL AS recRaster AND texBake, AND recCob IS THE
+         *  ONE THAT MATTERS HERE. `recessCobbles()` memoises the whole lattice
+         *  — the sites, the union-find merge, the per-cobble centroids and radii
+         *  — in `recCob`, and every one of those is a function of COB_S. A hook
+         *  that dropped only the two rasters would rebuild them from the OLD
+         *  lattice and return a board that is byte-identical to the one before
+         *  the probe: HANDOFF learning ① exactly, "a number that does not move
+         *  at all is a change that never ran". The 3x3 scan at the shader's
+         *  `Math.floor(u / COB_S)` reads the constant live, so a stale lattice
+         *  would also be scanned with the NEW cell size — the two would
+         *  disagree and the field would tear. Both are avoided by dropping all
+         *  three, UNCONDITIONALLY: setting the value already on disk still
+         *  costs a rebake, which is the price of never handing back a stale
+         *  number (§4.0a carry-item 1 — a hook that races at exactly the
+         *  shipped value is a stale-number generator).
+         *
+         *  `null` restores what the SOURCE says, never what a probe left. */
+        cobS: function (x) {
+          if (x !== undefined) {
+            COB_S = x === null ? REC_SHIP.cobS : +x;
+            recCob = null; recRaster = null; texBake = null;
+          }
+          return COB_S;
+        },
+        /** THE BEVEL ALONE, and it exists because `flat` is SEVEN variables.
+         *
+         *  E-S1 has to answer whether the seam-spacing instrument is counting
+         *  our COB_BEV crown highlights as seams (C-FLAT measured that two
+         *  thirds of our bright ridges are that highlight). `flat(true)` cannot
+         *  answer it: it also zeroes the base shadow, the crack term, the
+         *  spill, the contact, the trough and the seat, so a ridge-density drop
+         *  under it is attributable to any of seven terms. This is the one.
+         *  Same unconditional invalidation, same `null` restore. */
+        bev: function (a) {
+          if (a !== undefined) {
+            COB_BEV = a === null ? REC_SHIP.bev : +a;
+            recRaster = null; texBake = null;
+          }
+          return COB_BEV;
         },
         /** ── JOB 3'S OFF SWITCH AND ITS ONE PROBE SEAM ─────────────────────
          *

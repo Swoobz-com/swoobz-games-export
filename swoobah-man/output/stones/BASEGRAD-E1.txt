@@ -7,15 +7,15 @@ frozen axis L (derived as stones.mjs does, over 938 reference regions)
 ours band rows 13..23 (canvas y 437..1025)
 reference band image rows 273..449, 312 stones
 the base shot reports the AO hook as PRESENT, amplitude 1.4994
-the base shot's RENDER-STATE FINGERPRINT   sha256 a94eb40101215f695ad1aa829c00f42c98d97b10e7c8d5949d6d4f6d50bfbd9a  pure#000000 1592  cam 1992943096
+the base shot's RENDER-STATE FINGERPRINT   sha256 df8ec8baf94ea2c35d07ec6d336fedda4e40795f3199537ad7aabe2f8be80e1f  pure#000000 0  cam 1992943096
 
 THE BASELINE, RE-DERIVED THROUGH THIS FILE — the check that the glue is right
-  SHELL (baseMed, L derived)   0.9545     published OURS 1.018
-  SHELL (baseMed, L_PREREG)    0.9696
-  G1 FIXED lit/shadow          1.0920     published 1.116
-  G2 CONTACT stone/shell       1.8728     published 1.406
-  G3 p50 diam, cells, band     0.3014     published 0.283
-  band stones 1141 (published 1359 in the size table, 1022 reached the amplitude stage; published 1142)
+  SHELL (baseMed, L derived)   0.9734     published OURS 1.018
+  SHELL (baseMed, L_PREREG)    0.9475
+  G1 FIXED lit/shadow          1.1105     published 1.116
+  G2 CONTACT stone/shell       1.5074     published 1.406
+  G3 p50 diam, cells, band     0.2766     published 0.283
+  band stones 488 (published 1359 in the size table, 372 reached the amplitude stage; published 1142)
   REFERENCE SHELL              0.9447     published 0.945
   REFERENCE G1                 1.0456     published 1.046
   REFERENCE G2                 1.1771     published 1.177
@@ -30,10 +30,10 @@ E1 — CORE vs SHELL, ONE FRAC THROUGH ONE FUNCTION (seg.mjs `downUp`)
   frac = 0.40   <== PRIMARY: this is the shell split baseMed itself uses
     subject      n     core down/up   shell down/up   shell - core
     reference    194        0.9519         0.9447        -0.0072
-    ours        1022        0.9238         0.9545        +0.0307
+    ours         372        0.9084         0.9734        +0.0650
 
   frac = 0.35   (sensitivity: this is the frac the CORE statistic G1 uses)
     subject      n     core down/up   shell down/up   shell - core
     reference    194        0.9564         0.9426        -0.0138
-    ours        1022        0.9157         0.9454        +0.0297
+    ours         372        0.9005         0.9669        +0.0664
 

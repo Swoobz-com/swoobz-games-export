@@ -1,0 +1,60 @@
+RECON rows — one probe per fresh page, ALL statistics off ONE code path
+====================================================================================
+repo HEAD c4b7c7b6561914ef5e9323386de275791ddf71de
+js/game.js blob 71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+IO output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0 + TEX.bakes() >= 1
+
+matched-scale board rows 13..23  (canvas y 444..1032)
+
+ROW SHIP
+  before                 V.RECESS.cobS(0.286);
+  raw-RGBA SHA-256       04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  page reports           COB_S 0.2860   COB_BEV 0.1800
+  B-S1  diam / band      0.3068   p90 0.7556   n 494
+  B-S2  stones / band    3.260   (reported, NOT a second bar)
+        matched-pool S1  0.1437      whole-ROI native 0.2898
+        D50 13.98 px   band 58.6 px native · 114.0 px matched
+        stones n  1798  strips   459  lava-rejected 5
+  S2    half-widths/seam 0.2148   rho 0.07389  rhoD 1.0331  complete 1.1754
+  STEP 7 slab mix        top-decile area share 0.4804   bottom 0.0101
+        d p50 in cells 0.2833   near-tile slabs >=0.60 63  >=0.75 37
+  crack B-C1  warmth     1.9630   band [1.7048, 2.0712]
+        B-C1b long-seam  2.6979   floor 2.895
+        B-C2  glow share 0.5442   band [0.535, 0.75]
+        bright   67476  dark   56514  stone  1678065   [16203 ms]
+
+ROW ABSURD-0.600
+  before                 V.RECESS.cobS(0.600);
+  raw-RGBA SHA-256       711b2964ee5899a80bf269cda2775065ea35f28a9b0d1e6e63731e3686b59fe4
+  page reports           COB_S 0.6000   COB_BEV 0.1800
+  B-S1  diam / band      0.2622   p90 0.8014   n 420
+  B-S2  stones / band    3.813   (reported, NOT a second bar)
+        matched-pool S1  0.1265      whole-ROI native 0.2445
+        D50 12.21 px   band 57.1 px native · 118.1 px matched
+        stones n  1596  strips   451  lava-rejected 5
+  S2    half-widths/seam 0.3091   rho 0.05064  rhoD 0.6181  complete 0.8020
+  STEP 7 slab mix        top-decile area share 0.4668   bottom 0.0137
+        d p50 in cells 0.2471   near-tile slabs >=0.60 36  >=0.75 17
+  crack B-C1  warmth     1.8993   band [1.7048, 2.0712]
+        B-C1b long-seam  2.7245   floor 2.895
+        B-C2  glow share 0.5759   band [0.535, 0.75]
+        bright   48920  dark   36019  stone  1677329   [9691 ms]
+
+ROW ABSURD-0.143
+  before                 V.RECESS.cobS(0.143);
+  raw-RGBA SHA-256       85ef235c299cd5db051b2ba470529995603a9d187b709e130ffa91ee8987c223
+  page reports           COB_S 0.1430   COB_BEV 0.1800
+  B-S1  diam / band      0.2508   p90 0.5855   n 814
+  B-S2  stones / band    3.987   (reported, NOT a second bar)
+        matched-pool S1  0.1135      whole-ROI native 0.2555
+        D50 12.65 px   band 64.5 px native · 118.0 px matched
+        stones n  2809  strips   467  lava-rejected 6
+  S2    half-widths/seam 0.2017   rho 0.07540  rhoD 0.9538  complete 1.0252
+  STEP 7 slab mix        top-decile area share 0.4791   bottom 0.0132
+        d p50 in cells 0.2516   near-tile slabs >=0.60 64  >=0.75 44
+  crack B-C1  warmth     2.0712   band [1.7048, 2.0712]
+        B-C1b long-seam  2.7159   floor 2.895
+        B-C2  glow share 0.5819   band [0.535, 0.75]
+        bright   73565  dark   52847  stone  1676536   [20257 ms]
+
+wrote RECON-ROWS-SLAB.txt

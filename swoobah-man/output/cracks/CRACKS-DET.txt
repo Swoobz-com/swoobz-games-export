@@ -1,17 +1,17 @@
-CRACKBAR — repo HEAD e3a2a85d39acac3e0a505e987e6ba249939f8711
-          js/game.js blob 350fad000b0109c8c31bf04035afa71588176e98
+CRACKBAR — repo HEAD c4b7c7b6561914ef5e9323386de275791ddf71de
+          js/game.js blob 71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
           IO output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0
-          mode det V.RECESS.crackA(0);
+          mode det 
 
 S6 — THE DARK-SEAM SELECTION IS DETERMINISTIC ACROSS BAKES AND LOADS
-  base probe                        V.RECESS.crackA(0);
-  page A, bake 1                    f624d30671b0c08e60933bd3b530f9904a422ded50a2a399e8166855423ca64c
-  page B, bake 2 of one document    f624d30671b0c08e60933bd3b530f9904a422ded50a2a399e8166855423ca64c
-  page C, bake 3 of one document    f624d30671b0c08e60933bd3b530f9904a422ded50a2a399e8166855423ca64c
-  page D, bake 1 (a fresh page)     f624d30671b0c08e60933bd3b530f9904a422ded50a2a399e8166855423ca64c
+  base probe                        (none — the shipped board)
+  page A, bake 1                    04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  page B, bake 2 of one document    04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  page C, bake 3 of one document    04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  page D, bake 1 (a fresh page)     04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
   ==> PASS — four bakes, three of them in-document rebakes, ONE hash
 
   REUSED-PAGE PROBE — the same page object navigated twice
-    navigation 1  f624d30671b0c08e60933bd3b530f9904a422ded50a2a399e8166855423ca64c
-    navigation 2  ed4ff7e21573f125b3ddcecf76ab1ed8a2df0d2c2cce9714db90c6047e8ec986
-    ==> DIFFER: 304042 px  13.5156%  maxdelta 64
+    navigation 1  04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+    navigation 2  04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+    ==> identical

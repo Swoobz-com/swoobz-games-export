@@ -1,0 +1,64 @@
+PRE-DECLARED PROBE AMPLITUDES — THE COB_S ROUND
+Written by the MAKER, BEFORE any probe is rendered. Each block is timestamped by
+its position in this file: nothing below a line was known when the line above it
+was written.
+
+================================================================================
+BLOCK 1 — C-S2, THE ABSURD PROBE. Declared before rendering.
+================================================================================
+SHIPPED           COB_S = 0.286 cells
+
+DECLARED ABSURD   COB_S = 0.600 cells   (2.098x the shipped value)
+  WHY THIS VALUE. It is absurd in the plain sense — a cobble lattice at 0.6 of a
+  cell puts fewer than two stones across a one-cell corridor, which no reference
+  reading supports — and it is a factor 2.1, which is larger than the largest
+  correction any of the three motivating readings asks for (2.69x in seam
+  spacing, 1.18x in diameter/band as the prereg reads them). If B-S1 does not
+  move well OUTSIDE its band in the direction of BIGGER stones at this value,
+  the mechanism does not drive the bar and the round abandons and reports.
+
+DECLARED SECOND ABSURD   COB_S = 0.143 cells   (0.500x the shipped value)
+  WHY A SECOND ONE. B-S1 is a TWO-SIDED bar. A one-sided absurd probe can only
+  show the mechanism drives the statistic upward, and this round does not yet
+  know which side of the bar the board is on (E-S1's whole subject is that the
+  prereg's OURS_0 is history, not a measurement). Two probes, opposite signs,
+  same variable, same process.
+
+PREDICTION, so the probe can surprise me: B-S1 = diameter / local band width
+rises with COB_S and falls with it, roughly linearly in COB_S over this range,
+because the lattice spacing sets the stone diameter and the band is set by the
+maze and the lava inset, neither of which COB_S touches.
+
+WHAT WOULD FALSIFY THE WHOLE MECHANISM: B-S1 not clearing its band at 0.600, or
+moving the wrong way, or the two probes moving the same way.
+
+================================================================================
+BLOCK 2 — C-S3, THE TWO SOLVING PROBES. Declared before rendering.
+   (written after block 1 was run and looked at; the rule for choosing them is
+    stated here BEFORE the numbers that come out of them.)
+================================================================================
+THE RULE, FIXED NOW: the two solving values are the two ends of the chord that
+BRACKETS the target. B-S1's target is 0.257 and OURS_0 is measured in this
+round; the two probes are the shipped value and the value the absurd chord's
+straight line predicts will land the target, clamped to the interval the absurd
+probes actually explored. Two probes, then ONE line, then ONE solve, then ONE
+confirming run. A miss is a NON-LINEARITY FINDING and buys exactly one further
+solve with a stated form.
+
+DECLARED PROBE 1  COB_S = 0.2400 cells
+DECLARED PROBE 2  COB_S = 0.2200 cells
+  WHY THESE TWO. They are declared here, before rendering, from the absurd
+  chord alone: the chord (0.143, 0.286, 0.600) gives a slope dB-S1/dCOB_S, and
+  the target 0.257 against the measured OURS_0 0.3068 needs COB_S BELOW the
+  shipped value. 0.240 is the straight-line prediction from the chord's lower
+  half; 0.220 is a second point far enough below it to give the fit a real
+  lever arm and still inside the explored interval. Neither is a value I want
+  to ship; they are two points on a line.
+
+================================================================================
+BLOCK 3 — WHAT WAS ACTUALLY EXECUTED
+================================================================================
+   Filled in after each run. The DECLARED value and the EXECUTED value are
+   printed side by side, and if they ever differ it is said at the time. An
+   undisclosed substitution made the crack round's shipped constant a function
+   of an undeclared endpoint; it cost a blocker and it is not repeated.

@@ -1,0 +1,14 @@
+HOOKPROOF — repo HEAD c4b7c7b6561914ef5e9323386de275791ddf71de
+            js/game.js blob 71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+
+  hook                                                            bakes  hook  render  rebaked?  expected
+  cobS  — VALUE NO-OP                                               2     2       3   YES       YES   OK
+      raw-RGBA SHA-256 04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  bev   — VALUE NO-OP                                               2     2       3   YES       YES   OK
+      raw-RGBA SHA-256 04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  crackA— VALUE NO-OP (already unconditional, the pattern this follows)    2     2       3   YES       YES   OK
+      raw-RGBA SHA-256 04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  baseAO— VALUE NO-OP (THE MUST-FAIL CONTROL: conditional by construction)    2     2       2   no        no    OK
+      raw-RGBA SHA-256 04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+
+  ==> THE TWO NEW HOOKS INVALIDATE UNCONDITIONALLY, AND THE CONTROL PROVES THE COUNTER CAN SAY "no".
