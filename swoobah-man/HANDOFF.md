@@ -145,6 +145,57 @@ reveals it was measuring something stale, that finding outranks the fix.
 
 ## 4. WHAT TO DO NEXT — RANKED
 
+### 4.0c ⚠ DIRECTION DECISION 2026-08-20 — THE BOARD WILL BE REPLACED WITH A COMPACT MAP
+**THIS REVERSES "the 25×50 board stays". Read it before planning any round.** Decided by Tim;
+**no work has started and none starts until the sequence below reaches it.**
+
+**The target:** roughly classic Pac-Man scale — **28×31**, or slightly larger — **whole-board
+visible preferred**, reference-style proportions. The reference is landscape and stone-dominant;
+our 25×50 portrait strip is the one structural gap three art rounds could not close.
+
+**IT LANDS AS ITS OWN ROUND, AND ONLY AFTER THE 3D FACE IS JUDGED.** Order:
+`SHELL fixed-population test → B7 settlement → drop-face mock → Tim judges the 3D → THE MAP
+ROUND → dead coin + S_W on the new board → full stack to Tim's phone → animation.`
+
+**THE MAP ROUND'S OWN SHAPE**, so nobody improvises it: layout candidates solved from the
+**cast-floor constraint** → Tim picks from **frames** → then the **RTP / ladder re-derivation as
+the money pass** → and the **LAYOUT gate retargeted explicitly**.
+
+> **THE MONEY PASS IS THE MOST SAFETY-CRITICAL THING IN THIS PROJECT AND IT MUST NOT BE RUSHED.**
+> The game's identity is **RTP EXACT 96.000000% at every rung**, derived from an integer paytable
+> as `P_n = M[0]/M[n]` — never a floored ladder. The rung count is a function of the **dot count**,
+> so a new layout changes the ladder's length and the paytable's integers. `js/round.js`,
+> `js/math.js`, `js/tables.js` and `js/entities.js` have been **byte-identical for this entire
+> session**; the map round is the first thing authorised to touch them, and the **METHOD survives
+> even though every number in it does not**. Re-derive, re-validate (`validate.mjs`), and re-run
+> `rtp.mjs` at full N — never a reduced one.
+
+**THE CONSEQUENCE FOR EVERY BAR IN THIS FILE — DO NOT SPEND EFFORT ON BARS THAT DIE WITH THE
+LAYOUT.** All board-level baselines are re-derived **ONCE, on the new board**, per law ⑨: the pool
+census, ROUTE-vs-LAVA, the dead coin, `S_W`'s near/far populations, and every stone statistic.
+Tightening them now is wasted work.
+
+**SO THE DEAD COIN AND THE `S_W` RETARGET MOVE BEHIND THE MAP ROUND.** Fixing them against a floor
+that is about to be replaced is *the exact mistake §4.0 was written to prevent*, one level up —
+and both of those items were queued using that very reasoning. §4.0 and §4.4 are annotated
+accordingly.
+
+**WHAT SURVIVES THE SWITCH, so it is not re-litigated:** the exact-96% *method*; cash-out as a
+PLACE not a button; the never-dodgeable Warden; no autoplay; and every per-pixel / per-row art
+term — `COB_*`, `CRACK_*`, `GRADE_*`, `PLATE_INK` — which are functions of stone and row, not of
+board size. **What probably does NOT survive:** the camera constants. `POV_KX 1.7224 / POV_KY
+3.4584 / POV_SQUASH 0.86 / CAM_Z 1.62` were measured against the reference for a 50-row receding
+board; a 31-row whole-board framing is a different camera problem.
+
+> **A BONUS WORTH KNOWING BEFORE THE ROUND STARTS:** §4.3's whole-board HERO framing is currently
+> **unproducible** — `drawBoardTex` bails at `CAM_Z < 1` so the real board never renders below
+> zoom 1.00, and at 1.01 only ~49 of 50 rows fit. **A 31-row board fits comfortably at 1.01**, so
+> the compact map likely dissolves that limitation for free, and the parked renderer change may
+> never be needed.
+
+**THE 25×50 BOARD AND ITS LAYOUT STAY INTACT ON THE BRANCH THROUGHOUT. The switch is ONE
+REVERTIBLE COMMIT.**
+
 ### 4.0a CARRY-ITEMS FOR THE NEXT ROUND (Tim, 2026-08-20 — none of them block Job 3)
 
 1. **FIX THE `VIEW.GRADE.wf()` PROBE RACE.** The hook drops `recRaster`/`texBake` only when
@@ -173,6 +224,12 @@ reveals it was measuring something stale, that finding outranks the fix.
    board change grazes it, the value goes to TIM, not to the agent making the change.**
 
 ### 4.0 QUEUED AND DELIBERATELY NOT NOW — THE DEAD COIN (Tim, 2026-08-20)
+
+> **⚠ RE-QUEUED 2026-08-20 — THIS NOW WAITS BEHIND THE MAP ROUND (§4.0c), NOT BEHIND JOB 3.**
+> The board is being replaced with a compact map, so the floor the coin sits on is about to be
+> replaced *again*. Fixing it against the 25×50 floor would be **the same mistake this block was
+> written to prevent, one level up**. Its baseline (2.75:1 pinned) is therefore also provisional:
+> when the pass finally runs, it re-measures on the NEW board, per law ⑨.
 The dead coin reads **2.68:1 against the floor it sits on, margin −0.32** — re-measured on the
 pinned instrument 2026-08-20 by `node _qa-xray.mjs`, **identical before and after** the warmth
 grade's reorder and the plate repaint, so neither touched it. *(The `2.75:1 / −0.25` this block
@@ -366,6 +423,12 @@ framing beside the reference, same size.
   Measured consequence — this arm, not the art, set the shipped warmth amplitude:
   `W1` needs `GRADE_WF ≥ 1.5900`, `S_W` allows `≤ 1.1926`, shortfall **1.33×**, and the grade
   ships at **1.15** closing only **22.2%** of the warmth gap.
+  **⚠ RE-QUEUED 2026-08-20 — THIS NOW WAITS BEHIND THE MAP ROUND (§4.0c).** `S_W`'s entire
+  meaning is its near-lava and far-from-lava POPULATIONS, and a new layout redefines both. A
+  replacement metric built against the 25×50 board would be calibrated on populations that cease
+  to exist — the same reasoning that deferred it past Job 3, applied one level up. When it runs,
+  it runs on the new board, and it re-measures its own baselines there per law ⑨.
+
   **NOT RETARGETED, and deliberately not now.** Queued for its own pass **after Job 3**, for
   the dead-coin reason: crack glow adds warm pixels to stone keyed by distance-to-lava —
   *the exact population a spill-warmth metric reads* — so a metric built today is calibrated
