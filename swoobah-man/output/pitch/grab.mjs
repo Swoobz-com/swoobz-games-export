@@ -202,8 +202,27 @@ const decode = (o) => ({ w: o.w, h: o.h, d: new Uint8ClampedArray(Buffer.from(o.
  *  hunters parked off-board so the dot lattice is not polluted by sprites.
  *  Also returns the projection's OWN row/column ladders in device px: for this
  *  subject the true answer is knowable, and handing it back is what makes C3
- *  a measurement instead of an argument. */
-export async function grabOurs(page, port) {
+ *  a measurement instead of an argument.
+ *
+ *  ── `before`: THE ONE-VARIABLE SEAM, ADDED FOR JOB 2's W-1/W-2 ─────────────
+ *
+ *  A string of JS, run in the page with (G, V, S) in scope, AFTER the state is
+ *  posed and BEFORE the clock is pinned and the frame is rendered. It exists so
+ *  a must-fail control and a probe amplitude can be served the way the repo
+ *  already serves them — `VIEW.RECESS.flat`, `VIEW.RECESS.baseAO`,
+ *  `VIEW.GRADE.wf` — in the SAME browser process, off the SAME field, with ONE
+ *  variable between the two frames.
+ *
+ *  IT IS AN EXTENSION OF THIS PATH AND NOT A SECOND COPY OF IT, deliberately.
+ *  The alternative was a harness that re-implemented the pose, the parking, the
+ *  zoom, the clock pin and the ladder read-back so it could slip one line into
+ *  the middle — i.e. two IO paths that could drift apart, which is the exact
+ *  defect the header of this file exists to prevent.
+ *
+ *  DEFAULT null CHANGES NOTHING. `new Function` is not constructed and not
+ *  called when `before` is null, so every existing caller renders the bytes it
+ *  rendered before this parameter existed. */
+export async function grabOurs(page, port, before = null) {
   await page.setViewport({ width: 393, height: 852, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   page.on('pageerror', (e) => console.log('PAGEERROR:', e.message));
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' });
@@ -211,7 +230,7 @@ export async function grabOurs(page, port) {
     const g = window.SwoobahGame;
     return !!(g && g.COIN && g.COIN.ready() && window.SwoobahCast && g.VIEW.CAM);
   }, { timeout: 30000 });
-  const o = await page.evaluate(() => {
+  const o = await page.evaluate((beforeSrc) => {
     const G = window.SwoobahGame, V = G.VIEW, M = window.SwoobahMaze;
     const cv = document.querySelector('canvas');
     const S = G.state();
@@ -267,6 +286,11 @@ export async function grabOurs(page, port) {
      * output/dots/measure.mjs — the gate — has always rendered, and pinning
      * here makes the measurement and the gate commensurable instead of two
      * different moments of the same animation. */
+    /* THE ONE VARIABLE, placed HERE and not earlier: after the pose so it
+     * cannot change where the player stands or which rows are on screen, and
+     * before the render so whatever it invalidates gets rebuilt for this shot
+     * rather than measured stale. */
+    if (beforeSrc) new Function('G', 'V', 'S', beforeSrc)(G, V, S);
     S.frame = 0;
     G.render(S);
     const x = cv.getContext('2d', { willReadFrequently: true });
@@ -296,8 +320,16 @@ export async function grabOurs(page, port) {
              P: { ROWS: V.ROWS, COLS: V.COLS, TILE: V.TILE, camZ: 1.62,
                   dpr: window.devicePixelRatio, cssW: cv.getBoundingClientRect().width,
                   devPerLogical: k, midCol: c, midRow: r, viewW: V.W, viewH: V.H,
-                  rowsDev, centresDev, colsDev, cellWDev } };
-  });
+                  rowsDev, centresDev, colsDev, cellWDev,
+                  /* JOB 2's ramp, evaluated by THE SHADER'S OWN FUNCTION at every
+                   * row's mid-depth, so a harness never re-derives the gradient it
+                   * is supposed to be measuring. Same rule as cellWDev above: where
+                   * the true answer is free, hand it back. */
+                  gradeWF: V.GRADE ? V.GRADE.WF : null,
+                  gradeWMAX: V.GRADE ? V.GRADE.WMAX : null,
+                  gradeWarmRow: V.GRADE ? Array.from({ length: V.ROWS }, (_, i) => V.GRADE.warm(i + 0.5)) : null,
+                  gradeDRow: V.GRADE ? Array.from({ length: V.ROWS }, (_, i) => V.GRADE.d(i + 0.5)) : null } };
+  }, before);
   return decode(o);
 }
 

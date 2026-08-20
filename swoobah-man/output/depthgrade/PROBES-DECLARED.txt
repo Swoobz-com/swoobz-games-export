@@ -1,0 +1,87 @@
+W-2 — THE TWO PROBE AMPLITUDES, DECLARED IN WRITING BEFORE THEY ARE RENDERED
+================================================================================
+Written 2026-08-20, against js/game.js blob 93775935069fe518e6117ec5f240578f5aa54b0d
+on branch swoobah/mobile-p0-and-mote-discipline, HEAD 809a3ad.
+
+PREREG-DEPTHGRADE.txt AMENDMENT W, §W-2:
+  "the zero point is known, TWO further probes at amplitudes DECLARED IN
+   WRITING BEFORE THEY ARE RENDERED, a straight-line fit, solve for the
+   amplitude that puts Gw(OURS) on Gw(REF), then ONE confirming run.
+   ... No amplitude is ever nudged toward whatever passes."
+
+This file is that declaration. Nothing below it has been rendered at the time
+of writing, and the two amplitudes are fixed here so that the fit cannot be
+chosen after the residual is seen.
+
+--------------------------------------------------------------------------------
+WHAT IS ALREADY KNOWN, AND FROM WHICH RUNS
+--------------------------------------------------------------------------------
+THE ZERO POINT — the grade switched off, measured three times on three fresh
+pages, all three byte-identical:
+    fp256  c596ad24b7cfb2b88fb5996d8307f023e1b3a1d6979170255382b001be969b18
+    Gw(OURS) 0.8879      ln Gw  -0.11891      W1 0.3522 RED
+(and that fingerprint is the one output/pitch/grab.mjs's own header records for
+the pinned condition, taken before this job existed — so the grade at amplitude
+1 is not "nearly" a no-op, it is the same bytes.)
+
+THE TARGET — read from DEPTHGRADE.json, not re-derived here:
+    Gw(REF) 0.62432943   ln Gw(REF)  -0.47108
+    the drop required from the zero point:  -0.35217 in ln Gw
+
+THE ABSURD CONTROL, W-1's, at WF 6 with the bound lifted to 99 — a CONTROL and
+NOT a fit point, because it runs at an amplitude nobody would ship and at a
+bound nobody ships:
+    ln Gw  -1.0806      apparent slope over [1, 6]  -0.53673
+
+AND THE SLOPE HAS AN INDEPENDENT PREDICTION, which is why a straight line is
+the pre-registered form rather than a convenience. The ramp is log-linear in d
+and Gw is the ratio of it at two depths, so
+        d(ln Gw) / d(ln WF)  =  -( d(bin 6) - d(bin 1) )
+The shader's OWN ramp, evaluated at each bin's mid row and handed back by
+grab.mjs, puts bin 1 at d 0.0886 and bin 6 at d 0.6225, i.e. a predicted slope
+of -0.53384 against the -0.53673 the absurd control measured. They agree to
+0.5%, so the linear form is not an assumption being smuggled in.
+
+--------------------------------------------------------------------------------
+THE TWO PROBES
+--------------------------------------------------------------------------------
+        PROBE A     GRADE_WF = 1.45        ln WF = 0.37156
+        PROBE B     GRADE_WF = 2.00        ln WF = 0.69315
+
+WHY THESE TWO, stated before the answer is known:
+
+  1. THEY BRACKET THE ANSWER THE TWO INDEPENDENT SLOPES PREDICT. Both slopes
+     put the solution at ln WF = 0.35217 / 0.534 = 0.6595, i.e. WF = 1.934.
+     0.37156 < 0.6595 < 0.69315, so the solve is an INTERPOLATION between the
+     probes and not an extrapolation past them.
+
+  2. THEY SPREAD THE FIT. With the zero point the three abscissae are
+     0 / 0.372 / 0.693 in ln WF — near-even spacing, so no single point
+     dominates the slope.
+
+  3. NEITHER IS CLIPPED BY THE SHIPPED BOUND. GRADE_WMAX is 2.00 in the file as
+     it stands. warm(d) = WF^(1-d) reaches WF only at d = 0, so WF = 2.00 TOUCHES
+     the bound at exactly one row and is nowhere flattened by it. Probe B is
+     therefore the largest amplitude that can be probed without lifting a bound,
+     which is deliberate: W-1's absurd control already showed what a lifted
+     bound looks like, and no fit point may need one.
+
+  4. THEY ARE BOTH INSIDE THE OPERATING RANGE. The absurd control at WF 6 is
+     excluded from the fit for the same reason it was useful as a control: an
+     amplitude 3x the plausible answer probes the chromaticity statistic's
+     saturation, not the board.
+
+--------------------------------------------------------------------------------
+WHAT HAPPENS AFTER THEY ARE RENDERED — fixed here so it cannot be chosen later
+--------------------------------------------------------------------------------
+  a) A straight line is fitted to (ln WF, ln Gw) over the THREE points
+     {1, 1.45, 2.00}. The fit's rms residual is printed.
+  b) GRADE_WF is solved as exp( ( ln Gw(REF) - intercept ) / slope ).
+  c) That value is written into js/game.js ONCE and ONE confirming run is made.
+  d) IF THE CONFIRMING RUN MISSES W1, THAT IS A NON-LINEARITY FINDING and is
+     reported as one. Exactly one further solve is then permitted, with its form
+     STATED BEFORE it is fitted, and then this stops. The amplitude is never
+     walked toward whatever turns the bar green.
+  e) IF THE SOLVED VALUE EXCEEDS GRADE_WMAX = 2.00, that is reported as a
+     finding and the bound is NOT raised to accommodate it. A bound moved
+     because the answer came close to it is not a bound.

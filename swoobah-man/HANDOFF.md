@@ -1043,6 +1043,18 @@ into **4.4×**. When the stone lands the fix is value RANGE, not hue. The retarg
 same verdict the bake-off reached independently (the shipped ramp placed LAST of six on both
 forward-looking numbers).
 
+> **⚠ CORRECTION 2026-08-20 — THE 3.02:1 / +0.02 ABOVE IS STALE. DO NOT QUOTE IT.**
+> Measured on the pinned instrument the dead coin reads **2.75:1, margin −0.25**: the board has
+> been BELOW the 3.00 bar since the camera change, i.e. before the base shadow and before the
+> warmth grade. `_qa-xray` is **6 FAILED before and after** the grade, with an identical
+> verdict-line set, so neither art job caused it and the warmth grade left it **unmoved**
+> (2.75 → 2.75).
+> This number was quoted as "today's" into the warmth grade's pre-registered guard V4 without
+> being re-measured — **the second time this session a stale HANDOFF figure has been written into
+> a bar as current** (the first was `G2 1.406`, which was a `COB_CONTACT = 0` build). The rule
+> that follows: **a baseline goes into a bar only if it was measured on the pinned instrument in
+> the round that uses it.** A number in this file is history, not a measurement.
+
 **And do not reach for a chroma-only death.** `verdigris` (hue→185° at unchanged luminance) was
 the only candidate clearing both surfaces AND the retention bound, and it is disqualified by
 **1% greyscale survival**: a constant-luminance change is invisible to peripheral vision, which

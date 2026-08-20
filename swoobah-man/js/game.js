@@ -571,6 +571,192 @@
   function povCX(col, row) { return povX(col + 0.5, row + 0.5); }
   function povCY(row) { return povY(row + 0.5); }
 
+  /* ══ THE DEPTH GRADE — JOB 2. ONE FUNCTION, ROW INDEX IN, WARMTH OUT ══════
+   *
+   * IT GRADES COLOUR TEMPERATURE AND NOT LUMINANCE, and that is a MEASUREMENT
+   * overturning the brief, not a preference. output/depthgrade/DEPTHGRADE.txt
+   * ranked four rival orderings of the reference's own stones (n = 333):
+   *
+   *     stone luminance <- DEPTH    rho  0.026   p 0.636   R^2 0.0007   (nothing)
+   *     stone luminance <- RADIUS   rho -0.412   p 0.0005  R^2 0.1695
+   *     WARMTH          <- DEPTH    rho -0.356   p 0.0005  R^2 0.1264   <- this
+   *
+   * Depth is LAST of four for luminance and FIRST of four for warmth, on BOTH
+   * subjects. The reference's far rows are not darker, they are WARMER: its
+   * warmth (linear r-chromaticity over b-chromaticity) runs 2.75 at the far edge
+   * to 1.71 at the near one, a factor of 1.60; ours ran 1.59 to 1.40, a factor
+   * of 1.14. Tim took the call on 2026-08-20 (PREREG-REAUTHOR A4-3): grade
+   * warmth, depth-keyed only. GF / SF / BF of grade.mjs are NOT wired — the
+   * luminance clause is retired as REFUTED, not as unfinished.
+   *
+   * ── RADIUS IS EXCLUDED BY NAME, AND THE MEASURED REASON IS RECORDED HERE SO
+   *    NOBODY REVIVES IT CASUALLY. The reference's centre vignette is real and
+   *    it is the strongest thing in that picture — but it is a LUMINANCE term,
+   *    and against WARMTH radius reads R^2 0.0492 on the reference and 0.0000
+   *    at p 0.827 on ours. There is no radius signal on this board to key to.
+   *    Nothing here reads a radius, a distance-to-lava or an across-board
+   *    offset: `v` is the only argument, and `v` is the row.
+   *
+   * ── ONE DEFINITION, BECAUSE THE ANIMATION PASS WILL MODULATE THIS RAMP.
+   *    A second copy of a gradient is this project's exact recurring defect
+   *    (the duplicate `lipProfile`, the two hoisted gradients in recessRaster).
+   *    `gradeWarm` is the ramp; `gradeWarmApply` is the operator; the shader
+   *    calls each of them once, at one site, and `VIEW.GRADE` hands both out so
+   *    an instrument reads the renderer's own function instead of re-deriving
+   *    it.
+   *
+   * ── THE DEPTH COORDINATE IS THE BOARD'S OWN, AND IT IS RULER-FREE.
+   *        d(v) = ( ln w(v) - ln w(farRow) ) / ( ln w(nearRow) - ln w(farRow) )
+   *    with w the projected COLUMN WIDTH at depth v. Every ratio of widths kills
+   *    TILE and CAM_Z outright, so `povS0` is the whole of it and the grade does
+   *    NOT move when the camera zooms — which is what keeps `recRaster` a bake
+   *    that survives a zoom. DO NOT substitute the row index for d: row index is
+   *    linear and d is log-scale, and the two differ by up to 0.15 in the middle
+   *    of this frame.
+   *
+   * ── WHY THE ENDS ARE THE BOARD'S ROWS 0 AND 49 AND NOT "THE ROWS ON SCREEN".
+   *    Three reasons, in order of weight.
+   *      (a) W-3 requires a function of ROW INDEX and of nothing else. The rows
+   *          on screen are a function of where the player is standing.
+   *      (b) Anchored at the board's NEAREST row the ramp is warm-only: warm(d)
+   *          runs from GRADE_WF at row 0 down to exactly 1 at row 49 and is
+   *          never below 1. It cannot cool anything, so it cannot walk the board
+   *          toward blue — which is the one thing the colour law bans outright.
+   *          An anchor inside the frame would COOL every row behind it.
+   *      (c) It is what the log-linear form makes exact rather than intended:
+   *          warm(1) === 1 is a property of the FORM.
+   *    The measurement normalises each subject to its OWN median, so a constant
+   *    factor cancels out of W1 and W2 entirely; the choice of anchor is
+   *    therefore free in the bars and NOT free in the picture, and it was made
+   *    on (b). What it costs is stated too: the visible window spans only
+   *    0.6468 of the board's own depth range, so the amplitude solved for in
+   *    this coordinate is the window amplitude raised to 1/0.6468. That is why
+   *    GRADE_WF is not grade.mjs's fitted WF and why W-2 solves for it instead
+   *    of reading it off a fit.
+   *
+   * ── THE OPERATOR IS LUMINANCE-PRESERVING BY CONSTRUCTION. warmth is a RATIO
+   *    of r-chroma to b-chroma, so it is applied as an OPPOSED scaling of linear
+   *    R and B — R x k, B / k, k = sqrt(warm) — which multiplies R/B by exactly
+   *    `warm`; and then the triple is renormalised so Y is unchanged. G is left
+   *    alone because it carries 0.7152 of Y and moving it makes the
+   *    renormalisation do all the work. This is what makes V5 ("stone luminance
+   *    per depth bin must barely move") a property of the arithmetic rather than
+   *    a hope: in linear light it moves by 0, and the only thing that can move
+   *    it is the 8-bit encode. */
+  /* THE WARMTH FACTOR AT THE BOARD'S FAR ROW. SOLVED, NOT FITTED, AND NOT THE
+   * SAME NUMBER AS grade.mjs's WF 1.1788 — that one is a LEAST-SQUARES fit to
+   * six residual bins in the MEASUREMENT WINDOW's coordinate, and a
+   * least-squares fit through a nearly-flat middle does not put the ENDPOINTS
+   * anywhere in particular. W1 is an endpoint bar. Shipping the fitted value
+   * would have landed W1 at 0.203 against a bar of 0.1398 — red — which is
+   * exactly why W-2 says solve rather than fit.
+   *
+   * HOW IT WAS SOLVED (output/depthgrade/PROBES-DECLARED.txt, written before
+   * the probes were rendered; output/depthgrade/WARMFIT.txt for the run):
+   *     zero point  WF 1.00   Gw 0.8879   ln Gw -0.11891
+   *     probe A     WF 1.45   Gw 0.7495   ln Gw -0.28830
+   *     probe B     WF 2.00   Gw 0.6268   ln Gw -0.46712
+   *     straight line   slope -0.50116   fit rms 0.0081 ln   n 3
+   *     target      ln Gw(REF) -0.47108   ->   GRADE_WF 2.0408
+   * The slope has an independent prediction and it agrees: the ramp is
+   * log-linear in d, so d(ln Gw)/d(ln WF) must be -(d(bin 6) - d(bin 1)),
+   * which the shader's own ramp puts at -0.5338.
+   *
+   * ── AND IT IS NOT THE SOLVED VALUE THAT SHIPS. THE GRADE IS CLAMPED. ──────
+   *
+   * At the solved 2.0408 the confirming run put W1 at 0.0077 against a bar of
+   * 0.1398 — the amplitude bar green with two decimal places to spare — AND IT
+   * TIPPED AN EXISTING CHECK. output/dots/measure.mjs's S_W arm (the spill
+   * WARMTH ratio: mean r-chromaticity of stone 1..8 px from lava over stone
+   * >= 18 px from it) went PASS -> FAIL on BOTH gated frames:
+   *
+   *     GRADE_WF   S_W dots ON   S_W dots OFF     bar 1.2535
+   *       1.00       1.2850         1.2975        PASS  (the margin it had: +0.0315)
+   *       1.25       1.2542         1.2620        PASS  <- SHIPPED
+   *       1.30       1.2501         1.2574        FAIL on dots ON
+   *       1.45       1.2392         1.2448        FAIL
+   *       2.0408     1.2024         1.2020        FAIL   (the solved amplitude)
+   *
+   * WHY A WARMTH GRADE EATS THAT ARM, stated because it is not obvious and
+   * because it is NOT a defect in the check: r-chromaticity is R/(R+G+B),
+   * bounded above by 1. Warming every stone pixel in a row pushes both
+   * populations toward that ceiling, and the near-lava population — which
+   * already carries lava light and so already sits higher — compresses more.
+   * The ratio therefore falls even though the underlying R/B of both
+   * populations is multiplied by exactly the same factor. The spill did not get
+   * weaker; the coordinate it is measured in ran out of room.
+   *
+   * THAT ARGUMENT CHANGES NOTHING, AND THAT IS THE POINT. PREREG-DEPTHGRADE
+   * W-7 / B8: if the grade tips an existing check, THE GRADE IS CLAMPED, NEVER
+   * THE CHECK — no gate file, no threshold, no ROI, and not an argument that
+   * the instrument is wrong either, because the party a check blocks is not the
+   * party who gets to retire it. So the single scalar this file is allowed to
+   * move was moved until the check went green again, and 1.25 is that value:
+   * measured green on both frames, reproduced EXACTLY on a repeat run of the
+   * pinned instrument (1.2542 / 1.2620 twice), one 0.05 step below the 1.30
+   * that is red.
+   *
+   * WHAT THE CLAMP COSTS, PRINTED RATHER THAN BURIED: W1 goes back to 0.2461,
+   * RED at 1.76x its bar. THE TWO CANNOT BOTH BE SATISFIED ON THIS BOARD — the
+   * largest amplitude S_W tolerates is about 1.267 and the amplitude W1 needs
+   * is 2.04 — and choosing between them is not this file's call. The solved
+   * value is recorded above so that raising this constant to 2.0408 is a
+   * one-line change the day that call is made.
+   *
+   * NOT DONE, and recorded so it is not quietly revived: the obvious way to
+   * keep both is to spare the near-lava stone from the grade. That is folding
+   * DISTANCE TO LAVA into the ramp, which W-3 excludes by name along with
+   * radius and across-board offset. It would also make the grade a function of
+   * something other than the row, which is the one thing this ramp promises. */
+  var GRADE_WF      = 1.25;
+  /* THE BOUND. It is not decoration and it is not a tuning knob: it is what
+   * stops a modulation of this ramp — the animation pass is going to have one —
+   * shipping an amplitude nobody measured.
+   *
+   * 2.00 IS IN THE BOARD'S COORDINATE AND grade.mjs's W_MAX 1.40 IS IN THE
+   * MEASUREMENT WINDOW'S, and the two are not comparable as written. The window
+   * spans 0.6468 of the board's depth range, so 2.00 here is 2.00^0.6468 = 1.566
+   * there. That is LOOSER than grade.mjs's 1.40 and the reason is stated rather
+   * than buried: grade.mjs set 1.40 beside a fitted WF of 1.1788, whose
+   * endpoint correction is 1.147 — a bound with 22% of headroom over the value
+   * it guarded. This ramp's solved amplitude needs the same kind of headroom,
+   * and 1.80 did not give it: at 1.80 an absurd probe of WF 6 came back as a
+   * UNIFORM 1.80 warm over every visible row, i.e. the clamp ate the ramp and
+   * the control measured the clamp. That was found by rendering it and looking,
+   * which is the only reason it is not in the shipped number. */
+  var GRADE_WMAX    = 2.00;
+  var GRADE_FAR_V   = 0.5;          // the FAR row's own mid-depth, in rows
+  var GRADE_NEAR_V  = ROWS - 0.5;   // the NEAR row's
+  var GRADE_SHIP_WF = GRADE_WF;     // what `null` restores: the SOURCE's value, never
+  var GRADE_SHIP_WMAX = GRADE_WMAX; // whatever a probe last left behind
+
+  /** normalised log-width depth of the continuous row coordinate `v`.
+   *  0 at the board's far row, 1 at its near one. */
+  function gradeDepth(v) {
+    var a = Math.log(povS0(GRADE_FAR_V)), b = Math.log(povS0(GRADE_NEAR_V));
+    if (!(Math.abs(b - a) > 1e-9)) return 1;             // a flat camera: no depth
+    var t = (Math.log(povS0(v)) - a) / (b - a);
+    return t < 0 ? 0 : t > 1 ? 1 : t;
+  }
+  /** THE RAMP. Row in, warmth multiplier out. GRADE_WF at the far row, exactly
+   *  1 at the near one, monotone, never below 1. */
+  function gradeWarm(v) {
+    var w = Math.pow(GRADE_WF, 1 - gradeDepth(v));
+    return w < 1 ? 1 : w > GRADE_WMAX ? GRADE_WMAX : w;
+  }
+  /** THE OPERATOR. Linear RGB in, linear RGB out, luminance preserved exactly.
+   *  `k` is sqrt(warm), hoisted per row by the caller. Writes into a scratch so
+   *  the per-pixel path allocates nothing. */
+  var GRADE_OUT = [0, 0, 0];
+  function gradeWarmApply(lr, lg, lb, k) {
+    var Y0 = 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+    var r = lr * k, b = lb / k;
+    var Y1 = 0.2126 * r + 0.7152 * lg + 0.0722 * b;
+    var s = Y1 > 1e-9 ? Y0 / Y1 : 1;
+    GRADE_OUT[0] = r * s; GRADE_OUT[1] = lg * s; GRADE_OUT[2] = b * s;
+    return GRADE_OUT;
+  }
+
   /** Trace one board cell as the TRAPEZOID it now is, lifted by `dy`.
    *  `bleed` closes the hairline seam between neighbouring trapezoids. */
   function povCell(x, col, row, dy, bleed) {
@@ -3415,10 +3601,19 @@
   /* THE SURFACE, in board space, at RECESS_PPC px per cell.
    *
    * IT IS BUILT ONCE AND KEPT, AND THAT IS A CORRECTNESS POINT AS MUCH AS A
-   * PERFORMANCE ONE. The raster is a pure function of the LAYOUT and of
-   * RECESS_PPC — it does not know the camera, the zoom or the device density,
-   * because it is the board's own SURFACE and none of those change it. Only the
-   * PROJECTION of it depends on the density.
+   * PERFORMANCE ONE. The raster is a pure function of the LAYOUT, of
+   * RECESS_PPC and — since Job 2 — of the two constants POV_KX and GRADE_WF.
+   * It still does not know the ZOOM or the device density, because it is the
+   * board's own SURFACE and neither of those changes it. Only the PROJECTION of
+   * it depends on the density.
+   *
+   * POV_KX IS IN THAT LIST AND IT IS NOT A LEAK OF THE CAMERA INTO THE SURFACE.
+   * The depth grade's coordinate is a RATIO of projected column widths, so TILE
+   * and CAM_Z cancel out of it exactly and only the convergence constant
+   * survives — which is a property of the board's shape, fixed at build time,
+   * and the one thing about the camera that a surface may legitimately know.
+   * `VIEW.CAM.zoom()` therefore still does not invalidate this bake, and
+   * `VIEW.GRADE.wf()` explicitly does.
    *
    * The first version released it after every bake, to save 10 MiB, and the
    * price of that was measured rather than guessed: a re-bake (a rotation, or
@@ -3510,6 +3705,13 @@
       var lipComp = (LIP_COMP_ON && POV_KYD !== 0)
         ? Math.min(LIP_COMP_MAX, (1 + POV_KYD / 2) / (1 + POV_KYD * v / ROWS))
         : 1;
+      /* JOB 2'S DEPTH GRADE, hoisted here for the same reason lipComp is: it is
+       * a function of depth alone. One call to the ONE ramp, per row. `gK` is
+       * the operator's opposed-scaling factor; 1 means the term is off and the
+       * per-pixel branch below is skipped entirely, so the OFF state is not a
+       * "grade of amplitude 1" that still perturbs the arithmetic — it is the
+       * same code the board ran before this term existed. */
+      var gK = Math.sqrt(gradeWarm(v));
       /* the field, bilinear, and its gradient — the direction the lava lies in */
       var fy = v * fp + fpad - 0.5;
       var y0 = Math.floor(fy), ty = fy - y0;
@@ -3971,6 +4173,24 @@
           if (seat > 0) {
             var ks = (0.2126 * R + 0.7152 * G + 0.0722 * B) * seat / LIGHT_Y;
             R += LIGHT_LIN[0] * ks; G += LIGHT_LIN[1] * ks; B += LIGHT_LIN[2] * ks;
+          }
+
+          /* ── JOB 2 — THE DEPTH GRADE, AND THIS IS ITS ONE CALL SITE ────────
+           * LAST, and inside the STONE branch only, both deliberately.
+           *   LAST, because the prereg's own separability test defines Job 2 as
+           *     "one scalar per depth, applied to whatever the stone already
+           *     is" — the spill, the contact lift and the ember seat are part
+           *     of what the stone is, so grading before them would grade a
+           *     stone the board never shows.
+           *   STONE ONLY, because a depth grade over FIRE would tint the one
+           *     thing the board reads its depth from, and because the dots are
+           *     not in this raster at all (a bead is a light source, not a lit
+           *     surface, and it is painted per-frame since it can be eaten) —
+           *     which is what makes V2's dot-core floor a property of WHERE
+           *     this line is rather than of an exemption written into it. */
+          if (gK !== 1) {
+            var GW = gradeWarmApply(R, G, B, gK);
+            R = GW[0]; G = GW[1]; B = GW[2];
           }
         }
         o = (py * W + px) * 4;
@@ -7620,6 +7840,62 @@
          *  the one it has to be possible to measure. */
         drop: function () { recRaster = null; },
         resetStuds: function () { studBlits = 0; },
+      },
+      /** ── JOB 2'S DEPTH GRADE, AS THE RENDERER'S OWN FUNCTIONS ────────────
+       *
+       *  `d` and `warm` are THE functions the shader calls, handed out rather
+       *  than described, for the same reason `povSCast` and `VIEW.RECESS.lava`
+       *  are: an instrument that re-implemented the ramp would be checking its
+       *  own arithmetic against itself, and the day someone modulates this ramp
+       *  for the animation pass the gate would keep passing about a board it is
+       *  no longer measuring.
+       *
+       *  ── `wf` IS THE OFF SWITCH, AND IT IS W-1's MUST-FAIL CONTROL ────────
+       *  `wf(1)` switches the grade off, `wf(null)` restores what the SOURCE
+       *  says (never whatever a probe last left behind), and any other number
+       *  is a probe amplitude. That is how W-2's two declared probes are
+       *  served: ONE VARIABLE, one browser process, one field — never by
+       *  writing the file, because a file write is a different build and a
+       *  different bake, and the comparison is then between two things instead
+       *  of one.
+       *
+       *  IT DROPS recRaster AND texBake AND THAT IS THE WHOLE POINT, not
+       *  housekeeping. The graded stone is baked into a board-space raster and
+       *  then into a texture; a hook that moved the constant without dropping
+       *  both would re-measure the PREVIOUS bake and hand back a
+       *  BYTE-IDENTICAL number. In this repo a number that does not move at all
+       *  is not a null result, it is a change that never ran — it happened four
+       *  times in one session with an identical signature every time (HANDOFF
+       *  learning 1). Same shape as `VIEW.RECESS.baseAO`, deliberately: a
+       *  second pattern for the same job is a second thing to get wrong. */
+      GRADE: {
+        get WF() { return GRADE_WF; },
+        get WMAX() { return GRADE_WMAX; },
+        SHIP_WF: GRADE_SHIP_WF, SHIP_WMAX: GRADE_SHIP_WMAX,
+        FAR_V: GRADE_FAR_V, NEAR_V: GRADE_NEAR_V,
+        d: gradeDepth, warm: gradeWarm, apply: gradeWarmApply,
+        wf: function (a) {
+          if (a !== undefined) {
+            var na = a === null ? GRADE_SHIP_WF : +a;
+            if (na !== GRADE_WF) { GRADE_WF = na; recRaster = null; texBake = null; }
+          }
+          return GRADE_WF;
+        },
+        /** THE BOUND, PROBEABLE — because a control that runs into the clamp
+         *  measures the clamp. An absurd amplitude is the cheapest proof that a
+         *  switch really drives the picture, and at GRADE_WMAX the absurd probe
+         *  WF 6 came back as a flat 1.80 warm on every visible row: the right
+         *  answer for the shipped build and a useless one for the control. This
+         *  seam lets the control lift the bound, see the RAMP, and put the
+         *  bound back — `null` restores what the SOURCE says. Nothing in the
+         *  game calls it. */
+        wmax: function (a) {
+          if (a !== undefined) {
+            var na = a === null ? GRADE_SHIP_WMAX : +a;
+            if (na !== GRADE_WMAX) { GRADE_WMAX = na; recRaster = null; texBake = null; }
+          }
+          return GRADE_WMAX;
+        },
       },
       /** THE LIGHT, as the functions that make it — not as numbers a probe
        *  would have to re-derive. `_qa-extrude.mjs` asks "is this floor cell as
