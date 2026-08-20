@@ -8,6 +8,200 @@ This game: `swoobah-man/` — open it by double-clicking `index.html` (zero buil
 
 ---
 
+# START HERE — SESSION 14 ORIENTATION (written 2026-08-21)
+
+*(Session 13's block follows this one and is still true where it is not contradicted here.
+Where they disagree, THIS block wins.)*
+
+**You are the ORCHESTRATOR.** You plan, write the bars, dispatch specialist agents, verify their
+output independently, and commit. **Tim decides art and direction; you decide method.** He answers
+fast and in short blocks — give him numbers and frames, not prose.
+
+---
+
+## 1. WHERE THE GAME IS
+
+Branch **`swoobah/mobile-p0-and-mote-discipline`**, HEAD **`0bad3d6`**. **Nothing is on `main`.
+Nothing has been merged. Nothing has been to Tim's phone yet.**
+
+**28 commits this session. The whole art stack landed, and the RTP never moved.**
+
+```
+SHIPPED ART CONSTANTS (js/game.js)
+  COB_AO_A   1.4994   base shadow — SOLVED, then RE-CHALLENGED, then KEPT BY AN EYE VERDICT
+  COB_BEV    0.18     lowered as G1's named remedy
+  CRACK_A    1.4523   the molten seams
+  CRACK_LIT  0.667    the share of seams that glow (a third stay dark)
+  GRADE_WF   1.15     depth-keyed WARMTH grade, applied UPSTREAM of the spill
+  PLATE_INK  #2d1c28  stone-toned bet plate
+  COB_S      0.286    LOCKED. Unlocked for one round, refuted as a lever, re-locked.
+
+RTP: js/round.js · js/math.js · js/tables.js · js/entities.js are BYTE-IDENTICAL
+     across all 28 commits. Verify it yourself with git hash-object before you believe it.
+```
+
+**GATES, last full run:** `_qa-recess` ALL GREEN with every control RED · `_qa-pacaudit` ALL GREEN ·
+`validate.mjs` 61 PASS / 4 FAIL (the known headless-stub set) · ROUTE-vs-LAVA 14 of 1150 · colour
+law 0/0/0 both frames · cast separation PASS · `xrayworst` PASS both devices **with its mutation
+control holding**.
+
+**ONE STANDING RED**, classified premise-broke: the colour law's *brightest* arm fires on `#e8ecf1`
+— the bet plate's own text colour — inside an ROI that overlaps the plate despite its comment
+claiming otherwise. Pre-existing at that exact value. `measure.mjs` byte-identical throughout.
+
+---
+
+## 2. WHAT THIS SESSION DID
+
+| | |
+|---|---|
+| **The base shadow** | Built as a broad lower-body gradient, solved from two pre-declared probes, then survived a full re-challenge on a repaired instrument and **was kept by an EYE VERDICT against its own statistic.** |
+| **The colour law** | Cleared by repainting the bet plate, **not** by moving the check and **not** by weakening the art. `measure.mjs` never moved. |
+| **The warmth grade** | Wired depth-keyed, solved, then re-solved after being moved upstream of the spill. Clamped at 1.15 by a gate nobody had listed (`S_W`). |
+| **The glowing cracks** | Built. The reference has **no** distance-to-lava axis (rho 0.0015, p 0.965) — the glow is constant, and the deficit was **warmth**, not brightness. |
+| **The instrument** | **FOUR sources of non-determinism found; all four now fixed.** This was the session's real work. |
+| **COB_S** | Unlocked, refuted as a lever by its own abandon clause, re-locked. |
+| **The drop face** | Reference measured, mock built. **Awaiting Tim's eye.** |
+
+---
+
+## 3. THE LEARNINGS — READ THESE BEFORE THE CODE
+
+These are new. Session 13's ten laws (§3 of that block) still hold; ⑨ and ⑩ were adopted mid-session
+and are in the list there.
+
+**① A TERM MAY NOT SELECT THE POPULATION IT IS GRADED ON.** The base-shadow term darkens stone
+bottoms; the segmenter seeds on local luminance; so the term was **suppressing the seeds of the
+instrument used to judge it** (5331 seeds without it, 4820 with). Solving over the shipped board's
+partition gave `A* = +0.286`; solving over the term-off partition said **no non-negative amplitude
+exists**. Same fit, same points, 65× the tolerance apart. *Always ask what the statistic's
+population is a function of, and whether the thing you are solving is in that function.*
+
+**② A TOLERANCE DERIVED FROM YOUR OWN BASELINE DEGENERATES.** B7's tolerance was
+`0.20 × |our baseline − target|`. It shrinks to nothing as the board improves — 0.0029 at one
+baseline, 0.001 at another — so a board 0.005 from the reference could FAIL a bar whose whole
+purpose is "close to the reference". **Derive tolerances from the REFERENCE's own measurement
+spread**, never from your distance to it. (The replacement, `3 × SE(p50)` by bootstrap, is 4.88×
+wider — own that consequence out loud rather than enjoying it quietly.)
+
+**③ A MUST-FAIL CONTROL THAT CANNOT PASS IS NOT A CONTROL.** C-G1(i) required the treatment-off
+board to fall outside a band defined as `target ± 0.20×|S0 − target|` — so it was outside for any
+S0 ≠ target. Tautological. It looked informative only while the baseline sat far away.
+
+**④ A RATIO CAN BE MOVED FROM EITHER END — DECOMPOSE BEFORE ATTRIBUTING.** `SHELL` is
+down-light/up-light. The crack term had the **largest** effect on it of any term, and it is **not a
+base shadow at all** — both halves collapse together with the *top* falling further. It is a top
+highlight the ratio reads as a base shadow. Only a DOWN/UP split showed it. Recording it as a
+base-shadow carrier would have been a clean, plausible, wrong entry in the record.
+
+**⑤ COUNTING IS HOW RACES HIDE. FORCE THEM.** Race #4 gave **zero** off-frames in 12 idle control
+pages. CPU-throttling took it to 4-in-6 and returned the exact recorded mode **on demand**; a fixed
+1000 ms wait made it deterministic 6/6. Every counting arm this session came out non-significant
+(p = 0.059, 0.113); every forced arm was decisive (p = 1.55e-4, 0.00108). **Report the counting arm
+honestly and rest the case on the forced one.**
+
+**⑥ THE GATE WAS SELECTING A MODAL PLAY STATE WHILE BELIEVING IT SELECTED A MODAL RASTER.** The
+frame pair called *canonical* all session (`71b1cf80`/`df8ec8ba`) is **the board with a dot already
+eaten**; the frame logged as an off-frame and rejected (`8fcbd302`) is the one the shot actually
+rendered. A workaround that stabilises a number can stabilise the **wrong** number. **When you gate
+on a fingerprint, prove what the fingerprint is a fingerprint OF.**
+
+**⑦ A TERM THAT ENTERED ON AN EYE VERDICT EXITS PAST ONE.** The base shadow was built because Tim
+looked at a close-up. When the statistic later said remove it, the frames said the opposite — and
+the frames won, at the same crop Tim originally judged. **A statistic may not silently undo an eye
+verdict.** The agent that reported this argued against its own verdict twice, correctly, including
+noting its priming ran the other way.
+
+**⑧ THE ORCHESTRATOR'S ERRORS WERE THE EXPENSIVE ONES, AND THEY HAD ONE SHAPE.** Six this session:
+an axis quoted from a report line instead of the call graph; two stale baselines written into bars
+as current; a tolerance formula that degenerates; a tautological control; a "×2 identity" that was
+detector completeness, not geometry; and texture poles read as absolutes when they were paired
+ratios. **Every one was a number or a formula taken from prose rather than from the thing that
+produced it.** Quote constants FROM THE CALL GRAPH, with file and line. Re-measure baselines in the
+round that uses them. And when you write two clauses, check they can both be true — three
+self-contradictions this session were a constraint written for its INTENT meeting a bar written for
+its MEASURABILITY.
+
+**⑨ THE PICTURE THAT PROVES YOUR POINT MAY BE OF A DEAD CODE PATH.** The hero pair "proving" our
+board was lava-dominant was rendered at a zoom where `drawBoardTex` bails — no cobbles, no crack
+term, `crackA(12)` changes **zero pixels**. I passed that conclusion to Tim after flagging it as
+suspect. **If a number in a picture contradicts a measured number, resolve it before you report it.**
+
+---
+
+## 4. WHAT TO DO NEXT — RANKED
+
+### 4.1 THREE DECISIONS ARE WAITING ON TIM — ask, do not assume
+1. **WHICH DROP-FACE HEIGHT.** `output/dropface/MOCK-4X.png` shows three bracketing the measured
+   anchor: 0.367, **0.458 (the anchor)**, 0.550 of the local stone band width. At 0.458 the slab
+   ends and the pool becomes a hole rather than a cut-out. Also `MOCK-8X-WALL.png` (texture),
+   `MOCK-377.png` (real size), `MOCK-REF-MATCH.png` (reference beside it).
+2. **THE `RECESS_M` DOUBLE-COUNT.** `RECESS_M 0.469` was solved against the reference's 22.0% lava
+   area by two routes agreeing to 0.01. **A face is a second claim on that same area and the two
+   have never been solved together.** If the reference's 22% was measured on a picture whose own
+   walls already covered lava, our inset is not too small — **our walls are missing** — and adding
+   them without re-solving double-counts. The face eats 31.6 / 38.0 / 43.9% of lava area at the
+   three heights. Solve it before Step 3, or clamp the face and say so.
+3. **THE NETWORK FONT.** `index.html:11-13` fetches Geist Mono over the public internet, and canvas
+   text uses it at `js/game.js:6279/7658/7662/7724`. Blocking it changes the frame 4/4. **This is a
+   shipping question for a zero-build `file://` game, not only a measurement one.**
+
+### 4.2 THE QUEUE, AS TIM SET IT — do not reorder without him
+```
+drop-face mock judged  ->  drop-face STEP 3 (the board pass)
+   ->  MAP ROUND: layout candidates from the cast-floor constraint, CAMERA RE-SOLVED
+       for whole-board framing, rendered with the full art stack, Tim picks from frames
+   ->  face + map land as the PREVIEW BUILD  ->  Tim's phone FOR THE LOOK
+   ->  THE MATH PASS certifies it  ->  dead coin  ->  S_W retarget  ->  animation
+```
+**§4.0c and its 2026-08-20 amendment govern this. Read them.** The visual stack comes first and the
+money is **deferred, not skipped** — four guard rails, including that the preview build is marked
+NOT SHIPPABLE at the LAYOUT definition and the byte-pin gate carries the word `PROVISIONAL`.
+
+### 4.3 WHAT STEP 3 MUST DO, ALREADY MEASURED
+- **The inversion is a sign in the shipped source.** `js/game.js:4330` `dd2 = 0.42 − 0.58 * uy`
+  puts the entire dark edge band on the FAR class — camera-facing clamps to zero shadow. That is
+  the recess model: right for a hole, wrong for a slab in a sea. **Bring the far trough down too,
+  or you get a wall on top of an inversion.**
+- **The scaling trap, named before anyone falls into it:** a face lies entirely in the squashed
+  axis, so `H_row = K * bandWidth(row) * lipComp` — **NOT `* lipW`**. That one line would silently
+  repeat the defect the lip already had.
+- **The crown is untouched and probably wrong.** `SPILL_A`/`CONTACT_A` were fitted as "the lit
+  recess wall"; under a drop that band is the **crown of a wall**, a role never derived for it.
+- Do **not** build the step ridges: measured as a different treatment (half height, symmetric, no
+  lit foot) and nothing in the renderer makes a stone→stone height change.
+
+### 4.4 THE INSTRUMENT IS NOW SOUND — AND EVERY OLD NUMBER IS ON A DIFFERENT RULER
+All four races are fixed (§4.0d). **`grab.mjs`'s `S.paused = true` fix changes every `shot.mjs`
+consumer's numbers**, because the old ones were taken on a board with a dot missing and a panned
+camera. That is the fix working. **Do not re-baseline now** — §4.0c's map round does it ONCE, on the
+new board. Two holes remain named and unfixed: the network font, and the cast atlas' decode being
+absent from the ready condition (deferring it changes the frame 4/4, 11,614 px, the avatar).
+
+---
+
+## 5. HOW TO WORK HERE — additions to session 13's list
+
+- **WRITE THE BAR BEFORE THE SHADER EXISTS, AND DO NOT LET THE MAKER WRITE IT.** Every round this
+  session followed that and it caught things review never would. Commit the prereg **before**
+  dispatching, so the timestamp proves it.
+- **PRE-COMMIT THE OUTCOME RULE** when a measurement will decide between two actions. Tim did this
+  for the fixed-population test and it removed all argument from the result.
+- **THE MAKER OWNS THE FIX; THE VERIFIER RUNS THE GATES AND DEFAULTS TO FAIL.** Every verify round
+  this session found real defects — including two blockers on work whose bars had all passed.
+- **LOOK AT THE FRAMES YOURSELF.** You concurred with an eye verdict this session and caught a false
+  one. Numbers rank; the eye decides.
+- **INSTRUMENT FIXES NEED A NO-OP CONTROL.** The segmenter fix was accepted because it changed
+  **0 of 2,249,559** pixels on the board it was not meant to affect, and 1798 scalars through the
+  gate's own path. Without that it would have been indistinguishable from moving the goalposts.
+- **THE TOOLBOX IS IN §4.0e** — the mutual-best IoU matcher (self-match 1135/1135, error 0 in 1135),
+  the re-roll control, the fingerprint gate, the no-op pattern. **The map round's re-baseline wants
+  all four.** Use them rather than rebuilding them.
+- Agents run in parallel on **disjoint files**. Tell each one what the others own. Three ran
+  concurrently this session without collision because of that.
+
+---
+
 # START HERE — SESSION 13 ORIENTATION (written 2026-08-18)
 
 *(Session 12's block follows this one and is still true where it is not contradicted here.
