@@ -74,7 +74,7 @@ from outside with `node --import ./output/pitch/pin.mjs <harness>`.
 | `bc8bc3e` | **The LIP gate goes green by the art entering the reference's band.** |
 | `da1d160` | JOB 1: the brief's premise refuted, my own prereg was blind, base shadow needs a different mechanism. |
 
-## 3. THE LEARNINGS — READ THESE BEFORE THE CODE
+## 3. THE LEARNINGS — READ THESE BEFORE THE CODE (ten now; ⑨ and ⑩ adopted 2026-08-20)
 
 **① A NUMBER THAT DOES NOT MOVE AT ALL IS A CHANGE THAT NEVER RAN. This happened FOUR times
 in one session and the signature is identical every time.** A grain pass changed its subject by
@@ -124,7 +124,34 @@ non-monotone result kills a resolution story outright.
 `output/stones/PREREG-REAUTHOR.txt` already pass on the board Tim rejected. **Before trusting a
 prereg, run it against the thing it is supposed to reject.**
 
+**⑨ A NUMBER ENTERS A BAR ONLY IF IT WAS MEASURED ON THE PINNED INSTRUMENT IN THE ROUND THAT
+USES IT. A FIGURE IN THIS FILE IS HISTORY, NOT A MEASUREMENT.** (Adopted by Tim 2026-08-20 after
+it was earned twice in one session.) `G2`'s trip-wire was written against **1.406** — a
+`COB_CONTACT = 0` build — so the guard was *already violated* before the job it was meant to
+guard began. The dead coin's **3.02:1 / +0.02** went into guard V4 as "today's" when the board had
+actually read **2.75:1 / −0.25** since the camera change. Both were quoted out of this HANDOFF by
+the orchestrator without re-measuring. Neither was caught by review; both were caught by the
+maker re-measuring the baseline. **Re-measure the baseline in the round that cites it, on the
+pinned instrument, and put the fingerprint next to it.** The corollary is the expensive half: a
+guard whose baseline is stale will read as evidence against the work in front of it.
+
+**⑩ A NAMED HARNESS THAT CANNOT RUN IS THE DEAD-PROBE SHAPE, AND SUBSTITUTING A DIFFERENT CHECK
+FOR IT IS NOT VERIFICATION.** `output/extrude/xrayworst.mjs` threw on the *baseline* for an entire
+round, so `ZERO-FULLY-INVISIBLE` — a pre-registered bar — went unverified while a `_qa-recess`-level
+property was reported in its place. That is corroboration, not a substitute. This is the same
+shape as the probe whose corpse read as "0 FAIL lines = GREEN" in learning ②: **a harness that
+throws is a red, not a gap.** Fix the harness, never weaken what it asserts, and if the throw
+reveals it was measuring something stale, that finding outranks the fix.
+
 ## 4. WHAT TO DO NEXT — RANKED
+
+### 4.0 QUEUED AND DELIBERATELY NOT NOW — THE DEAD COIN (Tim, 2026-08-20)
+The dead coin reads **2.75:1 against the floor it sits on, margin −0.25**, i.e. under the 3.00
+bar, and has been since the camera change — before the base shadow and before the warmth grade.
+It is a REAL regression and it is **queued for its own pass AFTER Job 3**, for a stated reason:
+**Job 3's crack glow changes the very floor the coin sits on**, so fixing it now means measuring
+against ground that is about to move. When it runs, its baseline is fresh-measured per law ⑨ —
+the `3.02:1 / +0.02` recorded further down this file is stale and must not be quoted.
 
 ### 4.1 TIM'S PHONE — everything else is behind this
 `output/pitch/BOARD-{1-SPAWN,2-MID,3-GATE}-{ATSIZE377,DEVICE,FARROW6X}.png`. Judge on ATSIZE377
