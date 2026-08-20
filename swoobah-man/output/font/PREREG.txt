@@ -1,0 +1,145 @@
+PREREG — STEP 3a · THE NETWORK FONT AND THE LAST READY-CONDITION HOLE
+Written 2026-08-21 BEFORE index.html, styles.css or grab.mjs were touched by this round.
+Committed before the change exists, so the timestamp proves the bar was not written to fit a result.
+
+House law §5 (session 14): write the bar before the shader exists, and do not let the maker write it.
+House law §5 (session 14): instrument fixes need a NO-OP CONTROL.
+House law §3⑤ (session 14): counting arms are reported honestly; the case rests on the FORCED arm.
+House law §3① (session 13): a number that does not move at all may be a change that never ran.
+
+--------------------------------------------------------------------------------
+WHY THIS ROUND EXISTS — Tim's decision 3, 2026-08-21
+--------------------------------------------------------------------------------
+"Pull it into the build NOW, not with the map round. It's one woff2 inlined as a data
+URI, it removes an entire nondeterminism class from the instrument, and it repairs the
+zero-build/file:// property, which is house law. A game whose board silently renders
+differently when a CDN blinks is a shipping defect wearing an instrument costume. Same
+commit: put the cast atlas decode into the ready condition — the last named hole in the
+instrument's sight."
+
+--------------------------------------------------------------------------------
+THE FACTS THIS ROUND STARTS FROM — measured, with their source
+--------------------------------------------------------------------------------
+F1  index.html:11-13 fetches Geist + Geist Mono from fonts.googleapis.com over the
+    public internet. `styles.css:90-91` names both in --mono / --body.
+F2  CANVAS text uses "Geist Mono" at FOUR sites in js/game.js:
+      6279  paintWatermark() — 'SWOOBZ' at 5px, struck into the TOP FACE of the
+            monolith at povX(MARK_COL,...)/povCY(MARK_ROW). THIS IS ON THE BOARD,
+            inside the measured region, in perspective.
+      7658  banner plate line 0 at 8px
+      7662  banner plate lines 1+ at 7px
+      7724  the dev HUD at 6px (PAD-anchored, canvas corner, not the board)
+    So a font swap is not a chassis-only event: it repaints board pixels.
+F3  Google serves BOTH families as VARIABLE latin-subset woff2 — ONE file per family
+    covers every requested weight (Geist 400/500/600 -> gyByhwUxId8gMEwcGFU.woff2;
+    Geist Mono 400/600/700 -> or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2). Verified by parsing
+    the css2 response: 6 latin @font-face blocks, 2 distinct URLs, `wOF2` signature on
+    both. Sizes 29,400 and 23,128 bytes raw; 39,200 and 30,840 base64.
+    CONSEQUENCE: inlining reproduces the CDN EXACTLY — every weight, no synthesis,
+    no chassis regression. This is what makes "one woff2" true in substance.
+F4  A DATA URI IS REQUIRED, NOT MERELY PREFERRED. Fonts are CORS-gated. Under file://
+    Chrome gives each file an opaque origin, so a relatively-linked .woff2 is BLOCKED
+    even though styles.css itself loads. Same reason js/coinsheet.js and
+    js/castsheet.js are data URIs. A font file on disk would not repair the property.
+F5  THE CAST ATLAS IS NEVER WAITED FOR. `window.SwoobahCast` (js/castsheet.js) is a
+    PLAIN OBJECT — {CELL, POSES, ROWS, POSE, src} — and decodes nothing. The decode is
+    `new Image()` at js/game.js:2106-2115. `castPose()` (2124) returns -1 and
+    `castBlit()` (2227) returns false unless `castImg.complete && castImg.naturalWidth`,
+    and the caller then paints the PROCEDURAL polygon avatar instead. grab.mjs's ready
+    condition tests `window.SwoobahCast` — module presence — and therefore does not see
+    this at all. HANDOFF §4.4 records the cost: the frame changes 4/4, 11,614 px, the
+    avatar.
+F6  THE CORRECT PATTERN ALREADY EXISTS IN THIS FILE. `COIN.ready()` (js/game.js:8296)
+    is `!!coinSheet(false)`, and coinSheet() (4812-4817) reads `complete &&
+    naturalWidth` live on BOTH sheets. The cast fix is that pattern, not a new one.
+
+--------------------------------------------------------------------------------
+WHAT CHANGES — declared in full, before it is written
+--------------------------------------------------------------------------------
+C1  index.html loses the two <link rel="preconnect"> and the Google Fonts
+    <link rel="stylesheet">. Nothing else in index.html changes.
+C2  styles.css gains TWO @font-face rules at the top, each src: a data:font/woff2;base64
+    URI, carrying the six weight faces Google declared (Geist 400/500/600, Geist Mono
+    400/600/700) against the two variable files. The OFL-1.1 notice ships with them.
+C3  js/game.js exports `CAST.ready()` — the COIN.ready() pattern, reading castImg
+    complete && naturalWidth. NO RENDER PATH CHANGES. This is an export, not a term.
+C4  output/pitch/grab.mjs's ready condition gains TWO clauses:
+      && g.CAST.ready()                       (F5)
+      && document.fonts.check('8px "Geist Mono"')   (F2 — the decode race survives
+                                               inlining; only the wait removes it)
+
+--------------------------------------------------------------------------------
+THE BARS — every one has a stated failure, and B3 exists to prove B2 can fail
+--------------------------------------------------------------------------------
+B1  NO-OP ON THE NETWORKED FRAME.
+    With the network REACHABLE, the measured board frame through the repaired
+    instrument must be BIT-IDENTICAL before vs after C1+C2 (raw-RGBA SHA-256).
+    PASS = identical. FAIL = any difference.
+    *** THE OUTCOME RULE, PRE-COMMITTED BEFORE THE MEASUREMENT ***
+    If B1 FAILS, the round does NOT widen the bar. Two readings are possible and they
+    are distinguished by WHERE the pixels differ, not by argument:
+      (a) diff is confined to the four F2 text sites  -> today's measured frame was
+          rendering in FALLBACK, i.e. the CDN font never won the race, and the "before"
+          board was never the board the stack was tuned against. That is a FINDING and
+          it is reported as one; the fix still lands, and every affected statistic is
+          named as carrying the asterisk.
+      (b) diff is anywhere else -> the change did something it was not declared to do.
+          REVERT and diagnose. No exceptions.
+B2  *** THE POINT. OFFLINE DETERMINISM. THIS IS THE MUST-PASS. ***
+    Render with fonts.googleapis.com and fonts.gstatic.com BLOCKED at the request
+    layer, 4 fresh pages.
+      BEFORE the fix: blocked-frame != networked-frame is EXPECTED (HANDOFF §4.1
+        records "blocking it changes the frame 4/4"). This arm is run to show the
+        instrument sees the subject — house law: a check's verdict does not count until
+        the check has been shown to see its subject.
+      AFTER the fix: blocked-frame MUST equal networked-frame, 4 of 4, bit-identical.
+    PASS = 4/4 identical after. FAIL = any page differs.
+B3  MUST-FAIL CONTROL FOR B2. With the fix in, corrupt ONE byte of the inlined Geist
+    Mono base64 so the face cannot decode, and re-run B2's after-arm.
+    It MUST go RED. A B2 that cannot fail is not a bar (house law §3③, session 14:
+    a must-fail control that cannot pass is not a control — and its converse).
+B4  THE CAST ATLAS, FORCED — NOT COUNTED. Following §3⑤: the counting arm (how often a
+    cold page happens to be measured pre-decode) is reported but decides nothing.
+    THE FORCED ARM DECIDES: delay the cast atlas decode deliberately, then measure.
+      WITHOUT C4's CAST.ready() clause: the measured frame must show the PROCEDURAL
+        avatar — a difference in the avatar footprint, expected order 1e4 px.
+      WITH it: N/N identical to the canonical frame, the wait absorbing the delay.
+    PASS = forced arm goes from N/N different to N/N identical.
+B5  THE MONEY IS UNTOUCHED — §4.0c-AMENDMENT guard rail 1.
+    js/round.js, js/math.js, js/tables.js, js/entities.js BYTE-IDENTICAL, proven with
+    git hash-object against 0bad3d6, not asserted.
+B6  THE SUITE DOES NOT REGRESS. validate.mjs stays at 61 PASS / 4 FAIL (the known
+    headless-stub set). Any NEW failure blocks the commit.
+
+--------------------------------------------------------------------------------
+P1 — A PREDICTION, NOT A BAR. Declared now so it cannot be claimed afterwards.
+--------------------------------------------------------------------------------
+HYPOTHESIS: the network font is non-determinism #4 (§4.0d row 4 — "UNKNOWN, low-rate
+off-frames surviving all three fixes; the grabRef-JPEG attribution explicitly refuted").
+It fits the signature exactly: a network-timed async swap, low rate, independent of
+grabRef, invisible to the GPU/clock/bake fixes, and — per F2 — repainting board pixels.
+
+PREDICTION: after C1+C2+C4, the off-frame rate over fresh pages goes to ZERO.
+
+*** THE OUTCOME RULE, PRE-COMMITTED ***
+1. P1 DOES NOT GATE THE COMMIT. B1-B6 decide the commit. P1 decides only what §4.0d row
+   4 gets to say afterwards.
+2. A COUNTING ARM MAY NOT CLOSE ROW 4. If the rate merely drops to zero over N pages,
+   that is reported as consistent-with, and row 4 stays OPEN. §3⑤ is explicit: every
+   counting arm last session came out non-significant; every forced arm was decisive.
+3. ROW 4 IS CLOSED ONLY BY A FORCED ARM: the off-frame reproduced ON DEMAND before the
+   fix by delaying the font swap, and absent 4/4 after. If that arm is not run, or does
+   not reproduce, row 4 stays OPEN AND NAMED and this prereg says so in the HANDOFF.
+4. If the off-frame survives the fix, P1 is REFUTED and is written up as refuted, in the
+   ledger, beside the grabRef attribution it would join.
+
+--------------------------------------------------------------------------------
+WHAT THIS ROUND MAY NOT DO
+--------------------------------------------------------------------------------
+- May not touch any art constant. COB_*, CRACK_*, GRADE_*, PLATE_INK, RECESS_M, COB_S
+  are out of scope; this is the instrument and the shipping property, nothing else.
+- May not re-baseline anything. §4.0c re-baselines ONCE, on the new board, in the map
+  round. Any statistic this round moves is NAMED, not re-pinned.
+- May not touch js/round.js, js/math.js, js/tables.js, js/entities.js. Guard rail 1.
+- May not widen a bar to pass. B1's outcome rule above is the only sanctioned branch,
+  and it branches on WHERE the pixels are, which is not a free parameter.
