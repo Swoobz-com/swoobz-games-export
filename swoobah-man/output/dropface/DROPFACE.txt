@@ -335,6 +335,25 @@ A5  THE FACE'S VERTICAL PROFILE
       grain (p84-p16)/2m  face 0.2872   top 0.1519   paired ratio 1.890
       CONTROL.txt C4 poles: cobbles carried DOWN the face = seam 0.081, grain 1.049;
                             a FLAT face                   = seam 0.036, grain 0.120
+      ---- ERRATUM 2026-08-21, ORCHESTRATOR: THE POLES ABOVE ARE PAIRED RATIOS
+      (face / top), NOT absolute densities. I misread them as absolutes, put
+      0.032 next to the 0.036 "flat" pole, and concluded the reference's face
+      was FLAT. IT IS NOT. In three columns, from CONTROL.txt C4, so the units
+      cannot be mistaken again:
+            cobbles ON    face 0.0076 / top 0.0940 = 0.081   <- COBBLED pole
+            cobbles OFF   face 0.0036 / top 0.1007 = 0.036   <- FLAT pole
+            REFERENCE     face 0.0316 / top 0.0841 = 0.376
+      The reference sits at 4.64x the COBBLED pole on the ratio and 4.16x on the
+      absolute; the flat pole in absolute terms is 0.0036, AN ORDER OF MAGNITUDE
+      below the reference's 0.0316. THE FACE IS COBBLED, decisively, on both arms
+      and in the same direction — so a drop face is built WITH the cobbles
+      carried down it.
+      One prose form of this IS wrong wherever it appears: "the face is more
+      seamed than its own top" is FALSE — 0.0316 against 0.0841 is 0.376 OF its
+      own top. The true claim is relative-to-relative: the reference's face
+      carries ~4.6x more seam, RELATIVE TO ITS OWN TOP, than a synthetic face
+      carrying the full cobble field does relative to its own.
+      ---- end erratum
       CAVEAT, STATED: the GRAIN statistic is inflated by the face own vertical
       luminance ramp, and on the reference that ramp is far stronger than in the
       control (the profile above falls about 2x across the band the statistic is

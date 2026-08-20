@@ -1,0 +1,234 @@
+THE DROP FACE — STEP 2, THE MOCK. ONE causeway edge, painted onto the pinned render.
+====================================================================================
+subject      OURS.bin 1131x1989  raw-RGBA SHA-256 04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+             camHash 1846292052  pure-black px 0  (grabbed by grabsubjects.mjs)
+js/game.js   blob 71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d at repo HEAD e4d0a75 — the SAME blob
+             DROPFACE.txt measured, so the substrate is current and no re-grab was needed.
+METHOD       screen-space composite. Outside the painted band the bytes are the board's.
+BAND         boundary rows y 1220..1262 — one causeway's south edge
+
+====================================================================================
+STEP 0 — IS THE REFERENCE'S FACE COBBLED OR FLAT? Resolved from Step 1's own data
+====================================================================================
+THE CHALLENGE: DROPFACE.txt concluded the face is seamed, but its own seam density inside
+the face reads 0.032 against control poles of 0.081 (cobbles carried down) and 0.036 (flat) —
+which puts it at the FLAT pole. If that reading is right the face is nearly featureless and
+painting cobbles down it would add something the reference does not have.
+
+THE RESOLUTION: THE POLES ARE PAIRED RATIOS, NOT ABSOLUTE DENSITIES, and the summary line
+that quotes them drops the word "ratio". output/dropface/control.mjs:151 prints them as
+    seamFace / seamTop = seamRatio
+and CONTROL.txt C4 carries all three columns:
+    cobbles ON    face 0.0076 / top 0.0940 = 0.081
+    cobbles OFF   face 0.0036 / top 0.1007 = 0.036
+The reference is face 0.0316 / top 0.0841 = 0.376. So against the poles, on BOTH arms:
+    ratio     0.376 vs 0.081 cobbled = 4.64x   ·   vs 0.036 flat = 10.44x
+    absolute  0.0316 vs 0.0076 cobbled = 4.16x ·   vs 0.0036 flat = 8.78x
+BOTH ARMS PUT THE REFERENCE BEYOND THE COBBLED POLE. 0.032 does not sit at the flat pole —
+the flat pole in absolute terms is 0.0036, an order of magnitude below it. THE CONCLUSION IN
+DROPFACE.txt IS CORRECT and the mock paints the cobbles down the face.
+
+AND THE SEAM ARM REALLY IS RAMP-INSENSITIVE, checked in the code rather than taken on trust.
+facedet.mjs:318 counts a ridge only if |ridge_normal . walk_normal| < 0.707 — the face's own
+vertical luminance ramp is a dark band whose ridge normal lies ALONG the walk, so it is
+excluded by that same line, from BOTH regions. The skeleton is also built on a locally-
+normalised luminance (facedet.mjs:109-119) precisely so the ramp cannot win every pixel.
+
+ONE THING IN DROPFACE.txt IS WRONG AS WRITTEN, AND IT IS WHAT INVITED THE MISREAD. Section 5
+says "the face is MORE seamed than its own top". It is not: 0.0316 against 0.0841 is 0.376 of
+its own top. The true statement is that RELATIVE TO ITS OWN TOP SURFACE the reference's face
+carries about 4.6x more seam than a synthetic face carrying the full cobble field does
+relative to ITS own top. Same verdict, different sentence. (DROPFACE.txt is Step 1's record
+and is not edited here.)
+
+WHAT NEITHER ARM MEASURES: the SCALE of the texture on the face. Both statistics count how
+MUCH seam per pixel, not how big the cobbles are. See the unverified list at the foot.
+
+AT THIS DEPTH  row 26: cell WIDTH 54.2 px · row HEIGHT 64.5 px · dpr 3
+
+THE FACE, AT EACH HEIGHT
+  K (of band)   H px   H CSS px   H / cell width   H / row height   painted px   lava px in box   ate
+      0.367     41       13.7            0.757            0.636        14442            28854   50.1%
+      0.458     51       17.0            0.941            0.791        17269            33342   51.8%
+      0.550     62       20.7            1.145            0.962        20013            38254   52.3%
+
+  local stone BAND WIDTH at this edge  112.0 px = 2.07 cell widths
+  the edge itself                      324 boundary px, x 218..1114, median boundary row 1238
+  the top surface's own level (plateau, the estimator's own 0.70 quantile)  Y 0.01846 linear
+  brightest linear channel painted     0.3664  (1.0 would clip)
+
+THE WARMTH RATIO IS A PREDICTION. The foot is made of the BOARD'S OWN lava light
+(LIGHT_LIN/LIGHT_Y, the form SPILL_A already uses), in the amount the reference's own
+luminance profile calls for. Nothing was tuned to warmth, so the ratio it comes out at
+is a test of the mechanism "the face is lit from below, by the lava":
+  MOCK   r-chroma foot 0.7869 / body 0.5398 = 1.458
+  REFERENCE (DROPFACE.txt A5)                          warmth peak/trough = 1.351
+  ratio of ratios 1.079
+
+THE SAME INSTRUMENT THAT FOUND NO FACE ON OUR BOARD, RE-RUN ON THE MOCK. Full-board ROI
+and full-board anchor; only the WALKS are narrowed to boundary rows 1180..1382, this one
+edge and the far edges beside it. The paired rule is the presence rule (DROPFACE M4), and
+the FAR class is the null: it is unpainted in every arm, so it is the control.
+  SHIPPED BOARD          walks S  217 N  159  depth_S 0.279  depth_N 0.919  S/N 0.30  PAIRED no    h 22.43
+  MOCK K=0.367           walks S  211 N  112  depth_S 0.868  depth_N 0.943  S/N 0.92  PAIRED no    h 39.41
+  MOCK K=0.458           walks S  176 N  112  depth_S 0.806  depth_N 0.943  S/N 0.85  PAIRED no    h 49.33
+  MOCK K=0.550           walks S  195 N  112  depth_S 0.702  depth_N 0.943  S/N 0.74  PAIRED no    h 60.51
+  REFERENCE, whole ROI (DROPFACE.txt 1)                depth_S 0.199  depth_N 0.048  S/N 4.13  FACE
+  OURS,      whole ROI (DROPFACE.txt 1)                depth_S 0.136  depth_N 0.224  S/N 0.61  no
+
+THE COUPLING, AS A BOARD-WIDE NUMBER. The face paints INTO lava, so lava area drops.
+Arithmetic, not a render: for every pool pixel, q = the distance up to the nearest stone,
+and the local face height H = K x (2 x hb) at the boundary pixel above it. A pool pixel is
+EATEN iff q <= H. No pixel is painted; this is the same morphology the mock paints with.
+  pool px in the ROI  422831
+  K 0.367   eaten  133753  =  31.6% of the board's lava area
+  K 0.458   eaten  160860  =  38.0% of the board's lava area
+  K 0.550   eaten  185644  =  43.9% of the board's lava area
+  FOR SCALE: the reference's own lava area is 22.0% of its board (HANDOFF), and the inset
+  m = 0.469 was solved against that number. A face this size is a SECOND claim on the same
+  area and the two have never been solved together.
+
+THE SAME COMPOSITE ON EVERY CAMERA-FACING EDGE (an EXTRA, K=0.458): 30 depth bands, 162646 px painted.
+
+wrote MOCK-4X.png            1280x3232   the 4x causeway crop, OFF then three heights
+wrote MOCK-8X-WALL.png       1280x1476   the wall alone at 8x — judge the texture here
+wrote MOCK-377.png           764x681   the whole board at its real on-screen size
+wrote MOCK-377-CROP.png      222x83   the causeway at 1:1 CSS px, OFF | ON
+wrote MOCK-377-ALL.png       764x681   THE EXTRA: every edge, at real on-screen size
+wrote MOCK-4X-ALL.png        1280x1604   THE EXTRA at 4x
+
+THE REFERENCE BESIDE IT, AND HOW THE SCALE WAS MATCHED — the reference has no recoverable
+tile (STONES.txt C0/C0b/S1), so the two are matched on the ONE thing both pictures supply
+at the same place: the LOCAL STONE BAND WIDTH, measured by the same crackdet.bandCoord.
+  reference local band width  60.0 px   ours 112.0 px   scale 1.867x
+  ⚠ THIS IS NOT INDEPENDENT EVIDENCE THAT THE HEIGHT IS RIGHT. The face height is quoted
+  in band widths and the scale is matched on band width, so the two faces are the same
+  fraction of their own band BY CONSTRUCTION. What the pair can show is the LOOK — the
+  profile, the lit foot, the texture, how much lava a wall of that size eats.
+wrote MOCK-REF-MATCH.png     4148x976   reference | mock | shipped, at one band scale
+
+THE PROFILE PAINTED, so it can be checked against DROPFACE.txt A5 line by line.
+  u=s/H_true   s/h    total Y/top   WALL part   LAVA-LIGHT lift (x the wall's own Y)
+       0.00  0.000        3.6539      0.6916       4.2833
+       0.05  0.063        2.8603      0.6916       3.1357
+       0.10  0.125        2.0472      0.6916       1.9600
+       0.15  0.188        1.3694      0.6916       0.9801
+       0.20  0.250        1.1238      0.6916       0.6249
+       0.30  0.375        0.9054      0.6916       0.3091
+       0.40  0.500        0.8118      0.6916       0.1738
+       0.50  0.625        0.7491      0.6916       0.0831
+       0.60  0.750        0.7116      0.6916       0.0288
+       0.64  0.800        0.6916      0.6916       0.0000
+       0.70  0.875        0.7048      0.7048       0.0000
+       0.80  1.000        0.8462      0.8462       0.0000
+       0.90  1.125        0.9231      0.9231       0.0000
+       1.00  1.250        1.0000      1.0000       0.0000
+  the split: below the trough (s/h 0.80) the measured profile RISES going down, and the only
+  thing down there is the lava — so the WALL is the profile above the trough with the trough
+  held flat below it, and the rest is delivered as the board's own lava light.
+
+====================================================================================
+THE OTHER HALF OF THE INVERSION, AND IT IS IN THE SOURCE, NOT IN THE PIXELS
+====================================================================================
+DROPFACE.txt 1 reported the lip INVERTED: reference camera-facing/far = 4.13x, ours 0.61x.
+Adding a face fixes the NUMERATOR. It does not touch the denominator, and the denominator is
+a one-line sign in the shipped renderer:
+
+    js/game.js:4330    var dd2 = 0.42 - 0.58 * uy;
+    js/game.js:4331    var dark = TROUGH_A * clamp(dd2) * Math.exp(-tb * tb);
+
+`uy` is the vertical component of the gradient of the distance field, which points TOWARD the
+lava. On a stone pixel ABOVE a pool — a CAMERA-FACING edge — uy = +1, so dd2 = -0.16 and
+clamps to 0: NO SHADOW. On a stone pixel BELOW a pool — a FAR edge — uy = -1, so dd2 = 1.0:
+THE FULL TROUGH. The board's only dark edge band sits on the class that structurally cannot
+carry a wall, and the class that can carries none. That is not a tuning error, it is THE
+RECESS MODEL: correct for a hole cut into a slab, wrong for a slab standing in a sea. The
+reference's own far-edge trough is 0.048 — it has essentially no band there at all.
+
+MEASURED HERE, over this edge's own depth window, which is why no arm above passes the
+paired rule against its LOCAL null:
+  our FAR-class trough in this window   0.919    (whole ROI 0.224 · DROPFACE bin 1209-1597 0.388)
+  our CAMERA-FACING trough, shipped     0.279
+  our CAMERA-FACING trough at K=0.458   0.544    = 1.95x the shipped board
+  the reference's far-class trough      0.048
+Against the WHOLE-BOARD far baseline the anchor face reads 0.544 / 0.224 = 2.43x and PASSES
+the paired rule. Against this window's own far baseline nothing can pass, because a 0.92 null
+cannot be doubled by anything short of black. BOTH ARE PRINTED AND NEITHER IS THE HEADLINE.
+
+AND ONE THING THE ARM DOES SAY CLEANLY: the estimator recovers the height it was handed.
+  K 0.367  painted H  41 px  ->  instrument reads h  39.41 px  = 0.961 of truth   (CONTROL.txt C1 on synthetics: 0.856)
+  K 0.458  painted H  51 px  ->  instrument reads h  49.33 px  = 0.967 of truth   (CONTROL.txt C1 on synthetics: 0.856)
+  K 0.550  painted H  62 px  ->  instrument reads h  60.51 px  = 0.976 of truth   (CONTROL.txt C1 on synthetics: 0.856)
+THE HEADLINE IS THAT THE FACE IS HALF THE FIX: Step 3 has to bring the far-edge trough down
+as well, or the board keeps its inversion and merely grows a wall on top of it.
+
+====================================================================================
+WHAT THE BOARD PASS INHERITS FROM THIS MOCK
+====================================================================================
+WHERE THE BAND LANDS IN THE RASTER. The recess raster is board space at RECESS_PPC 48 px per
+cell, a pure function of the LAYOUT plus POV_KX and GRADE_WF; it does not know the zoom or the
+device density. A face is NOT another band in the lip stack: it is stone painted over pixels
+the field calls LAVA. In the raster's own terms it is a second threshold on the same field —
+    stone   t <  0
+    FACE    t >= 0  AND  the nearest t = 0 crossing UP the column is within H(row)
+    lava    otherwise
+and its natural home is the branch that already computes `uy` and `lipW`, both of which are
+already hoisted above the lava/stone split for exactly this class of reason.
+
+HOW ITS HEIGHT SCALES PER ROW — `uy` IS THE ANCHOR POINT AND IT IS ALSO THE TRAP. The lip is
+authored in CELLS and drawn in screen px, and under POV_KY 3.4584 those stopped being
+proportional: `lipComp = (1 + POV_KYD/2) / (1 + POV_KYD * v / ROWS)` is the flat row's pitch
+over this row's, and `lipW = 1 + (lipComp - 1) * uy * uy` weights it by how much of a band
+lies in the squashed axis. A FACE LIES ENTIRELY IN THE SQUASHED AXIS BY CONSTRUCTION — it is a
+vertical screen extent and nothing else — so it takes the FULL row factor, never the
+uy-weighted one:
+    H_row = K * bandWidth(row) * lipComp          NOT * lipW
+That is the one line where the board pass can silently repeat the defect the lip already had.
+
+THE DEPTH POLICY, AS A CHOICE AND NOT A FINDING. Building per the band-relative anchor makes
+the face WORLD-FIXED: it grows toward the viewer with the band. The reference LEANED the other
+way (raw px height max/min 1.046 over a 1.11x scale change) and DROPFACE.txt refused to call
+that a finding. ON OUR BOARD THE TWO ARE NOT FAR APART: our band width runs 92 -> 114 px over
+the five depth bins, so world-fixed and screen-fixed differ by 24% at the extremes and by
+under 10% across the middle three. A cheap disagreement to defer — build band-relative, print
+both, and do not claim the reference settled it.
+
+WHAT IT COSTS, AND THE COUPLING IS THE REAL ONE. The face paints INTO lava. At the anchor it
+eats 38.0% of the board's lava area, and 51.8% of the lava in this one edge's own box. Three
+consequences, none of which this round is authorised to resolve:
+  1. RECESS_M 0.469 was SOLVED against the reference's 22.0% lava area, two independent
+     routes agreeing to 0.01. A FACE IS A SECOND CLAIM ON THAT SAME AREA and the two have
+     never been solved together. If the reference's 22.0% was measured on a picture whose own
+     walls were already covering lava, our inset is not too small — our WALLS are missing —
+     and adding them without re-solving the inset double-counts.
+  2. ROUTE-vs-LAVA (`_qa-recess`, 16 of 1150) reads the lava mask. A face is stone over lava,
+     so it moves that census on every camera-facing edge.
+  3. `_qa-lavatex`, the dead-coin contrast bar and every stone/lava area statistic are
+     functions of the same mask. Per HANDOFF law (9) and 4.0c they re-baseline ONCE on the new
+     board, so the cheapest order is FACE, then the MAP, then ONE re-baseline.
+
+====================================================================================
+UNVERIFIED — stated, not omitted
+====================================================================================
+(a) THE WALL'S TEXTURE SCALE. The mock carries the board's own cobbles down the face at the
+    SAME apparent size as the top surface (compression 1.000). How much a vertical wall's
+    cobbles should compress against a top surface's is a property of a camera this renderer
+    does not have: POV_WALL_TILES is 0 and there is no wall machinery anywhere in it.
+    DROPFACE.txt's two texture arms bound the AMOUNT of texture on the face, not its SCALE.
+(b) THE DONOR IS BORROWED, NOT AUTHORED. The wall's cobbles are the causeway's own, shifted
+    41 px along the edge and stepped over the dot row. It is a stand-in for a cobble lattice
+    authored on the wall, and it leaves ONE horizontal seam where the donor steps over the
+    dots — visible at 8x, not at 4x, not at 377.
+(c) THE CROWN IS UNTOUCHED AND IS PROBABLY WRONG. The camera-facing lip still carries SPILL_A
+    and CONTACT_A amplified by their tilts (+30% / +42%), fitted as "the lit recess wall"
+    under a model in which no wall hangs below. Under a drop that band is the CROWN of a wall
+    and its amplitude has never been derived for that role. Left alone deliberately: one
+    variable.
+(d) WHETHER THE SKIRT IS GEOMETRY AT ALL. Unchanged from DROPFACE 6(b) — a still picture
+    cannot separate a wall from a painted band of the same height and profile.
+(e) EAST/WEST IS UNPAINTED, per DROPFACE 4: not detectable, which is an upper bound and not a
+    zero.
+(f) THE MOCK IS A COMPOSITE, NOT A RENDER. It cannot show what a wall does to a moving avatar,
+    to a scrolling frame, or to anything that needs the renderer to know the wall exists.
+(g) THE REFERENCE PAIR IS SCALE-MATCHED ON THE SAME QUANTITY THE HEIGHT IS QUOTED IN, so it
+    cannot corroborate the height. It corroborates the LOOK, and only that.
