@@ -1,0 +1,134 @@
+PREREG — STEP 3b · THE JOINT RECESS_M + FACE SOLVE, FACE HEIGHT LOCKED AT 0.458
+Written 2026-08-21 BEFORE any solver for this round exists and BEFORE RECESS_M is moved.
+Committed before dispatch, so the timestamp proves the bar was not written to fit a result.
+THE ORCHESTRATOR WROTE THIS. THE MAKER DID NOT. (house law section 5)
+
+--------------------------------------------------------------------------------
+TIM'S DECISION, 2026-08-21 — the thing being executed
+--------------------------------------------------------------------------------
+"RECESS_M: RE-SOLVE, don't clamp. The collision is real and your diagnosis is the
+right frame: the reference's 22.0% lava was measured on an image whose walls already
+covered lava, so our inset was solved against a target that assumed a face. Step 3
+solves RECESS_M jointly with the face at 0.458 — the constraint is VISIBLE lava area
+after face occlusion = the reference's 22.0%, same two-route agreement discipline as
+the original solve. Clamping the face to protect a stale solve would be tuning the
+wrong constant to preserve an artefact."
+
+FACE HEIGHT IS LOCKED AT K = 0.458 of the local stone band width. It is the measured
+anchor and it is Tim's eye verdict. IT IS NOT A FREE PARAMETER IN THIS SOLVE.
+
+--------------------------------------------------------------------------------
+THE FACTS THIS ROUND STARTS FROM — quoted from the thing that produced them
+--------------------------------------------------------------------------------
+F1  js/game.js:2682  `var RECESS_M = 0.469;`  the inset, in CELLS, must be < 0.5.
+F2  js/game.js:2636-2637  the field: D(p) = distance in CELLS from the nearest OPEN
+    cell, warped by noise; t = D - RECESS_M; t >= 0 is lava, t < 0 is stone.
+    SO LARGER m MEANS LESS LAVA. Sign errors here are silent; check it early.
+F3  js/game.js:2658-2661, the true-EDT column, board space:
+        m 0.300 -> 39.74%   m 0.400 -> 31.41%   m 0.469 -> 27.41%
+    That is the FIELD fraction. The shipped board's VISIBLE lava is lower — the
+    comment at :2641-2642 says 27.41% is "before the crust islands and the edge
+    darkening take it back down" toward the reference's ~22%.
+    ** THESE TWO ARE NOT THE SAME QUANTITY AND MAY NOT BE COMPARED. **
+F4  m < 0.5 IS A HARD GEOMETRIC BOUND, not a preference (js/game.js:2643-2648). This
+    layout runs 1-cell-wide walls whose greatest distance from open ground is exactly
+    0.5, so any m >= 0.5 deletes them and a quarter of the maze stops reading as
+    impassable. At 0.469 a 1-cell wall keeps a 0.062-cell lava VEIN down its spine,
+    which is what ROUTE-vs-LAVA needs to see. A SMALLER m WIDENS THAT VEIN — this
+    solve moves m DOWN, so the bound is not the binding risk; see B4 for the one that is.
+F5  output/recess/inset.mjs is the original board-space instrument: layout from
+    js/maze.js, SS = 16 samples/cell, exact Felzenszwalb-Huttenlocher EDT, and
+    OUTSIDE THE BOARD COUNTS AS OPEN so the outer ring stays a stone frame.
+F6  output/dropface/DROPMOCK.txt, at K = 0.458: the face eats 160,860 px = 38.0% of
+    the board's lava area, and 51.8% of the lava in its own edge's box.
+    At 0.367 it is 31.6%; at 0.550, 43.9%.
+F7  THE FACE IS NOT IN THE RENDERER. DROPMOCK.txt (f): "THE MOCK IS A COMPOSITE, NOT
+    A RENDER." The face mask this round uses is the mock compositor's, and that is a
+    named limitation, not a shortcut — see B5.
+F8  H_row = K * bandWidth(row) * lipComp   — NOT * lipW. DROPMOCK.txt:185. A face lies
+    entirely in the squashed axis. That one line silently repeats the defect the lip
+    already had.
+
+--------------------------------------------------------------------------------
+THE QUANTITY BEING SOLVED — stated as a formula before any number is read
+--------------------------------------------------------------------------------
+Let  L(m)      = the set of VISIBLE lava pixels of the board at inset m, face OFF
+     F         = the face's painted footprint at K = 0.458 (stone over whatever is
+                 beneath it), which is a function of the board GEOMETRY and the
+                 camera, NOT of m
+     V(m)      = | L(m) \ F |  /  | board |        VISIBLE LAVA AFTER FACE OCCLUSION
+
+SOLVE:   V(m*) = 0.220        the reference's own measured lava fraction
+
+** THE COUPLING IS WHY THIS IS A JOINT SOLVE AND NOT A CORRECTION. ** F is fixed in
+area but the OVERLAP |L(m) ∩ F| is not: as m falls, lava grows, and a larger share of
+the fixed face lands on lava. So V is not (1 - 0.380) * lavaArea(m); computing it that
+way would be the double-count one level down. V(m) MUST BE MEASURED BY RASTERISING
+BOTH MASKS AT EACH m AND INTERSECTING THEM. Report |L(m)|, |F|, |L∩F| and V(m)
+separately at every m so the coupling is visible in the table rather than asserted.
+
+EXPECTED DIRECTION, PRE-COMMITTED so a sign error cannot be absorbed: at m = 0.469,
+V is about 0.220 * (1 - 0.380) = 0.136, well BELOW target, so m* < 0.469. A solver
+that returns m* > 0.469 has a sign error (F2) — stop and find it, do not report it.
+
+--------------------------------------------------------------------------------
+THE BARS
+--------------------------------------------------------------------------------
+B1  TWO ROUTES, INDEPENDENT, AGREEING TO 0.01 IN m. This is the discipline the
+    original solve used and it is the reason this constant is trusted. The two routes
+    must not share a rasteriser or a space:
+      ROUTE A — BOARD SPACE. The inset.mjs path (F5): layout, SS >= 16, exact EDT,
+        the face footprint projected back into board space.
+      ROUTE B — DEVICE SPACE. The real rendered frame through output/pitch/grab.mjs
+        at 393x852 DPR 3, the board the player actually gets, with the mock
+        compositor's face mask applied in the same space it was measured in.
+    PASS = |m*_A - m*_B| <= 0.01. FAIL = anything wider, and a FAIL is REPORTED AS A
+    FAIL, not split down the middle. Two routes that disagree have not measured one
+    thing twice; they have measured two things once each, and the round's job then
+    becomes finding out which.
+
+B2  THE CLASSIFIER IS SHOWN TO SEE ITS SUBJECT BEFORE ITS VERDICT COUNTS.
+    Whatever separates "lava" from "stone" must be run on the SHIPPED board (m =
+    0.469, face off) and reproduce a lava fraction consistent with the record.
+    Quote the number. If it does not, the classifier is the finding and the solve
+    does not proceed. (house law: a check's verdict does not count until the check has
+    been shown to see its subject)
+
+B3  LIKE COMPARED WITH LIKE — F3's trap, closed explicitly.
+    State IN THE OUTPUT which quantity 0.220 is, and prove the solve's V(m) is that
+    same quantity and not the FIELD fraction. If the reference's 22.0% is a visible-
+    lava fraction of its own image, then V(m) must be a visible-lava fraction of ours,
+    measured by a classifier applied the same way to both. SHOW THE REFERENCE BEING
+    MEASURED BY THE SAME CODE. A solve that matches our field fraction to their
+    visible fraction is the session's learning (2) in a new costume.
+
+B4  THE VEIN SURVIVES, AND THIS IS THE RISK THIS SOLVE ACTUALLY CARRIES.
+    m* < 0.469 WIDENS the 0.062-cell lava vein down every 1-cell wall (F4). Report the
+    vein width at m* in cells, and report how many 1-cell walls have a continuous vein.
+    HARD BOUND: m* must stay < 0.5 (trivially satisfied) AND the ROUTE-vs-LAVA census
+    must not blow out — the shipped board reads 14 of 1150 (HANDOFF section 1).
+    Recompute that census at m* and report it. If it exceeds 40 of 1150, STOP and
+    report; that is a playability change wearing an art solve's clothes, and it is
+    Tim's call, not the solver's.
+
+B5  THE MOCK-FACE LIMITATION IS CARRIED FORWARD AS A PREDICTION, NOT BURIED.
+    F is the composite mock's mask, not the renderer's. State that in the output and
+    pre-register the check step 3c must run: when the face lands in the renderer,
+    V(m*) measured on the REAL render must land within 0.01 of 0.220. If it does not,
+    the difference between the mock's footprint and the renderer's is the finding.
+
+B6  THE MONEY IS UNTOUCHED. js/round.js, js/math.js, js/tables.js, js/entities.js
+    byte-identical against 0bad3d6, proven with git hash-object.
+
+B7  NOTHING IS RE-BASELINED. Per section 4.0c the board statistics re-baseline ONCE,
+    on the new board, in the map round. This round may MOVE numbers and must NAME
+    every one it moves. It may not re-pin a single gate.
+
+--------------------------------------------------------------------------------
+WHAT THIS ROUND MAY NOT DO
+--------------------------------------------------------------------------------
+- May not change K. 0.458 is locked by Tim's eye and the two-reference measurement.
+- May not touch COB_*, CRACK_*, GRADE_*, PLATE_INK, COB_S. One variable is m.
+- May not land the face in the renderer. That is step 3c and it has its own bars.
+- May not widen B1's 0.01 to make two routes agree.
+- May not report a solve without the vein and census numbers of B4.
