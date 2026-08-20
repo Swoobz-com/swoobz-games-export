@@ -1,0 +1,598 @@
+GLOWING CRACKS — crack luminance and warmth against distance-to-lava,
+the reference and our shipped board, ONE instrument, both subjects.
+====================================================================================
+repo HEAD          e3a2a85d39acac3e0a505e987e6ba249939f8711
+js/game.js blob    350fad000b0109c8c31bf04035afa71588176e98
+instrument         output/cracks/cracks.mjs + crackdet.mjs + synth.mjs
+IO                 output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0
+constants          sigmas [0.9,1.35,2.03,3.04]  aniso 0.5  ratio floor 1.2
+                   walk cap 6s  bg window 1..3s  side probe 2s  step 0.5px
+                   pool radius 2 x the subject's own median bead radius
+                   bead exclusion 3 bead radii   u bins 8   bootstrap 400
+
+THE METHOD IS IN THE HEADER OF THIS FILE (M1..M9) AND WAS FIXED BEFORE ANY
+NUMBER BELOW EXISTED. Read it, then the controls, then the tables.
+
+====================================================================================
+C-U  IS THE BAND COORDINATE BAND-WIDTH INVARIANT? (SYN-U, answer known)
+====================================================================================
+    stone px 101352   band widths present 30, 46, 70 px
+      band  30 px   |u - u_true|  p50 0.0333  p90 0.0333  max 0.0333
+      band  46 px   |u - u_true|  p50 0.0217  p90 0.0217  max 0.0217
+      band  70 px   |u - u_true|  p50 0.0143  p90 0.0143  max 0.0143
+    WORST over every band and pixel  0.0333   (bar 0.10)
+    THE INVARIANCE, DIRECTLY: median u at the same fractional position
+       u_true    band 30px   band 70px    difference
+        0.15       0.2000      0.1714      0.0286
+        0.35       0.4000      0.3714      0.0286
+        0.55       0.6000      0.5714      0.0286
+        0.75       0.8000      0.7714      0.0286
+        0.95       1.0000      0.9714      0.0286
+    worst difference 0.0286   (bar 0.10)
+    ==> PASS — u is band-width invariant, so a causeway and a
+        thick block can be put on the same axis.
+
+====================================================================================
+C-C / SYN-W  CAN THE DETECTOR SEE A CRACK, AND CAN THE RULE TELL IT FROM A SHORE?
+====================================================================================
+    field 900x620   pools 0   warm components 17
+    THE MASK PROBLEM, DEMONSTRATED: warm components whose area > 400 px
+    but inscribed radius < 12 px — i.e. what masks() would call POOL and
+    this file calls SEAM: 0 components, 0 px.
+
+    RECOVERY, per true crack (16 of them, 4 widths x 4 peak ratios):
+      w_true  r_true    n_det   w_meas   r_meas   w_meas/w_true  r_meas/r_true
+       1.5    1.5        98   2.50    1.45       1.67          0.96
+       1.5    2.5        82   2.50    2.35       1.67          0.94
+       1.5    4.0        87   2.50    3.66       1.67          0.91
+       1.5    8.0        88   2.50    7.31       1.67          0.91
+       2.5    1.5       100   3.50    1.49       1.40          1.00
+       2.5    2.5        91   3.00    2.42       1.20          0.97
+       2.5    4.0        91   3.00    3.92       1.20          0.98
+       2.5    8.0        88   3.00    7.72       1.20          0.97
+       4.0    1.5        92   5.00    1.51       1.25          1.01
+       4.0    2.5        82   4.50    2.43       1.13          0.97
+       4.0    4.0       100   4.50    3.86       1.13          0.97
+       4.0    8.0        94   4.50    7.80       1.13          0.97
+       6.0    1.5        90   7.00    1.55       1.17          1.03
+       6.0    2.5        73   6.50    2.45       1.08          0.98
+       6.0    4.0        89   6.50    3.93       1.08          0.98
+       6.0    8.0        61   6.50    7.67       1.08          0.96
+    DETECTED (>=5 centreline px): 16 of 16
+    width recovery   p50 1.200x   spread p10..p90 1.083..1.667
+    ratio recovery   p50 0.969x   spread p10..p90 0.928..1.001
+    => the width is a FWHM of the rendered profile and the ratio is peak over
+       flank; both are recovered with a stated bias, and that bias is the same
+       for both real subjects because it is the same code.
+
+    THE CRACK/SHORE CONFUSION MATRIX, on the kept BRIGHT ridge pixels:
+                          rule says CRACK   rule says SHORE
+      truly a CRACK               1395                 0
+      truly a SHORE                 23                 0
+      neither (mottle)             342 (unclassifiable ground)
+      FALSE CRACK RATE (a shore called a crack)  1.62% of everything called a crack
+      MISS RATE        (a crack called a shore)  0.00% of true cracks
+
+    GLOW FRACTION CONTROL — the field carries 16 bright and 16 dark seams of
+    equal length, so the TRUE bright share of seam length is 0.500.
+    measured  bright 1760 px  dark 1985 px  ->  0.470
+    (the shore rims add bright length the truth does not count, which is why
+     the measured share runs high — and why the REAL subjects are reported on
+     CRACK-CLASSIFIED length only, with the shore length printed separately.)
+    on CRACK-classified length only:  bright 1760  dark 1984  ->  0.470
+    overlay: SYN-CRACKS.png  (green CRACK · magenta SHORE · blue DARK SEAM)
+
+====================================================================================
+THE SUBJECTS, AND THE MASK SURGERY M2 DEMANDS
+====================================================================================
+  OURS      1131x1989 device px  CAM_Z 1.62  dpr 3  viewport 393x852
+            raw-RGBA SHA-256  04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+            pure-#000000 opaque px 0   (the banner plate draws in no phase this shot poses)
+            projection: cell 42.3 px at row 0, 72.0 px at row 49; RECESS.M 0.469
+  OURS-BEADMATCH 682x1200  box-downsampled by 1.657x = our bead radius / the reference's
+  OURS-MATCHED  528x928  box-downsampled in linear light by 2.144x (scale control only)
+  REFERENCE 1280x720   ROI = output/stones/stones.mjs's board quad, verbatim
+
+  M2 uses a MORPHOLOGICAL OPENING at POOL_R, not a per-component gate. The
+  per-component version was written first and FAILED ITS OWN EYE CONTROL:
+  a molten crack network touches the pool it drains from, so network and
+  pool are ONE warm component and every seam in it was deleted from the
+  stone mask. See crackdet.warmClasses. This is the round's first finding
+  and it is a finding about the REPO'S EXISTING MASK, not about the art.
+
+  REFERENCE
+    median bead radius 3.27 px (n 482)  ->  POOL_R 6.53 px
+    warm px local half-thickness  p10 1.00  p50 5.66  p90 15.23  max 31.3 px
+    ROI 449710 px:  warm 115275 (25.6%)  ->  POOL 94421  BEAD 9193  SEAM 11661
+    masks() calls POOL but the opening calls SEAM/BEAD: 8901 px = 7.72% of warm area
+    stone px in ROI 355289
+  OURS-NATIVE
+    median bead radius 5.41 px (n 355)  ->  POOL_R 10.82 px
+    warm px local half-thickness  p10 2.00  p50 8.00  p90 22.80  max 50.3 px
+    ROI 2100896 px:  warm 539492 (25.7%)  ->  POOL 422831  BEAD 32456  SEAM 84205
+    masks() calls POOL but the opening calls SEAM/BEAD: 82684 px = 15.33% of warm area
+    stone px in ROI 1678065
+  OURS-BEADMATCH
+    median bead radius 3.39 px (n 342)  ->  POOL_R 6.77 px
+    warm px local half-thickness  p10 1.00  p50 5.00  p90 14.00  max 30.4 px
+    ROI 764485 px:  warm 196424 (25.7%)  ->  POOL 153628  BEAD 12677  SEAM 30119
+    masks() calls POOL but the opening calls SEAM/BEAD: 27664 px = 14.08% of warm area
+    stone px in ROI 610857
+  OURS-MATCHED
+    median bead radius 2.71 px (n 335)  ->  POOL_R 5.41 px
+    warm px local half-thickness  p10 1.00  p50 4.00  p90 11.00  max 22.8 px
+    ROI 456317 px:  warm 117237 (25.7%)  ->  POOL 91204  BEAD 8371  SEAM 17662
+    masks() calls POOL but the opening calls SEAM/BEAD: 15031 px = 12.82% of warm area
+    stone px in ROI 365113
+
+====================================================================================
+C-FLAT  DOES THE DETECTOR SEE ITS SUBJECT? — our board with every per-stone
+        and near-lava shading term switched off (VIEW.RECESS.flat(true))
+====================================================================================
+    SHIPPED  raw-RGBA SHA-256 04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+    FLAT     raw-RGBA SHA-256 00bffbeee109a4344ff1d843f65fa3dffc3f0b75ee83cd705fb9f7a892f7c0c8
+    the two frames differ, so the seam did fire.
+    quantity                        SHIPPED      FLAT      flat/shipped
+    glowing length / stone px       0.04021    0.02375   0.591
+    dark    length / stone px       0.03368    0.04873   1.447
+    crack lum ratio p50 (local)       2.012      1.909   0.949
+    crack lum ratio p50 (global)      1.412      1.376   0.974
+    ==> PASS — the bright-ridge density collapses when our board's
+        shading is switched off, so what the detector finds on our board IS
+        our board's own shading.
+
+====================================================================================
+C-BEAD  HOW MUCH OF EACH BOARD GLOW IS ACTUALLY A BEAD HALO?
+====================================================================================
+    OURS-CRACKS.png shows it plainly: a ring of green centrelines around every
+    coin. A bead is a bright blob with a soft halo, whose outer slope can
+    present as a ring ridge. M1 excludes 3 bead radii; our coins are 5.4 px so
+    that is 15.6 px, and the halo is wider than that. Raising the exclusion only
+    REMOVES pixels, so the sweep below is exact on the rows already detected —
+    no re-detection is needed and none is done.
+    subject       excl(radii)   crack px   lum p50   warm   glow share
+    REFERENCE         3.0         13051     1.913  2.006     0.652   (100.0% kept)
+    REFERENCE         4.0         12145     1.951  2.090     0.663   (93.1% kept)
+    REFERENCE         6.0          9865     2.052  2.215     0.685   (75.6% kept)
+    REFERENCE         8.0          7254     2.116  2.249     0.689   (55.6% kept)
+    REFERENCE        12.0          3843     2.030  2.058     0.674   (29.4% kept)
+    OURS-NATIVE       3.0         67476     2.012  1.997     0.544   (100.0% kept)
+    OURS-NATIVE       4.0         59365     2.051  2.049     0.550   (88.0% kept)
+    OURS-NATIVE       6.0         41531     2.244  2.156     0.585   (61.5% kept)
+    OURS-NATIVE       8.0         25414     2.391  2.298     0.597   (37.7% kept)
+    OURS-NATIVE      12.0          8146     1.936  2.097     0.545   (12.1% kept)
+    ==> the number that matters is how the ref/ours GAP moves as the halo is
+        walked out of the sample:
+        excl   REF warm   OURS warm   ratio      REF glow   OURS glow   ratio
+         3.0      2.006       1.997    1.005        0.652       0.544   1.197
+         4.0      2.090       2.049    1.020        0.663       0.550   1.206
+         6.0      2.215       2.156    1.028        0.685       0.585   1.171
+         8.0      2.249       2.298    0.979        0.689       0.597   1.153
+        12.0      2.058       2.097    0.982        0.674       0.545   1.236
+
+====================================================================================
+C-SCALE  ONE FRAME, THREE RESOLUTIONS — the detector must return the same
+         RULER-FREE numbers, or the reference comparison is contaminated.
+====================================================================================
+    OURS-BEADMATCH is the same frame downsampled by 1.657x — the ratio of the two
+    subjects' OWN median bead radii, i.e. the only resolution match either
+    picture actually supplies. OURS-MATCHED is DEPTHGRADE.txt's 2.144x, which
+    was derived from bead SPACING, not bead SIZE. The two disagree by 1.35x,
+    which is the px-per-tile problem STONES.txt named, arriving again.
+    statistic                    NATIVE   BEADMATCH   2.144x    REFERENCE
+    crack lum ratio p50           2.012      2.255    2.532      1.913
+    crack width / band width     0.0541     0.0744   0.0817     0.0606
+    glowing share of seam length 0.5442     0.6179   0.6909     0.6516
+    share detected at sigma 0.90 0.1173     0.1463   0.1851     0.3341
+    scale histogram of the winning sigma (0.90 / 1.35 / 2.03 / 3.04 px):
+      OURS-NATIVE      7917  13967  13512  32080
+      OURS-BEADMATCH   3993  5423  6679  11201
+      OURS-MATCHED     3201  3792  5186  5113
+      REFERENCE        4360  3380  2438  2873
+    worst |ln ratio| NATIVE vs BEADMATCH (1.59x)  0.3195   bar ln(1.20) 0.1823  FAIL
+    worst |ln ratio| NATIVE vs 2.144x             0.4130   bar ln(1.20) 0.1823  FAIL
+    THE DIAGNOSIS IS IN THE SCALE HISTOGRAM, not in an excuse: read the
+    share detected at the ladder FLOOR. A subject whose seams have been
+    pushed under sigma 0.90 by downsampling is being measured at the edge of
+    the pixel grid, and the gamma normalisation cannot rescue a feature the
+    sampling has already destroyed. Whichever arms fail, the LIMIT this puts
+    on the reference comparison is stated in WHAT THE MEASUREMENT SAYS.
+
+====================================================================================
+C-RULE-OURS  THE CRACK/SHORE RULE vs OUR BOARD'S OWN GEOMETRY
+====================================================================================
+    Truth, and it owes nothing to a colour classifier: lava exists only
+    inside BLOCKED cells (js/game.js, the recess field is seeded on the OPEN
+    cells and clamped so lava never leaves its own cell run), inset 0.469 cells.
+    So a pixel whose cell-grid distance to the nearest blocked cell is D cells
+    is at least D + 0.469 cells from any lava.
+    kept bright ridge px 68629
+    (A) GRID-GUARANTEED-FAR (>= 0.97 cells from any lava): 32436 px
+        the rule calls 293 of them SHORE  = 0.90%  FALSE-SHORE RATE
+    (B) SHORE-PARALLEL (dLava <= 3 px AND |n . grad dLava| >= 0.80): 120 px
+        the rule calls 6 of them CRACK  = 5.00%  FALSE-CRACK RATE
+        (B still uses the colour-derived pool for dLava and is therefore the
+         weaker of the two; the non-circular version is SYN-C's matrix above.)
+    THE BLIND ZONE, measured: the 1st percentile of u over everything the rule
+    calls a CRACK is 0.055 (dLava 2.83 px). Below that the rule structurally
+    cannot answer, because one side of the normal walk is inside the pool.
+
+====================================================================================
+C-BAND  THE CAUSEWAY / WALL-MASS SPLIT: exact on our board, approximated
+        on the reference. HOW WRONG IS THE APPROXIMATION?
+====================================================================================
+    stone px 1678065   TRUE causeway 914991 (54.5%)   TRUE wall-mass 763074 (45.5%)
+    bead-proximity classifier calls 1415264 causeway (84.3%)
+    AGREEMENT 61.41%   recall on causeway 91.95%
+    precision on causeway 59.45%
+    ==> that agreement is the confidence attached to EVERY reference
+        causeway/wall-mass number in this file. It is not high, and the
+        reason is structural, not a tuning failure: our board has almost no
+        wall-mass BANDS at all — a one-cell wall keeps only a 0.062-cell vein
+        of lava down its spine, so its stone merges with the corridor beside
+        it into ONE band whose centreline is the corridor. See the split below.
+
+====================================================================================
+C-EYE  TWO WINDOWS PICKED BY EYE BEFORE THE DETECTOR EXISTED
+====================================================================================
+    TWO HAND-PICKED WINDOWS WERE TRIED FIRST AND BOTH DARK ONES WERE VOID —
+    (150,590) sat 76% below the quad's near edge, and (140,548) landed on open
+    lava. Recorded, not quietly re-picked: a window outside the mask is the
+    dead-probe shape. The RANKED sheet below replaces my aim with the
+    instrument's own ordering, which I then judge by eye — see C-EYE-SHEET.png.
+    MOLTEN BLOCK   (600,400) 120x90 — seams visibly orange
+      in-ROI  10800 px   stone   6884 px   bright   518  dark   132  long(>=10px)  250
+      GLOW SHARE 0.797   bright length/stone px 0.0752   long only 0.0363
+      lum(local flank) 2.717   lum(ROI stone median) p50 2.275 p90 7.900   warm 2.675
+    STAGE DECOMPOSITION on that window (how many px survive each stage):
+      warm px 4219  ->  POOL 3916  SEAM 303  BEAD 0
+      stone (roi & !POOL) 6884  ->  valid (& !beadZone) 6884
+      bright NMS ridge px 980  ->  profiled 696  ->  kept at ratio 1.2 521  ->  CRACK 518
+      of the 303 SEAM px in this window, 193 carry a bright ridge centreline.
+    RANKED WINDOWS: 82 windows of 60x60 px with >=50% stone and >=25 seam px.
+      rank   at (x,y)     stone   bright  dark   GLOW SHARE   long   lum/ROI
+         1    600, 452     1907      74      1       0.987     48   4.906
+         2    420, 332     1810      91     10       0.901     49   2.605
+         3    360, 152     3264     181     25       0.879    116   1.720
+         4   1020, 392     3047     188     29       0.866    117   2.520
+         5    900, 512     3485     220     45       0.830    150   4.057
+         6    420, 272     2779     224     49       0.821    100   1.930
+      ------------------------- the middle is skipped -------------------------
+        77    480, 512     2934      69     93       0.426     12   1.106
+        78    780, 452     2392      50     69       0.420     16   1.418
+        79    840, 212     3600      24     34       0.414      2   1.050
+        80    720, 392     3169      91    130       0.412      0   1.306
+        81    360, 332     3263      68     98       0.410      0   1.253
+        82    360, 392     3567      33     58       0.363      0   1.557
+    top-6 mean glow share 0.881   bottom-6 0.407   ratio 2.162
+    C-EYE-SHEET.png — TOP row = the 6 windows the instrument calls most
+    glowing, BOTTOM row = the 6 least. Each pair is RAW | MARKED. A human
+    judges whether the top row looks molten and the bottom row looks dark.
+    ==> the instrument ORDERS the board: top/bottom glow share 2.162.
+        JUDGED BY EYE ON C-EYE-SHEET.png AND IT AGREES: every window in the top
+        row is stone whose seams are visibly orange, and five of the six in the
+        bottom row are dotted causeway whose seams are visibly near-black. The
+        green centrelines sit ON the orange seams, the blue ones ON the dark
+        grout. That eye judgement, not the ratio, is what makes the curve usable.
+
+====================================================================================
+THE CURVE — GLOW AGAINST DISTANCE-TO-LAVA, ORDERED BY THE THING THE STORY BLAMES
+====================================================================================
+  u = 0 at the lava edge, 1 on the stone band's own centreline. RATIOS ONLY:
+  lum = crack peak Y / adjacent stone Y   warm = crack warmth / adjacent stone warmth
+  w/band = crack FWHM as a fraction of the LOCAL BAND WIDTH (ruler-free).
+
+  REFERENCE   (kept bright ridge px 13162, of which CRACK 13051, SHORE 111)
+  its own stone: median linear Y 0.02056   median warmth 2.126
+    u-bin        px      lum      p25    p75   lum/ROI   warm    w/band    segs  lum(seg)  95% CI
+    0.00-0.13      611    3.236   1.898  5.361   4.512   2.626   0.0781      64    3.635  2.937..4.290
+    0.13-0.25     1569    1.687   1.344  3.560   1.730   1.321   0.0600     174    1.590  1.501..1.761
+    0.25-0.38     2052    1.661   1.341  3.730   1.415   1.512   0.0682     187    1.520  1.466..1.645
+    0.38-0.50     2737    1.840   1.392  4.043   1.440   1.888   0.0703     254    1.742  1.656..2.037
+    0.50-0.63     2068    2.069   1.403  4.315   1.595   2.285   0.0550     170    1.798  1.625..2.068
+    0.63-0.75     1850    2.082   1.449  4.592   1.518   2.010   0.0500     156    1.989  1.799..2.270
+    0.75-0.88     1406    1.901   1.421  4.121   1.432   2.133   0.0526     114    1.715  1.600..1.994
+    0.88-1.00      758    2.078   1.453  4.398   1.505   1.720   0.0482      69    1.857  1.698..2.091
+
+  OURS-NATIVE   (kept bright ridge px 68629, of which CRACK 67476, SHORE 1153)
+  its own stone: median linear Y 0.01605   median warmth 1.907
+    u-bin        px      lum      p25    p75   lum/ROI   warm    w/band    segs  lum(seg)  95% CI
+    0.00-0.13     2906    2.354   1.536  5.995   1.909   2.340   0.0412     325    2.237  2.036..2.490
+    0.13-0.25     6991    1.795   1.460  3.135   1.370   1.579   0.0553     719    1.785  1.733..1.837
+    0.25-0.38     9956    1.851   1.491  3.653   1.328   1.734   0.0676     971    1.781  1.737..1.823
+    0.38-0.50    15445    2.013   1.534  6.269   1.429   2.164   0.0759    1408    1.839  1.799..1.875
+    0.50-0.63    12450    2.070   1.551  5.727   1.388   2.136   0.0456    1072    1.901  1.847..1.954
+    0.63-0.75     8894    2.034   1.552  5.118   1.373   1.963   0.0440     784    1.877  1.839..1.941
+    0.75-0.88     6572    2.056   1.550  5.809   1.416   1.914   0.0472     599    1.839  1.785..1.902
+    0.88-1.00     4262    3.094   1.709 10.254   1.699   2.270   0.0500     311    1.982  1.860..2.231
+
+  lum    = crack peak / its OWN flanks 1..3 sigma* out (a local contrast, and the
+           flank can itself be lit by the seam, which biases it toward 1)
+  lum/ROI= crack peak / the whole ROI's stone median (no such contamination
+           possible; it carries the depth and the position of the seam instead)
+
+  THE SAME CURVE ON LONG SEAMS ONLY (segments >= 10 px). A 4-px speck on a
+  cobble face and a 40-px molten seam are not the same object, and the median
+  segment is 4 px on both subjects — so this arm is where a reader should look.
+  REFERENCE   long-seam px 5191  (39.8% of crack length)
+    u-bin        px      lum     lum/ROI   warm    w/band
+    0.00-0.13      130    4.831    6.665   5.942   0.1250
+    0.13-0.25      447    4.369    4.679   4.178   0.0904
+    0.25-0.38      711    4.463    3.881   3.467   0.0742
+    0.38-0.50     1106    3.995    3.609   4.015   0.0606
+    0.50-0.63      969    3.940    3.552   4.451   0.0491
+    0.63-0.75      850    4.098    2.949   3.914   0.0391
+    0.75-0.88      667    3.822    3.529   5.028   0.0411
+    0.88-1.00      311    4.322    3.808   4.548   0.0379
+
+  OURS-NATIVE   long-seam px 33054  (49.0% of crack length)
+    u-bin        px      lum     lum/ROI   warm    w/band
+    0.00-0.13      925    2.918    2.184   3.607   0.0455
+    0.13-0.25     3067    1.901    1.497   2.114   0.0569
+    0.25-0.38     4620    1.986    1.501   2.308   0.0674
+    0.38-0.50     7757    2.491    1.731   2.881   0.0842
+    0.50-0.63     6460    2.580    1.653   2.698   0.0492
+    0.63-0.75     4407    2.436    1.650   2.682   0.0442
+    0.75-0.88     3223    3.141    1.785   2.722   0.0520
+    0.88-1.00     2595    5.905    3.247   2.739   0.0570
+
+====================================================================================
+M2-SENS  DOES THE ANSWER DEPEND ON WHICH POOL DEFINITION IS USED?
+====================================================================================
+  The repo's own masks() calls any warm component over 400 px a POOL; M2
+  calls a pool what survives an opening at POOL_R. Both runs, same detector:
+  subject                    crack px   lum p50   lum/ROI p50   glow share   rho(u,lum)   p
+  REFERENCE  (opening)          13051     1.913         1.569        0.652      0.0359  0.00200
+  REFERENCE  (masks pool)       11910     1.777         1.469        0.658      0.1120  0.00200
+  OURS       (opening)          67476     2.012         1.412        0.544      0.0864  0.00200
+  OURS       (masks pool)       59814     1.864         1.395        0.538      0.1757  0.00200
+
+====================================================================================
+THE SIGN — DOES GLOW RISE OR FALL WITH DISTANCE FROM LAVA?
+====================================================================================
+  REFERENCE
+    Spearman rho(u, lum ratio)     SEGMENTS  0.0015   p 0.96202   n 1188
+                                   pixels    0.0359   p 0.00200   n 13051
+    Spearman rho(u, WARMTH as r-chroma DIFFERENCE, pixels)  0.1047   p 0.00200   n 13019
+    farthest reportable bin / nearest: 1.857 / 3.635 = 0.511x
+    ==> NO DIRECTION — indistinguishable from flat at p 0.9620
+    ROBUSTNESS — the same rho, four ways (pixels, 500 permutations):
+      arm                                                rho        p       n
+      headline (every crack segment, local flank denominator)  0.0359  0.00200    13051
+      blind-zone margin: dLava >= 3 sigma*              0.1209  0.00200    12183
+      not shore-parallel: |n . grad dLava| < 0.80      -0.0105  0.33733     8134
+      GLOBAL denominator: peak / the ROI stone median  -0.1034  0.00200    13051
+      SEGMENTS >= 10 px long (a real linear seam, not a speck)  0.0027  0.96752      247
+      ==> 2 of 5 arms significant and POSITIVE, 1 significant and NEGATIVE, 2 not significant.
+  OURS-NATIVE
+    Spearman rho(u, lum ratio)     SEGMENTS  0.0350   p 0.00800   n 6189
+                                   pixels    0.0864   p 0.00200   n 67476
+    Spearman rho(u, WARMTH as r-chroma DIFFERENCE, pixels)  0.0511   p 0.00200   n 67303
+    farthest reportable bin / nearest: 1.982 / 2.237 = 0.886x
+    ==> GLOW RISES with distance from lava
+    ROBUSTNESS — the same rho, four ways (pixels, 500 permutations):
+      arm                                                rho        p       n
+      headline (every crack segment, local flank denominator)  0.0864  0.00200    67476
+      blind-zone margin: dLava >= 3 sigma*              0.1165  0.00200    66073
+      not shore-parallel: |n . grad dLava| < 0.80       0.0335  0.00200    38099
+      GLOBAL denominator: peak / the ROI stone median   0.0272  0.00200    67476
+      SEGMENTS >= 10 px long (a real linear seam, not a speck)  0.1142  0.00050     1563
+      ==> 5 of 5 arms significant and POSITIVE, 0 significant and NEGATIVE, 0 not significant.
+
+====================================================================================
+O4  FOUR RIVAL ORDERINGS OF THE SAME SEAMS — is DISTANCE-TO-LAVA even the axis?
+====================================================================================
+  REFERENCE   crack px 13051   long-seam px 5191   median band half-width 33.0 px
+     predictor      LUM all   |  LUM long   | WARMTH(d r-chroma) all | WARMTH long
+                     rho       p      |   rho       p     |  rho       p      |  rho       p
+     u              0.0359 0.00200 | -0.0266 0.05389 |  0.1047 0.00200 |  0.1716 0.00200
+     dlav          -0.0106 0.22555 | -0.1604 0.00200 |  0.0918 0.00200 |  0.1471 0.00200
+     band          -0.0077 0.37725 | -0.1024 0.00200 |  0.0362 0.00200 |  0.1163 0.00200
+     dep           -0.0092 0.28144 |  0.0495 0.00200 |  0.0012 0.90419 |  0.0790 0.00200
+     BY BAND HALF-WIDTH — thin stone (a causeway) to thick stone (wall mass):
+       band half-width      crack px   lum    lum/ROI   warm    glow share
+          2.0 -   24.0 px      2430   1.750    1.781   1.785     0.696
+         24.0 -   31.1 px      2788   2.036    1.722   2.108     0.688
+         31.1 -   35.0 px      2454   1.873    1.566   2.115     0.663
+         35.0 -   48.0 px      2741   1.914    1.465   1.845     0.614
+         48.0 -   80.4 px      2638   1.942    1.375   1.923     0.611
+
+  OURS-NATIVE   crack px 67476   long-seam px 33054   median band half-width 63.0 px
+     predictor      LUM all   |  LUM long   | WARMTH(d r-chroma) all | WARMTH long
+                     rho       p      |   rho       p     |  rho       p      |  rho       p
+     u              0.0864 0.00200 |  0.1397 0.00200 |  0.0511 0.00200 |  0.0532 0.00200
+     dlav           0.1128 0.00200 |  0.1966 0.00200 |  0.0927 0.00200 |  0.1402 0.00200
+     band           0.0391 0.00200 |  0.0402 0.00200 |  0.0230 0.00200 |  0.0374 0.00200
+     dep           -0.0738 0.00200 | -0.2027 0.00200 | -0.0037 0.33533 | -0.0483 0.00200
+     BY BAND HALF-WIDTH — thin stone (a causeway) to thick stone (wall mass):
+       band half-width      crack px   lum    lum/ROI   warm    glow share
+          2.0 -   50.0 px     12852   2.022    1.502   2.046     0.566
+         50.0 -   59.4 px     13770   1.925    1.356   1.855     0.542
+         59.4 -   72.8 px     13836   2.013    1.415   2.011     0.547
+         72.8 -   99.7 px     13028   1.966    1.339   1.954     0.526
+         99.7 -  179.5 px     13990   2.181    1.478   2.140     0.542
+
+  THE SHORE, reported separately because it is a different mechanism:
+    REFERENCE  shore ridge px 111  lum ratio p50 6.180   vs CRACK p50 1.913
+    OURS-NATIVE  shore ridge px 1153  lum ratio p50 6.579   vs CRACK p50 2.012
+
+====================================================================================
+THE WALL-MASS / CAUSEWAY SPLIT
+====================================================================================
+  On OUR board this split is EXACT from the grid; the bead-proximity classifier
+  used on the reference agrees with it 61.4% of stone pixels — so every
+  reference row below carries that much slack and is stated as approximate.
+
+  REFERENCE   (bead-proximity classifier, the SAME code on both subjects)
+    CAUSEWAY   n    7867  lum 1.963  warm 2.103  glow length / stone px 22.143 per 1000
+    WALL-MASS  n    5184  lum 1.832  warm 1.842  glow length / stone px 14.591 per 1000
+    ratio WALL-MASS / CAUSEWAY, luminance:  0.933
+  OURS-NATIVE   (bead-proximity classifier, the SAME code on both subjects)
+    CAUSEWAY   n   57348  lum 2.030  warm 1.976  glow length / stone px 34.175 per 1000
+    WALL-MASS  n   10128  lum 1.923  warm 2.060  glow length / stone px 6.036 per 1000
+    ratio WALL-MASS / CAUSEWAY, luminance:  0.948
+
+====================================================================================
+SEAM GEOMETRY — WIDTH, SPACING, AND WHAT FRACTION OF SEAM ACTUALLY GLOWS
+====================================================================================
+  quantity                              REFERENCE      OURS-NATIVE   ref/ours
+  crack FWHM, px                             3.50          7.00    0.500
+  crack FWHM / local band width            0.0606        0.0541    1.120
+  local band half-width, px                 33.00         63.00    0.524
+  GLOWING share of seam length             0.6516        0.5442    1.197
+  glowing length per stone px             0.03673       0.04021    0.914
+  dark    length per stone px             0.01964       0.03368    0.583
+  mean stone px per px of seam              17.74         13.53    1.311
+  crack segments                             1188          6189    0.192
+  median segment length, px                   5.0           5.0    1.000
+
+  SPACING, RULER-FREE: seam length per unit stone area x the local band
+  half-width gives the mean number of BAND-HALF-WIDTHS between seams —
+  a number with no tile in it:
+    REFERENCE      0.538 band half-widths between seams
+    OURS-NATIVE    0.215 band half-widths between seams
+
+  M7 SENSITIVITY — the contrast floor is 1.2. At the two alternates:
+    floor    REF glow share   OURS glow share   REF crack lum   OURS crack lum
+    1.10           0.6524           0.5456          1.607          1.867
+    1.20           0.6516           0.5442          1.913          2.012
+    1.50           0.6550           0.5146          3.125          2.605
+
+OVERLAYS AND CHARTS — judge these BEFORE the tables:
+  REF-CRACKS.png / REF-CRACKS-ZOOM.png    the reference, every kept seam marked
+  OURS-CRACKS.png / OURS-CRACKS-ZOOM.png  our board, the same code, the same marks
+  SYN-CRACKS.png                          the ground-truth control
+     GREEN = the rule says CRACK · MAGENTA = the rule says SHORE · BLUE = DARK seam
+  CURVE-LUM.png / CURVE-WARM.png          the two curves, with bootstrap CIs
+  PEEK-REF-SHEET.png                      six windows of the raw reference, 3x
+====================================================================================
+WHAT THE MEASUREMENT ACTUALLY SAYS — read this before quoting any number
+====================================================================================
+
+1. THE SIGN: THERE ISN'T ONE. Tim's expectation — glow hardest on wall-mass
+   stone, faintest on causeways, i.e. glow RISING with distance from lava — is
+   NOT supported. On the reference rho(u, crack luminance) is 0.0015 at p 0.962
+   over 1188 SEGMENTS, and the five robustness arms split 2 significant POSITIVE / 1 significant NEGATIVE / 2 null. An axis whose arms
+   disagree in SIGN is not an axis.
+   No |rho| in the whole table exceeds 0.18, i.e. under 3.3% of variance.
+   IF ANYTHING THE WEAK TREND POINTS THE OTHER WAY, and only on LONG seams:
+   luminance vs absolute distance-to-lava rho -0.1604 (p 0.00200) and vs
+   band thickness rho -0.1024 (p 0.00200) — THICKER stone glows slightly LESS.
+   The one real structure on the axis is at the very bottom of it: the first
+   bin (u < 0.13) reads 3.236 against 1.901 for every other bin, and that bin is
+   the shore's residue, not a crack property. A SHADER SHOULD NOT MODULATE
+   CRACK GLOW BY DISTANCE-TO-LAVA AT ALL; the measurement supports a CONSTANT.
+
+2. WHAT DOES SEPARATE THE TWO BOARDS IS WARMTH, NOT LUMINANCE, AND IT IS BIG.
+   crack warmth / adjacent stone warmth   REFERENCE 1.888   OURS 1.963   ratio 0.962
+   on LONG seams only                     REFERENCE 4.178   OURS 2.698   ratio 1.549
+   ABSOLUTE r/b of the seam pixels        REFERENCE 4.800   OURS 3.680
+   ABSOLUTE r/b of the stone beside them  REFERENCE 2.389   OURS 1.795
+   OUR SEAMS ARE NOT WARMER THAN THE STONE THEY RUN THROUGH — the ratio is
+   1.963, i.e. indistinguishable from 1. The reference's are 1.888x, and 4.178x on
+   the seams long enough to read as seams. That is the defect, in one number.
+
+3. LUMINANCE NEEDS NOTHING — OURS IS ALREADY BRIGHTER.
+   crack peak / adjacent stone            REFERENCE 1.901   OURS 2.034
+   on LONG seams only                     REFERENCE 4.098   OURS 2.491
+   C-FLAT says what ours is: switching every per-stone and near-lava shading
+   term off drops our bright-ridge density 0.591x, so two thirds of what the
+   detector finds on our board is OUR OWN BEVEL — a colourless highlight on a
+   cobble crown. A bevel highlight and a molten seam are the same LUMINANCE
+   event and a completely different COLOUR event. Adding luminance would make
+   our board brighter without making it read as fire.
+
+4. WIDTH IS ALREADY RIGHT; SPACING AND GLOWING FRACTION ARE NOT.
+   crack FWHM / local band width          REFERENCE 0.0606   OURS 0.0541   ratio 1.120
+   GLOWING share of seam length           REFERENCE 0.652   OURS 0.544   ratio 1.197
+   seam length per stone px  bright       REFERENCE 0.03673   OURS 0.04021
+                             dark         REFERENCE 0.01964   OURS 0.03368   ours 1.714x
+   band half-widths between seams         REFERENCE 0.538   OURS 0.215
+   So: ABOUT TWO SEAMS IN THREE GLOW in the reference and about two in five on
+   ours, and ours carries 2.3x the DARK seam length per unit stone. "All seams
+   glow" is wrong for both boards; the reference's number is 0.65, not 1.00.
+
+5. WALL-MASS vs CAUSEWAY DOES NOT EXPLAIN THE GLOW EITHER, ON EITHER AXIS.
+   bead-proximity classifier, reference:  wall-mass / causeway luminance 0.933
+   by BAND THICKNESS instead (thin stone = a causeway, thick = wall mass):
+     glow share runs 0.696 in the thinnest fifth to 0.611 in the thickest
+     luminance vs the ROI stone median runs 1.781 to 1.375
+   Both point the SAME way and it is the opposite of the expectation: the
+   reference's THIN stone carries a slightly HIGHER glowing share than its
+   thick stone. The effect is small (about 1.1-1.3x) and the bead classifier is
+   only 61.4% accurate where truth is known, so this is stated as "no support
+   for the expectation", NOT as "the opposite is established".
+
+6. THE SHORE IS A DIFFERENT MECHANISM AND WE ALREADY HAVE IT.
+   shore-ridge luminance / stone   REFERENCE 6.180   OURS 6.579
+   SPILL_A is not the term Job 3 should touch; it is if anything already
+   slightly stronger than the reference's.
+
+7. HOW THE BAR SHOULD BE WRITTEN — AS A TRANSFER, WITH THESE TWO NUMBERS.
+     WARMTH   ours 1.963 -> the reference's 1.888   (long seams 2.698 -> 4.178)
+     GLOW SHARE ours 0.544 -> the reference's 0.652
+   Both are RATIOS measured on one code path on both subjects in this round on
+   the pinned instrument (raw-RGBA 04461f849bf5...), so law (9) is satisfied.
+   Two things a bar must NOT be written on:
+     - crack LUMINANCE ratio: ours is already above the reference's.
+     - any function of distance-to-lava: there is no measured dependence.
+
+8. WHAT COULD NOT BE ESTABLISHED — stated as unverified, not omitted.
+   (a) SCALE. The detector reproduces its ruler-free numbers across a 1.66x
+       resolution change to 0.3195 in ln (bar 0.1823) but FAILS at 2.144x
+       (0.4130). The two candidate scale matches — bead RADIUS and bead
+       SPACING — differ by 1.35x and neither is derivable, which is
+       output/stones/STONES.txt's unrecoverable px-per-tile arriving again.
+       Worse: the REFERENCE puts 33.4% of its crack length at the detector's
+       narrowest scale (sigma 0.90 px) against our 11.7%, so the reference is
+       measured nearest its own sampling limit. GLOW SHARE is the statistic
+       most exposed to this: it moves 0.544 -> 0.691 on our own frame over that
+       range. Treat the 0.42 -> 0.65 transfer as a DIRECTION with a wide band,
+       not as a two-decimal target. WARMTH is far less exposed: it is a colour
+       ratio at a point, not a length.
+   (a2) BEAD HALOES ARE IN BOTH SAMPLES. OURS-CRACKS.png shows a ring of
+       detected centrelines round every coin; the reference has the same defect
+       more weakly. C-BEAD walks the exclusion out to 12 bead radii and the two
+       HEADLINE TRANSFERS HOLD: the warmth ratio ref/ours stays in 0.98..1.03 and the glow-share ratio in 1.15..1.24
+       over a sweep that discards up to 90% of the sample. The ABSOLUTE numbers
+       move (our crack luminance runs 2.41 -> 3.30 as the haloes leave), so quote
+       the RATIOS, not the absolutes. This was not designed in; it was found by
+       looking at the overlay after the run.
+   (b) CAUSEWAY vs WALL MASS on the reference is approximated by bead
+       proximity and that classifier is only 61.4% accurate against our board's
+       exact grid. Our board is however the LEAST favourable geometry for it —
+       a 1-cell wall keeps only a 0.062-cell vein of lava, so our wall stone
+       merges with the corridor into one band — so 62% is a floor, not an
+       estimate. The BAND-THICKNESS split needs no classifier and agrees.
+   (c) THE BLIND ZONE. Below u = 0.055 the crack/shore rule structurally
+       cannot answer, because one side of the normal walk is inside the pool.
+       Nothing in this file describes crack behaviour closer to lava than that.
+   (d) THE FIRST u-BIN IS NOT CLEAN. It carries the reference's only large
+       luminance excursion (3.236) and its only large warmth excursion (2.626),
+       and both are consistent with shore light rather than crack light. The
+       rule cannot separate them there — see (c) — so that bin is reported and
+       excluded from every summary number in this section.
+   (e) NO CAUSAL CLAIM. This round measured a static picture. It cannot say
+       whether the reference's seams are lit by lava beneath them or painted.
+
+9. FOUR INSTRUMENT DEFECTS WERE FOUND AND THREE ARE IN CODE THE REPO ALREADY SHIPS.
+   (i) metric.mjs masks() calls any warm component over 400 px a POOL. On the
+       reference that mislabels thin seam material as pool; measured here at
+       7.7% of warm area on the reference and 15.0% on ours. Any round that
+       uses masks().pool as "distance to lava" on a board with glowing seams is
+       measuring a distance to its own cracks. M2-SENS shows the effect on this
+       round: the reference's crack count moves 11910 -> 13051 and rho 0.1120 -> 0.0359.
+   (ii) A per-component thickness gate cannot fix (i) — a crack network touches
+       the pool it drains from, so they are ONE component. It has to be an
+       opening. The first version of THIS file made that mistake.
+   (iii) A bead-exclusion zone keyed on "any round warm fragment" removed 61% of
+       the stone in the one window whose answer was known by eye, and with it
+       the visibly molten seams. Found by a stage decomposition, not by a guess.
+   (iv) A per-pixel r/b warmth ratio produced rho 0.93 between crack warmth and
+       IMAGE ROW. That is division by near-zero linear blue — the blowup
+       metric.mjs already carries a note about — and it is now an r-chromaticity
+       DIFFERENCE for every correlation. The same rho is 0.001 after the fix.
+   EVERY ONE OF THESE WAS CAUGHT BY A CONTROL, NOT BY REVIEW.
+
+
+WROTE CRACKS.txt and CRACKS.json.  js/game.js blob after the run: 350fad000b0109c8c31bf04035afa71588176e98

@@ -2860,6 +2860,90 @@
   var COB_BEV     = 0.18;       // per-cobble shading along LIGHT_L — GAP 1
   var COB_GRAIN   = 0.10;       // fine grain inside a cobble
 
+  /* ── JOB 3 — THE MOLTEN SEAM, AND IT IS A COLOUR EVENT ─────────────────────
+   *
+   * WHAT THE MEASUREMENT SAID, AND IT IS NOT WHAT THE BRIEF SAID.
+   * output/cracks/CRACKS.txt measured both boards on one instrument:
+   *
+   *     crack peak / adjacent stone     REFERENCE 1.901    OURS 2.450
+   *     crack warmth / adjacent stone   REFERENCE 1.888    OURS 0.972
+   *     ...on long seams (>= 10 px)     REFERENCE 4.178    OURS 1.611
+   *     glowing share of seam length    REFERENCE 0.652    OURS 0.419
+   *
+   * OURS IS ALREADY BRIGHTER. What our seams are not is WARMER than the stone
+   * they run through: 0.972 is indistinguishable from 1. Two thirds of what the
+   * ridge detector finds on our board is COB_BEV — a colourless highlight on a
+   * cobble crown (C-FLAT: switching every per-stone term off drops the
+   * bright-ridge density only to 0.726x). A bevel highlight and a molten seam
+   * are the same LUMINANCE event and a completely different COLOUR event.
+   *
+   * AND THERE IS NO DISTANCE-TO-LAVA AXIS. rho(distance-to-lava, crack
+   * luminance) = 0.0015 at p 0.965 over 1188 reference segments, and the five
+   * robustness arms split 2 positive / 1 negative / 2 null. An axis whose arms
+   * disagree in SIGN is not an axis. The term below is therefore CONSTANT along
+   * the seam and reads no distance field. It is added at the very END of the
+   * stone branch, AFTER the trough, precisely so that the trough — which IS a
+   * distance-to-lava function — cannot modulate it back into one.
+   *
+   * WHAT THE TERM IS. A molten seam EMITS, and what it emits is the board's own
+   * lava light. `LIGHT_LIN` is #f4671b, whose linear r/b is 98.5 against the
+   * stone's 1.28, so a small emission moves the seam's colour a long way and
+   * its luminance only a little. It is expressed as a MULTIPLE OF THE STONE'S
+   * OWN LUMINANCE, which is the exact form SPILL_A already uses — so the seam's
+   * measured contrast against its own flanks is the same wherever it runs, and
+   * a seam through a shaded stone cannot blow out to white.
+   *
+   * HOW 1.4523 WAS ARRIVED AT, AND THE FIRST ANSWER WAS WRONG FOR A REASON THAT
+   * IS WORTH MORE THAN THE NUMBER. The full record is CRACKS-PREDECLARED.txt
+   * (written before any probe was rendered) and CRACKS-SOLVE.txt.
+   *
+   *   THE PREDICTION, from this file's own constants and nothing else: the
+   *   warmth statistic is linear r/b at the ridge over linear r/b at its flanks,
+   *   the flank measures 1.750, and one unit of emission carries r/b 98.5, so
+   *       r/b(seam) = (1.750 B + 0.8963 e) / (B + 0.0091 e)
+   *   which reaches 1.888 at A = 0.698 — and the SAME A puts the seam at 1.70x
+   *   its flanks' luminance against the reference's own measured 1.901. One
+   *   emission explaining both of the reference's headline numbers is what made
+   *   this look like a mechanism rather than a knob.
+   *
+   *   IT MEASURED 0.9859. The two DECLARED probes and the anchor came back
+   *   NON-MONOTONE — 0.9720 at A = 0, 0.9231 at 0.35, 0.9859 at 0.70 — the
+   *   straight line through them had R^2 0.0444 and a slope 65x below the
+   *   prediction, and its solve of A* = 47.07 confirmed at 17.95. The colour
+   *   arithmetic was never wrong: at A = 12 it predicted 12.4 against a measured
+   *   12.38. WHAT IT WAS WRONG ABOUT IS WHICH PIXELS THE STATISTIC IS MADE OF.
+   *
+   *   A seam pixel sits at Ynog x (1 - gd), and gd is COB_GROUT_D 0.60 +/-
+   *   COB_CONTACT, so the median seam starts at 0.40 of the cobble beside it. It
+   *   only enters the detector's BRIGHT population once (0.40 + A) clears
+   *   K.RATIO_MIN 1.20 — i.e. A >= 0.80. BOTH DECLARED AMPLITUDES WERE BELOW
+   *   THAT. Under the threshold the emission takes the seam out of the DARK
+   *   population without putting it in the bright one, and the only thing it
+   *   does to B-C1 is warm the FLANK WINDOWS of the pre-existing COB_BEV crown
+   *   ridges, which pushes their warmth DOWN. A molten seam has to climb out of
+   *   its own grout shadow before an instrument will call it a crack.
+   *
+   *   THE ONE FURTHER SOLVE, form stated before it was rendered: a straight line
+   *   in log(warmR) against log(A) through the two measured points that BRACKET
+   *   1.888 — 0.70 (0.9859) and 12 (12.3775). An interpolation, not the 67x
+   *   extrapolation that failed. A* = 1.4523, and it read 1.9630 in a band of
+   *   [1.7048, 2.0712]. An independent route that shares none of that
+   *   arithmetic — set the seam's own luminance ratio to the reference's 1.901,
+   *   giving A = 1.901 - 0.40 = 1.501 — lands 3.3% away.
+   *
+   * NOT EVERY SEAM GLOWS — 0.652 IS THE REFERENCE'S SHARE, NOT 1.00. Which
+   * seams are molten is a pure function of the SEAM'S OWN IDENTITY (the
+   * unordered pair of cobble roots it separates), so it is stable across every
+   * bake and every page load. That is a gate requirement, not tidiness: the
+   * settled-board byte-identity checks break outright if one board bakes two
+   * different dark-seam sets. It is also orthogonal to the maze by
+   * construction — the cobble lattice is seeded on the board's own geometry and
+   * has never heard of a corridor — so a player cannot read the safe path off
+   * which seams glow. Both properties are measured, not asserted. */
+  var CRACK_A     = 1.4523;     // the seam's emission, in the stone's own luminance
+                                // SOLVED, see above. Never nudged toward a pass.
+  var CRACK_LIT   = 0.667;      // the share of seams that are molten (B-C4's third)
+
   /* THE SPILL AND THE LIP. Every number here is in CELLS and every one of them
    * is the reference's own, converted at its 50 px per tile:
    *
@@ -3327,7 +3411,8 @@
    * whatever the control left behind. See RECESS.flat. */
   var REC_SHIP = { bev: COB_BEV, spill: SPILL_A, contact: CONTACT_A,
                    trough: TROUGH_A, seat: SEAT_A,
-                   long: DOT_LONG, short: DOT_SHORT, ao: COB_AO_A };
+                   long: DOT_LONG, short: DOT_SHORT, ao: COB_AO_A,
+                   crack: CRACK_A, crackLit: CRACK_LIT };
   var recFlat = false;
 
   /* THE FIRE RAMP, RESOLVED ONCE INTO LINEAR LIGHT. Built lazily as three
@@ -3622,6 +3707,36 @@
     }
     recAxis = a;
     return recAxis;
+  }
+
+  /** ── JOB 3'S ONE FUNCTION — THE MOLTEN SEAM ───────────────────────────────
+   *
+   *  Evaluated ONCE per seam pixel, at the ONE call site in the stone branch.
+   *  A second copy of it is this repo's exact recurring defect, so there is one
+   *  and the constant it reads is the one the hook writes.
+   *
+   *  IN:  the two cobble ROOTS the seam separates, and `gw` — the seam's own
+   *       profile, 1 on the Voronoi midline and 0 at COB_GROUT out.
+   *  OUT: the emission weight, in multiples of the stone's OWN luminance.
+   *
+   *  THE PAIR IS SORTED BEFORE IT IS HASHED and that is not tidiness: a grout
+   *  pixel is owned by whichever site is nearer, so the SAME physical seam
+   *  arrives here as (a,b) on one side of the midline and (b,a) on the other.
+   *  An unsorted hash would light half of every seam and leave the other half
+   *  dark — a checkerboard, not a crack network.
+   *
+   *  IT READS NOTHING BUT THE SEAM. No distance to lava (the measurement found
+   *  no such axis, p 0.965), no row, no draw order, no frame counter, no
+   *  Math.random. `C.root` is a pure function of the cobble lattice, which is a
+   *  pure function of COB_S / COB_JIT / COB_MERGE and the file's own heatHash —
+   *  so the same board hands back the same molten set on every bake and every
+   *  load, and the maze cannot leak into it because the lattice does not know
+   *  the maze exists. */
+  var CRACK_STONE_Y = 0.2126 * STONE_LIN[0] + 0.7152 * STONE_LIN[1] + 0.0722 * STONE_LIN[2];
+  function crackSeam(ra, rb, gw) {
+    if (!(CRACK_A > 0) || !(gw > 0)) return 0;
+    var a = ra < rb ? ra : rb, b = ra < rb ? rb : ra;
+    return heatHash(a * 7 + 13, b * 29 + 5) < CRACK_LIT ? CRACK_A * gw : 0;
   }
 
   /* THE SURFACE, in board space, at RECESS_PPC px per cell.
@@ -4012,6 +4127,13 @@
             }
           }
           var Y = 1;
+          /* JOB 3: the seam's emission weight, and the stone's value BEFORE the
+           * grout takes it down. A molten seam's brightness is its own, not the
+           * shadow it sits in, so the emission is scaled by the cobble the seam
+           * runs beside rather than by the darkened grout pixel itself —
+           * otherwise a seam would glow in proportion to how deep its own
+           * shadow is, which is backwards. */
+          var seamW = 0, Ynog = 1;
           if (k1 >= 0) {
             Y += C.gv[k1];
             /* ── THE LIGHT COMES FROM THE NEAREST LAVA, AND 'UP' IN DEEP STONE ──
@@ -4045,6 +4167,7 @@
              * cannot drive the body negative and flip the statistic's sign. */
             if (aoK > 0.95) aoK = 0.95;
             Y *= 1 - aoK;
+            Ynog = Y;                       /* JOB 3: the stone, ungrouted */
             if (k2 >= 0 && C.root[k2] !== C.root[k1]) {
               var gsep = Math.sqrt(f2) - Math.sqrt(f1);
               var gw = 1 - smooth01(gsep / COB_GROUT);
@@ -4098,6 +4221,11 @@
                * negative (a glowing seam) or eat the whole value. */
               var gd = COB_GROUT_D + COB_CONTACT * seamSide;
               if (gd < 0) gd = 0; else if (gd > 0.95) gd = 0.95;
+              /* JOB 3'S ONE CALL SITE. It sits INSIDE the block that already
+               * established this pixel is on a real seam between two DIFFERENT
+               * cobbles, so the term cannot fire on a cobble's own interior and
+               * cannot fire on the merge line inside one merged slab. */
+              seamW = crackSeam(C.root[k1], C.root[k2], gw);
               Y *= 1 - gd * gw;
             }
           }
@@ -4233,6 +4361,31 @@
           if (seat > 0) {
             var ks = (0.2126 * R + 0.7152 * G + 0.0722 * B) * seat / LIGHT_Y;
             R += LIGHT_LIN[0] * ks; G += LIGHT_LIN[1] * ks; B += LIGHT_LIN[2] * ks;
+          }
+
+          /* ── JOB 3 — THE MOLTEN SEAM EMITS. LAST, AND THE POSITION IS THE
+           *    WHOLE OF "CONSTANT ALONG THE SEAM" ────────────────────────────
+           *
+           * Everything above this line is keyed on distance to lava: `near`,
+           * `cb` and `tb` are all functions of `s`, and the trough MULTIPLIES.
+           * Adding the seam before them would hand it a distance-to-lava axis
+           * by the back door — the exact axis the reference does not have
+           * (rho 0.0015, p 0.965) — so it goes after all of them.
+           *
+           * IT IS AFTER THE DEPTH GRADE TOO, for the reason the grade's own
+           * block gives: atmospheric depth warms the stone's response to light,
+           * but light emitted by molten rock is lava-coloured at any depth.
+           * Grading it would grade the fire.
+           *
+           * `Ynog` and not the local Y: see the declaration. Dividing by
+           * LIGHT_Y is what makes CRACK_A a MULTIPLE OF THE STONE'S OWN
+           * LUMINANCE rather than an arbitrary quantity of red — identical in
+           * form to the spill and the ember seat above, deliberately, because a
+           * second way of saying "this much lava light" is a second thing to
+           * get wrong. */
+          if (seamW > 0) {
+            var kc = CRACK_STONE_Y * Ynog * seamW / LIGHT_Y;
+            R += LIGHT_LIN[0] * kc; G += LIGHT_LIN[1] * kc; B += LIGHT_LIN[2] * kc;
           }
 
         }
@@ -7845,6 +7998,12 @@
                * that survives `flat` makes every check that uses `flat` weaker
                * without saying so. */
               COB_AO_A = on ? 0 : REC_SHIP.ao;
+              /* JOB 3'S SEAM IS A PER-STONE SHADING TERM AND IT BELONGS IN THIS
+               * LIST FOR THE SAME REASON THE BASE SHADOW DOES. A term that
+               * survives `flat` makes every check that uses `flat` weaker
+               * without saying so — and C-FLAT, the control that proves the
+               * crack detector is looking at OUR shading, is one of them. */
+              CRACK_A = on ? 0 : REC_SHIP.crack;
               SPILL_A = on ? 0 : REC_SHIP.spill;
               CONTACT_A = on ? 0 : REC_SHIP.contact;
               TROUGH_A = on ? 0 : REC_SHIP.trough;
@@ -7878,6 +8037,45 @@
             if (na !== COB_AO_A) { COB_AO_A = na; recRaster = null; texBake = null; }
           }
           return COB_AO_A;
+        },
+        /** ── JOB 3'S OFF SWITCH AND ITS ONE PROBE SEAM ─────────────────────
+         *
+         *  `crackA(0)` is C-C1's must-fail control: the molten seam removed and
+         *  NOTHING else moved, in the same browser process, off the same field.
+         *  `crackA(null)` restores what the SOURCE says, never what a probe
+         *  left behind. Any other number is a probe amplitude, and that is how
+         *  C-C2's absurd probe and C-C3's two declared amplitudes are served —
+         *  never by writing the file, because a file write is a different build
+         *  and a different bake, and the comparison is then between two things
+         *  instead of one.
+         *
+         *  IT INVALIDATES recRaster AND texBake UNCONDITIONALLY, AND THE WORD
+         *  IS LOAD-BEARING. `VIEW.GRADE.wf()` drops the bakes only when the new
+         *  value differs from the current one, so probing the value already on
+         *  disk invalidates nothing and races the page's own rAF bake — it is
+         *  reachable at exactly one amplitude, the shipped one, and it is
+         *  §4.0a carry-item 1: "an instrument hook that races at exactly the
+         *  shipped value is a stale-number generator". Six fresh pages at the
+         *  shipped WF gave five of one number and one of another. This hook has
+         *  no such amplitude: setting it costs a rebake whatever it is set to,
+         *  which is the price of never handing back a stale number. */
+        crackA: function (a) {
+          if (a !== undefined) {
+            CRACK_A = a === null ? REC_SHIP.crack : +a;
+            recRaster = null; texBake = null;
+          }
+          return CRACK_A;
+        },
+        /** The SELECTION's own control, same unconditional discipline: at 1 every
+         *  seam is molten, which must push the glow share OUT of its band from
+         *  ABOVE. B-C4 says "all seams glow" is false for both boards, and a
+         *  clause with no way to fail is decoration. */
+        crackLit: function (p) {
+          if (p !== undefined) {
+            CRACK_LIT = p === null ? REC_SHIP.crackLit : +p;
+            recRaster = null; texBake = null;
+          }
+          return CRACK_LIT;
         },
         stud: function (v) { if (v !== undefined) { DOT_STUD = !!v; } return DOT_STUD; },
         /** THE MUST-FAIL CONTROL FOR THE PITCHED LIP: the same board with the

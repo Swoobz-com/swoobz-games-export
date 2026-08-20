@@ -1,0 +1,184 @@
+JOB 3 STEP 2 — THE GLOWING CRACKS. WHAT WAS BUILT AND WHAT IT MEASURES.
+Written by the MAKER. The bar is output/cracks/PREREG-CRACKS.txt and it was not
+touched; the measurement it was written from, output/cracks/CRACKS.txt, is
+byte-identical to e3a2a85 and was restored after the re-run (its new-build twin
+is AFTER-CRACKS.txt).
+
+repo HEAD            e3a2a85   (NOT COMMITTED — working tree only)
+js/game.js  before   4c322c8488dab4dbfa8a1bfc681b2e217a1cd05a
+js/game.js  after    350fad000b0109c8c31bf04035afa71588176e98
+the two boards       BEFORE raw-RGBA SHA-256 f624d3067... (= CRACKS.txt's own)
+                     AFTER  raw-RGBA SHA-256 04461f849...
+
+================================================================================
+1. THE TERM
+================================================================================
+ONE function, `crackSeam(rootA, rootB, gw)`, ONE call site, inside the block
+that has already established the pixel lies on a seam between two DIFFERENT
+cobbles. Constants CRACK_A (the emission) and CRACK_LIT (the molten share).
+
+    emission = CRACK_STONE_Y * Ynog * CRACK_A * m * gw / LIGHT_Y
+    R,G,B   += LIGHT_LIN * emission
+
+  m     1 if heatHash(SORTED root pair) < CRACK_LIT, else 0
+  gw    the seam's own profile, 1 on the Voronoi midline, 0 at COB_GROUT out
+  Ynog  the cobble's value BEFORE the grout darkens it — a molten seam's
+        brightness is its own, not the shadow it sits in
+
+NO DISTANCE-TO-LAVA TERM. It is added at the very END of the stone branch, after
+`near`, `cb`, `tb` and the trough MULTIPLY — all of which are functions of `s`,
+the distance into the stone from the lava edge. Placing it earlier would have
+handed it that axis through the trough. MEASURED CONSEQUENCE: rho(u, crack
+warmth) fell 0.1468 -> 0.0511 — the term made the board FLATTER on the axis the
+reference has no structure on.
+
+THE FIELD IS THE RENDERER'S OWN GEOMETRY (S3): `C.root`, the cobble lattice's
+union-find roots. metric.mjs `masks()` is never consulted. The pool census
+confirms the trap did not spring — see G-C3.
+
+================================================================================
+2. THE SOLVE
+================================================================================
+Full record: CRACKS-PREDECLARED.txt (before any probe) and CRACKS-SOLVE.txt.
+
+  CRACK_A     warmR      note
+  0.0000     0.9720      C-C1 control — BYTE-IDENTICAL to the measured board
+  0.3500     0.9231      declared probe a1
+  0.7000     0.9859      declared probe a2 = the prediction from the shader
+  12.0000   12.3775      C-C2, the absurd probe
+  47.0670   17.9460      the confirming run of the declared straight-line solve
+  1.4523     1.9630      the ONE further solve, stated form, SHIPPED
+
+The declared triple is NON-MONOTONE, its line has R^2 0.0444 and a slope 65x
+below the prediction, and its solve missed by 9.5x. NON-LINEARITY FINDING: a
+seam pixel starts at 0.40 of the cobble beside it (COB_GROUT_D 0.60), so it only
+enters the detector's BRIGHT population once (0.40 + A) clears K.RATIO_MIN 1.20,
+i.e. A >= 0.80 — and BOTH declared amplitudes were below that. The colour
+arithmetic was never wrong (it predicted 13.12 at A = 12 against a measured
+12.38). It was wrong about WHICH PIXELS THE STATISTIC IS MADE OF.
+
+================================================================================
+3. THE BARS, on the canonical board 04461f849..., by BOTH instruments
+================================================================================
+                          crackbar.mjs   cracks.mjs (untouched)   bar
+  B-C1  warmth               1.9630            1.963              [1.7048, 2.0712]  PASS
+  B-C1b warmth, long seams   2.6979            2.698              >= 2.895          MISS
+  B-C2  glow share           0.5442            0.5442             [0.535, 0.75]     PASS
+  B-C3  crack lum            2.0339            2.034              <= 2.450          PASS
+  B-C4  dark share of seam   45.58%            45.58%             ~ a third         PASS
+
+C-C4 APPLIED HONESTLY, IN BOTH DIRECTIONS. The crack/shore rule's own measured
+error rates are false-crack 1.62% synthetic / 7.34% against our grid, false-shore
+0.89%. Margins as a fraction of the value:
+  B-C3  17.0%  — clears every rate. A VERDICT.
+  B-C4  27.4%  against B-C2's ceiling. A VERDICT.
+  B-C1   5.5%  to the nearer band edge — under 7.34%. NOT A VERDICT by C-C4.
+  B-C1b  6.8%  the size of the miss — under 7.34%. THE MISS IS NOT A VERDICT EITHER.
+  B-C2   1.7%  above the floor. NOT A VERDICT by C-C4.
+
+================================================================================
+4. THE RESIDUAL — WHAT IS NOT REPRODUCED
+================================================================================
+  statistic                     REFERENCE   before    after   gap closed
+  crack warmth / stone            1.888     0.972    1.963      108.2%
+  absolute r/b of the seam px     4.800     1.684    3.680       64.1%
+  glow share                     0.6516    0.4188   0.5442       53.9%
+  dark length / stone px        0.01964   0.04540  0.03368       45.5%
+  LONG-seam warmth                4.178     1.611    2.698       42.3%
+  band half-widths between seams  0.538     0.200    0.215        4.4%
+  LONG-seam luminance             4.098     4.838    2.491    overshot through
+  crack FWHM / band width        0.0606    0.0652   0.0541    overshot through
+
+THE COLOUR IS SOLVED; THE DENSITY IS NOT. Our seam network is 2.5x too dense
+(0.215 band half-widths against 0.538) because COB_S sets it and COB_S may not
+move. That is why PIC-VS-REFERENCE.png shows our cobbles much smaller than the
+reference's at the bead-matched scale, and it is why the LONG-seam arm (B-C1b)
+misses: a denser network makes shorter segments, and the reference's strongest
+signal lives on its long ones.
+
+AND AT ATSIZE377 THE PASS IS A TEXTURE, NOT A SEAM READ. A seam is ~7 device px
+= 2.3 CSS px at the size Tim judges. PIC-ATSIZE377-PAIR.png is the honest pair:
+the stone reads warmer and faintly reticulated, but the molten-seam read only
+appears at the 4x crop. A sparser, thicker network would survive the downsample;
+this one averages into a tint.
+
+C-FLAT RESTATED so the after-frame is attributable: on the board the measurement
+round measured, switching every per-stone and near-lava term off dropped the
+bright-ridge density only to 0.726x — TWO THIRDS OF WHAT LOOKED LIKE GLOW WAS
+THE COLOURLESS COB_BEV HIGHLIGHT ON A COBBLE CROWN. On the new board the same
+control reads 0.591x, and its FLAT frame hashes 00bffbeee... — IDENTICAL to the
+measurement round's flat frame, because CRACK_A was added to `RECESS.flat`'s
+list. So the 0.726 -> 0.591 move is exactly the new term and nothing else.
+
+================================================================================
+5. THE GUARDS
+================================================================================
+  G-C1  ROUTE-vs-LAVA   16 of 1150 BEFORE  ->  14 of 1150 AFTER.  Did not trip.
+        SIX wall cells left the set (their seams brightened away from the
+        threshold); FOUR OPEN cells joined it, all at L 0.0189-0.0193, and all
+        four are attributable to the crack term lifting causeway-floor stone:
+        (10,25) (3,13) (11,13) (16,17). The count improved but the failure mode
+        now leans to the causeway side, which is the side G-C1's named remedy
+        (dim on causeway cells) addresses. Not applied — the guard did not trip.
+  G-C2  COLOUR LAW      cyan 0 · pure #000000 0 · pure #FFFFFF 0, dots OFF and
+        dots ON, BEFORE and AFTER, all four identical. PASS.
+        The `#e8ecf1` brightest arm reads Ylin 0.8350 FAIL — IDENTICAL before and
+        after; it is HANDOFF 4.4's pre-existing plate-text arm, not this round's.
+  G-C3  POOL CENSUS     13 POOLs at every plate ink, BEFORE and AFTER. Warm area
+        139067 -> 139640 px (+0.4%). The glowing seams were NOT promoted to POOL,
+        so S3's self-referential trap did not spring.
+  G-C4  S_W             BEFORE 1.2555 / 1.2649 PASS  ->  AFTER 1.2057 / 1.2086
+        FAIL (bar 1.2535). TRIPPED, AS THE PREREG SAID IT WOULD. Recorded, not
+        acted on: no clamp, no threshold moved, the check untouched. Note how
+        thin it already was — the dots-OFF arm passed by 0.0020.
+  G-C5  DEAD COIN       2.68:1, floor 3:1, margin -0.32 — the line is CHARACTER
+        FOR CHARACTER IDENTICAL before and after. Measured and reported only.
+  G-C6  ZERO-FULLY-INVISIBLE 0 -> PASS on both phones, BEFORE and AFTER, and the
+        MUST-FAIL CONTROL HOLDS (6 named dots deleted -> reached >0 -> 0).
+        output/extrude/xrayworst.mjs needed `node serve.mjs 5188` running; the
+        invocation was fixed, not substituted (law 10).
+  G-C7  _qa-recess      ALL GREEN, 7 of 7 controls RED
+        _qa-pacaudit    ALL GREEN
+        validate.mjs    61 PASS / 4 FAIL, the four the known headless-stub set
+        _qa-povverify   ALL GREEN, both controls RED, numbers identical to BEFORE
+        cast separation mean pairwise IoU 0.639 against the 0.605 control; it
+                        reads the cast sprites, not the board, and cannot move.
+
+================================================================================
+6. S6 AND S7
+================================================================================
+S6 DETERMINISM — PASS. Four bakes across three loads and two page objects, one
+hash 04461f849...: page A bake 1, page B bake 2 of one document, page C bake 3
+of one document (forced by `crackA(V.RECESS.crackA())`, a no-op IN VALUE that
+must still invalidate), page D bake 1. The same experiment with the term off
+gives four identical f624d3067....
+
+S7 ORTHOGONALITY — the dark third does not encode the route.
+  glow share            CAUSEWAY   WALL-MASS   gap
+  term OFF (=e3a2a85)     0.3870     0.4543   0.0673
+  SHIPPED                 0.5179     0.5706   0.0527
+  every seam lit          0.5944     0.6378   0.0434
+The gap PRE-EXISTS the term and the term SHRANK it. With every seam lit the
+selection carries no information at all, and 0.0434 of gap remains — so that is
+the floor the board's own geometry contributes. The shipped 0.0527 sits 0.009
+above it. The split is EXACT on our board (open cell vs blocked cell, straight
+off the maze module), not a classifier.
+
+================================================================================
+7. AN INSTRUMENT FINDING THAT IS NOT THIS ROUND'S, AND IT CAN FLIP A VERDICT
+================================================================================
+Two of 24 fresh pages returned a DIFFERENT raw-RGBA SHA-256 on the board with
+this term SWITCHED OFF — i.e. on bytes identical to e3a2a85. The difference is
+307079 px = 13.65% of the canvas at maxdelta 64 and RACE-DIFF-8x.png shows what
+it is: a ring at every one of the 509 dots, plus a wedge at the left edge. THE
+BAKED STONE IS BIT-IDENTICAL. Most probable mechanism (stated as probable, not
+established): `dotBead()` builds its radial-gradient sprite lazily, once per
+document, and Chrome does not always rasterise it identically.
+
+IT MATTERS BECAUSE IT MOVES B-C1 BY 0.26 — one and a half times the whole
+tolerance. The alternate frame f7a5697a... reads warmth 2.2226 where the
+canonical 04461f849... reads 1.9630. Every row in this round carries its
+fingerprint; the canonical board was observed 33 times against 3 and is the one
+that reproduces CRACKS.txt's published f624d3067... with the term off, and it is
+the board every verdict above is quoted on. This is NOT fixed here: grab.mjs is
+the pinned instrument and this round may not fork it.

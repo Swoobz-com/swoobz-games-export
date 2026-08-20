@@ -1,0 +1,113 @@
+JOB 3 STEP 2 — THE SOLVE, AND THE NON-LINEARITY FINDING THAT INTERRUPTED IT
+Written by the MAKER. Sections 1-3 were written after the declared probes and
+the confirming run and BEFORE the second solve's amplitude was rendered.
+
+Instrument: output/cracks/crackbar.mjs (measure/curve transcribed VERBATIM from
+cracks.mjs, and PROVEN — row A = 0 reproduces CRACKS.txt's published 0.972 /
+1.611 / 0.4188 / 2.450, its eight u-bins to three decimals, its 54820 bright px,
+1675902 stone px, stone median Y 0.01392 and warmth 1.638, AND the published
+raw-RGBA SHA-256 f624d3067...). IO: output/pitch/grab.mjs, PIN_ARGS + warmup()
++ S.frame = 0. One variable per row, one browser process, fresh page per row.
+
+================================================================================
+1. THE MEASURED TRANSFER
+================================================================================
+  CRACK_A     warmR      raw-RGBA SHA-256 (first 16)   note
+  0.0000     0.9720      f624d30671b0c08e            C-C1 control, BYTE-IDENTICAL
+                                                     to the measurement round's
+                                                     own board
+  0.3500     0.9231      8df28d6419aa2ae0            declared probe a1
+  0.7000     0.9859      6f28947e74f47936            declared probe a2 = the
+                                                     prediction from the shader
+  12.0000   12.3775      515f9eda5209faeb            C-C2, the absurd probe
+  47.0670   17.9460      39950dfe8e8d2e79            the confirming run
+
+  THE DECLARED STRAIGHT-LINE FIT through (0, 0.35, 0.70):
+      warmR(A) = 0.953383 + 0.019857 A        R^2 0.0444
+      predicted slope from the shader's own constants   1.294
+      measured slope / predicted slope                  0.0153
+      SOLVE at 1.888                                    A* = 47.0670
+  THE CONFIRMING RUN AT A* = 47.0670 READ 17.9460 AGAINST A PREDICTED 1.888.
+  It misses by 9.5x. THAT IS A NON-LINEARITY FINDING and it is reported as one.
+
+================================================================================
+2. WHAT THE NON-LINEARITY IS — AND IT WAS THE PREDECLARED RISK
+================================================================================
+CRACKS-PREDECLARED.txt section 1 named it in advance, under "WHAT THE MODEL
+CANNOT PREDICT, STATED AS THE RISK":
+
+    "the model assumes the detector's ridge lands ON the seam. On our board
+     today it does not — C-FLAT says two thirds of what the detector finds is
+     the COB_BEV highlight on a cobble CROWN, and a crown is not a seam. If the
+     emission lands in the flank window of those crown ridges instead of on
+     their peaks, the statistic moves the WRONG WAY."
+
+It does exactly that, and the triple is NON-MONOTONE: 0.9720 -> 0.9231 -> 0.9859.
+A non-monotone response cannot be read by a straight line, and the fit's own
+R^2 of 0.0444 says so without being asked.
+
+THE MECHANISM, IN THE SHADER'S OWN NUMBERS. A seam pixel carries
+Y = Ynog x (1 - gd), with gd = COB_GROUT_D 0.60 +/- COB_CONTACT 0.22, so the
+median seam sits at 0.40 of the cobble beside it. The emission adds A x Ynog. A
+seam therefore enters the detector's BRIGHT-CRACK population only when
+
+    (0.40 + A) / 1.00  >=  K.RATIO_MIN = 1.20      i.e.   A >= 0.80
+
+Below that threshold the seam is neither bright nor dark: it leaves the DARK
+population (which is why the dark length falls 76079 -> 70397 -> 64895 px and
+the glow share rises 0.4188 -> 0.4325 -> 0.4547 across the three probes) but it
+does not join the bright one. All it does to B-C1's statistic is warm the FLANK
+WINDOWS of the pre-existing crown ridges, which pushes their warmth DOWN. Both
+declared amplitudes, 0.35 and 0.70, sit below the threshold. The prediction of
+A* = 0.698 was arithmetically right about the SEAM and wrong about WHICH PIXELS
+THE STATISTIC IS MADE OF.
+
+Above the threshold the seam population floods in and the statistic tracks the
+seam's own colour: at A = 12 the model predicted 13.12 and the board read 12.38,
+a 5.6% agreement — so the colour arithmetic in CRACKS-PREDECLARED.txt section 1
+was never the defective part. At A = 47 the model predicts 29.97 and the board
+reads 17.95, i.e. the transfer also SATURATES at the top, as it must: the seam's
+colour cannot pass LIGHT_LIN's own r/b and the flanks themselves start catching
+the neighbouring seams' light.
+
+================================================================================
+3. THE ONE FURTHER SOLVE, WITH ITS FORM STATED BEFORE IT IS RENDERED
+================================================================================
+FORM: a straight line in log(warmR) against log(A), through the two MEASURED
+points that BRACKET the target — A = 0.70 (0.9859) and A = 12 (12.3775).
+
+WHY THIS FORM AND NOT ANOTHER.
+  - It is an INTERPOLATION, not an extrapolation: 1.888 lies strictly between
+    the two points it is drawn through. The first solve failed because it
+    extrapolated 67x beyond its own chord.
+  - It uses ONLY points measured in this round on the pinned instrument, each
+    carrying its own whole-canvas fingerprint. Nothing is imported from an older
+    file (law 9).
+  - The log domain is the right one for a response that is multiplicative in
+    both variables: the emission is a MULTIPLE of the stone's own luminance and
+    the statistic is a RATIO of two chromaticities.
+
+  slope = (ln 12.3775 - ln 0.9859) / (ln 12 - ln 0.70) = 0.890277
+  SOLVE  ln 1.888 = ln 0.9859 + 0.890277 (ln A - ln 0.70)
+         A* = 1.4523
+
+A SECOND, INDEPENDENT ROUTE TO THE SAME PLACE, recorded because agreement
+between two derivations that share no arithmetic is the only cheap check
+available here — and NOT used as the solve, because its target is a number
+B-C3 explicitly rules out of scope: setting the seam's own luminance ratio to
+the reference's measured crack peak / adjacent stone of 1.901 needs
+A = 1.901 - 0.40 = 1.501. The two routes differ by 3.3%.
+
+THEN STOP. Whatever A* = 1.4523 reads is the reported verdict. No amplitude is
+nudged toward whatever passes.
+
+================================================================================
+4. WHAT THIS SOLVE IS EXPECTED TO COST, SAID BEFORE IT IS PAID
+================================================================================
+B-C3 is a CEILING on the median crack peak / adjacent stone, at today's 2.450.
+The probes bracket A* on both sides: 2.2917 at A = 0.70 and 7.7847 at A = 12.
+A seam that clears K.RATIO_MIN by enough to be counted is by construction a
+bright ridge, and once the seam population dominates, the median it dominates is
+its own. IF B-C3 IS BROKEN BY THE AMPLITUDE B-C1 DEMANDS, THAT IS A TENSION
+BETWEEN TWO BARS AND IT IS REPORTED AS ONE. It is not repaired by moving the
+amplitude off its solve, and it is not repaired by touching the check.

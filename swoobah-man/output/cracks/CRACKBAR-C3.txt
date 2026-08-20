@@ -1,0 +1,49 @@
+CRACKBAR — repo HEAD e3a2a85d39acac3e0a505e987e6ba249939f8711
+          js/game.js blob 1e40bb588ba83cc4b297079700a000162c124ca6
+          IO output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0
+          mode C3 A035=V.RECESS.crackA(0.35); A070=V.RECESS.crackA(0.70);
+
+ROW A035
+  before                 V.RECESS.crackA(0.35);
+  raw-RGBA SHA-256       8df28d6419aa2ae0865882e9032a56d1e95186de96f5b13c1fc62686ae3e6c84
+  B-C1  warmth           0.9231      band [1.7048, 2.0712]
+  B-C1b warmth, long     1.4228      floor 2.895   (n 22955)
+  B-C2  glow share       0.4325      band [0.535, 0.75]
+  B-C3  crack lum        2.3517      ceiling 2.450
+        crack lum / ROI  1.3158
+        bright  53646 px  dark  70397 px  stone 1676204 px  shore 1066
+        dens   bright 0.03200  dark 0.04200   w/band 0.0686
+  S7    glow share  CAUSEWAY 0.4009 (n 64915)   WALL-MASS 0.4671 (n 59128)
+        stone: median Y 0.01447  median warmth 1.806   [4444 ms]
+  u-bin  n      lum     warm
+   0.00    2432    2.844  1.106
+   0.13    5306    1.926  0.745
+   0.25    7666    1.950  0.850
+   0.38   11572    2.358  0.893
+   0.50   10276    2.405  0.923
+   0.63    7110    2.266  0.942
+   0.75    5607    2.352  0.987
+   0.88    3677    3.757  1.161
+
+ROW A070
+  before                 V.RECESS.crackA(0.70);
+  raw-RGBA SHA-256       6f28947e74f47936e7c03a35ca0421a2a44ab699211ac7d46ffee2f05d26beb8
+  B-C1  warmth           0.9859      band [1.7048, 2.0712]
+  B-C1b warmth, long     1.5936      floor 2.895   (n 24142)
+  B-C2  glow share       0.4547      band [0.535, 0.75]
+  B-C3  crack lum        2.2917      ceiling 2.450
+        crack lum / ROI  1.2919
+        bright  54115 px  dark  64895 px  stone 1676128 px  shore 1095
+        dens   bright 0.03229  dark 0.03872   w/band 0.0698
+  S7    glow share  CAUSEWAY 0.4277 (n 62115)   WALL-MASS 0.4842 (n 56895)
+        stone: median Y 0.01511  median warmth 1.853   [4649 ms]
+  u-bin  n      lum     warm
+   0.00    2368    2.991  1.323
+   0.13    5280    1.891  0.782
+   0.25    7790    1.894  0.881
+   0.38   11571    2.292  0.965
+   0.50   10458    2.427  0.986
+   0.63    7333    2.253  0.990
+   0.75    5659    2.353  1.058
+   0.88    3656    3.705  1.437
+

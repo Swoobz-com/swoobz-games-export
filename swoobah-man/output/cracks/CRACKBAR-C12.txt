@@ -1,0 +1,49 @@
+CRACKBAR — repo HEAD e3a2a85d39acac3e0a505e987e6ba249939f8711
+          js/game.js blob 1e40bb588ba83cc4b297079700a000162c124ca6
+          IO output/pitch/grab.mjs — PIN_ARGS + warmup() + S.frame = 0
+          mode C12 A0=V.RECESS.crackA(0); A12=V.RECESS.crackA(12);
+
+ROW A0
+  before                 V.RECESS.crackA(0);
+  raw-RGBA SHA-256       f624d30671b0c08e60933bd3b530f9904a422ded50a2a399e8166855423ca64c
+  B-C1  warmth           0.9720      band [1.7048, 2.0712]
+  B-C1b warmth, long     1.6106      floor 2.895   (n 22038)
+  B-C2  glow share       0.4188      band [0.535, 0.75]
+  B-C3  crack lum        2.4500      ceiling 2.450
+        crack lum / ROI  1.3490
+        bright  54820 px  dark  76079 px  stone 1675902 px  shore 1018
+        dens   bright 0.03271  dark 0.04540   w/band 0.0652
+  S7    glow share  CAUSEWAY 0.3870 (n 69125)   WALL-MASS 0.4543 (n 61774)
+        stone: median Y 0.01392  median warmth 1.638   [4523 ms]
+  u-bin  n      lum     warm
+   0.00    2413    2.926  1.121
+   0.13    5370    2.034  0.791
+   0.25    7826    2.066  0.922
+   0.38   12499    2.609  0.927
+   0.50    9978    2.527  0.972
+   0.63    7305    2.345  0.985
+   0.75    5745    2.450  1.022
+   0.88    3684    3.964  1.082
+
+ROW A12
+  before                 V.RECESS.crackA(12);
+  raw-RGBA SHA-256       515f9eda5209faeb4e662045bf3c9881b7a42d702184b27236d0d129fdcd90c7
+  B-C1  warmth           12.3775      band [1.7048, 2.0712]
+  B-C1b warmth, long     16.6979      floor 2.895   (n 81670)
+  B-C2  glow share       0.7374      band [0.535, 0.75]
+  B-C3  crack lum        7.7847      ceiling 2.450
+        crack lum / ROI  5.4816
+        bright 121168 px  dark  43143 px  stone 1575795 px  shore 1357
+        dens   bright 0.07689  dark 0.02738   w/band 0.0526
+  S7    glow share  CAUSEWAY 0.7220 (n 100288)   WALL-MASS 0.7615 (n 64023)
+        stone: median Y 0.01655  median warmth 1.950   [5412 ms]
+  u-bin  n      lum     warm
+   0.00    4786    6.236  8.743
+   0.13   10053    6.515  11.009
+   0.25   13644    6.691  11.387
+   0.38   19509    7.409  12.377
+   0.50   25519    7.785  13.160
+   0.63   22248    7.879  13.472
+   0.75   16363    7.883  13.099
+   0.88    9046    7.880  11.827
+
