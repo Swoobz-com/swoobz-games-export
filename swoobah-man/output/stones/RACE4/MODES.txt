@@ -1,0 +1,63 @@
+RACE4 / MODES — every fingerprint this instrument draws, and the SHAPE of
+each off-frame against the modal frame.
+================================================================================
+pages 12   port 5731   IO output/pitch/grab.mjs (PIN_ARGS + warmup + S.frame=0 + bakes>=1)
+per page: grabOurs SHIP frame, then shoot SHIP / OFF / OFF again on the SAME page.
+
+  page  1  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  1800ms
+  page  2  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  1924ms
+  page  3  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  1779ms
+  page  4  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  2198ms
+  page  5  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  2279ms
+  page  6  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  2207ms
+  page  7  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  1765ms
+  page  8  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  1906ms
+  page  9  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  1909ms
+  page 10  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  2221ms
+  page 11  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  2337ms
+  page 12  grab 04461f84  ship bb8f7ec6  off bb8f7ec6  off2 bb8f7ec6  cam 3308471423  bakes 2  tex Y  dpr 3  1131x1989  fonts loaded/33  2537ms
+
+TALLIES
+--------------------------------------------------------------------------------
+  shaG:
+     04461f849bf5df2f...  x12
+  ship:
+     bb8f7ec618eb79c7...  x12
+  off:
+     bb8f7ec618eb79c7...  x12
+  off2:
+     bb8f7ec618eb79c7...  x12
+
+  OFF-FRAME PAGES: 0 of 12  rate 0.0000
+
+WITHIN-PAGE REPEATABILITY — does an off-frame page re-render off?
+--------------------------------------------------------------------------------
+  page  1  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page  2  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page  3  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page  4  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page  5  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page  6  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page  7  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page  8  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page  9  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page 10  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page 11  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  page 12  canonical   grab==ship NO   off==off2 YES   cam(ship)==cam(off) YES
+  distinct camera hashes over 12 pages: 1   3308471423
+
+THE SHAPE OF EVERY OFF-FRAME, against the modal frame of the SAME art state
+--------------------------------------------------------------------------------
+DIAGNOSTICS, off-frame pages against canonical pages
+--------------------------------------------------------------------------------
+  bakes      off-frame:                          canonical: 2
+  texReady   off-frame:                          canonical: true
+  coinReady  off-frame:                          canonical: true
+  dpr        off-frame:                          canonical: 3
+  cw         off-frame:                          canonical: 1131
+  ch         off-frame:                          canonical: 1989
+  fonts      off-frame:                          canonical: "loaded"
+  fontsN     off-frame:                          canonical: 33
+  res        off-frame:                          canonical: 12
+  grab ms    off-frame mean n/a ()   canonical mean 2071.8
+

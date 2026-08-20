@@ -1,0 +1,36 @@
+RACE4 / VERIFY  BEFORE-cpu4
+================================================================================
+grab.mjs blob 4d704eb4d094b524c105aeef69dbf750279ae971
+pages 16   CPU throttling 4x   port 5737
+pattern: grabOurs -> shoot SHIP -> shoot OFF, on ONE page, N times
+
+   1  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+   2  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+   3  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+   4  GRAB 04461f84  SHIP 18da99df  OFF 8fcbd302   remaining 508  camY 123.799  paused false  row 23
+   5  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+   6  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+   7  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+   8  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+   9  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 506  camY 123.799  paused false  row 21
+  10  GRAB 04461f84  SHIP 18da99df  OFF 8fcbd302   remaining 507  camY 123.799  paused false  row 22
+  11  GRAB 04461f84  SHIP 18da99df  OFF 8fcbd302   remaining 507  camY 123.799  paused false  row 22
+  12  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+  13  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+  14  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+  15  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+  16  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   remaining 507  camY 123.799  paused false  row 22
+
+  GRAB  distinct 1
+        04461f849bf5df2f x16/16   grabOurs canonical
+  SHIP  distinct 2
+        df8ec8baf94ea2c3 x13/16   shoot SHIP, 1 dot eaten (session "canonical")
+        18da99df98320c9f x3/16   SHIP partner of 8fcbd302
+  OFF   distinct 2
+        71b1cf809a678a8c x13/16   shoot OFF, 1 dot eaten (session "canonical")
+        8fcbd302fe4f8496 x3/16   RECORDED off-frame (SEEDFIX/SHELLBISECT)
+
+  DISTINCT SHOOT-FRAME STATES: SHIP 2   OFF 2
+  OFF-MODAL PAGES 3 of 16   rate 0.1875
+  distinct grid.remaining across pages: 506 507 508
+  distinct camY across pages:          123.799

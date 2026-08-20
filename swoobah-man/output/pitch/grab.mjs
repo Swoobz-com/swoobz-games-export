@@ -343,6 +343,53 @@ export async function grabOurs(page, port, before = null) {
     if (beforeSrc) new Function('G', 'V', 'S', beforeSrc)(G, V, S);
     S.frame = 0;
     G.render(S);
+    /* ── THE FOURTH SOURCE OF NON-DETERMINISM, AND IT IS THIS LINE'S ABSENCE ──
+     *
+     * WITHOUT THIS LINE THIS EVALUATE RETURNS WITH THE GAME RUNNING. The pose
+     * above ends `S.phase = 'play'`, `S.paused = false`, the round `active` and
+     * the avatar standing on the route facing `up` — and the moment the evaluate
+     * returns, the page's own rAF loop, which was suspended only for the
+     * duration of this one call, RESUMES AND PLAYS THE GAME. Between grabOurs
+     * returning and the next shot there is a 12-megabyte base64 transfer plus
+     * whatever node does with it, so the loop runs an unpredictable number of
+     * frames with the avatar live.
+     *
+     * THAT MATTERS BECAUSE THIS PAGE IS RE-SHOT. output/stones/shot.mjs exists
+     * precisely so one page can be rendered under several art states with ONE
+     * camera, and it re-poses the PLAYER — but not the two things a running game
+     * changed underneath it: THE DOTS THE AVATAR ATE (`s.grid.remaining`) and
+     * THE FOLLOW CAMERA. Both are board state, both are in the frame, neither is
+     * restored, and both are functions of wall-clock latency alone.
+     *
+     * MEASURED (output/stones/RACE4/):
+     *   WALK.txt    the page walking, page by page: grid.remaining 507 -> 503,
+     *               camY 123.799 -> 109.630, `idleFrames` climbing — while the
+     *               grabOurs fingerprint stayed 04461f84 on every one of them.
+     *   LOAD.txt    two pages whose POSED STATE hashed identically (2195303615,
+     *               frameAtPose 63) returned DIFFERENT shoot frames. The state
+     *               grabOurs poses is not the variable; the frames played after
+     *               it returns are.
+     *   WALK.txt    forced: a fixed 1000 ms wait between grabOurs and the shot
+     *               returns one single off-frame pair 6 OF 6 — deterministic.
+     *   LADDER.txt  a page left PAUSED for 1000 ms is byte-identical to itself,
+     *               so `paused` is a real freeze and this line is a real fix.
+     *   VERIFY-*    the before/after, same file both sides.
+     *
+     * IT IS AFTER THE RENDER, DELIBERATELY. The shot above is already taken, so
+     * this cannot change what grabOurs itself measures — asserted, not assumed:
+     * the fingerprint is still 04461f84, the value RACEX counted 117 times in
+     * 120. What it changes is every LATER shot on this page, which now reads the
+     * board this function actually measured instead of a board that has been
+     * played for an unknown number of frames.
+     *
+     * ⚠ IT ALSO MOVES THE "CANONICAL" BOARD, and that is the finding, not a side
+     * effect. `71b1cf80…` / `df8ec8ba…` — the pair every run this session called
+     * canonical — is the board WITH A DOT ALREADY EATEN, and `8fcbd302…`, logged
+     * as an off-frame by SEEDFIX and SHELLBISECT, is the board this function
+     * rendered. The gate was selecting a modal PLAY STATE while believing it was
+     * selecting a modal raster. Any board-level number carried over from before
+     * this line is a number taken on a board with a dot missing. */
+    S.paused = true;
     const x = cv.getContext('2d', { willReadFrequently: true });
     const im = x.getImageData(0, 0, cv.width, cv.height);
     let s2 = ''; const CH = 32768;

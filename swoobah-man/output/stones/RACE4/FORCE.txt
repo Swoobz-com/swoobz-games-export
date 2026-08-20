@@ -1,0 +1,71 @@
+RACE4 / FORCE — defer the suspect path until the mode reproduces on demand
+================================================================================
+repo HEAD                  e4d0a7585f74668061efd7f5265d84a6aa8e8a32
+swoobah-man/js/game.js     71bd680d8ec8d5e91a4b62954e35eacfad6a8c8d
+output/pitch/grab.mjs      4d704eb4d094b524c105aeef69dbf750279ae971  <- UNCHANGED, the instrument under test
+pages per arm 4   deferral 3000 ms   port 5732
+the fingerprint is fp256(grabOurs(...)) — the SAME quantity RACEX counted
+at 117 x 04461f84 + 3 x f7a5697a over 120 pages.
+
+ARM CTL
+--------------------------------------------------------------------------------
+  run 1  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 96ms  fontsReady 1123ms  grab 1530ms
+  run 2  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 94ms  fontsReady 94ms  grab 1660ms
+  run 3  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 106ms  fontsReady 1179ms  grab 1599ms
+  run 4  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 101ms  fontsReady 101ms  grab 1797ms
+  distinct over 4: 1   04461f849bf5df2f x4
+
+ARM FONTBLOCK
+--------------------------------------------------------------------------------
+  run 1  8ec97cf3a64fb312  bakes 2  tex Y  coin Y  GeistMono Y  faces 0/0 loaded  fontReq 1  firstRaf 120ms  fontsReady 117ms  grab 1580ms
+  run 2  8ec97cf3a64fb312  bakes 2  tex Y  coin Y  GeistMono Y  faces 0/0 loaded  fontReq 1  firstRaf 99ms  fontsReady 92ms  grab 1467ms
+  run 3  8ec97cf3a64fb312  bakes 2  tex Y  coin Y  GeistMono Y  faces 0/0 loaded  fontReq 1  firstRaf 95ms  fontsReady 1129ms  grab 1464ms
+  run 4  8ec97cf3a64fb312  bakes 2  tex Y  coin Y  GeistMono Y  faces 0/0 loaded  fontReq 1  firstRaf 94ms  fontsReady 1254ms  grab 1714ms
+  distinct over 4: 1   8ec97cf3a64fb312 x4
+
+ARM FONTLATE
+--------------------------------------------------------------------------------
+  run 1  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 3  firstRaf 3121ms  fontsReady 6168ms  grab 6657ms
+  run 2  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 3  firstRaf 3108ms  fontsReady 6203ms  grab 6529ms
+  run 3  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 3  firstRaf 3123ms  fontsReady 6158ms  grab 6567ms
+  run 4  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 3  firstRaf 3092ms  fontsReady 6163ms  grab 6603ms
+  distinct over 4: 1   04461f849bf5df2f x4
+
+ARM RAF1
+--------------------------------------------------------------------------------
+  run 1  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 127ms  fontsReady 115ms  grab 4628ms
+  run 2  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 113ms  fontsReady 109ms  grab 4591ms
+  run 3  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 119ms  fontsReady 101ms  grab 4532ms
+  run 4  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 120ms  fontsReady 107ms  grab 4595ms
+  distinct over 4: 1   04461f849bf5df2f x4
+
+ARM CASTLATE
+--------------------------------------------------------------------------------
+  run 1  cbddcfdf26b687ee  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 97ms  fontsReady 1299ms  grab 1670ms
+  run 2  cbddcfdf26b687ee  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 106ms  fontsReady 101ms  grab 1394ms
+  run 3  cbddcfdf26b687ee  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 97ms  fontsReady 1204ms  grab 1602ms
+  run 4  cbddcfdf26b687ee  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 96ms  fontsReady 96ms  grab 1556ms
+  distinct over 4: 1   cbddcfdf26b687ee x4
+
+ARM LAVALATE
+--------------------------------------------------------------------------------
+  run 1  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 79ms  fontsReady 177ms  grab 4570ms
+  run 2  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 116ms  fontsReady 114ms  grab 4722ms
+  run 3  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 99ms  fontsReady 218ms  grab 4951ms
+  run 4  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 133ms  fontsReady 273ms  grab 4707ms
+  distinct over 4: 1   04461f849bf5df2f x4
+
+ARM COINLATE
+--------------------------------------------------------------------------------
+  run 1  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 114ms  fontsReady 113ms  grab 3461ms
+  run 2  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 120ms  fontsReady 119ms  grab 3424ms
+  run 3  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 103ms  fontsReady 1282ms  grab 3395ms
+  run 4  04461f849bf5df2f  bakes 2  tex Y  coin Y  GeistMono Y  faces 4/33 loaded  fontReq 0  firstRaf 129ms  fontsReady 129ms  grab 3474ms
+  distinct over 4: 1   04461f849bf5df2f x4
+
+EVERY ARM'S FRAME AGAINST THE CONTROL FRAME
+--------------------------------------------------------------------------------
+  control 04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  FONTBLOCK  8ec97cf3a64fb312  diff 1407 px (0.0625%)  maxdelta 33  bbox x 593..692 y 1111..1132  left-12% share 0.0%
+  CASTLATE   cbddcfdf26b687ee  diff 11614 px (0.5163%)  maxdelta 249  bbox x 511..620 y 902..1050  left-12% share 0.0%
+

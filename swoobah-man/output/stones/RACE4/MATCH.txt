@@ -1,0 +1,95 @@
+RACE4 / MATCH — does a FORCED frame reproduce a RECORDED off-frame?
+================================================================================
+repo HEAD              e4d0a7585f74668061efd7f5265d84a6aa8e8a32
+js/game.js sha256      4c954e5e459eb04586ab5802914275a31ff6fa7e201183be5dfd5ed6f3867bbe
+                       (4c954e5e… is the build every recorded row above was taken on)
+pages per arm 4   deferral 3000 ms   port 5733
+
+ARM CTL
+--------------------------------------------------------------------------------
+  run 1  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 84  fontsReady 1188
+  run 2  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 126  fontsReady 1587
+  run 3  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 100  fontsReady 96
+  run 4  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 104  fontsReady 104
+     GRAB 04461f849bf5df2f  x4/4   grabOurs CANONICAL (RACEX 117/120)
+     SHIP df8ec8baf94ea2c3  x4/4   shoot SHIP CANONICAL
+     OFF  71b1cf809a678a8c  x4/4   shoot OFF  CANONICAL
+
+ARM GSTATICBLOCK
+--------------------------------------------------------------------------------
+  run 1  GRAB 8ec97cf3  SHIP 9af5cd65  OFF df8651c4   crack 1.452/0.000  hook Y   cam 1992943096  Geist N faces 0  bakes 4  firstRaf 127  fontsReady 1477
+  run 2  GRAB 8ec97cf3  SHIP 9af5cd65  OFF df8651c4   crack 1.452/0.000  hook Y   cam 1992943096  Geist N faces 0  bakes 4  firstRaf 119  fontsReady 116
+  run 3  GRAB 8ec97cf3  SHIP 9af5cd65  OFF df8651c4   crack 1.452/0.000  hook Y   cam 1992943096  Geist N faces 0  bakes 4  firstRaf 106  fontsReady 1399
+  run 4  GRAB 8ec97cf3  SHIP 9af5cd65  OFF df8651c4   crack 1.452/0.000  hook Y   cam 1992943096  Geist N faces 0  bakes 4  firstRaf 122  fontsReady 118
+     GRAB 8ec97cf3a64fb312  x4/4   NEW — not in the ledger
+     SHIP 9af5cd658ff68980  x4/4   NEW — not in the ledger
+     OFF  df8651c47cdee65d  x4/4   NEW — not in the ledger
+
+ARM GSTATICLATE
+--------------------------------------------------------------------------------
+  run 1  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 112  fontsReady 3161
+  run 2  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 119  fontsReady 3166
+  run 3  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 111  fontsReady 3162
+  run 4  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 126  fontsReady 3218
+     GRAB 04461f849bf5df2f  x4/4   grabOurs CANONICAL (RACEX 117/120)
+     SHIP df8ec8baf94ea2c3  x4/4   shoot SHIP CANONICAL
+     OFF  71b1cf809a678a8c  x4/4   shoot OFF  CANONICAL
+
+ARM FONTBLOCK
+--------------------------------------------------------------------------------
+  run 1  GRAB 8ec97cf3  SHIP 9af5cd65  OFF df8651c4   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 0  bakes 4  firstRaf 135  fontsReady 1587
+  run 2  GRAB 8ec97cf3  SHIP 9af5cd65  OFF df8651c4   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 0  bakes 4  firstRaf 127  fontsReady 1488
+  run 3  GRAB 8ec97cf3  SHIP 9af5cd65  OFF df8651c4   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 0  bakes 4  firstRaf 162  fontsReady 1514
+  run 4  GRAB 8ec97cf3  SHIP 9af5cd65  OFF df8651c4   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 0  bakes 4  firstRaf 117  fontsReady 1428
+     GRAB 8ec97cf3a64fb312  x4/4   NEW — not in the ledger
+     SHIP 9af5cd658ff68980  x4/4   NEW — not in the ledger
+     OFF  df8651c47cdee65d  x4/4   NEW — not in the ledger
+
+ARM CASTLATE
+--------------------------------------------------------------------------------
+  run 1  GRAB cbddcfdf  SHIP bc5af298  OFF 527dbd27   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 98  fontsReady 1561
+  run 2  GRAB cbddcfdf  SHIP bc5af298  OFF 527dbd27   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 105  fontsReady 1569
+  run 3  GRAB cbddcfdf  SHIP bc5af298  OFF 527dbd27   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 119  fontsReady 1569
+  run 4  GRAB cbddcfdf  SHIP bc5af298  OFF 527dbd27   crack 1.452/0.000  hook Y   cam 1992943096  Geist Y faces 4  bakes 4  firstRaf 123  fontsReady 119
+     GRAB cbddcfdf26b687ee  x4/4   NEW — not in the ledger
+     SHIP bc5af29830aa8f44  x4/4   NEW — not in the ledger
+     OFF  527dbd2765a31290  x4/4   NEW — not in the ledger
+
+THE SHAPE OF EVERY NON-CANONICAL FRAME
+--------------------------------------------------------------------------------
+  GRAB 8ec97cf3a64fb312  arm GSTATICBLOCK
+     NEW — not in the ledger
+     diff 1407 px (0.0625%)  maxdelta 33  components 1 (largest 1407 px)
+     bbox x 593..692  y 1111..1132   left-12% share 0.0%
+     picture RACE4-MATCH-GSTATICBLOCK-GRAB-8ec97cf3.png
+
+  SHIP 9af5cd658ff68980  arm GSTATICBLOCK
+     NEW — not in the ledger
+     diff 3917 px (0.1741%)  maxdelta 211  components 5 (largest 2113 px)
+     bbox x 488..692  y 1081..1125   left-12% share 0.0%
+     picture RACE4-MATCH-GSTATICBLOCK-SHIP-9af5cd65.png
+
+  OFF df8651c47cdee65d  arm GSTATICBLOCK
+     NEW — not in the ledger
+     diff 3920 px (0.1743%)  maxdelta 211  components 5 (largest 2116 px)
+     bbox x 488..692  y 1081..1125   left-12% share 0.0%
+     picture RACE4-MATCH-GSTATICBLOCK-OFF-df8651c4.png
+
+  GRAB cbddcfdf26b687ee  arm CASTLATE
+     NEW — not in the ledger
+     diff 11614 px (0.5163%)  maxdelta 249  components 1 (largest 11614 px)
+     bbox x 511..620  y 902..1050   left-12% share 0.0%
+     picture RACE4-MATCH-CASTLATE-GRAB-cbddcfdf.png
+
+  SHIP bc5af29830aa8f44  arm CASTLATE
+     NEW — not in the ledger
+     diff 12459 px (0.5538%)  maxdelta 249  components 1 (largest 12459 px)
+     bbox x 511..619  y 907..1050   left-12% share 0.0%
+     picture RACE4-MATCH-CASTLATE-SHIP-bc5af298.png
+
+  OFF 527dbd2765a31290  arm CASTLATE
+     NEW — not in the ledger
+     diff 12459 px (0.5538%)  maxdelta 249  components 1 (largest 12459 px)
+     bbox x 511..619  y 907..1050   left-12% share 0.0%
+     picture RACE4-MATCH-CASTLATE-OFF-527dbd27.png
+

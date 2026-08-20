@@ -1,0 +1,202 @@
+RACE4 — THE FOURTH RENDER RACE, FORCED, NAMED AND FIXED
+================================================================================
+2026-08-21.  Instrument under test: output/pitch/grab.mjs.
+js/game.js sha256 4c954e5e459eb04586ab5802914275a31ff6fa7e201183be5dfd5ed6f3867bbe
+— byte-identical to the build every recorded row below was taken on. No file in
+js/ was touched. Nothing was committed.
+
+--------------------------------------------------------------------------------
+1. THE CAUSE
+--------------------------------------------------------------------------------
+grabOurs' page.evaluate ends its pose with
+
+    S.warden = null; S.idleFrames = 0; S.phase = 'play'; S.paused = false;
+
+and then RETURNS with the game running.  The page's own rAF loop was suspended
+only for the duration of that one evaluate; the moment it returns, the loop
+resumes with the round `active` and the avatar live on the route facing `up`.
+Between grabOurs returning and the next shot there is a 12-megabyte base64
+transfer plus whatever node does with it, so the loop runs an UNPREDICTABLE
+NUMBER OF FRAMES OF ACTUAL GAMEPLAY.
+
+That matters because the page is RE-SHOT.  output/stones/shot.mjs exists so one
+page can be rendered under several art states with one camera, and it re-poses
+the PLAYER — but not the two things a running game changed underneath it:
+
+    s.grid.remaining   the DOTS THE AVATAR ATE          507 -> 503 observed
+    the follow camera  camY                         123.799 -> 109.630 observed
+
+Both are board state, both are in the frame, neither is restored, and both are
+functions of wall-clock latency alone.
+
+THE FIX IS ONE LINE: `S.paused = true` immediately after `G.render(S)` inside
+grabOurs' evaluate, so the world is frozen at exactly the state that was
+measured.  It is AFTER the render, so it cannot change what grabOurs itself
+measures — and does not: 04461f84… on 44 of 44 post-fix pages, the value RACEX
+counted 117 times in 120.
+
+--------------------------------------------------------------------------------
+2. HOW IT WAS FOUND — forcing, not counting
+--------------------------------------------------------------------------------
+Counting was useless and stayed useless: 12 control pages at natural speed
+returned ZERO off-frames (MODES.txt).  Four things broke it open, none of them a
+count.
+
+(a) THE OFF-FRAMES ARE NEVER IN grabOurs' OWN SHOT.  Over every page this round
+    drew, the grabOurs fingerprint was 04461f84 — 100%, before and after the fix.
+    Every recorded off-frame is a shot taken AFTERWARDS on the same page.  That
+    alone moves the search out of the renderer and into the gap between shots.
+
+(b) THE POSED STATE IS NOT THE VARIABLE (LOAD.txt).  Two CPU4 pages whose posed
+    state hashed IDENTICALLY (stateHash 2195303615, frameAtPose 63) returned
+    DIFFERENT shoot frames — one canonical, one 8fcbd302.  So the difference is
+    not in what grabOurs poses.
+
+(c) CPU THROTTLING IS THE FORCING LEVER (LOAD.txt).  Emulation.setCPUThrottlingRate
+    4 raised the off-frame rate from ~1-in-6 to 4-in-6 and returned the RECORDED
+    fingerprint 8fcbd302 four times.  The state was then read directly and the
+    walking was visible: grid.remaining falling, camY falling, idleFrames rising.
+
+(d) A FIXED WAIT MAKES IT DETERMINISTIC (WALK.txt).  A fixed 1000 ms between
+    grabOurs and the first shot returned ONE off-frame pair 6 OF 6.
+
+--------------------------------------------------------------------------------
+3. ARE THE FIVE MODES ONE DEFECT OR SEVERAL?  —  THREE, AND ONLY ONE IS THIS ONE
+--------------------------------------------------------------------------------
+  71b1cf80… / df8ec8ba…   the pair every run this session called CANONICAL
+                          == the board with ONE DOT ALREADY EATEN
+  8fcbd302… / 18da99df…   RECORDED as an off-frame (SEEDFIX probe1,
+                          SHELLBISECT §4b(f)) == the board with NO dot eaten,
+                          i.e. THE BOARD grabOurs ACTUALLY RENDERED
+  879d6ae4… / 8d2e1b65…   RECORDED as off-frames (FIXPOP probe3, SOLVE 1-of-16,
+                          SHELLBISECT, NOOPGATE) — reproduced together as one
+                          page's SHIP/OFF pair in LOAD.txt CTL run 4
+  ede05f3b… , 79fd37e5…   recorded ONLY by SHELLBISECT ARM B, which is the arm
+                          with race #3's ready-condition DELIBERATELY REMOVED.
+                          NOT reproduced here and NOT claimed as this defect.
+
+So the ledger's "five modes" are not five defects.  Three of the recorded
+fingerprints (8d2e1b65, ede05f3b, 79fd37e5) come from ARM B — race #3, already
+fixed — and two of those three were never seen on the pinned instrument at all.
+The modes that DO occur on the pinned instrument (8fcbd302, 879d6ae4, and the
+so-called canonical 71b1cf80) are rungs of ONE variable: how many frames the page
+played between grabOurs and the shot.
+
+⚠ THE CONSEQUENCE, AND IT IS THE FINDING RATHER THAN A SIDE EFFECT.
+THE MODAL FRAME WAS NEVER THE CORRECT FRAME.  The fingerprint gate selected a
+modal PLAY STATE while believing it was selecting a modal raster, and the state
+it kept selecting was "one dot eaten".  8fcbd302 — logged as an off-frame and
+rejected — was the board grabOurs rendered.  EVERY BOARD-LEVEL NUMBER TAKEN
+THROUGH shot.mjs THIS SESSION WAS TAKEN ON A BOARD WITH A DOT MISSING, and where
+the page ran longer, with the camera panned as well.
+
+--------------------------------------------------------------------------------
+4. BEFORE / AFTER  —  same file both sides, nothing else changed
+--------------------------------------------------------------------------------
+THE COUNTING ARM (VERIFY-*.txt), pattern grabOurs -> shoot SHIP -> shoot OFF:
+
+  arm                pages  off-modal  rate    distinct SHIP/OFF  grid.remaining
+  BEFORE  CPU4x        16       3      0.1875        2 / 2        506, 507, 508
+  AFTER   CPU4x        16       0      0.0000        1 / 1        508
+  AFTER   CPU1x        16       0      0.0000        1 / 1        508
+
+  HONEST POWER: 3 of 16 against 0 of 16 is Fisher one-sided p = 0.113 — NOT
+  significant at 0.05.  This is the same shape race #3's counting arm had
+  (p = 0.059) and the same discipline applies: THE COUNTING ARM IS NOT THE CASE.
+
+THE FORCED ARM (WALK.txt) — this is the case:
+
+  a fixed 1000 ms wait between grabOurs and the first shot, CPU4x, 6 pages
+    BEFORE   6 of 6 returned deccb79e… / 065ffc43…, which is NOT the 0 ms modal
+             (Delta frames 48-64, Delta grid.remaining 4, Delta camY -14.170)
+    AFTER    6 of 6 returned bf1619d9… / f857ee9f…, IDENTICAL to the 0 ms arm
+             (Delta frames 0, Delta grid.remaining 0, Delta cam 0.000, 0.000)
+  Fisher one-sided on 6/6 against 0/6: p = 1/924 = 0.00108.
+
+  THE FREEZE CONTROL (LADDER.txt): a page left paused for 1000 ms is byte-
+  identical to itself, and grid.remaining / camY / frame do not move.  `paused`
+  is a real freeze, which is what makes the one-line fix a fix.
+
+  grabOurs' OWN fingerprint: 04461f84… on 44 of 44 post-fix pages — unchanged.
+
+REJECTION RATE OF THE §4.0d FINGERPRINT GATE
+    before   0.1875 (3 of 16, CPU4x) · repo-recorded natural rates 1/4, 1/17,
+             1/8 and the escalation's 3/26 = 0.115
+    after    0.0000 (0 of 32 across both AFTER arms), and the gate is now
+             redundant on this axis rather than merely quiet.
+
+--------------------------------------------------------------------------------
+5. TWO FURTHER HOLES, FOUND BY FORCING, NAMED AND **NOT** FIXED
+--------------------------------------------------------------------------------
+Both are latent today and neither is the fourth race.  Both are real and both are
+outside the pinned instrument.  Reported, not patched.
+
+(A) THE MEASURED PAGE FETCHES A FONT OVER THE PUBLIC INTERNET.
+    index.html:11-13 links https://fonts.googleapis.com/css2?family=Geist… and
+    js/game.js draws CANVAS text in '"Geist Mono"' at :6279, :7658, :7662, :7724.
+    FORCED (FORCE.txt / MATCH.txt): abort those requests and the measured frame
+    changes 4 of 4 — GRAB 8ec97cf3…, 1407 px in ONE component, a 100x22 box at
+    x 593..692 y 1111..1132.
+    WHY IT DOES NOT FIRE TODAY: the googleapis stylesheet is RENDER-BLOCKING and
+    grabOurs navigates with `waitUntil: 'load'`, so the ready condition
+    transitively waits for the CSS and the load event waits for the woff2 —
+    delaying gstatic by 3000 ms still returned the canonical frame 4 of 4.
+    WHAT WOULD FIRE IT: the font FAILING rather than being slow — offline, DNS,
+    a CDN error, a proxy.  Then every measured board silently changes and nothing
+    reports it.  A verifier on a machine without that network gets a different
+    board and no warning.
+
+(B) THE CAST ATLAS' DECODE IS NOT IN THE READY CONDITION.
+    The condition waits for `window.SwoobahCast` — the MODULE — while
+    castPose() gates on `castImg.complete && naturalWidth` and silently falls
+    back to the procedural cast.  FORCED: defer that one Image's src assignment
+    and the frame changes 4 of 4 — GRAB cbddcfdf…, 11614 px in ONE component,
+    the avatar at x 511..620 y 902..1050, maxdelta 249.
+    It does not fire today only because the data URI decodes fast.
+
+--------------------------------------------------------------------------------
+6. WHAT WAS ELIMINATED, AND WHAT IS UNVERIFIED
+--------------------------------------------------------------------------------
+ELIMINATED BY FORCING (each absorbed by the existing ready condition, 4 of 4):
+    the page's first rAF deferred 3000 ms          — race #3, still fixed
+    the coin sheet's decode deferred 3000 ms       — COIN.ready() covers it
+    the two lava tiles' decodes deferred 3000 ms   — bakes() >= 1 covers it
+    the Google-Fonts stylesheet delayed 3000 ms    — render-blocking, covered
+NOT THE VARIABLE, MEASURED RATHER THAN ASSUMED:
+    the posed state (identical stateHash, different frame — LOAD.txt)
+    devicePixelRatio, canvas size, the projection ladder (one `cam` hash across
+    every page of every arm), camX (constant 89.445 throughout)
+
+UNVERIFIED, STATED PLAINLY:
+  · ede05f3b… and 79fd37e5… were not reproduced. They are recorded only on
+    SHELLBISECT's ARM B (ready condition removed) and are ATTRIBUTED to race #3
+    on that provenance alone — not on a reproduction.
+  · The signature quoted in grab.mjs — "a ring at every one of the 509 dots plus
+    a left-edge wedge, with the baked stone bit-identical" — is race #3's, and it
+    is NOT this defect's signature.  This defect removes whole dots and pans the
+    whole board; it does not put a ring on anything.  No pixel-level diff of
+    8fcbd302 against 71b1cf80 was computed this round; the difference is stated
+    at STATE level (grid.remaining 508 vs 507), which is exact.
+  · Whether this defect ever moved a published STATISTIC past its tolerance was
+    not computed.  The magnitude is available and is not small: the natural cases
+    are 1-2 dots with up to 6.6 device px of camera pan, and the forced case is
+    4 dots with 14.170 px — a whole-board vertical pan, which moves every pixel
+    of every per-region statistic.  §4.0c's re-baseline should assume it did.
+  · No existing consumer of grab.mjs was re-run under the fix.  Every harness
+    that re-shoots a page (shot.mjs's callers: basegrad, fixpop, seedfix, solve,
+    popfork, B7PZERO/*) will now return DIFFERENT numbers, because the board they
+    measure has changed from "one dot eaten" to the board grabOurs rendered.
+    That is the fix working, and it is the re-baseline §4.0c already schedules.
+
+--------------------------------------------------------------------------------
+7. FILES
+--------------------------------------------------------------------------------
+  modes.mjs  / MODES.txt    natural-rate collector + diff shape (12 pages, 0 off)
+  force.mjs  / FORCE.txt    seven forced paths against an untouched control
+  match.mjs  / MATCH.txt    do forced frames land on a RECORDED mode?
+  load.mjs   / LOAD.txt     the posed state read through grabOurs' `before` seam,
+                            plus CPU throttling as the lever  <- the breakthrough
+  walk.mjs   / WALK.txt     the page playing between the shots  <- the mechanism
+  ladder.mjs / LADDER.txt   the freeze control
+  verify.mjs / VERIFY-*.txt the before/after, same file both sides
+  ONE line changed in output/pitch/grab.mjs.  Nothing in js/.  Nothing committed.

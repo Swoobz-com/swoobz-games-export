@@ -1,0 +1,114 @@
+RACE4 / WALK — the page keeps PLAYING between grabOurs and the next shot
+================================================================================
+pages per arm 6   CPU throttling 4x on every arm   port 5735
+
+ARM D0   (wait 0 ms before the first shot)
+--------------------------------------------------------------------------------
+  run  1  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 16 paused false col,row 10,21 x,y 84.00,175.00 dir up acc 0.4249999999999994 rem 506 cam 89.445,123.799 idle 0   D frames 8  D rem 1  D cam 0.000,0.000
+  run  2  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 16 paused false col,row 10,21 x,y 84.00,175.00 dir up acc 0.4249999999999994 rem 506 cam 89.445,123.799 idle 0   D frames 8  D rem 1  D cam 0.000,0.000
+  run  3  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 24 paused false col,row 10,21 x,y 84.00,168.00 dir up acc 0.6374999999999991 rem 506 cam 89.445,121.517 idle 2
+         before shot   : frame 32 paused false col,row 10,20 x,y 84.00,162.00 dir up acc 0.8499999999999988 rem 505 cam 89.445,117.201 idle 0   D frames 8  D rem 1  D cam 0.000,-4.316
+  run  4  GRAB 04461f84  SHIP d1c6b035  OFF cdef8841
+         after grabOurs: frame 22 paused false col,row 10,21 x,y 84.00,170.00 dir up acc 0.7499999999999991 rem 506 cam 89.445,122.452 idle 0
+         before shot   : frame 30 paused false col,row 10,20 x,y 84.00,163.00 dir up acc 0.07499999999999885 rem 505 cam 89.445,118.275 idle 0   D frames 8  D rem 1  D cam 0.000,-4.177
+  run  5  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 15 paused false col,row 10,21 x,y 84.00,175.00 dir up acc 0.5374999999999994 rem 506 cam 89.445,123.799 idle 0
+         before shot   : frame 38 paused false col,row 10,19 x,y 84.00,157.00 dir up acc 0.3999999999999986 rem 504 cam 89.445,113.637 idle 0   D frames 23  D rem 2  D cam 0.000,-10.162
+  run  6  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 40 paused false col,row 10,19 x,y 84.00,155.00 dir up acc 0.1749999999999985 rem 504 cam 89.445,112.364 idle 0
+         before shot   : frame 85 paused false col,row 10,18 x,y 84.00,144.00 dir up acc 0.937499999999998 rem 503 cam 89.445,109.630 idle 33   D frames 45  D rem 1  D cam 0.000,-2.734
+     GRAB 04461f849bf5df2f x6/6   grabOurs CANONICAL
+     SHIP df8ec8baf94ea2c3 x2/6   shoot SHIP CANONICAL
+     SHIP deccb79ed871115d x3/6   NEW
+     SHIP d1c6b035170a0d74 x1/6   NEW
+     OFF  71b1cf809a678a8c x2/6   shoot OFF CANONICAL
+     OFF  065ffc430edd58e3 x3/6   NEW
+     OFF  cdef884158a1e29d x1/6   NEW
+  OFF-FRAME PAGES 4 of 6   rate 0.667
+
+ARM D250   (wait 250 ms before the first shot)
+--------------------------------------------------------------------------------
+  run  1  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 48 paused false col,row 10,18 x,y 84.00,149.00 dir up acc 0.4999999999999982 rem 503 cam 89.445,109.630 idle 0   D frames 40  D rem 4  D cam 0.000,-14.170
+  run  2  GRAB 04461f84  SHIP d1c6b035  OFF cdef8841
+         after grabOurs: frame 16 paused false col,row 10,21 x,y 84.00,175.00 dir up acc 0.4249999999999994 rem 506 cam 89.445,123.799 idle 0
+         before shot   : frame 32 paused false col,row 10,20 x,y 84.00,162.00 dir up acc 0.8499999999999988 rem 505 cam 89.445,117.201 idle 0   D frames 16  D rem 1  D cam 0.000,-6.598
+  run  3  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 26 paused false col,row 10,20 x,y 84.00,167.00 dir up acc 0.524999999999999 rem 505 cam 89.445,120.523 idle 0
+         before shot   : frame 95 paused false col,row 10,18 x,y 84.00,144.00 dir up acc 0.937499999999998 rem 503 cam 89.445,109.630 idle 43   D frames 69  D rem 2  D cam 0.000,-10.893
+  run  4  GRAB 04461f84  SHIP d1c6b035  OFF cdef8841
+         after grabOurs: frame 10 paused false col,row 10,22 x,y 84.00,180.00 dir up acc 0.8749999999999996 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 34 paused false col,row 10,20 x,y 84.00,160.00 dir up acc 0.7374999999999987 rem 505 cam 89.445,115.995 idle 2   D frames 24  D rem 2  D cam 0.000,-7.804
+  run  5  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 16 paused false col,row 10,21 x,y 84.00,175.00 dir up acc 0.4249999999999994 rem 506 cam 89.445,123.799 idle 0   D frames 8  D rem 1  D cam 0.000,0.000
+  run  6  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 16 paused false col,row 10,21 x,y 84.00,175.00 dir up acc 0.4249999999999994 rem 506 cam 89.445,123.799 idle 0   D frames 8  D rem 1  D cam 0.000,0.000
+     GRAB 04461f849bf5df2f x6/6   grabOurs CANONICAL
+     SHIP deccb79ed871115d x2/6   NEW
+     SHIP d1c6b035170a0d74 x2/6   NEW
+     SHIP df8ec8baf94ea2c3 x2/6   shoot SHIP CANONICAL
+     OFF  065ffc430edd58e3 x2/6   NEW
+     OFF  cdef884158a1e29d x2/6   NEW
+     OFF  71b1cf809a678a8c x2/6   shoot OFF CANONICAL
+  OFF-FRAME PAGES 4 of 6   rate 0.667
+
+ARM D1000   (wait 1000 ms before the first shot)
+--------------------------------------------------------------------------------
+  run  1  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 56 paused false col,row 10,18 x,y 84.00,144.00 dir up acc 0.937499999999998 rem 503 cam 89.445,109.630 idle 4   D frames 48  D rem 4  D cam 0.000,-14.170
+  run  2  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 72 paused false col,row 10,18 x,y 84.00,144.00 dir up acc 0.937499999999998 rem 503 cam 89.445,109.630 idle 20   D frames 64  D rem 4  D cam 0.000,-14.170
+  run  3  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 64 paused false col,row 10,18 x,y 84.00,144.00 dir up acc 0.937499999999998 rem 503 cam 89.445,109.630 idle 12   D frames 56  D rem 4  D cam 0.000,-14.170
+  run  4  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 64 paused false col,row 10,18 x,y 84.00,144.00 dir up acc 0.937499999999998 rem 503 cam 89.445,109.630 idle 12   D frames 56  D rem 4  D cam 0.000,-14.170
+  run  5  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 72 paused false col,row 10,18 x,y 84.00,144.00 dir up acc 0.937499999999998 rem 503 cam 89.445,109.630 idle 20   D frames 64  D rem 4  D cam 0.000,-14.170
+  run  6  GRAB 04461f84  SHIP deccb79e  OFF 065ffc43
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 56 paused false col,row 10,18 x,y 84.00,144.00 dir up acc 0.937499999999998 rem 503 cam 89.445,109.630 idle 4   D frames 48  D rem 4  D cam 0.000,-14.170
+     GRAB 04461f849bf5df2f x6/6   grabOurs CANONICAL
+     SHIP deccb79ed871115d x6/6   NEW
+     OFF  065ffc430edd58e3 x6/6   NEW
+  OFF-FRAME PAGES 6 of 6   rate 1.000
+
+ARM PAUSED   (S.paused = true immediately after grabOurs returns)
+--------------------------------------------------------------------------------
+  run  1  GRAB 04461f84  SHIP 18da99df  OFF 8fcbd302
+         after grabOurs: frame 6 paused false col,row 10,22 x,y 84.00,183.00 dir up acc 0.32499999999999973 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 14 paused true col,row 10,22 x,y 84.00,176.00 dir up acc 0.5374999999999994 rem 507 cam 89.445,123.799 idle 2   D frames 8  D rem 0  D cam 0.000,0.000
+  run  2  GRAB 04461f84  SHIP 18da99df  OFF 8fcbd302
+         after grabOurs: frame 6 paused false col,row 10,22 x,y 84.00,183.00 dir up acc 0.32499999999999973 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 14 paused true col,row 10,22 x,y 84.00,176.00 dir up acc 0.5374999999999994 rem 507 cam 89.445,123.799 idle 2   D frames 8  D rem 0  D cam 0.000,0.000
+  run  3  GRAB 04461f84  SHIP 18da99df  OFF 8fcbd302
+         after grabOurs: frame 6 paused false col,row 10,22 x,y 84.00,183.00 dir up acc 0.32499999999999973 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 14 paused true col,row 10,22 x,y 84.00,176.00 dir up acc 0.5374999999999994 rem 507 cam 89.445,123.799 idle 2   D frames 8  D rem 0  D cam 0.000,0.000
+  run  4  GRAB 04461f84  SHIP 18da99df  OFF 8fcbd302
+         after grabOurs: frame 5 paused false col,row 10,22 x,y 84.00,183.00 dir up acc 0.4374999999999998 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 13 paused true col,row 10,22 x,y 84.00,177.00 dir up acc 0.5374999999999994 rem 507 cam 89.445,123.799 idle 1   D frames 8  D rem 0  D cam 0.000,0.000
+  run  5  GRAB 04461f84  SHIP df8ec8ba  OFF 71b1cf80
+         after grabOurs: frame 8 paused false col,row 10,22 x,y 84.00,181.00 dir up acc 0.09999999999999964 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 16 paused true col,row 10,21 x,y 84.00,175.00 dir up acc 0.4249999999999994 rem 506 cam 89.445,123.799 idle 0   D frames 8  D rem 1  D cam 0.000,0.000
+  run  6  GRAB 04461f84  SHIP 18da99df  OFF 8fcbd302
+         after grabOurs: frame 6 paused false col,row 10,22 x,y 84.00,183.00 dir up acc 0.32499999999999973 rem 507 cam 89.445,123.799 idle 0
+         before shot   : frame 14 paused true col,row 10,22 x,y 84.00,176.00 dir up acc 0.5374999999999994 rem 507 cam 89.445,123.799 idle 2   D frames 8  D rem 0  D cam 0.000,0.000
+     GRAB 04461f849bf5df2f x6/6   grabOurs CANONICAL
+     SHIP 18da99df98320c9f x5/6   RACE4 load.mjs: SHIP partner of 8fcbd302
+     SHIP df8ec8baf94ea2c3 x1/6   shoot SHIP CANONICAL
+     OFF  8fcbd302fe4f8496 x5/6   *** RECORDED OFF-FRAME (SEEDFIX probe1 / SHELLBISECT 4b-f) ***
+     OFF  71b1cf809a678a8c x1/6   shoot OFF CANONICAL
+  OFF-FRAME PAGES 5 of 6   rate 0.833
+
