@@ -661,3 +661,92 @@ A5-2  B7's ORIGINAL VALUE WAS DERIVED ON AN UNPINNED RULER, AND THAT IS RECORDED
   arithmetic is recorded as the starting point, NOT as an adopted bar — the
   re-derivation, if it happens, does it properly and on a fresh population
   definition.
+
+================================================================================
+AMENDMENT 6 — B7's PARTITION IS RULED, ITS TOLERANCE AND ITS MUST-FAIL CONTROL
+ARE BOTH RETIRED AS DEFECTIVE, AND THE BASE-SHADOW TERM EXITS PAST AN EYE
+VERDICT. Written 2026-08-20 by the ORCHESTRATOR before any constant moves.
+Two of the three defects corrected here are my own construction.
+================================================================================
+
+A6-1  THE PARTITION IS P_ZERO (Tim, 2026-08-20)
+  B7 is measured over the pre-glow partition seeded from a board with the BASE
+  SHADOW ITSELF OFF (COB_AO_A = 0), never from the shipped board.
+
+  THE REASON IS NON-CIRCULARITY, AND IT IS MEASURED, not argued: the base-shadow
+  term SUPPRESSES THE SEEDS OF THE INSTRUMENT USED TO JUDGE IT — P_ZERO carries
+  5331 seeds against P_SHIP's 4820 — so a term scored over P_SHIP is choosing
+  its own scoring population. The two partitions disagree on ONE FRAME by up to
+  0.189, which is 65x B7's tolerance, and G3 does not catch it: p50 diameter
+  moves 4.4%, inside its 10% wire, while SHELL moves 6.7x the bar.
+  Tim: P_SHIP's solve is "an echo of the term suppressing its own judge."
+
+  THE RULE THIS ESTABLISHES, GENERAL AND NOT SPECIFIC TO B7:
+      A TERM MAY NOT SELECT THE POPULATION IT IS GRADED ON.
+
+  WHAT P_ZERO IMPLIES:
+      COB_AO_A = 0 over P_ZERO reads SHELL 0.9400 against the reference 0.9447
+      -> we are ALREADY darker-based than the reference with NO base-shadow term
+      -> the solved A* is -0.0136, UNREACHABLE for a non-negative amplitude.
+  HYPOTHESIS FOR THE ROUND TO CHECK, EXPLICITLY NOT A FINDING: COB_BEV came down
+  0.30 -> 0.18 as G1's named remedy, and the bevel was the term whose seam
+  OWNERSHIP FLIP was brightening the base. Lowering it may already have
+  delivered the base shadow, leaving COB_AO_A over-darkening ever since.
+
+A6-2  THE TERM ENTERED ON AN EYE VERDICT, SO IT EXITS PAST ONE (Tim)
+  The base shadow was built because Tim looked at a close-up and said the stones
+  had no 3D. A statistic may not silently undo an eye verdict.
+
+  THE GATE: render the CAUSEWAY CLOSE-UP PAIR, COB_AO_A current vs 0, at the
+  SAME CROP as the original Job-1 judgement.
+    - IF THE STONES STILL SIT — the later terms carrying the base, as the numbers
+      say — the term goes to 0 and is recorded as **SUBSUMED**: dark bases are
+      now carried by the crack / seam / grout terms, with the P_ZERO
+      decomposition as the evidence. It is not "removed", it is superseded, and
+      the record must say which terms took it over.
+    - IF THE FRAMES SHOW OUTLINE REGRESSION DESPITE THE NUMBER, **EYES OVERRULE**
+      and it comes back to Tim. The statistic does not win that argument.
+  Also render the three positions at 377, because removing four rounds of work
+  is a visible change and the player's size is where it has to still hold.
+
+A6-3  THE TOLERANCE FORMULA IS RETIRED. IT IS DEGENERATE. (mine)
+  B7's tolerance was `0.20 x |baseline - target|`. It SHRINKS TO NOTHING as the
+  baseline approaches the target: 0.0029 at S0 = 0.9596, and 0.001 at
+  COB_AO_A = 0 over P_ZERO — so a board 0.005 from the reference would FAIL a
+  bar whose entire purpose is "close to the reference". A bar that gets stricter
+  the better the untreated board already is is not a bar; it is an accident of
+  where the baseline happens to sit. It also made its own control unpassable
+  (A6-4).
+
+  REPLACEMENT, AND IT MAY NOT DEPEND ON OUR BOARD AT ALL:
+      TOL = k x SE(p50), where SE(p50) is the standard error of the REFERENCE's
+      OWN SHELL p50, by bootstrap over its band stones (n 312), >= 2000
+      resamples, computed on the pinned + repaired instrument.
+      B7 becomes:  | SHELL_ours - SHELL_ref |  <=  TOL
+      with SHELL_ref RE-MEASURED in the same run, never transcribed.
+      **k = 3, DECLARED NOW, BEFORE THE BOOTSTRAP RUNS**, and it may not be
+      changed afterwards for any reason including a near miss.
+  WHY THIS FORM: the tolerance becomes a property of HOW WELL THE REFERENCE'S
+  OWN p50 IS DETERMINED — i.e. how large a difference is even distinguishable —
+  so it cannot collapse as we approach, nor inflate as we drift.
+
+A6-4  C-G1 CLAUSE (i) IS RETIRED AS TAUTOLOGICAL (mine)
+  It required the treatment-off board to fall OUTSIDE the band. But the band was
+  `target +- 0.20 x |S0 - target|`, so S0 lies outside it for ANY S0 != target.
+  A must-fail control that CANNOT PASS proves nothing; it looked informative
+  only while the baseline sat far from the target.
+  IT IS NOT REPLACED BY A WEAKER FORM. The control that works is already in
+  force and already demonstrated: C-G1 (ii-b)'s FULL-BUFFER SHA-256 IDENTITY —
+  the zero-amplitude render must be byte-identical to the same source with the
+  term textually absent. That has no tolerance to degenerate.
+  AND NOTE WHAT A6-1 DOES TO THE OLD CLAUSE'S INTENT: if the treatment-off board
+  now lands INSIDE the band, that is NOT a control failure. IT IS THE FINDING,
+  and it says the term is not needed.
+
+A6-5  WHAT THIS ROUND MAY AND MAY NOT DO
+  MAY: set COB_AO_A to what A6-1's partition and A6-3's bar imply, measure it on
+  the pinned + repaired instrument, and look at it per A6-2.
+  MUST: report the eye pair and the 377 set before/after; report which terms the
+  base shadow is SUBSUMED BY if it goes to 0; re-run the full gate suite.
+  MAY NOT: move COB_BEV, COB_S, CRACK_*, GRADE_*, PLATE_INK, any camera
+  constant, any gate file or threshold, or any money file.
