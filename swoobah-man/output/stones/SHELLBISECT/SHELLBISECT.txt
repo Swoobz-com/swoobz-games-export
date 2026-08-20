@@ -1,0 +1,385 @@
+SHELLBISECT — ATTRIBUTING THE BASE-SHADOW REGRESSION
+================================================================================
+swoobah-man · branch swoobah/mobile-p0-and-mote-discipline · HEAD 7371e97
+A MEASUREMENT ROUND. No shipped file was changed, nothing was fixed, no remedy
+is proposed. Every number below was measured in this round. Nothing is quoted
+from a report file as current (law 9), including the numbers in the brief that
+sent me: 0.9343, 0.9545 and 0.9734 are all RE-DERIVED here.
+
+
+--------------------------------------------------------------------------------
+0. METHOD AND THRESHOLDS — WRITTEN BEFORE ANY NUMBER
+--------------------------------------------------------------------------------
+
+THE STATISTIC. SHELL = `baseMed` out of output/stones/seg.mjs `amplitude()`, as
+reported by output/stones/basegrad.mjs in mode `e1`, off the BASE SHOT — the
+shot taken with no AO override, so COB_AO_A is whatever the served js/game.js
+holds. That is the instrument that produced the 0.9734 now under investigation:
+it is the V-S1 guard row, written by `e1` into BASEGRAD-E1.txt. `crackbar.mjs`
+is a different statistic (crack warmth) and produced none of these numbers.
+ESTABLISHED, not assumed: the 0.9734 in HEAD's committed BASEGRAD-E1.txt carries
+the frame fingerprint sha256 df8ec8ba…, and mirror m6 below reproduces that
+exact sha256 and that exact number.
+
+THE TWO AXES, BOTH REPORTED AT EVERY STEP.
+  L        = (0.485, -0.874)   derived, over the reference regions.  OPERATIVE —
+                               this is the axis B7's 0.945 was calibrated on.
+  L_PREREG = (0.257, -0.967)   the struck numeral AMENDMENT 1 quotes.
+
+THE BAR. B7: target 0.945, tolerance 0.0146, band [0.9304, 0.9596].
+
+ONE INSTRUMENT, MANY SUBJECTS. A bisect through a changing instrument measures
+the instrument. So the five files that ARE the instrument — output/stones/
+basegrad.mjs, output/stones/seg.mjs, output/pitch/grab.mjs, output/tilemock2/
+metric.mjs, output/tilemock2/lib2.mjs — are held at HEAD in every mirror of ARM
+A, and only swoobah-man/js/game.js varies. The instrument is then varied
+SEPARATELY, on ONE fixed art, in arms B / U / Z.
+
+ISOLATED COPIES. Nothing was checked out in the live repo. Each mirror is a
+scratch copy outside the repo; each mirror's js/game.js was verified with
+`git hash-object` against that commit's blob BEFORE any run. The whole chain
+changes exactly one shipped file — `git diff --stat 9e01f5c 7371e97` over
+swoobah-man/ excluding output/, docs/ and HANDOFF.md returns "1 file changed:
+js/game.js" — so a mirror that is HEAD's shipped surface with one js/game.js
+swapped in is the commit's shipped surface.
+
+EVERY ROW CARRIES A RAW-RGBA SHA-256 and a fresh page. One exception, declared:
+ARM Z rows carry only the sampled `fp` that instrument computed, because
+fp256() did not exist at 9e01f5c. Those rows say sha256 = null.
+
+THRESHOLD FOR CALLING A STEP A CAUSE, fixed before the table: a step is only a
+cause if it is larger than the endpoint spread. The endpoint spread is measured
+first, at 5+ fresh pages per endpoint.
+
+CACHE GUARD. Two caches (recRaster, texBake) and a lattice cache (recCob) mean
+"the number did not move" can be "the change never ran". Wherever two adjacent
+steps return the same statistic, the mirrors are shown to differ (js/game.js
+sha256 + blob hash) AND a second, independent signal is quoted.
+
+THE ART STATES. Six distinct js/game.js blobs. Doctrine/prereg-only commits
+(8caa3a7, 809a3ad, 85ca21a, e3a2a85, b842819, c4b7c7b) touch nothing under
+swoobah-man/js/ and were skipped knowingly. 059995b is NOT a seventh state: its
+js/game.js blob is 350fad00…, byte-identical to 590f49c's. Established by blob
+hash, not taken from its commit message.
+
+  #  commit    js/game.js blob   the constants the served file holds
+  1  9e01f5c   b6f1ff80…   AO_A 1.4994 BEV 0.18 GROUT_D 0.60 CONTACT 0.22 S 0.286
+                           GRADE_WF —      CRACK_A —       CRACK_LIT —     PLATE —
+  2  c0429a6   2a85e747…   … same …  GRADE_WF —    CRACK_A —      PLATE #0b0709
+  3  5924c9a   5f4a375e…   … same …  GRADE_WF 1.25 CRACK_A —      PLATE #0b0709
+  4  b9edf09   4c322c84…   … same …  GRADE_WF 1.15 CRACK_A —      PLATE #2d1c28
+  5  590f49c   350fad00…   … same …  GRADE_WF 1.15 CRACK_A 1.4523 CRACK_LIT 0.667
+                                                                  PLATE #2d1c28
+     059995b   350fad00…   IDENTICAL BLOB — not a separate state
+  6  7371e97   71bd680d…   … same …  GRADE_WF 1.15 CRACK_A 1.4523 CRACK_LIT 0.667
+                                                                  PLATE #2d1c28
+  COB_AO_A, COB_BEV, COB_GROUT_D, COB_CONTACT and COB_S are UNMOVED across the
+  entire chain. Whatever moved SHELL, it was not one of those.
+
+
+--------------------------------------------------------------------------------
+1. THE ENDPOINT SPREAD — MEASURED FIRST, SO A STEP CAN BE JUDGED
+--------------------------------------------------------------------------------
+
+ARM A, instrument pinned at HEAD, fresh page every row:
+
+  9e01f5c    5 runs   SHELL 0.9545291550297041 on all 5   spread 0.0000000000
+  7371e97   15 runs   SHELL 0.9734273747571356 on all 15  spread 0.0000000000
+
+Across ARM A's 50 runs over all six art states there is not one off-statistic
+row: every mirror returns its SHELL, SHELLpre, G1, G2, G3, band-n identical to
+SIXTEEN significant figures. The pinned instrument's spread on this statistic is
+zero at the resolution of a double.
+
+THE SPREAD IS ZERO AND THE FRAME IS NOT. m1, m2 and m3 each returned TWO
+distinct raw-RGBA SHA-256s over their runs; m4, m5, m6 returned one. So there is
+residual frame non-determinism at the early art states, and it does not reach
+this statistic. That is worth knowing and it is not a defect in this round.
+
+CONSEQUENCE: any step below is a cause. The smallest one, 0.0054, is infinitely
+larger than a spread of zero.
+
+
+--------------------------------------------------------------------------------
+2. THE ART BISECT — ONE INSTRUMENT, SIX SUBJECTS (ARM A, 50 runs)
+--------------------------------------------------------------------------------
+
+  #  commit    SHELL (L derived)      step      B7      SHELL (L_PREREG)   B7
+  1  9e01f5c   0.9545291550297041     base      IN      0.9695982332113329 OUT
+  2  c0429a6   0.9545291550297041   +0.000000   IN      0.9695982332113329 OUT
+  3  5924c9a   0.9604765643838183   +0.005947   OUT     0.9692786336441038 OUT
+                                                (+0.0009 over the ceiling)
+  4  b9edf09   0.9550351691228113   -0.005441   IN      0.9700418731392848 OUT
+  5  590f49c   0.9734273747571356   +0.018392   OUT     0.9474946390685379 IN
+                                                (+0.0138 over the ceiling)
+     059995b   — identical blob, no measurement exists or is needed —
+  6  7371e97   0.9734273747571356   +0.000000   OUT     0.9474946390685379 IN
+
+  #  commit    G1 fixed              G2 contact            G3 p50      band n / amp
+  1  9e01f5c   1.0920044757209122    1.8728052483495703    0.301407    1141 / 1022
+  2  c0429a6   1.0920044757209122    1.8728052483495703    0.301407    1141 / 1022
+  3  5924c9a   1.0932776393179590    1.8776576785348784    0.302089    1143 / 1025
+  4  b9edf09   1.0963243732536110    1.8750503652675627    0.301754    1135 / 1019
+  5  590f49c   1.1105367031927984    1.5074419882776650    0.276614     488 /  372
+  6  7371e97   1.1105367031927984    1.5074419882776650    0.276614     488 /  372
+
+  reference SHELL 0.9447055389946435 on all 50 rows — the reference never moved,
+  so no step below is the reference drifting.
+
+THE TWO ZERO-STEPS ARE CHANGES THAT RAN, not changes that were skipped:
+  1 -> 2  js/game.js sha256 c2dcf5dc… -> 72949963… (438,799 -> 440,775 bytes),
+          frame sha256 moves, and the pure-#000000 count on the measured frame
+          goes 1592 -> 0. That is c0429a6's plate repaint, doing exactly what it
+          was for. It touches no stone: SHELL identical to 16 figures.
+  5 -> 6  js/game.js sha256 5282e358… -> 4c954e5e… (475,864 -> 478,740 bytes),
+          blob 350fad00 -> 71bd680d. Different source, and the frame sha256 is
+          the SAME (df8ec8ba…). 7371e97's hooks-only claim is confirmed by
+          measurement, not accepted from its commit message.
+
+
+--------------------------------------------------------------------------------
+3. THE MUST-FAIL CONTROL — THE STEP IS ONE NAMED CONSTANT
+--------------------------------------------------------------------------------
+
+The build declares its own control at js/game.js:8092 — "crackA(0) is C-C1's
+must-fail control: the molten seam removed". ARM CTL serves TODAY's art
+(7371e97) with the single declaration `var CRACK_A = 1.4523;` substituted to 0
+in the scratch mirror only (substitution verified to apply exactly once),
+measured on the same pinned instrument, 5 fresh pages:
+
+    SHELL      0.9550351691228113   b9edf09 0.9550351691228113   IDENTICAL
+    SHELLpre   0.9700418731392848   b9edf09 0.9700418731392848   IDENTICAL
+    G1         1.0963243732536110   b9edf09 1.0963243732536110   IDENTICAL
+    G2         1.8750503652675627   b9edf09 1.8750503652675627   IDENTICAL
+    G3         0.30175359780067224  b9edf09 0.30175359780067224  IDENTICAL
+    band n     1135 / 1019          b9edf09 1135 / 1019          IDENTICAL
+    frame sha  71b1cf809a678a8c…    b9edf09 71b1cf809a678a8c…    IDENTICAL
+
+Setting ONE constant to zero in today's build reproduces the b9edf09 board
+BYTE FOR BYTE. So the entire distance from b9edf09 to HEAD — every line 590f49c,
+059995b and 7371e97 added to js/game.js — reduces to CRACK_A. The attribution is
+not a correlation across a bisect; it is a knock-out that lands on the exact
+prior frame.
+
+
+--------------------------------------------------------------------------------
+4. THE INSTRUMENT ARM — TESTED EXPLICITLY, NOT ASSUMED AWAY
+--------------------------------------------------------------------------------
+
+4a. THE 059995b READY-CONDITION (the candidate the brief named)
+
+ARM B is ARM A with grab.mjs replaced by 590f49c's. The only executable
+difference between the two files is the clause `&& g.VIEW.TEX &&
+g.VIEW.TEX.bakes() >= 1` — verified by diffing them.
+
+    ARM A (with the clause)      50 runs    0 off-statistic rows
+    ARM B (without the clause)   50 runs    4 off-statistic rows
+
+  arm B off-frames, against their own arm-A canonical value:
+    5924c9a  SHELL 0.945728  (canon 0.960477, -0.0147)  n 1187  sha ede05f3b…
+    7371e97  SHELL 0.969988  (canon 0.973427, -0.0034)  n  487  sha 8d2e1b65…
+    7371e97  SHELL 0.902335  (canon 0.973427, -0.0711)  n  529  sha 79fd37e5…
+    7371e97  SHELL 0.902335  (canon 0.973427, -0.0711)  n  529  sha 79fd37e5…
+
+  The largest excursion is 4.9x B7's ENTIRE tolerance, produced by nothing but
+  re-running the same bytes on the pre-fix ready condition. None of those three
+  SHA-256s occurs anywhere in ARM A's 50 runs; ARM B also carries more distinct
+  frames per mirror (m6: 4 vs 1; m3: 4 vs 2).
+
+  HONEST BOUND: 4/50 against 0/50 is one-sided p = 0.059, two-sided 0.117. NOT
+  significant at 0.05. The finding rests on the documented mechanism plus the
+  disjoint fingerprint sets, and the significance claim is not overstated — the
+  same discipline 059995b applied to its own 3/120.
+
+  BUT 059995b IS NOT THE CAUSE OF THE 0.9734, AND CANNOT BE. Its js/game.js is
+  byte-identical to 590f49c's, so it changes no art; and every SHELL in section
+  2 was measured on ONE instrument, so the +0.0184 step is not an instrument
+  step. What 059995b did was remove a source of scatter, and that scatter is
+  worth up to 0.0711 — larger than any art step in this chain.
+
+4b. AND THE REAL INSTRUMENT STEP IS ONE COMMIT EARLIER, AT c0429a6
+
+The brief's hypothesis — "the solved value was measured on an instrument now
+known to be wrong" — is CORRECT, but the wrong instrument is not 059995b's ready
+condition. It is c0429a6's rasterizer/clock pin.
+
+ARM Z runs 9e01f5c's art on 9e01f5c's OWN basegrad.mjs + grab.mjs + seg.mjs, in
+that instrument's own `probe 1.4994` mode — the same amplitude the solve
+confirmed at. 15 fresh processes, identical bytes:
+
+    SHELL 0.934330  x14        band n 1169    sampled fp 316271916
+    SHELL 0.948435  x1         band n 1116    sampled fp 1540135141
+    range 0.0141, against B7's whole tolerance of 0.0146
+
+THE ORIGINAL INSTRUMENT IS BIMODAL, and 0.934330 with fp 316271916 is exactly
+the value and exactly the frame fingerprint the historical solve recorded. The
+historical number is real and re-derivable — it is one mode of a two-mode
+instrument. (An earlier console-only batch of 5 on the same mirror returned the
+two modes in the opposite proportion, 1 and 4. The mix is not stable between
+batches; what selects the mode was not established.)
+
+WHICH PIN IS THE WHOLE TERM. Four arms on 9e01f5c's art, HEAD statistic, one
+render-condition removed at a time, 5 fresh pages each, every row SHA-256'd:
+
+    arm          removed                     SHELL                   distinct sha
+    ARM A        nothing                     0.9545291550297041 x5        2
+    U-nowarm     the warm-up page            0.9545291550297041 x5        2
+    U-noclock    the clock pin + G.tick      0.9545291550297041 x5        5
+    U-nogpu      --disable-gpu               0.9473996740988755 x2        3
+                                             0.9484351178278403 x3
+    U-orig       all three                   0.9473996740988755 x1        3
+                                             0.9484351178278403 x4
+
+  --disable-gpu is the entire instrument term. The clock pin changes the FRAME
+  (five distinct SHA-256s over five runs) and does not change the STATISTIC. The
+  warm-up page changes neither. Remove the GPU pin and the statistic goes
+  multi-modal on identical bytes — which is what the historical 0.9343 is.
+
+4c. THE DECOMPOSITION IS EXACT
+
+  0.934330  the solved value, re-derived on the ORIGINAL instrument (ARM Z)
+  +0.020199 INSTRUMENT — c0429a6's rasterizer pin. Same art, pinned instrument.
+  ---------
+  0.954529  9e01f5c art on the pinned instrument (ARM A #1) — and identically
+            c0429a6's art (ARM A #2), which is the 0.9545 the record confirmed.
+  +0.005947 ART — 5924c9a, the warmth grade wired, GRADE_WF 1.25
+  -0.005441 ART — b9edf09, the grade reordered upstream of spill, WF 1.15
+  +0.018392 ART — 590f49c, the CRACK TERM, CRACK_A 1.4523, CRACK_LIT 0.667
+  +0.000000 059995b (no art) and 7371e97 (hooks only, frame byte-identical)
+  ---------
+  0.973427  HEAD, today (ARM A #6)
+
+  Sum of parts +0.039097; measured end to end 0.973427 - 0.934330 = +0.039097.
+  Nothing is unattributed.
+
+
+--------------------------------------------------------------------------------
+5. THE TWO AXES DO NOT TELL THE SAME STORY
+--------------------------------------------------------------------------------
+
+At the step that matters they move in OPPOSITE directions and give OPPOSITE
+verdicts:
+
+    590f49c   derived axis  0.955035 -> 0.973427   +0.0184   IN  -> OUT
+              struck axis   0.970042 -> 0.947495   -0.0225   OUT -> IN
+
+Under the struck numeral, EVERY commit before the crack term is out of band
+(0.9693-0.9700, above the 0.9596 ceiling) including the solved 9e01f5c board,
+and the crack term is what brings it IN. Under the derived axis — the axis B7's
+0.945 was calibrated on, and the one the bar is stated in — the crack term is
+what takes it OUT. The two readings are not two views of one movement; they
+disagree about the sign. Any reading of "the board is inside under the struck
+axis" as a partial reprieve is reading a different bar.
+
+
+--------------------------------------------------------------------------------
+6. WHAT THE NUMBERS ACTUALLY SAY
+--------------------------------------------------------------------------------
+
+1. THE STEP IS 590f49c, THE CRACK TERM, +0.018392 on the operative axis, and it
+   reduces to a single constant: CRACK_A. Knocking it to 0 in today's build
+   reproduces the pre-crack board byte for byte, including its frame SHA-256.
+   The regression did not creep across several rounds. Three of the four art
+   steps are 0.0000, +0.0059 and -0.0054; one is +0.0184.
+
+2. THE CLASSIFICATION IS ART — but the brief's instrument question is answered
+   YES, one commit earlier than it guessed. 059995b is refuted as the cause: its
+   js/game.js is byte-identical to 590f49c's. The instrument that was wrong is
+   c0429a6's, and it was wrong BEFORE that commit fixed it: the solved 0.934330
+   is one mode of a bimodal, GPU-unpinned instrument that returns 0.934330 or
+   0.948435 on identical bytes, spread 0.0141 against a tolerance of 0.0146. The
+   same art on the pinned instrument reads 0.954529 with spread zero.
+
+   SO BOTH THINGS ARE TRUE AT ONCE, and they must not be collapsed:
+     - the baseline B7's solve was pinned to is an artefact of a broken ruler,
+       and 0.9343 is not what that board measures today;
+     - and a real art step of +0.0184 took the board out of band anyway.
+   0.954529, 0.948435 and 0.934330 are ALL inside B7's band, so the solve's
+   VERDICT survives the instrument finding even though its NUMBER does not. What
+   does not survive is the idea that today's board sits 0.039 away from where it
+   was solved: on one ruler, it sits 0.0184 away.
+
+3. AND THE STEP IS NOT A SHADING CHANGE TO THE SAME STONES. At 590f49c the
+   counted band population collapses 1135 -> 488 (-57%), the amplitude-stage
+   count 1019 -> 372, G2 moves -0.3676 and the p50 diameter falls 0.3018 ->
+   0.2766 cells. Fewer AND smaller is not merging — merging gives fewer and
+   larger — so the pool is losing members. G1 and G2 both moved, so this is NOT
+   localised to the shell ring; the subject itself changed. STEP-m4-b9edf09.png
+   and STEP-m5-590f49c.png in this folder are the same crop of the same frame
+   before and after: every seam goes lit. Anyone reading this number as a
+   shading offset to be dialled out should look at those two pictures first.
+
+4. THE ENDPOINT SPREAD IS ZERO on the pinned instrument (5 and 15 fresh pages),
+   so every step in section 2 is real. On the PRE-059995b ready condition the
+   spread is not zero: 4 of 50 runs land off-statistic, worst case -0.0711.
+
+
+--------------------------------------------------------------------------------
+7. WHAT I COULD NOT ESTABLISH — STATED AS UNVERIFIED
+--------------------------------------------------------------------------------
+
+a) ARM Z rows carry no raw-RGBA SHA-256. fp256() did not exist in the 9e01f5c
+   instrument, so those 15 rows carry that instrument's own sampled `fp`, which
+   its own header says is a change detector and not an identity certificate.
+   Every row in arms A, B, U and CTL carries a full SHA-256.
+
+b) The ARM B off-frame rate (4/50 vs 0/50) is NOT statistically significant at
+   0.05 — one-sided p = 0.059. The attribution rests on the mechanism plus
+   disjoint fingerprint sets, and no stronger claim is made. I did not run the
+   forced-race arm (deferring the page's first rAF) that would make it
+   deterministic; the rate reported here is the natural one.
+
+c) WHY the crack term removes 653 band stones from the counted pool is NOT
+   established. Fewer-and-smaller is inconsistent with merging and consistent
+   with rejection, but which filter rejects them — the lava mask, the seed
+   threshold, the area bounds, or the shell-pixel minimum — was not measured.
+
+d) What selects the mode of the unpinned instrument was not established. ARM Z's
+   15 captured runs came out 14:1 for 0.934330; an earlier console-only batch of
+   5 on the same mirror came out 1:4 the other way. Both modes are real; the mix
+   is not stable between batches and I did not find the term that drives it.
+
+e) Whether the 0.947400 / 0.948435 split inside the GPU-unpinned arms is a third
+   board state or a raster variant of one was not investigated beyond counting
+   distinct SHA-256s.
+
+f) The picture for m4-b9edf09 carries frame sha 8fcbd302…, which is a state ARM
+   A's 5 runs at that mirror did not sample (they all returned 71b1cf80…). Five
+   of the six pictures match a measured row's SHA-256 exactly; that one does
+   not. It is the same residual page-load non-determinism noted in section 1,
+   and the pictures are illustration only — no number in this report comes from
+   the picture path.
+
+g) The four U arms were executed TWICE. The first pass crashed in my driver
+   after the rows were produced (it tried to walk on to a mirror that arm did
+   not have), so those rows were never written to JSON; only the second pass is
+   recorded here. The two passes agreed on every mode — U-nogpu returned
+   0.9474/0.9484 both times, U-nowarm and U-noclock returned 0.9545 both times —
+   but the recorded table is the second pass alone, and the first pass is
+   console-only. Recorded so the run count in section 8 is not read as the
+   number of browsers launched.
+
+h) 059995b was NOT measured as an art state, because it has none: its
+   js/game.js blob is 350fad00…, identical to 590f49c's. That is established by
+   blob hash, not taken from the commit message.
+
+
+--------------------------------------------------------------------------------
+8. FILES
+--------------------------------------------------------------------------------
+  SHELLBISECT.txt        this file
+  SHELLBISECT.json       140 measured rows, every arm, with per-row SHA-256,
+                         camera hash, black count, the served js/game.js sha256
+                         and byte count, and the constants that file held
+  STEP-m1-9e01f5c.png    the same 300x200 band crop at 3X, one per art state,
+  STEP-m2-c0429a6.png    each labelled with the frame SHA-256 it was cut from.
+  STEP-m3-5924c9a.png    m4 -> m5 is the step: every seam goes lit.
+  STEP-m4-b9edf09.png
+  STEP-m5-590f49c.png
+  STEP-m6-7371e97.png
+
+  Total: 140 recorded measurement rows across nine arms — each row is its own
+  browser launch, its own discarded warm-up page and its own fresh page — plus
+  six picture renders and one smoke run. Nothing outside this folder was
+  written; no shipped file was touched; no commit was made. All mirrors are in
+  scratch, outside the repo, and every server was closed in a finally.
