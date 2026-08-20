@@ -1,0 +1,14 @@
+DIAG — why SUB-IDENTITY failed
+================================================================================
+  main  origin :5975      2db84fc7ca40940e...  cam 1992943096  black 0
+  sub   origin :5976 (cold) 2db84fc7ca40940e...  cam 1992943096  black 0
+  DIFF  0 of 2249559 px (0.0000%)  maxdelta 0  box null
+
+  now WARM THE SECOND ORIGIN the same way A4-1(a) warms the first, and repeat
+  sub   origin :5976 (warm) 8d10ba5eaf006f12...  cam 1992943096  black 0
+  DIFF  3135 of 2249559 px (0.1394%)  maxdelta 202  box [547,829,588,923]
+
+  CONTROL, same origin, second page  2db84fc7ca40940e...  DIFF 0 px  maxdelta 0  box null
+  CONTROL, sub origin, second warm page  2db84fc7ca40940e...  DIFF 3135 px  maxdelta 202
+
+  VERDICT: TERM B or unresolved — warming the second origin left 3135 px. See the box.

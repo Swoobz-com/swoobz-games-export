@@ -1,0 +1,93 @@
+B7 RE-DERIVED ON P_ZERO — output/stones/B7PZERO/bar.mjs
+================================================================================
+declared before the run: B 4000 resamples · seed 20260820 · k 3 (A6-3, not chosen here)
+
+1. THE BAR (A6-3) — RE-DERIVED ON THE REFERENCE, BEFORE OUR BOARD IS TOUCHED
+--------------------------------------------------------------------------------
+frozen axis L, DERIVED here over 938 reference regions = (0.485362119635, -0.874313223521)
+reference band stones n 312   admitted by amplitude() n 194
+SHELL_ref  RE-MEASURED IN THIS RUN  0.9447055389946435
+the bootstrap's own per-stone vector: 194 admitted of 312 band stones
+  median of that vector === amplitude().baseMed ?  EXACT
+
+  BOOTSTRAP, unit = BAND STONE (DECLARED.txt D1, THE BAR)   n 312  B 4000
+     SE(p50) 0.02373355720     bootstrap mean of p50 0.9367666022
+  cross-check, unit = ADMITTED VALUE                         n 194  B 4000
+     SE(p50) 0.02338573153     ratio to the bar's SE 0.9853
+
+  TOL = k x SE(p50) = 3 x 0.02373355720 = 0.07120067161
+  B7 BAND, RE-DERIVED   [0.8735048674, 1.015906211]   width 0.142401
+  the OLD band                  [0.9304, 0.9596]                   width 0.0292
+  the re-derived band is 0.21x NARROWER than the old one
+
+1b. THE BOOTSTRAP IS CHECKED AGAINST A KNOWN ANSWER BEFORE ITS TOLERANCE IS USED
+--------------------------------------------------------------------------------
+  synthetic n   78   bootstrap SE 0.17053994   asymptotic 0.14190988   ratio 1.2017
+  synthetic n  312   bootstrap SE 0.072540399   asymptotic 0.070954941   ratio 1.0223
+  synthetic n 1248   bootstrap SE 0.038445142   asymptotic 0.035477470   ratio 1.0836
+  quadrupling n divides the SE by  2.3510  and  1.8869   (1/sqrt(n) predicts 2.0000)
+  ARM (a) SYNTHETIC, known answer:  FAIL
+  real subject   n 49 -> SE 0.032704231   n 194 -> SE 0.023385732   n 776 -> SE 0.015143018
+  quadrupling n divides the SE by  1.3985  and  1.5443   (1/sqrt(n) predicts 2.0000)
+  ARM (b) REAL SUBJECT, 1/sqrt(n):  FAIL
+  ==> THE BOOTSTRAP IS NOT VALIDATED — the tolerance above is a NUMBER, not a bar
+
+2. OUR BOARD, OVER P_ZERO, ON THE PINNED + REPAIRED INSTRUMENT
+--------------------------------------------------------------------------------
+  probe 1  71b1cf809a678a8c...
+  probe 2  71b1cf809a678a8c...
+  probe 3  71b1cf809a678a8c...
+  modal 71b1cf809a678a8c... (3/3)   == the pre-declared subject? YES
+  analysis page accepted on attempt 1
+
+  P_ZERO seed frame fb5e788f0eea9fbb...  == POPFORK's fb5e788f...? YES
+  P_ZERO  seeds 5331   band stones 1290   p50 diameter 0.2886 cells
+
+  COB_AO_A = 1.4994   (the SHIPPED board)
+     COB_AO_A 1.4994   CRACK_A 1.4523   frame sha256 df8ec8baf94ea2c3...   pure-black 0   cam 1992943096
+     SHELL 0.6214750173627290   |SHELL - SHELL_ref| 0.323231   -> OUT  (in units of TOL: 4.54x)
+     G1 1.3093261 (ref 1.0455900)   G2 1.1242178 (ref 1.1770801)
+     band n 1290   amplitude n 1131   contact n 1131   G3 p50 diam fixed 0.2886 · re-segmented 0.2766 cells (n 488, seeds 2785)
+
+  COB_AO_A = 0        (the PROPOSED board)
+     COB_AO_A 0.0000   CRACK_A 1.4523   frame sha256 2db84fc7ca40940e...   pure-black 0   cam 1992943096
+     SHELL 0.9399844170994381   |SHELL - SHELL_ref| 0.00472112   -> IN BAND  (in units of TOL: 0.07x)
+     G1 1.0827487 (ref 1.0455900)   G2 1.0037014 (ref 1.1770801)
+     band n 1290   amplitude n 1131   contact n 1131   G3 p50 diam fixed 0.2886 · re-segmented 0.2295 cells (n 443, seeds 2696)
+
+  frame reproduction against POPFORK's published subjects:  A0 EXACT   SHIP EXACT
+
+3. THE DECOMPOSITION — COB_AO_A HELD AT 0, ONE FURTHER TERM OFF AT A TIME, OVER P_ZERO
+--------------------------------------------------------------------------------
+  returned to the COB_AO_A = 0 state: BYTE-IDENTICAL to the row above
+  restore controls: bev(null) returns the exact A0 frame · crackA(null) returns the exact A0 frame
+  CONTROL SUB-IDENTITY  the substituting server with NO substitution: DIFFERS — 8d10ba5eaf006f12... vs 2db84fc7ca40940e...   cam same
+  CONTROL SUB-vs-HOOK   COB_BEV = 0 by substitution SHELL 1.004056286924537 vs by hook 1.004056286924537   IDENTICAL   frames byte-identical
+
+  !! a substitution control FAILED — COB_CONTACT and COB_GROUT_D are reported UNMEASURED
+  TERM SWITCHED OFF          SHELL over P_ZERO      d SHELL      d G1        d G2       served by
+  COB_BEV  0.18 -> 0         1.004056286924537     +0.064072   -0.0830   -0.0093    hook VIEW.RECESS.bev(0)
+  CRACK_A  1.4523 -> 0       1.008005151755899     +0.068021   -0.0173   +0.5508    hook VIEW.RECESS.crackA(0)
+  COB_AO_A 0 -> 1.4994 [ON]  0.6214750173627290    -0.318509   +0.2266   +0.1205    hook VIEW.RECESS.baseAO
+
+  BASELINE (COB_AO_A = 0, everything else shipped)  SHELL 0.9399844170994381   SHELL_ref 0.9447055389946435
+  a POSITIVE d SHELL means the term was CARRYING base shadow: removing it lifts the shell's base.
+
+4. C-G1 (ii-b) — THE OFF-SWITCH IS A TRUE OFF-SWITCH, FULL-BUFFER SHA-256, NO TOLERANCE
+--------------------------------------------------------------------------------
+  the shipped source with VIEW.RECESS.baseAO(0)     2db84fc7ca40940e0971b303a539bde38f219ed49c397b2eaba6a00ce8886fd7
+  the same source with the AO term TEXTUALLY ABSENT 2db84fc7ca40940e0971b303a539bde38f219ed49c397b2eaba6a00ce8886fd7
+  (the absent build still declares COB_AO_A = 1.4994; the shader no longer reads it. cam same)
+  the four removed lines: var aoN / var aoK / the 0.95 clamp / Y *= 1 - aoK   (js/game.js 4163-4169)
+  C-G1 (ii-b)  full-buffer SHA-256 over 2249559 px, no tolerance:  PASS — BYTE-IDENTICAL
+
+5. THE FINGERPRINT GATE (HANDOFF 4.0d) — REPORTED AS A NUMBER, AS IT MUST BE EVERY RUN
+--------------------------------------------------------------------------------
+  pages/frames drawn 15   rejected / off-subject 0   rate 0.0000
+  escalation wire: 1 in 10 -> not exceeded
+
+VERDICT LINES, so they cannot be assembled afterwards
+--------------------------------------------------------------------------------
+  SHELL_ref 0.9447055390   SE(p50) 0.02373355720   TOL 0.07120067161   band [0.8735048674, 1.015906211]
+  COB_AO_A 1.4994 -> SHELL 0.6214750174  OUT   (4.5x TOL from the reference)
+  COB_AO_A 0      -> SHELL 0.9399844171  IN BAND   (0.1x TOL from the reference)

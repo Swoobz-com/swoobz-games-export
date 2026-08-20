@@ -1,0 +1,76 @@
+DECLARED BEFORE THE RUN — the choices this round makes that a result could
+otherwise be fitted to. Written 2026-08-20, before bar.mjs was executed once.
+================================================================================
+This file does not amend PREREG-REAUTHOR.txt and may not. It records the three
+places where AMENDMENT 6 leaves a legitimate choice to the executing party, so
+that the choice is on the record BEFORE the number is, and a verifier can see
+it was not selected afterwards.
+
+D1  THE BOOTSTRAP'S RESAMPLING UNIT IS THE BAND STONE, NOT THE VALUE.
+    A6-3 says "by bootstrap over its band stones (n 312)". Taken literally:
+    each resample draws 312 band-stone INDICES with replacement, applies
+    amplitude()'s OWN admission filter to each drawn stone (eroded >= 30 px,
+    planeRamp non-null, shell >= 12 px, downUp finite), and takes the median of
+    the admitted values. A stone drawn twice contributes twice.
+    THE ALTERNATIVE — resampling the m-length vector of admitted values — is
+    computed and REPORTED in the same run as a cross-check, but it is NOT the
+    bar. If the two disagree materially that is itself reported.
+
+D2  B = 4000 RESAMPLES, seeded LCG (seed 20260820), one stream, so the run is
+    reproducible. A6-3's floor is 2000; 4000 is above it and was chosen before
+    any SE existed. SE(p50) is the sample standard deviation of the B medians
+    with the (B - 1) denominator.
+
+D3  k = 3, quoted from A6-3, NOT chosen here and not changeable here.
+    TOL = 3 x SE(p50).  BAND = SHELL_ref +/- TOL, with SHELL_ref RE-MEASURED in
+    the same process from the same call graph, never transcribed.
+
+D4  THE BOOTSTRAP'S OWN SANITY CHECK, declared before it runs. Two arms:
+      (a) SYNTHETIC, known answer. Standard normal samples at n = 78, 312, 1248.
+          The median's asymptotic standard error is 1.2533 / sqrt(n) exactly, so
+          the bootstrap SE is compared against a NUMBER, not against itself.
+          PASS if every n is within 15% of its asymptotic value AND the ratio
+          SE(78)/SE(312) and SE(312)/SE(1248) each sit within 15% of 2.
+      (b) REAL SUBJECT, 1/sqrt(n) scaling. The reference's own admitted vector
+          is thinned to n/4 and tiled to 4n (the plug-in distribution held
+          fixed, only n moving) and the bootstrap is re-run on each. PASS if
+          SE(n/4)/SE(n) and SE(n)/SE(4n) each sit within 25% of 2 — a wider
+          bound than (a) because a real distribution's median SE depends on its
+          density at the median, which a finite sample estimates roughly.
+    A FAIL ON EITHER ARM IS REPORTED AS A FAIL AND THE TOLERANCE IS REPORTED AS
+    UNVALIDATED. It is not retried with different n.
+
+D5  THE PARTITION IS P_ZERO, per A6-1, and P_ZERO IS THE PRE-GLOW PARTITION OF
+    THE TREATMENT-OFF BOARD: the segmenter runs on the frame with CRACK_A = 0
+    AND COB_AO_A = 0, which POPFORK.txt already declares and whose frame is
+    fb5e788f0eea9fbb.... SHELL/G1/G2 are then read off the LIT frames over that
+    fixed region set. Nothing here re-derives that choice; it is quoted.
+
+D6  THE DECOMPOSITION'S BASELINE IS THE PROPOSED BOARD, NOT THE SHIPPED ONE.
+    A6-2 asks which terms carry the base shadow IF COB_AO_A GOES TO 0, so every
+    decomposition state holds COB_AO_A = 0 and switches exactly one further term
+    off. A term's CONTRIBUTION is reported as SHELL(term off) - SHELL(all on),
+    both at COB_AO_A = 0, over P_ZERO. A POSITIVE contribution means switching
+    the term off makes the shell LESS dark at its base, i.e. that term was
+    carrying base shadow.
+
+D7  TWO OF THE FOUR CANDIDATE TERMS HAVE NO IN-PAGE HOOK. COB_BEV and CRACK_A
+    do (VIEW.RECESS.bev / .crackA); COB_CONTACT and COB_GROUT_D do not. Those
+    two are served by STRING SUBSTITUTION over js/game.js on a second, local
+    server — the pattern C1 of the prereg names and _qa-recess already uses —
+    never by writing the file. Because that is a second page and therefore a
+    second render, TWO CONTROLS ARE DECLARED FOR IT IN ADVANCE:
+      SUB-IDENTITY  the substituting server with NO substitution applied must
+                    return a frame byte-identical to the main page's.
+      SUB-vs-HOOK   COB_BEV = 0 is measured BOTH ways and the two must agree.
+    If either control fails, the two substituted terms are reported as
+    UNMEASURED rather than quoted.
+
+D8  THE FINGERPRINT GATE'S SUBJECT IS PRE-DECLARED, not merely modal:
+      CANON_OFF   71b1cf809a678a8c...   crack 0, COB_AO_A shipped
+      CANON_ZERO  fb5e788f0eea9fbb...   crack 0, COB_AO_A 0        (= P_ZERO's seed frame)
+      CANON_A0    2db84fc7ca40940e...   crack shipped, COB_AO_A 0
+      CANON_SHIP  df8ec8baf94ea2c3...   crack shipped, COB_AO_A shipped
+    all four quoted from SEEDFIX/POPFORK.txt. Pages drawn, pages rejected and
+    the rate are printed. Every measured row carries its own full-buffer
+    SHA-256.
