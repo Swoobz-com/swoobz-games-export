@@ -478,3 +478,113 @@ paying for. Everything here is a limit of THIS round, not a finding.
   finally block.
 - Grabs our board ONCE and reuses that frame for every statistic, so a concurrent
   edit to js/game.js cannot average itself into the numbers.
+
+================================================================================
+AMENDMENT W — the IMPLEMENTATION bar for the warmth grade. Written 2026-08-20 by
+the ORCHESTRATOR, BEFORE the shader exists, per Tim's instruction and per
+PREREG-REAUTHOR AMENDMENT 1's rule that the party who sets the bar is not the
+party who tunes against it. Sections 1-9 above stand; nothing in them is edited.
+================================================================================
+
+W-0  THE BARS ARE ALREADY WRITTEN AND THEY ARE ADOPTED UNCHANGED
+  §9's W1 and W2 are the acceptance bars. They were pre-registered before any
+  shader existed and their three controls were run and passed their intended
+  roles: W-CTL-1 today is RED (W1 0.3403, 2.44x its bar), W-CTL-2 a right-sized
+  grade pointing the wrong way is RED, W-CTL-3 the reference's own profile is
+  GREEN. Nothing about them is restated, softened or retargeted here.
+
+      W1  | ln Gw(OURS) - ln Gw(REF) |  <=  ln(1.15)
+      W2  RMS over reportable bins of ( ln warmth*(OURS,b) - ln warmth*(REF,b) )
+                                       <=  ln(1.10)
+
+  W1 IS ALREADY TWO-SIDED AND THAT IS THE POINT. It is the absolute value of a
+  log ratio, so a 15% OVERSHOOT fails exactly as a 15% undershoot does.
+  Tim's instruction — "match TOWARD the reference's 1.60x from our 1.14x; do not
+  overshoot chasing a cleaner number" — needs no new bar, only that this one is
+  not softened. Overshoot is a blue-far/orange-near tint across the board: the
+  right shape at the wrong amplitude, the same defect class as the black skirt.
+  NO CREDIT IS GIVEN FOR EXCEEDING THE TARGET.
+
+W-1  THE MUST-FAIL CONTROL FOR THE IMPLEMENTATION
+  With the warmth term switched off (WF = 1.0, or the equivalent zero), W1 must
+  read RED and must land within tolerance of today's published 0.3403. The switch
+  is an in-page hook or a serve-time substitution, ONE VARIABLE, same browser
+  process, same field — the pattern VIEW.RECESS.flat and baseAO already use, and
+  it must invalidate recRaster and texBake or it will measure a stale bake.
+  A green that cannot be made red is decoration.
+
+W-2  THE AMPLITUDE IS SOLVED, NOT ITERATED
+  Same discipline that landed B7: the zero point is known, TWO further probes at
+  amplitudes DECLARED IN WRITING BEFORE THEY ARE RENDERED, a straight-line fit,
+  solve for the amplitude that puts Gw(OURS) on Gw(REF), then ONE confirming run.
+  A miss is a NON-LINEARITY FINDING and is reported as one; exactly one further
+  solve is then permitted with a stated form. No amplitude is ever nudged toward
+  whatever passes.
+
+W-3  DEPTH-KEYED ONLY. RADIUS IS EXCLUDED BY NAME
+  The grade is a function of ROW INDEX and of nothing else. ONE function, one
+  definition, row index in — the animation pass will modulate it later, so a
+  second copy of it is the defect this repo keeps paying for.
+
+  RADIUS-FROM-CENTRE IS NOT FOLDED IN, and the measured reason is recorded so
+  nobody revives it casually:
+      warmth <- radius   R^2 0.0492 on the REFERENCE
+      warmth <- radius   R^2 0.0000 on OURS (p 0.827)
+      warmth <- depth    R^2 0.1264 on the REFERENCE, 2.6x radius
+  Depth is the strongest of the four predictors for warmth on BOTH subjects, and
+  we have no radius signal at all to key to. The reference's centre vignette
+  (radius wins LUMINANCE there at R^2 0.1695) is REAL, we have no analogue for
+  it, and it is named here as A SEPARATE LATER CANDIDATE — not this job's.
+
+W-4  THE RESIDUAL IS REPORTED, NOT ABSORBED
+  Depth explains 0.126 of warmth on the reference. That is real and it is NOT
+  dominant. After the grade lands, report the residual warmth profile — what is
+  left unexplained once depth is taken out — and state plainly how much of the
+  reference's warmth structure the grade does NOT reproduce. A bar that goes
+  green while explaining an eighth of the signal must say so.
+
+W-5  THE GUARDS — reported before/after, each with a named remedy
+  These are quantities the grade can move. Report all five whatever they read.
+
+  V1  NO CYAN. The colour law bans it and this game retired cyan entirely.
+      A warmth grade shifts hue, and relatively cooling the near rows is a path
+      toward blue. Cyan count must stay 0 on both frames.
+      REMEDY: clamp the cool end of the ramp. Never the check.
+
+  V2  DOT-CORE LUMINANCE FLOOR DOES NOT MOVE. Dot cores may take the tint;
+      their luminance floor is untouched. Re-verify ZERO-FULLY-INVISIBLE after.
+      REMEDY: exempt the dot core from the luminance path of the grade.
+
+  V3  ROUTE-vs-LAVA, watched specifically AT THE CAUSEWAY/LAVA BOUNDARY, which
+      is exactly where a hue shift acts and where this check lives. Today 17 of
+      1150. Report the count AND attribute any added cell.
+      REMEDY: clamp the grade on causeway cells. Never the threshold.
+
+  V4  THE DEAD COIN STAYS LEGIBLE. HANDOFF records it at 3.02:1 against the floor
+      it sits on with a margin of +0.02 — the thinnest margin in the repo — and
+      Job 2's own unverified list flags that NO gate has ever run against a
+      graded board. A warmth grade changes the coin/floor colour relationship
+      directly. Measure it. If it drops below 3.00:1 the grade is clamped.
+
+  V5  STONE LUMINANCE PER DEPTH BIN. The grade is warmth-only, so luminance
+      should barely move; if it moves materially the implementation is doing
+      something it was not asked to do. Report before/after per bin.
+
+W-6  THE INSTRUMENT IS THE PINNED ONE, AND A ROW WITHOUT A FINGERPRINT IS NOT A
+     MEASUREMENT
+  Every measured row carries the raw-RGBA SHA-256 render-state fingerprint
+  mandated by PREREG-REAUTHOR A4-1(b). The clock pin (S.frame = 0), the warm-up
+  page and PIN_ARGS are all in force. Any number produced on an unpinned
+  instrument is inadmissible — this round has already had four verdicts
+  overturned by unpinned measurement.
+
+W-7  B8 RESTATED, BECAUSE IT IS THE ONE THAT WILL BE TESTED
+  IF THE GRADE TIPS ANY EXISTING GATE, THE GRADE IS CLAMPED, NEVER THE CHECK.
+  No gate file, no gate threshold, no ROI. Step 1 proved this is followable even
+  when it looks impossible: the colour law was cleared by repainting a UI
+  constant, with measure.mjs byte-identical throughout.
+
+W-8  OUT OF SCOPE, EXPLICITLY
+  COB_S stays locked. No stone constant moves (COB_AO_A stays 1.4994, COB_BEV
+  0.18). No camera constant. No engine or math file. Job 3's glowing cracks are
+  NOT started here.

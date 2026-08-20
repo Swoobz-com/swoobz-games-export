@@ -159,6 +159,21 @@ plate, not geometry**. Deliverable is the HERO PAIR — our board at the referen
 framing beside the reference, same size.
 
 ### 4.4 THE THREE STANDING REDS/VOIDS, all named, none silent
+
+- **THE COLOUR LAW'S NAMED BLIND SPOT** (accepted by Tim, 2026-08-20 — recorded because a
+  blind spot with a name is fine and a silent one is how this session's worst bugs happened).
+  **An art-side pure black underneath the bet plate is INVISIBLE to the colour law in that
+  ~7% rect. The play frame has full coverage.** Proven by injection: pure black *outside*
+  the plate → RED at 64 px; the same injection *under* it → GREEN; the same injection against
+  the old `#000000` plate → RED at 33,453 px. The lost sensitivity was a **10× amplification
+  artefact** — at 0.9 alpha the arm read `0.1 × board` and called anything ≤ byte 5 "pure
+  black". The check measures the composited frame the player sees, and that frame now
+  genuinely contains none. The arm stays red-capable over the other ~93% of the ROI at 1:1.
+  Related and still OPEN: `measure.mjs`'s ROI (y 371..1070) overlaps the plate (from y 991)
+  despite its own comment claiming it is cut "CLEAR OF THE BANNER PLATE", so **both** arms
+  read UI chrome — which is also why its brightest arm has failed pre-change on `#e8ecf1`,
+  the plate's own text colour. Not fixed, not used to clear any job.
+
 - **`IT SURVIVES THE TUNNEL WRAP`** — PREMISE BROKE. The pitch holds the GATE in frame on
   `TUNNEL_ROWS[0]`, so `gateBeacon()` correctly returns null and there is no beacon to re-point.
   Proven by scoring PASS on a `POV_KY = 1` build with the same file. Retargeting means choosing a
