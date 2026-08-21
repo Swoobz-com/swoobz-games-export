@@ -1,0 +1,464 @@
+FACE MATERIAL v2 — THE BRIGHT ARM. IS THE REFERENCE'S VERTICAL FACE A GLOWING
+CRACK LATTICE, OR A FOOT-LIT COBBLED BAND WITH NO LATTICE AT ALL?
+====================================================================================
+GOVERNED BY  output/facemat/PREREG.txt (committed 99b37ff, before this file existed).
+MEASURING ROUND ONLY. NOTHING UNDER js/ WAS WRITTEN BY THIS ROUND.
+js/game.js sha256[0:12] 459f102ad956   HEAD 7f48c0c   js/ working tree clean
+
+⚠ THE REPO MOVED UNDER THIS RUN AND THAT IS RECORDED RATHER THAN SMOOTHED OVER.
+  A CONCURRENT AGENT COMMITTED TO swoobah-man WHILE THIS ROUND WAS MEASURING:
+     49ae0d1  2026-08-21 19:15:33  RECESS_M 0.420 — Tim's pick lands
+     7f48c0c  2026-08-21 19:17:34  the lava-area check is RETIRED, not relaxed
+  js/game.js grew 57 lines across those commits, which is why FACE_ON, cited as
+  js/game.js:3201 by the DROP FACE round, is cited as :3226 here — SAME LINE, and
+  it is still `false`. THE FIRST OURS-FACE GRAB WAS IN FLIGHT ACROSS 49ae0d1 AND
+  WAS DISCARDED for that reason: a capture that cannot be attributed to a build is
+  not a measurement. It was re-taken after the tree went clean, and grabface.mjs now
+  records the blob, the HEAD and the working-tree state in OURS-FACE.json so this
+  cannot recur silently. The re-take came back BIT-IDENTICAL to the discarded one
+  (raw-RGBA sha256 4eb2ee38e2ec364d on both), so RECESS_M 0.420 did not move the
+  face-on board — which is a determinism result and is reported as one, not assumed.
+  THE REFERENCE ARM IS UNTOUCHED BY ANY OF THIS: it is a jpg on disk.
+
+HOW TO READ A NUMBER IN THIS FILE
+  MEASURED = produced by this run, by facemat.mjs, from the bytes named beside it.
+  CITED    = taken from a named artefact at a named path. Never from prose.
+  Every luminance is LINEAR (lib2.mjs:80 lumB, Rec.709 on linearised sRGB) and is
+  divided by ITS OWN EDGE'S top-surface level (the walk plateau, facedet.mjs:204),
+  so it is in the same unit as DROPFACE A5's "Y is a fraction of that class's OWN
+  top-surface level" column and the two rounds can be laid side by side.
+  WARMTH is the linear r-chromaticity r/(r+g+b), crackdet.mjs:60 — DROPFACE's own.
+
+SUBJECT BYTES  (CITED, output/dropface/SUBJECTS.json)
+  REFERENCE  1280x720  sha256 2d5948e234229c2a  = characterpacman\map new.jpg
+  OURS       1131x1989 sha256 04461f849bf5df2f  FACE_ON false (js/game.js:3226)
+
+====================================================================================
+F0  THE CONTROLS. RUN FIRST, IN THIS RUN. A verdict from an instrument that has
+    not been shown to see its subject does not count.
+====================================================================================
+
+  F0.1  THE DARK ARM REPRODUCES ITS OWN PUBLISHED POLES. If it does not, this
+        instrument is not standing where CONTROL.txt C4 stands and nothing below
+        is comparable to it. CITED poles: CONTROL.txt C4 rows ON / OFF.
+        pole                            h_agg   seam face / top = ratio     CITED ratio
+        C-a COBBLES-DOWN, NO LATTICE    15.98   0.0076 / 0.0940 =  0.081      0.081
+        C-b FLAT FACE                   15.84   0.0036 / 0.1007 =  0.036      0.036
+        C-c LATTICE glow 0.35           15.95   0.0027 / 0.1044 =  0.026        n/a (added pole)
+        C-c LATTICE glow 1.20           15.92   0.0035 / 0.0907 =  0.038        n/a (added pole)
+        C-e FLAT + LATTICE glow 0.35    15.81   0.0027 / 0.0917 =  0.029        n/a (added pole)
+        C-e FLAT + LATTICE glow 1.20    15.80   0.0033 / 0.0920 =  0.036        n/a (added pole)
+
+  F0.2  THE BRIGHT ARM ON EVERY POLE. T is calibrated on each pole's OWN top
+        band to the dark-seam density named in the target column, then applied
+        UNCHANGED to that pole's face (PREREG.txt:79-84).
+        pole                            nEdge   target      T        L_face     L_top   L_f/L_t   frac_f  frac_t  G_lvl_f  G_lvl_t
+        C-a COBBLES-DOWN, NO LATTICE     2106   0.0940  0.03643   0.05188   0.08611    0.602   0.0388  0.0940   0.3672   1.1304
+        C-b FLAT FACE                    2064   0.1007  0.03851   0.04459   0.08368    0.533   0.0000  0.1007   0.4027   1.1239
+        C-c LATTICE glow 0.35            2178   0.1044  0.03516   0.24997   0.07057    3.542   0.0721  0.1036   0.3676   1.1246
+        C-c LATTICE glow 1.20             807   0.0907  0.05574   0.99100   0.08599   11.525   0.0551  0.0899   0.3634   1.0880
+        C-e FLAT + LATTICE glow 0.35     1550   0.0917  0.04491   0.48961   0.08840    5.539   0.0397  0.0916   0.4022   1.1178
+        C-e FLAT + LATTICE glow 1.20      782   0.0920  0.06747   1.46074   0.09606   15.206   0.0375  0.0920   0.3922   1.0723
+        (C-c LATTICE glow 0.35: 8657 face px painted molten, 1024 capped under isLavaPx)
+        (C-c LATTICE glow 1.20: 8657 face px painted molten, 3222 capped under isLavaPx)
+        (C-e FLAT + LATTICE glow 0.35: 8657 face px painted molten, 3163 capped under isLavaPx)
+        (C-e FLAT + LATTICE glow 1.20: 8657 face px painted molten, 6509 capped under isLavaPx)
+
+  F0.3  THE MIRROR ARM ON EVERY POLE — the published DARK-seam statistic with
+        crackdet.ridges called at sign +1 instead of -1. Same bands, same 45-deg
+        orientation exclusion (facedet.mjs:318), so a bright band running PARALLEL
+        to the lava edge — a foot-light — is discarded from both bands by the same
+        line. Its face/top ratio is on the same scale as the published dark 0.376.
+        pole                            bright-ridge face / top = ratio     n
+        C-a COBBLES-DOWN, NO LATTICE    0.0554 / 0.1116 =   0.496   2106
+        C-b FLAT FACE                   0.0005 / 0.1174 =   0.004   2064
+        C-c LATTICE glow 0.35           0.0512 / 0.1033 =   0.495   2178
+        C-c LATTICE glow 1.20           0.0594 / 0.1030 =   0.576   807
+        C-e FLAT + LATTICE glow 0.35    0.0053 / 0.1134 =   0.047   1550
+        C-e FLAT + LATTICE glow 1.20    0.0179 / 0.1062 =   0.168   782
+
+====================================================================================
+F1  THE REFERENCE, FULL IMAGE. PREREG.txt:105-109 — every reference number here is
+    taken on the FULL reference, never on a zoomed crop.
+====================================================================================
+  depth bin y 516-611   face height h 23.12 px   camera-facing walks in bin 218
+  (the bin and h are the SAME selection DROPFACE A5 made — dropface.mjs:416-424,
+   copied into this file at bestBin(). A5 CITED: "depth bin y 516-611", 218 walks.)
+
+  F1.1 THE DARK ARM, REPRODUCED AS A RULER CHECK (not re-derived, re-run)
+       dark-seam density  face 0.0316  top 0.0841  ratio 0.376  (204 edges, 72041/55734 px)   MEASURED
+       CITED, DROPFACE.txt:334   face 0.0316  top 0.0841  ratio 0.376  (204 edges, 72041/55734 px)
+       reproduction: EXACT to 4 dp — this round is standing on DROPFACE's ruler.
+
+  F1.1b THE MIRROR ARM ON THE REFERENCE — the published dark statistic at sign +1.
+       BRIGHT-ridge density  face 0.0340  top 0.0746  ratio 0.456  (204 edges, 72041/55734 px)   MEASURED
+       CITED for scale, the DARK arm of the same bands, DROPFACE.txt:334:
+             DARK-ridge density  face 0.0316  top 0.0841  ratio 0.376
+       warmth of the face's BRIGHT-ridge pixels 0.7580 vs its non-ridge stone 0.7783
+       per s/h bin, bright-ridge density on the face:
+        s/h      n px    bright-ridge density
+        0.10     25629    0.0174
+        0.30     27755    0.0371
+        0.50     27234    0.0299
+        0.70     26223    0.0338
+        0.90     26358    0.0483
+
+====================================================================================
+  F1.1c  C-f — THE REFERENCE'S OWN IN-PICTURE NULL. THE BEST CONTROL IN THIS FILE,
+         AND IT IS NOT SYNTHETIC.
+====================================================================================
+         facedet.mjs:346-349 states the principle this whole family of rounds rests
+         on: "The FAR (north) edges of the SAME picture cannot carry a face — the
+         wall is on the far side of the block — but they carry the same cobbles, the
+         same exposure, the same shore light and the same texture contrast."
+         So run BOTH bright arms on the reference FAR class, at the SAME h, with
+         the SAME bands. There is NO FACE there. Whatever ratio comes back is what
+         PROXIMITY TO LAVA alone produces on this image — the confound, measured on
+         the subject itself rather than on a synthetic analogue of it.
+         FAR-class walks in bin 176   band geometry identical (h 23.12 px)
+         DARK arm    near-lava 0.20-0.80h 0.0332  far 1.25-1.85h 0.0481  ratio 0.690   (176 edges)
+         PINNED arm  L_near 0.19821  L_far 0.17054  ratio 1.1622   frac 0.1256 / 0.0841
+         PINNED spread over 6 edge groups: 0.973 .. 1.450, median 1.178
+         MIRROR arm  bright-ridge near 0.0309  far 0.0748  ratio 0.413
+         READ IT AGAINST THE CAMERA-FACING ROW IN F1.2 / F1.1b. If the FAR class —
+         which HAS NO FACE — returns the same excess, the excess is the lava
+         proximity and not the face material.
+
+  F1.2 THE BRIGHT ARM — G / L, THE PRE-REGISTERED DECOMPOSITION
+
+  REFERENCE
+       T 0.20278   calibrated on the TOP band to a bright-seam fraction of 0.0841 (CITED, DROPFACE.txt:334)
+       edges used 204
+       class   n px    bright-frac    L_med      L_matched     G_resid    G_level   warm_seam  warm_nonseam
+       FACE    69476      0.0955    0.41988      0.49942   -0.00176     0.7694     0.8622        0.7783
+       TOP     55641      0.0841    0.27663      0.27663    0.00838     1.0311     0.4452        0.4570
+       L_face / L_top  1.5178        L_face - L_top  0.14324
+       SPREAD over 6 disjoint edge groups (a spread, NOT a confidence interval): 1.237 .. 2.222, median 1.399
+       (matched-fraction arm, reported not used:  L_face/L_top 1.8054)
+       PER s/h BIN. The face band the statistic above is pinned to is [0.20h,0.80h];
+       the 0.10 and 0.90 rows extend the SAMPLING to [0,1]h because PREREG.txt:94
+       asks for those bin centres and they fall outside the pinned band.
+        s/h    n px   ramp R(u)  bright-frac    L_med     G_resid   G_level   warm_seam  warm_non
+        0.10    24084     2.2661      0.3273   0.59043  -0.04520    2.4025     0.9059     0.8836
+        0.30    23417     0.9918      0.1801   0.50229  -0.01798    1.0029     0.8785     0.8042
+        0.50    23181     0.7634      0.0575   0.36784  -0.00046    0.7586     0.7977     0.7787
+        0.70    22878     0.6646      0.0473   0.29897   0.00629    0.6747     0.7718     0.7377
+        0.90    25086     0.7087      0.1098   0.31910   0.01509    0.7362     0.4560     0.5824
+
+  F1.3 THE G ARM RECONCILED AGAINST DROPFACE A5. A5's LUMINANCE row is the median
+       walk profile Y/top at that s/h; G_level here is the median LOCAL BACKGROUND
+       Y/top at that s/h over the same band. They are not the same estimator — A5
+       medians a 1-D profile across walks, G_level medians a 2-D box background per
+       pixel — so they are expected to be close, not identical. A large gap is the
+       finding, a small one is the reconciliation.
+        s/h    G_level (MEASURED, this run)   A5 Y/top (CITED, DROPFACE.txt:333)   ratio
+        0.10                     2.4025                              2.2476   1.069
+        0.30                     1.0029                              1.0173   0.986
+        0.50                     0.7586                              0.8118   0.934
+        0.70                     0.6747                              0.7315   0.922
+        0.90                     0.7362                              0.7092   1.038
+        WARMTH, the same two ways:
+        s/h    warm_nonseam (MEASURED)        A5 warmth (CITED, DROPFACE.txt:334)  ratio
+        0.10                     0.8836                              0.8963   0.986
+        0.30                     0.8042                              0.8139   0.988
+        0.50                     0.7787                              0.7802   0.998
+        0.70                     0.7377                              0.7412   0.995
+        0.90                     0.5824                              0.5353   1.088
+
+  F1.4 THE RAMP-IMMUNE ARM. ADDED BY THIS FILE, printed BESIDE the pinned arm and
+       never in place of it. The background is the median over t AT THE SAME s
+       INSIDE THE SAME WALK, so no foot-light of any steepness and no edge-to-edge
+       variation in it can survive into the excess. Its price is that a bright
+       feature spanning the full 13-px strip at ONE s is its own background and is
+       invisible to it. A LATTICE is structure ALONG the edge and this arm sees it;
+       a horizontal foot-light stripe is not, and this arm is blind to it BY DESIGN.
+       subject                        L_face    L_top   L_face/L_top   frac_f   frac_t   warm_seam_f  warm_non_f
+       REFERENCE                       0.31137  0.24323        1.2801   0.0767   0.0841       0.8316      0.7796
+       C-a COBBLES-DOWN, NO LATTICE    0.12548  0.13254        0.9467   0.0505   0.0937       0.4308      0.4308
+       C-b FLAT FACE                       n/a  0.13157           n/a   0.0000   0.1006          n/a      0.4285
+       C-c LATTICE glow 0.35           0.04722  0.10200        0.4629   0.1326   0.1044       0.4308      0.4308
+       C-c LATTICE glow 1.20           0.19395  0.11764        1.6487   0.0738   0.0907       0.4386      0.4308
+       C-e FLAT + LATTICE glow 0.35    0.46387  0.13453        3.4480   0.0251   0.0916       0.5251      0.4285
+       C-e FLAT + LATTICE glow 1.20    1.34464  0.13102       10.2630   0.0252   0.0918       0.6817      0.4285
+       REFERENCE, per s/h bin, ramp-immune:
+        s/h    n px   bright-frac    L_med     G_level   warm_seam  warm_non
+        0.10    23883      0.2210   0.35483    2.3688     0.9049     0.8962
+        0.30    23394      0.1270   0.33285    0.9708     0.8633     0.8096
+        0.50    23082      0.0642   0.28092    0.7726     0.8027     0.7783
+        0.70    22731      0.0377   0.28016    0.6695     0.7250     0.7386
+        0.90    24899      0.0582   0.23477    0.7292     0.4804     0.5720
+
+====================================================================================
+F1.5  C-d — THE CONFOUND'S OWN CONTROL. THE MOST IMPORTANT POLE IN THIS FILE.
+====================================================================================
+  WHY IT COULD NOT RUN IN F0, STATED PLAINLY: C-d is BUILT FROM the reference's own
+  measured ramp, so it cannot exist before the reference has been measured. It runs
+  in THIS run, on THIS instrument, with the same T calibration rule. It can only
+  INVALIDATE the verdict; there is no way for it to soften one.
+
+  WHAT IT IS: C-a's own cobbled, LATTICE-FREE face with its s/h luminance profile
+  reshaped to the reference's measured R(u), a warmth gradient added to match, and
+  the ramp's steepness JITTERED per 26-px edge block so that — unlike C-a and unlike
+  synface.mjs's identical-on-every-slab foot-light — no single fitted ramp can
+  describe every edge. It is the reference's gradient without the reference's claim.
+  h_agg 17.91 px   face px reshaped 79470   capped under isLavaPx 12062
+  dark-seam density  face 0.0274  top 0.1021  ratio 0.268  (3915 edges)  MEASURED
+  T is calibrated on C-d's OWN top band, to its own MEASURED top dark-seam density
+  (no published value exists for a pole built in this run), exactly as for C-a.
+
+  arm            L_face    L_top   L_face/L_top   frac_f   frac_t   G_lvl_f  G_lvl_t
+  PINNED (box)  0.06606  0.07592        0.8701   0.2056   0.1019   0.7515  1.1091
+  RAMP-IMMUNE   0.10752  0.11779        0.9128   0.1089   0.1021   0.7368  1.0931
+  C-d per s/h bin, PINNED arm — compare shape against the reference's F1.2 table:
+   s/h    n px   ramp R(u)  bright-frac    L_med     G_level
+   0.10   280806     3.0460      0.4176   0.32168    2.9668
+   0.30   354299     1.0572      0.2823   0.10439    1.0816
+   0.50   354883     0.7147      0.2374   0.05462    0.7290
+   0.70   355005     0.6194      0.0972   0.04940    0.6389
+   0.90   355005     0.6135      0.1755   0.06072    0.6454
+  MIRROR ARM  bright-ridge density  face 0.0597  top 0.1089  ratio 0.548  (3915 edges)
+
+====================================================================================
+F2  OUR BOARD.
+====================================================================================
+  OURS AS SHIPPED (FACE_ON false, js/game.js:3226): NO camera-facing face at any depth.
+  CITED, DROPFACE.txt:430 — the DROP FACE round's own row for this board reads
+  "dark-seam density face 0.0000 top 0.0000 ratio 0.000 (0 edges, 0/0 px)". With no
+  face there is no [0.20h,0.80h] band, so the BRIGHT ARM IS UNDEFINED on the shipped
+  board — not zero, undefined. That is a property of the gate, not a measurement.
+
+  OURS WITH THE GATED FACE ON — grabbed by grabface.mjs through the RUNTIME HOOK
+  V.RECESS.face(true) (js/game.js:8783). js/game.js WAS NOT EDITED; the hook drops
+  recRaster and texBake so the shot is re-baked and not stale (js/game.js:8784).
+  sha256 4eb2ee38e2ec364d   FACE_ON reported by the page: true
+  THE BUILD THAT SHOT IS OF, from OURS-FACE.json: game.js 459f102ad956  HEAD 7f48c0c  js/ tree clean
+  It matches the build this analysis is reading. The OURS rows below are of it.
+  depth bin y 37-427   h 32.16 px   walks in bin 90
+  dark-seam density  face 0.0423  top 0.0312  ratio 1.357  (90 edges)   MEASURED
+  NO published top dark-seam density exists for this board (see the note above), so
+  T here is calibrated on the density MEASURED in this same run by the identical
+  faceVsTopCore call. That is a departure in SOURCE, not in definition, and it is
+  the only source available; it is flagged on every row it touches.
+  MIRROR ARM  bright-ridge density  face 0.0392  top 0.0317  ratio 1.237  (90 edges)   MEASURED
+  warmth of the face's BRIGHT-ridge pixels 0.6055 vs its non-ridge stone 0.5632
+  per s/h bin, bright-ridge density on our face:
+   s/h      n px    bright-ridge density
+   0.10     14082    0.0211
+   0.30     15014    0.0248
+   0.50     15066    0.0251
+   0.70     15085    0.0679
+   0.90     14733    0.0617
+
+  OURS, GATED FACE ON
+       T 1.57007   calibrated on the TOP band to a bright-seam fraction of 0.0312 (MEASURED this run — no published value exists)
+       edges used 90
+       class   n px    bright-frac    L_med      L_matched     G_resid    G_level   warm_seam  warm_nonseam
+       FACE    45166      0.0025    2.04871      0.64671    0.02464     0.8356     0.7791        0.5641
+       TOP     44091      0.0312    2.06809      2.06809    0.00928     0.9811     0.7430        0.6416
+       L_face / L_top  0.9906        L_face - L_top  -0.01938
+       SPREAD over 4 disjoint edge groups (a spread, NOT a confidence interval): 0.907 .. 1.030, median 0.965
+       (matched-fraction arm, reported not used:  L_face/L_top 0.3127)
+       PER s/h BIN. The face band the statistic above is pinned to is [0.20h,0.80h];
+       the 0.10 and 0.90 rows extend the SAMPLING to [0,1]h because PREREG.txt:94
+       asks for those bin centres and they fall outside the pinned band.
+        s/h    n px   ramp R(u)  bright-frac    L_med     G_resid   G_level   warm_seam  warm_non
+        0.10    14082     1.9230      0.0667   2.36385   0.01021    2.0305     0.9046     0.7573
+        0.30    15016     1.0338      0.0055   2.14101   0.04637    1.0996     0.7836     0.6179
+        0.50    15066     0.8881      0.0010   1.84224   0.03779    0.8991     0.7775     0.5536
+        0.70    15084     0.5853      0.0012   1.88677  -0.00523    0.6146     0.7372     0.5175
+        0.90    14732     0.6439      0.0114   1.97752  -0.01161    0.6626     0.7171     0.4949
+
+====================================================================================
+F3  THE CROP-VS-FULL DELTA — PREREG.txt step 6 / the NORMALISATION clause (:105-109)
+====================================================================================
+  NOT RUN. Tim's crop is not in the repo: C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\input\crop does not exist and no crop file
+  was supplied anywhere under swoobah-man/input/. The prereg requires the crop number
+  to be reported BESIDE the full-image number with the delta stated; with no crop
+  there is no delta to state. THE FULL-REFERENCE ARM IS UNAFFECTED — the prereg makes
+  it the arm every threshold and every target is taken on. This line is a named open
+  item and not a gap in the verdict.
+
+====================================================================================
+F4  THE VERDICT ON THE L ARM.  PREREG.txt:57-60 — "CONFIRMED only if L_face > L_top".
+====================================================================================
+  CONTROL 1 — THE PREREG'S OWN, LITERALLY (PREREG.txt:100): does the instrument
+  separate C-a from the reference on the L arm?
+      L_face  reference 0.41988   C-a 0.05188   |delta| 0.36800
+      L_face/L_top  reference 1.5178   C-a 0.6024
+      REPORTED AS MEASURED. This clause is CIRCULAR as a proof of sight and that is
+      the round's first methodological finding — see the CAVEATS block. It is
+      reported, it is not used alone, and it was not rewritten.
+
+  CONTROL 2 — THE ADDED POSITIVE POLE. Can this instrument see a bright lattice at
+  all? C-c is C-a's own image with a molten lattice painted into the FACE only.
+      pole                          L_face    L_top   L_face/L_top   bright-frac face
+      C-a COBBLES-DOWN, NO LATTICE  0.05188  0.08611        0.6024           0.0388
+      C-c LATTICE glow 0.35         0.24997  0.07057        3.5423           0.0721
+      C-c LATTICE glow 1.20         0.99100  0.08599       11.5247           0.0551
+      SIGHT: SEPARATED — the lattice pole reads above the no-lattice pole.
+      DOSE : MONOTONE in lattice strength (0 -> 0.6 -> 1.8).
+
+  CONTROL 3 — C-b, the flat face, as the low pole.
+      C-b  L_face 0.04459  L_top 0.08368  ratio 0.5328  frac_face 0.0000
+
+  CONTROL 5 — DOES THE PINNED ARM MARK THE THING A HUMAN SEES? Look at
+  MARK-REFERENCE.png: the subject itself with every pixel the PINNED arm called a
+  bright seam painted in place, cyan in the face band, green in the top band, next
+  to the untouched crop. THIS PLATE IS EVIDENCE AND IT IS NOT FLATTERING TO THE
+  PINNED ARM: inside the face band the cyan lies in blobs and streaks ALONG the
+  lava edge and largely MISSES the molten seam network plainly visible in the same
+  crop, while the green in the top band does sit on line-like seams. A threshold on
+  "brighter than a local box median" cannot tell a bright LINE from a bright PATCH,
+  and the patch it is finding is the foot-light. THE MIRROR ARM IS THE ANSWER TO
+  THAT and its numbers are in F0.3 / F1.1b.
+
+  CONTROL 4 — C-d, THE MUST-FAIL CONTROL FOR THE CONFOUND THE PREREG WAS WRITTEN
+  ABOUT. A lattice-FREE face wearing the reference's own ramp. If the pinned arm
+  calls THIS a lattice, it calls a gradient a lattice, and no LATTICE verdict from
+  this instrument can be defended.
+      C-d PINNED      L_face 0.06606  L_top 0.07592  ratio 0.8701   (a lattice-free subject)
+      REFERENCE       L_face 0.41988  L_top 0.27663  ratio 1.5178
+      C-a  (no ramp reshaping, no lattice)                    ratio 0.6024
+      SEPARATION: C-d stays at or below 1.00 — the ramp ALONE does not manufacture an L excess on this instrument.
+
+  CONTROL 6 — C-f, THE REFERENCE'S OWN FAR EDGES. THE STRONGEST CONTROL IN THIS
+  ROUND, because it is made of the subject's own pixels. The FAR class CANNOT
+  CARRY A FACE (facedet.mjs:346-349) and it carries the same cobbles, the same
+  exposure and the same shore light. Its numbers are in F1.1c.
+      PINNED arm on a stretch of stone WITH NO FACE:  ratio 1.1622
+      the PREREG criterion is "L_face > L_top", i.e. ratio > 1.0000.
+      ==> C-f IS ALREADY ABOVE 1.0000. THE PRE-REGISTERED CRITERION FIRES ON A STRETCH OF
+          THE REFERENCE THAT HAS NO FACE AT ALL. It therefore cannot separate "a face
+          carrying a lattice" from "stone that happens to be near lava", which is the
+          exact confound PREREG.txt:37-46 was written to prevent. THE PINNED ARM HAS
+          FAILED A MUST-FAIL CONTROL and its reading DOES NOT COUNT.
+      MIRROR arm on the same no-face stretch: ratio 0.4134   (reference face 0.4561)
+
+  THE REFERENCE, THE ONE COMPARISON THE PREREG PINNED (PREREG.txt:57):
+      L_face 0.419876    L_top 0.276632    L_face > L_top ? YES
+      ratio 1.5178   difference 0.143244 (Y / own-top units)
+      bright-seam area fraction   face 0.0955   top 0.0841 (top is T's calibration target)
+      G_level                     face 0.7694   top 1.0311   face/top 0.746
+
+  EVERY POLE ON THE PINNED ARM, ON ONE LADDER. The criterion is ratio > 1.0000.
+      C-b  FLAT face, no lattice                (synthetic)     0.5328
+      C-a  COBBLED face, no lattice             (synthetic)     0.6024
+      C-d  COBBLED + the REFERENCE ramp, no lattice             0.8701
+      C-f  THE REFERENCE, NO FACE AT ALL             (real)     1.1622
+           >>> THE REFERENCE, CAMERA-FACING FACE     (real)     1.5178
+      C-c  COBBLED + lattice glow 0.35          (synthetic)     3.5423
+      C-e  FLAT    + lattice glow 0.35          (synthetic)     5.5388
+      C-c  COBBLED + lattice glow 1.20          (synthetic)    11.5247
+      C-e  FLAT    + lattice glow 1.20          (synthetic)    15.2058
+
+  EVERY POLE ON THE MIRROR ARM, ON ONE LADDER. Higher = more bright-RIDGE on the
+  face relative to its own top. This arm carries the 45-deg orientation exclusion
+  that discards a foot-light running parallel to the edge.
+      C-b  FLAT face, no lattice                (synthetic)     0.0039
+      C-e  FLAT    + lattice glow 0.35          (synthetic)     0.0471
+      C-e  FLAT    + lattice glow 1.20          (synthetic)     0.1682
+      C-f  THE REFERENCE, NO FACE AT ALL             (real)     0.4134
+           >>> THE REFERENCE, CAMERA-FACING FACE     (real)     0.4561
+      C-c  COBBLED + lattice glow 0.35          (synthetic)     0.4954
+      C-a  COBBLED face, no lattice             (synthetic)     0.4963
+      C-d  COBBLED + the REFERENCE ramp, no lattice             0.5485
+      C-c  COBBLED + lattice glow 1.20          (synthetic)     0.5764
+
+  DID THE CONTROLS SEPARATE?
+      C-c   sight        PASS      the PINNED arm sees a lattice it was handed
+      C-c   dose         PASS      the PINNED arm is ordered by lattice strength
+      C-d   confound     PASS      a synthetic ramp with no lattice does not read as a lattice
+      C-f   in-picture   FAIL      does the criterion stay silent on the reference own no-face stone?
+      C-e   mirror sight PASS      the MIRROR arm sees a lattice on a clean baseline
+      C-c   mirror dose  PARTIAL   on a COBBLED baseline the mirror arm moves only
+                                  16.1% for a glow-1.20 lattice — so a NULL from it means
+                                  "no lattice at or above that strength", not "none at all".
+
+  ==> THE PRE-REGISTERED CRITERION RETURNS:  LATTICE   (L_face 0.4199 > L_top 0.2766)
+  ==> AND IT DOES NOT COUNT — control C-f failed. See CONTROL 6.
+
+  ==> THE PUBLISHED VERDICT OF THIS ROUND ON THE L ARM:  NULL.
+
+      READ IT AS THE DECOMPOSITION THE PREREG ASKED FOR:
+      G IS LARGE AND IS CONFIRMED. The face carries a strong foot-lit ramp —
+      G_level 2.403 at s/h 0.10 falling to 0.675 at 0.70 — and it reconciles
+      against DROPFACE A5 to within 6.6% at every bin (F1.3). It is not in doubt.
+      L IS NOT ESTABLISHED. On the arm that carries the orientation exclusion the
+      face reads 0.4561 against 0.4963 for a cobbled face with NO lattice and
+      0.4134 for a stretch of THIS image with no face at all: the reference sits
+      BELOW the no-lattice poles. On the pinned arm the reference does sit above the
+      no-face null (1.518 vs 1.162, +30.6%) but far below the WEAKEST
+      painted lattice pole (3.542).
+      AND THAT +30.6% IS INSIDE THE SPATIAL SPREAD. Splitting the edges into six
+      disjoint groups by x, the camera-facing ratio runs
+      1.237..2.222 and the NO-FACE ratio runs 0.973..1.450. THE TWO RANGES OVERLAP
+      over most of their length, so the face excess on the pinned arm is not
+      separated from the no-face null even before C-f is taken into account.
+
+      SO: PROCEDURAL: NO LATTICE — PREREG.txt:129-132, clause B5. The reference
+      vertical face is a FOOT-LIT COBBLED BAND. Build the gradient and the cobble
+      field. DO NOT AUTHOR A CRACK LATTICE INTO THE FACE.
+
+      WHAT IS TRUE OF THE REFERENCE ANYWAY, AND IT IS NOT NOTHING: the bright
+      structure that IS on the face is bottom-weighted and dies with height. The
+      pinned arm bright-seam area fraction by s/h runs
+      0.10:0.327   0.30:0.180   0.50:0.058   0.70:0.047   0.90:0.110
+      against a top-surface 0.084. ABOVE s/h 0.4 THE FACE CARRIES FEWER BRIGHT
+      PIXELS THAN ITS OWN TOP SURFACE. That is the same shape PREREG.txt:24-26
+      already warned about on the luminance arm, and it is the build note.
+
+====================================================================================
+F5  THIS INSTRUMENT'S OWN CAVEATS. Stated here rather than left for a reader.
+====================================================================================
+  1. THE PREREG'S MUST-FAIL CONTROL IS CIRCULAR AND THIS IS THE ROUND'S FIRST
+     FINDING. PREREG.txt:97-101 names C-a (no lattice) and C-b (flat) and then asks
+     the instrument to "separate C-a from the reference on the L arm". Neither named
+     pole carries a bright lattice, so the pair cannot show the instrument SEES one;
+     the only positive pole in that sentence is the subject under test. Read as
+     "reference must exceed C-a" the clause forbids the NULL that PREREG.txt:62 calls
+     publishable. NOTHING IN THE PREREG WAS REWRITTEN: the literal clause is run and
+     reported in F4 CONTROL 1, and a third pole C-c was ADDED beside it so sight
+     could be proven at all. C-c is C-a's own bytes with a lattice painted into the
+     FACE ONLY, at two amplitudes, so the response can be shown to be ordered.
+  2. G IS REPORTED TWICE BECAUSE THE PREREG'S WORDING ADMITS TWO READINGS.
+     "the local ramp-detrended background" (PREREG.txt:51) and "median detrended
+     background itself" (:88) taken literally give a number that is ~0 BY
+     CONSTRUCTION, because the ramp is fitted on this subject's own walks. That is
+     G_resid and it is printed. G_level = G_resid + R(u) is the same background
+     BEFORE the ramp was removed, in Y/own-top units, and it is the one that carries
+     the foot-light, reconciles against A5 and can bear the B4 15% clause. Which one
+     a future round means must be pinned before that round, not after.
+  3. THE BOX NEARLY FILLS THE BAND. The band is 0.60h tall; at the reference's
+     h 23.1 px that is 13.9 px, and the radius-6 box is 12 px in s by 13 px in t.
+     So the "local background" is closer to a robust band-wide median than to a
+     genuinely local one, and a bright feature that runs the full width of the strip
+     at one s is partly absorbed into its own background. The face and top bands are
+     the same shape and get the same treatment and T is calibrated on the top, so the
+     artefact is symmetric — but it is an artefact and it is stated.
+  4. A FIXED T CONFOUNDS L WITH AREA FRACTION. T is calibrated on the top; if the
+     face's bright-seam fraction differs from the top's, L_face is the median of a
+     differently-deep tail. Both L_med AND the area fraction are reported, as the
+     prereg requires, and an L at MATCHED fraction is printed beside them as a
+     sensitivity arm. It is reported, it does not move the verdict.
+  4b. THREE STATISTICS WERE COMPUTED AND EACH ONE FAILED A DIFFERENT CONTROL.
+     Nothing about that is hidden and none of them was dropped:
+       PINNED (the prereg's)   fires at 1.16 on the reference's OWN no-face stone
+                               (C-f), so it cannot separate a face from proximity;
+       RAMP-IMMUNE (row)       is NOT MONOTONE in lattice strength on C-c, so it
+                               was never validated and it does not vote;
+       MIRROR (ridge, sign +1) is VALIDATED for sight on C-e (0.004 -> 0.047 ->
+                               0.168) but moves only ~16% on a COBBLED baseline for
+                               a strong lattice, so it is INSENSITIVE, not blind.
+     The published NULL rests on the MIRROR arm agreeing with every no-lattice pole
+     AND on the PINNED arm having failed C-f. It does NOT rest on any one number.
+  4c. WHAT WOULD OVERTURN IT, NAMED IN ADVANCE so the next round is not fitted:
+     a statistic that (i) separates C-a from C-c on a COBBLED baseline by more than
+     the ~16% the mirror arm manages, (ii) returns <= 1.0 on C-f, and (iii) then
+     puts the reference above C-d. Nothing in this run does all three.
+  5. THE VERDICT IS ON ONE PAIRING AND ONE DEPTH BIN — the one DROPFACE A5 chose, so
+     the two rounds share a ruler. A different bin is a different sample.
+  6. NO CROP. See F3.
+  7. NO CREDIT WAS SPENT AND NO IMAGE WAS GENERATED BY A MODEL. C-c is painted
+     arithmetically from C-a's own pixels by withLattice() in this file.
+
+run 321.6 s

@@ -1,0 +1,306 @@
+METHOD — THE CLASS RULE, THE SCORING RULE, AND THE CONTROL.
+================================================================================
+Written by the MEASURING AGENT on 2026-08-21, BEFORE colour.mjs had ever been
+run and therefore before any distribution, any effect size or any verdict from
+this round existed. It exists as its own file so that its content is hashable
+and cannot be retro-fitted to a result: COLOUR.txt quotes this file's sha256.
+
+It fills in the parts PREREG.txt deliberately left to the instrument (the exact
+threshold procedure, the exact effect-size bar, the exact control) and it may
+not contradict PREREG.txt anywhere. Where PREREG.txt already fixes a number —
+the 25% caustics percentile (PREREG:88), the >400 px pool/dot split, the
+"no target may be written from a crop" order — this file quotes it, it does not
+restate it in different words.
+
+================================================================================
+1. THE SUBJECTS
+================================================================================
+  REF      characterpacman/map new.jpg, decoded by the SAME Chrome that renders
+           ours (output/pitch/grab.mjs:479 grabRef), 1280x720, NOT resampled
+           (PREREG:70-71).
+  OURS     the working tree, RECESS_M read back out of the page and asserted
+           == 0.420 (js/game.js:2724), grabbed through the pinned instrument
+           (grab.mjs:103 PIN_ARGS, grab.mjs:388 S.frame = 0), DOTS-OFF via
+           `G.COIN.draw(false)` passed through grabOurs' `before` seam and
+           asserted by reading `G.COIN.draw()` back as false.
+  CONTROL  see §5.
+
+  ROI      REF   dflib.mjs:26 QUAD, the board quad, verbatim from stones.mjs:621
+           OURS  dflib.mjs:45 oursRoi, built from the projection's own ladders,
+                 avatar box knocked out.
+
+================================================================================
+2. THE REFERENCE DOT MASK  (PREREG contamination (1), PREREG:43-53)
+================================================================================
+Our side is dot-free by RENDER (one draw call suppressed). The reference's side
+must be dot-free by MASK, and the mask must not eat a material.
+
+  D1  warm = isLavaPx(r,g,b)                    lib2.mjs:96-100, the one ruler
+  D2  4-connected components of warm            metric.mjs:41 cc
+  D3  a component is a DOT CANDIDATE iff
+        size <= 400                             jlib.mjs:97 / metric.mjs:33,
+                                                the project's own pool/dot split
+        AND bbox aspect (long/short) <= 2.0
+        AND fill = size / bboxArea >= 0.55
+      The two shape clauses are NOT decoration. A hot crack seam in the stone is
+      also warm and also small, and a size-only mask would delete CRACK GLOW —
+      one of the four materials this round exists to measure. A dot is round
+      (fill of a disc = pi/4 = 0.785, aspect 1); a seam is thin and long.
+  D4  DILATION. A dot in this reference has a soft glow that lands ON THE STONE
+      and is NOT itself warm enough to pass D1 (measured on the y=104 scan: core
+      #f48e5d Y 0.394, and by 10 px from the centre the profile is back to the
+      #37191f Y 0.016 stone floor). Left unmasked that glow makes the reference's
+      stone read both LIGHTER and WARMER, which is a bias pointing straight at
+      H3. The dot mask is therefore dilated by RD px (Chebyshev).
+      HEADLINE RD = 6. The area fraction is reported at RD = 0, 2, 4, 6, 8 and
+      every verdict is re-scored at each, so the reader can see whether any
+      verdict depends on this choice.
+  D5  THE MASK IS WRITTEN OUT AND LOOKED AT (PLATE-REF-DOTMASK.png). This is
+      refprofile.mjs:5-7's own rule and it outranks any argument in this file.
+  D6  THE MASKED AREA FRACTION IS REPORTED. A mask that removes an implausible
+      share of the ROI is itself a finding (PREREG:50).
+
+  KNOWN RESIDUAL, stated now rather than discovered later: a dot whose warm
+  component MERGES with a lava pool is bigger than 400 px and stays unmasked, so
+  it is measured as lava. The count of components that fail D3 only on the size
+  clause is reported so the size of that residual is on the record.
+
+================================================================================
+3. THE CLASS RULE — four classes, one rule, both images, joint thresholds
+================================================================================
+Every threshold below is taken from the JOINT histogram of the two images
+(PREREG:79-80), with EACH IMAGE NORMALISED TO EQUAL TOTAL WEIGHT before pooling.
+The equal weighting is load-bearing: ours has 2 100 896 ROI px and the reference
+449 710, so an un-normalised pool is 82% ours and "joint" would be a word for
+"ours". Otsu's method is the threshold procedure everywhere it is used, chosen
+here because it is parameter-free.
+
+Luminance is CIE L* computed from linear luminance (lumB, lib2.mjs), 256 bins
+over [0,100]. Otsu on 256 LINEAR-luminance bins is not usable on this pair: both
+images put >75% of their ROI below linear Y 0.10 and the threshold would fall in
+the first two bins. L* is a monotone reparametrisation, so a threshold in L*
+maps back to exactly one threshold in linear Y and is reported in both.
+
+  C-1  T_S   = Otsu on the joint HSV-saturation histogram.
+  C-2  T_L   = Otsu on the joint L* histogram.
+  C-3  WARM ARC = hue in [0, 60]. Quoted from lib2.mjs:98. Hue is the one axis
+       with no meaningful Otsu (it is circular), and this arc is already the
+       project's committed definition of warm. Stated as an inherited constant,
+       not as a joint-derived one.
+  C-4  LAVA PIXEL = L* >= T_L  AND  s >= T_S  AND  hue in WARM ARC.
+  C-5  MOLTEN FIELD = 4-connected components of LAVA PIXEL larger than 400 px
+       (jlib.mjs:97). This is what removes stray hot specks from the lava
+       statistic on BOTH sides.
+  C-6  LAVA CAUSTICS = the top 25% by LINEAR luminance INSIDE each image's own
+       molten field. The percentile is fixed by PREREG:88 and the per-image
+       split is required by PREREG:85-90 — an absolute split would make
+       "their caustics are brighter" true by definition.
+  C-7  LAVA BODY = the molten field minus the caustics (the bottom 75%).
+  C-8  CRACK GLOW = ROI, not dot, not molten, hue in WARM ARC, s >= T_S,
+       and L* >= T_Lcrack, where T_Lcrack = Otsu on the joint L* histogram of
+       exactly that candidate set. Without the third clause this class is
+       "all warm-hued stone" rather than "the seams that glow".
+  C-9  STONE (ALL) = ROI, not dot, not molten, not crack glow.
+  C-10 STONE TOP = STONE with L* >= T_Ltop, T_Ltop = Otsu on the joint L*
+       histogram of the STONE set. STONE FACE = the remainder.
+       ⚠ NAMED LIMITATION, IN ADVANCE: a colour-only rule cannot know which
+       stone pixels are geometrically horizontal. STONE TOP here means THE LIT
+       HALF OF THE STONE, which is what an upper surface is in both pictures,
+       and it is not a proof that every pixel in it faces the camera-up. H3 is
+       scored on STONE TOP and STONE (ALL) is printed beside it every time, so
+       a verdict that lives only inside this sub-split is visible as one.
+
+================================================================================
+4. WHAT IS REPORTED PER MATERIAL PER IMAGE
+================================================================================
+  HUE          degrees, on the SIGNED branch h' = h > 180 ? h - 360 : h, so the
+               red wrap at 0/360 is continuous and a quantile is meaningful.
+               A LOWER h' is REDDER; a HIGHER h' is more yellow.
+  SATURATION   HSV s, lib2.mjs.
+  LUMINANCE    linear luminance lumB, lib2.mjs (and L* beside it).
+  r-CHROMA     linear R/(R+G+B), metric.mjs:24-28 — the project's own warmth
+               coordinate, so this number is commensurable with DEPTHGRADE's
+               and CRACKS'. HIGHER r-chroma is WARMER.
+  AREA         fraction of that image's own ROI.
+  p05 p25 p50 p75 p95 and the mean, for every axis.
+
+================================================================================
+5. THE MUST-FAIL CONTROL  (PREREG:101-106)
+================================================================================
+  CTRL = our own dots-off frame, flattened: in HSV, s -> 0.25 * s, and in linear
+  luminance, Y -> Ybar + 0.40 * (Y - Ybar) where Ybar is the mean linear
+  luminance of our ROI. It is classified with the IDENTICAL joint thresholds and
+  the identical masks — anything else and it is a different instrument.
+
+  IT SEPARATES iff, on EVERY material that survives classification, the control
+  differs from our real frame by |Cliff's delta| >= 0.20 on saturation AND on
+  luminance. If it does not, THE RUN DOES NOT COUNT and the report says so in
+  those words at the top, before any verdict.
+
+  THE UPSIDE-DOWN-CONTROL CHECK, run because this project has shipped one:
+  d(CTRL, REF) is printed beside d(OURS, REF) on every axis of every material.
+  A control that is CLOSER to the reference than the real board is, on the axis
+  a hypothesis is scored on, invalidates that hypothesis' verdict and is
+  reported as an inverted control rather than quietly ignored.
+
+================================================================================
+6. THE SCORING RULE — committed before any number exists
+================================================================================
+EFFECT SIZE = Cliff's delta, computed exactly from 256-bin histograms of the two
+distributions. Bounded in [-1, 1], non-parametric, unaffected by the fact that
+n is millions of pixels — which is the whole reason a p-value is refused here
+(PREREG:31-33). The MEDIAN DIFFERENCE in native units is printed beside it.
+
+  Per CLAUSE (a hypothesis may have two):
+    SUPPORTED     |delta| >= 0.20 in the predicted direction
+    NULL          |delta| <  0.20
+    CONTRADICTED  |delta| >= 0.20 in the opposite direction
+
+  Per HYPOTHESIS, one word, from its clauses:
+    all clauses SUPPORTED                      -> SUPPORTED
+    any clause CONTRADICTED                    -> CONTRADICTED
+    otherwise                                  -> NULL
+  The per-clause table is always printed, so a hypothesis scored NULL because
+  one of two clauses landed is never reported as if both had failed.
+
+  THE CLAUSES, read out of PREREG:27-29 and not paraphrased:
+    H1  lava body:      ref s   > ours s        (more saturated)
+                        ref h'  < ours h'       (redder = lower hue angle)
+    H2  lava caustics:  ref h'  > ours h'       (more yellow = higher hue angle)
+                        ref Y   > ours Y        (brighter)
+    H3  stone tops:     ref Y   > ours Y        (lighter)
+                        ref rc  < ours rc       (cooler = lower r-chroma)
+
+  0.20 is a small-effect floor and it is deliberately LOW, because a NULL is a
+  publishable result here and a bar set high would manufacture them.
+
+================================================================================
+7. SCALE
+================================================================================
+The reference is not resampled (PREREG:70-71). Our device scale is PINNED at 3
+by grab.mjs:226 under the determinism amendment, so it is not a free parameter
+and our frame is not re-grabbed at another scale. Instead: BOTH cell pitches are
+MEASURED, the residual is reported in px, and a SCALE-SENSITIVITY ARM box-
+downsamples our frame IN LINEAR LIGHT (boxDown, lib2.mjs) by the measured ratio
+and re-scores every verdict. If a verdict moves, scale is the finding.
+
+================================================================================
+8. WHAT THIS FILE MAY NOT DO
+================================================================================
+  - it may not be edited after colour.mjs has produced a verdict. If a defect in
+    the CLASSIFIER is found by looking at a plate (D5), the fix is a new numbered
+    revision of this file with the old text kept and the reason stated.
+  - it may not soften anything in PREREG.txt.
+  - it may not add a correction. This round proposes; Tim decides.
+
+================================================================================
+REVISION 2 — 2026-08-21, AFTER RUN 1, BEFORE ANY VERDICT WAS ACCEPTED
+================================================================================
+Run 1 completed and its plates were looked at, which is D5 and is the step that
+is allowed to change the CLASSIFIER. It found two defects. Nothing above this
+line has been edited; rev 1 is kept verbatim beside this file as METHOD-rev1.txt
+(sha256 7116200e1b996958dccd029a9ee00265c2f5c890e53d124950f61bd030b454ac), and
+run 1's own output is kept as COLOUR-run1.txt so the change is auditable.
+
+NEITHER DEFECT IS IN A HYPOTHESIS, A DIRECTION, A THRESHOLD BAR OR A SCORING
+RULE. §6 is untouched. What changes is the dot mask and the control — the two
+things PREREG:41-61 and PREREG:101-106 require to be right BEFORE a statistic is
+taken, and both were found wrong by the prereg's own prescribed method.
+
+DEFECT 1 — THE DOT MASK WAS FAT, AND FAT IN A WAY THAT ATE A MATERIAL.
+  Measured in run 1: at the headline RD = 6 the mask removed 23.377% of the
+  reference ROI. PREREG:50 says an implausible share is itself a finding, and
+  23% for a coin layer is implausible. PLATE-REF-DOTMASK.png showed why, twice:
+    (a) the dilation was CHEBYSHEV (a square), so a 16 px round core became a
+        169 px square — a 10x growth from RD 0 to RD 6 that is an artefact of
+        the structuring element, not of the glow.
+    (b) 627 components were accepted as dots, and the plate shows a share of
+        them sitting in the middle of stone where the raw image has no coin.
+        They are hot CRACK SEAM fragments that happen to be compact. A dot mask
+        that deletes crack glow deletes one of the four materials.
+  R2-A  the dilation is EUCLIDEAN (edt, metric.mjs:63), not Chebyshev.
+  R2-B  RD IS NO LONGER GUESSED. The radial luminance profile of the accepted
+        dots is MEASURED — mean linear Y against Euclidean distance from the
+        nearest dot core, over non-molten ROI pixels — and RD is the smallest
+        distance at which that mean has fallen to within 5% of the far-field
+        stone level taken at d in [16, 20]. The whole profile is printed.
+  R2-C  a dot must also be BRIGHT: its component peak linear Y must be at least
+        the joint T_Ylin of §3 C-2. A crack-seam fragment glows, but the coin
+        layer in this reference peaks at Y ~ 0.39 (the y=104 scan) and the
+        clause separates them. Rejections are counted per clause as before.
+  The RD ladder is still printed and every verdict is still re-scored at every
+  radius, so this revision cannot hide behind its own choice.
+
+DEFECT 2 — THE CONTROL PASSED WITHOUT EXERCISING THE THING IT CERTIFIES.
+  Run 1's flat control produced ZERO pixels of LAVA BODY, LAVA CAUSTICS and
+  CRACK GLOW: flattening moved every pixel out of the lava class entirely. The
+  §5 rule said "every material that survives classification", so the run scored
+  the control as SEPARATED — while the printed table read "NO" in six of twelve
+  rows and the distribution machinery had been exercised on two materials out of
+  six. That is a check running green while measuring something else, which is
+  the exact failure this project has shipped four times, and it is not accepted.
+  R2-D  TWO must-fail controls now run, and BOTH must pass:
+        CTRL-HARD  s -> 0.25*s, Y -> Ybar + 0.40*(Y-Ybar)   (rev 1's control)
+              It separates on a material either by |Cliff d| >= 0.20 on
+              saturation AND luminance, OR by ANNIHILATION — the control holds
+              under 10% of the pixels our real frame holds in that material.
+              Annihilation is a real separation and is now named as one instead
+              of being silently skipped. The pixel count is printed for every
+              cell, so an n = 0 can never again read as a bare "NO".
+        CTRL-MILD  s -> 0.70*s, Y -> Ybar + 0.85*(Y-Ybar)
+              Chosen so it STAYS INSIDE every class. This is the control that
+              actually certifies the distribution comparison: it must separate
+              by |Cliff d| >= 0.20 on saturation AND luminance on every material,
+              with no annihilation escape hatch available to it.
+  R2-E  A MUST-PASS NULL CONTROL, which run 1 had none of. Each material of OUR
+        OWN frame is split into two deterministic pseudo-random halves and the
+        two halves are compared on every axis. |Cliff d| must be < 0.05
+        everywhere. It proves the instrument reports NO DIFFERENCE when there is
+        none — a must-fail control alone cannot show that, and an instrument
+        that manufactures differences would pass a must-fail suite happily.
+  If CTRL-HARD, CTRL-MILD or the NULL control fails, THE RUN DOES NOT COUNT and
+  the report says so at the top before any verdict.
+
+================================================================================
+REVISION 3 — 2026-08-21, AFTER RUN 2, BEFORE ANY VERDICT WAS ACCEPTED
+================================================================================
+Rev 2 kept verbatim as METHOD-rev2.txt. §6, the hypotheses, the directions and
+the 0.20 bar are STILL untouched — this revision only fixes how RD is chosen and
+how the mask's plausibility is judged.
+
+DEFECT 3 — R2-B's RD RULE CHASED A TAIL THAT IS NOT GLOW.
+  Run 2 measured the radial profile and it is unambiguous. Excess of mean linear
+  Y over the far-field stone level, by distance from a dot core:
+      d  1   +0.02822       d  5   +0.00454       d  9   +0.00141
+      d  2   +0.01178       d  6   +0.00330       d 10   +0.00106
+      d  3   +0.00847       d  7   +0.00255       floor   0.02053
+      d  4   +0.00597       d  8   +0.00193
+  R2-B asked for the first d within 5% of the floor. That fired at d = 11 and
+  masked 36.4% of the reference ROI, which is worse than the defect rev 2 was
+  written to fix, and it would have deleted most of the STONE class outright.
+  The cause: the last stretch of that curve is not the coin's light. Distance
+  from a dot is CORRELATED WITH STONE TYPE — dots sit on causeway tops, which
+  are lit, and pixels far from every dot are disproportionately shadowed stone
+  and pool rim. A criterion that keeps dilating until the two means agree is
+  chasing that confound, and it can never converge on it.
+  R3-A  RD = the smallest d at which the EXCESS has decayed to <= 10% of its
+        value at d = 1 — i.e. 90% of the dot's own light is gone. It is a decay
+        rule on the SIGNAL, so the confounded floor cannot drive it. On run 2's
+        profile it gives RD = 7.
+  R3-B  THE MASK'S COST IS REPORTED CLASS BY CLASS, not just as a share of the
+        ROI: for each material, what fraction of the pixels that would otherwise
+        have been in it does the mask remove. A dot mask that removes a third of
+        the stone is a finding whether or not its ROI share sounds acceptable.
+  R3-C  THE PLAUSIBILITY SENTENCE IS COMPUTED, NOT WRITTEN. Run 2 printed a
+        prose paragraph ending "so the mask is plausible" — with the number 36.4%
+        sitting three lines above it. An instrument does not get to argue for
+        itself. The check is now: masked ROI share > 15% prints FLAGGED and the
+        reason; <= 15% prints OK. Either way the ladder below it is what carries
+        the argument.
+  R3-D  WHAT ACTUALLY SETTLES THIS. Every verdict is re-scored at every radius
+        on the ladder. If H1/H2/H3 are invariant from RD 0 (2.3% masked) to the
+        fattest radius on the ladder, then the coin contamination provably does
+        not drive any verdict and the exact choice of RD is not load-bearing.
+        That invariance, or its absence, is the reportable result — not the
+        radius. If a verdict MOVES across the ladder, the mask is the finding
+        and no verdict may be quoted without the radius attached.

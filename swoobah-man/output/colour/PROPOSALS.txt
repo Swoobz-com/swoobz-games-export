@@ -1,0 +1,174 @@
+PROPOSALS — STEP 7 OF PREREG.txt'S ORDER OF OPERATIONS. PROPOSED, NOT APPLIED.
+================================================================================
+Written 2026-08-21 by the measuring agent, from COLOUR.txt of the same run.
+Nothing in this file has been applied. Nothing under js/ was touched by this
+round. Tim decides art; the orchestrator lands whatever he picks.
+
+  COLOUR.txt   is the measurement
+  METHOD.txt   is the class / scoring / control rule (5 revisions, all kept)
+  PREREG.txt   governs, sha256 15a17795...e815dbe, committed 99b37ff
+
+================================================================================
+THE HEADLINE, AND IT IS A SHORT ONE
+================================================================================
+
+  ***  NO CORRECTION IS PROPOSED FOR ANY MATERIAL.  ***
+
+  Not for LAVA BODY, not for LAVA CAUSTICS, not for STONE TOP, not for CRACK
+  GLOW. That is not a shrug and it is not caution: it is what PREREG:136-137
+  instructs in exactly this outcome, in its own words —
+
+      "IF A HYPOTHESIS NULLS, NO CORRECTION IS PROPOSED FOR IT. 'Tim's eye said
+       so' is not sufficient to grade a material the instrument found matched."
+
+  H1 NULL.  H2 VOID.  H3 NULL.  There is no hypothesis left standing to grade a
+  material from, so there is no bar to write, and writing one anyway would be
+  the nudge C1 exists to refuse.
+
+================================================================================
+PER MATERIAL, EXPLICITLY, SO NOTHING IS SILENT
+================================================================================
+
+  LAVA BODY       no correction proposed.
+                  H1 NULL. Saturation is a tie — ref p50 0.8857 against our
+                  0.8815, Cliff d 0.1461, under the 0.20 bar. The clause that
+                  did land is hue (d -0.5646, ours 1.44 degrees more yellow),
+                  but it landed inside a hypothesis that nulled. See CANDIDATE
+                  A below, which is NOT a proposal.
+
+  LAVA CAUSTICS   no correction proposed.
+                  H2 VOID. The brightness clause is a NULL (d -0.1598). The hue
+                  clause measured d -0.5838 — the opposite of Tim's prediction,
+                  i.e. the reference's caustics are REDDER than ours, not more
+                  yellow — and on the numbers alone H2 reads CONTRADICTED. It is
+                  VOID rather than CONTRADICTED because that axis failed the
+                  R5-C monotonicity check by a margin of 0.0015 (0.5838 at t=0
+                  against 0.5823 at t=1). A correction may not be proposed from
+                  a voided verdict, and it may not be proposed from a
+                  contradicted one either — a contradiction says the prediction
+                  was wrong, not that the board should move the other way.
+
+  STONE TOP       no correction proposed.
+                  H3 NULL. Warmth is a NULL (r-chroma d -0.1721, under the bar,
+                  and in the direction Tim predicted but not far enough). The
+                  lighter clause did land (d 0.2368, ref Ylin 0.0203 against our
+                  0.0181) but again inside a nulled hypothesis. See CANDIDATE B.
+
+  CRACK GLOW      no correction proposed, and for a second reason on top of the
+                  first: NO HYPOTHESIS WAS EVER REGISTERED FOR IT. PREREG:84
+                  lists it as a material to REPORT, not to predict. Its numbers
+                  are in COLOUR.txt step 6 and they are the LARGEST unpredicted
+                  differences in the whole run, all pointing the same way — the
+                  reference's crack glow is hotter than ours on every axis:
+                      p50        REF       OURS
+                      sat      0.7935    0.7037     Cliff d +0.5580
+                      Ylin     0.0388    0.0293     Cliff d +0.3640
+                      r-chroma 0.8576    0.7745     Cliff d +0.7528
+                      hue h'   7.8261    9.0566     (ref redder)
+                      area     4.95%     2.54% of each image's own ROI
+                  ⚠ THESE NUMBERS ARE NOT A RESULT AND MUST NOT BE ACTED ON.
+                  Nobody predicted this material, so nothing about it was fixed
+                  in advance and every choice in the class rule was free to move
+                  it. The C-8 threshold T_Lcrack decides where "warm stone" ends
+                  and "glowing seam" begins on BOTH images at once, the dot mask
+                  removes 32.8% of the reference's crack-glow pixels (COLOUR.txt
+                  step 4, R3-B), and PLATE-REF-CLASSES.png shows this class
+                  landing mostly on POOL RIMS rather than on the seams running
+                  through the stone that PREREG:84 describes. A large effect on
+                  a class that is partly an artefact of its own threshold is a
+                  reason to pre-register it and measure it properly next time,
+                  not a reason to grade anything now.
+
+================================================================================
+WHAT WOULD HAVE BEEN PROPOSED, HAD A HYPOTHESIS SURVIVED — NOT PROPOSALS
+================================================================================
+Two clauses landed inside nulled hypotheses. Under PREREG:136-137 neither may be
+acted on now. They are written out here in the C1-C8 shape ONLY so that a future
+round does not have to re-derive them, and so that "two clauses landed" is on the
+record rather than lost inside a NULL. THEY ARE NOT PROPOSED. Applying either
+one from this file would be a violation of the prereg this round ran under.
+
+  CANDIDATE A — LAVA BODY HUE.  NOT PROPOSED.
+    measured   ref p50 h' 11.0127 deg   ours p50 h' 12.4528 deg   gap -1.4402
+               Cliff d -0.5646 (large, and the largest clean effect in the run)
+    would be   a per-material hue rotation on the LAVA BODY class only,
+               bounded and two-sided per C1:   -1.44 deg  <= dh <= 0.00 deg
+               C6 caps it at the measured gap; overshoot is a fail, not a bonus.
+    why not    H1 nulled. And a hue rotation applied to lava body alone would
+               have to be shown not to drag the caustics with it, since they are
+               the same material split by a percentile (PREREG:88) — C2 forbids
+               a global move and this is close to one.
+
+  CANDIDATE B — STONE TOP LUMINANCE.  NOT PROPOSED.
+    measured   ref p50 Ylin 0.0203   ours p50 Ylin 0.0181   gap +0.0022
+               Cliff d 0.2368 (only just over the bar)
+    would be   a bounded lift of the STONE TOP class only:
+               1.000x <= k <= 1.122x   (1.122 = 0.0203 / 0.0181, the measured gap)
+    why not    H3 nulled; and the effect is 0.2368 against a bar of 0.20, which
+               is close enough to the bar that the dot-mask radius and the
+               STONE-TOP/STONE-FACE split (METHOD C-10's named limitation) are
+               both live alternative explanations for it.
+
+================================================================================
+IF TIM WANTS TO ACT ANYWAY — THE GATES THAT WOULD HAVE TO RUN
+================================================================================
+Stated so the cost is visible before he decides, not discovered after. Any
+correction, whichever one, carries all of PREREG C3-C8:
+
+  C3  the dot-core luminance floor is UNTOUCHED. Money readability is not
+      currency for an art improvement.
+  C4  ROUTE-vs-LAVA re-run, at or under the inherited bound of 40 of 1150.
+      (A figure of 3 of 1150 on this board was handed to this round in its brief.
+      NOT re-measured here — this round did not run that gate and does not vouch
+      for that number. Re-run it, do not quote it.)
+  C5  THE COLOUR LAW re-run DOTS-ON — and this is the one that is easy to get
+      wrong, because this whole audit ran dots-off. The law is the T6 clause in
+      output/dots/ (output/dots/PREREG.txt:48 "pure #FFFFFF pixels 0"), the one
+      that 1142 px of pure white shipped past when a colour law read a dots-off
+      frame. It must NOT be folded into the same frame grab as the audit.
+  C6  each correction moves the statistic TOWARD the reference by AT MOST the
+      measured gap. Overshoot fails.
+  C7  js/round.js, js/math.js, js/tables.js, js/entities.js byte-identical.
+  C8  judged DOTS-OFF by Tim, on frames, per his standing rule (5).
+
+  And one this round adds from what it measured: any per-material grade must be
+  re-measured with colour.mjs afterwards, because a bar applied to a class
+  DEFINED BY A LUMINANCE THRESHOLD re-selects its own membership (METHOD rev 5,
+  DEFECT 5). Lifting STONE TOP moves pixels across T_Ltop, so the class after the
+  lift is not the class the gap was measured on.
+
+================================================================================
+WHAT THIS ROUND RECOMMENDS INSTEAD
+================================================================================
+Not a correction — a question for Tim, and one number to put in front of him.
+
+  The measurement says the two boards are CLOSE in colour, per material, on every
+  axis he named. The thing that is NOT close is spatial: our stone is 36.2% dark
+  mortar against the reference's 13.7%, a ratio of 2.65x (COLOUR.txt step 8b).
+  Our cobbles are smaller and their grout is heavier, so at the same cell scale
+  our stone reads as a busy mosaic and the reference's reads as big flat slabs.
+  A per-pixel colour histogram is mathematically blind to that — you can shuffle
+  every pixel in an image and it does not move.
+
+  That is a CANDIDATE explanation for "it reads different while the numbers say
+  matched", and it is post-hoc, and it was not pre-registered, and it must not be
+  acted on from this file. The constants it would point at are already in the
+  tree if a future round wants them — js/game.js:2808 COB_S 0.286 (cobble lattice
+  spacing, in cells) and js/game.js:2812 COB_GROUT 0.062 (grout half-width, in
+  cells) — and naming them here is a pointer, not a proposal.
+
+  ⚠ AND IT SHOULD PROBABLY WAIT. §4.0c of the HANDOFF replaces the 25x50 board
+  with a compact ~28x31 and re-solves the camera, which changes how many device
+  px a cobble occupies and therefore how heavy the grout reads. A cobble-density
+  round run now would be re-derived immediately afterwards.
+
+================================================================================
+THE ONE THING THAT IS ACTUALLY OUTSTANDING AND CHEAP
+================================================================================
+  TIM'S CROP. It does not exist in the repository. The full-reference arm is
+  mandatory and sufficient (PREREG:109-110) so nothing above is blocked, and no
+  crop region was invented — a guessed crop would have answered his own caveat
+  with a number he never looked at. If he drops the file into
+  swoobah-man/input/crop/ , colour.mjs detects it on the next run and the
+  crop-vs-full delta becomes one line of output. That closes PREREG:13-15, which
+  is currently the only pre-registered item this round did not deliver.
