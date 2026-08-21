@@ -1,0 +1,231 @@
+THE RULER SWEEP — PART 2, WHAT CHANGED
+2026-08-22
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+THE ONE IDEA
+  `50` was conflating THREE different quantities. Separating them is the whole sweep.
+
+   1. RENDER TARGET    "render our board so a MID-BOARD cell comes out N device px", devW = round(N/per * V.W),
+                       with `per` read out of the LIVE camera solve. A free choice of output resolution.
+                       NOT a ruler. Legitimate — and the published numbers of those rounds are only
+                       reproducible at it, so ITS VALUE DOES NOT MOVE.
+                       -> ruler.renderTilePx(board)  keyed by board geometry; THROWS on an unknown board.
+
+   2. OUR RULER        px per cell of a rendered frame of OUR board, PER DEPTH. Exact by construction.
+                       -> ruler.ourCellPx(P)        straight off P.cellWDev, the camera solve.
+
+   3. REFERENCE RULER  px per cell of the reference photograph, PER DEPTH. 21.17..28.19, never a constant.
+                       -> ruler.refCellPx()         quadW(y)/N, N MEASURED
+                       -> ruler.tilePxOf(img)       any image, from its own dot lattice
+
+  Where an instrument genuinely needs ONE scalar it now takes it as a parameter with no default
+  (ruler.requireTilePx), so a caller cannot inherit yesterday's board by omitting an argument.
+
+  NOTHING WAS DELETED. Every retired literal is struck IN PLACE with the date and the reason, the way
+  js/game.js handles its own stale numbers, so a reader who finds 50 or 0.469 quoted in an older report can
+  see why it disagrees.
+
+  REUSE, NOT A SECOND RULER. output/ruler/ruler.mjs re-derives nothing: the per-image lattice fit is
+  output/stonescale/resolve/rvdots.mjs's dotsOf + pitchByDepth, imported; the board quad is
+  output/dropface/dflib.mjs's QUAD/quadW; and N is READ from output/stonescale/RULER-FIT.json, written by
+  output/stonescale/ssfit.mjs. Two rulers is how this project got here.
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+NEW FILES
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ output/ruler/ruler.mjs             THE derivation. requireTilePx · renderTilePx · ourCellPx · refCellPx ·
+                                    tilePxOf · RETIRED (the retirement record).
+ output/ruler/_control-scale.mjs    the scale-invariance control, re-runnable, with a permanent must-fail arm.
+ output/ruler/_movement.mjs         what moved, measured on the real reference, browser-free and server-free.
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+CHANGED, FILE BY FILE.  23 instrument files.
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+── VALUE-PRESERVING (a render target, re-provenanced; every number identical) ──────────────────────────────
+
+ output/tilemock2/metric.mjs:9
+   before   export const PXT = 50;              // px per tile, the reference's own scale
+   after    export { tilePxOf, requireTilePx, refCellPx, ourCellPx, renderTilePx, RETIRED } from '../ruler/ruler.mjs';
+            ...struck block...
+            export const PXT = 50;              // ✗ RETIRED 2026-08-22 — see the block above
+   why      This module is imported by both the reference bar and the tile measurement, so whatever it calls
+            "the tile size" IS the tile size of the round. Its ruler of record is now a derivation. PXT is
+            KEPT EXPORTED ON PURPOSE — output/ruler/_control-scale.mjs runs its must-fail arm through it, and
+            deleting it would cost the control its ability to show that it can see the defect.
+
+ output/stones/shot.mjs:28 + roiOf
+   before   export const PXT = 50;   ...   if (P.cellWDev[r] >= PXT * BAND[0] && ...)
+   after    export const PXT = renderTilePx('25x50', 'stones/shot.mjs');   // = 50
+            const anchor = renderTilePx({ COLS: P.COLS, ROWS: P.ROWS }, 'stones/shot.mjs roiOf');
+   why      P.COLS/P.ROWS come out of the camera solve that produced THAT VERY FRAME, so a shot of a different
+            board now asks the registry for its own render scale and THROWS if none has been solved. Same
+            board -> 50 -> every number identical. Verified: shot.mjs imports and reports PXT = 50.
+
+ output/stones/stones.mjs:145 · basegrad.mjs:53 · basegrad.mjs:653 (PXT_M) · FIXPOP/fixpop.mjs:50 ·
+ recon.mjs:80 · dots/measure.mjs:45 · recess/measure.mjs:59 · interiors/shoot.mjs:74 · channels/probe.mjs:67 ·
+ depthgrade/plateblind.mjs:70 · _qa-recess.mjs:205
+   before   const PXT = 50;                    (or `const PXT_M = 50, ROI_PX = 700;`)
+   after    const PXT = renderTilePx('25x50', '<file>');   // = 50, DERIVED from the registry
+   why      All eleven are render targets and/or anchors of the "at a matched scale" band on OUR OWN render.
+            Value identical; provenance is now a board-keyed registry entry that throws for board 28x31.
+   PROVED   ruler.renderTilePx({COLS:28,ROWS:31}) ->
+            "no render scale has been solved for board 28x31 ... do NOT inherit 25x50's 50."
+
+ output/stonescale/resolve/rvplate.mjs:21-22
+   before   export const CITED_PXT = 50;  export const OURS_CELL_MID = 52.473;
+   after    CITED_PXT stays 50, ANNOTATED as the deliberate "before" panel — this module REBUILDS the retired
+            plate so the corrected one has something to be corrected FROM, and changing it would destroy that.
+            OURS_CELL_MID is now read out of the camera solve of the subject the module resamples:
+            ourCellPx(SUBJECTS.json oursOn.P).atY(h/2), which is how colour.mjs:391 got 52.473 originally.
+   PROVED   derived = 52.47280176099582, typed was 52.473 — reproduces to 3 dp, K_SCALE 1.0494560 vs 1.049460.
+
+
+── THE RULER WAS WRONG. THESE MOVE. ───────────────────────────────────────────────────────────────────────
+
+ output/stones/{stones,basegrad,recon,FIXPOP/fixpop,B7PZERO/bar,SEEDFIX/seedfix,SEEDFIX/popfork,
+                SEEDFIX/solve}.mjs   —  REF_ANCHOR, 8 sites
+   before   const REF_ANCHOR = 50;
+            const refTileAt = (y) => REF_ANCHOR * quadW(y) / quadW(yMid);     (recon.mjs used PXT)
+   after    const REF_CELL = refCellPx();
+            const refTileAt = (y) => REF_CELL.at(y);
+            const REF_ANCHOR_RETIRED = 50;      // ✗ struck in place, kept for the sensitivity rows
+   why      REF_ANCHOR is the REFERENCE PHOTOGRAPH'S px/tile, and every reference size quoted in tiles or
+            cells divides by it. The SHAPE was already right; only the anchor was asserted. With the anchor
+            measured, `REF_ANCHOR * quadW(y)/quadW(yMid)` collapses to quadW(y)/N exactly.
+   MOVES    anchor 50.000 -> 24.485 px at mid-board (2.042x).  Across the frame 1.774x..2.425x.
+            EVERY reference LENGTH in tiles moves x2.04 LARGER.  EVERY reference AREA in tiles^2 moves x4.17.
+            stones.mjs's ADOPTED/ASSERTED paragraph is rewritten to print the derived anchor, N, the run
+            count, AND the retired number with the factor — so a reader of the new report sees both.
+
+ output/recess/reftarget.mjs:16
+   before   const PXT = 50;   // the reference's own px/tile
+            poolCells = [...inRoi.values()].map(v => v / (PXT*PXT))
+   after    per-pixel accumulation at that pixel's OWN depth: 1/(REF_CELL.at(y)^2); ROI area integrated over
+            depth; and the file now ALSO prints what the retired constant would have said, on every row.
+   MOVES    MEASURED on the real reference (output/ruler/MOVEMENT.txt, REF.bin sha256 2d5948e2..., 21 pools):
+              ROI area in cells      182.4  ->  812.9      x4.457
+              median pool, cells^2   0.755  ->  3.347      x4.435
+              p90 pool, cells^2      3.334  -> 12.868      x3.859
+              largest pool, cells^2  9.568  -> 40.621      x4.245
+              pools >= 1 cell^2          9  ->     19      x2.111
+              >=1 pools' share of ROI 15.93% -> 17.83%     x1.119   <- barely moves, and SHOULD NOT: it is a
+                                                                       ratio of two quantities carrying the
+                                                                       same ruler, so the ruler cancels.
+            Which numbers move under a ruler fix and which do not is itself the diagnostic.
+
+ output/dots/dotstat.mjs
+   before   line('  bead diameter / TILE', R.beadD / PXT, B.beadD / PXT, 3);      // R = REFERENCE, B = BOARD
+            line('  D50 / TILE',           R.d50   / PXT, B.d50   / PXT, 3);
+            line('  D10 / TILE',           R.d10   / PXT, B.d10   / PXT, 3);
+   after    each row carries its OWN tile size: R.tile = refCellPx().at(360)  (the ref crop is
+            crop(refFull, 330, 120, 700, ...), depths y 120..600, mid 360);  B.tile = renderTilePx('25x50').
+   why      Two different images at two different scales were being divided by one number. This is the
+            "at matched scale" defect in its purest form and it is three rows of a published table.
+   MOVES    the REFERENCE column of all three "/ TILE" rows x2.043 LARGER (50 / 24.472). The BOARD column and
+            every "/ PITCH" row are unchanged — PITCH was always each image's own ruler, which is why the
+            ruler-free rows of that table were right all along.
+
+ output/channels/chanstat.mjs:33
+   before   const PXT = 50;    // with the SUBJECT taken from process.argv[3]
+   after    const PXT = requireTilePx(argv[4] ...)  — A PARAMETER WITH NO DEFAULT.
+   why      The subject of this file is a command-line argument, so a typed tile size is a ruler for whatever
+            image happens to be passed. The error message names both right answers (the reference's mid-band
+            value and the 25x50 render target).
+   ⚠ BREAKING BY DESIGN: existing invocations now fail loudly instead of quietly measuring with 50.
+            usage: node chanstat.mjs <LABEL> <SRC|REF> <pxPerTile>
+
+ output/colour/colour.mjs
+   before   say('... CITED, not re-derived by this round, and that is a weakness this round did not close.')
+            J.scale = { ..., citedPXT: 50, ... }
+   after    the paragraph now says the weakness WAS closed on 2026-08-22 and that the cited number was wrong
+            by 1.77-2.36x, prints the measured ruler, and adds the real ours-vs-reference ratio.
+            J.scale key renamed citedPXT -> citedPXT_RETIRED (it was machine-readable, therefore inheritable)
+            with refCellDerived {N, nRuns, y120, yMid, y630} and oursOverRefAtMid beside it.
+   note     the RESIDUAL row is annotated rather than removed: `oursCellMid / 50` compared OUR render scale
+            with OUR render scale and was therefore always ~1.05. It never said anything about the reference.
+
+
+── THE TWO INSTRUMENT PINS ────────────────────────────────────────────────────────────────────────────────
+
+ output/joint/field.mjs:34
+   before   RECESS_M: 0.469,   // js/game.js:2682   (typed; source has read 0.420 since 2026-08-21)
+   after    RECESS_M: SRC_C.RECESS_M    where SRC_C = sourceConsts()  — output/gated/glib.mjs, reading
+            js/game.js by DECLARATION, not by line number.
+            CRACK_T0, CRACK_T1 and CHAN_WIDEN derived the same way (they had NOT drifted — checked — but they
+            are the same class of hazard and they are the other three the port gate compares).
+            The typed values are kept as `export const C_RETIRED`.
+   PROVED   field.mjs now reports C.RECESS_M = 0.42, C.CHAN_WIDEN = 0.062, RECESS_MIN_M = 0.28.
+   effect   output/veins/veins.mjs PART A stops printing
+              *** THE PORT HAS DRIFTED FROM THE SOURCE — PART A IS ABOUT A DIFFERENT BOARD ***
+            over rows that were VALID. Verified independently, as the brief asked: recessInset (field.mjs:182),
+            insetField (:189) and lavaMask (:198) all take `m` as an explicit argument and veins.mjs's
+            widthAt(m) always passes one, so C.RECESS_M was never in that path.
+   ⚠ HONEST NOTE: with all four derived, the PORT_OK comparison is now between two readers of the same file
+            and can no longer fail by drift. It is KEPT and RE-LABELLED — it now guards against the reader
+            itself breaking, and it still prints both sets of values. That is stated at the gate, in the file.
+            NO BAR WAS MOVED: the gate's rule is unchanged, only what can make it fire.
+
+ output/veins/veins.mjs:355
+   before   const KNOWN = { wrong: 9, deadH: 2, deadV: 1, shuffled: 478 };   // the SHIPPED board
+            const seesIt = ship.census.wrong === KNOWN.wrong && ...
+   after    const KNOWN = { wrong: 36, deadH: 2, deadV: 1 };                 // m 0.469 + gated face, SERVED
+            const seesIt = r469.census.wrong === KNOWN.wrong && ...
+   why      The shipped board moved with RECESS_M, so the instrument began disowning its own primary answer:
+            "*** THE CENSUS IS NOT THE PUBLISHED INSTRUMENT, NO ROW BELOW COUNTS ***" over a census that was
+            working. The served arm is a SUBSTITUTION — f3lib.serveF rewrites the one declaration and 500s
+            unless the substitution count is exactly 1 — so that board is rebuilt from scratch every run and
+            is INDEPENDENT of what js/game.js currently ships. It reproduced exactly (SWEEP2.txt F gate
+            [0, 0.30] row: 36 of 1150, deadH 2, deadV 1).
+   kept     the shipped board is STILL measured and STILL printed, now labelled INFORMATIONAL, with the note
+            that SWEEP2.txt's numbers were taken at RECESS_M 0.469 and the game now ships 0.420 — so a
+            difference there is the GAME having moved, not the instrument having broken.
+            The SHUFFLED must-fail control is separated out; it is a control, not part of the anchor.
+
+ output/veins/veins.mjs:112  (same class, found while there)
+   before   eight TYPED line cites, EVERY ONE STALE (RECESS_M :2708 -> actually :2724; CHAN_WIDEN :3493 ->
+            :3575; RECESS_MIN_M :3825 -> :3935; recessInset :3826 -> ...)
+   after    found by regex over js/game.js at run time and printed. A citation that points at the wrong line
+            is worse than none: a reader who follows it and finds something else stops trusting cites.
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+DELIBERATELY NOT CHANGED, WITH THE REASON
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ output/stones/SEEDFIX/metric-8777e45.mjs:9   `export const PXT = 50`
+        A PINNED COPY — `git show 8777e45:output/tilemock2/metric.mjs` verbatim. Its whole value is being
+        byte-identical to a past commit; editing it destroys the only thing it is for. Its PXT is never
+        imported (only measureAll, cobbles and SEG are). Left alone.
+
+ output/stonescale/resolve/rvplate.mjs:21     CITED_PXT = 50
+        Rebuilds the retired plate as the "before" panel of a before/after comparison. Must stay 50.
+
+ output/colour/sheet/sheet.mjs and output/colour/sheet/page-1-verdict.html
+        A PUBLISHED verdict page rendering a past audit's findings. Rewriting its prose would rewrite a
+        published finding. RECORDED, not changed — that is Tim's call.
+
+ output/stonescale/{STONESCALE,CONTRADICTION}.txt, resolve/{RESOLVE.txt,RESOLVE.json,rvresolve.mjs}
+        THE ROUND THAT FOUND THIS. Its text is the record of the finding and stays verbatim.
+
+ output/stonescale/ssprofile.mjs:47-50        four typed per-depth px/cell values
+        Right SHAPE (per-depth), typed values, close to measured. Not swept this round: it is a diagnostic
+        printer with no downstream consumer. FLAGGED — see uncertainties.
+
+ output/dots/measure.mjs:288 and output/recess/measure.mjs:317
+        OUR board's pool sizes in cells^2, divided by the render target rather than by cellWDev at each
+        pixel's own depth. Inside their 700x700 mid-board ROI our cell runs ~49.9..53.0 px against a 50 px
+        target, so the error is bounded at a few percent — but it is not zero, and it is the same defect
+        class. NOT changed, because correcting it moves a published number on a browser-driven instrument
+        this round cannot re-run. FLAGGED — see uncertainties.
+
+ _qa-mapref.mjs:13 · _qa-rectify.mjs:29 · _qa-ruinpal.mjs:76        `characterpacman/map.jpg`
+        THE FILE NO LONGER EXISTS (directory listed 2026-08-22). All three will fail on a missing file.
+        NOT REPOINTED — which reference replaces it is Tim's call.
+
+ js/ — NOT ONE CHARACTER. js/round.js, js/math.js, js/tables.js, js/entities.js untouched by any route.
+ THE CAST — untouched. output/mapround/ holds no tile-size literal at all (castfloor.mjs already derives from
+        the live view), so the sweep had no reason to go near it. No cast or camera number was re-run,
+        re-solved or refreshed.
+ NO BAR, THRESHOLD OR VERDICT WAS ADJUSTED anywhere, and nothing was re-baselined or re-pinned.

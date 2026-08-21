@@ -1,0 +1,53 @@
+WHAT MOVED — THE REFERENCE, MEASURED WITH THE OLD RULER AND THE NEW ONE
+================================================================================================================
+subject           output/stonescale/resolve/REF.bin  1280x720  sha256 2d5948e234229c2a
+                  = C:\Users\Erstr\OneDrive\Bureaublad\characterpacman\map new.jpg
+statistic         LAVA POOL AREA IN CELLS^2, output/recess/reftarget.mjs:38-48, ROI 950x480 at 110,80
+
+THE RULER ITSELF
+----------------------------------------------------------------------------------------------------------------
+  ✗ RETIRED   50.000 px/cell, FLAT   — output/tilemock2/metric.mjs:9, no derivation site
+  ✓ DERIVED   quadW(y)/N,  N = 37.5327 cells MEASURED over 11 of the reference's own
+              horizontal dot runs (output/stonescale/ssfit.mjs -> RULER-FIT.json)
+      image y     derived px/cell     retired      ratio (retired/derived)
+         80           20.617          50.000        2.4252x
+        200           22.269          50.000        2.2453x
+        300           23.646          50.000        2.1146x
+        361           24.485          50.000        2.0420x
+        450           25.711          50.000        1.9447x
+        560           27.225          50.000        1.8365x
+
+THE STATISTIC
+----------------------------------------------------------------------------------------------------------------
+  pools found (unchanged — the CLASSIFIER did not move, only the ruler)   21
+  ROI area in cells        ✗ 182.4      ✓ 812.9      x4.457
+
+  largest 12 pools, cells^2
+    ✗ RETIRED   9.57 · 3.37 · 3.33 · 2.99 · 2.97 · 1.85 · 1.84 · 1.73 · 1.42 · 0.90 · 0.75 · 0.63
+    ✓ DERIVED   40.62 · 13.02 · 12.87 · 12.46 · 12.36 · 8.85 · 8.80 · 6.24 · 6.04 · 3.98 · 3.35 · 3.11
+
+  statistic                            ✗ RETIRED (50 flat)  ✓ DERIVED (21.2..28.2)    factor
+  ------------------------------------------------------------------------------------------------
+  median pool, cells^2                               0.755                   3.347    x4.435
+  p90 pool, cells^2                                  3.334                  12.868    x3.859
+  largest pool, cells^2                              9.568                  40.621    x4.245
+  pools >= 1 cell^2 (count)                          9.000                  19.000    x2.111
+
+  the >=1 cell^2 pools hold   ✗ 15.93%   ✓ 17.83%  of the ROI
+  (that one barely moves, and it SHOULD NOT: it is a RATIO of two quantities that carry the
+   same ruler, so the ruler cancels. Which of a report's numbers move under a ruler fix and
+   which do not is itself the diagnostic.)
+
+READ THIS THE RIGHT WAY ROUND
+----------------------------------------------------------------------------------------------------------------
+  The reference's lava pools are ~4.4x LARGER IN CELLS than every earlier report said.
+  Nothing about the reference changed. The ruler was 2.0-2.4x too long, so everything measured
+  in cells came back too small, and every "ours vs the reference, at matched scale" comparison
+  built on it was reading a reference that had been shrunk by a factor of four in area.
+  That is output/stonescale/CONTRADICTION.txt's inverted stone-size verdict, at its source.
+
+  ⚠ NOT RE-RUN HERE, AND DELIBERATELY SO: output/stones/stones.mjs, basegrad.mjs, recon.mjs,
+    FIXPOP/fixpop.mjs, B7PZERO/bar.mjs and SEEDFIX/* all carried the same retired anchor
+    (REF_ANCHOR = 50) and are now derived. Their published reference-side rows will move by
+    the same ~2.04x in length and ~4.17x in area. Re-running them needs a dev server and a
+    browser and is a separate round; no bar, threshold or verdict was adjusted to absorb it.

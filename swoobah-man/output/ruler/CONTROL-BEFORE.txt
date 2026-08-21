@@ -1,0 +1,50 @@
+THE RULER SWEEP'S SCALE-INVARIANCE CONTROL
+================================================================================================================
+tree state          UN-SWEPT — metric.mjs's ruler of record is the bare literal PXT
+statistic           POOL AREA IN CELLS^2   (output/recess/reftarget.mjs:44  area_px / (PXT*PXT))
+synthetic subject   20x11 cells, 6 lava rectangles, one dot per non-pool cell
+two tile sizes      T = 24 px/cell and T = 50 px/cell   -> factor 2.0833x
+                    480x264 px and 1000x550 px — THE SAME BOARD IN CELLS
+ground truth        12.000 · 9.000 · 6.000 · 6.000 · 4.000 · 2.000  cells^2
+tolerance           1%  (a scale-invariant answer must AGREE across the two sizes)
+
+── ARM AS-FOUND ────────────────────────────────────────────────────────────────────────────────────────
+   ruler: output/tilemock2/metric.mjs PXT — the bare literal, struck but kept live
+   px per cell read back            T=24: 50.000      T=50: 50.000
+   pool areas at T=24 (cells^2)      2.765 · 2.074 · 1.382 · 1.382 · 0.922 · 0.461
+   pool areas at T=50 (cells^2)      12.000 · 9.000 · 6.000 · 6.000 · 4.000 · 2.000
+   pools found                      6 at T=24, 6 at T=50 (truth 6) OK
+   worst DISAGREEMENT across sizes  76.96%  (pool 2: 2.074 vs 9.000 cells^2)
+   worst error vs GROUND TRUTH      76.96%
+   -> *** FAIL *** the answer CHANGES with the tile size and the answer is WRONG — a 2.0833x ruler error becomes a 4.340x area error.
+
+── ARM TREE     ────────────────────────────────────────────────────────────────────────────────────────
+   ruler: output/tilemock2/metric.mjs PXT — a constant (tree is UN-SWEPT)
+   px per cell read back            T=24: 50.000      T=50: 50.000
+   pool areas at T=24 (cells^2)      2.765 · 2.074 · 1.382 · 1.382 · 0.922 · 0.461
+   pool areas at T=50 (cells^2)      12.000 · 9.000 · 6.000 · 6.000 · 4.000 · 2.000
+   pools found                      6 at T=24, 6 at T=50 (truth 6) OK
+   worst DISAGREEMENT across sizes  76.96%  (pool 2: 2.074 vs 9.000 cells^2)
+   worst error vs GROUND TRUTH      76.96%
+   -> *** FAIL *** the answer CHANGES with the tile size and the answer is WRONG — a 2.0833x ruler error becomes a 4.340x area error.
+
+── ARM DERIVED  ────────────────────────────────────────────────────────────────────────────────────────
+   ruler: output/ruler/ruler.mjs tilePxOf(img).mid — from the image's own lattice
+   px per cell read back            T=24: 24.000      T=50: 50.000
+   pool areas at T=24 (cells^2)      12.000 · 9.000 · 6.000 · 6.000 · 4.000 · 2.000
+   pool areas at T=50 (cells^2)      12.000 · 9.000 · 6.000 · 6.000 · 4.000 · 2.000
+   pools found                      6 at T=24, 6 at T=50 (truth 6) OK
+   worst DISAGREEMENT across sizes  0.00%
+   worst error vs GROUND TRUTH      0.00%
+   -> PASS — scale-invariant AND correct.
+
+VERDICT
+================================================================================================================
+  the must-fail arm (AS-FOUND) FAILED, as it must. The control can see the defect.
+  the TREE arm                 FAILED — the tree's ruler of record is NOT scale-invariant.
+  the DERIVED arm              PASSED — ruler.mjs's derivation is scale-invariant.
+
+  CONTROL VALID   YES
+  TREE STATE      UN-SWEPT
+  SWEEP VERIFIED  NO   (expected on the un-swept tree — this is the pre-sweep FAIL)
+

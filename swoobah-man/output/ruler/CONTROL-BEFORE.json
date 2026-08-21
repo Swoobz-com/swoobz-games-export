@@ -1,0 +1,107 @@
+{
+ "date": "2026-08-21",
+ "swept": false,
+ "statistic": "pool area in cells^2 (output/recess/reftarget.mjs:44)",
+ "tileSizes": [
+  24,
+  50
+ ],
+ "factor": 2.0833333333333335,
+ "tolerance": 0.01,
+ "groundTruthCells": [
+  12,
+  9,
+  6,
+  6,
+  4,
+  2
+ ],
+ "arms": [
+  {
+   "arm": "AS-FOUND",
+   "how": "output/tilemock2/metric.mjs PXT — the bare literal, struck but kept live",
+   "rulerA": 50,
+   "rulerB": 50,
+   "cellsA": [
+    2.7648,
+    2.0736,
+    1.3824,
+    1.3824,
+    0.9216,
+    0.4608
+   ],
+   "cellsB": [
+    12,
+    9,
+    6,
+    6,
+    4,
+    2
+   ],
+   "worstDisagreement": 0.7696000000000001,
+   "worstVsTruth": 0.7696000000000001,
+   "invariant": false,
+   "correct": false,
+   "pass": false,
+   "mustFail": true
+  },
+  {
+   "arm": "TREE",
+   "how": "output/tilemock2/metric.mjs PXT — a constant (tree is UN-SWEPT)",
+   "rulerA": 50,
+   "rulerB": 50,
+   "cellsA": [
+    2.7648,
+    2.0736,
+    1.3824,
+    1.3824,
+    0.9216,
+    0.4608
+   ],
+   "cellsB": [
+    12,
+    9,
+    6,
+    6,
+    4,
+    2
+   ],
+   "worstDisagreement": 0.7696000000000001,
+   "worstVsTruth": 0.7696000000000001,
+   "invariant": false,
+   "correct": false,
+   "pass": false,
+   "mustFail": false
+  },
+  {
+   "arm": "DERIVED",
+   "how": "output/ruler/ruler.mjs tilePxOf(img).mid — from the image's own lattice",
+   "rulerA": 24,
+   "rulerB": 50,
+   "cellsA": [
+    12,
+    9,
+    6,
+    6,
+    4,
+    2
+   ],
+   "cellsB": [
+    12,
+    9,
+    6,
+    6,
+    4,
+    2
+   ],
+   "worstDisagreement": 0,
+   "worstVsTruth": 0,
+   "invariant": true,
+   "correct": true,
+   "pass": true,
+   "mustFail": false
+  }
+ ],
+ "controlValid": true,
+ "sweepVerified": false
+}

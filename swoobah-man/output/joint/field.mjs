@@ -25,13 +25,50 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sourceConsts } from '../gated/glib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 
-/* ── THE CONSTANTS, each quoted with its line ───────────────────────────── */
+/* ── THE CONSTANTS ──────────────────────────────────────────────────────────
+ * ⚠ FOUR OF THEM ARE NO LONGER TYPED. RULER SWEEP, 2026-08-22.
+ *
+ * ✗ STRUCK, NOT DELETED — what stood here until 2026-08-22:
+ *      RECESS_M:     0.469,   // js/game.js:2682  (the value under solve)
+ *      CRACK_T0:     0.56,    // :3079
+ *      CRACK_T1:     1.05,    // :3080
+ *      CHAN_WIDEN:   0.062,   // :3170
+ *
+ * RECESS_M HAD DRIFTED. js/game.js:2724 has read `var RECESS_M = 0.420` since
+ * 2026-08-21 (Tim picked it by eye off the dots-off ladder). The typed 0.469
+ * therefore made output/veins/veins.mjs's PORT_OK gate print
+ *   *** THE PORT HAS DRIFTED FROM THE SOURCE — PART A IS ABOUT A DIFFERENT BOARD ***
+ * over rows that were in fact VALID: recessInset / insetField / lavaMask below
+ * all take `m` as an EXPLICIT ARGUMENT and none of them reads C.RECESS_M when
+ * the caller passes one, and veins.mjs always passes one (widthAt(m)). So the
+ * gate was permanent red over a correct answer — which is how readers learn to
+ * skim past red, and is exactly the failure mode that let four green-but-blind
+ * checks survive in this tree.
+ *
+ * The four are now READ OUT OF js/game.js by output/gated/glib.mjs's
+ * sourceConsts() — the same reader output/veins/veins.mjs already uses for its
+ * SRC, so there is ONE reader and it cannot disagree with itself.
+ *
+ * THE STRUCK LINE NUMBERS ABOVE ARE ALSO WHY, AND THIS ROUND WATCHED IT HAPPEN.
+ * Every one of them was already stale when this file was swept. Then, WHILE THE
+ * SWEEP WAS RUNNING on 2026-08-22, another round turned FACE_ON on and js/game.js
+ * grew by ~570 lines — so the line numbers this comment was ABOUT TO QUOTE as
+ * "the correct ones" moved within the hour. A line number is not a citation of a
+ * constant, it is a citation of a moment. sourceConsts matches the DECLARATION,
+ * so it cannot go stale that way at all, and no number is written down here.
+ * (RECESS_M was 0.420 before that edit and 0.420 after it — checked, not assumed.)
+ *
+ * The remaining ten are still typed and still carry line cites; they have NOT
+ * moved (checked 2026-08-22) but they are the same class of hazard and the next
+ * round that touches this file should read them the same way. */
+const SRC_C = sourceConsts();                    // js/game.js, read not remembered
 export const C = Object.freeze({
-  RECESS_M:     0.469,   // js/game.js:2682  (the value under solve; overridable)
+  RECESS_M:     SRC_C.RECESS_M,     // DERIVED — js/game.js `var RECESS_M`
   RECESS_DFP:   16,      // :2683
   RECESS_W1:    2.70,    // :2687
   RECESS_W2:    0.95,    // :2688
@@ -42,9 +79,15 @@ export const C = Object.freeze({
   RECESS_WD:    3.20,    // :2720
   RECESS_DOM:   1.50,    // :2721
   RECESS_SLACK: 0.26,    // :2728
-  CRACK_T0:     0.56,    // :3079
-  CRACK_T1:     1.05,    // :3080
-  CHAN_WIDEN:   0.062,   // :3170
+  CRACK_T0:     SRC_C.CRACK_T0,     // DERIVED — js/game.js `var CRACK_T0`
+  CRACK_T1:     SRC_C.CRACK_T1,     // DERIVED — js/game.js `var CRACK_T1`
+  CHAN_WIDEN:   SRC_C.CHAN_WIDEN,   // DERIVED — js/game.js `var CHAN_WIDEN`
+});
+/* ✗ the values that were typed here, kept so a reader who finds one of them
+ * quoted in an older report can see why it disagrees. RULER SWEEP 2026-08-22. */
+export const C_RETIRED = Object.freeze({
+  RECESS_M: 0.469, CRACK_T0: 0.56, CRACK_T1: 1.05, CHAN_WIDEN: 0.062,
+  note: 'typed until 2026-08-22; RECESS_M had drifted from js/game.js (0.420 since 2026-08-21)',
 });
 export const RECESS_MIN_M = C.RECESS_SLACK + 0.02;      // js/game.js:3500
 

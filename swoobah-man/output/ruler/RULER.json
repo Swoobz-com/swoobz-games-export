@@ -1,0 +1,336 @@
+{
+ "round": "RULER SWEEP",
+ "date": "2026-08-22",
+ "why": "PXT = 50 had no derivation site and was three different quantities at once. A compact map candidate changes px-per-tile everywhere, so any instrument still holding the literal would measure the new board with the old board's ruler and report confident wrong numbers on day one.",
+ "scope": "instrument tree only (output/, _qa-*.mjs). js/ untouched by any route. The cast, the camera solves, the RTP/ladder files, dots logic, rounds, phases and the Warden are untouched and nothing of theirs was re-run, re-solved or refreshed.",
+ "theThreeQuantitiesThat50WasConflating": {
+  "1_renderTarget": {
+   "what": "device px per MID-BOARD cell of a rendered frame. A CHOICE of output resolution, not a ruler.",
+   "api": "ruler.renderTilePx(board)",
+   "registry": {
+    "25x50": {
+     "tilePx": 50,
+     "what": "RENDER TARGET, not a ruler: device px per MID-BOARD cell of the rendered frame. devW = round(tilePx / per * V.W).",
+     "provenance": "as found in output/dots/measure.mjs:45, output/recess/measure.mjs:59, output/interiors/shoot.mjs:74, output/channels/probe.mjs:67, output/depthgrade/plateblind.mjs:70 — all five agreed, and the published numbers of those rounds are only reproducible at this value. HELD, not re-chosen: this sweep changes rulers, not bars.",
+     "board": "js/maze.js:32 W=25 H=50",
+     "solvedFor": "the shipped camera (js/game.js POV solve), device pixel ratio 3, viewport 393x852 (output/pitch/grab.mjs:141,226)"
+    }
+   },
+   "unknownBoard": "THROWS",
+   "provedThrows": "ruler.renderTilePx({COLS:28,ROWS:31}) -> \"no render scale has been solved for board 28x31 ... do NOT inherit 25x50's 50.\""
+  },
+  "2_ourRuler": {
+   "what": "px per cell of OUR rendered frame, PER DEPTH. Exact by construction.",
+   "api": "ruler.ourCellPx(P)",
+   "source": "P.cellWDev — the camera solve of the board being measured (output/stones/shot.mjs:89)",
+   "pinnedFrame": {
+    "subject": "output/stonescale/resolve/SUBJECTS.json oursOn",
+    "w": 1131,
+    "h": 1989,
+    "fp": "eae7919d3b0c488105a5cae42fd22cfe119a898bc10c6c9a2930790449d7dbd7"
+   },
+   "rows": 50,
+   "farRow0": 42.30654365314788,
+   "midRow": 53.59265475668089,
+   "nearRowLast": 72.04273162358307,
+   "min": 42.30654365314788,
+   "max": 72.04273162358307,
+   "spreadFarToNear": 1.7028744350809812,
+   "atImageVerticalCentre": 52.47280176099582,
+   "note": "our board recedes over 50 rows: 42.31 px at the far row to 72.04 at the near row. \"The cell size\" was never one number on our side either."
+  },
+  "3_referenceRuler": {
+   "what": "px per cell of the reference photograph, PER DEPTH. NOT a constant — it is a pitched photograph.",
+   "api": "ruler.refCellPx()",
+   "formula": "pxPerCell(y) = quadW(y) / N",
+   "source": "output/stonescale/RULER-FIT.json refN (ssfit.mjs, measured from the reference's own horizontal dot runs); quad = output/dropface/dflib.mjs QUAD; pxPerCell(y)=quadW(y)/N",
+   "N": 37.53266679810997,
+   "NspreadP10P90": [
+    37.00723064568487,
+    39.68358648927782
+   ],
+   "nRuns": 11,
+   "quad": {
+    "yTop": 92,
+    "yBot": 630
+   },
+   "byDepth": {
+    "y120": 21.167384821347035,
+    "y200": 22.26877977910972,
+    "y300": 23.645523476313077,
+    "y361": 24.485337131607125,
+    "y400": 25.022267173516436,
+    "y500": 26.399010870719792,
+    "y600": 27.775754567923144,
+    "y630": 28.188777677084154
+   },
+   "far": 21.167384821347035,
+   "mid": 24.485337131607125,
+   "near": 28.188777677084154,
+   "scalarWithoutADepth": "THROWS"
+  },
+  "4_anyImage": {
+   "what": "px per cell of an arbitrary board image, derived from THAT IMAGE'S OWN dot lattice",
+   "api": "ruler.tilePxOf(img)",
+   "source": "output/stonescale/resolve/rvdots.mjs dotsOf + pitchByDepth, IMPORTED — not a second copy",
+   "carriesUnclosedBinary": "STONESCALE.txt §6 uncertainty 1 — is the REFERENCE one dot per cell or two? A PARAMETER (dotsPerCell), never a silent assumption. If it is two, every reference figure in cell units is out by 2x."
+  },
+  "5_scalar": {
+   "what": "a single scalar tile size where an instrument genuinely needs one",
+   "api": "ruler.requireTilePx(v, who)",
+   "default": null,
+   "onOmission": "THROWS"
+  }
+ },
+ "theRetiredConstant": {
+  "literal": 50,
+  "namesItWoreInTheTree": [
+   "PXT",
+   "PXT_M",
+   "REF_ANCHOR",
+   "CITED_PXT"
+  ],
+  "root": "output/tilemock2/metric.mjs:9",
+  "derivationSite": null,
+  "trailEndsAt": [
+   "output/tilemock/refscale.mjs:4-5 — an ASSUMED 46 px",
+   "output/tilemock2/refbar.mjs:35 — a say() string ASSERTING 50"
+  ],
+  "asAReferenceRuler": {
+   "verdict": "WRONG, and this is the one that bit",
+   "correctAtMidBoard": 24.485337131607125,
+   "factorTooLarge": 2.042038454739389,
+   "areaFactor": 4.169921050634432,
+   "acrossFrame": {
+    "atQuadTop": 2.405940179366024,
+    "atQuadBottom": 1.7737555197594506
+   }
+  },
+  "asARenderTarget": {
+   "verdict": "FINE",
+   "valueHeld": 50,
+   "board": "25x50",
+   "note": "only its provenance changed; every number identical"
+  },
+  "struckNotDeleted": [
+   "output/tilemock2/metric.mjs:9   export const PXT = 50   <- struck, kept exported for the must-fail control",
+   "output/stones/shot.mjs:28       export const PXT = 50   <- struck",
+   "output/stones/SEEDFIX/metric-8777e45.mjs:9  export const PXT = 50  <- a PINNED COPY, left alone by design"
+  ]
+ },
+ "inventory": {
+  "filesHoldingALiteral": 23,
+  "pxtDefinitions": 3,
+  "pxtLocalRedeclarations": 13,
+  "pxtImporters": 5,
+  "refAnchorSites": 8,
+  "typedMeasurementFiles": 3,
+  "instrumentPins": 2,
+  "proseOnlyFiles": 14,
+  "filesChanged": 23,
+  "newFiles": 3,
+  "noteOnTheBriefsCounts": "the brief said 3 definitions + 12 re-declarations across 22 files. _qa-recess.mjs:205 is a THIRTEENTH re-declaration, outside the tree RESOLVE.txt swept; and REF_ANCHOR is 8 FURTHER sites of the same retired constant under a name no grep for 'PXT' would find. True live blast radius: 24 sites under four names."
+ },
+ "control": {
+  "file": "output/ruler/_control-scale.mjs",
+  "statistic": "pool area in cells^2 (output/recess/reftarget.mjs:44)",
+  "statisticClass": "BOARD ART (lava geometry) — deliberately not a cast statistic",
+  "tileSizes": [
+   24,
+   50
+  ],
+  "factor": 2.0833333333333335,
+  "tolerance": 0.01,
+  "groundTruthCells": [
+   12,
+   9,
+   6,
+   6,
+   4,
+   2
+  ],
+  "derivedArmIsNeverToldTheTileSize": true,
+  "before": {
+   "swept": false,
+   "controlValid": true,
+   "sweepVerified": false,
+   "arms": [
+    {
+     "arm": "AS-FOUND",
+     "pass": false,
+     "worstDisagreement": 0.7696000000000001,
+     "worstVsTruth": 0.7696000000000001
+    },
+    {
+     "arm": "TREE",
+     "pass": false,
+     "worstDisagreement": 0.7696000000000001,
+     "worstVsTruth": 0.7696000000000001
+    },
+    {
+     "arm": "DERIVED",
+     "pass": true,
+     "worstDisagreement": 0,
+     "worstVsTruth": 0
+    }
+   ]
+  },
+  "after": {
+   "swept": true,
+   "controlValid": true,
+   "sweepVerified": true,
+   "arms": [
+    {
+     "arm": "AS-FOUND",
+     "pass": false,
+     "worstDisagreement": 0.7696000000000001,
+     "worstVsTruth": 0.7696000000000001
+    },
+    {
+     "arm": "TREE",
+     "pass": true,
+     "worstDisagreement": 0,
+     "worstVsTruth": 0
+    },
+    {
+     "arm": "DERIVED",
+     "pass": true,
+     "worstDisagreement": 0,
+     "worstVsTruth": 0
+    }
+   ]
+  },
+  "verdict": "FAILED on the un-swept tree (76.96% disagreement), PASSED on the swept tree (0.00%), and the must-fail arm fails in BOTH runs. The control can see the defect, so the sweep is verified."
+ },
+ "numbersThatMoved": {
+  "referencePoolAreas": {
+   "instrument": "output/recess/reftarget.mjs",
+   "measuredBy": "output/ruler/_movement.mjs (browser-free, server-free)",
+   "subject": {
+    "w": 1280,
+    "h": 720,
+    "fp": "2d5948e234229c2a4b60a8b615772629a1fc3171efe8a7a1e20737632208d4b8",
+    "path": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\characterpacman\\map new.jpg"
+   },
+   "nPools": 21,
+   "roiCells": {
+    "retired": 182.4,
+    "derived": 812.8903636104635
+   },
+   "median": {
+    "retired": 0.7548,
+    "derived": 3.3473260098936817
+   },
+   "p90": {
+    "retired": 3.3344,
+    "derived": 12.868050078561003
+   },
+   "largest": {
+    "retired": 9.5684,
+    "derived": 40.62136103539563
+   },
+   "readTheRightWayRound": "the reference's lava pools are ~4.4x LARGER in cells than every earlier report said. Nothing about the reference changed.",
+   "whatDidNotMove": "the >=1-cell pools' SHARE of the ROI (15.93% -> 17.83%): a ratio of two quantities carrying the same ruler, so the ruler cancels. Which numbers move under a ruler fix and which do not is itself the diagnostic."
+  },
+  "referenceLengthsInTilesEverywhereElse": {
+   "lengthFactor": 2.042038454739389,
+   "areaFactor": 4.169921050634432,
+   "files": [
+    "output/stones/stones.mjs",
+    "output/stones/basegrad.mjs",
+    "output/stones/recon.mjs",
+    "output/stones/FIXPOP/fixpop.mjs",
+    "output/stones/B7PZERO/bar.mjs",
+    "output/stones/SEEDFIX/seedfix.mjs",
+    "output/stones/SEEDFIX/popfork.mjs",
+    "output/stones/SEEDFIX/solve.mjs"
+   ],
+   "status": "NOT RE-RUN — every one needs a dev server and a browser; that is a separate round. NO BAR, THRESHOLD OR VERDICT WAS ADJUSTED TO ABSORB IT."
+  },
+  "dotstatPerTileRows": {
+   "factor": 2.0431872831991447,
+   "rows": [
+    "bead diameter / TILE",
+    "D50 / TILE",
+    "D10 / TILE"
+   ],
+   "note": "REFERENCE column only. The BOARD column and every \"/ PITCH\" row are unchanged — PITCH was always each image's own ruler, which is why the ruler-free rows of that table were right all along."
+  }
+ },
+ "instrumentPins": {
+  "output/joint/field.mjs:34": {
+   "was": 0.469,
+   "now": "DERIVED from js/game.js via output/gated/glib.mjs sourceConsts()",
+   "sourceValue": 0.42,
+   "sourceLine": "js/game.js:2724 var RECESS_M = 0.420",
+   "alsoDerived": [
+    "CRACK_T0",
+    "CRACK_T1",
+    "CHAN_WIDEN"
+   ],
+   "alsoDerivedHadDrifted": false,
+   "retiredKept": "export const C_RETIRED",
+   "verifiedIndependently": "recessInset (field.mjs:182), insetField (:189) and lavaMask (:198) all take m as an explicit argument, and veins.mjs widthAt(m) always passes one — so C.RECESS_M was never in the path the drift banner covered. Those rows were VALID.",
+   "honestNote": "with all four derived, veins.mjs PORT_OK can no longer fail by drift — it now compares two readers of the same file. It is KEPT and RE-LABELLED to say exactly that. The gate rule is unchanged; only what can make it fire changed."
+  },
+  "output/veins/veins.mjs:355": {
+   "was": {
+    "wrong": 9,
+    "deadH": 2,
+    "deadV": 1,
+    "shuffled": 478,
+    "arm": "the SHIPPED board"
+   },
+   "now": {
+    "wrong": 36,
+    "deadH": 2,
+    "deadV": 1,
+    "arm": "m 0.469 + gated face — a SERVED substitution, independent of the shipped RECESS_M",
+    "src": "output/gated/SWEEP2.txt F gate [0,0.30] row"
+   },
+   "whyItIsIndependent": "f3lib.serveF rewrites the one RECESS_M declaration and 500s unless the substitution count is exactly 1, so that board is rebuilt from scratch every run.",
+   "shippedBoardStatus": "still measured, still printed, now labelled INFORMATIONAL with the note that SWEEP2.txt was taken at RECESS_M 0.469 and the game ships 0.420",
+   "shuffledControl": "separated out — it is a must-fail control, not part of the anchor"
+  },
+  "output/veins/veins.mjs:112": {
+   "was": "eight TYPED line cites, every one stale",
+   "now": "found by regex over js/game.js at run time and printed"
+  }
+ },
+ "notChanged": {
+  "output/stones/SEEDFIX/metric-8777e45.mjs:9": "a PINNED verbatim copy of commit 8777e45; editing it destroys its only purpose. Its PXT is never imported (only measureAll, cobbles, SEG are).",
+  "output/stonescale/resolve/rvplate.mjs:21 CITED_PXT": "deliberately still 50 — it REBUILDS the retired plate as the \"before\" panel of a before/after comparison.",
+  "output/colour/sheet/*": "a PUBLISHED verdict page rendering a past audit. Recorded, not rewritten — that is Tim's call.",
+  "output/stonescale/{STONESCALE,CONTRADICTION}.txt, resolve/*": "the round that FOUND this. Its text is the record and stays verbatim.",
+  "output/stonescale/ssprofile.mjs:47-50": "four TYPED per-depth px/cell values (28.0 / 20.9 / 52.3 / 45.7). Right shape, typed. Diagnostic printer with no downstream consumer. FLAGGED.",
+  "output/dots/measure.mjs:288, output/recess/measure.mjs:317": "OUR pool sizes in cells^2 divided by the render target rather than by cellWDev at each pixel's own depth. Bounded at a few percent inside the 700x700 mid-board ROI (our cell runs ~49.9..53.0 there against a 50 target) but not zero. Browser-driven; cannot be re-run this round. FLAGGED.",
+  "js/**": "NOT ONE CHARACTER. js/round.js, js/math.js, js/tables.js, js/entities.js untouched by any route.",
+  "cast_camera_rtp_dots_rounds_phases_warden": "untouched. output/mapround/ holds no tile-size literal at all — castfloor.mjs already derives from the live view (V.TILE, tileCSS, setup.CAST_CELL) — so the sweep had no reason to go near the cast and did not.",
+  "barsThresholdsVerdicts": "NONE adjusted. Nothing re-baselined, nothing re-pinned."
+ },
+ "mapJpgMissing": {
+  "confirmed": "2026-08-22, directory listed",
+  "directoryHolds": [
+   "map new.jpg",
+   "ref.jpg",
+   "photo_2026-08-12_11-27-06.jpg",
+   "the 2026-05-11 crew photos"
+  ],
+  "filesThatHardCodeIt": [
+   "_qa-mapref.mjs:13",
+   "_qa-rectify.mjs:29",
+   "_qa-ruinpal.mjs:76"
+  ],
+  "alsoInProse": [
+   "_qa-rectify.mjs:3",
+   "_qa-ruinpal.mjs:5,114,1352",
+   "concept-board-ruin.mjs:1"
+  ],
+  "action": "RECORDED, NOT REPOINTED — which reference replaces it is Tim's call."
+ },
+ "referencePaths": {
+  "primaryLava": "C:/Users/Erstr/OneDrive/Bureaublad/characterpacman/map new.jpg",
+  "dockTiki": "C:/Users/Erstr/OneDrive/Bureaublad/characterpacman/photo_2026-08-12_11-27-06.jpg",
+  "timsInkCrop": "C:/Users/Erstr/OneDrive/Bureaublad/characterpacman/ref.jpg — NOT a measurement surface (white ink corrupts segmentation and bead detection)"
+ }
+}

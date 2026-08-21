@@ -1,13 +1,24 @@
-/* RECESS — the five things this build claims, each with a must-fail control.
+/* RECESS — the FOUR things this build claims, each with a must-fail control.
  *
  * EVERY CHECK HAS A CONTROL AND THE PROBE ONLY EXITS GREEN IF EVERY CONTROL WENT
  * RED. A check that cannot show itself failing is decoration.
  *
- *   1  THE LAVA AREA is near the reference's 22.0% of the board, at the SHIPPED
- *      inset, measured through the renderer's OWN true-EDT field.
- *      control: the same field at a WHOLE-CELL inset, which is the 5.1% erosion
- *      the brief names — and at m = 0.469 through a min-of-box-SDF, which is the
- *      silent bug that deletes the pool entirely.
+ *   1  ~~THE LAVA AREA~~ — ⚠ RETIRED 2026-08-21, DOES NOT VOTE. IT IS PRINTED AS
+ *      A DIAGNOSTIC ONLY. See the full box at the check site itself; the short
+ *      version is that Tim withdrew the 22.0% target (it counts the reference's
+ *      own coins as lava) in the same message that landed RECESS_M 0.420, and
+ *      its must-fail control went BLIND at that inset because `boxsdf < 0.02` is
+ *      an ABSOLUTE on a quantity that moves with the inset. The assertion was
+ *      REMOVED, NOT RELAXED, and no number was re-pinned.
+ *      **THE BOARD HAS NO LAVA-AREA GATE UNTIL THE MAP ROUND RE-DERIVES ONE.**
+ *
+ *      [⚠ THIS HEADER SAID "the five things this build claims" AND DESCRIBED THE
+ *       RETIRED CHECK AS LIVE UNTIL 2026-08-22 — written by the same orchestrator
+ *       that retired it, on the same day it spent fixing twelve stale-answer
+ *       sites in js/game.js. A file's SUMMARY goes stale exactly like a constant
+ *       does, and it is worse, because a reader trusts a header to describe the
+ *       file. When you change what a file DOES, change what it SAYS in the same
+ *       edit. The old text also quoted "m = 0.469", stale twice over.]
  *   2  ZERO GOLD STUDS. Counted at the one call site that can paint one.
  *      control: DOT_STUD back on — the counter has to go to 509.
  *   3  THE DOT COUNT IS STILL 509, and they are still on the same cells.
@@ -201,8 +212,23 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--force-color-profile=srgb', '--disable-lcd-text', '--hide-scrollbars'],
 });
 
+import { renderTilePx } from './output/ruler/ruler.mjs';
 const CSS_W = 377, DPR = 2.625, DEV_W = Math.round(CSS_W * DPR);
-const PXT = 50;
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      const PXT = 50;
+ * A RENDER TARGET, not a ruler: "render our board so a MID-BOARD cell comes
+ * out 50 device px", devW = round(PXT / per * V.W), with `per` read out of the
+ * LIVE camera solve. A free choice of output resolution, and this round's
+ * published numbers are only reproducible at it — SO THE VALUE DOES NOT MOVE,
+ * only its provenance. It now comes from output/ruler/ruler.mjs's board-keyed
+ * registry, so the compact ~28x31 map candidate THROWS here instead of
+ * silently inheriting the 25x50 board's number.
+ * ⚠ WHERE THIS SAME NAME IS USED AS THE ANCHOR OF THE "AT A MATCHED SCALE"
+ * BAND (P.cellWDev[r] within BAND x PXT) it is still asking a question about
+ * OUR OWN RENDER, which is legitimate and unchanged. The anchor that WAS
+ * wrong is REF_ANCHOR — see the block at its declaration.
+ * RULER SWEEP, 2026-08-22 — output/ruler/SWEEP.txt. */
+const PXT = renderTilePx('25x50', '_qa-recess.mjs');   // = 50, DERIVED from the registry
 /* ── THE SUPERSAMPLE PROBE, OFF BY DEFAULT ────────────────────────────────────
  * `RECESS_SS=2 node _qa-recess.mjs` renders the SAME board area a second time at
  * S x the pixel budget and prints the lip profile at both, in the same board

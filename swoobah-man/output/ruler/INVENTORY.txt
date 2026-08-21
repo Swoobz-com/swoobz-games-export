@@ -1,0 +1,207 @@
+THE RULER SWEEP — PART 1, THE INVENTORY
+Every tile-size literal in the instrument tree, found BEFORE anything was changed.
+2026-08-22
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+HOW IT WAS FOUND
+  grep over output/, _qa-*.mjs and validate.mjs for: PXT · PX_PER_TILE · pxt · TILE_PX · pxPerTile ·
+  "px/tile" · refCell · cellPx · pxPerCell · tilePx · REF_ANCHOR · and the near-miss values 46 and 52.473.
+  js/ was read but NOT edited (hard rule). The "PXT" hits at js/coinsheet.js:36 and js/lavatiles.js:27-28
+  are those three letters inside base64 image data — VERIFIED, not assumed.
+
+HEADLINE COUNTS
+  distinct files holding a tile-size literal .......... 23
+  exported PXT definitions ............................  3   (one of them a deliberately frozen copy)
+  local `const PXT = 50` re-declarations ..............  13  (the brief said twelve — _qa-recess.mjs:205 is a
+                                                             THIRTEENTH, absent from output/stonescale/resolve/
+                                                             RESOLVE.txt's list because that sweep looked at
+                                                             output/ and js/, not at the _qa-*.mjs tree)
+  files that IMPORT a PXT ............................. 5
+  ⚠ REF_ANCHOR = 50 — a SEPARATE NAME FOR THE SAME
+    RETIRED CONSTANT, and the one that is unambiguously
+    THE REFERENCE'S RULER ............................. 7 definitions + 1 PXT-anchored equivalent = 8 sites
+  typed MEASUREMENTS (52.473) ......................... 3 files
+  the two instrument pins keyed to a shipped constant .. 2 files
+  prose / label / historical-record sites ............. 14 files
+
+  So the true blast radius was NOT 3 definitions + 12 re-declarations. It was 3 + 13 + 8 = 24 live sites
+  under four different names, across 23 files. REF_ANCHOR was invisible to a grep for "PXT".
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+GROUP A — `PXT` DEFINITIONS (exported).  3 sites.
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ file:line                                     value  a ruler OF                              class
+ ---------------------------------------------------------------------------------------------------------------
+ output/tilemock2/metric.mjs:9                 50     claims "the reference's own scale"      DEFINITION — THE ROOT
+        Comment: "px per tile, the reference's own scale". IT IS NOT. NO DERIVATION SITE ANYWHERE: the trail
+        behind it ends at an ASSUMED 46 px (output/tilemock/refscale.mjs:4-5) and a say() string ASSERTING 50
+        (output/tilemock2/refbar.mjs:35). Imported by output/dots/dotstat.mjs:40.
+
+ output/stones/shot.mjs:28                     50     OUR render's matched-scale band anchor  DEFINITION 2
+        Same comment, same claim. What it is ACTUALLY used for (roiOf:136) is a question about OUR OWN render:
+        which rows of the frame have cellWDev within +-5% of the render target. Legitimate question, wrong label.
+        Imported by B7PZERO/bar.mjs:42, SEEDFIX/{popfork:32, seedfix:38, solve:31}.
+
+ output/stones/SEEDFIX/metric-8777e45.mjs:9    50     (frozen)                                DEFINITION 3 — PINNED
+        `git show 8777e45:output/tilemock2/metric.mjs` VERBATIM. Its PXT is never imported (only measureAll,
+        cobbles, SEG are — noopgate.mjs:20, seedfix.mjs:34). NOT SWEPT, BY DESIGN: its value is that it is
+        byte-identical to a past commit, and editing it destroys the only thing it is for.
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+GROUP B — LOCAL `const PXT = 50` RE-DECLARATIONS.  13 sites.
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ file:line                              a ruler OF                                    class
+ ---------------------------------------------------------------------------------------------------------------
+ output/dots/measure.mjs:45             RENDER TARGET (devW:83) + ROI-in-cells:128    re-declaration
+                                        + OUR pool sizes in cells^2 (:288)
+ output/recess/measure.mjs:59           RENDER TARGET (:127) + ROI-in-cells:216       re-declaration
+                                        + OUR pool sizes in cells^2 (:317)
+ output/interiors/shoot.mjs:74          RENDER TARGET (:114)                          re-declaration
+ output/channels/probe.mjs:67           RENDER TARGET (:141)                          re-declaration
+ output/depthgrade/plateblind.mjs:70    RENDER TARGET (:153); comment calls it        re-declaration
+                                        "measure.mjs's own two constants"             (a transcribed copy)
+ output/stones/stones.mjs:145           band anchor + "AT A MATCHED SCALE" (:787)     re-declaration
+ output/stones/basegrad.mjs:53          band anchor (:208, :240, :254)                re-declaration
+ output/stones/basegrad.mjs:653  PXT_M  RENDER TARGET (:696)                          re-declaration, ALIASED NAME
+ output/stones/recon.mjs:80             band anchor (:509,:559,:569) AND the          re-declaration
+                                        REFERENCE's ruler at :279
+ output/stones/FIXPOP/fixpop.mjs:50     band anchor (:174, :215, :454, :968)          re-declaration
+ output/channels/chanstat.mjs:33        "cells across the crop" (:95-96) of a         re-declaration
+                                        SUBJECT PASSED ON THE COMMAND LINE
+ output/recess/reftarget.mjs:16         ⚠ THE REFERENCE'S RULER. ROI in cells (:35)   re-declaration
+                                        and pool sizes in CELLS^2 (:44, :48).
+ _qa-recess.mjs:205                     RENDER TARGET (:350)                          re-declaration — NOT IN
+                                                                                      RESOLVE.txt's LIST
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+GROUP C — FILES THAT IMPORT A PXT (uses, no literal of their own).  5 files.
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ output/dots/dotstat.mjs:40            imports PXT from metric.mjs.  ⚠ THE CROSS-IMAGE ERROR IN ITS PUREST FORM:
+                                       :380 / :384 / :387 divide the REFERENCE row AND the BOARD row by the SAME
+                                       PXT ("bead diameter / TILE", "D50 / TILE", "D10 / TILE"). Two different
+                                       images at two different scales, one ruler.
+ output/stones/B7PZERO/bar.mjs:42      imports PXT, BAND from shot.mjs — band anchor (:199), cell fallback (:369)
+ output/stones/SEEDFIX/popfork.mjs:32  same (:81, :123)
+ output/stones/SEEDFIX/seedfix.mjs:38  same (:83, :201)
+ output/stones/SEEDFIX/solve.mjs:31    same (:118, :189)
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+GROUP D — ⚠ `REF_ANCHOR = 50`.  THE SAME RETIRED CONSTANT UNDER ANOTHER NAME, AND THE ONE THAT ACTUALLY BIT.
+8 sites.  NOT NAMED IN THE BRIEF AND NOT IN RESOLVE.txt's 22-file list except as a trailing note on one line.
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ Every one of these builds the REFERENCE PHOTOGRAPH'S per-depth tile size as
+
+        refTileAt(y) = REF_ANCHOR * quadW(y) / quadW(yMid)
+
+ The SHAPE is right — it carries the anchor across depth on the board quad's own width profile. Only the
+ ANCHOR is wrong, and with the anchor measured the expression collapses exactly to quadW(y)/N.
+
+ file:line                                   class
+ ---------------------------------------------------------------------------------------------------------------
+ output/stones/stones.mjs:158                 definition   (+ uses :669, :676, :678, :999, :1108)
+ output/stones/basegrad.mjs:57                definition   (+ use :232)
+ output/stones/FIXPOP/fixpop.mjs:54           definition   (+ use :446)
+ output/stones/B7PZERO/bar.mjs:52             definition   (+ use :198)
+ output/stones/SEEDFIX/popfork.mjs:39         definition   (+ use :80)
+ output/stones/SEEDFIX/seedfix.mjs:50         definition   (+ use :192)
+ output/stones/SEEDFIX/solve.mjs:41           definition   (+ use :117)
+ output/stones/recon.mjs:279                  the SAME construction anchored on PXT instead of REF_ANCHOR
+
+ THE MEASURED TRUTH, from this repo's own instrument (output/stonescale/ssfit.mjs -> RULER-FIT.json):
+        pxPerCell(y) = quadW(y) / N,   N = 37.5327 cells, measured over 11 of the reference's own dot runs
+        y=120 -> 21.17 px    y=300 -> 23.65    y=361 -> 24.49    y=500 -> 26.40    y=630 -> 28.19
+ So the anchor was 2.042x TOO LARGE at mid-board (1.77x..2.36x across the frame). Every reference LENGTH in
+ tiles was that factor too SMALL; every reference AREA in tiles^2 was 4.17x too small.
+
+ output/stones/stones.mjs:669-675 says so itself, in its own words, before this sweep:
+        "ADOPTED: 50 px per tile AT MID-BOARD ... IT IS ASSERTED, NOT DERIVED, and this file will not
+         pretend otherwise."
+ It was right to flag it. It was flagged for months and nobody closed it.
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+GROUP E — TYPED MEASUREMENTS (a measured number retyped as a constant).  3 files.
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ output/stonescale/resolve/rvplate.mjs:21     CITED_PXT = 50        — deliberate: rebuilds the RETIRED plate as
+                                                                      the "before" panel. Must stay 50.
+ output/stonescale/resolve/rvplate.mjs:22     OURS_CELL_MID = 52.473 — a MEASUREMENT typed in, cited to
+                                                                      output/colour/COLOUR.txt:119
+ output/colour/colour.mjs:400,409,412         cites 50 in say() strings and publishes `citedPXT: 50` into
+                                              COLOUR.json — machine-readable, therefore inheritable
+ output/colour/sheet/sheet.mjs:38,51,209,494  50, 52.473 and "50 / 52.473 = 0.953" typed into published HTML
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+GROUP F — HARD-CODED PER-DEPTH px/cell (right SHAPE, typed values).  1 file.
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ output/stonescale/ssprofile.mjs:47-50        REF-NEAR 28.0 · REF-FAR 20.9 · OURS-MID 52.3 · OURS-FAR 45.7
+        These are per-depth, which is the right shape, and they are close to the measured values — but they are
+        TYPED, so they are four more numbers that go stale when a camera is re-solved.
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+GROUP G — ALREADY DERIVED. THE EXEMPLAR. (no defect — recorded so the pattern is visible)
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ output/heads/headcheck.mjs:20 · output/heads/preview.mjs:23 · output/povlab/headlab.mjs:30
+        const TILE_PX = parseInt(tbl.match(/var TILE\s*=\s*(\d+)/)[1], 10)
+        READ OUT OF js/tables.js at run time. This is what every site above should have looked like.
+        (Different quantity — V.TILE = 8 BOARD units, not device px — but the right method.)
+
+ output/mapround/*  —  CHECKED AND CLEAN. Not one tile-size literal in the whole directory, including
+        castfloor.mjs, which derives from the live view (V.TILE, tileCSS, setup.CAST_CELL). The cast
+        instruments never held a ruler literal, so this sweep had no reason to go near them and did not.
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+GROUP H — THE TWO INSTRUMENT PINS KEYED TO A SHIPPED CONSTANT.  2 files.
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ output/joint/field.mjs:34       RECESS_M typed 0.469.  js/game.js:2724 reads `var RECESS_M = 0.420` (Tim,
+                                 2026-08-21). DRIFTED.  Also verified: CHAN_WIDEN 0.062, CRACK_T0 0.56,
+                                 CRACK_T1 1.05 all still agree with source — only RECESS_M had moved.
+                                 Also: every line cite in that block is stale. And a line cite is a citation of a
+                                 MOMENT, not of a constant — WHILE THIS SWEEP WAS RUNNING another round turned
+                                 FACE_ON on and js/game.js grew ~570 lines, moving CRACK_T0/T1 and CHAN_WIDEN
+                                 again within the hour. That is why the fix is to match the DECLARATION.
+                                 VERIFIED as the brief asked: recessInset (field.mjs:182), insetField (:189)
+                                 and lavaMask (:198) all take `m` as an explicit parameter, and veins.mjs's
+                                 widthAt(m) always passes one — so none of them reads C.RECESS_M in the path
+                                 that matters, and the rows the drift banner covered were VALID.
+
+ output/veins/veins.mjs:355      KNOWN = {wrong:9, deadH:2, deadV:1, shuffled:478}, pinned to the SHIPPED
+                                 board, which moved with RECESS_M. The instrument therefore disowned its own
+                                 primary answer. A SERVED arm was already sitting three lines below, unused as
+                                 an anchor: `m 0.469 + gated face` (SWEEP2.txt F gate row, 36/1150, deadH 2,
+                                 deadV 1) — a substitution, so independent of what js/game.js ships.
+                                 veins.mjs:112 also typed eight line cites, all stale.
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+GROUP I — PROSE, LABELS AND HISTORICAL RECORD (no live literal; recorded so a reader is not misled).
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ output/tilemock/refscale.mjs:4-5        the ASSUMED 46 px — WHERE THE DERIVATION TRAIL ENDS
+ output/tilemock2/refbar.mjs:35          a say() string ASSERTING "Its own scale is 50 px/tile"
+ output/tilemock2/tile.mjs               ~8 "at 50 px/tile" comments and one written-out filename
+ output/tilemock2/{tilemeasure,zoom}.mjs "at 50 px/tile" in a header and a label
+ output/channels/sheet.mjs:14,24         const S = 540 "10.8 x 10.8 cells at 50 px/tile"; label "50 PX/TILE"
+ output/interiors/interstat.mjs:95       "measured at 50 px/tile"
+ output/dots/{sheets,zoom}.mjs           "all three at 50 px/tile"
+ output/dropface/dropface.mjs:671        "the ADOPTED 50 px/tile of STONES.txt S1 (asserted, not derived)"
+ output/stonescale/{STONESCALE,CONTRADICTION}.txt, resolve/{RESOLVE.txt,rvresolve.mjs}
+                                         the ROUND THAT FOUND THIS. Its text is the record and stays verbatim.
+
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+GROUP J — ⚠ `map.jpg` NO LONGER EXISTS. RECORDED, NOT REPOINTED. (which reference replaces it is Tim's call)
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ _qa-mapref.mjs:13      const REF = '...characterpacman/map.jpg'
+ _qa-rectify.mjs:29     const REF = '...characterpacman/map.jpg'   (and :3 in its header prose)
+ _qa-ruinpal.mjs:76     const REFIMG = '...characterpacman/map.jpg'  (and :5, :114, :1352)
+ concept-board-ruin.mjs:1  header prose only
+
+ CONFIRMED by listing C:\Users\Erstr\OneDrive\Bureaublad\characterpacman\ on 2026-08-22: the directory holds
+ `map new.jpg`, `ref.jpg`, `photo_2026-08-12_11-27-06.jpg` and the 2026-05-11 crew photos. THERE IS NO
+ `map.jpg`. All three instruments will fail on a missing file. NOT REPOINTED.

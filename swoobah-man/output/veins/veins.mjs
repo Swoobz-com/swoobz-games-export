@@ -67,7 +67,7 @@ import { fileURLToPath } from 'node:url';
 import { launch, warmup, grabOurs, fp256 } from '../pitch/grab.mjs';
 import { serveF } from '../face3c/f3lib.mjs';
 import { censusKit, censusPose, sourceConsts } from '../gated/glib.mjs';
-import { recessField, lavaMask, recessInset, C, RECESS_MIN_M } from '../joint/field.mjs';
+import { recessField, lavaMask, recessInset, C, C_RETIRED, RECESS_MIN_M } from '../joint/field.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -109,8 +109,20 @@ say('='.repeat(126));
 say(`js/game.js as it stands: RECESS_M ${SRC.RECESS_M} · CHAN_WIDEN ${SRC.CHAN_WIDEN} · FACE_ON ${SRC.FACE_ON}`);
 say(`  FACE_K ${SRC.FACE_K} (anchor ${SRC.FACE_K_ANCH}) · gate [${SRC.FACE_CK0}, ${SRC.FACE_CK1}] · CRACK_T0/T1 ${SRC.CRACK_T0}/${SRC.CRACK_T1}`);
 say('  every one of those is READ OUT OF js/game.js by glib.sourceConsts() — quoted, not remembered.');
-say(`  the declarations: RECESS_M js/game.js:2708 · CHAN_WIDEN :3493 · recessInset :3826 · RECESS_MIN_M :3825`);
-say(`                    FACE_ON :3173 · FACE_K :3182 · FACE_CK0/1 :3270-3271 · V.RECESS.M snapshot :8442`);
+/* ✗ THE LINE CITES USED TO BE TYPED AND EVERY ONE OF THEM WAS STALE:
+ *   "RECESS_M js/game.js:2708 · CHAN_WIDEN :3493 · recessInset :3826 · RECESS_MIN_M :3825
+ *    FACE_ON :3173 · FACE_K :3182 · FACE_CK0/1 :3270-3271 · V.RECESS.M snapshot :8442"
+ * A citation that points at the wrong line is worse than none — a reader who
+ * follows it and finds something else stops trusting cites. They are now FOUND.
+ * RULER SWEEP, 2026-08-22. */
+{
+  const gsrc = readFileSync(join(ROOT, 'js', 'game.js'), 'utf8').split(/\r?\n/);
+  const lineOf = (re) => { const i = gsrc.findIndex((l) => re.test(l)); return i < 0 ? '??' : i + 1; };
+  say(`  the declarations, FOUND in js/game.js this run (never typed):`);
+  say(`    RECESS_M :${lineOf(/var RECESS_M\s*=/)} · CHAN_WIDEN :${lineOf(/var CHAN_WIDEN\s*=/)} · CRACK_T0 :${lineOf(/var CRACK_T0\s*=/)} · CRACK_T1 :${lineOf(/var CRACK_T1\s*=/)}`
+    + ` · RECESS_MIN_M :${lineOf(/var RECESS_MIN_M\s*=/)} · recessInset :${lineOf(/function recessInset/)}`);
+  say(`    FACE_ON :${lineOf(/var FACE_ON\s*=/)} · FACE_K :${lineOf(/var FACE_K\s*=/)} · FACE_CK0 :${lineOf(/var FACE_CK0\s*=/)} · FACE_CK1 :${lineOf(/var FACE_CK1\s*=/)}`);
+}
 say('');
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -162,11 +174,24 @@ say('  ── THE PORT AGREES WITH THE SOURCE ───────────�
 /* field.mjs is a PORT of js/game.js's field and its constants are typed into it.
  * If either has moved since, every number in PART A is about a board this game
  * does not draw — so the two are compared rather than assumed. */
+/* ⚠ THIS GATE CHANGED SHAPE ON 2026-08-22 AND A READER MUST KNOW WHY.
+ * field.mjs used to TYPE these four and this compared the typed copies against
+ * js/game.js. RECESS_M had drifted (typed 0.469, source 0.420 since
+ * 2026-08-21), so the gate printed permanent red over PART A's rows — which are
+ * VALID, because widthAt(m) passes m explicitly and recessInset/insetField/
+ * lavaMask never read C.RECESS_M when it is passed.
+ * field.mjs now DERIVES all four from js/game.js through the SAME reader this
+ * file uses (glib.sourceConsts), so this comparison can no longer fail by
+ * drift — it now guards only against the two readers disagreeing, which would
+ * mean the reader itself broke. It is kept for exactly that, and the values it
+ * prints are still worth reading. RULER SWEEP, 2026-08-22. */
 const PORT_OK = Math.abs(C.CHAN_WIDEN - SRC.CHAN_WIDEN) < 1e-12 && Math.abs(C.RECESS_M - SRC.RECESS_M) < 1e-12
   && Math.abs(C.CRACK_T0 - SRC.CRACK_T0) < 1e-12 && Math.abs(C.CRACK_T1 - SRC.CRACK_T1) < 1e-12;
 say(`  field.mjs: CHAN_WIDEN ${C.CHAN_WIDEN} · RECESS_M ${C.RECESS_M} · CRACK_T0/T1 ${C.CRACK_T0}/${C.CRACK_T1} · RECESS_MIN_M ${RECESS_MIN_M}`);
 say(`  js/game.js: CHAN_WIDEN ${SRC.CHAN_WIDEN} · RECESS_M ${SRC.RECESS_M} · CRACK_T0/T1 ${SRC.CRACK_T0}/${SRC.CRACK_T1}`);
-say(`  -> ${PORT_OK ? 'AGREE.' : '*** THE PORT HAS DRIFTED FROM THE SOURCE — PART A IS ABOUT A DIFFERENT BOARD ***'}`);
+say(`  field.mjs's four are now DERIVED from js/game.js, not typed (output/joint/field.mjs, RULER SWEEP 2026-08-22).`);
+say(`  ✗ they were typed until then, and RECESS_M had drifted: ${C_RETIRED.RECESS_M} typed vs ${SRC.RECESS_M} in source.`);
+say(`  -> ${PORT_OK ? 'AGREE.' : '*** THE TWO READERS OF js/game.js DISAGREE — THE READER IS BROKEN, NOT THE PORT ***'}`);
 say('');
 say('  ── THE CONTROL FOR THIS INSTRUMENT, RUN FIRST ────────────────────────────────────────────────');
 const ctlW = widthAt(0.469);
@@ -352,15 +377,43 @@ OUT.clamp = { same: c240.fp === c280.fp, fp240: c240.fp, fp280: c280.fp, m240: c
 say('');
 say('EVIDENCE 2 — THE CENSUS SEES ITS SUBJECT (house law 3).');
 say('-'.repeat(126));
-const KNOWN = { wrong: 9, deadH: 2, deadV: 1, shuffled: 478 };
-const seesIt = ship.census.wrong === KNOWN.wrong && ship.veins.deadH === KNOWN.deadH
-  && ship.veins.deadV === KNOWN.deadV && ship.census.shuffled === KNOWN.shuffled;
-say(`  shipped board, this run : ROUTE-vs-LAVA ${ship.census.wrong} of ${ship.census.cells}   deadH ${ship.veins.deadH}/46   deadV ${ship.veins.deadV}/201   shuffled ${ship.census.shuffled}`);
-say(`  output/gated/SWEEP2.txt : ROUTE-vs-LAVA 9 of 1150   deadH 2/46   deadV 1/201   shuffled 478 (SWEEP.txt)`);
-say(`  -> ${seesIt ? 'AGREES on all four. The instrument is the published one and its other rows count.' : '*** DISAGREES — THE CENSUS IS NOT THE PUBLISHED INSTRUMENT, NO ROW BELOW COUNTS ***'}`);
+/* ── ✗ RE-KEYED 2026-08-22. WHAT STOOD HERE ────────────────────────────────
+ *      const KNOWN = { wrong: 9, deadH: 2, deadV: 1, shuffled: 478 };
+ *      const seesIt = ship.census.wrong === KNOWN.wrong && ...   // the SHIPPED board
+ *
+ * THE ANCHOR WAS PINNED TO THE SHIPPED BOARD, AND THE SHIPPED BOARD MOVED.
+ * js/game.js:2724 RECESS_M went 0.469 -> 0.420 on 2026-08-21, so `ship` is no
+ * longer the board output/gated/SWEEP2.txt measured, and this instrument began
+ * DISOWNING ITS OWN PRIMARY ANSWER: it printed
+ *   *** THE CENSUS IS NOT THE PUBLISHED INSTRUMENT, NO ROW BELOW COUNTS ***
+ * over a census that was working perfectly. An instrument keyed to a constant
+ * that ships is an instrument that goes red every time the game changes.
+ *
+ * THE ANCHOR IS NOW A SERVED ARM. `m 0.469 + gated face` is a SUBSTITUTION —
+ * output/face3c/f3lib.mjs serveF rewrites the one RECESS_M declaration and 500s
+ * unless the substitution count is exactly 1 — so that board is reconstructed
+ * from scratch on every run and is INDEPENDENT OF WHAT js/game.js CURRENTLY
+ * SHIPS. It is SWEEP2.txt's F gate [0, 0.30] row (36 of 1150, deadH 2, deadV 1)
+ * and it reproduced exactly. The shipped board is still measured and still
+ * printed — as INFORMATION about how far the game has moved, which is what it
+ * actually is, not as a gate. RULER SWEEP, 2026-08-22. */
+const KNOWN = { wrong: 36, deadH: 2, deadV: 1,
+  arm: 'm 0.469 + gated face  (SERVED, independent of the shipped RECESS_M)',
+  src: 'output/gated/SWEEP2.txt, F gate [0, 0.30] row' };
 const r469 = by('m 0.469 + gated face');
-say(`  SECOND known value: m 0.469 + the gated face is SWEEP2.txt's F gate [0, 0.30] row — 36 of 1150, deadH 2, deadV 1.`);
-say(`  this run reads ${r469.census.wrong} of ${r469.census.cells}, deadH ${r469.veins.deadH}, deadV ${r469.veins.deadV}   ${r469.census.wrong === 36 && r469.veins.deadH === 2 && r469.veins.deadV === 1 ? 'AGREES' : '*** DISAGREES ***'}`);
+const seesIt = r469.census.wrong === KNOWN.wrong && r469.veins.deadH === KNOWN.deadH
+  && r469.veins.deadV === KNOWN.deadV;
+say(`  ANCHOR — a SERVED arm, so it cannot move when js/game.js does: ${KNOWN.arm}`);
+say(`  ${KNOWN.src} : ROUTE-vs-LAVA ${KNOWN.wrong} of 1150   deadH ${KNOWN.deadH}/46   deadV ${KNOWN.deadV}/201`);
+say(`  this run                                : ROUTE-vs-LAVA ${r469.census.wrong} of ${r469.census.cells}   deadH ${r469.veins.deadH}/46   deadV ${r469.veins.deadV}/201`);
+say(`  -> ${seesIt ? 'AGREES on all three. The instrument is the published one and its other rows count.' : '*** DISAGREES — THE CENSUS IS NOT THE PUBLISHED INSTRUMENT, NO ROW BELOW COUNTS ***'}`);
+say('');
+say(`  INFORMATIONAL — the SHIPPED board, which is not an anchor because it moves with js/game.js:`);
+say(`    this run                : ROUTE-vs-LAVA ${ship.census.wrong} of ${ship.census.cells}   deadH ${ship.veins.deadH}/46   deadV ${ship.veins.deadV}/201   shuffled ${ship.census.shuffled}`);
+say(`    output/gated/SWEEP2.txt : ROUTE-vs-LAVA 9 of 1150   deadH 2/46   deadV 1/201   shuffled 478 (SWEEP.txt)`);
+say(`    those were measured at RECESS_M 0.469; js/game.js now ships ${SRC.RECESS_M}, so a difference here is the`);
+say(`    GAME having moved, not the instrument having broken. ✗ before 2026-08-22 this row WAS the gate.`);
+say(`  the SHUFFLED must-fail arm is checked on its own below — it is a control, not part of the anchor.`);
 say(`  the SHUFFLED must-fail arm reads ${rungs.map((r) => r.census.shuffled).join(' / ')} on the four rungs — a labelling that`);
 say('  means nothing cannot beat the board, which is what makes the live column a measurement.');
 
