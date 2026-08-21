@@ -2637,9 +2637,12 @@
    *     t(p)  = D(p) - RECESS_M          t >= 0 is lava, t < 0 is stone
    *
    * THE INSET RECESS_M IS THE WHOLE GEOMETRY, and it is SUB-CELL. Eroding the
-   * blocked mask by a whole cell leaves 5.12% of the board molten against the
-   * reference's ~22% (measured, output/recess/inset.mjs); m = 0.469 cells leaves
-   * 27.41% before the crust islands and the edge darkening take it back down.
+   * blocked mask by a whole cell leaves 5.12% of the board molten, where a sub-cell
+   * m leaves multiples of that — the per-rung field areas are the measured column in
+   * output/veins/VEINS.txt PART A, before the crust islands and the edge darkening
+   * take them back down. [The "reference's ~22%" that used to close this sentence as
+   * a TARGET is retired: it counts the reference's own coins as lava. See the box at
+   * RECESS_M's declaration below — the targets are closed, not merely unmet.]
    * It also has to be UNDER half a cell, and that is not a coincidence: this
    * layout runs 1-cell-wide walls, whose greatest distance from open ground is
    * exactly 0.5, so any m >= 0.5 deletes them entirely and a quarter of the maze
@@ -2654,8 +2657,12 @@
    * thin walls, >= 0.7306 for vertical, output/gated/CKDIST.txt). So:
    *
    *     vein(m) = 2 * (0.5 - (m - CHAN_WIDEN*ck))     ck ~ 1 in a 1-cell wall
-   *     at the shipped m = 0.469:  2 * (0.5 - 0.407) = 0.186 cells DERIVED
+   *     worked at m = 0.469:       2 * (0.5 - 0.407) = 0.186 cells DERIVED
    *                                                    0.250 cells MEASURED (warp)
+   *     [m = 0.469 IS NO LONGER THE SHIPPED VALUE — see the declaration below. The
+   *      worked example is kept because the POINT is the gap between the derived
+   *      and the measured column, which exists at every rung. The shipped rung's
+   *      own row is in output/veins/VEINS.txt PART A.]
    *
    * WHY IT KEEPS BITING: CHAN_WIDEN's CURRENT VALUE IS ALSO 0.062. So the stale
    * number below looks like it was freshly derived from the constant beside it,
@@ -2694,8 +2701,17 @@
    * threshold, so the pool edge wanders 0.3 of a cell either way and no pool has
    * a straight side. The warp is SCALED BY THE LOCAL THICKNESS of the blocked
    * mass, which is the part that matters: a 3-cell island gets the full wander,
-   * and a 1-cell wall — whose vein is only 0.062 wide — gets none, so the thin
-   * veins stay continuous instead of breaking into dashes.
+   * and a 1-cell wall — whose vein is the NARROWEST on the board — gets
+   * none, so the thin veins stay continuous instead of breaking into dashes.
+   *   [⚠ THIS LINE READ "whose vein is only 0.062 wide" UNTIL 2026-08-21. It was a
+   *    FOURTH live copy of the stale number the box above strikes, sitting 25 lines
+   *    below its own warning, and it survived the session-15 sweep that reported all
+   *    three fixed. The vein is
+   *        vein(m) = 2 * (0.5 - recessInset(ck)),   ck ~ 1 in a 1-cell wall
+   *    and the WARP widens it further, so the rendered vein exceeds that derivation.
+   *    DO NOT WRITE THE ANSWER HERE AGAIN — the measured per-rung column is
+   *    output/veins/VEINS.txt PART A, and output/face3c/census3c.mjs counts dead
+   *    veins directly off the rendered board.]
    *
    * ── AND WHY IT IS A RASTER ────────────────────────────────────────────────
    * The surface is drawn ONCE into a board-space raster and projected row by
@@ -2705,7 +2721,18 @@
    * which is not the reason for it but is what makes the measurement honest.
    */
   var RECESS_ON   = true;
-  var RECESS_M    = 0.469;      // THE INSET, in CELLS. See above; must be < 0.5.
+  var RECESS_M    = 0.420;      // THE INSET, in CELLS. Tim, 2026-08-21. See above; must be < 0.5.
+  /* WHY 0.420, AND WHY THE LAVA-FRACTION TARGETS ARE CLOSED. Tim picked it by eye
+   * off the dots-off ladder (output/sheets2/SHEET-M-DOTSOFF.png) and the measurement
+   * concurs on every axis it has — read the rung's OWN row in output/veins/VEINS.txt,
+   * never a number retyped here. The two lava-fraction targets it used to be solved
+   * against are RECORDED UNREACHABLE BY CONSTRUCTION and are not to be chased: the
+   * "22.0%" reading counts the REFERENCE'S OWN COINS as lava (its own source says so
+   * — output/tilemock/refprofile.mjs:96), the dots-out reading needs an m past the
+   * 0.5 wall-deletion ceiling, and the census crosses its bound before either is
+   * reached. The board being MORE MOLTEN than that number is the accepted OUTCOME,
+   * not a defect. More lava also means more route/lava contrast, so legibility
+   * improves as the board gets hotter. */
   var RECESS_DFP  = 16;         // distance-field samples per cell
   var RECESS_PPC  = 48;         // surface raster pixels per CELL
 
@@ -2726,9 +2753,18 @@
    * straight-sided ribbon whose width STEPS wherever the thickness field does.
    * That is half of what "uniform vertical bars" was describing; the value was
    * the other half. The floor is small enough that it cannot close a channel:
-   * the additive octaves move the edge by at most +-0.036 of a cell against a
-   * half-width of 0.106, so the channel breathes between 0.070 and 0.142 and
-   * never pinches shut. */
+   * the additive octaves move the edge by at most +-0.036 of a cell against the
+   * channel's own molten half-width, so the channel breathes and never pinches
+   * shut.
+   *   [⚠ THIS READ "a half-width of 0.106, so the channel breathes between 0.070
+   *    and 0.142" UNTIL 2026-08-21. 0.106 is a CHAN_WIDEN 0.075-era number and was
+   *    stale twice over by then. The half-width is
+   *        (0.5 - recessInset(ck)),   ck ~ 1 in a 1-cell wall
+   *    and the WARP widens the rendered result beyond it. The measured per-rung
+   *    column is output/veins/VEINS.txt PART A. The SAFETY claim — that the floor
+   *    cannot close a channel — survives, because it compares a +-0.036 wander
+   *    against a half-width that only GREW when RECESS_M fell. Do not retype the
+   *    answer here again.] */
   var RECESS_WMIN = 0.030;      // cells the edge may move even in the thinnest mass
   /* ── AND A DOMAIN WARP, WHICH IS WHAT ACTUALLY UNBUILDS THE RECTANGLE ──────
    *
@@ -2743,8 +2779,9 @@
    * field from somewhere else, so without a bound it can read a deep-inside-the-
    * mass distance while standing on a CAUSEWAY and put lava on a tile the player
    * may walk. The result is clamped to the true field plus RECESS_SLACK, and
-   * since the slack is below the inset (0.30 < 0.469) a pixel on open ground can
-   * never reach the threshold however the warp is rolled. The maze stays exactly
+   * since RECESS_SLACK < RECESS_M holds (write the inequality, not the pair of
+   * numbers — the right-hand side moves) a pixel on open ground can never reach
+   * the threshold however the warp is rolled. The maze stays exactly
    * the maze the LAYOUT says it is. */
   var RECESS_WD   = 3.20;       // cells per lobe of the domain warp
   var RECESS_DOM  = 1.50;       // its amplitude, as a multiple of RECESS_WARP
@@ -3128,10 +3165,26 @@
    * AND THE SECOND NUMBER EXPLAINS THE FIRST, STRUCTURALLY RATHER THAN BY
    * DEGREE. In a VERTICAL 1-cell wall the vein runs DOWN the screen and a face
    * can only ever cover its top. In a HORIZONTAL 1-cell wall the vein runs
-   * ACROSS the screen and the face hangs over the whole of it: at the shipped
-   * inset that band is 2 x (0.5 - 0.407) = 0.186 cells deep and the face over it
+   * ACROSS the screen and the face hangs over the whole of it: at m = 0.469 that
+   * band is 2 x (0.5 - 0.407) = 0.186 cells deep and the face over it
    * is 0.458 x 0.814 = 0.373 cells tall, so it is covered TWICE OVER and no
    * amount of care about the profile changes that. Every one of the 46 goes out.
+   *
+   * ⚠⚠ THAT ARITHMETIC WAS WORKED AT m = 0.469 AND RECESS_M IS NOW 0.420, WHICH
+   * DOES NOT MERELY RESTATE IT — IT WEAKENS THE CONCLUSION. The vein DEEPENS as
+   * the inset falls, while the face does not grow: derived, the band goes
+   * 2 x (0.5 - 0.358) = 0.284 cells against a K 0.367 face of 0.299 cells, so
+   * "covered twice over" becomes "covered by 5%". Measured is stronger still —
+   * the m 0.420 board's H median vein is 0.375 cells (output/veins/VEINS.txt
+   * PART A), which EXCEEDS the face. **SO THE PREMISE THAT THE UNGATED FACE KILLS
+   * ALL 46 HORIZONTAL VEINS IS NO LONGER ESTABLISHED AT THE SHIPPED INSET.**
+   * It was measured (46 of 46) at 0.469 and has NEVER been measured at 0.420.
+   * This is not a licence to switch the gate off — it is an OPEN MEASUREMENT that
+   * belongs to the map round, where FACE_ON is re-judged per Tim's 2026-08-21
+   * decision. It matters there because the gate is what produces the 29.2%
+   * inconsistent coverage he rejected the face's LOOK for; if the ungated face is
+   * survivable at this inset, the thing he disliked may not be necessary.
+   * DO NOT ASSUME EITHER WAY. MEASURE THE UNGATED FACE AT 0.420 FIRST.
    * K IS TIM'S AND IS NOT A FREE PARAMETER, so the face cannot be shrunk to fit.
    *
    * PREREG-3c B2: "Above 40 of 1150 STOPS THE ROUND — that is a playability
@@ -3185,9 +3238,15 @@
   /* ══════════════════════════════════════════════════════════════════════════
    * THE CHANNEL GATE — WHY THE FACE IS DRAWN ON POOL EDGES AND NOWHERE ELSE
    * ══════════════════════════════════════════════════════════════════════════
-   * ⚠ LOWERING K IS NOT WHAT SAVES THE VEINS, AND THE ARITHMETIC SAYS SO. At the
-   * shipped inset a horizontal 1-cell wall's vein is 2 x (0.5 - 0.407) = 0.186
+   * ⚠ LOWERING K IS NOT WHAT SAVES THE VEINS, AND THE ARITHMETIC SAYS SO. At
+   * m = 0.469 a horizontal 1-cell wall's vein is 2 x (0.5 - 0.407) = 0.186
    * cells deep. The face over it is K x the local band width x lipComp:
+   *   [⚠ WORKED AT m = 0.469; RECESS_M IS 0.420 SINCE 2026-08-21 AND THE MARGINS
+   *    BELOW SHRINK ACCORDINGLY — see the fuller note at the FACE_ON stop above.
+   *    The CONCLUSION of this box (that lowering K is not the remedy) survives,
+   *    because it is a statement about K's LEVER, not about the margin's size:
+   *    K only scales the face, and the gate is what confines it. The "covered
+   *    twice over" MARGIN does not survive. Re-measure before relying on it.]
    *     K 0.458 x 0.814 = 0.373 cells      covered twice over
    *     K 0.367 x 0.814 = 0.299 cells      STILL covered twice over
    * so the 46-of-46 kill at K 0.458 is not a matter of degree and no admissible
@@ -3450,12 +3509,30 @@
    *    because each was written as an ARITHMETIC RESULT beside a constant that
    *    later moved. Write the EXPRESSION, not the answer — nothing re-runs a
    *    comment. See the box at RECESS_M's declaration.]
+   *   [AND IT WENT STALE AGAIN THE MOMENT IT WAS FIXED — 2026-08-21, RECESS_M moved
+   *    to 0.420, so "0.469 - 0.062 = 0.407, a margin of 0.147" is history the day
+   *    after it was written. THIS IS THE POINT, not an embarrassment: the bracket
+   *    above re-derived an ANSWER where it should have written the INEQUALITY. The
+   *    durable statement, true at every m the file can hold:
+   *        recessInset(ck) = clamp_lo(RECESS_M - CHAN_WIDEN*ck, RECESS_MIN_M)
+   *        RECESS_MIN_M    = RECESS_SLACK + 0.02  >  RECESS_SLACK
+   *    so the local inset is ABOVE the slack BY CONSTRUCTION, at any RECESS_M, and
+   *    the safety argument does not depend on the margin's size at all. The margin
+   *    does shrink as m falls (it is RECESS_M - CHAN_WIDEN - RECESS_SLACK where the
+   *    clamp is not biting); whether the clamp bites at the shipped m is MEASURED,
+   *    per rung, in output/veins/VEINS.txt PART A's recessInset column. Do not
+   *    retype it here.]
    *
    * WHERE THIS CHANGE REACHES, STATED EXACTLY. Every term below is multiplied by
    * ck, so the change is confined to where ck is not 0 — but ck is a ramp on the
    * LOCAL THICKNESS and it is worth writing down what that means rather than
    * claiming "pools are untouched", which is very nearly true and not true:
    *
+   *   [⚠ THE inset COLUMN BELOW IS WORKED AT m = 0.469 AND IS THEREFORE HISTORY —
+   *    RECESS_M is 0.420 as of 2026-08-21. The ck COLUMN IS NOT: ck is a ramp on
+   *    LOCAL THICKNESS and is independent of m, so the SHAPE of this table is the
+   *    durable part. To read it at the shipped m, apply the expression, do not read
+   *    the last column:  inset = RECESS_M - CHAN_WIDEN*ck.]
    *   a 1-cell wall            thk 0.50   ck 1.000   inset 0.394   the channel
    *   a 1.5-cell mass          thk 0.75   ck 0.647   inset 0.421
    *   a 2-cell wall            thk 1.00   ck 0.029   inset 0.467
@@ -3476,7 +3553,12 @@
    *   CHAN_WIDEN 0.150, before the wander and the blur  27.52%
    *   CHAN_WIDEN 0.075, before the wander and the blur  24.51%
    *   CHAN_WIDEN 0.075, shipped field                   24.96%   0.04 of margin
-   *   CHAN_WIDEN 0.062, shipped field                   24.38%   SHIPPED
+   *   CHAN_WIDEN 0.062, field at m 0.469                24.38%   <- was SHIPPED
+   *   [the word SHIPPED was removed here on 2026-08-21: RECESS_M moved to 0.420
+   *    and the field is 28.01%. THE LADDER ABOVE IS A CHAN_WIDEN LADDER, so it is
+   *    still valid as a comparison AT ITS OWN INSET — only the label was wrong.
+   *    "SHIPPED" in a comment is a timestamp in invisible ink: true when written,
+   *    silently false afterwards, and it never looks wrong. Cite the artefact.]
    *
    * The wander floor and the thickness blur below cost 0.45 of a point between
    * them, which is why the width is 0.062 and not the 0.075 the first pass
@@ -3493,8 +3575,26 @@
   var CHAN_WIDEN  = 0.062;      // how far the inset relaxes in a full channel, CELLS
   var CHAN_HEAT   = 0.00;       // residual heat of a channel OVER a pool, ramp units
   /* the molten half-width, in cells, at which a cooled rock starts to fit at all
-   * and at which it reaches its full pool size. A 1-cell wall sits at 0.106 and
-   * so carries none; a 2-cell wall sits at 0.32 and carries them fully. */
+   * and at which it reaches its full pool size. A 2-cell wall sits at 0.32 and
+   * carries them fully.
+   *   [⚠ THIS READ "A 1-cell wall sits at 0.106 and so carries none" UNTIL
+   *    2026-08-21, AND THAT CLAIM IS NOT SAFE AT EITHER INSET. 0.106 is a
+   *    CHAN_WIDEN 0.075-era half-width. Derived today: 0.093 at m 0.469 and
+   *    0.142 at m 0.420, against CHAN_ROCK0 0.150 — so the stated margin fell
+   *    from 0.057 to 0.008 of a cell. MEASURED is past the gate outright: the
+   *    m 0.420 board's H median vein is 0.375 cells = 0.1875 half-width, ABOVE
+   *    CHAN_ROCK0.
+   *      An independent probe on the real blurred thickness field found the
+   *    cs > 0.02 gate (see the rock branch below) ALREADY OPEN inside cells
+   *    classified as 1-cell walls at BOTH constants — 628 lattice samples at
+   *    m 0.469 and 1677 at m 0.420, worst cell (12,13) — with its own must-fail
+   *    control able to see the gate open (30090 samples at m 0.30/0.24).
+   *      STATED WITH ITS LIMITS, because it is a bound and not a sighting: that
+   *    probe used the DFP-lattice thickness rather than the shader's bilinear
+   *    sample, and it did NOT model the second gate on t, so IT IS NOT A CLAIM
+   *    THAT ROCKS ARE BEING DRAWN IN CHANNELS. It is a claim that this comment's
+   *    reassurance is not established. It is PRE-EXISTING and was not caused by
+   *    the 0.420 landing. Measure it properly in the map round.] */
   var CHAN_ROCK0  = 0.150;
   var CHAN_ROCK1  = 0.330;
   /* ── AND THE BANDING, WHICH IS THE PART A SHIFT CANNOT BUY ────────────────
@@ -3819,9 +3919,19 @@
    *  distance a pixel standing on OPEN GROUND can ever report is RECESS_SLACK.
    *  An inset at or below that would put lava on a tile the player may walk —
    *  silently, and only on some rolls of the warp, which is the worst kind of
-   *  bug this renderer can have. The clamp below cannot be reached at the
-   *  shipped constants (0.469 - 0.15 = 0.319 against 0.26) and exists so that
-   *  moving CHAN_WIDEN can never open the maze without someone noticing. */
+   *  bug this renderer can have. The clamp below is not reached at the shipped
+   *  constants — the condition is RECESS_M - CHAN_WIDEN > RECESS_MIN_M, and it is
+   *  MEASURED per rung as the recessInset column of output/veins/VEINS.txt PART A
+   *  — and it exists so that moving CHAN_WIDEN *or* RECESS_M can never open the
+   *  maze without someone noticing.
+   *    [THIS SENTENCE CARRIED "(0.469 - 0.15 = 0.319 against 0.26)" UNTIL
+   *     2026-08-21: BOTH operands stale at once — 0.15 was CHAN_WIDEN two passes
+   *     ago (it is 0.062) and 0.469 was RECESS_M until Tim moved it to 0.420 — and
+   *     the two errors happened to leave a result that still looked safe. A stale
+   *     arithmetic line that still reads SAFE is the dangerous kind. Note also
+   *     that the clamp CLAMPS, it does not throw: safety comes from
+   *     RECESS_MIN_M > RECESS_SLACK holding by construction, not from the assert
+   *     this comment's word "asserted" implies.] */
   var RECESS_MIN_M = RECESS_SLACK + 0.02;
   function recessInset(ck) {
     var m = RECESS_M - CHAN_WIDEN * ck;
@@ -4458,9 +4568,12 @@
            * a block, and a rock whose centre moves while it is being drawn
            * tears. Fixed sites, shrinking rocks.
            *
-           * AND IT SCALES TO ZERO RATHER THAN TO SOMETHING SMALL. A 1-cell
-           * wall's molten half-width is 0.106 of a cell and the pool's rock
-           * wants 0.145 plus a 0.055 rim, so a rock cannot fit in a channel at
+           * AND IT SCALES TO ZERO RATHER THAN TO SOMETHING SMALL. The pool's
+           * rock wants 0.145 plus a 0.055 rim, against a 1-cell wall's molten
+           * half-width — which is NOT the 0.106 this line claimed until
+           * 2026-08-21 (see the note at CHAN_ROCK0: derived 0.142 at the shipped
+           * m 0.420, measured 0.1875, and the margin is no longer comfortable) —
+           * so a rock cannot fit in a channel at
            * ANY useful size — and a rock that does not fit is not a small rock,
            * it is a rock with the t-gate cut through it, which renders as a
            * 2-pixel black cross (visible top-left of panel 1 in LOOK-v4-band).
@@ -8423,9 +8536,11 @@
        *
        *  Nothing here is a number a probe could safely re-derive: `M` is THE
        *  inset the board is cut at, and an instrument that hardcoded 0.469 would
-       *  keep passing the day someone moved it. `lava(m)` runs the SAME true EDT
-       *  the renderer runs, on the SAME field, so "the lava area is 27.4% of the
-       *  board at the shipped inset" is measured through the shipping code path
+       *  keep passing the day someone moved it — WHICH HAS NOW HAPPENED: RECESS_M
+       *  is 0.420 as of 2026-08-21, and this sentence's own example number was
+       *  stale within the day. `lava(m)` runs the SAME true EDT the renderer runs,
+       *  on the SAME field, so "the lava area at the shipped inset" is measured
+       *  through the shipping code path
        *  rather than through a second implementation that could be right while
        *  the renderer is wrong.
        *
