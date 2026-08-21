@@ -1,0 +1,123 @@
+PRE-REGISTRATION — STONE SCALE. STONES PER CHANNEL WIDTH, OURS AGAINST THE REFERENCE.
+================================================================================
+Written 2026-08-21 by the orchestrator BEFORE any pixel of this round was read and
+BEFORE the measuring agent existed. Tim reopened §4.0b for this measurement only.
+
+THE MANDATE, IN TIM'S WORDS
+  "our cobble scale is far finer than the reference's — pebbles vs large cracked
+   slabs, roughly 5-10x more stones per channel width. That's a texture-frequency
+   gap the colour audit can't see. Don't fix it on this board — measure it (stones
+   per channel width, ours vs reference, cite the instrument) and queue the stone
+   re-texture for the map round, where it lands on the board that ships."
+
+  SO: THIS ROUND MEASURES AND QUEUES. IT DOES NOT AUTHOR AND IT DOES NOT TUNE.
+  `COB_S` is NOT unlocked. No stone-scale change lands on this board.
+
+================================================================================
+⚠ THE ROUND EXISTS TO RESOLVE A DIRECT CONTRADICTION. THAT IS ITS FIRST JOB.
+================================================================================
+THREE INDEPENDENT EYES — Tim's, Cowork's, and the orchestrator's, all on the same
+same-scale plate — say OUR STONES ARE MUCH FINER than the reference's, by roughly
+5-10x in count across a channel.
+
+THE REPO'S RECORDED MEASUREMENT SAYS THE OPPOSITE, AND SAYS IT TWICE:
+    HANDOFF.md:1336   stone diameter, matched scale   reference 10.6 px  ours 14.0 px
+                      annotated in the file itself as "ours is ALREADY BIGGER"
+    HANDOFF.md:1337   stones across a band            reference 3.88     ours 4.63
+                      annotated as "the ONLY real size finding, 1.19x"
+
+These cannot both be true. They disagree in DIRECTION, and by roughly 5-8x in
+magnitude. **DO NOT AVERAGE THEM, DO NOT SPLIT THE DIFFERENCE, AND DO NOT REPORT A
+NEW NUMBER WITHOUT SAYING WHICH OF THESE IS WRONG AND WHY.** A new third number
+that quietly ignores the other two is the least useful possible outcome.
+
+§4.0b ALREADY SUSPECTED THIS AND IS THE STARTING POINT, NOT A THING TO REDISCOVER:
+  - "THE SIGN OF THE SIZE ERROR IS UNKNOWN — reconcile the two pool definitions
+     before ANY future size bar." The repo carries TWO INCOMPATIBLE POOL
+     DEFINITIONS and the direction FLIPS with the choice: stones pool -> ours
+     1.19x TOO BIG; cracks pool -> ours 0.87x TOO SMALL.
+  - "THE x2 IDENTITY IS NOT AN IDENTITY." S2/S1 = 2/(rho*D); the factor is
+     DETECTOR COMPLETENESS, not geometry. A true 2.14x size change moved S2 by
+     only 1.075x. **A cross-subject comparison of S2 is not a size comparison.**
+  - The one surviving lead is grain autocorrelation half-lag (reference 2.87
+     against ours 1.50-2.54), which SUPPORTS GROWING THE STONES — the same
+     direction the three eyes report — on "an instrument no bar is written on and
+     WHICH HAS NO SYNTHETIC GROUND-TRUTH CONTROL YET."
+
+THE PRIME SUSPECT, NAMED IN ADVANCE SO IT IS TESTED RATHER THAN ASSUMED:
+  **THE SCALE MATCH ITSELF.** Every "matched scale" number above depends on the
+  reference's px-per-cell, and that quantity is CITED, NEVER MEASURED — `PXT = 50`
+  at output/tilemock2/metric.mjs:9. The colour audit tried to confirm it by
+  autocorrelation THIS WEEK and FAILED TO LAND (no periodic structure found); it
+  reported PXT as CITED and flagged it as its own uncertainty #2. If the
+  reference's true px/cell is materially different from 50, EVERY matched-scale
+  comparison in this project is wrong by that factor, in a direction nobody has
+  checked. **MEASURE THE REFERENCE'S px/cell. DO NOT CITE IT.**
+
+================================================================================
+THE INSTRUMENT
+================================================================================
+STEP 1 — THE RULER, MEASURED ON BOTH IMAGES, BEFORE ANY STONE IS SEGMENTED
+  The reference's px/cell is measured from the board's OWN LATTICE, not from
+  texture autocorrelation (which has already failed once on this image):
+    (a) DOT PITCH. The reference's coins sit one per cell along a corridor. Take
+        several long straight dot runs, fit the spacing, and convert to px/cell.
+        This is the primary ruler: it reads the maze's own period directly.
+    (b) CORRIDOR WIDTH. An independent second ruler off the same image.
+    (c) They must AGREE. If (a) and (b) disagree by more than 10%, STOP and report
+        that — a board whose two lattice rulers disagree is a finding in itself.
+  ⚠ PERSPECTIVE: the reference is a pitched 3/4 view, so px/cell VARIES WITH DEPTH.
+  Measure it PER DEPTH BAND and state the band every later number is taken in.
+  A single board-wide px/cell for a pitched photograph is exactly the error class
+  that produced the numbers this round is auditing.
+  Our board's px/cell comes from the render, and our board is ALSO pitched — same
+  rule, same per-band treatment, same stated band.
+
+STEP 2 — THE PRIMARY STATISTIC, WHICH IS TIM'S AND IS A COUNT, NOT A DIAMETER
+  **STONES PER CHANNEL WIDTH:** across a 1-cell-wide wall / causeway band, count
+  how many distinct stones span it. A COUNT ACROSS A KNOWN STRUCTURAL WIDTH is
+  chosen deliberately over a DIAMETER because it is a RATIO of two lengths in the
+  same image and is therefore INVARIANT TO THE px/cell RULER — so it survives even
+  if step 1 comes out wrong. Report it with its distribution, not just a median.
+  Report the same for a 2-cell mass so the count is not an artefact of the thinnest
+  case.
+
+STEP 3 — THE CONTROL §4.0b SAYS DOES NOT EXIST, AND WITHOUT WHICH NOTHING COUNTS
+  **SYNTHETIC GROUND TRUTH.** Render synthetic cobble fields at KNOWN stone size —
+  at least THREE sizes spanning a 4x range — at each image's own measured px/cell,
+  and require the instrument to RECOVER the known size and the known count.
+    PASS  recovered size within 15% of truth at all three, and MONOTONE in truth
+    FAIL  anything else — and on FAIL, NO SIZE NUMBER FROM THIS ROUND COUNTS
+  This is the control the prior rounds lacked and it is why their numbers could
+  disagree by 5x without either being caught. It is not optional and it is not a
+  formality: it is the only thing that makes a size claim mean anything.
+  ⚠ THE CONTROLS MUST BRACKET THE ANSWER. A control that is only ever WRONG in one
+  direction proves nothing about the other. At least one synthetic pole must be
+  FINER than our board and one COARSER than the reference.
+  [This clause exists because the orchestrator's previous prereg shipped CIRCULAR
+   controls — two poles that both lacked the property being tested — and the maker
+   had to add the real ones. Do not repeat it. If these controls cannot separate,
+   SAY SO and report the round as instrument-blind rather than reporting a number.]
+
+STEP 4 — RECONCILE, EXPLICITLY, IN A TABLE
+  Against HANDOFF:1336, HANDOFF:1337, the half-lag lead, and the colour audit's
+  dark-mortar share (ours 36.2% vs 13.7%, 2.65x). For each: AGREES / DISAGREES /
+  NOT COMPARABLE, with the reason. Name which recorded numbers are WRONG, if any.
+  A recorded number shown to be wrong is a RESULT, not an embarrassment.
+
+================================================================================
+WHAT THIS ROUND MAY NOT DO
+================================================================================
+  - may not change COB_S or any stone-scale term. §4.0b's park is lifted for
+    MEASUREMENT ONLY. The re-texture is QUEUED to the map round by Tim's explicit
+    instruction, so it lands on the board that ships.
+  - may not edit anything under js/
+  - may not re-baseline or re-pin any gate
+  - may not write a size BAR. It reports the gap; the map round writes the bar on
+    the board that will carry it, at the on-screen scale the re-solved camera
+    finally fixes.
+  - may not soften any threshold in this file after reading a number.
+
+WHAT IT OWES THE MAP ROUND
+  One number with a confidence statement — the factor our stones must change by,
+  and its DIRECTION — plus the instrument that will re-measure it on the new board.
