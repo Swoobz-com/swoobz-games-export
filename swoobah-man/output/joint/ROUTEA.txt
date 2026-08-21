@@ -1,0 +1,26 @@
+ROUTE A — BOARD SPACE. inset.mjs's path: LAYOUT, SS = 16, exact FH EDT, outside = open.
+================================================================================================
+LAYOUT 25x50 = 1250 cells · SS 16 · raster 400x800 = 320000 samples · K = 0.458 (LOCKED)
+
+B2 — THE INSTRUMENT ON THE SHIPPED BOARD, against the published true-EDT column
+  m        this file    js/game.js:2658-2661 / output/recess/inset.mjs
+  0.300     39.74%       39.74%
+  0.400     31.41%       31.41%
+  0.469     27.41%       27.41%
+
+THE SWEEP — |L(m)|, |F|, |L∩F| and V(m), all as fractions of the board raster
+  m        |L(m)|      |F|      |L∩F|     V(m)        V_aniso(x0.84)   lava frac
+  0.280     127154    20952     20952   0.33188      0.33920        0.39736
+  0.320     113708    22086     22086   0.28632      0.29468        0.35534
+  0.360     113594    22082     22082   0.28597      0.29432        0.35498
+  0.400     100524    21756     21756   0.24615      0.25521        0.31414
+  0.440      87982    21778     21778   0.20689      0.21600        0.27494
+  0.469      87716    21704     21704   0.20629      0.21532        0.27411
+  0.500      87564    21666     21666   0.20593      0.21493        0.27364
+  0.540      75208    22380     22380   0.16509      0.17402        0.23503
+  0.580      66452    20832     20832   0.14256      0.15019        0.20766
+
+THE ROOTS — linear interpolation between the bracketing rows
+  V(m*) = 0.1875  (the reference's POOL fraction — board space has no dots)   m* = 0.5181   aniso arm 0.5268
+  V(m*) = 0.2199  (the reference's WARM fraction, the published 22.0%)        m* = 0.4267   aniso arm 0.4360
+  face OFF, for scale: lava(m) = 0.1875 at m = n/a · = 0.2199 at m = 0.5621

@@ -1,0 +1,22 @@
+ROUTE B — refinement, and the POOL-ONLY quantity beside the WARM one.
+========================================================================================================
+THE SUBSET: the board is 50 rows; the device frame shows rows 1..37 = 37 of 50.
+  row pitch runs 30.1..79.6 device px · cell width 42.7..61.5
+  ROUTE A WEIGHTS ALL 50 ROWS EQUALLY. THIS IS NOT THE SAME POPULATION OF BOARD.
+
+  m       |L_warm|   |L_pool|   |F_fix|  |Lw∩Ff|  |Lp∩Ff|   V_warm    V_pool     |F_c|   V_warm_c  V_pool_c
+  0.340     706167     672707   160860   159023   159019  0.26043   0.24451    175251   0.25271   0.23678
+  0.360     679452     646212   160860   159411   159407  0.24753   0.23171    173872   0.24065   0.22483
+  0.380     652755     619649   160860   159707   159703  0.23468   0.21893    169797   0.22988   0.21412
+  0.390     638847     605855   160860   159866   159862  0.22799   0.21229    168861   0.22371   0.20800
+  0.400     625945     593044   160860   159973   159971  0.22180   0.20614    167623   0.21816   0.20250
+  0.410     612582     579217   160860   160143   160142  0.21536   0.19947    163604   0.21371   0.19783
+  0.420     599635     566428   160860   160239   160238  0.20915   0.19334    164903   0.20693   0.19112
+
+THE ROOTS
+  WARM quantity vs the reference's WARM 0.2199 (the published 22.0%)
+    F frozen at the shipped board   m* = 0.4029
+    F recomputed at each m          m* = 0.3969
+  POOL quantity vs the reference's POOL 0.1875 (dots removed from BOTH sides)
+    F frozen at the shipped board   m* = n/a
+    F recomputed at each m          m* = n/a

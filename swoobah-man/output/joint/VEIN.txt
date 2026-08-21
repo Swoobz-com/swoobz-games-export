@@ -1,0 +1,16 @@
+VEIN — PREREG B4, measured off js/game.js's own field.
+================================================================================================
+LAYOUT 25x50 · 1-cell HORIZONTAL wall cells 46 · 1-cell VERTICAL wall cells 201 · union 247
+
+  m       inset in a       vein width (cells), measured across the thin axis        1-cell wall cells   RUNS with no
+          1-cell wall      H-walls  med / p10 / min        V-walls  med / p10 / min   with NO lava       gap at all
+  0.469       0.4070        0.250 / 0.188 / 0.188        0.250 / 0.188 / 0.188        0 of 247      37 of 37
+  0.397       0.3350        0.375 / 0.375 / 0.313        0.375 / 0.375 / 0.313        0 of 247      37 of 37
+  0.396       0.3340        0.375 / 0.375 / 0.313        0.375 / 0.375 / 0.313        0 of 247      37 of 37
+
+NOTES
+  RECESS_MIN_M = RECESS_SLACK + 0.02 = 0.28 (js/game.js:3500). recessInset CLAMPS there, so
+  a 1-cell wall's inset stops falling once m <= 0.342 and the vein stops widening.
+  Below m = 0.28 the WHOLE board stops moving — the probe measured that: at RECESS_M 0.240 and
+  0.280 the rendered frames are BYTE-IDENTICAL (PROBE.txt). 0.28 is a hard floor on this solve.
+  CHAN_WIDEN = 0.062 (js/game.js:3170) · CRACK_T0/T1 = 0.56/1.05 (js/game.js:3079-3080)

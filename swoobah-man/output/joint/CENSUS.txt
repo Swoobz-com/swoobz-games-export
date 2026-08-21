@@ -1,0 +1,16 @@
+CENSUS — ROUTE-vs-LAVA, transcribed from _qa-lavatex.mjs:482-546.
+================================================================================================
+board rendered at 990 device px, shown at 377 CSS px (a Pixel 7's board), coins off, cast hidden.
+The statistic is the Bayes error of the best single brightness threshold over every cell.
+
+  arm                 page M    cells   wall   open   WRONG   err%   openMed   lavaMed   gap   SHUFFLED control
+  SHIPPED (control)   0.469    1150    672    478      13   1.13   0.01400   0.07655  1.977     478 wrong
+  m = 0.397           0.397    1150    672    478       3   0.26   0.01407   0.10503  2.420     478 wrong
+  m = 0.430           0.430    1150    672    478       5   0.43   0.01401   0.09193  2.217     478 wrong
+
+THE BOUND: PREREG B4 stops the round if the census exceeds 40 of 1150.
+  this instrument reads 13 of 1150 on the SHIPPED board (PREREG B4 quotes 14 of 1150 from HANDOFF section 1;
+  HANDOFF:337 says 16 of 1150 and HANDOFF:902 says 11 of 1100 — three runs, three numbers).
+  m = 0.397  ->  3 of 1150   under the bound
+  m = 0.430  ->  5 of 1150   under the bound
+  the SHUFFLED control is the must-fail arm: same brightnesses, a labelling that means nothing.

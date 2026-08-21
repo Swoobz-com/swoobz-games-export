@@ -1,0 +1,20 @@
+ROUTE B — DEVICE SPACE. The real rendered frame, 393x852 dpr 3, CAM_Z 1.62.
+================================================================================================
+K = 0.458 (LOCKED)   js/game.js:2682 ships RECESS_M = 0.469
+classifier: isLavaPx (output/tilemock2/lib2.mjs:96) — the one that produced the 22.0% target
+face:       dropmock.mjs:167-178 coupling morphology, q <= K * 2 * hb
+
+THE FROZEN FACE F_fix, built on the shipped board (m = 0.469, fp 04461f849bf5):
+  |F_fix| inside the ROI = 160860 px
+  DROPMOCK.txt:85 says the face eats 160860 px = 38.0% of the board's lava area, over its OWN
+  full-board ROI (dropface's roi, not dflib.oursRoi). Printed here for provenance, not as a bar.
+
+  m 0.240  fp ae1d182e40  |L|  732495  |F_fix| 160860  |L∩F_fix| 157965  V_fix 0.27347   |F_c| 175392  |L∩F_c| 175392  V_coup 0.26517
+  m 0.280  fp ae1d182e40  |L|  732495  |F_fix| 160860  |L∩F_fix| 157965  V_fix 0.27347   |F_c| 175392  |L∩F_c| 175392  V_coup 0.26517
+  m 0.320  fp f7d34e4985  |L|  721320  |F_fix| 160860  |L∩F_fix| 158671  V_fix 0.26781   |F_c| 176651  |L∩F_c| 176651  V_coup 0.25926
+  m 0.360  fp 8b3d814ffd  |L|  679452  |F_fix| 160860  |L∩F_fix| 159411  V_fix 0.24753   |F_c| 173872  |L∩F_c| 173872  V_coup 0.24065
+  m 0.400  fp a3730e55c6  |L|  625945  |F_fix| 160860  |L∩F_fix| 159973  V_fix 0.22180   |F_c| 167623  |L∩F_c| 167623  V_coup 0.21816
+  m 0.440  fp 86063b12f3  |L|  574056  |F_fix| 160860  |L∩F_fix| 160512  V_fix 0.19684   |F_c| 161825  |L∩F_c| 161825  V_coup 0.19622
+  m 0.469  fp 04461f849b  |L|  539492  |F_fix| 160860  |L∩F_fix| 160860  V_fix 0.18022   |F_c| 160860  |L∩F_c| 160860  V_coup 0.18022
+
+wrote ROUTEB.json

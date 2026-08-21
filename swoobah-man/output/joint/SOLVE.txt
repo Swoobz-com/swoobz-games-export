@@ -1,0 +1,367 @@
+THE JOINT SOLVE — RECESS_M AGAINST THE FACE AT K = 0.458
+Against output/joint/PREREG.txt, committed at 92353cd before this solver existed.
+Repo HEAD 2aa4097 · branch swoobah/mobile-p0-and-mote-discipline · js/ UNTOUCHED (RECESS_M
+still reads 0.469 at js/game.js:2682; landing it is step 3c).
+
+================================================================================================
+0.  THE ANSWER, AND THE ONE DECISION IT HANGS ON
+================================================================================================
+m* = 0.396      solving the PRE-REGISTERED constraint: VISIBLE lava after face occlusion =
+                the reference's 22.0%, where 22.0% is the reference's WARM-PIXEL fraction and
+                the same classifier is applied the same way to both pictures.
+
+    ROUTE A (board space)  m*_A = 0.3995
+    ROUTE B (device space) m*_B = 0.3960
+    |m*_A - m*_B| = 0.0035        B1 PASSES (bound 0.01)
+
+BUT THE TARGET IS NOT WHAT ITS NAME SAYS, AND THAT MOVES THE ANSWER BY 0.03.
+0.220 counts the reference's EMBER DOTS as lava — see section 2. Its lava-only twin is
+0.1875. Solved dots-out on both sides instead, the same two routes return
+
+    ROUTE A  m* = 0.4438      ROUTE B  m* = 0.4266      |Δ| = 0.0172   B1 FAILS
+
+Both readings are defensible and they are 0.03 apart. THE PRE-REGISTERED ONE IS THE FIRST,
+and it is the one reported as m*; the second is not a sensitivity, it is a second answer to a
+question nobody has decided. See section 3. IT IS NOT THE SOLVER'S CALL.
+
+================================================================================================
+1.  THE INSTRUMENTS, AND WHY ONE OF THEM IS NOT THE ONE THE PREREG NAMED
+================================================================================================
+ROUTE B — DEVICE SPACE.  output/pitch/grab.mjs, 393x852 dpr 3, CAM_Z 1.62, the pinned
+  instrument, the pose unchanged. RECESS_M is a `var` inside game.js's IIFE and
+  `VIEW.RECESS.M` (js/game.js:7953) is a captured VALUE with no setter, so grab.mjs's
+  `before` seam cannot reach it. The sweep therefore SERVES js/game.js with that ONE
+  declaration rewritten in memory (output/joint/jlib.mjs). Nothing on disk is touched.
+  THE SEAM'S OWN CONTROLS, run before any treatment (PROBE.txt):
+    identity   RECESS_M re-substituted at 0.469 -> raw-RGBA SHA-256 04461f849bf5df2f...,
+               BYTE-IDENTICAL to the unpatched serve, and the same fingerprint OURS.bin
+               carries in output/dropface/SUBJECTS.json. The seam is inert at identity.
+    absurd     RECESS_M = 1.000 -> the page reports M 1.000 and geometric lava 5.37%
+               against the shipped 24.38%. The change ran.
+    every shot reads VIEW.RECESS.M back out of the page and throws if it is not the m asked
+    for. House law (3) is enforced by the harness, not by inspection.
+
+ROUTE A — BOARD SPACE.  No browser, no device raster, no rasteriser shared with route B.
+
+  ⚠ PREREG F5 NAMES output/recess/inset.mjs AS THIS ROUTE'S INSTRUMENT AND IT IS STALE.
+  inset.mjs is the exact FH EDT on the raw LAYOUT and nothing else. It predates BOTH the
+  domain warp (js/game.js:3578-3605) and the channel pass (CHAN_WIDEN, js/game.js:3170).
+  Re-run today it reproduces its own record EXACTLY — 39.74 / 31.41 / 27.41% at m =
+  0.300 / 0.400 / 0.469, the column at js/game.js:2658-2661 — and the board it describes is
+  not the board this renderer draws:
+
+      m        inset.mjs        the SHIPPING field at the same constant m
+      0.300      39.74%                     33.78%
+      0.400      31.41%                     26.24%
+      0.469      27.41%                     21.59%          <- 5.8 points of board area
+
+  A route A built on it would be PREREG B2's own failure condition — a check that has not
+  been shown to see its subject — applied to the route instead of to the classifier.
+  So js/game.js's recessField was PORTED into output/joint/field.mjs, line for line, and the
+  port was CHECKED rather than trusted: portcheck.mjs compares it against the live
+  V.RECESS.lava() in the browser at four insets in both of that function's modes.
+
+      m       PAGE lava()   PORT      PAGE lava(m)   PORT        Δ
+      0.300     35.0378%   35.0378%     33.7828%   33.7828%   0.0000 / 0.0000 pts
+      0.400     29.3050%   29.3050%     26.2359%   26.2359%   0.0000 / 0.0000 pts
+      0.469     24.3778%   24.3778%     21.5872%   21.5872%   0.0000 / 0.0000 pts
+      1.000      5.3675%    5.3675%      5.3603%    5.3603%   0.0000 / 0.0000 pts
+
+  EIGHT OF EIGHT EXACT. Route A is run on that field (routeA2.mjs). The PREREG-literal arm
+  is kept and reported (routeA.mjs); its number is in section 4.
+
+THE FACE, BOTH ROUTES.  DROPMOCK's own morphology, dropmock.mjs:167-178: a lava pixel is
+  EATEN iff q <= K * 2 * hb, q = the distance UP to the nearest stone, hb = the local stone
+  band half-width at the boundary pixel above it. Device space uses crackdet.bandCoord's hb,
+  which is what DROPMOCK measured with; board space uses the same construction in cells.
+
+================================================================================================
+2.  B3 — WHAT 0.220 ACTUALLY IS.  RE-DERIVED, NOT QUOTED
+================================================================================================
+Two files in the tree claim to hold this number and they are not the same measurement.
+
+  output/tilemock/refprofile.mjs:24    const ROI = [110, 80, 1060, 560];
+                              :49-54   Y > 0.09 AND hue in [0,60] AND s > 0.35
+                              :119     prints "lava coverage inside ROI"
+  output/tilemock/REF-PROFILE.txt:1    22.0%                       <- THE TARGET'S SOURCE
+
+  output/recess/reftarget.mjs:15       ROI = {x:110, y:80, w:1060-110, h:560-80}
+                                       + a >400 px connected-component filter
+
+reftarget.mjs reads refprofile's (x, y, W, H) as (x0, y0, x1, y1). They are different boxes
+AND different masks. Measured on `map new.jpg` by output/joint/refprov.mjs:
+
+  box                                      px       WARM      POOL(cc>400)
+  (x,y,W,H) 110,80,1060,560 — refprofile   593600   21.99%      18.75%
+  (x0,y0,x1,y1) — reftarget                456000   21.85%      19.00%
+
+21.99% -> "22.0%". EXACT REPRODUCTION.
+
+** 0.220 IS A WARM-PIXEL FRACTION WITH NO COMPONENT FILTER. IT COUNTS THE REFERENCE'S EMBER
+   DOTS AS LAVA. ** PLATE-REF-WARM.png paints that mask back onto the reference: every dot in
+the lattice is inside it. The reference's lava-only fraction over the same box is 18.75%, so
+its dot lattice is 3.24 points of the 22.0%.
+
+THAT IS NOT SYMMETRIC WITH OUR BOARD. Ours, same classifier, same ROI construction:
+  warm 25.68%  ·  pool 24.06%  ->  our dots are 1.62 points, the reference's are 3.24.
+Matching warm-to-warm therefore asks OUR LAVA to make up a 1.6-point shortfall in OUR DOTS.
+Matching pool-to-pool does not, and lands 0.03 higher in m. Both are "the same classifier
+applied the same way to both". The PREREG picked the first by naming 22.0%; this file solves
+it and reports the other beside it rather than choosing.
+
+AND THE TRAP F3 NAMED IS REAL AND WAS ALREADY LIVE IN THE RECORD. HANDOFF.md:902 reads
+"lava area 24.38% (reference 22.0%)". 24.38% is V.RECESS.lava() — a GEOMETRIC field fraction.
+22.0% is a warm-pixel fraction of a photograph. Those two have been printed side by side as
+though they were comparable. They are within 2.4 points of each other by luck, not by
+construction: the board's VISIBLE warm fraction is 25.68%, not 24.38%.
+
+================================================================================================
+3.  B2 — EVERY CLASSIFIER ON ITS OWN SUBJECT BEFORE ANY VERDICT
+================================================================================================
+ROUTE B's classifier, on the SHIPPED board (m = 0.469, face off), inside dflib.oursRoi's ROI
+(2,100,896 px, the avatar box knocked out):
+      VISIBLE warm  25.68%     VISIBLE pool  24.06%
+  against the record: the geometric field through the shipping code path reads 24.3778%,
+  and HANDOFF.md:902 records 24.38%. The classifier is 1.3 points above the geometry, in the
+  direction the dots predict (+1.62) less what the crust islands and the edge darkening take
+  back (-0.3). PLATE-OURS-m0469.png paints the mask onto the board.
+
+ROUTE A's instrument, on the SHIPPED board: 24.3778% — exact against the page, eight of eight
+  (section 1). |F_fix| = 21,732 samples = 6.79% of the board = 27.9% of the shipped lava area,
+  against DROPMOCK.txt:85's 38.0% measured in device space over dropface's own ROI.
+
+ROUTE A, PREREG-LITERAL ARM (inset.mjs): 27.41% at m = 0.469 — reproduces its own record
+  exactly and is 2.8 points above the geometry the renderer has and 1.7 above the pixels.
+
+================================================================================================
+4.  THE V(m) TABLES.  THE COUPLING IS IN THEM, NOT ASSERTED
+================================================================================================
+ROUTE B — device space. |L| = warm px in the ROI. F_fix = the footprint frozen on the shipped
+board; F_c = the footprint recomputed on the board at m. V = (|L| - |L∩F|)/|ROI|.
+
+  m       |L_warm|   |L_pool|   |F_fix|  |Lw∩Ff|   V_warm    V_pool     |F_c|   V_warm_c  V_pool_c
+  0.340     706167     672707   160860   159023   0.26043   0.24451    175251   0.25271   0.23678
+  0.360     679452     646212   160860   159411   0.24753   0.23171    173872   0.24065   0.22483
+  0.380     652755     619649   160860   159707   0.23468   0.21893    169797   0.22988   0.21412
+  0.390     638847     605855   160860   159866   0.22799   0.21229    168861   0.22371   0.20800
+  0.397*    629960          -   160860        -         -         -    167727   0.21929        -
+  0.400     625945     593044   160860   159973   0.22180   0.20614    167623   0.21816   0.20250
+  0.410     612582     579217   160860   160143   0.21536   0.19947    163604   0.21371   0.19783
+  0.420     599635     566428   160860   160239   0.20915   0.19334    164903   0.20693   0.19112
+  0.430     586694     552903   160860   160395   0.20291   0.18683    162928   0.20171   0.18562
+  0.440     574056     540193   160860   160512   0.19684   0.18072    161825   0.19622   0.18010
+  0.450     561410     527257   160860   160626   0.19077   0.17451    156076   0.19293   0.17668
+  0.460     549414     515192   160860   160752   0.18500   0.16871    161189   0.18479   0.16850
+  0.469     539492     505452   160860   160860   0.18022   0.16410    160860   0.18022   0.16410
+  (* 0.397 is the plate shot, PLATE-OURS-m0397.png; |ROI| = 2,100,896 px throughout)
+
+  THE COUPLING IS VISIBLE IN |F_c|: 160,860 px at the shipped inset, 175,251 at m = 0.340.
+  The face GROWS by 9% as the inset falls, because a smaller inset makes the pools wider,
+  the stone bands NARROWER, and the wall is K times the band. |L∩F_fix| moves the other way
+  and by very little (159,023 -> 160,860), which is what makes the two F arms nearly agree.
+
+ROUTE A — board space, js/game.js's own field. |board region| = 320,000 samples.
+
+  m       |L(m)|    |F_fix|  |L∩F_fix|   V_fix      |F_c|   |L∩F_c|   V_coup    lava
+  0.340    108340    21732      21732   0.27065     24677     24677   0.26145   0.33856
+  0.360    104212    21732      21732   0.25775     24190     24190   0.25007   0.32566
+  0.380     98362    21732      21732   0.23947     24737     24737   0.23008   0.30738
+  0.390     96060    21732      21732   0.23228     24455     24455   0.22377   0.30019
+  0.400     93776    21732      21732   0.22514     23478     23478   0.21968   0.29305
+  0.410     91701    21732      21732   0.21865     23900     23900   0.21188   0.28657
+  0.420     89642    21732      21732   0.21222     23254     23254   0.20746   0.28013
+  0.430     86885    21732      21732   0.20360     23633     23633   0.19766   0.27152
+  0.440     84091    21732      21732   0.19487     23377     23377   0.18973   0.26278
+  0.450     81892    21732      21732   0.18800     23067     23067   0.18383   0.25591
+  0.460     79708    21732      21732   0.18118     21966     21966   0.18044   0.24909
+  0.470     77820    21732      21619   0.17563     21734     21734   0.17527   0.24319
+  (the full 0.300-0.500 sweep at 0.010 is in ROUTEA2.json / ROUTEA2.txt)
+
+  ⚠ PREREG'S DEFINITION OF F IS SELF-CONTRADICTORY AND BOTH READINGS ARE PRINTED ABOVE.
+  It says F "is a function of the board GEOMETRY and the camera, NOT of m" and is "fixed in
+  area". The board geometry IS a function of m. F_fix is the literal reading; F_c is the
+  physical object. On the pre-registered target they differ by 0.006-0.009 in m*, inside
+  B1's own tolerance, so the contradiction does not change this round's answer — but it is
+  a defect in the bar and not a choice this file made quietly.
+
+================================================================================================
+5.  THE ROOTS, EVERY ARM
+================================================================================================
+                                              vs WARM 0.2199        vs POOL 0.1875
+  ROUTE B  F recomputed at m                     0.3960 *              0.4266
+  ROUTE B  F frozen at 0.469                     0.4029                0.4290
+  ROUTE A  F recomputed at m                     0.3995 *              0.4438
+  ROUTE A  F frozen at 0.469                     0.4081                0.4507
+  ROUTE A  F recomputed, x0.84 anisotropy arm    0.4096                0.4620
+  ROUTE A  F recomputed, device-visible rows     0.3988                0.4399
+  ROUTE A  PREREG-LITERAL (inset.mjs field)      0.4267                0.5181  <- breaks m<0.5
+
+  * the headline pair. |0.3995 - 0.3960| = 0.0035.
+  ROUTE B's root is a DIRECT MEASUREMENT, not only an interpolation: the board was rendered
+  at m = 0.397 and read V = 0.21929 against the target 0.2199 (PLATE-OURS-m0397.png).
+  Interpolating that point against m = 0.390 (0.22371) puts the root at 0.3960.
+
+  THE x0.84 ARM. In device space the face test is a VERTICAL extent against an ISOTROPIC
+  band half-width. For an east-west causeway both sides carry the same row pitch and the
+  anisotropy cancels exactly; for a north-south band it does not, and the correct factor is
+  cellW_dev / rowH_dev = 54.2 / 64.5 = 0.840 (DROPMOCK.txt:47). Applying it globally to
+  route A moves m* by +0.010. That is the same class of trap as DROPMOCK.txt:185's
+  lipComp/lipW line and it is reported rather than picked.
+
+  WHY THE POOL PAIRING DISAGREES BY 0.017 — the decomposition, at m = 0.440:
+      |L|   route A 0.26278 geometric   ·   route B 0.25713 visible pool   Δ 0.0057
+            (crust islands and the edge darkening, plus route A weighting all 50 rows
+             where the device frame shows 37 of 50 — the visible-rows arm moves m* by
+             only -0.004, so the row population is the SMALLER half of this term)
+      |F|   route A eats 27.8% of its lava   ·   route B eats 30.0%       Δ 0.0039 in V
+      total Δ 0.0096 in V ; dV/dm ~ -0.59, so 0.016 in m. That is the 0.017 root gap.
+      THE FACE TERM IS NOT FULLY ATTRIBUTED. The anisotropy predicts route B's face should
+      be SMALLER than route A's isotropic one, and measured it is LARGER. The residual is
+      most likely the perspective: near rows run 79.6 device px of pitch against 30.1 far,
+      so a near band's hb buys a taller wall per cell than a far one. NOT PROVEN HERE.
+
+================================================================================================
+6.  B4 — THE VEIN AND THE CENSUS
+================================================================================================
+⚠ B4 QUOTES A STALE CONSTANT, AND SO DOES THE SOURCE COMMENT IT CAME FROM.
+  PREREG F4 and js/game.js:2646: "at 0.469 a 1-cell wall keeps a 0.062-cell lava VEIN".
+  js/game.js:2692-2702 already says that is out of date — "THE CHANNEL PASS CHANGED THE
+  PREMISE — a 1-cell wall now carries 0.212 of a cell". AND 0.212 IS STALE TOO: it comes
+  from the table at js/game.js:3134 ("a 1-cell wall thk 0.50 ck 1.000 inset 0.394"), which
+  is RECESS_M - 0.075, and CHAN_WIDEN is now 0.062 (js/game.js:3170). 0.062 is today the
+  value of CHAN_WIDEN, a different quantity that happens to share the digits.
+  MEASURED off the field rather than derived from any of them (vein.mjs):
+
+  m       inset in a     vein width, CELLS, across the thin axis      1-cell wall     RUNS with
+          1-cell wall    H med/p10/min        V med/p10/min           cells DEAD      no gap
+  0.469     0.4070       0.250/0.188/0.188    0.250/0.188/0.188       0 of 247        37 of 37
+  0.396     0.3340       0.375/0.375/0.313    0.375/0.375/0.313       0 of 247        37 of 37
+
+  AT m* THE VEIN IS 0.375 CELLS WIDE (median), 0.313 at its narrowest — 1.5x the shipped
+  board's 0.250 / 0.188. 247 of 247 one-cell wall cells carry lava on their centre line and
+  37 of 37 maximal 1-cell wall RUNS are unbroken end to end, at every m from 0.390 to 0.469.
+  B4's risk is real in direction and does not bind: a smaller inset only widens the vein.
+
+  ROUTE-vs-LAVA, transcribed from the gate that owns it (_qa-lavatex.mjs:482-546), same
+  process, one variable, control first:
+
+    arm                 cells   WRONG   err%    lavaMed   gap    SHUFFLED control
+    SHIPPED  m=0.469     1150      13   1.13    0.07655  1.977   478 wrong
+    m = 0.450            1150      11   0.96    0.08394  2.093   478 wrong
+    m = 0.440            1150       9   0.78    0.08897  2.171   478 wrong
+    m = 0.430            1150       5   0.43    0.09193  2.217   478 wrong
+    m = 0.420            1150       4   0.35    0.09550  2.272   478 wrong
+    m = 0.397            1150       3   0.26    0.10503  2.420   478 wrong
+    m = 0.390            1150       3   0.26    0.10787  2.462   478 wrong
+
+  13 of 1150 on the shipped board through this instrument. PREREG B4 quotes 14 of 1150 from
+  HANDOFF section 1; HANDOFF:337 says 16 of 1150 and HANDOFF:902 says 11 of 1100 — three
+  runs, three numbers, which is why the bound is judged against this file's own control.
+  AT m* THE CENSUS IS 3 OF 1150. IT IMPROVES BY 10 CELLS. The bound is 40 and the movement
+  is in the safe direction; there is nothing here to stop for.
+
+================================================================================================
+7.  B5 — WHAT THE FACE MASK IS NOT, AND THE CHECK STEP 3c OWES
+================================================================================================
+F IS THE COMPOSITE MOCK'S MASK. DROPMOCK.txt unverified item (f): "THE MOCK IS A COMPOSITE,
+NOT A RENDER." Nothing in js/game.js draws a face; POV_WALL_TILES is 0 and there is no wall
+machinery anywhere in the renderer. What this round intersected is the morphology DROPMOCK
+published (dropmock.mjs:167-178) evaluated on real rendered frames — not a rendered wall.
+Three named consequences carried forward rather than buried:
+  (a) the mock's footprint is derived from `WC.pool` and `BC.hb`, both measured on the
+      shading; a renderer face would be built from the FIELD (DROPMOCK.txt:168-176 says
+      exactly where: "a second threshold on the same field").
+  (b) H_row = K * bandWidth(row) * lipComp, NOT * lipW (DROPMOCK.txt:185). This solve does
+      not exercise that line at all; it is the board pass's to get right.
+  (c) east/west edges are unpainted in the mock (DROPFACE 4) — an upper bound, not a zero.
+
+THE 3c CHECK ALREADY EXISTS AND THE ORCHESTRATOR WROTE IT: output/joint/PREREG-3c.txt B1,
+"V(m*) measured on the REAL rendered board — visible lava after face occlusion — must land
+within 0.01 of 0.220." THIS FILE SUPPLIES THE ONE THING THAT BAR NEEDS AND DOES NOT YET
+NAME: WHICH V. Use output/joint/jlib.mjs's `classify` over dflib.oursRoi's ROI, warm mask,
+no component filter — the same call graph both routes used here — and compare against
+0.2199. Measured that way the face-off board at m = 0.397 reads 0.29957 warm and 0.21929
+after the mock's occlusion, so 3c's B1 is a test of the RENDERER'S footprint against the
+MOCK'S, with m* held fixed. If it fails, the gap between the two footprints is the finding
+and m* is not what needs moving.
+
+================================================================================================
+8.  B6 / B7
+================================================================================================
+B6  THE MONEY IS UNTOUCHED. git hash-object, worktree against 0bad3d6:
+      round.js     ef1de09a7e443ad21e000798c5dd85ad91935038   IDENTICAL
+      math.js      fdf2366ee7a861aa43dae6401478b454d19ae092   IDENTICAL
+      tables.js    adf5f71c5827a043444280fbcaf63dfe7b2ccb51   IDENTICAL
+      entities.js  093c2fdae4cc312506636c149edba8fa4b8691cd   IDENTICAL
+    `git status --porcelain swoobah-man/js` is empty: no file under js/ was written.
+
+B7  NOTHING WAS RE-BASELINED. No gate was re-pinned, no baseline file was written, no
+    number in any gate was moved. RECESS_M still reads 0.469 at js/game.js:2682. The numbers
+    this round MOVES ARE ALL PREDICTIONS OF WHAT LANDING m* WOULD DO, and they are named:
+      geometric lava area      24.38%  ->  29.57%  (V.RECESS.lava() at m = 0.396, via field.mjs)
+      VISIBLE warm fraction    25.68%  ->  30.0%
+      V, after face occlusion  0.1802  ->  0.2199  (that IS the solve)
+      ROUTE-vs-LAVA            13/1150 ->  3/1150
+      1-cell wall vein         0.250c  ->  0.375c
+    None of these is landed and none of them has been written into a gate.
+
+================================================================================================
+9.  BARS
+================================================================================================
+B1  PASS on the pre-registered target.  |0.3995 - 0.3960| = 0.0035 <= 0.01, two routes that
+    share no rasteriser and no space. FAILS on the dots-out pairing (0.0172) and FAILS if
+    route A is run on PREREG F5's own stale instrument (0.0307). All three reported.
+B2  PASS.  Route B's classifier reads 25.68% warm / 24.06% pool on the shipped board against
+    the geometry's 24.3778% and HANDOFF's 24.38%; route A's field is exact against the live
+    V.RECESS.lava() at eight points; the substitution seam is byte-identical at identity and
+    moves the board from 24.38% to 5.37% when made absurd.
+B3  PASS, and it changed the answer.  0.220 re-derived to 21.99% = the reference's WARM
+    fraction INCLUDING ITS EMBER DOTS, over refprofile.mjs's box read as (x, y, W, H). Both
+    pictures measured by the same imported classifier. The lava-only twin, 18.75%, is
+    reported beside it and moves m* by +0.03.
+B4  PASS.  Vein 0.375 cells at m* against 0.250 shipped; 247/247 one-cell wall cells carry
+    lava; 37/37 runs unbroken; census 3 of 1150 against the shipped board's 13 and a bound
+    of 40. Nothing to stop for. B4's own quoted 0.062-cell vein is stale and so is the
+    0.212 that superseded it.
+B5  PASS as a declaration.  The mock-face limitation is stated in section 7 and the step-3c
+    check is pre-registered there.
+B6  PASS.  Four hashes identical to 0bad3d6; js/ has no working-tree change.
+B7  PASS.  Nothing re-pinned; every number this round would move is named in section 8.
+
+================================================================================================
+10. WHAT COULD NOT BE DETERMINED
+================================================================================================
+1. WHETHER THE DOTS BELONG IN THE TARGET. This is the whole 0.03. 0.220 counts the
+   reference's dots; our dots are half the area of the reference's, so warm-to-warm asks our
+   LAVA to pay for our DOTS. That is the shape of the artefact Tim's decision was written to
+   stop being tuned around, one level down. It is not the solver's call and it is not
+   settled by any measurement in this round.
+2. WHY ROUTE B'S FACE EATS 2.2 POINTS MORE OF THE LAVA AREA THAN ROUTE A'S. The anisotropy
+   predicts the opposite sign. The perspective (row pitch 30.1 to 79.6 device px) is the
+   likely cause and is not proven here.
+3. WHETHER A RENDERED FACE HAS THE MOCK'S FOOTPRINT AT ALL. B5. Unfalsifiable until 3c.
+4. WHETHER V(m) IS SMOOTH BELOW m = 0.34. It is not measured there and it cannot be:
+   RECESS_MIN_M = RECESS_SLACK + 0.02 = 0.28 (js/game.js:3500) CLAMPS the local inset, and
+   PROBE.txt caught it — RECESS_M 0.240 and 0.280 render BYTE-IDENTICAL frames. 0.28 is a
+   hard floor on this constant that no comment in the file mentions. m* is well clear of it.
+5. WHETHER 0.220 IS THE RIGHT TARGET FOR OUR ROI AT ALL. The reference's ROI is a fixed box
+   on a 1280x720 photograph that includes its tunnel lobes and some cave floor; ours is
+   built from the projection's own ladders with the avatar knocked out, and shows 37 of the
+   board's 50 rows. Neither is wrong; they are not the same population and no measurement in
+   this round makes them one.
+
+================================================================================================
+FILES
+================================================================================================
+  jlib.mjs        the substitution seam + the ONE classifier both routes call
+  field.mjs       js/game.js's recessField, ported
+  refprov.mjs     where 0.220 comes from                       -> stdout
+  probe.mjs       B2 for the device route + the seam's controls -> PROBE.txt, PROBE-*.png
+  portcheck.mjs   field.mjs against the live V.RECESS.lava()    -> PORTCHECK.txt
+  routeA.mjs      route A on PREREG F5's literal instrument     -> ROUTEA.txt/.json
+  routeA2.mjs     route A on the field the renderer has         -> ROUTEA2.txt/.json
+  routeB.mjs      route B, the wide sweep                       -> ROUTEB.txt/.json
+  routeB2/3.mjs   route B, refined + the pool quantity          -> ROUTEB-ALL.json
+  vein.mjs        B4, the vein                                  -> VEIN.txt/.json
+  census.mjs      B4, ROUTE-vs-LAVA                             -> CENSUS.txt/.json
+  plates.mjs      the pictures                                  -> PLATE-*.png

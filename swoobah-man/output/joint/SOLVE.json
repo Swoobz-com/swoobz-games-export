@@ -1,0 +1,852 @@
+{
+ "what": "JOINT SOLVE of RECESS_M with the drop face at K = 0.458, against output/joint/PREREG.txt",
+ "repo": {
+  "head": "2aa4097",
+  "branch": "swoobah/mobile-p0-and-mote-discipline",
+  "shipped_RECESS_M": 0.469,
+  "js_untouched": true
+ },
+ "K": 0.458,
+ "target": {
+  "value": 0.2199,
+  "published_as": 0.22,
+  "what_it_is": "the REFERENCE's WARM-PIXEL fraction (isLavaPx: Ylin>0.09 AND hue in [0,60] AND s>0.35), NO component filter, so IT INCLUDES THE EMBER DOTS",
+  "roi": {
+   "x": 110,
+   "y": 80,
+   "w": 1060,
+   "h": 560,
+   "note": "output/tilemock/refprofile.mjs:24 read as (x, y, W, H)"
+  },
+  "subject": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\characterpacman\\map new.jpg",
+  "provenance": "output/tilemock/REF-PROFILE.txt:1 \"lava coverage inside ROI: 22.0%\"; re-derived 21.99% by output/joint/refprov.mjs",
+  "lava_only_twin": 0.1875,
+  "reference_dot_share_points": 3.24,
+  "our_dot_share_points": 1.62
+ },
+ "answer": {
+  "m_star": 0.396,
+  "quantity": "VISIBLE warm fraction of the board ROI after face occlusion",
+  "route_A": 0.39946442234123947,
+  "route_B": 0.396,
+  "route_B_interpolated_from_the_0p010_grid": 0.39685782716049384,
+  "route_B_direct_point": {
+   "m": 0.397,
+   "V": 0.21929,
+   "note": "rendered and measured, not interpolated; re-rooted against m=0.390 gives 0.3960"
+  },
+  "delta": 0.003464422341239448,
+  "delta_using_the_grid_interpolation_instead": 0.00260659518074563,
+  "B1_bound": 0.01,
+  "B1": "PASS",
+  "alternative_if_dots_are_excluded_from_the_target": {
+   "target": 0.1875,
+   "route_A": 0.44377977766013765,
+   "route_B": 0.4265861471861472,
+   "delta": 0.017193630473990473,
+   "B1": "FAIL",
+   "note": "NOT a sensitivity — a second answer to a question nobody has decided. Orchestrator/Tim call."
+  },
+  "all_arms": {
+   "routeB_F_coupled": {
+    "warm": 0.39685782716049384,
+    "pool": 0.4265861471861472
+   },
+   "routeB_F_frozen": {
+    "warm": 0.4029446313455996,
+    "pool": 0.42897010452452305
+   },
+   "routeA_F_coupled": {
+    "warm": 0.39946442234123947,
+    "pool": 0.44377977766013765
+   },
+   "routeA_F_frozen": {
+    "warm": 0.4080771084337349,
+    "pool": 0.45073260073260074
+   },
+   "routeA_aniso_0p84": {
+    "warm": 0.4096236786469344,
+    "pool": 0.46196273291925466
+   },
+   "routeA_visible_rows_only": {
+    "warm": 0.39884989939637827,
+    "pool": 0.43987951807228914
+   },
+   "routeA_PREREG_LITERAL_insetmjs": {
+    "warm": 0.4267430754536772,
+    "pool": 0.5180504973221117,
+    "note": "inset.mjs predates the domain warp AND the channel pass; 5.8 points of board area off the shipping field at m=0.469"
+   }
+  }
+ },
+ "B2": {
+  "device_route_on_shipped_board": {
+   "warm": 0.2568,
+   "pool": 0.2406,
+   "roi_px": 2100896
+  },
+  "geometry_through_the_shipping_path": 0.243778,
+  "record": {
+   "HANDOFF.md:902": "24.38%",
+   "js/game.js:2661 true-EDT": "27.41%"
+  },
+  "field_port_exact_against_page": true,
+  "seam_controls": {
+   "identity_byte_identical": true,
+   "fp_at_0p469": "04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45",
+   "absurd_arm": {
+    "m": 1,
+    "geometric_lava": 0.053675,
+    "shipped": 0.243778
+   }
+  }
+ },
+ "B4": {
+  "vein_cells_at_shipped": {
+   "median": 0.25,
+   "min": 0.188
+  },
+  "vein_cells_at_m_star": {
+   "median": 0.375,
+   "min": 0.313
+  },
+  "one_cell_wall_cells": 247,
+  "one_cell_wall_cells_union": 247,
+  "one_cell_wall_cells_with_no_lava": 0,
+  "one_cell_wall_runs": 37,
+  "one_cell_wall_runs_unbroken": 37,
+  "census": [
+   {
+    "m": 0.469,
+    "wrong": 13,
+    "cells": 1150,
+    "shuffled_control_wrong": 478
+   },
+   {
+    "m": 0.397,
+    "wrong": 3,
+    "cells": 1150,
+    "shuffled_control_wrong": 478
+   },
+   {
+    "m": 0.43,
+    "wrong": 5,
+    "cells": 1150,
+    "shuffled_control_wrong": 478
+   }
+  ],
+  "bound": "40 of 1150",
+  "verdict": "PASS — the census IMPROVES from 13 to 3 of 1150",
+  "stale_constants_named": {
+   "PREREG F4 / js/game.js:2646": "0.062-cell vein — predates the channel pass; 0.062 is now CHAN_WIDEN",
+   "js/game.js:2695 / :3134": "0.212-cell vein / inset 0.394 — computed at CHAN_WIDEN 0.075, now 0.062",
+   "measured_instead": "vein.mjs, off the field"
+  }
+ },
+ "hard_floor": {
+  "m": 0.28,
+  "why": "RECESS_MIN_M = RECESS_SLACK + 0.02 (js/game.js:3500) clamps recessInset",
+  "evidence": "PROBE.txt — RECESS_M 0.240 and 0.280 render BYTE-IDENTICAL frames"
+ },
+ "predicted_if_m_star_lands": {
+  "geometric_lava_area": {
+   "from": 0.243778,
+   "to": 0.2956875
+  },
+  "visible_warm_fraction": {
+   "from": 0.2568,
+   "to": 0.29957,
+   "note": "measured at m = 0.397"
+  },
+  "V_after_face": {
+   "from": 0.18022,
+   "to": 0.2199
+  },
+  "route_vs_lava": {
+   "from": "13 of 1150",
+   "to": "3 of 1150"
+  },
+  "vein_cells": {
+   "from": 0.25,
+   "to": 0.375
+  }
+ },
+ "bars": {
+  "B1": "PASS (pre-registered target); FAIL on the dots-out pairing and on PREREG F5's literal instrument — all three reported",
+  "B2": "PASS",
+  "B3": "PASS — and it moved the answer",
+  "B4": "PASS",
+  "B5": "PASS (declared + 3c check pre-registered)",
+  "B6": "PASS",
+  "B7": "PASS"
+ },
+ "money_hashes_vs_0bad3d6": {
+  "round.js": "ef1de09a7e443ad21e000798c5dd85ad91935038",
+  "math.js": "fdf2366ee7a861aa43dae6401478b454d19ae092",
+  "tables.js": "adf5f71c5827a043444280fbcaf63dfe7b2ccb51",
+  "entities.js": "093c2fdae4cc312506636c149edba8fa4b8691cd",
+  "all_identical": true
+ },
+ "tables": {
+  "routeA_boardspace": [
+   {
+    "m": 0.3,
+    "L": 112121,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 24383,
+    "LFc": 24383,
+    "LFa": 22035,
+    "Vfix": 0.282465625,
+    "Vcoup": 0.27418125,
+    "Vaniso": 0.28151875,
+    "lava": 0.350378125,
+    "Vvis": 0.2751097972972973,
+    "lavaVis": 0.33785050675675676
+   },
+   {
+    "m": 0.31,
+    "L": 111116,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 24164,
+    "LFc": 24164,
+    "LFa": 21863,
+    "Vfix": 0.279325,
+    "Vcoup": 0.271725,
+    "Vaniso": 0.278915625,
+    "lava": 0.3472375,
+    "Vvis": 0.27228885135135134,
+    "lavaVis": 0.3347001689189189
+   },
+   {
+    "m": 0.32,
+    "L": 109965,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 24884,
+    "LFc": 24884,
+    "LFa": 22501,
+    "Vfix": 0.275728125,
+    "Vcoup": 0.265878125,
+    "Vaniso": 0.273325,
+    "lava": 0.343640625,
+    "Vvis": 0.2668623310810811,
+    "lavaVis": 0.33136824324324327
+   },
+   {
+    "m": 0.33,
+    "L": 109292,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 24578,
+    "LFc": 24578,
+    "LFa": 22226,
+    "Vfix": 0.273625,
+    "Vcoup": 0.26473125,
+    "Vaniso": 0.27208125,
+    "lava": 0.3415375,
+    "Vvis": 0.26501689189189187,
+    "lavaVis": 0.32922719594594596
+   },
+   {
+    "m": 0.34,
+    "L": 108340,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 24677,
+    "LFc": 24677,
+    "LFa": 22293,
+    "Vfix": 0.27065,
+    "Vcoup": 0.261446875,
+    "Vaniso": 0.268896875,
+    "lava": 0.3385625,
+    "Vvis": 0.26249155405405405,
+    "lavaVis": 0.32608530405405406
+   },
+   {
+    "m": 0.35,
+    "L": 106382,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 24186,
+    "LFc": 24186,
+    "LFa": 21896,
+    "Vfix": 0.26453125,
+    "Vcoup": 0.2568625,
+    "Vaniso": 0.26401875,
+    "lava": 0.33244375,
+    "Vvis": 0.2584037162162162,
+    "lavaVis": 0.3204222972972973
+   },
+   {
+    "m": 0.36,
+    "L": 104212,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 24190,
+    "LFc": 24190,
+    "LFa": 21856,
+    "Vfix": 0.25775,
+    "Vcoup": 0.25006875,
+    "Vaniso": 0.2573625,
+    "lava": 0.3256625,
+    "Vvis": 0.2515244932432432,
+    "lavaVis": 0.3143158783783784
+   },
+   {
+    "m": 0.37,
+    "L": 101291,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 24540,
+    "LFc": 24540,
+    "LFa": 22145,
+    "Vfix": 0.248621875,
+    "Vcoup": 0.239846875,
+    "Vaniso": 0.24733125,
+    "lava": 0.316534375,
+    "Vvis": 0.24016891891891892,
+    "lavaVis": 0.30510557432432434
+   },
+   {
+    "m": 0.38,
+    "L": 98362,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 24737,
+    "LFc": 24737,
+    "LFa": 22259,
+    "Vfix": 0.23946875,
+    "Vcoup": 0.230078125,
+    "Vaniso": 0.237821875,
+    "lava": 0.30738125,
+    "Vvis": 0.23071368243243243,
+    "lavaVis": 0.29636824324324323
+   },
+   {
+    "m": 0.39,
+    "L": 96060,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 24455,
+    "LFc": 24455,
+    "LFa": 22053,
+    "Vfix": 0.232275,
+    "Vcoup": 0.223765625,
+    "Vaniso": 0.231271875,
+    "lava": 0.3001875,
+    "Vvis": 0.22361486486486487,
+    "lavaVis": 0.2892356418918919
+   },
+   {
+    "m": 0.4,
+    "L": 93776,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 23478,
+    "LFc": 23478,
+    "LFa": 21132,
+    "Vfix": 0.2251375,
+    "Vcoup": 0.21968125,
+    "Vaniso": 0.2270125,
+    "lava": 0.29305,
+    "Vvis": 0.21941722972972974,
+    "lavaVis": 0.2825844594594595
+   },
+   {
+    "m": 0.41,
+    "L": 91701,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 23900,
+    "LFc": 23900,
+    "LFa": 21422,
+    "Vfix": 0.218653125,
+    "Vcoup": 0.211878125,
+    "Vaniso": 0.219621875,
+    "lava": 0.286565625,
+    "Vvis": 0.21067989864864864,
+    "lavaVis": 0.27623733108108106
+   },
+   {
+    "m": 0.42,
+    "L": 89642,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 23254,
+    "LFc": 23254,
+    "LFa": 20744,
+    "Vfix": 0.21221875,
+    "Vcoup": 0.2074625,
+    "Vaniso": 0.21530625,
+    "lava": 0.28013125,
+    "Vvis": 0.20585726351351352,
+    "lavaVis": 0.27049408783783785
+   },
+   {
+    "m": 0.43,
+    "L": 86885,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 23633,
+    "LFc": 23633,
+    "LFa": 20954,
+    "Vfix": 0.203603125,
+    "Vcoup": 0.1976625,
+    "Vaniso": 0.206034375,
+    "lava": 0.271515625,
+    "Vvis": 0.1961570945945946,
+    "lavaVis": 0.26184966216216216
+   },
+   {
+    "m": 0.44,
+    "L": 84091,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 23377,
+    "LFc": 23377,
+    "LFa": 20748,
+    "Vfix": 0.194871875,
+    "Vcoup": 0.18973125,
+    "Vaniso": 0.197946875,
+    "lava": 0.262784375,
+    "Vvis": 0.18739442567567569,
+    "lavaVis": 0.25335304054054053
+   },
+   {
+    "m": 0.45,
+    "L": 81892,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 23067,
+    "LFc": 23067,
+    "LFa": 20425,
+    "Vfix": 0.188,
+    "Vcoup": 0.183828125,
+    "Vaniso": 0.192084375,
+    "lava": 0.2559125,
+    "Vvis": 0.18073057432432432,
+    "lavaVis": 0.24677787162162163
+   },
+   {
+    "m": 0.46,
+    "L": 79708,
+    "Ffix": 21732,
+    "LFfix": 21732,
+    "Fc": 21966,
+    "LFc": 21966,
+    "LFa": 19392,
+    "Vfix": 0.181175,
+    "Vcoup": 0.18044375,
+    "Vaniso": 0.1884875,
+    "lava": 0.2490875,
+    "Vvis": 0.17601351351351352,
+    "lavaVis": 0.2402491554054054
+   },
+   {
+    "m": 0.47,
+    "L": 77820,
+    "Ffix": 21732,
+    "LFfix": 21619,
+    "Fc": 21734,
+    "LFc": 21734,
+    "LFa": 19114,
+    "Vfix": 0.175628125,
+    "Vcoup": 0.17526875,
+    "Vaniso": 0.18345625,
+    "lava": 0.2431875,
+    "Vvis": 0.17075168918918918,
+    "lavaVis": 0.2346706081081081
+   },
+   {
+    "m": 0.48,
+    "L": 75856,
+    "Ffix": 21732,
+    "LFfix": 20606,
+    "Fc": 21700,
+    "LFc": 21700,
+    "LFa": 19056,
+    "Vfix": 0.17265625,
+    "Vcoup": 0.1692375,
+    "Vaniso": 0.1775,
+    "lava": 0.23705,
+    "Vvis": 0.164375,
+    "lavaVis": 0.22902449324324325
+   },
+   {
+    "m": 0.49,
+    "L": 73862,
+    "Ffix": 21732,
+    "LFfix": 19698,
+    "Fc": 21541,
+    "LFc": 21541,
+    "LFa": 18869,
+    "Vfix": 0.1692625,
+    "Vcoup": 0.163503125,
+    "Vaniso": 0.171853125,
+    "lava": 0.23081875,
+    "Vvis": 0.1596537162162162,
+    "lavaVis": 0.22327702702702704
+   },
+   {
+    "m": 0.5,
+    "L": 70572,
+    "Ffix": 21732,
+    "LFfix": 18682,
+    "Fc": 21188,
+    "LFc": 21188,
+    "LFa": 18563,
+    "Vfix": 0.16215625,
+    "Vcoup": 0.154325,
+    "Vaniso": 0.162528125,
+    "lava": 0.2205375,
+    "Vvis": 0.14914695945945947,
+    "lavaVis": 0.21312077702702703
+   }
+  ],
+  "routeA_prereg_literal": [
+   {
+    "m": 0.28,
+    "N": 320000,
+    "L": 127154,
+    "F": 20952,
+    "LF": 20952,
+    "V": 0.33188125,
+    "Fa": 18610,
+    "LFa": 18610,
+    "Va": 0.3392,
+    "lava": 0.39735625
+   },
+   {
+    "m": 0.32,
+    "N": 320000,
+    "L": 113708,
+    "F": 22086,
+    "LF": 22086,
+    "V": 0.28631875,
+    "Fa": 19412,
+    "LFa": 19412,
+    "Va": 0.294675,
+    "lava": 0.3553375
+   },
+   {
+    "m": 0.36,
+    "N": 320000,
+    "L": 113594,
+    "F": 22082,
+    "LF": 22082,
+    "V": 0.285975,
+    "Fa": 19412,
+    "LFa": 19412,
+    "Va": 0.29431875,
+    "lava": 0.35498125
+   },
+   {
+    "m": 0.4,
+    "N": 320000,
+    "L": 100524,
+    "F": 21756,
+    "LF": 21756,
+    "V": 0.24615,
+    "Fa": 18858,
+    "LFa": 18858,
+    "Va": 0.25520625,
+    "lava": 0.3141375
+   },
+   {
+    "m": 0.44,
+    "N": 320000,
+    "L": 87982,
+    "F": 21778,
+    "LF": 21778,
+    "V": 0.2068875,
+    "Fa": 18862,
+    "LFa": 18862,
+    "Va": 0.216,
+    "lava": 0.27494375
+   },
+   {
+    "m": 0.469,
+    "N": 320000,
+    "L": 87716,
+    "F": 21704,
+    "LF": 21704,
+    "V": 0.2062875,
+    "Fa": 18812,
+    "LFa": 18812,
+    "Va": 0.215325,
+    "lava": 0.2741125
+   },
+   {
+    "m": 0.5,
+    "N": 320000,
+    "L": 87564,
+    "F": 21666,
+    "LF": 21666,
+    "V": 0.20593125,
+    "Fa": 18786,
+    "LFa": 18786,
+    "Va": 0.21493125,
+    "lava": 0.2736375
+   },
+   {
+    "m": 0.54,
+    "N": 320000,
+    "L": 75208,
+    "F": 22380,
+    "LF": 22380,
+    "V": 0.1650875,
+    "Fa": 19522,
+    "LFa": 19522,
+    "Va": 0.17401875,
+    "lava": 0.235025
+   },
+   {
+    "m": 0.58,
+    "N": 320000,
+    "L": 66452,
+    "F": 20832,
+    "LF": 20832,
+    "V": 0.1425625,
+    "Fa": 18392,
+    "LFa": 18392,
+    "Va": 0.1501875,
+    "lava": 0.2076625
+   }
+  ],
+  "routeB_devicespace": [
+   {
+    "m": 0.34,
+    "fp": "55ef0bb329f10528bce37c6841760f4e4fb85828d958e06533ee6a19265b676f",
+    "roiPx": 2100896,
+    "warm": 706167,
+    "pool": 672707,
+    "Ffix": 160860,
+    "wFfix": 159023,
+    "pFfix": 159019,
+    "Fcoup": 175251,
+    "wFcoup": 175251,
+    "pFcoup": 175251,
+    "Vwarm": 0.2604336435501805,
+    "Vpool": 0.24450900948928458,
+    "VwarmC": 0.2527093202138516,
+    "VpoolC": 0.23678278220340274
+   },
+   {
+    "m": 0.36,
+    "fp": "8b3d814ffd741020a5ec32795ebab95154159adac6347697449e7d55615a90bb",
+    "roiPx": 2100896,
+    "warm": 679452,
+    "pool": 646212,
+    "Ffix": 160860,
+    "wFfix": 159411,
+    "pFfix": 159407,
+    "Fcoup": 173872,
+    "wFcoup": 173872,
+    "pFcoup": 173872,
+    "Vwarm": 0.24753295736676162,
+    "Vpool": 0.23171304053127809,
+    "VwarmC": 0.24064970374544956,
+    "VpoolC": 0.2248278829604131
+   },
+   {
+    "m": 0.38,
+    "fp": "960d031a937002d19286e8ee41996802008ae429937217f705e019fa1e2e6904",
+    "roiPx": 2100896,
+    "warm": 652755,
+    "pool": 619649,
+    "Ffix": 160860,
+    "wFfix": 159707,
+    "pFfix": 159703,
+    "Fcoup": 169797,
+    "wFcoup": 169797,
+    "pFcoup": 169797,
+    "Vwarm": 0.23468462979604893,
+    "Vpool": 0.2189284952705893,
+    "VwarmC": 0.22988191704872588,
+    "VpoolC": 0.21412387857371332
+   },
+   {
+    "m": 0.39,
+    "fp": "2877ba563d22c46679677cfe24fbe6c0a8bd0baa0ff56ac01c64195ee82e8824",
+    "roiPx": 2100896,
+    "warm": 638847,
+    "pool": 605855,
+    "Ffix": 160860,
+    "wFfix": 159866,
+    "pFfix": 159862,
+    "Fcoup": 168861,
+    "wFcoup": 168861,
+    "pFcoup": 168861,
+    "Vwarm": 0.22798891520570272,
+    "Vpool": 0.21228704324250225,
+    "VwarmC": 0.22370740864850044,
+    "VpoolC": 0.20800363273574704
+   },
+   {
+    "m": 0.4,
+    "fp": "a3730e55c64ae5ccca7b9bae511251c0e20e67a2a30a4a812812c7426e7a0418",
+    "roiPx": 2100896,
+    "warm": 625945,
+    "pool": 593044,
+    "Ffix": 160860,
+    "wFfix": 159973,
+    "pFfix": 159971,
+    "Fcoup": 167623,
+    "wFcoup": 167623,
+    "pFcoup": 167623,
+    "Vwarm": 0.22179679527211246,
+    "Vpool": 0.2061372861864652,
+    "VwarmC": 0.21815549175209054,
+    "VpoolC": 0.2024950306916668
+   },
+   {
+    "m": 0.41,
+    "fp": "32be45d343604326509650f29ea1686c3eaaa75ef3d49eb3ed7c24f8c0cd7245",
+    "roiPx": 2100896,
+    "warm": 612582,
+    "pool": 579217,
+    "Ffix": 160860,
+    "wFfix": 160143,
+    "pFfix": 160142,
+    "Fcoup": 163604,
+    "wFcoup": 163604,
+    "pFcoup": 163604,
+    "Vwarm": 0.21535525794708543,
+    "Vpool": 0.19947441472590743,
+    "VwarmC": 0.21370786559639315,
+    "VpoolC": 0.1978265463878269
+   },
+   {
+    "m": 0.42,
+    "fp": "333c93c24c577f195f96ea0c623a9a53c497eeb933453e398aab8698556fa210",
+    "roiPx": 2100896,
+    "warm": 599635,
+    "pool": 566428,
+    "Ffix": 160860,
+    "wFfix": 160239,
+    "pFfix": 160238,
+    "Fcoup": 164903,
+    "wFcoup": 164903,
+    "pFcoup": 164903,
+    "Vwarm": 0.20914695444229509,
+    "Vpool": 0.1933413172284587,
+    "VwarmC": 0.20692694926355232,
+    "VpoolC": 0.1911208360623277
+   },
+   {
+    "m": 0.43,
+    "fp": "e34e924bd8b0f0d58e5d5217a9372f95bff24a538b9b070950ad91ff8a7d0da5",
+    "roiPx": 2100896,
+    "warm": 586694,
+    "pool": 552903,
+    "Ffix": 160860,
+    "wFfix": 160395,
+    "pFfix": 160394,
+    "Fcoup": 162928,
+    "wFcoup": 162928,
+    "pFcoup": 162928,
+    "Vwarm": 0.2029129476185399,
+    "Vpool": 0.18682933376997243,
+    "VwarmC": 0.20170727156413262,
+    "VpoolC": 0.18562318172817693
+   },
+   {
+    "m": 0.44,
+    "fp": "86063b12f31dac1e269ee51943193c6667238f1c1d486375a453c0e3e9058b2d",
+    "roiPx": 2100896,
+    "warm": 574056,
+    "pool": 540193,
+    "Ffix": 160860,
+    "wFfix": 160512,
+    "pFfix": 160512,
+    "Fcoup": 161825,
+    "wFcoup": 161825,
+    "pFcoup": 161825,
+    "Vwarm": 0.19684172848156214,
+    "Vpool": 0.18072336755365329,
+    "VwarmC": 0.19621675704080543,
+    "VpoolC": 0.1800983961128966
+   },
+   {
+    "m": 0.45,
+    "fp": "6d815daf7878d0698423762c422e287f7199c0d4eb714540a0ec6d6fda25383f",
+    "roiPx": 2100896,
+    "warm": 561410,
+    "pool": 527257,
+    "Ffix": 160860,
+    "wFfix": 160626,
+    "pFfix": 160626,
+    "Fcoup": 156076,
+    "wFcoup": 156076,
+    "pFcoup": 156076,
+    "Vwarm": 0.1907681294076432,
+    "Vpool": 0.1745117321371453,
+    "VwarmC": 0.19293387202412685,
+    "VpoolC": 0.17667747475362894
+   },
+   {
+    "m": 0.46,
+    "fp": "d094445df221e8547319caa9eb97bea3e856813aca662f4f912dc9a06f94b8d1",
+    "roiPx": 2100896,
+    "warm": 549414,
+    "pool": 515192,
+    "Ffix": 160860,
+    "wFfix": 160752,
+    "pFfix": 160752,
+    "Fcoup": 161189,
+    "wFcoup": 161189,
+    "pFcoup": 161189,
+    "Vwarm": 0.18499821028742022,
+    "Vpool": 0.16870896988713388,
+    "VwarmC": 0.18479020379876016,
+    "VpoolC": 0.16850096339847379
+   }
+  ],
+  "vein": [
+   {
+    "m": 0.469,
+    "inset1": 0.407,
+    "hMed": 0.25,
+    "hP10": 0.1875,
+    "hMin": 0.1875,
+    "vMed": 0.25,
+    "vP10": 0.1875,
+    "vMin": 0.1875,
+    "dead": 0,
+    "totalRuns": 37,
+    "broken": 0,
+    "lava": 0.243778125
+   },
+   {
+    "m": 0.397,
+    "inset1": 0.335,
+    "hMed": 0.375,
+    "hP10": 0.375,
+    "hMin": 0.3125,
+    "vMed": 0.375,
+    "vP10": 0.375,
+    "vMin": 0.3125,
+    "dead": 0,
+    "totalRuns": 37,
+    "broken": 0,
+    "lava": 0.2948875
+   },
+   {
+    "m": 0.396,
+    "inset1": 0.334,
+    "hMed": 0.375,
+    "hP10": 0.375,
+    "hMin": 0.3125,
+    "vMed": 0.375,
+    "vP10": 0.375,
+    "vMin": 0.3125,
+    "dead": 0,
+    "totalRuns": 37,
+    "broken": 0,
+    "lava": 0.2956875
+   }
+  ]
+ }
+}

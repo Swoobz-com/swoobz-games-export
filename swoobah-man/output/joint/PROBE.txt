@@ -1,0 +1,29 @@
+PROBE — B2 for the device route, plus the substitution seam's own controls
+====================================================================================
+js/game.js:2682 declares RECESS_M = 0.469  (read from the file, not from prose)
+
+REFERENCE  1280x720  ROI 110,80 1060x560 = 593600 px
+  WARM (isLavaPx, no component filter)  21.99%    <- output/tilemock/REF-PROFILE.txt says 22.0%
+  POOL (components > 400 px)            18.75%
+
+OURS — the real rendered frame, 393x852 dpr 3, grab.mjs pose, CAM_Z 1.62
+  arm            page V.RECESS.M   V.RECESS.lava()   V.RECESS.lava(M)   ROI warm%   ROI pool%   fp256
+  UNPATCHED              0.469            24.38%             21.59%       25.68%       24.06%   04461f849bf5
+  PATCH 0.469            0.469            24.38%             21.59%       25.68%       24.06%   04461f849bf5
+  PATCH 1.000            1.000             5.37%              5.36%        8.03%        6.48%   08ac80d5ff9b
+  PATCH 0.300            0.300            35.04%             33.78%       34.70%       33.11%   413d7c7ee9cd
+
+  ROI px (dflib.oursRoi, avatar box knocked out): 2100896
+
+THE SEAM'S OWN CONTROLS
+  inert at the identity value?  arm1 fp 04461f849bf5df2f  arm2 fp 04461f849bf5df2f  IDENTICAL — the substitution is byte-neutral at 0.469
+  absurd arm moved?             m 1.000 reads V.RECESS.M 1.000 and geometric lava 5.37% against the shipped 24.38%  THE CHANGE RAN
+
+B2 — DOES THE CLASSIFIER SEE ITS SUBJECT ON THE SHIPPED BOARD?
+  shipped board VISIBLE warm fraction   25.68%
+  shipped board VISIBLE pool fraction   24.06%
+  shipped board GEOMETRIC field (V.RECESS.lava(), channel widening in)   24.38%
+  the record: HANDOFF.md:902 "lava area 24.38%" · js/game.js:2661 true-EDT 27.41% at m=0.469
+  output/recess/inset.mjs re-run today: 27.41% at m=0.469 (constant m, no warp, no channel)
+
+wrote PROBE-*.png — one per arm, the raw device frames

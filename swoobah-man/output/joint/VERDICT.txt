@@ -1,0 +1,132 @@
+ORCHESTRATOR'S VERDICT — STEP 3b
+2026-08-21. Written after independently re-deriving the load-bearing claims from source,
+not from the maker's report. House law: never approve from the maker's own report.
+
+================================================================================
+1. THE SOLVE IS ACCEPTED. THE CONSTANT DOES NOT LAND YET.
+================================================================================
+m* = 0.396, routes agreeing to 0.0035 against a 0.01 bound. B1 PASS on the
+pre-registered constraint. B2-B7 all PASS. The work is sound and the maker reported
+three FAILs it could have buried.
+
+**RECESS_M STAYS AT 0.469 ON DISK.** Not because the solve is doubted — because the
+solve found that THE TARGET IS NOT WHAT ITS NAME SAYS, and the difference is 0.03 in m,
+which is a visibly different board. Landing a contested constant now would mean Tim
+judges the face and the COB_AO_A ladder on a board built from it. See §3.
+
+================================================================================
+2. WHAT THE SOLVE FOUND, VERIFIED HERE FROM SOURCE
+================================================================================
+**0.220 IS A WARM-PIXEL FRACTION THAT COUNTS THE REFERENCE'S EMBER DOTS AS LAVA.**
+
+Verified, and in the strongest form available — the file that printed the number says so
+itself, forty lines above the print:
+
+  output/tilemock/refprofile.mjs:96-100
+    /* THE DOTS CLASSIFY AS LAVA — they are bright and orange, so the mask
+     * plate shows every coin tinted. A stone->dot crossing is not a lip and
+     * would inflate the near-edge peak. ... */
+
+That file EXCLUDES dot-crossings from its profile analysis — its actual subject — and
+then at :119-122 prints `lava coverage inside ROI` as a bare `n += cls[...]` sum with NO
+such exclusion. **The 22.0% is a side-line print in a file whose job was edge profiles.**
+It was never authored as a lava-area target. It became one by repetition.
+
+  ROI convention, verified: refprofile.mjs:87 `const [rx, ry, rw, rh] = ROI` destructures
+  [110, 80, 1060, 560] as (x, y, WIDTH, HEIGHT). output/recess/reftarget.mjs:15 reads the
+  SAME array as (x0, y0, x1, y1) and gets a different box. refprofile is the file that
+  printed 22.0%; reftarget is not its source.
+
+  Consequence, measured: reference warm 21.99% = 22.0% (exact reproduction), of which the
+  ember dots are 3.24 points. Lava-only, same box: 18.75%. OUR dot lattice contributes
+  1.62 points. **Matching warm-to-warm therefore asks our LAVA to make up a shortfall in
+  our DOTS** — 20.4% of pool against their 18.75%, a 9% larger pool by area.
+
+**AND F3'S TRAP IS ALREADY LIVE IN THE RECORD.** HANDOFF:902 reads "lava area 24.38%
+(reference 22.0%)". That compares a GEOMETRIC FIELD fraction of our board to a WARM-PIXEL
+fraction of a photograph. They are close by luck: our board's visible warm fraction is
+25.68%. This is exactly the like-for-like failure B3 was written to catch, and it has been
+sitting in the handoff being quoted.
+
+================================================================================
+3. THE ONE OPEN QUESTION IS TIM'S, AND IT IS AN EYE QUESTION
+================================================================================
+                          target      m*_A     m*_B     |delta|    B1
+  dots IN  (pre-registered) 0.2200    0.3995   0.3960    0.0035    PASS
+  dots OUT                  0.1875    0.4438   0.4266    0.0172    FAIL
+
+Both are defensible readings of "visible lava = the reference's 22.0%".
+
+  FOR DOTS IN:  it is a like-for-like comparison of the same classifier on both pictures,
+                it is the number Tim's decision named, and it is the better-determined
+                answer by a factor of 5.
+  FOR DOTS OUT: RECESS_M controls the POOLS, not the dots. Making the pools 9% larger to
+                compensate for a dimmer dot lattice is tuning one constant to cover a
+                deficit in a different object — which is the shape of the thing Tim
+                rejected in decision 2: "tuning the wrong constant to preserve an
+                artefact."
+
+**IT IS NOT THE SOLVER'S CALL AND IT IS NOT MINE.** It is also not settleable by more
+arithmetic: a third doubt is unresolved either way — the reference's ROI is a fixed box on
+a photograph including its tunnel lobes and cave floor, ours is built from the projection's
+ladders with the avatar knocked out and shows 37 of 50 rows. **Not the same population.**
+
+**SO IT GOES TO TIM AS FRAMES, NOT AS A NUMBER** — an m-ladder (0.396 / 0.43 / 0.469) at
+the judged crop on the faced board, alongside the COB_AO_A ladder he already approved. That
+is this project's own method for exactly this kind of question, and he has already endorsed
+the ladder form this session.
+
+================================================================================
+4. TWO ERRORS IN MY OWN PREREG. BOTH ARE THE SHAPE SECTION 3(8) NAMES.
+================================================================================
+(a) **F5 NAMED A STALE INSTRUMENT.** I pointed Route A at output/recess/inset.mjs "the
+    ORIGINAL board-space instrument". It describes a board 5.8 points of area away from the
+    one this renderer draws. The maker did NOT silently substitute — it ran both, built
+    field.mjs as a line-for-line port of `recessField`, and proved it exact against the live
+    `V.RECESS.lava()` at eight points. Judged on the pre-registered instrument alone, B1 is
+    a FAIL at 0.0307, and that reading is recorded rather than discarded.
+    THE ERROR: I quoted an instrument from prose (the handoff's description of it) instead
+    of from the thing that produces the board. That is section 3(8) exactly.
+
+(b) **MY DEFINITION OF F CONTRADICTED ITSELF.** I wrote that the face footprint is "fixed
+    in area" AND "NOT a function of m". Both cannot be true: the wall is K x the local stone
+    BAND, and the bands are what the pool leaves behind, so the geometry IS a function of m.
+    Measured: the face GROWS 9% as the inset falls (160,860 px at 0.469 -> 175,251 at 0.340).
+    The maker computed both readings; they differ by 0.006-0.009 in m*, inside B1's own
+    tolerance, so the answer survives. It survived by luck, not by the bar being right.
+    THE ERROR: two clauses written for their intent, not checked against each other — the
+    self-contradiction failure section 3(8) names three instances of.
+
+================================================================================
+5. COLLATERAL FINDINGS — all verified here, none acted on
+================================================================================
+(a) **RECESS_MIN_M = 0.28 IS AN UNDOCUMENTED HARD FLOOR ON THIS CONSTANT.**
+    js/game.js:3500, `RECESS_SLACK + 0.02`. The probe caught it the way house law (1) says
+    to: **RECESS_M 0.240 and 0.280 render BYTE-IDENTICAL frames.** No comment in the file
+    mentions that this clamps the constant itself. m* is well clear of it.
+(b) **THREE STALE COMMENTS AROUND THE VEIN AND THE CLAMP, all arithmetic written when
+    CHAN_WIDEN was a different value** (it is 0.062 now, js/game.js:3170):
+      :2646  "a 1-cell wall keeps a 0.062-cell VEIN"   — 0.062 is now CHAN_WIDEN's OWN
+             value, a coincidence that makes the stale number look freshly derived
+      :2695  "a 1-cell wall now carries 0.212 of a cell" — computed at CHAN_WIDEN 0.075
+      :3128  "RECESS_M - CHAN_WIDEN = 0.319"            — that is 0.469 - 0.15, not - 0.062
+    Measured truth at the shipped inset: the vein is 0.250 cells, not 0.062 and not 0.212.
+(c) **THE ROUTE-vs-LAVA CENSUS HAS THREE DIFFERENT VALUES IN THE RECORD** — 14 of 1150
+    (my own prereg B4), 16 of 1150 (HANDOFF:337), 11 of 1100 (HANDOFF:902). The maker was
+    right to judge against its own control instead of any of them. Its measurement:
+    shipped 13 of 1150, and at m = 0.397 the census IMPROVES to 3 of 1150.
+(d) **THE VEIN WIDENS AND NOTHING DIES.** At m* the vein is 0.375 cells against 0.250
+    shipped, 247 of 247 cells alive, 37 of 37 runs unbroken. B4's risk did not materialise.
+(e) **ROUTE B'S FACE EATS 2.2 POINTS MORE LAVA THAN ROUTE A'S** (30.0% vs 27.8% at
+    m = 0.440) and the anisotropy predicts the opposite sign. Unexplained; perspective is
+    the maker's hypothesis and it is labelled unproven. NOT resolved here.
+
+================================================================================
+6. WHAT HAPPENS NEXT
+================================================================================
+- js/ is untouched, RECESS_M is 0.469, the four money files are byte-identical vs 0bad3d6,
+  and no server is left listening. Verified here, not taken on report.
+- STEP 3c PROCEEDS AS PLANNED. The face at K = 0.458 and the far-trough work are BOTH
+  INDEPENDENT OF m, so nothing about this open question blocks them.
+- The m-ladder joins step 3e's deliverables. Tim's eye settles it; then the constant lands
+  in its own commit with the solve already done and recorded here.
