@@ -100,6 +100,117 @@ session finds a lying comment already named instead of believing it.
 **THE INSTRUMENT LEDGER NOW HAS ITS CAPSTONE** — the dot-eaten-frame finding, written up in §4.0d
 below, with the session-15 independent verification attached.
 
+## 2. 🔴 THREE DECISIONS ARE WAITING ON TIM. ALL THREE ARE EYE QUESTIONS AND THE SHEETS EXIST.
+
+**`output/sheets/` — ask, do not assume. Nothing below is shipped; `js/game.js`'s new code is
+323 lines behind two `false` switches and the board is BYTE-IDENTICAL to the shipped one.**
+
+### ① THE FACE IS BLOCKED BY ITS OWN BAR — `SHEET-FACE.png`
+At Tim's locked K = 0.458 the face **eats every horizontal lava vein on the board.**
+
+| arm | ROUTE-vs-LAVA | veins dead, H of 46 / V of 201 |
+|---|---|---|
+| S0 shipped (control) | 13 | 2 / 1 |
+| S1 + face | **168** — 4.2× the bound of 40 | **46 / 25** |
+| S2 + face + sign | 173 | 46 / 25 |
+| **S0f — the sign ALONE** | **9** — better than shipped | **2 / 1** |
+
+**Structural, not a matter of degree.** In a HORIZONTAL 1-cell wall the vein runs across the
+screen at 2×(0.5−0.407) = **0.186 cells** deep, and the face over it is 0.458×0.814 = **0.373
+cells** tall. Covered twice over. All 46 die. K is Tim's, so the face cannot be shrunk to fit.
+`_qa-recess`'s independent census agrees: 14 → 175. **The eye agrees with the number** — in
+`output/face3c/CROP-4X-FAR.png` the horizontal bands are gone and the veins break into dashes.
+
+**THE NAMED CANDIDATE REMEDY, NOT CHOSEN:** gate the face by `ck` so no face is drawn where the
+blocked mass is a channel, the way the cooled rocks are already gated by `room`. **It fixes at
+most part of it** — 71 cells are thin-wall against a census of 168, so the rest is the whole
+wall population dimming (lavaMed 0.0766 → 0.0545). Different treatment, own bar.
+
+### ② THE FAR-TROUGH SIGN ALONE IS A CLEAN WIN, ONE WORD FROM LANDING
+`js/game.js:3004` `TROUGH_FACING = false`. Turn it `true` and: camera-facing trough
+**0.136 → 0.181** against the reference's 0.199, ratio **0.61× → 1.53×**, census **13 → 9**,
+veins untouched, `validate` 61/4, `_qa-recess` all green with every control red.
+**NOT LANDED — it is an art change and Tim decides art.** The orchestrator recommends yes.
+
+### ③ THE DOTS QUESTION — `SHEET-M-LADDER.png`, and ROW 2 IS THE ROW THAT ANSWERS IT
+**`RECESS_M` STAYS AT 0.469 UNTIL TIM PICKS.** The joint solve returned **m\* = 0.396** with two
+routes agreeing to **0.0035** — and then found that the target it was solved against is not what
+its name says.
+
+> **THE REFERENCE'S "22.0% LAVA" COUNTS THE REFERENCE'S COINS AS LAVA.** The file that printed
+> the number says so itself, 40 lines above the print — `output/tilemock/refprofile.mjs:96`:
+> *"THE DOTS CLASSIFY AS LAVA — they are bright and orange, so the mask plate shows every coin
+> tinted."* That file EXCLUDES dot-crossings from its profile analysis, its actual subject, and
+> then prints `lava coverage inside ROI: 22.0%` as a bare sum with **no such exclusion.**
+> **It is a side-line print in a file whose job was edge profiles.** It became a lava-area target
+> by repetition, and `RECESS_M` was solved against it.
+
+Their ember dots are **3.24 points** of the 22.0%; ours are **1.62**. So matching warm-to-warm
+asks our **lava** to cover a shortfall in our **dots** — a 9% larger pool. Lava-only: **18.75%**.
+
+| reading | target | route A | route B | agree | |
+|---|---|---|---|---|---|
+| dots IN (pre-registered) | 0.2200 | 0.3995 | 0.3960 | **0.0035** | PASS |
+| dots OUT | 0.1875 | 0.4438 | 0.4266 | 0.0172 | FAIL |
+
+**NOT SETTLEABLE BY MORE ARITHMETIC.** A third doubt is open either way: the reference's ROI is a
+fixed box on a photograph including its tunnel lobes and cave floor; ours is built from the
+projection's ladders and shows 37 of 50 rows. **Not the same population.**
+
+### ④ AND THE COB_AO_A LADDER IS RENDERED — `SHEET-COB-AO.png`
+0.25 / 0.5 / 0.9 / 1.4994 at the judged crop, **two rows**: face OFF and face ON, since Tim asked
+for it on the faced board and the faced board is now in question. 0.25 and 0.5 are not candidates
+— the cobbles lose their bodies. **The real question is 0.9 vs 1.4994**, and 0.9 keeps the depth
+while stopping the near-row stone bottoms running to near-black.
+
+## 3. TWO METHOD RESULTS WORTH MORE THAN THE ART THIS SESSION
+
+**① "THE FACE FIXED THE INVERSION" WOULD HAVE BEEN LITERALLY TRUE AND STILL THE WRONG ENTRY.**
+The ratio crosses 1.0 on the face ALONE (0.61× → 1.30×). It also crosses on the SIGN alone
+(→ 1.53×), more cheaply, without killing a vein. **Only the pre-registered S0/S1/S2 decomposition
+could tell those apart** — session 14's learning ④ caught in the act. Two more things a single
+measurement would have hidden: the face RAISES the far trough 0.224 → 0.286 by reshaping the pools
+the far walks run on, and the sign LOWERS the camera-facing trough 0.372 → 0.330.
+
+**② A READINESS CHECK THAT CONSULTS THE RENDERER'S CAPABILITY RATHER THAN THE RESOURCE'S STATE
+WILL PASS ON THE RESOURCE'S ABSENCE.** `document.fonts.check()` returned TRUE with zero faces
+loaded. See §1① above. This generalises well beyond fonts.
+
+## 4. THE ORCHESTRATOR'S OWN ERRORS THIS SESSION — three, and all ONE SHAPE (§3⑧)
+
+**Every one was a constant or a formula taken from PROSE rather than from the thing that produced
+it** — which is exactly what §3⑧ said last session and it happened three more times.
+1. **PREREG 3b F5 named a STALE INSTRUMENT.** `output/recess/inset.mjs`, quoted from the handoff's
+   description, describes a board **5.8 points of area** away from the one this renderer draws.
+   The maker ran both and built a port proved exact against the live `V.RECESS.lava()` at eight
+   points. On the pre-registered instrument alone B1 is a **FAIL at 0.0307**, recorded not discarded.
+2. **PREREG 3b's definition of F CONTRADICTED ITSELF** — "fixed in area" AND "not a function of m",
+   when the wall is K × the local stone BAND and the bands are what the pool leaves behind. The face
+   **grows 9%** as the inset falls. The answer survived by luck, not by the bar being right.
+3. **PREREG 3c's B0 mandated `lipComp` from DROPMOCK's PROSE.** The mock's actual arithmetic took
+   its H from a half-width measured IN THE RENDER, which already carries the row's pitch — so the
+   inherited formula applies it twice. That is the whole of B1(b)'s 105.9% miss (101.1% without it).
+
+**THE FIX IS NOT "TRY HARDER".** Quote constants and instruments FROM THE CALL GRAPH, with file and
+line, and when you write two clauses check they can both be true.
+
+## 5. COLLATERAL, ALL VERIFIED, NONE ACTED ON
+- **`RECESS_MIN_M = 0.28` IS AN UNDOCUMENTED HARD FLOOR ON `RECESS_M`** (`js/game.js:3500`). Caught
+  the way law ① says to: **`RECESS_M` 0.240 and 0.280 render BYTE-IDENTICAL frames.**
+- **THREE STALE COMMENTS** around the vein and clamp arithmetic, all written when `CHAN_WIDEN` was a
+  different value (it is 0.062 now): `:2646`'s "0.062-cell vein" is now coincidentally
+  `CHAN_WIDEN`'s OWN value, **which makes a stale number look freshly derived**; `:2695`'s 0.212 was
+  computed at 0.075; `:3128`'s "0.469 − CHAN_WIDEN = 0.319" is 0.469 − 0.15. Measured truth: **0.250**.
+- **THE ROUTE-vs-LAVA CENSUS HAS THREE VALUES IN THE RECORD** — 14, 16 and 11. Judge against your
+  own control, as both makers did.
+- **`HANDOFF:902`'s "lava area 24.38% (reference 22.0%)" IS THE LIKE-FOR-LIKE TRAP, LIVE.** A
+  geometric FIELD fraction of our board against a WARM-PIXEL fraction of a photograph. Close by luck
+  — our visible warm fraction is 25.68%.
+- **THERE IS NO RUNTIME SEAM FOR `RECESS_M`.** `VIEW.RECESS.M` is a static snapshot, not a setter.
+  Worth exposing: M is the open question and will be probed again.
+- **THE CROWN IS STILL UNDERIVED.** `SPILL_A`/`CONTACT_A` fitted as "the lit recess wall" under a
+  model where nothing hangs below. Forbidden to refit this round; it needs its own bar.
+
 ---
 
 # START HERE — SESSION 14 ORIENTATION (written 2026-08-21)
