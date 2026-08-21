@@ -1,0 +1,92 @@
+STEP 3d + 3e — THE SHEETS. output/sheets/sheets.mjs
+========================================================================================================================
+repo HEAD 8aa4cc1   js/game.js blob (working tree) edb3c4bd6b9d83e4b015ad267b6e794bddc02ca3
+JUDGED CROP  x 688 y 641 260x180 at 3x  — read out of output/stones/BASEGRAD-PICS.txt:11
+             via output/stones/B7PZERO/eye.mjs:44-45, the A6-2 eye gate that KEPT COB_AO_A.
+FAR CROP     x 300 y 300 380x260 at 4x  — output/face3c/face3c.mjs:255,260 (CROP-4X-FAR)
+
+SHEET 1 — COB_AO_A 0.25 / 0.5 / 0.9 / 1.4994, at the judged crop, FACE OFF and FACE ON
+------------------------------------------------------------------------------------------------------------------------
+  SHEET1    FACE OFF AO 0.25       full d47e165ed2cf5b91  crop 620234b05c6d6dfd  M 0.469 face false far false ao 0.2500 lava 24.38% facepx 0
+  SHEET1    FACE OFF AO 0.5        full b9638c2ad58bdb20  crop 0a34aa8b28294229  M 0.469 face false far false ao 0.5000 lava 24.38% facepx 0
+  SHEET1    FACE OFF AO 0.9        full 431471c693759182  crop 1b39618a5ff8271f  M 0.469 face false far false ao 0.9000 lava 24.38% facepx 0
+  SHEET1    FACE OFF AO 1.4994     full 04461f849bf5df2f  crop ca33770f389a3a0b  M 0.469 face false far false ao 1.4994 lava 24.38% facepx 0
+      FACE OFF crop diff 0.25 -> 0.5:  15.5% >= 2   2.8% >= 8   mean 0.80   max 14
+      FACE OFF crop diff 0.5 -> 0.9:  18.9% >= 2   7.3% >= 8   mean 1.68   max 35
+      FACE OFF crop diff 0.9 -> 1.4994:  19.1% >= 2   7.7% >= 8   mean 1.62   max 39
+  SHEET1    FACE ON AO 0.25        full 29c39ed95455fb48  crop 1d815b4b1386dcbf  M 0.469 face true  far false ao 0.2500 lava 24.38% facepx 222594
+  SHEET1    FACE ON AO 0.5         full ee7a28f4c52cf15e  crop 62061928712fa271  M 0.469 face true  far false ao 0.5000 lava 24.38% facepx 222594
+  SHEET1    FACE ON AO 0.9         full 65767da1bf616acc  crop 23b3df70f40ee806  M 0.469 face true  far false ao 0.9000 lava 24.38% facepx 222594
+  SHEET1    FACE ON AO 1.4994      full 6a1633e3f0f6b6bd  crop 259cab9bca125266  M 0.469 face true  far false ao 1.4994 lava 24.38% facepx 222594
+      FACE ON crop diff 0.25 -> 0.5:  16.6% >= 2   2.9% >= 8   mean 0.85   max 14
+      FACE ON crop diff 0.5 -> 0.9:  20.2% >= 2   7.8% >= 8   mean 1.78   max 35
+      FACE ON crop diff 0.9 -> 1.4994:  20.5% >= 2   8.3% >= 8   mean 1.73   max 39
+  wrote SHEET-COB-AO.png  3214x1488
+
+SHEET 2 — RECESS-M 0.396 / 0.430 / 0.469 at the judged crop, FACE OFF
+------------------------------------------------------------------------------------------------------------------------
+  SHEET2    M 0.396                full 705a00956a4491fd  crop 024d9587fea46349  M 0.396 face false far false ao 1.4994 lava 29.57% facepx 0  (DOTS IN -- REF 22.0% WARM TAKEN AT FACE VALUE)
+  SHEET2    M 0.43                 full e34e924bd8b0f0d5  crop e68dde9feaa410db  M 0.430 face false far false ao 1.4994 lava 27.15% facepx 0  (DOTS OUT -- THE TARGET WITHOUT THE REF EMBER DOTS)
+  SHEET2    M 0.469                full 04461f849bf5df2f  crop ca33770f389a3a0b  M 0.469 face false far false ao 1.4994 lava 24.38% facepx 0  (SHIPPED TODAY)
+      judged-crop diff M 0.396 -> 0.43:  32.2% >= 2   11.6% >= 8   mean 4.19   max 193
+      judged-crop diff M 0.43 -> 0.469:  30.8% >= 2   11.6% >= 8   mean 4.54   max 191
+      377-frame  diff M 0.396 -> 0.43:  33.8% >= 2   13.4% >= 8   mean 4.69   max 196   sha c898a2110794
+      377-frame  diff M 0.43 -> 0.469:  34.7% >= 2   14.6% >= 8   mean 5.04   max 221   sha 611f67b1a5f7
+      377-frame sha M 0.396 a10e27a99dbbf2be
+  wrote SHEET-M-LADDER.png  2416x2306
+
+SHEET 3 — S0 / S1 / S2 / S0f at the FAR rows, where the veins die
+------------------------------------------------------------------------------------------------------------------------
+  SHEET3    S0  SHIPPED            full 04461f849bf5df2f  crop 8daf6f0af8035e9f  M 0.469 face false far false ao 1.4994 lava 24.38% facepx 0
+  SHEET3    S1  FACE ON            full 6a1633e3f0f6b6bd  crop 22a1c7e653e904d1  M 0.469 face true  far false ao 1.4994 lava 24.38% facepx 222594
+  SHEET3    S2  FACE + SIGN        full 91040f52fa01f30d  crop f24873cc395533ce  M 0.469 face true  far true  ao 1.4994 lava 24.38% facepx 222594
+  SHEET3    S0F  SIGN ALONE        full ef6b078c9064b762  crop 824a2ebf081963de  M 0.469 face false far true  ao 1.4994 lava 24.38% facepx 0
+      far-crop diff S0 -> S1:  14.1% >= 2   14.0% >= 8   mean 19.36   max 240
+      far-crop diff S0 -> S2:  18.1% >= 2   15.8% >= 8   mean 19.77   max 240
+      far-crop diff S0 -> S0F:  4.0% >= 2   1.8% >= 8   mean 0.41   max 31
+  wrote SHEET-FACE.png  3098x2632
+
+SHEET 4 — the deliverables on the CURRENTLY SHIPPABLE board (face off, sign off, m 0.469)
+------------------------------------------------------------------------------------------------------------------------
+  DELIV     CAUSEWAY (SHIPPED)     full 04461f849bf5df2f  crop ca33770f389a3a0b  M 0.469 face false far false ao 1.4994 lava 24.38% facepx 0
+  wrote DELIV-causeway.png  1272x826
+  DELIV     377 SPAWN              full 67a1379ee008dcbc  crop ab389ce6e3631b3e  M 0.469 face false far false ao 1.4994 lava 24.38% facepx 0
+  wrote DELIV-377-spawn.png  520x879
+  DELIV     377 MID                full 7977eeaf0b3310ec  crop 8cb73d7ddd5d3ad6  M 0.469 face false far false ao 1.4994 lava 24.38% facepx 0
+  wrote DELIV-377-mid.png  520x879
+  DELIV     377 GATE               full 5023ed653402facf  crop 8f518609338eec4a  M 0.469 face false far false ao 1.4994 lava 24.38% facepx 0
+  wrote DELIV-377-gate.png  520x879
+  HERO LIVENESS CONTROL (COB-AO-A 0 at CAM_Z 1.01): THE SHADER IS LIVE
+      15.99% of px >= 2   11.19% >= 8   mean 3.390   max 101
+  DELIV     HERO CAM-Z 1.01        full 17a8a274fa604727  crop eae99403935b7456  M 0.469 face false far false ao 1.4994 lava 24.38% facepx 0  rows 49 full / 1 touching
+  wrote DELIV-hero.png  1432x1486
+
+========================================================================================================================
+EVERY PANEL, EVERY HASH. Two SHA-256s over raw RGBA: the full 1131x1989 frame, and the crop on the sheet.
+========================================================================================================================
+  sheet     panel                  full-frame SHA-256                                                crop SHA-256
+  SHEET1    FACE OFF AO 0.25       d47e165ed2cf5b91372a0012fd0dae3444beeef053daa458df159793e76aca8e  620234b05c6d6dfdf8cc13b7cc39906c
+  SHEET1    FACE OFF AO 0.5        b9638c2ad58bdb2053409c715b059644ad3bb15d63aa05a7e0e2df414ac217cf  0a34aa8b28294229331a9861a93b7ecc
+  SHEET1    FACE OFF AO 0.9        431471c69375918218707414b0f2d687e53067d682df972c1d8ba0f24077e41b  1b39618a5ff8271f2a9260e8da2c96a6
+  SHEET1    FACE OFF AO 1.4994     04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45  ca33770f389a3a0ba8fb0d4169d1a552
+  SHEET1    FACE ON AO 0.25        29c39ed95455fb4849021d3533e60e1163fb07d5dfb1be3ed4f4f8a2f332a447  1d815b4b1386dcbf750c458d595e9a5d
+  SHEET1    FACE ON AO 0.5         ee7a28f4c52cf15ec4aacc555b36a4ebe04e66871584f3348b39645487f25e05  62061928712fa271f9487436a73fb4de
+  SHEET1    FACE ON AO 0.9         65767da1bf616acc1e6eb47b74be16f78b782bbdfac4aaed894b59ddd6695f79  23b3df70f40ee8060d967d67030fe840
+  SHEET1    FACE ON AO 1.4994      6a1633e3f0f6b6bdf0b1f81abe159e942fd9e1164650ca4d17dc314768d1a4ed  259cab9bca125266a621a25b71bc51cc
+  SHEET2    M 0.396                705a00956a4491fd24aa5612aa001c675ab007c8aec9be40ff788a0ff10e9b3e  024d9587fea463490dceb0b18f9074a3
+  SHEET2    M 0.43                 e34e924bd8b0f0d58e5d5217a9372f95bff24a538b9b070950ad91ff8a7d0da5  e68dde9feaa410dba1da3323e10f6e97
+  SHEET2    M 0.469                04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45  ca33770f389a3a0ba8fb0d4169d1a552
+  SHEET3    S0  SHIPPED            04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45  8daf6f0af8035e9f7f4a773e4476e6ae
+  SHEET3    S1  FACE ON            6a1633e3f0f6b6bdf0b1f81abe159e942fd9e1164650ca4d17dc314768d1a4ed  22a1c7e653e904d17cae7d09185f32ba
+  SHEET3    S2  FACE + SIGN        91040f52fa01f30d7c2513ab6af0703ab49880f9aca9fc85aab032d6b296aabf  f24873cc395533ce472972b5e7337de2
+  SHEET3    S0F  SIGN ALONE        ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f  824a2ebf081963deda326af76ebe666e
+  DELIV     CAUSEWAY (SHIPPED)     04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45  ca33770f389a3a0ba8fb0d4169d1a552
+  DELIV     377 SPAWN              67a1379ee008dcbcd741d05464803f82effc9c9258eac7dfff2cf61ea3501e8c  ab389ce6e3631b3e0c34c68009af794d
+  DELIV     377 MID                7977eeaf0b3310ec03b667fc1550f8b78f0ba609da42685ea8f10ba71cc6d55d  8cb73d7ddd5d3ad675ae65a70947639e
+  DELIV     377 GATE               5023ed653402facf5ba05bd8bfaa05bdacb8fde15eddf0ec69bd4bbc03c30763  8f518609338eec4a21e72f8c90714f48
+  DELIV     HERO CAM-Z 1.01        17a8a274fa604727f3718803eb2280603e0c2c6ec5dc8182f2ccf3d5b08d7a12  eae99403935b7456cf2193d9c6e98479
+
+  COLLISIONS (a repeated hash is EITHER a seam that never fired OR two panels that are the same board):
+    FULL  04461f849bf5df2f  SHEET1/FACE OFF AO 1.4994  ==  SHEET2/M 0.469  ==  SHEET3/S0  SHIPPED  ==  DELIV/CAUSEWAY (SHIPPED)
+    FULL  6a1633e3f0f6b6bd  SHEET1/FACE ON AO 1.4994  ==  SHEET3/S1  FACE ON
+    CROP  ca33770f389a3a0b  SHEET1/FACE OFF AO 1.4994  ==  SHEET2/M 0.469  ==  DELIV/CAUSEWAY (SHIPPED)
