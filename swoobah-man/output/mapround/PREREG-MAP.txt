@@ -1,0 +1,189 @@
+PRE-REGISTRATION — THE MAP ROUND. COMPACT BOARD, WHOLE-BOARD CAMERA, CANDIDATES.
+================================================================================
+Written 2026-08-22 by the orchestrator to Tim's scope, BEFORE any candidate exists
+and BEFORE the maker exists. §4.0c and §4.0c-AMENDMENT govern; this file is their
+operational form and does not soften them.
+
+TIM'S SCOPE, VERBATIM, because every clause below is derived from it:
+> "candidates from the cast floor (>=24 CSS px at the smallest visible row,
+>  arithmetic shown), whole-board camera re-solved against BOTH references'
+>  lattices, layouts honouring the 1-cell-wall grammar and the m<0.5 ceiling,
+>  pool-size distribution designed toward the reference's profile (fewer, bigger
+>  — which is also what FACE_ON and face material v2 are waiting on), full art
+>  stack at RECESS_M 0.420, candidates rendered DOTS-OFF first at 377 portrait.
+>  PROVISIONAL money guard rails as recorded in §4.0c-amendment: money files
+>  byte-identical, ladder untouched, build marked not-shippable until the math
+>  pass. Tim picks from frames."
+
+⛔ THIS ROUND MAY NOT START UNTIL THE RULER SWEEP LANDS (`output/ruler/`).
+Tim: "Do it BEFORE the map candidates render, or every candidate measurement
+inherits a stale ruler on day one — law ⑨ at fleet scale." A compact board at a
+re-solved camera has a different px-per-tile at every depth; any instrument still
+holding a literal measures the new board with the old board's ruler.
+
+================================================================================
+① THE CAST FLOOR — ⚠ THE BAR HAS THREE READINGS AND THEY DO NOT AGREE
+================================================================================
+Tim's bar: **">=24 CSS px at the smallest visible row"**. The measured detection
+floor from `output/mapround/CASTFLOOR.txt` is **8.34 CSS px per tile**, so this bar
+is far stricter — it is Tim's eye on `frames/CAST-AT-TRUE-SIZE.png` overriding a
+detection threshold, which is exactly what that round said should decide it.
+
+**THE READINGS MUST ALL BE COMPUTED AND PRINTED, ARITHMETIC SHOWN, BEFORE ANY
+CANDIDATE IS ACCEPTED OR REJECTED.** They are not equivalent and the round may not
+pick the one that keeps its preferred answer alive.
+
+  Constants, each to be re-read from source, not from this file:
+    TILE 8 · PAD 1 (js/game.js:296) · STAGE_PAD 16 (js/game.js:1570)
+    availW 396.00 CSS at Pixel 7 412x915 (MEASURED, output/mapround/CASTFLOOR.txt)
+    DPR 2.625 · atlas cell 24 px · castSnapH quantises to whole atlas cells
+    tile_css = TILE * cssW * CAM_Z / VIEW_W,  VIEW_W = COLS*TILE + 2*PAD
+
+  READING A — THE TILE is >= 24 CSS px.
+      COLS <= availW*Z/24 - 2*PAD/TILE  ->  ~16.4 columns at Z 1.01.
+      **NO compact board survives. Whole-board framing dies outright.**
+  READING B — THE DRAWN CAST CELL is >= 24 CSS px at the MID row.
+      MEASURED: 27.43 CSS at 27 and 28 columns; 18.29 at 29.
+      **27 and 28 pass; 29 fails.**
+  READING C — THE DRAWN CAST CELL is >= 24 CSS px at the SMALLEST VISIBLE ROW.
+      **THIS IS TIM'S LITERAL WORDING AND IT IS THE PRIMARY BAR.** The far row is
+      smaller than the mid row by the camera's own foreshortening, so C is
+      strictly harder than B and is NOT YET MEASURED at any width.
+  READING D — 24 DEVICE px, i.e. one atlas cell.
+      24/2.625 = 9.14 CSS px, essentially the measured 8.34 floor. Everything
+      passes. Noted because `castSnapH` quantises to the 24 px atlas cell, so the
+      number 24 appears in this system already and the coincidence could mislead.
+
+  **SCORE EVERY CANDIDATE UNDER C (PRIMARY), AND REPORT A, B AND D BESIDE IT.**
+
+  ⚠⚠ **IF READING C IS UNSATISFIABLE AT WHOLE-BOARD FRAMING, SAY SO LOUDLY AND
+  STOP. DO NOT SLIDE TO B OR D TO KEEP WHOLE-BOARD ALIVE.** §4.0c says whole-board
+  is **PREFERRED, NOT REQUIRED**. The measured trade is already on the record:
+  whole-board framing shrinks the drawn cast from 45.7 CSS px to 27.4, and
+  **1.604x of that is the ZOOM (1.62 -> 1.01) against only 1.079x from the column
+  count** — so this is a whole-board-vs-cast decision, not a 27-vs-28 one. If C
+  cannot be met, the honest output is that trade, put to Tim with frames, NOT a
+  relaxed bar. Relaxing a bar Tim set after looking at frames would be the worst
+  possible move in this project.
+
+================================================================================
+② THE CAMERA — RE-SOLVED AGAINST BOTH REFERENCES' LATTICES
+================================================================================
+Starting point, MEASURED in `output/mapround/CAMERA.txt` against `map new.jpg`
+re-measured in that run (219 beads, 28 bands):
+    POV_KX 1.4586 (was 1.7224) · POV_KY 2.6627 (was 3.4584)
+    POV_SQUASH 0.6142 (was 0.86, and a MEASUREMENT for the first time) · CAM_Z 1.01
+
+**BOTH references, per Tim.** They are now:
+    `map new.jpg`                    PRIMARY lava reference
+    `photo_2026-08-12_11-27-06.jpg`  THE DOCK/TIKI reference
+    (`ref.jpg` is Tim's annotated crop and is NOT a measurement surface — his white
+     ink is bright-on-dark and corrupts bead detection. `map.jpg` NO LONGER EXISTS.)
+**THE DOCK IMAGE HAS NOT YET BEEN MEASURED FOR ITS LATTICE.** It is the easier
+surface of the two — hard plank-against-water edges, green dots that cannot be
+confused with the floor, plank seams as a second independent ruler.
+
+**⚠ THE CAMERA SOLVE RESTS ON TWO NEVER-CHECKED INHERITED ASSUMPTIONS**
+(`CAMERA.txt` uncertainty 1): that the reference's cells are square in board
+space, and that it draws **ONE BEAD PER CELL**. If the second is wrong by 2x,
+`POV_SQUASH` halves. **THAT IS THE SAME BINARY THREE ROUNDS HAVE NOW LANDED ON
+WITHOUT CLOSING** (`output/stonescale/CONTRADICTION.txt`, superseding note).
+**CLOSE IT ON THE DOCK IMAGE AS PART OF THIS ROUND'S CAMERA WORK** — dot pitch /
+walkway width, where the walkway IS the corridor. The lead from the stone round:
+our band is 1.902 dot pitches against an authored 1.840 cells at one dot per cell,
+while the reference's band is 2.76 dot pitches — which implies ~1.5 dots per cell
+if its causeway is a similar width, or a 2.76-cell causeway if it is truly 1 per
+cell. **Distinguish by measuring the reference's causeway in CELLS by a route that
+does not use the dot pitch** (junction-to-junction maze topology).
+**IF THE BINARY CANNOT BE CLOSED, EVERY CAMERA CONSTANT SHIPS WITH A STATED 2x
+UNCERTAINTY ON SQUASH. Do not hide it in a decimal.**
+
+================================================================================
+③ THE LAYOUTS — GRAMMAR AND CEILING
+================================================================================
+  - **1-CELL-WALL GRAMMAR HONOURED.** The board's veins live in 1-cell walls and
+    the ROUTE-vs-LAVA gate reads them. Preserve that vocabulary.
+  - **THE m < 0.5 CEILING.** `RECESS_M` has NO upper clamp in code — "must be
+    < 0.5" is a comment (`js/game.js:2724`) and only `RECESS_MIN_M` guards the
+    floor. At m >= 0.5 the 1-cell walls VANISH. Any layout whose geometry would
+    push the effective inset there is invalid.
+  - **WIDTH PARITY IS AN OPEN ART DECISION AND IS TIM'S.** `js/maze.js:54-58`:
+    "25 IS ODD ON PURPOSE. A mirrored EVEN width brings the centre corridor back
+    two tiles wide, which is where the old board's 85 blocks of open floor came
+    from." §4.0c's 28 is EVEN, and `js/maze.js:363` calls 28x31 "the shipped
+    lattice" — the board this one replaced. **Generate candidates at 27 AND 28**
+    (and 29 only if it survives ①) so he picks parity from frames, not from prose.
+  - **NO DEAD ENDS, 2-CONNECTED**, per the existing region check.
+  - The board-level statistics are re-derived **ONCE**, on the new board, per
+    law ⑨ — that happens HERE and nowhere earlier.
+
+================================================================================
+④ THE POOLS — FEWER AND BIGGER, TOWARD THE REFERENCE'S PROFILE
+================================================================================
+Tim: "pool-size distribution designed toward the reference's profile (fewer,
+bigger — which is also what FACE_ON and face material v2 are waiting on)."
+
+  - Measure the REFERENCE's pool-size distribution first and design toward it.
+    Report both distributions, not just means.
+  - **WHY IT IS LOAD-BEARING BEYOND LOOK:** Tim's item-3 decision deferred
+    `FACE_ON` to this round precisely because "on this board's thin-channel-heavy
+    layout the gated coverage (29.2%) makes adjacent identical pools differ — Row
+    4 — which reads as a defect. The compact map's pools are fewer and bigger by
+    design, where the same gate yields near-total, consistent coverage."
+    **So the pool distribution is what the FACE_ON re-judgement rests on.**
+  - **AND THE UNGATED FACE HAS NEVER BEEN MEASURED AT m 0.420.** The arithmetic
+    that justified gating it was worked at 0.469 and does not survive: derived
+    vein 0.284 against a K 0.367 face of 0.299, and the MEASURED H median vein is
+    0.375, which EXCEEDS the face. **Measure the ungated face on the new board
+    before judging FACE_ON. Do not assume either way.**
+  - Face material v2's verdict applies and is NOT re-litigated:
+    **PROCEDURAL, NO LATTICE** — the reference's face is a foot-lit cobbled band.
+    The scale-safe finding is the seam RATIO: reference face 0.0316 / top 0.0841
+    = 0.376 (face SMOOTHER than its top) against ours 0.0423 / 0.0312 = 1.357
+    (face ROUGHER). **The crack that is missing is missing from the TOPS.**
+
+================================================================================
+⑤ THE RENDER AND THE PICK
+================================================================================
+  - **FULL ART STACK at `RECESS_M` 0.420** (`js/game.js:2724`), `COB_AO_A` 1.4994,
+    `TROUGH_FACING` true, `FACE_K` 0.367.
+  - **DOTS-OFF FIRST**, `G.COIN.draw(false)` — Tim's standing rule: the board is
+    judged as a place first, the money layer second.
+  - **AT 377 PORTRAIT** — the judged size, per `output/pitch/`'s ATSIZE377
+    convention. The 6x crops are inspection only and are taken off the CSS frame.
+  - **TIM PICKS FROM FRAMES.** No candidate is recommended by the maker. Present
+    them evenly and let the frames argue.
+  - The stone re-texture is QUEUED here per Tim, but it lands on the board that
+    ships at the scale the re-solved camera fixes — **and the stone round published
+    NO size number** (its control failed twice). So the re-texture is specified in
+    this round, not blind-applied from a bound.
+
+================================================================================
+⑥ THE PROVISIONAL MONEY GUARD RAILS — §4.0c-AMENDMENT, UNWEAKENED
+================================================================================
+  1. **`js/round.js`, `js/math.js`, `js/tables.js`, `js/entities.js` STAY
+     BYTE-IDENTICAL** through the entire visual stack. Prove with `git hash-object`
+     against `0bad3d6` in every commit that touches `js/`.
+  2. **THE LADDER IS NOT RE-DERIVED**, so **THE BUILD IS NOT SHIPPABLE** — recorded
+     here AND as a banner comment at the LAYOUT definition itself: *correct look,
+     provisional math.*
+  3. **THE LAYOUT BYTE-PIN GATE RETARGETS WITH THE WORD `PROVISIONAL` IN ITS NAME**,
+     so no future session can mistake the preview for a certified board.
+  4. **THE MATH PASS IS A NAMED QUEUED ROUND AND MUST RUN BEFORE ANYTHING SHIPS**:
+     ladder re-derived to exact **96.000000%**, **full-N** `rtp.mjs` (never
+     reduced), `validate.mjs` green. **The rung count is a function of the DOT
+     COUNT, so a new layout changes the ladder's length and the paytable's
+     integers.** Deferring when it happens does not soften what it must do.
+  ALSO: **the board currently has NO lava-area gate** — it was retired on
+  2026-08-21 when its target was withdrawn (`7f48c0c`). **This round owes it a new
+  bound, written in EXPRESSION form** (boxsdf as a fraction of the true EDT at the
+  same m), never an absolute percentage, which is what went stale in one commit.
+
+================================================================================
+WHAT THIS ROUND MAY NOT DO
+================================================================================
+  - may not start before the ruler sweep lands
+  - may not relax the ① bar to keep whole-board framing alive
+  - may not touch the four money files
+  - may not recommend a candidate — Tim picks
+  - may not soften any bar in this file after seeing a frame

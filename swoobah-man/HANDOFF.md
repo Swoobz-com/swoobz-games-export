@@ -151,7 +151,31 @@ evidence. The real comparison is the dark-seam table above.
 
 ---
 
-## ③ COLOUR AUDIT — ALL THREE PREDICTIONS NULL OR BACKWARDS, AND NO CORRECTION PROPOSED
+## ③ COLOUR AUDIT — ✅ **CLOSED BY TIM 2026-08-22. THE AUDIT THAT DIDN'T FIRE.**
+
+> **Tim, closing it:** *"H1 NULL / H2 VOID / H3 NULL accepted, no correction — the per-material
+> distributions match at the proper basis and Tim's crop read was the zoom, as the prereg's own
+> caveat anticipated. Record it as the audit that DIDN'T fire, which is what a working method
+> produces when the art is right."*
+
+**THIS IS THE ENTRY TO READ WHEN A ROUND COMES BACK EMPTY.** A pre-registered round that returns
+NULL and proposes nothing is not a wasted round — it is the method working. The colour audit cost
+one dispatch and it CLOSED an art anxiety that had been open since Tim first said "ours reads
+different in colour". Nothing was graded, no material was cranked, and the board was left alone
+**because the measurement said to leave it alone.**
+
+Two things it produced that outlived its own verdict, both from instruments built for other
+questions: the **dark-mortar share** (13.7% reference vs 36.2% ours) which turned out not to be a
+colour finding at all but the stone-scale one in area units, and the **same-scale plate** that
+three independent eyes then judged. *A null round still generates evidence.*
+
+The prereg's own caveat — *"my crop is a zoomed detail and may be brighter than the image average
+— normalize against the full reference before any target is written"* — **anticipated the answer
+before the answer existed.** That clause is why no target was written from the crop.
+
+### the detail, kept:
+
+
 
 Scored on a Cliff's-δ bar of **0.20**, committed before the first run, never moved. Both
 clauses of a hypothesis were required.
