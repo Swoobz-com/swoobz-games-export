@@ -1,0 +1,34 @@
+
+=======================================================================================================
+  DOES THE WHOLE BOARD FIT? Pixel 7 412x915 DPR 2.625, dots OFF, everyone parked.
+=======================================================================================================
+
+  overhang is in BASE screen px (TILE = 8). "fits" = zero overhang on all four sides.
+
+  case                                                 cam       tile CSS          camera   overhang L/R/T/B                  fits  bakes
+  ---------------------------------------------------------------------------------------------------------------------------------------
+  CONTROL shipped 25x50, shipped camera [centre] shipped    15.85    (101.0,175.8)    0.00    0.00    0.00    2.54     no      2
+  CONTROL shipped 25x50, shipped camera [min]    shipped    15.85    (100.0,175.8)    0.00    1.01    0.00    2.54     no      5
+  CONTROL shipped 25x50, shipped camera [max]    shipped    15.85    (102.0,179.4)    1.01    0.00    0.00    0.00     no      6
+  scaffold 28x31, shipped camera [centre]        shipped    14.16    (114.1,111.0)    1.25    0.00    0.00    1.23     no      2
+  scaffold 28x31, shipped camera [min]           shipped    14.16    (111.9,111.0)    0.00    1.25    0.00    1.23     no      5
+  scaffold 28x31, shipped camera [max]           shipped    14.16    (114.1,113.2)    1.25    0.00    0.00    0.00     no      6
+  scaffold 27x31, RE-SOLVED camera [centre]      RESOLVED   14.68     (109.0,80.8)    0.08    0.08    0.00    0.62     no      2
+  scaffold 27x31, RE-SOLVED camera [min]         RESOLVED   14.68     (107.9,80.8)    0.00    1.17    0.00    0.62     no      5
+  scaffold 27x31, RE-SOLVED camera [max]         RESOLVED   14.68     (110.1,82.4)    1.17    0.00    0.00    0.00     no      6
+  scaffold 28x31, RE-SOLVED camera [centre]      RESOLVED   14.16     (114.1,80.8)    1.25    0.00    0.00    0.62     no      2
+  scaffold 28x31, RE-SOLVED camera [min]         RESOLVED   14.16     (111.9,80.8)    0.00    1.25    0.00    0.62     no      5
+  scaffold 28x31, RE-SOLVED camera [max]         RESOLVED   14.16     (114.1,82.4)    1.25    0.00    0.00    0.00     no      6
+  scaffold 29x31, RE-SOLVED camera [centre]      RESOLVED   13.68     (117.0,80.8)    0.16    0.16    0.00    0.62     no      2
+  scaffold 29x31, RE-SOLVED camera [min]         RESOLVED   13.68     (115.8,80.8)    0.00    1.33    0.00    0.62     no      5
+  scaffold 29x31, RE-SOLVED camera [max]         RESOLVED   13.68     (118.2,82.4)    1.33    0.00    0.00    0.00     no      6
+  scaffold 28x31, RE-SOLVED camera @1.00 [centre] RESOLVED   14.02    (116.9,112.8)    0.00    0.00    0.00    0.00    YES      1
+  scaffold 28x31, RE-SOLVED camera @1.00 [min]   RESOLVED   14.02    (116.9,112.8)    0.00    0.00    0.00    0.00    YES      1
+  scaffold 28x31, RE-SOLVED camera @1.00 [max]   RESOLVED   14.02    (116.9,112.8)    0.00    0.00    0.00    0.00    YES      1
+
+  MUST-FAIL CONTROL — the shipped 50-row board at the same CAM_Z 1.01:  does NOT fit, as required  OK
+     its worst overhang is 2.54 base px of DEPTH at [min] — 0.36 rows' worth.
+
+  bakes >= 2 means drawBoardTex RAN and rebuilt at the measured zoom. A row with
+  bakes 1 and CAM_Z 1.00 is the textured board DECLINING to draw — js/game.js:5332
+  needs CAM_ON, and CAM_ON is false at exactly 1.

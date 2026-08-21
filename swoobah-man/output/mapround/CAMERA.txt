@@ -1,0 +1,67 @@
+
+================================================================================================
+  THE CAMERA, RE-SOLVED FOR WHOLE-BOARD FRAMING
+================================================================================================
+
+  CONTROLS — re-run in THIS run. A run whose controls miss produces NO verdict.
+    C1 SYNTH-FLAT     truth KY 1.0000   measured 1.0000   MUST-FAIL "is it receding?" -> FAILED as required  OK
+    C2 SYNTH-PINHOLE  truth KY 1.5212   measured 1.5189   recovered within 0.05  OK
+                      truth KX 1.3125   measured 1.3180
+
+  THE TWO REFERENCES, MEASURED HERE (not read from a stored JSON)
+
+  subject                          size        beads  bands   p_far  p_near      KY      KX   aspect far/mid/near
+  ----------------------------------------------------------------------------------------------------------------
+  map new.jpg  (PRIMARY)           1280x720     219     28   12.04   23.74  1.9727  1.4405   1.670 / 1.324 / 1.052
+  ref.jpg  (Tim's ink, X-REF)      1730x762      65     13   30.65   42.37  1.3822  1.2061   1.553 / 1.344 / 1.355
+
+  ⚠ ref.jpg IS A CROSS-REFERENCE ONLY. It is a zoomed crop carrying Tim's own white
+    hand-drawn tracing over the stone. The ink is bright on dark basalt, which is
+    exactly what the bead detector is looking for, so its bead list is contaminated
+    BY CONSTRUCTION and its numbers are reported to be looked at, never to be solved
+    against. Its use in this round is the perspective it shows and the slab/face
+    relationship Tim traced, both of which are judged by LOOKING.
+
+  ── THE SOLVE ───────────────────────────────────────────────────────────────────
+  target, from map new.jpg measured above:  frame KX 1.4405   frame KY 1.9727
+  reference cell aspect (width : row pitch)  far 1.670  mid 1.324  near 1.052
+
+  ROWS = 31  (the frame IS the whole board, so the fixed point of output/pitch/solve.mjs collapses)
+
+    POV_KX      1.4586      solves s(ROWS-0.5)/s(0.5) = 1.4405 = the reference's KX
+    POV_KY      2.6627      solves endRatio over all 31 rows = 1.9727 = the reference's KY
+    POV_SQUASH  0.6142      solves the MID cell aspect = 1.324   [the KY term cancels here]
+                spread: far end asks 0.7360, near end asks 0.6555 — a 12% disagreement,
+                which is the model's aspect ratio across the board (KY/KX = 1.826) against the reference's measured 1.587.
+                RECORDED, NOT SMOOTHED. Same family as the 5.2% pinhole residual.
+
+    CROSS-CHECK  POV_SQUASH from the board's own depth: span 490 px over 27 rows / near cell 28.2 px  =  0.6426
+                 against 0.6142 from the mid aspect — they agree to 4.6%.
+
+    SHIPPED, for comparison:  POV_KX 1.7224  POV_KY 3.4584  POV_SQUASH 0.86  CAM_Z 1.62
+    ⚠ POV_SQUASH 0.86 WAS NEVER A MEASUREMENT (js/game.js:139-140, Tim's eye pick off a
+      3-cell contact sheet). This is the first number for it that came off the reference.
+      It is 29% SHALLOWER — the reference is a MORE tilted camera than ours.
+
+  ── WHAT EACH CANDIDATE COSTS, on a 31-row board (logical px, TILE = 8) ─────────
+
+  candidate                              BOARD_H  VIEW_H  far row  near row  aspect far  aspect near  cast swing
+  --------------------------------------------------------------------------------------------------------------------
+  re-solved whole-board                      152   163.2     2.68      7.13       2.005        1.125      44.1%
+  re-solved, SQUASH kept at 0.86             213   224.2     3.75      9.99       1.431        0.803      44.1%
+  SHIPPED constants on a 31-row board        213   224.2     3.08     10.66       1.459        0.750      69.1%
+
+  far row is the FIRST thing this camera spends. On the shipped 50-row board the
+  far row is 3.09 logical px against a 6.88 flat one (js/game.js:180). On 31 rows
+  the same KY buys the far row back, because the same convergence is spread over
+  38% fewer rows.
+
+  ── THE FRAME ON A PHONE (Pixel 7, availW 396.0 MEASURED in GEOM.txt) ───────────
+
+  candidate                              COLS  VIEW_W  VIEW_H  aspect   canvas CSS   screen used
+  --------------------------------------------------------------------------------------------------------
+  re-solved whole-board                    27     218   163.2   1.336      396x296    40% of the 750 CSS px of height it is allowed
+  re-solved whole-board                    28     226   163.2   1.385      396x286    38% of the 750 CSS px of height it is allowed
+  re-solved whole-board                    29     234   163.2   1.434      396x276    37% of the 750 CSS px of height it is allowed
+  re-solved, SQUASH kept at 0.86           28     226   224.2   1.008      396x393    52% of the 750 CSS px of height it is allowed
+  SHIPPED constants on a 31-row board      28     226   224.2   1.008      396x393    52% of the 750 CSS px of height it is allowed

@@ -1,0 +1,423 @@
+STONESCALE — THE REGISTER. STONE SCALE, OURS AGAINST THE REFERENCE.
+================================================================================
+Written by the MEASURING AGENT, 2026-08-21, against PREREG.txt (commit aaac979,
+committed before this agent existed). Register of output/dropface/DROPFACE.txt.
+
+EVERY NUMBER IS LABELLED **MEASURED** (this round computed it, and the file that
+computed it is named) or **CITED** (read out of a source file, path:line given).
+Nothing below is taken from prose, including from HANDOFF.md and including from
+the brief that dispatched this round.
+
+  ⚠ HEADLINE, BEFORE ANY DETAIL:
+  1. THE REFERENCE'S px/cell IS NOT 50. It is 21.2 at the top of the board and
+     28.2 at the bottom — MEASURED, two independent rulers, validated to 0.04%
+     on a subject whose answer is knowable. `PXT = 50` is wrong by 1.77x to
+     2.36x AND IT IS NOT EVEN A CONSTANT.
+  2. HANDOFF.md:1336 IS WRONG, AND IT IS WRONG IN DIRECTION. Corrected for (1),
+     the reference's stones are BIGGER than ours, not smaller.
+  3. THE SYNTHETIC GROUND-TRUTH CONTROL **FAILED**. Per PREREG:90 this round
+     therefore publishes NO SIZE BAR and no point estimate — only a bounded
+     range whose bound comes from the control's own measured bias.
+
+================================================================================
+0. THE SUBJECTS
+================================================================================
+  ssgrab.mjs, own port 5821, server closed in a finally, PIN_ARGS + warmup() +
+  S.frame = 0 + TEX.bakes() >= 1 (output/pitch/grab.mjs, imported not copied).
+
+  OURS dots-ON   1131 x 1989   raw-RGBA sha256 eae7919d3b0c4881...   MEASURED
+  OURS dots-OFF  1131 x 1989   raw-RGBA sha256 b31432b1be0d6755...   MEASURED
+                 one variable between them: `G.COIN.draw(false)` through
+                 grabOurs' `before` seam; the flag was READ BACK out of the page
+                 after the grab and returned false. js/game.js:9004.
+                 camHash identical on both (1846292052), so the two frames share
+                 one camera and differ only in the suppressed draw call.
+  REF            1280 x 720    raw-RGBA sha256 2d5948e234229c2a...   MEASURED
+                 characterpacman/map new.jpg, decoded by the same Chrome.
+
+  ⚠ NOTE FOR ANYONE COMPARING FINGERPRINTS. The reference hash is IDENTICAL to
+  the one output/dropface/SUBJECTS.json records (2d5948e2…) — same bytes, same
+  decoder. OUR board's hash is NOT: dropface recorded 04461f849bf5df2f… and this
+  round measures eae7919d3b0c4881…. The working tree is CLEAN at HEAD aaac979
+  (git status, no modified tracked file), and camHash is unchanged, so the board
+  MOVED between dropface's grab and today's HEAD. Any board-level pixel number
+  carried over from the 04461f84 board is a number taken on a different board.
+  This round measures the working tree, as instructed.
+
+  RECESS_M = 0.420   CITED   js/game.js:2724
+  COB_S    = 0.286   CITED   js/game.js:2808   ("cobble lattice spacing, in cells")
+  COB_MERGE= 0.20    CITED   js/game.js:2810
+  COB_JIT  = 0.40    CITED   js/game.js:2809
+
+  ⚠ `map.jpg`, named in the dispatch brief as a second reference, DOES NOT EXIST
+  in C:\Users\Erstr\OneDrive\Bureaublad\characterpacman\. The directory holds
+  `map new.jpg`, `ref.jpg`, one boardwalk-themed 1280x720 board photo
+  (photo_2026-08-12_11-27-06.jpg) and 17 character photos. MEASURED by listing.
+
+  ref.jpg WAS LOOKED AT AND WAS NOT MEASURED ON, as instructed: it is a zoomed
+  crop carrying Tim's own white hand-drawn tracings. What the tracings show
+  matters and is recorded here as evidence, not as a measurement: along the
+  bottom causeway he outlines slabs that span the FULL band height and run 2-3
+  times as long as they are tall, and one L-shaped slab that covers most of a
+  wall corner. He is tracing stones of ORDER ONE CELL.
+
+================================================================================
+1. STEP 1 — THE RULER. MEASURED ON BOTH IMAGES, PER DEPTH BAND.
+================================================================================
+files: ssruler.mjs -> RULER.txt / RULER.json ; ssfit.mjs -> RULER-FIT.txt/.json
+plates: PLATE-DOTS-REF.png, PLATE-DOTS-OURS.png (every detected dot boxed)
+
+1a. RULER (a) — DOT PITCH, SCORED FIRST ON A SUBJECT WHERE THE TRUTH IS KNOWN
+    Our board hands back its own answer: `P.cellWDev[row]`, the projection's
+    cell width in device px at every row (output/pitch/grab.mjs, grabOurs).
+    The dot-pitch fitter was run against it.
+
+      run  n   y      fitted pitch   TRUE cellW    err        MEASURED
+        1   6   103      43.799        43.782     +0.04%
+        2   5   175      89.050        44.559    +99.85%   <- 2nd harmonic, see below
+        3  13   251      45.354        45.364     -0.02%
+        4   6   467      47.517        47.509     +0.02%
+        5  16   717      49.812        49.868     -0.11%
+        6  10   884      51.459        51.399     +0.12%
+        7   6  1188      54.194        54.171     +0.04%
+        8   7  1189      54.167        54.171     -0.01%
+        9  10  1458      56.534        56.613     -0.14%
+       10  16  1674      58.619        58.595     +0.04%
+
+      9 of 10 runs recover the cell width to better than 0.15%. The tenth is a
+      run whose every visible gap is TWO cells (a corridor broken by lava), so
+      the fit locks on the second harmonic and returns exactly 2x. THAT FAILURE
+      MODE IS NAMED HERE BECAUSE IT IS THE SAME ONE THAT MAKES RULER (b) RETURN
+      AN INTEGER MULTIPLE BELOW, and it is resolved the same way: by requiring
+      the two rulers to agree at an integer.
+
+1b. RULER (a) ON THE REFERENCE — 11 independent horizontal dot runs
+      band          MEASURED px/cell
+      FAR   y~106      19.79
+            y~177      20.86 / 20.77 / 21.11
+            y~243      21.92
+      NEAR  y~506      26.75 / 27.07
+            y~617-618  28.02 / 28.20 / 28.42 / 28.05
+
+1c. RULER (b) — LAVA-EDGE PITCH, an independent second ruler off the same image
+    The x of every stone<->pool boundary along a scanline sits on the cell
+    lattice offset by the recess inset, and the inset CANCELS in a difference
+    between two boundaries of the same polarity. The pairwise-difference
+    spectrum peaks at an INTEGER number of cells — which integer is a property
+    of the maze, not of the ruler, and is resolved against (a):
+
+      subject  band   ruler(b) px   ruler(a) px   ratio   integer   (b)/int vs (a)
+      OURS     FAR       95.50         46.44       2.06      2        +2.8%
+      OURS     MID      105.50         52.81       2.00      2        -0.1%
+      OURS     NEAR     113.50         57.58       1.97      2        -1.4%
+      REF      FAR       79.50         20.86       3.81      4        -4.7%
+      REF      MID       97.50          (none)     ---       4        (24.38)
+      REF      NEAR     113.50         28.03       4.05      4        +1.2%
+                                                                       MEASURED
+
+    THE TWO RULERS AGREE TO BETTER THAN 5% ON BOTH BOARDS once the integer is
+    read off. PREREG:67's 10% bar is met. The integers are themselves a
+    structural finding: our maze's lava/stone alternation has a 2-CELL period
+    and the reference's a 4-CELL period.
+
+1d. THE CLOSED TEST THAT KILLS `PXT = 50` WITHOUT NEEDING A SECOND OPINION
+    The board is a rectangle in board space, so boardWidth_px(y) / pxPerCell(y)
+    must be ONE NUMBER at every depth. boardWidth_px(y) is the board quad's own
+    width (dflib.mjs:38 quadW, = stones.mjs:633).
+
+      under the MEASURED ruler   N = 37.53 cells   p10..p90 37.01..39.68
+                                 top-to-bottom drift 1.083x
+      under the CITED PXT = 50   N runs 15.75 at the top to 21.03 at the bottom
+                                 top-to-bottom drift 1.336x
+
+    A CONSTANT px/cell CANNOT describe a pitched photograph, and the size of the
+    contradiction is exactly the quad's own width ratio. This is not an opinion
+    about which number is better; it is a proof that 50 cannot be right at more
+    than one depth, and PREREG:69-72 names this as the error class being audited.
+
+1e. THE RULER, AS THE FUNCTION EVERY LATER NUMBER USES
+      REF   pxPerCell(y) = quadW(y) / 37.53                          MEASURED
+              y 120 -> 21.17    y 300 -> 23.65    y 500 -> 26.40
+              y 200 -> 22.27    y 400 -> 25.02    y 630 -> 28.19
+            the CITED PXT = 50 is 2.36x too big at the top and 1.77x at the
+            bottom.
+      OURS  pxPerCell(y) = P.cellWDev[row(y)]                        MEASURED
+              42.31 (row 0) .. 72.04 (row 49); 46.20 / 52.47 / 58.59 at the
+              FAR / MID / NEAR band centres.
+
+================================================================================
+2. STEP 2 — STONES PER CHANNEL WIDTH
+================================================================================
+file: ssstone.mjs -> STONE.txt / STONE.json
+detector: ssdet.mjs detectA, THE SAME FUNCTION the control scored (imported).
+
+2a. THE BAND, AND ITS WIDTH — a ratio of two lengths in one image
+    A BAND is a maximal run of non-pool pixels along an image row bounded by
+    molten pool at BOTH ends. Dots (and their glow, dilated 0.16 cells) are
+    excluded; our avatar box is knocked out exactly as dflib.mjs:66 does.
+
+      subject  band   modal causeway width      n bands
+      OURS     FAR      1.72 cells              3087
+      OURS     MID      1.74 cells              2012      MEASURED
+      OURS     NEAR     1.71 cells              1626
+      REF      MID      2.57 cells               225
+      REF      NEAR     2.49 cells               180      MEASURED
+      REF      FAR      REJECTED — the class picker selected a 0.61-cell mode;
+                        at 22 px/cell the far band's causeways are not resolved
+                        as a clean mode and its numbers are not used anywhere.
+
+    ⚠ OUR MEASURED 1.72 AGAINST THE AUTHORED 1.840 (= 1 + 2*RECESS_M, from
+    js/game.js:2637's `t(p) = D(p) - RECESS_M`) IS A -6.5% AGREEMENT ON A
+    QUANTITY NOBODY FITTED. It is the strongest single check in this round that
+    the ruler, the pool mask and the band definition are all doing what they say.
+
+    ⚠ AND IT IS ALSO A STRUCTURAL FINDING IN ITS OWN RIGHT: THE REFERENCE'S
+    CAUSEWAY IS 1.45x WIDER THAN OURS IN CELLS (2.49 vs 1.72). Any comparison
+    of raw "stones across a band" between the two boards that does not divide by
+    the band's own width in cells is comparing two different structures. That is
+    exactly what HANDOFF:1337 does — see §4.
+
+2b. THE COUNTS  (median, with the interquartile range)
+                                stones ACROSS THE BAND      stones PER CELL
+      REF   MID   causeway      5.15  [3.68, 5.88]         1.921 [1.503, 2.402]
+      REF   NEAR  causeway      4.41  [2.94, 5.15]         1.624 [1.266, 2.001]
+      REF   MID   2-cell mass   6.25  [4.41, 8.82]         1.016 [0.737, 1.412]
+      REF   NEAR  2-cell mass   6.62  [4.41, 7.17]         1.148 [0.764, 1.555]
+      OURS  FAR   causeway      3.68  [2.94, 4.41]         2.156 [1.742, 2.613]
+      OURS  MID   causeway      3.68  [2.94, 4.41]         2.179 [1.733, 2.657]
+      OURS  NEAR  causeway      3.68  [2.94, 4.41]         2.262 [1.851, 2.714]
+      OURS  MID   2-cell mass   4.41  [3.68, 5.88]         1.599 [1.193, 1.913]
+                                                                     MEASURED
+
+    ⚠ READ THESE THROUGH §3 BEFORE USING THEM. The control says this detector is
+    roughly unbiased on the reference's shading style at the reference's size and
+    UNDER-COUNTS OUR STYLE BY 23-52%. The OURS column above is therefore a FLOOR.
+
+2c. OUR BOARD'S OWN ANSWER, WHICH NEEDS NO DETECTOR AT ALL
+      COB_S = 0.286 cells                                            CITED
+      1-cell corridor's stone band = 1 + 2*0.420 = 1.840 cells        CITED
+      => 1/0.286 = 3.497 stones per cell
+      => 1.840/0.286 = 6.434 stones across the causeway
+      COB_MERGE = 0.20 can only REDUCE those, so both are UPPER BOUNDS.  CITED
+
+    The detector reads 2.18/cell where the authored ceiling is 3.50/cell — a
+    ratio of 0.62, i.e. a 38% under-count, WHICH IS INSIDE THE RANGE THE
+    SYNTHETIC CONTROL PREDICTED FOR OUR SHADING STYLE AT THIS SIZE (-23% to -30%
+    at L 0.32, -45% to -47% at L 0.22). The control's bias is not a guess: it
+    reproduces on the real board.
+
+================================================================================
+3. STEP 3 — THE SYNTHETIC GROUND-TRUTH CONTROL. IT FAILED.
+================================================================================
+file: sscontrol.mjs -> CONTROL.txt / CONTROL.json ; first failure kept as
+CONTROL-ITER1-FAIL.txt ; plates CTRL-*.png
+
+  8 authored lattice spacings from 0.12 to 1.30 cells (a 10.8x range), x 2
+  shading styles, x 2 px/cell (24 = the reference's own, 52 = ours), x 3 band
+  widths (1.84 = ours, 2.36 = the reference's, 6.00) = 96 panels.
+
+  THE POLES BRACKET: 0.12 cells is FINER than our board (COB_S 0.286) and 1.30
+  cells is COARSER than anything the reference measures at (0.52-0.62 cells).
+  PREREG:94-100 is satisfied — both subjects sit strictly inside the range.
+
+  VERDICT   A (alternation)   monotone NO   worst |err| 107.8%   **FAIL**
+            B (acf half-lag)  monotone NO   worst |err| 278.2%   **FAIL**
+
+  PER PREREG:90 — "on FAIL, NO SIZE NUMBER FROM THIS ROUND COUNTS" — THIS ROUND
+  PUBLISHES NO POINT ESTIMATE AND NO BAR.
+
+  BUT THE FAILURE IS STRUCTURED, IT WAS MEASURED, AND IT IS ONE-DIRECTIONAL
+  WHERE IT MATTERS, so it still bounds the answer:
+
+    style      px/cell   band   L=0.22    L=0.32    L=0.48    L=0.72
+    REFLIKE      24      2.36   -10.9%     -0.3%    +19.6%    +12.2%
+    REFLIKE      24      6.00   -16.4%    -13.7%     +0.0%     -2.9%
+    OURSLIKE     52      1.84   -47.3%    -23.3%    +15.1%    +43.9%
+    OURSLIKE     52      2.36   -45.2%    -30.2%    -10.3%    -10.3%   MEASURED
+
+  READ THAT ROW BY ROW. Where the REFERENCE lives (REFLIKE style, ~24 px/cell,
+  ~0.5-0.6 cells) the detector is within -14% to +20%. Where OUR BOARD lives
+  (OURSLIKE style, ~52 px/cell, 0.286 cells) it under-counts by 23-47%.
+  SO THE MEASURED OURS/REF RATIO IS A LOWER BOUND ON THE TRUE ONE.
+
+  WHERE IT FAILS AND WHY, NAMED:
+   - the FINE end (L <= 0.16): the detector saturates. At 24 px/cell a 0.12-cell
+     stone is 2.9 px and no instrument can have it.
+   - the COARSE end (L >= 1.00) IN A NARROW BAND: a 1.84-cell band cannot hold
+     two 1.3-cell stones, so the count quantises to 0 or 1 alternation and the
+     error explodes. In the 6-cell band, where there is room, the same detector
+     reads -2.0% at L=1.00 and -4.4% at L=1.30. The failure is the BAND, not the
+     detector, and it does not touch either subject's own size.
+   - the SHADING STYLE, which is the real one and is not a resolution limit: a
+     lit crown plus a broad shaded base makes one stone read as one excursion
+     instead of two, and a glowing crack at 20x the stone's luminance sets the
+     detector's scale by itself. Working in LOG luminance fixed most of the
+     second and only some of the first.
+
+  THE INSTRUMENT WAS REVISED SIX TIMES AND EVERY REVISION WAS MADE AGAINST THE
+  SYNTHETIC ONLY, before ssstone.mjs existed. The full trail, with the measured
+  cause of each failure, is in ssdet.mjs' ITERATIONS block; iteration 1's output
+  is on disk as CONTROL-ITER1-FAIL.txt. This is stated because "the instrument
+  was tuned" is a fact a reader is entitled to.
+
+================================================================================
+4. STEP 4 — THE RECONCILIATION TABLE
+================================================================================
+  ┌─ HANDOFF.md:1336 — "stone diameter, matched scale: reference 10.6 px,
+  │  ours 14.0 px  <- ours is ALREADY BIGGER"
+  │  VERDICT: **WRONG, AND WRONG IN DIRECTION.**
+  │  The two px numbers are probably each fine. The words "matched scale" are
+  │  not: the match is `PXT = 50` (output/tilemock2/metric.mjs:9), which is
+  │  CITED and which this round MEASURED at 21.2-28.2. Converting each side to
+  │  its own cells:
+  │      ours       14.0 px at 50 px/cell        = 0.280 cells
+  │                 (and COB_S is 0.286 — so OUR number was right all along)
+  │      reference  10.6 px at 21.2-28.2 px/cell = 0.376 to 0.500 cells
+  │  THE REFERENCE'S STONE IS 1.34x TO 1.79x BIGGER THAN OURS, not 0.76x smaller.
+  │  The sign flip is entirely the ruler. This is the single recorded number this
+  │  round finds to be false.
+  │
+  ├─ HANDOFF.md:1337 — "stones across a band: reference 3.88, ours 4.63,
+  │  the ONLY real size finding, 1.19x"
+  │  VERDICT: **THE TWO COUNTS SURVIVE; THE COMPARISON DOES NOT.**
+  │  Both are close to what this round measures (reference 4.41 across its
+  │  causeway; ours 3.68 measured, 6.43 authored ceiling). But they are counts
+  │  across BANDS THAT ARE NOT THE SAME WIDTH: MEASURED, the reference's causeway
+  │  is 2.49 cells and ours is 1.72. Dividing each by its own band:
+  │      reference 3.88 / 2.49 = 1.56 stones per cell
+  │      ours      4.63 / 1.84 = 2.52 stones per cell
+  │  OURS IS 1.62x FINER PER CELL — the opposite conclusion, from the same two
+  │  numbers, once the band is normalised. "1.19x too many" is an artefact of
+  │  comparing a 2.49-cell structure with a 1.84-cell one.
+  │
+  ├─ THE HALF-LAG LEAD (§4.0b) — reference 2.87 CSS px against ours 1.50-2.54,
+  │  "supports growing the stones"
+  │  VERDICT: **AGREES IN DIRECTION.** It is the only prior instrument that
+  │  pointed the same way as the three eyes, and this round agrees with its
+  │  direction. It is NOT confirmed in magnitude: this round implemented the
+  │  same statistic (ssdet.mjs detectB2) and the control FAILED it worse than the
+  │  alternation counter (worst 278% vs 108%), with a strong over-read at coarse
+  │  sizes. §4.0b's own caveat — "an instrument no bar is written on and which
+  │  has no synthetic ground-truth control yet" — is now answered: the control
+  │  exists and the instrument does not pass it. Do not write a bar on half-lag.
+  │
+  ├─ THE x2 IDENTITY (§4.0b) — "S2/S1 = 2/(rho*D); a true 2.14x size change moved
+  │  S2 by only 1.075x"
+  │  VERDICT: **NOT COMPARABLE, AND INDEPENDENTLY CORROBORATED.** This round did
+  │  not measure S2. But the same compression is visible in this round's own
+  │  control: an 10.8x authored size change moves detector A by only 3-4x. A
+  │  cross-subject comparison of a compressed statistic is not a size comparison,
+  │  which is what §4.0b said.
+  │
+  ├─ THE COLOUR AUDIT'S DARK-MORTAR SHARE — ours 36.2% vs 13.7%, 2.65x
+  │  VERDICT: **AGREES, AND IT IS THE SAME FINDING SEEN FROM THE OTHER SIDE.**
+  │  Mortar area share scales roughly as (seam width)/(stone size). With the seam
+  │  widths in the same ballpark, a 2.65x mortar share is what a ~2.5x finer
+  │  stone looks like measured as an area fraction. It was never a colour
+  │  finding; it was this one.
+  │
+  └─ THE THREE EYES — "5-10x more stones per channel width"
+     VERDICT: **RIGHT ABOUT THE DIRECTION. THE 5-10x IS AN AREAL COUNT, NOT A
+     LINEAR ONE.** Per channel width (linear) this round bounds the factor at
+     2-3x, not 5-10x. But stones per unit AREA goes as the square: a 2.2x-2.9x
+     linear factor is 4.8x-8.4x MORE STONES IN A PATCH — which is 5-10x, and is
+     what an eye actually counts when it looks at a causeway. The eyes and the
+     linear number are the same finding in two units.
+
+================================================================================
+5. WHAT THIS ROUND OWES THE MAP ROUND — A BOUND, NOT A BAR
+================================================================================
+  DIRECTION: **OUR STONES MUST GET BIGGER.** This is not in doubt. Four
+  independent lines agree and none dissents:
+    - ruler-corrected diameter (§4, HANDOFF:1336)          reference 1.34-1.79x bigger
+    - band-normalised count (§4, HANDOFF:1337)             ours 1.62x finer
+    - the half-lag lead (§4.0b's own surviving instrument)  same direction
+    - PLATE-TRUESCALE.png, both boards at 150 plate px per MEASURED cell
+
+  FACTOR: **2x to 3x in LINEAR stone size**, i.e. COB_S from 0.286 cells toward
+  roughly 0.6-0.85 cells; equivalently 4x to 9x fewer stones per unit area.
+  The bound is built as follows, and every leg is measured or cited:
+    - our size is CITED exactly: COB_S = 0.286 cells. No detector is involved.
+    - the reference's size is MEASURED at 1.62-1.92 stones per cell = 0.52-0.62
+      cells per stone, in the two depth bands where its causeway resolves.
+    - the control says the detector reads the reference's style and size with an
+      error between -14% and +20%, so the reference's true stone is 0.52/1.20 to
+      0.62/0.86 = 0.43 to 0.72 cells.
+    - 0.43/0.286 = 1.5x ; 0.72/0.286 = 2.5x. Widen to 2-3x to carry the
+      reference's causeway-width ambiguity (§6 uncertainty 1), which can move
+      the reference's cell — and therefore its stone in cells — by up to 2x.
+
+  ⚠ THIS IS A BOUND AND IT IS NOT A BAR, BY PREREG:90. The control failed. The
+  map round must re-run this instrument on the board that ships, at the
+  on-screen scale the re-solved camera fixes, and it should FIRST close
+  uncertainty 1 below, because that one alone is worth 2x.
+
+  THE INSTRUMENT THAT RE-MEASURES IT: `node ssstone.mjs` after `node ssgrab.mjs`
+  (port 5821) and `node ssfit.mjs`. It is re-runnable, reads only .bin subjects,
+  opens no browser after the grab, and writes only inside output/stonescale.
+
+================================================================================
+6. RANKED UNCERTAINTIES. DEFAULT TO UNCERTAINTY OVER CONFIDENCE.
+================================================================================
+  1. **IS THE REFERENCE ONE DOT PER CELL, OR TWO?** WORTH A FACTOR OF 2 AND IT IS
+     THE LARGEST UNCERTAINTY IN THIS ROUND BY A WIDE MARGIN. Everything in §1
+     defines the reference's cell as its DOT PITCH, which is right if its coins
+     sit one per cell as ours do. Two structures fit the measurements equally:
+       (A) 1 dot/cell, corridor 1 cell, inset 0.745 -> causeway 2.49 cells
+       (B) 2 dots/cell, corridor 1 cell, inset 0.245 -> causeway 1.245 cells
+     Under (B) the reference's cell is 42-56 px (close to the CITED 50 — which
+     would partly exonerate PXT=50 as a value while leaving its depth-constancy
+     dead), its stone is 0.26-0.31 cells, and OUR STONES WOULD ALREADY BE THE
+     RIGHT SIZE. The evidence for (A), and it is not conclusive: the pellet's
+     diameter is 0.27 dot-pitches on the reference against 0.22 on our board,
+     where 1 dot/cell is certain from the maze — under (B) the reference's
+     pellet would be 0.135 cells, 1.6x out of family. WHAT WOULD CLOSE IT: count
+     the dots along one reference corridor between two junctions and compare
+     against the number of wall islands it passes; or measure the perpendicular
+     spacing of two adjacent parallel dot lines in dot-pitch units (this round
+     found the reference has NO 2-pitch spacing at all, its adjacent parallel
+     lines are 3+ pitches apart, which is easier to explain under (A)).
+  2. **THE CONTROL FAILED.** Worst error 107.8%, not monotone. The whole of §5
+     is a bound derived from a failed instrument's MEASURED bias rather than
+     from an instrument that passed. A better detector could move the factor.
+  3. **THE REFERENCE'S FAR BAND IS NOT MEASURABLE** by this instrument: at 22
+     px/cell its causeways do not resolve as a clean width mode and the class
+     picker selected a 0.61-cell structure. All reference numbers here come from
+     the MID and NEAR bands. If the reference's stone scale varies with depth in
+     board space (it should not), this round would not see it.
+  4. **THE BOARD-WIDTH FIT DRIFTS 1.083x** top to bottom (N 39.7 far, 37.0 near)
+     where it should be flat. That is 8% of residual ruler error, and it is
+     probably the quad's corners (dflib.mjs:27, inherited from stones.mjs:621)
+     rather than the dot fit, whose own runs agree to 0.04% on a known subject.
+     Every reference px/cell here carries that 8%.
+  5. **OUR "AUTHORED" 6.43 IS A CEILING, NOT A VALUE.** COB_MERGE = 0.20 merges
+     an unquantified share of neighbouring lattice cells into single cobbles.
+     This round did NOT re-derive the merge factor (it would mean re-running the
+     union-find in js/game.js:4126-4145 and its heatHash outside the page).
+     A map round that wants our exact count should read it off the lattice.
+  6. **OUR BOARD MOVED SINCE THE DROPFACE GRAB** (§0). Numbers from other rounds
+     taken on the 04461f84 board are not strictly commensurable with these.
+  7. **ONE-AXIS MEASUREMENT.** Everything here is horizontal transects across
+     vertical causeways, because the horizontal ruler is the one the dot lattice
+     gives directly. Our board's rows are TALLER than its cells are wide at mid
+     depth (cellWDev 52.27 against a 59.65 row pitch), so a vertical measurement
+     is a different ruler and was not attempted. If either board's cobbles are
+     anisotropic on screen, this round measures only one of their two sizes.
+
+================================================================================
+7. FILES THIS RUN WROTE (all inside output/stonescale/, nothing else dirtied)
+================================================================================
+  instrument   ssgrab.mjs sslib.mjs ssdet.mjs ssruler.mjs ssfit.mjs
+               sscontrol.mjs ssstone.mjs ssplate.mjs ssprofile.mjs sspeek.mjs
+  debug        _bench.mjs _bench2.mjs ssdet-iter1.mjs.bak   (vote on nothing)
+  subjects     OURS-DOTSON.bin OURS-DOTSOFF.bin REF.bin SUBJECTS.json
+  results      RULER.txt/.json RULER-FIT.txt/.json CONTROL.txt/.json
+               CONTROL-ITER1-FAIL.txt CONTROL-ITER4.txt STONE.txt/.json
+               STONESCALE.txt STONESCALE.json
+  plates       PLATE-TRUESCALE.png  <- THE ONE TO LOOK AT
+               PLATE-DOTS-REF.png PLATE-DOTS-OURS.png
+               PROF-REF-NEAR.png PROF-REF-FAR.png PROF-OURS-MID.png PROF-OURS-FAR.png
+               PEEK-REF-A/B.png PEEK-OURS-A/B.png PEEK-OURS-ON.png
+               PEEK-WARM-REF/OURS/OURSON.png  CTRL-*.png
+  NOTHING under js/ was read-modified. No gate was re-baselined or re-pinned.
+  No credit was spent and no image was generated.

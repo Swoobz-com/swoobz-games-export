@@ -1,0 +1,410 @@
+{
+ "round": "STONESCALE",
+ "prereg": "output/stonescale/PREREG.txt @ aaac979",
+ "date": "2026-08-21",
+ "subjects": {
+  "oursOnFp": "eae7919d3b0c488105a5cae42fd22cfe119a898bc10c6c9a2930790449d7dbd7",
+  "oursOffFp": "b31432b1be0d675586a22912e5381c0abb357b589c7758e17080b1b4fa25a882",
+  "refFp": "2d5948e234229c2a4b60a8b615772629a1fc3171efe8a7a1e20737632208d4b8",
+  "dotsDrawAfter": false,
+  "port": 5821,
+  "note": "ref fp matches output/dropface/SUBJECTS.json 2d5948e2...; OURS does NOT (dropface 04461f84...), tree clean at HEAD aaac979"
+ },
+ "cited": {
+  "js/game.js:2724 RECESS_M": 0.42,
+  "js/game.js:2808 COB_S": 0.286,
+  "js/game.js:2810 COB_MERGE": 0.2,
+  "js/game.js:2809 COB_JIT": 0.4,
+  "output/tilemock2/metric.mjs:9 PXT": 50
+ },
+ "ruler": {
+  "measured": true,
+  "ref": {
+   "boardWidthCells": 37.53266679810997,
+   "p10p90": [
+    37.00723064568487,
+    39.68358648927782
+   ],
+   "nRuns": 11,
+   "pxPerCell": {
+    "y120": 21.16822671497482,
+    "y_note": "pxPerCell(y)=quadW(y)/N",
+    "y120v": 21.17,
+    "y300v": 23.65,
+    "y500v": 26.4,
+    "y630v": 28.19
+   },
+   "citedPXT50_wrongBy": {
+    "atY120": 2.36,
+    "atY630": 1.77
+   },
+   "NunderPXT50": {
+    "min": 15.75,
+    "max": 21.03,
+    "drift": 1.336
+   },
+   "NunderMeasured": {
+    "drift": 1.083
+   }
+  },
+  "ours": {
+   "source": "P.cellWDev from output/pitch/grab.mjs grabOurs — exact",
+   "far": 46.2,
+   "mid": 52.47,
+   "near": 58.59,
+   "dotPitchValidation": {
+    "nRuns": 10,
+    "medAbsErr": 0.0004204171520496569,
+    "note": "9 of 10 within 0.15%; 1 locked on the 2nd harmonic"
+   }
+  }
+ },
+ "bandWidthCells": {
+  "oursFar": 1.72,
+  "oursMid": 1.74,
+  "oursNear": 1.71,
+  "oursAuthored": 1.84,
+  "refMid": 2.57,
+  "refNear": 2.49,
+  "refFar": "REJECTED"
+ },
+ "counts": [
+  {
+   "subject": "REF",
+   "band": "FAR",
+   "cls": "THIN  (modal causeway)",
+   "n": 66,
+   "pxc": 22.014082195127102,
+   "widthP50": 0.606955651608988,
+   "acrossP50": 2.941176470588236,
+   "acrossP25": 2.9411764705882355,
+   "acrossP75": 3.6764705882352944,
+   "perCellP50": 5.596383503667426,
+   "perCellP25": 4.660673832830507,
+   "perCellP75": 6.305674029866088
+  },
+  {
+   "subject": "REF",
+   "band": "FAR",
+   "cls": "WIDE  (2-cell mass)",
+   "n": 13,
+   "pxc": 22.014082195127102,
+   "widthP50": 1.1185421146954868,
+   "acrossP50": 3.676470588235294,
+   "acrossP25": 2.941176470588236,
+   "acrossP75": 4.411764705882353,
+   "perCellP50": 3.00125575963805,
+   "perCellP25": 2.8611539104106427,
+   "perCellP75": 3.6431450963911387
+  },
+  {
+   "subject": "REF",
+   "band": "MID",
+   "cls": "THIN  (modal causeway)",
+   "n": 225,
+   "pxc": 24.485337131607125,
+   "widthP50": 2.5686356317846517,
+   "acrossP50": 5.147058823529412,
+   "acrossP25": 3.676470588235295,
+   "acrossP75": 5.882352941176471,
+   "perCellP50": 1.9213174305714844,
+   "perCellP25": 1.502857808978139,
+   "perCellP75": 2.4018729969195256
+  },
+  {
+   "subject": "REF",
+   "band": "MID",
+   "cls": "WIDE  (2-cell mass)",
+   "n": 180,
+   "pxc": 24.485337131607125,
+   "widthP50": 5.966476276052545,
+   "acrossP50": 6.25,
+   "acrossP25": 4.411764705882353,
+   "acrossP75": 8.823529411764707,
+   "perCellP50": 1.0160965746790078,
+   "perCellP25": 0.7369947713995739,
+   "perCellP75": 1.4120520918655448
+  },
+  {
+   "subject": "REF",
+   "band": "NEAR",
+   "cls": "THIN  (modal causeway)",
+   "n": 180,
+   "pxc": 26.95659206808715,
+   "widthP50": 2.4904673385056935,
+   "acrossP50": 4.411764705882353,
+   "acrossP25": 2.941176470588236,
+   "acrossP75": 5.147058823529412,
+   "perCellP50": 1.6237732340977507,
+   "perCellP25": 1.2655557185613417,
+   "perCellP75": 2.001083199361234
+  },
+  {
+   "subject": "REF",
+   "band": "NEAR",
+   "cls": "WIDE  (2-cell mass)",
+   "n": 10,
+   "pxc": 26.95659206808715,
+   "widthP50": 5.747998297666278,
+   "acrossP50": 6.617647058823529,
+   "acrossP25": 4.411764705882353,
+   "acrossP75": 7.169117647058824,
+   "perCellP50": 1.1476816013995876,
+   "perCellP25": 0.7638059359569499,
+   "perCellP75": 1.5545382985789054
+  },
+  {
+   "subject": "OURS",
+   "band": "FAR",
+   "cls": "THIN  (modal causeway)",
+   "n": 3087,
+   "pxc": 46.19809836966013,
+   "widthP50": 1.7207508836275127,
+   "acrossP50": 3.6764705882352944,
+   "acrossP25": 2.9411764705882355,
+   "acrossP75": 4.411764705882353,
+   "perCellP50": 2.1555057118046035,
+   "perCellP25": 1.7420097424457066,
+   "perCellP75": 2.6130146136685597
+  },
+  {
+   "subject": "OURS",
+   "band": "FAR",
+   "cls": "WIDE  (2-cell mass)",
+   "n": 439,
+   "pxc": 46.19809836966013,
+   "widthP50": 2.736316021001843,
+   "acrossP50": 4.411764705882353,
+   "acrossP25": 3.6764705882352944,
+   "acrossP75": 5.882352941176472,
+   "perCellP50": 1.535524639705378,
+   "perCellP25": 1.1361279384118679,
+   "perCellP75": 1.9225461877603274
+  },
+  {
+   "subject": "OURS",
+   "band": "MID",
+   "cls": "THIN  (modal causeway)",
+   "n": 2012,
+   "pxc": 52.47280176099582,
+   "widthP50": 1.7351418208512055,
+   "acrossP50": 3.6764705882352944,
+   "acrossP25": 2.9411764705882355,
+   "acrossP75": 4.411764705882354,
+   "perCellP50": 2.178540827301521,
+   "perCellP25": 1.73290249939427,
+   "perCellP75": 2.6566087949445256
+  },
+  {
+   "subject": "OURS",
+   "band": "MID",
+   "cls": "WIDE  (2-cell mass)",
+   "n": 219,
+   "pxc": 52.47280176099582,
+   "widthP50": 2.8210780310224766,
+   "acrossP50": 4.411764705882354,
+   "acrossP25": 3.676470588235295,
+   "acrossP75": 5.882352941176471,
+   "perCellP50": 1.5993299610698215,
+   "perCellP25": 1.1934703783415677,
+   "perCellP75": 1.9128983757674192
+  },
+  {
+   "subject": "OURS",
+   "band": "NEAR",
+   "cls": "THIN  (modal causeway)",
+   "n": 1626,
+   "pxc": 58.594668180052416,
+   "widthP50": 1.714832288698956,
+   "acrossP50": 3.676470588235295,
+   "acrossP25": 2.9411764705882355,
+   "acrossP75": 4.411764705882354,
+   "perCellP50": 2.2617223225090783,
+   "perCellP25": 1.8506342911029598,
+   "perCellP75": 2.714066787010894
+  },
+  {
+   "subject": "OURS",
+   "band": "NEAR",
+   "cls": "WIDE  (2-cell mass)",
+   "n": 307,
+   "pxc": 58.594668180052416,
+   "widthP50": 3.6563915021121876,
+   "acrossP50": 4.411764705882353,
+   "acrossP25": 2.941176470588236,
+   "acrossP75": 5.147058823529412,
+   "perCellP50": 1.2065898040004222,
+   "perCellP25": 0.983853943020121,
+   "perCellP75": 1.6165960480782355
+  }
+ ],
+ "compare": [
+  {
+   "band": "FAR",
+   "cls": "THIN  (modal causeway)",
+   "refPerCell": 5.596383503667426,
+   "oursPerCell": 2.1555057118046035,
+   "ratioPerCell": 0.3851604720069766,
+   "refAcross": 2.941176470588236,
+   "oursAcross": 3.6764705882352944,
+   "ratioAcross": 1.2499999999999998
+  },
+  {
+   "band": "FAR",
+   "cls": "WIDE  (2-cell mass)",
+   "refPerCell": 3.00125575963805,
+   "oursPerCell": 1.535524639705378,
+   "ratioPerCell": 0.5116273862280106,
+   "refAcross": 3.676470588235294,
+   "oursAcross": 4.411764705882353,
+   "ratioAcross": 1.2000000000000002
+  },
+  {
+   "band": "MID",
+   "cls": "THIN  (modal causeway)",
+   "refPerCell": 1.9213174305714844,
+   "oursPerCell": 2.178540827301521,
+   "ratioPerCell": 1.1338786567160466,
+   "refAcross": 5.147058823529412,
+   "oursAcross": 3.6764705882352944,
+   "ratioAcross": 0.7142857142857143
+  },
+  {
+   "band": "MID",
+   "cls": "WIDE  (2-cell mass)",
+   "refPerCell": 1.0160965746790078,
+   "oursPerCell": 1.5993299610698215,
+   "ratioPerCell": 1.5739940483266182,
+   "refAcross": 6.25,
+   "oursAcross": 4.411764705882354,
+   "ratioAcross": 0.7058823529411766
+  },
+  {
+   "band": "NEAR",
+   "cls": "THIN  (modal causeway)",
+   "refPerCell": 1.6237732340977507,
+   "oursPerCell": 2.2617223225090783,
+   "ratioPerCell": 1.392880652923069,
+   "refAcross": 4.411764705882353,
+   "oursAcross": 3.676470588235295,
+   "ratioAcross": 0.8333333333333335
+  },
+  {
+   "band": "NEAR",
+   "cls": "WIDE  (2-cell mass)",
+   "refPerCell": 1.1476816013995876,
+   "oursPerCell": 1.2065898040004222,
+   "ratioPerCell": 1.051328001188654,
+   "refAcross": 6.617647058823529,
+   "oursAcross": 4.411764705882353,
+   "ratioAcross": 0.6666666666666667
+  }
+ ],
+ "authored": {
+  "COB_S": 0.286,
+  "RECESS_M": 0.42,
+  "bandCells": 1.84,
+  "perCell": 3.4965034965034967,
+  "across": 6.433566433566434
+ },
+ "control": {
+  "verdict": {
+   "monoA": false,
+   "monoB": false,
+   "monoC": true,
+   "worstA": 1.0780051150895145,
+   "worstB": 2.781818181818182,
+   "worstC": null,
+   "passA": false,
+   "passB": false,
+   "passC": false
+  },
+  "pass": false,
+  "sizes": [
+   0.12,
+   0.16,
+   0.22,
+   0.32,
+   0.48,
+   0.72,
+   1,
+   1.3
+  ],
+  "note": "PREREG:90 — on FAIL no size number counts. Failure is asymmetric: near-unbiased on REFLIKE at the reference size, under-counts OURSLIKE 23-52%.",
+  "biasTable": {
+   "REFLIKE ppc24 band2.36": {
+    "L0.22": -0.109,
+    "L0.32": -0.003,
+    "L0.48": 0.196,
+    "L0.72": 0.122
+   },
+   "OURSLIKE ppc52 band1.84": {
+    "L0.22": -0.473,
+    "L0.32": -0.233,
+    "L0.48": 0.151,
+    "L0.72": 0.439
+   },
+   "OURSLIKE ppc52 band2.36": {
+    "L0.22": -0.452,
+    "L0.32": -0.302,
+    "L0.48": -0.103,
+    "L0.72": -0.103
+   }
+  }
+ },
+ "reconciliation": [
+  {
+   "item": "HANDOFF.md:1336 stone diameter matched scale ref 10.6 ours 14.0 ours ALREADY BIGGER",
+   "verdict": "WRONG — wrong in DIRECTION",
+   "why": "the match is PXT=50, MEASURED at 21.2-28.2. ours 14.0/50=0.280 cells; reference 10.6/(21.2..28.2)=0.376..0.500 cells. The reference is 1.34-1.79x BIGGER."
+  },
+  {
+   "item": "HANDOFF.md:1337 stones across a band ref 3.88 ours 4.63 the ONLY real size finding 1.19x",
+   "verdict": "COUNTS SURVIVE, COMPARISON DOES NOT",
+   "why": "the two bands are not the same width in cells — MEASURED ref 2.49, ours 1.72/1.84 authored. Normalised: ref 1.56/cell vs ours 2.52/cell, i.e. ours 1.62x FINER. The sign flips."
+  },
+  {
+   "item": "half-lag lead ref 2.87 vs ours 1.50-2.54",
+   "verdict": "AGREES in direction, NOT confirmed in magnitude",
+   "why": "implemented as ssdet.detectB2; the control fails it worse than detector A (worst 278% vs 108%). Do not write a bar on it."
+  },
+  {
+   "item": "the x2 identity S2/S1",
+   "verdict": "NOT COMPARABLE — but independently corroborated",
+   "why": "this round did not measure S2; its own control shows the same compression (10.8x authored moves detector A only 3-4x)."
+  },
+  {
+   "item": "colour audit dark-mortar share ours 36.2% vs 13.7% (2.65x)",
+   "verdict": "AGREES — same finding in area units",
+   "why": "mortar area share ~ seam width / stone size; 2.65x is what a ~2.5x finer stone looks like as an area fraction."
+  },
+  {
+   "item": "the three eyes: 5-10x more stones per channel width",
+   "verdict": "RIGHT ABOUT DIRECTION; 5-10x is an AREAL count",
+   "why": "linear factor bounded at 2-3x here; squared that is 4.8-8.4x more stones in a patch, which is what an eye counts."
+  }
+ ],
+ "answer": {
+  "direction": "OUR STONES MUST GET BIGGER",
+  "linearFactor": [
+   2,
+   3
+  ],
+  "areaFactorFewerStones": [
+   4,
+   9
+  ],
+  "cobSTarget": "0.286 -> roughly 0.6-0.85 cells (NOT A BAR — the control failed)",
+  "isBar": false,
+  "reason": "PREREG:90 — synthetic ground-truth control FAILED, so this round publishes a bound, not a bar."
+ },
+ "uncertaintiesRanked": [
+  "1. Is the reference 1 dot per cell or 2? Worth a factor of 2 and unresolved. Under 2-dots/cell our stones would already be right.",
+  "2. The control FAILED (worst 107.8%, not monotone); the factor is a bound from a measured bias, not a validated point estimate.",
+  "3. The reference FAR band does not resolve; all reference numbers are MID+NEAR.",
+  "4. Board-width fit drifts 1.083x top-to-bottom where it should be flat — ~8% residual ruler error, probably the quad corners.",
+  "5. Our authored 6.43 across is a CEILING; COB_MERGE 0.20 was not re-derived.",
+  "6. Our board moved since the dropface grab (fp differs, camHash same).",
+  "7. One-axis only: horizontal transects. Our rows are taller than our cells are wide at mid depth."
+ ]
+}

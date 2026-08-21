@@ -1,0 +1,32 @@
+
+================================================================================
+  GEOM — the on-screen scale of one tile, MEASURED on a live page
+================================================================================
+
+  board            device     innerW  pad  availW   cssW  dpr   VIEW_W  dscale   tile CSS  tile dev
+  --------------------------------------------------------------------------------------------------------
+  SHIPPED 25x50    pixel7       412   16   396.0  396.2 2.625     202  5.1485     15.691     41.19
+  SHIPPED 25x50    iphone14     393   16   377.0  377.0 3.000     202  5.5990     14.931     44.79
+  scaffold 27x31   pixel7       412   16   396.0  396.2 2.625     218  4.7706     14.539     38.17
+  scaffold 27x31   iphone14     393   16   377.0  377.0 3.000     218  5.1881     13.835     41.50
+  scaffold 28x31   pixel7       412   16   396.0  396.2 2.625     226  4.6018     14.024     36.81
+  scaffold 28x31   iphone14     393   16   377.0  377.0 3.000     226  5.0044     13.345     40.04
+  scaffold 29x31   pixel7       412   16   396.0  396.2 2.625     234  4.4444     13.545     35.56
+  scaffold 29x31   iphone14     393   16   377.0  377.0 3.000     234  4.8333     12.889     38.67
+
+  ── HANDOFF:3316 — "28 keeps the on-screen tile at 14.6px on a 412px phone" ──
+  MEASURED availW on a 412x915 Pixel 7:  396.00 CSS px   (stage clientWidth 412 - padding 8+8)
+  the naive arithmetic the prose implies: availW / COLS = 14.143 at 28 cols, 14.667 at 27
+  THE RENDERER DOES NOT DIVIDE BY COLS. VIEW_W = COLS*TILE + 2*PAD, so the tile is
+      tile_css = TILE * cssW / (COLS*TILE + 2*PAD)
+  MEASURED at 28 cols on this phone: 14.024 CSS px   (the prose says 14.6; the naive 396/28 says 14.14)
+
+  ── WHERE THE TILE COMES FROM, term by term (all MEASURED on the pixel7 page) ──
+  SHIPPED 25x50    cssW 396.2 = min(availW 396.0, availH*0.5687 = 426.7)  -> WIDTH binds
+  scaffold 27x31   cssW 396.2 = min(availW 396.0, availH*0.9723 = 729.6)  -> WIDTH binds
+  scaffold 28x31   cssW 396.2 = min(availW 396.0, availH*1.0080 = 756.3)  -> WIDTH binds
+  scaffold 29x31   cssW 396.2 = min(availW 396.0, availH*1.0437 = 783.1)  -> WIDTH binds
+
+  NOTE ON PAD: PAD is 1 LOGICAL px each side (js/game.js:297), so it is 2 of
+  VIEW_W whatever the width is — its share of the board shrinks as COLS grows,
+  which is why the naive availW/COLS and the true expression converge slowly.

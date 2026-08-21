@@ -1,0 +1,208 @@
+/* ssdet.mjs — THE TWO STONE DETECTORS. One file, imported by BOTH the real
+ * measurement (ssstone.mjs) and the synthetic ground-truth control
+ * (sscontrol.mjs), so "the same instrument scored the control and the subjects"
+ * is a property of the call graph and not a claim in a report. Same rule as
+ * output/tilemock2/metric.mjs' header.
+ *
+ * BOTH detectors work in CELL UNITS, never in px. Every length below is a
+ * fraction of ONE CELL, and the caller supplies pxPerCell for the depth the
+ * sample was taken at. That is the whole point of PREREG STEP 1: no constant in
+ * this file is a pixel count, so none of them can be secretly a scale.
+ *
+ * ── WHY THERE ARE TWO, AND WHAT EACH IS BLIND TO ─────────────────────────
+ *
+ * A — TRANSECT HALF-PERIOD COUNT. Walks one line across the band and counts
+ *     significant extrema of the band-passed luminance. It is POLARITY-BLIND
+ *     on purpose: in the reference a seam is a BRIGHT lava crack and in ours it
+ *     is mostly DARK grout (with our own crack glow on top), so any detector
+ *     that looks for "dark seams" measures a different thing on each subject.
+ *     Counting extrema of |b| does not care which way the seam goes.
+ *     WHAT IT IS BLIND TO, STATED IN ADVANCE: a stone that carries BOTH a lit
+ *     crown and a shaded base contributes two extrema by itself, which is the
+ *     same defect js/game.js:8686 already names for the earlier seam-spacing
+ *     instrument ("counting our COB_BEV crown highlights as seams"). The
+ *     /2 convention below absorbs exactly one such pair per stone; the SYNTHETIC
+ *     CONTROL is what decides whether that convention survives, and it is run
+ *     in BOTH shading styles for that reason.
+ *
+ * B — 2D SEAM-NETWORK SEGMENTATION. Cuts the band at high-gradient ridges and
+ *     measures the AREA-WEIGHTED equivalent diameter of what is left. It has no
+ *     half-period convention at all, so it fails differently from A.
+ *     WHAT IT IS BLIND TO: a seam that does not close leaves two stones merged
+ *     (under-count) and a noisy interior shatters one stone (over-count). Area
+ *     weighting is chosen against the second: it asks "how big is the stone a
+ *     random point of the causeway sits on", so a spray of slivers cannot move
+ *     the answer far, while a genuine split can.
+ *
+ * IF A AND B DISAGREE BY MORE THAN THE CONTROL'S OWN ERROR BAR, THE ROUND SAYS
+ * SO AND REPORTS A RANGE. Two instruments that agree is evidence; one
+ * instrument is an assertion.
+ */
+
+/* ── declared constants, ALL IN CELLS, fixed before any subject was scored ── */
+export const K = Object.freeze({
+  SAMP: 1 / 64,      // transect sampling step, cells
+  SIG_SMOOTH: 0.012, // pre-smoothing, cells. Below any plausible seam width.
+  SIG_BP: 0.60,      // band-pass: subtract this Gaussian. DELIBERATELY LARGER
+                     // than any candidate stone (ours ~0.29, the reference's
+                     // eyeballed ~0.7) so the kernel cannot be what is measured.
+                     // A band-pass at the answer's own scale is how an
+                     // instrument comes to report its own kernel — the failure
+                     // this round is auditing.
+  T_PROM: 2.0,       // extremum prominence, in robust sigmas (1.4826*MAD) of b
+  MERGE: 0.060,      // two same-sign extrema closer than this are one, cells
+  TRIM: 0.16,        // fraction of the band trimmed at EACH end, to drop the
+                     // lit lava lip, which is not stone.
+  GRAD_SIG: 0.030,   // gradient scale for detector B, cells
+  MIN_AREA: 0.004,   // a component smaller than this (cell^2) is noise, dropped
+});
+
+/* ── small maths ─────────────────────────────────────────────────────────── */
+export const med = (a) => { if (!a.length) return NaN; const v = Float64Array.from(a).sort();
+  const i = (v.length - 1) / 2; return v.length % 2 ? v[i] : (v[i - 0.5] + v[i + 0.5]) / 2; };
+export const qnt = (a, q) => { if (!a.length) return NaN; const v = Float64Array.from(a).sort();
+  const i = q * (v.length - 1), lo = Math.floor(i), hi = Math.ceil(i); return v[lo] + (v[hi] - v[lo]) * (i - lo); };
+
+function gauss1d(a, sigma) {
+  if (sigma <= 0) return a.slice();
+  const r = Math.max(1, Math.ceil(sigma * 3)), k = new Float64Array(2 * r + 1);
+  let s = 0;
+  for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-i * i / (2 * sigma * sigma)); s += k[i + r]; }
+  for (let i = 0; i < k.length; i++) k[i] /= s;
+  const o = new Float64Array(a.length);
+  for (let i = 0; i < a.length; i++) {
+    let v = 0;
+    for (let j = -r; j <= r; j++) { const p = Math.min(a.length - 1, Math.max(0, i + j)); v += a[p] * k[j + r]; }
+    o[i] = v;
+  }
+  return o;
+}
+
+/* ── DETECTOR A ───────────────────────────────────────────────────────────
+ *  IN   prof: luminance sampled at K.SAMP cells along the band, lip already
+ *             trimmed by the caller; widthCells: the trimmed width.
+ *  OUT  { stones, perCell, nExt }  stones = nExt/2 + 0.5
+ *
+ *  WHY nExt/2 + 0.5. N stones separated by N-1 seams give N stone-extrema and
+ *  N-1 seam-extrema, i.e. 2N-1 in total, so N = (nExt+1)/2. The band is trimmed
+ *  at both ends, so the first and last stones are cut and the +0.5 is the
+ *  correct half-open bookkeeping rather than a fudge; the control checks it.
+ */
+export function detectA(prof, widthCells) {
+  const sSm = K.SIG_SMOOTH / K.SAMP, sBp = K.SIG_BP / K.SAMP;
+  const a = gauss1d(Float64Array.from(prof), sSm);
+  const lo = gauss1d(a, sBp);
+  const b = new Float64Array(a.length);
+  for (let i = 0; i < a.length; i++) b[i] = a[i] - lo[i];
+  /* robust sigma of b */
+  const m = med(Array.from(b));
+  const mad = med(Array.from(b, (v) => Math.abs(v - m)));
+  const sig = 1.4826 * mad;
+  if (!(sig > 0)) return { stones: 1, perCell: 1 / widthCells, nExt: 0 };
+  /* local extrema with prominence >= T*sig, prominence measured against the
+   * nearest neighbouring extremum of the opposite sense */
+  const ex = [];
+  for (let i = 1; i < b.length - 1; i++) {
+    if ((b[i] >= b[i - 1] && b[i] > b[i + 1]) || (b[i] <= b[i - 1] && b[i] < b[i + 1]))
+      ex.push({ i, v: b[i], max: b[i] >= b[i - 1] && b[i] > b[i + 1] });
+  }
+  const keep = [];
+  for (let k = 0; k < ex.length; k++) {
+    let l = ex[k].v, r = ex[k].v;
+    for (let j = k - 1; j >= 0; j--) if (ex[j].max !== ex[k].max) { l = ex[j].v; break; }
+    for (let j = k + 1; j < ex.length; j++) if (ex[j].max !== ex[k].max) { r = ex[j].v; break; }
+    const prom = Math.min(Math.abs(ex[k].v - l), Math.abs(ex[k].v - r));
+    if (prom >= K.T_PROM * sig) keep.push({ ...ex[k], prom });
+  }
+  /* merge same-sign neighbours closer than K.MERGE */
+  const mg = [];
+  for (const e of keep) {
+    const p = mg[mg.length - 1];
+    if (p && p.max === e.max && (e.i - p.i) * K.SAMP < K.MERGE) { if (e.prom > p.prom) mg[mg.length - 1] = e; }
+    else mg.push(e);
+  }
+  const nExt = mg.length;
+  const stones = nExt / 2 + 0.5;
+  return { stones, perCell: stones / widthCells, nExt };
+}
+
+/* ── DETECTOR B ───────────────────────────────────────────────────────────
+ *  IN   patch {w,h,Y} a rectangle of luminance RESAMPLED to `ppc` px per cell,
+ *       plus a mask of which px are stone (inside the band, lip trimmed).
+ *  OUT  { dEq, perCell, nComp, area }  dEq = area-weighted equivalent diameter
+ *       in CELLS; perCell = 1/dEq.
+ */
+export function detectB(Y, mask, w, h, ppc) {
+  /* gradient at K.GRAD_SIG cells */
+  const sg = Math.max(0.6, K.GRAD_SIG * ppc);
+  const bl = gauss2d(Y, w, h, sg);
+  const G = new Float64Array(w * h);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const gx = bl[y * w + x + 1] - bl[y * w + x - 1], gy = bl[(y + 1) * w + x] - bl[(y - 1) * w + x];
+    G[y * w + x] = Math.hypot(gx, gy);
+  }
+  /* Otsu on G inside the mask — parameter-free, the same procedure
+   * output/colour/METHOD.txt C-1/C-2 uses for its thresholds */
+  const vals = [];
+  for (let i = 0; i < w * h; i++) if (mask[i]) vals.push(G[i]);
+  if (vals.length < 50) return null;
+  const gmax = qnt(vals, 0.999) || 1e-9, NB = 256;
+  const hist = new Float64Array(NB);
+  for (const v of vals) hist[Math.min(NB - 1, Math.floor(v / gmax * NB))]++;
+  let tot = vals.length, sum = 0;
+  for (let i = 0; i < NB; i++) sum += i * hist[i];
+  let sB = 0, wB = 0, best = -1, thrBin = 0;
+  for (let i = 0; i < NB; i++) {
+    wB += hist[i]; if (!wB) continue;
+    const wF = tot - wB; if (!wF) break;
+    sB += i * hist[i];
+    const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > best) { best = v; thrBin = i; }
+  }
+  const thr = (thrBin + 1) / NB * gmax;
+  const inte = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) inte[i] = mask[i] && G[i] < thr ? 1 : 0;
+  /* components */
+  const lab = new Int32Array(w * h).fill(-1), st = new Int32Array(w * h), comps = [];
+  for (let s = 0; s < w * h; s++) {
+    if (!inte[s] || lab[s] >= 0) continue;
+    const id = comps.length; let sp = 0; st[sp++] = s; lab[s] = id; let size = 0;
+    while (sp) {
+      const p = st[--sp], px = p % w, py = (p / w) | 0; size++;
+      if (px > 0 && inte[p - 1] && lab[p - 1] < 0) { lab[p - 1] = id; st[sp++] = p - 1; }
+      if (px < w - 1 && inte[p + 1] && lab[p + 1] < 0) { lab[p + 1] = id; st[sp++] = p + 1; }
+      if (py > 0 && inte[p - w] && lab[p - w] < 0) { lab[p - w] = id; st[sp++] = p - w; }
+      if (py < h - 1 && inte[p + w] && lab[p + w] < 0) { lab[p + w] = id; st[sp++] = p + w; }
+    }
+    comps.push({ id, size });
+  }
+  const minPx = K.MIN_AREA * ppc * ppc;
+  const keep = comps.filter((c) => c.size >= minPx);
+  if (!keep.length) return null;
+  /* area-weighted median equivalent diameter, in CELLS */
+  const rows = keep.map((c) => ({ d: 2 * Math.sqrt(c.size / Math.PI) / ppc, a: c.size }))
+    .sort((x, y) => x.d - y.d);
+  const A = rows.reduce((s, r) => s + r.a, 0);
+  let acc = 0, dEq = rows[rows.length - 1].d;
+  for (const r of rows) { acc += r.a; if (acc >= A / 2) { dEq = r.d; break; } }
+  return { dEq, perCell: 1 / dEq, nComp: keep.length, areaFrac: A / vals.length, thr };
+}
+
+export function gauss2d(src, w, h, sigma) {
+  const r = Math.max(1, Math.ceil(sigma * 3)), k = new Float64Array(2 * r + 1);
+  let s = 0;
+  for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-i * i / (2 * sigma * sigma)); s += k[i + r]; }
+  for (let i = 0; i < k.length; i++) k[i] /= s;
+  const t = new Float64Array(w * h), o = new Float64Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = 0;
+    for (let j = -r; j <= r; j++) v += src[y * w + Math.min(w - 1, Math.max(0, x + j))] * k[j + r];
+    t[y * w + x] = v;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = 0;
+    for (let j = -r; j <= r; j++) v += t[Math.min(h - 1, Math.max(0, y + j)) * w + x] * k[j + r];
+    o[y * w + x] = v;
+  }
+  return o;
+}

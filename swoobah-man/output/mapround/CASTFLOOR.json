@@ -1,0 +1,2573 @@
+{
+  "FEATURE_BAR": 2,
+  "floor": 8.344532743362832,
+  "floorLo": 8.134166371681415,
+  "floorHi": 8.554899115044249,
+  "rungs": [
+    {
+      "cfg": "SHIPPED 25x50 @1.62 (ships today)",
+      "W": 25,
+      "H": 50,
+      "z": 1.62,
+      "tileCSS": 25.41892277227723,
+      "tileDev": 66.72475247524753,
+      "dscale": 5.148514851485149,
+      "dpr": 2.625,
+      "figureDev": 93,
+      "figureCSS": 35.42857142857142,
+      "snap": {
+        "request": 109.00622776003692,
+        "n": 5,
+        "engaged": true,
+        "cellDerived": 120,
+        "cellMeasured": 96,
+        "agree": false,
+        "cellCSS": 45.71428571428571,
+        "atlasX": 5
+      },
+      "anchorRow": 25,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7008334369946511,
+          "symPx": 2405,
+          "featCSS": 6.095238095238095
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.6549463647199046,
+          "symPx": 2895,
+          "featCSS": 6.603174603174602
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5417867435158501,
+          "symPx": 3339,
+          "featCSS": 8.888888888888888
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6035425101214575,
+          "symPx": 3917,
+          "featCSS": 7.619047619047619
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5959531416400426,
+          "symPx": 3794,
+          "featCSS": 8.634920634920634
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6360742705570291,
+          "symPx": 2744,
+          "featCSS": 8.634920634920634
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7369554074833419,
+          "symPx": 2566,
+          "featCSS": 7.619047619047619
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4788450206246317,
+          "symPx": 4422,
+          "featCSS": 12.19047619047619
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6577447096337811,
+          "symPx": 3542,
+          "featCSS": 8.38095238095238
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.4965438976581038,
+          "symPx": 4880,
+          "featCSS": 14.730158730158728
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7008334369946511,
+        "featCSS": 6.095238095238095
+      },
+      "valueSpread": {
+        "min": 82.7081959991935,
+        "max": 145.57118512961347
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 57290,
+        "chaser": 2701,
+        "ambusher": 2676,
+        "flanker": 2441,
+        "erratic": 2629,
+        "stalker": 2936
+      },
+      "maskPx": {
+        "player": 4432,
+        "chaser": 6286,
+        "ambusher": 7387,
+        "flanker": 7599,
+        "erratic": 4949,
+        "stalker": 9557
+      },
+      "pageErrors": [],
+      "bakes": 2
+    },
+    {
+      "cfg": "SHIPPED 25x50 @1.00 (the OFF switch)",
+      "W": 25,
+      "H": 50,
+      "z": 1,
+      "tileCSS": 15.690693069306931,
+      "tileDev": 41.18811881188119,
+      "dscale": 5.148514851485149,
+      "dpr": 2.625,
+      "figureDev": 58,
+      "figureCSS": 22.095238095238095,
+      "snap": {
+        "request": 67.28779491360305,
+        "n": 3,
+        "engaged": true,
+        "cellDerived": 72,
+        "cellMeasured": 72,
+        "agree": true,
+        "cellCSS": 27.428571428571427,
+        "atlasX": 3
+      },
+      "anchorRow": 25,
+      "POV_KX": 1.7224,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7112887112887113,
+          "symPx": 867,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.6529242569511026,
+          "symPx": 1086,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5554335894621295,
+          "symPx": 1215,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6208850512682137,
+          "symPx": 1405,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5963855421686747,
+          "symPx": 1407,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6468085106382979,
+          "symPx": 996,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7481562414640809,
+          "symPx": 922,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4847619047619048,
+          "symPx": 1623,
+          "featCSS": 7.619047619047619
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6545781893004116,
+          "symPx": 1343,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5130387043645347,
+          "symPx": 1774,
+          "featCSS": 9.142857142857142
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7112887112887113,
+        "featCSS": 3.8095238095238093
+      },
+      "valueSpread": {
+        "min": 81.61176421725294,
+        "max": 144.81722765273088
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 887,
+        "chaser": 1201,
+        "ambusher": 1195,
+        "flanker": 1153,
+        "erratic": 1189,
+        "stalker": 1243
+      },
+      "maskPx": {
+        "player": 1686,
+        "chaser": 2373,
+        "ambusher": 2766,
+        "flanker": 2799,
+        "erratic": 1878,
+        "stalker": 3634
+      },
+      "pageErrors": [],
+      "bakes": 1
+    },
+    {
+      "cfg": "whole-board 27x31 @1.01",
+      "W": 27,
+      "H": 31,
+      "z": 1.01,
+      "tileCSS": 14.684473394495413,
+      "tileDev": 38.54678899082569,
+      "dscale": 4.770642201834862,
+      "dpr": 2.625,
+      "figureDev": 70,
+      "figureCSS": 26.666666666666664,
+      "snap": {
+        "request": 63.729557879868324,
+        "n": 3,
+        "engaged": true,
+        "cellDerived": 72,
+        "cellMeasured": 72,
+        "agree": true,
+        "cellCSS": 27.428571428571427,
+        "atlasX": 3
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.5251256281407035,
+          "symPx": 1701,
+          "featCSS": 7.619047619047619
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.731203007518797,
+          "symPx": 858,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.526207605344296,
+          "symPx": 1383,
+          "featCSS": 6.095238095238095
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6045647558386412,
+          "symPx": 1490,
+          "featCSS": 6.857142857142857
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.6098901098901099,
+          "symPx": 1491,
+          "featCSS": 6.095238095238095
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6179560649474689,
+          "symPx": 1200,
+          "featCSS": 6.095238095238095
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7377604166666667,
+          "symPx": 1007,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.5271593944790739,
+          "symPx": 1593,
+          "featCSS": 9.142857142857142
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.7338481338481339,
+          "symPx": 1034,
+          "featCSS": 4.825396825396825
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.552054794520548,
+          "symPx": 1635,
+          "featCSS": 8.888888888888888
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "flanker",
+        "iou": 0.731203007518797,
+        "featCSS": 3.8095238095238093
+      },
+      "valueSpread": {
+        "min": 92.81431310750757,
+        "max": 152.68692853597756
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 574,
+        "chaser": 789,
+        "ambusher": 819,
+        "flanker": 783,
+        "erratic": 819,
+        "stalker": 861
+      },
+      "maskPx": {
+        "player": 1685,
+        "chaser": 2418,
+        "ambusher": 3045,
+        "flanker": 3108,
+        "erratic": 2037,
+        "stalker": 3628
+      },
+      "pageErrors": [],
+      "bakes": 2
+    },
+    {
+      "cfg": "snap 27x31 @1.05",
+      "W": 27,
+      "H": 31,
+      "z": 1.05,
+      "tileCSS": 15.266036697247706,
+      "tileDev": 40.07339449541284,
+      "dscale": 4.770642201834862,
+      "dpr": 2.625,
+      "figureDev": 69,
+      "figureCSS": 26.285714285714285,
+      "snap": {
+        "request": 66.25350076619976,
+        "n": 3,
+        "engaged": true,
+        "cellDerived": 72,
+        "cellMeasured": 72,
+        "agree": true,
+        "cellCSS": 27.428571428571427,
+        "atlasX": 3
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.5252267573696145,
+          "symPx": 1675,
+          "featCSS": 7.619047619047619
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.729028173472618,
+          "symPx": 856,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5231626610936956,
+          "symPx": 1369,
+          "featCSS": 6.095238095238095
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.607355327203894,
+          "symPx": 1452,
+          "featCSS": 6.857142857142857
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.6109785202863962,
+          "symPx": 1467,
+          "featCSS": 6.095238095238095
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6151603498542274,
+          "symPx": 1188,
+          "featCSS": 6.095238095238095
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7387960753115884,
+          "symPx": 985,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.5257452574525745,
+          "symPx": 1575,
+          "featCSS": 9.142857142857142
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.739517819706499,
+          "symPx": 994,
+          "featCSS": 4.825396825396825
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5504330818664431,
+          "symPx": 1609,
+          "featCSS": 8.888888888888888
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "flanker",
+        "iou": 0.729028173472618,
+        "featCSS": 3.8095238095238093
+      },
+      "valueSpread": {
+        "min": 92.4146343891368,
+        "max": 152.2184501677828
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 668,
+        "chaser": 889,
+        "ambusher": 934,
+        "flanker": 880,
+        "erratic": 934,
+        "stalker": 997
+      },
+      "maskPx": {
+        "player": 1647,
+        "chaser": 2384,
+        "ambusher": 2997,
+        "flanker": 3078,
+        "erratic": 1989,
+        "stalker": 3560
+      },
+      "pageErrors": [],
+      "bakes": 2
+    },
+    {
+      "cfg": "whole-board 28x31 @1.01",
+      "W": 28,
+      "H": 31,
+      "z": 1.01,
+      "tileCSS": 14.164669026548673,
+      "tileDev": 37.18230088495575,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 58,
+      "figureCSS": 22.095238095238095,
+      "snap": {
+        "request": 61.473644326598645,
+        "n": 3,
+        "engaged": true,
+        "cellDerived": 72,
+        "cellMeasured": 72,
+        "agree": true,
+        "cellCSS": 27.428571428571427,
+        "atlasX": 3
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7092907092907093,
+          "symPx": 873,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.652285075103867,
+          "symPx": 1088,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6132686084142395,
+          "symPx": 1434,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7398307398307399,
+          "symPx": 953,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5554741852801172,
+          "symPx": 1214,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5952380952380952,
+          "symPx": 1411,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6450354609929078,
+          "symPx": 1001,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.653766769865841,
+          "symPx": 1342,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.48444444444444446,
+          "symPx": 1624,
+          "featCSS": 7.619047619047619
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.508521165475536,
+          "symPx": 1788,
+          "featCSS": 9.142857142857142
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7092907092907093,
+        "featCSS": 3.8095238095238093
+      },
+      "valueSpread": {
+        "min": 81.68462429408683,
+        "max": 144.81722765273088
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 525,
+        "chaser": 731,
+        "ambusher": 725,
+        "flanker": 683,
+        "erratic": 719,
+        "stalker": 773
+      },
+      "maskPx": {
+        "player": 1686,
+        "chaser": 2371,
+        "ambusher": 2762,
+        "flanker": 2799,
+        "erratic": 1877,
+        "stalker": 3611
+      },
+      "pageErrors": [],
+      "bakes": 2
+    },
+    {
+      "cfg": "snap 28x31 @1.05",
+      "W": 28,
+      "H": 31,
+      "z": 1.05,
+      "tileCSS": 14.725646017699116,
+      "tileDev": 38.65486725663717,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 56,
+      "figureCSS": 21.333333333333332,
+      "snap": {
+        "request": 63.9082441019095,
+        "n": 3,
+        "engaged": true,
+        "cellDerived": 72,
+        "cellMeasured": 72,
+        "agree": true,
+        "cellCSS": 27.428571428571427,
+        "atlasX": 3
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7013434378229418,
+          "symPx": 867,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.6554455445544555,
+          "symPx": 1044,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5436598329536826,
+          "symPx": 1202,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6072829131652661,
+          "symPx": 1402,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5949852507374631,
+          "symPx": 1373,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6361967694566814,
+          "symPx": 991,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7387234042553191,
+          "symPx": 921,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4802481227554685,
+          "symPx": 1592,
+          "featCSS": 7.619047619047619
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6580283195297889,
+          "symPx": 1280,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5064488392089423,
+          "symPx": 1722,
+          "featCSS": 9.142857142857142
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7013434378229418,
+        "featCSS": 3.8095238095238093
+      },
+      "valueSpread": {
+        "min": 82.44814017857198,
+        "max": 145.47749846826915
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 641,
+        "chaser": 880,
+        "ambusher": 871,
+        "flanker": 790,
+        "erratic": 856,
+        "stalker": 961
+      },
+      "maskPx": {
+        "player": 1604,
+        "chaser": 2274,
+        "ambusher": 2665,
+        "flanker": 2742,
+        "erratic": 1792,
+        "stalker": 3464
+      },
+      "pageErrors": [],
+      "bakes": 2
+    },
+    {
+      "cfg": "ladder 28x31 @0.40",
+      "W": 28,
+      "H": 31,
+      "z": 0.4,
+      "tileCSS": 5.609769911504426,
+      "tileDev": 14.72566371681416,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 19,
+      "figureCSS": 7.238095238095237,
+      "snap": {
+        "request": 24.345997753108378,
+        "n": 1,
+        "engaged": false,
+        "cellDerived": 24.345997753108378,
+        "cellMeasured": 19,
+        "agree": false,
+        "cellCSS": 9.274665810707953,
+        "atlasX": 1.0144165730461825
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7073170731707317,
+          "symPx": 96,
+          "featCSS": 1.5238095238095237
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.6549707602339181,
+          "symPx": 118,
+          "featCSS": 1.5238095238095237
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5469798657718121,
+          "symPx": 135,
+          "featCSS": 2.0317460317460316
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6188118811881188,
+          "symPx": 154,
+          "featCSS": 1.777777777777778
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5968586387434555,
+          "symPx": 154,
+          "featCSS": 2.0317460317460316
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6396103896103896,
+          "symPx": 111,
+          "featCSS": 2.0317460317460316
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7493734335839599,
+          "symPx": 100,
+          "featCSS": 1.777777777777778
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4811594202898551,
+          "symPx": 179,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.660377358490566,
+          "symPx": 144,
+          "featCSS": 1.777777777777778
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5088161209068011,
+          "symPx": 195,
+          "featCSS": 3.0476190476190474
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7073170731707317,
+        "featCSS": 1.5238095238095237
+      },
+      "valueSpread": {
+        "min": 81.63799802955656,
+        "max": 145.09462207792245
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 128,
+        "chaser": 174,
+        "ambusher": 173,
+        "flanker": 166,
+        "erratic": 172,
+        "stalker": 181
+      },
+      "maskPx": {
+        "player": 183,
+        "chaser": 258,
+        "ambusher": 302,
+        "flanker": 308,
+        "erratic": 203,
+        "stalker": 396
+      },
+      "pageErrors": [],
+      "bakes": 1
+    },
+    {
+      "cfg": "ladder 28x31 @0.55",
+      "W": 28,
+      "H": 31,
+      "z": 0.55,
+      "tileCSS": 7.713433628318585,
+      "tileDev": 20.247787610619472,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 28,
+      "figureCSS": 10.666666666666666,
+      "snap": {
+        "request": 33.475746910524016,
+        "n": 1,
+        "engaged": false,
+        "cellDerived": 33.475746910524016,
+        "cellMeasured": 28,
+        "agree": false,
+        "cellCSS": 12.752665489723434,
+        "atlasX": 1.3948227879385007
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7233082706766917,
+          "symPx": 184,
+          "featCSS": 1.777777777777778
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.6386913229018493,
+          "symPx": 254,
+          "featCSS": 2.2857142857142856
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5749588138385503,
+          "symPx": 258,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6243961352657005,
+          "symPx": 311,
+          "featCSS": 2.5396825396825395
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5933075933075933,
+          "symPx": 316,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6592356687898089,
+          "symPx": 214,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7408759124087592,
+          "symPx": 213,
+          "featCSS": 2.2857142857142856
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.48863636363636365,
+          "symPx": 360,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6460481099656358,
+          "symPx": 309,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5208333333333334,
+          "symPx": 391,
+          "featCSS": 3.8095238095238093
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7233082706766917,
+        "featCSS": 1.777777777777778
+      },
+      "valueSpread": {
+        "min": 81.53441924882596,
+        "max": 144.66349163987212
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 210,
+        "chaser": 282,
+        "ambusher": 282,
+        "flanker": 282,
+        "erratic": 282,
+        "stalker": 282
+      },
+      "maskPx": {
+        "player": 386,
+        "chaser": 530,
+        "ambusher": 616,
+        "flanker": 622,
+        "erratic": 426,
+        "stalker": 815
+      },
+      "pageErrors": [],
+      "bakes": 1
+    },
+    {
+      "cfg": "ladder 28x31 @0.58",
+      "W": 28,
+      "H": 31,
+      "z": 0.58,
+      "tileCSS": 8.134166371681415,
+      "tileDev": 21.35221238938053,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 27,
+      "figureCSS": 10.285714285714285,
+      "snap": {
+        "request": 35.301696742007145,
+        "n": 1,
+        "engaged": false,
+        "cellDerived": 35.301696742007145,
+        "cellMeasured": 27,
+        "agree": false,
+        "cellCSS": 13.44826542552653,
+        "atlasX": 1.4709040309169643
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7248908296943232,
+          "symPx": 189,
+          "featCSS": 1.777777777777778
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.6606896551724138,
+          "symPx": 246,
+          "featCSS": 2.0317460317460316
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5580286168521462,
+          "symPx": 278,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.639618138424821,
+          "symPx": 302,
+          "featCSS": 2.5396825396825395
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.6067415730337079,
+          "symPx": 315,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.637904468412943,
+          "symPx": 235,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.753309265944645,
+          "symPx": 205,
+          "featCSS": 2.2857142857142856
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4781420765027322,
+          "symPx": 382,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6791808873720137,
+          "symPx": 282,
+          "featCSS": 2.2857142857142856
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5139056831922612,
+          "symPx": 402,
+          "featCSS": 4.571428571428571
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7248908296943232,
+        "featCSS": 1.777777777777778
+      },
+      "valueSpread": {
+        "min": 86.08154125874104,
+        "max": 145.7527313935689
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 277,
+        "chaser": 372,
+        "ambusher": 371,
+        "flanker": 352,
+        "erratic": 365,
+        "stalker": 390
+      },
+      "maskPx": {
+        "player": 376,
+        "chaser": 551,
+        "ambusher": 634,
+        "flanker": 653,
+        "erratic": 429,
+        "stalker": 823
+      },
+      "pageErrors": [],
+      "bakes": 1
+    },
+    {
+      "cfg": "ladder 28x31 @0.61",
+      "W": 28,
+      "H": 31,
+      "z": 0.61,
+      "tileCSS": 8.554899115044249,
+      "tileDev": 22.456637168141594,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 39,
+      "figureCSS": 14.857142857142856,
+      "snap": {
+        "request": 37.12764657349028,
+        "n": 2,
+        "engaged": true,
+        "cellDerived": 48,
+        "cellMeasured": 48,
+        "agree": true,
+        "cellCSS": 18.285714285714285,
+        "atlasX": 2
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7224,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7132243684992571,
+          "symPx": 386,
+          "featCSS": 2.5396825396825395
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.651925820256776,
+          "symPx": 488,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5595432300163132,
+          "symPx": 540,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6213942307692307,
+          "symPx": 630,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5961538461538461,
+          "symPx": 630,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6503164556962026,
+          "symPx": 442,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7469586374695864,
+          "symPx": 416,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.48652482269503544,
+          "symPx": 724,
+          "featCSS": 4.825396825396825
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6525229357798165,
+          "symPx": 606,
+          "featCSS": 3.555555555555556
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5146699266503667,
+          "symPx": 794,
+          "featCSS": 6.095238095238095
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7132243684992571,
+        "featCSS": 2.5396825396825395
+      },
+      "valueSpread": {
+        "min": 81.59917446808554,
+        "max": 144.68052767999941
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 281,
+        "chaser": 382,
+        "ambusher": 380,
+        "flanker": 366,
+        "erratic": 378,
+        "stalker": 396
+      },
+      "maskPx": {
+        "player": 758,
+        "chaser": 1066,
+        "ambusher": 1240,
+        "flanker": 1250,
+        "erratic": 846,
+        "stalker": 1632
+      },
+      "pageErrors": [],
+      "bakes": 1
+    },
+    {
+      "cfg": "ladder 28x31 @0.64",
+      "W": 28,
+      "H": 31,
+      "z": 0.64,
+      "tileCSS": 8.97563185840708,
+      "tileDev": 23.561061946902655,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 36,
+      "figureCSS": 13.714285714285714,
+      "snap": {
+        "request": 38.95359640497341,
+        "n": 2,
+        "engaged": true,
+        "cellDerived": 48,
+        "cellMeasured": 48,
+        "agree": true,
+        "cellCSS": 18.285714285714285,
+        "atlasX": 2
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.6923076923076923,
+          "symPx": 384,
+          "featCSS": 2.5396825396825395
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.656441717791411,
+          "symPx": 448,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5319148936170213,
+          "symPx": 528,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.612565445026178,
+          "symPx": 592,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5956284153005464,
+          "symPx": 592,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6301369863013698,
+          "symPx": 432,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7506631299734748,
+          "symPx": 376,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4743202416918429,
+          "symPx": 696,
+          "featCSS": 4.825396825396825
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6716417910447762,
+          "symPx": 528,
+          "featCSS": 3.555555555555556
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.504,
+          "symPx": 744,
+          "featCSS": 6.095238095238095
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.6923076923076923,
+        "featCSS": 2.5396825396825395
+      },
+      "valueSpread": {
+        "min": 84.36065684210566,
+        "max": 146.26894765100621
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 388,
+        "chaser": 513,
+        "ambusher": 509,
+        "flanker": 457,
+        "erratic": 496,
+        "stalker": 565
+      },
+      "maskPx": {
+        "player": 675,
+        "chaser": 968,
+        "ambusher": 1144,
+        "flanker": 1192,
+        "erratic": 760,
+        "stalker": 1496
+      },
+      "pageErrors": [],
+      "bakes": 1
+    },
+    {
+      "cfg": "ladder 28x31 @0.67",
+      "W": 28,
+      "H": 31,
+      "z": 0.67,
+      "tileCSS": 9.396364601769912,
+      "tileDev": 24.66548672566372,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 39,
+      "figureCSS": 14.857142857142856,
+      "snap": {
+        "request": 40.77954623645654,
+        "n": 2,
+        "engaged": true,
+        "cellDerived": 48,
+        "cellMeasured": 48,
+        "agree": true,
+        "cellCSS": 18.285714285714285,
+        "atlasX": 2
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7224,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7132243684992571,
+          "symPx": 386,
+          "featCSS": 2.5396825396825395
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.6512125534950072,
+          "symPx": 489,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5595432300163132,
+          "symPx": 540,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6213942307692307,
+          "symPx": 630,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5955128205128205,
+          "symPx": 631,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6503164556962026,
+          "symPx": 442,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7469586374695864,
+          "symPx": 416,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4858156028368794,
+          "symPx": 725,
+          "featCSS": 4.825396825396825
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6519495412844036,
+          "symPx": 607,
+          "featCSS": 3.555555555555556
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5146699266503667,
+          "symPx": 794,
+          "featCSS": 6.095238095238095
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7132243684992571,
+        "featCSS": 2.5396825396825395
+      },
+      "valueSpread": {
+        "min": 81.59917446808554,
+        "max": 144.72332618094418
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 329,
+        "chaser": 452,
+        "ambusher": 450,
+        "flanker": 436,
+        "erratic": 448,
+        "stalker": 466
+      },
+      "maskPx": {
+        "player": 758,
+        "chaser": 1066,
+        "ambusher": 1240,
+        "flanker": 1249,
+        "erratic": 846,
+        "stalker": 1632
+      },
+      "pageErrors": [],
+      "bakes": 1
+    },
+    {
+      "cfg": "ladder 28x31 @0.70",
+      "W": 28,
+      "H": 31,
+      "z": 0.7,
+      "tileCSS": 9.817097345132742,
+      "tileDev": 25.769911504424776,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 36,
+      "figureCSS": 13.714285714285714,
+      "snap": {
+        "request": 42.60549606793967,
+        "n": 2,
+        "engaged": true,
+        "cellDerived": 48,
+        "cellMeasured": 48,
+        "agree": true,
+        "cellCSS": 18.285714285714285,
+        "atlasX": 2
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7224,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.6923076923076923,
+          "symPx": 384,
+          "featCSS": 2.5396825396825395
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.656441717791411,
+          "symPx": 448,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5310283687943262,
+          "symPx": 529,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.612565445026178,
+          "symPx": 592,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5956284153005464,
+          "symPx": 592,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6292808219178082,
+          "symPx": 433,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7506631299734748,
+          "symPx": 376,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4735649546827795,
+          "symPx": 697,
+          "featCSS": 4.825396825396825
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6716417910447762,
+          "symPx": 528,
+          "featCSS": 3.555555555555556
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5033333333333333,
+          "symPx": 745,
+          "featCSS": 6.095238095238095
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.6923076923076923,
+        "featCSS": 2.5396825396825395
+      },
+      "valueSpread": {
+        "min": 84.41358761528367,
+        "max": 146.26894765100621
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 440,
+        "chaser": 587,
+        "ambusher": 583,
+        "flanker": 531,
+        "erratic": 571,
+        "stalker": 639
+      },
+      "maskPx": {
+        "player": 676,
+        "chaser": 968,
+        "ambusher": 1144,
+        "flanker": 1192,
+        "erratic": 759,
+        "stalker": 1496
+      },
+      "pageErrors": [],
+      "bakes": 1
+    },
+    {
+      "cfg": "ladder 28x31 @0.85",
+      "W": 28,
+      "H": 31,
+      "z": 0.85,
+      "tileCSS": 11.920761061946903,
+      "tileDev": 31.292035398230087,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 37,
+      "figureCSS": 14.095238095238095,
+      "snap": {
+        "request": 51.735245225355314,
+        "n": 2,
+        "engaged": true,
+        "cellDerived": 48,
+        "cellMeasured": 48,
+        "agree": true,
+        "cellCSS": 18.285714285714285,
+        "atlasX": 2
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7224,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7,
+          "symPx": 384,
+          "featCSS": 2.5396825396825395
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.655688622754491,
+          "symPx": 460,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5413793103448276,
+          "symPx": 532,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6157760814249363,
+          "symPx": 604,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5962566844919787,
+          "symPx": 604,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6366666666666667,
+          "symPx": 436,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.75,
+          "symPx": 388,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.47928994082840237,
+          "symPx": 704,
+          "featCSS": 4.825396825396825
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6658595641646489,
+          "symPx": 552,
+          "featCSS": 3.555555555555556
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5077720207253886,
+          "symPx": 760,
+          "featCSS": 6.095238095238095
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7,
+        "featCSS": 2.5396825396825395
+      },
+      "valueSpread": {
+        "min": 82.85590000000043,
+        "max": 145.67209570957039
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 573,
+        "chaser": 763,
+        "ambusher": 759,
+        "flanker": 719,
+        "erratic": 751,
+        "stalker": 803
+      },
+      "maskPx": {
+        "player": 704,
+        "chaser": 1000,
+        "ambusher": 1176,
+        "flanker": 1212,
+        "erratic": 788,
+        "stalker": 1540
+      },
+      "pageErrors": [],
+      "bakes": 1
+    },
+    {
+      "cfg": "ladder 28x31 @1.30",
+      "W": 28,
+      "H": 31,
+      "z": 1.3,
+      "tileCSS": 18.23175221238938,
+      "tileDev": 47.85840707964602,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 56,
+      "figureCSS": 21.333333333333332,
+      "snap": {
+        "request": 79.12449269760222,
+        "n": 3,
+        "engaged": true,
+        "cellDerived": 72,
+        "cellMeasured": 72,
+        "agree": true,
+        "cellCSS": 27.428571428571427,
+        "atlasX": 3
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.699724517906336,
+          "symPx": 872,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.6534653465346535,
+          "symPx": 1050,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5404481579946828,
+          "symPx": 1210,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6001688238604389,
+          "symPx": 1421,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5958702064896755,
+          "symPx": 1370,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6358296622613803,
+          "symPx": 992,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7268085106382979,
+          "symPx": 963,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4789422135161606,
+          "symPx": 1596,
+          "featCSS": 7.619047619047619
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6548482406661295,
+          "symPx": 1285,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.49669445242885885,
+          "symPx": 1751,
+          "featCSS": 9.142857142857142
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.699724517906336,
+        "featCSS": 3.8095238095238093
+      },
+      "valueSpread": {
+        "min": 82.58929261745021,
+        "max": 145.47749846826915
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 883,
+        "chaser": 1249,
+        "ambusher": 1240,
+        "flanker": 1159,
+        "erratic": 1225,
+        "stalker": 1330
+      },
+      "maskPx": {
+        "player": 1605,
+        "chaser": 2268,
+        "ambusher": 2668,
+        "flanker": 2742,
+        "erratic": 1788,
+        "stalker": 3419
+      },
+      "pageErrors": [],
+      "bakes": 2
+    },
+    {
+      "cfg": "ladder 28x31 @1.62",
+      "W": 28,
+      "H": 31,
+      "z": 1.62,
+      "tileCSS": 22.719568141592923,
+      "tileDev": 59.63893805309735,
+      "dscale": 4.601769911504425,
+      "dpr": 2.625,
+      "figureDev": 71,
+      "figureCSS": 27.047619047619047,
+      "snap": {
+        "request": 98.60129090008893,
+        "n": 4,
+        "engaged": true,
+        "cellDerived": 96,
+        "cellMeasured": 72,
+        "agree": false,
+        "cellCSS": 36.57142857142857,
+        "atlasX": 4
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.6879058441558441,
+          "symPx": 1538,
+          "featCSS": 5.079365079365079
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.654189294026377,
+          "symPx": 1783,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5240341419586703,
+          "symPx": 2119,
+          "featCSS": 7.111111111111112
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.5902973915932879,
+          "symPx": 2466,
+          "featCSS": 6.095238095238095
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5934046961325967,
+          "symPx": 2355,
+          "featCSS": 7.111111111111112
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6243489583333334,
+          "symPx": 1731,
+          "featCSS": 6.857142857142857
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7258064516129032,
+          "symPx": 1632,
+          "featCSS": 6.095238095238095
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4698242933537051,
+          "symPx": 2776,
+          "featCSS": 9.65079365079365
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6579155464178397,
+          "symPx": 2163,
+          "featCSS": 5.841269841269841
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.4877425944841675,
+          "symPx": 3009,
+          "featCSS": 11.936507936507935
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.6879058441558441,
+        "featCSS": 5.079365079365079
+      },
+      "valueSpread": {
+        "min": 85.5917811827946,
+        "max": 146.20483423728066
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 38514,
+        "chaser": 2049,
+        "ambusher": 2037,
+        "flanker": 1813,
+        "erratic": 1981,
+        "stalker": 2277
+      },
+      "maskPx": {
+        "player": 17618,
+        "chaser": 3809,
+        "ambusher": 4509,
+        "flanker": 4720,
+        "erratic": 2976,
+        "stalker": 5763
+      },
+      "pageErrors": [],
+      "bakes": 2
+    },
+    {
+      "cfg": "whole-board 29x31 @1.01",
+      "W": 29,
+      "H": 31,
+      "z": 1.01,
+      "tileCSS": 13.680406837606839,
+      "tileDev": 35.91111111111111,
+      "dscale": 4.444444444444445,
+      "dpr": 2.625,
+      "figureDev": 38,
+      "figureCSS": 14.476190476190474,
+      "snap": {
+        "request": 59.371981272697845,
+        "n": 2,
+        "engaged": true,
+        "cellDerived": 48,
+        "cellMeasured": 48,
+        "agree": true,
+        "cellCSS": 18.285714285714285,
+        "atlasX": 2
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7068702290076336,
+          "symPx": 384,
+          "featCSS": 2.5396825396825395
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.6549707602339181,
+          "symPx": 472,
+          "featCSS": 2.7936507936507935
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5503355704697986,
+          "symPx": 536,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.614480198019802,
+          "symPx": 623,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5942408376963351,
+          "symPx": 620,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6396103896103896,
+          "symPx": 444,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7424812030075187,
+          "symPx": 411,
+          "featCSS": 3.0476190476190474
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.48405797101449277,
+          "symPx": 712,
+          "featCSS": 4.825396825396825
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.65625,
+          "symPx": 583,
+          "featCSS": 3.555555555555556
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5116866708780796,
+          "symPx": 773,
+          "featCSS": 6.095238095238095
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7068702290076336,
+        "featCSS": 2.5396825396825395
+      },
+      "valueSpread": {
+        "min": 81.4544107843142,
+        "max": 145.09462207792146
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 529,
+        "chaser": 731,
+        "ambusher": 727,
+        "flanker": 699,
+        "erratic": 723,
+        "stalker": 759
+      },
+      "maskPx": {
+        "player": 732,
+        "chaser": 1032,
+        "ambusher": 1204,
+        "flanker": 1232,
+        "erratic": 816,
+        "stalker": 1577
+      },
+      "pageErrors": [],
+      "bakes": 2
+    },
+    {
+      "cfg": "snap 29x31 @1.05",
+      "W": 29,
+      "H": 31,
+      "z": 1.05,
+      "tileCSS": 14.222205128205129,
+      "tileDev": 37.333333333333336,
+      "dscale": 4.444444444444445,
+      "dpr": 2.625,
+      "figureDev": 57,
+      "figureCSS": 21.71428571428571,
+      "snap": {
+        "request": 61.72334686765619,
+        "n": 3,
+        "engaged": true,
+        "cellDerived": 72,
+        "cellMeasured": 72,
+        "agree": true,
+        "cellCSS": 27.428571428571427,
+        "atlasX": 3
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.7059620596205962,
+          "symPx": 868,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.654320987654321,
+          "symPx": 1064,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5480984340044742,
+          "symPx": 1212,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6144114411441144,
+          "symPx": 1402,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5962769051774287,
+          "symPx": 1388,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6406926406926406,
+          "symPx": 996,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7449178501810081,
+          "symPx": 916,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.48276972624798714,
+          "symPx": 1606,
+          "featCSS": 7.619047619047619
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6567085953878407,
+          "symPx": 1310,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.507563025210084,
+          "symPx": 1758,
+          "featCSS": 9.142857142857142
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.7059620596205962,
+        "featCSS": 3.8095238095238093
+      },
+      "valueSpread": {
+        "min": 81.59000338428002,
+        "max": 145.09462207791984
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 633,
+        "chaser": 904,
+        "ambusher": 895,
+        "flanker": 832,
+        "erratic": 886,
+        "stalker": 967
+      },
+      "maskPx": {
+        "player": 1647,
+        "chaser": 2320,
+        "ambusher": 2716,
+        "flanker": 2772,
+        "erratic": 1832,
+        "stalker": 3550
+      },
+      "pageErrors": [],
+      "bakes": 2
+    },
+    {
+      "cfg": "snap 29x31 @1.10",
+      "W": 29,
+      "H": 31,
+      "z": 1.1,
+      "tileCSS": 14.899452991452993,
+      "tileDev": 39.111111111111114,
+      "dscale": 4.444444444444445,
+      "dpr": 2.625,
+      "figureDev": 55,
+      "figureCSS": 20.952380952380953,
+      "snap": {
+        "request": 64.66255386135408,
+        "n": 3,
+        "engaged": true,
+        "cellDerived": 72,
+        "cellMeasured": 72,
+        "agree": true,
+        "cellCSS": 27.428571428571427,
+        "atlasX": 3
+      },
+      "anchorRow": 16,
+      "POV_KX": 1.7223999999999997,
+      "pairs": [
+        {
+          "a": "chaser",
+          "b": "ambusher",
+          "iou": 0.6966725043782838,
+          "symPx": 866,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "flanker",
+          "iou": 0.6552649228705567,
+          "symPx": 1028,
+          "featCSS": 3.8095238095238093
+        },
+        {
+          "a": "chaser",
+          "b": "erratic",
+          "iou": 0.5334622823984526,
+          "symPx": 1206,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "chaser",
+          "b": "stalker",
+          "iou": 0.6113013698630136,
+          "symPx": 1362,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "ambusher",
+          "b": "flanker",
+          "iou": 0.5954518252543387,
+          "symPx": 1352,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "erratic",
+          "iou": 0.6292974588938715,
+          "symPx": 992,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "ambusher",
+          "b": "stalker",
+          "iou": 0.7467476149176062,
+          "symPx": 876,
+          "featCSS": 4.571428571428571
+        },
+        {
+          "a": "flanker",
+          "b": "erratic",
+          "iou": 0.4741721854304636,
+          "symPx": 1588,
+          "featCSS": 7.619047619047619
+        },
+        {
+          "a": "flanker",
+          "b": "stalker",
+          "iou": 0.6663950013583265,
+          "symPx": 1228,
+          "featCSS": 5.333333333333333
+        },
+        {
+          "a": "erratic",
+          "b": "stalker",
+          "iou": 0.5018911841722432,
+          "symPx": 1712,
+          "featCSS": 9.142857142857142
+        }
+      ],
+      "worst": {
+        "a": "chaser",
+        "b": "ambusher",
+        "iou": 0.6966725043782838,
+        "featCSS": 3.8095238095238093
+      },
+      "valueSpread": {
+        "min": 83.78678862069017,
+        "max": 145.86884557521913
+      },
+      "controls": {
+        "CSAME": {
+          "iou": 1,
+          "featCSS": 0,
+          "red": true
+        },
+        "CBLIND": {
+          "px": 0,
+          "red": true
+        }
+      },
+      "spill": {
+        "player": 765,
+        "chaser": 1065,
+        "ambusher": 1056,
+        "flanker": 957,
+        "erratic": 1033,
+        "stalker": 1164
+      },
+      "maskPx": {
+        "player": 1563,
+        "chaser": 2224,
+        "ambusher": 2620,
+        "flanker": 2712,
+        "erratic": 1740,
+        "stalker": 3422
+      },
+      "pageErrors": [],
+      "bakes": 2
+    }
+  ]
+}

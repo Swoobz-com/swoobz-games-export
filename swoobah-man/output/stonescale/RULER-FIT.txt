@@ -1,0 +1,42 @@
+REFERENCE — every horizontal dot run, its own pitch, and the board width it implies
+   run  n   y      pitch px    quadW px    N = quadW/pitch    N under PXT=50
+     1  36   106     19.792      787.3       39.78             15.75
+     2   6   177     20.861      823.9       39.50             16.48
+     3   6   177     20.765      824.0       39.68             16.48
+     4   9   177     21.107      824.1       39.04             16.48
+     5   8   243     21.922      858.2       39.15             17.16
+     6   6   506     26.751      993.9       37.15             19.88
+     7   6   506     27.071      993.9       36.71             19.88
+     8   7   617     28.015     1051.5       37.53             21.03
+     9   7   617     28.197     1051.5       37.29             21.03
+    10   8   618     28.415     1051.5       37.01             21.03
+    11   7   618     28.053     1051.6       37.49             21.03
+
+   MEASURED N (board width in cells)  median 37.53   p10..p90 37.01..39.68   over 11 runs
+   N under the CITED PXT = 50         15.75 .. 21.03  — it MUST be one number and it is not:
+                                      top-to-bottom drift 1.336x, which is the quad's own width ratio.
+   MEASURED ruler's drift over the same runs 1.083x
+
+   THE RULER, as a function of image y:   pxPerCell(y) = quadW(y) / N
+      y  120   quadW   794.5   pxPerCell  21.17   (CITED PXT would say 50.00, ratio 2.36x)
+      y  200   quadW   835.8   pxPerCell  22.27   (CITED PXT would say 50.00, ratio 2.25x)
+      y  300   quadW   887.5   pxPerCell  23.65   (CITED PXT would say 50.00, ratio 2.11x)
+      y  400   quadW   939.2   pxPerCell  25.02   (CITED PXT would say 50.00, ratio 2.00x)
+      y  500   quadW   990.8   pxPerCell  26.40   (CITED PXT would say 50.00, ratio 1.89x)
+      y  600   quadW  1042.5   pxPerCell  27.78   (CITED PXT would say 50.00, ratio 1.80x)
+      y  630   quadW  1058.0   pxPerCell  28.19   (CITED PXT would say 50.00, ratio 1.77x)
+
+OURS — the same fit, scored against the projection's own cellWDev (grab.mjs hands it back)
+   run  n   y      pitch px   TRUE cellW    err
+     1   6   103     43.799     43.782   +0.04%
+     2   5   175     89.050     44.559   +99.85%
+     3  13   251     45.354     45.364   -0.02%
+     4   6   467     47.517     47.509   +0.02%
+     5  16   717     49.812     49.868   -0.11%
+     6  10   884     51.459     51.399   +0.12%
+     7   6  1188     54.194     54.171   +0.04%
+     8   7  1189     54.167     54.171   -0.01%
+     9  10  1458     56.534     56.613   -0.14%
+    10  16  1674     58.619     58.595   +0.04%
+
+   RULER (a) SCORED ON A KNOWN SUBJECT: 10 runs, |err| median 0.04%, max 99.85%

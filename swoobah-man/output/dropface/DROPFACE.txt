@@ -650,3 +650,86 @@ WHAT THE MEASUREMENT ACTUALLY SAYS — read this before quoting any number
    height change, so they would need a second height field over the wall mass
    plus its own shading pass. Recommend NOT building them this round.
 
+
+
+################################################################################
+  REGISTER — MAP ROUND PHASE 1 (2026-08-21).  Artefacts in output/mapround/.
+  Two measurements: THE CAST FLOOR and THE WHOLE-BOARD CAMERA. No layout was
+  authored. Nothing under js/ was edited; js/round.js, js/math.js, js/tables.js
+  and js/entities.js are byte-identical to 0bad3d6 (git hash-object, verified in
+  this run: ef1de09a / fdf2366e / adf5f71c / 093c2fda).
+################################################################################
+
+  Every row is labelled MEASURED (read off a live page or a reference image in
+  this round) or CITED (quoted from a file, with its path). Units are stated per
+  row. Nothing here is derived from prose, including from the brief.
+
+  ── INSTRUMENTS (all re-runnable, all read-only on js/) ──────────────────────
+    output/mapround/board.mjs      makePac scaffold -> a substituted js/maze.js STRING
+    output/mapround/serve.mjs      serve-time substitution + assertTook() (both halves)
+    output/mapround/pose.mjs       one launch / one ready condition / one pose
+    output/mapround/geom.mjs       -> GEOM.txt   GEOM.json
+    output/mapround/castfloor.mjs  -> CASTFLOOR.txt CASTFLOOR.json
+    output/mapround/camera.mjs     -> CAMERA.txt CAMERA.json
+    output/mapround/fit31.mjs      -> FIT31.txt FIT31.json + frames/
+    output/mapround/castsheet.mjs  -> frames/CAST-AT-TRUE-SIZE.png
+  ports 5841-5844, each asserted free before binding, each closed in a finally.
+
+  ── 1. GEOMETRY, Pixel 7 412x915 DPR 2.625 ──────────────────────────────────
+  quantity                                     value        units   label
+  availW (stage clientWidth - computed pad)    396.00       CSS px  MEASURED  GEOM.txt
+  cssW (canvas), = round(396*2.625)/2.625      396.19       CSS px  MEASURED  GEOM.txt
+  STAGE_PAD (desktop fallback; phone rail 8)   16           CSS px  CITED  js/game.js:1570
+  PAD (slab margin)                            1            logical MEASURED via VIEW.PAD
+  tile, COLS 25 (shipped)                      15.691       CSS px  MEASURED
+  tile, COLS 27                                14.539       CSS px  MEASURED
+  tile, COLS 28                                14.024       CSS px  MEASURED
+  tile, COLS 29                                13.545       CSS px  MEASURED
+  HANDOFF:3316's "14.6px at 28 cols"           DOES NOT REPRODUCE   see GEOM.txt
+      the renderer computes TILE*cssW/(COLS*TILE+2*PAD), not availW/COLS.
+
+  ── 2. THE CAST FLOOR ───────────────────────────────────────────────────────
+  quantity                                     value        units   label
+  FLOOR 1 (atlas source pixels destroyed)      < 5.6        CSS/tile MEASURED (never binds)
+  FLOOR 2 bar (pre-registered before the run)  2.0          CSS px   CHOSEN, stated
+  FLOOR 2 bracket                              8.13 - 8.55  CSS/tile MEASURED  CASTFLOOR.txt
+  CAST FLOOR F                                 8.34         CSS/tile MEASURED
+  CSS reference pixel                          0.0213 deg   = 1.28 arcmin  CITED (W3C CSS)
+  constraint       COLS <= availW * CAM_Z / F - 2*PAD/TILE
+                   Pixel 7, Z 1.01  ->  COLS <= 47.7        MEASURED-derived
+  controls  C-SAME  RED on 15/15 rungs · C-BLIND  EMPTY on 15/15 rungs
+
+  ── 3. THE CAMERA, whole-board framing, ROWS 31 ─────────────────────────────
+  quantity                                     value        units   label
+  reference frame KX (map new.jpg)             1.4405       ratio   MEASURED here
+  reference frame KY (map new.jpg)             1.9727       ratio   MEASURED here
+  reference cell aspect far/mid/near     1.670/1.324/1.052  ratio   MEASURED here
+  POV_KX  (was 1.7224)                         1.4586       -       SOLVED from the above
+  POV_KY  (was 3.4584)                         2.6627       -       SOLVED
+  POV_SQUASH (was 0.86, NEVER A MEASUREMENT)   0.6142       -       SOLVED, mid aspect
+      cross-check, board depth / near cell     0.6426       -       MEASURED (agrees 4.6%)
+      spread, far end / near end          0.7360 / 0.6555   -       MEASURED, unresolved
+  CAM_Z                                        1.01         -       CHOSEN: drawBoardTex
+      needs CAM_ON && CAM_Z >= 1, and CAM_ON is false at exactly 1  CITED js/game.js:5332,886
+  controls  C1 SYNTH-FLAT must-fail  FAILED as required · C2 recovers 1.5189 of 1.5212
+
+  ── 4. THE 31-ROW FIT AT CAM_Z 1.01 (base screen px, TILE = 8) ──────────────
+  board / camera position          L      R      T      B     label
+  25x50 shipped   [centre]       0.00   0.00   0.00   2.54    MEASURED  (control: must not fit)
+  28x31 resolved  [centre]       1.25   0.00   0.00   0.62    MEASURED
+  28x31 resolved  [clamp max]    1.25   0.00   0.00   0.00    MEASURED
+  27x31 resolved  [centre]       0.08   0.08   0.00   0.62    MEASURED
+  29x31 resolved  [centre]       0.16   0.16   0.00   0.62    MEASURED
+  28x31 resolved  @CAM_Z 1.00    0.00   0.00   0.00   0.00    MEASURED — but bakes 1:
+      drawBoardTex DECLINES at exactly 1, so that row is the UNTEXTURED board.
+
+  ⚠ CAVEAT ON THE EDGE-INK TEST in FIT31.json: at CAM_Z > 1 the cave backdrop is
+    full-bleed, so 100% of every canvas edge is opaque and the alpha test carries
+    NO information about whether the BOARD fits. The verdict above is the corner
+    geometry read through V.povX / V.povY, which is exact. The edge counts are
+    left in the JSON as a diagnostic and are not a check.
+
+  ⚠ TWO ASSUMPTIONS CARRY THE WHOLE CAMERA SOLVE, both inherited from
+    output/pitch and NEITHER independently checked: (A1) the reference's board
+    cells are square in board space; (A2) the reference draws ONE bead per cell.
+    If A2 is wrong by a factor of 2, POV_SQUASH halves with it.

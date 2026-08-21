@@ -1,0 +1,145 @@
+
+================================================================================================
+  THE CAST FLOOR — MEASURED. Pixel 7, 412x915, DPR 2.625, real renderer, dots OFF.
+================================================================================================
+
+  CONTROLS FIRST — a run whose controls miss produces NO verdict.
+    C-SAME   the check applied to chaser-vs-chaser must report INDISTINGUISHABLE   RED on all 19 rungs  OK
+    C-BLIND  a frame with no character placed must extract an EMPTY mask        EMPTY on all 19 rungs  OK
+
+  FLOOR 1 — THE RENDER. The 24px atlas cell is blitted with smoothing OFF, so
+  source pixels are DESTROYED only below 24 device px of drawn height.
+
+  ⭐ AND THE DRAWN SIZE IS QUANTISED. castSnapH (js/game.js:2210-2224) rounds the
+  drawn height to a WHOLE MULTIPLE of the 24 px atlas cell, so cast size does not
+  vary continuously with the column count — it steps. `request` is what the
+  geometry asks for; `cell` is what is drawn.
+
+  configuration                          tile CSS  request  n  cell dev  cell CSS   ink px  sqrt(ink)/cell
+  ------------------------------------------------------------------------------------------------------------------
+  SHIPPED 25x50 @1.62 (ships today)         25.42    109.0  5     120.0     45.71     6286           0.661
+  SHIPPED 25x50 @1.00 (the OFF switch)      15.69     67.3  3      72.0     27.43     2373           0.677
+  whole-board 27x31 @1.01                   14.68     63.7  3      72.0     27.43     2418           0.683
+  snap 27x31 @1.05                          15.27     66.3  3      72.0     27.43     2384           0.678
+  whole-board 28x31 @1.01                   14.16     61.5  3      72.0     27.43     2371           0.676
+  snap 28x31 @1.05                          14.73     63.9  3      72.0     27.43     2274           0.662
+  ladder 28x31 @0.40                         5.61     24.3  1      24.3      9.27      258           0.660   [snap DECLINED, n < 2]
+  ladder 28x31 @0.55                         7.71     33.5  1      33.5     12.75      530           0.688   [snap DECLINED, n < 2]
+  ladder 28x31 @0.58                         8.13     35.3  1      35.3     13.45      551           0.665   [snap DECLINED, n < 2]
+  ladder 28x31 @0.61                         8.55     37.1  2      48.0     18.29     1066           0.680
+  ladder 28x31 @0.64                         8.98     39.0  2      48.0     18.29      968           0.648
+  ladder 28x31 @0.67                         9.40     40.8  2      48.0     18.29     1066           0.680
+  ladder 28x31 @0.70                         9.82     42.6  2      48.0     18.29      968           0.648
+  ladder 28x31 @0.85                        11.92     51.7  2      48.0     18.29     1000           0.659
+  ladder 28x31 @1.30                        18.23     79.1  3      72.0     27.43     2268           0.661
+  ladder 28x31 @1.62                        22.72     98.6  4      96.0     36.57     3809           0.643
+  whole-board 29x31 @1.01                   13.68     59.4  2      48.0     18.29     1032           0.669
+  snap 29x31 @1.05                          14.22     61.7  3      72.0     27.43     2320           0.669
+  snap 29x31 @1.10                          14.90     64.7  3      72.0     27.43     2224           0.655
+
+  THE DERIVED CELL IS CROSS-CHECKED BY AREA, NOT BY BBOX. sqrt(chaser's ink area)
+  over the derived cell is a scale-free constant if the derivation is right — it
+  reads 0.66-0.69 on every rung above, i.e. the cell derived from castSnapH and the
+  cell the renderer actually drew agree everywhere. (The trimmed BBOX is not used
+  for this: on the two 27-column rungs it comes back ~20% taller than the same
+  character at the same cell on every other rung while its AREA is within 2%, so a
+  thin sliver is stretching the extent. Unexplained, flagged, and not load-bearing.)
+
+  FLOOR 2 — THE EYE. Largest inscribed disc in the symmetric difference of each
+  crew pair's silhouette, in CSS px of DIAMETER. BAR = 2.0 CSS px (pre-registered).
+
+  configuration                          tile CSS  worst pair              IoU   feature CSS   vs BAR
+  --------------------------------------------------------------------------------------------------------
+  SHIPPED 25x50 @1.62 (ships today)         25.42  chaser/ambusher       0.701         6.10   OVER
+  SHIPPED 25x50 @1.00 (the OFF switch)      15.69  chaser/ambusher       0.711         3.81   OVER
+  whole-board 27x31 @1.01                   14.68  chaser/flanker        0.731         3.81   OVER
+  snap 27x31 @1.05                          15.27  chaser/flanker        0.729         3.81   OVER
+  whole-board 28x31 @1.01                   14.16  chaser/ambusher       0.709         3.81   OVER
+  snap 28x31 @1.05                          14.73  chaser/ambusher       0.701         3.81   OVER
+  ladder 28x31 @0.40                         5.61  chaser/ambusher       0.707         1.52   UNDER
+  ladder 28x31 @0.55                         7.71  chaser/ambusher       0.723         1.78   UNDER
+  ladder 28x31 @0.58                         8.13  chaser/ambusher       0.725         1.78   UNDER
+  ladder 28x31 @0.61                         8.55  chaser/ambusher       0.713         2.54   OVER
+  ladder 28x31 @0.64                         8.98  chaser/ambusher       0.692         2.54   OVER
+  ladder 28x31 @0.67                         9.40  chaser/ambusher       0.713         2.54   OVER
+  ladder 28x31 @0.70                         9.82  chaser/ambusher       0.692         2.54   OVER
+  ladder 28x31 @0.85                        11.92  chaser/ambusher       0.700         2.54   OVER
+  ladder 28x31 @1.30                        18.23  chaser/ambusher       0.700         3.81   OVER
+  ladder 28x31 @1.62                        22.72  chaser/ambusher       0.688         5.08   OVER
+  whole-board 29x31 @1.01                   13.68  chaser/ambusher       0.707         2.54   OVER
+  snap 29x31 @1.05                          14.22  chaser/ambusher       0.706         3.81   OVER
+  snap 29x31 @1.10                          14.90  chaser/ambusher       0.697         3.81   OVER
+
+  ALL TEN CREW PAIRS at the whole-board rung (28x31 @1.01):
+    chaser / ambusher        IoU 0.709   sym   873 dev px   feature 3.81 CSS px
+    chaser / flanker         IoU 0.652   sym  1088 dev px   feature 3.81 CSS px
+    chaser / stalker         IoU 0.613   sym  1434 dev px   feature 4.57 CSS px
+    ambusher / stalker       IoU 0.740   sym   953 dev px   feature 4.57 CSS px
+    chaser / erratic         IoU 0.555   sym  1214 dev px   feature 5.33 CSS px
+    ambusher / flanker       IoU 0.595   sym  1411 dev px   feature 5.33 CSS px
+    ambusher / erratic       IoU 0.645   sym  1001 dev px   feature 5.33 CSS px
+    flanker / stalker        IoU 0.654   sym  1342 dev px   feature 5.33 CSS px
+    flanker / erratic        IoU 0.484   sym  1624 dev px   feature 7.62 CSS px
+    erratic / stalker        IoU 0.509   sym  1788 dev px   feature 9.14 CSS px
+
+  ── THE FLOOR ─────────────────────────────────────────────────────────────────
+  FLOOR 2 is crossed between tile 8.13 CSS px (worst feature 1.78, UNDER) and tile 8.55 CSS px (2.54, OVER).
+  CAST FLOOR  F = 8.34 CSS px per tile   (bracket 8.13 - 8.55)
+  FLOOR 1 (source pixels start being destroyed, request < 24 device px) is reached at tile ~<5.6 CSS px — far below floor 2, so it never binds.
+
+  ── THE CONSTRAINT, AS AN INEQUALITY, NEVER AS A COLUMN COUNT ─────────────────
+    on-screen tile (CSS px)  =  TILE * cssW * CAM_Z / VIEW_W ,   VIEW_W = COLS*TILE + 2*PAD
+    cssW                     =  min( availW , availH * VIEW_W / VIEW_H )   [js/game.js:5448-5450]
+    so, while WIDTH binds (cssW = availW) and with TILE = 8, PAD = 1:
+
+        COLS  <=  availW * CAM_Z / F  -  2*PAD/TILE      i.e.   COLS <= availW*Z/F - 0.25
+
+    Pixel 7 412x915          availW 396  CAM_Z 1.01  ->  COLS <= 47.7
+    Pixel 7 412x915          availW 396  CAM_Z 1.62  ->  COLS <= 76.6
+    iPhone 14 Pro 393x852    availW 377  CAM_Z 1.01  ->  COLS <= 45.4
+    iPhone 14 Pro 393x852    availW 377  CAM_Z 1.62  ->  COLS <= 72.9
+
+    ⚠ AT THE MEASURED FLOOR THIS CONSTRAINT DOES NOT BIND ANY CANDIDATE WIDTH.
+      27, 28 and 29 are all far inside it. The cast-floor constraint, derived
+      rather than assumed, DOES NOT SETTLE THE WIDTH FORK.
+
+  ── WHAT DOES MOVE WITH THE WIDTH: THE SNAP RUNG ──────────────────────────────
+  cast size is quantised to whole multiples of the 24 px atlas cell, so the three
+  candidate widths do not sit on a gradient — they sit on steps.
+
+  width  CAM_Z   tile CSS   request dev   n   drawn cell dev   drawn cell CSS
+  --------------------------------------------------------------------------------
+     27  1.01      14.68          63.7   3             72.0            27.43
+     28  1.01      14.16          61.5   3             72.0            27.43
+     29  1.01      13.68          59.4   2             48.0            18.29
+     27  1.05      15.27          66.3   3             72.0            27.43
+     28  1.05      14.73          63.9   3             72.0            27.43
+     29  1.05      14.22          61.7   3             72.0            27.43
+     29  1.10      14.90          64.7   3             72.0            27.43
+
+================================================================================================
+  ADDED AFTER THE RUN — three caveats that belong with the numbers above
+================================================================================================
+
+  1. THE SNAP RUNG IS A KNIFE EDGE, NOT A LAW. At CAM_Z 1.01 on a mid row the
+     request/24 ratio is 2.655 at 27 columns, 2.562 at 28 and 2.474 at 29 — so
+     round() puts 27 and 28 on n=3 and 29 on n=2, and the boundary (2.5) falls
+     BETWEEN 28 and 29 by 0.026. Move CAM_Z from 1.01 to 1.05 and 29 joins them
+     on n=3 (measured, in the table above). The rung is therefore a property of
+     (COLS, CAM_Z, the row, POV_KX) jointly, and POV_KX is a constant THIS ROUND
+     IS RE-SOLVING. Do not carry "29 is a rung lower" forward as a fact about 29.
+
+  2. IT IS ALSO A PROPERTY OF THE ROW. povSCast is ~1/POV_KX at the far edge and
+     1.0 at the mid row, so the same board draws its cast on different rungs at
+     different depths. Every number in this file is taken at the mid row. The
+     contact sheet frames/CAST-AT-TRUE-SIZE.png is taken at the mid row for the
+     same reason, and its first two versions were NOT — which made 27 and 28 look
+     like different sizes when they are measured on the same rung.
+
+  3. THE PLAYER IS EXCLUDED FROM THE PAIR STATISTICS, DELIBERATELY. `drawGateGlow`
+     and `gateBeacon` are functions of the PLAYER's position, so the frame with
+     the player on the board differs from the empty frame in places that are not
+     the player — 57,290 px outside the sprite box at CAM_Z 1.62. The crew (whose
+     identity is the actual question, since they share one uniform) is unaffected:
+     the player is parked in every hunter frame AND in the empty frame, so that
+     term cancels. The player's own mask is reported but never used in a verdict.
