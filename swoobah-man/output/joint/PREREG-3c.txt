@@ -125,3 +125,35 @@ If the far-trough change turns out to need more than a sign — if bringing the 
 down breaks the pool read on far edges — STOP AT S1, ship the face alone, and report S2 as
 attempted-and-reverted with the measurement that stopped it. A half-fix that is KNOWN to
 be a half-fix is worth more than a whole one nobody measured.
+
+================================================================================
+AMENDMENT 1 — 2026-08-21, written by the orchestrator AFTER step 3b returned and
+BEFORE 3c was dispatched. Recorded rather than reinterpreted silently.
+================================================================================
+WHY: step 3b solved m* = 0.396 (routes agreeing to 0.0035) and then found that the
+target it was solved against, the reference's "22.0% lava", is a WARM-PIXEL fraction
+that counts the reference's ember dots as lava — refprofile.mjs:96 says so in its own
+comment. Dots-out gives m* ~ 0.43. The difference is a visibly different board and it
+is TIM'S CALL, settled by eye from an m-ladder, not by more arithmetic.
+See output/joint/VERDICT.txt.
+
+CONSEQUENCE: **RECESS_M STAYS AT 0.469 THROUGH STEP 3c.** No contested constant enters
+the build before Tim's eye has seen it.
+
+B1 IS AMENDED. As written it says "V(m*) measured on the REAL rendered board must land
+within 0.01 of 0.220", which assumed m* had landed. It has not, so as written B1 is
+unsatisfiable — and an unsatisfiable bar is the defect session 14 learning (3) names.
+
+B1 AS IT NOW STANDS: V is measured on the real render by PROBING m through the
+`VIEW.RECESS` seam (the same seam step 3b's route B used), at m = 0.396, 0.43 and 0.469,
+with the face ON. The claim under test is unchanged and is still the one that matters:
+**does the MOCK's face footprint predict the RENDERER's?** Report V at all three m, and
+report |F_rendered| against the mock's |F| = 160,860 px at m = 0.469.
+PASS = the rendered face's footprint is within 5% of the mock's at the same m, and
+V(0.396) lands within 0.01 of 0.220.
+FAIL = either misses, and a FAIL here is the finding B5 was written to catch: it means
+the mock's geometry is not the renderer's and step 3b's solve must be re-run against the
+real footprint. **DO NOT RETUNE ANYTHING TO HIDE IT.**
+
+NOTHING ELSE IN THIS PREREG CHANGES. B0 and B2-B5 stand as written; P1 and P2 stand
+with their numbers; the forbidden list stands; the outcome rule stands.
