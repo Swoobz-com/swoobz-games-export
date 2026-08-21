@@ -595,16 +595,60 @@ if (lerrs.length) console.log('  PAGE ERRORS (lipctl): ' + lerrs.join(' | '));
 if (kerrs.length) console.log('  PAGE ERRORS (kyctl): ' + kerrs.join(' | '));
 if (berrs.length) console.log('  PAGE ERRORS (before): ' + berrs.join(' | '));
 
-chk(Math.abs(R.area.ship - REF.area) <= 0.03,
-  'THE LAVA AREA is the reference\'s, at the SHIPPED sub-cell inset',
-  `${pc(R.area.ship)} of the board at m = ${R.area.M}, against the reference's ${pc(REF.area)} inside its own ROI ` +
-  `(tolerance 3 points) · measured through the renderer's OWN warped true-EDT field, not a second implementation`);
-
-ctl(R.area.whole < 0.10 && R.area.boxsdf < 0.02,
-  'the SAME field at a WHOLE-CELL inset, and the SAME inset through a min-of-box-SDF — the two ways to get this wrong',
-  `whole-cell (m = 1.0): ${pc(R.area.whole)} — the 5.1% the brief names · ` +
-  `min-of-box-SDF at m = ${R.area.M}: ${pc(R.area.boxsdf)} — a box SDF saturates at half a cell, so the pool is DELETED · ` +
+/* ══════════════════════════════════════════════════════════════════════════════
+ * THE LAVA AREA NO LONGER VOTES. RETIRED 2026-08-21 BY TIM'S DECISION, NOT BY A
+ * FAILING BOARD — AND THE BOARD IS NOW UNGATED ON THIS AXIS. READ THIS BEFORE
+ * ASSUMING THE LAVA AREA IS STILL CHECKED BY ANYTHING. IT IS NOT.
+ *
+ * WHAT WAS HERE: chk(|area - REF.area| <= 0.03) against REF.area = 0.220, plus a
+ * must-fail control asserting the two wrong methods give tiny areas.
+ *
+ * WHY THE CHECK IS RETIRED. Tim, 2026-08-21, landing RECESS_M 0.420: "both
+ * lava-fraction targets are recorded as unreachable-by-construction (the
+ * reference's fraction counts its own coins) — the board being more molten than
+ * that number is accepted as the outcome, not chased." The 0.220 target is a
+ * side-line print from output/tilemock/refprofile.mjs, whose OWN source says 40
+ * lines above it that the reference's dots classify as lava. It became a target
+ * by repetition. A check whose hypothesis has been WITHDRAWN is not a check.
+ *
+ * ⚠ THE TOLERANCE WAS NOT WIDENED AND NO NUMBER HERE WAS RE-PINNED. Fitting a
+ * bar to a result is the one move this project's method forbids outright. The
+ * assertion is REMOVED, not relaxed. There is a real difference and it is the
+ * whole point: a relaxed bar still claims to certify something.
+ *
+ * WHY THE CONTROL GOES WITH IT, rather than being repaired. Its literal
+ * `boxsdf < 0.02` is an ABSOLUTE, and absolutes on this quantity are a function
+ * of the inset: at m 0.469 the min-of-box-SDF pole read 0.00% and at m 0.420 it
+ * reads 3.62%, so the control went BLIND the moment RECESS_M moved — through no
+ * fault of its idea, which is still perfectly sound (3.62% against a true-EDT
+ * 28.01% is an 87% deletion of the pool; the trap it names is as real as ever).
+ * REPAIRING THAT THRESHOLD WOULD BE RE-PINNING A GATE, which HANDOFF 4.0c
+ * forbids before the map round — and a control whose only job was to certify a
+ * check that no longer exists is not a signal either way. Per session 13's
+ * learning 3, a permanently-red check is worse than a deleted one: it teaches
+ * the reader to skim past red, which is how four green-but-blind checks survived
+ * in this repo.
+ *
+ * BOTH ARE DEMOTED TO REPORTED DIAGNOSTICS. Every number still prints. Nothing
+ * is hidden; what is removed is the VOTE, and the removal is loud.
+ *
+ * ⚠⚠ WHAT THE MAP ROUND OWES THIS SITE. HANDOFF 4.0c re-derives every
+ * board-level statistic ONCE, on the new compact board. THE LAVA AREA IS NOW ON
+ * THAT LIST and must not be forgotten, because between now and then the board
+ * has no lava-area gate at all. If a bound is written there, write it in
+ * EXPRESSION form — the durable claim is RELATIVE ("the wrong method deletes
+ * most of the pool", i.e. boxsdf as a fraction of the true EDT at the SAME m),
+ * never an absolute percentage, which is what went stale here in one commit.
+ * ══════════════════════════════════════════════════════════════════════════════ */
+console.log('  ----   [retired, does not vote] THE LAVA AREA — target withdrawn by Tim 2026-08-21');
+console.log(`           ${pc(R.area.ship)} of the board at m = ${R.area.M} · the retired target was ` +
+  `${pc(REF.area)}, which counts the reference's own coins as lava (refprofile.mjs:96)`);
+console.log('  ----   [retired, does not vote] its must-fail control — an absolute threshold on an inset-dependent quantity');
+console.log(`           whole-cell (m = 1.0): ${pc(R.area.whole)} · ` +
+  `min-of-box-SDF at m = ${R.area.M}: ${pc(R.area.boxsdf)} — a box SDF saturates at half a cell, so the pool is ` +
+  `${(100 * (1 - R.area.boxsdf / R.area.ship)).toFixed(0)}% DELETED against the true EDT's ${pc(R.area.ship)} · ` +
   `the true EDT at m = 0.5: ${pc(R.area.half)}`);
+console.log('           THE LAVA AREA IS UNGATED UNTIL THE MAP ROUND RE-DERIVES IT. See the box above.');
 
 chk(R.studs.ship === 0,
   'ZERO GOLD STUDS — not one rivet is painted anywhere on the board',
