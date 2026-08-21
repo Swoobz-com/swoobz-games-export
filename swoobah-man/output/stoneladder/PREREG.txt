@@ -1,0 +1,141 @@
+PRE-REGISTRATION — THE STONE RE-TEXTURE LADDER. TIM CLOSED THE COB_S BINARY.
+================================================================================
+Written 2026-08-22 by the orchestrator BEFORE the ladder is built and BEFORE the
+maker exists. Committed first so no arm and no target can be fitted to a result.
+
+TIM'S DIRECTION, WHICH GOVERNS:
+> "the reference walls read as literal extruded 3D blocks — top face + visible
+>  bright side faces + foot shadow, like a drawn 3D box — and ours still reads
+>  mostly as a flat top. He is closing the open COB_S binary in the direction of
+>  the reference: chunkier, larger stones with a denser, more visible crack
+>  lattice on the top surface, matching the reference's crack density (its 0.0841
+>  vs our 0.0312). … Run it as a ladder round: 3-5 arms varying stone scale /
+>  grout toward the reference target, full 3D stack (FACE_ON true, v2-G3 as
+>  shipped), dots-off primary sheets plus one dots-on frame per arm, near and far
+>  crops at true size and 2x. Tim picks from the frames."
+
+**THE COB_S BINARY IS CLOSED BY TIM, NOT BY A MEASUREMENT.** Three rounds failed to
+close it; he closed it by eye in the reference's direction, which is his law ⑤.
+`COB_S` is unlocked FOR THIS LADDER. §4.0b's park is lifted by its own author.
+
+================================================================================
+⚠ THE ARITHMETIC THAT MUST SHAPE THE LADDER, OR IT WILL RUN FIVE ARMS THE WRONG WAY
+================================================================================
+**BIGGER STONES AT CONSTANT GROUT MAKE THE MEASURED SEAM DENSITY FALL, NOT RISE.**
+Seam length per unit area scales as ~1/spacing, so to first order
+
+    seam density  ∝  COB_GROUT / COB_S
+
+Raising `COB_S` alone moves the statistic AWAY from 0.0841. Tim's two asks —
+**chunkier stones** AND **denser visible cracks** — pull in opposite directions on
+this one number, and an arm that raises size without raising grout visibility will
+report a FALLING density that looks like failure when it is arithmetic.
+**THE LADDER MUST VARY BOTH. Any arm that moves only `COB_S` is a control, not a
+candidate, and must be labelled as one.**
+
+**AND THE PRIOR SAYS THE GAP IS CONTRAST, NOT WIDTH.** `HANDOFF.md` §4.0b records
+that `COB_GROUT` "correctly stays fixed in cells (crack FWHM / band width already
+matches at 0.0652 vs 0.0606, both in cells)". **If our grout is already the
+reference's WIDTH and our density is 2.7x short, the missing quantity is how
+VISIBLE the seam is, not how wide** — i.e. `COB_GROUT_D` (`js/game.js:2813`, grout
+depth) and the contrast terms, not `COB_GROUT` (`:2812`) alone.
+Corroborating, from `output/colour/COLOUR.txt`: our dark-mortar share is **36.2%
+against the reference's 13.7%** while our seam density is **LOWER**. More dark
+area, less of it organised into detectable ridges. **That is the signature of
+diffuse, low-contrast mortar — pebbles swimming in dark mush — against the
+reference's clean slabs with crisp seams.**
+**TEST THIS FIRST. It is a hypothesis, not a finding.** If width turns out to be
+the lever after all, say so.
+
+**AND IT MAY NOT BE REACHABLE. Do not fit to 0.0841.** Holding density while
+doubling `COB_S` needs `COB_GROUT` doubled; RAISING it 2.7x as well would need
+~5.4x, which at a 0.6-cell stone puts the grout wider than the stone. **If the
+target is unreachable within a plausible look, REPORT THE REACHABLE FRONTIER AND
+SAY IT IS THE FRONTIER.** A number hit by making the board absurd is not a result.
+
+================================================================================
+THE LEVERS — read every one from source, never from this file
+================================================================================
+    COB_S       js/game.js:2808   0.286   cobble lattice spacing, CELLS   <- SIZE
+    COB_MERGE          :2810      0.20    chance two cells are ONE cobble <- SLABBINESS
+    COB_BIG            :2811      3.40    cells per lobe of slab-size field
+    COB_GROUT          :2812      0.062   grout HALF-WIDTH, cells         <- WIDTH
+    COB_GROUT_D        :2813      0.60    how far DOWN the grout goes     <- CONTRAST
+    COB_VAR/BEV/GRAIN  :2896/2926/2927    per-cobble value, bevel, grain
+Line numbers are from 2026-08-22 and `js/game.js` has moved repeatedly this
+session. **RE-READ EACH IMMEDIATELY BEFORE CITING IT.**
+
+**`COB_AO_A` 1.4994 IS NOT A LADDER AXIS.** Tim confirmed it 2026-08-21 and it is
+marked "SOLVED, never nudged". If an arm needs it, that is a finding to report.
+
+================================================================================
+THE LADDER — 3 TO 5 ARMS
+================================================================================
+  - **One arm is the SHIPPED board**, unchanged, as the anchor. Not a candidate.
+  - **One arm is SIZE-ONLY** (`COB_S` up, grout untouched) — the CONTROL that
+    demonstrates the arithmetic above. Expected to LOWER seam density. If it does
+    not, the model in this file is wrong and that is the round's finding.
+  - **The remaining arms are candidates**: `COB_S` up TOGETHER WITH grout
+    visibility up, spanning a range wide enough that Tim's eye has something to
+    choose between — not five arms that look the same.
+  - `COB_MERGE` is available for slabbiness and is the cheapest route to "chunky"
+    without moving the lattice spacing. Consider an arm that uses it.
+  - **EVERY ARM RENDERS THE FULL 3D STACK**: `FACE_ON` true, face material v2 at
+    `FACE_SEAM_G` 3.0 as shipped, `RECESS_M` 0.420, `COB_AO_A` 1.4994,
+    `TROUGH_FACING` true, base shadows, lip, sign fix. **NO FLAT FRAMES REACH TIM.**
+
+================================================================================
+WHAT IS MEASURED ON EVERY ARM, AND THE INSTRUMENT IS INHERITED NOT REBUILT
+================================================================================
+  1. **top seam density**, by the SAME `faceVsTopCore`/`crackdet` path that
+     produced the reference's 0.0841 and our 0.0312, so the numbers are
+     comparable. **Reference target 0.0841 (CITED, output/facemat/FACEMAT.txt).**
+  2. **face/top seam RATIO** — reference 0.376, ours 1.341 after face v2.
+  3. **dark-mortar share** — reference 13.7%, ours 36.2% (`COLOUR.txt:484-489`).
+     **This is the arm that tests the mush hypothesis and it may move more than
+     the density does.**
+  4. **stones per channel width, per dot pitch** — the scale-free statistic, so
+     the ladder is anchored to the one number that survives the open dot binary.
+  5. `L*` p05 of STONE (ALL) — ours 0.90 against the reference's 9.09. A chunkier
+     stone must not deepen the near-black tail.
+  ⚠ **THE SEAM INSTRUMENT IS NOT STABLE AT THIS RESOLUTION** — the face build
+  found it re-picks its depth bin per arm (h 32.16/31.46/31.33/31.37), so
+  **conclusions at the ±0.05 level are unsafe.** Pin the bin across arms or report
+  the instability beside every number.
+  ⚠ **THE RULER SWEEP LANDED** (`output/ruler/`). Take tile size as a DERIVED
+  input. Any instrument still holding a literal is stale by up to 2.04x.
+
+================================================================================
+THE GATES — every arm, and a red is reported, never absorbed
+================================================================================
+  - dead veins and ROUTE-vs-LAVA (`output/face3c/census3c.mjs`), gated face on
+  - `_qa-recess.mjs` — **⚠ ITS FLAT LIP CONTROL IS ALREADY BLIND** with `FACE_ON`
+    true, cause known and recorded (`output/facemat/build/GATES.txt`). **DO NOT
+    "fix" it as part of this round and do not move its 0.97.** Carry the
+    blindness as a KNOWN GAP, named in the report.
+  - `validate.mjs` — expect 61 PASS / 4 FAIL, the known headless-stub four
+  - **the four money files byte-identical to `0bad3d6`**, proved with
+    `git hash-object` and quoted
+  - **run each control in the same run, never carried over**
+
+================================================================================
+THE FRAMES — Tim's deliverable, and the round exists for these
+================================================================================
+  - **DOTS-OFF PRIMARY sheets**, one per arm, side by side so the ladder reads as
+    a ladder
+  - **ONE DOTS-ON frame per arm**
+  - **NEAR and FAR crops, at TRUE SIZE and at 2x** — he must see the walls stand
+    everywhere, near row and far row
+  - **at 377 portrait**, the judged size
+  - **the reference beside the ladder**, at a MEASURED matched scale (not the
+    retired 50 px/tile), so "toward the reference" is visible and not asserted
+  - **NO ARM IS RECOMMENDED.** Present them evenly; Tim picks from the frames.
+
+================================================================================
+SCOPE FENCE — UNCHANGED, ABSOLUTE
+================================================================================
+  **`js/game.js` ART CONSTANTS ONLY.** No cast, no sprite work, no snap or floor
+  re-solves. No money files. No dots logic, collection, rounds, phases, Warden, or
+  any gameplay code. **IF AN ARM SEEMS TO NEED ANY OF THOSE, STOP AND REPORT.**
+  No gate re-baselined or re-pinned. No credit spend, no image generation.
+  The build stays NOT SHIPPABLE — the ladder is not re-derived.
