@@ -1,0 +1,110 @@
+THE MAP ROUND — THREE THINGS FOUND IN ITS OWN SPEC BEFORE THE ROUND STARTED
+================================================================================
+Written 2026-08-21 by the orchestrator while landing Tim's RECESS_M pick, from
+reading the layout source rather than the handoff's prose about it. All three
+change what the map round should build, so they are on the record BEFORE any
+candidate exists.
+
+HANDOFF 4.0c says of the map round: "so nobody improvises it". These are the
+three places where it currently must be improvised.
+
+--------------------------------------------------------------------------------
+① THE TARGET WIDTH OF 28 IS EVEN, AND THE CURRENT BOARD'S WIDTH IS ODD ON PURPOSE
+--------------------------------------------------------------------------------
+CITED, js/maze.js:54-58, in full:
+
+    "25 IS ODD ON PURPOSE. A mirrored EVEN width brings the centre corridor back
+     two tiles wide, which is where the old board's 85 blocks of open floor came
+     from; an odd width mirrors the centre column onto itself, so it can be a
+     proper 1-wide corridor and the board gets a vertical route straight down
+     the middle."
+
+HANDOFF 4.0c's target is "**28x31**, or slightly larger". 28 is EVEN.
+
+So the compact-map target, as written, REINSTATES the exact defect the current
+width was chosen to remove — a 2-wide centre corridal and the open-floor blocks
+that come with it. This is not a small aesthetic point on this board: open floor
+is what the pool census and the ROUTE-vs-LAVA gate both read.
+
+It is also, on this axis, a REVERSION rather than a new direction. js/maze.js:363
+refers to "The shipped 28x31 lattice" — 28x31 is the board this one REPLACED.
+
+  WHAT THIS MEANS FOR THE ROUND, stated as options and not as a decision:
+    (a) 27 x 31   — odd, keeps the 1-wide centre corridor, slightly wider tiles
+    (b) 29 x 31   — odd, but see ② — it may violate the cast floor
+    (c) 28 x 31   — accept a 2-wide centre corridor as a deliberate trade
+  TIM'S CALL. It is an art/feel decision with a measurable consequence, which is
+  the kind this project sends to him rather than deciding for him.
+
+--------------------------------------------------------------------------------
+② THE "CAST-FLOOR CONSTRAINT" IS NAMED FIVE TIMES AND DEFINED NOWHERE — AND ITS
+   ONE PROSE NUMBER DOES NOT REPRODUCE
+--------------------------------------------------------------------------------
+The map round is specified as "layout candidates solved from the cast-floor
+constraint" at HANDOFF lines 105, 709, 1001, 1043 and in the session-16 brief.
+There is no definition of it anywhere in the repo — not in js/, not in docs/, not
+in any output/ artefact. Searched: cast-floor, cast floor, CAST_FLOOR, floor
+constraint. `CSKIN_FLOOR` (js/game.js:3762) is unrelated — it is a shading-ramp
+clamp index.
+
+The nearest thing to a definition is HANDOFF:3316, prose, from an older session:
+
+    "width binds the render scale and 28 keeps the on-screen tile at 14.6px on a
+     412px phone — identical to the shipped board, which is what cast C was
+     measured at"
+
+THAT ARITHMETIC DOES NOT REPRODUCE AGAINST THE CURRENT SOURCE:
+    STAGE_PAD = 16                                   js/game.js:1570
+    available width at 412x915 = 396 CSS px          js/game.js:5384 (measured)
+    396 / 28 = 14.14 px per tile        NOT 14.6
+    396 / 27 = 14.67 px per tile        ~ 14.6
+So the quoted 14.6px corresponds to 27 columns at today's padding, or to 28
+columns at a padding this build no longer uses. One of the two numbers in that
+sentence moved after it was written, which is this file's recurring failure mode
+(HANDOFF 4 learning 4 — write the expression, not the answer).
+
+  CONSEQUENCE: the constraint that the entire map round is supposed to be SOLVED
+  FROM cannot currently be evaluated. If a floor of 14.6 px/tile is taken at face
+  value it admits 27 columns and REJECTS 28 — which would decide ① by arithmetic
+  rather than by Tim's eye, on a number that does not reproduce. That would be
+  the wrong way to settle it.
+
+  SO THE MAP ROUND'S FIRST TASK IS TO DERIVE THE CAST FLOOR, not to assume it:
+  what on-screen tile size does the cast actually stop reading at? That is a
+  measurement (render cast C at a ladder of tile sizes, judge legibility on the
+  real device viewport + DPR), it is cheap, and it must precede layout candidates
+  because it BOUNDS them. Relevant measured facts already on the record:
+    cast C's player pose is 12x12                    js/game.js:7665
+    Pixel 7 412x915 DPR 2.625, atlas upscale 2.7888x js/game.js:2140
+  and HANDOFF learning 5 warns that the inherited "a 24px sprite draws at ~13px"
+  premise was false by a factor of ~3 and had never been measured either.
+
+--------------------------------------------------------------------------------
+③ THE CAMERA CONSTANTS DO NOT SURVIVE, WHICH IS KNOWN — BUT ONE CONSEQUENCE OF
+   THAT IS AN OPPORTUNITY THAT SHOULD NOT BE LOST
+--------------------------------------------------------------------------------
+CITED, HANDOFF 4.0c: POV_KX 1.7224 / POV_KY 3.4584 / POV_SQUASH 0.86 / CAM_Z 1.62
+were measured for a 50-row RECEDING board and must be re-solved for whole-board
+framing against BOTH references' lattices.
+
+The opportunity, also already on the record and worth restating so it is actually
+taken: `drawBoardTex` bails at CAM_Z < 1, so the real board never renders below
+zoom 1.00, and at 1.01 only ~49 of 50 rows fit — which is why the whole-board
+HERO framing has been unproducible. A 31-row board fits comfortably at 1.01, so
+the compact map likely dissolves that limitation FOR FREE and the parked renderer
+change may never be needed. VERIFY THIS EARLY in the round: if it holds, a parked
+work item closes at no cost; if it does not, the round needs to know on day one
+rather than at the framing step.
+
+--------------------------------------------------------------------------------
+A PATTERN, NOTED BECAUSE IT IS NOW THREE FILES DEEP
+--------------------------------------------------------------------------------
+js/maze.js:363 says "The shipped 28x31 lattice" about a board that has not been
+shipped since it was replaced by the current 25x50. js/game.js carried "the
+shipped m = 0.469" and "the shipped constants (0.469 - 0.15 = 0.319)" until today.
+HANDOFF:3316 carries a tile size that does not reproduce.
+
+THE WORD "SHIPPED" IN A COMMENT IS A TIMESTAMP WRITTEN IN INVISIBLE INK. It is
+true when written and silently false forever after, and unlike a wrong formula it
+never looks wrong. Prefer "as of <date>" or, better, cite the artefact that
+measures it. Nothing re-runs a comment.
