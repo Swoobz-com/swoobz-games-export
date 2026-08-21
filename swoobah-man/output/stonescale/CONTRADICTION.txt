@@ -34,10 +34,10 @@ SIDE B — THE RECORD. TWO WRITTEN MEASUREMENTS, OPPOSITE DIRECTION.
 --------------------------------------------------------------------------------
 CLAIM: ours is ALREADY BIGGER, or at worst 1.19x denser.
 
-  `HANDOFF.md:1336`
+  `HANDOFF.md:1391` (was :1336 before this session inserted the reference-paths block)
       stone diameter, matched scale   reference 10.6px  ours 14.0px
       <- annotated in the file itself as "ours is ALREADY BIGGER"
-  `HANDOFF.md:1337`
+  `HANDOFF.md:1392` (was :1337)
       stones across a band            reference 3.88    ours 4.63
       <- annotated in the file itself as "the ONLY real size finding, 1.19x"
 
@@ -173,3 +173,72 @@ WHAT IS PROPOSED, PENDING TIM
      the on-screen scale the re-solved camera fixes — per Tim's own instruction
      that it must not land on this board.
   NONE OF THESE HAVE BEEN DONE. Awaiting Tim.
+
+================================================================================
+⚠ SUPERSEDING NOTE — 2026-08-21, AFTER THE RESOLUTION ROUND RAN
+================================================================================
+APPENDED, NOT REWRITTEN, so the proposal Tim saw stays legible beside what the
+measurement then did to it. Full record: output/stonescale/resolve/RESOLVE.txt.
+
+"SIDE B IS WRONG" ABOVE IS TOO FLAT. THE CORRECT STATEMENT IS NARROWER:
+
+**SIDE B's NUMBER REPRODUCED.** Tim's own decisive scale-free statistic — stones
+per channel width, the channel its own ruler, PXT dropping out entirely — came
+back at **ours 6.00 against the reference's 5.00 = 1.20x**. `HANDOFF.md:1392`
+says 4.63 against 3.88 = **1.19x**. Two independent instruments, four years of
+method apart, agreeing to about one percent. **The record's arithmetic was sound.**
+
+WHAT IS CONTESTED IS THE NORMALISER, NOT THE COUNT. Ours is 2.12x finer only
+AFTER dividing by each image's own dot pitch (REF 1.448 vs OURS 3.075 stones per
+pitch) — and the dot pitch is exactly the ruler the open binary is about. So:
+
+    band-relative        ours 1.20x MORE stones   -> reads like SIDE B
+    dot-pitch-relative   ours 2.12x FINER         -> SIDE A, 4.5x areal
+    under 2 dots/cell    ours 1.06x               -> "already right", SIDE B
+
+**THE SCALE-FREE STATISTIC WAS NOT DECISIVE ON ITS OWN.** It is free of PXT and it
+is NOT free of structure: the reference's band is 2.76 dot pitches wide and ours
+is 1.90, and a wider band holds more stones whatever size they are. The maker
+reported this against its own prereg rather than smoothing it, which is the
+correct behaviour and is why the round is worth having.
+
+TIM'S BLOB HYPOTHESIS IS **REFUSED** FOR THIS INSTRUMENT — the overlays land on
+individual cobbles and individual slabs on both boards, and were looked at. But
+the mechanism he named is real and was measured: a deliberately merge-prone
+segmenter reads 0.600 of synthetic truth and **collapses each real band into a
+single region reading 1.00 across.** A classic-shaped segmenter does exactly what
+he predicted on this art. The one used here does not.
+
+THE MORTAR SHARE IS RECONCILED AND "OURS ALREADY BIGGER" IS CONCEDED BY THE
+MAKER: mortar area share scales as seam width over stone size, so 2.65x more
+mortar is what a ~2x finer stone looks like measured as an area fraction. The
+colour audit's number was never a colour finding.
+
+PXT: derivation site CONFIRMED ABSENT — the trail ends at an ASSUMED 46 px
+(`output/tilemock/refscale.mjs:4-5`) and a `say()` string asserting 50
+(`output/tilemock2/refbar.mjs:35`). **22 files, THREE independent definitions,
+twelve local re-declarations.** Retiring it is not one edit. Nothing under `js/`
+uses it. The plate is CONFIRMED per-tile, and the 2x magnification prediction
+CONFIRMS at **2.01x** — but **REFUTES at 1.01x under two dots per cell.**
+
+THE CONTROL DID NOT CLEAR TWO OF ITS FIVE BARS, so this round also publishes NO
+size number. Its two must-fail arms DID separate. The failures sit at a +-1 count
+quantisation floor, so the bound is +-2 stones per transect.
+
+⇒ **EVERY QUANTITATIVE ARM NOW REDUCES TO THE SAME BINARY, AND THREE ROUNDS HAVE
+   LANDED ON IT WITHOUT CLOSING IT. IT IS THE ONLY THING WORTH DOING NEXT.**
+
+A LEAD ON IT, from this round's own numbers and not previously noticed: our band
+measures 1.902 dot pitches against an authored 1.840 cells at one dot per cell —
+so for us, pitches and cells agree, as they must. The reference's band measures
+**2.76 dot pitches.** If its causeway is a similar ~1.84 cells, that implies
+**~1.5 dots per cell — neither 1 nor 2.** If it is truly 1 dot per cell, its
+causeway is 2.76 CELLS wide, a far wider route than ours. **Those two readings are
+distinguishable by measuring the reference's causeway width in CELLS by a route
+that does not use the dot pitch** — e.g. junction-to-junction spacing in the maze
+topology. That is the cheapest known path to closing the binary.
+
+AND LAW ⑤ IS UNMOVED BY ANY OF IT: stone scale is an art question, three eyes say
+pebbles-against-slabs, and if the binary comes back "two" the honest report is
+that the instrument and the eyes now disagree — which goes to Tim, not to whoever
+prefers their own number.

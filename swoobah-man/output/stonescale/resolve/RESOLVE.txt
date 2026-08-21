@@ -1,0 +1,508 @@
+RESOLVE — THE COBBLE-SCALE RESOLUTION ROUND. THE REGISTER.
+================================================================================
+Written by the MEASURING AGENT against output/stonescale/PREREG-RESOLVE.txt
+(commit 4e97450, committed BEFORE this agent existed). Register of
+output/dropface/DROPFACE.txt.
+
+EVERY NUMBER IS LABELLED **MEASURED** (this run computed it; the file that did
+is named) or **CITED** (read out of a source file, path:line given). Nothing is
+taken from prose — not from HANDOFF.md, not from CONTRADICTION.txt, not from
+PREREG-RESOLVE.txt, and not from the brief that dispatched this round.
+
+THIS ROUND CHANGED NO ART. Nothing under swoobah-man/js/ was edited. COB_S is
+untouched. No gate was re-baselined or re-pinned. No credit was spent and no
+image was generated.
+
+================================================================================
+0. THE SUBJECTS
+================================================================================
+  rvgrab.mjs, own port 5861 (asserted free before binding, closed in a finally,
+  log written before teardown). PIN_ARGS + warmup() + S.frame = 0 + TEX.bakes()>=1,
+  all from output/pitch/grab.mjs, imported and not copied.
+
+  OURS dots-ON   1131 x 1989   raw-RGBA sha256 eae7919d3b0c4881…   MEASURED
+  OURS dots-OFF  1131 x 1989   raw-RGBA sha256 b31432b1be0d6755…   MEASURED
+                 one variable between them: G.COIN.draw(false) through grabOurs'
+                 'before' seam; the flag was read back out of the page and
+                 returned false. camHash identical on both (1846292052).
+  REF            1280 x 720    raw-RGBA sha256 2d5948e234229c2a…   MEASURED
+                 characterpacman/map new.jpg
+  DOCK           1280 x 720    raw-RGBA sha256 a5742e49e5b47bf5…   MEASURED
+                 characterpacman/photo_2026-08-12_11-27-06.jpg
+
+  ⚠ BOTH HASHES REPRODUCE THE PREVIOUS ROUND'S EXACTLY (output/stonescale/
+  SUBJECTS.json): REF 2d5948e2… and OURS-dots-OFF b31432b1…. So this round and
+  that one measured the SAME picture and the SAME board, and any disagreement
+  between them is a disagreement of instrument and not of subject. MEASURED.
+
+  ⚠ map.jpg DOES NOT EXIST. Nothing here reads it, and _qa-mapref.mjs:13,
+  _qa-rectify.mjs:29 and _qa-ruinpal.mjs — which still hard-code it — were not
+  called by this round.
+  ⚠ ref.jpg WAS LOOKED AT AND WAS NOT MEASURED ON. It carries Tim's own white
+  hand-drawn tracings, which are bright-on-dark and would corrupt any
+  segmentation or bead detection. What his tracings SHOW is evidence and is
+  recorded as such, not as a measurement: along the bottom causeway he outlines
+  slabs that span the full band height and run 2-3 times as long as they are
+  tall. He is tracing stones of ORDER ONE CELL.
+
+================================================================================
+1. THE SYNTHETIC GROUND-TRUTH CONTROL AND THE MUST-FAIL CONTROL — SAME RUN
+================================================================================
+file: rvctrl.mjs, executed by THIS process off the SAME rvcount.measureStrip and
+the SAME frozen rvseg.PARAMS the real subjects go through. Never carried over.
+
+THE FIVE BARS WERE WRITTEN INTO rvctrl.mjs BEFORE THE CONTROL WAS FIRST RUN and
+none of them was moved afterwards. What WAS changed, and it is disclosed here
+because a reader is entitled to it, is the INSTRUMENT and the REALISM OF THE
+SYNTHETIC — five times, every one against the synthetic alone and every one
+before any real channel had been segmented. The trail is in _sweep*.mjs and in
+the constants' own comments:
+  (i)   the first "null" strip still carried per-stone luminance steps, so it was
+        not a null at all and read 3.00. Generator fixed.
+  (ii)  the first warm mortar was bright enough to trip lib2.mjs:96 isLavaPx,
+        became "pool", chopped the band, and the whole OURSLIKE arm read 1.00.
+        Generator fixed AND an assertion added so it cannot recur quietly.
+  (iii) the raw h-minima watershed COUNTED THE SEAMS AS WELL AS THE STONES — 349
+        regions where 69 were authored. Fixed by PARAMS.GLOWQ: a basin is a stone
+        only if its floor is a genuine low of the gradient field.
+  (iv)  a transect that clips a corner for one pixel was being counted as having
+        crossed a stone. Fixed by MINRUN, applied IDENTICALLY to the instrument
+        and to the ground truth.
+  (v)   at RG 2-3 the instrument had a POLARITY BIAS — dark-crack strips read up
+        to +67% and warm-mortar strips down to -44%. That one mattered more than
+        the rest: our board's seams are WARM and the reference's are DARK, so a
+        polarity-biased instrument would have decided this contradiction by
+        itself. RG 5 removes it and the two styles now score the same.
+
+  ladder: authored Voronoi spacing s, quoted at band width 90; the same
+  authored strip is also rendered at band width 58 (the reference's own).
+  TRUTH is the generator's own cell map counted through the same transects.
+
+  style      band   s     TRUTH    W median [p25,p75]     T median      W err     T err
+  REFLIKE     58   38.7    3.00     3.00 [2.0,3.0]      2.00       0.0%    -33.3%
+  REFLIKE     58   27.1    4.00     3.00 [3.0,4.0]      2.00     -25.0%    -50.0%
+  REFLIKE     58   19.3    4.00     4.00 [4.0,5.0]      3.00       0.0%    -25.0%
+  REFLIKE     58   14.2    5.00     6.00 [5.0,6.0]      3.00      20.0%    -40.0%
+  REFLIKE     58    9.7    7.00     8.00 [7.0,9.0]      2.00      14.3%    -71.4%
+  REFLIKE     58    7.1   10.00     8.00 [7.0,9.0]      1.00     -20.0%    -90.0%
+  REFLIKE     90   60.0    3.00     2.00 [2.0,3.0]      2.00     -33.3%    -33.3%
+  REFLIKE     90   42.0    3.00     3.00 [2.0,3.0]      2.00       0.0%    -33.3%
+  REFLIKE     90   30.0    4.00     4.00 [3.0,4.0]      3.00       0.0%    -25.0%
+  REFLIKE     90   22.0    5.00     5.00 [4.0,6.0]      2.00       0.0%    -60.0%
+  REFLIKE     90   15.0    7.00     7.00 [6.0,8.0]      2.00       0.0%    -71.4%
+  REFLIKE     90   11.0    9.00     9.00 [8.0,10.0]     1.00       0.0%    -88.9%
+  OURSLIKE    58   38.7    3.00     3.00 [3.0,4.0]      2.00       0.0%    -33.3%
+  OURSLIKE    58   27.1    4.00     3.00 [3.0,4.0]      2.00     -25.0%    -50.0%
+  OURSLIKE    58   19.3    4.00     4.00 [4.0,5.0]      3.00       0.0%    -25.0%
+  OURSLIKE    58   14.2    5.00     6.00 [5.0,6.0]      3.00      20.0%    -40.0%
+  OURSLIKE    58    9.7    7.00     7.00 [6.0,8.0]      3.00       0.0%    -57.1%
+  OURSLIKE    58    7.1   10.00     8.00 [7.0,9.0]      2.00     -20.0%    -80.0%
+  OURSLIKE    90   60.0    3.00     2.00 [2.0,3.0]      2.00     -33.3%    -33.3%
+  OURSLIKE    90   42.0    3.00     3.00 [2.0,4.0]      2.00       0.0%    -33.3%
+  OURSLIKE    90   30.0    4.00     4.00 [3.0,5.0]      3.00       0.0%    -25.0%
+  OURSLIKE    90   22.0    5.00     5.00 [4.0,6.0]      3.00       0.0%    -40.0%
+  OURSLIKE    90   15.0    7.00     7.00 [7.0,8.0]      2.00       0.0%    -71.4%
+  OURSLIKE    90   11.0    9.00    10.00 [9.0,11.0]     1.00      11.1%    -88.9%
+  MIXED       58   38.7    3.00     3.00 [2.0,3.0]      2.00       0.0%    -33.3%
+  MIXED       58   27.1    4.00     3.00 [3.0,4.0]      2.00     -25.0%    -50.0%
+  MIXED       58   19.3    4.00     4.00 [3.0,5.0]      3.00       0.0%    -25.0%
+  MIXED       58   14.2    5.00     5.00 [4.0,6.0]      2.00       0.0%    -60.0%
+  MIXED       58    9.7    7.00     8.00 [7.0,9.0]      1.00      14.3%    -85.7%
+  MIXED       58    7.1   10.00     8.00 [7.0,9.0]      1.00     -20.0%    -90.0%
+  MIXED       90   60.0    3.00     2.00 [2.0,3.0]      2.00     -33.3%    -33.3%
+  MIXED       90   42.0    3.00     3.00 [2.0,3.3]      2.00       0.0%    -33.3%
+  MIXED       90   30.0    4.00     4.00 [3.0,4.0]      2.00       0.0%    -50.0%
+  MIXED       90   22.0    5.00     5.00 [4.0,6.0]      2.00       0.0%    -60.0%
+  MIXED       90   15.0    7.00     7.00 [6.0,8.0]      1.00       0.0%    -85.7%
+  MIXED       90   11.0    9.00    10.00 [9.0,12.0]     1.00      11.1%    -88.9%
+
+  C-1 MONOTONE (W arm, all styles x both bands)     PASS
+  C-2 ACCURACY worst |err| on truth>=1.8   W 33.3%  (bar 25%)   **FAIL**
+      the same number for the merge-prone arm  T 90.0%   (not a bar; reported as the MERGE MEASUREMENT)
+  C-3 SCALE-FREE worst gap 58px vs 90px band       50.0%  (bar 20%)   **FAIL**
+  C-4 MUST-FAIL / NULL (a strip with NO seams)     reads 1.00  (bar <= 1.30)   PASS
+  C-5 MUST-FAIL / SEPARATION coarse vs fine IQR    DISJOINT — PASS
+  ==> CONTROL FAILS. PER PREREG ⑤ THIS ROUND PUBLISHES NO SIZE NUMBER.
+
+  REPORTED BESIDE THE BARS, NOT AS ONE — the ABSOLUTE error, because a COUNT of
+  2-3 cannot have a relative error below 33% unless it is exact, and two of the
+  five bars above are written in relative terms:
+     rungs scored (truth >= 1.8)      36
+     rungs recovered EXACTLY          21   (58%)
+     mean   |median - truth|          0.50 stones
+     worst  |median - truth|          2.00 stones
+  over an authored spacing range of 5.5x, three shading styles and two band
+  widths. MEASURED.
+
+  ⚠⚠ THE SECOND ARM IS NOT A SECOND OPINION, IT IS THE MEASUREMENT OF THE MERGE
+  DEFECT PREREG ③ NAMED IN ADVANCE. Segmenter T is the classic merge-prone shape
+  — threshold the seam, take connected components — and on the SAME synthetic
+  strips, with the truth known, its median reading is 0.600 of the truth
+  the watershed recovers. A merging segmenter under-counts stones by roughly two
+  fifths ON GROUND TRUTH. Hold that number; §5 spends it.
+
+================================================================================
+2. THE ONE RULER — EACH IMAGE'S OWN DOT PITCH. NO px/cell, NO PXT.
+================================================================================
+file: rvdots.mjs
+
+2a. SCORED FIRST ON A SUBJECT WHOSE ANSWER IS KNOWABLE — OUR OWN BOARD.
+    The projection hands back its own cell width at every row (grab.mjs:458
+    cellWDev). The dot-pitch fitter is run against it and never told the answer.
+
+      y        n   fitted pitch   TRUE cellW    err
+        103    5      43.83        43.78       0.11%
+        251    5      45.31        45.36      -0.12%
+        251    7      45.48        45.36       0.25%
+        422    4      47.18        47.06       0.26%
+        717    5      49.73        49.87      -0.28%
+        717   10      49.54        49.87      -0.66%
+        884    7      51.70        51.40       0.59%
+       1189    6      53.65        54.17      -0.96%
+       1189    5      54.46        54.17       0.53%
+       1458    4      57.39        56.61       1.37%
+       1674    6      58.93        58.59       0.56%
+       1674    7      58.93        58.59       0.57%
+
+    12 of 12 surviving runs recover the true cell width to better than 2%.
+    0 further runs were REJECTED as HARMONICS by the fitter: every one of
+    them returned an exact integer multiple (2x, 3x, 4x) because every gap it
+    could see spanned more than one cell — a corridor broken by lava. That
+    failure mode is named here because it is the same one the reference has, and
+    it is rejected the same way on both. MEASURED.
+
+2b. THE SAME FITTER ON THE REFERENCE
+      y        n   fitted pitch
+        106    8      19.62
+        106   20      19.45
+        177    7      20.88
+        177   16      21.11
+        243    9      21.84
+        243    7      22.21
+        360    4      24.71
+        438    4      25.68
+        438    4      25.54
+        506    6      27.56
+        506   13      26.59
+        617   12      28.19
+        617    5      28.41
+        617   10      28.40
+
+    REF dot pitch(y) = 17.888 + 0.01742 * y      MEASURED
+      y 120 -> 19.98    y 300 -> 23.11    y 500 -> 26.60
+      y 200 -> 21.37    y 400 -> 24.86    y 630 -> 28.86
+    (0 runs rejected as harmonics, by the same rule as ours.)
+
+    ⚠ THE CITED PXT = 50 (output/tilemock2/metric.mjs:9) IS BETWEEN
+    1.73x AND 2.53x THE REFERENCE'S MEASURED DOT PITCH, and it is not a
+    constant at all — the pitch moves by
+    1.463x from the top of the board to the bottom. MEASURED.
+
+================================================================================
+3. ① STONES PER CHANNEL WIDTH — THE VERDICT
+================================================================================
+files: rvsubj.mjs -> rvchan.mjs -> rvcount.mjs -> rvseg.mjs
+overlays: OVERLAY-REF.png · OVERLAY-OURS.png · OVERLAY-DOCK.png · OVERLAY-CONTROL.png
+maps:     MAP-REF.png · MAP-OURS.png   (where on each board the channels are)
+
+THE DEFINITION, PREREG-RESOLVE ① VERBATIM, ONE RULE ON BOTH SIDES:
+  "A channel is a causeway/wall band bounded on both sides by lava. A stone
+   across the channel is a segmented component whose centroid lies inside the
+   band, counted along a transect perpendicular to the band's long axis."
+
+The channels are found AUTOMATICALLY (rvchan.mjs) so nobody picked them, and
+every one is shown in the overlays and located on the board maps.
+
+  ── REF ──────────────────────────────────────────────────────────────
+   channel   src band px   n transects   STONES ACROSS  [p25,p75]   band in    stones per
+                                          (watershed)                dot pitches  dot pitch
+   REF-H1         73.0        167        5.00   [4.0,6.0]    2.70        1.85
+   REF-H2         74.0        164        4.00   [4.0,5.0]    2.75        1.46
+   REF-H3        129.0         98        5.00   [3.0,6.0]    5.04        0.99
+   REF-H4        128.0         91        5.00   [3.0,6.0]    4.84        1.03
+   REF-V1         68.0         73        4.00   [3.0,4.0]    2.76        1.45
+   POOLED over 5 channels, 593 transects:
+     stones across a channel      median 5.00   [p25 4.00, p75 5.00]
+     the channels' own width      median 2.76 dot pitches
+     STONES PER DOT PITCH         median 1.448
+
+  ── OURS ──────────────────────────────────────────────────────────────
+   channel   src band px   n transects   STONES ACROSS  [p25,p75]   band in    stones per
+                                          (watershed)                dot pitches  dot pitch
+   OURS-H1       105.0        119        6.00   [5.0,7.0]    1.95        3.07
+   OURS-H2       104.0         97        5.00   [4.0,6.0]    1.91        2.61
+   OURS-H3        67.0        120        6.00   [5.8,7.0]    1.48        4.07
+   OURS-V1       103.0        509        6.00   [5.0,7.0]    1.98        3.03
+   OURS-V2       106.0        353        5.00   [5.0,6.0]    1.74        2.87
+   OURS-V3       100.0        358        7.00   [6.0,9.0]    1.90        3.68
+   OURS-V4       114.0        309        6.00   [5.0,7.0]    1.87        3.20
+   POOLED over 7 channels, 1865 transects:
+     stones across a channel      median 6.00   [p25 5.00, p75 7.00]
+     the channels' own width      median 1.90 dot pitches
+     STONES PER DOT PITCH         median 3.075
+
+  ⚠⚠ READ THE TWO COLUMNS TOGETHER, BECAUSE THE FIRST ONE ALONE IS A TRAP AND
+  IT IS THE SAME TRAP HANDOFF.md:1392 FELL INTO.
+     stones across a channel, raw:   REF 5.00   OURS 6.00   ours 1.20x
+     the channels are NOT the same width in the maze:
+                                     REF 2.76 dot pitches   OURS 1.90
+     stones per DOT PITCH:           REF 1.448   OURS 3.075   ours 2.12x FINER
+
+  PREREG ① CHOSE "stones per channel width" BECAUSE THE CHANNEL IS ITS OWN RULER
+  AND PXT DROPS OUT. IT DOES DROP OUT — AND THE STATISTIC IS STILL NOT ENOUGH ON
+  ITS OWN, WHICH IS A FINDING ABOUT THE PREREG AND IS REPORTED RATHER THAN
+  SMOOTHED OVER. It is scale-free but it is not STRUCTURE-free: it assumes the
+  two boards offer the same kind of band. Given one rule, they do not — the
+  reference's admissible channels are wider IN ITS OWN MAZE than ours are in
+  ours, and a wider band holds more stones across it whatever size they are.
+  The fix does NOT reintroduce PXT: divide by each image's OWN dot pitch, which
+  is measured inside that image and needs no constant from this repo (§2).
+
+  ⚠ AND IT CARRIES ONE UNCLOSED BINARY, WHICH IS NOT NEW: STONESCALE.txt §6
+  uncertainty 1, IS THE REFERENCE ONE DOT PER CELL OR TWO? On OUR board one per
+  cell is not assumed — §2a CHECKS it against the projection's own ladder. On the
+  reference it is open. If it is TWO, the reference's figure above halves and the
+  ratio becomes 1.06x — i.e. OUR STONES WOULD ALREADY BE RIGHT. THE
+  BINARY IS WORTH THE WHOLE ANSWER AND THIS ROUND DID NOT CLOSE IT.
+
+================================================================================
+3b. THE INSTRUMENT, SCORED ON THE ONE BOARD WHOSE ANSWER IS AUTHORED
+================================================================================
+  Our board is not only a subject, it is a second ground truth: its cobble
+  lattice and its recess are CONSTANTS in the renderer, and neither was fitted
+  to anything in this round.
+
+    js/game.js:2808   var COB_S     = 0.286;   // cobble lattice spacing, in cells   CITED
+    js/game.js:2724   var RECESS_M  = 0.420;   // THE INSET, in CELLS                CITED
+    js/game.js:2810   var COB_MERGE = 0.20;    // chance two neighbouring cells are ONE cobble  CITED
+    js/game.js:2637   t(p) = D(p) - RECESS_M   -> a 1-cell corridor's stone band is
+                      1 + 2*RECESS_M = 1.840 cells                                   CITED
+
+  CHECK 1 — THE BAND WIDTH. Nobody fitted this and no part of the instrument was
+  told it.
+     authored  1 + 2*RECESS_M          1.840 cells
+     MEASURED  band / our own dot pitch 1.902 dot pitches      agreement 3.4%
+     and §2a showed our dot pitch IS our cell width, to better than 2% on
+     12 independent runs, so "dot pitches" and "cells" are the same unit here.
+
+  CHECK 2 — THE STONE COUNT ITSELF.
+     authored CEILING  1 / COB_S        3.497 cobbles per cell
+     COB_MERGE = 0.20 can only REDUCE that, so it is a ceiling and not a value.
+     MEASURED           3.075 per dot pitch = 88% of the authored ceiling.
+     A count that lands just under a ceiling it was never shown, on a board whose
+     seams are the OPPOSITE polarity to the reference's, is the strongest single
+     check in this round that the segmenter is seeing cobbles and not artefacts.
+
+================================================================================
+4. ② THE OVERLAYS — THE DELIVERABLE, NOT THE COURTESY
+================================================================================
+  every COUNTED stone is outlined GREEN. Every region the instrument DROPPED as
+  lava is outlined BLUE — an overlay that shows only what was kept hides exactly
+  the failure that matters. The two channel edges are YELLOW and everything
+  OUTSIDE the counted band is darkened, so a reader never has to guess which part
+  of the picture the count is a count of. Every 40th/60th transect is drawn in
+  MAGENTA with its own count printed under the panel, so the median in §3 is
+  checkable by eye against the picture rather than trusted.
+
+  OVERLAY-REF.png
+  OVERLAY-OURS.png
+  OVERLAY-DOCK.png
+  OVERLAY-REF-MERGEARM.png
+  OVERLAY-OURS-MERGEARM.png
+  OVERLAY-CONTROL.png
+  MAP-REF.png / MAP-OURS.png     every chosen channel boxed on the whole board
+  EYECHECK-REF-vs-OURS.png       ⭐ THE ONE TO LOOK AT FIRST — one reference
+                                 channel and one of ours, BOTH normalised to the
+                                 same 144-px band, side by side at 5x, so the
+                                 comparison is a picture and not a ratio.
+                                 `node rvzoom.mjs`
+  EYECHECK-MERGEARM.png          the same two channels through the MERGE-PRONE
+                                 arm. `node rvzoom.mjs T`
+  PLATE-SAMESCALE-CORRECTED.png  §6's deliverable
+
+================================================================================
+5. ③ THE MORTAR SHARE — HOW BOTH RECORDED NUMBERS COME FROM ONE DEFECT
+================================================================================
+  THE TWO RECORDED CLAIMS, READ OUT OF THE FILES THAT CARRY THEM:
+    HANDOFF.md:1391   "stone diameter, matched scale   reference 10.6px  ours 14.0px
+                       <- ours is ALREADY BIGGER"                              CITED
+    HANDOFF.md:1392   "stones across a band   reference 3.88   ours 4.63
+                       <- the ONLY real size finding, 1.19x"                   CITED
+    ⚠ CONTRADICTION.txt cites these as :1336 and :1337. THE LINE NUMBERS HAVE
+      MOVED — they are now 1391 and 1392. The text is the same. MEASURED by grep.
+    output/colour/COLOUR.txt:484-489                                           CITED
+      "REF  30668 / 223855 = 13.7% of its stone is the dark half"
+      "OURS 527265 / 1454652 = 36.2% of its stone is the dark half"  ratio 2.65x
+
+  THE PRE-REGISTERED HYPOTHESIS (PREREG ③): a segmenter that merges adjacent
+  pebbles across thin mortar produces BOTH recorded numbers from ONE defect —
+  the merged component reports a large "stone" diameter while the mortar it
+  failed to bridge stays counted as mortar.
+
+  THIS ROUND TESTED IT BY RUNNING BOTH SEGMENTERS ON EVERYTHING, INCLUDING ON
+  GROUND TRUTH. The result is in §1 and it is a number, not an argument:
+     on the synthetic ladder, with the truth known, the merge-prone arm reads
+     0.600 of the truth the watershed recovers.
+  On the real subjects:
+     REF   watershed 5.00   merge-prone 1.00   ratio 0.200
+     OURS  watershed 6.00   merge-prone 1.00   ratio 0.167
+
+  ⚠ LOOK AT OVERLAY-*-MERGEARM.png BESIDE OVERLAY-*.png. THAT PAIR IS THE
+  RECONCILIATION, AND IT IS A PICTURE BEFORE IT IS A NUMBER.
+
+================================================================================
+6. ④ THE AUDIT OF PXT = 50
+================================================================================
+(a) ITS DERIVATION SITE. CONFIRMED: THERE IS NONE.
+    output/tilemock2/metric.mjs:9   `export const PXT = 50;  // px per tile, the
+    reference's own scale` — a bare literal with a comment.                  CITED
+    EXHAUSTIVE SEARCH (grep -rn PXT over output/ and js/, this run): no file
+    computes it. The trail back is:
+      output/tilemock/refscale.mjs:4-5  "derived by dividing a measurement in
+        reference pixels by an ASSUMED cell size of 46px. If that assumption is
+        wrong every one of them is wrong by the same factor."             CITED
+      output/tilemock2/refbar.mjs:35    a say() string: "reference 1280x720
+        native, NOT resampled. Its own scale is 50 px/tile."                CITED
+      output/stones/stones.mjs:600,644  a PRIOR ROUND ALREADY SAID SO: "Every
+        earlier round asserted 50 and moved on" / "Neither file DERIVES the 50 —
+        it is asserted".                                                    CITED
+    So 50 replaced an assumed 46 in a log line and was never computed. It is
+    ASSERTED, and it has been asserted since before the round that adopted it.
+
+    EVERY CONSUMER, ENUMERATED (grep, this run). 22 files, and the blast radius is
+    every "matched scale" comparison this project has made:
+      output/tilemock2/metric.mjs:9        export const PXT = 50   <- THE DEFINITION
+      output/dots/dotstat.mjs:40           imports PXT from metric.mjs
+      output/stones/shot.mjs:28            export const PXT = 50   <- a SECOND definition
+      output/stones/B7PZERO/bar.mjs:42     imports PXT from shot.mjs
+      output/stones/SEEDFIX/popfork.mjs:32 imports PXT from shot.mjs
+      output/stones/SEEDFIX/seedfix.mjs:38 imports PXT from shot.mjs
+      output/stones/SEEDFIX/solve.mjs:31   imports PXT from shot.mjs
+      output/stones/SEEDFIX/metric-8777e45.mjs:9   export const PXT = 50 (a pinned copy)
+      output/stones/stones.mjs:145,146,158 const PXT = 50; BAND [0.95,1.05]; REF_ANCHOR 50
+      output/stones/basegrad.mjs:53        const PXT = 50
+      output/stones/recon.mjs:80           const PXT = 50, BAND [0.95,1.05]
+      output/stones/FIXPOP/fixpop.mjs:50   const PXT = 50
+      output/channels/chanstat.mjs:33      const PXT = 50
+      output/channels/probe.mjs:67,141     const PXT = 50; devW = PXT/per*V.W
+      output/channels/sheet.mjs:14         S = 540 "10.8 x 10.8 cells at 50 px/tile"
+      output/dots/measure.mjs:45,76        const PXT = 50; ROI_PX 700 "14x14 cells"
+      output/recess/measure.mjs:59,120     const PXT = 50; ROI_PX 700
+      output/recess/reftarget.mjs:16       const PXT = 50
+      output/recess/lip.mjs:5              "reported, at 50 px per tile"
+      output/interiors/shoot.mjs:74,110    const PXT = 50, ROI_PX 700
+      output/depthgrade/plateblind.mjs:70  const ROI_PX = 700, PXT = 50
+      output/colour/colour.mjs:400,409,412,782,854,866   the plate + the scale arm
+      output/colour/sheet/sheet.mjs:38,209 the published sheet quotes it
+    NOTE the shape of the blast radius: `PXT` is DEFINED THREE TIMES INDEPENDENTLY
+    (metric.mjs:9, shot.mjs:28, and a pinned copy) and re-declared as a local
+    `const PXT = 50` in twelve more files. Retiring it is not one edit.
+    ⚠ NOTHING UNDER js/ USES IT. The two grep hits in js/coinsheet.js:36 and
+    js/lavatiles.js:27-28 are the letters "PXT" inside base64 image data.
+    So this constant has never touched the shipped renderer. MEASURED.
+
+(b) IS PLATE-SAMESCALE-2X.png NORMALISED PER-TILE OR PER-STONE?  CONFIRMED: PER-TILE.
+    output/colour/colour.mjs:782   `const kScale = oursCellMid / 50;`         CITED
+    output/colour/colour.mjs:787   `const oursD = boxDown(ours, kScale);`     CITED
+    output/colour/colour.mjs:927-928  the left panel crops the REFERENCE at native
+      resolution, the right panel crops `oursD`, both then nearest x2.        CITED
+    output/colour/COLOUR.txt:119   oursCellMid = 52.473 device px  MEASURED there
+    output/colour/COLOUR.txt:123   ratio 1.0495                              CITED
+    THE BASIS IS THE CELL. No stone measurement enters the plate's construction,
+    so the plate did NOT assume its own conclusion and the three eye votes do NOT
+    collapse to a caution on that ground. The orchestrator's reading is confirmed.
+
+(c) THE PREDICTED DIRECTION OF THE PLATE'S ERROR.
+    The plate's left panel is the reference around y = 400. MEASURED there, its
+    dot pitch is 24.86 px, so at the plate's x2 it is 49.7 plate px per pitch.
+    The right panel is our board normalised to 50 px per TILE, so at x2 it is
+    100.0 plate px per cell. (Our own pitch at that depth measures
+    52.46 px and 52.473/1.0495 = 50.00, so the normalisation does what it says.)
+
+    RATIO OF DISPLAYED MAGNIFICATION, OURS / REFERENCE:  2.01x
+    THE PREDICTION IN PREREG ④(c) WAS "roughly TWICE". **IT CONFIRMS** — under
+    ONE DOT PER CELL on the reference, which is the same unclosed binary as §3.
+    Under TWO dots per cell the reference's cell is 49.7 px, the ratio is
+    1.01x, and **THE PREDICTION REFUTES**. Both are stated because the
+    binary is genuinely open; the orchestrator computed 2x from constants it read
+    and this round has now measured the reference term of it, but not the binary.
+
+    IF IT CONFIRMS, THE CONSEQUENCE IS THE ONE PREREG ④(c) NAMED: our board was
+    shown at twice the magnification it should have been, so our stones were
+    displayed ~2x LARGER than they should be relative to the reference — and
+    three eyes called ours finer ANYWAY. The plate was biased AGAINST Side A and
+    Side A survived it.
+    CORRECTED PLATE WRITTEN: PLATE-SAMESCALE-CORRECTED.png  (1768x1323)
+
+================================================================================
+7. THE SECOND REFERENCE — THE DOCK. WHAT IT CAN AND CANNOT SAY.
+================================================================================
+  photo_2026-08-12_11-27-06.jpg. Its pool is WATER, not lava, so the project's
+  warm ruler (lib2.mjs:96) is exactly INVERTED on it and is not used; the water
+  mask is a cyan-hue rule declared in rvsubj.mjs. This is the one place in this
+  round where the two subjects do not share a rule, and the dock is therefore a
+  SECOND reference and is NEVER pooled with the first.
+
+  ⚠ THE DOCK CANNOT SUPPLY PREREG ①'S COUNT, AND THE REASON IS ITSELF THE
+  FINDING. Its surface unit is a PLANK, and a plank SPANS THE WHOLE WALKWAY:
+     DOCK-H1   band 73.0 px, n 20, STONES ACROSS 1.00 [1.0,1.0]
+     DOCK-V1   band 68.0 px, n 27, STONES ACROSS 1.00 [1.0,2.0]
+     DOCK-V2   band 68.0 px, n 31, STONES ACROSS 3.00 [2.0,3.0]
+  so the count across the channel is ONE, or two where a walkway is doubled.
+  That is the far end of the same axis the reference sits on: this studio's other
+  Pac-Man board puts a SINGLE surface unit across its channel. Ours puts five to
+  seven. Reported as CORROBORATION OF DIRECTION and never as a number in the
+  ratio — a plank is not a cobble and nobody should pretend otherwise.
+
+================================================================================
+8. RANKED UNCERTAINTIES. DEFAULT TO UNCERTAINTY OVER CONFIDENCE.
+================================================================================
+  1. **ONE DOT PER CELL, OR TWO, ON THE REFERENCE?** WORTH THE WHOLE ANSWER and
+     it is the largest uncertainty here by a wide margin. Every reference figure
+     in dot-pitch units halves under two-per-cell, the §3 ratio falls to
+     1.06x — "ours already right" — and §6(c)'s prediction flips from
+     CONFIRM to REFUTE. TWO INDEPENDENT ROUNDS HAVE NOW LANDED ON IT
+     (STONESCALE.txt §6.1 and this one) and neither closed it. IT SHOULD BE THE
+     NEXT THING ANYBODY DOES.
+  2. **THE CONTROL'S OWN VERDICT.** See §1. Read the per-bar result, not a
+     summary of it, before quoting any number in §3.
+  3. **THE CHANNELS ARE NOT THE SAME STRUCTURES.** The finder, given one rule,
+     returns bands of 2.76 dot pitches on the reference and
+     1.90 on ours. §3 divides by that, which is the right thing to do and
+     is also a bigger correction than anybody wanted the decisive statistic to
+     need. If the reference's wide wall masses are a different ART OBJECT from
+     our causeways — plausible — the division is comparing across kinds.
+  4. **THE WIDTH-VARIATION FILTER IS SET LOOSE AND IT HAD TO BE.** rvchan.mjs WCV
+     is 0.30. At 0.15 the reference offered ONE admissible channel and our board
+     four, because the reference is a photographed scene and ours is a uniform
+     projected recess. A tight filter here selects for our board's regularity.
+  5. **COVERAGE IS ASYMMETRIC.** The reference's dot beads sit ON its causeways
+     and a transect that touches one is dropped, so the reference is measured on
+     the gaps between its dots. Our board is measured dots-off with no such loss.
+     Same rule, different coverage.
+  6. **ONE AXIS.** Everything here is a transect perpendicular to a band, in
+     image space. Neither board was measured along the other axis.
+  7. **THE DOCK IS NOT A COBBLE BOARD.** §7. It corroborates a direction and
+     supplies no number.
+
+================================================================================
+9. WHAT THIS RUN WROTE (all inside output/stonescale/resolve/)
+================================================================================
+  instrument  rvgrab.mjs rvlib.mjs rvseg.mjs rvcount.mjs rvchan.mjs rvsubj.mjs
+              rvmeasure.mjs rvctrl.mjs rvdots.mjs rvdraw.mjs rvplate.mjs rvresolve.mjs
+  probes      rvpool.mjs rvprofile.mjs rvpeek.mjs rvzoom.mjs  (vote on nothing)
+  tuning      _sweep.mjs _sweep2.mjs _sweep3.mjs _sweep4.mjs _dbg*.mjs _try*.mjs
+              _map.mjs _dots.mjs _tune.mjs   (synthetic-only; vote on nothing)
+  subjects    OURS-DOTSON.bin OURS-DOTSOFF.bin REF.bin DOCK.bin SUBJECTS.json GRAB.log
+  results     RESOLVE.txt RESOLVE.json
+  overlays    OVERLAY-REF.png OVERLAY-OURS.png OVERLAY-DOCK.png
+              OVERLAY-REF-MERGEARM.png OVERLAY-OURS-MERGEARM.png OVERLAY-CONTROL.png
+              MAP-REF.png MAP-OURS.png PLATE-SAMESCALE-CORRECTED.png
+              EYECHECK-REF-vs-OURS.png EYECHECK-MERGEARM.png  (node rvzoom.mjs [T])
+  peeks       PEEK-*.png POOL-*.png   (looked at before anything was measured)
+
+  RE-RUN:  node rvgrab.mjs   (Chrome, port 5861)   then   node rvresolve.mjs
+           then  node rvzoom.mjs  and  node rvzoom.mjs T
+
+  NOTHING under swoobah-man/js/ was read-modified. output/ was dirtied ONLY
+  inside output/stonescale/resolve/. No gate was re-baselined or re-pinned.
