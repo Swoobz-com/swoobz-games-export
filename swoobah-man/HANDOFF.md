@@ -15,9 +15,14 @@ Where they disagree, THIS block wins.)*
 
 ## 0. TIM'S FOUR DECISIONS ARE IN. §4.1's "waiting on Tim" IS CLOSED.
 
+> ### ⚠ SUPERSEDED IN PART BY TIM'S SECOND ROUND OF DECISIONS, LATER THE SAME DAY.
+> **Read §0b below before acting on row 1 or rows 3/4 of this table.** `K` is **0.367**, not
+> 0.458. The sign has **landed**. `RECESS_M` and `COB_AO_A` are **not** decided from the first
+> sheets. The table is kept because rows 2 and 3 are still the reasoning of record.
+
 | | decision |
 |---|---|
-| **1. FACE HEIGHT** | **0.458 — LOCKED.** The anchor and the eye agree, and it is the value the two-reference measurement supports. **Not a free parameter in any solve.** |
+| **1. FACE HEIGHT** | ~~**0.458 — LOCKED.**~~ **→ 0.367, see §0b①.** The 0.458 anchor is what the two-reference measurement supports and it stays on the record beside the pick; **the eye governs.** |
 | **2. `RECESS_M`** | **RE-SOLVE, DO NOT CLAMP.** The reference's 22.0% lava was measured on an image whose walls already covered lava, so our inset was solved against a target that already assumed a face. Constraint: **VISIBLE lava after face occlusion = 22.0%**, same two-route agreement discipline as the original solve. *"Clamping the face to protect a stale solve would be tuning the wrong constant to preserve an artefact."* |
 | **3. THE FONT** | **INTO THE BUILD NOW**, not with the map round. *"A game whose board silently renders differently when a CDN blinks is a shipping defect wearing an instrument costume."* Same commit: the cast atlas decode into the ready condition. **DONE — `ee4c891`.** |
 | **4. `COB_AO_A`** | **LADDER APPROVED** — 0.25 / 0.5 / 0.9 / 1.4994 at the judged crop, ONE sheet, folded into step 3's deliverables so it is judged **on the faced board**. Judging the base shadow on the pre-face board would be choosing against a frame about to change. |
@@ -25,7 +30,68 @@ Where they disagree, THIS block wins.)*
 **STEP 3 BUILD ORDER, AS TIM SET IT:** font+ready fix → `RECESS_M`/face joint solve →
 face lands with the two predictions tested (trough migration, inversion correction) →
 `COB_AO_A` ladder sheet → deliverables: causeway crop, three positions at 377, hero shot,
-ladder sheet. **Then Tim's eye, then the map candidates.**
+ladder sheet. **Then Tim's eye, then the map candidates.** — ALL DONE; see §0b.
+
+---
+
+## 0b. TIM'S SECOND ROUND, 2026-08-21 — decided FROM THE SHEETS. THIS GOVERNS.
+
+**⭐ ① THE FACE: GATED, AND LIGHTER. AND `K` MOVES TO 0.367 ON AN EYE VERDICT.**
+> *"The face is drawn ONLY on pool edges — never over a channel — accepting partial coverage;
+> the reference's walls live on big pool edges anyway, and a face that deletes 46 of 46 veins
+> is a playability regression the bar correctly blocked. AND the height re-opens: Tim's eye
+> pick from the mock sheet was K=0.367 (the second panel), not the 0.458 anchor — that pick
+> was never posted; it is now. Record as an eye verdict, anchor value noted beside it."*
+
+**`K = 0.367` GOVERNS. `0.458` IS THE MEASURED TWO-REFERENCE ANCHOR AND STAYS ON THE RECORD
+BESIDE IT — not deleted, not the operative value.** §3⑦ says a term entering on an eye verdict
+exits past one; the converse is now also on the record — **a measured anchor does not silently
+outrank a posted eye verdict.**
+**⚠ AND LOWERING K IS NOT THE REMEDY — DO NOT REPORT IT AS ONE.** A horizontal 1-cell wall's
+vein is **0.186 cells** deep; the face at K 0.367 is **0.299 cells** — still covering it twice
+over. **Only the gate saves the veins.**
+
+**② THE FAR-TROUGH SIGN: LANDED — `c075818`.** *"S0F is visibly the best far-row state."*
+The board shipped is **bit-identical to the S0f panel Tim judged** (`ef6b078c9064b762c465…`),
+so there is no ambiguity about which board the verdict was given on. `_qa-recess` ALL GREEN,
+every control RED, ROUTE-vs-LAVA **14 → 11**, `validate` 61/4.
+
+**③ + ④ `RECESS_M` AND `COB_AO_A` ARE *NOT* DECIDED FROM THE FIRST SHEETS.**
+> *"In every crop the ember grid and its rings dominate the eye; the pools and stone bodies
+> are being judged through a curtain of money."*
+Both ladders re-render **DOTS-OFF**, same crops, same values, with-dots as a companion strip.
+**PROVISIONAL LEANS TO BE CONFIRMED, NOT ASSUMED: `RECESS_M` 0.430** (the like-for-like target
+with the reference's ember dots excluded) **and `COB_AO_A` 1.4994.** Neither is landed.
+
+**⭐ ⑤ NEW STANDING RULE — DOTS-OFF IS THE PRIMARY FRAME FOR EVERY ART JUDGMENT, FOREVER.**
+> *"The board is judged as a place first, the money layer on top second. And the compact-map
+> candidates render dots-off FIRST for the pick. This is RENDER-ONLY: dot count, positions and
+> collection logic never move; it is a preview flag, not a game change."*
+
+**BUILT AND PROVED — `50ba0af`.** `G.COIN.draw(false)` · `js/game.js:5260`. Five arms: the
+default moved **no pixel**; the flag moves 649,556 px; a real run (**509 → 453 dots eaten, 56
+rungs, banked at the GATE**) is **identical in every field** with the money hidden; restore is
+byte-exact; and **structurally** `DOTS_DRAW` has exactly ONE behavioural read in the whole game,
+guarding a draw call, with **zero occurrences in any of the four money files** — it is a `var`
+in game.js's own closure and is not in their scope chain.
+*Its arm C took three drafts and the first two PASSED while the player never left spawn. A
+behavioural arm says "not in the run I tried"; the structural arm says "there is no path".
+Both ship, because neither is sufficient alone.*
+
+**⑥ HIGGSFIELD IS AVAILABLE DIRECTLY IN-SESSION** — MCP connected. **Balance 649.75, ultra.**
+Legitimate uses: donor textures for the face, the cave/environment plate, stone/lava patches,
+reference-style material studies. **RULES: check balance first · batch-plan and ASK TIM before
+any spend beyond a couple of images · prefer generate-once-measure-after over iterating
+generations · every generated asset passes the SAME measurement gates and eye verdicts as
+authored art — generation is a DONOR SOURCE, NEVER A BYPASS · log every generation (prompt,
+credits, where it landed) so the spend is auditable.**
+**THE NAMED CANDIDATE:** DROPMOCK's unverified (b) — the face's cobbles are currently the
+causeway's own, shifted 41 px, *"a stand-in for a cobble lattice authored on the wall"*. That is
+a real gap a donor texture could close. **Not spent. Propose before generating.**
+
+**ORDER FROM HERE (Tim):** sign fix lands ✅ → gated face at 0.367 with the `RECESS_M` joint
+solve → dots-off ladders for the two picks → **then the map candidates (dots-off first, per ⑤).**
+*"The instrument work is done; everything from here is visible."*
 
 ## 1. WHAT HAS LANDED THIS SESSION
 
