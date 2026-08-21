@@ -1,0 +1,103 @@
+PREREG — THE GATED FACE AT K = 0.367, AND THE RECESS_M JOINT RE-SOLVE
+Written 2026-08-21 BEFORE any gating code exists. Committed before dispatch.
+THE ORCHESTRATOR WROTE THIS. THE MAKER DID NOT. (house law section 5)
+
+--------------------------------------------------------------------------------
+TIM'S DECISION ①, 2026-08-21 — verbatim, because two things in it changed
+--------------------------------------------------------------------------------
+"FACE: gated, and lighter. The face is drawn ONLY on pool edges — never over a
+channel — accepting partial coverage; the reference's walls live on big pool edges
+anyway, and a face that deletes 46 of 46 veins is a playability regression the bar
+correctly blocked. AND the height re-opens: Tim's eye pick from the mock sheet was
+K=0.367 (the second panel), not the 0.458 anchor — that pick was never posted; it is
+now. Record as an eye verdict, anchor value noted beside it. RECESS_M joint-solve uses
+the gated face."
+
+⭐ **K IS NOW 0.367 BY EYE VERDICT.** The 0.458 anchor is NOT deleted from the record —
+it is the two-reference measured anchor and it stays noted beside the pick. What changed
+is which one governs: **the eye does.** This project has an explicit law that a term
+entering on an eye verdict exits past one (session 14, learning ⑦); the converse holds
+here — a measured anchor does not silently outrank a posted eye verdict.
+**K IS NOT A FREE PARAMETER IN THIS ROUND. It is 0.367.**
+
+--------------------------------------------------------------------------------
+WHY THE GATE — the measurement that forced it (output/face3c/CENSUS3C.txt)
+--------------------------------------------------------------------------------
+At K = 0.458, ungated:  ROUTE-vs-LAVA 13 -> 168 (4.2x the bound of 40), and 46 of 46
+HORIZONTAL 1-cell-wall veins dead, 25 of 201 vertical.
+The arithmetic that makes it structural rather than a matter of degree:
+  a horizontal 1-cell wall's vein is 2 x (0.5 - 0.407) = 0.186 cells deep
+  the face over it at K 0.458 is 0.458 x 0.814          = 0.373 cells tall
+Covered twice over. At K = 0.367 the face is 0.299 cells — STILL covering it twice over.
+**LOWERING K DOES NOT FIX THIS. ONLY THE GATE DOES.** Do not report the height change as
+if it were the remedy.
+
+--------------------------------------------------------------------------------
+WHAT "NEVER OVER A CHANNEL" MEANS, AND THE ONE THING NOT TO ASSUME
+--------------------------------------------------------------------------------
+The renderer already has a channel measure: `ck`, consumed by `recessInset(ck)`
+(js/game.js:3500-3504) as `m = RECESS_M - CHAN_WIDEN * ck`. The cooled rocks are already
+gated on a sibling quantity (`room`) — **read how that gate is written and follow its
+shape rather than inventing a second idiom.**
+
+**THE MAKER CHOOSES THE THRESHOLD AND MUST DEFEND IT AS A MEASUREMENT, NOT A TASTE.**
+Sweep it. Report, for each candidate threshold: veins alive, ROUTE-vs-LAVA, and what
+FRACTION OF THE FACE SURVIVES. Tim accepted partial coverage; he did not accept an
+arbitrary constant. The threshold that ships is the one whose numbers are on the page.
+
+**DO NOT ASSUME THE GATE IS SUFFICIENT.** The previous maker measured that 71 cells are
+thin-wall against a census of 168 — **so the remaining ~97 is the whole wall population
+dimming, not the veins.** A `ck` gate addresses the 71. If the census does not come under
+40 with the gate in, SAY SO AND STOP; do not widen the gate until the number complies.
+
+--------------------------------------------------------------------------------
+THE BARS
+--------------------------------------------------------------------------------
+B0  H_row = K * bandWidth(row) * lipComp — NOT * lipW. Unchanged from PREREG-3c B0.
+    Quote the line you wrote, file and line. It is already correct in the shipped face
+    path; this bar exists so a refactor cannot silently undo it.
+
+B1  ⭐ THE VEINS LIVE. This is the bar the whole round exists for.
+    HARD: 0 of 46 horizontal and 0 of 201 vertical 1-cell-wall veins may go dead beyond
+    the SHIPPED board's own baseline (2 H / 1 V). Report both, and report the shipped
+    control in the same run — not carried over.
+
+B2  ⭐ ROUTE-vs-LAVA UNDER 40 of 1150. The shipped board now reads 11 (post-sign,
+    _qa-recess) / 9 (census3c's own instrument). Report on BOTH instruments, control
+    first. Above 40 STOPS THE ROUND — unchanged, and it is Tim's call, not the maker's.
+
+B3  THE JOINT SOLVE, RE-RUN AGAINST THE GATED FACE. The face's footprint has changed in
+    BOTH area and shape, so m* changes. Solve V(m*) for BOTH targets and report both:
+      dots IN   0.2200   (the reference's warm fraction taken at face value)
+      dots OUT  0.1875   (the same box with the reference's ember dots excluded)
+    Two independent routes, board space and device space, agreeing to 0.01 as before.
+    **DO NOT LAND RECESS_M.** It stays 0.469 on disk; Tim picks from a dots-off ladder.
+    Report the value, not the commit.
+    NOTE: at K=0.458 ungated the dots-out pairing MISSED the 0.01 bound (0.0172). The
+    gated face is smaller, so the coupling is weaker and it may now agree. Report whether
+    it does — that is informative either way and it was NOT true before.
+
+B4  PARTIAL COVERAGE IS QUANTIFIED, not shrugged at. What fraction of camera-facing pool
+    edge carries a face after gating? Tim accepted partial; he is entitled to know how
+    partial. Report it as a number and show it in a frame.
+
+B5  THE MONEY IS UNTOUCHED. round/math/tables/entities byte-identical vs 0bad3d6.
+
+B6  validate.mjs 61 PASS / 4 FAIL. _qa-recess ALL GREEN with EVERY CONTROL RED — and if
+    a control goes blind because the face's shading survives VIEW.RECESS.flat, that is
+    the defect the last round already hit once (FACE_SHADE); fix it the same way.
+
+B7  DOTS-OFF IS THE PRIMARY FRAME for every picture this round produces (Tim's standing
+    rule ⑤). `G.COIN.draw(false)`. With-dots as the companion, never instead.
+
+--------------------------------------------------------------------------------
+WHAT THIS ROUND MAY NOT DO
+--------------------------------------------------------------------------------
+- MAY NOT change K. It is 0.367 by eye verdict.
+- MAY NOT land RECESS_M, or COB_AO_A, or any art constant other than the face's own
+  gating. One variable.
+- MAY NOT refit the CROWN (SPILL_A / CONTACT_A). Still forbidden, still its own round.
+- MAY NOT build the step ridges.
+- MAY NOT re-pin, re-baseline or widen any existing gate.
+- MAY NOT ship the face ON if B1 or B2 fails. The switch stays false and Tim decides,
+  exactly as last round — that clause is the reason this round exists at all.
