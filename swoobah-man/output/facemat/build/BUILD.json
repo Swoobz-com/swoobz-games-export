@@ -1,0 +1,143 @@
+{
+ "round": "FACE MATERIAL v2 — BUILD AND SWITCH ON (steps 1 and 2 of Tim's 2026-08-22 order)",
+ "at": "2026-08-22",
+ "shippable": false,
+ "shippableWhy": "the ladder is not re-derived; every artefact of this round carries that",
+ "subject": {
+  "gameJsSha256_12": "7dc1776e58b8",
+  "gameJsSha256_12_before": "459f102ad956",
+  "head": "7d1e45b",
+  "branch": "swoobah/mobile-p0-and-mote-discipline",
+  "committed": false
+ },
+ "moneyFiles": {
+  "baseline": "0bad3d6",
+  "method": "git hash-object js/<f> vs git rev-parse 0bad3d6:swoobah-man/js/<f>",
+  "round.js":    { "worktree": "ef1de09a7e443ad21e000798c5dd85ad91935038", "baseline": "ef1de09a7e443ad21e000798c5dd85ad91935038", "identical": true },
+  "math.js":     { "worktree": "fdf2366ee7a861aa43dae6401478b454d19ae092", "baseline": "fdf2366ee7a861aa43dae6401478b454d19ae092", "identical": true },
+  "tables.js":   { "worktree": "adf5f71c5827a043444280fbcaf63dfe7b2ccb51", "baseline": "adf5f71c5827a043444280fbcaf63dfe7b2ccb51", "identical": true },
+  "entities.js": { "worktree": "093c2fdae4cc312506636c149edba8fa4b8691cd", "baseline": "093c2fdae4cc312506636c149edba8fa4b8691cd", "identical": true }
+ },
+ "edits": [
+  { "site": "js/game.js:3376-3433", "what": "faceFoot(u), FACE_LIFT_0, FACE_SEAM_EMIT true, FACE_SEAM_G 3.0" },
+  { "site": "js/game.js:4952-4967", "what": "the face branch: `Ynog *= wallV` becomes conditional on !FACE_SEAM_EMIT, and seamW takes a FACE_SHADE-gated foot glow on faceFoot(faceU)" },
+  { "site": "js/game.js:3227-3241", "what": "FACE_ON false -> true, Tim's 2026-08-22 instruction quoted at the site" },
+  { "site": "js/game.js:3914",      "what": "REC_SHIP gains faceSeamG / faceSeamEmit" },
+  { "site": "js/game.js:8884-8911", "what": "runtime hooks V.RECESS.faceSeamG / faceSeamEmit, unconditional recRaster+texBake drop, null restores REC_SHIP" }
+ ],
+ "constants": { "FACE_ON": true, "FACE_K": 0.367, "FACE_CK0": 0.0, "FACE_CK1": 0.3,
+                "FACE_SEAM_EMIT": true, "FACE_SEAM_G": 3.0, "RECESS_M": 0.42, "COB_S": 0.286 },
+
+ "seamRatio": {
+  "ruler": "output/dropface/facedet.mjs faceVsTopCore; subject builder facemat.mjs:83-155 copied verbatim",
+  "cited": { "reference": { "face": 0.0316, "top": 0.0841, "ratio": 0.376, "src": "FACEMAT.txt:89" },
+             "oursV1":    { "face": 0.0423, "top": 0.0312, "ratio": 1.357, "src": "FACEMAT.txt:237" } },
+  "measured": {
+   "S0-noface": { "fp": "eae7919d3b0c4881", "face": 0.0454, "top": 0.0458, "ratio": 0.990, "bin": [814,1204], "h": 33.31, "walks": 82 },
+   "v1":        { "fp": "4eb2ee38e2ec364d", "face": 0.0423, "top": 0.0312, "ratio": 1.357, "bin": [37,427], "h": 32.16, "walks": 90, "reproducesFACEMAT": true },
+   "v2-G0":     { "fp": "2816160b7fee187a", "face": 0.0403, "top": 0.0308, "ratio": 1.306, "bin": [37,427], "h": 31.46, "walks": 90 },
+   "v2-G1":     { "fp": "fff1f70d1bf54f3e", "face": 0.0419, "top": 0.0310, "ratio": 1.351, "bin": [37,427], "h": 31.33, "walks": 90 },
+   "v2-G3":     { "fp": "38ad75627376a92f", "face": 0.0417, "top": 0.0311, "ratio": 1.341, "bin": [37,427], "h": 31.37, "walks": 86, "SHIPPED": true },
+   "v2-G6":     { "fp": "3611c1f7ccbe3a5c", "face": 0.0424, "top": 0.0619, "ratio": 0.685, "bin": [817,1206], "h": 45.74, "walks": 84, "comparable": false, "why": "the detector fell into a DIFFERENT depth bin" },
+   "v2-G30":    { "fp": "ee7139afc1dd3e47", "face": 0.0497, "top": 0.0443, "ratio": 1.122, "bin": [817,1206], "h": 33.16, "walks": 95, "comparable": false, "why": "different depth bin" },
+   "ungated":   { "fp": "7a0cbc9ae13ebbfa", "faceDetected": false }
+  },
+  "achieved": 1.341,
+  "verdict": "the ratio did NOT move outside the instrument's own geometry noise. The mechanism hypothesis (undoing the diffuse dim takes dark seams off the face) is the right SIGN and one twentieth of the distance. The gap lives in the DENOMINATOR — our top's 0.0312 against the reference's 0.0841 — which is the cobble field, which is an open decision.",
+  "notDone": { "what": "raise the top's crack density (brief item 2)",
+               "knobs": ["COB_GROUT 0.062", "COB_S 0.286"],
+               "why": "COB_S is the subject of an OPEN UNCLOSED BINARY that is Tim's to close (git 4f0035a). Pulling it decides that binary by the back door, on the whole board, in a round briefed on faces." }
+ },
+
+ "profile": {
+  "unit": "median linear Y at u, divided by the TOP SURFACE level in the same column (DROPFACE A5's unit). u=0 at the lava contact.",
+  "citedReference": { "contact": 3.65, "s_h_0.90": 0.71 },
+  "u":      [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95],
+  "v1":     [3.1540, 1.5350, 1.0219, 0.8418, 0.7647, 0.7448, 0.7070, 0.7633, 0.8814, 1.1490],
+  "v2-G0":  [3.1978, 1.5899, 1.0541, 0.8759, 0.7884, 0.7786, 0.7286, 0.7790, 0.8938, 1.1490],
+  "v2-G3":  [3.4905, 1.6628, 1.0832, 0.8879, 0.7902, 0.7850, 0.7293, 0.7801, 0.8941, 1.1497],
+  "v2-G12": [3.8583, 1.7908, 1.1211, 0.9085, 0.7975, 0.7942, 0.7306, 0.7803, 0.8941, 1.1507],
+  "G3_over_v1": [1.107, 1.083, 1.060, 1.055, 1.033, 1.054, 1.032, 1.022, 1.014, 1.001],
+  "verdict": "the addition is bottom-weighted by a factor of a hundred: +10.7% at the foot, +3% mid-wall, +0.1% at the crown — the shape the brief's item 1 and FACEMAT's build note both ask for.",
+  "whyG3notG69": "G~6.9 would put the u=0.05 BIN median on the reference's 3.65 CONTACT value, which is over-fitting a bin to a point. The body already delivers 3.65 at u=0 exactly by construction (wallV 0.6916 x (1+FACE_LIFT[0] 4.2833))."
+ },
+
+ "size": {
+  "faceRuns": 1535,
+  "faceHeightDevicePx": { "p10": 3, "median": 29, "p90": 49, "max": 74 },
+  "faceHeightCssPx_median": 9.67,
+  "faceHeightCells_median": 0.541,
+  "cellMidDevicePx": 53.6, "cellMidCssPx": 17.9, "dpr": 3,
+  "cobbleDevicePx": 15.3, "cobbleCssPx": 5.11,
+  "faceInCobbles": 1.89,
+  "seamShareOfFace": 0.1544,
+  "edgeCoverage": { "edges": 7501, "carryingFace": 1863, "pct": 24.8, "summedGate": 1312.8,
+                    "note": "js/game.js:3235 still tells Tim 29.2%, which was taken at m 0.469. At m 0.420 it is 24.8%." },
+  "verdict": "at true size the face reads as a RAISED WALL, not as a glowing crack lattice. 1.89 cobbles tall with 15.4% seam area cannot carry a lattice at any glow amplitude. The two levers that would (FACE_K, COB_S) are both Tim's."
+ },
+
+ "gates": {
+  "census": {
+   "statistic": "census3c.mjs:31-160 extracted byte-for-byte (_kit.txt), itself _qa-lavatex.mjs:482-546",
+   "boundPREREG3cB2": "40 of 1150",
+   "rows": [
+    { "board": "SHIPPED 25x50",  "arm": "S0 face OFF (control)", "facePx": 0,      "wrong": 3,   "cells": 1150, "rate1150": 3.0,   "deadH": [1,46],  "deadV": [1,201] },
+    { "board": "SHIPPED 25x50",  "arm": "v1 gated",              "facePx": 43102,  "wrong": 23,  "cells": 1150, "rate1150": 23.0,  "deadH": [1,46],  "deadV": [1,201] },
+    { "board": "SHIPPED 25x50",  "arm": "v2 gated",              "facePx": 43102,  "wrong": 23,  "cells": 1150, "rate1150": 23.0,  "deadH": [1,46],  "deadV": [1,201] },
+    { "board": "SHIPPED 25x50",  "arm": "v2 UNGATED",            "facePx": 200531, "wrong": 132, "cells": 1150, "rate1150": 132.0, "deadH": [44,46], "deadV": [21,201], "overBound": true },
+    { "board": "SCAFFOLD 28x31", "arm": "S0 face OFF (control)", "facePx": 0,      "wrong": 3,   "cells": 756,  "rate1150": 4.6,   "deadH": [1,52],  "deadV": [2,104] },
+    { "board": "SCAFFOLD 28x31", "arm": "v1 gated",              "facePx": 36416,  "wrong": 20,  "cells": 756,  "rate1150": 30.4,  "deadH": [1,52],  "deadV": [2,104] },
+    { "board": "SCAFFOLD 28x31", "arm": "v2 gated",              "facePx": 36416,  "wrong": 20,  "cells": 756,  "rate1150": 30.4,  "deadH": [1,52],  "deadV": [2,104] },
+    { "board": "SCAFFOLD 28x31", "arm": "v2 UNGATED",            "facePx": 165566, "wrong": 110, "cells": 756,  "rate1150": 167.3, "deadH": [50,52], "deadV": [13,104], "overBound": true },
+    { "board": "SCAFFOLD 27x31", "arm": "S0 face OFF (control)", "facePx": 0,      "wrong": 2,   "cells": 729,  "rate1150": 3.2,   "deadH": [1,50],  "deadV": [3,108] },
+    { "board": "SCAFFOLD 27x31", "arm": "gated face",            "facePx": 42717,  "wrong": 23,  "cells": 729,  "rate1150": 36.3,  "deadH": [1,50],  "deadV": [3,108] },
+    { "board": "SCAFFOLD 29x31", "arm": "S0 face OFF (control)", "facePx": 0,      "wrong": 5,   "cells": 783,  "rate1150": 7.3,   "deadH": [1,54],  "deadV": [5,143] },
+    { "board": "SCAFFOLD 29x31", "arm": "gated face",            "facePx": 47667,  "wrong": 28,  "cells": 783,  "rate1150": 41.1,  "deadH": [1,54],  "deadV": [5,143], "RED": "over the bound as a RATE (41.1 > 40); UNDER it as a raw count (28 < 40). The bound's denominator has never had to be decided before. NOT decided here." }
+   ],
+   "shuffledControl": { "worstLive": 132, "bestShuffled": 283, "pass": true }
+  },
+  "ungatedAt0420": {
+   "question": "js/game.js:3173-3188 — the premise that the ungated face kills all 46 horizontal veins was NEVER measured at m 0.420",
+   "answer": "MEASURED. 44 of 46 H and 21 of 201 V dead, census 132 of 1150 = 3.3x the bound. The premise HOLDS. THE GATE STAYS.",
+   "citedAt0469": "46 of 46 H, 22 of 201 V (js/game.js:3208)"
+  },
+  "qaRecess": {
+   "faceOn":  { "checks": "all green", "controlsRed": "6 of 7", "blind": "the FLAT lip control (VIEW.RECESS.flat)", "route": "23 of 1150", "lipFarPeak": 5.91, "contactInBand": "4 of 4" },
+   "faceOff": { "checks": "ALL GREEN, AND EVERY CONTROL WENT RED", "route": "3 of 1150", "lipFarPeak": 6.49, "contactInBand": "3 of 4" },
+   "regression": {
+    "what": "turning FACE_ON true makes _qa-recess.mjs:743's FLAT lip control stop going red",
+    "clause": "cn > 0.97 (deduced: cliftMax 2.36 < liftMin 2.90 holds, so the conjunction failed on the second clause; both arms print the same 2 dp)",
+    "cause": "`flat` zeroes FACE_SHADE but deliberately NOT the face GEOMETRY (js/game.js:8705-8709), so the flat board now has stone over lava at every gated crossing and 0.97 was chosen on a board with no face geometry",
+    "notDone": "0.97 was NOT moved, _qa-recess.mjs was NOT edited, the geometry was NOT added to `flat`. All three would be re-baselining a gate to keep it green.",
+    "candidateFixes": ["re-point the control at the FAR/north edge class, which cannot carry a face (facedet.mjs:346-349)", "split `flat` into flatShading and flatGeometry and take this control on the second"]
+   },
+   "sideEffect": "the face IMPROVES two lip numbers nobody aimed at: contact 3 of 4 -> 4 of 4 in band, FAR peak 6.49 -> 5.91 (9% toward the reference's 2.29)"
+  },
+  "validate": { "faceOn": { "pass": 61, "fail": 4 }, "faceOff": { "pass": 61, "fail": 4 },
+                "sameFour": true, "newFails": 0,
+                "four": ["509 coins never reached the screen", "frame 0 painted coins from 0 sheet cells", "coin highlight / coin shade fallback never painted", "settled board emitted no blits"],
+                "note": "all four are the headless coin-sheet stub; validate.mjs never rasterises the board, and the FACE_ON false control confirms rather than assumes that" }
+ },
+
+ "controls": {
+  "hookLiveness": { "arms": 8, "distinctFingerprints": 8, "pass": true },
+  "v1ReproducesFACEMAT": { "expected": "4eb2ee38e2ec364d", "got": "4eb2ee38e2ec364d", "pass": true },
+  "scaffoldSubstitution": "assertTook() read COLS/ROWS/scaffold marker back out of the live page on every scaffold arm",
+  "cropWasWrongFirstTime": "the first NEAR/FAR crops were chosen by eye and contained no face pixels, so v1 and v2 looked identical while their fingerprints differed. Recorded in look.mjs's header; the shipped windows are found by the face mask."
+ },
+
+ "frames": {
+  "status": "INTERNAL DEV ARTEFACTS — not a deliverable for Tim",
+  "fullStack": "every frame renders with FACE_ON true, gate [0.000,0.300], K 0.367, v2 material, base shadows, lip, far-trough sign. None is flat.",
+  "files": ["FRAME-<arm>.png", "SHEET-{NEAR,FAR}-{1,2,4}X.png", "FACE-{NEAR,FAR}-{1,2}X-<arm>.png"],
+  "armOrder": ["S0-noface", "v1", "v2-G0", "v2-G3", "v2-G6", "v2-G12"]
+ },
+
+ "openForTim": [
+  "PREREG-3c B2's bound is written '40 of 1150' and a 783-cell scaffold makes the denominator load-bearing: 29x31 reads 28 raw (under) and 41.1/1150 (over). Which reading governs?",
+  "the gated face covers 24.8% of camera-facing edges at m 0.420, not the 29.2% he was told at m 0.469",
+  "the face is 1.89 cobbles tall; a glowing CRACK LATTICE needs either a bigger FACE_K (his, locked) or a finer COB_S (the open binary). Neither was moved.",
+  "_qa-recess.mjs's FLAT lip control is blind while FACE_ON is true and its owner has to repoint it"
+ ],
+ "credits": { "spent": 0, "imagesGenerated": 0 }
+}

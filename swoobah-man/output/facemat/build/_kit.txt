@@ -1,0 +1,130 @@
+const KIT = `
+window.__J = (function () {
+  const G = window.SwoobahGame, V = G.VIEW, M = window.SwoobahMaze;
+  const lum = (r, g, b) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  function frame(opt) {
+    const devW = opt.devW, z = opt.z;
+    const cv = document.createElement('canvas');
+    cv.width = devW; cv.height = Math.round(devW * V.H / V.W);
+    const x = cv.getContext('2d', { willReadFrequently: true });
+    G.__setContextsForTest(x, cv);
+    if (V.TEX) V.TEX.on(!!opt.tex);
+    V.CAM.zoom(z);
+    const s = G.newGame();
+    if (!opt.spawn) { s.player.x = opt.col * V.TILE + V.TILE / 2; s.player.y = opt.row * V.TILE + V.TILE / 2; }
+    if (opt.noCoins) for (let i = 0; i < s.grid.orbs.length; i++) { s.grid.orbs[i] = false; s.grid.power[i] = false; }
+    x.clearRect(0, 0, cv.width, cv.height);
+    G.render(s);
+    if (opt.hideCast) {
+      s.player.x = -9999; s.player.y = -9999;
+      for (const h of (s.hunters || [])) { h.x = -9999; h.y = -9999; }
+      x.clearRect(0, 0, cv.width, cv.height);
+      G.render(s);
+    }
+    return { cv, x, w: cv.width, h: cv.height };
+  }
+  function legibility(tex, shuffle, DEV_W, CSS_W, SPOT) {
+    const f2grid = G.newGame().grid;
+    const fr = frame({ devW: DEV_W, z: 1.0001, col: SPOT.col, row: SPOT.row, tex, hideCast: true, noCoins: true });
+    const small = document.createElement('canvas');
+    small.width = CSS_W; small.height = Math.round(CSS_W * V.H / V.W);
+    const sx = small.getContext('2d', { willReadFrequently: true });
+    sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = 'high';
+    sx.drawImage(fr.cv, 0, 0, small.width, small.height);
+    const d = sx.getImageData(0, 0, small.width, small.height).data;
+    const scale = small.width / V.W;
+    const band = V.banner(2);
+    const vals = [], lab = [];
+    for (let r = 0; r < M.H; r++) for (let c = 0; c < M.W; c++) {
+      const cell = V.cell(c, r);
+      if (cell.cy > band.y0 - 6 && cell.cy < band.y1 + 6) continue;
+      const x0 = Math.round((cell.x0 + (cell.x1 - cell.x0) * 0.2) * scale);
+      const x1 = Math.round((cell.x0 + (cell.x1 - cell.x0) * 0.8) * scale);
+      const y0 = Math.round((cell.y0 + (cell.y1 - cell.y0) * 0.2) * scale);
+      const y1 = Math.round((cell.y0 + (cell.y1 - cell.y0) * 0.8) * scale);
+      let s2 = 0, n = 0;
+      for (let y = y0; y <= y1; y++) { if (y < 0 || y >= small.height) continue;
+        for (let x = x0; x <= x1; x++) { if (x < 0 || x >= small.width) continue;
+          const i = (y * small.width + x) * 4; s2 += lum(d[i], d[i + 1], d[i + 2]); n++; } }
+      if (!n) continue;
+      vals.push(s2 / n); lab.push(M.isWall(f2grid, c, r) ? 1 : 0);
+    }
+    let LB = lab;
+    if (shuffle) {
+      LB = lab.slice();
+      let seed = 0x53574f42;
+      for (let i = LB.length - 1; i > 0; i--) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const j = seed % (i + 1);
+        const t = LB[i]; LB[i] = LB[j]; LB[j] = t;
+      }
+    }
+    const open = [], lava = [];
+    for (let i = 0; i < vals.length; i++) (LB[i] ? lava : open).push(vals[i]);
+    const all = vals.slice().sort((a, b) => a - b);
+    let best = { err: Infinity, th: 0 };
+    for (let i = 0; i < all.length - 1; i++) {
+      const th = (all[i] + all[i + 1]) / 2;
+      const err = open.filter((v) => v > th).length + lava.filter((v) => v <= th).length;
+      if (err < best.err) best = { err, th };
+    }
+    const med = (a) => { const s3 = a.slice().sort((p, q) => p - q); return s3[s3.length >> 1]; };
+    return { cells: vals.length, openN: open.length, lavaN: lava.length, wrong: best.err,
+             errPct: +(100 * best.err / vals.length).toFixed(2),
+             openMed: +med(open).toFixed(5), lavaMed: +med(lava).toFixed(5),
+             gapRatio: +((med(lava) + 0.05) / (med(open) + 0.05)).toFixed(3) };
+  }
+  /* ══ B2's FIRST CLAUSE, ON THE SAME FRAME ═════════════════════════════════
+   * "the lava vein down every 1-cell wall stays continuous". Measured on the
+   * WHOLE-BOARD frame (z 1.0001) and not on the followcam pose, because the
+   * followcam pose does not contain the class most at risk: a face hangs
+   * straight over a HORIZONTAL 1-cell wall's whole vein and only over the top
+   * of a VERTICAL one's, and in the 393x852 pose 0 of the 46 horizontal 1-cell
+   * wall cells are on screen at all.
+   * The classifier is output/tilemock2/lib2.mjs:96 isLavaPx, inlined here
+   * because a page cannot import a node module. Y > 0.09, hue in [0,60], s > 0.35. */
+  const S2L = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  function isLavaPx(r, g, b) {
+    const Y = 0.2126 * S2L(r) + 0.7152 * S2L(g) + 0.0722 * S2L(b);
+    const mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255, d = mx - mn;
+    let h = 0;
+    if (d > 1e-9) {
+      if (mx === r / 255) h = 60 * (((g / 255 - b / 255) / d) % 6);
+      else if (mx === g / 255) h = 60 * ((b / 255 - r / 255) / d + 2);
+      else h = 60 * ((r / 255 - g / 255) / d + 4);
+    }
+    if (h < 0) h += 360;
+    return Y > 0.09 && h >= 0 && h <= 60 && (mx > 0 ? d / mx : 0) > 0.35;
+  }
+  function veins(DEV_W) {
+    const g0 = G.newGame().grid;
+    const w = (c, r) => (c < 0 || r < 0 || c >= V.COLS || r >= V.ROWS) ? false : M.isWall(g0, c, r);
+    const fr = frame({ devW: DEV_W, z: 1.0001, col: 12, row: 25, tex: true, hideCast: true, noCoins: true });
+    const d = fr.x.getImageData(0, 0, fr.w, fr.h).data;
+    const k = fr.w / V.W;
+    const H = [], VV = [];
+    for (let r = 0; r < V.ROWS; r++) for (let c = 0; c < V.COLS; c++) {
+      if (!w(c, r)) continue;
+      const thinH = !w(c, r - 1) && !w(c, r + 1), thinV = !w(c - 1, r) && !w(c + 1, r);
+      if (!thinH && !thinV) continue;
+      const b = V.cell(c, r);
+      const x0 = Math.round((b.x0 + (b.x1 - b.x0) * 0.2) * k), x1 = Math.round((b.x0 + (b.x1 - b.x0) * 0.8) * k);
+      const y0 = Math.round((b.y0 + (b.y1 - b.y0) * 0.2) * k), y1 = Math.round((b.y0 + (b.y1 - b.y0) * 0.8) * k);
+      let hot = 0, tot = 0;
+      for (let y = y0; y <= y1; y++) { if (y < 0 || y >= fr.h) continue;
+        for (let x = x0; x <= x1; x++) { if (x < 0 || x >= fr.w) continue;
+          const i = (y * fr.w + x) * 4; tot++; if (isLavaPx(d[i], d[i + 1], d[i + 2])) hot++; } }
+      if (!tot) continue;
+      (thinH ? H : VV).push(hot / tot);
+    }
+    const q = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.max(0, Math.round(p * (s.length - 1)))] : NaN; };
+    return { nH: H.length, nV: VV.length,
+             deadH: H.filter((v) => v === 0).length, deadV: VV.filter((v) => v === 0).length,
+             medH: q(H, 0.5), p10H: q(H, 0.1), medV: q(VV, 0.5), p10V: q(VV, 0.1) };
+  }
+  return { legibility, veins };
+}());
+`;

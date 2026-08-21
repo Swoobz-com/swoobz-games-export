@@ -1,0 +1,23 @@
+grabbed S0-noface  eae7919d3b0c4881
+grabbed v1         4eb2ee38e2ec364d
+grabbed v2-G0      2816160b7fee187a
+grabbed v2-G3      38ad75627376a92f
+grabbed v2-G6      3611c1f7ccbe3a5c
+grabbed v2-G12     c70eff3a7659ce35
+
+board 1131 x 1989 device px   cell ~53.6 device px  = ~17.9 CSS px
+face mask: 41097 device px differ between face-off and face-on (1.83% of the frame)
+FAR  window  x 816 y 483 260x170   face px in it 5463 (12.4%)
+NEAR window  x 732 y 1717 260x170   face px in it 7811 (17.7%)
+
+plates written: SHEET-{NEAR,FAR}-{1,2,4}X.png  (arm order: S0-noface | v1 | v2-G0 | v2-G3 | v2-G6 | v2-G12)
+                FACE-{NEAR,FAR}-{1,2}X-<arm>.png
+
+THE FACE'S OWN LIGHT, over the mask only. p99/median is the crack-vs-body contrast:
+arm         n px     median      p90       p99      p99/median
+S0-noface     41097  0.13903  0.25461  0.48639      3.498
+v1            41097  0.01255  0.03897  0.15778      12.569
+v2-G0         41097  0.01287  0.03944  0.15781      12.259
+v2-G3         41097  0.01299  0.04276  0.15914      12.255
+v2-G6         41097  0.01306  0.04470  0.16179      12.389
+v2-G12        41097  0.01315  0.04782  0.17994      13.685

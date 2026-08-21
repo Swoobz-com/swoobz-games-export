@@ -56,7 +56,18 @@ const REF_GOT = { gap1: 1.034, S_Y: 1.7385, S_W: 1.4225, p90: 23.6, med: 14.9, p
                   pool: 0.190, warm: 0.2185, lipFar: 2.29, lipNear: 0.74, contact: [0.67, 0.78],
                   vDec: [91, 146], sat: 0.543, ceilY: 0.7769 };
 const L = [0.298, -0.955];
-const PXT = 50;
+import { renderTilePx } from '../ruler/ruler.mjs';
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      const PXT = 50;
+ * PXT here is a RENDER TARGET, not a ruler: "render our board so a MID-BOARD
+ * cell comes out 50 device px", devW = round(PXT / per * V.W), where `per` is
+ * read out of the LIVE camera solve. That is a free choice of output resolution
+ * and this round's published numbers are only reproducible at it, SO THE VALUE
+ * DOES NOT MOVE — only its provenance does. It now comes from output/ruler/
+ * ruler.mjs's board-keyed registry, so the compact ~28x31 map candidate THROWS
+ * here instead of silently inheriting the 25x50 board's number.
+ * RULER SWEEP, 2026-08-22 — output/ruler/SWEEP.txt. */
+const PXT = renderTilePx('25x50', 'recess/measure.mjs');   // = 50, DERIVED from the registry
 
 /* ── the page ─────────────────────────────────────────────────────────────── */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',

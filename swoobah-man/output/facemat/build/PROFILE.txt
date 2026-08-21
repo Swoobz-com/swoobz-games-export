@@ -1,0 +1,50 @@
+FACE MATERIAL v2 — THE FACE'S HEIGHT AND ITS PROFILE
+================================================================================================
+js/game.js sha256[0:12] 7dc1776e58b8   port 5900   board 1131 x 1989 device px, DPR 3
+live constants read from the page: FACE_K 0.367  gate [0, 0.3]  RECESS_M 0.42  COB_S 0.286  FACE_SEAM_G 12  FACE_SEAM_EMIT true
+face pixels as the SHADER counted them: 43102 of 2880000; camera-facing edges 7501, carrying some face 1863 (24.8%), summed gate 1312.8
+
+1  THE FACE IS ONE COBBLE TALL, AND THAT IS THE WHOLE OF WHY A LATTICE CANNOT READ
+   face runs found 1535   height p10 3  median 29  p90 49  max 74 device px
+   median face height   9.67 CSS px   = 0.541 of a board cell
+   a board cell at mid-depth is 53.6 device px = 17.9 CSS px
+   COB_S 0.286 cells        = 15.3 device px = 5.11 CSS px
+   ==> the face is 1.89 COBBLES TALL.
+   A crack lattice needs at least a few cobbles across the band it lives in. At one cobble
+   the face carries at most ONE seam crossing it, so no glow amplitude can make a LATTICE
+   of it — the structure is not there to light. This is arithmetic, not taste.
+
+2  THE PROFILE UP THE FACE, median Y / its own top-surface level in the same column.
+   CITED, the reference (FACEMAT.txt F1.3 A5 column): 3.65 at the lava contact -> 0.71 at s/h 0.90.
+   u     S0-noface        v1     v2-G0     v2-G3    v2-G12
+  0.05      10.065     3.154     3.198     3.491     3.858
+  0.15      10.065     1.535     1.590     1.663     1.791
+  0.25       9.686     1.022     1.054     1.083     1.121
+  0.35       9.786     0.842     0.876     0.888     0.908
+  0.45      10.144     0.765     0.788     0.790     0.797
+  0.55      10.502     0.745     0.779     0.785     0.794
+  0.65      10.502     0.707     0.729     0.729     0.731
+  0.75      10.565     0.763     0.779     0.780     0.780
+  0.85      11.281     0.881     0.894     0.894     0.894
+  0.95       8.824     1.149     1.149     1.150     1.151
+   (the S0 column is the LAVA the face replaced, in the same normalisation — it is not a face
+    and it is printed so the size of what the face covers is visible.)
+
+3  WHAT THE GLOW ACTUALLY BOUGHT — the v2 arms against v1, same pixels, same normalisation.
+   u        v1     v2-G0     v2-G3    v2-G12   G3/v1   G12/v1
+  0.05    3.1540    3.1978    3.4905    3.8583   1.107   1.223
+  0.15    1.5350    1.5899    1.6628    1.7908   1.083   1.167
+  0.25    1.0219    1.0541    1.0832    1.1211   1.060   1.097
+  0.35    0.8418    0.8759    0.8879    0.9085   1.055   1.079
+  0.45    0.7647    0.7884    0.7902    0.7975   1.033   1.043
+  0.55    0.7448    0.7786    0.7850    0.7942   1.054   1.066
+  0.65    0.7070    0.7286    0.7293    0.7306   1.032   1.033
+  0.75    0.7633    0.7790    0.7801    0.7803   1.022   1.022
+  0.85    0.8814    0.8938    0.8941    0.8941   1.014   1.014
+  0.95    1.1490    1.1490    1.1497    1.1507   1.001   1.001
+
+4  HOW MUCH OF THE FACE IS SEAM AT ALL. v2-G12 and v2-G0 differ ONLY where a molten seam is,
+   so their difference set IS the glow's reachable area — measured, not assumed.
+   face px 41097   seam px the glow reaches 6347  = 15.44% of the face
+   CRACK_LIT is 0.667, so a third of the cobble seams on the face are not molten by construction
+   and are outside this set whatever the amplitude.

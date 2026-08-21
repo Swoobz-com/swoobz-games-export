@@ -3223,7 +3223,22 @@
    * FOOTPRINT-GATED.png are that picture. ONE `true` HERE TURNS IT ON and
    * nothing else has to move.
    * ══════════════════════════════════════════════════════════════════════════ */
-  var FACE_ON     = false;      // see THE STOP above — Tim's call, not a default
+  /* ══════════════════════════════════════════════════════════════════════════
+   * ⭐⭐ 2026-08-22 — IT IS ON. TIM TOOK THE CALL THE TWO BLOCKS ABOVE RESERVED
+   *     FOR HIM, AND IT IS AN INSTRUCTION AND NOT A DEFAULT.
+   * ══════════════════════════════════════════════════════════════════════════
+   * "the instruction was MAP + 3D, together. No more frames without the 3D on.
+   *  … EVERY frame that reaches me from the map round renders with the FULL 3D
+   *  stack: FACE_ON true (gated, K=0.367) … A flat frame is not a deliverable,
+   *  it's a dev artefact." — Tim, 2026-08-22, the map round's ordering.
+   *
+   * SO THE 29.2% PARTIAL COVERAGE AND THE 9 -> 36 CENSUS ARE NOW ACCEPTED COSTS
+   * RATHER THAN OPEN QUESTIONS, and the gate stays exactly where CKDIST put it.
+   * The one thing that was NOT established when the stop was written — the ⚠⚠
+   * block above, "the ungated face at m = 0.420 has never been measured" — was
+   * measured before this line was flipped and it is in
+   * output/facemat/build/GATES.txt. The gate is KEPT and the numbers say why. */
+  var FACE_ON     = true;       // ⭐ Tim, 2026-08-22. See the block immediately above.
   /* ⭐ K IS 0.367 BY EYE VERDICT (Tim, 2026-08-21, the second panel of the mock
    * sheet). THE 0.458 ANCHOR IS NOT DELETED: it is the two-reference MEASURED
    * anchor and it stays here beside the pick, because which one governs is a
@@ -3358,6 +3373,64 @@
     k = k < 0 ? 0 : k > 1 ? 1 : k;
     return a[1] + (b[1] - a[1]) * k;
   }
+  /* the foot profile as a SHAPE — faceLift normalised by its own value at the
+   * foot, so it runs 1 at the lava contact and 0 above FACE_CROWN whatever the
+   * amplitude is. v2's crack glow rides this and NOT a second ramp, because a
+   * second way of saying "how far down the wall am I" is a second thing to get
+   * wrong — the same argument SPILL_A / SEAT_A / CRACK_A are all one form for. */
+  var FACE_LIFT_0 = FACE_LIFT[0][1];
+  function faceFoot(u) { return faceLift(u) / FACE_LIFT_0; }
+  /* ══════════════════════════════════════════════════════════════════════════
+   * FACE MATERIAL v2 — THE MOLTEN SEAM ON A WALL IS EMISSIVE, AND THE WALL'S
+   * OWN DIFFUSE MULTIPLY WAS BEING APPLIED TO IT
+   * ══════════════════════════════════════════════════════════════════════════
+   * WHAT v1 DID, AND WHY IT IS THE FILE'S OWN NAMED DEFECT SHAPE. A face pixel
+   * runs the whole cobble path first, so it arrives carrying `seamW` — JOB 3's
+   * molten-seam emission weight — and `Ynog`, the stone's value before the
+   * grout took it down. v1 then wrote `Ynog *= wallV`, i.e. it scaled the
+   * EMISSION by the wall's DIFFUSE shading factor (FACE_BODY 0.6916 over most
+   * of the wall). That is the same sign error :4673-4677 already refuses one
+   * paragraph earlier — "a seam would glow in proportion to how deep its own
+   * shadow is, which is backwards". A crack full of molten rock is as bright on
+   * a wall as on a top surface; how the wall faces the light does not reach it.
+   *
+   * AND IT IS NOT ONLY WRONG, IT IS THE MEASURED INVERSION'S OWN MECHANISM.
+   * output/facemat/FACEMAT.txt:237 reads our dark-seam density face 0.0423 /
+   * top 0.0312 = ratio 1.357, against the reference's 0.0316 / 0.0841 = 0.376
+   * (FACEMAT.txt:89) — our face is ROUGHER than its top and the reference's is
+   * SMOOTHER, the ordering inverted by 3.6x. CRACK_LIT 0.667 of our seams are
+   * MOLTEN, i.e. BRIGHT, so on the top surface they are not dark ridges and do
+   * not enter that density at all. Dimming them by 0.6916 on the face pushes
+   * exactly those seams back down toward the dark-ridge detector's floor, which
+   * ADDS to the face's dark-seam count and to nothing else. Undoing the dim
+   * therefore moves 1.357 toward 0.376 FROM THE RIGHT SIDE — by taking dark
+   * seams off the face — without touching the top surface at all, which is the
+   * one lever available that does not collide with the OPEN cobble-scale binary
+   * (output/stonescale/, git 4f0035a: "every quantitative arm now reduces to
+   * one unclosed binary", and it is Tim's to close, not this round's).
+   *
+   * ── THE GLOW IS CONCENTRATED LOW, AND THAT IS THE MEASUREMENT'S OWN SHAPE ──
+   * FACEMAT.txt:398-408 published PROCEDURAL: NO LATTICE — the reference's face
+   * is a FOOT-LIT COBBLED BAND and the round's build note is explicit: "the
+   * bright structure that IS on the face is bottom-weighted and dies with
+   * height", area fraction by s/h 0.327 / 0.180 / 0.058 / 0.047 / 0.110 against
+   * a top surface 0.084, i.e. ABOVE s/h 0.4 THE FACE CARRIES FEWER BRIGHT
+   * PIXELS THAN ITS OWN TOP. Tim's eye asks for glowing cracked faces (his law
+   * (5), 2026-08-21) and that is what is built; FACE_SEAM_G puts the extra
+   * emission ON THE MEASURED PROFILE rather than flat up the wall, so the two
+   * agree everywhere they can. No lattice is authored: every seam painted here
+   * is the cobble field's OWN seam, carried down the wall exactly as v1 carried
+   * it, and CRACK_LIT still decides which of them are molten.
+   *
+   * ── BOTH TERMS ARE SHADING AND BOTH DIE UNDER `flat` ──────────────────────
+   * via FACE_SHADE, the same gate the wall value and the foot light already
+   * take (:3331-3343 — a shading term that survives `flat` makes every check
+   * that uses `flat` weaker without saying so, and _qa-recess caught exactly
+   * that once). The GEOMETRY is untouched by either, so the two arms still
+   * compare the same board. */
+  var FACE_SEAM_EMIT = true;    // the seam's emission does NOT take `wallV`
+  var FACE_SEAM_G    = 3.0;     // extra emission at the foot, x the seam's own,
+                                // decaying on faceFoot(). 0 = v1's flat seam.
   /* ── THE LIP IS AUTHORED IN CELLS AND DRAWN IN SCREEN PX, AND UNDER PITCH
    *    THOSE STOPPED BEING PROPORTIONAL ─────────────────────────────────────
    *
@@ -3837,7 +3910,8 @@
                    long: DOT_LONG, short: DOT_SHORT, ao: COB_AO_A,
                    crack: CRACK_A, crackLit: CRACK_LIT, cobS: COB_S,
                    faceK: FACE_K, faceShade: FACE_SHADE,
-                   faceCk0: FACE_CK0, faceCk1: FACE_CK1 };
+                   faceCk0: FACE_CK0, faceCk1: FACE_CK1,
+                   faceSeamG: FACE_SEAM_G, faceSeamEmit: FACE_SEAM_EMIT };
   var recFlat = false;
 
   /* THE FIRE RAMP, RESOLVED ONCE INTO LINEAR LIGHT. Built lazily as three
@@ -4878,7 +4952,19 @@
             var wallV = 1 - FACE_SHADE * (1 - (FACE_BODY + (1 - FACE_BODY)
                       * smooth01((faceU - FACE_CROWN) / (1 - FACE_CROWN))));
             R *= wallV; G *= wallV; B *= wallV;
-            Ynog *= wallV;                    /* JOB 3's seam sits on the wall too */
+            /* ── FACE MATERIAL v2. See the FACE_SEAM_EMIT block at the constant.
+             * v1 wrote `Ynog *= wallV` unconditionally, which scaled an EMISSION
+             * by a DIFFUSE factor. Under the v2 arm the wall multiply does not
+             * reach the seam at all, and the seam takes the wall's OWN foot
+             * light instead — the same faceLift profile the body takes, as a
+             * SHAPE (faceFoot), so the glow is concentrated in the bottom fifth
+             * where the reference's is and dies with height where the
+             * reference's does. Both are FACE_SHADE-gated: at 0 this whole
+             * block is `Ynog *= 1` and `seamW *= 1`, i.e. exactly v1's flat
+             * board, so `VIEW.RECESS.flat` still removes every shading term. */
+            if (!FACE_SEAM_EMIT) Ynog *= wallV;
+            if (seamW > 0 && FACE_SEAM_G !== 0 && FACE_SHADE !== 0)
+              seamW *= 1 + FACE_SEAM_G * FACE_SHADE * faceFoot(faceU);
             dark = 0;
             lift = FACE_SHADE * faceLift(faceU);
           } else {
@@ -8794,6 +8880,34 @@
         faceComp: function (v) {
           if (v !== undefined) { FACE_COMP = !!v; recRaster = null; texBake = null; }
           return FACE_COMP;
+        },
+        /** ── FACE MATERIAL v2's TWO SEAMS, AND THE FIRST IS A MUST-FAIL CONTROL
+         *
+         *  `faceSeamG(0)` is v2's own null: the extra foot glow removed and
+         *  NOTHING else moved. `faceSeamEmit(false)` restores v1's arithmetic
+         *  exactly — the wall's diffuse multiply back on the seam's emission —
+         *  so "the dim was the inversion's mechanism" is a measurement in one
+         *  browser process off one field, and not an attribution. Together at
+         *  (false, 0) the face is byte-for-byte the v1 face, which is what makes
+         *  the v1-vs-v2 seam ratio a comparison between two boards and not two
+         *  builds. `null` restores what the SOURCE says, never what a probe left.
+         *
+         *  BOTH DROP recRaster AND texBake UNCONDITIONALLY, like their five
+         *  siblings above: a hook that is inert at exactly the shipped value is
+         *  a stale-number generator (§4.0a carry item 1). */
+        faceSeamG: function (a) {
+          if (a !== undefined) {
+            FACE_SEAM_G = a === null ? REC_SHIP.faceSeamG : +a;
+            recRaster = null; texBake = null;
+          }
+          return FACE_SEAM_G;
+        },
+        faceSeamEmit: function (v) {
+          if (v !== undefined) {
+            FACE_SEAM_EMIT = v === null ? REC_SHIP.faceSeamEmit : !!v;
+            recRaster = null; texBake = null;
+          }
+          return FACE_SEAM_EMIT;
         },
         /** ── THE CHANNEL GATE'S SEAM, AND ITS MUST-FAIL CONTROL ─────────────
          *

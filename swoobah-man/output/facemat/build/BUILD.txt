@@ -1,0 +1,210 @@
+FACE MATERIAL v2 — BUILD AND SWITCH ON.  STEPS 1 AND 2 OF TIM'S 2026-08-22 ORDER.
+====================================================================================
+SUBJECT      js/game.js sha256[0:12] 7dc1776e58b8    (before this round: 459f102ad956)
+HEAD         7d1e45b   branch swoobah/mobile-p0-and-mote-discipline   NOTHING COMMITTED
+SCOPE        js/game.js ONLY. No cast work, no gameplay code, no money file, nothing
+             under output/ except this new build/ directory. Scope fence honoured.
+NOT SHIPPABLE — the ladder is not re-derived. Everything below carries that.
+
+HOW TO READ A NUMBER HERE
+  MEASURED = produced by this round, by the named script in this directory, from the
+             bytes named beside it. Every one is reproducible with one node command.
+  CITED    = taken from a named artefact at a named path, never from prose.
+
+THE FOUR MONEY FILES, PROVED RATHER THAN PROMISED
+  git hash-object js/<f>  vs  git rev-parse 0bad3d6:swoobah-man/js/<f>
+    round.js     ef1de09a7e443ad21e000798c5dd85ad91935038   IDENTICAL
+    math.js      fdf2366ee7a861aa43dae6401478b454d19ae092   IDENTICAL
+    tables.js    adf5f71c5827a043444280fbcaf63dfe7b2ccb51   IDENTICAL
+    entities.js  093c2fdae4cc312506636c149edba8fa4b8691cd   IDENTICAL
+
+====================================================================================
+1  WHAT WAS BUILT, AND THE ONE DEFECT IT FIXES
+====================================================================================
+FOUR EDITS TO js/game.js AND NOTHING ELSE.
+
+  a) js/game.js:3376-3433  faceFoot(u) + FACE_SEAM_EMIT + FACE_SEAM_G
+     `faceFoot` is faceLift normalised by its own foot value, so it is the SAME ramp
+     the wall body already rides and not a second one. FACE_SEAM_EMIT true is the v2
+     arm; FACE_SEAM_G 3.0 is the extra foot glow.
+
+  b) js/game.js:4952-4967  the face branch of the shader
+     v1 read, unconditionally:
+         Ynog *= wallV;                    /* JOB 3's seam sits on the wall too */
+     v2 reads:
+         if (!FACE_SEAM_EMIT) Ynog *= wallV;
+         if (seamW > 0 && FACE_SEAM_G !== 0 && FACE_SHADE !== 0)
+           seamW *= 1 + FACE_SEAM_G * FACE_SHADE * faceFoot(faceU);
+
+     WHY. `Ynog` is what scales JOB 3's MOLTEN SEAM EMISSION (:5042 kc =
+     CRACK_STONE_Y * Ynog * seamW / LIGHT_Y). `wallV` is the wall's DIFFUSE shading
+     factor, FACE_BODY 0.6916 over most of the wall. v1 was multiplying an EMISSION
+     by a DIFFUSE term — the same sign error this file already refuses one paragraph
+     earlier at :4757-4761 ("a seam would glow in proportion to how deep its own
+     shadow is, which is backwards"). A crack full of molten rock is as bright on a
+     wall as on a top surface.
+     The second line is Tim's instruction: the glow is CONCENTRATED LOW, on the
+     measured profile, because FACEMAT.txt:398-408's build note is "the bright
+     structure that IS on the face is bottom-weighted and dies with height".
+     NO LATTICE IS AUTHORED. Every seam lit here is the cobble field's OWN seam,
+     carried down the wall exactly as v1 carried it; CRACK_LIT still decides which
+     are molten. FACEMAT's PROCEDURAL: NO LATTICE verdict is not contradicted.
+
+  c) js/game.js:3227-3241  FACE_ON false -> true, with Tim's instruction quoted at
+     the site and the old STOP left standing above it as history.
+
+  d) js/game.js:8884-8911  two runtime hooks, `faceSeamG` and `faceSeamEmit`, in the
+     shape the file's five existing face hooks use (unconditional recRaster/texBake
+     drop, `null` restores REC_SHIP). REC_SHIP gains faceSeamG/faceSeamEmit.
+
+BOTH NEW TERMS DIE UNDER `flat` via FACE_SHADE, which is this file's own law
+(the FACE_SHADE block at :3346-3359). At FACE_SHADE 0 the block is
+`Ynog *= 1` and `seamW *= 1`, i.e. v1's flat board exactly.
+
+THE v1 ARM IS BYTE-FOR-BYTE THE OLD BUILD, AND THAT IS MEASURED, NOT ASSERTED.
+  `V.RECESS.faceSeamEmit(false); V.RECESS.faceSeamG(0);` renders raw-RGBA sha256
+  4eb2ee38e2ec364d.  FACEMAT.txt:233 CITES the v1 face-on board as 4eb2ee38e2ec364d.
+  Same 16 hex digits. So this round's ladder is two boards with one variable between
+  them, and the FACEMAT round's published numbers are directly comparable.
+  (seamarm.mjs, SEAMARM.txt)
+
+====================================================================================
+2  THE SEAM RATIO — WHAT THE MEASUREMENT ASKED FOR, AND WHAT IT GOT
+====================================================================================
+Ruler: output/dropface/facedet.mjs faceVsTopCore, the SAME call FACEMAT.txt made.
+Subject builder: facemat.mjs:83-155 copied verbatim into seamarm.mjs.
+
+  CITED  reference       face 0.0316  top 0.0841  ratio 0.376   FACEMAT.txt:89
+  CITED  ours v1         face 0.0423  top 0.0312  ratio 1.357   FACEMAT.txt:237
+
+  MEASURED, this round (SEAMARM.txt):
+    arm         fp                 bin        h px  walks   face     top     RATIO
+    S0-noface   eae7919d3b0c4881   y 814-1204 33.31   82   0.0454  0.0458   0.990
+    v1          4eb2ee38e2ec364d   y  37- 427 32.16   90   0.0423  0.0312   1.357
+    v2-G0       2816160b7fee187a   y  37- 427 31.46   90   0.0403  0.0308   1.306
+    v2-G1       fff1f70d1bf54f3e   y  37- 427 31.33   90   0.0419  0.0310   1.351
+    v2-G3       38ad75627376a92f   y  37- 427 31.37   86   0.0417  0.0311   1.341   SHIPPED
+    v2-G6       3611c1f7ccbe3a5c   y 817-1206 45.74   84   0.0424  0.0619   0.685
+    v2-G30      ee7139afc1dd3e47   y 817-1206 33.16   95   0.0497  0.0443   1.122
+    ungated     7a0cbc9ae13ebbfa   NO camera-facing face detected at any depth
+
+>>> THE ACHIEVED RATIO IS 1.341, AGAINST v1's 1.357 AND THE REFERENCE'S 0.376.
+>>> THE MECHANISM HYPOTHESIS THIS BUILD WAS ARGUED FROM IS NOT SUPPORTED. <<<
+
+  I predicted that undoing the diffuse dim would push molten face seams back above
+  the dark-ridge detector's floor and take dark seams OFF the face. Measured, it
+  moves the face density 0.0423 -> 0.0403 (v2-G0), a 4.7% move, and the ratio
+  1.357 -> 1.306. It is the RIGHT SIGN and it is one twentieth of the distance.
+  It is also INSIDE THE INSTRUMENT'S OWN NOISE at this level: the detector re-picks
+  its geometry per arm (h 32.16 / 31.46 / 31.33 / 31.37, walks 90/90/90/86), and the
+  G6 and G30 arms fall into a DIFFERENT DEPTH BIN entirely (y 817-1206) — their
+  0.685 and 1.122 are NOT like-for-like with the rows above and must not be read as
+  a dose response. Reported, not used.
+
+  WHY THE MECHANISM FAILS, MEASURED: only 15.44% of the face is a molten seam the
+  glow can reach at all (PROFILE.txt §4 — v2-G12 and v2-G0 differ ONLY on molten
+  seams, so their difference set IS the reachable area). The face's dark-seam
+  density is carried by the cobble GROUT, which v2 does not touch and must not.
+
+  ON RAISING THE TOP'S CRACK DENSITY (0.0312 against the reference's 0.0841) — THE
+  BRIEF'S ITEM 2. NOT DONE, AND THE REASON IS NOT TIMIDITY.
+  The knobs are COB_GROUT (0.062) and COB_S (0.286), and COB_S is the subject of an
+  OPEN, UNCLOSED BINARY that is Tim's to close: git 4f0035a, "the resolution round —
+  every quantitative arm now reduces to one unclosed binary", with three normalisers
+  giving ours 1.20x MORE / 2.12x FINER / 1.06x. Widening the grout or re-scaling the
+  lattice decides that binary by the back door, on the whole board, on a surface Tim
+  has approved, in a round whose brief is FACES. IT IS THE RIGHT LEVER — the ratio
+  lives in the denominator, not on the face — AND IT IS NOT THIS ROUND'S TO PULL.
+  Flagged as the proposal, with the number, rather than taken.
+
+====================================================================================
+3  THE PROFILE — WHERE v2 DOES DELIVER, AND IT IS THE PART TIM ASKED FOR
+====================================================================================
+PROFILE.txt §2/§3. Median linear Y at each u (0 = lava contact, 1 = crown), divided
+by the TOP SURFACE's own level in the SAME column — DROPFACE A5's unit.
+  CITED, the reference: 3.65 at the lava contact -> 0.71 at s/h 0.90.
+
+   u        v1     v2-G0     v2-G3    v2-G12   G3/v1
+  0.05    3.1540    3.1978    3.4905    3.8583   1.107
+  0.15    1.5350    1.5899    1.6628    1.7908   1.083
+  0.25    1.0219    1.0541    1.0832    1.1211   1.060
+  0.45    0.7647    0.7884    0.7902    0.7975   1.033
+  0.65    0.7070    0.7286    0.7293    0.7306   1.032
+  0.85    0.8814    0.8938    0.8941    0.8941   1.014
+  0.95    1.1490    1.1490    1.1497    1.1507   1.001
+
+  THE ADDITION IS BOTTOM-WEIGHTED BY A FACTOR OF A HUNDRED — +10.7% at the foot,
+  +3% mid-wall, +0.1% at the crown. That is exactly the shape the brief's synthesis
+  item 1 asked for and exactly the shape FACEMAT measured on the reference.
+
+  WHY FACE_SEAM_G IS 3.0 AND NOT 6.9. Interpolating the foot bin, G ~ 6.9 would put
+  the u=0.05 median on the reference's 3.65 exactly, and that would be OVER-FITTING
+  A BIN TO A CONTACT VALUE. The body profile ALREADY carries the reference's foot
+  light by construction — wallV 0.6916 x (1 + FACE_LIFT[0] 4.2833) = 3.65 at u = 0
+  exactly — and our 0.05 BIN medians a range that runs down to 2.05. Tuning G until
+  the bin hits the contact number would push the true contact well ABOVE the
+  reference. 3.0 adds a visible-in-the-numbers bottom-weighted glow without
+  disturbing a profile that already matches. The dose ladder is printed above so the
+  pick is inspectable and G is a one-line change either way.
+
+====================================================================================
+4  THE FACE AT TRUE SIZE — THE HONEST ANSWER, WITH THE ARITHMETIC
+====================================================================================
+PROFILE.txt §1, measured off the face mask (faceless board vs faced board, so the
+face is read out of two boards and not re-derived from a second copy of the rule):
+
+  face runs 1535   height p10 3   MEDIAN 29   p90 49   max 74 device px
+  median face height   9.67 CSS px   = 0.541 of a board cell
+  a board cell at mid-depth  53.6 device px = 17.9 CSS px
+  COB_S 0.286 cells          = 15.3 device px = 5.11 CSS px
+  ==> THE FACE IS 1.89 COBBLES TALL.
+  the glow's reachable area  15.44% of the face
+
+>>> AT TRUE SIZE THE FACE READS AS A RAISED WALL. IT DOES NOT READ AS A GLOWING
+>>> CRACK LATTICE, AND NO VALUE OF FACE_SEAM_G MAKES IT ONE.
+A lattice needs several cobbles across the band it lives in. At 1.89 cobbles the
+face carries one or two seam crossings, and 15.44% of its pixels are seam at all.
+This is arithmetic about COB_S and FACE_K, not a shortfall in the material.
+  FACE_K is Tim's and is LOCKED (js/game.js:3265-3267).
+  COB_S is the OPEN BINARY named in §2.
+So the two levers that would reach his look are both his. NAMED, NOT TAKEN.
+
+WHAT THE FACE DOES BUY, and it is not nothing: the pool edges now stand on a wall
+instead of meeting the stone at a line. SHEET-NEAR-1X.png panel 1 (face off) against
+panels 2-6 is that difference at true size, and FRAME-v2-G3.png is the whole board.
+The blocks read as RAISED. That is the first half of Tim's sentence.
+
+  ⚠ COVERAGE HAS MOVED AND TIM HAS THE OLD NUMBER. js/game.js:3235 tells him the
+  gated face is on 29.2% of the camera-facing pool edge. MEASURED NOW, at
+  RECESS_M 0.420 (PROFILE.txt header, read from the shader's own counters):
+    camera-facing edges 7501 · carrying some face 1863 = 24.8% · summed gate 1312.8
+  29.2% was taken at m 0.469. THE NUMBER HE ACCEPTED IN THE ABSTRACT IS NOW 24.8%.
+
+====================================================================================
+5  FRAMES IN THIS DIRECTORY — INTERNAL DEV ARTEFACTS, NOT A DELIVERABLE FOR TIM
+====================================================================================
+Every frame here renders with FACE_ON true, the gate at [0.000, 0.300], K 0.367, the
+v2 material, the base shadows, the lip and the far-trough sign — the full 3D stack.
+NONE OF THEM IS FLAT. They are labelled internal because they are followcam-pose
+measurement shots at a fixed spot, not the map round's whole-board deliverable.
+
+  FRAME-<arm>.png                  the whole board, device resolution
+  SHEET-{NEAR,FAR}-{1,2,4}X.png    all six arms side by side, one row band each
+                                   order: S0-noface | v1 | v2-G0 | v2-G3 | v2-G6 | v2-G12
+  FACE-{NEAR,FAR}-{1,2}X-<arm>.png each arm alone, true size and 2x
+The NEAR and FAR windows are the DENSEST FACE WINDOWS in each row band, found by the
+face mask — the first crops this round cut were chosen by eye and landed on top
+surface and lava, so v1 and v2 came back visually identical while their fingerprints
+differed. That mistake is recorded in look.mjs's header rather than quietly re-cut.
+
+====================================================================================
+6  REPRODUCING EVERY NUMBER ABOVE
+====================================================================================
+  node output/facemat/build/seamarm.mjs     -> SEAMARM.txt   (the seam ratio ladder)
+  node output/facemat/build/look.mjs        -> LOOK.txt      (the plates + face light)
+  node output/facemat/build/profile.mjs     -> PROFILE.txt   (height + profile)
+  node output/facemat/build/gates.mjs       -> GATES-CENSUS.txt
+  node _qa-recess.mjs output/facemat/build/recess-faceon 5903
+  node validate.mjs
+All browser work is on ports 5900-5919, servers closed in a finally, one browser per
+script, closed in a finally. No credit was spent and no image was generated.

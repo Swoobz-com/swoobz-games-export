@@ -1,0 +1,188 @@
+THE GATES, WITH THE FACE ON — GATED vs UNGATED AT RECESS_M 0.420
+====================================================================================
+SUBJECT  js/game.js sha256[0:12] 7dc1776e58b8   HEAD 7d1e45b   FACE_ON true on disk
+NOTHING WAS RE-BASELINED AND NO THRESHOLD WAS MOVED. Where a gate went red it is
+printed red, with the control value beside it.
+
+⚠ ONE GATE WENT RED AND ONE CONTROL WENT BLIND. Both are §3 and §4. Read them.
+
+====================================================================================
+0  THE QUESTION THE ⚠⚠ BLOCK IN js/game.js LEFT OPEN — NOW CLOSED
+====================================================================================
+js/game.js:3173-3188 (before this round's edit) said the arithmetic that justified
+gating the face was worked at m 0.469 and "THE PREMISE THAT THE UNGATED FACE KILLS
+ALL 46 HORIZONTAL VEINS IS NO LONGER ESTABLISHED AT THE SHIPPED INSET ... DO NOT
+ASSUME EITHER WAY. MEASURE THE UNGATED FACE AT 0.420 FIRST."
+
+MEASURED, this round, on the shipped 25x50 board at m 0.420 (GATES-CENSUS.txt):
+    arm                      face px    ROUTE-vs-LAVA   deadH        deadV
+    S0 face OFF (control)          0       3 of 1150     1 of 46      1 of 201
+    v1 material, gated         43102      23 of 1150     1 of 46      1 of 201
+    v2 material, gated         43102      23 of 1150     1 of 46      1 of 201
+    v2 material, UNGATED      200531     132 of 1150    44 of 46     21 of 201
+
+>>> THE UNGATED FACE AT 0.420 KILLS 44 OF 46 HORIZONTAL VEINS AND 21 OF 201 VERTICAL,
+>>> AND THE CENSUS IS 132 OF 1150 — 3.3x PREREG-3c B2's BOUND OF 40.
+>>> THE PREMISE HOLDS AT THE SHIPPED INSET. THE GATE STAYS. THIS IS NOW MEASURED.
+    (At m 0.469 the same arm read 46 of 46 and 22 of 201, CITED js/game.js:3208. The
+     softening the derived arithmetic predicted is real and it is 2 veins wide, not
+     the difference between a gate and no gate.)
+    Same finding on SCAFFOLD 28x31: ungated kills 50 of 52 H and 13 of 104 V, census
+    110 of 756 = 167/1150 normalised.
+    Independently: the face detector in seamarm.mjs finds NO camera-facing face at
+    any depth on the ungated board (SEAMARM.txt) — the face has eaten the very edge
+    class it is drawn on.
+
+====================================================================================
+1  ROUTE-vs-LAVA AND THE 1-CELL VEINS, ON THE 31-ROW SCAFFOLDS
+====================================================================================
+Statistic: output/face3c/census3c.mjs:31-160, extracted BYTE-FOR-BYTE by script into
+_kit.txt (not retyped), itself a transcription of _qa-lavatex.mjs:482-546.
+Scaffolds: output/mapround/board.mjs scaffold(W,H) = makePac(W,H) at the default
+seed, served in place of js/maze.js, with output/mapround/serve.mjs assertTook()
+reading COLS/ROWS/the scaffold marker back out of the live page. No layout is
+authored; a scaffold is a measurement surface.
+
+  board            arm                     WRONG    of     rate/1150   deadH    deadV
+  SHIPPED 25x50    S0 face OFF (control)       3    1150       3.0     1/46     1/201
+  SHIPPED 25x50    v1 material, gated         23    1150      23.0     1/46     1/201
+  SHIPPED 25x50    v2 material, gated         23    1150      23.0     1/46     1/201
+  SHIPPED 25x50    v2 material, UNGATED      132    1150     132.0    44/46    21/201
+  SCAFFOLD 28x31   S0 face OFF (control)       3     756       4.6     1/52     2/104
+  SCAFFOLD 28x31   v1 material, gated         20     756      30.4     1/52     2/104
+  SCAFFOLD 28x31   v2 material, gated         20     756      30.4     1/52     2/104
+  SCAFFOLD 28x31   v2 material, UNGATED      110     756     167.3    50/52    13/104
+  SCAFFOLD 27x31   S0 face OFF (control)       2     729       3.2     1/50     3/108
+  SCAFFOLD 27x31   the gated face             23     729      36.3     1/50     3/108
+  SCAFFOLD 29x31   S0 face OFF (control)       5     783       7.3     1/54     5/143
+  SCAFFOLD 29x31   the gated face             28     783      41.1     1/54     5/143
+
+THE VEINS ARE RESTORED EXACTLY ON EVERY GATED ARM AND EVERY BOARD. Not one vein the
+faceless board was not already missing dies. That is B1 passed, on four boards.
+
+v1 AND v2 ARE INDISTINGUISHABLE ON THIS STATISTIC — identical WRONG, identical dead
+counts, identical face pixel counts. The material change is a change of VALUE inside
+the face and not of coverage, which is what it claims to be, and this is where that
+claim is checked rather than asserted.
+  (⚠ the 27x31 and 29x31 rows were run with the v1 hook arm to save browser time.
+   Since v1 and v2 return bit-identical census and vein numbers on BOTH boards where
+   both were run, the row stands for either material. It is an inference from two
+   measurements, and it is labelled as one rather than presented as a third.)
+
+====================================================================================
+2  ⚠ RED — SCAFFOLD 29x31 IS OVER PREREG-3c B2's BOUND ON ONE OF THE TWO READINGS
+====================================================================================
+  SCAFFOLD 29x31, the gated face:  28 wrong of 783 cells.
+    as a RAW COUNT   28  <  40    UNDER the bound
+    as a RATE        41.1 / 1150  >  40    OVER the bound
+
+  PREREG-3c B2 is written as "40 of 1150" and the shipped board has 1150 cells, so
+  the bar has never had to say which of the two it means. A 783-cell board makes the
+  denominator load-bearing for the first time. I HAVE NOT PICKED ONE. Both are
+  printed, the raw count is printed first because it is what the bar literally says,
+  and this is flagged as a decision that belongs to whoever owns PREREG-3c — the
+  same clause that says "that is a playability change wearing an art solve's clothes
+  and it is TIM'S CALL".
+  For scale: the 29x31 scaffold's own FACELESS control is already the worst of the
+  four boards at 5 of 783 = 7.3/1150, against 3.0 / 4.6 / 3.2 on the others. Part of
+  the excess is that board's shape and not the face.
+
+====================================================================================
+3  _qa-recess.mjs — ⚠ ALL CHECKS GREEN, BUT ONE CONTROL WENT BLIND, AND THE FACE
+   IS THE CAUSE. THIS IS A REGRESSION AND IT IS REPORTED AS ONE.
+====================================================================================
+  node _qa-recess.mjs output/facemat/build/recess-faceon 5903     (FACE_ON true)
+      final line: "1 CONTROL(S) DID NOT GO RED — this probe is blind:
+                   the SAME profile on the FLAT board (VIEW.RECESS.flat)"
+  node _qa-recess.mjs "" 5902  on the identical tree with FACE_ON flipped to false
+      final line: "ALL GREEN, AND EVERY CONTROL WENT RED"
+
+  ONE VARIABLE BETWEEN THOSE TWO RUNS. FACE_ON. Nothing else in js/game.js moved.
+
+  THE CLAUSE THAT FAILS, NARROWED BY DEDUCTION FROM THE FILE'S OWN PRINT.
+  _qa-recess.mjs:743 asserts   ctl( cliftMax < liftMin  &&  cn > 0.97 ).
+    FACE_ON true   flat 1.95 / 2.36 / 1.48 / 1.60   treated 3.47 / 2.90 / 3.38 / 3.92
+                   cliftMax 2.36 < liftMin 2.90  -> the FIRST clause is TRUE
+                   so the conjunction can only have failed on  cn > 0.97
+    FACE_ON false  flat 1.94 / 2.40 / 1.83 / 1.61   treated 3.82 / 2.92 / 3.79 / 4.01
+                   cliftMax 2.40 < liftMin 2.92, and the conjunction is TRUE
+    Both arms PRINT "NEAR minimum 0.97", so the instrument's own 2-dp print cannot
+    separate them; the deduction above is what identifies the clause, and it is a
+    deduction, labelled as one.
+
+  WHY THE FACE DOES IT, AND IT IS BY DESIGN AND NOT BY ACCIDENT. js/game.js:8705-8709
+  states it: `flat` zeroes the face's SHADING (FACE_SHADE) and deliberately does NOT
+  zero its GEOMETRY, "because an arm that compared a faced board against a faceless
+  one would be two variables, not one". So the FLAT board still has stone painted
+  over lava at every gated camera-facing crossing, and the NEAR minimum of the flat
+  board's crossing profile is now taken across that stone. 0.97 was a threshold
+  chosen on a board that had no face geometry anywhere.
+
+  WHAT I DID NOT DO: I did not touch _qa-recess.mjs, I did not move 0.97, and I did
+  not add the face geometry to `flat`. Either would be re-baselining a gate to keep
+  it green, and both are forbidden by this round's brief. THE PROBE IS BLIND ON ITS
+  LIP CONTROL FOR AS LONG AS FACE_ON IS TRUE, and that is an open item for whoever
+  owns that file. The two candidate fixes, named so the next round does not have to
+  rediscover them: (i) re-point the control at a crossing class the face cannot
+  reach — the FAR/north edges — the way facedet.mjs:346-349 already reasons; or
+  (ii) split `flat` into flatShading and flatGeometry and take this control on the
+  second. Neither is a threshold move.
+
+  THE OTHER FOUR CHECKS AND THEIR CONTROLS, WITH THE FACE ON:
+    ZERO GOLD STUDS                  PASS   control RED (509 studs with DOT_STUD on)
+    THE MONEY DID NOT MOVE           PASS   control RED (468 against 469)
+      509 dots · 0 on a blocked cell · 469 of 469 put ink on the board
+    PROTECT #6 (settled board still) PASS   control RED (24 distinct live vs 1 settled)
+    THE GLOW IS STRETCHED            PASS   control RED (round 1.805/1.670 vs 2.903/3.390)
+    THE LIP PROFILE                  PASS   controls B and C RED, control A BLIND (above)
+      FAR peak 5.91 [ref 2.29] · NEAR min 0.96 [ref 0.74] · contact 4 of 4 in band
+      FACE_ON false, same run: FAR peak 6.49 · contact 3 of 4 in band
+      >>> THE FACE IMPROVES THE CONTACT ARM, 3 of 4 -> 4 of 4, AND PULLS THE FAR PEAK
+      >>> 6.49 -> 5.91, i.e. 9% toward the reference's 2.29. Both are side effects of
+      >>> the face, both are in the right direction, neither was aimed at.
+    THE LAVA AREA                    RETIRED at 7f48c0c, reports only, does not vote.
+      Not re-added. 28.01% at m 0.420 against the withdrawn 22.00% target.
+
+====================================================================================
+4  validate.mjs — 61 PASS / 4 FAIL, AND THE FOUR ARE THE KNOWN ONES
+====================================================================================
+  FACE_ON true    61 PASS   4 FAIL
+  FACE_ON false   61 PASS   4 FAIL      (same tree, one variable)
+  BIT-FOR-BIT THE SAME FOUR MESSAGES ON BOTH ARMS:
+    FAIL  render() completes and paints — 509 of 509 coins never reached the screen
+    FAIL  THE SPIN: frame 0 painted the coins from 0 different sheet cells
+    FAIL  every layer of the premium board paints its own ink — coin highlight /
+          coin shade (fallback) never painted
+    FAIL  PROTECT #6 — the settled board emitted no blits at all
+  All four are the headless coin-sheet stub, exactly as the brief predicted. NO NEW
+  FAIL. validate.mjs never rasterises the board, so FACE_ON cannot reach it, and the
+  control run confirms that rather than assuming it.
+
+====================================================================================
+5  THE MUST-FAIL CONTROLS, ALL OF THEM, IN THIS ROUND'S OWN RUNS
+====================================================================================
+  census SHUFFLED label control     worst LIVE 132 · best SHUFFLED 283      PASS
+      the same brightnesses with a labelling that means nothing, run in the SAME page
+      as its live arm, never carried over.
+  census S0 face-OFF control        veins alive on all four boards            PASS
+  hook liveness / determinism       8 arms, 8 distinct raw-RGBA fingerprints  PASS
+      (SEAMARM.txt — a hook that did not move the board is a stale-number generator)
+  v1 arm reproduces FACEMAT's bytes 4eb2ee38e2ec364d on both                  PASS
+  scaffold substitution took        assertTook() read COLS/ROWS/marker back   PASS
+  _qa-recess DOT_STUD               509 studs                                 RED  ok
+  _qa-recess one-dot-removed        468 vs 469                                RED  ok
+  _qa-recess live-vs-settled hash   24 distinct vs 1                          RED  ok
+  _qa-recess roundGlow              1.805/1.670 vs 2.903/3.390                RED  ok
+  _qa-recess git 0d68afb contact    0 of 4 in band vs our 4 of 4              RED  ok
+  _qa-recess POV_KY ruler           16.95% worst disagreement                 RED  ok
+  _qa-recess FLAT lip control       *** DID NOT GO RED — see §3 ***           BLIND
+
+====================================================================================
+6  A NOTE ON A FILE I TOUCHED UNDER output/ THAT IS NOT MINE
+====================================================================================
+  _qa-recess.mjs's default output directory is output/recess/, and my first run of it
+  wrote output/recess/recess-qa.json for the FACE_ON true board. I then ran the
+  FACE_ON false control, which overwrote it again — so that file now holds the
+  FACELESS numbers, i.e. it is back to describing a board equivalent to the one it
+  described before this round started. Every subsequent run of mine was directed at
+  output/facemat/build/recess-faceon/. Recorded here so nobody has to wonder.

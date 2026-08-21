@@ -6,6 +6,7 @@
  */
 import { openPage, loadPixels, isLavaPx, lumB, hsv, s2l, quant, median, REF } from '../tilemock2/lib2.mjs';
 import { cc, edt } from '../tilemock2/metric.mjs';
+import { refCellPx } from '../ruler/ruler.mjs';
 
 const { browser, page } = await openPage();
 const img = await loadPixels(page, REF);
@@ -13,7 +14,17 @@ await browser.close();
 
 /* tilemock's ROI, and its measured scale: 22.0% lava inside it */
 const ROI = { x: 110, y: 80, w: 1060 - 110, h: 560 - 80 };
-const PXT = 50;                                  // the reference's own px/tile
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      const PXT = 50;      // the reference's own px/tile
+ * It is not the reference's px/tile. The reference is a pitched photograph and
+ * its px/cell runs 21.17 at y=120 to 28.19 at y=630, MEASURED — quadW(y)/N with
+ * N = 37.5327 cells over 11 of its own dot runs (output/stonescale/ssfit.mjs ->
+ * RULER-FIT.json). At this ROI's depths the retired constant was ~2.0-2.3x too
+ * large, so every pool area below was ~4.2-5.6x TOO SMALL IN CELLS^2.
+ * ⚠ THE POOL NUMBERS THIS FILE PRINTS MOVE. That is the finding, not a bug —
+ * output/ruler/SWEEP.txt. RULER SWEEP, 2026-08-22. */
+const PXT_RETIRED = 50;
+const REF_CELL = refCellPx();                    // MEASURED, per depth
 const W = img.w, H = img.h, N = W * H;
 const roi = new Uint8Array(N);
 for (let y = ROI.y; y < ROI.y + ROI.h; y++) for (let x = ROI.x; x < ROI.x + ROI.w; x++) roi[y * W + x] = 1;
@@ -32,20 +43,36 @@ for (let i = 0; i < N; i++) if (warm[i] && sizes[lab[i]] > 400) pool[i] = 1;
 
 let nRoi = 0, nPool = 0, nWarm = 0;
 for (let i = 0; i < N; i++) { if (!roi[i]) continue; nRoi++; if (pool[i]) nPool++; if (warm[i]) nWarm++; }
-console.log(`REFERENCE ${W}x${H} · ROI ${ROI.w}x${ROI.h} = ${nRoi} px = ${(nRoi / (PXT * PXT)).toFixed(1)} cells`);
+/* the ROI's area in CELLS, integrated over depth — a constant divisor cannot
+ * do this on a pitched photograph. RULER SWEEP 2026-08-22. */
+let roiCells = 0;
+for (let y = ROI.y; y < ROI.y + ROI.h; y++) { const c = REF_CELL.at(y); roiCells += ROI.w / (c * c); }
+console.log(`REFERENCE ${W}x${H} · ROI ${ROI.w}x${ROI.h} = ${nRoi} px = ${roiCells.toFixed(1)} cells`);
+console.log(`  ruler: pxPerCell(y) = quadW(y)/N, N = ${REF_CELL.N.toFixed(4)} MEASURED (${REF_CELL.nRuns} runs) — `
+  + `${REF_CELL.at(ROI.y).toFixed(2)} px at the ROI top, ${REF_CELL.at(ROI.y + ROI.h).toFixed(2)} px at its bottom.`);
+console.log(`  ✗ the RETIRED constant ${PXT_RETIRED} px would have said ${(nRoi / (PXT_RETIRED * PXT_RETIRED)).toFixed(1)} cells.`);
 console.log(`  pool lava ${(100 * nPool / nRoi).toFixed(2)}% · warm total ${(100 * nWarm / nRoi).toFixed(2)}%`);
 
 /* ── POOL SIZE DISTRIBUTION, in CELLS^2 (a cell is PXT x PXT px) ─────────── */
-const inRoi = new Map();
+/* each pool pixel contributes 1/cell(y)^2 CELLS^2 at ITS OWN depth, so a pool
+ * spanning depths is not measured with one row's ruler. RULER SWEEP 2026-08-22. */
+const inRoi = new Map(), inRoiPx = new Map();
 for (let i = 0; i < N; i++) {
   if (!pool[i] || !roi[i]) continue;
-  inRoi.set(lab[i], (inRoi.get(lab[i]) || 0) + 1);
+  const c = REF_CELL.at((i / W) | 0);
+  inRoi.set(lab[i], (inRoi.get(lab[i]) || 0) + 1 / (c * c));
+  inRoiPx.set(lab[i], (inRoiPx.get(lab[i]) || 0) + 1);
 }
-const poolCells = [...inRoi.values()].map((v) => v / (PXT * PXT)).sort((a, b) => b - a);
+const poolCells = [...inRoi.values()].sort((a, b) => b - a);
 console.log(`\n  POOLS: ${poolCells.length} connected pools inside the ROI`);
 console.log(`   largest 12 (cells^2): ${poolCells.slice(0, 12).map((v) => v.toFixed(2)).join(' · ')}`);
 console.log(`   median ${median(poolCells).toFixed(3)} · p90 ${quant(poolCells, 0.9).toFixed(2)} · >=1 cell^2: ${poolCells.filter((v) => v >= 1).length}`);
-console.log(`   the >=1 pools hold ${(100 * poolCells.filter((v) => v >= 1).reduce((a, b) => a + b, 0) * PXT * PXT / nRoi).toFixed(2)}% of the ROI`);
+console.log(`   the >=1 pools hold ${(100 * poolCells.filter((v) => v >= 1).reduce((a, b) => a + b, 0) / roiCells).toFixed(2)}% of the ROI`);
+{
+  const old = [...inRoiPx.values()].map((v) => v / (PXT_RETIRED * PXT_RETIRED)).sort((a, b) => b - a);
+  console.log(`   ✗ under the RETIRED ${PXT_RETIRED} px/tile the same pools read: ${old.slice(0, 12).map((v) => v.toFixed(2)).join(' · ')}`);
+  console.log(`     median ${median(old).toFixed(3)} · p90 ${quant(old, 0.9).toFixed(2)} · >=1 cell^2: ${old.filter((v) => v >= 1).length}   (RULER SWEEP 2026-08-22)`);
+}
 
 /* ── LAVA VALUE RANGE — deciles, on the 0..255 V channel of pool pixels ──── */
 const lv = [];

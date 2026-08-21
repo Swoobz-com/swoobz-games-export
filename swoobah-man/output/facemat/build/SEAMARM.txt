@@ -1,0 +1,29 @@
+FACE MATERIAL v2 — THE SEAM RATIO ON THE BUILT BOARD
+====================================================================================
+js/game.js sha256[0:12] 7dc1776e58b8   HEAD 7d1e45b   port 5900
+RULER: output/dropface/facedet.mjs faceVsTopCore, the SAME call FACEMAT.txt:89/237
+       made. Subject builder = facemat.mjs:83-155 copied verbatim.
+CITED  reference   face 0.0316  top 0.0841  ratio 0.376   FACEMAT.txt:89
+CITED  ours v1     face 0.0423  top 0.0312  ratio 1.357   FACEMAT.txt:237
+
+arm        fingerprint        depth bin      h px   walks   face      top      RATIO
+S0-noface  eae7919d3b0c4881   y  814-1204   33.31     82  0.0454  0.0458    0.990
+v1         4eb2ee38e2ec364d   y   37- 427   32.16     90  0.0423  0.0312    1.357
+v2-G0      2816160b7fee187a   y   37- 427   31.46     90  0.0403  0.0308    1.306
+v2-G1      fff1f70d1bf54f3e   y   37- 427   31.33     90  0.0419  0.0310    1.351
+v2-G3      38ad75627376a92f   y   37- 427   31.37     86  0.0417  0.0311    1.341
+v2-G6      3611c1f7ccbe3a5c   y  817-1206   45.74     84  0.0424  0.0619    0.685
+v2-G30     ee7139afc1dd3e47   y  817-1206   33.16     95  0.0497  0.0443    1.122
+ungated    7a0cbc9ae13ebbfa   NO camera-facing face detected at any depth
+
+THE LADDER, face/top dark-seam ratio. reference 0.376 · v1 (FACEMAT, CITED) 1.357
+  S0-noface  0.990
+  v1         1.357
+  v2-G0      1.306
+  v2-G1      1.351
+  v2-G3      1.341
+  v2-G6      0.685
+  v2-G30     1.122
+
+DETERMINISM / HOOK-LIVENESS CONTROL: every arm must have its own fingerprint.
+  PASS — all 8 arms render different bytes, so every hook moved the board.
