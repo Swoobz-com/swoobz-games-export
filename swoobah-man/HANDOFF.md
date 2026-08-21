@@ -1,6 +1,9 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read START HERE, then "WHAT THIS GAME IS".**
+For the next Opus 5 session. **Read the 🟢 SESSION 16 BRIEF immediately below — it is a
+complete zero-context brief and it tells you where to start (three decisions are waiting on
+Tim).** Then "WHAT THIS GAME IS" for the sixty-second version of the game itself, and the
+SESSION 15 long-form record for the detail behind any number you need to trust.
 User is **Tim** (writes Dutch and English; reply in whichever he used).
 
 Working dir: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
@@ -8,7 +11,257 @@ This game: `swoobah-man/` — open it by double-clicking `index.html` (zero buil
 
 ---
 
-# START HERE — SESSION 15 (written 2026-08-21, IN PROGRESS)
+# 🟢 START HERE — SESSION 16 BRIEF (written 2026-08-21 at the end of session 15)
+
+*You are a fresh Opus 5 session with no memory of this work. This block is a COMPLETE
+zero-context brief. Read it top to bottom, then the SESSION 15 long-form record below for the
+detail behind every number here. Everything below this block is history and is still true where this
+does not contradict it.*
+
+**You are the ORCHESTRATOR.** You plan, write the bars, dispatch specialist agents, verify
+their output INDEPENDENTLY, and commit. **Tim decides art and direction; you decide method.**
+He writes Dutch and English — reply in whichever he used. He answers fast and in short
+blocks: **give him numbers and frames, not prose.**
+
+---
+
+## 1. WHERE THE GAME IS, IN ONE SCREEN
+
+Working dir `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
+This game: `swoobah-man/` — **zero build, open `index.html` by double-clicking.**
+Branch **`swoobah/mobile-p0-and-mote-discipline`**, HEAD **`a0ad6bd`**.
+**Nothing on `main`. Nothing merged. It has never been to Tim's phone.**
+
+```
+SHIPPED AND LIVE (js/game.js)
+  TROUGH_FACING true    ⭐ LANDED THIS SESSION — the far-trough sign. One line, and it
+                           moved the inversion 0.61x -> 1.53x that three art rounds could not.
+  RECESS_M      0.469   the lava inset. CONTESTED — Tim is choosing. See §2.
+  COB_AO_A      1.4994  the base shadow. CONTESTED — Tim is choosing. See §2.
+  DOTS_DRAW     true    ⭐ NEW — the money layer's preview switch. G.COIN.draw(false) hides it.
+  FACE_K        0.367   Tim's eye pick (0.458 is the measured anchor, kept as FACE_K_ANCH)
+  FACE_CK0/CK1  0.000 / 0.300   the face's channel gate
+  FACE_ON       false   ⭐ BUILT, GATED, MEASURED — AND NOT SWITCHED ON. Tim's call. See §2.
+
+THE MONEY HAS NOT MOVED IN FOUR SESSIONS. js/round.js · js/math.js · js/tables.js ·
+js/entities.js are BYTE-IDENTICAL to 0bad3d6. Verify with git hash-object before you
+believe it, and prove it again in every commit that touches js/.
+```
+
+**GATES, all green at HEAD:** `validate.mjs` **61 PASS / 4 FAIL** (the four are the known
+headless-stub blindness — the stub sees no coin blits; §4.1 of the session-12 block) ·
+`_qa-recess` **ALL GREEN, EVERY CONTROL RED** · ROUTE-vs-LAVA **11 of 1150** · board
+fingerprint **`ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f`**, 1
+distinct over N fresh pages, networked and CDN-blocked alike.
+
+---
+
+## 2. 🔴 THREE DECISIONS ARE WAITING ON TIM. ASK — DO NOT ASSUME. **THIS IS WHERE YOU START.**
+
+All three are EYE questions with the sheets already rendered. **Nothing else in the queue
+should move until he has answered, because everything downstream is judged on the board
+these three produce.**
+
+### ① `RECESS_M` — 0.420 or 0.469? Sheet: `output/sheets2/SHEET-M-DOTSOFF.png`
+Measured (`output/veins/VEINS.txt`, `DECOMP.txt`):
+
+| m | dead H /46 | dead V /201 | ROUTE-vs-LAVA /1150 | |
+|---|---|---|---|---|
+| shipped, face off | 2 | 1 | 9 | control |
+| **0.420** | **1** | 1 | **23** | **SAFE** — a vein *revives* |
+| **0.469** | 2 | 1 | **36** | **SAFE**, 4 cells of margin |
+| 0.481 | 2 | 1 | 44 | ❌ over the bound of 40 |
+| 0.495 | 2 | 1 | 57 | ❌ |
+
+**NO VEIN DIES ANYWHERE ON THE LADDER.** The census is what breaks it, crossing between
+0.469 and 0.481. **So neither lava target is reachable safely** — dots-in needs ≈0.481,
+dots-out ≥0.513 (also past the 0.5 wall-deletion ceiling). **The board WILL be more molten
+than the reference's measured fraction and there is no safe value that isn't.**
+**0.420 beats shipped on every measured axis** — more molten, better census, more vein.
+More lava means more route/lava contrast, so legibility *improves* as the board gets hotter.
+
+### ② `COB_AO_A` — 0.9 or 1.4994? Sheet: `output/sheets2/SHEET-COBAO-DOTSOFF.png`
+0.25 and 0.5 are not candidates (the cobbles lose their bodies and the stone reads as flat
+cracked mud). 1.4994 is the most three-dimensional and the busiest; 0.9 keeps the depth
+while stopping the near-row stone bottoms running to near-black. **Now judgeable dots-off,
+which matters here specifically: the money layer was hiding 18.1% of this ladder's signal.**
+
+### ③ `FACE_ON` — ship the gated face, or drop it? Sheet: `output/sheets2/SHEET-FACE-GATED.png`
+The gate WORKS: veins restored **exactly** to the shipped baseline (2 H / 1 V) while the
+same face ungated kills 46 of 46. Census 9 → 36, inside the bound of 40.
+**THE OPEN QUESTION IS THE LOOK, NOT THE NUMBERS.** Coverage is **29.2%** of camera-facing
+pool edge, and it reads **inconsistent rather than worn** — one pool carries a dark band
+along its top and the pool beside it carries none (`output/gated/FOOTPRINT-GATED.png` makes
+it undeniable). At K 0.367 the band reads more like a shadow lip than a wall.
+**One `true` at `js/game.js:3173` turns it on and nothing else moves.**
+
+---
+
+## 3. WHAT TO DO AFTER TIM ANSWERS — the queue, in his order
+
+1. **Land his picks**, each as its own commit with the gates re-run and quoted.
+2. **THE MAP ROUND.** §4.0c governs and has not been superseded: the 25×50 board is
+   replaced with a **compact ~28×31**, whole-board visible, reference proportions.
+   Layout candidates from the **cast-floor constraint** → **camera re-solved** for
+   whole-board framing (`POV_KX/KY/SQUASH`, `CAM_Z` were derived for a 50-row *receding*
+   board and will not survive) → rendered with the full art stack → **Tim picks from
+   frames, DOTS-OFF FIRST** (his standing rule ⑤).
+3. **Face + map land as the PREVIEW BUILD** — marked NOT SHIPPABLE, four guard rails in
+   §4.0c-AMENDMENT, byte-pin gate carries the word `PROVISIONAL`.
+4. **Tim's phone, FOR THE LOOK.**
+5. **THEN THE MATH PASS CERTIFIES IT.** Ladder re-derived to exact **96.000000%**, full-N
+   `rtp.mjs` (never reduced), `validate.mjs` green. **The rung count is a function of the
+   DOT COUNT, so a new layout changes the ladder's length and the paytable's integers.**
+   The map round is the first thing authorised to touch the four money files.
+6. Then: dead coin · `S_W` retarget · animation.
+
+**⚠ DO NOT RE-BASELINE ANYTHING BEFORE THE MAP ROUND.** §4.0c re-baselines the board-level
+statistics **ONCE**, on the new board. Tightening them now is written-down wasted work.
+
+---
+
+## 4. THE LEARNINGS FROM SESSION 15 — read these before you write a bar
+
+**① A READINESS CHECK THAT CONSULTS THE RENDERER'S CAPABILITY RATHER THAN THE RESOURCE'S
+STATE WILL PASS ON THE RESOURCE'S ABSENCE.** `document.fonts.check('8px "Geist Mono"')`
+returned **TRUE on 4 pages of 4** with both font hosts blocked and `document.fonts.size`
+at **zero** — it answers *"can this text be rendered"*, and the fallback renders it. It
+returns true in exactly the case it was being added to catch. Ask what a predicate is a
+predicate OF. Same shape as testing `window.SomeModule` (a parsed object) and believing you
+have tested the ASSET it names — which is the other bug this session closed.
+
+**② A HOLE HELD SHUT BY AN UNRELATED OPTION IS NOT A CLOSED HOLE.** The cast atlas' missing
+decode-wait was unreachable only because `goto(waitUntil:'load')` happens to await an
+`<img>` whose fetch began during initial script execution. Under `domcontentloaded` it
+opens 3 of 3. §4.4's "the last named hole in the instrument's sight" overstated it, and the
+honest entry is *"closed by construction; was masked by the navigation."*
+
+**③ A CAUSAL CLAIM CAN BE LITERALLY TRUE AND STILL BE THE WRONG ENTRY.** The inversion
+ratio crosses 1.0 **on the face alone** — so *"the face fixed the inversion"* was literally
+true. The **sign alone** also crosses it, further, for one line, without killing a vein.
+Only the pre-registered S0/S1/S2/S0f decomposition could tell them apart, and **the cheaper
+half is the half that shipped while the face got blocked.** A ratio can be moved from either
+end: **pre-register the decomposition or you will write a clean, plausible, wrong claim.**
+
+**④ ⚠ THE STALE-COMMENT TRAP IS REAL, IT IS IN THIS FILE, AND IT HAS NOW MISLED THREE
+AGENTS — THE THIRD BY ACTING AS A FALSE VALIDATION.** `js/game.js:2646` said a 1-cell wall
+keeps a **0.062-cell vein**. That is stale — and `CHAN_WIDEN`'s *current value is also
+0.062*, so an agent that checked its formula against the comment got a **YES from a
+coincidence** and printed a vein column understated by up to **18.75×**, telling the reader
+a vein was dead when the measured board loses zero. **All three stale sites are now fixed
+in place with the correct EXPRESSION rather than a new arithmetic result**, and the general
+rule is written beside them: **these went stale because each was written as an ANSWER next
+to a constant that later moved. Write the expression, not the answer — nothing re-runs a
+comment. And MEASURE what the repo can measure for you.**
+
+**⑤ WHEN YOU GATE ON A FINGERPRINT, PROVE WHAT THE FINGERPRINT IS A FINGERPRINT OF.**
+See the ⭐ capstone in §4.0d. A hash answers *"are these the same bytes"*. It never answers
+*"are these the bytes I meant"*.
+
+**⑥ THE ORCHESTRATOR'S ERRORS WERE ALL ONE SHAPE, AGAIN — FOUR THIS SESSION.** A prereg that
+named a **stale instrument** (quoted from the handoff's prose, describing a board 5.8 points
+of area away from the one the renderer draws); a definition that **contradicted itself in two
+adjacent clauses** ("fixed in area" AND "not a function of m", when the geometry *is*); a B0
+that mandated `lipComp` **from a design doc's prose** when the doc's own arithmetic already
+carried the pitch; and a bound **stated two ways that disagree at the boundary** ("UNDER 40"
+vs "Above 40 STOPS"), which landed on a real candidate reading exactly 40.
+**Every one was a constant, instrument or formula taken from PROSE rather than from the thing
+that produced it.** Naming this as a learning did not stop it recurring. **Cite `file:line`.
+Check that any two clauses you write can both be true.**
+
+---
+
+## 5. HOW TO WORK HERE — the method that is earning its keep
+
+- **⭐ WRITE THE BAR BEFORE THE THING EXISTS, AND COMMIT IT BEFORE DISPATCHING.** The
+  timestamp is what proves it was not fitted to a result. This caught, this session: a
+  must-fail control that could not fail, a readiness check that passed on its subject's
+  absence, a face that would have shipped a playability regression, and a causal claim that
+  was true and wrong. **`output/*/PREREG.txt` — follow their shape.**
+- **THE MAKER OWNS THE FIX; YOU RUN THE GATES AND DEFAULT TO FAIL. Never approve from the
+  maker's own report.** Every round this session, independent verification found something —
+  including a quoted census of 43 that was a *rejected* variant the source file itself marked
+  over the bound.
+- **LOOK AT THE FRAMES YOURSELF.** Numbers rank; the eye decides. Reading a crop confirmed
+  the vein damage, and reading a diff confirmed the font was the watermark and nothing else.
+- **A CHECK'S VERDICT DOES NOT COUNT UNTIL IT HAS BEEN SHOWN TO SEE ITS SUBJECT.** Run the
+  control first, in the same run, never carried over. `output/dotsoff/prove.mjs` needed
+  **three drafts** — the first two PASSED while the player never left spawn.
+- **A NUMBER THAT DOES NOT MOVE MAY BE A CHANGE THAT NEVER RAN.** Assert the seam took.
+  `RECESS_M` 0.240 and 0.280 render **byte-identical** frames because `RECESS_MIN_M = 0.28`
+  clamps from below — that pair is now used deliberately as a NULL control.
+- **BOTH KINDS OF PROOF WHERE IT MATTERS.** A behavioural arm says *"not in the run I tried"*;
+  a structural arm (exhaustive grep of every read) says *"there is no path"*. Neither is
+  sufficient alone — `output/dotsoff/STRUCTURE.txt` is the pattern.
+- **Agents run in parallel on DISJOINT files. Tell each one what the others own**, and warn
+  them which instruments rewrite their own output (`output/joint/vein.mjs`, `_qa-recess`
+  writes `output/recess/recess-qa.json` — `git checkout` it after).
+- **Dev hygiene:** every harness serves on its own port and closes it in a `finally`. Ports
+  5431–5610 have been used. **Write the log BEFORE teardown** — an EBUSY in a `finally` once
+  destroyed a complete run's numbers.
+
+### ⭐ TIM'S STANDING RULE ⑤ — DOTS-OFF IS THE PRIMARY FRAME FOR EVERY ART JUDGMENT, FOREVER
+> *"The board is judged as a place first, the money layer on top second. And the compact-map
+> candidates render dots-off FIRST for the pick."*
+
+`G.COIN.draw(false)`. **Render-only, proved five ways** (`output/dotsoff/`): the default moves
+no pixel, a real run is identical in every field with the money hidden, and `DOTS_DRAW` has
+**exactly one behavioural read** in the whole game with **zero occurrences in any money file**.
+*Measured: the money layer repaints 35.9% of the judged crop but hides only 0.2% of the
+`RECESS_M` ladder's signal against 18.1% of `COB_AO_A`'s — so it is an OCCLUSION fix for one
+and a SALIENCE fix for the other. The rule is right; the reason differs by term.*
+
+### HIGGSFIELD IS CONNECTED IN-SESSION — balance **649.75, ultra**, nothing spent
+Legitimate uses: donor textures for the face, the cave/environment plate, stone/lava patches,
+material studies. **RULES: check balance first · batch-plan and ASK TIM before any spend
+beyond a couple of images · prefer generate-once-measure-after over iterating generations ·
+every generated asset passes the SAME gates and eye verdicts as authored art — GENERATION IS
+A DONOR SOURCE, NEVER A BYPASS · log every generation (prompt, credits, where it landed).**
+**The one named candidate:** DROPMOCK's unverified (b) — the face's cobbles are currently the
+causeway's own texture shifted 41 px, *"a stand-in for a cobble lattice authored on the wall"*,
+and it leaves a visible seam at 8×. **Propose before generating.**
+
+---
+
+## 6. WHAT NOT TO DO
+
+- **Do not land any of the three contested constants without Tim.** They are art.
+- **Do not re-baseline or re-pin any gate** before the map round (§4.0c).
+- **Do not touch `js/round.js`, `js/math.js`, `js/tables.js`, `js/entities.js`** until the
+  math pass. Prove them byte-identical in every commit that touches `js/`.
+- **Do not refit the CROWN** (`SPILL_A`/`CONTACT_A`). Still fitted as "the lit recess wall"
+  under a model where nothing hangs below; under a drop that band is the crown of a wall, a
+  role never derived for it. **It needs its own round with its own bar.**
+- **Do not build the step ridges** — measured as a different treatment (half height,
+  symmetric, no lit foot) and nothing in the renderer makes a stone→stone height change.
+- **Do not quote a vein number, a census number or a lava fraction from a comment.**
+  See learning ④. Three census values (14/16/11) and three vein values are loose in the
+  record. **Measure, or cite the artefact that measured.**
+
+## 7. NAMED AND UNCHASED — real, none blocking
+
+- **`_qa-recess`'s ROUTE-vs-LAVA is contaminated by its own page state.** Extracted and run
+  in a clean page it reads **9**, identical to `census3c`; in situ it prints **11**. The
+  cause is somewhere in the checks that run earlier in its long evaluate. **A defect in a
+  GATE.** Chasing it means editing a gate file.
+- **`RECESS_M` has NO UPPER CLAMP.** "must be < 0.5" is a comment; only `RECESS_MIN_M` guards
+  the floor. At m ≥ 0.5 the 1-cell walls VANISH.
+- **`RECESS_M` has no runtime setter** — `V.RECESS.M` is a static snapshot. Ladders drive it
+  by serve-time substitution (`output/sheets2/sheets2.mjs`). **Worth exposing; it is the
+  constant most likely to be probed again.**
+- **A per-rung gate sweep might pull m 0.481 back under the census bound** — the gate was held
+  at its source values. Unmeasured.
+- **Whether the bound of 40 should apply at all** to a board whose m has moved. Inherited from
+  PREREG-3c B2. **Tim's call.**
+- **`warmup()`'s ready condition** (`grab.mjs:143-146`) is the pre-session-14 one while its own
+  comment says it is "the SAME ready condition". It is not. Harmless (the page is discarded)
+  and left alone deliberately.
+- **Instrument ledger row 4 is still OPEN** — the unattributed off-frame source. A counting arm
+  may not close it; only a forced arm can, and that arm has never been run.
+
+---
+
+# SESSION 15 — THE LONG-FORM RECORD (written 2026-08-21). §A below is the detail behind the session-16 brief above.
 
 *(Session 14's block follows and is still true where this does not contradict it.
 Where they disagree, THIS block wins.)*
