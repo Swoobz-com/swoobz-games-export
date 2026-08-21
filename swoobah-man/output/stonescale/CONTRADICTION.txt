@@ -1,0 +1,175 @@
+THE COBBLE-SCALE CONTRADICTION — BOTH SIDES, CITED, AND THE PROPOSED RESOLUTION
+================================================================================
+Written 2026-08-21 by the orchestrator at Tim's instruction. He asked for the
+contradiction stated IN FULL, with the artefact cited on each side, and for the
+resolution to be PROPOSED AND NOT ACTED ON until he has seen both sides.
+
+NOTHING HAS BEEN ACTED ON. `COB_S` is unchanged at 0.286 (js/game.js:2808). No
+stone-scale work has started. No layout candidate has been generated.
+
+--------------------------------------------------------------------------------
+SIDE A — THE EYES. THREE, INDEPENDENT, SAME DIRECTION.
+--------------------------------------------------------------------------------
+CLAIM: our cobbles are far FINER than the reference's — pebbles against large
+cracked slabs — by roughly 5-10x more stones per channel width.
+
+  1. TIM'S EYE. 2026-08-21: "my eye says ours reads different in colour while
+     coverage numbers say matched" — which opened the colour audit — and then,
+     on the same-scale plate, the pebbles-vs-slabs read.
+  2. COWORK'S EYE, independent, not shown the other two: "our cobble scale is far
+     finer than the reference's — pebbles vs large cracked slabs, roughly 5-10x
+     more stones per channel width. That's a texture-frequency gap the colour
+     audit can't see."
+  3. THE ORCHESTRATOR'S EYE, on the same plate, before reading Cowork's note.
+
+  ARTEFACT ON THIS SIDE: `output/colour/PLATE-SAMESCALE-2X.png`
+    — the plate all three judged. NOTE ITS OWN CAVEAT, which weakens it and is
+      stated rather than hidden: that plate is built on the CITED PXT = 50
+      (colour.mjs:927-928), the very constant this contradiction turns on. So the
+      eyes judged a plate whose scale match was itself the thing in question.
+      They were still right. See the resolution.
+
+--------------------------------------------------------------------------------
+SIDE B — THE RECORD. TWO WRITTEN MEASUREMENTS, OPPOSITE DIRECTION.
+--------------------------------------------------------------------------------
+CLAIM: ours is ALREADY BIGGER, or at worst 1.19x denser.
+
+  `HANDOFF.md:1336`
+      stone diameter, matched scale   reference 10.6px  ours 14.0px
+      <- annotated in the file itself as "ours is ALREADY BIGGER"
+  `HANDOFF.md:1337`
+      stones across a band            reference 3.88    ours 4.63
+      <- annotated in the file itself as "the ONLY real size finding, 1.19x"
+
+  THE CONFLICT: opposite DIRECTION, and 5-8x in MAGNITUDE. They cannot both be
+  true. Side A says ours is several times too fine; side B says ours is already
+  as big or bigger.
+
+--------------------------------------------------------------------------------
+AND THE RECORD WAS ALREADY UNSURE OF ITSELF — this is not a new doubt
+--------------------------------------------------------------------------------
+  `HANDOFF.md` §4.0b, "PARKED BY TIM 2026-08-20 — STONE SCALE":
+    - "THE SIGN OF THE SIZE ERROR IS UNKNOWN — reconcile the two pool definitions
+       before ANY future size bar." The repo carries TWO INCOMPATIBLE POOL
+       DEFINITIONS and the direction FLIPS with the choice: stones pool -> ours
+       1.19x TOO BIG; cracks pool -> ours 0.87x TOO SMALL.
+    - "THE x2 IDENTITY IS NOT AN IDENTITY" — a cross-subject comparison of S2 is
+      not a size comparison.
+    - The one surviving lead, grain autocorrelation half-lag (reference 2.87
+      against ours 1.50-2.54), "SUPPORTS GROWING THE STONES" — i.e. SIDE A — on
+      "an instrument no bar is written on and WHICH HAS NO SYNTHETIC GROUND-TRUTH
+      CONTROL YET."
+
+  TWO FURTHER WITNESSES, BOTH FOR SIDE A, BOTH FROM INSTRUMENTS BUILT FOR OTHER
+  QUESTIONS AND THEREFORE NOT FITTED TO THIS ONE:
+    `output/colour/COLOUR.txt:484-489` — dark-mortar share: reference 13.7% of its
+      stone is the dark half, ours 36.2%. Ratio 2.65x. Post-hoc, flagged as such
+      by its own author.
+    §4.0b's half-lag lead, above.
+
+  SO THE HONEST TALLY BEFORE ANY NEW MEASUREMENT: three eyes and two instruments
+  for SIDE A; two written numbers for SIDE B, in a section that already said its
+  own sign was unknown.
+
+--------------------------------------------------------------------------------
+THE PROPOSED RESOLUTION — AND IT IS NOW MEASURED, NOT MERELY ARGUED
+--------------------------------------------------------------------------------
+ARTEFACT: `output/stonescale/STONESCALE.txt`, `RULER.txt`, `STONE.txt`
+PREREG: `output/stonescale/PREREG.txt`, committed aaac979 BEFORE the maker existed,
+which NAMED THIS SUSPECT IN ADVANCE rather than finding it convenient afterwards.
+
+**SIDE B IS WRONG, AND ITS TWO PIXEL NUMBERS ARE PROBABLY BOTH FINE.**
+**THE DEFECT IS THE WORDS "MATCHED SCALE".**
+
+The match is `PXT = 50` px/cell for the reference — `output/tilemock2/metric.mjs:9`
+— which is CITED AND WAS NEVER MEASURED. Measured, it is **21.2 to 28.2**, and it
+is not a constant at all because the reference is a pitched photograph.
+
+  THE PROOF THAT PXT = 50 IS DEAD, AND IT DOES NOT DEPEND ON ANY STONE DETECTOR:
+  board-width-in-cells must be ONE number at every depth of the same board.
+      measured ruler   N = 37.53      drift across depth 1.083x
+      under PXT = 50   N = 15.75 -> 21.03   drift 1.336x
+  1.336 is exactly the quad's own width ratio. A constant px/cell cannot describe
+  a pitched photograph. **This arm is independent of the failed detector below,
+  which is why the DIRECTION is safe even though the MAGNITUDE is not.**
+
+  CONVERTING EACH SIDE TO ITS OWN CELLS, which is what "matched scale" should
+  have meant:
+      ours       14.0 / 50           = 0.280 cells   (COB_S = 0.286, js/game.js:2808
+                                                      — OUR number was right all along)
+      reference  10.6 / (21.2..28.2) = 0.376-0.500 cells
+      -> the reference's stone is 1.34-1.79x BIGGER. SIDE A.
+
+  AND HANDOFF:1337's COUNTS SURVIVE WHILE ITS COMPARISON DOES NOT: the two bands
+  are not the same width in cells. MEASURED, the reference's causeway is 2.49
+  cells and ours is 1.72. Normalised: reference 3.88/2.49 = 1.56 per cell against
+  ours 4.63/1.84 = 2.52 per cell -> **ours is 1.62x finer.** The same two numbers,
+  the opposite conclusion.
+
+  AND THE EYES' "5-10x" RECONCILES EXACTLY, which is the part that should raise
+  confidence rather than lower it: their figure is an AREAL count, because that is
+  what an eye counts in a patch. A 2.2-2.9x LINEAR factor is 4.8-8.4x areal.
+
+--------------------------------------------------------------------------------
+⚠ WHAT THE RESOLUTION DOES **NOT** ESTABLISH — TWO LIMITS, BOTH LOAD-BEARING
+--------------------------------------------------------------------------------
+1. **THE CONTROL FAILED, SO THERE IS NO SIZE NUMBER AND NO BAR.** The stone
+   detector's worst error is 107.8% and it is not monotone; the half-lag statistic
+   is worse at 278%. Per `PREREG.txt` STEP 3 the round therefore publishes NO size
+   number — and it did not publish one. §4.0b's "no synthetic ground-truth control
+   yet" is now ANSWERED and the answer is THAT IT DOES NOT PASS.
+   What exists is a BOUND from a measured one-directional bias (near-unbiased on
+   the reference's style, under-counting ours by 23-52%): **our stones want to be
+   2-3x linear bigger.** A bound is not a bar and must not be used as one.
+
+2. **⚠⚠ ONE UNCLOSED BINARY CAN FLIP THE NUMBERS BACK: IS THE REFERENCE ONE DOT
+   PER CELL, OR TWO?** Under 2-dots-per-cell the reference's cell is ~42-56 px,
+   its stone 0.26-0.31 cells, and **OUR STONES ARE ALREADY RIGHT** — i.e. SIDE B.
+   Evidence for 1-per-cell is suggestive and NOT conclusive: the pellet is 0.27
+   dot-pitches on the reference against 0.22 on our board where 1-per-cell is
+   certain, and the reference shows no 2-pitch spacing between adjacent parallel
+   dot lines. THE SAME BINARY IS LOAD-BEARING FOR `POV_SQUASH`
+   (`output/mapround/CAMERA.txt` uncertainty 1) — if it is wrong by 2x, the
+   re-solved squash halves. TWO INDEPENDENT ROUNDS LANDED ON IT.
+   **CLOSE IT ON THE DOCK REFERENCE**, where dot pitch ÷ walkway width is direct
+   and the dots do not classify as floor. See the pinned-paths block in HANDOFF.md.
+
+--------------------------------------------------------------------------------
+⭐ WHAT LAW ⑤ DOES TO THIS — TIM, 2026-08-21
+--------------------------------------------------------------------------------
+> "if one side is an eye read and the other is a measurement, remember law ⑤:
+>  eyes overrule numbers on art, and Tim's eye outranks both."
+
+THE CONSEQUENCE IS SHARPER THAN IT LOOKS, AND IT UNBLOCKS WORK:
+
+**CLOSING THE DOT BINARY CAN CHANGE HOW MUCH THE STONES GROW. IT CANNOT, BY
+ITSELF, DECIDE WHETHER THEY GROW.** Stone scale is an ART question. Three
+independent eyes — one of them Tim's, which outranks the other two — say ours
+reads as pebbles where the reference reads as slabs. Under law ⑤ that verdict
+governs the ART decision, and a number that came back saying "already right" would
+be a reason to distrust the number on an art question, not the eyes.
+
+So the binary determines the MAGNITUDE of the correction, not its existence. That
+is why it is worth closing before the re-texture is specified, and why it is NOT
+worth blocking the direction on.
+
+**AND THE NUMBERS NOW AGREE WITH THE EYES ANYWAY**, so there is no live conflict
+to adjudicate — only a magnitude to pin down. The reason to keep law ⑤ on the
+record here is the case where they diverge again, which on this question they have
+already done once.
+
+--------------------------------------------------------------------------------
+WHAT IS PROPOSED, PENDING TIM
+--------------------------------------------------------------------------------
+  1. Close the 1-vs-2-dots binary on the DOCK reference first. Cheap, and it is
+     worth a factor of 2 to two separate rounds.
+  2. Correct `HANDOFF.md:1336-1337` IN PLACE — annotated, not deleted, so a reader
+     who finds those numbers quoted elsewhere can see why they disagree. Same
+     treatment the stale vein numbers got in js/game.js.
+  3. Retire `PXT = 50` at `output/tilemock2/metric.mjs:9` and every consumer of it.
+     **This is the widest-blast-radius item in the round**: every "matched scale"
+     comparison this project has made rests on it.
+  4. Specify the stone re-texture for the MAP ROUND, on the board that ships, at
+     the on-screen scale the re-solved camera fixes — per Tim's own instruction
+     that it must not land on this board.
+  NONE OF THESE HAVE BEEN DONE. Awaiting Tim.

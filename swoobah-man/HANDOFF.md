@@ -11,6 +11,61 @@ This game: `swoobah-man/` — open it by double-clicking `index.html` (zero buil
 
 ---
 
+# 📌 THE REFERENCE IMAGES — ABSOLUTE PATHS, PINNED BY TIM 2026-08-21. STOP HUNTING.
+
+**All three live OUTSIDE the repo**, in `C:\Users\Erstr\OneDrive\Bureaublad\characterpacman\`.
+They are not in `swoobah-man/input/`. Every past session has re-hunted them; this block ends that.
+
+| file | what it is | use it for |
+|---|---|---|
+| **`map new.jpg`** | **THE PRIMARY LAVA REFERENCE.** 1280×720. | Every camera / lattice / material measurement made to date was made against this. It is the default meaning of "the reference". |
+| **`photo_2026-08-12_11-27-06.jpg`** | **THE DOCK / TIKI REFERENCE.** 1280×720. | **The SECOND reference for the map round's camera re-solve.** Wooden pier maze over water, whole-board landscape framing, same 3D grammar. |
+| **`ref.jpg`** | **TIM'S ANNOTATED CROP** of the lava reference — his own white tracings over the slabs. | The **crop arm** (the crop-vs-full delta both measurement rounds report as NOT RUN). |
+
+**⚠ THREE NAMING TRAPS, ALL OF WHICH HAVE ALREADY COST TIME:**
+- **`ref.jpg` IS NOT THE DOCK IMAGE.** The orchestrator guessed it was, on 2026-08-21, and was
+  wrong. The dock image is the `photo_2026-08-12` file. Tim corrected it.
+- **`ref.jpg` IS NOT A MEASUREMENT SURFACE FOR TEXTURE OR BEADS.** Tim's ink is bright-on-dark,
+  which is exactly what a bead detector hunts — `output/mapround/CAMERA.txt` measured it and got
+  65 contaminated beads against `map new.jpg`'s 219. It is for LOOKING and for the crop arm.
+- **`map.jpg` NO LONGER EXISTS.** It was present at 2026-08-21 morning (298,448 bytes) and is gone
+  by that evening; the dock image appeared the same evening. Sessions before this one cite
+  `map.jpg` — e.g. `_qa-mapref.mjs:13` still hard-codes it and **will fail on a missing file.**
+  "Both references" now means **`map new.jpg` + the dock image.**
+
+## THE DOCK REFERENCE, OPENED AND READ 2026-08-21 — framing stats beside the lava reference
+
+| | `map new.jpg` (lava) | `photo_2026-08-12` (dock) |
+|---|---|---|
+| framing | whole board, landscape | **whole board, landscape** |
+| board fills | most of frame, cave walls around | most of frame width, sea + sky above |
+| camera | pitched 3/4, measured KX 1.4405 / KY 1.9727 | pitched 3/4, **same grammar, not yet measured** |
+| corridor edge | lava-against-stone, soft glowing lip | **plank-against-water, HARD high-contrast edge** |
+| dots | warm, and they **classify as lava** (a known contaminant) | **cool green on turquoise — trivially separable** |
+| extra ruler | none | **plank seams across every walkway** |
+
+**THE DOCK IMAGE IS THE EASIER MEASUREMENT SURFACE OF THE TWO, AND THAT IS WHY IT MATTERS.** Its
+lattice is readable by eye and by instrument: straight high-contrast walkway edges against water,
+dots that cannot be confused with the floor, and a second independent ruler in the plank seams. The
+lava reference has neither — its pool edges are soft lit lips and its dots classify as lava.
+
+> **⭐ SO THE DOCK IMAGE IS WHERE THE OPEN BINARY SHOULD BE CLOSED.** "One dot per cell or two?"
+> is currently worth a factor of 2 to BOTH the stone-scale verdict and `POV_SQUASH` (see the two
+> ⚠⚠ boxes below). On the dock image the test is direct and cheap: **dot pitch ÷ walkway width**,
+> where the walkway IS the corridor and the corridor IS one cell. On the lava reference the same
+> test needs a soft lip and a dot class that contaminates the floor.
+> **CAVEAT, STATED: they are different scenes, so the dock's dot convention is STRONG CORROBORATING
+> EVIDENCE about the design grammar, NOT proof about the lava image.** If the two disagree, that is
+> itself the finding and neither may be assumed onto the other.
+
+**ALSO CHECKABLE ON THE DOCK IMAGE, AND RELEVANT TO A LIVE DECISION:** it appears to carry small
+figures on the walkways. If they are characters, this reference shows what character size the art
+language itself accepts at whole-board landscape framing — which is exactly the trade
+`output/mapround/frames/CAST-AT-TRUE-SIZE.png` puts to Tim. **Verify before relying on it; they
+may be props.**
+
+---
+
 # 🔵 SESSION 16 — WHAT LANDED, AND THE FOUR THINGS THAT CHANGED (written 2026-08-21)
 
 *Read this before the session-16 brief below it. Where the two disagree, THIS governs — the
