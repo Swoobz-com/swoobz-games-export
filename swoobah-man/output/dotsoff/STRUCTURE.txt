@@ -1,0 +1,34 @@
+ARM E — THE STRUCTURAL PROOF. Exhaustive, where arm C is a sample.
+2026-08-21. Arm C plays ONE run and shows the flag changed nothing in it. This arm shows
+the flag CANNOT change anything in ANY run, which is the claim Tim's standing rule needs.
+
+EVERY OCCURRENCE OF `DOTS_DRAW` IN THE ENTIRE GAME — grep, not inspection:
+
+  js/game.js:5070    comment
+  js/game.js:5072    var DOTS_DRAW = true;                      the DECLARATION
+  js/game.js:5241    comment
+  js/game.js:5260    if (DOTS_DRAW) for (row...) drawCoinRow()   THE ONLY BEHAVIOURAL READ
+  js/game.js:8673    DOTS_DRAW = v === null ? true : !!v;        the setter
+  js/game.js:8674    return DOTS_DRAW;                           the getter
+
+THERE IS EXACTLY ONE READ THAT DOES ANYTHING, AND IT GUARDS A DRAW CALL INSIDE render().
+`drawCoinRow` is the last consumer of the money layer and the only one. `s.grid`,
+`s.grid.remaining`, `collect()`, the rung ladder and every payout are UPSTREAM of it and
+are never handed the flag.
+
+AND THE MONEY FILES CANNOT SEE IT AT ALL:
+
+  js/round.js     0 occurrences
+  js/math.js      0
+  js/tables.js    0
+  js/entities.js  0
+
+`DOTS_DRAW` is a `var` inside js/game.js's own IIFE closure. It is not on `window`, not on
+`SwoobahGame`, and not passed to anything. The four money files are separate IIFEs; the
+identifier is not in their scope chain. They could not read it if they tried.
+
+WHY BOTH ARMS EXIST. A behavioural arm can only ever say "it did not happen in the run I
+tried" — and this project has twice had a check pass because it never reached its subject
+(this very file's arm C did it on its first two drafts). A structural arm says "there is
+no path". Neither alone is enough: the grep cannot prove the guard is in the right place,
+and the run cannot prove there is no second reader.

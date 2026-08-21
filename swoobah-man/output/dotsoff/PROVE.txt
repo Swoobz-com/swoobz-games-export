@@ -1,0 +1,22 @@
+A — DEFAULT UNCHANGED
+    flag untouched: ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f
+    the sign-landed board (c075818) is ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f
+    PASS — adding the flag changed no pixel of the shipped board
+
+B — THE FLAG FIRES, AND IT REMOVES THE MONEY LAYER
+    dots-off: a0df4f2a0b7b916b0d6da15eb108447e6900d0fabe7d7f98354e4510c870ec8e
+    differing px: 649556 of 2249559 (28.875%)
+    of those, DARKER without the layer: 472930 (72.8%)
+    PASS — the flag is not a no-op
+
+C — THE RUN IS UNTOUCHED (the player placed on every cell of the BFS route, seed 12345)
+    money DRAWN  : {"remaining":453,"score":560,"phase":"settled","col":12,"row":1,"rung":56,"pathLen":58,"seen":"501,493,485,477,469,461,453"}
+    money HIDDEN : {"remaining":453,"score":560,"phase":"settled","col":12,"row":1,"rung":56,"pathLen":58,"seen":"501,493,485,477,469,461,453"}
+    PASS — identical in every field. The run cannot see the flag.
+    remaining, sampled every 8 cells (509 at start): 501,493,485,477,469,461,453
+
+D — RESTORE
+    draw(false) then draw(null): ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f
+    PASS — byte-identical to the default
+
+★ ALL FOUR ARMS PASS — the flag is render-only.

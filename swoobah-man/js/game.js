@@ -5066,6 +5066,10 @@
     ctx.restore();
   }
 
+  /* THE MONEY LAYER'S PREVIEW SWITCH. See the note at its one consumer, the
+   * `if (DOTS_DRAW)` guard on the drawCoinRow loop in render(). Declared here,
+   * beside the coin sheet, so it is found by anyone reading the money layer. */
+  var DOTS_DRAW = true;
   var COIN_CELL = 0, COIN_CELLS = 0;
   var coinLive = null, coinDead = null;
   (function () {
@@ -5233,7 +5237,27 @@
      * coin's own pixels. The banner plate's 44 damaged coins are the defect
      * this ordering exists to not repeat. */
     drawGateGlow(s);
-    for (row = 0; row < ROWS; row++) drawCoinRow(s, row);
+    /* ── THE MONEY LAYER, AND THE ONE SWITCH THAT HIDES IT ────────────────────
+     * DOTS_DRAW is a PREVIEW FLAG AND NOTHING ELSE. Tim's standing rule
+     * (2026-08-21): every art-judgment sheet renders DOTS OFF as the primary and
+     * with-dots as the companion, because in every crop so far the ember grid and
+     * its rings dominate the eye and the pools and stone bodies were being judged
+     * through a curtain of money. The board is judged as a PLACE first and the
+     * money layer on top second.
+     *
+     * ⚠ IT IS RENDER-ONLY, AND THE PLACEMENT IS WHAT MAKES THAT TRUE. This is a
+     * DRAW call, the last consumer of the money layer and the only one. The grid,
+     * the dot count, `s.grid.remaining`, every collection test and every payout
+     * read `s.grid` and are upstream of it — nothing below this line is ever
+     * asked a question by the game. Suppressing it changes what a CAMERA sees and
+     * cannot change what the RUN does. THE MONEY IS NOT A DRAWING.
+     *
+     * It also invalidates NO cache, unlike the recess seams: the money layer is
+     * painted per frame and never baked, so there is nothing to drop.
+     *
+     * DEFAULT true. A preview flag whose default hid the money would be a
+     * shipping defect wearing a debug switch's clothes. */
+    if (DOTS_DRAW) for (row = 0; row < ROWS; row++) drawCoinRow(s, row);
     for (row = 0; row < ROWS; row++) drawEntityRow(s, row);
     /* LAST before the banner, and over everything: the bolt crosses walls, the
      * den, hunters and coins alike. Drawing it under the maze would make it a
@@ -8628,6 +8652,27 @@
       CELL: COIN_CELL, CELLS: COIN_CELLS, XRAY_A: COIN_XRAY_A,
       cell: coinCell,
       ready: function () { return !!coinSheet(false); },
+      /** THE MONEY LAYER'S PREVIEW SWITCH — Tim's standing rule, 2026-08-21.
+       *
+       *  `draw()` reads, `draw(bool)` sets, `draw(null)` restores the shipped
+       *  value. Same seam shape as VIEW.CAM.zoom and VIEW.CAST.snap, and for the
+       *  same reason: a sheet that reloads the page between its dots-on and
+       *  dots-off panels is comparing two BOARDS rather than two draws.
+       *
+       *  ⚠ WHAT THIS IS NOT. It is not a game change and it may never become
+       *  one. It suppresses ONE DRAW CALL — the drawCoinRow loop in render() —
+       *  which is the last consumer of the money layer and the only one. The
+       *  grid, the dot count, `s.grid.remaining`, every collection test and
+       *  every payout are UPSTREAM of it and cannot see it. If a future round
+       *  ever finds this flag reachable from anything that decides money, that
+       *  is a defect in whatever reached it, not a licence to keep the reach.
+       *
+       *  It drops no cache because the money layer is painted per frame and
+       *  never baked. Nothing to invalidate. */
+      draw: function (v) {
+        if (v !== undefined) DOTS_DRAW = v === null ? true : !!v;
+        return DOTS_DRAW;
+      },
     },
     /** CAST C, as data. The gate reads AVATAR_PX rather than hardcoding 132, and
      *  the standalone cast renderers can read the WIRED grids rather than the
