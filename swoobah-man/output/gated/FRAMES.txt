@@ -1,0 +1,27 @@
+B4 / B7 — PARTIAL COVERAGE, AND THE DOTS-OFF FRAMES.
+==============================================================================================================
+js/game.js: FACE_K 0.367 (the anchor it replaced: 0.458) · gate [0, 0.3]
+pose: grab.mjs grabOurs — the real route at CAM_Z 1.62, clock pinned, hunters parked.
+
+  SHIPPED  dots-off fp a0df4f2a0b7b   dots-on fp ef6b078c9064   face px       0   edges 0/0
+  GATED    dots-off fp 0f58ac832d64   dots-on fp df693d198deb   face px   52299   edges 2118/7256
+  UNGATED  dots-off fp 5a776bc28ab8   dots-on fp 99390d8ce5e5   face px  188572   edges 7256/7256
+
+B4 — PARTIAL COVERAGE, AS A NUMBER. Counted by the shader at the crossing it froze the gate at,
+  over the WHOLE board (a camera-facing crossing is one raster column of pool edge, so the count
+  is already length-weighted). The device numbers below are the SAME face seen in the shot above.
+
+  camera-facing crossings on the board                 7256
+  ungated: crossings carrying a face                   7256  (100.0%)
+  GATED:   crossings carrying a face                   2118  (29.2%)   <- B4
+  GATED:   mean gate over all crossings                0.2108
+           i.e. the face's HEIGHT, averaged over the whole camera-facing edge, is that
+           fraction of what an ungated face would have had.
+  GATED:   mean gate over the crossings that HAVE one  0.7222
+  face raster px, ungated 188572 -> gated 52299  (27.7% kept)
+  face device px in the shot, ungated 164549 -> gated 50126  (30.5% kept)
+
+B7 — every frame above was taken dots-off FIRST. The with-dots companion is beside it, never instead.
+  the six fingerprints are 6 distinct of 6.
+
+WROTE:  FRAME-{SHIPPED,GATED,UNGATED}-{dotsoff,dotson}.png  ·  FOOTPRINT-{GATED,UNGATED}.png

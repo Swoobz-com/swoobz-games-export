@@ -1,0 +1,10 @@
+SMOKE — WITH FACE_ON false, THIS ROUND'S js/game.js MUST RENDER THE SAME BYTES AS HEAD.
+============================================================================================================
+FACE_ON on disk: false · FACE_K 0.367 · gate [0, 0.3]
+
+  git HEAD js/game.js          fp ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f   face false  K 0.458
+  THIS ROUND'S js/game.js      fp ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f   face false  K 0.367  gate [0,0.3]
+  ... with face(true)          fp df693d198debc0acbe91b9a59e2f50e144b13d522aa8fbb4504e89c9d05ff9f2   face true  K 0.367
+
+  C1 PASS — BYTE-IDENTICAL. The edit is inert while the switch is false.
+  C2 PASS (must-fail control) — face(true) DOES move the bytes, so C1 is not a comparison of two dead switches.

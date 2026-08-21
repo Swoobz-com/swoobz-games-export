@@ -1,0 +1,23 @@
+THE BOTTOM OF THE CURVE — the [0, t1] gate family, plus the CLOSED control.
+==========================================================================================================================
+js/game.js: FACE_K 0.367 (anchor 0.458) · RECESS_M 0.469. FACE_CK0 pinned at 0 — see the header.
+statistic: output/face3c/census3c.mjs's own KIT, extracted at run time, delimiters asserted.
+
+  S0 SHIPPED (control)   gate [0.400, 0.600]  face px        0  edges with a face      0/0  WRONG    9 of 1150  deadH   2  deadV   1
+  C  gate CLOSED         gate [0.000, 0.000]  face px        0  edges with a face      0/7256  WRONG    9 of 1150  deadH   2  deadV   1
+  F  gate [0, 0.32]       gate [0.000, 0.320]  face px    53538  edges with a face   2188/7256  WRONG   37 of 1150  deadH   2  deadV   1
+  F  gate [0, 0.34]       gate [0.000, 0.340]  face px    54740  edges with a face   2312/7256  WRONG   39 of 1150  deadH   2  deadV   1
+  F  gate [0, 0.36]       gate [0.000, 0.360]  face px    56035  edges with a face   2398/7256  WRONG   40 of 1150  deadH   2  deadV   1
+  F  gate [0, 0.38]       gate [0.000, 0.380]  face px    57276  edges with a face   2516/7256  WRONG   41 of 1150  deadH   2  deadV   1
+
+THE CLOSED CONTROL — it must reproduce the shipped census EXACTLY, or the census is not measuring the face.
+  S0 shipped      9 of 1150   face px 0
+  gate CLOSED     9 of 1150   face px 0   AGREES — the table below is about the face
+
+  FACE_CK1   face px   edges with a face   ROUTE-vs-LAVA   deadH   deadV   B2 (bound 40)
+  0.320         53538  0.3015                37 of 1150      2      1    under
+  0.340         54740  0.3186                39 of 1150      2      1    under
+  0.360         56035  0.3305                40 of 1150      2      1    under
+  0.380         57276  0.3467                41 of 1150      2      1    OVER
+
+AN ADMISSIBLE GATE EXISTS: FACE_CK1 = 0.360 at 40 of 1150.

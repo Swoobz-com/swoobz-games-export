@@ -1,0 +1,13 @@
+B2, SECOND INSTRUMENT — _qa-recess.mjs's OWN ROUTE-vs-LAVA, its KITs extracted at run time.
+==================================================================================================================
+js/game.js: FACE_K 0.367 (anchor 0.458) · gate [0, 0.3] · RECESS_M 0.469
+pose: 990 device px shown at 377 CSS px, noDots — _qa-recess.mjs:204 and its own __ROUTE.
+
+  S0 SHIPPED (control)   K 0.367  gate [0.000, 0.300]  face px        0   ROUTE-vs-LAVA    9 of 1150   under the bound
+  C  gate CLOSED         K 0.367  gate [0.000, 0.000]  face px        0   ROUTE-vs-LAVA    9 of 1150   under the bound
+  U  face, UNGATED       K 0.367  gate [9.000, 9.000]  face px   188572   ROUTE-vs-LAVA  153 of 1150   *** OVER THE BOUND OF 40 ***
+  G  face, GATED (disk)  K 0.367  gate [0.000, 0.300]  face px    52299   ROUTE-vs-LAVA   36 of 1150   under the bound
+  U458 ungated, K 0.458  K 0.458  gate [9.000, 9.000]  face px   222594   ROUTE-vs-LAVA  173 of 1150   *** OVER THE BOUND OF 40 ***
+
+the S0 row must reproduce the number _qa-recess itself prints on the shipped board (11 of 1150),
+and the CLOSED row must reproduce S0 — a face-less face is the shipped board, or the arm never fired.

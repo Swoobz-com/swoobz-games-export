@@ -1,0 +1,44 @@
+THE GATED FACE — B1 (THE VEINS), B2 (THE CENSUS) AND THE THRESHOLD SWEEP, ONE RUN.
+==========================================================================================================================
+js/game.js as it stands: FACE_ON false · FACE_K 0.367 (anchor 0.458) · FACE_CK0 0.4 · FACE_CK1 0.6 · RECESS_M 0.469
+board rendered at 990 device px, shown at 377 CSS px, coins off, cast hidden; ramp width held at 0.2.
+statistic: output/face3c/census3c.mjs's own KIT, extracted at run time, delimiters asserted.
+
+  S0 SHIPPED (control)   gate [0.400, 0.600]  face px        0  edge      0 on      0  sum 0.0  WRONG    9 of 1150  (shuffled  478)  deadH   2/46  deadV   1/201
+  U  face, UNGATED       gate [9.000, 9.000]  face px   188572  edge   7256 on   7256  sum 7256.0  WRONG  153 of 1150  (shuffled  478)  deadH  46/46  deadV  22/201
+  G  gate ck1 0.30        gate [0.100, 0.300]  face px    58296  edge   7256 on   2118  sum 1732.9  WRONG   43 of 1150  (shuffled  478)  deadH   2/46  deadV   1/201
+  G  gate ck1 0.40        gate [0.200, 0.400]  face px    70972  edge   7256 on   2593  sum 2118.4  WRONG   45 of 1150  (shuffled  478)  deadH   2/46  deadV   1/201
+  G  gate ck1 0.50        gate [0.300, 0.500]  face px    87130  edge   7256 on   3160  sum 2616.6  WRONG   49 of 1150  (shuffled  478)  deadH   2/46  deadV   1/201
+  G  gate ck1 0.60        gate [0.400, 0.600]  face px   103922  edge   7256 on   3682  sum 3170.0  WRONG   60 of 1150  (shuffled  478)  deadH   2/46  deadV   1/201
+  G  gate ck1 0.70        gate [0.500, 0.700]  face px   122595  edge   7256 on   4230  sum 3741.8  WRONG   70 of 1150  (shuffled  478)  deadH   2/46  deadV   1/201
+
+B1 — THE VEIN DOWN EVERY 1-CELL WALL. The bound: 0 dead BEYOND the shipped board's own baseline.
+  arm                     HORIZONTAL n / dead / med / p10        VERTICAL n / dead / med / p10     B1
+  S0 SHIPPED (control)        46 /   2 / 0.3812 / 0.2213          201 /   1 / 0.3318 / 0.1424   baseline
+  U  face, UNGATED            46 /  46 / 0.0000 / 0.0000          201 /  22 / 0.3208 / 0.0000   FAIL
+  G  gate ck1 0.30             46 /   2 / 0.3812 / 0.2213          201 /   1 / 0.3295 / 0.1424   PASS
+  G  gate ck1 0.40             46 /   2 / 0.3812 / 0.2213          201 /   1 / 0.3295 / 0.1424   PASS
+  G  gate ck1 0.50             46 /   2 / 0.3812 / 0.2213          201 /   1 / 0.3295 / 0.1424   PASS
+  G  gate ck1 0.60             46 /   2 / 0.3812 / 0.2213          201 /   1 / 0.3295 / 0.1424   PASS
+  G  gate ck1 0.70             46 /   2 / 0.3812 / 0.2213          201 /   1 / 0.3290 / 0.1424   PASS
+  the S0 row is the control: it must show the veins ALIVE, or the clause has no instrument.
+  the U row is the SECOND control: the face WITHOUT the gate must still kill them, or the gate is not the cause.
+
+B2 — ROUTE-vs-LAVA. PREREG B2 STOPS THE ROUND above 40 of 1150.
+  S0 SHIPPED (control)      9 of 1150   err 0.78%   gap 1.974   shuffled  478   under the bound
+  U  face, UNGATED        153 of 1150   err 13.30%   gap 1.672   shuffled  478   *** OVER THE BOUND ***
+  G  gate ck1 0.30          43 of 1150   err 3.74%   gap 1.904   shuffled  478   *** OVER THE BOUND ***
+  G  gate ck1 0.40          45 of 1150   err 3.91%   gap 1.893   shuffled  478   *** OVER THE BOUND ***
+  G  gate ck1 0.50          49 of 1150   err 4.26%   gap 1.884   shuffled  478   *** OVER THE BOUND ***
+  G  gate ck1 0.60          60 of 1150   err 5.22%   gap 1.841   shuffled  478   *** OVER THE BOUND ***
+  G  gate ck1 0.70          70 of 1150   err 6.09%   gap 1.830   shuffled  478   *** OVER THE BOUND ***
+
+THE SWEEP — what each threshold buys and what it costs. Face fraction is against the UNGATED face.
+  FACE_CK1   face px    frac of ungated   edges with a face   mean gate   deadH   deadV   ROUTE-vs-LAVA
+  0.300         58296   0.3091            0.2919 (2118/7256)   0.2388         2      1      43 of 1150
+  0.400         70972   0.3764            0.3574 (2593/7256)   0.2919         2      1      45 of 1150
+  0.500         87130   0.4621            0.4355 (3160/7256)   0.3606         2      1      49 of 1150
+  0.600        103922   0.5511            0.5074 (3682/7256)   0.4369         2      1      60 of 1150
+  0.700        122595   0.6501            0.5830 (4230/7256)   0.5157         2      1      70 of 1150
+
+NO THRESHOLD CLEARS BOTH BARS. The switch stays false and this is TIM'S CALL, not the maker's.

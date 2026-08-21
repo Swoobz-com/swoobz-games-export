@@ -1,0 +1,311 @@
+{
+ "SRC": {
+  "FACE_ON": false,
+  "FACE_K": 0.367,
+  "FACE_K_ANCH": 0.458,
+  "FACE_CK0": 0.4,
+  "FACE_CK1": 0.6,
+  "RECESS_M": 0.469,
+  "CHAN_WIDEN": 0.062,
+  "CRACK_T0": 0.56,
+  "CRACK_T1": 1.05
+ },
+ "out": [
+  {
+   "tag": "S0 SHIPPED (control)  ",
+   "gate": [
+    0.4,
+    0.6
+   ],
+   "face": false,
+   "live": {
+    "cells": 1150,
+    "openN": 478,
+    "lavaN": 672,
+    "wrong": 9,
+    "errPct": 0.78,
+    "openMed": 0.014,
+    "lavaMed": 0.07632,
+    "gapRatio": 1.974
+   },
+   "veins": {
+    "nH": 46,
+    "nV": 201,
+    "deadH": 2,
+    "deadV": 1,
+    "medH": 0.38125,
+    "p10H": 0.22125,
+    "medV": 0.3318077803203661,
+    "p10V": 0.1424287856071964
+   },
+   "counts": {
+    "face": 0,
+    "stone": 2177828,
+    "lava": 702172,
+    "tot": 2880000,
+    "edge": 0,
+    "edgeOn": 0,
+    "edgeGate": 0
+   }
+  },
+  {
+   "tag": "C  gate CLOSED        ",
+   "gate": [
+    0,
+    0
+   ],
+   "face": true,
+   "live": {
+    "cells": 1150,
+    "openN": 478,
+    "lavaN": 672,
+    "wrong": 9,
+    "errPct": 0.78,
+    "openMed": 0.014,
+    "lavaMed": 0.07632,
+    "gapRatio": 1.974
+   },
+   "veins": {
+    "nH": 46,
+    "nV": 201,
+    "deadH": 2,
+    "deadV": 1,
+    "medH": 0.38125,
+    "p10H": 0.22125,
+    "medV": 0.3318077803203661,
+    "p10V": 0.1424287856071964
+   },
+   "counts": {
+    "face": 0,
+    "stone": 2177828,
+    "lava": 702172,
+    "tot": 2880000,
+    "edge": 7256,
+    "edgeOn": 0,
+    "edgeGate": null
+   }
+  },
+  {
+   "tag": "F  gate [0, 0.20]      ",
+   "gate": [
+    0,
+    0.2
+   ],
+   "face": true,
+   "live": {
+    "cells": 1150,
+    "openN": 478,
+    "lavaN": 672,
+    "wrong": 33,
+    "errPct": 2.87,
+    "openMed": 0.014,
+    "lavaMed": 0.0734,
+    "gapRatio": 1.928
+   },
+   "veins": {
+    "nH": 46,
+    "nV": 201,
+    "deadH": 2,
+    "deadV": 1,
+    "medH": 0.38125,
+    "p10H": 0.22125,
+    "medV": 0.3318077803203661,
+    "p10V": 0.1424287856071964
+   },
+   "counts": {
+    "face": 46048,
+    "stone": 2177828,
+    "lava": 656124,
+    "tot": 2880000,
+    "edge": 7256,
+    "edgeOn": 1734,
+    "edgeGate": 1325.3991692625787
+   }
+  },
+  {
+   "tag": "F  gate [0, 0.30]      ",
+   "gate": [
+    0,
+    0.3
+   ],
+   "face": true,
+   "live": {
+    "cells": 1150,
+    "openN": 478,
+    "lavaN": 672,
+    "wrong": 36,
+    "errPct": 3.13,
+    "openMed": 0.014,
+    "lavaMed": 0.07254,
+    "gapRatio": 1.915
+   },
+   "veins": {
+    "nH": 46,
+    "nV": 201,
+    "deadH": 2,
+    "deadV": 1,
+    "medH": 0.38125,
+    "p10H": 0.22125,
+    "medV": 0.3318077803203661,
+    "p10V": 0.1424287856071964
+   },
+   "counts": {
+    "face": 52299,
+    "stone": 2177828,
+    "lava": 649873,
+    "tot": 2880000,
+    "edge": 7256,
+    "edgeOn": 2118,
+    "edgeGate": 1529.595473850466
+   }
+  },
+  {
+   "tag": "F  gate [0, 0.40]      ",
+   "gate": [
+    0,
+    0.4
+   ],
+   "face": true,
+   "live": {
+    "cells": 1150,
+    "openN": 478,
+    "lavaN": 672,
+    "wrong": 42,
+    "errPct": 3.65,
+    "openMed": 0.014,
+    "lavaMed": 0.07169,
+    "gapRatio": 1.901
+   },
+   "veins": {
+    "nH": 46,
+    "nV": 201,
+    "deadH": 2,
+    "deadV": 1,
+    "medH": 0.38125,
+    "p10H": 0.22125,
+    "medV": 0.3318077803203661,
+    "p10V": 0.1424287856071964
+   },
+   "counts": {
+    "face": 58633,
+    "stone": 2177828,
+    "lava": 643539,
+    "tot": 2880000,
+    "edge": 7256,
+    "edgeOn": 2593,
+    "edgeGate": 1726.5628400129926
+   }
+  },
+  {
+   "tag": "F  gate [0, 0.50]      ",
+   "gate": [
+    0,
+    0.5
+   ],
+   "face": true,
+   "live": {
+    "cells": 1150,
+    "openN": 478,
+    "lavaN": 672,
+    "wrong": 44,
+    "errPct": 3.83,
+    "openMed": 0.014,
+    "lavaMed": 0.07139,
+    "gapRatio": 1.897
+   },
+   "veins": {
+    "nH": 46,
+    "nV": 201,
+    "deadH": 2,
+    "deadV": 1,
+    "medH": 0.38125,
+    "p10H": 0.22125,
+    "medV": 0.3318077803203661,
+    "p10V": 0.1424287856071964
+   },
+   "counts": {
+    "face": 65896,
+    "stone": 2177828,
+    "lava": 636276,
+    "tot": 2880000,
+    "edge": 7256,
+    "edgeOn": 3160,
+    "edgeGate": 1944.1618946307576
+   }
+  },
+  {
+   "tag": "F  gate [0, 0.60]      ",
+   "gate": [
+    0,
+    0.6
+   ],
+   "face": true,
+   "live": {
+    "cells": 1150,
+    "openN": 478,
+    "lavaN": 672,
+    "wrong": 45,
+    "errPct": 3.91,
+    "openMed": 0.014,
+    "lavaMed": 0.07063,
+    "gapRatio": 1.885
+   },
+   "veins": {
+    "nH": 46,
+    "nV": 201,
+    "deadH": 2,
+    "deadV": 1,
+    "medH": 0.38125,
+    "p10H": 0.22125,
+    "medV": 0.3295194508009153,
+    "p10V": 0.1424287856071964
+   },
+   "counts": {
+    "face": 73899,
+    "stone": 2177828,
+    "lava": 628273,
+    "tot": 2880000,
+    "edge": 7256,
+    "edgeOn": 3682,
+    "edgeGate": 2181.1254269043984
+   }
+  },
+  {
+   "tag": "F  gate [0, 0.72]      ",
+   "gate": [
+    0,
+    0.72
+   ],
+   "face": true,
+   "live": {
+    "cells": 1150,
+    "openN": 478,
+    "lavaN": 672,
+    "wrong": 48,
+    "errPct": 4.17,
+    "openMed": 0.014,
+    "lavaMed": 0.07063,
+    "gapRatio": 1.885
+   },
+   "veins": {
+    "nH": 46,
+    "nV": 201,
+    "deadH": 2,
+    "deadV": 1,
+    "medH": 0.38125,
+    "p10H": 0.22125,
+    "medV": 0.3295194508009153,
+    "p10V": 0.1424287856071964
+   },
+   "counts": {
+    "face": 84006,
+    "stone": 2177828,
+    "lava": 618166,
+    "tot": 2880000,
+    "edge": 7256,
+    "edgeOn": 4308,
+    "edgeGate": 2484.2825552126283
+   }
+  }
+ ]
+}

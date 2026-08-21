@@ -1,0 +1,45 @@
+{
+ "SRC": {
+  "FACE_ON": false,
+  "FACE_K": 0.367,
+  "FACE_K_ANCH": 0.458,
+  "FACE_CK0": 0,
+  "FACE_CK1": 0.3,
+  "RECESS_M": 0.469,
+  "CHAN_WIDEN": 0.062,
+  "CRACK_T0": 0.56,
+  "CRACK_T1": 1.05
+ },
+ "out": {
+  "head": {
+   "fp": "ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f",
+   "st": {
+    "face": false,
+    "K": 0.458,
+    "gate": null
+   }
+  },
+  "mine": {
+   "fp": "ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f",
+   "st": {
+    "face": false,
+    "K": 0.367,
+    "gate": [
+     0,
+     0.3
+    ]
+   }
+  },
+  "mineFaced": {
+   "fp": "df693d198debc0acbe91b9a59e2f50e144b13d522aa8fbb4504e89c9d05ff9f2",
+   "st": {
+    "face": true,
+    "K": 0.367,
+    "gate": [
+     0,
+     0.3
+    ]
+   }
+  }
+ }
+}

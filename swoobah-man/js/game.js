@@ -3106,22 +3106,140 @@
    * K IS TIM'S AND IS NOT A FREE PARAMETER, so the face cannot be shrunk to fit.
    *
    * PREREG-3c B2: "Above 40 of 1150 STOPS THE ROUND — that is a playability
-   * change wearing an art solve's clothes and it is TIM'S CALL." So it stops
-   * here, at the switch, rather than at the keyboard: with both flags false the
+   * change wearing an art solve's clothes and it is TIM'S CALL." So it stopped
+   * there, at the switch, rather than at the keyboard: with both flags false the
    * board is BYTE-IDENTICAL to git c2d37de (output/face3c/SMOKE.txt control C1,
    * raw-RGBA SHA-256 04461f849bf5df2f… on both), and one `true` turns each half
    * on. Nothing is lost and nothing was landed that Tim has not seen.
    *
-   * THE OBVIOUS NEXT MOVE, FLAGGED AND NOT TAKEN (one variable per round): gate
-   * the face by `ck` the way the cooled rocks are already gated by `room` — no
-   * face where the blocked mass is a CHANNEL — which would leave all 247 veins
-   * alone. It is a different treatment with a different bar and it is not this
-   * round's to choose. The full record is output/face3c/FACE3C.txt and
-   * output/face3c/CENSUS3C.txt.
+   * ══════════════════════════════════════════════════════════════════════════
+   * ⭐ 2026-08-21 — THAT BLOCK IS HISTORY NOW. THE STOP IS LIFTED, AND THE
+   *    SWITCH IS STILL false, AND THOSE ARE TWO DIFFERENT STATEMENTS.
+   * ══════════════════════════════════════════════════════════════════════════
+   * "THE OBVIOUS NEXT MOVE, FLAGGED AND NOT TAKEN" above was: gate the face by
+   * `ck` the way the cooled rocks are gated by `room`. Tim took it. It is built,
+   * it is THE CHANNEL GATE below, and both bars that stopped the last round now
+   * PASS — measured in one run each, the shipped board as its own control:
+   *
+   *                              ROUTE-vs-LAVA    1-cell veins dead
+   *   shipped board (control)       9 of 1150      2 of 46 H · 1 of 201 V
+   *   the face UNGATED, K 0.367   153 of 1150     46 of 46 H · 22 of 201 V
+   *   THE GATED FACE               36 of 1150      2 of 46 H · 1 of 201 V
+   *
+   * B1 is not merely passed, it is RESTORED EXACTLY: the gated face kills not
+   * one vein the shipped board was not already missing. B2 is passed with four
+   * cells of margin. The full record is output/gated/ — SWEEP.txt, SWEEP2.txt,
+   * CENSUS2.txt, CKDIST.txt, JOINTA.txt, JOINTB.txt, FRAMES.txt.
+   *
+   * SO WHY IS `FACE_ON` STILL false? Because passing the bar is permission, not
+   * instruction. The census moved 9 -> 36; that is inside the bound and it is
+   * still a 4x move in the number that measures whether a player can tell a
+   * route from lava, and PREREG-3c called that number TIM'S CALL rather than the
+   * maker's. And the face is now PARTIAL by construction — 29.2% of the
+   * camera-facing pool edge carries one — which Tim accepted in the abstract and
+   * has not yet SEEN. output/gated/FRAME-GATED-dotsoff.png and
+   * FOOTPRINT-GATED.png are that picture. ONE `true` HERE TURNS IT ON and
+   * nothing else has to move.
    * ══════════════════════════════════════════════════════════════════════════ */
   var FACE_ON     = false;      // see THE STOP above — Tim's call, not a default
-  var FACE_K      = 0.458;      // of the LOCAL STONE BAND WIDTH. Tim's eye, LOCKED.
+  /* ⭐ K IS 0.367 BY EYE VERDICT (Tim, 2026-08-21, the second panel of the mock
+   * sheet). THE 0.458 ANCHOR IS NOT DELETED: it is the two-reference MEASURED
+   * anchor and it stays here beside the pick, because which one governs is a
+   * decision and not an arithmetic. The eye does — this project's own law is
+   * that a term entering on an eye verdict exits past one, and its converse is
+   * that a measured anchor does not silently outrank a POSTED eye verdict.
+   * Every number taken before 2026-08-21 (output/face3c/, output/joint/) was
+   * taken at 0.458 and is not comparable to one taken here without saying so. */
+  var FACE_K      = 0.367;      // of the LOCAL STONE BAND WIDTH. Tim's eye, LOCKED.
+  var FACE_K_ANCH = 0.458;      // the measured two-reference anchor, kept on the record
   var FACE_COMP   = true;       // see the arm above
+  /* ══════════════════════════════════════════════════════════════════════════
+   * THE CHANNEL GATE — WHY THE FACE IS DRAWN ON POOL EDGES AND NOWHERE ELSE
+   * ══════════════════════════════════════════════════════════════════════════
+   * ⚠ LOWERING K IS NOT WHAT SAVES THE VEINS, AND THE ARITHMETIC SAYS SO. At the
+   * shipped inset a horizontal 1-cell wall's vein is 2 x (0.5 - 0.407) = 0.186
+   * cells deep. The face over it is K x the local band width x lipComp:
+   *     K 0.458 x 0.814 = 0.373 cells      covered twice over
+   *     K 0.367 x 0.814 = 0.299 cells      STILL covered twice over
+   * so the 46-of-46 kill at K 0.458 is not a matter of degree and no admissible
+   * K removes it. ONLY THE GATE DOES. Anyone reading this file later who sees
+   * the veins alive and the height lower must not attribute the first to the
+   * second.
+   *
+   * ── IT IS THE COOLED ROCKS' GATE, IN THE COOLED ROCKS' SHAPE ──────────────
+   * js/game.js:4291-4292 already refuses to draw a rock where the molten mass is
+   * a channel, and it does it as a SMOOTH RAMP producing a SCALE — `cs` — rather
+   * than as a boolean, because the quantity it ramps on varies continuously
+   * along a wall and a hard cut in it draws a hard edge that is not in the
+   * geometry. `fg` below is the same statement about the same board, on the
+   * renderer's own channel measure `ck` (:4118, the one `recessInset` consumes),
+   * and it scales the ONE thing a face has that a rock's radius is the analogue
+   * of: its HEIGHT. A second idiom for the same job is a second thing to get
+   * wrong, so there is not one.
+   *
+   * ── IT IS FROZEN AT THE CROSSING, WITH FC_bw, AND THAT IS NOT AN OPTIMISATION
+   * `ck` is read per pixel and the face descends through ~0.3 of a cell, over
+   * which the local mass thickens; a per-pixel gate would therefore make the
+   * face's own foot decide where the face ends, which is a second, undeclared
+   * height law fighting the first. The gate is a property of the EDGE — "is the
+   * mass this wall belongs to a channel?" — so it is sampled once, where the
+   * band width is sampled, and held for the whole face. It varies smoothly
+   * ACROSS columns because `th` is smoothed (:3723-3743), so the face tapers
+   * out along a wall rather than stopping dead in the middle of one.
+   *
+   * ── THE TWO CONSTANTS ARE A MEASUREMENT, NOT A TASTE (output/gated/CKDIST) ─
+   * `ck` at the 2417 crossings the face is cut from, by the three classes
+   * census3c.mjs:142 counts veins over, on the shipped board:
+   *     THIN-H  n 736   min 0.9856   p05 1.0000   median 1.0000
+   *     THIN-V  n 129   min 0.7306   p05 0.9076   median 1.0000
+   *     THICK   n 1552  min 0.0000   median 0.2983   p95 0.7097
+   * The classes are DISJOINT at the bottom: no thin-wall crossing anywhere on
+   * the board reads below 0.7306. So a gate that is fully closed at or before
+   * 0.73 kills 100% of both thin classes by construction and not by luck, and
+   * every value in [0.02, 0.72] does it. What the choice inside that run buys is
+   * COVERAGE — THICK survival runs 0.20 at 0.02 to 0.96 at 0.72 — and what it
+   * costs is ROUTE-vs-LAVA, because a face dims a wall cell whether or not the
+   * cell had a vein. That trade is swept in output/gated/SWEEP.txt and the pair
+   * below is the widest one whose census stays under PREREG B2's bound of 40.
+   *
+   * ── AND THE VEINS ARE NOT THE BINDING CONSTRAINT. THE CENSUS IS. ──────────
+   * Measured over the whole family (output/gated/SWEEP.txt, SWEEP2.txt), with
+   * the shipped board measured in the same run as its own control:
+   *
+   *   arm                          face px   ROUTE-vs-LAVA   deadH   deadV
+   *   S0 shipped, no face                0        9 of 1150      2       1
+   *   the face UNGATED at K 0.367   188572      153 of 1150     46      22
+   *   gate [0.000, 0.200]            46048       33 of 1150      2       1
+   *   gate [0.000, 0.300]   SHIPPED  52299       36 of 1150      2       1
+   *   gate [0.000, 0.340]            54740       39 of 1150      2       1
+   *   gate [0.000, 0.360]            56035       40 of 1150      2       1
+   *   gate [0.000, 0.400]            58633       42 of 1150      2       1
+   *   gate [0.000, 0.720]            84006       48 of 1150      2       1
+   *
+   * EVERY GATED ARM RESTORES THE VEINS EXACTLY — 2 H and 1 V dead, which is the
+   * shipped board's own baseline and not a smaller number than it. The UNGATED
+   * arm at the SAME K still kills 46 of 46 and 22 of 201, which is what makes
+   * "the gate is the cause" a measurement and not an attribution. So B1 does not
+   * choose the threshold; B2 does, and it bites long before the veins do,
+   * exactly as the PREREG warned: a face DIMS A WALL CELL whether or not that
+   * cell had a vein to lose.
+   *
+   * WHY 0.300 AND NOT 0.360. 0.360 reads 40 of 1150 — the bound EXACTLY, on a
+   * bar whose two sentences say "under 40" and "above 40 stops", which do not
+   * agree about 40 itself. A constant landed on an ambiguity in its own bar is a
+   * constant that will be re-argued. 0.300 keeps four cells of margin for 7% of
+   * the face, and it is not a number fitted to a bound: it is where the THICK
+   * class's own MEDIAN ck sits (0.2983, CKDIST.txt). The face is therefore at
+   * full height on the pool-like half of the camera-facing edge and tapers out
+   * across the other half.
+   *
+   * FACE_CK1 IS THE LOAD-BEARING ONE: it is where the face reaches exactly zero,
+   * and it is what must stay under 0.7306. FACE_CK0 only sets how long the taper
+   * is — and it is 0, not because a taper that long looks best but because it is
+   * the widest one available: any NEGATIVE FACE_CK0 scales the face down on POOL
+   * EDGES TOO, which is K by another name, and K is Tim's. */
+  var FACE_CK0    = 0.000;      // ck at or below which the face is at FULL height
+  var FACE_CK1    = 0.300;      // ck at or above which there is NO face at all
   /* ── THE FACE'S SHADING BELONGS IN `flat`, AND THE GATE PROVED IT ─────────
    * `VIEW.RECESS.flat` is "my own shader with the shading terms switched off",
    * and _qa-recess's LIP control compares the treated board's near-lava stone
@@ -3581,7 +3699,8 @@
                    trough: TROUGH_A, seat: SEAT_A,
                    long: DOT_LONG, short: DOT_SHORT, ao: COB_AO_A,
                    crack: CRACK_A, crackLit: CRACK_LIT, cobS: COB_S,
-                   faceK: FACE_K, faceShade: FACE_SHADE };
+                   faceK: FACE_K, faceShade: FACE_SHADE,
+                   faceCk0: FACE_CK0, faceCk1: FACE_CK1 };
   var recFlat = false;
 
   /* THE FIRE RAMP, RESOLVED ONCE INTO LINEAR LIGHT. Built lazily as three
@@ -3987,12 +4106,21 @@
      *             — the band's own ridge value, see recessLavaDT
      *   FC_bw     the band width frozen AT the crossing (2 x that ridge value)
      *   FC_gap    raster rows of lava since the crossing
+     *   FC_gate   THE CHANNEL GATE, frozen at the crossing beside FC_bw — see
+     *             THE CHANNEL GATE. A property of the edge, not of the pixel.
      * FC_stone starts 0, so a column whose FIRST row is already lava has band
      * width 0 and can never grow a face out of the top of the raster. */
     var LDT = FACE_ON ? recessLavaDT(grid) : null;
     var FC_stone = new Uint8Array(W), FC_run = new Float32Array(W);
     var FC_bw = new Float32Array(W), FC_gap = new Float32Array(W);
+    var FC_gate = new Float32Array(W);
     var faceN = 0, stoneN = 0, lavaN = 0;
+    /* B4's number, counted where it happens rather than re-derived afterwards:
+     * every camera-facing crossing is one raster column of pool edge, so an
+     * UNWEIGHTED count over crossings is already length-weighted in board space.
+     * `edgeGate` sums the gate itself, which is the difference between "an edge
+     * carries some face" and "an edge carries a full-height face". */
+    var edgeN = 0, edgeOn = 0, edgeGate = 0;
 
     /* the sRGB encode, as a table on the linear side — 4096 steps is finer than
      * the 8-bit output can resolve, so the table costs nothing in accuracy */
@@ -4134,9 +4262,24 @@
             if (!FC_stone[px]) { FC_stone[px] = 1; FC_run[px] = 0; }
             if (dL > FC_run[px]) FC_run[px] = dL;
           } else {
-            if (FC_stone[px]) { FC_stone[px] = 0; FC_bw[px] = 2 * FC_run[px]; FC_gap[px] = 0; }
-            /* H_row = FACE_K * bandWidth(row) * lipComp   —   NOT * lipW */
-            var faceH = faceHK * FC_bw[px];
+            if (FC_stone[px]) {
+              FC_stone[px] = 0; FC_bw[px] = 2 * FC_run[px]; FC_gap[px] = 0;
+              /* ── THE CHANNEL GATE, FROZEN HERE WITH THE BAND WIDTH ─────────
+               * See THE CHANNEL GATE above the constants. Same shape as the
+               * cooled rocks' `cs` (:4292): a smooth ramp on the channel
+               * measure producing a SCALE, not a boolean. 1 on a pool edge,
+               * 0 in a channel, and it reaches exactly 0 — smooth01 clamps —
+               * so a full channel gets NO face, the way a full channel gets
+               * NO rock. */
+              FC_gate[px] = 1 - smooth01((ck - FACE_CK0) / (FACE_CK1 - FACE_CK0));
+              edgeN++; edgeGate += FC_gate[px];
+              if (FC_gate[px] > 0) edgeOn++;
+            }
+            /* H_row = FACE_K * bandWidth(row) * lipComp   —   NOT * lipW
+             * and then GATED. The gate is dimensionless and is not a second
+             * space factor: B0's identity is untouched, `faceHK` still carries
+             * lipComp and never lipW. */
+            var faceH = faceHK * FC_bw[px] * FC_gate[px];
             if (faceH > 0) {
               var gapC = (FC_gap[px] + 0.5) / P;                 // raster px -> cells
               if (gapC < faceH) faceU = 1 - gapC / faceH;
@@ -4675,7 +4818,9 @@
     /* the three populations, counted BY THE SHADER as it classified them, so
      * "the face ate this much lava" is read out of the code that painted it and
      * not out of a second implementation of the same threshold */
-    recCounts = { face: faceN, stone: stoneN, lava: lavaN, tot: W * H };
+    recCounts = { face: faceN, stone: stoneN, lava: lavaN, tot: W * H,
+                  /* B4's partial coverage, from the same pass — see edgeN */
+                  edge: edgeN, edgeOn: edgeOn, edgeGate: edgeGate };
     recRaster = { cv: surf.cv, w: W, h: H, P: P };
     return recRaster;
   }
@@ -8258,6 +8403,11 @@
       RECESS: {
         get on() { return RECESS_ON; },
         M: RECESS_M, PPC: RECESS_PPC, DFP: RECESS_DFP,
+        /* THE ANCHOR, HANDED OUT SO IT IS ON THE RECORD AND NOT DEAD CODE.
+         * K is 0.367 by Tim's eye; FACE_K_ANCH is the measured two-reference
+         * value it replaced. A report that quotes one must be able to quote
+         * the other from the same place. */
+        faceKAnchor: FACE_K_ANCH,
         /* WITH NO ARGUMENT THIS IS THE SHIPPED GEOMETRY, INCLUDING THE CHANNEL
          * WIDENING — the same `recessInset(ck)` the shader thresholds on, off
          * the same field, so the number the area check reads is the area the
@@ -8492,6 +8642,35 @@
         faceComp: function (v) {
           if (v !== undefined) { FACE_COMP = !!v; recRaster = null; texBake = null; }
           return FACE_COMP;
+        },
+        /** ── THE CHANNEL GATE'S SEAM, AND ITS MUST-FAIL CONTROL ─────────────
+         *
+         *  `faceGate(a, b)` sets the ramp [FACE_CK0, FACE_CK1] in ONE browser
+         *  process off ONE field, which is how the threshold sweep in
+         *  output/gated/SWEEP.txt is served — never by writing the file, because
+         *  a file write is a different build and a different bake and the sweep
+         *  would then be a comparison between many things instead of one.
+         *
+         *  `faceGate(null)` restores what the SOURCE says, never what a probe
+         *  last left behind. `faceGate(9, 9)` is the UNGATED arm — every ck a
+         *  board can produce is under 1, so the ramp never starts and the gate
+         *  is identically 1: that is the "gate removed" control, expressed in
+         *  the gate's own variable, and it is what makes "the gate is what saved
+         *  the veins" a measurement rather than an attribution. It restores the
+         *  exact face of PREREG-3c up to K.
+         *
+         *  IT DROPS recRaster AND texBake UNCONDITIONALLY, like its four
+         *  siblings: setting the value already on disk still costs a rebake,
+         *  because a hook that is inert at exactly the shipped value is a
+         *  stale-number generator and this whole round is boards measured
+         *  against each other. */
+        faceGate: function (a, b) {
+          if (a !== undefined) {
+            if (a === null) { FACE_CK0 = REC_SHIP.faceCk0; FACE_CK1 = REC_SHIP.faceCk1; }
+            else { FACE_CK0 = +a; FACE_CK1 = b === undefined ? +a : +b; }
+            recRaster = null; texBake = null;
+          }
+          return [FACE_CK0, FACE_CK1];
         },
         farTrough: function (v) {
           if (v !== undefined) { TROUGH_FACING = !!v; recRaster = null; texBake = null; }

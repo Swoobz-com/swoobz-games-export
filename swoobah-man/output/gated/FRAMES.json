@@ -1,0 +1,86 @@
+{
+ "SRC": {
+  "FACE_ON": false,
+  "FACE_K": 0.367,
+  "FACE_K_ANCH": 0.458,
+  "FACE_CK0": 0,
+  "FACE_CK1": 0.3,
+  "RECESS_M": 0.469,
+  "CHAN_WIDEN": 0.062,
+  "CRACK_T0": 0.56,
+  "CRACK_T1": 1.05
+ },
+ "shots": {
+  "SHIPPED": {
+   "offFp": "a0df4f2a0b7b916b0d6da15eb108447e6900d0fabe7d7f98354e4510c870ec8e",
+   "onFp": "ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f",
+   "st": {
+    "face": false,
+    "K": 0.367,
+    "anchor": 0.458,
+    "gate": [
+     0,
+     0.3
+    ],
+    "counts": {
+     "face": 0,
+     "stone": 2177828,
+     "lava": 702172,
+     "tot": 2880000,
+     "edge": 0,
+     "edgeOn": 0,
+     "edgeGate": 0
+    },
+    "money": false
+   }
+  },
+  "GATED": {
+   "offFp": "0f58ac832d64321ec9a4051dbf35f6e32a88813de6a57b0b40cb9a10139ad9ee",
+   "onFp": "df693d198debc0acbe91b9a59e2f50e144b13d522aa8fbb4504e89c9d05ff9f2",
+   "st": {
+    "face": true,
+    "K": 0.367,
+    "anchor": 0.458,
+    "gate": [
+     0,
+     0.3
+    ],
+    "counts": {
+     "face": 52299,
+     "stone": 2177828,
+     "lava": 649873,
+     "tot": 2880000,
+     "edge": 7256,
+     "edgeOn": 2118,
+     "edgeGate": 1529.595473850466
+    },
+    "money": false
+   },
+   "devPx": 50126
+  },
+  "UNGATED": {
+   "offFp": "5a776bc28ab81cfb8170409cd90694e43d8ad9058b3c834c78e37ecba7b5d816",
+   "onFp": "99390d8ce5e5bf1a9b47f9d3636d713c42bd5131f2018768cc6aec9d025d95b6",
+   "st": {
+    "face": true,
+    "K": 0.367,
+    "anchor": 0.458,
+    "gate": [
+     9,
+     9
+    ],
+    "counts": {
+     "face": 188572,
+     "stone": 2177828,
+     "lava": 513600,
+     "tot": 2880000,
+     "edge": 7256,
+     "edgeOn": 7256,
+     "edgeGate": 7256
+    },
+    "money": false
+   },
+   "devPx": 164549
+  }
+ }
+}

@@ -1,0 +1,32 @@
+B3 ROUTE B — DEVICE SPACE, THE FACE RENDERED RATHER THAN PREDICTED.
+======================================================================================================================
+js/game.js: FACE_K 0.367 (anchor 0.458) · gate [0, 0.3] · RECESS_M on disk 0.469
+classifier: output/joint/jlib.mjs classify() — the one the 22.0% target was measured with. Dots ON,
+  because the WARM quantity is the one that counts them and the POOL quantity (components > 400 px)
+  is the one that does not. That split IS the dots-in / dots-out distinction and it is not this file's.
+
+AT THE SHIPPED INSET — what the face actually takes, measured as a difference of two renders:
+  face OFF            warm 539486 of 2100896 = 0.2568   pool 0.2406   fp ef6b078c
+  face ON, UNGATED    warm 368607 = 0.1755   pool 0.1588   face px (board space) 222594   K 0.458   fp 91040f52
+  face ON, GATED      warm 495419 = 0.2358   pool 0.2196   face px (board space) 52299   K 0.367   fp df693d19
+  the ungated face takes 170879 warm px of the ROI (31.7%); the gated one takes 44067 (8.2%).
+  three DISTINCT fingerprints: 3 of 3 — a switch that did not fire would show two.
+
+  arm  m       roiPx     warm      pool     V_warm    V_pool    face px   fp
+  U    0.360   2100896    510721    476809  0.24310   0.22696    247305   b21e30ce
+  U    0.380   2100896    481567    447963  0.22922   0.21322    245552   4c46ca11
+  U    0.400   2100896    454632    421128  0.21640   0.20045    240707   11480ddc
+  U    0.420   2100896    428691    394652  0.20405   0.18785    235716   b06de5d2
+  U    0.440   2100896    402060    366541  0.19138   0.17447    231401   62fc688d
+  U    0.460   2100896    377978    342631  0.17991   0.16309    225537   e66c766b
+  G    0.440   2100896    534800    500861  0.25456   0.23840     46887   86f710e9
+  G    0.460   2100896    506870    472522  0.24126   0.22491     50587   d65ff192
+  G    0.480   2100896    479527    444981  0.22825   0.21181     53833   04d98324
+  G    0.500   2100896    451253    415555  0.21479   0.19780     58153   1bf36c94
+  G    0.520   2100896    422909    382467  0.20130   0.18205     62263   1940baec
+  G    0.540   2100896    392165    353825  0.18667   0.16842     66800   709fecb4
+  G    0.560   2100896    348581    310719  0.16592   0.14790     83762   f1590a23
+
+ROUTE B ROOTS
+  U  ungated K 0.458   dots IN 0.22: m* = 0.3944   dots OUT 0.1875: m* = 0.4205
+  G  GATED   K 0.367   dots IN 0.22: m* = 0.4923   dots OUT 0.1875: m* = 0.5131
