@@ -1,0 +1,84 @@
+STEP 3c — THE DROP FACE LANDS IN THE RENDERER
+================================================================================================================
+repo HEAD c2d37de   js/game.js blob (working tree) edb3c4bd6b9d83e4b015ad267b6e794bddc02ca3
+  the face at K = 0.458 of the local stone band width; RECESS_M stays at 0.469 on disk (PREREG-3c AMENDMENT 1)
+
+B0  THE SCALING LINE, QUOTED FROM THE CALL GRAPH
+    js/game.js:4050:      var faceHK = FACE_K * (FACE_COMP ? lipComp : 1);
+    js/game.js:4112:            var faceH = faceHK * FC_bw[px];
+    -> H_row = FACE_K * bandWidth(row) * lipComp.  `lipW` appears nowhere in the face path.
+
+================================================================================================================
+PART 1 — S0 / S1 / S2 AT m = 0.469.  THE CONTROL IS MEASURED FIRST.
+================================================================================================================
+  state   face   farTrough   comp    fp256              geometric lava   board-space face px   ROI warm%   ROI pool%
+  S0      false       false    true   04461f849bf5df2f           24.38%                     0       25.68%       24.06%
+  S1       true       false    true   6a1633e3f0f6b6bd           24.38%                222594       17.54%       15.88%
+  S2       true        true    true   91040f52fa01f30d           24.38%                222594       17.55%       15.88%
+  ROI px 2100896   ·   REFERENCE ROI warm 21.99%  (the published 22.0%)
+
+THE FACE'S FOOTPRINT ON THE REAL FRAME — the pixels the face took OFF the pool.
+  the MOCK's own arithmetic re-run on THIS S0 frame (routeB2.mjs:28-40 faceMask, K 0.458):
+     |F_synthetic| in ROI 160860 px   (whole canvas 166098)
+     DROPMOCK.txt:85 and output/joint/ROUTEB2.txt both say 160860 — the instrument sees its subject.
+  |F_rendered| S0 -> S1   in ROI 170410 px  (whole canvas 176662)   overlap with the synthetic mask 127443 = 79.2% of it
+  |F_rendered| S0 -> S2   in ROI 170410 px  (whole canvas 176662)
+  |F_rendered| / |F_mock| = 1.0594 against this frame's own synthetic, 1.0594 against the published 160860   (B1 PASS band is 0.95..1.05)
+
+================================================================================================================
+P1 and P2 — the SAME instrument that registered them (output/dropface/facedet.mjs, unchanged)
+================================================================================================================
+  WHOLE ROI — this is the population DROPFACE.txt 1 took P2's 0.61x over.
+  state     walks S / N / EW      trough CAMERA-FACING   trough FAR   trough E/W   P2 = S/N
+    S0        957 /  952 / 3377                   0.136        0.224        0.042       0.61x
+    S1        817 /  742 / 2301                   0.372        0.286        0.052       1.30x
+    S2        817 /  744 / 2301                   0.330        0.137        0.049       2.41x
+   S0f        960 /  951 / 3377                   0.181        0.119        0.043       1.53x
+  PRE-REGISTERED starting values (DROPFACE.txt 1):  ours 0.136 / 0.224 / ratio 0.61x
+  THE TARGET                                        reference 0.199 / 0.048 / ratio 4.13x
+
+  THE MOCK'S OWN WINDOW — boundary rows 1180..1382, the window DROPMOCK.txt:148-153 measured in.
+  state     walks S / N          trough CAMERA-FACING   trough FAR    S/N
+    S0        217 /  159                          0.279        0.919     0.30x
+    S1        196 /  107                          0.403        0.941     0.43x
+    S2        196 /  107                          0.373        0.941     0.40x
+   S0f        217 /  159                          0.354        0.908     0.39x
+  PRE-REGISTERED in that window: shipped camera-facing 0.279 · far 0.919 · the MOCK at K=0.458 reached 0.544
+
+  WHICH HALF DID THE WORK — the decomposition the three states exist for.
+  A ratio can be moved from either end, so it is reported as two factors and not as one verdict.
+    the FACE   (S0 -> S1)   numerator 0.136 -> 0.372 = x2.73   denominator 0.224 -> 0.286 = x1.28   ratio x2.13
+    the SIGN   (S1 -> S2)   numerator 0.372 -> 0.330 = x0.89   denominator 0.286 -> 0.137 = x0.48   ratio x1.86
+    the SIGN ALONE (S0 -> S0f)  numerator 0.136 -> 0.181   denominator 0.224 -> 0.119   ratio 0.61x -> 1.53x
+    together                0.61x -> 2.41x against the reference's 4.13x; the ratio crosses 1.0 ON THE FACE ALONE.
+
+================================================================================================================
+PART 2 — B1 AS AMENDED. V ON THE REAL RENDER, PROBED THROUGH THE INSET SEAM, FACE ON.
+================================================================================================================
+  m        state   ROI warm% = V   ROI pool%   geometric lava%   board-space face px   |F_rendered| vs S0
+  0.396    S0            30.015%     28.447%           29.569%                     0   
+  0.396    S1            21.849%     20.261%           29.569%                242077              177139
+  0.396    S2            21.849%     20.261%           29.569%                242077              177139
+  0.430    S0            27.926%     26.317%           27.152%                     0   
+  0.430    S1            19.750%     18.096%           27.152%                233328              177533
+  0.430    S2            19.750%     18.097%           27.152%                233328              177533
+  0.469    S0            25.679%     24.062%           24.378%                     0   
+  0.469    S1            17.545%     15.883%           24.378%                222594              176662
+  0.469    S2            17.545%     15.883%           24.378%                222594              176662
+
+  B1 asks TWO things (PREREG-3c AMENDMENT 1):
+    (a) V(0.396) within 0.01 of 0.220        S1 0.21849   S2 0.21849
+    (b) |F_rendered| within 5% of 160860     170410 px in ROI = 105.9% of it
+  ROUTE B's own table for comparison (output/joint/ROUTEB2.txt / ROUTEB3.txt), same quantity,
+  computed by SUBTRACTING a synthetic face from a FACELESS render:
+    m 0.390 V_warm 0.22799 · 0.400 0.22180 · 0.430 0.20291 · root m* = 0.3969
+
+  THE DECLARED DEPTH-POLICY ARM — the same face with the row factor OFF (faceComp(false)).
+  See the FACE block in js/game.js: in BOARD cells the band width is a constant of the layout,
+  and the mock took its H from a band half-width measured in the RENDER, where that quantity
+  already carries the row's pitch. The two readings differ by lipComp and by nothing else.
+    comp ON   board-space face 222594 px   |F_rendered| (ROI) 170410   V 0.17545
+    comp OFF  board-space face 212741 px   |F_rendered| (ROI) 162637   V 0.17920
+    |F| ratio OFF/ON 0.9544   ·   OFF vs the mock's 160860: 101.1%
+
+wrote FRAME-S0/S1/S2.png · FRAME-S1-nocomp.png · CROP-4X-S0-S1-S2.png (x 300 y 1150 380x260) · CROP-4X-FAR/NEAR.png

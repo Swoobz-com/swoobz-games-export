@@ -1,0 +1,218 @@
+[
+ {
+  "tag": "S0 SHIPPED (control)",
+  "M": 0.469,
+  "face": false,
+  "far": false,
+  "comp": true,
+  "live": {
+   "cells": 1150,
+   "openN": 478,
+   "lavaN": 672,
+   "wrong": 13,
+   "errPct": 1.13,
+   "openMed": 0.014,
+   "lavaMed": 0.07655,
+   "gapRatio": 1.977
+  },
+  "ctl": {
+   "cells": 1150,
+   "openN": 478,
+   "lavaN": 672,
+   "wrong": 478,
+   "errPct": 41.57,
+   "openMed": 0.04689,
+   "lavaMed": 0.03698,
+   "gapRatio": 0.898
+  },
+  "veins": {
+   "nH": 46,
+   "nV": 201,
+   "deadH": 2,
+   "deadV": 1,
+   "medH": 0.38,
+   "p10H": 0.22125,
+   "medV": 0.3318077803203661,
+   "p10V": 0.1424287856071964
+  },
+  "counts": {
+   "face": 0,
+   "stone": 2177828,
+   "lava": 702172,
+   "tot": 2880000
+  },
+  "wrong": 13
+ },
+ {
+  "tag": "S1 + face           ",
+  "M": 0.469,
+  "face": true,
+  "far": false,
+  "comp": true,
+  "live": {
+   "cells": 1150,
+   "openN": 478,
+   "lavaN": 672,
+   "wrong": 168,
+   "errPct": 14.61,
+   "openMed": 0.014,
+   "lavaMed": 0.05451,
+   "gapRatio": 1.633
+  },
+  "ctl": {
+   "cells": 1150,
+   "openN": 478,
+   "lavaN": 672,
+   "wrong": 477,
+   "errPct": 41.48,
+   "openMed": 0.01626,
+   "lavaMed": 0.01635,
+   "gapRatio": 1.001
+  },
+  "veins": {
+   "nH": 46,
+   "nV": 201,
+   "deadH": 46,
+   "deadV": 25,
+   "medH": 0,
+   "p10H": 0,
+   "medV": 0.31746031746031744,
+   "p10V": 0
+  },
+  "counts": {
+   "face": 222594,
+   "stone": 2177828,
+   "lava": 479578,
+   "tot": 2880000
+  }
+ },
+ {
+  "tag": "S2 + far trough     ",
+  "M": 0.469,
+  "face": true,
+  "far": true,
+  "comp": true,
+  "live": {
+   "cells": 1150,
+   "openN": 478,
+   "lavaN": 672,
+   "wrong": 173,
+   "errPct": 15.04,
+   "openMed": 0.014,
+   "lavaMed": 0.05485,
+   "gapRatio": 1.638
+  },
+  "ctl": {
+   "cells": 1150,
+   "openN": 478,
+   "lavaN": 672,
+   "wrong": 478,
+   "errPct": 41.57,
+   "openMed": 0.01608,
+   "lavaMed": 0.01605,
+   "gapRatio": 0.999
+  },
+  "veins": {
+   "nH": 46,
+   "nV": 201,
+   "deadH": 46,
+   "deadV": 25,
+   "medH": 0,
+   "p10H": 0,
+   "medV": 0.31746031746031744,
+   "p10V": 0
+  },
+  "counts": {
+   "face": 222594,
+   "stone": 2177828,
+   "lava": 479578,
+   "tot": 2880000
+  }
+ },
+ {
+  "tag": "S1 faceComp OFF     ",
+  "M": 0.469,
+  "face": true,
+  "far": false,
+  "comp": false,
+  "live": {
+   "cells": 1150,
+   "openN": 478,
+   "lavaN": 672,
+   "wrong": 153,
+   "errPct": 13.3,
+   "openMed": 0.014,
+   "lavaMed": 0.05638,
+   "gapRatio": 1.662
+  },
+  "ctl": {
+   "cells": 1150,
+   "openN": 478,
+   "lavaN": 672,
+   "wrong": 478,
+   "errPct": 41.57,
+   "openMed": 0.01653,
+   "lavaMed": 0.01661,
+   "gapRatio": 1.001
+  },
+  "veins": {
+   "nH": 46,
+   "nV": 201,
+   "deadH": 46,
+   "deadV": 22,
+   "medH": 0,
+   "p10H": 0,
+   "medV": 0.31746031746031744,
+   "p10V": 0
+  },
+  "counts": {
+   "face": 212741,
+   "stone": 2177828,
+   "lava": 489431,
+   "tot": 2880000
+  }
+ },
+ {
+  "tag": "S0 + far trough ONLY",
+  "M": 0.469,
+  "face": false,
+  "far": true,
+  "comp": true,
+  "live": {
+   "cells": 1150,
+   "openN": 478,
+   "lavaN": 672,
+   "wrong": 9,
+   "errPct": 0.78,
+   "openMed": 0.014,
+   "lavaMed": 0.07632,
+   "gapRatio": 1.974
+  },
+  "ctl": {
+   "cells": 1150,
+   "openN": 478,
+   "lavaN": 672,
+   "wrong": 478,
+   "errPct": 41.57,
+   "openMed": 0.04759,
+   "lavaMed": 0.03613,
+   "gapRatio": 0.883
+  },
+  "veins": {
+   "nH": 46,
+   "nV": 201,
+   "deadH": 2,
+   "deadV": 1,
+   "medH": 0.38125,
+   "p10H": 0.22125,
+   "medV": 0.3318077803203661,
+   "p10V": 0.1424287856071964
+  },
+  "counts": {
+   "face": 0,
+   "stone": 2177828,
+   "lava": 702172,
+   "tot": 2880000
+  }
+ }
+]

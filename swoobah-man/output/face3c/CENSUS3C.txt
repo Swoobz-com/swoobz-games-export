@@ -1,0 +1,31 @@
+CENSUS — ROUTE-vs-LAVA ON THE FACED BOARD.  PREREG-3c B2.
+================================================================================================================
+board rendered at 990 device px, shown at 377 CSS px (a Pixel 7's board), coins off, cast hidden.
+The statistic is the Bayes error of the best single brightness threshold over every cell.
+Transcribed from _qa-lavatex.mjs:482-546 via output/joint/census.mjs; RECESS_M untouched at 0.469.
+
+  arm                     M      face px   cells   wall   open   WRONG   err%   openMed   lavaMed   gap   SHUFFLED
+  S0 SHIPPED (control)  0.469          0    1150    672    478      13   1.13   0.01400   0.07655  1.977     478
+  S1 + face             0.469     222594    1150    672    478     168  14.61   0.01400   0.05451  1.633     477
+  S2 + far trough       0.469     222594    1150    672    478     173  15.04   0.01400   0.05485  1.638     478
+  S1 faceComp OFF       0.469     212741    1150    672    478     153  13.30   0.01400   0.05638  1.662     478
+  S0 + far trough ONLY  0.469          0    1150    672    478       9   0.78   0.01400   0.07632  1.974     478
+
+THE BOUND: PREREG-3c B2 STOPS THE ROUND if the census exceeds 40 of 1150.
+  this instrument reads 13 of 1150 on the SHIPPED board through the seams
+  (PREREG-3c B2 quotes 14 of 1150; output/joint/CENSUS.txt read 13; HANDOFF:337 says 16 and :902 says 11 of 1100).
+  S1 + face  ->  168 of 1150   *** OVER THE BOUND — STOP, THIS IS TIM'S CALL ***
+  S2 + far trough  ->  173 of 1150   *** OVER THE BOUND — STOP, THIS IS TIM'S CALL ***
+  S1 faceComp OFF  ->  153 of 1150   *** OVER THE BOUND — STOP, THIS IS TIM'S CALL ***
+  S0 + far trough ONLY  ->  9 of 1150   under the bound
+  the SHUFFLED control is the must-fail arm: same brightnesses, a labelling that means nothing.
+
+B2, FIRST CLAUSE — THE VEIN DOWN EVERY 1-CELL WALL, on the SAME whole-board frame.
+  the lava FRACTION of each 1-cell wall cell's inner box, under the target's own isLavaPx.
+  arm                     HORIZONTAL n / dead / med / p10        VERTICAL n / dead / med / p10
+  S0 SHIPPED (control)         46 /    2 / 0.3800 / 0.2213           201 /    1 / 0.3318 / 0.1424
+  S1 + face                    46 /   46 / 0.0000 / 0.0000           201 /   25 / 0.3175 / 0.0000
+  S2 + far trough              46 /   46 / 0.0000 / 0.0000           201 /   25 / 0.3175 / 0.0000
+  S1 faceComp OFF              46 /   46 / 0.0000 / 0.0000           201 /   22 / 0.3175 / 0.0000
+  S0 + far trough ONLY         46 /    2 / 0.3812 / 0.2213           201 /    1 / 0.3318 / 0.1424
+  the S0 row is the control: it must show the veins ALIVE, or the clause has no instrument.

@@ -2984,6 +2984,147 @@
   var TROUGH_A    = 0.62;       // the shadow band behind the near lip
   var TROUGH_D    = 0.105;      // its centre, cells from the edge
   var TROUGH_L    = 0.048;      // its width
+  /* ── WHICH CLASS OF EDGE CARRIES THE TROUGH IS A SIGN, NOT A TUNING VALUE ──
+   *
+   * `uy` points TOWARD the lava. On a CAMERA-FACING edge — stone above, pool
+   * below — uy = +1; on a FAR edge uy = -1. The RECESS form below the switch
+   * (`0.42 - 0.58 * uy`) therefore hands the FULL trough to the FAR class and
+   * clamps the camera-facing class to ZERO. That is right for a hole cut into a
+   * slab, where the near lip hides its own unlit wall and the far wall is lit;
+   * it is wrong for a slab STANDING IN A SEA, where the camera-facing edge is
+   * the one that owns a wall and the far edge has nothing behind it at all.
+   *
+   * MEASURED, both subjects, one instrument (output/dropface/DROPFACE.txt 1):
+   *   the REFERENCE  camera-facing trough 0.199 · far 0.048 · ratio 4.13x
+   *   OURS, shipped                 0.136 · far 0.224 · ratio 0.61x
+   * The board's only dark edge band sat on the class that structurally cannot
+   * carry a wall. The face fixes the NUMERATOR of that ratio; this sign is the
+   * DENOMINATOR, and the two were landed and measured SEPARATELY —
+   * output/face3c/FACE3C.txt, states S0 / S1 / S2. */
+  var TROUGH_FACING = false;    // true = the DROP sign. See THE STOP, below.
+  /* ══════════════════════════════════════════════════════════════════════════
+   * THE DROP FACE — THE WALL THE SLAB STANDS ON
+   * ══════════════════════════════════════════════════════════════════════════
+   *
+   * WHAT IT IS. Not another band in the lip stack: a band is stone shaded near
+   * a boundary, and this is STONE PAINTED OVER PIXELS THE FIELD CALLS LAVA. In
+   * the raster's own terms it is a second threshold on the same field —
+   *     stone   t <  0
+   *     FACE    t >= 0  AND the nearest t = 0 crossing UP the column is
+   *                     within H of this pixel
+   *     lava    otherwise
+   * so a face appears on exactly the edges that can own one (stone above, pool
+   * below = camera-facing) and nowhere else, with no class test written down.
+   *
+   * ── THE ONE LINE THAT WOULD SILENTLY REPEAT AN OLD DEFECT ─────────────────
+   * `lipComp` is the flat row's pitch over this row's; `lipW = 1 + (lipComp-1)
+   * * uy*uy` weights it by how much of a BAND lies in the squashed axis. A FACE
+   * LIES ENTIRELY IN THE SQUASHED AXIS BY CONSTRUCTION — it is a vertical screen
+   * extent and nothing else — so it takes the FULL row factor and never the
+   * uy-weighted one. The recess lip shipped exactly that defect once (session
+   * 13, `6b73f82`: the lip's FAR/NEAR arms stepped in the HORIZONTAL cell size).
+   *     H_row = FACE_K * bandWidth(row) * lipComp        NOT * lipW
+   *
+   * ⚠ AND `FACE_COMP` IS AN ARM, BECAUSE THE INHERITED SPEC IS AMBIGUOUS ABOUT
+   * WHICH SPACE `bandWidth(row)` IS IN. In BOARD cells the band width is a
+   * constant of the layout and the lipComp factor makes the face's SCREEN height
+   * constant with depth; the mock's own coupling arithmetic
+   * (output/dropface/DROPMOCK.txt:79-86) took H from a band half-width measured
+   * in the RENDER, where the same quantity already carries the row's pitch. The
+   * two readings differ by lipComp and by nothing else. Shipped ON per the
+   * pre-registered line; `VIEW.RECESS.faceComp(false)` is the other reading, and
+   * both are measured in output/face3c/FACE3C.txt rather than argued.
+   *
+   * ── THE BAND WIDTH IS THE MOCK'S OWN, PORTED ──────────────────────────────
+   * `bandCoord` (output/cracks/crackdet.mjs:350) defines it as 2 x hb, where hb
+   * is the distance-to-lava AT THE BAND'S OWN RIDGE. Ported here as: a true EDT
+   * of the pool mask (`recessLavaDT`, the same Felzenszwalb transform the field
+   * itself uses), and the running MAXIMUM of it down each raster column over the
+   * stone run that ends at the crossing. For a strip that maximum IS the ridge
+   * value, and unlike the run's LENGTH it does not blow up where a corridor runs
+   * away up the column past a junction.
+   *
+   * ── THE PROFILE IS MEASURED, NOT STYLED ───────────────────────────────────
+   * DROPMOCK.txt:110-128, which is DROPFACE.txt A5 split into the two things
+   * that make it: a WALL whose own value runs FACE_BODY of the top surface and
+   * recovers to it over the top FACE_CROWN..1 of its height, and the BOARD'S OWN
+   * LAVA LIGHT delivered underneath it in the amount the reference's luminance
+   * profile calls for. u = 0 at the foot (in the lava), u = 1 at the crown.
+   * Nothing here was tuned to warmth, so the warmth the foot comes out at is a
+   * test of the mechanism and not a fit: mock 1.458 against the reference's
+   * 1.351, ratio of ratios 1.079. */
+  /* ══════════════════════════════════════════════════════════════════════════
+   * ⚠ THE STOP. BOTH SWITCHES ARE OFF ON DISK AND THAT IS THE ROUND'S RESULT.
+   * ══════════════════════════════════════════════════════════════════════════
+   * The face is BUILT, WIRED and MEASURED. It is OFF because PREREG-3c B2 has a
+   * hard stop on it and the face went straight through it:
+   *
+   *   ROUTE-vs-LAVA, the plan's own readability gate     bound 40 of 1150
+   *     shipped board            13 of 1150  (_qa-recess reads 14)
+   *     + the face              168 of 1150   *** 4.2x THE BOUND ***
+   *     + the far-trough sign   173 of 1150
+   *     the far-trough sign ALONE, no face    9 of 1150   — BETTER than shipped
+   *
+   *   THE VEIN DOWN EVERY 1-CELL WALL, on the whole-board frame
+   *     shipped     2 of 46 horizontal dead ·  1 of 201 vertical dead
+   *     + the face 46 of 46 horizontal dead · 25 of 201 vertical dead
+   *
+   * AND THE SECOND NUMBER EXPLAINS THE FIRST, STRUCTURALLY RATHER THAN BY
+   * DEGREE. In a VERTICAL 1-cell wall the vein runs DOWN the screen and a face
+   * can only ever cover its top. In a HORIZONTAL 1-cell wall the vein runs
+   * ACROSS the screen and the face hangs over the whole of it: at the shipped
+   * inset that band is 2 x (0.5 - 0.407) = 0.186 cells deep and the face over it
+   * is 0.458 x 0.814 = 0.373 cells tall, so it is covered TWICE OVER and no
+   * amount of care about the profile changes that. Every one of the 46 goes out.
+   * K IS TIM'S AND IS NOT A FREE PARAMETER, so the face cannot be shrunk to fit.
+   *
+   * PREREG-3c B2: "Above 40 of 1150 STOPS THE ROUND — that is a playability
+   * change wearing an art solve's clothes and it is TIM'S CALL." So it stops
+   * here, at the switch, rather than at the keyboard: with both flags false the
+   * board is BYTE-IDENTICAL to git c2d37de (output/face3c/SMOKE.txt control C1,
+   * raw-RGBA SHA-256 04461f849bf5df2f… on both), and one `true` turns each half
+   * on. Nothing is lost and nothing was landed that Tim has not seen.
+   *
+   * THE OBVIOUS NEXT MOVE, FLAGGED AND NOT TAKEN (one variable per round): gate
+   * the face by `ck` the way the cooled rocks are already gated by `room` — no
+   * face where the blocked mass is a CHANNEL — which would leave all 247 veins
+   * alone. It is a different treatment with a different bar and it is not this
+   * round's to choose. The full record is output/face3c/FACE3C.txt and
+   * output/face3c/CENSUS3C.txt.
+   * ══════════════════════════════════════════════════════════════════════════ */
+  var FACE_ON     = false;      // see THE STOP above — Tim's call, not a default
+  var FACE_K      = 0.458;      // of the LOCAL STONE BAND WIDTH. Tim's eye, LOCKED.
+  var FACE_COMP   = true;       // see the arm above
+  /* ── THE FACE'S SHADING BELONGS IN `flat`, AND THE GATE PROVED IT ─────────
+   * `VIEW.RECESS.flat` is "my own shader with the shading terms switched off",
+   * and _qa-recess's LIP control compares the treated board's near-lava stone
+   * lift against the flat board's. The face is TWO things — a threshold on the
+   * field (geometry) and a value profile with a lava lift (shading) — and the
+   * first version of it put only the geometry behind a switch. Measured, in one
+   * run: _qa-recess printed "1 CONTROL(S) DID NOT GO RED — this probe is blind",
+   * because the flat board's near-lava sample now lands on a face that is still
+   * carrying its full 4.28x foot lift. That is the file's own named defect,
+   * twice over ("a shading term that survives `flat` makes every check that
+   * uses `flat` weaker without saying so"), and this constant is the fix.
+   * At 0 the wall is the top surface's own value and the foot is unlit; the
+   * GEOMETRY is untouched, so the two arms still compare the same board. */
+  var FACE_SHADE  = 1;
+  var FACE_BODY   = 0.6916;     // the wall's own value, x its top surface's
+  var FACE_CROWN  = 0.64;       // above this u the wall recovers to the top level
+  /* the lava light down the wall, as a MULTIPLE OF THE WALL'S OWN LUMINANCE —
+   * identical in form to SPILL_A / SEAT_A / CRACK_A, deliberately, because a
+   * second way of saying "this much lava light" is a second thing to get wrong */
+  var FACE_LIFT   = [[0.00, 4.2833], [0.05, 3.1357], [0.10, 1.9600], [0.15, 0.9801],
+                     [0.20, 0.6249], [0.30, 0.3091], [0.40, 0.1738], [0.50, 0.0831],
+                     [0.60, 0.0288], [0.64, 0.0000], [1.00, 0.0000]];
+  function faceLift(u) {
+    var i = 0;
+    while (i < FACE_LIFT.length - 2 && u > FACE_LIFT[i + 1][0]) i++;
+    var a = FACE_LIFT[i], b = FACE_LIFT[i + 1];
+    var k = b[0] === a[0] ? 0 : (u - a[0]) / (b[0] - a[0]);
+    k = k < 0 ? 0 : k > 1 ? 1 : k;
+    return a[1] + (b[1] - a[1]) * k;
+  }
   /* ── THE LIP IS AUTHORED IN CELLS AND DRAWN IN SCREEN PX, AND UNDER PITCH
    *    THOSE STOPPED BEING PROPORTIONAL ─────────────────────────────────────
    *
@@ -3412,7 +3553,8 @@
   var REC_SHIP = { bev: COB_BEV, spill: SPILL_A, contact: CONTACT_A,
                    trough: TROUGH_A, seat: SEAT_A,
                    long: DOT_LONG, short: DOT_SHORT, ao: COB_AO_A,
-                   crack: CRACK_A, crackLit: CRACK_LIT, cobS: COB_S };
+                   crack: CRACK_A, crackLit: CRACK_LIT, cobS: COB_S,
+                   faceK: FACE_K, faceShade: FACE_SHADE };
   var recFlat = false;
 
   /* THE FIRE RAMP, RESOLVED ONCE INTO LINEAR LIGHT. Built lazily as three
@@ -3631,6 +3773,38 @@
     return recDF;
   }
 
+  /** DISTANCE TO THE LAVA, in CELLS, on the field's own lattice.
+   *
+   *  THE DROP FACE'S ONLY NEW FIELD, and it exists because the board has never
+   *  had one. `d` is the distance from OPEN GROUND, which SATURATES at 0 the
+   *  moment you stand on a causeway — so `s = -t` is the perpendicular distance
+   *  to the pool edge only INSIDE a wall, and is a flat `inset` everywhere on
+   *  the corridor. A band's own half-width cannot be read off it at all: at the
+   *  centre of a 1-cell causeway the true distance to lava is 0.5 + m and `s`
+   *  says m. This is the same true EDT, run on the POOL mask instead.
+   *
+   *  THE MASK IS THE SHADER'S OWN THRESHOLD, channel widening included — the
+   *  same `recessInset(ck)` off the same `th`, so the band widths the face is
+   *  cut from belong to the board the renderer actually draws and not to a
+   *  second geometry that could be right while this one is wrong.
+   *
+   *  Memoised beside `recDF` and invalidated with it (never: both are functions
+   *  of the LAYOUT and of RECESS_M, and neither has a live setter). */
+  var recLDT = null;
+  function recessLavaDT(grid) {
+    if (recLDT) return recLDT;
+    var F = recessField(grid), n = F.w * F.h, i;
+    var pool = new Uint8Array(n);
+    for (i = 0; i < n; i++) {
+      pool[i] = F.d[i] >= recessInset(1 - smooth01((F.th[i] - CRACK_T0) / (CRACK_T1 - CRACK_T0))) ? 1 : 0;
+    }
+    var D = recessEDT(pool, F.w, F.h);
+    var L = new Float32Array(n);
+    for (i = 0; i < n; i++) L[i] = D[i] / F.P;              // samples -> cells
+    recLDT = L;
+    return L;
+  }
+
   /** The cobble lattice: one jittered site per lattice cell, cells UNIONED into
    *  bigger cobbles where the slab-size field says the stone is coarse.
    *
@@ -3763,6 +3937,7 @@
    * which renders a resolved board at many frame counters — TIMED OUT on the
    * CDP protocol. Kept, a re-bake costs the projection alone. */
   var recRaster = null;
+  var recCounts = null;
 
   function recessRaster(grid) {
     if (recRaster) return recRaster;
@@ -3775,6 +3950,22 @@
     var fw = F.w, fd = F.d, ft = F.th, fpad = F.pad, fp = F.P;
     var Lx = LIGHT_L[0], Ly = LIGHT_L[1];
     var px, py, i, j, o;
+
+    /* ── THE DROP FACE'S PER-COLUMN STATE ─────────────────────────────────────
+     * One downward scan IS "the nearest t = 0 crossing UP the column": going
+     * down, the crossing is already behind us. Four arrays, all in raster px /
+     * cells, all reset by the bake they belong to:
+     *   FC_stone  is this column currently in stone?
+     *   FC_run    the largest distance-to-lava the current stone run has reached
+     *             — the band's own ridge value, see recessLavaDT
+     *   FC_bw     the band width frozen AT the crossing (2 x that ridge value)
+     *   FC_gap    raster rows of lava since the crossing
+     * FC_stone starts 0, so a column whose FIRST row is already lava has band
+     * width 0 and can never grow a face out of the top of the raster. */
+    var LDT = FACE_ON ? recessLavaDT(grid) : null;
+    var FC_stone = new Uint8Array(W), FC_run = new Float32Array(W);
+    var FC_bw = new Float32Array(W), FC_gap = new Float32Array(W);
+    var faceN = 0, stoneN = 0, lavaN = 0;
 
     /* the sRGB encode, as a table on the linear side — 4096 steps is finer than
      * the 8-bit output can resolve, so the table costs nothing in accuracy */
@@ -3853,6 +4044,10 @@
        * "grade of amplitude 1" that still perturbs the arithmetic — it is the
        * same code the board ran before this term existed. */
       var gK = Math.sqrt(gradeWarm(v));
+      /* THE FACE'S ROW FACTOR — see the FACE block: the FULL row compression,
+       * never the uy-weighted `lipW`, because a face is a vertical screen extent
+       * and nothing else. `FACE_COMP` is the declared arm, not a tuning knob. */
+      var faceHK = FACE_K * (FACE_COMP ? lipComp : 1);
       /* the field, bilinear, and its gradient — the direction the lava lies in */
       var fy = v * fp + fpad - 0.5;
       var y0 = Math.floor(fy), ty = fy - y0;
@@ -3897,7 +4092,34 @@
         var t = D - recessInset(ck);
         var R, G, B;
 
-        if (t >= 0) {
+        /* ── THE DROP FACE'S SECOND THRESHOLD ON THE SAME FIELD ───────────────
+         * `faceU` is 0 at the foot (in the lava) and 1 at the crown (against the
+         * stone that owns the wall); < 0 means this pixel is not a face pixel.
+         * The whole classification is here, above the branch, for the same
+         * reason `uy` and `lipW` are: two copies of a geometry is this
+         * project's exact recurring defect shape. */
+        var faceU = -1;
+        if (LDT) {
+          if (t < 0) {
+            var l00 = LDT[y0 * fw + x0], l10 = LDT[y0 * fw + x0 + 1];
+            var l01 = LDT[(y0 + 1) * fw + x0], l11 = LDT[(y0 + 1) * fw + x0 + 1];
+            var dL = (l00 + (l10 - l00) * tx) * (1 - ty) + (l01 + (l11 - l01) * tx) * ty;
+            if (!FC_stone[px]) { FC_stone[px] = 1; FC_run[px] = 0; }
+            if (dL > FC_run[px]) FC_run[px] = dL;
+          } else {
+            if (FC_stone[px]) { FC_stone[px] = 0; FC_bw[px] = 2 * FC_run[px]; FC_gap[px] = 0; }
+            /* H_row = FACE_K * bandWidth(row) * lipComp   —   NOT * lipW */
+            var faceH = faceHK * FC_bw[px];
+            if (faceH > 0) {
+              var gapC = (FC_gap[px] + 0.5) / P;                 // raster px -> cells
+              if (gapC < faceH) faceU = 1 - gapC / faceH;
+            }
+            FC_gap[px] += 1;
+          }
+        }
+        if (faceU >= 0) faceN++; else if (t >= 0) lavaN++; else stoneN++;
+
+        if (t >= 0 && faceU < 0) {
           /* ── LAVA ──────────────────────────────────────────────────────── */
           var wx = (heatNoise(u / CAUST_WS + 3.11, v / CAUST_WS + 8.77) - 0.5) * CAUST_WARP;
           var wy = (heatNoise(u / CAUST_WS + 21.33, v / CAUST_WS + 41.09) - 0.5) * CAUST_WARP;
@@ -4315,22 +4537,51 @@
            * lava-side rim needs the same two numbers, and two copies of a
            * gradient is this project's exact recurring defect shape. */
 
+          var near, cb, tb, dd2, dark, lift;
+          if (faceU >= 0) {
+            /* ── THE FACE'S OWN PROFILE, AND IT REPLACES THE EDGE BANDS ───────
+             * `near`, `cb` and `tb` are all functions of the distance to lava
+             * ACROSS a top surface. A face pixel is not on a top surface at all
+             * — it is the wall hanging under one — so it takes none of them and
+             * carries the measured profile instead: the WALL's own value here,
+             * and the board's own lava light in `lift` below, exactly the split
+             * DROPMOCK.txt:126-128 makes.
+             *
+             * EVERYTHING ABOVE THIS LINE STILL RAN. The cobbles, the seams, the
+             * base shadow and the depth grade are the ones the top surface would
+             * have had at this board position, which is what "the cobble field
+             * carries DOWN the face" means and what DROPFACE.txt's texture arms
+             * measured (ratio 0.376 against a cobbled pole of 0.081). The
+             * cobble's own light vector is the lava direction here by
+             * construction: `wl` above keys on `-t`, which is negative on a face,
+             * so smooth01 returns 0 and the blend is fully lava-lit. */
+            var wallV = 1 - FACE_SHADE * (1 - (FACE_BODY + (1 - FACE_BODY)
+                      * smooth01((faceU - FACE_CROWN) / (1 - FACE_CROWN))));
+            R *= wallV; G *= wallV; B *= wallV;
+            Ynog *= wallV;                    /* JOB 3's seam sits on the wall too */
+            dark = 0;
+            lift = FACE_SHADE * faceLift(faceU);
+          } else {
           /* the band widths, corrected for THIS row's vertical compression and
            * weighted by how much of this boundary lies in the squashed axis */
-          var near = Math.exp(-s / (SPILL_L * lipW));
-          var cb = s / (CONTACT_L * lipW);
-          var tb = (s - TROUGH_D * lipW) / (TROUGH_L * lipW);
-          /* THE TROUGH IS DIRECTIONAL AND ITS DIRECTION IS THE RECESS. On the
-           * pool's NEAR edge you are looking at the top of the lip with the
-           * unlit wall hidden under it, so the stone just behind it goes DOWN
-           * (the reference reaches 0.74); on its FAR edge you are looking
-           * straight at the lit wall and there is no shadow at all (1.00). East
-           * and west sit between (0.80-0.85). The clamp is what stops the far
-           * edge borrowing a shadow it cannot have. */
-          var dd2 = 0.42 - 0.58 * uy;
-          var dark = TROUGH_A * (dd2 < 0 ? 0 : dd2 > 1 ? 1 : dd2) * Math.exp(-tb * tb);
-          var lift = SPILL_A * (1 + SPILL_TILT * uy) * near
-                   + CONTACT_A * (1 + CONTACT_TILT * uy) * Math.exp(-cb * cb);
+          near = Math.exp(-s / (SPILL_L * lipW));
+          cb = s / (CONTACT_L * lipW);
+          tb = (s - TROUGH_D * lipW) / (TROUGH_L * lipW);
+          /* THE TROUGH IS DIRECTIONAL AND ITS DIRECTION IS A SIGN — see
+           * TROUGH_FACING. Under the RECESS reading (`- 0.58 * uy`) you are on
+           * the pool's NEAR edge looking at the top of the lip with the unlit
+           * wall hidden under it, so the stone just behind it goes DOWN, and on
+           * its FAR edge you look straight at the lit wall and there is no
+           * shadow at all. Under the DROP reading (`+ 0.58 * uy`) the wall is
+           * BELOW the camera-facing edge and visible, so that edge is the one
+           * whose stone is shadowed and the far edge has nothing behind it. The
+           * clamp is what stops the other class borrowing a shadow it cannot
+           * have; east and west sit between either way. */
+          dd2 = TROUGH_FACING ? 0.42 + 0.58 * uy : 0.42 - 0.58 * uy;
+          dark = TROUGH_A * (dd2 < 0 ? 0 : dd2 > 1 ? 1 : dd2) * Math.exp(-tb * tb);
+          lift = SPILL_A * (1 + SPILL_TILT * uy) * near
+               + CONTACT_A * (1 + CONTACT_TILT * uy) * Math.exp(-cb * cb);
+          }
           /* LIFT IS A MULTIPLE OF THE STONE'S OWN LUMINANCE, converted into an
            * amount of the LAVA'S OWN LIGHT — so the near-lava stone is exactly
            * (1 + lift) times as bright as it would be with no pool beside it,
@@ -4394,6 +4645,10 @@
       }
     }
     surf.x.putImageData(im, 0, 0);
+    /* the three populations, counted BY THE SHADER as it classified them, so
+     * "the face ate this much lava" is read out of the code that painted it and
+     * not out of a second implementation of the same threshold */
+    recCounts = { face: faceN, stone: stoneN, lava: lavaN, tot: W * H };
     recRaster = { cv: surf.cv, w: W, h: H, P: P };
     return recRaster;
   }
@@ -8008,6 +8263,12 @@
               CONTACT_A = on ? 0 : REC_SHIP.contact;
               TROUGH_A = on ? 0 : REC_SHIP.trough;
               SEAT_A = on ? 0 : REC_SHIP.seat;
+              /* THE DROP FACE'S VALUE PROFILE AND ITS FOOT LIGHT ARE SHADING
+               * TERMS AND THEY BELONG IN THIS LIST — see FACE_SHADE. The face's
+               * GEOMETRY deliberately does NOT: `flat` has never zeroed the
+               * board's shape, and an arm that compared a faced board against a
+               * faceless one would be two variables, not one. */
+              FACE_SHADE = on ? 0 : REC_SHIP.faceShade;
               recRaster = null;
               texBake = null;
             }
@@ -8142,6 +8403,52 @@
           }
           return LIP_COMP_ON;
         },
+        /** ── THE DROP FACE'S FOUR SEAMS — THE S0 / S1 / S2 LADDER ───────────
+         *
+         *  `face(false)` + `farTrough(false)` together IS the shipped board of
+         *  commit 0bad3d6, and that is not a claim: output/face3c/face3c.mjs
+         *  serves the PRE-FACE js/game.js from git alongside this one and
+         *  compares raw-RGBA fingerprints. Both OFF must be byte-identical to
+         *  it, or every number in the ladder is a number about two boards.
+         *
+         *    face(v)       the face itself. S0 -> S1.
+         *    farTrough(v)  which class of edge carries the trough. S1 -> S2.
+         *    faceComp(v)   the DECLARED depth-policy arm, not a knob: see the
+         *                  FACE block for why `bandWidth(row)`'s space is
+         *                  ambiguous in the spec this face was built from.
+         *    faceK(x)      the height, for the absurd probe and for a ladder.
+         *                  `null` restores what the SOURCE says. THE VALUE
+         *                  ITSELF IS TIM'S AND IS NOT A FREE PARAMETER.
+         *
+         *  ALL FOUR DROP recRaster AND texBake UNCONDITIONALLY — setting the
+         *  value already on disk still costs a rebake. A hook that is inert at
+         *  exactly the shipped value is a stale-number generator (§4.0a carry
+         *  item 1), and this whole round is three boards measured against each
+         *  other, so a stale one would be indistinguishable from a real result.
+         *  `recLDT` is NOT dropped: it is a function of the LAYOUT and of
+         *  RECESS_M, and none of these four moves either. */
+        face: function (v) {
+          if (v !== undefined) { FACE_ON = !!v; recRaster = null; texBake = null; }
+          return FACE_ON;
+        },
+        faceK: function (x) {
+          if (x !== undefined) {
+            FACE_K = x === null ? REC_SHIP.faceK : +x;
+            recRaster = null; texBake = null;
+          }
+          return FACE_K;
+        },
+        faceComp: function (v) {
+          if (v !== undefined) { FACE_COMP = !!v; recRaster = null; texBake = null; }
+          return FACE_COMP;
+        },
+        farTrough: function (v) {
+          if (v !== undefined) { TROUGH_FACING = !!v; recRaster = null; texBake = null; }
+          return TROUGH_FACING;
+        },
+        /** The three populations as the SHADER classified them, board space.
+         *  `null` until a raster has been baked in this page. */
+        counts: function () { return recCounts; },
         /** THE MUST-FAIL CONTROL FOR THE RIBBON: the same halo, made ROUND.
          *  The elongation check needs something that is provably NOT elongated
          *  measured through the same code — and the obvious candidate (the old

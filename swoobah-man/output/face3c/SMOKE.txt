@@ -1,0 +1,21 @@
+SMOKE — the drop face seams, and their own controls
+================================================================================================
+git HEAD c2d37de — arm 0 is js/game.js AT THAT COMMIT (474035 bytes)
+
+  arm          face   K       farTrough   M       board-space face px   face/(face+lava)   fp256
+  0 GIT        null   n/a        null   0.469                   n/a               n/a%   04461f849bf5df2f
+  1 S0        false   0.458       false   0.469                     0              0.00%   04461f849bf5df2f
+  2 S1         true   0.458       false   0.469                222594             31.70%   6a1633e3f0f6b6bd
+  3 S2         true   0.458        true   0.469                222594             31.70%   91040f52fa01f30d
+  4 ABSURD     true   2.000        true   0.469                538831             76.74%   db2a9e2c450d505d
+
+THE CONTROLS
+  C1  S0 (both switches off) vs the GIT file:  BYTE-IDENTICAL — the seams are inert when off
+      04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+      04461f849bf5df2fb4ab807c7b7db8ced79f1dbc87c5d793a3b42cb717bffd45
+  C2  S1 vs S0:      MOVED — the face ran
+  C3  S2 vs S1:      MOVED — the sign ran
+  C4  ABSURD vs S2:  MOVED — faceK is live
+      face px 222594 -> 538831 at K 2.0
+
+wrote SMOKE-*.png
