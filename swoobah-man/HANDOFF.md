@@ -11,6 +11,71 @@ This game: `swoobah-man/` — open it by double-clicking `index.html` (zero buil
 
 ---
 
+# 🚧 STANDING RULES FOR THE MAP ROUND — TIM, 2026-08-22. BOTH ABSOLUTE UNTIL THE PHONE CHECK.
+
+## RULE 1 — THE SCOPE FENCE. **BOARD ART ONLY: stone, lava, faces, camera framing.**
+
+> *"the instruction is MAP + 3D, together — and NOTHING ELSE."*
+
+**DO NOT TOUCH, by any route:**
+- **the characters / cast** — no sprite work, no size changes, **no snap or floor re-solves.**
+  Render them **as-is** wherever a frame needs them. *"The camera and cast-floor measurements from
+  the scaffold round are banked as reference data — no further cast work happens."*
+- **the RTP / ladder / money files** — `js/round.js` · `js/math.js` · `js/tables.js` ·
+  `js/entities.js`, byte-identical as always
+- **dots logic, collection, rounds, phases, the Warden, or any gameplay code**
+
+> **⛔ IF A TASK SEEMS TO NEED ANY OF THOSE, STOP AND REPORT INSTEAD.** Tim's words. A stopped task
+> with a clear reason is the CORRECT outcome here; a quiet workaround is not.
+
+**Reading is not touching.** Running `validate.mjs` or a census gate over gameplay state is fine.
+Editing gameplay code to make a gate pass is not — report the red instead.
+
+## RULE 2 — **NO FLAT FRAMES. EVERY FRAME THAT REACHES TIM RENDERS THE FULL 3D STACK.**
+
+> *"A flat frame is not a deliverable, it's a dev artefact; keep those internal."*
+
+Full stack = **`FACE_ON` true (gated, `K = 0.367`)** · **face material v2 built and applied** ·
+base shadows · lip · sign fix · `RECESS_M` 0.420 · `COB_AO_A` 1.4994. Internal dev artefacts may be
+flat, and must be **labelled as such** so nothing flat reaches him by accident.
+
+### ⚠ THIS REVERSES A DECISION RECORDED ONE DAY EARLIER, DELIBERATELY, AND IT IS NOT A CONTRADICTION
+Item ③ of 2026-08-21 read *"`FACE_ON` stays FALSE, and the face is DEFERRED TO THE MAP ROUND, not
+killed."* **The map round is now, and the deferred decision is made: the face goes ON.**
+
+### ⚠⚠ AND IT OVERRIDES A MEASURED VERDICT. SAY SO PLAINLY WHEREVER IT COMES UP.
+`output/facemat/FACEMAT.txt` returned **NULL — `PROCEDURAL: NO LATTICE`**: the reference's face
+measured **SMOOTHER than its own top** (ratio 0.376 against our inverted 1.357), and on the
+bright-seam arm it sat **below every no-lattice pole**. **Tim's eye overrules that for the art
+decision — his law ⑤ — and it is not the roster's to re-litigate.**
+**The build must not pretend the measurement agreed.** The synthesis being built, which serves both
+where they do not actually conflict: put the glow's intensity at the **FOOT**, where the reference
+genuinely IS **3.65×** its top's brightness at the lava contact and decays to 0.71 by s/h 0.90; and
+**raise the TOP's crack density** (ours 0.0312 against the reference's 0.0841) — which is the gap
+the measurement actually found, and which moves the face/top ratio toward the reference from the
+correct side. **If Tim's look cannot be reached without pushing the ratio further from the
+reference's, BUILD HIS LOOK and report the ratio as a number.**
+
+## THE ORDER, AND NOTHING JUMPS IT
+
+```
+1. BUILD face material v2
+2. FACE_ON true -> verify the ART gates on the 31-row scaffolds
+3. SCALE AUDIT — do the depth cues survive the whole-board camera's smaller tiles?
+                 re-scale CHUNKIER where they don't, constants CAMERA-DERIVED
+4. ONLY THEN — layout candidates for Tim's pick:
+     full 3D · DOTS-OFF primary · true size PLUS 2x inspection
+     near-row AND far-row crops, so he can see the walls stand EVERYWHERE
+```
+
+> *"Everything from here is the board looking like my references: raised 3D blocks with glowing
+> cracked faces, whole board in frame."*
+
+**AND THE RULER SWEEP GATES ALL OF IT** — no candidate measurement may run on a stale ruler.
+See `output/ruler/` and law ⑨ at fleet scale.
+
+---
+
 # 📌 THE REFERENCE IMAGES — ABSOLUTE PATHS, PINNED BY TIM 2026-08-21. STOP HUNTING.
 
 **All three live OUTSIDE the repo**, in `C:\Users\Erstr\OneDrive\Bureaublad\characterpacman\`.
