@@ -3001,7 +3001,34 @@
    * carry a wall. The face fixes the NUMERATOR of that ratio; this sign is the
    * DENOMINATOR, and the two were landed and measured SEPARATELY —
    * output/face3c/FACE3C.txt, states S0 / S1 / S2. */
-  var TROUGH_FACING = false;    // true = the DROP sign. See THE STOP, below.
+  /* ⭐ SHIPPED 2026-08-21 ON TIM'S EYE VERDICT, AND IT LANDED ALONE.
+   *
+   * "S0F is visibly the best far-row state — veins intact, inversion corrected
+   * 0.61x -> 1.53x, census better than shipped, one word." (Tim, from
+   * output/sheets/SHEET-FACE.png)
+   *
+   * IT SHIPS WITHOUT THE FACE, AND THAT IS THE WHOLE POINT OF HOW IT WAS
+   * MEASURED. The face and this sign were built in the same round and measured
+   * as FOUR SEPARATE STATES — S0 shipped, S1 face, S2 face+sign, S0f sign alone.
+   * The ratio crosses 1.0 on the FACE alone (0.61x -> 1.30x), so "the face fixed
+   * the inversion" would have been LITERALLY TRUE and still the wrong entry: the
+   * sign alone crosses it further (1.53x), for one line, with no cost. Only the
+   * pre-registered decomposition could tell those two apart, and the face went
+   * on to be blocked by its own bar for eating 46 of 46 horizontal lava veins.
+   *
+   * WHAT IT COSTS, MEASURED (output/face3c/FACE3C.txt, S0 vs S0f):
+   *   camera-facing trough  0.136 -> 0.181   against the reference's 0.199
+   *   far trough            0.224 -> 0.119   against the reference's 0.048
+   *   ratio                 0.61x -> 1.53x   against the reference's 4.13x
+   *   ROUTE-vs-LAVA         13 -> 9 of 1150  BETTER than the board it replaced
+   *   veins dead            2/46 H, 1/201 V  UNCHANGED
+   * It is a whisker of edge shading in pixel terms — mean delta 0.41, max 31 —
+   * and it moves the one ratio three art rounds could not move.
+   *
+   * THE RESIDUAL, NAMED: 1.53x is not 4.13x, and the far trough stops at 0.119
+   * rather than the reference's 0.048. That remainder is OUR COBBLE CONTRAST,
+   * not this sign; no value of this switch reaches it. Do not chase it here. */
+  var TROUGH_FACING = true;     // true = the DROP sign. SHIPPED. See above.
   /* ══════════════════════════════════════════════════════════════════════════
    * THE DROP FACE — THE WALL THE SLAB STANDS ON
    * ══════════════════════════════════════════════════════════════════════════
