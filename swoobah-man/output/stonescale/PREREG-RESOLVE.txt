@@ -1,0 +1,136 @@
+PRE-REGISTRATION — THE COBBLE-SCALE RESOLUTION ROUND.
+================================================================================
+Written 2026-08-21 by the orchestrator to TIM'S OWN FIVE-POINT PLAN, BEFORE any
+measurement of this round has run and BEFORE the maker exists. Committed first so
+nothing here can be fitted to a result.
+
+THIS ROUND RESOLVES A CONTRADICTION. It changes no art. Tim: "NO ART CHANGES from
+any of this — the finding files into the map-round stone re-texture, which is
+already queued."
+
+The contradiction in full, both sides cited: output/stonescale/CONTRADICTION.txt.
+
+--------------------------------------------------------------------------------
+① THE DECISIVE MEASUREMENT IS SCALE-FREE — AND THAT IS WHY IT IS DECISIVE
+--------------------------------------------------------------------------------
+**STONES PER CHANNEL WIDTH.** The channel is its own ruler inside each image, so
+`PXT` — the constant the whole contradiction turns on — DROPS OUT ENTIRELY. This
+statistic can be right even if every px/cell number in this repo is wrong.
+
+  - **3 OR MORE CHANNELS PER IMAGE**, not one. Report each channel separately AND
+    the pooled figure; a single channel cannot distinguish a scale gap from a
+    local accident of the art.
+  - **ONE DEFINITION, APPLIED TO BOTH SIDES, WRITTEN HERE BEFORE IT IS RUN.** A
+    channel is a causeway/wall band bounded on both sides by lava (reference) or
+    by lava (ours). A "stone across the channel" is a segmented component whose
+    centroid lies inside the band, counted along a transect perpendicular to the
+    band's long axis.
+  - **EVERY CONSTANT CITED `file:line`.** Not from prose, not from this file, not
+    from the HANDOFF. Read from the file that defines it.
+  - Report the DISTRIBUTION per channel, not only a median.
+
+--------------------------------------------------------------------------------
+② THE VERDICT DOES NOT COUNT UNTIL THE INSTRUMENT IS SHOWN TO SEE ITS SUBJECT
+--------------------------------------------------------------------------------
+**RENDER SEGMENTATION OVERLAYS. EVERY COUNTED STONE OUTLINED, ON BOTH IMAGES, AS
+PNGs FOR TIM'S AND COWORK'S EYES.** This is the deliverable, not a courtesy: the
+numbers in this round are worth nothing until a human can see what the machine
+counted.
+
+  - the reference crop, every counted stone outlined
+  - our render, every counted stone outlined
+  - at a magnification where a human can actually see a pebble
+  - plus a MUST-FAIL CONTROL IN THE SAME RUN, never carried over
+
+**⭐ AND THE OVERLAY MAY BE THE ANSWER RATHER THAN THE CHECK. Tim's hypothesis,
+pre-registered here so it is TESTED and not discovered convenient:**
+> "If the overlay visibly merges pebbles into blobs or misses the small stones we
+>  see, that is the reconciliation of the whole contradiction: Side B's 10.6/14.0px
+>  measured blobs, not stones."
+
+  IF THE OVERLAY MERGES: Side B's diameters are blob diameters. The record is not
+  merely mis-scaled, it is measuring a different object, and BOTH of its numbers
+  fall from ONE defect. Say so in those words.
+  IF THE OVERLAY IS CLEAN ON BOTH: the blob hypothesis is refused, and the
+  reconciliation must come from the ruler alone. Say THAT in those words.
+  **BOTH OUTCOMES ARE PUBLISHABLE. Do not lean toward the one that is tidier.**
+
+--------------------------------------------------------------------------------
+③ RECONCILE THE MORTAR SHARE IN THE SAME REPORT
+--------------------------------------------------------------------------------
+`output/colour/COLOUR.txt:484-489` — the reference has **13.7%** of its stone in
+the dark half; ours has **36.2%**. 2.65x. That implies far more inter-stone gap on
+our board.
+
+**STATE EXPLICITLY HOW "OURS IS ALREADY BIGGER" (HANDOFF:1336) AND "OURS HAS 2.65x
+MORE MORTAR" CAN BOTH BE TRUE — OR CONCEDE ONE.** They are only jointly true if our
+stones are simultaneously LARGER and MORE WIDELY SEPARATED, i.e. fewer, bigger,
+further-apart stones. Three eyes report the opposite: MORE, SMALLER stones.
+
+  THE HYPOTHESIS THIS ROUND MUST TEST, pre-registered: **a segmenter that merges
+  adjacent pebbles across thin mortar produces BOTH recorded numbers from ONE
+  defect** — the merged component reports a large "stone" diameter, while the
+  mortar it failed to bridge stays counted as mortar. That would explain 1336 and
+  the 36.2% together, with no need for our stones to be both bigger and sparser.
+  It is a HYPOTHESIS. Test it against the overlays; do not assume it.
+
+--------------------------------------------------------------------------------
+④ AUDIT `PXT = 50`
+--------------------------------------------------------------------------------
+**(a) WHERE DID IT COME FROM — the file:line of its DERIVATION, not its use.**
+  ALREADY ESTABLISHED BY THE ORCHESTRATOR, to be confirmed independently:
+  `output/tilemock2/metric.mjs:9` reads
+      export const PXT = 50;              // px per tile, the reference's own scale
+  **a bare literal with a comment. THERE IS NO DERIVATION SITE.** It was asserted,
+  never computed. Confirm by exhaustive search that nothing upstream derives it,
+  and enumerate every consumer, because the blast radius is every "matched scale"
+  comparison this project has made.
+
+**(b) IS `PLATE-SAMESCALE-2X.png` NORMALIZED PER-TILE OR PER-STONE?**
+  ALREADY ESTABLISHED, to be confirmed: **PER-TILE.** `output/colour/colour.mjs:928`
+  crops from `oursD` — our board box-downsampled by 1.0495 from a measured 52.473
+  to 50.0 px/tile — against the reference cropped at NATIVE resolution, both then
+  nearest-neighbour x2. The basis is the CELL. **The plate did NOT assume its own
+  conclusion, so the three eye votes do NOT collapse to a caution on that ground.**
+
+**(c) ⭐ THE PREDICTED DIRECTION OF THE PLATE'S ERROR — pre-registered as a
+  PREDICTION, and it inverts the concern that prompted this audit.**
+  Both panels are a 430x300 window at x2, so 1 plate-px = 0.5 source px on both.
+      ours       50 px/cell source        ->  ~100 plate-px per cell
+      reference  ~21.2-28.2 px/cell       ->  ~42-56 plate-px per cell
+  **PREDICTION: our board is displayed at roughly TWICE the magnification of the
+  reference's, so our stones are shown ~2x LARGER than they should be relative to
+  the reference — and three eyes called ours finer ANYWAY.** If that confirms, the
+  plate was biased AGAINST Side A and Side A survived it; correcting the plate
+  makes the reference's slabs larger still and the gap WIDER than reported.
+  **CONFIRM OR REFUTE BY MEASUREMENT. If it refutes, say so plainly — the
+  orchestrator computed this from constants it read, and it has not been checked.**
+  Deliverable: a CORRECTED same-scale plate, both images at one MEASURED cell
+  scale, beside the original, so the difference the error made is visible.
+
+--------------------------------------------------------------------------------
+⑤ NO ART CHANGES
+--------------------------------------------------------------------------------
+  - `COB_S` (js/game.js:2808) is NOT touched. Nothing under `js/` is edited.
+  - No re-texture is authored. The finding FILES INTO the map-round stone
+    re-texture, already queued, which lands on the board that ships at the
+    on-screen scale the re-solved camera fixes.
+  - No bar is written. If the control fails, the round publishes NO size number —
+    the previous round's control DID fail (107.8%, non-monotone) and it correctly
+    published none.
+  - No gate is re-baselined or re-pinned.
+
+--------------------------------------------------------------------------------
+WHAT THIS ROUND OWES, AND THE STANDING IT HAS
+--------------------------------------------------------------------------------
+The scale-free count in ① is the VERDICT. The overlays in ② are what make it
+admissible. ③ and ④ are the reconciliation — they explain how the record came to
+say the opposite, which is what turns "the record is wrong" into something a future
+session can trust rather than re-litigate.
+
+**LAW ⑤ STILL GOVERNS THE ART DECISION AND THIS ROUND DOES NOT OVERTURN IT.** Stone
+scale is an art question; three eyes, one of them Tim's, say pebbles-against-slabs.
+This round settles MAGNITUDE and MECHANISM. If its numbers came back saying "ours
+already right", that would be a reason to distrust the numbers on an art question —
+and the honest report would then say the instrument and the eyes disagree, and hand
+it to Tim, rather than quietly siding with either.
