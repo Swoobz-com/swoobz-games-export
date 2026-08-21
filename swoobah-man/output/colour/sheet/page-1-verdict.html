@@ -1,0 +1,194 @@
+<!doctype html><html><head><meta charset="utf-8"><title>COLOUR VERDICT</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d10;color:#e9e7e3;font-family:"Segoe UI",Inter,Arial,sans-serif;
+     font-size:22px;line-height:1.35;-webkit-font-smoothing:antialiased}
+svg{font-family:"Segoe UI",Inter,Arial,sans-serif}
+.page{padding:44px 48px 60px}
+.mono{font-family:Consolas,"Courier New",monospace}
+h1{font-size:52px;font-weight:700;letter-spacing:-.5px;line-height:1.05}
+h2{font-size:33px;font-weight:700;margin:0 0 6px;letter-spacing:.2px}
+.sub{font-size:24px;color:#a8a49c;margin-top:10px}
+.src{font-size:18px;color:#7e7a73}
+.rule{height:2px;background:#2a2a32;margin:34px 0 26px}
+.sec{margin-top:40px}
+.kick{font-size:17px;letter-spacing:2.4px;color:#8d8880;text-transform:uppercase;margin-bottom:10px}
+.card{background:#16161c;border:1px solid #2a2a33;border-radius:10px;padding:22px 26px}
+.tag{display:inline-block;font-size:15px;letter-spacing:1.6px;padding:3px 10px;border-radius:4px;
+     font-weight:700;vertical-align:middle}
+.m{background:#1d2a20;color:#7fd39a;border:1px solid #2f5c3c}
+.n{background:#2b2416;color:#e0b25f;border:1px solid #5c4a24}
+.cite{background:#1a2430;color:#7fb0d3;border:1px solid #2e4a63}
+.big{font-size:44px;font-weight:800;letter-spacing:.5px}
+.null{color:#c9c4bb}.void{color:#e0553f}.sup{color:#6dc98a}.bad{color:#e0553f}
+table{border-collapse:collapse;width:100%}
+td,th{padding:11px 14px;text-align:left;border-bottom:1px solid #24242c;font-size:22px}
+th{font-size:16px;letter-spacing:1.4px;color:#8d8880;text-transform:uppercase;border-bottom:2px solid #33333d}
+td.num{font-family:Consolas,monospace;text-align:right}
+.plate{display:block;border:1px solid #33333d;border-radius:4px}
+.wrap{position:relative;display:inline-block}
+.call{position:absolute;background:rgba(10,10,12,.9);border:1px solid #55525c;border-radius:5px;
+      padding:7px 11px;font-size:18px;line-height:1.25;color:#f0eee9}
+.callk{border-color:#e0b25f;color:#ffe6b0}
+.arrow{position:absolute;background:#e0b25f;height:2px;transform-origin:0 50%}
+.dot{position:absolute;width:18px;height:18px;border:3px solid #e0b25f;border-radius:50%;
+     transform:translate(-50%,-50%)}
+.box{position:absolute;border:3px solid #e0b25f;border-radius:2px}
+.boxlab{position:absolute;background:#e0b25f;color:#1a1408;font-size:16px;font-weight:700;
+        padding:2px 8px;border-radius:3px 3px 0 0;letter-spacing:1px}
+.note{font-size:19px;color:#a8a49c;margin-top:12px;line-height:1.4}
+.warn{border-left:4px solid #e0553f;background:#1d1416;padding:16px 20px;border-radius:0 8px 8px 0}
+.ok{border-left:4px solid #6dc98a;background:#131c16;padding:16px 20px;border-radius:0 8px 8px 0}
+.amb{border-left:4px solid #e0b25f;background:#1c1811;padding:16px 20px;border-radius:0 8px 8px 0}
+.grid2{display:flex;gap:26px;align-items:flex-start}
+.crop{overflow:hidden;border:2px solid #3b3b46;border-radius:4px;position:relative}
+.crop img{image-rendering:pixelated;display:block;position:absolute;top:0;left:0}
+.cap{font-size:18px;color:#a8a49c;margin-top:8px;line-height:1.35}
+.pill{display:inline-block;padding:6px 14px;border-radius:6px;font-weight:700;font-size:20px}
+</style></head><body><div class="page" style="width:2400px">
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div><h1>COLOUR AUDIT &#183; THE VERDICT, AS FRAMES</h1>
+      <div class="sub">Ours against the reference, per material &#183; judged <b>DOTS-OFF</b> &#183; the two boards shown at ONE cell scale</div></div>
+    <div class="src mono" style="text-align:right">run 2026-08-21T17:54:18.630Z<br>
+      every number marked <span class="tag m">MEASURED</span> is copied from output/colour/COLOUR.txt<br>
+      PREREG sha256 15a17795&#8230;e815dbe (committed 99b37ff) &#183; METHOD rev 2 sha256 4ae55474&#8230;</div>
+  </div>
+  <div class="rule"></div>
+
+  <div style="display:flex;gap:24px">
+    <div class="card" style="flex:1">
+  <div class="kick">H1 &#183; LAVA BODY</div><div class="big null">NULL</div>
+  <div style="margin-top:10px;font-size:20px;line-height:1.45"><b class="sup">&#10003;</b> redder &#8212; <b>SUPPORTED</b>, <span class="mono">d &#8722;0.5646</span>. The largest clean effect in the run.</div><div style="margin-top:10px;font-size:20px;line-height:1.45"><b>&#9675;</b> more saturated &#8212; <b>NULL</b>, <span class="mono">d +0.1461</span>. Right direction, under the bar.</div>
+</div>
+    <div class="card" style="flex:1">
+  <div class="kick">H2 &#183; LAVA CAUSTICS</div><div class="big void">VOID</div>
+  <div style="margin-top:10px;font-size:20px;line-height:1.45"><b class="bad">&#10007;</b> more yellow &#8212; <b class="bad">BACKWARDS</b>, <span class="mono">d &#8722;0.5838</span>. The reference&#8217;s caustics are <b>REDDER</b> than ours: h&#697; <span class="mono">16.14</span> against our <span class="mono">20.90</span>.</div><div style="margin-top:10px;font-size:20px;line-height:1.45"><b class="bad">&#10007;</b> brighter &#8212; <b class="bad">also backwards</b>, <span class="mono">d &#8722;0.1598</span>, under the bar. On the numbers alone H2 reads <b class="bad">CONTRADICTED</b>; it is VOID because that hue axis failed the R5-C monotonicity check by 0.0015.</div>
+</div>
+    <div class="card" style="flex:1">
+  <div class="kick">H3 &#183; STONE TOP</div><div class="big null">NULL</div>
+  <div style="margin-top:10px;font-size:20px;line-height:1.45"><b class="sup">&#10003;</b> lighter &#8212; <b>SUPPORTED</b>, <span class="mono">d +0.2368</span> (on STONE (ALL): <span class="mono">+0.3745</span>).</div><div style="margin-top:10px;font-size:20px;line-height:1.45"><b>&#9675;</b> cooler &#8212; <b>NULL</b>, <span class="mono">d &#8722;0.1721</span>. Right direction, under the bar.</div>
+</div>
+  </div>
+  <div class="src" style="margin-top:10px"><b class="sup">&#10003;</b> clause landed &#183; <b>&#9675;</b> NULL, under the 0.20 bar &#183; <b class="bad">&#10007;</b> points the wrong way. A hypothesis is SUPPORTED only if <b>BOTH</b> its clauses are.</div>
+
+  <div class="card" style="margin-top:22px;border-color:#4a4a56;background:#15151b">
+    <div style="display:flex;gap:34px;align-items:center">
+      <div style="white-space:nowrap;font-size:34px;font-weight:800;line-height:1.15">NO CORRECTION IS PROPOSED<br>FOR ANY MATERIAL</div>
+      <div style="font-size:21px;line-height:1.45">
+        Not for LAVA BODY, not for LAVA CAUSTICS, not for STONE TOP, not for CRACK GLOW. <span class="mono src">(PROPOSALS.txt)</span><br>
+        <b>THERE IS THEREFORE NO &#8220;AFTER&#8221; ON THIS SHEET.</b> Nothing was applied, nothing under <span class="mono">js/</span> was touched, and no speculative
+        grade has been previewed here &#8212; inventing one would misrepresent the round. The bar was a Cliff&#8217;s-&#948; of <b>0.20</b> on <b>both</b> clauses,
+        committed before the first run and never moved.
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="kick">1 &#183; what was compared</div>
+    <h2>THE TWO BOARDS, ONE CELL SCALE, DOTS-OFF</h2>
+    <div class="note" style="margin-bottom:16px">The audit&#8217;s own plate <span class="mono">PLATE-SAMESCALE-2X.png</span>, unmodified. Ours is box-downsampled in linear light by
+      <span class="mono">1.0495</span> to the reference&#8217;s cited cell scale (<span class="mono">PXT = 50 px/tile</span> <span class="tag cite">CITED</span> <span class="mono">tilemock2/metric.mjs:9</span>, against our
+      measured <span class="mono">52.473</span> device px <span class="tag m">MEASURED</span>); both panels are then nearest-neighbour &#215;2 <span class="mono">(colour.mjs:925-929)</span>.</div>
+
+    <div class="wrap" style="width:1744px;height:600px">
+      <img class="plate" src="../PLATE-SAMESCALE-2X.png" width="1744" height="600">
+      <div class="call" style="left:12px;top:12px;width:420px"><b>REFERENCE</b> &#183; <span class="mono">characterpacman/map new.jpg</span> 1280&#215;720, <b>NOT resampled</b> <span class="tag m">MEASURED</span>.
+        This panel is the <b>430&#215;300 window at (380,250)</b> of it, &#215;2 &#8212; not the whole board. The whole board is on SHEET 3.</div>
+      <div class="call" style="left:896px;top:12px;width:420px"><b>OURS</b> &#183; dots-off <b>by render</b> &#8212; <span class="mono">COIN.draw()</span> reads false. <span class="mono">RECESS_M 0.420</span> <span class="tag m">MEASURED</span>.
+        This panel is the <b>centre 430&#215;300</b> of our downsampled board, &#215;2 &#8212; not the whole board.</div>
+
+      <div class="call callk" style="left:26px;top:378px;width:452px">
+        <b>THE REFERENCE&#8217;S COINS ARE STILL IN THIS PICTURE.</b> They are baked into the jpg and cannot be turned off, so the audit
+        <b>masked</b> them instead &#8212; 627 dots, 7 px dilation, <b>21.28% of the reference ROI</b> excluded from every number <span class="tag m">MEASURED</span>.
+        The two sides are coin-free by <b>DIFFERENT mechanisms</b>, and the audit states that rather than smoothing it over.
+      </div>
+      <div class="arrow" style="left:478px;top:452px;width:95.01578816175763px;transform:rotate(40.73210669970919deg)"></div>
+      <div class="dot" style="left:552px;top:518px"></div>
+
+      <div class="arrow" style="left:1544px;top:262px;width:164.4506004853737px;transform:rotate(166.63978155523554deg)"></div>
+      <div class="call" style="left:1544px;top:224px;width:190px">avatar box is knocked out of our ROI <span class="mono">dflib.mjs:45</span></div>
+      <div class="dot" style="left:1384px;top:302px"></div>
+
+      <div class="box" style="left:180px;top:170px;width:400px;height:195px"></div>
+      <div class="boxlab" style="left:180px;top:146px">CROP A</div>
+      <div class="box" style="left:1334px;top:0px;width:400px;height:195px"></div>
+      <div class="boxlab" style="left:1334px;top:195px;border-radius:0 0 3px 3px">CROP B</div>
+    </div>
+    <div class="cap">CROP A and CROP B are opened at a further &#215;2 on <b>SHEET-COLOUR-2-STRUCTURE.png</b>. ROI: ours 93.39% of frame, ref 48.80% <span class="tag m">MEASURED</span>.</div>
+  </div>
+
+  <div class="sec">
+    <div class="kick">2 &#183; the six clauses, every one of them</div>
+    <h2>WHAT LANDED AND WHAT DID NOT</h2>
+    <svg width="2280" height="632" viewBox="0 0 2280 632"><text x="0" y="24" fill="#8d8880" font-size="17" letter-spacing="2.2">PLOTTED: THE EFFECT IN THE PREDICTED DIRECTION = dir x CLIFF'S DELTA. The audit's own signed d is printed beside every row.</text><text x="1130" y="70" fill="#e0553f" font-size="21" text-anchor="end" font-weight="700">&#8592; BACKWARDS</text><text x="1170" y="70" fill="#6dc98a" font-size="21" font-weight="700">AS TIM PREDICTED &#8594;</text><line x1="1021.4285714285714" y1="86" x2="1021.4285714285714" y2="578" stroke="#e0b25f" stroke-width="2" stroke-dasharray="7 6"/><line x1="1278.5714285714287" y1="86" x2="1278.5714285714287" y2="578" stroke="#e0b25f" stroke-width="2" stroke-dasharray="7 6"/><line x1="1150" y1="86" x2="1150" y2="578" stroke="#4a4a56" stroke-width="2"/><text x="1150" y="612" fill="#e0b25f" font-size="19" text-anchor="middle">the dashed lines are |d| = 0.20 &#8212; the bar, committed before the first run and never moved</text><text x="0"   y="150" fill="#e9e7e3" font-size="23" font-weight="700">H1</text><text x="52"  y="150" fill="#a8a49c" font-size="21">LAVA BODY</text><text x="278" y="150" fill="#e9e7e3" font-size="21">ref more saturated</text><rect x="1150" y="127" width="93.92142857142858" height="32" fill="#8f8a82" opacity="0.45" rx="3"/><text x="1255.9214285714286" y="151" fill="#8f8a82" font-size="22" font-family="Consolas,monospace" text-anchor="start">+0.1461</text><text x="1690" y="139" fill="#8f8a82" font-size="20" font-weight="700">NULL &#8212; under the bar</text><text x="1690" y="163" fill="#7e7a73" font-size="16" font-family="Consolas,monospace">COLOUR.txt Cliff d +0.1461 &#183; ref p50 0.8857 &#183; ours p50 0.8815</text><text x="0"   y="228" fill="#e9e7e3" font-size="23" font-weight="700">H1</text><text x="52"  y="228" fill="#a8a49c" font-size="21">LAVA BODY</text><text x="278" y="228" fill="#e9e7e3" font-size="21">ref redder (lower hue angle)</text><rect x="1150" y="205" width="362.9571428571428" height="32" fill="#6dc98a" opacity="0.92" rx="3"/><text x="1524.9571428571428" y="229" fill="#6dc98a" font-size="22" font-family="Consolas,monospace" text-anchor="start">+0.5646</text><text x="1690" y="217" fill="#6dc98a" font-size="20" font-weight="700">SUPPORTED</text><text x="1690" y="241" fill="#7e7a73" font-size="16" font-family="Consolas,monospace">COLOUR.txt Cliff d -0.5646 &#183; ref p50 11.0127 &#183; ours p50 12.4528</text><text x="0"   y="306" fill="#e9e7e3" font-size="23" font-weight="700">H2</text><text x="52"  y="306" fill="#a8a49c" font-size="21">LAVA CAUSTICS</text><text x="278" y="306" fill="#e9e7e3" font-size="21">ref more yellow (higher hue)</text><rect x="774.7" y="283" width="375.29999999999995" height="32" fill="#e0553f" opacity="0.92" rx="3"/><text x="762.7" y="307" fill="#e0553f" font-size="22" font-family="Consolas,monospace" text-anchor="end">-0.5838</text><text x="1690" y="295" fill="#e0553f" font-size="20" font-weight="700">CONTRADICTED</text><text x="1690" y="319" fill="#7e7a73" font-size="16" font-family="Consolas,monospace">COLOUR.txt Cliff d -0.5838 &#183; ref p50 16.1421 &#183; ours p50 20.8955</text><text x="0"   y="384" fill="#e9e7e3" font-size="23" font-weight="700">H2</text><text x="52"  y="384" fill="#a8a49c" font-size="21">LAVA CAUSTICS</text><text x="278" y="384" fill="#e9e7e3" font-size="21">ref brighter</text><rect x="1047.2714285714285" y="361" width="102.72857142857151" height="32" fill="#8f8a82" opacity="0.45" rx="3"/><text x="1035.2714285714285" y="385" fill="#8f8a82" font-size="22" font-family="Consolas,monospace" text-anchor="end">-0.1598</text><text x="1690" y="373" fill="#8f8a82" font-size="20" font-weight="700">NULL &#8212; under the bar</text><text x="1690" y="397" fill="#7e7a73" font-size="16" font-family="Consolas,monospace">COLOUR.txt Cliff d -0.1598 &#183; ref p50 0.2494 &#183; ours p50 0.2620</text><text x="0"   y="462" fill="#e9e7e3" font-size="23" font-weight="700">H3</text><text x="52"  y="462" fill="#a8a49c" font-size="21">STONE TOP</text><text x="278" y="462" fill="#e9e7e3" font-size="21">ref lighter</text><rect x="1150" y="439" width="152.2285714285715" height="32" fill="#6dc98a" opacity="0.92" rx="3"/><text x="1314.2285714285715" y="463" fill="#6dc98a" font-size="22" font-family="Consolas,monospace" text-anchor="start">+0.2368</text><text x="1690" y="451" fill="#6dc98a" font-size="20" font-weight="700">SUPPORTED</text><text x="1690" y="475" fill="#7e7a73" font-size="16" font-family="Consolas,monospace">COLOUR.txt Cliff d +0.2368 &#183; ref p50 0.0203 &#183; ours p50 0.0181</text><text x="0"   y="540" fill="#e9e7e3" font-size="23" font-weight="700">H3</text><text x="52"  y="540" fill="#a8a49c" font-size="21">STONE TOP</text><text x="278" y="540" fill="#e9e7e3" font-size="21">ref cooler (lower r-chroma)</text><rect x="1150" y="517" width="110.63571428571436" height="32" fill="#8f8a82" opacity="0.45" rx="3"/><text x="1272.6357142857144" y="541" fill="#8f8a82" font-size="22" font-family="Consolas,monospace" text-anchor="start">+0.1721</text><text x="1690" y="529" fill="#8f8a82" font-size="20" font-weight="700">NULL &#8212; under the bar</text><text x="1690" y="553" fill="#7e7a73" font-size="16" font-family="Consolas,monospace">COLOUR.txt Cliff d -0.1721 &#183; ref p50 0.5098 &#183; ours p50 0.5258</text></svg>
+  </div>
+
+  <div class="sec" style="margin-top:16px">
+    <table>
+      <tr><th>hyp</th><th>material</th><th>clause</th><th>axis</th><th style="text-align:right">ref p50</th><th style="text-align:right">ours p50</th><th style="text-align:right">d(med)</th><th style="text-align:right">Cliff d</th><th>clause verdict</th><th>hypothesis</th></tr>
+      <tr>
+          <td><b>H1</b></td><td>LAVA BODY</td><td>ref more saturated</td><td class="mono">S</td>
+          <td class="num">0.8857</td><td class="num">0.8815</td><td class="num">+0.0042</td>
+          <td class="num null">+0.1461</td>
+          <td class="null"><b>NULL</b></td>
+          <td rowspan="2" style="font-size:26px"><b><span class="null">NULL</span></b></td></tr><tr>
+          <td><b>H1</b></td><td>LAVA BODY</td><td>ref redder (lower hue angle)</td><td class="mono">H</td>
+          <td class="num">11.0127</td><td class="num">12.4528</td><td class="num">-1.4402</td>
+          <td class="num sup">-0.5646</td>
+          <td class="sup"><b>SUPPORTED</b></td>
+          </tr><tr>
+          <td><b>H2</b></td><td>LAVA CAUSTICS</td><td>ref more yellow (higher hue)</td><td class="mono">H</td>
+          <td class="num">16.1421</td><td class="num">20.8955</td><td class="num">-4.7534</td>
+          <td class="num void">-0.5838</td>
+          <td class="void"><b>VOID-BY-CONTROL</b></td>
+          <td rowspan="2" style="font-size:26px"><b><span class="void">VOID</span></b></td></tr><tr>
+          <td><b>H2</b></td><td>LAVA CAUSTICS</td><td>ref brighter</td><td class="mono">Y</td>
+          <td class="num">0.2494</td><td class="num">0.2620</td><td class="num">-0.0126</td>
+          <td class="num null">-0.1598</td>
+          <td class="null"><b>NULL</b></td>
+          </tr><tr>
+          <td><b>H3</b></td><td>STONE TOP</td><td>ref lighter</td><td class="mono">Y</td>
+          <td class="num">0.0203</td><td class="num">0.0181</td><td class="num">+0.0022</td>
+          <td class="num sup">+0.2368</td>
+          <td class="sup"><b>SUPPORTED</b></td>
+          <td rowspan="2" style="font-size:26px"><b><span class="null">NULL</span></b></td></tr><tr>
+          <td><b>H3</b></td><td>STONE TOP</td><td>ref cooler (lower r-chroma)</td><td class="mono">RC</td>
+          <td class="num">0.5098</td><td class="num">0.5258</td><td class="num">-0.0160</td>
+          <td class="num null">-0.1721</td>
+          <td class="null"><b>NULL</b></td>
+          </tr>
+    </table>
+    <div class="cap">Cliff&#8217;s delta of REF against OURS <span class="tag m">MEASURED</span> COLOUR.txt step 7. n is millions of px, so no p-value is quoted &#8212; one would be &#8220;significant&#8221; for any difference at all.</div>
+  </div>
+
+  <div class="sec">
+    <div class="kick">3 &#183; the pattern, labelled for what it is</div>
+    <div class="amb">
+      <div style="font-size:27px;font-weight:700;margin-bottom:10px">HYPOTHESIS-GENERATING, <span style="color:#e0553f">NOT CONFIRMATORY</span></div>
+      <div style="font-size:21px;line-height:1.5">
+        <b>Four of the six clauses point in the direction Tim predicted</b>, and <b>three clauses sit at 0.146 / 0.160 / 0.172</b> &#8212; just under the 0.20 bar.
+        That near-miss pattern was <b>NOT pre-registered</b>, so it may not be scored and it may not grade a material. It is a reason to write a sharper
+        prereg, not a reason to move a colour.<br><br>
+        <b>The two clauses that point backwards are both of H2&#8217;s</b>, and that is the one real miss: the reference&#8217;s caustics are
+        <b class="bad">REDDER</b> than ours (h&#697; <span class="mono">16.14</span> vs <span class="mono">20.90</span>, Cliff d <span class="mono">&#8722;0.5838</span>), not more yellow &#8212; and the reference&#8217;s caustics are
+        <b class="bad">DARKER</b> than ours, not brighter (<span class="mono">Ylin 0.2494</span> vs <span class="mono">0.2620</span>). H2 is VOID rather than CONTRADICTED only because its hue axis failed
+        the R5-C monotonicity check by <span class="mono">0.0015</span> &#8212; the committed rule applied as written. <b>Nothing is hidden by that void; the measurement stands.</b>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="ok"><div style="font-size:22px;line-height:1.5">
+      <b>THE INSTRUMENT WAS PROVEN BEFORE THE VERDICT WAS READ.</b> CTRL-HARD separated on all four pre-registered materials &#183;
+      CTRL-MILD separated on all four &#183; the must-pass NULL control (each material split against itself) passed on all six, max |Cliff d|
+      <span class="mono">0.0029</span> <span class="tag m">MEASURED</span> &#8212; so the instrument does not manufacture a difference. <b>THE RUN COUNTS.</b>
+      The two aux rows this instrument added are reported both ways: STONE FACE fails CTRL-MILD on luminance (<span class="mono">0.1228</span>) because 8-bit
+      quantisation swallows the perturbation in the deep shadows. <b>No hypothesis is scored on STONE FACE.</b>
+    </div></div>
+  </div>
+
+  <div class="rule"></div>
+  <div class="src">SHEET 1 of 3 &#183; generated by output/colour/sheet/sheet.mjs, a compositor &#8212; it measures nothing and applies nothing.
+    Sources: COLOUR.txt (verdicts, distributions, controls) &#183; PROPOSALS.txt (no correction proposed) &#183; PLATE-SAMESCALE-2X.png (the plate) &#183; colour.mjs:925-929 (the plate&#8217;s geometry).
+    <span class="tag n">NEW</span> on this sheet: only the two amber crop rectangles.</div>
+  </div></body></html>

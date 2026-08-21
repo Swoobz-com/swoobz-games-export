@@ -1,0 +1,124 @@
+════════════════════════════════════════════════════════════════════════════════
+SHEET.txt — THE COLOUR AUDIT'S VERDICT, AS FRAMES. INDEX + PROVENANCE.
+════════════════════════════════════════════════════════════════════════════════
+Written 2026-08-21 beside the run it renders. These sheets MEASURE NOTHING and
+APPLY NOTHING. They are a composite of the audit's own plates plus numbers copied
+out of ../COLOUR.txt.
+
+  THERE IS NO "AFTER" ANYWHERE IN THIS FOLDER, AND THAT IS THE POINT.
+  H1 NULL · H2 VOID · H3 NULL, and ../PROPOSALS.txt proposes NO CORRECTION FOR
+  ANY MATERIAL. Nothing was applied, nothing under js/ was touched, and no
+  speculative grade was previewed to give the sheet a second column. Inventing
+  one would have misrepresented the round.
+
+  Judged DOTS-OFF (Tim's standing rule 5). Our side is dots-off BY RENDER
+  (COIN.draw() reads false). The reference's coins are BAKED INTO THE JPG and
+  cannot be turned off — the audit masked them for measurement, so they are
+  still visible in every reference plate. The sheets say so on the frame.
+
+── THE FILES ───────────────────────────────────────────────────────────────────
+
+SHEET-COLOUR-VERDICT.png        2400 x 3428   ** START HERE **
+  The verdict. Three tiles (H1 NULL / H2 VOID / H3 NULL) with BOTH clauses of
+  each spelled out; the "no correction proposed" banner; the two boards at one
+  cell scale, annotated, with the two crop rectangles marked; a clause ladder
+  that plots all six clauses signed TOWARD-THE-PREDICTION against the committed
+  0.20 bar; the full clause table; and the honest framing of the near-miss
+  pattern as hypothesis-generating, not confirmatory.
+
+SHEET-COLOUR-2-STRUCTURE.png    2400 x 2230
+  What is actually visible. The median colour gaps are small, so this sheet is
+  the three gaps that are not: the near-black tail (STONE (ALL) L* percentiles
+  drawn), the dark-mortar share (13.7% vs 36.2%), the crack-glow area (4.95% vs
+  2.54%, flagged NOT A RESULT), and CROP A / CROP B at a further x2 so the
+  cobble-scale claim can be judged from frames. No number is put on the cobble
+  scale — a separate stone-scale round is measuring it.
+
+SHEET-COLOUR-3-MEASURED.png     2560 x 3566
+  What the instrument actually looked at. All eight plates laid out and
+  labelled: both raws, both class masks, the dot mask, the two must-fail
+  controls; a 1.6x class-mask crop pair at one cell scale that makes the mortar
+  share visible as BLUE; the two robustness arms that changed nothing; the
+  control verdicts; the R5-C flag that made H2 VOID; and Tim's crop, still not
+  in the repository.
+
+sheet.mjs                       the generator, re-runnable:  node output/colour/sheet/sheet.mjs
+page-*.html                     what it renders (kept so a claim can be traced to its markup)
+
+── WHERE EVERY NUMBER CAME FROM ────────────────────────────────────────────────
+MEASURED on the sheets always means "measured by the audit run
+2026-08-21T17:54:18.630Z and copied from ../COLOUR.txt". Nothing was re-measured.
+
+  Cliff d, ref p50, ours p50, d(med), all six clauses      COLOUR.txt step 7
+  H3 on STONE (ALL) +0.3745                                COLOUR.txt step 7, robustness
+  STONE (ALL) L* p05/p25/p50/p75/p95, both images          COLOUR.txt step 6
+  crack glow area 4.95% / 2.54%, n px                      COLOUR.txt step 6
+  dark-mortar share 13.7% / 36.2%, ratio 2.65x             COLOUR.txt step 8b (2)
+  texture energy 0.94x-1.09x ("not evidence")              COLOUR.txt step 8b (1)
+  dot mask: 627 dots, RD 7 px, 21.28% of ROI               COLOUR.txt step 2
+  per-class dot-mask cost 27.3% / 32.8%                    COLOUR.txt step 4, R3-B
+  PXT 50 CITED, ours 52.473 device px, ratio 1.0495        COLOUR.txt step 3
+  controls: HARD/MILD separate, NULL max |d| 0.0029        COLOUR.txt step 5
+  STONE FACE aux fail 0.1228                               COLOUR.txt step 5
+  R5-C inversion 0.5838 (t=0) vs 0.5823 (t=1)              COLOUR.txt step 5 ladder
+  sensitivity at RD 0/2/4/6/7/8, scale arm                 COLOUR.txt step 7
+  ROI 93.39% ours / 48.80% ref                             COLOUR.txt step 1
+  "no correction proposed for any material"                PROPOSALS.txt
+  the plate's own geometry (430x300 windows, nnUp x2)      colour.mjs:925-929, read out of the file
+
+NEW means chosen or computed by sheet.mjs, and every one is stated on the sheet
+it appears on. There are only four:
+  1. the split of PLATE-SAMESCALE-2X.png into its two panels (ref x 0-859,
+     gutter 860-883, ours x 884-1743) — found by a column-darkness scan, then
+     confirmed against colour.mjs:926-928, which builds it exactly that way.
+  2. CROP A (ref panel 180,170) and CROP B (our panel 450,0), both 400x195.
+     RULE: the interior window with the highest fraction of dark non-molten
+     pixels, scanned on a 10 px grid, then moved clear of the reference's coin
+     causeway and of our avatar. CROP B IS that argmax (0.908). Every one of the
+     reference's top windows sits on the coin causeway, so CROP A is the best
+     coin-light window instead — stated on the sheet rather than glossed.
+  3. the class-mask crop rectangles on sheet 3, same rule, plus our side
+     pre-scaled by 0.9529 = 50/52.473 so the pair sits at one cell scale (that
+     ratio is the audit's, COLOUR.txt step 3).
+  4. display scales: sheet 3 shows the reference plates at 92%, ours at 52%,
+     the controls at 30%.
+No NEW number is a statistic. Nothing on these sheets re-measures the boards.
+
+── TWO THINGS THE BRIEF ASKED FOR THAT ARE NOT ON THE SHEETS, AND WHY ──────────
+
+1. "EVERY MEDIAN COLOUR GAP SITS NEAR 1-2 JND."
+   COLOUR.txt contains no JND figure and no delta-E. Computing one from the p50
+   summary rows would have been a NEW statistic dressed as the audit's, so no
+   JND number is quoted. The same point is carried by the audit's own numbers,
+   which ARE on sheet 2: lava-body hue 1.44 deg, stone-top luminance Ylin
+   0.0022, caustics luminance Ylin 0.0126.
+
+2. "FIVE OF SIX CLAUSES POINT IN THE PREDICTED DIRECTION."
+   The data says FOUR of six. Checked clause by clause against COLOUR.txt step 7
+   and COLOUR.json:
+     H1 sat   dir +1, d +0.1461  -> predicted direction, under the bar
+     H1 hue   dir -1, d -0.5646  -> predicted direction, SUPPORTED
+     H2 hue   dir +1, d -0.5838  -> BACKWARDS
+     H2 lum   dir +1, d -0.1598  -> BACKWARDS (ref is DARKER, not brighter)
+     H3 lum   dir +1, d +0.2368  -> predicted direction, SUPPORTED
+     H3 rc    dir -1, d -0.1721  -> predicted direction, under the bar
+   Both of H2's clauses point backwards, not just the hue one. The sheets say
+   four, and say that the two backwards clauses are both H2's. The "three
+   clauses at 0.15-0.17" claim does hold — 0.146 / 0.160 / 0.172 — and is on
+   sheet 1 with those three values printed.
+
+── WHAT THE SHEETS DELIBERATELY REFUSE TO DO ───────────────────────────────────
+  · no correction is applied, previewed, prototyped or implied anywhere
+  · CRACK GLOW is shown with its warning attached: no hypothesis was registered
+    for it, its class is cut by a threshold that was free to move it, the mask
+    removes 32.8% of the reference's crack-glow pixels, and the class lands on
+    pool rims. It must not be acted on.
+  · the dark-mortar share is labelled POST-HOC AND NOT PRE-REGISTERED every time
+    it appears — it is a candidate explanation, not a finding
+  · the texture-energy metric is labelled NOT EVIDENCE and must not be quoted
+  · H2 is not softened: the sheet says the reference's caustics are REDDER and
+    DARKER than ours, that on the numbers alone H2 reads CONTRADICTED, and that
+    it is VOID only because a committed control rule was applied as written
+  · the cobble-scale claim carries no number, because a separate stone-scale
+    round is measuring it right now
+════════════════════════════════════════════════════════════════════════════════

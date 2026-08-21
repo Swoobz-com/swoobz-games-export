@@ -1,0 +1,143 @@
+<!doctype html><html><head><meta charset="utf-8"><title>COLOUR STRUCTURE</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d10;color:#e9e7e3;font-family:"Segoe UI",Inter,Arial,sans-serif;
+     font-size:22px;line-height:1.35;-webkit-font-smoothing:antialiased}
+svg{font-family:"Segoe UI",Inter,Arial,sans-serif}
+.page{padding:44px 48px 60px}
+.mono{font-family:Consolas,"Courier New",monospace}
+h1{font-size:52px;font-weight:700;letter-spacing:-.5px;line-height:1.05}
+h2{font-size:33px;font-weight:700;margin:0 0 6px;letter-spacing:.2px}
+.sub{font-size:24px;color:#a8a49c;margin-top:10px}
+.src{font-size:18px;color:#7e7a73}
+.rule{height:2px;background:#2a2a32;margin:34px 0 26px}
+.sec{margin-top:40px}
+.kick{font-size:17px;letter-spacing:2.4px;color:#8d8880;text-transform:uppercase;margin-bottom:10px}
+.card{background:#16161c;border:1px solid #2a2a33;border-radius:10px;padding:22px 26px}
+.tag{display:inline-block;font-size:15px;letter-spacing:1.6px;padding:3px 10px;border-radius:4px;
+     font-weight:700;vertical-align:middle}
+.m{background:#1d2a20;color:#7fd39a;border:1px solid #2f5c3c}
+.n{background:#2b2416;color:#e0b25f;border:1px solid #5c4a24}
+.cite{background:#1a2430;color:#7fb0d3;border:1px solid #2e4a63}
+.big{font-size:44px;font-weight:800;letter-spacing:.5px}
+.null{color:#c9c4bb}.void{color:#e0553f}.sup{color:#6dc98a}.bad{color:#e0553f}
+table{border-collapse:collapse;width:100%}
+td,th{padding:11px 14px;text-align:left;border-bottom:1px solid #24242c;font-size:22px}
+th{font-size:16px;letter-spacing:1.4px;color:#8d8880;text-transform:uppercase;border-bottom:2px solid #33333d}
+td.num{font-family:Consolas,monospace;text-align:right}
+.plate{display:block;border:1px solid #33333d;border-radius:4px}
+.wrap{position:relative;display:inline-block}
+.call{position:absolute;background:rgba(10,10,12,.9);border:1px solid #55525c;border-radius:5px;
+      padding:7px 11px;font-size:18px;line-height:1.25;color:#f0eee9}
+.callk{border-color:#e0b25f;color:#ffe6b0}
+.arrow{position:absolute;background:#e0b25f;height:2px;transform-origin:0 50%}
+.dot{position:absolute;width:18px;height:18px;border:3px solid #e0b25f;border-radius:50%;
+     transform:translate(-50%,-50%)}
+.box{position:absolute;border:3px solid #e0b25f;border-radius:2px}
+.boxlab{position:absolute;background:#e0b25f;color:#1a1408;font-size:16px;font-weight:700;
+        padding:2px 8px;border-radius:3px 3px 0 0;letter-spacing:1px}
+.note{font-size:19px;color:#a8a49c;margin-top:12px;line-height:1.4}
+.warn{border-left:4px solid #e0553f;background:#1d1416;padding:16px 20px;border-radius:0 8px 8px 0}
+.ok{border-left:4px solid #6dc98a;background:#131c16;padding:16px 20px;border-radius:0 8px 8px 0}
+.amb{border-left:4px solid #e0b25f;background:#1c1811;padding:16px 20px;border-radius:0 8px 8px 0}
+.grid2{display:flex;gap:26px;align-items:flex-start}
+.crop{overflow:hidden;border:2px solid #3b3b46;border-radius:4px;position:relative}
+.crop img{image-rendering:pixelated;display:block;position:absolute;top:0;left:0}
+.cap{font-size:18px;color:#a8a49c;margin-top:8px;line-height:1.35}
+.pill{display:inline-block;padding:6px 14px;border-radius:6px;font-weight:700;font-size:20px}
+</style></head><body><div class="page" style="width:2400px">
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div><h1>WHAT IS ACTUALLY VISIBLE</h1>
+      <div class="sub">The median colour gaps are small. Where the two boards are far apart is in <b>DISTRIBUTION SHAPE</b> and <b>AREA</b> &#8212; which is why this sheet exists.</div></div>
+    <div class="src mono" style="text-align:right">run 2026-08-21T17:54:18.630Z<br>numbers from COLOUR.txt steps 6 and 8b</div>
+  </div>
+  <div class="rule"></div>
+
+  <div class="card" style="margin-bottom:30px"><div style="font-size:21px;line-height:1.5">
+    <b>WHY A COLOUR HISTOGRAM CANNOT SEE THIS.</b> You can rearrange every pixel in an image and a per-pixel hue/saturation/luminance histogram does not
+    move. The gaps below are gaps in <b>how much</b> and in <b>how dark the tail goes</b>, not in what colour the middle is: the median gaps themselves are
+    small &#8212; lava-body hue <span class="mono">1.44&#176;</span>, stone-top luminance <span class="mono">Ylin 0.0022</span>, caustics luminance <span class="mono">Ylin 0.0126</span> <span class="tag m">MEASURED</span>.
+  </div></div>
+
+  <div class="grid2">
+    <div style="flex:0 0 1180px">
+      <div class="kick">A &#183; the near-black tail</div>
+      <h2>OUR STONE GOES SOMEWHERE THE REFERENCE&#8217;S NEVER DOES</h2>
+      <svg width="1180" height="372" viewBox="0 0 1180 372"><text x="0" y="22" fill="#8d8880" font-size="17" letter-spacing="2">STONE (ALL) &#183; L* &#183; p05 &#8212; p25 &#8212; p50 &#8212; p75 &#8212; p95, DRAWN FROM COLOUR.txt STEP 6</text><line x1="92" y1="60" x2="92" y2="296" stroke="#23232b" stroke-width="1"/><text x="92" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">0</text><line x1="187.27272727272728" y1="60" x2="187.27272727272728" y2="296" stroke="#23232b" stroke-width="1"/><text x="187.27272727272728" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">2</text><line x1="282.54545454545456" y1="60" x2="282.54545454545456" y2="296" stroke="#23232b" stroke-width="1"/><text x="282.54545454545456" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">4</text><line x1="377.8181818181818" y1="60" x2="377.8181818181818" y2="296" stroke="#23232b" stroke-width="1"/><text x="377.8181818181818" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">6</text><line x1="473.0909090909091" y1="60" x2="473.0909090909091" y2="296" stroke="#23232b" stroke-width="1"/><text x="473.0909090909091" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">8</text><line x1="568.3636363636364" y1="60" x2="568.3636363636364" y2="296" stroke="#23232b" stroke-width="1"/><text x="568.3636363636364" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">10</text><line x1="663.6363636363636" y1="60" x2="663.6363636363636" y2="296" stroke="#23232b" stroke-width="1"/><text x="663.6363636363636" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">12</text><line x1="758.9090909090909" y1="60" x2="758.9090909090909" y2="296" stroke="#23232b" stroke-width="1"/><text x="758.9090909090909" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">14</text><line x1="854.1818181818182" y1="60" x2="854.1818181818182" y2="296" stroke="#23232b" stroke-width="1"/><text x="854.1818181818182" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">16</text><line x1="949.4545454545455" y1="60" x2="949.4545454545455" y2="296" stroke="#23232b" stroke-width="1"/><text x="949.4545454545455" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">18</text><line x1="1044.7272727272727" y1="60" x2="1044.7272727272727" y2="296" stroke="#23232b" stroke-width="1"/><text x="1044.7272727272727" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">20</text><line x1="1140" y1="60" x2="1140" y2="296" stroke="#23232b" stroke-width="1"/><text x="1140" y="330" fill="#7e7a73" font-size="17" text-anchor="middle">22</text><text x="1140" y="368" fill="#7e7a73" font-size="17" text-anchor="end">L*   (0 = black)</text><text x="0" y="133" fill="#7fb0d3" font-size="23" font-weight="700">REF</text><line x1="525.1241090909091" y1="126" x2="1067.2021090909093" y2="126" stroke="#7fb0d3" stroke-width="3"/><line x1="525.1241090909091" y1="112" x2="525.1241090909091" y2="140" stroke="#7fb0d3" stroke-width="3"/><line x1="1067.2021090909093" y1="112" x2="1067.2021090909093" y2="140" stroke="#7fb0d3" stroke-width="3"/><rect x="703.7176" y="104" width="212.33432727272736" height="44" fill="#7fb0d3" opacity=".3" stroke="#7fb0d3" stroke-width="2" rx="3"/><line x1="810.5993090909092" y1="104" x2="810.5993090909092" y2="148" stroke="#7fb0d3" stroke-width="4"/><text x="525.1241090909091" y="96" fill="#7fb0d3" font-size="19" font-family="Consolas,monospace" text-anchor="middle">p05 9.09</text><text x="810.5993090909092" y="166" fill="#a8a49c" font-size="17" font-family="Consolas,monospace" text-anchor="middle">p50 15.09</text><text x="0" y="233" fill="#e0b25f" font-size="23" font-weight="700">OURS</text><line x1="134.8346181818182" y1="226" x2="975.8403272727272" y2="226" stroke="#e0b25f" stroke-width="3"/><line x1="134.8346181818182" y1="212" x2="134.8346181818182" y2="240" stroke="#e0b25f" stroke-width="3"/><line x1="975.8403272727272" y1="212" x2="975.8403272727272" y2="240" stroke="#e0b25f" stroke-width="3"/><rect x="548.1134181818181" y="204" width="263.90545454545463" height="44" fill="#e0b25f" opacity=".3" stroke="#e0b25f" stroke-width="2" rx="3"/><line x1="701.0737818181818" y1="204" x2="701.0737818181818" y2="248" stroke="#e0b25f" stroke-width="4"/><text x="134.8346181818182" y="196" fill="#e0b25f" font-size="19" font-family="Consolas,monospace" text-anchor="middle">p05 0.90</text><text x="701.0737818181818" y="266" fill="#a8a49c" font-size="17" font-family="Consolas,monospace" text-anchor="middle">p50 12.79</text><line x1="134.8346181818182" y1="292" x2="525.1241090909091" y2="292" stroke="#e0553f" stroke-width="3"/><line x1="134.8346181818182" y1="284" x2="134.8346181818182" y2="300" stroke="#e0553f" stroke-width="3"/><line x1="525.1241090909091" y1="284" x2="525.1241090909091" y2="300" stroke="#e0553f" stroke-width="3"/><text x="539.1241090909091" y="299" fill="#e0553f" font-size="19" font-weight="700">a near-black tail the reference never reaches</text></svg>
+      <div class="note"><b>STONE (ALL) L* p05: reference <span class="mono">9.09</span>, ours <span class="mono">0.90</span></b> <span class="tag m">MEASURED</span>. The middles are close
+        (p50 <span class="mono">15.09</span> against <span class="mono">12.79</span>) &#8212; the bottom 5% is not. Ours has a near-black population; the reference has none.
+        <span class="src">COLOUR.txt step 6, STONE (ALL), n = 223 855 ref / 1 454 652 ours px.</span></div>
+
+      <div class="card" style="margin-top:26px">
+        <svg width="940" height="214" viewBox="0 0 940 214"><text x="0" y="20" fill="#8d8880" font-size="17" letter-spacing="1.6">CRACK GLOW &#8212; AREA, OF EACH IMAGE&#8217;S OWN ROI</text><text x="0" y="82" fill="#7fb0d3" font-size="22" font-weight="700">REF</text><rect x="96" y="54" width="467.27272727272725" height="40" fill="#7fb0d3" opacity=".85" rx="3"/><text x="575.2727272727273" y="83" fill="#7fb0d3" font-size="24" font-family="Consolas,monospace">4.95%</text><text x="0" y="148" fill="#e0b25f" font-size="22" font-weight="700">OURS</text><rect x="96" y="120" width="239.77226813590448" height="40" fill="#e0b25f" opacity=".85" rx="3"/><text x="347.7722681359045" y="149" fill="#e0b25f" font-size="24" font-family="Consolas,monospace">2.54%</text><text x="0" y="208" fill="#7e7a73" font-size="16" font-family="Consolas,monospace">MEASURED &#183; COLOUR.txt step 6 &#183; ref 22 261 px &#183; ours 53 389 px</text></svg>
+        <div class="warn" style="font-size:19px;line-height:1.45">
+          <b>THIS ONE IS NOT A RESULT.</b> No hypothesis was ever registered for CRACK GLOW &#8212; PREREG:84 lists it as a material to REPORT, not to predict.
+          Its class is cut by a luminance threshold that was free to move it, the dot mask removes <b>32.8%</b> of the reference&#8217;s crack-glow pixels, and on
+          PLATE-REF-CLASSES.png the class lands mostly on <b>pool rims</b> rather than on the seams the prereg describes. It is shown because it is the
+          largest unpredicted area gap in the run. <b>It must not be acted on.</b> <span class="src">(PROPOSALS.txt)</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1">
+      <div class="kick">B &#183; area, not colour</div>
+      <h2>THE ONE SHARE THAT IS NOT CLOSE</h2>
+      <div class="card">
+        <svg width="940" height="214" viewBox="0 0 940 214"><text x="0" y="20" fill="#8d8880" font-size="17" letter-spacing="1.6">DARK MORTAR &#8212; STONE FACE AS A SHARE OF STONE (ALL)</text><text x="0" y="82" fill="#7fb0d3" font-size="22" font-weight="700">REF</text><rect x="96" y="54" width="176.84078352586636" height="40" fill="#7fb0d3" opacity=".85" rx="3"/><text x="284.84078352586636" y="83" fill="#7fb0d3" font-size="24" font-family="Consolas,monospace">13.7%</text><text x="0" y="148" fill="#e0b25f" font-size="22" font-weight="700">OURS</text><rect x="96" y="120" width="467.27272727272725" height="40" fill="#e0b25f" opacity=".85" rx="3"/><text x="575.2727272727273" y="149" fill="#e0b25f" font-size="24" font-family="Consolas,monospace">36.2%</text><text x="0" y="208" fill="#7e7a73" font-size="16" font-family="Consolas,monospace">MEASURED &#183; COLOUR.txt 8b &#183; ref 30 668 / 223 855 &#183; ours 527 265 / 1 454 652 &#183; ratio 2.65x</text></svg>
+        <div class="note" style="margin-top:0;font-size:21px;color:#e9e7e3">Our stone is <b>2.65&#215;</b> as much dark half as the reference&#8217;s. This is the cobble-density
+          number in another form and it needed no new instrument &#8212; both figures were already in COLOUR.txt step 6.</div>
+        <div class="amb" style="margin-top:16px;font-size:19px;line-height:1.45">
+          <b>POST-HOC, NOT PRE-REGISTERED.</b> The audit found this AFTER the hypotheses nulled, so it is a <b>candidate explanation</b> for
+          &#8220;it reads different while the numbers say matched&#8221; &#8212; not a finding, and not something to act on from this sheet.
+          It is what SHEET 3 makes visible as blue.
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:26px">
+        <div class="kick" style="margin-bottom:6px">and the one that is NOT evidence</div>
+        <div style="font-size:20px;line-height:1.45">The audit&#8217;s texture-energy metric <b>must not be quoted</b>: four of its six materials came back between
+          <span class="mono">0.94&#215;</span> and <span class="mono">1.09&#215;</span>, and it measures the gradient only <i>within</i> a class while the cobble structure the eye sees lives on the class
+          <i>boundaries</i>. The audit reported it as a near-null itself. <span class="src">(COLOUR.txt 8b (1))</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="kick">C &#183; the property a colour histogram is blind to</div>
+    <h2>THE SAME CELL SCALE, SIDE BY SIDE &#8212; JUDGE IT YOURSELF</h2>
+    <div class="note" style="margin-bottom:18px">CROP A and CROP B from SHEET 1, each 400&#215;195 px of <span class="mono">PLATE-SAMESCALE-2X.png</span> opened at a further <b>&#215;2</b>.
+      That plate is <b>already</b> nearest-neighbour &#215;2 <span class="mono">(colour.mjs:927-928)</span>, so what you are looking at is <b>&#215;4 of the reference&#8217;s native pixels</b>,
+      nearest-neighbour throughout &#8212; blocky on purpose, <b>no pixel is invented</b>. <span class="tag n">NEW</span> the crop rectangles are this file&#8217;s, by a stated rule: the
+      interior window with the highest fraction of dark non-molten pixels in each panel, moved clear of the reference&#8217;s coin causeway and of our avatar.
+      CROP B <i>is</i> that argmax (0.908); every one of the reference&#8217;s top windows sits on the causeway, so CROP A is the best coin-light window instead.</div>
+
+    <div class="grid2">
+      <div>
+        <div class="pill" style="background:#1a2430;color:#7fb0d3;margin-bottom:10px">CROP A &#183; REFERENCE &#183; &#215;2 of the plate</div>
+        <div class="crop" style="width:800px;height:390px">
+    <img src="../PLATE-SAMESCALE-2X.png" width="3488" height="1200" style="left:-360px;top:-340px"></div>
+        <div class="cap">Few, large cobbles &#8212; a wall reads two or three stones across &#8212; and the seams between them <b>glow</b>.</div>
+      </div>
+      <div>
+        <div class="pill" style="background:#2b2416;color:#e0b25f;margin-bottom:10px">CROP B &#183; OURS &#183; &#215;2 of the plate &#183; dots-off</div>
+        <div class="crop" style="width:800px;height:390px">
+    <img src="../PLATE-SAMESCALE-2X.png" width="3488" height="1200" style="left:-2668px;top:0px"></div>
+        <div class="cap">Many, smaller cobbles across the same physical width, and the seams between them are <b>dark</b> &#8212; the 36.2% of panel B, seen.</div>
+      </div>
+      <div style="flex:1;min-width:520px">
+        <div class="amb" style="font-size:21px;line-height:1.5">
+          <b>WHAT IS CLAIMED HERE, AND WHAT IS NOT.</b><br><br>
+          Three eyes independently reported off this plate that our cobbles read as <b>pebbles</b> where the reference has <b>large cracked slabs</b>.
+          The two crops are put here so he can judge that claim from the frames instead of taking it.<br><br>
+          <b>NO NUMBER IS PUT ON IT HERE. A separate stone-scale round is measuring it right now.</b><br><br>
+          What <i>is</i> measured, and is visible in the same two crops, is the mortar: <b>36.2% of our stone is the dark half against the
+          reference&#8217;s 13.7%</b> <span class="tag m">MEASURED</span> &#8212; and even that is post-hoc, so it is a candidate, not a finding.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+  <div class="src">SHEET 2 of 3 &#183; every figure is drawn from numbers already in COLOUR.txt; nothing on this sheet was re-measured.
+    No correction is proposed, previewed or implied by any panel here.</div>
+  </div></body></html>
