@@ -11,6 +11,178 @@ This game: `swoobah-man/` — open it by double-clicking `index.html` (zero buil
 
 ---
 
+# 🔵 SESSION 16 — WHAT LANDED, AND THE FOUR THINGS THAT CHANGED (written 2026-08-21)
+
+*Read this before the session-16 brief below it. Where the two disagree, THIS governs — the
+brief was written before Tim's answers and before these measurements existed.*
+
+## TIM'S SIX ITEMS — DISPOSITION
+
+| # | his decision | state |
+|---|---|---|
+| 1 | `RECESS_M` = **0.420** | **LANDED** `49ae0d1`, independently verified |
+| 2 | `COB_AO_A` **1.4994** confirmed | **CLOSED** — but see ⚠ below |
+| 3 | `FACE_ON` stays **false**, DEFERRED to the map round | recorded; code, gate, K 0.367 and the joint-solve machinery all stay behind the switch. The sign fix (`TROUGH_FACING`) is the shipped 3D cue until then |
+| 4 | ROUTE-vs-LAVA bound of **40** unchanged | recorded; moot at 0.420 (census **3**), and dies with the layout per §4.0c |
+| 5 | FACE MATERIAL v2 | **MEASURED — HIS HYPOTHESIS IS REFUTED AND HIS DIAGNOSIS IS CONFIRMED.** See ② |
+| 6 | COLOUR AUDIT | **MEASURED — all three predictions NULL or backwards.** See ③ |
+
+**THE BOARD AT 0.420, measured on the arm that ships (face OFF — an arm that had never been
+run; the published "0.420 → 23" row was measured with the face ON):**
+
+```
+ROUTE-vs-LAVA   3 of 1150   (was 9 at m 0.469)      bound 40
+dead veins      1 H / 1 V   (was 2 H / 1 V)         a vein REVIVED
+lava area       28.01%      (was 24.38%)
+determinism     1 distinct fingerprint over 4 fresh pages
+                b31432b1be0d675586a22912e5381c0abb357b589c7758e17080b1b4fa25a882
+```
+Money files byte-identical to `0bad3d6`. The `RECESS_MIN_M` clamp is **unreachable by
+construction** — all four `recessInset` call sites pass `1 - smooth01(...)`, `smooth01` is
+clamped to `[0,1]` — proved structurally AND behaviourally with a probe shown able to see a
+bite. Perf +0.4% cold.
+
+---
+
+## ① ⚠ THE LAVA-AREA GATE IS RETIRED AND THE BOARD IS NOW UNGATED ON THAT AXIS
+
+`7f48c0c`. `_qa-recess`'s lava-area check asserted the **22.0% target Tim retired in the same
+message that picked 0.420**, and its must-fail control **went blind** (an absolute `boxsdf <
+0.02` on a quantity that moves with the inset: 0.00% at m 0.469, 3.62% at m 0.420).
+
+**The assertion was REMOVED, NOT RELAXED.** No number was re-pinned. Both it and its control
+are now printed diagnostics — every number still prints, including the deletion figure
+computed **relatively** so it cannot go stale the same way. Gate exits 0: 5 checks, 6 controls
+all RED.
+
+> **THE MAP ROUND OWES THIS SITE A NEW BOUND**, written in EXPRESSION form (boxsdf as a
+> fraction of the true EDT at the same m), never as an absolute percentage — which is what
+> went stale here inside a single commit. Until then there is no lava-area gate at all.
+
+---
+
+## ② FACE MATERIAL v2 — **THE LATTICE DOES NOT EXIST IN THE REFERENCE**
+
+Verdict **NULL** → PREREG **B5: PROCEDURAL, NO LATTICE.** Nothing was authored.
+
+The pinned criterion `L_face > L_top` *returns* lattice (1.518) — **and it does not count.**
+A control the orchestrator's prereg failed to specify killed it: **C-f, the reference's own
+FAR (north) edges**, which cannot carry a camera-facing face but carry the same cobbles,
+exposure and shore light, reads **1.162 — already over the criterion, on stone with no face
+at all.** On the MIRROR arm (the published dark-seam statistic at ridge sign +1) the
+reference's face reads **0.456, below every no-lattice pole.**
+
+### ⭐ THE FINDING THAT REPLACES IT — SCALE-SAFE, BECAUSE IT IS TAKEN WITHIN EACH IMAGE
+
+```
+                 face      top     ratio
+  REFERENCE     0.0316   0.0841    0.376    face SMOOTHER than its own top
+  OURS          0.0423   0.0312    1.357    face ROUGHER than its own top
+```
+
+**THE ORDERING IS INVERTED, BY 3.6x.** Tim's diagnosis — *"ours is a dark shifted-cobble band:
+right geometry, wrong material"* — **is correct and is confirmed.** The remedy is the opposite
+of the one he proposed: **the face should be SMOOTHER than the top, and the crack that is
+missing is missing FROM THE TOPS.** Corroborated by the colour audit's crack-glow area
+(ours 2.54% vs 4.96%) and by looking at `output/facemat/LOOK-REF-FACES-6X.png`, where the
+molten seam network is plainly on the TOP surfaces and the vertical faces are the plain dark
+bands. **Our face's RAMP is already close to the reference's** — the gradient was never the gap.
+
+**⚠ DO NOT QUOTE A BRIGHT-SEAM FRACTION ACROSS THE TWO IMAGES.** `T` is calibrated PER IMAGE
+so that each image's top bright-fraction equals its own top dark-fraction. The reference's
+0.084 and our 0.0312 are therefore **calibration targets, not a measured difference** — they
+differ because the DARK densities differ. The orchestrator nearly published that pair as
+evidence. The real comparison is the dark-seam table above.
+
+---
+
+## ③ COLOUR AUDIT — ALL THREE PREDICTIONS NULL OR BACKWARDS, AND NO CORRECTION PROPOSED
+
+Scored on a Cliff's-δ bar of **0.20**, committed before the first run, never moved. Both
+clauses of a hypothesis were required.
+
+| | verdict | clauses |
+|---|---|---|
+| H1 lava body | **NULL** | redder ✔ d −0.56 · more saturated ✗ d +0.15 |
+| H2 caustics | **VOID** (raw CONTRADICTED) | more yellow — **backwards**, d −0.58 · brighter ✗ d −0.16 |
+| H3 stone tops | **NULL** | lighter ✔ d +0.24 (STONE ALL: +0.37) · cooler ✗ d −0.17 |
+
+**Five of six clauses point in Tim's direction; three fall at 0.15–0.17, just under the bar.**
+That pattern was NOT pre-registered and is hypothesis-generating, not confirmatory. The one
+real miss is H2 — the reference's caustics are **redder** than ours (h′ 16.14 vs 20.90).
+
+**THE VISIBLE GAPS ARE NOT IN CENTRAL TENDENCY.** Every median sits near 1–2 JND. They are in
+distribution shape and area:
+```
+STONE (ALL)  L* p05    reference 9.09    ours 0.90   <- a near-black tail the reference never reaches
+dark-mortar share            13.7%          36.2%    2.65x
+CRACK GLOW  area              4.95%          2.54%   half
+```
+
+> **⚠ THE NEAR-BLACK TAIL IS ON THE AXIS TIM WEIGHED WHEN HE CLOSED `COB_AO_A`** — *"0.9 keeps
+> the depth while stopping the near-row stone bottoms running to near-black."* The measurement
+> says the running-to-black is happening. **NOT REOPENED** — it could equally be far-row
+> grading on a receding board rather than AO, and nobody has separated those. If it is
+> reopened it needs that separation first.
+
+---
+
+## ④ THE MAP ROUND HAS A FORK IN ITS OWN SPEC — `output/mapround/FINDINGS-PRE.txt`, `7f466fe`
+
+1. **§4.0c's target width of 28 is EVEN, and `js/maze.js:54-58` says 25 is "ODD ON PURPOSE"** —
+   an even mirrored width brings the centre corridor back two tiles wide, *"which is where the
+   old board's 85 blocks of open floor came from"*. So the compact-map target reinstates the
+   defect the current width was chosen to remove, and `js/maze.js:363` calls 28×31 *"the
+   shipped lattice"* — i.e. the board this one replaced. **27 / 29 / 28-with-the-trade is
+   TIM'S CALL and it blocks the layout candidates.**
+2. **The "cast-floor constraint" is named five times and defined NOWHERE**, and its one prose
+   number does not reproduce: `STAGE_PAD 16` + the measured 396 CSS px give `396/28 = 14.14`,
+   not the quoted 14.6 (`396/27 = 14.67`). Taken at face value it would settle (1) by
+   arithmetic on a number that does not reproduce. **DERIVE IT BY MEASUREMENT FIRST.**
+3. **The ungated face has never been measured at 0.420** — and the arithmetic that justified
+   gating it does not survive the move. See the ⚠⚠ box at the `FACE_ON` stop in `js/game.js`.
+   Derived vein 0.284 vs a K 0.367 face of 0.299; measured H median vein **0.375, which
+   EXCEEDS the face.** The gate is what produces the 29.2% inconsistent coverage Tim rejected
+   the LOOK for, so if the ungated face survives at this inset the thing he disliked may not
+   be necessary. **MEASURE IT. DO NOT ASSUME EITHER WAY.**
+
+---
+
+## ⑤ TWELVE STALE-ANSWER SITES, AND THE ORCHESTRATOR'S OWN TWO ERRORS
+
+Six found by the orchestrator, **six more found by the verifier after the first six were
+fixed** — all in `js/game.js`, all one class. Two were not bookkeeping: the face arithmetic
+above, and `CHAN_ROCK0`'s *"a 1-cell wall carries none"*, which is unsafe at **both** insets
+(margin fell 0.057 → 0.008 of a cell; measured half-width 0.1875 is past the gate). The latter
+is recorded **with its limits** — DFP lattice not the shader's bilinear, second t-gate
+unmodelled — so it is **NOT** a claim that rocks are drawn in channels. Pre-existing.
+
+**AND THE PREREG FOR ITEM 5 WAS WRONG IN TWO WAYS, BOTH THE RECURRING SHAPE.** Its must-fail
+controls were **circular** — C-a and C-b both lack a lattice, so they prove the instrument can
+see COBBLES (which DROPFACE already established) and prove nothing about seeing a LATTICE. And
+it carried **two clauses that cannot both be true**: one calling a NULL publishable while the
+control clause as written forbade reporting one. Written into a file that quotes that very
+learning. The maker ran it literally, reported the conflict, added the poles it needed, and
+**altered no threshold** — which is the behaviour that made the round usable.
+
+## ⑥ STILL OPEN
+
+- **BOARD WIDTH — 27, 29, or 28?** Blocks the map round.
+- **Tim's crop** was never dropped in the repo; both rounds report the crop arm **NOT RUN**.
+  The full-reference arm is mandatory and sufficient, so nothing was blocked. Drop a file in
+  `swoobah-man/input/crop/` and the facemat and colour instruments pick it up automatically.
+- **Two instrument pins keyed to the shipped constant** now print permanent red over correct
+  answers — `output/joint/field.mjs:34` (`C.RECESS_M` typed 0.469, drifted) and
+  `output/veins/veins.mjs:355` (`KNOWN` pinned to the shipped board). Learning ③'s exact
+  failure mode. Fix before the map round leans on them.
+- **STONE SCALE (§4.0b) stays PARKED** — but the colour audit is now a **second independent
+  lead agreeing with the half-lag lead: grow the stones.** §4.0b said the SIGN was unknown.
+  It is a luminance-share statistic, not a geometric one, so it cannot settle the sign alone.
+  Recommended reopening point: **after the camera re-solve**, when on-screen stone size is
+  finally fixed.
+
+---
+
 # 🟢 START HERE — SESSION 16 BRIEF (written 2026-08-21 at the end of session 15)
 
 *You are a fresh Opus 5 session with no memory of this work. This block is a COMPLETE
