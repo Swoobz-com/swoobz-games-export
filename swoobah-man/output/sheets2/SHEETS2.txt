@@ -1,0 +1,163 @@
+THE DOTS-OFF LADDERS — output/sheets2/sheets2.mjs
+====================================================================================================================================
+repo HEAD 19cfbca   js/game.js blob (working tree) 3208d9ec71cc044629f59991ac07e6550db30691
+js/game.js as it stands: RECESS_M 0.469 · FACE_ON false · FACE_K 0.367 (anchor 0.458)
+                         gate [0, 0.3] · TROUGH_FACING true (the SIGN is SHIPPED) · COB_AO_A 1.4994
+JUDGED CROP  x 688 y 641 260x180 at 3x  — output/stones/BASEGRAD-PICS.txt:11 via B7PZERO/eye.mjs:44-45
+FAR CROP     x 300 y 300 380x260 at 4x  — output/face3c/face3c.mjs:255,260 (CROP-4X-FAR)
+WIDE CROP    400x280 at 2x, POSITION CHOSEN BY MEASUREMENT (see sheet 3)
+THE M LADDER IS SERVED, NOT SET: RECESS_M has no runtime setter. One server per value, serveF asserts 1 substitution.
+
+SHEET 1 — RECESS-M 0.420 / 0.469 / 0.481 / 0.495, DOTS OFF, GATED FACE ON
+------------------------------------------------------------------------------------------------------------------------------------
+  SHEET1   DOTS-OFF M 0.42            full 753c0f35a5be5cdf  crop 29a9e33b45cddcbb  M 0.420 face true  dots false ao 1.4994 lava 28.01% facepx 43102  vein 0.160 cells  (BELOW THE SHIPPED VALUE -- MORE LAVA)
+           377-frame sha 4b9d0285b4309437cc5cae926b2f875b0186917cb3c20e61ceb2b8c77a8f7125
+  SHEET1   DOTS-OFF M 0.469           full 0f58ac832d64321e  crop 1d85928530a1ee9c  M 0.469 face true  dots false ao 1.4994 lava 24.38% facepx 52299  vein 0.062 cells  (SHIPPED TODAY)
+           377-frame sha 233fa7f8039866059acb7aebb655763dd433d6aa7f2ff109c9905ff393a0f7e8
+  SHEET1   DOTS-OFF M 0.481           full 858da2d82421282e  crop 2a6d16a798ba4c02  M 0.481 face true  dots false ao 1.4994 lava 23.64% facepx 54007  vein 0.038 cells  (DOTS-IN TARGET 0.2200 -- ROUTE A 0.4809 / ROUTE B 0.4923)
+           377-frame sha 7f0af171fe9d3b736af69a329fc71979ae06a10b442761d8502c19afd4ead3c8
+  SHEET1   DOTS-OFF M 0.495           full 0dab8567578a3194  crop 07e60ad0ae0e8e61  M 0.495 face true  dots false ao 1.4994 lava 22.36% facepx 57041  vein 0.010 cells  (NEAR THE 0.5 CEILING)
+           377-frame sha 603ac9186dd602f0c0049009595bee52f866542a288587d6adbfa6a1bc1116c4
+      judged-crop diff M 0.42 -> 0.469: 39.0% >=2  13.4% >=8  mean 6.43  max 197   |   377-frame 41.3% >=2  17.1% >=8  mean 6.99  max 244
+      judged-crop diff M 0.469 -> 0.481: 12.4% >=2  2.7% >=8  mean 1.69  max 159   |   377-frame 17.7% >=2  4.2% >=8  mean 1.81  max 212
+      judged-crop diff M 0.481 -> 0.495: 12.8% >=2  3.1% >=8  mean 1.58  max 160   |   377-frame 18.6% >=2  5.0% >=8  mean 2.11  max 203
+  SHEET1   COMPANION DOTS-ON M 0.42   full 4eb2ee38e2ec364d  crop c49d5756bd7f54af  M 0.420 face true  dots true  ao 1.4994 lava 28.01% facepx 43102
+  SHEET1   COMPANION DOTS-ON M 0.469  full df693d198debc0ac  crop cff4d40e4f7a9a96  M 0.469 face true  dots true  ao 1.4994 lava 24.38% facepx 52299
+  SHEET1   COMPANION DOTS-ON M 0.481  full 717c99c69f337898  crop b05e3f0aa5526cc1  M 0.481 face true  dots true  ao 1.4994 lava 23.64% facepx 54007
+  SHEET1   COMPANION DOTS-ON M 0.495  full eae216231d29fac0  crop 8c8c1beb073f0aab  M 0.495 face true  dots true  ao 1.4994 lava 22.36% facepx 57041
+
+  THE CURTAIN — how much of the judged crop the MONEY LAYER repaints (SHEET1, dots off vs dots on at the same rung)
+      RECESS-M 0.42:  35.9% of the crop moves >=2   19.9% >=8   mean 7.00   max 222
+      RECESS-M 0.469:  35.9% of the crop moves >=2   19.9% >=8   mean 7.01   max 222
+      RECESS-M 0.481:  35.9% of the crop moves >=2   19.9% >=8   mean 7.01   max 222
+      RECESS-M 0.495:  35.9% of the crop moves >=2   19.9% >=8   mean 7.01   max 222
+  THE SIGNAL — how much the LADDER itself moves between adjacent rungs, seen DOTS OFF vs seen DOTS ON
+      RECESS-M 0.42 -> 0.469:  dots OFF 13.35% >=8   dots ON 13.27% >=8   -> the money layer hides 0.6% of the change
+      RECESS-M 0.469 -> 0.481:  dots OFF 2.69% >=8   dots ON 2.69% >=8   -> the money layer hides 0.0% of the change
+      RECESS-M 0.481 -> 0.495:  dots OFF 3.09% >=8   dots ON 3.09% >=8   -> the money layer hides 0.0% of the change
+  SO: the money layer repaints 35.9% of the judged crop on average and hides 0.2% of this ladder's change.
+  wrote SHEET-M-DOTSOFF.png  3214x3364
+
+SHEET 2 — COB-AO-A 0.25 / 0.5 / 0.9 / 1.4994, DOTS OFF, GATED FACE ON, M 0.469
+------------------------------------------------------------------------------------------------------------------------------------
+  SHEET2   DOTS-OFF AO 0.25           full d36a488b46c50e96  crop afe53d93dc941d45  M 0.469 face true  dots false ao 0.2500 lava 24.38% facepx 52299
+  SHEET2   DOTS-OFF AO 0.5            full 0cb34805ed630017  crop b42fa5f5422a6933  M 0.469 face true  dots false ao 0.5000 lava 24.38% facepx 52299
+  SHEET2   DOTS-OFF AO 0.9            full 89066441c3291d4a  crop 2c69875e1c060622  M 0.469 face true  dots false ao 0.9000 lava 24.38% facepx 52299
+  SHEET2   DOTS-OFF AO 1.4994         full 0f58ac832d64321e  crop 1d85928530a1ee9c  M 0.469 face true  dots false ao 1.4994 lava 24.38% facepx 52299  == SHEET1/DOTS-OFF M 0.469 (SAME STATE BY A DIFFERENT ROUTE)
+      judged-crop diff AO 0.25 -> 0.5: 17.4% >=2  3.6% >=8  mean 0.94  max 14
+      judged-crop diff AO 0.5 -> 0.9: 20.5% >=2  9.1% >=8  mean 1.98  max 35
+      judged-crop diff AO 0.9 -> 1.4994: 20.9% >=2  9.2% >=8  mean 1.87  max 41
+  SHEET2   COMPANION DOTS-ON AO 0.25  full d1362ec6779e3002  crop cae9c881b755ba02  M 0.469 face true  dots true  ao 0.2500 lava 24.38% facepx 52299
+  SHEET2   COMPANION DOTS-ON AO 0.5   full 604d3d8dc7ee4438  crop 409965576a9b18d8  M 0.469 face true  dots true  ao 0.5000 lava 24.38% facepx 52299
+  SHEET2   COMPANION DOTS-ON AO 0.9   full 7b1df4862a40f915  crop 5058acffa07c21f2  M 0.469 face true  dots true  ao 0.9000 lava 24.38% facepx 52299
+  SHEET2   COMPANION DOTS-ON AO 1.4994 full df693d198debc0ac  crop cff4d40e4f7a9a96  M 0.469 face true  dots true  ao 1.4994 lava 24.38% facepx 52299  == SHEET1/COMPANION DOTS-ON M 0.469 (SAME STATE BY A DIFFERENT ROUTE)
+
+  THE CURTAIN — how much of the judged crop the MONEY LAYER repaints (SHEET2, dots off vs dots on at the same rung)
+      COB-AO-A 0.25:  35.8% of the crop moves >=2   19.8% >=8   mean 7.03   max 221
+      COB-AO-A 0.5:  35.8% of the crop moves >=2   19.4% >=8   mean 6.96   max 221
+      COB-AO-A 0.9:  35.9% of the crop moves >=2   19.7% >=8   mean 6.97   max 222
+      COB-AO-A 1.4994:  35.9% of the crop moves >=2   19.9% >=8   mean 7.01   max 222
+  THE SIGNAL — how much the LADDER itself moves between adjacent rungs, seen DOTS OFF vs seen DOTS ON
+      COB-AO-A 0.25 -> 0.5:  dots OFF 3.60% >=8   dots ON 2.80% >=8   -> the money layer hides 22.3% of the change
+      COB-AO-A 0.5 -> 0.9:  dots OFF 9.15% >=8   dots ON 7.51% >=8   -> the money layer hides 17.9% of the change
+      COB-AO-A 0.9 -> 1.4994:  dots OFF 9.20% >=8   dots ON 7.89% >=8   -> the money layer hides 14.3% of the change
+  SO: the money layer repaints 35.9% of the judged crop on average and hides 18.1% of this ladder's change.
+  wrote SHEET-COBAO-DOTSOFF.png  3214x1628
+
+SHEET 3 — THE FACE: SHIPPED (OFF) vs GATED (ON), DOTS OFF, at the FAR rows and at a WIDE POOL
+------------------------------------------------------------------------------------------------------------------------------------
+  FACE FOOTPRINT OVER THE WHOLE FRAME: kept by the gate 50126 px   removed by the gate 114424 px   (30.5% of the ungated face survives in device px)
+  WIDE-POOL CROP CHOSEN BY MEASUREMENT: x 480 y 1700 400x280 at 2x
+     score min(kept, removed) = 7240   kept 8009 px   removed 7240 px   inside the window
+     the rule is on the sheet: maximise min(face KEPT, face REMOVED), so the window is the one where
+     partial coverage is most visible as ADJACENT EDGES THAT DIFFER.
+  CONTROL-DAMAGE CROP CHOSEN BY MEASUREMENT: x 340 y 740 400x280 at 2x   removed 17843 px inside the window
+     the far crop is the RECORD s and it stays -- but it is a crop of VERTICAL veins and the ungated face
+     mostly spares those (22/201 dead, against 46/46 horizontal). This window is where it does the damage.
+  SHEET3   FAR  S0 SHIPPED FACE OFF   full a0df4f2a0b7b916b  crop 6c6e396a474bc54f  M 0.469 face false dots false ao 1.4994 lava 24.38% facepx 0  edges 0/0
+  SHEET3   FAR  GATED FACE ON         full 0f58ac832d64321e  crop fbeba4106c2161cc  M 0.469 face true  dots false ao 1.4994 lava 24.38% facepx 52299  edges 2118/7256  == SHEET1/DOTS-OFF M 0.469 (SAME STATE BY A DIFFERENT ROUTE)
+  SHEET3   FAR  UNGATED (CONTROL)     full 5a776bc28ab81cfb  crop 375bc3c3888411ce  M 0.469 face true  dots false ao 1.4994 lava 24.38% facepx 188572  edges 7256/7256
+  WIDE crop hashes  S0 20624429533879aa   GATED 086cbb934ae1f2ba   FOOTPRINT 2dd74c871f66af9a
+  DAMAGE crop hashes  S0 939b5a314deb1226   GATED dd6c06aba822c304   UNGATED 4829a8b531675367
+      damage-crop S0 -> GATED   0.7% >=2  0.7% >=8  mean 0.72  max 188
+      damage-crop S0 -> UNGATED 16.8% >=2  16.6% >=8  mean 22.38  max 247   <- the control, where it can be seen
+      far-crop  S0 -> GATED  4.8% >=2  4.8% >=8  mean 7.01  max 234
+      far-crop  S0 -> UNGATED 12.3% >=2  12.3% >=8  mean 16.62  max 238   <- the control
+      wide-crop S0 -> GATED  7.2% >=2  7.2% >=8  mean 10.61  max 238
+  SHEET3   COMPANION DOTS-ON S0       full ef6b078c9064b762  crop 824a2ebf081963de  M 0.469 face false dots true  ao 1.4994 lava 24.38% facepx 0
+  SHEET3   COMPANION DOTS-ON GATED    full df693d198debc0ac  crop 6b13f9a7eb0c65f3  M 0.469 face true  dots true  ao 1.4994 lava 24.38% facepx 52299  == SHEET1/COMPANION DOTS-ON M 0.469 (SAME STATE BY A DIFFERENT ROUTE)
+  wrote SHEET-FACE-GATED.png  3098x4974
+
+====================================================================================================================================
+EVERY PANEL, EVERY HASH. SHA-256 over RAW RGBA: the full 1131x1989 frame, and the crop that is on the sheet.
+====================================================================================================================================
+  SHEET1   DOTS-OFF M 0.42            full 753c0f35a5be5cdf1e2a947ce9bbecd4de5e64fc4f88c45eb1b49330127cf675
+                                      crop 29a9e33b45cddcbb417e063dd0f0104e311fc51575afb26d40eb0329c98d3398    state  m 0.420 | face true | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET1   DOTS-OFF M 0.469           full 0f58ac832d64321ec9a4051dbf35f6e32a88813de6a57b0b40cb9a10139ad9ee
+                                      crop 1d85928530a1ee9cb4d4853ae072b91df1a53ca996a1f93f68721d19ec23c36b    state  m 0.469 | face true | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET1   DOTS-OFF M 0.481           full 858da2d82421282e1a9a4cf7306f80e71d09c0b34c77059c443320b14fa7d16a
+                                      crop 2a6d16a798ba4c02cc45a776f56bc33cebf481b7f391758f672d49f6e90ff857    state  m 0.481 | face true | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET1   DOTS-OFF M 0.495           full 0dab8567578a3194b8d084896c9cd9bf7c541f4a51730b4eece66c27c6bde18e
+                                      crop 07e60ad0ae0e8e613ed16b9f5c94786da37d9fa8920d4e9ddce9761bc02f5eff    state  m 0.495 | face true | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET1   COMPANION DOTS-ON M 0.42   full 4eb2ee38e2ec364d284a542f9f955c44de06546578d23bce874df75bf5be81c9
+                                      crop c49d5756bd7f54afe3e5bc6da17447fed3ef0180dfdd10a68d47e3101c2e466a    state  m 0.420 | face true | gate [0,0.3] | ao 1.4994 | dots true
+  SHEET1   COMPANION DOTS-ON M 0.469  full df693d198debc0acbe91b9a59e2f50e144b13d522aa8fbb4504e89c9d05ff9f2
+                                      crop cff4d40e4f7a9a9687f867f3383d33de6ea31d8471c155c23ddd7fa75f866f6d    state  m 0.469 | face true | gate [0,0.3] | ao 1.4994 | dots true
+  SHEET1   COMPANION DOTS-ON M 0.481  full 717c99c69f3378984b4055dc931589497305c4a1cced071a14d8adbd1f3616c5
+                                      crop b05e3f0aa5526cc153f8057bb1755b31d2ea535c68414f7a25a15f6dc5fb56f7    state  m 0.481 | face true | gate [0,0.3] | ao 1.4994 | dots true
+  SHEET1   COMPANION DOTS-ON M 0.495  full eae216231d29fac03666cb43ccab4aba3c597045410551ea34a053dded6d037c
+                                      crop 8c8c1beb073f0aab5eb6701ceeecbcfbade13e6a4707125d8a06d03f0a602134    state  m 0.495 | face true | gate [0,0.3] | ao 1.4994 | dots true
+  SHEET2   DOTS-OFF AO 0.25           full d36a488b46c50e96d104f0db4205056e1c8375b027366cbaf132f1fa7dd3f373
+                                      crop afe53d93dc941d455b3d21da78ab356ed3c13206a55381b6cb1a0153c4f1217c    state  m 0.469 | face true | gate [0,0.3] | ao 0.2500 | dots false
+  SHEET2   DOTS-OFF AO 0.5            full 0cb34805ed6300179dcd2fcb1111090b68efc02b4e80ccba863092e7a9097258
+                                      crop b42fa5f5422a6933d768956657d8409adafb3c511c5a382859e712ab3e1e3030    state  m 0.469 | face true | gate [0,0.3] | ao 0.5000 | dots false
+  SHEET2   DOTS-OFF AO 0.9            full 89066441c3291d4a8a8b822b8557d62e0a31a53498fb020d3c00ac349f5f347f
+                                      crop 2c69875e1c060622ff7f3831ae99636877c7c457802f4d9b7a39d791fb899c27    state  m 0.469 | face true | gate [0,0.3] | ao 0.9000 | dots false
+  SHEET2   DOTS-OFF AO 1.4994         full 0f58ac832d64321ec9a4051dbf35f6e32a88813de6a57b0b40cb9a10139ad9ee
+                                      crop 1d85928530a1ee9cb4d4853ae072b91df1a53ca996a1f93f68721d19ec23c36b    state  m 0.469 | face true | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET2   COMPANION DOTS-ON AO 0.25  full d1362ec6779e3002ef6ff7038406caf8260d4ed6c922fce09252cb7747259485
+                                      crop cae9c881b755ba02d7b08e3be969b24a0cc46dc0a64534e471a17b342dad1436    state  m 0.469 | face true | gate [0,0.3] | ao 0.2500 | dots true
+  SHEET2   COMPANION DOTS-ON AO 0.5   full 604d3d8dc7ee4438cf5c85ed45eff8c700e655c04859d8ded8b6462f2087d282
+                                      crop 409965576a9b18d8bdc80d7ce59dc89c6c228b0eb6d4320fbbdfa9e4249e2dd9    state  m 0.469 | face true | gate [0,0.3] | ao 0.5000 | dots true
+  SHEET2   COMPANION DOTS-ON AO 0.9   full 7b1df4862a40f915ac73c0b0aa067a9535604a901699516f431d77c661c013c6
+                                      crop 5058acffa07c21f280e2ea92efabe1d7777aa541ad393e5d57467789d5a9ca22    state  m 0.469 | face true | gate [0,0.3] | ao 0.9000 | dots true
+  SHEET2   COMPANION DOTS-ON AO 1.4994 full df693d198debc0acbe91b9a59e2f50e144b13d522aa8fbb4504e89c9d05ff9f2
+                                      crop cff4d40e4f7a9a9687f867f3383d33de6ea31d8471c155c23ddd7fa75f866f6d    state  m 0.469 | face true | gate [0,0.3] | ao 1.4994 | dots true
+  SHEET3   FAR  S0 SHIPPED FACE OFF   full a0df4f2a0b7b916b0d6da15eb108447e6900d0fabe7d7f98354e4510c870ec8e
+                                      crop 6c6e396a474bc54f5d333bdaf315a7b34b90e97f79a79909a528d18d11839d49    state  m 0.469 | face false | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET3   FAR  GATED FACE ON         full 0f58ac832d64321ec9a4051dbf35f6e32a88813de6a57b0b40cb9a10139ad9ee
+                                      crop fbeba4106c2161cc176402546485a8e1bf5cc7b4d6fcb878bb50f00a9ecf44de    state  m 0.469 | face true | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET3   FAR  UNGATED (CONTROL)     full 5a776bc28ab81cfb8170409cd90694e43d8ad9058b3c834c78e37ecba7b5d816
+                                      crop 375bc3c3888411cee9b39026e60cb5057b7b9ea5824f50436a1d2207a1c1f05d    state  m 0.469 | face true | gate [9,9] | ao 1.4994 | dots false
+  SHEET3   WIDE S0 SHIPPED            full a0df4f2a0b7b916b0d6da15eb108447e6900d0fabe7d7f98354e4510c870ec8e
+                                      crop 20624429533879aac5fd2a76b538767eab2112f3207a6854eec50aa2bdfe529c    state  m 0.469 | face false | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET3   WIDE GATED FACE ON         full 0f58ac832d64321ec9a4051dbf35f6e32a88813de6a57b0b40cb9a10139ad9ee
+                                      crop 086cbb934ae1f2ba1d001083dc07c497cc3bd5c3c605c6262645a384a1b4b14c    state  m 0.469 | face true | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET3   WIDE FOOTPRINT TINT        full c67317011a6789f5b33917205828ed9b6cb174a441cebbfc469f5c4c47f7e8d8
+                                      crop 2dd74c871f66af9a74f1278763aada6b763b1b0052a5ef3287dc2e40c2bb9387    state  DERIVED — S0 with the face difference tinted
+  SHEET3   DAMAGE S0 SHIPPED          full a0df4f2a0b7b916b0d6da15eb108447e6900d0fabe7d7f98354e4510c870ec8e
+                                      crop 939b5a314deb1226690172bd7d4ff3dcec0d066d751376841d448a2e42205408    state  m 0.469 | face false | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET3   DAMAGE GATED FACE ON       full 0f58ac832d64321ec9a4051dbf35f6e32a88813de6a57b0b40cb9a10139ad9ee
+                                      crop dd6c06aba822c3044ee2d80dfdbe13bd822d5ffbea7f827a8551dd2516588584    state  m 0.469 | face true | gate [0,0.3] | ao 1.4994 | dots false
+  SHEET3   DAMAGE UNGATED CONTROL     full 5a776bc28ab81cfb8170409cd90694e43d8ad9058b3c834c78e37ecba7b5d816
+                                      crop 4829a8b531675367ce420bd4dd4700f9064acd005b5540b8b38413262b609b1f    state  m 0.469 | face true | gate [9,9] | ao 1.4994 | dots false
+  SHEET3   COMPANION DOTS-ON S0       full ef6b078c9064b762c465a602d2cfef77a04a3496f1f9bc52a4f5c259aace2e2f
+                                      crop 824a2ebf081963deda326af76ebe666ea2d1a337713b746113a4bfdcccfdc517    state  m 0.469 | face false | gate [0,0.3] | ao 1.4994 | dots true
+  SHEET3   COMPANION DOTS-ON GATED    full df693d198debc0acbe91b9a59e2f50e144b13d522aa8fbb4504e89c9d05ff9f2
+                                      crop 6b13f9a7eb0c65f35636e2c30f0e1fd2ad3d1cf0271c6fd4210664757ad90a9d    state  m 0.469 | face true | gate [0,0.3] | ao 1.4994 | dots true
+
+THE BIJECTION — see the header. Same state must give the same hash; different states must give different ones.
+  distinct STATES rendered  17
+  distinct FULL-FRAME hashes 17
+  the two counts agree, and every panel was checked against both maps as it was made — so no seam
+  silently failed to fire and no two different states rendered the same board.
+
+  PANELS THAT SHARE A FULL-FRAME HASH (expected: the same board reached by two routes):
+    0f58ac832d64321e  SHEET1/DOTS-OFF M 0.469   ==   SHEET2/DOTS-OFF AO 1.4994   ==   SHEET3/FAR  GATED FACE ON   ==   SHEET3/WIDE GATED FACE ON   ==   SHEET3/DAMAGE GATED FACE ON
+    df693d198debc0ac  SHEET1/COMPANION DOTS-ON M 0.469   ==   SHEET2/COMPANION DOTS-ON AO 1.4994   ==   SHEET3/COMPANION DOTS-ON GATED
+    a0df4f2a0b7b916b  SHEET3/FAR  S0 SHIPPED FACE OFF   ==   SHEET3/WIDE S0 SHIPPED   ==   SHEET3/DAMAGE S0 SHIPPED
+    5a776bc28ab81cfb  SHEET3/FAR  UNGATED (CONTROL)   ==   SHEET3/DAMAGE UNGATED CONTROL
+
+  PANELS THAT SHARE A CROP HASH:
+    1d85928530a1ee9c  SHEET1/DOTS-OFF M 0.469   ==   SHEET2/DOTS-OFF AO 1.4994
+    cff4d40e4f7a9a96  SHEET1/COMPANION DOTS-ON M 0.469   ==   SHEET2/COMPANION DOTS-ON AO 1.4994

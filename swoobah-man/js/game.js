@@ -2643,9 +2643,35 @@
    * It also has to be UNDER half a cell, and that is not a coincidence: this
    * layout runs 1-cell-wide walls, whose greatest distance from open ground is
    * exactly 0.5, so any m >= 0.5 deletes them entirely and a quarter of the maze
-   * stops reading as impassable. At 0.469 a 1-cell wall keeps a 0.062-cell VEIN
-   * of lava down its spine — which is exactly what the reference does with its
-   * thin walls, and what the ROUTE-vs-LAVA gate needs to see.
+   * stops reading as impassable.
+   *
+   * ⚠⚠ THE NEXT SENTENCE IS STALE AND IT HAS NOW CAUSED THREE SEPARATE ERRORS.
+   * READ THIS BOX BEFORE YOU QUOTE ANY VEIN NUMBER FROM ANYWHERE IN THIS FILE.
+   *
+   * THE VEIN IS NOT 2*(0.5 - RECESS_M). That formula ignores CHAN_WIDEN. Inside a
+   * blocked mass the inset is RELAXED — `recessInset(ck) = RECESS_M - CHAN_WIDEN*ck`
+   * — and a 1-cell wall is a full channel (measured: ck >= 0.9856 for horizontal
+   * thin walls, >= 0.7306 for vertical, output/gated/CKDIST.txt). So:
+   *
+   *     vein(m) = 2 * (0.5 - (m - CHAN_WIDEN*ck))     ck ~ 1 in a 1-cell wall
+   *     at the shipped m = 0.469:  2 * (0.5 - 0.407) = 0.186 cells DERIVED
+   *                                                    0.250 cells MEASURED (warp)
+   *
+   * WHY IT KEEPS BITING: CHAN_WIDEN's CURRENT VALUE IS ALSO 0.062. So the stale
+   * number below looks like it was freshly derived from the constant beside it,
+   * and an agent checking "does my formula reproduce the comment?" gets a YES from
+   * a coincidence. That is exactly how it caught the third one — a ladder sheet
+   * printed 0.010 cells at m = 0.495 where the truth is ~0.134, i.e. it told the
+   * reader a vein was dead when it was not.
+   *
+   * MEASURE IT. `output/face3c/census3c.mjs` counts dead veins directly; there is
+   * no reason to derive a number this file can hand you.
+   *
+   * (Kept, struck, rather than deleted, so a reader who finds the old value quoted
+   * elsewhere in the repo can see WHY it disagrees.)
+   *   ~~At 0.469 a 1-cell wall keeps a 0.062-cell VEIN of lava down its spine~~
+   * — the SPINE OF LAVA is real and it is what the reference does with its thin
+   * walls, and what the ROUTE-vs-LAVA gate needs to see. Only the NUMBER is stale.
    *
    * ── THE TRAP, NAMED, BECAUSE IT IS SILENT ─────────────────────────────────
    * D MUST COME FROM A TRUE EUCLIDEAN DISTANCE TRANSFORM. The obvious cheap
@@ -2692,8 +2718,11 @@
   /* A FLOOR UNDER THE WANDER, AND IT IS NEWLY AFFORDABLE. This used to read
    * "a 1-wide vein (0.5) never warps", and at the time that was correct: the
    * vein was 0.062 of a cell, so any wander at all broke it into dashes. THE
-   * CHANNEL PASS CHANGED THE PREMISE — a 1-cell wall now carries 0.212 of a
-   * cell, 3.4x the room, and with none of this wander it renders as a
+   * CHANNEL PASS CHANGED THE PREMISE — a 1-cell wall now carries [0.212 STALE:
+   * that was computed at CHAN_WIDEN 0.075, which is now 0.062. Derived today it is
+   * 0.186; MEASURED on the shipped board it is 0.250, because the warp widens it.
+   * See the box at RECESS_M's declaration — do not derive this, measure it] of a
+   * cell, several times the room, and with none of this wander it renders as a
    * straight-sided ribbon whose width STEPS wherever the thickness field does.
    * That is half of what "uniform vertical bars" was describing; the value was
    * the other half. The floor is small enough that it cannot close a channel:
@@ -3411,8 +3440,16 @@
    * clamped to the true field plus RECESS_SLACK, so a pixel on open ground can
    * never read a distance above 0.26 — and the local inset may therefore never
    * go to or below 0.26 without letting lava onto a tile the player may walk.
-   * RECESS_M - CHAN_WIDEN = 0.319 keeps 0.059 of a cell of margin, and
-   * `recessInset` asserts it rather than trusting it.
+   * RECESS_M - CHAN_WIDEN keeps a MARGIN over that 0.26, and `recessInset`
+   * asserts it rather than trusting it.
+   *   [THE ARITHMETIC HERE WAS STALE TOO: it read "= 0.319 keeps 0.059", which is
+   *    0.469 - 0.15, i.e. CHAN_WIDEN's value TWO passes ago. Today CHAN_WIDEN is
+   *    0.062 (:3456), so it is 0.469 - 0.062 = 0.407, a margin of 0.147 over
+   *    RECESS_SLACK's 0.26 — more than twice the headroom the stale line claimed.
+   *    THE THIRD OF THREE STALE VEIN/CLAMP NUMBERS IN THIS FILE. They are stale
+   *    because each was written as an ARITHMETIC RESULT beside a constant that
+   *    later moved. Write the EXPRESSION, not the answer — nothing re-runs a
+   *    comment. See the box at RECESS_M's declaration.]
    *
    * WHERE THIS CHANGE REACHES, STATED EXACTLY. Every term below is multiplied by
    * ck, so the change is confined to where ck is not 0 — but ck is a ramp on the
