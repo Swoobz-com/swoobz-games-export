@@ -1,0 +1,33 @@
+THE DECOMPOSITION — IS THE CENSUS RISE THE FACE, OR THE LADDER?
+==========================================================================================================================
+same KIT (extracted from census3c.mjs), same pose (990 device px at 377 CSS px), same serve-time substitution.
+js/game.js: RECESS_M 0.469 · CHAN_WIDEN 0.062 · gate [0, 0.3] · FACE_K 0.367
+the face-ON column is read out of output/veins/VEINS.json, not retyped.
+
+  arm                     read-back M   face   ROUTE-vs-LAVA   err%    shuffled   deadH/46   deadV/201
+  CONTROL shipped board        0.469   false       9 of 1150    0.78        478          2           1
+  m 0.420 face OFF             0.420   false       3 of 1150    0.26        478          1           1
+  m 0.481 face OFF             0.481   false      14 of 1150    1.22        478          2           1
+  m 0.495 face OFF             0.495   false      28 of 1150    2.43        478          2           1
+
+  the CONTROL reproduces the shipped board a third time: 9 of 1150, deadH 2, deadV 1, shuffled 478
+    -> AGREES with output/gated/SWEEP2.txt and with this round's own VEINS.txt.
+
+THE DECOMPOSITION.
+--------------------------------------------------------------------------------------------------------------------------
+  rung      board alone (face OFF)   with the GATED FACE   what the FACE costs at this rung
+  0.420            3 of 1150              23 of 1150        +20
+  0.469            9 of 1150              36 of 1150        +27
+  0.481           14 of 1150              44 of 1150        +30
+  0.495           28 of 1150              57 of 1150        +29
+
+  ACROSS THE WHOLE LADDER 0.420 -> 0.495 the census moves +25 face OFF and +34 face ON.
+  the face's own cost moves +20 -> +27 -> +30 -> +29 as m climbs.
+  READ IT THIS WAY: whatever share of the rise is already there with no face on the board is the
+  LADDER's; the rest is the FACE getting more expensive the less lava there is left to hide in.
+
+  the veins, face OFF, for completeness (they are the B1 baseline the gated round protects):
+    CONTROL shipped board    deadH 2/46   deadV 1/201   medH 0.3812   medV 0.3318
+    m 0.420 face OFF         deadH 1/46   deadV 1/201   medH 0.5400   medV 0.4917
+    m 0.481 face OFF         deadH 2/46   deadV 1/201   medH 0.3490   medV 0.3051
+    m 0.495 face OFF         deadH 2/46   deadV 1/201   medH 0.2867   medV 0.2564

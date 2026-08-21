@@ -1,0 +1,108 @@
+THE VEIN LADDER — HOW MANY 1-CELL WALLS ACTUALLY GO DARK AT EACH RUNG OF RECESS_M, GATED FACE ON.
+==============================================================================================================================
+js/game.js as it stands: RECESS_M 0.469 · CHAN_WIDEN 0.062 · FACE_ON false
+  FACE_K 0.367 (anchor 0.458) · gate [0, 0.3] · CRACK_T0/T1 0.56/1.05
+  every one of those is READ OUT OF js/game.js by glib.sourceConsts() — quoted, not remembered.
+  the declarations: RECESS_M js/game.js:2708 · CHAN_WIDEN :3493 · recessInset :3826 · RECESS_MIN_M :3825
+                    FACE_ON :3173 · FACE_K :3182 · FACE_CK0/1 :3270-3271 · V.RECESS.M snapshot :8442
+
+PART A — THE GEOMETRY, browser-free, off js/game.js's own field (output/joint/field.mjs).
+------------------------------------------------------------------------------------------------------------------------------
+LAYOUT 25x50 · 1-cell HORIZONTAL wall cells 46 · 1-cell VERTICAL wall cells 201 · union 247
+
+  ── THE PORT AGREES WITH THE SOURCE ───────────────────────────────────────────────────────────
+  field.mjs: CHAN_WIDEN 0.062 · RECESS_M 0.469 · CRACK_T0/T1 0.56/1.05 · RECESS_MIN_M 0.28
+  js/game.js: CHAN_WIDEN 0.062 · RECESS_M 0.469 · CRACK_T0/T1 0.56/1.05
+  -> AGREE.
+
+  ── THE CONTROL FOR THIS INSTRUMENT, RUN FIRST ────────────────────────────────────────────────
+  m 0.469 re-derived here : H 0.250 / 0.188 / 0.188   V 0.250 / 0.188 / 0.188   dead 0 of 247
+  output/joint/VEIN.txt:6  : H 0.250 / 0.188 / 0.188   V 0.250 / 0.188 / 0.188   dead 0 of 247
+  -> AGREES — the width instrument reproduces the published row and may vote.
+
+  m       inset in a 1-cell wall   lava area   vein width in CELLS, across the thin axis      1-cell wall
+          (recessInset(ck=1))                  H  med / p10 / min      V  med / p10 / min     cells with NO lava
+  0.420          0.3580          28.01%     0.375 / 0.313 / 0.313      0.313 / 0.313 / 0.250         0 of 247
+  0.469          0.4070          24.38%     0.250 / 0.188 / 0.188      0.250 / 0.188 / 0.188         0 of 247
+  0.481          0.4190          23.64%     0.250 / 0.188 / 0.188      0.250 / 0.188 / 0.125         0 of 247
+  0.495          0.4330          22.36%     0.188 / 0.188 / 0.125      0.188 / 0.125 / 0.125         0 of 247
+
+  HOW FAR THE LADDER SHEET'S PRINTED VEIN COLUMN WAS OFF (output/sheets2/SHEET-M-DOTSOFF.png, sheets2.mjs:87)
+  m       sheet printed   derived WITH the widening   MEASURED off the field (H med)   sheet error
+  0.420      0.160 cells     0.284 cells                  0.375 cells                    2.34x too small  (0.215 cells missing)
+  0.469      0.062 cells     0.186 cells                  0.250 cells                    4.03x too small  (0.188 cells missing)
+  0.481      0.038 cells     0.162 cells                  0.250 cells                    6.58x too small  (0.212 cells missing)
+  0.495      0.010 cells     0.134 cells                  0.188 cells                    18.75x too small  (0.177 cells missing)
+  the sheet's formula 2*(0.5-m) is the inset WITHOUT the channel widening. The widening is
+  CHAN_WIDEN 0.062 of a cell off the inset, i.e. 0.124 of a cell ONTO the vein, at every rung.
+
+PART B — THE RENDERED BOARD. census3c.mjs's KIT, EXTRACTED at run time (glib.censusKit, delimiters asserted).
+------------------------------------------------------------------------------------------------------------------------------
+census pose: 990 device px shown at 377 CSS px, coins off, cast hidden, spot col 12 row 25
+             — quoted from census3c.mjs:25-26 by glib.censusPose(), not chosen here.
+fingerprint: grab.mjs grabOurs at CAM_Z 1.62, clock pinned, hunters parked; SHA-256 over the FULL raw RGBA.
+THE LADDER IS SERVED, NOT SET: RECESS_M has no runtime setter; one server per rung, serveF asserts 1 substitution.
+
+  arm                    port    read-back M   face   K       gate          lava area   face px   fingerprint (full RGBA SHA-256)
+  CONTROL shipped board   5590       0.469   false  0.367   [0.00, 0.30]   24.38%           0   a0df4f2a0b7b916b0d6da15eb108447e6900d0fabe7d7f98354e4510c870ec8e
+  m 0.420 + gated face    5591       0.420   true   0.367   [0.00, 0.30]   28.01%       43102   753c0f35a5be5cdf1e2a947ce9bbecd4de5e64fc4f88c45eb1b49330127cf675
+  m 0.469 + gated face    5592       0.469   true   0.367   [0.00, 0.30]   24.38%       52299   0f58ac832d64321ec9a4051dbf35f6e32a88813de6a57b0b40cb9a10139ad9ee
+  m 0.481 + gated face    5593       0.481   true   0.367   [0.00, 0.30]   23.64%       54007   858da2d82421282e1a9a4cf7306f80e71d09c0b34c77059c443320b14fa7d16a
+  m 0.495 + gated face    5594       0.495   true   0.367   [0.00, 0.30]   22.36%       57041   0dab8567578a3194b8d084896c9cd9bf7c541f4a51730b4eece66c27c6bde18e
+  CLAMP NULL m 0.240      5595       0.240   false  0.367   [0.00, 0.30]   35.09%           0   884778477e82797b27b608545c9e8e2820e83a1d4554e4c37b59f649de597665
+  CLAMP NULL m 0.280      5596       0.280   false  0.367   [0.00, 0.30]   35.09%           0   884778477e82797b27b608545c9e8e2820e83a1d4554e4c37b59f649de597665
+
+  THE CENSUS AND THE VEINS, on the same five boards. ROUTE-vs-LAVA is the Bayes error of the best
+  single brightness threshold over every cell; the SHUFFLED column is the must-fail arm — same
+  brightnesses, a labelling that means nothing. Dead veins are cells whose inner box carries NO
+  lava pixel under the target's own isLavaPx.
+
+  arm                    ROUTE-vs-LAVA   err%    shuffled   deadH/46   deadV/201   medH     p10H     medV     p10V
+  CONTROL shipped board       9 of 1150    0.78        478          2           1   0.3812   0.2213   0.3318   0.1424
+  m 0.420 + gated face       23 of 1150    2.00        478          1           1   0.5400   0.3786   0.4917   0.2531
+  m 0.469 + gated face       36 of 1150    3.13        478          2           1   0.3812   0.2213   0.3318   0.1424
+  m 0.481 + gated face       44 of 1150    3.83        478          2           1   0.3490   0.1786   0.3051   0.1167
+  m 0.495 + gated face       57 of 1150    4.96        478          2           1   0.2867   0.1267   0.2564   0.0944
+
+EVIDENCE 1 — THE SUBSTITUTION TOOK (house law 2).
+------------------------------------------------------------------------------------------------------------------------------
+  the four rung fingerprints are 4 DISTINCT of 4, and each rung's page reported back the M it was served.
+  and they are the SAME four boards the ladder sheet judged — its own published fingerprints, matched:
+    m 0.420   this run 753c0f35a5be5cdf   SHEETS2.txt 753c0f35a5be5cdf   SAME BOARD
+    m 0.469   this run 0f58ac832d64321e   SHEETS2.txt 0f58ac832d64321e   SAME BOARD
+    m 0.481   this run 858da2d82421282e   SHEETS2.txt 858da2d82421282e   SAME BOARD
+    m 0.495   this run 0dab8567578a3194   SHEETS2.txt 0dab8567578a3194   SAME BOARD
+  lava area moves monotonically with the rung: 28.01%  ->  24.38%  ->  23.64%  ->  22.36%
+
+  THE CLAMP PAIR — the fingerprint shown NOT distinguishing two states that are not distinct.
+    served 0.240, page reports M 0.240   fp 884778477e82797b27b60854
+    served 0.280, page reports M 0.280   fp 884778477e82797b27b60854
+    IDENTICAL — as RECESS_MIN_M 0.28 (js/game.js:3825) demands. Two read-backs, one board:
+    the read-back moves and the pixels do not, which is exactly the shape of "a change that never ran"
+    — so a run-to-run fingerprint difference is a real board difference, not page noise.
+    both differ from the shipped board (yes), so the pair is not simply inert.
+
+EVIDENCE 2 — THE CENSUS SEES ITS SUBJECT (house law 3).
+------------------------------------------------------------------------------------------------------------------------------
+  shipped board, this run : ROUTE-vs-LAVA 9 of 1150   deadH 2/46   deadV 1/201   shuffled 478
+  output/gated/SWEEP2.txt : ROUTE-vs-LAVA 9 of 1150   deadH 2/46   deadV 1/201   shuffled 478 (SWEEP.txt)
+  -> AGREES on all four. The instrument is the published one and its other rows count.
+  SECOND known value: m 0.469 + the gated face is SWEEP2.txt's F gate [0, 0.30] row — 36 of 1150, deadH 2, deadV 1.
+  this run reads 36 of 1150, deadH 2, deadV 1   AGREES
+  the SHUFFLED must-fail arm reads 478 / 478 / 478 / 478 on the four rungs — a labelling that
+  means nothing cannot beat the board, which is what makes the live column a measurement.
+
+THE ANSWER — dead veins and the census at every rung, gated face ON. Control first.
+==============================================================================================================================
+  rung                    dead H of 46   dead V of 201   ROUTE-vs-LAVA of 1150   vein width (cells, H med)   face px
+  CONTROL shipped board           2             1                 9                   0.250                0
+  m 0.420 + gated face            1             1                23                   0.375            43102
+  m 0.469 + gated face            2             1                36                   0.250            52299
+  m 0.481 + gated face            2             1                44                   0.250            54007
+  m 0.495 + gated face            2             1                57                   0.188            57041
+
+SAFETY — a rung is SAFE if it loses NO vein beyond the shipped baseline (2 H / 1 V) and keeps the census under 40.
+  m 0.420   veins SAFE    (1 H, 1 V vs baseline 2 H, 1 V)   census UNDER the bound (23 of 1150)   ->  SAFE
+  m 0.469   veins SAFE    (2 H, 1 V vs baseline 2 H, 1 V)   census UNDER the bound (36 of 1150)   ->  SAFE
+  m 0.481   veins SAFE    (2 H, 1 V vs baseline 2 H, 1 V)   census OVER  the bound (44 of 1150)   ->  NOT SAFE
+  m 0.495   veins SAFE    (2 H, 1 V vs baseline 2 H, 1 V)   census OVER  the bound (57 of 1150)   ->  NOT SAFE

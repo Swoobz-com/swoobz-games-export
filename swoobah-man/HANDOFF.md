@@ -63,6 +63,37 @@ Both ladders re-render **DOTS-OFF**, same crops, same values, with-dots as a com
 **PROVISIONAL LEANS TO BE CONFIRMED, NOT ASSUMED: `RECESS_M` 0.430** (the like-for-like target
 with the reference's ember dots excluded) **and `COB_AO_A` 1.4994.** Neither is landed.
 
+> ### 🔴 AND THE MEASUREMENT KILLED BOTH LAVA TARGETS. `RECESS_M`'s SAFE RANGE IS ≤ 0.469.
+> Sheets `output/sheets2/`, measured census `output/veins/VEINS.txt` + `DECOMP.txt`.
+>
+> | m | dead H /46 | dead V /201 | ROUTE-vs-LAVA /1150 | |
+> |---|---|---|---|---|
+> | shipped, face off | 2 | 1 | 9 | control |
+> | **0.420** | **1** | 1 | **23** | **SAFE** — and one vein *revives* |
+> | **0.469** | 2 | 1 | **36** | **SAFE** — 4 cells of margin |
+> | 0.481 | 2 | 1 | **44** | ❌ over the bound of 40 |
+> | 0.495 | 2 | 1 | **57** | ❌ |
+>
+> **NO VEIN DIES ANYWHERE ON THE LADDER.** The gate holds at every rung; even at 0.495 the
+> narrowest vein is 0.125 cells. **THE CENSUS IS WHAT BREAKS IT, NOT THE VEINS**, and it
+> crosses between 0.469 and 0.481.
+>
+> **SO NEITHER LAVA TARGET IS REACHABLE SAFELY.** Dots-in needs m ≈ 0.481 (census 44);
+> dots-out needs ≥ 0.513 (also past the 0.5 wall-deletion ceiling). **The board will be MORE
+> MOLTEN than the reference's measured fraction, and there is no safe value that isn't.**
+> Given that fraction counts the reference's own coins as lava (§0b③ above), that is not
+> obviously the wrong outcome — but it is now a fact, not a preference.
+>
+> **THE DECOMPOSITION IS THE SURPRISE (`DECOMP.txt`): the ladder's own share is the bigger
+> half at the top.** Face OFF, the census runs **3 → 9 → 14 → 28** across 0.420→0.495. At
+> 0.495 the board is **3× harder to read than shipped before any face is drawn.** The face
+> adds +20/+27/+30/+29 — it was tuned at 0.469 and does not get cheaper further up.
+>
+> **↑ 0.420 IS BETTER THAN SHIPPED ON EVERY MEASURED AXIS** — more molten (closer to the
+> reference's warmth), *better* census (23 vs 36), more vein. More lava means more contrast
+> between route and lava, so the census improves as the board gets hotter. That inverts the
+> naive expectation and it is Tim's most interesting option.
+
 **⭐ ⑤ NEW STANDING RULE — DOTS-OFF IS THE PRIMARY FRAME FOR EVERY ART JUDGMENT, FOREVER.**
 > *"The board is judged as a place first, the money layer on top second. And the compact-map
 > candidates render dots-off FIRST for the pick. This is RENDER-ONLY: dot count, positions and
