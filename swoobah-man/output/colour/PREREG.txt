@@ -1,0 +1,156 @@
+PRE-REGISTRATION — THE COLOUR AUDIT. OURS AGAINST THE REFERENCE, PER MATERIAL.
+================================================================================
+Written 2026-08-21 by the orchestrator, BEFORE any pixel of this round was read
+and BEFORE the measuring agent existed. Tim's item 6.
+
+TIM'S CLAIM, IN HIS WORDS
+  "my eye says ours reads different in colour while coverage numbers say
+   'matched'. Same-scale crops, ours vs the reference: hue/saturation/luminance
+   distributions split by material (lava body, lava caustics, stone top, crack
+   glow). Expect from the crop: their lava body more saturated and redder,
+   caustics more yellow and brighter, stone tops lighter and cooler."
+
+  And his own caveat, which is a bar in this file and not a footnote:
+  "my crop is a zoomed detail and may be brighter than the image average —
+   normalize against the full reference before any target is written."
+
+WHY THIS IS WORTH RUNNING EVEN THOUGH THE BOARD IS ABOUT TO BE REPLACED
+  The audit measures a MATERIAL, not a LAYOUT. Every term it can correct
+  (COB_*, CRACK_*, GRADE_*, PLATE_INK) is a function of stone and row, not of
+  board size, and the HANDOFF 4.0c list of what survives the compact-map switch
+  names exactly those. So this measurement transfers. It is one of the few things
+  that can be done now without being written-down wasted work.
+
+================================================================================
+THE THREE HYPOTHESES, STATED DIRECTIONALLY BEFORE ANY PIXEL IS READ
+================================================================================
+  H1  reference LAVA BODY is more saturated and redder (lower hue angle) than ours
+  H2  reference LAVA CAUSTICS are more yellow (higher hue angle) and brighter than ours
+  H3  reference STONE TOPS are lighter and cooler (lower r-chroma) than ours
+
+  Each is scored SUPPORTED / NULL / CONTRADICTED on a stated effect size, not on
+  a p-value and not on an adjective. A NULL is a real result and is reported as
+  one: it would mean Tim's eye and the coverage numbers disagree for a reason
+  this instrument cannot see, and that is worth knowing before anything is graded.
+
+  A CONTRADICTED hypothesis is reported as contradicted, in those words, with the
+  distribution that contradicts it. This file is not permitted to be rewritten
+  afterwards to match what came out.
+
+================================================================================
+THE TWO CONTAMINATIONS THAT WILL WRECK THIS IF THEY ARE NOT HANDLED FIRST
+================================================================================
+① THE REFERENCE'S OWN COINS CLASSIFY AS LAVA. This is documented in the file that
+  first printed the number that caused the trouble — output/tilemock/refprofile.mjs:96,
+  "THE DOTS CLASSIFY AS LAVA — they are bright and orange, so the mask plate shows
+  every coin tinted". It has already turned one side-line print into a false lava
+  target that RECESS_M was solved against for several rounds.
+  MANDATORY: the reference's dots are MASKED before any material statistic is
+  taken, and the masked AREA FRACTION is reported so the exclusion is auditable.
+  A dot-mask that removes an implausible share of the image is itself a finding.
+  OURS is measured DOTS-OFF via G.COIN.draw(false) — render-only, proved five ways
+  in output/dotsoff/. So the two sides are coin-free by different mechanisms, and
+  BOTH mechanisms are stated in the output.
+
+② THE COLOUR LAW IS THE ONE CHECK THAT MUST NOT BE RUN DOTS-OFF. Session 13's
+  learning ② records a colour law that read the dots-OFF frame and thereby let
+  1142 px of pure #FFFFFF — a banned colour — ship. Banned colours can live in the
+  money layer. So: the AUDIT runs dots-off, and the COLOUR LAW re-run that gates
+  any correction runs DOTS-ON. Do not collapse these two into one frame grab.
+  Tim's standing rule ⑤ is about ART JUDGMENT; it is not a licence to run a
+  compliance check blind to half the pixels.
+
+================================================================================
+THE INSTRUMENT
+================================================================================
+ONE module, called on both images and on a deliberately-flat control.
+
+SCALE MATCHING — "same-scale crops" made operational
+  The two images are brought to a common CELL scale, not a common pixel size. The
+  reference is NOT resampled (resampling it would invent colours it does not have);
+  OUR frame is grabbed at the device scale whose cell size matches the reference's
+  measured cell, and the residual mismatch is reported in px. Existing machinery is
+  reused rather than rebuilt: output/joint/ already holds a matched-plate pipeline
+  (PLATE-REF-WARM.png against PLATE-OURS-*), and _qa-depth-audit.mjs already aligns
+  the reference's block edges. Reuse means one ruler; rebuilding means two.
+
+MATERIAL CLASSIFICATION — four classes, one rule, applied identically to both
+  Defined on linear luminance + hue + saturation, with the SAME thresholds on both
+  images. The thresholds are set from the JOINT histogram of the two images so
+  neither image's own distribution defines the classes for the other.
+    LAVA BODY      the connected molten field, excluding its brightest interior veins
+    LAVA CAUSTICS  the bright interior veins of the molten field
+    STONE TOP      the horizontal upper surface of the causeway stone
+    CRACK GLOW     the warm seams running through the stone tops
+  The split between LAVA BODY and CAUSTICS is by luminance percentile WITHIN the
+  lava mask of each image separately, at a percentile fixed HERE, before looking:
+  caustics are the top 25% by luminance inside the lava mask. Fixing the percentile
+  rather than an absolute luminance is what makes "their caustics are brighter" a
+  measurable claim rather than a definitional one — if caustics were split by an
+  absolute threshold, a brighter image would trivially have "more caustics".
+
+REPORTED, per material, per image
+  - full HUE / SATURATION / LUMINANCE distributions: p05 p25 p50 p75 p95, plus mean
+  - r-chroma (the warmth definition already used elsewhere in this project, so the
+    number is comparable to DROPFACE's and the face round's)
+  - area fraction of the classified region
+  - the same, computed on TIM'S CROP REGION alone, printed BESIDE the full-image
+    number, with the delta — so how much brighter than average his crop reads is
+    on the record as a number rather than as a worry
+
+THE MUST-FAIL CONTROL, RUN IN THE SAME RUN, NEVER CARRIED OVER
+  A deliberately flat/desaturated version of our own frame. The instrument must
+  report it as materially different from our real frame on every axis it claims to
+  measure. If the control does not separate, no verdict from this run counts.
+  A control that gets MORE similar to the reference as the input gets more wrong
+  has happened here before and is specifically watched for.
+
+NORMALISATION, WRITTEN AS A HARD ORDER
+  NO TARGET MAY BE WRITTEN FROM A CROP. Every target is a full-image statistic.
+  The crop is evidence about what Tim's eye was looking at; it is not the ruler.
+
+================================================================================
+THE BAR FOR ANY CORRECTION THAT FOLLOWS — committed now
+================================================================================
+Corrections land ONLY where the measurement says, and only in this shape:
+
+  C1  BOUNDED and TWO-SIDED. Each correction is a per-material grade bar with an
+      explicit lower and upper limit, stated before it is applied. A one-sided
+      "increase until it looks right" is not a correction, it is a nudge.
+  C2  PER MATERIAL. NO GLOBAL SATURATION CRANK. Tim named this one specifically.
+      A global move is refused even if it scores well, because it cannot be right
+      for four materials at once and it destroys the audit's own ability to see.
+  C3  THE DOT-CORE LUMINANCE FLOOR IS UNTOUCHED. The money layer's readability is
+      not currency for an art improvement.
+  C4  ROUTE-vs-LAVA re-run and at or under the inherited bound of 40 of 1150.
+  C5  THE COLOUR LAW re-run, DOTS-ON, per contamination ② above.
+  C6  Each correction moves the measured statistic TOWARD the reference by at
+      most the measured gap. Overshoot is a fail, not a bonus — a board that
+      overshoots the reference is as wrong as one that undershoots it, and the
+      two-sidedness in C1 is what makes that checkable.
+  C7  The four money files stay byte-identical.
+  C8  Every correction is judged DOTS-OFF by Tim, per standing rule ⑤, on frames.
+
+  IF A HYPOTHESIS NULLS, NO CORRECTION IS PROPOSED FOR IT. "Tim's eye said so" is
+  not sufficient to grade a material the instrument found matched — but it IS
+  sufficient to say the instrument may be measuring the wrong property, and the
+  honest report in that case names what property it might be missing rather than
+  quietly grading anyway.
+
+================================================================================
+ORDER OF OPERATIONS, COMMITTED
+================================================================================
+  1. this file, committed
+  2. dot-mask built for the reference; masked area fraction reported
+  3. flat control run FIRST, in the same run, to prove sight
+  4. instrument run on the FULL REFERENCE and on OUR dots-off board
+  5. H1 / H2 / H3 each scored SUPPORTED / NULL / CONTRADICTED, with distributions
+  6. crop-vs-full delta reported
+  7. ONLY THEN, bounded correction bars proposed to Tim — proposed, not applied
+  8. Tim decides; corrections land as their own commit with C4/C5/C7 re-run
+
+WHAT THIS ROUND MAY NOT DO
+  - may not apply a correction. It MEASURES and PROPOSES. Tim decides art.
+  - may not touch js/round.js, js/math.js, js/tables.js, js/entities.js
+  - may not re-baseline or re-pin any board-level statistic
+  - may not soften a bar in this file after reading a number

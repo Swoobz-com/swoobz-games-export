@@ -1,0 +1,164 @@
+PRE-REGISTRATION — FACE MATERIAL v2. THE FACE AS A GLOWING CRACK LATTICE.
+================================================================================
+Written 2026-08-21 by the orchestrator, BEFORE any pixel of this round was read
+and BEFORE the measuring agent existed. Committed first so no threshold here can
+have been fitted to a result. Tim's item 5, from his own reference crop.
+
+TIM'S CLAIM, IN HIS WORDS
+  "THE FACE IS THE BRIGHTEST CRACKED SURFACE, NOT A DARK BAND. The reference's
+   vertical faces carry a dense GLOWING crack lattice — molten seams wrapping the
+   cobbles, lit from the lava at the foot, brighter than the top surface's own
+   cracks. Ours is a dark shifted-cobble band: right geometry, wrong material."
+
+WHAT IS ALREADY SETTLED AND IS NOT RE-DERIVED HERE
+  From output/dropface/DROPFACE.txt A5, the reference's face profile, measured:
+    LUMINANCE Y/top   s/h 0.90 0.7092 · 0.70 0.7315 · 0.50 0.8118 · 0.30 1.0173
+                      · 0.10 2.2476   (Y is a fraction of that class's OWN top level)
+    at s = 0.5 px     Y/top 3.6539
+    WARMTH (r-chroma) s/h 0.90 0.5353 -> 0.10 0.8963
+    LIT BASE          peak Y/top 3.1740 at s 0.5 px, half-height at s 3.25 px
+                      = 0.141 OF THE FACE · peak/trough 4.589 · warmth p/t 1.351
+    TROUGH            Y/top 0.6916 at s 18.5 px = 0.80 h
+  THE FOOT-LIT GRADIENT IS THEREFORE ALREADY PROVEN AND IS NOT THE OPEN QUESTION.
+  Note what those rows also say and Tim's sentence does not: the face is brighter
+  than its own top ONLY in its bottom fifth. Above s/h ~0.35 the face is DARKER
+  than the top surface. Any build that reads "the face is brighter" as a uniform
+  statement will be wrong at four fifths of the face.
+
+  THE 0.376 NUMBER MUST NOT BE INHERITED AS A TARGET. Tim cites "face/top seam
+  ratio 0.376, ~4.6x the cobbled control" in support of a GLOWING lattice. That
+  statistic (DROPFACE.txt A5, CONTROL.txt C4) is a DARK-SEAM density — it counts
+  dark curvature ridges. It is legitimate evidence that the face is COBBLED and
+  is not flat, which is what it was built to decide, and that verdict stands. It
+  is NOT evidence about BRIGHT seams and cannot be a target for a bright-lattice
+  build. This round measures the bright arm, which has never been measured.
+
+================================================================================
+THE CONFOUND, NAMED FIRST, BECAUSE IT WILL OTHERWISE PRODUCE A TRUE-AND-WRONG ANSWER
+================================================================================
+The face carries a strong vertical luminance ramp (about 2x across the band the
+statistic is taken over — DROPFACE says so itself, and says its own GRAIN arm is
+inflated by exactly this). So an unnormalised measurement of "how bright are the
+face's cracks" will be dominated by the RAMP and will report a confident YES for
+Tim's hypothesis EVEN IF THE FACE CARRIES NO LATTICE AT ALL.
+
+That is the shape of session 15's learning ③ — a causal claim that is literally
+true and is the wrong entry — and it is the reason this file exists.
+
+SO THE ANSWER IS PRE-REGISTERED AS A DECOMPOSITION, NOT AS A RATIO.
+For every measured surface, luminance at a point is split into two arms:
+
+    G   the GRADIENT arm   — the local ramp-detrended background at that s/h.
+                             The face's own foot-light. Already characterised.
+    L   the LATTICE arm    — a seam pixel's luminance MINUS the G prediction at
+                             the SAME s/h. The lattice's own contribution, with
+                             the foot-light removed.
+
+  Tim's hypothesis is a claim about L, not about G. It is CONFIRMED only if
+  L_face > L_top. If G_face is elevated and L_face <= L_top, then the reference's
+  face is a foot-lit CObbled band with no extra lattice, the correct build is a
+  gradient and not a lattice, and this round must say so in those words.
+
+  BOTH OUTCOMES ARE PUBLISHABLE. A null on L is a real result that saves a build.
+
+================================================================================
+THE INSTRUMENT
+================================================================================
+ONE module, called on the reference, on OUR board, and on the two CONTROL poles.
+"Same instrument on both" must be a property of the call graph, not a promise.
+
+PAIRING — inherited deliberately from DROPFACE A5 so the two rounds share a ruler
+  For each camera-facing edge, the FACE band is [0.20h, 0.80h] and it is paired
+  against the TOP SURFACE OF THE SAME EDGE at [1.25h, 1.85h]. Never against a
+  global average. h is that edge's own face height.
+
+SEAM CLASSIFICATION — the bright arm, defined now
+  A BRIGHT SEAM pixel is one whose linear luminance exceeds the local ramp-
+  detrended background by more than T, where the background is the median of a
+  radius-6 box AFTER removing the fitted s/h ramp, and T is fixed at the value
+  that makes the TOP SURFACE's bright-seam area fraction equal to the TOP
+  SURFACE's dark-seam area fraction already published for that image
+  (reference top = 0.0841). Fixing T this way means the bright and dark arms are
+  calibrated to the same density on the same surface, so the FACE/TOP comparison
+  is not a threshold artefact. T is computed on the TOP and then APPLIED
+  UNCHANGED to the FACE. Report T.
+
+REPORTED, per image, per class (face / top), all paired per edge:
+  1. L_med          median of (seam luminance - detrended background), the LATTICE arm
+  2. G_med          median detrended background itself, the GRADIENT arm
+  3. bright-seam area fraction
+  4. WARMTH of seam pixels (r-chroma, the same definition DROPFACE uses)
+  5. WARMTH of non-seam face pixels — so "the seams are warmer than the stone" is
+     separable from "the whole face is warmer"
+  6. the same six as a function of s/h in the five bins DROPFACE already uses
+     (0.10 / 0.30 / 0.50 / 0.70 / 0.90), because the answer is expected to be
+     s/h-dependent and a single median would hide that
+
+THE MUST-FAIL CONTROLS, RUN IN THE SAME RUN, NEVER CARRIED OVER
+  C-a  a synthetic face with the cobbles carried down and NO glow lattice
+  C-b  a FLAT face
+  The instrument must separate C-a from the reference on the L arm. If it does
+  not, the instrument cannot see its subject and NO verdict from this run counts.
+  The C4 poles in output/dropface/CONTROL.txt are the existing versions of these
+  and are to be reused rather than rebuilt, so the poles stay on one ruler.
+
+NORMALISATION — Tim's own caveat, applied here as well as to the colour audit
+  Every reference number is measured on the FULL reference image, not on a zoomed
+  crop. If a crop is measured at all it is reported BESIDE the full-image number
+  with the delta stated, so how much brighter than average Tim's crop reads is on
+  the record as a number.
+
+================================================================================
+THE BAR FOR THE BUILD THAT FOLLOWS — committed now, in formula form
+================================================================================
+Written as formulas with the reference's own numbers substituted later, per the
+method in output/tilemock2/PREREG.txt. Nothing below may be softened afterwards.
+
+  IF the L arm CONFIRMS the lattice (L_face_ref > L_top_ref):
+    B1  ours L_face >= 1 + 0.60 * (reference L_face / reference L_top - 1), read
+        as a ratio to our own top, so the bar transfers to a board with a
+        different absolute exposure.
+    B2  the s/h SHAPE is reproduced: our L(s/h) must be monotone in the same
+        direction as the reference's across the five bins, no bin inverted.
+    B3  the WARMTH ordering is reproduced: seam warmth > non-seam face warmth on
+        our board iff it holds on the reference.
+    B4  the foot-lit gradient is not double-counted: our G arm must not exceed
+        the reference's G arm by more than 15%. Building the lattice must not
+        smuggle in a second copy of the foot-light.
+
+  IF the L arm NULLS (L_face_ref <= L_top_ref):
+    B5  the round reports PROCEDURAL: NO LATTICE, and the face build is a
+        foot-lit cobbled band only. No lattice is authored. This outcome closes
+        the item; it does not reopen it with a different instrument.
+
+  IN EITHER CASE, THE PLAYABILITY GATES BIND UNCHANGED:
+    B6  veins: no 1-cell wall may go dark that is not already dark on the board
+        the face lands on. Measured with output/face3c/census3c.mjs.
+    B7  ROUTE-vs-LAVA stays at or under the inherited bound of 40 of 1150. Tim
+        confirmed 2026-08-21 that this bound is unchanged, and that it dies with
+        the layout in any case (HANDOFF 4.0c).
+    B8  the four money files stay byte-identical.
+
+================================================================================
+ORDER OF OPERATIONS, COMMITTED
+================================================================================
+  1. this file, committed
+  2. instrument built; C-a and C-b run FIRST, in the same run, to prove sight
+  3. instrument run on the FULL REFERENCE            -> gives the bar
+  4. instrument run on OUR board as it stands        -> gives the gap
+  5. verdict on the L arm: LATTICE or NULL. Published before anything is authored.
+  6. only then, the build — procedural first. Visual iteration allowed, NO metric run.
+  7. the instrument runs ONCE on the final face
+  8. verdict
+
+Step 7 happens exactly once. If it fails, the verdict is PROCEDURAL CLOSED and
+the Higgsfield donor batch is PROPOSED TO TIM with his crop as the brief, per the
+HANDOFF's generation rules — proposed, never generated unasked.
+
+WHAT THIS ROUND MAY NOT DO
+  - may not touch js/round.js, js/math.js, js/tables.js, js/entities.js
+  - may not turn FACE_ON true. It is false by Tim's decision and is re-judged on
+    the first compact-map candidate sheets, dots-off. This round supplies the
+    MATERIAL that will be judged there; it does not ship it.
+  - may not re-baseline or re-pin any board-level statistic. The compact-map
+    round re-derives all of them ONCE, on the new board.
