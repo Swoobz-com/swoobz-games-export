@@ -1,10 +1,15 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read the 🟢 SESSION 16 BRIEF immediately below — it is a
-complete zero-context brief and it tells you where to start (three decisions are waiting on
-Tim).** Then "WHAT THIS GAME IS" for the sixty-second version of the game itself, and the
-SESSION 15 long-form record for the detail behind any number you need to trust.
+For the next Opus 5 session. **Read the 🟢 SESSION 17 BRIEF below — it is a complete zero-context
+brief, it GOVERNS wherever it disagrees with an older block, and its §1 is a dirty working tree you
+must deal with before you run anything.** The two blocks above it (the STANDING RULES and the
+PINNED REFERENCE PATHS) are both still in force. Then the SESSION 16 block for Tim's six disposed
+items, "WHAT THIS GAME IS" for the sixty-second version of the game itself, and the SESSION 15
+long-form record for the detail behind any number you need to trust.
 User is **Tim** (writes Dutch and English; reply in whichever he used).
+
+**Newest first: SESSION 17 (2026-08-22) → SESSION 16 → SESSION 15 → …** Every block is dated; an
+older one is a record of what was true then, not an instruction for now.
 
 Working dir: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
 This game: `swoobah-man/` — open it by double-clicking `index.html` (zero build).
@@ -128,6 +133,296 @@ figures on the walkways. If they are characters, this reference shows what chara
 language itself accepts at whole-board landscape framing — which is exactly the trade
 `output/mapround/frames/CAST-AT-TRUE-SIZE.png` puts to Tim. **Verify before relying on it; they
 may be props.**
+
+---
+
+# 🟢 START HERE — SESSION 17 BRIEF (written 2026-08-22 at the end of session 17)
+
+*You are a fresh Opus 5 session with no memory of this work. **This block governs.** Where it
+disagrees with anything below it, this wins — everything under it was written before these
+measurements existed. Read this top to bottom, then §0 of the SESSION 16 block for Tim's six
+disposed items, then the long-form records only when you need the detail behind a number.*
+
+## 0. THE ONE-PARAGRAPH STATE
+
+The board is at **`RECESS_M` 0.420** with the **face ON** and **face material v2** applied, on
+branch `swoobah/mobile-p0-and-mote-discipline`, **HEAD `51b014a`, nothing merged, still never been
+to Tim's phone.** Session 17 spent itself entirely on **making the instruments trustworthy before
+the map round renders anything** — a stale ruler was found and swept, a cobble-scale contradiction
+between Tim's eye and the repo's numbers was stated and half-resolved, and the face went on. **No
+layout candidate has been rendered yet.** The immediate next action is to **re-run the stone
+re-texture ladder**, which Tim authorised and which was killed 2 arms into 5.
+
+## 1. ⚠ FIRST, BEFORE ANYTHING ELSE: THE WORKING TREE IS DIRTY AND SOME OF IT MATTERS
+
+```
+git status --short          # run this FIRST, every session
+```
+
+**Uncommitted at the end of session 17, and none of it is junk:**
+
+| what | where | why it matters |
+|---|---|---|
+| **18 swept instrument files** | `output/{tilemock2,stones,dots,channels,interiors,depthgrade,colour,stonescale}/…` | the ruler sweep's re-provenance edits. `25c109f` committed the **ruler module** and 3 of the instruments; **these 18 were never committed.** A `git checkout -- output/` silently restores the stale 50 px/tile ruler on all of them. **COMMIT THESE FIRST.** |
+| **`js/game.js` +61 lines** | `:3909` and `:8773-8831` | the stone ladder's three new probe hooks `RECESS.cobGrout / cobGroutD / cobMerge` + their `REC_SHIP` entries. **Purely additive runtime hooks — NO art constant on disk moved.** Verify that yourself with `git diff js/game.js` before you trust this row. |
+| **`output/stoneladder/`** | 2 arms of 5 | `_run.log` + `ladder.mjs` + A0/A1 frames and crops. **The log is worth reading before you re-dispatch** — §4 below. |
+
+## 2. WHAT LANDED IN SESSION 17 — SEVEN ROUNDS, IN ORDER
+
+| # | round | commit | verdict |
+|---|---|---|---|
+| ① | **`RECESS_M` 0.420** | `49ae0d1` | **LANDED.** census **3**/1150 (was 9) · dead veins **1H/1V** (a vein revived) · lava 28.01% · 1 fingerprint over 4 fresh pages. Independently verified; exactly ONE code line changed. |
+| ② | **lava-area gate RETIRED** | `7f48c0c` | assertion **removed, not relaxed**. **The board is UNGATED on that axis** — the map round owes it a new bound, in EXPRESSION form. |
+| ③ | **FACE MATERIAL v2 measurement** | `b8fe2f6` | **NULL — the lattice does not exist in the reference.** Ratio ref **0.376** vs ours **1.357**: the ordering is INVERTED by 3.6×. Tim's *diagnosis* confirmed, his *remedy* refuted. |
+| ④ | **COLOUR AUDIT** | `2f71d18`, closed `42a0728` | **H1 NULL · H2 VOID · H3 NULL.** Closed by Tim as *"the audit that DIDN'T fire"*. Nothing graded, nothing cranked. |
+| ⑤ | **cobble-scale contradiction + RESOLVE round** | `17458c0`, `4e97450`, `4f0035a` | **half-closed.** §3 below — this is the most important measurement of the session. |
+| ⑥ | **THE RULER SWEEP** | `25c109f` | **24 live sites under FOUR names.** `PXT = 50` was three different quantities wearing one number. §5 below. |
+| ⑦ | **face v2 BUILT + `FACE_ON` true** | `77ecaa9` | a real **sign-error fix**, not a look tweak. §6 below. |
+| ⑧ | **STONE RE-TEXTURE LADDER** | prereg `51b014a` | **AUTHORISED BY TIM, DISPATCHED, KILLED 2 ARMS IN.** §4 — re-run it. |
+
+## 3. ⭐ THE COBBLE-SCALE ANSWER, AND THE BINARY THAT STILL OWNS HALF OF IT
+
+Cowork's eye said our stones are **5–10× finer** than the reference's. The repo's own recorded
+number said the opposite. Tim's ruling: **state both sides, don't act until he's seen them, and
+remember law ⑤ — eyes overrule numbers on art.** He then pre-registered the decisive statistic
+himself: **stones per channel width**, because the channel is its own ruler and the tile size
+drops out.
+
+**It dropped out. And the statistic still was not enough on its own — which is the finding.**
+
+```
+                              REF      OURS
+stones across a channel, RAW  5.00     6.00     ours 1.20x  <- the trap. HANDOFF:1392 fell in it.
+the channels' own width       2.76     1.90     dot pitches — NOT the same structures
+STONES PER DOT PITCH          1.448    3.075    ours 2.12x FINER          <- the answer
+                              (5 channels, 593 transects) (7 channels, 1865 transects)
+```
+
+Scale-free is **not** structure-free: given one rule, the reference's admissible bands are wider
+in its own maze than ours are in ours, and a wider band holds more stones across it whatever size
+they are. Dividing by each image's **own dot pitch** fixes it without reintroducing any constant
+from this repo.
+
+**THE INSTRUMENT SCORED ITSELF ON THE ONE BOARD WHOSE ANSWER IS AUTHORED** — and this is why the
+number is usable: it was never told either value.
+
+```
+band width   authored 1 + 2*RECESS_M = 1.840 cells   MEASURED 1.902   agreement 3.4%
+stone count  authored ceiling 1/COB_S = 3.497/cell   MEASURED 3.075   88% of a ceiling it never saw
+```
+
+> ### ⚠⚠ AND IT CARRIES ONE UNCLOSED BINARY THAT IS WORTH THE WHOLE ANSWER
+> **IS THE REFERENCE ONE DOT PER CELL, OR TWO?** On our board it is checked, not assumed. On the
+> reference it is **open**. **If it is TWO, the reference's 1.448 halves, the ratio becomes 1.06×,
+> and OUR STONES ARE ALREADY RIGHT.** Three rounds have landed on this binary and none closed it.
+> It is also worth a factor of 2 to `POV_SQUASH`.
+>
+> **CLOSE IT ON THE DOCK IMAGE** (`photo_2026-08-12_11-27-06.jpg`) where the test is direct and
+> cheap — **dot pitch ÷ walkway width**, walkway = corridor = one cell. On the lava reference the
+> same test needs a soft lit lip and a dot class that contaminates the floor.
+> **CAVEAT, PRE-STATED: different scenes. The dock is strong corroborating evidence about the
+> design grammar, NOT proof about the lava image. If they disagree, that is itself the finding.**
+>
+> **A NEW LEAD, NOT YET RUN:** the reference band measures **2.76 dot pitches** against our
+> authored **1.84** — which implies **~1.5 dots/cell**, neither 1 nor 2. Somebody should look at
+> that before assuming the binary is even binary.
+
+**Tim then closed `COB_S` by EYE, in the reference's direction** — bigger stones, denser cracks —
+which is his law ⑤ and is not the roster's to re-litigate. That authorisation is what §4 exists
+to execute, and it is **still live**.
+
+## 4. 🔴 THE FIRST THING TO DO: RE-RUN THE STONE LADDER
+
+**Prereg: `output/stoneladder/PREREG.txt`, committed `51b014a` BEFORE the maker existed. Read it
+in full — it is the brief.** Tim's words: *"3–5 arms varying stone scale / grout toward the
+reference target, full 3D stack, dots-off primary sheets plus one dots-on frame per arm, near and
+far crops at true size and 2×. **Tim picks from the frames.**"*
+
+**THE RUN GOT THROUGH A0 (shipped) AND A1 (size-only control) AND WAS KILLED.** `_run.log`'s
+sections 0 and 1 survive and **they are the expensive part — do not re-derive them:**
+
+```
+THE PREREG'S MODEL          seam density ~ COB_GROUT / COB_S
+THE MAKER'S CORRECTION TO IT, from reading crackdet.mjs:152-166 and :100-104:
+  ridges() applies NON-MAXIMUM SUPPRESSION -> it returns a ONE-PIXEL SKELETON, so density is a
+  LENGTH per area, not an area fraction; and the Hessian is GAMMA-NORMALISED, i.e. width is
+  DESIGNED OUT of the response on purpose.
+  => COB_S enters as 1/COB_S and that half of the model is right, if anything understated.
+     COB_GROUT enters ONLY as DETECTABILITY, not as a proportionality.
+  => PREDICTION ON THE RECORD BEFORE THE ARMS RAN: A3 (width scaled with the stone) should NOT
+     restore the shipped density even though the prereg model says it should.
+
+THE SCALE-FREE ANCHOR SETS THE SIZE   COB_S = 0.286 * 3.075/1.448 = 0.6074 cells   (CITED, §3)
+THE DENSITY-HOLDING GROUT             COB_GROUT = 0.062 * 0.6074/0.286 = 0.1317 cells half-width
+THE REACHABILITY ARITHMETIC           to ALSO raise density 2.70x needs COB_GROUT x 5.72 = 0.3549
+                                      half-width = a 0.710-cell grout against a 0.6074-cell stone.
+                                      GROUT WIDER THAN STONE. NO ARM DOES IT. Report the frontier.
+
+THE RULER, DERIVED (never the retired 50)   ours far 42.31 .. near 72.04 px/cell, mid 53.59
+                                            ref  y120 21.17 .. y630 28.19, mid 24.49
+                                            MATCHED SCALE for putting them side by side: x2.1888
+THE SEAM PIN                          depth bin y 1589-1986, face height h 25.88 px (452 walks)
+```
+
+**Why the round can't be five separate builds:** the three probe hooks in §1 exist because five
+arms must be five *boards in one browser process*, not five *builds*. `cobMerge` drops `recCob`
+(it is in the union-find's memo key); `cobGrout`/`cobGroutD` do not (they are read live by the
+shader). All three invalidate **unconditionally** — a hook that is inert at exactly the shipped
+value is a stale-number generator.
+
+**⚠ `COB_AO_A` 1.4994 IS NOT A LADDER AXIS.** Tim confirmed it 2026-08-21; if an arm seems to need
+it, that is a finding to report, not a knob to turn.
+
+## 5. THE RULER SWEEP — WHAT IT MEANS FOR EVERY NUMBER YOU WILL READ BELOW
+
+`PXT = 50` was **conflating three quantities**, and separating them is the whole sweep:
+
+1. **RENDER TARGET** — "render our board so a mid-board cell is N device px". A free choice of
+   output resolution. **Legitimate, and its value does NOT move** — the published numbers of those
+   rounds are only reproducible at it. → `ruler.renderTilePx(board)`, throws on an unknown board.
+2. **OUR RULER** — px/cell of a rendered frame, **per depth**. → `ruler.ourCellPx(P)`.
+3. **REFERENCE RULER** — px/cell of the photograph, **per depth: 21.17…28.19, never a constant.**
+   → `ruler.refCellPx()` / `ruler.tilePxOf(img)`.
+
+**The control was arithmetically forced and it did both things a control must:** one statistic on
+two synthetic boards identical in cells, differing only in px/cell (24 vs 50). A constant ruler
+*cannot* pass — it returns answers differing by (50/24)² = **4.340×**. **Run BEFORE the sweep: it
+failed. Run after: it passed.** It also checks *correctness*, not just consistency — the synthetic
+pools are exact rectangles, so an arm that is invariant but wrong still fails.
+
+> **⚠ CONSEQUENCE YOU MUST CARRY: the reference's lava is ~4.4× larger in cells than every earlier
+> report said.** Any reference-side row anywhere below this block that predates `25c109f` is stale
+> by a known factor. **8 `REF_ANCHOR` instruments have not been re-run.** `REF_ANCHOR = 50` is
+> invisible to a grep for "PXT" — that is how 24 sites hid under 4 names.
+>
+> **Nothing was deleted.** Every retired literal is **struck in place** with date and reason, the
+> way `js/game.js` handles its own stale numbers, so an older report quoting 50 can be understood
+> rather than doubted. `metric.mjs` keeps `PXT` exported **on purpose** — the control's must-fail
+> arm runs through it, and deleting it would cost the control its ability to see the defect.
+
+## 6. THE FACE — ON, v2, AND THE QUESTION THAT CLOSED AGAINST THE ORCHESTRATOR
+
+**v2 is a bug fix, not a look tweak.** v1 read `Ynog *= wallV` unconditionally — scaling the
+molten seam's **EMISSION** by the wall's **DIFFUSE** shading term. That is the exact sign error
+`js/game.js` already refuses 200 lines earlier: *"a seam would glow in proportion to how deep its
+own shadow is, which is backwards."* A crack full of molten rock is as bright on a wall as on a
+top. v2 gates that off and concentrates the glow **at the foot**, where the reference genuinely is
+**3.65×** its top's brightness at the lava contact, decaying to 0.71 by s/h 0.90.
+**NO LATTICE IS AUTHORED** — every seam lit is the cobble field's own. FACEMAT's `NO LATTICE`
+verdict is not contradicted.
+
+**Shipped arm `v2-G3`** (`FACE_SEAM_G` 3.0). The v1 arm renders **byte-identical** to FACEMAT's
+published v1 board (`4eb2ee38e2ec364d`), so the two rounds are directly comparable — measured, not
+asserted.
+
+```
+arm        ratio     bin h px      the ratio barely moved: 1.357 -> 1.341
+v1         1.357     32.16
+v2-G0      1.306     31.46         ⚠ AND THE SEAM INSTRUMENT RE-PICKS ITS DEPTH BIN PER ARM.
+v2-G1      1.351     31.33            h 32.16 / 31.46 / 31.33 / 31.37 across arms.
+v2-G3      1.341     31.37  SHIP      CONCLUSIONS AT THE ±0.05 LEVEL ARE UNSAFE. Pin the bin
+v2-G6      0.685     45.74            across arms, or print the instability beside every number.
+```
+
+**THE OPEN "COULD THE FACE RUN UNGATED AT 0.420?" QUESTION IS CLOSED — AGAINST THE
+ORCHESTRATOR'S OWN HYPOTHESIS.** Measured on both boards, not argued:
+
+```
+                          face px   ROUTE-vs-LAVA    deadH      deadV
+25x50 SHIPPED, face OFF         0     3 of 1150     1 of 46    1 of 201
+25x50 v2, GATED             43102    23 of 1150     1 of 46    1 of 201
+25x50 v2, UNGATED          200531   132 of 1150    44 of 46   21 of 201   <- 3.3x the bound of 40
+28x31 SCAFFOLD, UNGATED        --   110 of  756    50 of 52   13 of 104
+```
+
+**The gate stays.** Independently corroborated: on the ungated board the face detector finds **no
+camera-facing face at any depth** — the face has eaten the very edge class it is drawn on. The
+softening the derived arithmetic predicted is real, and it is **two veins wide**, not the
+difference between a gate and no gate. Coverage is now **24.8%**, not the **29.2%** still written
+in `js/game.js:3184` and elsewhere — that figure was taken at m 0.469.
+
+> ### ⚠ AN INTERACTION BETWEEN §4 AND §6 THAT NOBODY HAS PRICED — flagged, not measured
+> `PROFILE.txt:8-15` establishes, as arithmetic rather than taste: **the face is 1.89 cobbles
+> tall** (median face height 0.541 cells ÷ `COB_S` 0.286), and *"at one cobble the face carries at
+> most ONE seam crossing it, so no glow amplitude can make a LATTICE of it — the structure is not
+> there to light."*
+> **The stone ladder's anchor puts `COB_S` at 0.6074 cells. That makes the face 0.89 cobbles tall.**
+> (My own division of two cited numbers — **derived here, not measured by any round.**)
+> So the arm Tim authorised for the TOPS may take the FACE below one cobble. That is not an
+> argument against the ladder — the top surface is where the reference's crack network actually
+> lives — but **the ladder should measure the face height per arm and say what happened to it**,
+> because a face that can no longer carry a seam is a change to the thing he just switched on.
+
+**⚠ KNOWN GAP, DO NOT "FIX" IT:** with `FACE_ON` true, `_qa-recess`'s **flat lip control A goes
+BLIND** (all checks green, but that control no longer goes red). Cause known and recorded in
+`output/facemat/build/GATES.txt` §3. **Do not move its 0.97 and do not patch it to get a green** —
+carry it named in every report until the map round re-derives that site.
+`validate.mjs` = **61 PASS / 4 FAIL**, the four known headless-canvas stubs, identical with the
+face on and off. Money files byte-identical to `0bad3d6`.
+
+## 7. THE ORDER FROM HERE — TIM'S, AND NOTHING JUMPS IT
+
+```
+0. commit the dirty tree (§1)
+1. RE-RUN THE STONE LADDER (§4) -> Tim picks an arm from the FRAMES
+2. SCALE AUDIT — do the depth cues survive the whole-board camera's smaller tiles?
+                 re-scale CHUNKIER where they don't; constants CAMERA-DERIVED
+3. ONLY THEN — the LAYOUT CANDIDATES for Tim's pick
+                 full 3D · DOTS-OFF primary · true size PLUS 2x · near AND far crops
+```
+
+**Blocking Tim, all four still open:**
+- **BOARD WIDTH — 27, 29, or 28?** §4.0c's target of 28 is EVEN, and `js/maze.js:54-58` says 25 is
+  *"ODD ON PURPOSE"* because an even mirrored width brings back a two-tile centre corridor. **This
+  blocks the layout candidates.**
+- **the `29×31` bound red** — 28 raw under 40, but 41.1/1150 over it. *"TIM'S CALL."*
+- **the stone ladder arm**, once §4 re-runs.
+- **the 1-vs-2 dots-per-cell binary** (§3) — this one a session can close *for* him, on the dock
+  image, before asking.
+
+**Debts carried, all stated loudly rather than quietly:** the lava-area gate is retired and that
+axis is ungated · 8 `REF_ANCHOR` instruments not re-run · `_qa-recess`'s flat lip control blind ·
+`_qa-mapref.mjs:13`, `_qa-rectify.mjs:29`, `_qa-ruinpal.mjs:76` still hard-code the **deleted**
+`map.jpg` and will fail on a missing file.
+
+## 8. THE METHOD LEARNINGS SESSION 17 ADDS — read these before you write a bar
+
+**⑩ WRITE THE ARITHMETIC INTO THE PREREG, OR THE ROUND RUNS THE WRONG WAY AND CALLS IT FAILURE.**
+Tim's two asks — *chunkier stones* AND *denser cracks* — pull in **opposite directions** on one
+measured number (`density ∝ COB_GROUT/COB_S`). Without that written down first, the ladder would
+have run five arms of "bigger stones", watched density fall, and reported failure for what is
+arithmetic. **A prereg that only states the target is half a prereg; state what the target
+implies.**
+
+**⑪ AND THEN LET THE MAKER CORRECT YOUR ARITHMETIC.** The orchestrator's model was
+`density ∝ COB_GROUT/COB_S`. The maker *read the instrument*, found NMS and gamma-normalisation,
+and established that **width is designed out of the response** — so the grout half of the model is
+detectability, not proportionality. It put that on the record as a **prediction, before the arms
+ran.** This is the second round running where the maker improved the bar by executing it literally
+instead of interpreting it. **That behaviour is what makes a round usable. Brief for it.**
+
+**⑫ THE STATISTIC THAT IS SCALE-FREE MAY NOT BE STRUCTURE-FREE.** "Stones per channel width" was
+chosen precisely so the tile size drops out. It did — and the channels turned out not to be the
+same *kind* of band on the two boards (2.76 vs 1.90 dot pitches), which is a **bigger correction
+than anybody wanted the decisive statistic to need.** Reported rather than smoothed over.
+**Ask what ELSE your invariant assumes.**
+
+**⑬ A NUMBER THAT WEARS FOUR NAMES HIDES FROM ITS OWN AUDIT.** `PXT` / `PXT_M` / `REF_ANCHOR` /
+a bare `50` — one grep found a fraction of 24 live sites. **Sweep by VALUE and by meaning, never
+by identifier.** And when you retire one, **strike it in place with the date and reason** instead
+of deleting it, so every older report that quotes it stays legible.
+
+**⑭ A ROUND THAT RETURNS NULL IS THE METHOD WORKING.** The colour audit cost one dispatch, graded
+nothing, and **closed an art anxiety that had been open for weeks.** Its prereg's own caveat —
+*"my crop is a zoomed detail; normalize against the full reference before any target is written"* —
+anticipated the answer before the answer existed, and is why no target was ever written from the
+crop. **Two of its by-products outlived its verdict** (the dark-mortar share, the same-scale
+plate). *A null round still generates evidence.*
+
+**⑮ YOUR OWN CITATION CAN GO STALE INSIDE ONE SESSION.** `CONTRADICTION.txt` cited
+`HANDOFF:1336/1337`; the orchestrator's *own* edit to HANDOFF, the same hour, moved them to
+1391/1392. **Cite by quoted text or by stable heading, never by line number, in any file that
+outlives the edit.**
 
 ---
 
