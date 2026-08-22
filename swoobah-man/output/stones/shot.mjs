@@ -24,8 +24,26 @@
  * the pose, the ROI or the band had drifted, they would not.
  */
 import { fp256, blackCount } from '../pitch/grab.mjs';
+import { renderTilePx } from '../ruler/ruler.mjs';
 
-export const PXT = 50;               // px per tile, the reference's own scale
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      export const PXT = 50;      // px per tile, the reference's own scale
+ *
+ * A SECOND, INDEPENDENT definition of output/tilemock2/metric.mjs:9's literal.
+ * Its comment was wrong twice over: it is not the reference's scale (the
+ * reference measures 21.17..28.19 px/cell and varies with depth,
+ * output/stonescale/STONESCALE.json), and it is not a scale of anything
+ * MEASURED — it is the RENDER TARGET this round chose for OUR board, "make a
+ * mid-board cell come out 50 device px".
+ *
+ * What it is actually used for below is exactly that: `roiOf` reports which
+ * rows of OUR OWN rendered frame have a cell width inside +-5% of the render
+ * target. That is a legitimate question about our render, so THE VALUE DOES NOT
+ * MOVE — only its provenance does. It now comes from output/ruler/ruler.mjs's
+ * board-keyed registry, so a DIFFERENT board (the compact ~28x31 map candidate)
+ * THROWS here instead of silently inheriting the 25x50 board's number.
+ * RULER SWEEP, 2026-08-22 — output/ruler/RULER.json. */
+export const PXT = renderTilePx('25x50', 'stones/shot.mjs');  // = 50, DERIVED from the registry
 export const BAND = [0.95, 1.05];    // the matched-scale band, in tile widths
 export const INSET = 10;             // ROI inset from the board's side edges, px
 
@@ -131,8 +149,15 @@ export function roiOf(shot, grabP) {
   for (let y = Math.max(0, Math.floor(pyDev - 3.4 * pc)); y <= Math.min(h - 1, Math.ceil(pyDev + 1.6 * pc)); y++)
     for (let x = Math.max(0, Math.floor(pxDev - 2.2 * pc)); x <= Math.min(w - 1, Math.ceil(pxDev + 2.2 * pc)); x++)
       roi[y * w + x] = 0;
+  /* THE BAND ANCHOR IS DERIVED FROM THE SHOT'S OWN BOARD, NOT FROM A LITERAL.
+   * P.COLS/P.ROWS come out of the camera solve that produced this very frame
+   * (see `shoot` above), so a shot of a different board asks the registry for
+   * ITS OWN render scale and gets a throw if none has been solved — it can no
+   * longer inherit the 25x50 board's 50. Same board, same number.
+   * RULER SWEEP, 2026-08-22. */
+  const anchor = renderTilePx({ COLS: P.COLS, ROWS: P.ROWS }, 'stones/shot.mjs roiOf');
   let rowLo = -1, rowHi = -1;
   for (let r = 0; r < P.ROWS; r++)
-    if (P.cellWDev[r] >= PXT * BAND[0] && P.cellWDev[r] <= PXT * BAND[1]) { if (rowLo < 0) rowLo = r; rowHi = r; }
+    if (P.cellWDev[r] >= anchor * BAND[0] && P.cellWDev[r] <= anchor * BAND[1]) { if (rowLo < 0) rowLo = r; rowHi = r; }
   return { roi, cellPxRow, rowLo, rowHi, w, h, bandY: [P.rowsDev[rowLo], P.rowsDev[rowHi + 1]] };
 }

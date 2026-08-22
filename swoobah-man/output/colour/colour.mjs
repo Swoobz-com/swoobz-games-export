@@ -29,6 +29,11 @@ import { serveRepo, launch, warmup, grabOurs, grabRef, fp256 } from '../pitch/gr
 import { oursRoi, refRoiMask, writePng, crop, nnUp, blank, blit, QUAD } from '../dropface/dflib.mjs';
 import { isLavaPx, lumB, hsv, s2l, boxDown } from '../tilemock2/lib2.mjs';
 import { cc, edt } from '../tilemock2/metric.mjs';
+/* the MEASURED reference ruler. This round's own §3 called citing PXT = 50
+ * "a weakness this round did not close"; it was closed 2026-08-22 and 50 was
+ * wrong by 1.77-2.36x. RULER SWEEP — output/ruler/SWEEP.txt. */
+import { refCellPx } from '../ruler/ruler.mjs';
+const REF_CELL = refCellPx();
 import { createServer } from 'node:http';
 import { writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -397,19 +402,34 @@ try {
   say('        are irregular blobs, not a lattice, so this method (which _qa-depth-audit.mjs');
   say('        applies to a COIN lattice) has nothing to lock onto here. Reported as failed');
   say('        rather than quoted as 20 px.');
-  say(`  REF   CITED instead: PXT = 50, "px per tile, the reference's own scale",`);
-  say('        output/tilemock2/metric.mjs:9 — and it is the scale output/dots/dotstat.mjs:291');
-  say('        renders OUR board to whenever it wants the two commensurable. CITED, not');
-  say('        re-derived by this round, and that is a weakness this round did not close.');
+  say(`  REF   ✗ THIS ROUND CITED PXT = 50, "px per tile, the reference's own scale",`);
+  say('        output/tilemock2/metric.mjs:9 — CITED, not re-derived, "and that is a');
+  say('        weakness this round did not close". IT WAS CLOSED ON 2026-08-22 AND THE');
+  say('        CITED NUMBER WAS WRONG. The reference is a pitched photograph: its px/cell');
+  say(`        is MEASURED at ${f(REF_CELL.at(120), 2)} at y=120 rising to ${f(REF_CELL.at(630), 2)} at y=630 —`);
+  say(`        quadW(y)/N, N = ${f(REF_CELL.N, 4)} cells over ${REF_CELL.nRuns} of the reference's own dot runs`);
+  say('        (output/stonescale/ssfit.mjs -> RULER-FIT.json). The cited 50 was 1.77-2.36x');
+  say('        too large depending on depth. See output/ruler/SWEEP.txt and MOVEMENT.txt.');
+  say('        50 IS still the scale output/dots/dotstat.mjs renders OUR board to — that');
+  say('        part was always true, and it is a RENDER TARGET, not the reference\'s scale.');
   say(`  OURS  cell width at the ROI mid-row, from the projection's OWN ladder handed back`);
   say(`        by the renderer (grab.mjs:458 cellWDev):  ${f(oursCellMid, 3)} device px   MEASURED`);
   say(`        near row ${f(ours.P.cellWDev[0], 2)} px .. far row ${f(ours.P.cellWDev[ours.P.ROWS - 1], 2)} px — OUR BOARD RECEDES OVER 50 ROWS,`);
   say('        so "the cell size" is a mid-depth number on our side and a caveat, not a');
   say('        constant. The reference shows a whole compact board in one 3/4 view.');
-  say(`  RESIDUAL against the cited 50 px/tile:  ${f(oursCellMid - 50, 3)} px   ratio ${f(oursCellMid / 50, 4)}`);
+  say(`  ✗ RESIDUAL against the RETIRED 50 px/tile:  ${f(oursCellMid - 50, 3)} px   ratio ${f(oursCellMid / 50, 4)}`);
+  say('    — that residual compared OUR render scale with OUR render scale and was therefore');
+  say('    always ~1.05. It never said anything about the reference. The real ratio between');
+  say(`    our board's mid cell and the reference's own mid cell is ${f(oursCellMid / REF_CELL.at(361), 3)}x.`);
   say('');
   J.scale = { refAutocorrLag: pR.best[0], refAutocorrScore: pR.best[1], refAutocorrLanded: false,
-              citedPXT: 50, oursCellMid, residualPx: oursCellMid - 50, ratio: oursCellMid / 50 };
+              /* ✗ citedPXT 50 RETIRED 2026-08-22 — output/ruler/SWEEP.txt. Kept in the JSON
+               * under its old key so an older report quoting it can be traced, with the
+               * measured reference ruler beside it. */
+              citedPXT_RETIRED: 50, oursCellMid, residualPx: oursCellMid - 50, ratio: oursCellMid / 50,
+              refCellDerived: { N: REF_CELL.N, nRuns: REF_CELL.nRuns,
+                                y120: REF_CELL.at(120), yMid: REF_CELL.at(361), y630: REF_CELL.at(630) },
+              oursOverRefAtMid: oursCellMid / REF_CELL.at(361) };
 
   /* ── 4. THE JOINT THRESHOLDS ──────────────────────────────────────────── */
   const baseO = roiO;

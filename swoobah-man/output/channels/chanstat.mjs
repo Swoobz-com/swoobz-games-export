@@ -27,10 +27,26 @@
  */
 import { openPage, loadPixels, isLavaPx, lumB, hsv, quant, median, REF } from '../tilemock2/lib2.mjs';
 import { cc, edt } from '../tilemock2/metric.mjs';
+import { requireTilePx, refCellPx, renderTilePx } from '../ruler/ruler.mjs';
 
 const LABEL = process.argv[2] || 'REFERENCE';
 const SRC = process.argv[3] === 'REF' || !process.argv[3] ? REF : process.argv[3];
-const PXT = 50;
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      const PXT = 50;
+ * THE SUBJECT OF THIS FILE IS A COMMAND-LINE ARGUMENT (SRC above), so a tile
+ * size typed into it is a ruler for whatever image happens to be passed. It is
+ * now A PARAMETER WITH NO DEFAULT, so no caller can inherit yesterday's board.
+ *   REFERENCE (map new.jpg)  its px/cell is 21.17..28.19 and VARIES WITH DEPTH:
+ *                            refCellPx().at(y). There is no single right number;
+ *                            quote the ROI's own mid depth and say so.
+ *   OUR 25x50 BOARD          renderTilePx('25x50') = 50, the RENDER TARGET the
+ *                            channels round shot at (output/channels/probe.mjs).
+ * usage:  node chanstat.mjs <LABEL> <SRC|REF> <pxPerTile>
+ * RULER SWEEP, 2026-08-22 — output/ruler/SWEEP.txt. */
+const PXT_RETIRED = 50;
+const PXT = requireTilePx(process.argv[4] !== undefined ? Number(process.argv[4]) : undefined,
+  'channels/chanstat.mjs (pass px-per-tile as argv[4]; REFERENCE mid-band is '
+  + refCellPx().mid.toFixed(2) + ', our 25x50 render is ' + renderTilePx('25x50') + ')');
 
 const { browser, page } = await openPage();
 const img = await loadPixels(page, SRC);

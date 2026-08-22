@@ -47,7 +47,30 @@ const PORT = 5951;
 
 const MIN_RAW = 40;
 const MAX_RAW = 12000;
-const REF_ANCHOR = 50;
+import { refCellPx } from '../../ruler/ruler.mjs';
+/* ── ✗ STRUCK 2026-08-22 — THE RULER WAS WRONG, AND THIS IS THE ONE THAT BIT ──
+ *      const REF_ANCHOR = 50;
+ *
+ * REF_ANCHOR is the REFERENCE PHOTOGRAPH'S px per tile at mid-board, and every
+ * reference size quoted in TILES or CELLS below divides by it. 50 was ASSERTED,
+ * never derived — output/stones/stones.mjs:669-675 says so in its own words.
+ *
+ * MEASURED, it is 24.485 px at mid-board (y 361), running 21.17 at y=120 to
+ * 28.19 at y=630 — output/stonescale/ssfit.mjs, pxPerCell(y) = quadW(y)/N with
+ * N = 37.5327 cells measured over 11 of the reference's own dot runs
+ * (output/stonescale/RULER-FIT.json). So the anchor was 2.042x TOO LARGE, which
+ * makes every reference LENGTH in tiles 2.042x too SMALL and every reference
+ * AREA in tiles^2 4.170x too small. That is the inverted stone-size verdict of
+ * output/stonescale/CONTRADICTION.txt, at its source.
+ *
+ * The SHAPE of refTileAt was already right (it carries the anchor across depth
+ * on the quad-width profile); only the anchor was wrong, and quadW(y)/N is
+ * exactly what that shape collapses to once the anchor is measured.
+ *
+ * ⚠ NUMBERS IN output/stones/SEEDFIX/seedfix.mjs MOVE. That is the point — see output/ruler/SWEEP.txt.
+ * RULER SWEEP, 2026-08-22. */
+const REF_ANCHOR_RETIRED = 50;                 // ✗ what was typed here, for the sensitivity rows
+const REF_CELL = refCellPx();                  // MEASURED, per depth
 const L_PREREG = [0.257, -0.967];
 const QUAD = { yTop: 92, xTopL: 252, xTopR: 1032, yBot: 630, xBotL: 112, xBotR: 1170, inset: 16 };
 const SHIFTS = [1, 2, 4, 8];
@@ -189,7 +212,7 @@ try {
   const quadW = (y) => (QUAD.xTopR - QUAD.xTopL) +
     ((QUAD.xBotR - QUAD.xBotL) - (QUAD.xTopR - QUAD.xTopL)) * (y - QUAD.yTop) / (QUAD.yBot - QUAD.yTop);
   const yMid = (QUAD.yTop + QUAD.yBot) / 2;
-  const refTileAt = (y) => REF_ANCHOR * quadW(y) / quadW(yMid);
+  const refTileAt = (y) => REF_CELL.at(y);    // ✗ was REF_ANCHOR * quadW(y)/quadW(yMid). RULER SWEEP 2026-08-22.
   const refM = masks(ref);
   const refC_old = cobblesOld(ref, refM, refRoi);
   const refC_new = cobbles(ref, refM, refRoi);

@@ -36,7 +36,31 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = 5954;
-const MIN_RAW = 40, MAX_RAW = 12000, REF_ANCHOR = 50;
+import { refCellPx } from '../../ruler/ruler.mjs';
+const MIN_RAW = 40, MAX_RAW = 12000;
+/* ── ✗ STRUCK 2026-08-22 — THE RULER WAS WRONG, AND THIS IS THE ONE THAT BIT ──
+ *      const MIN_RAW = 40, MAX_RAW = 12000, REF_ANCHOR = 50;
+ *
+ * REF_ANCHOR is the REFERENCE PHOTOGRAPH'S px per tile at mid-board, and every
+ * reference size quoted in TILES or CELLS below divides by it. 50 was ASSERTED,
+ * never derived — output/stones/stones.mjs:669-675 says so in its own words.
+ *
+ * MEASURED, it is 24.485 px at mid-board (y 361), running 21.17 at y=120 to
+ * 28.19 at y=630 — output/stonescale/ssfit.mjs, pxPerCell(y) = quadW(y)/N with
+ * N = 37.5327 cells measured over 11 of the reference's own dot runs
+ * (output/stonescale/RULER-FIT.json). So the anchor was 2.042x TOO LARGE, which
+ * makes every reference LENGTH in tiles 2.042x too SMALL and every reference
+ * AREA in tiles^2 4.170x too small. That is the inverted stone-size verdict of
+ * output/stonescale/CONTRADICTION.txt, at its source.
+ *
+ * The SHAPE of refTileAt was already right (it carries the anchor across depth
+ * on the quad-width profile); only the anchor was wrong, and quadW(y)/N is
+ * exactly what that shape collapses to once the anchor is measured.
+ *
+ * ⚠ NUMBERS IN output/stones/SEEDFIX/popfork.mjs MOVE. That is the point — see output/ruler/SWEEP.txt.
+ * RULER SWEEP, 2026-08-22. */
+const REF_ANCHOR_RETIRED = 50;                 // ✗ what was typed here, for the sensitivity rows
+const REF_CELL = refCellPx();                  // MEASURED, per depth
 const TARGET = 0.945;
 const QUAD = { yTop: 92, xTopL: 252, xTopR: 1032, yBot: 630, xBotL: 112, xBotR: 1170, inset: 16 };
 const CANON_OFF = '71b1cf809a678a8c0c26c5097c48f11cfc89fe62aaf957ed245bc974df9d5b05';
@@ -77,7 +101,7 @@ try {
   const yMid = (QUAD.yTop + QUAD.yBot) / 2;
   const yA = [];
   for (let y = QUAD.yTop; y <= QUAD.yBot; y++) {
-    const t = REF_ANCHOR * quadW(y) / quadW(yMid);
+    const t = REF_CELL.at(y);                  // ✗ was REF_ANCHOR * quadW(y)/quadW(yMid). RULER SWEEP 2026-08-22.
     if (t >= PXT * BAND[0] && t <= PXT * BAND[1]) yA.push(y);
   }
   const refBand = refAll.regs.filter((r) => r.cy >= yA[0] && r.cy <= yA[yA.length - 1]);

@@ -64,7 +64,19 @@ await page.waitForFunction(() => {
   return !!(g && g.COIN && g.COIN.ready() && window.SwoobahCast);
 }, { timeout: 30000 });
 
-const CSS_W = 377, DPR = 2.625, DEV_W = Math.round(CSS_W * DPR), PXT = 50, ROI_PX = 700;
+import { renderTilePx } from '../ruler/ruler.mjs';
+const CSS_W = 377, DPR = 2.625, DEV_W = Math.round(CSS_W * DPR), ROI_PX = 700;
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      const PXT = 50;
+ * PXT here is a RENDER TARGET, not a ruler: "render our board so a MID-BOARD
+ * cell comes out 50 device px", devW = round(PXT / per * V.W), where `per` is
+ * read out of the LIVE camera solve. That is a free choice of output resolution
+ * and this round's published numbers are only reproducible at it, SO THE VALUE
+ * DOES NOT MOVE — only its provenance does. It now comes from output/ruler/
+ * ruler.mjs's board-keyed registry, so the compact ~28x31 map candidate THROWS
+ * here instead of silently inheriting the 25x50 board's number.
+ * RULER SWEEP, 2026-08-22 — output/ruler/SWEEP.txt. */
+const PXT = renderTilePx('25x50', 'channels/probe.mjs');   // = 50, DERIVED from the registry
 
 const R = await page.evaluate(async (DEV_W, CSS_W, PXT, ROI_PX) => {
   const G = window.SwoobahGame, V = G.VIEW, M = window.SwoobahMaze || G.MAZE;

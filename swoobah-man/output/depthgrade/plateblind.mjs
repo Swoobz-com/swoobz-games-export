@@ -67,7 +67,19 @@ const SHIPPED_INK = m0[1];
 const MARKER = '#00ff00';
 const INKS = ['#0b0709', '#2d1c28', '#000000'];
 
-const ROI_PX = 700, PXT = 50;                 // measure.mjs's own two constants
+import { renderTilePx } from '../ruler/ruler.mjs';
+const ROI_PX = 700;                           // measure.mjs's own ROI
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      const PXT = 50;
+ * PXT here is a RENDER TARGET, not a ruler: "render our board so a MID-BOARD
+ * cell comes out 50 device px", devW = round(PXT / per * V.W), where `per` is
+ * read out of the LIVE camera solve. That is a free choice of output resolution
+ * and this round's published numbers are only reproducible at it, SO THE VALUE
+ * DOES NOT MOVE — only its provenance does. It now comes from output/ruler/
+ * ruler.mjs's board-keyed registry, so the compact ~28x31 map candidate THROWS
+ * here instead of silently inheriting the 25x50 board's number.
+ * RULER SWEEP, 2026-08-22 — output/ruler/SWEEP.txt. */
+const PXT = renderTilePx('25x50', 'depthgrade/plateblind.mjs');   // = 50, DERIVED from the registry
 const ALPHA8 = 230;                           // Chrome's quantisation of 0.9
 const hx = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const comp = (ink, a) => hx(ink).map((v, i) => Math.round((v * ALPHA8 + a[i] * (255 - ALPHA8)) / 255));

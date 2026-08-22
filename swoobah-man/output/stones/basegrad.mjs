@@ -50,11 +50,49 @@ const PORT = 5533;
 
 /* the constants of stones.mjs that define the subject, restated as the same
  * literals — every one of them is checked by the 1.018 reproduction above */
-const PXT = 50;
+import { renderTilePx } from '../ruler/ruler.mjs';
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      const PXT = 50;
+ * A RENDER TARGET, not a ruler: "render our board so a MID-BOARD cell comes
+ * out 50 device px", devW = round(PXT / per * V.W), with `per` read out of the
+ * LIVE camera solve. A free choice of output resolution, and this round's
+ * published numbers are only reproducible at it — SO THE VALUE DOES NOT MOVE,
+ * only its provenance. It now comes from output/ruler/ruler.mjs's board-keyed
+ * registry, so the compact ~28x31 map candidate THROWS here instead of
+ * silently inheriting the 25x50 board's number.
+ * ⚠ WHERE THIS SAME NAME IS USED AS THE ANCHOR OF THE "AT A MATCHED SCALE"
+ * BAND (P.cellWDev[r] within BAND x PXT) it is still asking a question about
+ * OUR OWN RENDER, which is legitimate and unchanged. The anchor that WAS
+ * wrong is REF_ANCHOR — see the block at its declaration.
+ * RULER SWEEP, 2026-08-22 — output/ruler/SWEEP.txt. */
+const PXT = renderTilePx('25x50', 'stones/basegrad.mjs');   // = 50, DERIVED from the registry
 const BAND = [0.95, 1.05];
 const MIN_RAW = 40;
 const MAX_RAW = 12000;
-const REF_ANCHOR = 50;
+import { refCellPx } from '../ruler/ruler.mjs';
+/* ── ✗ STRUCK 2026-08-22 — THE RULER WAS WRONG, AND THIS IS THE ONE THAT BIT ──
+ *      const REF_ANCHOR = 50;
+ *
+ * REF_ANCHOR is the REFERENCE PHOTOGRAPH'S px per tile at mid-board, and every
+ * reference size quoted in TILES or CELLS below divides by it. 50 was ASSERTED,
+ * never derived — output/stones/stones.mjs:669-675 says so in its own words.
+ *
+ * MEASURED, it is 24.485 px at mid-board (y 361), running 21.17 at y=120 to
+ * 28.19 at y=630 — output/stonescale/ssfit.mjs, pxPerCell(y) = quadW(y)/N with
+ * N = 37.5327 cells measured over 11 of the reference's own dot runs
+ * (output/stonescale/RULER-FIT.json). So the anchor was 2.042x TOO LARGE, which
+ * makes every reference LENGTH in tiles 2.042x too SMALL and every reference
+ * AREA in tiles^2 4.170x too small. That is the inverted stone-size verdict of
+ * output/stonescale/CONTRADICTION.txt, at its source.
+ *
+ * The SHAPE of refTileAt was already right (it carries the anchor across depth
+ * on the quad-width profile); only the anchor was wrong, and quadW(y)/N is
+ * exactly what that shape collapses to once the anchor is measured.
+ *
+ * ⚠ NUMBERS IN output/stones/basegrad.mjs MOVE. That is the point — see output/ruler/SWEEP.txt.
+ * RULER SWEEP, 2026-08-22. */
+const REF_ANCHOR_RETIRED = 50;                 // ✗ what was typed here, for the sensitivity rows
+const REF_CELL = refCellPx();                  // MEASURED, per depth
 const QUAD = { yTop: 92, xTopL: 252, xTopR: 1032, yBot: 630, xBotL: 112, xBotR: 1170, inset: 16 };
 const INSET = 10;
 
@@ -229,7 +267,7 @@ try {
   const quadW = (y) => (QUAD.xTopR - QUAD.xTopL) +
     ((QUAD.xBotR - QUAD.xBotL) - (QUAD.xTopR - QUAD.xTopL)) * (y - QUAD.yTop) / (QUAD.yBot - QUAD.yTop);
   const yMid = (QUAD.yTop + QUAD.yBot) / 2;
-  const refTileAt = (y) => REF_ANCHOR * quadW(y) / quadW(yMid);
+  const refTileAt = (y) => REF_CELL.at(y);    // ✗ was REF_ANCHOR * quadW(y)/quadW(yMid). RULER SWEEP 2026-08-22.
   const refM = masks(ref);
   const refC = cobbles(ref, refM, refRoi);
   const refAll = regionsOf(refC.lab, refC.keep, refRoi, refM, RW, RH, MIN_RAW, MAX_RAW);
@@ -650,7 +688,22 @@ try {
      *
      *   node basegrad.mjs black 0 1.3443 1.6
      */
-    const PXT_M = 50, ROI_PX = 700;
+    /* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+     *      const PXT_M = 50;
+     * A RENDER TARGET, not a ruler: "render our board so a MID-BOARD cell comes
+     * out 50 device px", devW = round(PXT_M / per * V.W), with `per` read out of the
+     * LIVE camera solve. A free choice of output resolution, and this round's
+     * published numbers are only reproducible at it — SO THE VALUE DOES NOT MOVE,
+     * only its provenance. It now comes from output/ruler/ruler.mjs's board-keyed
+     * registry, so the compact ~28x31 map candidate THROWS here instead of
+     * silently inheriting the 25x50 board's number.
+     * ⚠ WHERE THIS SAME NAME IS USED AS THE ANCHOR OF THE "AT A MATCHED SCALE"
+     * BAND (P.cellWDev[r] within BAND x PXT_M) it is still asking a question about
+     * OUR OWN RENDER, which is legitimate and unchanged. The anchor that WAS
+     * wrong is REF_ANCHOR — see the block at its declaration.
+     * RULER SWEEP, 2026-08-22 — output/ruler/SWEEP.txt. */
+    const PXT_M = renderTilePx('25x50', 'stones/basegrad.mjs measure arm');   // = 50, DERIVED from the registry
+    const ROI_PX = 700;
     await warmup(browser, PORT);            // A4-1(a): discarded page before the measured one
     const pg = await browser.newPage();
     pg.on('pageerror', (e) => console.log('PAGEERROR:', e.message));

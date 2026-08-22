@@ -17,9 +17,27 @@ import { join } from 'node:path';
 import { boxDown, crop, blank, blit, text, writePng, HERE, f } from './rvlib.mjs';
 import { resample } from './rvcount.mjs';
 
+import { readFileSync as _rf } from 'node:fs';
+import { ourCellPx } from '../../ruler/ruler.mjs';
+
 export const CW = 430, CH2 = 300;
-export const CITED_PXT = 50;                    // output/tilemock2/metric.mjs:9
-export const OURS_CELL_MID = 52.473;            // output/colour/COLOUR.txt:119
+/* ⚠ CITED_PXT IS DELIBERATELY STILL 50 AND MUST STAY 50. This module's
+ * `original()` REBUILDS THE RETIRED PLATE on purpose, so the corrected plate
+ * beside it has something to be corrected FROM. It is the "before" panel, not a
+ * ruler anyone should adopt. The constant itself was retired 2026-08-22 —
+ * output/tilemock2/metric.mjs:9, output/ruler/SWEEP.txt. */
+export const CITED_PXT = 50;                    // ✗ RETIRED — kept as the "before" panel only
+/* ✗ WAS TYPED: export const OURS_CELL_MID = 52.473;   // output/colour/COLOUR.txt:119
+ * A MEASUREMENT typed into an instrument is a stale-number generator. It is now
+ * read out of the camera solve of the very subject this module resamples —
+ * SUBJECTS.json's P.cellWDev at the frame's vertical centre, which is how
+ * output/colour/colour.mjs:391 obtained 52.473 in the first place.
+ * RULER SWEEP, 2026-08-22. */
+export const OURS_CELL_MID = (() => {
+  const S = JSON.parse(_rf(new URL('./SUBJECTS.json', import.meta.url), 'utf8'));
+  return ourCellPx(S.oursOn.P, 'rvplate.mjs').atY(S.oursOn.h / 2);
+})();
+export const OURS_CELL_MID_RETIRED = 52.473;    // ✗ what was typed here
 export const K_SCALE = OURS_CELL_MID / CITED_PXT;
 export const REF_CROP = { x: 380, y: 250 };     // output/colour/colour.mjs:927
 

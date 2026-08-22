@@ -77,7 +77,20 @@ const POOL_R_BEADS = 2.0;
 const NBIN = 8;
 
 /* stones.mjs's own constants, so its regions are its regions */
-const PXT = 50, BAND = [0.95, 1.05];
+import { renderTilePx, refCellPx } from '../ruler/ruler.mjs';
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      const PXT = 50;
+ * PXT here is a RENDER TARGET, not a ruler: "render our board so a MID-BOARD
+ * cell comes out 50 device px", devW = round(PXT / per * V.W), where `per` is
+ * read out of the LIVE camera solve. That is a free choice of output resolution
+ * and this round's published numbers are only reproducible at it, SO THE VALUE
+ * DOES NOT MOVE — only its provenance does. It now comes from output/ruler/
+ * ruler.mjs's board-keyed registry, so the compact ~28x31 map candidate THROWS
+ * here instead of silently inheriting the 25x50 board's number.
+ * RULER SWEEP, 2026-08-22 — output/ruler/SWEEP.txt. */
+const PXT = renderTilePx('25x50', 'stones/recon.mjs');   // = 50, DERIVED from the registry
+const BAND = [0.95, 1.05];
+const REF_CELL = refCellPx();                  // the MEASURED reference ruler, per depth
 const MIN_RAW = 40, MAX_RAW = 12000;
 const RIDGE_W = [16, 260];
 
@@ -276,7 +289,13 @@ const yMidRef = (QUAD.yTop + QUAD.yBot) / 2;
 /* stones.mjs S1's ADOPTED anchor: 50 px/tile at mid-board carried across depth
  * by the quad's own width. Asserted there, asserted here, and it enters NOTHING
  * this file concludes — only the choice of which ROWS are "the matched band". */
-const refTileAt = (y) => PXT * quadW(y) / quadW(yMidRef);
+/* ── ✗ STRUCK 2026-08-22 ────────────────────────────────────────────────────
+ *      const refTileAt = (y) => PXT * quadW(y) / quadW(yMidRef);
+ * A FOURTH construction of the reference's ruler, this one anchored on OUR
+ * board's RENDER TARGET. The reference measures 24.485 px/cell at mid-board,
+ * not 50 (output/stonescale/RULER-FIT.json, N = 37.5327). Shape kept, anchor
+ * measured. NUMBERS MOVE — output/ruler/SWEEP.txt. */
+const refTileAt = (y) => REF_CELL.at(y);
 
 /* ══════════════════════════════════════════════════════════════════════════
  * THE TWO STATISTICS, ON ONE SUBJECT, THROUGH ONE FUNCTION

@@ -71,7 +71,19 @@ const browser = await puppeteer.launch({
 
 const CSS_W = 377, DPR = 2.625, DEV_W = Math.round(CSS_W * DPR);
 const SPOTS = [['mid', 12, 25], ['open', 12, 9], ['spawn', 12, 40]];
-const PXT = 50, ROI_PX = 700;
+import { renderTilePx } from '../ruler/ruler.mjs';
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      const PXT = 50;
+ * PXT here is a RENDER TARGET, not a ruler: "render our board so a MID-BOARD
+ * cell comes out 50 device px", devW = round(PXT / per * V.W), where `per` is
+ * read out of the LIVE camera solve. That is a free choice of output resolution
+ * and this round's published numbers are only reproducible at it, SO THE VALUE
+ * DOES NOT MOVE — only its provenance does. It now comes from output/ruler/
+ * ruler.mjs's board-keyed registry, so the compact ~28x31 map candidate THROWS
+ * here instead of silently inheriting the 25x50 board's number.
+ * RULER SWEEP, 2026-08-22 — output/ruler/SWEEP.txt. */
+const PXT = renderTilePx('25x50', 'interiors/shoot.mjs');   // = 50, DERIVED from the registry
+const ROI_PX = 700;
 
 const SHOOT = `
 window.__SHOOT = function (DEV_W, CSS_W, spots, PXT, ROI_PX) {

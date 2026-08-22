@@ -142,7 +142,22 @@ mkdirSync(HERE, { recursive: true });
 const PORT = 5531;
 
 /* ── the constants of S1..S8, all of them, in one place ───────────────────── */
-const PXT        = 50;            // px per tile, the scale everything is quoted at
+import { renderTilePx } from '../ruler/ruler.mjs';
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      const PXT = 50;
+ * A RENDER TARGET, not a ruler: "render our board so a MID-BOARD cell comes
+ * out 50 device px", devW = round(PXT / per * V.W), with `per` read out of the
+ * LIVE camera solve. A free choice of output resolution, and this round's
+ * published numbers are only reproducible at it — SO THE VALUE DOES NOT MOVE,
+ * only its provenance. It now comes from output/ruler/ruler.mjs's board-keyed
+ * registry, so the compact ~28x31 map candidate THROWS here instead of
+ * silently inheriting the 25x50 board's number.
+ * ⚠ WHERE THIS SAME NAME IS USED AS THE ANCHOR OF THE "AT A MATCHED SCALE"
+ * BAND (P.cellWDev[r] within BAND x PXT) it is still asking a question about
+ * OUR OWN RENDER, which is legitimate and unchanged. The anchor that WAS
+ * wrong is REF_ANCHOR — see the block at its declaration.
+ * RULER SWEEP, 2026-08-22 — output/ruler/SWEEP.txt. */
+const PXT = renderTilePx('25x50', 'stones/stones.mjs');   // = 50, DERIVED from the registry
 const BAND       = [0.95, 1.05];  // the "at 50 px/tile" band, as a fraction of PXT
 const MIN_RAW    = 40;            // px, S3
 const MAX_RAW    = 12000;         // px, S3
@@ -155,7 +170,30 @@ const DECILE     = 0.10;          // S5
 const RIDGE_W    = [16, 260];     // px, accepted band widths (2*d)
 const HIST_PX    = 6;             // px, band-width histogram bin (reference)
 const HIST_CELL  = 0.12;          // cells, band-width histogram bin (ours)
-const REF_ANCHOR = 50;            // px per tile at mid-board, the ADOPTED anchor
+import { refCellPx } from '../ruler/ruler.mjs';
+/* ── ✗ STRUCK 2026-08-22 — THE RULER WAS WRONG, AND THIS IS THE ONE THAT BIT ──
+ *      const REF_ANCHOR = 50;   // px per tile at mid-board, the ADOPTED anchor
+ *
+ * REF_ANCHOR is the REFERENCE PHOTOGRAPH'S px per tile at mid-board, and every
+ * reference size quoted in TILES or CELLS below divides by it. 50 was ASSERTED,
+ * never derived — output/stones/stones.mjs:669-675 says so in its own words.
+ *
+ * MEASURED, it is 24.485 px at mid-board (y 361), running 21.17 at y=120 to
+ * 28.19 at y=630 — output/stonescale/ssfit.mjs, pxPerCell(y) = quadW(y)/N with
+ * N = 37.5327 cells measured over 11 of the reference's own dot runs
+ * (output/stonescale/RULER-FIT.json). So the anchor was 2.042x TOO LARGE, which
+ * makes every reference LENGTH in tiles 2.042x too SMALL and every reference
+ * AREA in tiles^2 4.170x too small. That is the inverted stone-size verdict of
+ * output/stonescale/CONTRADICTION.txt, at its source.
+ *
+ * The SHAPE of refTileAt was already right (it carries the anchor across depth
+ * on the quad-width profile); only the anchor was wrong, and quadW(y)/N is
+ * exactly what that shape collapses to once the anchor is measured.
+ *
+ * ⚠ NUMBERS IN output/stones/stones.mjs MOVE. That is the point — see output/ruler/SWEEP.txt.
+ * RULER SWEEP, 2026-08-22. */
+const REF_ANCHOR_RETIRED = 50;                 // ✗ what was typed here, for the sensitivity rows
+const REF_CELL = refCellPx();                  // MEASURED, per depth
 const SYN_D      = [14, 30];      // px, the two synthetic ground truths, C1
 
 const out = [];
@@ -666,16 +704,20 @@ try {
   say(`      band width          ${f(refHist.mode, 1)} px   (needs the reference's inset)`);
   say(`      period / 2          ${f(refPer.P / 2, 1)} px   (needs walls to be one tile — false on ours)`);
   say(`      period / ours-period ${f(refPer.P / oursPer.P, 1)} px   (needs the two layouts to match)`);
-  say(`    ADOPTED: ${REF_ANCHOR} px per tile AT MID-BOARD — the same number every earlier`);
-  say('    round used, kept for continuity, and now correctly carried across depth');
-  say('    by the quad-width profile instead of applied flat. IT IS ASSERTED, NOT');
-  say('    DERIVED, and this file will not pretend otherwise. The three candidates');
+  say(`    DERIVED: ${f(REF_CELL.at(yMid), 3)} px per tile AT MID-BOARD — pxPerCell(y) = quadW(y)/N,`);
+  say(`    N = ${f(REF_CELL.N, 4)} cells MEASURED over ${REF_CELL.nRuns} of the reference's own dot runs`);
+  say('    (output/stonescale/ssfit.mjs -> RULER-FIT.json). IT IS DERIVED, NOT ASSERTED.');
+  say(`    ✗ THE RETIRED ANCHOR WAS ${REF_ANCHOR_RETIRED} px (RULER SWEEP 2026-08-22). It was`);
+  say(`    ${f(REF_ANCHOR_RETIRED / REF_CELL.at(yMid), 3)}x too large, so every reference LENGTH in tiles this file used to print`);
+  say(`    was that factor too SMALL and every AREA ${f((REF_ANCHOR_RETIRED / REF_CELL.at(yMid)) ** 2, 3)}x too small. The three candidates`);
   say(`    above span ${f(Math.min(refHist.mode, refPer.P / 2, refPer.P / oursPer.P), 0)}..${f(Math.max(refHist.mode, refPer.P / 2, refPer.P / oursPer.P), 0)} px, so a reference size quoted in CELLS`);
   say(`    carries roughly a x${f(Math.max(refHist.mode, refPer.P / 2, refPer.P / oursPer.P) / Math.min(refHist.mode, refPer.P / 2, refPer.P / oursPer.P), 1)} uncertainty. EVERY CONCLUSION BELOW IS`);
   say('    STATED ON THE RULER-FREE STATISTIC, WHICH CARRIES NONE OF IT.');
-  const refTile0 = REF_ANCHOR;
+  const refTile0 = REF_CELL.at(yMid);          // ✗ was REF_ANCHOR (50). RULER SWEEP 2026-08-22.
   const refTileAlt = refHist.mode;
-  const refTileAt = (y) => refTile0 * refScaleAt(y);
+  /* identical in shape to `refTile0 * refScaleAt(y)`; with a MEASURED anchor it
+   * collapses to quadW(y)/N exactly, which is what REF_CELL.at is. */
+  const refTileAt = (y) => REF_CELL.at(y);
   say(`  ADOPTED  tile(y) = ${f(refTile0, 2)} px x quadWidth(y)/quadWidth(${Math.round(yMid)})`);
   say(`           = ${f(refTileAt(QUAD.yTop), 1)} px at the far row, ${f(refTileAt(yMid), 1)} px at mid-board,` +
       ` ${f(refTileAt(QUAD.yBot), 1)} px at the near row.`);
@@ -1105,7 +1147,8 @@ try {
   writeFileSync(join(HERE, 'STONES.json'), JSON.stringify({
     ruler: { oursBandModeCells: oursHist.mode, oursPredictCells: predict,
              oursPeriodCells: oursPer.P, refBandModePx: refTileAlt,
-             refPeriodPx: refPer.P, refTileAdopted: refTile0, refAnchorAsserted: REF_ANCHOR,
+             refPeriodPx: refPer.P, refTileAdopted: refTile0, refAnchorDerived: REF_CELL.at(yMid),
+             refAnchorRetired: REF_ANCHOR_RETIRED, refAnchorN: REF_CELL.N,
              oursBandCells: 1 + 2 * OP.RECESS_M,
              refBandY, oursRows: [rowLo, rowHi], oursBandY },
     ref: { band: { ...refBandS, Dc: undefined }, all: { ...refS, Dc: undefined }, amp: refAmp },

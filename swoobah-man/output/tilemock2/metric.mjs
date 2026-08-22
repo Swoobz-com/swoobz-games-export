@@ -2,11 +2,40 @@
  * the tile measurement, so "same instrument on both" is a property of the call
  * graph and not a claim in a report.
  *
- * Everything here operates on an image already at 50 px/tile.
+ * ⚠ THE "50 px/tile" IN THE LINE ABOVE WAS RETIRED ON 2026-08-22. See PXT below.
+ * Everything here operates on an image whose tile size the CALLER states or the
+ * ruler DERIVES — nothing here knows a tile size on its own any more.
  */
 import { lumB, hsv, s2l, isLavaPx, median, quant, meanOf } from './lib2.mjs';
 
-export const PXT = 50;              // px per tile, the reference's own scale
+/* ── THE RULER OF RECORD, DERIVED ───────────────────────────────────────────
+ * This module is imported by both the reference bar and the tile measurement,
+ * so whatever it calls "the tile size" becomes the tile size of the whole round.
+ * It is now a DERIVATION, taken from the camera/lattice solve of the board being
+ * measured. RULER SWEEP, 2026-08-22 — output/ruler/RULER.json. */
+export { tilePxOf, requireTilePx, refCellPx, ourCellPx, renderTilePx, RETIRED }
+  from '../ruler/ruler.mjs';
+
+/* ── ✗ STRUCK 2026-08-22 — RETIRED, NOT DELETED ─────────────────────────────
+ *      export const PXT = 50;      // px per tile, the reference's own scale
+ *
+ * IT WAS NEVER THE REFERENCE'S OWN SCALE. The reference is a pitched photograph
+ * and its px/cell is 21.17 at y=120 rising to 28.19 at y=630 — it is not one
+ * number at all (output/stonescale/STONESCALE.json ruler.ref.pxPerCell, measured
+ * by output/stonescale/ssfit.mjs). 50 was only ever true of OUR board at OUR
+ * camera, and only as a RENDER TARGET.
+ *
+ * This constant had NO derivation site. The trail behind it ends at an ASSUMED
+ * 46 px (output/tilemock/refscale.mjs:4-5) and a say() string ASSERTING 50
+ * (output/tilemock2/refbar.mjs:35). It inverted a recorded stone-size verdict
+ * and stood for months — output/stonescale/CONTRADICTION.txt:84,:169.
+ *
+ * IT IS KEPT EXPORTED ON PURPOSE. output/ruler/_control-scale.mjs runs its
+ * must-fail arm through this very export; if it were deleted the control would
+ * lose the ability to demonstrate that it can see the defect. Do not read it as
+ * a tile size. Anything that needs one calls tilePxOf / ourCellPx / refCellPx /
+ * renderTilePx above. */
+export const PXT = 50;              // ✗ RETIRED 2026-08-22 — see the block above
 
 /* ── masks ──────────────────────────────────────────────────────────────── */
 

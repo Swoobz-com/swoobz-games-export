@@ -38,6 +38,15 @@ import { execFileSync } from 'node:child_process';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { masks, cc, edt, PXT } from '../tilemock2/metric.mjs';
+/* ── ✗ THE PXT IMPORTED ABOVE IS RETIRED (2026-08-22) ───────────────────────
+ * It is still imported because it is still the RENDER TARGET this file shoots
+ * our board at (devW = round(PXT/per*V.W), below) — but it was ALSO being used
+ * as the ruler for the REFERENCE crop, which is a different image at a
+ * different scale. Every "REFERENCE ... / TILE" row was therefore ~2.04x too
+ * small. Each subject now carries its OWN tile size (`tile` on each row).
+ * ⚠ THE REFERENCE COLUMN'S "/ TILE" ROWS MOVE — output/ruler/SWEEP.txt. */
+import { refCellPx, renderTilePx } from '../ruler/ruler.mjs';
+const REF_CELL = refCellPx();
 import { openPage, loadPixels, savePixels, crop, median, quant, meanOf, REF }
   from '../tilemock2/lib2.mjs';
 
@@ -333,7 +342,9 @@ const ref = crop(refFull, 330, 120, 700, Math.min(700, refFull.h - 120));
 say(`  DOT STATISTICS — ${TAG}${GITREF ? `  (js/game.js from git ${GITREF})` : '  (working tree)'}`);
 say('  ' + '-'.repeat(76));
 say(`  board rendered ${shots.devW} device px wide so a mid-board cell is ${PXT} px · CAM_Z ${shots.z}`);
-say(`  ROI ${ROI_PX}x${ROI_PX} = ${(ROI_PX / PXT).toFixed(0)}x${(ROI_PX / PXT).toFixed(0)} cells`);
+say(`  ROI ${ROI_PX}x${ROI_PX} = ${(ROI_PX / PXT).toFixed(0)}x${(ROI_PX / PXT).toFixed(0)} cells (OUR board, at the render target)`);
+say(`  RULERS: ours ${PXT} px/tile (render target) · reference ${REF_CELL.at(360).toFixed(2)} px/cell at the crop's mid depth`);
+say('          — one number per SUBJECT. ✗ before 2026-08-22 both columns divided by 50; see output/ruler/SWEEP.txt.');
 say(`  reference ${refFull.w}x${refFull.h} native, crop ${ref.w}x${ref.h} at 330,120 — the SIDE-BY-SIDE window`);
 say('');
 
@@ -344,11 +355,16 @@ for (const [nm, img] of [['REFERENCE', ref], ['BOARD', board]]) {
   const { dots, pitch } = D;
   const ink = D.total;
   const dotInk = D.unionInk;
+  /* THE RULER OF THIS SUBJECT, not of the other one. The reference crop is
+   * crop(refFull, 330, 120, 700, ...) so its depths are y 120..600 of the
+   * reference frame and its mid depth is 360. Our board is rendered so a
+   * MID-BOARD cell is the render target. RULER SWEEP 2026-08-22. */
+  const tile = nm === 'REFERENCE' ? REF_CELL.at(360) : renderTilePx('25x50', 'dots/dotstat.mjs');
   const r = {
-    nm, n: dots.length, pitch, stone: sf.floor,
+    nm, n: dots.length, pitch, stone: sf.floor, tile,
     hot: D.hot, white: D.white, unionPx: D.unionPx, roiPx: img.w * img.h,
-    tilePitch: PXT,
-    dotsPerTile: PXT / pitch,
+    tilePitch: tile,
+    dotsPerTile: tile / pitch,
     area: median(dots.map((d) => d.area)),
     beadD: median(dots.map((d) => 2 * Math.sqrt(d.area / Math.PI))),
     d50: median(dots.map((d) => d.d50)),
@@ -377,14 +393,14 @@ line('dot PITCH, px (nearest neighbour, median)', R.pitch, B.pitch, 2);
 line('  = dots per TILE', R.dotsPerTile, B.dotsPerTile, 3);
 say('');
 line('BEAD diameter, px (equiv-area of warm core)', R.beadD, B.beadD, 2);
-line('  bead diameter / TILE', R.beadD / PXT, B.beadD / PXT, 3);
+line('  bead diameter / TILE', R.beadD / R.tile, B.beadD / B.tile, 3);
 line('  bead diameter / PITCH', R.beadD / R.pitch, B.beadD / B.pitch, 3);
 say('');
 line('GLOW D50 (FWHM) diameter, px', R.d50, B.d50, 2);
-line('  D50 / TILE', R.d50 / PXT, B.d50 / PXT, 3);
+line('  D50 / TILE', R.d50 / R.tile, B.d50 / B.tile, 3);
 line('  D50 / PITCH', R.d50 / R.pitch, B.d50 / B.pitch, 3);
 line('GLOW D10 diameter, px', R.d10, B.d10, 2);
-line('  D10 / TILE', R.d10 / PXT, B.d10 / PXT, 3);
+line('  D10 / TILE', R.d10 / R.tile, B.d10 / B.tile, 3);
 line('  D10 / PITCH', R.d10 / R.pitch, B.d10 / B.pitch, 3);
 line('CORE-TO-HALO  D50 / D10', R.d50 / R.d10, B.d50 / B.d10, 3);
 say('');
