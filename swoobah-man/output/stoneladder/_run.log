@@ -1,0 +1,76 @@
+THE STONE RE-TEXTURE LADDER — FIVE BOARDS, ONE BROWSER PROCESS
+====================================================================================================================================
+GOVERNED BY output/stoneladder/PREREG.txt, committed 51b014a BEFORE this file existed.
+repo HEAD 51b014a   js/game.js blob 16d729e18cfa2b49b4d636a75f118d9d06948bd7   sha256[0:12] 11c8427b23fc   port 5920
+
+js/game.js AS IT STANDS, EVERY CONSTANT RE-READ FROM SOURCE THIS RUN (line numbers resolved at run time):
+   COB_S          :2808  0.286
+   COB_JIT        :2809  0.4
+   COB_MERGE      :2810  0.2
+   COB_BIG        :2811  3.4
+   COB_GROUT      :2812  0.062
+   COB_GROUT_D    :2813  0.6
+   COB_CONTACT    :2823  0.22
+   COB_AO_A       :2893  1.4994
+   COB_VAR        :2896  0.3
+   COB_BEV        :2926  0.18
+   COB_GRAIN      :2927  0.1
+   RECESS_M       :2724  0.42
+   FACE_ON        :3241  true
+   FACE_K         :3250  0.367
+   FACE_SEAM_G    :3432  3
+   TROUGH_FACING  :3097  true
+
+⚠ COB_AO_A IS NOT A LADDER AXIS. It is 1.4994 on every arm, unmoved, per the prereg.
+⚠ NO ART CONSTANT ON DISK MOVED. The arms are runtime hooks; the only js/ change this round
+  made is three NEW probe seams beside the existing cobS one (RECESS.cobGrout/cobGroutD/cobMerge).
+
+====================================================================================================================================
+0. THE ARITHMETIC THE PREREG DEMANDS BE FACED, AND ONE CORRECTION TO IT
+====================================================================================================================================
+  THE PREREG MODEL:  seam density  ~  COB_GROUT / COB_S.
+  READING THE INSTRUMENT ITSELF (output/cracks/crackdet.mjs:152-166) SHARPENS IT, AND THE
+  SHARPENING MATTERS FOR HOW THIS LADDER IS READ:
+    - `ridges()` applies NON-MAXIMUM SUPPRESSION along the ridge normal. What it returns is a
+      ONE-PIXEL SKELETON, not a band. So the density is a LENGTH per unit area, not an area
+      fraction — and a WIDER seam does not, by itself, raise it at all.
+    - the Hessian is GAMMA-NORMALISED (crackdet.mjs:100-104): "the response of an ideal line
+      INDEPENDENT of its width". Width is DESIGNED OUT of the response on purpose.
+    => COB_S enters as 1/COB_S and that half of the prereg model is right and if anything
+       understated. COB_GROUT enters ONLY as DETECTABILITY — whether a seam wins the
+       anisotropy gate and the NMS at some scale — not as a proportionality.
+  THAT IS A PREDICTION AND IT IS ON THE RECORD BEFORE THE ARMS RUN: A3 (width scaled with
+  the stone, contrast held) SHOULD NOT restore the shipped density, even though the prereg
+  model says it should. A2 (contrast) is where the prereg model and this reading disagree.
+
+  THE SCALE-FREE ANCHOR SETS COB_S: 0.286 * 3.075 / 1.448 = 0.6074 cells
+  (RESOLVE.txt:249 — stones per dot pitch REF 1.448 vs OURS 3.075). CITED, not chosen.
+  THE DENSITY-HOLDING GROUT: 0.062 * 0.6074/0.286 = 0.1317 cells half-width.
+
+  AND THE REACHABILITY ARITHMETIC, DONE HERE SO NOTHING IS FITTED TO 0.0841 LATER:
+     to HOLD density at COB_S 0.6074 needs COB_GROUT x 2.124 = 0.1317
+     to also RAISE it 2.70x needs COB_GROUT x 5.72 = 0.3549 cells HALF-width,
+     i.e. a grout 0.710 cells wide against a 0.6074-cell stone — GROUT WIDER THAN STONE.
+     THE PREREG SAID THAT WOULD BE ABSURD AND THE ARITHMETIC AGREES. NO ARM DOES IT.
+
+====================================================================================================================================
+1. THE SHIPPED ARM, AND THE PINS EVERY OTHER ARM INHERITS FROM IT
+====================================================================================================================================
+  A0 dots-off  1131x1989  raw-RGBA sha256 e85182d045641274dab3b3146fcc2e379042591f5d16a51ec59b113613447534
+  A0 dots-on   1131x1989  raw-RGBA sha256 38ad75627376a92fac70b7b9f52c948c524d432142ce18a7f76a1d8486f8b5b0
+  SEAM PIN     depth bin y 1589-1986   face height h 25.88 px   (452 camera-facing walks)
+               every arm below is measured in THIS bin at THIS h. Each arm's own re-picked
+               bin is printed beside it so the instrument's instability stays visible.
+  RULER (DERIVED, output/ruler/ruler.mjs ourCellPx): far row 42.31 px/cell .. near row 72.04 px/cell, mid 53.59
+        reference (DERIVED, refCellPx): y120 21.17 .. y630 28.19, mid(y361) 24.49 px/cell
+        MEASURED MATCHED SCALE for putting the reference beside us: x 2.1888. The retired 50 px/tile is NOT used anywhere in this file.
+  DOT PITCH (fitted on the SHIPPED dots-on frame, rvdots.mjs, RESOLVE's own route):
+        pitch(y) = 42.934 + 0.00959 * y      12 runs kept of 12
+
+  CROPS CHOSEN BY MEASUREMENT (camera-facing face footprint, 40588 px over the whole frame):
+     FAR  x 20 y 300 400x260  — 5518 face px inside the window
+     NEAR x 710 y 1633 400x260  — 9328 face px inside the window
+
+====================================================================================================================================
+2. THE ARMS
+====================================================================================================================================

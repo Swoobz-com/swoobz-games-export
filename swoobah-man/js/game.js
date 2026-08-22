@@ -3909,6 +3909,8 @@
                    trough: TROUGH_A, seat: SEAT_A,
                    long: DOT_LONG, short: DOT_SHORT, ao: COB_AO_A,
                    crack: CRACK_A, crackLit: CRACK_LIT, cobS: COB_S,
+                   /* the STONE LADDER's three further axes — see RECESS.cobGrout */
+                   cobGrout: COB_GROUT, cobGroutD: COB_GROUT_D, cobMerge: COB_MERGE,
                    faceK: FACE_K, faceShade: FACE_SHADE,
                    faceCk0: FACE_CK0, faceCk1: FACE_CK1,
                    faceSeamG: FACE_SEAM_G, faceSeamEmit: FACE_SEAM_EMIT };
@@ -8770,6 +8772,65 @@
             recCob = null; recRaster = null; texBake = null;
           }
           return COB_S;
+        },
+        /** ── THE STONE LADDER'S THREE FURTHER SEAMS — WIDTH, CONTRAST, SLAB ──
+         *
+         *  `cobS` above is the SIZE axis and it was the only cobble seam that
+         *  existed. The STONE RE-TEXTURE LADDER (output/stoneladder/PREREG.txt)
+         *  needs three more, and it needs them for a reason that is arithmetic
+         *  rather than convenience: the measured seam density goes as
+         *  COB_GROUT / COB_S, so an arm that moves ONLY `cobS` moves the
+         *  statistic the WRONG WAY and there is no way to hold it — let alone
+         *  raise it — without a second axis in the same browser process. A round
+         *  that had to write js/game.js once per arm would be comparing five
+         *  BUILDS, not five boards, which is the defect `cobS`'s own header
+         *  exists to prevent.
+         *
+         *    cobGrout(x)   COB_GROUT   the grout HALF-WIDTH in cells   <- WIDTH
+         *    cobGroutD(x)  COB_GROUT_D how far DOWN the grout goes  <- CONTRAST
+         *    cobMerge(x)   COB_MERGE   chance two cells are ONE cobble <- SLAB
+         *
+         *  WHICH BAKES EACH ONE DROPS IS NOT UNIFORM AND THAT IS DELIBERATE.
+         *  `recessCobbles()` memoises the lattice — the sites, the union-find
+         *  merge, the per-cobble centroids and radii — in `recCob`, and it is a
+         *  function of COB_S, COB_JIT, COB_MERGE, COB_BIG and COB_VAR
+         *  (js/game.js:4192-4225). COB_MERGE is in that list, so `cobMerge`
+         *  MUST drop `recCob` for the same reason `cobS` does: rebuilding only
+         *  the two rasters would re-derive them from the OLD union-find and hand
+         *  back a board that is byte-identical to the one before the probe.
+         *  COB_GROUT and COB_GROUT_D are NOT in that list — they are read live
+         *  by the shader at js/game.js:4789 and :4838, inside the block that has
+         *  already established the pixel lies between two DIFFERENT cobbles — so
+         *  dropping the lattice for them would be a cost with no effect, and
+         *  claiming otherwise in a comment would be worse than not writing one.
+         *
+         *  ALL THREE INVALIDATE UNCONDITIONALLY. Setting the value already on
+         *  disk still costs a rebake. A hook that is inert at exactly the
+         *  shipped value is a stale-number generator (§4.0a carry item 1), and
+         *  this whole round is five boards measured against each other, so a
+         *  stale one would be indistinguishable from a result.
+         *
+         *  `null` restores what the SOURCE says, never what a probe left. */
+        cobGrout: function (x) {
+          if (x !== undefined) {
+            COB_GROUT = x === null ? REC_SHIP.cobGrout : +x;
+            recRaster = null; texBake = null;
+          }
+          return COB_GROUT;
+        },
+        cobGroutD: function (x) {
+          if (x !== undefined) {
+            COB_GROUT_D = x === null ? REC_SHIP.cobGroutD : +x;
+            recRaster = null; texBake = null;
+          }
+          return COB_GROUT_D;
+        },
+        cobMerge: function (x) {
+          if (x !== undefined) {
+            COB_MERGE = x === null ? REC_SHIP.cobMerge : +x;
+            recCob = null; recRaster = null; texBake = null;
+          }
+          return COB_MERGE;
         },
         /** THE BEVEL ALONE, and it exists because `flat` is SEVEN variables.
          *
