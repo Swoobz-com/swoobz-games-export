@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>SWOOBAH MAN · XL BOARD · STAGE 1</title>
+<!-- THE STAGE-1 TEST BUILD, AND ITS OWN ENTRY POINT.
+     index.html is untouched and still loads js/game.js and the 25x50 board.
+     This page loads ONLY js/boardxl.js. That is the switch: the two boards
+     have no line of code and no constant in common, so nothing from the old
+     one can leak into the new one by accident.
+
+     The four money files — round.js, math.js, tables.js, entities.js — are
+     not loaded here at all. There is no money on this page and nothing to
+     settle. -->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #08070b; color: #d8d6e0;
+    font: 13px/1.5 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
+  .wrap { display: flex; flex-direction: column; height: 100%; }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 10px 16px;
+    border-bottom: 1px solid #211e2a; flex: 0 0 auto; }
+  header b { letter-spacing: .16em; font-weight: 700; }
+  header .tag { color: #6c6880; letter-spacing: .1em; }
+  header .warn { color: #ff5f6d; margin-left: auto; }
+  /* #stage is DELIBERATELY not the plate's aspect. The board has to letterbox
+     inside whatever box it is given, and a box that already matches proves
+     nothing about that. */
+  #stage { flex: 1 1 auto; min-height: 0; padding: 16px; display: flex;
+    align-items: center; justify-content: center; }
+  canvas { display: block; background: #0b0a0e; border-radius: 6px;
+    box-shadow: 0 18px 60px rgba(0,0,0,.7); }
+  footer { flex: 0 0 auto; padding: 8px 16px; border-top: 1px solid #211e2a; color: #6c6880; }
+  kbd { background: #1b1824; border: 1px solid #2e2a3a; border-radius: 3px; padding: 0 5px; color: #b9b4c8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <b>SWOOBAH MAN</b>
+    <span class="tag">XL BOARD · STAGE 1 · BOARD ONLY</span>
+    <span class="warn" id="warn"></span>
+  </header>
+  <div id="stage"><canvas id="screen"></canvas></div>
+  <footer>
+    <kbd>G</kbd> grid overlay &nbsp;·&nbsp; <kbd>L</kbd> lava wash &nbsp;·&nbsp;
+    nothing is drawn on the board — no dots, no cast, no money.
+  </footer>
+</div>
+
+<script src="js/boardxl.js"></script>
+<script>
+(function () {
+  'use strict';
+  var B = window.SwoobahBoardXL;
+  var canvas = document.getElementById('screen');
+  var ctx = canvas.getContext('2d');
+  var stage = document.getElementById('stage');
+  var showGrid = false, showLava = true;
+
+  document.getElementById('warn').textContent =
+    B.GRID_READY ? '' : 'GRID PARKED — 29x19 does not match this plate (73% vs a 95% bar)';
+
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var cs = getComputedStyle(stage);
+    var availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var availH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    /* THE CANVAS TAKES THE WHOLE BOX AND THE BOARD LETTERBOXES INSIDE IT.
+       Sizing the canvas to the plate's aspect instead would make the letterbox
+       invisible — and the letterbox is the thing being checked. */
+    canvas.width = Math.max(1, Math.round(availW * dpr));
+    canvas.height = Math.max(1, Math.round(availH * dpr));
+    canvas.style.width = availW + 'px';
+    canvas.style.height = availH + 'px';
+    paint();
+  }
+
+  function paint() {
+    B.draw(ctx, canvas.width, canvas.height, { grid: showGrid, gridLava: showLava });
+  }
+
+  window.addEventListener('keydown', function (e) {
+    var k = e.key.toLowerCase();
+    if (k === 'g') { showGrid = !showGrid; paint(); }
+    if (k === 'l') { showLava = !showLava; paint(); }
+  });
+  window.addEventListener('resize', resize);
+
+  B.load(function () { resize(); window.BOARD_XL_READY = true; });
+  resize();
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read the 🟢 SESSION 17 BRIEF below — it is a complete zero-context
+For the next Opus 5 session. **Read the 🟣 SESSION 18 BRIEF below — it governs the BOARD and
+is a complete zero-context brief.** After it, the 🟢 SESSION 17 BRIEF still governs everything
+that is not the board. Older note: **Read the 🟢 SESSION 17 BRIEF below — it is a complete zero-context
 brief, it GOVERNS wherever it disagrees with an older block, and its §1 is a dirty working tree you
 must deal with before you run anything.** The two blocks above it (the STANDING RULES and the
 PINNED REFERENCE PATHS) are both still in force. Then the SESSION 16 block for Tim's six disposed
@@ -13,6 +15,480 @@ older one is a record of what was true then, not an instruction for now.
 
 Working dir: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
 This game: `swoobah-man/` — open it by double-clicking `index.html` (zero build).
+
+---
+
+# 🟣 SESSION 18 BRIEF — THE XL BOARD. READ THIS FIRST; IT GOVERNS.
+
+*Written 2026-08-23 for the next Opus 5 session. This block supersedes the 18a–18h blocks below
+it on every point of disagreement — those are kept as the working record, not as instructions.
+Everything below §7 in this file describes the OLD 25×50 board and is historical.*
+
+---
+
+## 1 · Where the work stands in one paragraph
+
+Tim declared a clean slate on the board: it is now a **pre-painted image**, not procedural. The
+old 25×50 board, the stone renderer, the recessed-lava shader, the POV camera solve and every
+`RECESS_*` / `FACE_*` / `COB_*` constant are **parked, not deleted** — `index.html` still runs
+them unchanged. On the new board, Tim has now **authored a complete playable map by hand** in a
+browser tool built for the purpose. **The board is done. Nothing is wired into the game yet.**
+
+**The one file that matters: `characterpacman/route-xl-tim-57x29.json`.** It is Tim's finished
+board — lava, walking route, dots, ghost house, tunnels — and it is the input to whatever
+happens next.
+
+## 2 · What Tim's board actually is
+
+| layer | grid | content |
+|---|---|---|
+| **lava / walls** | 40 × 22 | 628 walkable cells, ghost house 7×3 at (16,10), tunnel rows 10 and 11 |
+| **route** (walking lanes) | 57 × 29 | 476 lane squares, one connected piece, single file |
+| **dots** | 57 × 29 (same grid) | 465 dots + 4 power pellets |
+
+Verified by re-deriving every number from the rows rather than trusting the export
+(`node _qa-xl-boarddiff.mjs <spec.json>`): route connected, **0 dots off the route, 0 pellets on
+lava, 0 in the ghost house, 0 cut off, 0 lanes on lava.**
+
+**Known and accepted:** 4 "two lanes side by side" — all four are the **tunnel mouths**
+(0,13)(0,14)(55,13)(55,14), not the maze proper. 7 lane dead ends: (8,4)(19,4)(35,4)(47,4)
+(7,15)(19,21)(36,21). 1 genuine undotted lane at (5,10); the other six blanks are tunnel-edge
+squares that should not carry dots anyway.
+
+**Not done and blocking nothing yet: there is no GATE and no SPAWN.** The gate is not
+decoration — in this game **cash-out is a PLACE, not a button**, so where it goes is a design
+decision Tim has to make. Ask him.
+
+## 3 · The tool, and how to change it
+
+`tools/mapeditor/mapeditor.html` — **double-click it, no server, no build.** Every asset is a
+data URI. Also published as an artifact Tim uses:
+`https://claude.ai/code/artifact/16a03efe-86e2-4116-b7df-7f91030e24a5`
+(republish by writing to that same artifact, never a new one).
+
+```
+# never edit mapeditor.html -- it is generated
+edit tools/mapeditor/mapeditor.template.html
+node tools/mapeditor/build.mjs            # inlines assets + mapspec; ASCII + element-id guards
+node tools/mapeditor/_qa-mapeditor.mjs    # real-pointer QA, exits non-zero on failure
+```
+
+Three layers (**Q** lava · **W** route · **D** dots), **H** hides the layers you are not editing,
+**P** previews the board the way the game will draw it. Read `tools/mapeditor/README.md`.
+
+**The bench instruments, all re-runnable:**
+`_qa-xl-decode.mjs` · `_qa-xl-decode-flat.mjs` · `_qa-xl-flatplate.mjs` (plate → flat board) ·
+`_qa-xl-align.mjs` · `_qa-xl-trace.mjs` · `_qa-xl-fit.mjs` · `_qa-xl-poscontrol.mjs` ·
+`_qa-xl-lattice.mjs` · `_qa-xl-rectify.mjs` · `_qa-xl-boardshot.mjs` · `_qa-xl-timcheck.mjs` ·
+`_qa-xl-tweak.mjs` · `_qa-xl-coarse.mjs` · **`_qa-xl-lanewidth.mjs`** (measures the corridor) ·
+**`_qa-xl-routecheck.mjs`** · **`_qa-xl-boarddiff.mjs`** (diff two pastes + re-derive all checks).
+
+## 4 · What to do next — in this order
+
+1. **Ask Tim for the GATE and the SPAWN.** Both are brushes in the Lava layer. Nothing downstream
+   is honest without them.
+2. **Then Stage 2, which has never been started: one character on the board.** Tim's original
+   staged instruction still stands verbatim — *exactly ONE character (Swoobah), walkable with the
+   existing input, movement clamped to the route. No dots, no ghosts, no rounds, no betting, no
+   win/lose.* Deliver frames at the centre corridor, the outer ring road, both tunnel mouths and
+   in front of the ghost house, near and far rows, so Tim can judge his size and see that his
+   feet land on stone.
+   **Movement runs on the 57×29 route grid**, not the lava grid. `route_rows` is the graph.
+3. **Only then** dots/scoring, and only when Tim orders it. *"Nothing beyond stage 2 is
+   authorized yet"* — he has extended that to the board authoring, not past it.
+
+**Two product decisions still open, both cheap now and expensive later:**
+- **The board is landscape 1.79 : 1** and fills **29 %** of a 412×915 phone. Landscape lock, or a
+  re-paint at a taller aspect?
+- **465 dots** is dense (arcade Pac-Man ships 240). Tim asked for "cover it all in dots" and that
+  is what it is, but it makes a long level.
+
+## 5 · Standing laws on this board
+
+- **The four money files are untouched and must stay so.** Verify every session, do not assert:
+  `round.js 13b4e581cfe83d73` · `math.js 0a59f712d542f846` · `tables.js 1114cf59e5cd9e2a` ·
+  `entities.js 00467a765edf182c`.
+- **The switch between old and new board is the ENTRY POINT, not a flag.** `boardxl.html` +
+  `js/boardxl.js` share no line of code and no constant with `js/game.js`. Keep it that way.
+- **`js/boardxl.js` still carries the 29×19 grid and its `isWalkable()` still throws.** That is
+  correct — that grid was disproved. When Stage 2 starts, feed it Tim's spec; do not revive the
+  old one.
+- **Never edit `mapeditor.html`**, and never quote a number from the editor's own report — the
+  `_qa-*` instruments re-derive from the rows and that is what goes in a message to Tim.
+
+## 6 · The findings that cost the most to get — do not re-pay them
+
+**`characterpacman/mapspec-xl.json` (the 29×19 spec) is NOT the maze the plate paints, and this
+is settled.** 73.0 % agreement against a pre-registered 95 % bar — but the verdict is the
+control, not the number: the same grid **shifted one cell right scores 72.3 %, flipped upside
+down 70.6 %.** ~70 % is what you score calling every cell walkway on a 71 %-walkway board. The
+ruler is proven: the identical pipeline scores the flat blueprint **100.00 %, 545/545, first
+guess, no fitting**. The plate's pools are **L-shapes**, mapspec's are rectangles, and
+**perspective maps convex to convex** — no camera solve will ever reconcile them. Re-deriving a
+grid from the art is also closed: lattice+phase sweep, real grid art spreads 56.3 points,
+this painting 8.7. **Do not reopen any of this.**
+
+**The corridor is 96 px** (distance transform, medial axis, on the 1740×1140 rectified board).
+That single measurement is what sizes a movement grid: **18×12 makes one square one corridor.**
+Tim chose a finer 57×29 so he could place lines precisely by hand — fine, but it means
+**auto-trace no longer applies to his board** (it assumes one square per corridor; at 3× finer it
+leaves junction blocks and can split the route). His hand-drawn route is better than the tracer
+here. The QA suite asserts trace only at 18×12 for exactly this reason.
+
+**Rectify through Tim's TRACED corners** (`output/boardxl/corner-seeds.json`), never the fit
+optimiser's — it wanders and put a pool on the board edge where the plate paints a ring road.
+
+**The plate is much darker than it looks.** A "bright" pool centre samples `rgb(123,33,22)`, and
+the stone grout glows, so the lava threshold is **0.35**, not 0.5, and the corridor histogram
+carries a crack-glow cluster below ~50 px that must be band-limited away.
+
+**Tim's hand-marking beats the classifier 13.6×** — his wall cells average 61 % lava, his
+walkable cells 4.5 %, with zero over-marking. When a human will trace it, let them.
+
+## 7 · Method lessons from this stretch, stated as rules
+
+- **A test that clicks buttons tests the buttons.** The route editor shipped completely broken —
+  every click resolved against the wrong grid — and every button-clicking test passed. If a tool
+  paints, the test must move a **real pointer** and assert the square that changed is the square
+  aimed at. `_qa-mapeditor.mjs` now does.
+- **A rule that fits the data structure is not a rule that fits the shape.** "Every nth column
+  AND every nth row" is correct for a lattice and places **zero** dots on a route made of lines.
+  Spacing had to become BFS distance along the path.
+- **Delete a check that cannot fail for the reason it names.** "Pellets sharing a square" read
+  148 on a perfect board — it had drifted into measuring the grid ratio. A false alarm is worse
+  than no check.
+- **An empty payload is not the absence of a payload**, and **assert byte-identity on every
+  migration** — two opposite boot bugs (never trace / always trace over the author's work) were
+  both caught only by comparing the loaded rows against the file.
+- **Locate, don't count.** "4 double-ups" sends someone hunting; "all four are the tunnel mouths
+  at (0,13)(0,14)(55,13)(55,14)" ends it.
+- **A patch script that asserts mid-way and dies leaves the file unwritten** — a whole batch of
+  edits vanished silently and the next build failed on stale wiring. Write intermediates before
+  the risky assertion.
+
+**Saved globally, so a fresh session in an empty folder finds them:** the skill
+**`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
+`swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
+`spec-vs-artwork-agreement-gate`.
+
+---
+
+# 🔴 SESSION 18 (2026-08-22) — THE XL BOARD, CLEAN SLATE. STAGE 1 SHOT, MAPPING GATE **FAILED**.
+
+## ↳ SESSION 18h — PATH LIGHTS, AND WHY THE DOT PATTERN HAD TO BE REWRITTEN
+**Tim's authored route is in the repo: `characterpacman/route-xl-tim-57x29.json`** — his 40×22 lava
+map plus a hand-drawn **57×29 route, 470 lane squares, connected, 0 lanes on lava.** It is now what
+`tools/mapeditor/build.mjs` bakes in as the default, so a fresh visitor starts from his work.
+
+**HIS ASK:** *"can you make we leave a small mark on the ground so people know where they can walk?
+maybe a light bulb type of thing for the rest we can cover it all in dots"*. Built as **PATH
+LIGHTS**: every lane square carries a small cool-white mark set into the stone. Cool on purpose —
+the danger on this board is orange, so safe should not be. **The lights are permanent and the dots
+sit on top**, which is the real value: once a corridor is eaten clean, the path still reads.
+A **Preview** toggle (or **P**) draws the board the way the game will — plate, lights, dots, nothing
+else. `output/boardxl/tim/qa-preview-{flat,persp}.png`.
+
+**THE DOT PATTERN WAS STRUCTURALLY WRONG AND SILENTLY RETURNED ZERO.** "Every nth column AND every
+nth row" is a LATTICE rule, and a route made of one-square-wide LINES almost never satisfies both:
+a horizontal lane at row r only gets pellets if r happens to satisfy the row rule, so most corridors
+got none. Tim's 4/6 setting produced **0 dots** and looked like a broken button. Replaced with
+**spacing measured ALONG the path** — breadth-first distance from one end, a dot every Nth square.
+Verified against the bench (`_qa-xl-routecheck.mjs`) to the unit: **N=1 → 470, N=2 → 233,
+N=3 → 155, N=4 → 121.** Default **N=3 = a 92 px gap = one painted corridor**, the classic look;
+N=2 lands at 233, nearest the original Pac-Man's 240. **A rule that fits the data structure is not
+the same as a rule that fits the shape — check it against the shape.**
+
+**Two boot bugs, same family, both silent.** (1) A save written before the route layer had no route
+at all, so every dot control did nothing — now traced once on load, and the fill button **disables
+itself and says why** when the route is empty. (2) Boot then did the opposite: it flagged
+`needsRoute` unconditionally for a fresh visitor, so the spec's own hand-drawn route was loaded and
+**immediately traced over**. Only trace when the spec brought no route. Both were caught by
+asserting the loaded route is byte-identical to the file — do that on every migration.
+
+**Tim's route, located rather than counted** (`node _qa-xl-routecheck.mjs`): the **4
+two-lanes-side-by-side are all at the TUNNEL MOUTHS** — (0,13),(0,14),(55,13),(55,14) — not in the
+maze proper, so they read as deliberate. The **6 dead ends** are (8,4),(19,4),(35,4),(47,4),(7,15),
+(36,21). Shape: 56 junctions, 20 corners, 388 straight runs.
+**Note his squares are 31×39 px, 29% off square**, so a step-3 gap is 92 px across but 118 px down;
+57×37 would be square but would resample the route, so it is his call.
+
+**Still missing: no gate, no spawn.**
+
+## ↳ SESSION 18g — THE ROUTE EDITOR WAS BROKEN, AND A BUTTON-CLICKING TEST COULD NOT SEE IT
+Tim asked for a way to hide the layers he is not editing, and — in the same breath — to *"make sure
+the walking editor works that i can change it"*. He was right to say it twice.
+
+**THE BUG: every click in the ROUTE layer landed on the wrong square.** `cellFromEvent`, `spanC` and
+`spanR` still read *"is the layer `dot`?"* to decide which grid to hit-test against. The route layer
+had been added to the movement grid everywhere else but not there, so a click was resolved through
+the **40×22 lava grid** and painted a lane at, e.g., (3,2) when the pointer was over (1,1). Nothing
+threw, the panel numbers still moved, and every prior test passed — because those tests clicked
+BUTTONS. Fixed with a single predicate, `onMoveGrid()`, that all three now call, so they cannot
+drift apart again.
+
+**THE LESSON, AND IT IS NOW ENFORCED.** `tools/mapeditor/_qa-mapeditor.mjs` was rewritten to drive
+the editor with **real `page.mouse` moves at computed board coordinates**, and to assert that the
+square that changed is *the square aimed at* — left click adds, right click removes, a drag paints
+an unbroken run, mirror hits both sides. **A test that clicks buttons tests the buttons. If a tool
+paints, the test has to paint.** 13/13 green, and it exits non-zero on failure so it can gate.
+
+**"Only this layer"** (toolbar, or **H**) hides what is not being edited. Lava solo hides route and
+dots; route solo hides the lava wash and frontier; **dot solo keeps the route visible at half
+strength on purpose** — pellets are placed onto lanes, so hiding the lanes would make that layer
+unusable. The state persists. `output/boardxl/tim/qa-solo-{lava,route,dots}.png` show all three.
+
+**Still true and re-asserted every run:** 0 two-lanes-side-by-side, route connected, 0 lanes on
+lava, 0 dots off the route, and the 40×22 lava map byte-identical to `mapspec-xl-tim-40x22.json`.
+After trace + trim: **109 lanes, 105 dots + 4 power, 2 lane dead ends** (the only number still
+non-zero, and only if a clean Pac-Man maze is wanted). **No gate and no spawn placed yet.**
+
+## ↳ SESSION 18f — THREE LAYERS, TWO GRIDS. THE ROUTE IS SINGLE FILE BY CONSTRUCTION.
+Tim drew one line down the left of a corridor and two down the right
+(`output/boardxl/tim/walkingpath.jpg`): the ring road is **two lanes wide and he wants one**, and he
+asked for a separate grid for the walking route as well as for the dots.
+
+**THE MOVEMENT GRID'S SIZE IS A MEASUREMENT, NOT A TASTE CALL.** `_qa-xl-lanewidth.mjs` runs a
+distance transform over the walkable region of the flat plate and reads the corridor width off the
+medial axis: **96 px**, unambiguous (mode and mean agree; the 4–47 px cluster underneath is
+crack-glow in the stone, not corridors). **18×12 over the 1740×1140 board = 97×95 px squares** —
+one square IS one corridor, which is precisely why a route drawn on it cannot come out two lanes
+wide. Presets 21×14 / 20×13 / 18×12 / 17×11 all measure square; 18×12 is the default.
+
+**THE LAYOUT IS NOW: two grids, three layers.**
+- **Lava** on the fine grid (Tim's 40×22) — it has to hug freehand paint.
+- **Route** and **Dots** BOTH on the 18×12 movement grid. Sharing is deliberate: **a pellet has to
+  sit where the character can stand**, and a third grid would only create a way for that to stop
+  being true. The dot tools refuse to place off-route, and `dots_off_the_route` is a gate.
+- Layer keys: **Q** lava, **W** route, **D** dots.
+
+**The route renders as LINES, not filled squares** — stroked centre-to-centre, the way Tim drew it
+on paper. Filled squares hide the one thing being judged: whether a run is single file.
+
+**Auto-trace, and the two passes it needs.** `Trace the route from the lava` seeds every movement
+square whose lava cell is open floor, then runs **Zhang-Suen thinning** (it only removes squares
+whose removal keeps the route connected). **ZS alone is not enough** — it leaves four-way junctions
+as 2×2 blocks, which are exactly the "two lanes side by side" being complained about, so a second
+pass drops one corner of each surviving block and rolls it back if the route would split.
+`Trim the stubs` then prunes degree-1 chains up to 2 long — short enough to clear thinning artefacts,
+not long enough to eat a real dead-end corridor.
+**Result on Tim's map at 18×12: traced 122 lanes / 0 two-wide / 7 dead ends / connected; after trim
+109 lanes / 0 two-wide / 2 dead ends / connected / 0 on lava. Dots 105 + 4 power, 0 off route,
+0 lane squares bare.** The lava map is asserted byte-identical through all of it.
+
+**Export gained `movement_grid`, `route_rows`, and `pellets[]` entries now carrying `route_cell`
+plus `lava_cell`** — so a cell eat-test and a positional one can both be written from the file.
+
+**Build guard earned its keep twice.** The id cross-check in `tools/mapeditor/build.mjs` caught a
+second missing element. And a lesson about the patch workflow itself: **a patch script that asserts
+mid-way and dies leaves the file unwritten** — an entire batch of edits vanished silently and the
+next assembly failed on stale wiring. Write intermediate artefacts before the risky assertion, or
+re-run the whole batch.
+
+## ↳ SESSION 18e — THE DOT LATTICE IS NOW GENUINELY SEPARATE, AND HERE IS WHY IT HAD TO BE
+Tim asked to reset the board, change rows/columns, author dots there, and send both files for me to
+overlay. **The instinct behind that was right and the reason is measurable:** the wall grid's cells
+are **not square**. 40×22 over the 1740×1140 flat board is **43.5 × 51.8 px**, so an
+every-other-cell dot pattern lands **87 px apart across but 104 px down — 1.19× stretched**. That
+is what "it wont look good" was.
+
+So the dot layer got its **own lattice** (`S.dcols`/`S.drows`), sized for square PIXEL spacing, with
+presets **26×17 / 23×15 / 20×13 / 17×11** (all under 1.5% off square on this board) and a live
+"87 × 88 px · square" readout. Default **20×13 → 182 dots, 8 of 607 floor cells with no pellet
+near, 0 on lava, 0 doubled up.** 26×17 gives 332 dots, 23×15 gives 211, 17×11 gives 137.
+**Changing the dot lattice does not touch one wall cell** — asserted in the browser test against
+`characterpacman/mapspec-xl-tim-40x22.json`.
+
+**THE TRAP THAT WAS AVOIDED, AND MUST STAY AVOIDED.** A free-floating dot lattice would leave two
+coordinate systems for someone to reconcile at wiring time. The export carries **both**: `dot_rows`
+on the dot lattice, `dot_grid` giving its size, and a `pellets[]` array where every entry has
+`dot_cell`, the **`wall_cell` its centre falls in**, and a normalised `at` position. A cell-based
+eat test and a distance-based one can both be written from that file with nothing re-derived.
+New checks: pellets on a wall, in the house, cut off, **two sharing one wall square**, and floor
+with no pellet near. A pellet on lava is also ringed **red on the board**, not just counted.
+
+**Two defects this round, both worth remembering:**
+- **A blank dot layer still carried a grid size.** Tim's 40×22 export has 22 rows of 40 spaces, and
+  the legacy loader read that as "dot lattice = 40×22", so a fresh boot came up 19% off square.
+  Now the legacy path only fires if the spec actually contains a pellet. **An empty payload is not
+  the absence of a payload** — check the content, not the container.
+- **`$('bTim')` was referenced with no such element**, which threw on boot and blanked the whole
+  page with no clue why. It happened because a patch wrote the assembled file but not the head
+  fragment it was assembled from. `tools/mapeditor/build.mjs` now **fails the build** if the script
+  reaches for an id the markup does not have. Also: when a build has intermediate artefacts, write
+  back every one of them, or the next assembly silently reverts your edit.
+
+## ↳ SESSION 18d — TIM'S MAP IS IN THE REPO, AND DOTS ARE NOW THEIR OWN LAYER
+**`characterpacman/mapspec-xl-tim-40x22.json` is Tim's hand-authored map**, pasted from the editor:
+**40×22, 628 walkable, connected, 0 dead ends**, ghost house 7×3 at (16,10), tunnel rows 10 and 11,
+no gate or spawn placed yet, 367 open 2×2 blocks, not mirror symmetric. He went FINER than 29×19,
+not coarser — he wanted the walls to hug the paint, and at 40×22 they do.
+
+**HIS ASK, AND THE TRAP IN IT.** *"i want a new map/overlay for the dot since if i change rows
+coloums it wont look good."* The naive reading is a second, coarser lattice for pellets. **Do not
+build that.** A dot lattice that is not a sub-lattice of the movement grid puts pellets on cell
+CORNERS, and nothing can then eat one cleanly. What shipped instead: **the dot layer keeps its own
+SPACING but shares the wall grid's COORDINATES** — every nth column / every nth row, with a shift.
+Decoupled spacing, one coordinate system, every pellet on a real cell. Same visual result, no
+second frame of reference to reconcile later.
+
+**THE SPACING WAS CHOSEN FROM HIS MAP, NOT GUESSED** (`_qa-xl-dotplan.mjs`). Corridor thickness at
+40×22 is mode **2** (226 of 607 eatable floor cells). Every step/shift combination was scored on
+"floor cells with no pellet within one cell". **Step 2/2 shifted 1,1 wins: 161 dots, 1 bare cell
+(0.2%).** A dot on every floor cell would be 607 — far too many. That is the editor's default.
+
+**EDITOR NOW HAS TWO LAYERS** (`tools/mapeditor/`, rebuilt via `node tools/mapeditor/build.mjs`):
+`Walls & zones` and `Dots`, switched in the toolbar or with **D**. Two parallel arrays over one
+grid — which also fixed a latent bug: **painting a wall used to silently eat the pellet under it**,
+because dots lived inside the zone array. Old saves are migrated on load, not dropped.
+It **boots from Tim's 40×22 map** (his hand-marking beats the auto-classifier 13×, so a fresh
+visitor should not start from a seed). Dot-layer checks: pellets on a wall, pellets in the house,
+pellets cut off, floor with no pellet near, power-pellet count. Faint rings preview where the
+pattern would land before it is committed.
+
+**Verified in real Chrome, independently of the page's own checks** — the exported `dot_rows` were
+re-derived against `grid_rows`: 160 dots + 4 power, **0 on lava, 0 in the house, 0 off-pattern**.
+Never accept a tool's self-report; re-derive from its output.
+
+## ↳ SESSION 18c — TIM MARKED THE LAVA BY HAND. THE ANSWER IS RESOLUTION, NOT ALIGNMENT
+Tim marked the pools in the editor, screenshotted it to
+`C:/Users/Erstr/OneDrive/Bureaublad/characterpacman/overlaylavacheck.jpg` (copied to
+`output/boardxl/tim/`), and asked *"can we tweak the layout a little bit since the lava is still in
+there ... the rocks are a little bit in the tiles"*. Four measurements, all re-runnable:
+`_qa-xl-timcheck.mjs` · `_qa-xl-timrender.mjs` · `_qa-xl-tweak.mjs` · `_qa-xl-coarse.mjs`
+(plus `_qa-xl-decode-flat.mjs`, which puts FLAT-plate into the `.raw` cache).
+
+**HIS MARKING IS GOOD, AND THAT IS MEASURED, NOT FLATTERY.** Wall cells average **61.3% lava**,
+walkable cells **4.5%** — a 13.6× separation. Only **4** walkable cells exceed 35% lava (all 36–38%)
+and **zero** wall cells are under 12%. He did not over-mark anything. His read was recovered from
+the JPG differentially (screenshot cell vs the same cell of the clean flat plate, since the marks
+are a translucent wash) and **the read was verified by re-drawing it over the plate**
+(`output/boardxl/tim/TIM-marking-verify.png`) — quote nothing off an extraction you have not
+drawn back.
+
+**NUDGING THE GRID IS A DEAD END — CLOSED WITH A NUMBER.** Sliding the lattice ±½ cell in both axes
+and scaling it ±6% under his own marking: best case is **dy −0.1 cell for +0.5 points** of
+separation (0.568 → 0.574). It is not a registration error, so do not go looking for one again.
+**147 of 551 cells are partial** (20–80% lava) because the painted rims are not on any lattice.
+
+**THE REAL CAUSE IS THAT 29×19 IS TWICE TOO FINE.** A painted corridor is **two cells wide**, so
+**191 of his 395 walkable cells (48%) sit in an open 2×2 block.** At **14×10 one cell IS one
+corridor**: plazas fall to 15 (16%), **no walkable cell is above 35% lava at all**, connected, 4
+dead ends, 94.3% mirror-symmetric. 15×10 is near-identical and separates slightly better; 13×9 is
+borderline disconnected. Cell grows 60×60 → 124×114 px, so a 0.60-cell body goes from 12 px of
+rim clearance to **25 px** — which is the whole of "the rocks are in the tiles".
+Pictures: `output/boardxl/tim/COARSE-{14x10,15x10,13x9}-paint.png` and `-tim.png` (his marking
+majority-voted down, which scores worse than re-reading the paint — 23 plazas vs 15).
+
+**Editor defect found and fixed:** the cols/rows steppers moved ±2 (to keep an odd centre column),
+which made 14×10 **unreachable** from 29×19. Now ±1, plus preset buttons for 29×19 / 15×10 /
+14×10 / 13×9 that also drop the seed threshold to 0.25 (coarser cells average more stone in).
+**A control whose step size cannot reach the recommended value is a broken control** — check
+reachability, not just range.
+
+## ↳ SESSION 18b — TIM ASKED FOR A GRID HE CAN CLICK. IT IS BUILT: `tools/mapeditor/`
+Tim's words: *"could you give me a GRid where i can make where the dots are ... something where i
+can click squares to adjust"*. That is **road B made operable**, so it was built rather than
+debated. `tools/mapeditor/mapeditor.html` — **double-click it, no server, no build**; every asset
+is a data URI. Read `tools/mapeditor/README.md` before touching it.
+
+**What it does.** The plate rectified flat (so every cell is a square) with a live grid over it.
+Click to paint wall / walkable / dot / power pellet / ghost house / gate / spawn / tunnel; mirror
+mode, rectangle drag, undo/redo, a perspective "on the plate" view, localStorage autosave, and a
+copyable JSON spec. **It writes nothing into the game** — its only output is that JSON.
+The four money files are still byte-identical: `13b4e581cfe83d73` / `0a59f712d542f846` /
+`1114cf59e5cd9e2a` / `00467a765edf182c`.
+
+**The playability checks run live on every click** — connectivity, dead ends, mirror symmetry,
+stranded pellets, and **open 2×2 blocks**. That last one is there because it is the number that
+tells you the grid resolution is wrong, and it is already talking: **the auto-seed at 29×19 scores
+217 open 2×2 blocks.** A lattice game wants corridors, not plazas, so the painted corridors are
+about **two cells wide at 29×19** — i.e. the right grid for this painting is probably nearer
+**15×10**, or the corridors need repainting narrower. The editor has cols/rows steppers; that is
+the first experiment for whoever picks this up.
+
+**Four traps already paid for, do not re-pay them:**
+- **The flat board is rectified through TIM'S TRACED CORNERS** (`output/boardxl/corner-seeds.json`),
+  never the fit optimiser's. The optimiser wanders with nothing to lock onto — it pulled the
+  top-left corner ~100 px in and put a pool on the board edge where the plate paints a ring road.
+- **This plate is far darker than it looks.** A "bright" pool centre samples `rgb(123,33,22)`.
+  A half-the-pixels-are-lava seed rule under-marks badly, so the threshold defaults to **0.35** and
+  the slider re-reads live. Sliding and looking is the intended workflow, not a tuning session.
+- **A translucent wash is unreadable over this art** (everything is dark, so any wash muddies in).
+  What made the map legible was drawing the **wall/floor frontier as a white line with a black
+  under-stroke** — the frontier IS the maze. Reuse that anywhere the board is annotated.
+- **Non-ASCII must be escaped.** The artifact wrapper supplies `<head>`, so our own `<meta charset>`
+  lands too late and text mojibakes. Entities outside `<script>`, \uXXXX inside; `build.mjs`
+  asserts the output is pure ASCII.
+
+**Still waiting on Tim, unchanged:** which road (A re-paint / B author by hand / C drop the grid),
+and the board proportion (it is landscape 1.79:1 and fills 29% of a 412×915 phone).
+**Stage 2 (a character on the board) is still not started.**
+
+
+**Read `output/boardxl/STAGE1-REPORT.md` first — it is the complete record.** This block is the
+sixty-second version. It GOVERNS over every older block on the subject of the board, because Tim
+declared a clean slate: the 25×50 board, the 28×31 scaffold, the procedural stone renderer, the
+recessed-lava shader, the POV camera solve (`POV_KX` / `POV_KY` / `CAM_Z`), the face material and
+every `RECESS_*` / `FACE_*` / `COB_*` constant **do not apply to the new board and may not leak
+into it.** None of it was deleted — `index.html` still loads `js/game.js` and runs exactly as
+before.
+
+**THE ONE THING TO KNOW: `characterpacman/mapspec-xl.json` is not the maze
+`board-plate-XL.png` paints.** Not "needs tuning" — a different maze. Against the bar
+pre-registered in `output/boardxl/PREREG.md` before any number existed, with the board's four
+corners free to move so the grid got its best possible fit: **73.0 %** against a 95 % bar, lava
+recall 25–40 % against a 90 % bar, **21 pools painted vs 32 specified.** And the control that
+ends the argument — the same grid **shifted one cell right scores 72.3 %** and **flipped upside
+down 70.6 %**. Roughly 70 % is what you score by calling every cell "walkway" on a board that is
+71 % walkway.
+
+**The ruler is proven, so the picture is the problem.** The identical pipeline scores
+`board-blueprint-XL.png` — which IS mapspec rendered flat — at **100.00 %, 545 of 545, on its
+first guess with no fitting at all** (`_qa-xl-poscontrol.mjs`). Look at
+`output/boardxl/STAGE1-plate-vs-blueprint.png`: the plate un-projected to flat, above the
+blueprint, same scale. The plate's pools are **L-shapes and hooks**; mapspec's are rectangles —
+and a perspective projection maps convex to convex, so **no camera solve turns a rectangle into
+an L.** mapspec's four lava bars down col 1 and col 27 are simply not painted.
+
+**Re-deriving the spec FROM the art is not available either.** `_qa-xl-lattice.mjs` searches every
+lattice 9×7 … 44×30 with a sub-cell phase search. Art on a grid peaks hard and collapses half a
+cell off it: the blueprint spreads **56.3 points** (100.0 % → 43.7 %). The plate spreads **8.7**
+at 29×19 and never more than **12.7** anywhere. mapspec's 29×19 ranks **338th of 864**. The
+painting is freehand.
+
+**WAITING ON TIM — three roads, §5 of the report.** **A** re-paint from the blueprint (my
+recommendation: the maze's connected / 0-dead-end / symmetric properties are already proven, and
+the gate is built, so acceptance is one command); **B** hand-author a new mapspec off the
+painting and re-verify playability; **C** drop the grid and use Tim's trace as a free-form
+polygon mask — that one is a design change, not a mapping change.
+
+**ALSO WAITING: THIS BOARD IS LANDSCAPE.** 1.79 : 1, where the shipped board is 1 : 2. On a
+412×915 phone it fills **29.1 %** of the canvas — a band across the middle. Decide landscape-lock
+vs a different board proportion **before** the art is re-generated, because it sets the plate's
+aspect.
+
+**WHAT IS BUILT AND STANDS.** `boardxl.html` + `js/boardxl.js` — its own entry point, so the
+switch is structural: the two boards share no line of code and no constant. Plate renders
+full-frame, contain-fit, letterboxed at any canvas shape; `G` grid overlay, `L` lava wash; clean
+at all three viewports, no page errors. Frames in `output/boardxl/`:
+`STAGE1-board-{wide,tall,phone}.png`, `STAGE1-grid-*.png` (grid + mapspec's lava),
+`STAGE1-lattice-*.png` (lines only — the one that shows the corner solve landed; with the magenta
+on, a bad perspective and a wrong map look identical). `isWalkable()` **throws** while
+`GRID_READY` is false.
+
+**STAGE 2 WAS NOT STARTED**, per Tim's own instruction to report Stage 1 first if the bar failed.
+Putting Swoobah on this board today means a character strolling over painted lava in four places
+out of ten, with the movement code blameless.
+
+**The four money files are byte-identical** and nothing this session opened them:
+`round.js 13b4e581cfe83d73` · `math.js 0a59f712d542f846` · `tables.js 1114cf59e5cd9e2a` ·
+`entities.js 00467a765edf182c`.
+
+**METHOD THAT PAID, AGAIN.** The prereg was written before the measurement, so the FAIL could not
+be graded against a bar chosen after seeing it. The must-PASS positive control was what made the
+FAIL trustworthy — and it was needed, because the first sampler really was broken (it collapsed a
+33-point disc to one pixel and reported a suspiciously perfect bimodal split; caught by asking why
+a number was *too* clean).
 
 ---
 

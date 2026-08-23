@@ -1,0 +1,1976 @@
+<title>Swoobah Board Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap">
+
+<style>
+:root {
+  --ground:   #f2ece5;
+  --surface:  #fffdfa;
+  --surface2: #e9e1d6;
+  --sunken:   #ddd3c6;
+  --ink:      #1b1512;
+  --ink2:     #6d5f55;
+  --ink3:     #9b8d82;
+  --line:     #d9cfc2;
+  --accent:   #c2410c;
+  --accent-i: #ffffff;
+  --accent-w: #f7e5d9;
+  --ok:       #35704a;
+  --warn:     #9a6b12;
+  --bad:      #ab3a1e;
+  --ok-w:     #dfeee3;
+  --warn-w:   #f6ecd4;
+  --bad-w:    #f7e0d9;
+  --mat:      #14110f;
+  --mat-line: #2c2621;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground:   #12100e;
+    --surface:  #1a1613;
+    --surface2: #241f1a;
+    --sunken:   #0d0b0a;
+    --ink:      #f1e9e0;
+    --ink2:     #a5978d;
+    --ink3:     #7b6e65;
+    --line:     #332b25;
+    --accent:   #f2793d;
+    --accent-i: #1b1008;
+    --accent-w: #2e1c12;
+    --ok:       #74b184;
+    --warn:     #d6a83f;
+    --bad:      #e2694c;
+    --ok-w:     #16251a;
+    --warn-w:   #2a2210;
+    --bad-w:    #2d1712;
+    --mat:      #0c0a09;
+    --mat-line: #2c2621;
+  }
+}
+:root[data-theme="dark"] {
+  --ground:   #12100e;
+  --surface:  #1a1613;
+  --surface2: #241f1a;
+  --sunken:   #0d0b0a;
+  --ink:      #f1e9e0;
+  --ink2:     #a5978d;
+  --ink3:     #7b6e65;
+  --line:     #332b25;
+  --accent:   #f2793d;
+  --accent-i: #1b1008;
+  --accent-w: #2e1c12;
+  --ok:       #74b184;
+  --warn:     #d6a83f;
+  --bad:      #e2694c;
+  --ok-w:     #16251a;
+  --warn-w:   #2a2210;
+  --bad-w:    #2d1712;
+  --mat:      #0c0a09;
+  --mat-line: #2c2621;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.mono, code {
+  font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.lab {
+  font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+em.note {
+  font-family: Newsreader, Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.45;
+}
+
+.wrap { max-width: 1560px; margin: 0 auto; padding: 0 20px 70px; }
+
+/* ---------- head ---------- */
+header {
+  padding: 34px 0 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 30px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+h1 {
+  font-size: clamp(26px, 3.6vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 9px 0 0;
+  line-height: 1;
+}
+header .sub { max-width: 560px; margin: 10px 0 0; }
+.savechip {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  border: 1px solid var(--line);
+  padding: 6px 11px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+/* ---------- app shell ---------- */
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  gap: 22px;
+  align-items: start;
+}
+@media (max-width: 1040px) { .app { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- board ---------- */
+.boardbox {
+  background: var(--mat);
+  border: 1px solid var(--mat-line);
+  padding: 10px;
+  overflow: auto;
+  max-height: 78vh;
+}
+#board {
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  image-rendering: auto;
+}
+#board.panning { cursor: grab; }
+#board.panning:active { cursor: grabbing; }
+#board.readonly { cursor: default; }
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.bar + .bar { margin-top: 0; }
+.spacer { flex: 1 1 auto; }
+
+/* ---------- controls ---------- */
+button, select {
+  font-family: Archivo, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: border-color .12s, color .12s, background .12s;
+}
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--ink); }
+button:disabled { opacity: .38; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+button.on, button[aria-pressed="true"] {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-i);
+}
+button.ghost { background: transparent; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-child { border-radius: 2px 0 0 2px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 2px 2px 0; }
+.seg button.on { position: relative; z-index: 1; }
+
+/* ---------- side panel ---------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 14px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 15px 16px 17px;
+}
+.card > .lab { display: block; margin-bottom: 11px; }
+
+/* tool list */
+.tools { display: grid; gap: 5px; }
+.tool {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 11px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink2);
+}
+.tool .sw {
+  width: 20px; height: 20px;
+  border-radius: 3px;
+  border: 1px solid rgba(128,128,128,.35);
+  display: grid; place-items: center;
+}
+.tool .key {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  color: var(--ink3);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 1px 5px;
+}
+.tool.on { background: var(--accent); border-color: var(--accent); color: var(--accent-i); }
+.tool.on .key { color: var(--accent-i); border-color: rgba(255,255,255,.4); }
+
+/* rows */
+.row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 7px 0;
+}
+.row + .row { border-top: 1px solid var(--line); }
+.row .name { font-size: 13.5px; color: var(--ink2); font-weight: 500; }
+.row .val { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.chip {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.chip.ok   { background: var(--ok-w);   color: var(--ok); }
+.chip.warn { background: var(--warn-w); color: var(--warn); }
+.chip.bad  { background: var(--bad-w);  color: var(--bad); }
+
+/* sliders + steppers */
+.field { display: grid; gap: 6px; margin-bottom: 13px; }
+.field:last-child { margin-bottom: 0; }
+.field .head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.field .head .val { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink); }
+input[type=range] {
+  width: 100%; accent-color: var(--accent); height: 20px; margin: 0; cursor: pointer;
+}
+.step { display: inline-flex; align-items: stretch; }
+.step button { padding: 5px 10px; font-size: 14px; line-height: 1; }
+.step .n {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px; min-width: 42px; text-align: center;
+  display: grid; place-items: center;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: var(--surface2);
+  margin: 0 -1px;
+}
+
+/* export */
+textarea {
+  width: 100%;
+  height: 150px;
+  resize: vertical;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink2);
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 10px;
+}
+.hint { font-size: 12.5px; color: var(--ink3); margin: 9px 0 0; line-height: 1.45; }
+
+/* legend under board */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 6px 16px;
+  margin-top: 11px; font-size: 12.5px; color: var(--ink3);
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+
+.foot { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink3); }
+
+/* the two layers show different panels; one class on the shell switches them */
+body:not([data-layer="zone"])  .only-zone  { display: none; }
+body:not([data-layer="route"]) .only-route { display: none; }
+body:not([data-layer="dot"])   .only-dot   { display: none; }
+body[data-layer="zone"]        .only-move  { display: none; }
+.layerbar { margin-right: 4px; }
+.patt { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
+.patt .cell { display: grid; gap: 5px; }
+.patt .cell .lab { margin: 0; }
+.tally {
+  display: flex; align-items: baseline; gap: 8px; margin: 0 0 11px;
+  font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums;
+}
+.tally b { font-family: Archivo, sans-serif; font-size: 27px; font-weight: 700; letter-spacing: -0.02em; }
+.tally span { font-size: 12px; color: var(--ink3); letter-spacing: .06em; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap" id="shell">
+
+<header>
+  <div>
+    <span class="lab">Swoobah Man &middot; board authoring &middot; road B</span>
+    <h1>Draw the map on the painting</h1>
+    <p class="sub"><em class="note">The plate, un-projected flat so every cell is a square. Paint what is wall, then click where the dots go. The checks on the right run on every click, so the picture can&rsquo;t quietly beat the maze.</em></p>
+  </div>
+  <div class="savechip" id="savechip">saving locally</div>
+</header>
+
+<div class="app">
+
+  <!-- =============== BOARD =============== -->
+  <div>
+    <div class="bar">
+      <div class="seg layerbar" role="group" aria-label="Layer">
+        <button id="lZone" class="on" aria-pressed="true">Lava</button>
+        <button id="lRoute" aria-pressed="false">Route</button>
+        <button id="lDot" aria-pressed="false">Dots</button>
+      </div>
+      <div class="seg" role="group" aria-label="View">
+        <button id="vFlat" class="on" aria-pressed="true">Flat &middot; edit</button>
+        <button id="vPersp" aria-pressed="false">On the plate</button>
+      </div>
+      <div class="seg" role="group" aria-label="Zoom">
+        <button id="zFit" class="on">Fit</button>
+        <button id="zOut">&minus;</button>
+        <button id="zIn">+</button>
+      </div>
+      <button id="bMirror" aria-pressed="true" class="on" title="Paint both sides at once (M)">Mirror</button>
+      <button id="bRect" aria-pressed="false" title="Drag a rectangle instead of painting freehand (R)">Rectangle</button>
+      <button id="bSolo" aria-pressed="false" title="Hide the layers you are not editing (H)">Only this layer</button>
+      <button id="bPreview" aria-pressed="false" title="See it the way the game will draw it (P)">Preview</button>
+      <div class="spacer"></div>
+      <button id="bUndo" title="Ctrl+Z">Undo</button>
+      <button id="bRedo" title="Ctrl+Shift+Z">Redo</button>
+    </div>
+
+    <div class="boardbox" id="boardbox">
+      <canvas id="board" width="100" height="100"></canvas>
+    </div>
+
+    <div class="legend">
+      <span><i style="background:#2b2f6b"></i> wall / lava</span>
+      <span><i style="background:transparent;border:1px solid var(--ink3)"></i> walkable stone</span>
+      <span><i style="background:#ffd94a;border-radius:50%"></i> dot</span>
+      <span><i style="background:#ffd94a;border-radius:50%;width:14px;height:14px"></i> power pellet</span>
+      <span><i style="background:#8b5cf6"></i> ghost house</span>
+      <span><i style="background:#f59e0b"></i> gate</span>
+      <span><i style="background:#22d3ee"></i> spawn</span>
+      <span><i style="background:#10b981"></i> tunnel</span>
+      <span class="mono" style="color:var(--ink3)">hold SPACE to peek at the bare paint</span>
+    </div>
+  </div>
+
+  <!-- =============== PANEL =============== -->
+  <div class="panel">
+
+    <div class="card">
+      <span class="lab">Brush <span style="text-transform:none;letter-spacing:0">&mdash; right-click erases to stone</span></span>
+      <div class="tools" id="tools"></div>
+    </div>
+
+    <div class="card only-move">
+      <span class="lab">Movement grid &mdash; the route and the dots both sit on it</span>
+      <div class="patt">
+        <div class="cell">
+          <span class="lab">Columns</span>
+          <span class="step"><button id="rcMinus">&minus;</button><span class="n" id="rcN">18</span><button id="rcPlus">+</button></span>
+        </div>
+        <div class="cell">
+          <span class="lab">Rows</span>
+          <span class="step"><button id="rrMinus">&minus;</button><span class="n" id="rrN">12</span><button id="rrPlus">+</button></span>
+        </div>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <span class="name">One square is <span class="mono" id="dSpacing">97 &times; 95 px</span></span>
+        <span class="chip ok" id="dSquare">square</span>
+      </div>
+      <div style="margin:13px 0 0">
+        <span class="lab" style="display:block;margin-bottom:7px">The painted corridor is 96&nbsp;px</span>
+        <div class="bar" style="margin:0">
+          <button class="rpreset" data-size="21x14" style="flex:1 1 auto">21&times;14</button>
+          <button class="rpreset" data-size="20x13" style="flex:1 1 auto">20&times;13</button>
+          <button class="rpreset" data-size="18x12" style="flex:1 1 auto">18&times;12</button>
+          <button class="rpreset" data-size="17x11" style="flex:1 1 auto">17&times;11</button>
+        </div>
+        <p class="hint">A preset re-traces the route at that size. 18&times;12 makes one square exactly
+        one corridor, which is what keeps a route single file.</p>
+      </div>
+    </div>
+
+    <div class="card only-route">
+      <span class="lab">The route</span>
+      <p class="tally"><b id="laneN">0</b><span>lane squares</span></p>
+      <div class="bar" style="margin:0">
+        <button id="bTrace" style="flex:1 1 auto">Trace the route from the lava</button>
+      </div>
+      <div class="bar" style="margin:10px 0 0">
+        <button id="bThin" class="ghost" style="flex:1 1 auto">Thin the double lanes</button>
+        <button id="bTrim" class="ghost" style="flex:1 1 auto">Trim the stubs</button>
+        <button id="bClearRoute" class="ghost">Clear</button>
+      </div>
+      <p class="hint"><b>Every lane square carries a path light</b> &mdash; a small mark left in the
+      stone so a player can read where the walking is. The lights are permanent; dots sit on top of
+      them and are eaten, so the path still reads once a corridor is cleared. Hit <b>Preview</b> to
+      see it that way.</p>
+      <p class="hint">One lane square is one corridor, so a route drawn here is single file by
+      construction &mdash; that is the two-lanes-wide problem gone. Drag to draw a line, right-click to
+      rub out. <b>Trace</b> reads the lanes straight off your lava map; anything still double-wide is
+      counted below and <b>Thin</b> reduces it.</p>
+    </div>
+
+    <div class="card only-dot">
+      <span class="lab">Dot pattern</span>
+      <p class="tally"><b id="dotN">0</b><span>dots</span><b id="powN" style="margin-left:14px">0</b><span>power</span></p>
+      <div class="patt">
+        <div class="cell">
+          <span class="lab">Every nth square along the path</span>
+          <span class="step"><button id="sxMinus">&minus;</button><span class="n" id="sxN">3</span><button id="sxPlus">+</button></span>
+        </div>
+        <div class="cell">
+          <span class="lab">Which gives a gap of</span>
+          <span class="row" style="padding:0"><span class="mono" id="dotGap">92 px</span></span>
+        </div>
+      </div>
+      <div class="bar" style="margin:13px 0 0">
+        <button id="bFillPatt" style="flex:1 1 auto">Dot the whole route</button>
+      </div>
+      <p class="hint" id="noRoute" style="display:none;color:var(--bad)">
+        There is no route yet, so there is nowhere to put a dot. Go to
+        <b>Route</b> and press <b>Trace the route from the lava</b> first.</p>
+      <div class="bar" style="margin:10px 0 0">
+        <button id="bCorners" class="ghost" style="flex:1 1 auto">Power at the 4 corners</button>
+        <button id="bClearDots" class="ghost">Clear</button>
+      </div>
+      <p class="hint">Dots sit <b>on the route</b> &mdash; same grid, so a pellet can never end up
+      somewhere Swoobah cannot walk. Spacing is counted <b>along the path</b>, not on a lattice, so
+      every corridor gets an even run whichever way it points. A gap near <b>96&nbsp;px</b> is one
+      painted corridor, which is the classic look.</p>
+    </div>
+
+    <div class="card only-zone">
+      <span class="lab">Start from</span>
+      <div class="field">
+        <div class="head"><span class="name" style="font-size:13px;color:var(--ink2)">Lava threshold</span><span class="val" id="thrVal">35%</span></div>
+        <input type="range" id="thr" min="10" max="90" value="35" step="5" aria-label="Lava threshold">
+      </div>
+      <div class="bar" style="margin:0">
+        <button id="bSeed" style="flex:1 1 auto">Read walls off the painting</button>
+      </div>
+      <div class="bar" style="margin:10px 0 0">
+        <button id="bTim" style="flex:1 1 auto">Load your 40&times;22 map</button>
+      </div>
+      <div class="bar" style="margin:10px 0 0">
+        <button id="bMapspec" class="ghost" style="flex:1 1 auto">Load old mapspec</button>
+        <button id="bClear" class="ghost">Clear</button>
+      </div>
+      <p class="hint">The threshold decides how much orange a cell needs before it counts as lava. Slide it, hit read, and look at what lands &mdash; that is the fastest honest start.</p>
+    </div>
+
+    <div class="card only-zone">
+      <span class="lab">Grid</span>
+      <div class="row">
+        <span class="name">Columns</span>
+        <span class="step"><button id="cMinus">&minus;</button><span class="n" id="cN">29</span><button id="cPlus">+</button></span>
+      </div>
+      <div class="row">
+        <span class="name">Rows</span>
+        <span class="step"><button id="rMinus">&minus;</button><span class="n" id="rN">19</span><button id="rPlus">+</button></span>
+      </div>
+      <div style="margin:13px 0 0">
+        <span class="lab" style="display:block;margin-bottom:7px">Sizes that measure well on this plate</span>
+        <div class="bar" style="margin:0">
+          <button class="preset" data-size="29x19" style="flex:1 1 auto">29&times;19</button>
+          <button class="preset" data-size="15x10" style="flex:1 1 auto">15&times;10</button>
+          <button class="preset" data-size="14x10" style="flex:1 1 auto">14&times;10</button>
+          <button class="preset" data-size="13x9" style="flex:1 1 auto">13&times;9</button>
+        </div>
+        <p class="hint">At 29&times;19 a painted corridor is <b>two</b> cells wide, so half the floor
+        sits in an open 2&times;2 block. At 14&times;10 one cell <b>is</b> one corridor, and no walkable
+        cell is more than a third lava. A preset re-reads the walls off the painting.</p>
+      </div>
+
+      <div class="field" style="margin-top:13px">
+        <div class="head"><span class="name" style="font-size:13px;color:var(--ink2)">Overlay</span><span class="val" id="opVal">55%</span></div>
+        <input type="range" id="op" min="0" max="100" value="55" step="5" aria-label="Overlay opacity">
+      </div>
+      <p class="hint">Changing the grid re-samples what you have drawn to the nearest cell &mdash; it keeps the shape, but check it afterwards.</p>
+    </div>
+
+    <div class="card">
+      <span class="lab">Playability</span>
+      <div id="checks"></div>
+    </div>
+
+    <div class="card">
+      <span class="lab">Hand it back</span>
+      <div class="bar" style="margin:0 0 10px">
+        <button id="bCopy" style="flex:1 1 auto">Copy the spec</button>
+      </div>
+      <textarea id="out" readonly spellcheck="false" aria-label="Exported spec"></textarea>
+      <p class="hint">Paste this into the chat and I will wire it up. It is also saved in this browser as you draw, so you can close the tab.</p>
+    </div>
+
+  </div>
+</div>
+
+<p class="foot">Flat board rectified from <code class="mono">board-plate-XL.png</code> through the four corners you traced by hand. Editing here changes nothing in the game &mdash; it only produces the spec above.</p>
+
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* ---------------------------------------------------------------- data --- */
+var FLAT_SRC  = "{{flat-plate}}";
+var PLATE_SRC = "{{plate-raw}}";
+/* The board's four corners inside board-plate-XL.png, normalised. Traced by
+ * hand, not fitted -- the free-corner optimiser wanders when the picture gives
+ * it nothing to lock onto. */
+var QUAD = [[0.2096657, 0.1067708], [0.8085029, 0.1250000],
+            [0.9491279, 0.9316406], [0.0541424, 0.9238281]];
+var MAPSPEC = {{mapspec}};
+var TIMSPEC = {{timspec}};
+
+/* ZONE layer: what a cell IS. DOT layer: what is lying on it.
+ * Two parallel arrays over ONE grid. Keeping dots in the zone array (as the
+ * first cut did) meant painting a wall silently ate the pellet under it, and
+ * it made the dot spacing hostage to the wall resolution. */
+var WALL = '#', PATH = '.', HOUSE = 'H', GATE = 'G', SPAWN = 'S', TUN = 'T';
+var NONE = ' ', DOT = 'o', POW = 'O';
+
+var ZONE_TOOLS = [
+  { ch: WALL,  name: 'Wall / lava',   key: '1', color: '#2b2f6b' },
+  { ch: PATH,  name: 'Walkable',      key: '2', color: 'transparent' },
+  { ch: HOUSE, name: 'Ghost house',   key: '3', color: '#8b5cf6' },
+  { ch: GATE,  name: 'Gate',          key: '4', color: '#f59e0b' },
+  { ch: SPAWN, name: 'Swoobah spawn', key: '5', color: '#22d3ee' },
+  { ch: TUN,   name: 'Tunnel mouth',  key: '6', color: '#10b981' },
+  { ch: null,  name: 'Pan',           key: '9', color: 'transparent' }
+];
+var ROUTE_TOOLS = [
+  { ch: 'L',  name: 'Lane',           key: '1', color: '#22d3ee' },
+  { ch: 'X',  name: 'Rub out',        key: '2', color: 'transparent' },
+  { ch: null, name: 'Pan',            key: '9', color: 'transparent' }
+];
+var DOT_TOOLS = [
+  { ch: DOT,  name: 'Dot',           key: '1', color: '#ffd94a' },
+  { ch: POW,  name: 'Power pellet',  key: '2', color: '#ffd94a' },
+  { ch: NONE, name: 'Rub out',       key: '3', color: 'transparent' },
+  { ch: null, name: 'Pan',           key: '9', color: 'transparent' }
+];
+
+var STORE = 'swoobah-board-editor-v1';
+
+/* --------------------------------------------------------------- state --- */
+var S = {
+  cols: 29, rows: 19,
+  cells: null,        /* zone layer */
+  dots: null,         /* dot layer, same indices */
+  layer: 'zone',
+  tool: WALL, dotTool: DOT, routeTool: 'L',
+  mirror: true, rect: false, persp: false, solo: false,
+  scale: null, overlay: 0.55, thr: 0.35, peek: false,
+  route: null,                 /* 1 = a lane square, on the movement grid */
+  sx: 3,                       /* a dot every sx squares ALONG the path */
+  preview: false,              /* draw it the way the game will */
+  rcols: 18, rrows: 12         /* THE MOVEMENT GRID: one square = one corridor */
+};
+var undoStack = [], redoStack = [];
+var needsRoute = false;   /* set when a restored save predates the route layer */
+var hot = null, hotKey = '';
+
+function idx(c, r) { return r * S.cols + c; }
+function get(c, r) { return S.cells[idx(c, r)]; }
+function blank(cols, rows) { return new Array(cols * rows).fill(PATH); }
+function walkable(ch) { return ch !== WALL; }
+
+/* TWO GRIDS, THREE LAYERS.
+ *
+ * The LAVA grid is fine (Tim's 40x22) because it has to hug freehand paint.
+ * The MOVEMENT grid is coarse, and its size is not a taste call: the painted
+ * corridor measures 96 px across (distance transform of the walkable region,
+ * see _qa-xl-lanewidth.mjs), and 18x12 over the 1740x1140 flat board gives
+ * 97 x 95 px squares. One square IS one corridor -- which is exactly why a
+ * route drawn on it cannot come out two lanes wide.
+ *
+ * The ROUTE and the DOTS share that movement grid on purpose. A pellet has to
+ * sit where the character can stand; giving dots a third grid would only
+ * create a way for that to stop being true. */
+/* the route and the dots both live on the movement grid; the lava does not.
+ * Every hit-test, hover box and mirror span asks THIS, so the three can never
+ * drift apart again. */
+function onMoveGrid() { return S.layer === 'route' || S.layer === 'dot'; }
+function didx(i, j) { return j * S.rcols + i; }
+function dotAt(i, j) { return S.dots[didx(i, j)]; }
+function laneAt(i, j) {
+  return (i < 0 || j < 0 || i >= S.rcols || j >= S.rrows) ? 0 : S.route[didx(i, j)];
+}
+function blankDots(dc, dr) { return new Array(dc * dr).fill(NONE); }
+function blankRoute(dc, dr) { return new Uint8Array(dc * dr); }
+/* the wall cell a dot's centre falls inside */
+function wallCellOf(i, j) {
+  return [Math.min(S.cols - 1, Math.floor((i + 0.5) / S.rcols * S.cols)),
+          Math.min(S.rows - 1, Math.floor((j + 0.5) / S.rrows * S.rows))];
+}
+function dotXY(i, j, W, H) { return [(i + 0.5) / S.rcols * W, (j + 0.5) / S.rrows * H]; }
+
+function $(id) { return document.getElementById(id); }
+var cv = $('board'), ctx = cv.getContext('2d'), box = $('boardbox');
+
+/* ------------------------------------------------------------- images ---- */
+var flatImg = new Image(), plateImg = new Image();
+var flatReady = false, plateReady = false, sample = null;
+function bootImages(done) {
+  var left = 2;
+  function tick() { if (--left === 0) done(); }
+  flatImg.onload = function () {
+    flatReady = true;
+    sample = document.createElement('canvas');
+    sample.width = flatImg.naturalWidth; sample.height = flatImg.naturalHeight;
+    sample.getContext('2d', { willReadFrequently: true }).drawImage(flatImg, 0, 0);
+    tick();
+  };
+  plateImg.onload = function () { plateReady = true; tick(); };
+  flatImg.onerror = tick; plateImg.onerror = tick;
+  flatImg.src = FLAT_SRC; plateImg.src = PLATE_SRC;
+}
+
+/* ------------------------------------------------------- lava sampling --- */
+function computeHot() {
+  var key = S.cols + 'x' + S.rows;
+  if (hotKey === key && hot) return hot;
+  var W = sample.width, H = sample.height;
+  var img = sample.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+  var out = new Float32Array(S.cols * S.rows);
+  for (var r = 0; r < S.rows; r++) {
+    var y0 = Math.floor(r * H / S.rows), y1 = Math.floor((r + 1) * H / S.rows);
+    for (var c = 0; c < S.cols; c++) {
+      var x0 = Math.floor(c * W / S.cols), x1 = Math.floor((c + 1) * W / S.cols);
+      var n = 0, h = 0;
+      var stx = Math.max(1, Math.floor((x1 - x0) / 14)), sty = Math.max(1, Math.floor((y1 - y0) / 14));
+      for (var y = y0; y < y1; y += sty) for (var x = x0; x < x1; x += stx) {
+        var o = (y * W + x) * 4;
+        n++;
+        if (img[o] >= 120 && img[o] - img[o + 2] >= 55) h++;
+      }
+      out[idx(c, r)] = n ? h / n : 0;
+    }
+  }
+  hot = out; hotKey = key;
+  return out;
+}
+
+/* --------------------------------------------------------------- undo ---- */
+function snap() { return { cols: S.cols, rows: S.rows, rcols: S.rcols, rrows: S.rrows,
+                          cells: S.cells.join(''), dots: S.dots.join(''),
+                          route: Array.prototype.join.call(S.route, '') }; }
+function snapshot() {
+  undoStack.push(snap());
+  if (undoStack.length > 80) undoStack.shift();
+  redoStack.length = 0;
+  syncUndo();
+}
+function restore(st) {
+  S.cols = st.cols; S.rows = st.rows; S.rcols = st.rcols; S.rrows = st.rrows;
+  S.cells = st.cells.split(''); S.dots = st.dots.split('');
+  S.route = Uint8Array.from(st.route.split(''), Number);
+  hotKey = '';
+  syncGridLabels();
+}
+function syncGridLabels() {
+  $('cN').textContent = S.cols; $('rN').textContent = S.rows;
+  $('rcN').textContent = S.rcols; $('rrN').textContent = S.rrows;
+  var W = 1740, H = 1140;   /* the flat board, for reporting real spacing */
+  var sx = W / S.rcols, sy = H / S.rrows;
+  var off = Math.abs(sy / sx - 1) * 100;
+  $('dSpacing').textContent = Math.round(sx) + ' \u00d7 ' + Math.round(sy) + ' px';
+  $('dSquare').textContent = off < 2.5 ? 'square' : off.toFixed(0) + '% off square';
+  $('dotGap').textContent = Math.round(S.sx * sx) + ' px';
+  $('dSquare').className = 'chip ' + (off < 2.5 ? 'ok' : off < 8 ? 'warn' : 'bad');
+}
+function syncUndo() { $('bUndo').disabled = !undoStack.length; $('bRedo').disabled = !redoStack.length; }
+function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(snap());
+  restore(undoStack.pop()); syncUndo(); refresh();
+}
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(snap());
+  restore(redoStack.pop()); syncUndo(); refresh();
+}
+
+/* -------------------------------------------------------------- paint ---- */
+function put(c, r, ch) {
+  if (S.layer === 'route') {
+    if (c < 0 || r < 0 || c >= S.rcols || r >= S.rrows) return;
+    S.route[didx(c, r)] = ch === 'L' ? 1 : 0;
+    if (ch !== 'L') S.dots[didx(c, r)] = NONE;   /* no lane, no pellet */
+    return;
+  }
+  if (S.layer === 'dot') {
+    if (c < 0 || r < 0 || c >= S.rcols || r >= S.rrows) return;
+    S.dots[didx(c, r)] = ch;
+    return;
+  }
+  if (c < 0 || r < 0 || c >= S.cols || r >= S.rows) return;
+  if (ch === SPAWN) for (var i = 0; i < S.cells.length; i++) if (S.cells[i] === SPAWN) S.cells[i] = PATH;
+  S.cells[idx(c, r)] = ch;
+}
+function paint(c, r, ch) {
+  var span = S.layer === 'zone' ? S.cols : S.rcols;
+  put(c, r, ch);
+  if (S.mirror && ch !== SPAWN) put(span - 1 - c, r, ch);
+}
+function paintRect(c0, r0, c1, r1, ch) {
+  var a = Math.min(c0, c1), b = Math.max(c0, c1), u = Math.min(r0, r1), v = Math.max(r0, r1);
+  for (var r = u; r <= v; r++) for (var c = a; c <= b; c++) paint(c, r, ch);
+}
+
+/* ---------------------------------------------------------- geometry ----- */
+function boardPixelWidth() {
+  if (S.scale) return Math.round(S.cols * S.scale);
+  return Math.max(240, box.clientWidth - 20);
+}
+function layout() {
+  var W = boardPixelWidth();
+  var aspect = (flatReady ? flatImg.naturalHeight / flatImg.naturalWidth : S.rows / S.cols);
+  if (S.persp && plateReady) aspect = plateImg.naturalHeight / plateImg.naturalWidth;
+  var H = Math.round(W * aspect);
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { W: W, H: H };
+}
+function quadH(q) {
+  var x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1],
+      x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1];
+  var dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3;
+  var dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
+  var den = dx1 * dy2 - dx2 * dy1;
+  var g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+  return { a: x1 - x0 + g * x1, b: x3 - x0 + h * x3, c: x0,
+           d: y1 - y0 + g * y1, e: y3 - y0 + h * y3, f: y0, g: g, h: h };
+}
+var HQ = quadH(QUAD);
+function proj(u, v, W, H) {
+  var w = HQ.g * u + HQ.h * v + 1;
+  return [(HQ.a * u + HQ.b * v + HQ.c) / w * W, (HQ.d * u + HQ.e * v + HQ.f) / w * H];
+}
+
+/* --------------------------------------------------------------- draw ---- */
+var hoverC = -1, hoverR = -1, drag = null;
+
+function fillOf(ch) {
+  switch (ch) {
+    case WALL:  return '#2b2f6b';
+    case HOUSE: return '#8b5cf6';
+    case GATE:  return '#f59e0b';
+    case SPAWN: return '#22d3ee';
+    case TUN:   return '#10b981';
+    default:    return null;
+  }
+}
+/* Spacing measured ALONG the path, by breadth-first distance from one end.
+ * The lattice version could not work: a horizontal lane only satisfied the row
+ * rule on some rows, so most corridors came out with no pellets at all. */
+var routeDist = null;
+function computeRouteDist() {
+  var n = S.rcols * S.rrows;
+  var d = new Int32Array(n).fill(-1);
+  var start = -1;
+  for (var k = 0; k < n; k++) if (S.route[k]) { start = k; break; }
+  if (start < 0) { routeDist = d; return d; }
+  d[start] = 0;
+  var q = [start];
+  for (var h = 0; h < q.length; h++) {
+    var c = q[h], i = c % S.rcols, j = (c - i) / S.rcols, dd = d[c];
+    var nb = [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]];
+    for (var t = 0; t < 4; t++) {
+      var x = nb[t][0], y = nb[t][1];
+      if (x < 0 || y < 0 || x >= S.rcols || y >= S.rrows) continue;
+      var m = y * S.rcols + x;
+      if (S.route[m] && d[m] < 0) { d[m] = dd + 1; q.push(m); }
+    }
+  }
+  routeDist = d;
+  return d;
+}
+function onPattern(i, j) {
+  var d = routeDist ? routeDist[didx(i, j)] : -1;
+  return d >= 0 && d % S.sx === 0;
+}
+/* a lane square is legal where the lava map says it is open floor */
+function laneOK(i, j) {
+  var w = wallCellOf(i, j), z = get(w[0], w[1]);
+  return walkable(z) && z !== HOUSE;
+}
+/* and a pellet is legal only where there is a lane to stand on */
+function pelletOK(i, j) { return !!laneAt(i, j) && laneOK(i, j); }
+
+function frontierPath(cw, chh) {
+  ctx.beginPath();
+  for (var r = 0; r < S.rows; r++) for (var c = 0; c < S.cols; c++) {
+    var w = !walkable(get(c, r));
+    if (c < S.cols - 1 && w !== !walkable(get(c + 1, r))) {
+      ctx.moveTo((c + 1) * cw, r * chh); ctx.lineTo((c + 1) * cw, (r + 1) * chh);
+    }
+    if (r < S.rows - 1 && w !== !walkable(get(c, r + 1))) {
+      ctx.moveTo(c * cw, (r + 1) * chh); ctx.lineTo((c + 1) * cw, (r + 1) * chh);
+    }
+  }
+}
+function drawFrontier(cw, chh) {
+  ctx.lineCap = 'round';
+  frontierPath(cw, chh);
+  ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 4.5; ctx.stroke();
+  frontierPath(cw, chh);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+}
+/* A small cool mark set into the stone. Cool on purpose: the danger on this
+ * board is orange, so "safe" should not be. */
+function pathLight(x, y, size) {
+  var r = Math.max(1.2, size * 0.105);
+  var g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
+  g.addColorStop(0, 'rgba(190,245,255,.95)');
+  g.addColorStop(0.35, 'rgba(120,215,255,.45)');
+  g.addColorStop(1, 'rgba(90,190,255,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, 6.2832); ctx.fill();
+  ctx.fillStyle = 'rgba(226,250,255,.95)';
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+}
+function pellet(x, y, size, kind) {
+  var rad = (kind === POW ? 0.30 : 0.14) * size;
+  ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832);
+  ctx.fillStyle = '#ffd94a';
+  ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 5;
+  ctx.fill(); ctx.shadowBlur = 0;
+  if (kind === POW) {
+    ctx.beginPath(); ctx.arc(x, y, rad + 3, 0, 6.2832);
+    ctx.strokeStyle = 'rgba(255,217,74,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+}
+
+function draw() {
+  var L = layout(), W = L.W, H = L.H;
+  ctx.clearRect(0, 0, W, H);
+
+  if (S.persp) {
+    if (plateReady) ctx.drawImage(plateImg, 0, 0, W, H);
+    if (!S.peek) drawPersp(W, H);
+    return;
+  }
+  if (flatReady) ctx.drawImage(flatImg, 0, 0, W, H);
+  if (S.peek) return;
+
+  /* PREVIEW: the board as the game will draw it. Path lights mark every square
+   * that can be walked -- they stay after a dot is eaten, which is the whole
+   * point of having them -- and nothing else is drawn. */
+  if (S.preview) {
+    var pw = W / S.rcols, ph2 = H / S.rrows;
+    for (var pj = 0; pj < S.rrows; pj++) for (var pi = 0; pi < S.rcols; pi++) {
+      if (!laneAt(pi, pj)) continue;
+      var q = dotXY(pi, pj, W, H);
+      pathLight(q[0], q[1], Math.min(pw, ph2));
+    }
+    for (pj = 0; pj < S.rrows; pj++) for (pi = 0; pi < S.rcols; pi++) {
+      var pd = dotAt(pi, pj);
+      if (pd === NONE) continue;
+      var q2 = dotXY(pi, pj, W, H);
+      pellet(q2[0], q2[1], Math.min(pw, ph2), pd);
+    }
+    return;
+  }
+
+  var cw = W / S.cols, chh = H / S.rows, a = S.overlay;
+  var dim = S.layer === 'zone' ? 1 : 0.7;   /* the idle layer steps back a little */
+
+  /* "Only this layer" hides what is not being edited, so the paint underneath
+   * can actually be seen. The route stays visible while dotting because a dot
+   * is placed ON it -- hiding it would make the dot layer unusable. */
+  var showLava  = !S.solo || S.layer === 'zone';
+  var showRoute = !S.solo || S.layer !== 'zone';
+  var showDots  = !S.solo || S.layer === 'dot';
+
+  if (showLava) {
+    for (var r = 0; r < S.rows; r++) for (var c = 0; c < S.cols; c++) {
+      var ch = get(c, r), f = fillOf(ch);
+      if (!f) continue;
+      ctx.globalAlpha = ((ch === WALL) ? a : a * 0.85) * dim;
+      ctx.fillStyle = f;
+      ctx.fillRect(c * cw, r * chh, cw + 0.5, chh + 0.5);
+    }
+    ctx.globalAlpha = 1;
+    drawFrontier(cw, chh);
+  }
+
+  /* grid */
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(255,255,255,.13)';
+  ctx.beginPath();
+  for (c = 1; c < S.cols; c++) { ctx.moveTo(Math.round(c * cw) + .5, 0); ctx.lineTo(Math.round(c * cw) + .5, H); }
+  for (r = 1; r < S.rows; r++) { ctx.moveTo(0, Math.round(r * chh) + .5); ctx.lineTo(W, Math.round(r * chh) + .5); }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.5)';
+  ctx.strokeRect(.5, .5, W - 1, H - 1);
+
+  var dw = W / S.rcols, dh = H / S.rrows, xy, i, j;
+
+  /* the movement grid, faintly, whenever it is the thing being edited */
+  if (S.layer !== 'zone' && !(S.solo && S.layer === 'dot')) {
+    ctx.strokeStyle = 'rgba(120,230,255,.11)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (i = 1; i < S.rcols; i++) { ctx.moveTo(i * dw, 0); ctx.lineTo(i * dw, H); }
+    for (j = 1; j < S.rrows; j++) { ctx.moveTo(0, j * dh); ctx.lineTo(W, j * dh); }
+    ctx.stroke();
+  }
+
+  /* THE ROUTE, DRAWN AS LINES. Filled squares would hide the one thing being
+   * judged -- whether a run is single file -- so lanes are stroked centre to
+   * centre, exactly the way the route was drawn on paper. */
+  var lane = Math.max(3, Math.min(dw, dh) * 0.20);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  function routePath() {
+    ctx.beginPath();
+    for (var j2 = 0; j2 < S.rrows; j2++) for (var i2 = 0; i2 < S.rcols; i2++) {
+      if (!laneAt(i2, j2)) continue;
+      var a = dotXY(i2, j2, W, H);
+      if (laneAt(i2 + 1, j2)) { var b = dotXY(i2 + 1, j2, W, H); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+      if (laneAt(i2, j2 + 1)) { var c2 = dotXY(i2, j2 + 1, W, H); ctx.moveTo(a[0], a[1]); ctx.lineTo(c2[0], c2[1]); }
+      ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0] + 0.01, a[1]);
+    }
+  }
+  if (showRoute) {
+    routePath(); ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = lane + 4; ctx.stroke();
+    routePath();
+    ctx.strokeStyle = S.layer === 'zone' ? 'rgba(120,230,255,.45)'
+      : (S.solo && S.layer === 'dot') ? 'rgba(124,232,255,.5)' : '#7ce8ff';
+    ctx.lineWidth = lane; ctx.stroke();
+  }
+
+  /* a lane square sitting on lava is a defect, so it is marked in place */
+  for (j = 0; j < S.rrows; j++) for (i = 0; i < S.rcols; i++) {
+    if (!showRoute || !laneAt(i, j) || laneOK(i, j)) continue;
+    xy = dotXY(i, j, W, H);
+    ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(xy[0], xy[1], 0.30 * Math.min(dw, dh), 0, 6.2832); ctx.stroke();
+  }
+
+  /* ghost of where the dot pattern would land, judged before committing */
+  if (S.layer === 'dot') {
+    ctx.strokeStyle = 'rgba(255,217,74,.5)'; ctx.lineWidth = 1.2;
+    for (j = 0; j < S.rrows; j++) for (i = 0; i < S.rcols; i++) {
+      if (!onPattern(i, j) || !pelletOK(i, j) || dotAt(i, j) !== NONE) continue;
+      xy = dotXY(i, j, W, H);
+      ctx.beginPath(); ctx.arc(xy[0], xy[1], 0.15 * Math.min(dw, dh), 0, 6.2832); ctx.stroke();
+    }
+  }
+
+  /* the lights, wherever the route is shown */
+  if (showRoute && S.layer !== 'route') {
+    for (j = 0; j < S.rrows; j++) for (i = 0; i < S.rcols; i++) {
+      if (!laneAt(i, j)) continue;
+      xy = dotXY(i, j, W, H);
+      pathLight(xy[0], xy[1], Math.min(dw, dh));
+    }
+  }
+
+  /* pellets, on the movement grid */
+  for (j = 0; j < S.rrows; j++) for (i = 0; i < S.rcols; i++) {
+    var d = dotAt(i, j);
+    if (d === NONE || !showDots) continue;
+    xy = dotXY(i, j, W, H);
+    pellet(xy[0], xy[1], Math.min(dw, dh), d);
+    /* a pellet whose square is lava is a real defect, so it is flagged in
+     * place rather than only counted in the panel */
+    if (!pelletOK(i, j)) {
+      ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(xy[0], xy[1], 0.34 * Math.min(dw, dh), 0, 6.2832); ctx.stroke();
+    }
+  }
+
+  /* hover */
+  var activeTool = S.layer === 'dot' ? S.dotTool : S.layer === 'route' ? S.routeTool : S.tool;
+  var hw = S.layer === 'zone' ? cw : dw, hh = S.layer === 'zone' ? chh : dh;
+  var span = S.layer === 'zone' ? S.cols : S.rcols;
+  if (hoverC >= 0 && activeTool !== null) {
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.strokeRect(hoverC * hw + 1, hoverR * hh + 1, hw - 2, hh - 2);
+    if (S.mirror && activeTool !== SPAWN) {
+      var m = span - 1 - hoverC;
+      ctx.strokeStyle = 'rgba(255,255,255,.45)';
+      ctx.strokeRect(m * hw + 1, hoverR * hh + 1, hw - 2, hh - 2);
+    }
+  }
+  if (drag && drag.rect) {
+    var a2 = Math.min(drag.c0, hoverC), b2 = Math.max(drag.c0, hoverC);
+    var u2 = Math.min(drag.r0, hoverR), v2 = Math.max(drag.r0, hoverR);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+    ctx.strokeRect(a2 * hw, u2 * hh, (b2 - a2 + 1) * hw, (v2 - u2 + 1) * hh);
+    ctx.setLineDash([]);
+  }
+}
+
+function drawPersp(W, H) {
+  var a = S.overlay;
+  if (S.preview) {
+    for (var pj = 0; pj < S.rrows; pj++) for (var pi = 0; pi < S.rcols; pi++) {
+      if (!laneAt(pi, pj)) continue;
+      var q = proj((pi + .5) / S.rcols, (pj + .5) / S.rrows, W, H);
+      var q1 = proj((pi + 1.5) / S.rcols, (pj + .5) / S.rrows, W, H);
+      pathLight(q[0], q[1], Math.hypot(q1[0] - q[0], q1[1] - q[1]));
+    }
+    for (pj = 0; pj < S.rrows; pj++) for (pi = 0; pi < S.rcols; pi++) {
+      var pd = dotAt(pi, pj);
+      if (pd === NONE) continue;
+      var w0 = proj((pi + .5) / S.rcols, (pj + .5) / S.rrows, W, H);
+      var w1 = proj((pi + 1.5) / S.rcols, (pj + .5) / S.rrows, W, H);
+      pellet(w0[0], w0[1], Math.hypot(w1[0] - w0[0], w1[1] - w0[1]), pd);
+    }
+    return;
+  }
+  for (var r = 0; r < S.rows; r++) for (var c = 0; c < S.cols; c++) {
+    var ch = get(c, r), f = fillOf(ch);
+    if (!f) continue;
+    var p0 = proj(c / S.cols, r / S.rows, W, H);
+    var p1 = proj((c + 1) / S.cols, r / S.rows, W, H);
+    var p2 = proj((c + 1) / S.cols, (r + 1) / S.rows, W, H);
+    var p3 = proj(c / S.cols, (r + 1) / S.rows, W, H);
+    ctx.globalAlpha = (ch === WALL) ? a : a * 0.85;
+    ctx.fillStyle = f;
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
+    ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath();
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  function rp() {
+    ctx.beginPath();
+    for (var j2 = 0; j2 < S.rrows; j2++) for (var i2 = 0; i2 < S.rcols; i2++) {
+      if (!laneAt(i2, j2)) continue;
+      var a = proj((i2 + .5) / S.rcols, (j2 + .5) / S.rrows, W, H);
+      if (laneAt(i2 + 1, j2)) {
+        var b = proj((i2 + 1.5) / S.rcols, (j2 + .5) / S.rrows, W, H);
+        ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+      }
+      if (laneAt(i2, j2 + 1)) {
+        var c2 = proj((i2 + .5) / S.rcols, (j2 + 1.5) / S.rrows, W, H);
+        ctx.moveTo(a[0], a[1]); ctx.lineTo(c2[0], c2[1]);
+      }
+    }
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  rp(); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 7; ctx.stroke();
+  rp(); ctx.strokeStyle = 'rgba(124,232,255,.85)'; ctx.lineWidth = 4; ctx.stroke();
+
+  for (var j = 0; j < S.rrows; j++) for (var i = 0; i < S.rcols; i++) {
+    var d = dotAt(i, j);
+    if (d === NONE) continue;
+    var q0 = proj(i / S.rcols, j / S.rrows, W, H);
+    var q1 = proj((i + 1) / S.rcols, j / S.rrows, W, H);
+    var q2 = proj((i + 1) / S.rcols, (j + 1) / S.rrows, W, H);
+    var q3 = proj(i / S.rcols, (j + 1) / S.rrows, W, H);
+    pellet((q0[0] + q1[0] + q2[0] + q3[0]) / 4, (q0[1] + q1[1] + q2[1] + q3[1]) / 4,
+           Math.hypot(q1[0] - q0[0], q1[1] - q0[1]), d);
+  }
+  function pf() {
+    ctx.beginPath();
+    for (var r = 0; r < S.rows; r++) for (var c = 0; c < S.cols; c++) {
+      var w = !walkable(get(c, r)), a1, b1;
+      if (c < S.cols - 1 && w !== !walkable(get(c + 1, r))) {
+        a1 = proj((c + 1) / S.cols, r / S.rows, W, H);
+        b1 = proj((c + 1) / S.cols, (r + 1) / S.rows, W, H);
+        ctx.moveTo(a1[0], a1[1]); ctx.lineTo(b1[0], b1[1]);
+      }
+      if (r < S.rows - 1 && w !== !walkable(get(c, r + 1))) {
+        a1 = proj(c / S.cols, (r + 1) / S.rows, W, H);
+        b1 = proj((c + 1) / S.cols, (r + 1) / S.rows, W, H);
+        ctx.moveTo(a1[0], a1[1]); ctx.lineTo(b1[0], b1[1]);
+      }
+    }
+  }
+  ctx.lineCap = 'round';
+  pf(); ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 3.5; ctx.stroke();
+  pf(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+}
+
+/* ------------------------------------------------------------- checks ---- */
+function analyse() {
+  var C = S.cols, R = S.rows, cells = S.cells, ds = S.dots;
+  var total = 0, dots = 0, pows = 0, house = 0, gates = 0, spawns = 0, tuns = 0, onWall = 0, inHouse = 0;
+  for (var i = 0; i < cells.length; i++) {
+    var ch = cells[i];
+    if (walkable(ch)) total++;
+    if (ch === HOUSE) house++;
+    else if (ch === GATE) gates++;
+    else if (ch === SPAWN) spawns++;
+    else if (ch === TUN) tuns++;
+  }
+  /* the route, on the movement grid */
+  var lanes = 0, laneOnLava = 0, doubleWide = 0, laneStart = -1;
+  for (var j0 = 0; j0 < S.rrows; j0++) for (var i0 = 0; i0 < S.rcols; i0++) {
+    if (!laneAt(i0, j0)) continue;
+    lanes++;
+    if (laneStart < 0) laneStart = didx(i0, j0);
+    if (!laneOK(i0, j0)) laneOnLava++;
+    /* the exact complaint: a 2x2 block of lanes is two lanes side by side */
+    if (laneAt(i0 + 1, j0) && laneAt(i0, j0 + 1) && laneAt(i0 + 1, j0 + 1)) doubleWide++;
+  }
+  var laneSeen = new Uint8Array(S.rcols * S.rrows), laneReach = 0, laneDead = 0;
+  if (laneStart >= 0) {
+    var lst = [laneStart]; laneSeen[laneStart] = 1; laneReach = 1;
+    while (lst.length) {
+      var lk = lst.pop(), li = lk % S.rcols, lj = (lk - li) / S.rcols;
+      [[li - 1, lj], [li + 1, lj], [li, lj - 1], [li, lj + 1]].forEach(function (q) {
+        if (q[0] < 0 || q[1] < 0 || q[0] >= S.rcols || q[1] >= S.rrows) return;
+        var m0 = didx(q[0], q[1]);
+        if (laneAt(q[0], q[1]) && !laneSeen[m0]) { laneSeen[m0] = 1; laneReach++; lst.push(m0); }
+      });
+    }
+  }
+  for (j0 = 0; j0 < S.rrows; j0++) for (i0 = 0; i0 < S.rcols; i0++) {
+    if (!laneAt(i0, j0)) continue;
+    var deg = 0;
+    [[i0 - 1, j0], [i0 + 1, j0], [i0, j0 - 1], [i0, j0 + 1]].forEach(function (q) { if (laneAt(q[0], q[1])) deg++; });
+    if (deg <= 1) laneDead++;
+  }
+
+  /* dots live on the movement grid; each is judged by the lane under it */
+  var occupied = {}, offRoute = 0;
+  for (var jj = 0; jj < S.rrows; jj++) for (var ii = 0; ii < S.rcols; ii++) {
+    var dd = dotAt(ii, jj);
+    if (dd === NONE) continue;
+    if (dd === DOT) dots++; else pows++;
+    var wc = wallCellOf(ii, jj), z = cells[idx(wc[0], wc[1])];
+    if (z === WALL) onWall++;
+    else if (z === HOUSE) inHouse++;
+    if (!laneAt(ii, jj)) offRoute++;
+    occupied[wc[0] + ',' + wc[1]] = 1;
+  }
+  var wrapRows = [];
+  for (var r = 0; r < R; r++)
+    if (cells[idx(0, r)] === TUN && cells[idx(C - 1, r)] === TUN) wrapRows.push(r);
+  var wrap = {};
+  wrapRows.forEach(function (rr) { wrap[rr] = true; });
+
+  function nbrs(c, rr) {
+    var out = [];
+    if (c > 0) out.push([c - 1, rr]); else if (wrap[rr]) out.push([C - 1, rr]);
+    if (c < C - 1) out.push([c + 1, rr]); else if (wrap[rr]) out.push([0, rr]);
+    if (rr > 0) out.push([c, rr - 1]);
+    if (rr < R - 1) out.push([c, rr + 1]);
+    return out.filter(function (p) { return walkable(cells[idx(p[0], p[1])]); });
+  }
+  var start = -1;
+  for (i = 0; i < cells.length; i++) if (cells[i] === SPAWN) { start = i; break; }
+  if (start < 0) for (i = 0; i < cells.length; i++) if (walkable(cells[i])) { start = i; break; }
+  var seen = new Uint8Array(cells.length), reached = 0;
+  if (start >= 0) {
+    var stack = [start]; seen[start] = 1; reached = 1;
+    while (stack.length) {
+      var k = stack.pop(), kc = k % C, kr = (k - kc) / C;
+      var nb = nbrs(kc, kr);
+      for (var j = 0; j < nb.length; j++) {
+        var m = idx(nb[j][0], nb[j][1]);
+        if (!seen[m]) { seen[m] = 1; reached++; stack.push(m); }
+      }
+    }
+  }
+  var deadEnds = 0, stranded = 0, plazas = 0, bare = 0, eatable = 0;
+  for (jj = 0; jj < S.rrows; jj++) for (ii = 0; ii < S.rcols; ii++) {
+    if (dotAt(ii, jj) === NONE) continue;
+    if (!laneSeen[didx(ii, jj)]) stranded++;
+  }
+  for (r = 0; r < R; r++) for (var c = 0; c < C; c++) {
+    var k2 = idx(c, r);
+    if (!walkable(cells[k2])) continue;
+    if (nbrs(c, r).length <= 1) deadEnds++;
+    if (r < R - 1 && c < C - 1 && walkable(cells[idx(c + 1, r)]) &&
+        walkable(cells[idx(c, r + 1)]) && walkable(cells[idx(c + 1, r + 1)])) plazas++;
+  }
+  /* a lane square with nothing to eat on it is the gap that reads as a hole */
+  for (jj = 0; jj < S.rrows; jj++) for (ii = 0; ii < S.rcols; ii++) {
+    if (!laneAt(ii, jj) || !laneOK(ii, jj)) continue;
+    eatable++;
+    if (dotAt(ii, jj) === NONE) bare++;
+  }
+  var sym = true;
+  for (r = 0; r < R && sym; r++) for (c = 0; c < C; c++) {
+    var l = cells[idx(c, r)], rr2 = cells[idx(C - 1 - c, r)];
+    if (l === SPAWN || rr2 === SPAWN) continue;
+    if (l !== rr2) { sym = false; break; }
+  }
+  return { total: total, dots: dots, pows: pows, house: house, gates: gates, spawns: spawns,
+           tuns: tuns, wrapRows: wrapRows, reached: reached,
+           connected: total > 0 && reached === total, deadEnds: deadEnds, plazas: plazas,
+           sym: sym, stranded: stranded, onWall: onWall, inHouse: inHouse,
+           bare: bare, eatable: eatable,
+           lanes: lanes, laneOnLava: laneOnLava, doubleWide: doubleWide,
+           laneDead: laneDead, laneReach: laneReach,
+           laneConnected: lanes > 0 && laneReach === lanes, offRoute: offRoute };
+}
+
+function renderChecks(A) {
+  function chip(cls, txt) { return '<span class="chip ' + cls + '">' + txt + '</span>'; }
+  function row(name, right) { return '<div class="row"><span class="name">' + name + '</span>' + right + '</div>'; }
+  var h = '';
+  if (S.layer === 'route') {
+    h += row('Lane squares', '<span class="val">' + A.lanes + '</span>');
+    h += row('Two lanes side by side',
+        A.doubleWide === 0 ? chip('ok', 'none') : chip('bad', A.doubleWide));
+    h += row('All one route', A.laneConnected ? chip('ok', 'connected')
+        : chip('bad', (A.lanes - A.laneReach) + ' cut off'));
+    h += row('Lane dead ends', A.laneDead === 0 ? chip('ok', 'none') : chip('warn', A.laneDead));
+    h += row('Lanes on lava', A.laneOnLava === 0 ? chip('ok', 'none') : chip('bad', A.laneOnLava));
+  }
+  if (S.layer === 'dot') {
+    h += row('Dots &middot; power', '<span class="val">' + A.dots + ' &middot; ' + A.pows + '</span>');
+    h += row('Lane squares with no dot',
+        A.bare === 0 ? chip('ok', 'none') : chip(A.bare > A.eatable * 0.10 ? 'warn' : 'ok',
+          A.bare + ' of ' + A.eatable));
+    h += row('Dots off the route', A.offRoute === 0 ? chip('ok', 'none') : chip('bad', A.offRoute));
+    h += row('Pellets on a wall', A.onWall === 0 ? chip('ok', 'none') : chip('bad', A.onWall));
+    h += row('Pellets in the house', A.inHouse === 0 ? chip('ok', 'none') : chip('warn', A.inHouse));
+    h += row('Pellets cut off', A.stranded === 0 ? chip('ok', 'none') : chip('bad', A.stranded));
+    h += row('Power pellets', A.pows === 0 ? chip('warn', 'none yet')
+        : chip(A.pows === 4 ? 'ok' : 'warn', A.pows));
+  }
+  h += row('Walkable cells', '<span class="val">' + A.total + '</span>');
+  h += row('All reachable', A.connected ? chip('ok', 'connected')
+      : chip('bad', (A.total - A.reached) + ' cut off'));
+  h += row('Dead ends', A.deadEnds === 0 ? chip('ok', 'none') : chip('bad', A.deadEnds));
+  h += row('Open 2&times;2 blocks', A.plazas === 0 ? chip('ok', 'none')
+      : chip(A.plazas > A.total * 0.25 ? 'bad' : 'warn', A.plazas));
+  h += row('Mirror symmetric', A.sym ? chip('ok', 'yes') : chip('warn', 'no'));
+  h += row('Tunnel rows', A.wrapRows.length ? chip('ok', A.wrapRows.join(', ')) : chip('warn', 'none paired'));
+  h += row('Ghost house', A.house ? chip('ok', A.house + ' cells') : chip('warn', 'not placed'));
+  h += row('Gate', A.gates ? chip('ok', A.gates + ' cell' + (A.gates > 1 ? 's' : '')) : chip('warn', 'not placed'));
+  h += row('Spawn', A.spawns ? chip('ok', 'placed') : chip('warn', 'not placed'));
+  $('checks').innerHTML = h;
+  $('dotN').textContent = A.dots;
+  $('powN').textContent = A.pows;
+  $('laneN').textContent = A.lanes;
+  $('noRoute').style.display = A.lanes ? 'none' : '';
+  $('bFillPatt').disabled = !A.lanes;
+  $('bCorners').disabled = !A.lanes;
+}
+
+/* ------------------------------------------------------------- export ---- */
+function buildSpec(A) {
+  var gridRows = [], dotRows = [], houseCells = [], gateCells = [], spawnAt = null, tunCells = [];
+  for (var r = 0; r < S.rows; r++) {
+    var g = '';
+    for (var c = 0; c < S.cols; c++) {
+      var ch = get(c, r);
+      g += walkable(ch) ? '1' : '0';
+      if (ch === HOUSE) houseCells.push([c, r]);
+      else if (ch === GATE) gateCells.push([c, r]);
+      else if (ch === SPAWN) spawnAt = [c, r];
+      else if (ch === TUN) tunCells.push([c, r]);
+    }
+    gridRows.push(g);
+  }
+  var routeRows = [];
+  for (var j0 = 0; j0 < S.rrows; j0++) {
+    var rl = '';
+    for (var i0 = 0; i0 < S.rcols; i0++) rl += laneAt(i0, j0) ? '1' : '0';
+    routeRows.push(rl);
+  }
+  /* every pellet carries its movement square AND the lava cell under it, so a
+   * cell eat-test and a positional one can both be written from this file */
+  var pellets = [];
+  for (var j = 0; j < S.rrows; j++) {
+    var dline = '';
+    for (var i = 0; i < S.rcols; i++) {
+      var dv = dotAt(i, j);
+      dline += dv;
+      if (dv !== NONE) {
+        var wc = wallCellOf(i, j);
+        pellets.push({ kind: dv === POW ? 'power' : 'dot', route_cell: [i, j], lava_cell: wc,
+                       at: [+((i + 0.5) / S.rcols).toFixed(5), +((j + 0.5) / S.rrows).toFixed(5)] });
+      }
+    }
+    dotRows.push(dline);
+  }
+  var hb = null;
+  if (houseCells.length) {
+    var xs = houseCells.map(function (p) { return p[0]; }), ys = houseCells.map(function (p) { return p[1]; });
+    hb = { x: Math.min.apply(null, xs), y: Math.min.apply(null, ys),
+           w: Math.max.apply(null, xs) - Math.min.apply(null, xs) + 1,
+           h: Math.max.apply(null, ys) - Math.min.apply(null, ys) + 1 };
+  }
+  return {
+    name: 'swoobah-xl-authored',
+    source: 'hand-drawn on board-plate-XL.png in the board editor',
+    cols: S.cols, rows: S.rows,
+    legend: { '0': 'lava pool', '1': 'walkway' },
+    grid_rows: gridRows,
+    movement_grid: { cols: S.rcols, rows: S.rrows,
+                     note: 'the route AND the dots live here; one square is one painted corridor (96 px), which is what keeps a route single file' },
+    route_rows: routeRows,
+    route_legend: { '1': 'lane', '0': 'not walkable' },
+    path_lights: { source: 'route_rows',
+                   note: 'every lane square carries a small permanent light in the stone so the walkable path can be read; dots sit on top and are eaten, the lights are not' },
+    dot_rows: dotRows,
+    dot_legend: { 'o': 'dot', 'O': 'power pellet', ' ': 'empty' },
+    dot_pattern: { every_nth_square_along_path: S.sx,
+                   note: 'spacing is breadth-first distance along the route, not a lattice -- a lattice leaves whole corridors empty' },
+    pellets: pellets,
+    ghost_house: hb, ghost_house_cells: houseCells,
+    gate: gateCells, spawn: spawnAt,
+    tunnel_cells: tunCells, tunnel_rows: A.wrapRows,
+    counts: { walkable: A.total, dots: A.dots, power: A.pows },
+    checks: { connected: A.connected, dead_ends: A.deadEnds, open_2x2_blocks: A.plazas,
+              mirror_symmetric: A.sym, pellets_on_wall: A.onWall, pellets_in_house: A.inHouse,
+              stranded_pellets: A.stranded, lane_squares_with_no_dot: A.bare,
+              dots_off_the_route: A.offRoute,
+              lane_squares: A.lanes, two_lanes_side_by_side: A.doubleWide,
+              route_connected: A.laneConnected, lane_dead_ends: A.laneDead,
+              lanes_on_lava: A.laneOnLava }
+  };
+}
+
+/* --------------------------------------------------------------- save ---- */
+var saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({
+        cols: S.cols, rows: S.rows, cells: S.cells.join(''),
+        rcols: S.rcols, rrows: S.rrows, dots: S.dots.join(''),
+        route: Array.prototype.join.call(S.route, ''),
+        mirror: S.mirror, overlay: S.overlay, thr: S.thr,
+        sx: S.sx, layer: S.layer, solo: S.solo, preview: S.preview
+      }));
+      $('savechip').textContent = 'saved in this browser';
+    } catch (e) {
+      $('savechip').textContent = 'not saving \u2014 storage blocked';
+    }
+  }, 350);
+}
+function load() {
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (!raw) return false;
+    var d = JSON.parse(raw);
+    if (!d || !d.cells || d.cells.length !== d.cols * d.rows) return false;
+    S.cols = d.cols; S.rows = d.rows; S.cells = d.cells.split('');
+    /* three save generations to survive: pellets inside the zone array, then a
+     * dot array on the wall grid, now a dot array on its own lattice */
+    if (typeof d.rcols === 'number' && typeof d.rrows === 'number' &&
+        d.dots && d.dots.length === d.rcols * d.rrows) {
+      S.rcols = d.rcols; S.rrows = d.rrows; S.dots = d.dots.split('');
+      if (d.route && d.route.length === d.rcols * d.rrows) {
+        S.route = Uint8Array.from(d.route.split(''), Number);
+      } else {
+        S.route = blankRoute(d.rcols, d.rrows);
+        needsRoute = true;
+      }
+      if (typeof d.route !== 'string') needsRoute = true;
+    } else if (d.dots && d.dots.length === d.cells.length) {
+      S.rcols = d.cols; S.rrows = d.rows; S.dots = d.dots.split('');
+    } else {
+      S.rcols = d.cols; S.rrows = d.rows;
+      S.dots = blankDots(S.rcols, S.rrows);
+      for (var i = 0; i < S.cells.length; i++) {
+        if (S.cells[i] === 'o' || S.cells[i] === 'O') { S.dots[i] = S.cells[i]; S.cells[i] = PATH; }
+      }
+    }
+    if (typeof d.mirror === 'boolean') S.mirror = d.mirror;
+    if (typeof d.solo === 'boolean') S.solo = d.solo;
+    if (typeof d.overlay === 'number') S.overlay = d.overlay;
+    if (typeof d.thr === 'number') S.thr = d.thr;
+    if (typeof d.sx === 'number') S.sx = Math.max(1, Math.min(8, d.sx));
+    if (typeof d.preview === 'boolean') S.preview = d.preview;
+    if (!S.route || S.route.length !== S.rcols * S.rrows) {
+      S.route = blankRoute(S.rcols, S.rrows);
+      needsRoute = true;
+    }
+    if (d.layer === 'dot' || d.layer === 'zone' || d.layer === 'route') S.layer = d.layer;
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ------------------------------------------------------------ refresh ---- */
+function refresh() {
+  computeRouteDist();
+  var A = analyse();
+  renderChecks(A);
+  $('out').value = JSON.stringify(buildSpec(A), null, 1);
+  draw();
+  save();
+}
+
+/* -------------------------------------------------------------- seeds ---- */
+function applySeed() {
+  var f = computeHot();
+  for (var i = 0; i < S.cells.length; i++) S.cells[i] = (f[i] >= S.thr) ? WALL : PATH;
+  refresh();
+}
+function seedFromPaint() { if (!flatReady) return; snapshot(); applySeed(); }
+function reseed() { if (flatReady) applySeed(); else save(); }
+
+function loadSpec(spec) {
+  snapshot();
+  S.cols = spec.cols; S.rows = spec.rows; hotKey = '';
+  S.cells = blank(S.cols, S.rows);
+  var mg = spec.movement_grid || spec.dot_grid;
+  if (mg) { S.rcols = mg.cols; S.rrows = mg.rows; }
+  S.dots = blankDots(S.rcols, S.rrows);
+  S.route = blankRoute(S.rcols, S.rrows);
+  if (spec.route_rows) {
+    for (var rj = 0; rj < S.rrows; rj++) {
+      var rline = spec.route_rows[rj] || '';
+      for (var ri = 0; ri < S.rcols; ri++) S.route[rj * S.rcols + ri] = rline[ri] === '1' ? 1 : 0;
+    }
+  }
+  for (var r = 0; r < S.rows; r++) {
+    var row = spec.grid_rows[r];
+    for (var c = 0; c < S.cols; c++) S.cells[idx(c, r)] = (row[c] === '1') ? PATH : WALL;
+  }
+  (spec.ghost_house_cells || []).forEach(function (p) { S.cells[idx(p[0], p[1])] = HOUSE; });
+  if (!spec.ghost_house_cells && spec.ghost_house) {
+    var g = spec.ghost_house;
+    for (var y = g.y; y < g.y + g.h; y++) for (var x = g.x; x < g.x + g.w; x++) S.cells[idx(x, y)] = HOUSE;
+  }
+  (spec.gate || []).forEach(function (p) { S.cells[idx(p[0], p[1])] = GATE; });
+  (spec.tunnel_cells || []).forEach(function (p) { S.cells[idx(p[0], p[1])] = TUN; });
+  (spec.tunnels || []).forEach(function (t) { S.cells[idx(t.side === 'left' ? 0 : S.cols - 1, t.row)] = TUN; });
+  if (spec.spawn) S.cells[idx(spec.spawn[0], spec.spawn[1])] = SPAWN;
+  /* dot_rows are read on the DOT lattice; a spec without dot_grid is assumed
+   * to have written them on the wall grid, which is how the first cut did it */
+  var anyPellet = (spec.dot_rows || []).some(function (l) { return /[oO.]/.test(l); });
+  if (spec.dot_rows && spec.dot_rows.length && (mg || anyPellet)) {
+    var dr0 = mg ? S.rrows : S.rows, dc0 = mg ? S.rcols : S.cols;
+    if (!mg) { S.rcols = dc0; S.rrows = dr0; S.dots = blankDots(dc0, dr0); S.route = blankRoute(dc0, dr0); }
+    for (var j = 0; j < dr0; j++) {
+      var line = spec.dot_rows[j] || '';
+      for (var i = 0; i < dc0; i++) {
+        var ch2 = line[i] || NONE;
+        S.dots[j * dc0 + i] = (ch2 === DOT || ch2 === POW) ? ch2 : (ch2 === '.' ? DOT : NONE);
+      }
+    }
+  }
+  syncGridLabels();
+  refresh();
+}
+function clearAll() {
+  snapshot();
+  S.cells = blank(S.cols, S.rows);
+  S.dots = blankDots(S.rcols, S.rrows);
+  S.route = blankRoute(S.rcols, S.rrows);
+  refresh();
+}
+
+/* --------------------------------------------------------- dot pattern --- */
+/* ------------------------------------------------------------- route ----- */
+/* Seed every movement square whose lava cell is open floor. Because one square
+ * is one corridor, that is already close to single file; whatever comes out
+ * double is then thinned. */
+function traceRoute() {
+  snapshot();
+  for (var j = 0; j < S.rrows; j++) for (var i = 0; i < S.rcols; i++)
+    S.route[didx(i, j)] = laneOK(i, j) ? 1 : 0;
+  thin(true);
+  refresh();
+}
+/* Zhang-Suen thinning. It only ever removes a square whose removal keeps the
+ * route connected, so a two-wide run collapses to one lane without cutting
+ * the maze in half. */
+function thin(noSnap) {
+  if (!noSnap) snapshot();
+  var C = S.rcols, R = S.rrows;
+  var g = S.route;
+  function at(i, j) { return (i < 0 || j < 0 || i >= C || j >= R) ? 0 : g[j * C + i]; }
+  var changed = true, guard = 0;
+  while (changed && guard++ < 40) {
+    changed = false;
+    for (var step = 0; step < 2; step++) {
+      var kill = [];
+      for (var j = 0; j < R; j++) for (var i = 0; i < C; i++) {
+        if (!at(i, j)) continue;
+        var p = [at(i, j - 1), at(i + 1, j - 1), at(i + 1, j), at(i + 1, j + 1),
+                 at(i, j + 1), at(i - 1, j + 1), at(i - 1, j), at(i - 1, j - 1)];
+        var b = p.reduce(function (a, v) { return a + v; }, 0);
+        if (b < 2 || b > 6) continue;
+        var a = 0;
+        for (var k = 0; k < 8; k++) if (!p[k] && p[(k + 1) % 8]) a++;
+        if (a !== 1) continue;
+        if (step === 0) {
+          if (p[0] * p[2] * p[4] !== 0) continue;
+          if (p[2] * p[4] * p[6] !== 0) continue;
+        } else {
+          if (p[0] * p[2] * p[6] !== 0) continue;
+          if (p[0] * p[4] * p[6] !== 0) continue;
+        }
+        kill.push(j * C + i);
+      }
+      if (kill.length) {
+        changed = true;
+        kill.forEach(function (k2) { g[k2] = 0; S.dots[k2] = NONE; });
+      }
+    }
+  }
+  /* Zhang-Suen provably keeps the route connected, but it does not clear every
+   * 2x2 square -- a four-way junction can survive as a block. Those are the
+   * literal "two lanes side by side", so finish them off by hand: drop one
+   * corner of each block, but only if the route stays in one piece. */
+  for (var pass = 0; pass < 6; pass++) {
+    var found = false;
+    for (var j2 = 0; j2 < R - 1; j2++) for (var i2 = 0; i2 < C - 1; i2++) {
+      if (!(at(i2, j2) && at(i2 + 1, j2) && at(i2, j2 + 1) && at(i2 + 1, j2 + 1))) continue;
+      var corners = [[i2, j2], [i2 + 1, j2], [i2, j2 + 1], [i2 + 1, j2 + 1]];
+      /* try the least-connected corner first; it is the one nothing routes through */
+      corners.sort(function (u, v) { return degOf(u) - degOf(v); });
+      for (var t = 0; t < 4; t++) {
+        var k3 = corners[t][1] * C + corners[t][0];
+        g[k3] = 0;
+        if (stillOnePiece()) { S.dots[k3] = NONE; found = true; break; }
+        g[k3] = 1;
+      }
+    }
+    if (!found) break;
+  }
+  function degOf(q) {
+    return at(q[0] - 1, q[1]) + at(q[0] + 1, q[1]) + at(q[0], q[1] - 1) + at(q[0], q[1] + 1);
+  }
+  function stillOnePiece() {
+    var total = 0, start = -1;
+    for (var k = 0; k < g.length; k++) if (g[k]) { total++; if (start < 0) start = k; }
+    if (!total) return false;
+    var seen = new Uint8Array(g.length), st = [start], n = 1;
+    seen[start] = 1;
+    while (st.length) {
+      var k2 = st.pop(), x = k2 % C, y = (k2 - x) / C;
+      var nb = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]];
+      for (var q = 0; q < 4; q++) {
+        var nx = nb[q][0], ny = nb[q][1];
+        if (nx < 0 || ny < 0 || nx >= C || ny >= R) continue;
+        var m = ny * C + nx;
+        if (g[m] && !seen[m]) { seen[m] = 1; n++; st.push(m); }
+      }
+    }
+    return n === total;
+  }
+  if (!noSnap) refresh();
+}
+/* Thinning leaves one- and two-square spurs poking off junctions. A real
+ * dead-end corridor is longer than that, so pruning only SHORT degree-1 chains
+ * clears the artefacts without eating a corridor the map actually has. */
+function trimStubs() {
+  snapshot();
+  var C = S.rcols, R = S.rrows, g = S.route;
+  function at(i, j) { return (i < 0 || j < 0 || i >= C || j >= R) ? 0 : g[j * C + i]; }
+  for (var pass = 0; pass < 2; pass++) {
+    var kill = [];
+    for (var j = 0; j < R; j++) for (var i = 0; i < C; i++) {
+      if (!at(i, j)) continue;
+      if (at(i - 1, j) + at(i + 1, j) + at(i, j - 1) + at(i, j + 1) <= 1) kill.push(j * C + i);
+    }
+    if (!kill.length) break;
+    kill.forEach(function (k) { g[k] = 0; S.dots[k] = NONE; });
+  }
+  refresh();
+}
+function clearRoute() { snapshot(); S.route = blankRoute(S.rcols, S.rrows); S.dots = blankDots(S.rcols, S.rrows); refresh(); }
+
+function layPattern(noSnap) {
+  if (!noSnap) snapshot();
+  computeRouteDist();
+  for (var j = 0; j < S.rrows; j++) for (var i = 0; i < S.rcols; i++) {
+    if (onPattern(i, j) && pelletOK(i, j) && dotAt(i, j) === NONE) S.dots[didx(i, j)] = DOT;
+  }
+  refresh();
+}
+function clearDots(noSnap) { if (!noSnap) snapshot(); S.dots = blankDots(S.rcols, S.rrows); refresh(); }
+function cornerPower() {
+  snapshot();
+  [[0, 0], [S.rcols - 1, 0], [0, S.rrows - 1], [S.rcols - 1, S.rrows - 1]].forEach(function (p) {
+    var best = null, bd = 1e9;
+    for (var j = 0; j < S.rrows; j++) for (var i = 0; i < S.rcols; i++) {
+      if (!pelletOK(i, j)) continue;
+      var d = Math.abs(i - p[0]) + Math.abs(j - p[1]);
+      if (d < bd) { bd = d; best = [i, j]; }
+    }
+    if (best) S.dots[didx(best[0], best[1])] = POW;
+  });
+  refresh();
+}
+/* resizing the dot lattice keeps the pellets by nearest position, so trying a
+ * spacing is cheap and reversible */
+function resizeDots(dc, dr, noSnap) {
+  dc = Math.max(6, Math.min(60, dc)); dr = Math.max(4, Math.min(40, dr));
+  if (dc === S.rcols && dr === S.rrows) return;
+  if (!noSnap) snapshot();
+  var old = S.dots, oldR = S.route, oc = S.rcols, or_ = S.rrows;
+  var next = blankDots(dc, dr), nextR = blankRoute(dc, dr);
+  for (var j = 0; j < dr; j++) {
+    var sj = Math.min(or_ - 1, Math.floor((j + 0.5) * or_ / dr));
+    for (var i = 0; i < dc; i++) {
+      var si = Math.min(oc - 1, Math.floor((i + 0.5) * oc / dc));
+      next[j * dc + i] = old[sj * oc + si];
+      nextR[j * dc + i] = oldR[sj * oc + si];
+    }
+  }
+  S.rcols = dc; S.rrows = dr; S.dots = next; S.route = nextR;
+  if (S.ox >= S.sx) S.ox = S.sx - 1;
+  if (S.oy >= S.sy) S.oy = S.sy - 1;
+  syncGridLabels();
+  refresh();
+}
+
+/* ------------------------------------------------------------- resize ---- */
+function resizeGrid(cols, rows) {
+  cols = Math.max(9, Math.min(48, cols));
+  rows = Math.max(7, Math.min(36, rows));
+  if (cols === S.cols && rows === S.rows) return;
+  snapshot();
+  var old = S.cells, oc = S.cols, or_ = S.rows;
+  var next = blank(cols, rows);
+  for (var r = 0; r < rows; r++) {
+    var sr = Math.min(or_ - 1, Math.floor((r + 0.5) * or_ / rows));
+    for (var c = 0; c < cols; c++) {
+      var sc = Math.min(oc - 1, Math.floor((c + 0.5) * oc / cols));
+      next[r * cols + c] = old[sr * oc + sc];
+    }
+  }
+  /* the dots are on their own lattice and are deliberately left alone here */
+  S.cols = cols; S.rows = rows; S.cells = next; hotKey = '';
+  syncGridLabels();
+  refresh();
+}
+
+/* ------------------------------------------------------------ pointer ---- */
+function cellFromEvent(e) {
+  var rct = cv.getBoundingClientRect();
+  var C = onMoveGrid() ? S.rcols : S.cols, R = onMoveGrid() ? S.rrows : S.rows;
+  return [Math.floor((e.clientX - rct.left) / rct.width * C),
+          Math.floor((e.clientY - rct.top) / rct.height * R)];
+}
+function spanC() { return onMoveGrid() ? S.rcols : S.cols; }
+function spanR() { return onMoveGrid() ? S.rrows : S.rows; }
+function activeTool() {
+  return S.layer === 'dot' ? S.dotTool : S.layer === 'route' ? S.routeTool : S.tool;
+}
+function eraseChar() {
+  return S.layer === 'dot' ? NONE : S.layer === 'route' ? 'X' : PATH;
+}
+
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+cv.addEventListener('pointerdown', function (e) {
+  if (S.persp) return;
+  var p = cellFromEvent(e);
+  if (p[0] < 0 || p[1] < 0 || p[0] >= spanC() || p[1] >= spanR()) return;
+  if (activeTool() === null) {
+    drag = { pan: true, x: e.clientX, y: e.clientY, sl: box.scrollLeft, st: box.scrollTop };
+    cv.setPointerCapture(e.pointerId);
+    return;
+  }
+  var ch = (e.button === 2 || e.shiftKey) ? eraseChar() : activeTool();
+  snapshot();
+  cv.setPointerCapture(e.pointerId);
+  if (S.rect) { drag = { rect: true, c0: p[0], r0: p[1], ch: ch }; hoverC = p[0]; hoverR = p[1]; }
+  else { drag = { ch: ch, last: p[0] + ',' + p[1] }; paint(p[0], p[1], ch); refresh(); }
+});
+cv.addEventListener('pointermove', function (e) {
+  var p = cellFromEvent(e);
+  var inside = p[0] >= 0 && p[1] >= 0 && p[0] < spanC() && p[1] < spanR();
+  if (drag && drag.pan) {
+    box.scrollLeft = drag.sl - (e.clientX - drag.x);
+    box.scrollTop = drag.st - (e.clientY - drag.y);
+    return;
+  }
+  if (inside && (p[0] !== hoverC || p[1] !== hoverR)) {
+    hoverC = p[0]; hoverR = p[1];
+    if (drag && !drag.rect) {
+      var k = p[0] + ',' + p[1];
+      if (k !== drag.last) { drag.last = k; paint(p[0], p[1], drag.ch); refresh(); return; }
+    }
+    draw();
+  }
+});
+function endDrag() {
+  if (drag && drag.rect && hoverC >= 0) {
+    paintRect(drag.c0, drag.r0, hoverC, hoverR, drag.ch);
+    drag = null; refresh(); return;
+  }
+  drag = null; draw();
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('pointerleave', function () { if (!drag) { hoverC = hoverR = -1; draw(); } });
+
+/* --------------------------------------------------------- keyboard ------ */
+document.addEventListener('keydown', function (e) {
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  var k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (k === ' ') { if (!S.peek) { S.peek = true; draw(); } e.preventDefault(); return; }
+  if (k === 'm') { setMirror(!S.mirror); return; }
+  if (k === 'r') { setRect(!S.rect); return; }
+  if (k === 'h') { setSolo(!S.solo); return; }
+  if (k === 'p') { setPreview(!S.preview); return; }
+  if (k === 'd') { setLayer('dot'); return; }
+  if (k === 'w') { setLayer('route'); return; }
+  if (k === 'q') { setLayer('zone'); return; }
+  var t = toolList().filter(function (x) { return x.key === k; })[0];
+  if (t) setTool(t.ch);
+});
+document.addEventListener('keyup', function (e) { if (e.key === ' ') { S.peek = false; draw(); } });
+
+/* ------------------------------------------------------------- wiring ---- */
+function toolList() {
+  return S.layer === 'dot' ? DOT_TOOLS : S.layer === 'route' ? ROUTE_TOOLS : ZONE_TOOLS;
+}
+function buildTools() {
+  var list = toolList();
+  var h = '';
+  list.forEach(function (t) {
+    var sw;
+    if (t.ch === DOT) sw = '<span class="sw" style="background:transparent"><span style="width:7px;height:7px;border-radius:50%;background:' + t.color + '"></span></span>';
+    else if (t.ch === POW) sw = '<span class="sw" style="background:transparent"><span style="width:15px;height:15px;border-radius:50%;background:' + t.color + '"></span></span>';
+    else if (t.ch === 'L') sw = '<span class="sw" style="background:transparent"><span style="width:16px;height:4px;border-radius:2px;background:' + t.color + '"></span></span>';
+    else if (t.ch === PATH || t.ch === NONE || t.ch === 'X') sw = '<span class="sw" style="background:transparent;border-style:dashed"></span>';
+    else if (t.ch === null) sw = '<span class="sw" style="background:transparent;border-style:dotted"></span>';
+    else sw = '<span class="sw" style="background:' + t.color + '"></span>';
+    h += '<button class="tool" data-ch="' + t.ch + '">' + sw +
+         '<span>' + t.name + '</span><span class="key">' + t.key + '</span></button>';
+  });
+  $('tools').innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll('.tool'), function (b) {
+    b.addEventListener('click', function () { setTool(b.dataset.ch === 'null' ? null : b.dataset.ch); });
+  });
+}
+function setTool(ch) {
+  if (S.layer === 'dot') S.dotTool = ch;
+  else if (S.layer === 'route') S.routeTool = ch;
+  else S.tool = ch;
+  Array.prototype.forEach.call(document.querySelectorAll('.tool'), function (b) {
+    b.classList.toggle('on', b.dataset.ch === String(ch));
+  });
+  cv.classList.toggle('panning', ch === null);
+}
+function setLayer(L) {
+  S.layer = L;
+  document.body.setAttribute('data-layer', L);
+  [['lZone', 'zone'], ['lRoute', 'route'], ['lDot', 'dot']].forEach(function (q) {
+    $(q[0]).classList.toggle('on', L === q[1]);
+    $(q[0]).setAttribute('aria-pressed', String(L === q[1]));
+  });
+  buildTools();
+  setTool(L === 'dot' ? (S.dotTool || DOT) : L === 'route' ? (S.routeTool || 'L') : (S.tool || WALL));
+  refresh();
+}
+function setMirror(v) {
+  S.mirror = v;
+  $('bMirror').classList.toggle('on', v);
+  $('bMirror').setAttribute('aria-pressed', String(v));
+  save();
+}
+function setPreview(v) {
+  S.preview = v;
+  $('bPreview').classList.toggle('on', v);
+  $('bPreview').setAttribute('aria-pressed', String(v));
+  draw(); save();
+}
+function setSolo(v) {
+  S.solo = v;
+  $('bSolo').classList.toggle('on', v);
+  $('bSolo').setAttribute('aria-pressed', String(v));
+  draw(); save();
+}
+function setRect(v) {
+  S.rect = v;
+  $('bRect').classList.toggle('on', v);
+  $('bRect').setAttribute('aria-pressed', String(v));
+}
+function setPersp(v) {
+  S.persp = v;
+  $('vFlat').classList.toggle('on', !v); $('vFlat').setAttribute('aria-pressed', String(!v));
+  $('vPersp').classList.toggle('on', v); $('vPersp').setAttribute('aria-pressed', String(v));
+  cv.classList.toggle('readonly', v);
+  draw();
+}
+
+$('lZone').addEventListener('click', function () { setLayer('zone'); });
+$('lRoute').addEventListener('click', function () { setLayer('route'); });
+$('lDot').addEventListener('click', function () { setLayer('dot'); });
+$('bTrace').addEventListener('click', traceRoute);
+$('bThin').addEventListener('click', function () { thin(false); });
+$('bTrim').addEventListener('click', trimStubs);
+$('bClearRoute').addEventListener('click', clearRoute);
+$('bMirror').addEventListener('click', function () { setMirror(!S.mirror); });
+$('bRect').addEventListener('click', function () { setRect(!S.rect); });
+$('bSolo').addEventListener('click', function () { setSolo(!S.solo); });
+$('bPreview').addEventListener('click', function () { setPreview(!S.preview); });
+$('bUndo').addEventListener('click', undo);
+$('bRedo').addEventListener('click', redo);
+$('vFlat').addEventListener('click', function () { setPersp(false); });
+$('vPersp').addEventListener('click', function () { setPersp(true); });
+$('bSeed').addEventListener('click', seedFromPaint);
+$('bMapspec').addEventListener('click', function () { loadSpec(MAPSPEC); });
+$('bTim').addEventListener('click', function () { loadSpec(TIMSPEC); });
+$('bClear').addEventListener('click', clearAll);
+$('bFillPatt').addEventListener('click', layPattern);
+$('rcMinus').addEventListener('click', function () { resizeDots(S.rcols - 1, S.rrows); });
+$('rcPlus').addEventListener('click', function () { resizeDots(S.rcols + 1, S.rrows); });
+$('rrMinus').addEventListener('click', function () { resizeDots(S.rcols, S.rrows - 1); });
+$('rrPlus').addEventListener('click', function () { resizeDots(S.rcols, S.rrows + 1); });
+Array.prototype.forEach.call(document.querySelectorAll('.rpreset'), function (b) {
+  b.addEventListener('click', function () {
+    var d = b.dataset.size.split('x');
+    snapshot();
+    resizeDots(+d[0], +d[1], true);
+    for (var jj = 0; jj < S.rrows; jj++) for (var ii = 0; ii < S.rcols; ii++)
+      S.route[didx(ii, jj)] = laneOK(ii, jj) ? 1 : 0;
+    S.dots = blankDots(S.rcols, S.rrows);
+    thin(true);
+    refresh();
+  });
+});
+$('bClearDots').addEventListener('click', clearDots);
+$('bCorners').addEventListener('click', cornerPower);
+
+$('cMinus').addEventListener('click', function () { resizeGrid(S.cols - 1, S.rows); });
+$('cPlus').addEventListener('click', function () { resizeGrid(S.cols + 1, S.rows); });
+$('rMinus').addEventListener('click', function () { resizeGrid(S.cols, S.rows - 1); });
+$('rPlus').addEventListener('click', function () { resizeGrid(S.cols, S.rows + 1); });
+Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (b) {
+  b.addEventListener('click', function () {
+    var d = b.dataset.size.split('x');
+    resizeGrid(+d[0], +d[1]);
+    if (+d[0] <= 20) { S.thr = 0.25; $('thr').value = 25; $('thrVal').textContent = '25%'; }
+    snapshot(); applySeed();
+  });
+});
+
+/* dot-pattern steppers: shift wraps inside the spacing, which is the only
+ * range where it means anything */
+function setStep(delta) {
+  S.sx = Math.max(1, Math.min(8, S.sx + delta));
+  $('sxN').textContent = S.sx;
+  syncGridLabels();
+  refresh();
+}
+$('sxMinus').addEventListener('click', function () { setStep(-1); });
+$('sxPlus').addEventListener('click', function () { setStep(1); });
+
+$('zFit').addEventListener('click', function () { S.scale = null; $('zFit').classList.add('on'); draw(); });
+function bumpZoom(mul) {
+  var cur = S.scale || (boardPixelWidth() / S.cols);
+  S.scale = Math.max(10, Math.min(90, cur * mul));
+  $('zFit').classList.remove('on');
+  draw();
+}
+$('zIn').addEventListener('click', function () { bumpZoom(1.3); });
+$('zOut').addEventListener('click', function () { bumpZoom(1 / 1.3); });
+
+var thrDragging = false;
+function thrBegin() { if (!thrDragging) { thrDragging = true; snapshot(); } }
+$('thr').addEventListener('pointerdown', thrBegin);
+$('thr').addEventListener('keydown', thrBegin);
+$('thr').addEventListener('input', function () {
+  S.thr = this.value / 100;
+  $('thrVal').textContent = this.value + '%';
+  reseed();
+});
+function endThr() { thrDragging = false; }
+$('thr').addEventListener('pointerup', endThr);
+$('thr').addEventListener('pointercancel', endThr);
+$('thr').addEventListener('blur', endThr);
+
+$('op').addEventListener('input', function () {
+  S.overlay = this.value / 100;
+  $('opVal').textContent = this.value + '%';
+  draw(); save();
+});
+
+$('bCopy').addEventListener('click', function () {
+  var ta = $('out'), btn = this;
+  function done(ok) {
+    btn.textContent = ok ? 'Copied' : 'Select it and copy';
+    setTimeout(function () { btn.textContent = 'Copy the spec'; }, 1600);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(function () { done(true); }, function () { done(false); });
+  } else {
+    ta.removeAttribute('readonly'); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.setAttribute('readonly', ''); done(ok);
+  }
+});
+
+var rTimer = null;
+window.addEventListener('resize', function () { clearTimeout(rTimer); rTimer = setTimeout(draw, 120); });
+
+/* ---------------------------------------------------------------- boot --- */
+S.cells = blank(S.cols, S.rows);
+S.dots = blankDots(S.rcols, S.rrows);
+S.route = blankRoute(S.rcols, S.rrows);
+var restored = load();
+syncGridLabels();
+$('thr').value = Math.round(S.thr * 100); $('thrVal').textContent = Math.round(S.thr * 100) + '%';
+$('op').value = Math.round(S.overlay * 100); $('opVal').textContent = Math.round(S.overlay * 100) + '%';
+$('sxN').textContent = S.sx;
+setMirror(S.mirror);
+setSolo(S.solo);
+setPreview(S.preview);
+document.body.setAttribute('data-layer', S.layer);
+syncUndo();
+
+bootImages(function () {
+  /* Anything saved wins. Otherwise start from Tim's own 40x22 walls rather
+   * than an auto-seed -- his hand-marking beats the classifier by 13x. */
+  if (!restored) {
+    loadSpec(TIMSPEC);
+    /* only trace if the spec did not bring a route of its own -- otherwise
+     * the authored one gets silently overwritten by the machine's guess */
+    needsRoute = !(TIMSPEC.route_rows && TIMSPEC.route_rows.length);
+  }
+  /* An empty route layer is not a design decision, it is a dead editor: the
+   * dot tools have nothing to place onto. Trace it once, here. */
+  if (needsRoute) {
+    for (var jj = 0; jj < S.rrows; jj++) for (var ii = 0; ii < S.rcols; ii++)
+      S.route[didx(ii, jj)] = laneOK(ii, jj) ? 1 : 0;
+    thin(true);
+  }
+  undoStack.length = 0; syncUndo();
+  setLayer(S.layer);
+});
+
+window.BOARD_EDITOR_READY = true;
+})();
+</script>
