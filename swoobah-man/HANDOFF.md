@@ -1,9 +1,9 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
 For the next Opus 5 session. **Read the 🟣 SESSION 18 BRIEF below — it governs the BOARD and
-is a complete zero-context brief — and then the 🟠 SESSION 19 block, which is the only thing
-that has changed since: the pellets now LEVITATE, and the two lessons that cost the most to
-learn are recorded there.** After it, the 🟢 SESSION 17 BRIEF still governs everything
+is a complete zero-context brief — and then 🔵 SESSION 20, which is the newest and says
+where the game actually stands (Tim's map is drawn, the step is +0.5%, one decision
+blocks the rest), then 🟠 SESSION 19 for the levitating dots.** After it, the 🟢 SESSION 17 BRIEF still governs everything
 that is not the board. Older note: **Read the 🟢 SESSION 17 BRIEF below — it is a complete zero-context
 brief, it GOVERNS wherever it disagrees with an older block, and its §1 is a dirty working tree you
 must deal with before you run anything.** The two blocks above it (the STANDING RULES and the
