@@ -3,7 +3,7 @@
  *   regenerate:  node tools/build-boardmap.mjs
  *
  * Tim's hand-authored board: a 40x22 lava map and a 57x29
- * walking route with 465 dots and 4 power pellets on it. Delivered as a
+ * walking route with 466 dots and 4 power pellets on it. Delivered as a
  * SCRIPT, not JSON, because this game is opened by double-clicking a file://
  * page and fetch() is blocked there.
  *
@@ -90,7 +90,7 @@ window.SWOOBAH_MAP_XL = {
   " o      oooooo          o      o          o    o       o ",
   " o      o    o          o      o          o    o       o ",
   " o      o    o          o      o          oooooooooooooo ",
-  " oooo oooooooo      ooooo      ooooo      o      o  o  o ",
+  " ooooooooooooo      ooooo      ooooo      o      o  o  o ",
   " o     o     o      o              o      o      ooooooo ",
   " ooooooo     o      o              o      o      o  o  o ",
   " o   o       oooooooo              o      o      o  o  o ",
@@ -237,13 +237,13 @@ window.SWOOBAH_MAP_XL = {
  ],
  "counts": {
   "lanes": 476,
-  "dots": 465,
+  "dots": 466,
   "power": 4,
   "walkable": 628
  },
  "hash": {
   "grid": "91650a2e5033a2f8",
   "route": "5277898258fea185",
-  "dots": "80bc2ddb59537bd7"
+  "dots": "fe0e566e1f708fbe"
  }
 };
