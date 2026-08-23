@@ -186,6 +186,33 @@ const STRATEGIES = [
  * is ±4.9 pp. A flat tolerance would "fail" a mathematically exact ladder purely
  * on sampling noise. The correct test is whether 0.96 sits inside each
  * strategy's own confidence interval. */
+/* FAMILY-WISE CORRECTION. k strategies each tested at 95% is a 1 - 0.95^k
+ * chance of at least one false alarm -- 43% at k=11. Each is therefore held
+ * to a 1 - 0.05/k interval so the whole gate is the 95% test it claims to be.
+ * Two-sided normal quantile, Acklam's inverse-normal, plenty accurate here. */
+const zFor = (p) => {
+  const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02,
+             1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00]
+  const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02,
+             6.680131188771972e+01, -1.328068155288572e+01]
+  const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00,
+             -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00]
+  const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00,
+             3.754408661907416e+00]
+  const pl = 0.02425
+  let q, r
+  if (p < pl) { q = Math.sqrt(-2 * Math.log(p))
+    return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1) }
+  if (p <= 1 - pl) { q = p - 0.5; r = q * q
+    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q /
+           (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1) }
+  q = Math.sqrt(-2 * Math.log(1 - p))
+  return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
+}
+const K = STRATEGIES.length
+const Z = zFor(1 - 0.05 / (2 * K))          // two-sided, Bonferroni over k
+const CONF = (100 * (1 - 0.05 / K)).toFixed(2)
+
 const results = []
 for (const [name, target] of STRATEGIES) {
   let sum = 0, sumsq = 0
@@ -198,10 +225,12 @@ for (const [name, target] of STRATEGIES) {
   const rtp = sum / ROUNDS
   const variance = Math.max(0, sumsq / ROUNDS - rtp * rtp)
   const se = Math.sqrt(variance / ROUNDS)
-  results.push({ name, rtp, se, ci: 1.96 * se })
+  results.push({ name, rtp, se, ci: Z * se })
 }
 
-console.log('   strategy                                realized RTP      95% CI        0.96 inside?')
+console.log(`   strategy                                realized RTP   ${CONF}% CI      0.96 inside?`)
+console.log(`   (each of the ${K} strategies is held to a ${CONF}% interval so the GATE is 95%,`)
+console.log('    not 43% false-alarm -- see the note above zFor)')
 let inside = 0
 for (const r of results) {
   const ok = Math.abs(r.rtp - 0.96) <= r.ci || Math.abs(r.rtp - 0.96) <= 0.0005
@@ -227,7 +256,7 @@ for (const t of [1, 50, 100, CAP]) {
   )
 }
 
-check('\n  0.96 lies inside every strategy\'s own 95% CI', () => {
+check(`\n  0.96 lies inside every strategy's own ${CONF}% CI (family-wise 95%)`, () => {
   const bad = results.filter((r) => Math.abs(r.rtp - 0.96) > r.ci && Math.abs(r.rtp - 0.96) > 0.0005)
   if (bad.length) {
     throw new Error(bad.map((b) => `${b.name} = ${b.rtp.toFixed(5)} ±${(b.ci * 100).toFixed(2)}pp`).join('; '))

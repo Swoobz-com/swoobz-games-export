@@ -444,7 +444,9 @@
 
     Math_.PROFILE_ORDER.forEach(function (id) {
       var p = Math_.PROFILES[id];
-      var pct = ((Number(p.kn) / Number(p.kd) - 1) * 100).toFixed(0);
+      /* toFixed(0) printed a +0.5% step as "+1% a dot" -- a label that lied about
+       * the money. Round to hundredths and let the number decide its own width. */
+      var pct = String(Math.round((Number(p.kn) / Number(p.kd) - 1) * 10000) / 100);
       var bust = ((1 - Number(p.kd) / Number(p.kn)) * 100).toFixed(1);
       var b = document.createElement('button');
       b.className = 'chip'; b.type = 'button'; b.dataset.p = id;

@@ -534,6 +534,9 @@ body {
 .chip:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .profiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+/* The ship default sits alone across the top and the four variants pair off
+   below it, so the row you play is not one of five identical tiles. */
+.profiles .chip:first-child { grid-column: 1 / -1; }
 .profiles .chip { flex: none; padding: 7px 4px; line-height: 1.25; }
 .profiles .chip small { display: block; color: var(--dim); font-size: 9px; margin-top: 3px; }
 .profiles .chip[aria-pressed="true"] small { color: var(--player); opacity: 0.75; }

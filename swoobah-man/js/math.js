@@ -47,13 +47,19 @@
    * never the edge. (Same principle as assay's depth tiers and Maze Runner's
    * difficulty ramp: density sets volatility, never RTP.) */
   var PROFILES = {
-    low:     { id: 'low',     label: 'STEADY',  kn: 101n, kd: 100n },  // +1%  / dot  ← ship
+    gentle:  { id: 'gentle',  label: 'SHALLOW', kn: 201n, kd: 200n },  // +0.5%/ dot  ← ship
+    low:     { id: 'low',     label: 'STEADY',  kn: 101n, kd: 100n },  // +1%  / dot
     medium:  { id: 'medium',  label: 'STANDARD', kn: 51n, kd: 50n  },  // +2%  / dot
     high:    { id: 'high',    label: 'STEEP',    kn: 26n, kd: 25n  },  // +4%  / dot
     extreme: { id: 'extreme', label: 'SHEER',   kn: 27n, kd: 25n  },  // +8%  / dot
   };
-  var PROFILE_ORDER = ['low', 'medium', 'high', 'extreme'];
-  /* SHIPS ON STEADY (Tim, 2026-08-11). The ask was "people can walk straight to
+  var PROFILE_ORDER = ['gentle', 'low', 'medium', 'high', 'extreme'];
+  /* SHIPPED ON STEADY 2026-08-11 FOR THE 25x50 BOARD. Superseded as the default
+   * by the XL-board note below, and kept in full because the reasoning and the
+   * numbers are still correct for the board they were measured on. STEADY's
+   * step is unchanged and it is still selectable.
+   *
+   * The ask was "people can walk straight to
    * the gate for a 1.40x" and "play a little longer to get the 96%". Both are
    * the same dial, and it is this one — NOT the 5000x cap, which only 0.0192%
    * of runs ever reach (identically in every profile, by the identity below).
@@ -77,7 +83,32 @@
    * Do not try to recover the danger by making the pursuer react to the player's
    * position: that is the declined proposal, and it is declined on arithmetic —
    * +0.1pp of positional edge compounds to ~149% RTP. */
-  var DEFAULT_PROFILE = 'low';
+  /* SHIPS ON SHALLOW (Tim, 2026-08-23) FOR THE XL BOARD.
+   *
+   * Tim's XL board carries 466 dots. On STEADY that is a ceiling of ~103x which
+   * 0.93% of runs reach -- a board-clear fantasy, on a board built to be
+   * cleared, that essentially nobody clears. The step is the only dial that
+   * moves it, and it moves the chaser at the same time, because THEY ARE THE
+   * SAME NUMBER: p_n = M[n-1]/M[n], so a rarer bust must mean a smaller dot.
+   *
+   *   step      bust/dot   median run   one board of 466   who clears it
+   *   +0.25%      0.247%       259           3.23x             29.8%
+   *   +0.5%       0.499%       130          10.27x              9.3%   <- ship
+   *   +1%         0.989%        66          103.2x              0.93%
+   *   +2%         1.960%        34           5000x              0.02%
+   *
+   * RTP is untouched and cannot be touched by this: P_n = M[0]/M[n] makes
+   * P_n * M[n] == 9600 an integer identity at every rung of every profile, so
+   * all five are exactly 96.000000%. The step reshapes VARIANCE, never the
+   * edge. If the edge is ever meant to move, the one number is M[0] -- which
+   * is also what walking out with zero dots pays -- and the lobby copy has to
+   * move with it.
+   *
+   * The 5000x cap sits at rung 1707 on SHALLOW, which is 3.7 clears of the XL
+   * board. That is only reachable if the board RE-LIGHTS when it is cleared.
+   * Nothing in this file knows what a board is, so that is a board decision
+   * and not a money one -- and it was still open when this shipped. */
+  var DEFAULT_PROFILE = 'gentle';
 
   /**
    * Build the integer multiplier ladder for a profile.
@@ -186,6 +217,15 @@
   function formatMultiplier(bps) {
     if (bps < 0n) return '0.00x';
     var whole = bps / ONE_X_BPS;
+    /* THREE DECIMALS BELOW 10x. At the SHALLOW step two consecutive rungs are
+     * 0.5% apart, and at two decimals 1.010x and 1.015x both printed '1.01x' --
+     * 38 collisions in the first 600 rungs, so the HAUL panel showed the same
+     * multiplier on two different rows with two different amounts of money next
+     * to it. Display only; nothing in the payout path reads this. */
+    if (bps < 100000n) {
+      var thousandths = (bps % ONE_X_BPS) / 10n;
+      return whole.toString() + '.' + thousandths.toString().padStart(3, '0') + 'x';
+    }
     var hundredths = (bps % ONE_X_BPS) / 100n;
     return whole.toString() + '.' + hundredths.toString().padStart(2, '0') + 'x';
   }
