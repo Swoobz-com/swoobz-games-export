@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>SWOOBAH MAN · XL BOARD · STAGE 1</title>
-<!-- THE STAGE-1 TEST BUILD, AND ITS OWN ENTRY POINT.
+<title>SWOOBAH MAN · XL BOARD · THE MAP</title>
+<!-- THE XL BOARD, AND ITS OWN ENTRY POINT.
      index.html is untouched and still loads js/game.js and the 25x50 board.
-     This page loads ONLY js/boardxl.js. That is the switch: the two boards
-     have no line of code and no constant in common, so nothing from the old
-     one can leak into the new one by accident.
+     This page loads ONLY js/boardxl-map.js + js/boardxl.js. That is the switch:
+     the two boards have no line of code and no constant in common, so nothing
+     from the old one can leak into the new one by accident.
 
      The four money files — round.js, math.js, tables.js, entities.js — are
      not loaded here at all. There is no money on this page and nothing to
-     settle. -->
+     settle. There is no character and no chaser either: the board draws Tim's
+     route as path lights with his 465 dots levitating on top, and nothing eats
+     them. -->
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -23,7 +25,8 @@
     border-bottom: 1px solid #211e2a; flex: 0 0 auto; }
   header b { letter-spacing: .16em; font-weight: 700; }
   header .tag { color: #6c6880; letter-spacing: .1em; }
-  header .warn { color: #ff5f6d; margin-left: auto; }
+  header .count { margin-left: auto; color: #ffd94a; letter-spacing: .08em; }
+  header .warn { color: #ff5f6d; letter-spacing: .08em; }
   /* #stage is DELIBERATELY not the plate's aspect. The board has to letterbox
      inside whatever box it is given, and a box that already matches proves
      nothing about that. */
@@ -39,16 +42,19 @@
 <div class="wrap">
   <header>
     <b>SWOOBAH MAN</b>
-    <span class="tag">XL BOARD · STAGE 1 · BOARD ONLY</span>
+    <span class="tag">XL BOARD · TIM'S MAP · DOTS ONLY</span>
     <span class="warn" id="warn"></span>
+    <span class="count" id="count"></span>
   </header>
   <div id="stage"><canvas id="screen"></canvas></div>
   <footer>
-    <kbd>G</kbd> grid overlay &nbsp;·&nbsp; <kbd>L</kbd> lava wash &nbsp;·&nbsp;
-    nothing is drawn on the board — no dots, no cast, no money.
+    <kbd>G</kbd> lava grid &nbsp;·&nbsp; <kbd>L</kbd> lava wash &nbsp;·&nbsp;
+    <kbd>M</kbd> lights + dots &nbsp;·&nbsp; <kbd>D</kbd> freeze the drift &nbsp;·&nbsp;
+    no character, no chasers, no money — nothing eats the dots yet.
   </footer>
 </div>
 
+<script src="js/boardxl-map.js"></script>
 <script src="js/boardxl.js"></script>
 <script>
 (function () {
@@ -57,10 +63,41 @@
   var canvas = document.getElementById('screen');
   var ctx = canvas.getContext('2d');
   var stage = document.getElementById('stage');
-  var showGrid = false, showLava = true;
+  var showGrid = false, showLava = true, showMarks = true;
 
-  document.getElementById('warn').textContent =
-    B.GRID_READY ? '' : 'GRID PARKED — 29x19 does not match this plate (73% vs a 95% bar)';
+  document.getElementById('count').textContent =
+    B.counts.lanes + ' LANES · ' + B.counts.dots + ' DOTS · ' + B.counts.power + ' POWER';
+
+  /* THE DRIFT IS THE ONLY THING THAT MOVES, so the frame loop exists only while
+   * it is running: it stops on the D key, stops when the tab is hidden, and can
+   * be pinned to a fixed phase so a screenshot is reproducible. A board that
+   * repaints forever for nothing is a board that eats a laptop. */
+  var t0 = null, tNow = 0, raf = 0, frozen = false, pinned = false;
+  function live() { return B.MAP.pellet_render.drift && !frozen && !pinned && !document.hidden; }
+
+  function paint() {
+    B.draw(ctx, canvas.width, canvas.height,
+      { grid: showGrid, gridLava: showLava, marks: showMarks, t: tNow });
+  }
+  function tick(ts) {
+    raf = 0;
+    if (!live()) return;
+    if (t0 === null) t0 = ts;
+    tNow = (ts - t0) % B.MAP.pellet_render.drift_period_ms;
+    paint();
+    raf = requestAnimationFrame(tick);
+  }
+  function sync() {
+    if (live()) { if (!raf) raf = requestAnimationFrame(tick); return; }
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; t0 = null;
+    if (!pinned) tNow = 0;
+    paint();
+  }
+  /* QA pins the drift so two screenshots differ by the thing under test */
+  window.pinDrift = function (ms) { pinned = true; tNow = ms || 0; sync(); };
+  window.unpinDrift = function () { pinned = false; sync(); };
+  document.addEventListener('visibilitychange', sync);
 
   function resize() {
     var dpr = window.devicePixelRatio || 1;
@@ -77,18 +114,16 @@
     paint();
   }
 
-  function paint() {
-    B.draw(ctx, canvas.width, canvas.height, { grid: showGrid, gridLava: showLava });
-  }
-
   window.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase();
     if (k === 'g') { showGrid = !showGrid; paint(); }
     if (k === 'l') { showLava = !showLava; paint(); }
+    if (k === 'm') { showMarks = !showMarks; paint(); }
+    if (k === 'd') { frozen = !frozen; sync(); }
   });
   window.addEventListener('resize', resize);
 
-  B.load(function () { resize(); window.BOARD_XL_READY = true; });
+  B.load(function () { resize(); sync(); window.BOARD_XL_READY = true; });
   resize();
 })();
 </script>

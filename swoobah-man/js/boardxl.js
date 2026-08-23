@@ -1,4 +1,4 @@
-/* SWOOBAH MAN — THE XL BOARD. Clean slate, 2026-08-22.
+/* SWOOBAH MAN — THE XL BOARD. Clean slate, 2026-08-22. Tim's map wired in 2026-08-23.
  *
  * ── WHAT THIS IS NOT ───────────────────────────────────────────────────────
  * Nothing in js/game.js's board pipeline applies here and none of it may leak
@@ -16,14 +16,15 @@
  * as it was.
  *
  * ── WHAT THIS IS ───────────────────────────────────────────────────────────
- * The board is a PAINTED PLATE, not geometry. This module does three things:
+ * The board is a PAINTED PLATE, not geometry. This module does four things:
  *   1  fits the plate into whatever canvas it is given (contain + letterbox),
  *   2  holds the plate->grid mapping as a homography over the board's four
  *      corners, expressed as FRACTIONS of the plate so it survives any scale,
- *   3  answers cellToScreen / screenToCell / isWalkable for whatever walks on
- *      it.
+ *   3  draws Tim's walking route as path lights and his pellets on top of them,
+ *   4  answers cellToScreen / screenToCell / isWalkable on the MOVEMENT grid.
  *
- * ⚠ THE GRID IS PARKED AND OFF BY DEFAULT. See MAPPING below.
+ * There is no character, no chaser and no money on this path. Dots are drawn;
+ * nothing eats them yet.
  */
 (function (root) {
   'use strict';
@@ -39,8 +40,9 @@
    * traced copy onto the plate (residual 1.42 gray levels of 255) and takes
    * the four diagonal extremes of the boundary stroke.
    *
-   * These are the human-verified outer edge of the walkable floor. They are
-   * NOT in dispute; what IS in dispute is what lies inside them. */
+   * These are the human-verified outer edge of the walkable floor, and they
+   * are the SAME four numbers the board editor projects through — so a dot
+   * placed in the editor lands on the same stone here. */
   var CORNERS = {
     tl: [577 / PLATE_W, 164 / PLATE_H],
     tr: [2225 / PLATE_W, 192 / PLATE_H],
@@ -48,60 +50,79 @@
     bl: [149 / PLATE_W, 1419 / PLATE_H],
   };
 
-  /* ── MAPPING: PARKED, AND HERE IS WHY ────────────────────────────────────
-   * `characterpacman/mapspec-xl.json` is a clean 29x19 maze — 389 walkable
-   * cells, 0 dead ends, fully connected, mirror symmetric, all four claims
-   * re-derived and confirmed. It is also NOT THE MAZE THIS PLATE PAINTS.
+  /* ── THE MAP ─────────────────────────────────────────────────────────────
+   * Tim's authored board, baked by `node tools/build-boardmap.mjs` from
+   * `characterpacman/route-xl-tim-57x29.json`. Two grids:
    *
-   * Measured by `_qa-xl-fit.mjs` against the bar pre-registered in
-   * `output/boardxl/PREREG.md`, with the board's four corners free to move to
-   * give the grid its best possible fit:
+   *   LAVA      40 x 22   what a cell IS (freehand paint needs the fine grid)
+   *   MOVEMENT  57 x 29   the walking route AND the dots
    *
-   *     grid vs the plate's own colour   73.0%   (bar: 95%)
-   *     grid vs Tim's traced pools       73.9%   (bar: 95%)
-   *     lava recall                      25-40%  (bar: 90%)
-   *     pools Tim outlined / in mapspec  21 / 32
+   * The movement grid is what walks. It is finer than one-square-per-corridor
+   * (the painted corridor measures 96 px, which is 18x12 over the rectified
+   * board) because Tim drew the route by hand and wanted the precision. That
+   * is why auto-trace does not apply to this board and his hand-drawn route is
+   * the one that ships.
    *
-   * and the same measurement on a grid SHIFTED ONE CELL RIGHT scores 72.3%,
-   * on a grid FLIPPED UPSIDE DOWN 70.6%. A map that beats being upside down by
-   * two points is not a map of this picture.
-   *
-   * The ruler is not the problem: the identical pipeline scores the blueprint
-   * mapspec was drawn from at 100.00%, 545 of 545, on its first guess and with
-   * no fitting at all (`_qa-xl-poscontrol.mjs`).
-   *
-   * So GRID_READY stays false, `isWalkable` refuses to answer, and nothing
-   * walks on this board until Tim decides which of the two is wrong. Turning
-   * it on would give us a character that strolls over painted lava in four
-   * places out of ten, and the movement code would not be at fault. */
-  var GRID_READY = false;
+   * ── THE 29x19 GRID IS GONE, AND STAYS GONE ──────────────────────────────
+   * `characterpacman/mapspec-xl.json` was a clean 29x19 maze that this plate
+   * does not paint: 73.0% agreement against a pre-registered 95% bar, where
+   * the same grid shifted one cell right scores 72.3% and flipped upside down
+   * 70.6%. ~70% is what you score by calling every cell walkable on a board
+   * that is 71% walkway. The ruler was not at fault — the identical pipeline
+   * scores the blueprint mapspec was drawn from at 100.00%, 545 of 545, first
+   * guess, no fitting. The plate's pools are L-shapes and mapspec's are
+   * rectangles, and perspective maps convex to convex, so no camera solve will
+   * ever reconcile them. Do not reopen it; see output/boardxl/PREREG.md. */
+  var MAP = root.SWOOBAH_MAP_XL;
+  if (!MAP) throw new Error('SwoobahBoardXL: js/boardxl-map.js must load before js/boardxl.js');
 
-  var SPEC = {
-    cols: 29, rows: 19,
-    tunnels: [{ row: 9, side: 'left' }, { row: 9, side: 'right' }],
-    ghostHouse: { x: 13, y: 8, w: 3, h: 2 },
-    rows_: [
-      '11111111111111111111111111111',
-      '11001000000000100000000010011',
-      '10111111111111111111111111101',
-      '10111111111111111111111111101',
-      '10110001100011011000110001101',
-      '11110001100011011000110001111',
-      '10111111111111111111111111101',
-      '10111111111111111111111111101',
-      '10110001100010001000110001101',
-      '11110001111110001111110001111',
-      '10110001111111111111110001101',
-      '10111111100011111000111111101',
-      '10111111100010001000111111101',
-      '11110001111110001111110001111',
-      '10110001000011111000010001101',
-      '10111111111111111111111111101',
-      '10111111111111111111111111101',
-      '11001000000000100000000010011',
-      '11111111111111111111111111111',
-    ],
-  };
+  var MOVE = MAP.move;                 /* {cols:57, rows:29} */
+  var LAVA = MAP.lava;                 /* {cols:40, rows:22} */
+  var ROUTE = MAP.route_rows;
+  var DOTS = MAP.dot_rows;
+  var R = MAP.pellet_render;
+
+  /* Tunnel rows are stated on the LAVA grid; walking happens on the movement
+   * grid, so they are converted once here rather than at every wrap. */
+  var TUNNEL_MOVE_ROWS = (function () {
+    var out = {};
+    (MAP.tunnel_rows || []).forEach(function (lr) {
+      var j0 = Math.floor(lr / LAVA.rows * MOVE.rows);
+      var j1 = Math.ceil((lr + 1) / LAVA.rows * MOVE.rows);
+      for (var j = j0; j < j1; j++) if (laneAt(0, j) || laneAt(MOVE.cols - 1, j)) out[j] = true;
+    });
+    return out;
+  })();
+
+  function laneAt(i, j) {
+    if (j < 0 || j >= MOVE.rows || i < 0 || i >= MOVE.cols) return false;
+    return ROUTE[j].charAt(i) === '1';
+  }
+  function pelletAt(i, j) {
+    if (j < 0 || j >= MOVE.rows || i < 0 || i >= MOVE.cols) return ' ';
+    return DOTS[j].charAt(i);
+  }
+
+  /* BOOT CHECK. The counts in the map file are re-derived from its own rows
+   * here, synchronously, before anything draws. It is cheap and it catches the
+   * one failure that would otherwise be silent: a hand-edit to either the rows
+   * or the counts. (The row HASHES are checked against the source JSON by
+   * `_qa-xl-boardgame.mjs`, which can afford to be slow.) */
+  (function () {
+    var lanes = 0, dots = 0, power = 0, off = 0;
+    for (var j = 0; j < MOVE.rows; j++) for (var i = 0; i < MOVE.cols; i++) {
+      var lane = laneAt(i, j), d = pelletAt(i, j);
+      if (lane) lanes++;
+      if (d === 'o') dots++; else if (d === 'O') power++;
+      if (d !== ' ' && !lane) off++;
+    }
+    var c = MAP.counts;
+    if (lanes !== c.lanes || dots !== c.dots || power !== c.power || off !== 0) {
+      throw new Error('SwoobahBoardXL: js/boardxl-map.js does not agree with itself -- rows say ' +
+        lanes + ' lanes / ' + dots + '+' + power + ' pellets / ' + off + ' off-route, counts say ' +
+        c.lanes + ' / ' + c.dots + '+' + c.power + ' / 0. Re-run node tools/build-boardmap.mjs');
+    }
+  })();
 
   /* ── HOMOGRAPHY ─────────────────────────────────────────────────────────── */
   function solveH(dst) {
@@ -136,6 +157,16 @@
     return [[A / det, B / det, C / det], [D / det, E / det, F / det], [G / det, Hh / det, I / det]];
   }
 
+  /* The corners never move, so the homography is solved ONCE. Rebuilding it
+   * per call cost ~950 solves a frame with the dots drawn. */
+  var H_FWD = solveH([
+    [CORNERS.tl[0] * PLATE_W, CORNERS.tl[1] * PLATE_H],
+    [CORNERS.tr[0] * PLATE_W, CORNERS.tr[1] * PLATE_H],
+    [CORNERS.br[0] * PLATE_W, CORNERS.br[1] * PLATE_H],
+    [CORNERS.bl[0] * PLATE_W, CORNERS.bl[1] * PLATE_H],
+  ]);
+  var H_INV = invertH(H_FWD);
+
   /* ── THE VIEW: contain-fit the plate into the canvas, centred ───────────── */
   var view = { x: 0, y: 0, w: 0, h: 0, scale: 1 };
 
@@ -149,49 +180,35 @@
     return view;
   }
 
-  /** Board-space (u,v) in [0,cols] x [0,rows] -> canvas px. */
-  function gridToCanvas(u, v) {
-    var H = solveH([
-      [CORNERS.tl[0] * PLATE_W, CORNERS.tl[1] * PLATE_H],
-      [CORNERS.tr[0] * PLATE_W, CORNERS.tr[1] * PLATE_H],
-      [CORNERS.br[0] * PLATE_W, CORNERS.br[1] * PLATE_H],
-      [CORNERS.bl[0] * PLATE_W, CORNERS.bl[1] * PLATE_H],
-    ]);
-    var p = applyH(H, u / SPEC.cols, v / SPEC.rows);
+  /** Board-space in UNIT coordinates (0..1 across the painted floor) -> canvas px. */
+  function unitToCanvas(u, v) {
+    var p = applyH(H_FWD, u, v);
     return [view.x + p[0] * view.scale, view.y + p[1] * view.scale];
   }
 
-  function cellToScreen(col, row) { return gridToCanvas(col + 0.5, row + 0.5); }
+  /** Movement-grid corner (i,j) -> canvas px. */
+  function moveToCanvas(i, j) { return unitToCanvas(i / MOVE.cols, j / MOVE.rows); }
+
+  /** The centre of movement cell (i,j) -> canvas px. This is what walks. */
+  function cellToScreen(col, row) { return moveToCanvas(col + 0.5, row + 0.5); }
 
   function screenToCell(x, y) {
-    var H = solveH([
-      [CORNERS.tl[0] * PLATE_W, CORNERS.tl[1] * PLATE_H],
-      [CORNERS.tr[0] * PLATE_W, CORNERS.tr[1] * PLATE_H],
-      [CORNERS.br[0] * PLATE_W, CORNERS.br[1] * PLATE_H],
-      [CORNERS.bl[0] * PLATE_W, CORNERS.bl[1] * PLATE_H],
-    ]);
-    var p = applyH(invertH(H), (x - view.x) / view.scale, (y - view.y) / view.scale);
-    return [Math.floor(p[0] * SPEC.cols), Math.floor(p[1] * SPEC.rows)];
+    var p = applyH(H_INV, (x - view.x) / view.scale, (y - view.y) / view.scale);
+    return [Math.floor(p[0] * MOVE.cols), Math.floor(p[1] * MOVE.rows)];
   }
 
-  /** Projected width of a cell at (col,row), for sizing whatever stands on it. */
+  /** Projected size of a movement cell at (col,row), for sizing what stands on it. */
   function cellSize(col, row) {
-    var a = gridToCanvas(col, row + 0.5), b = gridToCanvas(col + 1, row + 0.5);
-    var c = gridToCanvas(col + 0.5, row), d = gridToCanvas(col + 0.5, row + 1);
+    var a = moveToCanvas(col, row + 0.5), b = moveToCanvas(col + 1, row + 0.5);
+    var c = moveToCanvas(col + 0.5, row), d = moveToCanvas(col + 0.5, row + 1);
     return [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(d[0] - c[0], d[1] - c[1])];
   }
 
-  /* ⚠ REFUSES TO ANSWER while GRID_READY is false. A silent `return true` here
-   * is how the character ends up walking on lava with every test green. */
+  /* Answers from Tim's route. Off the sides, only a tunnel row wraps. */
   function isWalkable(col, row) {
-    if (!GRID_READY) {
-      throw new Error('SwoobahBoardXL: the 29x19 grid does not match this plate ' +
-        '(73% agreement against a 95% bar; see output/boardxl/PREREG.md). ' +
-        'Nothing may walk on this board until that is resolved.');
-    }
-    if (row < 0 || row >= SPEC.rows) return false;
-    if (col < 0 || col >= SPEC.cols) return SPEC.tunnels.some(function (t) { return t.row === row; });
-    return SPEC.rows_[row].charAt(col) === '1';
+    if (row < 0 || row >= MOVE.rows) return false;
+    if (col < 0 || col >= MOVE.cols) return !!TUNNEL_MOVE_ROWS[row];
+    return laneAt(col, row);
   }
 
   /* ── DRAW ───────────────────────────────────────────────────────────────── */
@@ -217,8 +234,86 @@
 
   var BEZEL = '#0b0a0e';
 
+  /* A small cool mark set into the stone on every square a player can stand on.
+   * Cool on purpose: the danger on this board is orange, so safe must not be.
+   * The lights are PERMANENT — they are what keeps a corridor readable after
+   * its dots are gone. */
+  function pathLight(ctx, x, y, size) {
+    var r = Math.max(1.2, size * 0.105);
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
+    g.addColorStop(0, 'rgba(190,245,255,.95)');
+    g.addColorStop(0.35, 'rgba(120,215,255,.45)');
+    g.addColorStop(1, 'rgba(90,190,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(226,250,255,.95)';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+  }
+
+  /* LEVITATION. The pellet is drawn above the square it belongs to and drifts
+   * on a slow sine; the SQUARE never moves, so whatever eats it later eats it
+   * at (i,j). The contact shadow is not decoration — a dot lifted with nothing
+   * under it reads as a dot in the wrong square, not a hovering one.
+   *
+   * Every value is a constant carried in from the board file. The only thing
+   * that varies per pellet is its PHASE, a pure function of (i+j), so the board
+   * ripples instead of pulsing as one slab and the same square always drifts
+   * the same way. Nothing here varies with a bet, a balance or a session. */
+  function pelletRise(i, j, size, t) {
+    var h = R.lift_cells;
+    if (h <= 0) return 0;
+    var bob = R.drift
+      ? R.drift_amplitude_cells * Math.sin(t / R.drift_period_ms * 6.2832 + (i + j) * R.drift_phase_per_square_rad)
+      : 0;
+    return Math.max(0, h + bob) * size;
+  }
+
+  function pellet(ctx, x, y, size, power, i, j, t) {
+    var rad = (power ? 0.30 : 0.14) * size;
+    var rise = pelletRise(i, j, size, t);
+    if (rise > 0) {
+      var k = Math.min(1, rise / (0.5 * size));
+      ctx.save();
+      ctx.globalAlpha = R.contact_shadow_alpha * (1 - 0.42 * k);
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.ellipse(x, y, rad * (1.15 + 0.55 * k), rad * (0.42 + 0.18 * k), 0, 0, 6.2832);
+      ctx.fill();
+      ctx.restore();
+    }
+    var cy = y - rise;
+    ctx.beginPath(); ctx.arc(x, cy, rad, 0, 6.2832);
+    ctx.fillStyle = '#ffd94a';
+    ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 5;
+    ctx.fill(); ctx.shadowBlur = 0;
+    if (power) {
+      ctx.beginPath(); ctx.arc(x, cy, rad + 3, 0, 6.2832);
+      ctx.strokeStyle = 'rgba(255,217,74,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+  }
+
+  /** Lights first, then every pellet on top of them. */
+  function drawBoardMarks(ctx, t, eaten) {
+    var i, j, xy, s;
+    for (j = 0; j < MOVE.rows; j++) for (i = 0; i < MOVE.cols; i++) {
+      if (!laneAt(i, j)) continue;
+      xy = cellToScreen(i, j);
+      s = cellSize(i, j);
+      pathLight(ctx, xy[0], xy[1], Math.min(s[0], s[1]));
+    }
+    for (j = 0; j < MOVE.rows; j++) for (i = 0; i < MOVE.cols; i++) {
+      var d = pelletAt(i, j);
+      if (d !== 'o' && d !== 'O') continue;
+      if (eaten && eaten[j * MOVE.cols + i]) continue;
+      xy = cellToScreen(i, j);
+      s = cellSize(i, j);
+      pellet(ctx, xy[0], xy[1], Math.min(s[0], s[1]), d === 'O', i, j, t);
+    }
+  }
+
   function draw(ctx, cw, ch, opts) {
     opts = opts || {};
+    var t = opts.t || 0;
     layout(cw, ch);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -229,19 +324,21 @@
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(plate, 0, 0, PLATE_W, PLATE_H, view.x, view.y, view.w, view.h);
     }
+    if (opts.marks !== false) drawBoardMarks(ctx, t, opts.eaten);
     if (opts.grid) drawGrid(ctx, opts.gridLava !== false);
     ctx.restore();
   }
 
-  /** The Stage-1 diagnostic: the 29x19 lattice projected onto the picture. */
+  /** Diagnostic: Tim's LAVA grid projected onto the picture. */
   function drawGrid(ctx, showLava) {
     var c, r, a, b;
+    var lu = function (cc, rr) { return unitToCanvas(cc / LAVA.cols, rr / LAVA.rows); };
     if (showLava) {
       ctx.fillStyle = 'rgba(255,40,200,0.34)';
-      for (r = 0; r < SPEC.rows; r++) for (c = 0; c < SPEC.cols; c++) {
-        if (SPEC.rows_[r].charAt(c) !== '0') continue;
+      for (r = 0; r < LAVA.rows; r++) for (c = 0; c < LAVA.cols; c++) {
+        if (MAP.grid_rows[r].charAt(c) !== '0') continue;
         ctx.beginPath();
-        var q = [gridToCanvas(c, r), gridToCanvas(c + 1, r), gridToCanvas(c + 1, r + 1), gridToCanvas(c, r + 1)];
+        var q = [lu(c, r), lu(c + 1, r), lu(c + 1, r + 1), lu(c, r + 1)];
         ctx.moveTo(q[0][0], q[0][1]);
         for (var i = 1; i < 4; i++) ctx.lineTo(q[i][0], q[i][1]);
         ctx.closePath();
@@ -251,19 +348,19 @@
     ctx.lineWidth = 1;
     ctx.strokeStyle = 'rgba(60,255,255,0.62)';
     ctx.beginPath();
-    for (r = 0; r <= SPEC.rows; r++) {
-      a = gridToCanvas(0, r); ctx.moveTo(a[0], a[1]);
-      for (c = 1; c <= SPEC.cols; c++) { b = gridToCanvas(c, r); ctx.lineTo(b[0], b[1]); }
+    for (r = 0; r <= LAVA.rows; r++) {
+      a = lu(0, r); ctx.moveTo(a[0], a[1]);
+      for (c = 1; c <= LAVA.cols; c++) { b = lu(c, r); ctx.lineTo(b[0], b[1]); }
     }
-    for (c = 0; c <= SPEC.cols; c++) {
-      a = gridToCanvas(c, 0); ctx.moveTo(a[0], a[1]);
-      for (r = 1; r <= SPEC.rows; r++) { b = gridToCanvas(c, r); ctx.lineTo(b[0], b[1]); }
+    for (c = 0; c <= LAVA.cols; c++) {
+      a = lu(c, 0); ctx.moveTo(a[0], a[1]);
+      for (r = 1; r <= LAVA.rows; r++) { b = lu(c, r); ctx.lineTo(b[0], b[1]); }
     }
     ctx.stroke();
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(60,255,255,1)';
     ctx.beginPath();
-    var e = [gridToCanvas(0, 0), gridToCanvas(SPEC.cols, 0), gridToCanvas(SPEC.cols, SPEC.rows), gridToCanvas(0, SPEC.rows)];
+    var e = [lu(0, 0), lu(LAVA.cols, 0), lu(LAVA.cols, LAVA.rows), lu(0, LAVA.rows)];
     ctx.moveTo(e[0][0], e[0][1]);
     for (var j = 1; j < 4; j++) ctx.lineTo(e[j][0], e[j][1]);
     ctx.closePath();
@@ -272,10 +369,13 @@
 
   root.SwoobahBoardXL = {
     PLATE_SRC: PLATE_SRC, PLATE_W: PLATE_W, PLATE_H: PLATE_H,
-    CORNERS: CORNERS, SPEC: SPEC, GRID_READY: GRID_READY,
-    load: load, draw: draw, drawGrid: drawGrid, layout: layout, view: view,
-    gridToCanvas: gridToCanvas, cellToScreen: cellToScreen, screenToCell: screenToCell,
-    cellSize: cellSize, isWalkable: isWalkable,
+    CORNERS: CORNERS, MAP: MAP, MOVE: MOVE, LAVA: LAVA,
+    counts: MAP.counts, hash: MAP.hash,
+    load: load, draw: draw, drawGrid: drawGrid, drawBoardMarks: drawBoardMarks,
+    layout: layout, view: view,
+    unitToCanvas: unitToCanvas, moveToCanvas: moveToCanvas,
+    cellToScreen: cellToScreen, screenToCell: screenToCell, cellSize: cellSize,
+    isWalkable: isWalkable, laneAt: laneAt, pelletAt: pelletAt,
     ready: function () { return plateReady; },
   };
 })(typeof window !== 'undefined' ? window : globalThis);
