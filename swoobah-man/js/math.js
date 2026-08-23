@@ -265,22 +265,49 @@
   function selfCheck() {
     for (var pi = 0; pi < PROFILE_ORDER.length; pi++) {
       var id = PROFILE_ORDER[pi];
-      var M = LADDERS[id];
+      var M = LADDERS[id], p = PROFILES[id];
       if (M[0] !== TARGET_RTP_BPS) throw new Error('swoobah: ' + id + ' M[0] != 9600');
       if (M[M.length - 1] !== MAX_WIN_BPS) throw new Error('swoobah: ' + id + ' does not end at the 5000x cap');
+
+      /* WHAT USED TO BE HERE COULD NOT FAIL.
+       *
+       * Two checks ran at every rung:
+       *   survivalRational(n).num * M[n] === 9600 * survivalRational(n).den
+       *   stepRational(n).num      * M[n] === M[n-1] * stepRational(n).den
+       * Both sides of each are derived from the same M, so they expand to
+       * 9600*M[n] === 9600*M[n] and M[n-1]*M[n] === M[n-1]*M[n]. They were
+       * green for ANY strictly increasing array, including a corrupted one --
+       * measured: setting one rung to a wrong but still-increasing value left
+       * the whole self-check passing.
+       *
+       * P_n * M[n] == 9600 and p_n * M[n] == M[n-1] are THEOREMS about how
+       * survivalRational and stepRational are defined ten lines above. They
+       * are exactly true and nothing at runtime can make them truer. What CAN
+       * go wrong is the ladder not being the one kn/kd produces -- so the
+       * ladder is rebuilt here by a second copy of the recipe that never reads
+       * LADDERS, and compared rung by rung. That has teeth. */
+      var ref = [TARGET_RTP_BPS, SEED_RUNG_BPS];
+      for (;;) {
+        var prevR = ref[ref.length - 1];
+        var nextR = (prevR * p.kn + p.kd / 2n) / p.kd;
+        if (nextR <= prevR) nextR = prevR + 1n;
+        if (nextR >= MAX_WIN_BPS) { ref.push(MAX_WIN_BPS); break; }
+        ref.push(nextR);
+      }
+      if (ref.length !== M.length) {
+        throw new Error('swoobah: ' + id + ' has ' + M.length + ' rungs, the ' +
+          p.kn + '/' + p.kd + ' step gives ' + ref.length);
+      }
       for (var n = 1; n < M.length; n++) {
         // strictly increasing ⇒ every step probability is < 1 (real risk)
         if (M[n] <= M[n - 1]) throw new Error('swoobah: ' + id + ' ladder not strictly increasing at ' + n);
-        // THE RTP IDENTITY, checked in exact integers at every single rung:
-        //   P_n · M[n] == 9600  ⟺  (M[0]/M[n]) · M[n] == M[0]
-        var S = survivalRational(n, id);
-        if (S.num * M[n] !== TARGET_RTP_BPS * S.den) {
-          throw new Error('swoobah: RTP identity broken at ' + id + ' rung ' + n);
+        if (M[n] !== ref[n]) {
+          throw new Error('swoobah: ' + id + ' rung ' + n + ' is ' + M[n] + ', the ' +
+            p.kn + '/' + p.kd + ' step says ' + ref[n]);
         }
-        // martingale: p_n · M[n] == M[n-1]
-        var st = stepRational(n, id);
-        if (st.num * M[n] !== M[n - 1] * st.den) {
-          throw new Error('swoobah: martingale broken at ' + id + ' rung ' + n);
+        // the accessor the game actually calls must agree with the array
+        if (multiplierBps(n, id) !== ref[n]) {
+          throw new Error('swoobah: multiplierBps disagrees with the ' + id + ' ladder at rung ' + n);
         }
       }
       // cap identity: P_N == R / C
@@ -298,6 +325,24 @@
     }
     if (resolveSurvived(U_DEN - 1n, DEFAULT_PROFILE) !== 0) {
       throw new Error('swoobah: u→1 must bust on the first dot');
+    }
+    /* AND IT AGREES WITH THE LADDER AT REAL RUNGS, not only at the two ends.
+     * For rung n the last draw that still survives it is the largest u with
+     * u*M[n] < 9600*U_DEN, and one more must not survive it. Endpoints alone
+     * would pass on a resolver that ignored every rung in between. */
+    for (var qi = 0; qi < PROFILE_ORDER.length; qi++) {
+      var qid = PROFILE_ORDER[qi], QM = LADDERS[qid];
+      var probes = [1, QM.length >> 2, QM.length >> 1, QM.length - 1];
+      for (var pj = 0; pj < probes.length; pj++) {
+        var rung = probes[pj];
+        var lastOk = (TARGET_RTP_BPS * U_DEN + QM[rung] - 1n) / QM[rung] - 1n;
+        if (resolveSurvived(lastOk, qid) < rung) {
+          throw new Error('swoobah: ' + qid + ' resolve should survive rung ' + rung);
+        }
+        if (lastOk + 1n < U_DEN && resolveSurvived(lastOk + 1n, qid) >= rung) {
+          throw new Error('swoobah: ' + qid + ' resolve should NOT survive rung ' + rung);
+        }
+      }
     }
   }
   selfCheck();
