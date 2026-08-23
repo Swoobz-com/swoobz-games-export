@@ -459,6 +459,24 @@ body[data-layer="zone"]        .only-move  { display: none; }
           <span class="row" style="padding:0"><span class="mono" id="dotGap">92 px</span></span>
         </div>
       </div>
+      <div class="patt" style="margin-top:11px">
+        <div class="cell">
+          <span class="lab">Levitate</span>
+          <span class="step"><button id="lfMinus">&minus;</button><span class="n" id="lfN">2</span><button id="lfPlus">+</button></span>
+        </div>
+        <div class="cell">
+          <span class="lab">Which lifts it</span>
+          <span class="row" style="padding:0"><span class="mono" id="lfPx">0 px</span></span>
+        </div>
+      </div>
+      <div class="bar" style="margin:10px 0 0">
+        <button id="bBob" style="flex:1 1 auto" aria-pressed="false" title="Let the pellets drift up and down">Drift up and down</button>
+      </div>
+      <p class="hint">A pellet hovers above its square and drops a small shadow on the stone
+      &mdash; the shadow is what makes it read as height instead of a dot in the wrong place.
+      <b>The square never moves</b>, so what Swoobah walks onto and eats is unchanged. Hit
+      <b>Preview</b> to judge it against the plate; the height and the drift are exported with
+      the board.</p>
       <div class="bar" style="margin:13px 0 0">
         <button id="bFillPatt" style="flex:1 1 auto">Dot the whole route</button>
       </div>
@@ -601,6 +619,8 @@ var S = {
   scale: null, overlay: 0.55, thr: 0.35, peek: false,
   route: null,                 /* 1 = a lane square, on the movement grid */
   sx: 3,                       /* a dot every sx squares ALONG the path */
+  lift: 2,                     /* levitation notch, an index into LIFT_STEPS */
+  bob: true,                   /* the pellets drift up and down */
   preview: false,              /* draw it the way the game will */
   rcols: 18, rrows: 12         /* THE MOVEMENT GRID: one square = one corridor */
 };
@@ -715,6 +735,9 @@ function syncGridLabels() {
   $('dSpacing').textContent = Math.round(sx) + ' \u00d7 ' + Math.round(sy) + ' px';
   $('dSquare').textContent = off < 2.5 ? 'square' : off.toFixed(0) + '% off square';
   $('dotGap').textContent = Math.round(S.sx * sx) + ' px';
+  $('lfN').textContent = S.lift;
+  $('lfPx').textContent = S.lift === 0 ? 'flat on the stone'
+    : (LIFT_STEPS[S.lift] * Math.min(sx, sy)).toFixed(1) + ' px';
   $('dSquare').className = 'chip ' + (off < 2.5 ? 'ok' : off < 8 ? 'warn' : 'bad');
 }
 function syncUndo() { $('bUndo').disabled = !undoStack.length; $('bRedo').disabled = !redoStack.length; }
@@ -870,17 +893,92 @@ function pathLight(x, y, size) {
   ctx.fillStyle = 'rgba(226,250,255,.95)';
   ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
 }
-function pellet(x, y, size, kind) {
+/* LEVITATION.
+ *
+ * A pellet is drawn a little ABOVE the square it belongs to and drifts up and
+ * down. The square itself never moves: route_cell in the export is unchanged,
+ * so what Swoobah walks onto and eats is exactly what it was. This is a
+ * drawing offset and nothing else.
+ *
+ * The contact shadow is not decoration -- it is the whole trick. Lift a dot
+ * with no shadow under it and it does not read as hovering, it reads as a dot
+ * placed in the wrong square. The shadow stays on the ground, spreads and
+ * fades as the pellet rises, and that is what the eye reads as height.
+ *
+ * Every number here is a module constant. Nothing about the height, the drift
+ * or its speed varies with a bet, a balance, a streak or a session (RG-C5).
+ * The only thing that varies per pellet is its PHASE, which is a function of
+ * the square's coordinates -- so the board ripples instead of pulsing as one
+ * slab, and the same square always drifts the same way. */
+var LIFT_STEPS = [0, 0.10, 0.18, 0.26, 0.36, 0.48];  /* notch -> cell heights */
+var BOB_AMP    = 0.055;   /* cell heights, rest to peak */
+var BOB_MS     = 2600;    /* one full up-and-down */
+var BOB_SPREAD = 0.37;    /* radians of phase per movement square */
+var SHADOW_A   = 0.34;    /* the contact shadow's alpha at rest */
+
+/* how far above its square the pellet at (i,j) is drawn, in pixels */
+function pelletRise(i, j, size) {
+  var h = LIFT_STEPS[S.lift];
+  if (h <= 0) return 0;
+  var bob = S.bob ? BOB_AMP * Math.sin(bobPhase + (i + j) * BOB_SPREAD) : 0;
+  return Math.max(0, h + bob) * size;
+}
+var shadowOn = true;    /* QA turns this off to A/B a frame against itself */
+var pelletsOn = true;   /* off = the corridor eaten clean, lights still lit */
+function pellet(x, y, size, kind, i, j) {
+  if (!pelletsOn) return;
   var rad = (kind === POW ? 0.30 : 0.14) * size;
-  ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832);
+  var rise = pelletRise(i, j, size);
+  if (rise > 0 && shadowOn) {
+    var k = Math.min(1, rise / (0.5 * size));
+    ctx.save();
+    ctx.globalAlpha = SHADOW_A * (1 - 0.42 * k);
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.ellipse(x, y, rad * (1.15 + 0.55 * k), rad * (0.42 + 0.18 * k), 0, 0, 6.2832);
+    ctx.fill();
+    ctx.restore();
+  }
+  var cy = y - rise;
+  ctx.beginPath(); ctx.arc(x, cy, rad, 0, 6.2832);
   ctx.fillStyle = '#ffd94a';
   ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 5;
   ctx.fill(); ctx.shadowBlur = 0;
   if (kind === POW) {
-    ctx.beginPath(); ctx.arc(x, y, rad + 3, 0, 6.2832);
+    ctx.beginPath(); ctx.arc(x, cy, rad + 3, 0, 6.2832);
     ctx.strokeStyle = 'rgba(255,217,74,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
   }
 }
+
+/* THE FRAME LOOP EXISTS ONLY WHILE THE DRIFT IS ON. An editor that repaints
+ * forever fights the pointer work and burns a laptop for nothing, so the loop
+ * is started and stopped by the toggle, stops when the tab is hidden, and can
+ * be PINNED to a fixed phase so a QA screenshot is reproducible. */
+var bobPhase = 0, bobRAF = 0, bobT0 = 0, bobPinned = false;
+function bobLive() { return S.bob && S.lift > 0 && !bobPinned && !document.hidden; }
+function bobTick(ts) {
+  bobRAF = 0;
+  if (!bobLive()) return;
+  if (!bobT0) bobT0 = ts;
+  bobPhase = ((ts - bobT0) % BOB_MS) / BOB_MS * 6.2832;
+  draw();
+  bobRAF = requestAnimationFrame(bobTick);
+}
+function syncBob() {
+  if (bobLive()) { if (!bobRAF) bobRAF = requestAnimationFrame(bobTick); return; }
+  if (bobRAF) cancelAnimationFrame(bobRAF);
+  bobRAF = 0; bobT0 = 0;
+  if (!bobPinned) bobPhase = 0;
+  draw();
+}
+/* QA hooks: pin the drift so two screenshots can be compared honestly */
+window.pinBob = function (ph) { bobPinned = true; bobPhase = ph || 0; syncBob(); };
+window.unpinBob = function () { bobPinned = false; syncBob(); };
+window.setShadow = function (v) { shadowOn = !!v; draw(); };
+/* the board with every pellet eaten -- the reference frame QA measures the
+ * pellets against, and the state the path lights exist for */
+window.setPellets = function (v) { pelletsOn = !!v; draw(); };
+document.addEventListener('visibilitychange', syncBob);
 
 function draw() {
   var L = layout(), W = L.W, H = L.H;
@@ -908,7 +1006,7 @@ function draw() {
       var pd = dotAt(pi, pj);
       if (pd === NONE) continue;
       var q2 = dotXY(pi, pj, W, H);
-      pellet(q2[0], q2[1], Math.min(pw, ph2), pd);
+      pellet(q2[0], q2[1], Math.min(pw, ph2), pd, pi, pj);
     }
     return;
   }
@@ -1011,7 +1109,7 @@ function draw() {
     var d = dotAt(i, j);
     if (d === NONE || !showDots) continue;
     xy = dotXY(i, j, W, H);
-    pellet(xy[0], xy[1], Math.min(dw, dh), d);
+    pellet(xy[0], xy[1], Math.min(dw, dh), d, i, j);
     /* a pellet whose square is lava is a real defect, so it is flagged in
      * place rather than only counted in the panel */
     if (!pelletOK(i, j)) {
@@ -1056,7 +1154,7 @@ function drawPersp(W, H) {
       if (pd === NONE) continue;
       var w0 = proj((pi + .5) / S.rcols, (pj + .5) / S.rrows, W, H);
       var w1 = proj((pi + 1.5) / S.rcols, (pj + .5) / S.rrows, W, H);
-      pellet(w0[0], w0[1], Math.hypot(w1[0] - w0[0], w1[1] - w0[1]), pd);
+      pellet(w0[0], w0[1], Math.hypot(w1[0] - w0[0], w1[1] - w0[1]), pd, pi, pj);
     }
     return;
   }
@@ -1102,7 +1200,7 @@ function drawPersp(W, H) {
     var q2 = proj((i + 1) / S.rcols, (j + 1) / S.rrows, W, H);
     var q3 = proj(i / S.rcols, (j + 1) / S.rrows, W, H);
     pellet((q0[0] + q1[0] + q2[0] + q3[0]) / 4, (q0[1] + q1[1] + q2[1] + q3[1]) / 4,
-           Math.hypot(q1[0] - q0[0], q1[1] - q0[1]), d);
+           Math.hypot(q1[0] - q0[0], q1[1] - q0[1]), d, i, j);
   }
   function pf() {
     ctx.beginPath();
@@ -1346,6 +1444,11 @@ function buildSpec(A) {
     dot_legend: { 'o': 'dot', 'O': 'power pellet', ' ': 'empty' },
     dot_pattern: { every_nth_square_along_path: S.sx,
                    note: 'spacing is breadth-first distance along the route, not a lattice -- a lattice leaves whole corridors empty' },
+    pellet_render: { lift_step: S.lift, lift_cells: LIFT_STEPS[S.lift],
+                     drift: S.bob, drift_amplitude_cells: BOB_AMP,
+                     drift_period_ms: BOB_MS, drift_phase_per_square_rad: BOB_SPREAD,
+                     contact_shadow_alpha: SHADOW_A,
+                     note: 'DRAWING ONLY. The pellet is drawn lift_cells above route_cell and drifts by +/-drift_amplitude_cells with phase (i+j)*drift_phase_per_square_rad; it is still EATEN on route_cell. Every value here is a constant -- none of it varies with a bet, a balance or a session.' },
     pellets: pellets,
     ghost_house: hb, ghost_house_cells: houseCells,
     gate: gateCells, spawn: spawnAt,
@@ -1372,7 +1475,8 @@ function save() {
         rcols: S.rcols, rrows: S.rrows, dots: S.dots.join(''),
         route: Array.prototype.join.call(S.route, ''),
         mirror: S.mirror, overlay: S.overlay, thr: S.thr,
-        sx: S.sx, layer: S.layer, solo: S.solo, preview: S.preview
+        sx: S.sx, lift: S.lift, bob: S.bob,
+        layer: S.layer, solo: S.solo, preview: S.preview
       }));
       $('savechip').textContent = 'saved in this browser';
     } catch (e) {
@@ -1413,6 +1517,8 @@ function load() {
     if (typeof d.overlay === 'number') S.overlay = d.overlay;
     if (typeof d.thr === 'number') S.thr = d.thr;
     if (typeof d.sx === 'number') S.sx = Math.max(1, Math.min(8, d.sx));
+    if (typeof d.lift === 'number') S.lift = Math.max(0, Math.min(LIFT_STEPS.length - 1, d.lift | 0));
+    if (typeof d.bob === 'boolean') S.bob = d.bob;
     if (typeof d.preview === 'boolean') S.preview = d.preview;
     if (!S.route || S.route.length !== S.rcols * S.rrows) {
       S.route = blankRoute(S.rcols, S.rrows);
@@ -1887,6 +1993,23 @@ function setStep(delta) {
 $('sxMinus').addEventListener('click', function () { setStep(-1); });
 $('sxPlus').addEventListener('click', function () { setStep(1); });
 
+/* levitation: height is a notch, drift is a toggle. Both only redraw -- they
+ * change no cell, so they never touch undo and never re-run the checks. */
+function setLift(delta) {
+  S.lift = Math.max(0, Math.min(LIFT_STEPS.length - 1, S.lift + delta));
+  syncGridLabels();
+  refresh();     /* the exported spec carries the height, so it is rebuilt */
+  syncBob();     /* notch 0 has nothing to drift, so the loop stops there */
+}
+function paintBob() {
+  $('bBob').classList.toggle('on', S.bob);
+  $('bBob').setAttribute('aria-pressed', String(S.bob));
+}
+function setBob(v) { S.bob = v; paintBob(); refresh(); syncBob(); }
+$('lfMinus').addEventListener('click', function () { setLift(-1); });
+$('lfPlus').addEventListener('click', function () { setLift(1); });
+$('bBob').addEventListener('click', function () { setBob(!S.bob); });
+
 $('zFit').addEventListener('click', function () { S.scale = null; $('zFit').classList.add('on'); draw(); });
 function bumpZoom(mul) {
   var cur = S.scale || (boardPixelWidth() / S.cols);
@@ -1948,6 +2071,8 @@ $('sxN').textContent = S.sx;
 setMirror(S.mirror);
 setSolo(S.solo);
 setPreview(S.preview);
+paintBob();
+syncBob();
 document.body.setAttribute('data-layer', S.layer);
 syncUndo();
 

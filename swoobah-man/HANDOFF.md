@@ -1,7 +1,9 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
 For the next Opus 5 session. **Read the 🟣 SESSION 18 BRIEF below — it governs the BOARD and
-is a complete zero-context brief.** After it, the 🟢 SESSION 17 BRIEF still governs everything
+is a complete zero-context brief — and then the 🟠 SESSION 19 block, which is the only thing
+that has changed since: the pellets now LEVITATE, and the two lessons that cost the most to
+learn are recorded there.** After it, the 🟢 SESSION 17 BRIEF still governs everything
 that is not the board. Older note: **Read the 🟢 SESSION 17 BRIEF below — it is a complete zero-context
 brief, it GOVERNS wherever it disagrees with an older block, and its §1 is a dirty working tree you
 must deal with before you run anything.** The two blocks above it (the STANDING RULES and the
@@ -81,7 +83,9 @@ Three layers (**Q** lava · **W** route · **D** dots), **H** hides the layers y
 `_qa-xl-align.mjs` · `_qa-xl-trace.mjs` · `_qa-xl-fit.mjs` · `_qa-xl-poscontrol.mjs` ·
 `_qa-xl-lattice.mjs` · `_qa-xl-rectify.mjs` · `_qa-xl-boardshot.mjs` · `_qa-xl-timcheck.mjs` ·
 `_qa-xl-tweak.mjs` · `_qa-xl-coarse.mjs` · **`_qa-xl-lanewidth.mjs`** (measures the corridor) ·
-**`_qa-xl-routecheck.mjs`** · **`_qa-xl-boarddiff.mjs`** (diff two pastes + re-derive all checks).
+**`_qa-xl-routecheck.mjs`** · **`_qa-xl-boarddiff.mjs`** (diff two pastes + re-derive all checks) ·
+**`_qa-xl-levitate.mjs`** (SESSION 19 — measures the pellet lift in real canvas pixels) ·
+**`_qa-xl-liftsheet.mjs`** (SESSION 19 — the six-notch comparison sheet).
 
 ## 4 · What to do next — in this order
 
@@ -170,6 +174,162 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 **`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
 `swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
 `spec-vs-artwork-agreement-gate`.
+
+---
+
+# 🟠 SESSION 19 (2026-08-23) — THE DOTS LEVITATE
+
+*Tim: "we gonna continue with tuning the dot make them levitate them a little bit, after that
+we gonna change the engine a little bit." This block covers the first half. The engine change
+had not been specified when this was written — ask him what it is.*
+
+## What changed, in one paragraph
+
+The pellets are no longer painted flat on the stone. Each one is drawn a fixed fraction of a
+cell **above** its square, with a squashed dark **contact shadow** left on the ground, and it
+**drifts** up and down on a slow sine. The height is a six-notch stepper in the Dots card
+(**Levitate**, default **notch 2 = 0.18 cell = 5.5 px on the 1740 px board**) and the drift is a
+toggle next to it. Both are saved with the board and **exported in the spec as `pellet_render`**,
+so the tuning is not lost between the tool and the engine. Only two files changed —
+`tools/mapeditor/mapeditor.template.html` and its generated `mapeditor.html`.
+
+**It is a drawing offset and nothing else.** `route_cell` for every pellet, `dot_rows`,
+`route_rows` and `grid_rows` are byte-identical at every notch and with the drift either way —
+measured, at all six notches, not asserted. What Swoobah walks onto and eats is untouched.
+
+## The one thing worth knowing about the craft
+
+**The contact shadow is the whole trick, not decoration.** A dot moved up the screen with
+nothing under it does not read as hovering — it reads as a dot placed in the wrong square. The
+shadow stays on the ground square, widens and fades as the pellet rises, and that is what the
+eye converts into height. Measured: 50.4 luma of darkening on 48/48 sampled squares.
+
+Second-order, and a genuine gain nobody asked for: **at notch 0 the pellet completely covers
+its path light.** Lifting it uncovers the light, so the walkable mark and the dot are now two
+readable objects instead of one. The path lights were built so the corridor still reads once it
+is eaten; they now read *before* it is eaten too.
+
+## The numbers, all module constants (RG-C5)
+
+```
+LIFT_STEPS = [0, 0.10, 0.18, 0.26, 0.36, 0.48]   cell heights, notch 2 default
+BOB_AMP    = 0.055 cells      rest to peak  (+/-1.7 px at board scale)
+BOB_MS     = 2600             one full up-and-down
+BOB_SPREAD = 0.37 rad         phase per movement square, so the board ripples
+SHADOW_A   = 0.34             contact-shadow alpha at rest
+```
+
+Nothing here varies with a bet, a balance, a streak or a session. The only per-pellet variation
+is PHASE, and it is a pure function of the square's coordinates — the same square always drifts
+the same way.
+
+## The frame loop, and why it is switchable
+
+The drift is the only thing on this page that animates, so **the rAF loop only exists while the
+drift is on**: it stops at notch 0, stops on the toggle, and stops when the tab is hidden. An
+editor that repaints forever fights the pointer work.
+
+Three dev hooks were added on `window`, all in the force-hook spirit — a state QA cannot reach
+is a state that ships unverified:
+
+| hook | what it does | why it exists |
+|---|---|---|
+| `pinBob(phase)` / `unpinBob()` | freeze the drift at a phase | a screenshot of a moving thing is not reproducible otherwise |
+| `setShadow(v)` | draw the pellets without their contact shadow | the only honest reference for measuring the shadow |
+| `setPellets(v)` | draw the board with every corridor **eaten clean** | the reference frame for measuring the pellets — and the state the path lights exist for |
+
+## The instruments
+
+`node _qa-xl-levitate.mjs` — **the gate.** Real Chrome, real canvas pixels. Measures the rise at
+every notch against its prediction, proves the contact shadow by A/B-ing the frame against
+itself, and re-derives the exported board at every notch. Carries three must-fail controls
+(notch 0 reads zero rise; drift off repaints nothing; the shadow hook changes nothing at notch 0).
+Writes `output/boardxl/tim/levitate-ladder.json`.
+
+```
+notch 0  0.00 cell   rise  0.50 px   predicted  0.00
+notch 1  0.10 cell   rise  2.20 px   predicted  2.00
+notch 2  0.18 cell   rise  3.82 px   predicted  3.60
+notch 3  0.26 cell   rise  5.38 px   predicted  5.20
+notch 4  0.36 cell   rise  7.42 px   predicted  7.20
+notch 5  0.48 cell   rise  9.84 px   predicted  9.60
+```
+
+`node _qa-xl-liftsheet.mjs` — the picture Tim picks from: the six notches on the same crop of
+his board, flat and on the plate, drift pinned. `output/boardxl/tim/LIFT-SHEET.png`.
+
+## THE LESSON THAT COST THE MOST — do not re-pay it
+
+**A window wide enough to hold the thing you are measuring can be wide enough to hide it.**
+
+The first two runs of `_qa-xl-levitate.mjs` reported a rise of **zero at every notch** while the
+same instrument's other column showed the pellet had visibly left its square. Two separate
+causes, and both are general:
+
+1. **The colour detector was catching the board.** "Bright, red and green, not much blue" is
+   the pellet *and* the painted lava — the plate's bright crests pass any loose warm-colour
+   test. What separates them is the GREEN RATIO: the pellet's green is 85 % of its red, the
+   lava's about 55 %. *A colour test on a painted background must be defined against the
+   painting, not against the swatch.*
+
+2. **The window held a lattice, and translating a lattice inside a window does not move its
+   centroid.** Tim dotted nearly every lane square, so the pellets are one cell apart; a window
+   1.1 cells wide held five of them, and as they all rose together as much yellow entered the
+   bottom edge as left the top. The measurement was structurally incapable of seeing the
+   effect. Narrowing the window to 0.33 cell wide and 0.78 cell up — one pellet, and just past
+   the tallest notch — turned six failures into six passes with no change to the build at all.
+
+Both were only caught because the instrument reported a *second, independent* column ("is the
+pellet still covering its square?") that disagreed with the first. **When two measurements of
+one thing disagree, the instrument is the suspect, not the build.**
+
+## THE SECOND LESSON — the one the whole green suite walked straight past
+
+**The drift toggle shipped with an invisible label, and every check passed.**
+
+`button.ghost { background: transparent }` is declared *after*
+`button.on { background: var(--accent); color: var(--accent-i) }`. A button carrying both keeps
+the pressed state's near-white text and loses the accent background it was meant to sit on:
+white on cream, an empty orange box. Contrast **1.02 : 1**.
+
+Nothing caught it. The build's element-id guard found the id. The pointer QA clicked it and the
+state flipped. The levitation instrument measured the drift starting and stopping. Every one of
+them proved the control *worked*; not one of them asked whether a human could *read* it. It was
+found by opening the screenshot and looking at the panel.
+
+That is the `qa-real-render` law arriving in a new costume: **a test that resolves a control by
+id tests the id.** So the gate now measures the thing a person actually needs:
+`_qa-mapeditor.mjs` computes the WCAG contrast of every visible button label against whatever is
+truly painted behind it — walking all three layers and flipping every toggle, because the
+pressed state is a different set of colours and is exactly where this bug lived. It is
+falsifiable and was proved so: putting the `ghost` class back makes it read `bBob "Drift up and
+down" 1.02:1` and go red; taking it off makes the worst button on the page `lZone at 3.49:1`.
+
+A third, smaller one, banked while it is cheap: **puppeteer's `click()` hangs on a background
+tab.** The phone-viewport page at the end of `_qa-mapeditor.mjs` takes the foreground, and
+`scrollIntoViewIfNeeded`'s observer never fires on the page left behind — the run dies on a
+protocol timeout with no useful message. `await p.bringToFront()` before touching the first page
+again, always.
+
+## The verdict
+
+Independently verified by **verotty** on the frozen tree (four axes, adversarial, read-only):
+acceptance PASS, regression PASS, security PASS, performance PASS, no blocker and no major
+finding. It re-computed the four money-file hashes itself, reproduced `mapeditor.html`
+byte-for-byte from the template, and replaced the performance proof with a stronger one than
+the one it was given: rather than trust a canvas hash, it wrapped `requestAnimationFrame` and
+COUNTED the callbacks -- **~62/s with the drift on, exactly 0/s with the drift off, 0/s at notch
+0, and 0/s with the tab hidden.** *A hash proves nothing repainted; a counter proves nothing
+ran.* The invisible-label defect below was found and fixed AFTER that verdict, and the fix is
+covered by its own falsifiable check.
+
+## Still open
+
+- **The GATE and the SPAWN.** Unchanged from SESSION 18 §4 and still the first thing to ask.
+  Cash-out is a PLACE in this game, so it is a design call, not a brush stroke.
+- **Stage 2 — one character on the board — has still never been started.**
+- **The drift amplitude and period are constants, not dials.** If Tim wants to tune the float
+  as well as the height, that is a second stepper in the same card.
 
 ---
 
