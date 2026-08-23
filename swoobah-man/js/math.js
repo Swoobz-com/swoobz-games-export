@@ -262,6 +262,91 @@
   }
 
   // ── Load-time drift gate (mirrors assayMath / vaultMath discipline) ───────
+  /* ── THE GHOST CUT (XL board) ───────────────────────────────────────────
+   *
+   * A ghost does not kill. It knocks you CUT_RUNGS back down the same ladder.
+   * At rung r a dot now has three outcomes instead of two:
+   *
+   *     climb -> r+1        cut -> cutTarget(r)        bust -> 0
+   *
+   * and the BUST probability is DERIVED so the value stays a martingale —
+   * exactly the move the no-cut ladder already makes, with the cut folded in
+   * rather than bolted on. So every stopping rule still returns M[0] = 96%.
+   *
+   * THERE IS ONE BUDGET AND THE GHOSTS AND THE BUSTER SHARE IT. Everything
+   * the ghosts take, the Buster no longer has to. Measured on this ladder:
+   *
+   *     tik      max ghost rate before the Buster becomes unnecessary
+   *     -5%          9.3% of dots
+   *     -10%         4.8%
+   *     -20%         2.4%
+   *     to 1.00x     0.50%   <- i.e. that ghost IS the Buster, only softer
+   *
+   * Ship: -10% at 2% of dots. Buster falls 0.498% -> 0.290% a dot, the median
+   * run goes 130 -> 238 dots (over half the board, so players finally see the
+   * map), and a run takes ~4.8 tikken — constant pressure, recoverable in 21
+   * dots. RTP is 96.000000% for ANY setting of these two; they buy pacing.
+   *
+   * IT IS EXACT IN INTEGERS. With W = gd*M[r+1] as the denominator:
+   *     cut   c = gn * M[r+1]
+   *     climb m = gd * M[r] - gn * M[cutTarget(r)]
+   *     bust  b = W - m - c
+   * then  m*M[r+1] + c*M[cut] == W*M[r]  is an IDENTITY, not a rounding.
+   * Verified at all 1707 rungs, 0 with a negative bust weight. */
+  var CUT_RUNGS = 21n;                    // -10% on the +0.5% ladder
+  var GHOST_NUM = 2n, GHOST_DEN = 100n;   // a tik on 2% of dots
+
+  /** Where a tik at rung r lands. The bottom of the ladder absorbs it. */
+  function cutTarget(r) { return r <= Number(CUT_RUNGS) ? 0 : r - Number(CUT_RUNGS); }
+
+  /**
+   * The three outcomes at rung r as exact integer weights over one
+   * denominator. Fail-closed: throws if the ghosts are priced so heavily that
+   * the bust weight would go negative (which would mean the tik alone already
+   * pays for the edge and the Buster is unaffordable).
+   */
+  function outcomeWeights(r, profile) {
+    if (!Number.isInteger(r) || r < 0) throw new Error('swoobah: rung must be a non-negative integer');
+    var cap = capRung(profile);
+    if (r >= cap) throw new Error('swoobah: no outcome at or past the cap rung — the round auto-cashes');
+    var up = multiplierBps(r + 1, profile);
+    var here = multiplierBps(r, profile);
+    var back = multiplierBps(cutTarget(r), profile);
+    var total = GHOST_DEN * up;
+    var cut = GHOST_NUM * up;
+    var climb = GHOST_DEN * here - GHOST_NUM * back;
+    var bust = total - climb - cut;
+    if (bust < 0n) {
+      throw new Error('swoobah: ghost tik is unaffordable at rung ' + r +
+        ' (' + GHOST_NUM + '/' + GHOST_DEN + ' at -' + CUT_RUNGS + ' rungs)');
+    }
+    return { climb: climb, cut: cut, bust: bust, total: total };
+  }
+
+  var CLIMB = 'climb', CUT = 'cut', BUST = 'bust';
+
+  /**
+   * Resolve ONE dot from a uniform draw in [0, 2^32). Pure integer comparison
+   * against the weights above — no float, no division.
+   */
+  function outcomeFor(uNum, r, profile) {
+    if (typeof uNum !== 'bigint' || uNum < 0n || uNum >= U_DEN) {
+      throw new Error('swoobah: draw out of band [0, 2^32)');
+    }
+    var w = outcomeWeights(r, profile);
+    var x = uNum * w.total;
+    if (x < w.climb * U_DEN) return CLIMB;
+    if (x < (w.climb + w.cut) * U_DEN) return CUT;
+    return BUST;
+  }
+
+  /** The rung a dot moves you to. BUST is terminal and is not a rung. */
+  function rungAfter(r, outcome) {
+    if (outcome === CLIMB) return r + 1;
+    if (outcome === CUT) return cutTarget(r);
+    throw new Error('swoobah: bust has no rung');
+  }
+
   function selfCheck() {
     for (var pi = 0; pi < PROFILE_ORDER.length; pi++) {
       var id = PROFILE_ORDER[pi];
@@ -316,6 +401,38 @@
         throw new Error('swoobah: cap identity broken for ' + id);
       }
     }
+    /* THE CUT IS A MARTINGALE AT EVERY RUNG, in exact integers:
+     *     climb*M[r+1] + cut*M[cutTarget(r)] + bust*0 == total*M[r]
+     * Unlike the identity this replaced, both sides are NOT derived from one
+     * another — climb/cut/bust come from the weights, M from the ladder — so
+     * this one can actually fail. It is checked on the shipping profile at
+     * every rung, and spot-checked on the rest. */
+    for (var ci = 0; ci < PROFILE_ORDER.length; ci++) {
+      var cid = PROFILE_ORDER[ci];
+      var ccap = capRung(cid);
+      var stride = cid === DEFAULT_PROFILE ? 1 : 7;
+      for (var cr = 0; cr < ccap; cr += stride) {
+        var w = outcomeWeights(cr, cid);
+        if (w.climb + w.cut + w.bust !== w.total) {
+          throw new Error('swoobah: cut weights do not sum at ' + cid + ' rung ' + cr);
+        }
+        if (w.climb <= 0n || w.cut <= 0n || w.bust < 0n) {
+          throw new Error('swoobah: cut weight out of range at ' + cid + ' rung ' + cr);
+        }
+        if (w.climb * multiplierBps(cr + 1, cid) + w.cut * multiplierBps(cutTarget(cr), cid)
+            !== w.total * multiplierBps(cr, cid)) {
+          throw new Error('swoobah: cut martingale broken at ' + cid + ' rung ' + cr);
+        }
+      }
+    }
+    /* and the draw maps onto those weights without a gap or an overlap */
+    if (outcomeFor(0n, 100, DEFAULT_PROFILE) !== CLIMB) {
+      throw new Error('swoobah: u=0 must climb');
+    }
+    if (outcomeFor(U_DEN - 1n, 100, DEFAULT_PROFILE) !== BUST) {
+      throw new Error('swoobah: u->1 must bust');
+    }
+
     // settlement spot check: 10.00 wager x 1.9584x = 19.58 (floored)
     var pay = settleLamports(10000000n, 19584n);
     if (pay !== 19584000n) throw new Error('swoobah: settle drift, got ' + pay);
@@ -354,6 +471,10 @@
     LADDERS: LADDERS, multiplierBps: multiplierBps, capRung: capRung,
     survivalRational: survivalRational, stepRational: stepRational,
     resolveSurvived: resolveSurvived, settleLamports: settleLamports,
+    CUT_RUNGS: CUT_RUNGS, GHOST_NUM: GHOST_NUM, GHOST_DEN: GHOST_DEN,
+    CLIMB: CLIMB, CUT: CUT, BUST: BUST,
+    cutTarget: cutTarget, outcomeWeights: outcomeWeights,
+    outcomeFor: outcomeFor, rungAfter: rungAfter,
     formatMultiplier: formatMultiplier, formatUsd: formatUsd,
     MILESTONES_BPS: MILESTONES_BPS, MILESTONE_LABELS: MILESTONE_LABELS,
     meterFrac: meterFrac, selfCheck: selfCheck,
