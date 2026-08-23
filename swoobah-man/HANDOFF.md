@@ -177,6 +177,53 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# 🔵 SESSION 20 (2026-08-23) — TIM'S MAP IS IN THE GAME, AND THE STEP IS +0.5%
+
+**SESSION 20 (2026-08-23) — THE MAP IS IN THE GAME AND THE STEP IS +0.5%.**
+
+`boardxl.html` now draws Tim's authored board: plate + 476 path lights + **466** levitating dots
+(he spotted one gap at (5,10); it is added). `node tools/build-boardmap.mjs` bakes
+route-xl-tim-57x29.json into `js/boardxl-map.js` as a SCRIPT — not JSON — because the game is
+opened by double-clicking a file:// page where fetch() is blocked. The 29x19 grid is gone and
+`isWalkable` answers from the 57x29 route (1653/1653 agreement, must-fail control on lava).
+Gate: `node _qa-xl-boardgame.mjs`. index.html still runs the old 25x50 board — the switch is
+still the ENTRY POINT, not a flag.
+
+**THE MONEY DESIGN IS SETTLED IN PRINCIPLE.** Tim independently re-derived the engine's own
+ruling: you cannot escape the Buster, the seed decides before you move, the walking is a
+sideshow. That is already how `round.js` works (`survived` is SEALED at bet acceptance, before
+the player moves a pixel) and `math.js` already carries the declined counter-proposal with its
+arithmetic (+0.1pp of positional edge -> ~149% RTP). So the Buster is the REVEAL, not the
+decider, and "Buster didn't find anything" is the near-miss — same spawn, same warning, outcome
+already sealed, zero EV cost. Let the player believe they escaped; never make it true.
+
+**SHIPPED: SHALLOW, +0.5%/dot** (commit fea9354). Added, NOT substituted — STEADY keeps its step
+and stays selectable; five tiers now. On the 466-dot board: bust 0.499%/dot, median run 130,
+board-clear pays 10.27x to 9.3% of runs, 5000x cap at rung 1707 = 3.7 board-clears. RTP is
+96.000000% and CANNOT be moved by the step — survival is DERIVED from the paytable, so a smaller
+dot is a proportionally safer dot. The only dial that moves RTP is M[0], which is also what
+walking out with zero dots pays. Money hashes: round/tables/entities unchanged,
+math.js -> 0d222f8a5a798e11.
+
+**STILL OPEN, and it is the last blocker:** does the board RE-LIGHT when cleared? Everything is
+costed assuming yes — it is the only thing making 5000x reachable. If not, the ceiling is 10.27x
+and the cap comes off the lobby. Also unspecified: rope timing (a rope drops after X dots at a
+random place and IS the cash-out; EV-safe because the martingale is over DOT COUNT, so routing
+through cleared corridors is just "don't eat", which was always free), ghost multiplier-cut
+size, and the bonus for 4 pellets + 6 monsters.
+
+**Two gates were found lying and were fixed.** `rtp.mjs` tested 11 strategies at 95% each — a 43%
+family-wise false-alarm rate, and with a fixed seed the same false alarm forever; now
+Bonferroni-corrected, and proven still sharp against an injected 0.01pp per-dot edge. And
+`math.js`'s selfCheck asserted two TAUTOLOGIES (see [[gates-that-pass-while-measuring-nothing]]
+shape 6) — now rebuilds each ladder from kn/kd through a second path and probes resolveSurvived
+at interior rungs. Both carry mutation controls that go red.
+
+**Method scar:** I corrupted Tim's authored board twice by coordinate-clicking his live editor,
+and my first "I undid it" verification was true when taken and worthless twenty minutes later —
+see [[never-coordinate-click-a-live-authoring-tool]]. Click by element ref; verify the FILE.
+
+---
 # 🟠 SESSION 19 (2026-08-23) — THE DOTS LEVITATE
 
 *Tim: "we gonna continue with tuning the dot make them levitate them a little bit, after that
