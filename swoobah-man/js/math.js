@@ -296,7 +296,23 @@
   var CUT_RUNGS = 21n;                    // -10% on the +0.5% ladder
   var GHOST_NUM = 2n, GHOST_DEN = 100n;   // a tik on 2% of dots
 
-  /** Where a tik at rung r lands. The bottom of the ladder absorbs it. */
+  /**
+   * THE BOTTOM IS 0.00, NOT 0.96. A tik knocks you CUT_RUNGS down and clamps
+   * at rung 0 — but a tik that finds you ALREADY on rung 0 kills you. There
+   * is no safe floor to sit on, so being knocked down is dangerous rather
+   * than liberating: at the bottom you have nothing left to lose, and that is
+   * exactly where the ghost becomes lethal.
+   *
+   * The lethal zone is rung 0 and nothing above it, and that is arithmetic:
+   * a lethal event costs 100% of bank, the budget above the seed rung is
+   * 1 - M[r]/M[r+1] = 0.4975% of bank a dot, so a ghost on 2% of dots is four
+   * times over budget there and the bust weight would go negative. Rung 0 is
+   * the one place it fits: the seed rung jumps 0.96x -> 1.01x and affords
+   * 4.95% a dot. Try to widen the zone and outcomeWeights throws.
+   */
+  function cutIsLethal(r) { return r === 0; }
+
+  /** Where a surviving tik at rung r lands. */
   function cutTarget(r) { return r <= Number(CUT_RUNGS) ? 0 : r - Number(CUT_RUNGS); }
 
   /**
@@ -311,7 +327,9 @@
     if (r >= cap) throw new Error('swoobah: no outcome at or past the cap rung — the round auto-cashes');
     var up = multiplierBps(r + 1, profile);
     var here = multiplierBps(r, profile);
-    var back = multiplierBps(cutTarget(r), profile);
+    /* a lethal tik contributes NOTHING to the player's expectation, which is
+     * what makes rung 0 affordable at all */
+    var back = cutIsLethal(r) ? 0n : multiplierBps(cutTarget(r), profile);
     var total = GHOST_DEN * up;
     var cut = GHOST_NUM * up;
     var climb = GHOST_DEN * here - GHOST_NUM * back;
@@ -342,6 +360,9 @@
 
   /** The rung a dot moves you to. BUST is terminal and is not a rung. */
   function rungAfter(r, outcome) {
+    if (outcome === CUT && cutIsLethal(r)) {
+      throw new Error('swoobah: a tik on rung 0 is lethal — it has no rung, ask cutIsLethal first');
+    }
     if (outcome === CLIMB) return r + 1;
     if (outcome === CUT) return cutTarget(r);
     throw new Error('swoobah: bust has no rung');
@@ -419,12 +440,30 @@
         if (w.climb <= 0n || w.cut <= 0n || w.bust < 0n) {
           throw new Error('swoobah: cut weight out of range at ' + cid + ' rung ' + cr);
         }
-        if (w.climb * multiplierBps(cr + 1, cid) + w.cut * multiplierBps(cutTarget(cr), cid)
+        var land = cutIsLethal(cr) ? 0n : multiplierBps(cutTarget(cr), cid);
+        if (w.climb * multiplierBps(cr + 1, cid) + w.cut * land
             !== w.total * multiplierBps(cr, cid)) {
           throw new Error('swoobah: cut martingale broken at ' + cid + ' rung ' + cr);
         }
       }
     }
+    /* THE BOTTOM IS LETHAL, AND IT IS AFFORDABLE. Both halves are checked:
+     * rung 0 must price the tik as worth nothing (so it is death), and the
+     * rung above it must NOT (so the lethal zone did not creep upward). */
+    for (var li = 0; li < PROFILE_ORDER.length; li++) {
+      var lid = PROFILE_ORDER[li];
+      if (!cutIsLethal(0)) throw new Error('swoobah: rung 0 must be lethal');
+      if (cutIsLethal(1)) throw new Error('swoobah: the lethal zone must be rung 0 only');
+      var w0 = outcomeWeights(0, lid);
+      /* at rung 0 the tik pays the player nothing, so climb alone must carry it */
+      if (w0.climb * multiplierBps(1, lid) !== w0.total * multiplierBps(0, lid)) {
+        throw new Error('swoobah: lethal-bottom martingale broken for ' + lid);
+      }
+      if (w0.bust <= 0n) {
+        throw new Error('swoobah: rung 0 must still leave room for the Buster on ' + lid);
+      }
+    }
+
     /* and the draw maps onto those weights without a gap or an overlap */
     if (outcomeFor(0n, 100, DEFAULT_PROFILE) !== CLIMB) {
       throw new Error('swoobah: u=0 must climb');
@@ -473,7 +512,7 @@
     resolveSurvived: resolveSurvived, settleLamports: settleLamports,
     CUT_RUNGS: CUT_RUNGS, GHOST_NUM: GHOST_NUM, GHOST_DEN: GHOST_DEN,
     CLIMB: CLIMB, CUT: CUT, BUST: BUST,
-    cutTarget: cutTarget, outcomeWeights: outcomeWeights,
+    cutTarget: cutTarget, cutIsLethal: cutIsLethal, outcomeWeights: outcomeWeights,
     outcomeFor: outcomeFor, rungAfter: rungAfter,
     formatMultiplier: formatMultiplier, formatUsd: formatUsd,
     MILESTONES_BPS: MILESTONES_BPS, MILESTONE_LABELS: MILESTONE_LABELS,
