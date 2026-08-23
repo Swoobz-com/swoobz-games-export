@@ -331,6 +331,20 @@ covered by its own falsifiable check.
 - **The drift amplitude and period are constants, not dials.** If Tim wants to tune the float
   as well as the height, that is a second stepper in the same card.
 
+## A RISK WORTH NAMING — the gates are not in version control
+
+`.gitignore:24` is `**/_qa-*.mjs`, so **none of the instruments are tracked** — not
+`_qa-xl-levitate.mjs`, not `_qa-xl-liftsheet.mjs`, and not `tools/mapeditor/_qa-mapeditor.mjs`.
+That rule was written for throwaway probe scripts and it is right for most of them, but
+`_qa-mapeditor.mjs` is no longer one: it is the gate that proves **Tim's hand-authored board
+still loads byte-identical**, and it now also carries the button-legibility check. It exists on
+one disk. A fresh clone gets the tool and loses everything that proves the tool is correct.
+
+Not changed unilaterally — the ignore rule is a standing project decision and un-ignoring a
+whole class of files is Tim's call. Options, cheapest first: exempt the two that are gates with
+`!swoobah-man/tools/mapeditor/_qa-mapeditor.mjs` and `!swoobah-man/_qa-xl-levitate.mjs`; or
+rename gates out of the `_qa-` namespace (`gate-*.mjs`) and keep `_qa-` meaning "throwaway".
+
 ---
 
 # 🔴 SESSION 18 (2026-08-22) — THE XL BOARD, CLEAN SLATE. STAGE 1 SHOT, MAPPING GATE **FAILED**.
