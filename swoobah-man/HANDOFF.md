@@ -356,17 +356,28 @@ Tim's rope ruling, grabbing on EVERY dot:
 
 ---
 
-## 7 · STILL OPEN — Tim's calls
+## 7 · CLOSED BY TIM ON 2026-08-25 — do not re-ask
 
-1. **THE SPAWN AND THE GHOST HOUSE.** `spawn: null` and `gate: []` in the route JSON, open since
-   SESSION 18 §4. The ghost house is **21 solid cells with no walkable interior and no gate** — the
-   lanes ring around it. The round module does not need it; **the renderer cannot place a player
-   without it**, so this is the first thing to settle before the board is wired.
-2. **Does a relight refill the 4 power pellets?** The maker chose **yes**, which makes the bonus
-   repeatable per board. Not ratified.
-3. **THE BONUS** — 4 power pellets + 6 monsters eaten: what does it pay, and can you kill the
-   Buster? Untouched since SESSION 20.
-4. **THE FAKE BUSTS CANNOT BE HIDDEN AT THIS LAYER.** The module emits real and fake as the *same*
+1. ✅ **THE SPAWN IS `(28, 23)` AND THE GHOST HOUSE IS DECOR.** Open since SESSION 18 §4, closed now.
+   The house is **21 solid cells with no walkable interior**, the lanes ring around it, and **`gate: []`
+   is a DECISION, not an omission** — the monsters in this game are abstract (2% of dots), not
+   creatures that leave a house, so nothing has to come out of it. **Do not carve lanes into the
+   block and do not re-ask for a gate.** The spawn is written into
+   `characterpacman/route-xl-tim-57x29.json` with a `spawn_note` and a `gate_note`; it is the centre
+   column (x=28 of 0..56) on the long horizontal corridor below the block, a **degree-2 straight
+   corridor cell** so the player faces along the lane, and it carries a dot — exactly where Pac-Man
+   starts. ⚠️ If the map is ever re-exported from `tools/mapeditor/`, check `spawn` and the two notes
+   survived.
+2. ✅ **A RELIGHT REFILLS THE 4 POWER PELLETS.** The maker's choice, ratified by Tim: a new board is
+   a new board, so the bonus is repeatable per board.
+3. ⏳ **THE BONUS is deferred, deliberately** — Tim: assets first. The module already emits a
+   `'power-pellet'` event with nothing hanging on it, which is the hook. When it comes back, the
+   thing to know is that **the Buster's rate after 1.00x costs the house nothing** (it is a
+   martingale), so "the pellet pauses the Buster" is free, while "the pellet jumps you up the ladder"
+   is real money and has to be paid for somewhere else.
+
+## 7b · STILL OPEN
+1. **THE FAKE BUSTS CANNOT BE HIDDEN AT THIS LAYER.** The module emits real and fake as the *same*
    event one boolean apart (`{type:'buster', fake, dot}`) — which is what SESSION 21 §6's hard rule
    requires. But the boolean is in the payload, so the presentation layer knows from frame one.
    **Indistinguishability can only be gated where the pixels are, and that gate does not exist.**

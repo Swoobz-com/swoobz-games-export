@@ -206,7 +206,10 @@
   ]
  ],
  "gate": [],
- "spawn": null,
+ "spawn": {
+  "x": 28,
+  "y": 23
+ },
  "tunnel_cells": [
   [
    0,
@@ -250,5 +253,7 @@
   "route_connected": true,
   "lane_dead_ends": 7,
   "lanes_on_lava": 0
- }
+ },
+ "spawn_note": "Tim, 2026-08-25. Movement-grid (57x29) coordinates. The centre column of the board, on the long horizontal corridor below the solid middle block, exactly where Pac-Man starts: a degree-2 straight corridor cell (not a junction, so the player faces along the lane), and it carries a dot.",
+ "gate_note": "Tim, 2026-08-25: THE GHOST HOUSE IS DECOR AND STAYS CLOSED. It is 21 solid cells with no walkable interior, the lanes ring around it, and there is NO gate. The monsters in this game are abstract - 2% of dots - not creatures that leave a house, so nothing has to come out of it. `gate: []` is a DECISION, not an omission: do not re-ask, and do not carve lanes into the block."
 }
