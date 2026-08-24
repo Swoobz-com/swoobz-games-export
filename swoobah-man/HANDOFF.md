@@ -274,7 +274,10 @@ land *near* 96% instead of *on* it. So:
 > At bet acceptance the round rolls **ONE 4/100 coin** — does this round survive the run-up? —
 > and if it comes up, **ONE weighted draw** for which of the 40 dots the Buster takes you on.
 
-Survival is then exactly 96/100 in integers, and it matches the architecture `round.js` already
+Survival is then 96/100 in integers to within ONE DRAW QUANTUM, erring toward the house — the
+boundary sits at `u = 171798692`, so p(death) is 0.040000000037, an excess of 3.7e-11. (SESSION 22
+correction: this block said "exactly", and verotty's probe failed on the word. The arithmetic was
+never wrong; only the claim was.) It matches the architecture `round.js` already
 uses: the outcome is sealed before the player moves a pixel and the walking is the reveal.
 Because the run-up needs at least 40 dots and the death dot is drawn from 1..40, **a sealed death
 always fires before the player is whole** — that is the property that makes it exact.

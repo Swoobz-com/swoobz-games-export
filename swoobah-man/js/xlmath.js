@@ -41,10 +41,18 @@
  * put 40 roundings in the money path and land near 96% instead of on it.
  * Instead the round rolls ONE 4/100 coin at bet acceptance and, if it comes up,
  * ONE weighted draw for WHICH dot the Buster takes you on. Survival is then
- * exactly 96/100 in integers, and it matches the architecture round.js already
- * uses: the outcome is sealed before the player moves a pixel, and the walking
- * is the reveal. The monsters can then be as violent as the design wants inside
- * the run-up without touching a cent, because the death is already decided.
+ * 96/100 to within ONE draw quantum instead of forty roundings, and it matches
+ * the architecture round.js already uses: the outcome is sealed before the
+ * player moves a pixel, and the walking is the reveal. The monsters can then be
+ * as violent as the design wants inside the run-up without touching a cent,
+ * because the death is already decided.
+ *
+ * "To within one draw quantum" is the honest phrasing and the design text's
+ * "exactly 96/100 in integers" is not: the draw space is 2^32, which 100 does
+ * not divide. The coin's boundary sits at u = 171798692, so 171798692/2^32 =
+ * 0.040000000037 of rounds die — an excess of 3.7e-11 over 4/100, i.e. about
+ * one round in 27 billion, and it errs TOWARD THE HOUSE. It is a rounding of
+ * the draw, not of the money, and it is the only one in the run-up path.
  *
  * The death dot is weighted LINEARLY (w(k) = k over k = 1..40) so the dread
  * mounts: the conditional hazard runs about 0.005%/dot at the start to about
@@ -54,13 +62,26 @@
  *
  * Because the run-up needs at least RUNUP_RUNGS dots to complete and the death
  * dot is drawn from 1..RUNUP_RUNGS, a sealed death ALWAYS fires before the
- * player is whole. That is the property that makes survival exactly 96/100.
+ * player is whole. That is the property that puts ONE rounding in the survival
+ * probability instead of forty.
  *
  * ── Domain A rules (mirrored from js/math.js) ───────────────────────────────
  *   • NO IEEE-754 floats anywhere in the payout or resolution path. BigInt.
  *   • Floor-toward-zero (house-favoured) at settlement, documented at the call.
  *   • Fail-closed on out-of-range input.
  *   • Load-time self-check throws on drift.
+ *   • ONE documented exception to "round toward the house": the LADDER itself.
+ *     Its recurrence rounds HALF-UP (see STEP_DEN / 2n below), so 1832 of the
+ *     2438 rungs sit a hair ABOVE 10000 * 1.0035^r rather than below it — the
+ *     maximum drift is under 0.05% and every rung is within the single legal
+ *     half-ulp of the exact ratio (asserted in selfCheck §4). This is deliberate
+ *     and it costs nothing: the ladder is the PUBLISHED PAYTABLE, the number the
+ *     player is shown and is paid, so the martingale is solved against these
+ *     integers rather than against the real exponential — the derived bust
+ *     weight absorbs the rounding rung by rung, and the top is clamped to
+ *     MAX_WIN_BPS anyway. Only SETTLEMENT floors, and it floors toward the
+ *     house. If you ever change the recurrence to round down, the paytable
+ *     changes; the RTP does not.
  */
 (function (root) {
   'use strict';
@@ -102,7 +123,12 @@
     return rung <= RUNUP_CUT_RUNGS ? 0 : rung - RUNUP_CUT_RUNGS;
   }
 
-  /** Does this round survive the run-up? One draw, sealed at bet acceptance. */
+  /**
+   * Does this round survive the run-up? One draw, sealed at bet acceptance.
+   * The boundary lands at u = 171798692 = ceil(4 * 2^32 / 100), so the true
+   * death rate is 0.040000000037 — 4/100 to within one draw quantum, erring
+   * toward the house. 100 does not divide 2^32; nothing can make this exact.
+   */
   function runupSurvives(uNum) {
     if (typeof uNum !== 'bigint' || uNum < 0n || uNum >= U_DEN) {
       throw new Error('swoobah-xl: draw out of band [0, 2^32)');
@@ -136,7 +162,13 @@
   var CUT_RUNGS = 30;                          // a ghost tik costs about 10%
   var GHOST_NUM = 2n, GHOST_DEN = 100n;        // on 2% of dots
 
-  /* The published paytable, in basis points, built once. */
+  /* The published paytable, in basis points, built once and then FROZEN.
+   * Frozen for two reasons: it is the number the player is paid, so nothing
+   * downstream may edit it in place; and the weight/band caches below are only
+   * sound because it cannot move after load. A test that wants a corrupted
+   * ladder must load a corrupted MODULE (see _qa-xl-money.mjs control 4), which
+   * is the realistic failure anyway — a bad edit ships in the source, not at
+   * runtime. Rounds half-up; see the Domain A note in the header. */
   var LADDER = (function () {
     var L = [ONE_X_BPS];
     while (L[L.length - 1] < MAX_WIN_BPS) {
@@ -144,7 +176,7 @@
       if (next <= L[L.length - 1]) throw new Error('swoobah-xl: ladder stalled');
       L.push(next > MAX_WIN_BPS ? MAX_WIN_BPS : next);
     }
-    return L;
+    return Object.freeze(L);
   })();
 
   function capRung() { return LADDER.length - 1; }
@@ -173,12 +205,46 @@
    * an identity in integers, not a rounding. Fail-closed: throws if the ghosts
    * are priced so heavily that the bust weight would go negative, which would
    * mean the tik alone already pays for the edge and the Buster is unaffordable.
+   *
+   * WHAT THE PER-DOT NUMBERS ACTUALLY ARE. The design table prints one Buster
+   * rate, 0.144%. That is a median, not a constant, and the spread is real:
+   *
+   *     the ghost tik      exactly 2.00% at EVERY rung (cut/total = 2/100 by
+   *                        construction: both sides carry the same M[r+1])
+   *     the Buster, mid    median 0.14348%, range [0.13980%, 0.14750%] over
+   *                        rungs 31..2436 — the wobble is the ladder's half-up
+   *                        rounding, not a design choice
+   *     the climb, mid     median 97.85652%
+   *     ON THE FLOOR       rung 0 busts at 0.34180% and climbs at 97.65820%.
+   *                        The bottom is the most dangerous place: the tik has
+   *                        nowhere to go (it clamps onto 1.00x, costing the
+   *                        house nothing), so the Buster has to carry the whole
+   *                        per-dot cost of the step alone. This is in the
+   *                        design text as "0.34%".
+   *     AT THE TOP         rung 2437, the last rung below the cap, busts at
+   *                        only 0.05218% — a THIRD of everywhere else. The
+   *                        5000x clamp shortens that last climb from +0.35% to
+   *                        +0.256%, so there is less step to pay for. The
+   *                        design text does not mention it; it is written down
+   *                        here because it is the one rung whose odds a player
+   *                        could notice and nobody documented.
+   *
+   * None of the above can be seen by an RTP measurement — bust is the derived
+   * residual, so the martingale holds for any of them. They are pinned as
+   * literals in selfCheck §0 instead.
+   *
+   * Memoised: there are only capRung() distinct results and they are constant
+   * once LADDER is frozen. Same objects out, frozen so a caller cannot poison
+   * the cache by writing to one.
    */
+  var WEIGHT_CACHE = [];
   function outcomeWeights(rung) {
     if (!Number.isInteger(rung) || rung < 0) throw new Error('swoobah-xl: bad rung');
     if (rung >= capRung()) {
       throw new Error('swoobah-xl: no outcome at or past the cap rung — the round auto-cashes');
     }
+    var cached = WEIGHT_CACHE[rung];
+    if (cached !== undefined) return cached;
     var up = multiplierBps(rung + 1);
     var here = multiplierBps(rung);
     var back = multiplierBps(cutTarget(rung));
@@ -189,18 +255,36 @@
     if (bust <= 0n) {
       throw new Error('swoobah-xl: ghost tik unaffordable at rung ' + rung);
     }
-    return { climb: climb, cut: cut, bust: bust, total: total };
+    var w = Object.freeze({ climb: climb, cut: cut, bust: bust, total: total });
+    WEIGHT_CACHE[rung] = w;
+    return w;
   }
+
+  /* The two draw thresholds per rung, cached alongside the weights. Resolving a
+   * dot then costs two BigInt COMPARISONS instead of three BigInt multiplies,
+   * which is what makes a 300k-round gate affordable.
+   *
+   *     u * total <  climb * U_DEN   <=>   u < ceil(climb * U_DEN / total)
+   *
+   * is an equivalence, not an approximation, in both the divides-evenly and the
+   * does-not case — so this is the same function, not a faster approximation of
+   * it. selfCheck §6 still checks the real bands on both sides of both edges. */
+  var BAND_CLIMB = [], BAND_CUT = [];
 
   /** Resolve ONE dot from a uniform draw in [0, 2^32). Integers only. */
   function outcomeFor(uNum, rung) {
     if (typeof uNum !== 'bigint' || uNum < 0n || uNum >= U_DEN) {
       throw new Error('swoobah-xl: draw out of band [0, 2^32)');
     }
-    var w = outcomeWeights(rung);
-    var x = uNum * w.total;
-    if (x < w.climb * U_DEN) return CLIMB;
-    if (x < (w.climb + w.cut) * U_DEN) return CUT;
+    var w = outcomeWeights(rung);            // validates the rung, fails closed
+    var bC = BAND_CLIMB[rung];
+    if (bC === undefined) {
+      bC = (w.climb * U_DEN + w.total - 1n) / w.total;
+      BAND_CLIMB[rung] = bC;
+      BAND_CUT[rung] = ((w.climb + w.cut) * U_DEN + w.total - 1n) / w.total;
+    }
+    if (uNum < bC) return CLIMB;
+    if (uNum < BAND_CUT[rung]) return CUT;
     return BUST;
   }
 
@@ -245,6 +329,93 @@
    * repeated here.
    * ───────────────────────────────────────────────────────────────────────── */
   function selfCheck() {
+    /* 0 · THE DESIGN CONSTANTS, PINNED TO THE DESIGN TEXT.
+     *
+     * WHY THIS SECTION EXISTS AT ALL. `bust` is DERIVED as total-climb-cut, so
+     * the martingale holds ALGEBRAICALLY (see §4). End-to-end RTP is therefore
+     * INVARIANT to the ladder, the step, the tik depth, the floor clamp and the
+     * cap: an RTP harness — any number of strategies, any number of rounds —
+     * can only ever measure LADDER[0] and the 4/100 coin. Every other number in
+     * the design could be silently re-tuned and 14 adversarial strategies would
+     * still all return 96.000000%. A mutation sweep proved exactly that:
+     * CUT_RUNGS 30->20, the floor clamp, ROPE_DROP_DOT, MAX_WIN_BPS and
+     * RUNUP_CUT_RUNGS all walked straight past a green gate.
+     *
+     * So each line below links the MODULE to a LITERAL transcribed by hand from
+     * HANDOFF.md §21.1. Neither side is computed from the other; a check whose
+     * two sides come from one place proves nothing.
+     */
+    if (RUNUP_RUNGS !== 40) throw new Error('swoobah-xl: the run-up is not 40 rungs');
+    if (RUNUP_STEP_BPS !== 250n) throw new Error('swoobah-xl: the run-up step is not 0.025x a rung');
+    if (RUNUP_CUT_RUNGS !== 4) throw new Error('swoobah-xl: a run-up monster must cost 4 rungs (0.10x)');
+    if (ROPE_DROP_DOT !== 10) throw new Error('swoobah-xl: the rope must fall on dot 10');
+    if (DEATH_NUM !== 4n || DEATH_DEN !== 100n) throw new Error('swoobah-xl: the run-up coin is not 4/100');
+    if (STEP_NUM !== 10035n || STEP_DEN !== 10000n) throw new Error('swoobah-xl: the game step is not +0.35% a dot');
+    if (CUT_RUNGS !== 30) throw new Error('swoobah-xl: a ghost tik must cost 30 rungs (about 10%)');
+    if (GHOST_NUM !== 2n || GHOST_DEN !== 100n) throw new Error('swoobah-xl: the ghost tik is not 2% of dots');
+    if (MAX_WIN_BPS !== 50000000n) throw new Error('swoobah-xl: the cap is not 5000.00x');
+    if (ONE_X_BPS !== 10000n) throw new Error('swoobah-xl: 1.00x is not 10000 bps');
+    /* the three numbers the ladder is REQUIRED to land on, from the design */
+    if (capRung() !== 2438) throw new Error('swoobah-xl: the cap is not at rung 2438, it is at ' + capRung());
+    if (LADDER[2438] !== 50000000n) throw new Error('swoobah-xl: rung 2438 is not 5000.00x');
+    if (LADDER[426] !== 44298n) throw new Error('swoobah-xl: board-clear (426 game dots) is not 4.4298x');
+
+    /* 0b · THE FOUR PER-DOT PERCENTAGES of the design table, in parts per
+     * million, integers only.
+     *
+     * TOLERANCE: ±50 ppm (±0.005pp) on every comparison, and it is chosen, not
+     * inherited. Two things put a gap between the module and the printed
+     * design number. (i) The design prints two or three significant decimals —
+     * "97.86%", "0.34%", "0.144%" — so the printed value carries up to ±5 ppm
+     * of its own rounding. (ii) The ladder rounds half-up, which makes the real
+     * per-rung value wobble: the Buster runs over [1398, 1475] ppm across the
+     * ladder, so a median is the only stable statistic and it sits ~6 ppm off
+     * the printed one. ±50 ppm covers both with room to spare and still
+     * rejects every mutation anyone has managed to write: the smallest of them
+     * — softening the bottom-rung Buster by 0.10pp — moves rung 0 by 1000 ppm,
+     * twenty times the tolerance. A tolerance nothing can exceed is not a
+     * tolerance, it is a comment.
+     */
+    var PPM = 1000000n, TOL_PPM = 50n;
+    var absPpm = function (a, b) { return a > b ? a - b : b - a; };
+    var capR = capRung();
+    var bustPpm = [], climbPpm = [];
+    for (var pd = 0; pd < capR; pd++) {
+      var pw = outcomeWeights(pd);
+      /* the tik is 2/100 of dots at EVERY rung, exactly — compared against the
+       * design's 2 and 100, never against GHOST_NUM/GHOST_DEN */
+      if (pw.cut * 100n !== pw.total * 2n) {
+        throw new Error('swoobah-xl: the ghost tik is not exactly 2% of dots at rung ' + pd);
+      }
+      bustPpm.push(pw.bust * PPM / pw.total);
+      climbPpm.push(pw.climb * PPM / pw.total);
+    }
+    /* the floor rung: the design says the Buster is 0.34% there */
+    if (absPpm(bustPpm[0], 3400n) > TOL_PPM) {
+      throw new Error('swoobah-xl: the floor-rung Buster is ' + bustPpm[0] + ' ppm, design says 3400');
+    }
+    /* the middle of the ladder: 0.144% Buster and 97.86% climb. Rungs 0..30 are
+     * excluded because the floor clamp shortens the tik there, and the last two
+     * because the 5000x clamp shortens the climb. Median, not mean: the half-up
+     * ladder rounding puts a sawtooth on every rung. */
+    var midSort = function (a) {
+      return a.slice(31, capR - 1).sort(function (x, y) { return x < y ? -1 : (x > y ? 1 : 0); });
+    };
+    var bs = midSort(bustPpm), cs = midSort(climbPpm);
+    var bMed = bs[bs.length >> 1], cMed = cs[cs.length >> 1];
+    if (absPpm(bMed, 1440n) > TOL_PPM) {
+      throw new Error('swoobah-xl: the median per-dot Buster is ' + bMed + ' ppm, design says 1440');
+    }
+    if (absPpm(cMed, 978600n) > TOL_PPM) {
+      throw new Error('swoobah-xl: the median per-dot climb is ' + cMed + ' ppm, design says 978600');
+    }
+    /* and the one the design forgot: the rung under the clamped cap busts at a
+     * third of the usual rate, because its climb is only +0.256%. Not a design
+     * number — an emergent one, pinned here so it cannot move unnoticed. */
+    if (absPpm(bustPpm[capR - 1], 522n) > TOL_PPM) {
+      throw new Error('swoobah-xl: the Buster under the cap is ' + bustPpm[capR - 1] + ' ppm, expected 522');
+    }
+
     /* 1 · THE WHOLE HOUSE EDGE, in one line. The run-up tops out at exactly
      * 1.00x and 96/100 of rounds reach it, so the game returns 96.00%. If
      * either number moves, this throws. */
@@ -290,10 +461,20 @@
       if (vr > 0 && runupValueBps(vr) <= runupValueBps(vr - 1)) {
         throw new Error('swoobah-xl: the run-up meter does not climb at rung ' + vr);
       }
-      if (runupCutTarget(vr) < 0 || runupCutTarget(vr) > vr) {
-        throw new Error('swoobah-xl: run-up tik does not go backwards at rung ' + vr);
-      }
     }
+    /* the run-up monster, at the three points where it can actually be wrong.
+     *
+     * WHAT WAS HERE BEFORE, and why it was deleted: `runupCutTarget(vr) < 0 ||
+     * runupCutTarget(vr) > vr`. The function returns 0 or vr-RUNUP_CUT_RUNGS,
+     * so for any RUNUP_CUT_RUNGS >= 0 both halves are false BY CONSTRUCTION —
+     * unreachable, the exact tautology shape this block's own comment claims to
+     * have avoided, and the fourth occurrence of it in this repo. It cannot
+     * fail, so it proved nothing. These four CAN fail: they use literals, and
+     * an off-by-one, a moved clamp or a re-tuned depth breaks each by name. */
+    if (runupCutTarget(0) !== 0) throw new Error('swoobah-xl: a run-up tik at the bottom must stay at 0');
+    if (runupCutTarget(RUNUP_CUT_RUNGS) !== 0) throw new Error('swoobah-xl: the run-up tik does not clamp onto 0');
+    if (runupCutTarget(RUNUP_CUT_RUNGS + 1) !== 1) throw new Error('swoobah-xl: the run-up tik clamp is off by one');
+    if (runupCutTarget(40) !== 36) throw new Error('swoobah-xl: a run-up tik at the top does not cost 0.10x');
 
     /* 4 · THE LADDER IS THE LADDER.
      *
@@ -335,11 +516,27 @@
       }
     }
 
-    /* 5 · the floor really is the floor: a tik can never pay less than 1.00x */
-    for (var fr = 0; fr < Math.min(cap, CUT_RUNGS + 6); fr++) {
-      if (multiplierBps(cutTarget(fr)) < ONE_X_BPS) {
-        throw new Error('swoobah-xl: a tik landed below the stake at rung ' + fr);
-      }
+    /* 5 · THE TIK LANDS EXACTLY 30 RUNGS DOWN AND THE FLOOR IS THE STAKE.
+     *
+     * WHAT WAS HERE BEFORE, and why it was deleted: a loop asserting
+     * `multiplierBps(cutTarget(fr)) >= ONE_X_BPS`. cutTarget returns 0 or
+     * fr-CUT_RUNGS on the branch where fr > CUT_RUNGS, so it is >= 0 always;
+     * §1 already pins LADDER[0] === ONE_X_BPS and §4 already proves the ladder
+     * increases. The condition was therefore UNREACHABLE BY CONSTRUCTION — it
+     * could not be made to fire by any edit to this file, which makes it a
+     * comment wearing an `if`. (Third and fourth occurrence of that shape in
+     * this repo; see the note in §3.)
+     *
+     * These four use LITERALS, and each has a named failure: move the clamp up
+     * a rung and the second fires; change the subtraction and the third fires;
+     * re-tune the depth and the fourth fires; break the ladder base and the
+     * fifth fires. */
+    if (cutTarget(0) !== 0) throw new Error('swoobah-xl: a tik on the floor must stay on the floor');
+    if (cutTarget(CUT_RUNGS) !== 0) throw new Error('swoobah-xl: the tik does not clamp onto the floor rung');
+    if (cutTarget(CUT_RUNGS + 1) !== 1) throw new Error('swoobah-xl: the tik clamp is off by one');
+    if (cutTarget(1000) !== 970) throw new Error('swoobah-xl: a deep tik does not cost exactly 30 rungs');
+    if (multiplierBps(cutTarget(CUT_RUNGS)) !== ONE_X_BPS) {
+      throw new Error('swoobah-xl: the floor a tik lands on is not exactly the stake');
     }
 
     /* 6 · the draw maps onto the weights with no gap and no overlap, checked on
@@ -367,7 +564,13 @@
   }
   selfCheck();
 
-  root.SwoobahXL = {
+  /* FROZEN, and LADDER with it (above). The money surface is not a set of
+   * suggestions: before this, any script on the page could have written
+   * `SwoobahXL.outcomeFor = ...` or edited a paytable rung and every later dot
+   * would have resolved through it, silently. A test that needs a broken model
+   * must now load a broken MODULE — which is the failure that can actually
+   * ship. In an ES module (strict mode) each of those writes now throws. */
+  root.SwoobahXL = Object.freeze({
     ONE_X_BPS: ONE_X_BPS, TARGET_RTP_BPS: TARGET_RTP_BPS, MAX_WIN_BPS: MAX_WIN_BPS,
     LAMPORTS_PER_UNIT: LAMPORTS_PER_UNIT, U_DEN: U_DEN,
 
@@ -386,5 +589,5 @@
 
     settleLamports: settleLamports, formatMultiplier: formatMultiplier,
     selfCheck: selfCheck,
-  };
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

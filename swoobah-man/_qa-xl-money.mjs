@@ -14,13 +14,55 @@
  * be made to go red is not a gate — that lesson was paid for twice in session
  * 20 (a "control" that injected nothing, and two selfCheck tautologies).
  *
- *   node _qa-xl-money.mjs [rounds]
+ * ── WHAT THIS FILE CAN AND CANNOT SEE. READ THIS BEFORE TRUSTING IT. ────────
+ * The bust weight is DERIVED as total-climb-cut, so the martingale is an
+ * ALGEBRAIC identity. End-to-end RTP is therefore INVARIANT to the ladder, the
+ * step, the tik depth, the floor clamp and the cap. However many strategies and
+ * however many rounds run below, THIS FILE CAN ONLY MEASURE TWO NUMBERS:
+ * LADDER[0] and the 4/100 coin. A mutation sweep proved it — CUT_RUNGS 30->20,
+ * the floor clamp, ROPE_DROP_DOT, MAX_WIN_BPS and RUNUP_CUT_RUNGS every one of
+ * them walked past a green run of this harness. "14 adversarial strategies all
+ * return 96%" is true and nearly vacuous.
+ *
+ * Everything else is pinned as a LITERAL in js/xlmath.js selfCheck §0, which is
+ * exact and needs no sampling. What is left for the Monte Carlo is exactly the
+ * two things it can genuinely see, plus the shape of a session. Do not add an
+ * RTP strategy here and believe you have tested a design constant.
+ *
+ *   node _qa-xl-money.mjs [rounds]        (minimum 150,000 — see below)
  */
 import { readFileSync } from 'node:fs';
 
-new Function(readFileSync('js/xlmath.js', 'utf8')).call(globalThis);
+const SRC = readFileSync('js/xlmath.js', 'utf8');
+new Function(SRC).call(globalThis);
 const X = globalThis.SwoobahXL;
+
+/* Every interval claim below is checked for WIDTH as well as coverage, and a
+ * width cap is only honest if the harness actually runs enough rounds to meet
+ * it. Below 150k it cannot: the widest per-strategy interval ("ride the whole
+ * board") measures ±0.799pp at 150,000 rounds and crosses the 0.8pp cap just
+ * under it, at about 149,600, and the "4% die in the run-up" claim needs
+ * n >= 0.04*0.96*(2.94/0.0015)^2 = 147,517 for its own interval to fit inside
+ * its 0.15pp cap. So a smaller run is REJECTED rather than reported as red —
+ * "the gate failed" and "you did not give the gate enough rounds to say
+ * anything" are different sentences and this file will not conflate them.
+ * (Before this, `node _qa-xl-money.mjs 120000` printed a FAIL on an untouched
+ * tree, which trains everyone to ignore the red.) */
+const MIN_ROUNDS = 150_000;
 const ROUNDS = Number(process.argv[2] || 400_000);
+if (!Number.isInteger(ROUNDS) || ROUNDS < MIN_ROUNDS) {
+  console.error(`\n  _qa-xl-money: refusing to run ${process.argv[2] || ''} rounds.` +
+    `\n  This gate needs at least ${MIN_ROUNDS.toLocaleString('en-US')} rounds for its own` +
+    `\n  interval-width assertions to be satisfiable. Try:  node _qa-xl-money.mjs 300000\n`);
+  process.exit(2);
+}
+/* Every sample size below is derived from that one argument, so `node
+ * _qa-xl-money.mjs 300000` really does buy twice the power everywhere. Nothing
+ * here is hardcoded any more; a hardcoded count is a knob nobody can turn. */
+const DEEP_ROUNDS = ROUNDS * 2;      // the past-the-board probe: deepest, noisiest
+const ROPE_ROUNDS = ROUNDS;
+const CONTROL_ROUNDS = ROUNDS;
+const SESSION_ROUNDS = ROUNDS;
 const BOARD_DOTS = 466;              // Tim's authored board, 466 dots
 const U = X.U_DEN;
 
@@ -66,7 +108,10 @@ function play(stop, mut = {}, boardDots = BOARD_DOTS) {
     if (dots >= boardDots) return val(g);
     if (g >= X.capRung()) return val(g);                 // auto-cash at the cap
     if (stop('game', g, dots, wasCut)) return val(g);
-    const o = X.outcomeFor(rnd32(), g);
+    /* the resolver is a HOOK, never a reassignment: SwoobahXL is frozen, and a
+     * control that patched the live module would be patching the thing every
+     * other claim in this file is measuring. */
+    const o = (mut.outcomeFor || X.outcomeFor)(rnd32(), g);
     dots++;
     if (o === X.BUST) return 0;
     if (o === X.CUT) { wasCut = true; g = mut.cutTarget ? mut.cutTarget(g) : X.cutTarget(g); }
@@ -126,7 +171,12 @@ for (const [label, stop] of STRATEGIES) {
   const m = measure(stop, ROUNDS, {}, BOARD_DOTS);
   const ci = Z * m.se;
   if (ci > widestCi) widestCi = ci;
-  const good = Math.abs(m.rtp - 0.96) <= ci || Math.abs(m.rtp - 0.96) <= 0.0005;
+  /* Coverage only. There used to be a second clause here — `|| Math.abs(m.rtp -
+   * 0.96) <= 0.0005` — an unconditional 5-basis-point pass. It capped this
+   * gate's sensitivity FOREVER: no number of rounds could ever make the harness
+   * able to see a 4bp defect, which is precisely the class MAX_CI was added to
+   * fix. An escape hatch next to a width cap cancels the width cap. */
+  const good = Math.abs(m.rtp - 0.96) <= ci;
   if (good) inside++;
   console.log('   ' + label.padEnd(40) + m.rtp.toFixed(5).padStart(8) +
     ('  ±' + (ci * 100).toFixed(3) + 'pp').padStart(14) + '   ' + (good ? 'yes' : 'NO'));
@@ -142,50 +192,78 @@ ok('every interval above is tight enough to have excluded something',
 {
   /* rung 250 takes about 660 dots to reach, comfortably past the 466-dot board,
    * and it is the deepest probe that still affords a meaningful interval in
-   * reasonable time. Sized so the CI lands under MAX_CI — a wider one would be
-   * a pass that excluded nothing. */
+   * reasonable time. It is the noisiest claim in the file, so it gets 2x the
+   * rounds — at the 150k floor that is 300k here, which lands the interval near
+   * ±0.63pp, inside MAX_CI. A wider one would be a pass that excluded nothing. */
   const target = 250;
-  const m = measure((p, r) => p === 'game' && r >= target, 260_000, {}, 1e9);
+  const m = measure((p, r) => p === 'game' && r >= target, DEEP_ROUNDS, {}, 1e9);
   const ci = Z * m.se;
   ok('96% still holds past the end of the board (rung ' + target + ', ~660 dots)',
      Math.abs(m.rtp - 0.96) <= ci && ci <= MAX_CI,
-     `${m.rtp.toFixed(5)} ±${(ci * 100).toFixed(3)}pp` + (ci > MAX_CI ? '  <- CI TOO WIDE TO MEAN ANYTHING' : ''));
+     `${m.rtp.toFixed(5)} ±${(ci * 100).toFixed(3)}pp over ${DEEP_ROUNDS.toLocaleString('en-US')}` +
+     (ci > MAX_CI ? '  <- CI TOO WIDE TO MEAN ANYTHING' : ''));
 }
 
 /* ── the rope trap is real and is NOT a break ─────────────────────────────── */
 console.log('');
-console.log('   the run-up rope (Tim: it falls on dot 10 and stays) — a bad deal, by design');
-for (const d of [10, 20, 30]) {
-  const m = measure((p, r, dd) => p === 'runup' && dd >= d, 120_000, {}, BOARD_DOTS);
+console.log('   the run-up rope (Tim: it falls on dot ' + X.ROPE_DROP_DOT + ' and stays) — a bad deal, by design');
+/* NOTE the exit dot is READ FROM THE MODULE, X.ROPE_DROP_DOT — it used to be a
+ * hardcoded 10 here, so moving the rope in xlmath.js did not move this
+ * measurement by one round and the mutation walked past. */
+let early = null;
+for (const d of [X.ROPE_DROP_DOT, X.ROPE_DROP_DOT + 10, X.ROPE_DROP_DOT + 20]) {
+  const m = measure((p, r, dd) => p === 'runup' && dd >= d, ROPE_ROUNDS, {}, BOARD_DOTS);
+  if (early === null) early = m;
   console.log('   leave at dot ' + String(d).padEnd(28) + m.rtp.toFixed(5).padStart(8) +
     '   (walking on is always better)');
 }
-const early = measure((p, r, d) => p === 'runup' && d >= 10, 200_000, {}, BOARD_DOTS);
-ok('leaving early can only LOSE the player money, never gain it',
-   early.rtp < 0.96 - 0.01, `dot-10 exit returns ${early.rtp.toFixed(5)}`);
+/* THE OLD ASSERTION WAS `early.rtp < 0.96 - 0.01`. It passes for ANYTHING from
+ * 0.00 to 0.95 — it cannot tell 0.2299x from 0.94x, so it could not see the
+ * rope move from dot 10 to dot 25 (which pays about 0.55x). A one-sided test
+ * with a 71-percentage-point gap between the claim and the truth is not a
+ * measurement.
+ *
+ * The design number is exact and derivable: at dot 10 the sealed coin has had
+ * 55/820 of its weight, so 0.26829% of rounds are already dead, and ten dots of
+ * 2%-tik walking leave the meter at 0.025 * 9.220468 rungs. That is
+ * 0.99731707 * 0.23051170 = 0.22989325, which is the 0.2299 in HANDOFF §21.7.
+ * Pinned as a literal with a real two-sided interval AND a width cap, so this
+ * line now fails if the rope moves, if the run-up step moves, if the run-up tik
+ * moves, or if the death weighting stops being linear. */
+const ROPE_EXIT_X = 0.2299;                       // HANDOFF §21.7, exact 0.22989325
+const ropeCi = Z * early.se;
+ok(`the rope is a trap: leaving on dot ${X.ROPE_DROP_DOT} returns ${ROPE_EXIT_X}, not your stake`,
+   Math.abs(early.rtp - ROPE_EXIT_X) <= ropeCi && ropeCi <= 0.001 && early.rtp < 0.96,
+   `dot-${X.ROPE_DROP_DOT} exit returns ${early.rtp.toFixed(5)} ±${(ropeCi * 100).toFixed(3)}pp` +
+   (ropeCi > 0.001 ? '  <- CI TOO WIDE' : ''));
 
 /* ── MUST-FAIL CONTROLS ────────────────────────────────────────────────────── */
 console.log('');
-console.log('   must-fail controls (each injects a real defect; all three MUST go red)');
+console.log('   must-fail controls (each injects a real defect through a scoped hook; all MUST go red)');
 
 /* control 1: the run-up coin is one point too kind */
-const c1 = measure((p) => p === 'game', 200_000,
+const c1 = measure((p) => p === 'game', CONTROL_ROUNDS,
   { runupSurvives: (u) => u * 100n >= 3n * U }, BOARD_DOTS);
 ok('CONTROL 1: a 3% run-up (instead of 4%) is caught',
    Math.abs(c1.rtp - 0.96) > Z * c1.se, `pays ${c1.rtp.toFixed(5)} ±${(Z * c1.se * 100).toFixed(3)}pp`);
 
 /* control 2: the ghost tik lands one rung kinder than the martingale solved for */
-const c2 = measure((p, r, d) => p === 'game' && d >= 300, 200_000,
+const c2 = measure((p, r, d) => p === 'game' && d >= 300, CONTROL_ROUNDS,
   { cutTarget: (g) => Math.min(X.capRung() - 1, X.cutTarget(g) + 1) }, BOARD_DOTS);
 ok('CONTROL 2: a tik one rung too kind is caught',
    Math.abs(c2.rtp - 0.96) > Z * c2.se, `pays ${c2.rtp.toFixed(5)} ±${(Z * c2.se * 100).toFixed(3)}pp`);
 
 /* control 3: a real per-dot edge. NOT "sometimes add a dot" — that adds epsilon
  * per ROUND and passes while injecting almost nothing (session 20's dud). This
- * shifts the climb band itself, on every single dot. */
+ * shifts the climb band itself, on every single dot.
+ *
+ * It used to do that by reassigning X.outcomeFor. SwoobahXL is frozen now, so
+ * that would throw — and it should: a control that edits the live money module
+ * leaves the defect installed for every later claim if anything between the
+ * patch and the restore throws. It is a `mut` hook like the other two, scoped
+ * to one measure() call and unable to escape it. */
 {
-  const realOutcomeFor = X.outcomeFor;
-  X.outcomeFor = function (u, r) {
+  const patched = (u, r) => {
     const w = X.outcomeWeights(r);
     const x = u * w.total;
     const edge = (w.total * 4n) / 10000n;                 // +0.04pp of climb, per dot
@@ -193,31 +271,81 @@ ok('CONTROL 2: a tik one rung too kind is caught',
     if (x < (w.climb + w.cut) * U) return X.CUT;
     return X.BUST;
   };
-  const c3 = measure((p, r, d) => p === 'game' && d >= 300, 200_000, {}, BOARD_DOTS);
-  X.outcomeFor = realOutcomeFor;
+  const c3 = measure((p, r, d) => p === 'game' && d >= 300, CONTROL_ROUNDS,
+    { outcomeFor: patched }, BOARD_DOTS);
   ok('CONTROL 3: a 0.04pp per-dot climb edge is caught',
      Math.abs(c3.rtp - 0.96) > Z * c3.se, `pays ${c3.rtp.toFixed(5)} ±${(Z * c3.se * 100).toFixed(3)}pp`);
+  /* and the freeze itself is a claim, so it gets a control too */
+  let frozen = false;
+  try { X.outcomeFor = patched; } catch (e) { frozen = true; }
+  ok('CONTROL 3b: the money surface is frozen — the live module cannot be patched',
+     frozen && X.outcomeFor !== patched, 'SwoobahXL.outcomeFor is read-only');
 }
 
-/* ── selfCheck must be breakable too ───────────────────────────────────────── */
+/* ── selfCheck must be breakable too ─────────────────────────────────────────
+ *
+ * NEW MECHANISM. This used to write to X.LADDER[500] and call X.selfCheck().
+ * That is no longer possible (LADDER is frozen) and it was never the right
+ * shape anyway: a bad constant SHIPS IN THE SOURCE, it does not appear at
+ * runtime, and an in-place patch that throws halfway leaves the live module
+ * corrupted for every claim after it. Each control below compiles a MUTATED
+ * COPY OF THE SOURCE into its own sandbox object and requires the module to
+ * refuse to load. Nothing touches the real X, and nothing touches the file.
+ *
+ * These eight are not decoration. SIX of them — the tik depth, the floor clamp,
+ * the rope, the cap, the run-up tik depth and the step — walked straight past
+ * every RTP measurement in this file, because the derived bust weight makes RTP
+ * blind to all of them (see the header). They are the reason selfCheck §0
+ * exists, and this is the proof that §0 actually fires. */
 console.log('');
+console.log('   selfCheck controls (each compiles a defective MODULE; all eight MUST refuse to load)');
 {
-  let threw = false;
-  const realLadder = X.LADDER.slice();
-  X.LADDER[500] = X.LADDER[500] + 7n;                      // one rung off by 7 bps
-  try { X.selfCheck(); } catch (e) { threw = true; }
-  for (let i = 0; i < realLadder.length; i++) X.LADDER[i] = realLadder[i];
-  ok('CONTROL 4: selfCheck goes red when one ladder rung is nudged by 7 bps', threw);
-  let threw2 = false;
-  try { X.selfCheck(); } catch (e) { threw2 = true; }
-  ok('...and green again once it is put back', !threw2);
+  const loadMutated = (find, replace) => {
+    if (SRC.indexOf(find) < 0) throw new Error('control: anchor not found -> ' + find.slice(0, 40));
+    if (SRC.split(find).length > 2) throw new Error('control: anchor is ambiguous -> ' + find.slice(0, 40));
+    const sandbox = {};
+    new Function(SRC.replace(find, replace)).call(sandbox);
+    return sandbox.SwoobahXL;
+  };
+  /* the module must refuse with ITS OWN error. A TypeError or a broken anchor
+   * is not a catch — it is this control failing to inject anything, which is
+   * exactly the dud that shipped in session 20. */
+  const mustRefuse = (name, find, replace) => {
+    let msg = '';
+    try { loadMutated(find, replace); } catch (e) { msg = String(e.message); }
+    ok(name, msg.indexOf('swoobah-xl:') === 0,
+       msg ? msg.slice(0, 78) : 'LOADED CLEAN — the defect walked past selfCheck');
+  };
+
+  mustRefuse('CONTROL 4: one ladder rung nudged by 7 bps',
+    '    return Object.freeze(L);', '    L[500] = L[500] + 7n;\n    return Object.freeze(L);');
+  mustRefuse('CONTROL 5: a ghost tik costs 20 rungs instead of 30',
+    'var CUT_RUNGS = 30;', 'var CUT_RUNGS = 20;');
+  mustRefuse('CONTROL 6: the floor clamp returns rung 1 instead of rung 0',
+    '    return rung <= CUT_RUNGS ? 0 : rung - CUT_RUNGS;',
+    '    return rung <= CUT_RUNGS ? 1 : rung - CUT_RUNGS;');
+  mustRefuse('CONTROL 7: the game step is +0.50% a dot instead of +0.35%',
+    'var STEP_NUM = 10035n', 'var STEP_NUM = 10050n');
+  mustRefuse('CONTROL 8: the rope falls on dot 25 instead of dot 10',
+    'var ROPE_DROP_DOT = 10;', 'var ROPE_DROP_DOT = 25;');
+  mustRefuse('CONTROL 9: the cap is 4000x instead of 5000x',
+    'var MAX_WIN_BPS = 50000000n;', 'var MAX_WIN_BPS = 40000000n;');
+  mustRefuse('CONTROL 10: a run-up monster costs 2 rungs instead of 4',
+    'var RUNUP_CUT_RUNGS = 4;', 'var RUNUP_CUT_RUNGS = 2;');
+  mustRefuse('CONTROL 11: the bottom-rung Buster is softened by 0.10pp',
+    '    if (bust <= 0n) {',
+    '    if (rung === 0) { var eg = total / 1000n; climb += eg; bust -= eg; }\n    if (bust <= 0n) {');
+
+  let threw2 = false, why2 = '';
+  try { X.selfCheck(); } catch (e) { threw2 = true; why2 = e.message; }
+  ok('...and the real module is still green', !threw2, why2);
 }
 
 /* ── shape of a real session, for the record ───────────────────────────────── */
 console.log('');
 {
   let dieRunup = 0, dieGame = 0, cleared = 0, wholeAt = [], payouts = [], tiks = 0, n = 0;
-  const R = 200_000;
+  const R = SESSION_ROUNDS;
   for (let i = 0; i < R; i++) {
     const alive = X.runupSurvives(rnd32());
     const dd = alive ? -1 : X.runupDeathDot(rnd32());
@@ -249,8 +377,16 @@ console.log('');
   console.log('     dies in the game        ' + (dieGame / R * 100).toFixed(1) + '%');
   console.log('     clears the board        ' + (cleared / R * 100).toFixed(1) + '%   median ' + q(payouts, 0.5).toFixed(2) + 'x, p90 ' + q(payouts, 0.9).toFixed(2) + 'x, max ' + payouts[payouts.length - 1].toFixed(2) + 'x');
   console.log('     tiks per surviving run  ' + (tiks / n).toFixed(1));
+  /* the same discipline as every other interval in this file: coverage AND
+   * width. `< 0.0015` alone was a bare tolerance with no stated power — at
+   * 60k rounds it would have passed while the estimate's own 99.6% interval was
+   * ±0.23pp wide, i.e. while it could not tell 4% from 4.2%. The width cap is
+   * what MIN_ROUNDS is sized against. */
+  const pDie = dieRunup / R, dieCi = Z * Math.sqrt(pDie * (1 - pDie) / R);
   ok('4% of rounds die in the run-up, and that is the whole edge',
-     Math.abs(dieRunup / R - 0.04) < 0.0015, (dieRunup / R * 100).toFixed(3) + '%');
+     Math.abs(pDie - 0.04) <= dieCi && dieCi <= 0.0015,
+     (pDie * 100).toFixed(3) + '% ±' + (dieCi * 100).toFixed(3) + 'pp' +
+     (dieCi > 0.0015 ? '  <- CI TOO WIDE' : ''));
 }
 
 console.log(fails ? `\n${fails} FAILED\n` : '\nall green\n');

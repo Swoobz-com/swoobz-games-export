@@ -20,9 +20,8 @@ maze-runner/inputvideo/
 # Regenerable AI-generation output (job ids live in the MANIFESTs)
 generated/
 
-# QA probe scripts (per HANDOFF: not part of any build)
-**/_qa-*.mjs
-**/_qa-*.cjs
+# QA GATE scripts ARE in version control (Tim, 2026-08-24): a proof that only
+# exists on one disk is not a proof. Other agent scratch scripts stay out, below.
 **/_autisk-*.mjs
 **/_jesse-*.mjs
 **/_gen-*.cjs
