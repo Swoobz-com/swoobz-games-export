@@ -1,9 +1,10 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read the 🟣 SESSION 18 BRIEF below — it governs the BOARD and
-is a complete zero-context brief — and then 🔵 SESSION 20, which is the newest and says
-where the game actually stands (Tim's map is drawn, the step is +0.5%, one decision
-blocks the rest), then 🟠 SESSION 19 for the levitating dots.** After it, the 🟢 SESSION 17 BRIEF still governs everything
+For the next Opus 5 session. **Read 🟡 SESSION 21 first — it is the newest, it is a complete
+zero-context brief on the MONEY, and Tim cleared the chat right after writing it, so it is the
+only record of that design conversation. Then the 🟣 SESSION 18 BRIEF, which governs the BOARD and
+is a complete zero-context brief, then 🔵 SESSION 20 for how the board got wired in
+(its MONEY numbers are superseded by session 21), then 🟠 SESSION 19 for the levitating dots.** After it, the 🟢 SESSION 17 BRIEF still governs everything
 that is not the board. Older note: **Read the 🟢 SESSION 17 BRIEF below — it is a complete zero-context
 brief, it GOVERNS wherever it disagrees with an older block, and its §1 is a dirty working tree you
 must deal with before you run anything.** The two blocks above it (the STANDING RULES and the
@@ -174,6 +175,253 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 **`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
 `swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
 `spec-vs-artwork-agreement-gate`.
+
+---
+
+# 🟡 SESSION 21 (2026-08-24) — THE MONEY IS SETTLED AND BUILT. READ THIS BEFORE ANYTHING ELSE.
+
+*Written at the end of session 21 for the next Opus 5 session. Tim cleared the chat right after,
+so this block is the only record of a long design conversation. It GOVERNS the money on the XL
+board and supersedes every number in 🔵 SESSION 20 below. The 🟣 SESSION 18 BRIEF still governs
+the BOARD. Tim will hand you this file before you do anything: read it, then wait for his **go**.*
+
+---
+
+## 0 · The one-paragraph state
+
+Tim and I designed the whole money model of the XL game from scratch, decision by decision, and
+it is **settled, built and gated**. It lives in a new self-contained module, `js/xlmath.js`, and
+`node _qa-xl-money.mjs` proves it: 14 adversarial strategies all return 96%, four must-fail
+controls all go red, and the four original money files are byte-identical to HEAD. **Nothing is
+wired into the game yet** — `boardxl.html` still only draws the board. The next piece is the
+**round module**, and Tim said explicitly: *"daarna gaan we met round module verder als ik zeg
+go"*. **Do not start it until he says go.**
+
+---
+
+## 1 · THE DESIGN, in full. This is the thing to know.
+
+```
+THE RUN-UP   ·  rungs 0..40   ·   the meter climbs 0.00x  ->  1.00x, +0.025x a rung
+    The Buster is LIVE from the very first dot. No safe zone.
+    Monsters are live too: 2% of dots, knock you back 4 rungs (-0.10x), clamp at 0.00.
+    Fake busts are live from dot 1.
+    THE ROPE FALLS ON DOT 10 and stays down for the rest of the round.
+    96% of rounds reach 1.00x.  4% never do.  <- this is the ENTIRE house edge
+
+THE GAME     ·  from 1.00x   ·   +0.35% a dot   ·   martingale   ·   floor 1.00x
+    climb 97.86%  /  ghost tik 2.00% (-30 rungs, about -10%)  /  Buster 0.14%
+    On the floor rung the Buster is 0.34% — the bottom is the most dangerous place,
+    but a tik there only clamps. Once you are whole you can NEVER see less than your
+    stake again. It is your stake or more — or zero.
+    Cap 5000.00x at rung 2438.  Board-clear (426 game dots) = 4.429x.
+
+RTP = 96/100 × 1.00x = 96.000000%
+```
+
+**What a real session looks like** (200k rounds, ride the whole board, never cash):
+
+| | |
+|---|---|
+| dies in the run-up | **3.98%** ← the whole edge |
+| becomes whole | 96.02%, median on dot 45, p90 dot 50 |
+| dies in the game | 47.5% |
+| clears the board | 48.5% — median **1.91x**, p90 2.68x, max 4.43x |
+| tiks per surviving run | 8.3 |
+| median dots eaten | ~447 of 466 |
+
+---
+
+## 2 · WHY THE EDGE IS IN THE RUN-UP AND NOWHERE ELSE — do not re-open this
+
+This took most of the session and Tim arrived at it himself. Write it down so it is never
+re-litigated:
+
+> **The 4% can live in the ladder OR in the bust. Never both.**
+
+Crash puts it in the bust and keeps the ladder honest — cashing at 2.00x pays 2.00 and lands 48%
+of the time, and 2.00 × 0.48 = 0.96. The ladder itself is not shaved. Tim's intermediate proposal
+was to end the run-up on **0.96x** *and* let the Buster kill inside it. That charges twice and
+lands on **92.16%**. He then objected, correctly, that crash busts instantly too — and the answer
+is that crash's ladder base is a clean 1.00x, so its instant bust is the only place it earns.
+
+Corollary, and it is the reason the whole design works: **after 1.00x the game is a martingale,
+so the Buster's rate costs the house nothing.** That makes pacing a free dial. Tim asked for
+longer sessions; the answer was to slow the step and soften the Buster, and RTP did not move a
+basis point. The table he chose from:
+
+| stap/dot | tik | bust/dot | mediaan dots | haalt bord | schoon bord | mediaan bij clear |
+|---|---|---|---|---|---|---|
+| +0,50% | 2% | 0,290% | 212 | 24% | 10,17x | 3,79x |
+| +0,50% | 4% | 0,082% | 466 | 53% | 10,17x | 1,67x |
+| **+0,35%** | **2%** | **0,144%** | **402** | **46%** | **5,08x** | **2,05x** ← chosen |
+| +0,25% | 2% | 0,046% | 466 | 66% | 3,19x | 1,38x |
+
+**THE IRON LAW behind that table, quoted to Tim and accepted:** *what the monsters don't take,
+the Buster takes; the total per dot is fixed and equals the step.* You can choose WHO takes it,
+never HOW MUCH. So living longer costs payout, and the only knob that lowers the total is a
+smaller step — which then hits the 466-dot wall. **That is why the relight is now forced, not
+optional.** It is the only remaining source of ceiling.
+
+---
+
+## 3 · WHY THE RUN-UP DEATH IS ONE SEALED DRAW — the load-bearing implementation choice
+
+The per-dot hazard that makes exactly 96% of players whole is irrational (~0.0923%/dot once the
+monsters lengthen the road). Forty per-dot rolls would put forty roundings in the money path and
+land *near* 96% instead of *on* it. So:
+
+> At bet acceptance the round rolls **ONE 4/100 coin** — does this round survive the run-up? —
+> and if it comes up, **ONE weighted draw** for which of the 40 dots the Buster takes you on.
+
+Survival is then exactly 96/100 in integers, and it matches the architecture `round.js` already
+uses: the outcome is sealed before the player moves a pixel and the walking is the reveal.
+Because the run-up needs at least 40 dots and the death dot is drawn from 1..40, **a sealed death
+always fires before the player is whole** — that is the property that makes it exact.
+
+The death dot is weighted **linearly, w(k) = k**, so the dread mounts: about 0.005%/dot at the
+start, about 0.20%/dot on the last dot. Dying on dot 40 — the dot that would have made you whole
+— is 40× as likely as dying on dot 1. Free, and Tim liked it.
+
+Second consequence, and it is a gift: **the monsters inside the run-up cost nothing at all**,
+because the death is already decided. They can be as violent as the design wants there.
+
+---
+
+## 4 · WHAT WAS BUILT
+
+**`js/xlmath.js`** — new, self-contained, `window.SwoobahXL`, BigInt only, load-time `selfCheck()`.
+Classic script, no build, works from `file://`. Full API: `runupValueBps`, `runupCutTarget`,
+`runupSurvives`, `runupDeathDot`, `LADDER`, `multiplierBps`, `capRung`, `cutTarget`,
+`outcomeWeights`, `outcomeFor`, `rungAfter`, `settleLamports`, `formatMultiplier`.
+
+**`_qa-xl-money.mjs`** — the gate. `node _qa-xl-money.mjs [rounds]` (default 400k; 300k takes
+about two minutes). All green as of this session.
+
+**THE FOUR MONEY FILES ARE UNTOUCHED AND VERIFIED, not asserted** — `git diff HEAD` on them is
+empty at HEAD `3da8f77`:
+
+```
+js/math.js      1ac89c85aaaabc36634d10a59049e1f4a40ca465
+js/round.js     ef1de09a7e443ad21e000798c5dd85ad91935038
+js/tables.js    adf5f71c5827a043444280fbcaf63dfe7b2ccb51
+js/entities.js  093c2fdae4cc312506636c149edba8fa4b8691cd
+```
+
+`js/math.js` still carries session 20's ghost-cut layer (CUT_RUNGS 21, +0.5% SHALLOW, lethal
+bottom). **That layer is superseded by `xlmath.js` and is now dead for the XL game.** It is left
+in place because the 25×50 game at `index.html` loads it and must keep working. The switch
+between the two games stays the ENTRY POINT, never a flag.
+
+---
+
+## 5 · THE TWO FINDINGS THAT COST THE MOST THIS SESSION — do not re-pay them
+
+**① The martingale identity is a TAUTOLOGY. This is the third time this shape has shipped.**
+`climb*M[r+1] + cut*M[cutTarget(r)] == total*M[r]` cannot fail. `bust` is derived as
+`total - climb - cut`, so `M[r+1]` cancels out of both sides and the identity holds for **any**
+array whatsoever, including a corrupted one. I wrote it into the new `selfCheck` as the main
+assertion; control 4 nudged one ladder rung by 7 bps and the check did not notice. (`js/math.js`
+shipped two of these in session 20.)
+
+What the martingale actually rests on, and what is now checked instead:
+- **the ladder really grows by 10035/10000 at every rung**, verified against the RATIO
+  (`|L[r]*10035 - 10000*L[r+1]| <= 5000`), which is independent of the recurrence that built the
+  array — a 7 bps nudge now throws;
+- **the derived bust weight is strictly positive everywhere**, i.e. the ghosts are affordable and
+  the Buster still has room to exist.
+
+**② A confidence interval that is too wide is a gate passing while measuring nothing.**
+The "does 96% still hold past the board" test first ran at rung 1500 with 60k rounds and returned
+`0.99767 ±16.431pp` — and **passed**, because ±16pp contains everything. Every interval claim in
+`_qa-xl-money.mjs` now asserts **width as well as coverage** (`MAX_CI = 0.8pp`), and the deep
+probe was moved to rung 250 / 260k rounds where the interval is ±0.68pp and actually excludes
+something.
+
+---
+
+## 6 · SETTLED AND CLOSED — do not re-propose these
+
+- **The meter does not start at 0.96x.** Tim rejected it: *"we zouden eigenlijk de meter moeten
+  beginnen op 0"*. Starting below the stake reads as being robbed before you played.
+- **The run-up does not end on 0.96x.** That plus a live Buster is 92.16%.
+- **There is no scripted 4% death on dot 1.** Tim: *"de buster moet eigenlijk zoals crash bust
+  random"* and *"zodat er niet gelijk een bust komt"*. It is spread over 40 dots, weighted late.
+- **The Buster cannot be escaped by walking.** Sealed at bet acceptance; `js/math.js` already
+  carries the declined counter-proposal with its arithmetic (+0.1pp of positional edge → ~149%
+  RTP). "Buster didn't find anyone" is the near-miss at zero EV cost, and Tim wants it.
+- **Fake busts are free** and Tim wants them. One hard rule he agreed to: **indistinguishable from
+  a real one until the last moment** — same warning, same spawn, same speed, same search
+  behaviour. The moment players can read it, the real Buster stops being frightening. Proposed
+  rate: one per ~50 dots, i.e. about 9 scares a round against 0.6 real ones.
+
+---
+
+## 7 · THE ROPE — Tim's spec, and the one thing it costs
+
+Tim, verbatim: *"de cashout poort is een touw die naar beneden komt vallen random in de map zodat
+mensen niet direct oppakken"*, *"de cashout touw moet ergens aan de zijkant spawnen niet op een
+dot maar buiten de map 1 laag naast de buiten dots"*, *"vanaf 10 dots gepakt valt de touw al om
+uit te cashen"*, *"het touw mag blijven liggen"*.
+
+**Checked against his actual map** (`characterpacman/route-xl-tim-57x29.json`): the ring one layer
+outside the outermost dots exists and is empty. **158 legal rope positions** — 55 on row 0, 55 on
+row 28, 24 on column 0, 24 on column 56. Each is adjacent to exactly one outer-loop lane cell,
+which is where the player stands to grab it. 154 of those grab cells carry a dot; the four corners
+`(1,1) (55,1) (1,27) (55,27)` are the power pellets.
+
+⚠️ **Four ring positions are the TUNNEL MOUTHS** — `(0,13) (0,15) (56,13) (56,15)`. A rope there is
+reachable from inside the tunnel, which is a free escape. **Recommendation, not yet approved by
+Tim: exclude those four → 154 legal positions.**
+
+⚠️ **THE ROPE ON DOT 10 IS A TRAP, and it is in the spec on purpose.** Measured: leaving at dot 10
+returns **0.2299**, at dot 20 **0.4506**, at dot 30 **0.6652**. Walking on is always better, so it
+is not an exploit — it can only lose the player money — but a player who does not understand it
+gets 23% back. **Flagged to Tim; he has not resolved it.** The one-line fix if he wants it: the
+rope does not take you until the meter reads at least 1.00x, i.e. it falls on dot 10 so you can
+see and position yourself, and it goes live when you are whole. That is what crash does — its
+earliest cash-out is 1.00x, never a loss.
+
+---
+
+## 8 · WHAT'S NEXT — the round module. WAIT FOR TIM'S "GO".
+
+It must, in this order:
+
+1. **At bet acceptance, seal the whole round.** One draw for `runupSurvives`, one for
+   `runupDeathDot`, then a deterministic tape of per-dot draws for the game phase. Nothing after
+   this may consult the player's position. Mirror `round.js`'s existing sealed-at-accept shape.
+2. **Drive the run-up** off `runupValueBps` / `runupCutTarget`, fire the sealed death on its dot.
+3. **Drop the rope on dot 10** at a random one of the 154 legal ring positions, and leave it.
+4. **Drive the game phase** off `outcomeFor` / `rungAfter` from rung 0 = 1.00x.
+5. **Fake busts** on their own schedule, presentation-only, provably unable to touch the tape.
+6. Settle through `settleLamports` (floors toward the house, the only rounding in the path).
+
+Then, and only then, assets — Tim: *"laten we eerste den engine doen daarna gaan we alle eassets
+maken"*.
+
+---
+
+## 9 · STILL OPEN — Tim's calls, all three
+
+1. **THE RELIGHT.** Now forced, not optional. Board-clear is 4.43x and the median clear is 1.91x;
+   two boards is 19.7x, three is 87x, and the 5000x cap sits at rung 2438 ≈ 5.7 boards. Without a
+   relight the ceiling is 4.43x and the cap must come off the lobby. Question: **does the board
+   light up again when cleared, and do you keep your multiplier?**
+2. **The rope trap** (§7) — leave dot-10 paying 0.23x, or gate the rope on 1.00x?
+3. **The bonus** — 4 power pellets + 6 monsters eaten: what does it pay, and can you kill the
+   Buster with it? Untouched since session 20.
+
+Plus the standing one from session 19: **`.gitignore:24` (`**/_qa-*.mjs`) hides every gate**,
+including `_qa-xl-money.mjs` and `_qa-mapeditor.mjs`. The proofs are not in version control. Tim's
+call, still not made.
+
+---
+
+## 10 · LANGUAGE
+
+Tim switched permanently on 2026-08-23: *"laten we voortaan nederlands praten"*. **Reply in
+Dutch.** Code comments stay English, matching the rest of the codebase.
 
 ---
 
