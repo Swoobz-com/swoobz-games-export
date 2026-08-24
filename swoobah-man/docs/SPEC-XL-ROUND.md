@@ -122,6 +122,13 @@ fake busts off must produce a byte-identical outcome.
 
 **`eatDot(s)` — one dot. Synchronous. Returns a small verb.**
 
+⚠️ **SESSION 22 addition — `'stall'`.** A synchronous `eatDot` over an async PRF necessarily admits
+"the draw has not landed yet", and this spec was silent on it. The maker chose to **fail closed**:
+return `'stall'`, consume nothing, advance no counter, retry next frame — a dot half-eaten because a
+digest was late would be a dot the player paid for and did not get. That is now the rule. The gate
+must prove a stall cannot lose a dot, double-count one, desynchronise `dotsEaten` from
+`dotsLeftOnBoard`, skip a relight, skip the rope drop, or move the sealed death onto another dot.
+
 *In `runup`:*
 1. `dotsEaten++`, `dotsLeftOnBoard--`.
 2. If `!sealed.survivesRunup && dotsEaten === sealed.deathDot` then `settle(lost)`. Return `'bust'`.
@@ -155,6 +162,13 @@ fake busts off must produce a byte-identical outcome.
 
 ## 5 · The fake busts — presentation only
 
+⚠️ **SESSION 22 resolution.** The module emits real and fake as the **same** event one boolean apart
+(`{type:'buster', fake, dot}`) rather than a separate `'fake-bust'` type — which is what this
+section's hard rule actually requires, and a separate type would be incompatible with it. But the
+boolean is in the payload, so **the presentation layer knows from frame one.**
+**Indistinguishability can only be gated where the pixels are, and that gate does not exist yet.**
+It is the single most important thing to carry into the render work.
+
 Own stream, own counter, own tag. Proposed rate one per ~50 dots (about 9 scares a round against
 0.6 real ones). The module exposes `fakeBustDue(s)` or emits a `'fake-bust'` event; it does not
 change one bit of state that reaches `settle`. **Hard rule, from HANDOFF §6: indistinguishable
@@ -172,11 +186,25 @@ the money takes a parameter derived from balance, stake, streak, session length 
 
 `node _qa-xl-round.mjs [rounds]`. It must prove, quoting real numbers:
 
-1. **RTP is 96.000%** end-to-end through the ROUND MODULE (not through xlmath directly), over
-   at least 300k rounds, for at least 8 strategies including at least three that react to what they
-   see (cash after the second tik, cash on the first relight, cash at a target multiplier).
+1. **RTP is 96.000%** end-to-end through the ROUND MODULE — and **read off the LEDGER, not the
+   outcome record.** For at least 8 strategies including at least three that react to what they see
+   (cash after the second tik, cash on the first relight, cash at a target multiplier).
    **Every interval must state its width and the width must exclude 95% and 97%** — the
    `MAX_CI = 0.8pp` rule from SESSION 21 §5②. A wide interval is a gate measuring nothing.
+
+   ⚠️ **SESSION 22 correction — "at least 300k rounds" was wrong and is withdrawn.** Round counts
+   must be **sized per strategy from a pilot's variance**, because 300k and the 0.8pp width cap are
+   not simultaneously satisfiable: the "ride to rung 300" rule has a measured per-round SD of
+   **1.3430**, so a 99.9% half-width of 0.8pp needs **305,029** rounds and 0.4pp needs 1,220,115.
+   300k is a floor, not a specification. And **"never cash" is unmeasurable in the relight world** —
+   it pays 0 or the 5000x cap, SD ≈ 69, ±41pp at 300k — so the battery takes **bounded stopping
+   rules only**.
+
+   ⚠️ **AND THE LEDGER INVARIANT.** Reading `payoutLamports / wagerLamports` back off the outcome
+   object is the module reporting on itself. A mutant that made `settle()` double-credit the balance
+   on a rope cash-out left **all 51 assertions green**: record RTP 0.967005, real balance RTP
+   **1.934010**. Assert `balanceAfter − balanceBefore === payout − wager` on **every round**, for
+   every settle kind, and compute at least one RTP row from the balance.
 2. **The tape is sealed.** Replay the same `serverSeed` with a completely different walking
    order / speed / pause pattern and get a byte-identical outcome. Then replay it with fake
    busts on and off and get a byte-identical outcome.
@@ -184,7 +212,14 @@ the money takes a parameter derived from balance, stake, streak, session length 
    that every grab before the meter reads 1.00x is REFUSED and every successful grab returns at
    least the stake. This is the direct test of Tim's ruling.
 4. **The rope falls on dot 10 and stays**, at one of exactly the 154 legal cells, uniformly —
-   chi-square over at least 100k rounds against 154 equal buckets — and never at a tunnel mouth.
+   chi-square over at least 100k rounds against 154 buckets — and never at a tunnel mouth.
+
+   ⚠️ **SESSION 22 correction — the buckets are NOT exactly equal, and the first correction to this
+   was also wrong.** Enumerated: `2^32 = 154 × 27,889,398 + 4`, so **four** cells are one draw wider
+   (not 64, and the quotient is 27,889,398, not 27,889,296). Relative excess **1/27,889,398 =
+   3.59e-8**. It is house-neutral **by construction** — the rope cell is a *position*, not a payout,
+   and no money term reads it — so the scaled bucket stays. Do not "fix" it with a modulo, which
+   would bias the low cells by far more.
 5. **The relight keeps the multiplier.** A run that clears a board has, on the dot after the
    relight, the same rung it had on the dot before. Assert over many clears.
 6. **The cap is reachable and terminal.** Force a run to rung 2438 and assert it auto-cashes at

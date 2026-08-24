@@ -1,8 +1,8 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read 🟡 SESSION 21 first — it is the newest, it is a complete
-zero-context brief on the MONEY, and Tim cleared the chat right after writing it, so it is the
-only record of that design conversation. Then the 🟣 SESSION 18 BRIEF, which governs the BOARD and
+For the next Opus 5 session. **Read ⚪ SESSION 22 first — it is the newest and it GOVERNS the
+ROUND. Then 🟡 SESSION 21, which governs the MONEY design and its reasoning, and which Tim cleared
+the chat right after writing, so it is the only record of that design conversation. Then the 🟣 SESSION 18 BRIEF, which governs the BOARD and
 is a complete zero-context brief, then 🔵 SESSION 20 for how the board got wired in
 (its MONEY numbers are superseded by session 21), then 🟠 SESSION 19 for the levitating dots.** After it, the 🟢 SESSION 17 BRIEF still governs everything
 that is not the board. Older note: **Read the 🟢 SESSION 17 BRIEF below — it is a complete zero-context
@@ -175,6 +175,221 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 **`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
 `swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
 `spec-vs-artwork-agreement-gate`.
+
+---
+
+# ⚪ SESSION 22 (2026-08-24) — THE ROUND MODULE IS BUILT. READ THIS BEFORE 🟡 SESSION 21.
+
+*Written by the orchestrator at the end of session 22. It GOVERNS the round; 🟡 SESSION 21 still
+governs the money design and its reasoning; 🟣 SESSION 18 still governs the BOARD. Reply in Dutch.*
+
+---
+
+## 0 · The one-paragraph state
+
+Tim closed the three open calls from SESSION 21 §9, and the round module was built on top of them:
+**`js/xlround.js`** (`window.SwoobahXLRound`) and its gate **`_qa-xl-round.mjs`**. The money engine
+`js/xlmath.js` was hardened first — an independent verify found its gate was catching 7 of 13
+design mutations, and it now catches 13 of 13 with **no arithmetic changed**. The round module was
+then verified independently too: **0 blockers and 0 majors in the module**, every finding in its
+gate, and those were fixed and re-swept. Both modules load in the real browser and 60 real rounds
+were played there on the async `crypto.subtle` path. **The engine is done. Assets are next, and
+Tim's order stands: *"laten we eerst de engine doen daarna gaan we alle assets maken"*.**
+
+---
+
+## 1 · TIM'S THREE RULINGS — these are settled, do not re-open
+
+| call | ruling |
+|---|---|
+| **THE RELIGHT** | **The board lights up again and you KEEP your multiplier.** A cleared board refills; the meter carries straight on. The 5000x cap at rung 2438 is now genuinely reachable (~5.3 boards) and stays in the lobby. |
+| **THE ROPE** | **It falls on dot 10 and stays, but it does not take you until the meter reads at least 1.00x.** Exactly Tim's spec — you see it early and can position yourself — with crash's property that the earliest cash-out is your stake back, never a loss. **The dot-10 0.23x trap is closed.** |
+| **THE GATES IN GIT** | `.gitignore:24` (`**/_qa-*.mjs`) is gone. A proof that exists only on one disk is not a proof. |
+
+**What the relight actually did to the game**, measured over 60,000 rounds that never cash:
+
+| | |
+|---|---|
+| clears at least one board | 48.2% (28,898 of 60,000) |
+| boards relit | median 0 · p90 **3** · most **15** |
+| highest payout seen | **39.47x** — the one-board ceiling was 4.429x |
+| hits the 5000x cap | **14 of 60,000** |
+| median dots a round | 451 · p90 1570 · longest **7010** |
+| gets whole, then busts anyway | 96.02% |
+
+That last row is the martingale being honest: ride forever and you bust with 96% certainty. Riding
+forever is a lottery ticket whose EV is still 0.96 but whose variance is enormous — which is why
+every RTP row in the gate has a stopping rule and **"never cash" is not one of them.**
+
+---
+
+## 2 · A CORRECTION TO SESSION 21 §7 — the rope ring. Measured, not assumed.
+
+SESSION 21 says 158 legal rope positions (55/55/24/24) of which four are tunnel mouths to be
+excluded down to 154. **Both halves are wrong, and the correction removes a decision.** Re-derived
+from `characterpacman/route-xl-tim-57x29.json` — a legal rope cell is a border cell of the 57x29
+movement grid that is NOT itself a lane and touches EXACTLY ONE lane cell:
+
+```
+legal rope positions: 154        by edge {"top":55,"bottom":55,"left":22,"right":22}
+grab cells without a dot: none   (146 carry a dot, 8 carry a power pellet)
+BORDER LANE CELLS (the tunnel mouths, 57x29): [0,13] [56,13] [0,14] [56,14] [0,15] [56,15]
+```
+
+- It is **154 from the start** — the columns carry 22 each, not 24.
+- The tunnel mouths are **six**, not four, and they are **lanes**, so they were never candidates.
+  The free escape from inside the tunnel cannot occur and needs no exclusion rule.
+
+⚠️ **`tunnel_cells` in that JSON is in the 40x22 STONE space (`[0,10] [39,10] [0,11] [39,11]`), not
+the 57x29 movement space.** Anyone reading that key gets the wrong tunnel. Derive the mouths as the
+border lane cells instead.
+
+⚠️ **The board has 466 dots PLUS 4 power pellets = 470 edible squares.** SESSION 21's arithmetic
+counts the 466 only. **Ruling: a power pellet is NOT a rung** — it fires the bonus (still
+unspecified) and does not move the ladder, so every number in SESSION 21 stands unchanged.
+
+---
+
+## 3 · WHAT WAS BUILT
+
+**`js/xlround.js`** — `window.SwoobahXLRound`, classic script, no build, `file://`-safe, BigInt in
+the money path. Mirrors `js/round.js`'s sealed-at-accept shape. Its acceptance contract is
+`docs/SPEC-XL-ROUND.md`, which is in version control and is the document to read before touching it.
+
+**The sealed tape is the load-bearing part.** A round can run to rung 2438 through thousands of
+dots, so the tape is not an array — it is a counter-based deterministic stream
+`u(i) = SHA-256(seed ‖ tag ‖ i)`, with **four domain-separated tags**: `seal` (the run-up coin and
+the death dot, drawn once each at accept), `dot` (the per-dot outcome), `rope` (the cell), `fake`
+(the fake-bust schedule, presentation only). **The dot counter advances only when a dot is
+consumed** — never on a frame, a step, a turn, a pellet, a query, a refused grab, a relight or a
+fake bust. `eatDot()` is synchronous because the caller is a frame loop, so draws are pre-derived in
+blocks of 256; a draw that has not landed makes `eatDot` return **`'stall'`**, consuming nothing and
+advancing no counter. That `'stall'` verb is the maker's own invention — the spec was silent on it.
+
+**`_qa-xl-round.mjs`** — the gate. `node _qa-xl-round.mjs 190000` — **66 assertions, all green,
+"66 of 66 assertions ran"**, about 9.5 minutes. 190,000 is the minimum N at which the unmutated tree
+is green and it is forced, not chosen: assertion 8c needs `Z·√(0.04·0.96/N) < 0.0015`, i.e.
+N > 184,800. Below it the two pure-width assertions 8c and 9b go red by design.
+
+**It catches 20 of 20 mutations** in the corpus at `output/vero-xlround/` (`QA_XLROUND=<mutant>`),
+of which 18 are genuine catches, one is a true equivalent (M06: death `>=` instead of `===`; the
+counter steps by 1 so `>=` first fires at `===`), and one is a judgement call kept deliberately
+(M16, caught by 1h at draw 257 — 1h exists to compare the DRAW rather than its consequence, it
+catches a real corruption too, and deleting a good check to tidy a mutation table is the wrong
+instinct). The three that used to die silently now print a red line and an honest count; the worst
+of them reads:
+
+```
+FAIL  !! THE MODULE WOULD NOT LOAD, so not one assertion could run
+0 of 66 assertions ran   <- A RUN THAT DID NOT EXECUTE EVERY ASSERTION IS NOT A GREEN RUN
+```
+
+The gate has ONE external dependency: it chains `_qa-rgc5.mjs`, which starts `serve.mjs` on a
+pid-derived port (`5300 + pid%400`) and drives headless Chrome. A machine without Chrome turns 11e
+**red, not skipped** — a skip is green-by-absence.
+
+---
+
+## 4 · THE TWO FINDINGS THAT COST THE MOST — do not re-pay them
+
+**① A GREEN RTP BATTERY CAN BE ALGEBRAICALLY BLIND.** `outcomeWeights()` derives `bust` as the
+residual `total − climb − cut`, so the martingale holds **algebraically** and end-to-end RTP is
+**invariant** to the ladder, the step, the tik depth, the floor clamp and the cap. An RTP battery —
+however many strategies, however many rounds — can only measure `LADDER[0]` and the 96/100 coin.
+SESSION 21's "14 adversarial strategies all return 96%" was true and nearly vacuous: a 13-mutation
+sweep walked past six of them (tik depth, floor clamp, bottom-rung Buster, rope dot, cap, monster
+depth). **Every behavioural rule now has its own direct assertion pinned to the design literal.**
+
+**② A GATE THAT READS THE OUTCOME RECORD IS THE MODULE REPORTING ON ITSELF.** The round gate's
+battery read `payoutLamports/wagerLamports` off the outcome object and reconciled the balance only
+once, on one forced round, for one outcome kind. A mutant that made `settle()` **double-credit the
+balance on a rope cash-out** left **all 51 assertions green**: record RTP 0.967005, real balance RTP
+**1.934010** — a 96.7pp gap, invisible. **The ledger invariant `balanceAfter − balanceBefore ===
+payout − wager` is now asserted on every round of the battery**, and at least one RTP row is
+computed from the balance.
+
+Three more of the same family, all found by mutating and all now fixed:
+- **No bet-entry bounds test existed at all.** Dropping `wager <= balance` from `canCommit` walked
+  past all 51 assertions — balance 5.00, wager 100.00, accepted, balance −95.00. The module refuses
+  correctly; the gate simply never asked.
+- **A throwing module killed the run and silently dropped assertions** — 0 of 51 or 30 of 51 ran,
+  exit 1, **no FAIL line**, indistinguishable from a normal red to anything reading `$?`.
+- **The relight detector was keyed on the variable under test.** `if (st.boardsCleared ===
+  boardsBefore) continue;` — a mutant that set `boardsCleared = 1` instead of incrementing it left
+  6a–6d **all PASS**: the section that owns Tim's relight ruling observed zero relights and said so
+  in green.
+
+---
+
+## 5 · THE DOUBLE-SETTLE HAZARD — the one to carry forward
+
+Loosening `ropeIsLive` to test `s.rope.dropped` alone produces **300 of 300 rounds settling TWICE**,
+one extra whole stake each. What prevents it is **`phase === 'game'`, not `rope.dropped`** — a
+settled round leaves the game phase, so the guard closes every route (44 route × settle-kind pairs
+were tried and all are inert). `s.rope.live` is written but **never read** by the guard; it is
+display state only. **Anyone who "simplifies" `ropeIsLive` to read `rope.dropped` or `rope.live`
+reopens a double payout on one stake.** It is commented at the call site; leave the comment there.
+
+(Half of the original hazard claim was refuted: that edit alone pays nothing under the stake,
+because `settle()` reads `s.rung`, which is 0 = 1.00x in the run-up. The 0.23x trap needs a second,
+separate edit making settle read `runupValueBps`.)
+
+---
+
+## 6 · PROVEN IN THE REAL BROWSER, not only in node
+
+The gate runs in node against a synchronous digest seam. The browser runs the real async
+`crypto.subtle`, which the gate cannot exercise. Both modules were therefore loaded from
+`boardxl.html` and played live in Chrome:
+
+```
+60 real rounds:  whole 56 · run-up deaths 4 · rope cash-outs 49 · game busts 7
+                 stalls 0 · smallest payout 1.000x · ever below the stake: NO
+                 board drew 1989x1161 · zero console errors
+
+Tim's rope ruling, grabbing on EVERY dot:
+                 1098 attempts · 1074 refused · 24 accepted
+                 rope falls on dot 10 · FIRST accepted grab is dot 40 — the dot you become whole
+                 0 paid under the stake
+                 second grab after settle: false · eatDot after settle: 'ignored'
+```
+
+---
+
+## 7 · STILL OPEN — Tim's calls
+
+1. **THE SPAWN AND THE GHOST HOUSE.** `spawn: null` and `gate: []` in the route JSON, open since
+   SESSION 18 §4. The ghost house is **21 solid cells with no walkable interior and no gate** — the
+   lanes ring around it. The round module does not need it; **the renderer cannot place a player
+   without it**, so this is the first thing to settle before the board is wired.
+2. **Does a relight refill the 4 power pellets?** The maker chose **yes**, which makes the bonus
+   repeatable per board. Not ratified.
+3. **THE BONUS** — 4 power pellets + 6 monsters eaten: what does it pay, and can you kill the
+   Buster? Untouched since SESSION 20.
+4. **THE FAKE BUSTS CANNOT BE HIDDEN AT THIS LAYER.** The module emits real and fake as the *same*
+   event one boolean apart (`{type:'buster', fake, dot}`) — which is what SESSION 21 §6's hard rule
+   requires. But the boolean is in the payload, so the presentation layer knows from frame one.
+   **Indistinguishability can only be gated where the pixels are, and that gate does not exist.**
+   It is the single most important thing to carry into the render work.
+
+---
+
+## 8 · METHOD LESSONS THIS SESSION ADDS
+
+- **When a term is a derived residual, the headline metric is algebraically invariant to most of the
+  design.** Ask of any battery: *which constants could this number even reach?* A parameter that is
+  a free variable of the identity your metric rests on is unreachable at ANY sample size. It needs
+  an exact check against a literal, not a bigger sim.
+- **A gate that reads the record instead of the ledger is the module reporting on itself.** Assert
+  the invariant that connects them, on every round, not once on a forced one.
+- **A mutation is only CAUGHT if the gate is green on the UNMUTATED tree at the same N.** A sweep run
+  where the baseline is already red scores 13/13 red and means nothing. State the baseline N.
+- **A run that did not execute every assertion is not a green run.** Print "N of M assertions ran".
+- **Never key a detector on the variable it is testing.**
+- **Prove the controls are not self-passing:** neutralise each injection and require every control to
+  go FAIL. Four controls, four FAILs = their greens were measuring the defect and not the weather.
+- ⛔ **Never `taskkill /F /IM node.exe`.** It killed every node process on Tim's machine including a
+  server another agent was using. Kill only PIDs you started, by PID.
 
 ---
 

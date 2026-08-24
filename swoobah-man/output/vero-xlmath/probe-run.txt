@@ -1,0 +1,104 @@
+
+============ A . EXACT CHECKS (no sampling) ============
+
+  PASS  A1a run-up meter is 0.025x per rung on all 41 rungs
+  PASS  A1b run-up rung 40 is exactly 1.00x   10000 bps
+  PASS  A1c run-up rung 0 is exactly 0.00x   0
+  PASS  A1d no run-up rung below 40 already reads 1.00x   0 early
+  PASS  A1e run-up meter fails closed past rung 40
+  PASS  A2 run-up monster costs exactly 4 rungs (0.10x), clamped at 0
+  PASS  A3a the coin is monotone with a single boundary at u=171798692
+  PASS  A3b death probability is 4/100 to within one draw quantum   dead=171798692/2^32 = 0.040000000037
+  FAIL  A3c death probability is EXACTLY 4/100 as the design claims   p_death = 171798692/4294967296 = 0.040000000037 vs 4/100 = 0.040000000000 -> excess 37.253e-12 (house-favoured)
+  PASS  A4a the 40 death buckets tile [0,2^32) with no gap and no overlap   last bound 4294967296
+  PASS  A4b bucket widths follow w(k)=k exactly, max rel dev 8.61e-9
+  PASS  A4c dot 40 is 40x as likely as dot 1   ratio = 40.000000
+  PASS  A4d dot 1 is reachable - the Buster is live from the very first dot   bucket1 = 5237765 draws
+        (unconditional hazard dot 1 = 0.00488% of all rounds)
+  PASS  A5a ladder strictly increasing   0 non-increasing
+  PASS  A5b every rung is L[r]*10035/10000 within the single legal half-ulp (5000)   worst |L[r]*10035 - 10000*L[r+1]| = 4995 at rung 426
+  PASS  A5c compounded over 1000 rungs the ladder equals 1.0035^1000 to 1e-4   L[1000]/L[0] = 32.914400 vs 1.0035^1000 = 32.913709  (rel 2.100e-5)
+  PASS  A5d the integer ladder never drifts more than 0.05% from 10000*1.0035^r   max rel drift 1.652e-4 at rung 20;  1832 rungs ABOVE the exact curve vs 604 below (the recurrence rounds HALF-UP, away from the house)
+  PASS  A6a cap rung is 2438 (design)   capRung() = 2438
+  PASS  A6b cap multiplier is exactly 5000.00x   5000.00x = 50000000 bps
+  PASS  A6c the rung below the cap is below 5000x   4987.20x
+  PASS  A6d the cap rung has no outcome (auto-cash)
+  PASS  A7 board-clear (426 game dots of pure climb) = 4.429x   L[426] = 44298 bps = 4.4298x  (design says 4.429x)
+  PASS  A8a the ghost tik is 2.00% of dots at every one of the 2438 rungs   tik in [2.000000%, 2.000000%]  design 2.00%
+  PASS  A8b on the floor rung the Buster is 0.34% (design)   measured 0.3418%  design 0.34%
+  PASS  A8c the MEDIAN per-dot Buster over rungs 31..2436 is the design 0.144%   median 0.14348%  spread [0.13980%, 0.14750%]  (ladder-rounding wobble)
+  PASS  A8d the MEDIAN per-dot climb is the design 97.86%   median 97.85652%  spread [97.85250%, 97.86020%]
+  PASS  A8g the LAST rung before the cap keeps a positive but much smaller Buster (clamp)   rung 2437 bust = 0.05218% vs 0.14348% elsewhere - the 5000x clamp shortens the last climb; the design text does not mention it
+  PASS  A8e every rung has a strictly positive bust weight   0 bad rungs
+  PASS  A8f the three weights tile the denominator at every rung   0 bad rungs
+  PASS  A9a a ghost tik costs exactly 30 rungs, clamped at rung 0
+  PASS  A9b rung 0 is exactly the stake, 1.00x - the floor   1.000x
+  PASS  A9c a tik costs about 10% of the meter (design)   tik at rung 1000 costs 9.951%
+  PASS  A9d a tik at or below rung 30 lands exactly on 1.00x, never below
+  PASS  A10a outcomeFor bands sit exactly on the weight boundaries at 10 rungs
+  PASS  A10b outcomeFor fails closed on out-of-band draws   3/3
+  PASS  A10c outcomeFor fails closed on non-BigInt draws   5/5
+  PASS  A11a settlement is floor(wager*mul/10000) on 24000 exact pairs
+  PASS  A11b settlement NEVER pays more than the exact rational (house-favoured)   0 overpays
+  PASS  A11c settlement never silently loses a whole lamport   0
+  PASS  A11d edge 1 lamport x 0.9999x = 0   0
+  PASS  A11e edge 1 lamport x 1.0000x = 1   1
+  PASS  A11f edge 1 lamport x 1.9999x = 1 (not 2)   1
+  PASS  A11g edge 3 lamports x 3.333x = 0 (9999/10000 floors away)   0
+  PASS  A11h edge 10 units x 5000.00x is exact   50000000000
+  PASS  A11i settlement fails closed on negative / non-BigInt   4/4
+  PASS  A11j a zero-multiplier bust settles to exactly 0   0
+  PASS  A12 the rope falls on dot 10 (design)   ROPE_DROP_DOT = 10
+  PASS  A13a no Math.random / parseFloat / Date.now / eval / require in the module
+  PASS  A13b no decimal float literal in the CODE (comments stripped)   []
+  PASS  A13c the module never converts to Number   0
+
+============ B . MONTE CARLO (verifier RNG, verifier strategies) ============
+
+  PASS  B0a the Number model equals X.outcomeFor on both boundaries of all 2438 rungs   0 mismatches 
+  PASS  B0b run-up monster fires on exactly 2.00% of dots   85899346/2^32 = 2.0000000%
+   strategy                                       rounds        RTP        99.9% CI   excl .95  excl .97
+   ----------------------------------------------------------------------------------------
+   V1 cash on the 3rd ghost tik                      300k   0.961357    +-0.3963pp     yes       yes  1s
+   V2 random target rung 0..119, sealed at bet       300k   0.959004    +-0.3106pp     yes       yes  1s
+   V3 cash when dots eaten hits a multiple of 37     300k   0.958846    +-0.2066pp     yes       yes  1s
+   V4 1-in-7 coin every single dot                   300k   0.959286    +-0.1435pp     yes       yes  1s
+   V5 ride to rung 300 unless tikked twice, then     300k   0.959563    +-0.3264pp     yes       yes  1s
+   V6 ride to rung 300, no board limit (relight w    546k   0.957995    +-0.5998pp     yes       yes  7s
+   V7 ride to rung 900, no board limit (relight w   3000k   0.959401    +-0.8776pp     yes       yes  57s
+
+  PASS  B3a all 7 verifier strategies cover 96.0000% inside a 99.9% CI
+  PASS  B3b every one of those intervals is tight enough to EXCLUDE 95% and 97%   widest CI +-0.8776pp
+  PASS  B4 TEETH CONTROL: a peek-ahead cheat is detected (must be well above 96%)   cheater returns 1.60674 +-0.461pp
+  PASS  B5 the fast model reproduces the real BigInt path payout-for-payout over 20000 rounds   0 mismatches
+
+   the rope (design: falls on dot 10, stays down). Leaving early:
+     leave at dot 10   returns 0.22986 +-0.040pp   (-76.1% vs the advertised 96%)
+     leave at dot 15   returns 0.34125 +-0.055pp   (-64.5% vs the advertised 96%)
+     leave at dot 20   returns 0.45079 +-0.072pp   (-53.0% vs the advertised 96%)
+     leave at dot 30   returns 0.66495 +-0.114pp   (-30.7% vs the advertised 96%)
+     leave at dot 40   returns 0.87117 +-0.617pp   (-9.3% vs the advertised 96%)
+  PASS  B6 a player who takes the rope on dot 10 gets far less than the advertised 96%   dot-10 exit returns 0.22986 - this is a KNOWN OPEN ITEM (HANDOFF section 7/9), not a silent break
+  PASS  B7 death-dot draws fit w(k)=k, chi-square 28.88 on 39 df (crit 72.06 at p=0.001)   N=2000000, dot1=2397 (exp 2439), dot40=97630 (exp 97561)
+        (a UNIFORM hypothesis on the same data scores chi-square 6.366e+5 - the linear shape is not an artefact)
+
+   a real session (ride the whole board, never cash), 300,000 rounds:
+     RTP                     0.957445 +-0.6315pp
+     dies in the run-up      4.01%   (design table: 3.98%; exact model: 4.00%)
+     becomes whole           95.99%   median dot 45, p90 dot 50   (design: median 45, p90 50)
+     dies in the game        47.53%   (design: 47.5%)
+     clears the board        48.46%   (design: 48.5%)
+     median payout on clear  1.90x, p90 2.67x, max 4.430x   (design: 1.91x / 2.68x / 4.43x)
+     tiks per surviving run  8.4   (design: 8.3)
+     median dots eaten       445 of 466 over ALL rounds   (design says ~447)
+  PASS  B8a run-up deaths are 4.00% of rounds - the entire house edge   4.0137% +-0.1177pp
+  PASS  B8b board-clear rate matches the design 48.5% within 0.5pp   48.46%
+  PASS  B8c the biggest possible board payout is the board-clear ladder value   max seen 4.430x, L[426] = 4.430x
+  PASS  B9a a sealed death ALWAYS fires before the player is whole (10,000,000 rounds)   0 rounds were both sealed-dead and whole
+  PASS  B9b end-to-end run-up survival is 96.0000%, measured to +-0.0204pp   survival = 95.99213% +-0.0204pp  -> RTP of cash-when-whole = 0.959921 (excludes 95.95% and 96.05%: true)
+
+  1 VERIFIER CHECKS FAILED:
+    - A3c death probability is EXACTLY 4/100 as the design claims  ::  p_death = 171798692/4294967296 = 0.040000000037 vs 4/100 = 0.040000000000 -> excess 37.253e-12 (house-favoured)
+
+  VERDICT: 1 FAILED
+

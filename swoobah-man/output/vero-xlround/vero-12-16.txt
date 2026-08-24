@@ -1,0 +1,18 @@
+VEROTTY probe of js/xlround.js  ·  part=e  scale=12
+
+===== PART E . WRITING 16 MUTANTS + RUNNING MY OWN PROBE ON EACH =====
+
+  M12  M12 a power pellet advances the rung
+        verifier probe: CAUGHT by V1-seal
+  M13  M13 a settled round can still eat dots
+        verifier probe: CAUGHT by V5-double,V9-cap!
+  M14  M14 grabRope tests only rope.dropped (the phase guard removed)
+        verifier probe: CAUGHT by V1-seal!,V4-rope,V5-double,V9-cap
+  M15  M15 a stall consumes the dot (the guard moved after the counters)
+        verifier probe: CAUGHT by V11-async
+  M16  M16 the tape chains off the pace of eating (block-dependent draws)
+        verifier probe: WALKED PAST
+
+  manifest -> output/vero-xlround/manifest.json
+
+  all 0 verifier checks green

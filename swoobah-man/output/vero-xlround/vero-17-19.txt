@@ -1,0 +1,14 @@
+VEROTTY probe of js/xlround.js  ·  part=e  scale=17
+
+===== PART E . WRITING 16 MUTANTS + RUNNING MY OWN PROBE ON EACH =====
+
+  M17  M17 every draw PAST the first 256-block has a top bit flipped
+        verifier probe: CAUGHT by V11-async
+  M18  M18 settle credits the balance twice
+        verifier probe: CAUGHT by V9-cap
+  M19  M19 commit accepts a wager larger than the balance
+        verifier probe: WALKED PAST
+
+  manifest -> output/vero-xlround/manifest.json
+
+  all 0 verifier checks green

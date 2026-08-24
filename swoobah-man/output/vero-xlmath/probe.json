@@ -1,0 +1,101 @@
+{
+  "module": "js/xlmath.js",
+  "rounds": 100000,
+  "fails": 1,
+  "findings": [
+    "A3c death probability is EXACTLY 4/100 as the design claims  ::  p_death = 171798692/4294967296 = 0.040000000037 vs 4/100 = 0.040000000000 -> excess 37.253e-12 (house-favoured)"
+  ],
+  "strategies": [
+    {
+      "id": "V1",
+      "label": "cash on the 3rd ghost tik",
+      "rounds": 131602,
+      "rtp": 0.963476402334465,
+      "ci": 0.00597307424326498,
+      "sd": 0.6586174902958216,
+      "e95": true,
+      "e97": true,
+      "covers": true,
+      "secs": 0.583
+    },
+    {
+      "id": "V2",
+      "label": "random target rung 0..119, sealed at bet",
+      "rounds": 100000,
+      "rtp": 0.9565898290001428,
+      "ci": 0.005394096132200258,
+      "sd": 0.5184689877099554,
+      "e95": true,
+      "e97": true,
+      "covers": true,
+      "secs": 0.48
+    },
+    {
+      "id": "V3",
+      "label": "cash when dots eaten hits a multiple of 37",
+      "rounds": 100000,
+      "rtp": 0.9599814149999621,
+      "ci": 0.0035633550672705405,
+      "sd": 0.3425020706528092,
+      "e95": true,
+      "e97": true,
+      "covers": true,
+      "secs": 0.25
+    },
+    {
+      "id": "V4",
+      "label": "1-in-7 coin every single dot",
+      "rounds": 100000,
+      "rtp": 0.9597202080001435,
+      "ci": 0.0024743805035762462,
+      "sd": 0.2378321638059376,
+      "e95": true,
+      "e97": true,
+      "covers": true,
+      "secs": 0.19
+    },
+    {
+      "id": "V5",
+      "label": "ride to rung 300 unless tikked twice, then next fresh climb",
+      "rounds": 100000,
+      "rtp": 0.960294951000442,
+      "ci": 0.005651308239140671,
+      "sd": 0.5431916655124633,
+      "e95": true,
+      "e97": true,
+      "covers": true,
+      "secs": 0.472
+    },
+    {
+      "id": "V6",
+      "label": "ride to rung 300, no board limit (relight world)",
+      "rounds": 545906,
+      "rtp": 0.9579951795752665,
+      "ci": 0.005998195693904709,
+      "sd": 1.3470498459836973,
+      "e95": true,
+      "e97": true,
+      "covers": true,
+      "secs": 7.473
+    },
+    {
+      "id": "V7",
+      "label": "ride to rung 900, no board limit (relight world)",
+      "rounds": 3000000,
+      "rtp": 0.9594012405991156,
+      "ci": 0.008775938523494755,
+      "sd": 4.620173679876569,
+      "e95": true,
+      "e97": true,
+      "covers": true,
+      "secs": 63.842
+    }
+  ],
+  "session": {
+    "rtp": 0.9574446486669752,
+    "ci": 0.006314645808339111,
+    "dieRunup": 0.04013666666666667,
+    "cleared": 0.4845933333333333
+  },
+  "pDeath": 0.0400000000372529
+}

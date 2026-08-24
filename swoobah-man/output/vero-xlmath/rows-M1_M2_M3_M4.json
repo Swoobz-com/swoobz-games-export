@@ -1,0 +1,53 @@
+[
+  {
+    "name": "M1",
+    "desc": "nudge ladder rung 500 by +7 bps",
+    "gateCode": 1,
+    "gateThrew": true,
+    "gateFails": [],
+    "probeCode": 1,
+    "probeThrew": true,
+    "probeFails": []
+  },
+  {
+    "name": "M2",
+    "desc": "run-up coin 4/100 -> 5/100 (95% survive)",
+    "gateCode": 1,
+    "gateThrew": true,
+    "gateFails": [],
+    "probeCode": 1,
+    "probeThrew": true,
+    "probeFails": []
+  },
+  {
+    "name": "M3",
+    "desc": "death-dot weight uniform instead of linear w(k)=k",
+    "gateCode": 1,
+    "gateThrew": true,
+    "gateFails": [],
+    "probeCode": 1,
+    "probeThrew": true,
+    "probeFails": []
+  },
+  {
+    "name": "M4",
+    "desc": "CUT_RUNGS 30 -> 20 (a ghost tik costs 6.8% not 10%)",
+    "gateCode": 1,
+    "gateThrew": false,
+    "gateFails": [
+      "FAIL every interval above is tight enough to have excluded something widest was ±1.048pp, "
+    ],
+    "probeCode": 1,
+    "probeThrew": false,
+    "probeFails": [
+      "FAIL A3c death probability is EXACTLY 4/100 as the design claims p_death = 171798692/42949",
+      "FAIL A8c the MEDIAN per-dot Buster over rungs 31..2436 is the design 0.144% median 0.20729",
+      "FAIL A8d the MEDIAN per-dot climb is the design 97.86% median 97.79271% spread [97.78864%,",
+      "FAIL A9a a ghost tik costs exactly 30 rungs, clamped at rung 0 21->1 want 0; 22->2 want 0;",
+      "FAIL A9c a tik costs about 10% of the meter (design) tik at rung 1000 costs 6.749%",
+      "FAIL A9d a tik at or below rung 30 lands exactly on 1.00x, never below",
+      "FAIL B3b every one of those intervals is tight enough to EXCLUDE 95% and 97% widest CI +-3",
+      "FAIL B8b board-clear rate matches the design 48.5% within 0.5pp 39.11%"
+    ]
+  }
+]

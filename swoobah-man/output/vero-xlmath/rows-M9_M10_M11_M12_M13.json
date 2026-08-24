@@ -1,0 +1,72 @@
+[
+  {
+    "name": "M9",
+    "desc": "ghost tik 2% -> 3% of dots",
+    "gateCode": 1,
+    "gateThrew": true,
+    "gateFails": [],
+    "probeCode": 1,
+    "probeThrew": true,
+    "probeFails": []
+  },
+  {
+    "name": "M10",
+    "desc": "run-up step 0.025x -> 0.0245x (run-up tops out at 0.98x)",
+    "gateCode": 1,
+    "gateThrew": true,
+    "gateFails": [],
+    "probeCode": 1,
+    "probeThrew": true,
+    "probeFails": []
+  },
+  {
+    "name": "M11",
+    "desc": "rope falls on dot 25 instead of dot 10",
+    "gateCode": 1,
+    "gateThrew": false,
+    "gateFails": [
+      "FAIL every interval above is tight enough to have excluded something widest was ±0.893pp, "
+    ],
+    "probeCode": 1,
+    "probeThrew": false,
+    "probeFails": [
+      "FAIL A3c death probability is EXACTLY 4/100 as the design claims p_death = 171798692/42949",
+      "FAIL A12 the rope falls on dot 10 (design) ROPE_DROP_DOT = 25",
+      "FAIL B3b every one of those intervals is tight enough to EXCLUDE 95% and 97% widest CI +-3",
+      "FAIL B6 a player who takes the rope on dot 10 gets far less than the advertised 96% dot-10"
+    ]
+  },
+  {
+    "name": "M12",
+    "desc": "max win cap 5000x -> 4000x",
+    "gateCode": 1,
+    "gateThrew": false,
+    "gateFails": [
+      "FAIL every interval above is tight enough to have excluded something widest was ±0.893pp, "
+    ],
+    "probeCode": 1,
+    "probeThrew": false,
+    "probeFails": [
+      "FAIL A3c death probability is EXACTLY 4/100 as the design claims p_death = 171798692/42949",
+      "FAIL A6a cap rung is 2438 (design) capRung() = 2374",
+      "FAIL A6b cap multiplier is exactly 5000.00x 4000.00x = 40000000 bps",
+      "FAIL B3b every one of those intervals is tight enough to EXCLUDE 95% and 97% widest CI +-3"
+    ]
+  },
+  {
+    "name": "M13",
+    "desc": "run-up monster costs 4 rungs -> 2 rungs",
+    "gateCode": 1,
+    "gateThrew": false,
+    "gateFails": [
+      "FAIL every interval above is tight enough to have excluded something widest was ±0.895pp, "
+    ],
+    "probeCode": 1,
+    "probeThrew": false,
+    "probeFails": [
+      "FAIL A2 run-up monster costs exactly 4 rungs (0.10x), clamped at 0 3->1 want 0; 4->2 want ",
+      "FAIL A3c death probability is EXACTLY 4/100 as the design claims p_death = 171798692/42949",
+      "FAIL B3b every one of those intervals is tight enough to EXCLUDE 95% and 97% widest CI +-3"
+    ]
+  }
+]

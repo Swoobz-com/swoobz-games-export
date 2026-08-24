@@ -1,0 +1,15 @@
+<anonymous_script>:799
+        throw new Error('swoobah-xlround: rope bucket ' + b + ' does not own its last draw');
+              ^
+
+Error: swoobah-xlround: rope bucket 0 does not own its last draw
+    at selfCheck (eval at loadRound (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-xl-round.mjs:54:3), <anonymous>:799:15)
+    at eval (eval at loadRound (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-xl-round.mjs:54:3), <anonymous>:878:3)
+    at eval (eval at loadRound (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-xl-round.mjs:54:3), <anonymous>:912:3)
+    at loadRound (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-xl-round.mjs:54:30)
+    at file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-xl-round.mjs:57:11
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0

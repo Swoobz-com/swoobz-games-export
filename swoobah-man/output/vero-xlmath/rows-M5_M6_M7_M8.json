@@ -1,0 +1,72 @@
+[
+  {
+    "name": "M5",
+    "desc": "floor clamp: a tik never returns you below rung 1, not rung 0",
+    "gateCode": 1,
+    "gateThrew": false,
+    "gateFails": [
+      "FAIL every interval above is tight enough to have excluded something widest was ±0.894pp, "
+    ],
+    "probeCode": 1,
+    "probeThrew": false,
+    "probeFails": [
+      "FAIL A3c death probability is EXACTLY 4/100 as the design claims p_death = 171798692/42949",
+      "FAIL A8b on the floor rung the Buster is 0.34% (design) measured 0.3488% design 0.34%",
+      "FAIL A9a a ghost tik costs exactly 30 rungs, clamped at rung 0 0->1 want 0; 1->1 want 0; 2",
+      "FAIL A9d a tik at or below rung 30 lands exactly on 1.00x, never below",
+      "FAIL B3b every one of those intervals is tight enough to EXCLUDE 95% and 97% widest CI +-3"
+    ]
+  },
+  {
+    "name": "M6",
+    "desc": "game step +0.35%/dot -> +0.50%/dot (STEP_NUM 10035 -> 10050)",
+    "gateCode": 1,
+    "gateThrew": false,
+    "gateFails": [
+      "FAIL every interval above is tight enough to have excluded something widest was ±1.208pp, ",
+      "FAIL 96% still holds past the end of the board (rung 250, ~660 dots) 0.96066 ±0.897pp <- C"
+    ],
+    "probeCode": 1,
+    "probeThrew": false,
+    "probeFails": [
+      "FAIL A3c death probability is EXACTLY 4/100 as the design claims p_death = 171798692/42949",
+      "FAIL A5b every rung is L[r]*10035/10000 within the single legal half-ulp (5000) worst |L[r",
+      "FAIL A5c compounded over 1000 rungs the ladder equals 1.0035^1000 to 1e-4 L[1000]/L[0] = 1",
+      "FAIL A5d the integer ladder never drifts more than 0.05% from 10000*1.0035^r max rel drift",
+      "FAIL A6a cap rung is 2438 (design) capRung() = 1708",
+      "FAIL A7 board-clear (426 game dots of pure climb) = 4.429x L[426] = 83718 bps = 8.3718x (d",
+      "FAIL A8b on the floor rung the Buster is 0.34% (design) measured 0.4876% design 0.34%",
+      "FAIL A8c the MEDIAN per-dot Buster over rungs 31..1706 is the design 0.144% median 0.21100",
+      "FAIL A8d the MEDIAN per-dot climb is the design 97.86% median 97.78900% spread [97.78545%,",
+      "FAIL A9c a tik costs about 10% of the meter (design) tik at rung 1000 costs 13.897%",
+      "FAIL B3b every one of those intervals is tight enough to EXCLUDE 95% and 97% widest CI +-6",
+      "FAIL B8b board-clear rate matches the design 48.5% within 0.5pp 35.63%"
+    ]
+  },
+  {
+    "name": "M7",
+    "desc": "settleLamports rounds half-up instead of flooring",
+    "gateCode": 1,
+    "gateThrew": true,
+    "gateFails": [],
+    "probeCode": 1,
+    "probeThrew": true,
+    "probeFails": []
+  },
+  {
+    "name": "M8",
+    "desc": "bottom-rung Buster softened by 0.10pp, taken out of the bust weight",
+    "gateCode": 1,
+    "gateThrew": false,
+    "gateFails": [
+      "FAIL every interval above is tight enough to have excluded something widest was ±0.893pp, "
+    ],
+    "probeCode": 1,
+    "probeThrew": false,
+    "probeFails": [
+      "FAIL A3c death probability is EXACTLY 4/100 as the design claims p_death = 171798692/42949",
+      "FAIL A8b on the floor rung the Buster is 0.34% (design) measured 0.2419% design 0.34%",
+      "FAIL B3b every one of those intervals is tight enough to EXCLUDE 95% and 97% widest CI +-3"
+    ]
+  }
+]

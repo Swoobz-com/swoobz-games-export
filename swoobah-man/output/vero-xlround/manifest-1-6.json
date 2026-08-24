@@ -1,0 +1,58 @@
+[
+ {
+  "id": "M01",
+  "name": "M01 rope goes live one rung early (0.975x, not 1.00x)",
+  "file": "output/vero-xlround/mut-M01.js",
+  "bytesDelta": 39,
+  "vero": [
+   "V1-seal!",
+   "V4-rope",
+   "V5-double",
+   "V9-cap"
+  ]
+ },
+ {
+  "id": "M02",
+  "name": "M02 the rope drops on dot 9, not dot 10",
+  "file": "output/vero-xlround/mut-M02.js",
+  "bytesDelta": 4,
+  "vero": [
+   "V6-drop"
+  ]
+ },
+ {
+  "id": "M03",
+  "name": "M03 the rope cell is drawn with % 154 instead of the scaled bucket",
+  "file": "output/vero-xlround/mut-M03.js",
+  "bytesDelta": -13,
+  "vero": [
+   "LOAD/selfCheck"
+  ]
+ },
+ {
+  "id": "M04",
+  "name": "M04 the relight refills to 465, not 466",
+  "file": "output/vero-xlround/mut-M04.js",
+  "bytesDelta": 4,
+  "vero": [
+   "V8-relight",
+   "V12-boards"
+  ]
+ },
+ {
+  "id": "M05",
+  "name": "M05 the relight resets boardsCleared (rung untouched)",
+  "file": "output/vero-xlround/mut-M05.js",
+  "bytesDelta": -1,
+  "vero": [
+   "V12-boards"
+  ]
+ },
+ {
+  "id": "M06",
+  "name": "M06 the sealed death fires on >= its dot, not ===",
+  "file": "output/vero-xlround/mut-M06.js",
+  "bytesDelta": -1,
+  "vero": []
+ }
+]

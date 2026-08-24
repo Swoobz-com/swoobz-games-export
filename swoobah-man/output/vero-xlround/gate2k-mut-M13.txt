@@ -1,0 +1,93 @@
+
+============ 1 . THE DIGEST SEAM ============
+
+  PASS  1a the installed digest is byte-identical to crypto.subtle on 4096 PRF inputs   0 mismatches 
+          would go red if: the seam hashing anything other than SHA-256 of seed||tag||counter
+  PASS  1b the sealed decisions and 1133 draws are exactly what SHA-256 of the PRF input says they are   0 disagreements 
+          would go red if: the tape mixing state into a draw, reading the wrong four bytes, the counter skipping, or a dot doing something other than what SwoobahXL priced
+  PASS  1c 40 rounds played on the async crypto.subtle path are byte-identical to the sync seam   0 of 40 diverged   first hash e7e04772a3ee8401f4cf1d11766aca61
+          would go red if: the seam changing WHICH draw a step consumes, or the async block boundary corrupting the ring
+  PASS  1d the digest seam refuses to install where a document exists   swoobah-xlround: no digest seam in a browser
+          would go red if: the guard being dropped, letting a page install its own "SHA-256"
+  PASS  1e the same seed eaten in bursts of 1, 7 and 251 gives one transcript   hash 6cedb8c06a663e2a0f02a5051b7a5f6a
+          would go red if: a block chaining off the previous block, or a query advancing a counter
+  PASS  1f two rounds interleaved dot-for-dot are identical to the same two played alone   hashes 8ecc5c0067c1545fe3bb1cf6f94608e9 / f78dfd8e752b0c4bf6d1ee8630b2b584
+          would go red if: the shared scratch buffer leaking one round's seed or tag into the other
+  PASS  1g the battery mixer is uniform over 200,000 draws, chi-square 242.0 on 255 df   p = 0.7111
+          would go red if: a mixer with a stuck bit or a short period, which would silently bias every RTP row below
+
+============ 2 . THE RING (re-derived from route-xl-tim-57x29.json) ============
+
+  PASS  2a the module's 154 rope cells are exactly the ones Tim's map implies, in order   154 derived {"top":55,"bottom":55,"left":22,"right":22} vs module 154
+          would go red if: an edit to the route JSON moving the ring, or one hand-typed coordinate in the module
+  PASS  2b the tunnel mouths are the six BORDER LANE cells, and none of them is a rope cell   [[0,13],[56,13],[0,14],[56,14],[0,15],[56,15]]
+          would go red if: the adjacency rule loosening to "touches at least one lane", which would hang a rope in the tunnel
+  PASS  2c every one of the 154 grab cells carries a dot or a power pellet   0 bare grab cells
+          would go red if: the rope falling beside a cell the player has no reason to stand on
+
+============ 3 . THE SEALED TAPE ============
+
+  PASS  3a 25 seeds replayed under three different walking orders give one transcript each   0 divergences   sample hash 3be1a69adf302db573fd4fb8bf3f8408
+          would go red if: anything after accept reading the pace of eating, the pellets, the queries or a refused grab
+  PASS  3b the same seeds with FAKE BUSTS ON are byte-identical to fake busts off   0 divergences over 25 seeds
+          would go red if: the fake stream taking a draw from the dot tape, or a fake writing one bit of round state
+  PASS  3c ...and the three walking orders really were different (else 3a is vacuous)   25/25 seeds ate a different number of pellets, 1288 rope grabs were refused, 25140 readouts queried mid-round
+          would go red if: the scripts collapsing into each other, which would make 3a prove nothing
+  PASS  3d over 60 rounds the dot counter equals the dots eaten, seal is always 2 and rope always 1   0 rounds with a counter out of step
+          would go red if: a pellet, a query, a refused grab, a relight or a fake bust advancing the dot counter
+  PASS  3e the fake stream has its own counter, and it turns once per surviving dot   0/60 rounds miscounted; 14,687 fake draws spent in total
+          would go red if: the fake schedule reading the dot stream instead of its own — which is exactly what control 3 injects
+  PASS  3f RG-C5: 75 replays at four wagers and two balances walk one identical path   0 paths moved with the stake
+          would go red if: any rate, threshold or draw in the money path reading the balance or the wager
+  PASS  3g ...and the payout is exactly floor(wager * multiplier / 10000), house-favoured   0 payouts off the exact rational
+          would go red if: a rounding that pays up, or a bonus that scales super-linearly with the stake
+
+============ 4 . THE ROPE IS DEAD UNTIL YOU ARE WHOLE ============
+
+  PASS  4a NOT ONE of the 2,507 refused grabs happened while the meter read 1.00x or more   0 wrongly refused; the highest meter ever refused was 0.975x (the run-up tops out one rung below 1.00x)
+          would go red if: the rope going dead again after you are whole — a cash-out you are owed and cannot take
+  PASS  4b NOT ONE of the 973 accepted grabs happened below 1.00x   0 paid in the run-up, 0 paid before the rope had fallen
+          would go red if: THE DOT-10 TRAP REOPENING: a grab at dot 10 settling at 0.23x. This is control 1.
+  PASS  4c every accepted grab returned at least the stake; the smallest was 1.000x   0 grabs paid under the stake, over 973 cash-outs
+          would go red if: the floor clamp failing, or the rope settling on the run-up meter instead of the ladder
+  PASS  4d ...and the sweep has power: grabs DO start succeeding, from dot 40   973 of 3,480 attempts across dots 1..60 succeeded, none before dot 40
+          would go red if: every grab being refused, which would make 4a-4c pass while proving nothing
+
+============ 5 . WHERE AND WHEN THE ROPE FALLS ============
+
+  PASS  5a the rope falls on dot 10 exactly — never earlier, never later — over 2,988 rounds that got there   0 early, 0 late
+          would go red if: the drop being tied to the rung, the board or the phase instead of the dot count
+  PASS  5b and it STAYS: the cell never moves for the rest of the round   0 ropes moved, 0 disagreed with the sealed cell
+          would go red if: the cell being re-drawn on a later dot, or the rope being cleared on a relight
+  PASS  5c it lands on one of the 154, never on a tunnel mouth   0 off the ring, 0 on a mouth
+          would go red if: the bucket arithmetic running off the end of the array, or the ring gaining a lane cell
+  PASS  5d uniform over the 154: chi-square 191.5 on 153 df, p = 0.0190   N = 2,988, expected 19 per cell, thinnest 6, fattest 36
+          would go red if: the draw being taken modulo 154 (which favours the low cells), or the rope stream aliasing the dot stream
+  PASS  5e ...and that chi-square has teeth: a 1% pull toward one cell is rejected   biased chi-square 240.1, p = 8.66e-6
+          would go red if: too few rounds, which would let a real bias sit inside the noise
+
+============ 6 . THE RELIGHT ============
+
+  PASS  6a over 1,750 relights the rung is exactly what the dot left it at — the relight never touches it   0 relights moved the rung
+          would go red if: THE RELIGHT RESETTING THE MULTIPLIER, which is control 2 — and which would cap the game at 4.43x forever
+  PASS  6b every relight fired on the dot that emptied the board and refilled it to 466   0 bad refills, 0 bad counters
+          would go red if: the board refilling early, refilling to the wrong count, or the counter double-stepping
+  PASS  6c the round does NOT end on a board-clear   977 of 2,000 rounds cleared at least one board
+          would go red if: board-clear settling the round, which is what the design had before Tim's ruling
+  PASS  6d the meter really does go past the old 4.43x ceiling: best seen 29.84x   212 rounds paid above the one-board ceiling of 4.429x
+          would go red if: a relight that silently ends the climb, which 6a alone could not see
+
+============ 7 . THE 5000x CAP ============
+
+<anonymous_script>:246
+      throw new Error('swoobah-xl: no outcome at or past the cap rung — the round auto-cashes');
+            ^
+
+Error: swoobah-xl: no outcome at or past the cap rung — the round auto-cashes
+    at outcomeWeights (eval at <anonymous> (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-xl-round.mjs:48:1), <anonymous>:246:13)
+    at Object.outcomeFor (eval at <anonymous> (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-xl-round.mjs:48:1), <anonymous>:281:13)
+    at eatDotGame (eval at loadRound (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-xl-round.mjs:54:3), <anonymous>:611:16)
+    at Object.eatDot (eval at loadRound (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-xl-round.mjs:54:3), <anonymous>:558:12)
+    at file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-xl-round.mjs:842:53
+
+Node.js v24.15.0
