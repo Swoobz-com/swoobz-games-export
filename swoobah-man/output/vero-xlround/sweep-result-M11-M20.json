@@ -1,0 +1,149 @@
+{
+ "N": 2000,
+ "baselineRed": [
+  "5e",
+  "8c",
+  "9b"
+ ],
+ "rows": [
+  {
+   "id": "M11",
+   "name": "settle reads the RUN-UP meter instead of the ladder",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "6d",
+    "7a",
+    "7b",
+    "9a",
+    "9c"
+   ],
+   "controlOnly": [
+    "10a",
+    "10z"
+   ],
+   "known": null
+  },
+  {
+   "id": "M12",
+   "name": "a power pellet climbs the ladder one rung",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "3a",
+    "3b"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M13",
+   "name": "a SETTLED round keeps eating dots",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "7c"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M14",
+   "name": "ropeIsLive drops the phase term (the dot-10 trap and the double settle)",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "4b",
+    "4d",
+    "7c"
+   ],
+   "controlOnly": [
+    "10a",
+    "10z"
+   ],
+   "known": null
+  },
+  {
+   "id": "M15",
+   "name": "the stall consumes the dot before it fails closed",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "1c"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M16",
+   "name": "the tape mixes its own cursor into every draw",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "1h"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M17",
+   "name": "a bit is flipped on REFILLED blocks only",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "14d",
+    "1b",
+    "1c",
+    "1h"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M18",
+   "name": "settle double-credits the balance on EVERY win",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "13a",
+    "7b",
+    "9a",
+    "9d"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M19",
+   "name": "commit accepts a wager bigger than the balance",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "12a",
+    "12d",
+    "12e"
+   ],
+   "controlOnly": [
+    "10f",
+    "10z"
+   ],
+   "known": null
+  },
+  {
+   "id": "M20",
+   "name": "settle double-credits ONLY on a rope grab, never on the cap",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "13a",
+    "9a",
+    "9d"
+   ],
+   "controlOnly": [
+    "10e",
+    "10z"
+   ],
+   "known": null
+  }
+ ]
+}

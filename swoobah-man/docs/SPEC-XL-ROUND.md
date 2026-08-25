@@ -82,10 +82,36 @@ u(i) = PRF(serverSeed, DOMAIN, i)   ->  a BigInt in [0, 2^32)
   - `"dot"` — the game-phase per-dot outcome
   - `"rope"` — the rope position
   - `"fake"` — the fake-bust schedule (**presentation only**)
-- Implement the PRF with `crypto.subtle.digest('SHA-256', seed || tag || counter)` and take the
-  first four bytes big-endian. It is async; **pre-derive in blocks** (e.g. 256 draws at a time,
-  refilled ahead of need) so `eatDot` itself stays synchronous. A synchronous `eatDot` is
-  required — the caller is a frame loop.
+- Implement the PRF with `crypto.subtle.digest('SHA-256', <input>)` and take the first four bytes
+  big-endian. It is async; **pre-derive in blocks** (e.g. 256 draws at a time, refilled ahead of
+  need) so `eatDot` itself stays synchronous. A synchronous `eatDot` is required — the caller is a
+  frame loop.
+
+  **THE INPUT LAYOUT — 52 bytes, and every width is load-bearing:**
+
+  ```
+  serverSeed(32) ‖ clientSeed(8) ‖ tag(8) ‖ counter(4)
+  offset 0         offset 32       offset 40  offset 48
+  ```
+
+  ⚠️ **SESSION 22b correction — this said `seed ‖ tag ‖ counter`, 44 bytes, and the CLIENT SEED
+  WAS MISSING.** The module published `clientSeedHex` while no derivation read it: three different
+  client seeds on one server seed produced three byte-identical rounds. The client seed exists in
+  every commit-reveal scheme for exactly one reason — to stop the operator grinding `serverSeed`
+  candidates *before* publishing the hash — so **publishing a decorative one is worse than omitting
+  it**, because it looks like the protection is there. It is now mixed in, and one server seed with
+  three client seeds gives rung 10 / 12 / 17 at three different rope cells.
+
+  **The client-seed field is fixed-width and ALWAYS PRESENT, and a seed of any other length is
+  REFUSED, never padded.** That is what holds the tag at a constant offset, which is what stops
+  `prf("do", 11)` aliasing `prf("do1", 1)`. A variable-length field re-opens that collision.
+
+  ⚠️ **A published derivation that is not the implemented one is not provably fair, however correct
+  the code is** — an outside verifier building from this text lays out 44 bytes, reproduces nothing,
+  and concludes the receipts are forged. `_vero-xlround-probe.mjs` transcribes its expectations from
+  THIS DOCUMENT by hand and never off the module, and it held this line RED until the text was
+  fixed rather than adopting the module's answer. That is the correct behaviour and the reason the
+  drift was caught at all: a verifier that reads the implementation cannot check the specification.
 
 **The fake-bust stream must be provably unable to touch the money.** It has its own tag and its
 own counter, and the gate proves it: the same `serverSeed` played with fake busts on and with

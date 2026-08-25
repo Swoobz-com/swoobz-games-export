@@ -1,0 +1,47 @@
+
+=========== A . STAKE INVARIANCE, PLAYED TO A NATURAL END ===========
+
+  policy: eat every dot, never grab; the round ends on the Buster or the
+  5000x cap. FAKE BUSTS ON, so the presentation stream is in the diff.
+
+  PASS  A1 750 cross-stake comparisons over 250 seeds are bit-identical on EVERYTHING that is not money
+          0 divergent fingerprints; 162,701 dots walked at the base stake
+  PASS  A2 ...the EMITTED EVENT STREAM is identical (the surface the render layer sees)
+          0 divergent event streams; 250 real Busters and 3179 fake ones fired at the base stake
+  PASS  A3 ...and ALL FOUR TAPE CURSORS agree (equal outcomes on unequal draw consumption is luck, not proof)
+          0 divergent cursor sets over 750 comparisons
+  PASS  A4 ...the whole round SHAPE agrees (rung, run-up rung, boards cleared, rope cell, sealed death dot)
+          0 shape divergences, 0 outcome-record divergences
+  PASS  A5 the payout is EXACTLY floor(wager * multiplier / 10000) at every stake, house-favoured
+          0 payouts off the exact rational over 1000 settled rounds
+  PASS  A6 the LEDGER squares on every settled round: balanceAfter - balanceBefore === payout - wager
+          0 ledger mismatches over 1000 settled rounds
+  PASS  A7 ...and the sample is not vacuous: it really did play to natural ends
+          250/250 rounds ended on a Buster, 0 hit the 5000x cap, 10 died inside the run-up, 236 board relights, 651 dots a round on average
+
+=========== B . THE SAME, BUT CASHING OUT (the rope) ===========
+
+  PASS  B1 500 cross-stake comparisons on the CASH-OUT path are bit-identical
+          0 fingerprint divergences, 0 cursor divergences; 160/250 seeds reached the rope by dot 300
+  PASS  B2 ...and every cash-out pays the exact rational and squares with the ledger
+          0 scale errors, 0 ledger mismatches
+  every money figure below is at a FLAT $10.00 stake (10000000 lamports):
+    cash-outs: 160,  total paid 2460798000 lamports  (mean 15379987 lamports = 15.379987)
+
+=========== C . CONTROLS (an identity test without them is blind) ===========
+
+  PASS  C0 MUST-PASS control: same seed, same stake, played twice -> bit-identical 25/25
+          0 of 25 replays disagreed with themselves
+  PASS  C1 MUST-FAIL control A: the fake-Buster rate scaled by the stake is caught on EVERY seed where it manifests (37/37)
+          37 of the 37 seeds where the mutant actually differs from the CLEAN module were caught by the full fingerprint, 37 by the EVENT diff alone; 3 of 40 seeds are DORMANT (the mutant is byte-identical to clean there, so there is nothing to catch) and are excluded from the denominator, not from the run.   mutant: output\swoobzqa\mutant-A-fake-rate-scales-with-stake.js
+  PASS  C2 MUST-FAIL control B: a stake-keyed draw that emits NOTHING is caught 40/40 — and ONLY by the cursor
+          40/40 caught overall, 40/40 by the cursor, and the event stream was 40/40 IDENTICAL (i.e. an event-only gate would have reported PASS)   mutant: output\swoobzqa\mutant-B-cursor-only-stake-leak.js
+  PASS  C3 MUST-FAIL control C: the sealed death dot reading the BALANCE is caught 2/40
+          2/40 of the balance-keyed seeds diverged. A PARTIAL catch is the CORRECT result and here is the arithmetic, because "some caught" is otherwise indistinguishable from a flaky gate: the mutant offsets the death draw by the balance, the two balances differ by 12345679 lamports, and a death-dot bucket is on average 2^32/40 = 107,374,182 wide — so the offset crosses a bucket boundary about 11.5% of the time, and ~11.5% of 40 is ~5. Anything non-zero here means the gate varies the balance independently of the wager; ZERO would mean it does not.   mutant: output\swoobzqa\mutant-C-death-dot-reads-balance.js
+
+============================================================
+  assertions: 13 of 13 ran
+  13 passed, 0 failed   (250 seeds, 1250 cross-stake comparisons)
+  VERDICT: PASS — js/xlround.js:77 is TRUE, measured.
+============================================================
+

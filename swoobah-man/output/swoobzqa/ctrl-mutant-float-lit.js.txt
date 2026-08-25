@@ -1,0 +1,66 @@
+--- output/swoobzqa/mutant-float-lit.js : 594 lines; stripped 36 block comments, 17 line comments, 91 strings, 0 templates, 0 regex literals
+
+=========== HITS IN CODE (comments and strings removed) ===========
+
+DECIMAL_LITERAL: 1 line(s)
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:101:26  x1  «0.02»
+      | var RUNUP_GHOST_RATE = 0.02; var RUNUP_GHOST_NUM = 2n;               // monsters tik on 2% of run-up dots
+DECIMAL_LEADING_DOT: 0 line(s)
+EXPONENT_LITERAL: 0 line(s)
+MATH_RANDOM: 0 line(s)
+DATE_NOW: 0 line(s)
+PERFORMANCE_NOW: 0 line(s)
+PARSE_FLOAT: 0 line(s)
+PARSE_INT: 0 line(s)
+TO_FIXED: 0 line(s)
+TO_PRECISION: 0 line(s)
+EXPONENT_OPERATOR: 0 line(s)
+NUMBER_CAST: 0 line(s)
+MATH_CALL: 0 line(s)
+UNARY_PLUS_COERCE: 0 line(s)
+DIVISION: 16 line(s)
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:108:67  x1  «/»
+      | var DEATH_WEIGHT_TOTAL = BigInt(RUNUP_RUNGS * (RUNUP_RUNGS + 1) / 2);
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:175:57  x2  «/ /»
+      | var next = (L[L.length - 1] * STEP_NUM + STEP_DEN / 2n) / STEP_DEN;
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:282:45  x1  «/»
+      | bC = (w.climb * U_DEN + w.total - 1n) / w.total;
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:284:67  x1  «/»
+      | BAND_CUT[rung] = ((w.climb + w.cut) * U_DEN + w.total - 1n) / w.total;
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:305:37  x1  «/»
+      | return (wagerLamports * mulBps) / ONE_X_BPS;      // floor toward zero
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:310:21  x1  «/»
+      | var whole = bps / ONE_X_BPS;
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:316:43  x1  «/»
+      | var thousandths = (bps % ONE_X_BPS) / 10n;
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:319:40  x1  «/»
+      | var hundredths = (bps % ONE_X_BPS) / 100n;
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:390:34  x1  «/»
+      | bustPpm.push(pw.bust * PPM / pw.total);
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:391:36  x1  «/»
+      | climbPpm.push(pw.climb * PPM / pw.total);
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:433:71  x1  «/»
+      | if (DEATH_WEIGHT_TOTAL !== BigInt(RUNUP_RUNGS * (RUNUP_RUNGS + 1) / 2)) {
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:439:59  x1  «/»
+      | var uLast = (cum * U_DEN + DEATH_WEIGHT_TOTAL - 1n) / DEATH_WEIGHT_TOTAL - 1n;
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:448:58  x1  «/»
+      | var uDeadLast = (DEATH_NUM * U_DEN + DEATH_DEN - 1n) / DEATH_DEN - 1n;
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:499:25  x1  «/»
+      | var BAND = STEP_DEN / 2n;                    // the one legal rounding
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:547:51  x1  «/»
+      | var uc = (pw.climb * U_DEN + pw.total - 1n) / pw.total - 1n;
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:550:62  x1  «/»
+      | var ut = ((pw.climb + pw.cut) * U_DEN + pw.total - 1n) / pw.total - 1n;
+MODULO: 2 line(s)
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:316:30  x1  «%»
+      | var thousandths = (bps % ONE_X_BPS) / 10n;
+  [UNCLASSIFIED] output/swoobzqa/mutant-float-lit.js:319:27  x1  «%»
+      | var hundredths = (bps % ONE_X_BPS) / 100n;
+
+=========== VERDICT ===========
+float LITERALS in code (either file):        1  <-- output/swoobzqa/mutant-float-lit.js:101
+Math.random / Date.now / parseFloat / parseInt / toFixed / ** : 0
+classified MONEY 0 | PRESENTATION 0 | INERT 0 | UNCLASSIFIED 19
+load + selfCheck of js/xlmath.js under a BigInt-strict engine: PASS — (control run — load probe skipped)
+
+FAIL

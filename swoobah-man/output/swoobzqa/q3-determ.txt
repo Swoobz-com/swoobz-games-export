@@ -1,0 +1,31 @@
+=== Q3 · DETERMINISTIC SEED REPRODUCIBILITY ===
+seeds: 10 fixed hex seeds, 10 replays each
+compared triple: (verb-sequence hash, every settled-outcome field, tape CURSOR of all 4 streams) + the ledger delta
+
+  ok   D1 10 seeds x 10 replays are bit-identical (verbs + record + cursors + ledger)
+         0 mismatches over 90 comparisons
+         00112233.. verbs=34 cursors=2/33/1/0 payout=0 trace=be442a0c5c373006c5c50275
+         a3f10c92.. verbs=246 cursors=2/245/1/0 payout=15207000 trace=4fae394e8976d36b1961704a
+         7d1e4a55.. verbs=285 cursors=2/284/1/0 payout=15207000 trace=2a6dd05792b8d2bb919521cc
+  ok   D2 the shipped async crypto.subtle path == the sync harness path
+         6 seeds compared, 0 mismatches
+  ok   D3 a second live round + pellets + refused grabs + readouts move NO counter
+         0 mismatches over 10 seeds
+  ok   D4 $1.00 / $10.00 / $100.00 walk an IDENTICAL path; the payout is settleLamports(wager, mul) exactly
+         0 path mismatches, 0 payouts that were not settleLamports(wager, multiplierBps)
+  ok   D5 fake busts ON == OFF on the money, and the fake stream is its own counter
+         0 money mismatches, 0 seeds where the fake counter did not move with fakes ON
+  ok   D6 the fixed 8-byte zero-padded tag field cannot alias (PRF_INPUT_BYTES=44)
+         400,000 inputs decoded back to their own (tag, counter): 0 failures; 80,000-input byte collision search: 0 collisions.
+         MUST-FAIL CONTROL: the no-separator variable-width scheme seed||utf8(tag+counter).
+           prf("do", 11) == prf("do1", 1) ? true   (it MUST collide, or the control proves nothing)
+           variable "do"/11 = ...00000000646f3131
+           variable "do1"/1 = ...00000000646f3131
+         the SHIPPED fixed-width field, handed the SAME pair, collides? false
+           fixed    "do"/11 = ...00000000646f0000000000000000000b
+           fixed    "do1"/1 = ...00000000646f31000000000000000001
+  ok   D7 u(i) = SHA-256(seed || tag(8, zero-padded) || i(4, big-endian))[0..4] re-derived independently
+         280 (tag, counter) pairs re-laid-out and re-hashed outside the module: 0 disagreements
+
+assertions: 7 of 7 ran
+PASS

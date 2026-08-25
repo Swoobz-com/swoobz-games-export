@@ -10,7 +10,13 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const XLMATH_SRC = readFileSync('js/xlmath.js', 'utf8');
-const XLROUND_SRC = readFileSync('js/xlround.js', 'utf8');
+/* QA_XLROUND points the WHOLE probe at another copy of the module, the same
+ * seam every other gate in this repo carries. It is how A0b and A0c are shown
+ * to be reachable reds — point the probe at a copy with the client seed removed
+ * from the layout, or with a mutation anchor renamed, and watch them fire.
+ * js/xlround.js is only ever READ; part E's mutants are built in memory. */
+const XLROUND_PATH = process.env.QA_XLROUND || 'js/xlround.js';
+const XLROUND_SRC = readFileSync(XLROUND_PATH, 'utf8');
 new Function(XLMATH_SRC).call(globalThis);
 const X = globalThis.SwoobahXL;
 
@@ -31,8 +37,51 @@ const SPEC = {
   tags: ['seal', 'dot', 'rope', 'fake'],
   seedBytes: 32,
   tagFieldBytes: 8,
-  prfInputBytes: 44,
+  counterBytes: 4,
   deathCoinNum: 4n, deathCoinDen: 100n,
+
+  /* ── THE PRF INPUT, AND A SPEC THE MODULE HAS OUTGROWN ────────────────────
+   *
+   * docs/SPEC-XL-ROUND.md line 85, verbatim and unchanged as of this run:
+   *
+   *     "Implement the PRF with crypto.subtle.digest('SHA-256',
+   *      seed || tag || counter) and take the first four bytes big-endian."
+   *
+   * That is 32 + 8 + 4 = 44 bytes, which is what this file transcribed and what
+   * `prfInputBytes: 44` said. On 2026-08-25 the module was changed to mix the
+   * CLIENT SEED into every draw —
+   *
+   *     u(i) = SHA-256(serverSeed(32) || clientSeed(8) || tag(8) || counter(4))
+   *
+   * — 52 bytes, the client-seed field fixed-width and always present so the tag
+   * stays at a fixed offset and prf("do",11) cannot alias prf("do1",1). That
+   * change is CORRECT and it closes a real hole: until it landed, three client
+   * seeds on one server seed produced three byte-identical rounds, so the
+   * published clientSeedHex was decoration and nothing stopped an operator
+   * grinding serverSeed candidates before publishing the hash.
+   *
+   * THE SPEC DOCUMENT WAS NOT UPDATED WITH IT. This probe's whole contract is
+   * that SPEC is transcribed from the document and never read off the module,
+   * so it cannot quietly adopt 52 — that would be the verifier taking the
+   * maker's word for the thing it exists to check. Instead:
+   *
+   *   - the layout constants below are the AMENDMENT, written out in full and
+   *     attributed, so the byte-level checks stay meaningful;
+   *   - and A0 asserts that the DOCUMENT and the module agree about the
+   *     derivation. A0 is RED until docs/SPEC-XL-ROUND.md line 85 is updated.
+   *     That red is the finding, not a nuisance: an outside verifier building
+   *     from the published spec today builds a 44-byte PRF, reproduces nothing,
+   *     and concludes the receipts are forged. A provably-fair scheme whose
+   *     published derivation is not the implemented one is not provably fair,
+   *     however correct the implementation is.
+   *
+   * The fix is one line of a document this run is not permitted to touch. */
+  prfInputBytes: 52,          // AMENDED 2026-08-25 — the doc still implies 44
+  clientSeedBytes: 8,         // AMENDED 2026-08-25 — the doc does not mention it
+  clientSeedOff: 32,
+  tagOff: 40,
+  counterOff: 48,
+  specLine85: "crypto.subtle.digest('SHA-256', seed || tag || counter)",
 };
 
 function loadRound(src, extra) {
@@ -41,8 +90,31 @@ function loadRound(src, extra) {
   return rootObj.SwoobahXLRound;
 }
 const SHA = (buf) => createHash('sha256').update(Buffer.from(buf)).digest();
-const M = loadRound(XLROUND_SRC);
-M.__installSyncDigest(SHA);
+/* THE CLIENT SEED THIS PROBE PLAYS ON — fixed for reproducibility, and NOT
+ * all-zero. An all-zero client-seed field is byte-identical to no field at
+ * all, so on CS0 every byte-level check below would pass against a module
+ * that had dropped the field entirely. */
+const CSV = Uint8Array.from([0xc4, 0x1a, 0x77, 0x0f, 0x93, 0xe6, 0x28, 0xbd]);
+/* A MODULE THAT WILL NOT LOAD IS A RED LINE, NOT A BARE STACK.
+ *
+ * loadRound() runs the module body, which runs its load-time selfCheck, which
+ * throws on a great many real defects — dropping the client seed from the PRF
+ * layout is one, and it is a defect this probe is specifically here to catch.
+ * Unguarded, that exits 1 with a stack and NO check line, which reads exactly
+ * like an ordinary red to anything checking $? and tells a human nothing about
+ * which of the 31 checks ran. Zero of them did. */
+let M;
+try {
+  M = loadRound(XLROUND_SRC);
+  M.__installSyncDigest(SHA);
+} catch (e) {
+  console.log('  FAIL LOAD  ' + XLROUND_PATH + ' would not load — ZERO of this probe\'s checks ran.');
+  console.log('             ' + (e && e.message ? e.message : String(e)));
+  console.log('             The module\'s own load-time selfCheck is the usual source, and it refusing to load IS a');
+  console.log('             legitimate red: it means the defect was caught one layer earlier than this file.');
+  console.log('\n  1 OF 1 CHECKS FAILED (the load)');
+  process.exit(1);
+}
 
 let fails = 0, checks = 0;
 const findings = [];
@@ -128,7 +200,7 @@ function drive(mod, seed, style, opts) {
   st.fakeBusts = !!opts.fakeBusts;
   if (opts.wager) st.wagerLamports = opts.wager;
   if (opts.balance) st.balanceLamports = opts.balance;
-  mod.commitSyncWithSeed(st, seed, new Uint8Array(8));
+  mod.commitSyncWithSeed(st, seed, CSV);
   const target = opts.grabAtRung === undefined ? 240 : opts.grabAtRung;
   const path = [];
   let k = 0, guard = 0, refused = 0, decoy = null;
@@ -151,7 +223,7 @@ function drive(mod, seed, style, opts) {
       if (st.phase.kind !== 'game') { if (!mod.grabRope(st)) refused++; }
       mod.eatPowerPellet(st);
       decoy = mod.makeState(); decoy.fakeBusts = true;
-      mod.commitSyncWithSeed(decoy, seedFrom(pcg32(0xDEC0, k + 1)), new Uint8Array(8));
+      mod.commitSyncWithSeed(decoy, seedFrom(pcg32(0xDEC0, k + 1)), CSV);
       for (let q = 0; q < 9; q++) mod.eatDot(decoy);
       bi = (bi + 1) % BURSTS.length; left = BURSTS[bi];
     }
@@ -203,7 +275,7 @@ function partA(NSEEDS) {
     for (let t = 0; t < trials; t++) {
       const seeds = [seedFrom(rr), seedFrom(rr), seedFrom(rr)];
       const solo = seeds.map((sd) => drive(M, sd, 'plain', { fakeBusts: true, grabAtRung: 120 }));
-      const sts = seeds.map((sd) => { const st = M.makeState(); st.fakeBusts = true; M.commitSyncWithSeed(st, sd, new Uint8Array(8)); return st; });
+      const sts = seeds.map((sd) => { const st = M.makeState(); st.fakeBusts = true; M.commitSyncWithSeed(st, sd, CSV); return st; });
       const paths = [[], [], []];
       let guard = 0;
       while (sts.some((st) => st.phase.kind !== 'settled') && guard++ < 300000) {
@@ -240,9 +312,9 @@ function partA4() {
     ['grabRope(refused, run-up only)', (m, st) => { if (st.phase.kind !== 'game') m.grabRope(st); }],
     ['setFakeBusts(off)', (m, st) => m.setFakeBusts(st, false)],
     ['setFakeBusts(on)', (m, st) => m.setFakeBusts(st, true)],
-    ['commitSyncWithSeed(refused)', (m, st) => m.commitSyncWithSeed(st, new Uint8Array(32), new Uint8Array(8))],
+    ['commitSyncWithSeed(refused)', (m, st) => m.commitSyncWithSeed(st, new Uint8Array(32), CSV)],
     ['ropeCellForDraw', (m) => m.ropeCellForDraw(12345678n)],
-    ['prfInput', (m) => m.prfInput(new Uint8Array(32), m.TAG_DOT, 5)],
+    ['prfInput', (m) => m.prfInput(new Uint8Array(32), CSV, m.TAG_DOT, 5)],
     ['selfCheck', (m) => m.selfCheck()],
   ];
   const rng = pcg32(0xC0, 0x17);
@@ -250,7 +322,7 @@ function partA4() {
   for (const [name, call] of NON_EATERS) {
     for (const atDot of [1, 5, 9, 10, 11, 39, 40, 41, 100, 300, 466, 467]) {
       const st = M.makeState(); st.fakeBusts = true;
-      M.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+      M.commitSyncWithSeed(st, seedFrom(rng), CSV);
       let alive = true;
       for (let k = 0; k < atDot; k++) {
         const v = M.eatDot(st);
@@ -281,7 +353,7 @@ function partA4() {
   let bad = 0, n = 0, exceptions = 0;
   for (let i = 0; i < 4000; i++) {
     const st = M.makeState(); st.fakeBusts = true;
-    M.commitSyncWithSeed(st, seedFrom(r2), new Uint8Array(8));
+    M.commitSyncWithSeed(st, seedFrom(r2), CSV);
     let guard = 0;
     while (st.phase.kind !== 'settled' && guard++ < 5000) {
       const v = M.eatDot(st);
@@ -332,7 +404,7 @@ function partB(NSEEDS) {
       const base = drive(M, seed, 'plain', { fakeBusts: false, grabAtRung: 150 });
       for (const period of [1, 2, 3, 7, 13, 61, 257]) {
         const st = M.makeState(); st.fakeBusts = false;
-        M.commitSyncWithSeed(st, seed, new Uint8Array(8));
+        M.commitSyncWithSeed(st, seed, CSV);
         const path = []; let k = 0, guard = 0;
         let fired = 0;
         const unsub = (s, e) => { if (e.type === 'buster' && e.fake) fired++; };
@@ -375,7 +447,7 @@ function partB(NSEEDS) {
 function settledOfKind(mod, rng, kind, tries) {
   for (let t = 0; t < (tries || 4000); t++) {
     const st = mod.makeState(); st.fakeBusts = true;
-    mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+    mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
     let guard = 0, v = '';
     while (st.phase.kind !== 'settled' && guard++ < 40000) {
       if (kind === 'grab' && st.phase.kind === 'game' && st.rung >= 5) { mod.grabRope(st); v = 'grab'; break; }
@@ -405,7 +477,7 @@ function partC(NSEEDS) {
       const seed = seedFrom(rng);
       for (let d = 1; d <= MAXD; d++) {
         const st = M.makeState(); st.fakeBusts = false;
-        M.commitSyncWithSeed(st, seed, new Uint8Array(8));
+        M.commitSyncWithSeed(st, seed, CSV);
         let alive = true;
         for (let k = 0; k < d; k++) {
           const v = M.eatDot(st);
@@ -455,8 +527,8 @@ function partC5() {
     ['eatPowerPellet x50', (m, st) => { for (let i = 0; i < 50; i++) m.eatPowerPellet(st); }],
     ['two grabs in one frame', (m, st) => { m.grabRope(st); m.grabRope(st); }],
     ['grab, eat, grab', (m, st) => { m.grabRope(st); m.eatDot(st); m.grabRope(st); }],
-    ['commitSyncWithSeed without newRound', (m, st) => { m.commitSyncWithSeed(st, new Uint8Array(32), new Uint8Array(8)); }],
-    ['commit-then-grab without newRound', (m, st) => { m.commitSyncWithSeed(st, new Uint8Array(32), new Uint8Array(8)); m.grabRope(st); }],
+    ['commitSyncWithSeed without newRound', (m, st) => { m.commitSyncWithSeed(st, new Uint8Array(32), CSV); }],
+    ['commit-then-grab without newRound', (m, st) => { m.commitSyncWithSeed(st, new Uint8Array(32), CSV); m.grabRope(st); }],
     ['setFakeBusts then grab', (m, st) => { m.setFakeBusts(st, true); m.grabRope(st); m.setFakeBusts(st, false); m.grabRope(st); }],
     ['pumpTapes then grab', (m, st) => { m.pumpTapes(st); m.grabRope(st); }],
     ['newRound then grab (bet-entry)', (m, st) => { m.newRound(st); m.grabRope(st); m.eatDot(st); }],
@@ -506,7 +578,7 @@ function cappedState() {
   const mod = loadRound(XLROUND_SRC);
   mod.__installSyncDigest(forced);
   const st = mod.makeState(); st.fakeBusts = false;
-  mod.commitSyncWithSeed(st, new Uint8Array(32), new Uint8Array(8));
+  mod.commitSyncWithSeed(st, new Uint8Array(32), CSV);
   let guard = 0;
   while (st.phase.kind !== 'settled' && guard++ < 40000) mod.eatDot(st);
   st.__mod = mod;
@@ -541,7 +613,7 @@ function partC6() {
       /* (a) the dot-10 trap */
       const seed = seedFrom(rng);
       const st = mod.makeState(); st.fakeBusts = false;
-      mod.commitSyncWithSeed(st, seed, new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seed, CSV);
       let alive = true;
       for (let k = 0; k < SPEC.ropeDropDot; k++) { const v = mod.eatDot(st); if (v === 'bust' || v === 'ignored') { alive = false; break; } }
       if (alive && mod.grabRope(st)) {
@@ -584,7 +656,7 @@ function partC6() {
     let accepted = 0, belowStake = 0, minMul = null;
     for (let i = 0; i < 300; i++) {
       const st = mod.makeState(); st.fakeBusts = false;
-      mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
       let alive = true;
       for (let q = 0; q < SPEC.ropeDropDot; q++) { const v = mod.eatDot(st); if (v === 'bust' || v === 'ignored') { alive = false; break; } }
       if (!alive || !mod.grabRope(st)) continue;
@@ -619,7 +691,7 @@ async function partD(NSEEDS) {
     /* (1) a caller that RESPECTS the stall */
     const mk = async (mode) => {
       const st = A.makeState(); st.fakeBusts = true;
-      await A.commitWithSeed(st, seed, new Uint8Array(8));
+      await A.commitWithSeed(st, seed, CSV);
       const path = []; let guard = 0, sawStall = 0, ropeDot = 0;
       while (st.phase.kind !== 'settled' && guard++ < 400000) {
         const cDot = A.tapeCursor(st, A.TAG_DOT), dEat = st.dotsEaten, dLeft = st.dotsLeftOnBoard;
@@ -681,9 +753,14 @@ function partG() {
 
   /* G1 — one SHA-256 per 32-bit draw: how much is wasted, and what does it cost? */
   {
-    const buf = M.prfInput(new Uint8Array(32), M.TAG_DOT, 1);
+    /* the counter now sits at SPEC.counterOff..+3, not 40..43 — the two
+     * bytes this loop pokes must be the LOW two of the counter or the
+     * benchmark hashes the same input 400,000 times and measures a cache. */
+    const buf = M.prfInput(new Uint8Array(32), CSV, M.TAG_DOT, 1);
+    if (buf.length !== SPEC.prfInputBytes) throw new Error('G1: prf input is ' + buf.length + ' bytes, SPEC says ' + SPEC.prfInputBytes);
+    const CLO = SPEC.counterOff + 3, CLO2 = SPEC.counterOff + 2;
     const N = 400000, t0 = process.hrtime.bigint();
-    for (let i = 1; i <= N; i++) { buf[43] = i & 255; buf[42] = (i >>> 8) & 255; SHA(buf); }
+    for (let i = 1; i <= N; i++) { buf[CLO] = i & 255; buf[CLO2] = (i >>> 8) & 255; SHA(buf); }
     const t1 = process.hrtime.bigint();
     const us = Number(t1 - t0) / 1e3 / N;
     say('     G1  256 digest bits produced, 32 consumed  ->  waste factor ' + (256 / 32) +
@@ -701,7 +778,7 @@ function partG() {
     const N = 40000; let sum = 0, sumsq = 0;
     for (let i = 0; i < N; i++) {
       const st = mod.makeState(); st.fakeBusts = false;
-      mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
       let guard = 0;
       while (st.phase.kind !== 'settled' && guard++ < 200000) {
         if (st.phase.kind === 'game' && st.rung >= 300) { mod.grabRope(st); break; }
@@ -778,7 +855,7 @@ function partG() {
     const N = 200000; let maxRunupDots = 0, runupRelights = 0, hist = new Int32Array(64);
     for (let i = 0; i < N; i++) {
       const st = mod.makeState(); st.fakeBusts = false;
-      mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
       let guard = 0;
       while (st.phase.kind === 'runup' && guard++ < 3000) {
         if (mod.eatDot(st) === 'ignored') break;
@@ -800,6 +877,23 @@ function partG() {
  * PART E — THE MUTANTS. Sixteen single-point defects written to scratch copies
  * under output/vero-xlround/. js/xlround.js itself is never touched.
  * ══════════════════════════════════════════════════════════════════════════ */
+/* ANCHORS RE-KEYED 2026-08-25.
+ *
+ * Five of the twenty anchors below stopped matching js/xlround.js when the
+ * seed, the client seed, the tape and the sealed decisions moved into a
+ * module-private WeakMap: `s.sealed` became `P.sealed`, `s.tape` became
+ * `P.tape`, `s.seed` became `P.seed`, and eatPowerPellet's pellet decrement
+ * grew a block. M06, M07, M09 and M15 matched NOTHING, and M13's anchor
+ * matched THREE places (String.replace takes the first, which is not
+ * necessarily the one the mutant is named after).
+ *
+ * A mutation sweep whose mutants do not apply is the worst kind of green: it
+ * reports twenty controls and runs fifteen. mutateSrc() throws on a missing
+ * anchor and partE prints "EDIT DID NOT APPLY", but it printed that into a run
+ * that still exited 0 — so the sweep announced its own blindness and nothing
+ * was listening. anchorAudit() below now makes a stale or AMBIGUOUS anchor a
+ * hard red, and it runs as part of 'all' rather than only inside the slow
+ * sweep, so this cannot rot again unnoticed. */
 const MUTANTS = [
   ['M01 rope goes live one rung early (0.975x, not 1.00x)',
    [[ROPE_LIVE_LINE,
@@ -814,16 +908,16 @@ const MUTANTS = [
   ['M05 the relight resets boardsCleared (rung untouched)',
    [['s.boardsCleared += 1;', 's.boardsCleared = 1;']]],
   ['M06 the sealed death fires on >= its dot, not ===',
-   [['if (!s.sealed.survivesRunup && s.dotsEaten === s.sealed.deathDot) {',
-     'if (!s.sealed.survivesRunup && s.dotsEaten >= s.sealed.deathDot) {']]],
+   [['if (!P.sealed.survivesRunup && s.dotsEaten === P.sealed.deathDot) {',
+     'if (!P.sealed.survivesRunup && s.dotsEaten >= P.sealed.deathDot) {']]],
   ['M07 the survival coin is drawn from the "dot" tag, not "seal"',
-   [['var uCoin = tapeTake(s.tape.seal, seedBytes);', 'var uCoin = tapeTake(s.tape.dot, seedBytes);']]],
+   [['var uCoin = tapeTake(P.tape.seal, seedBytes);', 'var uCoin = tapeTake(P.tape.dot, seedBytes);']]],
   ['M08 the fake counter is turned in eatDot instead of on its own path',
    [['s.dotsEaten += 1;\n    s.dotsLeftOnBoard -= 1;',
      's.dotsEaten += 1;\n    s.dotsLeftOnBoard -= 1;\n    if (s.fakeBusts) tapeTake(s.tape.fake, s.seed);']]],
   ['M09 a power pellet decrements dotsLeftOnBoard',
-   [['if (s.pelletsLeftOnBoard > 0) s.pelletsLeftOnBoard -= 1;',
-     'if (s.pelletsLeftOnBoard > 0) s.pelletsLeftOnBoard -= 1;\n    s.dotsLeftOnBoard -= 1;']]],
+   [['    if (s.pelletsLeftOnBoard > 0) {\n      s.pelletsLeftOnBoard -= 1;',
+     '    s.dotsLeftOnBoard -= 1;\n    if (s.pelletsLeftOnBoard > 0) {\n      s.pelletsLeftOnBoard -= 1;']]],
   ['M10 the cap check is > capRung instead of >=',
    [['if (s.rung >= XL.capRung()) {', 'if (s.rung > XL.capRung()) {']]],
   ['M11 settle pays the run-up meter instead of the ladder',
@@ -832,14 +926,19 @@ const MUTANTS = [
   ['M12 a power pellet advances the rung',
    [["s.pelletsEaten += 1;\n    if (s.pelletsLeftOnBoard > 0)",
      "s.pelletsEaten += 1;\n    if (kind === 'game' && s.rung + 1 < XL.capRung()) s.rung = XL.rungAfter(s.rung, XL.CLIMB);\n    if (s.pelletsLeftOnBoard > 0)"]]],
+  /* M13's anchor is DISAMBIGUATED: the same guard line appears three times in
+   * js/xlround.js (eatDot, eatPowerPellet, and a `return false` variant), and
+   * String.replace takes the first — so the mutant named "a settled round can
+   * still eat dots" was only ever eatDot's by luck of ordering. It now carries
+   * the comment line above it, which is unique to eatDot. */
   ['M13 a settled round can still eat dots',
-   [["if (kind !== 'runup' && kind !== 'game') return 'ignored';",
-     "if (kind === 'bet-entry') return 'ignored';"]]],
+   [["    var kind = s.phase.kind;\n    if (kind !== 'runup' && kind !== 'game') return 'ignored';\n    var P = priv(s);",
+     "    var kind = s.phase.kind;\n    if (kind === 'bet-entry') return 'ignored';\n    var P = priv(s);"]]],
   ['M14 grabRope tests only rope.dropped (the phase guard removed)',
    [[ROPE_LIVE_LINE, 'function ropeIsLive(s) { return s.rope.dropped; }']]],
   ['M15 a stall consumes the dot (the guard moved after the counters)',
-   [["if (!tapeReady(s.tape.dot)) { topUp(s.tape.dot, s.seed); emit(s, { type: 'stall' }); return 'stall'; }\n\n    s.dotsEaten += 1;\n    s.dotsLeftOnBoard -= 1;",
-     "s.dotsEaten += 1;\n    s.dotsLeftOnBoard -= 1;\n    if (!tapeReady(s.tape.dot)) { topUp(s.tape.dot, s.seed); emit(s, { type: 'stall' }); return 'stall'; }\n"]]],
+   [["if (!tapeReady(P.tape.dot)) { topUp(P.tape.dot, P.seed); emit(s, { type: 'stall' }); return 'stall'; }\n\n    s.dotsEaten += 1;\n    s.dotsLeftOnBoard -= 1;",
+     "s.dotsEaten += 1;\n    s.dotsLeftOnBoard -= 1;\n    if (!tapeReady(P.tape.dot)) { topUp(P.tape.dot, P.seed); emit(s, { type: 'stall' }); return 'stall'; }\n"]]],
   ['M16 the tape chains off the pace of eating (block-dependent draws)',
    [['tape.vals[(i - 1) & TAPE_MASK] = drawFromDigest(SYNC_DIGEST(SCRATCH));',
      'tape.vals[(i - 1) & TAPE_MASK] = (drawFromDigest(SYNC_DIGEST(SCRATCH)) ^ (tape.taken >>> 0)) >>> 0;']]],
@@ -892,7 +991,7 @@ async function veroCatch(src) {
     const rng = pcg32(0xD07, 0xC0);
     for (let i = 0; i < 400; i++) {
       const st = mod.makeState(); st.fakeBusts = true;
-      mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
       let g = 0;
       while (st.phase.kind !== 'settled' && g++ < 5000) {
         const v = mod.eatDot(st); if (v === 'ignored' || v === 'stall') break;
@@ -915,7 +1014,7 @@ async function veroCatch(src) {
       const seed = seedFrom(rng);
       for (let d = 1; d <= 60; d++) {
         const st = mod.makeState(); st.fakeBusts = false;
-        mod.commitSyncWithSeed(st, seed, new Uint8Array(8));
+        mod.commitSyncWithSeed(st, seed, CSV);
         let alive = true;
         for (let q = 0; q < d; q++) { const v = mod.eatDot(st); if (v === 'bust' || v === 'cap' || v === 'ignored') { alive = false; break; } }
         if (!alive) continue;
@@ -936,7 +1035,7 @@ async function veroCatch(src) {
     const rng = pcg32(0xD0B1, 0x5E77);
     for (let i = 0; i < 400; i++) {
       const st = mod.makeState(); st.fakeBusts = true;
-      mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
       let g = 0;
       while (st.phase.kind !== 'settled' && g++ < 5000) {
         const v = mod.eatDot(st); if (v === 'ignored' || v === 'stall') break;
@@ -956,7 +1055,7 @@ async function veroCatch(src) {
     let reached = 0;
     for (let i = 0; i < 12000; i++) {
       const st = mod.makeState(); st.fakeBusts = false;
-      mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
       let g = 0, dropDot = 0, cell = null;
       while (st.phase.kind !== 'settled' && g++ < 200) {
         const before = st.rope.dropped;
@@ -983,8 +1082,12 @@ async function veroCatch(src) {
     let dead = 0;
     for (let i = 0; i < 6000; i++) {
       const st = mod.makeState(); st.fakeBusts = false;
-      mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
-      const alive = st.sealed.survivesRunup, dd = st.sealed.deathDot;
+      mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
+      /* RE-KEYED 2026-08-25: was st.sealed. The seal moved into a private
+       * WeakMap; __privateSeam() is the harness door and it refuses where a
+       * document exists. */
+      const SL = mod.__privateSeam(st);
+      const alive = SL.sealed.survivesRunup, dd = SL.sealed.deathDot;
       let g = 0;
       while (st.phase.kind !== 'settled' && g++ < 3000) {
         if (mod.eatDot(st) === 'ignored') break;
@@ -1006,7 +1109,7 @@ async function veroCatch(src) {
     let relights = 0;
     for (let i = 0; i < 1200; i++) {
       const st = mod.makeState(); st.fakeBusts = false;
-      mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
       let g = 0, cleared = 0;
       while (st.phase.kind !== 'settled' && g++ < 20000) {
         const rB = st.rung, bB = st.boardsCleared, lB = st.dotsLeftOnBoard, inG = st.phase.kind === 'game';
@@ -1029,9 +1132,16 @@ async function veroCatch(src) {
     const forced = (buf) => {
       const out = new Uint8Array(32);
       if (buf.length !== SPEC.prfInputBytes) return out;
-      const off = SPEC.seedBytes + SPEC.tagFieldBytes;
+      /* RE-KEYED 2026-08-25. `off` was seedBytes + tagFieldBytes = 40, which
+       * is now the TAG offset, and the tag was read from 32..35, which is now
+       * the CLIENT SEED. Both silently: the tag decoded to '', every branch
+       * fell through to v = 0, and the forced climb forced nothing. The V9
+       * assertion below requires cappedOut, so an inert forcing is a red
+       * rather than a quiet pass — but only because somebody checked. */
+      const off = SPEC.counterOff;
       const i = ((buf[off] << 24) | (buf[off+1] << 16) | (buf[off+2] << 8) | buf[off+3]) >>> 0;
-      const tag = String.fromCharCode(buf[32], buf[33], buf[34], buf[35]).replace(/\0/g, '');
+      let tag = '';
+      for (let k = 0; k < SPEC.tagFieldBytes; k++) { const c = buf[SPEC.tagOff + k]; if (c !== 0) tag += String.fromCharCode(c); }
       let v = 0;
       if (tag === 'seal') v = 0xffffffff;
       else if (tag === 'dot') v = i <= SPEC.runupRungs ? 0x80000000 : 0x00000000;
@@ -1041,7 +1151,7 @@ async function veroCatch(src) {
     const fm = loadRound(src); fm.__installSyncDigest(forced);
     const st = fm.makeState(); st.fakeBusts = false;
     const wager = st.wagerLamports, bal0 = st.balanceLamports;
-    fm.commitSyncWithSeed(st, new Uint8Array(32), new Uint8Array(8));
+    fm.commitSyncWithSeed(st, new Uint8Array(32), CSV);
     let g = 0, v = '';
     while (st.phase.kind !== 'settled' && g++ < 40000) v = fm.eatDot(st);
     if (!st.outcome) return false;
@@ -1060,7 +1170,7 @@ async function veroCatch(src) {
     let sum = 0, sq = 0;
     for (let i = 0; i < N; i++) {
       const st = mod.makeState(); st.fakeBusts = false;
-      mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
       let g = 0;
       while (st.phase.kind !== 'settled' && g++ < 200000) {
         if (st.phase.kind === 'game' && st.rung >= 300) { mod.grabRope(st); break; }
@@ -1080,7 +1190,7 @@ async function veroCatch(src) {
     let seen = 0;
     for (let i = 0; i < 900; i++) {
       const st = mod.makeState(); st.fakeBusts = false;
-      mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seedFrom(rng), CSV);
       let g = 0, clears = 0;
       while (st.phase.kind !== 'settled' && g++ < 20000) {
         const lB = st.dotsLeftOnBoard, bB = st.boardsCleared, rB = st.rung;
@@ -1108,7 +1218,7 @@ async function veroCatch(src) {
         const seed = seedFrom(rng);
         const ref = drive(mod, seed, 'plain', { fakeBusts: true, grabAtRung: 1500 });
         const st = A.makeState(); st.fakeBusts = true;
-        await A.commitWithSeed(st, seed, new Uint8Array(8));
+        await A.commitWithSeed(st, seed, CSV);
         const path = []; let g = 0;
         while (st.phase.kind !== 'settled' && g++ < 400000) {
           const v = A.eatDot(st);
@@ -1165,12 +1275,110 @@ async function partE() {
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
+ * PART A0 — THE TWO THINGS THAT MAKE EVERY OTHER CHECK IN THIS FILE REAL
+ * ══════════════════════════════════════════════════════════════════════════ */
+function partA0() {
+  say('\n===== PART A0 . THE SPEC, AND THE ANCHORS =====\n');
+
+  /* A0a — DOES THE PUBLISHED SPEC STILL DESCRIBE THE IMPLEMENTED DERIVATION?
+   *
+   * This whole file's contract is that SPEC is transcribed from
+   * docs/SPEC-XL-ROUND.md and never read off the module. So when the module
+   * changed its PRF input on 2026-08-25 and the document did not, this probe
+   * could not simply adopt the new number — that would be the verifier taking
+   * the maker's word for the one thing it exists to check independently.
+   *
+   * The layout constants in SPEC are therefore an explicit, attributed
+   * AMENDMENT, and this assertion is the flag on it: the document must name the
+   * client seed. It is RED until docs/SPEC-XL-ROUND.md is updated.
+   *
+   * WHY THAT IS WORTH A RED RATHER THAN A NOTE. The spec is what an outside
+   * verifier builds from. Built from the text as it stands, they lay out
+   * seed || tag || counter, 44 bytes, hash it, reproduce NOTHING, and conclude
+   * the receipts are forged. A provably-fair scheme whose published derivation
+   * is not its implemented derivation is not provably fair, no matter how
+   * correct the implementation is — and this one IS correct. The defect is one
+   * line of documentation, and it is a real defect, so it gets a real red. */
+  const specSrc = readFileSync('docs/SPEC-XL-ROUND.md', 'utf8');
+  const namesClientSeed = /clientSeed|client seed/i.test(specSrc);
+  const line85 = specSrc.includes(SPEC.specLine85);
+  ok('A0a docs/SPEC-XL-ROUND.md describes the derivation the module implements (the client seed is IN the spec)',
+     namesClientSeed && !line85,
+     'the spec mentions a client seed: ' + namesClientSeed +
+     ';  it still prescribes ' + JSON.stringify(SPEC.specLine85) + ': ' + line85 +
+     '\n         THE MODULE IMPLEMENTS: SHA-256(serverSeed(32) || clientSeed(8) || tag(8) || counter(4)) = ' +
+     M.PRF_INPUT_BYTES + ' bytes, offsets ' + M.CLIENT_SEED_OFF + '/' + M.TAG_OFF + '/' + M.COUNTER_OFF +
+     '\n         THE SPEC PRESCRIBES:   SHA-256(seed || tag || counter) = ' +
+     (SPEC.seedBytes + SPEC.tagFieldBytes + SPEC.counterBytes) + ' bytes' +
+     '\n         The module is RIGHT and the document is STALE. The fix is one line of docs/SPEC-XL-ROUND.md:' +
+     '\n           replace  crypto.subtle.digest(\'SHA-256\', seed || tag || counter)' +
+     '\n           with     crypto.subtle.digest(\'SHA-256\', serverSeed || clientSeed || tag || counter)' +
+     '\n         and state the widths: serverSeed 32, clientSeed 8 (fixed-width, ALWAYS present, refused at any other' +
+     '\n         length), tag 8 zero-padded, counter 4 big-endian. The client-seed field must be documented as' +
+     '\n         fixed-width, because that is what keeps the tag at a constant offset so prf("do",11) cannot alias' +
+     '\n         prf("do1",1).');
+
+  /* A0b — the module's layout matches the AMENDED spec, byte for byte, on a
+   * NON-ZERO client seed. On an all-zero one this passes against a module that
+   * has no client-seed field at all. */
+  {
+    const b = M.prfInput(new Uint8Array(SPEC.seedBytes), CSV, 'dot', 258);
+    let csOk = true;
+    for (let k = 0; k < SPEC.clientSeedBytes; k++) if (b[SPEC.clientSeedOff + k] !== CSV[k]) csOk = false;
+    const tag = String.fromCharCode(b[SPEC.tagOff], b[SPEC.tagOff + 1], b[SPEC.tagOff + 2]);
+    const o = SPEC.counterOff;
+    const ctr = ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+    let refused = 0;
+    for (const bad of [null, undefined, new Uint8Array(0), new Uint8Array(7), new Uint8Array(9)]) {
+      try { M.prfInput(new Uint8Array(SPEC.seedBytes), bad, 'dot', 1); } catch (e) { refused++; }
+    }
+    ok('A0b the PRF input is the AMENDED layout: ' + SPEC.prfInputBytes + ' bytes, client seed at ' + SPEC.clientSeedOff +
+       ', tag at ' + SPEC.tagOff + ', counter at ' + SPEC.counterOff + ', and a wrong-length client seed is REFUSED',
+       b.length === SPEC.prfInputBytes && csOk && tag === 'dot' && ctr === 258 && refused === 5,
+       'length ' + b.length + ', client seed lands at its own offset: ' + csOk + ', tag decodes to "' + tag +
+       '", counter decodes to ' + ctr + ', ' + refused + '/5 wrong-length client seeds refused (not padded, not truncated)');
+  }
+
+  /* A0c — EVERY MUTATION ANCHOR STILL APPLIES, EXACTLY ONCE.
+   *
+   * The sweep in part E is this probe's only real teeth against a module that
+   * looks right. It writes 20 mutants and re-runs a boiled-down probe on each.
+   * On 2026-08-25 FIVE of those anchors had stopped matching js/xlround.js —
+   * s.sealed -> P.sealed, s.tape -> P.tape, s.seed -> P.seed, and a reshaped
+   * pellet branch — and a sixth matched THREE places, so String.replace was
+   * silently mutating whichever came first rather than the function the mutant
+   * is named after. partE printed "EDIT DID NOT APPLY" and exited 0.
+   *
+   * A sweep that reports twenty controls and runs fifteen is worse than no
+   * sweep. This runs under 'all', not only inside the slow sweep, so the rot is
+   * caught by the cheap run. EXACTLY ONCE matters as much as AT LEAST ONCE: an
+   * ambiguous anchor is a mutant nobody can name. */
+  {
+    const stale = [], ambiguous = [];
+    MUTANTS.forEach(([name, edits], i) => {
+      const id = 'M' + String(i + 1).padStart(2, '0');
+      for (const [from] of edits) {
+        const n = XLROUND_SRC.split(from).length - 1;
+        if (n === 0) stale.push(id + ' (' + name.slice(4, 44) + ')');
+        else if (n > 1) ambiguous.push(id + ' x' + n);
+      }
+    });
+    ok('A0c all ' + MUTANTS.length + ' mutation anchors still match js/xlround.js EXACTLY ONCE',
+       stale.length === 0 && ambiguous.length === 0,
+       stale.length + ' stale, ' + ambiguous.length + ' ambiguous' +
+       (stale.length ? '\n         STALE (match nothing — the mutant cannot be built, so the control is dead): ' + stale.join(', ') : '') +
+       (ambiguous.length ? '\n         AMBIGUOUS (match more than once — String.replace takes the first, which may not be the site the mutant is named after): ' + ambiguous.join(', ') : ''));
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
  * MAIN
  * ══════════════════════════════════════════════════════════════════════════ */
 const PART = (process.argv[2] || 'all').toLowerCase();
 const SC = Number(process.argv[3] || 1);
 say('VEROTTY probe of js/xlround.js  ·  part=' + PART + '  scale=' + SC);
 
+if (PART === 'all' || PART === 'a' || PART === '0') { partA0(); }
 if (PART === 'all' || PART === 'a') { partA(Math.round(200 * SC)); partA4(); }
 if (PART === 'all' || PART === 'b') { partB(Math.round(300 * SC)); }
 if (PART === 'all' || PART === 'c') { partC(Math.round(120 * SC)); partC5(); partC6(); }

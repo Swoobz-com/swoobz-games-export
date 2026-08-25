@@ -1,0 +1,22 @@
+{
+ "N": 2000,
+ "baselineRed": [
+  "5e",
+  "8c",
+  "9b"
+ ],
+ "rows": [
+  {
+   "id": "M06",
+   "name": "the sealed death fires on >= its dot, not ===",
+   "n": 20000,
+   "verdict": "EQUIV",
+   "by": [],
+   "controlOnly": [
+    "10d",
+    "10z"
+   ],
+   "known": "a TRUE EQUIVALENT: the dot counter steps by exactly 1, so `dotsEaten >= deathDot` first fires on the same dot as `dotsEaten === deathDot`. There is no observable difference to catch. (HANDOFF section 3 recorded the same finding.)"
+  }
+ ]
+}

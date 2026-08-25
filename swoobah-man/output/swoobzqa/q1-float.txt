@@ -1,0 +1,101 @@
+--- js/xlmath.js : 594 lines; stripped 36 block comments, 17 line comments, 91 strings, 0 templates, 0 regex literals
+--- js/xlround.js : 967 lines; stripped 68 block comments, 26 line comments, 104 strings, 0 templates, 0 regex literals
+
+=========== HITS IN CODE (comments and strings removed) ===========
+
+DECIMAL_LITERAL: 0 line(s)
+DECIMAL_LEADING_DOT: 0 line(s)
+EXPONENT_LITERAL: 0 line(s)
+MATH_RANDOM: 0 line(s)
+DATE_NOW: 0 line(s)
+PERFORMANCE_NOW: 0 line(s)
+PARSE_FLOAT: 0 line(s)
+PARSE_INT: 0 line(s)
+TO_FIXED: 0 line(s)
+TO_PRECISION: 0 line(s)
+EXPONENT_OPERATOR: 0 line(s)
+NUMBER_CAST: 1 line(s)
+  [INERT] js/xlround.js:393:15  x1  «Number(»
+      | var idx = Number((uNum * ROPE_CELLS) / XL.U_DEN);
+      -> Number(bigint) of a rope-cell INDEX in [0,154), fail-closed range-checked on the next line. Not a money quantity.
+MATH_CALL: 2 line(s)
+  [INERT] js/xlround.js:277:16  x1  «Math.min»
+      | var want = Math.min(n, TAPE_WINDOW - (tape.ready - tape.taken));
+      -> fillAsync: Math.min(n, TAPE_WINDOW - (ready-taken)) — a draw COUNT, integers under 512. Not money, not a rate.
+  [INERT] js/xlround.js:588:21  x1  «Math.min»
+      | s.runupRung = Math.min(s.runupRung + 1, XL.RUNUP_RUNGS);
+      -> eatDotRunup: Math.min(s.runupRung + 1, XL.RUNUP_RUNGS) — a RUNG INDEX in [0,40]. The run-up meter is read back through XL.runupValueBps(rung), which is BigInt(rung)*250n. No float touches money.
+UNARY_PLUS_COERCE: 0 line(s)
+DIVISION: 19 line(s)
+  [INERT] js/xlmath.js:108:67  x1  «/»
+      | var DEATH_WEIGHT_TOTAL = BigInt(RUNUP_RUNGS * (RUNUP_RUNGS + 1) / 2);
+      -> DEATH_WEIGHT_TOTAL = BigInt(40*41/2): Number arithmetic on 3 small exact integers (1640/2=820) evaluated ONCE at load, then converted to BigInt. 40*41 = 1640 is exactly representable; the /2 is exact. selfCheck section 2 re-derives it.
+  [MONEY] js/xlmath.js:175:57  x2  «/ /»
+      | var next = (L[L.length - 1] * STEP_NUM + STEP_DEN / 2n) / STEP_DEN;
+      -> THE LADDER RECURRENCE. Both operands are BigInt (L[..]*STEP_NUM + STEP_DEN/2n) / STEP_DEN — BigInt division, floor. STEP_DEN/2n is BigInt/BigInt. This is the ONE documented half-up rounding; see Q7.
+  [MONEY] js/xlmath.js:282:45  x1  «/»
+      | bC = (w.climb * U_DEN + w.total - 1n) / w.total;
+      -> BAND_CLIMB threshold: (w.climb*U_DEN + w.total - 1n)/w.total — all BigInt, ceil-by-add-den-minus-one.
+  [MONEY] js/xlmath.js:284:67  x1  «/»
+      | BAND_CUT[rung] = ((w.climb + w.cut) * U_DEN + w.total - 1n) / w.total;
+      -> BAND_CUT threshold: same shape, all BigInt.
+  [MONEY] js/xlmath.js:305:37  x1  «/»
+      | return (wagerLamports * mulBps) / ONE_X_BPS;      // floor toward zero
+      -> settleLamports: (wagerLamports * mulBps) / ONE_X_BPS — both BigInt, floor toward zero. THE settlement rounding.
+  [PRESENTATION] js/xlmath.js:310:21  x1  «/»
+      | var whole = bps / ONE_X_BPS;
+      -> formatMultiplier whole part, BigInt/BigInt.
+  [PRESENTATION] js/xlmath.js:316:43  x1  «/»
+      | var thousandths = (bps % ONE_X_BPS) / 10n;
+      -> formatMultiplier thousandths, BigInt/BigInt.
+  [PRESENTATION] js/xlmath.js:319:40  x1  «/»
+      | var hundredths = (bps % ONE_X_BPS) / 100n;
+      -> formatMultiplier hundredths, BigInt/BigInt.
+  [INERT] js/xlmath.js:390:34  x1  «/»
+      | bustPpm.push(pw.bust * PPM / pw.total);
+      -> selfCheck 0b: pw.bust * PPM / pw.total, all BigInt, load-time assertion only.
+  [INERT] js/xlmath.js:391:36  x1  «/»
+      | climbPpm.push(pw.climb * PPM / pw.total);
+      -> selfCheck 0b: pw.climb * PPM / pw.total, all BigInt.
+  [INERT] js/xlmath.js:433:71  x1  «/»
+      | if (DEATH_WEIGHT_TOTAL !== BigInt(RUNUP_RUNGS * (RUNUP_RUNGS + 1) / 2)) {
+      -> selfCheck section 2: BigInt(40*41/2) restated — Number arithmetic on exact small ints, load-time only.
+  [INERT] js/xlmath.js:439:59  x1  «/»
+      | var uLast = (cum * U_DEN + DEATH_WEIGHT_TOTAL - 1n) / DEATH_WEIGHT_TOTAL - 1n;
+      -> selfCheck section 2 boundary draw, all BigInt.
+  [INERT] js/xlmath.js:448:58  x1  «/»
+      | var uDeadLast = (DEATH_NUM * U_DEN + DEATH_DEN - 1n) / DEATH_DEN - 1n;
+      -> selfCheck section 2 the 4% coin boundary, all BigInt.
+  [INERT] js/xlmath.js:499:25  x1  «/»
+      | var BAND = STEP_DEN / 2n;                    // the one legal rounding
+      -> selfCheck section 4: BAND = STEP_DEN / 2n, BigInt.
+  [INERT] js/xlmath.js:547:51  x1  «/»
+      | var uc = (pw.climb * U_DEN + pw.total - 1n) / pw.total - 1n;
+      -> selfCheck section 6 climb boundary, all BigInt.
+  [INERT] js/xlmath.js:550:62  x1  «/»
+      | var ut = ((pw.climb + pw.cut) * U_DEN + pw.total - 1n) / pw.total - 1n;
+      -> selfCheck section 6 cut boundary, all BigInt.
+  [INERT] js/xlround.js:393:42  x1  «/»
+      | var idx = Number((uNum * ROPE_CELLS) / XL.U_DEN);
+      -> ropeCellForDraw: (uNum * ROPE_CELLS) / XL.U_DEN — BigInt/BigInt, then Number() of an index in [0,154).
+  [INERT] js/xlround.js:850:64  x1  «/»
+      | var lastU = (BigInt(b + 1) * XL.U_DEN + ROPE_CELLS - 1n) / ROPE_CELLS - 1n;
+      -> selfCheck section 2: rope-bucket boundary draw, all BigInt, load-time only.
+  [INERT] js/xlround.js:904:36  x1  «/»
+      | var fc = 0, badIdx = [0, -1, 1 / 3, NaN, '7', 0x100000000];
+      -> selfCheck section 4: 1/3 as a deliberate NON-INTEGER probe fed to prfInput() to prove it fails closed. Written as 1/3 precisely so the file contains no float LITERAL. Never evaluated in a money path.
+MODULO: 2 line(s)
+  [PRESENTATION] js/xlmath.js:316:30  x1  «%»
+      | var thousandths = (bps % ONE_X_BPS) / 10n;
+      -> formatMultiplier bps % ONE_X_BPS, BigInt.
+  [PRESENTATION] js/xlmath.js:319:27  x1  «%»
+      | var hundredths = (bps % ONE_X_BPS) / 100n;
+      -> formatMultiplier bps % ONE_X_BPS, BigInt.
+
+=========== VERDICT ===========
+float LITERALS in code (either file):        0   (js/xlround.js:905 claim HOLDS for both files)
+Math.random / Date.now / parseFloat / parseInt / toFixed / ** : 0
+classified MONEY 4 | PRESENTATION 5 | INERT 15 | UNCLASSIFIED 0
+load + selfCheck of js/xlmath.js under a BigInt-strict engine: PASS — settleLamports(bigint, NUMBER) threw: "swoobah-xl: bad multiplier"
+
+PASS — no float literal, no banned float call, every division classified

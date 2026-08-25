@@ -252,6 +252,7 @@
     ropeCell: null, grabCell: null,
     refuseUntilMs: 0,
 
+    meterBps: 0n,                       // the meter, off the round's 'dot' event
     hudHold: null,                      // the frozen readout while a Buster closes
     preDotHud: null,                    // the readout as it was BEFORE this dot
     boardGen: 0,                        // bumped whenever the eaten mask is replaced
@@ -329,7 +330,16 @@
     relight: 1, buster: 1, cashout: 1, bust: 1, reset: 1,
   };
 
-  RD.subscribe(function (s, evt) {
+  /* SCOPED TO OUR STATE, AND DISPOSABLE.
+   *
+   * The round module's listener list is module-level, so before it took a state
+   * argument this callback was handed every event of every state that existed
+   * and filtered by hand. The hand filter is still here — it costs nothing and
+   * it is the thing that would catch a scoping bug — but the subscription now
+   * says which round it is about, and it hands back a disposer this layer can
+   * call if it is ever torn down. A listener with no way off the list is a leak
+   * that only shows up in the second thing you build. */
+  var unsubscribeRound = RD.subscribe(function (s, evt) {
     if (s !== round) return;            // another state object; not ours
     switch (evt.type) {
       case 'commit':
@@ -337,6 +347,23 @@
         play.eaten = new Uint8Array(COLS * ROWS);
         play.boardGen += 1;
         play.banner = '';
+        play.meterBps = 0n;             // the meter starts on nothing
+        break;
+
+      case 'dot':
+        /* THE METER, FROM THE EVENT THAT MOVED IT.
+         *
+         * `evt.rung` is not one scale: it is runupRung (0..40, where 40 IS
+         * 1.00x) in the run-up and the ladder rung (0..2438, where 0 IS 1.00x)
+         * in the game. A HUD bound to it reads 40 and then reads 1 on the dot
+         * that makes the player whole — the meter appears to collapse at the
+         * exact moment they stop being able to lose their stake.
+         *
+         * `evt.multiplierBps` is the same number in both phases, so this layer
+         * takes that and nothing else. It is cross-checked against the round's
+         * own readout every frame by _qa-xl-play.mjs, which is what stops the
+         * two drifting apart silently. */
+        play.meterBps = evt.multiplierBps;
         break;
 
       case 'rope-drop':
@@ -386,7 +413,7 @@
       default: break;
     }
     if (REPAINT_ON[evt.type] && needsPaint) needsPaint();
-  });
+  }, round);
 
   /* ═════════════════════════════════════════════════════════════════════════
    * ⚠ THE HUNTER
@@ -659,17 +686,34 @@
     return (neg ? '-' : '') + whole.toString() + '.' + cents.toString().padStart(2, '0');
   }
 
-  /** Everything the HUD shows, taken in one consistent snapshot. */
+  /** Everything the HUD shows, taken in one consistent snapshot.
+   *
+   *  `multiplierBps` IS THE METER AND IT IS ON ONE SCALE for the whole round —
+   *  0.000x at the first dot, 1.000x the moment the player is whole, and up the
+   *  ladder from there. It is read off the round's own `meterBps`, which is the
+   *  same number the 'dot' event carries; `play.meterBps` is that event's value
+   *  and the two are asserted equal every frame by the gate. There is
+   *  deliberately NO `rung` in this object: the round has two rung scales and a
+   *  HUD that shows one of them without its phase is showing a number that
+   *  means different things at different times.
+   *
+   *  The pellet pair is the PER-BOARD one. `round.pelletsEaten` is the round's
+   *  lifetime count and does not reset on a relight, so a "n of 4" built from
+   *  it prints 5 of 4 on the second board. */
   function readout() {
     return {
       phase: round.phase.kind,
-      multiplierBps: RD.liveMultiplierBps(round),
+      multiplierBps: RD.meterBps(round),
+      meterBps: play.meterBps,
       valueLamports: RD.liveValueLamports(round),
       balanceLamports: round.balanceLamports,
       wagerLamports: round.wagerLamports,
       dotsLeft: round.dotsLeftOnBoard,
       dotsEaten: round.dotsEaten,
       boardsCleared: round.boardsCleared,
+      pelletsThisBoard: round.pelletsEatenThisBoard,
+      pelletsLeftOnBoard: round.pelletsLeftOnBoard,
+      pelletsEatenThisRound: round.pelletsEaten,
       ropeLive: RD.ropeIsLive(round),
       whole: RD.isWhole(round),
     };
@@ -784,6 +828,13 @@
     return true;
   }
 
+  /** Open a new bet.
+   *
+   *  A LIVE ROUND IS NOT RESET FROM HERE. `RD.newRound` refuses one, and this
+   *  layer does not reach for `RD.forfeitRound` on the player's behalf: the
+   *  forfeit throws a stake away and that has to be somebody's deliberate
+   *  choice, not the side effect of pressing the button that usually means
+   *  "again". A live round is finished by the rope or by the Buster. */
   function startRound() {
     if (round.phase.kind === 'settled') RD.newRound(round);
     if (round.phase.kind !== 'bet-entry') return Promise.resolve(false);
@@ -861,6 +912,7 @@
     __forceBuster: function (fake, dot) { onBuster({ type: 'buster', fake: !!fake, dot: dot }); },
     __readout: readout,
     __resetWalker: resetWalker,
+    __unsubscribeRound: function () { return unsubscribeRound(); },
     __placeAt: function (col, row) {
       /* Put the walker on a named square. It changes nothing a player could not
        * have reached by walking; it only saves the gate the walk. */

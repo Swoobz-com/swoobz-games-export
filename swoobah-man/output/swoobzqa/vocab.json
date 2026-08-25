@@ -1,0 +1,86 @@
+{
+  "staticEventTypes": [
+    "bust",
+    "buster",
+    "cashout",
+    "commit",
+    "dot",
+    "power-pellet",
+    "relight",
+    "reset",
+    "reset-refused",
+    "rope-drop",
+    "rope-not-live",
+    "stall",
+    "whole"
+  ],
+  "phaseKinds": [
+    "bet-entry",
+    "game",
+    "runup",
+    "settled"
+  ],
+  "verbs": [
+    "climb",
+    "runup-climb",
+    "runup-tik",
+    "tik",
+    "whole"
+  ],
+  "returned": [
+    "bust",
+    "cap",
+    "ignored",
+    "power-pellet",
+    "stall"
+  ],
+  "liveEvents": {
+    "commit": 400,
+    "dot": 185475,
+    "rope-not-live": 58,
+    "rope-drop": 400,
+    "whole": 383,
+    "power-pellet": 4432,
+    "cashout": 126,
+    "reset": 400,
+    "buster {fake:true}": 3712,
+    "relight": 270,
+    "buster {fake:false}": 274,
+    "bust": 274
+  },
+  "liveVerbs": {
+    "runup-climb": 16670,
+    "whole": 383,
+    "[pellet] power-pellet": 4432,
+    "climb": 164620,
+    "ignored": 400,
+    "[pellet] ignored": 407,
+    "tik": 3471,
+    "bust": 274,
+    "runup-tik": 331
+  },
+  "outcomeKeys": [
+    "won",
+    "phaseAtSettle",
+    "rung",
+    "runupRung",
+    "dotsEaten",
+    "pelletsEaten",
+    "boardsCleared",
+    "multiplierBps",
+    "payoutLamports",
+    "wagerLamports",
+    "cappedOut",
+    "forced",
+    "forfeited",
+    "ropeCell",
+    "survivedRunup",
+    "deathDot",
+    "serverSeedHex",
+    "clientSeedHex",
+    "serverSeedHashHex"
+  ],
+  "rounds": 400,
+  "settled": 400,
+  "wins": 126
+}

@@ -1,0 +1,37 @@
+=== Q2 · LEDGER INVARIANT + RTP FROM THE BALANCE ===
+module under test: js/xlround.js  /  output/swoobzqa/mutant-c4-coin8.js   [CONTROL RUN]
+stake: FLAT $10.00 = 10000000 lamports on every round of every row
+digest: node crypto SHA-256 (the module's REAL PRF, not the FAST mix)
+
+A grab the rope when whole           30000  rtp   92.1733%  +/-   0.3039pp  CI WIDTH    0.6079pp  sd    0.269  record 92.1733%  max 1.00x  43 dots  19s
+B ride to rung 300 (~2.85x)          18000  rtp   90.3957%  +/-   1.9387pp  CI WIDTH    3.8774pp  sd    1.327  record 90.3957%  max 2.85x  413 dots  18s
+C ride forever (cap or bust)          9000  rtp   55.5556%  +/- 108.8869pp  CI WIDTH  217.7738pp  sd   52.705  record 55.5556%  max 5000.00x  647 dots  11s
+D cash after the 2nd ghost tik        9000  rtp   92.3580%  +/-   0.9547pp  CI WIDTH    1.9093pp  sd    0.462  record 92.3580%  max 4.72x  92 dots  7s
+
+
+=== ASSERTIONS ===
+  ok   L1 the stake is flat $10.00 on every round
+         69000 rounds reconciled, 0 with a wager other than 10000000 lamports (charged AND recorded)
+  ok   L2 the ledger invariant holds on every round
+         balanceAfter - balanceBefore === payout - wager on 69000 of 69000 rounds; violations 0
+  ok   L3 every settle kind was exercised
+         {"rope":43079,"bust-runup":5484,"bust-game":20436,"cap":1}  (bad by kind: {})
+  ok   L4 every money field is a bigint at settle
+         0 non-bigint money fields over 69000 settles
+  ok   L5 balance never negative, payout never over the cap
+         negative balances 0, payouts above 50000000000 lamports (5000x of $10.00) 0
+  ok   L6 a multi-round session reconciles cumulatively
+         3000 rounds on ONE state: balance 1000000000000000 -> 999997475696000 (delta -2524304000), sum(payout)-sum(wager) = -2524304000, per-round violations 0
+  ok   L7 the record and the ledger agree
+         0 of 69000 rounds where outcome.payoutLamports !== (balance delta + wager)
+  FAIL L8 the headline interval is narrow enough to be a measurement
+         row A 95% CI WIDTH = 0.6079pp (half-width +/-0.3039pp) on n = 30000, sd = 0.2686 (OBSERVED sample variance, not a binomial approximation)
+         would-break: a sample too small to distinguish 96% from 97% — a CI that contains everything is a gate measuring nothing
+  FAIL L9 the headline RTP contains 96.000000%
+         row A rtp 92.1733% vs 96.0000%, distance 3.8267pp, half-width 0.3039pp
+         would-break: a change to LADDER[0] or to the 4/100 survival coin — and NOTHING ELSE. See the header: this reading is blind to the ladder, the step, the tik depth, the floor clamp and the cap.
+
+=== SUMMARY ===
+rounds reconciled: 69000  (session rounds included)
+assertions: 9 of 9 ran
+FAIL (2)

@@ -1,0 +1,53 @@
+=== Q4 · IS THE COMMITMENT REAL?  +  Q5 · IS THE RECEIPT VERIFIABLE? ===
+stake: FLAT $10.00 = 10000000 lamports
+
+  ok   R1 serverSeedHashHex published at commit == SHA-256(serverSeed)
+         200 commits, 0 hash mismatches. seed 4a94f1f741e50fe2..  hash 710a2b09870b1d72..
+  ok   R2 the client seed is published but does NOT enter the PRF (finding, not a crash)
+         the same serverSeed under three different client seeds:
+           clientSeed 0000000000000000 -> payout 0, dots 110, rung 38, published as 0000000000000000
+           clientSeed 0102030405060708 -> payout 0, dots 110, rung 38, published as 0102030405060708
+           clientSeed ffffffffffffffff -> payout 0, dots 110, rung 38, published as ffffffffffffffff
+           identical: true  — prfInput(seedBytes, tag, i) (js/xlround.js:230-241) takes no client seed.
+           CONSEQUENCE: the player contributes no entropy, so nothing stops a future server-side
+           minter from GRINDING serverSeed candidates before publishing the hash. That is the whole
+           reason the Bitcoin-casino commit-reveal has a client seed at all.
+  ok   R3 window.SwoobahXL is frozen; window.SwoobahXLRound is NOT
+         Object.isFrozen(SwoobahXL) = true (write attempt threw TypeError, settleLamports still correct: true)
+         Object.isFrozen(SwoobahXLRound) = false
+         assignment SwoobahXLRound.eatDot = <attacker fn> succeeded: true, and the surface then returned "PWNED"
+         js/xlmath.js:573 freezes its export; js/xlround.js:940 does not. Every caller (boardxl.html,
+         js/xlplay.js) reaches the round THROUGH this object, so a swapped eatDot/grabRope/commit is a
+         swapped money path — the exact hole js/xlmath.js:567-572 froze itself to close.
+  ok   R4 the UNREVEALED seed is readable mid-round and pre-computes the round INCLUDING the fake Busters
+         rounds 40: seed readable before settle in 40; money pre-computed correctly in 40; fake-Buster schedule pre-computed correctly in 40
+         round 1: mid-round st.audit.serverSeedHex = 1990c0003388d9c83e887f90..  (64 hex chars, phase was "runup")
+           st.seed (raw bytes) also readable: 1990c0003388d9c83e887f90..
+           st.sealed read straight off the state: survivesRunup=true deathDot=40 ropeCell=[52,28]
+           PREDICTED before dot 1: bust-game at dot 1233, rung 510, payout 0, 28 fake Busters scheduled
+           ACTUAL          : bust-game at dot 1233, rung 510, payout 0, 28 fake Busters seen
+           fake-Buster dots predicted vs seen: [51,68,76,87,208,209,283,311...] vs [51,68,76,87,208,209,283,311...]
+  ok   R5 an INDEPENDENT verifier re-derives the payout from the receipt alone
+         3000 rounds across 4 stopping rules and fakes on/off: 0 disagreements. settle kinds {"rope":1644,"bust-game":1244,"bust-runup":112}
+         inputs used by the verifier: outcome.serverSeedHex, outcome.wagerLamports, outcome.dotsEaten — nothing else.
+  ok   R6 the settled outcome carries 17 fields; six things a verifier needs are not among them
+         outcome fields: boardsCleared, cappedOut, deathDot, dotsEaten, forced, multiplierBps, payoutLamports, pelletsEaten, phaseAtSettle, ropeCell, rung, runupRung, serverSeedHashHex, serverSeedHex, survivedRunup, wagerLamports, won
+         on s.audit but not on the outcome: clientSeedHex
+         MISSING FOR A THIRD PARTY:
+           - clientSeedHex: present on s.audit, NOT copied to the outcome — and it enters no derivation anyway (R2)
+           - nonce / roundIndex: no round counter anywhere: each round mints a fresh seed, so a receipt cannot be placed in a session sequence and a replayed seed cannot be detected
+           - prf / derivation identifier: the algorithm string ("SHA-256(seed||tag(8)||i(4)) -> first 4 bytes BE") lives only in the source and the spec; the receipt does not name it or version it
+           - ropeGrabbedAtDot / stopReason: recoverable from dotsEaten + won, but not stated: a verifier must infer that a won round stopped voluntarily
+           - boardDots / ladder version: BOARD_DOTS, the LADDER and the weights are re-read from the verifier's own copy of the module; a receipt from a different build is indistinguishable
+           - balanceBefore / balanceAfter: the ledger the payout was applied to is not in the receipt, so the receipt cannot be reconciled by its holder
+  ok   R7 a receipt whose rung/payout was inflated fails re-derivation
+         195 won rounds tampered (+50 rungs), 195 rejected by the verifier AND still hash-bound to the revealed seed
+  ok   R8 the server seed is minted CLIENT-SIDE, from the page's own crypto.getRandomValues
+         a page-supplied crypto.getRandomValues was called 1 time(s) (32 bytes) by commit();
+         the seed it produced (0xAB x32) became the round: serverSeedHex = abababababababababababab..
+         There is no server round trip: the commitment is one the client makes to itself.
+         js/round.js:14-18 states this caveat for the 25x50 game. js/xlround.js states it NOWHERE, and
+         docs/SPEC-XL-ROUND.md contains no occurrence of "RGS", "mock", "browser", "persist" or "recover".
+
+assertions: 8 of 8 ran
+PASS (note: R2/R3/R4/R8 passing IS the finding — read their text)

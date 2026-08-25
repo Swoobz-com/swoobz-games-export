@@ -1,0 +1,35 @@
+[
+ {
+  "id": "M13",
+  "name": "M13 a settled round can still eat dots",
+  "file": "output/vero-xlround/mut-M13.js",
+  "bytesDelta": -15,
+  "vero": [
+   "V4-rope",
+   "V5-double",
+   "V9-cap!"
+  ]
+ },
+ {
+  "id": "M14",
+  "name": "M14 grabRope tests only rope.dropped (the phase guard removed)",
+  "file": "output/vero-xlround/mut-M14.js",
+  "bytesDelta": -27,
+  "vero": [
+   "V1-seal!",
+   "V4-rope",
+   "V5-double",
+   "V9-cap"
+  ]
+ },
+ {
+  "id": "M15",
+  "name": "M15 a stall consumes the dot (the guard moved after the counters)",
+  "file": "output/vero-xlround/mut-M15.js",
+  "bytesDelta": 0,
+  "vero": [
+   "V4-rope",
+   "V11-async"
+  ]
+ }
+]

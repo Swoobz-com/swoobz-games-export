@@ -1,0 +1,1169 @@
+{
+  "snapshot": {
+    "js/xlmath.js": {
+      "bytes": 35196,
+      "lines": 614
+    },
+    "js/xlround.js": {
+      "bytes": 71789,
+      "lines": 1404
+    }
+  },
+  "perFile": {
+    "js/xlmath.js": {
+      "codeChars": 10904,
+      "commentChars": 19721,
+      "stringChars": 3086,
+      "tells": {
+        "EM-DASH": {
+          "comment": 35,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "EN-DASH": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "CURLY-SQ-OPEN": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "CURLY-SQ-CLOSE": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "CURLY-DQ-OPEN": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "CURLY-DQ-CLOSE": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "ELLIPSIS": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "NBSP": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "MINUS-SIGN": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "MIDDLE-DOT": {
+          "comment": 11,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "BULLET": {
+          "comment": 5,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "PRIME": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "NARROW-NBSP": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        }
+      },
+      "literalCount": 91
+    },
+    "js/xlround.js": {
+      "codeChars": 27576,
+      "commentChars": 37589,
+      "stringChars": 2707,
+      "tells": {
+        "EM-DASH": {
+          "comment": 75,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "EN-DASH": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "CURLY-SQ-OPEN": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "CURLY-SQ-CLOSE": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "CURLY-DQ-OPEN": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "CURLY-DQ-CLOSE": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "ELLIPSIS": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "NBSP": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "MINUS-SIGN": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "MIDDLE-DOT": {
+          "comment": 9,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "BULLET": {
+          "comment": 8,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "PRIME": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        },
+        "NARROW-NBSP": {
+          "comment": 0,
+          "string": 0,
+          "code": 0,
+          "stringLines": [],
+          "codeLines": []
+        }
+      },
+      "literalCount": 130
+    }
+  },
+  "allLiterals": {
+    "js/xlmath.js": [
+      {
+        "line": 87,
+        "raw": "'use strict'"
+      },
+      {
+        "line": 113,
+        "raw": "'swoobah-xl: run-up rung out of range'"
+      },
+      {
+        "line": 121,
+        "raw": "'swoobah-xl: run-up rung out of range'"
+      },
+      {
+        "line": 133,
+        "raw": "'bigint'"
+      },
+      {
+        "line": 134,
+        "raw": "'swoobah-xl: draw out of band [0, 2^32)'"
+      },
+      {
+        "line": 144,
+        "raw": "'bigint'"
+      },
+      {
+        "line": 145,
+        "raw": "'swoobah-xl: draw out of band [0, 2^32)'"
+      },
+      {
+        "line": 154,
+        "raw": "'swoobah-xl: run-up death draw fell off the end'"
+      },
+      {
+        "line": 176,
+        "raw": "'swoobah-xl: ladder stalled'"
+      },
+      {
+        "line": 186,
+        "raw": "'swoobah-xl: rung out of range'"
+      },
+      {
+        "line": 193,
+        "raw": "'swoobah-xl: bad rung'"
+      },
+      {
+        "line": 197,
+        "raw": "'climb'"
+      },
+      {
+        "line": 197,
+        "raw": "'cut'"
+      },
+      {
+        "line": 197,
+        "raw": "'bust'"
+      },
+      {
+        "line": 242,
+        "raw": "'swoobah-xl: bad rung'"
+      },
+      {
+        "line": 244,
+        "raw": "'swoobah-xl: no outcome at or past the cap rung, the round auto-cashes'"
+      },
+      {
+        "line": 256,
+        "raw": "'swoobah-xl: ghost tik unaffordable at rung '"
+      },
+      {
+        "line": 276,
+        "raw": "'bigint'"
+      },
+      {
+        "line": 277,
+        "raw": "'swoobah-xl: draw out of band [0, 2^32)'"
+      },
+      {
+        "line": 295,
+        "raw": "'swoobah-xl: bust has no rung'"
+      },
+      {
+        "line": 303,
+        "raw": "'bigint'"
+      },
+      {
+        "line": 303,
+        "raw": "'swoobah-xl: bad wager'"
+      },
+      {
+        "line": 304,
+        "raw": "'bigint'"
+      },
+      {
+        "line": 304,
+        "raw": "'swoobah-xl: bad multiplier'"
+      },
+      {
+        "line": 309,
+        "raw": "'0.00x'"
+      },
+      {
+        "line": 337,
+        "raw": "'.'"
+      },
+      {
+        "line": 337,
+        "raw": "'0'"
+      },
+      {
+        "line": 337,
+        "raw": "'x'"
+      },
+      {
+        "line": 340,
+        "raw": "'.'"
+      },
+      {
+        "line": 340,
+        "raw": "'0'"
+      },
+      {
+        "line": 340,
+        "raw": "'x'"
+      },
+      {
+        "line": 368,
+        "raw": "'swoobah-xl: the run-up is not 40 rungs'"
+      },
+      {
+        "line": 369,
+        "raw": "'swoobah-xl: the run-up step is not 0.025x a rung'"
+      },
+      {
+        "line": 370,
+        "raw": "'swoobah-xl: a run-up monster must cost 4 rungs (0.10x)'"
+      },
+      {
+        "line": 371,
+        "raw": "'swoobah-xl: the rope must fall on dot 10'"
+      },
+      {
+        "line": 372,
+        "raw": "'swoobah-xl: the run-up coin is not 4/100'"
+      },
+      {
+        "line": 373,
+        "raw": "'swoobah-xl: the game step is not +0.35% a dot'"
+      },
+      {
+        "line": 374,
+        "raw": "'swoobah-xl: a ghost tik must cost 30 rungs (about 10%)'"
+      },
+      {
+        "line": 375,
+        "raw": "'swoobah-xl: the ghost tik is not 2% of dots'"
+      },
+      {
+        "line": 376,
+        "raw": "'swoobah-xl: the cap is not 5000.00x'"
+      },
+      {
+        "line": 377,
+        "raw": "'swoobah-xl: 1.00x is not 10000 bps'"
+      },
+      {
+        "line": 379,
+        "raw": "'swoobah-xl: the cap is not at rung 2438, it is at '"
+      },
+      {
+        "line": 380,
+        "raw": "'swoobah-xl: rung 2438 is not 5000.00x'"
+      },
+      {
+        "line": 381,
+        "raw": "'swoobah-xl: board-clear (426 game dots) is not 4.4298x'"
+      },
+      {
+        "line": 408,
+        "raw": "'swoobah-xl: the ghost tik is not exactly 2% of dots at rung '"
+      },
+      {
+        "line": 415,
+        "raw": "'swoobah-xl: the floor-rung Buster is '"
+      },
+      {
+        "line": 415,
+        "raw": "' ppm, design says 3400'"
+      },
+      {
+        "line": 427,
+        "raw": "'swoobah-xl: the median per-dot Buster is '"
+      },
+      {
+        "line": 427,
+        "raw": "' ppm, design says 1440'"
+      },
+      {
+        "line": 430,
+        "raw": "'swoobah-xl: the median per-dot climb is '"
+      },
+      {
+        "line": 430,
+        "raw": "' ppm, design says 978600'"
+      },
+      {
+        "line": 436,
+        "raw": "'swoobah-xl: the Buster under the cap is '"
+      },
+      {
+        "line": 436,
+        "raw": "' ppm, expected 522'"
+      },
+      {
+        "line": 443,
+        "raw": "'swoobah-xl: run-up survival x 1.00x is not the target RTP'"
+      },
+      {
+        "line": 446,
+        "raw": "'swoobah-xl: the run-up must end on exactly 1.00x'"
+      },
+      {
+        "line": 448,
+        "raw": "'swoobah-xl: the run-up must start on nothing'"
+      },
+      {
+        "line": 449,
+        "raw": "'swoobah-xl: the game must start where the run-up ended'"
+      },
+      {
+        "line": 454,
+        "raw": "'swoobah-xl: death weights do not sum'"
+      },
+      {
+        "line": 461,
+        "raw": "'swoobah-xl: death dot '"
+      },
+      {
+        "line": 461,
+        "raw": "' does not own its last draw'"
+      },
+      {
+        "line": 464,
+        "raw": "'swoobah-xl: death dot '"
+      },
+      {
+        "line": 464,
+        "raw": "' bleeds into '"
+      },
+      {
+        "line": 469,
+        "raw": "'swoobah-xl: the 4% coin is short'"
+      },
+      {
+        "line": 470,
+        "raw": "'swoobah-xl: the 4% coin is long'"
+      },
+      {
+        "line": 479,
+        "raw": "'swoobah-xl: the run-up reaches 1.00x before its last rung'"
+      },
+      {
+        "line": 482,
+        "raw": "'swoobah-xl: the run-up meter does not climb at rung '"
+      },
+      {
+        "line": 494,
+        "raw": "'swoobah-xl: a run-up tik at the bottom must stay at 0'"
+      },
+      {
+        "line": 495,
+        "raw": "'swoobah-xl: the run-up tik does not clamp onto 0'"
+      },
+      {
+        "line": 496,
+        "raw": "'swoobah-xl: the run-up tik clamp is off by one'"
+      },
+      {
+        "line": 497,
+        "raw": "'swoobah-xl: a run-up tik at the top does not cost 0.10x'"
+      },
+      {
+        "line": 523,
+        "raw": "'swoobah-xl: weights do not sum at rung '"
+      },
+      {
+        "line": 526,
+        "raw": "'swoobah-xl: weight out of range at rung '"
+      },
+      {
+        "line": 528,
+        "raw": "'swoobah-xl: ladder not increasing at '"
+      },
+      {
+        "line": 534,
+        "raw": "'swoobah-xl: rung '"
+      },
+      {
+        "line": 534,
+        "raw": "' is off the ladder by '"
+      },
+      {
+        "line": 554,
+        "raw": "'swoobah-xl: a tik on the floor must stay on the floor'"
+      },
+      {
+        "line": 555,
+        "raw": "'swoobah-xl: the tik does not clamp onto the floor rung'"
+      },
+      {
+        "line": 556,
+        "raw": "'swoobah-xl: the tik clamp is off by one'"
+      },
+      {
+        "line": 557,
+        "raw": "'swoobah-xl: a deep tik does not cost exactly 30 rungs'"
+      },
+      {
+        "line": 559,
+        "raw": "'swoobah-xl: the floor a tik lands on is not exactly the stake'"
+      },
+      {
+        "line": 568,
+        "raw": "'swoobah-xl: climb band short at '"
+      },
+      {
+        "line": 569,
+        "raw": "'swoobah-xl: cut band does not start at '"
+      },
+      {
+        "line": 571,
+        "raw": "'swoobah-xl: cut band short at '"
+      },
+      {
+        "line": 572,
+        "raw": "'swoobah-xl: bust band does not start at '"
+      },
+      {
+        "line": 573,
+        "raw": "'swoobah-xl: u=0 must climb at '"
+      },
+      {
+        "line": 574,
+        "raw": "'swoobah-xl: u->1 must bust at '"
+      },
+      {
+        "line": 575,
+        "raw": "'swoobah-xl: climb does not advance'"
+      },
+      {
+        "line": 576,
+        "raw": "'swoobah-xl: cut does not land'"
+      },
+      {
+        "line": 581,
+        "raw": "'swoobah-xl: settlement drifted'"
+      },
+      {
+        "line": 583,
+        "raw": "'swoobah-xl: settlement did not floor'"
+      },
+      {
+        "line": 613,
+        "raw": "'undefined'"
+      }
+    ],
+    "js/xlround.js": [
+      {
+        "line": 139,
+        "raw": "'use strict'"
+      },
+      {
+        "line": 142,
+        "raw": "'swoobah-xlround: js/xlmath.js must load first'"
+      },
+      {
+        "line": 224,
+        "raw": "'seal'"
+      },
+      {
+        "line": 224,
+        "raw": "'dot'"
+      },
+      {
+        "line": 224,
+        "raw": "'rope'"
+      },
+      {
+        "line": 224,
+        "raw": "'fake'"
+      },
+      {
+        "line": 281,
+        "raw": "'swoobah-xlround: no digest seam in a browser'"
+      },
+      {
+        "line": 282,
+        "raw": "'function'"
+      },
+      {
+        "line": 282,
+        "raw": "'swoobah-xlround: sync digest must be a function'"
+      },
+      {
+        "line": 289,
+        "raw": "'swoobah-xlround: tag too long'"
+      },
+      {
+        "line": 301,
+        "raw": "'swoobah-xlround: the client seed must be '"
+      },
+      {
+        "line": 301,
+        "raw": "' bytes'"
+      },
+      {
+        "line": 314,
+        "raw": "'swoobah-xlround: bad seed'"
+      },
+      {
+        "line": 316,
+        "raw": "'swoobah-xlround: draw index out of range'"
+      },
+      {
+        "line": 369,
+        "raw": "'SHA-256'"
+      },
+      {
+        "line": 447,
+        "raw": "'swoobah-xlround: not a round state made by makeState()'"
+      },
+      {
+        "line": 453,
+        "raw": "'bet-entry'"
+      },
+      {
+        "line": 546,
+        "raw": "'function'"
+      },
+      {
+        "line": 546,
+        "raw": "'swoobah-xlround: a listener must be a function'"
+      },
+      {
+        "line": 558,
+        "raw": "''"
+      },
+      {
+        "line": 559,
+        "raw": "'0'"
+      },
+      {
+        "line": 569,
+        "raw": "'bigint'"
+      },
+      {
+        "line": 570,
+        "raw": "'swoobah-xlround: draw out of band [0, 2^32)'"
+      },
+      {
+        "line": 573,
+        "raw": "'swoobah-xlround: rope index off the ring'"
+      },
+      {
+        "line": 578,
+        "raw": "'bet-entry'"
+      },
+      {
+        "line": 579,
+        "raw": "'bigint'"
+      },
+      {
+        "line": 596,
+        "raw": "'swoobah-xlround: the tape was not ready at accept'"
+      },
+      {
+        "line": 634,
+        "raw": "'runup'"
+      },
+      {
+        "line": 635,
+        "raw": "'commit'"
+      },
+      {
+        "line": 645,
+        "raw": "'swoobah-xlround: commitSyncWithSeed needs a synchronous digest'"
+      },
+      {
+        "line": 666,
+        "raw": "'SHA-256'"
+      },
+      {
+        "line": 722,
+        "raw": "'buster'"
+      },
+      {
+        "line": 739,
+        "raw": "'relight'"
+      },
+      {
+        "line": 765,
+        "raw": "'dot'"
+      },
+      {
+        "line": 785,
+        "raw": "'runup'"
+      },
+      {
+        "line": 785,
+        "raw": "'game'"
+      },
+      {
+        "line": 785,
+        "raw": "'ignored'"
+      },
+      {
+        "line": 789,
+        "raw": "'stall'"
+      },
+      {
+        "line": 789,
+        "raw": "'stall'"
+      },
+      {
+        "line": 794,
+        "raw": "'runup'"
+      },
+      {
+        "line": 806,
+        "raw": "'buster'"
+      },
+      {
+        "line": 808,
+        "raw": "'bust'"
+      },
+      {
+        "line": 814,
+        "raw": "'swoobah-xlround: the dot tape vanished mid-dot'"
+      },
+      {
+        "line": 818,
+        "raw": "'runup-tik'"
+      },
+      {
+        "line": 821,
+        "raw": "'runup-climb'"
+      },
+      {
+        "line": 823,
+        "raw": "'runup'"
+      },
+      {
+        "line": 830,
+        "raw": "'rope-drop'"
+      },
+      {
+        "line": 834,
+        "raw": "'game'"
+      },
+      {
+        "line": 837,
+        "raw": "'whole'"
+      },
+      {
+        "line": 838,
+        "raw": "'whole'"
+      },
+      {
+        "line": 868,
+        "raw": "'swoobah-xlround: the dot tape vanished mid-dot'"
+      },
+      {
+        "line": 872,
+        "raw": "'buster'"
+      },
+      {
+        "line": 874,
+        "raw": "'bust'"
+      },
+      {
+        "line": 878,
+        "raw": "'climb'"
+      },
+      {
+        "line": 878,
+        "raw": "'tik'"
+      },
+      {
+        "line": 879,
+        "raw": "'game'"
+      },
+      {
+        "line": 886,
+        "raw": "'cap'"
+      },
+      {
+        "line": 908,
+        "raw": "'runup'"
+      },
+      {
+        "line": 908,
+        "raw": "'game'"
+      },
+      {
+        "line": 908,
+        "raw": "'ignored'"
+      },
+      {
+        "line": 915,
+        "raw": "'power-pellet'"
+      },
+      {
+        "line": 921,
+        "raw": "'power-pellet'"
+      },
+      {
+        "line": 958,
+        "raw": "'game'"
+      },
+      {
+        "line": 967,
+        "raw": "'rope-not-live'"
+      },
+      {
+        "line": 1012,
+        "raw": "''"
+      },
+      {
+        "line": 1013,
+        "raw": "''"
+      },
+      {
+        "line": 1014,
+        "raw": "''"
+      },
+      {
+        "line": 1018,
+        "raw": "'settled'"
+      },
+      {
+        "line": 1019,
+        "raw": "'cashout'"
+      },
+      {
+        "line": 1019,
+        "raw": "'bust'"
+      },
+      {
+        "line": 1039,
+        "raw": "'runup'"
+      },
+      {
+        "line": 1039,
+        "raw": "'game'"
+      },
+      {
+        "line": 1054,
+        "raw": "'runup'"
+      },
+      {
+        "line": 1054,
+        "raw": "'game'"
+      },
+      {
+        "line": 1055,
+        "raw": "'reset-refused'"
+      },
+      {
+        "line": 1058,
+        "raw": "'bet-entry'"
+      },
+      {
+        "line": 1066,
+        "raw": "'reset'"
+      },
+      {
+        "line": 1076,
+        "raw": "'game'"
+      },
+      {
+        "line": 1082,
+        "raw": "'runup'"
+      },
+      {
+        "line": 1083,
+        "raw": "'game'"
+      },
+      {
+        "line": 1084,
+        "raw": "'settled'"
+      },
+      {
+        "line": 1100,
+        "raw": "'swoobah-xlround: unknown stream '"
+      },
+      {
+        "line": 1117,
+        "raw": "'swoobah-xlround: no private seam in a browser'"
+      },
+      {
+        "line": 1160,
+        "raw": "'swoobah-xlround: the ring is not 154 cells, it is '"
+      },
+      {
+        "line": 1166,
+        "raw": "'swoobah-xlround: rope cell off the 57x29 grid at index '"
+      },
+      {
+        "line": 1169,
+        "raw": "'swoobah-xlround: rope cell '"
+      },
+      {
+        "line": 1169,
+        "raw": "','"
+      },
+      {
+        "line": 1169,
+        "raw": "' is not on the border'"
+      },
+      {
+        "line": 1171,
+        "raw": "':'"
+      },
+      {
+        "line": 1172,
+        "raw": "'swoobah-xlround: duplicate rope cell '"
+      },
+      {
+        "line": 1180,
+        "raw": "'swoobah-xlround: the ring histogram moved: '"
+      },
+      {
+        "line": 1184,
+        "raw": "':'"
+      },
+      {
+        "line": 1185,
+        "raw": "'swoobah-xlround: the rope can fall on a tunnel mouth'"
+      },
+      {
+        "line": 1197,
+        "raw": "'swoobah-xlround: rope bucket '"
+      },
+      {
+        "line": 1197,
+        "raw": "' does not own its last draw'"
+      },
+      {
+        "line": 1202,
+        "raw": "'swoobah-xlround: rope bucket '"
+      },
+      {
+        "line": 1202,
+        "raw": "' bleeds into '"
+      },
+      {
+        "line": 1206,
+        "raw": "'swoobah-xlround: u=0 misses the first cell'"
+      },
+      {
+        "line": 1209,
+        "raw": "'swoobah-xlround: the top draw misses the last cell'"
+      },
+      {
+        "line": 1216,
+        "raw": "'swoobah-xlround: the rope goes live before it has fallen'"
+      },
+      {
+        "line": 1221,
+        "raw": "'swoobah-xlround: the board is shorter than the run-up'"
+      },
+      {
+        "line": 1231,
+        "raw": "'swoobah-xlround: tag does not fit the field'"
+      },
+      {
+        "line": 1234,
+        "raw": "'swoobah-xlround: prf input is the wrong length'"
+      },
+      {
+        "line": 1236,
+        "raw": "'swoobah-xlround: stream collision '"
+      },
+      {
+        "line": 1236,
+        "raw": "'/'"
+      },
+      {
+        "line": 1236,
+        "raw": "' == '"
+      },
+      {
+        "line": 1237,
+        "raw": "'/'"
+      },
+      {
+        "line": 1244,
+        "raw": "'swoobah-xlround: the counter is not big-endian'"
+      },
+      {
+        "line": 1263,
+        "raw": "'swoobah-xlround: the client seed does not sit in its own field ('"
+      },
+      {
+        "line": 1264,
+        "raw": "' bytes moved, first at '"
+      },
+      {
+        "line": 1264,
+        "raw": "')'"
+      },
+      {
+        "line": 1271,
+        "raw": "'swoobah-xlround: a bad client seed is not refused'"
+      },
+      {
+        "line": 1276,
+        "raw": "'7'"
+      },
+      {
+        "line": 1280,
+        "raw": "'swoobah-xlround: the prf input does not fail closed'"
+      },
+      {
+        "line": 1286,
+        "raw": "'swoobah-xlround: the fake-bust rate is not a rate'"
+      },
+      {
+        "line": 1292,
+        "raw": "'swoobah-xlround: the tape window cannot hold a refill'"
+      },
+      {
+        "line": 1298,
+        "raw": "'swoobah-xlround: the wager bounds do not bracket the default'"
+      },
+      {
+        "line": 1301,
+        "raw": "'swoobah-xlround: a preset is under the floor'"
+      },
+      {
+        "line": 1318,
+        "raw": "'LEGAL_ROPE'"
+      },
+      {
+        "line": 1318,
+        "raw": "'TUNNEL_MOUTHS'"
+      },
+      {
+        "line": 1319,
+        "raw": "'WAGER_PRESETS'"
+      },
+      {
+        "line": 1322,
+        "raw": "'swoobah-xlround: '"
+      },
+      {
+        "line": 1322,
+        "raw": "' is not frozen'"
+      },
+      {
+        "line": 1324,
+        "raw": "'object'"
+      },
+      {
+        "line": 1325,
+        "raw": "'swoobah-xlround: '"
+      },
+      {
+        "line": 1325,
+        "raw": "'['"
+      },
+      {
+        "line": 1325,
+        "raw": "'] is not frozen'"
+      },
+      {
+        "line": 1336,
+        "raw": "'swoobah-xlround: the ring can still be poisoned ('"
+      },
+      {
+        "line": 1336,
+        "raw": "' of 4 writes threw)'"
+      },
+      {
+        "line": 1403,
+        "raw": "'undefined'"
+      }
+    ]
+  },
+  "totals": {
+    "EM-DASH": {
+      "comment": 110,
+      "string": 0,
+      "code": 0
+    },
+    "EN-DASH": {
+      "comment": 0,
+      "string": 0,
+      "code": 0
+    },
+    "CURLY-SQ-OPEN": {
+      "comment": 0,
+      "string": 0,
+      "code": 0
+    },
+    "CURLY-SQ-CLOSE": {
+      "comment": 0,
+      "string": 0,
+      "code": 0
+    },
+    "CURLY-DQ-OPEN": {
+      "comment": 0,
+      "string": 0,
+      "code": 0
+    },
+    "CURLY-DQ-CLOSE": {
+      "comment": 0,
+      "string": 0,
+      "code": 0
+    },
+    "ELLIPSIS": {
+      "comment": 0,
+      "string": 0,
+      "code": 0
+    },
+    "NBSP": {
+      "comment": 0,
+      "string": 0,
+      "code": 0
+    },
+    "MINUS-SIGN": {
+      "comment": 0,
+      "string": 0,
+      "code": 0
+    },
+    "MIDDLE-DOT": {
+      "comment": 20,
+      "string": 0,
+      "code": 0
+    },
+    "BULLET": {
+      "comment": 13,
+      "string": 0,
+      "code": 0
+    },
+    "PRIME": {
+      "comment": 0,
+      "string": 0,
+      "code": 0
+    },
+    "NARROW-NBSP": {
+      "comment": 0,
+      "string": 0,
+      "code": 0
+    }
+  }
+}

@@ -1,0 +1,122 @@
+[
+ {
+  "id": "M01",
+  "name": "the rope goes live one rung early (0.975x, not 1.00x)",
+  "file": "output/vero-xlround/mut-M01.js",
+  "bytesDelta": 39
+ },
+ {
+  "id": "M02",
+  "name": "the rope drops on dot 9, not dot 10",
+  "file": "output/vero-xlround/mut-M02.js",
+  "bytesDelta": 4
+ },
+ {
+  "id": "M03",
+  "name": "the rope cell is drawn with % 154 instead of the scaled bucket",
+  "file": "output/vero-xlround/mut-M03.js",
+  "bytesDelta": -13
+ },
+ {
+  "id": "M04",
+  "name": "the relight refills to 465, not 466",
+  "file": "output/vero-xlround/mut-M04.js",
+  "bytesDelta": 4
+ },
+ {
+  "id": "M05",
+  "name": "the relight resets boardsCleared (the rung is untouched)",
+  "file": "output/vero-xlround/mut-M05.js",
+  "bytesDelta": -1
+ },
+ {
+  "id": "M06",
+  "name": "the sealed death fires on >= its dot, not ===",
+  "file": "output/vero-xlround/mut-M06.js",
+  "bytesDelta": -1
+ },
+ {
+  "id": "M07",
+  "name": "the run-up coin is drawn from the DOT stream, not the seal stream",
+  "file": "output/vero-xlround/mut-M07.js",
+  "bytesDelta": -1
+ },
+ {
+  "id": "M08",
+  "name": "the fake stream turns on every dot, even with fakes off",
+  "file": "output/vero-xlround/mut-M08.js",
+  "bytesDelta": 52
+ },
+ {
+  "id": "M09",
+  "name": "a power pellet eats a dot off the board",
+  "file": "output/vero-xlround/mut-M09.js",
+  "bytesDelta": 28
+ },
+ {
+  "id": "M10",
+  "name": "the cap test is > instead of >=, so the ladder is asked for a rung past its end",
+  "file": "output/vero-xlround/mut-M10.js",
+  "bytesDelta": -1
+ },
+ {
+  "id": "M11",
+  "name": "settle reads the RUN-UP meter instead of the ladder",
+  "file": "output/vero-xlround/mut-M11.js",
+  "bytesDelta": 5
+ },
+ {
+  "id": "M12",
+  "name": "a power pellet climbs the ladder one rung",
+  "file": "output/vero-xlround/mut-M12.js",
+  "bytesDelta": 95
+ },
+ {
+  "id": "M13",
+  "name": "a SETTLED round keeps eating dots",
+  "file": "output/vero-xlround/mut-M13.js",
+  "bytesDelta": -15
+ },
+ {
+  "id": "M14",
+  "name": "ropeIsLive drops the phase term (the dot-10 trap and the double settle)",
+  "file": "output/vero-xlround/mut-M14.js",
+  "bytesDelta": -27
+ },
+ {
+  "id": "M15",
+  "name": "the stall consumes the dot before it fails closed",
+  "file": "output/vero-xlround/mut-M15.js",
+  "bytesDelta": 0
+ },
+ {
+  "id": "M16",
+  "name": "the tape mixes its own cursor into every draw",
+  "file": "output/vero-xlround/mut-M16.js",
+  "bytesDelta": 29
+ },
+ {
+  "id": "M17",
+  "name": "a bit is flipped on REFILLED blocks only",
+  "file": "output/vero-xlround/mut-M17.js",
+  "bytesDelta": 79
+ },
+ {
+  "id": "M18",
+  "name": "settle double-credits the balance on EVERY win",
+  "file": "output/vero-xlround/mut-M18.js",
+  "bytesDelta": 29
+ },
+ {
+  "id": "M19",
+  "name": "commit accepts a wager bigger than the balance",
+  "file": "output/vero-xlround/mut-M19.js",
+  "bytesDelta": -40
+ },
+ {
+  "id": "M20",
+  "name": "settle double-credits ONLY on a rope grab, never on the cap",
+  "file": "output/vero-xlround/mut-M20.js",
+  "bytesDelta": 26
+ }
+]

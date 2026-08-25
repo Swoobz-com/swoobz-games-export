@@ -9,6 +9,39 @@
  * not know where the player is standing, it does not own the maze. It is handed
  * "a dot was eaten" and it answers what that dot did.
  *
+ * ── ⚠ WHAT IS MOCKED HERE, AND MUST MOVE SERVER-SIDE BEFORE REAL MONEY ─────
+ *
+ * This module is a MOCK of a server-authoritative round, in the same sense as
+ * js/round.js, and the same four things are missing. Saying so out loud is the
+ * point: a commit-reveal scheme that LOOKS complete is worse than one that is
+ * visibly a stub, because nobody audits what already appears to be finished.
+ *
+ *   • THE SERVER SEED IS MINTED IN THE BROWSER. commit() calls
+ *     crypto.getRandomValues on the client, so the commitment is one the client
+ *     makes to itself. It proves the round was not re-rolled AFTER the walk
+ *     began; it proves nothing about who chose the seed. An RGS mints the seed,
+ *     publishes SHA-256 of it, and reveals it at settle.
+ *
+ *   • THE CLIENT SEED IS ALSO MINTED HERE, AND IT IS NOW REALLY MIXED IN.
+ *     u(i) hashes serverSeed ‖ clientSeed ‖ tag ‖ i, so a different client seed
+ *     is a different round on the same server seed. That is the whole reason a
+ *     client seed exists: it stops the operator grinding serverSeed candidates
+ *     BEFORE publishing the hash, because at grinding time the client seed is
+ *     not yet known. Until the client actually supplies it — a browser minting
+ *     both halves supplies nothing — the protection is structural, not real.
+ *     A PUBLISHED-BUT-UNUSED CLIENT SEED IS WORSE THAN NO CLIENT SEED: it looks
+ *     like the protection is there. It reached no derivation until 2026-08-25;
+ *     three different client seeds on one server seed produced three identical
+ *     outcomes. They now diverge, and _qa-xl-round.mjs 1i measures it.
+ *
+ *   • NOTHING IS PERSISTED, so there is no round recovery. Close the tab
+ *     mid-round and the stake is gone with no settlement and no reveal. An RGS
+ *     owns the round record and can replay it.
+ *
+ *   • THE BALANCE IS LOCAL. It is a number in this file.
+ *
+ * Every one of those is an RGS job. See docs/00-framework-audit.md section 3.
+ *
  * ── THE SEALED TAPE — the load-bearing requirement ──────────────────────────
  *
  *   At bet acceptance the entire round is decided. Nothing after that may
@@ -21,14 +54,15 @@
  * The tape is instead a COUNTER-BASED DETERMINISTIC STREAM:
  *
  *     u(i) = first four bytes, big-endian, of
- *            SHA-256( serverSeed(32) || tag(8, zero-padded) || i(4, big-endian) )
+ *            SHA-256( serverSeed(32) || clientSeed(8) ||
+ *                     tag(8, zero-padded) || i(4, big-endian) )
  *
  * with `i` the stream's own counter — 1 for the first draw, 2 for the second —
  * advancing ONLY when that stream is consumed. Never on a frame, never on a
  * step, never on a turn. The whole tape is therefore a pure function of the
- * serverSeed, which is minted and committed to before the player moves a pixel,
- * and the walking is the reveal. Four streams exist, domain-separated so that
- * one can never alias another:
+ * serverSeed and the clientSeed, both fixed and committed to before the player
+ * moves a pixel, and the walking is the reveal. Four streams exist,
+ * domain-separated so that one can never alias another:
  *
  *     "seal"  the run-up coin (draw 1) and the run-up death dot (draw 2)
  *     "dot"   the per-dot outcome, run-up monsters and game phase alike
@@ -39,7 +73,30 @@
  * put the counter at a different offset per stream, and then some tag||counter
  * could be read as another tag||counter — a two-stream collision that no amount
  * of Monte Carlo would ever surface. Fixed width makes the input grammar
- * unambiguous by construction.
+ * unambiguous by construction. THE CLIENT SEED FIELD IS FIXED-WIDTH FOR THE
+ * SAME REASON: eight bytes, always present, always at offset 32, so adding it
+ * cannot reintroduce the ambiguity the tag field exists to remove.
+ *
+ * ── THE TAPE AND THE SEAL ARE NOT ON THE STATE OBJECT ───────────────────────
+ *
+ * The state a caller holds carries the phase, the meter, the board and the
+ * balance. It does NOT carry the server seed, the derived draws, or the sealed
+ * decisions — those live in a module-private WeakMap keyed on the state, and
+ * there is no public path to them while the round is running.
+ *
+ * That is not tidiness, it is the fake Buster. A round is decided at accept, so
+ * anything that exposes the seal mid-round hands the player the answer: with
+ * `sealed` and the seed on the state, 28 of 28 fake Busters were predicted
+ * before they were drawn and 40 of 40 rounds were solved from mid-round state.
+ * A fake that can be recognised is not a scare, it is a countdown — and the
+ * real Buster stops being frightening the moment its twin is legible.
+ *
+ * So: the HASH is published at accept (that is the commitment), and the SEED is
+ * published in settle() and nowhere earlier, exactly as js/round.js does it.
+ * The sealed decisions appear in the outcome record, which only exists once the
+ * round is over. The one way in is __privateSeam(), which refuses to exist
+ * where a document does — the same guard the digest seam uses, for the same
+ * reason: a harness may look inside, a shipped page may not.
  *
  * crypto.subtle.digest is async and eatDot's caller is a frame loop, so eatDot
  * MUST be synchronous. The tape therefore pre-derives in blocks and refills
@@ -167,8 +224,12 @@
   var TAG_SEAL = 'seal', TAG_DOT = 'dot', TAG_ROPE = 'rope', TAG_FAKE = 'fake';
   var TAG_FIELD_BYTES = 8;                // fixed-width, zero-padded
   var SEED_BYTES = 32;
+  var CLIENT_SEED_BYTES = 8;              // fixed-width, always present
   var COUNTER_BYTES = 4;
-  var PRF_INPUT_BYTES = SEED_BYTES + TAG_FIELD_BYTES + COUNTER_BYTES;   // 44
+  var PRF_INPUT_BYTES = SEED_BYTES + CLIENT_SEED_BYTES + TAG_FIELD_BYTES + COUNTER_BYTES;   // 52
+  var CLIENT_SEED_OFF = SEED_BYTES;                         // 32
+  var TAG_OFF = SEED_BYTES + CLIENT_SEED_BYTES;             // 40
+  var COUNTER_OFF = TAG_OFF + TAG_FIELD_BYTES;              // 48
 
   var TAPE_BLOCK = 256;                   // draws derived per refill
   var TAPE_REFILL_AT = 64;                // refill once this few remain
@@ -176,18 +237,25 @@
   var TAPE_MASK = TAPE_WINDOW - 1;
 
   /* One scratch buffer for the synchronous path so a hot loop allocates
-   * nothing. The seed and the tag only get rewritten when they change. */
+   * nothing. The seed, the client seed and the tag only get rewritten when they
+   * change, and each is checked independently: the three fields sit at fixed
+   * offsets, so rewriting one cannot disturb another. */
   var SCRATCH = new Uint8Array(PRF_INPUT_BYTES);
-  var SCRATCH_SEED = null, SCRATCH_TAG = null;
+  var SCRATCH_SEED = null, SCRATCH_CS = null, SCRATCH_TAG = null;
 
   /* The scratch buffer is keyed on the seed's IDENTITY, so two live rounds can
    * be driven alternately without corrupting each other (the gate proves that).
    * The one thing a caller must not do is MUTATE a seed buffer a round is still
    * holding; newTapes() drops the cache at every accept so reusing the same
-   * buffer between rounds is safe. */
-  function newTapes() {
-    SCRATCH_SEED = null; SCRATCH_TAG = null;
-    return { seal: makeTape(TAG_SEAL), dot: makeTape(TAG_DOT), rope: makeTape(TAG_ROPE), fake: makeTape(TAG_FAKE) };
+   * buffer between rounds is safe. Each tape carries the round's client seed,
+   * because the client seed is part of every draw's input and two live rounds
+   * do not share one. */
+  function newTapes(clientSeed) {
+    SCRATCH_SEED = null; SCRATCH_CS = null; SCRATCH_TAG = null;
+    return {
+      seal: makeTape(TAG_SEAL, clientSeed), dot: makeTape(TAG_DOT, clientSeed),
+      rope: makeTape(TAG_ROPE, clientSeed), fake: makeTape(TAG_FAKE, clientSeed),
+    };
   }
 
   /**
@@ -224,15 +292,33 @@
     }
   }
 
+  /** A client seed is EIGHT BYTES, always. Fail closed on anything else rather
+   *  than padding or truncating: a silently-resized client seed is a silently
+   *  different stream, and the one thing this field exists to do is be
+   *  unforgeable after the fact. */
+  function checkClientSeed(cs) {
+    if (!(cs && cs.length === CLIENT_SEED_BYTES)) {
+      throw new Error('swoobah-xlround: the client seed must be ' + CLIENT_SEED_BYTES + ' bytes');
+    }
+    return cs;
+  }
+
   /** The exact bytes hashed for draw `i` of `tag`. Exposed so a verifier can
-   *  hash them itself and check the tape against its own SHA-256. */
-  function prfInput(seedBytes, tag, i) {
+   *  hash them itself and check the tape against its own SHA-256.
+   *
+   *  THE CLIENT SEED IS A PARAMETER, and it was not one until 2026-08-25. Its
+   *  absence was the whole defect: the value was minted, published in `audit`
+   *  and displayed, and then reached no derivation at all — decoration that
+   *  reads as a guarantee. */
+  function prfInput(seedBytes, clientSeed, tag, i) {
     if (!(seedBytes && seedBytes.length === SEED_BYTES)) throw new Error('swoobah-xlround: bad seed');
+    checkClientSeed(clientSeed);
     if (!Number.isInteger(i) || i < 1 || i > 0xffffffff) throw new Error('swoobah-xlround: draw index out of range');
     var buf = new Uint8Array(PRF_INPUT_BYTES);
     buf.set(seedBytes, 0);
-    tagBytesInto(buf, SEED_BYTES, tag);
-    var o = SEED_BYTES + TAG_FIELD_BYTES;
+    buf.set(clientSeed, CLIENT_SEED_OFF);
+    tagBytesInto(buf, TAG_OFF, tag);
+    var o = COUNTER_OFF;
     buf[o] = (i >>> 24) & 255; buf[o + 1] = (i >>> 16) & 255;
     buf[o + 2] = (i >>> 8) & 255; buf[o + 3] = i & 255;
     return buf;
@@ -243,9 +329,10 @@
     return (((d[0] << 24) | (d[1] << 16) | (d[2] << 8) | d[3]) >>> 0);
   }
 
-  function makeTape(tag) {
+  function makeTape(tag, clientSeed) {
     return {
       tag: tag,
+      cs: checkClientSeed(clientSeed),     // this round's client seed, in every draw
       taken: 0,                           // draws the round has consumed
       ready: 0,                           // draws that have landed
       vals: new Uint32Array(TAPE_WINDOW),
@@ -259,9 +346,10 @@
 
   /** Derive `n` more draws with the installed synchronous digest. */
   function fillSync(tape, seedBytes, n) {
-    if (SCRATCH_SEED !== seedBytes) { SCRATCH.set(seedBytes, 0); SCRATCH_SEED = seedBytes; SCRATCH_TAG = null; }
-    if (SCRATCH_TAG !== tape.tag) { tagBytesInto(SCRATCH, SEED_BYTES, tape.tag); SCRATCH_TAG = tape.tag; }
-    var o = SEED_BYTES + TAG_FIELD_BYTES;
+    if (SCRATCH_SEED !== seedBytes) { SCRATCH.set(seedBytes, 0); SCRATCH_SEED = seedBytes; SCRATCH_CS = null; SCRATCH_TAG = null; }
+    if (SCRATCH_CS !== tape.cs) { SCRATCH.set(tape.cs, CLIENT_SEED_OFF); SCRATCH_CS = tape.cs; }
+    if (SCRATCH_TAG !== tape.tag) { tagBytesInto(SCRATCH, TAG_OFF, tape.tag); SCRATCH_TAG = tape.tag; }
+    var o = COUNTER_OFF;
     for (var k = 0; k < n; k++) {
       if (tape.ready - tape.taken >= TAPE_WINDOW) return;       // the ring is full
       var i = tape.ready + 1;
@@ -278,7 +366,7 @@
     if (want <= 0) return Promise.resolve();
     var base = tape.ready, jobs = [];
     for (var k = 1; k <= want; k++) {
-      jobs.push(crypto.subtle.digest('SHA-256', prfInput(seedBytes, tape.tag, base + k)));
+      jobs.push(crypto.subtle.digest('SHA-256', prfInput(seedBytes, tape.cs, tape.tag, base + k)));
     }
     return Promise.all(jobs).then(function (digests) {
       /* Only extend the tape if nothing else moved it meanwhile: `ready` is the
@@ -335,37 +423,136 @@
   /** Phase union — the same discriminated-union shape as js/round.js.
    *  { kind:'bet-entry' } | { kind:'runup' } | { kind:'game' } | { kind:'settled', outcome } */
 
+  /* ── THE PRIVATE HALF OF A ROUND ──────────────────────────────────────────
+   *
+   * The seed, the client seed, the derived tape and the sealed decisions are
+   * held HERE, keyed on the state object, and never on the state object. See
+   * the header: with them in public view the fake Buster is readable a frame
+   * after it spawns and the whole round is solvable from mid-round state.
+   *
+   * A WeakMap and not a Symbol or an underscore field: both of those are
+   * enumerable-adjacent and both are reachable from a devtools console with two
+   * keystrokes. This is not.
+   *
+   * `sealed` is a fresh object per state, so nothing is shared between two live
+   * rounds, and it is replaced (not mutated) at every accept. */
+  var PRIVATE = new WeakMap();
+
+  function freshSealed() { return { survivesRunup: false, deathDot: 0, ropeCell: null }; }
+
+  /** The private record of a state, or a throw. Every money-path read of the
+   *  seed or the seal goes through here. */
+  function priv(s) {
+    var p = PRIVATE.get(s);
+    if (!p) throw new Error('swoobah-xlround: not a round state made by makeState()');
+    return p;
+  }
+
   function makeState() {
-    return {
+    var s = {
       phase: { kind: 'bet-entry' },
       balanceLamports: INITIAL_BALANCE,
       wagerLamports: DEFAULT_WAGER,
 
       dotsEaten: 0,                       // total dots consumed this round
-      pelletsEaten: 0,                    // power pellets — never a rung
+      /* TWO PELLET COUNTERS, AND THE DIFFERENCE MATTERS.
+       * `pelletsEaten` is the ROUND's lifetime count and it does not reset on a
+       * relight, so after one relit board it can read 5 while the board in
+       * front of the player holds 4. Rendering "pelletsEaten / BOARD_POWER"
+       * off it prints 5/4. `pelletsEatenThisBoard` is the one a board readout
+       * wants; it is reset by the relight, alongside pelletsLeftOnBoard, and
+       * the two always sum to BOARD_POWER. */
+      pelletsEaten: 0,                    // power pellets this ROUND — never a rung
+      pelletsEatenThisBoard: 0,           // power pellets on the CURRENT board
       runupRung: 0,                       // 0..40, meaningful in 'runup'
       rung: 0,                            // ladder rung, meaningful in 'game'; 0 IS 1.00x
       boardsCleared: 0,                   // the relight counter
       dotsLeftOnBoard: BOARD_DOTS,
       pelletsLeftOnBoard: BOARD_POWER,
 
-      /* DECIDED AT ACCEPT. Never re-read from input, never re-drawn. */
-      sealed: { survivesRunup: false, deathDot: 0, ropeCell: null },
+      /* `rope.live` IS DISPLAY ONLY — written here and in eatDotRunup, and read
+       * by NOTHING in the money path. ropeIsLive() recomputes the answer from
+       * the phase every time it is asked, and grabRope() calls ropeIsLive().
+       * It exists so the render layer can tint the rope without asking the
+       * round a question every frame. If it ever drifts out of step with the
+       * phase, the picture is wrong and the money is still right; a verifier
+       * confirmed the two agree on every route, and 4a/4b in _qa-xl-round.mjs
+       * measure the money side directly rather than trusting this flag. */
       rope: { dropped: false, cell: null, live: false },
 
       fakeBusts: true,                    // presentation only
       lastFakeBustDot: 0,
 
-      tape: null,
-      seed: null,
+      /* THE COMMITMENT, PUBLISHED AT ACCEPT — and the reveal, which is not.
+       * `serverSeedHex` stays null for the whole of the round and is written by
+       * settle(). js/round.js publishes the hash at commit and reveals at
+       * settle; this is the same shape. Anything that fills it in earlier hands
+       * the player the tape. */
       audit: null,
       history: [],
       outcome: null,
     };
+    PRIVATE.set(s, { seed: null, clientSeed: null, tape: null, sealed: freshSealed() });
+    return s;
   }
 
+  /* ── THE LISTENER LIST ────────────────────────────────────────────────────
+   *
+   * `subscribe` returns a DISPOSER. It did not, and the list is module-level:
+   * a page that subscribed twice, or two states driven side by side, left every
+   * listener wired to every state forever with no way to detach one. Each
+   * record can also be scoped to a single state, which is the honest fix for
+   * the cross-talk — a listener that only ever cares about its own round says
+   * so instead of filtering by hand and getting it wrong.
+   *
+   * Disposal during an emit is DEFERRED. Splicing the array a loop is walking
+   * silently skips the next listener, and "one event went missing once" is not
+   * a bug anybody finds. */
   var listeners = [];
-  function emit(s, evt) { for (var i = 0; i < listeners.length; i++) listeners[i](s, evt); }
+  var emitDepth = 0, pendingCompact = false;
+
+  function compactListeners() {
+    var live = [];
+    for (var i = 0; i < listeners.length; i++) if (!listeners[i].dead) live.push(listeners[i]);
+    listeners = live;
+    pendingCompact = false;
+  }
+
+  function emit(s, evt) {
+    emitDepth++;
+    try {
+      for (var i = 0; i < listeners.length; i++) {
+        var r = listeners[i];
+        if (r.dead) continue;
+        if (r.st !== null && r.st !== s) continue;
+        r.fn(s, evt);
+      }
+    } finally {
+      emitDepth--;
+      if (emitDepth === 0 && pendingCompact) compactListeners();
+    }
+  }
+
+  /**
+   * Listen. Returns a function that unsubscribes and returns true the first
+   * time it is called, false afterwards — so a double-dispose cannot detach
+   * somebody else's listener.
+   *
+   * `forState` scopes the listener to ONE state object. Omit it and the
+   * listener sees every state, which is what the old list did and what makes
+   * two rounds cross-talk.
+   */
+  function subscribe(fn, forState) {
+    if (typeof fn !== 'function') throw new Error('swoobah-xlround: a listener must be a function');
+    var rec = { fn: fn, st: forState || null, dead: false };
+    listeners.push(rec);
+    return function unsubscribe() {
+      if (rec.dead) return false;
+      rec.dead = true;
+      if (emitDepth > 0) pendingCompact = true; else compactListeners();
+      return true;
+    };
+  }
 
   function toHex(bytes) {
     var s = '';
@@ -398,30 +585,36 @@
    * Everything the round will ever decide is decided here.
    */
   function seal(s, seedBytes, hashBytes, clientSeed) {
+    var P = priv(s);
     /* The three sealing draws come FIRST and the stake goes down after them.
      * Debiting before the tape is known to be ready would mean a round that
      * failed to seal had already taken the player's money. */
-    var uCoin = tapeTake(s.tape.seal, seedBytes);
-    var uDot = tapeTake(s.tape.seal, seedBytes);
-    var uRope = tapeTake(s.tape.rope, seedBytes);
+    var uCoin = tapeTake(P.tape.seal, seedBytes);
+    var uDot = tapeTake(P.tape.seal, seedBytes);
+    var uRope = tapeTake(P.tape.rope, seedBytes);
     if (uCoin === null || uDot === null || uRope === null) {
       throw new Error('swoobah-xlround: the tape was not ready at accept');
     }
     /* and now the two streams that are finished are finished */
-    s.tape.seal.closed = true;
-    s.tape.rope.closed = true;
+    P.tape.seal.closed = true;
+    P.tape.rope.closed = true;
 
     s.balanceLamports -= s.wagerLamports;             // the stake goes down NOW
 
-    s.sealed.survivesRunup = XL.runupSurvives(uCoin);
+    var sealed = freshSealed();
+    sealed.survivesRunup = XL.runupSurvives(uCoin);
     /* Drawn ALWAYS, survivor or not. A round that skipped this draw would leak
      * its own outcome through the counter, and a spectator counting digests
      * would know before the player did. */
-    s.sealed.deathDot = XL.runupDeathDot(uDot);
-    s.sealed.ropeCell = ropeCellForDraw(uRope);
+    sealed.deathDot = XL.runupDeathDot(uDot);
+    sealed.ropeCell = ropeCellForDraw(uRope);
+    P.sealed = sealed;
+    P.seed = seedBytes;
+    P.clientSeed = clientSeed;
 
     s.dotsEaten = 0;
     s.pelletsEaten = 0;
+    s.pelletsEatenThisBoard = 0;
     s.runupRung = 0;
     s.rung = 0;
     s.boardsCleared = 0;
@@ -430,11 +623,13 @@
     s.rope = { dropped: false, cell: null, live: false };
     s.lastFakeBustDot = 0;
     s.outcome = null;
-    s.seed = seedBytes;
+    /* THE COMMITMENT, AND ONLY THE COMMITMENT. `serverSeedHex` is null until
+     * settle() fills it in — publishing it here is publishing the whole tape,
+     * which is the defect this shape closes. */
     s.audit = {
       serverSeedHashHex: toHex(hashBytes),            // published NOW
       clientSeedHex: toHex(clientSeed),
-      serverSeedHex: toHex(seedBytes),                // revealed at settle
+      serverSeedHex: null,                            // revealed in settle(), not before
     };
     s.phase = { kind: 'runup' };
     emit(s, { type: 'commit' });
@@ -449,25 +644,30 @@
   function commitSyncWithSeed(s, seedBytes, clientSeed) {
     if (!SYNC_DIGEST) throw new Error('swoobah-xlround: commitSyncWithSeed needs a synchronous digest');
     if (!canCommit(s)) return false;
-    s.tape = newTapes();
-    fillSync(s.tape.seal, seedBytes, 2);
-    fillSync(s.tape.rope, seedBytes, 1);
-    fillSync(s.tape.dot, seedBytes, TAPE_BLOCK);
-    if (s.fakeBusts) fillSync(s.tape.fake, seedBytes, TAPE_BLOCK);
-    return seal(s, seedBytes, SYNC_DIGEST(seedBytes), clientSeed || new Uint8Array(8));
+    var P = priv(s);
+    /* The client seed is resolved BEFORE the tapes are built, because every
+     * draw hashes it — a tape cannot exist without knowing it. */
+    var cs = checkClientSeed(clientSeed || new Uint8Array(CLIENT_SEED_BYTES));
+    P.tape = newTapes(cs);
+    fillSync(P.tape.seal, seedBytes, 2);
+    fillSync(P.tape.rope, seedBytes, 1);
+    fillSync(P.tape.dot, seedBytes, TAPE_BLOCK);
+    if (s.fakeBusts) fillSync(P.tape.fake, seedBytes, TAPE_BLOCK);
+    return seal(s, seedBytes, SYNC_DIGEST(seedBytes), cs);
   }
 
   function commitWithSeed(s, seedBytes, clientSeed) {
     if (!canCommit(s)) return Promise.resolve(false);
     if (SYNC_DIGEST) return Promise.resolve(commitSyncWithSeed(s, seedBytes, clientSeed));
-    s.tape = newTapes();
-    var cs = clientSeed || crypto.getRandomValues(new Uint8Array(8));
+    var P = priv(s);
+    var cs = checkClientSeed(clientSeed || crypto.getRandomValues(new Uint8Array(CLIENT_SEED_BYTES)));
+    P.tape = newTapes(cs);
     return Promise.all([
       crypto.subtle.digest('SHA-256', seedBytes),
-      fill(s.tape.seal, seedBytes, 2),                 // the coin and the death dot
-      fill(s.tape.rope, seedBytes, 1),                 // where the rope falls
-      fill(s.tape.dot, seedBytes, TAPE_BLOCK),
-      s.fakeBusts ? fill(s.tape.fake, seedBytes, TAPE_BLOCK) : Promise.resolve(),
+      fill(P.tape.seal, seedBytes, 2),                 // the coin and the death dot
+      fill(P.tape.rope, seedBytes, 1),                 // where the rope falls
+      fill(P.tape.dot, seedBytes, TAPE_BLOCK),
+      s.fakeBusts ? fill(P.tape.fake, seedBytes, TAPE_BLOCK) : Promise.resolve(),
     ]).then(function (res) {
       return seal(s, seedBytes, new Uint8Array(res[0]), cs);
     });
@@ -482,10 +682,11 @@
   /** Top the two LIVE tapes up. The frame loop may await this after a 'stall'.
    *  "seal" and "rope" are closed at accept and have nothing left to derive. */
   function pumpTapes(s) {
-    if (!s.tape) return Promise.resolve();
+    var P = priv(s);
+    if (!P.tape) return Promise.resolve();
     return Promise.all([
-      fill(s.tape.dot, s.seed, TAPE_BLOCK),
-      s.fakeBusts ? fill(s.tape.fake, s.seed, TAPE_BLOCK) : Promise.resolve(),
+      fill(P.tape.dot, P.seed, TAPE_BLOCK),
+      s.fakeBusts ? fill(P.tape.fake, P.seed, TAPE_BLOCK) : Promise.resolve(),
     ]).then(function () { return true; });
   }
 
@@ -506,14 +707,15 @@
    */
   function maybeFakeBust(s) {
     if (!s.fakeBusts) return;
-    if (!tapeReady(s.tape.fake)) {
+    var P = priv(s);
+    if (!tapeReady(P.tape.fake)) {
       /* Presentation NEVER blocks the money: no scare this dot, and the counter
        * does not move. The top-up matters when fake busts were switched on
        * mid-round, which is the one way this stream can start behind. */
-      topUp(s.tape.fake, s.seed);
+      topUp(P.tape.fake, P.seed);
       return;
     }
-    var u = tapeTake(s.tape.fake, s.seed);
+    var u = tapeTake(P.tape.fake, P.seed);
     if (u === null) return;
     if (u * FAKE_BUST_DEN < FAKE_BUST_NUM * XL.U_DEN) {
       s.lastFakeBustDot = s.dotsEaten;
@@ -521,13 +723,49 @@
     }
   }
 
-  /** A cleared board lights up again. THE RUNG IS UNTOUCHED. */
+  /** A cleared board lights up again. THE RUNG IS UNTOUCHED.
+   *
+   *  The PER-BOARD pellet count resets with the pellets themselves, so
+   *  `pelletsEatenThisBoard + pelletsLeftOnBoard === BOARD_POWER` holds across
+   *  every relight. The round's lifetime `pelletsEaten` deliberately does not
+   *  reset: it is the round's total and a relight does not un-eat anything. */
   function refillIfCleared(s) {
     if (s.dotsLeftOnBoard > 0) return;
     s.boardsCleared += 1;
     s.dotsLeftOnBoard = BOARD_DOTS;
     s.pelletsLeftOnBoard = BOARD_POWER;
-    emit(s, { type: 'relight', boardsCleared: s.boardsCleared, rung: s.rung });
+    s.pelletsEatenThisBoard = 0;
+    emit(s, {
+      type: 'relight', boardsCleared: s.boardsCleared, rung: s.rung,
+      multiplierBps: meterBps(s), phase: s.phase.kind,
+    });
+  }
+
+  /**
+   * THE 'dot' EVENT — and the field that does not change meaning halfway
+   * through the round.
+   *
+   * `rung` is TWO DIFFERENT SCALES sharing one name. In the run-up it is
+   * `runupRung`, 0..40, where 40 IS 1.00x. In the game it is the ladder rung,
+   * 0..2438, where 0 IS 1.00x. So on the single most important beat in the
+   * game — the dot that makes you whole — a meter bound to `evt.rung` reads 40
+   * and then reads 1, and appears to collapse at the exact moment the player
+   * stops being able to lose their stake. Nothing is wrong with the money; the
+   * FIELD is lying, and it lies loudest where it is watched hardest.
+   *
+   * `multiplierBps` is the same number in both phases: the meter, in basis
+   * points, 0 at the first dot and 10000 the moment you are whole. It is
+   * continuous across the beat by construction, because runupValueBps(40) and
+   * multiplierBps(0) are both ONE_X_BPS — xlmath's own selfCheck pins that.
+   * Bind a meter to THIS. `rung` and `phase` are kept beside it, together, so
+   * that reading one without the other is at least visibly incomplete.
+   */
+  function emitDot(s, phase, rung, verb) {
+    emit(s, {
+      type: 'dot', phase: phase, rung: rung,
+      multiplierBps: meterBps(s),
+      dotsEaten: s.dotsEaten, dotsLeftOnBoard: s.dotsLeftOnBoard, verb: verb,
+    });
   }
 
   /**
@@ -545,9 +783,10 @@
   function eatDot(s) {
     var kind = s.phase.kind;
     if (kind !== 'runup' && kind !== 'game') return 'ignored';
+    var P = priv(s);
     /* Fail closed BEFORE anything moves: a dot half-eaten because a digest was
      * late would be a dot the player paid for and did not get. */
-    if (!tapeReady(s.tape.dot)) { topUp(s.tape.dot, s.seed); emit(s, { type: 'stall' }); return 'stall'; }
+    if (!tapeReady(P.tape.dot)) { topUp(P.tape.dot, P.seed); emit(s, { type: 'stall' }); return 'stall'; }
 
     s.dotsEaten += 1;
     s.dotsLeftOnBoard -= 1;
@@ -557,12 +796,13 @@
   }
 
   function eatDotRunup(s) {
+    var P = priv(s);
     /* THE SEALED DEATH, and it fires BEFORE this dot climbs. The death dot is
      * the dot you die ON, not the dot after — and because the run-up needs at
      * least 40 dots while the death dot is drawn from 1..40, a sealed death
      * always lands before the player is whole. That is the property that makes
      * survival exactly 96/100 rather than approximately. */
-    if (!s.sealed.survivesRunup && s.dotsEaten === s.sealed.deathDot) {
+    if (!P.sealed.survivesRunup && s.dotsEaten === P.sealed.deathDot) {
       emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
       settle(s, false, false, false);
       return 'bust';
@@ -570,7 +810,7 @@
 
     /* The monsters. They cost NOTHING — the death is already decided — so they
      * are pure drama and can be as violent as the design wants. */
-    var u = tapeTake(s.tape.dot, s.seed);
+    var u = tapeTake(P.tape.dot, P.seed);
     if (u === null) throw new Error('swoobah-xlround: the dot tape vanished mid-dot');
     var verb;
     if (u * XL.RUNUP_GHOST_DEN < XL.RUNUP_GHOST_NUM * XL.U_DEN) {
@@ -580,31 +820,51 @@
       s.runupRung = Math.min(s.runupRung + 1, XL.RUNUP_RUNGS);
       verb = 'runup-climb';
     }
-    emit(s, { type: 'dot', phase: 'runup', rung: s.runupRung, dotsEaten: s.dotsEaten, verb: verb });
+    emitDot(s, 'runup', s.runupRung, verb);
 
     /* THE ROPE FALLS ON DOT 10 AND STAYS. Dead until the meter reads 1.00x. */
     if (s.dotsEaten === XL.ROPE_DROP_DOT - 1) {
       s.rope.dropped = true;
-      s.rope.cell = [s.sealed.ropeCell[0], s.sealed.ropeCell[1]];
-      s.rope.live = false;
+      s.rope.cell = [P.sealed.ropeCell[0], P.sealed.ropeCell[1]];
+      s.rope.live = false;                            // display only — see makeState
       emit(s, { type: 'rope-drop', cell: s.rope.cell, live: false });
     }
 
     if (s.runupRung === XL.RUNUP_RUNGS) {
       s.phase = { kind: 'game' };
       s.rung = 0;                                     // rung 0 IS 1.00x
-      s.rope.live = true;                             // and NOW the rope takes you
-      emit(s, { type: 'whole', rung: 0, ropeLive: true });
+      s.rope.live = true;                             // display only — the phase is what decides
+      emit(s, { type: 'whole', rung: 0, multiplierBps: XL.ONE_X_BPS, ropeLive: true });
       verb = 'whole';
     }
 
     maybeFakeBust(s);
+    /* THE RUN-UP RELIGHT IS A DELIBERATE FAIL-SAFE, NOT A RULE.
+     *
+     * SPEC-XL-ROUND section 4 puts the relight in the GAME phase only, and it
+     * is right to: the run-up is at most a few dozen dots and the board holds
+     * 466, so a run-up that empties a board cannot happen. It needs 466 dots
+     * without the meter ever reaching rung 40, which means 466 draws landing
+     * so that the monsters keep cutting a 4-rung hole faster than the climbs
+     * fill it — a probability around 1e-138. It has never been observed and it
+     * never will be.
+     *
+     * The call stays anyway, and on purpose. The alternative is a run-up that
+     * walks onto an empty board and eats dots that are not there: a state the
+     * rest of the file has no handling for, reached by a path nobody would
+     * ever debug. One line that cannot fire is cheaper than one state that
+     * cannot be reasoned about, and it changes NOTHING that can be measured —
+     * it does not move the rung (a relight never does), does not touch a
+     * counter, and does not settle. _qa-xl-round.mjs assertion 1h drives a
+     * forced tape that DOES keep the run-up alive past dot 466, so the branch
+     * is exercised and its inertness is measured rather than argued. */
     refillIfCleared(s);
     return verb;
   }
 
   function eatDotGame(s) {
-    var u = tapeTake(s.tape.dot, s.seed);
+    var P = priv(s);
+    var u = tapeTake(P.tape.dot, P.seed);
     if (u === null) throw new Error('swoobah-xlround: the dot tape vanished mid-dot');
     var o = XL.outcomeFor(u, s.rung);
 
@@ -616,7 +876,7 @@
 
     s.rung = XL.rungAfter(s.rung, o);
     var verb = o === XL.CLIMB ? 'climb' : 'tik';
-    emit(s, { type: 'dot', phase: 'game', rung: s.rung, dotsEaten: s.dotsEaten, verb: verb });
+    emitDot(s, 'game', s.rung, verb);
 
     /* The 5000x cap is a non-bypassable auto-cash, exactly as js/round.js does
      * it. It is checked before the relight: a board that empties on the dot
@@ -636,13 +896,28 @@
    * consume a dot, it does not advance one counter. It fires the bonus, which
    * is still unspecified (HANDOFF section 9.3), and this event is the hook it
    * will hang on.
+   *
+   * THE EVENT CARRIES BOTH COUNTS AND WHAT IS LEFT. It used to carry only
+   * `pelletsEaten`, the ROUND's lifetime total, which is the one number a
+   * board readout must not use: after a single relight it reads 5 while four
+   * pellets are lit, so "5 / 4" is already on the screen. `eatenThisBoard` and
+   * `leftOnBoard` are the per-board pair and they always sum to BOARD_POWER.
    */
   function eatPowerPellet(s) {
     var kind = s.phase.kind;
     if (kind !== 'runup' && kind !== 'game') return 'ignored';
     s.pelletsEaten += 1;
-    if (s.pelletsLeftOnBoard > 0) s.pelletsLeftOnBoard -= 1;
-    emit(s, { type: 'power-pellet', pelletsEaten: s.pelletsEaten });
+    if (s.pelletsLeftOnBoard > 0) {
+      s.pelletsLeftOnBoard -= 1;
+      s.pelletsEatenThisBoard += 1;
+    }
+    emit(s, {
+      type: 'power-pellet',
+      pelletsEaten: s.pelletsEaten,                   // this ROUND, across relights
+      eatenThisBoard: s.pelletsEatenThisBoard,        // this BOARD — what a readout wants
+      leftOnBoard: s.pelletsLeftOnBoard,
+      boardPower: BOARD_POWER, boardsCleared: s.boardsCleared,
+    });
     return 'power-pellet';
   }
 
@@ -650,7 +925,36 @@
    * THE ROPE — the cash-out
    * ───────────────────────────────────────────────────────────────────────── */
 
-  /** Visible from dot 10, live only once the meter reads at least 1.00x. */
+  /** Visible from dot 10, live only once the meter reads at least 1.00x.
+   *
+   * ── DO NOT "SIMPLIFY" THIS GUARD. READ THIS FIRST. ────────────────────────
+   *
+   * `s.phase.kind === 'game'` IS THE LOAD-BEARING TERM. `s.rope.dropped` is
+   * redundant inside it — the rope always falls on dot 10 and the game phase
+   * never begins before dot 40, so anything in 'game' has a dropped rope — and
+   * it is kept only because it says out loud what the design promises: you can
+   * see the rope before it can take you.
+   *
+   * A reader who "tidies" this to `return s.rope.dropped;` reopens two holes at
+   * once, and an independent verifier measured both:
+   *
+   *   1. THE DOT-10 TRAP. From dot 10 the rope becomes grabbable in the RUN-UP,
+   *      where the meter is under 1.00x. On its own this pays the stake back
+   *      (settle reads s.rung, which is 0 = 1.00x during the run-up), so it
+   *      looks harmless — until someone also makes settle read runupValueBps,
+   *      and then a dot-10 exit pays 0.23x. That two-edit pair is precisely
+   *      what Tim's ruling closed.
+   *
+   *   2. A DOUBLE SETTLE. `grabRope` refuses on a settled round ONLY because
+   *      the phase is then 'settled', not 'game'. Drop the phase term and a
+   *      settled round's rope is still "dropped": grab it again and settle()
+   *      runs a second time on one stake. With `s.rope.dropped` alone, 300 of
+   *      300 rounds double-settled, each paying one extra whole stake.
+   *
+   * The 44 route/settle-kind pairs are inert as this stands. They are inert
+   * BECAUSE of the phase test. _qa-xl-round.mjs section 13 reconciles every
+   * settled round against the balance, and control 5 is a double credit, so a
+   * second payout is now caught by the money rather than by argument. */
   function ropeIsLive(s) { return s.rope.dropped && s.phase.kind === 'game'; }
 
   /**
@@ -671,12 +975,23 @@
    * SETTLE
    * ───────────────────────────────────────────────────────────────────────── */
 
-  function settle(s, won, cappedOut, forced) {
+  /**
+   * THE REVEAL HAPPENS HERE AND NOWHERE EARLIER.
+   *
+   * `audit.serverSeedHex` is null for the whole of the round; settle() writes
+   * it, and the outcome record carries it out with the three sealed decisions.
+   * That is the commit-reveal contract: the hash goes out before the walk, the
+   * seed goes out after it, and between the two the player has a commitment
+   * they cannot read and the house has a tape it cannot change.
+   */
+  function settle(s, won, cappedOut, forced, forfeited) {
+    var P = priv(s);
     /* The ONLY rounding in the whole path lives in settleLamports, and it
      * floors toward the house. Everything upstream of it is exact integers. */
     var mulBps = won ? XL.multiplierBps(s.rung) : 0n;
     var payout = won ? XL.settleLamports(s.wagerLamports, mulBps) : 0n;
     s.balanceLamports += payout;
+    if (s.audit && P.seed) s.audit.serverSeedHex = toHex(P.seed);      // REVEALED NOW
     s.outcome = {
       won: won,
       phaseAtSettle: s.phase.kind,
@@ -690,10 +1005,12 @@
       wagerLamports: s.wagerLamports,
       cappedOut: !!cappedOut,
       forced: !!forced,
-      ropeCell: s.sealed.ropeCell ? [s.sealed.ropeCell[0], s.sealed.ropeCell[1]] : null,
-      survivedRunup: s.sealed.survivesRunup,
-      deathDot: s.sealed.deathDot,
+      forfeited: !!forfeited,
+      ropeCell: P.sealed.ropeCell ? [P.sealed.ropeCell[0], P.sealed.ropeCell[1]] : null,
+      survivedRunup: P.sealed.survivesRunup,
+      deathDot: P.sealed.deathDot,
       serverSeedHex: s.audit ? s.audit.serverSeedHex : '',
+      clientSeedHex: s.audit ? s.audit.clientSeedHex : '',
       serverSeedHashHex: s.audit ? s.audit.serverSeedHashHex : '',
     };
     s.history.unshift({ won: won, rung: s.rung, multiplierBps: mulBps, dotsEaten: s.dotsEaten });
@@ -702,15 +1019,52 @@
     emit(s, { type: won ? 'cashout' : 'bust' });
   }
 
+  /**
+   * ABANDON A LIVE ROUND. The stake is already down and nothing is credited,
+   * so this costs the player exactly what walking away always cost — but it
+   * now leaves an OUTCOME, a history row and a revealed seed behind it.
+   *
+   * It exists because `newRound()` used to do this silently. Calling it on a
+   * live round reset the phase, nulled `audit` and returned; the stake was
+   * gone, there was no settlement, no history row and no reveal, and the seed
+   * that decided the round was thrown away with it. That is money moving on a
+   * verb that is not a money verb, and it is unauditable by construction: a
+   * player cannot check a round that left no record.
+   *
+   * Refused unless the round is actually running. A forfeit of a settled round
+   * would be a second settlement.
+   */
+  function forfeitRound(s) {
+    var kind = s.phase.kind;
+    if (kind !== 'runup' && kind !== 'game') return false;
+    settle(s, false, false, true, true);
+    return true;
+  }
+
+  /**
+   * Back to bet entry. REFUSED WHILE A ROUND IS LIVE — see forfeitRound().
+   *
+   * The two verbs are separated on purpose. `newRound` is a UI reset and must
+   * never move money; `forfeitRound` is the money decision and says so in its
+   * name. A caller that wants out of a live round asks for the forfeit and
+   * then for the reset, and both are on the record.
+   */
   function newRound(s) {
+    var P = priv(s);
+    if (s.phase.kind === 'runup' || s.phase.kind === 'game') {
+      emit(s, { type: 'reset-refused', phase: s.phase.kind });
+      return false;
+    }
     s.phase = { kind: 'bet-entry' };
-    s.dotsEaten = 0; s.pelletsEaten = 0; s.runupRung = 0; s.rung = 0;
+    s.dotsEaten = 0; s.pelletsEaten = 0; s.pelletsEatenThisBoard = 0;
+    s.runupRung = 0; s.rung = 0;
     s.boardsCleared = 0; s.dotsLeftOnBoard = BOARD_DOTS; s.pelletsLeftOnBoard = BOARD_POWER;
-    s.sealed = { survivesRunup: false, deathDot: 0, ropeCell: null };
     s.rope = { dropped: false, cell: null, live: false };
     s.lastFakeBustDot = 0;
-    s.tape = null; s.seed = null; s.audit = null; s.outcome = null;
+    s.audit = null; s.outcome = null;
+    P.tape = null; P.seed = null; P.clientSeed = null; P.sealed = freshSealed();
     emit(s, { type: 'reset' });
+    return true;
   }
 
   /* ─────────────────────────────────────────────────────────────────────────
@@ -721,25 +1075,71 @@
    *  phase — and it is also exactly when the rope will take you. */
   function isWhole(s) { return s.phase.kind === 'game'; }
 
-  function liveMultiplierBps(s) {
+  /** THE METER, in basis points, on ONE scale for the whole round. This is the
+   *  number `evt.multiplierBps` carries and the number a HUD should bind to.
+   *  A settled round has no live meter, so it reports what it paid. */
+  function meterBps(s) {
     if (s.phase.kind === 'runup') return XL.runupValueBps(s.runupRung);
     if (s.phase.kind === 'game') return XL.multiplierBps(s.rung);
     if (s.phase.kind === 'settled') return s.outcome.multiplierBps;
     return 0n;
   }
+  function liveMultiplierBps(s) { return meterBps(s); }
   function liveValueLamports(s) { return XL.settleLamports(s.wagerLamports, liveMultiplierBps(s)); }
 
-  /** How many draws a stream has consumed. The counter is the audit trail. */
+  /** How many draws a stream has consumed. The counter is the audit trail —
+   *  and it is a COUNT, not a value: publishing how many digests a round has
+   *  spent tells a spectator nothing about what they were. */
   function tapeCursor(s, tag) {
-    if (!s.tape) return 0;
-    if (tag === TAG_SEAL) return s.tape.seal.taken;
-    if (tag === TAG_DOT) return s.tape.dot.taken;
-    if (tag === TAG_ROPE) return s.tape.rope.taken;
-    if (tag === TAG_FAKE) return s.tape.fake.taken;
+    var P = priv(s);
+    if (!P.tape) return 0;
+    if (tag === TAG_SEAL) return P.tape.seal.taken;
+    if (tag === TAG_DOT) return P.tape.dot.taken;
+    if (tag === TAG_ROPE) return P.tape.rope.taken;
+    if (tag === TAG_FAKE) return P.tape.fake.taken;
     throw new Error('swoobah-xlround: unknown stream ' + tag);
   }
 
   function setFakeBusts(s, on) { s.fakeBusts = !!on; }
+
+  /**
+   * HARNESS SEAM — the private half of a round, for a gate and for nothing
+   * else. Same guard as the digest seam, for the same reason: a harness has to
+   * be able to read the seal to check it fired on the right dot, and a shipped
+   * page must not, because in a browser the reader IS the adversary.
+   *
+   * It hands back the live record — the gate needs to drain a tape to force a
+   * stall and to move a sealed death onto the next dot. Nothing here can make
+   * the round PAY differently; every one of those edits is something the tape
+   * could legitimately have said.
+   */
+  function __privateSeam(s) {
+    if (root && root.document) throw new Error('swoobah-xlround: no private seam in a browser');
+    return priv(s);
+  }
+
+  /**
+   * MAKE THE DOT TAPE LATE, OR LET IT CATCH UP.
+   *
+   * This one IS available in a browser, and the difference from __privateSeam
+   * is the whole reason it can be: it reveals nothing and it moves no money. A
+   * late tape produces a 'stall', which is exactly what a slow crypto.subtle
+   * produces on its own — the worst a page can do with this is refuse to let
+   * itself eat, which costs the house nothing and the player nothing.
+   *
+   * It exists because the stall is a MONEY-CRITICAL path — a dot half-eaten
+   * because a digest was late is a dot the player paid for and did not get —
+   * and the only way to test it deterministically in a real browser is to be
+   * able to cause one. The alternative was leaving the fail-closed branch
+   * untested in the environment that actually ships it.
+   */
+  function __delayDotTape(s, on) {
+    var P = priv(s);
+    if (!P.tape) return false;
+    if (on) { P.tape.dot.ready = P.tape.dot.taken; P.tape.dot.closed = true; }
+    else { P.tape.dot.closed = false; }
+    return true;
+  }
 
   /* ─────────────────────────────────────────────────────────────────────────
    * LOAD-TIME SELF-CHECK
@@ -826,10 +1226,11 @@
      * is the only place the property actually lives. */
     var tags = [TAG_SEAL, TAG_DOT, TAG_ROPE, TAG_FAKE], inputs = Object.create(null);
     var probeSeed = new Uint8Array(SEED_BYTES);
+    var probeCS = new Uint8Array(CLIENT_SEED_BYTES);
     for (var ti = 0; ti < tags.length; ti++) {
       if (tags[ti].length > TAG_FIELD_BYTES) throw new Error('swoobah-xlround: tag does not fit the field');
       for (var ci = 1; ci <= 8; ci++) {
-        var inp = prfInput(probeSeed, tags[ti], ci);
+        var inp = prfInput(probeSeed, probeCS, tags[ti], ci);
         if (inp.length !== PRF_INPUT_BYTES) throw new Error('swoobah-xlround: prf input is the wrong length');
         var key = toHex(inp);
         if (inputs[key]) throw new Error('swoobah-xlround: stream collision ' + tags[ti] + '/' + ci + ' == ' + inputs[key]);
@@ -837,17 +1238,44 @@
       }
     }
     /* the counter really is big-endian and really does move the input */
-    var a1 = prfInput(probeSeed, TAG_DOT, 1), a256 = prfInput(probeSeed, TAG_DOT, 256);
-    var off = SEED_BYTES + TAG_FIELD_BYTES;
+    var a1 = prfInput(probeSeed, probeCS, TAG_DOT, 1), a256 = prfInput(probeSeed, probeCS, TAG_DOT, 256);
+    var off = COUNTER_OFF;
     if (a1[off + 3] !== 1 || a256[off + 2] !== 1 || a256[off + 3] !== 0) {
       throw new Error('swoobah-xlround: the counter is not big-endian');
     }
+    /* 4b · THE CLIENT SEED IS ACTUALLY IN THE INPUT, and it is in its own
+     * fixed-width field. Three separate things, each of which was false before
+     * 2026-08-25 and each of which a caller depends on:
+     *   - flipping ONE bit of the client seed changes the bytes that get
+     *     hashed, so it changes the whole tape;
+     *   - it changes them AT ITS OWN OFFSET, leaving seed, tag and counter
+     *     exactly where they were, so it cannot re-open the aliasing the
+     *     fixed-width tag field closed;
+     *   - a client seed of the wrong length is refused, not padded. */
+    var altCS = new Uint8Array(CLIENT_SEED_BYTES); altCS[CLIENT_SEED_BYTES - 1] = 1;
+    var baseInp = prfInput(probeSeed, probeCS, TAG_DOT, 1);
+    var altInp = prfInput(probeSeed, altCS, TAG_DOT, 1);
+    var diffs = 0, firstDiff = -1;
+    for (var db = 0; db < PRF_INPUT_BYTES; db++) {
+      if (baseInp[db] !== altInp[db]) { diffs++; if (firstDiff < 0) firstDiff = db; }
+    }
+    if (diffs !== 1 || firstDiff < CLIENT_SEED_OFF || firstDiff >= TAG_OFF) {
+      throw new Error('swoobah-xlround: the client seed does not sit in its own field (' +
+                      diffs + ' bytes moved, first at ' + firstDiff + ')');
+    }
+    var csFails = 0, badCS = [null, undefined, new Uint8Array(0), new Uint8Array(CLIENT_SEED_BYTES - 1),
+                              new Uint8Array(CLIENT_SEED_BYTES + 1)];
+    for (var cb = 0; cb < badCS.length; cb++) {
+      try { prfInput(probeSeed, badCS[cb], TAG_DOT, 1); } catch (e) { csFails++; }
+    }
+    if (csFails !== badCS.length) throw new Error('swoobah-xlround: a bad client seed is not refused');
+
     /* out-of-range, negative, non-integer, not-a-number, and past the counter
      * field's four bytes. No decimal literal is used to express the
      * non-integer: this file must contain no float literal at all. */
     var fc = 0, badIdx = [0, -1, 1 / 3, NaN, '7', 0x100000000];
     for (var bi = 0; bi < badIdx.length; bi++) {
-      try { prfInput(probeSeed, TAG_DOT, badIdx[bi]); } catch (e) { fc++; }
+      try { prfInput(probeSeed, probeCS, TAG_DOT, badIdx[bi]); } catch (e) { fc++; }
     }
     if (fc !== badIdx.length) throw new Error('swoobah-xlround: the prf input does not fail closed');
 
@@ -872,19 +1300,80 @@
     for (var pi = 0; pi < WAGER_PRESETS.length; pi++) {
       if (WAGER_PRESETS[pi] < MIN_WAGER) throw new Error('swoobah-xlround: a preset is under the floor');
     }
+
+    /* 8 · THE BOARD CONSTANTS ARE FROZEN, ALL THE WAY DOWN.
+     *
+     * selfCheck runs ONCE, at load. Everything above it therefore proves what
+     * the module looked like when the page opened and nothing about what it
+     * looks like on dot 400 — which is exactly the gap a poisoned export walks
+     * through. `LEGAL_ROPE` was writable and exported: one assignment,
+     * `LEGAL_ROPE[0] = [999,999]`, and ropeCellForDraw returned a cell off the
+     * board on 6 of 800 real committed rounds, with selfCheck long since green
+     * and nothing to re-run it.
+     *
+     * A SHALLOW FREEZE IS NOT ENOUGH HERE. The ring is an array OF arrays, and
+     * ropeCellForDraw reads `LEGAL_ROPE[idx][0]` — so freezing only the outer
+     * array leaves `LEGAL_ROPE[0][0] = 999` open, which is the same defect one
+     * bracket deeper. Both levels are frozen and both levels are checked. */
+    var frozenTargets = [['LEGAL_ROPE', LEGAL_ROPE], ['TUNNEL_MOUTHS', TUNNEL_MOUTHS],
+                         ['WAGER_PRESETS', WAGER_PRESETS]];
+    for (var fi = 0; fi < frozenTargets.length; fi++) {
+      var name = frozenTargets[fi][0], arr = frozenTargets[fi][1];
+      if (!Object.isFrozen(arr)) throw new Error('swoobah-xlround: ' + name + ' is not frozen');
+      for (var fj = 0; fj < arr.length; fj++) {
+        if (arr[fj] !== null && typeof arr[fj] === 'object' && !Object.isFrozen(arr[fj])) {
+          throw new Error('swoobah-xlround: ' + name + '[' + fj + '] is not frozen');
+        }
+      }
+    }
+    /* and it is a freeze that BITES, not a flag: the write is attempted */
+    var bit = 0;
+    try { LEGAL_ROPE[0] = [999, 999]; } catch (e) { bit++; }
+    try { LEGAL_ROPE[0][0] = 999; } catch (e) { bit++; }
+    try { TUNNEL_MOUTHS[0] = [999, 999]; } catch (e) { bit++; }
+    try { WAGER_PRESETS[0] = 1n; } catch (e) { bit++; }
+    if (bit !== 4 || LEGAL_ROPE[0][0] !== 1 || LEGAL_ROPE[0][1] !== 0) {
+      throw new Error('swoobah-xlround: the ring can still be poisoned (' + bit + ' of 4 writes threw)');
+    }
   }
+
+  /* FROZEN BEFORE THE SELF-CHECK RUNS, so the self-check can prove it. */
+  for (var lr = 0; lr < LEGAL_ROPE.length; lr++) Object.freeze(LEGAL_ROPE[lr]);
+  Object.freeze(LEGAL_ROPE);
+  for (var tm = 0; tm < TUNNEL_MOUTHS.length; tm++) Object.freeze(TUNNEL_MOUTHS[tm]);
+  Object.freeze(TUNNEL_MOUTHS);
+  Object.freeze(WAGER_PRESETS);
+
   selfCheck();
 
-  root.SwoobahXLRound = {
+  /* ── FROZEN, LIKE ITS SIBLING ──────────────────────────────────────────────
+   *
+   * js/xlmath.js:573 has frozen its export since session 21 and this one did
+   * not, which is a difference nobody chose. It matters more here, not less:
+   * `R.eatDot = myEatDot` was a live replacement of the function that decides
+   * every dot, and it TOOK — a verifier swapped it and the round ran on the
+   * substitute. `SwoobahXL.outcomeFor` already threw on the same attempt.
+   *
+   * selfCheck() would have caught a poisoned ring, but it runs once at load and
+   * nothing re-runs it, so a page that poisons the surface on dot 300 is never
+   * asked again. A freeze is the check that does not need re-running.
+   *
+   * A harness that needs a broken module must load a broken MODULE — which is
+   * how _qa-xl-round.mjs's controls already work: they compile a mutated copy
+   * of the source rather than reaching into a live export.
+   * ─────────────────────────────────────────────────────────────────────────*/
+  root.SwoobahXLRound = Object.freeze({
     /* the round */
     makeState: makeState, commit: commit, commitWithSeed: commitWithSeed,
     commitSyncWithSeed: commitSyncWithSeed, pumpTapes: pumpTapes,
-    eatDot: eatDot, eatPowerPellet: eatPowerPellet, grabRope: grabRope, newRound: newRound,
+    eatDot: eatDot, eatPowerPellet: eatPowerPellet, grabRope: grabRope,
+    newRound: newRound, forfeitRound: forfeitRound,
 
     /* readouts */
     liveMultiplierBps: liveMultiplierBps, liveValueLamports: liveValueLamports,
+    meterBps: meterBps,
     isWhole: isWhole, ropeIsLive: ropeIsLive, tapeCursor: tapeCursor, setFakeBusts: setFakeBusts,
-    subscribe: function (fn) { listeners.push(fn); },
+    subscribe: subscribe,
 
     /* the board and the ring */
     BOARD_DOTS: BOARD_DOTS, BOARD_POWER: BOARD_POWER,
@@ -893,7 +1382,9 @@
 
     /* the tape */
     TAG_SEAL: TAG_SEAL, TAG_DOT: TAG_DOT, TAG_ROPE: TAG_ROPE, TAG_FAKE: TAG_FAKE,
-    TAG_FIELD_BYTES: TAG_FIELD_BYTES, SEED_BYTES: SEED_BYTES, PRF_INPUT_BYTES: PRF_INPUT_BYTES,
+    TAG_FIELD_BYTES: TAG_FIELD_BYTES, SEED_BYTES: SEED_BYTES,
+    CLIENT_SEED_BYTES: CLIENT_SEED_BYTES, PRF_INPUT_BYTES: PRF_INPUT_BYTES,
+    CLIENT_SEED_OFF: CLIENT_SEED_OFF, TAG_OFF: TAG_OFF, COUNTER_OFF: COUNTER_OFF,
     TAPE_BLOCK: TAPE_BLOCK, TAPE_REFILL_AT: TAPE_REFILL_AT, TAPE_WINDOW: TAPE_WINDOW,
     prfInput: prfInput, drawFromDigest: drawFromDigest,
 
@@ -906,5 +1397,7 @@
     __installSyncDigest: __installSyncDigest,
     __clearSyncDigest: __clearSyncDigest,
     __syncDigestInstalled: __syncDigestInstalled,
-  };
+    __privateSeam: __privateSeam,
+    __delayDotTape: __delayDotTape,
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

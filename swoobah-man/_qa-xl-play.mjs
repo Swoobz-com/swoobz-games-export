@@ -97,7 +97,7 @@ const CONTROLS = {
  * THE SCOREBOARD
  * ───────────────────────────────────────────────────────────────────────── */
 
-const PLANNED_CORE = 29;
+const PLANNED_CORE = 31;
 const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
 
 let ran = 0, failed = 0;
@@ -326,6 +326,11 @@ const QA_SETUP = `(function () {
    * failed setup is measuring the weather. */
   async function fresh(n, fakes) {
     var st = P.roundState();
+    /* A LIVE ROUND IS FORFEITED, NOT RESET. R.newRound now refuses one — it is
+     * a UI verb and must not move money — so the harness makes the money
+     * decision out loud and then resets. Before, the same call threw the stake
+     * away with no settlement and no reveal. */
+    if (st.phase.kind === 'runup' || st.phase.kind === 'game') R.forfeitRound(st);
     if (st.phase.kind !== 'bet-entry') R.newRound(st);
     st.balanceLamports = R.INITIAL_BALANCE;
     R.setFakeBusts(st, !!fakes);
@@ -339,11 +344,41 @@ const QA_SETUP = `(function () {
    * frames without awaiting would stall forever at the 256th dot. */
   async function pump() { await R.pumpTapes(P.roundState()); }
 
+  /* ── ASKING A QUESTION ABOUT THE SEAL WITHOUT READING THE SEAL ────────────
+   *
+   * Several sections need to know whether a given seed reaches 1.00x, and they
+   * used to read \`state.sealed.survivesRunup\`. THAT FIELD NO LONGER EXISTS on
+   * the state, and it must not: a page that can read the seal can read the
+   * round, and 40 of 40 rounds were solved from mid-round state before it was
+   * moved behind a closure. The private seam that replaced it refuses to exist
+   * where a document does, so IN THIS BROWSER there is no way in — which is the
+   * point of it, and it applies to the gate too.
+   *
+   * So the question is asked the way a player finds out: play the seed and
+   * watch. The tape is a pure function of (serverSeed, clientSeed), so a replay
+   * gives the same answer, and the round is re-committed on the same seed
+   * before returning so the caller gets a fresh one to work with. */
+  async function reachesWhole(n) {
+    await fresh(n, false);
+    var st = P.roundState(), guard = 0;
+    while (st.phase.kind === 'runup' && guard++ < 4000) {
+      var v = R.eatDot(st);
+      if (v === 'stall') { await R.pumpTapes(st); continue; }
+      if (v === 'ignored') break;
+    }
+    var whole = st.phase.kind === 'game';
+    await fresh(n, false);              // hand the caller a fresh round on that seed
+    return whole;
+  }
+
   window.__qa = {
     DT: DT,
     patch: patch, meanRing: meanRing, coverage: coverage, contrast: contrast,
     dist: dist, hex: hex, lum: lum, census: census,
     walkTick: walkTick, walkReset: walkReset, fresh: fresh, seedBytes: seedBytes, pump: pump,
+    reachesWhole: reachesWhole,
+    drainDotTape: function (st) { R.__delayDotTape(st, true); },
+    refillDotTape: function (st) { R.__delayDotTape(st, false); },
     relightSeen: function () { return relightSeen; },
     legal: legal,
     step: function (n) { for (var i = 0; i < n; i++) P.update(DT); P.repaint(); },
@@ -460,18 +495,34 @@ try {
     /* --- the ROPE, dead. Its background is the same ring cell before the rope
      *     falls; the sealed cell is known at accept, so the "before" sample can
      *     be taken at the right pixels. */
-    const st = P.roundState();
-    const cell = st.sealed.ropeCell;
+    /* THE SEALED ROPE CELL IS NOT ON THE STATE ANY MORE, and it must not be:
+     * a page that can read the seal can read the round. So the cell is learned
+     * the way a renderer learns it — from the ROPE-DROP EVENT — and the "before"
+     * sample is then taken on a REPLAY of the same seed, before dot 10.
+     *
+     * The replay is exact: the tape is a pure function of (serverSeed,
+     * clientSeed), so round two falls on the same cell as round one. That makes
+     * the A/B a true one — the identical pixels of the identical board, with
+     * and without the rope on them — without ever asking the round a question
+     * it should refuse to answer. */
+    const ropeWalk = async () => {
+      P.__placeAt(28, 23); P.setWant('right');
+      for (let i = 0; i < 900 && !P.ropeDropped(); i++) { P.update(Q.DT); Q.walkTick(); if (P.__play().stalled) await Q.pump(); }
+      return P.ropeCell();
+    };
+    const cell = await ropeWalk();
     const rxy = window.SwoobahBoardXL.cellToScreen(cell[0], cell[1]);
     const rs = P.__cellPx(cell[0], cell[1]);
     const rr = P.ROPE_RADIUS_CELLS * rs;
+    /* --- the SAME seed again, and the background sampled before dot 10 --- */
+    await Q.fresh(11, false);
     P.__placeAt(AWAY[0], AWAY[1]); P.repaint();
+    const ropeBefore = P.ropeDropped();
     const rA = Q.patch(rxy[0], rxy[1], rr + 3);
-    /* walk until the rope falls on dot 10 */
-    P.__placeAt(28, 23); P.setWant('right');
-    for (let i = 0; i < 900 && !P.ropeDropped(); i++) { P.update(Q.DT); Q.walkTick(); if (P.__play().stalled) await Q.pump(); }
+    const cellAgain = await ropeWalk();
     P.__placeAt(AWAY[0], AWAY[1]); P.repaint();
     const rB = Q.patch(rxy[0], rxy[1], rr + 3);
+    out.ropeReplayMatched = !ropeBefore && cellAgain[0] === cell[0] && cellAgain[1] === cell[1];
     out.rope = {
       dropped: P.ropeDropped(), cell: cell,
       ink: Q.meanRing(rB, rxy[0], rxy[1], rr * 0.62, rr * 0.82),
@@ -516,11 +567,16 @@ try {
   const rgb = (c) => `rgb(${c[0].toFixed(0)},${c[1].toFixed(0)},${c[2].toFixed(0)})`;
   for (const [id, key, label] of [['1a', 'player', 'THE PLAYER'], ['1b', 'rope', 'THE ROPE (dead)'], ['1c', 'hunter', 'THE HUNTER']]) {
     const v = vis[key];
-    const pass = v.cov.frac >= 0.60 && v.contrast >= 2.0 && v.toConst <= 55 && v.cov.px > 100;
+    /* the rope's A/B is taken across a REPLAY of the same seed, so the replay
+     * landing on the same cell is part of the claim: a background sampled at
+     * different pixels would make this comparison meaningless */
+    const pass = v.cov.frac >= 0.60 && v.contrast >= 2.0 && v.toConst <= 55 && v.cov.px > 100 &&
+                 (key !== 'rope' || vis.ropeReplayMatched === true);
     ok(id, `${label} is visible on the board`, pass,
        `ink ${rgb(v.ink)} vs board ${rgb(v.bg)} · contrast ${v.contrast.toFixed(2)}:1 · ` +
        `covers ${(100 * v.cov.frac).toFixed(1)}% of its own ${v.cov.px}px footprint · ` +
-       `${v.toConst.toFixed(1)} from its declared colour`);
+       `${v.toConst.toFixed(1)} from its declared colour` +
+       (key === 'rope' ? ` · the replay landed on the same cell ${vis.ropeReplayMatched}` : ''));
   }
 
   /* ═══ 2 · THE PLAYER ONLY EVER STANDS ON A LANE ════════════════════════ */
@@ -530,7 +586,12 @@ try {
   const walk = await page.evaluate(async () => {
     const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
     let frames = 0, offLane = 0, badSegment = 0, firstBad = null, rounds = 0;
-    for (let seed = 40; seed < 46; seed++) {
+    /* TEN SEEDS, NOT SIX. The claim is "over N frames the player never stood
+     * off a lane", and N is the claim's power — so the seed range is what moves
+     * when a round dies sooner, never the 8,000-frame floor the assertion is
+     * written against. Lowering a power threshold to fit the data measured is
+     * how a gate quietly stops measuring. */
+    for (let seed = 40; seed < 50; seed++) {
       await Q.fresh(seed, false);
       rounds += 1;
       for (let i = 0; i < 6000; i++) {
@@ -672,8 +733,7 @@ try {
     /* FORCE A LATE DIGEST. The tape is drained and closed against refill, which
      * is exactly the state a slow crypto.subtle leaves it in. Nothing about the
      * round is faked: eatDot's own fail-closed branch is what runs. */
-    st.tape.dot.ready = st.tape.dot.taken;
-    st.tape.dot.closed = true;
+    window.__qa.drainDotTape(st);
     /* The stall does not begin the instant the tape is drained: it begins when
      * the player next ARRIVES on a dot. The baseline is taken there, because
      * the claim is about what a stall costs, not about what the walk did on
@@ -688,7 +748,7 @@ try {
     P.__placeAt(B2.cell[0], B2.cell[1]);
 
     /* and now the digest lands */
-    st.tape.dot.closed = false;
+    window.__qa.refillDotTape(st);
     await R.pumpTapes(st);
     P.setWant('right');
     for (let i = 0; i < 8; i++) P.update(Q.DT);
@@ -782,8 +842,11 @@ try {
 
     let bustSeed = -1;
     for (let s = 100; s < 500; s++) {
-      await Q.fresh(s, false);
-      if (!P.roundState().sealed.survivesRunup) { bustSeed = s; break; }
+      /* WHICH SEED DIES IN THE RUN-UP is a question about the seal, and the
+       * seal is private now. Ask it the way a player finds out: play the round
+       * and watch. reachesWhole() replays the seed, answers, and leaves a fresh
+       * committed round on it. It costs a replay and it is the honest question. */
+      if (!(await Q.reachesWhole(s))) { bustSeed = s; break; }
     }
     const offRun = bustSeed >= 0 ? await playToBust(bustSeed, false) : null;
     const onRun = bustSeed >= 0 ? await playToBust(bustSeed, true) : null;
@@ -851,7 +914,7 @@ try {
     const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
     const PARK = [0, 13];
     let seed = 70, st = P.roundState();
-    for (; seed < 90; seed++) { await Q.fresh(seed, false); if (P.roundState().sealed.survivesRunup) break; }
+    for (; seed < 90; seed++) { if (await Q.reachesWhole(seed)) break; }
     st = P.roundState();
     P.__placeAt(28, 23); P.setWant('right');
     for (let i = 0; i < 900 && !P.ropeDropped(); i++) { Q.walkTick(); P.update(Q.DT); if (P.__play().stalled) await Q.pump(); }
@@ -869,9 +932,27 @@ try {
     const live = Q.patch(xy[0], xy[1], r + 3);
     const inkDead = Q.meanRing(dead, xy[0], xy[1], r * 0.62, r * 0.82);
     const inkLive = Q.meanRing(live, xy[0], xy[1], r * 0.62, r * 0.82);
+    /* THE CORE, WHERE BOTH STATES PUT THEIR OWN INK AND THE BOARD PUTS NONE.
+     *
+     * The annulus at 0.62..0.82r is where the DEAD state strokes its steel ring
+     * — and it is also where the dead state's translucent body lets the board
+     * through, so a WCAG ratio measured there is partly a ratio against
+     * whatever stone the rope happened to fall on. It was: the check passed at
+     * 3.04:1 on one cell and 2.97:1 on another, while the two DECLARED colours
+     * (#767f92 steel, #ffd166 gold) are only 2.92:1 apart. The green was the
+     * background, not the design.
+     *
+     * The disc inside 0.30r is the honest place: dead draws ROPE_DEAD_FILL, a
+     * near-opaque dark well, and live draws ROPE_LIVE_CORE, near-white. Same
+     * pixels, both states' own ink, no board in either sample. */
+    const coreDead = Q.meanRing(dead, xy[0], xy[1], 0, r * 0.30);
+    const coreLive = Q.meanRing(live, xy[0], xy[1], 0, r * 0.30);
     return {
       seed, cell, whole: R.isWhole(st), deadHud, liveHud: P.hud().ropeLive,
       inkDead, inkLive, dist: Q.dist(inkDead, inkLive), contrast: Q.contrast(inkDead, inkLive),
+      coreDead, coreLive, coreContrast: Q.contrast(coreDead, coreLive),
+      constContrast: Q.contrast(Q.hex(P.ROPE_DEAD_STROKE), Q.hex(P.ROPE_LIVE_FILL)),
+      lumCoreDead: Q.lum(coreDead), lumCoreLive: Q.lum(coreLive),
       lumDead: Q.lum(inkDead), lumLive: Q.lum(inkLive),
       cov: Q.coverage(dead, live, xy[0], xy[1], r * 1.2, 20),
       meter: window.SwoobahXL.formatMultiplier(P.hud().multiplierBps),
@@ -883,11 +964,15 @@ try {
      rope.dist >= 100 && rope.cov.frac >= 0.60,
      `dead ${rgb(rope.inkDead)} -> live ${rgb(rope.inkLive)} · ${rope.dist.toFixed(1)} apart · ` +
      `${(100 * rope.cov.frac).toFixed(1)}% of the footprint changed · meter ${rope.meter}`);
-  ok('7b', 'and the two states are separated by a real contrast, not by a different constant',
-     rope.contrast >= 3.0 && rope.lumLive > rope.lumDead,
-     `WCAG ${rope.contrast.toFixed(2)}:1 between the two states · ` +
-     `relative luminance ${rope.lumDead.toFixed(3)} -> ${rope.lumLive.toFixed(3)} ` +
-     `(x${(rope.lumLive / Math.max(rope.lumDead, 1e-6)).toFixed(1)})`);
+  ok('7b', 'and the two states are separated by a real contrast, measured where neither borrows the board',
+     rope.coreContrast >= 3.0 && rope.lumCoreLive > rope.lumCoreDead && rope.lumLive > rope.lumDead,
+     `WCAG ${rope.coreContrast.toFixed(2)}:1 across the object's CORE ` +
+     `(${rgb(rope.coreDead)} -> ${rgb(rope.coreLive)}), luminance ` +
+     `${rope.lumCoreDead.toFixed(3)} -> ${rope.lumCoreLive.toFixed(3)} ` +
+     `(x${(rope.lumCoreLive / Math.max(rope.lumCoreDead, 1e-6)).toFixed(1)}) · ` +
+     `the steel RING annulus reads ${rope.contrast.toFixed(2)}:1, and the two declared colours ` +
+     `#767f92/#ffd166 are ${rope.constContrast.toFixed(2)}:1 apart — which is why the ring is not ` +
+     `where this claim can be measured`);
 
   /* ═══ 8 · THE RELIGHT ══════════════════════════════════════════════════ */
   console.log('');
@@ -900,9 +985,8 @@ try {
      * on the way, and a gate that reported "no relight" because the player died
      * would be measuring the weather, not the relight. */
     for (let seed = 200; seed < 280; seed++) {
-      await Q.fresh(seed, false);
+      if (!(await Q.reachesWhole(seed))) continue;
       const st = P.roundState();
-      if (!st.sealed.survivesRunup) continue;
       P.__placeAt(28, 23); P.setWant('right');
       for (let i = 0; i < 6000 && !R.isWhole(st); i++) { Q.walkTick(); P.update(Q.DT); if (P.__play().stalled) await Q.pump(); if (!P.roundRunning()) break; }
       if (!R.isWhole(st)) continue;
@@ -948,6 +1032,127 @@ try {
          `${relight.relightSeen.boards} — the same rung, not a reset and a re-climb`
        : 'not reached');
 
+  /* ═══ 11 · THE METER, AND THE SEAL THE PAGE CANNOT REACH ═══════════════
+   * Two things the browser is the only honest place to check. The meter is a
+   * HUD claim, so it is read off the HUD. The privacy is a claim about what a
+   * PAGE can do, so it is attempted from inside the page. */
+  console.log('');
+  console.log('  11 · the meter across the whole-beat, and the seal');
+
+  const meter = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    const out = { rounds: 0, dots: 0, beats: 0, back: 0, disagree: 0, rungCollapse: 0, first: null, beat: null };
+    for (let seed = 700; seed < 800 && out.beats < 12; seed++) {
+      if (!(await Q.reachesWhole(seed))) continue;
+      const st = P.roundState();
+      const ev = [];
+      const off = R.subscribe(function (s, e) {
+        if (e.type !== 'dot') return;
+        const hd = P.hud();
+        ev.push({
+          phase: e.phase, rung: e.rung, verb: e.verb,
+          mul: e.multiplierBps.toString(),
+          hud: hd.multiplierBps.toString(), hudMeter: hd.meterBps.toString(),
+        });
+      }, st);
+      P.__placeAt(28, 23); P.setWant('right');
+      for (let i = 0; i < 6000 && P.roundRunning(); i++) {
+        Q.walkTick(); P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        if (R.isWhole(st) && st.rung >= 30) break;
+      }
+      off();
+      out.rounds++;
+      for (let k = 0; k < ev.length; k++) {
+        out.dots++;
+        const e = ev[k];
+        /* THE HUD IS THE CLAIM. The event's number, the round's readout and the
+         * play layer's own copy must be one number, or "the HUD reads the
+         * continuous field" is an intention rather than a fact. */
+        if (e.hud !== e.mul || e.hudMeter !== e.mul) {
+          out.disagree++;
+          out.first = out.first || ('hud ' + e.hud + ' / play ' + e.hudMeter + ' vs event ' + e.mul);
+        }
+        if (k === 0) continue;
+        const p = ev[k - 1];
+        const a = BigInt(p.mul), b = BigInt(e.mul);
+        if (p.phase === 'runup' && e.phase === 'game') {
+          out.beats++;
+          if (!out.beat) out.beat = [p.rung, p.phase, p.mul, e.rung, e.phase, e.mul];
+          if (b < a) { out.back++; out.first = out.first || ('the meter fell across the beat, ' + p.mul + ' -> ' + e.mul); }
+          if (e.rung < p.rung) out.rungCollapse++;
+        } else if (e.verb === 'climb' || e.verb === 'runup-climb') {
+          if (b < a) { out.back++; out.first = out.first || ('the meter fell on a climb, ' + p.mul + ' -> ' + e.mul); }
+        }
+      }
+    }
+    return out;
+  });
+
+  ok('11a', 'the HUD meter never moves backwards across the whole-beat, and it is the event\'s own number',
+     meter.back === 0 && meter.disagree === 0 && meter.beats >= 3 && meter.dots > 500 &&
+     meter.rungCollapse === meter.beats,
+     `${meter.dots} dot events over ${meter.rounds} rounds · ${meter.beats} whole-beats · ` +
+     `${meter.back} backwards, ${meter.disagree} HUD/event disagreements · ` +
+     (meter.beat ? `the beat: rung ${meter.beat[0]}(${meter.beat[1]}) -> ${meter.beat[3]}(${meter.beat[4]}), ` +
+       `meter ${meter.beat[2]}bps -> ${meter.beat[5]}bps, and \`rung\` collapsed on ${meter.rungCollapse} of ${meter.beats}` : 'no beat reached') +
+     (meter.first ? ' · first: ' + meter.first : ''));
+
+  const privacy = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    await Q.fresh(801, true);
+    const st = P.roundState();
+    for (let i = 0; i < 12; i++) { if (R.eatDot(st) === 'stall') await R.pumpTapes(st); }
+    let seamThrew = '';
+    try { R.__privateSeam(st); } catch (e) { seamThrew = String(e.message || e); }
+    /* THE PAGE IS SLOPPY MODE. boardxl.html loads classic scripts, so a write
+     * to a frozen object here fails SILENTLY rather than throwing — and
+     * "0 of 3 threw" would be a false red, because nothing was poisoned.
+     *
+     * So both halves are measured, and both are the real answer to a different
+     * question. Sloppy: the write is INERT — the value the module uses is
+     * unchanged, which is the security property. Strict (an ES module, a
+     * bundler, anything modern): it THROWS, which is the loud version. */
+    const realEatDot = R.eatDot;
+    const inert = [];
+    try { R.eatDot = function () { return 'ignored'; }; } catch (e) { /* strict */ }
+    try { R.LEGAL_ROPE[0] = [999, 999]; } catch (e) { /* strict */ }
+    try { R.LEGAL_ROPE[0][0] = 999; } catch (e) { /* strict */ }
+    if (R.eatDot !== realEatDot) inert.push('eatDot was REPLACED');
+    if (R.LEGAL_ROPE[0][0] !== 1 || R.LEGAL_ROPE[0][1] !== 0) inert.push('the ring was POISONED');
+    let freezeThrew = 0;
+    const tries = [
+      () => { 'use strict'; R.eatDot = function () { return 'ignored'; }; },
+      () => { 'use strict'; R.LEGAL_ROPE[0] = [999, 999]; },
+      () => { 'use strict'; R.LEGAL_ROPE[0][0] = 999; },
+    ];
+    for (const t of tries) { try { t(); } catch (e) { freezeThrew++; } }
+    return {
+      inert: inert,
+      phase: st.phase.kind,
+      seamThrew: seamThrew,
+      keys: Object.keys(st),
+      auditSeed: st.audit ? st.audit.serverSeedHex : 'NO AUDIT',
+      auditHash: st.audit ? String(st.audit.serverSeedHashHex).slice(0, 16) : '',
+      frozen: Object.isFrozen(R),
+      freezeThrew: freezeThrew, freezeTried: tries.length,
+      ring0: R.ropeCellForDraw(0n),
+    };
+  });
+
+  ok('11b', 'a PAGE cannot reach the seal, the seed or the tape, and cannot poison the module',
+     privacy.phase === 'runup' && privacy.seamThrew.indexOf('no private seam in a browser') >= 0 &&
+     privacy.auditSeed === null && privacy.frozen === true &&
+     privacy.freezeThrew === privacy.freezeTried && privacy.inert.length === 0 &&
+     ['sealed', 'seed', 'tape'].every((k) => privacy.keys.indexOf(k) < 0) &&
+     privacy.ring0[0] === 1 && privacy.ring0[1] === 0,
+     `mid-round (${privacy.phase}) the state's keys are [${privacy.keys.join(',')}] · ` +
+     `audit publishes hash ${privacy.auditHash}... and serverSeedHex ${JSON.stringify(privacy.auditSeed)} · ` +
+     `__privateSeam threw "${privacy.seamThrew}" · in this sloppy-mode page ${privacy.freezeTried} poison ` +
+     `attempts were INERT (${privacy.inert.length ? privacy.inert.join('; ') : 'nothing took'}) and ` +
+     `${privacy.freezeThrew}/${privacy.freezeTried} threw under 'use strict' · ` +
+     `ropeCellForDraw(0) still [${privacy.ring0}]`);
+
   /* ═══ 9 · THE FRAME LOOP STOPS ═════════════════════════════════════════
    * Counted, not hashed. A canvas hash proves nothing here: a loop can tick
    * sixty times a second and paint the identical frame every time. */
@@ -967,6 +1172,7 @@ try {
     const P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
     P.__setManual(false);
     const st = P.roundState();
+    if (st.phase.kind === 'runup' || st.phase.kind === 'game') R.forfeitRound(st);
     if (st.phase.kind !== 'bet-entry') R.newRound(st);
     window.pinDrift(0);
   });
@@ -981,6 +1187,7 @@ try {
     const P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
     window.pinDrift(0);
     const st = P.roundState();
+    if (st.phase.kind === 'runup' || st.phase.kind === 'game') R.forfeitRound(st);
     if (st.phase.kind !== 'bet-entry') R.newRound(st);
     R.setFakeBusts(st, false);
     await R.commitWithSeed(st, window.__qa.seedBytes(301), new Uint8Array(8));
@@ -999,12 +1206,15 @@ try {
     window.__setHidden(false);
     const P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
     const st = P.roundState();
-    /* END IT THE HONEST WAY. The sealed death dot is moved onto the next dot
-     * and the ROUND MODULE'S OWN eatDot is what settles the round — nothing is
-     * written that settle() reads, and the play layer finds out the way a
-     * player does: through the 'buster' event. */
-    for (let i = 0; i < 400 && (st.phase.kind === 'runup' || st.phase.kind === 'game'); i++) {
-      if (st.phase.kind === 'runup') { st.sealed.survivesRunup = false; st.sealed.deathDot = st.dotsEaten + 1; }
+    /* END IT THE HONEST WAY. A seed that dies in the run-up is chosen by
+     * PLAYING seeds until one does — the seal is private, so there is nothing
+     * to poke and nothing that settle() could be handed. The round module's own
+     * eatDot is what settles it and the play layer finds out the way a player
+     * does: through the 'buster' event. */
+    for (let n = 900; n < 1000; n++) {
+      if (!(await window.__qa.reachesWhole(n))) break;
+    }
+    for (let i = 0; i < 4000 && (st.phase.kind === 'runup' || st.phase.kind === 'game'); i++) {
       if (R.eatDot(st) === 'stall') await R.pumpTapes(st);
     }
     /* and then let the Buster's approach play out on screen */
@@ -1028,8 +1238,7 @@ try {
       window.pinDrift(0);
       const st = P.roundState();
       for (let seed = 500; seed < 580; seed++) {
-        await Q.fresh(seed, false);
-        if (!st.sealed.survivesRunup) continue;
+        if (!(await Q.reachesWhole(seed))) continue;
         P.__placeAt(28, 23); P.setWant('right');
         for (let i = 0; i < 6000 && !R.isWhole(st); i++) {
           Q.walkTick(); P.update(Q.DT);

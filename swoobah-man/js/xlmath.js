@@ -241,7 +241,7 @@
   function outcomeWeights(rung) {
     if (!Number.isInteger(rung) || rung < 0) throw new Error('swoobah-xl: bad rung');
     if (rung >= capRung()) {
-      throw new Error('swoobah-xl: no outcome at or past the cap rung — the round auto-cashes');
+      throw new Error('swoobah-xl: no outcome at or past the cap rung, the round auto-cashes');
     }
     var cached = WEIGHT_CACHE[rung];
     if (cached !== undefined) return cached;
@@ -308,10 +308,30 @@
   function formatMultiplier(bps) {
     if (bps < 0n) return '0.00x';
     var whole = bps / ONE_X_BPS;
-    /* Three decimals below 10x: at +0.35% two consecutive rungs are closer than
-     * a hundredth, so two decimals would print the same multiplier next to two
-     * different amounts of money. Display only; nothing in the payout path
-     * reads this. */
+    /* THREE DECIMALS BELOW 10x. The decision is right; the reason this comment
+     * used to give was not, and it was wrong over most of the range it claimed.
+     *
+     * It said "at +0.35% two consecutive rungs are closer than a hundredth"
+     * below 10x. Two rungs are within 0.01x only while L[r] * 35/10000 < 100
+     * bps, i.e. below ceil(100 / 0.0035) = 28572 bps = 2.8572x -- rung 300 of
+     * 2438, nowhere near the 660th rung where the ladder first reads 10x. So
+     * the stated reason covers about an eighth of the range it was offered for,
+     * and a reader who checked it would have found it false and learned to skip
+     * the comment.
+     *
+     * Measured over the whole ladder: 115 pairs of consecutive rungs collide at
+     * two decimals, the first at rung 1 and the LAST between rungs 279 and 280
+     * (both print 2.65x while paying 26,505 and 26,598 bps). At three decimals
+     * there are ZERO collisions anywhere. That is the real argument, and it is
+     * an argument for three decimals up to 2.8572x.
+     *
+     * The cut stays at 10x anyway, on a second and separate ground: a readout
+     * that changed its number of decimals mid-climb would read as a glitch, and
+     * above 10x a thousandth is smaller than the eye can use. js/math.js:219
+     * documents the same choice for the shallow ladder honestly, with its own
+     * measured collision count.
+     *
+     * Display only; nothing in the payout path reads this. */
     if (bps < 100000n) {
       var thousandths = (bps % ONE_X_BPS) / 10n;
       return whole.toString() + '.' + thousandths.toString().padStart(3, '0') + 'x';

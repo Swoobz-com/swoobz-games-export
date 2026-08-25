@@ -1,0 +1,67 @@
+=== Q7 · SETTLEMENT ROUNDING DIRECTION ===
+module: output/swoobzqa/mutant-c6-ceil.js
+stake for every money figure below: FLAT $10.00 = 10000000 lamports (plus explicit extremes)
+
+  FAIL W1 settleLamports is exactly floor(wager * mulBps / 10000) on 210077 cases
+         210077 cases (10,021 boundary sweeps + 56 ladder/odd-stake pairs + 200,000 random): 419622 failures; first: wager 1 mul 1: got 1, floor is 0
+         of these, 266 divided evenly and 209811 had a remainder that was DROPPED (never carried up)
+         would-break: a settlement that rounds half-up, rounds to nearest, or ceils — any of which pays the player a lamport the ladder did not promise
+  FAIL W2 the house never rounds in the player’s favour
+         200000 random settlements: 199764 paid MORE than the exact rational.
+         total sub-lamport value retained by the house: 997850500/10000 lamports over 200000 settlements = 0.498925 lamports per settlement (max possible 0.9999).
+         largest single retention: wager 22006291 mul 39271189 keeps 9999/10000 of a lamport
+         would-break: a rounding mode that can exceed the exact value — the classic silent-truncation-in-reverse defect
+  FAIL W3 the extremes settle to the floor, and out-of-range input fails closed
+         1 lamport at 1.9999x                  wager         1 x     19999 bps ->            2 lamports  <-- EXPECTED 1   (exact 1.9999)
+         1 lamport at 0.9999x                  wager         1 x      9999 bps ->            1 lamports  <-- EXPECTED 0   (exact 0.9999)
+         1 lamport at exactly 1.00x            wager         1 x     10000 bps ->            1 lamports   (exact 1)
+         1 lamport at the 5000x cap            wager         1 x  50000000 bps ->         5000 lamports   (exact 5000)
+         $10.00 at 0x (a bust)                 wager  10000000 x         0 bps ->            0 lamports   (exact 0)
+         $10.00 at 1.00x (rung 0)              wager  10000000 x     10000 bps ->     10000000 lamports   (exact 10000000)
+         $10.00 at the board-clear rung 426    wager  10000000 x     44298 bps ->     44298000 lamports   (exact 44298000)
+         $10.00 at the 5000x cap               wager  10000000 x  50000000 bps ->  50000000000 lamports   (exact 50000000000)
+         9999 lamports at the cap              wager      9999 x  50000000 bps ->     49995000 lamports   (exact 49995000)
+         1 lamport under the cap (rung 2437)   wager         1 x  49872098 bps ->         4988 lamports  <-- EXPECTED 4987   (exact 4987.2098)
+         settleLamports(-1, 10000) -> swoobah-xl: bad wager
+         settleLamports(10, -1) -> swoobah-xl: bad multiplier
+         settleLamports(10, 10000) -> swoobah-xl: bad wager
+         settleLamports(10, 10000) -> swoobah-xl: bad multiplier
+         would-break: a cap that pays 5000.01x, a 1-lamport wager that pays 2 at 1.9999x, or a Number slipping through the type guard
+  ok   W4 the ladder tracks 10000 * 1.0035^r to 0.016516% at worst; the half-up bias is 1832 rungs high
+         rungs 0..2437 vs the EXACT rational 10000 * (10035/10000)^r (BigInt, 0.0s). Rung 2438 is CLAMPED and excluded:
+           ABOVE the exact exponential : 1832    js/xlmath.js:74-76 claims 1832 -> MATCHES the header exactly
+           BELOW                       : 604
+           exactly on                  : 2
+           max RELATIVE drift          : 0.0165159%  (165.2 ppm) at rung 20  -- header says "under 0.05%" -> HOLDS
+           max ABSOLUTE drift          : 1185.017802 bps at rung 2437  (= 2370 half-ulps of a basis point)
+           THE CLAMPED CAP RUNG 2438    : 0.090840% (45461.178 bps) off the exponential -- deliberate, js/xlmath.js:177 clamps to MAX_WIN_BPS
+           at a $10.00 stake the worst relative drift is worth $0.00165159 on that rung
+  ok   W5 the half-up rounding does NOT compound: the RELATIVE drift peaks early and decays
+           rung    1  relative     0.000 ppm   absolute      0.000000 bps   ladder 10035
+           rung   10  relative    54.489 ppm   absolute      0.564266 bps   ladder 10355
+           rung   20  relative   165.159 ppm   absolute      1.771127 bps   ladder 10722
+           rung   50  relative    69.110 ppm   absolute      0.823020 bps   ladder 11908
+           rung  100  relative   141.487 ppm   absolute      2.006573 bps   ladder 14180
+           rung  300  relative   111.205 ppm   absolute      3.172031 bps   ladder 28521
+           rung  600  relative    10.311 ppm   absolute      0.839009 bps   ladder 81362
+           rung 1200  relative    28.463 ppm   absolute     18.842828 bps   ladder 662010
+           rung 1800  relative    24.322 ppm   absolute    131.005321 bps   ladder 5386279
+           rung 2400  relative    23.726 ppm   absolute   1039.782659 bps   ladder 43824269
+           rung 2437  relative    23.761 ppm   absolute   1185.017802 bps   ladder 49872098
+           worst EARLY (rungs 10-100) 165.159 ppm; worst LATE (1200-2437) 28.463 ppm -> DECAYING, so the error does not accumulate
+           NOTE js/xlmath.js:76-77 says "every rung is within the single legal half-ulp of the exact ratio".
+           TRUE of the per-STEP ratio (selfCheck section 4 asserts |L[r]*10035 - 10000*L[r+1]| <= 5000).
+           FALSE of the GLOBAL value: rung 2437 sits 1185.018 bps off 10000*1.0035^r = 2370 half-ulps.
+           The clause sits beside a GLOBAL claim ("1832 of 2438 sit above 10000*1.0035^r"), so a reader can take
+           the half-ulp claim as global too. It is not. What is bounded is the RELATIVE drift.
+  ok   W6 the settlement floor never bites at any offered stake (a coverage fact, not a defect)
+         5 presets x 2439 rungs = 12195 settlements: 0 would be floored.
+         Reason: MIN_WAGER is 1,000,000 lamports and every preset is a multiple of it; 1,000,000 is a multiple of
+         ONE_X_BPS (10,000), so wager * mulBps is always a multiple of 10,000 and the divide is exact.
+         The smallest wager where the floor CAN bite: 1 lamports at rung 1 (mul 10035 bps), remainder 35/10000
+         CONSEQUENCE: the floor is correct and load-bearing ONLY if a future UI ever offers a stake that is not a
+         multiple of 0.01 units. Until then W1/W2 are testing an unreachable branch, and any claim that "the
+         rounding was proved in production" would be false.
+
+assertions: 6 of 6 ran
+FAIL (3)

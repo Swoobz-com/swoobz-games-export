@@ -1,0 +1,40 @@
+=== Q2 · LEDGER INVARIANT + RTP FROM THE BALANCE ===
+module under test: output/swoobzqa/mutant-c1-doublecredit.js  /  js/xlmath.js   [CONTROL RUN]
+stake: FLAT $10.00 = 10000000 lamports on every round of every row
+digest: node crypto SHA-256 (the module's REAL PRF, not the FAST mix)
+
+A grab the rope when whole           30000  rtp  191.9667%  +/-   0.4444pp  CI WIDTH    0.8888pp  sd    0.393  record 95.9833%  max 2.00x  44 dots  19s
+B ride to rung 300 (~2.85x)          18000  rtp  188.7773%  +/-   3.9213pp  CI WIDTH    7.8425pp  sd    2.684  record 94.3887%  max 5.70x  431 dots  21s
+C ride forever (cap or bust)          9000  rtp   55.5556%  +/- 108.8869pp  CI WIDTH  217.7738pp  sd   52.705  record 55.5556%  max 5000.00x  675 dots  15s
+D cash after the 2nd ghost tik        9000  rtp  192.3169%  +/-   1.7830pp  CI WIDTH    3.5660pp  sd    0.863  record 96.1584%  max 9.43x  95 dots  8s
+
+
+=== ASSERTIONS ===
+  ok   L1 the stake is flat $10.00 on every round
+         69000 rounds reconciled, 0 with a wager other than 10000000 lamports (charged AND recorded)
+  FAIL L2 the ledger invariant holds on every round
+         balanceAfter - balanceBefore === payout - wager on 69000 of 69000 rounds; violations 44890; first: rope: balance moved 10000000 but record says payout 10000000 - wager 10000000 = 0
+         would-break: a settle() that credits the balance a second time, or debits the stake twice — the exact defect that left 51 of 51 assertions green in _qa-xl-round.mjs
+  ok   L3 every settle kind was exercised
+         {"rope":44890,"bust-runup":2796,"bust-game":21313,"cap":1}  (bad by kind: {"rope":44890})
+  ok   L4 every money field is a bigint at settle
+         0 non-bigint money fields over 69000 settles
+  ok   L5 balance never negative, payout never over the cap
+         negative balances 0, payouts above 50000000000 lamports (5000x of $10.00) 0
+  FAIL L6 a multi-round session reconciles cumulatively
+         3000 rounds on ONE state: balance 1000000000000000 -> 1000027590440000 (delta 27590440000), sum(payout)-sum(wager) = -1204780000, per-round violations 2335
+         would-break: state carried between rounds — a stake not cleared, a payout credited on the next round, a newRound that forgets to reset
+  FAIL L7 the record and the ledger agree
+         44890 of 69000 rounds where outcome.payoutLamports !== (balance delta + wager); first: rope: record 10000000 vs ledger 20000000
+         would-break: settle() writing one number and moving another — the double-credit mutant writes an honest record and a doubled balance, so THIS is the assertion that sees it
+  FAIL L8 the headline interval is narrow enough to be a measurement
+         row A 95% CI WIDTH = 0.8888pp (half-width +/-0.4444pp) on n = 30000, sd = 0.3927 (OBSERVED sample variance, not a binomial approximation)
+         would-break: a sample too small to distinguish 96% from 97% — a CI that contains everything is a gate measuring nothing
+  FAIL L9 the headline RTP contains 96.000000%
+         row A rtp 191.9667% vs 96.0000%, distance 95.9667pp, half-width 0.4444pp
+         would-break: a change to LADDER[0] or to the 4/100 survival coin — and NOTHING ELSE. See the header: this reading is blind to the ladder, the step, the tik depth, the floor clamp and the cap.
+
+=== SUMMARY ===
+rounds reconciled: 69000  (session rounds included)
+assertions: 9 of 9 ran
+FAIL (5)

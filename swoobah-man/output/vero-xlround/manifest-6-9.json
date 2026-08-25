@@ -1,0 +1,46 @@
+[
+ {
+  "id": "M06",
+  "name": "M06 the sealed death fires on >= its dot, not ===",
+  "file": "output/vero-xlround/mut-M06.js",
+  "bytesDelta": -1,
+  "vero": [
+   "V4-rope"
+  ]
+ },
+ {
+  "id": "M07",
+  "name": "M07 the survival coin is drawn from the \"dot\" tag, not \"seal\"",
+  "file": "output/vero-xlround/mut-M07.js",
+  "bytesDelta": -1,
+  "vero": [
+   "V3-count",
+   "V4-rope",
+   "V9-cap"
+  ]
+ },
+ {
+  "id": "M08",
+  "name": "M08 the fake counter is turned in eatDot instead of on its own path",
+  "file": "output/vero-xlround/mut-M08.js",
+  "bytesDelta": 52,
+  "vero": [
+   "V1-seal!",
+   "V2-fake!",
+   "V3-count!",
+   "V4-rope",
+   "V5-double!",
+   "V11-async"
+  ]
+ },
+ {
+  "id": "M09",
+  "name": "M09 a power pellet decrements dotsLeftOnBoard",
+  "file": "output/vero-xlround/mut-M09.js",
+  "bytesDelta": 28,
+  "vero": [
+   "V1-seal",
+   "V4-rope"
+  ]
+ }
+]

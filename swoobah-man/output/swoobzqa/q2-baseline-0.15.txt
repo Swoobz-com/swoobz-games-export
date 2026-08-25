@@ -1,0 +1,35 @@
+=== Q2 · LEDGER INVARIANT + RTP FROM THE BALANCE ===
+module under test: js/xlround.js  /  js/xlmath.js
+stake: FLAT $10.00 = 10000000 lamports on every round of every row
+digest: node crypto SHA-256 (the module's REAL PRF, not the FAST mix)
+
+A grab the rope when whole           30000  rtp   95.9833%  +/-   0.2222pp  CI WIDTH    0.4444pp  sd    0.196  record 95.9833%  max 1.00x  44 dots  19s
+B ride to rung 300 (~2.85x)          18000  rtp   94.3887%  +/-   1.9606pp  CI WIDTH    3.9213pp  sd    1.342  record 94.3887%  max 2.85x  431 dots  17s
+C ride forever (cap or bust)          9000  rtp   55.5556%  +/- 108.8869pp  CI WIDTH  217.7738pp  sd   52.705  record 55.5556%  max 5000.00x  675 dots  11s
+D cash after the 2nd ghost tik        9000  rtp   96.1584%  +/-   0.8915pp  CI WIDTH    1.7830pp  sd    0.432  record 96.1584%  max 4.72x  95 dots  6s
+
+
+=== ASSERTIONS ===
+  ok   L1 the stake is flat $10.00 on every round
+         69000 rounds reconciled, 0 with a wager other than 10000000 lamports (charged AND recorded)
+  ok   L2 the ledger invariant holds on every round
+         balanceAfter - balanceBefore === payout - wager on 69000 of 69000 rounds; violations 0
+  ok   L3 every settle kind was exercised
+         {"rope":44890,"bust-runup":2796,"bust-game":21313,"cap":1}  (bad by kind: {})
+  ok   L4 every money field is a bigint at settle
+         0 non-bigint money fields over 69000 settles
+  ok   L5 balance never negative, payout never over the cap
+         negative balances 0, payouts above 50000000000 lamports (5000x of $10.00) 0
+  ok   L6 a multi-round session reconciles cumulatively
+         3000 rounds on ONE state: balance 1000000000000000 -> 999998795220000 (delta -1204780000), sum(payout)-sum(wager) = -1204780000, per-round violations 0
+  ok   L7 the record and the ledger agree
+         0 of 69000 rounds where outcome.payoutLamports !== (balance delta + wager)
+  ok   L8 the headline interval is narrow enough to be a measurement
+         row A 95% CI WIDTH = 0.4444pp (half-width +/-0.2222pp) on n = 30000, sd = 0.1964 (OBSERVED sample variance, not a binomial approximation)
+  ok   L9 the headline RTP contains 96.000000%
+         row A rtp 95.9833% vs 96.0000%, distance 0.0167pp, half-width 0.2222pp
+
+=== SUMMARY ===
+rounds reconciled: 69000  (session rounds included)
+assertions: 9 of 9 ran
+PASS

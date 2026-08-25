@@ -105,6 +105,16 @@ function loadRound(src, extra) {
  * FAIL line, which reads exactly like an ordinary red to anything checking $?. */
 let M = null;
 
+/* THE CLIENT SEED THIS FILE PLAYS ON.
+ *
+ * Every draw hashes serverSeed ‖ clientSeed ‖ tag ‖ i, so a client seed is no
+ * longer a decoration a caller may omit — it selects the stream. This file
+ * plays every round on the all-zero client seed so that a round is a pure
+ * function of its server seed and the transcripts stay comparable; section 1i
+ * is the one place that varies it, and it varies it on purpose. */
+const CS0 = new Uint8Array(8);
+const csOf = (n) => { const c = new Uint8Array(8); c[7] = n & 255; c[6] = (n >> 8) & 255; return c; };
+
 const ROUNDS = Number(process.argv[2] || 300000);
 const U = X.U_DEN;
 const UN = 4294967296;
@@ -142,7 +152,7 @@ const S = (n, min) => Math.max(min || 1, Math.round(n * SCALE));
  * turns the gate red, so the register cannot silently drift out of date.
  * ──────────────────────────────────────────────────────────────────────────── */
 const EXPECTED = [
-  '1a', '1b', '1c', '1d', '1e', '1f', '1g', '1h',
+  '1a', '1b', '1c', '1d', '1e', '1f', '1g', '1h', '1i',
   '2a', '2b', '2c',
   '3a', '3b', '3c', '3d', '3e', '3f', '3g',
   '4a', '4b', '4c', '4d', '4e',
@@ -155,6 +165,8 @@ const EXPECTED = [
   '11a', '11b', '11c', '11d', '11e',
   '12a', '12b', '12c', '12d', '12e',
   '13a', '13b',
+  /* 14 · the surface itself — added 2026-08-25 with the four security fixes */
+  '14a', '14b', '14c', '14d', '14e', '14f', '14g', '14h',
 ];
 const EXPECTED_SET = new Set(EXPECTED);
 const RAN = new Set();
@@ -399,7 +411,7 @@ await asyncSection('1a', async () => {
   for (const tag of tags) {
     const seed = seedFrom(rng);
     for (let i = 1; i <= 1024; i++) {
-      const inp = M.prfInput(seed, tag, i);
+      const inp = M.prfInput(seed, CS0, tag, i);
       const mine = Buffer.from(await crypto.subtle.digest('SHA-256', inp));
       const theirs = Buffer.from(REAL_SHA(inp));
       n++;
@@ -426,7 +438,7 @@ await asyncSection('1b', async () => {
    * window that cannot see a refill go wrong. (1h then pins the draw itself to
    * one unit, which is the resolution this comparison does not have.) */
   const want = async (seed, tag, i) => {
-    const d = new Uint8Array(await crypto.subtle.digest('SHA-256', M.prfInput(seed, tag, i)));
+    const d = new Uint8Array(await crypto.subtle.digest('SHA-256', M.prfInput(seed, CS0, tag, i)));
     return (((d[0] << 24) | (d[1] << 16) | (d[2] << 8) | d[3]) >>> 0);
   };
   const WINDOW = 3 * M.TAPE_BLOCK + 32;          // 800 — past three refills
@@ -435,16 +447,21 @@ await asyncSection('1b', async () => {
   for (let round = 0; round < 20; round++) {
     const seed = seedFrom(rng);
     const st = M.makeState(); st.fakeBusts = false;
-    M.commitSyncWithSeed(st, seed, new Uint8Array(8));
-    /* the three sealed draws, checked through the sealed decisions themselves */
+    M.commitSyncWithSeed(st, seed, CS0);
+    /* the three sealed draws, checked through the sealed decisions themselves.
+     * THE SEAL IS NOT ON THE STATE ANY MORE — it lives in a module-private
+     * WeakMap so a mid-round player cannot read the answer (14a-14c). A gate
+     * still has to, so it goes in through __privateSeam(), which refuses to
+     * exist where a document does. */
+    const SEAL = M.__privateSeam(st).sealed;
     const uCoin = await want(seed, M.TAG_SEAL, 1);
     const uDot = await want(seed, M.TAG_SEAL, 2);
     const uRope = await want(seed, M.TAG_ROPE, 1);
     n += 3;
-    if (X.runupSurvives(BigInt(uCoin)) !== st.sealed.survivesRunup) { bad++; firstBad = firstBad || 'coin'; }
-    if (X.runupDeathDot(BigInt(uDot)) !== st.sealed.deathDot) { bad++; firstBad = firstBad || 'death dot'; }
+    if (X.runupSurvives(BigInt(uCoin)) !== SEAL.survivesRunup) { bad++; firstBad = firstBad || 'coin'; }
+    if (X.runupDeathDot(BigInt(uDot)) !== SEAL.deathDot) { bad++; firstBad = firstBad || 'death dot'; }
     const cell = M.ropeCellForDraw(BigInt(uRope));
-    if (cell[0] !== st.sealed.ropeCell[0] || cell[1] !== st.sealed.ropeCell[1]) { bad++; firstBad = firstBad || 'rope cell'; }
+    if (cell[0] !== SEAL.ropeCell[0] || cell[1] !== SEAL.ropeCell[1]) { bad++; firstBad = firstBad || 'rope cell'; }
     /* and then every dot draw the round consumed */
     for (let k = 0; k < WINDOW && st.phase.kind !== 'settled'; k++) {
       const cursorBefore = M.tapeCursor(st, M.TAG_DOT);
@@ -486,7 +503,7 @@ await asyncSection('1c', async () => {
   const asyncTraces = [];
   for (const seed of seeds) {
     const st = M.makeState();
-    await M.commitWithSeed(st, seed, new Uint8Array(8));
+    await M.commitWithSeed(st, seed, CS0);
     const lines = [];
     let guard = 0;
     while (st.phase.kind !== 'settled' && guard++ < 40000) {
@@ -502,7 +519,7 @@ await asyncSection('1c', async () => {
   let bad = 0;
   for (let i = 0; i < seeds.length; i++) {
     const st = M.makeState();
-    M.commitSyncWithSeed(st, seeds[i], new Uint8Array(8));
+    M.commitSyncWithSeed(st, seeds[i], CS0);
     const lines = [];
     while (st.phase.kind !== 'settled') {
       const v = M.eatDot(st);
@@ -540,7 +557,7 @@ section('1e', () => {
   const seed = seedFrom(mkRng(0xB10C));
   const runWithPauses = (period) => {
     const st = M.makeState();
-    M.commitSyncWithSeed(st, seed, new Uint8Array(8));
+    M.commitSyncWithSeed(st, seed, CS0);
     const lines = [];
     let k = 0;
     while (st.phase.kind !== 'settled') {
@@ -570,15 +587,15 @@ section('1f', () => {
    * specific optimisation, and it is why it is safe. */
   const s1 = seedFrom(mkRng(0x1111)), s2 = seedFrom(mkRng(0x2222));
   const solo = (seed) => {
-    const st = M.makeState(); M.commitSyncWithSeed(st, seed, new Uint8Array(8));
+    const st = M.makeState(); M.commitSyncWithSeed(st, seed, CS0);
     const lines = [];
     while (st.phase.kind !== 'settled') { const v = M.eatDot(st); if (v === 'ignored') break; lines.push(v + ':' + st.rung); if (st.rung >= 90) { M.grabRope(st); break; } }
     return traceOf(lines, st);
   };
   const soloA = solo(s1), soloB = solo(s2);
   const stA = M.makeState(), stB = M.makeState();
-  M.commitSyncWithSeed(stA, s1, new Uint8Array(8));
-  M.commitSyncWithSeed(stB, s2, new Uint8Array(8));
+  M.commitSyncWithSeed(stA, s1, CS0);
+  M.commitSyncWithSeed(stB, s2, CS0);
   const la = [], lb = [];
   while (stA.phase.kind !== 'settled' || stB.phase.kind !== 'settled') {
     if (stA.phase.kind !== 'settled') { const v = M.eatDot(stA); la.push(v + ':' + stA.rung); if (stA.rung >= 90) M.grabRope(stA); }
@@ -595,8 +612,8 @@ section('1g', () => {
    * measuring the mixer instead of the game. */
   const N = S(4000000, 200000), B = 256, obs = new Float64Array(B);
   const seed = seedFrom(mkRng(0xFA57));
-  const buf = M.prfInput(seed, M.TAG_DOT, 1);
-  const off = 32 + 8;
+  const buf = M.prfInput(seed, CS0, M.TAG_DOT, 1);
+  const off = M.COUNTER_OFF;
   for (let i = 1; i <= N; i++) {
     buf[off] = (i >>> 24) & 255; buf[off + 1] = (i >>> 16) & 255; buf[off + 2] = (i >>> 8) & 255; buf[off + 3] = i & 255;
     const d = FAST(buf);
@@ -644,9 +661,10 @@ section('1h', () => {
 
   const boundary = (buf) => {
     if (buf.length !== M.PRF_INPUT_BYTES) return new Uint8Array(32);   // the commitment hash
-    const off = 32 + 8;
+    const off = M.COUNTER_OFF;
     const i = ((buf[off] << 24) | (buf[off + 1] << 16) | (buf[off + 2] << 8) | buf[off + 3]) >>> 0;
-    const isDot = buf[32] === 100 && buf[33] === 111 && buf[34] === 116;   // "dot"
+    const T = M.TAG_OFF;
+    const isDot = buf[T] === 100 && buf[T + 1] === 111 && buf[T + 2] === 116;   // "dot"
     const v = isDot ? Number(i % 2 === 1 ? B - 1n : B) : 0xffffffff;   // seal: survive the run-up
     const out = new Uint8Array(32);
     out[0] = (v >>> 24) & 255; out[1] = (v >>> 16) & 255; out[2] = (v >>> 8) & 255; out[3] = v & 255;
@@ -655,7 +673,7 @@ section('1h', () => {
   const ulpMod = loadRound(XLROUND_SRC);
   ulpMod.__installSyncDigest(boundary);
   const st = ulpMod.makeState(); st.fakeBusts = false;
-  ulpMod.commitSyncWithSeed(st, new Uint8Array(32), new Uint8Array(8));
+  ulpMod.commitSyncWithSeed(st, new Uint8Array(32), CS0);
   const DRAWS = 3 * M.TAPE_BLOCK + 17;                       // 785
   let bad = 0, firstBad = '', relitInRunup = 0;
   for (let i = 1; i <= DRAWS; i++) {
@@ -680,6 +698,58 @@ section('1h', () => {
      bad + ' draws diverged' + (firstBad ? '   ' + firstBad : '') +
      '; still in the run-up at dot ' + st.dotsEaten + ', ' + relitInRunup + ' board relit under it',
      'ANY arithmetic between the digest and the ladder — a bit flipped on refilled draws, a value chained off the pace of eating, a block seeded from the last one. Every draw here sits exactly ONE UNIT from a band edge, so a one-unit change flips a verb; this is the resolution 1b does not have.');
+});
+
+section('1i', () => {
+  /* 1i — THE CLIENT SEED IS PART OF THE ROUND.
+   *
+   * It was not. `prfInput(seedBytes, tag, i)` did not take it, so it reached no
+   * derivation at all: it was minted, published in `audit`, displayed, and
+   * ignored. Three different client seeds on one server seed produced three
+   * identical outcomes — payout 0, dots 110, rung 38, three times.
+   *
+   * That is worse than having no client seed. A client seed exists for exactly
+   * one reason: the operator must not be able to grind serverSeed candidates
+   * for a favourable tape BEFORE publishing the hash, and it cannot if half the
+   * input arrives afterwards. A decorative one advertises a protection that is
+   * not there, and the people it fools are the ones who checked.
+   *
+   * So: same server seed, different client seeds, DIFFERENT rounds — and the
+   * same pair twice, the SAME round, because a stream that is not a function of
+   * its inputs is not a stream. Both halves, or this proves nothing. */
+  const rng = mkRng(0xC11E7);
+  const play = (seed, cs) => {
+    const st = M.makeState(); st.fakeBusts = false;
+    M.commitSyncWithSeed(st, seed, cs);
+    const lines = [];
+    let guard = 0;
+    while (st.phase.kind !== 'settled' && guard++ < 20000) {
+      const v = M.eatDot(st);
+      if (v === 'ignored' || v === 'stall') break;
+      lines.push(v + ':' + st.runupRung + ':' + st.rung);
+      if (st.rung >= 60) { M.grabRope(st); break; }
+    }
+    return traceOf(lines, st);
+  };
+  const N = S(400, 40);
+  const CLIENTS = [csOf(1), csOf(2), csOf(3)];
+  let allSame = 0, anyPairSame = 0, notDeterministic = 0, n = 0;
+  let sampleA = '', sampleB = '';
+  for (let i = 0; i < N; i++) {
+    const seed = seedFrom(rng);
+    const t = CLIENTS.map((cs) => play(seed, cs));
+    n++;
+    if (t[0] === t[1] && t[1] === t[2]) { allSame++; if (!sampleA) { sampleA = t[0]; sampleB = t[1]; } }
+    if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) anyPairSame++;
+    /* and the SAME client seed replays identically — the stream is a function */
+    if (play(seed, CLIENTS[0]) !== t[0]) notDeterministic++;
+  }
+  ok('1i the client seed selects the stream: ' + n + ' server seeds x 3 client seeds, and the same pair always replays',
+     allSame === 0 && anyPairSame === 0 && notDeterministic === 0 && n > 0,
+     allSame + ' server seeds gave one identical round on all three client seeds, ' +
+     anyPairSame + ' gave a matching pair, ' + notDeterministic + ' replays of the same pair diverged' +
+     (sampleA ? '   first collision ' + traceHash(sampleA) + ' == ' + traceHash(sampleB) : ''),
+     'THE CLIENT SEED REACHING NO DERIVATION — the state it was in until 2026-08-25, where every client seed on one server seed gave the identical round and the published clientSeedHex was decoration. Equally red the other way: a tape that does NOT replay off the same pair is not a sealed tape at all.');
 });
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -747,7 +817,7 @@ function walk(mod, seed, script, opts) {
   /* read the balance BEFORE the stake goes down, so the ledger identity covers
    * the debit as well as the credit */
   const balanceBefore = st.balanceLamports;
-  mod.commitSyncWithSeed(st, seed, new Uint8Array(8));
+  mod.commitSyncWithSeed(st, seed, CS0);
   const lines = [];
   let k = 0, grabsRefused = 0, pellets = 0, queries = 0, guard = 0;
   while (st.phase.kind !== 'settled' && guard++ < 200000) {
@@ -894,7 +964,7 @@ section('4', () => {
   let longestRunup = 0, gotWhole = 0;
   for (let i = 0; i < PN; i++) {
     const st = probeMod.makeState(); st.fakeBusts = false;
-    probeMod.commitSyncWithSeed(st, seedFrom(prng), new Uint8Array(8));
+    probeMod.commitSyncWithSeed(st, seedFrom(prng), CS0);
     let guard = 0;
     while (st.phase.kind === 'runup' && guard++ < 5000) {
       const v = probeMod.eatDot(st);
@@ -922,7 +992,7 @@ section('4', () => {
     for (let d = 1; d <= MAX_DOT; d++) {
       const st = M.makeState(); st.fakeBusts = false;
       const balanceBefore = st.balanceLamports;
-      M.commitSyncWithSeed(st, seed, new Uint8Array(8));
+      M.commitSyncWithSeed(st, seed, CS0);
       let alive = true;
       for (let k = 0; k < d; k++) {
         const v = M.eatDot(st);
@@ -996,8 +1066,8 @@ section('5', () => {
     const seed = seedFrom(rng);
     const st = M.makeState(); st.fakeBusts = false;
     const balanceBefore = st.balanceLamports;
-    M.commitSyncWithSeed(st, seed, new Uint8Array(8));
-    const sealedCell = st.sealed.ropeCell;
+    M.commitSyncWithSeed(st, seed, CS0);
+    const sealedCell = M.__privateSeam(st).sealed.ropeCell;
     let firstCell = null, guard = 0;
     while (st.phase.kind !== 'settled' && guard++ < 3000) {
       const before = st.dotsEaten;
@@ -1074,7 +1144,7 @@ section('6', () => {
     const seed = seedFrom(rng);
     const st = M.makeState(); st.fakeBusts = false;
     const balanceBefore = st.balanceLamports;
-    M.commitSyncWithSeed(st, seed, new Uint8Array(8));
+    M.commitSyncWithSeed(st, seed, CS0);
     let cleared = 0, guard = 0, myBoards = 0;
     while (st.phase.kind !== 'settled' && guard++ < 20000) {
       const rungBefore = st.rung;
@@ -1162,9 +1232,9 @@ section('7', () => {
    * the real module doing its real work. */
   const forced = (buf) => {
     if (buf.length !== M.PRF_INPUT_BYTES) return new Uint8Array(32);   // the commitment hash
-    const off = 32 + 8;
+    const off = M.COUNTER_OFF, T = M.TAG_OFF;
     const i = ((buf[off] << 24) | (buf[off + 1] << 16) | (buf[off + 2] << 8) | buf[off + 3]) >>> 0;
-    const tag = String.fromCharCode(buf[32], buf[33], buf[34], buf[35]).replace(/\0/g, '');
+    const tag = String.fromCharCode(buf[T], buf[T + 1], buf[T + 2], buf[T + 3]).replace(/\0/g, '');
     let v;
     if (tag === 'seal') v = 0xffffffff;                       // survive the run-up
     else if (tag === 'dot') v = i <= X.RUNUP_RUNGS ? 0x80000000 : 0x00000000;
@@ -1178,7 +1248,7 @@ section('7', () => {
   const st = forcedMod.makeState(); st.fakeBusts = false;
   const wager = st.wagerLamports;
   const balanceBefore = st.balanceLamports;
-  forcedMod.commitSyncWithSeed(st, new Uint8Array(32), new Uint8Array(8));
+  forcedMod.commitSyncWithSeed(st, new Uint8Array(32), CS0);
   /* EVERY DRIVE OF THE MODULE IN THIS SECTION IS GUARDED. Two mutants — a cap
    * check of `>` instead of `>=`, and a settled round that keeps eating dots —
    * make the module throw right here, and an unguarded throw used to take the
@@ -1267,8 +1337,9 @@ section('8abc', () => {
     const seed = seedFrom(rng);
     const st = fastMod.makeState(); st.fakeBusts = false;
     const balanceBefore = st.balanceLamports;
-    fastMod.commitSyncWithSeed(st, seed, new Uint8Array(8));
-    const sealedAlive = st.sealed.survivesRunup, sealedDot = st.sealed.deathDot;
+    fastMod.commitSyncWithSeed(st, seed, CS0);
+    const seal8 = fastMod.__privateSeam(st).sealed;
+    const sealedAlive = seal8.survivesRunup, sealedDot = seal8.deathDot;
     let guard = 0;
     while (st.phase.kind !== 'settled' && guard++ < 3000) {
       const v = fastMod.eatDot(st);
@@ -1305,9 +1376,9 @@ section('8de', () => {
   const N = S(200000, 5000);
   const deadMod = loadRound(XLROUND_SRC);
   deadMod.__installSyncDigest((buf) => {
-    const off = 32 + 8;
+    const off = M.COUNTER_OFF, T = M.TAG_OFF;
     const i = ((buf[off] << 24) | (buf[off + 1] << 16) | (buf[off + 2] << 8) | buf[off + 3]) >>> 0;
-    const isSeal = buf[32] === 115 && buf[33] === 101;      // "se"
+    const isSeal = buf[T] === 115 && buf[T + 1] === 101;      // "se"
     if (isSeal && i === 1) return new Uint8Array(32);        // u = 0 -> the coin says dead
     return FAST(buf);
   });
@@ -1318,9 +1389,10 @@ section('8de', () => {
     const seed = seedFrom(rng);
     const st = deadMod.makeState(); st.fakeBusts = false;
     const balanceBefore = st.balanceLamports;
-    deadMod.commitSyncWithSeed(st, seed, new Uint8Array(8));
-    if (st.sealed.survivesRunup) { reachedGame++; continue; }
-    const sealedDot = st.sealed.deathDot;
+    deadMod.commitSyncWithSeed(st, seed, CS0);
+    const seal8d = deadMod.__privateSeam(st).sealed;
+    if (seal8d.survivesRunup) { reachedGame++; continue; }
+    const sealedDot = seal8d.deathDot;
     let guard = 0;
     while (st.phase.kind !== 'settled' && guard++ < 3000) {
       if (deadMod.eatDot(st) === 'ignored') break;
@@ -1378,7 +1450,7 @@ function playStrategy(mod, seed, strat, st0) {
   st.fakeBusts = false;
   const balanceBefore = st.balanceLamports;
   const wager = st.wagerLamports;
-  mod.commitSyncWithSeed(st, seed, new Uint8Array(8));
+  mod.commitSyncWithSeed(st, seed, CS0);
   const ctx = { tiks: 0, relights: 0, dots: 0, sealedTarget: st0 };
   let guard = 0;
   while (st.phase.kind !== 'settled' && guard++ < 200000) {
@@ -1497,7 +1569,7 @@ section('9c', () => {
    * come out far above 96%. */
   const wouldBust = (st, seed) => {
     const i = BAT.tapeCursor(st, BAT.TAG_DOT) + 1;
-    const d = FAST(BAT.prfInput(seed, BAT.TAG_DOT, i));
+    const d = FAST(BAT.prfInput(seed, CS0, BAT.TAG_DOT, i));
     const u = BigInt((((d[0] << 24) | (d[1] << 16) | (d[2] << 8) | d[3]) >>> 0));
     return X.outcomeFor(u, st.rung) === X.BUST;
   };
@@ -1508,7 +1580,7 @@ section('9c', () => {
     const seed = seedFrom(rng);
     const st = BAT.makeState(); st.fakeBusts = false;
     const balanceBefore = st.balanceLamports, wager = st.wagerLamports;
-    BAT.commitSyncWithSeed(st, seed, new Uint8Array(8));
+    BAT.commitSyncWithSeed(st, seed, CS0);
     let guard = 0;
     while (st.phase.kind !== 'settled' && guard++ < 20000) {
       if (st.phase.kind === 'game' && wouldBust(st, seed)) { BAT.grabRope(st); break; }
@@ -1602,7 +1674,7 @@ function probeRope(mod, seeds) {
     const seed = seedFrom(rng);
     for (let d = 10; d <= 45; d++) {
       const st = mod.makeState(); st.fakeBusts = false;
-      mod.commitSyncWithSeed(st, seed, new Uint8Array(8));
+      mod.commitSyncWithSeed(st, seed, CS0);
       let alive = true;
       for (let k = 0; k < d; k++) { const v = mod.eatDot(st); if (v === 'bust' || v === 'cap' || v === 'ignored') { alive = false; break; } }
       if (!alive) continue;
@@ -1627,7 +1699,7 @@ function probeRelight(mod, rounds) {
   let relights = 0, rungMoved = 0, ownBad = 0;
   for (let i = 0; i < rounds; i++) {
     const st = mod.makeState(); st.fakeBusts = false;
-    mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+    mod.commitSyncWithSeed(st, seedFrom(rng), CS0);
     let guard = 0, cleared = 0, myBoards = 0;
     while (st.phase.kind !== 'settled' && guard++ < 20000) {
       const rungBefore = st.rung, leftBefore = st.dotsLeftOnBoard, inGame = st.phase.kind === 'game';
@@ -1654,7 +1726,7 @@ function probeLedger(mod, rounds) {
   for (let i = 0; i < rounds; i++) {
     const st = mod.makeState(); st.fakeBusts = false;
     const before = st.balanceLamports;
-    mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+    mod.commitSyncWithSeed(st, seedFrom(rng), CS0);
     let guard = 0;
     while (st.phase.kind !== 'settled' && guard++ < 20000) {
       if (st.phase.kind === 'game' && st.rung >= 30) { mod.grabRope(st); break; }
@@ -1679,7 +1751,7 @@ function probeBetEntry(mod) {
   const st = mod.makeState(); st.fakeBusts = false;
   st.balanceLamports = 5000000n;            // 5.00
   st.wagerLamports = 100000000n;            // 100.00
-  const accepted = mod.commitSyncWithSeed(st, seedFrom(mkRng(0xBE7E)), new Uint8Array(8));
+  const accepted = mod.commitSyncWithSeed(st, seedFrom(mkRng(0xBE7E)), CS0);
   return { accepted: accepted === true, balance: st.balanceLamports, phase: st.phase.kind };
 }
 
@@ -1703,9 +1775,10 @@ function probeDeath(mod, rounds) {
   let dead = 0, wrongDot = 0, deadButWhole = 0;
   for (let i = 0; i < rounds; i++) {
     const st = mod.makeState(); st.fakeBusts = false;
-    mod.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
-    if (st.sealed.survivesRunup) continue;
-    const sealedDot = st.sealed.deathDot;
+    mod.commitSyncWithSeed(st, seedFrom(rng), CS0);
+    const sealP = mod.__privateSeam(st).sealed;
+    if (sealP.survivesRunup) continue;
+    const sealedDot = sealP.deathDot;
     dead++;
     let guard = 0;
     while (st.phase.kind !== 'settled' && guard++ < 3000) {
@@ -1735,24 +1808,24 @@ control('10a CONTROL 1: letting the rope pay in the run-up turns section 4 red',
 
 /* CONTROL 2 — the relight resets the rung. */
 control('10b CONTROL 2: making the relight reset the rung turns section 6 red',
-  [["s.pelletsLeftOnBoard = BOARD_POWER;\n    emit(s, { type: 'relight'",
-    "s.pelletsLeftOnBoard = BOARD_POWER;\n    s.rung = 0;\n    emit(s, { type: 'relight'"]],
+  [['s.pelletsEatenThisBoard = 0;\n    emit(s, {',
+    's.pelletsEatenThisBoard = 0;\n    s.rung = 0;\n    emit(s, {']],
   (mod) => probeRelight(mod, S(20000, 800)),
   (r) => r.rungMoved > 0,
   (r) => r.rungMoved + ' of ' + r.relights + ' relights moved the rung');
 
 /* CONTROL 3 — a fake bust advances the real dot counter. */
 control('10c CONTROL 3: letting a fake bust touch the dot counter turns section 3 red',
-  [['var u = tapeTake(s.tape.fake, s.seed);\n    if (u === null) return;',
-    'var u = tapeTake(s.tape.fake, s.seed);\n    tapeTake(s.tape.dot, s.seed);\n    if (u === null) return;']],
+  [['var u = tapeTake(P.tape.fake, P.seed);\n    if (u === null) return;',
+    'var u = tapeTake(P.tape.fake, P.seed);\n    tapeTake(P.tape.dot, P.seed);\n    if (u === null) return;']],
   (mod) => probeFake(mod, S(200, 12)),
   (r) => r.diverged > 0,
   (r) => r.diverged + ' of ' + r.n + ' seeds settled differently with fakes on');
 
 /* CONTROL 4 — the sealed death fires one dot late. */
 control('10d CONTROL 4: firing the sealed death one dot late turns section 8 red',
-  [['if (!s.sealed.survivesRunup && s.dotsEaten === s.sealed.deathDot) {',
-    'if (!s.sealed.survivesRunup && s.dotsEaten === s.sealed.deathDot + 1) {']],
+  [['if (!P.sealed.survivesRunup && s.dotsEaten === P.sealed.deathDot) {',
+    'if (!P.sealed.survivesRunup && s.dotsEaten === P.sealed.deathDot + 1) {']],
   (mod) => probeDeath(mod, S(60000, 3000)),
   (r) => r.wrongDot > 0 || r.deadButWhole > 0,
   (r) => r.wrongDot + ' deaths on the wrong dot and ' + r.deadButWhole +
@@ -1886,7 +1959,7 @@ section('11-session', () => {
   for (let i = 0; i < N; i++) {
     const st = BAT.makeState(); st.fakeBusts = false;
     const balanceBefore = st.balanceLamports;
-    BAT.commitSyncWithSeed(st, seedFrom(rng), new Uint8Array(8));
+    BAT.commitSyncWithSeed(st, seedFrom(rng), CS0);
     let wasWhole = false, guard = 0;
     while (st.phase.kind !== 'settled' && guard++ < 200000) {
       const v = BAT.eatDot(st);
@@ -1940,7 +2013,7 @@ section('12', () => {
   const tryCommit = (st) => {
     const before = st.balanceLamports;
     let accepted = null, threw = '';
-    try { accepted = M.commitSyncWithSeed(st, seed, new Uint8Array(8)); }
+    try { accepted = M.commitSyncWithSeed(st, seed, CS0); }
     catch (e) { threw = (e && e.message) ? e.message : String(e); }
     return { accepted, threw, before, after: st.balanceLamports, phase: st.phase.kind };
   };
@@ -2006,7 +2079,7 @@ section('12', () => {
   const probedPhases = [];
   {
     const st = fresh();
-    const opened = M.commitSyncWithSeed(st, seed, new Uint8Array(8));
+    const opened = M.commitSyncWithSeed(st, seed, CS0);
     if (opened !== true) firstDouble = 'the round would not open at all';
     for (const when of ['runup', 'game', 'settled']) {
       if (when === 'game') { let g = 0; while (st.phase.kind === 'runup' && g++ < 5000) { const v = M.eatDot(st); if (v === 'bust' || v === 'ignored') break; } }
@@ -2015,14 +2088,14 @@ section('12', () => {
       probedPhases.push(when);
       const before = st.balanceLamports;
       let again = null;
-      try { again = M.commitSyncWithSeed(st, seed, new Uint8Array(8)); } catch (e) { again = 'threw: ' + e.message; }
+      try { again = M.commitSyncWithSeed(st, seed, CS0); } catch (e) { again = 'threw: ' + e.message; }
       if (again !== false) { doubleBet++; if (!firstDouble) firstDouble = 'a second bet was accepted in phase ' + when + ' (' + again + ')'; }
       if (st.balanceLamports !== before) { doubleTook++; if (!firstDouble) firstDouble = 'a refused second bet in phase ' + when + ' still took ' + (before - st.balanceLamports); }
     }
     /* and the refusal is about the PHASE, not a one-shot latch */
     M.newRound(st);
     st.balanceLamports = M.INITIAL_BALANCE; st.wagerLamports = M.DEFAULT_WAGER;
-    reopened = M.commitSyncWithSeed(st, seed, new Uint8Array(8)) === true;
+    reopened = M.commitSyncWithSeed(st, seed, CS0) === true;
   }
   ok('12c a second bet on a live or settled round is refused and takes nothing, and newRound reopens it',
      doubleBet === 0 && doubleTook === 0 && reopened && probedPhases.length >= 2,
@@ -2037,7 +2110,7 @@ section('12', () => {
   for (const [, setup] of bad.concat(good)) {
     const st = fresh(); setup(st);
     const before = st.balanceLamports;
-    try { M.commitSyncWithSeed(st, seed, new Uint8Array(8)); } catch (e) { void e; }
+    try { M.commitSyncWithSeed(st, seed, CS0); } catch (e) { void e; }
     const after = st.balanceLamports;
     /* only a balance the COMMIT drove under zero counts — one of the cases
      * deliberately starts at -1 to prove a rotten balance is refused, and
@@ -2053,7 +2126,7 @@ section('12', () => {
   /* ── 12e · the bounds the module PUBLISHES are the bounds it ENFORCES ───── */
   const probe = (balance, wager) => {
     const st = fresh(); st.balanceLamports = balance; st.wagerLamports = wager;
-    let r = null; try { r = M.commitSyncWithSeed(st, seed, new Uint8Array(8)); } catch (e) { r = 'threw'; }
+    let r = null; try { r = M.commitSyncWithSeed(st, seed, CS0); } catch (e) { r = 'threw'; }
     return r === true;
   };
   const B = M.INITIAL_BALANCE;
@@ -2068,6 +2141,416 @@ section('12', () => {
   ok('12e the wager bounds the module publishes (MIN_WAGER, the presets, INITIAL_BALANCE) are exactly the ones commit enforces',
      brokenPair.length === 0, brokenPair.length ? 'broken: ' + brokenPair.join('; ') : pairs.length + ' boundary pairs, both sides each',
      'the published constants and the enforced ones drifting apart — a UI that offers a bet the engine will refuse, or worse, one it should refuse and does not');
+});
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * 14 · THE SURFACE AROUND THE MONEY
+ *
+ * The payout held on 502,310 settled rounds across five harnesses with zero
+ * violations, and every finding an orchestrator sweep returned was here
+ * instead: the export was writable, the published client seed reached no
+ * derivation, the seed and the whole sealed outcome were readable mid-round,
+ * and the 'dot' event changed scale on the beat that matters most. None of
+ * those is a payout defect and all four are shipping defects, which is exactly
+ * why a battery that only measures RTP cannot see them.
+ *
+ * Every assertion below is written the same way: attempt the ATTACK, and
+ * require it to fail. `Object.isFrozen` is not evidence — a write that throws
+ * is.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+say('\n============ 14 . THE SURFACE — freeze, privacy, the meter, the listeners ============\n');
+
+section('14ab', () => {
+  /* 14a — THE FREEZE BITES.
+   *
+   * Measured before the fix, on the shipped module: Object.isFrozen(SwoobahXL)
+   * was true and Object.isFrozen(SwoobahXLRound) was false — the two siblings
+   * disagreed and nobody chose that. `R.eatDot = ...` TOOK; the round then ran
+   * on the replacement. And one assignment to the exported LEGAL_ROPE hung the
+   * rope off the board: ropeCellForDraw(0n) returned [999,999] and 6 of 800
+   * real committed rounds landed on the poisoned cell, with the module's own
+   * selfCheck long since green and nothing to re-run it. */
+  const attempts = [
+    ['replace eatDot', () => { M.eatDot = function () { return 'ignored'; }; }],
+    ['replace grabRope', () => { M.grabRope = function () { return true; }; }],
+    ['replace the whole ring', () => { M.LEGAL_ROPE = [[9, 9]]; }],
+    ['poison ring cell 0', () => { M.LEGAL_ROPE[0] = [999, 999]; }],
+    ['poison ring cell 0, one bracket deeper', () => { M.LEGAL_ROPE[0][0] = 999; }],
+    ['poison a tunnel mouth', () => { M.TUNNEL_MOUTHS[0] = [999, 999]; }],
+    ['poison a wager preset', () => { M.WAGER_PRESETS[0] = 1n; }],
+    ['add a new export', () => { M.__backdoor = 1; }],
+    /* delete an export that EXISTS. Deleting a name that was never there
+     * returns true without throwing even in strict mode, so `delete M.notAKey`
+     * is a control that cannot fail — the check would be on the typo. */
+    ['delete an export', () => { delete M.eatDot; }],
+  ];
+  const survived = [];
+  let threw = 0;
+  for (const [label, fn] of attempts) {
+    try { fn(); survived.push(label); } catch (e) { threw++; }
+  }
+  /* and the live money path still answers what it answered before */
+  const cell0 = M.ropeCellForDraw(0n);
+  const cellTop = M.ropeCellForDraw(X.U_DEN - 1n);
+  const ringIntact = cell0[0] === 1 && cell0[1] === 0 && cellTop[0] === 55 && cellTop[1] === 28 &&
+                     M.LEGAL_ROPE.length === 154 && M.TUNNEL_MOUTHS[0][0] === 0 &&
+                     M.WAGER_PRESETS[0] === 1000000n && M.__backdoor === undefined;
+  ok('14a all ' + attempts.length + ' attempts to poison the frozen export THREW, and the ring still answers ' +
+     JSON.stringify(cell0) + ' for u=0',
+     threw === attempts.length && ringIntact && Object.isFrozen(M),
+     threw + '/' + attempts.length + ' threw' + (survived.length ? '   SURVIVED: ' + survived.join(', ') : '') +
+     '   isFrozen ' + Object.isFrozen(M) + ', ring ' + (ringIntact ? 'intact' : 'POISONED — ropeCellForDraw(0) = ' + JSON.stringify(cell0)),
+     'THE EXPORT BEING WRITABLE, which it was until 2026-08-25 while its sibling js/xlmath.js had been frozen since session 21. isFrozen alone is not this assertion: a shallow freeze leaves LEGAL_ROPE[0][0] open, and ropeCellForDraw reads exactly that.');
+
+  /* 14b — AND THE FREEZE DID NOT COST THE SEAM.
+   *
+   * The obvious worry about freezing an export is that the harness hooks go
+   * with it. They do not, and the reason is worth stating: __installSyncDigest
+   * mutates a CLOSURE variable, not a property of the exported object, so
+   * freezing the object cannot reach it. This assertion is what turns that from
+   * an argument into a measurement — and every other assertion in this file
+   * depends on it, because they all run on the installed digest. */
+  let cleared = false, reinstalled = false, stillPlays = false, seamThrew = '';
+  try {
+    M.__clearSyncDigest();
+    cleared = M.__syncDigestInstalled() === false;
+    M.__installSyncDigest(REAL_SHA);
+    reinstalled = M.__syncDigestInstalled() === true;
+    const st = M.makeState(); st.fakeBusts = false;
+    stillPlays = M.commitSyncWithSeed(st, seedFrom(mkRng(0xF0F0)), CS0) === true &&
+                 ['runup-climb', 'runup-tik', 'bust'].indexOf(M.eatDot(st)) >= 0;
+  } catch (e) { seamThrew = (e && e.message) ? e.message : String(e); }
+  M.__installSyncDigest(REAL_SHA);
+  ok('14b the digest seam still installs THROUGH the freeze — it mutates a closure, not a property',
+     cleared && reinstalled && stillPlays && !seamThrew,
+     'cleared ' + cleared + ', reinstalled ' + reinstalled + ', a round still plays ' + stillPlays +
+     (seamThrew ? '   THREW: ' + seamThrew : ''),
+     'a freeze that took the harness hooks with it — which would make every other assertion in this file unrunnable, and is the reason freezing an export is usually put off');
+});
+
+section('14cd', () => {
+  /* 14c — THE SEED AND THE SEAL ARE NOT REACHABLE MID-ROUND.
+   *
+   * Measured before the fix: `serverSeedHex` was published in `audit` AT COMMIT
+   * rather than at settle, the raw seed bytes sat on `state.seed`, and
+   * `state.sealed` carried survivesRunup / deathDot / ropeCell in plain text.
+   * 40 of 40 rounds were solved from mid-round state alone.
+   *
+   * The test is a SEARCH, not a field check: walk everything reachable from the
+   * state object and look for the secrets by VALUE. A field check only finds
+   * the leak you already thought of. */
+  const seed = seedFrom(mkRng(0x5EC2E7));
+  const st = M.makeState(); st.fakeBusts = false;
+  M.commitSyncWithSeed(st, seed, CS0);
+  const P = M.__privateSeam(st);
+  const seedHex = Buffer.from(seed).toString('hex');
+  const secrets = [seedHex, String(P.sealed.deathDot), String(P.sealed.survivesRunup)];
+  void secrets;
+
+  /* walk the public state to a bounded depth, collecting scalars and arrays */
+  const seen = new Set();
+  const found = [];
+  (function walkObj(o, path, depth) {
+    if (o === null || o === undefined || depth > 6) return;
+    if (typeof o === 'object') {
+      if (seen.has(o)) return;
+      seen.add(o);
+      if (ArrayBuffer.isView(o)) {
+        const hex = Buffer.from(o.buffer, o.byteOffset, o.byteLength).toString('hex');
+        if (hex === seedHex) found.push(path + ' IS THE SERVER SEED');
+        return;
+      }
+      for (const k of Object.keys(o)) walkObj(o[k], path + '.' + k, depth + 1);
+      return;
+    }
+    if (typeof o === 'string' && o.length >= 16 && seedHex.indexOf(o) >= 0) found.push(path + ' = ' + o);
+  })(st, 'state', 0);
+
+  /* the three sealed decisions must not be legible either */
+  let dots = 0;
+  while (st.phase.kind === 'runup' && dots++ < 5) M.eatDot(st);
+  const midAudit = st.audit.serverSeedHex;
+  const sealedOnState = st.sealed !== undefined || st.seed !== undefined || st.tape !== undefined;
+  /* and the seam itself is refused where a document exists */
+  let browserSeamRefused = false;
+  try {
+    const browserish = loadRound(XLROUND_SRC, { document: {} });
+    browserish.__privateSeam(browserish.makeState());
+  } catch (e) { browserSeamRefused = true; }
+  /* ...and the reveal DOES arrive at settle, or the commitment is unverifiable */
+  let guard = 0;
+  while (st.phase.kind !== 'settled' && guard++ < 20000) {
+    const v = M.eatDot(st);
+    if (v === 'ignored' || v === 'stall') break;
+    if (st.phase.kind === 'game') { M.grabRope(st); break; }
+  }
+  const revealed = st.audit.serverSeedHex === seedHex && st.outcome.serverSeedHex === seedHex;
+  const hashOk = st.outcome.serverSeedHashHex === Buffer.from(REAL_SHA(seed)).toString('hex');
+
+  ok('14c mid-round the state carries NO seed, NO tape and NO seal — and the reveal lands at settle, hashing to the published commitment',
+     found.length === 0 && midAudit === null && !sealedOnState && browserSeamRefused && revealed && hashOk,
+     found.length + ' leaks found' + (found.length ? ': ' + found.slice(0, 3).join(' | ') : '') +
+     '; audit.serverSeedHex mid-round ' + JSON.stringify(midAudit) +
+     ', sealed/seed/tape on the state ' + sealedOnState +
+     ', the browser seam refused ' + browserSeamRefused +
+     ', revealed at settle ' + revealed + ', SHA-256(seed) === the published hash ' + hashOk,
+     'THE SEED OR THE SEAL BEING READABLE WHILE THE ROUND RUNS. It was: serverSeedHex was published at COMMIT, the raw bytes sat on state.seed and state.sealed held survivesRunup / deathDot / ropeCell, and 40 of 40 rounds were solved from mid-round state. Equally red the other way: a seed that is never revealed makes the commitment unverifiable, so the settle-time reveal is asserted here too.');
+
+  /* 14d — THE ATTACK ITSELF, run twice.
+   *
+   * A field-by-field privacy check is a check on the fields somebody thought
+   * of. This is the actual exploit: predict the next fake Buster before it
+   * fires. It is run with the secret (the CONTROL — it must succeed, or the
+   * attack is not a real attack and 14c proves nothing) and then from public
+   * state only (it must fail).
+   *
+   * The fake Buster is the target because it is the one this costs. A fake that
+   * can be recognised in advance is not a scare — and a real Buster whose twin
+   * is legible is not frightening either, which is the whole near-miss Tim
+   * asked for. */
+  const attack = (withSecret) => {
+    /* One round is a couple of fakes at 2% a dot. The attack runs over a fixed
+     * set of seeds until it has a real sample — "0 of 2" would be a claim about
+     * luck, not about privacy. */
+    const rng = mkRng(0xA77AC5);
+    let firedAll = 0, predictedAll = 0, hitAll = 0, rounds = 0;
+    while (firedAll < 40 && rounds < 60) {
+      rounds++;
+      const r = attackOne(withSecret, seedFrom(rng));
+      firedAll += r.fired; predictedAll += r.predicted; hitAll += r.hit;
+    }
+    return { fired: firedAll, predicted: predictedAll, hit: hitAll, rounds };
+  };
+  const attackOne = (withSecret, aSeed) => {
+    const a = M.makeState();
+    a.fakeBusts = true;
+    M.commitSyncWithSeed(a, aSeed, CS0);
+    const fired = [], predicted = [];
+    const off = M.subscribe((s, e) => { if (e.type === 'buster' && e.fake) fired.push(e.dot); }, a);
+    let g = 0;
+    while (a.phase.kind !== 'settled' && g++ < 1200) {
+      /* THE PREDICTION, made BEFORE the dot is eaten. With the secret it reads
+       * the private tape's next fake draw; without it, it has only what a page
+       * can see, and the honest answer from public state is a guess. */
+      let willFire = false;
+      if (withSecret) {
+        const pr = M.__privateSeam(a);
+        const i = pr.tape.fake.taken + 1;
+        const d = REAL_SHA(M.prfInput(pr.seed, pr.clientSeed, M.TAG_FAKE, i));
+        const u = BigInt(((d[0] << 24) | (d[1] << 16) | (d[2] << 8) | d[3]) >>> 0);
+        willFire = u * M.FAKE_BUST_DEN < M.FAKE_BUST_NUM * X.U_DEN;
+      } else {
+        /* everything a page has: the audit, the meter, the board, the history */
+        const pub = a.audit.serverSeedHex;
+        if (pub) {
+          const seedBytes = Uint8Array.from(Buffer.from(pub, 'hex'));
+          const i = M.tapeCursor(a, M.TAG_FAKE) + 1;
+          const d = REAL_SHA(M.prfInput(seedBytes, Uint8Array.from(Buffer.from(a.audit.clientSeedHex, 'hex')), M.TAG_FAKE, i));
+          const u = BigInt(((d[0] << 24) | (d[1] << 16) | (d[2] << 8) | d[3]) >>> 0);
+          willFire = u * M.FAKE_BUST_DEN < M.FAKE_BUST_NUM * X.U_DEN;
+        }
+      }
+      const before = a.dotsEaten;
+      const v = M.eatDot(a);
+      if (v === 'ignored' || v === 'stall') break;
+      if (willFire) predicted.push(before + 1);
+    }
+    off();
+    let hit = 0;
+    for (const d of fired) if (predicted.indexOf(d) >= 0) hit++;
+    return { fired: fired.length, predicted: predicted.length, hit };
+  };
+  const withSecret = attack(true);
+  const fromPublic = attack(false);
+  ok('14d the fake-Buster prediction attack: ' + withSecret.hit + ' of ' + withSecret.fired +
+     ' predicted WITH the seal, ' + fromPublic.hit + ' of ' + fromPublic.fired + ' from public state',
+     withSecret.fired >= 40 && withSecret.hit === withSecret.fired &&
+     fromPublic.fired >= 40 && fromPublic.hit === 0 && fromPublic.predicted === 0,
+     'with the seal: ' + withSecret.hit + '/' + withSecret.fired + ' hit from ' + withSecret.predicted +
+     ' predictions over ' + withSecret.rounds + ' rounds · from public state: ' + fromPublic.hit + '/' +
+     fromPublic.fired + ' hit from ' + fromPublic.predicted + ' predictions over ' + fromPublic.rounds + ' rounds',
+     'THE ATTACK SUCCEEDING FROM PUBLIC STATE — 28 of 28 fake Busters were predicted in advance before 2026-08-25. And equally red the other way: if the WITH-THE-SEAL run does not score 100%, this is not a working attack and its failure from public state proves nothing about privacy.');
+});
+
+section('14ef', () => {
+  /* 14e — THE METER DOES NOT GO BACKWARDS ON THE BEAT THAT MATTERS.
+   *
+   * `evt.rung` is two scales sharing one name: 0..40 in the run-up (40 IS
+   * 1.00x) and 0..2438 in the game (0 IS 1.00x). So the last run-up dot event
+   * carries rung 40 and the first game dot event carries rung 1, and a meter
+   * bound to `evt.rung` collapses 40 -> 1 at the exact moment the player stops
+   * being able to lose their stake. The MONEY is continuous; the FIELD is not.
+   *
+   * `evt.multiplierBps` is the same number in both phases. This drives real
+   * rounds through the whole beat and requires it never to fall on a climb,
+   * never to fall across the phase change, and to agree with the module's own
+   * readout on every single dot — two derivations, one comparison. */
+  const rng = mkRng(0x3E7E1);
+  const N = S(2000, 60);
+  let wholeBeats = 0, backwards = 0, disagreed = 0, rungCollapses = 0, dots = 0, firstBad = '';
+  let beatBefore = null, beatAfter = null;
+  for (let i = 0; i < N; i++) {
+    const st = M.makeState(); st.fakeBusts = false;
+    const events = [];
+    const off = M.subscribe((s, e) => {
+      if (e.type !== 'dot') return;
+      events.push({ phase: e.phase, rung: e.rung, mul: e.multiplierBps, verb: e.verb,
+                    live: M.liveMultiplierBps(s) });
+    }, st);
+    M.commitSyncWithSeed(st, seedFrom(rng), CS0);
+    let guard = 0;
+    while (st.phase.kind !== 'settled' && guard++ < 3000) {
+      const v = M.eatDot(st);
+      if (v === 'ignored' || v === 'stall') break;
+      if (st.phase.kind === 'game' && st.rung >= 30) { M.grabRope(st); break; }
+    }
+    off();
+    for (let k = 0; k < events.length; k++) {
+      const e = events[k];
+      dots++;
+      if (typeof e.mul !== 'bigint') { disagreed++; firstBad = firstBad || 'multiplierBps is not a BigInt'; continue; }
+      if (e.mul !== e.live) { disagreed++; firstBad = firstBad || 'event ' + e.mul + ' vs readout ' + e.live; }
+      if (k === 0) continue;
+      const prev = events[k - 1];
+      if (prev.phase === 'runup' && e.phase === 'game') {
+        wholeBeats++;
+        if (beatBefore === null) { beatBefore = prev; beatAfter = e; }
+        if (e.mul < prev.mul) {
+          backwards++;
+          firstBad = firstBad || 'the meter fell ' + prev.mul + ' -> ' + e.mul + ' across the beat';
+        }
+        if (e.rung < prev.rung) rungCollapses++;
+      } else if (e.verb === 'climb' || e.verb === 'runup-climb') {
+        if (e.mul < prev.mul) {
+          backwards++;
+          firstBad = firstBad || 'the meter fell on a climb, ' + prev.mul + ' -> ' + e.mul;
+        }
+      }
+    }
+  }
+  ok('14e over ' + dots.toLocaleString('en-US') + ' dot events and ' + wholeBeats.toLocaleString('en-US') +
+     ' whole-beats the meter never fell, while `rung` collapsed on ' + rungCollapses + ' of them',
+     backwards === 0 && disagreed === 0 && wholeBeats > 0 && rungCollapses === wholeBeats,
+     backwards + ' backwards steps, ' + disagreed + ' events disagreeing with liveMultiplierBps' +
+     (beatBefore ? '   the beat: rung ' + beatBefore.rung + '(' + beatBefore.phase + ') -> ' +
+       beatAfter.rung + '(' + beatAfter.phase + '), meter ' + X.formatMultiplier(beatBefore.mul) +
+       ' -> ' + X.formatMultiplier(beatAfter.mul) : '') +
+     (firstBad ? '   first: ' + firstBad : ''),
+     'A METER FIELD THAT CHANGES SCALE ON THE BEAT. `rung` collapsing on every whole-beat is the POINT of this assertion, not a failure — it is why binding to it is wrong, and if it ever stopped collapsing this check would be measuring nothing and goes red for that too.');
+
+  /* 14f — subscribe() hands back a disposer, and a listener can be scoped. */
+  const a = M.makeState(), b = M.makeState();
+  a.fakeBusts = false; b.fakeBusts = false;
+  let global = 0, onlyA = 0, temp = 0;
+  const offGlobal = M.subscribe(() => { global++; });
+  const offA = M.subscribe(() => { onlyA++; }, a);
+  const offTemp = M.subscribe(() => { temp++; });
+  const seed = seedFrom(mkRng(0xD15));
+  M.commitSyncWithSeed(a, seed, CS0);
+  M.commitSyncWithSeed(b, seed, CS0);
+  const tempBefore = temp;
+  const disposed = offTemp();
+  const disposedTwice = offTemp();
+  M.eatDot(a); M.eatDot(b);
+  const afterA = onlyA, afterGlobal = global, afterTemp = temp;
+  offGlobal(); offA();
+  const settledGlobal = global;
+  M.eatDot(a); M.eatDot(b);
+  ok('14f subscribe() returns a disposer that really detaches, and a scoped listener sees only its own state',
+     disposed === true && disposedTwice === false && afterTemp === tempBefore &&
+     onlyA > 0 && afterA < afterGlobal && global === settledGlobal,
+     'the disposer returned ' + disposed + ' then ' + disposedTwice +
+     '; the disposed listener saw ' + (afterTemp - tempBefore) + ' further events; ' +
+     'the scoped listener saw ' + afterA + ' of the global listener\'s ' + afterGlobal +
+     '; after disposing both, ' + (global - settledGlobal) + ' more events arrived',
+     'subscribe() returning undefined, which it did — the list is module-level, so a page that subscribed twice, or two states driven side by side, left every listener wired to every state with no way to detach one. Also red if a disposed listener still fires, or if a scoped listener sees the other state.');
+});
+
+section('14gh', () => {
+  /* 14g — THE PELLET COUNTER A BOARD READOUT CAN USE.
+   *
+   * `pelletsEaten` is the ROUND's lifetime count and does not reset on a
+   * relight, so after one relit board it reads 5 while four pellets are lit and
+   * "5 / 4" is already on the screen. The per-board pair is asserted to sum to
+   * BOARD_POWER on every pellet, across relights. */
+  const rng = mkRng(0x9E11E7);
+  let boards = 0, sumBroken = 0, lifetimeExceeded = 0, pellets = 0, sawRelight = 0, firstBad = '';
+  for (let i = 0; i < S(400, 30) && sawRelight < 6; i++) {
+    const st = M.makeState(); st.fakeBusts = false;
+    const off = M.subscribe((s, e) => {
+      if (e.type === 'relight') { boards++; sawRelight++; }
+      if (e.type !== 'power-pellet') return;
+      pellets++;
+      if (e.eatenThisBoard + e.leftOnBoard !== e.boardPower) {
+        sumBroken++;
+        firstBad = firstBad || 'board ' + e.boardsCleared + ': ' + e.eatenThisBoard + ' + ' + e.leftOnBoard +
+          ' != ' + e.boardPower;
+      }
+      if (e.eatenThisBoard > e.pelletsEaten) lifetimeExceeded++;
+    }, st);
+    M.commitSyncWithSeed(st, seedFrom(rng), CS0);
+    let guard = 0, sincePellet = 0;
+    while (st.phase.kind !== 'settled' && guard++ < 6000) {
+      /* eat the board's four pellets on each board, then the dots */
+      if (st.pelletsLeftOnBoard > 0 && (++sincePellet % 90) === 0) M.eatPowerPellet(st);
+      const v = M.eatDot(st);
+      if (v === 'ignored' || v === 'stall') break;
+    }
+    off();
+  }
+  ok('14g on all ' + pellets.toLocaleString('en-US') + ' power pellets across ' + sawRelight +
+     ' relights, eatenThisBoard + leftOnBoard === ' + M.BOARD_POWER,
+     sumBroken === 0 && lifetimeExceeded === 0 && pellets > 0 && sawRelight > 0,
+     sumBroken + ' boards broke the sum, ' + lifetimeExceeded + ' per-board counts exceeded the round total' +
+     (firstBad ? '   first: ' + firstBad : '') +
+     (sawRelight > 0 ? '' : '   <- NO RELIGHT WAS OBSERVED, so nothing was proved'),
+     'THE PELLET EVENT CARRYING ONLY THE LIFETIME COUNT, which is what it did: after one relight it reads 5 while the board holds 4, so a "4 / 4" readout is already wrong. Also red if no relight is reached, because the whole defect only appears after one.');
+
+  /* 14h — newRound() ON A LIVE ROUND.
+   *
+   * It used to reset the phase, null the audit and return: the stake was
+   * already down and stayed down, there was no outcome, no history row and no
+   * reveal. Money-correct and unauditable — a player cannot check a round that
+   * left no record, and the seed that decided it was thrown away.
+   *
+   * The choice made here is TO REFUSE, and to put the money decision behind a
+   * verb that says what it is: forfeitRound(). A UI reset must not move money;
+   * a forfeit must leave a record. Both are asserted, and the forfeit is
+   * reconciled against the balance like every other settlement in this file. */
+  const st = M.makeState(); st.fakeBusts = false;
+  const balanceBefore = st.balanceLamports;
+  const seed = seedFrom(mkRng(0xF0F7E17));
+  M.commitSyncWithSeed(st, seed, CS0);
+  let g = 0;
+  while (st.phase.kind === 'runup' && g++ < 200) { if (M.eatDot(st) === 'bust') break; }
+  const live = st.phase.kind === 'runup' || st.phase.kind === 'game';
+  const balanceAtLive = st.balanceLamports;
+  let refusedEvent = 0;
+  const off = M.subscribe((s, e) => { if (e.type === 'reset-refused') refusedEvent++; }, st);
+  const refused = M.newRound(st) === false;
+  const stillLive = st.phase.kind === 'runup' || st.phase.kind === 'game';
+  const tookNothing = st.balanceLamports === balanceAtLive;
+  /* now forfeit it properly */
+  const forfeited = M.forfeitRound(st) === true;
+  const o = st.outcome;
+  const seedHex = Buffer.from(seed).toString('hex');
+  if (st.phase.kind === 'settled') ledger('forfeit', st, balanceBefore);
+  const record = !!o && o.won === false && o.payoutLamports === 0n && o.forfeited === true &&
+                 o.forced === true && o.serverSeedHex === seedHex &&
+                 st.history.length > 0 && st.audit.serverSeedHex === seedHex;
+  const secondForfeit = M.forfeitRound(st) === false;
+  const reopens = M.newRound(st) === true && st.phase.kind === 'bet-entry';
+  off();
+  ok('14h newRound() REFUSES a live round and takes nothing; forfeitRound() settles it with a record and the seed revealed',
+     live && refused && stillLive && tookNothing && refusedEvent === 1 && forfeited &&
+     record && secondForfeit && reopens,
+     'live ' + live + ' · newRound refused ' + refused + ' (event fired ' + refusedEvent +
+     'x, phase still ' + (stillLive ? 'live' : 'RESET') + ', balance moved ' +
+     (st.balanceLamports - balanceAtLive) + ') · forfeit settled ' + forfeited +
+     ' with payout ' + (o ? o.payoutLamports : '-') + ' and seed ' + (o ? o.serverSeedHex.slice(0, 16) : '-') +
+     ' · a second forfeit refused ' + secondForfeit + ' · newRound reopens ' + reopens,
+     'A UI RESET FORFEITING A LIVE STAKE SILENTLY — no settle, no outcome, no history row, audit nulled and the seed discarded. Also red if the forfeit does not leave a real outcome record, or if it can be run twice on one stake.');
 });
 
 /* ────────────────────────────────────────────────────────────────────────────

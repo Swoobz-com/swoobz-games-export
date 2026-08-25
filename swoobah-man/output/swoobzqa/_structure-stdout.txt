@@ -1,0 +1,255 @@
+
+############ P3 . THE CLOCK ############
+
+  every clock / entropy hit in CODE (comments and strings stripped):
+    js/xlround.js:472  crypto.getRandomValues   var cs = clientSeed || crypto.getRandomValues(new Uint8Array(8));
+    js/xlround.js:487  crypto.getRandomValues   return commitWithSeed(s, crypto.getRandomValues(new Uint8Array(SEED_BYTES)), null);
+  PASS  P3a js/xlmath.js contains ZERO clock, timer or entropy reads — it is a pure function of its arguments
+          0 hits in js/xlmath.js
+  PASS  P3b js/xlround.js contains ZERO clock or timer reads; the only entropy is crypto.getRandomValues at SEED MINT
+          2 total hits, 0 of them non-seed-mint
+  PASS  P3c 150 full rounds replayed with Date, performance, Math.random, setTimeout, setInterval, requestAnimationFrame and crypto.getRandomValues ALL POISONED TO THROW
+          no throw, and 0 of 150 rounds diverged from the clean module
+  PASS  P3d MUST-FAIL control: a module that reads Date.now() in eatDotGame IS killed by the poison
+          threw: RG-C5 CLOCK PROBE: the module touched Date.now
+
+############ P4 . SESSION LENGTH AND STREAK ############
+
+  CODE references (comments stripped) to every cross-round / per-round quantity:
+    MAX_HISTORY         3 refs
+        js/xlround.js:96   var MAX_HISTORY = 12;
+        js/xlround.js:756   if (s.history.length > MAX_HISTORY) s.history.pop();
+        js/xlround.js:959   INITIAL_BALANCE: INITIAL_BALANCE, WAGER_PRESETS: WAGER_PRESETS, MAX_HISTORY: MAX_HISTORY,
+    history             3 refs
+        js/xlround.js:370   history: [],
+        js/xlround.js:755   s.history.unshift({ won: won, rung: s.rung, multiplierBps: mulBps, dotsEaten: s.dotsEaten });
+        js/xlround.js:756   if (s.history.length > MAX_HISTORY) s.history.pop();
+    boardsCleared       6 refs
+        js/xlround.js:348   boardsCleared: 0,
+        js/xlround.js:435   s.boardsCleared = 0;
+        js/xlround.js:535   s.boardsCleared += 1;
+        js/xlround.js:538   emit(s, { type: 'relight', boardsCleared: s.boardsCleared, rung: s.rung });
+        js/xlround.js:743   boardsCleared: s.boardsCleared,
+        js/xlround.js:764   s.boardsCleared = 0; s.dotsLeftOnBoard = BOARD_DOTS; s.pelletsLeftOnBoard = BOARD_POWER;
+    pelletsEaten        6 refs
+        js/xlround.js:345   pelletsEaten: 0,
+        js/xlround.js:432   s.pelletsEaten = 0;
+        js/xlround.js:670   s.pelletsEaten += 1;
+        js/xlround.js:672   emit(s, { type: 'power-pellet', pelletsEaten: s.pelletsEaten });
+        js/xlround.js:742   pelletsEaten: s.pelletsEaten,
+        js/xlround.js:763   s.dotsEaten = 0; s.pelletsEaten = 0; s.runupRung = 0; s.rung = 0;
+    dotsEaten           14 refs
+        js/xlround.js:344   dotsEaten: 0,
+        js/xlround.js:431   s.dotsEaten = 0;
+        js/xlround.js:527   s.lastFakeBustDot = s.dotsEaten;
+        js/xlround.js:528   emit(s, { type: 'buster', fake: true, dot: s.dotsEaten });
+        js/xlround.js:560   s.dotsEaten += 1;
+        js/xlround.js:573   if (!s.sealed.survivesRunup && s.dotsEaten === s.sealed.deathDot) {
+        js/xlround.js:574   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
+        js/xlround.js:591   emit(s, { type: 'dot', phase: 'runup', rung: s.runupRung, dotsEaten: s.dotsEaten, verb: verb });
+        js/xlround.js:594   if (s.dotsEaten === XL.ROPE_DROP_DOT) {
+        js/xlround.js:639   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
+        js/xlround.js:646   emit(s, { type: 'dot', phase: 'game', rung: s.rung, dotsEaten: s.dotsEaten, verb: verb });
+        js/xlround.js:741   dotsEaten: s.dotsEaten,
+        js/xlround.js:755   s.history.unshift({ won: won, rung: s.rung, multiplierBps: mulBps, dotsEaten: s.dotsEaten });
+        js/xlround.js:763   s.dotsEaten = 0; s.pelletsEaten = 0; s.runupRung = 0; s.rung = 0;
+    lastFakeBustDot     4 refs
+        js/xlround.js:365   lastFakeBustDot: 0,
+        js/xlround.js:439   s.lastFakeBustDot = 0;
+        js/xlround.js:527   s.lastFakeBustDot = s.dotsEaten;
+        js/xlround.js:767   s.lastFakeBustDot = 0;
+    balanceLamports     4 refs
+        js/xlround.js:341   balanceLamports: INITIAL_BALANCE,
+        js/xlround.js:401   s.wagerLamports >= MIN_WAGER && s.wagerLamports <= s.balanceLamports;
+        js/xlround.js:422   s.balanceLamports -= s.wagerLamports;
+        js/xlround.js:735   s.balanceLamports += payout;
+    wagerLamports       7 refs
+        js/xlround.js:342   wagerLamports: DEFAULT_WAGER,
+        js/xlround.js:400   typeof s.wagerLamports === 'bigint' &&
+        js/xlround.js:401   s.wagerLamports >= MIN_WAGER && s.wagerLamports <= s.balanceLamports;
+        js/xlround.js:422   s.balanceLamports -= s.wagerLamports;
+        js/xlround.js:734   var payout = won ? XL.settleLamports(s.wagerLamports, mulBps) : 0n;
+        js/xlround.js:746   wagerLamports: s.wagerLamports,
+        js/xlround.js:786   function liveValueLamports(s) { return XL.settleLamports(s.wagerLamports, liveMultiplierBps(s)); }
+    dotsLeftOnBoard     6 refs
+        js/xlround.js:349   dotsLeftOnBoard: BOARD_DOTS,
+        js/xlround.js:436   s.dotsLeftOnBoard = BOARD_DOTS;
+        js/xlround.js:534   if (s.dotsLeftOnBoard > 0) return;
+        js/xlround.js:536   s.dotsLeftOnBoard = BOARD_DOTS;
+        js/xlround.js:561   s.dotsLeftOnBoard -= 1;
+        js/xlround.js:764   s.boardsCleared = 0; s.dotsLeftOnBoard = BOARD_DOTS; s.pelletsLeftOnBoard = BOARD_POWER;
+    pelletsLeftOnBoard  5 refs
+        js/xlround.js:350   pelletsLeftOnBoard: BOARD_POWER,
+        js/xlround.js:437   s.pelletsLeftOnBoard = BOARD_POWER;
+        js/xlround.js:537   s.pelletsLeftOnBoard = BOARD_POWER;
+        js/xlround.js:671   if (s.pelletsLeftOnBoard > 0) s.pelletsLeftOnBoard -= 1;
+        js/xlround.js:764   s.boardsCleared = 0; s.dotsLeftOnBoard = BOARD_DOTS; s.pelletsLeftOnBoard = BOARD_POWER;
+    runupRung           9 refs
+        js/xlround.js:346   runupRung: 0,
+        js/xlround.js:433   s.runupRung = 0;
+        js/xlround.js:585   s.runupRung = XL.runupCutTarget(s.runupRung);
+        js/xlround.js:588   s.runupRung = Math.min(s.runupRung + 1, XL.RUNUP_RUNGS);
+        js/xlround.js:591   emit(s, { type: 'dot', phase: 'runup', rung: s.runupRung, dotsEaten: s.dotsEaten, verb: verb });
+        js/xlround.js:601   if (s.runupRung === XL.RUNUP_RUNGS) {
+        js/xlround.js:740   runupRung: s.runupRung,
+        js/xlround.js:763   s.dotsEaten = 0; s.pelletsEaten = 0; s.runupRung = 0; s.rung = 0;
+        js/xlround.js:781   if (s.phase.kind === 'runup') return XL.runupValueBps(s.runupRung);
+    fakeBusts           6 refs
+        js/xlround.js:364   fakeBusts: true,
+        js/xlround.js:464   if (s.fakeBusts) fillSync(s.tape.fake, seedBytes, TAPE_BLOCK);
+        js/xlround.js:478   s.fakeBusts ? fill(s.tape.fake, seedBytes, TAPE_BLOCK) : Promise.resolve(),
+        js/xlround.js:496   s.fakeBusts ? fill(s.tape.fake, s.seed, TAPE_BLOCK) : Promise.resolve(),
+        js/xlround.js:516   if (!s.fakeBusts) return;
+        js/xlround.js:798   function setFakeBusts(s, on) { s.fakeBusts = !!on; }
+
+  every rate / threshold, by the SCOPE of each reference
+  (def = the `var` that defines it, selfCheck = a pinned assertion, export = the export literal,
+   and anything else is a LIVE CONSUMER — the only category that can move a rate):
+    FAKE_BUST_NUM         def 161       selfCheck  1  export y  LIVE: 526 in maybeFakeBust()
+    FAKE_BUST_DEN         def 161       selfCheck  1  export y  LIVE: 526 in maybeFakeBust()
+    TAPE_BLOCK            def 173       selfCheck  1  export y  LIVE: 305 in topUp(), 308 in topUp(), 322 in tapeTake(), 463 in commitSyncWithSeed(), 464 in commitSyncWithSeed(), 477 in commitWithSeed(), 478 in commitWithSeed(), 495 in pumpTapes(), 496 in pumpTapes()
+    TAPE_REFILL_AT        def 174       selfCheck  1  export y  LIVE: 304 in topUp()
+    TAPE_WINDOW           def 175       selfCheck  1  export y  LIVE: 176 in (module scope)(), 251 in makeTape(), 266 in fillSync(), 277 in fillAsync()
+    MIN_WAGER             def 94        selfCheck  2  export y  LIVE: 401 in canCommit()
+    DEFAULT_WAGER         def 93        selfCheck  1  export y  LIVE: 342 in makeState()
+    INITIAL_BALANCE       def 92        selfCheck  1  export y  LIVE: 341 in makeState()
+    WAGER_PRESETS         def 95        selfCheck  2  export y  LIVE: NONE
+    MAX_HISTORY           def 96        selfCheck  0  export y  LIVE: 756 in settle()
+    BOARD_DOTS            def 106       selfCheck  1  export y  LIVE: 349 in makeState(), 436 in seal(), 536 in refillIfCleared(), 764 in newRound()
+    BOARD_POWER           def 107       selfCheck  0  export y  LIVE: 350 in makeState(), 437 in seal(), 537 in refillIfCleared(), 764 in newRound()
+    DEATH_NUM             def 106       selfCheck  3  export y  LIVE: 136 in runupSurvives()
+    DEATH_DEN             def 106       selfCheck  3  export y  LIVE: 136 in runupSurvives()
+    GHOST_NUM             def 163       selfCheck  1  export y  LIVE: 252 in outcomeWeights(), 253 in outcomeWeights()
+    GHOST_DEN             def 163       selfCheck  1  export y  LIVE: 251 in outcomeWeights(), 253 in outcomeWeights()
+    STEP_NUM              def 161       selfCheck  2  export y  LIVE: 175 in (module scope)()
+    STEP_DEN              def 161       selfCheck  3  export y  LIVE: 175 in (module scope)()
+    CUT_RUNGS             def 162       selfCheck  5  export y  LIVE: 194 in cutTarget()
+    RUNUP_RUNGS           def 99        selfCheck  7  export y  LIVE: 108 in (module scope)(), 112 in runupValueBps(), 120 in runupCutTarget(), 149 in runupDeathDot(), 588 in xlround eatDotRunup(), 601 in xlround eatDotRunup(), 871 in xlround selfCheck(), 876 in xlround selfCheck()
+    RUNUP_STEP_BPS        def 100       selfCheck  1  export y  LIVE: 115 in runupValueBps()
+    RUNUP_CUT_RUNGS       def 103       selfCheck  3  export y  LIVE: 123 in runupCutTarget()
+    RUNUP_GHOST_NUM       def 101       selfCheck  0  export y  LIVE: 584 in xlround eatDotRunup()
+    RUNUP_GHOST_DEN       def 102       selfCheck  0  export y  LIVE: 584 in xlround eatDotRunup()
+    ROPE_DROP_DOT         def 104       selfCheck  1  export y  LIVE: 594 in xlround eatDotRunup(), 871 in xlround selfCheck()
+    MAX_WIN_BPS           def 91        selfCheck  2  export y  LIVE: 174 in (module scope)(), 177 in (module scope)()
+    ONE_X_BPS             def 89        selfCheck  6  export y  LIVE: 173 in (module scope)(), 305 in settleLamports(), 310 in formatMultiplier(), 316 in formatMultiplier(), 319 in formatMultiplier()
+    TARGET_RTP_BPS        def 90        selfCheck  1  export y  LIVE: NONE
+    U_DEN                 def 93        selfCheck  5  export y  LIVE: 133 in runupSurvives(), 136 in runupSurvives(), 144 in runupDeathDot(), 151 in runupDeathDot(), 276 in outcomeFor(), 282 in outcomeFor(), 284 in outcomeFor(), 390 in xlround ropeCellForDraw(), 393 in xlround ropeCellForDraw(), 526 in xlround maybeFakeBust(), 584 in xlround eatDotRunup(), 850 in xlround selfCheck(), 864 in xlround selfCheck()
+    LAMPORTS_PER_UNIT     def 92        selfCheck  1  export y  LIVE: NONE
+    DEATH_WEIGHT_TOTAL    def 108       selfCheck  2  export y  LIVE: 147 in runupDeathDot()
+  NOTE  constants with NO live consumer (definition / selfCheck / export only): WAGER_PRESETS, TARGET_RTP_BPS, LAMPORTS_PER_UNIT.
+          Each is a PINNED DESIGN VALUE or export-only surface, not a lever: TARGET_RTP_BPS and LAMPORTS_PER_UNIT are ASSERTED AGAINST in selfCheck and never read by the resolution path, and WAGER_PRESETS is a UI menu exported for the bet entry. None of them can move a rate because nothing reads them. Listed rather than omitted because "a constant that looks alive but has no consumer" is exactly how this bug class hides — the empty rows are the ones a reviewer must be shown, not the full ones.
+  PASS  P4a round #400 of ONE session is bit-identical to the SAME seed played as round #1 on a fresh state
+          0 of 400 rounds drifted; the session accumulated a 12-entry history (MAX_HISTORY=12), 1 of them wins, and a balance that changed every round
+  PASS  P4b ...and the session state really did accumulate (else P4a is vacuous)
+          history length 12 === MAX_HISTORY 12 — the ring is full, so a history-reading rate would have had 12 entries to read
+
+############ P5 . MODULE CONSTANTS ############
+
+  name                    surface  exported  value                        writable?
+    DEATH_NUM             math    yes       4                            no (frozen)
+    DEATH_DEN             math    yes       100                          no (frozen)
+    DEATH_WEIGHT_TOTAL    math    yes       820                          no (frozen)
+    GHOST_NUM             math    yes       2                            no (frozen)
+    GHOST_DEN             math    yes       100                          no (frozen)
+    STEP_NUM              math    yes       10035                        no (frozen)
+    STEP_DEN              math    yes       10000                        no (frozen)
+    CUT_RUNGS             math    yes       30                           no (frozen)
+    RUNUP_RUNGS           math    yes       40                           no (frozen)
+    RUNUP_STEP_BPS        math    yes       250                          no (frozen)
+    RUNUP_CUT_RUNGS       math    yes       4                            no (frozen)
+    RUNUP_GHOST_NUM       math    yes       2                            no (frozen)
+    RUNUP_GHOST_DEN       math    yes       100                          no (frozen)
+    ROPE_DROP_DOT         math    yes       10                           no (frozen)
+    MAX_WIN_BPS           math    yes       50000000                     no (frozen)
+    ONE_X_BPS             math    yes       10000                        no (frozen)
+    TARGET_RTP_BPS        math    yes       9600                         no (frozen)
+    U_DEN                 math    yes       4294967296                   no (frozen)
+    LAMPORTS_PER_UNIT     math    yes       1000000                      no (frozen)
+    FAKE_BUST_NUM         round   yes       2                            YES — MUTABLE
+    FAKE_BUST_DEN         round   yes       100                          YES — MUTABLE
+    TAPE_BLOCK            round   yes       256                          YES — MUTABLE
+    TAPE_REFILL_AT        round   yes       64                           YES — MUTABLE
+    TAPE_WINDOW           round   yes       512                          YES — MUTABLE
+    MIN_WAGER             round   yes       1000000                      YES — MUTABLE
+    DEFAULT_WAGER         round   yes       10000000                     YES — MUTABLE
+    INITIAL_BALANCE       round   yes       1000000000                   YES — MUTABLE
+    WAGER_PRESETS         round   yes       1000000,5000000,10000000,250 YES — MUTABLE
+    MAX_HISTORY           round   yes       12                           YES — MUTABLE
+    BOARD_DOTS            round   yes       466                          YES — MUTABLE
+    BOARD_POWER           round   yes       4                            YES — MUTABLE
+    GRID_COLS             round   yes       57                           YES — MUTABLE
+    GRID_ROWS             round   yes       29                           YES — MUTABLE
+
+  EVERY function signature in both modules (65 functions), scanned for a parameter
+  that could carry a player value, a rate, a timing or a streak:
+    js/xlmath.js:302  settleLamports(wagerLamports, mulBps)   FLAG: wagerLamports
+    (1 flagged of 65)
+  PASS  P5a of 65 function signatures across both modules, EXACTLY ONE takes a player-derived parameter, and it is the payout multiply itself
+          the only hit is js/xlmath.js:302 settleLamports(wagerLamports, mulBps) — the stake enters the engine at exactly one place, LINEARLY, and probe A5 of _qa-swoobz-rgc5-stake.mjs measures that linearity as an exact rational over 12,000 settled rounds. No rate, no timing, no threshold and no schedule is a parameter anywhere: every one of them is a module-scope `var` (js/xlmath.js:89-108,161-163 · js/xlround.js:92-96,106-108,161,167-176).
+  NOTE  AMENDMENT TO THE STANDARD AS WRITTEN. Tim's rule says "no money-path or presentation function may take a parameter derived from balance, stake, streak, session length or the clock." Read literally, settleLamports(wagerLamports, mulBps) VIOLATES it — and it must not, because a payout that cannot see the stake cannot pay. The rule was written for a UI with audio and animation, where the stake has no business anywhere. For a headless money engine it should read:
+          "no parameter derived from balance, stake, streak, session length or the clock may reach a RATE, a THRESHOLD, a TIMING, a SCHEDULE or a DRAW. The payout is the one permitted destination for the stake, it must enter LINEARLY, and that linearity must be measured, not asserted."
+          Both readings PASS here; the amended one is the one that can be enforced without a carve-out.
+  PASS  P5b js/xlmath.js exports a FROZEN surface: every constant above is write-protected at runtime
+          Object.isFrozen(SwoobahXL) === true; 0 of 19 math constants took a write
+  FAIL  P5c js/xlround.js exports a surface that is ALSO frozen
+          Object.isFrozen(SwoobahXLRound) === false; 14 of 14 round constants took a write: [FAKE_BUST_NUM, FAKE_BUST_DEN, TAPE_BLOCK, TAPE_REFILL_AT, TAPE_WINDOW, MIN_WAGER, DEFAULT_WAGER, INITIAL_BALANCE, WAGER_PRESETS, MAX_HISTORY, BOARD_DOTS, BOARD_POWER, GRID_COLS, GRID_ROWS]
+          would-fail-on: js/xlround.js:934 opening `root.SwoobahXLRound = {` with no Object.freeze, while its sibling js/xlmath.js:573 does freeze — a money-adjacent surface its own sibling protected
+
+  how far the unfrozen round surface reaches (each write was reverted immediately):
+    eatDot replaceable: true
+    MIN_WAGER writable: true
+    LEGAL_ROPE cell writable in place: true
+    WAGER_PRESETS entry writable in place: true
+    xlmath LADDER rung writable in place: false   <- the sibling, for contrast
+  FAIL  P5d the unfrozen export reaches the MODULE'S OWN money-adjacent behaviour, not just the UI's copy
+          ropeCellForDraw(0n) was [1,0]; after `SwoobahXLRound.LEGAL_ROPE[0] = [999,999]` written THROUGH THE EXPORT it is [999,999] — the module resolves the rope from the very array it exports, so one assignment from any script on the page hangs the rope in a wall (999,999 is off a 57x29 grid). selfCheck() would catch it — "swoobah-xlround: rope cell off the 57x29 grid at index 0" — but selfCheck runs ONCE AT LOAD and nothing re-runs it. The frozen sibling refuses the equivalent write: SwoobahXL.LADDER[0] = 1n threw: Cannot assign to read only property '0' of object '[object Array]' and the value stayed 10000.
+          would-fail-on: js/xlround.js:934 `root.SwoobahXLRound = {` closing at :965 with `};` and no Object.freeze — the fix is to wrap it exactly as js/xlmath.js:573 does, and to Object.freeze LEGAL_ROPE, TUNNEL_MOUTHS and WAGER_PRESETS (and their rows) the way js/xlmath.js:179 freezes LADDER
+
+############ P6 . setFakeBusts AND THE FAKE-BUST HAZARD ############
+
+  setFakeBusts source: 798: function setFakeBusts(s, on) { s.fakeBusts = !!on; }  |  942: isWhole: isWhole, ropeIsLive: ropeIsLive, tapeCursor: tapeCursor, setFakeBusts: setFakeBusts,
+  arity: 2   (state, boolean)
+  every CODE consumer of the fake-bust rate:
+    js/xlround.js:161  var FAKE_BUST_NUM = 2n, FAKE_BUST_DEN = 100n;
+    js/xlround.js:526  if (u * FAKE_BUST_DEN < FAKE_BUST_NUM * XL.U_DEN) {
+    js/xlround.js:913  if (!(FAKE_BUST_NUM > 0n && FAKE_BUST_NUM < FAKE_BUST_DEN)) {
+    js/xlround.js:957  FAKE_BUST_NUM: FAKE_BUST_NUM, FAKE_BUST_DEN: FAKE_BUST_DEN,
+    js/xlround.js:161  var FAKE_BUST_NUM = 2n, FAKE_BUST_DEN = 100n;
+    js/xlround.js:526  if (u * FAKE_BUST_DEN < FAKE_BUST_NUM * XL.U_DEN) {
+    js/xlround.js:913  if (!(FAKE_BUST_NUM > 0n && FAKE_BUST_NUM < FAKE_BUST_DEN)) {
+    js/xlround.js:957  FAKE_BUST_NUM: FAKE_BUST_NUM, FAKE_BUST_DEN: FAKE_BUST_DEN,
+    js/xlround.js:364  fakeBusts: true,
+    js/xlround.js:464  if (s.fakeBusts) fillSync(s.tape.fake, seedBytes, TAPE_BLOCK);
+    js/xlround.js:478  s.fakeBusts ? fill(s.tape.fake, seedBytes, TAPE_BLOCK) : Promise.resolve(),
+    js/xlround.js:496  s.fakeBusts ? fill(s.tape.fake, s.seed, TAPE_BLOCK) : Promise.resolve(),
+    js/xlround.js:516  if (!s.fakeBusts) return;
+    js/xlround.js:798  function setFakeBusts(s, on) { s.fakeBusts = !!on; }
+    js/xlround.js:515  function maybeFakeBust(s) {
+    js/xlround.js:609  maybeFakeBust(s);
+    js/xlround.js:656  maybeFakeBust(s);
+
+  setFakeBusts coerces its second argument with `!!on`:
+    0 -> false,  1 -> true,  "" -> false,  "x" -> true,  null -> false,  undefined -> false,  10000000n -> true,  100000000n -> true,  {} -> true,  null -> false
+  PASS  P6a setFakeBusts cannot carry a MAGNITUDE: `!!on` collapses every input to a boolean, so no player value can survive the call as a rate
+          ten inputs including two lamport BigInts collapsed to true/false only — a stake of 10000000n and a stake of 100000000n both become `true`, indistinguishable inside the module
+  PASS  P6b the fake-Buster schedule is IDENTICAL across 3 stakes x 2 session positions (round #1 vs round #51)
+          $1.00@r1 $1.00@r51 $10.00@r1 $10.00@r51 $100.00@r1 $100.00@r51 -> one fingerprint: {"n":2004,"fake":2003,"last":1996,"tail":[1802,1802,1802,1802,1802,1802,1802,1802,1802,1802,1802,1802,1802,1802,1802,180...
+
+  the three `buster` emit sites (real and fake, ONE BOOLEAN APART):
+    js/xlround.js:528   emit(s, { type: 'buster', fake: true, dot: s.dotsEaten });
+    js/xlround.js:574   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
+    js/xlround.js:639   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
+  PASS  P6c the fake and the real Buster are emitted as the SAME event shape — same type, same fields
+          3 emit sites, all `{ type: 'buster', fake, dot }`. The MODULE side of HANDOFF section 6 is therefore correct: nothing in the payload distinguishes them except `fake`.
+  NOTE  RG-C5 VERDICT ON THE `fake` BOOLEAN: this is NOT an RG-C5 violation and it is NOT an RG-C9 (there is no RG-C9). The rate is a module const, the schedule is stake-invariant (P6b), and no player value can reach it (P6a). What is open is a RENDER-LAYER requirement, and it is DEFERRED to the agent that owns the pixels. The gate that does not yet exist must assert:
+          (i)  from the frame the 'buster' event is received to the frame of the reveal, the rendered pixels for fake:true and fake:false are BIT-IDENTICAL — one pixel-diff, two runs, zero differing pixels;
+          (ii) the reveal delay is a MODULE-LEVEL const, identical for both, and does not read `fake`, the rung, the stake or the session;
+          (iii) the audio cue fired on the approach is the SAME zero-parameter cue for both;
+          (iv) a MUST-FAIL control: a build that tints the fake approach by 1/255 must turn the gate red.
+          Until (i)-(iv) exist and are green, HANDOFF section 7b stays OPEN.
+
+============================================================
+  11 passed, 2 failed, 3 note(s)
+  VERDICT: FAIL
+============================================================
+

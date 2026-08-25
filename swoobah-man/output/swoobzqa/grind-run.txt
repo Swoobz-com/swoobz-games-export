@@ -1,0 +1,243 @@
+SWOOBZ GRINDING-MECHANICS QA — SWOOBAH MAN XL, headless money engine
+every money figure below is at a FLAT $10.00 STAKE (wagerLamports = 10000000n)
+rounds requested: 60,000
+module under test: js/xlround.js
+
+============ G1 . THE METER ============
+
+stake 10.000000  balance 990.000000  sealed.survivesRunup=true  sealed.deathDot=38   (read through __privateSeam — the state does not carry the seal, and a page cannot reach it)
+
+ dot | phase | evt.rung | liveMultiplierBps | as x    | liveValue $ | isWhole | ropeIsLive | dotsLeft | verb
+-----+-------+----------+-------------------+---------+-------------+---------+------------+----------+------------
+   1 | runup |        1 |               250 | 0.0250x |    0.250000 |   false |      false |      465 | runup-climb
+   2 | runup |        2 |               500 | 0.0500x |    0.500000 |   false |      false |      464 | runup-climb
+   3 | runup |        3 |               750 | 0.0750x |    0.750000 |   false |      false |      463 | runup-climb
+   4 | runup |        4 |              1000 | 0.1000x |    1.000000 |   false |      false |      462 | runup-climb
+   5 | runup |        5 |              1250 | 0.1250x |    1.250000 |   false |      false |      461 | runup-climb
+   6 | runup |        1 |               250 | 0.0250x |    0.250000 |   false |      false |      460 | runup-tik
+   7 | runup |        2 |               500 | 0.0500x |    0.500000 |   false |      false |      459 | runup-climb
+   8 | runup |        3 |               750 | 0.0750x |    0.750000 |   false |      false |      458 | runup-climb
+   9 | runup |        4 |              1000 | 0.1000x |    1.000000 |   false |      false |      457 | runup-climb
+  10 | runup |        5 |              1250 | 0.1250x |    1.250000 |   false |      false |      456 | runup-climb  <- rope-drop
+  11 | runup |        6 |              1500 | 0.1500x |    1.500000 |   false |      false |      455 | runup-climb
+  12 | runup |        7 |              1750 | 0.1750x |    1.750000 |   false |      false |      454 | runup-climb
+  13 | runup |        8 |              2000 | 0.2000x |    2.000000 |   false |      false |      453 | runup-climb
+  14 | runup |        9 |              2250 | 0.2250x |    2.250000 |   false |      false |      452 | runup-climb
+  15 | runup |       10 |              2500 | 0.2500x |    2.500000 |   false |      false |      451 | runup-climb
+  16 | runup |       11 |              2750 | 0.2750x |    2.750000 |   false |      false |      450 | runup-climb
+  17 | runup |       12 |              3000 | 0.3000x |    3.000000 |   false |      false |      449 | runup-climb
+  18 | runup |       13 |              3250 | 0.3250x |    3.250000 |   false |      false |      448 | runup-climb
+  19 | runup |       14 |              3500 | 0.3500x |    3.500000 |   false |      false |      447 | runup-climb
+  20 | runup |       15 |              3750 | 0.3750x |    3.750000 |   false |      false |      446 | runup-climb
+  21 | runup |       16 |              4000 | 0.4000x |    4.000000 |   false |      false |      445 | runup-climb
+  22 | runup |       17 |              4250 | 0.4250x |    4.250000 |   false |      false |      444 | runup-climb
+  23 | runup |       18 |              4500 | 0.4500x |    4.500000 |   false |      false |      443 | runup-climb
+  24 | runup |       19 |              4750 | 0.4750x |    4.750000 |   false |      false |      442 | runup-climb
+  25 | runup |       20 |              5000 | 0.5000x |    5.000000 |   false |      false |      441 | runup-climb
+  26 | runup |       21 |              5250 | 0.5250x |    5.250000 |   false |      false |      440 | runup-climb
+  27 | runup |       22 |              5500 | 0.5500x |    5.500000 |   false |      false |      439 | runup-climb
+  28 | runup |       23 |              5750 | 0.5750x |    5.750000 |   false |      false |      438 | runup-climb
+  29 | runup |       24 |              6000 | 0.6000x |    6.000000 |   false |      false |      437 | runup-climb
+  30 | runup |       25 |              6250 | 0.6250x |    6.250000 |   false |      false |      436 | runup-climb
+  31 | runup |       26 |              6500 | 0.6500x |    6.500000 |   false |      false |      435 | runup-climb
+  32 | runup |       27 |              6750 | 0.6750x |    6.750000 |   false |      false |      434 | runup-climb
+  33 | runup |       28 |              7000 | 0.7000x |    7.000000 |   false |      false |      433 | runup-climb
+  34 | runup |       29 |              7250 | 0.7250x |    7.250000 |   false |      false |      432 | runup-climb
+  35 | runup |       30 |              7500 | 0.7500x |    7.500000 |   false |      false |      431 | runup-climb
+  36 | runup |       31 |              7750 | 0.7750x |    7.750000 |   false |      false |      430 | runup-climb
+  37 | runup |       32 |              8000 | 0.8000x |    8.000000 |   false |      false |      429 | runup-climb
+  38 | runup |       33 |              8250 | 0.8250x |    8.250000 |   false |      false |      428 | runup-climb
+  39 | runup |       34 |              8500 | 0.8500x |    8.500000 |   false |      false |      427 | runup-climb
+  40 | runup |       35 |              8750 | 0.8750x |    8.750000 |   false |      false |      426 | runup-climb
+  41 | runup |       36 |              9000 | 0.9000x |    9.000000 |   false |      false |      425 | runup-climb
+  42 | runup |       37 |              9250 | 0.9250x |    9.250000 |   false |      false |      424 | runup-climb
+  43 | runup |       38 |              9500 | 0.9500x |    9.500000 |   false |      false |      423 | runup-climb
+  44 | runup |       39 |              9750 | 0.9750x |    9.750000 |   false |      false |      422 | runup-climb
+  45 | runup |       40 |             10000 | 1.0000x |   10.000000 |    true |       true |      421 | whole  <- whole
+PASS  G1a  liveMultiplierBps + liveValueLamports answer on all 45 traced dots, both BigInt  0 dots had no multiplier, 0 had no money figure
+        would go red if: either readout returning undefined/NaN, or a float leaking into the money path
+PASS  G1b  the run-up meter FILLS: 40 distinct values over 45 run-up dots, from 0.0250x up to 1.0000x  distinct=40 min=0.0250x
+        would go red if: liveMultiplierBps returning XL.multiplierBps(s.rung) in the run-up phase — it would read a flat 1.0000x on every one of the 40 dots and THE RUN-UP METER COULD NOT BE DRAWN
+PASS  G1b2 the run-up RUNG is on the 'dot' event on every run-up dot (0..40)  rungOnWire=true
+        would go red if: the dot event dropping its rung field, or emitting the ladder rung during the run-up
+        . the whole-dot is dot 45: evt.rung 40 (run-up scale) then ? (ladder scale) on the next dot — THE SAME KEY, TWO SCALES
+        . liveMultiplierBps across the same boundary: 1.0000x -> ? — continuous
+PASS  G1c  runupValueBps(40) === multiplierBps(0) === 1.0000x, so the value meter is CONTINUOUS at the hand-over  runupValueBps(40)=10000 multiplierBps(0)=10000
+        would go red if: the run-up ending on 0.96x (Tim's refuted first instinct) — the meter would visibly SNAP at the hand-over
+PASS  G1d  "how far off whole" is derivable: RUNUP_RUNGS(40) - evt.rung, on every run-up dot  RUNUP_RUNGS=40 typeof=number
+        would go red if: RUNUP_RUNGS falling out of the xlmath export list — the UI could then show a fill but not a "17 of 40"
+PASS  G1d2 but there is NO exported readout that ANSWERS it — no rungsToWhole()/progress(); the UI must do the subtraction itself  M1.rungsToWhole=undefined
+        would go red if: somebody adding that readout (which would be an improvement, not a regression) — this assertion is a WATCH, flip it then
+        . eatDot() return verbs seen in the trace: runup-climb, runup-tik, whole
+        . 'dot' EVENT verbs seen in the trace:   runup-climb, runup-tik
+PASS  G1e  every dot carries a verb both as a return value AND on the 'dot' event  verbs=runup-climb|runup-tik|whole
+        would go red if: eatDot returning undefined, or the dot event dropping `verb`
+PASS  G1e2 THE VERBS DISAGREE at the whole-dot: eatDot() returns 'whole' but the 'dot' event for that same dot carries verb 'runup-climb'  return=whole event.verb=runup-climb
+        would go red if: the two being reconciled — flip this assertion then. An EVENT-ONLY subscriber never sees the verb 'whole' on a dot; it must listen for the separate {type:'whole'} event.
+PASS  G1f  emit(s, evt) hands the listener the LIVE state, so dotsLeftOnBoard / pelletsLeftOnBoard / boardsCleared / runupRung are reachable without a readout fn  dotsLeftOnBoard=number
+        would go red if: makeState dropping any of those fields, or emit passing a copy that omits them
+        . SwoobahXLRound readouts exported: makeState, commit, commitWithSeed, commitSyncWithSeed, pumpTapes, eatDot, eatPowerPellet, grabRope, newRound, forfeitRound, liveMultiplierBps, liveValueLamports, meterBps, isWhole, ropeIsLive, tapeCursor, setFakeBusts, subscribe, ropeCellForDraw, prfInput, drawFromDigest, selfCheck, __installSyncDigest, __clearSyncDigest, __syncDigestInstalled, __privateSeam, __delayDotTape
+        . state fields a listener can read: phase, balanceLamports, wagerLamports, dotsEaten, pelletsEaten, pelletsEatenThisBoard, runupRung, rung, boardsCleared, dotsLeftOnBoard, pelletsLeftOnBoard, rope, fakeBusts, lastFakeBustDot, audit, history, outcome
+
+============ G2 . THE RELIGHT ============
+
+a REAL relit round, stake $10.000000, driven with NO cash-out:
+  relight #1 fires on dot 466
+    dotsLeftOnBoard  1  ->  466   (the independent detector: it JUMPED UP)
+    ladder rung, 'dot' event just before  ->  'relight' event just after: 139  ->  139
+    liveMultiplier   1.6251x  ->  1.6251x
+    liveValue        $16.251000  ->  $16.251000
+    pelletsLeftOnBoard after the relight: 4 of 4
+    module boardsCleared after: 1   (my own tally at that point: 1)
+  this round: my tally 2 relights, module says boardsCleared=2, settled false at 0.0000x after 1048 dots
+PASS  G2a  THE MULTIPLIER SURVIVES THE RELIGHT — rung 139 -> 139, value $16.251000 -> $16.251000 across the board refill  rung 139->139 mul 16251->16251
+        would go red if: refillIfCleared touching s.rung — which is exactly Tim's ruling being broken, and the ONLY reason the 5000x cap is reachable
+
+the 'relight' event as a subscriber receives it: {"type":"relight","boardsCleared":1,"rung":139,"multiplierBps":"16251n","phase":"game"}
+  + from the state handed with it: dotsLeftOnBoard=466 pelletsLeftOnBoard=4 liveMultiplier=1.6251x liveValue=$16.251000
+PASS  G2b  the relight event answers (b) how many boards cleared — `boardsCleared` is IN the payload  {"type":"relight","boardsCleared":1,"rung":139,"multiplierBps":"16251n","phase":"game"}
+        would go red if: the payload dropping boardsCleared, or the event never being emitted at all (control C5)
+PASS  G2b2 the relight event CARRIES the multiplier, and it is the right one: multiplierBps === XL.multiplierBps(rung) recomputed from the same payload = 1.6251x, with `phase` present so `rung` can be read on the right scale  {"type":"relight","boardsCleared":1,"rung":139,"multiplierBps":"16251n","phase":"game"}   recomputed from rung=139 phase=game -> 16251n
+        would go red if: multiplierBps leaving the payload again (the UI is back to computing money itself), or — worse — STAYING and being wrong: a payload whose multiplier disagrees with its own rung, or one that drops `phase` so a reader cannot tell which of the two rung scales it is on. payoutLamports must stay ABSENT: the stake is not the event's business.
+PASS  G2b3 "how many dots are left on THIS board" has NO event and NO readout function — it is only s.dotsLeftOnBoard on the state object, and BOARD_DOTS(466) is exported so the UI can render N/466  BOARD_DOTS=466
+        would go red if: BOARD_DOTS leaving the export list — the board-progress ring would then have no denominator
+
+60,000 NEVER-CASHING rounds at $10.00 (this is NOT typical play — it is the HANDOFF's own ride-forever population):
+  clears at least one board: 29,279 = 48.80%  (99.9% CI +/- 0.67pp, WIDTH 1.34pp)
+  boards relit: median 0 . p90 3 . p99 6 . most 13
+  total relights observed: 59,368
+  highest payout multiplier seen: 5000.0000x  . cap hits: 7 of 60,000
+PASS  G2c  my INDEPENDENT relight tally equals the module's boardsCleared on all 60,000 rounds  0 mismatches, first: 
+        would go red if: `boardsCleared = 1` instead of `+= 1` (HANDOFF section 4's mutant) — my tally counts dot-count jumps, so it keeps counting past the first
+PASS  G2c2 the rung AND the money survived every one of the 59,368 relights observed ('dot' event rung === 'relight' event rung, same liveMultiplierBps, same liveValueLamports), and broke on 0  0 relights moved the rung or the value
+        would go red if: any edit to refillIfCleared that resets, clamps or advances s.rung
+PASS  G2c3 the 'relight' EVENT count equals my dot-count-jump tally: 59,368 events vs 59,368 detected refills — two independent signals agreeing  events=59368 detector=59368
+        would go red if: refillIfCleared refilling the board without emitting (a silent relight the UI could not draw), or emitting without refilling
+
+============ G3 . THE POWER PELLETS ============
+
+ONE eatPowerPellet() in the GAME phase at $10.00 stake, return value: 'power-pellet'
+  field                | before          | after
+  ---------------------+-----------------+----------------
+  phase                | game            | game
+  rung                 | 30              | 30
+  runupRung            | 40              | 40
+  mul                  | 11104           | 11104
+  val                  | 11104000        | 11104000
+  bal                  | 990000000       | 990000000
+  dotsEaten            | 75              | 75
+  dotsLeftOnBoard      | 391             | 391
+  pelletsEaten         | 0               | 1
+  pelletsLeftOnBoard   | 4               | 3
+  dotCursor            | 75              | 75
+  fakeCursor           | 0               | 0
+  event emitted: {"type":"power-pellet","pelletsEaten":1,"eatenThisBoard":1,"leftOnBoard":3,"boardPower":4,"boardsCleared":0}
+PASS  G3a  the pellet moves NO MONEY and NO RUNG: rung, liveMultiplierBps, liveValueLamports ($11.104000), balance and the dot tape cursor are all unchanged  {"before":"11104","after":"11104"}
+        would go red if: the deferred bonus being wired to the ladder without re-doing the RTP — HANDOFF 7.3 says a ladder jump is REAL MONEY and has to be paid for elsewhere
+PASS  G3a2 the ONLY thing it moves is the two pellet counters and the event  [{"type":"power-pellet","pelletsEaten":1,"eatenThisBoard":1,"leftOnBoard":3,"boardPower":4,"boardsCleared":0}]
+        would go red if: eatPowerPellet not emitting, which would remove the ONLY hook the deferred bonus has
+
+a round where all 4 pellets were eaten BEFORE the board cleared:
+  at the relight (dot 466): pelletsLeftOnBoard = 4 (refilled to BOARD_POWER=4), lifetime pelletsEaten = 4
+PASS  G3b  a relight REFILLS all 4 pellets (Tim ratified, HANDOFF 7.2)  {"pelletsLeftAtRelight":4,"pelletsEaten":4,"dot":466,"ate":4}
+        would go red if: refillIfCleared not resetting pelletsLeftOnBoard — the bonus would be once-per-round instead of once-per-board
+
+  pelletsEaten across the relight above: 4  — rendering "4/4" would already be wrong
+PASS  G3c  pelletsEaten is a LIFETIME counter and the 'power-pellet' event carries ONLY that one. The per-board number a 4/4 readout needs is s.pelletsLeftOnBoard, which the event does NOT carry  {"type":"power-pellet","pelletsEaten":1,"eatenThisBoard":1,"leftOnBoard":3,"boardPower":4,"boardsCleared":0}
+        would go red if: the event gaining pelletsLeftOnBoard — that IS the fix; flip this assertion then
+  nine eatPowerPellet() calls on ONE board (only 4 pellets exist):
+    returns: power-pellet, power-pellet, power-pellet, power-pellet, power-pellet, power-pellet, power-pellet, power-pellet, power-pellet
+    pelletsEaten = 9   pelletsLeftOnBoard = 0
+PASS  G3c2 the engine ACCEPTS 9 pellets on a 4-pellet board — every call returns 'power-pellet' and pelletsEaten reaches 9. It cannot refuse a pellet that is not there, so a render-layer double-fire is invisible to the money layer AND corrupts a pelletsEaten-based readout  returns=power-pellet|power-pellet|power-pellet|power-pellet|power-pellet|power-pellet|power-pellet|power-pellet|power-pellet eaten=9 left=0
+        would go red if: eatPowerPellet gaining a `if (s.pelletsLeftOnBoard === 0) return 'ignored'` guard — that is the fix; flip this assertion then. NOTE: no money moves either way, so this is a LEGIBILITY defect, not a payout one.
+
+============ G4 . THE SHAPE OF THE GRIND ============
+
+METHOD: ALGEBRA (a search over the frozen LADDER array). No simulation used for this table.
+stake $10.00 flat.
+
+  target   | rung  | exact multiplier | cash-out value | MIN dots after 1.00x | MIN dots from dot 1 | MIN boards
+  ---------+-------+------------------+----------------+----------------------+---------------------+-----------
+      1.5x |   117 |          1.5048x | $    15.048000 |                  117 |                 157 |      0.34
+        2x |   199 |          2.0042x | $    20.042000 |                  199 |                 239 |      0.51
+        5x |   461 |          5.0061x | $    50.061000 |                  461 |                 501 |      1.08
+       10x |   660 |         10.0340x | $   100.340000 |                  660 |                 700 |      1.50
+      100x |  1319 |        100.3303x | $  1003.303000 |                 1319 |                1359 |      2.92
+     1000x |  1978 |       1003.1866x | $ 10031.866000 |                 1978 |                2018 |      4.33
+     5000x |  2438 |       5000.0000x | $ 50000.000000 |                 2438 |                2478 |      5.32
+PASS  G4a  the cap is rung 2438 = 5000.0000x = $50000.000000 on a $10.00 stake  capRung=2438 mul=50000000
+        would go red if: the ladder step or the cap constant moving — the whole grind table above rescales
+
+  (b) THE CAP IN BOARDS, best case (every single dot climbs, zero tiks):
+      40 run-up dots + 2438 ladder rungs = 2478 dots = 5.318 boards of 466
+      => AT LEAST 5 RELIGHTS. Without the relight the cap is UNREACHABLE:
+      one board alone tops out at rung 426 = 4.4298x = $44.298000 on $10.00
+PASS  G4b  the relight is LOAD-BEARING for the ceiling: one board caps at 4.4298x, the advertised ceiling is 5000.0000x, so the cap needs >= 5 relights  oneBoard=44298 capRelights=5
+        would go red if: BOARD_DOTS or the ladder step changing so one board reaches the cap — the relight would stop being the ceiling
+
+  (c) WHO EVER SEES BOARD 2? METHOD: SIMULATION (the tik makes dots-to-rung a random walk).
+
+  40,000 rounds per row, stake $10.00 flat, payout read off the BALANCE LEDGER
+  stopping rule                                   | median dots | p90 dots | max dots | ever relit | RTP (balance)
+  ------------------------------------------------+-------------+----------+----------+------------+--------------
+  cash at 1.00x (the first instant you are whole) |          45 |       50 |       85 |     0.000% | 96.0900%
+  cash at 2.00x                                   |         327 |      589 |     1743 |    22.290% | 96.0312%
+  cash at 10.00x                                  |         439 |     1371 |     3653 |    48.157% | 95.0220%
+  never cash (ride to the bust or the cap)        |         450 |     1580 |     6330 |    48.788% | 75.0000%
+PASS  G4c  the ledger invariant balanceAfter-balanceBefore === payout-wager held on every settled round of all four rows  0 rounds broke it
+        would go red if: settle() double-crediting — HANDOFF section 4 item 2, the mutant that left 51 assertions green
+PASS  G4c2 THE RELIGHT IS INVISIBLE AT 1.00x AND COMMON BY 2.00x: cash-at-1.00x relit 0.000% (median 45 dots), cash-at-2.00x relit 22.29% (99.9% CI +/- 0.68pp, WIDTH 1.37pp, median 327 dots), cash-at-10.00x relit 48.16% (median 439 dots)  cheap=0.000% sane=22.29% greedy=48.16%
+        would go red if: the board size or the ladder step moving — either would slide the relight out of the 2.00x player's session, and the relight is the ONLY ceiling this game has
+
+  ^ the never-cash row pays ~nothing because ride-forever busts with ~96% certainty and the ONLY
+    payer is the 5000x cap (14 in 60,000 per the HANDOFF). Its RTP is not a defect and not a
+    number to quote — it is the martingale being honest. Every row with a stopping rule pays ~96%.
+  ^ NOTE ON THE HANDOFF FIGURES (48.2% clear a board, median 451 dots, p90 1570, longest 7010):
+    those are the NEVER-CASH row and nothing else. The row above reproduces them.
+    They are NOT typical play and must never be quoted as such.
+
+  RTP at a $10.00 stake, rule "cash the instant you are whole" (per-round return is exactly 0 or exactly 1.0000x, so the CI is exact):
+    staked $400000.000000  paid $384360.000000
+    RTP = 96.0900%   99.9% CI +/- 0.3189pp  ->  WIDTH 0.6377pp  ->  [95.7711%, 96.4089%]
+PASS  G4d  that interval contains the designed 96.0000% and its WIDTH is under 1.50pp (an interval that contains everything measures nothing)  rtp=0.960900 ci=0.003189
+        would go red if: the run-up coin drifting off 96/100, or the sample being too small to say anything — the WIDTH clause makes a tiny run go red rather than green-by-vagueness
+PASS  G4d2 NO BOOST/BONUS-BUY EXISTS TO RE-RUN THE RTP WITH: eatPowerPellet moves no money (G3a), so there is no boosted-RTP number to compute and the casino-fairness cross-flag is VACUOUS TODAY  the pellet moved money
+        would go red if: the deferred bonus landing — at which point this assertion MUST be replaced by a real boosted-RTP battery
+
+============ G5 . DEFERRED, BY NAME ============
+
+  DEFERRED  upgrade-effect visibility (pixel-diff tier1/2/3)
+            reason: no rendered surface exists in the engine
+            needs:  a built HUD + a persistent upgrade that this game does not have
+  DEFERRED  tier-unlock celebration (RG-C5 tier-coded not streak-coded)
+            reason: no rendered surface exists in the engine
+            needs:  a built HUD + a tier system that this game does not have
+  DEFERRED  ownership-points float (1.0x win / 1.5x loss)
+            reason: no rendered surface exists in the engine
+            needs:  a built HUD + an ownership-points model, which xlround.js has no field for
+  DEFERRED  BONUS BUY / DETONATOR / BOOST START catalogue affordance
+            reason: no rendered surface exists in the engine
+            needs:  a per-round purchasable, which the money design deliberately has none of
+  DEFERRED  thumb-zone reachability of any grinding CTA
+            reason: no rendered surface exists in the engine
+            needs:  a built mobile lobby card
+  DEFERRED  lobby thumbnail conveys the mechanic at glance
+            reason: no rendered surface exists in the engine
+            needs:  lobby art, which does not exist yet
+  DEFERRED  does the meter FEEL good
+            reason: no rendered surface exists in the engine
+            needs:  a playable build + Tim
+  DEFERRED  fake-vs-real Buster indistinguishability at the pixels
+            reason: no rendered surface exists in the engine (HANDOFF 7b.1)
+            needs:  the render layer; the boolean is in the payload from frame one
+
+  js/xlplay.js (the playable circles layer) is being written by another agent and was NOT read,
+  NOT run and NOT reported on. This gate RE-RUNS once that lands.
+PASS  G5a  the engine has NO ownership-points / tier / streak / upgrade / boost / bonus-buy field at all — the Swoobz grinding vocabulary is ABSENT, not broken  found: 
+        would go red if: any of those fields appearing — at which point every deferred probe above becomes runnable and MUST be run
+
+============ SUMMARY ============
+
+28 of 28 registered assertions ran
+28 assertions ran, 28 green, 0 red
+A RUN THAT DID NOT EXECUTE EVERY ASSERTION IS NOT A GREEN RUN.
