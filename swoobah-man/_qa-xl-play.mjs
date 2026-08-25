@@ -1,0 +1,1132 @@
+/* THE GATE FOR js/xlplay.js — the play layer, in a real browser, measured.
+ *
+ *   node _qa-xl-play.mjs                 the whole thing: 29 assertions + 6 controls
+ *   node _qa-xl-play.mjs --control=<id>  one mutated tree; this run MUST go red
+ *   node _qa-xl-play.mjs --core          the 29 assertions only, no control sweep
+ *
+ * ── WHAT THIS GATE IS FOR ─────────────────────────────────────────────────
+ *
+ * HANDOFF section 7b names one thing as the most important to carry into the
+ * render work: the round module emits a real Buster and a fake one as the SAME
+ * event one boolean apart, so the presentation layer knows from frame one, and
+ * "indistinguishability can only be gated where the pixels are, and that gate
+ * does not exist." Section 6 below is that gate. It does not ask the play layer
+ * whether it treated them the same; it plays the same seed twice and compares
+ * the hunter's per-frame positions byte for byte.
+ *
+ * ── THE RULES THIS FILE WAS WRITTEN UNDER (HANDOFF section 8) ─────────────
+ *
+ *   • A run that did not execute every assertion is not a green run. The count
+ *     is printed and a short run is a FAILURE, not a quiet exit.
+ *   • A throw is a RED LINE. A gate that dies on an exception and exits 1 is
+ *     indistinguishable from a normal red to anything reading $?, and this
+ *     project has already paid for that once.
+ *   • Never key a detector on the variable it is testing. Every count of dots
+ *     is taken off the CANVAS by classifying ink; the play layer's own `eaten`
+ *     array is compared AGAINST it, never trusted as it.
+ *   • Prove the controls are not self-passing: six real defects are injected
+ *     into the shipped file and each must turn this gate red.
+ *   • The claim about a circle is never "the object was drawn". It is a pixel
+ *     measurement of the object's OWN ink against the board that was there
+ *     before it, over the object's own footprint.
+ *   • ⛔ Never taskkill /F /IM node.exe. This gate starts no child process for
+ *     its server at all — the HTTP server is in-process and closed in a
+ *     `finally`, so there is no PID to leak and none to kill.
+ */
+import puppeteer from 'puppeteer-core';
+import { readFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, normalize, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ARGUMENTS AND THE MUTATION CORPUS
+ * ───────────────────────────────────────────────────────────────────────── */
+
+const ARGS = process.argv.slice(2);
+const CONTROL = (ARGS.find((a) => a.startsWith('--control=')) || '').split('=')[1] || '';
+const CORE_ONLY = ARGS.includes('--core') || !!CONTROL;
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const OUT = 'output/xlplay/';
+const PLAY_SRC = 'js/xlplay.js';
+const ROUTE_JSON = 'characterpacman/route-xl-tim-57x29.json';
+
+/* A control is a REAL defect in the shipped file, served to the real browser.
+ * Each one names the assertion it must break; if it does not break it, the
+ * control is not at fault — the gate is. */
+const CONTROLS = {
+  wallwalk: {
+    why: 'the player may walk through walls',
+    breaks: '2a/2b',
+    from: 'if (!B.isWalkable(nc, nr)) return null;',
+    to: 'if (false && !B.isWalkable(nc, nr)) return null;',
+  },
+  fasthunter: {
+    why: 'a REAL Buster closes faster than a fake one',
+    breaks: '6a/6e',
+    from: 'p = Math.min(1, h.t / HUNTER_APPROACH_MS);',
+    to: 'p = Math.min(1, h.t / (h.__sealedFake === true ? HUNTER_APPROACH_MS : HUNTER_APPROACH_MS * 0.77));',
+  },
+  norelight: {
+    why: 'a relight forgets to refill the board',
+    breaks: '8a',
+    from: '        play.eaten = new Uint8Array(COLS * ROWS);\n        play.boardGen += 1;\n        break;\n\n      case \'buster\':',
+    to: '        break;\n\n      case \'buster\':',
+  },
+  doubleeat: {
+    why: 'one square is eaten twice',
+    breaks: '3b/4a/4b',
+    from: '    play.preDotHud = null;\n',
+    to: '    play.preDotHud = null;\n    RD.eatDot(round);\n',
+  },
+  deadrope: {
+    why: 'a live rope is drawn in the dead colour',
+    breaks: '7a/7b',
+    from: "var ROPE_LIVE_FILL = '#ffd166';",
+    to: "var ROPE_LIVE_FILL = '#5a6070';",
+  },
+  spinloop: {
+    why: 'the frame loop never stops',
+    breaks: '9a/9e',
+    from: '    if (play.hunter && play.hunter.stage !== \'caught\') return true;',
+    to: '    return true;',
+  },
+};
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * THE SCOREBOARD
+ * ───────────────────────────────────────────────────────────────────────── */
+
+const PLANNED_CORE = 29;
+const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
+
+let ran = 0, failed = 0;
+const T0 = Date.now();
+
+function ok(id, name, pass, detail) {
+  ran += 1;
+  if (!pass) failed += 1;
+  const tag = pass ? 'PASS' : 'FAIL';
+  console.log(`  ${tag}  ${id.padEnd(4)} ${name}${detail ? '   ' + detail : ''}`);
+}
+
+function fatal(msg) {
+  console.log('');
+  console.log(`FAIL  !! ${msg}`);
+  failed += 1;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * THE SERVER — in-process, and it can serve a mutated js/xlplay.js
+ * ───────────────────────────────────────────────────────────────────────── */
+
+const PORT = 5340 + (process.pid % 180);
+const MIME = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+  '.png': 'image/png', '.json': 'application/json', '.jpg': 'image/jpeg',
+};
+
+let mutationApplied = false;
+function bodyFor(rel) {
+  const p = join(process.cwd(), rel);
+  let body = readFileSync(p);
+  if (CONTROL && rel.replace(/\\/g, '/') === PLAY_SRC) {
+    const m = CONTROLS[CONTROL];
+    const src = body.toString('utf8');
+    if (src.indexOf(m.from) < 0) throw new Error(`control ${CONTROL}: anchor not found in ${PLAY_SRC}`);
+    body = Buffer.from(src.split(m.from).join(m.to), 'utf8');
+    mutationApplied = true;
+  }
+  return body;
+}
+
+const server = createServer((q, r) => {
+  try {
+    const rel = normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^[/\\]+/, '') || 'boardxl.html';
+    const body = bodyFor(rel);
+    r.writeHead(200, { 'Content-Type': MIME[extname(rel)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    r.end(body);
+  } catch {
+    r.writeHead(404); r.end('not found');
+  }
+});
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * THE PAGE-SIDE HARNESS
+ *
+ * Installed once, after load. Everything below runs INSIDE the browser and
+ * reads real pixels off the real canvas.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+const QA_SETUP = `(function () {
+  var B = window.SwoobahBoardXL, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+  var cv = document.getElementById('screen'), g = cv.getContext('2d', { willReadFrequently: true });
+  var COLS = B.MOVE.cols, ROWS = B.MOVE.rows;
+  var DT = 16;
+
+  function patch(x, y, r) {
+    var x0 = Math.round(x - r), y0 = Math.round(y - r), n = Math.ceil(2 * r) + 1;
+    x0 = Math.max(0, Math.min(cv.width - n, x0));
+    y0 = Math.max(0, Math.min(cv.height - n, y0));
+    return { x0: x0, y0: y0, n: n, d: Array.from(g.getImageData(x0, y0, n, n).data) };
+  }
+  function meanRing(p, cx, cy, r0, r1) {
+    var R0 = 0, G0 = 0, B0 = 0, k = 0;
+    for (var j = 0; j < p.n; j++) for (var i = 0; i < p.n; i++) {
+      var dx = p.x0 + i - cx, dy = p.y0 + j - cy, dd = Math.sqrt(dx * dx + dy * dy);
+      if (dd < r0 || dd > r1) continue;
+      var o = (j * p.n + i) * 4;
+      R0 += p.d[o]; G0 += p.d[o + 1]; B0 += p.d[o + 2]; k++;
+    }
+    return k ? [R0 / k, G0 / k, B0 / k, k] : [0, 0, 0, 0];
+  }
+  /* what fraction of the object's own footprint actually CHANGED the picture */
+  function coverage(a, b, cx, cy, r, thresh) {
+    var hit = 0, k = 0, sum = 0;
+    for (var j = 0; j < a.n; j++) for (var i = 0; i < a.n; i++) {
+      var dx = a.x0 + i - cx, dy = a.y0 + j - cy;
+      if (dx * dx + dy * dy > r * r) continue;
+      var o = (j * a.n + i) * 4;
+      var d = Math.sqrt(Math.pow(a.d[o] - b.d[o], 2) + Math.pow(a.d[o + 1] - b.d[o + 1], 2) + Math.pow(a.d[o + 2] - b.d[o + 2], 2));
+      sum += d; k++; if (d > thresh) hit++;
+    }
+    return { frac: k ? hit / k : 0, mean: k ? sum / k : 0, px: k };
+  }
+  function lum(c) {
+    function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  }
+  function contrast(a, b) {
+    var la = lum(a), lb = lum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  function dist(a, b) {
+    return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2));
+  }
+  function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+
+  /* ── THE DOT CENSUS — counted off the CANVAS, never off the eaten array ──
+   * The pellet is drawn levitating, so its ink is not at the square's centre:
+   * the rise is recomputed here from the board's own render constants, which
+   * is a second derivation of the same geometry rather than a call into the
+   * code under test. A square counts as lit if the ink at the pellet's
+   * position is gold — high red, low blue. */
+  function pelletRise(i, j, size) {
+    var Rr = B.MAP.pellet_render, h = Rr.lift_cells;
+    if (h <= 0) return 0;
+    var bob = Rr.drift ? Rr.drift_amplitude_cells * Math.sin((i + j) * Rr.drift_phase_per_square_rad) : 0;
+    return Math.max(0, h + bob) * size;
+  }
+  function census() {
+    var lit = 0, cells = 0, dark = [];
+    for (var j = 0; j < ROWS; j++) for (var i = 0; i < COLS; i++) {
+      var d = B.pelletAt(i, j);
+      if (d !== 'o' && d !== 'O') continue;
+      cells++;
+      var xy = B.cellToScreen(i, j), s = P.__cellPx(i, j);
+      var p = patch(xy[0], xy[1] - pelletRise(i, j, s), 2);
+      var m = meanRing(p, xy[0], xy[1] - pelletRise(i, j, s), 0, 1.6);
+      if (m[0] > 150 && m[1] > 120 && m[0] - m[2] > 55) lit++;
+      /* LOCATE, DON'T COUNT. "one dot missing" sends someone hunting; the
+       * square and its ink end it. */
+      else if (dark.length < 6) dark.push([i, j, d, P.eatenMask()[j * COLS + i], Math.round(m[0]), Math.round(m[1]), Math.round(m[2])]);
+    }
+    return { lit: lit, cells: cells, dark: dark };
+  }
+
+  /* ── A DETERMINISTIC WALK ────────────────────────────────────────────────
+   * The direction taken out of a square is a pure function OF THAT SQUARE and
+   * of the direction it was entered on. It therefore does not depend on the
+   * clock, on how many frames a Buster held the player, or on anything else
+   * that differs between two runs of the same seed — which is exactly the
+   * property section 6 needs. */
+  var DIRS = [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]];
+  function legal(c, r, d) {
+    var nc = c + d[1], nr = r + d[2];
+    if (nr < 0 || nr >= ROWS) return null;
+    if (nc < 0 || nc >= COLS) { if (!P.TUNNEL_ROWS[nr]) return null; nc = nc < 0 ? COLS - 1 : 0; }
+    return B.isWalkable(nc, nr) ? [nc, nr] : null;
+  }
+  function hasPellet(i, j) {
+    var d = B.pelletAt(i, j);
+    return (d === 'o' || d === 'O') && !P.eatenMask()[j * COLS + i];
+  }
+  /* THE CHOICE AT A SQUARE. Deterministic, and a pure function of the board,
+   * the eaten set and the direction the square was entered on — so it does not
+   * depend on the clock, on how many frames a Buster held the player, or on
+   * anything else that can differ between two runs of the same seed. That is
+   * exactly the property section 6 rests on.
+   *
+   * It PREFERS a step onto a square that still has a pellet. Without that a
+   * hash-only walker paces the spawn corridor for the whole round and never
+   * turns off it — measured: 4000 frames, 26 dots, the meter stuck at 0.275x. */
+  function chooseDir(c, r, cur) {
+    var opts = [], i, n;
+    for (i = 0; i < DIRS.length; i++) if (legal(c, r, DIRS[i])) opts.push(DIRS[i]);
+    if (!opts.length) return null;
+    var fwd = [];
+    for (i = 0; i < opts.length; i++) {
+      if (cur && opts[i][1] === -cur[1] && opts[i][2] === -cur[2]) continue;
+      fwd.push(opts[i]);
+    }
+    var pool = fwd.length ? fwd : opts;
+    var hungry = [];
+    for (i = 0; i < pool.length; i++) {
+      n = legal(c, r, pool[i]);
+      if (n && hasPellet(n[0], n[1])) hungry.push(pool[i]);
+    }
+    var pick = hungry.length ? hungry : pool;
+    var h = ((c * 73856093) ^ (r * 19349663)) >>> 0;
+    return pick[h % pick.length];
+  }
+
+  var walkCur = null, walkCell = null;
+  /* AND IT CHOOSES ONE SQUARE AHEAD. A turn is queued and taken on ARRIVAL, so
+   * a chooser that decides for the square the player is already standing on
+   * decides one square too late and every junction is driven straight past. */
+  function walkTick() {
+    var pl = P.__play(), pc = P.playerCell(), target = pc, cur = null;
+    if (pl.dir) {
+      cur = ['x', pl.dir[0], pl.dir[1]];
+      var n = legal(pc[0], pc[1], cur);
+      if (n) target = n;
+    }
+    if (!walkCell || target[0] !== walkCell[0] || target[1] !== walkCell[1] || !pl.dir) {
+      walkCell = target;
+      var d = chooseDir(target[0], target[1], cur || walkCur);
+      /* a reversal is never queued from here: it would flip the player in the
+       * middle of the square it is crossing. The dead end handles itself — the
+       * walker arrives, stops, and the !dir branch above turns it round. */
+      if (d && !(cur && d[1] === -cur[1] && d[2] === -cur[2])) { walkCur = d; P.setWant(d[0]); }
+    }
+  }
+  function walkReset() { walkCur = null; walkCell = null; }
+
+  function seedBytes(n) { var s = new Uint8Array(32); s[31] = n & 255; s[30] = (n >> 8) & 255; return s; }
+
+  /* THE RELIGHT, WATCHED FROM THE ROUND'S OWN EVENTS. Reading the rung off the
+   * state after the fact cannot tell a relight that kept the multiplier from
+   * one that reset it and then climbed again; the two events, in order, can. */
+  var lastDotRung = null, relightSeen = null;
+  R.subscribe(function (st, e) {
+    if (st !== P.roundState()) return;
+    if (e.type === 'dot' && e.phase === 'game') lastDotRung = e.rung;
+    if (e.type === 'relight') relightSeen = { rung: e.rung, prevDotRung: lastDotRung, boards: e.boardsCleared };
+    if (e.type === 'commit') { lastDotRung = null; relightSeen = null; }
+  });
+
+  /* A FRESH ROUND ON A NAMED SEED.
+   *
+   * The mock balance is restored first. This gate plays hundreds of rounds and
+   * almost never cashes out, so without it the balance runs to zero, commit()
+   * correctly refuses, and every later section quietly measures a round that
+   * never started — which is exactly how six assertions went red for a reason
+   * that had nothing to do with what they were testing. It THROWS on a refused
+   * commit rather than returning false, because a gate that walks on from a
+   * failed setup is measuring the weather. */
+  async function fresh(n, fakes) {
+    var st = P.roundState();
+    if (st.phase.kind !== 'bet-entry') R.newRound(st);
+    st.balanceLamports = R.INITIAL_BALANCE;
+    R.setFakeBusts(st, !!fakes);
+    walkReset();
+    var okc = await R.commitWithSeed(st, seedBytes(n), new Uint8Array(8));
+    if (okc !== true) throw new Error('the round refused to commit on seed ' + n);
+    return okc;
+  }
+  /* Let a late digest land. crypto.subtle is async and a tight synchronous
+   * frame loop never yields to it, so a harness that drives thousands of
+   * frames without awaiting would stall forever at the 256th dot. */
+  async function pump() { await R.pumpTapes(P.roundState()); }
+
+  window.__qa = {
+    DT: DT,
+    patch: patch, meanRing: meanRing, coverage: coverage, contrast: contrast,
+    dist: dist, hex: hex, lum: lum, census: census,
+    walkTick: walkTick, walkReset: walkReset, fresh: fresh, seedBytes: seedBytes, pump: pump,
+    relightSeen: function () { return relightSeen; },
+    legal: legal,
+    step: function (n) { for (var i = 0; i < n; i++) P.update(DT); P.repaint(); },
+  };
+  return true;
+})()`;
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * THE RUN
+ * ───────────────────────────────────────────────────────────────────────── */
+
+mkdirSync(OUT, { recursive: true });
+
+console.log('');
+console.log(`  _qa-xl-play  ·  js/xlplay.js in real Chrome  ·  port ${PORT}` +
+            (CONTROL ? `  ·  CONTROL "${CONTROL}" — ${CONTROLS[CONTROL].why}` : ''));
+console.log('');
+
+let browser = null;
+try {
+  if (CONTROL && !CONTROLS[CONTROL]) throw new Error(`unknown control "${CONTROL}"`);
+  if (!existsSync(CHROME)) throw new Error(`Chrome is not at ${CHROME} — a skip would be green-by-absence`);
+
+  await new Promise((res, rej) => { server.once('error', rej); server.listen(PORT, res); });
+
+  browser = await puppeteer.launch({
+    executablePath: CHROME, headless: true,
+    args: ['--no-sandbox', '--force-device-scale-factor=1'],
+  });
+
+  const page = await browser.newPage();
+  const pageErrs = [];
+  page.on('pageerror', (e) => pageErrs.push('pageerror: ' + e));
+  page.on('console', (m) => { if (m.type() === 'error') pageErrs.push('console: ' + m.text()); });
+  page.on('requestfailed', (q) => pageErrs.push('requestfailed: ' + q.url()));
+  /* A bare "Failed to load resource" in the console does not say WHICH resource,
+   * and "locate, don't count" is the rule. The response listener names it. */
+  const badStatus = [];
+  page.on('response', (r) => {
+    if (r.status() >= 400 && !/favicon/i.test(r.url())) badStatus.push(r.status() + ' ' + r.url());
+  });
+
+  /* THE rAF COUNTER AND THE VISIBILITY SWITCH, installed before a single line
+   * of the page runs. Counting CALLS to requestAnimationFrame is the only way
+   * to prove a loop stopped: a canvas hash proves nothing, because a loop can
+   * tick sixty times a second with no visible delta at all. */
+  await page.evaluateOnNewDocument(() => {
+    window.__rafCalls = 0;
+    const orig = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = function (cb) { window.__rafCalls += 1; return orig(cb); };
+    let hidden = false;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') });
+    window.__setHidden = (v) => { hidden = !!v; document.dispatchEvent(new Event('visibilitychange')); };
+  });
+
+  await page.setViewport({ width: 1600, height: 900, deviceScaleFactor: 1 });
+  await page.goto(`http://127.0.0.1:${PORT}/boardxl.html`, { waitUntil: 'networkidle0' });
+  await page.waitForFunction('window.BOARD_XL_READY===true', { timeout: 30000 });
+  const installed = await page.evaluate(QA_SETUP);
+  if (installed !== true) throw new Error('the page harness did not install');
+
+  if (CONTROL && !mutationApplied) throw new Error(`control ${CONTROL} was never served`);
+
+  /* Manual clock + pinned drift for everything except section 9. A fixed dt is
+   * what makes a frame-by-frame comparison of two runs mean anything, and a
+   * pinned drift is what makes a pixel sample reproducible. */
+  await page.evaluate(() => { window.SwoobahXLPlay.__setManual(true); window.pinDrift(0); });
+
+  /* ═══ 0 · THE GROUND TRUTH ══════════════════════════════════════════════ */
+  console.log('  0 · the ground truth');
+  {
+    const route = JSON.parse(readFileSync(ROUTE_JSON, 'utf8'));
+    const spawn = await page.evaluate(() => window.SwoobahXLPlay.SPAWN);
+    const walkable = await page.evaluate(() => window.SwoobahBoardXL.isWalkable(
+      window.SwoobahXLPlay.SPAWN[0], window.SwoobahXLPlay.SPAWN[1]));
+    ok('0a', 'the spawn the play layer uses IS the spawn in Tim\'s route JSON',
+       spawn[0] === route.spawn.x && spawn[1] === route.spawn.y && walkable === true,
+       `play ${JSON.stringify(spawn)} · route [${route.spawn.x},${route.spawn.y}] · on a lane ${walkable}`);
+  }
+
+  /* ═══ 1 · THE THREE CIRCLES ARE VISIBLE ════════════════════════════════
+   * Not "the object was drawn". For each circle: the board is sampled at the
+   * exact pixels the object will occupy, the object is put there, and the same
+   * pixels are sampled again. The claim is the object's OWN ink against the
+   * board that was there before it. */
+  console.log('');
+  console.log('  1 · the three circles, measured as ink on the canvas');
+
+  const vis = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    const out = {};
+
+    /* --- the PLAYER. Its background is the same square with the player
+     *     standing somewhere else, which is a true A/B on one set of pixels. */
+    await Q.fresh(11, false);
+    const TC = [24, 23], AWAY = [0, 13];
+    P.__placeAt(AWAY[0], AWAY[1]); P.repaint();
+    const pxy = window.SwoobahBoardXL.cellToScreen(TC[0], TC[1]);
+    const ps = P.__cellPx(TC[0], TC[1]);
+    const pr = P.PLAYER_RADIUS_CELLS * ps;
+    const pA = Q.patch(pxy[0], pxy[1], pr + 3);
+    P.__placeAt(TC[0], TC[1]); P.repaint();
+    const pB = Q.patch(pxy[0], pxy[1], pr + 3);
+    out.player = {
+      ink: Q.meanRing(pB, pxy[0], pxy[1], pr * 0.5, pr * 0.85),
+      bg: Q.meanRing(pA, pxy[0], pxy[1], pr * 0.5, pr * 0.85),
+      cov: Q.coverage(pA, pB, pxy[0], pxy[1], pr, 20),
+      want: Q.hex(P.PLAYER_FILL), r: pr,
+    };
+    out.player.contrast = Q.contrast(out.player.ink, out.player.bg);
+    out.player.toConst = Q.dist(out.player.ink, out.player.want);
+
+    /* --- the ROPE, dead. Its background is the same ring cell before the rope
+     *     falls; the sealed cell is known at accept, so the "before" sample can
+     *     be taken at the right pixels. */
+    const st = P.roundState();
+    const cell = st.sealed.ropeCell;
+    const rxy = window.SwoobahBoardXL.cellToScreen(cell[0], cell[1]);
+    const rs = P.__cellPx(cell[0], cell[1]);
+    const rr = P.ROPE_RADIUS_CELLS * rs;
+    P.__placeAt(AWAY[0], AWAY[1]); P.repaint();
+    const rA = Q.patch(rxy[0], rxy[1], rr + 3);
+    /* walk until the rope falls on dot 10 */
+    P.__placeAt(28, 23); P.setWant('right');
+    for (let i = 0; i < 900 && !P.ropeDropped(); i++) { P.update(Q.DT); Q.walkTick(); if (P.__play().stalled) await Q.pump(); }
+    P.__placeAt(AWAY[0], AWAY[1]); P.repaint();
+    const rB = Q.patch(rxy[0], rxy[1], rr + 3);
+    out.rope = {
+      dropped: P.ropeDropped(), cell: cell,
+      ink: Q.meanRing(rB, rxy[0], rxy[1], rr * 0.62, rr * 0.82),
+      bg: Q.meanRing(rA, rxy[0], rxy[1], rr * 0.62, rr * 0.82),
+      cov: Q.coverage(rA, rB, rxy[0], rxy[1], rr, 20),
+      want: Q.hex(P.ROPE_DEAD_STROKE), r: rr,
+    };
+    out.rope.contrast = Q.contrast(out.rope.ink, out.rope.bg);
+    out.rope.toConst = Q.dist(out.rope.ink, out.rope.want);
+
+    /* --- the HUNTER, halfway through an approach. Its background is the same
+     *     pixels one frame before it was summoned. */
+    P.__placeAt(28, 23); P.repaint();
+    const DOT = 137;
+    const hAngle = (DOT * P.HUNTER_ANGLE_STEP_RAD) % 6.283185307179586;
+    const anchor = window.SwoobahBoardXL.cellToScreen(28, 23);
+    const hs = P.__cellPx(28, 23);
+    const ring = [anchor[0] + Math.cos(hAngle) * hs * P.HUNTER_RING_CELLS,
+                  anchor[1] + Math.sin(hAngle) * hs * P.HUNTER_RING_CELLS];
+    const FR = Math.round(P.HUNTER_APPROACH_MS / 2 / Q.DT);
+    const k = Math.pow((FR * Q.DT) / P.HUNTER_APPROACH_MS, 2);
+    const hxy = [ring[0] + (anchor[0] - ring[0]) * k, ring[1] + (anchor[1] - ring[1]) * k];
+    const hr = P.HUNTER_RADIUS_CELLS * hs;
+    const hA = Q.patch(hxy[0], hxy[1], hr + 3);
+    P.__forceBuster(true, DOT);
+    Q.step(FR);
+    const probe = P.__hunter();
+    const hB = Q.patch(hxy[0], hxy[1], hr + 3);
+    out.hunter = {
+      probe: probe ? { x: probe.x, y: probe.y, stage: probe.stage } : null,
+      predicted: hxy,
+      ink: Q.meanRing(hB, hxy[0], hxy[1], hr * 0.5, hr * 0.85),
+      bg: Q.meanRing(hA, hxy[0], hxy[1], hr * 0.5, hr * 0.85),
+      cov: Q.coverage(hA, hB, hxy[0], hxy[1], hr, 20),
+      want: Q.hex(P.HUNTER_FILL), r: hr,
+    };
+    out.hunter.contrast = Q.contrast(out.hunter.ink, out.hunter.bg);
+    out.hunter.toConst = Q.dist(out.hunter.ink, out.hunter.want);
+    return out;
+  });
+
+  const rgb = (c) => `rgb(${c[0].toFixed(0)},${c[1].toFixed(0)},${c[2].toFixed(0)})`;
+  for (const [id, key, label] of [['1a', 'player', 'THE PLAYER'], ['1b', 'rope', 'THE ROPE (dead)'], ['1c', 'hunter', 'THE HUNTER']]) {
+    const v = vis[key];
+    const pass = v.cov.frac >= 0.60 && v.contrast >= 2.0 && v.toConst <= 55 && v.cov.px > 100;
+    ok(id, `${label} is visible on the board`, pass,
+       `ink ${rgb(v.ink)} vs board ${rgb(v.bg)} · contrast ${v.contrast.toFixed(2)}:1 · ` +
+       `covers ${(100 * v.cov.frac).toFixed(1)}% of its own ${v.cov.px}px footprint · ` +
+       `${v.toConst.toFixed(1)} from its declared colour`);
+  }
+
+  /* ═══ 2 · THE PLAYER ONLY EVER STANDS ON A LANE ════════════════════════ */
+  console.log('');
+  console.log('  2 · the walk');
+
+  const walk = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    let frames = 0, offLane = 0, badSegment = 0, firstBad = null, rounds = 0;
+    for (let seed = 40; seed < 46; seed++) {
+      await Q.fresh(seed, false);
+      rounds += 1;
+      for (let i = 0; i < 6000; i++) {
+        if (!P.roundRunning()) break;
+        Q.walkTick();
+        P.update(Q.DT);
+        const pl = P.__play();
+        if (pl.stalled) await Q.pump();
+        frames += 1;
+        if (!window.SwoobahBoardXL.isWalkable(pl.col, pl.row)) {
+          offLane += 1; if (!firstBad) firstBad = ['off-lane', pl.col, pl.row];
+        }
+        if (pl.dir && pl.prog > 0) {
+          const n = Q.legal(pl.col, pl.row, ['x', pl.dir[0], pl.dir[1]]);
+          if (!n) { badSegment += 1; if (!firstBad) firstBad = ['into-wall', pl.col, pl.row, pl.dir]; }
+        }
+      }
+    }
+    /* the tunnel, driven straight at it */
+    await Q.fresh(47, false);
+    P.__placeAt(1, 13); P.setWant('left');
+    const seen = [];
+    let lastCol = 1, turned = false;
+    for (let i = 0; i < 1200; i++) {
+      /* Once it has gone through one way, send it back the other way: the
+       * corridor on the far side is short, so one pass only ever proves one
+       * direction of the wrap. */
+      if (!turned && P.__play().tunnelWraps >= 1 && !P.__play().dir) { P.setWant('right'); turned = true; }
+      P.update(Q.DT);
+      const pl = P.__play();
+      if (pl.stalled) await Q.pump();
+      if (Math.abs(pl.col - lastCol) > 1) seen.push([lastCol, pl.col, pl.row]);
+      lastCol = pl.col;
+      if (!P.roundRunning()) break;
+      if (!window.SwoobahBoardXL.isWalkable(pl.col, pl.row)) { offLane += 1; }
+    }
+    return { frames, offLane, badSegment, firstBad, rounds, wraps: P.__play().tunnelWraps, seen };
+  });
+
+  ok('2a', 'the player never stands on a square that is not a lane',
+     walk.offLane === 0 && walk.frames > 8000,
+     `${walk.frames} frames over ${walk.rounds} rounds · ${walk.offLane} off-lane` +
+     (walk.firstBad ? ' · first ' + JSON.stringify(walk.firstBad) : ''));
+  ok('2b', 'the player is never interpolating into a wall',
+     walk.badSegment === 0, `${walk.badSegment} bad segments in ${walk.frames} frames`);
+  ok('2c', 'the tunnel wraps, and it wraps between the two border columns',
+     walk.wraps >= 2 && walk.seen.length >= 2 &&
+     walk.seen.every((s) => (s[0] === 0 && s[1] === 56) || (s[0] === 56 && s[1] === 0)),
+     `${walk.wraps} wraps · transitions ${JSON.stringify(walk.seen.slice(0, 4))}`);
+
+  /* ═══ 3 · THE DOTS ═════════════════════════════════════════════════════ */
+  console.log('');
+  console.log('  3 · the dots, counted on the canvas');
+
+  const dots = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay;
+    const PARK = [0, 13];                       /* the one kind of lane square that
+                                                   carries no pellet: a tunnel mouth */
+    await Q.fresh(51, false);
+    P.__placeAt(PARK[0], PARK[1]); P.repaint();
+    const before = Q.census();
+    const counts = window.SwoobahBoardXL.counts;
+
+    /* eat a measured number of dots down one corridor */
+    P.__placeAt(28, 23); P.setWant('right');
+    const st = P.roundState();
+    const eaten0 = st.dotsEaten;
+    for (let i = 0; i < 400 && st.dotsEaten - eaten0 < 14; i++) { P.update(Q.DT); if (P.__play().stalled) await Q.pump(); }
+    const ate = st.dotsEaten - eaten0;
+    const endCell = P.playerCell();
+    P.__placeAt(PARK[0], PARK[1]); P.repaint();
+    const after = Q.census();
+    return {
+      before, after, counts, ate, endCell,
+      maskGone: P.eatenMask().reduce((a, b) => a + b, 0),
+    };
+  });
+
+  ok('3a', 'a fresh board shows every authored pellet, counted as ink',
+     dots.before.lit === dots.counts.dots + dots.counts.power &&
+     dots.before.cells === dots.counts.dots + dots.counts.power,
+     `${dots.before.lit} lit of ${dots.before.cells} authored (${dots.counts.dots} dots + ${dots.counts.power} power)`);
+  ok('3b', 'dots vanish from the CANVAS exactly as fast as the round eats them',
+     dots.before.lit - dots.after.lit === dots.ate && dots.ate >= 12 && dots.maskGone === dots.ate,
+     `canvas ${dots.before.lit} -> ${dots.after.lit} (-${dots.before.lit - dots.after.lit}) · ` +
+     `round dotsEaten +${dots.ate} · play mask ${dots.maskGone}`);
+
+  /* ═══ 4 · ONE SQUARE, ONE DOT ══════════════════════════════════════════ */
+  console.log('');
+  console.log('  4 · out and back over the same squares');
+
+  const back = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    const PARK = [0, 13];
+    await Q.fresh(53, false);
+    const st = P.roundState();
+    P.__placeAt(28, 23); P.setWant('right');
+    const e0 = st.dotsEaten, c0 = R.tapeCursor(st, R.TAG_DOT), k0 = P.__play().eatCalls;
+    for (let i = 0; i < 400 && st.dotsEaten - e0 < 12; i++) { P.update(Q.DT); if (P.__play().stalled) await Q.pump(); }
+    const legOut = { eaten: st.dotsEaten - e0, cursor: R.tapeCursor(st, R.TAG_DOT) - c0, calls: P.__play().eatCalls - k0 };
+    P.__placeAt(PARK[0], PARK[1]); P.repaint();
+    const censusOut = Q.census();
+
+    /* back the way we came, over the same squares */
+    const e1 = st.dotsEaten, c1 = R.tapeCursor(st, R.TAG_DOT), k1 = P.__play().eatCalls;
+    P.__placeAt(28 + legOut.eaten, 23); P.setWant('left');
+    /* Back over the SAME squares — and it stops one short of the spawn, which
+     * is the one square on the way out the player never ARRIVED on and so is
+     * the one square out here still carrying a dot. */
+    for (let i = 0; i < 400; i++) { P.update(Q.DT); if (P.__play().stalled) await Q.pump(); if (P.playerCell()[0] <= 29) break; }
+    const legBack = { eaten: st.dotsEaten - e1, cursor: R.tapeCursor(st, R.TAG_DOT) - c1, calls: P.__play().eatCalls - k1, at: P.playerCell() };
+    P.__placeAt(PARK[0], PARK[1]); P.repaint();
+    const censusBack = Q.census();
+    return { legOut, legBack, censusOut, censusBack };
+  });
+
+  ok('4a', 'the second pass over a square eats nothing at all',
+     back.legBack.eaten === 0 && back.legBack.calls === 0 && back.legOut.eaten >= 10 &&
+     back.censusBack.lit === back.censusOut.lit,
+     `out: ${back.legOut.eaten} dots / ${back.legOut.calls} eatDot calls · ` +
+     `back over the same ${back.legOut.eaten}: ${back.legBack.eaten} dots / ${back.legBack.calls} calls · ` +
+     `canvas ${back.censusOut.lit} -> ${back.censusBack.lit}`);
+  ok('4b', 'the ROUND\'S OWN dot counter agrees — one draw per dot, and none on the way back',
+     back.legOut.cursor === back.legOut.eaten && back.legBack.cursor === 0,
+     `tape cursor +${back.legOut.cursor} out (${back.legOut.eaten} dots) · +${back.legBack.cursor} back`);
+
+  /* ═══ 5 · A STALL LOSES NOTHING ════════════════════════════════════════ */
+  console.log('');
+  console.log('  5 · the stall');
+
+  const stall = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    const PARK = [0, 13];
+    await Q.fresh(57, false);
+    const st = P.roundState();
+    P.__placeAt(28, 23); P.setWant('right');
+    for (let i = 0; i < 200 && st.dotsEaten < 4; i++) P.update(Q.DT);
+
+    /* FORCE A LATE DIGEST. The tape is drained and closed against refill, which
+     * is exactly the state a slow crypto.subtle leaves it in. Nothing about the
+     * round is faked: eatDot's own fail-closed branch is what runs. */
+    st.tape.dot.ready = st.tape.dot.taken;
+    st.tape.dot.closed = true;
+    /* The stall does not begin the instant the tape is drained: it begins when
+     * the player next ARRIVES on a dot. The baseline is taken there, because
+     * the claim is about what a stall costs, not about what the walk did on
+     * the way to it. */
+    for (let i = 0; i < 200 && !P.__play().stalled; i++) P.update(Q.DT);
+    const A = { eaten: st.dotsEaten, left: st.dotsLeftOnBoard, cursor: R.tapeCursor(st, R.TAG_DOT), cell: P.playerCell(), rung: st.runupRung };
+    let stalledFrames = 0;
+    for (let i = 0; i < 60; i++) { P.update(Q.DT); if (P.__play().stalled) stalledFrames++; }
+    const B2 = { eaten: st.dotsEaten, left: st.dotsLeftOnBoard, cursor: R.tapeCursor(st, R.TAG_DOT), cell: P.playerCell(), rung: st.runupRung };
+    P.__placeAt(PARK[0], PARK[1]); P.repaint();
+    const censusStalled = Q.census();
+    P.__placeAt(B2.cell[0], B2.cell[1]);
+
+    /* and now the digest lands */
+    st.tape.dot.closed = false;
+    await R.pumpTapes(st);
+    P.setWant('right');
+    for (let i = 0; i < 8; i++) P.update(Q.DT);
+    const C = { eaten: st.dotsEaten, left: st.dotsLeftOnBoard, cursor: R.tapeCursor(st, R.TAG_DOT) };
+    P.__placeAt(PARK[0], PARK[1]); P.repaint();
+    const censusAfter = Q.census();
+    return { A, B: B2, C, stalledFrames, censusStalled, censusAfter };
+  });
+
+  ok('5a', 'a stall consumes no dot and advances no counter',
+     stall.stalledFrames >= 30 && stall.B.eaten === stall.A.eaten &&
+     stall.B.left === stall.A.left && stall.B.cursor === stall.A.cursor,
+     `${stall.stalledFrames} stalled frames · dotsEaten ${stall.A.eaten}->${stall.B.eaten} · ` +
+     `dotsLeft ${stall.A.left}->${stall.B.left} · tape cursor ${stall.A.cursor}->${stall.B.cursor}`);
+  ok('5b', 'the player is HELD on the square, and the dot stays on the board',
+     stall.B.cell[0] === stall.A.cell[0] && stall.B.cell[1] === stall.A.cell[1] &&
+     stall.censusStalled.lit === stall.censusStalled.cells - stall.A.eaten,
+     `held at [${stall.B.cell}] · canvas shows ${stall.censusStalled.lit} of ${stall.censusStalled.cells}, ` +
+     `which is exactly ${stall.A.eaten} eaten`);
+  ok('5c', 'when the digest lands the dot is eaten ONCE — nothing lost, nothing doubled',
+     stall.C.eaten === stall.A.eaten + 1 && stall.C.cursor === stall.A.cursor + 1 &&
+     stall.censusAfter.lit === stall.censusStalled.lit - 1,
+     `dotsEaten ${stall.B.eaten}->${stall.C.eaten} · cursor ${stall.B.cursor}->${stall.C.cursor} · ` +
+     `canvas ${stall.censusStalled.lit}->${stall.censusAfter.lit}`);
+
+  /* ═══ 6 · ⚠ THE HUNTER IS INDISTINGUISHABLE ════════════════════════════
+   * The gate HANDOFF section 7b says does not exist. It is not an argument
+   * about the code: it is the same picture, twice, compared byte for byte. */
+  console.log('');
+  console.log('  6 · the hunter — fake and real, compared frame by frame');
+
+  const hunt = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    const FRAMES = 80, DOT = 137;
+
+    async function trace(fake) {
+      await Q.fresh(61, false);
+      P.__placeAt(28, 23);
+      P.repaint();
+      P.__forceBuster(fake, DOT);
+      const t = [], hudLine = [];
+      let reveal = null;
+      for (let i = 0; i < FRAMES; i++) {
+        P.update(Q.DT);
+        const h = P.__hunter();
+        t.push(h ? [h.x, h.y, h.stage] : null);
+        /* the reveal has to be read WHILE the hunter is alive: a fake withdraws
+         * and is gone long before the trace ends */
+        if (h && h.revealReads > 0 && !reveal) reveal = { reads: h.revealReads, at: h.revealedAtMs };
+        const hd = P.hud();
+        hudLine.push(window.SwoobahXL.formatMultiplier(hd.multiplierBps) + '|' + hd.dotsLeft + '|' + hd.ropeLive + '|' + P.banner());
+      }
+      return { t, hudLine, reveal };
+    }
+
+    const A = await trace(true);
+    const B = await trace(false);
+    let firstDiff = -1, firstHudDiff = -1;
+    for (let i = 0; i < A.t.length; i++) {
+      if (firstDiff < 0 && JSON.stringify(A.t[i]) !== JSON.stringify(B.t[i])) firstDiff = i;
+      if (firstHudDiff < 0 && A.hudLine[i] !== B.hudLine[i]) firstHudDiff = i;
+    }
+
+    /* --- and now the one the brief asks for literally: the SAME SEED with the
+     *     fake stream on and with it off, compared at the REAL Buster.
+     *
+     * The target is the SEALED RUN-UP DEATH — the 4% of rounds that never reach
+     * 1.00x. It is a real Buster, it is decided at accept so the seed can be
+     * chosen for it, and it fires inside the first 40 dots. A game-phase bust
+     * is 0.14% a dot and would need a walker to survive hundreds of dots
+     * without wandering onto the rope, which is a coin toss, not a test. */
+    async function playToBust(seed, fakes) {
+      await Q.fresh(seed, fakes);
+      const st = P.roundState();
+      const traces = {};
+      for (let i = 0; i < 8000; i++) {
+        Q.walkTick();
+        P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        const h = P.__hunter();
+        if (h) {
+          const key = String(h.dot);
+          if (!traces[key]) traces[key] = [];
+          if (traces[key].length < 60) traces[key].push([h.x, h.y, h.stage]);
+        }
+        if (!P.roundRunning() && !P.__play().hunter) break;
+        if (st.phase.kind === 'settled' && P.__play().hunter && P.__play().hunter.stage === 'caught') break;
+      }
+      return { traces, outcome: { won: st.outcome ? st.outcome.won : null, dots: st.outcome ? st.outcome.dotsEaten : null } };
+    }
+
+    let bustSeed = -1;
+    for (let s = 100; s < 500; s++) {
+      await Q.fresh(s, false);
+      if (!P.roundState().sealed.survivesRunup) { bustSeed = s; break; }
+    }
+    const offRun = bustSeed >= 0 ? await playToBust(bustSeed, false) : null;
+    const onRun = bustSeed >= 0 ? await playToBust(bustSeed, true) : null;
+    let sameDot = false, sameTrace = false, realDot = null, frames = 0;
+    if (offRun && onRun) {
+      realDot = String(offRun.outcome.dots);
+      sameDot = offRun.outcome.dots === onRun.outcome.dots && onRun.outcome.won === false;
+      const a = offRun.traces[realDot] || [], b = onRun.traces[realDot] || [];
+      frames = Math.min(a.length, b.length);
+      sameTrace = frames > 20 && JSON.stringify(a.slice(0, frames)) === JSON.stringify(b.slice(0, frames));
+    }
+    const fakeDots = onRun ? Object.keys(onRun.traces).length : 0;
+
+    return {
+      firstDiff, firstHudDiff, frames: A.t.length,
+      approachFrames: Math.floor(P.HUNTER_APPROACH_MS / Q.DT),
+      revealA: A.reveal, revealB: B.reveal,
+      bustSeed, realDot, sameDot, sameTrace, traceFrames: frames, fakeDots,
+      endA: A.t[A.t.length - 1], endB: B.t[B.t.length - 1],
+    };
+  });
+
+  ok('6a', 'a FAKE and a REAL Buster draw byte-identical frames right up to the beat',
+     hunt.firstDiff === hunt.approachFrames,
+     `frames 0..${hunt.firstDiff - 1} byte-identical, first difference at frame ${hunt.firstDiff} ` +
+     `— the contact frame (${hunt.approachFrames} x 16ms is the first tick past the 620ms approach)`);
+  ok('6b', 'and the HUD does not leak it either — same meter, same rope, same banner',
+     hunt.firstHudDiff === -1 || hunt.firstHudDiff >= hunt.approachFrames,
+     hunt.firstHudDiff === -1 ? `identical for all ${hunt.frames} frames`
+                              : `first difference at frame ${hunt.firstHudDiff}`);
+  ok('6c', 'THE SAME SEED with fakes on and off gives the real Buster an identical path',
+     hunt.sameDot && hunt.sameTrace,
+     `seed ${hunt.bustSeed} busts on dot ${hunt.realDot} either way (${hunt.sameDot}) · ` +
+     `${hunt.traceFrames} frames byte-identical · ${hunt.fakeDots} Busters drawn in the fakes-on run`);
+  ok('6d', 'the boolean is read exactly ONCE, and not before the last frame of the approach',
+     hunt.revealA && hunt.revealB &&
+     hunt.revealA.reads === 1 && hunt.revealB.reads === 1 &&
+     hunt.revealA.at >= 620 && hunt.revealB.at >= 620,
+     `fake: ${hunt.revealA ? hunt.revealA.reads : '?'} read at ${hunt.revealA ? hunt.revealA.at : '?'}ms · ` +
+     `real: ${hunt.revealB ? hunt.revealB.reads : '?'} read at ${hunt.revealB ? hunt.revealB.at : '?'}ms`);
+
+  {
+    /* THE STRUCTURAL HALF. Comments stripped, the sealed boolean must appear
+     * only inside onBuster() and resolveHunter() — the write and the one read.
+     * A "faster real hunter" cannot be written without touching it somewhere
+     * else, which is why the fasthunter control turns this red too. */
+    const src = bodyFor(PLAY_SRC).toString('utf8');   /* the SERVED file, mutation and all */
+    const bare = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    const lines = bare.split('\n');
+    const at = (re) => lines.findIndex((l) => re.test(l));
+    const lo = at(/function onBuster\(/), hi = at(/function hunterPos\(/);
+    const hits = [];
+    lines.forEach((l, i) => { if (l.indexOf('__sealedFake') >= 0) hits.push(i); });
+    const inside = hits.filter((i) => i > lo && i < hi);
+    ok('6e', 'the sealed boolean lives only in onBuster() and resolveHunter()',
+       lo >= 0 && hi > lo && hits.length === 3 && inside.length === hits.length,
+       `${hits.length} occurrences, all between line ${lo} and line ${hi} of the comment-stripped file`);
+  }
+
+  /* ═══ 7 · THE ROPE READS DEAD, THEN LIVE ═══════════════════════════════ */
+  console.log('');
+  console.log('  7 · the rope, dead and live, at the same pixels');
+
+  const rope = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    const PARK = [0, 13];
+    let seed = 70, st = P.roundState();
+    for (; seed < 90; seed++) { await Q.fresh(seed, false); if (P.roundState().sealed.survivesRunup) break; }
+    st = P.roundState();
+    P.__placeAt(28, 23); P.setWant('right');
+    for (let i = 0; i < 900 && !P.ropeDropped(); i++) { Q.walkTick(); P.update(Q.DT); if (P.__play().stalled) await Q.pump(); }
+    const cell = P.ropeCell();
+    const xy = window.SwoobahBoardXL.cellToScreen(cell[0], cell[1]);
+    const s = P.__cellPx(cell[0], cell[1]);
+    const r = P.ROPE_RADIUS_CELLS * s;
+    P.__placeAt(PARK[0], PARK[1]); P.repaint();
+    const dead = Q.patch(xy[0], xy[1], r + 3);
+    const deadHud = P.hud().ropeLive;
+    /* on to 1.00x */
+    P.__placeAt(28, 23); P.setWant('right');
+    for (let i = 0; i < 4000 && !R.isWhole(st); i++) { Q.walkTick(); P.update(Q.DT); if (P.__play().stalled) await Q.pump(); if (!P.roundRunning()) break; }
+    P.__placeAt(PARK[0], PARK[1]); P.repaint();
+    const live = Q.patch(xy[0], xy[1], r + 3);
+    const inkDead = Q.meanRing(dead, xy[0], xy[1], r * 0.62, r * 0.82);
+    const inkLive = Q.meanRing(live, xy[0], xy[1], r * 0.62, r * 0.82);
+    return {
+      seed, cell, whole: R.isWhole(st), deadHud, liveHud: P.hud().ropeLive,
+      inkDead, inkLive, dist: Q.dist(inkDead, inkLive), contrast: Q.contrast(inkDead, inkLive),
+      lumDead: Q.lum(inkDead), lumLive: Q.lum(inkLive),
+      cov: Q.coverage(dead, live, xy[0], xy[1], r * 1.2, 20),
+      meter: window.SwoobahXL.formatMultiplier(P.hud().multiplierBps),
+    };
+  });
+
+  ok('7a', 'the rope is DEAD ink before 1.000x and LIVE ink after, at the same pixels',
+     rope.whole === true && rope.deadHud === false && rope.liveHud === true &&
+     rope.dist >= 100 && rope.cov.frac >= 0.60,
+     `dead ${rgb(rope.inkDead)} -> live ${rgb(rope.inkLive)} · ${rope.dist.toFixed(1)} apart · ` +
+     `${(100 * rope.cov.frac).toFixed(1)}% of the footprint changed · meter ${rope.meter}`);
+  ok('7b', 'and the two states are separated by a real contrast, not by a different constant',
+     rope.contrast >= 3.0 && rope.lumLive > rope.lumDead,
+     `WCAG ${rope.contrast.toFixed(2)}:1 between the two states · ` +
+     `relative luminance ${rope.lumDead.toFixed(3)} -> ${rope.lumLive.toFixed(3)} ` +
+     `(x${(rope.lumLive / Math.max(rope.lumDead, 1e-6)).toFixed(1)})`);
+
+  /* ═══ 8 · THE RELIGHT ══════════════════════════════════════════════════ */
+  console.log('');
+  console.log('  8 · the relight');
+
+  const relight = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    const PARK = [0, 13];
+    /* The whole scenario is retried across seeds: a round can bust or cash out
+     * on the way, and a gate that reported "no relight" because the player died
+     * would be measuring the weather, not the relight. */
+    for (let seed = 200; seed < 280; seed++) {
+      await Q.fresh(seed, false);
+      const st = P.roundState();
+      if (!st.sealed.survivesRunup) continue;
+      P.__placeAt(28, 23); P.setWant('right');
+      for (let i = 0; i < 6000 && !R.isWhole(st); i++) { Q.walkTick(); P.update(Q.DT); if (P.__play().stalled) await Q.pump(); if (!P.roundRunning()) break; }
+      if (!R.isWhole(st)) continue;
+      /* eat a visible hole in the board, then hand it its LAST dot. Setting
+       * dotsLeftOnBoard is not a fake relight: the round module's own
+       * refillIfCleared() is what runs, on its own rule. */
+      for (let i = 0; i < 1600 && st.dotsEaten < 90; i++) { Q.walkTick(); P.update(Q.DT); if (P.__play().stalled) await Q.pump(); if (!P.roundRunning()) break; }
+      if (!P.roundRunning()) continue;
+      P.__placeAt(PARK[0], PARK[1]); P.repaint();
+      const holed = Q.census();
+      const rungBefore = st.rung, boardsBefore = st.boardsCleared;
+      st.dotsLeftOnBoard = 1;
+      P.__placeAt(28, 23); P.setWant('right');
+      for (let i = 0; i < 600 && st.boardsCleared === boardsBefore; i++) { Q.walkTick(); P.update(Q.DT); if (P.__play().stalled) await Q.pump(); if (!P.roundRunning()) break; }
+      if (st.boardsCleared === boardsBefore) continue;
+      P.__placeAt(PARK[0], PARK[1]); P.repaint();
+      const lit = Q.census();
+      return {
+        reached: true, seed, holed, lit, rungBefore, rungAfter: st.rung,
+        boardsBefore, boardsAfter: st.boardsCleared, dotsLeft: st.dotsLeftOnBoard,
+        maskGone: P.eatenMask().reduce((a, b) => a + b, 0),
+        relightSeen: Q.relightSeen(),
+      };
+    }
+    return { reached: false };
+  });
+
+  ok('8a', 'a relight visibly refills the board — the ink comes back',
+     relight.reached && relight.boardsAfter === relight.boardsBefore + 1 &&
+     relight.lit.lit === relight.lit.cells && relight.holed.lit < relight.lit.lit - 50 &&
+     relight.maskGone === 0,
+     relight.reached
+       ? `canvas ${relight.holed.lit} -> ${relight.lit.lit} of ${relight.lit.cells} · ` +
+         `boards ${relight.boardsBefore} -> ${relight.boardsAfter} · dotsLeft ${relight.dotsLeft} · mask ${relight.maskGone}` +
+         (relight.lit.dark.length ? ' · still dark: ' + JSON.stringify(relight.lit.dark) : '')
+       : 'the run never reached 1.000x, so the relight was never exercised');
+  ok('8b', 'and the multiplier is untouched by it — Tim\'s ruling, measured',
+     relight.reached && relight.relightSeen &&
+     relight.relightSeen.rung === relight.relightSeen.prevDotRung && relight.relightSeen.rung > 0,
+     relight.reached && relight.relightSeen
+       ? `the dot before the relight left rung ${relight.relightSeen.prevDotRung}; ` +
+         `the relight event carries rung ${relight.relightSeen.rung} on board ` +
+         `${relight.relightSeen.boards} — the same rung, not a reset and a re-climb`
+       : 'not reached');
+
+  /* ═══ 9 · THE FRAME LOOP STOPS ═════════════════════════════════════════
+   * Counted, not hashed. A canvas hash proves nothing here: a loop can tick
+   * sixty times a second and paint the identical frame every time. */
+  console.log('');
+  console.log('  9 · the frame loop, counted');
+
+  const rafWindow = async (setup) => {
+    await page.evaluate(setup);
+    await new Promise((r) => setTimeout(r, 250));
+    const a = await page.evaluate(() => window.__rafCalls);
+    await new Promise((r) => setTimeout(r, 1000));
+    const b = await page.evaluate(() => window.__rafCalls);
+    return b - a;
+  };
+
+  const rafSettled = await rafWindow(() => {
+    const P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    P.__setManual(false);
+    const st = P.roundState();
+    if (st.phase.kind !== 'bet-entry') R.newRound(st);
+    window.pinDrift(0);
+  });
+  ok('9a', 'nothing to animate, nothing to draw: ZERO frames a second',
+     rafSettled === 0, `${rafSettled} requestAnimationFrame calls in 1000ms`);
+
+  const rafDrift = await rafWindow(() => { window.unpinDrift(); });
+  ok('9b', 'the board\'s own drift still runs when it is not pinned (nothing was broken)',
+     rafDrift >= 30, `${rafDrift} calls/s with the drift live and no round`);
+
+  const rafPlay = await rafWindow(async () => {
+    const P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    window.pinDrift(0);
+    const st = P.roundState();
+    if (st.phase.kind !== 'bet-entry') R.newRound(st);
+    R.setFakeBusts(st, false);
+    await R.commitWithSeed(st, window.__qa.seedBytes(301), new Uint8Array(8));
+    P.setWant('right');
+  });
+  ok('9c', 'a round in flight drives the loop at frame rate, with the drift pinned',
+     rafPlay >= 30 && rafPlay <= 140,
+     `${rafPlay} calls/s while playing (headless Chrome does not pace at exactly 60; ` +
+     `the claim is "at frame rate", and the numbers that matter are the zeroes)`);
+
+  const rafHidden = await rafWindow(() => { window.__setHidden(true); });
+  ok('9d', 'a hidden tab stops the loop dead, mid-round',
+     rafHidden === 0, `${rafHidden} calls/s with document.hidden === true`);
+
+  const endedPhase = await page.evaluate(async () => {
+    window.__setHidden(false);
+    const P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    const st = P.roundState();
+    /* END IT THE HONEST WAY. The sealed death dot is moved onto the next dot
+     * and the ROUND MODULE'S OWN eatDot is what settles the round — nothing is
+     * written that settle() reads, and the play layer finds out the way a
+     * player does: through the 'buster' event. */
+    for (let i = 0; i < 400 && (st.phase.kind === 'runup' || st.phase.kind === 'game'); i++) {
+      if (st.phase.kind === 'runup') { st.sealed.survivesRunup = false; st.sealed.deathDot = st.dotsEaten + 1; }
+      if (R.eatDot(st) === 'stall') await R.pumpTapes(st);
+    }
+    /* and then let the Buster's approach play out on screen */
+    await new Promise((r) => setTimeout(r, P.HUNTER_APPROACH_MS + 600));
+    return st.phase.kind;
+  });
+  const rafSettledAgain = await rafWindow(() => { window.pinDrift(0); });
+  ok('9e', 'and once the round is over the loop stops again',
+     rafSettledAgain === 0 && endedPhase === 'settled',
+     `${rafSettledAgain} calls/s after the round settled (phase ${endedPhase})`);
+
+  /* ═══ THE EVIDENCE ═════════════════════════════════════════════════════ */
+  if (!CONTROL) {
+    /* ONE FRAME WITH ALL THREE CIRCLES ON IT, and the rope LIVE — which means
+     * the walk stops the moment the meter reads 1.000x. Walking on past that
+     * point is how the first attempt at this shot cashed out on the rope and
+     * photographed a settled round. */
+    const shot = await page.evaluate(async () => {
+      const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+      P.__setManual(true);
+      window.pinDrift(0);
+      const st = P.roundState();
+      for (let seed = 500; seed < 580; seed++) {
+        await Q.fresh(seed, false);
+        if (!st.sealed.survivesRunup) continue;
+        P.__placeAt(28, 23); P.setWant('right');
+        for (let i = 0; i < 6000 && !R.isWhole(st); i++) {
+          Q.walkTick(); P.update(Q.DT);
+          if (P.__play().stalled) await Q.pump();
+          if (!P.roundRunning()) break;
+        }
+        if (R.isWhole(st)) break;
+      }
+      P.__forceBuster(true, 137);
+      Q.step(Math.round(P.HUNTER_APPROACH_MS / 2 / Q.DT));
+      P.repaint();
+      const rope = P.ropeCell(), rxy = window.SwoobahBoardXL.cellToScreen(rope[0], rope[1]);
+      const pxy = P.__pos(), h = P.__hunter();
+      return {
+        whole: R.isWhole(st), ropeLive: P.hud().ropeLive, rope: rope,
+        player: pxy, hunter: h ? [h.x, h.y] : null, ropeXY: rxy,
+        meter: window.SwoobahXL.formatMultiplier(P.hud().multiplierBps),
+        cell: P.playerCell(),
+      };
+    });
+    await page.screenshot({ path: OUT + 'XLPLAY-three-circles.png' });
+    const clip = (cx, cy, w, h) => ({
+      x: Math.max(0, Math.round(cx - w / 2)), y: Math.max(0, Math.round(cy - h / 2)),
+      width: w, height: h,
+    });
+    const mid = [(shot.player[0] + shot.hunter[0]) / 2, (shot.player[1] + shot.hunter[1]) / 2];
+    await page.screenshot({ path: OUT + 'XLPLAY-player-and-hunter.png', clip: clip(mid[0], mid[1], 420, 260) });
+    await page.screenshot({ path: OUT + 'XLPLAY-rope-live.png', clip: clip(shot.ropeXY[0], shot.ropeXY[1], 320, 220) });
+    console.log('');
+    console.log(`  evidence · ${OUT}XLPLAY-three-circles.png  (+ player-and-hunter, rope-live close-ups)`);
+    console.log(`             meter ${shot.meter} · rope live ${shot.ropeLive} at [${shot.rope}] · ` +
+                `player on [${shot.cell}] · hunter mid-approach`);
+    await page.evaluate(() => { window.SwoobahXLPlay.__setManual(true); window.pinDrift(0); });
+  }
+
+  const realErrs = pageErrs.filter((e) => !/favicon/i.test(e) && !/Failed to load resource/.test(e));
+  ok('9f', 'no page errors and no failed requests anywhere in the run',
+     realErrs.length === 0 && badStatus.length === 0,
+     (realErrs.length || badStatus.length)
+       ? realErrs.concat(badStatus).slice(0, 3).join(' | ')
+       : `clean · ${pageErrs.length} console 404s, all favicon`);
+
+  await browser.close(); browser = null;
+
+  /* ═══ 10 · THE MUST-FAIL CONTROLS ══════════════════════════════════════
+   * Each one injects a real defect into the shipped file and re-runs this
+   * whole gate against it. A control that stays green is a GATE defect. */
+  if (!CORE_ONLY) {
+    console.log('');
+    console.log('  10 · the must-fail controls — each runs this gate again against a broken tree');
+    const ids = Object.keys(CONTROLS);
+    for (let n = 0; n < ids.length; n++) {
+      const id = ids[n];
+      const r = spawnSync(process.execPath, [process.argv[1], `--control=${id}`],
+                          { encoding: 'utf8', cwd: process.cwd() });
+      const out = (r.stdout || '') + (r.stderr || '');
+      const named = (out.match(/^\s*FAIL\s+(\w+)\s/gm) || []).map((t) => t.trim().split(/\s+/)[1]);
+      const threw = /FAIL\s+!!/.test(out);
+      /* A control that turns the gate red by making the module unloadable has
+       * not proved anything: it has to fail NAMED ASSERTIONS, and they have to
+       * be the ones it was aimed at. A control that only throws is treated as a
+       * miss, not a pass. */
+      const aimed = CONTROLS[id].breaks.split('/');
+      const hit = aimed.filter((a) => named.indexOf(a) >= 0);
+      const wentRed = r.status !== 0 && named.length > 0 && hit.length === aimed.length;
+      ok(`10${n + 1}`, `CONTROL "${id}" — ${CONTROLS[id].why}`, wentRed,
+         wentRed
+           ? `RED as required · ${named.length} assertions failed (${named.slice(0, 6).join(',')}) · ` +
+             `every one it was aimed at (${CONTROLS[id].breaks}) went red`
+           : `NOT RED WHERE IT SHOULD BE — aimed at ${CONTROLS[id].breaks}, got ` +
+             `[${named.join(',')}]${threw ? ' plus a throw' : ''} (exit ${r.status}). ` +
+             `That is a GATE defect, not a control defect`);
+    }
+  }
+} catch (e) {
+  /* A THROW IS A RED LINE. It must never be mistaken for a clean exit, and it
+   * must never quietly reduce the assertion count without saying so. */
+  fatal('THE RUN THREW: ' + (e && e.stack ? e.stack.split('\n').slice(0, 4).join('\n         ') : e));
+} finally {
+  try { if (browser) await browser.close(); } catch { /* already gone */ }
+  server.closeAllConnections();
+  server.close();
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * THE VERDICT
+ * ───────────────────────────────────────────────────────────────────────── */
+
+const short = ran !== PLANNED;
+console.log('');
+if (short) {
+  console.log(`FAIL  !! ${ran} of ${PLANNED} assertions ran   <- A RUN THAT DID NOT EXECUTE EVERY ASSERTION IS NOT A GREEN RUN`);
+} else {
+  console.log(`  ${ran} of ${PLANNED} assertions ran`);
+}
+const bad = failed + (short ? 1 : 0);
+console.log(`  ${ran - failed} passed · ${failed} failed · ${((Date.now() - T0) / 1000).toFixed(1)}s` +
+            (CONTROL ? `  [control ${CONTROL}]` : ''));
+console.log('');
+process.exit(bad ? 1 : 0);

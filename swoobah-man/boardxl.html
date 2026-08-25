@@ -3,18 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>SWOOBAH MAN · XL BOARD · THE MAP</title>
+<title>SWOOBAH MAN · XL BOARD · THE GAME</title>
 <!-- THE XL BOARD, AND ITS OWN ENTRY POINT.
      index.html is untouched and still loads js/game.js and the 25x50 board.
-     This page loads ONLY js/boardxl-map.js + js/boardxl.js. That is the switch:
-     the two boards have no line of code and no constant in common, so nothing
-     from the old one can leak into the new one by accident.
+     This page loads ONLY js/boardxl-map.js + js/boardxl.js for the board, and
+     js/xlmath.js + js/xlround.js + js/xlplay.js for the game on top of it. That
+     is the switch: the two boards have no line of code and no constant in
+     common, so nothing from the old one can leak into the new one by accident.
 
-     The four money files — round.js, math.js, tables.js, entities.js — are
-     not loaded here at all. There is no money on this page and nothing to
-     settle. There is no character and no chaser either: the board draws Tim's
-     route as path lights with his 465 dots levitating on top, and nothing eats
-     them. -->
+     The four ORIGINAL money files — round.js, math.js, tables.js, entities.js —
+     are still not loaded here at all. The XL game has its own money engine
+     (js/xlmath.js) and its own round (js/xlround.js), which share no code with
+     them.
+
+     2026-08-25: the board now has a player on it. Three coloured circles —
+     player, rope, hunter — as placeholder art, with the whole engine wired
+     underneath them. Tim's order stands: engine first, assets after. -->
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -36,21 +40,60 @@
     box-shadow: 0 18px 60px rgba(0,0,0,.7); }
   footer { flex: 0 0 auto; padding: 8px 16px; border-top: 1px solid #211e2a; color: #6c6880; }
   kbd { background: #1b1824; border: 1px solid #2e2a3a; border-radius: 3px; padding: 0 5px; color: #b9b4c8; }
+
+  /* THE READOUT. Plain DOM on purpose: the canvas is the board, and a HUD
+     painted into it would have to be re-measured by every gate that counts ink
+     on that canvas. Every number in it comes from the round module through
+     SwoobahXLPlay.hud(); nothing here computes money. */
+  .hud { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .hud .cell { display: flex; flex-direction: column; line-height: 1.25; }
+  .hud .k { font-size: 10px; letter-spacing: .14em; color: #6c6880; }
+  .hud .v { font-size: 15px; letter-spacing: .04em; color: #d8d6e0; }
+  .hud .v.meter { color: #ffd166; }
+  .hud .v.volt { color: #00f0ff; }
+  .hud .v.dead { color: #5a6070; }
+  #banner { margin-left: auto; letter-spacing: .12em; color: #ff5d5d; min-height: 18px; }
+  #banner.good { color: #ffd166; }
+  .bet { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .bet button { font: inherit; letter-spacing: .1em; color: #d8d6e0; background: #16131d;
+    border: 1px solid #2e2a3a; border-radius: 4px; padding: 3px 12px; cursor: pointer; }
+  .bet button:disabled { opacity: .35; cursor: default; }
+  .bet button.go { border-color: #00f0ff; color: #00f0ff; }
+  .bet .amt { min-width: 84px; text-align: center; color: #ffd166; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <b>SWOOBAH MAN</b>
-    <span class="tag">XL BOARD · TIM'S MAP · DOTS ONLY</span>
+    <span class="tag">XL BOARD · TIM'S MAP</span>
     <span class="warn" id="warn"></span>
     <span class="count" id="count"></span>
   </header>
   <div id="stage"><canvas id="screen"></canvas></div>
   <footer>
-    <kbd>G</kbd> lava grid &nbsp;·&nbsp; <kbd>L</kbd> lava wash &nbsp;·&nbsp;
-    <kbd>M</kbd> lights + dots &nbsp;·&nbsp; <kbd>D</kbd> freeze the drift &nbsp;·&nbsp;
-    no character, no chasers, no money — nothing eats the dots yet.
+    <div class="hud">
+      <div class="cell"><span class="k">METER</span><span class="v meter" id="hud-meter">0.000x</span></div>
+      <div class="cell"><span class="k">WORTH</span><span class="v" id="hud-value">0.00</span></div>
+      <div class="cell"><span class="k">BALANCE</span><span class="v" id="hud-balance">0.00</span></div>
+      <div class="cell"><span class="k">DOTS LEFT</span><span class="v" id="hud-dots">466</span></div>
+      <div class="cell"><span class="k">BOARDS</span><span class="v" id="hud-boards">0</span></div>
+      <div class="cell"><span class="k">ROPE</span><span class="v dead" id="hud-rope">NOT DROPPED</span></div>
+      <div id="banner"></div>
+    </div>
+    <div class="bet">
+      <button id="bet-down" type="button">&minus;</button>
+      <span class="amt" id="bet-amt">10.00</span>
+      <button id="bet-up" type="button">+</button>
+      <button id="go" class="go" type="button">PLAY</button>
+      <span style="margin-left:14px">
+        <kbd>&larr;&uarr;&rarr;&darr;</kbd>/<kbd>WASD</kbd> walk &nbsp;·&nbsp;
+        <kbd>SPACE</kbd> bet &nbsp;·&nbsp;
+        <kbd>G</kbd> grid &nbsp;·&nbsp; <kbd>L</kbd> lava &nbsp;·&nbsp;
+        <kbd>M</kbd> marks &nbsp;·&nbsp; <kbd>D</kbd> freeze drift &nbsp;·&nbsp;
+        walk onto the rope to cash out
+      </span>
+    </div>
   </footer>
 </div>
 
@@ -58,10 +101,12 @@
 <script src="js/xlround.js"></script>
 <script src="js/boardxl-map.js"></script>
 <script src="js/boardxl.js"></script>
+<script src="js/xlplay.js"></script>
 <script>
 (function () {
   'use strict';
   var B = window.SwoobahBoardXL;
+  var P = window.SwoobahXLPlay;
   var canvas = document.getElementById('screen');
   var ctx = canvas.getContext('2d');
   var stage = document.getElementById('stage');
@@ -70,27 +115,43 @@
   document.getElementById('count').textContent =
     B.counts.lanes + ' LANES · ' + B.counts.dots + ' DOTS · ' + B.counts.power + ' POWER';
 
-  /* THE DRIFT IS THE ONLY THING THAT MOVES, so the frame loop exists only while
-   * it is running: it stops on the D key, stops when the tab is hidden, and can
-   * be pinned to a fixed phase so a screenshot is reproducible. A board that
-   * repaints forever for nothing is a board that eats a laptop. */
-  var t0 = null, tNow = 0, raf = 0, frozen = false, pinned = false;
-  function live() { return B.MAP.pellet_render.drift && !frozen && !pinned && !document.hidden; }
+  /* THE FRAME LOOP EXISTS ONLY WHILE SOMETHING IS MOVING.
+   *
+   * That discipline predates the game and it is kept exactly as it was: the
+   * drift stops on the D key, stops when the tab is hidden, and can be pinned
+   * to a fixed phase so a screenshot is reproducible. The game adds one more
+   * reason to run — SwoobahXLPlay.animating() — and takes none away. With the
+   * drift pinned and no round in flight, this page issues ZERO
+   * requestAnimationFrame calls, which is what _qa-xl-play.mjs counts. */
+  var t0 = null, tLast = 0, tNow = 0, raf = 0, frozen = false, pinned = false;
+  function driftLive() { return B.MAP.pellet_render.drift && !frozen && !pinned; }
+  function live() {
+    if (document.hidden) return false;
+    if (P.animating()) return true;
+    return driftLive();
+  }
 
   function paint() {
     B.draw(ctx, canvas.width, canvas.height,
-      { grid: showGrid, gridLava: showLava, marks: showMarks, t: tNow });
+      { grid: showGrid, gridLava: showLava, marks: showMarks, t: tNow, eaten: P.eatenMask() });
+    if (showMarks) P.draw(ctx);
+    renderHud();
   }
+
   function tick(ts) {
     raf = 0;
-    if (!live()) return;
-    if (t0 === null) t0 = ts;
-    tNow = (ts - t0) % B.MAP.pellet_render.drift_period_ms;
+    if (t0 === null) { t0 = ts; tLast = ts; }
+    var dt = ts - tLast;
+    tLast = ts;
+    if (driftLive()) tNow = (ts - t0) % B.MAP.pellet_render.drift_period_ms;
+    P.update(dt);
+    /* Paint FIRST and decide afterwards, so the frame on which the round
+     * settles is the frame that is left on the screen. */
     paint();
-    raf = requestAnimationFrame(tick);
+    if (live()) raf = requestAnimationFrame(tick);
   }
   function sync() {
-    if (live()) { if (!raf) raf = requestAnimationFrame(tick); return; }
+    if (live()) { if (!raf) { tLast = performance.now(); raf = requestAnimationFrame(tick); } return; }
     if (raf) cancelAnimationFrame(raf);
     raf = 0; t0 = null;
     if (!pinned) tNow = 0;
@@ -100,6 +161,65 @@
   window.pinDrift = function (ms) { pinned = true; tNow = ms || 0; sync(); };
   window.unpinDrift = function () { pinned = false; sync(); };
   document.addEventListener('visibilitychange', sync);
+
+  /* ── THE READOUT ────────────────────────────────────────────────────────
+   * Every value is BigInt until the moment it becomes a string. */
+  var elMeter = document.getElementById('hud-meter');
+  var elValue = document.getElementById('hud-value');
+  var elBalance = document.getElementById('hud-balance');
+  var elDots = document.getElementById('hud-dots');
+  var elBoards = document.getElementById('hud-boards');
+  var elRope = document.getElementById('hud-rope');
+  var elBanner = document.getElementById('banner');
+  var elAmt = document.getElementById('bet-amt');
+  var elGo = document.getElementById('go');
+  var elUp = document.getElementById('bet-up');
+  var elDown = document.getElementById('bet-down');
+
+  function renderHud() {
+    var h = P.hud();
+    elMeter.textContent = window.SwoobahXL.formatMultiplier(h.multiplierBps);
+    elMeter.className = 'v meter' + (h.whole ? '' : ' dead');
+    elValue.textContent = P.formatUnits(h.valueLamports);
+    elBalance.textContent = P.formatUnits(h.balanceLamports);
+    elDots.textContent = String(h.dotsLeft);
+    elBoards.textContent = String(h.boardsCleared);
+    /* Swoobz brand standard: no em-dashes in user-facing copy. The middot is the
+     * catalogue's separator and it is already used by the line beside this one. */
+    elRope.textContent = h.ropeLive ? 'LIVE · WALK INTO IT'
+      : (P.ropeDropped() ? 'DROPPED · DEAD UNTIL 1.000x' : 'NOT DROPPED');
+    elRope.className = 'v' + (h.ropeLive ? ' meter' : ' dead');
+    var b = P.banner();
+    elBanner.textContent = b;
+    elBanner.className = /CASHED|CAP/.test(b) ? 'good' : '';
+    var st = P.roundState();
+    var betting = st.phase.kind === 'bet-entry' || st.phase.kind === 'settled';
+    elAmt.textContent = P.formatUnits(st.wagerLamports);
+    elGo.textContent = st.phase.kind === 'settled' ? 'NEW ROUND' : 'PLAY';
+    elGo.disabled = !betting;
+    elUp.disabled = !betting;
+    elDown.disabled = !betting;
+  }
+
+  /* ── THE BET ───────────────────────────────────────────────────────────
+   * The presets and the floor are published by the round module; this page
+   * picks from them and never invents an amount. */
+  function stepWager(delta) {
+    var R = window.SwoobahXLRound;
+    var st = P.roundState();
+    if (st.phase.kind === 'settled') R.newRound(st);
+    var presets = R.WAGER_PRESETS;
+    var i = 0;
+    for (var k = 0; k < presets.length; k++) if (presets[k] === st.wagerLamports) i = k;
+    i = Math.max(0, Math.min(presets.length - 1, i + delta));
+    P.setWager(presets[i]);
+    sync();
+  }
+  function go() { P.startRound().then(function () { sync(); }); }
+
+  elGo.addEventListener('click', go);
+  elUp.addEventListener('click', function () { stepWager(1); });
+  elDown.addEventListener('click', function () { stepWager(-1); });
 
   function resize() {
     var dpr = window.devicePixelRatio || 1;
@@ -116,8 +236,24 @@
     paint();
   }
 
+  var WALK = {
+    arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down',
+    a: 'left', d: 'right', w: 'up', s: 'down',
+  };
+
   window.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase();
+    /* WALKING FIRST, and the D/L/M/G diagnostics only when they are not a walk
+       key. 'd' is right in WASD and 'freeze the drift' in the diagnostics; the
+       walk wins while a round is running, the diagnostic wins when it is not,
+       so both survive and neither is silently shadowed. */
+    if (WALK[k] && P.roundRunning()) {
+      P.setWant(WALK[k]);
+      e.preventDefault();
+      sync();
+      return;
+    }
+    if (k === ' ' || k === 'spacebar') { go(); e.preventDefault(); return; }
     if (k === 'g') { showGrid = !showGrid; paint(); }
     if (k === 'l') { showLava = !showLava; paint(); }
     if (k === 'm') { showMarks = !showMarks; paint(); }
@@ -125,6 +261,7 @@
   });
   window.addEventListener('resize', resize);
 
+  P.init({ paint: function () { sync(); } });
   B.load(function () { resize(); sync(); window.BOARD_XL_READY = true; });
   resize();
 })();
