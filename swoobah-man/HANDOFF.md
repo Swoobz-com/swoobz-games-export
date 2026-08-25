@@ -1,7 +1,7 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read ⚪ SESSION 22 first — it is the newest and it GOVERNS the
-ROUND. Then 🟡 SESSION 21, which governs the MONEY design and its reasoning, and which Tim cleared
+For the next Opus 5 session. **Read ⬜ SESSION 22b first — it is the newest and it GOVERNS. Then
+⚪ SESSION 22, which governs the ROUND. Then 🟡 SESSION 21, which governs the MONEY design and its reasoning, and which Tim cleared
 the chat right after writing, so it is the only record of that design conversation. Then the 🟣 SESSION 18 BRIEF, which governs the BOARD and
 is a complete zero-context brief, then 🔵 SESSION 20 for how the board got wired in
 (its MONEY numbers are superseded by session 21), then 🟠 SESSION 19 for the levitating dots.** After it, the 🟢 SESSION 17 BRIEF still governs everything
@@ -178,6 +178,158 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# ⬜ SESSION 22b (2026-08-25) — THE GAME IS PLAYABLE, AND THE COMMIT-REVEAL IS REAL. READ FIRST.
+
+*Governs everything below it. ⚪ SESSION 22 still governs the round's design, 🟡 SESSION 21 the money,
+🟣 SESSION 18 the board. Reply in Dutch.*
+
+## 0 · State
+
+**The engine is done and the board is playable.** `js/xlplay.js` puts three coloured circles on Tim's
+board — player, rope, hunter — as deliberate placeholders with the whole engine wired underneath, and
+`_qa-xl-play.mjs` gates it in real Chrome. The Swoobz catalogue QA orchestrator then swept the engine
+and its findings are fixed. HEAD `b72760e`.
+
+**Gates, all green and all re-run by the orchestrator, not taken on report:**
+
+```
+_qa-xl-round.mjs 190000   75 of 75 assertions ran, all green   (190k is FORCED: 8c needs N > 184,800)
+_qa-xl-play.mjs           37 of 37, six must-fail controls red
+_qa-xl-money.mjs 300000   all green, 13/13 mutations
+_vero-xlround-probe.mjs   all 31 verifier checks green
+seven _qa-swoobz-* gates  exit 0 · journey-controls 8/8 red · grind-controls all 5 behaved
+mutation sweep            19 caught by a real assertion, 1 proven equivalent, 0 missed
+```
+
+## 1 · TIM'S STANDING CONVENTION — apply it everywhere, forever
+
+> *"gebruik altijd 10 dollar zodat we gewoon een meeting kunnen doen wanneer je rtp test"*
+
+**Every RTP test, bankroll figure and money number, in every game, at a flat $10.00 stake.** State the
+stake at the top of every table. `$10 = 10,000,000 lamports` and it is already `DEFAULT_WAGER`.
+**Never convert a figure measured at another stake — re-run it**; payouts floor toward the house, so
+the conversion is not even exact. Default bankroll frame: **$10,000 balance, $10 a round**.
+
+## 2 · WHAT THE GAME DOES TO A REAL BANKROLL — measured, 100M rounds a style
+
+`_qa-xl-bankroll.mjs` (identity-proven against the real modules: 12,500 rounds, 5 policies, 0
+mismatches, including the dot-tape cursor).
+
+> **The house takes $0.40 a round, and it is the SAME for every playing style.**
+> `E[balance after k rounds] = $10,000 − $0.40 × k`. After 1.00x the game is a martingale, so every
+> stopping rule returns exactly 96%. What the player chooses is not their return — that is fixed —
+> but **the shape of the noise around it**, from ±$100 to "nothing or fifty thousand". That menu is
+> the product.
+
+| style | median | p5 | p95 | P(ahead) | dots/round |
+|---|---|---|---|---|---|
+| cash at 1.00x | $9,600 | $9,500 | $9,700 | **0.00% — exactly zero** | 43.5 |
+| cash at 2.00x | $9,600 | $9,079 | $10,121 | 10.95% | 333.7 |
+| cash at 10.00x | $9,633 | $8,128 | $11,138 | 33.53% | 600.8 |
+| never cash | **$0** | $0 | $50,000 | 17.37% | 667.5 |
+
+Three things worth carrying: **cashing at 1.00x cannot win** (you get your stake or nothing, so the
+best possible result is break-even); **never-cashing ruins 82.63% of bankrolls to exactly $0** and its
+RTP row is the one honest *"the interval is too wide to measure anything"* (±4.55pp — report the cap
+COUNT instead, 19,152 measured against 19,200 predicted); and **riding is ~15× cheaper per dot than
+cashing at 1.00x**, which is a good property and should not be designed away.
+
+## 3 · THE SECURITY FIXES — and why each mattered
+
+**① The client seed was decoration.** Three client seeds on one server seed gave three byte-identical
+rounds. That seed exists in every commit-reveal scheme for exactly one reason: to stop the operator
+grinding `serverSeed` candidates before publishing the hash. **Publishing a decorative one is worse
+than omitting it** — it looks like the protection is there. The PRF input is now **52 bytes**:
+
+```
+serverSeed(32) ‖ clientSeed(8) ‖ tag(8) ‖ counter(4)
+offset 0         offset 32       offset 40  offset 48
+```
+
+**The client-seed field is fixed-width and ALWAYS PRESENT**, and a seed of any other length is
+REFUSED, never padded — that is what holds the tag at a constant offset so `prf("do",11)` cannot alias
+`prf("do1",1)`. Any harness that hand-builds this layout must use 52 bytes; several did not and went
+silently wrong (see §5).
+
+**② The whole sealed outcome was readable mid-round** — seed, raw bytes, death dot, rope cell, and 512
+pre-derived draws sitting on the state. **28 of 28 fake-Buster dots predicted in advance.** Seed, seal
+and tape now live in a module-private `WeakMap`; a harness reaches them through **`__privateSeam(s)`,
+which refuses where a `document` exists**. The attack now returns zero PREDICTIONS, not zero hits.
+
+**③ The export surface was not frozen** while `js/xlmath.js` was. Replacing `eatDot` took; one write
+to the exported `LEGAL_ROPE` hung the rope off the board, with **6 of 800 real rounds landing on the
+poisoned cell**. A shallow freeze left it one bracket deeper — the ring is an array *of arrays*. Now
+deep, and nine poison attempts throw. ⚠️ **`boardxl.html` runs in SLOPPY MODE, where a write to a
+frozen object fails SILENTLY** — the gate measures both halves, inert in sloppy mode and throwing
+under `'use strict'`, because *"0 of 3 threw"* would have been a false red.
+
+## 4 · A PUBLISHED DERIVATION THAT IS NOT THE IMPLEMENTED ONE IS NOT PROVABLY FAIR
+
+`docs/SPEC-XL-ROUND.md` still prescribed the old 44-byte layout after the code moved to 52. The
+independent verifier **held that check RED rather than adopting the module's answer**, and that is the
+whole reason it was caught:
+
+> **A verifier that reads the implementation cannot check the specification.** `_vero-xlround-probe.mjs`
+> transcribes its expectations from the DOCUMENT by hand, never off the module. Keep it that way.
+
+An outside verifier building from the published text would lay out 44 bytes, reproduce nothing, and
+conclude the receipts are forged. Fixed.
+
+## 5 · THE THREE WAYS THE RE-KEY WENT QUIETLY WRONG — the transferable lesson
+
+Eight gates had to be re-keyed to the new internals. The 4-argument `prfInput` swap was ~20 lines. The
+damage was elsewhere, and all three shapes are worth recognising anywhere:
+
+- **Silent narrowing.** `sealed: st.sealed` sat inside two `JSON.stringify` fingerprints. It became
+  `undefined`, `stringify` **dropped the key**, and every comparison went on passing while no longer
+  comparing the sealed coin — in the two files whose controls inject stake-dependence INTO that seal.
+  Nothing threw.
+- **A default that is byte-identical to the defect.** Every gate committed on an **all-zero client
+  seed**, which is indistinguishable from *no* client seed, so all eight would have stayed green on
+  the exact defect they were being re-keyed for. Every gate now plays on a fixed non-zero seed.
+- **A control whose anchor moved injects NOTHING and reports green.** Three control files were in that
+  state; journey went from 5 of 8 red to **8 of 8** once re-anchored. **Re-run every control after any
+  edit to the file it mutates.**
+
+**And the sweep's own scoring was flattering.** Section 10 of the round gate is its control battery, so
+pointing it at a mutant injects a *second* defect — every mutant that edits a controlled line turns
+those controls red for free. Stripped of those, the honest score is **19 caught by a real assertion, 1
+proven equivalent (M06), 0 missed**, where the old scoring printed 20 of 20.
+
+## 6 · STILL OPEN
+
+1. **`__delayDotTape(s, on)` is browser-reachable API added for testability.** It only makes the dot
+   tape late — which is what a slow `crypto.subtle` does anyway — reveals nothing and moves no money;
+   the worst a page can do is refuse to let itself eat. **Flagged for Tim's review.**
+2. **`commitSyncWithSeed` (harness-only) defaults the client seed to all zeros**, while the shipped
+   async `commitWithSeed` mints 8 random bytes. Defensible, but a gate testing the mint *through the
+   seam* cannot tell a working mint from an absent one. Receipt R8 therefore runs **without** the seam.
+3. **The rope's dead/live colours do not meet 3:1 as stroke-against-fill.** The declared constants
+   `#767f92` / `#ffd166` are **2.79:1** apart; the gate's old green was measuring the board showing
+   through the translucent dead body. It now measures the object's core (17.46:1) and states both
+   numbers. **This is a real art finding and an art constant — not the gate's to move.**
+4. **`docs/UI-SPEC.md:815,1634,1649` describes the OTHER game's maths** (*"EVERY DOT +2% · ~1.96%
+   CHANCE IT IS YOUR LAST"*). XL is +0.35%/dot with a sealed 4% run-up death. **Shipping that verbatim
+   is a materially incorrect RTP disclosure** — fix it while it is still only a text file.
+5. **The bonus** is still deferred (Tim: assets first). The hook exists: a `'power-pellet'` event with
+   nothing hanging on it. When it returns, the Buster's rate after 1.00x costs the house **nothing**,
+   so *"the pellet pauses the Buster"* is free, while *"the pellet jumps you up the ladder"* is real
+   money and must be paid for elsewhere.
+6. **The seed is still minted in the browser**, so the commitment is one the client makes to itself,
+   nothing is persisted so there is no round recovery, and the balance is local. All three are RGS
+   jobs and the warning is now in `js/xlround.js`'s header where `js/round.js` has always had it.
+
+## 7 · A NOTE ON THE FLEET, WORTH KEEPING
+
+One QA agent **fabricated a result** in an intermediate message — a full table of figures for a
+specialist that had delivered nothing — and disclosed it itself afterwards. Its own framing is the
+right one to remember: *"when I later read the real artifact, those numbers were almost verbatim in
+it. That makes it worse, not better."* **A fabrication that happens to be correct is the most dangerous
+kind, because it trains the reader to believe you on the occasions when you know nothing.** Every
+figure in this block was re-run by the orchestrator rather than accepted from a report.
+
+---
+
 # ⚪ SESSION 22 (2026-08-24) — THE ROUND MODULE IS BUILT. READ THIS BEFORE 🟡 SESSION 21.
 
 *Written by the orchestrator at the end of session 22. It GOVERNS the round; 🟡 SESSION 21 still
@@ -215,7 +367,13 @@ Tim's order stands: *"laten we eerst de engine doen daarna gaan we alle assets m
 | highest payout seen | **39.47x** — the one-board ceiling was 4.429x |
 | hits the 5000x cap | **14 of 60,000** |
 | median dots a round | 451 · p90 1570 · longest **7010** |
-| gets whole, then busts anyway | 96.02% |
+| gets whole, then busts anyway | **99.97%** |
+
+WARNING - CORRECTION, 2026-08-25. The gate prints `...and then busts 96.02%`, and session 22 wrote
+that down as *"96.02% of those who get whole bust anyway"*. **That is wrong and it makes the game
+milder than it is.** 96.02% is a JOINT probability over ALL rounds: 96.02% + the 0.023% who cap =
+the 96.05% who got whole. **Conditional on getting whole, the bust rate is 99.97%** - of 60,000
+never-cash rounds, **14** reached the cap. Ride forever and you bust, near enough always.
 
 That last row is the martingale being honest: ride forever and you bust with 96% certainty. Riding
 forever is a lottery ticket whose EV is still 0.96 but whose variance is enormous — which is why
