@@ -1,8 +1,8 @@
 /* THE GATE FOR js/xlplay.js — the play layer, in a real browser, measured.
  *
- *   node _qa-xl-play.mjs                 the whole thing: 34 assertions + 7 controls
+ *   node _qa-xl-play.mjs                 the whole thing: 36 assertions + 8 controls
  *   node _qa-xl-play.mjs --control=<id>  one mutated tree; this run MUST go red
- *   node _qa-xl-play.mjs --core          the 34 assertions only, no control sweep
+ *   node _qa-xl-play.mjs --core          the 36 assertions only, no control sweep
  *
  * ── WHAT THIS GATE IS FOR ─────────────────────────────────────────────────
  *
@@ -49,6 +49,7 @@ const CORE_ONLY = ARGS.includes('--core') || !!CONTROL;
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT = 'output/xlplay/';
 const PLAY_SRC = 'js/xlplay.js';
+const BOARD_SRC = 'js/boardxl.js';
 const ROUTE_JSON = 'characterpacman/route-xl-tim-57x29.json';
 
 /* A control is a REAL defect in the shipped file, served to the real browser.
@@ -114,13 +115,27 @@ const CONTROLS = {
     from: '    if (play.hunter && play.hunter.stage !== \'caught\') return true;',
     to: '    return true;',
   },
+  /* THE HOMOGRAPHY FIX, UN-FIXED. js/boardxl.js normalises H_INV by its own
+   * [2][2] before applyH() ever sees it (see the CONSTRAINT comment there).
+   * Setting k to 1 makes that division a no-op, which reintroduces exactly
+   * the pre-fix bug: applyH() then divides by the RAW, un-normalised inverse
+   * (whose [2][2] is ~0.9639 for this plate, not 1), and screenToCell() goes
+   * back to landing off-cell. This is the one control that targets
+   * js/boardxl.js rather than js/xlplay.js. */
+  screendenorm: {
+    why: 'screenToCell divides by the un-normalised inverse homography again',
+    breaks: '0b/0c',
+    file: BOARD_SRC,
+    from: '    var k = H_INV[2][2];',
+    to: '    var k = 1;',
+  },
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
  * THE SCOREBOARD
  * ───────────────────────────────────────────────────────────────────────── */
 
-const PLANNED_CORE = 34;
+const PLANNED_CORE = 36;
 const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
 
 let ran = 0, failed = 0;
@@ -150,15 +165,21 @@ const MIME = {
 };
 
 let mutationApplied = false;
+let serverClosed = false;   /* guards the finally-block close against a double-close */
 function bodyFor(rel) {
   const p = join(process.cwd(), rel);
   let body = readFileSync(p);
-  if (CONTROL && rel.replace(/\\/g, '/') === PLAY_SRC) {
+  /* Every control mutates PLAY_SRC unless it names its own `file` — the one
+   * exception is `screendenorm`, which targets BOARD_SRC instead. */
+  if (CONTROL) {
     const m = CONTROLS[CONTROL];
-    const src = body.toString('utf8');
-    if (src.indexOf(m.from) < 0) throw new Error(`control ${CONTROL}: anchor not found in ${PLAY_SRC}`);
-    body = Buffer.from(src.split(m.from).join(m.to), 'utf8');
-    mutationApplied = true;
+    const target = m.file || PLAY_SRC;
+    if (rel.replace(/\\/g, '/') === target) {
+      const src = body.toString('utf8');
+      if (src.indexOf(m.from) < 0) throw new Error(`control ${CONTROL}: anchor not found in ${target}`);
+      body = Buffer.from(src.split(m.from).join(m.to), 'utf8');
+      mutationApplied = true;
+    }
   }
   return body;
 }
@@ -482,6 +503,64 @@ try {
        spawn[0] === route.spawn.x && spawn[1] === route.spawn.y && walkable === true,
        `play ${JSON.stringify(spawn)} · route [${route.spawn.x},${route.spawn.y}] · on a lane ${walkable}`);
   }
+
+  /* ═══ 0b/0c · SCREENTOCELL IS A TRUE INVERSE OF CELLTOSCREEN ═══════════
+   * js/boardxl.js's applyH() hardcodes its denominator as
+   * `H[2][0]*u + H[2][1]*v + 1` — it assumes H[2][2] === 1. That held for the
+   * forward homography solveH() builds and did NOT hold for the matrix
+   * invertH() returned (its own [2][2] was ~0.9639 for this plate, a general
+   * projective entry, not 1), so screenToCell() came back scaled ~4% and
+   * landed 1-2 movement cells off. js/boardxl.js now normalises H_INV by its
+   * own [2][2] before use, so this is the direct proof: every one of the
+   * board's 1653 movement cells round-trips through cellToScreen ->
+   * screenToCell to itself, exactly — not "close", not "usually". */
+  console.log('');
+  console.log('  0b/0c · screenToCell is a true inverse of cellToScreen, over the whole board');
+
+  const homog = await page.evaluate(async () => {
+    const B = window.SwoobahBoardXL;
+    const COLS = B.MOVE.cols, ROWS = B.MOVE.rows;
+    let checked = 0, bad = 0, firstBad = null;
+    for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
+      const xy = B.cellToScreen(i, j);
+      const c = B.screenToCell(xy[0], xy[1]);
+      checked += 1;
+      if (c[0] !== i || c[1] !== j) {
+        bad += 1;
+        if (!firstBad) firstBad = { i, j, xy, got: c };
+      }
+    }
+    /* OFF-CENTRE PROBES. A point 0.3 of a cell off-centre (well inside the
+     * cell's own half-width of 0.5) still has to land on that same cell —
+     * proof this is a real inverse over an area, not a coincidence at exact
+     * centres. moveToCanvas() takes fractional movement-grid coordinates, so
+     * `i + 0.5 + 0.3` is a point 0.3 cells right of cell i's centre. */
+    const probeCells = [[3, 3], [28, 14], [56, 28], [0, 0], [40, 20]];
+    let probeChecked = 0, probeBad = 0, firstProbeBad = null;
+    for (const [i, j] of probeCells) {
+      const offsets = [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]];
+      for (const [dx, dy] of offsets) {
+        if (i + 0.5 + dx < 0 || i + 0.5 + dx > COLS || j + 0.5 + dy < 0 || j + 0.5 + dy > ROWS) continue;
+        const xy = B.moveToCanvas(i + 0.5 + dx, j + 0.5 + dy);
+        const c = B.screenToCell(xy[0], xy[1]);
+        probeChecked += 1;
+        if (c[0] !== i || c[1] !== j) {
+          probeBad += 1;
+          if (!firstProbeBad) firstProbeBad = { i, j, dx, dy, xy, got: c };
+        }
+      }
+    }
+    return { checked, bad, firstBad, probeChecked, probeBad, firstProbeBad };
+  });
+
+  ok('0b', 'every one of the 1653 movement-grid cell centres round-trips cellToScreen -> screenToCell to itself',
+     homog.checked === 1653 && homog.bad === 0,
+     `${homog.checked - homog.bad} of ${homog.checked} cells came back exact` +
+     (homog.firstBad ? ` · first miss cell [${homog.firstBad.i},${homog.firstBad.j}] at [${homog.firstBad.xy}] came back [${homog.firstBad.got}]` : ''));
+  ok('0c', 'and a point 0.3 of a cell off-centre still maps back to that same cell',
+     homog.probeBad === 0 && homog.probeChecked >= 16,
+     `${homog.probeChecked - homog.probeBad} of ${homog.probeChecked} off-centre probes stayed on their cell` +
+     (homog.firstProbeBad ? ` · first miss cell [${homog.firstProbeBad.i},${homog.firstProbeBad.j}] offset [${homog.firstProbeBad.dx},${homog.firstProbeBad.dy}] came back [${homog.firstProbeBad.got}]` : ''));
 
   /* ═══ 1 · THE THREE CIRCLES ARE VISIBLE ════════════════════════════════
    * Not "the object was drawn". For each circle: the board is sampled at the
@@ -978,18 +1057,21 @@ try {
    * to be walking between. That is what the "flyer" control breaks, and it is
    * why the control leaves the path intact and only moves the pixels.
    *
-   * ⚠ AND IT IS NOT MATCHED BACK WITH B.screenToCell(). That function is wrong,
-   * and this is the first thing on the board ever to call it. applyH() divides
-   * by `H[2][0]u + H[2][1]v + 1` — it assumes the bottom-right of the matrix is
-   * 1, which is true of the forward homography solveH() builds and is NOT true
-   * of the inverse invertH() returns (measured: 0.9639 for a plate-shaped quad),
-   * so every answer comes back scaled by about 4% and lands one or two squares
-   * off. Nothing had noticed because nothing had asked: the player's own
-   * on-lane check reads its SQUARE, never its pixels. That is js/boardxl.js's
-   * defect to fix and js/boardxl.js is frozen for this piece of work, so the
-   * gate brings its own inverse — every square's centre projected once through
-   * cellToScreen(), the same forward map every drawn thing on this board goes
-   * through, and the ink matched to the nearest of them. */
+   * AND IT IS NOT MATCHED BACK WITH B.screenToCell(). That function WAS wrong —
+   * applyH() divides by `H[2][0]u + H[2][1]v + 1`, which assumes the
+   * bottom-right of the matrix is 1, true of the forward homography solveH()
+   * builds and NOT true of the raw inverse invertH() returned (measured:
+   * 0.9639 for a plate-shaped quad) — so every answer came back scaled by
+   * about 4% and landed one or two squares off. It is now FIXED: js/boardxl.js
+   * normalises H_INV by its own [2][2] before applyH() ever sees it, and
+   * section 0b/0c above gate-asserts the fix directly (every one of the
+   * board's 1653 cell centres round-trips cellToScreen -> screenToCell to
+   * itself, plus off-centre probes). This section keeps its OWN inverse
+   * anyway, on purpose: it is a second, independent derivation of the same
+   * geometry rather than a call into the code it is checking — every square's
+   * centre projected once through cellToScreen(), the same forward map every
+   * drawn thing on this board goes through, and the ink matched to the
+   * nearest of them. */
   console.log('');
   console.log('  6f/6g/6h · the hunter walks the lanes — measured over two hundred Busters');
 
@@ -1599,8 +1681,11 @@ try {
       Q.step(Math.round((P.HUNTER_APPROACH_MS * 0.30) / Q.DT));
       P.repaint();
       const h = P.__hunter(), pxy = P.__pos();
-      /* the same nearest-centre inverse section 6f uses, and for the same
-       * reason: B.screenToCell() divides by the wrong w */
+      /* the same nearest-centre inverse section 6f uses, kept independent of
+       * B.screenToCell() on purpose — see the 0b/0c comment above for why
+       * that function's own bug is fixed and gate-asserted, not why it is
+       * avoided here (it no longer needs avoiding, but the independent
+       * derivation is worth keeping regardless) */
       let best = null, bd = Infinity;
       for (let j = 0; j < B.MOVE.rows; j++) for (let i = 0; i < B.MOVE.cols; i++) {
         const p = B.cellToScreen(i, j);
@@ -1636,6 +1721,19 @@ try {
        : `clean · ${pageErrs.length} console 404s, all favicon`);
 
   await browser.close(); browser = null;
+
+  /* THE PARENT'S SERVER IS CLOSED HERE, BEFORE THE SWEEP -- not in the
+   * `finally` at the bottom. Each control below is a CHILD process that opens
+   * its OWN in-process server on its OWN port (`5340 + child_pid % 180`); it
+   * never talks to the parent's server. Leaving the parent bound through the
+   * whole sweep left it squatting inside the very port band a child could
+   * land on, and a collision killed that child before it ran a single
+   * assertion -- the gate then read that control as "got [] plus a throw",
+   * indistinguishable from a real miss. The children never need this server,
+   * so it comes down before they are spawned, not after. */
+  server.closeAllConnections();
+  server.close();
+  serverClosed = true;
 
   /* ═══ 10 · THE MUST-FAIL CONTROLS ══════════════════════════════════════
    * Each one injects a real defect into the shipped file and re-runs this
@@ -1673,8 +1771,13 @@ try {
   fatal('THE RUN THREW: ' + (e && e.stack ? e.stack.split('\n').slice(0, 4).join('\n         ') : e));
 } finally {
   try { if (browser) await browser.close(); } catch { /* already gone */ }
-  server.closeAllConnections();
-  server.close();
+  /* Closing an already-closed server must not throw or emit an unhandled
+   * 'error' -- this path also runs for --control/--core runs (which never
+   * reach the early close above) and for a throw before that point. */
+  if (!serverClosed) {
+    try { server.closeAllConnections(); server.close(); } catch { /* already gone */ }
+    serverClosed = true;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

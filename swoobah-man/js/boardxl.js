@@ -166,6 +166,26 @@
     [CORNERS.bl[0] * PLATE_W, CORNERS.bl[1] * PLATE_H],
   ]);
   var H_INV = invertH(H_FWD);
+  /* CONSTRAINT: applyH() hardcodes its denominator as H[2][0]*u+H[2][1]*v+1,
+   * i.e. it assumes H[2][2]===1. solveH() always returns that (see its [2][2]
+   * literal above); invertH() does not -- its [2][2] is a general projective
+   * entry (I/det), not 1. A homography scaled by a nonzero constant maps
+   * identically, so dividing every entry by H_INV[2][2] restores applyH's
+   * assumption without changing what H_INV maps. Without this, screenToCell
+   * came back scaled by that same constant (~0.964 for this plate) and
+   * landed 1-2 movement cells off. */
+  (function () {
+    var k = H_INV[2][2];
+    /* FAIL CLOSED: a zero or non-finite k means the four corners are
+     * degenerate (collinear, duplicated, or the determinant blew up) -- a
+     * future re-measure of CORNERS could produce that by mistake. Dividing
+     * by it silently would hand every caller Infinity/NaN pixel positions
+     * instead of a loud failure at load time, so this throws instead. */
+    if (!isFinite(k) || !k) {
+      throw new Error('SwoobahBoardXL: H_INV[2][2] is ' + k + ' -- the board corners are degenerate, cannot normalise the inverse homography');
+    }
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) H_INV[r][c] /= k;
+  })();
 
   /* ── THE VIEW: contain-fit the plate into the canvas, centred ───────────── */
   var view = { x: 0, y: 0, w: 0, h: 0, scale: 1 };
