@@ -311,6 +311,14 @@ elkaar te houden"*. Settled, and it is load-bearing, not cosmetic:
 - **If they shared a look, a fake Buster could read as "just a monster" and the dread dies.** The
   visual split protects the money design's best moment.
 
+**Second ruling, same day:** *"de hunter mag ook alleen maar op het bord spawnen en door de map
+lopen — die [de monsters] vliegen"*. **The hunter WALKS: it spawns on a lane cell on the board and
+walks the lanes to the player, bound by exactly the walkability the player has. The monsters FLY —
+they may cross lava and walls.** So the two classes differ in MOVEMENT GRAMMAR, not only in skin: one
+is of the maze, the other is above it. This also settles the parked spawn-randomness question — the
+hunter's spawn cell derives from the PUBLIC `serverSeedHashHex` + the dot, per-round different,
+costing no draw, leaking nothing, byte-identical for fake and real.
+
 What the asset round therefore needs that does not exist yet: **a monster entity and a hit-moment.**
 Today a tik is only a meter movement — the `'tik'` / `'runup-tik'` verbs fire and the meter visibly
 drops, but nothing walks up and deals the blow. Same law as everything on this board: the monster's
@@ -332,11 +340,16 @@ could have been dodged.
 4. **`docs/UI-SPEC.md:815,1634,1649` describes the OTHER game's maths** (*"EVERY DOT +2% · ~1.96%
    CHANCE IT IS YOUR LAST"*). XL is +0.35%/dot with a sealed 4% run-up death. **Shipping that verbatim
    is a materially incorrect RTP disclosure** — fix it while it is still only a text file.
-5. **The hunter's approach angle is a FORMULA, not a draw** — `dot × golden angle`, so Buster-on-
-   dot-33 comes from the same side in every round. Deliberate (a drawn angle must not diverge fake
-   from real), but it can be both: derive it from the PUBLIC `serverSeedHashHex` + the dot, which is
-   per-round different, costs no draw, leaks nothing, and stays byte-identical for fake and real.
-   Small presentation-only change, parked for Tim's go.
+5. ~~The hunter's approach angle is a formula~~ — **CLOSED 2026-08-26 by the walking hunter.** The
+   spawn cell now derives from the public `serverSeedHashHex` + the dot: 24 rounds on one dot gave 7
+   different spawns (the whole ring). Two NEW items from that build:
+   **(a) `B.screenToCell()` in `js/boardxl.js` is WRONG** — `applyH()` assumes the homography's
+   bottom-right is 1, true of the forward matrix, false of what `invertH()` returns (0.9639), so
+   every answer lands ~4% off, one or two squares wrong. Nothing ever called it until the play
+   gate's 6f; the gate now brings its own nearest-centre inverse. One-line fix for whoever owns
+   `boardxl.js`: normalise by `H[2][2]`. **(b) The spawn ring is small at some positions** — at a
+   walked distance of exactly 11 it holds 3..12 squares (a corridor is ~3 wide). A `±1` band would
+   roughly triple it at the cost of a ±62ms approach, fake and real still identical. Tim's call.
 6. **The bonus** is still deferred (Tim: assets first). The hook exists: a `'power-pellet'` event with
    nothing hanging on it. When it returns, the Buster's rate after 1.00x costs the house **nothing**,
    so *"the pellet pauses the Buster"* is free, while *"the pellet jumps you up the ladder"* is real

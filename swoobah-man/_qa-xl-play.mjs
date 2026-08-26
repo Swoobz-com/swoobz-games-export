@@ -1,8 +1,8 @@
 /* THE GATE FOR js/xlplay.js — the play layer, in a real browser, measured.
  *
- *   node _qa-xl-play.mjs                 the whole thing: 29 assertions + 6 controls
+ *   node _qa-xl-play.mjs                 the whole thing: 34 assertions + 7 controls
  *   node _qa-xl-play.mjs --control=<id>  one mutated tree; this run MUST go red
- *   node _qa-xl-play.mjs --core          the 29 assertions only, no control sweep
+ *   node _qa-xl-play.mjs --core          the 34 assertions only, no control sweep
  *
  * ── WHAT THIS GATE IS FOR ─────────────────────────────────────────────────
  *
@@ -61,11 +61,34 @@ const CONTROLS = {
     from: 'if (!B.isWalkable(nc, nr)) return null;',
     to: 'if (false && !B.isWalkable(nc, nr)) return null;',
   },
+  /* ⚠ RE-ANCHORED 2026-08-26 when the hunter stopped flying and started
+   * walking. The line it used to mutate (`h.t / HUNTER_APPROACH_MS`) no longer
+   * exists; a control whose anchor has moved injects NOTHING and reports green,
+   * and this repo has paid for that three times. The step duration is the new
+   * place the speed lives, so it is the new place to poison. */
   fasthunter: {
-    why: 'a REAL Buster closes faster than a fake one',
+    why: 'a REAL Buster walks faster than a fake one',
     breaks: '6a/6e',
-    from: 'p = Math.min(1, h.t / HUNTER_APPROACH_MS);',
-    to: 'p = Math.min(1, h.t / (h.__sealedFake === true ? HUNTER_APPROACH_MS : HUNTER_APPROACH_MS * 0.77));',
+    from: '    var step = HUNTER_STEP_MS;',
+    to: '    var step = h.__sealedFake === true ? HUNTER_STEP_MS : HUNTER_STEP_MS * 0.77;',
+  },
+  /* THE HUNTER FLIES AGAIN — the behaviour Tim's ruling of 2026-08-26 removed.
+   * It keeps the walk's SQUARES intact and only changes the pixels: instead of
+   * interpolating towards the next square it bee-lines at the player, straight
+   * over whatever lava and wall is in between. That is deliberate: if 6f could
+   * only be broken by corrupting the path, then 6f would be proving the path
+   * against itself, and the pixel half of it would be decoration.
+   *
+   * It drags 1c down with it, and that is not collateral either — it is the
+   * second reason the ruling exists. Flown to a square it has no business being
+   * on, the hunter is drawn over pale teal water and its own red reads at
+   * 1.26:1, where on the stone it walks it reads at 4.29:1. A thing that only
+   * moves where the lanes go is a thing that can be coloured to be seen. */
+  flyer: {
+    why: 'the hunter skips the lanes and flies straight at the player',
+    breaks: '6f',
+    from: '    var there = B.cellToScreen(g.b[0], g.b[1]);',
+    to: '    var there = B.cellToScreen(h.path[h.path.length - 1][0], h.path[h.path.length - 1][1]);',
   },
   norelight: {
     why: 'a relight forgets to refill the board',
@@ -97,7 +120,7 @@ const CONTROLS = {
  * THE SCOREBOARD
  * ───────────────────────────────────────────────────────────────────────── */
 
-const PLANNED_CORE = 31;
+const PLANNED_CORE = 34;
 const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
 
 let ran = 0, failed = 0;
@@ -533,24 +556,39 @@ try {
     out.rope.contrast = Q.contrast(out.rope.ink, out.rope.bg);
     out.rope.toConst = Q.dist(out.rope.ink, out.rope.want);
 
-    /* --- the HUNTER, halfway through an approach. Its background is the same
-     *     pixels one frame before it was summoned. */
+    /* --- the HUNTER, mid-WALK.
+     *
+     * There is no formula to predict where it will be any more, and that is the
+     * point of Tim's ruling: the spawn square is indexed out of the round's
+     * PUBLISHED hash and the route to the player is a search over the lanes. A
+     * gate that re-derived either would only be the module agreeing with itself.
+     *
+     * So it is summoned, looked at, wound back, and summoned again. The
+     * background is sampled at the pixels the FIRST summon reported, with no
+     * hunter standing on them; the second summon has to land on the identical
+     * point or the A/B is not an A/B at all. That repeat is part of the claim
+     * below — and it is also the cheapest honest proof that the walk is
+     * deterministic, which everything in section 6 rests on. */
     P.__placeAt(28, 23); P.repaint();
     const DOT = 137;
-    const hAngle = (DOT * P.HUNTER_ANGLE_STEP_RAD) % 6.283185307179586;
-    const anchor = window.SwoobahBoardXL.cellToScreen(28, 23);
-    const hs = P.__cellPx(28, 23);
-    const ring = [anchor[0] + Math.cos(hAngle) * hs * P.HUNTER_RING_CELLS,
-                  anchor[1] + Math.sin(hAngle) * hs * P.HUNTER_RING_CELLS];
     const FR = Math.round(P.HUNTER_APPROACH_MS / 2 / Q.DT);
-    const k = Math.pow((FR * Q.DT) / P.HUNTER_APPROACH_MS, 2);
-    const hxy = [ring[0] + (anchor[0] - ring[0]) * k, ring[1] + (anchor[1] - ring[1]) * k];
+    P.__forceBuster(true, DOT);
+    Q.step(FR);
+    const probe0 = P.__hunter();
+    P.__resetWalker(); P.__placeAt(28, 23); P.repaint();
+    const hs = P.__cellPx(probe0.col, probe0.row);
+    const hxy = [probe0.x, probe0.y];
     const hr = P.HUNTER_RADIUS_CELLS * hs;
     const hA = Q.patch(hxy[0], hxy[1], hr + 3);
     P.__forceBuster(true, DOT);
     Q.step(FR);
     const probe = P.__hunter();
     const hB = Q.patch(hxy[0], hxy[1], hr + 3);
+    out.hunterRepeat = !!probe && probe.x === probe0.x && probe.y === probe0.y &&
+                       probe.col === probe0.col && probe.row === probe0.row;
+    out.hunterCell = [probe0.col, probe0.row];
+    out.hunterSpawn = probe0.spawn;
+    out.hunterOnLane = window.SwoobahBoardXL.isWalkable(probe0.col, probe0.row);
     out.hunter = {
       probe: probe ? { x: probe.x, y: probe.y, stage: probe.stage } : null,
       predicted: hxy,
@@ -571,12 +609,15 @@ try {
      * landing on the same cell is part of the claim: a background sampled at
      * different pixels would make this comparison meaningless */
     const pass = v.cov.frac >= 0.60 && v.contrast >= 2.0 && v.toConst <= 55 && v.cov.px > 100 &&
-                 (key !== 'rope' || vis.ropeReplayMatched === true);
+                 (key !== 'rope' || vis.ropeReplayMatched === true) &&
+                 (key !== 'hunter' || (vis.hunterRepeat === true && vis.hunterOnLane === true));
     ok(id, `${label} is visible on the board`, pass,
        `ink ${rgb(v.ink)} vs board ${rgb(v.bg)} · contrast ${v.contrast.toFixed(2)}:1 · ` +
        `covers ${(100 * v.cov.frac).toFixed(1)}% of its own ${v.cov.px}px footprint · ` +
        `${v.toConst.toFixed(1)} from its declared colour` +
-       (key === 'rope' ? ` · the replay landed on the same cell ${vis.ropeReplayMatched}` : ''));
+       (key === 'rope' ? ` · the replay landed on the same cell ${vis.ropeReplayMatched}` : '') +
+       (key === 'hunter' ? ` · walking on lane [${vis.hunterCell}] out of [${vis.hunterSpawn}], ` +
+                           `the re-summon landed on the identical point ${vis.hunterRepeat}` : ''));
   }
 
   /* ═══ 2 · THE PLAYER ONLY EVER STANDS ON A LANE ════════════════════════ */
@@ -791,6 +832,13 @@ try {
       P.__forceBuster(fake, DOT);
       const t = [], hudLine = [];
       let reveal = null;
+      /* the WALK it was handed, read before a single frame has run — the path
+       * itself is part of what has to be identical, not only the pixels */
+      const w0 = P.__hunter();
+      const walk = {
+        spawn: w0.spawn, path: JSON.stringify(w0.path), steps: w0.approachSteps,
+        ms: w0.approachMs, fellBack: w0.fellBack, ring: w0.ringSize,
+      };
       for (let i = 0; i < FRAMES; i++) {
         P.update(Q.DT);
         const h = P.__hunter();
@@ -801,7 +849,7 @@ try {
         const hd = P.hud();
         hudLine.push(window.SwoobahXL.formatMultiplier(hd.multiplierBps) + '|' + hd.dotsLeft + '|' + hd.ropeLive + '|' + P.banner());
       }
-      return { t, hudLine, reveal };
+      return { t, hudLine, reveal, walk };
     }
 
     const A = await trace(true);
@@ -863,16 +911,25 @@ try {
     return {
       firstDiff, firstHudDiff, frames: A.t.length,
       approachFrames: Math.floor(P.HUNTER_APPROACH_MS / Q.DT),
+      approachMs: P.HUNTER_APPROACH_MS, stepMs: P.HUNTER_STEP_MS,
+      spawnDist: P.HUNTER_SPAWN_DIST,
+      walkA: A.walk, walkB: B.walk,
+      sameWalk: A.walk.path === B.walk.path && A.walk.ms === B.walk.ms &&
+                A.walk.steps === B.walk.steps && A.walk.fellBack === false &&
+                B.walk.fellBack === false && A.walk.ms === P.HUNTER_APPROACH_MS,
       revealA: A.reveal, revealB: B.reveal,
       bustSeed, realDot, sameDot, sameTrace, traceFrames: frames, fakeDots,
       endA: A.t[A.t.length - 1], endB: B.t[B.t.length - 1],
     };
   });
 
-  ok('6a', 'a FAKE and a REAL Buster draw byte-identical frames right up to the beat',
-     hunt.firstDiff === hunt.approachFrames,
+  ok('6a', 'a FAKE and a REAL Buster WALK byte-identical frames right up to the beat',
+     hunt.firstDiff === hunt.approachFrames && hunt.sameWalk === true,
      `frames 0..${hunt.firstDiff - 1} byte-identical, first difference at frame ${hunt.firstDiff} ` +
-     `— the contact frame (${hunt.approachFrames} x 16ms is the first tick past the 620ms approach)`);
+     `— the beat (frame ${hunt.approachFrames} x 16ms is the first tick past the ${hunt.approachMs}ms ` +
+     `shared walk: ${hunt.walkA.steps} squares at ${hunt.stepMs}ms) · both were handed the SAME walk ` +
+     `(${hunt.sameWalk}) out of [${hunt.walkA.spawn}], ${hunt.spawnDist} squares away, ` +
+     `chosen from a ring of ${hunt.walkA.ring}`);
   ok('6b', 'and the HUD does not leak it either — same meter, same rope, same banner',
      hunt.firstHudDiff === -1 || hunt.firstHudDiff >= hunt.approachFrames,
      hunt.firstHudDiff === -1 ? `identical for all ${hunt.frames} frames`
@@ -881,10 +938,10 @@ try {
      hunt.sameDot && hunt.sameTrace,
      `seed ${hunt.bustSeed} busts on dot ${hunt.realDot} either way (${hunt.sameDot}) · ` +
      `${hunt.traceFrames} frames byte-identical · ${hunt.fakeDots} Busters drawn in the fakes-on run`);
-  ok('6d', 'the boolean is read exactly ONCE, and not before the last frame of the approach',
+  ok('6d', 'the boolean is read exactly ONCE, and not before the last frame of the shared walk',
      hunt.revealA && hunt.revealB &&
      hunt.revealA.reads === 1 && hunt.revealB.reads === 1 &&
-     hunt.revealA.at >= 620 && hunt.revealB.at >= 620,
+     hunt.revealA.at >= hunt.approachMs && hunt.revealB.at >= hunt.approachMs,
      `fake: ${hunt.revealA ? hunt.revealA.reads : '?'} read at ${hunt.revealA ? hunt.revealA.at : '?'}ms · ` +
      `real: ${hunt.revealB ? hunt.revealB.reads : '?'} read at ${hunt.revealB ? hunt.revealB.at : '?'}ms`);
 
@@ -905,6 +962,268 @@ try {
        lo >= 0 && hi > lo && hits.length === 3 && inside.length === hits.length,
        `${hits.length} occurrences, all between line ${lo} and line ${hi} of the comment-stripped file`);
   }
+
+  /* ═══ 6f/6g/6h · ⚠ THE HUNTER IS OF THE MAZE ═══════════════════════════
+   *
+   * Tim, 2026-08-26: "de hunter mag ook alleen maar op het bord spawnen en door
+   * de map lopen — die vliegen". The hunter walks; the monsters fly. This is the
+   * measurement of the first half of that, and it is a MEASUREMENT: two hundred
+   * Busters are summoned from nine squares spread across the plate, on six
+   * rounds and four dots, and every frame of every one of them is checked.
+   *
+   * The load-bearing choice is WHAT is checked. Reading the hunter's own idea of
+   * which square it is on would prove nothing — it would be the module agreeing
+   * with itself. So the DRAWN PIXEL is taken and matched back to a square, and
+   * that square has to be a lane AND has to be one of the two the hunter claims
+   * to be walking between. That is what the "flyer" control breaks, and it is
+   * why the control leaves the path intact and only moves the pixels.
+   *
+   * ⚠ AND IT IS NOT MATCHED BACK WITH B.screenToCell(). That function is wrong,
+   * and this is the first thing on the board ever to call it. applyH() divides
+   * by `H[2][0]u + H[2][1]v + 1` — it assumes the bottom-right of the matrix is
+   * 1, which is true of the forward homography solveH() builds and is NOT true
+   * of the inverse invertH() returns (measured: 0.9639 for a plate-shaped quad),
+   * so every answer comes back scaled by about 4% and lands one or two squares
+   * off. Nothing had noticed because nothing had asked: the player's own
+   * on-lane check reads its SQUARE, never its pixels. That is js/boardxl.js's
+   * defect to fix and js/boardxl.js is frozen for this piece of work, so the
+   * gate brings its own inverse — every square's centre projected once through
+   * cellToScreen(), the same forward map every drawn thing on this board goes
+   * through, and the ink matched to the nearest of them. */
+  console.log('');
+  console.log('  6f/6g/6h · the hunter walks the lanes — measured over two hundred Busters');
+
+  const hwalk = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, B = window.SwoobahBoardXL;
+    const COLS = B.MOVE.cols, ROWS = B.MOVE.rows;
+
+    /* THE GATE'S OWN DISTANCE MAP. Breadth-first over Q.legal() — the harness's
+     * own re-derivation of a legal step, the one section 2 already walks on, not
+     * the play layer's nextCell(). A distance does not depend on the order the
+     * neighbours were tried in, so this answers "how far away is that square"
+     * without borrowing a line of the code it is checking. */
+    const DIRS = [['l', -1, 0], ['r', 1, 0], ['u', 0, -1], ['d', 0, 1]];
+    function distMap(col, row) {
+      const d = new Int32Array(COLS * ROWS).fill(-1);
+      const start = row * COLS + col, q = [start];
+      d[start] = 0;
+      for (let h = 0; h < q.length; h++) {
+        const cur = q[h], c = cur % COLS, r = (cur - c) / COLS;
+        for (const dir of DIRS) {
+          const n = Q.legal(c, r, dir);
+          if (!n) continue;
+          const i = n[1] * COLS + n[0];
+          if (d[i] >= 0) continue;
+          d[i] = d[cur] + 1; q.push(i);
+        }
+      }
+      return d;
+    }
+    /* two squares are a legal STEP apart: neighbours, or the two mouths of the
+     * tunnel on a tunnel row. Anything else in a path is a jump through a wall. */
+    function adjacent(a, b) {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      if (Math.abs(dx) + Math.abs(dy) === 1) return true;
+      return dy === 0 && !!P.TUNNEL_ROWS[a[1]] &&
+             ((a[0] === 0 && b[0] === COLS - 1) || (a[0] === COLS - 1 && b[0] === 0));
+    }
+
+    /* THE GATE'S OWN INVERSE — see the block comment above for why it is not
+     * B.screenToCell(). 1653 centres, projected once. */
+    const CENTRES = new Float64Array(COLS * ROWS * 2);
+    for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
+      const p = B.cellToScreen(i, j);
+      CENTRES[(j * COLS + i) * 2] = p[0];
+      CENTRES[(j * COLS + i) * 2 + 1] = p[1];
+    }
+    function nearestCell(x, y) {
+      let best = -1, bd = Infinity;
+      for (let k = 0; k < COLS * ROWS; k++) {
+        const dx = CENTRES[k * 2] - x, dy = CENTRES[k * 2 + 1] - y;
+        const d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = k; }
+      }
+      const c = best % COLS;
+      return [c, (best - c) / COLS];
+    }
+    /* HOW FAR THE INK IS OFF THE LINE BETWEEN THE TWO SQUARES' CENTRES. This is
+     * the anti-corner-cut clause: a hunter that eased round a bend, or one that
+     * struck out for the player, leaves the segment and this number says so. */
+    function segDev(x, y, a, b) {
+      const p0 = B.cellToScreen(a[0], a[1]), p1 = B.cellToScreen(b[0], b[1]);
+      const vx = p1[0] - p0[0], vy = p1[1] - p0[1], L2 = vx * vx + vy * vy;
+      let t = L2 ? ((x - p0[0]) * vx + (y - p0[1]) * vy) / L2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      const dx = x - (p0[0] + vx * t), dy = y - (p0[1] + vy * t);
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    /* SOMEWHERE TO STAND. Lane squares taken at a fixed stride right across the
+     * board, so the claim is not "it works from the spawn corridor". */
+    const stands = [];
+    for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) if (B.isWalkable(i, j)) stands.push([i, j]);
+    const CELLS = [];
+    for (let k = 0; k < 9; k++) CELLS.push(stands[Math.floor(k * stands.length / 9)]);
+
+    const SEEDS = [1301, 1307, 1319, 1327, 1361, 1373];
+    const DOTS = [7, 91, 137, 402];
+
+    let busters = 0, frames = 0, offLane = 0, offSegment = 0, wrapFrames = 0;
+    let badPath = 0, badSpawn = 0, fellBack = 0, maxDev = 0;
+    const stageFrames = { approach: 0, lunge: 0, withdraw: 0, caught: 0 };
+    let firstBadInk = null, firstBadPath = null;
+    const ringSizes = [];
+
+    for (const seed of SEEDS) {
+      await Q.fresh(seed, false);
+      for (const cell of CELLS) {
+        const dm = distMap(cell[0], cell[1]);
+        for (const dot of DOTS) {
+          /* half of them real, half fake — a real one's LUNGE and the square it
+           * ends on are as much part of the walk as the approach is */
+          const fake = (busters % 2) === 0;
+          P.__resetWalker();
+          P.__placeAt(cell[0], cell[1]);
+          P.__forceBuster(fake, dot);
+          busters += 1;
+
+          const h0 = P.__hunter();
+          const sp = h0.spawn, sd = dm[sp[1] * COLS + sp[0]];
+          ringSizes.push(h0.ringSize);
+          if (h0.fellBack) fellBack += 1;
+          if (!B.isWalkable(sp[0], sp[1]) || sd !== P.HUNTER_SPAWN_DIST ||
+              h0.path.length - 1 !== P.HUNTER_SPAWN_DIST) {
+            badSpawn += 1;
+            if (!firstBadPath) firstBadPath = ['spawn', sp, 'dist ' + sd, 'pathLen ' + h0.path.length];
+          }
+          for (let i = 0; i < h0.path.length; i++) {
+            const a = h0.path[i];
+            if (!B.isWalkable(a[0], a[1])) {
+              badPath += 1; if (!firstBadPath) firstBadPath = ['path-off-lane', a]; break;
+            }
+            if (i + 1 < h0.path.length && !adjacent(a, h0.path[i + 1])) {
+              badPath += 1; if (!firstBadPath) firstBadPath = ['path-jump', a, h0.path[i + 1]]; break;
+            }
+          }
+          const last = h0.path[h0.path.length - 1];
+          if (last[0] !== cell[0] || last[1] !== cell[1]) {
+            badPath += 1; if (!firstBadPath) firstBadPath = ['path-misses-the-player', last, cell];
+          }
+
+          let guard = 0;
+          for (;;) {
+            if (!P.__play().hunter) break;
+            const h = P.__hunter();
+            frames += 1;
+            stageFrames[h.stage] = (stageFrames[h.stage] || 0) + 1;
+            /* THE INK, MATCHED BACK TO A SQUARE */
+            const c = nearestCell(h.x, h.y);
+            const onA = c[0] === h.col && c[1] === h.row;
+            const onB = !!h.next && c[0] === h.next[0] && c[1] === h.next[1];
+            if (!B.isWalkable(c[0], c[1])) {
+              offLane += 1;
+              if (!firstBadInk) firstBadInk = ['ink-off-lane', c, h.stage, [h.col, h.row], h.next];
+            }
+            if (!(onA || onB)) {
+              offSegment += 1;
+              if (!firstBadInk) firstBadInk = ['ink-off-segment', c, [h.col, h.row], h.next, h.stage, h.prog];
+            }
+            /* the tunnel step is drawn walking OFF the edge, so there is no
+             * segment between two centres to be on — it is counted, and the
+             * claim about it is that the square under the ink is still the
+             * mouth it is stepping out of, which the two clauses above made */
+            if (h.wrapped) wrapFrames += 1;
+            else if (h.next) {
+              const dev = segDev(h.x, h.y, [h.col, h.row], h.next);
+              if (dev > maxDev) maxDev = dev;
+              if (dev > 0.75 && !firstBadInk) {
+                firstBadInk = ['ink-off-the-line', dev, [h.col, h.row], h.next, h.stage, h.prog];
+              }
+            }
+            if (h.stage === 'caught') break;   // a real one has arrived and stays
+            P.update(Q.DT);
+            if (guard++ > 400) break;
+          }
+        }
+      }
+    }
+    P.__resetWalker();
+
+    /* ── PER ROUND DIFFERENT. Same square, same dot, twenty-four seeds. The only
+     *    thing that moves between them is the published commitment hash, so a
+     *    spawn that came from a formula would print one cell twenty-four times —
+     *    which is exactly what the old `dot x golden angle` did. */
+    const perRound = [];
+    let ringAt = 0;
+    for (let s = 1400; s < 1424; s++) {
+      await Q.fresh(s, false);
+      P.__resetWalker(); P.__placeAt(28, 23);
+      P.__forceBuster(true, 137);
+      const h = P.__hunter();
+      ringAt = h.ringSize;
+      perRound.push(h.spawn.join(','));
+      P.__resetWalker();
+    }
+    /* ── AND PER DOT DIFFERENT, inside one round. */
+    await Q.fresh(1499, false);
+    const perDot = [];
+    for (const dot of [3, 11, 33, 57, 91, 137, 208, 311, 402, 466]) {
+      P.__resetWalker(); P.__placeAt(28, 23);
+      P.__forceBuster(true, dot);
+      perDot.push(P.__hunter().spawn.join(','));
+    }
+    P.__resetWalker();
+    const tally = (a) => a.reduce((o, v) => { o[v] = (o[v] || 0) + 1; return o; }, {});
+    const uniq = (a) => Object.keys(tally(a)).length;
+    const top = (a) => Math.max.apply(null, Object.keys(tally(a)).map((k) => tally(a)[k]));
+
+    return {
+      busters, frames, offLane, offSegment, wrapFrames, badPath, badSpawn, fellBack,
+      maxDev, stageFrames, firstBadInk, firstBadPath,
+      cells: CELLS, seeds: SEEDS.length, dots: DOTS.length,
+      ringMin: Math.min.apply(null, ringSizes), ringMax: Math.max.apply(null, ringSizes),
+      ringAt,
+      perRoundSeen: perRound.length, perRoundUniq: uniq(perRound), perRoundTop: top(perRound),
+      perDotSeen: perDot.length, perDotUniq: uniq(perDot), perDotTop: top(perDot),
+      perRoundSample: perRound.slice(0, 6), perDotSample: perDot.slice(0, 6),
+      spawnDist: P.HUNTER_SPAWN_DIST,
+    };
+  });
+
+  ok('6f', 'the hunter\'s INK never leaves the lanes — not over lava, not off the board, no corner cut',
+     hwalk.offLane === 0 && hwalk.offSegment === 0 && hwalk.maxDev <= 0.75 &&
+     hwalk.frames > 8000 && hwalk.busters >= 200,
+     `${hwalk.frames} frames over ${hwalk.busters} Busters (${hwalk.cells.length} squares x ` +
+     `${hwalk.seeds} rounds x ${hwalk.dots} dots, half of them real) · ${hwalk.offLane} frames of ink ` +
+     `off a lane · ${hwalk.offSegment} frames off the two squares it claimed to be between · ` +
+     `worst departure from the line between those two centres ${hwalk.maxDev.toFixed(4)}px · ` +
+     `stages ${JSON.stringify(hwalk.stageFrames)} · ${hwalk.wrapFrames} frames stepping through the tunnel` +
+     (hwalk.firstBadInk ? ' · first ' + JSON.stringify(hwalk.firstBadInk) : ''));
+
+  /* THE RING IS SMALL, AND THAT IS THE BOARD, NOT A DEFECT. A corridor on the
+   * movement grid is about three squares wide, so the set of squares at a walked
+   * distance of exactly 11 is 3..12 squares — a handful of corridor mouths, not
+   * a circle. The claim is therefore not "many different spawns" in the
+   * abstract: it is that the draw SPREADS ACROSS THE RING THAT EXISTS and no one
+   * square takes it more than half the time. A formula of the dot — the thing
+   * this replaces — would print one square twenty-four times. */
+  ok('6g', 'it SPAWNS on a lane square on the board, the right distance out, and a different one every round',
+     hwalk.badSpawn === 0 && hwalk.fellBack === 0 && hwalk.ringAt >= 3 &&
+     hwalk.perRoundUniq >= 5 && hwalk.perRoundTop <= hwalk.perRoundSeen / 2 &&
+     hwalk.perDotUniq >= 5,
+     `${hwalk.busters} spawns, every one a lane square at a walked distance of exactly ` +
+     `${hwalk.spawnDist} (${hwalk.badSpawn} wrong, ${hwalk.fellBack} on the short-board fallback) · ` +
+     `the ring holds ${hwalk.ringMin}..${hwalk.ringMax} squares across the nine test squares, ` +
+     `${hwalk.ringAt} at the spawn corridor · there, ${hwalk.perRoundSeen} rounds on one dot gave ` +
+     `${hwalk.perRoundUniq} different spawns, the commonest taken ${hwalk.perRoundTop} times ` +
+     `(${hwalk.perRoundSample.join(' ')} ...) · and inside ONE round, ${hwalk.perDotSeen} dots gave ` +
+     `${hwalk.perDotUniq}, the commonest ${hwalk.perDotTop} (${hwalk.perDotSample.join(' ')} ...)`);
+
+  ok('6h', 'and the path it walks is contiguous — every step onto a neighbour, or through the tunnel',
+     hwalk.badPath === 0 && hwalk.busters >= 200,
+     `${hwalk.busters} paths of ${hwalk.spawnDist + 1} squares each · ${hwalk.badPath} with a jump, a ` +
+     `wall or an end that was not the player's own square` +
+     (hwalk.firstBadPath ? ' · first ' + JSON.stringify(hwalk.firstBadPath) : ''));
 
   /* ═══ 7 · THE ROPE READS DEAD, THEN LIVE ═══════════════════════════════ */
   console.log('');
@@ -1267,10 +1586,45 @@ try {
     const mid = [(shot.player[0] + shot.hunter[0]) / 2, (shot.player[1] + shot.hunter[1]) / 2];
     await page.screenshot({ path: OUT + 'XLPLAY-player-and-hunter.png', clip: clip(mid[0], mid[1], 420, 260) });
     await page.screenshot({ path: OUT + 'XLPLAY-rope-live.png', clip: clip(shot.ropeXY[0], shot.ropeXY[1], 320, 220) });
+    /* AND THE ONE TIM ASKED FOR: the hunter MID-WALK, standing on a lane. A
+     * fresh board, so nothing in the frame is a hole left by the walker, and the
+     * shot is taken 30% of the way along the shared walk — far enough in to be
+     * obviously travelling, far enough out that the corridor between the two of
+     * them is the subject of the picture. */
+    const hs2 = await page.evaluate(async () => {
+      const Q = window.__qa, P = window.SwoobahXLPlay, B = window.SwoobahBoardXL;
+      await Q.fresh(1607, false);
+      P.__resetWalker(); P.__placeAt(28, 23); P.repaint();
+      P.__forceBuster(true, 233);
+      Q.step(Math.round((P.HUNTER_APPROACH_MS * 0.30) / Q.DT));
+      P.repaint();
+      const h = P.__hunter(), pxy = P.__pos();
+      /* the same nearest-centre inverse section 6f uses, and for the same
+       * reason: B.screenToCell() divides by the wrong w */
+      let best = null, bd = Infinity;
+      for (let j = 0; j < B.MOVE.rows; j++) for (let i = 0; i < B.MOVE.cols; i++) {
+        const p = B.cellToScreen(i, j);
+        const d = (p[0] - h.x) * (p[0] - h.x) + (p[1] - h.y) * (p[1] - h.y);
+        if (d < bd) { bd = d; best = [i, j]; }
+      }
+      return {
+        x: h.x, y: h.y, cell: [h.col, h.row], next: h.next, stage: h.stage,
+        onLane: B.isWalkable(h.col, h.row), under: best, underLane: B.isWalkable(best[0], best[1]),
+        spawn: h.spawn, steps: h.approachSteps, player: pxy, playerCell: P.playerCell(),
+      };
+    });
+    const hmid = [(hs2.x + hs2.player[0]) / 2, (hs2.y + hs2.player[1]) / 2];
+    await page.screenshot({ path: OUT + 'XLPLAY-hunter-walking.png', clip: clip(hmid[0], hmid[1], 800, 440) });
+    await page.screenshot({ path: OUT + 'XLPLAY-hunter-walking-board.png' });
     console.log('');
     console.log(`  evidence · ${OUT}XLPLAY-three-circles.png  (+ player-and-hunter, rope-live close-ups)`);
     console.log(`             meter ${shot.meter} · rope live ${shot.ropeLive} at [${shot.rope}] · ` +
                 `player on [${shot.cell}] · hunter mid-approach`);
+    console.log(`           · ${OUT}XLPLAY-hunter-walking.png  (+ -board, the whole plate)`);
+    console.log(`             the hunter is on lane [${hs2.cell}] (walkable ${hs2.onLane}), stepping ` +
+                `towards [${hs2.next}], ${hs2.steps} squares out of [${hs2.spawn}] · the ink itself ` +
+                `sits on square [${hs2.under}] (walkable ${hs2.underLane}) · the player is on ` +
+                `[${hs2.playerCell}]`);
     await page.evaluate(() => { window.SwoobahXLPlay.__setManual(true); window.pinDrift(0); });
   }
 

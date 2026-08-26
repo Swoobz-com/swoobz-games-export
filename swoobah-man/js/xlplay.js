@@ -41,8 +41,11 @@
  *
  * So this file is written so that the two cannot diverge by accident:
  *
- *   • The hunter's spawn point, angle, speed, colour, size and path are derived
- *     from the event's `dot` and the player's SQUARE. Not from `fake`.
+ *   • The hunter's spawn square, path, speed, colour and size are derived from
+ *     PUBLIC data only: the event's `dot`, the player's SQUARE, the board, and
+ *     the bytes of `audit.serverSeedHashHex` — which is published at commit,
+ *     costs no draw from the tape and is different in every round. Not from
+ *     `fake`, and not from anything sealed.
  *   • `fake` is written once, into a field named __sealedFake, and read in
  *     exactly ONE place — resolveHunter(), which cannot run before the approach
  *     has finished. The gate greps this file and fails if the identifier
@@ -58,10 +61,33 @@
  *     snapshot taken when the Buster spawned, so a settled round cannot leak
  *     through the meter or through the rope's colour.
  *
- * The only permitted difference is the ending: a real one reaches you and the
- * round is over; a fake one gives up and withdraws. _qa-xl-play.mjs section 6
- * proves it the only way it can be proved: the same seed, played twice, with
- * the hunter's per-frame positions compared byte for byte.
+ * The only permitted difference is the ending: the shared walk stops on the
+ * square NEXT TO you, and there the boolean is read for the first time — a real
+ * one takes the last step onto your square and the round is over; a fake one
+ * gives up on that square and walks back out the way it came. _qa-xl-play.mjs
+ * section 6 proves it the only way it can be proved: the same seed, played
+ * twice, with the hunter's per-frame positions compared byte for byte.
+ *
+ * ── ⚠ THE HUNTER WALKS. TIM'S RULING, 2026-08-26 ──────────────────────────
+ *
+ * Tim, verbatim: "de hunter mag ook alleen maar op het bord spawnen en door de
+ * map lopen — die vliegen". The HUNTER is OF THE MAZE: it appears on a lane
+ * square that is on the board and walks the lanes to you, bound by exactly the
+ * walkability the player has — it may take the tunnel, and it may not cross
+ * lava, cut a corner or step off the plate. The MONSTERS (the tik) are the ones
+ * that FLY, and they are the asset round's job, not this file's.
+ *
+ * That makes the two threat classes different in MOVEMENT GRAMMAR and not only
+ * in skin, which is what protects the money design's best moment: a fake Buster
+ * must read as THE death approaching, never as one more monster drifting past.
+ *
+ * It also closes the last open item on the old hunter (HANDOFF section 6.5):
+ * the approach used to come from `dot x golden angle`, so the Buster on dot 33
+ * arrived from the same side in every round that has ever been played. The
+ * spawn square is now indexed out of the PUBLIC `serverSeedHashHex` — per round
+ * different, per dot different, no draw taken, nothing leaked, and byte-
+ * identical for a fake and a real by construction, because the seal is not one
+ * of its inputs.
  *
  * ── ONE RESIDUAL TELL, STATED HONESTLY ────────────────────────────────────
  * A run-up death on dot 10 EXACTLY is the one case this layer cannot make
@@ -186,17 +212,29 @@
    * are not indexed by anything, which is the simplest possible proof that the
    * speed cannot vary with the outcome or with the win size. */
   /* HOW LONG THE WORLD HOLDS. The round fires a fake on 2% of dots, so a
-   * 450-dot round is held about nine times for 620ms, plus 460ms of withdrawal
-   * — roughly ten seconds of a ninety-second round. That is the price of the
-   * scare being real, and it is the number to move if Tim wants the game to
-   * breathe faster: shortening BOTH of these shortens every Buster, real and
-   * fake, which is the only way it may ever be changed. */
-  var HUNTER_APPROACH_MS = 620;         // ring -> the player's square
-  var HUNTER_WITHDRAW_MS = 460;         // and back out again, if it was a fake
-  var HUNTER_RING_CELLS = 7.0;          // how far out it appears
-  var HUNTER_ANGLE_STEP_RAD = 2.399963229728653;   // the golden angle: successive
-                                        // dots come from clearly different sides
-                                        // instead of marching round the clock
+   * 450-dot round is held about nine times for 620ms of approach plus 434ms of
+   * withdrawal — roughly ten seconds of a ninety-second round. That is the
+   * price of the scare being real, and it is the number to move if Tim wants
+   * the game to breathe faster: HUNTER_STEP_MS shortens every Buster, real and
+   * fake, at once, which is the only way it may ever be changed.
+   *
+   * ⚠ NOT ONE OF THESE IS INDEXED BY ANYTHING. No stake, no balance, no win
+   * size, no streak, no clock, and above all not the sealed boolean (RG-C5, and
+   * the hunter rule, in the same line). */
+  var HUNTER_SPAWN_DIST = 11;           // how far out it appears, in SQUARES of
+                                        // lane path — not in pixels, and not as
+                                        // a direction: the hunter is on the board
+  var HUNTER_STEP_MS = 62;              // one square. Constant speed, always.
+  var HUNTER_WITHDRAW_CELLS = 7;        // how far a fake retreats before it is gone
+
+  /* DERIVED, and derived rather than declared so that the walk and the beat can
+   * never drift apart. The SHARED approach is every step but the last — it ends
+   * on the square next to the player, which is where the boolean is read — and
+   * the last step is the beat itself: forward onto the player for a real one,
+   * back the way it came for a fake. 10 squares x 62ms = 620ms, which is the
+   * exact dread the old ring-and-angle flight had. */
+  var HUNTER_APPROACH_MS = (HUNTER_SPAWN_DIST - 1) * HUNTER_STEP_MS;    // 620
+  var HUNTER_WITHDRAW_MS = HUNTER_WITHDRAW_CELLS * HUNTER_STEP_MS;      // 434
 
   /* ═════════════════════════════════════════════════════════════════════════
    * THE SPAWN
@@ -232,6 +270,13 @@
   var DIRS = {
     left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1],
   };
+
+  /* THE ORDER THE HUNTER'S SEARCH EXPANDS IN — up, left, down, right, fixed.
+   * A breadth-first search finds A shortest path; which one it finds depends on
+   * the order it tried the neighbours in. Writing that order down here is what
+   * turns "a shortest path" into "the same shortest path in every run of this
+   * seed", which is the whole of section 6 of the gate. */
+  var BFS_DIRS = [[0, -1], [-1, 0], [0, 1], [1, 0]];
 
   /* ═════════════════════════════════════════════════════════════════════════
    * STATE
@@ -419,28 +464,184 @@
    * ⚠ THE HUNTER
    * ═════════════════════════════════════════════════════════════════════════ */
 
+  /* ── THE LANE GRAPH, SEARCHED FROM THE PLAYER ─────────────────────────────
+   *
+   * Breadth-first over exactly the moves the player has — nextCell() is the
+   * same function stepMovement() walks on, so the hunter cannot be given a
+   * shortcut the player does not have, and it inherits the tunnel for free.
+   * The search runs FROM the player, so `prev` points back towards them from
+   * every square on the board and a path is read off by following it; and it
+   * hands back the distance map, which is how the spawn ring is found.
+   *
+   * It costs one pass over 57x29 squares per Buster — about nine times in a
+   * long round, while the world is held and nothing else is running. */
+  function bfsFromPlayer(col, row) {
+    var n = COLS * ROWS;
+    var dist = new Int32Array(n), prev = new Int32Array(n), queue = new Int32Array(n);
+    var i;
+    for (i = 0; i < n; i++) { dist[i] = -1; prev[i] = -1; }
+    var head = 0, tail = 0, start = row * COLS + col;
+    dist[start] = 0; queue[tail++] = start;
+    while (head < tail) {
+      var cur = queue[head++];
+      var c = cur % COLS, r = (cur - c) / COLS;
+      for (var k = 0; k < BFS_DIRS.length; k++) {
+        var step = nextCell(c, r, BFS_DIRS[k]);
+        if (!step) continue;
+        var idx = step[1] * COLS + step[0];
+        if (dist[idx] >= 0) continue;   // first writer wins; BFS_DIRS is the tie-break
+        dist[idx] = dist[cur] + 1;
+        prev[idx] = cur;
+        queue[tail++] = idx;
+      }
+    }
+    return { dist: dist, prev: prev };
+  }
+
+  /* ── WHICH SQUARE IT COMES FROM, OUT OF PUBLIC DATA ───────────────────────
+   *
+   * `audit.serverSeedHashHex` is the COMMITMENT — published the moment the bet
+   * is accepted, long before anything is revealed, and different in every round
+   * because the server seed is. Folding it together with the dot number gives a
+   * number that is: per round different (so the Buster on dot 33 no longer
+   * arrives from the same side in every round anyone ever plays), per dot
+   * different, free (it takes no draw off the tape, so it cannot desynchronise
+   * the round), and — the load-bearing part — IDENTICAL FOR A FAKE AND A REAL,
+   * because the seal is not one of its inputs and could not be.
+   *
+   * FNV-1a over the hex string, then over the dot, then a final avalanche so
+   * that two neighbouring dots do not land on two neighbouring squares. */
+  function publicIndex(dot, modulo) {
+    var hex = (round.audit && round.audit.serverSeedHashHex)
+      ? String(round.audit.serverSeedHashHex) : '';
+    var h = 2166136261, i;
+    for (i = 0; i < hex.length; i++) h = Math.imul(h ^ hex.charCodeAt(i), 16777619) >>> 0;
+    var k = dot | 0;
+    for (i = 0; i < 4; i++) h = Math.imul(h ^ ((k >>> (i * 8)) & 255), 16777619) >>> 0;
+    h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0;
+    h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0;
+    h ^= h >>> 16;
+    return (h >>> 0) % modulo;
+  }
+
+  /**
+   * The whole walk, decided in one place: which lane square it appears on, and
+   * the squares it will cross to reach the player.
+   *
+   * The ring is every lane square at a path-distance of EXACTLY
+   * HUNTER_SPAWN_DIST — a distance in squares WALKED, not a radius in pixels,
+   * so a spawn is never on the far side of a wall that takes forty steps to get
+   * round, and never over lava or off the plate, because a square that is not a
+   * lane is not in the graph at all. The ring is collected in row-major order
+   * rather than in the order the search happened to find it, so the index means
+   * the same thing however the search is written.
+   *
+   * THE FALLBACK. If no square is exactly that far — a player boxed into a
+   * short dead end, which this board has none of but a re-authored map could —
+   * the ring is taken at the greatest distance that IS reachable. Deterministic,
+   * and it degrades the dread rather than the correctness.
+   */
+  function hunterWalk(dot) {
+    var bfs = bfsFromPlayer(play.col, play.row), d = bfs.dist;
+    var ring = [], maxD = 0, i, j, idx;
+    for (j = 0; j < ROWS; j++) for (i = 0; i < COLS; i++) {
+      idx = j * COLS + i;
+      if (d[idx] < 0) continue;
+      if (d[idx] > maxD) maxD = d[idx];
+      if (d[idx] === HUNTER_SPAWN_DIST) ring.push(idx);
+    }
+    var fellBack = false;
+    if (!ring.length && maxD > 0) {
+      fellBack = true;
+      for (j = 0; j < ROWS; j++) for (i = 0; i < COLS; i++) {
+        idx = j * COLS + i;
+        if (d[idx] === maxD) ring.push(idx);
+      }
+    }
+    /* Nowhere to walk from at all. Not reachable on Tim's board — every lane
+     * square has a neighbour — but a hunter with no path must still be a hunter
+     * that does something rather than one that throws: it stands on the player
+     * and the beat is immediate. */
+    if (!ring.length) {
+      return { path: [[play.col, play.row], [play.col, play.row]], fellBack: true, ringSize: 0 };
+    }
+    var pick = ring[publicIndex(dot, ring.length)];
+    var path = [];
+    for (var cur = pick; cur >= 0; cur = bfs.prev[cur]) {
+      var c = cur % COLS;
+      path.push([c, (cur - c) / COLS]);
+    }
+    /* path[0] is the spawn and path[last] is the player, because `prev` points
+     * home. */
+    return { path: path, fellBack: fellBack, ringSize: ring.length };
+  }
+
+  /** The two squares the hunter is between right now, and how far along it is.
+   *  Everything drawn comes through here, so "it is on a lane" and "it is on
+   *  the pixels between two ADJACENT lane squares" are one statement and not
+   *  two — there is no expression in this file that can put it anywhere else. */
+  function hunterSegment(h) {
+    var path = h.path, n = h.approachSteps, a, b, k, i;
+    var step = HUNTER_STEP_MS;
+    if (h.stage === 'approach') {
+      k = h.t / step;
+      i = Math.floor(k);
+      if (i >= n) { a = path[n]; b = null; k = 0; } else { a = path[i]; b = path[i + 1]; k -= i; }
+    } else if (h.stage === 'lunge') {
+      a = path[n]; b = path[n + 1]; k = Math.min(1, h.t / step);
+    } else if (h.stage === 'withdraw') {
+      k = h.t / step;
+      i = Math.floor(k);
+      if (i >= h.withdrawSteps) { a = path[n - h.withdrawSteps]; b = null; k = 0; }
+      else { a = path[n - i]; b = path[n - i - 1]; k -= i; }
+    } else {
+      a = path[n + 1]; b = null; k = 0;   // caught: it is on you
+    }
+    if (!b) return { a: a, b: null, p: 0, d: [0, 0], wrapped: false };
+    /* THE TUNNEL STEP, recognised by its size. Two squares one apart are
+     * neighbours; two squares 56 columns apart are the two mouths of the
+     * tunnel, and that step goes OFF the edge, not across the plate. */
+    var dx = b[0] - a[0], dy = b[1] - a[1];
+    if (dx > 1) return { a: a, b: b, p: k, d: [-1, 0], wrapped: true };
+    if (dx < -1) return { a: a, b: b, p: k, d: [1, 0], wrapped: true };
+    return { a: a, b: b, p: k, d: [dx, dy], wrapped: false };
+  }
+
   /**
    * A Buster was emitted. Real or fake, this function does the same thing —
    * and it can, because everything it needs is in the parts of the event that
-   * are the same for both: the dot number, and where the player is standing.
+   * are the same for both: the dot number, where the player is standing, the
+   * board, and the round's published commitment hash.
    *
-   * The approach is aimed at the SQUARE, not at the pixel. That is what makes
-   * two runs off the same seed produce byte-identical hunter paths: the square
-   * is a decision the round already made (this is the dot it fired on), while
-   * the sub-pixel position depends on how the frames happened to land.
+   * The walk is decided in SQUARES, not in pixels. That is what makes two runs
+   * off the same seed produce byte-identical hunter paths: the square is a
+   * decision the round already made (this is the dot it fired on), while the
+   * sub-pixel position depends on how the frames happened to land.
    */
   function onBuster(evt) {
     /* The world stops here. Snapping the player to the centre of the square is
      * part of it: the Buster catches you ON a square, and it also makes the
-     * approach's target and the player's drawn position the same point. */
+     * walk's destination and the player's drawn position the same point. */
     play.prog = 0;
     play.stalled = false;
     play.hudHold = play.preDotHud || readout();   // the meter freezes — see above
 
+    var walk = hunterWalk(evt.dot);
+    /* EVERY STEP BUT THE LAST is the shared approach; the last one is the beat.
+     * A path of length 2 (a spawn adjacent to the player, or the degenerate
+     * case above) is all beat and no approach, which is correct rather than
+     * special-cased. */
+    var approachSteps = Math.max(0, walk.path.length - 2);
+
     play.hunter = {
       dot: evt.dot,
-      col: play.col, row: play.row,
-      angle: (evt.dot * HUNTER_ANGLE_STEP_RAD) % TAU,
+      target: [play.col, play.row],
+      path: walk.path,
+      approachSteps: approachSteps,
+      approachMs: approachSteps * HUNTER_STEP_MS,
+      withdrawSteps: Math.min(HUNTER_WITHDRAW_CELLS, approachSteps),
+      fellBack: walk.fellBack,
+      ringSize: walk.ringSize,
       stage: 'approach',
       t: 0,
 
@@ -453,45 +654,38 @@
     };
   }
 
-  /** The approach ran to the end. THIS IS THE ONLY PLACE THE BOOLEAN IS READ,
-   *  and it cannot be called before the last frame of the approach. */
+  /** The shared walk ran to the end and the hunter is standing on the square
+   *  NEXT TO YOU. THIS IS THE ONLY PLACE THE BOOLEAN IS READ, and it cannot be
+   *  called before the last frame of that walk.
+   *
+   *  Both endings are one step long and both start from this square, so the
+   *  frame this runs on is still drawn at identical pixels either way — the
+   *  picture only parts on the frame AFTER it. A real one takes the step onto
+   *  you; a fake one turns on the spot and walks back out. */
   function resolveHunter(h) {
     h.__revealReads += 1;
     h.__revealedAtMs = h.t;
     var wasFake = h.__sealedFake === true;
     h.__sealedFake = 'read';
-    if (wasFake) {
-      h.stage = 'withdraw';
-      h.t = 0;
-      play.hudHold = null;              // the world starts again
-    } else {
-      h.stage = 'caught';
-      h.t = 0;
-      play.hudHold = null;
-      play.banner = 'THE BUSTER GOT YOU';
-    }
+    play.hudHold = null;                // the world starts again, for both
+    h.t = 0;
+    h.stage = wasFake ? 'withdraw' : 'lunge';
   }
 
-  /** Where the hunter is, in canvas pixels. A pure function of its square, its
-   *  angle and its progress — recomputed from the grid every frame so a resize
-   *  cannot strand it in stale pixels. */
+  /** Where the hunter is, in canvas pixels. Interpolated along the segment it
+   *  is walking, centre to centre, exactly as the player is — recomputed from
+   *  the grid every frame so a resize cannot strand it in stale pixels. */
   function hunterPos(h) {
-    var anchor = B.cellToScreen(h.col, h.row);
-    var s = cellPx(h.col, h.row);
-    var ring = [anchor[0] + Math.cos(h.angle) * s * HUNTER_RING_CELLS,
-                anchor[1] + Math.sin(h.angle) * s * HUNTER_RING_CELLS];
-    var p, k;
-    if (h.stage === 'approach') {
-      p = Math.min(1, h.t / HUNTER_APPROACH_MS);
-      k = p * p;                        // it accelerates as it closes
-      return [ring[0] + (anchor[0] - ring[0]) * k, ring[1] + (anchor[1] - ring[1]) * k];
-    }
-    if (h.stage === 'withdraw') {
-      p = Math.min(1, h.t / HUNTER_WITHDRAW_MS);
-      k = 1 - (1 - p) * (1 - p);        // and it gives up slowing down
-      return [anchor[0] + (ring[0] - anchor[0]) * k, anchor[1] + (ring[1] - anchor[1]) * k];
-    }
-    return anchor;                      // caught: it is on you
+    var g = hunterSegment(h);
+    var here = B.cellToScreen(g.a[0], g.a[1]);
+    if (!g.b) return here;
+    var s = cellPx(g.a[0], g.a[1]);
+    /* Across the tunnel it walks OFF the edge and arrives at the far mouth
+     * instantly — interpolating between the two mouths would sweep it across
+     * the whole plate, over every wall on the way. Same rule as screenPos(). */
+    if (g.wrapped) return [here[0] + g.d[0] * s * g.p, here[1] + g.d[1] * s * g.p];
+    var there = B.cellToScreen(g.b[0], g.b[1]);
+    return [here[0] + (there[0] - here[0]) * g.p, here[1] + (there[1] - here[1]) * g.p];
   }
 
   function updateHunter(dtMs) {
@@ -499,9 +693,14 @@
     if (!h) return;
     h.t += dtMs;
     if (h.stage === 'approach') {
-      if (h.t >= HUNTER_APPROACH_MS) { h.t = HUNTER_APPROACH_MS; resolveHunter(h); }
+      if (h.t >= h.approachMs) { h.t = h.approachMs; resolveHunter(h); }
+    } else if (h.stage === 'lunge') {
+      /* Contact. The banner is printed HERE rather than at the reveal, so the
+       * word lands on the frame the hunter lands on — and it needs no second
+       * look at the boolean, because only a real one is ever in this stage. */
+      if (h.t >= HUNTER_STEP_MS) { h.stage = 'caught'; h.t = 0; play.banner = 'THE BUSTER GOT YOU'; }
     } else if (h.stage === 'withdraw') {
-      if (h.t >= HUNTER_WITHDRAW_MS) play.hunter = null;
+      if (h.t >= h.withdrawSteps * HUNTER_STEP_MS) play.hunter = null;
     }
     /* 'caught' has no end: the round is over and it stays on you until the next
      * bet clears it. */
@@ -785,7 +984,12 @@
 
     if (play.hunter) {
       var hp = hunterPos(play.hunter);
-      drawHunter(ctx, hp[0], hp[1], cellPx(play.hunter.col, play.hunter.row));
+      /* sized off the square it is STANDING ON, not off the player's — the
+       * plate is drawn in perspective, so a square at the top of the board is
+       * smaller than one at the bottom and a hunter that kept one size while it
+       * walked would visibly grow and shrink against the stone it is on. */
+      var hg = hunterSegment(play.hunter);
+      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));
     }
   }
 
@@ -866,13 +1070,25 @@
    * frame comparison of two runs is only meaningful at a fixed dt.
    * ═════════════════════════════════════════════════════════════════════════ */
 
+  /* WHAT THE GATE IS ALLOWED TO SEE. The drawn point, the two squares it is
+   * between, and the walk it was given — every one of them public data or a
+   * consequence of public data. The sealed boolean is NOT in here and must
+   * never be: a probe that hands out the answer would make the gate that proves
+   * fake and real are identical a gate that could not be trusted. */
   function __hunterProbe() {
     var h = play.hunter;
     if (!h) return null;
-    var p = hunterPos(h);
+    var p = hunterPos(h), g = hunterSegment(h);
     return {
       x: p[0], y: p[1], stage: h.stage, t: h.t, dot: h.dot,
-      col: h.col, row: h.row, angle: h.angle,
+      col: g.a[0], row: g.a[1],
+      next: g.b ? [g.b[0], g.b[1]] : null,
+      prog: g.p, wrapped: g.wrapped,
+      spawn: [h.path[0][0], h.path[0][1]],
+      target: [h.target[0], h.target[1]],
+      path: h.path.map(function (c) { return [c[0], c[1]]; }),
+      approachSteps: h.approachSteps, approachMs: h.approachMs,
+      withdrawSteps: h.withdrawSteps, fellBack: h.fellBack, ringSize: h.ringSize,
       revealReads: h.__revealReads, revealedAtMs: h.__revealedAtMs,
     };
   }
@@ -896,7 +1112,8 @@
     SPAWN: SPAWN, TUNNEL_ROWS: TUNNEL_ROWS,
     PLAYER_SPEED_CELLS_PER_S: PLAYER_SPEED_CELLS_PER_S,
     HUNTER_APPROACH_MS: HUNTER_APPROACH_MS, HUNTER_WITHDRAW_MS: HUNTER_WITHDRAW_MS,
-    HUNTER_RING_CELLS: HUNTER_RING_CELLS, HUNTER_ANGLE_STEP_RAD: HUNTER_ANGLE_STEP_RAD,
+    HUNTER_SPAWN_DIST: HUNTER_SPAWN_DIST, HUNTER_STEP_MS: HUNTER_STEP_MS,
+    HUNTER_WITHDRAW_CELLS: HUNTER_WITHDRAW_CELLS,
     PLAYER_RADIUS_CELLS: PLAYER_RADIUS_CELLS, ROPE_RADIUS_CELLS: ROPE_RADIUS_CELLS,
     HUNTER_RADIUS_CELLS: HUNTER_RADIUS_CELLS, ROPE_RING_FRAC: ROPE_RING_FRAC,
     PLAYER_FILL: PLAYER_FILL, ROPE_DEAD_STROKE: ROPE_DEAD_STROKE,
