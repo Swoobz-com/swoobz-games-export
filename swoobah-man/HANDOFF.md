@@ -246,6 +246,22 @@ start_image = locally-made solid green frame at the anchor's measured background
 = the anchor, so the clip's last frame IS the landed pose the engine freezes on. nano-banana is
 fine for in-scene style boards but the keyscreen anchor went through seedream_v5_pro. Spend this
 stretch: ~74 cr (10 style board · 3+3 anchors · 26+26 clips · misc), balance ~520.
+TIM'S ROPE-APPENDIX RULING (2026-08-27) — settled, supersedes the walk-onto-lane-cell grab:
+Tim asked "als de baan 1 weg is kan je er niet omheen sturen?" and that question exposed a REAL
+design gap the gates had missed (they drive the module, not the walk): the grab square was a
+ring-road LANE cell carrying a dot, arrival order is eat-dot-then-grab, and relight needs ALL
+dots — so after 1.00x a board could never be cleared without being cashed out (146/154 rope
+positions), making the ~5-board ride to the 5000x cap unreachable in the real playable game
+while the module-level sims said it exists. Tim's fix, verbatim-adjacent: *"kunnen we niet een
+extra walk path openen op dat moment buiten de dots — hij valt buiten [de] ring en dan wordt er
+een walking path geopened waar de rope valt; die square wordt opgelicht, gloeiend warm met gele
+kleur."* THE DESIGN: the rope's own rim cell (already outside the lanes, already exactly one
+lane neighbour) becomes a walkable APPENDIX with NO dot; the path onto it OPENS at 1.00x and
+the stone glows warm yellow (#ffd166 family); stepping in = the deliberate cash-out; passing on
+the ring does nothing anymore; the hunter may NEVER enter the appendix; relight is never
+blocked because every dot lives on the normal lanes. EV untouched (martingale). Engine frozen —
+this is all js/xlplay.js + gate work.
+
 STYLE-DRIFT LESSON (Tim caught it, 2026-08-26): every in-scene still generated with a
 hand-authored style-lock ("soft painterly PBR, cozy-dungeon...") drifted the magma from the
 plate's hue 10deg / sat 0.95 (RGB 194/42/10) to hue 21-24deg / sat 0.63-0.70 (peach wash) and
