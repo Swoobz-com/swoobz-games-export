@@ -530,7 +530,7 @@ of the `#screen` box-shadow** (`styles.css:139`) — that would be a fifth.
 gauge needle + bezel, the mote, won-history pills, the card label placard colour, the
 `0.06` gold hairline inside every recess. Gold never lands on an interactive border.
 
-**Rose job map (danger only):** the settled-loss delta and the Warden's line in the help
+**Rose job map (danger only):** the settled-loss delta and the Buster paragraph in the help
 overlay. **Not** the history strip — AUTOMAT `:1925` colours a past loss `faint`, and
 `:9-11` argues why.
 
@@ -761,9 +761,9 @@ the canvas is painted beneath its own opaque bitmap and would be invisible). See
 │ │        [ arc + pips + needle ]            │ │  cyan arc, gold needle
 │ └───────────────────────────────────────────┘ │
 │ CASH VALUE                                    │  mono 11 / 700 / 0.2em / muted-lift
-│ 1,024.00        12.80x                        │  mono 40 gold  +  mono 18 value-hi
+│ 128.14          12.81x                        │  mono 40 gold  +  mono 18 value-hi
 │ ─────────────────────────────────────────     │  hairline
-│ DOTS 14                          NEXT 13.06x  │  mono 11 / muted-lift
+│ DOTS 770                         NEXT 12.85x  │  mono 11 / muted-lift
 └───────────────────────────────────────────────┘
         12px
 ┌── .card  SET YOUR RUN ───────────────────────┐
@@ -782,7 +782,7 @@ the canvas is painted beneath its own opaque bitmap and would be invisible). See
         12px
 ┌── .dock (bare, NOT a card) ──────────────────┐
 │ ███  START RUN  ███                           │  the CTA, full width, cyan wash
-│ Cash out by walking into the GATE             │  mono 11 / muted-lift, centered
+│ Cash out on the ROPE — live from 1.00x        │  mono 11 / muted-lift, centered
 │ [ d-pad: hidden on desktop ]                  │
 └───────────────────────────────────────────────┘
         12px
@@ -812,7 +812,7 @@ the retrospective cards. Same shape.
 ### 5.6 ZONE 3 — statusbar (40px)
 
 ```
-[ EVERY DOT +2% · ~1.96% CHANCE IT IS YOUR LAST · SKILL DOES NOT CHANGE YOUR RETURN ]  ...  [ 60 fps ] [ ENGINE ]
+[ RUN UP TO 1.00x · 96% GET WHOLE · THEN +0.35% A DOT · SKILL DOES NOT CHANGE YOUR RETURN ]  ...  [ 60 fps ] [ ENGINE ]
 ```
 
 - `border-top: 1px solid var(--rule)`, no background, no radius
@@ -859,7 +859,7 @@ Dock interior at `<=900px`:
 │ │   [▲]     │  │                                     │   │
 │ │ [◀][▼][▶] │  │            START RUN                │   │
 │ └───────────┘  └─────────────────────────────────────┘   │
-│ Cash out by walking into the GATE                         │
+│ Cash out on the ROPE — live from 1.00x                    │
 └───────────────────────────────────────────────────────────┘
 ```
 
@@ -1541,13 +1541,13 @@ already keyed to the same number. The only change is the shadow hue.
   <div class="k">CASH VALUE</div>
   <div class="row">
     <div class="v" id="cash">0.00</div>
-    <div class="mult idle" id="mult">0.00x</div>
+    <div class="mult idle" id="mult">0.000x</div>
   </div>
 </div>
 
 <div class="sub">
   <span>DOTS <b id="rung">0</b></span>
-  <span>NEXT <b id="next">1.01x</b></span>
+  <span>NEXT <b id="next">0.025x</b></span>
 </div>
 ```
 
@@ -1589,7 +1589,7 @@ safe.
     <button class="cta" id="cta" type="button">START RUN</button>
   </div>
   <div class="cta-hint" id="cta-hint">
-    <span>Cash out by <b>walking into the GATE</b></span>
+    <span>Cash out on the <b>ROPE</b> — live from <b>1.00x</b></span>
   </div>
 </div>
 ```
@@ -1631,7 +1631,7 @@ flattening is safe as long as the four `data-dir` attributes survive — they do
 
 ```html
 <footer class="legend">
-  <span class="tape">EVERY DOT +2% · ~1.96% CHANCE IT IS YOUR LAST · SKILL DOES NOT CHANGE YOUR RETURN</span>
+  <span class="tape">RUN UP TO 1.00x · 96% GET WHOLE · THEN +0.35% A DOT · SKILL DOES NOT CHANGE YOUR RETURN</span>
   <div class="spacer"></div>
   <div class="dev">
     <span id="fps" class="ghost">— fps</span>
@@ -1643,21 +1643,31 @@ flattening is safe as long as the four `data-dir` attributes survive — they do
   <div class="card">
     <div class="eyebrow">HOW IT WORKS</div>
     <h4>Driving</h4>
-    <p><b>Arrows / WASD</b> or swipe to drive. <b>P</b> pauses. Start your turn
-       <b>before</b> a junction — cornering gains you about a tile on a pursuer.</p>
+    <p><b>Arrows / WASD</b> or swipe to drive. <b>P</b> pauses. Driving picks which dots
+       you eat and when — the round was decided by the server before you moved, so it
+       cannot pick what they pay.</p>
+    <h4>The run-up</h4>
+    <p>You start on <b>0.00x</b> and climb <b>+0.025x</b> a rung, <b>40</b> rungs to
+       <b>1.00x</b>. The Buster is live from the first dot: <b>96</b> runs in <b>100</b>
+       get whole, and the <b>4</b> that do not are the whole house edge.</p>
     <h4>The ladder</h4>
-    <p>Every dot is <b>+2%</b> and carries a <b>~1.96%</b> chance of being your last.
-       One dot hides the <b>WARDEN</b>. It looks like every other dot, and which one it
-       is was decided by the server before you moved.</p>
-    <h4>The hunters</h4>
-    <p>Hunters cost you <b>time, not money</b>. Contact is a stun and a knockback.</p>
+    <p>From <b>1.00x</b> every dot is <b>+0.35%</b>, and <b>1.00x</b> is the floor from
+       then on — the meter can be cut, never below your stake. The top is the
+       <b>5000.00x</b> cap at rung <b>2438</b>, where the run cashes itself.</p>
+    <h4>The monsters and the Buster</h4>
+    <p>A monster deals a <b>tik</b> — exactly <b>2%</b> of dots. It costs progress, never
+       your run: <b>4</b> rungs (<b>0.10x</b>) in the run-up, about <b>10%</b> on the
+       ladder. The <b>BUSTER</b> is the only thing that takes everything, and it is rare
+       — about <b>0.14%</b> of dots up the ladder, <b>0.34%</b> on the floor rung. Some
+       approaches are fakes, and you cannot tell until it reaches you.</p>
     <h4>Cashing out</h4>
-    <p>Walk into the <b>GATE</b> to bank your haul. Reach <b>5000.00x</b> and the run
-       auto-cashes.</p>
+    <p>The <b>ROPE</b> falls on dot <b>10</b> and stays where it fell. It is dead until
+       the meter reaches <b>1.00x</b>, so the earliest cash-out is your stake back, never a
+       loss. Walk onto it after that and you bank the meter.</p>
     <h4>Fairness</h4>
-    <p>Your skill does not change your expected return. Cashing out on the first dot and
-       playing to the cap pay the same on average — <b>96.00%</b>. Arcade score has no
-       cash value.</p>
+    <p>Your skill does not change your expected return. Cashing out on the first dot you
+       can and playing to the cap pay the same on average — <b>96.00%</b>, and so does
+       every rule in between. Arcade score has no cash value.</p>
     <p>Prototype: balance, wallet and the provably-fair commitment are <b>mocked
        client-side</b>. Not a real-money build.</p>
     <p class="compliance">PLAY SAFE · SET LIMITS BEFORE YOU PLAY</p>
