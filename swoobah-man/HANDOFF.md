@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read 🟢 SESSION 23 first — it is the newest, it is a complete
+For the next Opus 5 session. **Read 🟤 SESSION 24 first — a short delta on 🟢 SESSION 23, which is a complete
 zero-context brief, and it GOVERNS. Then ⬜ SESSION 22b for the security work, then ⚪ SESSION 22,
 which governs the ROUND. Then 🟡 SESSION 21, which governs the MONEY design and its reasoning, and which Tim cleared
 the chat right after writing, so it is the only record of that design conversation. Then the 🟣 SESSION 18 BRIEF, which governs the BOARD and
@@ -176,6 +176,66 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 **`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
 `swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
 `spec-vs-artwork-agreement-gate`.
+
+---
+
+# 🟤 SESSION 24 (2026-08-26) — THE TWO §5.5 FIXES ARE IN. A SHORT DELTA ON SESSION 23.
+
+*Written by the orchestrator the same day as SESSION 23, which remains the governing zero-context
+brief — read it in full; this block only records what changed after it. HEAD is now `8b5fc3e`.*
+
+## 1 · What landed — two commits, both maker→verifier→re-verified
+
+```
+8b5fc3e  UI-SPEC's money copy now describes the XL game
+c3d3ba8  screenToCell tells the truth, and the play gate can prove itself in one run
+```
+
+Both items were SESSION 23 §5.5, authorized as "fix these two while art is being discussed".
+Method: codotty built the homography fix, an opus docs agent rewrote the UI-SPEC money copy,
+verotty adversarially verified BOTH (verdict round 1: FAIL, 2 majors — both fixed by their own
+makers), and the orchestrator re-derived every decisive number itself before committing.
+
+- **`B.screenToCell()` is fixed**: the inverse homography is normalised by its own `[2][2]`
+  (applyH assumes it is 1; invertH's wasn't — 0.9639, hence 1–2 squares off), with a fail-closed
+  guard on a degenerate constant. **The play gate is now `44 of 44` assertions, `8` controls red**
+  (supersedes SESSION 23's 41/7): new 0b/0c prove the round trip over all 1653 cells + 20
+  off-centre probes; new control `screendenorm` re-introduces the bug and turns exactly 0b/0c red.
+  Sections 6f–6h deliberately KEEP their own nearest-centre inverse — independence, not avoidance.
+- **`docs/UI-SPEC.md` no longer discloses the 25×50 maths.** Statusbar tape, dock hint, help
+  overlay, HAUL mock (re-based onto real rung 730: 12.81x → NEXT 12.85x, $128.14 flat-$10,
+  DOTS 770 = 40+730) and the idle placeholders (`0.000x`/`0.025x` — both engines print THREE
+  decimals below 10x) all rewritten from source. The pellet bonus is not described as active.
+  Non-money residuals (old-chassis file pointers, `.cta.gate` naming, the whole doc still
+  targeting `index.html`/`js/ui.js`) are deliberately left; the doc needs a target-swap pass
+  before it drives an XL lobby.
+
+## 2 · New learnings, paid for this stretch
+
+- **A sweep that keeps the parent's resource bound is flaky by construction.** Control children
+  bound `5340 + (pid % 180)` while the parent's server stayed bound until `finally`; a band
+  collision killed a child before any assertion ran and the row read like a control failure.
+  Root cause was verifier-PROVEN (squat the band → exact same row; pristine HEAD showed it too).
+  Fix: close the parent's server before the sweep. **A flake attributed to a control may be
+  harness infrastructure — reproduce it on the unmodified baseline before blaming the change.**
+- **A suggested display value must be checked against the formatter that prints it.** The
+  verifier suggested `0.03x` for the idle NEXT; both engines print three decimals below 10x
+  (38 two-decimal collisions in the first 600 rungs is WHY), so `formatMultiplier(250n)` is
+  `0.025x` and `0.03x` is a string the engine cannot produce. The docs maker checked and
+  rejected it — that is the loop working.
+- **12.80x is not on the ladder.** Mock numbers must be actual `LADDER[]` readouts (rung 730 =
+  `128143n` → 12.81x), not round numbers stepped by a ratio.
+
+## 3 · Unchanged
+
+Everything else in SESSION 23 stands: the art is next and WAITS ON TIM (identity, style, palette;
+credits only on his explicit go, batch by batch); the swap surface is the ART CONSTANTS block +
+three draw functions in `js/xlplay.js`; the presentation gates that must survive art (hunter
+indistinguishability, on-lane ink, RG-C5, frame-loop discipline); the open items in §6 (bonus,
+rope contrast 2.79:1 stroke-vs-fill, spawn-ring ±1 band, `__delayDotTape`, RGS jobs). The four
+original money files and the three XL engine files are byte-identical — verified this session:
+`math 1ac89c85 · round ef1de09a · tables adf5f71c · entities 093c2fda · xlmath 4e5b626e ·
+xlround 09decefa · xlplay 040cd35b`.
 
 ---
 
