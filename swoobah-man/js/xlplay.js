@@ -185,8 +185,6 @@
   var ROPE_LIVE_HALO = 'rgba(255,209,102,0.42)';
   var ROPE_LIVE_HALO_FRAC = 1.40;
   var ROPE_LIVE_CORE_FRAC = 0.34;
-  var ROPE_REFUSE_STROKE = '#ff5d5d';
-  var ROPE_REFUSE_MS = 620;             // how long a refused grab shows itself
 
   /* THE HUNTER — blood. Same rim treatment as the player so it reads over the
    * orange lava as well as over the stone. */
@@ -294,8 +292,14 @@
     stalled: false,                     // the tape was late; hold at this square
 
     hunter: null,
-    ropeCell: null, grabCell: null,
-    refuseUntilMs: 0,
+    /* ⚠ `ropeNeighbourCell` (was `grabCell`, renamed 2026-08-27 — Tim's
+     * rope-appendix ruling made the OLD name a lie). It is the appendix's
+     * one lane neighbour, kept ONLY so drawRope()/the HUD/the gate can find
+     * where the appendix is anchored — it is DISPLAY/DERIVATION DATA ONLY.
+     * Nothing in this file may read it to decide whether to grab the rope;
+     * that decision lives in exactly one place, onArrive(), and it is keyed
+     * on `play.ropeCell` (the appendix itself), never on this. */
+    ropeCell: null, ropeNeighbourCell: null,
 
     meterBps: 0n,                       // the meter, off the round's 'dot' event
     hudHold: null,                      // the frozen readout while a Buster closes
@@ -306,6 +310,7 @@
     manual: false,                      // the harness owns the clock (gate only)
     tunnelWraps: 0,
     eatCalls: 0,                        // how many times eatDot was ASKED
+    grabAsks: 0,                        // how many times grabRope was ASKED (onArrive only)
   };
 
   var needsPaint = null;                // the page hands us its painter at init
@@ -335,7 +340,40 @@
     return [nc, nr, wrapped];
   }
 
-  function canGo(d) { return d ? nextCell(play.col, play.row, d) !== null : false; }
+  /* ── ⚠ THE APPENDIX — Tim's rope-appendix ruling, 2026-08-27 ────────────
+   *
+   * The rope's own rim cell (`play.ropeCell`, set on 'rope-drop') is not a
+   * lane — B.isWalkable() says no, and it always will, because that answer
+   * is the board's alone and the board is frozen for this piece of work. It
+   * becomes a walkable DEAD-END APPENDIX off its one lane neighbour
+   * (`play.ropeNeighbourCell`, from ropeNeighbourCellFor() — display/
+   * derivation data only, see the field's own comment) the instant the meter reads
+   * 1.00x, and closes again for nothing — a busted or cashed round drops
+   * `play.ropeCell` back to null on the next commit, same as today.
+   *
+   * appendixOpen() is the ONE place that answers "is the path open right
+   * now", and it asks RD.ropeIsLive() directly rather than keeping a second
+   * opinion — the same discipline the rope's own drawing already follows
+   * (hud().ropeLive). playerNextCell() is nextCell() plus that one
+   * exception, and it is used ONLY by the player's own movement (canGo,
+   * screenPos, stepMovement) — never by the hunter. The hunter's BFS
+   * (bfsFromPlayer) calls nextCell() directly and always will: its
+   * walkability stays on the ROUTE lanes only, appendix open or not, which
+   * is what keeps a Buster from ever entering or spawning in it. */
+  function appendixOpen() {
+    return play.ropeCell !== null && RD.ropeIsLive(round);
+  }
+
+  function playerNextCell(col, row, d) {
+    var n = nextCell(col, row, d);
+    if (n) return n;
+    if (!appendixOpen()) return null;
+    var nc = col + d[0], nr = row + d[1];
+    if (nc === play.ropeCell[0] && nr === play.ropeCell[1]) return [nc, nr, false];
+    return null;
+  }
+
+  function canGo(d) { return d ? playerNextCell(play.col, play.row, d) !== null : false; }
 
   /** Where the circle actually is, in canvas pixels.
    *
@@ -348,7 +386,7 @@
   function screenPos() {
     var here = B.cellToScreen(play.col, play.row);
     if (!play.dir || play.prog <= 0) return here;
-    var n = nextCell(play.col, play.row, play.dir);
+    var n = playerNextCell(play.col, play.row, play.dir);
     if (!n) return here;
     if (n[2]) {
       var s = cellPx(play.col, play.row);
@@ -371,7 +409,7 @@
    * or the screen keeps the old frame. Listing them rather than repainting on
    * everything keeps a 466-dot repaint off the hot path. */
   var REPAINT_ON = {
-    commit: 1, 'rope-drop': 1, 'rope-not-live': 1, whole: 1,
+    commit: 1, 'rope-drop': 1, whole: 1,
     relight: 1, buster: 1, cashout: 1, bust: 1, reset: 1,
   };
 
@@ -413,21 +451,25 @@
 
       case 'rope-drop':
         play.ropeCell = [evt.cell[0], evt.cell[1]];
-        play.grabCell = grabCellFor(play.ropeCell);
+        play.ropeNeighbourCell = ropeNeighbourCellFor(play.ropeCell);
         break;
 
       case 'whole':
-        /* The rope goes live on this dot. A player who is standing on the grab
-         * square right now asked for it already and was refused, so ask again
-         * on their behalf — otherwise the one square where the answer just
-         * changed is the one square that never gets re-asked. */
-        if (play.grabCell && play.col === play.grabCell[0] && play.row === play.grabCell[1]) {
-          RD.grabRope(round);
-        }
-        break;
-
-      case 'rope-not-live':
-        play.refuseUntilMs = play.clockMs + ROPE_REFUSE_MS;
+        /* THE APPENDIX OPENS HERE. Tim's ruling: the rope's own rim cell — a
+         * dead end off the lane neighbour, no dot on it — becomes walkable
+         * the instant the meter reads 1.00x, and stepping onto it is the
+         * deliberate cash-out (see onArrive()). There is nothing to DO on
+         * this event: drawRope() reads the new state through hud().ropeLive
+         * on the very next repaint (REPAINT_ON below), and the path itself
+         * opens through appendixOpen(), which reads RD.ropeIsLive() live —
+         * this layer keeps no second opinion about when the rope is live.
+         *
+         * The old code re-asked grabRope() here for a player already parked
+         * on the grab square, because under the OLD design that square WAS
+         * the cash-out and the answer had just changed under their feet. It
+         * cannot happen any more: the appendix did not exist a frame ago, so
+         * there is no square a player could already be standing on that just
+         * became the cash-out. Nothing to re-ask. */
         break;
 
       case 'relight':
@@ -769,11 +811,31 @@
     return true;
   }
 
-  /** Everything that happens because the player ARRIVED on a square. */
+  /** Everything that happens because the player ARRIVED on a square.
+   *
+   *  ⚠ Tim's rope-appendix ruling. Arrival on the LANE neighbour (the old
+   *  `play.grabCell`, now `play.ropeNeighbourCell` — display data only, see
+   *  its own comment) does nothing any more — it is an ordinary lane square
+   *  now, dot and all, and walking past it must not settle the round (the
+   *  `grabonpass` control restores the old check here and turns the
+   *  ride-through assertion red). Arrival on the APPENDIX itself
+   *  (`play.ropeCell`) is the deliberate cash-out, and it can only happen at
+   *  all because playerNextCell() only ever lets the player step there
+   *  while appendixOpen() is true — so this call is never refused in
+   *  practice; it is written as a plain call rather than a guarded one
+   *  because the guard already happened one step earlier, at the wall.
+   *
+   *  `play.grabAsks` counts every time this call is REACHED, incremented
+   *  immediately before it — same shape as `play.eatCalls` counting every
+   *  `RD.eatDot()` ask. It is what makes "grabRope is never called by
+   *  movement" (12a, 12d) a claim about the CALL, not about `R.grabRope`'s
+   *  own writable-ness: `window.SwoobahXLRound` is frozen (js/xlround.js),
+   *  so a page-side monkey-patch of `R.grabRope` is INERT in sloppy mode
+   *  (the same silent-no-op the privacy test in section 11 measures) and a
+   *  spy built on one is a dead instrument that can never fail. */
   function onArrive() {
-    if (play.grabCell && play.col === play.grabCell[0] && play.row === play.grabCell[1]) {
-      /* Refused grabs are free and take nothing: grabRope() returns false and
-       * emits 'rope-not-live', which is where the feedback is set. */
+    if (play.ropeCell && play.col === play.ropeCell[0] && play.row === play.ropeCell[1]) {
+      play.grabAsks += 1;
       RD.grabRope(round);
     }
   }
@@ -808,7 +870,7 @@
       if (budget < need) { play.prog += budget; return; }
       budget -= need;
 
-      var n = nextCell(play.col, play.row, play.dir);
+      var n = playerNextCell(play.col, play.row, play.dir);
       if (!n) { play.dir = null; play.prog = 0; return; }
       play.col = n[0]; play.row = n[1]; play.prog = 0;
       if (n[2]) play.tunnelWraps += 1;
@@ -843,7 +905,6 @@
      * it must not keep the frame loop alive. Only an approach and a withdrawal
      * are moving pictures. */
     if (play.hunter && play.hunter.stage !== 'caught') return true;
-    if (play.refuseUntilMs > play.clockMs) return true;
     return roundRunning();
   }
 
@@ -851,12 +912,15 @@
    * THE ROPE
    * ═════════════════════════════════════════════════════════════════════════ */
 
-  /** The one lane square that touches this ring cell — the place you stand to
-   *  grab it. The ring is defined as "a border cell that is not a lane and
-   *  touches EXACTLY ONE lane" (SPEC-XL-ROUND section 0b), so this search can
-   *  only ever find one, and it is re-derived from the board rather than stored
-   *  so a map edit cannot leave it pointing at a wall. */
-  function grabCellFor(cell) {
+  /** The one lane square that touches this ring cell — DISPLAY/DERIVATION
+   *  ONLY (see `play.ropeNeighbourCell`'s own comment): since Tim's
+   *  rope-appendix ruling this is no longer "the place you stand to grab
+   *  it" — stepping ONTO the appendix itself is. The ring is defined as "a
+   *  border cell that is not a lane and touches EXACTLY ONE lane"
+   *  (SPEC-XL-ROUND section 0b), so this search can only ever find one, and
+   *  it is re-derived from the board rather than stored so a map edit
+   *  cannot leave it pointing at a wall. */
+  function ropeNeighbourCellFor(cell) {
     var d = [[-1, 0], [1, 0], [0, -1], [0, 1]], found = null;
     for (var i = 0; i < d.length; i++) {
       var x = cell[0] + d[i][0], y = cell[1] + d[i][1];
@@ -944,7 +1008,7 @@
     ctx.restore();
   }
 
-  function drawRope(ctx, x, y, s, isLive, refusing) {
+  function drawRope(ctx, x, y, s, isLive) {
     var r = ROPE_RADIUS_CELLS * s;
     ctx.save();
     if (isLive) {
@@ -955,7 +1019,6 @@
       disc(ctx, x, y, r, ROPE_DEAD_FILL);
       ring(ctx, x, y, r * ROPE_RING_FRAC, r * ROPE_DEAD_WIDTH_FRAC, ROPE_DEAD_STROKE);
     }
-    if (refusing) ring(ctx, x, y, r * 1.32, Math.max(2, r * 0.16), ROPE_REFUSE_STROKE);
     ctx.restore();
   }
 
@@ -974,8 +1037,7 @@
 
     if (play.ropeCell) {
       var rp = B.cellToScreen(play.ropeCell[0], play.ropeCell[1]);
-      drawRope(ctx, rp[0], rp[1], cellPx(play.ropeCell[0], play.ropeCell[1]),
-               view.ropeLive, play.refuseUntilMs > play.clockMs);
+      drawRope(ctx, rp[0], rp[1], cellPx(play.ropeCell[0], play.ropeCell[1]), view.ropeLive);
     }
 
     var pp = screenPos();
@@ -1002,8 +1064,7 @@
     play.dir = null; play.want = null; play.prog = 0;
     play.stalled = false;
     play.hunter = null;
-    play.ropeCell = null; play.grabCell = null;
-    play.refuseUntilMs = 0;
+    play.ropeCell = null; play.ropeNeighbourCell = null;
     play.hudHold = null;
     play.tunnelWraps = 0;
   }
@@ -1104,7 +1165,12 @@
     roundRunning: roundRunning,
     ropeDropped: function () { return play.ropeCell !== null; },
     ropeCell: function () { return play.ropeCell ? [play.ropeCell[0], play.ropeCell[1]] : null; },
-    grabCell: function () { return play.grabCell ? [play.grabCell[0], play.grabCell[1]] : null; },
+    /* DISPLAY/DERIVATION ONLY — the appendix's one lane neighbour, for a
+     * caller that wants to draw a hint or steer a test walk TOWARDS the
+     * appendix. Reading this to decide whether to grab the rope is exactly
+     * the bug Tim's ruling closed; that decision is `play.ropeCell` alone,
+     * inside onArrive(), and nowhere else. */
+    ropeNeighbourCell: function () { return play.ropeNeighbourCell ? [play.ropeNeighbourCell[0], play.ropeNeighbourCell[1]] : null; },
     playerCell: function () { return [play.col, play.row]; },
     repaint: function () { if (needsPaint) needsPaint(); },
 
@@ -1118,7 +1184,7 @@
     HUNTER_RADIUS_CELLS: HUNTER_RADIUS_CELLS, ROPE_RING_FRAC: ROPE_RING_FRAC,
     PLAYER_FILL: PLAYER_FILL, ROPE_DEAD_STROKE: ROPE_DEAD_STROKE,
     ROPE_LIVE_FILL: ROPE_LIVE_FILL, HUNTER_FILL: HUNTER_FILL,
-    ROPE_REFUSE_MS: ROPE_REFUSE_MS, MAX_FRAME_MS: MAX_FRAME_MS,
+    MAX_FRAME_MS: MAX_FRAME_MS,
 
     /* the seam */
     __setManual: function (on) { play.manual = !!on; },

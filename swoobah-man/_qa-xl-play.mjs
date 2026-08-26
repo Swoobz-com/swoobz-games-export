@@ -1,8 +1,8 @@
 /* THE GATE FOR js/xlplay.js — the play layer, in a real browser, measured.
  *
- *   node _qa-xl-play.mjs                 the whole thing: 36 assertions + 8 controls
+ *   node _qa-xl-play.mjs                 the whole thing: 41 assertions + 10 controls
  *   node _qa-xl-play.mjs --control=<id>  one mutated tree; this run MUST go red
- *   node _qa-xl-play.mjs --core          the 36 assertions only, no control sweep
+ *   node _qa-xl-play.mjs --core          the 41 assertions only, no control sweep
  *
  * ── WHAT THIS GATE IS FOR ─────────────────────────────────────────────────
  *
@@ -129,13 +129,32 @@ const CONTROLS = {
     from: '    var k = H_INV[2][2];',
     to: '    var k = 1;',
   },
+  /* TIM'S ROPE-APPENDIX RULING, UN-RULED. appendixOpen() drops the
+   * RD.ropeIsLive() gate, so the appendix reads OPEN the instant the rope
+   * drops on dot 10 — during the run-up, long before 1.00x. */
+  appendixalways: {
+    why: 'the rope appendix is open during the run-up too, not just after 1.00x',
+    breaks: '12a',
+    from: 'return play.ropeCell !== null && RD.ropeIsLive(round);',
+    to: 'return play.ropeCell !== null;',
+  },
+  /* THE OLD auto-grab-on-arriving-at-the-LANE-neighbour, restored alongside
+   * the new one. This is the exact defect Tim's "kan je er niet omheen
+   * sturen?" question found: a ring-road dot square that cashes you out on
+   * arrival, blocking every relight and the ride-through both. */
+  grabonpass: {
+    why: 'arriving on the rope\'s LANE neighbour grabs the rope again, same as the old design',
+    breaks: '12d',
+    from: "if (play.ropeCell && play.col === play.ropeCell[0] && play.row === play.ropeCell[1]) {\n      play.grabAsks += 1;\n      RD.grabRope(round);\n    }",
+    to: "if ((play.ropeCell && play.col === play.ropeCell[0] && play.row === play.ropeCell[1]) ||\n        (play.ropeNeighbourCell && play.col === play.ropeNeighbourCell[0] && play.row === play.ropeNeighbourCell[1])) {\n      play.grabAsks += 1;\n      RD.grabRope(round);\n    }",
+  },
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
  * THE SCOREBOARD
  * ───────────────────────────────────────────────────────────────────────── */
 
-const PLANNED_CORE = 36;
+const PLANNED_CORE = 41;
 const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
 
 let ran = 0, failed = 0;
@@ -1155,9 +1174,29 @@ try {
     const stageFrames = { approach: 0, lunge: 0, withdraw: 0, caught: 0 };
     let firstBadInk = null, firstBadPath = null;
     const ringSizes = [];
+    /* ⚠ THE HUNTER-FENCE, EXTENDED (Tim's rope-appendix ruling, 2026-08-27):
+     * the appendix cell never counts as a lane (B.isWalkable() already says
+     * so, unconditionally — see js/xlplay.js's appendixOpen()/playerNextCell()
+     * comment), so every offLane/badSpawn/badPath check above already fences
+     * the hunter out of it. This is the DIRECT, named version of that claim:
+     * the rope cell for THIS seed's round is walked to and captured once,
+     * and every spawn/path/ink cell across the whole sweep is compared
+     * against it by coordinate, not by isWalkable()'s general answer. */
+    let ropeFence = 0, firstRopeHit = null;
 
     for (const seed of SEEDS) {
       await Q.fresh(seed, false);
+      /* Walk to dot 10 so the round's rope is actually dropped for this seed
+       * — most seeds get there inside the run-up long before dot 40, and a
+       * seed that busts first simply leaves ropeThisRound null, which is
+       * skipped below rather than treated as a miss. */
+      P.__placeAt(28, 23); P.setWant('right');
+      for (let ri = 0; ri < 900 && !P.ropeDropped(); ri++) {
+        Q.walkTick(); P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        if (!P.roundRunning()) break;
+      }
+      const ropeThisRound = P.ropeDropped() ? P.ropeCell() : null;
       for (const cell of CELLS) {
         const dm = distMap(cell[0], cell[1]);
         for (const dot of DOTS) {
@@ -1178,10 +1217,16 @@ try {
             badSpawn += 1;
             if (!firstBadPath) firstBadPath = ['spawn', sp, 'dist ' + sd, 'pathLen ' + h0.path.length];
           }
+          if (ropeThisRound && sp[0] === ropeThisRound[0] && sp[1] === ropeThisRound[1]) {
+            ropeFence += 1; if (!firstRopeHit) firstRopeHit = ['spawn-on-rope-cell', sp];
+          }
           for (let i = 0; i < h0.path.length; i++) {
             const a = h0.path[i];
             if (!B.isWalkable(a[0], a[1])) {
               badPath += 1; if (!firstBadPath) firstBadPath = ['path-off-lane', a]; break;
+            }
+            if (ropeThisRound && a[0] === ropeThisRound[0] && a[1] === ropeThisRound[1]) {
+              ropeFence += 1; if (!firstRopeHit) firstRopeHit = ['path-on-rope-cell', a];
             }
             if (i + 1 < h0.path.length && !adjacent(a, h0.path[i + 1])) {
               badPath += 1; if (!firstBadPath) firstBadPath = ['path-jump', a, h0.path[i + 1]]; break;
@@ -1205,6 +1250,9 @@ try {
             if (!B.isWalkable(c[0], c[1])) {
               offLane += 1;
               if (!firstBadInk) firstBadInk = ['ink-off-lane', c, h.stage, [h.col, h.row], h.next];
+            }
+            if (ropeThisRound && c[0] === ropeThisRound[0] && c[1] === ropeThisRound[1]) {
+              ropeFence += 1; if (!firstRopeHit) firstRopeHit = ['ink-on-rope-cell', c, h.stage];
             }
             if (!(onA || onB)) {
               offSegment += 1;
@@ -1261,7 +1309,7 @@ try {
 
     return {
       busters, frames, offLane, offSegment, wrapFrames, badPath, badSpawn, fellBack,
-      maxDev, stageFrames, firstBadInk, firstBadPath,
+      maxDev, stageFrames, firstBadInk, firstBadPath, ropeFence, firstRopeHit,
       cells: CELLS, seeds: SEEDS.length, dots: DOTS.length,
       ringMin: Math.min.apply(null, ringSizes), ringMax: Math.max.apply(null, ringSizes),
       ringAt,
@@ -1272,15 +1320,18 @@ try {
     };
   });
 
-  ok('6f', 'the hunter\'s INK never leaves the lanes — not over lava, not off the board, no corner cut',
+  ok('6f', 'the hunter\'s INK never leaves the lanes — not over lava, not off the board, no corner cut, ' +
+     'and never the rope\'s own appendix cell either (Tim\'s rope-appendix ruling, 2026-08-27)',
      hwalk.offLane === 0 && hwalk.offSegment === 0 && hwalk.maxDev <= 0.75 &&
-     hwalk.frames > 8000 && hwalk.busters >= 200,
+     hwalk.frames > 8000 && hwalk.busters >= 200 && hwalk.ropeFence === 0,
      `${hwalk.frames} frames over ${hwalk.busters} Busters (${hwalk.cells.length} squares x ` +
      `${hwalk.seeds} rounds x ${hwalk.dots} dots, half of them real) · ${hwalk.offLane} frames of ink ` +
      `off a lane · ${hwalk.offSegment} frames off the two squares it claimed to be between · ` +
      `worst departure from the line between those two centres ${hwalk.maxDev.toFixed(4)}px · ` +
-     `stages ${JSON.stringify(hwalk.stageFrames)} · ${hwalk.wrapFrames} frames stepping through the tunnel` +
-     (hwalk.firstBadInk ? ' · first ' + JSON.stringify(hwalk.firstBadInk) : ''));
+     `stages ${JSON.stringify(hwalk.stageFrames)} · ${hwalk.wrapFrames} frames stepping through the tunnel · ` +
+     `${hwalk.ropeFence} spawn/path/ink hits on that seed's own rope cell, checked by coordinate` +
+     (hwalk.firstBadInk ? ' · first off-lane ' + JSON.stringify(hwalk.firstBadInk) : '') +
+     (hwalk.firstRopeHit ? ' · first rope-cell hit ' + JSON.stringify(hwalk.firstRopeHit) : ''));
 
   /* THE RING IS SMALL, AND THAT IS THE BOARD, NOT A DEFECT. A corridor on the
    * movement grid is about three squares wide, so the set of squares at a walked
@@ -1432,6 +1483,415 @@ try {
          `the relight event carries rung ${relight.relightSeen.rung} on board ` +
          `${relight.relightSeen.boards} — the same rung, not a reset and a re-climb`
        : 'not reached');
+
+  /* ═══ 12 · ⚠ TIM'S ROPE-APPENDIX RULING (2026-08-27) ═══════════════════
+   *
+   * "als de baan 1 weg is kan je er niet omheen sturen?" exposed a real gap:
+   * the grab square used to be a ring-road LANE cell carrying a dot, arrival
+   * order was eat-dot-then-grab, and relight needs ALL dots — so a board
+   * could never be cleared without being cashed out first. The fix: the
+   * rope's own rim cell (already outside the lanes, already exactly one
+   * lane neighbour — grabCellFor()) becomes a walkable DEAD-END APPENDIX
+   * with no dot on it; the path onto it OPENS at 1.00x; stepping onto it is
+   * the deliberate cash-out; walking PAST its lane neighbour does nothing.
+   *
+   * Five assertions, each proving one clause of the ruling from a REAL
+   * walked session — position, event counts and the ledger, never the play
+   * layer's own opinion of itself. */
+  console.log('');
+  console.log('  12 · the rope appendix — closed in the run-up, opens at 1.00x, never blocks a relight');
+
+  /* ── 12a · CLOSED ─────────────────────────────────────────────────────── */
+  const apClosed = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    let found = false, seed = 2100;
+    for (; seed < 2200; seed++) {
+      await Q.fresh(seed, false);
+      P.__placeAt(28, 23); P.setWant('right');
+      for (let i = 0; i < 900 && !P.ropeDropped(); i++) {
+        Q.walkTick(); P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        if (!P.roundRunning()) break;
+      }
+      if (P.ropeDropped() && P.roundState().phase.kind === 'runup') { found = true; break; }
+    }
+    if (!found) return { found: false };
+    const st = P.roundState();
+    const ropeCell = P.ropeCell(), grabCell = P.ropeNeighbourCell(); // local alias only, never behavioral
+    const dx = ropeCell[0] - grabCell[0], dy = ropeCell[1] - grabCell[1];
+    const dirName = dx === 1 ? 'right' : dx === -1 ? 'left' : dy === 1 ? 'down' : 'up';
+
+    /* THE CALL COUNTER. Not "did the round refuse it" — did the play layer
+     * even ASK. The old design refused (and flashed) for a closed grab; this
+     * design must never call grabRope at all while closed.
+     *
+     * ⚠ NOT a monkey-patch of R.grabRope: `window.SwoobahXLRound` is
+     * Object.freeze()'d (js/xlround.js), so in this sloppy-mode page
+     * `R.grabRope = fn` is a SILENT NO-OP (the same inertness section 11's
+     * privacy test measures) — the spy would never attach and "0 calls"
+     * would be a pass condition that could never fail. `play.grabAsks` is
+     * incremented by onArrive() itself, one line before it calls
+     * RD.grabRope() — same shape as `play.eatCalls` counting eatDot() asks. */
+    const grabAsksBefore = P.__play().grabAsks;
+
+    P.__placeAt(grabCell[0], grabCell[1]);
+    P.setWant(dirName);
+    for (let i = 0; i < 300; i++) { P.update(Q.DT); if (P.__play().stalled) await Q.pump(); }
+    const endedAt = P.playerCell();
+    const grabAsks = P.__play().grabAsks - grabAsksBefore;
+
+    return {
+      found: true, seed, phase: st.phase.kind, ropeCell, grabCell, dirName,
+      endedAt, grabAsks, ropeIsLiveNow: R.ropeIsLive(st),
+    };
+  });
+  ok('12a', 'appendix-closed: in the run-up, steering from the lane neighbour towards the rope cell ' +
+     'never moves the player onto it, and grabRope is never ASKED for by movement (play.grabAsks)',
+     apClosed.found && apClosed.phase === 'runup' && apClosed.ropeIsLiveNow === false &&
+     apClosed.endedAt[0] === apClosed.grabCell[0] && apClosed.endedAt[1] === apClosed.grabCell[1] &&
+     apClosed.grabAsks === 0,
+     apClosed.found
+       ? `seed ${apClosed.seed} · phase ${apClosed.phase} (live ${apClosed.ropeIsLiveNow}) · ` +
+         `grab [${apClosed.grabCell}] steering ${apClosed.dirName} towards rope [${apClosed.ropeCell}] · ` +
+         `stayed at [${apClosed.endedAt}] over 300 frames · play.grabAsks +${apClosed.grabAsks}`
+       : 'no seed dropped the rope while still inside the run-up window');
+
+  /* ── 12b · OPEN, AND THE LEDGER PROVES THE SETTLE ────────────────────────
+   * "never the outcome record alone" — the outcome record is settle()'s own
+   * account of itself; the balance is the thing that actually moved.
+   *
+   * ⚠ Grabbing at EXACTLY 1.000x is the DEGENERATE case: multiplierBps is
+   * 1.0000x there, so payout === wager and the ledger identity
+   * (balanceAfter - balanceBefore === payout - wager) is proven at delta 0
+   * === 0 — true, but it is the one point where an algebra mistake on
+   * EITHER side of the identity would still cancel out. So this walks
+   * ~20 dots PAST whole (climbing the ladder, multiplierBps > 1.0000x)
+   * before steering into the appendix, and the assertion below requires
+   * the delta to be NONZERO — the identity is proven where it can actually
+   * fail. */
+  const apOpen = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+    for (let seed = 2300; seed < 2400; seed++) {
+      if (!(await Q.reachesWhole(seed))) continue;
+      const st = P.roundState();
+      const balanceBefore = R.INITIAL_BALANCE;
+      P.__placeAt(28, 23); P.setWant('right');
+      for (let i = 0; i < 4000 && !R.isWhole(st); i++) {
+        Q.walkTick(); P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        if (!P.roundRunning()) break;
+      }
+      if (!R.isWhole(st)) continue;
+
+      /* ~20 dots past whole, still climbing — see the block comment above. */
+      const dotsAtWhole = st.dotsEaten;
+      for (let i = 0; i < 2000 && st.dotsEaten - dotsAtWhole < 20; i++) {
+        Q.walkTick(); P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        if (!P.roundRunning()) break;
+      }
+      if (!P.roundRunning() || st.dotsEaten - dotsAtWhole < 20) continue;
+
+      const ropeCell = P.ropeCell(), grabCell = P.ropeNeighbourCell(); // local alias only, never behavioral
+      const dx = ropeCell[0] - grabCell[0], dy = ropeCell[1] - grabCell[1];
+      const dirName = dx === 1 ? 'right' : dx === -1 ? 'left' : dy === 1 ? 'down' : 'up';
+
+      let settleEvents = 0;
+      const unsub = R.subscribe((s, e) => {
+        if (e.type === 'cashout' || e.type === 'bust') settleEvents += 1;
+      }, st);
+
+      P.__placeAt(grabCell[0], grabCell[1]);
+      P.setWant(dirName);
+      for (let i = 0; i < 300 && st.phase.kind !== 'settled'; i++) {
+        P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+      }
+      unsub();
+
+      const endedAt = P.playerCell();
+      const o = st.outcome;
+      const delta = st.balanceLamports - balanceBefore;
+      const want = o ? (o.payoutLamports - o.wagerLamports) : null;
+      const ledgerOk = !!o && delta === want;
+
+      return {
+        found: true, seed, ropeCell, grabCell, dirName, endedAt, dotsPastWhole: st.dotsEaten - dotsAtWhole,
+        settled: st.phase.kind === 'settled', settleEvents,
+        won: o ? o.won : null, cappedOut: o ? o.cappedOut : null, ledgerOk,
+        deltaNonzero: delta !== 0n,
+        balanceBefore: balanceBefore.toString(), balanceAfter: st.balanceLamports.toString(),
+        delta: delta.toString(),
+        payout: o ? o.payoutLamports.toString() : null, wager: o ? o.wagerLamports.toString() : null,
+        multiplier: o ? window.SwoobahXL.formatMultiplier(o.multiplierBps) : null,
+      };
+    }
+    return { found: false };
+  });
+  ok('12b', 'appendix-open: at phase game, ~20 dots past 1.000x, the same steering enters the appendix ' +
+     'cell and the round settles exactly once via a grab — proven on the LEDGER at a NONZERO delta, ' +
+     'not the outcome record alone and not the degenerate grab-at-1.000x point',
+     apOpen.found && apOpen.endedAt[0] === apOpen.ropeCell[0] && apOpen.endedAt[1] === apOpen.ropeCell[1] &&
+     apOpen.settled && apOpen.settleEvents === 1 && apOpen.won === true && apOpen.cappedOut === false &&
+     apOpen.ledgerOk === true && apOpen.deltaNonzero === true,
+     apOpen.found
+       ? `seed ${apOpen.seed} · ${apOpen.dotsPastWhole} dots climbed past whole to ${apOpen.multiplier} · ` +
+         `grab [${apOpen.grabCell}] steering ${apOpen.dirName} onto rope [${apOpen.ropeCell}] · ` +
+         `landed [${apOpen.endedAt}] · ${apOpen.settleEvents} settle event(s), won ${apOpen.won} · ` +
+         `balance ${apOpen.balanceBefore} -> ${apOpen.balanceAfter} (delta ${apOpen.delta}, nonzero ` +
+         `${apOpen.deltaNonzero}) === payout ${apOpen.payout} - wager ${apOpen.wager} (ledger ${apOpen.ledgerOk})`
+       : 'no seed reached 1.000x and survived 20 more dots within budget');
+
+  /* ── 12c · NO DOT ─────────────────────────────────────────────────────── */
+  const noDot = await page.evaluate(() => {
+    const B = window.SwoobahBoardXL, R = window.SwoobahXLRound;
+    const bad = [];
+    for (let i = 0; i < R.LEGAL_ROPE.length; i++) {
+      const x = R.LEGAL_ROPE[i][0], y = R.LEGAL_ROPE[i][1];
+      const d = B.pelletAt(x, y);
+      if (d !== ' ') bad.push([x, y, d]);
+    }
+    return { total: R.LEGAL_ROPE.length, bad };
+  });
+  ok('12c', 'no-dot: every one of the 154 LEGAL_ROPE cells — the ring the rope can fall on — carries no pellet',
+     noDot.total === 154 && noDot.bad.length === 0,
+     `${noDot.total - noDot.bad.length} of ${noDot.total} LEGAL_ROPE cells (re-derived from R.LEGAL_ROPE) are blank` +
+     (noDot.bad.length ? ' · first non-blank ' + JSON.stringify(noDot.bad[0]) : ''));
+
+  /* ── 12d · RIDE-THROUGH ───────────────────────────────────────────────── */
+  const ride = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound, B = window.SwoobahBoardXL;
+    const DIRS = [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]];
+    const OPP = { left: 'right', right: 'left', up: 'down', down: 'up' };
+    for (let seed = 2500; seed < 2600; seed++) {
+      if (!(await Q.reachesWhole(seed))) continue;
+      const st = P.roundState();
+      P.__placeAt(28, 23); P.setWant('right');
+      for (let i = 0; i < 4000 && !R.isWhole(st); i++) {
+        Q.walkTick(); P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        if (!P.roundRunning()) break;
+      }
+      if (!R.isWhole(st)) continue;
+
+      const ropeCell = P.ropeCell(), grabCell = P.ropeNeighbourCell(); // local alias only, never behavioral
+      /* laneDirs: the directions X such that grabCell+X is a lane — this is
+       * the ring road either side of the appendix, and it EXCLUDES the rope
+       * direction by construction (the rope cell is never a lane). */
+      const laneDirs = [];
+      for (const [name, dx, dy] of DIRS) {
+        if (B.laneAt(grabCell[0] + dx, grabCell[1] + dy)) laneDirs.push(name);
+      }
+      if (!laneDirs.length) continue;   // should be impossible on this board
+
+      /* Walking direction D arrives at grabCell FROM the neighbour at
+       * grabCell+D by moving OPP[D] — so pick a lane offset, stand on that
+       * neighbour, and set want to the OPPOSITE of the offset direction. */
+      const entryOffset = laneDirs[0];
+      const entryTravel = OPP[entryOffset];
+      const eOff = DIRS.find((d) => d[0] === entryOffset);
+      const nx = grabCell[0] + eOff[1], ny = grabCell[1] + eOff[2];
+
+      /* ⚠ NOT a monkey-patch of R.grabRope — see 12a's comment: SwoobahXLRound
+       * is frozen, the spy would silently never attach. `play.grabAsks` is
+       * the live counter, incremented by onArrive() itself. */
+      const grabAsksBefore = P.__play().grabAsks;
+
+      let crossed = 0;
+      P.__placeAt(nx, ny); P.setWant(entryTravel);
+      for (let i = 0; i < 200; i++) {
+        P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        const pc = P.playerCell();
+        if (pc[0] === grabCell[0] && pc[1] === grabCell[1]) { crossed += 1; break; }
+      }
+      /* continue PAST it via a different lane offset if one exists, else the
+       * dead-end handles itself and the player just stops at grabCell */
+      const continueOffset = laneDirs.find((d) => d !== entryOffset) || OPP[entryOffset];
+      P.setWant(continueOffset);
+      for (let i = 0; i < 100; i++) { P.update(Q.DT); if (P.__play().stalled) await Q.pump(); }
+
+      const grabAsks = P.__play().grabAsks - grabAsksBefore;
+
+      return {
+        found: true, seed, ropeCell, grabCell, laneDirs, entryOffset, continueOffset,
+        crossed, grabAsks, phase: st.phase.kind,
+      };
+    }
+    return { found: false };
+  });
+  ok('12d', 'ride-through: after 1.000x, walking onto and PAST the rope\'s lane neighbour never settles the ' +
+     'round, and never even ASKS grabRope for it (play.grabAsks)',
+     ride.found && ride.crossed >= 1 && ride.grabAsks === 0 && ride.phase !== 'settled',
+     ride.found
+       ? `seed ${ride.seed} · grab [${ride.grabCell}] lane offsets ${JSON.stringify(ride.laneDirs)} ` +
+         `(rope [${ride.ropeCell}] excluded, it is never a lane) · entered via ${ride.entryOffset}, ` +
+         `continued via ${ride.continueOffset} · crossed the grab square ${ride.crossed} time(s) · ` +
+         `play.grabAsks +${ride.grabAsks} · phase stayed ${ride.phase}`
+       : 'no seed reached 1.000x within budget');
+
+  /* ── 12e · RELIGHT-REACHABLE, THE GAP TIM'S RULING CLOSES ────────────────
+   * No shortcut this time: unlike section 8 (which sets dotsLeftOnBoard=1 to
+   * force the relight quickly), this drives a REAL full-coverage walk until
+   * it has genuinely eaten every pellet on the board by movement, then asks
+   * whether the relight fired WITHOUT the round ever settling — which is
+   * exactly the play Tim's "kan je er niet omheen sturen?" said was
+   * impossible under the old grab-on-lane-arrival design.
+   *
+   * The harness's own Q.walkTick() (the "hungry" 1-step heuristic used by
+   * every other section) PROVABLY plateaus well short of a full board —
+   * measured stuck at 344/470 dots on every seed tried, because it is a
+   * greedy LOCAL rule with no notion of "go finish the far corner". Full
+   * coverage needs a walker that is GLOBALLY informed: at every junction,
+   * BFS from the cell the player is committed to, to the NEAREST square
+   * still carrying a pellet, over exactly the moves the player has (the same
+   * legal() the whole file already agrees on), and take its first step.
+   * Recomputing fresh at every junction (rather than trusting a single
+   * precomputed route) means a local hiccup can never derail the whole walk
+   * — the very next decision just re-asks the board where the nearest
+   * pellet is from wherever the player actually ended up.
+   *
+   * ⚠ TWO SHARP EDGES, found empirically and worth recording so nobody re-pays
+   * for them:
+   *
+   *   1. The queued-turn movement model needs the FOLLOW-UP direction set one
+   *      step ahead of arrival (see 12d and Q.walkTick() for why — setWant()
+   *      has to win the race against stepMovement's own "continue in the old
+   *      direction" auto-continuation). But setWant()'s reversal branch, when
+   *      called for the EXACT OPPOSITE of the direction still mid-transit,
+   *      TELEPORTS col/row straight to the target cell to keep the turn
+   *      visually smooth — bypassing stepMovement's own arrival loop
+   *      entirely, so consumeHere()/onArrive() never fire for that square. A
+   *      dead-end tip (walk in, immediately need to backtrack) is EXACTLY a
+   *      same-cell entry-then-exact-reversal, so a naive one-step-ahead
+   *      player silently glides through the tip without ever eating its dot.
+   *      The fix, mirrored from Q.walkTick()'s own existing guard: never call
+   *      setWant() for the exact reversal of the direction still mid-transit;
+   *      defer it one frame, until the player has genuinely gone idle
+   *      (arrived) — Q.walkTick() already does this
+   *      (`!(cur && d[1]===-cur[1] && d[2]===-cur[2])`).
+   *   2. A "no pellet reachable" verdict is a fact about ONE INSTANT, not a
+   *      standing state. BFS never offers the square the player is already
+   *      standing ON (there is nothing to walk TOWARDS there), so on the one
+   *      frame the very last pellet sits under the player mid-approach, BFS
+   *      briefly reports nothing reachable — that is correct FOR THAT FRAME,
+   *      not a verdict that the board is unfinishable. A flag latched true on
+   *      that frame and never re-asked is a false "done"; the fix is to
+   *      re-derive the answer every frame (no sticky "give up" flag) and use
+   *      a run of many CONSECUTIVE empty answers, not one, before concluding
+   *      the walk is genuinely finished. */
+  const relightReal = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound, B = window.SwoobahBoardXL;
+    const COLS = B.MOVE.cols, ROWS = B.MOVE.rows;
+    const DIRLIST = [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]];
+    const DIRVEC = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+    function legalFull(c, r, dx, dy) {
+      var nc = c + dx, nr = r + dy;
+      if (nr < 0 || nr >= ROWS) return null;
+      if (nc < 0 || nc >= COLS) { if (!P.TUNNEL_ROWS[nr]) return null; nc = nc < 0 ? COLS - 1 : 0; }
+      return B.isWalkable(nc, nr) ? [nc, nr] : null;
+    }
+    function hasPellet(i, j) { var d = B.pelletAt(i, j); return (d === 'o' || d === 'O') && !P.eatenMask()[j * COLS + i]; }
+
+    /* BFS from (startCol,startRow) to the NEAREST still-pelleted square,
+     * returning only the FIRST direction of that shortest path. */
+    function firstStepToNearestPellet(startCol, startRow) {
+      const visited = new Uint8Array(COLS * ROWS);
+      const fromDirIdx = new Int8Array(COLS * ROWS).fill(-1);
+      const fromCell = new Array(COLS * ROWS).fill(null);
+      visited[startRow * COLS + startCol] = 1;
+      let queue = [[startCol, startRow]], qi = 0;
+      while (qi < queue.length) {
+        const [c, r] = queue[qi++];
+        if (!(c === startCol && r === startRow) && hasPellet(c, r)) {
+          let cc = c, rr = r, idx = rr * COLS + cc;
+          while (!(fromCell[idx][0] === startCol && fromCell[idx][1] === startRow)) {
+            const fc = fromCell[idx]; cc = fc[0]; rr = fc[1]; idx = rr * COLS + cc;
+          }
+          return DIRLIST[fromDirIdx[idx]][0];
+        }
+        for (let di = 0; di < DIRLIST.length; di++) {
+          const dir = DIRLIST[di];
+          const nb = legalFull(c, r, dir[1], dir[2]);
+          if (!nb) continue;
+          const idx = nb[1] * COLS + nb[0];
+          if (visited[idx]) continue;
+          visited[idx] = 1; fromDirIdx[idx] = di; fromCell[idx] = [c, r];
+          queue.push(nb);
+        }
+      }
+      return null;
+    }
+
+    /* SAME CALL SHAPE AS Q.walkTick(): decide for the cell the player is
+     * COMMITTED to (current cell if idle, the next cell if already moving),
+     * with the reversal guard from edge 1 above. `noPellet` is written here
+     * but is DELIBERATELY re-armed to false by the caller every frame — see
+     * edge 2. */
+    let walkCell = null, noPellet = false;
+    function walkTickBFS() {
+      const pl = P.__play(), pc = P.playerCell();
+      let target = pc, cur = null;
+      if (pl.dir) {
+        cur = pl.dir;
+        const nb = legalFull(pc[0], pc[1], cur[0], cur[1]);
+        if (nb) target = nb;
+      }
+      if (!walkCell || target[0] !== walkCell[0] || target[1] !== walkCell[1] || !pl.dir) {
+        walkCell = target;
+        const dirName = firstStepToNearestPellet(target[0], target[1]);
+        if (!dirName) { noPellet = true; return; }
+        const d = DIRVEC[dirName];
+        if (cur && d[0] === -cur[0] && d[1] === -cur[1]) return;   // defer the reversal
+        P.setWant(dirName);
+      }
+    }
+
+    for (let seed = 2700; seed < 2900; seed++) {
+      if (!(await Q.reachesWhole(seed))) continue;
+      const st = P.roundState();
+      P.__placeAt(28, 23); P.setWant('right');
+      let settled = false;
+      for (let i = 0; i < 4000 && !R.isWhole(st); i++) {
+        Q.walkTick(); P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        if (!P.roundRunning()) { settled = true; break; }
+      }
+      if (settled || !R.isWhole(st)) continue;
+
+      walkCell = null; noPellet = false;
+      let frames = 0, noneStreak = 0;
+      for (; frames < 60000; frames++) {
+        noPellet = false;
+        walkTickBFS();
+        P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        if (!P.roundRunning()) { settled = true; break; }
+        if (st.boardsCleared !== 0) break;
+        if (st.dotsLeftOnBoard === 0) break;
+        if (noPellet) { noneStreak++; if (noneStreak > 200) break; } else { noneStreak = 0; }
+      }
+
+      if (settled || st.boardsCleared === 0) continue;
+      return {
+        found: true, seed, boardsCleared: st.boardsCleared, phase: st.phase.kind,
+        relightSeen: Q.relightSeen(), dotsLeftOnBoard: st.dotsLeftOnBoard,
+        maskGone: P.eatenMask().reduce((a, b) => a + b, 0), frames,
+      };
+    }
+    return { found: false };
+  });
+  ok('12e', 'relight-reachable: a real walked session that eats EVERY dot on the board by movement ' +
+     'fires \'relight\' without the round settling — the gap Tim\'s ruling closes',
+     relightReal.found && relightReal.boardsCleared === 1 && relightReal.phase !== 'settled' &&
+     !!relightReal.relightSeen && relightReal.relightSeen.rung > 0 && relightReal.maskGone === 0,
+     relightReal.found
+       ? `seed ${relightReal.seed} · boardsCleared 0 -> ${relightReal.boardsCleared} by movement alone ` +
+         `(${relightReal.frames} frames of nearest-pellet BFS movement) · ` +
+         `phase stayed ${relightReal.phase} · dotsLeftOnBoard refilled to ${relightReal.dotsLeftOnBoard} · ` +
+         `eaten mask cleared (${relightReal.maskGone} still marked) · relight carried rung ` +
+         `${relightReal.relightSeen ? relightReal.relightSeen.rung : 'n/a'}`
+       : 'no seed cleared the whole board by movement within budget — Tim\'s gap is still open if this stays red');
 
   /* ═══ 11 · THE METER, AND THE SEAL THE PAGE CANNOT REACH ═══════════════
    * Two things the browser is the only honest place to check. The meter is a
