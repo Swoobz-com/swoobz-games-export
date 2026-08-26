@@ -246,6 +246,17 @@ start_image = locally-made solid green frame at the anchor's measured background
 = the anchor, so the clip's last frame IS the landed pose the engine freezes on. nano-banana is
 fine for in-scene style boards but the keyscreen anchor went through seedream_v5_pro. Spend this
 stretch: ~74 cr (10 style board · 3+3 anchors · 26+26 clips · misc), balance ~520.
+STYLE-DRIFT LESSON (Tim caught it, 2026-08-26): every in-scene still generated with a
+hand-authored style-lock ("soft painterly PBR, cozy-dungeon...") drifted the magma from the
+plate's hue 10deg / sat 0.95 (RGB 194/42/10) to hue 21-24deg / sat 0.63-0.70 (peach wash) and
+turned the round cobbles into rectangular pavers. THE FIX: the STYLE-LOCK for ANY swoobah-man
+in-scene art is built from the approved map recipe VERBATIM (in ~/.claude/memory/
+swoobz-map-generation-prompt.md — "Top-down elevated soft 3D ... WIDE LAVA STONE BRIDGES over
+magma ... volcanic cavern. Soft 3D." with soft-3D stated twice) plus "the magma is DEEP SATURATED
+RED-ORANGE, never pale/peach/yellow-washed" and a no-rectangular-paving negative. Re-measured
+after the fix: hue 8-11deg, sat 0.72-0.82. The keyed rope material itself was unaffected (graded
+against the rope, verified on the plate). Corrected concepts: output/rope-preview/top2-[ABC].png
+(winch / hatch / arch) — Tim's pick pending.
 Open: dead->live IGNITE clip (embers flare to gold at 1.00x) not yet ordered; despill leaves the
 dead rope slightly cool — free color pass available if Tim wants it warmer; wiring into
 `drawRope()` waits for Tim's OK on the clip.
