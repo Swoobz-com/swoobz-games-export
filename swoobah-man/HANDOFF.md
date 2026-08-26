@@ -262,6 +262,24 @@ the ring does nothing anymore; the hunter may NEVER enter the appendix; relight 
 blocked because every dot lives on the normal lanes. EV untouched (martingale). Engine frozen —
 this is all js/xlplay.js + gate work.
 
+APPENDIX BUILT AND PROVEN (2026-08-27, HEAD `31c4b28`): the ruling above is implemented in
+js/xlplay.js (appendixOpen() mirrors ropeIsLive; playerNextCell() adds the ONE legal off-route
+step for the player only — the hunter still walks the original nextCell(), so the appendix is
+STRUCTURALLY unreachable to it; onArrive() grabs on the rope cell itself; lane-neighbour
+auto-grab, 'whole' re-ask and the ROPE_REFUSE_* flash are GONE; play.grabAsks counts every ask;
+grabCell renamed ropeNeighbourCell, display-only). **The play gate is now `51 of 51`, `10`
+controls** (supersedes the 44/8 above): new 12a closed-in-runup · 12b open-at-1.00x on the
+LEDGER at a NONZERO delta (1.003x, +35000 lamports) · 12c all 154 LEGAL_ROPE cells pellet-free ·
+12d ride-through on a LIVE grab-ask counter · 12e the gap-closer (a real walked session eats
+EVERY dot by movement, 6150 frames of nearest-pellet BFS, 'relight' fires without settling) ·
+controls appendixalways + grabonpass, both proven to inject. Verifier lesson paid for here: **a
+monkey-patch spy on a frozen module is a DEAD INSTRUMENT — its "0 calls" can never fail; count
+inside the layer you own (the eatCalls precedent) and prove the counter live under a control.**
+Also verified: 0 of 154 rope cells are tunnel-mouth-adjacent; the reversal-teleport cannot
+bypass the fence. Engine byte-frozen throughout; probe 31/31. Art mock of the open appendix:
+output/rope-preview/FULL-appendix-open.png. Next for the appendix: the real assets on the
+placeholder (rope clip + sign + glow), then jesse on comprehension.
+
 STYLE-DRIFT LESSON (Tim caught it, 2026-08-26): every in-scene still generated with a
 hand-authored style-lock ("soft painterly PBR, cozy-dungeon...") drifted the magma from the
 plate's hue 10deg / sat 0.95 (RGB 194/42/10) to hue 21-24deg / sat 0.63-0.70 (peach wash) and
