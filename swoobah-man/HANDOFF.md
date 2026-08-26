@@ -296,6 +296,27 @@ pointing it at a mutant injects a *second* defect — every mutant that edits a 
 those controls red for free. Stripped of those, the honest score is **19 caught by a real assertion, 1
 proven equivalent (M06), 0 missed**, where the old scoring printed 20 of 20.
 
+## 5b · TIM'S RULING, 2026-08-26 — THE HUNTER AND THE MONSTERS ARE TWO ART CLASSES
+
+Tim, verbatim: *"we gaan de art van de hunter anders maken dan de monsters dus het is goed uit
+elkaar te houden"*. Settled, and it is load-bearing, not cosmetic:
+
+- **The HUNTER is the Buster — the only thing in the game that takes everything.** Its whole job is
+  to be unmistakable, because the fake-Buster near-miss only works if the player recognises THE
+  death approaching. One art identity, real and fake byte-identical until the contact frame.
+- **The MONSTERS are the tik — a tax, never a death.** Run-up: 2% of dots, −4 rungs, clamped at
+  0.00 — and FREE, the death is already sealed, so they can be as violent as the art wants. Game:
+  2% of dots, −30 rungs (≈−10%), clamped at the 1.00x floor — they can never push you below your
+  stake.
+- **If they shared a look, a fake Buster could read as "just a monster" and the dread dies.** The
+  visual split protects the money design's best moment.
+
+What the asset round therefore needs that does not exist yet: **a monster entity and a hit-moment.**
+Today a tik is only a meter movement — the `'tik'` / `'runup-tik'` verbs fire and the meter visibly
+drops, but nothing walks up and deals the blow. Same law as everything on this board: the monster's
+approach is PRESENTATION of an outcome the sealed tape already decided — it may never look like it
+could have been dodged.
+
 ## 6 · STILL OPEN
 
 1. **`__delayDotTape(s, on)` is browser-reachable API added for testability.** It only makes the dot
@@ -311,11 +332,16 @@ proven equivalent (M06), 0 missed**, where the old scoring printed 20 of 20.
 4. **`docs/UI-SPEC.md:815,1634,1649` describes the OTHER game's maths** (*"EVERY DOT +2% · ~1.96%
    CHANCE IT IS YOUR LAST"*). XL is +0.35%/dot with a sealed 4% run-up death. **Shipping that verbatim
    is a materially incorrect RTP disclosure** — fix it while it is still only a text file.
-5. **The bonus** is still deferred (Tim: assets first). The hook exists: a `'power-pellet'` event with
+5. **The hunter's approach angle is a FORMULA, not a draw** — `dot × golden angle`, so Buster-on-
+   dot-33 comes from the same side in every round. Deliberate (a drawn angle must not diverge fake
+   from real), but it can be both: derive it from the PUBLIC `serverSeedHashHex` + the dot, which is
+   per-round different, costs no draw, leaks nothing, and stays byte-identical for fake and real.
+   Small presentation-only change, parked for Tim's go.
+6. **The bonus** is still deferred (Tim: assets first). The hook exists: a `'power-pellet'` event with
    nothing hanging on it. When it returns, the Buster's rate after 1.00x costs the house **nothing**,
    so *"the pellet pauses the Buster"* is free, while *"the pellet jumps you up the ladder"* is real
    money and must be paid for elsewhere.
-6. **The seed is still minted in the browser**, so the commitment is one the client makes to itself,
+7. **The seed is still minted in the browser**, so the commitment is one the client makes to itself,
    nothing is persisted so there is no round recovery, and the balance is local. All three are RGS
    jobs and the warning is now in `js/xlround.js`'s header where `js/round.js` has always had it.
 
