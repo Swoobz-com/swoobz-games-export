@@ -226,6 +226,30 @@ makers), and the orchestrator re-derived every decisive number itself before com
 - **12.80x is not on the ladder.** Mock numbers must be actual `LADDER[]` readouts (rung 730 =
   `128143n` → 12.81x), not round numbers stepped by a ratio.
 
+## 2b · ART STARTED (2026-08-26, same day) — THE ROPE, Tim's rulings
+
+Tim opened the art with the rope. Rulings, banked verbatim-adjacent:
+- **Style = C, basalt+ember**: rope braided from dark basalt-grey stone fibers with warm molten
+  orange glow veins — chosen from a 4-style board (A hemp / B gold / C basalt / D wood toggle,
+  `output/rope-preview/rope-[A-D].png`), all generated on the board plate as style reference.
+- **"it should be a hanging rope"** — the rope HANGS from above and NEVER fully detaches: the fall
+  is the free end dropping in from the top, the line stays attached above the frame, the tip lands
+  and wraps into a one-cell coil. (First clip had the whole rope detach and land — rejected.)
+- **"niet over de hele map … zodat ze de dots niet kunnen zien"** — the fall's footprint is ONE
+  lane column + a one-cell coil; the clip must never cover the board.
+
+Assets in `output/rope-preview/`: `anchor-C-hanging-green.png` (2K keyscreen anchor, border
+RGB(0,229,4)±2), `rope-hang-raw.mp4` (Seedance 2.5, empty-green start_image -> hanging anchor
+end_image, 4s 720p), `rope-hang-alpha.webm` (colorkey+despill, first frame max-alpha 0, 0
+green-fringe edge px), `rope-hang-on-map.mp4` (composite proof on the real plate). Method notes:
+start_image = locally-made solid green frame at the anchor's measured background color; end_image
+= the anchor, so the clip's last frame IS the landed pose the engine freezes on. nano-banana is
+fine for in-scene style boards but the keyscreen anchor went through seedream_v5_pro. Spend this
+stretch: ~74 cr (10 style board · 3+3 anchors · 26+26 clips · misc), balance ~520.
+Open: dead->live IGNITE clip (embers flare to gold at 1.00x) not yet ordered; despill leaves the
+dead rope slightly cool — free color pass available if Tim wants it warmer; wiring into
+`drawRope()` waits for Tim's OK on the clip.
+
 ## 3 · Unchanged
 
 Everything else in SESSION 23 stands: the art is next and WAITS ON TIM (identity, style, palette;
