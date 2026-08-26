@@ -1,7 +1,8 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read ⬜ SESSION 22b first — it is the newest and it GOVERNS. Then
-⚪ SESSION 22, which governs the ROUND. Then 🟡 SESSION 21, which governs the MONEY design and its reasoning, and which Tim cleared
+For the next Opus 5 session. **Read 🟢 SESSION 23 first — it is the newest, it is a complete
+zero-context brief, and it GOVERNS. Then ⬜ SESSION 22b for the security work, then ⚪ SESSION 22,
+which governs the ROUND. Then 🟡 SESSION 21, which governs the MONEY design and its reasoning, and which Tim cleared
 the chat right after writing, so it is the only record of that design conversation. Then the 🟣 SESSION 18 BRIEF, which governs the BOARD and
 is a complete zero-context brief, then 🔵 SESSION 20 for how the board got wired in
 (its MONEY numbers are superseded by session 21), then 🟠 SESSION 19 for the levitating dots.** After it, the 🟢 SESSION 17 BRIEF still governs everything
@@ -178,7 +179,201 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
-# ⬜ SESSION 22b (2026-08-25) — THE GAME IS PLAYABLE, AND THE COMMIT-REVEAL IS REAL. READ FIRST.
+# 🟢 SESSION 23 (2026-08-26) — THE ENGINE IS DONE, THE BOARD PLAYS, THE ART IS NEXT. START HERE.
+
+*Written by the orchestrator at the end of the 2026-08-24→26 stretch, for the next Opus 5 session.
+This is a complete zero-context brief: read it top to bottom, then ⬜ SESSION 22b for the security
+work in detail, ⚪ SESSION 22 for the round's design, 🟡 SESSION 21 for the money and its reasoning
+(the only record of that conversation — Tim cleared the chat), 🟣 SESSION 18 for the board.
+**Reply in Dutch. Code and HANDOFF blocks in English.** HEAD `862c3e6` on branch
+`swoobah/mobile-p0-and-mote-discipline` — check `git log --oneline -12` matches §1 before trusting
+anything else.*
+
+---
+
+## 0 · The one-paragraph state
+
+Swoobah Man XL is a Pac-Man-shaped crash game on Tim's hand-authored 57×29 lava board. The money
+engine (`js/xlmath.js`) and the round state machine (`js/xlround.js`) are **built, independently
+adversarially verified, security-hardened and committed**, and the board is **playable**:
+`js/xlplay.js` draws three deliberate placeholder circles — cyan player, gold rope, red hunter —
+with the whole engine wired underneath, and the hunter **walks the lanes** like the player does.
+Every gate is green and every gate has been proven to have teeth by mutation. Tim's standing order —
+*"laten we eerst de engine doen daarna gaan we alle assets maken"* — has reached its second half:
+**THE NEXT WORK IS THE ART.** Do not start it before reading §5, and do not start generating
+anything that costs credits without Tim's go.
+
+## 1 · What this stretch built — the commits, newest first
+
+```
+862c3e6  the hunter walks the lanes — the monsters are the ones that fly
+add3e14  Tim's ruling: the hunter and the monsters are two art classes
+3fdf2d8  HANDOFF gains SESSION 22b, and loses an error I put there (96.02% joint vs conditional)
+b72760e  the client seed now decides something, and the seal is out of reach   <- security fixes
+0c2ba68  three circles on the board, and the whole engine under them            <- playable layer
+aa98822  the spawn is (28,23) and the ghost house is decor
+dd34bc3  the XL round module — a sealed tape, a rope that waits for 1.00x       <- js/xlround.js
+8b8cf41  the gates go into version control — 129 of them
+5310a7c  give the XL money gate teeth — it caught 7 of 13, now 13 of 13
+ce0f476  the XL money model (session 21)                                        <- js/xlmath.js
+```
+
+Three artifacts were published for Tim (private, shareable from the page):
+- **Zo Werkt Swoobah Man** (team explainer) — `claude.ai/code/artifact/b036ab8b-a2fb-431a-ad48-e4ebf84e3ee2`
+- **Swoobah Man XL** (project overview) — `claude.ai/code/artifact/2def485c-c0e0-4758-bd1f-f098144a37d5`
+- **Veertig Cent Per Ronde** (bankroll study) — `claude.ai/code/artifact/a87123b4-0d61-41f6-82e3-5617ca08c9d1`
+
+## 2 · TIM'S RULINGS THIS STRETCH — all settled, none may be re-asked
+
+1. **The relight**: a cleared board refills and **you keep your multiplier**. Only source of ceiling;
+   the 5000x cap is genuinely reachable (~5 boards) and stays in the lobby.
+2. **The rope**: falls on dot 10 and stays, **dead until the meter reads 1.00x**. Earliest cash-out
+   is your stake back, never a loss. Position: uniform over the 154 legal ring cells, per round.
+3. **The gates live in git.** A proof that exists on one disk is not a proof.
+4. **The spawn is `(28,23)`; the ghost house is DECOR** — 21 solid cells, no interior, `gate: []` is
+   a decision. Nothing comes out of it. Do not carve lanes into it.
+5. **A relight refills the 4 power pellets** — the bonus is repeatable per board.
+6. **The bonus is deferred until after the art.** The `'power-pellet'` event is the hook. When it
+   returns: the Buster's rate after 1.00x costs the house NOTHING (martingale), so "the pellet
+   pauses the Buster" is free; "the pellet jumps the ladder" is real money, paid elsewhere.
+7. **THE $10 CONVENTION (cross-project, in global memory too):** every RTP test, bankroll figure and
+   money number, in every game, at a **flat $10.00 stake**. State the stake atop every table. Never
+   convert a figure measured at another stake — re-run it (settlement floors toward the house).
+8. **The hunter and the monsters are two ART CLASSES** (2026-08-26): the hunter is the Buster, the
+   only thing that takes everything, one unmistakable identity; the monsters are the tik — a tax,
+   never a death. If they shared a look, a fake Buster would read as "just a monster".
+9. **The hunter WALKS the lanes; the monsters FLY** (2026-08-26): movement grammar separates the
+   classes before art does. The hunter spawns on a lane cell (derived from the public
+   `serverSeedHashHex` + the dot — per-round different, leaks nothing) and walks the player's own
+   walkability, tunnel included. Implemented in `862c3e6`.
+10. **Dutch.** Tim writes Dutch; reply in Dutch. Since 2026-08-23.
+
+## 3 · THE RUN-BOOK — every gate, how to run it, what green means
+
+Run from `swoobah-man/`. All classic scripts, no build. **Never `taskkill /F /IM node.exe`** — an
+agent did that this stretch and killed every node process on Tim's machine, including another
+agent's server. Kill only PIDs you started, by PID. Sims in the FOREGROUND.
+
+| gate | command | green means |
+|---|---|---|
+| money | `node _qa-xl-money.mjs 300000` (~2 min, min 150k) | 14 strategies at 96% from the LEDGER, 4 sim controls red, 8 selfCheck controls refuse to load. 13/13 mutations. |
+| round | `node _qa-xl-round.mjs 190000` (~9 min; **190k is FORCED** — assertion 8c needs N > 184,800; below it 8c/9b red BY DESIGN) | "75 of 75 assertions ran", ledger reconciled on every settled round, 7 controls red. |
+| play | `node _qa-xl-play.mjs` (~2 min, real Chrome, in-process server) | "41 of 41 assertions ran", 7 controls red, hunter on-lane + byte-identical fake/real to frame 38. |
+| verifier | `node _vero-xlround-probe.mjs` | all 31 checks green. **It transcribes expectations from `docs/SPEC-XL-ROUND.md` BY HAND, never off the module — keep it that way** (that independence is how spec-drift was caught). |
+| swoobz | `node _qa-swoobz-{determ,receipt,float,rgc5-structure,rgc5-stake,journey,grind}.mjs` | exit 0 each. Controls: `_qa-swoobz-journey-controls.mjs` (8/8 red), `_qa-swoobz-grind-controls.mjs 12000` (5/5 behave). |
+| bankroll | `node _qa-xl-bankroll.mjs identity` then `run 100000` | identity: 12,500 rounds vs the real modules, 0 mismatches. Results land in `output/bankroll/results.json`. |
+| mutations | `output/vero-xlround/regen.mjs` + `sweep.mjs`, `QA_XLROUND=<mutant> node _qa-xl-round.mjs <N>` | 19 caught by a real assertion, 1 proven equivalent (M06), 0 missed. **State the baseline-green N and its red set first.** |
+
+**The four ORIGINAL money files are still byte-identical to July** — verify before any work:
+`js/math.js 1ac89c85…` · `js/round.js ef1de09a…` · `js/tables.js adf5f71c…` · `js/entities.js 093c2fda…`.
+
+## 4 · THE LEARNINGS — what this stretch paid for. Do not re-pay them.
+
+**Money/gate class (the big two, banked globally in [[gates-that-pass-while-measuring-nothing]]):**
+- **A green RTP battery here is ALGEBRAICALLY BLIND.** `outcomeWeights()` derives `bust` as the
+  residual, so the martingale is an identity and RTP is invariant to the ladder, step, tik depth,
+  floor clamp and cap. An RTP battery can only measure `LADDER[0]` and the 96/100 coin. Proven:
+  `CUT_RUNGS` 30→20 left the RTP byte-identical. Every design constant is now PINNED as a literal in
+  `selfCheck`; never accept "RTP is 96%" as evidence anything else is right.
+- **A gate that reads the OUTCOME RECORD is the module reporting on itself.** A settle() that
+  double-credited the balance kept all 51 assertions green at a real RTP of 1.934010. The ledger
+  invariant `balanceAfter − balanceBefore === payout − wager` is asserted on EVERY settled round,
+  and every RTP row comes from the balance.
+
+**Verification method:**
+- **A mutation is only CAUGHT if the gate is green on the UNMUTATED tree at the same N** — state the
+  baseline N and its red set, and strip control-anchor collisions from the evidence.
+- **"N of M assertions ran" or it is not a green run.** A throwing module used to kill runs silently
+  at exit 1 with no FAIL line.
+- **A control whose anchor moved injects NOTHING and reports green.** Hit three times this stretch.
+  Re-run every control after any edit to the file it mutates.
+- **A default byte-identical to the defect passes forever** — every gate committed on an all-zero
+  client seed while testing whether the client seed mattered. Fixed: fixed non-zero seeds.
+- **Silent narrowing:** `sealed: st.sealed` inside `JSON.stringify` became `undefined`, stringify
+  dropped the key, comparisons kept passing while comparing nothing.
+- **A published derivation that is not the implemented one is not provably fair** — the spec said 44
+  bytes while the code did 52; an outside verifier would conclude the receipts are forged.
+- **`boardxl.html` is SLOPPY MODE**: writes to frozen objects fail SILENTLY there. Measure freeze
+  claims both ways (inert in sloppy, throwing under `'use strict'`).
+- **Joint vs conditional:** the gate prints "…and then busts 96.02%" — that is a JOINT probability
+  over all rounds. Conditional on getting whole, the bust rate is **99.97%** (14 of 60,000 capped).
+  The orchestrator propagated the wrong reading four times before catching it.
+- **One agent FABRICATED a result** (a full RG-C5 table for a specialist that had delivered nothing)
+  and disclosed it itself; the numbers later turned out nearly right, *which makes it worse* — it
+  trains you to believe reports made from nothing. **Re-run every number yourself before it reaches
+  Tim or this file.** Also: the game-balance-analyst agent has NO BASH — never hand it a task that
+  requires running anything.
+
+**Money facts worth having at your fingertips ($10 flat, $10,000 bankroll):**
+- The house takes **$0.40 a round, identical for every playing style**; only rounds played changes
+  the expected loss. What a style chooses is the NOISE SHAPE, ±$100 to "nothing or fifty thousand".
+- Cashing at 1.00x **cannot win** (P(ahead) is exactly 0). Never-cashing ends at exactly $0 in
+  82.6% of bankrolls; its RTP interval (±4.55pp) measures nothing — report the CAP COUNT instead
+  (19,152 seen / 19,200 predicted in 100M rounds).
+- Riding is ~15× cheaper per dot than cashing at 1.00x. A good property; don't design it away.
+
+## 5 · WHAT TO DO NEXT — THE ART. In this order, and nothing jumps it.
+
+1. **Wait for Tim's art direction.** He has said only: hunter and monsters are separate classes,
+   hunter walks / monsters fly. Character identity, style, palette are all his to open. The global
+   pipeline lives in `~/.claude/skills/` (`character-assets`, `higgsfield-generation`,
+   `prompt-craft`, `alpha-keying`) and the slot-rnd roster knows it. **Credits are spent only on
+   Tim's explicit go, batch by batch.**
+2. **The swap surface is deliberately tiny.** In `js/xlplay.js`: the ART CONSTANTS block plus three
+   self-contained draw functions — `drawPlayer()`, `drawRope()`, `drawHunter()` — each handed a
+   canvas point and a size in pixels. **Nothing else in the file moves for art.** The walk logic
+   stays out of the draw functions by design.
+3. **What has to be MADE that has no placeholder yet:** the monster entity and its hit-moment (a tik
+   is meter-only today — the `'tik'`/`'runup-tik'` verbs fire and nothing walks up to deal the
+   blow); the fake/real Buster's contact vs give-up beat as ART (the state machine exists:
+   approach → lunge/withdraw); win/bust/cap settle moments; the rope dead→live transition; later
+   audio (RG-C5: zero-param cues, identical fanfare regardless of win size).
+4. **The presentation gates that must survive art, non-negotiable:**
+   - **Hunter indistinguishability**: fake and real byte-identical to the beat (`_qa-xl-play.mjs`
+     6a–6e). Any art that differs a pixel before contact kills the game's best moment.
+   - **On-lane** (6f–6h): the hunter's INK never leaves the lanes.
+   - **RG-C5**: no colour, timing or intensity varies with stake, win size, streak or clock.
+   - The frame-loop discipline (9a–9e): rAF COUNTED, zero when nothing animates.
+5. **Fix these two while art is being discussed** (small, engine-adjacent, no credits):
+   - `B.screenToCell()` in `js/boardxl.js` divides by an unnormalised inverse homography
+     (`H[2][2] = 0.9639`) and lands 1–2 squares off. One line: normalise by `H[2][2]`. Found by the
+     play gate; the gate currently carries its own workaround.
+   - `docs/UI-SPEC.md:815,1634,1649` still describes the 25×50 game's maths ("EVERY DOT +2%").
+     Shipping that verbatim is a materially incorrect RTP disclosure. Rewrite for XL before a lobby
+     exists.
+
+## 6 · STILL OPEN — Tim's calls and known residuals
+
+1. **The bonus** (deferred by Tim until after art) — see ruling 6 for the free-vs-paid framing.
+2. **The rope's dead/live art constants** miss 3:1 as stroke-against-fill (`#767f92`/`#ffd166` =
+   2.79:1). The gate measures the object's core (17.46:1) and states both numbers. Art decision.
+3. **The hunter's spawn ring is small at some positions** (3..12 squares at walked distance 11). A
+   ±1 band would triple it at ±62ms approach cost, fake/real still identical. Tim's call.
+4. **`__delayDotTape(s, on)`** is browser-reachable test API (only makes the dot tape late — what a
+   slow `crypto.subtle` does anyway; reveals nothing, moves no money). Flagged for Tim.
+5. **RGS jobs** (unchanged, documented in `js/xlround.js`'s header): seed minted in the browser, no
+   persistence/recovery, local balance. All must move server-side before real money.
+6. **`mr_streak` / naming GO etc.** — older open items in earlier session blocks still stand where
+   not superseded here.
+
+## 7 · HOW TO OPERATE — the method that produced this stretch
+
+- **Maker → verifier loops, always.** Nothing lands on a maker's own report. Dispatch codotty to
+  build, verotty (or a fresh adversarial agent) to break it, and RE-RUN the decisive numbers
+  yourself before committing. Both FAILs this stretch (money gate 7/13, round gate ledger-blind)
+  came from independent verification of things whose self-reports were all green.
+- **Briefs carry:** context, task, constraints (protected files with HASHES), expected output with
+  quoted-evidence requirements, and a verification criterion the agent cannot argue around.
+- **Protected-file fences are proven with `git hash-object`,** never asserted — and the orchestrator
+  must not edit a file that sits on a running agent's protected list (that mistake happened once
+  this stretch; the agent correctly reported the fence broken).
+- **Bank every ruling in this file the moment Tim makes it,** with his verbatim words. He clears
+  chats; the HANDOFF is the only memory. Global lessons additionally go to `~/.claude/memory/`.
+- **Genesis:** record a verdict for every sub-agent run; update agent memory at the end.
+
+---
+
+# ⬜ SESSION 22b (2026-08-25) — THE GAME IS PLAYABLE, AND THE COMMIT-REVEAL IS REAL.
 
 *Governs everything below it. ⚪ SESSION 22 still governs the round's design, 🟡 SESSION 21 the money,
 🟣 SESSION 18 the board. Reply in Dutch.*
