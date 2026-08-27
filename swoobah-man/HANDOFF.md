@@ -200,7 +200,7 @@ is built, gated and green (§2). His second answer was a QUESTION about seed tim
 
 | gate | command | result |
 |---|---|---|
-| play | `node _qa-xl-play.mjs` | **66 of 66, 0 failed**, 439.2s · all **14 controls RED** on exactly their named assertions |
+| play | `node _qa-xl-play.mjs` | **68 of 68, 0 failed** (53 core + 15 controls) · all **15 controls RED** on exactly their named assertions. Was 66/66+14 at the start of the stretch; `13k` + `tintfake` are the additions |
 | round | `node _qa-xl-round.mjs 190000` | **81 of 81**, ledger reconciled on **6,228,549** settled rounds, 0 mismatches, all four settle kinds seen (runup-death 367,720 · game-bust 2,378,155 · rope-grab 3,482,665 · cap 9) |
 | money | `node _qa-xl-money.mjs 300000` | all green · 12 controls red as required · run-up death 3.953% ±0.105pp |
 | verifier | `node _vero-xlround-probe.mjs` | **31 of 31** |
@@ -249,7 +249,8 @@ proven only when someone remembers to ask is a detector that rots between runs.
 
 ## 3 · THE TWO FINDINGS THE GREEN NUMBERS WERE HIDING
 
-**① THE INDISTINGUISHABILITY PROOF IS NOT A PIXEL DIFF. [gate strength, not a live defect]**
+**① THE INDISTINGUISHABILITY PROOF WAS NOT A PIXEL DIFF — FOUND, AND CLOSED THIS STRETCH.**
+*Status: CLOSED for script B. The script-A residual below is real and is NOT closed.*
 SESSION 25 §6 says the fake and real Buster walk "byte-identical frames to the turn". What
 `_qa-xl-play.mjs` actually compares, at `:2038`, is
 `t.push(h ? [h.x, h.y, h.stage] : null)` — three numbers — plus a formatted HUD string, diffed at
@@ -269,10 +270,40 @@ timing). **That mutation passes all 66 assertions.** This is the same requiremen
 `_qa-swoobz-rgc5-structure.mjs` has been deferring as (i) and (iv) — still correctly OPEN.
 Requirement (ii) is now substantially covered by `13i`+`13d`+`6e`; **(iii) is moot: the build has no
 audio layer at all** (zero hits for `AudioContext`/`new Audio(`/`<audio>` anywhere).
-**Smallest close:** a `13k` that reuses the existing `trace()` closure but also captures
-`Q.patch(h.x, h.y, hr+3)` per frame and asserts zero differing bytes before `turnFrame`; plus a
-`tintfake` control that adds the shadow field on line 878 and tints `HUNTER_FILL` — the one mutation
-`6e` cannot see, which is the only kind that proves anything new.
+**BUILT AND VERIFIED.** `13k` reuses the existing `trace()` closure and additionally captures
+`Q.patch(h.x, h.y, hr+3)` per frame, asserting zero differing bytes before `turnFrame`. Control
+`tintfake` adds the shadow field on line 878, threads it to `drawHunter`, and moves `HUNTER_FILL`
+`#ff5d5d` → `#ff5e5d` — **one green unit**.
+
+**The decisive measurement, re-run by the orchestrator, not taken from the maker:** under
+`--control=tintfake`, `6e` **PASS** (still 3 occurrences), `13a` **PASS** (frames 0..63
+byte-identical), `13b` **PASS**, and `1c` **PASS** — 1c even *reports the moved ink*,
+`rgb(255,94,93)`, and calls it "1.0 from its declared colour". **53 of 53 ran, 52 passed, and `13k`
+is the ONLY failure** (30,839 bytes differed, first at frame 0). That is the proof that matters: not
+that the new assertion works, but that **every older check was blind to a real, rendered difference.**
+
+**THE TRAP THE FIX ITSELF FELL INTO, and the reason to read `13k`'s evidence line rather than its
+colour.** `P.update(dt)` steps the simulation and **paints nothing** — the page's rAF loop does the
+painting, and the harness runs with `__setManual(true)`, so it is off. The first version of `13k`
+therefore photographed **one dead canvas 64 times** and reported *"0 bytes differed"* — green. It now
+calls `P.repaint()` per frame AND carries a liveness clause **in its condition**: it counts how many
+of the baseline run's own consecutive frames actually changed, and fails if that is zero. Proven by
+deleting the repaint on purpose — the gate goes red on liveness instead of green on the headline.
+Subtlety worth keeping: **"consecutive frames differ" is not a staleness test when the sample window
+follows a moving subject** (sliding a window over a frozen image also differs), so it compares only
+the pixels the two windows SHARE, and counts a tunnel wrap — where they share nothing, x jumping
+1273 → 332 between the two mouths — as **UNANSWERABLE on its own line**, never as life or death.
+
+**THE RESIDUAL, and it is not cosmetic:** `13k` reuses the **script-B** trace, so it covers script
+B's window (frame 0 → the turn). **A defect that tinted only script A's approach would still pass**,
+because section 6 remains position-only — and `13k` watches the hunter's own footprint, not the whole
+canvas. Closing that needs a second pixel diff on the `6a` trace. `_qa-swoobz-rgc5-structure.mjs`'s
+note now says exactly this and explicitly warns not to read it as "7b is done".
+
+**One harness change came with it, and it is additive:** a control may now carry
+`edits: [{from,to},…]` because `tintfake` needs three sites ~400 lines apart; every edit still has
+to find its anchor, and the single-pair path (`m.edits || [m]`) is what all 14 pre-existing controls
+still take, byte-unchanged. Verified: `--control=fasthunter` still goes red on its named `6a`/`6e`.
 
 **② THE GRIND GATE'S DEFERRAL IS STALE.** `_qa-swoobz-grind.mjs:848-849` prints *"js/xlplay.js …
 is being written by another agent and was NOT read, NOT run and NOT reported on. This gate RE-RUNS
@@ -337,8 +368,11 @@ to put ON that server, not a substitute for it.
 
 1. **Tim still owes the Finding 2 decision** (§5): start the RGS/server-seed split, or label the
    build a DEMO and carry on with the art. Nothing else is blocked on it.
-2. **Close ① and ②** — the `13k` pixel assertion + the `tintfake` control, and rewrite the grind
-   gate's stale deferral text. Small, cheap, and it closes the oldest open RG-C5 item (7b).
+2. ~~Close ① and ②~~ **— DONE THIS STRETCH.** `13k` + `tintfake` are in `_qa-xl-play.mjs` (68/68,
+   15 controls), the grind gate's deferral text is truthful, and
+   `_qa-swoobz-rgc5-structure.mjs`'s note records (i)/(ii)/(iv) CLOSED and (iii) MOOT.
+   **What remains of 7b: the script-A pixel diff** — a second `13k`-shaped assertion on the `6a`
+   trace. That is the whole of the open item now; it is small and it is specified above.
 3. **The art wiring** (§7) — rope only; player and hunter have no approved asset on disk.
 4. Then the IGNITE clip on Tim's go (~29 cr), then jesse, then the deferred bonus.
 
@@ -389,6 +423,12 @@ to put ON that server, not a substitute for it.
   state trace → pixels). The tell is always the same: the assertion's *name* describes the property,
   its *body* describes a cheaper stand-in. **When an assertion claims a rendering property, find the
   `getImageData`. If there isn't one, the claim is not being tested.**
+- **A REPLACEMENT FOR A BLIND GATE CAN BE BLIND IN A NEW WAY, and this stretch proved it inside one
+  hour.** The pixel diff written to close ① initially compared a canvas nothing had repainted, and
+  printed the exact number a pass looks like. **Put the liveness clause in the CONDITION, not the
+  prose**, and prove it by breaking the thing it watches. When a sampler follows a MOVING subject,
+  compare only the pixels its two windows SHARE — and report a frame it could not measure as
+  UNANSWERABLE, never as a silent skip.
 - **A source-string count is not a reachability proof.** `6e` counts `__sealedFake` and is defeated
   by a differently-named field assigned from `evt.fake` on the very line it already counts. Count
   the *flow*, not the *identifier*.

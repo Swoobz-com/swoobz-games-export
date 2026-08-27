@@ -207,32 +207,38 @@ PASS  G4d2 NO BOOST/BONUS-BUY EXISTS TO RE-RUN THE RTP WITH: eatPowerPellet move
 ============ G5 . DEFERRED, BY NAME ============
 
   DEFERRED  upgrade-effect visibility (pixel-diff tier1/2/3)
-            reason: no rendered surface exists in the engine
-            needs:  a built HUD + a persistent upgrade that this game does not have
+            reason: the FEATURE does not exist (G5a: no `upgrade` field) — the render surface does exist since 0c2ba68
+            needs:  a persistent upgrade that this game does not have
   DEFERRED  tier-unlock celebration (RG-C5 tier-coded not streak-coded)
-            reason: no rendered surface exists in the engine
-            needs:  a built HUD + a tier system that this game does not have
+            reason: the FEATURE does not exist (G5a: no `tier`/`streak` field). A HUD now exists — js/xlplay.js hud()
+            needs:  a tier system that this game does not have
   DEFERRED  ownership-points float (1.0x win / 1.5x loss)
-            reason: no rendered surface exists in the engine
-            needs:  a built HUD + an ownership-points model, which xlround.js has no field for
+            reason: the FEATURE does not exist (G5a: no `ownershipPoints`/`points` field)
+            needs:  an ownership-points model, which xlround.js has no field for
   DEFERRED  BONUS BUY / DETONATOR / BOOST START catalogue affordance
-            reason: no rendered surface exists in the engine
+            reason: the FEATURE does not exist BY DESIGN (see G4d2)
             needs:  a per-round purchasable, which the money design deliberately has none of
   DEFERRED  thumb-zone reachability of any grinding CTA
-            reason: no rendered surface exists in the engine
+            reason: there is no grinding CTA to reach, and no lobby
             needs:  a built mobile lobby card
   DEFERRED  lobby thumbnail conveys the mechanic at glance
-            reason: no rendered surface exists in the engine
+            reason: no LOBBY exists (the board does)
             needs:  lobby art, which does not exist yet
   DEFERRED  does the meter FEEL good
-            reason: no rendered surface exists in the engine
-            needs:  a playable build + Tim
+            reason: the playable build EXISTS (boardxl.html + P.hud()); the other half is a human
+            needs:  Tim, at the board. Not automatable — correctly deferred
   DEFERRED  fake-vs-real Buster indistinguishability at the pixels
-            reason: no rendered surface exists in the engine (HANDOFF 7b.1)
-            needs:  the render layer; the boolean is in the payload from frame one
+            reason: NOT BLOCKED ANY MORE — OWNED BY _qa-xl-play.mjs (assertion 13k + control tintfake)
+            needs:  nothing. The render layer landed 2026-08-25 at 0c2ba68. This gate is pure-node and cannot hold a 2D context, so the pixel diff belongs where the Chrome harness already lives
 
-  js/xlplay.js (the playable circles layer) is being written by another agent and was NOT read,
-  NOT run and NOT reported on. This gate RE-RUNS once that lands.
+  js/xlplay.js (the playable circles layer) LANDED on 2026-08-25 at 0c2ba68 and is driven live in
+  Chrome by _qa-xl-play.mjs. The text that stood here until 2026-08-28 still said it "is being
+  written by another agent and was NOT read" — it had been false for three days, and it asserted a
+  re-run obligation nobody discharged. THE LESSON, kept deliberately: a deferral is a CLAIM, and a
+  claim with no expiry rots into a lie that reads exactly like a considered decision.
+  Every reason above is now the real blocker (the missing FEATURE, which G5a proves), not a missing
+  surface. The one probe the render layer actually unblocked moved to _qa-xl-play.mjs, where the
+  Chrome harness lives — this file is pure-node and cannot hold a canvas context.
 PASS  G5a  the engine has NO ownership-points / tier / streak / upgrade / boost / bonus-buy field at all — the Swoobz grinding vocabulary is ABSENT, not broken  found: 
         would go red if: any of those fields appearing — at which point every deferred probe above becomes runnable and MUST be run
 

@@ -830,14 +830,14 @@ ok('G4d2 NO BOOST/BONUS-BUY EXISTS TO RE-RUN THE RTP WITH: eatPowerPellet moves 
  * ══════════════════════════════════════════════════════════════════════════ */
 say('\n============ G5 . DEFERRED, BY NAME ============\n');
 const DEFERRED = [
-  ['upgrade-effect visibility (pixel-diff tier1/2/3)', 'no rendered surface exists in the engine', 'a built HUD + a persistent upgrade that this game does not have'],
-  ['tier-unlock celebration (RG-C5 tier-coded not streak-coded)', 'no rendered surface exists in the engine', 'a built HUD + a tier system that this game does not have'],
-  ['ownership-points float (1.0x win / 1.5x loss)', 'no rendered surface exists in the engine', 'a built HUD + an ownership-points model, which xlround.js has no field for'],
-  ['BONUS BUY / DETONATOR / BOOST START catalogue affordance', 'no rendered surface exists in the engine', 'a per-round purchasable, which the money design deliberately has none of'],
-  ['thumb-zone reachability of any grinding CTA', 'no rendered surface exists in the engine', 'a built mobile lobby card'],
-  ['lobby thumbnail conveys the mechanic at glance', 'no rendered surface exists in the engine', 'lobby art, which does not exist yet'],
-  ['does the meter FEEL good', 'no rendered surface exists in the engine', 'a playable build + Tim'],
-  ['fake-vs-real Buster indistinguishability at the pixels', 'no rendered surface exists in the engine (HANDOFF 7b.1)', 'the render layer; the boolean is in the payload from frame one'],
+  ['upgrade-effect visibility (pixel-diff tier1/2/3)', 'the FEATURE does not exist (G5a: no `upgrade` field) — the render surface does exist since 0c2ba68', 'a persistent upgrade that this game does not have'],
+  ['tier-unlock celebration (RG-C5 tier-coded not streak-coded)', 'the FEATURE does not exist (G5a: no `tier`/`streak` field). A HUD now exists — js/xlplay.js hud()', 'a tier system that this game does not have'],
+  ['ownership-points float (1.0x win / 1.5x loss)', 'the FEATURE does not exist (G5a: no `ownershipPoints`/`points` field)', 'an ownership-points model, which xlround.js has no field for'],
+  ['BONUS BUY / DETONATOR / BOOST START catalogue affordance', 'the FEATURE does not exist BY DESIGN (see G4d2)', 'a per-round purchasable, which the money design deliberately has none of'],
+  ['thumb-zone reachability of any grinding CTA', 'there is no grinding CTA to reach, and no lobby', 'a built mobile lobby card'],
+  ['lobby thumbnail conveys the mechanic at glance', 'no LOBBY exists (the board does)', 'lobby art, which does not exist yet'],
+  ['does the meter FEEL good', 'the playable build EXISTS (boardxl.html + P.hud()); the other half is a human', 'Tim, at the board. Not automatable — correctly deferred'],
+  ['fake-vs-real Buster indistinguishability at the pixels', 'NOT BLOCKED ANY MORE — OWNED BY _qa-xl-play.mjs (assertion 13k + control tintfake)', 'nothing. The render layer landed 2026-08-25 at 0c2ba68. This gate is pure-node and cannot hold a 2D context, so the pixel diff belongs where the Chrome harness already lives'],
 ];
 for (const [what, why, needs] of DEFERRED) {
   say('  DEFERRED  ' + what);
@@ -845,8 +845,14 @@ for (const [what, why, needs] of DEFERRED) {
   say('            needs:  ' + needs);
 }
 say('');
-say('  js/xlplay.js (the playable circles layer) is being written by another agent and was NOT read,');
-say('  NOT run and NOT reported on. This gate RE-RUNS once that lands.');
+say('  js/xlplay.js (the playable circles layer) LANDED on 2026-08-25 at 0c2ba68 and is driven live in');
+say('  Chrome by _qa-xl-play.mjs. The text that stood here until 2026-08-28 still said it "is being');
+say('  written by another agent and was NOT read" — it had been false for three days, and it asserted a');
+say('  re-run obligation nobody discharged. THE LESSON, kept deliberately: a deferral is a CLAIM, and a');
+say('  claim with no expiry rots into a lie that reads exactly like a considered decision.');
+say('  Every reason above is now the real blocker (the missing FEATURE, which G5a proves), not a missing');
+say('  surface. The one probe the render layer actually unblocked moved to _qa-xl-play.mjs, where the');
+say('  Chrome harness lives — this file is pure-node and cannot hold a canvas context.');
 
 const FIELDS_ABSENT = ['ownershipPoints', 'points', 'tier', 'streak', 'upgrade', 'boost', 'bonusBuy', 'detonator'];
 const present = FIELDS_ABSENT.filter((k) => k in st1 || k in M1);

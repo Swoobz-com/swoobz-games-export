@@ -675,15 +675,27 @@ for (const n of ['FAKE_BUST_NUM', 'FAKE_BUST_DEN', 'fakeBusts', 'maybeFakeBust']
      'the real Buster carrying an extra field the fake does not — which would let the render layer tell them apart without even reading the boolean');
   note('RG-C5 VERDICT ON THE `fake` BOOLEAN: this is NOT an RG-C5 violation and it is NOT an RG-C9 ' +
        '(there is no RG-C9). The rate is a module const, the schedule is stake-invariant (P6b), and ' +
-       'no player value can reach it (P6a). What is open is a RENDER-LAYER requirement, and it is ' +
-       'DEFERRED to the agent that owns the pixels. The gate that does not yet exist must assert:\n' +
-       '          (i)  from the frame the \'buster\' event is received to the frame of the reveal, the ' +
-       'rendered pixels for fake:true and fake:false are BIT-IDENTICAL — one pixel-diff, two runs, zero differing pixels;\n' +
-       '          (ii) the reveal delay is a MODULE-LEVEL const, identical for both, and does not read ' +
-       '`fake`, the rung, the stake or the session;\n' +
-       '          (iii) the audio cue fired on the approach is the SAME zero-parameter cue for both;\n' +
-       '          (iv) a MUST-FAIL control: a build that tints the fake approach by 1/255 must turn the gate red.\n' +
-       '          Until (i)-(iv) exist and are green, HANDOFF section 7b stays OPEN.');
+       'no player value can reach it (P6a). The RENDER-LAYER requirement this note deferred for four ' +
+       'sessions is now MOSTLY CLOSED, and it was closed in _qa-xl-play.mjs, which owns the Chrome ' +
+       'harness — this file is pure-node and cannot hold a 2D context.\n' +
+       '          (i)  CLOSED for script B: assertion `13k` byte-compares the hunter’s own drawn ' +
+       'footprint fake-vs-real for every frame before the turn, and carries a liveness clause in its ' +
+       'CONDITION (not its prose) that fails if the canvas it photographed was stale.\n' +
+       '          (ii) CLOSED: `13i` pins HUNTER_SEARCH_MS / SEARCH_SCRIPT_ONE_IN / NOBODY_HERE_TEXT ' +
+       'as module-level literals by source, `13d` proves the boolean is read once and not before the ' +
+       'hold ends, and `6e` bounds where the seal may live.\n' +
+       '          (iii) MOOT, NOT PASSED: the build has NO audio layer at all (zero AudioContext / ' +
+       'new Audio( / <audio> anywhere in js/ or the two pages). The day sound is added this becomes ' +
+       'UNTESTED rather than failing, so it needs its own tripwire then.\n' +
+       '          (iv) CLOSED: control `tintfake` draws the fake ONE green unit off the real one. ' +
+       'Measured: 6e, 13a, 13b and 1c all stay GREEN under it — 1c even reports the moved ink, ' +
+       'rgb(255,94,93) — and 13k is the ONLY assertion that goes red. That is the proof the OLDER ' +
+       'checks were blind, which is a different and more important claim than "the new one works".\n' +
+       '          STILL OPEN, and the reason 7b is not fully discharged: `13k` reuses the SCRIPT-B ' +
+       'trace, so it covers script B’s window (frame 0 -> the turn). A defect that tinted ONLY ' +
+       'script A’s approach would still pass, because section 6 remains position-only; and 13k ' +
+       'watches the hunter’s own footprint, not the whole canvas. Closing those needs a second ' +
+       'pixel diff on the 6a trace. Do NOT read this note as "7b is done".');
 }
 
 /* ════════════════════════════════════════════════════════════════════════════ */

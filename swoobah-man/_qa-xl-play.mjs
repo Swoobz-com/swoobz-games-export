@@ -1,8 +1,8 @@
 /* THE GATE FOR js/xlplay.js — the play layer, in a real browser, measured.
  *
- *   node _qa-xl-play.mjs                 the whole thing: 52 assertions + 14 controls
+ *   node _qa-xl-play.mjs                 the whole thing: 53 assertions + 15 controls
  *   node _qa-xl-play.mjs --control=<id>  one mutated tree; this run MUST go red
- *   node _qa-xl-play.mjs --core          the 52 assertions only, no control sweep
+ *   node _qa-xl-play.mjs --core          the 53 assertions only, no control sweep
  *
  * ── WHAT THIS GATE IS FOR ─────────────────────────────────────────────────
  *
@@ -13,6 +13,18 @@
  * does not exist." Section 6 below is that gate. It does not ask the play layer
  * whether it treated them the same; it plays the same seed twice and compares
  * the hunter's per-frame positions byte for byte.
+ *
+ * ⚠ AND FOR A LONG TIME THAT WAS ALL IT COMPARED (closed 2026-08-27). Positions
+ * are three computed numbers off hunterPos(); the sentence above says PIXELS.
+ * Nothing in this file read the framebuffer on a fake-vs-real comparison — the
+ * hunter's only getImageData A/B (1c) forces a fake on BOTH runs, so it is a
+ * visibility test, not an indistinguishability one — and a Buster drawn one
+ * green unit off while standing in exactly the right square walked past all 52
+ * assertions. 13k is the pixel half: the hunter's own footprint, off the
+ * canvas, every frame up to the turn, zero differing bytes; `tintfake` is the
+ * 1/255 mutation that proves it is not self-passing. That is requirement (i)
+ * and requirement (iv) of the render-layer list _qa-swoobz-rgc5-structure.mjs
+ * has been deferring, for script B's window.
  *
  * ── THE RULES THIS FILE WAS WRITTEN UNDER (HANDOFF section 8) ─────────────
  *
@@ -180,6 +192,50 @@ const CONTROLS = {
     from: "        if (play.banner === NOBODY_HERE_TEXT) play.banner = '';",
     to: "        if (false) play.banner = '';",
   },
+  /* THE ONE DEFECT THE REST OF THIS FILE CANNOT SEE (2026-08-27).
+   *
+   * A fake Buster that is TINTED. It walks the same squares at the same speed
+   * and turns at the same millisecond, so hunterPos() returns the same x, the
+   * same y and the same stage on every frame — 13a's whole measurement — and
+   * the HUD never mentions it, so 13b is silent too. The only place it exists
+   * is in the pixels, which is exactly where the indistinguishability claim
+   * lives and exactly where nothing was looking until 13k.
+   *
+   * It also has to walk past 6e, and that is why it does NOT read
+   * `__sealedFake` at the paint: 6e counts occurrences of that identifier and
+   * demands exactly three, so a fourth would turn 6e red and the control would
+   * be proving a defect the gate already catches. Instead the seal is SHADOWED
+   * — a second field, on the same line, copied off the same `evt.fake`, under
+   * a name nothing greps for. That is the realistic shape of this defect: a
+   * renderer that wants to know, and takes a copy.
+   *
+   * The offset is ONE unit on ONE channel (HUNTER_FILL #ff5d5d -> #ff5e5d, a
+   * fake's green up by 1/255). It is invisible to a person and it must still
+   * be caught: a gate that only catches a tint you could see is a gate that
+   * has picked its own threshold. */
+  tintfake: {
+    why: 'the fake Buster is drawn one green unit off the real one — same square, same speed, same HUD',
+    breaks: '13k',
+    edits: [
+      /* 1 · the shadow copy of the seal, on the seal's own line, under a name
+       *     6e does not count */
+      { from: '      __sealedFake: !!evt.fake,',
+        to: '      __sealedFake: !!evt.fake, __tint: evt.fake ? 1 : 0,' },
+      /* 2 · it reaches the paint through the one drawHunter call site */
+      { from: '      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));',
+        to: '      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]), play.hunter.__tint || 0);' },
+      /* 3 · and lands on one channel of the fill */
+      { from: '  function drawHunter(ctx, x, y, s) {\n    var r = HUNTER_RADIUS_CELLS * s;\n    ctx.save();\n' +
+              '    disc(ctx, x, y, r + HUNTER_RIM_CELLS * s, HUNTER_RIM);\n' +
+              '    disc(ctx, x, y, r, HUNTER_FILL);',
+        to: '  function drawHunter(ctx, x, y, s, tint) {\n    var r = HUNTER_RADIUS_CELLS * s;\n    ctx.save();\n' +
+            '    disc(ctx, x, y, r + HUNTER_RIM_CELLS * s, HUNTER_RIM);\n' +
+            '    var __f = HUNTER_FILL;\n' +
+            '    if (tint) __f = \'#\' + HUNTER_FILL.slice(1, 3) +\n' +
+            '      (parseInt(HUNTER_FILL.slice(3, 5), 16) + tint).toString(16) + HUNTER_FILL.slice(5, 7);\n' +
+            '    disc(ctx, x, y, r, __f);' },
+    ],
+  },
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -190,8 +246,11 @@ const CONTROLS = {
  * commitSyncWithSeed refuse to exist in a real page). was 42 — TIM'S
  * BUSTER-CHOREOGRAPHY RULING, 2026-08-27 added section 13 (13a-13i, script
  * B: the search, the false relief, the turn). was 51 — verotty round 1
- * MINOR #1 added 13j (the false-relief banner tear-down). */
-const PLANNED_CORE = 52;
+ * MINOR #1 added 13j (the false-relief banner tear-down). was 52 — the
+ * indistinguishability claim had no pixel behind it (13a compares three
+ * computed numbers, not the canvas) so 13k was added, with `tintfake` as
+ * the control that proves it is not self-passing. */
+const PLANNED_CORE = 53;
 const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
 
 let ran = 0, failed = 0;
@@ -226,14 +285,27 @@ function bodyFor(rel) {
   const p = join(process.cwd(), rel);
   let body = readFileSync(p);
   /* Every control mutates PLAY_SRC unless it names its own `file` — the one
-   * exception is `screendenorm`, which targets BOARD_SRC instead. */
+   * exception is `screendenorm`, which targets BOARD_SRC instead.
+   *
+   * A control is one `from`/`to` pair, and every control here was one for as
+   * long as one anchor was enough. `tintfake` is not: a value has to be born
+   * at the seal, carried through the draw call and spent on the fill, and
+   * those three lines are four hundred apart. So a control may instead carry
+   * `edits: [{from,to}, ...]`, applied in order, EVERY one of them required to
+   * find its anchor — a control that silently lands two of its three edits
+   * injects a defect nobody designed and reports on a mutation that was never
+   * made. The single-pair form below is untouched and is still what the other
+   * fourteen use. */
   if (CONTROL) {
     const m = CONTROLS[CONTROL];
     const target = m.file || PLAY_SRC;
     if (rel.replace(/\\/g, '/') === target) {
-      const src = body.toString('utf8');
-      if (src.indexOf(m.from) < 0) throw new Error(`control ${CONTROL}: anchor not found in ${target}`);
-      body = Buffer.from(src.split(m.from).join(m.to), 'utf8');
+      let src = body.toString('utf8');
+      for (const e of (m.edits || [m])) {
+        if (src.indexOf(e.from) < 0) throw new Error(`control ${CONTROL}: anchor not found in ${target}`);
+        src = src.split(e.from).join(e.to);
+      }
+      body = Buffer.from(src, 'utf8');
       mutationApplied = true;
     }
   }
@@ -2024,7 +2096,7 @@ try {
       P.__placeAt(28, 23);
       P.repaint();
       P.__forceBuster(fake, DOT, 'B');
-      const t = [], hudLine = [];
+      const t = [], hudLine = [], px = [];
       let reveal = null;
       const w0 = P.__hunter();
       const walk = {
@@ -2036,13 +2108,29 @@ try {
         P.update(Q.DT);
         const h = P.__hunter();
         t.push(h ? [h.x, h.y, h.stage] : null);
+        /* ── 13k's CAPTURE — THE PIXELS, taken here and nowhere else. ──────
+         * P.update() advances the model and paints NOTHING: the page's rAF
+         * loop is what normally calls paint() after it, and this gate drives
+         * the clock by hand with that loop off (Q.step repaints once, at the
+         * end of a whole run of ticks). So the repaint is issued HERE, on
+         * every frame, before the pixels are read. Without it every patch
+         * below would be a photograph of the same stale canvas, and 13k would
+         * read green for exactly the reason 13a did — because it was never
+         * looking at the thing it names. 13k's own liveness counter is what
+         * proves this line does its job; it is not taken on trust.
+         *
+         * The radius is the hunter's own, sized off the square it is STANDING
+         * on — the same idiom section 1c uses — so the patch is the hunter's
+         * footprint plus a 3px collar of the board it is standing on. */
+        P.repaint();
+        px.push(h ? Q.patch(h.x, h.y, P.HUNTER_RADIUS_CELLS * P.__cellPx(h.col, h.row) + 3) : null);
         /* the reveal has to be read WHILE the hunter is alive — a fake
          * withdraws and is gone well before the trace ends */
         if (h && h.revealReads > 0 && !reveal) reveal = { reads: h.revealReads, at: h.revealedAtMs };
         const hd = P.hud();
         hudLine.push(window.SwoobahXL.formatMultiplier(hd.multiplierBps) + '|' + hd.dotsLeft + '|' + hd.ropeLive + '|' + P.banner());
       }
-      return { t, hudLine, reveal, walk };
+      return { t, hudLine, px, reveal, walk };
     }
 
     const A = await trace(true);
@@ -2060,8 +2148,109 @@ try {
       if (A.hudLine[i].indexOf(P.NOBODY_HERE_TEXT) < 0) bannerOkA = false;
       if (B.hudLine[i].indexOf(P.NOBODY_HERE_TEXT) < 0) bannerOkB = false;
     }
+
+    /* ── 13k · THE SAME CLAIM AS 13a, MADE OUT OF PIXELS ───────────────────
+     * 13a compares three computed numbers per frame — x, y and the stage name
+     * off hunterPos() — and 13b compares a formatted HUD string. Neither one
+     * reads the framebuffer, so neither can see a Buster that is DRAWN
+     * differently while standing in exactly the right place: a tint on the
+     * fake's fill moves no x, no y and no stage, and it changes no character
+     * of the HUD. 13k reads the canvas the player reads.
+     *
+     * TWO NUMBERS, AND THE SECOND IS THE ONE THAT MATTERS:
+     *
+     *   fake-vs-real  — run A's patch and run B's patch, same frame, byte for
+     *                   byte, for every frame before the turn. Zero differing
+     *                   bytes, or the picture told you.
+     *   frame-vs-frame— run A's patch against its OWN previous frame, over the
+     *                   pixels the two windows both cover. A stale canvas
+     *                   passes the first test trivially: two photographs of
+     *                   one unchanging image are identical. So the second test
+     *                   asks the opposite question — on every frame pair where
+     *                   the hunter's drawn position CHANGED, did the shared
+     *                   pixels change with it? If they did not, the capture is
+     *                   stale and 13k is red, not green. It is part of the
+     *                   condition, not part of the prose.
+     *
+     * The overlap, not the whole patch, is what the second test compares: the
+     * window is anchored on the hunter, so it slides as the hunter walks, and
+     * two windows over different parts of one frozen image differ for a reason
+     * that has nothing to do with the canvas being live. Only the pixels both
+     * windows cover can answer the question. */
+    function overlapDiff(p, q) {
+      const x0 = Math.max(p.x0, q.x0), y0 = Math.max(p.y0, q.y0);
+      const x1 = Math.min(p.x0 + p.n, q.x0 + q.n), y1 = Math.min(p.y0 + p.n, q.y0 + q.n);
+      let cmp = 0, diff = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const op = ((y - p.y0) * p.n + (x - p.x0)) * 4;
+        const oq = ((y - q.y0) * q.n + (x - q.x0)) * 4;
+        for (let c = 0; c < 4; c++) { cmp += 1; if (p.d[op + c] !== q.d[oq + c]) diff += 1; }
+      }
+      return { cmp, diff };
+    }
+
+    const upTo = Math.min(turnFrame, A.px.length, B.px.length);
+    let pxFrames = 0, pxBytes = 0, pxDiffBytes = 0, pxDiffFrames = 0;
+    let pxFirstDiff = -1, pxWorst = 0, pxNull = 0, pxGeom = 0;
+    for (let i = 0; i < upTo; i++) {
+      const a = A.px[i], b = B.px[i];
+      /* a hunter that is not on the board before the turn, or a patch that
+       * covers different pixels in the two runs, is not "no difference" — it
+       * is a comparison that did not happen, and it is counted as one. */
+      if (!a || !b) { pxNull += 1; continue; }
+      if (a.n !== b.n || a.x0 !== b.x0 || a.y0 !== b.y0) { pxGeom += 1; continue; }
+      pxFrames += 1; pxBytes += a.d.length;   /* the footprint grows and shrinks in perspective */
+      let d = 0, worst = 0;
+      for (let k = 0; k < a.d.length; k++) {
+        const dd = a.d[k] > b.d[k] ? a.d[k] - b.d[k] : b.d[k] - a.d[k];
+        if (dd) { d += 1; if (dd > worst) worst = dd; }
+      }
+      if (d) {
+        pxDiffBytes += d; pxDiffFrames += 1;
+        if (pxFirstDiff < 0) pxFirstDiff = i;
+        if (worst > pxWorst) pxWorst = worst;
+      }
+    }
+
+    let movedPairs = 0, livePairs = 0, deadPairs = 0, wrapPairs = 0;
+    let firstDead = -1, ovlBytes = 0, deadWhy = null, wrapWhy = null;
+    for (let i = 1; i < upTo; i++) {
+      const p = A.px[i - 1], q = A.px[i];
+      if (!p || !q) continue;
+      if (JSON.stringify(A.t[i - 1]) === JSON.stringify(A.t[i])) continue;  // it stood still; nothing is claimed
+      movedPairs += 1;
+      const o = overlapDiff(p, q);
+      ovlBytes += o.cmp;
+      if (o.cmp === 0) {
+        /* THE TUNNEL. The two footprints share no pixel at all, which on this
+         * board only happens when the hunter steps off one mouth and arrives
+         * at the other — hunterSegment() calls it `wrapped` and refuses to
+         * interpolate across the plate for exactly this reason. There are no
+         * shared pixels to ask the question of, so the pair is UNANSWERABLE,
+         * not frozen: counting it as evidence of life would be inventing an
+         * answer, and counting it as death would fail the gate on the map. It
+         * is counted on its own line, and the condition caps how many of these
+         * the sample may be made of. */
+        wrapPairs += 1;
+        if (!wrapWhy) wrapWhy = { from: A.t[i - 1], to: A.t[i] };
+      } else if (o.diff > 0) livePairs += 1;
+      else {
+        deadPairs += 1;
+        if (firstDead < 0) {
+          firstDead = i;
+          /* LOCATE, DON'T COUNT. "one frozen frame" sends someone hunting; the
+           * two positions and the size of the shared window end it. */
+          deadWhy = { from: A.t[i - 1], to: A.t[i], overlapBytes: o.cmp,
+                      win: [p.x0, p.y0, p.n, q.x0, q.y0, q.n] };
+        }
+      }
+    }
+
     return {
       firstDiff, firstHudDiff, frames: A.t.length, turnFrame,
+      upTo, pxFrames, pxBytes, pxDiffBytes, pxDiffFrames, pxFirstDiff, pxWorst,
+      pxNull, pxGeom, movedPairs, livePairs, deadPairs, wrapPairs, firstDead, ovlBytes, deadWhy, wrapWhy,
+      legOneFrames: Math.ceil(A.walk.ms / Q.DT),
       walkA: A.walk, walkB: B.walk,
       sameWalk: A.walk.path === B.walk.path && A.walk.ms === B.walk.ms &&
                 A.walk.steps === B.walk.steps && A.walk.script === 'B' && B.walk.script === 'B' &&
@@ -2432,6 +2621,61 @@ try {
      `after the hunter was gone, banner now "${banner13j.bannerAfterFake}" · real: saw "NOBODY HERE" ` +
      `${banner13j.sawNobodyReal}, reached caught ${banner13j.caughtReached}, banner now ` +
      `"${banner13j.bannerAfterReal}"`);
+
+  /* ── 13k · THE PIXEL HALF OF 13a (the numbers are computed in the same
+   *         page.evaluate as 13a-13d — see the block there for what each
+   *         counter is and why the liveness counter is in the condition).
+   *
+   * would go red if: the fake and the real Buster are DRAWN differently while
+   * standing in the same place — a tint, a different rim, a smaller disc, an
+   * extra mark — anywhere before the turn. 13a cannot see any of that: it
+   * compares hunterPos()'s x, y and the stage name, and a colour moves none of
+   * them. Nor can 6e: a shadow field copied off `evt.fake` under a different
+   * name adds no occurrence of `__sealedFake` to count.
+   *
+   * would ALSO go red if: this gate stopped looking at a live canvas — if the
+   * per-frame repaint in trace() were removed or stopped painting, the
+   * hunter's own movement would no longer change the pixels the two windows
+   * share, deadPairs would climb off zero and this assertion would fail. A
+   * pixel gate that photographs one stale frame 60 times is the same defect
+   * as a position gate that never reads pixels, one layer along. That clause
+   * is the reason the condition below is five lines and not one: "0 bytes
+   * differed" is trivially true of two photographs of nothing.
+   *
+   * The five clauses, and what each one is for:
+   *   pxNull/pxGeom = 0 ....... every frame before the turn was actually
+   *                             compared — a missing hunter or two windows on
+   *                             different pixels is a comparison that did not
+   *                             happen, never a pass.
+   *   pxFrames = turnFrame .... and there were 40-odd of them, not two.
+   *   pxDiffBytes = 0 ......... THE CLAIM: one picture, not two.
+   *   deadPairs = 0 ........... THE ANTI-STALENESS CLAUSE: on every frame pair
+   *                             where the hunter moved AND the two sample
+   *                             windows shared pixels, those pixels changed.
+   *   movedPairs/wrapPairs .... the hunter really did move on essentially every
+   *                             leg-1 frame, and at most a couple of those
+   *                             pairs were tunnel steps the overlap test
+   *                             cannot answer — so the clause above was asked
+   *                             of the walk, not of a handful of frames. */
+  ok('13k', 'script B: and the two are the same PICTURE, not just the same numbers — the hunter\'s own ' +
+     'footprint on the canvas is byte-identical fake-vs-real for every frame before the turn',
+     huntB.pxNull === 0 && huntB.pxGeom === 0 &&
+     huntB.pxFrames === huntB.upTo && huntB.upTo === huntB.turnFrame && huntB.turnFrame >= 40 &&
+     huntB.pxDiffBytes === 0 &&
+     huntB.deadPairs === 0 && huntB.livePairs === huntB.movedPairs - huntB.wrapPairs &&
+     huntB.movedPairs >= huntB.legOneFrames - 2 && huntB.wrapPairs <= 2,
+     `${huntB.pxFrames} of ${huntB.turnFrame} frames compared (0 skipped: ${huntB.pxNull} with no ` +
+     `hunter, ${huntB.pxGeom} off-register) · ${huntB.pxBytes} bytes of canvas weighed, ` +
+     `${Math.round(huntB.pxBytes / Math.max(1, huntB.pxFrames))} per frame · ` +
+     `${huntB.pxDiffBytes} bytes differed` +
+     (huntB.pxFirstDiff >= 0 ? ` — first at frame ${huntB.pxFirstDiff}, worst channel by ${huntB.pxWorst}` : '') +
+     ` · NOT STALE: the hunter's drawn position changed on ${huntB.movedPairs} of the ` +
+     `${huntB.legOneFrames} leg-1 frame pairs, and the pixels the two sample windows SHARE changed on ` +
+     `${huntB.livePairs} of them — ${huntB.deadPairs} frozen` +
+     (huntB.firstDead >= 0 ? ` (first at frame ${huntB.firstDead}: ${JSON.stringify(huntB.deadWhy)})` : '') +
+     `, ${huntB.wrapPairs} unanswerable tunnel step(s) with no shared pixel at all` +
+     (huntB.wrapWhy ? ` (${JSON.stringify(huntB.wrapWhy.from)} -> ${JSON.stringify(huntB.wrapWhy.to)}, the two mouths)` : '') +
+     ` · ${huntB.ovlBytes} overlap bytes weighed`);
 
   /* ═══ 11 · THE METER, AND THE SEAL THE PAGE CANNOT REACH ═══════════════
    * Two things the browser is the only honest place to check. The meter is a
