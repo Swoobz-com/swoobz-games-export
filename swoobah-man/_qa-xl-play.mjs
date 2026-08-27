@@ -1,8 +1,8 @@
 /* THE GATE FOR js/xlplay.js — the play layer, in a real browser, measured.
  *
- *   node _qa-xl-play.mjs                 the whole thing: 41 assertions + 10 controls
+ *   node _qa-xl-play.mjs                 the whole thing: 52 assertions + 14 controls
  *   node _qa-xl-play.mjs --control=<id>  one mutated tree; this run MUST go red
- *   node _qa-xl-play.mjs --core          the 41 assertions only, no control sweep
+ *   node _qa-xl-play.mjs --core          the 52 assertions only, no control sweep
  *
  * ── WHAT THIS GATE IS FOR ─────────────────────────────────────────────────
  *
@@ -148,6 +148,38 @@ const CONTROLS = {
     from: "if (play.ropeCell && play.col === play.ropeCell[0] && play.row === play.ropeCell[1]) {\n      play.grabAsks += 1;\n      RD.grabRope(round);\n    }",
     to: "if ((play.ropeCell && play.col === play.ropeCell[0] && play.row === play.ropeCell[1]) ||\n        (play.ropeNeighbourCell && play.col === play.ropeNeighbourCell[0] && play.row === play.ropeNeighbourCell[1])) {\n      play.grabAsks += 1;\n      RD.grabRope(round);\n    }",
   },
+  /* TIM'S BUSTER-CHOREOGRAPHY RULING, 2026-08-27 — SCRIPT B, un-ruled three
+   * ways: the script correlating with the seal, the search square allowed on
+   * or next to the player, and a fake/real diverging inside the shared
+   * search hold instead of at the turn. */
+  scriptfromseal: {
+    why: 'the script is chosen from the sealed boolean instead of the public hash',
+    breaks: '13e',
+    from: 'var w = buildWalk(evt.dot, evt.forceScript);',
+    to: "var w = buildWalk(evt.dot, evt.forceScript || (evt.fake ? 'B' : 'A'));",
+  },
+  searchonplayer: {
+    why: 'the search square may land on the player\'s own square or next to it',
+    breaks: '13g',
+    from: 'if (d[idx] >= 2) cand.push(idx);',
+    to: 'if (d[idx] >= 0) cand.push(idx);',
+  },
+  searchseal: {
+    why: 'a fake\'s search hold ends early, diverging from a real one BEFORE the turn',
+    breaks: '6e/13a',
+    from: "    } else if (h.stage === 'search') {\n      if (h.t >= HUNTER_SEARCH_MS) { h.t = HUNTER_SEARCH_MS; resolveHunter(h); }",
+    to: "    } else if (h.stage === 'search') {\n      var __lim = h.__sealedFake === true ? HUNTER_SEARCH_MS * 0.4 : HUNTER_SEARCH_MS;\n      if (h.t >= __lim) { h.t = __lim; resolveHunter(h); }",
+  },
+  /* VEROTTY ROUND 1, MINOR #1 (2026-08-27) — the false-relief banner, un-torn-
+   * down: the teardown added alongside 13j is disabled, so "NOBODY HERE"
+   * keeps captioning the screen for the rest of the round after a script-B
+   * fake withdraws. */
+  bannerpersists: {
+    why: 'the "NOBODY HERE" banner is never cleared after a script-B fake withdraws',
+    breaks: '13i/13j',
+    from: "        if (play.banner === NOBODY_HERE_TEXT) play.banner = '';",
+    to: "        if (false) play.banner = '';",
+  },
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -155,8 +187,11 @@ const CONTROLS = {
  * ───────────────────────────────────────────────────────────────────────── */
 
 /* was 41 — SECURITY AUDIT 2026-08-27 finding 3 added 11c (commitWithSeed /
- * commitSyncWithSeed refuse to exist in a real page). */
-const PLANNED_CORE = 42;
+ * commitSyncWithSeed refuse to exist in a real page). was 42 — TIM'S
+ * BUSTER-CHOREOGRAPHY RULING, 2026-08-27 added section 13 (13a-13i, script
+ * B: the search, the false relief, the turn). was 51 — verotty round 1
+ * MINOR #1 added 13j (the false-relief banner tear-down). */
+const PLANNED_CORE = 52;
 const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
 
 let ran = 0, failed = 0;
@@ -713,7 +748,13 @@ try {
     P.__placeAt(28, 23); P.repaint();
     const DOT = 137;
     const FR = Math.round(P.HUNTER_APPROACH_MS / 2 / Q.DT);
-    P.__forceBuster(true, DOT);
+    /* PINNED TO SCRIPT A. This is a generic ink-visibility/repeatability
+     * proof, not a script-B test — section 13 owns that — so it is pinned
+     * rather than left to pickScript(dot)'s honest draw, which section 13f
+     * proves is unbiased anyway. Un-pinned, whether this DOT lands on A or B
+     * would depend on this seed's hash, and P.HUNTER_APPROACH_MS below is a
+     * script-A-shaped constant either way. */
+    P.__forceBuster(true, DOT, 'A');
     Q.step(FR);
     const probe0 = P.__hunter();
     P.__resetWalker(); P.__placeAt(28, 23); P.repaint();
@@ -721,7 +762,7 @@ try {
     const hxy = [probe0.x, probe0.y];
     const hr = P.HUNTER_RADIUS_CELLS * hs;
     const hA = Q.patch(hxy[0], hxy[1], hr + 3);
-    P.__forceBuster(true, DOT);
+    P.__forceBuster(true, DOT, 'A');
     Q.step(FR);
     const probe = P.__hunter();
     const hB = Q.patch(hxy[0], hxy[1], hr + 3);
@@ -966,11 +1007,17 @@ try {
     const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
     const FRAMES = 80, DOT = 137;
 
+    /* PINNED TO SCRIPT A — this is section 6's own long-standing claim about
+     * the ORIGINAL approach/lunge/withdraw shape; section 13 makes the same
+     * claim for script B, forced the same way. Un-pinned, whether DOT=137
+     * lands on A or B here would depend on seed 61's hash, and hunt.sameWalk
+     * below asserts A.walk.ms === P.HUNTER_APPROACH_MS, a script-A-shaped
+     * number. */
     async function trace(fake) {
       await Q.fresh(61, false);
       P.__placeAt(28, 23);
       P.repaint();
-      P.__forceBuster(fake, DOT);
+      P.__forceBuster(fake, DOT, 'A');
       const t = [], hudLine = [];
       let reveal = null;
       /* the WALK it was handed, read before a single frame has run — the path
@@ -1248,7 +1295,14 @@ try {
           const fake = (busters % 2) === 0;
           P.__resetWalker();
           P.__placeAt(cell[0], cell[1]);
-          P.__forceBuster(fake, dot);
+          /* PINNED TO SCRIPT A — this sweep's own long-standing claim is
+           * about the ORIGINAL spawn-ring-to-player walk (its `last path
+           * node === the player's own square` check below is exactly that
+           * claim). Section 13h makes the equivalent claim for script B,
+           * forced the same way; un-pinned, some fraction of these 216
+           * combinations would now honestly land on B (pickScript(dot) is
+           * live) and fail a check that was never about script B at all. */
+          P.__forceBuster(fake, dot, 'A');
           busters += 1;
 
           const h0 = P.__hunter();
@@ -1331,7 +1385,7 @@ try {
     for (let s = 1400; s < 1424; s++) {
       await Q.fresh(s, false);
       P.__resetWalker(); P.__placeAt(28, 23);
-      P.__forceBuster(true, 137);
+      P.__forceBuster(true, 137, 'A');   // pinned — the ring diversity claim is script A's own
       const h = P.__hunter();
       ringAt = h.ringSize;
       perRound.push(h.spawn.join(','));
@@ -1342,7 +1396,7 @@ try {
     const perDot = [];
     for (const dot of [3, 11, 33, 57, 91, 137, 208, 311, 402, 466]) {
       P.__resetWalker(); P.__placeAt(28, 23);
-      P.__forceBuster(true, dot);
+      P.__forceBuster(true, dot, 'A');   // pinned — same reason
       perDot.push(P.__hunter().spawn.join(','));
     }
     P.__resetWalker();
@@ -1935,6 +1989,449 @@ try {
          `eaten mask cleared (${relightReal.maskGone} still marked) · relight carried rung ` +
          `${relightReal.relightSeen ? relightReal.relightSeen.rung : 'n/a'}`
        : 'no seed cleared the whole board by movement within budget — Tim\'s gap is still open if this stays red');
+
+  /* ═══ 13 · ⚠ TIM'S BUSTER-CHOREOGRAPHY RULING (2026-08-27) — SCRIPT B ═══
+   * "de nep buster moeten naar je toe lopen en stoppen maar ook dat ze random
+   * ergens heen lopen en zeggen ooh nobody found zodat er meerdere spanning
+   * punten zijn", and "ze mogen niet te onderscheiden zijn maar geen skill
+   * base worden". Section 6 proved script A the hard way — never the
+   * module's own opinion of itself, always the drawn pixel, the public draw,
+   * a real walked session. This section makes the identical proof for
+   * script B: byte-identity up to the TURN (not the old approach-end), the
+   * script draw's own independence from the seal, its rate, the search
+   * square's legality, and the on-lane discipline over both of its legs.
+   *
+   * Sections 1, 6a-6e and 6f-6h are PINNED to `forceScript: 'A'` wherever
+   * they force a Buster directly — those are script A's own long-standing
+   * claims (an approach ending adjacent to the player, a spawn ring measured
+   * FROM the player), and pickScript(dot) is now live for every dot, so
+   * leaving them un-pinned would make their pass/fail depend on a hash this
+   * section is the one testing, not a regression in what they were built to
+   * prove. */
+  console.log('');
+  console.log('  13 · script B — the search, the false relief, and the turn');
+
+  /* ── 13a-13d · BYTE-IDENTICAL UP TO THE TURN, forced (see the header note
+   *             above for why forcing is the honest choice here, not a
+   *             weaker one — 13e/13f separately prove the UNFORCED draw is
+   *             unbiased and roughly the intended rate). ────────────────── */
+  const huntB = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay;
+    const FRAMES = 160, DOT = 233;
+
+    async function trace(fake) {
+      await Q.fresh(71, false);
+      P.__placeAt(28, 23);
+      P.repaint();
+      P.__forceBuster(fake, DOT, 'B');
+      const t = [], hudLine = [];
+      let reveal = null;
+      const w0 = P.__hunter();
+      const walk = {
+        script: w0.script, spawn: w0.spawn, searchCell: w0.searchCell,
+        path: JSON.stringify(w0.path), steps: w0.approachSteps, ms: w0.approachMs,
+        fellBack: w0.fellBack, ring: w0.ringSize,
+      };
+      for (let i = 0; i < FRAMES; i++) {
+        P.update(Q.DT);
+        const h = P.__hunter();
+        t.push(h ? [h.x, h.y, h.stage] : null);
+        /* the reveal has to be read WHILE the hunter is alive — a fake
+         * withdraws and is gone well before the trace ends */
+        if (h && h.revealReads > 0 && !reveal) reveal = { reads: h.revealReads, at: h.revealedAtMs };
+        const hd = P.hud();
+        hudLine.push(window.SwoobahXL.formatMultiplier(hd.multiplierBps) + '|' + hd.dotsLeft + '|' + hd.ropeLive + '|' + P.banner());
+      }
+      return { t, hudLine, reveal, walk };
+    }
+
+    const A = await trace(true);
+    const B = await trace(false);
+    let firstDiff = -1, firstHudDiff = -1;
+    for (let i = 0; i < A.t.length; i++) {
+      if (firstDiff < 0 && JSON.stringify(A.t[i]) !== JSON.stringify(B.t[i])) firstDiff = i;
+      if (firstHudDiff < 0 && A.hudLine[i] !== B.hudLine[i]) firstHudDiff = i;
+    }
+    const turnFrame = Math.floor((A.walk.ms + P.HUNTER_SEARCH_MS) / Q.DT);
+    /* the announcement has to be up for the WHOLE search hold, identically */
+    let sawBanner = false, bannerOkA = true, bannerOkB = true;
+    for (let i = Math.ceil(A.walk.ms / Q.DT); i < turnFrame && i < A.hudLine.length; i++) {
+      sawBanner = true;
+      if (A.hudLine[i].indexOf(P.NOBODY_HERE_TEXT) < 0) bannerOkA = false;
+      if (B.hudLine[i].indexOf(P.NOBODY_HERE_TEXT) < 0) bannerOkB = false;
+    }
+    return {
+      firstDiff, firstHudDiff, frames: A.t.length, turnFrame,
+      walkA: A.walk, walkB: B.walk,
+      sameWalk: A.walk.path === B.walk.path && A.walk.ms === B.walk.ms &&
+                A.walk.steps === B.walk.steps && A.walk.script === 'B' && B.walk.script === 'B' &&
+                A.walk.searchCell.join(',') === B.walk.searchCell.join(',') &&
+                A.walk.fellBack === false && B.walk.fellBack === false,
+      revealA: A.reveal, revealB: B.reveal,
+      searchMs: P.HUNTER_SEARCH_MS, sawBanner, bannerOkA, bannerOkB,
+    };
+  });
+
+  ok('13a', 'script B: a FAKE and a REAL WALK byte-identical frames right up to the TURN — the end of ' +
+     'the fixed search-hold at the search square, not the old approach-end',
+     huntB.firstDiff === huntB.turnFrame && huntB.sameWalk === true,
+     `frames 0..${huntB.firstDiff - 1} byte-identical, first difference at frame ${huntB.firstDiff} ` +
+     `— the turn (${huntB.walkA.ms}ms of leg 1 + ${huntB.searchMs}ms of search = frame ${huntB.turnFrame}) ` +
+     `· both were handed the SAME walk (${huntB.sameWalk}) out of [${huntB.walkA.spawn}] to search square ` +
+     `[${huntB.walkA.searchCell}], ${huntB.walkA.steps} squares out, chosen from a ring of ${huntB.walkA.ring}`);
+  ok('13b', 'and the HUD does not leak it either — same meter, same rope, same banner, right through the turn',
+     huntB.firstHudDiff === -1 || huntB.firstHudDiff >= huntB.turnFrame,
+     huntB.firstHudDiff === -1 ? `identical for all ${huntB.frames} frames`
+                               : `first difference at frame ${huntB.firstHudDiff}`);
+  ok('13c', 'the fixed "NOBODY HERE" line is up for the whole search hold, identically for a fake and a real',
+     huntB.sawBanner && huntB.bannerOkA && huntB.bannerOkB,
+     `checked every frame of the ${huntB.searchMs}ms hold · fake carried it ${huntB.bannerOkA} · ` +
+     `real carried it ${huntB.bannerOkB}`);
+  ok('13d', 'the boolean is read exactly ONCE, and not before the search-hold ends',
+     huntB.revealA && huntB.revealB &&
+     huntB.revealA.reads === 1 && huntB.revealB.reads === 1 &&
+     huntB.revealA.at === huntB.searchMs && huntB.revealB.at === huntB.searchMs,
+     `fake: ${huntB.revealA ? huntB.revealA.reads : '?'} read at ${huntB.revealA ? huntB.revealA.at : '?'}ms · ` +
+     `real: ${huntB.revealB ? huntB.revealB.reads : '?'} read at ${huntB.revealB ? huntB.revealB.at : '?'}ms`);
+
+  /* ── 13e · THE SCRIPT ITSELF IS INDEPENDENT OF THE SEAL ─────────────────
+   * The same (round, dot), forced fake and forced real, with NO forceScript —
+   * pickScript(dot)'s own honest draw — must pick the SAME script both times.
+   * Not a claim about script B alone: it is exactly rule 1's claim, proved
+   * over a decent sample. */
+  const indep = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay;
+    const dots = [5, 47, 137, 233, 401];
+    let checked = 0, mismatched = 0, firstBad = null;
+    for (let seed = 2900; seed < 2940; seed++) {
+      for (const dot of dots) {
+        await Q.fresh(seed, false);
+        P.__resetWalker(); P.__placeAt(28, 23);
+        P.__forceBuster(true, dot);              // no forceScript — the honest draw
+        const scriptFake = P.__hunter().script;
+        P.__resetWalker(); P.__placeAt(28, 23);
+        P.__forceBuster(false, dot);
+        const scriptReal = P.__hunter().script;
+        P.__resetWalker();
+        checked += 1;
+        if (scriptFake !== scriptReal) {
+          mismatched += 1;
+          if (!firstBad) firstBad = { seed, dot, scriptFake, scriptReal };
+        }
+      }
+    }
+    return { checked, mismatched, firstBad };
+  });
+  ok('13e', 'the script itself is independent of the seal: forced-fake and forced-real pick the SAME ' +
+     'script for the SAME (round, dot), over a decent sample',
+     indep.checked >= 200 && indep.mismatched === 0,
+     `${indep.checked} (seed, dot) pairs · ${indep.mismatched} mismatched` +
+     (indep.firstBad ? ' · first ' + JSON.stringify(indep.firstBad) : ''));
+
+  /* ── 13f · THE RATE IS ROUGHLY SEARCH_SCRIPT_ONE_IN ─────────────────────
+   * Sampled, not derived from the formula it is checking: many (seed, dot)
+   * pairs, the honest draw, counted. Tolerance is deliberately loose (+-40%
+   * of the target rate, ~11 standard deviations at this sample size) —  this
+   * is a distribution claim, not an exact one, and the aim is to catch a
+   * wrong CONSTANT (e.g. 1-in-2 or 1-in-8 shipped by mistake), not to chase
+   * sampling noise. */
+  const dist = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay;
+    let n = 0, b = 0;
+    for (let seed = 3000; seed < 3040; seed++) {
+      await Q.fresh(seed, false);
+      for (let dot = 1; dot <= 10; dot++) {
+        P.__resetWalker(); P.__placeAt(28, 23);
+        P.__forceBuster(true, dot);
+        if (P.__hunter().script === 'B') b += 1;
+        n += 1;
+      }
+      P.__resetWalker();
+    }
+    return { n, b, oneIn: P.SEARCH_SCRIPT_ONE_IN };
+  });
+  const rate = dist.b / dist.n, want = 1 / dist.oneIn;
+  ok('13f', `script B fires roughly 1 in ${dist.oneIn} of Busters, sampled over ${dist.n} (seed, dot) ` +
+     'pairs, tolerance +-40% of the target rate',
+     Math.abs(rate - want) <= want * 0.4,
+     `${dist.b} of ${dist.n} opened with B = ${(100 * rate).toFixed(1)}% (target ${(100 * want).toFixed(1)}%, ` +
+     `band ${(100 * want * 0.6).toFixed(1)}-${(100 * want * 1.4).toFixed(1)}%)`);
+
+  /* ── 13g · THE SEARCH SQUARE IS ALWAYS LEGAL ────────────────────────────
+   * On a lane, never the player's own square, never adjacent to it — checked
+   * against the HARNESS's own distance map (Q.legal(), the same discipline
+   * section 6f/6g/6h already uses, never the module's own bfsFromPlayer) —
+   * and never the rope's own appendix cell once one has dropped for that
+   * round. */
+  const legalSS = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, B = window.SwoobahBoardXL;
+    const COLS = B.MOVE.cols, ROWS = B.MOVE.rows;
+    const DIRS = [['l', -1, 0], ['r', 1, 0], ['u', 0, -1], ['d', 0, 1]];
+    function distMap(col, row) {
+      const d = new Int32Array(COLS * ROWS).fill(-1);
+      const start = row * COLS + col, q = [start];
+      d[start] = 0;
+      for (let h = 0; h < q.length; h++) {
+        const cur = q[h], c = cur % COLS, r = (cur - c) / COLS;
+        for (const dir of DIRS) {
+          const n = Q.legal(c, r, dir);
+          if (!n) continue;
+          const i = n[1] * COLS + n[0];
+          if (d[i] >= 0) continue;
+          d[i] = d[cur] + 1; q.push(i);
+        }
+      }
+      return d;
+    }
+    const stands = [];
+    for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) if (B.isWalkable(i, j)) stands.push([i, j]);
+    const CELLS = [];
+    for (let k = 0; k < 7; k++) CELLS.push(stands[Math.floor(k * stands.length / 7)]);
+    const DOTS = [3, 47, 137, 233, 401];
+
+    let n = 0, offLane = 0, onPlayer = 0, adjacent = 0, ropeHit = 0, firstBad = null;
+    for (const seed of [3100, 3107, 3111]) {
+      await Q.fresh(seed, false);
+      P.__placeAt(28, 23); P.setWant('right');
+      for (let ri = 0; ri < 900 && !P.ropeDropped(); ri++) {
+        Q.walkTick(); P.update(Q.DT);
+        if (P.__play().stalled) await Q.pump();
+        if (!P.roundRunning()) break;
+      }
+      const ropeThisRound = P.ropeDropped() ? P.ropeCell() : null;
+      for (const cell of CELLS) {
+        const dm = distMap(cell[0], cell[1]);
+        for (const dot of DOTS) {
+          P.__resetWalker();
+          P.__placeAt(cell[0], cell[1]);
+          P.__forceBuster(true, dot, 'B');
+          const h = P.__hunter();
+          n += 1;
+          const ss = h.searchCell;
+          if (!ss) continue;   // structurally-impossible fallback; nothing to check
+          if (!B.isWalkable(ss[0], ss[1])) { offLane += 1; if (!firstBad) firstBad = ['off-lane', ss]; }
+          const d = dm[ss[1] * COLS + ss[0]];
+          if (d === 0) { onPlayer += 1; if (!firstBad) firstBad = ['on-player', ss]; }
+          else if (d === 1) { adjacent += 1; if (!firstBad) firstBad = ['adjacent', ss, cell]; }
+          if (ropeThisRound && ss[0] === ropeThisRound[0] && ss[1] === ropeThisRound[1]) {
+            ropeHit += 1; if (!firstBad) firstBad = ['on-rope-cell', ss];
+          }
+        }
+      }
+    }
+    P.__resetWalker();
+    return { n, offLane, onPlayer, adjacent, ropeHit, firstBad };
+  });
+  ok('13g', 'the search square is always legal: on a lane, never the player\'s own square, never ' +
+     'adjacent to it, and never that round\'s own rope appendix cell',
+     legalSS.n >= 100 && legalSS.offLane === 0 && legalSS.onPlayer === 0 &&
+     legalSS.adjacent === 0 && legalSS.ropeHit === 0,
+     `${legalSS.n} forced script-B Busters · ${legalSS.offLane} off-lane · ${legalSS.onPlayer} on the ` +
+     `player's own square · ${legalSS.adjacent} adjacent to it · ${legalSS.ropeHit} on that round's own ` +
+     `rope cell` + (legalSS.firstBad ? ' · first ' + JSON.stringify(legalSS.firstBad) : ''));
+
+  /* ── 13h · SCRIPT B NEVER LEAVES THE LANES — extends 6f/6g/6h to the search
+   *         square and to leg 2, over both legs' path arrays AND every drawn
+   *         frame of the whole lifecycle (approach, search, and whichever of
+   *         withdraw or leg 2 + the beat follows the turn). ──────────────── */
+  const hwalkB = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay, B = window.SwoobahBoardXL;
+    const COLS = B.MOVE.cols, ROWS = B.MOVE.rows;
+    function adjacent(a, b) {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      if (Math.abs(dx) + Math.abs(dy) === 1) return true;
+      return dy === 0 && !!P.TUNNEL_ROWS[a[1]] &&
+             ((a[0] === 0 && b[0] === COLS - 1) || (a[0] === COLS - 1 && b[0] === 0));
+    }
+    const CENTRES = new Float64Array(COLS * ROWS * 2);
+    for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
+      const p = B.cellToScreen(i, j);
+      CENTRES[(j * COLS + i) * 2] = p[0]; CENTRES[(j * COLS + i) * 2 + 1] = p[1];
+    }
+    function nearestCell(x, y) {
+      let best = -1, bd = Infinity;
+      for (let k = 0; k < COLS * ROWS; k++) {
+        const dx = CENTRES[k * 2] - x, dy = CENTRES[k * 2 + 1] - y;
+        const d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = k; }
+      }
+      const c = best % COLS;
+      return [c, (best - c) / COLS];
+    }
+    const stands = [];
+    for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) if (B.isWalkable(i, j)) stands.push([i, j]);
+    const CELLS = [];
+    for (let k = 0; k < 7; k++) CELLS.push(stands[Math.floor(k * stands.length / 7)]);
+    const SEEDS = [1501, 1511, 1523];
+    const DOTS = [7, 91, 233, 402];
+
+    let busters = 0, frames = 0, offLane = 0, offSegment = 0;
+    let badPath1 = 0, badPath2 = 0, badEnds = 0, firstBad = null;
+    const stageFrames = {};
+
+    for (const seed of SEEDS) {
+      await Q.fresh(seed, false);
+      for (const cell of CELLS) {
+        for (const dot of DOTS) {
+          const fake = (busters % 2) === 0;
+          P.__resetWalker();
+          P.__placeAt(cell[0], cell[1]);
+          P.__forceBuster(fake, dot, 'B');
+          busters += 1;
+          const h0 = P.__hunter();
+          if (!h0.searchCell) continue;   // structurally-impossible fallback
+
+          /* leg 1 (spawn -> search square): on-lane, contiguous, ends ON the
+           * search square itself (not one square short — script B has no
+           * held square before arrival, unlike script A). */
+          for (let i = 0; i < h0.path.length; i++) {
+            const a = h0.path[i];
+            if (!B.isWalkable(a[0], a[1])) { badPath1 += 1; if (!firstBad) firstBad = ['leg1-off-lane', a]; break; }
+            if (i + 1 < h0.path.length && !adjacent(a, h0.path[i + 1])) {
+              badPath1 += 1; if (!firstBad) firstBad = ['leg1-jump', a, h0.path[i + 1]]; break;
+            }
+          }
+          const leg1End = h0.path[h0.path.length - 1];
+          if (leg1End[0] !== h0.searchCell[0] || leg1End[1] !== h0.searchCell[1]) {
+            badEnds += 1; if (!firstBad) firstBad = ['leg1-misses-search-square', leg1End, h0.searchCell];
+          }
+          /* leg 2 (search square -> player), precomputed for BOTH a fake and
+           * a real (see buildWalk()'s own comment) though only a real one
+           * ever walks it: on-lane, contiguous, starts on the search square,
+           * ends on the player's own square. */
+          if (h0.path2) {
+            for (let i = 0; i < h0.path2.length; i++) {
+              const a = h0.path2[i];
+              if (!B.isWalkable(a[0], a[1])) { badPath2 += 1; if (!firstBad) firstBad = ['leg2-off-lane', a]; break; }
+              if (i + 1 < h0.path2.length && !adjacent(a, h0.path2[i + 1])) {
+                badPath2 += 1; if (!firstBad) firstBad = ['leg2-jump', a, h0.path2[i + 1]]; break;
+              }
+            }
+            const leg2Start = h0.path2[0], leg2End = h0.path2[h0.path2.length - 1];
+            if (leg2Start[0] !== h0.searchCell[0] || leg2Start[1] !== h0.searchCell[1]) {
+              badEnds += 1; if (!firstBad) firstBad = ['leg2-misses-search-square', leg2Start, h0.searchCell];
+            }
+            if (leg2End[0] !== cell[0] || leg2End[1] !== cell[1]) {
+              badEnds += 1; if (!firstBad) firstBad = ['leg2-misses-the-player', leg2End, cell];
+            }
+          }
+
+          /* and every frame of the whole lifecycle */
+          let guard = 0;
+          for (;;) {
+            if (!P.__play().hunter) break;
+            const h = P.__hunter();
+            frames += 1;
+            stageFrames[h.stage] = (stageFrames[h.stage] || 0) + 1;
+            const c = nearestCell(h.x, h.y);
+            const onA = c[0] === h.col && c[1] === h.row;
+            const onB = !!h.next && c[0] === h.next[0] && c[1] === h.next[1];
+            if (!B.isWalkable(c[0], c[1])) { offLane += 1; if (!firstBad) firstBad = ['ink-off-lane', c, h.stage]; }
+            if (!(onA || onB)) { offSegment += 1; if (!firstBad) firstBad = ['ink-off-segment', c, [h.col, h.row], h.next, h.stage]; }
+            if (h.stage === 'caught') break;
+            P.update(Q.DT);
+            if (guard++ > 400) break;
+          }
+        }
+      }
+    }
+    P.__resetWalker();
+    return {
+      busters, frames, offLane, offSegment, badPath1, badPath2, badEnds, stageFrames, firstBad,
+      cells: CELLS.length, seeds: SEEDS.length, dots: DOTS.length,
+    };
+  });
+  ok('13h', 'script B never leaves the lanes across its whole lifecycle — leg 1, the search hold, and ' +
+     'whichever of the withdraw or leg 2 + the beat follows the turn',
+     hwalkB.busters >= 80 && hwalkB.frames > 3000 && hwalkB.offLane === 0 && hwalkB.offSegment === 0 &&
+     hwalkB.badPath1 === 0 && hwalkB.badPath2 === 0 && hwalkB.badEnds === 0,
+     `${hwalkB.frames} frames over ${hwalkB.busters} script-B Busters (${hwalkB.cells} squares x ` +
+     `${hwalkB.seeds} seeds x ${hwalkB.dots} dots, half real) · ${hwalkB.offLane} frames of ink off a ` +
+     `lane · ${hwalkB.offSegment} off the two squares claimed · leg 1 ${hwalkB.badPath1} bad, leg 2 ` +
+     `${hwalkB.badPath2} bad, ${hwalkB.badEnds} wrong endpoints · stages ${JSON.stringify(hwalkB.stageFrames)}` +
+     (hwalkB.firstBad ? ' · first ' + JSON.stringify(hwalkB.firstBad) : ''));
+
+  /* ── 13i · "NOBODY HERE" IS A MODULE CONST, AND NOTHING HERE IS INDEXED BY
+   *         STAKE/WIN/STREAK/CLOCK (RG-C5) ─────────────────────────────────
+   * A SOURCE-LEVEL check, stated as such: it reads the SERVED js/xlplay.js
+   * text (mutation and all, same discipline section 6e already uses) and
+   * greps rather than probes one observed run, because the claim is about
+   * the SHAPE of the code — one string literal, assigned to the banner
+   * exactly once, never built from a template — not about one run's output. */
+  {
+    const src = bodyFor(PLAY_SRC).toString('utf8');
+    const constDecl = /var NOBODY_HERE_TEXT = '([^']*)';/.exec(src);
+    const oneInDecl = /var SEARCH_SCRIPT_ONE_IN = (\d+);/.exec(src);
+    const searchMsDecl = /var HUNTER_SEARCH_MS = (\d+);/.exec(src);
+    /* COMMENT-STRIPPED, same discipline as 6e — a prose mention of the
+     * identifier in a doc comment (there is one, near the seal, about audit
+     * finding 5's window) must not move this count. The CODE shape is: one
+     * declaration, one assignment (search-start), one comparison (the
+     * withdraw-teardown 13j proves), and the export mirror (key + value) = 5. */
+    const bare = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    const assignSites = (bare.match(/play\.banner = NOBODY_HERE_TEXT;/g) || []).length;
+    const identSites = (bare.match(/NOBODY_HERE_TEXT/g) || []).length;
+    ok('13i', 'NOBODY_HERE_TEXT is one fixed module-const string, assigned to the banner exactly once, ' +
+       'never built from a template, and SEARCH_SCRIPT_ONE_IN/HUNTER_SEARCH_MS are plain integer ' +
+       'literals — never a function of stake/balance/streak/clock',
+       !!constDecl && !!oneInDecl && !!searchMsDecl && assignSites === 1 && identSites === 5,
+       `NOBODY_HERE_TEXT = "${constDecl ? constDecl[1] : '?'}" · declared once, ASSIGNED once (${assignSites}), ` +
+       `${identSites} code occurrences (decl + assign + the withdraw-teardown comparison + the export ` +
+       `mirror, comments excluded) · SEARCH_SCRIPT_ONE_IN = ` +
+       `${oneInDecl ? oneInDecl[1] : '?'} · HUNTER_SEARCH_MS = ${searchMsDecl ? searchMsDecl[1] : '?'}ms`);
+  }
+
+  /* ── 13j · THE FALSE RELIEF DOES NOT OUTLIVE THE HUNTER (verotty round 1,
+   *         MINOR #1, 2026-08-27) ───────────────────────────────────────
+   * "NOBODY HERE" must stop captioning the screen once the withdrawing fake
+   * is gone — boardxl.html renders P.banner() unconditionally, so a caption
+   * that never clears would sit through the rest of the round. And a script-B
+   * REAL must still land on 'THE BUSTER GOT YOU', same as script A. */
+  const banner13j = await page.evaluate(async () => {
+    const Q = window.__qa, P = window.SwoobahXLPlay;
+
+    await Q.fresh(81, false);
+    P.__placeAt(28, 23); P.repaint();
+    P.__forceBuster(true, 233, 'B');
+    let sawNobodyFake = false, guard = 0;
+    while (P.__play().hunter && guard < 400) {
+      P.update(Q.DT);
+      if (P.banner() === P.NOBODY_HERE_TEXT) sawNobodyFake = true;
+      guard += 1;
+    }
+    /* the hunter is now gone (play.hunter === null) — how many MORE frames,
+     * bounded, until the banner is no longer the fixed line */
+    let framesToClear = -1;
+    for (let i = 0; i < 5; i++) {
+      if (P.banner() !== P.NOBODY_HERE_TEXT) { framesToClear = i; break; }
+      P.update(Q.DT);
+    }
+    const bannerAfterFake = P.banner();
+
+    await Q.fresh(83, false);
+    P.__placeAt(28, 23); P.repaint();
+    P.__forceBuster(false, 233, 'B');
+    let sawNobodyReal = false, guard2 = 0;
+    while (P.__play().hunter && P.__play().hunter.stage !== 'caught' && guard2 < 400) {
+      P.update(Q.DT);
+      if (P.banner() === P.NOBODY_HERE_TEXT) sawNobodyReal = true;
+      guard2 += 1;
+    }
+    const caughtReached = !!P.__play().hunter && P.__play().hunter.stage === 'caught';
+    const bannerAfterReal = P.banner();
+
+    return { sawNobodyFake, framesToClear, bannerAfterFake, sawNobodyReal, caughtReached, bannerAfterReal };
+  });
+  ok('13j', 'the false-relief banner does not outlive the hunter: it clears within a bounded number of ' +
+     'frames once a script-B fake has withdrawn and is gone, and a script-B real still lands on the ' +
+     'caught banner',
+     banner13j.sawNobodyFake && banner13j.framesToClear >= 0 && banner13j.framesToClear <= 1 &&
+     banner13j.bannerAfterFake === '' &&
+     banner13j.sawNobodyReal && banner13j.caughtReached && banner13j.bannerAfterReal === 'THE BUSTER GOT YOU',
+     `fake: saw "NOBODY HERE" ${banner13j.sawNobodyFake}, cleared ${banner13j.framesToClear} frame(s) ` +
+     `after the hunter was gone, banner now "${banner13j.bannerAfterFake}" · real: saw "NOBODY HERE" ` +
+     `${banner13j.sawNobodyReal}, reached caught ${banner13j.caughtReached}, banner now ` +
+     `"${banner13j.bannerAfterReal}"`);
 
   /* ═══ 11 · THE METER, AND THE SEAL THE PAGE CANNOT REACH ═══════════════
    * Two things the browser is the only honest place to check. The meter is a

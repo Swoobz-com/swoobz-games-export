@@ -234,6 +234,41 @@
   var HUNTER_APPROACH_MS = (HUNTER_SPAWN_DIST - 1) * HUNTER_STEP_MS;    // 620
   var HUNTER_WITHDRAW_MS = HUNTER_WITHDRAW_CELLS * HUNTER_STEP_MS;      // 434
 
+  /* ── SCRIPT B — TIM'S BUSTER-CHOREOGRAPHY RULING, 2026-08-27 ─────────────
+   * Verbatim: "de nep buster moeten naar je toe lopen en stoppen maar ook dat
+   * ze random ergens heen lopen en zeggen ooh nobody found zodat er meerdere
+   * spanning punten zijn", and "ze mogen niet te onderscheiden zijn maar geen
+   * skill base worden". THE DESIGN: a SECOND approach, open to a fake AND a
+   * real alike (the orchestrator's own trap, which Tim accepted: if only fakes
+   * wandered, wandering itself would be the tell) — spawn the same way, walk to
+   * a SEARCH SQUARE that is neither the player's own square nor next to it,
+   * hold there for a fixed beat, announce a FIXED line, THEN diverge: a fake
+   * leaves the way script A's fake always has (withdraw); a real one turns and
+   * runs the exact same adjacent-arrival beat script A ends on. The false
+   * relief IS the point — a real one opening with "nobody here" is a BETTER
+   * beat than script A, not a bug to close.
+   *
+   * ⚠ NOT ONE OF THESE IS INDEXED BY ANYTHING EITHER — same line as above.
+   * SEARCH_SCRIPT_ONE_IN is the ONLY dial that changes how often script B
+   * opens; it is a presentation constant in THIS layer, never the engine's own
+   * fake rate (js/xlround.js, frozen, untouched by this ruling) — moving it
+   * costs nothing on the RTP battery, because nothing here can move money. */
+  var SEARCH_SCRIPT_ONE_IN = 4;         // about 1 Buster in 4 opens with script B
+  /* HOW LONG THE SEARCH HOLDS. A "fixed beat", the same shape as the approach
+   * and the withdrawal: a module constant, not a function of anything. Picked
+   * small on purpose — see the world-hold budget arithmetic in the
+   * BUILD-REPORT for this ruling: at SEARCH_SCRIPT_ONE_IN = 4, every extra
+   * millisecond here costs 2.25ms of expected hold per round (nine fakes a
+   * round, a quarter of them open with B), so 350ms adds well under a second
+   * to the ~9.5s a round already spends held, not "roughly ten seconds"
+   * becoming something else. */
+  var HUNTER_SEARCH_MS = 350;
+  /* THE FIXED LINE. RG-C5: one string constant, read nowhere but here and in
+   * updateHunter()'s own assignment of it to play.banner — never built from a
+   * template, never touched by the stake, the win size, the streak or the
+   * clock. _qa-xl-play.mjs greps the served source for exactly this. */
+  var NOBODY_HERE_TEXT = 'NOBODY HERE';
+
   /* ═════════════════════════════════════════════════════════════════════════
    * THE SPAWN
    *
@@ -551,13 +586,22 @@
    * the round), and — the load-bearing part — IDENTICAL FOR A FAKE AND A REAL,
    * because the seal is not one of its inputs and could not be.
    *
-   * FNV-1a over the hex string, then over the dot, then a final avalanche so
-   * that two neighbouring dots do not land on two neighbouring squares. */
-  function publicIndex(dot, modulo) {
+   * FNV-1a over the hex string, then over an OPTIONAL salt string, then over
+   * the dot, then a final avalanche so that two neighbouring dots do not land
+   * on two neighbouring squares.
+   *
+   * ⚠ `salt`, added for Tim's script-B ruling, 2026-08-27. `publicIndex(dot,
+   * modulo)` with no third argument hashes EXACTLY what it always has — the
+   * spawn ring's own draw is unchanged, byte for byte. The salt exists so a
+   * SECOND, THIRD and FOURTH independent draw (which script; which search
+   * square; the search square's own spawn ring) can be taken off the same
+   * public commitment without reusing the first draw's coin. */
+  function publicIndex(dot, modulo, salt) {
     var hex = (round.audit && round.audit.serverSeedHashHex)
       ? String(round.audit.serverSeedHashHex) : '';
     var h = 2166136261, i;
     for (i = 0; i < hex.length; i++) h = Math.imul(h ^ hex.charCodeAt(i), 16777619) >>> 0;
+    if (salt) for (i = 0; i < salt.length; i++) h = Math.imul(h ^ salt.charCodeAt(i), 16777619) >>> 0;
     var k = dot | 0;
     for (i = 0; i < 4; i++) h = Math.imul(h ^ ((k >>> (i * 8)) & 255), 16777619) >>> 0;
     h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0;
@@ -566,9 +610,24 @@
     return (h >>> 0) % modulo;
   }
 
+  /** A shortest path read off a BFS tree by following `prev` from `(fromCol,
+   *  fromRow)` back to the tree's own root. Never revisits a node — `prev`
+   *  always points to strictly smaller distance, so the walk can only shrink
+   *  towards the root — which is what makes it safe to reuse for BOTH of
+   *  script B's legs: the ring-search below (root = the leg's own
+   *  destination) and the search-square-to-player leg (root = the player). */
+  function pathFromPrev(bfs, fromCol, fromRow) {
+    var path = [];
+    for (var cur = fromRow * COLS + fromCol; cur >= 0; cur = bfs.prev[cur]) {
+      var c = cur % COLS;
+      path.push([c, (cur - c) / COLS]);
+    }
+    return path;
+  }
+
   /**
    * The whole walk, decided in one place: which lane square it appears on, and
-   * the squares it will cross to reach the player.
+   * the squares it will cross to reach `(targetCol,targetRow)`.
    *
    * The ring is every lane square at a path-distance of EXACTLY
    * HUNTER_SPAWN_DIST — a distance in squares WALKED, not a radius in pixels,
@@ -582,9 +641,20 @@
    * short dead end, which this board has none of but a re-authored map could —
    * the ring is taken at the greatest distance that IS reachable. Deterministic,
    * and it degrades the dread rather than the correctness.
-   */
-  function hunterWalk(dot) {
-    var bfs = bfsFromPlayer(play.col, play.row), d = bfs.dist;
+   *
+   * ⚠ GENERALISED for Tim's script-B ruling, 2026-08-27. It used to spawn
+   * ONLY towards the player; script B needs the identical mechanism spawning
+   * towards a SEARCH SQUARE instead, so the destination and a hash SALT are
+   * now parameters — `hunterWalk(dot)`, called with neither, is BYTE-FOR-BYTE
+   * the old function: `targetCol`/`targetRow` default to the player's own
+   * square and `salt` defaults to nothing, which is exactly what
+   * `publicIndex(dot, ring.length)` always hashed before this ruling existed.
+   * Script A's own spawn is therefore untouched by this change, not merely
+   * unaffected by it. */
+  function hunterWalk(dot, targetCol, targetRow, salt) {
+    var tc = targetCol === undefined ? play.col : targetCol;
+    var tr = targetRow === undefined ? play.row : targetRow;
+    var bfs = bfsFromPlayer(tc, tr), d = bfs.dist;
     var ring = [], maxD = 0, i, j, idx;
     for (j = 0; j < ROWS; j++) for (i = 0; i < COLS; i++) {
       idx = j * COLS + i;
@@ -602,33 +672,132 @@
     }
     /* Nowhere to walk from at all. Not reachable on Tim's board — every lane
      * square has a neighbour — but a hunter with no path must still be a hunter
-     * that does something rather than one that throws: it stands on the player
-     * and the beat is immediate. */
+     * that does something rather than one that throws: it stands on the
+     * target and the beat is immediate. */
     if (!ring.length) {
-      return { path: [[play.col, play.row], [play.col, play.row]], fellBack: true, ringSize: 0 };
+      return { path: [[tc, tr], [tc, tr]], fellBack: true, ringSize: 0 };
     }
-    var pick = ring[publicIndex(dot, ring.length)];
-    var path = [];
-    for (var cur = pick; cur >= 0; cur = bfs.prev[cur]) {
-      var c = cur % COLS;
-      path.push([c, (cur - c) / COLS]);
-    }
-    /* path[0] is the spawn and path[last] is the player, because `prev` points
+    var pick = ring[publicIndex(dot, ring.length, salt)];
+    var pc = pick % COLS, pr = (pick - pc) / COLS;
+    var path = pathFromPrev(bfs, pc, pr);
+    /* path[0] is the spawn and path[last] is the target, because `prev` points
      * home. */
     return { path: path, fellBack: fellBack, ringSize: ring.length };
+  }
+
+  /* ── WHICH SCRIPT, OUT OF THE SAME PUBLIC SOURCE AS THE SPAWN ────────────
+   * Tim's ruling: about 1 Buster in SEARCH_SCRIPT_ONE_IN opens with script B.
+   * Derived from `audit.serverSeedHashHex` + the dot, exactly like the spawn
+   * ring — never `evt.fake`, never anything sealed, so the choice is
+   * byte-identical for a fake and a real BECAUSE THE SEAL IS NOT ONE OF ITS
+   * INPUTS, the same load-bearing property the spawn ring already has. A
+   * distinct salt ('script') keeps this draw from reusing the exact coin the
+   * spawn ring and the search square each draw their own from. */
+  function pickScript(dot) {
+    return publicIndex(dot, SEARCH_SCRIPT_ONE_IN, 'script') === 0;
+  }
+
+  /* ── THE SEARCH SQUARE, SCRIPT B'S FIRST DESTINATION ──────────────────────
+   * Picked from the SAME lane graph the hunter already walks
+   * (`bfsFromPlayer`, BFS rooted at the player), restricted to squares that
+   * are neither the player's own square (distance 0) nor next to it
+   * (distance 1) — distance >= 2. That restriction ALSO structurally excludes
+   * the rope's appendix cell without a special case: `nextCell()` ->
+   * `B.isWalkable()` says no for that cell unconditionally (see
+   * appendixOpen()'s own comment), so it can never earn a distance at all and
+   * never enters `bfs.dist`, exactly like the hunter's spawn ring already
+   * cannot land on it. Indexed with its own salt, so it does not reuse the
+   * spawn ring's coin. */
+  function pickSearchCell(dot, bfsPlayer) {
+    var d = bfsPlayer.dist, cand = [], i, j, idx;
+    for (j = 0; j < ROWS; j++) for (i = 0; i < COLS; i++) {
+      idx = j * COLS + i;
+      if (d[idx] >= 2) cand.push(idx);
+    }
+    if (!cand.length) return null;      // structurally impossible on this board
+    var pick = cand[publicIndex(dot, cand.length, 'search')];
+    var c = pick % COLS;
+    return [c, (pick - c) / COLS];
+  }
+
+  /**
+   * ⚠ THE ONE PLACE THE WHOLE WALK — BOTH SCRIPTS — IS DECIDED, out of public
+   * data only: the dot, where the player is standing, the board, and the
+   * round's published commitment hash. Never `evt.fake`.
+   *
+   * `forceScript` exists ONLY for _qa-xl-play.mjs — a harness affordance, the
+   * same shape as `__forceBuster`'s own `fake` parameter already is. The real
+   * event path (`case 'buster': onBuster(evt)`) never sets it, so a real round
+   * always reaches here through the honest `pickScript(dot)` draw.
+   */
+  function buildWalk(dot, forceScript) {
+    var wantsB = forceScript ? forceScript === 'B' : pickScript(dot);
+    if (wantsB) {
+      var bfsPlayer = bfsFromPlayer(play.col, play.row);
+      var ss = pickSearchCell(dot, bfsPlayer);
+      if (ss) {
+        var leg1 = hunterWalk(dot, ss[0], ss[1], 'searchring');
+        var leg2 = pathFromPrev(bfsPlayer, ss[0], ss[1]);
+        var app1 = leg1.path.length - 1;              // walks ALL the way onto SS
+        var app2 = Math.max(0, leg2.length - 2);       // stops ADJACENT to the player
+        return {
+          script: 'B',
+          path: leg1.path, approachSteps: app1, approachMs: app1 * HUNTER_STEP_MS,
+          withdrawSteps: Math.min(HUNTER_WITHDRAW_CELLS, app1),
+          fellBack: leg1.fellBack, ringSize: leg1.ringSize,
+          searchCell: ss,
+          path2: leg2, approachSteps2: app2, approachMs2: app2 * HUNTER_STEP_MS,
+        };
+      }
+      /* No square at all sits two-or-more steps from the player — not
+       * reachable on Tim's board, but a hunter with nowhere to search must
+       * still degrade to script A rather than throw, same discipline as
+       * hunterWalk's own ring fallback. */
+    }
+    var walk = hunterWalk(dot);
+    /* EVERY STEP BUT THE LAST is the shared approach; the last one is the
+     * beat. A path of length 2 (a spawn adjacent to the player, or the
+     * degenerate case above) is all beat and no approach, which is correct
+     * rather than special-cased. */
+    var approachSteps = Math.max(0, walk.path.length - 2);
+    return {
+      script: 'A',
+      path: walk.path, approachSteps: approachSteps, approachMs: approachSteps * HUNTER_STEP_MS,
+      withdrawSteps: Math.min(HUNTER_WITHDRAW_CELLS, approachSteps),
+      fellBack: walk.fellBack, ringSize: walk.ringSize,
+      searchCell: null, path2: null, approachSteps2: 0, approachMs2: 0,
+    };
   }
 
   /** The two squares the hunter is between right now, and how far along it is.
    *  Everything drawn comes through here, so "it is on a lane" and "it is on
    *  the pixels between two ADJACENT lane squares" are one statement and not
-   *  two — there is no expression in this file that can put it anywhere else. */
+   *  two — there is no expression in this file that can put it anywhere else.
+   *
+   *  ⚠ Script B, 2026-08-27: which PATH and which "n" apply now depends on the
+   *  stage. 'approach'/'search'/'withdraw' always walk leg 1 (`h.path`,
+   *  `h.approachSteps` — spawn to the search square, or spawn to the player
+   *  for script A, unchanged). 'approach2' (script B only) and 'lunge' walk
+   *  leg 2 (`h.path2`, `h.approachSteps2` — the search square to the player)
+   *  for a script-B hunter, and the ORIGINAL leg for a script-A one, because
+   *  script A never built a leg 2 at all (`h.path2` is null). 'caught' mirrors
+   *  whichever leg 'lunge' just finished on. */
   function hunterSegment(h) {
-    var path = h.path, n = h.approachSteps, a, b, k, i;
+    var a, b, k, i, path, n;
+    /* ⚠ KEPT AS ITS OWN STATEMENT, on its own line, unmerged with the var
+     * declarations above — this is the fasthunter control's own anchor
+     * (breaks 6a/6e), and a control whose anchor moves injects nothing and
+     * reports a false green. */
     var step = HUNTER_STEP_MS;
-    if (h.stage === 'approach') {
+    var onLeg2 = h.script === 'B' && (h.stage === 'approach2' || h.stage === 'lunge' || h.stage === 'caught');
+    path = onLeg2 ? h.path2 : h.path;
+    n = onLeg2 ? h.approachSteps2 : h.approachSteps;
+    if (h.stage === 'approach' || h.stage === 'approach2') {
       k = h.t / step;
       i = Math.floor(k);
       if (i >= n) { a = path[n]; b = null; k = 0; } else { a = path[i]; b = path[i + 1]; k -= i; }
+    } else if (h.stage === 'search') {
+      a = path[n]; b = null; k = 0;      // holding at the search square
     } else if (h.stage === 'lunge') {
       a = path[n]; b = path[n + 1]; k = Math.min(1, h.t / step);
     } else if (h.stage === 'withdraw') {
@@ -659,7 +828,11 @@
    * off the same seed produce byte-identical hunter paths: the square is a
    * decision the round already made (this is the dot it fired on), while the
    * sub-pixel position depends on how the frames happened to land.
-   */
+   *
+   * ⚠ Script B, 2026-08-27: buildWalk() is the ONE place that decides which
+   * script, which square and which paths — this function only takes what it
+   * hands back and adds the ONE thing buildWalk() must never see: the sealed
+   * boolean, assigned exactly once, here. */
   function onBuster(evt) {
     /* The world stops here. Snapping the player to the centre of the square is
      * part of it: the Buster catches you ON a square, and it also makes the
@@ -668,42 +841,61 @@
     play.stalled = false;
     play.hudHold = play.preDotHud || readout();   // the meter freezes — see above
 
-    var walk = hunterWalk(evt.dot);
-    /* EVERY STEP BUT THE LAST is the shared approach; the last one is the beat.
-     * A path of length 2 (a spawn adjacent to the player, or the degenerate
-     * case above) is all beat and no approach, which is correct rather than
-     * special-cased. */
-    var approachSteps = Math.max(0, walk.path.length - 2);
+    var w = buildWalk(evt.dot, evt.forceScript);
 
     play.hunter = {
       dot: evt.dot,
       target: [play.col, play.row],
-      path: walk.path,
-      approachSteps: approachSteps,
-      approachMs: approachSteps * HUNTER_STEP_MS,
-      withdrawSteps: Math.min(HUNTER_WITHDRAW_CELLS, approachSteps),
-      fellBack: walk.fellBack,
-      ringSize: walk.ringSize,
+      script: w.script,
+      path: w.path,
+      approachSteps: w.approachSteps,
+      approachMs: w.approachMs,
+      withdrawSteps: w.withdrawSteps,
+      fellBack: w.fellBack,
+      ringSize: w.ringSize,
+      searchCell: w.searchCell,
+      path2: w.path2,
+      approachSteps2: w.approachSteps2,
+      approachMs2: w.approachMs2,
       stage: 'approach',
       t: 0,
 
       /* ⚠ THE SEALED BOOLEAN. Written here, read in resolveHunter() and
        * NOWHERE ELSE IN THIS FILE. The gate greps for the identifier and fails
-       * if it appears in a third place. */
+       * if it appears in a third place.
+       *
+       * ⚠ AUDIT FINDING 5, STILL OPEN, NOW WIDER (2026-08-27, verotty round 1
+       * — noted, not fixed; Tim paused finding 5, this is context for whoever
+       * un-pauses it). The finding was: __play() hands out
+       * play.hunter.__sealedFake before contact, a raw boolean sitting on an
+       * exported object for the whole approach — 620ms/39 frames on script A.
+       * Script B's shared hold (leg 1 + the search) is LONGER, so the SAME
+       * raw field now sits exposed for up to approachMs(leg1) + HUNTER_SEARCH_MS
+       * = 682 + 350 = 1032ms/~65 frames before resolveHunter() ever reads it —
+       * no new exposure mechanism, just a longer window on the existing one.
+       * Whoever builds the runtime-seal fix for finding 5 must cover this
+       * window too, not only script A's 620ms one. */
       __sealedFake: !!evt.fake,
       __revealReads: 0,
       __revealedAtMs: -1,
     };
   }
 
-  /** The shared walk ran to the end and the hunter is standing on the square
-   *  NEXT TO YOU. THIS IS THE ONLY PLACE THE BOOLEAN IS READ, and it cannot be
-   *  called before the last frame of that walk.
+  /** THE ONE PLACE THE BOOLEAN IS READ, and it cannot be called before the
+   *  last frame of the shared walk that led here.
    *
-   *  Both endings are one step long and both start from this square, so the
-   *  frame this runs on is still drawn at identical pixels either way — the
-   *  picture only parts on the frame AFTER it. A real one takes the step onto
-   *  you; a fake one turns on the spot and walks back out. */
+   *  Script A: called when the shared approach ends, standing on the square
+   *  NEXT TO YOU. Script B: called when the fixed search-hold at the search
+   *  square ends — the TURN. Both endings are decided by a timer alone, never
+   *  by position, so the frame this runs on is still drawn at identical
+   *  pixels either way — the picture only parts on the frame AFTER it, which
+   *  is also the first frame `h.stage` itself differs, so a coincidental
+   *  pixel match on that next frame (two corridors sharing one mouth) still
+   *  cannot make the comparison in _qa-xl-play.mjs section 6/13 read "same":
+   *  the compared tuple carries the stage name, and 'withdraw' is never
+   *  'lunge' or 'approach2'. A real one moves on towards you (script A: the
+   *  last step, onto your square; script B: leg 2, ending adjacent to you,
+   *  then that same last step); a fake one turns back the way it came. */
   function resolveHunter(h) {
     h.__revealReads += 1;
     h.__revealedAtMs = h.t;
@@ -711,7 +903,11 @@
     h.__sealedFake = 'read';
     play.hudHold = null;                // the world starts again, for both
     h.t = 0;
-    h.stage = wasFake ? 'withdraw' : 'lunge';
+    if (h.script === 'B') {
+      h.stage = wasFake ? 'withdraw' : 'approach2';
+    } else {
+      h.stage = wasFake ? 'withdraw' : 'lunge';
+    }
   }
 
   /** Where the hunter is, in canvas pixels. Interpolated along the segment it
@@ -735,14 +931,50 @@
     if (!h) return;
     h.t += dtMs;
     if (h.stage === 'approach') {
-      if (h.t >= h.approachMs) { h.t = h.approachMs; resolveHunter(h); }
+      if (h.t >= h.approachMs) {
+        h.t = h.approachMs;
+        if (h.script === 'B') {
+          /* Leg 1 is done — it is standing ON the search square. Hold, and
+           * announce the fixed line, for BOTH a fake and a real: nothing here
+           * has read the sealed boolean yet. */
+          h.stage = 'search'; h.t = 0;
+          play.banner = NOBODY_HERE_TEXT;
+        } else {
+          resolveHunter(h);
+        }
+      }
+    } else if (h.stage === 'search') {
+      if (h.t >= HUNTER_SEARCH_MS) { h.t = HUNTER_SEARCH_MS; resolveHunter(h); }
+    } else if (h.stage === 'approach2') {
+      /* Leg 2, script B real only: walks to the square NEXT TO YOU, exactly
+       * as script A's own approach does — no second read of the boolean, it
+       * was already resolved 'real' the moment this stage was entered. */
+      if (h.t >= h.approachMs2) { h.t = h.approachMs2; h.stage = 'lunge'; h.t = 0; }
     } else if (h.stage === 'lunge') {
       /* Contact. The banner is printed HERE rather than at the reveal, so the
        * word lands on the frame the hunter lands on — and it needs no second
        * look at the boolean, because only a real one is ever in this stage. */
       if (h.t >= HUNTER_STEP_MS) { h.stage = 'caught'; h.t = 0; play.banner = 'THE BUSTER GOT YOU'; }
     } else if (h.stage === 'withdraw') {
-      if (h.t >= h.withdrawSteps * HUNTER_STEP_MS) play.hunter = null;
+      if (h.t >= h.withdrawSteps * HUNTER_STEP_MS) {
+        play.hunter = null;
+        /* SCRIPT B'S FALSE RELIEF DOES NOT OUTLIVE THE HUNTER, 2026-08-27
+         * (verotty round 1, MINOR). play.banner was set to NOBODY_HERE_TEXT
+         * when the search hold began (script B only) and, before this fix,
+         * nothing ever cleared it again after a FAKE withdrew — the caption
+         * sat on screen for the rest of the round (boardxl.html renders
+         * P.banner() unconditionally). Torn down HERE, the instant the
+         * withdrawing hunter is gone, rather than on the next 'dot' event:
+         * a dot can be many frames away, or may not come again at all before
+         * settle/relight near the end of a board, so tying the teardown to
+         * the Buster's OWN lifecycle is the bounded, honest choice — the
+         * same discipline 'THE BUSTER GOT YOU' already uses (set inside
+         * this same function, at the stage transition that earns it, never
+         * on some later unrelated event). The guard against clobbering a
+         * banner set by something else in the meantime is deliberate: this
+         * only clears ITS OWN caption. */
+        if (play.banner === NOBODY_HERE_TEXT) play.banner = '';
+      }
     }
     /* 'caught' has no end: the round is over and it stays on you until the next
      * bet clears it. */
@@ -1151,6 +1383,12 @@
       approachSteps: h.approachSteps, approachMs: h.approachMs,
       withdrawSteps: h.withdrawSteps, fellBack: h.fellBack, ringSize: h.ringSize,
       revealReads: h.__revealReads, revealedAtMs: h.__revealedAtMs,
+      /* ⚠ Script B, 2026-08-27 — all public/derived data, same rule as
+       * everything above: never the sealed boolean. */
+      script: h.script,
+      searchCell: h.searchCell ? [h.searchCell[0], h.searchCell[1]] : null,
+      path2: h.path2 ? h.path2.map(function (c) { return [c[0], c[1]]; }) : null,
+      approachSteps2: h.approachSteps2, approachMs2: h.approachMs2,
     };
   }
 
@@ -1180,6 +1418,8 @@
     HUNTER_APPROACH_MS: HUNTER_APPROACH_MS, HUNTER_WITHDRAW_MS: HUNTER_WITHDRAW_MS,
     HUNTER_SPAWN_DIST: HUNTER_SPAWN_DIST, HUNTER_STEP_MS: HUNTER_STEP_MS,
     HUNTER_WITHDRAW_CELLS: HUNTER_WITHDRAW_CELLS,
+    SEARCH_SCRIPT_ONE_IN: SEARCH_SCRIPT_ONE_IN, HUNTER_SEARCH_MS: HUNTER_SEARCH_MS,
+    NOBODY_HERE_TEXT: NOBODY_HERE_TEXT,
     PLAYER_RADIUS_CELLS: PLAYER_RADIUS_CELLS, ROPE_RADIUS_CELLS: ROPE_RADIUS_CELLS,
     HUNTER_RADIUS_CELLS: HUNTER_RADIUS_CELLS, ROPE_RING_FRAC: ROPE_RING_FRAC,
     PLAYER_FILL: PLAYER_FILL, ROPE_DEAD_STROKE: ROPE_DEAD_STROKE,
@@ -1192,7 +1432,12 @@
     __pos: screenPos,
     __cellPx: cellPx,
     __hunter: __hunterProbe,
-    __forceBuster: function (fake, dot) { onBuster({ type: 'buster', fake: !!fake, dot: dot }); },
+    /* `forceScript` is the ONLY new parameter, and it is a harness-only
+     * affordance — see buildWalk()'s own comment. A real Buster's `evt` never
+     * carries it. */
+    __forceBuster: function (fake, dot, forceScript) {
+      onBuster({ type: 'buster', fake: !!fake, dot: dot, forceScript: forceScript });
+    },
     __readout: readout,
     __resetWalker: resetWalker,
     __unsubscribeRound: function () { return unsubscribeRound(); },
