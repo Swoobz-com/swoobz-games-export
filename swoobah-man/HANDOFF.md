@@ -280,6 +280,16 @@ bypass the fence. Engine byte-frozen throughout; probe 31/31. Art mock of the op
 output/rope-preview/FULL-appendix-open.png. Next for the appendix: the real assets on the
 placeholder (rope clip + sign + glow), then jesse on comprehension.
 
+TIM'S FAIRNESS-SURFACE RULING (2026-08-27) — hard requirement, banked verbatim-adjacent:
+*"we willen niet dat de uitkomst [van de bust] van te voren verifieerbaar/afleesbaar is ... anders
+kunnen mensen de blockchain gaan aflezen voor [de] uitkomst."* THE REQUIREMENT: before settle,
+NOTHING public — client surface, exports, events, logs, storage, and above all any future
+on-chain data — may allow deriving the round's outcome (death dot, buster schedule, cut
+positions). On-chain carries ONLY the hash commitment before settle and the reveal AFTER settle.
+Play-time randomness ("draw the bust live") was considered and REJECTED by the orchestrator's
+recommendation: it destroys provable fairness and creates operator-manipulation exposure; the
+protection is seal-until-settle, not late drawing. Security audit ordered by Tim the same day.
+
 STYLE-DRIFT LESSON (Tim caught it, 2026-08-26): every in-scene still generated with a
 hand-authored style-lock ("soft painterly PBR, cozy-dungeon...") drifted the magma from the
 plate's hue 10deg / sat 0.95 (RGB 194/42/10) to hue 21-24deg / sat 0.63-0.70 (peach wash) and
