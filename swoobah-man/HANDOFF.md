@@ -405,6 +405,36 @@ UNVERIFIED, do not read as clean: statistical timing attack on `crypto.subtle`, 
 workers/cache/WebRTC, and an exhaustive audit of `js/game.js` (9,290 lines).
 NOTHING WAS FIXED — Tim paused all next steps; this is the assessment he asked for.
 
+TIM'S BUSTER-CHOREOGRAPHY RULING (2026-08-27) — *"de nep buster moeten naar je toe lopen en
+stoppen maar ook dat ze random ergens heen lopen en zeggen ooh nobody found zodat er meerdere
+spanning punten zijn"*, plus: *"ze mogen niet te onderscheiden zijn maar geen skill base worden"*
+and *"zorg dat dit wel in de rtp berekend is ... als de buster jou op bijvoorbeeld 0.96 zou killen
+zorg dat hij al op tijd tevoorschijn is en de nep buster acties kan doen en dan jou pakt"*.
+THE DESIGN, as briefed:
+- **TWO SCRIPTS, BOTH AVAILABLE TO FAKE AND REAL.** A (existing): spawn 11 squares out, walk
+  straight at the player, arrive adjacent, beat. B (new): spawn, walk to a SEARCH square that is
+  not the player's, search it, announce a fixed "NOBODY HERE", then EITHER leave (fake) or turn
+  and run the same adjacent-arrival beat (real). **The orchestrator flagged and Tim accepted the
+  trap: if only fakes wandered, wandering would be a TELL and the dread would collapse. Because a
+  real one can also open with B, "nobody here" becomes a FALSE relief — a better beat than A.**
+- **THE SCRIPT IS DERIVED FROM THE PUBLIC `serverSeedHashHex` + the dot**, the same proven
+  technique as the spawn cell: per-round and per-dot different, costs no tape draw, leaks nothing,
+  and is byte-identical for fake and real BECAUSE THE SEAL IS NOT AN INPUT.
+- **B IS RARER — about 1 in 4 busters** — so the world-hold budget stays where it is (~10s of a
+  90s round). Tuned by a module const in the play layer, NOT by the fake rate (that lives in the
+  engine and would cost the full battery for a presentation change).
+- **RTP IS UNTOUCHABLE BY CONSTRUCTION, and that is the answer to Tim's question:** the whole
+  choreography runs in HELD time (movement frozen, meter held) and now also runs AFTER settle
+  (post-2026-08-27 ordering), so it consumes no dot and cannot move money. "Appears in time" is
+  automatic — time is stopped, so the number always fits. **Not skill-based** for the same reason:
+  nothing the player can do during the hold changes anything.
+- Randomness of fake-vs-real is ALREADY satisfied (two independent sealed streams; the first
+  buster of any round can be real). Be honest about the ratio: reals are ~0.14%/dot against fakes
+  at 2%, so the first one seen is usually a fake — rare, not predictable.
+- **NON-NEGOTIABLE:** fake and real stay byte-identical until the beat, now across BOTH scripts
+  (the gate must prove it for A and B); the "NOBODY HERE" line is a fixed string (RG-C5: no
+  variation with stake, win size, streak or clock); engine byte-frozen.
+
 SEED-TIMING ANSWERED (Tim asked 2026-08-27: *"we kunnen ook pas de seed van buster aanmaken in de
 game zelf?"*). NO — and the reasoning must not be re-litigated: drawing the bust during play means
 there is nothing to COMMIT to at bet-accept, which destroys provable fairness and creates the
