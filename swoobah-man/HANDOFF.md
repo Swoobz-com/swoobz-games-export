@@ -1,7 +1,7 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5 session. **Read 🔴 SESSION 25 first — it is the newest, it is a complete
-zero-context brief, and it GOVERNS.** It carries the state, Tim's rulings, the run-book with the
+For the next Fable 5 session. **Read 🟩 SESSION 26 first — it is the newest and it GOVERNS; then 🔴 SESSION 25, which it is a
+delta on and which stays correct except for the four corrections in SESSION 26 §4.** It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
 ordered next steps. Then 🟤 SESSION 24 for the art-direction record and the two §5.5 fixes,
 🟢 SESSION 23 for how the engine and board got here, ⬜ SESSION 22b for the security work in
@@ -14,7 +14,9 @@ User is **Tim** (writes Dutch and English; reply in whichever he used).
 older one is a record of what was true then, not an instruction for now.
 
 Working dir: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
-This game: `swoobah-man/` — open it by double-clicking `index.html` (zero build).
+This game: `swoobah-man/` — **THE GAME IS `boardxl.html`** (zero build). `index.html` is a DOOR that
+forwards to it; the old 25x50 WARDEN build was retired to `legacy-warden.html` on 2026-08-28 because it
+leaks its own outcome and was sitting on the default route. See 🟩 SESSION 26 §2.
 
 ---
 
@@ -172,6 +174,234 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 **`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
 `swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
 `spec-vs-artwork-agreement-gate`.
+
+---
+
+# 🟩 SESSION 26 (2026-08-28) — THE FULL QA SWEEP, THE LEGACY PAGE RETIRED, AND A GATE THAT WAS MEASURING A PROXY. START HERE.
+
+*Written by the orchestrator (Fable 5). A complete zero-context delta on 🔴 SESSION 25, which stays
+correct on everything it says except the four corrections in §4. Read this, then SESSION 25.*
+**HEAD before this stretch: `c07bbfd`** on `swoobah/mobile-p0-and-mote-discipline`.
+
+---
+
+## 0 · The one-paragraph state
+
+Tim asked for a full QA control. **Every gate in the run-book was re-run by the orchestrator and
+every one is green** (§1) — nothing regressed, the engine is byte-identical across all eight
+fingerprints. Two things came out of the sweep that the green numbers were hiding: **the headline
+"fake and real Buster are byte-identical" claim is proven on a STATE TRACE, not on pixels**, and a
+mutation exists that would pass all 66 play-gate assertions (§3); and **the grind gate's deferral
+text is stale by three days** (§3). Tim ruled on the legacy page — **RETIRE, not repair** — and that
+is built, gated and green (§2). His second answer was a QUESTION about seed timing, answered in §5;
+**Finding 2 is still open and still unanswered as a decision.**
+
+## 1 · THE FULL QA SWEEP — every run-book gate, re-run, numbers quoted from the output
+
+| gate | command | result |
+|---|---|---|
+| play | `node _qa-xl-play.mjs` | **66 of 66, 0 failed**, 439.2s · all **14 controls RED** on exactly their named assertions |
+| round | `node _qa-xl-round.mjs 190000` | **81 of 81**, ledger reconciled on **6,228,549** settled rounds, 0 mismatches, all four settle kinds seen (runup-death 367,720 · game-bust 2,378,155 · rope-grab 3,482,665 · cap 9) |
+| money | `node _qa-xl-money.mjs 300000` | all green · 12 controls red as required · run-up death 3.953% ±0.105pp |
+| verifier | `node _vero-xlround-probe.mjs` | **31 of 31** |
+| mutations | `output/vero-xlround/sweep.mjs` | **19 caught · 1 known-equivalent (M06) · 0 MISSED** of 20 |
+| swoobz ×7 | `_qa-swoobz-{determ,receipt,float,rgc5-structure,rgc5-stake,journey,grind}.mjs` | exit 0 each · rgc5-structure 14/14 · rgc5-stake 13/13 · journey 32 PASS · grind 28/28 |
+| bankroll | `node _qa-xl-bankroll.mjs identity` | 12,500 rounds vs the real modules, **0 mismatches** |
+| **entry (NEW)** | `node _qa-xl-entry.mjs` | **6 of 6**, 2 controls red as required |
+
+**FILE FINGERPRINTS unchanged from SESSION 25** — re-verified after this stretch's edits:
+`js/math.js 1ac89c85` · `js/round.js ef1de09a` · `js/tables.js adf5f71c` · `js/entities.js 093c2fda`
+· `js/xlmath.js 4e5b626e` · `js/xlround.js 14a24fff` · `js/boardxl.js f28c0d77` · `js/xlplay.js ab7ae213`.
+**No engine file was touched this stretch.** This was an entry-layer and gate-layer change only.
+
+## 2 · TIM'S RULING — the legacy page is RETIRED, not repaired
+
+He was given three costed options and chose **retire**. What he was told, and what made it his
+choice, is a fact SESSION 25 did not have: **`serve.mjs:32` resolves `/` to `/index.html`, so the
+leaking WARDEN build was the DEFAULT ENTRY POINT** — not a page you had to go looking for.
+
+**Built:**
+- `index.html` is now a **DOOR**: a 3.1 KB page that forwards to `boardxl.html` (meta-refresh for
+  scripting-off, `location.replace` so it does not sit in the back-stack) and carries the full
+  written record of why. It loads no legacy module.
+- The old build is parked at **`legacy-warden.html`** with a `RETIRED … LEAKS ITS OWN OUTCOME`
+  notice prepended as an HTML comment — no DOM change, so nothing about it renders differently.
+- **`js/round.js` is deliberately UNCHANGED** (`ef1de09a`, untouched since `1a66d66`). The leak is
+  still in it. It is a certified historical build and re-cutting it would have meant editing an
+  unaudited 9,290-line `js/game.js` for a page nobody plays. **`legacy-warden.html` is still leaky
+  by design and must never go back on a default route.**
+
+**`_qa-xl-entry.mjs` (NEW) holds it true** — 6 assertions, 2 must-fail controls:
+`E1` the default route serves the door and loads no legacy module · `E2` a real Chrome opening `/`
+ends on `/boardxl.html` with `SwoobahRound` absent · `E3` the default entry leaks nothing mid-round
+· `E4` the retired build is kept AND labelled · `E5` `/` and `/index.html` both resolve away from it
+· **`DETECTOR`** — see below.
+
+Controls: `legacydefault` (point `/` back at the retired page) → red set `[E1,E2,E3,E5]`, aimed at
+`[E1,E2,E3]`, hit all three. `deaddoor` (the door stops forwarding) → red `[E2,E3]`, aimed at `[E2]`.
+
+**The DETECTOR assertion is the point of the file, and it runs on EVERY ordinary run, not behind a
+flag.** E3 says "the default entry leaks nothing". On its own that sentence is worthless — a walker
+that looks in the wrong place returns the same green. So the *same walker body* is pointed at
+`legacy-warden.html`, which genuinely leaks, and **must** come back with all three fields. It does:
+`state.survived=53 · state.audit.serverSeedHex=bb9fbe58… · state.audit.uNum=3147808344`. A detector
+proven only when someone remembers to ask is a detector that rots between runs.
+
+## 3 · THE TWO FINDINGS THE GREEN NUMBERS WERE HIDING
+
+**① THE INDISTINGUISHABILITY PROOF IS NOT A PIXEL DIFF. [gate strength, not a live defect]**
+SESSION 25 §6 says the fake and real Buster walk "byte-identical frames to the turn". What
+`_qa-xl-play.mjs` actually compares, at `:2038`, is
+`t.push(h ? [h.x, h.y, h.stage] : null)` — three numbers — plus a formatted HUD string, diffed at
+`:2052` with `JSON.stringify`. Those are the **computed** draw coordinates from `hunterPos()`, never
+a framebuffer. The file has exactly one `getImageData` (`:271`, the `patch()` helper) and 8 call
+sites; **none compares a fake against a real** — the hunter pair at `:764/:768` forces
+`__forceBuster(true, …)` **both times**, so it is a visibility A/B, not a fake-vs-real one.
+
+*Today the build is CORRECT:* `drawHunter(ctx, x, y, s)` (`js/xlplay.js:1257`) takes no hunter
+object and paints three module constants, so the seal cannot reach the paint. **The hole is in the
+gate.** Assertion `6e` counts occurrences of the literal string `__sealedFake`
+(`_qa-xl-play.mjs:1147`, `l.indexOf('__sealedFake') >= 0`, requires exactly 3). A shadow field
+written on `js/xlplay.js:878` itself — `__tint: evt.fake ? 1 : 0,` — adds **zero** `__sealedFake`
+occurrences, so `6e` stays green at 3; it moves none of `x/y/stage`, so `13a` stays green; and no
+control tints anything (`deadrope` is a gross ROPE colour swap, `fasthunter`/`searchseal` are
+timing). **That mutation passes all 66 assertions.** This is the same requirement
+`_qa-swoobz-rgc5-structure.mjs` has been deferring as (i) and (iv) — still correctly OPEN.
+Requirement (ii) is now substantially covered by `13i`+`13d`+`6e`; **(iii) is moot: the build has no
+audio layer at all** (zero hits for `AudioContext`/`new Audio(`/`<audio>` anywhere).
+**Smallest close:** a `13k` that reuses the existing `trace()` closure but also captures
+`Q.patch(h.x, h.y, hr+3)` per frame and asserts zero differing bytes before `turnFrame`; plus a
+`tintfake` control that adds the shadow field on line 878 and tints `HUNTER_FILL` — the one mutation
+`6e` cannot see, which is the only kind that proves anything new.
+
+**② THE GRIND GATE'S DEFERRAL IS STALE.** `_qa-swoobz-grind.mjs:848-849` prints *"js/xlplay.js …
+is being written by another agent and was NOT read, NOT run and NOT reported on. This gate RE-RUNS
+once that lands."* It landed at **`0c2ba68` on 2026-08-25**, three days before this stretch, and
+`_qa-xl-play.mjs` drives it live in Chrome. Seven of its eight probe rows also carry the now-false
+reason `'no rendered surface exists in the engine'`. **It gates nothing** (28/28 either way), so the
+assertion effect is cosmetic — but it asserts a re-run obligation that was never discharged, and its
+one genuinely-unblocked probe (`:840`, fake-vs-real at the pixels) is **the same hole as ①**.
+*Both deferrals point at the same gap and each is written as though the other party owns it.*
+
+## 4 · FOUR CORRECTIONS TO SESSION 25 — it is otherwise accurate
+
+1. **§6's "frame 79 at dt=13" is not sourceable from the committed gate.** `_qa-xl-play.mjs:265` is
+   `var DT = 16;` and it is the ONLY step size in the file; every `P.update()` call passes `Q.DT`.
+   Frame 64 reconciles exactly (`floor((682+350)/16)`, `:2055`). The claim that "the verifier
+   re-derived it at two frame periods rather than trusting one" — which is the whole reason the
+   identity was called STRUCTURAL — **is not backed by anything in git.** Treat the structural
+   claim as unproven until ① is closed.
+2. **§5's "exactly ONE consumer of `s.survived` in `js/game.js`" is incomplete — there are TWO:**
+   `js/game.js:8388` and `js/ui.js:358`. Both *are* gated behind `settled`, so option B would still
+   have worked, but it would have had to move both. (Moot now that Tim chose retire.)
+3. **Four comments now describe a world that no longer exists, and were deliberately NOT edited.**
+   `boardxl.html:8` and `js/boardxl.js:8/11/15` still say *"index.html is untouched and still loads
+   js/game.js and the 25x50 board"* and *"THE SWITCH IS THE ENTRY POINT"*. As of this stretch
+   `index.html` is the door and the switch has been thrown. **`js/boardxl.js` is fingerprinted
+   (`f28c0d77`) and a comment edit would move it**, forcing a full re-run of every gate to prove a
+   prose change; `boardxl.html` was left alone in the same breath so the pair stays consistent.
+   Fix both in the next stretch that legitimately re-fingerprints `js/boardxl.js` — the art wiring is
+   the natural moment.
+
+4. **§8.2's rope filename is wrong.** `output/rope-preview/rope-hang-alpha-graded.webm` does not
+   exist. The file is **`rope-hang-alpha-graded2.webm`** (1,189,698 bytes, 720×1280 VP9,
+   `ALPHA_MODE=1`, 4.042 s, real alpha).
+
+## 5 · TIM'S SEED QUESTION — asked, answered, and STILL AN OPEN DECISION
+
+Asked: *"kunnen we niet tijdens de game de seed maken of wanneer hij ook echt spawned dus ze kunnen
+wel zien de seed genereerd maar de monster is er al?"*
+
+**The naive version does not work, and fails in the direction that is worse than the current bug.**
+If the seed is minted at spawn with nothing committed beforehand, then nothing constrains WHICH seed
+gets minted — the house picks it at the moment it matters. The player gains unpredictability and
+loses every guarantee. That is SESSION 25 §2.5 restated: nothing to commit to means no provable
+fairness and an operator who could steer.
+
+**But the instinct is right, and it has a sound form: a HASH CHAIN.** Server picks `S0` before the
+round, computes `S1=H(S0) … Sn`, and publishes **`Sn` only**. During play it reveals the chain
+backwards — `S(n-1)` at dot 1, `S(n-2)` at dot 2. Each link proves itself on the spot
+(`H(revealed) == the one you already had`), no link predicts the next (preimage resistance), and the
+whole chain was frozen before the first step, so the house cannot steer. From the player's seat that
+is exactly what Tim described: **the seed genuinely appears during the game, and the monster is
+already decided.** Cost: it is a real redesign of the draw — the run-up death becomes a per-dot
+hazard instead of one bucketed draw, and the round/money/mutation gates would all need re-deriving.
+
+**It does not close Finding 2 on its own.** If the chain is computed in the browser, the browser
+holds `S0` and the entire future is readable. Finding 2 is not about WHEN the seed appears, it is
+about WHERE the secret lives — and any secret shipped to the client is readable by the client.
+**Finding 2 closes with a server and with nothing else.** The hash chain is a better fairness story
+to put ON that server, not a substitute for it.
+
+## 6 · WHAT TO DO NEXT — in this order
+
+1. **Tim still owes the Finding 2 decision** (§5): start the RGS/server-seed split, or label the
+   build a DEMO and carry on with the art. Nothing else is blocked on it.
+2. **Close ① and ②** — the `13k` pixel assertion + the `tintfake` control, and rewrite the grind
+   gate's stale deferral text. Small, cheap, and it closes the oldest open RG-C5 item (7b).
+3. **The art wiring** (§7) — rope only; player and hunter have no approved asset on disk.
+4. Then the IGNITE clip on Tim's go (~29 cr), then jesse, then the deferred bonus.
+
+## 7 · THE ART SWAP SURFACE — surveyed, so the next session needs no discovery
+
+- **ART CONSTANTS block: `js/xlplay.js:130-198`** (21 constants). Adjacent **MOTION CONSTANTS
+  `:200-235`** — a sprite swap must not change one of these.
+- **`drawPlayer` `:1233-1241` · `drawRope` `:1243-1255` · `drawHunter` `:1257-1264`**, each called
+  exactly once from `draw()` `:1266-1288`, which `boardxl.html:137` invokes. Paint order: rope →
+  player → hunter, all over every pellet and path light. The appendix glow goes **before** `:1270`
+  (under the rope); the sign goes **after** the rope.
+- **THERE IS NO ASSET-LOADING MACHINERY IN `js/xlplay.js` — none.** No `Image`, no `drawImage`, no
+  `<video>`, no manifest, no ready flag. **This is a loader job, not a constants swap.** Copy the
+  pattern from `js/boardxl.js:237-252` (the board plate), and note the rAF loop at
+  `boardxl.html:127-150` **stops when nothing is animating**, so a video-backed rope must either
+  keep it alive or be frozen on a last frame. `serve.mjs` also has **no `.webm` MIME type** — add it.
+- **Assets: ROPE READY** (`rope-hang-alpha-graded2.webm` real alpha; `sign-alpha.png` 1774×671 real
+  alpha, verified BLANK; `FULL-appendix-open.png` is a MOCK, rgb24, not a shippable layer).
+  **PLAYER — NOTHING ON DISK. HUNTER — NOTHING ON DISK.** IGNITE clip confirmed missing. The blink
+  is unwritten (`grep -c blink` = 0 in both `js/xlplay.js` and `_qa-xl-play.mjs`). Tim's pick of the
+  top-anchor style (`top2-A/B/C`) is still outstanding, so *what the rope hangs from* is undecided.
+- **TWO THINGS THE ORCHESTRATOR SAW BY LOOKING AT THE RENDER** (`output/xlplay/XLPLAY-hunter-walking-board.png`),
+  which no gate flags because no gate asserts on either:
+  (a) **The ghost house is a flat untextured light-grey box** sitting in the middle of a fully
+  painted lava plate. It is decor by Tim's decision and it is *correct*, but it is now the weakest
+  surface in the frame and it reads as a placeholder next to the board art. Give it the plate's own
+  material when the art pass reaches it.
+  (b) **`boardxl.html:94` says "walk onto the rope to cash out" — that is the PRE-APPENDIX design.**
+  Since SESSION 25 §4 the cash-out is a separate dot-free square that OPENS at 1.00x, and passing on
+  the ring does nothing (the play gate's `grabonpass` control exists precisely to keep the old
+  behaviour dead). Low severity — the string sits in the DEV toggle legend beside `G grid` /
+  `L lava` / `M marks`, not in player chrome, and no gate reads it — but it is the sentence a fresh
+  player would read, and it does not say "once you are whole". **Fix it in the UI/copy pass, and let
+  jesse judge the replacement**; it was deliberately not edited here because `boardxl.html` is served
+  live to the running play gate and a copy change with no re-run is exactly the drift this file warns about.
+
+- **THE TRAP FOR THE IMPLEMENTER:** `_qa-xl-play.mjs` measures **INK, not constants**. `1a/1b/1c`
+  (`:788-802`) need `cov.frac >= 0.60` of the declared footprint, `contrast >= 2.0` vs the board, and
+  `toConst <= 55` colour distance from the exported `PLAYER_FILL`/`ROPE_DEAD_STROKE`/`HUNTER_FILL`
+  sampled in an annulus; `7a/7b` (`:1511-1520`) need the dead→live change to move >=100 colour units
+  over >=60% of the footprint. **A sprite must keep those constants describing its dominant ink at
+  those exact radii, or green gates go red for a purely cosmetic reason.**
+
+## 8 · THE LEARNINGS THIS STRETCH ADDS
+
+- **A gate can measure a PROXY for the thing it claims to measure, and read identically green.**
+  Third instance in this project (derived residual → RTP blind; outcome record → ledger; now
+  state trace → pixels). The tell is always the same: the assertion's *name* describes the property,
+  its *body* describes a cheaper stand-in. **When an assertion claims a rendering property, find the
+  `getImageData`. If there isn't one, the claim is not being tested.**
+- **A source-string count is not a reachability proof.** `6e` counts `__sealedFake` and is defeated
+  by a differently-named field assigned from `evt.fake` on the very line it already counts. Count
+  the *flow*, not the *identifier*.
+- **The positive control belongs in the ordinary run, not behind a flag.** `_qa-xl-entry.mjs`'s
+  DETECTOR proves the leak-walker works against a page that really leaks, every time.
+- **A substring match on a filename is not a "does this page load that module" check — and this
+  stretch proved it the hard way.** `_qa-xl-entry.mjs` went red on its own first run because the new
+  door *names* `js/round.js` in the comment explaining why it was retired. Match the `<script src>`,
+  not the prose. A check that fires on documentation would have been "fixed" by deleting the
+  documentation.
+- **When a page is retired, retire the SURFACE, not the route.** Changing `serve.mjs`'s default only
+  would have left `/index.html` and a double-click on the file still serving the leaking game — the
+  option Tim picked promised "stops being reachable", and one line would not have delivered it.
 
 ---
 

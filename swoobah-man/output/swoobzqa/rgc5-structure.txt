@@ -18,27 +18,27 @@
   CODE references (comments stripped) to every cross-round / per-round quantity:
     MAX_HISTORY         3 refs
         js/xlround.js:153   var MAX_HISTORY = 12;
-        js/xlround.js:1017   if (s.history.length > MAX_HISTORY) s.history.pop();
-        js/xlround.js:1394   INITIAL_BALANCE: INITIAL_BALANCE, WAGER_PRESETS: WAGER_PRESETS, MAX_HISTORY: MAX_HISTORY,
+        js/xlround.js:1117   if (s.history.length > MAX_HISTORY) s.history.pop();
+        js/xlround.js:1530   INITIAL_BALANCE: INITIAL_BALANCE, WAGER_PRESETS: WAGER_PRESETS, MAX_HISTORY: MAX_HISTORY,
     history             3 refs
         js/xlround.js:492   history: [],
-        js/xlround.js:1016   s.history.unshift({ won: won, rung: s.rung, multiplierBps: mulBps, dotsEaten: s.dotsEaten });
-        js/xlround.js:1017   if (s.history.length > MAX_HISTORY) s.history.pop();
+        js/xlround.js:1116   s.history.unshift({ won: won, rung: s.rung, multiplierBps: mulBps, dotsEaten: s.dotsEaten });
+        js/xlround.js:1117   if (s.history.length > MAX_HISTORY) s.history.pop();
     boardsCleared       7 refs
         js/xlround.js:469   boardsCleared: 0,
         js/xlround.js:620   s.boardsCleared = 0;
         js/xlround.js:734   s.boardsCleared += 1;
         js/xlround.js:739   type: 'relight', boardsCleared: s.boardsCleared, rung: s.rung,
-        js/xlround.js:919   boardPower: BOARD_POWER, boardsCleared: s.boardsCleared,
-        js/xlround.js:1002   boardsCleared: s.boardsCleared,
-        js/xlround.js:1061   s.boardsCleared = 0; s.dotsLeftOnBoard = BOARD_DOTS; s.pelletsLeftOnBoard = BOARD_POWER;
+        js/xlround.js:974   boardPower: BOARD_POWER, boardsCleared: s.boardsCleared,
+        js/xlround.js:1102   boardsCleared: s.boardsCleared,
+        js/xlround.js:1163   s.boardsCleared = 0; s.dotsLeftOnBoard = BOARD_DOTS; s.pelletsLeftOnBoard = BOARD_POWER;
     pelletsEaten        6 refs
         js/xlround.js:465   pelletsEaten: 0,
         js/xlround.js:616   s.pelletsEaten = 0;
-        js/xlround.js:909   s.pelletsEaten += 1;
-        js/xlround.js:916   pelletsEaten: s.pelletsEaten,
-        js/xlround.js:1001   pelletsEaten: s.pelletsEaten,
-        js/xlround.js:1059   s.dotsEaten = 0; s.pelletsEaten = 0; s.pelletsEatenThisBoard = 0;
+        js/xlround.js:964   s.pelletsEaten += 1;
+        js/xlround.js:971   pelletsEaten: s.pelletsEaten,
+        js/xlround.js:1101   pelletsEaten: s.pelletsEaten,
+        js/xlround.js:1161   s.dotsEaten = 0; s.pelletsEaten = 0; s.pelletsEatenThisBoard = 0;
     dotsEaten           13 refs
         js/xlround.js:457   dotsEaten: 0,
         js/xlround.js:615   s.dotsEaten = 0;
@@ -47,30 +47,30 @@
         js/xlround.js:767   dotsEaten: s.dotsEaten, dotsLeftOnBoard: s.dotsLeftOnBoard, verb: verb,
         js/xlround.js:791   s.dotsEaten += 1;
         js/xlround.js:805   if (!P.sealed.survivesRunup && s.dotsEaten === P.sealed.deathDot) {
-        js/xlround.js:806   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
-        js/xlround.js:826   if (s.dotsEaten === XL.ROPE_DROP_DOT) {
-        js/xlround.js:872   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
-        js/xlround.js:1000   dotsEaten: s.dotsEaten,
-        js/xlround.js:1016   s.history.unshift({ won: won, rung: s.rung, multiplierBps: mulBps, dotsEaten: s.dotsEaten });
-        js/xlround.js:1059   s.dotsEaten = 0; s.pelletsEaten = 0; s.pelletsEatenThisBoard = 0;
+        js/xlround.js:818   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
+        js/xlround.js:837   if (s.dotsEaten === XL.ROPE_DROP_DOT) {
+        js/xlround.js:928   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
+        js/xlround.js:1100   dotsEaten: s.dotsEaten,
+        js/xlround.js:1116   s.history.unshift({ won: won, rung: s.rung, multiplierBps: mulBps, dotsEaten: s.dotsEaten });
+        js/xlround.js:1161   s.dotsEaten = 0; s.pelletsEaten = 0; s.pelletsEatenThisBoard = 0;
     lastFakeBustDot     4 refs
         js/xlround.js:484   lastFakeBustDot: 0,
         js/xlround.js:624   s.lastFakeBustDot = 0;
         js/xlround.js:721   s.lastFakeBustDot = s.dotsEaten;
-        js/xlround.js:1063   s.lastFakeBustDot = 0;
+        js/xlround.js:1165   s.lastFakeBustDot = 0;
     balanceLamports     4 refs
         js/xlround.js:454   balanceLamports: INITIAL_BALANCE,
         js/xlround.js:580   s.wagerLamports >= MIN_WAGER && s.wagerLamports <= s.balanceLamports;
         js/xlround.js:602   s.balanceLamports -= s.wagerLamports;
-        js/xlround.js:993   s.balanceLamports += payout;
+        js/xlround.js:1093   s.balanceLamports += payout;
     wagerLamports       7 refs
         js/xlround.js:455   wagerLamports: DEFAULT_WAGER,
         js/xlround.js:579   typeof s.wagerLamports === 'bigint' &&
         js/xlround.js:580   s.wagerLamports >= MIN_WAGER && s.wagerLamports <= s.balanceLamports;
         js/xlround.js:602   s.balanceLamports -= s.wagerLamports;
-        js/xlround.js:992   var payout = won ? XL.settleLamports(s.wagerLamports, mulBps) : 0n;
-        js/xlround.js:1005   wagerLamports: s.wagerLamports,
-        js/xlround.js:1088   function liveValueLamports(s) { return XL.settleLamports(s.wagerLamports, liveMultiplierBps(s)); }
+        js/xlround.js:1092   var payout = won ? XL.settleLamports(s.wagerLamports, mulBps) : 0n;
+        js/xlround.js:1105   wagerLamports: s.wagerLamports,
+        js/xlround.js:1190   function liveValueLamports(s) { return XL.settleLamports(s.wagerLamports, liveMultiplierBps(s)); }
     dotsLeftOnBoard     7 refs
         js/xlround.js:470   dotsLeftOnBoard: BOARD_DOTS,
         js/xlround.js:621   s.dotsLeftOnBoard = BOARD_DOTS;
@@ -78,32 +78,32 @@
         js/xlround.js:735   s.dotsLeftOnBoard = BOARD_DOTS;
         js/xlround.js:767   dotsEaten: s.dotsEaten, dotsLeftOnBoard: s.dotsLeftOnBoard, verb: verb,
         js/xlround.js:792   s.dotsLeftOnBoard -= 1;
-        js/xlround.js:1061   s.boardsCleared = 0; s.dotsLeftOnBoard = BOARD_DOTS; s.pelletsLeftOnBoard = BOARD_POWER;
+        js/xlround.js:1163   s.boardsCleared = 0; s.dotsLeftOnBoard = BOARD_DOTS; s.pelletsLeftOnBoard = BOARD_POWER;
     pelletsLeftOnBoard  7 refs
         js/xlround.js:471   pelletsLeftOnBoard: BOARD_POWER,
         js/xlround.js:622   s.pelletsLeftOnBoard = BOARD_POWER;
         js/xlround.js:736   s.pelletsLeftOnBoard = BOARD_POWER;
-        js/xlround.js:910   if (s.pelletsLeftOnBoard > 0) {
-        js/xlround.js:911   s.pelletsLeftOnBoard -= 1;
-        js/xlround.js:918   leftOnBoard: s.pelletsLeftOnBoard,
-        js/xlround.js:1061   s.boardsCleared = 0; s.dotsLeftOnBoard = BOARD_DOTS; s.pelletsLeftOnBoard = BOARD_POWER;
+        js/xlround.js:965   if (s.pelletsLeftOnBoard > 0) {
+        js/xlround.js:966   s.pelletsLeftOnBoard -= 1;
+        js/xlround.js:973   leftOnBoard: s.pelletsLeftOnBoard,
+        js/xlround.js:1163   s.boardsCleared = 0; s.dotsLeftOnBoard = BOARD_DOTS; s.pelletsLeftOnBoard = BOARD_POWER;
     runupRung           9 refs
         js/xlround.js:467   runupRung: 0,
         js/xlround.js:618   s.runupRung = 0;
-        js/xlround.js:817   s.runupRung = XL.runupCutTarget(s.runupRung);
-        js/xlround.js:820   s.runupRung = Math.min(s.runupRung + 1, XL.RUNUP_RUNGS);
-        js/xlround.js:823   emitDot(s, 'runup', s.runupRung, verb);
-        js/xlround.js:833   if (s.runupRung === XL.RUNUP_RUNGS) {
-        js/xlround.js:999   runupRung: s.runupRung,
-        js/xlround.js:1060   s.runupRung = 0; s.rung = 0;
-        js/xlround.js:1082   if (s.phase.kind === 'runup') return XL.runupValueBps(s.runupRung);
+        js/xlround.js:828   s.runupRung = XL.runupCutTarget(s.runupRung);
+        js/xlround.js:831   s.runupRung = Math.min(s.runupRung + 1, XL.RUNUP_RUNGS);
+        js/xlround.js:834   emitDot(s, 'runup', s.runupRung, verb);
+        js/xlround.js:844   if (s.runupRung === XL.RUNUP_RUNGS) {
+        js/xlround.js:1099   runupRung: s.runupRung,
+        js/xlround.js:1162   s.runupRung = 0; s.rung = 0;
+        js/xlround.js:1184   if (s.phase.kind === 'runup') return XL.runupValueBps(s.runupRung);
     fakeBusts           6 refs
         js/xlround.js:483   fakeBusts: true,
         js/xlround.js:655   if (s.fakeBusts) fillSync(P.tape.fake, seedBytes, TAPE_BLOCK);
         js/xlround.js:670   s.fakeBusts ? fill(P.tape.fake, seedBytes, TAPE_BLOCK) : Promise.resolve(),
         js/xlround.js:689   s.fakeBusts ? fill(P.tape.fake, P.seed, TAPE_BLOCK) : Promise.resolve(),
         js/xlround.js:709   if (!s.fakeBusts) return;
-        js/xlround.js:1103   function setFakeBusts(s, on) { s.fakeBusts = !!on; }
+        js/xlround.js:1205   function setFakeBusts(s, on) { s.fakeBusts = !!on; }
 
   every rate / threshold, by the SCOPE of each reference
   (def = the `var` that defines it, selfCheck = a pinned assertion, export = the export literal,
@@ -116,10 +116,10 @@
     MIN_WAGER             def 151       selfCheck  2  export y  LIVE: 580 in canCommit()
     DEFAULT_WAGER         def 150       selfCheck  1  export y  LIVE: 455 in makeState()
     INITIAL_BALANCE       def 149       selfCheck  1  export y  LIVE: 454 in makeState()
-    WAGER_PRESETS         def 152       selfCheck  4  export y  LIVE: 1345 in (module scope)()
-    MAX_HISTORY           def 153       selfCheck  0  export y  LIVE: 1017 in settle()
-    BOARD_DOTS            def 163       selfCheck  1  export y  LIVE: 470 in makeState(), 621 in seal(), 735 in refillIfCleared(), 1061 in newRound()
-    BOARD_POWER           def 164       selfCheck  0  export y  LIVE: 471 in makeState(), 622 in seal(), 736 in refillIfCleared(), 919 in eatPowerPellet(), 1061 in newRound()
+    WAGER_PRESETS         def 152       selfCheck  4  export y  LIVE: 1478 in (module scope)()
+    MAX_HISTORY           def 153       selfCheck  0  export y  LIVE: 1117 in settle()
+    BOARD_DOTS            def 163       selfCheck  1  export y  LIVE: 470 in makeState(), 621 in seal(), 735 in refillIfCleared(), 1163 in newRound()
+    BOARD_POWER           def 164       selfCheck  0  export y  LIVE: 471 in makeState(), 622 in seal(), 736 in refillIfCleared(), 974 in eatPowerPellet(), 1163 in newRound()
     DEATH_NUM             def 106       selfCheck  3  export y  LIVE: 136 in runupSurvives()
     DEATH_DEN             def 106       selfCheck  3  export y  LIVE: 136 in runupSurvives()
     GHOST_NUM             def 163       selfCheck  1  export y  LIVE: 252 in outcomeWeights(), 253 in outcomeWeights()
@@ -127,16 +127,16 @@
     STEP_NUM              def 161       selfCheck  2  export y  LIVE: 175 in (module scope)()
     STEP_DEN              def 161       selfCheck  3  export y  LIVE: 175 in (module scope)()
     CUT_RUNGS             def 162       selfCheck  5  export y  LIVE: 194 in cutTarget()
-    RUNUP_RUNGS           def 99        selfCheck  7  export y  LIVE: 108 in (module scope)(), 112 in runupValueBps(), 120 in runupCutTarget(), 149 in runupDeathDot(), 820 in xlround eatDotRunup(), 833 in xlround eatDotRunup(), 1215 in xlround selfCheck(), 1220 in xlround selfCheck()
+    RUNUP_RUNGS           def 99        selfCheck  7  export y  LIVE: 108 in (module scope)(), 112 in runupValueBps(), 120 in runupCutTarget(), 149 in runupDeathDot(), 831 in xlround eatDotRunup(), 844 in xlround eatDotRunup(), 1348 in xlround selfCheck(), 1353 in xlround selfCheck()
     RUNUP_STEP_BPS        def 100       selfCheck  1  export y  LIVE: 115 in runupValueBps()
     RUNUP_CUT_RUNGS       def 103       selfCheck  3  export y  LIVE: 123 in runupCutTarget()
-    RUNUP_GHOST_NUM       def 101       selfCheck  0  export y  LIVE: 816 in xlround eatDotRunup()
-    RUNUP_GHOST_DEN       def 102       selfCheck  0  export y  LIVE: 816 in xlround eatDotRunup()
-    ROPE_DROP_DOT         def 104       selfCheck  1  export y  LIVE: 826 in xlround eatDotRunup(), 1215 in xlround selfCheck()
+    RUNUP_GHOST_NUM       def 101       selfCheck  0  export y  LIVE: 827 in xlround eatDotRunup()
+    RUNUP_GHOST_DEN       def 102       selfCheck  0  export y  LIVE: 827 in xlround eatDotRunup()
+    ROPE_DROP_DOT         def 104       selfCheck  1  export y  LIVE: 837 in xlround eatDotRunup(), 1348 in xlround selfCheck()
     MAX_WIN_BPS           def 91        selfCheck  2  export y  LIVE: 174 in (module scope)(), 177 in (module scope)()
-    ONE_X_BPS             def 89        selfCheck  6  export y  LIVE: 173 in (module scope)(), 305 in settleLamports(), 310 in formatMultiplier(), 336 in formatMultiplier(), 339 in formatMultiplier(), 837 in xlround eatDotRunup()
+    ONE_X_BPS             def 89        selfCheck  6  export y  LIVE: 173 in (module scope)(), 305 in settleLamports(), 310 in formatMultiplier(), 336 in formatMultiplier(), 339 in formatMultiplier(), 848 in xlround eatDotRunup()
     TARGET_RTP_BPS        def 90        selfCheck  1  export y  LIVE: NONE
-    U_DEN                 def 93        selfCheck  5  export y  LIVE: 133 in runupSurvives(), 136 in runupSurvives(), 144 in runupDeathDot(), 151 in runupDeathDot(), 276 in outcomeFor(), 282 in outcomeFor(), 284 in outcomeFor(), 569 in xlround ropeCellForDraw(), 572 in xlround ropeCellForDraw(), 720 in xlround maybeFakeBust(), 816 in xlround eatDotRunup(), 1194 in xlround selfCheck(), 1208 in xlround selfCheck()
+    U_DEN                 def 93        selfCheck  5  export y  LIVE: 133 in runupSurvives(), 136 in runupSurvives(), 144 in runupDeathDot(), 151 in runupDeathDot(), 276 in outcomeFor(), 282 in outcomeFor(), 284 in outcomeFor(), 569 in xlround ropeCellForDraw(), 572 in xlround ropeCellForDraw(), 720 in xlround maybeFakeBust(), 827 in xlround eatDotRunup(), 1327 in xlround selfCheck(), 1341 in xlround selfCheck()
     LAMPORTS_PER_UNIT     def 92        selfCheck  1  export y  LIVE: NONE
     DEATH_WEIGHT_TOTAL    def 108       selfCheck  2  export y  LIVE: 147 in runupDeathDot()
   NOTE  constants with NO live consumer (definition / selfCheck / export only): TARGET_RTP_BPS, LAMPORTS_PER_UNIT.
@@ -183,11 +183,11 @@
     GRID_COLS             round   yes       57                           no (frozen)
     GRID_ROWS             round   yes       29                           no (frozen)
 
-  EVERY function signature in both modules (75 functions), scanned for a parameter
+  EVERY function signature in both modules (77 functions), scanned for a parameter
   that could carry a player value, a rate, a timing or a streak:
     js/xlmath.js:302  settleLamports(wagerLamports, mulBps)   FLAG: wagerLamports
-    (1 flagged of 75)
-  PASS  P5a of 75 function signatures across both modules, EXACTLY ONE takes a player-derived parameter, and it is the payout multiply itself
+    (1 flagged of 77)
+  PASS  P5a of 77 function signatures across both modules, EXACTLY ONE takes a player-derived parameter, and it is the payout multiply itself
           the only hit is js/xlmath.js:302 settleLamports(wagerLamports, mulBps) — the stake enters the engine at exactly one place, LINEARLY, and probe A5 of _qa-swoobz-rgc5-stake.mjs measures that linearity as an exact rational over 12,000 settled rounds. No rate, no timing, no threshold and no schedule is a parameter anywhere: every one of them is a module-scope `var` (js/xlmath.js:89-108,161-163 · js/xlround.js:92-96,106-108,161,167-176).
   NOTE  AMENDMENT TO THE STANDARD AS WRITTEN. Tim's rule says "no money-path or presentation function may take a parameter derived from balance, stake, streak, session length or the clock." Read literally, settleLamports(wagerLamports, mulBps) VIOLATES it — and it must not, because a payout that cannot see the stake cannot pay. The rule was written for a UI with audio and animation, where the stake has no business anywhere. For a headless money engine it should read:
           "no parameter derived from balance, stake, streak, session length or the clock may reach a RATE, a THRESHOLD, a TIMING, a SCHEDULE or a DRAW. The payout is the one permitted destination for the stake, it must enter LINEARLY, and that linearity must be measured, not asserted."
@@ -213,26 +213,26 @@
 
 ############ P6 . setFakeBusts AND THE FAKE-BUST HAZARD ############
 
-  setFakeBusts source: 1103: function setFakeBusts(s, on) { s.fakeBusts = !!on; }  |  1375: isWhole: isWhole, ropeIsLive: ropeIsLive, tapeCursor: tapeCursor, setFakeBusts: setFakeBusts,
+  setFakeBusts source: 1205: function setFakeBusts(s, on) { s.fakeBusts = !!on; }  |  1511: isWhole: isWhole, ropeIsLive: ropeIsLive, tapeCursor: tapeCursor, setFakeBusts: setFakeBusts,
   arity: 2   (state, boolean)
   every CODE consumer of the fake-bust rate:
     js/xlround.js:218  var FAKE_BUST_NUM = 2n, FAKE_BUST_DEN = 100n;
     js/xlround.js:720  if (u * FAKE_BUST_DEN < FAKE_BUST_NUM * XL.U_DEN) {
-    js/xlround.js:1285  if (!(FAKE_BUST_NUM > 0n && FAKE_BUST_NUM < FAKE_BUST_DEN)) {
-    js/xlround.js:1392  FAKE_BUST_NUM: FAKE_BUST_NUM, FAKE_BUST_DEN: FAKE_BUST_DEN,
+    js/xlround.js:1418  if (!(FAKE_BUST_NUM > 0n && FAKE_BUST_NUM < FAKE_BUST_DEN)) {
+    js/xlround.js:1528  FAKE_BUST_NUM: FAKE_BUST_NUM, FAKE_BUST_DEN: FAKE_BUST_DEN,
     js/xlround.js:218  var FAKE_BUST_NUM = 2n, FAKE_BUST_DEN = 100n;
     js/xlround.js:720  if (u * FAKE_BUST_DEN < FAKE_BUST_NUM * XL.U_DEN) {
-    js/xlround.js:1285  if (!(FAKE_BUST_NUM > 0n && FAKE_BUST_NUM < FAKE_BUST_DEN)) {
-    js/xlround.js:1392  FAKE_BUST_NUM: FAKE_BUST_NUM, FAKE_BUST_DEN: FAKE_BUST_DEN,
+    js/xlround.js:1418  if (!(FAKE_BUST_NUM > 0n && FAKE_BUST_NUM < FAKE_BUST_DEN)) {
+    js/xlround.js:1528  FAKE_BUST_NUM: FAKE_BUST_NUM, FAKE_BUST_DEN: FAKE_BUST_DEN,
     js/xlround.js:483  fakeBusts: true,
     js/xlround.js:655  if (s.fakeBusts) fillSync(P.tape.fake, seedBytes, TAPE_BLOCK);
     js/xlround.js:670  s.fakeBusts ? fill(P.tape.fake, seedBytes, TAPE_BLOCK) : Promise.resolve(),
     js/xlround.js:689  s.fakeBusts ? fill(P.tape.fake, P.seed, TAPE_BLOCK) : Promise.resolve(),
     js/xlround.js:709  if (!s.fakeBusts) return;
-    js/xlround.js:1103  function setFakeBusts(s, on) { s.fakeBusts = !!on; }
+    js/xlround.js:1205  function setFakeBusts(s, on) { s.fakeBusts = !!on; }
     js/xlround.js:708  function maybeFakeBust(s) {
-    js/xlround.js:841  maybeFakeBust(s);
-    js/xlround.js:889  maybeFakeBust(s);
+    js/xlround.js:852  maybeFakeBust(s);
+    js/xlround.js:944  maybeFakeBust(s);
 
   setFakeBusts coerces its second argument with `!!on`:
     0 -> false,  1 -> true,  "" -> false,  "x" -> true,  null -> false,  undefined -> false,  10000000n -> true,  100000000n -> true,  {} -> true,  null -> false
@@ -243,8 +243,8 @@
 
   the three `buster` emit sites (real and fake, ONE BOOLEAN APART):
     js/xlround.js:722   emit(s, { type: 'buster', fake: true, dot: s.dotsEaten });
-    js/xlround.js:806   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
-    js/xlround.js:872   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
+    js/xlround.js:818   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
+    js/xlround.js:928   emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
   PASS  P6c the fake and the real Buster are emitted as the SAME event shape — same type, same fields
           3 emit sites, all `{ type: 'buster', fake, dot }`. The MODULE side of HANDOFF section 6 is therefore correct: nothing in the payload distinguishes them except `fake`.
   NOTE  RG-C5 VERDICT ON THE `fake` BOOLEAN: this is NOT an RG-C5 violation and it is NOT an RG-C9 (there is no RG-C9). The rate is a module const, the schedule is stake-invariant (P6b), and no player value can reach it (P6a). What is open is a RENDER-LAYER requirement, and it is DEFERRED to the agent that owns the pixels. The gate that does not yet exist must assert:

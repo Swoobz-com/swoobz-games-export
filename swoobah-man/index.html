@@ -2,194 +2,86 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>SWOOBAH MAN · Swoobz Originals</title>
-<!-- Geist + Geist Mono were NAMED in every font stack but never loaded, so the
-     whole chassis was rendering in system fallbacks and every typographic
-     decision in it was theoretical. That was fixed by fetching them from
-     fonts.googleapis.com — which fixed the chassis and introduced a worse
-     problem one level down.
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SWOOBAH MAN</title>
 
-     THE FONT NOW SHIPS IN styles.css AS TWO data: URIs. This page requests
-     NOTHING over the network. Three reasons, in the order they matter:
+<!-- ═══ THE ENTRY POINT. THIS PAGE IS A DOOR, NOT A GAME. ═══════════════════
+ *
+ * THE GAME IS `boardxl.html` — the XL board. This file exists only so that the
+ * default route (`/`, which serve.mjs:32 resolves to `/index.html`) lands on it.
+ *
+ * WHY THIS FILE STOPPED BEING THE GAME (2026-08-28, Tim's ruling)
+ * -------------------------------------------------------------
+ * Until this commit `index.html` WAS the old 25x50 WARDEN game, and that game
+ * leaks its own outcome. `js/round.js` writes, AT COMMIT, onto the PUBLIC state:
+ *
+ *     :79   s.survived        = the death dot, decided and readable before the
+ *                               player has eaten a single dot
+ *     :85   serverSeedHex     = the server seed, on s.audit, before settle
+ *     :86   uNum              = the raw draw, on s.audit, before settle
+ *     :83   toHex(hash).slice(0, 32)  -> the commitment is TRUNCATED to 128 bits
+ *
+ * The 2026-08-27 security audit proved it live: read `survived:220` mid-round,
+ * eat 220 dots, cash out 3.0119x with certainty. That page was reachable at the
+ * DEFAULT route, which is what made it worth acting on rather than filing.
+ *
+ * Tim's decision was RETIRE, not repair: the leaking build is parked at
+ * `legacy-warden.html` and no default path reaches it any more. `js/round.js`
+ * is deliberately UNCHANGED — it is a certified historical build (untouched
+ * since `1a66d66`) and re-cutting it would mean editing an unaudited
+ * 9,290-line `js/game.js` for a page nobody plays.
+ *
+ * SO: `legacy-warden.html` IS STILL LEAKY BY DESIGN. It is preserved as a
+ * record, it is not a product, and it must never be put back on a default
+ * route. `_qa-xl-entry.mjs` is the gate that holds this true.
+ * ════════════════════════════════════════════════════════════════════════ -->
 
-       1. THIS GAME IS OPENED BY DOUBLE-CLICKING THIS FILE. A CDN stylesheet
-          under file:// is a cross-origin fetch that may or may not resolve
-          depending on the machine, the network and the day.
-       2. THE BOARD PAINTS IN THIS FONT. paintWatermark() (js/game.js:6279)
-          strikes SWOOBZ into the top face of the centre monolith at 5px Geist
-          Mono, in perspective. Measured with the two font hosts aborted at the
-          request layer, the board moved 1407 px in a 100x22 box at its centre,
-          4 pages of 4 (output/font/PROBE-BEFORE.txt). Every art constant in
-          this project is solved against that board.
-       3. A relatively-linked .woff2 would NOT have fixed it. Fonts are
-          CORS-gated and file:// gives each file an opaque origin, so the font
-          would be blocked while the stylesheet loaded. The data URI is the
-          requirement, not the tidy option — the same reason js/coinsheet.js
-          and js/castsheet.js are data URIs.
+<meta http-equiv="refresh" content="0; url=boardxl.html">
+<link rel="canonical" href="boardxl.html">
 
-     Regenerate with `node output/font/mkfaces.mjs`; verify with `--check`. -->
-<link rel="stylesheet" href="styles.css">
-<!-- THE FAVICON, INLINE. Not decoration: without it the page asks for
-     /favicon.ico, gets a 404, and `_qa-povverify` has reported "1 FAILED: page
-     errors" in every session since — so its page-error channel, the one thing
-     that would catch a real script failure, was permanently spent. A suite that
-     always says 1 FAILED is a suite whose failures nobody reads. Verified from
-     both sides (browser requestfailed + server access log): favicon.ico was the
-     ONLY 404 the page produced, and every other resource returned 200.
-
-     A DATA URI, for the same reason `js/coinsheet.js` is one: this game is meant
-     to be opened by double-clicking index.html, and a linked file has to resolve
-     under file:// too. It is the game's own object — the struck coin. -->
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23f0b542'/><path d='M10.6 5.1C10.6 3.5 5.6 3.3 5.6 5.9 5.6 8.3 10.6 7.5 10.6 9.9 10.6 12.5 5.6 12.3 5.6 10.7' fill='none' stroke='%231e1403' stroke-width='1.7' stroke-linecap='round'/></svg>">
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #0b0a0e;
+    color: #e9edf5;
+    font: 400 15px/1.6 "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+  main {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+  .wordmark {
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    font-size: 20px;
+  }
+  .wordmark span { color: #00f0ff; }
+  a {
+    color: #00f0ff;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.4);
+  }
+  p { margin: 0; color: #9aa3b2; }
+</style>
 </head>
 <body>
-
-<header class="topbar">
+<main>
   <div class="wordmark">SWOOBAH<span>MAN</span></div>
-  <div class="rtp-badge"><b>96%</b> back on average, however you play</div>
-  <div class="spacer"></div>
-  <div class="balance">
-    <div class="k">BALANCE</div>
-    <div class="v" id="balance">1000.00</div>
-  </div>
-</header>
-
-<main class="shell">
-  <section id="stage">
-    <canvas id="screen" width="224" height="288" aria-label="Swoobah Man maze"></canvas>
-  </section>
-
-  <aside class="col">
-
-    <!-- THE RUNG LADDER — replaces the HAUL gauge.
-         The gauge was linear to 5000x, so the entire played range lived in the
-         first four degrees of a 200-degree arc: the second-largest object in
-         the product did not visibly respond to the only thing the player does.
-         A speedometer is also the stock dashboard answer to "show a
-         multiplier" — selected, not authored.
-
-         This game is not a dial, it is a LADDER: every dot is one rung, and
-         "one more dot" is the only decision there is. So show the rungs — the
-         ones just passed, the one you are holding, and the ones one and two
-         dots away — with what each is worth in money. The rows are built in
-         ui.js from LADDER_AHEAD / LADDER_PAST so the row count has exactly one
-         source of truth. -->
-    <div class="card">
-      <div class="eyebrow">HAUL</div>
-
-      <div class="ladder" id="ladder" role="img"
-           aria-label="Rung ladder: the multipliers just passed, the one you hold, and the next two"></div>
-
-      <div class="sub">
-        <span>STAKE <b id="stake">10.00</b></span>
-        <span>CAP <b>5000.00x</b></span>
-      </div>
-
-      <!-- THE ARCADE SCORE, and the only copy of it.
-           It used to be printed twice: `SCORE 000150` in the 8px pixel font
-           inside the CRT and again out here, the same state in two typographic
-           registers 200px apart (taste-guardian 4b). The canvas copy came off
-           with the in-canvas HUD; this is the survivor.
-
-           `NO CASH VALUE` travelled with it, deliberately: that disclaimer's
-           whole job is to sit directly under the number it disclaims. It is in
-           the NEUTRAL register, never gold — gold means money in this build and
-           the arcade score is not money, which is exactly what the line says. -->
-      <div class="sub arcade">
-        <span>ARCADE SCORE <b id="score">000000</b></span>
-        <span class="nocash">NO CASH VALUE</span>
-      </div>
-    </div>
-
-    <!-- bet console -->
-    <div class="card" id="console-card">
-      <div class="eyebrow" id="console-eyebrow">SET YOUR RUN</div>
-
-      <div id="bet-controls">
-        <div class="wager-row">
-          <button class="step" id="w-down" type="button" aria-label="Lower wager">−</button>
-          <div class="wager-amt" id="wager">10.00</div>
-          <button class="step" id="w-up" type="button" aria-label="Raise wager">+</button>
-        </div>
-        <div class="chips" id="chips"></div>
-        <div class="eyebrow" style="margin-top:14px">RISK PER DOT · ALL PAY 96% ON AVERAGE</div>
-        <div class="profiles" id="profiles"></div>
-      </div>
-
-      <p class="risk">Any dot can hide the WARDEN. If it does, the run ends and your
-         stake is lost. Walk to the GATE to bank what you have.</p>
-    </div>
-
-    <!-- THE ONE BUTTON, bare in the column directly under the choice it commits.
-         AUTOMAT's defining move: its VEND key sits OUTSIDE any card
-         (VendingExperience.tsx:1733-1735, "The one button, right under the
-         machine choice"). Inside a card it is one control among several; out
-         here it is the only thing you can press. -->
-    <div class="commit">
-      <button class="cta" id="cta" type="button">START RUN</button>
-      <div class="sub" id="cta-hint">
-        <span>Cash out by <b>walking into the GATE</b></span>
-      </div>
-    </div>
-
-    <!-- history -->
-    <div class="card">
-      <div class="eyebrow">LAST RUNS</div>
-      <div class="hist" id="hist"><span class="none">no runs yet</span></div>
-    </div>
-
-    <!-- provably fair -->
-    <div class="card">
-      <div class="eyebrow">PROVABLY FAIR</div>
-      <div class="fair" id="fair">Commit a run to publish its seed hash.</div>
-    </div>
-
-  </aside>
+  <p>Taking you to the board&hellip;</p>
+  <p><a href="boardxl.html">Open the board</a></p>
 </main>
-
-<nav class="dpad" aria-label="Touch controls">
-  <button data-dir="up" type="button" aria-label="Up">▲</button>
-  <div class="row">
-    <button data-dir="left"  type="button" aria-label="Left">◀</button>
-    <button data-dir="down"  type="button" aria-label="Down">▼</button>
-    <button data-dir="right" type="button" aria-label="Right">▶</button>
-  </div>
-</nav>
-
-<footer class="legend">
-  <p><b>Arrows / WASD</b> or swipe to drive · <b>P</b> pause · <b>`</b> engine HUD.
-     Start your turn <b>before</b> a junction. Cornering gains you about a tile on a pursuer.</p>
-  <p>Every dot is <b>+2%</b> and carries a <b>~1.96%</b> chance of being your last. One dot hides
-     the <b>WARDEN</b>. It looks like every other dot, and which one it is was decided by the
-     server before you moved. Hunters cost you <b>time, not money</b>: contact is a stun and a
-     knockback. Reach <b>5000.00x</b> and the run auto-cashes.</p>
-  <p class="warn">Your skill does not change your expected return. Cashing out on the first dot
-     and playing to the cap pay the same on average: 96.00%. Arcade score has no cash value.</p>
-  <p class="warn">Prototype: balance, wallet and the provably-fair commitment are <b>mocked
-     client-side</b>. Not a real-money build (see <code>docs/00-framework-audit.md</code>).</p>
-</footer>
-
-<script src="js/tables.js"></script>
-<script src="js/math.js"></script>
-<script src="js/maze.js"></script>
-<script src="js/entities.js"></script>
-<script src="js/round.js"></script>
-<script src="js/ui.js"></script>
-<!-- THE COIN, as a sprite sheet, BEFORE game.js: game.js reads the global at
-     load and makes its two Image objects once. Loaded after it, the board would
-     paint the procedural fallback coin forever and nothing would say so. -->
-<script src="js/coinsheet.js"></script>
-<!-- THE CAST, as a 24px pixel atlas, BEFORE game.js for the same reason as the
-     coin: game.js reads the global at load and builds its Image once. -->
-<script src="js/castsheet.js"></script>
-<!-- THE BOARD'S TWO SURFACES — the basalt causeway and the lava pool, as 128px
-     tiles, BEFORE game.js for the same reason the coin and the cast are: game.js
-     reads the global at load and makes its two Image objects once. Loaded after
-     it, the board would paint the flat colours forever and nothing would say
-     so. Data URIs, because a linked PNG under file:// taints the canvas and
-     silently kills every getImageData in the QA suite. -->
-<script src="js/lavatiles.js"></script>
-<script src="js/game.js"></script>
+<script>
+  /* The meta refresh is the primary mechanism and works with scripting off.
+   * `replace` (not `href`) so the door does not sit in the back-stack. */
+  location.replace('boardxl.html');
+</script>
 </body>
 </html>
