@@ -405,6 +405,18 @@ UNVERIFIED, do not read as clean: statistical timing attack on `crypto.subtle`, 
 workers/cache/WebRTC, and an exhaustive audit of `js/game.js` (9,290 lines).
 NOTHING WAS FIXED — Tim paused all next steps; this is the assessment he asked for.
 
+SEED-TIMING ANSWERED (Tim asked 2026-08-27: *"we kunnen ook pas de seed van buster aanmaken in de
+game zelf?"*). NO — and the reasoning must not be re-litigated: drawing the bust during play means
+there is nothing to COMMIT to at bet-accept, which destroys provable fairness and creates the
+worse exposure (an operator drawing live can steer the bust toward a large open win and no one can
+disprove it). A predetermined outcome is not the problem — a READABLE one is. The shuffled-deck
+framing is the one to use with Tim: the deck is fixed before the first card; that is fine as long
+as nobody can see through it. What IS right in his instinct, and must be built: **the client seed
+must genuinely come from the player AFTER the server publishes its commitment.** Today the browser
+mints BOTH halves, which makes the anti-grinding protection theatre. Correct order, to be enforced
+by the RGS design: server commits (publishes SHA-256) -> player contributes the client seed ->
+round determined and sealed -> the walk -> settle -> seed revealed and independently checkable.
+
 STYLE-DRIFT LESSON (Tim caught it, 2026-08-26): every in-scene still generated with a
 hand-authored style-lock ("soft painterly PBR, cozy-dungeon...") drifted the magma from the
 plate's hue 10deg / sat 0.95 (RGB 194/42/10) to hue 21-24deg / sat 0.63-0.70 (peach wash) and
