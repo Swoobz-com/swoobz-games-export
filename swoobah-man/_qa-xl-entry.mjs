@@ -32,8 +32,9 @@
  */
 
 import { createServer } from 'node:http';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join, extname, normalize } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
 const ARGS = process.argv.slice(2);
@@ -65,8 +66,8 @@ const CONTROLS = {
   /* The door stops redirecting — it renders as a dead end instead of landing
    * the player on the board. */
   deaddoor: {
-    breaks: 'E2',
-    note: 'the door no longer forwards to the board',
+    breaks: 'E2,E6',
+    note: 'the door no longer forwards to the board (over http AND from disk)',
     rewrite: (src) => src
       .split("location.replace('boardxl.html');").join("/* removed */")
       .split('<meta http-equiv="refresh" content="0; url=boardxl.html">').join(''),
@@ -82,7 +83,7 @@ const CTL = CONTROL ? CONTROLS[CONTROL] : null;
 /* ── reporting ───────────────────────────────────────────────────────────── */
 let passed = 0, failed = 0;
 const redSet = [];
-const PLANNED = ['E1', 'E2', 'E3', 'E4', 'E5', 'DETECTOR'];
+const PLANNED = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'DETECTOR'];
 const ran = new Set();
 
 function ok(id, msg, cond, evidence, wouldGoRedIf) {
@@ -102,6 +103,16 @@ const MIME = {
   '.png': 'image/png', '.json': 'application/json', '.webm': 'video/webm',
 };
 let mutationApplied = false;
+const CONTROL_DOOR = 'index.__control.html';   /* only ever exists mid-control-run */
+let controlDoorWritten = false;
+/* `process.exit()` does NOT unwind the stack, so the finally block below never
+ * runs on a control run — which left index.__control.html in the tree the first
+ * time. An 'exit' handler DOES fire, and unlinkSync is synchronous, so it can
+ * still do its work there. A gate that litters the repo it guards is not a gate
+ * anyone will keep running. */
+process.on('exit', () => {
+  if (controlDoorWritten) { try { unlinkSync(join(process.cwd(), CONTROL_DOOR)); } catch {} }
+});
 
 const server = createServer((q, r) => {
   try {
@@ -261,6 +272,47 @@ try {
      !anyLegacy, results.join(' · '),
      'any of the conventional paths LOADING js/round.js again (a <script src>, not a mention of it)');
 
+  /* ═══ E6 · THE PATH A HUMAN ACTUALLY USES ══════════════════════
+   * HANDOFF says "open it by double-clicking" — that is `file://`, not `http://`,
+   * and E1-E5 all ran over the server. The two are not the same environment: a
+   * `fetch()` of the map JSON would be blocked under file:// while passing every
+   * http assertion above. (It is not fetched — `js/boardxl-map.js` is a plain
+   * <script> — but "it is not fetched" is a claim, and this is the measurement.)
+   * A door that only forwards over http would send every double-click straight
+   * back to the retired build's old habits. */
+  const fp = await browser.newPage();
+  const fileErrs = [];
+  fp.on('pageerror', (e) => fileErrs.push(String(e).slice(0, 120)));
+  /* A CONTROL THAT CANNOT REACH AN ASSERTION LEAVES THAT ASSERTION UNPROVEN.
+   * Every other control here works by mutating the bytes the SERVER hands out —
+   * and E6 deliberately bypasses the server, so `deaddoor` could not touch it.
+   * When a rewriting control is active we therefore materialise the mutated door
+   * as a SIBLING of the real one (the relative forward only resolves next to
+   * boardxl.html) and point file:// at that. Nothing is written on an ordinary
+   * run, and the finally block removes it either way. */
+  let filePath = join(process.cwd(), DOOR);
+  if (CTL && CTL.rewrite) {
+    filePath = join(process.cwd(), CONTROL_DOOR);
+    writeFileSync(filePath, CTL.rewrite(readFileSync(join(process.cwd(), DOOR), 'utf8')), 'utf8');
+    controlDoorWritten = true;
+  }
+  const fileUrl = pathToFileURL(filePath).href;
+  await fp.goto(fileUrl, { waitUntil: 'load' });
+  await new Promise((r) => setTimeout(r, 800));
+  const viaFile = await fp.evaluate(`({
+    path: location.pathname,
+    xl: !!window.SwoobahXLRound,
+    board: !!window.SwoobahBoardXL,
+    legacy: !!window.SwoobahRound,
+  })`);
+  ok('E6', 'double-clicking the door (file://, no server at all) also lands on the XL board, with the board module live',
+     /boardxl\.html$/.test(viaFile.path) && viaFile.xl && viaFile.board && !viaFile.legacy && fileErrs.length === 0,
+     `from ${fileUrl}
+          landed on ${viaFile.path} · SwoobahXLRound ${viaFile.xl} · SwoobahBoardXL ${viaFile.board} · legacy ${viaFile.legacy} · page errors ${fileErrs.length}` +
+       (fileErrs.length ? ' -> ' + fileErrs.join(' | ') : ''),
+     'the forward working over http but not file:// (a relative meta-refresh that resolves wrong, or the board needing a fetch() that file:// forbids) — which would leave every double-click on a page that goes nowhere');
+  await fp.close();
+
   /* ═══ housekeeping ═════════════════════════════════════════════════════ */
   if (badStatus.length) {
     failed += 1; redSet.push('E0');
@@ -299,5 +351,6 @@ try {
   process.exit(1);
 } finally {
   if (browser) await browser.close().catch(() => {});
+  if (controlDoorWritten) { try { unlinkSync(join(process.cwd(), CONTROL_DOOR)); } catch {} }
   server.close();
 }
