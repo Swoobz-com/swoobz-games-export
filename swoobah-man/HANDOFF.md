@@ -290,6 +290,59 @@ Play-time randomness ("draw the bust live") was considered and REJECTED by the o
 recommendation: it destroys provable fairness and creates operator-manipulation exposure; the
 protection is seal-until-settle, not late drawing. Security audit ordered by Tim the same day.
 
+SECURITY AUDIT 2026-08-27 (ordered by Tim after his fairness ruling) — **VERDICT: LEAK FOUND.**
+An adversarial auditor attacked the real build in headless Chrome; the orchestrator independently
+re-derived finding 1. **The defence session 22b built HOLDS for the attack it tested** (depth-6
+walk of every export/state mid-round yields nothing but the eaten mask; `serverSeedHex` is null;
+`__privateSeam` and `__installSyncDigest` throw in a page; storage/network/console empty for a
+whole 121-dot round; the hunter spawn leaks only the public hash; the commitment is a full 64-hex
+SHA-256 of 32 CSPRNG bytes). What breaks the ruling is elsewhere:
+
+1. **[CRITICAL, ours, survives the RGS move] RE-ENTRANT CASH-OUT ON THE LOSING EVENT.**
+   `js/xlround.js:872-873` emits `{type:'buster',fake:false}` and only THEN calls `settle()`. At
+   the emit the phase is still `'game'`, so `ropeIsLive()` (:958) is still TRUE and a public
+   `subscribe` listener can call the public `grabRope()` inside the announcement and cash a LOST
+   round. Orchestrator's own measurement: at the emit `{phaseKind:'game', ropeDropped:true,
+   ropeIsLive:true, rung:12, dot:58}`. Auditor's live browser run: 6/6 real Busters converted,
+   one paying **+699,923,000 lamports on a $10 wager**, 300 rounds at **RTP 692.54%** — while
+   `outcome.won===false` and the history row says LOST, i.e. **settle runs twice and the ledger
+   and the record disagree** (the exact class banked in [[gates-that-pass-while-measuring-nothing]]).
+   Run-up busts are NOT exploitable (phase 'runup'). FIX DIRECTION: settle before emitting, or
+   move to a terminal `'settling'` phase before announcing; then a gate assertion that reconciles
+   the BALANCE against a listener that calls grabRope inside every event type.
+2. **[CRITICAL, closes with the RGS split] THE SEED IS MINTED IN THE BROWSER** (`:679`
+   `crypto.getRandomValues` in-page, and `Crypto.prototype.getRandomValues` is patchable by an
+   extension/userscript). Captured seed hashes to the published commitment, and `prfInput`,
+   `drawFromDigest`, `ropeCellForDraw` + `SwoobahXL.runupDeathDot/outcomeFor` are all public, so
+   the tape inverts: measured **120/120 run-up survival, 7/7 exact death dots, 119/119 rope cells**,
+   and a ride-to-one-dot-before-the-bust policy over 150 rounds returned **attacker RTP 227.27%**.
+   THIS IS EXACTLY TIM'S FEAR, CONFIRMED — the leak is not the chain, it is that the secret lives
+   where the adversary lives.
+3. **[CRITICAL] `commitWithSeed`/`commitSyncWithSeed` are exported to the page** (:659, :1367) —
+   the attacker seals the live round on a seed they chose (a max-win tape found on try 1). Put
+   them behind the same `root.document` guard as `__privateSeam` (:1117).
+4. **[HIGH] the LEGACY page is wide open** — `js/round.js:79/85/86` writes `survived` (the death
+   dot), `serverSeedHex` and `uNum` onto the PUBLIC state AT COMMIT. Proven: read `survived:220`
+   mid-round, ate 220 dots, cashed 3.0119x with certainty. Also `:83` truncates the commitment to
+   128 bits (64-bit birthday room for an operator). `index.html` still loads it.
+5. **[MEDIUM] `__play()` hands out `play.hunter.__sealedFake`** 620ms/39 frames before contact
+   (`js/xlplay.js:1191`) — the file's own one-read rule is enforced by a SOURCE GREP
+   (`_qa-xl-play.mjs:1057`) that cannot see a whole-object getter. No independent profit path, but
+   it is the trigger condition for finding 1. Make it a RUNTIME assertion over the object graph.
+6. **[LOW] `SwoobahXLPlay`, `SwoobahBoardXL`, `SWOOBAH_MAP_XL` are not frozen** (tamper surface).
+
+**ON-CHAIN RULE, adopted (forward-looking, for the RGS/settlement design):** *before settle the
+only outcome-related datum that may be public is the HASH; anything combinable with public
+knowledge to reproduce a draw is a reveal, whatever field it sits in.* Named leak paths to avoid:
+seed/derived value in calldata or a contract field pre-settle; **mempool visibility of the reveal
+tx while the player can still act**; a VRF/oracle word landing mid-round (a VRF may only be a
+pre-commit input, fulfilled and hashed before the walk starts); per-dot events carrying raw draws;
+`private` Solidity storage (readable via `eth_getStorageAt`); block-data-derived seeds
+(public AND validator-influenceable); truncated commitments.
+UNVERIFIED, do not read as clean: statistical timing attack on `crypto.subtle`, service
+workers/cache/WebRTC, and an exhaustive audit of `js/game.js` (9,290 lines).
+NOTHING WAS FIXED — Tim paused all next steps; this is the assessment he asked for.
+
 STYLE-DRIFT LESSON (Tim caught it, 2026-08-26): every in-scene still generated with a
 hand-authored style-lock ("soft painterly PBR, cozy-dungeon...") drifted the magma from the
 plate's hue 10deg / sat 0.95 (RGB 194/42/10) to hue 21-24deg / sat 0.63-0.70 (peach wash) and
