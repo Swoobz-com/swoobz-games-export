@@ -186,6 +186,34 @@ must prove a stall cannot lose a dot, double-count one, desynchronise `dotsEaten
 **`settle`** mirrors `round.js`: sets `outcome`, pushes history, reveals `serverSeedHex`,
 `phase = {kind:'settled', outcome}`.
 
+**`settle` IS SINGLE-SHOT, AND THAT IS A STRUCTURAL GUARANTEE (added 2026-08-27 after the
+security audit).** Its first act is to refuse: a call on a state whose `phase.kind` is neither
+`'runup'` nor `'game'` returns `false` and changes NOTHING — no second `outcome`, no second
+history row, no second credit. Every public mutator that can settle (`grabRope`, `forfeitRound`)
+propagates that real return value instead of assuming success.
+
+**Why it exists.** Announcements are public: `subscribe()` hands every event to any listener, and
+a listener may call any public mutator from inside the callback. Before this guarantee the round
+announced a fatal Buster *before* it settled, so during that announcement the phase was still
+`'game'` and `ropeIsLive()` was still true — a listener could call `grabRope()` inside the
+announcement of its own death and be paid for a lost round, with the balance and the outcome
+record then disagreeing. **Two independent defences now close it, deliberately overlapping:**
+1. **ORDER:** every fatal path settles BEFORE it announces. A listener therefore observes
+   `'buster'` with `phase.kind === 'settled'` and `outcome` already populated — presentation
+   layers must not assume otherwise.
+2. **THE GUARD:** the refusal above, which closes the whole class rather than the one instance —
+   including the 5000x cap's forced settle, which had the same shape and was never named in the
+   audit.
+Neither defence alone is sufficient in the ledger sense: removing either one leaves a
+self-consistent-but-wrong single settlement; removing both reproduces the original defect.
+
+**What this means for `ropeIsLive`'s phase term.** That term is still correct and still load-
+bearing for the DOT-10 TRAP (a cash-out in the run-up must not pay below the stake). It is no
+longer the only thing standing between the game and a double settle: weakening `ropeIsLive` to
+`rope.dropped` alone can no longer produce one, because the guard refuses the second call.
+An assertion that expects a weakened `ropeIsLive` to yield a double settle is testing the OLD
+contract and must be re-transcribed against this one.
+
 ## 5 · The fake busts — presentation only
 
 ⚠️ **SESSION 22 resolution.** The module emits real and fake as the **same** event one boolean apart

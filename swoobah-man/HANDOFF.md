@@ -1,7 +1,9 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read 🟤 SESSION 24 first — a short delta on 🟢 SESSION 23, which is a complete
-zero-context brief, and it GOVERNS. Then ⬜ SESSION 22b for the security work, then ⚪ SESSION 22,
+For the next Opus 5 session. **Read 🔴 SESSION 25 first — the security-audit findings 1/3 are FIXED
+(finding 4 analyzed, not applied), nothing committed. Then 🟤 SESSION 24, a short delta on 🟢
+SESSION 23, which is a complete zero-context brief, and it GOVERNS. Then ⬜ SESSION 22b for the
+security work, then ⚪ SESSION 22,
 which governs the ROUND. Then 🟡 SESSION 21, which governs the MONEY design and its reasoning, and which Tim cleared
 the chat right after writing, so it is the only record of that design conversation. Then the 🟣 SESSION 18 BRIEF, which governs the BOARD and
 is a complete zero-context brief, then 🔵 SESSION 20 for how the board got wired in
@@ -176,6 +178,66 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 **`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
 `swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
 `spec-vs-artwork-agreement-gate`.
+
+---
+
+# 🔴 SESSION 25 (2026-08-27) — SECURITY AUDIT FINDINGS 1, 3, 4: FIXED (1, 3), ANALYZED (4).
+NOT COMMITTED.
+
+*Codotty run, dispatched off SESSION 24's §2b "SECURITY AUDIT 2026-08-27" (LEAK FOUND, six
+findings banked, nothing fixed). Tim authorized findings 1, 3, 4 this pass; findings 2, 5, 6
+remain untouched/deferred. Starting HEAD `8de6cd6`. Full evidence in
+`BUILD-REPORT-2026-08-27-security-fix.md` — this block is the pointer + the one-paragraph
+version.*
+
+**Fix 1 — the re-entrant cash-out on the losing event.** `js/xlround.js` now settles BEFORE it
+announces a real Buster at BOTH bust call sites (the exploitable game-phase one and the
+non-exploitable run-up one, for consistency), AND `settle()` itself carries a general
+re-entrancy guard (`if (s.phase.kind !== 'runup' && s.phase.kind !== 'game') return false;`) that
+makes a second `settle()` call, from any emit site, present or future, a documented no-op. Both
+are load-bearing and deliberately overlapping — proven by reverting each alone and showing neither
+alone reproduces a ledger-visible defect, only reverting both does (CONTROL 8). The audit also
+surfaced a FOURTH latent instance the original three findings didn't name: the 5000x cap's own
+forced settle() could double-credit the same capped payout via the same shape (CONTROL 9).
+`js/xlplay.js` needed NO change — audited and hash-confirmed unchanged; its only 'buster' handler
+never reads `phase.kind`/`outcome`.
+
+**Fix 3 — commitWithSeed/commitSyncWithSeed exported to the page.** Guarded exactly like
+`__privateSeam` (`root.document` check, throws in any real page), but as NEW wrapper functions on
+the export object — the RAW functions stay reachable from `commit()`'s own internal call (the
+real player bet flow, which always mints its own seed and never accepts a caller-supplied one), so
+the guard closes the attacker surface without touching the ordinary bet path. `_qa-xl-play.mjs`'s
+own in-page seeding (`R.commitWithSeed` called directly inside a real Chrome page, twice) had to
+be rerouted through a `crypto.getRandomValues` monkeypatch + the public `commit()` — same
+determinism, different door.
+
+**Fix 4 — `js/round.js` (the legacy 25×50 game).** ANALYSIS ONLY, no edit, per instruction —
+options with costs are in the chat transcript of this run (not re-typed into a file); short
+version: neutralizing `index.html`'s reachability is cheap but doesn't close the leak in the file
+itself; a minimal WeakMap-style fix mirroring `js/xlround.js`'s own pattern was drafted (not
+applied) and is LOWER-RISK than first feared — a narrow grep found exactly ONE consumer of
+`s.survived` in `js/game.js` (9,290 lines, still not exhaustively audited), gated behind
+`phase==='settled'`, and ZERO consumers of the leaked `serverSeedHex`/`uNum` — but it still touches
+the PROTECTED `round.js` hash pin and an unaudited 9,290-line file, so it was not applied without
+Tim's explicit go.
+
+**Gates:** `_qa-xl-round.mjs 190000` all green (81/81, new section 15 + CONTROL 8/9 = 9/9 red);
+`_qa-xl-money.mjs 300000` all green (unaffected, xlmath.js untouched); `_qa-xl-play.mjs` 52/52
+(new `11c`); mutation sweep 19 caught / 1 equivalent (M06) / 0 missed, unchanged from before this
+pass; a 4-seed byte-identity replay against the pre-fix module (HEAD `8de6cd6`) is byte-identical
+on every field. **One exception, explained not hidden:** `_vero-xlround-probe.mjs` is 30/31 —
+`C6a` tested a HISTORICAL claim ("a weakened `ropeIsLive` alone causes a double settle") that the
+NEW general guard now also prevents, so the claim it was built to confirm is no longer true — a
+safety improvement making an old regression-check stale, not a new defect. Not edited (that file
+is independent and hand-transcribed from spec on purpose); flagged for whoever owns it next.
+
+**All six protected files verified byte-identical**: `math.js 1ac89c85 · round.js ef1de09a ·
+tables.js adf5f71c · entities.js 093c2fda · xlmath.js 4e5b626e · boardxl.js f28c0d77`.
+`xlround.js 09decefa -> 14a24fff`. `xlplay.js 04cbc428 -> 04cbc428` (unchanged).
+
+**Nothing committed.** Working tree carries the three changed files
+(`js/xlround.js`, `_qa-xl-round.mjs`, `_qa-xl-play.mjs`) plus this HANDOFF block and the build
+report, uncommitted, awaiting Tim's review — including the Fix 4 options.
 
 ---
 

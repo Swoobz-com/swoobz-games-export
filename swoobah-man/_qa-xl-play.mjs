@@ -154,7 +154,9 @@ const CONTROLS = {
  * THE SCOREBOARD
  * ───────────────────────────────────────────────────────────────────────── */
 
-const PLANNED_CORE = 41;
+/* was 41 — SECURITY AUDIT 2026-08-27 finding 3 added 11c (commitWithSeed /
+ * commitSyncWithSeed refuse to exist in a real page). */
+const PLANNED_CORE = 42;
 const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
 
 let ran = 0, failed = 0;
@@ -367,6 +369,46 @@ const QA_SETUP = `(function () {
 
   function seedBytes(n) { var s = new Uint8Array(32); s[31] = n & 255; s[30] = (n >> 8) & 255; return s; }
 
+  /* SECURITY AUDIT 2026-08-27, finding 3: R.commitWithSeed / R.commitSyncWithSeed
+   * — the EXPORTED functions on window.SwoobahXLRound — now refuse to exist
+   * wherever a document does, which is exactly this page, on purpose: a
+   * page script that can seal a live round on a seed IT chose is the finding.
+   * This harness used to call R.commitWithSeed directly to seed deterministic
+   * rounds for testing, which was leaning on the very surface the fix closes.
+   * (NOTE: no backtick characters in this comment on purpose — this whole
+   * block is itself one big JS template-literal string; a literal backtick
+   * here would silently truncate QA_SETUP mid-string.)
+   *
+   * commitSeeded() gets the SAME determinism through the PUBLIC, unguarded
+   * R.commit() instead — the one real players also use, which always mints
+   * its own seed via crypto.getRandomValues and never accepts one from a
+   * caller. What makes it deterministic here is that crypto.getRandomValues
+   * itself is monkey-patched (CDP-injected page code with no production
+   * equivalent — Puppeteer controls this browser process; a normal remote
+   * visitor to the real page cannot invoke anything before this page's own
+   * scripts run) to hand out the chosen 32 bytes for the ONE call commit()
+   * makes for the server seed, and all-zero bytes for the 8-byte client-seed
+   * call — byte-for-byte what the old commitWithSeed(st, seedBytes(n), new
+   * Uint8Array(8)) supplied directly. Every round this harness seeds is
+   * therefore still exactly the round it was before the guard: same seed,
+   * same client seed, same tape — just reached through the door a real player
+   * uses instead of the one the audit closed. */
+  var _origGRV = crypto.getRandomValues.bind(crypto);
+  var _qaNextSeedN = null;
+  crypto.getRandomValues = function (arr) {
+    if (_qaNextSeedN !== null && arr.length === 32) {
+      arr.set(seedBytes(_qaNextSeedN));
+      _qaNextSeedN = null;
+      return arr;
+    }
+    if (arr.length === 8) { arr.fill(0); return arr; }   // the harness's fixed all-zero client seed
+    return _origGRV(arr);
+  };
+  function commitSeeded(st, n) {
+    _qaNextSeedN = n;
+    return R.commit(st);
+  }
+
   /* THE RELIGHT, WATCHED FROM THE ROUND'S OWN EVENTS. Reading the rung off the
    * state after the fact cannot tell a relight that kept the multiplier from
    * one that reset it and then climbed again; the two events, in order, can. */
@@ -398,7 +440,7 @@ const QA_SETUP = `(function () {
     st.balanceLamports = R.INITIAL_BALANCE;
     R.setFakeBusts(st, !!fakes);
     walkReset();
-    var okc = await R.commitWithSeed(st, seedBytes(n), new Uint8Array(8));
+    var okc = await commitSeeded(st, n);
     if (okc !== true) throw new Error('the round refused to commit on seed ' + n);
     return okc;
   }
@@ -439,6 +481,7 @@ const QA_SETUP = `(function () {
     patch: patch, meanRing: meanRing, coverage: coverage, contrast: contrast,
     dist: dist, hex: hex, lum: lum, census: census,
     walkTick: walkTick, walkReset: walkReset, fresh: fresh, seedBytes: seedBytes, pump: pump,
+    commitSeeded: commitSeeded,
     reachesWhole: reachesWhole,
     drainDotTape: function (st) { R.__delayDotTape(st, true); },
     refillDotTape: function (st) { R.__delayDotTape(st, false); },
@@ -1966,6 +2009,18 @@ try {
     for (let i = 0; i < 12; i++) { if (R.eatDot(st) === 'stall') await R.pumpTapes(st); }
     let seamThrew = '';
     try { R.__privateSeam(st); } catch (e) { seamThrew = String(e.message || e); }
+    /* SECURITY AUDIT 2026-08-27, finding 3 — same measurement, same shape,
+     * for the OTHER surface that used to be reachable from a page: sealing a
+     * live round on a seed the page chose. Both must throw HERE, in a REAL
+     * Chrome page — Node not throwing (globalThis.document is undefined
+     * there) is not the same evidence. */
+    let commitWithSeedThrew = '', commitSyncWithSeedThrew = '';
+    /* a THROWAWAY state, never `st` — this must not touch the live round the
+     * rest of this block still reads. */
+    try { R.commitWithSeed(R.makeState(), new Uint8Array(32), new Uint8Array(8)); }
+    catch (e) { commitWithSeedThrew = String(e.message || e); }
+    try { R.commitSyncWithSeed(R.makeState(), new Uint8Array(32), new Uint8Array(8)); }
+    catch (e) { commitSyncWithSeedThrew = String(e.message || e); }
     /* THE PAGE IS SLOPPY MODE. boardxl.html loads classic scripts, so a write
      * to a frozen object here fails SILENTLY rather than throwing — and
      * "0 of 3 threw" would be a false red, because nothing was poisoned.
@@ -1992,6 +2047,8 @@ try {
       inert: inert,
       phase: st.phase.kind,
       seamThrew: seamThrew,
+      commitWithSeedThrew: commitWithSeedThrew,
+      commitSyncWithSeedThrew: commitSyncWithSeedThrew,
       keys: Object.keys(st),
       auditSeed: st.audit ? st.audit.serverSeedHex : 'NO AUDIT',
       auditHash: st.audit ? String(st.audit.serverSeedHashHex).slice(0, 16) : '',
@@ -2013,6 +2070,14 @@ try {
      `attempts were INERT (${privacy.inert.length ? privacy.inert.join('; ') : 'nothing took'}) and ` +
      `${privacy.freezeThrew}/${privacy.freezeTried} threw under 'use strict' · ` +
      `ropeCellForDraw(0) still [${privacy.ring0}]`);
+
+  /* SECURITY AUDIT 2026-08-27, finding 3 — measured in a REAL page, same
+   * shape as 11b: a page cannot seal a round on a seed it chose. */
+  ok('11c', 'a PAGE cannot call commitWithSeed/commitSyncWithSeed — both refuse to exist where a document does',
+     privacy.commitWithSeedThrew.indexOf('no commitWithSeed in a browser') >= 0 &&
+     privacy.commitSyncWithSeedThrew.indexOf('no commitSyncWithSeed in a browser') >= 0,
+     `commitWithSeed threw "${privacy.commitWithSeedThrew}" · ` +
+     `commitSyncWithSeed threw "${privacy.commitSyncWithSeedThrew}"`);
 
   /* ═══ 9 · THE FRAME LOOP STOPS ═════════════════════════════════════════
    * Counted, not hashed. A canvas hash proves nothing here: a loop can tick
@@ -2051,7 +2116,10 @@ try {
     if (st.phase.kind === 'runup' || st.phase.kind === 'game') R.forfeitRound(st);
     if (st.phase.kind !== 'bet-entry') R.newRound(st);
     R.setFakeBusts(st, false);
-    await R.commitWithSeed(st, window.__qa.seedBytes(301), new Uint8Array(8));
+    /* SECURITY AUDIT 2026-08-27, finding 3 — commitWithSeed is now guarded
+     * off the page; seed through the same public commit() door a real
+     * player uses (see commitSeeded()'s own comment, above). */
+    await window.__qa.commitSeeded(st, 301);
     P.setWant('right');
   });
   ok('9c', 'a round in flight drives the loop at frame rate, with the drift pinned',

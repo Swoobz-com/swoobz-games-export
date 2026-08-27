@@ -1,0 +1,294 @@
+{
+ "N": 2000,
+ "baselineRed": [
+  "5e",
+  "8c",
+  "9b"
+ ],
+ "rows": [
+  {
+   "id": "M01",
+   "name": "the rope goes live one rung early (0.975x, not 1.00x)",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "4b",
+    "4d"
+   ],
+   "controlOnly": [
+    "10a",
+    "10z"
+   ],
+   "known": null
+  },
+  {
+   "id": "M02",
+   "name": "the rope drops on dot 9, not dot 10",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "5a"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M03",
+   "name": "the rope cell is drawn with % 154 instead of the scaled bucket",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "LOAD"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M04",
+   "name": "the relight refills to 465, not 466",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "6b"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M05",
+   "name": "the relight resets boardsCleared (the rung is untouched)",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "6b",
+    "6e",
+    "7d"
+   ],
+   "controlOnly": [
+    "10g",
+    "10z"
+   ],
+   "known": null
+  },
+  {
+   "id": "M06",
+   "name": "the sealed death fires on >= its dot, not ===",
+   "n": 20000,
+   "verdict": "EQUIV",
+   "by": [],
+   "controlOnly": [
+    "10d",
+    "10z"
+   ],
+   "known": "a TRUE EQUIVALENT: the dot counter steps by exactly 1, so `dotsEaten >= deathDot` first fires on the same dot as `dotsEaten === deathDot`. There is no observable difference to catch. (HANDOFF section 3 recorded the same finding.)"
+  },
+  {
+   "id": "M07",
+   "name": "the run-up coin is drawn from the DOT stream, not the seal stream",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "1b",
+    "1h",
+    "3d",
+    "7a",
+    "7b",
+    "7c",
+    "7d",
+    "8d",
+    "8e"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M08",
+   "name": "the fake stream turns on every dot, even with fakes off",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "14d",
+    "3e"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M09",
+   "name": "a power pellet eats a dot off the board",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "3a",
+    "3b"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M10",
+   "name": "the cap test is > instead of >=, so the ladder is asked for a rung past its end",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "13b",
+    "7a",
+    "7b",
+    "7c",
+    "7d",
+    "SECTION-11-session"
+   ],
+   "controlOnly": [
+    "10i",
+    "10z"
+   ],
+   "known": null
+  },
+  {
+   "id": "M11",
+   "name": "settle reads the RUN-UP meter instead of the ladder",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "6d",
+    "7a",
+    "7b",
+    "9a",
+    "9c"
+   ],
+   "controlOnly": [
+    "10a",
+    "10z"
+   ],
+   "known": null
+  },
+  {
+   "id": "M12",
+   "name": "a power pellet climbs the ladder one rung",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "3a",
+    "3b"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M13",
+   "name": "a SETTLED round keeps eating dots",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "7c",
+    "SECTION-15abc"
+   ],
+   "controlOnly": [
+    "10i",
+    "10z"
+   ],
+   "known": null
+  },
+  {
+   "id": "M14",
+   "name": "ropeIsLive drops the phase term (the dot-10 trap and the double settle)",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "4b",
+    "4d"
+   ],
+   "controlOnly": [
+    "10a",
+    "10z"
+   ],
+   "known": null
+  },
+  {
+   "id": "M15",
+   "name": "the stall consumes the dot before it fails closed",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "1c"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M16",
+   "name": "the tape mixes its own cursor into every draw",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "1h"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M17",
+   "name": "a bit is flipped on REFILLED blocks only",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "14d",
+    "1b",
+    "1c",
+    "1h"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M18",
+   "name": "settle double-credits the balance on EVERY win",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "13a",
+    "15b",
+    "15c",
+    "7b",
+    "9a",
+    "9d"
+   ],
+   "controlOnly": [],
+   "known": null
+  },
+  {
+   "id": "M19",
+   "name": "commit accepts a wager bigger than the balance",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "12a",
+    "12d",
+    "12e"
+   ],
+   "controlOnly": [
+    "10f",
+    "10z"
+   ],
+   "known": null
+  },
+  {
+   "id": "M20",
+   "name": "settle double-credits ONLY on a rope grab, never on the cap",
+   "n": 2000,
+   "verdict": "CAUGHT",
+   "by": [
+    "13a",
+    "15b",
+    "15c",
+    "9a",
+    "9d"
+   ],
+   "controlOnly": [
+    "10e",
+    "10z"
+   ],
+   "known": null
+  }
+ ]
+}

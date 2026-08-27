@@ -632,9 +632,19 @@ function partC6() {
     say('     [' + vname + '] ' + accepted + '/' + rounds + ' dot-10 grabs accepted, ' + belowStake +
         ' paid under the stake, ' + doubleSettle + ' rounds settled TWICE, extra credit ' + extraCredit + ' lamports');
     if (vname === 'dropped-only') {
-      ok('C6a the DOUBLE-SETTLE half of the claim by the maker is CONFIRMED',
-         doubleSettle > 0,
-         doubleSettle + ' of ' + accepted + ' rounds settled twice; ' + extraCredit + ' lamports credited on one stake');
+      /* C6a WAS: "weaken ropeIsLive to `dropped` alone and a DOUBLE SETTLE follows" —
+       * true of the contract as it stood until 2026-08-27, and confirmed here for a
+       * year. SPEC-XL-ROUND section 4 now publishes a STRONGER guarantee, and this
+       * line is re-transcribed from that text, not from the module: "settle IS
+       * SINGLE-SHOT ... a call on a state whose phase.kind is neither 'runup' nor
+       * 'game' returns false and changes NOTHING", and explicitly: "weakening
+       * ropeIsLive to rope.dropped alone can no longer produce one, because the guard
+       * refuses the second call." So the expectation INVERTS: the old defect must now
+       * be unreachable through this edit. If this line ever goes red again, the guard
+       * has been removed and the double settle is back. */
+      ok('C6a the SINGLE-SHOT guarantee holds even with ropeIsLive weakened to `dropped` alone (spec section 4, 2026-08-27)',
+         doubleSettle === 0 && extraCredit === 0n,   /* 0n: extraCredit is a BigInt; === 0 can never pass */
+         doubleSettle + ' of ' + accepted + ' rounds settled twice; ' + extraCredit + ' lamports credited on one stake (contract requires 0 and 0)');
       ok('C6b the DOT-10-TRAP half is REFUTED for that single edit: settle() reads s.rung, which is 0 in the run-up = 1.00x',
          belowStake === 0,
          belowStake + ' sub-stake payouts of ' + accepted + ' accepted dot-10 grabs — the trap needs the SECOND edit (settle reading runupValueBps)');

@@ -803,8 +803,19 @@
      * always lands before the player is whole. That is the property that makes
      * survival exactly 96/100 rather than approximately. */
     if (!P.sealed.survivesRunup && s.dotsEaten >= P.sealed.deathDot) {
-      emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
+      /* SETTLE FIRST, ANNOUNCE SECOND — SECURITY AUDIT 2026-08-27, finding 1.
+       * (This branch is not the exploitable one — `ropeIsLive()` requires
+       * `phase.kind === 'game'` and this is still 'runup' — but it carries
+       * the identical shape as :872's, and a reader "fixing" one without the
+       * other is exactly how this stays two bugs instead of one. Reordered
+       * for the same reason on both.) The old order emitted the public
+       * 'buster' event while the phase was still 'runup' and the balance was
+       * unchanged, so any listener reading state during the announcement saw
+       * a round that had not yet been decided in the record, even though its
+       * fate was already sealed. Settling first means a listener can never
+       * observe a moment where the outcome is decided but not yet recorded. */
       settle(s, false, false, false);
+      emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
       return 'bust';
     }
 
@@ -869,8 +880,52 @@
     var o = XL.outcomeFor(u, s.rung);
 
     if (o === XL.BUST) {
-      emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
+      /* ── SETTLE FIRST, ANNOUNCE SECOND ─────────────────────────────────────
+       *
+       * SECURITY AUDIT 2026-08-27, finding 1 [CRITICAL] — THIS is the
+       * exploitable instance. Here `s.phase.kind === 'game'`, so the OLD
+       * order (emit the 'buster' announcement, THEN settle) left a window,
+       * for the whole of that synchronous emit(), where:
+       *
+       *   - the phase still read 'game' (not yet 'settled'),
+       *   - the rope had already dropped at dot 10 and never un-drops,
+       *   - so `ropeIsLive(s)` — `rope.dropped && phase.kind === 'game'` —
+       *     read TRUE for a round this function had ALREADY decided to lose.
+       *
+       * A subscriber calling the PUBLIC `grabRope()` from inside that window
+       * cashed a round as a WIN; this function then ran its own
+       * `settle(s, false, ...)` right after, which the audit measured
+       * OVERWRITING the outcome to LOST while the balance kept the win —
+       * settle() ran twice, and the ledger and the record disagreed. Six of
+       * six real Busters converted in a live-browser run; +699,923,000
+       * lamports on a $10 wager; 300-round RTP 692.54%.
+       *
+       * Settling BEFORE the announcement closes it at the root: by the time
+       * ANY listener sees 'buster' fire, `s.phase.kind` is already
+       * 'settled' and `s.rope.dropped && s.phase.kind === 'game'` is
+       * already false, so `ropeIsLive()` reads exactly what is true — this
+       * round is over — and a re-entrant `grabRope()` is correctly refused
+       * (see `ropeIsLive()`'s own comment above; this is the property it
+       * already argued for the 'settled' phase test, made to actually hold
+       * at the one moment it previously didn't). `settle()` also carries its
+       * own re-entrancy guard now (see its comment) as the general backstop
+       * for every OTHER emit call site with this same shape, present and
+       * future — this reorder and that guard are deliberately overlapping,
+       * not redundant: either alone stops a double payout on THIS call site,
+       * but only the reorder stops a listener from being ABLE to observe (and
+       * therefore hijack) the stale pre-outcome state in the first place.
+       *
+       * CONSEQUENCE FOR SUBSCRIBERS: a listener now receives 'buster'
+       * events with `s.phase.kind === 'settled'` and `s.outcome` already
+       * populated, where it previously saw 'game'/'runup' and `s.outcome ===
+       * null`. Audited: `js/xlplay.js`'s only 'buster' handler, `onBuster()`,
+       * reads only the event payload (`evt.dot`, `evt.fake`) and the
+       * player's own drawn position — never `round.phase.kind` or
+       * `round.outcome` — so the hunter's approach animation is unaffected;
+       * `resolveHunter()` likewise reads only `h.__sealedFake`. Verified by
+       * the play gate (`node _qa-xl-play.mjs`), unchanged and still green. */
       settle(s, false, false, false);
+      emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });
       return 'bust';
     }
 
@@ -954,7 +1009,19 @@
    * The 44 route/settle-kind pairs are inert as this stands. They are inert
    * BECAUSE of the phase test. _qa-xl-round.mjs section 13 reconciles every
    * settled round against the balance, and control 5 is a double credit, so a
-   * second payout is now caught by the money rather than by argument. */
+   * second payout is now caught by the money rather than by argument.
+   *
+   * SECURITY AUDIT 2026-08-27, finding 1: the phase test above ALSO used to be
+   * stale for one whole synchronous emit() at the exact moment a real bust
+   * fired in the game phase — `eatDotGame`/`eatDotRunup` announced 'buster'
+   * BEFORE calling settle(), so `s.phase.kind` still read 'game'/'runup' and
+   * this function still answered `true` for a round already decided to lose.
+   * Both call sites now settle before they announce (see their own comments),
+   * so this function is never asked the question while its answer would be
+   * stale. _qa-xl-round.mjs section 15 plays the reconciled round through a
+   * listener that calls grabRope() (and every other public mutator) on every
+   * event this module ever fires and reconciles the balance, not the record;
+   * CONTROL 8 restores the old order and proves it goes red. */
   function ropeIsLive(s) { return s.rope.dropped && s.phase.kind === 'game'; }
 
   /**
@@ -967,8 +1034,17 @@
       emit(s, { type: 'rope-not-live', dropped: s.rope.dropped, phase: s.phase.kind });
       return false;
     }
-    settle(s, true, false, false);
-    return true;
+    /* PROPAGATE settle()'s OWN ANSWER — do not assume it took.
+     *
+     * SECURITY AUDIT 2026-08-27, finding 1. `ropeIsLive(s)` was read and then
+     * acted on as if nothing could happen in between, but `settle()` itself
+     * can now refuse (see its own re-entrancy guard below) if some OTHER
+     * re-entrant call already settled this exact round one JS tick earlier in
+     * the same synchronous walk. Returning a hard-coded `true` here would tell
+     * a caller a grab succeeded when it was actually a silent no-op — a
+     * different-shaped lie than the one this audit closed, and just as able
+     * to mislead a UI into showing a cash-out that never happened. */
+    return settle(s, true, false, false);
   }
 
   /* ─────────────────────────────────────────────────────────────────────────
@@ -983,8 +1059,32 @@
    * That is the commit-reveal contract: the hash goes out before the walk, the
    * seed goes out after it, and between the two the player has a commitment
    * they cannot read and the house has a tape it cannot change.
-   */
+   *
+   * ── THE RE-ENTRANCY GUARD — SECURITY AUDIT 2026-08-27, finding 1 ──────────
+   *
+   * `s.phase.kind` is the one field every caller of settle() already treats
+   * as "is this round still open" (canCommit, grabRope, forfeitRound, eatDot
+   * all read it), and it is exactly the field a SUCCESSFUL settle() flips to
+   * `'settled'` as one of its own last acts. Refusing here whenever the round
+   * is not genuinely still `'runup'` or `'game'` therefore makes a SECOND call
+   * to settle() — from ANYWHERE, on ANY event, forever — a documented no-op
+   * instead of a second payout, without settle() needing to know who called it
+   * or why.
+   *
+   * This is deliberately NOT scoped to the 'buster' path (see the reorder at
+   * :872/:806 below, which fixes THAT specific call site by making the state a
+   * listener observes during the announcement already true). It is the general
+   * backstop: a THIRD call site with the same shape — a decided outcome
+   * announced before the decision is recorded — is safe by construction the
+   * day it is written, not by a reviewer remembering to order it correctly.
+   * It also closes one this audit's three named instances did not cover: the
+   * 5000x cap path emits its 'dot' announcement (rope still live, phase still
+   * 'game') BEFORE the auto-cash settle() a few lines later in eatDotGame — a
+   * listener that grabs during that 'dot' event and then lets the auto-cash
+   * settle() run too would, without this guard, double-credit the SAME
+   * capped payout. Measured with the guard removed: `10i CONTROL 9` below. */
   function settle(s, won, cappedOut, forced, forfeited) {
+    if (s.phase.kind !== 'runup' && s.phase.kind !== 'game') return false;
     var P = priv(s);
     /* The ONLY rounding in the whole path lives in settleLamports, and it
      * floors toward the house. Everything upstream of it is exact integers. */
@@ -1015,8 +1115,9 @@
     };
     s.history.unshift({ won: won, rung: s.rung, multiplierBps: mulBps, dotsEaten: s.dotsEaten });
     if (s.history.length > MAX_HISTORY) s.history.pop();
-    s.phase = { kind: 'settled', outcome: s.outcome };
+    s.phase = { kind: 'settled', outcome: s.outcome };            // flips the guard above, for next time
     emit(s, { type: won ? 'cashout' : 'bust' });
+    return true;
   }
 
   /**
@@ -1037,8 +1138,9 @@
   function forfeitRound(s) {
     var kind = s.phase.kind;
     if (kind !== 'runup' && kind !== 'game') return false;
-    settle(s, false, false, true, true);
-    return true;
+    /* Same reasoning as grabRope() — settle()'s own guard is the ground
+     * truth for whether this call actually did anything. */
+    return settle(s, false, false, true, true);
   }
 
   /**
@@ -1116,6 +1218,37 @@
   function __privateSeam(s) {
     if (root && root.document) throw new Error('swoobah-xlround: no private seam in a browser');
     return priv(s);
+  }
+
+  /**
+   * SECURITY AUDIT 2026-08-27, finding 3 [CRITICAL] — EXPORT-ONLY GUARDS.
+   *
+   * `commitWithSeed`/`commitSyncWithSeed` let a caller supply the SERVER SEED
+   * BYTES THEMSELVES. That is exactly what a verifier needs to replay a
+   * revealed round, and exactly what an attacker needs to seal a live round
+   * on a seed they already searched offline for a favourable tape — try one
+   * seed, hash it, `commitWithSeed(state, thatSeed, null)`, and the "random"
+   * commitment is a max-win tape chosen in advance.
+   *
+   * Same shape as `__privateSeam` above, same guard — but NOT the same
+   * placement: `commitWithSeed`/`commitSyncWithSeed` THEMSELVES stay
+   * unguarded, because `commit()` calls `commitWithSeed` directly (with a
+   * seed it minted itself via `crypto.getRandomValues`, never a caller-
+   * supplied one) and `commitWithSeed` calls `commitSyncWithSeed` directly
+   * when a sync digest is installed — both are the ordinary in-browser bet
+   * path and must keep working. What is guarded is the PUBLIC SURFACE: these
+   * two wrapper functions are what `root.SwoobahXLRound` actually exports,
+   * and THEY throw wherever a `document` exists, exactly like the private
+   * seam. In Node — the verifier's own environment, and every `_qa-xl-*`
+   * gate — there is no `document`, so the guard is a no-op there and every
+   * seed-replay stays exactly as fast and exact as it was. */
+  function commitWithSeedExport(s, seedBytes, clientSeed) {
+    if (root && root.document) throw new Error('swoobah-xlround: no commitWithSeed in a browser');
+    return commitWithSeed(s, seedBytes, clientSeed);
+  }
+  function commitSyncWithSeedExport(s, seedBytes, clientSeed) {
+    if (root && root.document) throw new Error('swoobah-xlround: no commitSyncWithSeed in a browser');
+    return commitSyncWithSeed(s, seedBytes, clientSeed);
   }
 
   /**
@@ -1364,8 +1497,11 @@
    * ─────────────────────────────────────────────────────────────────────────*/
   root.SwoobahXLRound = Object.freeze({
     /* the round */
-    makeState: makeState, commit: commit, commitWithSeed: commitWithSeed,
-    commitSyncWithSeed: commitSyncWithSeed, pumpTapes: pumpTapes,
+    /* commitWithSeed/commitSyncWithSeed are the GUARDED export wrappers (see
+     * their own comment, beside __privateSeam) — the raw functions stay
+     * reachable from commit()'s own internal call, never from here. */
+    makeState: makeState, commit: commit, commitWithSeed: commitWithSeedExport,
+    commitSyncWithSeed: commitSyncWithSeedExport, pumpTapes: pumpTapes,
     eatDot: eatDot, eatPowerPellet: eatPowerPellet, grabRope: grabRope,
     newRound: newRound, forfeitRound: forfeitRound,
 

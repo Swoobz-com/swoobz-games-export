@@ -29,7 +29,8 @@
  * defect four times (HANDOFF section 5, item 1). Where a claim rests on a
  * statistic, the interval's WIDTH is asserted as well as its coverage — a CI
  * that contains everything is a gate measuring nothing (HANDOFF section 5,
- * item 2). Seven must-fail controls in section 10 inject real defects into the
+ * item 2). Nine must-fail controls in section 10 (seven original, plus 8 and
+ * 9 from the 2026-08-27 security audit's finding 1) inject real defects into the
  * real module source and must each turn this file red.
  *
  * ── WHAT AN INDEPENDENT VERIFIER BROKE IN THIS FILE, AND WHAT CHANGED ───────
@@ -161,12 +162,14 @@ const EXPECTED = [
   '7a', '7b', '7c', '7d',
   '8a', '8b', '8c', '8d', '8e',
   '9a', '9b', '9c', '9d',
-  '10a', '10b', '10c', '10d', '10e', '10f', '10g', '10z',
+  '10a', '10b', '10c', '10d', '10e', '10f', '10g', '10h', '10i', '10z',
   '11a', '11b', '11c', '11d', '11e',
   '12a', '12b', '12c', '12d', '12e',
   '13a', '13b',
   /* 14 · the surface itself — added 2026-08-25 with the four security fixes */
   '14a', '14b', '14c', '14d', '14e', '14f', '14g', '14h',
+  /* 15 · the re-entrant cash-out — SECURITY AUDIT 2026-08-27, findings 1 + 3 */
+  '15a', '15b', '15c', '15d',
 ];
 const EXPECTED_SET = new Set(EXPECTED);
 const RAN = new Set();
@@ -1792,6 +1795,157 @@ function probeDeath(mod, rounds) {
   return { dead, wrongDot, deadButWhole };
 }
 
+/** THE RE-ENTRANT-SETTLE probe — SECURITY AUDIT 2026-08-27, finding 1.
+ *
+ * Plays a round with NO interference until the FIRST occurrence of
+ * `wantEvent` (undisturbed — a listener that acted on every ordinary 'dot'
+ * tick would itself re-enter `eatDot()`, which is a genuinely different,
+ * NOT-in-scope question this audit does not answer; see the note at the
+ * bottom). At that ONE moment, a listener tries EVERY public mutator this
+ * module exports — grabRope, eatDot, eatPowerPellet, newRound,
+ * forfeitRound — exactly once, then the round is left to finish on its own.
+ *
+ * None of those calls may ever move the balance by anything other than the
+ * ONE legitimate settlement's payout - wager. Checked on the LEDGER — the
+ * balance the round actually moved — never on `st.outcome`, because a
+ * compromised settle() can write whatever outcome it likes and the outcome
+ * record is the module reporting on itself (section 13 exists for exactly
+ * this reason). The comparison value is captured FROM THE 'cashout'/'bust'
+ * EVENT ITSELF, at the instant it fires, not read back off `st.outcome`
+ * afterwards — one of the mutators in the arsenal is `newRound`, which
+ * legitimately (and correctly) resets and NULLS `st.outcome` the moment the
+ * round is 'settled', so reading it after the fact would silently skip
+ * every round the arsenal's own newRound() call reset.
+ *
+ * `depth` stops the probe chasing its own echoes: a refused grabRope() emits
+ * 'rope-not-live', which this same listener is also subscribed to, and
+ * trying every mutator again from inside THAT recurses forever.
+ *
+ * NOT included in the everyday sweep: an adversary that acts on EVERY 'dot'
+ * tick as well. `eatDot()`'s own doc comment ("SYNCHRONOUS — the caller is a
+ * frame loop") does not claim safety against being re-entered from inside
+ * its own emitted 'dot' event, and trying it surfaces a duplicate 'whole'
+ * announcement from stacked run-up frames sharing `s.runupRung` — a real,
+ * separate observation, NOT authorized for this pass (fixing it could move
+ * dot-consumption order, which the brief explicitly forbids), reported
+ * as a residual rather than silently patched. It never produced a ledger
+ * mismatch in testing (money-safe either way) — only a presentation-layer
+ * double-fire — which is why it is out of THIS gate's scope, not swept under
+ * it: see BUILD-REPORT for the full note. */
+function probeReentrant(mod, rounds, wantEvent) {
+  const rng = mkRng(0x5EEDBEEF ^ (wantEvent.length * 977) ^ rounds);
+  let hit = 0, checked = 0, bad = 0, runupDeaths = 0, gameBusts = 0, wholeEdges = 0, firstBad = '';
+  for (let i = 0; i < rounds; i++) {
+    const st = mod.makeState(); st.fakeBusts = false;
+    const before = st.balanceLamports;
+    let fired = false, depth = 0, settled = false, finalWant = 0n, finalPhase = '', finalWon = false, finalRung = -1;
+    const off = mod.subscribe((s, e) => {
+      if (s !== st) return;
+      if (e.type === 'cashout' || e.type === 'bust') {
+        settled = true;
+        finalWant = s.outcome.payoutLamports - s.outcome.wagerLamports;
+        finalPhase = s.outcome.phaseAtSettle; finalWon = s.outcome.won; finalRung = s.outcome.rung;
+      }
+      if (fired || e.type !== wantEvent) return;
+      fired = true; hit++;
+      if (depth > 0) return;
+      depth++;
+      try {
+        mod.grabRope(s);
+        mod.eatDot(s);
+        mod.eatPowerPellet(s);
+        mod.newRound(s);
+        mod.forfeitRound(s);
+      } finally { depth--; }
+    }, st);
+    mod.commitSyncWithSeed(st, seedFrom(rng), CS0);
+    let guard = 0;
+    while (!settled && guard++ < 5000) {
+      const v = mod.eatDot(st);
+      if (v === 'ignored' || v === 'stall') break;
+    }
+    off();
+    if (!settled) continue;
+    checked++;
+    if (finalPhase === 'runup') runupDeaths++;
+    else if (!finalWon) gameBusts++;
+    else if (finalRung === 0) wholeEdges++;
+    const moved = st.balanceLamports - before;
+    if (moved !== finalWant) {
+      bad++;
+      if (!firstBad) firstBad = 'round ' + i + ': balance moved ' + moved + ', the settle event said ' + finalWant +
+        ' (phaseAtSettle=' + finalPhase + ', won=' + finalWon + ')';
+    }
+  }
+  return { hit, checked, bad, runupDeaths, gameBusts, wholeEdges, firstBad };
+}
+
+/** THE CAP-PATH double-settle — SECURITY AUDIT 2026-08-27, finding 1, the
+ * instance the audit's own three did NOT name. eatDotGame's cap check emits
+ * the 'dot' announcement for the capping dot BEFORE its own
+ * `settle(s, true, true, false)` a few lines later — not the buster bug (a
+ * 'dot' event is an ordinary, legitimate announcement, and a re-entrant grab
+ * during it is a legitimate early cash-out at the same value the cap would
+ * pay) — but nothing but settle()'s OWN guard stops the SUBSEQUENT forced
+ * settle() from running a second time on the SAME round if a listener
+ * already grabbed during that 'dot' event. Reaching rung 2438 randomly is a
+ * vanishing probability, so this is driven from a state forced one climb
+ * short of the cap — plain field writes on a plain object in Node, no
+ * different from any other test in this file constructing a scenario, and
+ * not a privacy bypass (nothing here reads the sealed tape). Same
+ * settle-event-capture reasoning as probeReentrant, for the same reason
+ * (the arsenal's own newRound() nulls `st.outcome` the moment it succeeds). */
+function probeCapReentrant(mod, X, rounds) {
+  const rng = mkRng(0xCA9D0E5 ^ rounds);
+  let reached = 0, checked = 0, bad = 0, firstBad = '';
+  for (let i = 0; i < rounds; i++) {
+    const st = mod.makeState(); st.fakeBusts = false;
+    const before = st.balanceLamports;
+    mod.commitSyncWithSeed(st, seedFrom(rng), CS0);
+    let g = 0;
+    while (st.phase.kind === 'runup' && g++ < 4000) { if (mod.eatDot(st) === 'bust') break; }
+    if (st.phase.kind !== 'game') continue;           // this seed died in the run-up; try the next
+    st.rung = X.capRung() - 1;                          // one CLIMB away from the cap, forced
+    let depth = 0, settled = false, finalWant = 0n, finalCapped = false, fired = false;
+    const off = mod.subscribe((s, e) => {
+      if (s !== st) return;
+      if (e.type === 'cashout' || e.type === 'bust') {
+        settled = true;
+        finalWant = s.outcome.payoutLamports - s.outcome.wagerLamports;
+        finalCapped = s.outcome.cappedOut;
+      }
+      /* Trigger on the CONTENT of the announcement, not its type: the
+       * capping dot's own 'dot' event is the one that matters (`e.rung`
+       * already carries the capped value — set before this emit). `newRound`
+       * is deliberately NOT in this arsenal: it resets `s.rung` to 0, and
+       * eatDotGame's cap check RE-READS `s.rung` after the emit returns —
+       * so a newRound() fired from in here would silently DEFUSE the very
+       * second settle() call this probe exists to catch, proving nothing
+       * about the guard and everything about newRound's own (correct, and
+       * separately exercised in probeReentrant) reset behaviour instead. */
+      if (fired || !(e.type === 'dot' && e.rung >= X.capRung())) return;
+      fired = true;
+      if (depth > 0) return;
+      depth++;
+      try { mod.grabRope(s); mod.eatDot(s); mod.forfeitRound(s); }
+      finally { depth--; }
+    }, st);
+    let g2 = 0;
+    while (!settled && g2++ < 50) { if (mod.eatDot(st) === 'ignored') break; }
+    off();
+    if (!settled) continue;
+    checked++;
+    if (fired || finalCapped) reached++;
+    const moved = st.balanceLamports - before;
+    if (moved !== finalWant) {
+      bad++;
+      if (!firstBad) firstBad = 'round ' + i + ': balance moved ' + moved + ', the settle event said ' + finalWant +
+        ' (cappedOut=' + finalCapped + ')';
+    }
+  }
+  return { reached, checked, bad, firstBad };
+}
+
 const controls = [];
 
 /* CONTROL 1 — let the rope pay in the run-up, at the run-up meter. This is
@@ -1860,8 +2014,40 @@ control('10g CONTROL 7: assigning the relight counter instead of incrementing it
   (r) => r.ownBad > 0,
   (r) => r.ownBad + ' of ' + r.relights + ' observed relights disagreed with the probe\'s own tally');
 
-ok('10z all seven controls went red', controls.length === 7 && controls.every(Boolean),
-   controls.filter(Boolean).length + '/' + controls.length + ' red, ' + controls.length + '/7 ran',
+/* CONTROL 8 — SECURITY AUDIT 2026-08-27, finding 1, restored whole. Reverts
+ * BOTH halves of the fix at once: the buster-before-settle order at the
+ * exploitable call site AND settle()'s own re-entrancy guard. Reverting only
+ * the order (with the guard still standing) does NOT reproduce a
+ * LEDGER-VISIBLE defect here — the guard alone already refuses the module's
+ * own second settle() call, leaving a single, internally self-consistent
+ * (if economically wrong) settlement behind; only reverting BOTH reproduces
+ * the historically-measured signature: two settle() calls actually run, and
+ * the balance keeps a win while the final record says lost. That is exactly
+ * why both are shipped — see the comment beside settle()'s guard. */
+control('10h CONTROL 8: restoring the old buster-before-settle order AND removing settle()\'s re-entrancy guard turns section 15 red',
+  [["      settle(s, false, false, false);\n      emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });\n      return 'bust';\n    }\n\n    s.rung = XL.rungAfter(s.rung, o);",
+    "      emit(s, { type: 'buster', fake: false, dot: s.dotsEaten });\n      settle(s, false, false, false);\n      return 'bust';\n    }\n\n    s.rung = XL.rungAfter(s.rung, o);"],
+   ["if (s.phase.kind !== 'runup' && s.phase.kind !== 'game') return false;\n", '']],
+  (mod) => probeReentrant(mod, S(4000, 400), 'buster'),
+  (r) => r.bad > 0,
+  (r) => r.bad + ' of ' + r.checked + ' re-entrant rounds moved the balance by something other than the settlement they recorded' +
+         (r.firstBad ? '   ' + r.firstBad : ''));
+
+/* CONTROL 9 — SECURITY AUDIT 2026-08-27, finding 1, the instance the audit's
+ * own three did not name. Removes ONLY settle()'s guard, leaving the buster
+ * reorder intact — proving the guard is independently load-bearing, not
+ * merely redundant with the reorder, via the 5000x cap's own forced settle()
+ * (js/xlround.js, eatDotGame's cap check), which is a SEPARATE call site the
+ * reorder does nothing for. */
+control('10i CONTROL 9: removing ONLY settle()\'s re-entrancy guard turns section 15 red at the 5000x cap',
+  [["if (s.phase.kind !== 'runup' && s.phase.kind !== 'game') return false;\n", '']],
+  (mod) => probeCapReentrant(mod, X, S(1500, 150)),
+  (r) => r.bad > 0,
+  (r) => r.bad + ' of ' + r.checked + ' forced-cap rounds moved the balance by something other than the settlement they recorded, of ' +
+         r.reached + ' reaching the capping dot' + (r.firstBad ? '   ' + r.firstBad : ''));
+
+ok('10z all nine controls went red', controls.length === 9 && controls.every(Boolean),
+   controls.filter(Boolean).length + '/' + controls.length + ' red, ' + controls.length + '/9 ran',
    'a control that injects nothing — the session-20 dud, and a GATE defect rather than a control defect');
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -2554,13 +2740,119 @@ section('14gh', () => {
 });
 
 /* ────────────────────────────────────────────────────────────────────────────
- * 13 · THE LEDGER
+ * 15 · THE RE-ENTRANT CASH-OUT — SECURITY AUDIT 2026-08-27, finding 1
  *
- * The whole file's rounds, reconciled against the money rather than against
- * the module's account of the money. See the note beside `ledger()` above.
+ * `js/xlround.js:872` used to emit the public 'buster' announcement BEFORE
+ * calling settle() — for the whole of that one synchronous emit(), the phase
+ * still read 'game', the rope still read live, and a subscriber's `grabRope()`
+ * cashed a round this function had already decided to lose. `settle()` then
+ * ran a SECOND time right after, on the same round, and the balance kept a
+ * win while the record said lost. Fixed two ways, deliberately overlapping
+ * (see their own comments in js/xlround.js): (a) both bust branches now
+ * settle BEFORE they announce, so a listener can never observe the stale
+ * pre-outcome state; (b) settle() itself now refuses unless the round is
+ * genuinely still live, closing every OTHER emit call site with the same
+ * shape — present or future — not just this one. Every check below is on the
+ * LEDGER (the balance the round actually moved), never on `st.outcome`,
+ * because a compromised settle() writes a perfectly honest-looking outcome
+ * record; that is exactly the shape that walked past 51 assertions before
+ * (section 13's own reason for existing).
  * ──────────────────────────────────────────────────────────────────────────── */
 
-say('\n============ 13 . THE LEDGER ============\n');
+say('\n============ 15 . THE RE-ENTRANT CASH-OUT (SECURITY AUDIT 2026-08-27) ============\n');
+
+section('15abc', () => {
+  /* 15a — the shape the audit measured: a listener that tries every public
+   * mutator at the exact moment a Buster (real or the run-up's sealed death)
+   * is announced. Covers BOTH bust branches — `finalPhase` splits them. */
+  const buster = probeReentrant(M, S(4000, 400), 'buster');
+  ok('15a a listener trying grabRope/eatDot/eatPowerPellet/newRound/forfeitRound AT THE MOMENT a real Buster is announced never moves the balance by anything but the one legitimate settlement',
+     buster.bad === 0 && buster.hit > 0 && buster.runupDeaths > 0 && buster.gameBusts > 0,
+     buster.hit.toLocaleString('en-US') + ' Busters caught (' + buster.runupDeaths.toLocaleString('en-US') +
+     ' run-up deaths, ' + buster.gameBusts.toLocaleString('en-US') + ' in-game busts — the exploitable call site,' +
+     ' js/xlround.js:882) of ' + buster.checked.toLocaleString('en-US') + ' settled rounds, ' + buster.bad +
+     ' ledger mismatches' + (buster.firstBad ? '   first: ' + buster.firstBad : ''),
+     'A SECOND settle() running off the reentrant grab — the balance moves by more (or less, or differently) than the round\'s own final settle event says it should. Also red if no in-game bust was ever reached, because that is the one call site the audit named exploitable and an assertion that never exercises it proves nothing.');
+
+  /* 15b — the SAME listener at the earliest LEGITIMATE cash-out (the 'whole'
+   * event, where ropeIsLive() first turns true). A grab here is not an
+   * exploit — it is Tim's own ruling, "earliest cash-out is your stake back"
+   * — so this proves the fix did not turn a real feature into a refusal. */
+  const whole = probeReentrant(M, S(1200, 150), 'whole');
+  ok('15b the same listener grabbing at the exact instant the meter reads 1.00x (a LEGITIMATE cash-out, not an exploit) still reconciles to the single settlement, exactly once',
+     whole.bad === 0 && whole.wholeEdges > 0,
+     whole.wholeEdges.toLocaleString('en-US') + ' grabbed exactly at 1.00x, of ' + whole.checked.toLocaleString('en-US') +
+     ' settled, ' + whole.bad + ' ledger mismatches' + (whole.firstBad ? '   first: ' + whole.firstBad : ''),
+     'THE FIX OVER-REFUSING — a legitimate earliest grab silently failing, or (the money-relevant direction) still reconciling wrong even when it succeeds.');
+
+  /* 15c — the instance the audit's own three findings did not name: the
+   * 5000x cap's own forced settle(), which used to run unconditionally after
+   * a 'dot' announcement that a listener could already have grabbed on. */
+  const cap = probeCapReentrant(M, X, S(1500, 150));
+  ok('15c the same shape at the 5000x cap (a second, latent instance the audit did not name — the cap\'s own forced settle used to run unconditionally after an announcement a listener could already have grabbed on)',
+     cap.bad === 0 && cap.reached > 0,
+     cap.reached.toLocaleString('en-US') + ' rounds forced to the capping dot, ' + cap.checked.toLocaleString('en-US') +
+     ' settled, ' + cap.bad + ' ledger mismatches' + (cap.firstBad ? '   first: ' + cap.firstBad : ''),
+     'THE CAP\'S OWN SETTLE() DOUBLE-CREDITING — measured with settle()\'s guard removed: CONTROL 9 below is exactly this mutation and must turn this assertion red.');
+});
+
+await asyncSection('15d', async () => {
+  /* 15d — SECURITY AUDIT 2026-08-27, finding 3. `commitWithSeed` /
+   * `commitSyncWithSeed` let a caller supply the SERVER SEED BYTES
+   * THEMSELVES — exactly what an attacker needs to seal a live round on a
+   * seed searched offline for a favourable tape. Same shape as 1d's digest
+   * seam, same guard, checked the same way: load a "browserish" instance
+   * (`{document:{}}`, same as 1d and 14c) and prove BOTH exported functions
+   * refuse to exist there, while the ordinary `M.commitSyncWithSeed` used by
+   * every other assertion in this file (loaded WITHOUT a document) keeps
+   * working — a guard that also broke Node would be indistinguishable from
+   * a guard that broke nothing. `commit()` itself — the browser bet path a
+   * real player uses, which always mints its own seed via
+   * `crypto.getRandomValues` and never accepts a caller-supplied one — is
+   * proven to still work in a browserish global too, so the guard is shown
+   * to land on the SURFACE, not on the feature. */
+  const seed = seedFrom(mkRng(0xF3F3F3));
+  const cs = CS0;
+  let normalWorked = false;
+  try {
+    const st = M.makeState();
+    normalWorked = M.commitSyncWithSeed(st, seed, cs) === true && st.phase.kind === 'runup';
+  } catch (e) { normalWorked = false; }
+
+  let cwsThrew = '', cswsThrew = '';
+  const browserish = loadRound(XLROUND_SRC, { document: {} });
+  try { browserish.commitWithSeed(browserish.makeState(), seed, cs); }
+  catch (e) { cwsThrew = (e && e.message) ? e.message : String(e); }
+  try { browserish.commitSyncWithSeed(browserish.makeState(), seed, cs); }
+  catch (e) { cswsThrew = (e && e.message) ? e.message : String(e); }
+
+  /* and the ordinary in-browser BET FLOW — commit(), which mints its own
+   * seed and never accepts one — still works where a document exists. Give
+   * it a synchronous digest (browserish has none installed) via a fake
+   * crypto.subtle so commit()'s async path can resolve in this harness. */
+  let commitStillWorks = false, commitPhase = '';
+  const browserish2 = loadRound(XLROUND_SRC, {
+    document: {},
+    crypto: {
+      getRandomValues: (arr) => { for (let k = 0; k < arr.length; k++) arr[k] = (k * 7 + 3) & 255; return arr; },
+      subtle: { digest: async (_algo, buf) => new Uint8Array(REAL_SHA(new Uint8Array(buf))).buffer },
+    },
+  });
+  const st2 = browserish2.makeState();
+  const ok2 = await browserish2.commit(st2);
+  commitStillWorks = ok2 === true;
+  commitPhase = st2.phase.kind;
+
+  ok('15d commitWithSeed/commitSyncWithSeed refuse to exist where a document does, and commit() (the real browser bet flow, which mints its own seed and never accepts one) still works there',
+     normalWorked &&
+     cwsThrew.indexOf('no commitWithSeed in a browser') >= 0 &&
+     cswsThrew.indexOf('no commitSyncWithSeed in a browser') >= 0 &&
+     commitStillWorks && commitPhase === 'runup',
+     'Node: commitSyncWithSeed ' + (normalWorked ? 'worked' : 'FAILED') + ' · browserish: commitWithSeed threw "' +
+     cwsThrew + '", commitSyncWithSeed threw "' + cswsThrew + '" · browserish commit() ' +
+     (commitStillWorks ? 'still worked, phase ' + commitPhase : 'BROKE'),
+     'AN ATTACKER SEALING A LIVE ROUND ON A SEED THEY CHOSE — the export not throwing in a browser — or, in the other direction, the guard breaking the ordinary player bet flow it must not touch.');
+});
 
 section('13', () => {
   const kindRows = SETTLE_KINDS.map(k => k + ' ' + (LEDGER.kinds[k] || 0).toLocaleString('en-US')).join(' · ');
