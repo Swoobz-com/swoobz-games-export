@@ -1,19 +1,13 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Opus 5 session. **Read 🔴 SESSION 25 first — the security-audit findings 1/3 are FIXED
-(finding 4 analyzed, not applied), nothing committed. Then 🟤 SESSION 24, a short delta on 🟢
-SESSION 23, which is a complete zero-context brief, and it GOVERNS. Then ⬜ SESSION 22b for the
-security work, then ⚪ SESSION 22,
-which governs the ROUND. Then 🟡 SESSION 21, which governs the MONEY design and its reasoning, and which Tim cleared
-the chat right after writing, so it is the only record of that design conversation. Then the 🟣 SESSION 18 BRIEF, which governs the BOARD and
-is a complete zero-context brief, then 🔵 SESSION 20 for how the board got wired in
-(its MONEY numbers are superseded by session 21), then 🟠 SESSION 19 for the levitating dots.** After it, the 🟢 SESSION 17 BRIEF still governs everything
-that is not the board. Older note: **Read the 🟢 SESSION 17 BRIEF below — it is a complete zero-context
-brief, it GOVERNS wherever it disagrees with an older block, and its §1 is a dirty working tree you
-must deal with before you run anything.** The two blocks above it (the STANDING RULES and the
-PINNED REFERENCE PATHS) are both still in force. Then the SESSION 16 block for Tim's six disposed
-items, "WHAT THIS GAME IS" for the sixty-second version of the game itself, and the SESSION 15
-long-form record for the detail behind any number you need to trust.
+For the next Fable 5 session. **Read 🔴 SESSION 25 first — it is the newest, it is a complete
+zero-context brief, and it GOVERNS.** It carries the state, Tim's rulings, the run-book with the
+current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
+ordered next steps. Then 🟤 SESSION 24 for the art-direction record and the two §5.5 fixes,
+🟢 SESSION 23 for how the engine and board got here, ⬜ SESSION 22b for the security work in
+detail, ⚪ SESSION 22 for the ROUND, 🟡 SESSION 21 for the MONEY design and its reasoning (Tim
+cleared the chat right after it, so it is the only record), and the 🟣 SESSION 18 BRIEF for the
+BOARD. Older blocks are a record of what was true then, not an instruction for now.
 User is **Tim** (writes Dutch and English; reply in whichever he used).
 
 **Newest first: SESSION 17 (2026-08-22) → SESSION 16 → SESSION 15 → …** Every block is dated; an
@@ -24,7 +18,7 @@ This game: `swoobah-man/` — open it by double-clicking `index.html` (zero buil
 
 ---
 
-# 🟣 SESSION 18 BRIEF — THE XL BOARD. READ THIS FIRST; IT GOVERNS.
+# 🟣 SESSION 18 BRIEF — THE XL BOARD. Governs the BOARD only; 🔴 SESSION 25 governs everything else and supersedes this block wherever they disagree.
 
 *Written 2026-08-23 for the next Opus 5 session. This block supersedes the 18a–18h blocks below
 it on every point of disagreement — those are kept as the working record, not as instructions.
@@ -181,63 +175,265 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
-# 🔴 SESSION 25 (2026-08-27) — SECURITY AUDIT FINDINGS 1, 3, 4: FIXED (1, 3), ANALYZED (4).
-NOT COMMITTED.
+# 🔴 SESSION 25 (2026-08-27) — SECURITY, THE APPENDIX, AND THE BUSTER LEARNS TO SEARCH. START HERE.
 
-*Codotty run, dispatched off SESSION 24's §2b "SECURITY AUDIT 2026-08-27" (LEAK FOUND, six
-findings banked, nothing fixed). Tim authorized findings 1, 3, 4 this pass; findings 2, 5, 6
-remain untouched/deferred. Starting HEAD `8de6cd6`. Full evidence in
-`BUILD-REPORT-2026-08-27-security-fix.md` — this block is the pointer + the one-paragraph
-version.*
+*Written by the orchestrator (Fable 5) at the end of the 2026-08-26→27 stretch, for the next
+Fable 5 session. This is a complete zero-context brief: read it top to bottom, then 🟤 SESSION 24
+for the art-direction record and the two §5.5 fixes, 🟢 SESSION 23 for the engine/board state,
+⬜ 22b for the commit-reveal, ⚪ 22 for the round, 🟡 21 for the money, 🟣 18 for the board.*
+**Tim writes Dutch — reply in Dutch. Code, comments and this file stay in English.**
+**HEAD `23a18ef`** on `swoobah/mobile-p0-and-mote-discipline`. Verify with `git log --oneline -16`
+before trusting anything below.
 
-**Fix 1 — the re-entrant cash-out on the losing event.** `js/xlround.js` now settles BEFORE it
-announces a real Buster at BOTH bust call sites (the exploitable game-phase one and the
-non-exploitable run-up one, for consistency), AND `settle()` itself carries a general
-re-entrancy guard (`if (s.phase.kind !== 'runup' && s.phase.kind !== 'game') return false;`) that
-makes a second `settle()` call, from any emit site, present or future, a documented no-op. Both
-are load-bearing and deliberately overlapping — proven by reverting each alone and showing neither
-alone reproduces a ledger-visible defect, only reverting both does (CONTROL 8). The audit also
-surfaced a FOURTH latent instance the original three findings didn't name: the 5000x cap's own
-forced settle() could double-credit the same capped payout via the same shape (CONTROL 9).
-`js/xlplay.js` needed NO change — audited and hash-confirmed unchanged; its only 'buster' handler
-never reads `phase.kind`/`outcome`.
+---
 
-**Fix 3 — commitWithSeed/commitSyncWithSeed exported to the page.** Guarded exactly like
-`__privateSeam` (`root.document` check, throws in any real page), but as NEW wrapper functions on
-the export object — the RAW functions stay reachable from `commit()`'s own internal call (the
-real player bet flow, which always mints its own seed and never accepts a caller-supplied one), so
-the guard closes the attacker surface without touching the ordinary bet path. `_qa-xl-play.mjs`'s
-own in-page seeding (`R.commitWithSeed` called directly inside a real Chrome page, twice) had to
-be rerouted through a `crypto.getRandomValues` monkeypatch + the public `commit()` — same
-determinism, different door.
+## 0 · The one-paragraph state
 
-**Fix 4 — `js/round.js` (the legacy 25×50 game).** ANALYSIS ONLY, no edit, per instruction —
-options with costs are in the chat transcript of this run (not re-typed into a file); short
-version: neutralizing `index.html`'s reachability is cheap but doesn't close the leak in the file
-itself; a minimal WeakMap-style fix mirroring `js/xlround.js`'s own pattern was drafted (not
-applied) and is LOWER-RISK than first feared — a narrow grep found exactly ONE consumer of
-`s.survived` in `js/game.js` (9,290 lines, still not exhaustively audited), gated behind
-`phase==='settled'`, and ZERO consumers of the leaked `serverSeedHex`/`uNum` — but it still touches
-the PROTECTED `round.js` hash pin and an unaudited 9,290-line file, so it was not applied without
-Tim's explicit go.
+The engine is done, the board plays, and **the art has started**. This stretch closed SESSION 23's
+two §5.5 fixes, took the art from zero to an approved rope + CASHOUT sign, **re-shaped the
+cash-out on a ruling from Tim that exposed a real design gap**, ran a **security audit that found
+a live money exploit and fixed it**, and gave the Buster a second approach script. Every gate is
+green and every gate has teeth proven by must-fail controls. **Nothing is waiting on a maker —
+the next moves are Tim's two security decisions and then the art wiring.** No credits may be
+spent without his explicit per-batch go.
 
-**Gates:** `_qa-xl-round.mjs 190000` all green (81/81, new section 15 + CONTROL 8/9 = 9/9 red);
-`_qa-xl-money.mjs 300000` all green (unaffected, xlmath.js untouched); `_qa-xl-play.mjs` 52/52
-(new `11c`); mutation sweep 19 caught / 1 equivalent (M06) / 0 missed, unchanged from before this
-pass; a 4-seed byte-identity replay against the pre-fix module (HEAD `8de6cd6`) is byte-identical
-on every field. **One exception, explained not hidden:** `_vero-xlround-probe.mjs` is 30/31 —
-`C6a` tested a HISTORICAL claim ("a weakened `ropeIsLive` alone causes a double settle") that the
-NEW general guard now also prevents, so the claim it was built to confirm is no longer true — a
-safety improvement making an old regression-check stale, not a new defect. Not edited (that file
-is independent and hand-transcribed from spec on purpose); flagged for whoever owns it next.
+## 1 · What this stretch built — 15 commits, newest first
 
-**All six protected files verified byte-identical**: `math.js 1ac89c85 · round.js ef1de09a ·
-tables.js adf5f71c · entities.js 093c2fda · xlmath.js 4e5b626e · boardxl.js f28c0d77`.
-`xlround.js 09decefa -> 14a24fff`. `xlplay.js 04cbc428 -> 04cbc428` (unchanged).
+```
+23a18ef  script-B choreography, captured — the false relief in six frames
+36b55aa  the Buster learns to search — and "NOBODY HERE" becomes a false relief   <- js/xlplay.js
+64b928f  Tim's buster-choreography ruling — two scripts, both open to fake and real
+e8f49ae  bank the seed-timing answer — late drawing is worse, late CLIENT seed is right
+145685f  settle is single-shot now — the losing announcement can no longer pay you  <- js/xlround.js
+8de6cd6  security audit — LEAK FOUND, six findings banked, nothing fixed yet
+aff12ed  Tim's fairness-surface ruling — pre-settle, no public surface yields the outcome
+6be16f7  HANDOFF — the appendix is built, the play gate is 51/10
+31c4b28  the cash-out square opens OFF the ring — Tim's appendix, built and proven  <- js/xlplay.js
+79f421d  Tim's rope-appendix ruling
+049e8b9  style-drift caught and closed — in-scene locks come from the map recipe verbatim
+1a5817d  the art opens with the rope — C basalt+ember, and it HANGS
+a839ed0  HANDOFF gains SESSION 24
+8b5fc3e  UI-SPEC's money copy now describes the XL game                             <- docs
+c3d3ba8  screenToCell tells the truth, and the play gate can prove itself in one run
+```
 
-**Nothing committed.** Working tree carries the three changed files
-(`js/xlround.js`, `_qa-xl-round.mjs`, `_qa-xl-play.mjs`) plus this HANDOFF block and the build
-report, uncommitted, awaiting Tim's review — including the Fix 4 options.
+## 2 · TIM'S RULINGS THIS STRETCH — settled, none may be re-asked
+
+1. **The rope is style C** (basalt fibres with molten-orange glow veins), chosen from a four-style
+   board, and **it HANGS** — the fall is the free end dropping in while the line stays attached
+   above frame; it never fully detaches. Its footprint never covers the board (his words: the dots
+   must stay visible).
+2. **The cash-out is an APPENDIX off the ring** (see §4 — this is the biggest design change of the
+   stretch): a dot-free walkable square outside the lanes that OPENS at 1.00x and glows warm
+   yellow. Entering it is the deliberate cash-out. Passing on the ring does nothing.
+3. **A CASHOUT sign hangs above the rope and blinks** when the rope is live. The sign plate is a
+   blank generated asset; **the word is rendered by the engine in Geist**, never baked into art.
+4. **Pre-settle, no public surface may yield the outcome** (his fear: "mensen kunnen de blockchain
+   gaan aflezen"). On-chain before settle: the hash and nothing else.
+5. **The bust is NOT drawn late.** Tim asked whether the Buster's seed could be minted during
+   play; the answer is no — nothing to commit to means no provable fairness and an operator who
+   could steer. What IS right in his instinct: the **client seed must genuinely come from the
+   player after the server publishes its commitment**. Today the browser mints both halves, which
+   makes that protection theatre. Fix it in the RGS design.
+6. **The Buster gets TWO approach scripts, both open to fake AND real** — the straight approach and
+   the new search ("NOBODY HERE"). If only fakes wandered, wandering would be a TELL; because a
+   real one can also open with the search, it becomes a FALSE RELIEF. Must stay indistinguishable
+   to the beat, and must never become skill-based.
+7. Standing from earlier sessions and still in force: the relight keeps your multiplier; the rope
+   falls on dot 10 but is dead until 1.00x; gates live in git; spawn is (28,23) and the ghost house
+   is decor; the bonus is deferred until after the art; **the flat-$10 convention on every money
+   figure**; hunter and monsters are two art classes; the hunter walks, the monsters fly.
+
+## 3 · THE RUN-BOOK — every gate, how to run it, what green means
+
+Run from `swoobah-man/`. Classic scripts, no build. **Never `taskkill /F /IM node.exe`.** Sims in
+the FOREGROUND. All numbers below were re-run by the orchestrator, not taken from a maker.
+
+| gate | command | green means |
+|---|---|---|
+| play | `node _qa-xl-play.mjs` (~6 min, real Chrome, in-process server) | **66 of 66 assertions, 14 controls red**, each hitting exactly its named assertions |
+| round | `node _qa-xl-round.mjs 190000` (~9 min; **190k is FORCED** — 8c needs N > 184,800) | **81 of 81**, ledger reconciled on 6,228,549 settled rounds, all four settle kinds seen |
+| money | `node _qa-xl-money.mjs 300000` (~2 min) | all green, 13/13 mutations |
+| verifier | `node _vero-xlround-probe.mjs` | **31 of 31**. It transcribes expectations from `docs/SPEC-XL-ROUND.md` BY HAND, never off the module — keep it that way |
+| mutations | `output/vero-xlround/regen.mjs` + `sweep.mjs` | 19 caught, 1 proven equivalent (M06), 0 missed |
+| swoobz | `node _qa-swoobz-{determ,receipt,float,rgc5-structure,rgc5-stake,journey,grind}.mjs` | exit 0 each |
+| bankroll | `node _qa-xl-bankroll.mjs identity` then `run 100000` | identity: 12,500 rounds vs the real modules, 0 mismatches |
+
+**FILE FINGERPRINTS as of HEAD `23a18ef`** — verify before any work, never assert:
+`js/math.js 1ac89c85` · `js/round.js ef1de09a` · `js/tables.js adf5f71c` · `js/entities.js 093c2fda`
+· `js/xlmath.js 4e5b626e` · **`js/xlround.js 14a24fff`** (moved this stretch — the single-shot
+settle) · `js/boardxl.js f28c0d77` · **`js/xlplay.js ab7ae213`** (moved twice — appendix, then the
+choreography).
+
+## 4 · THE APPENDIX — the design change that matters most, and how it was found
+
+Tim asked a plain UX question — *"als de baan 1 weg is kan je er niet omheen sturen?"* — and it
+exposed a defect **every gate had walked past, because the gates drive the MODULE and he was
+asking about the WALK.** The old cash-out square was a ring-road LANE cell carrying a dot; arrival
+order is eat-dot-then-grab; relight needs ALL dots. So after 1.00x a board could never be cleared
+without being cashed out (146 of 154 rope positions), which made the ~5-board ride to the 5000x cap
+**unreachable in the real playable game while the module-level sims said it existed.**
+
+**The fix, his design:** the rope's own rim cell — already outside the lanes, already with exactly
+one lane neighbour — became a **dot-free walkable appendix**. Closed during the run-up (you cannot
+even enter). At 1.00x the path opens and the stone glows warm yellow; stepping in is the cash-out.
+The hunter is fenced out **structurally**, not by a check: only `playerNextCell()` knows the
+appendix, and the hunter still walks the original `nextCell()`.
+**Carry this lesson: a gate that drives the module cannot see a defect that lives in the walk.**
+
+## 5 · THE SECURITY AUDIT — what was found, what is fixed, what is NOT
+
+An adversarial auditor attacked the real build in headless Chrome. **VERDICT: LEAK FOUND.**
+The defence session 22b built HOLDS for the attack it tested (a depth-6 walk of every export and
+state mid-round yields nothing but the eaten mask; `serverSeedHex` is null; the seams throw in a
+page; storage/network/console empty for a whole round; the commitment is a full 64-hex SHA-256 of
+32 CSPRNG bytes). What broke the ruling was elsewhere.
+
+**FIXED this stretch:**
+- **Finding 1 [CRITICAL, ours, and it would have survived the RGS move].** `eatDotGame` announced a
+  fatal Buster BEFORE settling, so during that public announcement the phase was still `'game'` and
+  `ropeIsLive()` was still true: a `subscribe` listener could call the public `grabRope()` inside
+  the announcement of its own death and be paid for a LOST round — settle ran twice and the ledger
+  and the outcome record disagreed. Measured live: 6/6 real Busters converted, one paying
+  **+699,923,000 lamports on a $10 wager**, 300 rounds at **RTP 692.54%**. Now: every fatal path
+  settles BEFORE it announces, AND `settle()` refuses on a non-live phase — two overlapping
+  defences, each proven load-bearing, and the guard closed a **fourth latent site the audit never
+  named** (the 5000x cap's own forced settle).
+- **Finding 3 [CRITICAL].** `commitWithSeed`/`commitSyncWithSeed` were exported to the page — an
+  attacker sealed the live round on a seed they chose (a max-win tape found on try 1). Now behind
+  the same `root.document` guard as `__privateSeam`; Node replay still works.
+
+**STILL OPEN — Tim's calls, and they are the next decisions:**
+- **Finding 2 [CRITICAL, closes with the RGS split].** The server seed is minted IN THE BROWSER
+  (`crypto.getRandomValues` in-page, and that function is patchable by any extension/userscript).
+  The captured seed hashes to the published commitment, and `prfInput`/`drawFromDigest`/
+  `ropeCellForDraw` + `SwoobahXL.runupDeathDot/outcomeFor` are all public, so the tape inverts:
+  measured **120/120 run-up survival, 7/7 exact death dots, 119/119 rope cells**, and a
+  ride-to-one-dot-before-the-bust policy returned **attacker RTP 227.27%**. **This is exactly
+  Tim's fear, confirmed — and the leak is not the chain, it is that the secret lives where the
+  adversary lives.** Until the seed is server-side this build is a DEMO and the page should say so.
+- **Finding 4 [HIGH].** The legacy 25×50 page (`index.html` → `js/round.js`) is wide open:
+  `js/round.js:79/85/86` writes `survived` (the death dot), `serverSeedHex` and `uNum` onto the
+  PUBLIC state AT COMMIT. Proven: read `survived:220` mid-round, ate 220 dots, cashed 3.0119x with
+  certainty. `:83` also truncates the commitment to 128 bits. **Three costed options are in
+  `BUILD-REPORT-2026-08-27-security-fix.md`; the orchestrator recommends option B** (a minimal
+  WeakMap fix mirroring `js/xlround.js`'s own proven pattern — a narrow grep found exactly ONE
+  consumer of `s.survived` in `js/game.js`, already gated behind `phase==='settled'`, and ZERO
+  consumers of the leaked seed fields). It touches a PROTECTED file and an unaudited 9,290-line
+  file, so it needs Tim's explicit go.
+- **Finding 5 [MEDIUM].** `__play()` hands out `play.hunter.__sealedFake` before the reveal — and
+  script B **widened that window from 620ms to 1032ms** (commented at the seal). The file's own
+  one-read rule is enforced by a SOURCE GREP that cannot see a whole-object getter; make it a
+  RUNTIME assertion over the object graph when this is fixed.
+- **Finding 6 [LOW].** `SwoobahXLPlay`, `SwoobahBoardXL`, `SWOOBAH_MAP_XL` are not frozen.
+- **UNVERIFIED, do not read as clean:** a statistical timing attack on `crypto.subtle`, service
+  workers/cache/WebRTC, and an exhaustive audit of `js/game.js`.
+
+**THE ON-CHAIN RULE, adopted:** *before settle the only outcome-related datum that may be public is
+the HASH; anything combinable with public knowledge to reproduce a draw is a reveal, whatever field
+it sits in.* Named leak paths to avoid: seed or derived value in calldata/contract field
+pre-settle; **mempool visibility of the reveal tx while the player can still act**; a VRF/oracle
+word landing mid-round (a VRF may only be a pre-commit input, fulfilled and hashed before the walk
+starts); per-dot events carrying raw draws; `private` Solidity storage (readable via
+`eth_getStorageAt`); block-data-derived seeds; truncated commitments.
+
+## 6 · THE BUSTER'S TWO SCRIPTS — built, and why it cannot be read or exploited
+
+**Script A** (unchanged): spawn 11 squares out, walk at the player, arrive adjacent, beat.
+**Script B** (new, ~1 in 4): spawn 11 squares from a SEARCH square, walk onto it, hold 350ms under
+a fixed `NOBODY HERE`, then the seal is read ONCE — a fake withdraws, a real TURNS and walks leg 2
+into script A's own beat.
+
+- **Indistinguishable:** the script, the spawn cell and the search square all derive from the
+  PUBLIC `serverSeedHashHex` + the dot (salted FNV-1a), never from the sealed boolean — the same
+  technique the spawn ring already used. Proven: byte-identical frames to the turn, **first
+  difference at frame 64 at dt=16 AND frame 79 at dt=13**, both exactly `floor((682+350)/dt)`, so
+  the identity is STRUCTURAL, not a lucky frame number (the verifier re-derived it at two frame
+  periods rather than trusting one). Script choice identical for forced-fake and forced-real over
+  200 (seed,dot) pairs, 0 mismatched. B measured at 25.5% over 400 pairs.
+- **Cannot move money:** the whole choreography runs in HELD time and now also AFTER settle, so it
+  consumes no dot and calls no round mutator. The engine is byte-frozen. "Appears in time" is
+  automatic — time is stopped. **Not skill-based** for the same reason: nothing the player can do
+  during the hold changes anything.
+- **Hold budget:** A-fake 1054ms, B-fake 1466ms, E = 1157ms at 1-in-4 → **10.41s per 450-dot round
+  against 9.49s before (+9.8%)**. `HUNTER_SEARCH_MS` (350) is the one knob if Tim wants it tighter.
+- Visual record: `output/shots-scriptb/_SCRIPT-B-story.png` (six frames, stages traced live off
+  `play.hunter.stage`).
+
+## 7 · THE LEARNINGS — what this stretch paid for. Do not re-pay them.
+
+**Gates and instruments (the expensive class):**
+- **A monkey-patch spy on a FROZEN module is a DEAD INSTRUMENT.** The first appendix gate proved
+  "grabRope was never called" with a patch that silently never attached, so the check could not
+  fail. Count inside the layer you own (the `play.eatCalls` precedent → `play.grabAsks`) and
+  **prove the counter live under a control**.
+- **The orchestrator then wrote the mirror-image bug into his own assertion** — `extraCredit === 0`
+  where `extraCredit` is a BigInt, so it could never pass. Check types when you write a condition
+  in a gate; a check that can never pass and one that can never fail are the same disease.
+- **A safety improvement can make an old regression check STALE — and you must not wave it away.**
+  The new settle guard made verifier check `C6a` (which asserted a historical double-settle hazard
+  reproduces) go red. The correct order is: **update the CONTRACT first** (`docs/SPEC-XL-ROUND.md`
+  now publishes "settle IS SINGLE-SHOT"), **re-transcribe the probe expectation from that text**
+  (never from the module), **then prove teeth** — removing the guard turns C6a red with 300/300
+  double settles and 3,000,000,000 lamports of extra credit.
+- **Anchor drift, third occurrence:** a refactor merged a control's anchor line into a combined
+  `var` statement and `fasthunter` went FALSE GREEN. Re-run every control after every edit, and
+  keep anchor lines unmerged with a comment saying why.
+- **A gate that drives the MODULE cannot see a defect that lives in the WALK** (see §4).
+- **A leak audit must ATTACK in a real browser**, not read code: the three criticals were all found
+  by running, and the reassuring parts were only trustworthy because a depth-6 object walk returned
+  empty.
+
+**Art:**
+- **In-scene art style-locks come VERBATIM from the map recipe** in `~/.claude/memory/
+  swoobz-map-generation-prompt.md`. Hand-authored locks drifted the magma from hue 10°/sat 0.95 to
+  hue 21–24°/sat 0.63–0.70 (a peach wash) and turned round cobbles into rectangular pavers —
+  **Tim caught it, measurement confirmed it**. Add "the magma is DEEP SATURATED RED-ORANGE, never
+  pale/peach/yellow-washed" and a no-rectangular-paving negative.
+- **The board's camera is anisotropic: a ground circle reads ~1.13× TALLER than wide** (measured
+  through the homography — which only became measurable in node because of this stretch's
+  `screenToCell` fix). Any floating round object must follow it; a frontally-generated ring looks
+  wrong and Tim will say so.
+- **Never bake text into generated art.** The CASHOUT sign is a blank plate; the word is engine-
+  rendered in Geist. Both engines print **three decimals below 10x** — a 2dp suggestion like
+  "0.03x" is a string the engine cannot produce.
+- **Mock numbers in specs must be real table readouts.** 12.80x is not on the ladder; rung 730 is.
+- Keying: generate on a flat screen the subject does not wear, then `colorkey` + `despill`; measure
+  the result (first frame max-alpha 0, zero green-dominant edge pixels) instead of eyeballing.
+
+## 8 · WHAT TO DO NEXT — in this order
+
+1. **Ask Tim for the two security decisions** (§5): the legacy page (recommend option B) and
+   whether to start the RGS/server-seed split. Until finding 2 is closed the build is a DEMO;
+   consider saying so on the page as a cheap honest step.
+2. **Then the art wiring, which needs no credits:** put the approved assets on the placeholders in
+   `js/xlplay.js` — the ART CONSTANTS block plus `drawPlayer()`, `drawRope()`, `drawHunter()`.
+   For the rope that means: the hanging fall clip (`output/rope-preview/rope-hang-alpha-graded.webm`),
+   the sign plate (`sign-alpha.png`) with the engine-rendered blinking word, the appendix's warm
+   yellow glow, and the hover/contact shadows. Reference composite:
+   `output/rope-preview/FULL-appendix-open.png`. **The play gate must stay green and a new
+   assertion must prove the blink starts only at 1.00x.**
+3. **Then the IGNITE clip on Tim's go** (~29 cr): the rope going from dead basalt to gold at 1.00x.
+   Anchor + one Seedance clip, same method as the fall (empty-green `start_image`, the anchor as
+   `end_image`, so the last frame IS the pose the engine freezes on).
+4. **Then jesse** — the fresh-player comprehension gate. The specific question this build needs
+   answered: does a stranger understand that the glowing square off the ring is the way out?
+5. Only after that, the deferred bonus (`'power-pellet'` is the hook).
+
+## 9 · HOW TO OPERATE — the method that produced this stretch
+
+- **Maker → verifier loops, always. Nothing lands on a maker's own report.** Both FAIL verdicts
+  this stretch came from independent verification of things whose self-reports were all green.
+  **Re-run the decisive numbers yourself before they reach Tim or this file.**
+- **Briefs carry:** context, task, constraints (protected files WITH hashes), expected output with
+  quoted-evidence requirements, and a verification criterion the agent cannot argue around.
+- **Protected-file fences are proven with `git hash-object`,** never asserted.
+- **Bank every ruling the moment Tim makes it,** with his words. He clears chats; this file is the
+  only memory. Cross-project lessons additionally go to `~/.claude/memory/`.
+- **Tim reads pictures faster than prose.** A composite on the real plate, a six-frame strip, a
+  side-by-side — that is what gets a decision. Never present a mock as if it were the real render:
+  when a preview was model-painted rather than composited from real assets, say so in the same
+  breath (this stretch shipped one of each and labelled them).
 
 ---
 
