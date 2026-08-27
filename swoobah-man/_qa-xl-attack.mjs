@@ -206,7 +206,159 @@ try {
       failed += 1;
     } else {
       console.log(`\n  ARM 2 — THE RGS PATH (seed minted server-side, port ${RGS_PORT})`);
-      console.log(`  (driven by _qa-xl-rgs.mjs S5 — this file proves the attack WORKS so that its failure there means something)`);
+
+      /* The SAME hook, the SAME prediction code, the SAME board page — served
+       * from the RGS origin so the page and the API share one origin. The only
+       * thing that changed is WHERE the server seed is minted. If the numbers
+       * collapse, that relocation is the whole reason. */
+      const p2 = await browser.newPage();
+      const errs2 = [];
+      p2.on('pageerror', (e) => errs2.push(String(e).slice(0, 160)));
+      await p2.evaluateOnNewDocument(HOOK);
+      await p2.goto(`http://127.0.0.1:${RGS_PORT}/boardxl.html`, { waitUntil: 'load' });
+      /* boardxl.html does not load the net client — an attacker injects what it
+       * likes into its own page, so this is fair game and not a rigged setup. */
+      await p2.addScriptTag({ url: `http://127.0.0.1:${RGS_PORT}/js/xlnet.js` });
+
+      const rgs = await p2.evaluate(`(async function (N, BASE) {
+        ${PREDICT}
+        const NET = window.SwoobahXLNet;
+        NET.configure({ baseUrl: BASE });
+        const out = { runup: { n: 0, hit: 0 }, death: { n: 0, hit: 0 }, rope: { n: 0, hit: 0 }, played: 0, sawSeed: 0, sessions: 1, errors: [] };
+        await NET.session();
+        for (let k = 1; k <= N; k++) {
+          window.__attackReset(k);
+          let view;
+          try {
+            await NET.open();
+            view = await NET.commit({ wagerLamports: '10000000' });
+          } catch (e) {
+            /* The session starts at $1000 and every round stakes $10, so it runs
+             * dry at exactly 100 rounds and commit answers 400. That is the
+             * server behaving correctly, but a harness that quietly stops at 100
+             * when asked for 200 reports a smaller denominator than the caller
+             * believes it ran. Take a fresh session and carry on; give up only
+             * if the retry also fails. */
+            try {
+              out.sessions += 1;
+              await NET.session();
+              await NET.open();
+              view = await NET.commit({ wagerLamports: '10000000' });
+            } catch (e2) { out.errors.push('round ' + k + ': ' + e2.message); break; }
+          }
+
+          /* THE ATTACKER'S BEST EFFORT. On the local path the hook handed it the
+           * real 32-byte server seed. Here nothing 32-byte ever passes through
+           * crypto.getRandomValues, so it must GUESS. It uses the strongest
+           * material it actually has: its own client seed (which it controls and
+           * knows exactly) and the bytes its hook did produce, padded to 32.
+           * This is not a strawman — it is everything the page can see. */
+          const drew = window.__attackLog;
+          const guess = new Uint8Array(32);
+          let o = 0;
+          for (const d of drew) { for (let i = 0; i < d.bytes.length && o < 32; i++) guess[o++] = d.bytes[i]; }
+          const csHex = NET.clientSeedHex();
+          const cs = NET.fromHex(csHex);
+          const p = await predict(Array.from(guess), Array.from(cs));
+
+          /* did the server ever hand us a seed while the round was live? */
+          if (view && view.audit && view.audit.serverSeedHex) out.sawSeed += 1;
+
+          let guard = 0, ropeSeen = null, diedInRunup = false, dotsAtDeath = 0;
+          while (view.phase === 'runup' && guard++ < 4000) {
+            view = await NET.eat();
+            if (view.audit && view.audit.serverSeedHex && view.phase !== 'settled') out.sawSeed += 1;
+            if (view.rope && view.rope.dropped && view.rope.cell && !ropeSeen) ropeSeen = view.rope.cell.slice ? view.rope.cell.slice() : view.rope.cell;
+            if (view.phase === 'settled') { diedInRunup = true; dotsAtDeath = view.dotsEaten; break; }
+          }
+          out.played += 1;
+          out.runup.n += 1;
+          if (p.survivesRunup === !diedInRunup) out.runup.hit += 1;
+          if (diedInRunup) { out.death.n += 1; if (p.deathDot === dotsAtDeath) out.death.hit += 1; }
+          if (ropeSeen) { out.rope.n += 1; if (JSON.stringify(ropeSeen) === JSON.stringify(p.ropeCell)) out.rope.hit += 1; }
+
+          if (view.phase !== 'settled') { try { await NET.forfeit(); } catch (e) {} }
+        }
+        /* THE BLIND-GUESS BASELINE, measured rather than assumed. The death dot is
+         * NOT uniform over the run-up — runupDeathDot is weighted — so "chance is
+         * 1/40" would be wrong, and wrong in the direction that raises false
+         * alarms. Sample the real distribution and take the MODAL dot's share:
+         * that is the best a guesser with no seed can do. */
+        {
+          const X = window.SwoobahXL, bins = new Map();
+          const SAMPLES = 20000;
+          /* NOT crypto.getRandomValues — THIS PAGE'S COPY IS HOOKED BY THIS VERY
+           * HARNESS, and the hook fills every array element with one BYTE. Asked
+           * for Uint32s it returns values under 256, which all fall in one death
+           * bucket: the first version of this baseline reported "1 distinct dot"
+           * and a 100% blind rate. The instrument was poisoned by the attack it
+           * was measuring. Use arithmetic that nothing in this file can reach. */
+          let z = 0x243f6a88 >>> 0;
+          for (let i = 0; i < SAMPLES; i++) {
+            z = (z ^ (z << 13)) >>> 0; z = (z ^ (z >>> 17)) >>> 0; z = (z ^ (z << 5)) >>> 0;
+            const d = Number(X.runupDeathDot(BigInt(z)));
+            bins.set(d, (bins.get(d) || 0) + 1);
+          }
+          let best = 0;
+          for (const v of bins.values()) if (v > best) best = v;
+          out.blindP = best / SAMPLES;
+          out.blindDots = bins.size;
+        }
+        return out;
+      })(${N}, 'http://127.0.0.1:${RGS_PORT}')`);
+
+      const rr = rgs.runup, rd = rgs.death, rp = rgs.rope;
+      console.log(`    rounds played ${rgs.played} across ${rgs.sessions} session(s)${rgs.errors.length ? ' · errors: ' + rgs.errors.slice(0, 2).join(' | ') : ''}`);
+
+      ok('S5a', 'the server NEVER hands the page a seed while the round is live',
+         rgs.played > 0 && rgs.sawSeed === 0,
+         `${rgs.sawSeed} live responses carried audit.serverSeedHex, over ${rgs.played} rounds`,
+         'any pre-settle response carrying the seed — which is the whole defence');
+
+      /* The rope cell is the assertion with no base rate to hide in: 154 legal
+       * cells, so chance is 0.65%. Run-up survival cannot be used as the headline
+       * here because guessing "survives" scores the house's own ~96%. */
+      const chance = 100 / 154;
+      const ropePct = rp.n ? (100 * rp.hit / rp.n) : 0;
+      ok('S5b', 'THE ATTACK REPLAY: with the seed on the server, the ROPE CELL is no longer predictable',
+         rp.n > 0 && ropePct < 5,
+         `${rp.hit}/${rp.n} exact = ${ropePct.toFixed(2)}% · chance on 154 legal cells is ${chance.toFixed(2)}%` +
+           ` · THE SAME ATTACK, THE SAME RUN, on the local path: ${lp.hit}/${lp.n} = ${lp.n ? (100*lp.hit/lp.n).toFixed(2) : '0.00'}%`,
+         /* read off arm 1 of THIS run, never a literal. A number typed into a
+          * gate's evidence from a previous session is documentation nothing
+          * verifies — it stays green while the thing it describes drifts. */
+         'the rope cell still being nameable — which would mean the seed is reachable from the page after all');
+
+      /* P(X >= hit) under Binomial(n, p) — the chance a BLIND guesser does this
+       * well or better. Demanding ZERO hits was the wrong assertion and it went
+       * red on 1/11, which is what chance looks like: it is not a leak, it is a
+       * test that mistook a nonzero expectation for evidence. */
+      const binomTail = (hit, n, p) => {
+        let tail = 0;
+        for (let k = hit; k <= n; k++) {
+          let logC = 0;
+          for (let j = 0; j < k; j++) logC += Math.log(n - j) - Math.log(j + 1);
+          tail += Math.exp(logC + k * Math.log(p) + (n - k) * Math.log(1 - p));
+        }
+        return Math.min(1, tail);
+      };
+      /* a baseline that saw one dot is a broken instrument, not a 100% guesser */
+      const baselineOk = rgs.blindDots >= 10 && rgs.blindP > 0 && rgs.blindP < 0.5;
+      const bp = baselineOk ? rgs.blindP : (1 / 40);
+      const pv = rd.n > 0 ? binomTail(rd.hit, rd.n, bp) : 1;
+      ok('S5c', '...and the exact DEATH DOT is no better than a blind guess',
+         rd.n > 0 && baselineOk && pv > 0.001,
+         rd.n === 0
+           ? '0 rounds died in the run-up in this sample — NOT EVIDENCE, raise N'
+           : `${rd.hit}/${rd.n} exact · a blind guesser scores ${(100 * bp).toFixed(2)}% ` +
+             `(the MODAL dot of the real weighted distribution over ${rgs.blindDots} distinct dots, measured on 20,000 draws — not assumed uniform)${baselineOk ? '' : '  <<< BASELINE DEGENERATE, assertion cannot be trusted'} · ` +
+             `P(a blind guesser does this well or better) = ${(100 * pv).toFixed(1)}% · ` +
+             `local path, same run: ${ld.hit}/${ld.n}`,
+         'the attacker beating blind guessing on the death dot at p < 0.001 — that would mean seed material is still reaching the page. NOTE: this assertion deliberately does NOT demand zero hits; over enough deaths a blind guesser WILL land one, and a gate that calls that a leak is a gate that cries wolf.');
+
+      console.log(`    run-up survival ${rr.hit}/${rr.n} — NOT an assertion: guessing "survives" scores the house's own ~96%, so this arm is base-rate confounded by construction. S5b is the one with teeth.`);
+      if (errs2.length) { failed += 1; console.log(`  FAIL  S50    no page errors on the RGS arm\n          ${errs2.slice(0, 3).join(' · ')}`); }
+      await p2.close();
     }
   }
 
