@@ -260,9 +260,9 @@
    * plate mid-run, and the plate comes back filtered slightly differently. It is
    * a real defect and not a gate quirk: it is the whole board flickering by a
    * shade the first time a rope is on screen. */
-  var ROPE_ART_SRC = 'output/rope-preview/rope-hang-landed.png';
-  var ROPE_ART_ANCHOR_X_FRAC = 0.4985;  // the coil's centre, as a fraction of the file
-  var ROPE_ART_ANCHOR_Y_FRAC = 0.8688;
+  var ROPE_ART_SRC = 'output/rope-preview/rope-C2-hang-landed.png';
+  var ROPE_ART_ANCHOR_X_FRAC = 0.4971;  // the coil's centre, as a fraction of the file
+  var ROPE_ART_ANCHOR_Y_FRAC = 0.8651;
   var ROPE_ART_COIL_CELLS = 1.35;       // how wide the coil is drawn, in squares
 
   /* THE COLD LIGHT ON A DEAD ROPE, and the gold that replaces it.
