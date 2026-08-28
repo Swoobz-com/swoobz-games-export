@@ -30,6 +30,21 @@
  * block because they are presentation too, but they are listed separately: a
  * sprite swap must not change them, and RG-C5 requires them to be constants.
  *
+ * ── ART LANDED: THE ROPE (2026-08-28). THE OTHER TWO ARE STILL CIRCLES ─────
+ *
+ * Tim approved the rope, so drawRope() now blits his art — the landed frame of
+ * `rope-hang-alpha-graded2.webm`, plus the blank CASHOUT plaque with the word
+ * rendered here in Geist, plus the appendix's warm-yellow glow. THE PLAYER AND
+ * THE HUNTER ARE UNCHANGED and are still deliberate placeholder circles: no
+ * asset for either exists on disk yet.
+ *
+ * That put the first and only asset machinery in this file into the ART LOADER
+ * below. It is deliberately the same shape as js/boardxl.js's plate loader —
+ * `new Image()`, a ready flag, an `onerror` that NAMES THE FILE — and it has
+ * one extra rule this file needs and that one does not: EVERY DRAW FALLS BACK
+ * TO THE CIRCLE WHILE THE ASSET IS NOT READY. A board that draws nothing is a
+ * board that lies about where the rope is.
+ *
  * ── ⚠ THE HUNTER RULE — the load-bearing requirement of this file ──────────
  *
  * SPEC-XL-ROUND section 5 and HANDOFF section 7b: the round module emits a real
@@ -177,14 +192,164 @@
    * still reads as a dot. */
   var ROPE_RADIUS_CELLS = 0.55;
   var ROPE_RING_FRAC = 0.72;
-  var ROPE_DEAD_STROKE = '#767f92';     // structural steel — deliberately not an accent
+  /* ⚠ RE-MEASURED 2026-08-28, WHEN THE CIRCLE BECAME A SPRITE. This was
+   * '#767f92' — the stroke the placeholder ring was drawn in, and therefore
+   * exactly the ink the gate found at 0.62..0.82r. The dead rope now paints its
+   * own ink there, so the constant follows the paint rather than the other way
+   * round: 113,90,109 measured on the seed-11 cell and 117,95,114 on seed 70's,
+   * which is Tim's basalt under ROPE_DEAD_LIGHT. _qa-xl-play.mjs 1b asks that
+   * the object's ink be within 55 of THIS number, so it is now a recorded
+   * measurement and not a preference — CHANGE THE SPRITE OR THE LIGHT AND THIS
+   * HAS TO BE RE-MEASURED, which is precisely what 1b going red would be
+   * telling you. It still paints: it is the fallback ring's stroke below.
+   * (121,85,106 and 124,89,111 as re-measured after the light became a screen.) */
+  var ROPE_DEAD_STROKE = '#7a576c';
   var ROPE_DEAD_FILL = 'rgba(9,11,16,0.72)';
   var ROPE_DEAD_WIDTH_FRAC = 0.34;
   var ROPE_LIVE_FILL = '#ffd166';
   var ROPE_LIVE_CORE = '#fffbe8';
   var ROPE_LIVE_HALO = 'rgba(255,209,102,0.42)';
+  var ROPE_LIVE_HALO_EDGE = 'rgba(255,209,102,0)';   // the same gold, faded out
   var ROPE_LIVE_HALO_FRAC = 1.40;
   var ROPE_LIVE_CORE_FRAC = 0.34;
+
+  /* ── THE ROPE'S REAL ART (2026-08-28) ────────────────────────────────────
+   *
+   * Tim's approved rope: style C, basalt+ember, "it should be a hanging rope".
+   * The file is ONE FRAME of `output/rope-preview/rope-hang-alpha-graded2.webm`
+   * — its LAST frame, the landed pose — cropped to its own alpha box.
+   *
+   * ⚠ WHY A STILL AND NOT THE CLIP. Three independent reasons, any one of them
+   * decisive:
+   *   1  boardxl.html's frame loop EXISTS ONLY WHILE SOMETHING IS MOVING, and
+   *      _qa-xl-play.mjs counts requestAnimationFrame calls to prove it stops.
+   *      A <video> layer would show whatever frame the decoder happened to be
+   *      on when the loop last painted, and would jump when it woke up.
+   *   2  the gate drives the page in MANUAL mode (`__setManual(true)` + an
+   *      explicit repaint), so a decoder running on wall-clock time makes every
+   *      ink sample in sections 1 and 7 non-reproducible.
+   *   3  the gate serves the tree from its own in-process server whose MIME
+   *      table has no `.webm` (`_qa-xl-play.mjs:277`), and that file is not
+   *      ours to edit.
+   * It is also what the art was BUILT for: the clip's end_image is the anchor,
+   * "so the clip's last frame IS the landed pose the engine freezes on"
+   * (HANDOFF, SESSION 24 section 2b).
+   *
+   * THE GEOMETRY. The sprite is measured, not guessed, and it is measured in
+   * FRACTIONS OF THE FILE rather than in its pixels: the file is cropped to the
+   * rope's own alpha box, so the coil spans the full width and its centre sits
+   * at 0.4985 across and 0.8688 down. Stated that way a re-export at another
+   * resolution needs no constant changed here — which is not hypothetical, the
+   * file was re-exported once already (see ROPE_ART_SRC's own size).
+   *
+   * The coil is drawn ROPE_ART_COIL_CELLS wide, centred on the appendix square,
+   * and the shaft runs OUT of the board (see outwardAt()). That width is capped
+   * by the same rule ROPE_RADIUS_CELLS is capped by: THE NEAREST PELLET IS 0.778
+   * SQUARES AWAY (measured over all 154 LEGAL_ROPE cells), and a dot that is
+   * still on the board must be visible. At 1.35 the coil reaches 0.52 squares
+   * back towards the board and 0.675 to each side — 0.26 and 0.32 of a square of
+   * daylight to the nearest pellet centre.
+   *
+   * ⚠ AND THE FILES ARE SHIPPED AT THE SIZE THEY ARE DRAWN AT, not at the size
+   * they were generated at. The first cut shipped the 344x1056 rope and the
+   * 1774x671 plaque straight from the render — 6.2MB of texture to paint an
+   * object 28px wide — and _qa-xl-play.mjs 13k, which compares the hunter's
+   * footprint byte for byte between two runs, went red on a ~65-unit difference
+   * in the BOARD PLATE's own stone, in a region no code here draws. Two 4K-ish
+   * textures are enough to make the browser evict and re-scale the 2752x1536
+   * plate mid-run, and the plate comes back filtered slightly differently. It is
+   * a real defect and not a gate quirk: it is the whole board flickering by a
+   * shade the first time a rope is on screen. */
+  var ROPE_ART_SRC = 'output/rope-preview/rope-hang-landed.png';
+  var ROPE_ART_ANCHOR_X_FRAC = 0.4985;  // the coil's centre, as a fraction of the file
+  var ROPE_ART_ANCHOR_Y_FRAC = 0.8688;
+  var ROPE_ART_COIL_CELLS = 1.35;       // how wide the coil is drawn, in squares
+
+  /* THE COLD LIGHT ON A DEAD ROPE, and the gold that replaces it.
+   *
+   * The generated rope is a dark object and the stone it lands on is darker:
+   * measured on Tim's own approved composite (FULL-appendix-open.png) the rope
+   * reads 71.8,44.2,60.6 against stone at 69.2,36.9,52.5 — a WCAG ratio of
+   * 1.05:1. It is beautiful at plate resolution and it DISAPPEARS at the 14-21px
+   * a square is actually drawn at. So the engine lights it, exactly as the three
+   * circles were lit: cold and inert when the rope cannot take you, gold when it
+   * can. The two sprites are built once and cached.
+   *
+   * ⚠ THE TWO LIGHTS BLEND DIFFERENTLY, AND THAT IS NOT A STYLE CHOICE.
+   *   • DEAD is a SCREEN. A flat source-atop wash strong enough to lift the rope
+   *     off the stone lifts its shadows and its ember veins by the same amount,
+   *     and what came back looked like pale plastic — measured and looked at,
+   *     2026-08-28. Screen lifts the darks far harder than the brights, so the
+   *     rope separates from the stone and the veins stay hot.
+   *   • LIVE is a source-atop TINT, and it has to stay one. `deadrope` poisons
+   *     ROPE_LIVE_FILL to a cold grey and requires BOTH 7a and 7b to go red;
+   *     7b's last clause is that the live ink is brighter than the dead ink, so
+   *     a live pass that LIGHTENS whatever colour it is given would survive the
+   *     poison and quietly disarm the control. A tint carries the poison. */
+  var ROPE_DEAD_LIGHT = '#8e9ab4';      // moonlight on cold stone — not an accent
+  var ROPE_DEAD_LIGHT_ALPHA = 0.42;
+  /* HOW FAR THE EMBER GOES TOWARDS ROPE_LIVE_FILL. 0.78, not 0.72, because the
+   * gate asks for >=100 colour units between the dead ink and the live ink at
+   * the same pixels and 0.72 measured 111.4 — eleven units of room on a number
+   * the board's own stone moves. At 0.78 it measures ~130. It is also the
+   * constant the `deadrope` control leans on: with ROPE_LIVE_FILL poisoned to a
+   * cold grey the live ink lands 35 units from the dead one and DARKER than it,
+   * which is 7a and 7b red, both of them, as that control requires. */
+  var ROPE_LIVE_IGNITE_ALPHA = 0.78;
+
+  /* THE APPENDIX. Tim, 2026-08-27: "die square wordt opgelicht, gloeiend warm
+   * met gele kleur." It is drawn UNDER the rope and only while the rope is live,
+   * because the path onto it opens at 1.00x and not before. Every radius here is
+   * inside the 0.778-square pellet budget above. */
+  var APPENDIX_GLOW_CELLS = 0.66;       // the bloom's outer radius, in squares
+  /* WIDER THAN THE COIL, so the lit stone frames it instead of hiding under it —
+   * at 0.86 the coil covered the whole outline and Tim's lit square did not
+   * read. Its inward edge sits 0.20 of a square clear of the nearest pellet. */
+  var APPENDIX_SQUARE_CELLS = 1.15;     // the opened square itself
+  var APPENDIX_GLOW_CORE = 'rgba(255,209,102,0.42)';
+  var APPENDIX_GLOW_EDGE = 'rgba(255,209,102,0)';
+  var APPENDIX_EDGE_FRAC = 0.075;       // its stroke width, as a fraction of a square
+
+  /* THE CASHOUT SIGN. The plate is `sign-plate.png` — the blank stone plaque
+   * `sign-alpha.png` (1774x671, the master, kept beside it) scaled to the size
+   * it is actually drawn at, for the reason spelled out under ROPE_ART_SRC. The
+   * WORD is rendered here, in Geist, by the engine. Tim's ruling: text is never
+   * baked into generated art.
+   *
+   * It hangs OUTWARD, on the axis that runs from the appendix's one lane
+   * neighbour through the appendix and off the board. That is not a taste
+   * choice: the appendix is always a border square, so the outward half-plane
+   * is the only direction that is provably pellet-free (measured: not one of the
+   * 470 pellets lies outward of any of the 154 rope cells, at any distance,
+   * within 1.6 squares of the axis), and a sign this size hung INWARD would sit
+   * on the ring road's dots.
+   *
+   * IT BLINKS ONLY WHEN THE ROPE IS LIVE, and the blink is driven by
+   * `view.ropeLive` and by nothing else — so while a Buster is closing it holds
+   * on the frozen HUD snapshot along with everything else on this layer. The
+   * period is a module constant indexed by nothing (RG-C5). */
+  var SIGN_ART_SRC = 'output/rope-preview/sign-plate.png';
+  var SIGN_FONT_SRC = 'output/font/geist.woff2';
+  var SIGN_FONT_FAMILY = 'Geist';
+  var SIGN_FONT_STACK = 'Geist, ui-sans-serif, system-ui, sans-serif';
+  var SIGN_TEXT = 'CASHOUT';
+  var SIGN_TEXT_FILL = '#ffd166';
+  var SIGN_W_CELLS = 3.30;              // the plaque's width, in squares
+  var SIGN_OUT_CELLS = 2.15;            // how far out its centre hangs
+  var SIGN_TEXT_CY_FRAC = 0.44;         // the recessed panel's centre, of the plate's height
+  var SIGN_TEXT_H_FRAC = 0.34;          // the cap height, of the plate's height
+  var SIGN_TEXT_MAX_FRAC = 0.74;        // the widest the word may be, of the plate's width
+  /* THE PLAQUE IS A STONE OBJECT AND THE WORD IS A LIGHT IN IT — so the stone
+   * holds still and the WORD is what blinks. The first cut blinked the whole
+   * plate and its floor sat below the dead alpha, which made a live sign
+   * momentarily FAINTER than a dead one: the signal ran backwards. Every live
+   * value below is now above every dead one. */
+  var SIGN_PLATE_DEAD_ALPHA = 0.62;
+  var SIGN_PLATE_LIVE_ALPHA = 1.00;
+  var SIGN_WORD_DEAD_ALPHA = 0.42;      // present, readable, plainly not yet yours
+  var SIGN_BLINK_MS = 1100;
+  var SIGN_BLINK_FLOOR = 0.55;          // the dim end of the live pulse
+  var SIGN_GLOW_FRAC = 0.55;            // the word's warm bloom, of its cap height
 
   /* THE HUNTER — blood. Same rim treatment as the player so it reads over the
    * orange lava as well as over the stone. */
@@ -1219,7 +1384,7 @@
   function hud() { return play.hudHold || readout(); }
 
   /* ═════════════════════════════════════════════════════════════════════════
-   * DRAW — three circles. Swap these three function bodies for sprites.
+   * DRAW — the rope is art now; the player and the hunter are still circles.
    * ═════════════════════════════════════════════════════════════════════════ */
 
   function disc(ctx, x, y, r, fill) {
@@ -1228,6 +1393,186 @@
   function ring(ctx, x, y, r, w, stroke) {
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
     ctx.lineWidth = w; ctx.strokeStyle = stroke; ctx.stroke();
+  }
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * THE ART LOADER — the only asset machinery in this file
+   *
+   * Copied in shape from js/boardxl.js:237-252 (the board plate): one Image per
+   * file, a ready flag set in `onload`, and an `onerror` that says WHICH FILE
+   * failed rather than "an image failed". Two rules on top of that:
+   *
+   *   • NOTHING HERE IS ALLOWED TO LEAVE A HOLE. Until the rope file is ready
+   *     the placeholder circle is drawn, byte-for-byte the code that was there
+   *     before; until the plaque is ready no plaque is drawn. A slow or missing
+   *     asset costs the look and never the game.
+   *   • THE PAINT HOOK IS RUNG ON ARRIVAL. init() runs before B.load(), so both
+   *     files are usually in flight before the plate is; but an asset that
+   *     lands after the last paint would otherwise sit invisible until
+   *     something else moved the board.
+   *
+   * The two lit rope sprites are built ONCE, when the rope file lands, and
+   * cached. `source-atop` restricted to the sprite's own alpha is what keeps the
+   * braid and the ember veins: the wash is (1-a)·rope + a·light per pixel, not a
+   * silhouette fill.
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  var art = {
+    rope: null, ropeReady: false,
+    sign: null, signReady: false,
+    fontReady: false,
+    deadSprite: null, liveSprite: null,
+  };
+
+  function loadImage(what, src, onReady) {
+    var img = new root.Image();
+    img.onload = function () { onReady(); if (needsPaint) needsPaint(); };
+    img.onerror = function () {
+      console.error('swoobah-xlplay: could not load the ' + what + ' art (' + src +
+                    ') — the board falls back to its placeholder for that layer');
+    };
+    img.src = src;
+    return img;
+  }
+
+  function loadArt() {
+    if (!root.document || typeof root.Image !== 'function') return false;
+    art.rope = loadImage('rope', ROPE_ART_SRC, function () {
+      art.ropeReady = true;
+      art.deadSprite = null; art.liveSprite = null;
+      buildLitSprites();
+    });
+    art.sign = loadImage('cash-out sign', SIGN_ART_SRC, function () { art.signReady = true; });
+    /* GEIST, FOR THE WORD ON THE SIGN. A missing face is a LOOK defect and not
+     * a broken board — the stack falls through to the system sans and the word
+     * is still legible — so this one warns rather than errors, and still names
+     * the file. */
+    if (typeof root.FontFace === 'function' && root.document.fonts) {
+      var face = new root.FontFace(SIGN_FONT_FAMILY, 'url(' + SIGN_FONT_SRC + ')');
+      face.load().then(function (f) {
+        root.document.fonts.add(f);
+        art.fontReady = true;
+        if (needsPaint) needsPaint();
+      }, function () {
+        console.warn('swoobah-xlplay: could not load ' + SIGN_FONT_SRC +
+                     ' — the sign falls back to the system sans');
+      });
+    }
+    return true;
+  }
+
+  /** One lit copy of a sprite, painted on an offscreen canvas. `mode` is the
+   *  blend — 'source-atop' needs no mask because it is already clipped to what
+   *  is under it; 'screen' paints the whole rectangle, so the sprite is drawn a
+   *  second time as a 'destination-in' mask to cut it back to its own shape. */
+  function litCanvas(img, colour, alpha, mode) {
+    var c = root.document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    var g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = mode;
+    g.globalAlpha = alpha;
+    g.fillStyle = colour;
+    g.fillRect(0, 0, c.width, c.height);
+    if (mode !== 'source-atop') {
+      g.globalCompositeOperation = 'destination-in';
+      g.globalAlpha = 1;
+      g.drawImage(img, 0, 0);
+    }
+    return c;
+  }
+
+  /* ⚠ WHY THE LIT SPRITES ARE HANDED TO THE BOARD AS IMAGES AND NOT AS THE
+   * CANVASES THEY WERE PAINTED ON — bisected against _qa-xl-play.mjs, 2026-08-28.
+   *
+   * `ctx.drawImage(aCanvas, ...)` onto the board's own context changes how the
+   * browser rasterises THAT CONTEXT, and it does not change back. It shows up
+   * nowhere near the rope: 13k compares the hunter's footprint byte for byte
+   * between two runs of one seed and it went red on ~50 units of difference in
+   * the BOARD PLATE's stone, in a region this file never draws — 1308 bytes, the
+   * same number every run. Bisected to one line: swap the canvas source for a
+   * plain Image and 13k is 53 of 53 again. What the assertion was seeing is
+   * real and it is a player-visible defect, not a gate quirk — the whole board
+   * changes shade the first time a rope appears.
+   *
+   * So each lit canvas is exported once, through a PNG data URL, into an Image,
+   * and the Image is what the board is ever given. The tint still reads
+   * ROPE_LIVE_FILL at BUILD time, which is what keeps the `deadrope` control
+   * biting; the build happens when the rope file lands, not on the first draw,
+   * so the sprites are up long before anything paints a rope.
+   *
+   * FILE:// STILL WORKS. Opened by double-click the source image taints the
+   * canvas and toDataURL throws, so the catch keeps the canvas itself. That
+   * path has the shade-shift above; it is the price of no server, it is
+   * cosmetic, and it is not the path anything is measured on. */
+  function exportSprite(canvas, label, assign) {
+    var url;
+    try {
+      url = canvas.toDataURL('image/png');
+    } catch (e) {
+      assign(canvas);                   // tainted canvas (file://) — keep the canvas
+      return;
+    }
+    var im = new root.Image();
+    im.onload = function () { assign(im); if (needsPaint) needsPaint(); };
+    im.onerror = function () {
+      console.error('swoobah-xlplay: could not re-import the ' + label + ' rope sprite');
+      assign(canvas);
+    };
+    im.src = url;
+  }
+
+  function buildLitSprites() {
+    if (!art.rope || !art.rope.naturalWidth) return;
+    exportSprite(litCanvas(art.rope, ROPE_DEAD_LIGHT, ROPE_DEAD_LIGHT_ALPHA, 'screen'),
+                 'dead', function (v) { art.deadSprite = v; });
+    exportSprite(litCanvas(art.rope, ROPE_LIVE_FILL, ROPE_LIVE_IGNITE_ALPHA, 'source-atop'),
+                 'live', function (v) { art.liveSprite = v; });
+  }
+
+  function ropeSprite(isLive) {
+    return (isLive ? art.liveSprite : art.deadSprite) || null;
+  }
+
+  /** The unit vector in CANVAS pixels that points from the appendix AWAY from
+   *  the board — the appendix's own square minus its one lane neighbour's.
+   *
+   *  Every rope cell is a border square with exactly one lane neighbour
+   *  (SPEC-XL-ROUND section 0b), so this axis always leaves the grid, which is
+   *  why it is the one direction the rope and its sign can occupy without
+   *  standing on a dot. It is derived from the board, never stored: a map edit
+   *  moves it by itself. */
+  function outwardAt(cell) {
+    var nb = play.ropeNeighbourCell || ropeNeighbourCellFor(cell);
+    if (!nb) return [0, -1];
+    var here = B.cellToScreen(cell[0], cell[1]);
+    var there = B.cellToScreen(nb[0], nb[1]);
+    var dx = here[0] - there[0], dy = here[1] - there[1];
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (!(len > 0)) return [0, -1];
+    return [dx / len, dy / len];
+  }
+
+  /** 0..1 and back, on a fixed period. Driven by play.clockMs — the layer's own
+   *  free-running presentation clock, advanced by update() at the frame's dt —
+   *  and NOT by a wall clock: two runs of the same seed at the same dt have to
+   *  paint the same pixels, which is the property section 13k compares byte for
+   *  byte. The clock is indexed by nothing: it is the same number in a round
+   *  that is winning and a round that is dying, for a real Buster and a fake
+   *  one alike. WHETHER the sign blinks at all is a different question and is
+   *  answered by `view.ropeLive` off the frozen HUD snapshot, so the STATE
+   *  holds through a Buster even though the phase keeps turning. */
+  function blinkPhase() {
+    return 0.5 - 0.5 * Math.cos((play.clockMs % SIGN_BLINK_MS) / SIGN_BLINK_MS * TAU);
   }
 
   function drawPlayer(ctx, x, y, s, alpha) {
@@ -1240,17 +1585,111 @@
     ctx.restore();
   }
 
-  function drawRope(ctx, x, y, s, isLive) {
+  /** THE ROPE. Tim's art when it has loaded, the placeholder circle until it
+   *  has — and the DEAD/LIVE distinction the game depends on is carried by both.
+   *
+   *  `out` is the outward unit vector; the sprite is rotated so its shaft, which
+   *  points along -y in the file, runs along it. The halo and the white-hot core
+   *  are drawn in UNROTATED space, concentric on the square, because that is
+   *  where the gate measures them and because a halo that turned with the rope
+   *  would be a different shape on the four board edges. */
+  function drawRope(ctx, x, y, s, isLive, out) {
     var r = ROPE_RADIUS_CELLS * s;
-    ctx.save();
-    if (isLive) {
-      disc(ctx, x, y, r * ROPE_LIVE_HALO_FRAC, ROPE_LIVE_HALO);
-      disc(ctx, x, y, r, ROPE_LIVE_FILL);
-      disc(ctx, x, y, r * ROPE_LIVE_CORE_FRAC, ROPE_LIVE_CORE);
-    } else {
-      disc(ctx, x, y, r, ROPE_DEAD_FILL);
-      ring(ctx, x, y, r * ROPE_RING_FRAC, r * ROPE_DEAD_WIDTH_FRAC, ROPE_DEAD_STROKE);
+    var sprite = ropeSprite(isLive);
+
+    if (!sprite) {
+      /* NO ART YET — the original placeholder, unchanged. */
+      ctx.save();
+      if (isLive) {
+        disc(ctx, x, y, r * ROPE_LIVE_HALO_FRAC, ROPE_LIVE_HALO);
+        disc(ctx, x, y, r, ROPE_LIVE_FILL);
+        disc(ctx, x, y, r * ROPE_LIVE_CORE_FRAC, ROPE_LIVE_CORE);
+      } else {
+        disc(ctx, x, y, r, ROPE_DEAD_FILL);
+        ring(ctx, x, y, r * ROPE_RING_FRAC, r * ROPE_DEAD_WIDTH_FRAC, ROPE_DEAD_STROKE);
+      }
+      ctx.restore();
+      return;
     }
+
+    if (isLive) {
+      var halo = ctx.createRadialGradient(x, y, 0, x, y, r * ROPE_LIVE_HALO_FRAC);
+      halo.addColorStop(0, ROPE_LIVE_HALO);
+      halo.addColorStop(0.70, ROPE_LIVE_HALO);
+      halo.addColorStop(1, ROPE_LIVE_HALO_EDGE);
+      ctx.save();
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(x, y, r * ROPE_LIVE_HALO_FRAC, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+
+    var w = ROPE_ART_COIL_CELLS * s;            // the coil spans the whole file
+    var h = w * (sprite.height / sprite.width);
+    ctx.save();
+    ctx.translate(x, y);
+    /* maps the sprite's own -y (the shaft) onto `out` */
+    ctx.rotate(Math.atan2(out[0], -out[1]));
+    ctx.drawImage(sprite, -ROPE_ART_ANCHOR_X_FRAC * w, -ROPE_ART_ANCHOR_Y_FRAC * h, w, h);
+    ctx.restore();
+
+    if (isLive) disc(ctx, x, y, r * ROPE_LIVE_CORE_FRAC, ROPE_LIVE_CORE);
+  }
+
+  /** THE OPENED SQUARE. Tim, 2026-08-27: the appendix's stone "wordt opgelicht,
+   *  gloeiend warm met gele kleur". Drawn under the rope and only while the rope
+   *  is live, because that is exactly when the path onto it exists. */
+  function drawAppendixGlow(ctx, x, y, s) {
+    ctx.save();
+    var g = ctx.createRadialGradient(x, y, 0, x, y, APPENDIX_GLOW_CELLS * s);
+    g.addColorStop(0, APPENDIX_GLOW_CORE);
+    g.addColorStop(1, APPENDIX_GLOW_EDGE);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, APPENDIX_GLOW_CELLS * s, 0, TAU); ctx.fill();
+    var h = APPENDIX_SQUARE_CELLS * s * 0.5;
+    ctx.lineWidth = Math.max(1, s * APPENDIX_EDGE_FRAC);
+    ctx.strokeStyle = ROPE_LIVE_FILL;
+    roundRectPath(ctx, x - h, y - h, 2 * h, 2 * h, s * 0.18);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** THE CASHOUT SIGN — the blank plaque, plus the word, drawn here in Geist.
+   *
+   *  The plaque stays AXIS-ALIGNED however the rope is turned: a word rotated
+   *  onto its side would be the one thing on this board a player has to tilt
+   *  their head to read. Only its POSITION follows the outward axis. */
+  function drawSign(ctx, x, y, s, out, isLive) {
+    if (!art.signReady || !art.sign.naturalWidth) return;
+    var w = SIGN_W_CELLS * s;
+    var h = w * (art.sign.naturalHeight / art.sign.naturalWidth);
+    var cx = x + out[0] * SIGN_OUT_CELLS * s;
+    var cy = y + out[1] * SIGN_OUT_CELLS * s;
+
+    ctx.save();
+    ctx.globalAlpha = isLive ? SIGN_PLATE_LIVE_ALPHA : SIGN_PLATE_DEAD_ALPHA;
+    ctx.drawImage(art.sign, cx - w * 0.5, cy - h * 0.5, w, h);
+
+    /* THE WORD, BY THE ENGINE — never baked into the plate. It is fitted to the
+     * recessed panel rather than trusted to a ratio, because the plaque is
+     * drawn at 14-21px a square and one clipped letter is the whole sign.
+     *
+     * ⚠ THE BLINK IS HERE AND ONLY HERE, and it is switched by `isLive`, which
+     * is `view.ropeLive` off the frozen HUD snapshot and nothing else. */
+    var px = h * SIGN_TEXT_H_FRAC;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 ' + px.toFixed(2) + 'px ' + SIGN_FONT_STACK;
+    var wide = ctx.measureText(SIGN_TEXT).width;
+    if (wide > w * SIGN_TEXT_MAX_FRAC) {
+      px = px * (w * SIGN_TEXT_MAX_FRAC) / wide;
+      ctx.font = '700 ' + px.toFixed(2) + 'px ' + SIGN_FONT_STACK;
+    }
+    ctx.globalAlpha = isLive
+      ? SIGN_BLINK_FLOOR + (1 - SIGN_BLINK_FLOOR) * blinkPhase()
+      : SIGN_WORD_DEAD_ALPHA;
+    if (isLive) { ctx.shadowColor = SIGN_TEXT_FILL; ctx.shadowBlur = px * SIGN_GLOW_FRAC; }
+    ctx.fillStyle = SIGN_TEXT_FILL;
+    ctx.fillText(SIGN_TEXT, cx, cy - h * 0.5 + h * SIGN_TEXT_CY_FRAC);
     ctx.restore();
   }
 
@@ -1269,7 +1708,15 @@
 
     if (play.ropeCell) {
       var rp = B.cellToScreen(play.ropeCell[0], play.ropeCell[1]);
-      drawRope(ctx, rp[0], rp[1], cellPx(play.ropeCell[0], play.ropeCell[1]), view.ropeLive);
+      var rs = cellPx(play.ropeCell[0], play.ropeCell[1]);
+      var rout = outwardAt(play.ropeCell);
+      /* UNDER the rope: the opened square's warm glow. OVER it: the sign. Both
+       * read `view.ropeLive` — the same frozen HUD snapshot the rope itself is
+       * drawn from — so the three of them can never disagree about whether the
+       * appendix is open, not even in the middle of a Buster. */
+      if (view.ropeLive) drawAppendixGlow(ctx, rp[0], rp[1], rs);
+      drawRope(ctx, rp[0], rp[1], rs, view.ropeLive, rout);
+      drawSign(ctx, rp[0], rp[1], rs, rout, view.ropeLive);
     }
 
     var pp = screenPos();
@@ -1349,6 +1796,10 @@
   function init(opts) {
     opts = opts || {};
     needsPaint = typeof opts.paint === 'function' ? opts.paint : null;
+    /* boardxl.html calls init() BEFORE B.load(), so the rope, the sign and the
+     * face are in flight before the plate is — which is what keeps a headless
+     * run's `networkidle0` from resolving with the art still on the wire. */
+    loadArt();
     resetWalker();
     return true;
   }
@@ -1431,6 +1882,15 @@
     __play: function () { return play; },
     __pos: screenPos,
     __cellPx: cellPx,
+    /* WHETHER THE ART IS ON THE BOARD, for a screenshot or a gate that must not
+     * measure the fallback circle and call it the sprite. It reports the loader's
+     * flags and nothing else — no seed, no seal, no outcome. */
+    __artReady: function () {
+      return {
+        rope: art.ropeReady, sign: art.signReady, font: art.fontReady,
+        lit: !!(art.deadSprite && art.liveSprite),
+      };
+    },
     __hunter: __hunterProbe,
     /* `forceScript` is the ONLY new parameter, and it is a harness-only
      * affordance — see buildWalk()'s own comment. A real Buster's `evt` never

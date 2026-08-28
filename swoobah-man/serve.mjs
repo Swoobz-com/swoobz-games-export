@@ -23,6 +23,11 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.wav': 'audio/wav',
   '.ogg': 'audio/ogg',
+  /* js/xlplay.js loads Geist for the CASHOUT sign's word — the face itself, not
+   * a base64 copy of it, so there is exactly one of them in the tree. A font is
+   * sniffed rather than typed, so this line is politeness and not a fix; without
+   * it the browser gets application/octet-stream and still renders. */
+  '.woff2': 'font/woff2',
 }
 
 createServer(async (req, res) => {
