@@ -1,7 +1,7 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5 session. **Read 🟩 SESSION 26 first — it is the newest and it GOVERNS; then 🔴 SESSION 25, which it is a
-delta on and which stays correct except for the four corrections in SESSION 26 §4.** It carries the state, Tim's rulings, the run-book with the
+For the next Fable 5 session. **Read 🟦 SESSION 27 first — it is the newest and it GOVERNS; then 🟩 SESSION 26, then 🔴 SESSION 25
+(which stays correct except for the four corrections in SESSION 26 §4).** It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
 ordered next steps. Then 🟤 SESSION 24 for the art-direction record and the two §5.5 fixes,
 🟢 SESSION 23 for how the engine and board got here, ⬜ SESSION 22b for the security work in
@@ -174,6 +174,186 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 **`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
 `swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
 `spec-vs-artwork-agreement-gate`.
+
+---
+
+# 🟦 SESSION 27 (2026-08-28) — THE SEED LEAVES THE BROWSER, AND THE ROPE GOES ON THE BOARD. START HERE.
+
+*Written by the orchestrator (Fable 5). A delta on 🟩 SESSION 26, which stays correct. Read this,
+then 26, then 🔴 25.* **Tim writes Dutch and English — reply in whichever he used.**
+
+---
+
+## 0 · The one-paragraph state
+
+**Security finding 2 is CLOSED and measured** — the server seed now lives on a server, and the
+attack that measured the hole fails against it in the same browser session that still succeeds
+against the local path (§1). **The rope art is ON the board** and the play gate is 68/68 (§3).
+Tim made three rulings (§2) and one of them, *"je mag een nieuw touw animeren"*, is the next spend
+— **the prompt and the cost are written and waiting on his go** (§4). Nothing is waiting on a maker.
+
+## 1 · THE SERVER-SEED SPLIT — built, and proven by the attack it was built for
+
+`docs/SPEC-XL-RGS.md` is the CONTRACT, written before any implementation existed so the gate can
+transcribe from the text rather than the code. Read it before touching `rgs.mjs`.
+
+**`js/xlround.js` is UNCHANGED (`14a24fff`).** It already accepted an injected seed at `:659`, so
+this is a RELOCATION, not a rewrite. No money code moved.
+
+- **`rgs.mjs`** — the server. Seeds live in a `WeakMap` keyed on the session object, never beside
+  anything the serialiser can reach. `roundView()` is the ONLY response builder and it is a
+  **WHITELIST** of the 18 permitted fields. *A denylist is how a seed escapes.*
+- **`js/xlnet.js`** — the browser client. Mints the CLIENT seed only, and only inside `commit()`,
+  so those bytes cannot exist before the server is committed. Refuses a commitment that is not a
+  full 64 hex. `verifyRecord()`/`replay()` rebuild all four tapes from the public PRF.
+
+**VERIFIED BY THE ORCHESTRATOR, not taken from the maker:** 419 pre-settle bodies on a full round,
+`audit.serverSeedHex` null in ALL 419 · leak scan over bodies AND headers, 28 forms including every
+8-byte window of the revealed seed: **0 hits** · `sha256(revealed) === published`: true ·
+`/peek /batch /resolve /prefetch /seed /tape /state /reveal`: all 404.
+
+**THE DECISIVE MEASUREMENT — `_qa-xl-attack.mjs`, both arms in ONE browser session, same hook, same
+prediction code, same page. Only the seed's home differs:**
+
+| | local path | RGS path |
+|---|---|---|
+| rope cell | **249/249 = 100%** | **0/249 = 0.00%** (chance 0.65%) |
+| exact death dot | **9/9** | **0/14** (blind baseline 4.79%) |
+| seed in live responses | — | **0 over 250 rounds** |
+
+Control `blindseed` flips ONE byte of the captured seed and the local predictions collapse.
+
+## 2 · TIM'S RULINGS THIS STRETCH — settled, none may be re-asked
+
+1. **RETIRE the legacy page, do not repair it.** (Banked in SESSION 26 §2; the reason it became
+   urgent was that `serve.mjs:32` put the leaking build on the DEFAULT route.)
+2. **BUILD THE SERVER SEED.** — *"oke laten we de server seed bouwen"*. Done, §1.
+3. **THE CAMERA DOES NOT MOVE.** — *"niet de camera angle aanpassen het moet deze angle blijven
+   3d ish"*. Asked in the context of the character being unreadable at phone size; he declined the
+   follow-camera. **Consequence, and it is arithmetic, not opinion: the movement square stays
+   3.99–5.97 CSS px on a Pixel 7 and 13.71–20.48 on a 1600×900 desktop, against this project's own
+   measured cast floor of 8.34 CSS px** (`output/mapround/CASTFLOOR.txt`, real Pixel 7, controls
+   C-SAME and C-BLIND both green). So on a phone the board sits 1.4–2.1× BELOW the size at which
+   this project measured that characters stop being tellable apart. **Six previous character
+   attempts died on this same number.** The character must therefore be designed as something that
+   survives it — see §5.
+4. **NO CYAN; THE ART BELONGS TO THE LAVA BOARD.** — *"nee de art moet bij de nieuwe board passen
+   lava board art"*. This CONFIRMS his 2026-08-17 retirement of `#00F0FF` rather than reversing it.
+   The placeholder player is still exactly that hex (`js/xlplay.js:158`) and is now known-wrong.
+5. **ANIMATE A NEW ROPE.** — *"je mag een nieuw touw animeren"*, chosen over three cheaper options
+   when shown that the current composition only hangs on the top edge. See §4.
+
+## 3 · THE ROPE IS WIRED — 68/68, and 13k earned its keep on day one
+
+The approved style-C rope + the blank CASHOUT plate are on the board. `js/xlplay.js` had **no asset
+machinery at all**, so it gained an `Image`-per-file loader modelled on `js/boardxl.js:237-252`,
+with a fallback to the old circle while unready. `drawPlayer`/`drawHunter` are byte-identical.
+
+**`13k` — the pixel assertion added THIS MORNING to close a fairness hole — caught a rendering bug
+the same day, and nothing else could see it.** Caching the lit sprites as offscreen canvases and
+blitting with `ctx.drawImage(<canvas>,…)` **permanently changes the destination context's
+rasterization**: ~50 units, 1308 bytes, in the BOARD PLATE'S OWN STONE, a region `js/xlplay.js`
+never draws. The whole board shifted shade the first time a rope appeared. Every other assertion
+stayed green. Fixed by exporting each lit canvas through a PNG data URL into an `Image`.
+
+**THE CLIP IS A STILL FRAME, and this matters for §4's cost.** The engine paints frame 97, the
+landed pose. Three independent reasons: the rAF loop sleeps when nothing animates; the gate drives
+the page in manual mode, so a wall-clock decoder makes every ink sample irreproducible; and the
+gate's own in-process server has no `.webm` MIME. **So the game today needs an ANCHOR, not a clip.**
+
+**One colour constant moved and had to.** `ROPE_DEAD_STROKE` was the placeholder RING's stroke, so
+it was trivially the ink at 0.62–0.82r; the sprite now paints its own ink there, so the constant
+follows the paint to `'#7a576c'`, the measured value. **The gates measure INK, not constants.**
+
+**Why the engine has to LIGHT the rope at all:** on Tim's own approved composite the rope reads
+rgb(72,44,61) against stone at rgb(69,37,53) — **1.05:1**. The art as generated cannot reach `1b`'s
+2.0:1 floor, and at 14–21 px per square it vanishes.
+
+## 4 · THE NEXT SPEND — written, priced, and WAITING ON TIM'S GO
+
+**The finding that forced it:** pointing the whole assembly OUTWARD is what keeps the dots visible
+(measured: 154 rope cells × 5091 pellet samples, **0 darkened**) — but it costs the HANG. Top-edge
+cells read as a rope with a plaque below (`output/rope-preview/WIRED-edge-0__1.png`); side-edge
+cells read as a coil with a horizontal plaque (`WIRED-edge-_1_0.png`), and nothing hangs. That is a
+collision between two of Tim's own rulings — *"it HANGS"* vs *"the dots must stay visible"* — and he
+resolved it by ordering a new asset composed for THIS camera.
+
+**Costs preflighted with `get_cost:true`, nothing spent:** anchor `seedream_v5_pro` **3 cr** ·
+clip `seedance_2_5` 4 s **26 cr**. Balance **501.63**, ultra.
+
+**RECOMMENDATION: buy the ANCHOR ONLY, 3 credits.** The engine freezes on the landed pose (§3), so
+the 26-cr clip buys a fall animation the current build cannot play. Ordering the clip first would
+be paying 26 credits for a frame we already know how to get for 3.
+
+**The anchor prompt** (style-lock derived VERBATIM from `~/.claude/memory/swoobz-map-generation-prompt.md`;
+the difference from the existing anchor is the CAMERA — the old one is frontal-portrait, which is
+why it flattens on a side edge):
+
+> Top-down elevated soft 3D, the same high three-quarter camera as a Pac-Man-topology lava maze,
+> looking down about 40 degrees. A single thick rope braided from dark basalt-grey stone fibres with
+> warm molten-orange glow veins along the braid, hanging straight DOWN from above the frame and
+> foreshortened by the high camera: the line enters at the top, descends toward the viewer, and its
+> free end coils once on the ground into a compact one-cell coil. Soft 3D, rounded lit toy-like
+> geometry. The glow veins are DEEP SATURATED RED-ORANGE, never pale, peach or yellow-washed.
+> Isolated object on flat chroma green RGB(0,229,4). No floor, no maze, no stone paving, no
+> characters, no text, no lettering, no logo.
+
+NEGATIVE: `flat vector, photoreal, pale peach magma, yellow wash, rectangular pavers, text, letters,
+watermark, character, hands, maze, drop shadow on background, purple, violet, cyan`
+
+Then key it locally (`colorkey` + `despill`; **measure** first-frame max-alpha 0 and zero
+green-dominant edge pixels — never eyeball it) and swap `ROPE_ART_SRC`.
+
+## 5 · THE CHARACTER — what §2.3 and §2.4 together actually decide
+
+Tim owes no further answer to START. The two rulings pin it:
+- **basalt + ember**, the same family as the rope he approved — that is what "lava board art" means
+  in a build whose own code says *"Cool on purpose: the danger on this board is orange, so safe must
+  not be"* (`js/boardxl.js:257`). The resolution is a DARK body, not a warm one: dark basalt reads
+  against bright lava, and `docs/REF-MOTION-AND-ART.md` §A1/A3 measured exactly this on Tim's own
+  Mario Party reference — *the character is the darkest thing in frame on the brightest large
+  surface*, 2.78:1, with no outline and no grounding shadow. Our cast against the lava's lit rim
+  measured **1.36:1**, and that number IS the "reads as a blob" defect.
+- **at 4–6 CSS px on a phone it cannot be a creature.** The honest brief is a MARK that carries more
+  detail on desktop, not a species that degrades.
+- **`js/castsheet.js` is the best character art this project ever shipped** — 144×144, 24 px cells,
+  6 crew × 6 ear poses, real alpha, poses driven by STATE not clock. It is parked with the retired
+  board and it is orange-dominant, so it is a BASE, not a finish.
+- Still genuinely open and his to answer: **who** the player and the Buster are, and whether the
+  monsters (which do not exist as entities at all) need to be told apart from each other.
+
+## 6 · WHAT TO DO NEXT
+
+1. **Tim's go on the 3-credit anchor** (§4). Then key it, swap `ROPE_ART_SRC`, re-run the play gate.
+2. **`boardxl.html` still has no DEMO label** (SPEC-XL-RGS §8/S9) and the board still PLAYS the
+   local module. Wiring the walk to the async client is a separate change with a real game-feel
+   cost — one round-trip per dot, and §6 of the spec forbids prefetching it away. **Put that
+   trade to Tim before building it.**
+3. **`_qa-xl-rgs.mjs` is unwritten.** S1–S4 and S6–S8 have no must-fail controls, so `rgs.mjs` is
+   proven correct against the attack but not hardened against a hostile operator.
+4. The script-A pixel diff (SESSION 26 §3's residual) — all that is left of RG-C5 item 7b.
+5. `boardxl.html:94` still says *"walk onto the rope to cash out"*, which is the pre-appendix design.
+
+## 7 · THE LEARNINGS THIS STRETCH ADDS
+
+- **`ctx.drawImage(<canvas>, …)` permanently changes the destination context's rasterization.**
+  Blit an `Image`, not a canvas, onto a context whose pixels anything measures.
+- **A LINE-ENDING FLIP REPORTS ITSELF AS A GATE DEFECT.** A Python write turned `js/xlplay.js` to
+  CRLF; the five controls whose anchors span multiple lines then failed as *"NOT RED WHERE IT SHOULD
+  BE… a GATE defect"*. Anchor missed → `bodyFor` threw → 404 → page never ready → timeout. Check
+  `CR bytes: 0` before believing a control-harness failure.
+- **AN INSTRUMENT CAN BE POISONED BY THE ATTACK IT MEASURES.** The attack replay's blind-guess
+  baseline sampled through `crypto.getRandomValues` — the function the harness itself hooks — and
+  the hook fills every array element with one BYTE. Asked for Uint32s it returned values under 256,
+  all in one death bucket, and the baseline read *"100% over 1 distinct dot"*. Use arithmetic
+  nothing in the file can reach, and refuse to assert on a degenerate baseline.
+- **AN ASSERTION THAT DEMANDS ZERO WHERE CHANCE IS NONZERO WILL CRY WOLF.** S5c went red on 1/11
+  exact death dots — which is what chance looks like. Test against a MEASURED baseline with a
+  binomial tail, not against zero.
+- **A LITERAL IN A GATE'S EVIDENCE IS DOCUMENTATION NOTHING VERIFIES.** The attack's evidence line
+  said the local arm scored "299/299", typed in from an earlier run. It now reads arm 1 of THIS run.
+- **Bash eats a backslash level even inside a quoted heredoc.** Three regex edits were silently
+  mangled. Write the payload to a file and splice it with a script that reads the file.
 
 ---
 
