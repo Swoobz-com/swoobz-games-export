@@ -1627,8 +1627,27 @@
     var h = w * (sprite.height / sprite.width);
     ctx.save();
     ctx.translate(x, y);
-    /* maps the sprite's own -y (the shaft) onto `out` */
-    ctx.rotate(Math.atan2(out[0], -out[1]));
+    /* GRAVITY DOES NOT ROTATE.
+     *
+     * This used to `ctx.rotate(Math.atan2(out[0], -out[1]))`, which pointed the
+     * shaft OUTWARD so it could never lie over a dot. That kept the dots visible
+     * and it destroyed the hang: measured on the four outward directions with
+     * _qa-rope-edges.mjs, only the `up` cells read as a hanging rope. `left` and
+     * `right` came out flat — a plaque with a gold blob on the end — and `down`
+     * came out UPSIDE DOWN, coil on top and shaft below, reading as a lamp post.
+     * A rope hangs downward whatever square it lands on, so the outward trick was
+     * solving the dot problem with the wrong tool.
+     *
+     * The dot problem is now solved where it belongs, in the ART: the sprite is
+     * cropped so the shaft reaches only ROPE_ART_SHAFT_CELLS above the coil,
+     * which is less than the 0.778 squares to the nearest pellet (measured over
+     * all 154 LEGAL_ROPE cells), and its top edge is FADED IN THE FILE so it
+     * reads as continuing out of view rather than cut off. The fade is baked into
+     * the PNG on purpose: doing it here would mean another canvas composite, and
+     * `_qa-xl-play.mjs` 13k exists because a canvas blit changed the board
+     * plate's own rasterization.
+     *
+     * `out` still places the SIGN — that one genuinely belongs outside the board. */
     ctx.drawImage(sprite, -ROPE_ART_ANCHOR_X_FRAC * w, -ROPE_ART_ANCHOR_Y_FRAC * h, w, h);
     ctx.restore();
 

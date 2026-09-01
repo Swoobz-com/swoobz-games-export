@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWOOBAH MAN · preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0a0e; color: #e9edf5;
+         font: 400 14px/1.65 "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  header { padding: 30px 24px 18px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  h1 { margin: 0; font-size: 28px; letter-spacing: .14em; font-weight: 700; line-height: 1.15; }
+  h1 span { color: #ff8a5c; }
+  .sub { color: #8b93a7; font-size: 14px; margin-top: 8px; }
+  section { padding: 26px 24px 8px; }
+  h2 { font-size: 18px; letter-spacing: .10em; color: #ffd166; margin: 0 0 6px;
+       text-transform: uppercase; font-weight: 600; }
+  .note { color: #8b93a7; font-size: 14px; margin: 0 0 18px; max-width: 74ch; }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+  figure { margin: 0; }
+  figure img { display: block; max-width: 100%; height: auto; border-radius: 8px;
+               border: 1px solid rgba(255,255,255,.10); background: #000; }
+  figcaption { font-size: 11px; line-height: 1.5; color: #9aa3b2; margin-top: 9px; max-width: 36ch; }
+  figcaption b { color: #e9edf5; font-weight: 600; }
+  .phone img { width: 300px; }
+  .wide img { width: 100%; max-width: 1060px; }
+  a { color: #7ef7ff; }
+  footer { padding: 26px 24px 60px; color: #6b7386; font-size: 11px;
+           border-top: 1px solid rgba(255,255,255,.08); margin-top: 26px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SWOOBAH <span>MAN</span> &nbsp;·&nbsp; PREVIEW</h1>
+  <div class="sub">Alles hieronder is een echte render, geen tekening. Het spel zelf staat op
+    <a href="/boardxl.html">/boardxl.html</a>.</div>
+</header>
+
+<section>
+  <h2>1 &middot; Tim's layout &mdash; inzet naar boven</h2>
+  <p class="note">Jouw idee, gebouwd: <b>geld en inzet bovenaan bij de meter</b>, en in de duimzone
+    staat alleen nog het richtingspad. Dat wijkt bewust af van de Hacksaw-grammatica (die zet de
+    money-strip juist onderaan) &mdash; terecht, want in een slot raak je alleen af en toe SPIN aan,
+    en hier ligt je duim de hele ronde op de besturing. Alles onder je hand is dan onzichtbaar
+    precies wanneer het telt.</p>
+  <p class="note"><b>Wat er nog niet klopt:</b> een zwart gat tussen de inzetrij en het bord, en de
+    zwarte band eronder. Die banden horen de sc&egrave;ne-art te dragen, niet zwart te zijn &mdash;
+    dat is de laatste stap.</p>
+  <div class="row">
+    <figure class="phone">
+      <img src="output/rope-preview/MOCK-topbet.png" alt="inzet bovenaan, pad onderaan">
+      <figcaption><b>D &middot; inzet + geld boven, alleen het pad beneden.</b> Pixel 7, echt bord,
+        oude HUD nu echt weg.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>2 · Mobiele besturing — drie varianten</h2>
+  <p class="note">Echte Pixel 7 (412&times;915), echt bord. Let op: de <b>oude HUD schijnt er nog
+    doorheen</b> (METER / WORTH / ROPE NOT DROPPED en de oude inzetrij) — dat is mock-vuil van de
+    injectie. <b>In sectie 1 hierboven is dat opgelost</b> &mdash; kijk daar voor de schone versie.</p>
+  <div class="row">
+    <figure class="phone">
+      <img src="output/rope-preview/MOCK-swipepad.png" alt="swipe plus zwevend pad">
+      <figcaption><b>A · swipe + zwevend pad.</b> Swipe over het bord voor de bocht, het pad als
+        zichtbare houvast. Compact, bord blijft de held. Mijn aanbeveling.</figcaption>
+    </figure>
+    <figure class="phone">
+      <img src="output/rope-preview/MOCK-stick.png" alt="hold and drag stick">
+      <figcaption><b>B · hold-and-drag stick.</b> Neemt de meeste ruimte en het vasthouden doet
+        niks — je karakter loopt toch al door tot een muur.</figcaption>
+    </figure>
+    <figure class="phone">
+      <img src="output/rope-preview/MOCK-bigbuttons.png" alt="grote knoppen">
+      <figcaption><b>C · grote knoppen.</b> Beste trefvlakken (88&nbsp;px), maar vreet hoogte en
+        botst hier al met PLAY.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>3 · Hoe het er nu uitziet op mobiel</h2>
+  <p class="note">Zonder mock. Bord vult 54,8% van het scherm en daarvan is het meeste zwart; het
+    toetsenbord-legendarij staat op een apparaat zonder toetsenbord; er is geen enkele
+    touch-besturing.</p>
+  <div class="row">
+    <figure class="phone">
+      <img src="output/rope-preview/MOBILE-pixel7.png" alt="Pixel 7 huidige staat">
+      <figcaption>Pixel 7 · 412&times;915</figcaption>
+    </figure>
+    <figure class="phone">
+      <img src="output/rope-preview/MOBILE-iphone14pro.png" alt="iPhone 14 Pro huidige staat">
+      <figcaption>iPhone 14 Pro · 393&times;852</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>4 · Het touw — drie manieren</h2>
+  <p class="note">Kolommen: <b>NU</b> (roterend) &nbsp;|&nbsp; <b>SLUIER</b> &nbsp;|&nbsp;
+    <b>MASSIEF</b>. Rijen: onderrand, linkerrand, rechterrand. Massief is de enige die op alle
+    randen als touw leest.</p>
+  <div class="row">
+    <figure class="wide">
+      <img src="output/rope-preview/ROPE-three-ways.png" alt="touw drie manieren">
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>5 · Waarom het touw korrelig oogt</h2>
+  <p class="note">Het touw op ware grootte, 4&times; uitvergroot met harde pixels. Geen
+    resolutieprobleem: twintig strengen op ~15&nbsp;px worden ruis, en de live-tint spoelt het
+    donkere basalt weg zodat de vorm verdwijnt.</p>
+  <div class="row">
+    <figure class="phone">
+      <img src="output/rope-preview/ROPE-actual-size-4x.png" alt="touw op ware grootte">
+      <figcaption>4&times; nearest-neighbour van een echte render</figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer>
+  Gerenderd op een echte viewport met echte DPR. Het spel: <a href="/boardxl.html">/boardxl.html</a>
+</footer>
+
+</body>
+</html>
