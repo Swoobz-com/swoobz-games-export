@@ -1,7 +1,8 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5 session. **Read 🟦 SESSION 27 first — it is the newest and it GOVERNS; then 🟩 SESSION 26, then 🔴 SESSION 25
-(which stays correct except for the four corrections in SESSION 26 §4).** It carries the state, Tim's rulings, the run-book with the
+For the next Fable 5 session. **Read 🟪 SESSION 28 first — it is the newest and it GOVERNS; then 🟦 SESSION 27, 🟩 SESSION 26,
+then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
+⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
 ordered next steps. Then 🟤 SESSION 24 for the art-direction record and the two §5.5 fixes,
 🟢 SESSION 23 for how the engine and board got here, ⬜ SESSION 22b for the security work in
@@ -174,6 +175,211 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 **`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
 `swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
 `spec-vs-artwork-agreement-gate`.
+
+---
+
+# 🟪 SESSION 28 (2026-08-28 → 09-02) — THE ROPE ART, AND THE MOBILE UI OPENS. START HERE.
+
+*Written by the orchestrator (Fable 5) for the next Fable 5 session. A delta on 🟦 SESSION 27,
+which stays correct. Read this, then 27, then 🟩 26, then 🔴 25.*
+**Tim writes Dutch and English — reply in whichever he used.**
+
+---
+
+## 0 · READ THIS FIRST — where the tree is
+
+Last swoobah commit: **`d68afe7`** ("the rope stops rotating, and the mobile UI opens"). The tree was
+left CLEAN. Verify before trusting anything below — this file is the only memory and a stale hash is
+worse than no hash:
+
+```
+git log --oneline -1 -- swoobah-man       # expect d68afe7
+git status --porcelain -- swoobah-man     # expect empty
+git hash-object swoobah-man/js/xlplay.js  # 015ae594... = the state this block describes
+```
+
+**The rope work of this session is the SOLID UNROTATED ROPE (§2), and it IS gated:**
+
+```
+  node _qa-xl-play.mjs   ->   68 of 68 assertions ran · 68 passed · 0 failed · 1285.9s
+                              all 15 controls RED as required
+                              1b contrast 2.80:1 · 7b core WCAG 12.6:1
+```
+
+**That number is about `015ae594` and nothing else.** If `git hash-object` disagrees, re-run the
+gate before trusting a word of this block.
+
+Engine files are untouched and must stay so: `js/xlround.js 14a24fff` · `js/xlmath.js 4e5b626e` ·
+`js/boardxl.js f28c0d77` · `boardxl.html 51db25b4`.
+
+## 1 · WHAT THIS SESSION DID
+
+**The rope got its own anchor, and the anchor was not the problem.**
+One generation, `seedream_v5_pro`, **3 credits** (balance was 501.63). Measured, not eyeballed:
+the line runs off the top edge at x 725-930 (attached above frame — Tim's ruling), the coil is
+**730×533, w/h 1.370** (a real foreshortened GROUND ellipse; a frontal circle would be 1.000), the
+matte has **zero** green-dominant edge pixels, and the shipped file is **172×493 = 93% of the old
+rope's GPU footprint**, so the plate-eviction defect `13k` caught cannot return this way.
+
+**⚠ I looked at that anchor and called it "frontal, the camera is wrong". The measurement said
+1.370. I was wrong by eye and right by ruler.** That is why this project measures.
+
+**`_qa-rope-edges.mjs` (new) is a CAMERA, not a gate.** It drives real rounds until it has found a
+rope cell whose outward direction is up / down / left / right and photographs each with the rope
+live. No cell is hard-coded — `LEGAL_ROPE` comes from Tim's map and a literal would rot. It is what
+turned "the rope looks off" into a diagnosis.
+
+**`_qa-mobile-mock.mjs` (new)** injects a portrait layout + a control overlay into the LIVE page in
+a throwaway tab and photographs it. Changes no project file. **`preview.html` (new)** is a served
+page collecting every decision picture — Tim reads pictures, and he could not see the ones sent
+into the chat.
+
+## 2 · THE ROPE — what was found, and what is wired now
+
+**`drawRope` used to rotate the sprite so its shaft pointed OUTWARD** (`ctx.rotate(Math.atan2(out[0],
+-out[1]))`), which is how the dots were kept visible. The four-edge camera showed what that cost:
+
+| outward | rotation | what it read as |
+|---|---|---|
+| up | 0° | a hanging rope. Correct. |
+| left | 90° | flat — a plaque with a gold blob on the end |
+| down | 180° | **UPSIDE DOWN** — coil on top, shaft below. A lamp post. |
+| right | 270° | flat |
+
+**GRAVITY DOES NOT ROTATE.** A rope hangs downward whatever square it lands on, so the outward trick
+was solving the dot problem with the wrong tool — and no new art can fix a rotation applied after it.
+The rotation is now **removed** (the comment at that site explains why in full).
+
+Three replacements were built and photographed on the three broken edges:
+
+- **C3 short + top-faded** (`rope-C3-hang-short.png`, shaft cropped to 0.68 cells so it can never
+  reach the 0.778-cell nearest pellet) — **too short to read.** At 14-21 px a square, a 0.68-cell
+  shaft is ~10-14 px. Traded a wrong rope for no rope.
+- **C4 veiled** (`rope-C4-hang-veil.png`, shaft at 50% alpha, coil solid) — **invisible.** 50% over
+  dark basalt disappears.
+- **C5 solid** = the plain C2 asset, unrotated — **the only one that reads as a rope on every edge.**
+  This is what is wired now, and the play gate is **68/68 with all 15 controls red** on it
+  (1b contrast 2.80:1, 7b core WCAG 12.6:1 — both better than the rotating rope it replaced).
+
+**The cost of solid, and it is NOT yet measured:** where "up" points into the board (roughly half of
+the 154 cells) the shaft crosses dot rows. My estimate is 2-3 dots, from a 0.39-cell-wide shaft — but
+that is an ESTIMATE and this project does not ship estimates. **Measure it the way the outward
+version was measured (154 rope cells × 5091 pellet samples, 0 darkened) before Tim signs it off.**
+
+## 3 · TIM'S OPEN COMPLAINTS — diagnosed, not fixed
+
+### ① "dat kwaliteit van het touw ziet er een beetje low res uit"
+
+**It is not a resolution problem, and this was checked properly.** The sprite is not downscaled on
+load (`litCanvas` keeps `img.naturalWidth`), and the canvas honours DPR
+(`boardxl.html:232` `canvas.width = availW * dpr`). More pixels change nothing.
+
+Two real causes, both design:
+1. **The braid is far too fine.** ~20 strands across a rope drawn ~15 px wide → under a pixel per
+   strand → noise. This is the plush lesson again: *design it small from the start.*
+2. **The live tint floods the value structure.** The live state tints 0.78 toward `ROPE_LIVE_FILL`,
+   which washes the dark basalt out, and the light/dark that carries the FORM goes with it.
+
+**The fix is one regeneration (3 cr) with a chunky braid — three or four thick strands across the
+whole width — plus a weaker live tint so dark survives between the strands.** Prompt not yet
+written. Do not spend without Tim's per-batch go.
+
+### ② "als de hunter spawned dat pauseerd mijn character dat mag niet"
+
+Real, and it is `js/xlplay.js:1249` — `if (play.hunter) return; // the world holds while a Buster
+closes`. The player is frozen for the whole approach (1054-1466 ms).
+
+**It is deliberate and it is LOAD-BEARING.** SESSION 25 §6: the choreography runs in HELD time so it
+consumes no dot and calls no round mutator, and *"nothing the player can do during the hold changes
+anything"* — which is what satisfies Tim's own ruling *"ze mogen niet te onderscheiden zijn maar geen
+skill base worden"*. At 7.2 cells/s a player who can move during that window covers ~8 cells: enough
+to reach the appendix and convert a REAL bust into a cash-out. **That is a live-money exploit, not a
+theoretical one.**
+
+**The safe shape, put to Tim and not yet chosen:** the player keeps walking, but the appendix is shut
+and dots do not count while a Buster is closing. Movement feels alive; no money can move. Two lesser
+options offered: animate the character in place without giving control, or shorten the hold via
+`HUNTER_SEARCH_MS` (350).
+
+## 4 · THE MOBILE UI — opened this session, and Tim made one ruling
+
+Invoke the **`mobile-portrait-ui`** skill before touching this (it is global, and CLAUDE.md says
+ALWAYS). Its reference of record is
+`C:\Users\Erstr\noname\input\mayan-stackways-hacksaw-gaming-mobile-portrait.webp` — **that is what
+Tim meant by "check input for mobile reference"; I searched `swoobah-man/input/` and the export root
+and did not find it, because it lives under `noname/`.** Do not repeat that search.
+
+**Measured state before any change** (real viewports, real DPR): Pixel 7 412×915 → canvas 380×544
+CSS, board **54.8%** of screen and most of that black; iPhone 14 Pro → **47.7%**. The dev keyboard
+legend (`G grid · L lava · M marks · D freeze drift`) renders on a touch device across six wrapped
+lines. **There is no touch control of any kind — the game is unplayable on a phone.**
+
+**TIM'S RULING (2026-08-30), and it deliberately INVERTS the Hacksaw grammar:**
+> *"misschien alle betting panels naar boven verplaatsen waar de meter komt? want anders zitten je
+> duimen in de weg"*
+
+The slot grammar puts the money strip at the BOTTOM, and that is right for a slot — the thumb only
+visits SPIN now and then. **This is a walking game: the thumb sits on the direction control for the
+whole round, so anything under it is hidden by a hand exactly when it matters.** So rare controls
+(money, bet, PLAY) go TOP where the meter already lives, and the thumb zone carries only the thing
+the thumb is for. Built and photographed as `MOCK-topbet.png`; it is section 1 of `preview.html`.
+
+**On the control shape** — this was argued from the MECHANIC, not taste. `setWant()` queues a turn
+Pac-Man style and the player then **walks on by itself** until a wall (`js/xlplay.js:1770-1777`). So
+a hold-and-drag stick's *hold* buys nothing: you would grip a stick to do what already happens.
+Recommended: **swipe over the board (fast path) + a floating pad (the affordance)**. Tim has not
+picked yet. Big buttons (C) have the best targets and cost the most height.
+
+**Still wrong in the mock, and both are real:** a black gap between the bet row and the board, and
+the letterbox bands are BLACK. The skill is explicit — *letterbox never black*: paint the body behind
+the stage with the same scene art so the bands read as more world. **That is the cheapest large win
+left on mobile.**
+
+**And the thing under all of it:** the plate is 1.79:1 and a phone is 0.45:1, so even full-bleed the
+board is a ~230 px band on a 915 px screen. This is the SAME open question as the character
+(SESSION 27 §2.3): landscape-locked plate on a portrait screen. Tim has ruled the camera does not
+move; he has NOT ruled on a portrait plate.
+
+## 5 · WHAT TO DO NEXT — in this order
+
+1. **Decide the rope with Tim** (§2). If solid stays: **measure the dot occlusion over all 154 cells
+   before committing**, then commit. If not, the two rejected variants are on disk to re-show.
+2. **Then the rope regeneration** (§3①) — write the chunky-braid prompt, show it with the credit
+   count, spend only on his go. 3 cr.
+3. **Then the Buster pause** (§3②) — his call between the three shapes. If he picks the safe one, the
+   change is in the movement layer only and the appendix/dot gates must be proven shut during the
+   hold, with a must-fail control that opens them.
+4. **Then build the mobile UI for real** (§4) — not a mock: hide the dev legend on touch, real swipe
+   + pad, top money/bet block, scene art behind the letterbox. Re-run the play gate after; the
+   portrait CSS must not move a single ink assertion.
+5. Untouched from SESSION 27 and still true: `boardxl.html` has no DEMO label, the board still plays
+   the LOCAL module (the RGS client exists but the walk is not wired to it), `_qa-xl-rgs.mjs` is
+   unwritten, and the script-A pixel diff is the last of RG-C5 item 7b.
+
+## 6 · LEARNINGS THIS SESSION ADDS
+
+- **A rendering defect can live in the ENGINE'S TRANSFORM, not in the art.** The rope was
+  regenerated to fix a look the draw layer was breaking afterwards with a rotate. Before ordering
+  art, check what the code does to it. Corollary: **gravity does not rotate** — a hanging object
+  reads by its relationship to DOWN, and a layout rule that overrides that will always look wrong.
+- **"Low-res" is usually FREQUENCY, not RESOLUTION.** Rule out the sampling chain first (is it
+  downscaled on load? does the canvas honour DPR?) and then look at whether the DETAIL survives the
+  final size. Twenty strands at 15 px is noise no matter how many source pixels you feed it. Same
+  defect that killed the plush at 28 px.
+- **A tint that carries the STATE can destroy the FORM.** The live rope tints 0.78 toward gold and
+  loses the light/dark that made it read as an object. State colour and form value are two different
+  jobs; do not spend one on the other.
+- **A mock on a broken layout lies twice.** The first control mock left the old HUD bleeding through
+  and Tim had to look past it to judge. Clear the surface you are mocking over, or you are asking
+  someone to evaluate two things at once.
+- **When a genre law and the game's own mechanic disagree, the mechanic wins — and say so out loud.**
+  The portrait skill puts money at the bottom; this game's thumb never leaves the bottom. Following
+  the reference there would have been correct-by-citation and wrong-by-hand.
+- **Bash eats a backslash level inside a quoted heredoc, and backticks inside a JS template literal
+  end the string.** Both bit again this session (a `\n` became a real newline; `` `blindseed` `` and
+  `` `display:flex` `` in comments broke two files). Write the payload to a file and splice it.
+- **A BigInt does not survive `page.evaluate` → Node.** It comes back as `undefined` with no error.
+  `String()` it at the boundary.
 
 ---
 
