@@ -188,15 +188,18 @@ which stays correct. Read this, then 27, then 🟩 26, then 🔴 25.*
 
 ## 0 · READ THIS FIRST — where the tree is
 
-Last swoobah commit: **`d68afe7`** ("the rope stops rotating, and the mobile UI opens"). The tree was
-left CLEAN. Verify before trusting anything below — this file is the only memory and a stale hash is
-worse than no hash:
+The last CODE commit of this session is **`d68afe7`** ("the rope stops rotating, and the mobile UI
+opens"); the commit that added this very block sits on top of it. The tree was left CLEAN. Verify
+before trusting anything below — this file is the only memory and a stale hash is worse than none:
 
 ```
-git log --oneline -1 -- swoobah-man       # expect d68afe7
 git status --porcelain -- swoobah-man     # expect empty
 git hash-object swoobah-man/js/xlplay.js  # 015ae594... = the state this block describes
+git log --oneline -3 -- swoobah-man       # d68afe7 should be there, under the HANDOFF commit
 ```
+
+**`js/xlplay.js` at `015ae594` is the one hash that matters here** — the commit subjects can drift as
+later sessions land, the file hash cannot.
 
 **The rope work of this session is the SOLID UNROTATED ROPE (§2), and it IS gated:**
 
