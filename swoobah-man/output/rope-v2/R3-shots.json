@@ -1,0 +1,201 @@
+{
+  "tag": "R3",
+  "candidate": "output/rope-v2/rope-R3-landed.png",
+  "want": "dead",
+  "art": {
+    "rope": true,
+    "sign": true,
+    "font": true,
+    "lit": true
+  },
+  "servedRopeRequests": 1,
+  "canvasBox": {
+    "x": 16,
+    "y": 56.375,
+    "w": 1568,
+    "h": 746
+  },
+  "directions": {
+    "down": {
+      "cell": [
+        38,
+        28
+      ],
+      "out": [
+        0,
+        1
+      ],
+      "live": true,
+      "drawnLive": false,
+      "pinned": false,
+      "meter": "4000",
+      "attempt": 2,
+      "canvasXY": [
+        1001,
+        678
+      ],
+      "inFull": [
+        1017,
+        734
+      ],
+      "inCrop": [
+        230,
+        332
+      ],
+      "clip": {
+        "x": 787,
+        "y": 402,
+        "w": 460,
+        "h": 400
+      }
+    },
+    "right": {
+      "cell": [
+        56,
+        8
+      ],
+      "out": [
+        1,
+        0
+      ],
+      "live": true,
+      "drawnLive": false,
+      "pinned": false,
+      "meter": "3500",
+      "attempt": 2,
+      "canvasXY": [
+        1230,
+        224
+      ],
+      "inFull": [
+        1246,
+        280
+      ],
+      "inCrop": [
+        230,
+        200
+      ],
+      "clip": {
+        "x": 1016,
+        "y": 80,
+        "w": 460,
+        "h": 400
+      }
+    },
+    "up": {
+      "cell": [
+        25,
+        0
+      ],
+      "out": [
+        0,
+        -1
+      ],
+      "live": true,
+      "drawnLive": false,
+      "pinned": false,
+      "meter": "4750",
+      "attempt": 5,
+      "canvasXY": [
+        757,
+        93
+      ],
+      "inFull": [
+        773,
+        149
+      ],
+      "inCrop": [
+        230,
+        93
+      ],
+      "clip": {
+        "x": 543,
+        "y": 56,
+        "w": 460,
+        "h": 400
+      }
+    },
+    "left": {
+      "cell": [
+        0,
+        22
+      ],
+      "out": [
+        -1,
+        0
+      ],
+      "live": true,
+      "drawnLive": false,
+      "pinned": false,
+      "meter": "6000",
+      "attempt": 6,
+      "canvasXY": [
+        261,
+        505
+      ],
+      "inFull": [
+        277,
+        561
+      ],
+      "inCrop": [
+        230,
+        200
+      ],
+      "clip": {
+        "x": 47,
+        "y": 361,
+        "w": 460,
+        "h": 400
+      }
+    }
+  },
+  "occlusion": {
+    "down": {
+      "ok": true,
+      "considered": 12,
+      "litBare": 12,
+      "darkened": 1,
+      "touched": 1,
+      "where": [
+        [
+          38,
+          27
+        ]
+      ],
+      "ropeFootprintMaxDelta": 325,
+      "ropeFootprintMovedPx": 2166
+    },
+    "right": {
+      "ok": true,
+      "considered": 17,
+      "litBare": 17,
+      "darkened": 0,
+      "touched": 0,
+      "where": [],
+      "ropeFootprintMaxDelta": 255,
+      "ropeFootprintMovedPx": 960
+    },
+    "up": {
+      "ok": true,
+      "considered": 12,
+      "litBare": 12,
+      "darkened": 0,
+      "touched": 0,
+      "where": [],
+      "ropeFootprintMaxDelta": 227,
+      "ropeFootprintMovedPx": 864
+    },
+    "left": {
+      "ok": true,
+      "considered": 12,
+      "litBare": 12,
+      "darkened": 0,
+      "touched": 0,
+      "where": [],
+      "ropeFootprintMaxDelta": 261,
+      "ropeFootprintMovedPx": 1488
+    }
+  },
+  "runtimeMs": 3206,
+  "pageErrors": []
+}

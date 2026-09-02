@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5 session. **Read 🟪 SESSION 28 first — it is the newest and it GOVERNS; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read ⬛ SESSION 29 first — it is the newest (every asset has a real-render picture, nothing wired, three row colours waiting on Tim); then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -175,6 +175,142 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 **`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
 `swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
 `spec-vs-artwork-agreement-gate`.
+
+---
+
+# ⬛ SESSION 29 (2026-09-02) — EVERY ASSET HAS A PICTURE ON THE REAL BOARD, AND NOTHING IS WIRED. START HERE.
+
+*Written by the orchestrator (Fable 5.1) for the next session. A delta on 🟪 SESSION 28, which stays
+correct. Read this, then 28, then 27, 26, 25.* **Tim writes Dutch and English — reply in whichever he used.**
+
+---
+
+## 0 · READ THIS FIRST — where the tree is
+
+No engine, board, page or gate file changed this session. `js/xlplay.js` is still `015ae594`,
+`js/xlround.js 14a24fff`, `js/xlmath.js 4e5b626e`, `js/boardxl.js f28c0d77`, `boardxl.html 51db25b4`.
+The play gate number in SESSION 28 §0 (68/68, 15 controls red) is therefore still about this tree.
+Verify: `git status --porcelain -- swoobah-man` and `git hash-object swoobah-man/js/xlplay.js`.
+
+What DID land, all of it additive: `docs/PRODUCT-REACTIVE-SPEC.md`, `tools/keygreen.py`, three
+camera scripts (`_preview-cast.mjs`, `_preview-rope.mjs`, `_preview-mobile-v2.mjs`), the
+generated art under `output/hf-raw/` (raw green) and its keyed, measured, on-board previews under
+`output/cast-preview/`, `output/rope-v2/`, `output/mobile-v2/`, `output/assets-v2/`, and five new
+sections at the top of `preview.html` (serve it: `node serve.mjs 5188` → `/preview.html`).
+
+**Tim's brief this session, verbatim in intent:** run over ALL the art with the new
+`product-reactive-ui` skill, use "our map" as the reference for the rope generation, preview the
+character with OPTIONS because "de characters moeten dus in 4 verschillende richtingen lopen zonder
+dat het lelijk wordt", give an example of every asset, then the handoff overview. All delivered as
+pictures; **nothing is wired and no ruling was taken on his behalf.**
+
+## 1 · THE FINDING THAT REORDERS SESSION 28 §5
+
+**Tim's character plates were already on disk and every earlier session missed them:**
+`input/charcater/main_{F,B,L,R}.png` (the player: round brown plush, pink beanie, purple sunglasses,
+1232×1226 RGBA) and `chaser_{F,B,L,R}.png` (the Buster: green plush, green beanie, angry white eyes).
+SESSION 27 §5's "player and Buster have no asset on disk" and §8.3 of the new spec are WRONG on that
+point. The four directions are the SAME top-down render rotated 90° (L/R have transposed sizes), so
+the key light rotates with the sprite — that is the "lelijk" Tim was afraid of.
+
+## 2 · THE CHARACTER — four options, photographed at the engine's own size (`CAST-OPTIONS.png`)
+
+`_preview-cast.mjs <variantDir> <tag>` draws a variant's U/D/L/R sprites on the LIVE board at
+`2·0.70·cellPx`, ten positions, desktop 1600×900 + Pixel 7. Measured diameter: **20.2 px (top ring)
+to 29.0 px (bottom ring) on desktop; 5.7 to 8.2 CSS px on a Pixel 7.** That is the constraint.
+
+| option | what it is | cost | what the camera shows |
+|---|---|---|---|
+| **A0** | Tim's plate rotated, no relight | 0 | direction reads BEST at 20-29 px: the purple glasses swing to the walking side. The rotating light is invisible at this size |
+| **A** | A0 + a fixed top-left key light, rim, contact shadow (`optA/`) | 0 | pixel-for-pixel indistinguishable from A0 in every crop. The fear was about the light; at game size the light does not exist |
+| **B** | ONE generated 40° turnaround sheet per character (`sheet-main`, `sheet-chaser`, 3 cr each), sliced (`optB/`) | 6 cr | reads as a rounder object, the direction cue is weaker (U vs D differ only by glasses height). Identity drift: player-D beanie roll over the mouth, L/R lost the label; Buster's glasses pushed up on the dome with eyes showing, where Tim's Buster has the white slits AS the eyes |
+| **C** | four individual generations (`optC/`) | 6 cr | worst: two grew feet/arms, R is framed 1.4× closer, head becomes half the sprite |
+
+**Honest read, not a ruling:** A0/A is the free winner for the BOARD; B is the better asset for anything
+drawn large (a HUD portrait, a win screen). At 4-6 CSS px on a phone none of them is a creature
+(SESSION 27 §2.3 still holds). The question for Tim is a row colour on `CAST-OPTIONS.png`.
+
+## 3 · THE ROPE — three regenerations, and the number that settles "low res"
+
+Generated with the board plate + the C2 anchor as `image_references` on `seedream_v5_pro` (3 cr each):
+R1 three fat strands, R2 four strands with a two-turn coil, R3 cracked-basalt braid. Keyed
+(0 green-dominant edge pixels each), padded so the coil centre lands on the engine's fixed anchor
+fractions (achieved 0.494-0.496 / 0.863-0.865 against 0.4971 / 0.8651 — the FILE was padded, no
+constant moved), and photographed by `_preview-rope.mjs <TAG> <file> dead`, which serves the candidate
+bytes at the shipped URL so the game's own loader and lighting draw it. **All 16 shots are in the DEAD
+light on purpose** — the first sweep came back three dead and one live, and live is 78% gold paint
+under which no braid survives.
+
+**At the size the rope is drawn the shaft is 4-6 px and every candidate resolves ONE luminance lobe.**
+C2 measured 4 px / 1 strand, R1-R3 5 px / 1 strand. The braid pitch that differs (3.29 repeats per
+shaft width for C2, 2.6-2.8 for the candidates) is real at native resolution and invisible on the
+board. **So the chunky braid does not cure "low res"; the shaft is simply too thin to carry any
+braid.** What would: a wider shaft in the file (the coil sets the scale, so a rope whose shaft is a
+larger fraction of the coil), and the weaker live tint SESSION 28 §3① already named (a constants
+change that re-measures gate 7b's ≥100-unit dead/live delta). Dot occlusion, measured as a paint
+difference with a must-fail control: C2 0/0/0/0, R1 0/0/0/0, R2 0/1/0/0, R3 0/1/0/0 (up/down/left/right;
+the two hits are on a `down` cell, the un-faded shaft crossing the ring road).
+
+## 4 · THE UI — `product-reactive-ui` applied, and the mock that came out of it
+
+`docs/PRODUCT-REACTIVE-SPEC.md` is the contract: seven states as "products", a 10-row skin-channel
+matrix, every hex assigned a job and cited to `file:line`, `#00f0ff` retired with its four leaks
+located, basalt-with-ember-seams as the ONE chrome material, Geist locked, stage vs backdrop, sacred
+anchors, the 10-point checklist instantiated. It flags that `docs/PALETTE.md` describes the RETIRED
+violet board and should be marked legacy.
+
+Two chrome assets were generated from the plate (3 + 1.5 cr): `panel.png` (basalt plate, ember seams
+at the rim only) and `pad.png` (round basalt D-pad). `_preview-mobile-v2.mjs` puts Tim's top-bet
+skeleton (SESSION 28 §4) on them, paints the letterbox with the plate's own cavern wall, and
+photographs Pixel 7 / iPhone 14 Pro / desktop in bet-entry and playing. **Check 1 of the skill:
+0.992% of device pixels differ between the two states, all of them skin channels; every skeleton
+element aligns at [0,0].** Checklist 8 YES / 2 NO, both NOs documented (the cyan token in the frozen
+engine; the backdrop not reacting, which §5 of the spec defines as intended).
+
+**Three findings from that build that are BUILD work, not CSS:** (1) the black band under the board
+is the ENGINE — `js/boardxl.js:341` fills the canvas with `BEZEL` before containing the plate, so any
+box that is not 2752:1536 grows a bar no page background can reach; (2) `space-between` on the money
+row let 990.00 drag the METER label 16 px between states — three equal columns fixed it; (3) the
+identity strip wraps to three lines at the dev page's type sizes.
+
+## 5 · CREDITS
+
+Balance 238.63 → **213.13, 25.5 credits spent**, 11 generations, all seedream_v5_pro (2k = 3 cr,
+1.5k = 1.5 cr). Nothing else was bought. A second terminal had spent ~263 cr before this session
+started (SESSION 27 recorded 501.63); reconcile against `transactions` before quoting a balance.
+
+## 6 · WHAT TO DO NEXT — in this order
+
+1. **Tim's three row colours:** character option (§2), rope candidate or "none, widen the shaft" (§3),
+   mobile v2 direction (§4). Everything below waits on them.
+2. If a character option is chosen: it is a LOADER job (`js/xlplay.js` has `loadImage`; `drawPlayer`
+   and `drawHunter` are still discs). Sprite orientation follows the walker's `want`/direction; the
+   Buster the same. Re-run `node _qa-xl-play.mjs` — 1b and 7b measure INK and will move.
+3. If a rope is chosen: swap `ROPE_ART_SRC`, re-measure `ROPE_DEAD_STROKE` (never re-guess), re-run
+   the gate. If "widen the shaft": one regeneration with the shaft specified as a fraction of the coil.
+4. Mobile: the bezel fix in `js/boardxl.js` (§4 finding 1) is the first real build step; then the
+   real touch controls (Tim has not picked swipe+pad vs buttons).
+5. Still open from 28/27: the Buster pause shape, DEMO label, `_qa-xl-rgs.mjs`, the script-A pixel
+   diff, `boardxl.html:94` copy.
+
+## 7 · LEARNINGS THIS SESSION ADDS
+
+- **Look in `input/` before declaring an asset absent.** Two sessions designed around "no character
+  on disk" while eight plates sat in `input/charcater/`.
+- **A fear about the LIGHT can be settled by a ruler at the drawn size.** Rotate-vs-relight was
+  indistinguishable at 20-29 px. Photograph at game size before spending on a fix.
+- **A braid you cannot resolve is a braid you cannot fix by regenerating it.** 4-6 px of shaft
+  carries one lobe whatever the source; the lever is size and tint, not the art.
+- **A keyer's hue rule eats a subject that shares the screen's hue, and the gate stays 0.**
+  `keygreen.py` now repairs the silhouette (inside the filled component, anything further than `tol`
+  from the screen is subject). Count components per expected subject as the check.
+- **An overlay `<canvas>` blacks out the game canvas in a headless screenshot** while `getImageData`
+  still reads inked. Draw previews offscreen, inject a decoded `<img>`, guard on file size on disk.
+  Saved globally as `headless-overlay-canvas-blackout`.
+- **A camera that takes whatever light the round is in compares nothing.** Pin the state (`dead` /
+  `live`) as an argument, and read it from the same `hud()` snapshot `draw()` reads.
+- **Pad the file, never the constant.** Three ropes with three coil centres all land on the engine's
+  one anchor by transparent padding; no constant was touched and no gate has to be re-derived for it.
 
 ---
 
