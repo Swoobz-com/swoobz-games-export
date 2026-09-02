@@ -1,0 +1,982 @@
+[
+ {
+  "device": "pixel7",
+  "variant": "pad288",
+  "dsf": 2.625,
+  "vw": 412,
+  "vh": 915,
+  "arc_r": 296.6,
+  "playing": "V3-pixel7-pad288-playing.png",
+  "map": "V3-pixel7-pad288-targets.png",
+  "panel": {
+   "l": 0,
+   "t": 44,
+   "r": 412,
+   "b": 292.8,
+   "w": 412,
+   "h": 248.8
+  },
+  "pad": {
+   "l": 62,
+   "t": 607,
+   "r": 350,
+   "b": 895,
+   "w": 288,
+   "h": 288
+  },
+  "hint": {
+   "l": 0,
+   "t": 581.8,
+   "r": 412,
+   "b": 595,
+   "w": 412,
+   "h": 13.2
+  },
+  "board": {
+   "top": 328,
+   "bottom": 558,
+   "height": 230,
+   "pct_of_viewport": 25.1,
+   "pad_top": 607,
+   "pad_overlap_px": 0,
+   "clearance_px": 49
+  },
+  "controls": [
+   {
+    "name": "up",
+    "w": 96,
+    "h": 96,
+    "min": 96,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     158,
+     607,
+     254,
+     703
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "up",
+     "events": [
+      "pointerdown:up",
+      "touchstart:up"
+     ]
+    }
+   },
+   {
+    "name": "down",
+    "w": 96,
+    "h": 96,
+    "min": 96,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": true,
+    "in_left_arc": true,
+    "rect": [
+     158,
+     799,
+     254,
+     895
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "down",
+     "events": [
+      "pointerdown:down",
+      "touchstart:down"
+     ]
+    }
+   },
+   {
+    "name": "left",
+    "w": 96,
+    "h": 96,
+    "min": 96,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": true,
+    "rect": [
+     62,
+     703,
+     158,
+     799
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "left",
+     "events": [
+      "pointerdown:left",
+      "touchstart:left"
+     ]
+    }
+   },
+   {
+    "name": "right",
+    "w": 96,
+    "h": 96,
+    "min": 96,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": true,
+    "in_left_arc": false,
+    "rect": [
+     254,
+     703,
+     350,
+     799
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "right",
+     "events": [
+      "pointerdown:right",
+      "touchstart:right"
+     ]
+    }
+   },
+   {
+    "name": "minus",
+    "w": 60,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     42,
+     126.8,
+     102,
+     186.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "minus",
+     "events": [
+      "pointerdown:minus",
+      "touchstart:minus"
+     ]
+    }
+   },
+   {
+    "name": "plus",
+    "w": 60,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     308,
+     126.8,
+     368,
+     186.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "plus",
+     "events": [
+      "pointerdown:plus",
+      "touchstart:plus"
+     ]
+    }
+   },
+   {
+    "name": "play",
+    "w": 326,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     42,
+     196.8,
+     368,
+     256.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "play",
+     "events": [
+      "pointerdown:play",
+      "touchstart:play"
+     ]
+    }
+   },
+   {
+    "name": "board",
+    "w": 412,
+    "h": 230,
+    "min": 230,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     0,
+     328,
+     412,
+     558
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "screen",
+     "events": [
+      "pointerdown:screen",
+      "touchstart:screen"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "device": "pixel7",
+  "variant": "pad330",
+  "dsf": 2.625,
+  "vw": 412,
+  "vh": 915,
+  "arc_r": 296.6,
+  "playing": "V3-pixel7-pad330-playing.png",
+  "map": "V3-pixel7-pad330-targets.png",
+  "panel": {
+   "l": 0,
+   "t": 44,
+   "r": 412,
+   "b": 292.8,
+   "w": 412,
+   "h": 248.8
+  },
+  "pad": {
+   "l": 41,
+   "t": 573,
+   "r": 371,
+   "b": 903,
+   "w": 330,
+   "h": 330
+  },
+  "hint": {
+   "l": 0,
+   "t": 547.8,
+   "r": 412,
+   "b": 561,
+   "w": 412,
+   "h": 13.2
+  },
+  "board": {
+   "top": 311,
+   "bottom": 541,
+   "height": 230,
+   "pct_of_viewport": 25.1,
+   "pad_top": 573,
+   "pad_overlap_px": 0,
+   "clearance_px": 32
+  },
+  "controls": [
+   {
+    "name": "up",
+    "w": 110,
+    "h": 110,
+    "min": 110,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     151,
+     573,
+     261,
+     683
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "up",
+     "events": [
+      "pointerdown:up",
+      "touchstart:up"
+     ]
+    }
+   },
+   {
+    "name": "down",
+    "w": 110,
+    "h": 110,
+    "min": 110,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": true,
+    "in_left_arc": true,
+    "rect": [
+     151,
+     793,
+     261,
+     903
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "down",
+     "events": [
+      "pointerdown:down",
+      "touchstart:down"
+     ]
+    }
+   },
+   {
+    "name": "left",
+    "w": 110,
+    "h": 110,
+    "min": 110,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": true,
+    "rect": [
+     41,
+     683,
+     151,
+     793
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "left",
+     "events": [
+      "pointerdown:left",
+      "touchstart:left"
+     ]
+    }
+   },
+   {
+    "name": "right",
+    "w": 110,
+    "h": 110,
+    "min": 110,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": true,
+    "in_left_arc": false,
+    "rect": [
+     261,
+     683,
+     371,
+     793
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "right",
+     "events": [
+      "pointerdown:right",
+      "touchstart:right"
+     ]
+    }
+   },
+   {
+    "name": "minus",
+    "w": 60,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     42,
+     126.8,
+     102,
+     186.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "minus",
+     "events": [
+      "pointerdown:minus",
+      "touchstart:minus"
+     ]
+    }
+   },
+   {
+    "name": "plus",
+    "w": 60,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     308,
+     126.8,
+     368,
+     186.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "plus",
+     "events": [
+      "pointerdown:plus",
+      "touchstart:plus"
+     ]
+    }
+   },
+   {
+    "name": "play",
+    "w": 326,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     42,
+     196.8,
+     368,
+     256.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "play",
+     "events": [
+      "pointerdown:play",
+      "touchstart:play"
+     ]
+    }
+   },
+   {
+    "name": "board",
+    "w": 412,
+    "h": 230,
+    "min": 230,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     0,
+     311,
+     412,
+     541
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "screen",
+     "events": [
+      "pointerdown:screen",
+      "touchstart:screen"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "device": "iphone14pro",
+  "variant": "pad288",
+  "dsf": 3,
+  "vw": 393,
+  "vh": 852,
+  "arc_r": 283,
+  "playing": "V3-iphone14pro-pad288-playing.png",
+  "map": "V3-iphone14pro-pad288-targets.png",
+  "panel": {
+   "l": 0,
+   "t": 44,
+   "r": 393,
+   "b": 292.8,
+   "w": 393,
+   "h": 248.8
+  },
+  "pad": {
+   "l": 52.5,
+   "t": 544,
+   "r": 340.5,
+   "b": 832,
+   "w": 288,
+   "h": 288
+  },
+  "hint": {
+   "l": 0,
+   "t": 518.8,
+   "r": 393,
+   "b": 532,
+   "w": 393,
+   "h": 13.2
+  },
+  "board": {
+   "top": 305,
+   "bottom": 524.3,
+   "height": 219.3,
+   "pct_of_viewport": 25.7,
+   "pad_top": 544,
+   "pad_overlap_px": 0,
+   "clearance_px": 19.7
+  },
+  "controls": [
+   {
+    "name": "up",
+    "w": 96,
+    "h": 96,
+    "min": 96,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     148.5,
+     544,
+     244.5,
+     640
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "up",
+     "events": [
+      "pointerdown:up",
+      "touchstart:up"
+     ]
+    }
+   },
+   {
+    "name": "down",
+    "w": 96,
+    "h": 96,
+    "min": 96,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": true,
+    "in_left_arc": true,
+    "rect": [
+     148.5,
+     736,
+     244.5,
+     832
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "down",
+     "events": [
+      "pointerdown:down",
+      "touchstart:down"
+     ]
+    }
+   },
+   {
+    "name": "left",
+    "w": 96,
+    "h": 96,
+    "min": 96,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": true,
+    "rect": [
+     52.5,
+     640,
+     148.5,
+     736
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "left",
+     "events": [
+      "pointerdown:left",
+      "touchstart:left"
+     ]
+    }
+   },
+   {
+    "name": "right",
+    "w": 96,
+    "h": 96,
+    "min": 96,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": true,
+    "in_left_arc": false,
+    "rect": [
+     244.5,
+     640,
+     340.5,
+     736
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "right",
+     "events": [
+      "pointerdown:right",
+      "touchstart:right"
+     ]
+    }
+   },
+   {
+    "name": "minus",
+    "w": 60,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     42,
+     126.8,
+     102,
+     186.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "minus",
+     "events": [
+      "pointerdown:minus",
+      "touchstart:minus"
+     ]
+    }
+   },
+   {
+    "name": "plus",
+    "w": 60,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     289,
+     126.8,
+     349,
+     186.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "plus",
+     "events": [
+      "pointerdown:plus",
+      "touchstart:plus"
+     ]
+    }
+   },
+   {
+    "name": "play",
+    "w": 307,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     42,
+     196.8,
+     349,
+     256.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "play",
+     "events": [
+      "pointerdown:play",
+      "touchstart:play"
+     ]
+    }
+   },
+   {
+    "name": "board",
+    "w": 393,
+    "h": 219.3,
+    "min": 219.3,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     0,
+     305,
+     393,
+     524.3
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "screen",
+     "events": [
+      "pointerdown:screen",
+      "touchstart:screen"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "device": "iphone14pro",
+  "variant": "pad330",
+  "dsf": 3,
+  "vw": 393,
+  "vh": 852,
+  "arc_r": 283,
+  "playing": "V3-iphone14pro-pad330-playing.png",
+  "map": "V3-iphone14pro-pad330-targets.png",
+  "panel": {
+   "l": 0,
+   "t": 44,
+   "r": 393,
+   "b": 292.8,
+   "w": 393,
+   "h": 248.8
+  },
+  "pad": {
+   "l": 31.5,
+   "t": 510,
+   "r": 361.5,
+   "b": 840,
+   "w": 330,
+   "h": 330
+  },
+  "hint": {
+   "l": 0,
+   "t": 484.8,
+   "r": 393,
+   "b": 498,
+   "w": 393,
+   "h": 13.2
+  },
+  "board": {
+   "top": 305,
+   "bottom": 524.3,
+   "height": 219.3,
+   "pct_of_viewport": 25.7,
+   "pad_top": 510,
+   "pad_overlap_px": 14.3,
+   "clearance_px": 0
+  },
+  "controls": [
+   {
+    "name": "up",
+    "w": 110,
+    "h": 110,
+    "min": 110,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     141.5,
+     510,
+     251.5,
+     620
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "up",
+     "events": [
+      "pointerdown:up",
+      "touchstart:up"
+     ]
+    }
+   },
+   {
+    "name": "down",
+    "w": 110,
+    "h": 110,
+    "min": 110,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": true,
+    "in_left_arc": true,
+    "rect": [
+     141.5,
+     730,
+     251.5,
+     840
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "down",
+     "events": [
+      "pointerdown:down",
+      "touchstart:down"
+     ]
+    }
+   },
+   {
+    "name": "left",
+    "w": 110,
+    "h": 110,
+    "min": 110,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": true,
+    "rect": [
+     31.5,
+     620,
+     141.5,
+     730
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "left",
+     "events": [
+      "pointerdown:left",
+      "touchstart:left"
+     ]
+    }
+   },
+   {
+    "name": "right",
+    "w": 110,
+    "h": 110,
+    "min": 110,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": true,
+    "in_left_arc": false,
+    "rect": [
+     251.5,
+     620,
+     361.5,
+     730
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "right",
+     "events": [
+      "pointerdown:right",
+      "touchstart:right"
+     ]
+    }
+   },
+   {
+    "name": "minus",
+    "w": 60,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     42,
+     126.8,
+     102,
+     186.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "minus",
+     "events": [
+      "pointerdown:minus",
+      "touchstart:minus"
+     ]
+    }
+   },
+   {
+    "name": "plus",
+    "w": 60,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     289,
+     126.8,
+     349,
+     186.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "plus",
+     "events": [
+      "pointerdown:plus",
+      "touchstart:plus"
+     ]
+    }
+   },
+   {
+    "name": "play",
+    "w": 307,
+    "h": 60,
+    "min": 60,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     42,
+     196.8,
+     349,
+     256.8
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "play",
+     "events": [
+      "pointerdown:play",
+      "touchstart:play"
+     ]
+    }
+   },
+   {
+    "name": "board",
+    "w": 393,
+    "h": 219.3,
+    "min": 219.3,
+    "floor44": true,
+    "thumb60": true,
+    "in_right_arc": false,
+    "in_left_arc": false,
+    "rect": [
+     0,
+     305,
+     393,
+     524.3
+    ],
+    "tap": "PASS",
+    "tap_detail": {
+     "pass": true,
+     "efp": "screen",
+     "events": [
+      "pointerdown:screen",
+      "touchstart:screen"
+     ]
+    }
+   }
+  ]
+ }
+]

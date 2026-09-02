@@ -273,9 +273,30 @@ box that is not 2752:1536 grows a bar no page background can reach; (2) `space-b
 row let 990.00 drag the METER label 16 px between states — three equal columns fixed it; (3) the
 identity strip wraps to three lines at the dev page's type sizes.
 
+## 4b · TIM'S TWO FOLLOW-UPS, ANSWERED WITH THE SAME CAMERAS (later the same day)
+
+**"zorg dat de buttons groot genoeg zijn voor je duimen"** → `_preview-mobile-v3.mjs`, `output/mobile-v3/`.
+Steppers 60×60, PLAY 60 high full width (PLAY had to move to its own line: 60+60+150 does not fit a
+393 px phone), pad 288 (arms 96) or 330 (arms 110), panel 9-sliced so the stone rim keeps its
+thickness. 32 real `page.touchscreen.tap()` tests PASS (elementFromPoint + pointerdown). Every control
+clears 44 and 60 CSS px. **pad330 overlaps the board by 14.3 px on the iPhone 14 Pro; pad288 is clear
+on both devices** (19.7 to 49 px of daylight). The board is 230 CSS px tall = 25% of a Pixel 7 either
+way: the controls do not change that, the 1.79:1 plate does (the portrait-plate question, §8.2 of the
+spec). The arm hit boxes are a 3×3 grid over a round pad, so the arrow art's tips extend past their
+own hit boxes; a shipped pad should key the hit area to the arrow, not to a grid cell.
+
+**"de characters zien er wat plat uit"** → `_preview-cast3d.mjs`, `output/cast-3d/CAST-3D.png`, five
+rows on one camera. Measured, not judged: a baked stronger relight LOWERS the sprite-to-stone contrast
+(B-flat 2.60:1 near / 2.23:1 far → relit 1.86:1 / 1.59:1; the ramp darkens far more area than it
+lightens). What puts the object on the ground is the board's own grammar: a contact shadow on the cell
+plus the sprite raised 0.22 cell (the pellets levitate 0.235) — B-shadow-lift. Shadow alone under an
+opaque 0.70-cell sprite barely reaches the plate (29 px darker vs 205 with the lift). Wiring cost when
+chosen: two draw calls in `drawPlayer`/`drawHunter`, and the lift must NOT move the hit/measure centre
+(1b/7b sample the cell, not the sprite).
+
 ## 5 · CREDITS
 
-Balance 238.63 → **213.13, 25.5 credits spent**, 11 generations, all seedream_v5_pro (2k = 3 cr,
+Balance 238.63 → **213.13, 25.5 credits spent**, 11 generations (the two follow-ups in §4b cost 0 credits), all seedream_v5_pro (2k = 3 cr,
 1.5k = 1.5 cr). Nothing else was bought. A second terminal had spent ~263 cr before this session
 started (SESSION 27 recorded 501.63); reconcile against `transactions` before quoting a balance.
 
