@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read ⬛ SESSION 29 first — it is the newest: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟫 SESSION 30 first — the cast preview (player, hunter, four monsters) is on the board and waits on four row colours from Tim, and the credit balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -175,6 +175,129 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 **`painted-board-to-playable`** (the whole plate → playable pipeline) and the memories
 `swoobz-map-generation-prompt` (the prompt that made this board, and how to reskin it) and
 `spec-vs-artwork-agreement-gate`.
+
+---
+
+# 🟫 SESSION 30 (2026-09-02, evening) — THE CAST PREVIEW: PLAYER, HUNTER, FOUR MONSTERS, ONE CAMERA, ON THE BOARD. NOTHING WIRED.
+
+*Written by the orchestrator (Fable 5.1) for the next session. A delta on ⬛ SESSION 29, which stays
+correct. Read this, then 29 §0b, then 28.* **Tim writes Dutch and English — reply in whichever he used.**
+
+## 0 · Where the tree is
+
+No engine, board, page-logic or gate file changed. `js/xlplay.js` is still `015ae594` (verify:
+`git hash-object js/xlplay.js`). Additive only: `tools/slicesheet.py` (sheet → sprites, with a
+silhouette repair), `_preview-cast2.mjs` (the S29 camera + 4 monsters + `--scale`), the raw
+generations `output/hf-raw/v2/`, the keyed sprites + boards `output/cast-v2/` (`LINEUP.png`,
+`CAST-V2.png`, `CAST-V2-1x.png`, `optD/`, `optD-sheet.png`, the per-position crops and
+`*-measure.json`), and a new top section `#s30` on `preview.html` (`node serve.mjs 5188` was already
+running, pid 23036 → `/preview.html`).
+
+**CREDITS — READ THIS.** Balance at open was **71.13, not the 213.13 SESSION 29 recorded**:
+`transactions` shows another terminal spending ~142 cr on Nano Banana Pro between the sessions.
+This session spent **10.5** (3 × seedream_v5_pro 2k at 3 + 1 × 1.5k at 1.5). **At close the balance
+read 7.63** — the other terminal took another ~53 cr WHILE this session ran. The wallet is shared;
+reconcile against `transactions` before quoting a number, and do not plan a batch on a number
+older than a minute. At 7.63 there is room for TWO 2k generations and nothing else.
+
+## 1 · Tim's brief, verbatim
+
+> *"swoobah man kan jij mij nog is de preview van de characters maken we hebben een main character
+> nodig en de monsters zoals bij pacman en de hunter"*
+
+Read: a cast preview — player, the four Pac-Man-style monsters (the tik, the ones that FLY per his
+2026-08-26 ruling), and the hunter (the Buster, WALKS the lanes). S29 §0b's "ask first, one question"
+was overtaken by this brief: he asked for pictures, so pictures were made, within a 12-credit cap.
+
+## 2 · What was generated, and the recipe that held identity (reuse it)
+
+| gen | model / size | reference | what | cr |
+|---|---|---|---|---|
+| `sheet-main-v2.png` | seedream_v5_pro 2k 1:1 | `main_F-green.jpg` as `image_references` | 2×2: TL back · TR front · BL left · BR right, 60° camera, + pompom + two stubby feet | 3 |
+| `sheet-chaser-v2.png` | same | `chaser_F-green.jpg` | same grid, hunched heavy stance | 3 |
+| `row-ghosts.png` | 2k 16:9 | none | 4 knitted ghosts front view: ice cyan · violet · hot pink · bone white, all eyes right | 3 |
+| `sheet-ghost-cyan.png` | 1.5k 1:1 | none | 2×2 of the cyan ghost: pupils + lean U/D/L/R, eyes visible in every cell | 1.5 |
+
+Media ids re-uploaded this session (expire in 24 h): main_F `2f5ec40d-8343-4139-a2eb-7b1516954ccc`,
+chaser_F `99e75f3f-dc5e-439d-9cc8-134a2b339f9a`, board plate `e6fd46af-324d-4836-9af3-2a700d1b03e2`.
+Prompts are in this session's transcript only; the shape that worked: style-lock (plush render, one
+top-left key light, flat #00FF00, no shadow, no floor, no text), consistency-lock (colours, glasses,
+label "exactly as the reference"), grid cells named by view, and the silhouette additions named
+explicitly (pompom, two stubby feet).
+
+**Monsters 2-4 have ONE generated view (front).** Their U/D/L/R in `optD/` are the cyan direction
+sheet hue-shifted locally (HSV: hue set to the row's measured body hue, S/V scaled; white = S×0.12).
+Good enough to look at, not a shipped asset: ship either three more direction sheets (4.5 cr at
+1.5k) or the hue-shift as the method.
+
+**Pipeline, one command each:**
+
+```
+python tools/slicesheet.py output/hf-raw/v2/sheet-main-v2.png output/cast-v2/optD main --grid 2x2 --names U,D,L,R
+python tools/slicesheet.py output/hf-raw/v2/row-ghosts.png   output/cast-v2/optD ghostrow --grid 4x1 --names 1,2,3,4
+node _preview-cast2.mjs output/cast-v2/optD optD                    # 0.70 / 0.78, writes output/cast-v2/
+node _preview-cast2.mjs output/cast-v2/optD optD-x13 --scale 1.3    # 0.91 / 1.01
+python output/cast-v2/_compose.py                                   # LINEUP, CAST-V2, CAST-V2-1x
+```
+
+`slicesheet.py` prints TWO JSON lines (keygreen's, then its own) — parse the LAST line. Sprite
+contract unchanged: 256×256 RGBA, alpha bbox fitted to 221, centred, `_96` premultiplied LANCZOS.
+Roster the camera expects: `main_ chaser_ ghost1_ ghost2_ ghost3_ ghost4_` × `U D L R`. The ghost
+recolour lives inline in the transcript (a 30-line HSV pass); rewrite it into `tools/` if it is reused.
+
+## 3 · Measured (CSS px, desktop 1600×900 / Pixel 7) — `optD-measure.json`, `optD-x13-measure.json`
+
+| who | position | 0.70 desktop | 0.91 desktop | 0.70 Pixel 7 | 0.91 Pixel 7 |
+|---|---|---|---|---|---|
+| player | far (13,1) | 20.2 | 26.2 | 5.7 | 7.5 |
+| player | near (13,27) | 29.0 | 37.7 | 8.2 | 10.7 |
+| hunter | c-near (33,27) | 31.8 | 41.3 | 9.0 | 11.8 |
+| monster | g2-house (35,14) | 23.4 | 30.5 | 6.7 | 8.7 |
+
+Keying: 0 green-dominant band pixels on all four raws, 4 components per sheet after repair.
+
+## 4 · Honest read — not a ruling
+
+- **Player (optD):** reads in four directions at 29-38 px — back has pompom and no glasses, front has
+  the glasses, profiles swing the glasses to the walking side. The feet + pompom did what S29 §0b
+  item 3 predicted: the outline is no longer a disc. At 0.91 it is clearly a plush creature; at 0.70
+  it is a two-tone object with a purple accent. Identity vs Tim's plate: fur, glasses, band, label all
+  held; the back view has no label (correct, the label is on the front).
+- **Monsters:** the best-reading class on the board. White and cyan pop on basalt; violet is the
+  weakest of the four against dark stone but still a shape; pink is fine. Pupils carry the direction,
+  exactly the Pac-Man grammar. Colour law honoured: no red/orange (lava), no gold (money).
+- **Hunter (optD chaser): a green ball.** Green frames on a green dome over a green beanie on a green
+  body — no internal contrast at 35-41 px, so the angry white eyes (the one thing that says "threat")
+  vanish. This is the plate's design, not a keying defect (the keyed sprite has the eyes). The
+  hunter needs a contrast accent and that is Tim's call: bigger white eyes, dark opaque lenses, a
+  darker body green, or a dark beanie. Ask with `CAST-V2.png` row 2.
+- **Phone:** at 0.91 the player is 10.7 CSS px and reads as a two-tone blob with a purple dot; the
+  pompom is gone. S27 §5 / S29 §0b item 5 still stand — the phone needs an engine-drawn mark.
+
+## 5 · The four row colours waiting on Tim
+
+1. Player: optD (this) or his own plate A0? 2. Size: 0.70 or 0.91 (the dot-visibility gate must
+stay green; 0.91 is the ceiling)? 3. Monsters: this species and these four colours? 4. Hunter:
+which contrast accent, or "leave it"? Nothing below is worth starting before these.
+
+## 6 · Then: wiring facts (unchanged from S29 §0b)
+
+`drawPlayer` ~1578 / `drawHunter` ~1715 in `js/xlplay.js` still paint discs; `loadImage` ~1436 is the
+loader pattern; the hunter is sized off the square it stands on (~1750); gates `1b`/`7b` sample INK
+at the cell so a lifted sprite must not move the sample centre; the monsters have NO draw function
+yet (they exist only in the money design as the 2% tik). Orientation follows the walker's direction.
+
+## 7 · Learnings this session adds
+
+- **A green subject on a green screen needs a silhouette repair that does not depend on
+  fill_holes** — the hunter's front view lost its whole lower body because the hole ran out between
+  the feet. `slicesheet.py` closes the silhouette hard (30 px), fills it, gives back every pixel that
+  is not the screen colour, EXCEPT screen-hue-at-high-saturation (that is the shadowed screen between
+  the feet; the first version restored it as green specks under every foot).
+- **Read the balance, not the HANDOFF, and read it again before the batch.** 213 → 71 → 7.63 in
+  one day with no note in this project; the wallet is shared with another terminal.
+- **Pick preview cells from `route_rows`, not by eye:** three of four first-guess monster spots were
+  wall cells, and one lane guess collided with the hunter's row.
 
 ---
 

@@ -38,6 +38,47 @@
     <a href="/boardxl.html">/boardxl.html</a>.</div>
 </header>
 
+<section id="s30">
+  <h2>SESSIE 30 &middot; de cast &mdash; speler, hunter, vier monsters</h2>
+  <p class="note">Jouw vraag: "een main character, de monsters zoals bij Pac-Man, en de hunter." Vier generaties
+    (seedream 5 pro, 10,5 credits; saldo bij start 71,13 &mdash; een andere terminal had sinds sessie 29 ~142 credits
+    op Nano Banana Pro uitgegeven). Speler en hunter zijn gegenereerd met J&Oacute;UW platen als referentie, als
+    2&times;2 richtingsheet (rug / gezicht / links / rechts) vanaf dezelfde 60&deg;-camera, met pootjes en een pompon
+    zodat de omtrek g&eacute;&eacute;n cirkel meer is (sessie 29 &sect;0b: "silhouet, niet schaduw"). De monsters zijn
+    gebreide spookjes in vier kleuren die op lava overleven: cyaan, violet, roze, wit &mdash; rood en oranje vallen weg.
+    Alles lokaal gekeyd (0 groene randpixels) en op het ECHTE bord gefotografeerd, op de huidige maat (0,70)
+    &eacute;n op het dot-budget-plafond (0,91). Niets is ingebouwd.</p>
+  <div class="row">
+    <figure class="wide"><img src="output/cast-v2/LINEUP.png" alt="de cast, front view">
+      <figcaption><b>De zes.</b> Boven op 256 px (het sprite-contract), onder op een strook van het bord op 2&times; de
+        bordmaat. Monster 2-4 zijn lokaal omgekleurd vanaf het cyaan-richtingsheet; alleen monster 1 heeft vier
+        gegenereerde richtingen.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure class="wide"><img src="output/cast-v2/CAST-V2.png" alt="de cast op het bord, 4x">
+      <figcaption><b>Op het bord, 4&times; nearest.</b> Per rij: 0,70 boven, 0,91 onder. Links het sprite-contact
+        (U D L R). Speler leest nu in vier richtingen; de spookjes lezen het best; <b>de hunter is een groene bol</b>
+        &mdash; groene bril op groene muts op groen lijf heeft op 35 px geen intern contrast. Dat is jouw ontwerp, dus
+        jouw call: grotere witte ogen, donkere glazen, of een donkerder groen.</figcaption></figure>
+    <figure><img src="output/cast-v2/CAST-V2-1x.png" alt="true 1:1">
+      <figcaption><b>TRUE 1:1</b> &mdash; de maat die het oog op 1600&times;900 ziet.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="output/hf-raw/v2/sheet-main-v2.png" alt="speler sheet" style="width:300px">
+      <figcaption>speler, ruwe sheet (2k)</figcaption></figure>
+    <figure><img src="output/hf-raw/v2/sheet-chaser-v2.png" alt="hunter sheet" style="width:300px">
+      <figcaption>hunter, ruwe sheet (2k)</figcaption></figure>
+    <figure><img src="output/hf-raw/v2/row-ghosts.png" alt="monsters" style="width:400px">
+      <figcaption>vier monsters, ruwe rij (2k)</figcaption></figure>
+    <figure><img src="output/hf-raw/v2/sheet-ghost-cyan.png" alt="monster richtingen" style="width:300px">
+      <figcaption>monster 1, richtingen (1.5k): ogen en lijf draaien mee</figcaption></figure>
+  </div>
+  <p class="note"><b>Jouw vier rijkleuren:</b> (1) speler: deze (optD) of toch je eigen plaat (A0)? (2) maat: 0,70 of
+    0,91? (3) monsters: deze soort en deze vier kleuren? (4) hunter: welk contrast-accent? Daarna is het een
+    loader-klus in <code>js/xlplay.js</code> (drawPlayer / drawHunter zijn nog schijven; de monsters hebben nog geen
+    draw-functie).</p>
+</section>
+
 <section id="s29">
   <h2>SESSIE 29 &middot; alle assets in beeld</h2>
   <p class="note">Gegenereerd op Higgsfield (seedream 5 pro, 25,5 credits, saldo 213,13) met jouw
