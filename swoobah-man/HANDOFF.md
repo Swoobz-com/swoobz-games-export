@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read ⬛ SESSION 29 first — it is the newest (every asset has a real-render picture, nothing wired, three row colours waiting on Tim); then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read ⬛ SESSION 29 first — it is the newest: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -178,7 +178,7 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
-# ⬛ SESSION 29 (2026-09-02) — EVERY ASSET HAS A PICTURE ON THE REAL BOARD, AND NOTHING IS WIRED. START HERE.
+# ⬛ SESSION 29 (2026-09-02) — EVERY ASSET HAS A PICTURE ON THE REAL BOARD, NOTHING IS WIRED, AND TIM REJECTED THE CHARACTERS. START HERE — THE NEXT SESSION IS THE CHARACTERS.
 
 *Written by the orchestrator (Fable 5.1) for the next session. A delta on 🟪 SESSION 28, which stays
 correct. Read this, then 28, then 27, 26, 25.* **Tim writes Dutch and English — reply in whichever he used.**
@@ -203,6 +203,81 @@ sections at the top of `preview.html` (serve it: `node serve.mjs 5188` → `/pre
 character with OPTIONS because "de characters moeten dus in 4 verschillende richtingen lopen zonder
 dat het lelijk wordt", give an example of every asset, then the handoff overview. All delivered as
 pictures; **nothing is wired and no ruling was taken on his behalf.**
+
+## 0b · TIM'S VERDICT AT THE CLOSE OF THE SESSION — THIS IS WHAT THE NEXT SESSION IS ABOUT
+
+> *"swoobah man alleen de characters zien er niet uit dus daar gaan we verder in de volgende sessie"*
+
+Read it exactly: **everything else on `preview.html` passed without comment; the CHARACTERS did not,
+in any of the nine rows shown (A0, A, B, C, and the five 3D-pass rows).** The next session starts on
+the characters and on nothing else. Do not reopen the rope, the mobile chrome or the spec unless he does.
+
+### What "zien er niet uit" is NOT, because it was measured this session
+
+- It is not the LIGHT rotating with the sprite: A0 (rotating light) and A (fixed light) are
+  pixel-identical at 20-29 px (`output/cast-preview/CAST-OPTIONS.png`, rows 1-2).
+- It is not a baked stronger relight: that LOWERED stone contrast 2.60:1 → 1.86:1 (`output/cast-3d/REPORT.md` §1).
+- It is not (only) grounding: shadow + 0.22-cell lift (B-shadow-lift) puts the object on the stone and
+  he still said no to the row.
+- It is not resolution: every sprite ships from a 1232 px or 2048 px source and is downsampled 9× on
+  desktop, 50× on a phone.
+
+### What is left, ranked by how much of the picture it changes — the next session's experiment order
+
+1. **ASK FIRST, ONE QUESTION, WITH A PICTURE.** Put `CAST-OPTIONS.png` row 3 (optB) and `CAST-3D.png`
+   row 3 in front of him and ask which of these it is: too SMALL, a blob (no silhouette), the WRONG
+   character (identity drift), the wrong COLOUR family on this board, or the direction not reading.
+   He answers by pointing. One answer reorders everything below; do not spend a credit before it.
+2. **SIZE.** `PLAYER_RADIUS_CELLS` is 0.70 with a ceiling of ~0.91 from the dot budget (`js/xlplay.js:160-176`,
+   the levitating pellet 1.027 squares away). That is +30% diameter for free: 29 → 38 px near, 20 → 26 far.
+   Photograph it with `_preview-cast.mjs` (it reads the radius live, so a one-line constant change in a
+   throwaway copy of the page, or a flag on the camera, is enough). The dot-visibility assertion in
+   `_qa-xl-play.mjs` (all 470 pellets counted with the player parked beside one) is the gate that must
+   stay green. Above 0.91 a dot disappears under the sprite and that is a fairness defect, not a look.
+3. **SILHOUETTE, NOT SHADING.** At 20-29 px a sphere is a disc whatever you paint on it. The board's
+   own plate proves what reads at this size: the smoke plumes, the ember growths, the tunnel arches are
+   all SHAPES. Brief a character whose outline is not a circle — the beanie bobble, the glasses arms
+   sticking out, ears — and test the outline alone as a flat dark mask on the board before any render.
+   `docs/REF-MOTION-AND-ART.md` §A1: Tim's Mario Party reference character is the darkest thing in
+   frame on the brightest surface, 2.78:1, no outline, no grounding shadow. Ours is a PINK plush on
+   DARK basalt, 2.60:1 — the polarity is inverted against his own reference, and that is a legitimate
+   thing to ask him about (item 1).
+4. **IDENTITY.** Tim's plates are the identity source (`input/charcater/`). Every generation drifted
+   (`output/cast-preview/REPORT.md` §3: beanie roll over the mouth, label missing, feet, the Buster's
+   glasses on his dome instead of white-slit eyes). If a regeneration is ordered, use the F plate as
+   `image_references` on `seedream_v5_pro`, ONE sheet per character (2×2, 3 cr, one light — the only
+   recipe that held identity across four views), and gate it against the plate with a drift checklist
+   written BEFORE looking: beanie order, label present, lens opacity, no limbs, eyes as in the plate.
+5. **A MARK FOR THE PHONE.** SESSION 27 §5 still stands: at 5.7-8.2 CSS px on a Pixel 7 no creature
+   survives. The honest phone asset is a two-tone mark (dark body, one bright accent that swings with
+   the direction) drawn by the engine, with the plush reserved for desktop and the HUD. Do not try to
+   make one sprite do both jobs; the cast floor measured 8.34 CSS px (`output/mapround/CASTFLOOR.txt`).
+6. **ONLY THEN motion.** No walk cycle, no bob, no squash exists yet; the engine paints a still. A
+   2-frame bob (the pellet levitation grammar) is a constants job once a sprite is accepted.
+
+### The run-book for the character work, so nothing is re-derived
+
+```
+node serve.mjs 5188                                   # already running this session (pid 23036); one per game
+node _preview-cast.mjs <spriteDir> <tag>              # 4 directions × 10 positions, desktop + Pixel 7, 4x crops, measure.json
+node _preview-cast3d.mjs <spriteDir> <tag> [--shadow] [--lift 0.22] [--relit]   # the 3D pass; --compose builds the sheet
+python tools/keygreen.py <raw.png> <out.png> [--crop] # chroma-green → RGBA; prints screen colour, bbox, green_dominant_band_px (must be 0)
+```
+Sprite dir contract (measured off optA): `main_U/D/L/R.png`, `chaser_U/D/L/R.png`, 256×256 RGBA, alpha
+bbox fitted to 221 px and centred, plus `_96` premultiplied LANCZOS copies. Raw generations of this
+session are in `output/hf-raw/` (green), keyed sets in `output/cast-preview/optA optA0 optB optC` and
+`output/cast-3d/optB-relit optA-relit`. Higgsfield media ids of the uploaded references (board plate
+`24831454-9c4e-4fd1-af81-8570ef82f47f`, main_F `1c12db85-7754-47de-8ecf-3aa3234079b1`, chaser_F
+`2d4b774f-ffe3-4bc0-a9cb-f3fe05a02699`, main_L `54021eab-d01f-4864-be58-c0393e2b6e79`, chaser_L
+`d28f65a4-8962-4aa2-b112-6e19c2061ad9`) — re-upload with `media_upload` + curl PUT + `media_confirm` if
+they have expired. Balance at close **213.13**; seedream_v5_pro 2k = 3 cr, 1.5k = 1.5 cr. Tim's
+per-batch go before any spend, always.
+
+**Three engine facts the wiring session will need (nothing is wired yet):** `drawPlayer`/`drawHunter`
+in `js/xlplay.js` (~1578, ~1715) still paint discs; `loadImage` (~1436) is the loader pattern; the
+hunter is sized off the square it STANDS on, not the player's (`draw()` ~1750). Gates `1b` and `7b`
+measure INK at the cell, so a lifted sprite must not move the sample centre. `PLAYER_FILL '#00f0ff'`
+is retired and still on disk at `js/xlplay.js:173`.
 
 ## 1 · THE FINDING THAT REORDERS SESSION 28 §5
 
@@ -302,7 +377,8 @@ started (SESSION 27 recorded 501.63); reconcile against `transactions` before qu
 
 ## 6 · WHAT TO DO NEXT — in this order
 
-1. **Tim's three row colours:** character option (§2), rope candidate or "none, widen the shaft" (§3),
+0. **THE CHARACTERS, per §0b, and nothing else until Tim says so.** The list below is what waits BEHIND that.
+1. **Tim's remaining row colours:** character option (§2), rope candidate or "none, widen the shaft" (§3),
    mobile v2 direction (§4). Everything below waits on them.
 2. If a character option is chosen: it is a LOADER job (`js/xlplay.js` has `loadImage`; `drawPlayer`
    and `drawHunter` are still discs). Sprite orientation follows the walker's `want`/direction; the
