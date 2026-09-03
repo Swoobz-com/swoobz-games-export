@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟫 SESSION 30 first, then §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 6.13), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟫 SESSION 30 first, then §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -335,7 +335,7 @@ on the plate's own numbers (sat 0.48 vs 0.46, lum 0.21/0.45 vs the wall block's 
 IS the plate's material: dark basalt cobbles with glowing magma grout, wearing the brand's purple
 sunglasses, hovering, no feet, no limbs.
 
-**Generated:** ONE still, seedream_v5_pro 1.5k (1.5 cr, balance 7.63 → 6.13) with the board plate as
+**Generated:** ONE still, seedream_v5_pro 1.5k (1.5 cr, balance 7.63 → 6.13; at the close of the session `balance` read **0.13** — the second terminal spent the rest; Higgsfield is EMPTY, fal is the only generator left) with the board plate as
 `image_references` and the map recipe's clauses verbatim in the prompt (`output/cast-map/
 player-mapstyle-L-raw.png`, keyed `-clean.png`, band 0; the baked glow puddle under the hovering
 body is a separate component and is dropped). Then ONE clip on fal: Kling 2.1 pro, `tail_image_url`
@@ -354,7 +354,7 @@ closes the loop. That is the recipe for the rest of the cast, if Tim says go.
 ### Next, ONLY on Tim's go
 1. Tim judges the ONE gif (this is the "eerst 1 gif" he asked for). No further generation before that.
 2. If go: the other three directions of the player from the same still (a 2×2 sheet at 2k = 3 cr on
-   Higgsfield, or via fal's image models — Higgsfield has 6.13 cr left), one clip each (~$0.5 each on
+   Higgsfield, or via fal's image models — Higgsfield has 0.13 cr, so fal it is), one clip each (~$0.5 each on
    fal), then the hunter (green-tinted basalt block with slits, same recipe) and one monster
    (a magma-wisp / smoke ghost in the map's material rather than knit).
 3. Wiring stays the same job: frame sets play on `play.clockMs` while moving; f0 when parked.
