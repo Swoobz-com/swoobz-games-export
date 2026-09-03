@@ -38,6 +38,40 @@
     <a href="/boardxl.html">/boardxl.html</a>.</div>
 </header>
 
+<section id="s30c">
+  <h2>SESSIE 30c &middot; een eigen cast, getekend door de engine &mdash; geen generatie, geen keying</h2>
+  <p class="note">Jouw vraag: "de animaties gaan alle kanten op, hij heeft ook voeten; maak anders zelf een uniek character dat makkelijk te
+    maken is maar bij onze map-stijl past." Dit is <code>js/castdraw.js</code>: elke figuur wordt door de engine getekend uit een handvol
+    constanten, dus hij beweegt deterministisch (bob, squash, blik, gloed), kost nul credits, en werkt op 7,5 px op een telefoon.
+    &Eacute;&eacute;n grammatica voor de hele familie: geen ledematen; lopen = bob + squash + leunen naar de loopkant; zweven voor de monsters;
+    belicht zoals het bord (koel van linksboven, <b>ember-rand aan de onderkant</b> omdat de lava onder alles zit); contactschaduw op de steen;
+    nergens goud (goud is geld). Niets is ingebouwd. Radius 0,91.</p>
+  <div class="row">
+    <figure class="wide"><img src="output/cast-proc/CAST-PROC-scene.gif" alt="de cast, bewegend, onderste ringweg">
+      <figcaption><b>Bewegend op de onderste ringweg, 3&times;.</b> Van links naar rechts: <b>P1 EMBER PEBBLE</b> (verlicht basalt met
+        gloeiende naden en de paarse bril), <b>P2 SWOOB MARK</b> (jouw pluche als vier kleuren), <b>P3 MAGMA DROP</b> (de staart is de richting),
+        <b>H THE BUSTER</b> (groen basaltblok, stampt). Elk in U D L R.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="output/cast-proc/proc-P1-near.gif" alt="P1" style="width:440px"><figcaption><b>P1</b> ember pebble, 4&times;</figcaption></figure>
+    <figure><img src="output/cast-proc/proc-P2-near.gif" alt="P2" style="width:440px"><figcaption><b>P2</b> swoob mark, 4&times;</figcaption></figure>
+    <figure><img src="output/cast-proc/proc-P3-near.gif" alt="P3" style="width:440px"><figcaption><b>P3</b> magma drop, 4&times;</figcaption></figure>
+    <figure><img src="output/cast-proc/proc-H-near.gif" alt="H" style="width:440px"><figcaption><b>H</b> the Buster, 4&times;</figcaption></figure>
+    <figure><img src="output/cast-proc/proc-M1.gif" alt="M1" style="width:440px"><figcaption><b>M1</b> monster, zweeft, zoom golft</figcaption></figure>
+    <figure><img src="output/cast-proc/proc-M2.gif" alt="M2" style="width:440px"><figcaption><b>M2</b></figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="output/cast-proc/CAST-PROC-pixel7.png" alt="pixel 7" style="width:700px">
+      <figcaption><b>Pixel 7</b>, 4&times;: 10,8 CSS px op de onderste ringweg. P2 is een tweekleurig merkteken en overleeft; P1 en P3 blijven een
+        object met een accent.</figcaption></figure>
+    <figure><img src="output/cast-proc/CAST-PROC-1x.png" alt="1:1" style="width:450px"><figcaption><b>TRUE 1:1</b> desktop.</figcaption></figure>
+  </div>
+  <p class="note"><b>Eerlijk gelezen:</b> P2 leest op elke maat het best. P3 is het luidst en heeft de duidelijkste richting, maar is lava-kleurig
+    en gaat vechten met de poelen langs een rand. P1 is het meest "van het bord" en loopt het meeste risico om een bol te worden. <b>Jouw
+    rijkleur:</b> P1 / P2 / P3, en ja/nee op H en de monsters als familie. Daarna is inbouwen klein: drawPlayer/drawHunter roepen
+    SwoobahCastDraw.draw aan met de looprichting en de klok.</p>
+</section>
+
 <section id="s30b">
   <h2>SESSIE 30b &middot; de animatietest op fal.ai &mdash; &eacute;&eacute;n character, &eacute;&eacute;n richting</h2>
   <p class="note">Jouw vraag: "kunnen we deze animeren in de poses die ze moeten lopen, maak eerst een test met 1." fal.ai staat nu

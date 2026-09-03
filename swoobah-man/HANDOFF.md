@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟫 SESSION 30 first, then its §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟫 SESSION 30 first, then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -300,6 +300,55 @@ yet (they exist only in the money design as the 2% tik). Orientation follows the
   wall cells, and one lane guess collided with the hunter's row.
 
 ---
+
+## 30c · THE PROCEDURAL CAST — drawn by the engine, no generation, no keying (2026-09-03, later)
+
+Tim, on the fal test: *"de animaties gaan alle kanten op, hij heeft ook voeten. anders maak je zelf
+een soort unique character dat makkelijk te maken is maar wel past bij onze map stijl?"* Read it as:
+generated motion is uncontrollable, feet make walking a problem, and he is open to an ORIGINAL
+character as long as it is cheap to make and belongs on the lava board.
+
+**Built: `js/castdraw.js`** (NOT wired; `js/xlplay.js` still draws discs) — a cast the engine draws
+from module constants. Zero credits, deterministic, RG-C5-clean by construction (every timing and
+colour is a constant), scales to the phone. One grammar for the whole family so it reads as ONE cast:
+no limbs; walking = 2-beat bob + squash/stretch + a lean to the walking side (WALK_HZ 2.6); flying =
+a 0.9 Hz hover; lit like the board (cool key top-left + an EMBER RIM on the underside, because the
+lava is below everything); the pellet-grammar contact shadow (rx 0.62 / ry 0.26 cell) that tightens
+as the body rises; the S29 0.22-cell lift; and NO gold on any character — ember is orange-red, so a
+glowing body never reads as a pellet.
+
+| who | what | direction cue |
+|---|---|---|
+| **P1 EMBER PEBBLE** | lit-basalt ball (`#6a5a74`, the LIT stone, not raw basalt — raw basalt on the lane is the 1.36:1 blob of S27) with three breathing ember seams, wearing the brand's purple sunglasses | the glasses slide to the walking side; arms only when walking away |
+| **P2 SWOOB MARK** | Tim's plush reduced to four colours: brown top, pink band, cream label, pink pompom, purple glasses (S29 §0b item 5, the two-tone mark) | glasses + label swing to the side; label hidden from behind |
+| **P3 MAGMA DROP** | a molten drop: dark crust plates over an ember core, one white eye | the drop's TAIL points away from travel; the body rotates with the direction |
+| **H THE BUSTER** | a green basalt block, lighter top face, ember cracks, pushed-up frames as a bar, two angry white slits; walks with a stomp (rise, slam, squash) | slits face the walking way, hidden from behind |
+| **M1-M4** | the knitted-ghost silhouette Tim liked, hovering, five hem scallops travelling on a sine, two white eyes | pupils and the eye pair shift toward the flight direction |
+
+**Camera: `_preview-cast-proc.mjs [--radius 0.91] [--frames 24] [--tag proc]`** — injects
+castdraw.js into the live board, draws every placement on an offscreen canvas per frame, composites
+with the game canvas and writes one PNG per frame (desktop 24, Pixel 7 six). Every anchor cell is
+asserted against Tim's route grid before the shot. `output/cast-proc/_compose.py proc` makes the
+per-placement quad GIFs (4x nearest), `CAST-PROC-scene.gif` (the bottom ring road, P1 P2 P3 H side by
+side, 3x), `CAST-PROC.png` (frame 0 vs frame 6 per placement), `CAST-PROC-pixel7.png`, `CAST-PROC-1x.png`.
+
+Measured at 0.91: desktop diameter 38.0 (near) / 26.4 (far) CSS px; Pixel 7 10.8 / 7.5. Every
+placement on a lane cell (asserted).
+
+**Honest read from the sheets.** P2 reads best at every size — it is a two-tone mark by design and
+survives 7.5 px. P3 is the loudest and the clearest direction (the tail), but it is lava-coloured, so
+it will fight the pools when it walks along an edge. P1 is the most "of the board" and the most
+at risk of blob: the first pass used raw basalt and was dark-on-dark; the lit-basalt pass is what is
+in the sheets now. H reads as a block (the top face does it), the slits were doubled in size after the
+first pass. The monsters carry over from S30 unchanged in spirit and read at 30 px.
+
+### Next
+1. Tim's row colour on P1 / P2 / P3, and yes/no on H and M as a family.
+2. Wiring is a small job: `drawPlayer`/`drawHunter` call `SwoobahCastDraw.draw` with the walker's
+   direction and `play.clockMs / 1000`; `moving` = stepMovement's flag; the monsters get a draw call
+   in `draw()` once they exist as entities (the tik has no entity yet). 1b/7b sample the cell —
+   the lift must not move the sample centre (it does not: the shadow sits on the cell).
+3. A phone pass at the real 5.7-8.2 px floor: the mark may need its glasses bar 1 px thicker below 9 px.
 
 ## 30b · THE ANIMATION TEST ON fal.ai — one character, one direction (later on 2026-09-03)
 
