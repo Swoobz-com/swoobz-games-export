@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟫 SESSION 30 first, then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟫 SESSION 30 first, then §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 6.13), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -300,6 +300,64 @@ yet (they exist only in the money design as the 2% tik). Orientation follows the
   wall cells, and one lane guess collided with the hunter's row.
 
 ---
+
+## 30d · THE MAP-STYLE CHARACTER — one still from the map's own recipe, one clip, one GIF (2026-09-03, late)
+
+Tim on the procedural cast: *"het is nice maar vergelijk de characters met de art stijl map, lees ook
+de prompt hoe de map gemaakt is, en om kosten te besparen genereer anders eerst 1 gif zodat ik het kan
+beoordelen en dat we daarna zoveel gaan genereren."* Three instructions: derive the character from
+the MAP's recipe, not beside it; measure the match; spend on ONE gif before any batch.
+
+**The map's recipe (read, not remembered):** `~/.claude/memory/swoobz-map-generation-prompt.md` —
+*"Top-down elevated soft 3D maze 16:9. Pac-Man topology WIDE LAVA STONE BRIDGES over magma, glowing
+orange dots, volcanic cavern. Soft 3D. No hero characters. Wide run room."* (soft 3D twice on purpose),
+plus the S28 rope lesson (style-lock VERBATIM, "magma DEEP SATURATED RED-ORANGE, never pale/peach",
+no rectangular paving). And Tim's camera lock, `input/prompt pov.xlsx` — which is NOT a spreadsheet
+but 370 bytes of text: *high-angle front-on one-point perspective, camera south of the board, above,
+looking north and down ~60°, wall tops + south faces visible, not orthographic, not isometric.*
+
+**Style comparison, measured the same way on every candidate** (`output/cast-proc/_stylecompare.py`
+→ `STYLE-COMPARE.png`; all samples resampled to one pixel scale before measuring):
+
+| sample | sat | lum median / p90 | edge | light (top−bottom) |
+|---|---|---|---|---|
+| MAP stone lane | 0.46 | 0.16 / 0.19 | 0.7 | +0.06 |
+| MAP one wall block (top + south face) | 0.63 | 0.22 / 0.41 | 1.8 | 0.00 |
+| S30 plush player (knit + fur, generated) | 0.47 | 0.30 / 0.58 | 4.1 | −0.12 |
+| S30 knitted ghost | 0.47 | **0.65 / 0.90** | 4.6 | +0.09 |
+| PROC P1 / P2 / P3 / H (engine-drawn) | 0.47–0.53 | 0.18–0.46 / 0.51–0.63 | 1.6–2.1 | −0.15 … +0.02 |
+| **MAP-STYLE player (this session)** | **0.48** | **0.21 / 0.45** | 4.9 | −0.01 |
+
+Read: the S30 plush and the knitted ghosts are a different MATERIAL universe (fabric in a lava cave)
+and the ghost is three times brighter than anything on the plate — that is the "valt niet bij elkaar".
+The procedural cast lands in the plate's value range but is vector-smooth. The map-style player sits
+on the plate's own numbers (sat 0.48 vs 0.46, lum 0.21/0.45 vs the wall block's 0.22/0.41) because it
+IS the plate's material: dark basalt cobbles with glowing magma grout, wearing the brand's purple
+sunglasses, hovering, no feet, no limbs.
+
+**Generated:** ONE still, seedream_v5_pro 1.5k (1.5 cr, balance 7.63 → 6.13) with the board plate as
+`image_references` and the map recipe's clauses verbatim in the prompt (`output/cast-map/
+player-mapstyle-L-raw.png`, keyed `-clean.png`, band 0; the baked glow puddle under the hovering
+body is a separate component and is dropped). Then ONE clip on fal: Kling 2.1 pro, `tail_image_url`
+== start, prompt = hover-float in place to the left, magma grout pulsing, "no feet, no legs, nothing
+grows out of it", `output/fal/mapstyleL-klingpro-tail.mp4` (151 s). **It behaved:** profile held for
+all 122 frames, gentle bob (bbox height 658–688 px = 4 %), max distance to frame 0 0.025, returns to
+0.001 — a true seamless loop, the first one this project has. The only drift is a slight rotation of
+the glasses toward the camera around frames 60–80. Board GIFs at 0.91 and 1.19 radius:
+`output/fal/mapstyleL-klingpro-tail-board.gif` and `-x1.7-board.gif` (frames 0–121, contact shadow +
+lift). `fal-walk.py` gained `FULL` (whole image as source) and a largest-component filter in `board`.
+
+**Why this one moved when the plush did not:** no feet = nothing for the model to "walk" with, so
+the motion the prompt allows (bob, tilt, glow) is the only motion it can invent; the tail image
+closes the loop. That is the recipe for the rest of the cast, if Tim says go.
+
+### Next, ONLY on Tim's go
+1. Tim judges the ONE gif (this is the "eerst 1 gif" he asked for). No further generation before that.
+2. If go: the other three directions of the player from the same still (a 2×2 sheet at 2k = 3 cr on
+   Higgsfield, or via fal's image models — Higgsfield has 6.13 cr left), one clip each (~$0.5 each on
+   fal), then the hunter (green-tinted basalt block with slits, same recipe) and one monster
+   (a magma-wisp / smoke ghost in the map's material rather than knit).
+3. Wiring stays the same job: frame sets play on `play.clockMs` while moving; f0 when parked.
 
 ## 30c · THE PROCEDURAL CAST — drawn by the engine, no generation, no keying (2026-09-03, later)
 

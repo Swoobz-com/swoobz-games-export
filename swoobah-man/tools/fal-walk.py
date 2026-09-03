@@ -53,8 +53,11 @@ def gen(sheet, cell, tag):
     os.makedirs(OUT, exist_ok=True)
     im = Image.open(sheet).convert('RGB')
     W, H = im.size
-    cx, cy = CELLS[cell]
-    crop = im.crop((cx * W // 2, cy * H // 2, (cx + 1) * W // 2, (cy + 1) * H // 2))
+    if cell == 'FULL':
+        crop = im
+    else:
+        cx, cy = CELLS[cell]
+        crop = im.crop((cx * W // 2, cy * H // 2, (cx + 1) * W // 2, (cy + 1) * H // 2))
     src = OUT + tag + '-src.png'
     crop.save(src)
     model = opt('--model', DEFAULT_MODEL)
@@ -182,7 +185,18 @@ def board(tag):
     cx, cy = w / 2, h / 2
     # the sprite frames: fit the whole loop on ONE common bbox so the bob is real, not a re-fit per frame
     frames = [Image.open(OUT + f'{tag}/f{i + 1:03d}-k.png').convert('RGBA') for i in range(f_from, f_to)]
-    arrs = [np.asarray(f) for f in frames]
+    # keep only the LARGEST alpha component per frame: a baked glow/shadow puddle under a hovering
+    # figure is a separate component and must not travel onto the board
+    from scipy import ndimage
+    arrs = []
+    for f in frames:
+        a = np.asarray(f).copy()
+        lab, ncomp = ndimage.label(a[..., 3] > 128)
+        if ncomp > 1:
+            sizes = ndimage.sum(a[..., 3] > 128, lab, range(1, ncomp + 1))
+            keep = ndimage.binary_dilation(lab == (int(np.argmax(sizes)) + 1), iterations=6)
+            a[..., 3] = np.where(keep, a[..., 3], 0)
+        arrs.append(a)
     boxes = np.array([np.array(np.where(a[..., 3] > 8)).T[:, ::-1].min(0).tolist() + (np.array(np.where(a[..., 3] > 8)).T[:, ::-1].max(0) + 1).tolist() for a in arrs])
     X0, Y0, X1, Y1 = boxes[:, 0].min(), boxes[:, 1].min(), boxes[:, 2].max(), boxes[:, 3].max()
     side = max(X1 - X0, Y1 - Y0)
