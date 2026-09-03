@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟫 SESSION 30 first — the cast preview (player, hunter, four monsters) is on the board and waits on four row colours from Tim, and the credit balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟫 SESSION 30 first, then its §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -300,6 +300,61 @@ yet (they exist only in the money design as the 2% tik). Orientation follows the
   wall cells, and one lane guess collided with the hunter's row.
 
 ---
+
+## 30b · THE ANIMATION TEST ON fal.ai — one character, one direction (later on 2026-09-03)
+
+Tim, after the cast preview: *"ik vind de verschillende soorten nice alleen valt het nog niet echt bij
+elkaar de formaat past niet het voelt te 2d ipv higgsfield kunnen we fal ai gebruiken kunnen we denk je
+deze animeren? in de poses die ze moeten lopen maak wel eerst een test met 1"*. Read it as three
+things: (1) the species are accepted; (2) cohesion is not — the SIZE against the board and the
+flat cut-out read; (3) animate them, via fal.ai, one test first.
+
+**fal.ai is wired, for every session.** Tim installed fal and gave the key; it is registered as the
+user-scope MCP `fal-ai` (`claude mcp add --transport http -s user fal-ai https://mcp.fal.ai/mcp
+--header "Authorization: Bearer <key>"`, in `~/.claude.json`) AND as the user env var `FAL_KEY`,
+so `tools/fal-walk.py` (fal_client) runs from any shell. fal bills in dollars per clip and does not
+touch the Higgsfield wallet (which stands at 7.63).
+
+**The test: `tools/fal-walk.py`** — `gen` crops one cell out of the raw chroma sheet at generation
+resolution, uploads, runs image-to-video with a locked-camera / unchanged-green / loop prompt;
+`key` extracts 24 fps, keys every frame with `keygreen.py` (screen sampled per frame), and picks
+the loop by the distance-to-frame-0 curve; `board` pastes the loop on the real board crop at the
+engine's drawn size (canvas offset found by template-matching the camera's own crop, 16/56 px)
+with the S29 grounding grammar (contact ellipse + 0.22-cell lift) and writes a 4x GIF.
+
+| test | model | result |
+|---|---|---|
+| `walkL-kling` | kling 2.1 standard, prompt only | camera locked, green clean (band 0 on 121 frames), BUT the character TURNS to face the camera over 5 s; distance to f0 never returns — no loop. The anti-spin class of `seedance-special-effect-containment`: restating "no turning" did nothing |
+| `walkL-klingpro-tail` | kling 2.1 pro, `tail_image_url` == start image, bound narrowed to the object ("we see its left side only, sunglasses point left") | profile held, returns to the start pose at 0.002 mean diff (frame 121/122). Motion is a STEP BURST: rest 0-18, steps 18-100, rest to 121 — not a periodic walk cycle. Body rotates ~90° away and back mid-clip (frames 60-90 of the raw montage) |
+
+Files: `output/fal/<tag>.mp4`, `<tag>-src.png`, `<tag>.json` (model, prompt, timing),
+`<tag>-loop.json` (per-frame screen, band, bbox, distance curve), `<tag>-strip.png`,
+`<tag>-rawmontage.png`, `<tag>-board.gif` (0.91 radius) and `<tag>-x1.7-board.gif` (1.19 radius =
+75 % of the corridor), `<tag>-board-1x.gif`. The keyed frame dirs `output/fal/<tag>/` are NOT
+committed (2 × 122 × 2 PNG at 960²) — regenerate with `python tools/fal-walk.py key <tag>`.
+
+**On "het formaat past niet" — the number.** The corridor is 3.17 cells wide (18×12 = one square
+per corridor, S27; 57/18). At 0.70 radius the player is 1.4 cells = 44 % of the corridor; Pac-Man
+fills his. The 0.91 ceiling is the dot budget (a pellet 1.027 squares away must stay visible with
+the player parked beside it). The x1.7 GIF shows 1.19 radius = 75 % of the corridor; at that size
+the neighbouring pellet goes under the sprite and `_qa-xl-play.mjs`'s dot-visibility assertion
+goes red. That is the trade Tim has to rule on: bigger cast means pellets drawn OVER the cast (or
+the sprite lifted so the pellet stays visible below it), which is a draw-order decision, not an art
+one.
+
+**On "te 2D".** S29 §4b measured it: a baked relight LOWERS contrast; what puts the object on the
+stone is the contact shadow + lift, and MOTION. The GIF has all three. The remaining 2D tell is
+the sprite's light not matching the board's (the sheet is lit top-left, the board's lava glow comes
+from below) — a generation choice for the real set: light the character from below-warm.
+
+### Next, in order
+1. Tim's read of the two GIFs + the mp4: is this the motion, and which size.
+2. If yes: a PERIODIC walk cycle — either a 2-3 s clip (Kling pro min is 5 s; try
+   `fal-ai/bytedance/seedance/v1/pro/image-to-video` with `end_image_url`, or cut the period out
+   of the 18-100 segment by autocorrelation), then the other three directions of the player with
+   the same recipe (start==end, object-narrowed bound), then hunter and one monster.
+3. Wire: `drawPlayer` plays the frame set by `play.clockMs` while `stepMovement` is moving, holds
+   f0 when parked; shadow + lift as in `_preview-cast3d.mjs`; 1b/7b sample the cell, not the sprite.
 
 # ⬛ SESSION 29 (2026-09-02) — EVERY ASSET HAS A PICTURE ON THE REAL BOARD, NOTHING IS WIRED, AND TIM REJECTED THE CHARACTERS. START HERE — THE NEXT SESSION IS THE CHARACTERS.
 

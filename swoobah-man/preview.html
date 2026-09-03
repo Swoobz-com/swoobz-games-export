@@ -38,6 +38,33 @@
     <a href="/boardxl.html">/boardxl.html</a>.</div>
 </header>
 
+<section id="s30b">
+  <h2>SESSIE 30b &middot; de animatietest op fal.ai &mdash; &eacute;&eacute;n character, &eacute;&eacute;n richting</h2>
+  <p class="note">Jouw vraag: "kunnen we deze animeren in de poses die ze moeten lopen, maak eerst een test met 1." fal.ai staat nu
+    in elke sessie (MCP <code>fal-ai</code> + <code>FAL_KEY</code>). Twee clips van de speler, linker loopview, uit het ruwe sheet:
+    <b>test 1</b> (Kling 2.1 standaard, alleen prompt) draait naar de camera en komt nooit terug bij frame 0 &mdash; mislukt.
+    <b>test 2</b> (Kling 2.1 pro, eindframe == startframe, de grens op het object geformuleerd) houdt het profiel en keert exact terug
+    (0,002 verschil). Het is een stap-uitbarsting (rust 0-18, stappen 18-100, rust), nog geen periodieke loopcyclus.
+    Elk frame apart gekeyd (0 groene randpixels), en op het echte bord gezet met contactschaduw + 0,22-vak lift.</p>
+  <div class="row">
+    <figure><img src="output/fal/walkL-klingpro-tail-board.gif" alt="loop op het bord 0,91" style="width:520px">
+      <figcaption><b>Test 2 op het bord, 4&times;, radius 0,91.</b> Het stilstaande sprite ernaast is de cast-camera van sessie 30.</figcaption></figure>
+    <figure><img src="output/fal/walkL-klingpro-tail-x1.7-board.gif" alt="loop op het bord 1,19" style="width:520px">
+      <figcaption><b>Dezelfde loop op radius 1,19</b> = 75% van de gangbreedte (de gang is 3,17 vakken). Dit is "het formaat":
+        op 0,70 is de speler 44% van de gang. Boven 0,91 verdwijnt de buur-pellet onder het sprite &mdash; dan moeten de pellets
+        &Oacute;VER de cast getekend worden. Dat is een tekenvolgorde-ruling, geen art-vraag.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure class="wide"><img src="output/fal/walkL-klingpro-tail-rawmontage.png" alt="test 2 ruw">
+      <figcaption><b>Test 2 ruw</b>, elk 15e frame: profiel blijft, lijf draait halverwege ~90&deg; weg en terug.</figcaption></figure>
+    <figure class="wide"><img src="output/fal/walkL-kling-rawmontage.png" alt="test 1 ruw">
+      <figcaption><b>Test 1 ruw</b>: draait naar de camera. "Niet draaien" in de prompt deed niets; het eindframe wel.</figcaption></figure>
+  </div>
+  <p class="note"><b>Jouw call:</b> is dit de beweging, en welke maat? Daarna: een echte periodieke cyclus (kortere clip of de periode uit
+    het 18-100 segment knippen), de andere drie richtingen van de speler met hetzelfde recept, dan hunter en &eacute;&eacute;n monster.
+    Ruwe mp4: <a href="output/fal/walkL-klingpro-tail.mp4">walkL-klingpro-tail.mp4</a>.</p>
+</section>
+
 <section id="s30">
   <h2>SESSIE 30 &middot; de cast &mdash; speler, hunter, vier monsters</h2>
   <p class="note">Jouw vraag: "een main character, de monsters zoals bij Pac-Man, en de hunter." Vier generaties
