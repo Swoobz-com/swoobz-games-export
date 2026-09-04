@@ -91,7 +91,7 @@ meet opnieuw. Het contrast-gate (annulus-inkt vs. bordsteen rgb(80,47,63) ≥ **
 - Blueprint / mapspec (vakjesgrid): `<SM>\characterpacman\board-blueprint-XL.png`, `<SM>\characterpacman\mapspec-xl-tim-40x22.json`, route `<SM>\characterpacman\route-xl-tim-57x29.json`
 - Stijl-cijfers van de plaat: `python <SM>\output\cast-proc\_stylecompare.py "label=<keyed sprite>"`
 
-### 2.1b DE SKINS-MAP — begin hier voor het model: `<SM>ssets\skins\` (lees `README-SKINS.md`)
+### 2.1b DE SKINS-MAP — begin hier voor het model: `<SM>\assets\skins\` (lees `README-SKINS.md`)
 Per character (`thief\`, `warden\`, `ghost\`): de canon-front, een gekeyde turnaround (front / left /
 back / right, native + 512), een contact-sheet, `material_card.png` + `material.json` (de vlakke
 kleuren, emissie-hex, roughness/specular). Rechts = spiegel van links. De README zegt ook precies in
