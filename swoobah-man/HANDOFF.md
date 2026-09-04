@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟧 SESSION 31 first — THE PLAYER IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟥 SESSION 31 CLOSE first — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -177,6 +177,133 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 `spec-vs-artwork-agreement-gate`.
 
 ---
+
+# 🟥 SESSION 31 CLOSE (2026-09-04) — THE CAST IS DECIDED. Next session: build THE LITTLE THIEF + THE OBSIDIAN WARDEN into the game.
+
+*Written by the orchestrator (Fable 5.1) at the close of SESSION 31, for the next Fable 5.1 session.
+This block is the zero-context brief. Read it, then the 🟧 SESSION 31 block below it (the wiring of
+the player, the gates, the light finding), then 🟫 SESSION 30 §30d/§30e (the fal recipe). Tim writes
+Dutch and English — reply in whichever he used.*
+
+## 0 · Tim's decisions, verbatim in intent, in the order they came
+
+1. Style of the map-material ball: *"kwa stijl heel nice"* → then *"lijkt op een hersen"*.
+2. *"ik vind de monster nog een beetje mager"* → chunky monsters ordered.
+3. *"je hoeft niet de kleuren stijl over te nemen alleen de dimensie"* → then corrected: *"de art
+   stijl moet ook overeen komen met de map, dus dimensies en art stijl, het hoeft alleen niet in
+   magma te zijn"* → `docs/STYLE-FORMULA.md` was written FROM THE PLATE before anything else.
+4. *"de monsters zijn leuk"* → **MONSTERS APPROVED: template v4** (`output/template-v4/sprites/
+   mon_{cyan,violet,pink,white}.png`, painted matte ghosts, dusty mid-tones, glow from below).
+5. *"main character en buster moeten wel even anders"* → then *"creer een nieuwe stijl … het hoeft
+   niet dezelfde stijl te zijn met zonnebril, bedenk zelf wat opties"* → the swoob identity (brown /
+   pink beanie / purple glasses) is RETIRED for this game.
+6. *"obsidian warden is vet om hierbij als buster te maken"* → **BUSTER APPROVED: THE OBSIDIAN
+   WARDEN** (`output/template-v6/sprites/buster_warden.png`, hooded dark-glass figure, red visor slit,
+   no limbs, cloak ends in a rounded base).
+7. *"the little thief is leuk laten we hier mee verder gaan"* → **HERO APPROVED: THE LITTLE THIEF**
+   (`output/template-v7/sprites/hero_thief.png`, small round figure in a warm-orange hooded cloak,
+   a glowing CYAN visor-smile inside the hood — the warden's mirror — no limbs, rounded base).
+
+The cast is therefore: **thief (player, walks) · warden (Buster, walks the lanes to you) · four
+ghosts (monsters, fly).** Every one is limbless by design, which is what makes the fal loop recipe
+work (S30e: no feet = nothing to invent a walk with).
+
+## 1 · What is in the tree at close (all under swoobah-man/, HEAD = this commit)
+
+| where | what | state |
+|---|---|---|
+| `docs/STYLE-FORMULA.md` | the plate's art style read off the plate + the verbatim STYLE-LOCK prompt block + what every earlier round got wrong | **the law for any art on this board** |
+| `output/template-v4/sprites/mon_*.png` | the four approved monsters, 256-box RGBA (front view only) | approved, no directions yet |
+| `output/template-v6/sprites/buster_warden.png` | the approved Buster, 256-box RGBA (front view) | approved, no directions yet |
+| `output/template-v7/sprites/hero_thief.png` | the approved hero, 256-box RGBA (front view) | approved, no directions yet |
+| `output/template-v2..v7/` | every sheet, prompt (`prompt-*.txt`), raw and keyed, and the on-board composites `TEMPLATE-V*.png` | the record; v7's `pair_strip` shows each hero next to the warden at game size |
+| `js/xlplay.js` | the PLAYER draw path is WIRED for sprite sheets (S31: `PLAYER_ART_*`, facing/frame/bob/lift/shadow, placeholder until loaded, hold = freeze) and currently plays the **lava ball** from `assets/player/` | the loader is generic: drop the thief's sheets into `assets/player/` and it plays them. The light screen (`PLAYER_ART_LIGHT_ALPHA 0.46`) exists for the DARK ball; the thief is bright — set it to 0 and re-measure 1a |
+| `assets/player/`, `assets/player-raw/` | the lava ball's four 30-frame sheets (lit / raw) + manifest | to be REPLACED by the thief's |
+| `_qa-player-art.mjs` | 13-assertion real-render camera gate for the player sheets | re-run after the swap; its purple test (1b/1c) is ball-specific and must become a cyan-visor test |
+| `_qa-xl-play.mjs` | 68/68 on the ball build; 1a's sample centre follows the lift | re-run after the swap |
+| `_preview-smooth.mjs`, `output/smooth/*.gif` | five motion recipes (A current · B sheet 12 fps · C sheet frozen · D no bob · E slow bob) captured from the live engine | **Tim has not answered which feels smooth** |
+| `tools/fal-gen.py` | prompt (+refs) → image on fal (nano-banana/edit default, seedream v4 optional) | |
+| `tools/fal-view.py` | one still → another view (front/back) on nano-banana/edit | the direction recipe |
+| `tools/fal-walk.py` | `gen` (i2v on fal, `--tail` = start==end, `--prompt`, `FULL` source) · `key` (per-frame keygreen + loop curve) · `board` (GIF on the real board) | the loop recipe |
+| `tools/build-sheets.py` | keyed loop frames → `walk_<DIR>.png` 6×5, one common bbox per direction, R = mirror of L, manifest | |
+| `tools/slicesheet.py` (`--byorder`), `tools/keygreen.py`, `tools/relight-sheets.py` | keying/slicing/lighting | note: nano-banana often returns DARK green instead of chroma — then `fal-ai/bria/background/remove` (cents) and slice the RGBA by centroid grid, as in S31g/h |
+| `js/castdraw.js`, `_preview-cast-proc.mjs`, `output/cast-proc/` | the engine-drawn cast of S30c | superseded, keep as the reference for shadow/lift/bob grammar |
+
+**Generators.** Higgsfield: **0.13 credits, EMPTY, do not plan on it.** fal.ai: user-scope MCP
+`fal-ai` + `FAL_KEY` env, everything this session ran on it: nano-banana/edit ≈ $0.04 / image,
+bria background-remove ≈ $0.02, Kling 2.1 pro i2v 5 s ≈ $0.5 / clip. Tim's standing rule: *"zorg
+dat je niet te veel credits uitgeeft aan kansen"* — one sheet, judge, then the next.
+
+## 2 · THE RUN-BOOK for the next session (do it in this order, nothing else first)
+
+```
+cd swoobz-games-export/swoobz-games-export/swoobah-man
+export FAL_KEY=...            # or rely on the user env var
+# 0. serve.mjs 5188 is the standing preview server (pid 23036 since 08-28); check it before starting another
+```
+
+**Step A — the thief's four directions (2 images, ~$0.1).** Reference = `output/template-v7/sprites/
+hero_thief.png` composited on chroma green (see `output/template-v5/ref-hero-blob.jpg` for how);
+`python tools/fal-view.py <ref> output/thief/thief-D-raw.png "…from the FRONT…"` and `…-U-raw.png
+"…from BEHIND: we see the back of the hood, no visor…"`; L = the approved v7 still is already a
+three-quarter/front — ask for a LEFT profile view too; R = mirror of L. Key with `keygreen.py`; if it
+comes back dark green, bria background-remove. Judge identity on a contact sheet BEFORE step B:
+hood shape, cyan visor-smile, cloak base, no arms.
+
+**Step B — the loops (3 clips, ~$1.5).** `python tools/fal-walk.py gen <still> FULL thief<D> --model
+fal-ai/kling-video/v2.1/pro/image-to-video --tail --prompt <prompt.txt>` per direction, prompt =
+`output/fal/mapstyle-prompt*.txt` adapted (hover-float in place, cloak hem swaying, visor pulsing,
+"no arms, no legs, nothing comes out from under the cloak", faces the same way the whole clip,
+returns to the start pose). `key` each; the loop curve must return to ~0.00x at the last frame. Then
+`python tools/build-sheets.py --out assets/player --L thiefL --U thiefU --D thiefD` (R mirrored).
+Keep the ball's sheets in `assets/player-lavaball/` for the record.
+
+**Step C — swap and gate.** `PLAYER_ART_LIGHT_ALPHA` → 0 (bright character; comment why),
+`PLAYER_FILL` → the measured annulus ink of the thief's D sheet (the gate prints it in 1a), the camera's
+purple test → a cyan-visor test (r<120, g>160, b>160). `node --check js/xlplay.js`, `node
+_qa-player-art.mjs` (13/13), `node _qa-xl-play.mjs` (68/68, ~10 min, run it in the background). The
+six protected files stay byte-identical (`git status`). Real-render GIF via `_preview-smooth.mjs`.
+
+**Step D — the warden.** Same A→B for `buster_warden.png` (D, U, L; R mirrored). Wire `drawHunter`
+the same way `drawPlayer` was wired (loader, facing from the hunter's segment direction — see
+`hunterSegment` ~950 and `hunterPos` ~1081 — frame from `play.clockMs`, the S29 grammar shadow +
+lift; radius `HUNTER_RADIUS_CELLS 0.78` stays the hit radius, add `HUNTER_ART_RADIUS_CELLS` ≈ 1.0
+so the warden is visibly bigger than the thief, sized off the square it STANDS on as today). Gates
+again: 6a/6e/13k compare the real and fake Buster byte-for-byte — the sprite must not break that
+(draw from `play.clockMs` only, never from wall time or from the seal).
+
+**Step E — the monsters.** They have NO entity in the engine yet (the tik is a 2 % money event in
+`js/xlround.js`, not a thing on the board — `js/xlplay.js:92` "the asset round's job"). Before art:
+Tim decides whether the monsters are drawn at all this round, and if so how they move (they FLY, S26
+ruling). Do not invent an entity without him.
+
+**Step F — smoothness.** Ask Tim which of `output/smooth/A..E` felt right; set those constants.
+
+## 3 · What was learned this session (banked; do not re-learn)
+
+- **Read the style off the plate, in writing, before generating.** Five rounds went wrong on
+  register (fabric, vinyl, photoreal, lava-colour) until `STYLE-FORMULA.md` existed; after it, every
+  sheet landed in register first try. Global memory: `swoobz-map-generation-prompt` now points here.
+- **A board-material character is invisible on the board's lane** (1.18:1 vs a 2.0 gate floor);
+  every light costs identity. Own colours solved it. Global: `material-matched-character-invisible-on-its-lane`.
+- **Tim's top-down plates confuse image models** (beanie read as a band; cell 1 always a bare
+  egg). The fix that worked: use one CORRECT generated cell as the identity reference for the next
+  sheet (S31f), and give the villain sheet as a "sibling" style reference.
+- **No feet = controllable i2v**, tail image = the loop (S30e). Global: `fal-ai-i2v-anchor-lock-tail-image`.
+- **nano-banana ignores "#00FF00" when a dark reference dominates** — it returns dark green or a
+  green frame around a dark panel. Detect with a corner sample; then bria background-remove.
+- **The verifier caught what the brief got wrong** (shadow on the cell = 0 visible px; 1a red).
+  Keep the workflow shape: builder → adversarial verifier → fit reviewer. An agent that dies
+  mid-round leaves edits behind: `git status` before trusting `build: null`.
+- **Measure the gate metric off the asset before the 10-minute run** (`relight-sheets.py`).
+- **Higgsfield is shared and empty**; fal is the generator; cents per image, dollars per clip.
+
+## 4 · Open with Tim (ask when relevant, do not block on them)
+
+1. Which smoothness recipe (A–E).
+2. Whether the monsters get an entity this round, and how they fly.
+3. The round gate's pre-existing red 11e (`_qa-rgc5.mjs` probes `/` = retired `index.html`) — a
+   gate owner points it at `/legacy-warden.html`; unrelated to the cast.
 
 # 🟧 SESSION 31 (2026-09-04) — THE PLAYER IS WIRED. One character, in the game, gates green, and the one thing the board did to it.
 
