@@ -38,6 +38,39 @@
     <a href="/boardxl.html">/boardxl.html</a>.</div>
 </header>
 
+<section id="s31">
+  <h2>SESSIE 31 &middot; de speler zit in het spel</h2>
+  <p class="note">Jouw opdracht: "eerst een character maken en deze inbouwen om te kijken of het werkt en past." Gedaan: de vier
+    richtingen van de goedgekeurde bal (achter- en vooraanzicht via fal image-edit, rechts = spiegel van links, per richting een
+    naadloze loop op fal), als sprite-sheets in <code>assets/player/</code>, en ingebouwd in <code>js/xlplay.js</code>: de bal loopt
+    op richting en klok, met bob, contactschaduw en lift. Speel het zelf op <a href="/boardxl.html">/boardxl.html</a> (WASD).
+    Play-gate 68/68 groen, de nieuwe camera-gate 13/13. <b>De hunter is nog een schijf</b>, zoals afgesproken: &eacute;&eacute;n character eerst.</p>
+  <div class="row">
+    <figure><img src="output/player-art/walk.gif" alt="de speler loopt" style="width:520px">
+      <figcaption><b>Echte render, 4&times;:</b> lopen in vier richtingen en dan geparkeerd (frame 0).</figcaption></figure>
+    <figure class="wide"><img src="output/player-art/desktop.png" alt="het bord met de speler">
+      <figcaption><b>Het hele bord</b> met de speler onderin links, op ware grootte.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure class="wide"><img src="output/player-art/stills-quad.png" alt="vier richtingen">
+      <figcaption><b>U D L R op het bord, 4&times;.</b> Let op de schaduw-sikkel onder de bal: op het vak zelf was hij onzichtbaar (0 van 10.021 pixels), nu 0,30 vak eronder, zoals castdraw.</figcaption></figure>
+  </div>
+  <p class="note"><b>Het ene ding dat het bord met het character deed, en jouw beslissing.</b> Het character is het materiaal van het
+    bord, en het loopt op het bord. De gate "de speler is zichtbaar" (jouw 2,0-vloer uit de touw-episode) mat de rauwe bal op 1,18:1 tegen
+    de laan &mdash; donker op donker. Geen tekentruc haalt 2,0; alleen licht. De onafhankelijke verifieerder blokkeerde terecht. Wat er nu
+    in zit: de korst van de sheets is opgelicht (gamma 0,5, de voegen en de bril blijven zichzelf) plus een licht koud scherm (0,46) &mdash;
+    grijs steen met oranje voegen, gate 2,27:1. De rauwe sheets staan in <code>assets/player-raw/</code>.</p>
+  <div class="row">
+    <figure><img src="output/player-art/light/_sweep.png" alt="lichtsweep" style="width:520px">
+      <figcaption><b>De sweep.</b> Rij 1 rauw (jouw goedgekeurde look, onzichtbaar volgens de gate) &middot; rij 2-4 korst-gamma + scherm 0,42 / 0,36 / 0,42 &middot; rij 5 de bouwer (alleen scherm 0,58, lila en roze).</figcaption></figure>
+    <figure><img src="output/player-art/light/_variants.png" alt="warm vs koud" style="width:520px">
+      <figcaption><b>Warm licht</b> (rij 3-6) wordt brood; koud (rij 2) houdt "steen met lava" het best.</figcaption></figure>
+  </div>
+  <p class="note"><b>Jouw keuze:</b> (a) zo laten, verlicht; (b) terug naar rauw en de gate herschrijven voor een getextureerd sprite (de
+    rauwe bal verschilt gemiddeld maar 10/255 van de laan, het oog leest hem op kleur en randen); (c) een lichtere laan op de volgende plaat.
+    Daarna dezelfde recept voor de hunter en &eacute;&eacute;n monster.</p>
+</section>
+
 <section id="s30d">
   <h2>SESSIE 30d &middot; het character uit het recept van de map &mdash; &eacute;&eacute;n beeld, &eacute;&eacute;n clip, &eacute;&eacute;n GIF</h2>
   <p class="note">Jouw drie opdrachten: vergelijk met de stijl van de map, lees hoe de map gemaakt is, en genereer eerst &eacute;&eacute;n GIF.

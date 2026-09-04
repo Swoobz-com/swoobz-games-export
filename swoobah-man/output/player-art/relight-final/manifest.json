@@ -1,0 +1,146 @@
+{
+  "box": 256,
+  "fit": 221,
+  "cols": 6,
+  "frames": 30,
+  "fps": 24,
+  "every": 4,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        374,
+        440,
+        1076,
+        1024
+      ],
+      "scale": 0.3148,
+      "tile_wh": [
+        221,
+        184
+      ],
+      "bob_px_256": 7,
+      "rows": 5,
+      "tag": "mapstyleL-klingpro-tail",
+      "frames": 30
+    },
+    "U": {
+      "common_bbox": [
+        406,
+        458,
+        1016,
+        984
+      ],
+      "scale": 0.3623,
+      "tile_wh": [
+        221,
+        191
+      ],
+      "bob_px_256": 7,
+      "rows": 5,
+      "tag": "mapstyleU-klingpro-tail",
+      "frames": 30
+    },
+    "D": {
+      "common_bbox": [
+        398,
+        450,
+        1036,
+        1128
+      ],
+      "scale": 0.326,
+      "tile_wh": [
+        208,
+        221
+      ],
+      "bob_px_256": 7,
+      "rows": 5,
+      "tag": "mapstyleD-klingpro-tail",
+      "frames": 30
+    },
+    "R": {
+      "common_bbox": [
+        374,
+        440,
+        1076,
+        1024
+      ],
+      "scale": 0.3148,
+      "tile_wh": [
+        221,
+        184
+      ],
+      "bob_px_256": 7,
+      "rows": 5,
+      "tag": "mapstyleL-klingpro-tail (mirrored)",
+      "frames": 30
+    }
+  },
+  "relight": {
+    "gamma": 0.5,
+    "warm": 0.04,
+    "report": {
+      "U": {
+        "before_rgb": [
+          85,
+          49,
+          55
+        ],
+        "after_rgb": [
+          122,
+          84,
+          89
+        ],
+        "before_contrast": 1.0,
+        "after_contrast": 1.72
+      },
+      "D": {
+        "before_rgb": [
+          74,
+          34,
+          49
+        ],
+        "after_rgb": [
+          95,
+          54,
+          68
+        ],
+        "before_contrast": 1.2,
+        "after_contrast": 1.11
+      },
+      "L": {
+        "before_rgb": [
+          97,
+          50,
+          68
+        ],
+        "after_rgb": [
+          127,
+          79,
+          95
+        ],
+        "before_contrast": 1.09,
+        "after_contrast": 1.69
+      },
+      "R": {
+        "before_rgb": [
+          97,
+          50,
+          67
+        ],
+        "after_rgb": [
+          127,
+          79,
+          95
+        ],
+        "before_contrast": 1.09,
+        "after_contrast": 1.69
+      }
+    }
+  }
+}

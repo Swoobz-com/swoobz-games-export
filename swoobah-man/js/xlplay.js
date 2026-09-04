@@ -34,9 +34,16 @@
  *
  * Tim approved the rope, so drawRope() now blits his art — the landed frame of
  * `rope-hang-alpha-graded2.webm`, plus the blank CASHOUT plaque with the word
- * rendered here in Geist, plus the appendix's warm-yellow glow. THE PLAYER AND
- * THE HUNTER ARE UNCHANGED and are still deliberate placeholder circles: no
- * asset for either exists on disk yet.
+ * rendered here in Geist, plus the appendix's warm-yellow glow. THE HUNTER IS
+ * UNCHANGED and is still a deliberate placeholder circle: no asset for it
+ * exists on disk yet (Tim: one character first).
+ *
+ * ── ART LANDED: THE PLAYER (2026-09-03/04, SESSION 31) ──────────────────────
+ *
+ * drawPlayer() blits the map-style ball from the four walk sheets in
+ * assets/player/ — lit at load with the dead rope's own light, hovering over
+ * a dropped contact shadow — and falls back to the volt disc until every lit
+ * sheet is in. The whole contract is at the PLAYER_ART_* constants.
  *
  * That put the first and only asset machinery in this file into the ART LOADER
  * below. It is deliberately the same shape as js/boardxl.js's plate loader —
@@ -170,13 +177,141 @@
    * board cannot be seen to be there. 0.70 + 0.08 of rim leaves 1.9px of
    * daylight at a 1600px viewport, which _qa-xl-play.mjs measures every run by
    * counting all 470 pellets with the player parked beside one. */
-  var PLAYER_FILL = '#00f0ff';
+  /* ⚠ RE-MEASURED 2026-09-03 (SESSION 31), WHEN THE CIRCLE BECAME A SPRITE.
+   * This was '#00f0ff' — the volt the placeholder disc was filled with, and
+   * therefore exactly the ink _qa-xl-play.mjs 1a found at 0.50..0.85r. The
+   * player now paints its own ink there (the basalt-and-magma ball below), so
+   * the constant follows the paint, the same way ROPE_DEAD_STROKE did on
+   * 2026-08-28: 1a asks that the object's ink be within 55 of THIS number, so
+   * it is a recorded measurement and not a preference — CHANGE THE SHEETS AND
+   * THIS HAS TO BE RE-MEASURED, which is what 1a going red would be telling
+   * you. Measured on cell [24,23] at 1600x900, parked, facing D, frame 0, on
+   * the annulus 0.50..0.85 of PLAYER_RADIUS_CELLS around the sprite's DRAWN
+   * centre (the square's centre lifted by PLAYER_ART_LIFT_CELLS).
+   *
+   * ⚠ RE-MEASURED AGAIN 2026-09-04 (SESSION 31, round 2), WHEN THE SHEETS WERE
+   * LIT. The raw sheet measured 72,33,49 there against stone at 80,47,63 — a
+   * 1.18:1 ratio, 1a red, the same defect the rope shipped with on 08-28
+   * (1.05:1) and the same one S27 found on raw basalt (1.36:1): the ball IS the
+   * plate's material and vanishes at the 18-21px it is drawn at. The sheets are
+   * now screened with PLAYER_ART_LIGHT at load (see there), and this is what
+   * the LIT ball measures on the same annulus: the D facing at [24,23], frame
+   * 0, parked, which is what 1a samples. Simulated off the sheet before the
+   * run at 127,106,127 (D), 137,118,134 (U), 144,118,142 (L/R) on the plate
+   * under [1,27]; the value below is the browser's own, off _qa-xl-play.mjs
+   * 1a on 2026-09-04: ink 124,103,124 against board 80,47,63, 2.25:1, covering
+   * 98.4% of the 569px footprint.
+   * The volt itself did not leave: it is PLAYER_PLACEHOLDER_FILL, and it still
+   * paints the fallback disc, unchanged, until all four sheets have landed. */
+  var PLAYER_FILL = '#82697b';
+  var PLAYER_PLACEHOLDER_FILL = '#00f0ff';   // the volt disc, drawn until the sheets load
   var PLAYER_CORE = '#eafeff';
   var PLAYER_RIM = 'rgba(4,10,16,0.88)';
   var PLAYER_RADIUS_CELLS = 0.70;
   var PLAYER_RIM_CELLS = 0.08;
   var PLAYER_CORE_FRAC = 0.34;
   var PLAYER_IDLE_ALPHA = 0.55;         // bet-entry: present, but plainly not playing
+
+  /* ── THE PLAYER'S REAL ART (2026-09-03, SESSION 31) ─────────────────────────────────
+   *
+   * Four sprite sheets, one per facing, built from the map-style character Tim
+   * approved at 0.91 (HANDOFF SESSION 30 §30c/§30d): a hovering ball of basalt
+   * cobbles with magma grout, purple sunglasses, NO FEET. Each sheet is a 6x5
+   * grid of 30 frames, 256x256 per frame, the figure fitted so
+   * max(common w,h) = 221 and centred PER DIRECTION — all thirty frames of one
+   * facing share one bbox, so the bob baked into the sheet is real motion and
+   * nothing here re-centres a frame. Frame 0 is the rest pose.
+   * assets/player/manifest.json is the record of those numbers; the ones the
+   * draw needs are repeated here as constants so the paint cannot depend on a
+   * fetch that has not landed.
+   *
+   * THE DRAW CONTRACT (the same grammar as js/castdraw.js, the reference):
+   *   - the 256 box is drawn 2 * PLAYER_ART_RADIUS_CELLS squares across. The
+   *     HIT radius, PLAYER_RADIUS_CELLS (0.70), is untouched: it is what the
+   *     gates, the dot budget and the pellet-daylight ceiling are built on.
+   *   - the ball hovers: its box centre sits PLAYER_ART_LIFT_CELLS above the
+   *     square it stands on, plus an engine bob of PLAYER_BOB_FRAC of the
+   *     drawn radius at PLAYER_WALK_HZ while walking. Parked = lift only.
+   *   - a contact shadow in the board's own pellet grammar (rx 0.62 / ry 0.26
+   *     of a square), tightening as the ball rises, centred
+   *     PLAYER_SHADOW_DROP_CELLS BELOW the square it stands on — see the
+   *     constant for why it is not ON the square.
+   *   - every sheet is LIT once at load — a screen of PLAYER_ART_LIGHT — and the
+   *     lit copy is what is drawn; see PLAYER_ART_LIGHT for why.
+   *   - the sheet frame is Math.floor(clock * fps) % frames while walking and
+   *     frame 0 while parked. Facing follows play.dir and is KEPT when parked.
+   *   - until all four sheets have loaded the volt disc is drawn exactly as
+   *     before, rim, fill and core.
+   *
+   * RG-C5: every number below is a module constant. The ONLY thing the paint
+   * varies with is the walk phase (play.clockMs, the layer's own presentation
+   * clock) and the facing — never balance, stake, streak, session length or a
+   * wall clock, and never the seal: a fake Buster and a real one hold the
+   * player in the same pose on the same frame. */
+  var PLAYER_ART_SRC = {
+    U: 'assets/player/walk_U.png', D: 'assets/player/walk_D.png',
+    L: 'assets/player/walk_L.png', R: 'assets/player/walk_R.png',
+  };
+  var PLAYER_ART_KEYS = ['U', 'D', 'L', 'R'];
+  var PLAYER_ART_BOX = 256;             // one frame's box in the sheet, px (manifest.box)
+  var PLAYER_ART_COLS = 6;              // frames per sheet row (manifest.cols)
+  var PLAYER_ART_FRAMES = 30;           // frames per facing (manifest.frames)
+  var PLAYER_ART_FPS = 24;              // sheet playback rate, frames/s (manifest.fps)
+  var PLAYER_ART_RADIUS_CELLS = 0.91;   // DRAWN radius: the 256 box spans 1.82 squares (Tim, S30)
+  var PLAYER_ART_LIFT_CELLS = 0.22;     // the hover: box centre this many squares above the cell
+  var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
+  var PLAYER_BOB_FRAC = 0.09;           // bob amplitude as a fraction of the drawn radius
+  var PLAYER_SHADOW_RX_CELLS = 0.62;    // contact shadow half-width, in squares (pellet grammar)
+  var PLAYER_SHADOW_RY_CELLS = 0.26;    // contact shadow half-height, in squares
+  var PLAYER_SHADOW_FILL = 'rgba(0,0,0,0.42)';
+  var PLAYER_SHADOW_RISE_SHRINK = 0.35; // the shadow scales by (1 - 0.35 * rise)
+  var PLAYER_FACING_AT_SPAWN = 'D';     // toward the camera until the first step
+
+  /* THE COLD LIGHT ON THE BALL (2026-09-04, SESSION 31 round 2).
+   *
+   * The generated ball is the plate's own material — dark basalt cobbles, magma
+   * grout — and the verifier's 1a run put its ink at 72,33,49 on stone at
+   * 80,47,63: 1.18:1, against a 2.0 floor that was never loosened. It is the
+   * rope's defect of 2026-08-28 to the digit (1.05:1 then) and it has the same
+   * answer, for the same reason: "beautiful at plate resolution and it
+   * DISAPPEARS at the 14-21px a square is actually drawn at. So the engine
+   * lights it." Every sheet is screened ONCE, when it lands, with the SAME
+   * light the dead rope wears (ROPE_DEAD_LIGHT is '#8e9ab4'), through the same
+   * litCanvas + exportSprite path — a screen because it lifts the darks far
+   * harder than the brights, so the cobbles separate from the stone while the
+   * grout and the purple glasses keep their hue (a flat wash made the rope
+   * "pale plastic"). Measured off the sheets before the run, D facing on the
+   * gate's annulus: 0.42 (the rope's alpha) leaves D at 1.83; 0.56 is the
+   * first alpha to put D at 2.3 on flat stone; 0.58 is that with a step of
+   * margin, and reads U 2.65 / L 2.75 / R 2.70 on the plate under [1,27].
+   * Set the alpha to 0 and the raw sheet is drawn — and 1a goes red, which is
+   * the gate saying the ball cannot be seen. That is a Tim decision to make
+   * with the picture in front of him, not a threshold to move. */
+  var PLAYER_ART_LIGHT = '#8e9ab4';     // the dead rope's own moonlight — one light for the plate's material
+  var PLAYER_ART_LIGHT_ALPHA = 0.46;    // screen strength; 0 = the raw sheet (and 1a red)
+  /* 0.58 → 0.46 (SESSION 31, orchestrator): the shipped sheets in assets/player are
+   * PRE-LIT in the file — a crust-only gamma 0.5 (tools/relight-sheets.py; saturated
+   * pixels, i.e. the magma grout and the purple glasses, are left alone) — so the
+   * screen can be weaker and the grout stays orange instead of pink. Measured with the
+   * gate's annulus on the sheets: gamma 0.5 + 0.46 reads U 3.2 / D 2.4 / L,R 3.2 by the
+   * proxy, which over-reads the real gate by ~0.2 on D (builder's 0.58: proxy 2.46,
+   * gate 2.25). The raw sheets are kept in assets/player-raw/. */
+
+  /* WHERE THE SHADOW SITS (2026-09-04, SESSION 31 round 2). Drawn ON the
+   * square, as round 1 did, the ellipse was dead paint: the ball is 0.786
+   * squares in radius (the 221 fit in the 256 box, at 0.91) and hovers only
+   * 0.22, so its silhouette reaches 0.57 squares BELOW the square's centre and
+   * covered every pixel of an ellipse that reaches 0.26 — 0 of 10021 ellipse
+   * px visible under the D sheet in any of its 30 frames, measured off the
+   * sheet alpha. js/castdraw.js, the reference grammar, centres its contact
+   * shadow 0.30 squares below the square (contactShadow, `y + 0.30 * cell`);
+   * at that drop 23% (D) / 30% (U) / 38% (L, R) of the ellipse shows under the
+   * parked ball as a crescent, and 15-49% at the top of the bob. 0.30 is also
+   * the most the pellet budget allows: the ellipse's lower edge lands at 0.56,
+   * inside the ball's own 0.57 reach, and clear of the square below's dot,
+   * whose top edge is at 0.625 at full drift (lift 0.18 + 0.055, radius 0.14).
+   * 0.36 would touch it. */
+  var PLAYER_SHADOW_DROP_CELLS = 0.30;  // shadow centre this many squares BELOW the square (castdraw)
 
   /* THE ROPE — gold when it can take you, dead steel when it cannot.
    * The two states are drawn with DIFFERENT INK AT THE SAME PIXELS: the annulus
@@ -487,6 +622,7 @@
     dir: null,                          // the direction being walked, or null
     want: null,                         // the queued turn, taken at the next cell
     prog: 0,                            // 0..1 from (col,row) towards the next cell
+    facing: PLAYER_FACING_AT_SPAWN,     // 'U'|'D'|'L'|'R' — the sheet drawn; kept when parked
 
     eaten: new Uint8Array(COLS * ROWS), // 1 = this square's pellet is gone
     stalled: false,                     // the tape was late; hold at this square
@@ -1431,7 +1567,16 @@
     sign: null, signReady: false,
     fontReady: false,
     deadSprite: null, liveSprite: null,
+    playerRaw: { U: null, D: null, L: null, R: null }, // the four walk sheets as shipped
+    player: { U: null, D: null, L: null, R: null },    // the same four, LIT — what is drawn
+    playerLoaded: 0,                                    // how many LIT sheets are in
   };
+
+  /** All four sheets, or none: a walker whose 'up' is a sprite and whose 'left'
+   *  is still the volt disc is not a character, so the placeholder holds until
+   *  the last LIT sheet is in — the raw file landing is not enough, the light
+   *  has to have been painted and re-imported (see buildPlayerSprite). */
+  function playerArtReady() { return art.playerLoaded >= PLAYER_ART_KEYS.length; }
 
   function loadImage(what, src, onReady) {
     var img = new root.Image();
@@ -1452,6 +1597,11 @@
       buildLitSprites();
     });
     art.sign = loadImage('cash-out sign', SIGN_ART_SRC, function () { art.signReady = true; });
+    PLAYER_ART_KEYS.forEach(function (k) {
+      art.playerRaw[k] = loadImage('player walk_' + k, PLAYER_ART_SRC[k], function () {
+        buildPlayerSprite(k);
+      });
+    });
     /* GEIST, FOR THE WORD ON THE SIGN. A missing face is a LOOK defect and not
      * a broken board — the stack falls through to the system sans and the word
      * is still legible — so this one warns rather than errors, and still names
@@ -1525,7 +1675,7 @@
     var im = new root.Image();
     im.onload = function () { assign(im); if (needsPaint) needsPaint(); };
     im.onerror = function () {
-      console.error('swoobah-xlplay: could not re-import the ' + label + ' rope sprite');
+      console.error('swoobah-xlplay: could not re-import the ' + label + ' sprite');
       assign(canvas);
     };
     im.src = url;
@@ -1534,9 +1684,27 @@
   function buildLitSprites() {
     if (!art.rope || !art.rope.naturalWidth) return;
     exportSprite(litCanvas(art.rope, ROPE_DEAD_LIGHT, ROPE_DEAD_LIGHT_ALPHA, 'screen'),
-                 'dead', function (v) { art.deadSprite = v; });
+                 'dead rope', function (v) { art.deadSprite = v; });
     exportSprite(litCanvas(art.rope, ROPE_LIVE_FILL, ROPE_LIVE_IGNITE_ALPHA, 'source-atop'),
-                 'live', function (v) { art.liveSprite = v; });
+                 'live rope', function (v) { art.liveSprite = v; });
+  }
+
+  /** One walk sheet, lit: the whole 6x5 sheet screened with PLAYER_ART_LIGHT
+   *  at PLAYER_ART_LIGHT_ALPHA and cut back to its own alpha, exactly the dead
+   *  rope's path, and handed to the board as an Image for the reason above
+   *  exportSprite (a canvas source shifts the plate's rasterisation; 13k saw
+   *  it). Built once per sheet, when the file lands; counted as loaded only
+   *  when the LIT image is in, so the placeholder never gives way to a raw
+   *  sheet for a frame. At alpha 0 the screen is a no-op and this is the raw
+   *  sheet through the same pipe. */
+  function buildPlayerSprite(k) {
+    var img = art.playerRaw[k];
+    if (!img || !img.naturalWidth) return;
+    exportSprite(litCanvas(img, PLAYER_ART_LIGHT, PLAYER_ART_LIGHT_ALPHA, 'screen'),
+                 'player walk_' + k, function (v) {
+                   if (!art.player[k]) art.playerLoaded += 1;
+                   art.player[k] = v;
+                 });
   }
 
   function ropeSprite(isLive) {
@@ -1575,13 +1743,85 @@
     return 0.5 - 0.5 * Math.cos((play.clockMs % SIGN_BLINK_MS) / SIGN_BLINK_MS * TAU);
   }
 
+  /** Which sheet faces the way the player walks. [0,-1] is up/away (the back
+   *  view), [0,1] toward the camera, and the memo is only ever overwritten by a
+   *  real direction, so a parked player keeps looking where it last went. */
+  function facingOf(d) {
+    return d[1] < 0 ? 'U' : d[1] > 0 ? 'D' : d[0] < 0 ? 'L' : 'R';
+  }
+  function playerFacing() {
+    if (play.dir) play.facing = facingOf(play.dir);
+    return play.facing;
+  }
+
+  /** Walking, as the SHEET means it: a direction being walked AND nothing
+   *  holding the walker on its square. A stall, a closing Buster and a settled
+   *  round all hold the player still, and a ball that kept bobbing while the
+   *  world held would be walking on the spot. */
+  function playerMoving() {
+    return !!play.dir && !play.hunter && !play.stalled && roundRunning();
+  }
+
+  /** The sheet frame and the bob, as a pair. While walking they are functions
+   *  of play.clockMs alone (13k's byte-identity). While the walker is HELD —
+   *  a direction is set but a Buster, a stall or the settled round holds the
+   *  square — the pair FREEZES where it was, so a Buster spawning does not snap
+   *  the ball to frame 0 mid-bob (the verifier's pop, SESSION 31). Parked
+   *  (no direction) is frame 0, no bob: the rest pose. The memo lives on
+   *  `play` as presentation state and is reset with the walker. */
+  function playerPose() {
+    if (playerMoving()) {
+      play.artFrame = Math.floor(play.clockMs / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES;
+      play.artRise = 0.5 - 0.5 * Math.cos(play.clockMs / 1000 * PLAYER_WALK_HZ * TAU);
+    } else if (!play.dir) {
+      play.artFrame = 0; play.artRise = 0;
+    }
+    return { frame: play.artFrame || 0, rise: play.artRise || 0 };
+  }
+
+  /** THE PLAYER. The sheets when all four have loaded, the volt disc until then
+   *  — and the disc is drawn exactly as it always was.
+   *
+   *  `x, y` is the square's screen position (interpolated between squares while
+   *  walking). The shadow sits PLAYER_SHADOW_DROP_CELLS below it, where the
+   *  ball's silhouette ends; the ball is drawn lifted above it. The
+   *  frame and the bob are both functions of play.clockMs alone, so two runs of
+   *  one seed at one dt paint the same pixels (13k's property). */
   function drawPlayer(ctx, x, y, s, alpha) {
-    var r = PLAYER_RADIUS_CELLS * s;
+    if (!playerArtReady()) {
+      /* NO ART YET — the original placeholder, unchanged. */
+      var r0 = PLAYER_RADIUS_CELLS * s;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      disc(ctx, x, y, r0 + PLAYER_RIM_CELLS * s, PLAYER_RIM);
+      disc(ctx, x, y, r0, PLAYER_PLACEHOLDER_FILL);
+      disc(ctx, x, y, r0 * PLAYER_CORE_FRAC, PLAYER_CORE);
+      ctx.restore();
+      return;
+    }
+    var r = PLAYER_ART_RADIUS_CELLS * s;
+    var pose = playerPose();
+    var rise = pose.rise, frame = pose.frame;
+    var lift = PLAYER_ART_LIFT_CELLS * s + rise * PLAYER_BOB_FRAC * r;
+    var shrink = 1 - PLAYER_SHADOW_RISE_SHRINK * rise;
+    var sx = (frame % PLAYER_ART_COLS) * PLAYER_ART_BOX;
+    var sy = Math.floor(frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
     ctx.save();
     ctx.globalAlpha = alpha;
-    disc(ctx, x, y, r + PLAYER_RIM_CELLS * s, PLAYER_RIM);
-    disc(ctx, x, y, r, PLAYER_FILL);
-    disc(ctx, x, y, r * PLAYER_CORE_FRAC, PLAYER_CORE);
+    /* the contact shadow, dropped below the square so it shows under the ball
+     * (see PLAYER_SHADOW_DROP_CELLS), under everything */
+    ctx.fillStyle = PLAYER_SHADOW_FILL;
+    ctx.beginPath();
+    ctx.ellipse(x, y + PLAYER_SHADOW_DROP_CELLS * s,
+                PLAYER_SHADOW_RX_CELLS * s * shrink, PLAYER_SHADOW_RY_CELLS * s * shrink, 0, 0, TAU);
+    ctx.fill();
+    /* the ball. 'high' because a 256 frame lands at 30..60px here, and a plain
+     * bilinear 4x-plus downscale samples a quarter of the pixels and shimmers
+     * from frame to frame; the filtered draw is what makes the cobbles read. */
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(art.player[playerFacing()], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
+                  x - r, y - lift - r, 2 * r, 2 * r);
     ctx.restore();
   }
 
@@ -1760,6 +2000,8 @@
   function resetWalker() {
     play.col = SPAWN[0]; play.row = SPAWN[1];
     play.dir = null; play.want = null; play.prog = 0;
+    play.facing = PLAYER_FACING_AT_SPAWN;
+    play.artFrame = 0; play.artRise = 0;
     play.stalled = false;
     play.hunter = null;
     play.ropeCell = null; play.ropeNeighbourCell = null;
@@ -1895,6 +2137,16 @@
     PLAYER_FILL: PLAYER_FILL, ROPE_DEAD_STROKE: ROPE_DEAD_STROKE,
     ROPE_LIVE_FILL: ROPE_LIVE_FILL, HUNTER_FILL: HUNTER_FILL,
     MAX_FRAME_MS: MAX_FRAME_MS,
+    /* the player's art contract, for a camera that wants to crop the sprite's
+     * DRAWN box rather than the square it stands on */
+    PLAYER_PLACEHOLDER_FILL: PLAYER_PLACEHOLDER_FILL,
+    PLAYER_ART_RADIUS_CELLS: PLAYER_ART_RADIUS_CELLS, PLAYER_ART_LIFT_CELLS: PLAYER_ART_LIFT_CELLS,
+    PLAYER_ART_FPS: PLAYER_ART_FPS, PLAYER_ART_FRAMES: PLAYER_ART_FRAMES,
+    PLAYER_WALK_HZ: PLAYER_WALK_HZ, PLAYER_BOB_FRAC: PLAYER_BOB_FRAC,
+    PLAYER_ART_LIGHT: PLAYER_ART_LIGHT, PLAYER_ART_LIGHT_ALPHA: PLAYER_ART_LIGHT_ALPHA,
+    PLAYER_SHADOW_DROP_CELLS: PLAYER_SHADOW_DROP_CELLS,
+    PLAYER_SHADOW_RX_CELLS: PLAYER_SHADOW_RX_CELLS, PLAYER_SHADOW_RY_CELLS: PLAYER_SHADOW_RY_CELLS,
+    PLAYER_SHADOW_RISE_SHRINK: PLAYER_SHADOW_RISE_SHRINK, PLAYER_SHADOW_FILL: PLAYER_SHADOW_FILL,
 
     /* the seam */
     __setManual: function (on) { play.manual = !!on; },
@@ -1908,6 +2160,17 @@
       return {
         rope: art.ropeReady, sign: art.signReady, font: art.fontReady,
         lit: !!(art.deadSprite && art.liveSprite),
+        player: playerArtReady(), playerSheets: art.playerLoaded,
+      };
+    },
+    /* the walker's pose as the paint sees it — facing, moving, frame — for a
+     * camera; it reads presentation state only */
+    __playerPose: function () {
+      var moving = playerMoving();
+      return {
+        facing: playerFacing(), moving: moving,
+        frame: moving ? Math.floor(play.clockMs / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES : 0,
+        rise: moving ? 0.5 - 0.5 * Math.cos(play.clockMs / 1000 * PLAYER_WALK_HZ * TAU) : 0,
       };
     },
     __hunter: __hunterProbe,

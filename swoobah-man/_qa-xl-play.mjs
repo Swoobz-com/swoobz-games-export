@@ -751,13 +751,22 @@ try {
     const pxy = window.SwoobahBoardXL.cellToScreen(TC[0], TC[1]);
     const ps = P.__cellPx(TC[0], TC[1]);
     const pr = P.PLAYER_RADIUS_CELLS * ps;
-    const pA = Q.patch(pxy[0], pxy[1], pr + 3);
+    /* SESSION 31 (2026-09-03): THE PLAYER IS A SPRITE THAT HOVERS. It is drawn
+     * PLAYER_ART_LIFT_CELLS above the square it stands on (parked: the lift
+     * only, no bob), so "the exact pixels the object will occupy" are centred
+     * on the DRAWN centre, not on the square. The radius, the annulus and the
+     * threshold are untouched; only the centre moves up by the lift, which is
+     * re-derived here from the exported constant rather than read off the
+     * paint. Sampled on the square's own centre, 10% of the footprint disc was
+     * bare board under the ball and the "ink" borrowed the stone. */
+    const pcy = pxy[1] - P.PLAYER_ART_LIFT_CELLS * ps;
+    const pA = Q.patch(pxy[0], pcy, pr + 3);
     P.__placeAt(TC[0], TC[1]); P.repaint();
-    const pB = Q.patch(pxy[0], pxy[1], pr + 3);
+    const pB = Q.patch(pxy[0], pcy, pr + 3);
     out.player = {
-      ink: Q.meanRing(pB, pxy[0], pxy[1], pr * 0.5, pr * 0.85),
-      bg: Q.meanRing(pA, pxy[0], pxy[1], pr * 0.5, pr * 0.85),
-      cov: Q.coverage(pA, pB, pxy[0], pxy[1], pr, 20),
+      ink: Q.meanRing(pB, pxy[0], pcy, pr * 0.5, pr * 0.85),
+      bg: Q.meanRing(pA, pxy[0], pcy, pr * 0.5, pr * 0.85),
+      cov: Q.coverage(pA, pB, pxy[0], pcy, pr, 20),
       want: Q.hex(P.PLAYER_FILL), r: pr,
     };
     out.player.contrast = Q.contrast(out.player.ink, out.player.bg);

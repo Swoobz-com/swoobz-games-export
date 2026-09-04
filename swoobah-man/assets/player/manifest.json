@@ -80,5 +80,67 @@
       "tag": "mapstyleL-klingpro-tail (mirrored)",
       "frames": 30
     }
+  },
+  "relight": {
+    "gamma": 0.5,
+    "warm": 0.04,
+    "report": {
+      "U": {
+        "before_rgb": [
+          85,
+          49,
+          55
+        ],
+        "after_rgb": [
+          122,
+          84,
+          89
+        ],
+        "before_contrast": 1.0,
+        "after_contrast": 1.72
+      },
+      "D": {
+        "before_rgb": [
+          74,
+          34,
+          49
+        ],
+        "after_rgb": [
+          95,
+          54,
+          68
+        ],
+        "before_contrast": 1.2,
+        "after_contrast": 1.11
+      },
+      "L": {
+        "before_rgb": [
+          97,
+          50,
+          68
+        ],
+        "after_rgb": [
+          127,
+          79,
+          95
+        ],
+        "before_contrast": 1.09,
+        "after_contrast": 1.69
+      },
+      "R": {
+        "before_rgb": [
+          97,
+          50,
+          67
+        ],
+        "after_rgb": [
+          127,
+          79,
+          95
+        ],
+        "before_contrast": 1.09,
+        "after_contrast": 1.69
+      }
+    }
   }
 }

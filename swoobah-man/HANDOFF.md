@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟫 SESSION 30 first, then §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟧 SESSION 31 first — THE PLAYER IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -177,6 +177,109 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 `spec-vs-artwork-agreement-gate`.
 
 ---
+
+# 🟧 SESSION 31 (2026-09-04) — THE PLAYER IS WIRED. One character, in the game, gates green, and the one thing the board did to it.
+
+*Written by the orchestrator (Fable 5.1). A delta on 🟫 SESSION 30 (§30d approved the map-style
+character; §30e made its four directions). Read this, then 30, then 29/28.* **Tim writes Dutch and
+English — reply in whichever he used.**
+
+## 0 · Tim's brief, verbatim in intent
+
+*"ik vind dit kwa stijl heel nice alleen laten we eerst een character maken en deze inbouwen om te
+kijken of het werkt en past. begin met 1 character voordat we alles gaan genereren"* — style
+approved; make ONE character complete and BUILD IT IN; judge on the real game; nothing else generated.
+
+## 1 · What is in the tree now (all under swoobah-man/)
+
+| file | what |
+|---|---|
+| `assets/player/walk_{U,D,L,R}.png` + `manifest.json` | the shipped sheets: 6×5 grid, 30 frames of 256, one common bbox per direction (221/256 fit), R = mirror of L. **These are the RELIT sheets** (crust gamma 0.5, warm 0.04, see §3). |
+| `assets/player-raw/` | the same sheets as generated, untouched — the identity Tim approved. Swap the folder and set `PLAYER_ART_LIGHT_ALPHA 0` to see it raw (and watch 1a go red). |
+| `js/xlplay.js` | **wired.** `drawPlayer` draws the facing's sheet frame at `PLAYER_ART_RADIUS_CELLS 0.91` (hit radius 0.70 untouched), lifted `PLAYER_ART_LIFT_CELLS 0.22` + a bob of `PLAYER_BOB_FRAC 0.09·r` at `PLAYER_WALK_HZ 2.6` while walking, frame = `floor(clockMs/1000·24) % 30` while walking and 0 parked, facing from `play.dir` (memo `play.facing`, spawn 'D'), contact ellipse `0.62/0.26` cell at `PLAYER_SHADOW_DROP_CELLS 0.30` BELOW the square (on the square it was 100 % hidden under the ball — measured off the sheet alpha), the volt disc until all four sheets are in. Every sheet is screened once at load with `PLAYER_ART_LIGHT '#8e9ab4'` (the dead rope's light) at `PLAYER_ART_LIGHT_ALPHA`. All module constants; frame and bob are functions of `play.clockMs` only (13k byte-identity holds). |
+| `_qa-xl-play.mjs` | ONE edit, assertion 1a: the ink sample centre moves up by the lift (`pcy = pxy[1] - P.PLAYER_ART_LIFT_CELLS * ps`), same radius, same annulus, same thresholds (cov ≥ 0.60, contrast ≥ 2.0, toConst ≤ 55). `PLAYER_FILL` is now the measured annulus ink of the lit sheets (the ROPE_DEAD_STROKE precedent) so the declared-colour guard only detects the sheets changing. |
+| `_qa-player-art.mjs` | NEW camera-gate, 13 assertions: not-a-disc (3 luminance clusters), purple present, moving frames differ / parked frames identical, L == mirror(R), U ≠ D, contact shadow visible and ≥ 25 % darker than the bare plate, gate-1a metric ≥ 2.0 per facing, canvas lit, PNG size floor, no page errors. Writes `output/player-art/` (crops per direction, `desktop.png`, `walk.gif`, `stills-quad.png`, `REPORT.json`). |
+| `tools/relight-sheets.py` | the crust-only gamma lift + the gate-style annulus contrast measured BEFORE a 646 s run. |
+| `tools/fal-view.py`, `tools/build-sheets.py` | one still → front/back views (nano-banana/edit); keyed loops → sheets. |
+
+## 2 · How it was built, and what the verifier found
+
+A Workflow: builder (codotty role) → independent verifier (verotty role, default FAIL) → fit reviewer,
+loop ≤ 3. Round 1 built it to the contract literally; the verifier FAILED it on two things that
+were both TRUE and both the BRIEF's fault, not the builder's:
+
+1. **BLOCKER — 1a "THE PLAYER is visible" red at 1.18:1 against the 2.0 floor.** The character is
+   the plate's own material (dark basalt cobbles, magma grout) walking on the plate's own dark
+   stone: ink rgb(72,33,49) on stone rgb(80,47,63). No draw change reaches 2.0; only light does.
+   The gate was right and the threshold was NOT loosened.
+2. **MAJOR — the contact shadow was dead paint.** Drawn on the square under a 0.786-square ball
+   lifted 0.22, 0 of 10021 ellipse px were visible in any frame. Fix: the shadow sits 0.30 below
+   the square, as js/castdraw.js already did (23–38 % of the ellipse shows as a crescent).
+
+Round 2 started, applied both fixes (the cold screen at 0.58; the 0.30 drop) and died mid-report on
+an account usage limit — the tree kept its edits. The orchestrator finished the round by hand:
+camera 13/13 GREEN, play gate run in full (see §4), and the light question re-opened, because the
+0.58 cold screen made the ball lilac and the grout pale (the rope's "pale plastic", to the digit).
+
+## 3 · THE ONE THING THE BOARD DID TO THE CHARACTER — and Tim's decision
+
+Measured on the sheets with the gate's own annulus geometry (`tools/relight-sheets.py`, plate rgb
+77,54,42 = the camera's bare-plate reading under the walk cell; the proxy overestimates the real
+gate by ~0.15 on D):
+
+| treatment | U | D | L/R | look |
+|---|---|---|---|---|
+| raw sheets (Tim's approved look) | 1.00 | 1.20 | 1.09 | dark basalt, hot grout, opaque purple — **invisible by the gate's ruler on the dark lane** |
+| crust gamma only (0.5) | 1.75 | 1.12 | 1.71 | D stays dark: its annulus IS the lenses |
+| cold screen 0.58 (builder r2) | 2.78 | 2.46 | 2.89 | lilac stone, pink grout — "pale plastic" |
+| warm screens (#d0a080 / #ffb070 / #e0b090) | 2.9–3.7 | 2.5–3.0 | 3.0–3.7 | bread; the stone identity is gone |
+| **gamma 0.5 + cold screen 0.46 (shipped)** | 3.2 | 2.4 | 3.2 | grey-lilac stone, grout still orange, lenses still dark — the least lift that clears the floor with margin |
+
+Contact sheets: `output/player-art/light/_variants.png` (warm vs cold), `_sweep.png` (the
+gamma × alpha sweep, rows raw / 0.6·0.42 / 0.5·0.36 / 0.5·0.42 / builder 0.58).
+
+**The honest statement for Tim:** the character he approved is the board's material, and the
+board's material on the board's lane is by construction low-contrast — the Mario Party reference's
+"darkest thing on the brightest surface" is inverted here because our walkway is dark. The 2.0
+floor is his own rule from the rope episode and it is a good rule (a player who cannot be seen is a
+fairness defect). So the shipped ball is LIT: still stone, still hot grout, but grey where it was
+black. The alternatives are his: (a) keep it lit as shipped; (b) go back to raw and re-scope 1a for
+a textured sprite (the verifier's option — but note the raw D annulus really is 10/255 from the
+stone in mean difference; the eye reads it by colour and edges, which 1a does not measure); (c) a
+brighter lane material on the next plate. Nothing here is a threshold move.
+
+## 4 · Gates (fill from the run)
+
+- `node _qa-xl-play.mjs` on the builder-r2 build (cold 0.58): **68 of 68 · 0 failed · 558.1 s · 1a ink rgb(124,103,124) vs board rgb(80,47,63) · 2.25:1 · covers 98.4 % (`output/player-art/_playgate-run.txt`)**
+- `node _qa-xl-play.mjs` on the shipped build (gamma 0.5 + 0.42): **68 of 68 · 0 failed · 629.9 s · 1a ink rgb(126,101,120) vs board rgb(80,47,63) · **2.21:1** · covers 98.4 % · 6.4 from its declared colour (`output/player-art/_playgate-final.txt`)**
+- `node _qa-player-art.mjs`: **13 of 13 GREEN on the shipped build — 6a per facing U 3.18 / D 2.27 / L 3.06 / R 3.06; shadow 31–40 % darker than the bare plate; moving frames differ (min 8.5), parked identical (0.000); L == mirror(R) at 2.18; U vs D 38.9 (`output/player-art/REPORT.json`)**
+- `node _qa-xl-round.mjs`: 80/81 — **11e is a PRE-EXISTING red** (`_qa-rgc5.mjs` goes to `/`, which
+  is `index.html`, which has loaded no engine since c39c5f0 retired the leaking page); the money
+  files hash-match HEAD. A gate owner points that probe at `/legacy-warden.html`. Not this change.
+- money/round files: unchanged — `git status` shows only js/xlplay.js and _qa-xl-play.mjs modified; js/xlround.js 14a24fff and js/xlmath.js 4e5b626e as in SESSION 29 §0; verifier confirmed the six protected files by hash before the orchestrator's round.
+
+## 5 · What waits on Tim
+
+1. **Does it work and does it fit** — the real game: `node serve.mjs 5188` → `/boardxl.html`, walk
+   with WASD; or `output/player-art/walk.gif` and `desktop.png`. The verdict is his.
+2. The light decision of §3 (a/b/c).
+3. Then, and only then, the same recipe for the hunter (green-tinted basalt block, slits) and one
+   monster (a magma-wisp in the map's material, not knit): one still each on fal, one loop each,
+   `tools/fal-view.py` + `tools/fal-walk.py` + `tools/build-sheets.py`.
+
+## 6 · Learnings this session adds
+
+- **A material-matched character is invisible by construction on its own material.** Style
+  cohesion and visibility pull opposite ways on a dark walkway; decide the LANE value before the
+  character, or budget a light for the character from day one.
+- **Measure the gate's metric off the asset before the 646 s run** (`relight-sheets.py` did in
+  seconds what three gate runs would have taken an hour to say).
+- **A brief's number can be a no-op**: "shadow on the cell" under a 0.79-radius body lifted 0.22 is
+  0 visible pixels. The reference implementation (castdraw) had the right number; the brief did not
+  copy it. Verifier caught it by re-deriving from the sheet alpha, not from the report.
+- **No feet = controllable i2v** (banked globally in `fal-ai-i2v-anchor-lock-tail-image`).
+- **An agent that dies mid-round leaves its edits behind** — always `git status` + read the tree
+  before believing a workflow's `build: null`.
 
 # 🟫 SESSION 30 (2026-09-02, evening) — THE CAST PREVIEW: PLAYER, HUNTER, FOUR MONSTERS, ONE CAMERA, ON THE BOARD. NOTHING WIRED.
 
