@@ -178,6 +178,17 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# 📘 2026-09-05 — BLENDER 3D BRIEF written: `docs/BLENDER-3D-BRIEF.md`
+
+Tim asked whether Blender MCP (Claude app) should rig / model the cast. Answer: YES — one mesh + a
+6–8-bone rig per character, camera locked at Tim's 60°, four directions = rotate the model, the
+30-frame hover loop closes by construction, rendered into the SAME 6×5/256/221 sheets via
+`tools/build-sheets.py`. The brief is self-contained for a fresh Claude-app session: the engine
+contract, every reference by absolute path, per-character mesh/rig/material spec, the palette read
+off the approved sprites, the verbatim STYLE-LOCK + identity prompts, fal.ai image-to-3D model ids
+as a mesh kick-start, the render→sheet→gate pipeline, and the acceptance rules. Cast unchanged
+(thief / warden / v4 ghosts). Nothing generated, nothing wired, no credits spent.
+
 # 🟥 SESSION 31 CLOSE (2026-09-04) — THE CAST IS DECIDED. Next session: build THE LITTLE THIEF + THE OBSIDIAN WARDEN into the game.
 
 *Written by the orchestrator (Fable 5.1) at the close of SESSION 31, for the next Fable 5.1 session.
