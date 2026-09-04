@@ -91,6 +91,13 @@ meet opnieuw. Het contrast-gate (annulus-inkt vs. bordsteen rgb(80,47,63) ≥ **
 - Blueprint / mapspec (vakjesgrid): `<SM>\characterpacman\board-blueprint-XL.png`, `<SM>\characterpacman\mapspec-xl-tim-40x22.json`, route `<SM>\characterpacman\route-xl-tim-57x29.json`
 - Stijl-cijfers van de plaat: `python <SM>\output\cast-proc\_stylecompare.py "label=<keyed sprite>"`
 
+### 2.1b DE SKINS-MAP — begin hier voor het model: `<SM>ssets\skins\` (lees `README-SKINS.md`)
+Per character (`thief\`, `warden\`, `ghost\`): de canon-front, een gekeyde turnaround (front / left /
+back / right, native + 512), een contact-sheet, `material_card.png` + `material.json` (de vlakke
+kleuren, emissie-hex, roughness/specular). Rechts = spiegel van links. De README zegt ook precies in
+welk formaat wij nieuwe skins aanleveren als deze niet om het model passen (ortho-turnaround /
+UV-atlas / startmesh) — de Claude-app kan zelf niet bij fal, Claude Code wel.
+
 ### 2.2 De GOEDGEKEURDE sprites (dit zijn de modelreferenties — één per character, frontaal, 256 RGBA)
 | character | rol | bestand | 96-px versie |
 |---|---|---|---|

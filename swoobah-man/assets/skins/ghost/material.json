@@ -1,0 +1,53 @@
+{
+  "name": "THE GHOSTS (four colours, one mesh)",
+  "role": "monsters (fly) \u2014 no engine entity yet",
+  "canon_front": "output/template-v4/sprites/mon_cyan.png",
+  "material": {
+    "cyan": {
+      "body_mid": "#60a0a0",
+      "body_shadow": "#408080",
+      "inner_hem_emissive": "#b0f0e0"
+    },
+    "violet": {
+      "body_mid": "#907090",
+      "body_shadow": "#706070",
+      "inner_hem_emissive": "#d0b0f0"
+    },
+    "pink": {
+      "body_mid": "#b07080",
+      "body_shadow": "#703040",
+      "inner_hem_emissive": "#ffb0c0"
+    },
+    "white": {
+      "body_mid": "#a09090",
+      "body_shadow": "#908080",
+      "inner_hem_emissive": "#fff0d0"
+    },
+    "eye_white": "#f0ece0",
+    "pupil": "#202020",
+    "roughness": 0.9,
+    "specular": 0.1,
+    "emission_strength": 1.5
+  },
+  "views_native_px": {
+    "front": [
+      223,
+      227
+    ],
+    "left": [
+      215,
+      226
+    ],
+    "back": [
+      224,
+      224
+    ],
+    "right": [
+      215,
+      226
+    ]
+  },
+  "right_is_mirror_of_left": true,
+  "turnaround_components_found": 4,
+  "key_green_dominant_band_px": 0
+}

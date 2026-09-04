@@ -1,0 +1,37 @@
+{
+  "name": "THE LITTLE THIEF",
+  "role": "player (walks the lanes)",
+  "canon_front": "output/template-v7/sprites/hero_thief.png",
+  "material": {
+    "cloak_mid": "#b06030",
+    "cloak_light": "#c07040",
+    "cloak_shadow": "#a05020",
+    "face_void": "#0a0a0f",
+    "visor_emissive": "#40e0e0",
+    "visor_bloom": "#a0f0f0",
+    "roughness": 0.9,
+    "specular": 0.1,
+    "emission_strength": 4.0
+  },
+  "views_native_px": {
+    "front": [
+      210,
+      252
+    ],
+    "left": [
+      172,
+      252
+    ],
+    "back": [
+      211,
+      255
+    ],
+    "right": [
+      172,
+      252
+    ]
+  },
+  "right_is_mirror_of_left": true,
+  "turnaround_components_found": 4,
+  "key_green_dominant_band_px": 0
+}

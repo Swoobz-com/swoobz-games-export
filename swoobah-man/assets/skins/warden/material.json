@@ -1,0 +1,37 @@
+{
+  "name": "THE OBSIDIAN WARDEN",
+  "role": "Buster / hunter (walks the lanes toward the player)",
+  "canon_front": "output/template-v6/sprites/buster_warden.png",
+  "material": {
+    "glass_mid": "#202020",
+    "glass_reflection": "#201028",
+    "glass_shadow": "#0a0a0a",
+    "hood_void": "#050508",
+    "visor_emissive": "#ff3030",
+    "visor_bloom": "#ff8060",
+    "roughness": 0.45,
+    "specular": 0.3,
+    "emission_strength": 5.0
+  },
+  "views_native_px": {
+    "front": [
+      232,
+      302
+    ],
+    "left": [
+      189,
+      299
+    ],
+    "back": [
+      231,
+      300
+    ],
+    "right": [
+      189,
+      299
+    ]
+  },
+  "right_is_mirror_of_left": true,
+  "turnaround_components_found": 4,
+  "key_green_dominant_band_px": 0
+}

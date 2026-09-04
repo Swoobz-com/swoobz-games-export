@@ -189,6 +189,16 @@ off the approved sprites, the verbatim STYLE-LOCK + identity prompts, fal.ai ima
 as a mesh kick-start, the render→sheet→gate pipeline, and the acceptance rules. Cast unchanged
 (thief / warden / v4 ghosts). Nothing generated, nothing wired, no credits spent.
 
+# 📘 2026-09-05 (later) — SKINS FOLDER: `assets/skins/{thief,warden,ghost}/` + `README-SKINS.md`
+
+Tim: "maak een folder met de skins zodat hij dit eromheen kan wrappen". Three fal turnarounds
+(nano-banana/edit, ~$0.12 total; `tools/fal-turnaround.py`), keyed + sliced by `tools/build-skins.py`
+into front/left/back (+ right = mirror of left — the 4th generated view was a second back for all
+three), material cards + material.json (flat colours, no image textures by the STYLE-FORMULA).
+Known drift: thief profile grew a small sleeve nub (not to be modelled); ghost back/sides a touch
+greyer than the approved cyan (json hex is law). README states the three delivery formats if the
+skins do not fit (ortho turnaround 1024 / UV atlas on an exported layout / fal image-to-3D GLB).
+
 # 🟥 SESSION 31 CLOSE (2026-09-04) — THE CAST IS DECIDED. Next session: build THE LITTLE THIEF + THE OBSIDIAN WARDEN into the game.
 
 *Written by the orchestrator (Fable 5.1) at the close of SESSION 31, for the next Fable 5.1 session.
