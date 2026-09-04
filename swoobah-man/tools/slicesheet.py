@@ -112,9 +112,14 @@ def slice_sheet(src, outdir, who, cols, rows, names, min_frac=0.002):
         ys, xs = np.where(lab == i)
         comps.append({'id': i, 'px': int(sz), 'bbox': [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1],
                       'cx': float(xs.mean()), 'cy': float(ys.mean())})
-    # assign to grid cells by centroid
+    # assign to grid cells by centroid -- or, with --byorder, by x-order (a row that was
+    # drawn on a diagonal puts two figures in one grid cell; found on the S31 monster row)
     cells = {}
-    for c in comps:
+    if '--byorder' in sys.argv:
+        for k, c in enumerate(sorted(comps, key=lambda c: c['cx'])[:cols * rows]):
+            cells.setdefault(k, []).append(c)
+        comps = [c for cs in cells.values() for c in cs]
+    for c in ([] if '--byorder' in sys.argv else comps):
         col = min(cols - 1, int(c['cx'] / (W / cols)))
         row = min(rows - 1, int(c['cy'] / (H / rows)))
         k = row * cols + col
