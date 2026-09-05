@@ -270,6 +270,17 @@ annulus rule the thief has (≥ 2.0) or give him a HUNTER_ART_LIGHT.
   carries the coil anchor as a TILE fraction (0.514, 0.754) and the coil width fraction (0.58) so `ROPE_ART_COIL_CELLS 1.35` maps to a tile
   width of 1.35/0.58 squares. Both clips share ONE common bbox so the anchor never moves. The generated rope (`output/rope-preview/`) stays
   the reference for the braid look; at 28 px only ridges survive (S28).
+- **Tim, on the first drop: "it should fall first straight and crumble up when it hits the ground, not directly out of the air"** —
+  rebuilt as per-frame rope PHYSICS (`rope_path_frame` / `build_rope_frame` / `render_rope_physics`): the centreline is parametrised by
+  arc length from the FREE END; before contact (frame 10) the whole rope is a straight vertical with the free end easing down; after
+  contact the landed length grows along the spiral from the inside out (smoothstep to frame 22) and the vertical part stands on the
+  point where the rope leaves the ground, so the shaft walks outward while the coil piles up; a buckle wobble right after contact, a
+  magma flare and a squash that rings down. Geometry is rebuilt every frame with fresh materials (a by-name lookup had picked up an
+  older, lighter stone). The hang loop is the frame-42 pose swaying. Sheets carry a 16 % top alpha fade (the S28 rule: the shaft
+  reads as continuing out of view). `output/blender/ROPE-DROP-F.png`.
+- **"Scale alle monsters naar de map size"**: every cast manifest now carries `art_radius_cells` (player 0.91 = Tim's S30 ruling,
+  ghosts 0.91 to match, warden 1.0); the board GIF draws them at that. If Tim wants them smaller against the lane, that ONE number
+  per manifest is the dial — the sheets do not change.
 - **The pellets**: `assets/pellets/dot.png` + `power.png` (gold matte sphere, warm rim; power with an emissive ring), `manifest.json` with the
   ball radius in px and centre fraction; the engine keeps its own levitation + contact shadow (boardxl.js pellet(): 0.14 / 0.30 cell).
 - Preview of everything together at engine size: `output/blender/PROPS-ON-BOARD.gif` (pellets row, four ghosts, rope drop then hang).

@@ -38,13 +38,19 @@ def premul_resize(rgba, size):
     return np.dstack([un.clip(0, 255), p[..., 3:4]]).astype(np.uint8)
 
 
-def sheet_common(frames_, bbox, path):
+def sheet_common(frames_, bbox, path, top_fade=0.16):
+    """top_fade: the shaft leaves the tile at the top; fade its alpha over the top fraction of the bbox so it reads as
+    continuing out of view, not cut (the S28 rope PNG had this fade baked in, and drawRope relies on it)."""
     X0, Y0, X1, Y1 = bbox; side = max(X1 - X0, Y1 - Y0); s = FIT / side
     tw, th = round((X1 - X0) * s), round((Y1 - Y0) * s)
     rows = (len(frames_) + COLS - 1) // COLS
     im = np.zeros((rows * BOX, COLS * BOX, 4), np.uint8)
+    fade_rows = int((Y1 - Y0) * top_fade)
+    ramp = np.ones((Y1 - Y0, 1), np.float32)
+    if fade_rows > 0: ramp[:fade_rows, 0] = np.linspace(0.0, 1.0, fade_rows) ** 1.5
     for k, a in enumerate(frames_):
-        tile = premul_resize(a[Y0:Y1, X0:X1], (tw, th))
+        sub = a[Y0:Y1, X0:X1].copy(); sub[..., 3] = (sub[..., 3] * ramp).astype(np.uint8)
+        tile = premul_resize(sub, (tw, th))
         r, c = divmod(k, COLS); ox, oy = c * BOX + (BOX - tw) // 2, r * BOX + (BOX - th) // 2
         im[oy:oy + th, ox:ox + tw] = tile
     Image.fromarray(im, 'RGBA').save(path)
