@@ -14,73 +14,77 @@
  "source": {
   "L": {
    "common_bbox": [
-    142,
-    109,
-    376,
-    429
+    93,
+    5,
+    419,
+    433
    ],
-   "scale": 0.6906,
+   "scale": 0.5164,
    "tile_wh": [
-    162,
+    168,
     221
    ],
-   "bob_px_256": 13,
+   "bob_px_256": 10,
    "rows": 5,
    "tag": "thiefglbL",
    "frames": 30
   },
   "U": {
    "common_bbox": [
-    134,
-    85,
-    375,
-    398
+    93,
+    5,
+    419,
+    433
    ],
-   "scale": 0.7061,
-   "tile_wh": [
-    170,
-    221
-   ],
-   "bob_px_256": 12,
-   "rows": 5,
-   "tag": "thiefglbU",
-   "frames": 30
-  },
-  "D": {
-   "common_bbox": [
-    129,
-    96,
-    377,
-    422
-   ],
-   "scale": 0.6779,
+   "scale": 0.5164,
    "tile_wh": [
     168,
     221
    ],
    "bob_px_256": 9,
    "rows": 5,
+   "tag": "thiefglbU",
+   "frames": 30
+  },
+  "D": {
+   "common_bbox": [
+    93,
+    5,
+    419,
+    433
+   ],
+   "scale": 0.5164,
+   "tile_wh": [
+    168,
+    221
+   ],
+   "bob_px_256": 7,
+   "rows": 5,
    "tag": "thiefglbD",
    "frames": 30
   },
   "R": {
    "common_bbox": [
-    142,
-    109,
-    376,
-    429
+    93,
+    5,
+    419,
+    433
    ],
-   "scale": 0.6906,
+   "scale": 0.5164,
    "tile_wh": [
-    162,
+    168,
     221
    ],
-   "bob_px_256": 13,
+   "bob_px_256": 10,
    "rows": 5,
    "tag": "thiefglbL (mirrored)",
    "frames": 30
   }
  },
- "art_radius_cells": 1.25,
- "scale_note": "drawn radius in board squares (the 256 box spans 2*r squares), the S30 ruling for the player (0.91); ghosts match the player, the warden is 1.0 so he reads bigger"
+ "shared_bbox_512": [
+  93,
+  5,
+  419,
+  433
+ ]
 }

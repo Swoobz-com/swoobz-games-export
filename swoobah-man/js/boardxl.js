@@ -374,9 +374,45 @@
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(plate, 0, 0, PLATE_W, PLATE_H, view.x, view.y, view.w, view.h);
+      if (opts.breath !== false) drawLavaBreath(ctx, t);
     }
     if (opts.marks !== false) drawBoardMarks(ctx, t, opts.eaten);
     if (opts.grid) drawGrid(ctx, opts.gridLava !== false);
+    ctx.restore();
+  }
+
+  /* THE LAVA BREATHES (S32 E5, docs/ALIVENESS-MARIO-PARTY.md #7: the world answers). ONE warm light on the
+   * lava cells of Tim's LAVA grid, a slow sine on the board's drift clock — the Swoobz motion philosophy's
+   * allowed ambient: one named light breathing, no particles. Constants only; the phase is the same for
+   * every cell so the pools breathe as one body, and it is indexed by nothing that pays. Drawn once per
+   * frame as additive quads over the plate; on the gate's pinned clock the alpha is a constant, so the
+   * board's ink counts see the same picture every frame. */
+  var LAVA_BREATH_PERIOD_MS = 4200;
+  var LAVA_BREATH_MIN = 0.03, LAVA_BREATH_MAX = 0.11;
+  var LAVA_BREATH_RGB = '255,110,40';
+  var lavaQuads = null;
+  function lavaBreathAlpha(t) {
+    var k = 0.5 - 0.5 * Math.cos((t % LAVA_BREATH_PERIOD_MS) / LAVA_BREATH_PERIOD_MS * 6.2832);
+    return LAVA_BREATH_MIN + (LAVA_BREATH_MAX - LAVA_BREATH_MIN) * k;
+  }
+  function drawLavaBreath(ctx, t) {
+    if (!lavaQuads) {
+      lavaQuads = [];
+      for (var r = 0; r < LAVA.rows; r++) for (var c = 0; c < LAVA.cols; c++) {
+        if (MAP.grid_rows[r].charAt(c) !== '0') continue;
+        lavaQuads.push([c, r]);
+      }
+    }
+    var lu = function (cc, rr) { return unitToCanvas(cc / LAVA.cols, rr / LAVA.rows); };
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(' + LAVA_BREATH_RGB + ',' + lavaBreathAlpha(t).toFixed(3) + ')';
+    ctx.beginPath();
+    for (var i = 0; i < lavaQuads.length; i++) {
+      var q = lavaQuads[i], p0 = lu(q[0], q[1]), p1 = lu(q[0] + 1, q[1]), p2 = lu(q[0] + 1, q[1] + 1), p3 = lu(q[0], q[1] + 1);
+      ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath();
+    }
+    ctx.fill();
     ctx.restore();
   }
 

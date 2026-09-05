@@ -1,0 +1,90 @@
+{
+ "box": 256,
+ "fit": 221,
+ "cols": 6,
+ "frames": 30,
+ "fps": 24,
+ "every": 1,
+ "dirs": {
+  "L": "walk_L.png",
+  "U": "walk_U.png",
+  "D": "walk_D.png",
+  "R": "walk_R.png"
+ },
+ "source": {
+  "L": {
+   "common_bbox": [
+    93,
+    5,
+    419,
+    433
+   ],
+   "scale": 0.5164,
+   "tile_wh": [
+    168,
+    221
+   ],
+   "bob_px_256": 66,
+   "rows": 5,
+   "tag": "thief_idle_breakL",
+   "frames": 30
+  },
+  "U": {
+   "common_bbox": [
+    93,
+    5,
+    419,
+    433
+   ],
+   "scale": 0.5164,
+   "tile_wh": [
+    168,
+    221
+   ],
+   "bob_px_256": 61,
+   "rows": 5,
+   "tag": "thief_idle_breakU",
+   "frames": 30
+  },
+  "D": {
+   "common_bbox": [
+    93,
+    5,
+    419,
+    433
+   ],
+   "scale": 0.5164,
+   "tile_wh": [
+    168,
+    221
+   ],
+   "bob_px_256": 54,
+   "rows": 5,
+   "tag": "thief_idle_breakD",
+   "frames": 30
+  },
+  "R": {
+   "common_bbox": [
+    93,
+    5,
+    419,
+    433
+   ],
+   "scale": 0.5164,
+   "tile_wh": [
+    168,
+    221
+   ],
+   "bob_px_256": 66,
+   "rows": 5,
+   "tag": "thief_idle_breakL (mirrored)",
+   "frames": 30
+  }
+ },
+ "shared_bbox_512": [
+  93,
+  5,
+  419,
+  433
+ ]
+}

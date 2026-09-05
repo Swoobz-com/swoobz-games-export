@@ -1,6 +1,9 @@
 """build-sheets.py -- keyed clip frames -> the player's sprite sheets the engine can play.
 
-    python tools/build-sheets.py --out assets/player --L <tagL> --U <tagU> --D <tagD> [--R <tagR>] [--every 4] [--frames 30]
+    python tools/build-sheets.py --out assets/player --L <tagL> --U <tagU> --D <tagD> [--R <tagR>] [--every 4] [--frames 30] [--bbox x0,y0,x1,y1]
+
+    --bbox: use THIS common bbox for every direction instead of each direction's own (S32: the walk and the extra clips of
+    one character must share one bbox, or the character changes size when a clip cuts in). Compute the union with --union.
 
 For each direction: take every Nth keyed frame of output/fal/<tag>/fNNN-k.png (the fal loops close on
 their last frame, so a 121-frame loop sampled every 4th gives 30 frames that still loop), keep the
@@ -47,13 +50,20 @@ def premul_resize(rgba, size):
     return np.dstack([un.clip(0, 255), p[..., 3:4]]).astype(np.uint8)
 
 
-def sheet(frames, mirror=False):
+def frames_bbox(frames):
     boxes = []
     for a in frames:
         ys, xs = np.where(a[..., 3] > 8)
         boxes.append((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
     b = np.array(boxes)
-    X0, Y0, X1, Y1 = b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max()
+    return int(b[:, 0].min()), int(b[:, 1].min()), int(b[:, 2].max()), int(b[:, 3].max())
+
+
+FORCE_BBOX = None
+
+
+def sheet(frames, mirror=False):
+    X0, Y0, X1, Y1 = FORCE_BBOX if FORCE_BBOX else frames_bbox(frames)
     side = max(X1 - X0, Y1 - Y0); s = FIT / side
     tw, th = round((X1 - X0) * s), round((Y1 - Y0) * s)
     rows = (len(frames) + COLS - 1) // COLS
@@ -74,6 +84,7 @@ def sheet(frames, mirror=False):
 
 if __name__ == '__main__':
     out = opt('--out', 'assets/player'); every = int(opt('--every', '4')); count = int(opt('--frames', '30'))
+    if '--bbox' in sys.argv: FORCE_BBOX = tuple(int(v) for v in opt('--bbox', '').split(','))
     os.makedirs(out, exist_ok=True)
     tags = {d: opt('--' + d, None) for d in 'LUDR'}
     manifest = {'box': BOX, 'fit': FIT, 'cols': COLS, 'frames': count, 'fps': 24, 'every': every, 'dirs': {}, 'source': {}}

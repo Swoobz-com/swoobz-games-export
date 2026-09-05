@@ -258,7 +258,7 @@
   var PLAYER_ART_FRAMES = 30;           // frames per facing (manifest.frames)
   var PLAYER_ART_FPS = 24;              // sheet playback rate, frames/s (manifest.fps)
   var PLAYER_ART_FIT_FRAC = 221 / 256;  // the sprite fills this much of its box (manifest.fit / box): its base sits at +FIT/2 of the box below the centre
-  var PLAYER_ART_RADIUS_CELLS = 1.25;   // DRAWN radius: the 256 box spans 2.50 squares (S30 0.91; Tim S32 'twee slagen groter', then 'nog 1 slag')
+  var PLAYER_ART_RADIUS_CELLS = 1.64;   // DRAWN radius of the 256 BOX. The thief's sheets (walk + clips) share one bbox that leaves room for the idle-break hop, so the character fills 0.76 of the box: 1.64 * 0.76 = the 1.25 cells Tim settled on (assets/player-clips/SHARED-BBOX.json)
   var PLAYER_ART_LIFT_CELLS = 0.34;     // the hover: box centre this many squares above the cell (0.22 -> 0.34 S32: the thief's cloak reaches the box bottom, the ball did not)
   var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
   var PLAYER_BOB_FRAC = 0.0;            // bob amplitude as a fraction of the drawn radius (0.09 -> 0 S32: the Blender sheets carry the hover; two stacked oscillations read as jitter)
@@ -317,7 +317,7 @@
    * inside the ball's own 0.57 reach, and clear of the square below's dot,
    * whose top edge is at 0.625 at full drift (lift 0.18 + 0.055, radius 0.14).
    * 0.36 would touch it. */
-  var PLAYER_SHADOW_DROP_CELLS = 0.82;
+  var PLAYER_SHADOW_DROP_CELLS = 1.18;  // sprite base = lift - 0.863 * 1.64 = -1.08 (the shared-bbox box)
   /* ALIVENESS (S32, docs/ALIVENESS-MARIO-PARTY.md). Draw-time deformations of the sprite, never of the
    * walker: anticipation squash when a walk starts, an overshoot that settles when it stops, a lean into
    * the direction of travel, a slow breath when parked, a recoil when a tik lands. Every value is a
@@ -330,7 +330,19 @@
   var ALIVE_BREATH = 0.03;              // its amplitude
   var ALIVE_HIT_MS = 420;               // the recoil after a tik lands on the player
   var ALIVE_HIT_SQUASH = 0.20;
-  var ALIVE_HIT_FLASH = 'rgba(255,240,220,0.55)';  // shadow centre this many squares BELOW the square (castdraw 0.30; S32: sprite bottom = lift - 0.863*r = 0.34 - 0.95 = -0.61 at r 1.10, the shadow sits just under it)
+  var ALIVE_HIT_FLASH = 'rgba(255,240,220,0.55)';
+  /* THE SPOTLIGHT (E5): a soft warm ring on the square under the player, pulsing at 1 Hz — the Mario Party
+   * "active character" mark. Under the shadow, over the board. Constants; phase from play.clockMs. */
+  var SPOT_HZ = 1.0;
+  var SPOT_R_CELLS = 0.78;
+  var SPOT_RGB = '255,190,110';
+  var SPOT_ALPHA_MIN = 0.10, SPOT_ALPHA_MAX = 0.26;
+  /* THE CLIPS (R1/R2, Blender: tools/blender-clips.py). Same sheet contract as the walk. */
+  var PLAYER_CLIPS = ['idle_break', 'hit'];
+  var PLAYER_CLIP_SRC = function (clip, k) { return 'assets/player-clips/' + clip + '/walk_' + k + '.png'; };
+  var IDLE_FIRST_MS = 2600;             // standing still this long before the first look-around
+  var IDLE_BREAK_EVERY_MS = 4800;       // and then one every this often
+  var CLIP_MS = 1250;                   // 30 frames at 24 fps  // shadow centre this many squares BELOW the square (castdraw 0.30; S32: sprite bottom = lift - 0.863*r = 0.34 - 0.95 = -0.61 at r 1.10, the shadow sits just under it)
 
   /* THE ROPE — gold when it can take you, dead steel when it cannot.
    * The two states are drawn with DIFFERENT INK AT THE SAME PIXELS: the annulus
@@ -1692,6 +1704,7 @@
     hunterRaw: { U: null, D: null, L: null, R: null },
     hunter: { U: null, D: null, L: null, R: null },
     hunterLoaded: 0,
+    clipRaw: {}, clip: {}, clipLoaded: 0,                 // clip[name][facing] = lit sheet
     ghost: {},                                            // ghost[colour][facing] = Image, raw (they are bright; no light)
     ghostLoaded: 0,
     playerRaw: { U: null, D: null, L: null, R: null }, // the four walk sheets as shipped
@@ -1723,6 +1736,12 @@
     PLAYER_ART_KEYS.forEach(function (k) {
       art.hunterRaw[k] = loadImage('hunter walk_' + k, HUNTER_ART_SRC[k], function () {
         buildHunterSprite(k);
+      });
+    });
+    PLAYER_CLIPS.forEach(function (clip) {
+      art.clipRaw[clip] = { U: null, D: null, L: null, R: null }; art.clip[clip] = { U: null, D: null, L: null, R: null };
+      PLAYER_ART_KEYS.forEach(function (k) {
+        art.clipRaw[clip][k] = loadImage('player ' + clip + ' ' + k, PLAYER_CLIP_SRC(clip, k), function () { buildClipSprite(clip, k); });
       });
     });
     GHOST_COLOURS.forEach(function (c) {
@@ -1839,6 +1858,35 @@
                  });
   }
   function hunterArtReady() { return art.hunterLoaded >= PLAYER_ART_KEYS.length; }
+
+  function buildClipSprite(clip, k) {
+    var img = art.clipRaw[clip][k];
+    if (!img || !img.naturalWidth) return;
+    exportSprite(litCanvas(img, PLAYER_ART_LIGHT, PLAYER_ART_LIGHT_ALPHA, 'screen'),
+                 'player ' + clip + ' ' + k, function (v) {
+                   if (!art.clip[clip][k]) art.clipLoaded += 1;
+                   art.clip[clip][k] = v;
+                 });
+  }
+  function clipsReady() { return art.clipLoaded >= PLAYER_CLIPS.length * PLAYER_ART_KEYS.length; }
+
+  /** Which sheet and frame the thief shows now: the hit clip while a blow rings, the idle break on
+   *  its schedule while parked, the walk sheet otherwise. Pure function of the clock + walker state. */
+  function playerClip() {
+    if (!clipsReady()) return null;
+    var t = play.clockMs;
+    var hit = t - play.hitAtMs;
+    if (hit >= 0 && hit < CLIP_MS) return { clip: 'hit', frame: Math.min(PLAYER_ART_FRAMES - 1, Math.floor(hit / 1000 * PLAYER_ART_FPS)) };
+    var moving = !!play.dir && roundRunning();
+    if (!moving) {
+      var parked = t - play.moveEdgeMs;
+      if (parked > IDLE_FIRST_MS) {
+        var cyc = (parked - IDLE_FIRST_MS) % IDLE_BREAK_EVERY_MS;
+        if (cyc < CLIP_MS) return { clip: 'idle_break', frame: Math.min(PLAYER_ART_FRAMES - 1, Math.floor(cyc / 1000 * PLAYER_ART_FPS)) };
+      }
+    }
+    return null;
+  }
 
   /** One walk sheet, lit: the whole 6x5 sheet screened with PLAYER_ART_LIGHT
    *  at PLAYER_ART_LIGHT_ALPHA and cut back to its own alpha, exactly the dead
@@ -1999,6 +2047,14 @@
     var sy = Math.floor(frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
     ctx.save();
     ctx.globalAlpha = alpha;
+    /* the spotlight ring, under everything (E5) */
+    var sk = 0.5 - 0.5 * Math.cos(play.clockMs / 1000 * SPOT_HZ * TAU);
+    var spot = ctx.createRadialGradient(x, y, SPOT_R_CELLS * s * 0.45, x, y, SPOT_R_CELLS * s);
+    spot.addColorStop(0, 'rgba(' + SPOT_RGB + ',0)');
+    spot.addColorStop(0.75, 'rgba(' + SPOT_RGB + ',' + (SPOT_ALPHA_MIN + (SPOT_ALPHA_MAX - SPOT_ALPHA_MIN) * sk).toFixed(3) + ')');
+    spot.addColorStop(1, 'rgba(' + SPOT_RGB + ',0)');
+    ctx.fillStyle = spot;
+    ctx.beginPath(); ctx.ellipse(x, y, SPOT_R_CELLS * s, SPOT_R_CELLS * s * 0.55, 0, 0, TAU); ctx.fill();
     /* the contact shadow, dropped below the square so it shows under the ball
      * (see PLAYER_SHADOW_DROP_CELLS), under everything */
     ctx.fillStyle = PLAYER_SHADOW_FILL;
@@ -2014,7 +2070,9 @@
     var al = playerAlive();
     var baseY = y - lift + r * (PLAYER_ART_FIT_FRAC);   // the sprite's base line (where the cloak meets the ground)
     ctx.translate(x, baseY); ctx.rotate(al.rot); ctx.scale(al.sx, al.sy); ctx.translate(-x, -baseY);
-    ctx.drawImage(art.player[playerFacing()], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
+    var sheet = art.player[playerFacing()], cl = playerClip();
+    if (cl) { sheet = art.clip[cl.clip][playerFacing()]; sx = (cl.frame % PLAYER_ART_COLS) * PLAYER_ART_BOX; sy = Math.floor(cl.frame / PLAYER_ART_COLS) * PLAYER_ART_BOX; }
+    ctx.drawImage(sheet, sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
                   x - r, y - lift - r, 2 * r, 2 * r);
     if (al.hitFlash > 0) {                    // lit, not tinted: a hot white wash on the character's own shape
       ctx.globalCompositeOperation = 'source-atop';
@@ -2611,12 +2669,13 @@
     __artReady: function () {
       var rope = !!(art.ropeDrop.dead && art.ropeDrop.live && art.ropeHang.dead && art.ropeHang.live);
       var pellets = !B.pelletsReady || B.pelletsReady();
-      var r = { player: playerArtReady(), hunter: hunterArtReady(), ghosts: ghostsReady(), rope: rope, pellets: pellets,
+      var r = { player: playerArtReady(), hunter: hunterArtReady(), ghosts: ghostsReady(), rope: rope, pellets: pellets, clips: clipsReady(),
                 loaded: art.playerLoaded, hunterLoaded: art.hunterLoaded, ghostLoaded: art.ghostLoaded };
-      r.all = r.player && r.hunter && r.ghosts && r.rope && r.pellets;
+      r.all = r.player && r.hunter && r.ghosts && r.rope && r.pellets && r.clips;
       return r;
     },
     __ghostScreen: function (i) { return ghostScreen(i); },
     __ropeSpriteReady: function (isLive) { return !!ropeSprite(!!isLive); },
+    __playerClip: function () { return playerClip(); },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

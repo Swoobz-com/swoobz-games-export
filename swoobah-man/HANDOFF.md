@@ -409,6 +409,25 @@ Gate: 67/68 direct assertions green on the first run; the deadrope CHILD threw `
 - **Not done (rig, R1–R6)**: idle-break, hit, celebrate clips for the thief; ghost turn-lean; warden loom; the lava breath + spotlight ring
   (E5) in boardxl. Order in the doc §3.
 
+## 4k · "Ga door": R1 + R2 rigged, E5 built
+- **R1 `idle_break`, R2 `hit`** (`tools/blender-clips.py`): keyed on the thiefglb root in frame ranges 101–130 / 141–170 of cast.blend.
+  idle_break = look left (hood 48° + lean), hold, look right, crouch (1.16/0.78), HOP 0.55 with the visor 1.8x, landing squash 1.22/0.76,
+  rest by 130 (== 101, so it hands back to the hover). hit = knocked back 34° and squashed 1.30/0.66 with the visor OUT on frame 143, two
+  flickers, a wobble that dies by 163. First keys were too subtle (22°, hop 0.22) — at 40 px only the big version reads (Mario Party #6).
+  Rendered D/U/L (R mirrored), post `--lift 1.22 --gamma 0.88 --bloom 0.4`, sheets in `assets/player-clips/<clip>/`.
+- **ONE SHARED BBOX** for the walk and both clips (`build-sheets.py --bbox`, union 93,5,419,433 of 512, symmetric about the centre so
+  L == mirror R): a clip cutting in must not change the character's size. The walk now fills 0.76 of the box, so `PLAYER_ART_RADIUS_CELLS
+  1.25 -> 1.64` keeps the on-screen size Tim settled on (`assets/player-clips/SHARED-BBOX.json` carries the arithmetic; the manifests carry
+  `shared_bbox_512`), shadow drop 1.18.
+- **Wired** (`PLAYER_CLIPS`, `playerClip()`): the hit clip plays once from `play.hitAtMs`; the idle break every `IDLE_BREAK_EVERY_MS 4800`
+  after `IDLE_FIRST_MS 2600` of standing still — pure function of the clock + walker state. `__artReady().clips`, `__playerClip()`.
+  Real render: `output/blender/IDLE-BREAK.gif`, `THIEF-CLIPS.png`.
+- **E5**: the lava BREATHES (`drawLavaBreath` in boardxl.js: one warm additive light over the LAVA-grid cells, 4.2 s period, alpha
+  0.03–0.11, drift clock) and a SPOTLIGHT ring pulses at 1 Hz under the player (`SPOT_*`, under the shadow). Both constants-only,
+  both indexed by nothing that pays; the gate's pinned clock makes them a constant picture.
+- Gates: camera **13/13**; play **68/68 · 544 s** (`_playgate-clips.txt`).
+- Rig still open: R3 celebrate (cashout), R4 ghost turn-lean, R5 warden loom.
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).
