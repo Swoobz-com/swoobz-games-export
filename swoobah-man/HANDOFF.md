@@ -384,6 +384,31 @@ strikes and resumes after. Hover `GHOST_ART_LIFT_CELLS 0.42`. Fresh spawn on res
 Gate: 67/68 direct assertions green on the first run; the deadrope CHILD threw `Navigating frame was detached` (a Chrome/puppeteer hiccup,
 0 assertions ran) — rerun: **68/68 · 470 s** (`_playgate-lanes.txt`).
 
+## 4j · Tim: the tik as a CHASE, and "kijk naar Mario Party, deep analyse, rig onze characters en de map levendiger"
+- **Tik = chase** (`onTik`, `chasePick`, `laneDistances`): the ghost nearest by LANE distance (BFS, no tunnel) sprints along the lanes at
+  `TIK_RUN_CELLS_PER_S 28` (4x the player), replanning every square toward the player's current square, strikes on contact
+  (`TIK_STRIKE_MS 180`: squash + warm ring, drawn over the player), then walks on at its normal pace. One chase at a time. The dive is gone.
+  Proof: `output/blender/TIK-FRAMES.png` (white ghost on the lane above the thief at 67 ms, on him at 267 ms).
+- **Mario Party analysis**: `docs/ALIVENESS-MARIO-PARTY.md` — the trailer at 2 fps + five 12 fps strips (`output/mario-party/`); eight
+  measured principles (nothing still; anticipation->action->overshoot->settle at 0.15/0.1/0.25 s; held poses 1–1.5 s; squash & stretch
+  ±15–20 %; 1–2-frame follow-through; big broadcast reactions; the world answers the actor; ease-out-back everywhere) and a plan split
+  into ENGINE (E1–E6, draw-time, deterministic) and RIG (R1–R6, new Blender clips).
+- **E1–E4 + E6 built** (`ALIVE_*`, `playerAlive()`): anticipation squash+stretch when a walk starts (140 ms), overshoot settle when it stops
+  (240 ms, ease-out-back), a 5° lean into the direction of travel, a 0.9 Hz 3 % breath when parked, a 420 ms recoil + 120 ms hot-white
+  wash (source-atop, lit not tinted) when a tik lands; ghosts breathe on four phases and the chaser runs tall and narrow. All draw-time
+  transforms about the sprite's base; the walker's cell timing is untouched. `output/blender/ALIVE.gif` (real render).
+- **Gate changes**: `_qa-player-art` 2b now allows the breath (parked crops may differ < 5.0; the walk cycle must still not run: frame 0,
+  not moving — 4.38 measured); `__artReady()` is ONE report again (`.player` for the camera gate, `.all` for the play gate — my S32
+  boolean had shadowed the S31 object and the camera gate waited on `.player` forever); the play gate logs the scene at the dead-rope
+  sample and crops it (`output/xlplay/rope-dead-sample*.png`), and keeps every control child's transcript.
+- Gates: camera **13/13**, play **68/68 · 526 s** (`_playgate-alive.txt`).
+- **Flakes, both documented, neither money**: (a) the dark dead-rope sample (S32 §4h) appeared once more in the deadrope CHILD with
+  `sprites ready true` — the covering colour (82,75,94) matches neither rope nor sign, closest to a violet ghost's shadow tones, yet
+  ghostsHidden was true at the sample in every instrumented run; not seen since the instrumentation. (b) 3b counts 15 vanished dots for
+  14 eaten in ~1 of 3 runs (one dot under a sprite edge flips with GPU AA). Next occurrence: read the scene log + crop first.
+- **Not done (rig, R1–R6)**: idle-break, hit, celebrate clips for the thief; ghost turn-lean; warden loom; the lava breath + spotlight ring
+  (E5) in boardxl. Order in the doc §3.
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).

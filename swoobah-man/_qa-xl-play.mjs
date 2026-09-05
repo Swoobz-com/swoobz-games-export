@@ -651,7 +651,7 @@ try {
   await page.setViewport({ width: 1600, height: 900, deviceScaleFactor: 1 });
   await page.goto(`http://127.0.0.1:${PORT}/boardxl.html`, { waitUntil: 'networkidle0' });
   await page.waitForFunction('window.BOARD_XL_READY===true', { timeout: 30000 });
-  await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady()', { timeout: 30000 });   // S32: the sheets are in and lit
+  await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady().all === true', { timeout: 30000 });   // S32: the sheets are in and lit
   const installed = await page.evaluate(QA_SETUP);
   if (installed !== true) throw new Error('the page harness did not install');
 
@@ -808,6 +808,11 @@ try {
     for (let i = 0; i < Math.ceil(1300 / Q.DT); i++) P.update(Q.DT);
     P.repaint();
     const rB = Q.patch(rxy[0], rxy[1], rr + 3);
+    /* S32 diagnostics for an intermittent dark, 100 %-covered dead-rope sample: what is on the board at this instant */
+    window.__ropeDeadShot = { x: rxy[0], y: rxy[1] };
+    out.ropeScene = { ghostsHidden: P.__play().ghostsHidden, hunter: !!P.__play().hunter, tik: !!P.__play().tik,
+      ghosts: (P.__play().ghosts || []).map(function (q) { return [q.col, q.row]; }), player: [P.__play().col, P.__play().row], ropeCell: cell,
+      clock: Math.round(P.__play().clockMs), dropAt: Math.round(P.__play().ropeDropAtMs), spriteReady: P.__ropeSpriteReady ? P.__ropeSpriteReady(false) : null };
     out.ropeReplayMatched = !ropeBefore && cellAgain[0] === cell[0] && cellAgain[1] === cell[1];
     out.rope = {
       dropped: P.ropeDropped(), cell: cell,
@@ -872,6 +877,15 @@ try {
   });
 
   const rgb = (c) => `rgb(${c[0].toFixed(0)},${c[1].toFixed(0)},${c[2].toFixed(0)})`;
+  try {   // S32 diagnostics: crop what the dead-rope sample saw
+    const shot = await page.evaluate(() => window.__ropeDeadShot || null);
+    if (shot) {
+      const c = await page.evaluate(() => document.querySelector('canvas').getBoundingClientRect().toJSON());
+      await page.screenshot({ path: OUT + 'rope-dead-sample' + (CONTROL ? '-' + CONTROL : '') + '.png',
+                              clip: { x: Math.max(0, c.left + shot.x - 70), y: Math.max(0, c.top + shot.y - 70), width: 140, height: 140 } });
+    }
+  } catch (e) { console.log('  (rope-dead-sample screenshot failed: ' + e.message + ')'); }
+  console.log('  rope scene at the dead sample: ' + JSON.stringify(vis.ropeScene));
   for (const [id, key, label] of [['1a', 'player', 'THE PLAYER'], ['1b', 'rope', 'THE ROPE (dead)'], ['1c', 'hunter', 'THE HUNTER']]) {
     const v = vis[key];
     /* the rope's A/B is taken across a REPLAY of the same seed, so the replay

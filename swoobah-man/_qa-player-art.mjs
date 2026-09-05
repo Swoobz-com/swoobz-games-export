@@ -534,8 +534,11 @@ sheet_frames = {d: [fr['geom']['pose']['frame'] for fr in by_dir[d]] for d in 'U
 ok('2a', 'while walking, every consecutive pair of crops differs inside the box (mean |diff| > 0.5)',
    all(min(moving[d]) > 0.5 for d in 'UDLR'),
    ' · '.join('%s min %.2f mean %.2f (sheet frames %s..)' % (d, min(moving[d]), np.mean(moving[d]), sheet_frames[d][:6]) for d in 'UDLR'))
-ok('2b', 'parked, no input: consecutive crops do not change (mean |diff| < 0.2)',
-   max(parked) < 0.2 and all(not fr['geom']['pose']['moving'] and fr['geom']['pose']['frame'] == 0 for fr in by_dir['parked']),
+# S32 (docs/ALIVENESS-MARIO-PARTY.md #1): a parked character BREATHES (a 0.9 Hz, 3 % squash on the draw), so consecutive
+# parked crops may differ a little — but the walk cycle must not run: frame stays 0, moving stays false, and the parked
+# difference stays well under the walking one (breath is small; a walk cycle is > 5).
+ok('2b', 'parked, no input: the walk cycle does not run (sheet frame 0, not moving); only the breath moves the crops (mean |diff| < 5.0)',
+   max(parked) < 5.0 and all(not fr['geom']['pose']['moving'] and fr['geom']['pose']['frame'] == 0 for fr in by_dir['parked']),
    'max %.3f over %d pairs · frame %s · moving %s' % (max(parked), len(parked), sorted(set(fr['geom']['pose']['frame'] for fr in by_dir['parked'])), sorted(set(fr['geom']['pose']['moving'] for fr in by_dir['parked']))))
 report['moving'], report['parked'] = {d: [round(x, 3) for x in moving[d]] for d in 'UDLR'}, [round(x, 4) for x in parked]
 

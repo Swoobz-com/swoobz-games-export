@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox', '--force-device-scale-factor=1'] });
 const page = await browser.newPage(); await page.setViewport({ width: 1600, height: 900 });
 await page.goto('http://127.0.0.1:5188/boardxl.html', { waitUntil: 'load' });
-await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady()', { timeout: 30000 });
+await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady().all === true', { timeout: 30000 });
 await page.keyboard.press('Space'); await new Promise(r => setTimeout(r, 300));
 const dirs = ['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown']; let k = 0; await page.keyboard.down(dirs[0]);
 let t0 = Date.now(), lastSwitch = Date.now(), got = null;
@@ -17,7 +17,7 @@ while (Date.now() - t0 < 100000 && !got) {
   if (Date.now() - lastSwitch > 2200) { await page.keyboard.up(dirs[k % 4]); k++; await page.keyboard.down(dirs[k % 4]); lastSwitch = Date.now(); }
   if (st.tik) {
     got = await page.evaluate(() => new Promise((resolve) => {
-      const P = window.SwoobahXLPlay, marks = [120, 480, 900], out = [];
+      const P = window.SwoobahXLPlay, marks = [60, 260, 520, 780], out = [];
       const cv = document.querySelector('canvas');
       function step() {
         const p = P.__play(); if (!p.tik) { resolve(out); return; }

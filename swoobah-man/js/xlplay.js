@@ -257,6 +257,7 @@
   var PLAYER_ART_COLS = 6;              // frames per sheet row (manifest.cols)
   var PLAYER_ART_FRAMES = 30;           // frames per facing (manifest.frames)
   var PLAYER_ART_FPS = 24;              // sheet playback rate, frames/s (manifest.fps)
+  var PLAYER_ART_FIT_FRAC = 221 / 256;  // the sprite fills this much of its box (manifest.fit / box): its base sits at +FIT/2 of the box below the centre
   var PLAYER_ART_RADIUS_CELLS = 1.25;   // DRAWN radius: the 256 box spans 2.50 squares (S30 0.91; Tim S32 'twee slagen groter', then 'nog 1 slag')
   var PLAYER_ART_LIFT_CELLS = 0.34;     // the hover: box centre this many squares above the cell (0.22 -> 0.34 S32: the thief's cloak reaches the box bottom, the ball did not)
   var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
@@ -316,7 +317,20 @@
    * inside the ball's own 0.57 reach, and clear of the square below's dot,
    * whose top edge is at 0.625 at full drift (lift 0.18 + 0.055, radius 0.14).
    * 0.36 would touch it. */
-  var PLAYER_SHADOW_DROP_CELLS = 0.82;  // shadow centre this many squares BELOW the square (castdraw 0.30; S32: sprite bottom = lift - 0.863*r = 0.34 - 0.95 = -0.61 at r 1.10, the shadow sits just under it)
+  var PLAYER_SHADOW_DROP_CELLS = 0.82;
+  /* ALIVENESS (S32, docs/ALIVENESS-MARIO-PARTY.md). Draw-time deformations of the sprite, never of the
+   * walker: anticipation squash when a walk starts, an overshoot that settles when it stops, a lean into
+   * the direction of travel, a slow breath when parked, a recoil when a tik lands. Every value is a
+   * module constant and every phase is a function of play.clockMs or the walker's own state. */
+  var ALIVE_START_MS = 140;             // anticipation: squash then stretch as the walk begins
+  var ALIVE_STOP_MS = 240;              // settle: an overshoot that eases out when the walk ends
+  var ALIVE_SQUASH = 0.12;              // scale amplitude of the start/stop beats
+  var ALIVE_LEAN_DEG = 5;               // lean into the direction of travel while walking
+  var ALIVE_BREATH_HZ = 0.9;            // idle breath
+  var ALIVE_BREATH = 0.03;              // its amplitude
+  var ALIVE_HIT_MS = 420;               // the recoil after a tik lands on the player
+  var ALIVE_HIT_SQUASH = 0.20;
+  var ALIVE_HIT_FLASH = 'rgba(255,240,220,0.55)';  // shadow centre this many squares BELOW the square (castdraw 0.30; S32: sprite bottom = lift - 0.863*r = 0.34 - 0.95 = -0.61 at r 1.10, the shadow sits just under it)
 
   /* THE ROPE — gold when it can take you, dead steel when it cannot.
    * The two states are drawn with DIFFERENT INK AT THE SAME PIXELS: the annulus
@@ -554,9 +568,13 @@
    * the dive is the picture of the blow the tape dealt. It tracks the player's CURRENT position while
    * it flies and lands at TIK_DIVE_MS whatever the player does — it can never look dodgeable. Pure
    * function of play.clockMs and the player's position; indexed by nothing that pays. */
-  var TIK_DIVE_MS = 460;                // patrol line -> the player
-  var TIK_STRIKE_MS = 140;              // the blow: the ghost squashes, a warm ring flashes on the player
-  var TIK_RETURN_MS = 620;              // back to the patrol line
+  /* S32 (Tim, later): not a dive — a CHASE. The nearest ghost by LANE distance sprints along the
+   * lanes at TIK_RUN_CELLS_PER_S toward the player's current square (a breadth-first path, replanned
+   * every square), strikes on contact (TIK_STRIKE_MS: squash + a warm ring), then walks on at its
+   * normal pace. The meter already moved on the event; this is the picture of the blow. The money
+   * cannot be saved by running: the sprint is four times the player's speed. */
+  var TIK_RUN_CELLS_PER_S = 28.0;
+  var TIK_STRIKE_MS = 180;
   var TIK_FLASH = 'rgba(255,120,60,0.55)';
   /* THE LANE WALK. Each ghost is {col,row,dir,prog,step}; it walks the same walkability the player
    * has (B.isWalkable, no tunnel), at each square choosing among the open directions by a hash of
@@ -708,7 +726,9 @@
 
     meterBps: 0n,                       // the meter, off the round's 'dot' event
     hudHold: null,                      // the frozen readout while a Buster closes
-    tik: null,                          // the ghost strike in flight: { ghost, atMs, from:[x,y] screen }
+    tik: null,                          // the ghost chase: { ghost, atMs, strikeAtMs }
+    wasMoving: false, moveEdgeMs: -1e9, // when the walker last started or stopped (draw-time beats)
+    hitAtMs: -1e9,                      // when a tik last landed on the player
     ghostsHidden: false,                // dev hook: the gate's INK counts (dots, rope) must not see the ambient layer
     ghosts: null,                       // the four lane walkers, built on first update
     tikCount: 0,                        // which ghost's turn it is
@@ -1519,10 +1539,11 @@
     if (!(dtMs > 0)) return;
     if (dtMs > MAX_FRAME_MS) dtMs = MAX_FRAME_MS;
     play.clockMs += dtMs;
-    if (play.tik && play.clockMs - play.tik.atMs >= TIK_DIVE_MS + TIK_STRIKE_MS + TIK_RETURN_MS) play.tik = null;   // ends on the clock, not in the paint (9e: hidden ghosts must not keep the loop alive)
     updateHunter(dtMs);
     stepMovement(dtMs);
     updateGhosts(dtMs);
+    var movingNow = !!play.dir && roundRunning();
+    if (movingNow !== play.wasMoving) { play.wasMoving = movingNow; play.moveEdgeMs = play.clockMs; }
   }
 
   /** True while something on this layer is moving. The page's frame loop asks
@@ -1534,7 +1555,7 @@
      * it must not keep the frame loop alive. Only an approach and a withdrawal
      * are moving pictures. */
     if (play.hunter && play.hunter.stage !== 'caught') return true;
-    if (play.tik) return true;          // a ghost is diving: the strike has to land and the ghost fly back (S32)
+    if (play.tik) return true;          // a ghost is chasing: the blow has to land (S32)
     if (play.ghosts && roundRunning()) return true;   // the ghosts walk while the round runs (S32)
     return roundRunning();
   }
@@ -1925,6 +1946,38 @@
    *  ball's silhouette ends; the ball is drawn lifted above it. The
    *  frame and the bob are both functions of play.clockMs alone, so two runs of
    *  one seed at one dt paint the same pixels (13k's property). */
+  function easeOutBack(t) { var c = 1.70158; t = t - 1; return t * t * ((c + 1) * t + c) + 1; }
+
+  /** The thief's draw-time deformation: {sx, sy, rot} — scale about the base and a lean, from the
+   *  walker's own state and the clock. */
+  function playerAlive() {
+    var t = play.clockMs, moving = !!play.dir && roundRunning();
+    var sx = 1, sy = 1, rot = 0;
+    var since = t - play.moveEdgeMs;
+    if (moving) {
+      if (since < ALIVE_START_MS) {           // anticipation: squash first, then a stretch into the run
+        var u = since / ALIVE_START_MS, k = Math.sin(u * Math.PI);
+        sy *= 1 - ALIVE_SQUASH * k * (u < 0.5 ? 1 : -0.6); sx *= 1 + ALIVE_SQUASH * 0.6 * k * (u < 0.5 ? 1 : -0.6);
+      }
+      rot = (play.dir[0] || 0) * ALIVE_LEAN_DEG * Math.PI / 180 * Math.min(1, since / ALIVE_START_MS);
+    } else {
+      if (since < ALIVE_STOP_MS) {            // settle: an overshoot that eases back
+        var v = since / ALIVE_STOP_MS, o = (easeOutBack(v) - 1);
+        sy *= 1 - ALIVE_SQUASH * 0.8 * o * 3; sx *= 1 + ALIVE_SQUASH * 0.5 * o * 3;
+      } else {                                // breath
+        var b = Math.sin(t / 1000 * ALIVE_BREATH_HZ * TAU);
+        sy *= 1 + ALIVE_BREATH * b; sx *= 1 - ALIVE_BREATH * 0.6 * b;
+      }
+    }
+    var hit = t - play.hitAtMs;
+    if (hit >= 0 && hit < ALIVE_HIT_MS) {     // the recoil: squash hard, then wobble out
+      var w = hit / ALIVE_HIT_MS, dec = Math.exp(-4 * w);
+      sy *= 1 - ALIVE_HIT_SQUASH * dec * Math.cos(w * Math.PI * 3); sx *= 1 + ALIVE_HIT_SQUASH * 0.7 * dec * Math.cos(w * Math.PI * 3);
+      rot += 0.10 * dec * Math.sin(w * Math.PI * 4);
+    }
+    return { sx: sx, sy: sy, rot: rot, hitFlash: (hit >= 0 && hit < 120) ? 1 - hit / 120 : 0 };
+  }
+
   function drawPlayer(ctx, x, y, s, alpha) {
     if (!playerArtReady()) {
       /* NO ART YET — the original placeholder, unchanged. */
@@ -1958,8 +2011,17 @@
      * from frame to frame; the filtered draw is what makes the cobbles read. */
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
+    var al = playerAlive();
+    var baseY = y - lift + r * (PLAYER_ART_FIT_FRAC);   // the sprite's base line (where the cloak meets the ground)
+    ctx.translate(x, baseY); ctx.rotate(al.rot); ctx.scale(al.sx, al.sy); ctx.translate(-x, -baseY);
     ctx.drawImage(art.player[playerFacing()], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
                   x - r, y - lift - r, 2 * r, 2 * r);
+    if (al.hitFlash > 0) {                    // lit, not tinted: a hot white wash on the character's own shape
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.globalAlpha = alpha * al.hitFlash;
+      ctx.fillStyle = ALIVE_HIT_FLASH;
+      ctx.fillRect(x - r, y - lift - r, 2 * r, 2 * r);
+    }
     ctx.restore();
   }
 
@@ -2182,22 +2244,38 @@
     if (!open.length) return back && ghostOpen(g.col, g.row, back) ? back : null;
     return open[ghostHash(play.ghosts.indexOf(g), g.step) % open.length];
   }
+  /** The chaser's next direction: the open neighbour with the smallest lane distance to the player. */
+  function chasePick(g, dist) {
+    var W = B.MOVE.cols, best = null, bd = Infinity;
+    for (var k = 0; k < 4; k++) {
+      var d = GHOST_DIRS[k], nc = g.col + d[0], nr = g.row + d[1];
+      if (!ghostOpen(g.col, g.row, d)) continue;
+      var dd = dist[nr * W + nc];
+      if (dd >= 0 && dd < bd) { bd = dd; best = d; }
+    }
+    return best;
+  }
+
   function updateGhosts(dtMs) {
     if (!play.ghosts) ghostsInit();
-    var budget = GHOST_SPEED_CELLS_PER_S * (dtMs / 1000);
+    var k = play.tik;
+    if (k && k.strikeAtMs !== null && play.clockMs - k.strikeAtMs >= TIK_STRIKE_MS) play.tik = k = null;   // the blow is dealt; walk on
+    var chaseDist = (k && k.strikeAtMs === null) ? laneDistances(play.col, play.row) : null;
     for (var i = 0; i < play.ghosts.length; i++) {
       var g = play.ghosts[i];
-      if (play.tik && play.tik.ghost === i) continue;   // the striking ghost stands where it left the lane
-      var left = budget, guard = 0;
-      while (left > 0 && guard++ < 64) {
-        if (!g.dir) { g.dir = ghostPick(g); g.step += 1; if (!g.dir) break; }
+      var chasing = !!k && k.ghost === i;
+      if (chasing && k.strikeAtMs !== null) continue;   // striking: it stands on the player for TIK_STRIKE_MS
+      var left = (chasing ? TIK_RUN_CELLS_PER_S : GHOST_SPEED_CELLS_PER_S) * (dtMs / 1000), guard = 0;
+      while (left > 0 && guard++ < 128) {
+        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.prog = 0; g.dir = null; break; }
+        if (!g.dir) { g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g); g.step += 1; if (!g.dir) break; }
         var need = 1 - g.prog;
         if (left < need) { g.prog += left; break; }
         left -= need;
         g.col += g.dir[0]; g.row += g.dir[1]; g.prog = 0;
         g.step += 1;
-        var nd = ghostPick(g);
-        g.dir = nd;
+        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.dir = null; break; }
+        g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g);
       }
     }
   }
@@ -2211,18 +2289,34 @@
   }
 
   /** A tik was dealt: the next ghost leaves its line. */
+  /** Breadth-first lane distances from a square (no tunnel), as a flat Int16Array over the MOVE grid. */
+  function laneDistances(col, row) {
+    var W = B.MOVE.cols, H = B.MOVE.rows, dist = new Int16Array(W * H); dist.fill(-1);
+    var q = [[col, row]], head = 0; dist[row * W + col] = 0;
+    while (head < q.length) {
+      var c = q[head][0], r = q[head][1]; head++;
+      var d0 = dist[r * W + c];
+      for (var k = 0; k < 4; k++) {
+        var nc = c + GHOST_DIRS[k][0], nr = r + GHOST_DIRS[k][1];
+        if (nc < 0 || nc >= W || nr < 0 || nr >= H) continue;
+        if (dist[nr * W + nc] >= 0 || !B.isWalkable(nc, nr)) continue;
+        dist[nr * W + nc] = d0 + 1; q.push([nc, nr]);
+      }
+    }
+    return dist;
+  }
+
   function onTik() {
     if (!play.ghosts) ghostsInit();
-    var pp = screenPos(), i = 0, best = Infinity;
-    for (var k = 0; k < GHOST_COLOURS.length; k++) {
-      var q = ghostPose(k), qxy = B.cellToScreen(q.x, q.y);
-      var dd = (qxy[0] - pp[0]) * (qxy[0] - pp[0]) + (qxy[1] - pp[1]) * (qxy[1] - pp[1]);
-      if (dd < best) { best = dd; i = k; }
+    if (play.tik) return;                       // one chase at a time: the runner already out is the blow
+    var dist = laneDistances(play.col, play.row), W = B.MOVE.cols;
+    var i = 0, best = Infinity;
+    for (var k = 0; k < play.ghosts.length; k++) {
+      var g = play.ghosts[k], d = dist[g.row * W + g.col];
+      if (d >= 0 && d < best) { best = d; i = k; }
     }
     play.tikCount += 1;
-    var p = ghostPose(i);
-    var xy = B.cellToScreen(p.x, p.y);
-    play.tik = { ghost: i, atMs: play.clockMs, from: [xy[0], xy[1]] };
+    play.tik = { ghost: i, atMs: play.clockMs, strikeAtMs: null };
   }
 
   function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); }
@@ -2236,29 +2330,14 @@
     var out = { x: xy[0], y: xy[1], sq: sq, dir: p.dir, squash: 0, strike: false, lift: GHOST_ART_LIFT_CELLS };
     var k = play.tik;
     if (!k || k.ghost !== i) return out;
-    var t = play.clockMs - k.atMs;
-    var total = TIK_DIVE_MS + TIK_STRIKE_MS + TIK_RETURN_MS;
-    if (t >= total) return out;
-    var pp = screenPos();
-    var ps = cellPx(play.col, play.row);
-    var target = [pp[0], pp[1] - PLAYER_ART_LIFT_CELLS * ps * 0.5];
-    var here = [xy[0], xy[1]];
-    var u, x, y;
-    if (t < TIK_DIVE_MS) {
-      u = easeInOut(t / TIK_DIVE_MS);
-      x = k.from[0] + (target[0] - k.from[0]) * u; y = k.from[1] + (target[1] - k.from[1]) * u;
-      out.lift = GHOST_ART_LIFT_CELLS * (1 - u) + 0.25 * u;
-    } else if (t < TIK_DIVE_MS + TIK_STRIKE_MS) {
-      u = (t - TIK_DIVE_MS) / TIK_STRIKE_MS;
-      x = target[0]; y = target[1]; out.strike = true; out.squash = Math.sin(u * Math.PI); out.lift = 0.25;
+    out.chasing = true;
+    if (k.strikeAtMs !== null) {
+      var u = Math.min(1, (play.clockMs - k.strikeAtMs) / TIK_STRIKE_MS);
+      out.strike = true; out.squash = Math.sin(u * Math.PI); out.lift = 0.30;
+      var pp = screenPos(); out.x = pp[0]; out.y = pp[1];   // on the player, where the blow lands
     } else {
-      u = easeInOut((t - TIK_DIVE_MS - TIK_STRIKE_MS) / TIK_RETURN_MS);
-      x = target[0] + (here[0] - target[0]) * u; y = target[1] + (here[1] - target[1]) * u;
-      out.lift = 0.25 * (1 - u) + GHOST_ART_LIFT_CELLS * u;
+      out.lift = GHOST_ART_LIFT_CELLS * 0.8;                 // running low
     }
-    out.x = x; out.y = y; out.sq = ps > sq ? sq + (ps - sq) * (t < TIK_DIVE_MS ? u : 1) : sq;
-    out.dir = (target[0] - k.from[0]) > 0 ? 'R' : 'L';
-    if (t >= TIK_DIVE_MS + TIK_STRIKE_MS) out.dir = (here[0] - target[0]) > 0 ? 'R' : 'L';
     return out;
   }
 
@@ -2273,11 +2352,13 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     for (var i = 0; i < GHOST_COLOURS.length; i++) {
-      var striking = !!play.tik && play.tik.ghost === i;
+      var striking = !!play.tik && play.tik.ghost === i;   // the chaser is drawn over the player for the whole run
       if ((layer === 'strike') !== striking) continue;
       var g = ghostScreen(i);
       var ra = GHOST_ART_RADIUS_CELLS * g.sq;
-      var wsq = 1 + 0.18 * g.squash, hsq = 1 - 0.22 * g.squash;
+      var br = Math.sin(play.clockMs / 1000 * ALIVE_BREATH_HZ * TAU + i * 1.7);   // four phases: no two breathe together
+      var wsq = (1 + 0.18 * g.squash) * (1 - ALIVE_BREATH * 0.6 * br), hsq = (1 - 0.22 * g.squash) * (1 + ALIVE_BREATH * br);
+      if (g.chasing && !g.strike) { wsq *= 0.88; hsq *= 1.15; }           // the sprint: tall and narrow
       if (g.strike) {
         ctx.fillStyle = TIK_FLASH;
         ctx.beginPath(); ctx.arc(g.x, g.y, ra * (0.6 + 0.5 * g.squash), 0, TAU); ctx.fill();
@@ -2339,6 +2420,7 @@
     play.hunter = null;
     play.hunterFacing = HUNTER_FACING_AT_SPAWN;
     play.tik = null; play.tikCount = 0; play.ghosts = null;
+    play.wasMoving = false; play.moveEdgeMs = -1e9; play.hitAtMs = -1e9;
     play.ropeCell = null; play.ropeNeighbourCell = null;
     play.ropeDropAtMs = 0;
     play.hudHold = null;
@@ -2492,13 +2574,6 @@
     /* WHETHER THE ART IS ON THE BOARD, for a screenshot or a gate that must not
      * measure the fallback circle and call it the sprite. It reports the loader's
      * flags and nothing else — no seed, no seal, no outcome. */
-    __artReady: function () {
-      return {
-        rope: art.ropeReady, sign: art.signReady, font: art.fontReady,
-        lit: !!(art.deadSprite && art.liveSprite),
-        player: playerArtReady(), playerSheets: art.playerLoaded,
-      };
-    },
     /* the walker's pose as the paint sees it — facing, moving, frame — for a
      * camera; it reads presentation state only */
     __playerPose: function () {
@@ -2531,10 +2606,15 @@
     /* S32: everything drawn from a sheet is in and LIT. The gate waits for this after BOARD_XL_READY:
      * with the ghost sheets in the load queue the rope's lit copies can land after the first sample,
      * and a gate that samples the placeholder disc measures the wrong picture (1b/7a went red). */
+    /* S32: ONE readiness report. `.player` is what _qa-player-art waits for (S31); `.all` is what
+     * _qa-xl-play waits for after BOARD_XL_READY: every sheet in and lit, ghosts and pellets too. */
     __artReady: function () {
-      return playerArtReady() && hunterArtReady() && ghostsReady() &&
-             !!(art.ropeDrop.dead && art.ropeDrop.live && art.ropeHang.dead && art.ropeHang.live) &&
-             (!B.pelletsReady || B.pelletsReady());
+      var rope = !!(art.ropeDrop.dead && art.ropeDrop.live && art.ropeHang.dead && art.ropeHang.live);
+      var pellets = !B.pelletsReady || B.pelletsReady();
+      var r = { player: playerArtReady(), hunter: hunterArtReady(), ghosts: ghostsReady(), rope: rope, pellets: pellets,
+                loaded: art.playerLoaded, hunterLoaded: art.hunterLoaded, ghostLoaded: art.ghostLoaded };
+      r.all = r.player && r.hunter && r.ghosts && r.rope && r.pellets;
+      return r;
     },
     __ghostScreen: function (i) { return ghostScreen(i); },
     __ropeSpriteReady: function (isLive) { return !!ropeSprite(!!isLive); },
