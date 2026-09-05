@@ -13,6 +13,8 @@ Projectmap: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games
 
 ## 0 · Helpt Blender (riggen / 3D-model) hier? — JA, en waarom
 
+**UPDATE 2026-09-05 (nacht): GEDAAN vanuit Claude Code.** De cast is gebouwd (HANDOFF 🟩 SESSION 32): `tools/blender-mcp.py` praat rechtstreeks met de Blender-MCP-socket (127.0.0.1:9876), `tools/blender-glb-cast.py` maakt de fal-trellis-meshes van de goedgekeurde sprites game-ready, `tools/blender-cast.py` rendert headless naar de sheets, de thief zit in de game (13/13 camera-gate). De rest van dit document blijft de referentie voor contract, refs en materialen.
+
 De cast is beslist (Tim, 2026-09-04): **hero = THE LITTLE THIEF · Buster = THE OBSIDIAN WARDEN ·
 vier ghosts (monsters) = template v4**. Van elk bestaat precies ÉÉN goedgekeurde stilstaande
 sprite, frontaal, 256×256 RGBA. De game heeft per character VIER kijkrichtingen nodig (U/D/L/R)

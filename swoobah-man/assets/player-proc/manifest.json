@@ -1,0 +1,84 @@
+{
+  "box": 256,
+  "fit": 221,
+  "cols": 6,
+  "frames": 30,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        117,
+        102,
+        409,
+        434
+      ],
+      "scale": 0.6657,
+      "tile_wh": [
+        194,
+        221
+      ],
+      "bob_px_256": 14,
+      "rows": 5,
+      "tag": "thiefL",
+      "frames": 30
+    },
+    "U": {
+      "common_bbox": [
+        104,
+        99,
+        400,
+        434
+      ],
+      "scale": 0.6597,
+      "tile_wh": [
+        195,
+        221
+      ],
+      "bob_px_256": 12,
+      "rows": 5,
+      "tag": "thiefU",
+      "frames": 30
+    },
+    "D": {
+      "common_bbox": [
+        119,
+        101,
+        402,
+        425
+      ],
+      "scale": 0.6821,
+      "tile_wh": [
+        193,
+        221
+      ],
+      "bob_px_256": 15,
+      "rows": 5,
+      "tag": "thiefD",
+      "frames": 30
+    },
+    "R": {
+      "common_bbox": [
+        106,
+        102,
+        390,
+        428
+      ],
+      "scale": 0.6779,
+      "tile_wh": [
+        193,
+        221
+      ],
+      "bob_px_256": 14,
+      "rows": 5,
+      "tag": "thiefR",
+      "frames": 30
+    }
+  }
+}

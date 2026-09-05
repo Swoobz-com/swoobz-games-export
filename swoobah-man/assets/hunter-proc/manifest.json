@@ -1,0 +1,84 @@
+{
+  "box": 256,
+  "fit": 221,
+  "cols": 6,
+  "frames": 30,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        136,
+        42,
+        383,
+        449
+      ],
+      "scale": 0.543,
+      "tile_wh": [
+        134,
+        221
+      ],
+      "bob_px_256": 6,
+      "rows": 5,
+      "tag": "wardenL",
+      "frames": 30
+    },
+    "U": {
+      "common_bbox": [
+        123,
+        42,
+        380,
+        443
+      ],
+      "scale": 0.5511,
+      "tile_wh": [
+        142,
+        221
+      ],
+      "bob_px_256": 5,
+      "rows": 5,
+      "tag": "wardenU",
+      "frames": 30
+    },
+    "D": {
+      "common_bbox": [
+        131,
+        40,
+        387,
+        443
+      ],
+      "scale": 0.5484,
+      "tile_wh": [
+        140,
+        221
+      ],
+      "bob_px_256": 7,
+      "rows": 5,
+      "tag": "wardenD",
+      "frames": 30
+    },
+    "R": {
+      "common_bbox": [
+        134,
+        42,
+        380,
+        447
+      ],
+      "scale": 0.5457,
+      "tile_wh": [
+        134,
+        221
+      ],
+      "bob_px_256": 6,
+      "rows": 5,
+      "tag": "wardenR",
+      "frames": 30
+    }
+  }
+}

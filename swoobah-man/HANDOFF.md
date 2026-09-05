@@ -189,6 +189,69 @@ off the approved sprites, the verbatim STYLE-LOCK + identity prompts, fal.ai ima
 as a mesh kick-start, the render→sheet→gate pipeline, and the acceptance rules. Cast unchanged
 (thief / warden / v4 ghosts). Nothing generated, nothing wired, no credits spent.
 
+# 🟩 SESSION 32 (2026-09-05, night) — THE CAST IS BUILT IN BLENDER, THE THIEF IS IN THE GAME. Read this first.
+
+*Written by the orchestrator (Fable 5.1). Tim asked whether Blender MCP (installed in the Claude app)
+could rig/model the cast; then "maak het zelf"; then "zorg dat alles echt overeenkomt met de skin";
+then "kan je eerst body's vergelijken voordat je ze gaat maken". All four were done in this session.*
+
+## 0 · How Claude Code talks to Blender (banked)
+The Blender MCP addon in Tim's OPEN Blender 5.2 listens on `127.0.0.1:9876`. `tools/blender-mcp.py`
+speaks its wire protocol directly (`info` / `run <file>` / `code "<py>"`), so anything built appears
+live in his viewport — no Claude-app needed. Long renders go HEADLESS instead
+(`blender -b output/blender/cast.blend --python tools/blender-cast.py -- render <who> D,U,L,R 30`,
+three processes in parallel, ~4 s/frame at 512). Blender 5.2 API notes: only `BLENDER_EEVEE`; the
+compositor is `scene.compositing_node_group` (Glare is all-sockets) — bloom is done in POST
+(`tools/blender-post.py`) instead; `Specular IOR Level` is the specular input.
+
+## 1 · Two casts exist in `output/blender/cast.blend`, and the GLB cast is the one in the game
+1. **Procedural** (`tools/blender-cast.py`): lathe profiles + solidify/boolean hood + shape-key hem
+   sway + emissive visors. In register, but the BODY COMPARISON (`output/blender/BODY-COMPARE.png`,
+   measured w/h and widest-row) showed the proportions off: thief widest at 62 % of height vs the
+   skin's 88 %, warden too narrow (0.64 vs 0.73), ghost eyes protruding. Kept as
+   `assets/{player,hunter,ghost-cyan}-proc/` for the record.
+2. **GLB** (`tools/blender-glb-cast.py`): the approved sprites through **fal trellis-2** ($0.05 each,
+   `output/skins-3d/{thief,warden,ghost}.glb`), imported, plinth cut off (trellis adds a slab), height
+   normalised to 2, roughness/metallic maps dropped (matte), the generator's painted visor located by
+   sampling the base texture through the UVs and REPLACED by emissive geometry (thief: cyan eyes +
+   smile; warden: red slit in the hood opening); the ghost got the flat cyan material + eyes + inner
+   hem (trellis lost its eyes). `output/blender/BODY-COMPARE-GLB.png`: silhouettes overlay the skins
+   (w/h thief 0.75 vs 0.78, warden 0.72 vs 0.73, ghost 0.95 vs 0.95). **This is the cast in the tree.**
+   Animation on both: root hover (cosine, 30 fr = 1 period, frame 31 == frame 1), squash, tilt,
+   emissive pulse; camera SOUTH at **35°** elevation (60° showed only the top — the approved sprites
+   read at ~35°), key top-left, dominant warm under-light, R = mirror of L.
+
+## 2 · What changed in the game
+| file | change |
+|---|---|
+| `assets/player/` | **THE LITTLE THIEF sheets** (6×5, 256, 221 fit, 24 fps) from the GLB cast, post `--lift 1.22 --gamma 0.88 --bloom 0.4`; lava ball moved to `assets/player-lavaball/` |
+| `assets/hunter/` | THE OBSIDIAN WARDEN sheets, same contract — **not wired** (run-book step D still to do) |
+| `assets/ghost-cyan/` | the cyan ghost sheets — no engine entity yet (Tim decides) |
+| `js/xlplay.js` | `PLAYER_ART_LIGHT_ALPHA 0.46 → 0` (bright character, no moonlight screen), `PLAYER_ART_LIFT_CELLS 0.22 → 0.34` and `PLAYER_SHADOW_DROP_CELLS 0.30 → 0.55` (the cloak reaches the box bottom; the shadow was 0 visible px), `PLAYER_FILL → #ac6632` (measured annulus ink) |
+| `_qa-player-art.mjs` | 1b/1c: purple-sunglasses test → **cyan-visor test** (strict r<120,g>160,b>160; loose r<150,g>140,b>140) |
+| `assets/skins/` | the skins folder (earlier today) + `README-SKINS.md` |
+
+## 3 · Gates
+- `node _qa-player-art.mjs`: **13/13 GREEN** — 6a U 2.42 / D 2.28 / L 2.27 / R 2.26 (floor 2.0); visor strict D 25/25 L 25/25 R 25/25; shadow 92 % outside the body, 42–43 % darker; L == mirror(R) 0.47; parked identical.
+- `node _qa-xl-play.mjs`: **68 of 68 · 0 failed · 639.4 s** — 1a ink rgb(182,108,57) vs board rgb(81,52,69) = **2.69:1**, covers 73.8 %, 14.0 from its declared colour; all 15 must-fail controls RED where aimed (`output/player-art/_playgate-thief.txt`).
+  First run was 63/68: five controls "got [] plus a throw" — my Python text-mode edits had rewritten js/xlplay.js as CRLF, so every MULTI-LINE control anchor missed (the anchor check throws inside the server handler → READY timeout). Normalised back to LF (`git diff` hides this: autocrlf). Banked globally as `python-text-write-crlf-breaks-anchors`.
+- money files untouched: `git status` shows js/xlplay.js + _qa-player-art.mjs + assets only.
+
+## 4 · Learnings
+- **A sphere radius times a flare is still a sphere at the pole** — build bodies as a lathe profile R(s), Z(s), never by scaling a sphere.
+- **Compare BODIES before anything else** (Tim's ask, and right): w/h + widest-row on the silhouette caught the procedural proportions in one sheet; image-to-3D from the approved sprite then matched them at $0.05.
+- **trellis-2 adds a plinth and loses small emissive details** (the visor became a white band, the eyes vanished on the ghost); locate them through the UVs and rebuild them as geometry.
+- **The camera angle that matches the SPRITES is ~35°, not the plate's 60°.**
+- **Bloom + brightness lift bleach cyan** at 20 px (r crept over 120); use a saturated emissive at low strength, not a bright one.
+- A dark orange cloak reads 1.7:1 on the lane; the sprite's own #c07040 is what clears 2.0 — lift the render toward the skin, not away from it.
+
+## 5 · Open / next
+1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
+2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).
+3. Ghost entity + the other three colours (material swap in `blender-glb-cast.py`, one render each).
+4. Residual: a faint warm bloom ring around the thief in L/R (post bloom catches the bright orange; restrict bloom to the emissive hue).
+5. Smoothness A–E still unanswered.
+
 # 📘 2026-09-05 (later) — SKINS FOLDER: `assets/skins/{thief,warden,ghost}/` + `README-SKINS.md`
 
 Tim: "maak een folder met de skins zodat hij dit eromheen kan wrappen". Three fal turnarounds

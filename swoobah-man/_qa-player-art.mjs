@@ -485,7 +485,7 @@ for d in 'UDLR':
         cl_min_sep = min(cl_min_sep, sep); cl_min_mass = min(cl_min_mass, min(mass))
         (sl, _) = box_slice(fr, im.shape[:2])
         bx = im[sl]
-        pur.append(int(np.sum((bx[..., 0] > 120) & (bx[..., 2] > 180) & (bx[..., 1] < 120))))
+        pur.append(int(np.sum((bx[..., 0] < 120) & (bx[..., 1] > 160) & (bx[..., 2] > 160))))
         report['frames'][fr['file']] = {'clusters': [round(x, 1) for x in cs], 'mass': [round(x, 3) for x in mass], 'purplePx': pur[-1], 'bodyPx': int(m.sum())}
     clusters[d] = {'minSep': round(cl_min_sep, 1), 'minMass': round(cl_min_mass, 3)}
     purple[d] = {'min': min(pur), 'median': float(np.median(pur)), 'framesWith': sum(1 for p in pur if p >= 3), 'frames': len(pur)}
@@ -493,7 +493,7 @@ ok('1a', 'not a flat disc: 3 luminance clusters on the body, every frame, every 
    all(clusters[d]['minSep'] >= CLUSTER_SEP and clusters[d]['minMass'] >= 0.05 for d in 'UDLR'),
    ' · '.join('%s sep>=%.1f (%.1f raw-equivalent) mass>=%.3f' % (d, clusters[d]['minSep'], clusters[d]['minSep'] / LIGHT_COMPRESSION, clusters[d]['minMass']) for d in 'UDLR'))
 report['clusterFloor'] = {'lit': round(CLUSTER_SEP, 2), 'raw': CLUSTER_SEP_RAW, 'lightCompression': round(LIGHT_COMPRESSION, 4)}
-ok('1b', 'the purple sunglasses, STRICT (r>120,b>180,g<120), are in the D/L/R frames',
+ok('1b', 'the cyan visor-smile, STRICT (r<120,g>160,b>160), is in the D/L/R frames',
    all(purple[d]['framesWith'] >= 0.9 * purple[d]['frames'] and purple[d]['min'] >= 1 for d in 'DLR'),
    ' · '.join('%s %d/%d frames, min %d px, median %.0f' % (d, purple[d]['framesWith'], purple[d]['frames'], purple[d]['min'], purple[d]['median']) for d in 'UDLR'))
 # the same question one shade looser (r>100,b>150,g<120): the D sheet's own glasses are
@@ -504,15 +504,15 @@ for d in 'UDLR':
     for fr in by_dir[d]:
         im = load_native(fr['file'], fr['zoom'])
         (sl, _) = box_slice(fr, im.shape[:2]); bx = im[sl]
-        cnt.append(int(np.sum((bx[..., 0] > 100) & (bx[..., 2] > 150) & (bx[..., 1] < 120))))
+        cnt.append(int(np.sum((bx[..., 0] < 150) & (bx[..., 1] > 140) & (bx[..., 2] > 140))))
     loose[d] = {'min': min(cnt), 'median': float(np.median(cnt)), 'framesWith': sum(1 for c in cnt if c >= 3), 'frames': len(cnt)}
 sheet_purple = {}
 for d in 'UDLR':
     t = tile(d, 0); op = t[..., 3] > 128
-    strict = int(np.sum((t[..., 0] > 120) & (t[..., 2] > 180) & (t[..., 1] < 120) & op))
-    lo = (t[..., 0] > 100) & (t[..., 2] > 150) & (t[..., 1] < 120) & op
+    strict = int(np.sum((t[..., 0] < 120) & (t[..., 1] > 160) & (t[..., 2] > 160) & op))
+    lo = (t[..., 0] < 150) & (t[..., 1] > 140) & (t[..., 2] > 140) & op
     sheet_purple[d] = {'strictPx': strict, 'loosePx': int(lo.sum()), 'looseMedianRGB': [int(x) for x in np.median(t[lo][:, :3], axis=0)] if lo.any() else None}
-ok('1c', 'the sunglasses, LOOSE (r>100,b>150,g<120), are in the D/L/R frames',
+ok('1c', 'the visor, LOOSE (r<150,g>140,b>140), is in the D/L/R frames',
    all(loose[d]['framesWith'] >= 0.9 * loose[d]['frames'] and loose[d]['min'] >= 1 for d in 'DLR'),
    ' · '.join('%s %d/%d frames, min %d px, median %.0f' % (d, loose[d]['framesWith'], loose[d]['frames'], loose[d]['min'], loose[d]['median']) for d in 'UDLR')
    + ' · SHEET frame 0 strict/loose px: ' + ' '.join('%s %d/%d %s' % (d, sheet_purple[d]['strictPx'], sheet_purple[d]['loosePx'], sheet_purple[d]['looseMedianRGB']) for d in 'UDLR'))

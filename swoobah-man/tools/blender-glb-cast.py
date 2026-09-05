@@ -87,13 +87,13 @@ def build_glb_cast(which=('thief', 'warden', 'ghost')):
             L = pts[pts[:, 0] < 0].mean(0); R = pts[pts[:, 0] > 0].mean(0)
             print('  thief cyan texels on', len(pts), 'loops; eyes at', L.round(3), R.round(3))
             recolor_texture(body, cy, (0.004, 0.004, 0.006))
-            vis = mat_emissive('thiefglb_visor', MAT['thief']['visor'], 6.0); spec['emit'] = vis; spec['emit_base'] = 6.0
+            vis = mat_emissive('thiefglb_visor', '#10e0e0', 2.2); spec['emit'] = vis; spec['emit_base'] = 2.2   # saturated, not clipped: the gate reads r<120 g>160 b>160 at 20 px
             for i, c in enumerate((L, R)):
-                e = sphere('thiefglb_eye%d' % i, 0.12, 24, 16, loc=(float(c[0]), float(c[1]) - 0.02, float(c[2])))
+                e = sphere('thiefglb_eye%d' % i, 0.14, 24, 16, loc=(float(c[0]) * 1.08, float(c[1]) - 0.10, float(c[2]) + 0.01))
                 e.scale = (1, 0.5, 1); e.data.materials.append(vis); e.parent = r
             mid = (L + R) / 2
             sm = half_torus('thiefglb_smile', 0.26, 0.045)
-            sm.location = (float(mid[0]), float(mid[1]) - 0.01, float(mid[2]) - 0.14); sm.scale = (1, 0.5, 0.7)
+            sm.location = (float(mid[0]), float(mid[1]) - 0.08, float(mid[2]) - 0.14); sm.scale = (1, 0.5, 0.7)
             sm.data.materials.append(vis); sm.parent = r
         if who == 'warden':
             lt = lambda r_, g_, b_: (r_ + g_ + b_ > 0.9)
@@ -131,8 +131,8 @@ if __name__ == '__main__' and '--' in sys.argv:
     if a[0] == 'render':
         render(a[1], a[2] if len(a) > 2 else 'D,U,L,R', int(a[3]) if len(a) > 3 else FRAMES)
 else:
-    build_glb_cast(('ghost',))
-    for k in ('thiefglb', 'wardenglb', 'ghostglb'):
+    build_glb_cast(('thief',))
+    for k in ('thiefglb',):
         render(k, 'D,L,U', 1)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'cast.blend'))
     print('GLB STILLS DONE')

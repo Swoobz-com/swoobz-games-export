@@ -203,7 +203,7 @@
    * 98.4% of the 569px footprint.
    * The volt itself did not leave: it is PLAYER_PLACEHOLDER_FILL, and it still
    * paints the fallback disc, unchanged, until all four sheets have landed. */
-  var PLAYER_FILL = '#82697b';
+  var PLAYER_FILL = '#ac6632';   // S32: THE LITTLE THIEF's annulus ink off _qa-player-art 6a on 2026-09-05: D rgb(172,102,50) vs plate 84,60,43 = 2.28:1 (U 2.42 / L 2.27 / R 2.26)
   var PLAYER_PLACEHOLDER_FILL = '#00f0ff';   // the volt disc, drawn until the sheets load
   var PLAYER_CORE = '#eafeff';
   var PLAYER_RIM = 'rgba(4,10,16,0.88)';
@@ -258,7 +258,7 @@
   var PLAYER_ART_FRAMES = 30;           // frames per facing (manifest.frames)
   var PLAYER_ART_FPS = 24;              // sheet playback rate, frames/s (manifest.fps)
   var PLAYER_ART_RADIUS_CELLS = 0.91;   // DRAWN radius: the 256 box spans 1.82 squares (Tim, S30)
-  var PLAYER_ART_LIFT_CELLS = 0.22;     // the hover: box centre this many squares above the cell
+  var PLAYER_ART_LIFT_CELLS = 0.34;     // the hover: box centre this many squares above the cell (0.22 -> 0.34 S32: the thief's cloak reaches the box bottom, the ball did not)
   var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
   var PLAYER_BOB_FRAC = 0.09;           // bob amplitude as a fraction of the drawn radius
   var PLAYER_SHADOW_RX_CELLS = 0.62;    // contact shadow half-width, in squares (pellet grammar)
@@ -288,7 +288,12 @@
    * the gate saying the ball cannot be seen. That is a Tim decision to make
    * with the picture in front of him, not a threshold to move. */
   var PLAYER_ART_LIGHT = '#8e9ab4';     // the dead rope's own moonlight — one light for the plate's material
-  var PLAYER_ART_LIGHT_ALPHA = 0.46;    // screen strength; 0 = the raw sheet (and 1a red)
+  var PLAYER_ART_LIGHT_ALPHA = 0;       // screen strength; 0 = the raw sheet
+  /* 0.46 → 0 (SESSION 32, 2026-09-05): the player is now THE LITTLE THIEF — a bright
+   * warm-orange cloak with a cyan visor, rendered in Blender (tools/blender-cast.py)
+   * with its own key + warm under-light baked into the sheet. It is not the plate's
+   * material any more, so the moonlight screen that lifted the dark lava ball over
+   * the 2.0 floor is not needed: the raw sheet clears 1a on its own colour. */
   /* 0.58 → 0.46 (SESSION 31, orchestrator): the shipped sheets in assets/player are
    * PRE-LIT in the file — a crust-only gamma 0.5 (tools/relight-sheets.py; saturated
    * pixels, i.e. the magma grout and the purple glasses, are left alone) — so the
@@ -311,7 +316,7 @@
    * inside the ball's own 0.57 reach, and clear of the square below's dot,
    * whose top edge is at 0.625 at full drift (lift 0.18 + 0.055, radius 0.14).
    * 0.36 would touch it. */
-  var PLAYER_SHADOW_DROP_CELLS = 0.30;  // shadow centre this many squares BELOW the square (castdraw)
+  var PLAYER_SHADOW_DROP_CELLS = 0.55;  // shadow centre this many squares BELOW the square (castdraw 0.30; 0.55 S32 so it clears the thief's base: sprite bottom = lift - 0.785 = -0.445)
 
   /* THE ROPE — gold when it can take you, dead steel when it cannot.
    * The two states are drawn with DIFFERENT INK AT THE SAME PIXELS: the annulus

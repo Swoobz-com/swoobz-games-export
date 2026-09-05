@@ -2,16 +2,16 @@
   "seed": 11,
   "consts": {
     "PLAYER_ART_RADIUS_CELLS": 0.91,
-    "PLAYER_ART_LIFT_CELLS": 0.22,
+    "PLAYER_ART_LIFT_CELLS": 0.34,
     "PLAYER_ART_FPS": 24,
     "PLAYER_ART_FRAMES": 30,
     "PLAYER_WALK_HZ": 2.6,
     "PLAYER_BOB_FRAC": 0.09,
     "PLAYER_RADIUS_CELLS": 0.7,
-    "PLAYER_FILL": "#7c677c",
+    "PLAYER_FILL": "#82697b",
     "PLAYER_ART_LIGHT": "#8e9ab4",
-    "PLAYER_ART_LIGHT_ALPHA": 0.46,
-    "PLAYER_SHADOW_DROP_CELLS": 0.3,
+    "PLAYER_ART_LIGHT_ALPHA": 0,
+    "PLAYER_SHADOW_DROP_CELLS": 0.55,
     "PLAYER_SHADOW_RX_CELLS": 0.62,
     "PLAYER_SHADOW_RY_CELLS": 0.26,
     "PLAYER_SHADOW_RISE_SHRINK": 0.35,
@@ -50,27 +50,27 @@
   "assertions": [
     {
       "id": "1a",
-      "name": "not a flat disc: 3 luminance clusters on the body, every frame, every direction (separation >= 14.5 lit = 20 raw, the light compresses by 0.723)",
+      "name": "not a flat disc: 3 luminance clusters on the body, every frame, every direction (separation >= 20.0 lit = 20 raw, the light compresses by 1.000)",
       "pass": true,
-      "detail": "U sep>=25.4 (35.1 raw-equivalent) mass>=0.195 \u00b7 D sep>=29.3 (40.5 raw-equivalent) mass>=0.156 \u00b7 L sep>=24.4 (33.7 raw-equivalent) mass>=0.096 \u00b7 R sep>=23.6 (32.6 raw-equivalent) mass>=0.126"
+      "detail": "U sep>=24.5 (24.5 raw-equivalent) mass>=0.134 \u00b7 D sep>=48.9 (48.9 raw-equivalent) mass>=0.195 \u00b7 L sep>=25.8 (25.8 raw-equivalent) mass>=0.123 \u00b7 R sep>=25.4 (25.4 raw-equivalent) mass>=0.118"
     },
     {
       "id": "1b",
-      "name": "the purple sunglasses, STRICT (r>120,b>180,g<120), are in the D/L/R frames",
+      "name": "the cyan visor-smile, STRICT (r<120,g>160,b>160), is in the D/L/R frames",
       "pass": true,
-      "detail": "U 19/25 frames, min 0 px, median 5 \u00b7 D 25/25 frames, min 14 px, median 26 \u00b7 L 25/25 frames, min 21 px, median 52 \u00b7 R 25/25 frames, min 26 px, median 51"
+      "detail": "U 0/25 frames, min 0 px, median 0 \u00b7 D 25/25 frames, min 23 px, median 27 \u00b7 L 25/25 frames, min 5 px, median 8 \u00b7 R 25/25 frames, min 5 px, median 8"
     },
     {
       "id": "1c",
-      "name": "the sunglasses, LOOSE (r>100,b>150,g<120), are in the D/L/R frames",
+      "name": "the visor, LOOSE (r<150,g>140,b>140), is in the D/L/R frames",
       "pass": true,
-      "detail": "U 25/25 frames, min 4 px, median 9 \u00b7 D 25/25 frames, min 74 px, median 92 \u00b7 L 25/25 frames, min 57 px, median 87 \u00b7 R 25/25 frames, min 55 px, median 89 \u00b7 SHEET frame 0 strict/loose px: U 175/326 [131, 58, 182] D 391/1047 [119, 37, 171] L 1950/2812 [138, 50, 195] R 1950/2812 [138, 50, 195]"
+      "detail": "U 12/25 frames, min 0 px, median 2 \u00b7 D 25/25 frames, min 32 px, median 37 \u00b7 L 25/25 frames, min 11 px, median 14 \u00b7 R 25/25 frames, min 10 px, median 14 \u00b7 SHEET frame 0 strict/loose px: U 0/0 None D 1458/1779 [66, 255, 255] L 406/495 [71, 255, 255] R 406/495 [71, 255, 255]"
     },
     {
       "id": "2a",
       "name": "while walking, every consecutive pair of crops differs inside the box (mean |diff| > 0.5)",
       "pass": true,
-      "detail": "U min 8.48 mean 16.62 (sheet frames [23, 24, 25, 26, 27, 28]..) \u00b7 D min 9.35 mean 14.61 (sheet frames [21, 23, 24, 25, 26, 27]..) \u00b7 L min 8.98 mean 16.73 (sheet frames [20, 21, 23, 24, 25, 26]..) \u00b7 R min 9.35 mean 16.78 (sheet frames [19, 20, 21, 23, 24, 25]..)"
+      "detail": "U min 4.63 mean 10.94 (sheet frames [23, 24, 25, 26, 27, 29]..) \u00b7 D min 6.53 mean 13.71 (sheet frames [22, 23, 24, 25, 26, 27]..) \u00b7 L min 12.21 mean 15.95 (sheet frames [20, 22, 23, 24, 25, 26]..) \u00b7 R min 9.99 mean 15.62 (sheet frames [19, 20, 22, 23, 24, 25]..)"
     },
     {
       "id": "2b",
@@ -82,31 +82,31 @@
       "id": "3a",
       "name": "the L still and the MIRRORED R still are near-identical on the body (mean |diff| < 8)",
       "pass": true,
-      "detail": "mean |diff| 2.81 over 620 body px (box x 44..83) \u00b7 facings L/R frame 0/0"
+      "detail": "mean |diff| 0.46 over 478 body px (box x 44..83) \u00b7 facings L/R frame 0/0"
     },
     {
       "id": "3b",
       "name": "and the U still differs from the D still (mean |diff| > 8)",
       "pass": true,
-      "detail": "mean |diff| 49.51 over 743 px"
+      "detail": "mean |diff| 40.60 over 534 px"
     },
     {
       "id": "4a",
-      "name": "the contact shadow SHOWS under the ball: >= 8% of the dropped ellipse (drop 0.30) is outside the body in every facing, and 2px clear of the body it takes >= 25% of the stone's luminance (nominal 42%) against the same pixels with the player two squares away",
+      "name": "the contact shadow SHOWS under the ball: >= 8% of the dropped ellipse (drop 0.55) is outside the body in every facing, and 2px clear of the body it takes >= 25% of the stone's luminance (nominal 42%) against the same pixels with the player two squares away",
       "pass": true,
-      "detail": "U 81 of 221 ellipse px outside the body (37%), 17 clear px read 20.2 vs 29.2 away = 31% darker \u00b7 D 134 of 221 ellipse px outside the body (61%), 69 clear px read 17.6 vs 29.6 away = 40% darker \u00b7 L 108 of 221 ellipse px outside the body (49%), 46 clear px read 17.9 vs 29.2 away = 39% darker \u00b7 R 108 of 221 ellipse px outside the body (49%), 46 clear px read 18.5 vs 30.2 away = 39% darker"
+      "detail": "U 203 of 223 ellipse px outside the body (91%), 157 clear px read 16.7 vs 29.1 away = 43% darker \u00b7 D 205 of 223 ellipse px outside the body (92%), 148 clear px read 16.7 vs 29.1 away = 43% darker \u00b7 L 203 of 223 ellipse px outside the body (91%), 164 clear px read 16.9 vs 29.3 away = 42% darker \u00b7 R 204 of 223 ellipse px outside the body (92%), 165 clear px read 16.8 vs 29.1 away = 42% darker"
     },
     {
       "id": "4b",
       "name": "and the same against the bare plate (player far off), every facing",
       "pass": true,
-      "detail": "U 20.2 vs 29.2 plate = 31% darker \u00b7 D 17.6 vs 29.6 plate = 40% darker \u00b7 L 17.9 vs 29.2 plate = 39% darker \u00b7 R 18.5 vs 30.2 plate = 39% darker"
+      "detail": "U 16.7 vs 29.1 plate = 43% darker \u00b7 D 16.7 vs 29.1 plate = 43% darker \u00b7 L 16.9 vs 29.3 plate = 42% darker \u00b7 R 16.8 vs 29.1 plate = 42% darker"
     },
     {
       "id": "6a",
       "name": "the ball can be SEEN: the gate's 1a metric off the files, WCAG contrast of the annulus ink vs the bare plate >= 2.0 in every facing, and >= 60%% of the hit disc changed",
       "pass": true,
-      "detail": "U ink rgb(154,130,141) vs plate rgb(77,54,42) 3.18:1, covers 96% of 673px \u00b7 D ink rgb(130,105,123) vs plate rgb(77,54,42) 2.27:1, covers 98% of 673px \u00b7 L ink rgb(156,125,144) vs plate rgb(77,54,42) 3.06:1, covers 94% of 673px \u00b7 R ink rgb(156,125,144) vs plate rgb(77,54,42) 3.06:1, covers 94% of 673px"
+      "detail": "U ink rgb(181,104,49) vs plate rgb(84,60,43) 2.42:1, covers 74% of 675px \u00b7 D ink rgb(172,102,50) vs plate rgb(84,60,43) 2.28:1, covers 72% of 675px \u00b7 L ink rgb(168,104,55) vs plate rgb(84,60,43) 2.27:1, covers 70% of 675px \u00b7 R ink rgb(168,103,55) vs plate rgb(84,60,43) 2.26:1, covers 70% of 675px"
     },
     {
       "id": "5a",
@@ -130,1622 +130,1618 @@
   "frames": {
     "U-f01.png": {
       "clusters": [
-        111.5,
-        137.9,
-        176.9
-      ],
-      "mass": [
-        0.396,
-        0.404,
-        0.2
-      ],
-      "purplePx": 15,
-      "bodyPx": 636
-    },
-    "U-f02.png": {
-      "clusters": [
-        111.3,
-        137.5,
-        173.2
-      ],
-      "mass": [
-        0.396,
-        0.355,
-        0.249
-      ],
-      "purplePx": 9,
-      "bodyPx": 647
-    },
-    "U-f03.png": {
-      "clusters": [
-        107.2,
-        135.9,
-        171.9
-      ],
-      "mass": [
-        0.37,
-        0.365,
-        0.265
-      ],
-      "purplePx": 7,
-      "bodyPx": 646
-    },
-    "U-f04.png": {
-      "clusters": [
-        108.0,
-        138.0,
-        173.6
-      ],
-      "mass": [
-        0.387,
-        0.39,
-        0.223
-      ],
-      "purplePx": 5,
-      "bodyPx": 631
-    },
-    "U-f05.png": {
-      "clusters": [
-        107.0,
-        137.7,
-        173.4
-      ],
-      "mass": [
-        0.389,
-        0.384,
-        0.226
-      ],
-      "purplePx": 3,
-      "bodyPx": 627
-    },
-    "U-f06.png": {
-      "clusters": [
-        105.6,
-        134.6,
-        169.8
-      ],
-      "mass": [
-        0.353,
-        0.382,
-        0.265
-      ],
-      "purplePx": 5,
-      "bodyPx": 626
-    },
-    "U-f07.png": {
-      "clusters": [
-        108.5,
-        136.9,
-        171.0
-      ],
-      "mass": [
-        0.334,
-        0.414,
-        0.252
-      ],
-      "purplePx": 6,
-      "bodyPx": 607
-    },
-    "U-f08.png": {
-      "clusters": [
-        108.7,
-        137.7,
-        172.0
-      ],
-      "mass": [
-        0.354,
-        0.407,
-        0.239
-      ],
-      "purplePx": 5,
-      "bodyPx": 610
-    },
-    "U-f09.png": {
-      "clusters": [
-        106.8,
-        135.0,
-        171.1
-      ],
-      "mass": [
-        0.306,
-        0.444,
-        0.25
-      ],
-      "purplePx": 6,
-      "bodyPx": 612
-    },
-    "U-f10.png": {
-      "clusters": [
-        106.5,
-        133.7,
-        170.7
-      ],
-      "mass": [
-        0.296,
-        0.431,
-        0.273
-      ],
-      "purplePx": 3,
-      "bodyPx": 587
-    },
-    "U-f11.png": {
-      "clusters": [
-        109.3,
-        138.8,
-        173.4
-      ],
-      "mass": [
-        0.375,
-        0.404,
-        0.22
-      ],
-      "purplePx": 6,
-      "bodyPx": 586
-    },
-    "U-f12.png": {
-      "clusters": [
-        107.1,
-        133.2,
-        169.3
-      ],
-      "mass": [
-        0.328,
-        0.406,
-        0.266
-      ],
-      "purplePx": 5,
-      "bodyPx": 591
-    },
-    "U-f13.png": {
-      "clusters": [
-        110.5,
-        139.0,
-        172.2
-      ],
-      "mass": [
-        0.387,
-        0.387,
-        0.226
-      ],
-      "purplePx": 5,
-      "bodyPx": 571
-    },
-    "U-f14.png": {
-      "clusters": [
-        107.6,
-        135.2,
-        172.6
-      ],
-      "mass": [
-        0.322,
-        0.44,
-        0.238
-      ],
-      "purplePx": 5,
-      "bodyPx": 571
-    },
-    "U-f15.png": {
-      "clusters": [
-        108.5,
-        134.0,
-        167.4
-      ],
-      "mass": [
-        0.326,
-        0.388,
-        0.286
-      ],
-      "purplePx": 4,
-      "bodyPx": 567
-    },
-    "U-f16.png": {
-      "clusters": [
-        110.2,
-        137.3,
-        170.8
-      ],
-      "mass": [
-        0.363,
-        0.384,
-        0.253
-      ],
-      "purplePx": 0,
-      "bodyPx": 542
-    },
-    "U-f17.png": {
-      "clusters": [
-        113.0,
-        139.5,
-        173.0
-      ],
-      "mass": [
-        0.42,
-        0.377,
-        0.203
-      ],
-      "purplePx": 1,
-      "bodyPx": 541
-    },
-    "U-f18.png": {
-      "clusters": [
-        109.4,
-        136.3,
-        172.3
-      ],
-      "mass": [
-        0.338,
-        0.427,
-        0.235
-      ],
-      "purplePx": 2,
-      "bodyPx": 541
-    },
-    "U-f19.png": {
-      "clusters": [
-        111.3,
-        137.7,
-        174.5
-      ],
-      "mass": [
-        0.38,
-        0.414,
-        0.206
-      ],
-      "purplePx": 1,
-      "bodyPx": 519
-    },
-    "U-f20.png": {
-      "clusters": [
-        108.0,
-        133.9,
-        169.8
-      ],
-      "mass": [
-        0.307,
-        0.41,
-        0.283
-      ],
-      "purplePx": 2,
-      "bodyPx": 512
-    },
-    "U-f21.png": {
-      "clusters": [
-        111.9,
-        139.7,
-        173.1
-      ],
-      "mass": [
-        0.35,
-        0.423,
-        0.228
-      ],
-      "purplePx": 1,
-      "bodyPx": 492
-    },
-    "U-f22.png": {
-      "clusters": [
-        114.0,
+        87.0,
         141.0,
-        169.6
-      ],
-      "mass": [
-        0.368,
-        0.419,
-        0.214
-      ],
-      "purplePx": 8,
-      "bodyPx": 487
-    },
-    "U-f23.png": {
-      "clusters": [
-        111.3,
-        136.7,
-        168.3
-      ],
-      "mass": [
-        0.313,
-        0.443,
-        0.243
-      ],
-      "purplePx": 16,
-      "bodyPx": 469
-    },
-    "U-f24.png": {
-      "clusters": [
-        110.2,
-        137.2,
-        172.9
-      ],
-      "mass": [
-        0.414,
-        0.391,
-        0.195
-      ],
-      "purplePx": 20,
-      "bodyPx": 435
-    },
-    "U-f25.png": {
-      "clusters": [
-        108.2,
-        136.1,
-        175.2
-      ],
-      "mass": [
-        0.381,
-        0.402,
-        0.217
-      ],
-      "purplePx": 13,
-      "bodyPx": 438
-    },
-    "D-f01.png": {
-      "clusters": [
-        93.4,
-        124.3,
-        163.7
-      ],
-      "mass": [
-        0.438,
-        0.367,
-        0.195
-      ],
-      "purplePx": 24,
-      "bodyPx": 507
-    },
-    "D-f02.png": {
-      "clusters": [
-        93.5,
-        123.9,
-        162.3
-      ],
-      "mass": [
-        0.465,
-        0.347,
-        0.188
-      ],
-      "purplePx": 24,
-      "bodyPx": 501
-    },
-    "D-f03.png": {
-      "clusters": [
-        92.4,
-        122.4,
-        158.2
-      ],
-      "mass": [
-        0.438,
-        0.343,
-        0.219
-      ],
-      "purplePx": 20,
-      "bodyPx": 507
-    },
-    "D-f04.png": {
-      "clusters": [
-        92.8,
-        124.7,
-        163.8
-      ],
-      "mass": [
-        0.454,
-        0.388,
-        0.158
-      ],
-      "purplePx": 19,
-      "bodyPx": 520
-    },
-    "D-f05.png": {
-      "clusters": [
-        92.4,
-        124.8,
-        162.0
-      ],
-      "mass": [
-        0.436,
-        0.407,
-        0.156
-      ],
-      "purplePx": 21,
-      "bodyPx": 518
-    },
-    "D-f06.png": {
-      "clusters": [
-        92.6,
-        123.6,
-        161.9
-      ],
-      "mass": [
-        0.457,
-        0.351,
-        0.192
-      ],
-      "purplePx": 25,
-      "bodyPx": 516
-    },
-    "D-f07.png": {
-      "clusters": [
-        92.2,
-        124.5,
-        161.6
-      ],
-      "mass": [
-        0.444,
-        0.38,
-        0.175
-      ],
-      "purplePx": 15,
-      "bodyPx": 531
-    },
-    "D-f08.png": {
-      "clusters": [
-        93.0,
-        124.1,
-        162.8
-      ],
-      "mass": [
-        0.42,
-        0.385,
-        0.194
-      ],
-      "purplePx": 14,
-      "bodyPx": 540
-    },
-    "D-f09.png": {
-      "clusters": [
-        94.0,
-        127.1,
-        164.0
-      ],
-      "mass": [
-        0.44,
-        0.39,
-        0.17
-      ],
-      "purplePx": 20,
-      "bodyPx": 534
-    },
-    "D-f10.png": {
-      "clusters": [
-        92.6,
-        124.3,
-        161.7
-      ],
-      "mass": [
-        0.424,
-        0.378,
-        0.198
-      ],
-      "purplePx": 22,
-      "bodyPx": 545
-    },
-    "D-f11.png": {
-      "clusters": [
-        93.4,
-        125.8,
-        162.4
-      ],
-      "mass": [
-        0.441,
-        0.375,
-        0.184
-      ],
-      "purplePx": 16,
-      "bodyPx": 549
-    },
-    "D-f12.png": {
-      "clusters": [
-        93.0,
-        125.8,
-        163.0
-      ],
-      "mass": [
-        0.429,
-        0.397,
-        0.174
-      ],
-      "purplePx": 24,
-      "bodyPx": 552
-    },
-    "D-f13.png": {
-      "clusters": [
-        94.2,
-        125.5,
-        164.2
-      ],
-      "mass": [
-        0.456,
-        0.359,
-        0.185
-      ],
-      "purplePx": 29,
-      "bodyPx": 568
-    },
-    "D-f14.png": {
-      "clusters": [
-        93.0,
-        124.7,
-        164.1
-      ],
-      "mass": [
-        0.42,
-        0.399,
-        0.181
-      ],
-      "purplePx": 28,
-      "bodyPx": 562
-    },
-    "D-f15.png": {
-      "clusters": [
-        93.1,
-        124.1,
-        162.4
-      ],
-      "mass": [
-        0.43,
-        0.381,
-        0.189
-      ],
-      "purplePx": 28,
-      "bodyPx": 567
-    },
-    "D-f16.png": {
-      "clusters": [
-        93.1,
-        123.5,
-        161.9
-      ],
-      "mass": [
-        0.403,
-        0.398,
-        0.198
-      ],
-      "purplePx": 32,
-      "bodyPx": 590
-    },
-    "D-f17.png": {
-      "clusters": [
-        94.3,
-        124.5,
-        162.8
-      ],
-      "mass": [
-        0.42,
-        0.381,
-        0.199
-      ],
-      "purplePx": 30,
-      "bodyPx": 588
-    },
-    "D-f18.png": {
-      "clusters": [
-        95.7,
-        126.6,
-        164.5
-      ],
-      "mass": [
-        0.461,
-        0.362,
-        0.176
-      ],
-      "purplePx": 33,
-      "bodyPx": 596
-    },
-    "D-f19.png": {
-      "clusters": [
-        94.9,
-        127.5,
-        163.8
-      ],
-      "mass": [
-        0.397,
-        0.406,
-        0.197
-      ],
-      "purplePx": 27,
-      "bodyPx": 670
-    },
-    "D-f20.png": {
-      "clusters": [
-        95.7,
-        129.2,
-        165.1
-      ],
-      "mass": [
-        0.434,
-        0.381,
-        0.185
-      ],
-      "purplePx": 28,
-      "bodyPx": 666
-    },
-    "D-f21.png": {
-      "clusters": [
-        94.4,
-        125.7,
-        162.2
-      ],
-      "mass": [
-        0.405,
-        0.393,
-        0.202
-      ],
-      "purplePx": 31,
-      "bodyPx": 697
-    },
-    "D-f22.png": {
-      "clusters": [
-        94.5,
-        126.0,
-        165.4
-      ],
-      "mass": [
-        0.445,
-        0.385,
-        0.17
-      ],
-      "purplePx": 34,
-      "bodyPx": 634
-    },
-    "D-f23.png": {
-      "clusters": [
-        93.1,
-        124.5,
-        164.5
-      ],
-      "mass": [
-        0.419,
-        0.407,
-        0.174
-      ],
-      "purplePx": 32,
-      "bodyPx": 626
-    },
-    "D-f24.png": {
-      "clusters": [
-        93.9,
-        126.9,
-        165.2
-      ],
-      "mass": [
-        0.45,
-        0.386,
-        0.164
-      ],
-      "purplePx": 27,
-      "bodyPx": 647
-    },
-    "D-f25.png": {
-      "clusters": [
-        92.0,
-        121.4,
-        159.0
-      ],
-      "mass": [
-        0.393,
-        0.387,
-        0.22
-      ],
-      "purplePx": 26,
-      "bodyPx": 649
-    },
-    "L-f01.png": {
-      "clusters": [
-        104.2,
-        133.3,
-        172.6
-      ],
-      "mass": [
-        0.423,
-        0.371,
-        0.207
-      ],
-      "purplePx": 42,
-      "bodyPx": 615
-    },
-    "L-f02.png": {
-      "clusters": [
-        104.4,
-        133.7,
-        171.5
-      ],
-      "mass": [
-        0.435,
-        0.354,
-        0.211
-      ],
-      "purplePx": 47,
-      "bodyPx": 621
-    },
-    "L-f03.png": {
-      "clusters": [
-        104.1,
-        131.9,
-        169.5
-      ],
-      "mass": [
-        0.416,
-        0.377,
-        0.207
-      ],
-      "purplePx": 52,
-      "bodyPx": 618
-    },
-    "L-f04.png": {
-      "clusters": [
-        103.8,
-        131.1,
-        168.6
-      ],
-      "mass": [
-        0.416,
-        0.362,
-        0.221
-      ],
-      "purplePx": 52,
-      "bodyPx": 610
-    },
-    "L-f05.png": {
-      "clusters": [
-        103.1,
-        131.2,
-        169.0
-      ],
-      "mass": [
-        0.412,
-        0.378,
-        0.211
-      ],
-      "purplePx": 55,
-      "bodyPx": 617
-    },
-    "L-f06.png": {
-      "clusters": [
-        104.2,
-        132.9,
-        171.2
-      ],
-      "mass": [
-        0.423,
-        0.387,
-        0.19
-      ],
-      "purplePx": 52,
-      "bodyPx": 620
-    },
-    "L-f07.png": {
-      "clusters": [
-        102.5,
-        128.6,
-        166.9
-      ],
-      "mass": [
-        0.375,
-        0.397,
-        0.228
-      ],
-      "purplePx": 57,
-      "bodyPx": 614
-    },
-    "L-f08.png": {
-      "clusters": [
-        103.8,
-        130.7,
-        168.1
-      ],
-      "mass": [
-        0.41,
-        0.369,
-        0.221
-      ],
-      "purplePx": 56,
-      "bodyPx": 620
-    },
-    "L-f09.png": {
-      "clusters": [
-        105.7,
-        132.3,
-        169.5
-      ],
-      "mass": [
-        0.399,
-        0.379,
-        0.221
-      ],
-      "purplePx": 54,
-      "bodyPx": 614
-    },
-    "L-f10.png": {
-      "clusters": [
-        105.4,
-        133.9,
-        170.1
-      ],
-      "mass": [
-        0.413,
-        0.378,
-        0.208
-      ],
-      "purplePx": 46,
-      "bodyPx": 629
-    },
-    "L-f11.png": {
-      "clusters": [
-        104.7,
-        131.6,
-        167.5
-      ],
-      "mass": [
-        0.38,
-        0.385,
-        0.234
-      ],
-      "purplePx": 43,
-      "bodyPx": 623
-    },
-    "L-f12.png": {
-      "clusters": [
-        105.7,
-        133.0,
-        169.5
-      ],
-      "mass": [
-        0.404,
-        0.374,
-        0.222
-      ],
-      "purplePx": 53,
-      "bodyPx": 626
-    },
-    "L-f13.png": {
-      "clusters": [
-        104.0,
-        131.2,
-        169.9
-      ],
-      "mass": [
-        0.379,
-        0.404,
-        0.217
-      ],
-      "purplePx": 54,
-      "bodyPx": 617
-    },
-    "L-f14.png": {
-      "clusters": [
-        105.0,
-        131.7,
         168.0
       ],
       "mass": [
-        0.392,
-        0.384,
-        0.225
+        0.181,
+        0.341,
+        0.477
       ],
-      "purplePx": 55,
-      "bodyPx": 623
+      "purplePx": 0,
+      "bodyPx": 507
     },
-    "L-f15.png": {
+    "U-f02.png": {
       "clusters": [
-        106.2,
-        135.1,
-        170.6
-      ],
-      "mass": [
-        0.452,
-        0.348,
-        0.2
-      ],
-      "purplePx": 53,
-      "bodyPx": 626
-    },
-    "L-f16.png": {
-      "clusters": [
-        104.8,
-        132.3,
-        170.2
-      ],
-      "mass": [
-        0.393,
-        0.395,
-        0.212
-      ],
-      "purplePx": 50,
-      "bodyPx": 626
-    },
-    "L-f17.png": {
-      "clusters": [
-        106.8,
-        132.6,
-        168.5
-      ],
-      "mass": [
-        0.412,
-        0.376,
-        0.212
-      ],
-      "purplePx": 64,
-      "bodyPx": 628
-    },
-    "L-f18.png": {
-      "clusters": [
-        103.8,
-        128.2,
-        163.1
-      ],
-      "mass": [
-        0.375,
-        0.397,
-        0.228
-      ],
-      "purplePx": 62,
-      "bodyPx": 614
-    },
-    "L-f19.png": {
-      "clusters": [
-        103.0,
-        134.2,
-        172.1
-      ],
-      "mass": [
-        0.494,
-        0.41,
-        0.096
-      ],
-      "purplePx": 40,
-      "bodyPx": 593
-    },
-    "L-f20.png": {
-      "clusters": [
-        102.0,
-        134.3,
-        179.3
-      ],
-      "mass": [
-        0.478,
-        0.376,
-        0.146
-      ],
-      "purplePx": 31,
-      "bodyPx": 596
-    },
-    "L-f21.png": {
-      "clusters": [
-        100.1,
-        132.2,
-        173.2
-      ],
-      "mass": [
-        0.356,
-        0.45,
-        0.194
-      ],
-      "purplePx": 24,
-      "bodyPx": 598
-    },
-    "L-f22.png": {
-      "clusters": [
-        107.0,
-        137.0,
-        177.6
-      ],
-      "mass": [
-        0.422,
-        0.422,
-        0.155
-      ],
-      "purplePx": 32,
-      "bodyPx": 587
-    },
-    "L-f23.png": {
-      "clusters": [
-        103.5,
-        133.3,
-        175.9
-      ],
-      "mass": [
-        0.413,
-        0.386,
-        0.201
-      ],
-      "purplePx": 21,
-      "bodyPx": 593
-    },
-    "L-f24.png": {
-      "clusters": [
-        103.1,
-        134.6,
-        178.6
-      ],
-      "mass": [
-        0.454,
-        0.371,
-        0.174
-      ],
-      "purplePx": 34,
-      "bodyPx": 614
-    },
-    "L-f25.png": {
-      "clusters": [
-        105.3,
-        136.7,
-        178.9
-      ],
-      "mass": [
-        0.463,
-        0.355,
-        0.182
-      ],
-      "purplePx": 29,
-      "bodyPx": 620
-    },
-    "R-f01.png": {
-      "clusters": [
-        103.6,
-        133.8,
-        176.2
-      ],
-      "mass": [
-        0.439,
-        0.366,
-        0.194
-      ],
-      "purplePx": 34,
-      "bodyPx": 628
-    },
-    "R-f02.png": {
-      "clusters": [
-        105.2,
-        134.6,
-        173.6
-      ],
-      "mass": [
-        0.451,
-        0.349,
-        0.2
-      ],
-      "purplePx": 47,
-      "bodyPx": 630
-    },
-    "R-f03.png": {
-      "clusters": [
-        104.6,
-        134.2,
-        172.0
-      ],
-      "mass": [
-        0.435,
-        0.36,
-        0.205
-      ],
-      "purplePx": 47,
-      "bodyPx": 634
-    },
-    "R-f04.png": {
-      "clusters": [
-        103.9,
-        132.0,
-        170.1
-      ],
-      "mass": [
-        0.424,
-        0.379,
-        0.197
-      ],
-      "purplePx": 53,
-      "bodyPx": 623
-    },
-    "R-f05.png": {
-      "clusters": [
-        102.4,
-        128.5,
-        167.2
-      ],
-      "mass": [
-        0.383,
-        0.378,
-        0.239
-      ],
-      "purplePx": 54,
-      "bodyPx": 624
-    },
-    "R-f06.png": {
-      "clusters": [
-        102.3,
-        129.1,
+        89.8,
+        140.4,
         167.1
       ],
       "mass": [
-        0.389,
-        0.379,
-        0.232
+        0.19,
+        0.312,
+        0.498
       ],
-      "purplePx": 52,
-      "bodyPx": 622
+      "purplePx": 0,
+      "bodyPx": 506
     },
-    "R-f07.png": {
+    "U-f03.png": {
       "clusters": [
-        104.6,
-        132.8,
-        170.0
-      ],
-      "mass": [
-        0.439,
-        0.359,
-        0.203
-      ],
-      "purplePx": 51,
-      "bodyPx": 622
-    },
-    "R-f08.png": {
-      "clusters": [
-        103.8,
-        131.0,
-        167.7
-      ],
-      "mass": [
-        0.421,
-        0.357,
-        0.222
-      ],
-      "purplePx": 51,
-      "bodyPx": 627
-    },
-    "R-f09.png": {
-      "clusters": [
-        102.3,
-        128.4,
-        167.9
-      ],
-      "mass": [
-        0.37,
-        0.41,
-        0.22
-      ],
-      "purplePx": 51,
-      "bodyPx": 617
-    },
-    "R-f10.png": {
-      "clusters": [
-        102.8,
-        130.7,
-        168.3
-      ],
-      "mass": [
-        0.391,
-        0.394,
-        0.215
-      ],
-      "purplePx": 45,
-      "bodyPx": 622
-    },
-    "R-f11.png": {
-      "clusters": [
-        105.5,
-        132.7,
-        168.9
-      ],
-      "mass": [
-        0.405,
-        0.367,
-        0.228
-      ],
-      "purplePx": 51,
-      "bodyPx": 618
-    },
-    "R-f12.png": {
-      "clusters": [
-        105.6,
+        82.3,
         134.5,
-        171.7
+        165.1
       ],
       "mass": [
-        0.407,
-        0.405,
-        0.188
+        0.162,
+        0.286,
+        0.552
       ],
-      "purplePx": 50,
-      "bodyPx": 627
+      "purplePx": 0,
+      "bodyPx": 511
     },
-    "R-f13.png": {
+    "U-f04.png": {
       "clusters": [
-        104.3,
-        130.6,
-        169.3
+        86.9,
+        137.8,
+        166.2
       ],
       "mass": [
-        0.348,
-        0.428,
-        0.224
+        0.198,
+        0.286,
+        0.516
       ],
-      "purplePx": 62,
-      "bodyPx": 617
+      "purplePx": 0,
+      "bodyPx": 496
     },
-    "R-f14.png": {
+    "U-f05.png": {
       "clusters": [
-        105.6,
-        132.0,
-        169.5
-      ],
-      "mass": [
-        0.408,
-        0.371,
-        0.22
-      ],
-      "purplePx": 56,
-      "bodyPx": 617
-    },
-    "R-f15.png": {
-      "clusters": [
-        103.9,
-        130.8,
+        90.0,
+        142.9,
         167.7
       ],
       "mass": [
-        0.379,
-        0.39,
-        0.231
+        0.201,
+        0.361,
+        0.438
       ],
-      "purplePx": 57,
-      "bodyPx": 623
+      "purplePx": 0,
+      "bodyPx": 493
     },
-    "R-f16.png": {
+    "U-f06.png": {
       "clusters": [
-        105.6,
-        134.1,
-        170.5
+        77.7,
+        124.5,
+        162.0
       ],
       "mass": [
-        0.434,
-        0.365,
-        0.201
+        0.134,
+        0.225,
+        0.642
       ],
-      "purplePx": 53,
-      "bodyPx": 627
+      "purplePx": 0,
+      "bodyPx": 494
     },
-    "R-f17.png": {
+    "U-f07.png": {
       "clusters": [
-        106.2,
-        132.8,
-        167.7
+        88.7,
+        140.4,
+        166.6
       ],
       "mass": [
-        0.417,
-        0.359,
-        0.224
+        0.203,
+        0.32,
+        0.477
       ],
-      "purplePx": 62,
-      "bodyPx": 624
+      "purplePx": 0,
+      "bodyPx": 482
     },
-    "R-f18.png": {
+    "U-f08.png": {
       "clusters": [
-        104.2,
-        128.4,
-        166.0
+        86.1,
+        136.8,
+        165.1
       ],
       "mass": [
-        0.351,
-        0.405,
-        0.243
+        0.169,
+        0.328,
+        0.503
       ],
-      "purplePx": 54,
-      "bodyPx": 629
+      "purplePx": 0,
+      "bodyPx": 479
     },
-    "R-f19.png": {
+    "U-f09.png": {
       "clusters": [
-        102.4,
-        126.0,
-        159.6
+        84.8,
+        137.3,
+        165.4
       ],
       "mass": [
-        0.331,
-        0.403,
-        0.266
+        0.182,
+        0.325,
+        0.493
       ],
-      "purplePx": 64,
-      "bodyPx": 610
+      "purplePx": 0,
+      "bodyPx": 483
     },
-    "R-f20.png": {
+    "U-f10.png": {
       "clusters": [
-        101.6,
-        131.4,
-        166.9
+        89.1,
+        141.3,
+        167.0
       ],
       "mass": [
-        0.435,
-        0.439,
-        0.126
+        0.209,
+        0.362,
+        0.429
       ],
-      "purplePx": 45,
-      "bodyPx": 586
+      "purplePx": 0,
+      "bodyPx": 473
     },
-    "R-f21.png": {
+    "U-f11.png": {
       "clusters": [
-        101.6,
-        133.5,
-        177.7
+        84.8,
+        136.3,
+        164.6
       ],
       "mass": [
-        0.455,
-        0.385,
-        0.16
+        0.194,
+        0.318,
+        0.488
       ],
-      "purplePx": 40,
-      "bodyPx": 582
+      "purplePx": 0,
+      "bodyPx": 475
     },
-    "R-f22.png": {
+    "U-f12.png": {
       "clusters": [
-        101.4,
-        134.6,
-        177.7
+        82.3,
+        130.5,
+        162.2
       ],
       "mass": [
+        0.168,
+        0.268,
+        0.565
+      ],
+      "purplePx": 0,
+      "bodyPx": 471
+    },
+    "U-f13.png": {
+      "clusters": [
+        84.4,
+        131.8,
+        162.8
+      ],
+      "mass": [
+        0.167,
+        0.283,
+        0.55
+      ],
+      "purplePx": 0,
+      "bodyPx": 456
+    },
+    "U-f14.png": {
+      "clusters": [
+        84.0,
+        133.3,
+        162.3
+      ],
+      "mass": [
+        0.177,
+        0.277,
+        0.546
+      ],
+      "purplePx": 0,
+      "bodyPx": 458
+    },
+    "U-f15.png": {
+      "clusters": [
+        82.2,
+        128.8,
+        161.5
+      ],
+      "mass": [
+        0.16,
+        0.248,
+        0.592
+      ],
+      "purplePx": 0,
+      "bodyPx": 456
+    },
+    "U-f16.png": {
+      "clusters": [
+        87.0,
+        139.3,
+        165.2
+      ],
+      "mass": [
+        0.201,
+        0.342,
+        0.458
+      ],
+      "purplePx": 0,
+      "bodyPx": 448
+    },
+    "U-f17.png": {
+      "clusters": [
+        84.6,
+        133.3,
+        163.2
+      ],
+      "mass": [
+        0.178,
+        0.285,
+        0.537
+      ],
+      "purplePx": 0,
+      "bodyPx": 445
+    },
+    "U-f18.png": {
+      "clusters": [
+        86.5,
+        135.8,
+        164.0
+      ],
+      "mass": [
+        0.185,
+        0.3,
+        0.516
+      ],
+      "purplePx": 0,
+      "bodyPx": 444
+    },
+    "U-f19.png": {
+      "clusters": [
+        89.2,
+        139.9,
+        165.8
+      ],
+      "mass": [
+        0.208,
+        0.326,
+        0.467
+      ],
+      "purplePx": 0,
+      "bodyPx": 433
+    },
+    "U-f20.png": {
+      "clusters": [
+        86.2,
+        140.3,
+        166.8
+      ],
+      "mass": [
+        0.195,
+        0.353,
+        0.451
+      ],
+      "purplePx": 0,
+      "bodyPx": 430
+    },
+    "U-f21.png": {
+      "clusters": [
+        84.1,
+        135.0,
+        164.8
+      ],
+      "mass": [
+        0.195,
+        0.279,
+        0.526
+      ],
+      "purplePx": 0,
+      "bodyPx": 420
+    },
+    "U-f22.png": {
+      "clusters": [
+        83.7,
+        130.2,
+        163.4
+      ],
+      "mass": [
+        0.162,
+        0.239,
+        0.599
+      ],
+      "purplePx": 0,
+      "bodyPx": 414
+    },
+    "U-f23.png": {
+      "clusters": [
+        86.4,
+        139.9,
+        166.5
+      ],
+      "mass": [
+        0.194,
+        0.32,
+        0.485
+      ],
+      "purplePx": 0,
+      "bodyPx": 412
+    },
+    "U-f24.png": {
+      "clusters": [
+        87.6,
+        139.3,
+        166.5
+      ],
+      "mass": [
+        0.197,
+        0.313,
+        0.49
+      ],
+      "purplePx": 0,
+      "bodyPx": 402
+    },
+    "U-f25.png": {
+      "clusters": [
+        90.0,
+        143.9,
+        168.4
+      ],
+      "mass": [
+        0.204,
         0.369,
-        0.471,
-        0.16
+        0.427
+      ],
+      "purplePx": 0,
+      "bodyPx": 398
+    },
+    "D-f01.png": {
+      "clusters": [
+        57.8,
+        123.6,
+        174.3
+      ],
+      "mass": [
+        0.221,
+        0.343,
+        0.436
+      ],
+      "purplePx": 23,
+      "bodyPx": 376
+    },
+    "D-f02.png": {
+      "clusters": [
+        56.9,
+        124.5,
+        174.2
+      ],
+      "mass": [
+        0.225,
+        0.348,
+        0.427
+      ],
+      "purplePx": 25,
+      "bodyPx": 382
+    },
+    "D-f03.png": {
+      "clusters": [
+        56.6,
+        120.6,
+        173.4
+      ],
+      "mass": [
+        0.212,
+        0.336,
+        0.452
+      ],
+      "purplePx": 25,
+      "bodyPx": 378
+    },
+    "D-f04.png": {
+      "clusters": [
+        58.1,
+        124.8,
+        174.3
+      ],
+      "mass": [
+        0.226,
+        0.34,
+        0.434
       ],
       "purplePx": 28,
-      "bodyPx": 594
+      "bodyPx": 385
     },
-    "R-f23.png": {
+    "D-f05.png": {
       "clusters": [
-        106.3,
-        135.3,
+        57.8,
+        120.6,
+        173.2
+      ],
+      "mass": [
+        0.213,
+        0.328,
+        0.459
+      ],
+      "purplePx": 25,
+      "bodyPx": 390
+    },
+    "D-f06.png": {
+      "clusters": [
+        56.3,
+        122.3,
+        173.7
+      ],
+      "mass": [
+        0.21,
+        0.337,
+        0.453
+      ],
+      "purplePx": 26,
+      "bodyPx": 386
+    },
+    "D-f07.png": {
+      "clusters": [
+        56.0,
+        119.8,
+        173.0
+      ],
+      "mass": [
+        0.204,
+        0.318,
+        0.478
+      ],
+      "purplePx": 28,
+      "bodyPx": 402
+    },
+    "D-f08.png": {
+      "clusters": [
+        58.6,
+        124.1,
+        173.7
+      ],
+      "mass": [
+        0.208,
+        0.351,
+        0.441
+      ],
+      "purplePx": 23,
+      "bodyPx": 404
+    },
+    "D-f09.png": {
+      "clusters": [
+        56.4,
+        125.0,
+        175.1
+      ],
+      "mass": [
+        0.213,
+        0.352,
+        0.434
+      ],
+      "purplePx": 30,
+      "bodyPx": 403
+    },
+    "D-f10.png": {
+      "clusters": [
+        57.5,
+        126.8,
+        175.7
+      ],
+      "mass": [
+        0.205,
+        0.376,
+        0.419
+      ],
+      "purplePx": 25,
+      "bodyPx": 415
+    },
+    "D-f11.png": {
+      "clusters": [
+        55.1,
+        121.3,
+        172.0
+      ],
+      "mass": [
+        0.205,
+        0.322,
+        0.473
+      ],
+      "purplePx": 26,
+      "bodyPx": 425
+    },
+    "D-f12.png": {
+      "clusters": [
+        56.3,
+        122.8,
+        173.3
+      ],
+      "mass": [
+        0.197,
+        0.349,
+        0.454
+      ],
+      "purplePx": 27,
+      "bodyPx": 421
+    },
+    "D-f13.png": {
+      "clusters": [
+        58.1,
+        124.1,
+        175.2
+      ],
+      "mass": [
+        0.205,
+        0.358,
+        0.436
+      ],
+      "purplePx": 27,
+      "bodyPx": 438
+    },
+    "D-f14.png": {
+      "clusters": [
+        60.8,
+        126.6,
         175.9
       ],
       "mass": [
-        0.407,
-        0.432,
-        0.161
+        0.221,
+        0.358,
+        0.42
       ],
-      "purplePx": 37,
-      "bodyPx": 583
+      "purplePx": 31,
+      "bodyPx": 438
+    },
+    "D-f15.png": {
+      "clusters": [
+        55.2,
+        121.8,
+        174.0
+      ],
+      "mass": [
+        0.195,
+        0.357,
+        0.448
+      ],
+      "purplePx": 25,
+      "bodyPx": 442
+    },
+    "D-f16.png": {
+      "clusters": [
+        59.3,
+        127.3,
+        176.3
+      ],
+      "mass": [
+        0.223,
+        0.38,
+        0.397
+      ],
+      "purplePx": 27,
+      "bodyPx": 458
+    },
+    "D-f17.png": {
+      "clusters": [
+        57.1,
+        121.1,
+        173.7
+      ],
+      "mass": [
+        0.207,
+        0.34,
+        0.453
+      ],
+      "purplePx": 27,
+      "bodyPx": 459
+    },
+    "D-f18.png": {
+      "clusters": [
+        57.4,
+        123.6,
+        174.0
+      ],
+      "mass": [
+        0.215,
+        0.351,
+        0.434
+      ],
+      "purplePx": 26,
+      "bodyPx": 456
+    },
+    "D-f19.png": {
+      "clusters": [
+        58.9,
+        122.3,
+        173.2
+      ],
+      "mass": [
+        0.222,
+        0.324,
+        0.454
+      ],
+      "purplePx": 32,
+      "bodyPx": 469
+    },
+    "D-f20.png": {
+      "clusters": [
+        57.1,
+        122.5,
+        173.7
+      ],
+      "mass": [
+        0.207,
+        0.35,
+        0.442
+      ],
+      "purplePx": 33,
+      "bodyPx": 468
+    },
+    "D-f21.png": {
+      "clusters": [
+        58.7,
+        122.7,
+        172.9
+      ],
+      "mass": [
+        0.224,
+        0.322,
+        0.454
+      ],
+      "purplePx": 33,
+      "bodyPx": 482
+    },
+    "D-f22.png": {
+      "clusters": [
+        56.0,
+        118.5,
+        171.0
+      ],
+      "mass": [
+        0.208,
+        0.298,
+        0.494
+      ],
+      "purplePx": 36,
+      "bodyPx": 476
+    },
+    "D-f23.png": {
+      "clusters": [
+        55.1,
+        122.1,
+        173.4
+      ],
+      "mass": [
+        0.21,
+        0.335,
+        0.456
+      ],
+      "purplePx": 32,
+      "bodyPx": 472
+    },
+    "D-f24.png": {
+      "clusters": [
+        56.1,
+        123.6,
+        174.2
+      ],
+      "mass": [
+        0.222,
+        0.347,
+        0.431
+      ],
+      "purplePx": 31,
+      "bodyPx": 487
+    },
+    "D-f25.png": {
+      "clusters": [
+        57.5,
+        122.8,
+        174.6
+      ],
+      "mass": [
+        0.22,
+        0.354,
+        0.426
+      ],
+      "purplePx": 34,
+      "bodyPx": 491
+    },
+    "L-f01.png": {
+      "clusters": [
+        94.8,
+        139.3,
+        165.7
+      ],
+      "mass": [
+        0.164,
+        0.385,
+        0.451
+      ],
+      "purplePx": 6,
+      "bodyPx": 475
+    },
+    "L-f02.png": {
+      "clusters": [
+        95.6,
+        138.7,
+        165.2
+      ],
+      "mass": [
+        0.173,
+        0.356,
+        0.472
+      ],
+      "purplePx": 6,
+      "bodyPx": 481
+    },
+    "L-f03.png": {
+      "clusters": [
+        94.5,
+        137.8,
+        165.0
+      ],
+      "mass": [
+        0.159,
+        0.37,
+        0.471
+      ],
+      "purplePx": 5,
+      "bodyPx": 473
+    },
+    "L-f04.png": {
+      "clusters": [
+        96.3,
+        136.9,
+        164.5
+      ],
+      "mass": [
+        0.149,
+        0.358,
+        0.493
+      ],
+      "purplePx": 10,
+      "bodyPx": 475
+    },
+    "L-f05.png": {
+      "clusters": [
+        91.1,
+        135.5,
+        163.5
+      ],
+      "mass": [
+        0.123,
+        0.338,
+        0.538
+      ],
+      "purplePx": 10,
+      "bodyPx": 470
+    },
+    "L-f06.png": {
+      "clusters": [
+        91.8,
+        134.3,
+        163.5
+      ],
+      "mass": [
+        0.135,
+        0.338,
+        0.526
+      ],
+      "purplePx": 8,
+      "bodyPx": 473
+    },
+    "L-f07.png": {
+      "clusters": [
+        94.8,
+        136.5,
+        163.8
+      ],
+      "mass": [
+        0.169,
+        0.33,
+        0.501
+      ],
+      "purplePx": 7,
+      "bodyPx": 479
+    },
+    "L-f08.png": {
+      "clusters": [
+        92.7,
+        138.2,
+        164.8
+      ],
+      "mass": [
+        0.163,
+        0.378,
+        0.459
+      ],
+      "purplePx": 10,
+      "bodyPx": 479
+    },
+    "L-f09.png": {
+      "clusters": [
+        90.9,
+        138.4,
+        164.8
+      ],
+      "mass": [
+        0.166,
+        0.391,
+        0.443
+      ],
+      "purplePx": 8,
+      "bodyPx": 476
+    },
+    "L-f10.png": {
+      "clusters": [
+        91.2,
+        134.2,
+        162.6
+      ],
+      "mass": [
+        0.158,
+        0.348,
+        0.494
+      ],
+      "purplePx": 7,
+      "bodyPx": 486
+    },
+    "L-f11.png": {
+      "clusters": [
+        89.6,
+        135.5,
+        162.4
+      ],
+      "mass": [
+        0.15,
+        0.336,
+        0.514
+      ],
+      "purplePx": 11,
+      "bodyPx": 479
+    },
+    "L-f12.png": {
+      "clusters": [
+        85.0,
+        133.9,
+        163.4
+      ],
+      "mass": [
+        0.146,
+        0.377,
+        0.477
+      ],
+      "purplePx": 6,
+      "bodyPx": 480
+    },
+    "L-f13.png": {
+      "clusters": [
+        88.2,
+        134.3,
+        162.5
+      ],
+      "mass": [
+        0.157,
+        0.36,
+        0.483
+      ],
+      "purplePx": 6,
+      "bodyPx": 489
+    },
+    "L-f14.png": {
+      "clusters": [
+        88.6,
+        139.3,
+        165.7
+      ],
+      "mass": [
+        0.17,
+        0.446,
+        0.384
+      ],
+      "purplePx": 9,
+      "bodyPx": 487
+    },
+    "L-f15.png": {
+      "clusters": [
+        89.3,
+        138.2,
+        165.9
+      ],
+      "mass": [
+        0.169,
+        0.442,
+        0.389
+      ],
+      "purplePx": 9,
+      "bodyPx": 486
+    },
+    "L-f16.png": {
+      "clusters": [
+        90.3,
+        140.3,
+        167.6
+      ],
+      "mass": [
+        0.184,
+        0.477,
+        0.338
+      ],
+      "purplePx": 7,
+      "bodyPx": 488
+    },
+    "L-f17.png": {
+      "clusters": [
+        86.2,
+        134.4,
+        163.2
+      ],
+      "mass": [
+        0.165,
+        0.382,
+        0.453
+      ],
+      "purplePx": 8,
+      "bodyPx": 490
+    },
+    "L-f18.png": {
+      "clusters": [
+        83.5,
+        133.6,
+        162.0
+      ],
+      "mass": [
+        0.157,
+        0.352,
+        0.492
+      ],
+      "purplePx": 7,
+      "bodyPx": 492
+    },
+    "L-f19.png": {
+      "clusters": [
+        83.7,
+        130.1,
+        160.9
+      ],
+      "mass": [
+        0.14,
+        0.31,
+        0.55
+      ],
+      "purplePx": 9,
+      "bodyPx": 493
+    },
+    "L-f20.png": {
+      "clusters": [
+        88.0,
+        136.7,
+        164.9
+      ],
+      "mass": [
+        0.172,
+        0.403,
+        0.425
+      ],
+      "purplePx": 9,
+      "bodyPx": 494
+    },
+    "L-f21.png": {
+      "clusters": [
+        86.6,
+        135.2,
+        163.5
+      ],
+      "mass": [
+        0.16,
+        0.372,
+        0.468
+      ],
+      "purplePx": 9,
+      "bodyPx": 494
+    },
+    "L-f22.png": {
+      "clusters": [
+        88.7,
+        134.4,
+        164.2
+      ],
+      "mass": [
+        0.144,
+        0.37,
+        0.486
+      ],
+      "purplePx": 9,
+      "bodyPx": 486
+    },
+    "L-f23.png": {
+      "clusters": [
+        87.0,
+        135.9,
+        164.2
+      ],
+      "mass": [
+        0.155,
+        0.363,
+        0.482
+      ],
+      "purplePx": 7,
+      "bodyPx": 490
+    },
+    "L-f24.png": {
+      "clusters": [
+        88.4,
+        133.6,
+        163.4
+      ],
+      "mass": [
+        0.134,
+        0.365,
+        0.501
+      ],
+      "purplePx": 7,
+      "bodyPx": 485
+    },
+    "L-f25.png": {
+      "clusters": [
+        94.8,
+        142.1,
+        167.9
+      ],
+      "mass": [
+        0.169,
+        0.458,
+        0.373
+      ],
+      "purplePx": 6,
+      "bodyPx": 485
+    },
+    "R-f01.png": {
+      "clusters": [
+        93.4,
+        134.5,
+        163.6
+      ],
+      "mass": [
+        0.143,
+        0.348,
+        0.509
+      ],
+      "purplePx": 9,
+      "bodyPx": 483
+    },
+    "R-f02.png": {
+      "clusters": [
+        97.7,
+        140.4,
+        165.8
+      ],
+      "mass": [
+        0.179,
+        0.393,
+        0.428
+      ],
+      "purplePx": 9,
+      "bodyPx": 486
+    },
+    "R-f03.png": {
+      "clusters": [
+        85.8,
+        132.3,
+        163.3
+      ],
+      "mass": [
+        0.118,
+        0.344,
+        0.537
+      ],
+      "purplePx": 8,
+      "bodyPx": 482
+    },
+    "R-f04.png": {
+      "clusters": [
+        94.2,
+        138.7,
+        165.3
+      ],
+      "mass": [
+        0.167,
+        0.377,
+        0.456
+      ],
+      "purplePx": 5,
+      "bodyPx": 478
+    },
+    "R-f05.png": {
+      "clusters": [
+        93.3,
+        136.3,
+        164.1
+      ],
+      "mass": [
+        0.139,
+        0.351,
+        0.509
+      ],
+      "purplePx": 9,
+      "bodyPx": 481
+    },
+    "R-f06.png": {
+      "clusters": [
+        91.2,
+        134.7,
+        163.6
+      ],
+      "mass": [
+        0.147,
+        0.334,
+        0.519
+      ],
+      "purplePx": 8,
+      "bodyPx": 482
+    },
+    "R-f07.png": {
+      "clusters": [
+        93.2,
+        137.3,
+        164.6
+      ],
+      "mass": [
+        0.149,
+        0.353,
+        0.498
+      ],
+      "purplePx": 7,
+      "bodyPx": 476
+    },
+    "R-f08.png": {
+      "clusters": [
+        92.8,
+        139.1,
+        164.9
+      ],
+      "mass": [
+        0.158,
+        0.397,
+        0.445
+      ],
+      "purplePx": 7,
+      "bodyPx": 481
+    },
+    "R-f09.png": {
+      "clusters": [
+        90.3,
+        137.8,
+        164.5
+      ],
+      "mass": [
+        0.155,
+        0.369,
+        0.476
+      ],
+      "purplePx": 8,
+      "bodyPx": 477
+    },
+    "R-f10.png": {
+      "clusters": [
+        91.1,
+        133.4,
+        163.0
+      ],
+      "mass": [
+        0.154,
+        0.348,
+        0.498
+      ],
+      "purplePx": 8,
+      "bodyPx": 486
+    },
+    "R-f11.png": {
+      "clusters": [
+        88.5,
+        135.7,
+        163.0
+      ],
+      "mass": [
+        0.148,
+        0.372,
+        0.479
+      ],
+      "purplePx": 9,
+      "bodyPx": 486
+    },
+    "R-f12.png": {
+      "clusters": [
+        89.2,
+        135.7,
+        163.3
+      ],
+      "mass": [
+        0.177,
+        0.333,
+        0.49
+      ],
+      "purplePx": 8,
+      "bodyPx": 486
+    },
+    "R-f13.png": {
+      "clusters": [
+        91.2,
+        139.9,
+        166.1
+      ],
+      "mass": [
+        0.17,
+        0.455,
+        0.374
+      ],
+      "purplePx": 7,
+      "bodyPx": 481
+    },
+    "R-f14.png": {
+      "clusters": [
+        86.2,
+        134.5,
+        162.6
+      ],
+      "mass": [
+        0.152,
+        0.361,
+        0.487
+      ],
+      "purplePx": 5,
+      "bodyPx": 487
+    },
+    "R-f15.png": {
+      "clusters": [
+        93.2,
+        140.2,
+        166.4
+      ],
+      "mass": [
+        0.192,
+        0.435,
+        0.373
+      ],
+      "purplePx": 9,
+      "bodyPx": 485
+    },
+    "R-f16.png": {
+      "clusters": [
+        91.7,
+        140.6,
+        167.6
+      ],
+      "mass": [
+        0.187,
+        0.47,
+        0.343
+      ],
+      "purplePx": 7,
+      "bodyPx": 487
+    },
+    "R-f17.png": {
+      "clusters": [
+        89.3,
+        138.0,
+        165.2
+      ],
+      "mass": [
+        0.187,
+        0.414,
+        0.399
+      ],
+      "purplePx": 8,
+      "bodyPx": 486
+    },
+    "R-f18.png": {
+      "clusters": [
+        90.9,
+        139.4,
+        165.8
+      ],
+      "mass": [
+        0.191,
+        0.441,
+        0.369
+      ],
+      "purplePx": 7,
+      "bodyPx": 488
+    },
+    "R-f19.png": {
+      "clusters": [
+        86.5,
+        134.4,
+        162.5
+      ],
+      "mass": [
+        0.158,
+        0.363,
+        0.479
+      ],
+      "purplePx": 9,
+      "bodyPx": 493
+    },
+    "R-f20.png": {
+      "clusters": [
+        88.6,
+        136.7,
+        165.0
+      ],
+      "mass": [
+        0.166,
+        0.409,
+        0.425
+      ],
+      "purplePx": 9,
+      "bodyPx": 489
+    },
+    "R-f21.png": {
+      "clusters": [
+        91.4,
+        138.6,
+        165.5
+      ],
+      "mass": [
+        0.186,
+        0.405,
+        0.409
+      ],
+      "purplePx": 10,
+      "bodyPx": 489
+    },
+    "R-f22.png": {
+      "clusters": [
+        90.2,
+        138.5,
+        166.6
+      ],
+      "mass": [
+        0.17,
+        0.446,
+        0.384
+      ],
+      "purplePx": 8,
+      "bodyPx": 489
+    },
+    "R-f23.png": {
+      "clusters": [
+        90.1,
+        135.0,
+        164.1
+      ],
+      "mass": [
+        0.16,
+        0.357,
+        0.483
+      ],
+      "purplePx": 9,
+      "bodyPx": 487
     },
     "R-f24.png": {
       "clusters": [
-        104.5,
-        135.4,
-        180.1
+        89.0,
+        135.5,
+        163.9
       ],
       "mass": [
-        0.457,
-        0.382,
-        0.161
+        0.151,
+        0.36,
+        0.489
       ],
-      "purplePx": 26,
-      "bodyPx": 595
+      "purplePx": 10,
+      "bodyPx": 483
     },
     "R-f25.png": {
       "clusters": [
-        102.8,
-        131.5,
-        176.1
+        89.5,
+        133.4,
+        163.4
       ],
       "mass": [
-        0.434,
-        0.363,
-        0.203
+        0.143,
+        0.351,
+        0.506
       ],
-      "purplePx": 27,
-      "bodyPx": 611
+      "purplePx": 6,
+      "bodyPx": 482
     }
   },
   "clusterFloor": {
-    "lit": 14.47,
+    "lit": 20.0,
     "raw": 20.0,
-    "lightCompression": 0.7234
+    "lightCompression": 1.0
   },
   "clusters": {
     "U": {
-      "minSep": 25.4,
-      "minMass": 0.195
+      "minSep": 24.5,
+      "minMass": 0.134
     },
     "D": {
-      "minSep": 29.3,
-      "minMass": 0.156
+      "minSep": 48.9,
+      "minMass": 0.195
     },
     "L": {
-      "minSep": 24.4,
-      "minMass": 0.096
+      "minSep": 25.8,
+      "minMass": 0.123
     },
     "R": {
-      "minSep": 23.6,
-      "minMass": 0.126
+      "minSep": 25.4,
+      "minMass": 0.118
     }
   },
   "purple": {
     "U": {
       "min": 0,
-      "median": 5.0,
-      "framesWith": 19,
+      "median": 0.0,
+      "framesWith": 0,
       "frames": 25
     },
     "D": {
-      "min": 14,
-      "median": 26.0,
+      "min": 23,
+      "median": 27.0,
       "framesWith": 25,
       "frames": 25
     },
     "L": {
-      "min": 21,
-      "median": 52.0,
+      "min": 5,
+      "median": 8.0,
       "framesWith": 25,
       "frames": 25
     },
     "R": {
-      "min": 26,
-      "median": 51.0,
+      "min": 5,
+      "median": 8.0,
       "framesWith": 25,
       "frames": 25
     }
   },
   "purpleLoose": {
     "U": {
-      "min": 4,
-      "median": 9.0,
-      "framesWith": 25,
+      "min": 0,
+      "median": 2.0,
+      "framesWith": 12,
       "frames": 25
     },
     "D": {
-      "min": 74,
-      "median": 92.0,
+      "min": 32,
+      "median": 37.0,
       "framesWith": 25,
       "frames": 25
     },
     "L": {
-      "min": 57,
-      "median": 87.0,
+      "min": 11,
+      "median": 14.0,
       "framesWith": 25,
       "frames": 25
     },
     "R": {
-      "min": 55,
-      "median": 89.0,
+      "min": 10,
+      "median": 14.0,
       "framesWith": 25,
       "frames": 25
     }
   },
   "sheetPurple": {
     "U": {
-      "strictPx": 175,
-      "loosePx": 326,
-      "looseMedianRGB": [
-        131,
-        58,
-        182
-      ]
+      "strictPx": 0,
+      "loosePx": 0,
+      "looseMedianRGB": null
     },
     "D": {
-      "strictPx": 391,
-      "loosePx": 1047,
+      "strictPx": 1458,
+      "loosePx": 1779,
       "looseMedianRGB": [
-        119,
-        37,
-        171
+        66,
+        255,
+        255
       ]
     },
     "L": {
-      "strictPx": 1950,
-      "loosePx": 2812,
+      "strictPx": 406,
+      "loosePx": 495,
       "looseMedianRGB": [
-        138,
-        50,
-        195
+        71,
+        255,
+        255
       ]
     },
     "R": {
-      "strictPx": 1950,
-      "loosePx": 2812,
+      "strictPx": 406,
+      "loosePx": 495,
       "looseMedianRGB": [
-        138,
-        50,
-        195
+        71,
+        255,
+        255
       ]
     }
   },
   "moving": {
     "U": [
-      24.652,
-      21.925,
-      21.755,
-      18.355,
-      10.042,
-      10.224,
-      18.317,
-      8.481,
-      10.717,
-      20.483,
-      9.03,
-      11.904,
-      11.122,
-      13.393,
-      21.241,
-      19.811,
-      13.382,
-      16.087,
-      22.444,
-      16.183,
-      22.107,
-      21.774,
-      17.265,
-      18.189
+      15.694,
+      12.826,
+      13.867,
+      11.544,
+      5.185,
+      9.306,
+      12.516,
+      6.134,
+      10.116,
+      13.431,
+      4.633,
+      8.267,
+      9.672,
+      7.645,
+      14.556,
+      13.021,
+      8.839,
+      10.578,
+      12.785,
+      9.964,
+      15.913,
+      14.859,
+      10.546,
+      10.557
     ],
     "D": [
-      10.671,
-      14.664,
-      9.731,
-      13.07,
-      22.312,
-      22.947,
-      9.968,
-      16.866,
-      17.998,
-      9.814,
-      9.678,
-      10.493,
-      16.755,
-      10.906,
-      14.558,
-      15.024,
-      20.505,
-      20.403,
-      9.352,
-      19.209,
-      9.409,
-      18.47,
-      14.437,
-      13.487
+      12.22,
+      15.696,
+      12.584,
+      11.714,
+      20.052,
+      20.792,
+      9.642,
+      16.629,
+      17.556,
+      8.723,
+      11.705,
+      10.58,
+      16.448,
+      14.066,
+      16.992,
+      9.427,
+      15.157,
+      12.273,
+      12.975,
+      19.704,
+      6.529,
+      14.924,
+      12.385,
+      10.212
     ],
     "L": [
-      15.292,
-      10.356,
-      16.337,
-      19.111,
-      16.688,
-      15.564,
-      11.449,
-      23.682,
-      19.081,
-      10.073,
-      8.979,
-      16.193,
-      13.655,
-      15.118,
-      15.066,
-      15.698,
-      12.355,
-      17.453,
-      21.74,
-      21.288,
-      20.968,
-      21.986,
-      20.591,
-      22.747
+      17.336,
+      17.168,
+      14.614,
+      18.203,
+      15.168,
+      13.364,
+      15.998,
+      19.34,
+      17.059,
+      13.206,
+      12.213,
+      14.765,
+      15.559,
+      15.517,
+      13.906,
+      15.926,
+      12.488,
+      13.854,
+      20.243,
+      14.6,
+      15.667,
+      16.906,
+      17.075,
+      22.569
     ],
     "R": [
-      14.188,
-      12.301,
-      23.686,
-      18.105,
-      12.697,
-      19.839,
-      15.834,
-      18.148,
-      14.206,
-      9.349,
-      13.307,
-      15.933,
-      17.137,
-      12.403,
-      18.798,
-      17.319,
-      10.3,
-      16.94,
-      19.439,
-      19.783,
-      19.092,
-      21.316,
-      22.541,
-      20.123
+      19.079,
+      19.079,
+      24.208,
+      16.693,
+      13.523,
+      14.987,
+      17.642,
+      19.48,
+      14.434,
+      13.767,
+      14.495,
+      14.995,
+      16.941,
+      11.726,
+      13.366,
+      14.256,
+      9.989,
+      16.419,
+      16.144,
+      12.563,
+      12.62,
+      14.464,
+      17.74,
+      16.38
     ]
   },
   "parked": [
@@ -1755,144 +1751,144 @@
     0.0,
     0.0
   ],
-  "mirrorLR": 2.808,
-  "diffUD": 49.512,
+  "mirrorLR": 0.455,
+  "diffUD": 40.6,
   "shadow": {
-    "drop": 0.3,
+    "drop": 0.55,
     "band": {
-      "onSquare": 120.71,
+      "onSquare": 142.57,
       "twoAway": 137.74,
       "plate": 137.74,
       "px": 126
     },
     "shadowOnly": {
       "U": {
-        "px": 81,
-        "clearPx": 17,
-        "ellipsePx": 221,
-        "visibleFrac": 0.367,
-        "lumOnSquare": 20.24,
-        "lumAway": 29.16,
-        "lumPlate": 29.16,
-        "darkerThanAway": 8.92,
-        "darkerThanPlate": 8.92,
-        "fractionOfAway": 0.306,
-        "fractionOfPlate": 0.306
+        "px": 203,
+        "clearPx": 157,
+        "ellipsePx": 223,
+        "visibleFrac": 0.91,
+        "lumOnSquare": 16.7,
+        "lumAway": 29.12,
+        "lumPlate": 29.12,
+        "darkerThanAway": 12.42,
+        "darkerThanPlate": 12.42,
+        "fractionOfAway": 0.427,
+        "fractionOfPlate": 0.427
       },
       "D": {
-        "px": 134,
-        "clearPx": 69,
-        "ellipsePx": 221,
-        "visibleFrac": 0.606,
-        "lumOnSquare": 17.62,
-        "lumAway": 29.6,
-        "lumPlate": 29.6,
-        "darkerThanAway": 11.97,
-        "darkerThanPlate": 11.97,
-        "fractionOfAway": 0.404,
-        "fractionOfPlate": 0.404
+        "px": 205,
+        "clearPx": 148,
+        "ellipsePx": 223,
+        "visibleFrac": 0.919,
+        "lumOnSquare": 16.71,
+        "lumAway": 29.09,
+        "lumPlate": 29.09,
+        "darkerThanAway": 12.39,
+        "darkerThanPlate": 12.39,
+        "fractionOfAway": 0.426,
+        "fractionOfPlate": 0.426
       },
       "L": {
-        "px": 108,
-        "clearPx": 46,
-        "ellipsePx": 221,
-        "visibleFrac": 0.489,
-        "lumOnSquare": 17.85,
-        "lumAway": 29.18,
-        "lumPlate": 29.18,
-        "darkerThanAway": 11.33,
-        "darkerThanPlate": 11.33,
-        "fractionOfAway": 0.388,
-        "fractionOfPlate": 0.388
+        "px": 203,
+        "clearPx": 164,
+        "ellipsePx": 223,
+        "visibleFrac": 0.91,
+        "lumOnSquare": 16.93,
+        "lumAway": 29.34,
+        "lumPlate": 29.34,
+        "darkerThanAway": 12.41,
+        "darkerThanPlate": 12.41,
+        "fractionOfAway": 0.423,
+        "fractionOfPlate": 0.423
       },
       "R": {
-        "px": 108,
-        "clearPx": 46,
-        "ellipsePx": 221,
-        "visibleFrac": 0.489,
-        "lumOnSquare": 18.48,
-        "lumAway": 30.2,
-        "lumPlate": 30.2,
-        "darkerThanAway": 11.72,
-        "darkerThanPlate": 11.72,
-        "fractionOfAway": 0.388,
-        "fractionOfPlate": 0.388
+        "px": 204,
+        "clearPx": 165,
+        "ellipsePx": 223,
+        "visibleFrac": 0.915,
+        "lumOnSquare": 16.77,
+        "lumAway": 29.09,
+        "lumPlate": 29.09,
+        "darkerThanAway": 12.31,
+        "darkerThanPlate": 12.31,
+        "fractionOfAway": 0.423,
+        "fractionOfPlate": 0.423
       }
     }
   },
   "visibility": {
     "U": {
       "ink": [
-        154.8,
-        130.4,
-        141.9
+        181.7,
+        104.5,
+        49.0
       ],
       "bg": [
-        77.6,
-        54.1,
-        42.5
+        84.7,
+        60.5,
+        43.8
       ],
-      "contrast": 3.183,
-      "coverage": 0.961,
-      "discPx": 673
+      "contrast": 2.422,
+      "coverage": 0.745,
+      "discPx": 675
     },
     "D": {
       "ink": [
-        130.8,
-        105.3,
-        123.2
+        172.8,
+        102.1,
+        50.1
       ],
       "bg": [
-        77.6,
-        54.1,
-        42.5
+        84.7,
+        60.5,
+        43.8
       ],
-      "contrast": 2.272,
-      "coverage": 0.984,
-      "discPx": 673
+      "contrast": 2.276,
+      "coverage": 0.716,
+      "discPx": 675
     },
     "L": {
       "ink": [
-        156.4,
-        125.2,
-        144.5
+        168.7,
+        104.0,
+        55.9
       ],
       "bg": [
-        77.6,
-        54.1,
-        42.5
+        84.7,
+        60.5,
+        43.8
       ],
-      "contrast": 3.065,
-      "coverage": 0.944,
-      "discPx": 673
+      "contrast": 2.271,
+      "coverage": 0.704,
+      "discPx": 675
     },
     "R": {
       "ink": [
-        156.1,
-        125.1,
-        144.5
+        168.0,
+        103.7,
+        55.7
       ],
       "bg": [
-        77.6,
-        54.1,
-        42.5
+        84.7,
+        60.5,
+        43.8
       ],
-      "contrast": 3.058,
-      "coverage": 0.945,
-      "discPx": 673
+      "contrast": 2.258,
+      "coverage": 0.702,
+      "discPx": 675
     }
   },
   "light": {
     "colour": "#8e9ab4",
-    "alpha": 0.46
+    "alpha": 0
   },
   "inked": {
     "min": 0.845,
     "shots": 113
   },
   "bytes": {
-    "smallestCrop": 45054,
-    "desktop": 1395411
+    "smallestCrop": 44869,
+    "desktop": 1395292
   },
   "fails": []
 }

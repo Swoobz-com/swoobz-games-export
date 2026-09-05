@@ -14,6 +14,7 @@ from PIL import Image, ImageFilter
 who = sys.argv[1]; dirs = (sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('--') else 'D,U,L,R').split(',')
 def opt(n, d): a = sys.argv; return float(a[a.index(n) + 1]) if n in a else d
 BLOOM, RAD = opt('--bloom', 0.55), int(opt('--radius', 7))
+LIFT, GAMMA = opt('--lift', 1.0), opt('--gamma', 1.0)   # --lift 1.25 --gamma 0.85 brightens a dark cloak toward the 2.0 contrast floor
 
 for d in dirs:
     src = sorted(glob.glob(f'output/blender/{who}/{d}/f[0-9][0-9][0-9].png'))
@@ -21,6 +22,7 @@ for d in dirs:
     for p in src:
         im = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32) / 255
         rgb, a = im[..., :3], im[..., 3:4]
+        if LIFT != 1.0 or GAMMA != 1.0: rgb = np.clip(rgb * LIFT, 0, 1) ** GAMMA
         lum = rgb.max(axis=2, keepdims=True) * a
         bright = np.clip((lum - 0.75) / 0.25, 0, 1) * rgb * a          # premultiplied bright pass
         bl = Image.fromarray((np.dstack([bright, np.clip(lum - 0.75, 0, 1) * 4]) * 255).clip(0, 255).astype(np.uint8), 'RGBA').filter(ImageFilter.GaussianBlur(RAD))

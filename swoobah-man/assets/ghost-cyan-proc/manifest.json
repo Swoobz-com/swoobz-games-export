@@ -1,0 +1,84 @@
+{
+  "box": 256,
+  "fit": 221,
+  "cols": 6,
+  "frames": 30,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        107,
+        115,
+        409,
+        444
+      ],
+      "scale": 0.6717,
+      "tile_wh": [
+        203,
+        221
+      ],
+      "bob_px_256": 12,
+      "rows": 5,
+      "tag": "ghostL",
+      "frames": 30
+    },
+    "U": {
+      "common_bbox": [
+        104,
+        102,
+        401,
+        446
+      ],
+      "scale": 0.6424,
+      "tile_wh": [
+        191,
+        221
+      ],
+      "bob_px_256": 11,
+      "rows": 5,
+      "tag": "ghostU",
+      "frames": 30
+    },
+    "D": {
+      "common_bbox": [
+        120,
+        115,
+        399,
+        436
+      ],
+      "scale": 0.6885,
+      "tile_wh": [
+        192,
+        221
+      ],
+      "bob_px_256": 12,
+      "rows": 5,
+      "tag": "ghostD",
+      "frames": 30
+    },
+    "R": {
+      "common_bbox": [
+        104,
+        115,
+        404,
+        441
+      ],
+      "scale": 0.6779,
+      "tile_wh": [
+        203,
+        221
+      ],
+      "bob_px_256": 12,
+      "rows": 5,
+      "tag": "ghostR",
+      "frames": 30
+    }
+  }
+}
