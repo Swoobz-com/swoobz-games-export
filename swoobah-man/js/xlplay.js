@@ -550,10 +550,16 @@
    * lower alpha: obsidian on dark stone is below the 2.0 floor without it (S32 §4b). */
   var HUNTER_ART_SRC = { U: 'assets/hunter/walk_U.png', D: 'assets/hunter/walk_D.png',
                          L: 'assets/hunter/walk_L.png', R: 'assets/hunter/walk_R.png' };
-  var HUNTER_ART_RADIUS_CELLS = 1.38;   // manifest.art_radius_cells (1.0 -> 1.2 -> 1.38, Tim S32)
-  var HUNTER_ART_LIFT_CELLS = 0.34;
+  /* S34 · A BOX RADIUS, NOT THE VISIBLE SIZE. The walk, the loom and the four clips are all built on
+   * ONE bbox (assets/hunter-clips/SHARED-BBOX.json, the union 39,67,430,456 at scale 0.5652) so a clip
+   * can cut in without the warden changing size — exactly the thief's precedent (the thief's own box
+   * radius is 1.64 for a visible 1.25). The character fills 0.788 of its own tile instead of all of it,
+   * so the drawn BOX grows by 0.7175/0.5652 = 1.2694 and the VISIBLE size is still Tim's 1.38 squares:
+   * 1.752 x 0.5652 == 1.38 x 0.7175 == 0.990 to five places. */
+  var HUNTER_ART_RADIUS_CELLS = 1.752;  // box radius; visible 1.38 (1.0 -> 1.2 -> 1.38, Tim S32)
+  var HUNTER_ART_LIFT_CELLS = 0.345;    // was 0.34: on the shared box the sprite sits dead centre in its tile (measured: rows 44..212 of 256), 0.005 squares' worth of correction
   var HUNTER_ART_BOB_FRAC = 0.0;        // the sheet hovers; see PLAYER_BOB_FRAC
-  var HUNTER_ART_SHADOW_DROP_CELLS = 0.97;  // sprite bottom = 0.34 - 0.863*1.38 = -0.85
+  var HUNTER_ART_SHADOW_DROP_CELLS = 0.97;  // UNCHANGED by the shared box: his feet still land at +0.85 squares (measured, was 0.34 - 1.38*0.859)
   var HUNTER_ART_LIGHT = '#8e9ab4';
   var HUNTER_ART_LIGHT_ALPHA = 0.55;    // 0.72 read 3.66:1 once the warden was drawn at 1.2 cells (more body in the annulus); 0.55 keeps the floor with margin and more obsidian    // 0.30 read 1.42:1 on the lane (gate 1c); obsidian needs more moon than the ball did
   var HUNTER_FACING_AT_SPAWN = 'D';
@@ -584,6 +590,47 @@
   var HUNTER_LOOM_GLOW_R_CELLS = 0.46;      // the blob's radius in squares at full loom
   var HUNTER_LOOM_PULSE_HZ = 1.6;           // on h.t, the Buster's own clock
 
+  /* ── S34 · R6 — THE WARDEN'S OWN RIG ─────────────────────────────────────────────────────────
+   * Four Blender clips on the same 6x5 / 256 / 221 contract as assets/hunter, keyed on wardenglb in
+   * tools/blender-clips-warden.py and posted through the SAME pipe the flat and loom sheets went
+   * through (--lift 1.3 --gamma 0.85 --bloom 0.55), built on the ONE shared bbox recorded in
+   * assets/hunter-clips/SHARED-BBOX.json (walk + loom + all four clips), which is why
+   * HUNTER_ART_RADIUS_CELLS below is a BOX radius and not the visible size.
+   *
+   * They are PAINT ONLY. The Buster's stages, timing, path, hit radii and money are untouched — in
+   * particular the 'search' pause is real and load-bearing, and nothing here can move it.
+   *
+   * ⚠ 13k: every number below is read off h.stage and h.t (the Buster's OWN clock) and the two
+   * squares. Never play.clockMs, never Date.now, never Math.random. 'search' plays for a fake and a
+   * real alike and is keyed on h.t, so the two are identical by construction up to the turn; the
+   * other three clips only exist AFTER it.
+   *
+   * The playback rates are the STAGE lengths, not 24 fps, because the stages are short:
+   *   search    over HUNTER_SEARCH_MS (350 ms) — at 24 fps only 8 of the 30 frames would ever show
+   *   lunge     starts with the lunge stage and RUNS ON into 'caught': the stage itself is one
+   *             HUNTER_STEP_MS (62 ms), which is the coil and nothing more, so the reach and the
+   *             impact land in the first quarter-second of 'caught', where the picture belongs
+   *   caught    loops slowly for as long as he is standing on you
+   *   withdraw  once at the head of the fake's retreat (the stage is HUNTER_WITHDRAW_CELLS steps =
+   *             434 ms; the clip's whole beat is designed to be over by frame 17 of 30 at this rate)
+   *             and then the walk sheet takes back over */
+  var HUNTER_CLIPS = ['search', 'lunge', 'caught', 'withdraw'];
+  var HUNTER_CLIP_SRC = function (clip, k) { return 'assets/hunter-clips/' + clip + '/walk_' + k + '.png'; };
+  var HUNTER_CLIP_LUNGE_MS = 750;       // the lunge clip's own length; it spans the 62 ms stage and the head of 'caught'
+  var HUNTER_CLIP_CAUGHT_MS = 2000;     // one slow menacing bob. He does not bounce.
+  var HUNTER_CLIP_WITHDRAW_MS = 700;    // longer than the 434 ms stage on purpose: the beat reads, the tail is never seen
+
+  /* ENGINE ALIVENESS ON h.t (docs/ALIVENESS-MARIO-PARTY.md E1/E2/E3/E4), composed ON TOP of whichever
+   * sheet is playing. Heavy, slow, inevitable: half the thief's breath rate, a smaller lean, a harder
+   * settle. All of it is a scale/rotate around the sprite's own base line — it moves no hit radius. */
+  var HUNTER_ALIVE_START_MS = 180;      // the coil as he starts a leg ('approach2'/'lunge')
+  var HUNTER_ALIVE_SETTLE_MS = 220;     // the hard settle when he plants for the search
+  var HUNTER_ALIVE_SQUASH = 0.10;
+  var HUNTER_ALIVE_LEAN_DEG = 7;        // into the direction of travel, at HUNTER_ALIVE_LEAN_REF and above
+  var HUNTER_ALIVE_LEAN_REF = 16;       // squares/s; his own speed is 1000/HUNTER_STEP_MS = 16.1
+  var HUNTER_BREATH_HZ = 0.55;          // vs the thief's 0.9 — he is heavier
+  var HUNTER_BREATH = 0.03;
+
   /* THE GHOSTS (S32, Tim: "voeg ook alle andere monsters toe"). Four flying ghosts from the
    * Blender cast (assets/ghosts-small, 128-box copies of assets/ghost-<colour> so the plate is not
    * pushed out of texture memory — S28's 13k lesson). They have NO entity in the round: the tik is a
@@ -595,7 +642,11 @@
   var GHOST_COLOURS = ['cyan', 'violet', 'pink', 'white'];
   var GHOST_ART_SRC = function (c, k) { return 'assets/ghosts-small/' + c + '_' + k + '.png'; };
   var GHOST_ART_BOX = 128;
-  var GHOST_ART_RADIUS_CELLS = 1.25;    // manifest.art_radius_cells
+  /* S34 R7: a BOX radius, not the visible size. The walk and all four ghost clips share ONE bbox
+   * (assets/ghost-clips/SHARED-BBOX.json), because a clip that cuts in must not change the
+   * character's size — the walk now fills 0.4643/0.6863 = 0.677 of the box, so 1.85 * 0.677 = 1.25
+   * cells is still the ghost Tim sees. The thief's precedent is PLAYER_ART_RADIUS_CELLS 1.64. */
+  var GHOST_ART_RADIUS_CELLS = 1.85;    // manifest.art_radius_cells
   var GHOST_ART_LIFT_CELLS = 0.42;      // a hover over the lane (S32: Tim — 'ze moeten gewoon lopen zoals in Pac-Man'; the S26 'monsters fly' now only describes the tik dive)
   var GHOST_SPEED_CELLS_PER_S = 3.6;    // half the player's 7.2: a walker you can outpace
   var GHOST_SEED = 0x5aab;              // the lane walk is a hash of (this, ghost, step) — indexed by nothing that pays
@@ -642,6 +693,44 @@
   var GHOST_EYES_LEAD_MS = 83;          // 2 sheet frames at 24 fps
   var GHOST_LEAN_DEG = 12;
   var GHOST_LEAN_STRETCH = 0.06;
+
+  /* ── S34 · R7 — THE GHOSTS' OWN RIG ──────────────────────────────────────────────────────────
+   * Four keyed Blender clips per colour (tools/blender-clips-ghost.py, keyed ONCE on the shared
+   * ghost body and rendered for all four colours), on the SAME 6-column / 128-box contract as the
+   * walk sheet and in the SAME shared bbox, so a clip cutting in cannot move or resize the ghost:
+   *
+   *   taunt   30 f  a full 360° spin with a squash land and a wobbling settle. Cheeky, and it plays
+   *                 OVER the walk — the walker keeps moving, only the sheet changes.
+   *   sprint  12 f  the chase LOOP: leaning 28° forward, stretched 1.34, eyes wide and leading.
+   *                 The only clip that does not open on the rest pose — it is a cycle, not a beat.
+   *   strike  12 f  the dive-slam: 1.44/0.58 on impact, eyes squeezed shut, a bounce, then home.
+   *   spook   24 f  the near-miss: EYES HUGE, a 0.55 hop backwards, a hard landing, a giggle wobble.
+   *
+   * ⚠ PAINT ONLY. Every frame index below is a delta of play.clockMs; the two timestamps the walker
+   * writes (tauntAtMs / spookAtMs) come out of the step hash and the square the ghost stepped onto —
+   * state _qa-ghost-trace.mjs already covers — and nothing reads them but drawGhosts. No wall clock,
+   * no Math.random, and the tik's own timing (TIK_STRIKE_MS, the strike landing on contact) is
+   * untouched.
+   *
+   * GHOST_STRIKE_CLIP_MS is longer than TIK_STRIKE_MS on purpose: the slam and the bounce (frames
+   * 0..4) land inside the 180 ms the ghost stands on the player, and the recovery wobble plays over
+   * the first squares it walks away on — a follow-through, not a freeze. */
+  var GHOST_CLIPS = ['taunt', 'sprint', 'strike', 'spook'];
+  var GHOST_CLIP_FRAMES = { taunt: 30, sprint: 12, strike: 12, spook: 24 };
+  var GHOST_CLIP_SRC = function (c, clip, k) { return 'assets/ghost-clips/' + c + '/' + clip + '/small_' + k + '.png'; };
+  var GHOST_TAUNT_MS = 1250;            // 30 frames at PLAYER_ART_FPS
+  var GHOST_SPOOK_MS = 1000;            // 24 frames
+  var GHOST_STRIKE_CLIP_MS = 500;       // 12 frames; TIK_STRIKE_MS (180) covers frames 0..4
+  var GHOST_TAUNT_EVERY = 23;           // one square in 23, per ghost, off ghostHash(i, step)
+  var GHOST_SPOOK_CELLS = 1;            // 'passes within one square of the player'
+  var GHOST_SPOOK_COOLDOWN_MS = 5200;   // per ghost, so a ghost walking beside you does not spam it
+
+  /* E1 FOR THE GHOSTS (docs/ALIVENESS-MARIO-PARTY.md §2: 'the same for the ghosts at junctions').
+   * Anticipation into a turn and follow-through out of it, on top of the R4 lean, both read off
+   * g.prog — at GHOST_SPEED_CELLS_PER_S, prog IS the time into the square, so there is no clock. */
+  var GHOST_JUNCTION_MS = 120;
+  var GHOST_JUNCTION_SQUASH = 0.12;     // 12 % wider / shorter as it arrives at the turn cell
+  var GHOST_JUNCTION_STRETCH = 0.08;    // 8 % taller / narrower coming out of it
 
   /* ═════════════════════════════════════════════════════════════════════════
    * MOTION CONSTANTS — presentation, but not art. A sprite swap must not
@@ -1766,9 +1855,12 @@
     loomRaw: { U: null, D: null, L: null, R: null },   // R5: the pitched warden, as shipped
     loom: { U: null, D: null, L: null, R: null },      // the same four, LIT through the hunter's own light
     loomLoaded: 0,
+    hclipRaw: {}, hclip: {}, hclipLoaded: 0,              // R6: hclip[name][facing] = the warden's lit clip sheet
     clipRaw: {}, clip: {}, clipLoaded: 0,                 // clip[name][facing] = lit sheet
     ghost: {},                                            // ghost[colour][facing] = Image, raw (they are bright; no light)
     ghostLoaded: 0,
+    ghostClip: {},                                        // R7: ghostClip[colour][clip][facing] = Image, raw, same pipe as the walk
+    ghostClipLoaded: 0,
     playerRaw: { U: null, D: null, L: null, R: null }, // the four walk sheets as shipped
     player: { U: null, D: null, L: null, R: null },    // the same four, LIT — what is drawn
     playerLoaded: 0,                                    // how many LIT sheets are in
@@ -1803,6 +1895,14 @@
         buildLoomSprite(k);
       });
     });
+    /* R6: the warden's clips, through the SAME lit pipe and the same light as his walk and loom
+     * sheets — a clip that skipped the moonlight screen would be a different warden for 350 ms. */
+    HUNTER_CLIPS.forEach(function (clip) {
+      art.hclipRaw[clip] = { U: null, D: null, L: null, R: null }; art.hclip[clip] = { U: null, D: null, L: null, R: null };
+      PLAYER_ART_KEYS.forEach(function (k) {
+        art.hclipRaw[clip][k] = loadImage('hunter ' + clip + ' ' + k, HUNTER_CLIP_SRC(clip, k), function () { buildHunterClipSprite(clip, k); });
+      });
+    });
     PLAYER_CLIPS.forEach(function (clip) {
       art.clipRaw[clip] = { U: null, D: null, L: null, R: null }; art.clip[clip] = { U: null, D: null, L: null, R: null };
       PLAYER_ART_KEYS.forEach(function (k) {
@@ -1813,6 +1913,18 @@
       art.ghost[c] = { U: null, D: null, L: null, R: null };
       PLAYER_ART_KEYS.forEach(function (k) {
         var im = loadImage('ghost ' + c + ' ' + k, GHOST_ART_SRC(c, k), function () { art.ghost[c][k] = im; art.ghostLoaded += 1; });
+      });
+      /* R7: the four clip sheets per colour, through the SAME pipe as the walk sheet above (raw —
+       * the ghosts carry their own light) and counted in ghostClipsReady, which __artReady().all
+       * waits for. 64 more sheets in the load queue is exactly the S32 hazard that made the first
+       * gate sample land on a placeholder: the walk sheet holds until the whole clip set is in. */
+      art.ghostClip[c] = {};
+      GHOST_CLIPS.forEach(function (clip) {
+        art.ghostClip[c][clip] = { U: null, D: null, L: null, R: null };
+        PLAYER_ART_KEYS.forEach(function (k) {
+          var gi = loadImage('ghost ' + c + ' ' + clip + ' ' + k, GHOST_CLIP_SRC(c, clip, k),
+                             function () { art.ghostClip[c][clip][k] = gi; art.ghostClipLoaded += 1; });
+        });
       });
     });
     art.sign = loadImage('cash-out sign', SIGN_ART_SRC, function () { art.signReady = true; });
@@ -1858,6 +1970,30 @@
       g.drawImage(img, 0, 0);
     }
     return c;
+  }
+
+  /** S34 — THE LILAC SQUARE. Under load (every new sheet set makes it likelier), Chrome's
+   *  `drawImage(img)` of a just-loaded sheet can silently draw NOTHING: the image has fired onload
+   *  but is not decoded yet, and the 2D context treats it as a no-op. Inside litCanvas that leaves
+   *  the screen-fill ALONE — a flat #8e9ab4 at 0.40 over the whole sheet — which the board then
+   *  drew as a lilac SQUARE where the rope should be (rgb(82,75,94) at 100 % coverage = exactly
+   *  that fill over the board's (43,22,38); the play gate's 1b/7a flake, photographed S34).
+   *  So every lit sprite now goes through here: wait for `img.decode()` when it exists, light,
+   *  then PROVE the sheet was drawn — pixel (0,0) of a keyed sheet is transparent, and a flat fill
+   *  is not — and retry a few frames later if it was not. Timing only; nothing drawn changes. */
+  var LIT_RETRY_MS = 80, LIT_RETRIES = 60;
+  function litSprite(img, colour, alpha, mode, label, assign) {
+    var attempt = 0;
+    function build() {
+      var c = litCanvas(img, colour, alpha, mode);
+      var ok = true;
+      try { ok = c.getContext('2d').getImageData(0, 0, 1, 1).data[3] === 0; } catch (e) { ok = true; }
+      if (ok) { exportSprite(c, label, assign); return; }
+      attempt += 1;
+      if (attempt > LIT_RETRIES) { console.error('swoobah-xlplay: the ' + label + ' sheet never decoded — drawing it unlit-checked'); exportSprite(c, label, assign); return; }
+      root.setTimeout(build, LIT_RETRY_MS);
+    }
+    if (typeof img.decode === 'function') { img.decode().then(build, build); } else { build(); }
   }
 
   /* ⚠ WHY THE LIT SPRITES ARE HANDED TO THE BOARD AS IMAGES AND NOT AS THE
@@ -1906,9 +2042,9 @@
     [['ropeDropRaw', 'ropeDrop', 'drop'], ['ropeHangRaw', 'ropeHang', 'hang']].forEach(function (t) {
       var img = art[t[0]];
       if (!img || !img.naturalWidth || art[t[1]].dead || art[t[1]].live) return;
-      exportSprite(litCanvas(img, ROPE_DEAD_LIGHT, ROPE_DEAD_LIGHT_ALPHA, 'screen'),
+      litSprite(img, ROPE_DEAD_LIGHT, ROPE_DEAD_LIGHT_ALPHA, 'screen',
                    'dead rope ' + t[2], function (v) { art[t[1]].dead = v; });
-      exportSprite(litCanvas(img, ROPE_LIVE_FILL, ROPE_LIVE_IGNITE_ALPHA, 'source-atop'),
+      litSprite(img, ROPE_LIVE_FILL, ROPE_LIVE_IGNITE_ALPHA, 'source-atop',
                    'live rope ' + t[2], function (v) { art[t[1]].live = v; });
     });
   }
@@ -1916,7 +2052,7 @@
   function buildHunterSprite(k) {
     var img = art.hunterRaw[k];
     if (!img || !img.naturalWidth) return;
-    exportSprite(litCanvas(img, HUNTER_ART_LIGHT, HUNTER_ART_LIGHT_ALPHA, 'screen'),
+    litSprite(img, HUNTER_ART_LIGHT, HUNTER_ART_LIGHT_ALPHA, 'screen',
                  'hunter walk_' + k, function (v) {
                    if (!art.hunter[k]) art.hunterLoaded += 1;
                    art.hunter[k] = v;
@@ -1929,7 +2065,7 @@
   function buildLoomSprite(k) {
     var img = art.loomRaw[k];
     if (!img || !img.naturalWidth) return;
-    exportSprite(litCanvas(img, HUNTER_ART_LIGHT, HUNTER_ART_LIGHT_ALPHA, 'screen'),
+    litSprite(img, HUNTER_ART_LIGHT, HUNTER_ART_LIGHT_ALPHA, 'screen',
                  'hunter loom walk_' + k, function (v) {
                    if (!art.loom[k]) art.loomLoaded += 1;
                    art.loom[k] = v;
@@ -1937,10 +2073,23 @@
   }
   function loomArtReady() { return art.loomLoaded >= PLAYER_ART_KEYS.length; }
 
+  /** R6: one of the warden's clip sheets, lit exactly like his walk sheet. Counted only when the LIT
+   *  Image is in, so a clip never cuts in as a raw (unlit) sheet for a frame. */
+  function buildHunterClipSprite(clip, k) {
+    var img = art.hclipRaw[clip][k];
+    if (!img || !img.naturalWidth) return;
+    litSprite(img, HUNTER_ART_LIGHT, HUNTER_ART_LIGHT_ALPHA, 'screen',
+                 'hunter ' + clip + ' ' + k, function (v) {
+                   if (!art.hclip[clip][k]) art.hclipLoaded += 1;
+                   art.hclip[clip][k] = v;
+                 });
+  }
+  function hunterClipsReady() { return art.hclipLoaded >= HUNTER_CLIPS.length * PLAYER_ART_KEYS.length; }
+
   function buildClipSprite(clip, k) {
     var img = art.clipRaw[clip][k];
     if (!img || !img.naturalWidth) return;
-    exportSprite(litCanvas(img, PLAYER_ART_LIGHT, PLAYER_ART_LIGHT_ALPHA, 'screen'),
+    litSprite(img, PLAYER_ART_LIGHT, PLAYER_ART_LIGHT_ALPHA, 'screen',
                  'player ' + clip + ' ' + k, function (v) {
                    if (!art.clip[clip][k]) art.clipLoaded += 1;
                    art.clip[clip][k] = v;
@@ -1983,7 +2132,7 @@
   function buildPlayerSprite(k) {
     var img = art.playerRaw[k];
     if (!img || !img.naturalWidth) return;
-    exportSprite(litCanvas(img, PLAYER_ART_LIGHT, PLAYER_ART_LIGHT_ALPHA, 'screen'),
+    litSprite(img, PLAYER_ART_LIGHT, PLAYER_ART_LIGHT_ALPHA, 'screen',
                  'player walk_' + k, function (v) {
                    if (!art.player[k]) art.playerLoaded += 1;
                    art.player[k] = v;
@@ -2308,6 +2457,85 @@
     return play.hunterFacing || HUNTER_FACING_AT_SPAWN;
   }
 
+  /** R6 · WHICH CLIP SHEET AND WHICH FRAME the Buster shows at THIS instant.
+   *
+   *  A pure function of `h.stage` and `h.t` and nothing else — no wall clock, no random, no read of
+   *  the seal (13k). Returns null for the stages that show the walk sheet ('approach', 'approach2')
+   *  and for a hunter whose clip sheets are not all in and lit yet, so the existing flat + loom path
+   *  is what paints until then; a placeholder is never reached through here.
+   *
+   *  The frame is clamped into 0..PLAYER_ART_FRAMES-1 for the one-shots (the last frame is the pose
+   *  the clip hands over in, and holding it is correct) and wrapped for the 'caught' loop.
+   *
+   *  'caught' is two clips, in order: the lunge finishing (the reach and the impact are drawn while
+   *  he is already standing on you, because the lunge STAGE is a single 62 ms step) and then the
+   *  caught loop. Both are measured from h.t, which resets to 0 when 'caught' begins. */
+  function hunterClip(h) {
+    if (!h || !hunterClipsReady()) return null;
+    var F = PLAYER_ART_FRAMES;
+    function once(t, span) { return Math.max(0, Math.min(F - 1, Math.floor(t / span * F))); }
+    if (h.stage === 'search') return { clip: 'search', frame: once(h.t, HUNTER_SEARCH_MS) };
+    if (h.stage === 'lunge') return { clip: 'lunge', frame: once(h.t, HUNTER_CLIP_LUNGE_MS) };
+    if (h.stage === 'caught') {
+      var lt = HUNTER_STEP_MS + h.t;                    // the lunge clip carried on across the stage line
+      if (lt < HUNTER_CLIP_LUNGE_MS) return { clip: 'lunge', frame: once(lt, HUNTER_CLIP_LUNGE_MS) };
+      var ct = h.t - (HUNTER_CLIP_LUNGE_MS - HUNTER_STEP_MS);
+      return { clip: 'caught', frame: Math.floor(ct / HUNTER_CLIP_CAUGHT_MS * F) % F };
+    }
+    if (h.stage === 'withdraw') return { clip: 'withdraw', frame: once(h.t, HUNTER_CLIP_WITHDRAW_MS) };
+    return null;
+  }
+
+  /** R6: the VISOR's own envelope through a clip, as a fraction of full loom — the keyed emissive of
+   *  tools/blender-clips-warden.py, coarsely, so the additive blob follows the sheet instead of
+   *  fighting it. `u` is the clip's progress, 0..1. The search FLARE is the whole point of the search
+   *  clip and it has to read even when he is nowhere near the player, so this is maxed with the loom
+   *  weight rather than multiplied by it. */
+  function hunterClipGlow(clip, u) {
+    if (clip === 'search') {
+      if (u < 0.72) return 0.35;
+      if (u < 0.80) return 0.35 + (u - 0.72) / 0.08 * 0.65;
+      return Math.max(0.35, 1 - (u - 0.80) / 0.20 * 0.55);
+    }
+    if (clip === 'lunge') {
+      if (u < 0.10) return 0.30;
+      if (u < 0.22) return 0.30 + (u - 0.10) / 0.12 * 0.70;
+      return 0.75;
+    }
+    if (clip === 'caught') return 0.55 + 0.45 * (0.5 - 0.5 * Math.cos(u * TAU));
+    if (clip === 'withdraw') return Math.max(0, 0.9 - u / 0.34);
+    return 0;
+  }
+
+  /** R6: the ENGINE half of the warden's aliveness — a lean, a start coil, a hard settle and a slow
+   *  breath, all on h.t, composed on top of whatever sheet hunterClip() picked. Scale and rotation
+   *  only: it moves the PAINT, never a position, a speed or a hit radius. */
+  function hunterAlive(h) {
+    var sx = 1, sy = 1, rot = 0;
+    if (!h) return { sx: sx, sy: sy, rot: rot };
+    var st = h.stage, t = h.t;
+    if (st === 'approach' || st === 'approach2' || st === 'lunge' || st === 'withdraw') {
+      /* the lean, proportional to his speed — which the hunter rule holds constant, so this is a
+       * constant lean into the way he is walking, and it vanishes on a vertical leg */
+      var g = hunterSegment(h);
+      var lean = Math.min(1, (1000 / HUNTER_STEP_MS) / HUNTER_ALIVE_LEAN_REF) * HUNTER_ALIVE_LEAN_DEG * Math.PI / 180;
+      rot += (g.d[0] || 0) * lean;
+    }
+    if ((st === 'approach2' || st === 'lunge') && t < HUNTER_ALIVE_START_MS) {
+      var u = t / HUNTER_ALIVE_START_MS, k = Math.sin(u * Math.PI), f = (u < 0.5 ? 1 : -0.6);
+      sy *= 1 - HUNTER_ALIVE_SQUASH * k * f; sx *= 1 + HUNTER_ALIVE_SQUASH * 0.6 * k * f;
+    }
+    if (st === 'search' && t < HUNTER_ALIVE_SETTLE_MS) {
+      var v = t / HUNTER_ALIVE_SETTLE_MS, o = easeOutBack(v) - 1;
+      sy *= 1 - HUNTER_ALIVE_SQUASH * 1.1 * o * 3; sx *= 1 + HUNTER_ALIVE_SQUASH * 0.7 * o * 3;
+    }
+    if (st === 'search' || st === 'caught') {
+      var b = Math.sin(t / 1000 * HUNTER_BREATH_HZ * TAU);
+      sy *= 1 + HUNTER_BREATH * b; sx *= 1 - HUNTER_BREATH * 0.6 * b;
+    }
+    return { sx: sx, sy: sy, rot: rot };
+  }
+
   function drawHunter(ctx, x, y, s) {
     var r = HUNTER_RADIUS_CELLS * s;
     ctx.save();
@@ -2347,18 +2575,41 @@
      * MULTIPLIED, never reset to a literal 1: the tintfake control injects 0.99 on this context and a
      * reset would silence it. */
     var loomW = hunterLoomWeight();
-    if (loomW < HUNTER_LOOM_HARD) {
-      ctx.drawImage(art.hunter[face], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
+    /* R6 · THE RIG. The aliveness is a scale/rotate about the sprite's own BASE LINE (where the cloak
+     * meets the ground), the same anchor drawPlayer uses, so a squash never lifts him off the square.
+     * The shadow above is deliberately outside it: a breathing shadow reads as a bug. */
+    var hv = hunterAlive(play.hunter);
+    var cl = hunterClip(play.hunter);
+    var baseY = y - lift + ra * PLAYER_ART_FIT_FRAC;
+    ctx.save();
+    ctx.translate(x, baseY); ctx.rotate(hv.rot); ctx.scale(hv.sx, hv.sy); ctx.translate(-x, -baseY);
+    if (cl) {
+      /* A CLIP IS PLAYING. It replaces BOTH the flat and the loom sheet: the loom set is the walk pose
+       * pitched forward, and cross-fading it over a lunging or sweeping body would ghost two different
+       * poses over each other. The visor glow stays — it is the read that carries at 44 px — and takes
+       * the LOUDER of the loom weight and the clip's own keyed envelope, so the search flare fires
+       * even when he is six squares away and the loom weight is 0. */
+      var csx = (cl.frame % PLAYER_ART_COLS) * PLAYER_ART_BOX;
+      var csy = Math.floor(cl.frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
+      ctx.drawImage(art.hclip[cl.clip][face], csx, csy, PLAYER_ART_BOX, PLAYER_ART_BOX,
                     x - ra, y - lift - ra, 2 * ra, 2 * ra);
+      drawVisorGlow(ctx, face, x, y - lift - ra, ra,
+                    Math.max(loomW, hunterClipGlow(cl.clip, cl.frame / (PLAYER_ART_FRAMES - 1))), ht);
+    } else {
+      if (loomW < HUNTER_LOOM_HARD) {
+        ctx.drawImage(art.hunter[face], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
+                      x - ra, y - lift - ra, 2 * ra, 2 * ra);
+      }
+      if (loomW > 0) {
+        var ga = ctx.globalAlpha;
+        ctx.globalAlpha = ga * loomW;
+        ctx.drawImage(art.loom[face], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
+                      x - ra, y - lift - ra, 2 * ra, 2 * ra);
+        ctx.globalAlpha = ga;
+        drawVisorGlow(ctx, face, x, y - lift - ra, ra, loomW, ht);
+      }
     }
-    if (loomW > 0) {
-      var ga = ctx.globalAlpha;
-      ctx.globalAlpha = ga * loomW;
-      ctx.drawImage(art.loom[face], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
-                    x - ra, y - lift - ra, 2 * ra, 2 * ra);
-      ctx.globalAlpha = ga;
-      drawVisorGlow(ctx, face, x, y - lift - ra, ra, loomW, ht);
-    }
+    ctx.restore();
     ctx.restore();
   }
 
@@ -2403,6 +2654,11 @@
   }
 
   function ghostsReady() { return art.ghostLoaded >= GHOST_COLOURS.length * PLAYER_ART_KEYS.length; }
+  /* R7: 4 colours x 4 clips x 4 facings = 64 sheets. Until every one of them is in, ghostClip()
+   * returns null and the WALK sheet is what plays — a half-loaded clip set can never show. */
+  function ghostClipsReady() {
+    return art.ghostClipLoaded >= GHOST_COLOURS.length * GHOST_CLIPS.length * PLAYER_ART_KEYS.length;
+  }
 
   function ghostHash(i, step) {
     var h = (GHOST_SEED ^ (i * 0x9e3779b1) ^ (step * 0x85ebca6b)) >>> 0;
@@ -2431,8 +2687,26 @@
     var cells = ghostSpawnCells();
     play.ghosts = GHOST_COLOURS.map(function (c, i) {
       var cell = cells[i] || cells[0] || [SPAWN[0], SPAWN[1]];
-      return { col: cell[0], row: cell[1], dir: null, prog: 0, step: i * 7, pdir: null };
+      return { col: cell[0], row: cell[1], dir: null, prog: 0, step: i * 7, pdir: null,
+               tauntAtMs: -1e9, spookAtMs: -1e9, strikeAtMs: -1e9 };   // R7: three PAINT timestamps
     });
+  }
+  /** R7 · THE ALIVENESS BEATS. Called once, from updateGhosts, at the moment a ghost steps ONTO a
+   *  new square, and only when it is not chasing. It writes two timestamps that nothing but the
+   *  paint ever reads, out of state the ghost trace already covers — the square the ghost is on
+   *  against the player's square, and ghostHash(i, step), the same hash that picks the lane. So the
+   *  walker stays the pure function of (seed, ghost, step) that _qa-ghost-trace.mjs proves, and the
+   *  beats are the same in any two runs of the same seed.
+   *
+   *  A near-miss beats a taunt: a ghost that has just brushed past the thief is startled, not
+   *  cheeky, and the cooldown stops a ghost walking alongside the player spooking every square. */
+  function ghostBeat(g, i) {
+    var t = play.clockMs;
+    if (Math.abs(g.col - play.col) + Math.abs(g.row - play.row) <= GHOST_SPOOK_CELLS) {
+      if (t - g.spookAtMs >= GHOST_SPOOK_COOLDOWN_MS) g.spookAtMs = t;
+      return;
+    }
+    if (ghostHash(i, g.step) % GHOST_TAUNT_EVERY === 0 && t - g.tauntAtMs >= GHOST_TAUNT_MS) g.tauntAtMs = t;
   }
   /** `i` is the ghost's index; it is passed explicitly so ghostPeek (R4) can ask the same question
    *  of a PROBE object that is not in play.ghosts. Omitted, it is looked up as before. */
@@ -2478,17 +2752,18 @@
       if (chasing && k.strikeAtMs !== null) continue;   // striking: it stands on the player for TIK_STRIKE_MS
       var left = (chasing ? TIK_RUN_CELLS_PER_S : GHOST_SPEED_CELLS_PER_S) * (dtMs / 1000), guard = 0;
       while (left > 0 && guard++ < 128) {
-        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.prog = 0; g.dir = null; g.pdir = null; break; }
+        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.strikeAtMs = play.clockMs; g.prog = 0; g.dir = null; g.pdir = null; break; }
         if (!g.dir) { g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g); g.step += 1; g.pdir = null; if (!g.dir) break; }
         var need = 1 - g.prog;
         if (left < need) { g.prog += left; break; }
         left -= need;
         g.col += g.dir[0]; g.row += g.dir[1]; g.prog = 0;
         g.step += 1;
-        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.dir = null; g.pdir = null; break; }
+        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.strikeAtMs = play.clockMs; g.dir = null; g.pdir = null; break; }
         var od = g.dir;                                    // R4: the heading it came in on, for the turn-lean
         g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g);
         g.pdir = (od && g.dir && (g.dir[0] !== od[0] || g.dir[1] !== od[1])) ? od : null;
+        if (!chasing) ghostBeat(g, i);                     // R7: the taunt / spook timestamps (paint only)
       }
     }
   }
@@ -2552,20 +2827,69 @@
     if (!g || !g.dir) return;
     if (play.tik && play.tik.ghost === i) return;
     var per = 1000 / GHOST_SPEED_CELLS_PER_S;                 // ms to cross one square
+    /* R7 · E1 AT THE JUNCTIONS. Anticipation into the turn (squash: wider and shorter, ramping up
+     * over the last GHOST_JUNCTION_MS of the square it is crossing, but only if it is ACTUALLY going
+     * to turn there — ghostPeek answers that on a throwaway probe) and follow-through out of it
+     * (stretch: taller and narrower, decaying over the first GHOST_JUNCTION_MS of the new square).
+     * Both are read off g.prog, like the lean; both MULTIPLY into stretchX/stretchY so the R4 lean
+     * keeps its own effect and assertion 4's list of pose keys does not grow. */
+    var jx = 1, jy = 1, left = (1 - g.prog) * per;
+    if (left < GHOST_JUNCTION_MS) {
+      var nd = ghostPeek(g, i);
+      if (nd && (nd[0] !== g.dir[0] || nd[1] !== g.dir[1])) {
+        var q = 1 - left / GHOST_JUNCTION_MS;                 // 0 -> 1 as it arrives
+        jx *= 1 + GHOST_JUNCTION_SQUASH * q; jy *= 1 - GHOST_JUNCTION_SQUASH * q;
+      }
+    }
+    if (g.pdir && g.prog * per < GHOST_JUNCTION_MS) {
+      var r = 1 - g.prog * per / GHOST_JUNCTION_MS;           // 1 -> 0 leaving the turn cell
+      jx *= 1 - GHOST_JUNCTION_STRETCH * r; jy *= 1 + GHOST_JUNCTION_STRETCH * r;
+    }
+    if (jx !== 1 || jy !== 1) { out.stretchX = (out.stretchX || 1) * jx; out.stretchY = (out.stretchY || 1) * jy; }
     if (g.pdir) {
       var since = g.prog * per;
       if (since < GHOST_LEAN_MS) {
         var e = 1 - easeOutBack(since / GHOST_LEAN_MS);       // 1 at the turn, through 0 with an overshoot
         var v = ghostScreenDir(g, g.dir);
         out.lean = GHOST_LEAN_DEG * Math.PI / 180 * e * v[0];
-        out.stretchX = 1 + GHOST_LEAN_STRETCH * e * Math.abs(v[0]);
-        out.stretchY = 1 + GHOST_LEAN_STRETCH * e * Math.abs(v[1]);
+        out.stretchX = (out.stretchX || 1) * (1 + GHOST_LEAN_STRETCH * e * Math.abs(v[0]));   // R7: composed with the junction beat
+        out.stretchY = (out.stretchY || 1) * (1 + GHOST_LEAN_STRETCH * e * Math.abs(v[1]));
       }
     }
     if ((1 - g.prog) * per < GHOST_EYES_LEAD_MS) {             // the pupils get there two frames first
       var nd = ghostPeek(g, i);
       if (nd) out.dir = facingOf(nd);
     }
+  }
+
+  /** R7 · WHICH SHEET AND FRAME GHOST i SHOWS NOW. Priority, highest first:
+   *
+   *    strike   from g.strikeAtMs, once, over GHOST_STRIKE_CLIP_MS (the last frame is HELD if the
+   *             hold outlives the clip — it cannot today, TIK_STRIKE_MS is 180 and the clip 500)
+   *    sprint   while this ghost is the chaser and has not struck yet — a LOOP off the clock
+   *    spook    from g.spookAtMs, once, over GHOST_SPOOK_MS
+   *    taunt    from g.tauntAtMs, once, over GHOST_TAUNT_MS
+   *    (null)   the walk sheet
+   *
+   *  A pure function of play.clockMs and the ghost's own record; it mutates nothing, and the same
+   *  inputs give the same {clip, frame} in any two runs. Returns null until every clip sheet is in.
+   */
+  function ghostClip(i, g) {
+    if (!g || !ghostClipsReady()) return null;
+    var t = play.clockMs, k = play.tik;
+    var fr = function (clip, dt) {
+      return { clip: clip, frame: Math.max(0, Math.min(GHOST_CLIP_FRAMES[clip] - 1, Math.floor(dt / 1000 * PLAYER_ART_FPS))) };
+    };
+    var hit = t - g.strikeAtMs;
+    if (hit >= 0 && hit < GHOST_STRIKE_CLIP_MS) return fr('strike', hit);
+    if (k && k.ghost === i && k.strikeAtMs === null) {
+      return { clip: 'sprint', frame: Math.floor(t / 1000 * PLAYER_ART_FPS) % GHOST_CLIP_FRAMES.sprint };
+    }
+    var boo = t - g.spookAtMs;
+    if (boo >= 0 && boo < GHOST_SPOOK_MS) return fr('spook', boo);
+    var cheek = t - g.tauntAtMs;
+    if (cheek >= 0 && cheek < GHOST_TAUNT_MS) return fr('taunt', cheek);
+    return null;
   }
 
   /** Ghost i on screen: patrol pose, or — while it is the one striking — the dive/strike/return
@@ -2594,8 +2918,6 @@
   function drawGhosts(ctx, layer) {
     if (!ghostsReady() || play.ghostsHidden) return;
     var frame = Math.floor(play.clockMs / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES;
-    var sx = (frame % PLAYER_ART_COLS) * GHOST_ART_BOX;
-    var sy = Math.floor(frame / PLAYER_ART_COLS) * GHOST_ART_BOX;
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -2604,9 +2926,16 @@
       if ((layer === 'strike') !== striking) continue;
       var g = ghostScreen(i);
       var ra = GHOST_ART_RADIUS_CELLS * g.sq;
+      /* R7: which sheet is playing decides how much of the ENGINE's own acting is still wanted.
+       * The keyed clips already carry the sprint's stretch and the strike's squash — doubling them
+       * on top of the sheet is what makes a rig read as rubber — so the engine's two shorthand
+       * deformations stand down while a clip plays. The breath stays: it is the idle, and the
+       * clips are one-shots over it. The warm ring flash below is engine work and stays. */
+      var cl = ghostClip(i, play.ghosts[i]);
       var br = Math.sin(play.clockMs / 1000 * ALIVE_BREATH_HZ * TAU + i * 1.7);   // four phases: no two breathe together
-      var wsq = (1 + 0.18 * g.squash) * (1 - ALIVE_BREATH * 0.6 * br), hsq = (1 - 0.22 * g.squash) * (1 + ALIVE_BREATH * br);
-      if (g.chasing && !g.strike) { wsq *= 0.88; hsq *= 1.15; }           // the sprint: tall and narrow
+      var sqz = cl ? 0 : g.squash;
+      var wsq = (1 + 0.18 * sqz) * (1 - ALIVE_BREATH * 0.6 * br), hsq = (1 - 0.22 * sqz) * (1 + ALIVE_BREATH * br);
+      if (g.chasing && !g.strike && !cl) { wsq *= 0.88; hsq *= 1.15; }    // the sprint, when no sprint SHEET is in yet
       if (g.strike) {
         ctx.fillStyle = TIK_FLASH;
         ctx.beginPath(); ctx.arc(g.x, g.y, ra * (0.6 + 0.5 * g.squash), 0, TAU); ctx.fill();
@@ -2623,7 +2952,11 @@
         var by = g.y - g.lift * g.sq + ra * hsq;
         ctx.save(); ctx.translate(g.x, by); ctx.rotate(lean); ctx.translate(-g.x, -by);
       }
-      ctx.drawImage(art.ghost[GHOST_COLOURS[i]][g.dir], sx, sy, GHOST_ART_BOX, GHOST_ART_BOX,
+      var fr = cl ? cl.frame : frame;
+      var sheet = cl ? art.ghostClip[GHOST_COLOURS[i]][cl.clip][g.dir] : art.ghost[GHOST_COLOURS[i]][g.dir];
+      var sx = (fr % PLAYER_ART_COLS) * GHOST_ART_BOX;
+      var sy = Math.floor(fr / PLAYER_ART_COLS) * GHOST_ART_BOX;
+      ctx.drawImage(sheet, sx, sy, GHOST_ART_BOX, GHOST_ART_BOX,
                     g.x - ra * wsq, g.y - g.lift * g.sq - ra * hsq, 2 * ra * wsq, 2 * ra * hsq);
       if (lean) ctx.restore();
     }
@@ -2869,13 +3202,18 @@
       var rope = !!(art.ropeDrop.dead && art.ropeDrop.live && art.ropeHang.dead && art.ropeHang.live);
       var pellets = !B.pelletsReady || B.pelletsReady();
       var r = { player: playerArtReady(), hunter: hunterArtReady(), loom: loomArtReady(), ghosts: ghostsReady(), rope: rope, pellets: pellets, clips: clipsReady(),
-                loaded: art.playerLoaded, hunterLoaded: art.hunterLoaded, loomLoaded: art.loomLoaded, ghostLoaded: art.ghostLoaded };
-      r.all = r.player && r.hunter && r.loom && r.ghosts && r.rope && r.pellets && r.clips;
+                hunterClips: hunterClipsReady(),
+                loaded: art.playerLoaded, hunterLoaded: art.hunterLoaded, loomLoaded: art.loomLoaded, ghostLoaded: art.ghostLoaded,
+                hunterClipLoaded: art.hclipLoaded,
+                ghostClips: ghostClipsReady(), ghostClipLoaded: art.ghostClipLoaded };
+      r.all = r.player && r.hunter && r.loom && r.ghosts && r.rope && r.pellets && r.clips && r.hunterClips && r.ghostClips;
       return r;
     },
     __ghostScreen: function (i) { return ghostScreen(i); },
+    __ghostClip: function (i) { return play.ghosts ? ghostClip(i, play.ghosts[i]) : null; },   // R7
     __hunterLoom: function () { return hunterLoomWeight(); },      // R5: the loom weight the paint is using now
     __ropeSpriteReady: function (isLive) { return !!ropeSprite(!!isLive); },
     __playerClip: function () { return playerClip(); },
+    __hunterClip: function () { return hunterClip(play.hunter); },   // R6: the sheet + frame the Buster is painting now
   };
 })(typeof window !== 'undefined' ? window : globalThis);

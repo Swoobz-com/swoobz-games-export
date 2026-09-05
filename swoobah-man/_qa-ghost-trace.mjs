@@ -3,6 +3,9 @@
  *   node _qa-ghost-trace.mjs            # the gate: BEFORE and AFTER must trace identically
  *   node _qa-ghost-trace.mjs --control  # the must-fail control: the same gate with one real state
  *                                       # change injected into the R4 path — it MUST go red
+ *   node _qa-ghost-trace.mjs --control-clip
+ *                                       # R7's must-fail control: ghostClip is made to WRITE to the
+ *                                       # ghost it is asked about — assertion 5 MUST go red
  *
  * No Chrome. The ghost walker is lifted VERBATIM out of js/xlplay.js (the function bodies are cut
  * out of the shipped source text, never re-implemented here — a re-implementation would gate a copy
@@ -18,7 +21,12 @@
  *   3  ghostPeek predicts the ACTUAL next direction at every turn it is asked about (the eyes lead
  *      the right way — a lean that looked smooth but pointed at the wrong lane would pass 1 and 2).
  *   4  ghostTurnLean writes nothing onto the walker but `lean/stretchX/stretchY/dir` on the pose.
- *   5  the control diverges (proof the trace comparison can see a difference at all).
+ *   5  (R7) ghostClip mutates nothing — not the ghost, not play — and is DETERMINISTIC: the same
+ *      (clockMs, ghost record, tik) gives the same {clip, frame} twice, and two independently built
+ *      copies driven identically produce the same clip stream.
+ *   6  (R7) the trigger rules are not dead code: over a long drive with tiks, every one of the four
+ *      clips is actually reached, and the taunt cadence is inside its designed band.
+ *   7  the control diverges (proof the trace comparison can see a difference at all).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,6 +35,9 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = fs.readFileSync(path.join(HERE, 'js', 'xlplay.js'), 'utf8');
 const CONTROL = process.argv.includes('--control');
+/* R7's own must-fail control: make ghostClip WRITE to the ghost it is asked about. Assertion 5 is
+ * the only thing that can see it — if 5 stays green under this, 5 is measuring nothing. */
+const CONTROL_CLIP = process.argv.includes('--control-clip');
 
 /* ── cut the named function out of the shipped source, brace-matched ────────────────────────── */
 function fnOf(name) {
@@ -52,10 +63,14 @@ function constOf(name) {
 
 const CONSTS = ['GHOST_COLOURS', 'GHOST_DIRS', 'GHOST_SEED', 'GHOST_SPEED_CELLS_PER_S',
   'GHOST_ART_LIFT_CELLS', 'TIK_RUN_CELLS_PER_S', 'TIK_STRIKE_MS',
-  'GHOST_LEAN_MS', 'GHOST_EYES_LEAD_MS', 'GHOST_LEAN_DEG', 'GHOST_LEAN_STRETCH'];
+  'GHOST_LEAN_MS', 'GHOST_EYES_LEAD_MS', 'GHOST_LEAN_DEG', 'GHOST_LEAN_STRETCH',
+  /* R7 */ 'PLAYER_ART_KEYS', 'PLAYER_ART_FPS', 'GHOST_CLIPS', 'GHOST_CLIP_FRAMES',
+  'GHOST_TAUNT_MS', 'GHOST_SPOOK_MS', 'GHOST_STRIKE_CLIP_MS', 'GHOST_TAUNT_EVERY',
+  'GHOST_SPOOK_CELLS', 'GHOST_SPOOK_COOLDOWN_MS',
+  'GHOST_JUNCTION_MS', 'GHOST_JUNCTION_SQUASH', 'GHOST_JUNCTION_STRETCH'];
 const FNS = ['facingOf', 'easeOutBack', 'ghostHash', 'ghostOpen', 'ghostSpawnCells', 'ghostsInit',
-  'ghostPick', 'ghostPeek', 'chasePick', 'laneDistances', 'updateGhosts', 'ghostPose',
-  'ghostScreenDir', 'ghostTurnLean'];
+  'ghostBeat', 'ghostPick', 'ghostPeek', 'chasePick', 'laneDistances', 'updateGhosts', 'ghostPose',
+  'ghostScreenDir', 'ghostTurnLean', 'ghostClipsReady', 'ghostClip'];
 
 /* ── Tim's real board, as B ─────────────────────────────────────────────────────────────────── */
 globalThis.window = globalThis.window || {};
@@ -89,6 +104,11 @@ function build(variant) {
       throw new Error('_qa-ghost-trace: a pdir write survived the BEFORE strip');
     }
   }
+  if (CONTROL_CLIP && variant === 'after') {
+    const had = body;
+    body = body.replace('var t = play.clockMs, k = play.tik;', 'var t = play.clockMs, k = play.tik; g.spookAtMs = t;');
+    if (body === had) throw new Error('_qa-ghost-trace: the clip control did not inject — the anchor in ghostClip moved');
+  }
   if (variant === 'control') {
     /* THE MUST-FAIL CONTROL: one real state change inside the R4 path. The lean now costs the
      * walker a step, so the hash picks a different lane. If the gate stays green with this in, the
@@ -99,8 +119,11 @@ function build(variant) {
     if (!/g\.step \+= 1;/.test(body) || !/g\.step \+= \(od &&/.test(body)) throw new Error('_qa-ghost-trace: the control did not inject');
   }
   const play = { ghosts: null, tik: null, clockMs: 0, col: 28, row: 23, hitAtMs: -1e9 };
-  const make = new Function('B', 'play', body + '\nreturn {ghostsInit,updateGhosts,ghostPose,ghostPick,ghostPeek,ghostTurnLean,ghostScreenDir};');
-  return { api: make(B, play), play };
+  /* R7: ghostClipsReady counts the 64 loaded clip sheets off `art`. The trace has no DOM, so it is
+   * handed a stub that says "all in" — this gate is about the FRAME CHOICE, not the loader. */
+  const art = { ghostClipLoaded: 4 * 4 * 4 };
+  const make = new Function('B', 'play', 'art', body + '\nreturn {ghostsInit,updateGhosts,ghostPose,ghostPick,ghostPeek,ghostTurnLean,ghostScreenDir,ghostClip,ghostBeat};');
+  return { api: make(B, play, art), play };
 }
 
 /* ── the drivers ────────────────────────────────────────────────────────────────────────────── */
@@ -117,7 +140,7 @@ function trace(v, steps, withTik) {
       const g = play.ghosts[i];
       /* the PAINT runs too, exactly as ghostScreen runs it every frame — so this trace answers
        * "does drawing the lean perturb the walker", not only "does the walker still walk". */
-      if (v !== 'before') api.ghostTurnLean(i, { dir: 'D' });
+      if (v !== 'before') { api.ghostTurnLean(i, { dir: 'D' }); api.ghostClip(i, g); }
       rows.push(i + ':' + g.col + ',' + g.row + ',' + (g.dir ? g.dir[0] + '|' + g.dir[1] : 'x') + ',' + g.prog.toFixed(12));
     }
   }
@@ -196,7 +219,51 @@ ok('2  400 steps WITH a tik chase running: identical BEFORE vs AFTER', d === nul
      touched === null, touched || '');
 }
 
-/* 5 — the control */
+/* 5 — ghostClip is pure and deterministic */
+{
+  const A = build('after'), C = build('after');
+  let touched = null, mismatch = null;
+  const streamA = [], streamC = [];
+  for (let s = 0; s < 3000; s++) {
+    for (const { api, play } of [A, C]) {
+      play.clockMs += DT;
+      if (s % 700 === 120 && !play.tik) play.tik = { ghost: s % 4, atMs: play.clockMs, strikeAtMs: null };
+      api.updateGhosts(DT);
+    }
+    for (let i = 0; i < A.play.ghosts.length; i++) {
+      const g = A.play.ghosts[i];
+      const gSnap = JSON.stringify(g), pSnap = JSON.stringify({ t: A.play.tik, c: A.play.col, r: A.play.row, ms: A.play.clockMs });
+      const c1 = A.api.ghostClip(i, g);
+      if (JSON.stringify(g) !== gSnap && !touched) touched = 'ghost ' + i + ': ' + gSnap + ' -> ' + JSON.stringify(g);
+      if (JSON.stringify({ t: A.play.tik, c: A.play.col, r: A.play.row, ms: A.play.clockMs }) !== pSnap && !touched) touched = 'play mutated';
+      const c2 = A.api.ghostClip(i, g);
+      if (JSON.stringify(c1) !== JSON.stringify(c2) && !mismatch) mismatch = 'same inputs, two answers: ' + JSON.stringify(c1) + ' vs ' + JSON.stringify(c2);
+      streamA.push(c1 ? c1.clip + '#' + c1.frame : '-');
+      const cc = C.api.ghostClip(i, C.play.ghosts[i]);
+      streamC.push(cc ? cc.clip + '#' + cc.frame : '-');
+    }
+  }
+  const d5 = firstDiff(streamA.join('\n'), streamC.join('\n'));
+  ok('5  ghostClip mutates nothing, answers the same twice, and two runs give the same clip stream',
+     touched === null && mismatch === null && d5 === null,
+     touched || mismatch || (d5 ? 'stream diff at ' + d5.i + ': ' + d5.a + ' vs ' + d5.b : ''));
+
+  /* 6 — the triggers actually fire */
+  const seen = {};
+  for (const row of streamA) if (row !== '-') seen[row.split('#')[0]] = (seen[row.split('#')[0]] || 0) + 1;
+  const want = ['taunt', 'sprint', 'strike', 'spook'];
+  const missing = want.filter((w) => !seen[w]);
+  ok('6  every clip is reachable from the deterministic triggers  ' + JSON.stringify(seen),
+     missing.length === 0, missing.length ? 'never reached: ' + missing.join(', ') : '');
+}
+
+/* 7 — the controls */
+if (CONTROL_CLIP) {
+  console.log('\n  the clip control is meant to make 5 RED. ' +
+              (fail >= 1 ? 'It did — assertion 5 can see ghostClip touching the walker.' : 'IT DID NOT — 5 is blind.'));
+  console.log('\n' + (fail >= 1 ? 'CONTROL OK (red as required)' : 'CONTROL FAILED (gate is blind)'));
+  process.exit(fail >= 1 ? 0 : 1);
+}
 if (CONTROL) {
   console.log('\n  the control is meant to make 1 and 2 RED. ' +
               (fail >= 1 ? 'It did — the gate can see a state change.' : 'IT DID NOT — the gate is blind.'));

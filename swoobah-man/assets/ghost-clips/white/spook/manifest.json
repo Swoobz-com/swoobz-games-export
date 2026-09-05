@@ -1,0 +1,92 @@
+{
+  "box": 256,
+  "fit": 221,
+  "cols": 6,
+  "frames": 24,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        18,
+        36,
+        494,
+        497
+      ],
+      "scale": 0.4643,
+      "tile_wh": [
+        221,
+        214
+      ],
+      "bob_px_256": 53,
+      "rows": 4,
+      "tag": "ghost_white_spookL",
+      "frames": 24
+    },
+    "U": {
+      "common_bbox": [
+        18,
+        36,
+        494,
+        497
+      ],
+      "scale": 0.4643,
+      "tile_wh": [
+        221,
+        214
+      ],
+      "bob_px_256": 53,
+      "rows": 4,
+      "tag": "ghost_white_spookU",
+      "frames": 24
+    },
+    "D": {
+      "common_bbox": [
+        18,
+        36,
+        494,
+        497
+      ],
+      "scale": 0.4643,
+      "tile_wh": [
+        221,
+        214
+      ],
+      "bob_px_256": 56,
+      "rows": 4,
+      "tag": "ghost_white_spookD",
+      "frames": 24
+    },
+    "R": {
+      "common_bbox": [
+        18,
+        36,
+        494,
+        497
+      ],
+      "scale": 0.4643,
+      "tile_wh": [
+        221,
+        214
+      ],
+      "bob_px_256": 53,
+      "rows": 4,
+      "tag": "ghost_white_spookL (mirrored)",
+      "frames": 24
+    }
+  },
+  "art_radius_cells": 1.85,
+  "shared_bbox_512": [
+    18,
+    36,
+    494,
+    497
+  ],
+  "clip": "spook"
+}

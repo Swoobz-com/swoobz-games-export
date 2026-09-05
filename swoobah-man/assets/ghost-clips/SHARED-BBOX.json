@@ -1,0 +1,14 @@
+{
+ "union_bbox_512": [
+  18,
+  36,
+  494,
+  497
+ ],
+ "walk_scale_before_D": 0.6863,
+ "walk_scale_after": 0.4643,
+ "radius_compensation": 1.4781,
+ "GHOST_ART_RADIUS_CELLS": 1.85,
+ "visible_radius_cells": 1.2516,
+ "note": "ONE bbox for the ghost WALK and all four ghost CLIPS, in all four colours and all four directions, symmetric about x=256 so R stays the mirror of L. The clips overflow the walk's own box (the spook hop is 0.55 units up, the strike squash is 1.44 wide), and a clip that cuts in must not change the character's size -- so the walk was rebuilt on the union and GHOST_ART_RADIUS_CELLS was raised from 1.25 to 1.85 to keep the VISIBLE ghost at 1.25 cells (the thief's S32 precedent, assets/player-clips/SHARED-BBOX.json)."
+}

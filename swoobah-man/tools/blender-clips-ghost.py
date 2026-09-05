@@ -1,0 +1,182 @@
+"""blender-clips-ghost.py -- the FOUR GHOSTS' own Mario-Party clips (S34), keyed on the procedural
+ghost roots already in output/blender/cast.blend, in frame ranges nothing else uses.
+
+The four colours share ONE body (build_ghost in tools/blender-cast.py differs only in the material),
+so the keys are written ONCE here and applied to whichever `ghost_<colour>_root` is being rendered --
+the pose tables below are colour-free; only the object NAMES carry the colour.
+
+  taunt   301..330  (30 f)  a cheeky wiggle while patrolling: wind-up, a FULL 360 deg yaw spin with the
+                            skirt flaring, the pupils rolling up and round, an overshoot, a squash LAND
+                            and a settling wobble. f29 is the rest pose again (yaw 360 == yaw 0).
+  sprint  341..353  (12 f + a closing key at 353)  THE CHASE LOOP -- the only clip that does NOT start
+                            from rest: a held run pose (26 deg forward lean, z-stretch 1.30, y 1.10 so the
+                            skirt streams back, eyes wide and pushed forward) with a 4-frame bob, three
+                            whole cycles over the 12 frames so it loops by construction.
+  strike  361..372  (12 f)  the dive-slam: down on f1, IMPACT on f2 (1.40/0.60 squash, eyes squeezed
+                            shut), held on f3, a bounce on f4-5, then the wobble home; f11 == f0.
+                            TIK_STRIKE_MS is 180 ms = frames 0..4, so the slam lands inside the hold and
+                            the recovery plays over the first squares it walks away on.
+  spook   381..404  (24 f)  the near-miss: a startled squash, EYES HUGE, a 0.50 hop with a recoil lean,
+                            a hard landing squash and a giggling left-right wobble home. f23 == f0.
+
+Anchor lock is by CONSTRUCTION, not by hand: the walk loop (animate() in blender-cast.py) keys frame 1
+at root loc/rot/scale identity, and every one-shot here opens and closes on that same identity -- so
+f0 of taunt/strike/spook is the same pose as f0 of the walk sheet, and the sheets hand over without a
+jump. Nothing here is ever saved into cast.blend (the S32 R3 rule): the keys are re-inserted, idempotently,
+by every headless render.
+
+    blender -b output/blender/cast.blend --python tools/blender-clips-ghost.py -- render cyan taunt D,U,L
+      -> output/blender/ghost_<colour>_<clip>/<DIR>/fNNN.png
+         then  tools/blender-post.py ghost_<colour>_<clip> D,U,L            (the ghosts' post is the DEFAULT
+               --lift 1.0 --gamma 1.0 --bloom 0.55 --radius 7; recovered numerically S34 and byte-exact)
+         then  tools/build-sheets.py --out assets/ghost-clips/<colour>/<clip> --every 1 --frames <n>
+               --D ghost_<colour>_<clip>D --U ...U --L ...L --bbox <the shared ghost bbox>
+"""
+import bpy, math, os, sys
+
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+if '--' in sys.argv: sys.argv = sys.argv[:sys.argv.index('--')]
+SM = r'C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man'
+exec(open(os.path.join(SM, 'tools', 'blender-cast.py'), encoding='utf-8').read())
+
+# clip -> (first frame, frame count)
+CLIPS = {'taunt': (301, 30), 'sprint': (341, 12), 'strike': (361, 12), 'spook': (381, 24)}
+
+D = math.radians
+
+# --- the pose tables --------------------------------------------------------------------------
+# one row = (offset frame, loc_x, loc_z, rot_x_deg, rot_z_deg, sx, sy, sz, eye, pupil, pupil_dx, pupil_dz)
+#   eye / pupil are MULTIPLIERS on the object's own base scale; pupil_dx/dz move the pupils inside
+#   the eye whites (the eye-roll and the wide-eyed lead). Everything else is on the root.
+#   loc_x is the lateral shuffle -- v1 had none and every tail read as DEAD at 40 px (contact sheets
+#   output/blender/ghost_clips/contact-*.png, take 1): a settle that only changes scale is invisible
+#   once the body is 40 px wide, so every wobble here moves the body sideways AND twists it.
+TAUNT = [
+    (0,   0.00, 0.00,  0,   0, 1.00, 1.00, 1.00, 1.00, 1.00,  0.00,  0.00),
+    (2,   0.00, 0.00,  0, -30, 1.14, 1.14, 0.84, 1.10, 0.86,  0.00,  0.06),   # wind-up, pupils flick up
+    (4,   0.00, 0.18,  0,  50, 0.92, 0.92, 1.16, 1.20, 0.90,  0.06,  0.10),   # launch, the eyes roll
+    (6,   0.00, 0.14,  0, 135, 1.08, 1.08, 1.00, 1.20, 0.90,  0.00,  0.11),
+    (8,   0.00, 0.12,  0, 220, 1.12, 1.12, 0.96, 1.20, 0.90, -0.06,  0.10),   # skirt flare, mid-spin
+    (10,  0.00, 0.10,  0, 305, 1.06, 1.06, 1.02, 1.14, 0.94,  0.00,  0.06),
+    (12,  0.00, 0.04,  0, 374, 0.94, 0.94, 1.12, 1.06, 1.00,  0.00,  0.02),   # overshoot past the full turn
+    (14,  0.00,-0.02,  0, 346, 1.30, 1.30, 0.70, 0.70, 1.15,  0.00, -0.05),   # squash LAND, eyes pinch
+    (16,  0.06, 0.22,  0, 372, 0.88, 0.88, 1.18, 1.20, 1.05,  0.00,  0.03),   # rebound hop, drifting right
+    (18, -0.05, 0.00,  0, 340, 1.22, 1.22, 0.80, 1.00, 1.00,  0.00,  0.00),   # lands again, shoved left
+    (20,  0.05, 0.12,  8, 378, 0.93, 0.93, 1.12, 1.06, 1.00,  0.03,  0.02),
+    (22, -0.04, 0.00, -6, 344, 1.16, 1.16, 0.86, 1.00, 1.00, -0.03,  0.00),
+    (24,  0.03, 0.06,  5, 372, 0.97, 0.97, 1.05, 1.02, 1.00,  0.02,  0.00),
+    (26, -0.02, 0.00, -3, 352, 1.08, 1.08, 0.94, 1.00, 1.00, -0.01,  0.00),
+    (28,  0.00, 0.02,  0, 362, 1.00, 1.00, 1.00, 1.00, 1.00,  0.00,  0.00),
+    (29,  0.00, 0.00,  0, 360, 1.00, 1.00, 1.00, 1.00, 1.00,  0.00,  0.00),   # == frame 0 (yaw 2*pi)
+]
+# the run: a HELD pose with a 4-frame bob. sy 1.12 elongates front-to-back -> the skirt streams behind
+# the 28 deg forward lean; sz 1.34 is the "stretched forward >= 1.25". Eyes wide, forward, leading.
+SPRINT = [
+    (0,   0.05, 0.26, 28,   6, 0.84, 1.12, 1.34, 1.28, 1.32, 0.00, -0.03),
+    (2,  -0.05, 0.00, 20,  -6, 0.98, 1.04, 1.16, 1.22, 1.26, 0.00, -0.02),
+    (4,   0.05, 0.26, 28,   6, 0.84, 1.12, 1.34, 1.28, 1.32, 0.00, -0.03),
+    (6,  -0.05, 0.00, 20,  -6, 0.98, 1.04, 1.16, 1.22, 1.26, 0.00, -0.02),
+    (8,   0.05, 0.26, 28,   6, 0.84, 1.12, 1.34, 1.28, 1.32, 0.00, -0.03),
+    (10, -0.05, 0.00, 20,  -6, 0.98, 1.04, 1.16, 1.22, 1.26, 0.00, -0.02),
+    (12,  0.05, 0.26, 28,   6, 0.84, 1.12, 1.34, 1.28, 1.32, 0.00, -0.03),   # closing key, never rendered
+]
+STRIKE = [
+    (0,   0.00, 0.00,  0,   0, 1.00, 1.00, 1.00, 1.00, 1.00, 0.00,  0.00),
+    (1,   0.00, 0.22, 42,   0, 0.80, 1.16, 1.32, 1.20, 1.30, 0.00, -0.03),   # the dive, still stretched
+    (2,   0.00,-0.12,  0,   0, 1.44, 1.44, 0.58, 0.10, 0.08, 0.00,  0.00),   # IMPACT: eyes squeezed shut
+    (3,   0.00,-0.08,  0,   0, 1.36, 1.36, 0.62, 0.10, 0.08, 0.00,  0.00),   # held one frame (the hit-stop)
+    (4,   0.00, 0.32,  0,   0, 0.82, 0.82, 1.28, 0.60, 0.70, 0.00,  0.02),   # bounce off the blow
+    (5,   0.06, 0.08,  0,  14, 1.22, 1.22, 0.80, 1.25, 1.18, 0.00,  0.00),   # eyes pop back open
+    (6,  -0.05, 0.18,  0, -12, 0.92, 0.92, 1.12, 1.12, 1.06, 0.00,  0.00),
+    (7,   0.04, 0.02,  0,   9, 1.14, 1.14, 0.88, 1.05, 1.02, 0.00,  0.00),
+    (8,  -0.02, 0.04,  0,  -5, 0.96, 0.96, 1.05, 1.00, 1.00, 0.00,  0.00),
+    (9,   0.01, 0.00,  0,   3, 1.05, 1.05, 0.97, 1.00, 1.00, 0.00,  0.00),
+    (10,  0.00, 0.00,  0,   0, 1.00, 1.00, 1.00, 1.00, 1.00, 0.00,  0.00),
+    (11,  0.00, 0.00,  0,   0, 1.00, 1.00, 1.00, 1.00, 1.00, 0.00,  0.00),   # == frame 0
+]
+SPOOK = [
+    (0,   0.00, 0.00,  0,   0, 1.00, 1.00, 1.00, 1.00, 1.00, 0.00,  0.00),
+    (2,   0.00, 0.00,  0,   0, 1.20, 1.20, 0.80, 1.15, 0.80, 0.00,  0.00),   # the flinch (anticipation)
+    (3,   0.00, 0.06, -5,   0, 1.06, 1.06, 0.96, 1.70, 1.55, 0.00,  0.02),   # EYES HUGE
+    (5,   0.00, 0.55,-12,   8, 0.84, 0.84, 1.24, 1.70, 1.55, 0.00,  0.03),   # the HOP, recoiling back
+    (7,   0.06, 0.56, -9,  18, 0.88, 0.88, 1.20, 1.62, 1.50, 0.02,  0.03),
+    (9,  -0.04, 0.24, -2, -12, 0.94, 0.94, 1.10, 1.45, 1.32, 0.00,  0.01),   # falling
+    (11,  0.00,-0.02,  0,   0, 1.34, 1.34, 0.66, 1.25, 1.18, 0.00, -0.03),   # LANDING squash
+    (13,  0.10, 0.14,  0, -24, 0.92, 0.92, 1.14, 1.16, 1.10, -0.04, 0.00),   # the giggle: hop right,
+    (15, -0.09, 0.00,  0,  22, 1.18, 1.18, 0.84, 1.12, 1.08,  0.04, 0.00),   # twist left, shuffle back
+    (17,  0.07, 0.10,  0, -16, 0.96, 0.96, 1.06, 1.08, 1.04, -0.03, 0.00),
+    (19, -0.05, 0.00,  0,  12, 1.10, 1.10, 0.90, 1.04, 1.02,  0.02, 0.00),
+    (21,  0.02, 0.04,  0,  -5, 0.99, 0.99, 1.01, 1.00, 1.00,  0.00, 0.00),
+    (23,  0.00, 0.00,  0,   0, 1.00, 1.00, 1.00, 1.00, 1.00,  0.00, 0.00),   # == frame 0
+]
+TABLE = {'taunt': TAUNT, 'sprint': SPRINT, 'strike': STRIKE, 'spook': SPOOK}
+
+
+def key_clips(colour='cyan'):
+    """Insert every clip's keys on ghost_<colour>_root and its eyes/pupils. Idempotent."""
+    O = bpy.data.objects
+    root = O['ghost_%s_root' % colour]
+    eyes = [O['ghost_%s_eye-0' % colour], O['ghost_%s_eye+0' % colour]]
+    pups = [O['ghost_%s_pupil-0' % colour], O['ghost_%s_pupil+0' % colour]]
+    base = {o.name: (tuple(o.location), tuple(o.scale)) for o in eyes + pups}
+    for clip in CLIPS:
+        a = CLIPS[clip][0]
+        for row in TABLE[clip]:
+            o, lx, lz, rx, rz, sx, sy, sz, ke, kp, pdx, pdz = row
+            f = a + o
+            root.location = (lx, 0, lz)
+            root.rotation_euler = (D(rx), 0, D(rz))
+            root.scale = (sx, sy, sz)
+            root.keyframe_insert('location', frame=f)
+            root.keyframe_insert('rotation_euler', frame=f)
+            root.keyframe_insert('scale', frame=f)
+            for e in eyes:
+                bl, bs = base[e.name]
+                e.scale = (bs[0] * ke, bs[1], bs[2] * ke)
+                e.keyframe_insert('scale', frame=f)
+            for p in pups:
+                bl, bs = base[p.name]
+                p.scale = (bs[0] * kp, bs[1], bs[2] * kp)
+                p.location = (bl[0] + (pdx if bl[0] > 0 else -pdx), bl[1], bl[2] + pdz)
+                p.keyframe_insert('scale', frame=f)
+                p.keyframe_insert('location', frame=f)
+    # hand everything back to the rest pose so a live session is not left mid-clip
+    root.location = (0, 0, 0); root.rotation_euler = (0, 0, 0); root.scale = (1, 1, 1)
+    for o in eyes + pups:
+        o.location, o.scale = base[o.name]
+    bpy.context.scene.frame_set(1)
+    return root
+
+
+def render_clip(colour, clip, dirs='D,U,L'):
+    a, n = CLIPS[clip]
+    who = 'ghost_%s' % colour
+    sc = bpy.context.scene
+    roots = {o.name[:-5]: o for o in bpy.data.objects if o.name.endswith('_root')}
+    for k, o in roots.items():
+        o.hide_render = (k != who)
+        for c in o.children_recursive:
+            c.hide_render = (k != who) or c.name.endswith('_cutter')
+        o.delta_location = (0, 0, 0) if k == who else (99, 99, 0)
+    warm = bpy.data.objects['under_warm'].data
+    warm.energy = 260; warm.color = (1.0, 0.75, 0.55)      # blender-cast.render's ghost lighting, verbatim
+    root = roots[who]
+    for d in dirs.split(','):
+        root.delta_rotation_euler = (0, 0, math.radians(DIR_ROT[d]))
+        od = os.path.join(OUT, '%s_%s' % (who, clip), d); os.makedirs(od, exist_ok=True)
+        for i in range(n):
+            sc.frame_set(a + i)
+            sc.render.filepath = os.path.join(od, 'f%03d.png' % i)
+            bpy.ops.render.render(write_still=True)
+        print('rendered', who, clip, d, n)
+
+
+if ARGS and ARGS[0] == 'render':
+    key_clips(ARGS[1])
+    for _clip in ARGS[2].split(','):
+        render_clip(ARGS[1], _clip, ARGS[3] if len(ARGS) > 3 else 'D,U,L')
+elif ARGS and ARGS[0] == 'walkctrl':
+    # the must-not-break control: with the clip keys IN, re-render the walk frames and prove they are
+    # byte-identical to the shipped raws (adding keys at 301+ must not disturb frames 1..30).
+    key_clips(ARGS[1])
+    render('ghost_' + ARGS[1], ARGS[2] if len(ARGS) > 2 else 'D', 30, 0.0, '_walkctrl_' + ARGS[1])

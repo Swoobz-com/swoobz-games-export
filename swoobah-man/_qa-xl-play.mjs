@@ -809,7 +809,15 @@ try {
     P.repaint();
     const rB = Q.patch(rxy[0], rxy[1], rr + 3);
     /* S32 diagnostics for an intermittent dark, 100 %-covered dead-rope sample: what is on the board at this instant */
+    /* S33: the crop is taken HERE, at the sampling instant, off the game canvas itself — the old
+     * page.screenshot after the census produced 16 byte-identical pictures of a later frame. */
     window.__ropeDeadShot = { x: rxy[0], y: rxy[1] };
+    try {
+      var _gc = document.querySelector('canvas'), _dpr = _gc.width / _gc.getBoundingClientRect().width;
+      var _oc = document.createElement('canvas'); _oc.width = 140; _oc.height = 140;
+      _oc.getContext('2d').drawImage(_gc, (rxy[0] - 70) * _dpr, (rxy[1] - 70) * _dpr, 140 * _dpr, 140 * _dpr, 0, 0, 140, 140);
+      window.__ropeDeadShot.png = _oc.toDataURL('image/png');
+    } catch (e) { window.__ropeDeadShot.err = String(e); }
     out.ropeScene = { ghostsHidden: P.__play().ghostsHidden, hunter: !!P.__play().hunter, tik: !!P.__play().tik,
       ghosts: (P.__play().ghosts || []).map(function (q) { return [q.col, q.row]; }), player: [P.__play().col, P.__play().row], ropeCell: cell,
       clock: Math.round(P.__play().clockMs), dropAt: Math.round(P.__play().ropeDropAtMs), spriteReady: P.__ropeSpriteReady ? P.__ropeSpriteReady(false) : null };
@@ -879,10 +887,10 @@ try {
   const rgb = (c) => `rgb(${c[0].toFixed(0)},${c[1].toFixed(0)},${c[2].toFixed(0)})`;
   try {   // S32 diagnostics: crop what the dead-rope sample saw
     const shot = await page.evaluate(() => window.__ropeDeadShot || null);
-    if (shot) {
-      const c = await page.evaluate(() => document.querySelector('canvas').getBoundingClientRect().toJSON());
-      await page.screenshot({ path: OUT + 'rope-dead-sample' + (CONTROL ? '-' + CONTROL : '') + '.png',
-                              clip: { x: Math.max(0, c.left + shot.x - 70), y: Math.max(0, c.top + shot.y - 70), width: 140, height: 140 } });
+    if (shot && shot.png) {
+      writeFileSync(OUT + 'rope-dead-sample' + (CONTROL ? '-' + CONTROL : '') + '.png', Buffer.from(shot.png.split(',')[1], 'base64'));
+    } else if (shot) {
+      console.log('  (rope-dead-sample crop failed at the sampling instant: ' + (shot.err || 'no png') + ')');
     }
   } catch (e) { console.log('  (rope-dead-sample screenshot failed: ' + e.message + ')'); }
   console.log('  rope scene at the dead sample: ' + JSON.stringify(vis.ropeScene));

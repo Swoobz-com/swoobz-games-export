@@ -35,6 +35,18 @@ walk-in 22.5–25.5 s). Every statement below is read off those frames, with the
 - R3 `celebrate` (thief): the cash-out — a jump with cloak follow-through and visor bloom, 30 frames, plays once at cashout.
 - R4 `ghost_turn`: a lean + eye-look toward the new direction at a junction (pupils lead by 2 frames); rendered as a 6-frame blend used at every turn.
 - R5 `warden_loom`: the visor brightens and the hood tilts forward as he closes on the player (drive the emissive by distance in the engine; the sheet carries the tilt).
+- **R7 (S34, BUILT) — the ghosts' own rig.** R4's engine-only turn-lean stays; on top of it each ghost now
+  has four keyed Blender clips (`tools/blender-clips-ghost.py`, sheets `assets/ghost-clips/<colour>/<clip>/`,
+  one shared bbox with the walk, `assets/ghost-clips/SHARED-BBOX.json`):
+  `taunt` (30 f, a full 360° spin + squash land + a wobbling settle, fired every ~23 squares off the
+  (ghost, step) hash, played OVER the walk so the walker never stops), `sprint` (12 f loop, 28° forward
+  lean + 1.34 stretch + eyes leading, replaces the walk sheet while this ghost is the chaser),
+  `strike` (12 f, the dive-slam at 1.44/0.58 with the eyes squeezed shut — frames 0..4 land inside
+  TIK_STRIKE_MS, the recovery follows through as it walks off) and `spook` (24 f, EYES HUGE + a 0.55 hop
+  + a giggle wobble, on a deterministic near-miss with a 5.2 s per-ghost cooldown).
+  Engine: `ghostClip(i, g)` (strike > sprint > spook > taunt > walk, all off `play.clockMs`) and E1 at the
+  junctions (12 % squash in, 8 % stretch out, read off `g.prog`). Gate `_qa-ghost-trace.mjs` 6/6 with two
+  must-fail controls (`--control`, `--control-clip`).
 - R6 The map: the plate is a still, so its life comes from the engine (E5) and from two props already in Blender: the rope's magma seams pulse on the hang loop (done), the pellets could carry a slow spin sheet (8 frames) instead of a still.
 
 ## 3 · Order of work (each step ships on its own, gates green)

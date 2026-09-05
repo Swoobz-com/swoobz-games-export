@@ -1,0 +1,92 @@
+{
+  "box": 256,
+  "fit": 221,
+  "cols": 6,
+  "frames": 12,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        18,
+        36,
+        494,
+        497
+      ],
+      "scale": 0.4643,
+      "tile_wh": [
+        221,
+        214
+      ],
+      "bob_px_256": 20,
+      "rows": 2,
+      "tag": "ghost_cyan_sprintL",
+      "frames": 12
+    },
+    "U": {
+      "common_bbox": [
+        18,
+        36,
+        494,
+        497
+      ],
+      "scale": 0.4643,
+      "tile_wh": [
+        221,
+        214
+      ],
+      "bob_px_256": 26,
+      "rows": 2,
+      "tag": "ghost_cyan_sprintU",
+      "frames": 12
+    },
+    "D": {
+      "common_bbox": [
+        18,
+        36,
+        494,
+        497
+      ],
+      "scale": 0.4643,
+      "tile_wh": [
+        221,
+        214
+      ],
+      "bob_px_256": 20,
+      "rows": 2,
+      "tag": "ghost_cyan_sprintD",
+      "frames": 12
+    },
+    "R": {
+      "common_bbox": [
+        18,
+        36,
+        494,
+        497
+      ],
+      "scale": 0.4643,
+      "tile_wh": [
+        221,
+        214
+      ],
+      "bob_px_256": 20,
+      "rows": 2,
+      "tag": "ghost_cyan_sprintL (mirrored)",
+      "frames": 12
+    }
+  },
+  "art_radius_cells": 1.85,
+  "shared_bbox_512": [
+    18,
+    36,
+    494,
+    497
+  ],
+  "clip": "sprint"
+}

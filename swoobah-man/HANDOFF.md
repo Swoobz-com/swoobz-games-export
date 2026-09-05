@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟨 SESSION 33 first (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟧 SESSION 34 first (EVERY character has its own Blender rig now — warden search/lunge/caught/withdraw, ghosts taunt/sprint/strike/spook in four colours, shared bboxes with compensated radii; the 1b/7a rope flake was a LILAC SQUARE = drawImage on an undecoded sheet, fixed with litSprite; camera 13/13, play 68/68; Tim has not seen any of it in the browser yet), then 🟨 SESSION 33 (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -177,6 +177,93 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 `spec-vs-artwork-agreement-gate`.
 
 ---
+
+# 🟧 SESSION 34 (2026-09-06, night) — EVERY CHARACTER HAS ITS OWN RIG; THE LILAC-SQUARE FLAKE IS SOLVED. Read this first; it is the zero-context brief.
+
+*Written by the orchestrator (Fable 5.1) steering two opus build agents + own verification. Tim's ask, verbatim: "per character
+een eigen rig die werkt hiermee, we willen alle characters levend maken door ze leuke animaties te geven, echte mario party
+feeling" and then "alles is dus opnieuw gerigged zodat het wat meer vibranter ambient voelt". HEAD at open = `ef051e4` (S33).
+Tim writes Dutch and English — reply in whichever he used. Check `git status` first, always.*
+
+## 0 · What was built
+1. **THE WARDEN's rig** (`tools/blender-clips-warden.py`, keyed on `wardenglb_root` + visor, frames 301–450, never saves cast.blend):
+   `search` (loop in the 'search' stage: sink, yaw −52° → +52°, visor dims to 0.32× then FLARES 4.2×), `lunge` (coil 1.38/0.62 →
+   56° forward pitch + 1.16 scale, emit 4.0× → impact squash → its LAST frame == `caught` f0), `caught` (loop: bob from a 30° loom,
+   emit 1.7×↔3.9×), `withdraw` (once: +66° shoulder turn, two hood shakes, visor to 0.0 and held cold). Sheets `assets/hunter-clips/`.
+   **SHARED BBOX for walk + loom + clips `[39,67,430,456]`** (`assets/hunter-clips/SHARED-BBOX.json`), so `assets/hunter` and
+   `assets/hunter-loom` were REBUILT on it: scale 0.5652 (was D 0.7175), `HUNTER_ART_RADIUS_CELLS 1.38 → 1.752` keeps the visible
+   size (1.752×0.5652 = 0.9902 vs 1.38×0.7175 = 0.9902), `HUNTER_ART_LIFT_CELLS 0.34 → 0.345` (measured centre), shadow drop unchanged.
+   Consequence: U is 3.2 % taller and L 2.3 % shorter than before RELATIVE to D — their true relative heights; per-direction boxes had
+   been normalising them. Engine: `hunterClip(h)` = pure function of `h.stage` + `h.t` — playback rates are the STAGE lengths, not
+   24 fps (search over `HUNTER_SEARCH_MS` 350 ms; lunge starts in the 62 ms 'lunge' stage and runs on into 'caught' for 750 ms, the
+   seam lunge f29 == caught f0 byte-identical; caught loops 2000 ms; withdraw once over 700 ms); `hunterClipGlow` feeds the visor
+   blob as max(loomW, clipGlow); `hunterAlive(h)` = lean into travel, start-coil on approach2/lunge, hard settle entering search,
+   ±3 % breath at 0.55 Hz while searching/caught — all on `h.t`. A clip replaces both the flat and the loom sheet. The lunge brief
+   asked for ≥0.6 forward TRANSLATION; measured: the camera is 35° above and south so "forward" is DOWN the frame and reads as
+   "smaller" at 44 px, and it blew the union box to 421 — replaced by pitch + scale (union back to 391). `_qa-hunter-clip.mjs`
+   8/8 (10 566 fake-vs-real pairs identical over 1 761 instants × 6 stages), `--control` exactly 5 + 6 red. `__sealedFake` still 3 (6e).
+2. **THE GHOSTS' rig** (`tools/blender-clips-ghost.py`, keyed ONCE on the shared body, rendered per colour; `tools/build-ghost-small.py`
+   reproduces the shipped 128-box byte-for-byte = premultiplied LANCZOS half-scale; ghosts' post = defaults, matched 0.0/255):
+   `taunt` 30 f (wind-up → 360° yaw with pupils rolled up → land squash 1.30/0.70 → rebound → a settle that shuffles sideways),
+   `sprint` 12 f loop (rot-x 28°, scale 0.84/1.12/1.34, eyes pushed forward, 4-frame bob), `strike` 12 f (dive 42° → IMPACT
+   1.44/0.58 eyes shut → hit-stop → bounce → wobble), `spook` 24 f (flinch → EYES 1.70 → hop 0.55 → landing squash → giggle wobble).
+   v1 keys had no lateral motion and every tail read dead at 40 px; v2 adds loc-x and doubles the settle amplitudes. Sheets
+   `assets/ghost-clips/<colour>/<clip>/{walk,small}_*` (64 engine sheets, 8.8 MB on disk, **81.8 MB decoded**). **SHARED BBOX
+   `[18,36,494,497]`** (symmetric about x=256 so R stays mirrored L), walk rebuilt: scale 0.6863 → 0.4643, `GHOST_ART_RADIUS_CELLS
+   1.25 → 1.85`, visible 1.2516 (was 1.25); the four directions now share one scale (they differed up to 5 %). Control: with all clip
+   keys inserted the 30 walk frames re-render byte-identical to the shipped raws. Engine: `ghostBeat(g,i)` on stepping onto a new
+   square when not chasing — spook if Manhattan ≤ 1 to the player and a 5.2 s per-ghost cooldown elapsed (outranks taunt), else
+   taunt if `ghostHash(i, g.step) % 23 === 0`; `g.strikeAtMs` at both contact points beside `k.strikeAtMs`; `ghostClip(i,g)` =
+   strike (500 ms, `GHOST_STRIKE_CLIP_MS`, a PAINT constant — `TIK_STRIKE_MS` 180 untouched) > sprint > spook (1000) > taunt (1250)
+   > walk; E1 junction squash 12 %/120 ms + 8 % stretch out, only when `ghostPeek` says it will turn, MULTIPLIED into R4's stretch.
+   While a clip plays the engine's own strike squash and sprint stretch stand down. `_qa-ghost-trace.mjs` now **6/6** (5: ghostClip
+   mutates nothing and two copies agree over 12 000 samples; 6: all four clips reached {taunt 1875, sprint 254, strike 150, spook 294});
+   `--control` 1+2 red, `--control-clip` 5 red. Anchor lock: strike/spook f0 == last byte-identical in all 16 sheets; taunt D has a
+   ≤9/255 EEVEE TAA jitter; sprint f0 ≠ walk f0 BY DESIGN (a loop).
+3. **THE LILAC SQUARE — the 1b/7a "flake" is solved, and it was never a flake.** Step 1: the gate's rope crop was blind (S33 §1) —
+   `_qa-xl-play.mjs` now captures the 140×140 crop INSIDE the sampling instant off the game canvas (drawImage → toDataURL, written in
+   node). Step 2: the photo (`output/xlplay/rope-dead-sample-FLAKE-s34.png`) shows a flat lilac SQUARE where the rope should be — not
+   the placeholder ring, not a dark rope. Step 3, arithmetic: the lighting pass is drawImage(sheet) → screen-fill #8e9ab4 at 0.40 →
+   destination-in drawImage(sheet); (142,154,180) at 0.40 over the board (43,22,38) = (83,75,95) = the measured rgb(82,75,94). So BOTH
+   drawImage calls drew NOTHING and only the fill survived: Chrome's `drawImage(img)` on an image whose onload fired but whose decode
+   has not happened yet is a silent no-op — load-dependent, and every new sheet set (16 in S32, 8 in S33, 80 tonight) made it likelier.
+   Fix: `litSprite(img, colour, alpha, mode, label, assign)` wraps all seven lit call sites — `img.decode()` first, light, then PROVE
+   the sheet was drawn (pixel (0,0) of a keyed sheet is transparent; a flat fill is not), retry every 80 ms up to 60× if not. Timing
+   only; nothing drawn changes. Banked globally: `~/.claude/memory/drawimage-undecoded-sheet-draws-nothing.md`.
+
+## 1 · Gates on the merged tree (warden rig + ghost rig + litSprite)
+- `node --check js/xlplay.js` clean · `_qa-ghost-trace.mjs` 6/6 · `_qa-hunter-clip.mjs` 8/8 (both re-run by the orchestrator).
+- camera `_qa-player-art.mjs`: **13/13** (`_camgate-s34.txt`).
+- play `_qa-xl-play.mjs` BEFORE litSprite (`_playgate-s34.txt`): 66/68 — 1b/7a lilac square (photographed), everything else green:
+  1c 3.18:1 on the REBUILT warden sheet (was 3.10), 6e 3 occurrences, 13k 64/64, 9c 76/s, 15/15 controls red where aimed.
+- play AFTER litSprite (`_playgate-s34b.txt`): **68/68 · 0 failed · 702 s**, 1b rgb(165,140,146) 5.44:1 80.6 %, 7a baseline, 9c 73/s.
+  ONE green run is not yet statistical proof the square is gone (it fired on ~1 in 2 runs before); the next sessions' runs are the
+  sample. If it ever returns, the crop now shows what stood there.
+- Run the play gate in the FOREGROUND (it is moved to background by itself and completes); background-started runs get killed at ~10 min.
+
+## 2 · Learnings
+- "Intermittent" for three sessions = the instrument was blind. Photograph AT the sampling instant; 16 identical diagnostic files is
+  the tell. Then do the colour arithmetic (light × alpha over the board) before touching art or lights.
+- drawImage of a just-onloaded sheet can be a silent no-op → decode() first, prove the pass with a transparent-pixel check, retry.
+- Per-direction bboxes normalise heights away; a shared bbox restores the true relative heights and the radius compensation keeps the
+  visible size — say which direction the compensation was measured on (warden: D).
+- "Forward" for a lunge is DOWN the frame at this camera; pitch + scale is the read, translation is not.
+- Stage-length playback beats 24 fps for clips bound to short engine stages (search is 350 ms; 24 fps would show 8 of 30 frames).
+- Ghost clips: key once on the shared body, render per colour; prove the walk loop is untouched by re-rendering it byte-identical.
+- Four ghosts × four clips × four dirs = 64 sheets = 81.8 MB decoded — the same texture budget S32 §4g rejected for the 256-box set.
+  It passed the gate tonight (9c 73/s); watch fps on Tim's machine and the load-queue length (`__artReady().all` now waits on 64 more).
+
+## 3 · Next (ordered)
+1. **TIM LOOKS** — nothing tonight has been seen by a human in the browser. `node serve.mjs 5188` → `/boardxl.html`: walk next to a
+   ghost (spook), let a tik land (strike), watch a ghost patrol (taunt every ~23 squares), cash out on the rope (celebrate), take a
+   Buster (search → lunge → caught, or withdraw for a fake). Contact sheets: `output/blender/warden_clips/contact-*.png`,
+   `output/blender/ghost_clips/contact-*.png` + `colours-*.png`. Known soft read: the warden lunge at 44 px (dark cloak; pitch is the
+   whole signal) — `--pitch`/scale are one render away; the 13° loom tilt is near-threshold and the visor glow carries it.
+2. **The world layer** (Tim: "vibranter ambient"): the plate is a still; R6 pellet spin sheet (8 frames), more of E5 (the lava
+   breath is one light at 0.25 Hz), the rope's magma seams already pulse. Then the mobile UI (`mobile-portrait-ui`).
+3. All of S32/S33's verdicts still open (chase tempo, idle cadence, sizes, lilac dead rope, pale warden), the rope size (plate),
+   server-seed chain, 11e.
+
 
 # 🟨 SESSION 33 (2026-09-05, late) — RIG R3–R5 IN, THE FPS FIX IN (14.6 → 7.9 ms). Read this first; it is the zero-context brief.
 

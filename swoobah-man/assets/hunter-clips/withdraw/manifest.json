@@ -1,0 +1,84 @@
+{
+  "box": 256,
+  "fit": 221,
+  "cols": 6,
+  "frames": 30,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        39,
+        67,
+        430,
+        456
+      ],
+      "scale": 0.5652,
+      "tile_wh": [
+        221,
+        220
+      ],
+      "bob_px_256": 20,
+      "rows": 5,
+      "tag": "warden_withdrawL",
+      "frames": 30
+    },
+    "U": {
+      "common_bbox": [
+        39,
+        67,
+        430,
+        456
+      ],
+      "scale": 0.5652,
+      "tile_wh": [
+        221,
+        220
+      ],
+      "bob_px_256": 12,
+      "rows": 5,
+      "tag": "warden_withdrawU",
+      "frames": 30
+    },
+    "D": {
+      "common_bbox": [
+        39,
+        67,
+        430,
+        456
+      ],
+      "scale": 0.5652,
+      "tile_wh": [
+        221,
+        220
+      ],
+      "bob_px_256": 9,
+      "rows": 5,
+      "tag": "warden_withdrawD",
+      "frames": 30
+    },
+    "R": {
+      "common_bbox": [
+        39,
+        67,
+        430,
+        456
+      ],
+      "scale": 0.5652,
+      "tile_wh": [
+        221,
+        220
+      ],
+      "bob_px_256": 20,
+      "rows": 5,
+      "tag": "warden_withdrawL (mirrored)",
+      "frames": 30
+    }
+  }
+}
