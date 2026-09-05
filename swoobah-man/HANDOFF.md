@@ -317,6 +317,13 @@ annulus rule the thief has (≥ 2.0) or give him a HUNTER_ART_LIGHT.
   under 0.62 the dead rope reads lilac-grey (the S31 "pale plastic" register risk) — both are the price of the 2.0 floor on this dark
   lane; the alternative is a lighter LANE on the next plate (S31 option c). Rope on screen is ~28 px: the fall reads as a motion, not a shape.
 
+## 4e · Tim: "schaal het iets 2 slagen groter" — done, 68/68
+`PLAYER_ART_RADIUS_CELLS 0.91 -> 1.10` (box spans 2.20 squares), `HUNTER_ART_RADIUS_CELLS 1.0 -> 1.20`, shadows dropped to clear the
+longer sprites (`PLAYER_SHADOW_DROP_CELLS 0.72`, `HUNTER_ART_SHADOW_DROP_CELLS 0.85` = lift - 0.863*r minus a little); every cast manifest
+`art_radius_cells` follows (ghosts 1.10). The bigger warden fills his annulus with body, so his moonlight went 0.72 -> **0.55** (1c 2.86:1,
+toConst 29.8) — more obsidian, still over the floor. Camera gate 13/13, play gate **68/68 · 488 s** (`_playgate-scale.txt`), 1a thief
+3.00:1 covers 87 %. Hit radii untouched (0.70 / 0.78).
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).

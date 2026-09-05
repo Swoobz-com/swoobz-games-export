@@ -257,7 +257,7 @@
   var PLAYER_ART_COLS = 6;              // frames per sheet row (manifest.cols)
   var PLAYER_ART_FRAMES = 30;           // frames per facing (manifest.frames)
   var PLAYER_ART_FPS = 24;              // sheet playback rate, frames/s (manifest.fps)
-  var PLAYER_ART_RADIUS_CELLS = 0.91;   // DRAWN radius: the 256 box spans 1.82 squares (Tim, S30)
+  var PLAYER_ART_RADIUS_CELLS = 1.10;   // DRAWN radius: the 256 box spans 2.20 squares (S30 0.91; Tim S32 'twee slagen groter')
   var PLAYER_ART_LIFT_CELLS = 0.34;     // the hover: box centre this many squares above the cell (0.22 -> 0.34 S32: the thief's cloak reaches the box bottom, the ball did not)
   var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
   var PLAYER_BOB_FRAC = 0.09;           // bob amplitude as a fraction of the drawn radius
@@ -316,7 +316,7 @@
    * inside the ball's own 0.57 reach, and clear of the square below's dot,
    * whose top edge is at 0.625 at full drift (lift 0.18 + 0.055, radius 0.14).
    * 0.36 would touch it. */
-  var PLAYER_SHADOW_DROP_CELLS = 0.55;  // shadow centre this many squares BELOW the square (castdraw 0.30; 0.55 S32 so it clears the thief's base: sprite bottom = lift - 0.785 = -0.445)
+  var PLAYER_SHADOW_DROP_CELLS = 0.72;  // shadow centre this many squares BELOW the square (castdraw 0.30; S32: sprite bottom = lift - 0.863*r = 0.34 - 0.95 = -0.61 at r 1.10, the shadow sits just under it)
 
   /* THE ROPE — gold when it can take you, dead steel when it cannot.
    * The two states are drawn with DIFFERENT INK AT THE SAME PIXELS: the annulus
@@ -523,11 +523,12 @@
    * lower alpha: obsidian on dark stone is below the 2.0 floor without it (S32 §4b). */
   var HUNTER_ART_SRC = { U: 'assets/hunter/walk_U.png', D: 'assets/hunter/walk_D.png',
                          L: 'assets/hunter/walk_L.png', R: 'assets/hunter/walk_R.png' };
-  var HUNTER_ART_RADIUS_CELLS = 1.00;   // manifest.art_radius_cells
+  var HUNTER_ART_RADIUS_CELLS = 1.20;   // manifest.art_radius_cells (1.0 -> 1.2, Tim S32 'twee slagen groter')
   var HUNTER_ART_LIFT_CELLS = 0.34;
   var HUNTER_ART_BOB_FRAC = 0.06;
+  var HUNTER_ART_SHADOW_DROP_CELLS = 0.85;  // sprite bottom = 0.34 - 0.863*1.2 = -0.70
   var HUNTER_ART_LIGHT = '#8e9ab4';
-  var HUNTER_ART_LIGHT_ALPHA = 0.72;    // 0.30 read 1.42:1 on the lane (gate 1c); obsidian needs more moon than the ball did
+  var HUNTER_ART_LIGHT_ALPHA = 0.55;    // 0.72 read 3.66:1 once the warden was drawn at 1.2 cells (more body in the annulus); 0.55 keeps the floor with margin and more obsidian    // 0.30 read 1.42:1 on the lane (gate 1c); obsidian needs more moon than the ball did
   var HUNTER_FACING_AT_SPAWN = 'D';
 
   /* ═════════════════════════════════════════════════════════════════════════
@@ -2058,8 +2059,8 @@
     var sy = Math.floor(frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
     ctx.fillStyle = PLAYER_SHADOW_FILL;
     ctx.beginPath();
-    ctx.ellipse(x, y + PLAYER_SHADOW_DROP_CELLS * s,
-                PLAYER_SHADOW_RX_CELLS * s * shrink * 1.1, PLAYER_SHADOW_RY_CELLS * s * shrink * 1.1, 0, 0, TAU);
+    ctx.ellipse(x, y + HUNTER_ART_SHADOW_DROP_CELLS * s,
+                PLAYER_SHADOW_RX_CELLS * s * shrink * 1.2, PLAYER_SHADOW_RY_CELLS * s * shrink * 1.2, 0, 0, TAU);
     ctx.fill();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
