@@ -257,7 +257,7 @@
   var PLAYER_ART_COLS = 6;              // frames per sheet row (manifest.cols)
   var PLAYER_ART_FRAMES = 30;           // frames per facing (manifest.frames)
   var PLAYER_ART_FPS = 24;              // sheet playback rate, frames/s (manifest.fps)
-  var PLAYER_ART_RADIUS_CELLS = 1.10;   // DRAWN radius: the 256 box spans 2.20 squares (S30 0.91; Tim S32 'twee slagen groter')
+  var PLAYER_ART_RADIUS_CELLS = 1.25;   // DRAWN radius: the 256 box spans 2.50 squares (S30 0.91; Tim S32 'twee slagen groter', then 'nog 1 slag')
   var PLAYER_ART_LIFT_CELLS = 0.34;     // the hover: box centre this many squares above the cell (0.22 -> 0.34 S32: the thief's cloak reaches the box bottom, the ball did not)
   var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
   var PLAYER_BOB_FRAC = 0.09;           // bob amplitude as a fraction of the drawn radius
@@ -316,7 +316,7 @@
    * inside the ball's own 0.57 reach, and clear of the square below's dot,
    * whose top edge is at 0.625 at full drift (lift 0.18 + 0.055, radius 0.14).
    * 0.36 would touch it. */
-  var PLAYER_SHADOW_DROP_CELLS = 0.72;  // shadow centre this many squares BELOW the square (castdraw 0.30; S32: sprite bottom = lift - 0.863*r = 0.34 - 0.95 = -0.61 at r 1.10, the shadow sits just under it)
+  var PLAYER_SHADOW_DROP_CELLS = 0.82;  // shadow centre this many squares BELOW the square (castdraw 0.30; S32: sprite bottom = lift - 0.863*r = 0.34 - 0.95 = -0.61 at r 1.10, the shadow sits just under it)
 
   /* THE ROPE — gold when it can take you, dead steel when it cannot.
    * The two states are drawn with DIFFERENT INK AT THE SAME PIXELS: the annulus
@@ -413,10 +413,11 @@
   var ROPE_ART_COLS = 6;
   var ROPE_ART_FRAMES = 30;
   var ROPE_ART_FPS = 24;
-  var ROPE_ART_ANCHOR_X_FRAC = 0.4696;    // the coil's centre, as a fraction of the TILE (manifest.anchor_tile_frac)
-  var ROPE_ART_ANCHOR_Y_FRAC = 0.6746;
-  var ROPE_ART_COIL_TILE_FRAC = 0.5216;   // how much of the tile's width the coil spans (manifest.coil_width_tile_frac)
-  var ROPE_ART_COIL_CELLS = 1.35;       // how wide the coil is drawn, in squares (unchanged: the 0.778 pellet budget)
+  var ROPE_ART_ANCHOR_X_FRAC = 0.4733;    // the coil's centre, as a fraction of the TILE (manifest.anchor_tile_frac)
+  var ROPE_ART_ANCHOR_Y_FRAC = 0.6714;
+  var ROPE_ART_COIL_TILE_FRAC = 0.5189;   // how much of the tile's width the coil spans (manifest.coil_width_tile_frac)
+  var ROPE_ART_COIL_CELLS = 1.35;       // how wide the coil is drawn, in squares. STAYS 1.35: the nearest pellet is 0.778 squares away (S28); wider covers a dot that is still on the board. Tried 1.80 pushed 0.30 outward (S32) — the gate's core/annulus sit 0.11 squares apart around the CELL centre, so any offset breaks one of them; the rope's size lives in its shaft and seams, not the coil.
+  var ROPE_ART_OUT_CELLS = 0.0;         // the coil centre offset along outwardAt(); must stay 0 (see above)
 
   /* THE COLD LIGHT ON A DEAD ROPE, and the gold that replaces it.
    *
@@ -440,7 +441,7 @@
    *     a live pass that LIGHTENS whatever colour it is given would survive the
    *     poison and quietly disarm the control. A tint carries the poison. */
   var ROPE_DEAD_LIGHT = '#8e9ab4';      // moonlight on cold stone — not an accent
-  var ROPE_DEAD_LIGHT_ALPHA = 0.62;   // 0.42 -> 0.62 (S32): the Blender rope is a RING with the board showing through its centre; the screen lifts only rope pixels, so the dead annulus clears the deadrope control's grey while the core (board) stays dark for 7b
+  var ROPE_DEAD_LIGHT_ALPHA = 0.40;   // 0.42 -> 0.62 (S32): the Blender rope is a RING with the board showing through its centre; the screen lifts only rope pixels, so the dead annulus clears the deadrope control's grey while the core (board) stays dark for 7b
   /* HOW FAR THE EMBER GOES TOWARDS ROPE_LIVE_FILL. 0.78, not 0.72, because the
    * gate asks for >=100 colour units between the dead ink and the live ink at
    * the same pixels and 0.72 measured 111.4 — eleven units of room on a number
@@ -523,10 +524,10 @@
    * lower alpha: obsidian on dark stone is below the 2.0 floor without it (S32 §4b). */
   var HUNTER_ART_SRC = { U: 'assets/hunter/walk_U.png', D: 'assets/hunter/walk_D.png',
                          L: 'assets/hunter/walk_L.png', R: 'assets/hunter/walk_R.png' };
-  var HUNTER_ART_RADIUS_CELLS = 1.20;   // manifest.art_radius_cells (1.0 -> 1.2, Tim S32 'twee slagen groter')
+  var HUNTER_ART_RADIUS_CELLS = 1.38;   // manifest.art_radius_cells (1.0 -> 1.2 -> 1.38, Tim S32)
   var HUNTER_ART_LIFT_CELLS = 0.34;
   var HUNTER_ART_BOB_FRAC = 0.06;
-  var HUNTER_ART_SHADOW_DROP_CELLS = 0.85;  // sprite bottom = 0.34 - 0.863*1.2 = -0.70
+  var HUNTER_ART_SHADOW_DROP_CELLS = 0.97;  // sprite bottom = 0.34 - 0.863*1.38 = -0.85
   var HUNTER_ART_LIGHT = '#8e9ab4';
   var HUNTER_ART_LIGHT_ALPHA = 0.55;    // 0.72 read 3.66:1 once the warden was drawn at 1.2 cells (more body in the annulus); 0.55 keeps the floor with margin and more obsidian    // 0.30 read 1.42:1 on the lane (gate 1c); obsidian needs more moon than the ball did
   var HUNTER_FACING_AT_SPAWN = 'D';
@@ -1935,7 +1936,7 @@
     var fx = (sprite.frame % ROPE_ART_COLS) * ROPE_ART_BOX;
     var fy = Math.floor(sprite.frame / ROPE_ART_COLS) * ROPE_ART_BOX;
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(x + out[0] * ROPE_ART_OUT_CELLS * s, y + out[1] * ROPE_ART_OUT_CELLS * s);   // the coil sits a little OUTWARD of the square (S32, ROPE_ART_OUT_CELLS)
     /* GRAVITY DOES NOT ROTATE.
      *
      * This used to `ctx.rotate(Math.atan2(out[0], -out[1]))`, which pointed the

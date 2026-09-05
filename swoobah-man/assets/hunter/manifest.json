@@ -1,86 +1,84 @@
 {
- "box": 256,
- "fit": 221,
- "cols": 6,
- "frames": 30,
- "fps": 24,
- "every": 1,
- "dirs": {
-  "L": "walk_L.png",
-  "U": "walk_U.png",
-  "D": "walk_D.png",
-  "R": "walk_R.png"
- },
- "source": {
-  "L": {
-   "common_bbox": [
-    147,
-    114,
-    370,
-    415
-   ],
-   "scale": 0.7342,
-   "tile_wh": [
-    164,
-    221
-   ],
-   "bob_px_256": 14,
-   "rows": 5,
-   "tag": "wardenglbL",
-   "frames": 30
+  "box": 256,
+  "fit": 221,
+  "cols": 6,
+  "frames": 30,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
   },
-  "U": {
-   "common_bbox": [
-    147,
-    84,
-    365,
-    402
-   ],
-   "scale": 0.695,
-   "tile_wh": [
-    152,
-    221
-   ],
-   "bob_px_256": 12,
-   "rows": 5,
-   "tag": "wardenglbU",
-   "frames": 30
-  },
-  "D": {
-   "common_bbox": [
-    145,
-    102,
-    367,
-    410
-   ],
-   "scale": 0.7175,
-   "tile_wh": [
-    159,
-    221
-   ],
-   "bob_px_256": 9,
-   "rows": 5,
-   "tag": "wardenglbD",
-   "frames": 30
-  },
-  "R": {
-   "common_bbox": [
-    147,
-    114,
-    370,
-    415
-   ],
-   "scale": 0.7342,
-   "tile_wh": [
-    164,
-    221
-   ],
-   "bob_px_256": 14,
-   "rows": 5,
-   "tag": "wardenglbL (mirrored)",
-   "frames": 30
+  "source": {
+    "L": {
+      "common_bbox": [
+        143,
+        114,
+        370,
+        415
+      ],
+      "scale": 0.7342,
+      "tile_wh": [
+        167,
+        221
+      ],
+      "bob_px_256": 14,
+      "rows": 5,
+      "tag": "wardenglbL",
+      "frames": 30
+    },
+    "U": {
+      "common_bbox": [
+        147,
+        84,
+        365,
+        402
+      ],
+      "scale": 0.695,
+      "tile_wh": [
+        152,
+        221
+      ],
+      "bob_px_256": 12,
+      "rows": 5,
+      "tag": "wardenglbU",
+      "frames": 30
+    },
+    "D": {
+      "common_bbox": [
+        145,
+        102,
+        367,
+        410
+      ],
+      "scale": 0.7175,
+      "tile_wh": [
+        159,
+        221
+      ],
+      "bob_px_256": 9,
+      "rows": 5,
+      "tag": "wardenglbD",
+      "frames": 30
+    },
+    "R": {
+      "common_bbox": [
+        143,
+        114,
+        370,
+        415
+      ],
+      "scale": 0.7342,
+      "tile_wh": [
+        167,
+        221
+      ],
+      "bob_px_256": 14,
+      "rows": 5,
+      "tag": "wardenglbL (mirrored)",
+      "frames": 30
+    }
   }
- },
- "art_radius_cells": 1.2,
- "scale_note": "drawn radius in board squares (the 256 box spans 2*r squares), the S30 ruling for the player (0.91); ghosts match the player, the warden is 1.0 so he reads bigger"
 }

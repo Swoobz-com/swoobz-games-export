@@ -25,7 +25,7 @@ ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 if '--' in sys.argv: sys.argv = sys.argv[:sys.argv.index('--')]
 exec(open(os.path.join(SM, 'tools', 'blender-cast.py'), encoding='utf-8').read())
 
-ROPE = {'stone': '#463a4c', 'stone_dark': '#1a1420', 'magma': '#ff4a10', 'gold': '#ffd94a', 'gold_dark': '#b8901c'}
+ROPE = {'stone': '#7a5a58', 'stone_dark': '#2e1e24', 'magma': '#ff5010', 'gold': '#ffd94a', 'gold_dark': '#b8901c'}
 
 
 def rope_path(name, coil_turns=2.3, coil_r=0.78, shaft_h=5.0, pts_per_turn=24):
@@ -176,7 +176,7 @@ def build_rope_frame(f):
         old = bpy.data.materials.get(nm)
         if old and old.users == 0: bpy.data.materials.remove(old)
     stone = mat_matte('rope_stone_' + str(f), ROPE['stone'], ROPE['stone_dark'], roughness=0.95, spec=0.05)
-    magma = mat_emissive('rope_magma_' + str(f), ROPE['magma'], 5.0)
+    magma = mat_emissive('rope_magma_' + str(f), ROPE['magma'], 8.0)
     flare = 1 + 0.9 * math.exp(-max(0, f - CONTACT_F) / 3.0) * (1 if f >= CONTACT_F else 0)
     magma.node_tree.nodes['EMIT'].inputs['Strength'].default_value = 5.0 * flare
     pts = rope_path_frame(f)
@@ -189,12 +189,12 @@ def build_rope_frame(f):
     disp = body.modifiers.new('twist', 'DISPLACE'); disp.texture = tex; disp.strength = 0.05; disp.mid_level = 0.5; disp.texture_coords = 'LOCAL'
     subsurf(body, 1)
     for p in body.data.polygons: p.use_smooth = True
-    for k in range(3):
+    for k in range(4):
         seam_pts = []
         for i, (x, y, z) in enumerate(pts):
-            a = 2 * math.pi * (i / 4.0) + k * 2 * math.pi / 3
+            a = 2 * math.pi * (i / 3.5) + k * 2 * math.pi / 4
             seam_pts.append((x + 0.145 * math.cos(a), y + 0.145 * math.sin(a), z))
-        curve_from_points('rope_seam%d' % k, seam_pts, 0.022, mat=magma)
+        curve_from_points('rope_seam%d' % k, seam_pts, 0.034, mat=magma)
     for o in [o for o in bpy.data.objects if o.name.startswith('rope_') and o != root]: o.parent = root
     # landing squash on the laid coil (scale z on the root, rings down)
     if f > CONTACT_F:

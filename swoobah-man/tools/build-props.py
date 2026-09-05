@@ -63,7 +63,7 @@ def main():
     # the drop clip's early frames are EMPTY (the rope is above the frame): keep the bbox over the frames that have ink,
     # and force the coil anchor inside it
     # lifted like the thief: the raw render read 1.11:1 on the lane through the engine's moonlight (gate 1b)
-    post('rope_drop', 'D', ('--bloom', '0.5', '--lift', '1.45', '--gamma', '0.78')); post('rope_hang', 'D', ('--bloom', '0.5', '--lift', '1.45', '--gamma', '0.78'))
+    post('rope_drop', 'D', ('--bloom', '0.5', '--lift', '1.3', '--gamma', '0.85')); post('rope_hang', 'D', ('--bloom', '0.5', '--lift', '1.3', '--gamma', '0.85'))
     drop, hang = frames('rope_dropD'), frames('rope_hangD')
     anc = json.load(open('output/blender/rope-anchor.json'))
     ax, ay = anc['origin_frac_x'] * 512, anc['origin_frac_y_from_top'] * 512

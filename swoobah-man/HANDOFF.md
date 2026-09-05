@@ -324,6 +324,20 @@ longer sprites (`PLAYER_SHADOW_DROP_CELLS 0.72`, `HUNTER_ART_SHADOW_DROP_CELLS 0
 toConst 29.8) — more obsidian, still over the floor. Camera gate 13/13, play gate **68/68 · 488 s** (`_playgate-scale.txt`), 1a thief
 3.00:1 covers 87 %. Hit radii untouched (0.70 / 0.78).
 
+## 4f · Tim, in the game: "ik mis de rode bar in de warden zijn ogen, de cashout rope is heel klein en niet gekleurd, nog 1 slag groter"
+- **Red band**: the slit was ~4 px in the tile and the moonlight screen + downscale washed it out. Now a BAND (scale 0.72 x 0.16, emissive
+  #ff2a1a at 5.5 — 12 went white through the post lift), warden post lift 1.45 -> 1.3/0.85. Reads red in D and edge-on in L/R.
+- **Rope size**: tried `ROPE_ART_COIL_CELLS 1.80` with the coil pushed 0.30 outward. It cannot work: the gate's core (<=0.165 cell) and
+  annulus (0.34–0.45 cell) are measured around the CELL centre, 0.11 cell apart, so any coil offset breaks one; and a coil wider than
+  1.35 covers the pellet 0.778 squares away (S28 law). Coil back to 1.35, `ROPE_ART_OUT_CELLS` kept as a documented 0. The rope's size
+  is in its shaft; if Tim wants the coil bigger, the honest route is the plate (appendix squares one square further from the lane).
+- **Rope colour/texture**: stone warmer + lighter (#7a5a58), 4 seams at 0.034 with emissive 8, post lift 1.3/0.85, `ROPE_DEAD_LIGHT_ALPHA
+  0.62 -> 0.40` so the moonlight no longer paints it lilac — dead ink (165,140,146), warm stone with hot seams; live gold (240,195,100), 103
+  apart (7a floor 100 — thin; the lever if it slips is IGNITE 0.90 -> 0.95).
+- **One more notch**: player 1.10 -> **1.25**, warden 1.20 -> **1.38**, shadows 0.82 / 0.97, manifests follow.
+- Gates: camera 13/13, deadrope probe RED on 7a+7b, play gate **68/68 · 502 s** (`_playgate-scale3.txt`): thief 3.10:1 covers 95 %, rope
+  5.44:1 covers 81 %, warden 3.22:1 covers 96 %.
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).

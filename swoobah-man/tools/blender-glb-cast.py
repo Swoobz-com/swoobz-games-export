@@ -100,10 +100,10 @@ def build_glb_cast(which=('thief', 'warden', 'ghost')):
             pts = uv_pick(body, lt); c = pts.mean(0)
             print('  warden band texels', len(pts), 'centre', c.round(3))
             recolor_texture(body, lt, (0.012, 0.012, 0.016))
-            vis = mat_emissive('wardenglb_visor', MAT['warden']['visor'], 7.0); spec['emit'] = vis; spec['emit_base'] = 7.0
+            vis = mat_emissive('wardenglb_visor', '#ff2a1a', 5.5); spec['emit'] = vis; spec['emit_base'] = 5.5   # a BAND that survives the moonlight screen and 25 px
             bpy.ops.mesh.primitive_cube_add(size=1.0); sl = bpy.context.active_object; sl.name = 'wardenglb_slit'
             hood_front = min(v.co.y for v in body.data.vertices if abs(v.co.x) < 0.15 and abs(v.co.z - float(c[2])) < 0.12)
-            sl.location = (0.0, hood_front - 0.02, float(c[2]) - 0.10); sl.scale = (0.60, 0.06, 0.09)
+            sl.location = (0.0, hood_front - 0.03, float(c[2]) - 0.08); sl.scale = (0.72, 0.07, 0.16)
             bv = sl.modifiers.new('bevel', 'BEVEL'); bv.width = 0.03; bv.segments = 4
             for p in sl.data.polygons: p.use_smooth = True
             sl.data.materials.append(vis); sl.parent = r
@@ -131,8 +131,8 @@ if __name__ == '__main__' and '--' in sys.argv:
     if a[0] == 'render':
         render(a[1], a[2] if len(a) > 2 else 'D,U,L,R', int(a[3]) if len(a) > 3 else FRAMES)
 else:
-    build_glb_cast(('thief',))
-    for k in ('thiefglb',):
+    build_glb_cast(('warden',))
+    for k in ('wardenglb',):
         render(k, 'D,L,U', 1)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'cast.blend'))
     print('GLB STILLS DONE')
