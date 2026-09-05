@@ -372,7 +372,15 @@ def build_all(which=('thief', 'warden', 'ghost')):
     return sorted(CAST)
 
 
-def render(who, dirs='D,U,L,R', frames=FRAMES):
+def render(who, dirs='D,U,L,R', frames=FRAMES, pitch=0.0, tag=None):
+    """Render <who> into output/blender/<tag or who>/<DIR>/.
+
+    `pitch` (degrees) tips the root FORWARD about its own X axis before the facing spin — the R5
+    warden LOOM. delta_rotation_euler is XYZ order, so X is applied in the root's own frame first
+    and the Z facing spin after it: the lean is always 'forward along the way he walks', and for D
+    (facing the camera) that is a tip toward the viewer. The root origin sits at the character's
+    base, so the feet stay planted and the pitched sheet registers with the flat one.
+    NEVER saves the .blend: this only touches delta transforms of an already-built scene."""
     sc = bpy.context.scene
     roots = {o.name[:-5]: o for o in bpy.data.objects if o.name.endswith('_root')}   # 'thief', 'ghost_cyan', 'thiefglb', ...
     for k, o in roots.items():
@@ -384,17 +392,22 @@ def render(who, dirs='D,U,L,R', frames=FRAMES):
     if who.startswith('ghost'): warm.energy = 260; warm.color = (1.0, 0.75, 0.55)
     else: warm.energy = 650; warm.color = (1.0, 0.52, 0.22)
     for d in dirs.split(','):
-        root.delta_rotation_euler = (0, 0, math.radians(DIR_ROT[d]))
-        od = os.path.join(OUT, who, d); os.makedirs(od, exist_ok=True)
+        root.delta_rotation_euler = (math.radians(pitch), 0, math.radians(DIR_ROT[d]))
+        od = os.path.join(OUT, tag or who, d); os.makedirs(od, exist_ok=True)
         for f in range(1, frames + 1):
             sc.frame_set(f); sc.render.filepath = os.path.join(od, f'f{f - 1:03d}.png')
             bpy.ops.render.render(write_still=True)
-        print('rendered', who, d, frames)
+        print('rendered', tag or who, d, frames, 'pitch', pitch)
 
 
 if __name__ == '__main__' and '--' in sys.argv:
     a = sys.argv[sys.argv.index('--') + 1:]
     if a[0] == 'render':
-        render(a[1], a[2] if len(a) > 2 else 'D,U,L,R', int(a[3]) if len(a) > 3 else FRAMES)
+        # render <root> [dirs] [frames] [--pitch <deg>] [--tag <outdir>]
+        def _o(n, dv):
+            return a[a.index(n) + 1] if n in a else dv
+        render(a[1], a[2] if len(a) > 2 and not a[2].startswith('--') else 'D,U,L,R',
+               int(a[3]) if len(a) > 3 and not a[3].startswith('--') else FRAMES,
+               float(_o('--pitch', 0.0)), _o('--tag', None))
     elif a[0] == 'build':
         build_all()

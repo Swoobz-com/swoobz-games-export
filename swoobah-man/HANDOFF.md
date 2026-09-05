@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟦 SESSION 32 CLOSE first (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟨 SESSION 33 first (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -177,6 +177,91 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 `spec-vs-artwork-agreement-gate`.
 
 ---
+
+# 🟨 SESSION 33 (2026-09-05, late) — RIG R3–R5 IN, THE FPS FIX IN (14.6 → 7.9 ms). Read this first; it is the zero-context brief.
+
+*Written by the orchestrator (Fable 5.1) steering a three-agent fleet (opus). Tim gave no verdicts this session — it
+ran the "Next" list of SESSION 32 CLOSE, items 2 and 3. HEAD at open = `80605cf`. Tim writes Dutch and English — reply in
+whichever he used. Check `git status` first, always.*
+
+## 0 · What was done (all built, gated as below)
+1. **R3 `celebrate`** (thief): a 30-frame cash-out jump keyed on the thiefglb root in `tools/blender-clips.py` (frames 181–210;
+   crouch 1.34/0.66 → apex loc-z 0.55 with ±40° cloak yaw → landing squash 1.32/0.66 → rebound hop → rest), rendered headless,
+   posted like `hit`, sheeted into `assets/player-clips/celebrate/`. The SHARED BBOX `[93,5,419,433]` is UNCHANGED — the first
+   render put U one px over the top, so the apex STRETCH was lowered (0.90/1.22 → 0.88/1.19), not the height. f0 == f29 byte-identical,
+   and f0 is byte-identical to `hit`/`idle_break` f0 in D/U/L (one rest pose for the whole clip set). Engine: `PLAYER_CLIPS` now
+   `['idle_break','hit','celebrate']` (loader/`clipsReady`/`__artReady` count it automatically), `play.celebrateAtMs` set on the
+   `'cashout'` event inside `if (!play.hunter)` (rope cash-out or cap, never a Buster), `playerClip()` priority hit > celebrate >
+   idle_break, and **`animating()` holds the loop open for exactly CLIP_MS after `celebrateAtMs`** — the round has already stopped
+   running at cash-out, so without that clause the thief froze on the clip's first frame. All off `play.clockMs`.
+2. **R4 ghost turn-lean** — ENGINE ONLY (four colours × twelve turn pairs of rendered blends is not worth it; the read is "lean +
+   eyes toward the new direction"). `ghostPeek(g,i)` computes the next direction on a throwaway probe without advancing anything;
+   eyes switch to the new sheet `GHOST_EYES_LEAD_MS 83` before the turn cell; body leans `GHOST_LEAN_DEG 12` about its BASE with
+   6 % stretch on the MEASURED screen axis (`ghostScreenDir` through `B.cellToScreen`, the board is projected) for
+   `GHOST_LEAN_MS 250`, eased out-back; phase read from `g.prog` (prog IS time-into-the-square), no clock; skipped while chasing.
+   Gate `_qa-ghost-trace.mjs` 4/4: 2000 steps × 4 ghosts identical before/after, 400 chase steps identical, peek == taken on 960
+   turns, the paint mutates nothing; `--control` (a real step bump) turns 1 and 2 RED.
+3. **R5 warden loom** — sheet + engine. `tools/blender-cast.py` gained `--pitch <deg> --tag <outdir>` (never saves the .blend);
+   `assets/hunter-loom/` is the warden at **13° forward pitch** with the hunter's OWN per-direction bboxes forced in
+   (`build-sheets.py --bbox-D/U/L/R`), so `common_bbox`/`scale`/`tile_wh` are identical to `assets/hunter` in all four directions —
+   1:1 registration by construction (clipping D 0.11 % · U 0.004 % · L/R 0.98 %; 22° costs 2.6 %, 28° lifts the hem off the base,
+   which is why 13° stayed). Post params RECOVERED numerically (`--lift 1.3 --gamma 0.85 --bloom 0.55` matches the shipped raw to
+   0.024/255; a pitch-0 control render is byte-identical to the shipped raw). Engine: `hunterLoomWeight()` = clamp(1 − laneDist
+   (warden square → player square)/`HUNTER_LOOM_CELLS 6`), BFS memoised on the player's square; `drawHunter` draws the flat sheet
+   (skipped above `HUNTER_LOOM_HARD 0.995`) then the loom sheet at `globalAlpha × w` — **globalAlpha is MULTIPLIED and restored,
+   never set to 1** (the `tintfake` control injects 0.99 there); `drawVisorGlow` is an additive blob on the measured visor position
+   (`HUNTER_LOOM_VISOR`, U = his back = none), alpha 0.40 × w × a 1.6 Hz pulse on **`h.t`** (13k). Loom sheets go through the same
+   lit pipe as `assets/hunter` and are counted in `__artReady().loom`/`.all`. Honest caveat from the builder: at 44 px the 13° tilt
+   alone is near-threshold; the visor glow carries the read (`--pitch 22` is one command away, at the clipping cost above).
+4. **THE FPS FIX** (SESSION 32 §4l's parked caches, bisected and repaired). Root cause **VERIFIED** by a one-cache-at-a-time bisect in a
+   copy OFF OneDrive (`output/_bisect-{P,L,S}-*.txt`): each cache alone turned 13k + 9b/9c/9e red, because `ctx.drawImage(<canvas>)`
+   onto the board's context (a) shifts that context's rasterisation board-wide (the lit-rope lesson at `xlplay.js` exportSprite) and
+   (b) under the harness page — screen canvas `willReadFrequently`, getImageData hundreds of times per census — every canvas→canvas
+   blit pays a surface cost, ~1400/frame collapsing rAF to 6–7 calls/s. The standalone fps probe never shows it. Fix in `js/boardxl.js`:
+   each pellet / path-light / shadow sprite is built once per size class, **exported to an Image** (toDataURL) and blitted as an
+   Image; the ORIGINAL draw path runs until the Image is in (and on file:// / node); `warmSprites()` enumerates every size class
+   from the layout up front; `pelletsReady()` (→ `__artReady().all`) also waits for every sprite. Sandbox gate **68/68 · 775 s**
+   (`output/_playgate-FIX3.txt`), 1b/7a/7b byte-identical to the baseline log. fps headed 1600×900 walking: **before avg 20.6 /
+   p95 41.6 / 68 of 144 frames over 20 ms → after avg 7.88 / p95 12.6 / 5 of 378** (the "before" is worse than §4l's 14.6 because
+   the machine was busier; same probe). Diff: `output/boardxl-perf.patch`. Banked globally as
+   `~/.claude/memory/canvas-source-blit-breaks-gates-use-image-pipe.md`.
+
+## 1 · Gates on the merged live tree (R3 + R4 + R5 + fps fix together)
+- camera `node _qa-player-art.mjs`: **13/13** (`output/player-art/REPORT.json`; `__artReady` now reports `loom:true, loomLoaded:4`).
+- play `node _qa-xl-play.mjs` run 1 (`output/player-art/_playgate-s33.txt`): **66/68 · 814 s** — reds 1b + 7a = the dead-rope sample
+  read `rgb(82,75,94)` at 100 % footprint instead of `rgb(165,140,146)` at 80.6 %. This is the flake SESSION 32 CLOSE §2 already
+  names; the bisect agent measured it on the UNTOUCHED tree too (3 of 6 samples anomalous on original, 3 of 6 on fixed, identical
+  values, load-dependent). 9b 66/s · 9c 65/s · 9e 0/s · 13k 64/64 byte-identical · 1c 3.10:1 · all 15 controls RED where aimed.
+- play runs 2 and 3 (`_playgate-s33b.txt`, `_playgate-s33c.txt`) were killed by the harness at ~10 min (background runs; run
+  the gate in the FOREGROUND, it is moved to background by itself and completes): run 2's main section was fully green with 1b/7a
+  at the baseline values, run 3 showed the 1b flake again. Run 4, foreground (`_playgate-s33d.txt`): **68/68 · 0 failed · 550 s**,
+  1b `rgb(165,140,146)` 5.44:1 80.6 %, 1c 3.10:1, 13k 64/64, **9b/9c 91 calls/s** (was 65 — the caches show up in the gate too),
+  all 15 controls RED where aimed. `_qa-ghost-trace.mjs` re-run by the orchestrator: 4/4 GREEN, `--control` 3 RED.
+- **The rope-sample crop is blind**: `_qa-xl-play.mjs` ~L880 screenshots `__ropeDeadShot` AFTER the census, so all 16
+  `output/xlplay/rope-dead-sample*.png` are byte-identical and show board + pellets, no rope. Fix the instrument first (capture inside
+  the sample, not after) before chasing the flake again.
+
+## 2 · Learnings
+- A harness that reads the canvas back changes what is cheap: canvas→canvas blits are fine in a plain page and poison under
+  getImageData. Prove perf under the GATE's page, not a standalone probe.
+- Bisect one change at a time on a CLEAN copy off OneDrive, gate ALONE, with the base proven equal to HEAD (diff --strip-trailing-cr).
+- A new one-shot clip that plays after the round stops needs the frame loop held open for its length (bounded, same clock) or it
+  freezes on frame 0 — `animating()` is the place, and `play.manual` must still short-circuit first for the gate's pinned clock.
+- Rendered turn blends for four ghosts are a combinatorial trap; a lean read off `g.prog` with a peeked direction gives the same
+  read, zero art, and is provable with a trace-equality gate + a must-fail control.
+- Recover post params by replaying the pipe on the shipped raws and matching numerically; a pitch-0 control render that is
+  byte-identical to the shipped raw is the proof the pipeline is the same one.
+- A gate's diagnostic crop taken outside the sampling moment is a picture of nothing — 16 identical files was the tell.
+
+## 3 · Next (ordered)
+1. **Tim's verdicts** (unchanged from S32 + new): chase tempo 28 cells/s · idle-break cadence · size 1.25/1.38 · lilac dead rope ·
+   pale warden · NEW: the celebrate jump (`output/blender/thief_celebrate/contact.png`, live: cash out on the rope), the ghost
+   turn-lean 12°/250 ms, the warden loom 13° + red visor glow within 6 squares (`output/blender/warden_loom/contact.png`).
+2. Fix the rope-sample instrument (§1) and then settle the 1b/7a flake for good: it is load-dependent and reads a dark full-coverage
+   footprint — likely the sample landing on a frame where the rope's lit Image has not replaced the placeholder, or a shadow pass.
+3. The rope is small (Tim) — plate change only (S28 0.778 law).
+4. Open since S31: server-seed hash chain (Finding 2), 11e in `_qa-rgc5.mjs` (probes the retired `/`), the mobile UI (`mobile-portrait-ui`).
+
 
 # 🟦 SESSION 32 CLOSE (2026-09-05, 21:30) — THE WHOLE CAST IS IN THE GAME, ALIVE. Read this first; it is the zero-context brief.
 

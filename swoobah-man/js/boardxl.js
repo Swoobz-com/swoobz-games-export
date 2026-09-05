@@ -243,11 +243,138 @@
     dot:   { src: 'assets/pellets/dot.png',   ballR: 24, cx: 0.5273, cy: 0.4655, img: null, ready: false },
     power: { src: 'assets/pellets/power.png', ballR: 57, cx: 0.5000, cy: 0.5005, img: null, ready: false }
   };
+
+  /* -- THE MARKS LAYER IS BLITTED, NOT REBUILT (S32 perf, 2026-09-05) ------
+   * 470 pellets, 476 path lights and 470 levitation shadows were each BUILT
+   * from scratch every frame: a high-quality downscale of the 55 px pellet
+   * file, a fresh radial gradient, a save/alpha/ellipse/fill. Measured headed
+   * at 1600x900, walking: avg 14.6 ms / p95 29 ms a frame, 54 of 202 frames
+   * over 20 ms -- visible jank -- against 4.3 ms flat with the whole marks
+   * layer switched off. Each of the three is now drawn ONCE per size class
+   * into a small offscreen canvas and blitted.
+   *
+   * AND EVERY ONE OF THEM IS HANDED TO THE BOARD AS AN IMAGE, NEVER AS THE
+   * CANVAS IT WAS PAINTED ON -- the same law as js/xlplay.js's exportSprite,
+   * for the same reason, bisected the same way against _qa-xl-play.mjs
+   * (2026-09-05, output/_bisect-P-pelletcache.txt). Blitting a CANVAS source
+   * onto the board's own context does two measured things:
+   *   . it shifts that context's rasterisation, board-wide and for good. 13k
+   *     -- the hunter's footprint byte-for-byte, fake vs real -- went red with
+   *     nothing in but the pellet cache. Exactly what xlplay.js:1894 already
+   *     records for the lit rope.
+   *   . and it collapses the frame loop on the gate's page: 9b/9c/9e count
+   *     requestAnimationFrame calls a second and read 6-7 against a floor of
+   *     30, because ~1400 canvas-to-canvas blits a frame land on a context
+   *     the harness opened willReadFrequently and reads back with getImageData
+   *     hundreds of times a census, and every blit pays for that.
+   * A PNG data URL round trip into an Image costs nothing at run time and both
+   * symptoms go. So: build the canvas, export it, blit the Image; until the
+   * Image is in, draw the old way -- which is also the no-document and the
+   * file:// path, where a tainted canvas cannot be exported at all.
+   *
+   * NOTHING HERE IS A CLOCK. A sprite is a pure function of its size class,
+   * warmSprites() enumerates every class the board can ask for from the
+   * board's own geometry before anything is drawn, and pelletsReady() -- which
+   * the gate waits on -- stays false until all of them are back in. So no
+   * frame catches the layer half-swapped and two runs of one seed draw one
+   * picture. */
+  var lightCache = {}, pelletCache = {}, shadowCache = {};
+  var spritePending = 0, warmedFor = null;
+  var SHADOW_K_STEPS = 8;             /* the lift k, quantised: 9 shadow classes per pellet size */
+
+  function exportSprite(cv, entry) {
+    var url;
+    try { url = cv.toDataURL('image/png'); }
+    catch (e) { spritePending -= 1; return; }   /* tainted (file://) -- entry keeps img:null, the direct path draws */
+    var im = new Image();
+    im.onload = function () { entry.img = im; spritePending -= 1; };
+    im.onerror = function () { console.error('BoardXL: could not re-import a marks sprite'); spritePending -= 1; };
+    im.src = url;
+  }
+
+  function spritesPossible() { return typeof document !== 'undefined' && typeof Image === 'function'; }
+
+  /** One path light, per quarter-pixel radius class. */
+  function pathLightSprite(r) {
+    var q = Math.round(r * 4) / 4, hit = lightCache[q];
+    if (hit) return hit;
+    if (!spritesPossible()) return null;
+    var rr = Math.ceil(q * 3.2) + 1;
+    var cv = document.createElement('canvas'); cv.width = cv.height = 2 * rr;
+    var g2 = cv.getContext('2d');
+    var g = g2.createRadialGradient(rr, rr, 0, rr, rr, q * 3.2);
+    g.addColorStop(0, 'rgba(190,245,255,.95)');
+    g.addColorStop(0.35, 'rgba(120,215,255,.45)');
+    g.addColorStop(1, 'rgba(90,190,255,0)');
+    g2.fillStyle = g;
+    g2.beginPath(); g2.arc(rr, rr, q * 3.2, 0, 6.2832); g2.fill();
+    g2.fillStyle = 'rgba(226,250,255,.95)';
+    g2.beginPath(); g2.arc(rr, rr, q, 0, 6.2832); g2.fill();
+    hit = { img: null, R: rr }; lightCache[q] = hit;
+    spritePending += 1; exportSprite(cv, hit);
+    return hit;
+  }
+
+  /** One levitation shadow, per (half-pixel radius, eighth-of-a-lift) class. */
+  function pelletShadowSprite(rad, k) {
+    var rq = Math.round(rad * 2) / 2, kq = Math.round(k * SHADOW_K_STEPS) / SHADOW_K_STEPS;
+    var id = rq + ':' + kq, hit = shadowCache[id];
+    if (hit) return hit;
+    if (!spritesPossible()) return null;
+    var rx = rq * (1.15 + 0.55 * kq), ry = rq * (0.42 + 0.18 * kq);
+    var hw = Math.ceil(rx) + 1, hh = Math.ceil(ry) + 1;
+    var cv = document.createElement('canvas'); cv.width = 2 * hw; cv.height = 2 * hh;
+    var g = cv.getContext('2d');
+    g.globalAlpha = R.contact_shadow_alpha * (1 - 0.42 * kq);
+    g.fillStyle = '#000';
+    g.beginPath(); g.ellipse(hw, hh, rx, ry, 0, 0, 6.2832); g.fill();
+    hit = { img: null, hw: hw, hh: hh }; shadowCache[id] = hit;
+    spritePending += 1; exportSprite(cv, hit);
+    return hit;
+  }
+
+  /** One pellet, downscaled from the file ONCE per half-pixel ball-radius class. */
+  function pelletSprite(a, rad) {
+    var q = Math.round(rad * 2) / 2;
+    var id = (a === PELLET_ART.power ? 'p' : 'd') + q, hit = pelletCache[id];
+    if (hit) return hit;
+    if (!spritesPossible() || !a.ready) return null;
+    var k = q / a.ballR;
+    var w = Math.max(1, Math.ceil(a.img.naturalWidth * k)), h = Math.max(1, Math.ceil(a.img.naturalHeight * k));
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var g = cv.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(a.img, 0, 0, w, h);
+    hit = { img: null, w: w, h: h }; pelletCache[id] = hit;
+    spritePending += 1; exportSprite(cv, hit);
+    return hit;
+  }
+
+  /* EVERY CLASS UP FRONT. The board's geometry says exactly which size classes
+   * exist, so all of them are built the moment the layout is known: nothing is
+   * ever asked for mid-frame, and there is no frame on which one pellet is a
+   * sprite and its neighbour is not. Re-runs only when the layout changes. */
+  function warmSprites() {
+    if (!spritesPossible() || !PELLET_ART.dot.ready || !PELLET_ART.power.ready) return;
+    var sig = view.w + 'x' + view.h;
+    if (!view.w || warmedFor === sig) return;
+    warmedFor = sig;
+    for (var j = 0; j < MOVE.rows; j++) for (var i = 0; i < MOVE.cols; i++) {
+      if (!laneAt(i, j)) continue;
+      var wh = cellSize(i, j), s = Math.min(wh[0], wh[1]);
+      pathLightSprite(Math.max(1.2, s * 0.105));
+      var d = pelletAt(i, j);
+      if (d !== 'o' && d !== 'O') continue;
+      var power = d === 'O', rad = (power ? 0.30 : 0.14) * s;
+      pelletSprite(power ? PELLET_ART.power : PELLET_ART.dot, rad);
+      for (var n = 0; n <= SHADOW_K_STEPS; n++) pelletShadowSprite(rad, n / SHADOW_K_STEPS);
+    }
+  }
   function loadPellets() {
     if (typeof Image !== 'function') return;
     ['dot', 'power'].forEach(function (k) {
       var a = PELLET_ART[k]; a.img = new Image();
-      a.img.onload = function () { a.ready = true; };
+      a.img.onload = function () { a.ready = true; warmedFor = null; warmSprites(); };
       a.img.onerror = function () { console.error('BoardXL: could not load ' + a.src + ' — pellets stay discs'); };
       a.img.src = a.src;
     });
@@ -280,6 +407,8 @@
    * its dots are gone. */
   function pathLight(ctx, x, y, size) {
     var r = Math.max(1.2, size * 0.105);
+    var sp = pathLightSprite(r);
+    if (sp && sp.img) { ctx.drawImage(sp.img, x - sp.R, y - sp.R); return; }
     var g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
     g.addColorStop(0, 'rgba(190,245,255,.95)');
     g.addColorStop(0.35, 'rgba(120,215,255,.45)');
@@ -313,18 +442,24 @@
     var rise = pelletRise(i, j, size, t);
     if (rise > 0) {
       var k = Math.min(1, rise / (0.5 * size));
-      ctx.save();
-      ctx.globalAlpha = R.contact_shadow_alpha * (1 - 0.42 * k);
-      ctx.fillStyle = '#000';
-      ctx.beginPath();
-      ctx.ellipse(x, y, rad * (1.15 + 0.55 * k), rad * (0.42 + 0.18 * k), 0, 0, 6.2832);
-      ctx.fill();
-      ctx.restore();
+      var sh = pelletShadowSprite(rad, k);
+      if (sh && sh.img) { ctx.drawImage(sh.img, x - sh.hw, y - sh.hh); }
+      else {                              /* no sprite yet (or no document at all) -- the original path */
+        ctx.save();
+        ctx.globalAlpha = R.contact_shadow_alpha * (1 - 0.42 * k);
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.ellipse(x, y, rad * (1.15 + 0.55 * k), rad * (0.42 + 0.18 * k), 0, 0, 6.2832);
+        ctx.fill();
+        ctx.restore();
+      }
     }
     var cy = y - rise;
     var a = power ? PELLET_ART.power : PELLET_ART.dot;
     if (a.ready) {
       /* the sprite, scaled so its ball is exactly `rad`, its ball centre on (x, cy) */
+      var sp2 = pelletSprite(a, rad);
+      if (sp2 && sp2.img) { ctx.drawImage(sp2.img, x - a.cx * sp2.w, cy - a.cy * sp2.h); return; }
       var k = rad / a.ballR;
       var w = a.img.naturalWidth * k, h = a.img.naturalHeight * k;
       ctx.save();
@@ -346,6 +481,7 @@
   /** Lights first, then every pellet on top of them. */
   function drawBoardMarks(ctx, t, eaten) {
     var i, j, xy, s;
+    warmSprites();
     for (j = 0; j < MOVE.rows; j++) for (i = 0; i < MOVE.cols; i++) {
       if (!laneAt(i, j)) continue;
       xy = cellToScreen(i, j);
@@ -464,6 +600,11 @@
     cellToScreen: cellToScreen, screenToCell: screenToCell, cellSize: cellSize,
     isWalkable: isWalkable, laneAt: laneAt, pelletAt: pelletAt,
     ready: function () { return plateReady; },
-    pelletsReady: function () { return PELLET_ART.dot.ready && PELLET_ART.power.ready; },   // S32: the gate waits for the sprites, or a dot flips disc->sprite mid-count
+    /* S32: the gate waits for the sprites, or a dot flips disc->sprite mid-count -- and since the
+     * S32 perf pass that also means every cached marks sprite is built AND back in as an Image. */
+    pelletsReady: function () {
+      return PELLET_ART.dot.ready && PELLET_ART.power.ready &&
+        (!spritesPossible() || (warmedFor !== null && spritePending === 0));
+    },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

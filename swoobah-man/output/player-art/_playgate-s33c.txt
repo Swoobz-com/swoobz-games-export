@@ -1,0 +1,35 @@
+
+  _qa-xl-play  ·  js/xlplay.js in real Chrome  ·  port 5412
+
+  0 · the ground truth
+  PASS  0a   the spawn the play layer uses IS the spawn in Tim's route JSON   play [28,23] · route [28,23] · on a lane true
+
+  0b/0c · screenToCell is a true inverse of cellToScreen, over the whole board
+  PASS  0b   every one of the 1653 movement-grid cell centres round-trips cellToScreen -> screenToCell to itself   1653 of 1653 cells came back exact
+  PASS  0c   and a point 0.3 of a cell off-centre still maps back to that same cell   20 of 20 off-centre probes stayed on their cell
+
+  1 · the three circles, measured as ink on the canvas
+  rope scene at the dead sample: {"ghostsHidden":true,"hunter":false,"tik":false,"ghosts":[[18,13],[20,13],[35,15],[36,14]],"player":[0,13],"ropeCell":[17,28],"clock":8796,"dropAt":7484,"spriteReady":true}
+  PASS  1a   THE PLAYER is visible on the board   ink rgb(167,135,85) vs board rgb(82,53,70) · contrast 3.19:1 · covers 88.5% of its own 572px footprint · 48.9 from its declared colour
+  FAIL  1b   THE ROPE (dead) is visible on the board   ink rgb(82,75,94) vs board rgb(43,22,38) · contrast 2.03:1 · covers 100.0% of its own 417px footprint · 126.8 from its declared colour · the replay landed on the same cell true
+  PASS  1c   THE HUNTER is visible on the board   ink rgb(131,122,129) vs board rgb(80,35,47) · contrast 3.10:1 · covers 96.8% of its own 628px footprint · 38.5 from its declared colour · walking on lane [25,19] out of [22,18], the re-summon landed on the identical point true
+
+  2 · the walk
+  PASS  2a   the player never stands on a square that is not a lane   37105 frames over 10 rounds · 0 off-lane
+  PASS  2b   the player is never interpolating into a wall   0 bad segments in 37105 frames
+  PASS  2c   the tunnel wraps, and it wraps between the two border columns   2 wraps · transitions [[0,56,13],[56,0,13]]
+
+  3 · the dots, counted on the canvas
+  PASS  3a   a fresh board shows every authored pellet, counted as ink   470 lit of 470 authored (466 dots + 4 power)
+  PASS  3b   dots vanish from the CANVAS exactly as fast as the round eats them   canvas 470 -> 456 (-14) · round dotsEaten +14 · play mask 14
+
+  4 · out and back over the same squares
+  PASS  4a   the second pass over a square eats nothing at all   out: 12 dots / 12 eatDot calls · back over the same 12: 0 dots / 0 calls · canvas 458 -> 458
+  PASS  4b   the ROUND'S OWN dot counter agrees — one draw per dot, and none on the way back   tape cursor +12 out (12 dots) · +0 back
+
+  5 · the stall
+  PASS  5a   a stall consumes no dot and advances no counter   60 stalled frames · dotsEaten 4->4 · dotsLeft 462->462 · tape cursor 4->4
+  PASS  5b   the player is HELD on the square, and the dot stays on the board   held at [33,23] · canvas shows 466 of 470, which is exactly 4 eaten
+  PASS  5c   when the digest lands the dot is eaten ONCE — nothing lost, nothing doubled   dotsEaten 4->5 · cursor 4->5 · canvas 466->465
+
+  6 · the hunter — fake and real, compared frame by frame

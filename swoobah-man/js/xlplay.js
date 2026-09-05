@@ -338,7 +338,7 @@
   var SPOT_RGB = '255,190,110';
   var SPOT_ALPHA_MIN = 0.10, SPOT_ALPHA_MAX = 0.26;
   /* THE CLIPS (R1/R2, Blender: tools/blender-clips.py). Same sheet contract as the walk. */
-  var PLAYER_CLIPS = ['idle_break', 'hit'];
+  var PLAYER_CLIPS = ['idle_break', 'hit', 'celebrate'];
   var PLAYER_CLIP_SRC = function (clip, k) { return 'assets/player-clips/' + clip + '/walk_' + k + '.png'; };
   var IDLE_FIRST_MS = 2600;             // standing still this long before the first look-around
   var IDLE_BREAK_EVERY_MS = 4800;       // and then one every this often
@@ -558,6 +558,32 @@
   var HUNTER_ART_LIGHT_ALPHA = 0.55;    // 0.72 read 3.66:1 once the warden was drawn at 1.2 cells (more body in the annulus); 0.55 keeps the floor with margin and more obsidian    // 0.30 read 1.42:1 on the lane (gate 1c); obsidian needs more moon than the ball did
   var HUNTER_FACING_AT_SPAWN = 'D';
 
+  /* ── R5 · THE LOOM (docs/ALIVENESS-MARIO-PARTY.md §2) ────────────────────────────────────────────
+   * As the Buster closes on the player he LOOMS: the hood tilts forward and the visor brightens.
+   *   the SHEET carries the tilt — assets/hunter-loom is the same wardenglb model rendered with the
+   *     root pitched HUNTER_LOOM_PITCH_DEG forward about its own X axis (tools/blender-cast.py
+   *     --pitch), posted through the SAME lift 1.3 / gamma 0.85 / bloom 0.55 the flat set went
+   *     through, and cut on the flat set's OWN per-direction bbox (build-sheets --bbox-D/U/L/R), so
+   *     the two sheets register 1:1 and the cross-fade cannot make the warden jump or resize;
+   *   the ENGINE drives it — weight = 1 - laneDist(hunter -> player) / HUNTER_LOOM_CELLS, clamped.
+   * ⚠ 13k: everything here is a function of the hunter's cell, the player's cell, and h.t (the
+   * Buster's OWN clock) — never play.clockMs, never Math.random. The lane distance between a FAKE
+   * and a REAL Buster is the same number by construction (they walk the same path from the same
+   * square), so a fake and a real Buster still render byte-identically. */
+  var HUNTER_LOOM_SRC = { U: 'assets/hunter-loom/walk_U.png', D: 'assets/hunter-loom/walk_D.png',
+                          L: 'assets/hunter-loom/walk_L.png', R: 'assets/hunter-loom/walk_R.png' };
+  var HUNTER_LOOM_PITCH_DEG = 13;       // the render pitch, recorded here so the sheet can be rebuilt from this file
+  var HUNTER_LOOM_CELLS = 6;            // full loom when he is on the player, none at 6 lane squares out
+  var HUNTER_LOOM_HARD = 0.995;         // above this the flat sheet is skipped entirely (no double-drawn alpha edge)
+  /* THE VISOR GLOW: an additive blob on the red band, measured off the loom sheets (the hot
+   * #ff2a1a pixels of every frame, output/blender/warden_loom/visor.png) as a fraction of the
+   * 256 tile. U has NO visor — that is his back — so U gets no glow. */
+  var HUNTER_LOOM_VISOR = { D: [0.497, 0.578], U: null, L: [0.196, 0.411], R: [0.797, 0.411] };
+  var HUNTER_LOOM_GLOW_RGB = '255,42,26';   // the band's own emissive (#ff2a1a, tools/blender-glb-cast.py)
+  var HUNTER_LOOM_GLOW_ALPHA = 0.40;        // at full loom, at the top of the pulse
+  var HUNTER_LOOM_GLOW_R_CELLS = 0.46;      // the blob's radius in squares at full loom
+  var HUNTER_LOOM_PULSE_HZ = 1.6;           // on h.t, the Buster's own clock
+
   /* THE GHOSTS (S32, Tim: "voeg ook alle andere monsters toe"). Four flying ghosts from the
    * Blender cast (assets/ghosts-small, 128-box copies of assets/ghost-<colour> so the plate is not
    * pushed out of texture memory — S28's 13k lesson). They have NO entity in the round: the tik is a
@@ -595,6 +621,27 @@
    * first four lane squares found spiralling out from the board's centre. Over a lane a ghost hides
    * the dot under it — the gate's ink counts run with the layer hidden (__ghostsVisible). */
   var GHOST_DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  /* ── R4 · THE TURN-LEAN (docs/ALIVENESS-MARIO-PARTY.md §2) ──────────────────────────────────────
+   * At a junction a ghost LEANS into the new heading and its eyes get there first. ENGINE ONLY: four
+   * colours x twelve turn pairs of rendered blends buys nothing the read needs, and the read is
+   * "lean + eyes toward the new direction".
+   *   EYES LEAD — for the last GHOST_EYES_LEAD_MS of the segment BEFORE a turn the sprite is taken
+   *     from the NEXT direction's sheet. The next direction is already deterministic (ghostPick on
+   *     the square ahead, one step on), so ghostPeek computes it WITHOUT advancing the walker.
+   *   BODY LEAN — for GHOST_LEAN_MS after the turn the sprite is rotated about its base toward the
+   *     new heading (peak GHOST_LEAN_DEG, ease-out-back so it overshoots and settles) and stretched
+   *     GHOST_LEAN_STRETCH along the new axis.
+   * PRESENTATION ONLY: the phase is read out of g.prog (how far into its current square the ghost
+   * is — at GHOST_SPEED_CELLS_PER_S that IS the time since the turn), and the only thing recorded on
+   * the walker is g.pdir, the heading it came in on, which nothing that moves ever reads. Cell
+   * timing, path and step count are untouched — _qa-ghost-trace.mjs replays 2000 steps and asserts
+   * the (col,row,dir,prog) trace is identical with and without this. The chaser is skipped: the
+   * sprint already has its own lean
+   * (drawGhosts' tall-and-narrow), and doubling it reads as a wobble. */
+  var GHOST_LEAN_MS = 250;              // 6 sheet frames at 24 fps
+  var GHOST_EYES_LEAD_MS = 83;          // 2 sheet frames at 24 fps
+  var GHOST_LEAN_DEG = 12;
+  var GHOST_LEAN_STRETCH = 0.06;
 
   /* ═════════════════════════════════════════════════════════════════════════
    * MOTION CONSTANTS — presentation, but not art. A sprite swap must not
@@ -741,6 +788,7 @@
     tik: null,                          // the ghost chase: { ghost, atMs, strikeAtMs }
     wasMoving: false, moveEdgeMs: -1e9, // when the walker last started or stopped (draw-time beats)
     hitAtMs: -1e9,                      // when a tik last landed on the player
+    celebrateAtMs: -1e9,                // when this round cashed out with no Buster (R3: the jump plays once)
     ghostsHidden: false,                // dev hook: the gate's INK counts (dots, rope) must not see the ambient layer
     ghosts: null,                       // the four lane walkers, built on first update
     tikCount: 0,                        // which ghost's turn it is
@@ -930,7 +978,13 @@
       case 'cashout':
         /* A rope cash-out or the cap. There is no Buster in either, so the
          * result can be shown immediately. */
-        if (!play.hunter) play.banner = round.outcome.cappedOut ? 'CAP · 5000.000x' : 'CASHED OUT';
+        if (!play.hunter) {
+          play.banner = round.outcome.cappedOut ? 'CAP · 5000.000x' : 'CASHED OUT';
+          /* R3: the thief JUMPS. Only on this path — a bust always arrives with a Buster, and
+           * there is nothing to celebrate then. Stamped off the round's own clock so the clip is
+           * a pure function of play.clockMs, exactly like the hit clip. */
+          play.celebrateAtMs = play.clockMs;
+        }
         break;
 
       case 'bust':
@@ -1569,6 +1623,11 @@
     if (play.hunter && play.hunter.stage !== 'caught') return true;
     if (play.tik) return true;          // a ghost is chasing: the blow has to land (S32)
     if (play.ghosts && roundRunning()) return true;   // the ghosts walk while the round runs (S32)
+    /* R3: the cash-out jump plays AFTER the round has stopped running, so the loop has to be held
+     * open for exactly the clip's length or the thief would freeze on its first frame. Bounded by
+     * CLIP_MS off the same clock the clip is read from, so it closes itself. */
+    var cheer = play.clockMs - play.celebrateAtMs;
+    if (cheer >= 0 && cheer < CLIP_MS) return true;
     return roundRunning();
   }
 
@@ -1704,6 +1763,9 @@
     hunterRaw: { U: null, D: null, L: null, R: null },
     hunter: { U: null, D: null, L: null, R: null },
     hunterLoaded: 0,
+    loomRaw: { U: null, D: null, L: null, R: null },   // R5: the pitched warden, as shipped
+    loom: { U: null, D: null, L: null, R: null },      // the same four, LIT through the hunter's own light
+    loomLoaded: 0,
     clipRaw: {}, clip: {}, clipLoaded: 0,                 // clip[name][facing] = lit sheet
     ghost: {},                                            // ghost[colour][facing] = Image, raw (they are bright; no light)
     ghostLoaded: 0,
@@ -1736,6 +1798,9 @@
     PLAYER_ART_KEYS.forEach(function (k) {
       art.hunterRaw[k] = loadImage('hunter walk_' + k, HUNTER_ART_SRC[k], function () {
         buildHunterSprite(k);
+      });
+      art.loomRaw[k] = loadImage('hunter loom walk_' + k, HUNTER_LOOM_SRC[k], function () {
+        buildLoomSprite(k);
       });
     });
     PLAYER_CLIPS.forEach(function (clip) {
@@ -1859,6 +1924,19 @@
   }
   function hunterArtReady() { return art.hunterLoaded >= PLAYER_ART_KEYS.length; }
 
+  /** R5: the loom sheets go through the SAME lit pipe as the flat ones — same light, same alpha,
+   *  same 'screen' mode — or the warden would change colour as the cross-fade came in. */
+  function buildLoomSprite(k) {
+    var img = art.loomRaw[k];
+    if (!img || !img.naturalWidth) return;
+    exportSprite(litCanvas(img, HUNTER_ART_LIGHT, HUNTER_ART_LIGHT_ALPHA, 'screen'),
+                 'hunter loom walk_' + k, function (v) {
+                   if (!art.loom[k]) art.loomLoaded += 1;
+                   art.loom[k] = v;
+                 });
+  }
+  function loomArtReady() { return art.loomLoaded >= PLAYER_ART_KEYS.length; }
+
   function buildClipSprite(clip, k) {
     var img = art.clipRaw[clip][k];
     if (!img || !img.naturalWidth) return;
@@ -1870,13 +1948,19 @@
   }
   function clipsReady() { return art.clipLoaded >= PLAYER_CLIPS.length * PLAYER_ART_KEYS.length; }
 
-  /** Which sheet and frame the thief shows now: the hit clip while a blow rings, the idle break on
-   *  its schedule while parked, the walk sheet otherwise. Pure function of the clock + walker state. */
+  /** Which sheet and frame the thief shows now: the hit clip while a blow rings, then the celebrate
+   *  jump while a cash-out rings, the idle break on its schedule while parked, the walk sheet
+   *  otherwise. Pure function of the clock + walker state. */
   function playerClip() {
     if (!clipsReady()) return null;
     var t = play.clockMs;
     var hit = t - play.hitAtMs;
     if (hit >= 0 && hit < CLIP_MS) return { clip: 'hit', frame: Math.min(PLAYER_ART_FRAMES - 1, Math.floor(hit / 1000 * PLAYER_ART_FPS)) };
+    /* R3: the cash-out jump, once, right after the hit in priority — a blow that lands in the same
+     * millisecond still wins, and the celebrate outranks the idle break so the thief never looks
+     * around while it is cashing out. */
+    var cheer = t - play.celebrateAtMs;
+    if (cheer >= 0 && cheer < CLIP_MS) return { clip: 'celebrate', frame: Math.min(PLAYER_ART_FRAMES - 1, Math.floor(cheer / 1000 * PLAYER_ART_FPS)) };
     var moving = !!play.dir && roundRunning();
     if (!moving) {
       var parked = t - play.moveEdgeMs;
@@ -2255,8 +2339,66 @@
     ctx.fill();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(art.hunter[hunterFacing(play.hunter)], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
-                  x - ra, y - lift - ra, 2 * ra, 2 * ra);
+    var face = hunterFacing(play.hunter);
+    /* R5 · THE LOOM. The weight is the lane distance from the warden's square to the player's, so it
+     * is the same number for a fake and a real Buster (13k) and it moves only when one of them moves.
+     * The flat sheet is skipped once the loom is essentially full, so the two are never both drawn
+     * at partial alpha over the same AA edge for longer than the cross-fade itself. ⚠ globalAlpha is
+     * MULTIPLIED, never reset to a literal 1: the tintfake control injects 0.99 on this context and a
+     * reset would silence it. */
+    var loomW = hunterLoomWeight();
+    if (loomW < HUNTER_LOOM_HARD) {
+      ctx.drawImage(art.hunter[face], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
+                    x - ra, y - lift - ra, 2 * ra, 2 * ra);
+    }
+    if (loomW > 0) {
+      var ga = ctx.globalAlpha;
+      ctx.globalAlpha = ga * loomW;
+      ctx.drawImage(art.loom[face], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
+                    x - ra, y - lift - ra, 2 * ra, 2 * ra);
+      ctx.globalAlpha = ga;
+      drawVisorGlow(ctx, face, x, y - lift - ra, ra, loomW, ht);
+    }
+    ctx.restore();
+  }
+
+  /** R5: how far into the loom the Buster is — 1 when he is on the player, 0 at HUNTER_LOOM_CELLS
+   *  lane squares out (breadth-first over the same walkability, no tunnel). A pure function of two
+   *  squares; the BFS is memoised on the player's square so it runs when the player steps, not every
+   *  frame. Nothing here reads a wall clock, so a fake and a real Buster get the same number. */
+  var loomDist = { col: -1, row: -1, d: null };
+  function hunterLoomWeight() {
+    if (!loomArtReady() || !play.hunter) return 0;
+    var g = hunterSegment(play.hunter);
+    if (!g || !g.a) return 0;
+    var W = B.MOVE.cols, H = B.MOVE.rows;
+    var c = g.a[0], r = g.a[1];
+    if (c < 0 || c >= W || r < 0 || r >= H) return 0;
+    if (loomDist.col !== play.col || loomDist.row !== play.row || !loomDist.d) {
+      loomDist = { col: play.col, row: play.row, d: laneDistances(play.col, play.row) };
+    }
+    var dd = loomDist.d[r * W + c];
+    if (dd < 0) return 0;                                   // off the lane graph: no loom, no guess
+    return Math.max(0, Math.min(1, 1 - dd / HUNTER_LOOM_CELLS));
+  }
+
+  /** R5: the visor emissive — an additive blob on the red band, brightening and pulsing with the
+   *  loom. The pulse phase is `ht`, the Buster's OWN clock (13k). U has no visor: that is his back. */
+  function drawVisorGlow(ctx, face, x, top, ra, w, ht) {
+    var v = HUNTER_LOOM_VISOR[face];
+    if (!v) return;
+    var gx = x + (v[0] - 0.5) * 2 * ra, gy = top + v[1] * 2 * ra;
+    var gr = HUNTER_LOOM_GLOW_R_CELLS * ra * (0.7 + 0.5 * w);
+    var pulse = 0.82 + 0.18 * Math.sin(ht / 1000 * HUNTER_LOOM_PULSE_HZ * TAU);
+    var a = HUNTER_LOOM_GLOW_ALPHA * w * pulse;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+    grad.addColorStop(0, 'rgba(' + HUNTER_LOOM_GLOW_RGB + ',' + a.toFixed(4) + ')');
+    grad.addColorStop(0.55, 'rgba(' + HUNTER_LOOM_GLOW_RGB + ',' + (a * 0.35).toFixed(4) + ')');
+    grad.addColorStop(1, 'rgba(' + HUNTER_LOOM_GLOW_RGB + ',0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(gx, gy, gr, 0, TAU); ctx.fill();
     ctx.restore();
   }
 
@@ -2289,10 +2431,12 @@
     var cells = ghostSpawnCells();
     play.ghosts = GHOST_COLOURS.map(function (c, i) {
       var cell = cells[i] || cells[0] || [SPAWN[0], SPAWN[1]];
-      return { col: cell[0], row: cell[1], dir: null, prog: 0, step: i * 7 };
+      return { col: cell[0], row: cell[1], dir: null, prog: 0, step: i * 7, pdir: null };
     });
   }
-  function ghostPick(g) {
+  /** `i` is the ghost's index; it is passed explicitly so ghostPeek (R4) can ask the same question
+   *  of a PROBE object that is not in play.ghosts. Omitted, it is looked up as before. */
+  function ghostPick(g, i) {
     var open = [], back = g.dir ? [-g.dir[0], -g.dir[1]] : null;
     for (var k = 0; k < 4; k++) {
       var d = GHOST_DIRS[k];
@@ -2300,7 +2444,16 @@
       if (ghostOpen(g.col, g.row, d)) open.push(d);
     }
     if (!open.length) return back && ghostOpen(g.col, g.row, back) ? back : null;
-    return open[ghostHash(play.ghosts.indexOf(g), g.step) % open.length];
+    return open[ghostHash(i === undefined ? play.ghosts.indexOf(g) : i, g.step) % open.length];
+  }
+  /** R4, EYES LEAD: the direction this ghost WILL take when it reaches the square ahead — the same
+   *  question updateGhosts asks one moment later, asked here on a throwaway probe so the walker is
+   *  never advanced. Returns null while it is chasing, at the board edge, or into a wall. */
+  function ghostPeek(g, i) {
+    if (!g.dir) return null;
+    var nc = g.col + g.dir[0], nr = g.row + g.dir[1];
+    if (!ghostOpen(g.col, g.row, g.dir)) return null;
+    return ghostPick({ col: nc, row: nr, dir: g.dir, step: g.step + 1 }, i);
   }
   /** The chaser's next direction: the open neighbour with the smallest lane distance to the player. */
   function chasePick(g, dist) {
@@ -2325,15 +2478,17 @@
       if (chasing && k.strikeAtMs !== null) continue;   // striking: it stands on the player for TIK_STRIKE_MS
       var left = (chasing ? TIK_RUN_CELLS_PER_S : GHOST_SPEED_CELLS_PER_S) * (dtMs / 1000), guard = 0;
       while (left > 0 && guard++ < 128) {
-        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.prog = 0; g.dir = null; break; }
-        if (!g.dir) { g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g); g.step += 1; if (!g.dir) break; }
+        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.prog = 0; g.dir = null; g.pdir = null; break; }
+        if (!g.dir) { g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g); g.step += 1; g.pdir = null; if (!g.dir) break; }
         var need = 1 - g.prog;
         if (left < need) { g.prog += left; break; }
         left -= need;
         g.col += g.dir[0]; g.row += g.dir[1]; g.prog = 0;
         g.step += 1;
-        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.dir = null; break; }
+        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.dir = null; g.pdir = null; break; }
+        var od = g.dir;                                    // R4: the heading it came in on, for the turn-lean
         g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g);
+        g.pdir = (od && g.dir && (g.dir[0] !== od[0] || g.dir[1] !== od[1])) ? od : null;
       }
     }
   }
@@ -2379,6 +2534,40 @@
 
   function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); }
 
+  /** The unit SCREEN vector of a lane direction taken from a ghost's square — the board is drawn in
+   *  projection, so 'left' is not a screen axis and the lean has to be measured, not assumed. */
+  function ghostScreenDir(g, d) {
+    var a = B.cellToScreen(g.col, g.row), b = B.cellToScreen(g.col + d[0], g.row + d[1]);
+    var dx = b[0] - a[0], dy = b[1] - a[1], n = Math.sqrt(dx * dx + dy * dy) || 1;
+    return [dx / n, dy / n];
+  }
+
+  /** R4 · THE TURN-LEAN. Presentation only: writes `lean`, `stretchX`, `stretchY` and (for the eyes)
+   *  `dir` onto the pose that drawGhosts is about to use, and touches NOTHING on the walker. The
+   *  phase comes out of g.prog: at GHOST_SPEED_CELLS_PER_S, g.prog IS the time into this square, so
+   *  no clock and no timestamp is needed and the whole effect stays a function of the walker's own
+   *  state. Skipped while chasing — the sprint has its own tall-and-narrow lean already. */
+  function ghostTurnLean(i, out) {
+    var g = play.ghosts[i];
+    if (!g || !g.dir) return;
+    if (play.tik && play.tik.ghost === i) return;
+    var per = 1000 / GHOST_SPEED_CELLS_PER_S;                 // ms to cross one square
+    if (g.pdir) {
+      var since = g.prog * per;
+      if (since < GHOST_LEAN_MS) {
+        var e = 1 - easeOutBack(since / GHOST_LEAN_MS);       // 1 at the turn, through 0 with an overshoot
+        var v = ghostScreenDir(g, g.dir);
+        out.lean = GHOST_LEAN_DEG * Math.PI / 180 * e * v[0];
+        out.stretchX = 1 + GHOST_LEAN_STRETCH * e * Math.abs(v[0]);
+        out.stretchY = 1 + GHOST_LEAN_STRETCH * e * Math.abs(v[1]);
+      }
+    }
+    if ((1 - g.prog) * per < GHOST_EYES_LEAD_MS) {             // the pupils get there two frames first
+      var nd = ghostPeek(g, i);
+      if (nd) out.dir = facingOf(nd);
+    }
+  }
+
   /** Ghost i on screen: patrol pose, or — while it is the one striking — the dive/strike/return
    *  over the player's current position. Returns {x, y, sq, dir, squash, strike, phase}. */
   function ghostScreen(i) {
@@ -2386,6 +2575,7 @@
     var xy = B.cellToScreen(p.x, p.y);
     var sq = cellPx(Math.max(0, Math.min(B.MOVE.cols - 1, Math.round(p.x))), Math.max(0, Math.min(B.MOVE.rows - 1, Math.round(p.y))));
     var out = { x: xy[0], y: xy[1], sq: sq, dir: p.dir, squash: 0, strike: false, lift: GHOST_ART_LIFT_CELLS };
+    ghostTurnLean(i, out);
     var k = play.tik;
     if (!k || k.ghost !== i) return out;
     out.chasing = true;
@@ -2425,8 +2615,17 @@
       ctx.beginPath();
       ctx.ellipse(g.x, g.y + 0.3 * g.sq, PLAYER_SHADOW_RX_CELLS * g.sq * 0.8, PLAYER_SHADOW_RY_CELLS * g.sq * 0.8, 0, 0, TAU);
       ctx.fill();
+      /* R4: the turn-lean, about the sprite's BASE so the feet stay on the lane while the body tips.
+       * The shadow above is drawn before it and stays flat on the square. */
+      wsq *= (g.stretchX || 1); hsq *= (g.stretchY || 1);
+      var lean = g.lean || 0;
+      if (lean) {
+        var by = g.y - g.lift * g.sq + ra * hsq;
+        ctx.save(); ctx.translate(g.x, by); ctx.rotate(lean); ctx.translate(-g.x, -by);
+      }
       ctx.drawImage(art.ghost[GHOST_COLOURS[i]][g.dir], sx, sy, GHOST_ART_BOX, GHOST_ART_BOX,
                     g.x - ra * wsq, g.y - g.lift * g.sq - ra * hsq, 2 * ra * wsq, 2 * ra * hsq);
+      if (lean) ctx.restore();
     }
     ctx.restore();
   }
@@ -2478,7 +2677,7 @@
     play.hunter = null;
     play.hunterFacing = HUNTER_FACING_AT_SPAWN;
     play.tik = null; play.tikCount = 0; play.ghosts = null;
-    play.wasMoving = false; play.moveEdgeMs = -1e9; play.hitAtMs = -1e9;
+    play.wasMoving = false; play.moveEdgeMs = -1e9; play.hitAtMs = -1e9; play.celebrateAtMs = -1e9;
     play.ropeCell = null; play.ropeNeighbourCell = null;
     play.ropeDropAtMs = 0;
     play.hudHold = null;
@@ -2669,12 +2868,13 @@
     __artReady: function () {
       var rope = !!(art.ropeDrop.dead && art.ropeDrop.live && art.ropeHang.dead && art.ropeHang.live);
       var pellets = !B.pelletsReady || B.pelletsReady();
-      var r = { player: playerArtReady(), hunter: hunterArtReady(), ghosts: ghostsReady(), rope: rope, pellets: pellets, clips: clipsReady(),
-                loaded: art.playerLoaded, hunterLoaded: art.hunterLoaded, ghostLoaded: art.ghostLoaded };
-      r.all = r.player && r.hunter && r.ghosts && r.rope && r.pellets && r.clips;
+      var r = { player: playerArtReady(), hunter: hunterArtReady(), loom: loomArtReady(), ghosts: ghostsReady(), rope: rope, pellets: pellets, clips: clipsReady(),
+                loaded: art.playerLoaded, hunterLoaded: art.hunterLoaded, loomLoaded: art.loomLoaded, ghostLoaded: art.ghostLoaded };
+      r.all = r.player && r.hunter && r.loom && r.ghosts && r.rope && r.pellets && r.clips;
       return r;
     },
     __ghostScreen: function (i) { return ghostScreen(i); },
+    __hunterLoom: function () { return hunterLoomWeight(); },      // R5: the loom weight the paint is using now
     __ropeSpriteReady: function (isLive) { return !!ropeSprite(!!isLive); },
     __playerClip: function () { return playerClip(); },
   };

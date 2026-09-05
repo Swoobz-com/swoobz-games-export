@@ -4,6 +4,9 @@
 
     --bbox: use THIS common bbox for every direction instead of each direction's own (S32: the walk and the extra clips of
     one character must share one bbox, or the character changes size when a clip cuts in). Compute the union with --union.
+    --bbox-D / --bbox-U / --bbox-L / --bbox-R: per-direction override (S32 R5: a second warden sheet set must reuse the
+    FIRST set's per-direction bboxes verbatim, or the two do not register 1:1 when the engine cross-fades between them.
+    R falls back to L's box, because R is L mirrored). A direction with no override falls back to --bbox, then to its own.
 
 For each direction: take every Nth keyed frame of output/fal/<tag>/fNNN-k.png (the fal loops close on
 their last frame, so a 121-frame loop sampled every 4th gives 30 frames that still loop), keep the
@@ -60,10 +63,11 @@ def frames_bbox(frames):
 
 
 FORCE_BBOX = None
+BBOX_BY_DIR = {}
 
 
-def sheet(frames, mirror=False):
-    X0, Y0, X1, Y1 = FORCE_BBOX if FORCE_BBOX else frames_bbox(frames)
+def sheet(frames, mirror=False, bbox=None):
+    X0, Y0, X1, Y1 = bbox if bbox else (FORCE_BBOX if FORCE_BBOX else frames_bbox(frames))
     side = max(X1 - X0, Y1 - Y0); s = FIT / side
     tw, th = round((X1 - X0) * s), round((Y1 - Y0) * s)
     rows = (len(frames) + COLS - 1) // COLS
@@ -85,6 +89,9 @@ def sheet(frames, mirror=False):
 if __name__ == '__main__':
     out = opt('--out', 'assets/player'); every = int(opt('--every', '4')); count = int(opt('--frames', '30'))
     if '--bbox' in sys.argv: FORCE_BBOX = tuple(int(v) for v in opt('--bbox', '').split(','))
+    for _d in 'LUDR':
+        if '--bbox-' + _d in sys.argv:
+            BBOX_BY_DIR[_d] = tuple(int(v) for v in opt('--bbox-' + _d, '').split(','))
     os.makedirs(out, exist_ok=True)
     tags = {d: opt('--' + d, None) for d in 'LUDR'}
     manifest = {'box': BOX, 'fit': FIT, 'cols': COLS, 'frames': count, 'fps': 24, 'every': every, 'dirs': {}, 'source': {}}
@@ -95,15 +102,15 @@ if __name__ == '__main__':
         fr, pick = frames_of(tags[d], every, count)
         if d == 'L':
             fl = fr
-        img, info = sheet(fr)
+        img, info = sheet(fr, bbox=BBOX_BY_DIR.get(d))
         img.save(f'{out}/walk_{d}.png')
         info['tag'] = tags[d]; info['frames'] = len(fr)
         manifest['dirs'][d] = f'walk_{d}.png'; manifest['source'][d] = info
         print(d, json.dumps(info))
     if tags['R']:
-        fr, _ = frames_of(tags['R'], every, count); img, info = sheet(fr); info['tag'] = tags['R']
+        fr, _ = frames_of(tags['R'], every, count); img, info = sheet(fr, bbox=BBOX_BY_DIR.get('R')); info['tag'] = tags['R']
     else:
-        img, info = sheet(fl, mirror=True); info['tag'] = tags['L'] + ' (mirrored)'
+        img, info = sheet(fl, mirror=True, bbox=BBOX_BY_DIR.get('R') or BBOX_BY_DIR.get('L')); info['tag'] = tags['L'] + ' (mirrored)'
     img.save(f'{out}/walk_R.png'); info['frames'] = count
     manifest['dirs']['R'] = 'walk_R.png'; manifest['source']['R'] = info
     print('R', json.dumps(info))
