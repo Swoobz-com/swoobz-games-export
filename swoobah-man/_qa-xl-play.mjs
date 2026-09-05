@@ -618,7 +618,7 @@ try {
   await new Promise((res, rej) => { server.once('error', rej); server.listen(PORT, res); });
 
   browser = await puppeteer.launch({
-    executablePath: CHROME, headless: true,
+    executablePath: CHROME, headless: true, protocolTimeout: 600000,   // S32: the 13k frame-compare evaluate is long; under machine load (OneDrive syncing the render output) the 180 s default tripped
     args: ['--no-sandbox', '--force-device-scale-factor=1'],
   });
 

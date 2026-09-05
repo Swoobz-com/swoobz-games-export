@@ -428,6 +428,21 @@ Gate: 67/68 direct assertions green on the first run; the deadrope CHILD threw `
 - Gates: camera **13/13**; play **68/68 · 544 s** (`_playgate-clips.txt`).
 - Rig still open: R3 celebrate (cashout), R4 ghost turn-lean, R5 warden loom.
 
+## 4l · Tim: "hoeveel fps is het?" — measured, then fixed
+Headed Chrome, 1600x900, everything on, walking (`output/_fps2.mjs`): **avg 14.6 ms / p95 29 ms / worst 38 ms, 54 of 202 frames over
+20 ms** — visible jank. With the marks layer off (pellets + path lights + P.draw): 4.3 ms flat. Three per-frame costs in boardxl.js, each
+replaced by a cached sprite blit: (1) 470 pellets each downscaled from the 55 px file with save/restore + high-quality smoothing ->
+`pelletSprite()` caches one canvas per half-pixel size class; (2) 476 path lights each with a FRESH radial gradient -> `pathLightSprite()`;
+(3) 470 levitation shadows each a save/alpha/ellipse/fill -> `pelletShadowSprite()` per (radius, lift) class. Result: **avg 6.5 ms / p95
+12.4 ms / 2 of 459 over 20 ms** headed, 9.5 ms headless. **BUT the play gate went red with the caches in, twice** (9b/9c/9e read the
+page's rAF at 4 calls/s, 13k not byte-identical, the run then hit its own 30-min timeout in the controls), while the same gate passed 68/68
+before and after them. Not understood tonight — the standalone fps probe in headless Chrome was fine, so it is something in the gate's
+harness page (its QA_SETUP wraps canvas/rAF) meeting canvas->canvas blits. **REVERTED** to the committed boardxl (E5 kept); the cached
+version is parked verbatim at `output/_boardxl-perf-caches.js` with the fps probes `output/_fps.mjs`, `_fps2.mjs` for a proper bisect.
+Shipped state therefore: **~14.6 ms avg headed with spikes to 29 ms p95** on Tim's machine (the pellets/lights layer), 4.3 ms without it.
+The sheets play at 24 fps (frame = floor(clock*24)); the loop runs at the display's rAF rate. Gate `protocolTimeout` raised to 600 s
+(the 13k evaluate tripped the 180 s default under load). Reverted-state gate: **68/68 · 611 s** (`_playgate-revert.txt`).
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).
