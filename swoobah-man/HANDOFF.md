@@ -245,6 +245,14 @@ compositor is `scene.compositing_node_group` (Glare is all-sockets) — bloom is
 - **Bloom + brightness lift bleach cyan** at 20 px (r crept over 120); use a saturated emissive at low strength, not a bright one.
 - A dark orange cloak reads 1.7:1 on the lane; the sprite's own #c07040 is what clears 2.0 — lift the render toward the skin, not away from it.
 
+## 4b · Hover on the board (Tim: "animeer ze ook met zweven beweging, zorg dat het goed in de angle van de map werkt")
+`output/blender/CAST-HOVER-ON-BOARD.gif` — thief D, warden L, ghost D, thief L composited on the real plate crop at the engine's
+drawn size with the engine grammar (lift 0.34, shadow 0.55 below, bob 0.09 r). The hover is IN the sheets (root cosine, squash,
+tilt) and the engine bobs on top (Tim's smoothness pick A–E still decides which of the two stays). Camera 35° = the sprites'
+own reading angle; the plate's 60° showed only the top of the head. Finding: the WARDEN is near-invisible on the dark lane at
+game size — his sheets got `--lift 1.45 --gamma 0.8` (assets/hunter); when he is wired, step D must measure him with the same
+annulus rule the thief has (≥ 2.0) or give him a HUNTER_ART_LIGHT.
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).
