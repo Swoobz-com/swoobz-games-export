@@ -428,5 +428,6 @@
     cellToScreen: cellToScreen, screenToCell: screenToCell, cellSize: cellSize,
     isWalkable: isWalkable, laneAt: laneAt, pelletAt: pelletAt,
     ready: function () { return plateReady; },
+    pelletsReady: function () { return PELLET_ART.dot.ready && PELLET_ART.power.ready; },   // S32: the gate waits for the sprites, or a dot flips disc->sprite mid-count
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -354,6 +354,25 @@ toConst 29.8) — more obsidian, still over the floor. Camera gate 13/13, play g
   oscillations read as jitter — this also answers the S31 smoothness question A–E with 'the sheet, not the engine').
 - Gates: camera 13/13, play 68/68 (`_playgate-ghosts.txt`). Picture: `output/blender/WIRED-board-ghosts.png`.
 
+## 4h · Tim: "waarom vliegen de spookjes buiten de map, we hadden hier een plan voor" — THE MONSTERS ARE THE TIK (S26 §5b), built
+I had missed the ruling. Now: on every `'tik'` / `'runup-tik'` dot event the next ghost in turn (`play.tikCount % 4`) leaves its patrol line,
+DIVES at the player (`TIK_DIVE_MS 460`, tracking the player's CURRENT screen position, ease-in-out, lift sinking from 0.95 to 0.25 cells),
+STRIKES (`TIK_STRIKE_MS 140`: squash + a warm ring on the player, drawn OVER the player) and flies back (`TIK_RETURN_MS 620`). The meter
+already moved on the event (11a: the HUD is the event's own number); the dive is the picture of the blow the tape dealt, and it lands at
+the same time whatever the player does — it can never look dodgeable (the S26 law). Between tiks the ghosts patrol OUTSIDE the ring road
+(they may cross lava and walls; over a lane they hide dots the gate counts). Real-render proof: `output/blender/TIK-FRAMES.png` (canvas
+snapshots at 133/492/913 ms into a tik, `_preview-tik.mjs`). The tik ends on the CLOCK in update(), not in the paint (9e: a hidden ghost
+must not keep the loop alive).
+- Gate hygiene, three fixes, all honest: `__ghostsVisible(false)` in `fresh()` (the ambient layer is not what the ink counts measure; a
+  dive over the rope cell read as dark rope), `__artReady()` waited for after BOARD_XL_READY (player, hunter, ghosts, rope lit, pellet
+  sprites — with 16 more sheets in the load queue the first sample could land on a placeholder or mid-swap), and every control child's
+  transcript is kept in `output/xlplay/control-<id>.txt`. 7a prints `sprites ready dead/live`.
+- **RESIDUAL FLAKE, OPEN**: in 2 of ~6 full runs the rope's dead AND live ink came out ~0.6x darker (dead 88,77,94 / live 157,120,71
+  instead of 165,140,146 / 240,195,100), 100 % footprint coverage, 7a then 84 apart and red; the deadrope child showed the same picture
+  once. Never reproduced standalone (3/3 probes lit, 3/3 controls RED as required). Final run 68/68 with the child correct. The
+  instrumentation is in place for the next occurrence; a common factor darkening both states points at the draw path (a leaked
+  globalAlpha or a stale lit copy), not the sheets.
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).

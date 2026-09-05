@@ -50,6 +50,7 @@ import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, normalize, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 
 /* ─────────────────────────────────────────────────────────────────────────
  * ARGUMENTS AND THE MUTATION CORPUS
@@ -545,6 +546,7 @@ const QA_SETUP = `(function () {
     st.balanceLamports = R.INITIAL_BALANCE;
     R.setFakeBusts(st, !!fakes);
     walkReset();
+    if (P.__ghostsVisible) P.__ghostsVisible(false);   // S32: the ambient ghosts are not part of what this gate counts
     var okc = await commitSeeded(st, n);
     if (okc !== true) throw new Error('the round refused to commit on seed ' + n);
     return okc;
@@ -649,6 +651,7 @@ try {
   await page.setViewport({ width: 1600, height: 900, deviceScaleFactor: 1 });
   await page.goto(`http://127.0.0.1:${PORT}/boardxl.html`, { waitUntil: 'networkidle0' });
   await page.waitForFunction('window.BOARD_XL_READY===true', { timeout: 30000 });
+  await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady()', { timeout: 30000 });   // S32: the sheets are in and lit
   const installed = await page.evaluate(QA_SETUP);
   if (installed !== true) throw new Error('the page harness did not install');
 
@@ -1561,6 +1564,7 @@ try {
     P.repaint();
     const dead = Q.patch(xy[0], xy[1], r + 3);
     const deadFrame = Math.floor(Math.max(0, P.__play().clockMs - P.__play().ropeDropAtMs) / 1000 * 24);
+    const deadSpriteReady = P.__ropeSpriteReady ? P.__ropeSpriteReady(false) : null;
     const deadHud = P.hud().ropeLive;
     /* on to 1.00x */
     P.__placeAt(28, 23); P.setWant('right');
@@ -1585,7 +1589,7 @@ try {
     const coreDead = Q.meanRing(dead, xy[0], xy[1], 0, r * 0.30);
     const coreLive = Q.meanRing(live, xy[0], xy[1], 0, r * 0.30);
     return {
-      seed, cell, whole: R.isWhole(st), deadHud, liveHud: P.hud().ropeLive, deadFrame,
+      seed, cell, whole: R.isWhole(st), deadHud, liveHud: P.hud().ropeLive, deadFrame, deadSpriteReady, liveSpriteReady: P.__ropeSpriteReady ? P.__ropeSpriteReady(true) : null,
       liveFrame: Math.floor(Math.max(0, P.__play().clockMs - P.__play().ropeDropAtMs) / 1000 * 24),
       inkDead, inkLive, dist: Q.dist(inkDead, inkLive), contrast: Q.contrast(inkDead, inkLive),
       coreDead, coreLive, coreContrast: Q.contrast(coreDead, coreLive),
@@ -1600,7 +1604,7 @@ try {
   ok('7a', 'the rope is DEAD ink before 1.000x and LIVE ink after, at the same pixels',
      rope.whole === true && rope.deadHud === false && rope.liveHud === true &&
      rope.dist >= 100 && rope.cov.frac >= 0.60,
-     `dead ${rgb(rope.inkDead)} -> live ${rgb(rope.inkLive)} · ${rope.dist.toFixed(1)} apart · rope frames dead ${rope.deadFrame} / live ${rope.liveFrame} · ` +
+     `dead ${rgb(rope.inkDead)} -> live ${rgb(rope.inkLive)} · ${rope.dist.toFixed(1)} apart · rope frames dead ${rope.deadFrame} / live ${rope.liveFrame} · sprites ready dead ${rope.deadSpriteReady} live ${rope.liveSpriteReady} · ` +
      `${(100 * rope.cov.frac).toFixed(1)}% of the footprint changed · meter ${rope.meter}`);
   ok('7b', 'and the two states are separated by a real contrast, measured where neither borrows the board',
      rope.coreContrast >= 3.0 && rope.lumCoreLive > rope.lumCoreDead && rope.lumLive > rope.lumDead,
@@ -3033,6 +3037,7 @@ try {
       const r = spawnSync(process.execPath, [process.argv[1], `--control=${id}`],
                           { encoding: 'utf8', cwd: process.cwd() });
       const out = (r.stdout || '') + (r.stderr || '');
+      try { writeFileSync(OUT + 'control-' + id + '.txt', out); } catch (e) { /* diagnostics only */ }   // S32: keep every control child's own transcript
       const named = (out.match(/^\s*FAIL\s+(\w+)\s/gm) || []).map((t) => t.trim().split(/\s+/)[1]);
       const threw = /FAIL\s+!!/.test(out);
       /* A control that turns the gate red by making the module unloadable has

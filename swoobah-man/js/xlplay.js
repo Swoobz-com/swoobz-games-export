@@ -547,6 +547,16 @@
   var GHOST_ART_LIFT_CELLS = 0.95;      // they FLY: higher than the walkers
   var GHOST_SPEED_CELLS_PER_S = 2.4;
   var GHOST_SHADOW_ALPHA = 0.22;
+  /* THE TIK (S26 §5b, Tim: "the monsters are the tik — a tax, never a death; they FLY"). On a 'tik' /
+   * 'runup-tik' dot event the next ghost in turn leaves its patrol line, dives at the player, STRIKES
+   * and flies back. The meter already moved on the event (11a: the HUD is the event's own number);
+   * the dive is the picture of the blow the tape dealt. It tracks the player's CURRENT position while
+   * it flies and lands at TIK_DIVE_MS whatever the player does — it can never look dodgeable. Pure
+   * function of play.clockMs and the player's position; indexed by nothing that pays. */
+  var TIK_DIVE_MS = 460;                // patrol line -> the player
+  var TIK_STRIKE_MS = 140;              // the blow: the ghost squashes, a warm ring flashes on the player
+  var TIK_RETURN_MS = 620;              // back to the patrol line
+  var TIK_FLASH = 'rgba(255,120,60,0.55)';
   /* the rounds: [x0, y0, x1, y1] in MOVE cells (57x29 grid), one per colour, and a phase offset.
    * They patrol OUTSIDE the ring road, over the lava that surrounds the maze — a ghost over a lane
    * hides the dot under it, and the gate counts dots as ink (3a/5b/8a went red on 3 hidden dots).
@@ -700,6 +710,9 @@
 
     meterBps: 0n,                       // the meter, off the round's 'dot' event
     hudHold: null,                      // the frozen readout while a Buster closes
+    tik: null,                          // the ghost strike in flight: { ghost, atMs, from:[x,y] screen }
+    ghostsHidden: false,                // dev hook: the gate's INK counts (dots, rope) must not see the ambient layer
+    tikCount: 0,                        // which ghost's turn it is
     preDotHud: null,                    // the readout as it was BEFORE this dot
     boardGen: 0,                        // bumped whenever the eaten mask is replaced
     banner: '',
@@ -844,6 +857,7 @@
          * own readout every frame by _qa-xl-play.mjs, which is what stops the
          * two drifting apart silently. */
         play.meterBps = evt.multiplierBps;
+        if (evt.verb && evt.verb.indexOf('tik') >= 0) onTik();
         break;
 
       case 'rope-drop':
@@ -1506,6 +1520,7 @@
     if (!(dtMs > 0)) return;
     if (dtMs > MAX_FRAME_MS) dtMs = MAX_FRAME_MS;
     play.clockMs += dtMs;
+    if (play.tik && play.clockMs - play.tik.atMs >= TIK_DIVE_MS + TIK_STRIKE_MS + TIK_RETURN_MS) play.tik = null;   // ends on the clock, not in the paint (9e: hidden ghosts must not keep the loop alive)
     updateHunter(dtMs);
     stepMovement(dtMs);
   }
@@ -1519,6 +1534,7 @@
      * it must not keep the frame loop alive. Only an approach and a withdrawal
      * are moving pictures. */
     if (play.hunter && play.hunter.stage !== 'caught') return true;
+    if (play.tik) return true;          // a ghost is diving: the strike has to land and the ghost fly back (S32)
     return roundRunning();
   }
 
@@ -2143,8 +2159,56 @@
     return { x: x, y: y, dir: dir };
   }
 
-  function drawGhosts(ctx) {
-    if (!ghostsReady()) return;
+  /** A tik was dealt: the next ghost leaves its line. */
+  function onTik() {
+    var i = play.tikCount % GHOST_COLOURS.length;
+    play.tikCount += 1;
+    var p = ghostPose(i);
+    var xy = B.cellToScreen(p.x, p.y);
+    play.tik = { ghost: i, atMs: play.clockMs, from: [xy[0], xy[1]] };
+  }
+
+  function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); }
+
+  /** Ghost i on screen: patrol pose, or — while it is the one striking — the dive/strike/return
+   *  over the player's current position. Returns {x, y, sq, dir, squash, strike, phase}. */
+  function ghostScreen(i) {
+    var p = ghostPose(i);
+    var xy = B.cellToScreen(p.x, p.y);
+    var sq = cellPx(Math.max(0, Math.min(56, Math.round(p.x))), Math.max(0, Math.min(28, Math.round(p.y))));
+    var out = { x: xy[0], y: xy[1], sq: sq, dir: p.dir, squash: 0, strike: false, lift: GHOST_ART_LIFT_CELLS };
+    var k = play.tik;
+    if (!k || k.ghost !== i) return out;
+    var t = play.clockMs - k.atMs;
+    var total = TIK_DIVE_MS + TIK_STRIKE_MS + TIK_RETURN_MS;
+    if (t >= total) return out;
+    var pp = screenPos();
+    var ps = cellPx(play.col, play.row);
+    var target = [pp[0], pp[1] - PLAYER_ART_LIFT_CELLS * ps * 0.5];
+    var here = [xy[0], xy[1]];
+    var u, x, y;
+    if (t < TIK_DIVE_MS) {
+      u = easeInOut(t / TIK_DIVE_MS);
+      x = k.from[0] + (target[0] - k.from[0]) * u; y = k.from[1] + (target[1] - k.from[1]) * u;
+      out.lift = GHOST_ART_LIFT_CELLS * (1 - u) + 0.25 * u;
+    } else if (t < TIK_DIVE_MS + TIK_STRIKE_MS) {
+      u = (t - TIK_DIVE_MS) / TIK_STRIKE_MS;
+      x = target[0]; y = target[1]; out.strike = true; out.squash = Math.sin(u * Math.PI); out.lift = 0.25;
+    } else {
+      u = easeInOut((t - TIK_DIVE_MS - TIK_STRIKE_MS) / TIK_RETURN_MS);
+      x = target[0] + (here[0] - target[0]) * u; y = target[1] + (here[1] - target[1]) * u;
+      out.lift = 0.25 * (1 - u) + GHOST_ART_LIFT_CELLS * u;
+    }
+    out.x = x; out.y = y; out.sq = ps > sq ? sq + (ps - sq) * (t < TIK_DIVE_MS ? u : 1) : sq;
+    out.dir = (target[0] - k.from[0]) > 0 ? 'R' : 'L';
+    if (t >= TIK_DIVE_MS + TIK_STRIKE_MS) out.dir = (here[0] - target[0]) > 0 ? 'R' : 'L';
+    return out;
+  }
+
+  /** layer 'idle' draws the ghosts on their lines (under the player); layer 'strike' draws the
+   *  one that is diving (over the player). */
+  function drawGhosts(ctx, layer) {
+    if (!ghostsReady() || play.ghostsHidden) return;
     var frame = Math.floor(play.clockMs / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES;
     var sx = (frame % PLAYER_ART_COLS) * GHOST_ART_BOX;
     var sy = Math.floor(frame / PLAYER_ART_COLS) * GHOST_ART_BOX;
@@ -2152,16 +2216,21 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     for (var i = 0; i < GHOST_COLOURS.length; i++) {
-      var p = ghostPose(i);
-      var xy = B.cellToScreen(p.x, p.y);
-      var sq = cellPx(Math.max(0, Math.min(56, Math.round(p.x))), Math.max(0, Math.min(28, Math.round(p.y))));
-      var ra = GHOST_ART_RADIUS_CELLS * sq;
+      var striking = !!play.tik && play.tik.ghost === i;
+      if ((layer === 'strike') !== striking) continue;
+      var g = ghostScreen(i);
+      var ra = GHOST_ART_RADIUS_CELLS * g.sq;
+      var wsq = 1 + 0.18 * g.squash, hsq = 1 - 0.22 * g.squash;
+      if (g.strike) {
+        ctx.fillStyle = TIK_FLASH;
+        ctx.beginPath(); ctx.arc(g.x, g.y, ra * (0.6 + 0.5 * g.squash), 0, TAU); ctx.fill();
+      }
       ctx.fillStyle = 'rgba(0,0,0,' + GHOST_SHADOW_ALPHA + ')';
       ctx.beginPath();
-      ctx.ellipse(xy[0], xy[1] + 0.3 * sq, PLAYER_SHADOW_RX_CELLS * sq * 0.8, PLAYER_SHADOW_RY_CELLS * sq * 0.8, 0, 0, TAU);
+      ctx.ellipse(g.x, g.y + 0.3 * g.sq, PLAYER_SHADOW_RX_CELLS * g.sq * 0.8, PLAYER_SHADOW_RY_CELLS * g.sq * 0.8, 0, 0, TAU);
       ctx.fill();
-      ctx.drawImage(art.ghost[GHOST_COLOURS[i]][p.dir], sx, sy, GHOST_ART_BOX, GHOST_ART_BOX,
-                    xy[0] - ra, xy[1] - GHOST_ART_LIFT_CELLS * sq - ra, 2 * ra, 2 * ra);
+      ctx.drawImage(art.ghost[GHOST_COLOURS[i]][g.dir], sx, sy, GHOST_ART_BOX, GHOST_ART_BOX,
+                    g.x - ra * wsq, g.y - g.lift * g.sq - ra * hsq, 2 * ra * wsq, 2 * ra * hsq);
     }
     ctx.restore();
   }
@@ -2169,7 +2238,7 @@
   /** Everything this layer puts on the board, in one call, over the board. */
   function draw(ctx) {
     var view = hud();
-    drawGhosts(ctx);
+    drawGhosts(ctx, 'idle');
 
     if (play.ropeCell) {
       var rp = B.cellToScreen(play.ropeCell[0], play.ropeCell[1]);
@@ -2187,6 +2256,7 @@
     var pp = screenPos();
     var alpha = roundRunning() || play.hunter ? 1 : PLAYER_IDLE_ALPHA;
     drawPlayer(ctx, pp[0], pp[1], cellPx(play.col, play.row), alpha);
+    drawGhosts(ctx, 'strike');
 
     if (play.hunter) {
       var hp = hunterPos(play.hunter);
@@ -2211,6 +2281,7 @@
     play.stalled = false;
     play.hunter = null;
     play.hunterFacing = HUNTER_FACING_AT_SPAWN;
+    play.tik = null; play.tikCount = 0;
     play.ropeCell = null; play.ropeNeighbourCell = null;
     play.ropeDropAtMs = 0;
     play.hudHold = null;
@@ -2396,5 +2467,19 @@
        * have reached by walking; it only saves the gate the walk. */
       play.col = col; play.row = row; play.prog = 0; play.dir = null; play.want = null;
     },
+    /* S32: the ambient ghost layer (no money, no collision) hidden for the gate's INK
+     * assertions — a ghost diving over the rope cell or a dot during a sample read as
+     * darker rope / a missing dot (1b, 4a, 7a went red on it). Presentation only. */
+    __ghostsVisible: function (on) { play.ghostsHidden = !on; },
+    /* S32: everything drawn from a sheet is in and LIT. The gate waits for this after BOARD_XL_READY:
+     * with the ghost sheets in the load queue the rope's lit copies can land after the first sample,
+     * and a gate that samples the placeholder disc measures the wrong picture (1b/7a went red). */
+    __artReady: function () {
+      return playerArtReady() && hunterArtReady() && ghostsReady() &&
+             !!(art.ropeDrop.dead && art.ropeDrop.live && art.ropeHang.dead && art.ropeHang.live) &&
+             (!B.pelletsReady || B.pelletsReady());
+    },
+    __ghostScreen: function (i) { return ghostScreen(i); },
+    __ropeSpriteReady: function (isLive) { return !!ropeSprite(!!isLive); },
   };
 })(typeof window !== 'undefined' ? window : globalThis);
