@@ -338,6 +338,22 @@ toConst 29.8) — more obsidian, still over the floor. Camera gate 13/13, play g
 - Gates: camera 13/13, deadrope probe RED on 7a+7b, play gate **68/68 · 502 s** (`_playgate-scale3.txt`): thief 3.10:1 covers 95 %, rope
   5.44:1 covers 81 %, warden 3.22:1 covers 96 %.
 
+## 4g · Tim: "voeg alle andere monsters toe, maak het super smooth, en als de warden komt kan ik niet lopen — fix dat"
+- **Walking during a Buster** (`stepMovement`, `held = !!play.hunter`): the WALKER moves, the ROUND holds — while a Buster is on the
+  board no dot is eaten and no rope is asked for (consumeHere/onArrive skipped), so running toward the appendix during the pause pays
+  nothing (the S28 hazard: movement during the pause = skill-based; it is not, because nothing that pays is reachable). The lunge is
+  aimed at the square the player is ON when it starts (`aimLunge`: last cell of the lunged leg rewritten; 'caught' reads the same cell);
+  a parked player leaves it unchanged, so fake/real stay byte-identical (13k 64/64). **This reverses the S28 "world holds" feel on Tim's
+  explicit ask**; the money model is untouched (68/68, controls 15/15).
+- **Ghost layer** (`GHOST_*`, `ghostPose`, `drawGhosts`): the four Blender ghosts from `assets/ghosts-small/` (128-box copies — sixteen
+  256 sheets would have pushed the plate out of texture memory, the S28 13k lesson), drawn under player/hunter, positions a pure
+  function of play.clockMs, NO entity, NO money, NO collision. They patrol OUTSIDE the ring road (top/right/bottom/left edges, back and
+  forth) because a ghost over a lane hides the dot under it and the gate counts dots as ink (first run: 3a/5b/8a red on 3 hidden dots).
+  When Tim rules how monsters take part, that is an ENTITY in the round, not this layer.
+- **Smooth**: one hover only — `PLAYER_BOB_FRAC 0.09 -> 0`, `HUNTER_ART_BOB_FRAC 0` (the sheets carry the hover; two stacked
+  oscillations read as jitter — this also answers the S31 smoothness question A–E with 'the sheet, not the engine').
+- Gates: camera 13/13, play 68/68 (`_playgate-ghosts.txt`). Picture: `output/blender/WIRED-board-ghosts.png`.
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).

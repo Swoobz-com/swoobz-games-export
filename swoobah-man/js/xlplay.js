@@ -260,7 +260,7 @@
   var PLAYER_ART_RADIUS_CELLS = 1.25;   // DRAWN radius: the 256 box spans 2.50 squares (S30 0.91; Tim S32 'twee slagen groter', then 'nog 1 slag')
   var PLAYER_ART_LIFT_CELLS = 0.34;     // the hover: box centre this many squares above the cell (0.22 -> 0.34 S32: the thief's cloak reaches the box bottom, the ball did not)
   var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
-  var PLAYER_BOB_FRAC = 0.09;           // bob amplitude as a fraction of the drawn radius
+  var PLAYER_BOB_FRAC = 0.0;            // bob amplitude as a fraction of the drawn radius (0.09 -> 0 S32: the Blender sheets carry the hover; two stacked oscillations read as jitter)
   var PLAYER_SHADOW_RX_CELLS = 0.62;    // contact shadow half-width, in squares (pellet grammar)
   var PLAYER_SHADOW_RY_CELLS = 0.26;    // contact shadow half-height, in squares
   var PLAYER_SHADOW_FILL = 'rgba(0,0,0,0.42)';
@@ -526,11 +526,37 @@
                          L: 'assets/hunter/walk_L.png', R: 'assets/hunter/walk_R.png' };
   var HUNTER_ART_RADIUS_CELLS = 1.38;   // manifest.art_radius_cells (1.0 -> 1.2 -> 1.38, Tim S32)
   var HUNTER_ART_LIFT_CELLS = 0.34;
-  var HUNTER_ART_BOB_FRAC = 0.06;
+  var HUNTER_ART_BOB_FRAC = 0.0;        // the sheet hovers; see PLAYER_BOB_FRAC
   var HUNTER_ART_SHADOW_DROP_CELLS = 0.97;  // sprite bottom = 0.34 - 0.863*1.38 = -0.85
   var HUNTER_ART_LIGHT = '#8e9ab4';
   var HUNTER_ART_LIGHT_ALPHA = 0.55;    // 0.72 read 3.66:1 once the warden was drawn at 1.2 cells (more body in the annulus); 0.55 keeps the floor with margin and more obsidian    // 0.30 read 1.42:1 on the lane (gate 1c); obsidian needs more moon than the ball did
   var HUNTER_FACING_AT_SPAWN = 'D';
+
+  /* THE GHOSTS (S32, Tim: "voeg ook alle andere monsters toe"). Four flying ghosts from the
+   * Blender cast (assets/ghosts-small, 128-box copies of assets/ghost-<colour> so the plate is not
+   * pushed out of texture memory — S28's 13k lesson). They have NO entity in the round: the tik is a
+   * money event in js/xlround.js, and Tim has not ruled how monsters take part. Until he does they
+   * are AMBIENT — each flies a fixed rectangular round over the board, ignoring walls, its position a
+   * pure function of play.clockMs (same in any two runs, indexed by nothing that pays). They are
+   * drawn under the player and the hunter. To make them mean something, give them an entity; do not
+   * hang money on this layer. */
+  var GHOST_COLOURS = ['cyan', 'violet', 'pink', 'white'];
+  var GHOST_ART_SRC = function (c, k) { return 'assets/ghosts-small/' + c + '_' + k + '.png'; };
+  var GHOST_ART_BOX = 128;
+  var GHOST_ART_RADIUS_CELLS = 1.25;    // manifest.art_radius_cells
+  var GHOST_ART_LIFT_CELLS = 0.95;      // they FLY: higher than the walkers
+  var GHOST_SPEED_CELLS_PER_S = 2.4;
+  var GHOST_SHADOW_ALPHA = 0.22;
+  /* the rounds: [x0, y0, x1, y1] in MOVE cells (57x29 grid), one per colour, and a phase offset.
+   * They patrol OUTSIDE the ring road, over the lava that surrounds the maze — a ghost over a lane
+   * hides the dot under it, and the gate counts dots as ink (3a/5b/8a went red on 3 hidden dots).
+   * A zero-height rect is a line: the ghost flies it back and forth. */
+  var GHOST_ROUNDS = [
+    { rect: [3, -2.6, 53, -2.6], phase: 0.00 },     // cyan — the top edge
+    { rect: [59.2, 2, 59.2, 26], phase: 0.25 },     // violet — the right edge
+    { rect: [3, 30.0, 53, 30.0], phase: 0.50 },     // pink — the bottom edge (30.6 was clipped by the canvas)
+    { rect: [-3.2, 2, -3.2, 26], phase: 0.75 },     // white — the left edge
+  ];
 
   /* ═════════════════════════════════════════════════════════════════════════
    * MOTION CONSTANTS — presentation, but not art. A sprite swap must not
@@ -1245,6 +1271,18 @@
     } else {
       h.stage = wasFake ? 'withdraw' : 'lunge';
     }
+    if (h.stage === 'lunge') aimLunge(h);
+  }
+
+  /** S32: the lunge lands on the square the PLAYER IS ON when it starts, not on the square it
+   *  stood on when the Buster fired — the walker may have moved during the pause. The last cell
+   *  of the leg being lunged is rewritten; 'caught' reads the same cell. A parked player (every
+   *  gate) leaves it unchanged, so a fake and a real stay byte-identical (13k). */
+  function aimLunge(h) {
+    var onLeg2 = h.script === 'B';
+    var path = onLeg2 ? h.path2 : h.path;
+    var n = onLeg2 ? h.approachSteps2 : h.approachSteps;
+    if (path && path.length > n + 1) path[n + 1] = [play.col, play.row];
   }
 
   /** Where the hunter is, in canvas pixels. Interpolated along the segment it
@@ -1286,7 +1324,7 @@
       /* Leg 2, script B real only: walks to the square NEXT TO YOU, exactly
        * as script A's own approach does — no second read of the boolean, it
        * was already resolved 'real' the moment this stage was entered. */
-      if (h.t >= h.approachMs2) { h.t = h.approachMs2; h.stage = 'lunge'; h.t = 0; }
+      if (h.t >= h.approachMs2) { h.t = h.approachMs2; h.stage = 'lunge'; h.t = 0; aimLunge(h); }
     } else if (h.stage === 'lunge') {
       /* Contact. The banner is printed HERE rather than at the reveal, so the
        * word lands on the frame the hunter lands on — and it needs no second
@@ -1418,11 +1456,16 @@
   }
 
   function stepMovement(dtMs) {
-    if (play.hunter) return;            // the world holds while a Buster closes
+    /* S32 (Tim: "als de warden komt kan ik niet lopen, fix dat"): the WALKER moves while a Buster
+     * closes, the ROUND does not. No dot is eaten and no rope is asked for until the Buster has
+     * resolved — so nothing that pays can be reached by running during the pause (the S28 hazard:
+     * moving during the hunter pause towards the appendix would make the outcome skill-based). The
+     * Buster lunges at the square the player is on when it strikes (updateHunter). */
+    var held = !!play.hunter;
     if (!roundRunning()) return;
 
     /* A stall is retried before anything moves. */
-    if (play.stalled) {
+    if (play.stalled && !held) {
       if (!consumeHere()) return;
       onArrive();
       if (play.hunter) return;
@@ -1444,10 +1487,12 @@
       play.col = n[0]; play.row = n[1]; play.prog = 0;
       if (n[2]) play.tunnelWraps += 1;
 
-      if (!consumeHere()) return;       // stalled: hold on this square
-      onArrive();
-      if (play.hunter) return;          // a Buster fired on that dot
-      if (!roundRunning()) { play.dir = null; return; }
+      if (!held) {
+        if (!consumeHere()) return;     // stalled: hold on this square
+        onArrive();
+        if (play.hunter) return;        // a Buster fired on that dot
+        if (!roundRunning()) { play.dir = null; return; }
+      }
 
       if (play.want && play.want !== play.dir && canGo(play.want)) play.dir = play.want;
       if (!canGo(play.dir)) { play.dir = null; play.prog = 0; return; }
@@ -1609,6 +1654,8 @@
     hunterRaw: { U: null, D: null, L: null, R: null },
     hunter: { U: null, D: null, L: null, R: null },
     hunterLoaded: 0,
+    ghost: {},                                            // ghost[colour][facing] = Image, raw (they are bright; no light)
+    ghostLoaded: 0,
     playerRaw: { U: null, D: null, L: null, R: null }, // the four walk sheets as shipped
     player: { U: null, D: null, L: null, R: null },    // the same four, LIT — what is drawn
     playerLoaded: 0,                                    // how many LIT sheets are in
@@ -1638,6 +1685,12 @@
     PLAYER_ART_KEYS.forEach(function (k) {
       art.hunterRaw[k] = loadImage('hunter walk_' + k, HUNTER_ART_SRC[k], function () {
         buildHunterSprite(k);
+      });
+    });
+    GHOST_COLOURS.forEach(function (c) {
+      art.ghost[c] = { U: null, D: null, L: null, R: null };
+      PLAYER_ART_KEYS.forEach(function (k) {
+        var im = loadImage('ghost ' + c + ' ' + k, GHOST_ART_SRC(c, k), function () { art.ghost[c][k] = im; art.ghostLoaded += 1; });
       });
     });
     art.sign = loadImage('cash-out sign', SIGN_ART_SRC, function () { art.signReady = true; });
@@ -2070,9 +2123,53 @@
     ctx.restore();
   }
 
+  function ghostsReady() { return art.ghostLoaded >= GHOST_COLOURS.length * PLAYER_ART_KEYS.length; }
+
+  /** Where ghost i is at this instant: a point on its rectangle, in cell coordinates, plus the
+   *  direction it is flying. Perimeter parametrised by distance so the speed is constant. */
+  function ghostPose(i) {
+    var g = GHOST_ROUNDS[i], r = g.rect;
+    var w = r[2] - r[0], hgt = r[3] - r[1], per = 2 * (w + hgt);
+    var d = ((play.clockMs / 1000 * GHOST_SPEED_CELLS_PER_S) + g.phase * per) % per;
+    var x, y, dir;
+    if (hgt === 0) {                    // a horizontal line, flown back and forth
+      if (d < w) { x = r[0] + d; y = r[1]; dir = 'R'; } else { x = r[2] - (d - w); y = r[1]; dir = 'L'; }
+    } else if (w === 0) {               // a vertical line
+      if (d < hgt) { x = r[0]; y = r[1] + d; dir = 'D'; } else { x = r[0]; y = r[3] - (d - hgt); dir = 'U'; }
+    } else if (d < w) { x = r[0] + d; y = r[1]; dir = 'R'; }
+    else if (d < w + hgt) { x = r[2]; y = r[1] + (d - w); dir = 'D'; }
+    else if (d < 2 * w + hgt) { x = r[2] - (d - w - hgt); y = r[3]; dir = 'L'; }
+    else { x = r[0]; y = r[3] - (d - 2 * w - hgt); dir = 'U'; }
+    return { x: x, y: y, dir: dir };
+  }
+
+  function drawGhosts(ctx) {
+    if (!ghostsReady()) return;
+    var frame = Math.floor(play.clockMs / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES;
+    var sx = (frame % PLAYER_ART_COLS) * GHOST_ART_BOX;
+    var sy = Math.floor(frame / PLAYER_ART_COLS) * GHOST_ART_BOX;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    for (var i = 0; i < GHOST_COLOURS.length; i++) {
+      var p = ghostPose(i);
+      var xy = B.cellToScreen(p.x, p.y);
+      var sq = cellPx(Math.max(0, Math.min(56, Math.round(p.x))), Math.max(0, Math.min(28, Math.round(p.y))));
+      var ra = GHOST_ART_RADIUS_CELLS * sq;
+      ctx.fillStyle = 'rgba(0,0,0,' + GHOST_SHADOW_ALPHA + ')';
+      ctx.beginPath();
+      ctx.ellipse(xy[0], xy[1] + 0.3 * sq, PLAYER_SHADOW_RX_CELLS * sq * 0.8, PLAYER_SHADOW_RY_CELLS * sq * 0.8, 0, 0, TAU);
+      ctx.fill();
+      ctx.drawImage(art.ghost[GHOST_COLOURS[i]][p.dir], sx, sy, GHOST_ART_BOX, GHOST_ART_BOX,
+                    xy[0] - ra, xy[1] - GHOST_ART_LIFT_CELLS * sq - ra, 2 * ra, 2 * ra);
+    }
+    ctx.restore();
+  }
+
   /** Everything this layer puts on the board, in one call, over the board. */
   function draw(ctx) {
     var view = hud();
+    drawGhosts(ctx);
 
     if (play.ropeCell) {
       var rp = B.cellToScreen(play.ropeCell[0], play.ropeCell[1]);
