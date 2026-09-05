@@ -373,6 +373,17 @@ must not keep the loop alive).
   instrumentation is in place for the next occurrence; a common factor darkening both states points at the draw path (a leaked
   globalAlpha or a stale lit copy), not the sheets.
 
+## 4i · Tim: "ze moeten gewoon lopen zoals in normale Pac-Man games" — THE GHOSTS WALK THE LANES
+Overrides the S26 'monsters fly' for the idle motion (the tik DIVE keeps it: the strike still flies from the lane to the player). `play.ghosts`
+= four lane walkers {col,row,dir,prog,step}: spawn on the first four lane squares spiralling out from the board centre (the ghost house),
+walk `B.isWalkable` at `GHOST_SPEED_CELLS_PER_S 3.6` (half the player), at each square choose among the open directions by a hash of
+(`GHOST_SEED`, ghost, step), never turn back unless dead-ended, no tunnel, no collision, no money; `updateGhosts(dt)` in update(), so two runs
+of the same seed paint the same ghosts (13k 64/64). On a tik the NEAREST ghost (screen distance) dives; it stands still in its lane while it
+strikes and resumes after. Hover `GHOST_ART_LIFT_CELLS 0.42`. Fresh spawn on resetWalker. Proof: `output/blender/WIRED-board-ghosts.png`
+(four ghosts in the lanes around the house), `TIK-FRAMES.png` (white ghost dives from its lane onto the thief and back).
+Gate: 67/68 direct assertions green on the first run; the deadrope CHILD threw `Navigating frame was detached` (a Chrome/puppeteer hiccup,
+0 assertions ran) — rerun: **68/68 · 470 s** (`_playgate-lanes.txt`).
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).
