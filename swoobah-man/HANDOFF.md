@@ -261,6 +261,22 @@ own reading angle; the plate's 60° showed only the top of the head. Finding: th
 game size — his sheets got `--lift 1.45 --gamma 0.8` (assets/hunter); when he is wired, step D must measure him with the same
 annulus rule the thief has (≥ 2.0) or give him a HUNTER_ART_LIGHT.
 
+## 4c · Tim, later that night: "alle andere monsters met kleuren, schaal ze voor het bord, rig ook het touw dat valt en de bolletjes"
+- **Four ghosts**: `assets/ghost-{cyan,violet,pink,white}/` (one procedural mesh, four `mat_matte` palettes from MAT['ghost'], 30-frame hover,
+  D/U/L + R mirrored). `output/blender/GHOSTS-4COLOURS-F0.png`. Board scale: draw at ~0.95 cells radius (the GIF uses that); no engine entity yet.
+- **The rope, rigged**: `tools/blender-props.py` — basalt rope (dark matte, soft twist ridges, three EMISSIVE magma seams on the surface),
+  path = shaft + a piled spiral coil; two clips at the cast camera: `assets/rope/drop.png` (falls in from just above the tile, lands at
+  frame 13 with a squash that rings down, plays ONCE) and `assets/rope/hang.png` (sway + seam pulse, loops). `assets/rope/manifest.json`
+  carries the coil anchor as a TILE fraction (0.514, 0.754) and the coil width fraction (0.58) so `ROPE_ART_COIL_CELLS 1.35` maps to a tile
+  width of 1.35/0.58 squares. Both clips share ONE common bbox so the anchor never moves. The generated rope (`output/rope-preview/`) stays
+  the reference for the braid look; at 28 px only ridges survive (S28).
+- **The pellets**: `assets/pellets/dot.png` + `power.png` (gold matte sphere, warm rim; power with an emissive ring), `manifest.json` with the
+  ball radius in px and centre fraction; the engine keeps its own levitation + contact shadow (boardxl.js pellet(): 0.14 / 0.30 cell).
+- Preview of everything together at engine size: `output/blender/PROPS-ON-BOARD.gif` (pellets row, four ghosts, rope drop then hang).
+- **NOT WIRED** (engine work, gates): drawRope needs a frame index from a `play.ropeDroppedAtMs` (set from play.clockMs at the rope event,
+  never wall time), the lit/dead sprite cache per frame (7a/7b measure the rope ink), and boardxl.js pellet() a drawImage of the sprite
+  scaled to rad/ball_radius_px. Run `_qa-xl-play.mjs` after (rope 7a/7b/12a/12d, pellets 3b/4a/4b).
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).

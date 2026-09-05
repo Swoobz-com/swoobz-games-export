@@ -374,7 +374,7 @@ def build_all(which=('thief', 'warden', 'ghost')):
 
 def render(who, dirs='D,U,L,R', frames=FRAMES):
     sc = bpy.context.scene
-    roots = {o.name.split('_')[0]: o for o in bpy.data.objects if o.name.endswith('_root')}
+    roots = {o.name[:-5]: o for o in bpy.data.objects if o.name.endswith('_root')}   # 'thief', 'ghost_cyan', 'thiefglb', ...
     for k, o in roots.items():
         o.hide_render = (k != who)
         for c in o.children_recursive: c.hide_render = (k != who) or c.name.endswith('_cutter')
