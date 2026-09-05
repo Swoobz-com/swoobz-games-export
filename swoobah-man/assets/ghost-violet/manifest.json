@@ -1,84 +1,86 @@
 {
-  "box": 256,
-  "fit": 221,
-  "cols": 6,
-  "frames": 30,
-  "fps": 24,
-  "every": 1,
-  "dirs": {
-    "L": "walk_L.png",
-    "U": "walk_U.png",
-    "D": "walk_D.png",
-    "R": "walk_R.png"
+ "box": 256,
+ "fit": 221,
+ "cols": 6,
+ "frames": 30,
+ "fps": 24,
+ "every": 1,
+ "dirs": {
+  "L": "walk_L.png",
+  "U": "walk_U.png",
+  "D": "walk_D.png",
+  "R": "walk_R.png"
+ },
+ "source": {
+  "L": {
+   "common_bbox": [
+    104,
+    120,
+    429,
+    447
+   ],
+   "scale": 0.6758,
+   "tile_wh": [
+    220,
+    221
+   ],
+   "bob_px_256": 13,
+   "rows": 5,
+   "tag": "ghost_violetL",
+   "frames": 30
   },
-  "source": {
-    "L": {
-      "common_bbox": [
-        104,
-        120,
-        429,
-        447
-      ],
-      "scale": 0.6758,
-      "tile_wh": [
-        220,
-        221
-      ],
-      "bob_px_256": 13,
-      "rows": 5,
-      "tag": "ghost_violetL",
-      "frames": 30
-    },
-    "U": {
-      "common_bbox": [
-        84,
-        120,
-        423,
-        451
-      ],
-      "scale": 0.6519,
-      "tile_wh": [
-        221,
-        216
-      ],
-      "bob_px_256": 12,
-      "rows": 5,
-      "tag": "ghost_violetU",
-      "frames": 30
-    },
-    "D": {
-      "common_bbox": [
-        100,
-        119,
-        417,
-        441
-      ],
-      "scale": 0.6863,
-      "tile_wh": [
-        218,
-        221
-      ],
-      "bob_px_256": 13,
-      "rows": 5,
-      "tag": "ghost_violetD",
-      "frames": 30
-    },
-    "R": {
-      "common_bbox": [
-        104,
-        120,
-        429,
-        447
-      ],
-      "scale": 0.6758,
-      "tile_wh": [
-        220,
-        221
-      ],
-      "bob_px_256": 13,
-      "rows": 5,
-      "tag": "ghost_violetL (mirrored)",
-      "frames": 30
-    }
+  "U": {
+   "common_bbox": [
+    84,
+    120,
+    423,
+    451
+   ],
+   "scale": 0.6519,
+   "tile_wh": [
+    221,
+    216
+   ],
+   "bob_px_256": 12,
+   "rows": 5,
+   "tag": "ghost_violetU",
+   "frames": 30
+  },
+  "D": {
+   "common_bbox": [
+    100,
+    119,
+    417,
+    441
+   ],
+   "scale": 0.6863,
+   "tile_wh": [
+    218,
+    221
+   ],
+   "bob_px_256": 13,
+   "rows": 5,
+   "tag": "ghost_violetD",
+   "frames": 30
+  },
+  "R": {
+   "common_bbox": [
+    104,
+    120,
+    429,
+    447
+   ],
+   "scale": 0.6758,
+   "tile_wh": [
+    220,
+    221
+   ],
+   "bob_px_256": 13,
+   "rows": 5,
+   "tag": "ghost_violetL (mirrored)",
+   "frames": 30
   }
+ },
+ "art_radius_cells": 0.91,
+ "scale_note": "drawn radius in board squares (the 256 box spans 2*r squares), the S30 ruling for the player (0.91); ghosts match the player, the warden is 1.0 so he reads bigger"
 }

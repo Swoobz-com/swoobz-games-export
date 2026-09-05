@@ -124,6 +124,105 @@ def build_pellets():
     return out
 
 
+COIL_TURNS, COIL_R, PTS_PER_TURN = 2.3, 0.78, 24
+CONTACT_F, PILE_F = 10, 22          # the free end touches the ground at frame 10; the coil is fully laid by frame 22
+
+
+def spiral_points():
+    """The laid coil from the INSIDE out (s=0 = the rope's free end, which lands first), with a running arc length."""
+    n = int(COIL_TURNS * PTS_PER_TURN); pts = []; L = [0.0]
+    for i in range(n):
+        a = 2 * math.pi * i / PTS_PER_TURN
+        r = COIL_R * (0.30 + 0.70 * i / n)            # inner -> outer
+        z = 0.14 + 0.13 * math.sin(a * 0.5) ** 2 - 0.12 * (1 - i / n)
+        pts.append(Vector((r * math.cos(a + math.pi / 2), r * math.sin(a + math.pi / 2), z)))
+        if i: L.append(L[-1] + (pts[-1] - pts[-2]).length)
+    return pts, L
+
+
+def rope_path_frame(f, shaft_len=5.0):
+    """Centreline at frame f. Before contact: straight vertical, free end descending. After: the landed length
+    grows along the spiral; the vertical part stands on the point where the rope leaves the ground."""
+    sp, L = spiral_points(); coil_len = L[-1]
+    if f <= CONTACT_F:
+        q = (f - 1) / (CONTACT_F - 1); zend = 2.6 * (1 - q * q)       # ease-in fall
+        lam = 0.0
+    else:
+        zend = 0.0
+        u = min(1.0, (f - CONTACT_F) / (PILE_F - CONTACT_F)); lam = coil_len * (u * u * (3 - 2 * u))   # smoothstep pile-up
+    pts = []
+    # landed part: spiral points with arc length < lam
+    foot = Vector((0, 0, 0.12)); k = 0
+    for i, p in enumerate(sp):
+        if L[i] <= lam: pts.append((p.x, p.y, p.z)); foot = p; k = i
+        else: break
+    # vertical part from the foot upward, slightly buckling in the frames after contact
+    n_v = 26; wob = 0.10 * max(0.0, 1 - abs(f - (CONTACT_F + 3)) / 6.0)
+    for j in range(n_v):
+        t = j / (n_v - 1); z = foot.z + zend + t * shaft_len
+        bx = wob * math.sin(t * 9.0 + f * 0.7) * (1 - t)
+        by = -0.15 * t
+        pts.append((foot.x + bx + 0.06 * math.sin(t * math.pi), foot.y + by, z))
+    return pts
+
+
+def build_rope_frame(f):
+    for o in [o for o in bpy.data.objects if o.name.startswith('rope')]: bpy.data.objects.remove(o, do_unlink=True)
+    for m in [m for m in bpy.data.materials if m.name.startswith('rope_') and m.users == 0]: bpy.data.materials.remove(m)
+    root = bpy.data.objects.new('rope_root', None); bpy.context.collection.objects.link(root)
+    for nm in ('rope_stone', 'rope_magma'):
+        old = bpy.data.materials.get(nm)
+        if old and old.users == 0: bpy.data.materials.remove(old)
+    stone = mat_matte('rope_stone_' + str(f), ROPE['stone'], ROPE['stone_dark'], roughness=0.95, spec=0.05)
+    magma = mat_emissive('rope_magma_' + str(f), ROPE['magma'], 5.0)
+    flare = 1 + 0.9 * math.exp(-max(0, f - CONTACT_F) / 3.0) * (1 if f >= CONTACT_F else 0)
+    magma.node_tree.nodes['EMIT'].inputs['Strength'].default_value = 5.0 * flare
+    pts = rope_path_frame(f)
+    body = curve_from_points('rope_body', pts, 0.15, mat=stone)
+    tex = bpy.data.textures.get('rope_twist')
+    if not tex:
+        tex = bpy.data.textures.new('rope_twist', 'WOOD'); tex.wood_type = 'BANDNOISE'; tex.noise_basis_2 = 'SIN'; tex.noise_scale = 0.35; tex.turbulence = 2.0
+    bpy.context.view_layer.objects.active = body; body.select_set(True); bpy.ops.object.convert(target='MESH')
+    body = bpy.context.active_object; body.name = 'rope_body'
+    disp = body.modifiers.new('twist', 'DISPLACE'); disp.texture = tex; disp.strength = 0.09; disp.mid_level = 0.5; disp.texture_coords = 'LOCAL'
+    subsurf(body, 1)
+    for p in body.data.polygons: p.use_smooth = True
+    for k in range(3):
+        seam_pts = []
+        for i, (x, y, z) in enumerate(pts):
+            a = 2 * math.pi * (i / 4.0) + k * 2 * math.pi / 3
+            seam_pts.append((x + 0.16 * math.cos(a), y + 0.16 * math.sin(a), z))
+        curve_from_points('rope_seam%d' % k, seam_pts, 0.028, mat=magma)
+    for o in [o for o in bpy.data.objects if o.name.startswith('rope_') and o != root]: o.parent = root
+    # landing squash on the laid coil (scale z on the root, rings down)
+    if f > CONTACT_F:
+        u = (f - CONTACT_F) / 16.0; sq = 1.0 + 0.16 * math.exp(-4 * u) * math.cos(2 * math.pi * 1.2 * u)
+        root.scale = (sq, sq, 2 - sq)
+    return root
+
+
+def render_rope_physics(out_name, f0, f1, res=512):
+    """DROP with real falling: geometry rebuilt per frame. HANG = the landed pose (f >= PILE_F) swaying."""
+    sc = bpy.context.scene; sc.render.resolution_x = sc.render.resolution_y = res
+    for k, o in {o.name[:-5]: o for o in bpy.data.objects if o.name.endswith('_root')}.items():
+        if k != 'rope':
+            o.hide_render = True
+            for c in o.children_recursive: c.hide_render = True
+            o.delta_location = (99, 99, 0)
+    warm = bpy.data.objects['under_warm'].data; warm.energy = 650; warm.color = (1.0, 0.52, 0.22)
+    od = os.path.join(OUT, out_name); os.makedirs(od, exist_ok=True)
+    for i, f in enumerate(range(f0, f1 + 1)):
+        if out_name.startswith('rope_hang'):
+            root = build_rope_frame(PILE_F + 20)
+            ph = 2 * math.pi * i / FRAMES
+            root.location = (0.015 * math.sin(ph), 0, 0); root.rotation_euler = (0, math.radians(1.5) * math.sin(ph), 0)
+            bpy.data.materials['rope_magma_' + str(PILE_F + 20)].node_tree.nodes['EMIT'].inputs['Strength'].default_value = 5.0 * (1 + 0.3 * (0.5 - 0.5 * math.cos(ph)))
+        else:
+            root = build_rope_frame(f)
+        sc.render.filepath = os.path.join(od, 'f%03d.png' % i); bpy.ops.render.render(write_still=True)
+    print('rendered', out_name, f1 - f0 + 1)
+
+
 def render_prop(who, out_name, f0, f1, res=512):
     sc = bpy.context.scene; sc.render.resolution_x = sc.render.resolution_y = res
     roots = {o.name[:-5]: o for o in bpy.data.objects if o.name.endswith('_root')}
@@ -142,14 +241,14 @@ if ARGS:
     a = ARGS
     if a[0] == 'render':
         n = int(a[2]) if len(a) > 2 else FRAMES
-        if a[1] == 'rope_drop': render_prop('rope', 'rope_drop', 1, n)
-        elif a[1] == 'rope_hang': render_prop('rope', 'rope_hang', 41, 40 + n)
+        if a[1] == 'rope_drop': render_rope_physics('rope_drop', 1, n)
+        elif a[1] == 'rope_hang': render_rope_physics('rope_hang', 1, n)
         elif a[1] == 'pellets':
             render_prop('pellet_dot', 'pellet_dot', 1, 1, res=256); render_prop('pellet_power', 'pellet_power', 1, 1, res=256)
 else:
-    r, spec = build_rope(); animate_rope(r, spec)
     build_pellets()
-    render_prop('rope', 'rope_still_f1', 1, 1)
+    for f in (1, 6, 10, 12, 14, 17, 22, 30):
+        render_rope_physics('rope_phys_f%02d' % f, f, f)
     bpy.context.scene.render.resolution_x = bpy.context.scene.render.resolution_y = 512
     from bpy_extras.object_utils import world_to_camera_view as w2c
     v = w2c(bpy.context.scene, bpy.context.scene.camera, Vector((0, 0, 0)))

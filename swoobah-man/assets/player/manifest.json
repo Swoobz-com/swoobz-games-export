@@ -1,84 +1,86 @@
 {
-  "box": 256,
-  "fit": 221,
-  "cols": 6,
-  "frames": 30,
-  "fps": 24,
-  "every": 1,
-  "dirs": {
-    "L": "walk_L.png",
-    "U": "walk_U.png",
-    "D": "walk_D.png",
-    "R": "walk_R.png"
+ "box": 256,
+ "fit": 221,
+ "cols": 6,
+ "frames": 30,
+ "fps": 24,
+ "every": 1,
+ "dirs": {
+  "L": "walk_L.png",
+  "U": "walk_U.png",
+  "D": "walk_D.png",
+  "R": "walk_R.png"
+ },
+ "source": {
+  "L": {
+   "common_bbox": [
+    142,
+    109,
+    376,
+    429
+   ],
+   "scale": 0.6906,
+   "tile_wh": [
+    162,
+    221
+   ],
+   "bob_px_256": 13,
+   "rows": 5,
+   "tag": "thiefglbL",
+   "frames": 30
   },
-  "source": {
-    "L": {
-      "common_bbox": [
-        142,
-        109,
-        376,
-        429
-      ],
-      "scale": 0.6906,
-      "tile_wh": [
-        162,
-        221
-      ],
-      "bob_px_256": 13,
-      "rows": 5,
-      "tag": "thiefglbL",
-      "frames": 30
-    },
-    "U": {
-      "common_bbox": [
-        134,
-        85,
-        375,
-        398
-      ],
-      "scale": 0.7061,
-      "tile_wh": [
-        170,
-        221
-      ],
-      "bob_px_256": 12,
-      "rows": 5,
-      "tag": "thiefglbU",
-      "frames": 30
-    },
-    "D": {
-      "common_bbox": [
-        129,
-        96,
-        377,
-        422
-      ],
-      "scale": 0.6779,
-      "tile_wh": [
-        168,
-        221
-      ],
-      "bob_px_256": 9,
-      "rows": 5,
-      "tag": "thiefglbD",
-      "frames": 30
-    },
-    "R": {
-      "common_bbox": [
-        142,
-        109,
-        376,
-        429
-      ],
-      "scale": 0.6906,
-      "tile_wh": [
-        162,
-        221
-      ],
-      "bob_px_256": 13,
-      "rows": 5,
-      "tag": "thiefglbL (mirrored)",
-      "frames": 30
-    }
+  "U": {
+   "common_bbox": [
+    134,
+    85,
+    375,
+    398
+   ],
+   "scale": 0.7061,
+   "tile_wh": [
+    170,
+    221
+   ],
+   "bob_px_256": 12,
+   "rows": 5,
+   "tag": "thiefglbU",
+   "frames": 30
+  },
+  "D": {
+   "common_bbox": [
+    129,
+    96,
+    377,
+    422
+   ],
+   "scale": 0.6779,
+   "tile_wh": [
+    168,
+    221
+   ],
+   "bob_px_256": 9,
+   "rows": 5,
+   "tag": "thiefglbD",
+   "frames": 30
+  },
+  "R": {
+   "common_bbox": [
+    142,
+    109,
+    376,
+    429
+   ],
+   "scale": 0.6906,
+   "tile_wh": [
+    162,
+    221
+   ],
+   "bob_px_256": 13,
+   "rows": 5,
+   "tag": "thiefglbL (mirrored)",
+   "frames": 30
   }
+ },
+ "art_radius_cells": 0.91,
+ "scale_note": "drawn radius in board squares (the 256 box spans 2*r squares), the S30 ruling for the player (0.91); ghosts match the player, the warden is 1.0 so he reads bigger"
 }
