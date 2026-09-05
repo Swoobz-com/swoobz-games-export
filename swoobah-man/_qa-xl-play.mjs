@@ -225,15 +225,13 @@ const CONTROLS = {
       { from: '      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));',
         to: '      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]), play.hunter.__tint || 0);' },
       /* 3 · and lands on one channel of the fill */
-      { from: '  function drawHunter(ctx, x, y, s) {\n    var r = HUNTER_RADIUS_CELLS * s;\n    ctx.save();\n' +
-              '    disc(ctx, x, y, r + HUNTER_RIM_CELLS * s, HUNTER_RIM);\n' +
-              '    disc(ctx, x, y, r, HUNTER_FILL);',
+      /* S32: the Buster is a SPRITE now (drawHunter draws a sheet frame once the
+       * art is in, the blood disc before). The tint has to reach whichever branch
+       * paints, so it lands on the context, one alpha unit under opaque: a
+       * 1%-dimmer warden on the same square, same speed, same HUD. */
+      { from: '  function drawHunter(ctx, x, y, s) {\n    var r = HUNTER_RADIUS_CELLS * s;\n    ctx.save();\n',
         to: '  function drawHunter(ctx, x, y, s, tint) {\n    var r = HUNTER_RADIUS_CELLS * s;\n    ctx.save();\n' +
-            '    disc(ctx, x, y, r + HUNTER_RIM_CELLS * s, HUNTER_RIM);\n' +
-            '    var __f = HUNTER_FILL;\n' +
-            '    if (tint) __f = \'#\' + HUNTER_FILL.slice(1, 3) +\n' +
-            '      (parseInt(HUNTER_FILL.slice(3, 5), 16) + tint).toString(16) + HUNTER_FILL.slice(5, 7);\n' +
-            '    disc(ctx, x, y, r, __f);' },
+            '    if (tint) ctx.globalAlpha = 0.99;\n' },
     ],
   },
 };
@@ -800,7 +798,12 @@ try {
     const ropeBefore = P.ropeDropped();
     const rA = Q.patch(rxy[0], rxy[1], rr + 3);
     const cellAgain = await ropeWalk();
-    P.__placeAt(AWAY[0], AWAY[1]); P.repaint();
+    P.__placeAt(AWAY[0], AWAY[1]);
+    /* S32: the rope FALLS now (assets/rope/drop.png, 30 frames at 24 fps from the rope-drop
+     * event); "visible on the board" is asked of the LANDED rope, so the presentation clock is
+     * stepped through the drop before the patch is taken. Nothing else moves: the player is away. */
+    for (let i = 0; i < Math.ceil(1300 / Q.DT); i++) P.update(Q.DT);
+    P.repaint();
     const rB = Q.patch(rxy[0], rxy[1], rr + 3);
     out.ropeReplayMatched = !ropeBefore && cellAgain[0] === cell[0] && cellAgain[1] === cell[1];
     out.rope = {
@@ -1552,8 +1555,12 @@ try {
     const xy = window.SwoobahBoardXL.cellToScreen(cell[0], cell[1]);
     const s = P.__cellPx(cell[0], cell[1]);
     const r = P.ROPE_RADIUS_CELLS * s;
-    P.__placeAt(PARK[0], PARK[1]); P.repaint();
+    P.__placeAt(PARK[0], PARK[1]);
+    /* S32: the rope falls for 30 frames from the drop event; the DEAD patch is the landed rope */
+    for (let i = 0; i < Math.ceil(1300 / Q.DT); i++) P.update(Q.DT);
+    P.repaint();
     const dead = Q.patch(xy[0], xy[1], r + 3);
+    const deadFrame = Math.floor(Math.max(0, P.__play().clockMs - P.__play().ropeDropAtMs) / 1000 * 24);
     const deadHud = P.hud().ropeLive;
     /* on to 1.00x */
     P.__placeAt(28, 23); P.setWant('right');
@@ -1578,7 +1585,8 @@ try {
     const coreDead = Q.meanRing(dead, xy[0], xy[1], 0, r * 0.30);
     const coreLive = Q.meanRing(live, xy[0], xy[1], 0, r * 0.30);
     return {
-      seed, cell, whole: R.isWhole(st), deadHud, liveHud: P.hud().ropeLive,
+      seed, cell, whole: R.isWhole(st), deadHud, liveHud: P.hud().ropeLive, deadFrame,
+      liveFrame: Math.floor(Math.max(0, P.__play().clockMs - P.__play().ropeDropAtMs) / 1000 * 24),
       inkDead, inkLive, dist: Q.dist(inkDead, inkLive), contrast: Q.contrast(inkDead, inkLive),
       coreDead, coreLive, coreContrast: Q.contrast(coreDead, coreLive),
       constContrast: Q.contrast(Q.hex(P.ROPE_DEAD_STROKE), Q.hex(P.ROPE_LIVE_FILL)),
@@ -1592,7 +1600,7 @@ try {
   ok('7a', 'the rope is DEAD ink before 1.000x and LIVE ink after, at the same pixels',
      rope.whole === true && rope.deadHud === false && rope.liveHud === true &&
      rope.dist >= 100 && rope.cov.frac >= 0.60,
-     `dead ${rgb(rope.inkDead)} -> live ${rgb(rope.inkLive)} · ${rope.dist.toFixed(1)} apart · ` +
+     `dead ${rgb(rope.inkDead)} -> live ${rgb(rope.inkLive)} · ${rope.dist.toFixed(1)} apart · rope frames dead ${rope.deadFrame} / live ${rope.liveFrame} · ` +
      `${(100 * rope.cov.frac).toFixed(1)}% of the footprint changed · meter ${rope.meter}`);
   ok('7b', 'and the two states are separated by a real contrast, measured where neither borrows the board',
      rope.coreContrast >= 3.0 && rope.lumCoreLive > rope.lumCoreDead && rope.lumLive > rope.lumDead,

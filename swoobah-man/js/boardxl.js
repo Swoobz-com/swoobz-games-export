@@ -233,6 +233,25 @@
 
   /* ── DRAW ───────────────────────────────────────────────────────────────── */
   var plate = null, plateReady = false;
+  /* S32: THE PELLETS ARE SPRITES (assets/pellets, Blender, tools/blender-props.py): a gold matte
+   * sphere for a dot, the same with an emissive ring for a power pellet. The ball radius in the
+   * file is known (manifest.ball_radius_px), so the sprite is scaled to exactly the radius the
+   * disc had — 0.14 / 0.30 of a square — and drawn at the same levitated centre over the same
+   * contact shadow. Discs until the files land. Every number is a constant carried in from the
+   * manifest; nothing here varies with a bet, a balance or a session. */
+  var PELLET_ART = {
+    dot:   { src: 'assets/pellets/dot.png',   ballR: 24, cx: 0.5273, cy: 0.4655, img: null, ready: false },
+    power: { src: 'assets/pellets/power.png', ballR: 57, cx: 0.5000, cy: 0.5005, img: null, ready: false }
+  };
+  function loadPellets() {
+    if (typeof Image !== 'function') return;
+    ['dot', 'power'].forEach(function (k) {
+      var a = PELLET_ART[k]; a.img = new Image();
+      a.img.onload = function () { a.ready = true; };
+      a.img.onerror = function () { console.error('BoardXL: could not load ' + a.src + ' — pellets stay discs'); };
+      a.img.src = a.src;
+    });
+  }
 
   function load(cb) {
     plate = new Image();
@@ -250,6 +269,7 @@
     };
     plate.onerror = function () { console.error('BoardXL: could not load ' + PLATE_SRC); };
     plate.src = PLATE_SRC;
+    loadPellets();
   }
 
   var BEZEL = '#0b0a0e';
@@ -302,6 +322,17 @@
       ctx.restore();
     }
     var cy = y - rise;
+    var a = power ? PELLET_ART.power : PELLET_ART.dot;
+    if (a.ready) {
+      /* the sprite, scaled so its ball is exactly `rad`, its ball centre on (x, cy) */
+      var k = rad / a.ballR;
+      var w = a.img.naturalWidth * k, h = a.img.naturalHeight * k;
+      ctx.save();
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(a.img, x - a.cx * w, cy - a.cy * h, w, h);
+      ctx.restore();
+      return;
+    }
     ctx.beginPath(); ctx.arc(x, cy, rad, 0, 6.2832);
     ctx.fillStyle = '#ffd94a';
     ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 5;

@@ -343,7 +343,7 @@
    * HAS TO BE RE-MEASURED, which is precisely what 1b going red would be
    * telling you. It still paints: it is the fallback ring's stroke below.
    * (121,85,106 and 124,89,111 as re-measured after the light became a screen.) */
-  var ROPE_DEAD_STROKE = '#7a576c';
+  var ROPE_DEAD_STROKE = '#9a93aa';   // S32: the DECLARED dead ink = the landed Blender rope's annulus under the 0.62 moonlight, off gate 1b (154,147,170); was #7a576c for the S28 braid
   var ROPE_DEAD_FILL = 'rgba(9,11,16,0.72)';
   var ROPE_DEAD_WIDTH_FRAC = 0.34;
   var ROPE_LIVE_FILL = '#ffd166';
@@ -400,10 +400,23 @@
    * plate mid-run, and the plate comes back filtered slightly differently. It is
    * a real defect and not a gate quirk: it is the whole board flickering by a
    * shade the first time a rope is on screen. */
-  var ROPE_ART_SRC = 'output/rope-preview/rope-C2-hang-landed.png';
-  var ROPE_ART_ANCHOR_X_FRAC = 0.4971;  // the coil's centre, as a fraction of the file
-  var ROPE_ART_ANCHOR_Y_FRAC = 0.8651;
-  var ROPE_ART_COIL_CELLS = 1.35;       // how wide the coil is drawn, in squares
+  /* S32 (2026-09-05): THE ROPE IS NOW TWO SHEETS from the Blender rig (tools/blender-props.py,
+   * assets/rope/manifest.json): `drop.png` plays ONCE from the rope-drop event — the rope falls in
+   * straight, hits the square at frame 10 and piles into its coil while the shaft keeps coming —
+   * then `hang.png` loops (a sway, the magma seams pulse). Both share one bbox so the COIL CENTRE
+   * sits at the same tile fraction in every frame; that fraction is the anchor below, measured by
+   * build-props.py (the scene origin projected through the fixed camera), not guessed. The frame
+   * index is a function of play.clockMs and play.ropeDropAtMs only (13k: same picture two runs). */
+  var ROPE_ART_DROP_SRC = 'assets/rope/drop.png';
+  var ROPE_ART_HANG_SRC = 'assets/rope/hang.png';
+  var ROPE_ART_BOX = 256;                 // one frame's box in the sheet (manifest.box)
+  var ROPE_ART_COLS = 6;
+  var ROPE_ART_FRAMES = 30;
+  var ROPE_ART_FPS = 24;
+  var ROPE_ART_ANCHOR_X_FRAC = 0.4696;    // the coil's centre, as a fraction of the TILE (manifest.anchor_tile_frac)
+  var ROPE_ART_ANCHOR_Y_FRAC = 0.6746;
+  var ROPE_ART_COIL_TILE_FRAC = 0.5216;   // how much of the tile's width the coil spans (manifest.coil_width_tile_frac)
+  var ROPE_ART_COIL_CELLS = 1.35;       // how wide the coil is drawn, in squares (unchanged: the 0.778 pellet budget)
 
   /* THE COLD LIGHT ON A DEAD ROPE, and the gold that replaces it.
    *
@@ -427,7 +440,7 @@
    *     a live pass that LIGHTENS whatever colour it is given would survive the
    *     poison and quietly disarm the control. A tint carries the poison. */
   var ROPE_DEAD_LIGHT = '#8e9ab4';      // moonlight on cold stone — not an accent
-  var ROPE_DEAD_LIGHT_ALPHA = 0.42;
+  var ROPE_DEAD_LIGHT_ALPHA = 0.62;   // 0.42 -> 0.62 (S32): the Blender rope is a RING with the board showing through its centre; the screen lifts only rope pixels, so the dead annulus clears the deadrope control's grey while the core (board) stays dark for 7b
   /* HOW FAR THE EMBER GOES TOWARDS ROPE_LIVE_FILL. 0.78, not 0.72, because the
    * gate asks for >=100 colour units between the dead ink and the live ink at
    * the same pixels and 0.72 measured 111.4 — eleven units of room on a number
@@ -435,7 +448,7 @@
    * constant the `deadrope` control leans on: with ROPE_LIVE_FILL poisoned to a
    * cold grey the live ink lands 35 units from the dead one and DARKER than it,
    * which is 7a and 7b red, both of them, as that control requires. */
-  var ROPE_LIVE_IGNITE_ALPHA = 0.78;
+  var ROPE_LIVE_IGNITE_ALPHA = 0.90;   // 0.78 -> 0.90 (S32): the Blender rope is lighter stone than the S28 braid, so the dead ink sits closer to gold; 0.90 keeps 7a's >=100 distance (and the deadrope control's grey lands below the dead ink, 7b)
 
   /* THE APPENDIX. Tim, 2026-08-27: "die square wordt opgelicht, gloeiend warm
    * met gele kleur." It is drawn UNDER the rope and only while the rope is live,
@@ -493,7 +506,8 @@
 
   /* THE HUNTER — blood. Same rim treatment as the player so it reads over the
    * orange lava as well as over the stone. */
-  var HUNTER_FILL = '#ff5d5d';
+  var HUNTER_FILL = '#6f606d';           // S32: the DECLARED drawn colour = the warden's annulus ink off gate 1c (111,96,109); the blood disc below is the placeholder
+  var HUNTER_PLACEHOLDER_FILL = '#ff5d5d';
   var HUNTER_CORE = '#ffe3e3';
   var HUNTER_RIM = 'rgba(16,2,4,0.88)';
   /* A shade bigger than the player, always — it is a constant, not a function
@@ -501,6 +515,20 @@
   var HUNTER_RADIUS_CELLS = 0.78;
   var HUNTER_RIM_CELLS = 0.09;
   var HUNTER_CORE_FRAC = 0.32;
+  /* S32: THE OBSIDIAN WARDEN — the Buster's sheets (assets/hunter, Blender GLB cast, same 6x5/256/221
+   * contract as the player). HUNTER_RADIUS_CELLS above stays the HIT radius; this is the DRAWN one,
+   * bigger than the thief's 0.91 so he reads as THE danger. Frame and bob are functions of
+   * play.clockMs only, facing of the walk segment only — the same numbers for a real and a fake
+   * Buster, which is what 13k compares byte for byte. The light is the ball's moonlight screen at a
+   * lower alpha: obsidian on dark stone is below the 2.0 floor without it (S32 §4b). */
+  var HUNTER_ART_SRC = { U: 'assets/hunter/walk_U.png', D: 'assets/hunter/walk_D.png',
+                         L: 'assets/hunter/walk_L.png', R: 'assets/hunter/walk_R.png' };
+  var HUNTER_ART_RADIUS_CELLS = 1.00;   // manifest.art_radius_cells
+  var HUNTER_ART_LIFT_CELLS = 0.34;
+  var HUNTER_ART_BOB_FRAC = 0.06;
+  var HUNTER_ART_LIGHT = '#8e9ab4';
+  var HUNTER_ART_LIGHT_ALPHA = 0.72;    // 0.30 read 1.42:1 on the lane (gate 1c); obsidian needs more moon than the ball did
+  var HUNTER_FACING_AT_SPAWN = 'D';
 
   /* ═════════════════════════════════════════════════════════════════════════
    * MOTION CONSTANTS — presentation, but not art. A sprite swap must not
@@ -793,6 +821,7 @@
       case 'rope-drop':
         play.ropeCell = [evt.cell[0], evt.cell[1]];
         play.ropeNeighbourCell = ropeNeighbourCellFor(play.ropeCell);
+        play.ropeDropAtMs = play.clockMs;   // the drop clip starts here (presentation clock, not wall time)
         break;
 
       case 'whole':
@@ -1568,10 +1597,16 @@
    * ═════════════════════════════════════════════════════════════════════════ */
 
   var art = {
-    rope: null, ropeReady: false,
+    rope: null, ropeReady: false,          // legacy single-image slot (unused since S32; kept so old probes read null, not undefined)
+    ropeDropRaw: null, ropeHangRaw: null,  // the two sheets as shipped
+    ropeDrop: { dead: null, live: null },  // the same two, LIT — what is drawn
+    ropeHang: { dead: null, live: null },
     sign: null, signReady: false,
     fontReady: false,
     deadSprite: null, liveSprite: null,
+    hunterRaw: { U: null, D: null, L: null, R: null },
+    hunter: { U: null, D: null, L: null, R: null },
+    hunterLoaded: 0,
     playerRaw: { U: null, D: null, L: null, R: null }, // the four walk sheets as shipped
     player: { U: null, D: null, L: null, R: null },    // the same four, LIT — what is drawn
     playerLoaded: 0,                                    // how many LIT sheets are in
@@ -1596,10 +1631,12 @@
 
   function loadArt() {
     if (!root.document || typeof root.Image !== 'function') return false;
-    art.rope = loadImage('rope', ROPE_ART_SRC, function () {
-      art.ropeReady = true;
-      art.deadSprite = null; art.liveSprite = null;
-      buildLitSprites();
+    art.ropeDropRaw = loadImage('rope drop', ROPE_ART_DROP_SRC, function () { buildLitSprites(); });
+    art.ropeHangRaw = loadImage('rope hang', ROPE_ART_HANG_SRC, function () { buildLitSprites(); });
+    PLAYER_ART_KEYS.forEach(function (k) {
+      art.hunterRaw[k] = loadImage('hunter walk_' + k, HUNTER_ART_SRC[k], function () {
+        buildHunterSprite(k);
+      });
     });
     art.sign = loadImage('cash-out sign', SIGN_ART_SRC, function () { art.signReady = true; });
     PLAYER_ART_KEYS.forEach(function (k) {
@@ -1687,12 +1724,28 @@
   }
 
   function buildLitSprites() {
-    if (!art.rope || !art.rope.naturalWidth) return;
-    exportSprite(litCanvas(art.rope, ROPE_DEAD_LIGHT, ROPE_DEAD_LIGHT_ALPHA, 'screen'),
-                 'dead rope', function (v) { art.deadSprite = v; });
-    exportSprite(litCanvas(art.rope, ROPE_LIVE_FILL, ROPE_LIVE_IGNITE_ALPHA, 'source-atop'),
-                 'live rope', function (v) { art.liveSprite = v; });
+    /* each sheet, lit twice — the whole 6x5 sheet through the same two lights the
+     * single rope image went through, so 7a/7b measure the same thing they did */
+    [['ropeDropRaw', 'ropeDrop', 'drop'], ['ropeHangRaw', 'ropeHang', 'hang']].forEach(function (t) {
+      var img = art[t[0]];
+      if (!img || !img.naturalWidth || art[t[1]].dead || art[t[1]].live) return;
+      exportSprite(litCanvas(img, ROPE_DEAD_LIGHT, ROPE_DEAD_LIGHT_ALPHA, 'screen'),
+                   'dead rope ' + t[2], function (v) { art[t[1]].dead = v; });
+      exportSprite(litCanvas(img, ROPE_LIVE_FILL, ROPE_LIVE_IGNITE_ALPHA, 'source-atop'),
+                   'live rope ' + t[2], function (v) { art[t[1]].live = v; });
+    });
   }
+
+  function buildHunterSprite(k) {
+    var img = art.hunterRaw[k];
+    if (!img || !img.naturalWidth) return;
+    exportSprite(litCanvas(img, HUNTER_ART_LIGHT, HUNTER_ART_LIGHT_ALPHA, 'screen'),
+                 'hunter walk_' + k, function (v) {
+                   if (!art.hunter[k]) art.hunterLoaded += 1;
+                   art.hunter[k] = v;
+                 });
+  }
+  function hunterArtReady() { return art.hunterLoaded >= PLAYER_ART_KEYS.length; }
 
   /** One walk sheet, lit: the whole 6x5 sheet screened with PLAYER_ART_LIGHT
    *  at PLAYER_ART_LIGHT_ALPHA and cut back to its own alpha, exactly the dead
@@ -1712,8 +1765,16 @@
                  });
   }
 
+  /** The rope's sheet and frame for THIS instant: the drop clip once, from the
+   *  rope-drop event, then the hang loop. Both from play.clockMs — never a wall
+   *  clock (13k). Null until the lit sheet of the clip in use is in. */
   function ropeSprite(isLive) {
-    return (isLive ? art.liveSprite : art.deadSprite) || null;
+    var k = Math.floor(Math.max(0, play.clockMs - play.ropeDropAtMs) / 1000 * ROPE_ART_FPS);
+    var clip = k < ROPE_ART_FRAMES ? art.ropeDrop : art.ropeHang;
+    var frame = k < ROPE_ART_FRAMES ? k : (k - ROPE_ART_FRAMES) % ROPE_ART_FRAMES;
+    var img = isLive ? clip.live : clip.dead;
+    if (!img) return null;
+    return { img: img, frame: frame };
   }
 
   /** The unit vector in CANVAS pixels that points from the appendix AWAY from
@@ -1868,8 +1929,10 @@
       ctx.restore();
     }
 
-    var w = ROPE_ART_COIL_CELLS * s;            // the coil spans the whole file
-    var h = w * (sprite.height / sprite.width);
+    var w = ROPE_ART_COIL_CELLS * s / ROPE_ART_COIL_TILE_FRAC;   // the coil spans COIL_TILE_FRAC of the tile
+    var h = w;                                                     // square tiles
+    var fx = (sprite.frame % ROPE_ART_COLS) * ROPE_ART_BOX;
+    var fy = Math.floor(sprite.frame / ROPE_ART_COLS) * ROPE_ART_BOX;
     ctx.save();
     ctx.translate(x, y);
     /* GRAVITY DOES NOT ROTATE.
@@ -1893,7 +1956,10 @@
      * plate's own rasterization.
      *
      * `out` still places the SIGN — that one genuinely belongs outside the board. */
-    ctx.drawImage(sprite, -ROPE_ART_ANCHOR_X_FRAC * w, -ROPE_ART_ANCHOR_Y_FRAC * h, w, h);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(sprite.img, fx, fy, ROPE_ART_BOX, ROPE_ART_BOX,
+                  -ROPE_ART_ANCHOR_X_FRAC * w, -ROPE_ART_ANCHOR_Y_FRAC * h, w, h);
     ctx.restore();
 
     if (isLive) disc(ctx, x, y, r * ROPE_LIVE_CORE_FRAC, ROPE_LIVE_CORE);
@@ -1957,12 +2023,48 @@
     ctx.restore();
   }
 
+  /** Which sheet the Buster shows: the direction of the segment it is on, memoised
+   *  so a held hunter (search) keeps looking where it last walked. A pure function
+   *  of the walk geometry — identical for a real and a fake Buster (13k). */
+  function hunterFacing(h) {
+    var g = hunterSegment(h);
+    if (g.b && (g.d[0] || g.d[1])) play.hunterFacing = facingOf(g.d);
+    return play.hunterFacing || HUNTER_FACING_AT_SPAWN;
+  }
+
   function drawHunter(ctx, x, y, s) {
     var r = HUNTER_RADIUS_CELLS * s;
     ctx.save();
-    disc(ctx, x, y, r + HUNTER_RIM_CELLS * s, HUNTER_RIM);
-    disc(ctx, x, y, r, HUNTER_FILL);
-    disc(ctx, x, y, r * HUNTER_CORE_FRAC, HUNTER_CORE);
+    if (!hunterArtReady()) {
+      /* NO ART YET — the blood disc, unchanged. */
+      disc(ctx, x, y, r + HUNTER_RIM_CELLS * s, HUNTER_RIM);
+      disc(ctx, x, y, r, HUNTER_PLACEHOLDER_FILL);
+      disc(ctx, x, y, r * HUNTER_CORE_FRAC, HUNTER_CORE);
+      ctx.restore();
+      return;
+    }
+    var ra = HUNTER_ART_RADIUS_CELLS * s;
+    /* THE HUNTER'S OWN CLOCK, not play.clockMs: 13k compares a fake and a real
+     * Buster frame by frame from the moment each fired, and the free-running
+     * presentation clock is a different number at those two moments. h.t is the
+     * time since THIS Buster fired, stepped by the same dt in both runs — the
+     * same frame and the same bob for both, by construction. */
+    var ht = play.hunter ? play.hunter.t : 0;
+    var frame = Math.floor(ht / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES;
+    var rise = 0.5 - 0.5 * Math.cos(ht / 1000 * PLAYER_WALK_HZ * TAU);
+    var lift = HUNTER_ART_LIFT_CELLS * s + rise * HUNTER_ART_BOB_FRAC * ra;
+    var shrink = 1 - PLAYER_SHADOW_RISE_SHRINK * rise;
+    var sx = (frame % PLAYER_ART_COLS) * PLAYER_ART_BOX;
+    var sy = Math.floor(frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
+    ctx.fillStyle = PLAYER_SHADOW_FILL;
+    ctx.beginPath();
+    ctx.ellipse(x, y + PLAYER_SHADOW_DROP_CELLS * s,
+                PLAYER_SHADOW_RX_CELLS * s * shrink * 1.1, PLAYER_SHADOW_RY_CELLS * s * shrink * 1.1, 0, 0, TAU);
+    ctx.fill();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(art.hunter[hunterFacing(play.hunter)], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
+                  x - ra, y - lift - ra, 2 * ra, 2 * ra);
     ctx.restore();
   }
 
@@ -2009,7 +2111,9 @@
     play.artFrame = 0; play.artRise = 0;
     play.stalled = false;
     play.hunter = null;
+    play.hunterFacing = HUNTER_FACING_AT_SPAWN;
     play.ropeCell = null; play.ropeNeighbourCell = null;
+    play.ropeDropAtMs = 0;
     play.hudHold = null;
     play.tunnelWraps = 0;
   }

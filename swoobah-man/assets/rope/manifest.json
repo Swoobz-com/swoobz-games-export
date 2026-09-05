@@ -10,20 +10,20 @@
   "hang": "hang.png"
  },
  "common_bbox_512": [
-  111,
+  133,
   0,
-  369,
-  313
+  406,
+  379
  ],
- "scale": 0.7061,
+ "scale": 0.5831,
  "tile_wh": [
-  182,
+  159,
   221
  ],
  "anchor_tile_frac": [
-  0.5445,
-  0.8024
+  0.4696,
+  0.6746
  ],
- "coil_width_tile_frac": 0.6178,
+ "coil_width_tile_frac": 0.5216,
  "note": "anchor = the coil centre (scene origin) as a fraction of the 256 tile; draw the tile so that the anchor sits on the appendix square and the coil spans ROPE_ART_COIL_CELLS -> tile width = COIL_CELLS / coil_width_tile_frac squares. drop plays ONCE from the rope event (frames 0..29 at 24 fps), then hang loops."
 }

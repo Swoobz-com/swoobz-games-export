@@ -288,6 +288,35 @@ annulus rule the thief has (≥ 2.0) or give him a HUNTER_ART_LIGHT.
   never wall time), the lit/dead sprite cache per frame (7a/7b measure the rope ink), and boardxl.js pellet() a drawImage of the sprite
   scaled to rad/ball_radius_px. Run `_qa-xl-play.mjs` after (rope 7a/7b/12a/12d, pellets 3b/4a/4b).
 
+## 4d · Tim: "oke bouw alles in, zorg dat alles ook op schaal is" — WIRED, play gate 68/68
+- **Warden** in `drawHunter` (js/xlplay.js): sheets from `assets/hunter`, drawn at `HUNTER_ART_RADIUS_CELLS 1.0` (manifest), lift 0.34,
+  bob 0.06 r, facing memo `play.hunterFacing` from the walk segment, **frame and bob from `play.hunter.t`** (the Buster's own clock) —
+  NOT play.clockMs: 13k compares a fake and a real Buster from the moment each fired, and the free clock differs there (first run 13k red,
+  76 562 bytes; h.t makes them byte-identical, 64/64 frames). Moonlight screen `HUNTER_ART_LIGHT_ALPHA 0.72` (0.30 read 1.42:1, 0.62 read
+  1.97:1, 0.72 reads 2.20:1 on gate 1c). `HUNTER_FILL` is now the DECLARED drawn colour #6f606d (gate 1c's toConst), the blood disc moved
+  to `HUNTER_PLACEHOLDER_FILL`. The `tintfake` control's third edit now lands on the context (`ctx.globalAlpha = 0.99` when tinted) so it
+  reaches the sprite branch; 13k catches it (control 1015 RED).
+- **Rope** in `drawRope`: two sheets (`ROPE_ART_DROP_SRC` / `HANG_SRC`), frame = f(play.clockMs - play.ropeDropAtMs) (set at the
+  rope-drop event, reset in resetWalker), drop once then hang loop; both sheets lit dead/live through the same litCanvas pipe (4 lit
+  sheets). Tile drawn `ROPE_ART_COIL_CELLS / ROPE_ART_COIL_TILE_FRAC` squares wide, anchored at the manifest's tile fraction. **THE
+  CONSTANTS ARE SYNCED BY `tools/build-props.py`** — I hand-copied them once, rebuilt the sheets seven times, and tuned art against a
+  gate that was sampling beside the coil (banked globally: `manifest-derived-constants-must-be-synced-by-the-build`). Gate changes, both
+  honest: 1b and 7a step the presentation clock through the 1.25 s drop before the DEAD patch ("visible" = the landed rope; both print
+  the rope frame used, dead 31 / live 141). Constants: `ROPE_DEAD_LIGHT_ALPHA 0.42 -> 0.62`, `ROPE_LIVE_IGNITE_ALPHA 0.78 -> 0.90`,
+  `ROPE_DEAD_STROKE #7a576c -> #9a93aa` (the measured dead ink). Geometry that satisfies 7b: a RING coil whose hole shows the board
+  (dark core 54,26,38 vs the cream live core = 13.4:1), stretched 1.7x in depth so it projects round at 35 degrees, whole turns so the
+  shaft rises BEHIND the ring, tube 0.14. deadrope control: 7a 99 apart (<100) and 7b lumLive < lumDead — RED as required.
+- **Pellets** in js/boardxl.js `pellet()`: `PELLET_ART` dot/power sprites (assets/pellets), scaled so the ball radius = 0.14 / 0.30 cell,
+  centred by the manifest's centre fraction; discs until loaded; the levitation + contact shadow unchanged.
+- **Ghosts**: sheets in four colours, `art_radius_cells 0.91` in every manifest — NOT wired: there is no ghost entity in the engine
+  (the tik is a money event). Tim decides how they fly before anyone invents one.
+- Gate: `node _qa-xl-play.mjs` **68/68 · 508 s** (`output/player-art/_playgate-wire.txt`): 1a thief 2.65:1, 1b rope 5.70:1 covers 80 %,
+  1c warden 2.20:1 covers 77 %, 7a 116.7 apart, 7b 13.38:1, 13k 64/64 byte-identical, all 15 controls RED where aimed. `_qa-player-art`
+  13/13. Money files untouched (`git status`: js/xlplay.js, js/boardxl.js, _qa-xl-play.mjs only).
+- **Residuals for Tim's eye**: under 0.72 moonlight the warden reads pale grey rather than obsidian (`XLPLAY-hunter-walking-board.png`);
+  under 0.62 the dead rope reads lilac-grey (the S31 "pale plastic" register risk) — both are the price of the 2.0 floor on this dark
+  lane; the alternative is a lighter LANE on the next plate (S31 option c). Rope on screen is ~28 px: the fall reads as a motion, not a shape.
+
 ## 5 · Open / next
 1. Tim's verdict on the thief in the game (`output/player-art/walk.gif`, `desktop.png`, `stills-quad.png`; live: serve 5188 → /boardxl.html WASD).
 2. **Run-book step D — wire the warden** (`assets/hunter/` is ready; drawHunter from play.clockMs only; 6a/6e/13k byte-identity).

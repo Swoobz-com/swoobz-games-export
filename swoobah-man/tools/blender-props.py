@@ -25,7 +25,7 @@ ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 if '--' in sys.argv: sys.argv = sys.argv[:sys.argv.index('--')]
 exec(open(os.path.join(SM, 'tools', 'blender-cast.py'), encoding='utf-8').read())
 
-ROPE = {'stone': '#3a2e3e', 'stone_dark': '#15101a', 'magma': '#ff4a10', 'gold': '#ffd94a', 'gold_dark': '#b8901c'}
+ROPE = {'stone': '#463a4c', 'stone_dark': '#1a1420', 'magma': '#ff4a10', 'gold': '#ffd94a', 'gold_dark': '#b8901c'}
 
 
 def rope_path(name, coil_turns=2.3, coil_r=0.78, shaft_h=5.0, pts_per_turn=24):
@@ -68,7 +68,7 @@ def build_rope():
     body_mesh = body  # curve object; displacement via modifier on the curve is not supported: convert to mesh
     bpy.context.view_layer.objects.active = body; body.select_set(True); bpy.ops.object.convert(target='MESH')
     body = bpy.context.active_object; body.name = 'rope_body'
-    disp = body.modifiers.new('twist', 'DISPLACE'); disp.texture = tex; disp.strength = 0.09; disp.mid_level = 0.5; disp.texture_coords = 'LOCAL'
+    disp = body.modifiers.new('twist', 'DISPLACE'); disp.texture = tex; disp.strength = 0.05; disp.mid_level = 0.5; disp.texture_coords = 'LOCAL'
     subsurf(body, 1)
     for p in body.data.polygons: p.use_smooth = True
     # magma seams: two thin emissive curves wound around the body path
@@ -124,7 +124,7 @@ def build_pellets():
     return out
 
 
-COIL_TURNS, COIL_R, PTS_PER_TURN = 2.3, 0.78, 24
+COIL_TURNS, COIL_R, PTS_PER_TURN = 3.0, 0.82, 24   # whole turns: the spiral ends at the BACK (+Y), so the shaft rises behind the ring and the hole stays open to the camera
 CONTACT_F, PILE_F = 10, 22          # the free end touches the ground at frame 10; the coil is fully laid by frame 22
 
 
@@ -133,9 +133,11 @@ def spiral_points():
     n = int(COIL_TURNS * PTS_PER_TURN); pts = []; L = [0.0]
     for i in range(n):
         a = 2 * math.pi * i / PTS_PER_TURN
-        r = COIL_R * (0.30 + 0.70 * i / n)            # inner -> outer
-        z = 0.14 + 0.13 * math.sin(a * 0.5) ** 2 - 0.12 * (1 - i / n)
-        pts.append(Vector((r * math.cos(a + math.pi / 2), r * math.sin(a + math.pi / 2), z)))
+        r = COIL_R * (0.58 + 0.42 * i / n)            # a RING coil with a HOLE: the board shows through the centre (the gate's dead core is 'a dark well'), the loops are dense from 0.42 R outward (the annulus)
+        z = 0.10 + 0.05 * (i / n) + 0.02 * math.sin(a * 0.5) ** 2   # FLAT and THIN: at 35 degrees the near rim shifts up ~height*cos(35) on screen; the hole (0.32 cell) must stay open over the gate's 0.165-cell core: the loops stack upward (the S28 reference coil is a pile); seen from 35 degrees a flat spiral is squashed and the annulus shows the board
+        # stretched 1.7x in DEPTH (Y): the camera sits at 35 degrees, so a circular coil projects as a flat ellipse and its hole
+        # closes on screen; this ellipse projects ROUND, and the hole stays open over the gate's core sample
+        pts.append(Vector((r * math.cos(a + math.pi / 2), 1.7 * r * math.sin(a + math.pi / 2), z)))
         if i: L.append(L[-1] + (pts[-1] - pts[-2]).length)
     return pts, L
 
@@ -178,21 +180,21 @@ def build_rope_frame(f):
     flare = 1 + 0.9 * math.exp(-max(0, f - CONTACT_F) / 3.0) * (1 if f >= CONTACT_F else 0)
     magma.node_tree.nodes['EMIT'].inputs['Strength'].default_value = 5.0 * flare
     pts = rope_path_frame(f)
-    body = curve_from_points('rope_body', pts, 0.15, mat=stone)
+    body = curve_from_points('rope_body', pts, 0.14, mat=stone)   # thick: the coil must be OPAQUE inside the rope's footprint (gate 7b samples the annulus; the engine's gold halo must not show through)
     tex = bpy.data.textures.get('rope_twist')
     if not tex:
         tex = bpy.data.textures.new('rope_twist', 'WOOD'); tex.wood_type = 'BANDNOISE'; tex.noise_basis_2 = 'SIN'; tex.noise_scale = 0.35; tex.turbulence = 2.0
     bpy.context.view_layer.objects.active = body; body.select_set(True); bpy.ops.object.convert(target='MESH')
     body = bpy.context.active_object; body.name = 'rope_body'
-    disp = body.modifiers.new('twist', 'DISPLACE'); disp.texture = tex; disp.strength = 0.09; disp.mid_level = 0.5; disp.texture_coords = 'LOCAL'
+    disp = body.modifiers.new('twist', 'DISPLACE'); disp.texture = tex; disp.strength = 0.05; disp.mid_level = 0.5; disp.texture_coords = 'LOCAL'
     subsurf(body, 1)
     for p in body.data.polygons: p.use_smooth = True
     for k in range(3):
         seam_pts = []
         for i, (x, y, z) in enumerate(pts):
             a = 2 * math.pi * (i / 4.0) + k * 2 * math.pi / 3
-            seam_pts.append((x + 0.16 * math.cos(a), y + 0.16 * math.sin(a), z))
-        curve_from_points('rope_seam%d' % k, seam_pts, 0.028, mat=magma)
+            seam_pts.append((x + 0.145 * math.cos(a), y + 0.145 * math.sin(a), z))
+        curve_from_points('rope_seam%d' % k, seam_pts, 0.022, mat=magma)
     for o in [o for o in bpy.data.objects if o.name.startswith('rope_') and o != root]: o.parent = root
     # landing squash on the laid coil (scale z on the root, rings down)
     if f > CONTACT_F:

@@ -62,7 +62,8 @@ def main():
     # ── rope ───────────────────────────────────────────────────────────────
     # the drop clip's early frames are EMPTY (the rope is above the frame): keep the bbox over the frames that have ink,
     # and force the coil anchor inside it
-    post('rope_drop', 'D', ('--bloom', '0.5')); post('rope_hang', 'D', ('--bloom', '0.5'))
+    # lifted like the thief: the raw render read 1.11:1 on the lane through the engine's moonlight (gate 1b)
+    post('rope_drop', 'D', ('--bloom', '0.5', '--lift', '1.45', '--gamma', '0.78')); post('rope_hang', 'D', ('--bloom', '0.5', '--lift', '1.45', '--gamma', '0.78'))
     drop, hang = frames('rope_dropD'), frames('rope_hangD')
     anc = json.load(open('output/blender/rope-anchor.json'))
     ax, ay = anc['origin_frac_x'] * 512, anc['origin_frac_y_from_top'] * 512
@@ -88,6 +89,13 @@ def main():
                    'sits on the appendix square and the coil spans ROPE_ART_COIL_CELLS -> tile width = COIL_CELLS / coil_width_tile_frac squares. '
                    'drop plays ONCE from the rope event (frames 0..29 at 24 fps), then hang loops.'}
     json.dump(man, open('assets/rope/manifest.json', 'w'), indent=1)
+    # the engine's constants ARE the manifest: sync them, or drawRope anchors a new sheet with an old fraction
+    import re
+    jp = 'js/xlplay.js'; js = open(jp, 'rb').read().decode('utf-8')
+    js = re.sub(r"var ROPE_ART_ANCHOR_X_FRAC = [0-9.]+;", "var ROPE_ART_ANCHOR_X_FRAC = %.4f;" % man['anchor_tile_frac'][0], js)
+    js = re.sub(r"var ROPE_ART_ANCHOR_Y_FRAC = [0-9.]+;", "var ROPE_ART_ANCHOR_Y_FRAC = %.4f;" % man['anchor_tile_frac'][1], js)
+    js = re.sub(r"var ROPE_ART_COIL_TILE_FRAC = [0-9.]+;", "var ROPE_ART_COIL_TILE_FRAC = %.4f;" % man['coil_width_tile_frac'], js)
+    open(jp, 'wb').write(js.encode('utf-8')); print('xlplay.js rope anchor constants synced to the manifest')
     print('rope: bbox', bbox, 'tile', (tw, th), 'anchor_tile_frac', man['anchor_tile_frac'], 'coil width frac', man['coil_width_tile_frac'])
     # ── pellets ────────────────────────────────────────────────────────────
     post('pellet_dot', 'D', ('--bloom', '0.6')); post('pellet_power', 'D', ('--bloom', '0.6'))
