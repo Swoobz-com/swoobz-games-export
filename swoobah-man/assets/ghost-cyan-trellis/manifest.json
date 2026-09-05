@@ -1,0 +1,84 @@
+{
+  "box": 256,
+  "fit": 221,
+  "cols": 6,
+  "frames": 30,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        154,
+        105,
+        402,
+        398
+      ],
+      "scale": 0.7543,
+      "tile_wh": [
+        187,
+        221
+      ],
+      "bob_px_256": 15,
+      "rows": 5,
+      "tag": "ghostglbL",
+      "frames": 30
+    },
+    "U": {
+      "common_bbox": [
+        124,
+        117,
+        389,
+        405
+      ],
+      "scale": 0.7674,
+      "tile_wh": [
+        203,
+        221
+      ],
+      "bob_px_256": 16,
+      "rows": 5,
+      "tag": "ghostglbU",
+      "frames": 30
+    },
+    "D": {
+      "common_bbox": [
+        126,
+        95,
+        387,
+        398
+      ],
+      "scale": 0.7294,
+      "tile_wh": [
+        190,
+        221
+      ],
+      "bob_px_256": 15,
+      "rows": 5,
+      "tag": "ghostglbD",
+      "frames": 30
+    },
+    "R": {
+      "common_bbox": [
+        113,
+        107,
+        356,
+        398
+      ],
+      "scale": 0.7595,
+      "tile_wh": [
+        185,
+        221
+      ],
+      "bob_px_256": 15,
+      "rows": 5,
+      "tag": "ghostglbR",
+      "frames": 30
+    }
+  }
+}

@@ -230,30 +230,33 @@ def build_warden():
 def build_ghost(colour='cyan'):
     P = MAT['ghost']; mid, dark, hem = P[colour]
     root = bpy.data.objects.new(f'ghost_{colour}_root', None); bpy.context.collection.objects.link(root)
+    # profile tuned to the approved sprite's silhouette: w/h 0.95, widest row at 73 % of the height
     def R(s_):
-        if s_ < 0.36:
-            q = s_ / 0.36; return 0.98 * math.sqrt(max(0.0, 1 - (1 - q) ** 2))
-        if s_ < 0.93: return ease(0.98, 1.02, (s_ - 0.36) / 0.57, 1.0)
-        q = (s_ - 0.93) / 0.07; return 1.02 - 0.10 * (1 - math.cos(q * math.pi / 2))
+        if s_ < 0.34:
+            q = s_ / 0.34; return 0.80 * math.sqrt(max(0.0, 1 - (1 - q) ** 2))
+        if s_ < 0.62: return ease(0.80, 0.86, (s_ - 0.34) / 0.28, 1.0)          # straight flanks
+        if s_ < 0.86: return ease(0.86, 1.18, (s_ - 0.62) / 0.24, 1.4)          # the hem flares
+        q = (s_ - 0.86) / 0.14; return 1.18 - 0.16 * (1 - math.cos(q * math.pi / 2))
     def Z(s_):
-        z = 1.05 - 2.05 * s_
-        if s_ > 0.93: z = (1.05 - 2.05 * 0.93) - 0.05 * math.sin((s_ - 0.93) / 0.07 * math.pi / 2)
+        z = 1.05 - 2.0 * s_
+        if s_ > 0.86: z = (1.05 - 2.0 * 0.86) - 0.20 * math.sin((s_ - 0.86) / 0.14 * math.pi / 2)
         return z
     def fold(s_, th):
-        return 0.22 * math.sin(5 * th) * max(0.0, (s_ - 0.45) / 0.55) ** 1.4 if s_ > 0.45 else 0.0
+        w = max(0.0, (s_ - 0.62) / 0.28) ** 1.4 if s_ < 0.90 else max(0.0, 1 - (s_ - 0.90) / 0.10) ** 0.8
+        return 0.20 * math.sin(5 * th) * w
     def zfold(s_, th):
-        return 0.10 * math.sin(5 * th) * max(0.0, (s_ - 0.80) / 0.20) ** 1.5 if s_ > 0.80 else 0.0
+        return 0.12 * math.sin(5 * th) * max(0.0, (s_ - 0.78) / 0.22) ** 1.3 if s_ > 0.78 else 0.0
     body = lathe(f'ghost_{colour}_body', R, Z, fold, zfold=zfold)
     subsurf(body, 2); shape_key_hem(body, 0.05, -0.25)
     body.data.materials.append(mat_matte(f'ghost_{colour}', mid, dark))
     # inner hem glow: a flat emissive disc just above the base
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.86, depth=0.05, vertices=64); disc = bpy.context.active_object; disc.name = f'ghost_{colour}_innerhem'
-    disc.location = (0, 0, -0.92); disc.data.materials.append(mat_emissive(f'ghost_{colour}_hem', hem, 1.2))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.92, depth=0.04, vertices=64); disc = bpy.context.active_object; disc.name = f'ghost_{colour}_innerhem'
+    disc.location = (0, 0, -0.70)   # tucked INSIDE the skirt: only peeks through the fold valleys (Tim: the disc under the hem read as a platform); disc.data.materials.append(mat_emissive(f'ghost_{colour}_hem', hem, 0.7))
     eye_m = mat_void(f'ghost_eye', P['eye']); pup_m = mat_void('ghost_pupil', P['pupil'])
     eyes = []
     for sx in (-0.30, 0.30):
-        e = sphere(f'ghost_{colour}_eye{sx:+.0f}', 0.27, 32, 20, loc=(sx * 1.2, -0.84, 0.56)); e.scale = (1, 0.45, 1); e.data.materials.append(eye_m)
-        p = sphere(f'ghost_{colour}_pupil{sx:+.0f}', 0.13, 24, 16, loc=(sx * 1.2 + 0.03, -0.97, 0.56)); p.scale = (1, 0.5, 1); p.data.materials.append(pup_m)
+        e = sphere(f'ghost_{colour}_eye{sx:+.0f}', 0.24, 32, 20, loc=(sx * 0.9, -0.64, 0.50)); e.scale = (1, 0.42, 1); e.data.materials.append(eye_m)
+        p = sphere(f'ghost_{colour}_pupil{sx:+.0f}', 0.115, 24, 16, loc=(sx * 0.9 + 0.02, -0.735, 0.50)); p.scale = (1, 0.5, 1); p.data.materials.append(pup_m)
         eyes += [e, p]
     for ob in [body, disc] + eyes: ob.parent = root
     return root, {'body': body, 'hem': body.data.shape_keys.key_blocks['hem_sway'], 'emit': None, 'hover': 0.13, 'squash': 0.05, 'tilt': 4.0}

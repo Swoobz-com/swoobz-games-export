@@ -245,6 +245,14 @@ compositor is `scene.compositing_node_group` (Glare is all-sockets) — bloom is
 - **Bloom + brightness lift bleach cyan** at 20 px (r crept over 120); use a saturated emissive at low strength, not a bright one.
 - A dark orange cloak reads 1.7:1 on the lane; the sprite's own #c07040 is what clears 2.0 — lift the render toward the skin, not away from it.
 
+## 4a · Tim's `bluemonsterwrong.png` (2026-09-05 late) — the trellis GHOST was rejected, rightly
+Tim saw the eyes sitting wrong (one low, one floating, one on the back) and the square sticker bump. Measured in Blender: the
+trellis ghost mesh is CAVED at the front (hem radius 0.55 at -90° vs 1.0 elsewhere) with a bump to y=-1.1 at front-left — no
+eye placement can sit on that surface. Replaced by the PROCEDURAL ghost (`build_ghost` in tools/blender-cast.py), a clean
+body of revolution retuned to the skin's silhouette (w/h 0.99 vs 0.95, widest row 0.56–0.70 vs 0.73, folds on the rim, eyes
+symmetric by construction; the inner-hem disc is tucked INSIDE the skirt after Tim's "monstertje op een platform" — it had stuck out below the hem). Sheets rebuilt in `assets/ghost-cyan/` (the trellis sheets kept as `assets/ghost-cyan-trellis/`), `output/blender/GHOST-SHEETS-F0.png`, hover GIF regenerated. Lesson: image-to-3D is trustworthy for hooded/cloaked shapes with a clear front; a near-symmetric
+ghost with two eyes came back with the front collapsed — measure the mesh (radius by angle) before placing anything on it.
+
 ## 4b · Hover on the board (Tim: "animeer ze ook met zweven beweging, zorg dat het goed in de angle van de map werkt")
 `output/blender/CAST-HOVER-ON-BOARD.gif` — thief D, warden L, ghost D, thief L composited on the real plate crop at the engine's
 drawn size with the engine grammar (lift 0.34, shadow 0.55 below, bob 0.09 r). The hover is IN the sheets (root cosine, squash,
