@@ -226,7 +226,7 @@
    * fetch that has not landed.
    *
    * THE DRAW CONTRACT (the same grammar as js/castdraw.js, the reference):
-   *   - the 256 box is drawn 2 * PLAYER_ART_RADIUS_CELLS squares across. The
+   *   - the 128 box (S35, was 256) is drawn 2 * PLAYER_ART_RADIUS_CELLS squares across. The
    *     HIT radius, PLAYER_RADIUS_CELLS (0.70), is untouched: it is what the
    *     gates, the dot budget and the pellet-daylight ceiling are built on.
    *   - the ball hovers: its box centre sits PLAYER_ART_LIFT_CELLS above the
@@ -238,8 +238,9 @@
    *     constant for why it is not ON the square.
    *   - every sheet is LIT once at load — a screen of PLAYER_ART_LIGHT — and the
    *     lit copy is what is drawn; see PLAYER_ART_LIGHT for why.
-   *   - the sheet frame is Math.floor(clock * fps) % frames while walking and
-   *     frame 0 while parked. Facing follows play.dir and is KEPT when parked.
+   *   - the sheet frame is Math.floor(walkCells / WALK_CELLS_PER_CYCLE * frames) % frames while
+   *     walking (S35: the phase is TRAVEL, not the clock) and frame 0 while parked. Facing follows
+   *     play.dir and is KEPT when parked.
    *   - until all four sheets have loaded the volt disc is drawn exactly as
    *     before, rim, fill and core.
    *
@@ -253,13 +254,52 @@
     L: 'assets/player/walk_L.png', R: 'assets/player/walk_R.png',
   };
   var PLAYER_ART_KEYS = ['U', 'D', 'L', 'R'];
-  var PLAYER_ART_BOX = 256;             // one frame's box in the sheet, px (manifest.box)
+  /* S35 · A3 — 256 -> 128. The thief was drawn at 62.9 px from a 256 box and the warden at 67.2 from
+   * the same: a 4x high-quality box-filtered downscale, which destroys every internal edge before it
+   * reaches the screen and is exactly why the thief read as a featureless cone in the S35 contact
+   * strips while the ghosts (1.8x from a 128 box) stayed crisp. It also cost 4x the texture for
+   * nothing. At 128 the thief is 2.04x and the warden 1.78x, both inside A3's 2.2x ceiling. Every
+   * sheet in both families — walk, loom and every clip — is rebuilt on the same box and the same
+   * shared bbox, and the *_ART_RADIUS_CELLS below absorb the change so the VISIBLE size is
+   * unchanged (the arithmetic is in each SHARED-BBOX.json). */
+  var PLAYER_ART_BOX = 128;             // one frame's box in the sheet, px (manifest.box)
   var PLAYER_ART_COLS = 6;              // frames per sheet row (manifest.cols)
-  var PLAYER_ART_FRAMES = 30;           // frames per facing (manifest.frames)
-  var PLAYER_ART_FPS = 24;              // sheet playback rate, frames/s (manifest.fps)
-  var PLAYER_ART_FIT_FRAC = 221 / 256;  // the sprite fills this much of its box (manifest.fit / box): its base sits at +FIT/2 of the box below the centre
-  var PLAYER_ART_RADIUS_CELLS = 1.64;   // DRAWN radius of the 256 BOX. The thief's sheets (walk + clips) share one bbox that leaves room for the idle-break hop, so the character fills 0.76 of the box: 1.64 * 0.76 = the 1.25 cells Tim settled on (assets/player-clips/SHARED-BBOX.json)
-  var PLAYER_ART_LIFT_CELLS = 0.34;     // the hover: box centre this many squares above the cell (0.22 -> 0.34 S32: the thief's cloak reaches the box bottom, the ball did not)
+  var PLAYER_ART_FRAMES = 12;           // WALK frames per facing (manifest.frames). S35: the walk is
+                                        // 12 keys of a cycle with real amplitude instead of 30 of a
+                                        // 1.4 px one — the clips keep their own counts, below.
+  var PLAYER_ART_FPS = 24;              // LEGACY, kept only because the camera gate prints it: since S35
+                                        // nothing plays at a fixed fps. The walk phase is distance
+                                        // (WALK_CELLS_PER_CYCLE) and every clip plays frames/durationMs.
+  /* ── S35 · OPTION E — THE WALK PHASE IS DRIVEN BY DISTANCE, NOT BY THE CLOCK ─────────────────
+   * Every walker used to play the same 1.25 s sheet cycle regardless of how fast it was going:
+   * measured S35, the thief covers 8.98 squares per cycle, a ghost 4.50, the warden 20.13. A walk
+   * whose cadence has nothing to do with its speed is the definition of a sliding blob, and the
+   * four ghosts on one shared clock were in perfect lockstep on top of it.
+   * The phase is now "one cycle every WALK_CELLS_PER_CYCLE squares travelled", read off state each
+   * walker already owns and that _qa-ghost-trace / 13k already cover:
+   *   thief   play.walkCells, accumulated inside stepMovement (see its own comment)
+   *   ghosts  g.step + g.prog — a monotone square counter plus the time into the current square
+   *   warden  h.t / HUNTER_STEP_MS — his speed is constant, so his distance IS his own clock, and
+   *           reading h.t and nothing else is what keeps 13k's fake-vs-real byte-identity true.
+   * At 2.0 squares a cycle: the thief runs 3.6 cycles/s, a ghost 1.8, the warden 8.1 — so both the
+   * cadence AND the effective sheet frame rate scale with speed for free, and a walker that has
+   * stopped holds its pose. */
+  var WALK_CELLS_PER_CYCLE = 2.0;       // squares travelled per full walk cycle
+  var WALK_CELLS_WRAP = 1024;           // walkCells is kept inside this (a multiple of the cycle, so
+                                        // the phase is continuous across the wrap) — a float that
+                                        // grows for an hour loses the low bits the phase lives in
+  var PLAYER_ART_FIT_FRAC = 111 / 128;  // the sprite fills this much of its box (manifest.fit / box): its base sits at +FIT/2 of the box below the centre
+  /* S35 · 1.64 -> 1.6326, and the VISIBLE SIZE IS UNCHANGED. What must stay constant is
+   * scale * 2R / BOX, the squares of board one 512-render pixel is drawn across:
+   *     old  (221/428) * (2 * 1.64   / 256) = 0.00661580
+   *     new  (111/428) * (2 * 1.6326 / 128) = 0.00661580
+   * The thief's shared bbox is unchanged at side 428 (the new walk fits inside the box idle_break's
+   * hop already set), so only the box and the fit moved. */
+  var PLAYER_ART_RADIUS_CELLS = 1.6326; // DRAWN radius of the 128 BOX (assets/player-clips/SHARED-BBOX.json)
+  var PLAYER_ART_LIFT_CELLS = 0.320;    // the hover: box centre this many squares above the cell. S35: 0.34 -> 0.320,
+                                        // MEASURED, not assumed — the thief's f0 top/bottom/mid rows in the new 128 tile
+                                        // against the same rows in the old 256 tile agree on a 0.020-square correction,
+                                        // so the character does not move on screen (see the SHARED-BBOX note).
   var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
   var PLAYER_BOB_FRAC = 0.0;            // bob amplitude as a fraction of the drawn radius (0.09 -> 0 S32: the Blender sheets carry the hover; two stacked oscillations read as jitter)
   var PLAYER_SHADOW_RX_CELLS = 0.62;    // contact shadow half-width, in squares (pellet grammar)
@@ -330,7 +370,19 @@
   var ALIVE_BREATH = 0.03;              // its amplitude
   var ALIVE_HIT_MS = 420;               // the recoil after a tik lands on the player
   var ALIVE_HIT_SQUASH = 0.20;
-  var ALIVE_HIT_FLASH = 'rgba(255,240,220,0.55)';
+  /* S35 · D1 — THE HIT FLASH IS A BAKED SHEET, NOT A source-atop RECTANGLE.
+   * It used to be `globalCompositeOperation = 'source-atop'` + a fillRect over the sprite's box.
+   * The board canvas is fully OPAQUE, so `source-atop` does not clip to the sprite at all — it
+   * clips to the DESTINATION's alpha, which is 1 everywhere — and what a player saw on every tik
+   * was a pale rotated SQUARE flashing over the board for 120 ms (photographed S35,
+   * output/motion-qc/zoom-thief-idle.png frames 29-33; docs/MOTION-QC-S35.md §3 D1).
+   * The fix uses the pipe this file already owns: litSprite bakes a white-hot copy of each sheet
+   * ONCE at load, through the same 'source-atop' fill applied to the SHEET (whose alpha IS the
+   * character's shape), and the paint blits that copy's tile over the normal tile at
+   * `alpha * hitFlash * ALIVE_HIT_FLASH_ALPHA`. Identical arithmetic to the intended wash, on the
+   * character's own alpha by construction, and nothing per-frame is composited. */
+  var ALIVE_HIT_FLASH_RGB = '#fff0dc';  // the 255,240,220 of the old rgba() literal
+  var ALIVE_HIT_FLASH_ALPHA = 0.55;     // and its 0.55
   /* THE SPOTLIGHT (E5): a soft warm ring on the square under the player, pulsing at 1 Hz — the Mario Party
    * "active character" mark. Under the shadow, over the board. Constants; phase from play.clockMs. */
   var SPOT_HZ = 1.0;
@@ -339,6 +391,28 @@
   var SPOT_ALPHA_MIN = 0.10, SPOT_ALPHA_MAX = 0.26;
   /* THE CLIPS (R1/R2, Blender: tools/blender-clips.py). Same sheet contract as the walk. */
   var PLAYER_CLIPS = ['idle_break', 'hit', 'celebrate'];
+  /* S35 D1: which clip sheets also get a white-hot copy baked. `hitFlash` is non-zero only for the
+   * 120 ms after play.hitAtMs, and playerClip() puts 'hit' FIRST in priority for the whole CLIP_MS
+   * that follows — so 'hit' is the only clip that can ever be on screen under the flash, and the
+   * walk sheet is the only other thing (it shows if the clips have not loaded yet). Baking the
+   * other two would be 8 sheets of texture nothing can reach. */
+  var PLAYER_HOT_CLIPS = ['hit'];
+  /* ── S35 · OPTION B — EVERY CLIP PLAYS AT frames / durationMs, NOT AT A GLOBAL 24 ────────────
+   * The clips that STROBE were re-keyed at 48 fps over the same duration (tools/blender-clips.py
+   * --frames, a pure time-scale of the same key values: the endpoints re-render byte-identically,
+   * so every anchor law still holds). A global PLAYER_ART_FPS cannot play a 60-frame clip and a
+   * 30-frame one over the same 1250 ms, so each clip carries its own frame count and the playback
+   * rate is derived — the pattern the warden's stage-length playback already used, generalised.
+   * `thief hit` 30 -> 72 (57.6 fps over CLIP_MS 1250). 60 was rendered and measured first: its worst
+   * adjacent silhouette step was 13.8 %, just over A2's 12 %, and 72 is the last count whose every
+   * frame still lands on its own refresh of a 60 Hz panel (75 refreshes in 1250 ms) — past that the
+   * display, not the sheet, sets what a player sees. Nothing else in this family was re-keyed. */
+  var PLAYER_CLIP_FRAMES = { idle_break: 30, hit: 72, celebrate: 30 };
+  /** The frame a one-shot of `frames` frames is on `t` ms into a `span` ms beat. The last frame is
+   *  HELD, never wrapped: it is the pose the clip hands over in. */
+  function clipFrame(frames, t, span) {
+    return Math.max(0, Math.min(frames - 1, Math.floor(t / span * frames)));
+  }
   var PLAYER_CLIP_SRC = function (clip, k) { return 'assets/player-clips/' + clip + '/walk_' + k + '.png'; };
   var IDLE_FIRST_MS = 2600;             // standing still this long before the first look-around
   var IDLE_BREAK_EVERY_MS = 4800;       // and then one every this often
@@ -556,8 +630,17 @@
    * radius is 1.64 for a visible 1.25). The character fills 0.788 of its own tile instead of all of it,
    * so the drawn BOX grows by 0.7175/0.5652 = 1.2694 and the VISIBLE size is still Tim's 1.38 squares:
    * 1.752 x 0.5652 == 1.38 x 0.7175 == 0.990 to five places. */
-  var HUNTER_ART_RADIUS_CELLS = 1.752;  // box radius; visible 1.38 (1.0 -> 1.2 -> 1.38, Tim S32)
-  var HUNTER_ART_LIFT_CELLS = 0.345;    // was 0.34: on the shared box the sprite sits dead centre in its tile (measured: rows 44..212 of 256), 0.005 squares' worth of correction
+  /* S35 · 1.752 -> 1.8736, and the VISIBLE SIZE IS UNCHANGED. The warden's shared bbox GREW — the
+   * new walk's U reaches y = 36 where the old set's highest was 67 — so the union is [39,36,430,456],
+   * side 391 -> 420, and the box was halved on top of that. The invariant is the same one:
+   *     old  (221/391) * (2 * 1.752  / 256) = 0.00773673
+   *     new  (111/420) * (2 * 1.8736 / 128) = 0.00773673
+   * so he is still Tim's 1.38 squares on the board. */
+  var HUNTER_ART_RADIUS_CELLS = 1.8736; // box radius; visible 1.38 (1.0 -> 1.2 -> 1.38, Tim S32)
+  var HUNTER_ART_LIFT_CELLS = 0.440;    // S35: 0.345 -> 0.440, MEASURED the same way as the thief's — the warden's
+                                        // box grew UPWARD (the union's top went 67 -> 36), which would have dropped
+                                        // him down the lane; his f0 top/bottom/mid rows in the new tile put the
+                                        // correction at 0.0935..0.0958 squares, and 0.440 holds him where he stood.
   var HUNTER_ART_BOB_FRAC = 0.0;        // the sheet hovers; see PLAYER_BOB_FRAC
   var HUNTER_ART_SHADOW_DROP_CELLS = 0.97;  // UNCHANGED by the shared box: his feet still land at +0.85 squares (measured, was 0.34 - 1.38*0.859)
   var HUNTER_ART_LIGHT = '#8e9ab4';
@@ -584,10 +667,17 @@
   /* THE VISOR GLOW: an additive blob on the red band, measured off the loom sheets (the hot
    * #ff2a1a pixels of every frame, output/blender/warden_loom/visor.png) as a fraction of the
    * 256 tile. U has NO visor — that is his back — so U gets no glow. */
-  var HUNTER_LOOM_VISOR = { D: [0.497, 0.578], U: null, L: [0.196, 0.411], R: [0.797, 0.411] };
+  /* S35: re-derived, not re-measured — every shipped fraction was mapped back into the 512 render
+   * through the OLD box (bbox 39,67,430,456, scale 0.5652, offsets 17/18 in a 256 tile) and forward
+   * again through the NEW one (39,36,430,456, scale 0.264286, offsets 12/8 in a 128 tile), so the
+   * blob sits on the same red band it was measured on. x barely moves; y moves because the box's
+   * top edge did. */
+  var HUNTER_LOOM_VISOR = { D: [0.4965, 0.6013], U: null, L: [0.2149, 0.4452], R: [0.7770, 0.4452] };
   var HUNTER_LOOM_GLOW_RGB = '255,42,26';   // the band's own emissive (#ff2a1a, tools/blender-glb-cast.py)
   var HUNTER_LOOM_GLOW_ALPHA = 0.40;        // at full loom, at the top of the pulse
-  var HUNTER_LOOM_GLOW_R_CELLS = 0.46;      // the blob's radius in squares at full loom
+  var HUNTER_LOOM_GLOW_R_CELLS = 0.430;     // the blob's radius as a fraction of the drawn box radius at full loom.
+                                            // S35: 0.46 -> 0.430 because ra grew 1.8736/1.752 = 1.0694 with the box —
+                                            // 0.46 / 1.0694 keeps the blob the same size on the board.
   var HUNTER_LOOM_PULSE_HZ = 1.6;           // on h.t, the Buster's own clock
 
   /* ── S34 · R6 — THE WARDEN'S OWN RIG ─────────────────────────────────────────────────────────
@@ -615,6 +705,12 @@
    *             434 ms; the clip's whole beat is designed to be over by frame 17 of 30 at this rate)
    *             and then the walk sheet takes back over */
   var HUNTER_CLIPS = ['search', 'lunge', 'caught', 'withdraw'];
+  /* S35 Option B: his own per-clip frame counts. `lunge` was re-keyed 30 -> 60 over the SAME
+   * HUNTER_CLIP_LUNGE_MS (80 fps), a pure time-scale of the same keys — f0 and f-last re-render
+   * byte-identically to the 30-frame set, so the seam `lunge last == caught f0` is untouched.
+   * He already played his clips at STAGE length rather than 24 fps; this is the same idea with the
+   * frame count no longer assumed to be PLAYER_ART_FRAMES. */
+  var HUNTER_CLIP_FRAMES = { search: 30, lunge: 60, caught: 30, withdraw: 30 };
   var HUNTER_CLIP_SRC = function (clip, k) { return 'assets/hunter-clips/' + clip + '/walk_' + k + '.png'; };
   var HUNTER_CLIP_LUNGE_MS = 750;       // the lunge clip's own length; it spans the 62 ms stage and the head of 'caught'
   var HUNTER_CLIP_CAUGHT_MS = 2000;     // one slow menacing bob. He does not bounce.
@@ -642,6 +738,9 @@
   var GHOST_COLOURS = ['cyan', 'violet', 'pink', 'white'];
   var GHOST_ART_SRC = function (c, k) { return 'assets/ghosts-small/' + c + '_' + k + '.png'; };
   var GHOST_ART_BOX = 128;
+  var GHOST_ART_FRAMES = 30;            // the ghosts' WALK sheet is still 30 (assets/ghosts-small);
+                                        // their re-render is the second builder's, see the hand-off
+                                        // note in docs/MOTION-QC-S35.md §5.
   /* S34 R7: a BOX radius, not the visible size. The walk and all four ghost clips share ONE bbox
    * (assets/ghost-clips/SHARED-BBOX.json), because a clip that cuts in must not change the
    * character's size — the walk now fills 0.4643/0.6863 = 0.677 of the box, so 1.85 * 0.677 = 1.25
@@ -664,7 +763,17 @@
    * cannot be saved by running: the sprint is four times the player's speed. */
   var TIK_RUN_CELLS_PER_S = 28.0;
   var TIK_STRIKE_MS = 180;
-  var TIK_FLASH = 'rgba(255,120,60,0.55)';
+  /* S35 · D2 — THE STRIKE FLASH IS AN ANNULUS, NOT A DISC.
+   * It used to be a FLAT filled arc at ra * (0.6 + 0.5 * squash) — wider than the ghost — drawn in
+   * the 'strike' layer, which runs AFTER drawPlayer. So at the exact frame the blow lands the thief
+   * was covered by an opaque-enough orange disc and his own recoil (ALIVE_HIT_SQUASH 0.20 plus the
+   * whole `hit` clip) was invisible for the first ~180 ms — the one beat the player is watching
+   * hardest (docs/MOTION-QC-S35.md §3 D2). It is now a radial-gradient RING: transparent at the
+   * centre, peaking at ~0.80 of its radius, transparent at the edge, still drawn UNDER the striking
+   * ghost. The radius expands and the alpha rises with the same `squash` envelope the ghost's own
+   * impact uses, so the ring is the shockwave and the two characters are the picture. */
+  var TIK_FLASH_RGB = '255,120,60';
+  var TIK_FLASH_ALPHA = 0.55;
   /* THE LANE WALK. Each ghost is {col,row,dir,prog,step}; it walks the same walkability the player
    * has (B.isWalkable, no tunnel), at each square choosing among the open directions by a hash of
    * (GHOST_SEED, ghost, step) — never turning back unless the lane dead-ends. Pure function of the
@@ -694,6 +803,15 @@
   var GHOST_LEAN_DEG = 12;
   var GHOST_LEAN_STRETCH = 0.06;
 
+  /* ── S35 · OPTION G — THE FOUR GHOSTS MUST NOT SHARE A WALK PHASE ────────────────────────────
+   * `drawGhosts` used to compute the walk frame ONCE, outside its loop, so all four ghosts played
+   * the same sheet frame on every paint (measured live in S35: ["walk#0","walk#0","walk#0","walk#0"],
+   * a direct violation of docs/ALIVENESS-MARIO-PARTY.md §1 row 1, "no two in sync"). The frame is
+   * now computed INSIDE the loop with a per-ghost constant offset — exactly the pattern the breath
+   * already uses with `+ i * 1.7`. 7 frames on a 30-frame cycle spreads the four over 0/7/14/21;
+   * it is a module constant, indexed by the ghost's own index and by nothing that pays. */
+  var GHOST_PHASE_OFFSET_FRAMES = 7;
+
   /* ── S34 · R7 — THE GHOSTS' OWN RIG ──────────────────────────────────────────────────────────
    * Four keyed Blender clips per colour (tools/blender-clips-ghost.py, keyed ONCE on the shared
    * ghost body and rendered for all four colours), on the SAME 6-column / 128-box contract as the
@@ -716,9 +834,18 @@
    * 0..4) land inside the 180 ms the ghost stands on the player, and the recovery wobble plays over
    * the first squares it walks away on — a follow-through, not a freeze. */
   var GHOST_CLIPS = ['taunt', 'sprint', 'strike', 'spook'];
+  /* ⚠ S35 — THIS TABLE IS A FALLBACK, NOT THE TRUTH. The four ghost clips are being re-rendered by
+   * a second builder (strike 12 -> 24-36 and spook 24 -> 48 are what A2 asks for; see the hand-off
+   * note in docs/MOTION-QC-S35.md §5), and a frame count that lives only here would mean an engine
+   * edit every time a sheet lands. So each clip's manifest.json is fetched with the sheets and its
+   * `frames` overwrites the value below BEFORE ghostClipsReady() goes true — the paint therefore
+   * never sees the count change under it, and until the fetch lands (or on file://, where there is
+   * no fetch) these numbers are what the shipped sheets have. */
   var GHOST_CLIP_FRAMES = { taunt: 30, sprint: 12, strike: 12, spook: 24 };
+  var GHOST_CLIP_MANIFEST = function (c, clip) { return 'assets/ghost-clips/' + c + '/' + clip + '/manifest.json'; };
+  var GHOST_SPRINT_LOOP_MS = 500;       // the sprint is a LOOP, so it needs a period rather than a span
   var GHOST_CLIP_SRC = function (c, clip, k) { return 'assets/ghost-clips/' + c + '/' + clip + '/small_' + k + '.png'; };
-  var GHOST_TAUNT_MS = 1250;            // 30 frames at PLAYER_ART_FPS
+  var GHOST_TAUNT_MS = 1250;            // the taunt's whole beat; it plays GHOST_CLIP_FRAMES.taunt over it
   var GHOST_SPOOK_MS = 1000;            // 24 frames
   var GHOST_STRIKE_CLIP_MS = 500;       // 12 frames; TIK_STRIKE_MS (180) covers frames 0..4
   var GHOST_TAUNT_EVERY = 23;           // one square in 23, per ghost, off ghostHash(i, step)
@@ -858,6 +985,13 @@
     want: null,                         // the queued turn, taken at the next cell
     prog: 0,                            // 0..1 from (col,row) towards the next cell
     facing: PLAYER_FACING_AT_SPAWN,     // 'U'|'D'|'L'|'R' — the sheet drawn; kept when parked
+    /* S35 · OPTION E — HOW FAR THE THIEF HAS WALKED, in squares, wrapped at WALK_CELLS_WRAP.
+     * ENGINE state: it is advanced ONLY inside stepMovement(dtMs), i.e. only by update(), by exactly
+     * the distance the walker consumed on that tick — never by the paint, and never from
+     * col + row + prog, which runs BACKWARDS when the walker reverses. The walk-cycle phase is read
+     * off it, so cadence scales with speed and a stopped walker freezes on its pose instead of
+     * cycling on the spot. It pays for nothing and nothing that pays reads it. */
+    walkCells: 0,
 
     eaten: new Uint8Array(COLS * ROWS), // 1 = this square's pellet is gone
     stalled: false,                     // the tape was late; hold at this square
@@ -1667,8 +1801,12 @@
         else return;                    // standing still against a wall
       }
       var need = 1 - play.prog;
-      if (budget < need) { play.prog += budget; return; }
-      budget -= need;
+      /* S35 OPTION E: the walk-cycle odometer. Incremented by exactly the distance consumed, in the
+       * two places distance IS consumed, so it is the walker's own travel and not a derivation of
+       * its position (col + row + prog reverses when the walker turns back). Wrapped to keep float
+       * precision; WALK_CELLS_WRAP is a whole number of cycles so the phase never jumps. */
+      if (budget < need) { play.prog += budget; play.walkCells = (play.walkCells + budget) % WALK_CELLS_WRAP; return; }
+      budget -= need; play.walkCells = (play.walkCells + need) % WALK_CELLS_WRAP;
 
       var n = playerNextCell(play.col, play.row, play.dir);
       if (!n) { play.dir = null; play.prog = 0; return; }
@@ -1861,9 +1999,15 @@
     ghostLoaded: 0,
     ghostClip: {},                                        // R7: ghostClip[colour][clip][facing] = Image, raw, same pipe as the walk
     ghostClipLoaded: 0,
+    ghostClipManifests: 0,                                // S35: how many of the four clip manifests have answered (or failed)
     playerRaw: { U: null, D: null, L: null, R: null }, // the four walk sheets as shipped
     player: { U: null, D: null, L: null, R: null },    // the same four, LIT — what is drawn
     playerLoaded: 0,                                    // how many LIT sheets are in
+    /* S35 D1: the same sheets baked WHITE-HOT (a full-strength source-atop fill of
+     * ALIVE_HIT_FLASH_RGB on the sheet's own alpha), blitted over the normal tile while a tik
+     * rings. playerHot[facing] and clipHot[clip][facing] for the clips in PLAYER_HOT_CLIPS. */
+    playerHot: { U: null, D: null, L: null, R: null },
+    clipHot: {},
   };
 
   /** All four sheets, or none: a walker whose 'up' is a sprite and whose 'left'
@@ -1926,6 +2070,19 @@
                              function () { art.ghostClip[c][clip][k] = gi; art.ghostClipLoaded += 1; });
         });
       });
+    });
+    /* S35 · the ghost clips' FRAME COUNTS, off their own manifests, once per clip (the four colours
+     * are one rig rendered four times, so they share a count). Fetched with the sheets and counted
+     * in ghostClipsReady(), so GHOST_CLIP_FRAMES can never change while the paint is using it. A
+     * failed fetch (file://, no server) counts as answered and leaves the declared fallback in
+     * place — a missing manifest must not hang the board. */
+    GHOST_CLIPS.forEach(function (clip) {
+      var done = function () { art.ghostClipManifests += 1; if (needsPaint) needsPaint(); };
+      if (typeof root.fetch !== 'function') { done(); return; }
+      root.fetch(GHOST_CLIP_MANIFEST(GHOST_COLOURS[0], clip), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (m) { if (m && m.frames > 0) GHOST_CLIP_FRAMES[clip] = m.frames | 0; done(); },
+              function () { done(); });
     });
     art.sign = loadImage('cash-out sign', SIGN_ART_SRC, function () { art.signReady = true; });
     PLAYER_ART_KEYS.forEach(function (k) {
@@ -2094,6 +2251,11 @@
                    if (!art.clip[clip][k]) art.clipLoaded += 1;
                    art.clip[clip][k] = v;
                  });
+    if (PLAYER_HOT_CLIPS.indexOf(clip) >= 0) {
+      if (!art.clipHot[clip]) art.clipHot[clip] = {};
+      litSprite(img, ALIVE_HIT_FLASH_RGB, 1, 'source-atop',
+                   'player hot ' + clip + ' ' + k, function (v) { art.clipHot[clip][k] = v; });
+    }
   }
   function clipsReady() { return art.clipLoaded >= PLAYER_CLIPS.length * PLAYER_ART_KEYS.length; }
 
@@ -2104,18 +2266,18 @@
     if (!clipsReady()) return null;
     var t = play.clockMs;
     var hit = t - play.hitAtMs;
-    if (hit >= 0 && hit < CLIP_MS) return { clip: 'hit', frame: Math.min(PLAYER_ART_FRAMES - 1, Math.floor(hit / 1000 * PLAYER_ART_FPS)) };
+    if (hit >= 0 && hit < CLIP_MS) return { clip: 'hit', frame: clipFrame(PLAYER_CLIP_FRAMES.hit, hit, CLIP_MS) };
     /* R3: the cash-out jump, once, right after the hit in priority — a blow that lands in the same
      * millisecond still wins, and the celebrate outranks the idle break so the thief never looks
      * around while it is cashing out. */
     var cheer = t - play.celebrateAtMs;
-    if (cheer >= 0 && cheer < CLIP_MS) return { clip: 'celebrate', frame: Math.min(PLAYER_ART_FRAMES - 1, Math.floor(cheer / 1000 * PLAYER_ART_FPS)) };
+    if (cheer >= 0 && cheer < CLIP_MS) return { clip: 'celebrate', frame: clipFrame(PLAYER_CLIP_FRAMES.celebrate, cheer, CLIP_MS) };
     var moving = !!play.dir && roundRunning();
     if (!moving) {
       var parked = t - play.moveEdgeMs;
       if (parked > IDLE_FIRST_MS) {
         var cyc = (parked - IDLE_FIRST_MS) % IDLE_BREAK_EVERY_MS;
-        if (cyc < CLIP_MS) return { clip: 'idle_break', frame: Math.min(PLAYER_ART_FRAMES - 1, Math.floor(cyc / 1000 * PLAYER_ART_FPS)) };
+        if (cyc < CLIP_MS) return { clip: 'idle_break', frame: clipFrame(PLAYER_CLIP_FRAMES.idle_break, cyc, CLIP_MS) };
       }
     }
     return null;
@@ -2137,6 +2299,11 @@
                    if (!art.player[k]) art.playerLoaded += 1;
                    art.player[k] = v;
                  });
+    /* S35 D1: and the white-hot copy of the same sheet, through the same wrapper (decode, prove,
+     * retry) so it can never be the flat fill the lilac square was. Not counted in playerLoaded:
+     * the character must not wait on the flash, and drawPlayer skips the wash if it is not in. */
+    litSprite(img, ALIVE_HIT_FLASH_RGB, 1, 'source-atop',
+                 'player hot walk_' + k, function (v) { art.playerHot[k] = v; });
   }
 
   /** The rope's sheet and frame for THIS instant: the drop clip once, from the
@@ -2209,10 +2376,14 @@
    *  the ball to frame 0 mid-bob (the verifier's pop, SESSION 31). Parked
    *  (no direction) is frame 0, no bob: the rest pose. The memo lives on
    *  `play` as presentation state and is reset with the walker. */
+  /** S35 OPTION E: the thief's walk cycle in turns, off the odometer — 1.0 is one full cycle.
+   *  A pure read of engine state; the paint never advances it. */
+  function playerWalkPhase() { return play.walkCells / WALK_CELLS_PER_CYCLE; }
   function playerPose() {
     if (playerMoving()) {
-      play.artFrame = Math.floor(play.clockMs / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES;
-      play.artRise = 0.5 - 0.5 * Math.cos(play.clockMs / 1000 * PLAYER_WALK_HZ * TAU);
+      var ph = playerWalkPhase();
+      play.artFrame = Math.floor(ph * PLAYER_ART_FRAMES) % PLAYER_ART_FRAMES;
+      play.artRise = 0.5 - 0.5 * Math.cos(ph * TAU);
     } else if (!play.dir) {
       play.artFrame = 0; play.artRise = 0;
     }
@@ -2307,11 +2478,19 @@
     if (cl) { sheet = art.clip[cl.clip][playerFacing()]; sx = (cl.frame % PLAYER_ART_COLS) * PLAYER_ART_BOX; sy = Math.floor(cl.frame / PLAYER_ART_COLS) * PLAYER_ART_BOX; }
     ctx.drawImage(sheet, sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
                   x - r, y - lift - r, 2 * r, 2 * r);
-    if (al.hitFlash > 0) {                    // lit, not tinted: a hot white wash on the character's own shape
-      ctx.globalCompositeOperation = 'source-atop';
-      ctx.globalAlpha = alpha * al.hitFlash;
-      ctx.fillStyle = ALIVE_HIT_FLASH;
-      ctx.fillRect(x - r, y - lift - r, 2 * r, 2 * r);
+    /* S35 D1 · THE HIT FLASH. The white-hot copy of the SAME sheet and the SAME tile, blitted over
+     * the one just drawn. The wash lands on the character's own alpha because the alpha it is
+     * carrying IS the character's — no composite operation is set on the board's opaque context,
+     * so there is no rectangle to leak. Skipped silently until the hot sheet is in. */
+    if (al.hitFlash > 0) {
+      var hot = cl ? (art.clipHot[cl.clip] && art.clipHot[cl.clip][playerFacing()]) : art.playerHot[playerFacing()];
+      if (hot) {
+        var ga = ctx.globalAlpha;
+        ctx.globalAlpha = ga * al.hitFlash * ALIVE_HIT_FLASH_ALPHA;
+        ctx.drawImage(hot, sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
+                      x - r, y - lift - r, 2 * r, 2 * r);
+        ctx.globalAlpha = ga;
+      }
     }
     ctx.restore();
   }
@@ -2464,25 +2643,25 @@
    *  and for a hunter whose clip sheets are not all in and lit yet, so the existing flat + loom path
    *  is what paints until then; a placeholder is never reached through here.
    *
-   *  The frame is clamped into 0..PLAYER_ART_FRAMES-1 for the one-shots (the last frame is the pose
-   *  the clip hands over in, and holding it is correct) and wrapped for the 'caught' loop.
+   *  The frame is clamped into 0..HUNTER_CLIP_FRAMES[clip]-1 for the one-shots (the last frame is
+   *  the pose the clip hands over in, and holding it is correct) and wrapped for the 'caught' loop.
    *
    *  'caught' is two clips, in order: the lunge finishing (the reach and the impact are drawn while
    *  he is already standing on you, because the lunge STAGE is a single 62 ms step) and then the
    *  caught loop. Both are measured from h.t, which resets to 0 when 'caught' begins. */
   function hunterClip(h) {
     if (!h || !hunterClipsReady()) return null;
-    var F = PLAYER_ART_FRAMES;
-    function once(t, span) { return Math.max(0, Math.min(F - 1, Math.floor(t / span * F))); }
-    if (h.stage === 'search') return { clip: 'search', frame: once(h.t, HUNTER_SEARCH_MS) };
-    if (h.stage === 'lunge') return { clip: 'lunge', frame: once(h.t, HUNTER_CLIP_LUNGE_MS) };
+    /* S35: the frame count is the CLIP's, not a global — see HUNTER_CLIP_FRAMES. */
+    function once(clip, t, span) { return clipFrame(HUNTER_CLIP_FRAMES[clip], t, span); }
+    if (h.stage === 'search') return { clip: 'search', frame: once('search', h.t, HUNTER_SEARCH_MS) };
+    if (h.stage === 'lunge') return { clip: 'lunge', frame: once('lunge', h.t, HUNTER_CLIP_LUNGE_MS) };
     if (h.stage === 'caught') {
       var lt = HUNTER_STEP_MS + h.t;                    // the lunge clip carried on across the stage line
-      if (lt < HUNTER_CLIP_LUNGE_MS) return { clip: 'lunge', frame: once(lt, HUNTER_CLIP_LUNGE_MS) };
-      var ct = h.t - (HUNTER_CLIP_LUNGE_MS - HUNTER_STEP_MS);
-      return { clip: 'caught', frame: Math.floor(ct / HUNTER_CLIP_CAUGHT_MS * F) % F };
+      if (lt < HUNTER_CLIP_LUNGE_MS) return { clip: 'lunge', frame: once('lunge', lt, HUNTER_CLIP_LUNGE_MS) };
+      var ct = h.t - (HUNTER_CLIP_LUNGE_MS - HUNTER_STEP_MS), CF = HUNTER_CLIP_FRAMES.caught;
+      return { clip: 'caught', frame: Math.floor(ct / HUNTER_CLIP_CAUGHT_MS * CF) % CF };
     }
-    if (h.stage === 'withdraw') return { clip: 'withdraw', frame: once(h.t, HUNTER_CLIP_WITHDRAW_MS) };
+    if (h.stage === 'withdraw') return { clip: 'withdraw', frame: once('withdraw', h.t, HUNTER_CLIP_WITHDRAW_MS) };
     return null;
   }
 
@@ -2554,8 +2733,13 @@
      * time since THIS Buster fired, stepped by the same dt in both runs — the
      * same frame and the same bob for both, by construction. */
     var ht = play.hunter ? play.hunter.t : 0;
-    var frame = Math.floor(ht / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES;
-    var rise = 0.5 - 0.5 * Math.cos(ht / 1000 * PLAYER_WALK_HZ * TAU);
+    /* S35 · OPTION E — his walk phase is his own TRAVEL, not a fixed cadence. He crosses one square
+     * every HUNTER_STEP_MS at a speed the hunter rule holds constant, so h.t / HUNTER_STEP_MS IS
+     * the distance he has walked in squares — which keeps this a pure function of h.t and nothing
+     * else, exactly as 13k requires (a fake Buster and a real one are the same picture). */
+    var hph = ht / HUNTER_STEP_MS / WALK_CELLS_PER_CYCLE;
+    var frame = Math.floor(hph * PLAYER_ART_FRAMES) % PLAYER_ART_FRAMES;
+    var rise = 0.5 - 0.5 * Math.cos(hph * TAU);
     var lift = HUNTER_ART_LIFT_CELLS * s + rise * HUNTER_ART_BOB_FRAC * ra;
     var shrink = 1 - PLAYER_SHADOW_RISE_SHRINK * rise;
     var sx = (frame % PLAYER_ART_COLS) * PLAYER_ART_BOX;
@@ -2594,7 +2778,7 @@
       ctx.drawImage(art.hclip[cl.clip][face], csx, csy, PLAYER_ART_BOX, PLAYER_ART_BOX,
                     x - ra, y - lift - ra, 2 * ra, 2 * ra);
       drawVisorGlow(ctx, face, x, y - lift - ra, ra,
-                    Math.max(loomW, hunterClipGlow(cl.clip, cl.frame / (PLAYER_ART_FRAMES - 1))), ht);
+                    Math.max(loomW, hunterClipGlow(cl.clip, cl.frame / (HUNTER_CLIP_FRAMES[cl.clip] - 1))), ht);
     } else {
       if (loomW < HUNTER_LOOM_HARD) {
         ctx.drawImage(art.hunter[face], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
@@ -2657,7 +2841,8 @@
   /* R7: 4 colours x 4 clips x 4 facings = 64 sheets. Until every one of them is in, ghostClip()
    * returns null and the WALK sheet is what plays — a half-loaded clip set can never show. */
   function ghostClipsReady() {
-    return art.ghostClipLoaded >= GHOST_COLOURS.length * GHOST_CLIPS.length * PLAYER_ART_KEYS.length;
+    return art.ghostClipLoaded >= GHOST_COLOURS.length * GHOST_CLIPS.length * PLAYER_ART_KEYS.length
+        && art.ghostClipManifests >= GHOST_CLIPS.length;      // S35: and every frame count is settled
   }
 
   function ghostHash(i, step) {
@@ -2877,18 +3062,22 @@
   function ghostClip(i, g) {
     if (!g || !ghostClipsReady()) return null;
     var t = play.clockMs, k = play.tik;
-    var fr = function (clip, dt) {
-      return { clip: clip, frame: Math.max(0, Math.min(GHOST_CLIP_FRAMES[clip] - 1, Math.floor(dt / 1000 * PLAYER_ART_FPS))) };
+    /* S35: each clip plays its OWN frames over its OWN duration — frames/durationMs, never a global
+     * 24 fps — so the second builder can re-render strike and spook at any frame count without an
+     * engine edit (GHOST_CLIP_FRAMES is filled from the manifests before the sheets read ready). */
+    var fr = function (clip, dt, span) {
+      return { clip: clip, frame: clipFrame(GHOST_CLIP_FRAMES[clip], dt, span) };
     };
     var hit = t - g.strikeAtMs;
-    if (hit >= 0 && hit < GHOST_STRIKE_CLIP_MS) return fr('strike', hit);
+    if (hit >= 0 && hit < GHOST_STRIKE_CLIP_MS) return fr('strike', hit, GHOST_STRIKE_CLIP_MS);
     if (k && k.ghost === i && k.strikeAtMs === null) {
-      return { clip: 'sprint', frame: Math.floor(t / 1000 * PLAYER_ART_FPS) % GHOST_CLIP_FRAMES.sprint };
+      var SF = GHOST_CLIP_FRAMES.sprint;
+      return { clip: 'sprint', frame: Math.floor(t / GHOST_SPRINT_LOOP_MS * SF) % SF };
     }
     var boo = t - g.spookAtMs;
-    if (boo >= 0 && boo < GHOST_SPOOK_MS) return fr('spook', boo);
+    if (boo >= 0 && boo < GHOST_SPOOK_MS) return fr('spook', boo, GHOST_SPOOK_MS);
     var cheek = t - g.tauntAtMs;
-    if (cheek >= 0 && cheek < GHOST_TAUNT_MS) return fr('taunt', cheek);
+    if (cheek >= 0 && cheek < GHOST_TAUNT_MS) return fr('taunt', cheek, GHOST_TAUNT_MS);
     return null;
   }
 
@@ -2913,11 +3102,24 @@
     return out;
   }
 
+  /** S35 · OPTION G — the walk-sheet frame ghost `i` is on. Per ghost, never shared: the constant
+   *  offset GHOST_PHASE_OFFSET_FRAMES * i takes the four off each other's phase. Pure function of
+   *  the layer's own clock and the ghost's index. */
+  /*  S35 · OPTION E: and the phase comes off THIS ghost's own travel — g.step is a monotone square
+   *  counter and g.prog IS the time into the square it is crossing (the pattern R4 was cleared
+   *  under), so the cadence follows the ghost's speed and a ghost held on a square holds its pose.
+   *  Nothing here reads a wall clock and nothing here mutates the walker. */
+  function ghostWalkFrame(i) {
+    var g = play.ghosts && play.ghosts[i];
+    if (!g) return 0;
+    var f = Math.floor((g.step + g.prog) / WALK_CELLS_PER_CYCLE * GHOST_ART_FRAMES) + i * GHOST_PHASE_OFFSET_FRAMES;
+    return ((f % GHOST_ART_FRAMES) + GHOST_ART_FRAMES) % GHOST_ART_FRAMES;
+  }
+
   /** layer 'idle' draws the ghosts on their lines (under the player); layer 'strike' draws the
    *  one that is diving (over the player). */
   function drawGhosts(ctx, layer) {
     if (!ghostsReady() || play.ghostsHidden) return;
-    var frame = Math.floor(play.clockMs / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES;
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -2936,9 +3138,16 @@
       var sqz = cl ? 0 : g.squash;
       var wsq = (1 + 0.18 * sqz) * (1 - ALIVE_BREATH * 0.6 * br), hsq = (1 - 0.22 * sqz) * (1 + ALIVE_BREATH * br);
       if (g.chasing && !g.strike && !cl) { wsq *= 0.88; hsq *= 1.15; }    // the sprint, when no sprint SHEET is in yet
-      if (g.strike) {
-        ctx.fillStyle = TIK_FLASH;
-        ctx.beginPath(); ctx.arc(g.x, g.y, ra * (0.6 + 0.5 * g.squash), 0, TAU); ctx.fill();
+      if (g.strike) {                       // S35 D2: the shockwave ring, never a disc over the thief
+        var flashR = ra * (0.62 + 0.68 * g.squash);
+        var flashA = TIK_FLASH_ALPHA * Math.max(0, Math.min(1, g.squash));
+        var flashG = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, flashR);
+        flashG.addColorStop(0, 'rgba(' + TIK_FLASH_RGB + ',0)');
+        flashG.addColorStop(0.55, 'rgba(' + TIK_FLASH_RGB + ',0)');
+        flashG.addColorStop(0.80, 'rgba(' + TIK_FLASH_RGB + ',' + flashA.toFixed(3) + ')');
+        flashG.addColorStop(1, 'rgba(' + TIK_FLASH_RGB + ',0)');
+        ctx.fillStyle = flashG;
+        ctx.beginPath(); ctx.arc(g.x, g.y, flashR, 0, TAU); ctx.fill();
       }
       ctx.fillStyle = 'rgba(0,0,0,' + GHOST_SHADOW_ALPHA + ')';
       ctx.beginPath();
@@ -2952,7 +3161,7 @@
         var by = g.y - g.lift * g.sq + ra * hsq;
         ctx.save(); ctx.translate(g.x, by); ctx.rotate(lean); ctx.translate(-g.x, -by);
       }
-      var fr = cl ? cl.frame : frame;
+      var fr = cl ? cl.frame : ghostWalkFrame(i);
       var sheet = cl ? art.ghostClip[GHOST_COLOURS[i]][cl.clip][g.dir] : art.ghost[GHOST_COLOURS[i]][g.dir];
       var sx = (fr % PLAYER_ART_COLS) * GHOST_ART_BOX;
       var sy = Math.floor(fr / PLAYER_ART_COLS) * GHOST_ART_BOX;
@@ -3005,7 +3214,7 @@
     play.col = SPAWN[0]; play.row = SPAWN[1];
     play.dir = null; play.want = null; play.prog = 0;
     play.facing = PLAYER_FACING_AT_SPAWN;
-    play.artFrame = 0; play.artRise = 0;
+    play.artFrame = 0; play.artRise = 0; play.walkCells = 0;   // S35 E: the odometer resets with the walker
     play.stalled = false;
     play.hunter = null;
     play.hunterFacing = HUNTER_FACING_AT_SPAWN;
@@ -3170,8 +3379,13 @@
       var moving = playerMoving();
       return {
         facing: playerFacing(), moving: moving,
-        frame: moving ? Math.floor(play.clockMs / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES : 0,
-        rise: moving ? 0.5 - 0.5 * Math.cos(play.clockMs / 1000 * PLAYER_WALK_HZ * TAU) : 0,
+        /* S35 OPTION E: the SAME expression playerPose() uses — the walk phase off the odometer,
+         * not the clock. `frame` and `rise` keep their names, their types and their ranges, so a
+         * camera that reads this contract only has to know that the phase now comes from travel.
+         * `walkCells` is reported beside them for an instrument that wants the raw odometer. */
+        frame: moving ? Math.floor(playerWalkPhase() * PLAYER_ART_FRAMES) % PLAYER_ART_FRAMES : 0,
+        rise: moving ? 0.5 - 0.5 * Math.cos(playerWalkPhase() * TAU) : 0,
+        walkCells: play.walkCells,
       };
     },
     __hunter: __hunterProbe,

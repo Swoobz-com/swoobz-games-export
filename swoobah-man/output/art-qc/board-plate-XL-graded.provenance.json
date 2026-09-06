@@ -1,0 +1,77 @@
+{
+  "tool": "tools/map-grade.py",
+  "spec": "docs/ART-QC-S35.md section B + B10. B9 closed three ways: SHEEN_SAT_MIN 0.15 -> 0.25, SHEEN_PRESMOOTH 1.2 (with SHEEN_GAIN re-solved 1.60 -> 3.00), and a pale-plate stencil so the ghost-house slab is not pink-washed.",
+  "generated_utc": "2026-09-06T00:21:26+00:00",
+  "source": "characterpacman/board-plate-XL-ungraded.png",
+  "output": "characterpacman/board-plate-XL.png",
+  "dimensions": [
+    2752,
+    1536
+  ],
+  "source_sha256": "04525246953ea31b1724710c4bb553abb076047d3fbcaf1961b996fa51b1f171",
+  "output_sha256": "51644d5f0e9e4be338548d5f9ae4a402b04e9bfedff3791a2ce1c9228df00411",
+  "lava_stencil_frac_of_plate": 0.15913260999576065,
+  "pale_stencil_frac_of_plate": 0.025044759114583332,
+  "stencil_leak": {
+    "lava_onto_lane": 0.0,
+    "pale_onto_lane": 0.0,
+    "lava_onto_ruin": 0.0,
+    "pale_onto_ruin": 0.029329089345790583
+  },
+  "params": {
+    "VERSION": "S35-B-r1",
+    "LAVA_H_MAX": 45.0,
+    "LAVA_S_MIN": 0.45,
+    "LAVA_L_MIN": 0.2,
+    "LAVA_FEATHER": 6,
+    "GAMMA": 0.92,
+    "LIFT": 1.02,
+    "BLACK_FLOOR": 0.02,
+    "SAT": 1.55,
+    "HUE_SHIFT": -6.0,
+    "KEY_TINT": [
+      0.085,
+      0.03,
+      -0.04
+    ],
+    "KEY_KNEE": 0.12,
+    "FILL_TINT": [
+      -0.012,
+      0.0,
+      0.034
+    ],
+    "FILL_KNEE": 0.1,
+    "AO_SIGMA": 9.0,
+    "AO_DEPTH": 0.48,
+    "AO_KNEE": 0.055,
+    "SHEEN_SIGMA": 3.5,
+    "SHEEN_KNEE": 0.035,
+    "SHEEN_GAIN": 3.0,
+    "SHEEN_DIRSIGMA": 14.0,
+    "SHEEN_DIR": [
+      -0.7071,
+      -0.7071
+    ],
+    "SHEEN_TINT": [
+      1.0,
+      0.9,
+      0.74
+    ],
+    "SHEEN_SAT_MIN": 0.25,
+    "SHEEN_PRESMOOTH": 1.2,
+    "SHEEN_BAND": [
+      0.06,
+      0.42
+    ],
+    "SHOULDER_K": 0.55,
+    "SHOULDER_MAX": 0.86,
+    "LANE_LIFT": 0.03,
+    "LANE_LIFT_BLUR": 22.0,
+    "PALE_L_MIN": 0.45,
+    "PALE_S_MAX": 0.32,
+    "PALE_FEATHER": 8,
+    "PALE_SAT": 1.0,
+    "PALE_KEY": 0.0,
+    "PALE_FILL": 0.0
+  }
+}

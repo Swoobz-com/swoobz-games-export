@@ -65,12 +65,15 @@ const CONSTS = ['GHOST_COLOURS', 'GHOST_DIRS', 'GHOST_SEED', 'GHOST_SPEED_CELLS_
   'GHOST_ART_LIFT_CELLS', 'TIK_RUN_CELLS_PER_S', 'TIK_STRIKE_MS',
   'GHOST_LEAN_MS', 'GHOST_EYES_LEAD_MS', 'GHOST_LEAN_DEG', 'GHOST_LEAN_STRETCH',
   /* R7 */ 'PLAYER_ART_KEYS', 'PLAYER_ART_FPS', 'GHOST_CLIPS', 'GHOST_CLIP_FRAMES',
+  /* S35 */ 'GHOST_PHASE_OFFSET_FRAMES', 'GHOST_ART_FRAMES', 'WALK_CELLS_PER_CYCLE', 'GHOST_SPRINT_LOOP_MS',
   'GHOST_TAUNT_MS', 'GHOST_SPOOK_MS', 'GHOST_STRIKE_CLIP_MS', 'GHOST_TAUNT_EVERY',
   'GHOST_SPOOK_CELLS', 'GHOST_SPOOK_COOLDOWN_MS',
   'GHOST_JUNCTION_MS', 'GHOST_JUNCTION_SQUASH', 'GHOST_JUNCTION_STRETCH'];
 const FNS = ['facingOf', 'easeOutBack', 'ghostHash', 'ghostOpen', 'ghostSpawnCells', 'ghostsInit',
   'ghostBeat', 'ghostPick', 'ghostPeek', 'chasePick', 'laneDistances', 'updateGhosts', 'ghostPose',
-  'ghostScreenDir', 'ghostTurnLean', 'ghostClipsReady', 'ghostClip'];
+  'ghostScreenDir', 'ghostTurnLean', 'ghostClipsReady', 'ghostClip',
+  /* S35: the per-clip playback helper ghostClip now calls, and the ghosts' own walk-phase read */
+  'clipFrame', 'ghostWalkFrame'];
 
 /* ── Tim's real board, as B ─────────────────────────────────────────────────────────────────── */
 globalThis.window = globalThis.window || {};
@@ -121,7 +124,10 @@ function build(variant) {
   const play = { ghosts: null, tik: null, clockMs: 0, col: 28, row: 23, hitAtMs: -1e9 };
   /* R7: ghostClipsReady counts the 64 loaded clip sheets off `art`. The trace has no DOM, so it is
    * handed a stub that says "all in" — this gate is about the FRAME CHOICE, not the loader. */
-  const art = { ghostClipLoaded: 4 * 4 * 4 };
+  /* S35: ghostClipsReady also waits for the four clip manifests (they carry the frame counts, so the
+   * second builder can re-render a clip at any length without an engine edit). Same stub, same
+   * meaning — "the loader is done" — and this gate still says nothing about the loader. */
+  const art = { ghostClipLoaded: 4 * 4 * 4, ghostClipManifests: 4 };
   const make = new Function('B', 'play', 'art', body + '\nreturn {ghostsInit,updateGhosts,ghostPose,ghostPick,ghostPeek,ghostTurnLean,ghostScreenDir,ghostClip,ghostBeat};');
   return { api: make(B, play, art), play };
 }

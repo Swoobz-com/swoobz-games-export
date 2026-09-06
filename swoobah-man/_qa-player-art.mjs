@@ -395,7 +395,10 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else 'output/player-art/'
 meta = json.load(open(os.path.join(OUT, 'meta.json')))
 C = meta['consts']
 R_CELLS, LIFT_CELLS, BOB, FRAMES, FPS = C['PLAYER_ART_RADIUS_CELLS'], C['PLAYER_ART_LIFT_CELLS'], C['PLAYER_BOB_FRAC'], C['PLAYER_ART_FRAMES'], C['PLAYER_ART_FPS']
-BOX, COLS = 256, 6
+# S35: the sheets moved from a 256 tile to a 128 one (A3, docs/MOTION-QC-S35.md). This is a READ of
+# the contract, not an assertion: take the tile size from the shipped manifest instead of assuming it.
+_m = json.load(open(os.path.join('assets', 'player', 'manifest.json')))
+BOX, COLS = int(_m['box']), int(_m['cols'])
 SHADOW_RX, SHADOW_RY = C['PLAYER_SHADOW_RX_CELLS'], C['PLAYER_SHADOW_RY_CELLS']
 SHADOW_SHRINK, SHADOW_DROP = C['PLAYER_SHADOW_RISE_SHRINK'], C['PLAYER_SHADOW_DROP_CELLS']
 HIT_R_CELLS = C['PLAYER_RADIUS_CELLS']

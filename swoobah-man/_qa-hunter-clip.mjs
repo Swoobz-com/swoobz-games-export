@@ -56,21 +56,30 @@ function constOf(name) {
   return m[1].trim();
 }
 
-const CONSTS = ['PLAYER_ART_FRAMES', 'HUNTER_SEARCH_MS', 'HUNTER_STEP_MS',
+/* S35: the frame count is PER CLIP now (HUNTER_CLIP_FRAMES; `lunge` was re-keyed 30 -> 60 over the
+ * same duration), and hunterClip plays every clip at frames/durationMs through the shared helper
+ * clipFrame. Both are READS of the contract — no assertion below changed, they just ask the right
+ * object for "how many frames does THIS clip have". */
+const CONSTS = ['HUNTER_CLIP_FRAMES', 'HUNTER_SEARCH_MS', 'HUNTER_STEP_MS',
                 'HUNTER_CLIP_LUNGE_MS', 'HUNTER_CLIP_CAUGHT_MS', 'HUNTER_CLIP_WITHDRAW_MS'];
 const preamble = CONSTS.map((c) => 'var ' + c + ' = ' + constOf(c) + ';').join('\n');
-let body = lift('hunterClip');
+let body = lift('clipFrame') + '\n' + lift('hunterClip');
 if (CONTROL) {
   /* THE DEFECT: the paint takes a look at the seal and shows a fake one frame behind. Same stage,
    * same clock, same square — and a different picture. */
-  body = body.replace('if (h.stage === \'search\') return { clip: \'search\', frame: once(h.t, HUNTER_SEARCH_MS) };',
-                      'if (h.stage === \'search\') return { clip: \'search\', frame: once(h.t - (h.__sealedFake === true ? 40 : 0), HUNTER_SEARCH_MS) };');
+  body = body.replace('if (h.stage === \'search\') return { clip: \'search\', frame: once(\'search\', h.t, HUNTER_SEARCH_MS) };',
+                      'if (h.stage === \'search\') return { clip: \'search\', frame: once(\'search\', h.t - (h.__sealedFake === true ? 40 : 0), HUNTER_SEARCH_MS) };');
   if (body.indexOf('__sealedFake') < 0) throw new Error('the control did not apply — its anchor moved');
 }
 const K = CONSTS.reduce((o, c) => o, null);
 const fn = new Function(preamble + '\nvar hunterClipsReady = function () { return true; };\n' + body +
                         '\nreturn hunterClip;')();
-const C = Object.fromEntries(CONSTS.map((c) => [c, Number(new Function(preamble + 'return ' + c + ';')())]));
+const C = Object.fromEntries(CONSTS.map((c) => {
+  const v = new Function(preamble + 'return ' + c + ';')();
+  return [c, typeof v === 'object' ? v : Number(v)];
+}));
+/* how many frames THIS clip has — the one thing that used to be a single global */
+const FR = (clip) => C.HUNTER_CLIP_FRAMES[clip];
 
 /* ── the scoreboard ─────────────────────────────────────────────────────────────────────────── */
 let ran = 0, failed = 0;
@@ -112,9 +121,9 @@ for (const st of STAGES) for (const t of TS) {
   if (r === null) { seen.add(st + ':null'); continue; }
   seen.add(st + ':' + r.clip);
   if (!CLIPS.includes(r.clip)) { bad = bad || ['clip', st, t, r]; }
-  if (!(Number.isInteger(r.frame) && r.frame >= 0 && r.frame < C.PLAYER_ART_FRAMES)) bad = bad || ['frame', st, t, r];
+  if (!(Number.isInteger(r.frame) && r.frame >= 0 && r.frame < FR(r.clip))) bad = bad || ['frame', st, t, r];
 }
-ok('1', `every stage x ${TS.length} instants names a real sheet and an integer frame in 0..${C.PLAYER_ART_FRAMES - 1}`,
+ok('1', `every stage x ${TS.length} instants names a real sheet and an integer frame inside that clip's own count ${JSON.stringify(C.HUNTER_CLIP_FRAMES)}`,
    bad === null, bad ? 'first offender ' + JSON.stringify(bad) : [...seen].sort().join(' · '));
 
 /* 2 · NULL FOR A HUNTER WITH NO CLIPS ─────────────────────────────────────────────────────── */
@@ -153,11 +162,11 @@ ok('6', 'the selector own text',
    'the lifted text is ' + body.length + ' bytes');
 
 /* 7 · THE ONE-SHOTS HOLD, THE LOOP WRAPS ──────────────────────────────────────────────────── */
-const last = C.PLAYER_ART_FRAMES - 1;
-const holdSearch = fn(mk('search', C.HUNTER_SEARCH_MS, false)).frame === last &&
-                   fn(mk('search', C.HUNTER_SEARCH_MS * 9, false)).frame === last;
-const holdWith = fn(mk('withdraw', C.HUNTER_CLIP_WITHDRAW_MS * 4, false)).frame === last;
-const holdLunge = fn(mk('lunge', C.HUNTER_CLIP_LUNGE_MS * 4, false)).frame === last;
+const last = (clip) => FR(clip) - 1;
+const holdSearch = fn(mk('search', C.HUNTER_SEARCH_MS, false)).frame === last('search') &&
+                   fn(mk('search', C.HUNTER_SEARCH_MS * 9, false)).frame === last('search');
+const holdWith = fn(mk('withdraw', C.HUNTER_CLIP_WITHDRAW_MS * 4, false)).frame === last('withdraw');
+const holdLunge = fn(mk('lunge', C.HUNTER_CLIP_LUNGE_MS * 4, false)).frame === last('lunge');
 const startsAt0 = STAGES.every((st) => { const r = fn(mk(st, 0, false)); return r === null || r.frame === 0 || st === 'caught'; });
 ok('7', 'the one-shots start on frame 0 and HOLD their last frame instead of wrapping',
    holdSearch && holdWith && holdLunge && startsAt0,
@@ -171,7 +180,7 @@ const justAfter = fn(mk('caught', handover, false));
 const wrapped = fn(mk('caught', handover + C.HUNTER_CLIP_CAUGHT_MS, false));
 /* the seam: the lunge's last frame is the caught clip's first frame, and the sheets are built so
  * those two images are byte-identical (assets/hunter-clips, lunge f29 == caught f0) */
-const seamOk = justBefore.clip === 'lunge' && justBefore.frame === last &&
+const seamOk = justBefore.clip === 'lunge' && justBefore.frame === last('lunge') &&
                justAfter.clip === 'caught' && justAfter.frame === 0 &&
                atLunge.clip === 'lunge' && wrapped.clip === 'caught' && wrapped.frame === 0;
 ok('8', "'caught' finishes the lunge clip first, then loops its own — and the loop wraps to frame 0",
