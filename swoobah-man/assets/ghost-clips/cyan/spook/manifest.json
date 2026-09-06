@@ -2,7 +2,7 @@
   "box": 256,
   "fit": 221,
   "cols": 6,
-  "frames": 24,
+  "frames": 48,
   "fps": 24,
   "every": 1,
   "dirs": {
@@ -24,10 +24,10 @@
         221,
         214
       ],
-      "bob_px_256": 53,
-      "rows": 4,
+      "bob_px_256": 52,
+      "rows": 8,
       "tag": "ghost_cyan_spookL",
-      "frames": 24
+      "frames": 48
     },
     "U": {
       "common_bbox": [
@@ -41,10 +41,10 @@
         221,
         214
       ],
-      "bob_px_256": 53,
-      "rows": 4,
+      "bob_px_256": 52,
+      "rows": 8,
       "tag": "ghost_cyan_spookU",
-      "frames": 24
+      "frames": 48
     },
     "D": {
       "common_bbox": [
@@ -58,10 +58,10 @@
         221,
         214
       ],
-      "bob_px_256": 56,
-      "rows": 4,
+      "bob_px_256": 52,
+      "rows": 8,
       "tag": "ghost_cyan_spookD",
-      "frames": 24
+      "frames": 48
     },
     "R": {
       "common_bbox": [
@@ -75,18 +75,10 @@
         221,
         214
       ],
-      "bob_px_256": 53,
-      "rows": 4,
+      "bob_px_256": 52,
+      "rows": 8,
       "tag": "ghost_cyan_spookL (mirrored)",
-      "frames": 24
+      "frames": 48
     }
-  },
-  "art_radius_cells": 1.85,
-  "shared_bbox_512": [
-    18,
-    36,
-    494,
-    497
-  ],
-  "clip": "spook"
+  }
 }

@@ -203,7 +203,13 @@
    * 98.4% of the 569px footprint.
    * The volt itself did not leave: it is PLAYER_PLACEHOLDER_FILL, and it still
    * paints the fallback disc, unchanged, until all four sheets have landed. */
-  var PLAYER_FILL = '#ac6632';   // S32: THE LITTLE THIEF's annulus ink off _qa-player-art 6a on 2026-09-05: D rgb(172,102,50) vs plate 84,60,43 = 2.28:1 (U 2.42 / L 2.27 / R 2.26)
+  var PLAYER_FILL = '#b48f60';   // S35 material pass: RE-DECLARED off the paint, exactly as S32 declared it off the paint
+                                 // before. Nothing draws this — it is the colour the engine SAYS the thief is, and gate 1a
+                                 // fails when the drawing drifts more than 55 units from it. The S35 gloss + warm key moved
+                                 // his annulus ink to _qa-xl-play 1a rgb(180,143,96) (was rgb(172,102,50) = the old #ac6632,
+                                 // 62.2 away), and _qa-player-art 6a to D rgb(171,141,98) / U 207,127,68 / L 182,111,66 /
+                                 // R 180,113,68. Against the GRADED lane he now reads 2.70:1 (was 3.21:1 on the raw plate —
+                                 // the plate got lighter, L 0.197 -> 0.275, which costs contrast on every character).
   var PLAYER_PLACEHOLDER_FILL = '#00f0ff';   // the volt disc, drawn until the sheets load
   var PLAYER_CORE = '#eafeff';
   var PLAYER_RIM = 'rgba(4,10,16,0.88)';
@@ -295,7 +301,13 @@
    *     new  (111/428) * (2 * 1.6326 / 128) = 0.00661580
    * The thief's shared bbox is unchanged at side 428 (the new walk fits inside the box idle_break's
    * hop already set), so only the box and the fit moved. */
-  var PLAYER_ART_RADIUS_CELLS = 1.6326; // DRAWN radius of the 128 BOX (assets/player-clips/SHARED-BBOX.json)
+  var PLAYER_ART_RADIUS_CELLS = 1.6479; // DRAWN radius of the 128 BOX (assets/player-clips/SHARED-BBOX.json).
+                                        // S35 material pass: the gloss rim + the higher bloom (0.40 -> 0.62; blender-post
+                                        // extends ALPHA under the bloom) grew the union over all four thief sets from
+                                        // [93,5,415,433] side 428 to [91,0,415,432] side 432, so the radius follows the
+                                        // documented arithmetic — hold scale * 2R / BOX constant:
+                                        //   old (111/428) * (2 * 1.6326 / 128) = 0.00661580
+                                        //   new (111/432) * (2 * 1.6479 / 128) = 0.00661580
   var PLAYER_ART_LIFT_CELLS = 0.320;    // the hover: box centre this many squares above the cell. S35: 0.34 -> 0.320,
                                         // MEASURED, not assumed — the thief's f0 top/bottom/mid rows in the new 128 tile
                                         // against the same rows in the old 256 tile agree on a 0.020-square correction,
@@ -636,7 +648,11 @@
    *     old  (221/391) * (2 * 1.752  / 256) = 0.00773673
    *     new  (111/420) * (2 * 1.8736 / 128) = 0.00773673
    * so he is still Tim's 1.38 squares on the board. */
-  var HUNTER_ART_RADIUS_CELLS = 1.8736; // box radius; visible 1.38 (1.0 -> 1.2 -> 1.38, Tim S32)
+  var HUNTER_ART_RADIUS_CELLS = 1.9092; // box radius; visible 1.38 (1.0 -> 1.2 -> 1.38, Tim S32).
+                                        // S35 material pass: the union over all six warden sets went [39,36,430,456]
+                                        // side 420 to [39,35,430,463] side 428 (the rim's alpha), same arithmetic:
+                                        //   old (111/420) * (2 * 1.8736 / 128) = 0.00773673
+                                        //   new (111/428) * (2 * 1.9092 / 128) = 0.00773673
   var HUNTER_ART_LIFT_CELLS = 0.440;    // S35: 0.345 -> 0.440, MEASURED the same way as the thief's — the warden's
                                         // box grew UPWARD (the union's top went 67 -> 36), which would have dropped
                                         // him down the lane; his f0 top/bottom/mid rows in the new tile put the
@@ -738,9 +754,11 @@
   var GHOST_COLOURS = ['cyan', 'violet', 'pink', 'white'];
   var GHOST_ART_SRC = function (c, k) { return 'assets/ghosts-small/' + c + '_' + k + '.png'; };
   var GHOST_ART_BOX = 128;
-  var GHOST_ART_FRAMES = 30;            // the ghosts' WALK sheet is still 30 (assets/ghosts-small);
-                                        // their re-render is the second builder's, see the hand-off
-                                        // note in docs/MOTION-QC-S35.md §5.
+  var GHOST_ART_FRAMES = 12;            // S35: the ghosts' walk was re-keyed with the same amplitude the
+                                        // thief's and the warden's got (docs/MOTION-QC-S35.md §5b item 1)
+                                        // and re-rendered at 12 frames. The shared bbox did NOT have to
+                                        // move — the new walk's union is [29,30,483,479], inside the
+                                        // shipped [18,36,494,497] — so GHOST_ART_RADIUS_CELLS stays 1.85.
   /* S34 R7: a BOX radius, not the visible size. The walk and all four ghost clips share ONE bbox
    * (assets/ghost-clips/SHARED-BBOX.json), because a clip that cuts in must not change the
    * character's size — the walk now fills 0.4643/0.6863 = 0.677 of the box, so 1.85 * 0.677 = 1.25
@@ -810,7 +828,8 @@
    * now computed INSIDE the loop with a per-ghost constant offset — exactly the pattern the breath
    * already uses with `+ i * 1.7`. 7 frames on a 30-frame cycle spreads the four over 0/7/14/21;
    * it is a module constant, indexed by the ghost's own index and by nothing that pays. */
-  var GHOST_PHASE_OFFSET_FRAMES = 7;
+  var GHOST_PHASE_OFFSET_FRAMES = 3;    // S35: 7 -> 3, because the cycle is 12 frames now, not 30 —
+                                        // 3 spreads the four ghosts over 0/3/6/9 of it.
 
   /* ── S34 · R7 — THE GHOSTS' OWN RIG ──────────────────────────────────────────────────────────
    * Four keyed Blender clips per colour (tools/blender-clips-ghost.py, keyed ONCE on the shared

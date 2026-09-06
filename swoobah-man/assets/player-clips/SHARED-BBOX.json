@@ -1,11 +1,36 @@
 {
  "union_bbox_512": [
-  93,
-  5,
-  419,
-  433
+  91,
+  0,
+  415,
+  432
  ],
- "walk_scale_before": 0.6779,
- "walk_scale_after": 0.5164,
- "radius_compensation": 1.6409
+ "box": 128,
+ "fit": 111,
+ "why": "S35 MATERIAL PASS. Still ONE bbox for the thief's walk and his three clips on a 128 tile, but the box GREW from side 428 to 432: the S35 gloss + Fresnel rim, and blender-post's bloom going 0.40 -> 0.62 (post EXTENDS ALPHA under the bloom), push a few px of alpha past the old union. Re-measured over all 432 posted frames of all four sets with output/s35/unions.py. S35. ONE bbox for the thief's walk and his three clips, on a 128 tile instead of 256 (docs/MOTION-QC-S35.md A3: he was drawn at 62.9 px from a 256 box, a 4x downscale that smeared every internal edge and cost 4x the texture for nothing). The walk was re-keyed with real amplitude and 12 frames, and `hit` was re-keyed at 48 fps (30 -> 60 frames, same duration) -- the union over all four sets is still side 428, because idle_break's hop and celebrate's apex already set the top and bottom edges.",
+ "sets_on_it": [
+  "assets/player",
+  "assets/player-clips/idle_break",
+  "assets/player-clips/hit",
+  "assets/player-clips/celebrate"
+ ],
+ "walk_scale_before": 0.2593,
+ "walk_scale_after": 0.2569,
+ "PLAYER_ART_RADIUS_CELLS_before": 1.6326,
+ "PLAYER_ART_RADIUS_CELLS_after": 1.6479,
+ "visible_check": "hold scale * 2R / BOX constant: (111/428)*(2*1.6326/128) = 0.00661580 and (111/432)*(2*1.6479/128) = 0.00661580",
+ "drawn_box_px_at_cell_19.185": 63.2,
+ "downscale_after": "128 / 63.2 = 2.025x  (A3's ceiling is 2.2x)",
+ "PLAYER_ART_LIFT_CELLS_before": 0.34,
+ "PLAYER_ART_LIFT_CELLS_after": 0.32,
+ "lift_note": "UNCHANGED at 0.320. Re-measured with output/s35/lift.py on D frame 0 (old tile vs new): top -0.0072, bottom +0.0382, centroid +0.0164 cells. The three disagree because the SILHOUETTE itself changed (the rim's alpha), not because the body moved; the centroid's +0.0164 cells is 0.31 screen px, sub-pixel, so the constant was left alone. Solid-body (alpha>128) drawn size 29.85x38.66 -> 29.15x38.53 screen px.",
+ "frames": {
+  "walk": 12,
+  "idle_break": 30,
+  "hit": 72,
+  "celebrate": 30
+ },
+ "how_to_rebuild": "blender -b output/blender/cast.blend --python tools/blender-cast.py -- rewalk thiefglb D,U,L --tag thiefglb_s35 ; python tools/blender-post.py thiefglb_s35 D,U,L --lift 0.90 --gamma 1.02 --bloom 0.62 --radius 7 ; python tools/build-sheets.py --out assets/player --L thiefglb_s35L --U thiefglb_s35U --D thiefglb_s35D --every 1 --frames 12 --box 128 --bbox 91,0,415,432   (the clips: the same line with their own tag and --frames)",
+ "if_a_clip_is_re_keyed": "re-measure the union over ALL FOUR sets, rebuild all four with it, then set PLAYER_ART_RADIUS_CELLS = 0.00661580 * side * BOX / (FIT * 2) so the visible size is unchanged, and re-measure the lift the same way.",
+ "post": "--lift 0.90 --gamma 1.02 --bloom 0.62 --radius 7   (S35; was --lift 1.22 --gamma 0.88 --bloom 0.40)"
 }

@@ -1,8 +1,8 @@
 {
-  "box": 256,
-  "fit": 221,
+  "box": 128,
+  "fit": 111,
   "cols": 6,
-  "frames": 30,
+  "frames": 12,
   "fps": 24,
   "every": 1,
   "dirs": {
@@ -15,70 +15,70 @@
     "L": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 10,
-      "rows": 5,
-      "tag": "wardenglbL",
-      "frames": 30
+      "bob_px_256": 21,
+      "rows": 2,
+      "tag": "wardenglb_s35L",
+      "frames": 12
     },
     "U": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 9,
-      "rows": 5,
-      "tag": "wardenglbU",
-      "frames": 30
+      "bob_px_256": 19,
+      "rows": 2,
+      "tag": "wardenglb_s35U",
+      "frames": 12
     },
     "D": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 7,
-      "rows": 5,
-      "tag": "wardenglbD",
-      "frames": 30
+      "bob_px_256": 15,
+      "rows": 2,
+      "tag": "wardenglb_s35D",
+      "frames": 12
     },
     "R": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 10,
-      "rows": 5,
-      "tag": "wardenglbL (mirrored)",
-      "frames": 30
+      "bob_px_256": 21,
+      "rows": 2,
+      "tag": "wardenglb_s35L (mirrored)",
+      "frames": 12
     }
   }
 }

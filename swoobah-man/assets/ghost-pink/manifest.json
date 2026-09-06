@@ -2,7 +2,7 @@
   "box": 256,
   "fit": 221,
   "cols": 6,
-  "frames": 30,
+  "frames": 12,
   "fps": 24,
   "every": 1,
   "dirs": {
@@ -24,10 +24,10 @@
         221,
         214
       ],
-      "bob_px_256": 8,
-      "rows": 5,
+      "bob_px_256": 41,
+      "rows": 2,
       "tag": "ghost_pinkL",
-      "frames": 30
+      "frames": 12
     },
     "U": {
       "common_bbox": [
@@ -41,10 +41,10 @@
         221,
         214
       ],
-      "bob_px_256": 8,
-      "rows": 5,
+      "bob_px_256": 39,
+      "rows": 2,
       "tag": "ghost_pinkU",
-      "frames": 30
+      "frames": 12
     },
     "D": {
       "common_bbox": [
@@ -58,10 +58,10 @@
         221,
         214
       ],
-      "bob_px_256": 9,
-      "rows": 5,
+      "bob_px_256": 39,
+      "rows": 2,
       "tag": "ghost_pinkD",
-      "frames": 30
+      "frames": 12
     },
     "R": {
       "common_bbox": [
@@ -75,10 +75,10 @@
         221,
         214
       ],
-      "bob_px_256": 8,
-      "rows": 5,
+      "bob_px_256": 41,
+      "rows": 2,
       "tag": "ghost_pinkL (mirrored)",
-      "frames": 30
+      "frames": 12
     }
   },
   "art_radius_cells": 1.85,
@@ -88,5 +88,5 @@
     494,
     497
   ],
-  "scale_note": "drawn radius in board squares (the 256 box spans 2*r squares). 1.85 is the BOX radius: walk + clips share one bbox (fill 0.4643/0.6863), so the VISIBLE ghost is still the 1.25 cells settled in S32 -- see assets/ghost-clips/SHARED-BBOX.json."
+  "scale_note": "drawn radius in board squares (the 256 box spans 2*r squares). 1.85 is the BOX radius: walk + clips share one bbox, so the VISIBLE ghost is still the 1.25 cells settled in S32 -- see assets/ghost-clips/SHARED-BBOX.json."
 }

@@ -24,8 +24,8 @@ for (const c of ['idle_break', 'hit', 'celebrate']) add(`thief.${c}`, `assets/pl
 add('warden.walk', 'assets/hunter/walk_%D.png', 'assets/hunter/manifest.json', ['D']);
 for (const c of ['search', 'lunge', 'caught', 'withdraw']) add(`warden.${c}`, `assets/hunter-clips/${c}/walk_%D.png`, `assets/hunter-clips/${c}/manifest.json`, ['D']);
 // ghosts: the SMALL (128) sheets are what the engine draws
-SHEETS.push({ label: 'ghost.walk.small:D', url: 'assets/ghosts-small/cyan_D.png', box: 128, cols: 6, frames: 30, fps: 24, loop: true });
-SHEETS.push({ label: 'ghost.walk.big:D', url: 'assets/ghost-cyan/walk_D.png', box: 256, cols: 6, frames: 30, fps: 24, loop: true });
+SHEETS.push({ label: 'ghost.walk.small:D', url: 'assets/ghosts-small/cyan_D.png', box: 128, cols: 6, frames: 12, fps: 24, loop: true });
+SHEETS.push({ label: 'ghost.walk.big:D', url: 'assets/ghost-cyan/walk_D.png', box: 256, cols: 6, frames: 12, fps: 24, loop: true });
 for (const c of ['taunt', 'sprint', 'strike', 'spook']) {
   const m = JSON.parse(readFileSync(`${ROOT}/assets/ghost-clips/cyan/${c}/manifest.json`, 'utf8'));
   SHEETS.push({ label: `ghost.${c}.small:D`, url: `assets/ghost-clips/cyan/${c}/small_D.png`, box: 128, cols: m.cols, frames: m.frames, fps: m.fps, loop: c === 'sprint' });

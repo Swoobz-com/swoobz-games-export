@@ -6,17 +6,18 @@ const S = [
   /* S35 re-measure: the thief and the warden moved to a 128 box with a 12-frame walk and new
    * *_ART_RADIUS_CELLS that keep the DRAWN size unchanged, so `drawn` below is (re-derived) the
    * same number of screen pixels it was before. The ghosts are untouched (second builder). */
-  { l: 'thief.walk D', u: 'assets/player/walk_D.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.6326 * CELL },
-  { l: 'thief.walk L', u: 'assets/player/walk_L.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.6326 * CELL },
-  { l: 'thief.walk U', u: 'assets/player/walk_U.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.6326 * CELL },
-  { l: 'warden.walk D', u: 'assets/hunter/walk_D.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.8736 * CELL },
-  { l: 'warden.walk L', u: 'assets/hunter/walk_L.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.8736 * CELL },
-  { l: 'warden.loom D', u: 'assets/hunter-loom/walk_D.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.8736 * CELL },
-  { l: 'ghost.walk D', u: 'assets/ghosts-small/cyan_D.png', box: 128, cols: 6, n: 30, drawn: 2 * 1.85 * CELL },
-  { l: 'ghost.walk L', u: 'assets/ghosts-small/cyan_L.png', box: 128, cols: 6, n: 30, drawn: 2 * 1.85 * CELL },
+  { l: 'thief.walk D', u: 'assets/player/walk_D.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.6479 * CELL },
+  { l: 'thief.walk L', u: 'assets/player/walk_L.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.6479 * CELL },
+  { l: 'thief.walk U', u: 'assets/player/walk_U.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.6479 * CELL },
+  { l: 'warden.walk D', u: 'assets/hunter/walk_D.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.9092 * CELL },
+  { l: 'warden.walk L', u: 'assets/hunter/walk_L.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.9092 * CELL },
+  { l: 'warden.loom D', u: 'assets/hunter-loom/walk_D.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.9092 * CELL },
+  { l: 'ghost.walk D', u: 'assets/ghosts-small/cyan_D.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.85 * CELL },
+  { l: 'ghost.walk L', u: 'assets/ghosts-small/cyan_L.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.85 * CELL },
+  { l: 'ghost.walk U', u: 'assets/ghosts-small/cyan_U.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.85 * CELL },
   { l: 'thief.idle_break D', u: 'assets/player-clips/idle_break/walk_D.png', box: 128, cols: 6, n: 30, drawn: 2 * 1.6326 * CELL },
   { l: 'ghost.taunt D', u: 'assets/ghost-clips/cyan/taunt/small_D.png', box: 128, cols: 6, n: 30, drawn: 2 * 1.85 * CELL },
-  { l: 'ghost.strike D', u: 'assets/ghost-clips/cyan/strike/small_D.png', box: 128, cols: 6, n: 12, drawn: 2 * 1.85 * CELL },
+  { l: 'ghost.strike D', u: 'assets/ghost-clips/cyan/strike/small_D.png', box: 128, cols: 6, n: 24, drawn: 2 * 1.85 * CELL },
 ];
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] });
 const p = await b.newPage();

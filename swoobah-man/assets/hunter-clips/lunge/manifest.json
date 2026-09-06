@@ -1,8 +1,8 @@
 {
-  "box": 256,
-  "fit": 221,
+  "box": 128,
+  "fit": 111,
   "cols": 6,
-  "frames": 30,
+  "frames": 60,
   "fps": 24,
   "every": 1,
   "dirs": {
@@ -15,70 +15,70 @@
     "L": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 29,
-      "rows": 5,
-      "tag": "warden_lungeL",
-      "frames": 30
+      "bob_px_256": 14,
+      "rows": 10,
+      "tag": "warden_lunge60L",
+      "frames": 60
     },
     "U": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 45,
-      "rows": 5,
-      "tag": "warden_lungeU",
-      "frames": 30
+      "bob_px_256": 18,
+      "rows": 10,
+      "tag": "warden_lunge60U",
+      "frames": 60
     },
     "D": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 47,
-      "rows": 5,
-      "tag": "warden_lungeD",
-      "frames": 30
+      "bob_px_256": 20,
+      "rows": 10,
+      "tag": "warden_lunge60D",
+      "frames": 60
     },
     "R": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 29,
-      "rows": 5,
-      "tag": "warden_lungeL (mirrored)",
-      "frames": 30
+      "bob_px_256": 14,
+      "rows": 10,
+      "tag": "warden_lunge60L (mirrored)",
+      "frames": 60
     }
   }
 }

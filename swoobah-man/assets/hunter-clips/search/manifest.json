@@ -1,6 +1,6 @@
 {
-  "box": 256,
-  "fit": 221,
+  "box": 128,
+  "fit": 111,
   "cols": 6,
   "frames": 30,
   "fps": 24,
@@ -15,16 +15,16 @@
     "L": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 27,
+      "bob_px_256": 13,
       "rows": 5,
       "tag": "warden_searchL",
       "frames": 30
@@ -32,16 +32,16 @@
     "U": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 29,
+      "bob_px_256": 12,
       "rows": 5,
       "tag": "warden_searchU",
       "frames": 30
@@ -49,16 +49,16 @@
     "D": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 11,
+      "bob_px_256": 7,
       "rows": 5,
       "tag": "warden_searchD",
       "frames": 30
@@ -66,16 +66,16 @@
     "R": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 27,
+      "bob_px_256": 13,
       "rows": 5,
       "tag": "warden_searchL (mirrored)",
       "frames": 30

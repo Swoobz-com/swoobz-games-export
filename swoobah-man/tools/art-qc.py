@@ -157,9 +157,17 @@ def measure(rgb, mask, label, rim_px=3):
 
 
 # ---------------------------------------------------------------- sheets
-def frame0(path):
+def sheet_box(d):
+    """S35: the thief and the warden moved to a 128 tile (docs/MOTION-QC-S35.md A3) while the ghosts
+    stayed on 256, so the tile size has to come from each set's OWN manifest. Reading them all at the
+    hard-wired 256 silently measured ZERO body pixels for all seven thief/warden clip sheets."""
+    try: return int(json.load(open(os.path.join(d, 'manifest.json')))['box'])
+    except Exception: return BOX
+
+
+def frame0(path, box=BOX):
     im = Image.open(path).convert('RGBA')
-    a = np.asarray(im.crop((0, 0, BOX, BOX))).astype(np.float32) / 255
+    a = np.asarray(im.crop((0, 0, box, box))).astype(np.float32) / 255
     return a[..., :3], a[..., 3] > 200 / 255
 
 
@@ -317,7 +325,7 @@ def main():
         p = os.path.join(SM, rel)
         if not os.path.exists(p):
             print(lbl, 'MISSING', rel); continue
-        rgb, m = frame0(p)
+        rgb, m = frame0(p, sheet_box(os.path.dirname(p)))
         px = measure(rgb, m, lbl)
         px['hiAll'], px['blobAll'] = px['hi'], px['blob']
         cast_px[lbl] = px; rows.append(px); print(row(px))
@@ -331,14 +339,14 @@ def main():
         for clip in ('taunt', 'sprint', 'strike', 'spook'):
             p = os.path.join(SM, 'assets', 'ghost-clips', c, clip, 'walk_D.png')
             if not os.path.exists(p): continue
-            rgb, m = frame_n(p, 15 if clip in ('taunt', 'spook') else 5)
+            rgb, m = frame_n(p, 15 if clip in ('taunt', 'spook') else 5, sheet_box(os.path.dirname(p)))
             print(row(measure(rgb, m, 'clip %s/%s' % (c, clip))))
     for who, clips in (('player', ('idle_break', 'hit', 'celebrate')),
                        ('hunter', ('search', 'lunge', 'caught', 'withdraw'))):
         for clip in clips:
             p = os.path.join(SM, 'assets', who + '-clips', clip, 'walk_D.png')
             if not os.path.exists(p): continue
-            rgb, m = frame_n(p, 5)
+            rgb, m = frame_n(p, 5, sheet_box(os.path.dirname(p)))
             print(row(measure(rgb, m, 'clip %s/%s' % (who, clip))))
 
     # ---- deltas cast vs map

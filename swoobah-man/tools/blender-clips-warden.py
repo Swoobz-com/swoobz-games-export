@@ -160,8 +160,10 @@ def key_warden_clips(root_name=ROOT_NAME, visor_name=VISOR_MAT):
     return root
 
 
-def render_warden_clip(clip, dirs='D,U,L'):
+def render_warden_clip(clip, dirs='D,U,L', frames=None, base=601, tag=None):
     a, b = CLIPS[clip]
+    if frames and frames != (b - a + 1):        # S35 Option B: the same acting, re-keyed at 48 fps
+        a, b = time_stretch(bpy.data.objects[ROOT_NAME], VISOR_MAT, a, b, frames, base)
     sc = bpy.context.scene
     roots = {o.name[:-5]: o for o in bpy.data.objects if o.name.endswith('_root')}
     for k in roots:
@@ -170,13 +172,14 @@ def render_warden_clip(clip, dirs='D,U,L'):
         for c in o.children_recursive:
             c.hide_render = (k != 'wardenglb') or c.name.endswith('_cutter')
         o.delta_location = (0, 0, 0) if k == 'wardenglb' else (99, 99, 0)
+    apply_s35_look(); s35_body_exposure('wardenglb')  # S35: the walk's materials + light rig
     warm = bpy.data.objects['under_warm'].data
     warm.energy = 650
     warm.color = (1.0, 0.52, 0.22)
     root = roots['wardenglb']
     for d in dirs.split(','):
         root.delta_rotation_euler = (0, 0, math.radians(DIR_ROT[d]))
-        od = os.path.join(OUT, 'warden_' + clip, d)
+        od = os.path.join(OUT, tag or ('warden_' + clip), d)
         os.makedirs(od, exist_ok=True)
         for i, f in enumerate(range(a, b + 1)):
             sc.frame_set(f)
@@ -187,7 +190,10 @@ def render_warden_clip(clip, dirs='D,U,L'):
 
 if ARGS and ARGS[0] == 'render':
     key_warden_clips()
-    render_warden_clip(ARGS[1], ARGS[2] if len(ARGS) > 2 else 'D,U,L')
+    def _o(n, dv):
+        return ARGS[ARGS.index(n) + 1] if n in ARGS else dv
+    render_warden_clip(ARGS[1], ARGS[2] if len(ARGS) > 2 and not ARGS[2].startswith('--') else 'D,U,L',
+                       int(_o('--frames', 0)) or None, int(_o('--base', 601)), _o('--tag', None))
 else:
     key_warden_clips()
     print('WARDEN CLIPS KEYED (not saved)')

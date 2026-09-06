@@ -1,11 +1,13 @@
 {
  "union_bbox_512": [
   39,
-  67,
+  35,
   430,
-  456
+  463
  ],
- "why": "ONE bbox for the warden's walk, his loom set and his four clips (S34 R6). Two sheets that do not share a box cannot be cross-faded or cut between without the character changing size, and the lunge and the search reach well outside the walk's own silhouette. This is the thief's precedent (assets/player-clips/SHARED-BBOX.json) applied to the warden.",
+ "box": 128,
+ "fit": 111,
+ "why": "S35 MATERIAL PASS. Still ONE bbox for the warden's walk, his loom set and his four clips on a 128 tile; the box grew from side 420 to 428 for the same reason the thief's did (the S35 rim's alpha + bloom 0.55 -> 0.62). Re-measured over all 522 posted frames of all six sets with output/s35/unions.py. S35. ONE bbox for the warden's walk, his loom set and his four clips, on a 128 tile instead of 256 (he was drawn at 67.2 px from a 256 box = 3.81x). The box GREW as well as halved: the re-keyed walk bobs higher, so the union's top edge went 67 -> 36 and the side 391 -> 420. `lunge` was re-keyed at 48 fps (30 -> 60 frames over the same HUNTER_CLIP_LUNGE_MS).",
  "sets_on_it": [
   "assets/hunter",
   "assets/hunter-loom",
@@ -14,25 +16,26 @@
   "assets/hunter-clips/caught",
   "assets/hunter-clips/withdraw"
  ],
- "walk_scale_before": {
-  "D": 0.7175,
-  "U": 0.695,
-  "L": 0.7342,
-  "R": 0.7342
+ "walk_scale_before": 0.2643,
+ "walk_scale_after": 0.2593,
+ "HUNTER_ART_RADIUS_CELLS_before": 1.8736,
+ "HUNTER_ART_RADIUS_CELLS_after": 1.9092,
+ "visible_check": "(111/420)*(2*1.8736/128) = 0.00773673 and (111/428)*(2*1.9092/128) = 0.00773673",
+ "drawn_box_px_at_cell_19.185": 73.2,
+ "downscale_after": "128 / 73.2 = 1.748x",
+ "HUNTER_ART_LIFT_CELLS_before": 0.345,
+ "HUNTER_ART_LIFT_CELLS_after": 0.44,
+ "lift_note": "UNCHANGED at 0.440. output/s35/lift.py on D frame 0: top -0.0797, bottom -0.0059, centroid -0.0281 cells; the spread is the rim's alpha changing the silhouette, and the centroid's -0.0281 cells is 0.54 screen px. Solid-body drawn size 31.45x43.81 -> 30.90x43.50 screen px.",
+ "HUNTER_LOOM_VISOR_note": "the four visor-blob fractions were mapped back into 512 space through the OLD box and forward through the NEW one rather than re-measured: D [0.497,0.578] -> [0.4965,0.6013], L [0.196,0.411] -> [0.2149,0.4452], R [0.797,0.411] -> [0.7770,0.4452]. HUNTER_LOOM_GLOW_R_CELLS 0.46 -> 0.430 because it is a fraction of the drawn box radius and that grew 1.0694x.",
+ "frames": {
+  "walk": 12,
+  "loom": 12,
+  "search": 30,
+  "lunge": 60,
+  "caught": 30,
+  "withdraw": 30
  },
- "walk_scale_after": 0.5652,
- "reference_direction": "D",
- "HUNTER_ART_RADIUS_CELLS_before": 1.38,
- "HUNTER_ART_RADIUS_CELLS_after": 1.752,
- "visible_radius_cells": 1.38,
- "visible_check": "1.752 * 0.5652 = 0.99017  vs  1.38 * 0.7175 = 0.99015",
- "fill": 0.7877,
- "fill_note": "the walk D silhouette is 308 of the 391-px box; the thief is on 0.76",
- "HUNTER_ART_LIFT_CELLS_before": 0.34,
- "HUNTER_ART_LIFT_CELLS_after": 0.345,
- "lift_note": "measured, not assumed: on the shared box the walk D character occupies rows 44..212 of its 256 tile, i.e. dead centre, where the per-direction box had it 0.5 px high \u2014 so the compensation is 0.005 squares and nothing on screen moves. U and L change size by -3.2 % / +2.3 % relative to D, which is their TRUE relative height: per-direction boxes had been normalising all three renders to the same 221 px.",
- "clipped_pct": 0.0,
- "clipped_note": "the box is the union, so nothing is cropped anywhere (the old per-direction boxes cost the loom set 0.11 % on D and 0.98 % on L/R)",
- "how_to_rebuild": "python tools/build-sheets.py --out <set> --L <tag>L --U <tag>U --D <tag>D --every 1 --frames 30 --bbox 39,67,430,456    (tags: wardenglb, wardenglb_loom, warden_search, warden_lunge, warden_caught, warden_withdraw)",
- "if_a_clip_is_re_keyed": "re-measure the union over ALL SIX sets and rebuild ALL SIX with it, then set HUNTER_ART_RADIUS_CELLS = 1.38 * 0.7175 / <new D scale> so the visible size stays 1.38 squares, and re-measure the lift the same way."
+ "how_to_rebuild": "blender -b output/blender/cast.blend --python tools/blender-cast.py -- rewalk wardenglb D,U,L --tag wardenglb_s35 (add --pitch 13 --tag wardenglb_s35_loom for the loom set) ; python tools/blender-post.py <tag> D,U,L --lift 0.90 --gamma 1.00 --bloom 0.62 --radius 7 ; python tools/build-sheets.py --out assets/hunter --L wardenglb_s35L --U wardenglb_s35U --D wardenglb_s35D --every 1 --frames 12 --box 128 --bbox 39,35,430,463",
+ "if_a_clip_is_re_keyed": "re-measure the union over ALL SIX sets, rebuild all six with it, then set HUNTER_ART_RADIUS_CELLS = 0.00773673 * side * BOX / (FIT * 2), and re-measure the lift the same way.",
+ "post": "--lift 0.90 --gamma 1.00 --bloom 0.62 --radius 7   (S35; was --lift 1.30 --gamma 0.85 --bloom 0.55)"
 }

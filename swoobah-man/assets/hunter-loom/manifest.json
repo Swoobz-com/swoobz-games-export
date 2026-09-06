@@ -1,8 +1,8 @@
 {
-  "box": 256,
-  "fit": 221,
+  "box": 128,
+  "fit": 111,
   "cols": 6,
-  "frames": 30,
+  "frames": 12,
   "fps": 24,
   "every": 1,
   "dirs": {
@@ -15,85 +15,70 @@
     "L": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 10,
-      "rows": 5,
-      "tag": "wardenglb_loomL",
-      "frames": 30
+      "bob_px_256": 19,
+      "rows": 2,
+      "tag": "wardenglb_s35_loomL",
+      "frames": 12
     },
     "U": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 12,
-      "rows": 5,
-      "tag": "wardenglb_loomU",
-      "frames": 30
+      "bob_px_256": 20,
+      "rows": 2,
+      "tag": "wardenglb_s35_loomU",
+      "frames": 12
     },
     "D": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 6,
-      "rows": 5,
-      "tag": "wardenglb_loomD",
-      "frames": 30
+      "bob_px_256": 14,
+      "rows": 2,
+      "tag": "wardenglb_s35_loomD",
+      "frames": 12
     },
     "R": {
       "common_bbox": [
         39,
-        67,
+        35,
         430,
-        456
+        463
       ],
-      "scale": 0.5652,
+      "scale": 0.2593,
       "tile_wh": [
-        221,
-        220
+        101,
+        111
       ],
-      "bob_px_256": 10,
-      "rows": 5,
-      "tag": "wardenglb_loomL (mirrored)",
-      "frames": 30
+      "bob_px_256": 19,
+      "rows": 2,
+      "tag": "wardenglb_s35_loomL (mirrored)",
+      "frames": 12
     }
-  },
-  "loom": {
-    "what": "R5 warden LOOM \u2014 the same wardenglb model, root pitched forward about its own X axis before the facing spin",
-    "pitch_deg": 13,
-    "render": "blender -b output/blender/cast.blend --python tools/blender-cast.py -- render wardenglb D,U,L 30 --pitch 13 --tag wardenglb_loom",
-    "post": "python tools/blender-post.py wardenglb_loom D,U,L --lift 1.3 --gamma 0.85 --bloom 0.55  (the SAME values assets/hunter went through; recovered by replaying the post on the shipped raws and matching output/fal/wardenglbD/f000-k.png to 0.024/255 mean abs)",
-    "sheets": "python tools/build-sheets.py --out assets/hunter-loom --L wardenglb_loomL --U wardenglb_loomU --D wardenglb_loomD --every 1 --frames 30 --bbox 39,67,430,456   (S34: the SHARED box -- see assets/hunter-clips/SHARED-BBOX.json. The per-direction boxes this used to force in were replaced when the warden got his own clips, exactly as the thief did.)",
-    "registers_with": "assets/hunter AND assets/hunter-clips/{search,lunge,caught,withdraw} -- all six sets are built on the ONE bbox [39,67,430,456] at scale 0.5652, so nothing moves or resizes when the engine cross-fades or cuts between them",
-    "clipped_by_that_bbox_pct": {
-      "D": 0.0,
-      "U": 0.0,
-      "L": 0.0,
-      "R": 0.0
-    },
-    "note": "the shared box is the UNION over walk + loom + the four clips, so NOTHING is clipped any more (the 0.11 % on D and 0.98 % on L/R the per-direction boxes cost is gone). The price is that the character fills 0.788 of its tile instead of all of it, which HUNTER_ART_RADIUS_CELLS 1.38 -> 1.752 compensates for exactly (1.752 x 0.5652 == 1.38 x 0.7175)."
   }
 }

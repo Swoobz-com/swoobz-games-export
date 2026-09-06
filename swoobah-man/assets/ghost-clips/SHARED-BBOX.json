@@ -10,5 +10,20 @@
  "radius_compensation": 1.4781,
  "GHOST_ART_RADIUS_CELLS": 1.85,
  "visible_radius_cells": 1.2516,
- "note": "ONE bbox for the ghost WALK and all four ghost CLIPS, in all four colours and all four directions, symmetric about x=256 so R stays the mirror of L. The clips overflow the walk's own box (the spook hop is 0.55 units up, the strike squash is 1.44 wide), and a clip that cuts in must not change the character's size -- so the walk was rebuilt on the union and GHOST_ART_RADIUS_CELLS was raised from 1.25 to 1.85 to keep the VISIBLE ghost at 1.25 cells (the thief's S32 precedent, assets/player-clips/SHARED-BBOX.json)."
+ "note": "S35 MATERIAL PASS + the ghost walk re-key. ONE bbox for the ghost WALK and all four ghost CLIPS, in all four colours and all four directions, symmetric about x=256 so R stays the mirror of L. UNCHANGED at [18,36,494,497]: with the new 12-frame walk, the softened `strike` and the 24/48-frame strike/spook, the measured union over all 1512 posted frames is [29,30,483,479] (side 454) -- INSIDE the shipped box, so GHOST_ART_RADIUS_CELLS stays 1.85 and the visible ghost is still 1.2516 cells. ONE bbox for the ghost WALK and all four ghost CLIPS, in all four colours and all four directions, symmetric about x=256 so R stays the mirror of L. The clips overflow the walk's own box (the spook hop is 0.55 units up, the strike squash is 1.44 wide), and a clip that cuts in must not change the character's size -- so the walk was rebuilt on the union and GHOST_ART_RADIUS_CELLS was raised from 1.25 to 1.85 to keep the VISIBLE ghost at 1.25 cells (the thief's S32 precedent, assets/player-clips/SHARED-BBOX.json).",
+ "frames": {
+  "walk": 12,
+  "taunt": 30,
+  "sprint": 12,
+  "strike": 24,
+  "spook": 48
+ },
+ "measured_union_s35": [
+  29,
+  30,
+  483,
+  479
+ ],
+ "post": "--lift 1.00 --gamma 0.94 --bloom 0.62 --radius 7   (S35; was the blender-post defaults 1.0 / 1.0 / 0.55)",
+ "how_to_rebuild": "blender -b output/blender/cast.blend --python tools/blender-cast.py -- rewalk ghost_<c> D,U,L --tag <walkTag> ; blender ... --python tools/blender-clips-ghost.py -- render <c> strike D,U,L --frames 24 --base 701 (spook: --frames 48 --base 801) ; python tools/blender-post.py <tag> D,U,L --lift 1.00 --gamma 0.94 --bloom 0.62 --radius 7 ; python tools/build-sheets.py --out <dir> --L ..L --U ..U --D ..D --every 1 --frames <n> --bbox 18,36,494,497 ; python tools/build-ghost-small.py [--clips]"
 }

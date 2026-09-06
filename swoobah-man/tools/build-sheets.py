@@ -23,6 +23,11 @@ from PIL import Image
 from scipy import ndimage
 
 BOX = 256; FIT = 221; COLS = 6
+# --box <n> (S35): build at a smaller tile, keeping the FIT/BOX ratio the engine's
+# PLAYER_ART_FIT_FRAC is. The thief and the warden were drawn at 62.9 / 67.2 px from a 256 box —
+# a 4x high-quality downscale that destroys every internal edge before it reaches the screen and
+# costs 4x the texture for nothing (docs/MOTION-QC-S35.md H4 / A3). 128 puts both under 2.2x.
+# 221/256 rounded half-up: 128 -> 111.
 
 
 def opt(name, default):
@@ -88,13 +93,17 @@ def sheet(frames, mirror=False, bbox=None):
 
 if __name__ == '__main__':
     out = opt('--out', 'assets/player'); every = int(opt('--every', '4')); count = int(opt('--frames', '30'))
+    if '--box' in sys.argv:
+        BOX = int(opt('--box', '256')); FIT = (BOX * 221 + 128) // 256
+    if '--fps' in sys.argv: FPS = int(opt('--fps', '24'))
+    else: FPS = 24
     if '--bbox' in sys.argv: FORCE_BBOX = tuple(int(v) for v in opt('--bbox', '').split(','))
     for _d in 'LUDR':
         if '--bbox-' + _d in sys.argv:
             BBOX_BY_DIR[_d] = tuple(int(v) for v in opt('--bbox-' + _d, '').split(','))
     os.makedirs(out, exist_ok=True)
     tags = {d: opt('--' + d, None) for d in 'LUDR'}
-    manifest = {'box': BOX, 'fit': FIT, 'cols': COLS, 'frames': count, 'fps': 24, 'every': every, 'dirs': {}, 'source': {}}
+    manifest = {'box': BOX, 'fit': FIT, 'cols': COLS, 'frames': count, 'fps': FPS, 'every': every, 'dirs': {}, 'source': {}}
     fl = None
     for d in 'LUD':
         if not tags[d]:
