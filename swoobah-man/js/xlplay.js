@@ -289,8 +289,24 @@
    *           reading h.t and nothing else is what keeps 13k's fake-vs-real byte-identity true.
    * At 2.0 squares a cycle: the thief runs 3.6 cycles/s, a ghost 1.8, the warden 8.1 — so both the
    * cadence AND the effective sheet frame rate scale with speed for free, and a walker that has
-   * stopped holds its pose. */
-  var WALK_CELLS_PER_CYCLE = 2.0;       // squares travelled per full walk cycle
+   * stopped holds its pose.
+   *
+   * ── S36 · HALF THE FREQUENCY ────────────────────────────────────────────────────────────────
+   * Tim, on the S35 gait: "elke stap ziet er nu een beetje te derpy uit, te veel bounce up op alle
+   * characters; kunnen we een soort meer inktvis-achtige in-het-water motion hebben — beetje
+   * hetzelfde wat hij nu doet maar slomer en minder vaak." The SHEET answers the bounce (one squid
+   * pulse per cycle instead of two footfalls, half the vertical travel — the GLIDE_* block in
+   * tools/blender-cast.py); this constant answers "minder vaak". 2.0 -> 4.0 squares a cycle halves
+   * every walker's cadence: the thief 3.6 -> 1.8 cycles/s, a ghost 1.8 -> 0.9, and — with his own
+   * constant below — the warden 8.1 -> 2.0. Nothing about the walker's SPEED changes; this is the
+   * sheet's phase and nothing else. */
+  var WALK_CELLS_PER_CYCLE = 4.0;       // squares travelled per full walk cycle (S35: 2.0)
+  /* The warden is the exception, and he has to be: his speed is 1000/HUNTER_STEP_MS = 16.1 squares
+   * a second, four and a half times the thief's, so the SHARED constant would pulse him at 4.0
+   * cycles/s — 48 sheet frames a second, a strobe on a 60 Hz panel and the exact "te vaak" Tim was
+   * looking at. He is also the heavy one: 8.0 squares a cycle puts him at 2.0 pulses/s, slower than
+   * the thief in absolute terms, which is what a big body in water should read as. */
+  var HUNTER_WALK_CELLS_PER_CYCLE = 8.0;
   var WALK_CELLS_WRAP = 1024;           // walkCells is kept inside this (a multiple of the cycle, so
                                         // the phase is continuous across the wrap) — a float that
                                         // grows for an hour loses the low bits the phase lives in
@@ -376,7 +392,23 @@
    * module constant and every phase is a function of play.clockMs or the walker's own state. */
   var ALIVE_START_MS = 140;             // anticipation: squash then stretch as the walk begins
   var ALIVE_STOP_MS = 240;              // settle: an overshoot that eases out when the walk ends
-  var ALIVE_SQUASH = 0.12;              // scale amplitude of the start/stop beats
+  /* S36 · 0.12 -> 0.06, and the LEAN deliberately left at 5. ALIVE_SQUASH was tuned against the S35
+   * sheet, whose walk cycle changed the thief's drawn HEIGHT by 5.9 px; the glide sheet changes it by
+   * 2.96, so unchanged it became the loudest thing on the board — 12 % of a 63 px sprite is 7.6 px
+   * inside 140 ms, i.e. 2.6x the whole walk cycle's height change in a quarter of the time.
+   * Photographed in a real render before the change (`output/motion-qc/glide-startstop-before-E1.png`,
+   * frames 14-25): he visibly POPS up out of a squat as the walk begins, which is exactly the derp
+   * the sheet had just lost. After (`glide-startstop.png` / `_look-start.png`): the height holds.
+   * The lean was halved to 3 in the same pass and PUT BACK, because the camera gate said so and the
+   * reason is worth writing down: 1a ("not a flat disc: 3 luminance clusters, smallest >= 5 % of the
+   * body") went RED at 3 deg — L 0.036 / R 0.034 against 0.149 / 0.131 in S35. Measured on the SHEET
+   * TILES themselves the S36 art is NOT flatter (worst smallest-cluster mass L 0.138 vs S35's 0.117,
+   * D 0.102 vs 0.106), so what 1a lost was not shading: at 63 drawn px a chunk of that third cluster
+   * is the DARK EDGE the lean's own rotation resamples into the sprite. Bisected — squash 0.06 with
+   * lean 5 is 13/13 GREEN, squash 0.12 with lean 3 is red. The lean is a steady tilt while walking,
+   * not a beat, so it is not what read as derp; the start squash was.
+   * Presentation only; nothing here is money-relevant and none of it is read by the seal. */
+  var ALIVE_SQUASH = 0.06;              // scale amplitude of the start/stop beats (S35: 0.12)
   var ALIVE_LEAN_DEG = 5;               // lean into the direction of travel while walking
   var ALIVE_BREATH_HZ = 0.9;            // idle breath
   var ALIVE_BREATH = 0.03;              // its amplitude
@@ -619,7 +651,14 @@
 
   /* THE HUNTER — blood. Same rim treatment as the player so it reads over the
    * orange lava as well as over the stone. */
-  var HUNTER_FILL = '#6f606d';           // S32: the DECLARED drawn colour = the warden's annulus ink off gate 1c (111,96,109); the blood disc below is the placeholder
+  /* S36: `#6f606d` -> `#978384`. The DECLARED drawn colour = the warden's annulus ink off play-gate
+   * 1c, and 1c fails it at more than 55 away. Nothing about his material changed this session, but
+   * his walk cycle is now 8.0 squares long instead of 2.0, so the gate's fixed sampling instant lands
+   * on a different phase of it and measures a different mean ink: rgb(140,125,131) -> rgb(151,131,132),
+   * i.e. 46.8 -> 57.6 from the old declaration and RED. Same class as S35's PLAYER_FILL drift — a
+   * declared-colour constant nothing draws still gates, and it is updated WITH the art. The
+   * placeholder disc drawn before the sheets load is the only thing that reads it. */
+  var HUNTER_FILL = '#978384';           // the warden's measured annulus ink (151,131,132)
   var HUNTER_PLACEHOLDER_FILL = '#ff5d5d';
   var HUNTER_CORE = '#ffe3e3';
   var HUNTER_RIM = 'rgba(16,2,4,0.88)';
@@ -2756,7 +2795,7 @@
      * every HUNTER_STEP_MS at a speed the hunter rule holds constant, so h.t / HUNTER_STEP_MS IS
      * the distance he has walked in squares — which keeps this a pure function of h.t and nothing
      * else, exactly as 13k requires (a fake Buster and a real one are the same picture). */
-    var hph = ht / HUNTER_STEP_MS / WALK_CELLS_PER_CYCLE;
+    var hph = ht / HUNTER_STEP_MS / HUNTER_WALK_CELLS_PER_CYCLE;
     var frame = Math.floor(hph * PLAYER_ART_FRAMES) % PLAYER_ART_FRAMES;
     var rise = 0.5 - 0.5 * Math.cos(hph * TAU);
     var lift = HUNTER_ART_LIFT_CELLS * s + rise * HUNTER_ART_BOB_FRAC * ra;

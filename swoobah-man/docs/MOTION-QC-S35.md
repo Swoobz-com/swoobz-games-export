@@ -494,3 +494,117 @@ The ghosts' walk and their four clips are **not** touched by this build: `assets
   RC1 to RC3 are closed, and only then deciding.
 * **`prefers-reduced-motion` is still implemented nowhere** (section 6, row 7) and **no mobile
   frame-time reading exists** (section 8). Neither is a motion tune; both are missing gates.
+
+
+---
+
+# S36 · THE GLIDE — A1 IS SUPERSEDED (2026-09-06)
+
+Tim, looking at the S35 gait: *"elke stap ziet er nu een beetje te derpy uit, te veel bounce up op alle
+characters; kunnen we een soort meer inktvis-achtige in-het-water motion hebben — beetje hetzelfde wat
+hij nu doet maar slomer en minder vaak."*
+
+S35's A1 asked for **≥ 5 px** of vertical travel, because the walk before it was DEAD at 1.4 px. It
+overshot: a two-footfall cycle at 3.6 cycles/s with 5.4–7.4 px of bounce is a HOP. **A1 is replaced by
+a BAND** — the floor is still there (the S34 walk must never come back) but there is now a ceiling.
+
+| | S34 (dead) | S35 (hop) | **S36 band** | S36 measured |
+|---|---|---|---|---|
+| vertical p-p, drawn px | 1.4 | 5.4–7.4 | **2.5 – 3.5** | 3.14 – 3.37 |
+| lateral p-p, drawn px | 0.04 | 2.4–3.8 | **1.5 – 2.5** | 1.58 – 2.36 |
+| silhouette area p-p | 3 % | 13–31 % | **6 – 10 %** | 5.4 – 9.1 % |
+| beats per cycle | 1 | 2 | **1** | 1 |
+| vertical rise, share of the cycle | — | — | **≤ 0.35** | **0.333** on every body, every facing |
+| roll | 0 | ± 4° | **± 2°** | ± 2° |
+
+The last row is the whole idea, and it is what a slower sinusoid alone does NOT give you: the profile
+must be a **PULSE**. The body jets up over a third of the cycle and coasts back down over the other
+two thirds — asymmetry **2.0** (fall ÷ rise), measured as the position of the centroid's peak inside
+the 12-frame sheet: **frame 4 of 12**, every body, every facing.
+
+## The key recipe — `tools/blender-cast.py`, the `GLIDE_*` block + `animate()`
+
+Every term is a function of `t = (f-1)/n` and every one of them is **zero and stationary at t = 0**,
+so the cycle closes and **frame 1 is still exactly the rest pose** — proven, not asserted: all 21
+re-rendered raws (thief / warden / loom D,U,L and four ghosts D,U,L) have an `f000.png`
+byte-identical (0/255) to their S35 raw, and every shipped walk sheet's frame-0 TILE is
+byte-identical to the S35 one, so the anchor law (walk f0 == every clip f0) is untouched.
+
+* `_pulse(t, rise, lag)` — flat 0 until `lag`, raised-cosine up to 1 at `lag+rise`, raised-cosine
+  down to 0 at t = 1. The asymmetry lives here.
+* `_glide(t, start)` — a sin² lobe over the COAST only, zero at both of its ends: the mantle refilling.
+* **BOB** `hover · GLIDE_BOB_GAIN · _pulse(t, 0.30)` — one jet a cycle, quick up, long eased fall.
+* **SQUASH** `squash · GLIDE_SQUASH_GAIN · (_pulse(t, 0.16) − GLIDE_STRETCH_FRAC · _glide(t, 0.16))`
+  — the contraction LEADS the lift (0.16 against 0.30: it is what causes it), and goes negative
+  through the coast as a slight stretch.
+* **the scale is no longer area-preserving.** S35 used `(1+sq, 1+sq, 1−1.4sq)`, a classic
+  squash-and-stretch bulge — and measured, that is nearly invisible in projection: a **22 %**
+  z-squash moved the drawn silhouette by **6 %**, because the xy widening gave back what the height
+  lost. A squid contracts, it does not bulge. `GLIDE_WIDE 0.25` keeps a hint of the bulge, and an
+  **11 %** squash-down now reads harder on screen than S35's 22 % did.
+* **SWAY / SURGE** one lateral and one fore-aft drift a cycle. The surge is what gives an L/R-facing
+  walker any lateral SCREEN motion at all (unchanged reasoning from S35, halved rate).
+* **ROLL** ± 2° about the travel axis, counter-phase to the sway. **PITCH** on the pulse envelope,
+  not a sinusoid.
+* **HEM** `hem_base + GLIDE_HEM_AMP · _pulse(t, 0.30, 0.10)` — the skirt at 1× and LAGGING the body
+  by a tenth of a cycle. Two things fell out of wiring it: (a) `rewalk` had always rebuilt the ghost
+  spec with `hem=None`, so every re-rendered ghost walk since S32 played whatever hem curve was baked
+  into `cast.blend` at build time; (b) that baked curve **does not close over 12 frames** — sampled,
+  it ran 0.500 → 0.997 → 0.794 and then JUMPED back to 0.500 every cycle. The glide path looks the key
+  up on `ghost_<colour>_body` and pulses AROUND its frame-1 value (0.500), which keeps f0
+  byte-identical and closes the loop at the same time.
+
+### Per-body scalars (they live in the SPEC, not in the gains)
+
+| body | knob | why |
+|---|---|---|
+| thief (`GLB_SPEC`) | — | the reference |
+| warden (`WARDEN_SPEC`) | `glide_k` **0.90** | same rig, same hover/squash/tilt — but DRAWN 16 % bigger (73.3 px vs 63.2), so identical keys measured 3.7 px against the 3.5 ceiling |
+| ghosts (`GHOST_SPEC`) | `glide_k` **0.76**, `glide_sq` **1.70** | built with hover 0.13 / squash 0.05 against 0.10 / 0.04, and drawn 13 % bigger again; and a ghost is a smooth dome, so a given z-squash moves 34 % of it into drawn area where the thief moves 50 % |
+
+`SWOOBAH_GAIT=s35` routes `animate()` to `animate_s35()`, the S35 keying kept verbatim. Control run:
+`SWOOBAH_GAIT=s35 … rewalk thiefglb D --tag _gaitctrl_thief` reproduces `output/blender/thiefglb_s35/D/`
+at **0/255** on all 12 frames — so a glide render differs by the KEYS and by nothing else.
+
+## The engine side — `js/xlplay.js`, cycle constants only
+
+* `WALK_CELLS_PER_CYCLE` **2.0 → 4.0**: thief 3.6 → **1.8** cycles/s, a ghost 1.8 → **0.9**.
+* `HUNTER_WALK_CELLS_PER_CYCLE` **8.0** (new): the warden runs at 16.1 squares/s, so the shared
+  constant would pulse him at 4.0 cycles/s = 48 sheet frames a second, a strobe on a 60 Hz panel and
+  the exact "te vaak". At 8.0 he is at **2.0** pulses/s — slower than the thief in absolute terms,
+  which is what a heavy body in water should read as.
+* `ALIVE_SQUASH` **0.12 → 0.06**. `ALIVE_LEAN_DEG` stays **5**.
+
+### The engine beat DID re-add the derp — and only half of it did
+
+With the sheet calmer, E1's start beat became the loudest thing on the board: 12 % of a 63 px sprite
+is 7.6 px of height inside 140 ms — **2.6× the whole walk cycle's height change in a quarter of the
+time**. Photographed before the change (`output/motion-qc/glide-startstop-before-E1.png`, frames
+14–25): the thief visibly POPS up out of a squat as the walk begins. Halved, the height holds
+(`glide-startstop-strip.png`).
+
+The lean was halved to 3° in the same pass and **put back to 5°**, and the reason is worth banking:
+the camera gate's **1a** ("3 luminance clusters, smallest ≥ 5 % of the body") went RED at 3° —
+L 0.036 / R 0.034 against S35's 0.149 / 0.131. Measured on the SHEET TILES themselves the S36 art is
+not flatter at all (worst smallest-cluster mass L **0.138** vs S35's 0.117, D 0.102 vs 0.106), so what
+1a lost was not shading: **at 63 drawn px a chunk of that third cluster is the dark edge the lean's
+own rotation resamples into the sprite.** Bisected: squash 0.06 + lean 5 is 13/13 GREEN; squash 0.12 +
+lean 3 is red. The lean is a steady tilt while walking, not a beat, so it was never the derp.
+
+## Instruments
+
+* `output/motion-qc/mqc-amp.mjs` — unchanged; the amplitude table of record (`_amp-s36.txt`).
+* `output/motion-qc/mqc-glide.mjs` — NEW: the real headed browser at true size. 3 s of the thief
+  walking, a ghost patrolling, the warden approaching (script **B**, so there IS an approach long
+  enough to photograph — the default script catches inside half a second), and a start/stop burst.
+  Writes `glide-<subject>-strip.png` (contact strips), `glide-<subject>.gif` (2× slow) and
+  `glide-live.json`.
+
+## Left above / below a band
+
+* `warden.loom D` area **5.4 %** and `warden.walk D` **6.0 %** — the loom is a 13°-pitched sheet and
+  its D silhouette is the least sensitive of the twelve; every other body/facing lands 6.0–9.1 %.
+* The 6–10 % area band and a "3–4 % squash-down" are **not simultaneously reachable** on these bodies.
+  Measured, the drawn area responds to about half the geometric change, so 6–10 % needs an ≈11 %
+  z-squash, not 4 %. The band was chosen over the adjective; the number is written down here so
+  nobody re-derives it.

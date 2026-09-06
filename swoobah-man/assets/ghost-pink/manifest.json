@@ -24,9 +24,9 @@
         221,
         214
       ],
-      "bob_px_256": 41,
+      "bob_px_256": 10,
       "rows": 2,
-      "tag": "ghost_pinkL",
+      "tag": "ghost_s36_pinkL",
       "frames": 12
     },
     "U": {
@@ -41,9 +41,9 @@
         221,
         214
       ],
-      "bob_px_256": 39,
+      "bob_px_256": 10,
       "rows": 2,
-      "tag": "ghost_pinkU",
+      "tag": "ghost_s36_pinkU",
       "frames": 12
     },
     "D": {
@@ -58,9 +58,9 @@
         221,
         214
       ],
-      "bob_px_256": 39,
+      "bob_px_256": 10,
       "rows": 2,
-      "tag": "ghost_pinkD",
+      "tag": "ghost_s36_pinkD",
       "frames": 12
     },
     "R": {
@@ -75,18 +75,10 @@
         221,
         214
       ],
-      "bob_px_256": 41,
+      "bob_px_256": 10,
       "rows": 2,
-      "tag": "ghost_pinkL (mirrored)",
+      "tag": "ghost_s36_pinkL (mirrored)",
       "frames": 12
     }
-  },
-  "art_radius_cells": 1.85,
-  "shared_bbox_512": [
-    18,
-    36,
-    494,
-    497
-  ],
-  "scale_note": "drawn radius in board squares (the 256 box spans 2*r squares). 1.85 is the BOX radius: walk + clips share one bbox, so the VISIBLE ghost is still the 1.25 cells settled in S32 -- see assets/ghost-clips/SHARED-BBOX.json."
+  }
 }

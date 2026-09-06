@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟥 SESSION 35 first (art + motion QC then BUILT: the walks were dead and are re-rendered with a real gait at a 128 box, the product had zero specular pixels and the whole cast now has glossy materials + a five-light rig + shader rim, the ghosts have four clean colours and the hem bug is fixed, the MAP is graded in place with lava + ghost house stencilled, hit/tik flash bugs fixed with a new gate; camera 13/13, play 68/68 on the graded board; Tim has seen none of it), then 🟧 SESSION 34 (EVERY character has its own Blender rig now — warden search/lunge/caught/withdraw, ghosts taunt/sprint/strike/spook in four colours, shared bboxes with compensated radii; the 1b/7a rope flake was a LILAC SQUARE = drawImage on an undecoded sheet, fixed with litSprite; camera 13/13, play 68/68; Tim has not seen any of it in the browser yet), then 🟨 SESSION 33 (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟩 SESSION 36 first (THE GLIDE: Tim called the S35 gait too bouncy; every walker now pulses once per cycle like a squid, half the frequency, 3.2 px instead of 5–7; E1 start squash halved; camera 13/13, play 68/68), then 🟥 SESSION 35 (art + motion QC then BUILT: the walks were dead and are re-rendered with a real gait at a 128 box, the product had zero specular pixels and the whole cast now has glossy materials + a five-light rig + shader rim, the ghosts have four clean colours and the hem bug is fixed, the MAP is graded in place with lava + ghost house stencilled, hit/tik flash bugs fixed with a new gate; camera 13/13, play 68/68 on the graded board; Tim has seen none of it), then 🟧 SESSION 34 (EVERY character has its own Blender rig now — warden search/lunge/caught/withdraw, ghosts taunt/sprint/strike/spook in four colours, shared bboxes with compensated radii; the 1b/7a rope flake was a LILAC SQUARE = drawImage on an undecoded sheet, fixed with litSprite; camera 13/13, play 68/68; Tim has not seen any of it in the browser yet), then 🟨 SESSION 33 (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -177,6 +177,46 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 `spec-vs-artwork-agreement-gate`.
 
 ---
+
+# 🟩 SESSION 36 (2026-09-06) — THE GLIDE: Tim called the S35 gait "te derpy, te veel bounce"; every walker now moves like a squid in water. Read this first.
+
+*Tim, verbatim: "elke stap ziet er nu een beetje te derpy uit, te veel bounce up op alle characters; kunnen we een soort meer inktvis-achtige
+in-het-water motion hebben, beetje hetzelfde wat hij nu doet maar slomer en minder vaak". One opus builder, orchestrator-verified. HEAD at
+open = `b4b4393` (S35 part 2).*
+
+## 0 · What changed
+- **The gait recipe** (`tools/blender-cast.py`, `GLIDE_*` block, rewritten `animate()`; S35 reachable behind `SWOOBAH_GAIT=s35`, control
+  0/255 thief + warden, ghost 3 px at ±2 on one frame = EEVEE noise): ONE jet per cycle — `_pulse(t, rise 0.30)` raised-cosine up, long eased
+  fall (rise 0.333 / fall 0.667 of the cycle, asymmetry 2.0, vertical peak at frame 4 of 12), a `_glide` sin² lobe over the coast (the mantle
+  refilling), squash leads the lift and stretches through the coast, roll ±2° (was ±4°), hem at 1× LAGGING 0.10 (the mantle trails). Every
+  term is zero AND stationary at t=0, so frame 0 stays the rest pose byte-identically.
+- **The squash finding**: S35's `(1+sq, 1+sq, 1−1.4sq)` bulge is nearly area-preserving in projection — a 22 % z-squash moved the silhouette
+  by only 6 %. With xy widening cut to 0.25, an 11 % squash-down now reads harder than S35's 22 % did. Per-body scalars: warden `glide_k 0.90`
+  (drawn 16 % bigger), ghosts `glide_k 0.76`, `glide_sq 1.70`.
+- **Latent ghost bug fixed**: `rewalk` had always passed `hem=None`, so every re-rendered ghost walk since S32 played the hem curve baked into
+  cast.blend, which does NOT close over 12 frames (0.500 → 0.997 → 0.794, a jump every cycle). The glide hem pulses around its frame-1 value.
+- **Engine (presentation constants only)**: `WALK_CELLS_PER_CYCLE 2.0 → 4.0` (thief 1.8 cycles/s, ghosts 0.9), new `HUNTER_WALK_CELLS_PER_CYCLE 8.0`
+  (2.0 pulses/s — at the shared 4.0 he'd strobe at 48 sheet-fps; heavy body = slower in absolute terms), `ALIVE_SQUASH 0.12 → 0.06` (E1's start
+  squash had become the loudest thing on the board: 7.6 px in 140 ms = 2.6× the whole cycle's height change; photographed
+  `glide-startstop-before-E1.png`), `HUNTER_FILL #6f606d → #978384` (declared-colour drift again: an 8-square cycle puts the gate's sampling
+  instant on another phase; 1c read 57.6 vs the 55 ceiling on the first run). The lean stays 5°: at 3° camera-gate 1a went RED (the third
+  luminance cluster at 63 px is partly the dark edge the lean's rotation resamples in — measured on the tiles the art is NOT flatter);
+  bisected: squash 0.06 + lean 5 = 13/13.
+- Radii unchanged (unions stayed inside the shared boxes); clip sheets untouched; 21 re-rendered raws f000 byte-identical to S35.
+
+## 1 · Numbers (`output/motion-qc/_amp-s36.txt`; band: vert 2.5–3.5 px, lateral 1.5–2.5, area 6–10 %, rise ≤ 35 %)
+thief D/L/U vert 5.40/6.59/5.36 → **3.19/3.28/3.25**, lateral → 2.02/1.88/1.88, area 15/13/12 → **7.2/8.7/8.9 %** · warden 6.23/7.38 → 3.33/3.33,
+area 17/15 → 6.0/7.0 · loom 6.26 → 3.31, area 27 → 5.4 · ghosts ×4 7.2–7.3 → **3.14–3.37**, area 27–31 → **7.2–9.1 %**. Two marginal area
+misses (warden walk D 6.0, loom D 5.4). Honest tension: "6–10 % area" and "a 3–4 % squash" are not both reachable — drawn area responds to
+about half the geometric change, so the band needs ≈11 % z-squash; the measured band was kept and written down.
+
+## 2 · Gates
+`_qa-ghost-trace` 6/6 (+ both controls) · `_qa-hunter-clip` 8/8 (+ control) · `_qa-hit-visible` 5/5 (+ control) · camera **13/13**
+(`_camgate-s36.txt`, 2a min consecutive-crop diff 10.28 vs 0.5 floor) · play **68/68 · 943 s** (`_playgate-s36.txt`, 15/15 controls red).
+
+## 3 · Look (Tim): `output/motion-qc/glide-{thief,ghost,warden,startstop}.gif` (2× slow) + `-strip.png`; live on 5188 `/boardxl.html`.
+Everything from S35 §5 stays open (warden brown-gold vs obsidian, map magenta strength, thief size next to ghosts, strike/lunge key values,
+violet–pink ΔE, prefers-reduced-motion, mobile fps, build-boardmap spawn drift).
 
 # 🟥 SESSION 35 (2026-09-06) — ART + MOTION QC, THEN BUILT: THE WALKS WERE DEAD, THE PRODUCT HAD NO SPECULAR, THE MAP IS GRADED, THE CAST IS GLOSSY. Read this first; it is the zero-context brief.
 

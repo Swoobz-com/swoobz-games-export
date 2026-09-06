@@ -626,11 +626,134 @@ WALK_SURGE_FRAC = 0.60    # of hover, local Y, +/-
 WALK_ROLL_DEG = 4.0       # about the travel axis, +/-
 
 
-def animate(root, spec, frames=None):
-    """The walk cycle, keyed on the root over `frames` frames (frames+1 == frame 1, frame 1 = rest).
+# ------------------------------------------------------------------ S36 · THE GLIDE (squid pulse)
+# Tim, looking at the S35 gait: "elke stap ziet er nu een beetje te derpy uit, te veel bounce up op
+# alle characters; kunnen we een soort meer inktvis-achtige in-het-water motion hebben -- beetje
+# hetzelfde wat hij nu doet maar slomer en minder vaak."
+#
+# So: the same CHARACTER of motion, half the frequency, no footfall beats. A squid does not step; it
+# PULSES and then GLIDES. One contraction per cycle, then a long eased coast. Concretely:
+#   PULSE   one beat per cycle (`ph`, never `2*ph`), and it is ASYMMETRIC: the mantle fires over
+#           GLIDE_RISE of the cycle and the body coasts back down over the remaining ~70 %. That
+#           asymmetry is the whole read -- a symmetric sinusoid at half the rate is just a slower
+#           hop. `_pulse(t, rise, lag)` is the shape: flat 0 until `lag`, a raised-cosine rise to 1
+#           at lag+rise, a raised-cosine fall back to 0 at t = 1. Zero AND flat at both ends, so the
+#           loop closes and FRAME 1 IS STILL EXACTLY THE REST POSE (the anchor law: walk f0 == every
+#           clip f0, and the camera gate's 2b "parked = only the breath moves").
+#   SQUASH  the contraction itself, leading the lift slightly (GLIDE_SQ_RISE < GLIDE_RISE), plus a
+#           gentle STRETCH in the middle of the glide (`_glide()`, a sin^2 lobe that is zero at both
+#           ends of the coast) -- the mantle refilling.
+#   SWAY    one lateral drift per cycle, sinusoidal, and SURGE one fore-aft drift: for an L/R-facing
+#           walker the fore-aft axis IS the screen's horizontal, so the surge is what gives him any
+#           lateral screen motion at all (unchanged reasoning from S35, halved rate).
+#   ROLL    +/- GLIDE_ROLL_DEG about the travel axis, counter-phase to the sway. 2 deg, not 4.
+#   HEM     the skirt key at 1x and LAGGING the body by GLIDE_HEM_LAG of a cycle -- the mantle
+#           trails. For the ghosts that trailing skirt-flare on the pulse IS the "in water" read.
+# The acceptance band moved with it (docs/MOTION-QC-S35.md A1 is superseded): vertical 2.5-3.5 px
+# peak-to-peak at the drawn size, lateral 1.5-2.5, area 6-10 %, and the vertical profile must be a
+# pulse (rise <= 35 % of the cycle). The dead S34 walk was 1.4 px; S35 was 5.4-7.4.
+GLIDE_RISE = 0.30         # of a cycle: the jet. <= 0.35 is the acceptance; the fall is the other 70 %
+GLIDE_SQ_RISE = 0.16      # the contraction leads the lift -- it is what CAUSES it
+GLIDE_HEM_LAG = 0.10      # the skirt trails the body by a tenth of a cycle -- the mantle TRAILS
+GLIDE_HEM_AMP = 0.50      # of the shape key's throw, on top of its rest value
+GLIDE_BOB_GAIN = 2.15     # x hover. S35 was 4.0 at two beats and measured 5.4-7.4 px
+GLIDE_SQUASH_GAIN = 2.00  # x squash. NB the scale below is no longer area-preserving, so this is
+                          # a much smaller number than S35's 4.0 and shows MORE: 6 % squash-down, not 22 %
+GLIDE_WIDE = 0.25        # how much of the squash the body gives back as width (S35: 1.0)
+GLIDE_STRETCH_FRAC = 0.55 # of the squash, as a stretch through the middle of the coast
+GLIDE_SWAY_FRAC = 0.62    # of hover, local X, +/-
+GLIDE_SURGE_FRAC = 0.52   # of hover, local Y, +/-
+GLIDE_ROLL_DEG = 2.0      # about the travel axis, +/-  (S35: 4.0)
+GLIDE_PITCH_GAIN = 1.60   # x the old 0.4 tilt factor, and on the PULSE envelope, not a sinusoid
+GAIT = os.environ.get('SWOOBAH_GAIT', 'glide')   # SWOOBAH_GAIT=s35 -> the shipped S35 two-beat walk
 
-    See the WALK_* block above for what each term is and why. `frames` defaults to WALK_FRAMES; pass
-    FRAMES (30) to reproduce the S32-S34 cadence at the S35 amplitudes."""
+
+def _pulse(t, rise, lag=0.0):
+    """The squid beat: 0 on [0, lag], a raised-cosine rise to 1 at lag+rise, a raised-cosine fall
+    back to 0 at t = 1. Zero and stationary at t = 0 and t = 1, so the cycle loops and frame 1 is
+    the rest pose exactly; `rise` sets the asymmetry (0.30 = a jet a third of the cycle long and a
+    coast twice that)."""
+    if t <= lag: return 0.0
+    u = t - lag
+    if u < rise: return 0.5 - 0.5 * math.cos(math.pi * u / rise)
+    fall = 1.0 - lag - rise
+    if fall <= 0: return 0.0
+    return 0.5 + 0.5 * math.cos(math.pi * min(1.0, (u - rise) / fall))
+
+
+def _glide(t, start):
+    """A sin^2 lobe over the COAST only -- zero at t = start and at t = 1, peaking halfway between.
+    The mantle refilling: a small stretch through the middle of the glide."""
+    if t <= start or start >= 1.0: return 0.0
+    return math.sin(math.pi * (t - start) / (1.0 - start)) ** 2
+
+
+def animate(root, spec, frames=None):
+    """The GLIDE cycle (S36), or the S35 two-beat walk when SWOOBAH_GAIT=s35.
+
+    See the GLIDE_* block above for what each term is and why. `frames` defaults to WALK_FRAMES."""
+    if GAIT == 's35':
+        return animate_s35(root, spec, frames)
+    sc = bpy.context.scene
+    n = frames or WALK_FRAMES
+    body, hem, emit = spec['body'], spec['hem'], spec['emit']
+    # `glide_k` scales this body's own hover/squash into the glide. The four ghosts were built with
+    # hover 0.13 / squash 0.05 against the GLB cast's 0.10 / 0.04, and the ghost is drawn 13 % bigger
+    # on top of that, so the SAME gains put them a third over the band. Those two spec numbers cannot
+    # move (animate_s35 must keep reproducing the shipped raws off them), so the multiplier lives
+    # here instead. Measured, not guessed -- see the S36 table in docs/MOTION-QC-S35.md.
+    k = spec.get('glide_k', 1.0)
+    hov = spec['hover'] * k
+    sqa = spec['squash'] * k * spec.get('glide_sq', 1.0)   # `glide_sq` on top, for a body whose
+    # silhouette damps the contraction more than the GLB cast's: the ghost is a smooth dome, so a
+    # given z-squash moves 34 % of it into drawn area where the thief moves 50 %. Measured.
+    # The skirt pulses AROUND whatever it already reads at frame 1, never from 0: the shipped ghosts'
+    # baked hem curve sits at 0.500 there (measured), and the anchor law is "walk f0 == every clip
+    # f0" -- keying the hem to 0 at frame 1 changes the rest pose and breaks it. Reading the base off
+    # the curve keeps f0 byte-identical AND closes the loop, which the baked curve did not: sampled
+    # over 12 frames it ran 0.500 -> 0.997 -> 0.794 and then JUMPED back to 0.500 every cycle.
+    hem_base = 0.0
+    if hem is not None:
+        sc.frame_set(1); hem_base = float(hem.value)
+    for f in range(1, n + 2):
+        t = (f - 1) / n; ph = 2 * math.pi * t
+        sc.frame_set(f)
+        p = _pulse(t, GLIDE_RISE)                     # the jet: quick up, long eased fall
+        ps = _pulse(t, GLIDE_SQ_RISE)                 # the contraction, leading it
+        g = _glide(t, GLIDE_SQ_RISE)                  # the coast's refill stretch
+        bob = hov * GLIDE_BOB_GAIN * p
+        sway = hov * GLIDE_SWAY_FRAC * math.sin(ph)
+        surge = hov * GLIDE_SURGE_FRAC * math.sin(ph)
+        root.location = (sway, surge, bob)
+        # sq > 0 is the SQUASH (wider, shorter): the pulse. The glide lobe takes it negative = a
+        # slight stretch. Both are zero at t = 0, which is what keeps frame 1 the rest pose.
+        sq = sqa * GLIDE_SQUASH_GAIN * (ps - GLIDE_STRETCH_FRAC * g)
+        # S35 scaled (1+sq, 1+sq, 1-1.4sq) -- a classic squash-and-stretch BULGE, which is very
+        # nearly AREA-PRESERVING in projection: measured, a 22 % z-squash moved the drawn silhouette
+        # by 6 %, because the xy widening gave back what the height lost. A squid does not bulge; its
+        # mantle CONTRACTS. GLIDE_WIDE 0.25 keeps a hint of the bulge and lets the contraction show
+        # as area, so a 6 % squash-down reads harder on screen than S35's 22 % did.
+        root.scale = (1 + GLIDE_WIDE * sq, 1 + GLIDE_WIDE * sq, 1 - 1.4 * sq)
+        pitch = math.radians(spec['tilt']) * (p - 0.5 * g) * 0.4 * GLIDE_PITCH_GAIN
+        roll = math.radians(GLIDE_ROLL_DEG) * -math.sin(ph)
+        root.rotation_euler = (pitch, roll, root.rotation_euler.z)
+        root.keyframe_insert('location', frame=f); root.keyframe_insert('scale', frame=f)
+        root.keyframe_insert('rotation_euler', index=0, frame=f)
+        root.keyframe_insert('rotation_euler', index=1, frame=f)
+        if hem is not None:
+            hem.value = hem_base + GLIDE_HEM_AMP * _pulse(t, GLIDE_RISE, GLIDE_HEM_LAG)
+            hem.keyframe_insert('value', frame=f)
+        if emit:
+            n_ = emit.node_tree.nodes['EMIT']
+            n_.inputs['Strength'].default_value = spec.get('emit_base', 4.0) * (1 + 0.35 * (0.5 - 0.5 * math.cos(ph + math.pi)))
+            n_.inputs['Strength'].keyframe_insert('default_value', frame=f)
+    sc.frame_set(1)
+
+
+def animate_s35(root, spec, frames=None):
+    """The SHIPPED S35 walk, kept verbatim as the control: SWOOBAH_GAIT=s35 re-renders it and it
+    must reproduce output/blender/{thiefglb_s35,wardenglb_s35,ghost*}/ byte for byte, which is what
+    proves a glide render differs by the KEYS and by nothing else."""
     sc = bpy.context.scene
     n = frames or WALK_FRAMES
     body, hem, emit = spec['body'], spec['hem'], spec['emit']
@@ -753,8 +876,17 @@ GLB_SPEC = {'body': None, 'hem': None, 'emit': None, 'hover': 0.10, 'squash': 0.
 # and the PROCEDURAL ghost's — build_ghost() hands back different numbers, and the shipped ghost
 # sheets (assets/ghost-<colour>, tag `ghost`) are the procedural body, not the GLB one. Verified by
 # reading ghost_cyan_root's saved fcurves at frames 1/8/16/24: hover 0.13, squash 0.05.
-GHOST_SPEC = {'body': None, 'hem': None, 'emit': None, 'hover': 0.13, 'squash': 0.05, 'tilt': 4.0}
-SPECS = {'glb': GLB_SPEC, 'ghost': GHOST_SPEC}
+GHOST_SPEC = {'body': None, 'hem': None, 'emit': None, 'hover': 0.13, 'squash': 0.05, 'tilt': 4.0,
+              # S36: the ghost's own hover/squash are 30 %/25 % over the GLB cast's and he is drawn
+              # 13 % bigger again -- unscaled he measured 4.1 px / 12.5 % against a 2.5-3.5 / 6-10
+              # band. 0.70 is the measured landing, not a guess.
+              'glide_k': 0.76, 'glide_sq': 1.70}
+# The WARDEN is the same GLB rig as the thief and the same hover/squash/tilt -- what differs is
+# that he is DRAWN 16 % bigger (73.3 px against 63.2), so the identical keys measure 3.7 px of
+# vertical travel against the thief's 3.1 and put him over the band's 3.5 ceiling. His glide_k is
+# the only thing in here that is his; every S35/--old control still reads GLB_SPEC's numbers.
+WARDEN_SPEC = dict(GLB_SPEC, glide_k=0.90)
+SPECS = {'glb': GLB_SPEC, 'warden': WARDEN_SPEC, 'ghost': GHOST_SPEC}
 
 
 def rewalk(who, dirs='D,U,L', frames=None, pitch=0.0, tag=None, old=False, spec='glb'):
@@ -771,7 +903,19 @@ def rewalk(who, dirs='D,U,L', frames=None, pitch=0.0, tag=None, old=False, spec=
     """
     n = (frames or (FRAMES if old else WALK_FRAMES))
     root = bpy.data.objects[who + '_root']
-    (animate_old if old else animate)(root, dict(SPECS[spec]), n)
+    sp = dict(SPECS['glb' if (old or GAIT == 's35') and spec == 'warden' else spec])
+    if not old and GAIT != 's35' and spec == 'ghost':
+        # S36 · THE SKIRT. build_ghost() gives the body a 'hem_sway' shape key and build_all() keyed
+        # it, but rewalk has always rebuilt the spec with hem=None, so every re-rendered ghost walk
+        # since S32 has played whatever hem curve was baked into cast.blend at build time. The
+        # trailing skirt-flare on the pulse is the whole "in water" read Tim asked for, so the glide
+        # path looks the key up on the mesh instead. Only the glide path: the s35/--old controls must
+        # keep reproducing the shipped raws, and they do that by leaving the baked curve alone.
+        b = bpy.data.objects.get(who + '_body')
+        ks = b.data.shape_keys if b and b.data.shape_keys else None
+        sp['hem'] = ks.key_blocks.get('hem_sway') if ks else None
+        print('  hem_sway', 'keyed' if sp['hem'] else 'NOT FOUND on ' + who + '_body')
+    (animate_old if old else animate)(root, sp, n)
     render(who, dirs, n, pitch, tag)
 
 
@@ -881,6 +1025,6 @@ if __name__ == '__main__' and '--' in sys.argv:
             return a[a.index(n) + 1] if n in a else dv
         rewalk(a[1], a[2] if len(a) > 2 and not a[2].startswith('--') else 'D,U,L',
                int(_o('--frames', 0)) or None, float(_o('--pitch', 0.0)), _o('--tag', None), '--old' in a,
-               _o('--spec', 'ghost' if a[1].startswith('ghost') else 'glb'))
+               _o('--spec', 'ghost' if a[1].startswith('ghost') else 'warden' if a[1].startswith('warden') else 'glb'))
     elif a[0] == 'build':
         build_all()
