@@ -236,6 +236,14 @@ new 3a (IoU 0.9950, content 16.99) + 4 controls red · `_qa-ghost-trace` 6/6 · 
 3/3 · `_qa-lavabounce` LB1/LB2 green, LB3/LB4 (+16/+26) provably unreachable by tinting · final captures `output/cohesion-s37i/` + `-mobile/`
 (0 flagged). Judges' final verdicts: see the addendum below this block (appended after the commit).
 
+## 2b · JUDGES' FINAL VERDICTS on s37i (`docs/COHESION-S37-final.md`) — both NARROW, both say the world is one world now
+taste-guardian: REJECTED on two named items only — THE ROPE (a shaded COIL reads as a vessel: teapot/chalice; rebuild as a slack ARC between
+two basalt anchors, silhouette-only test at 30 px BEFORE shading) and THE MOBILE FRAME; everything else approved. cohesion-reviewer: REVISE
+narrow — the dead rope out-brights the hero (Lab L 72.7 vs 70.6, same hue band; live must be > dead), the one-shadow rule lapsed on 6 of 11
+sprites (walking warden floats, ground.drop −0.005), ghost-white sits 3 deg from the hero's hue, the rope QC mask is a 29×5 sliver (no rope
+number admissible until fixed with a control), "cyan" renders green (hue 123). NEXT SESSION'S BUILD LIST, in this order: rope as an arc ·
+dead-rope value · shadow rule on the six · ghost-white hue · rope QC mask · then the mobile frame (`mobile-portrait-ui`).
+
 ## 3 · Arbitration ledger (cross-builder conflicts the orchestrator ruled on)
 - Live rope darker than dead (rope builder's `#8e2f0c` fibre) → 7a 58 / 7b 1.65×: ruled "an ignited rope is brighter than an inert one; fix the
   SHEET, never the flat tint" (raising ignite to 0.75 would erase the braid). Rope builder re-lit the fibre; predicted 108 / 2.65×.
