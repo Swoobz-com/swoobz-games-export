@@ -139,6 +139,29 @@ def measure(rgb, mask, label, rim_px=3):
     gy, gx = np.gradient(lum)
     px['edge'] = float(np.sqrt(gx ** 2 + gy ** 2)[m].mean() * 100)
 
+    # ---- S37 . THE SPLIT. `lightTB` and the mean `b*` both hide the question the cohesion review
+    # actually asked -- "is this body lit by the magma the plate is lit by?" -- because a half-and-half
+    # mean cancels. The plate answers it unambiguously: every cobble is HOT on the lower lip and cool
+    # on the top. So the body is cut into thirds by its own bbox and the top third is measured against
+    # the bottom third, in temperature (b*) and in lightness (L*).
+    #   b*bot3 >= +8 AND b*top3 <= 0     the magma reaches the underside and nothing else
+    #   lightTB3 = Ltop3 - Lbot3 < 0     lit from below, like the cobbles
+    # b*split is reported beside them because for a body whose PIGMENT is warm (the thief at b* +40,
+    # the cream ghost) the absolute top-third band is unreachable without turning the pigment blue --
+    # the split is the part of the test that is about the LIGHT rather than about the paint.
+    ys3, xs3 = np.where(m)
+    y0, y1 = ys3.min(), ys3.max() + 1
+    h3 = max(1, (y1 - y0) // 3)
+    for nm, sl in (('top3', slice(y0, y0 + h3)), ('bot3', slice(y1 - h3, y1))):
+        mm = np.zeros_like(m); mm[sl] = m[sl]
+        if mm.sum() < 20: continue
+        lb3 = skcolor.rgb2lab(rgb[mm].reshape(-1, 1, 3))
+        px['b*' + nm] = float(lb3[..., 2].mean())
+        px['L' + nm] = float(lb3[..., 0].mean() / 100)
+    if 'b*top3' in px and 'b*bot3' in px:
+        px['b*split'] = px['b*bot3'] - px['b*top3']
+        px['lightTB3'] = px['Ltop3'] - px['Lbot3']
+
     # gloss on the BODY only: the ghosts' eye sclera is #f0ece0 (L 0.90) and would otherwise
     # be counted as a specular. Body = pixels whose hue is within 45 deg of the body hue.
     if not np.isnan(px['H']):
@@ -146,12 +169,28 @@ def measure(rgb, mask, label, rim_px=3):
         def near(hexc, tol):
             ref = skcolor.rgb2lab(np.array(hexrgb01(hexc)).reshape(1, 1, 3))
             return skcolor.deltaE_ciede2000(lab_full, np.broadcast_to(ref, lab_full.shape)) < tol
-        body = m & ~near('#f0ece0', 16) & ~near('#202020', 16)   # drop eye sclera + pupil
+        # ---- S37 . the sclera and the visor as a FRACTION OF THE DRAWN BODY. Item 4 asks for a
+        # sclera >= 6 % of body area at L >= 0.90 and item 5 for the thief's cyan glasses >= 4 %;
+        # neither was measurable before. The eye white is #eef2ff (a COOL white, chosen partly so this
+        # stencil is unambiguous under a magma key) and the thief's visor is #40e0e0.
+        px['sclera'] = float((near('#eef2ff', 15) & m & (L > 0.88)).sum() / max(int(m.sum()), 1))
+        px['visor'] = float((near('#40e0e0', 26) & m).sum() / max(int(m.sum()), 1))
+        # S37 instrument fix: the sclera reference was the PRE-S35 hex at tolerance 16, which is a
+        # dE00 16 ball around a light neutral cream -- and S37's white ghost IS a warm cream, so the
+        # exclusion swallowed most of its body and reported hiBody 0.000 / blobB 0 for it no matter
+        # what the render did (S35 measured the same 0.000 and read it as 'no specular'). The eyes
+        # are #fbf7ea (A2) and the pupils #171523; a tight ball around those two hexes drops the eyes
+        # and nothing else. Verified: on the other three ghosts hiBody moves by < 0.001.
+        body = m & ~near('#eef2ff', 15) & ~near('#171523', 12)   # drop eye sclera + pupil
         if body.sum() > 200:
             hib = (L > 0.85) & body
             px['hiBody'] = float(hib[body].mean())
             lb, nb2 = ndimage.label(hib)
-            px['blobBody'] = int(np.bincount(lb.ravel())[1:].max()) if nb2 else 0
+            sizes = np.bincount(lb.ravel())[1:] if nb2 else np.array([], int)
+            px['blobBody'] = int(sizes.max()) if nb2 else 0
+            # A8 asks for EXACTLY ONE blob >= 150 px -- one crisp specular, not a sparkle field. The
+            # largest blob alone cannot tell those apart, so count them.
+            px['nblob150'] = int((sizes >= 150).sum())
             px['L90body'] = float(np.percentile(L[body], 99))
     return px
 
@@ -265,6 +304,19 @@ def hue_lava_mask(plate, h_lo=0.0, h_hi=48.0, s_min=0.42, l_min=0.16):
 
 
 # ---------------------------------------------------------------- report
+S37_HDR = '%-22s %8s %6s %6s %6s %7s %6s %6s %7s %7s %7s %7s %8s %8s' % (
+    'body', 'hex', 'L', 'S', 'H', 'hiBody', 'blobB', 'rim', 'b*', 'b*top3', 'b*bot3', 'b*split',
+    'lightTB3', 'eye/vis%')      # eye/vis% = sclera fraction, except the thief where it is his visor
+
+
+def s37_row(px):
+    def g(k, d=float('nan')): return px.get(k, d)
+    return '%-22s %8s %6.3f %6.3f %6.1f %7.3f %6d %6.3f %7.1f %7.1f %7.1f %7.1f %8.3f %8.3f' % (
+        px['label'], px['hex'], px['L'], px['S'], px['H'], g('hiBody'), int(g('blobBody', -1)),
+        px['rim'], px['b*'], g('b*top3'), g('b*bot3'), g('b*split'), g('lightTB3'),
+        g('visor', 0.0) if 'THIEF' in px['label'] else g('sclera', 0.0))
+
+
 def row(px, keys=('n', 'hex', 'L', 'L10', 'L90', 'S', 'H', 'Hspread', 'dark', 'hiBody', 'blobBody', 'rim', 'lightTB', 'edge', 'b*')):
     def f(k):
         v = px.get(k, float('nan'))
@@ -402,6 +454,41 @@ def main():
     strip = Image.new('RGB', (40 * 4 + 30, 40), (26, 20, 28))
     for i, c in enumerate(cols): strip.paste(imgs[c], (i * 50, 0), imgs[c])
     strip.resize((strip.width * 3, strip.height * 3), Image.NEAREST).save(os.path.join(OUT, 'ghosts-40px.png'))
+    # ---------------------------------------------------------------- S37 acceptance
+    print()
+    print('=' * len(S37_HDR))
+    print('S37 . ONE SUN, FROM THE MAGMA -- the per-body split (docs/COHESION-S37-build.md)')
+    print('=' * len(S37_HDR))
+    print(S37_HDR); print('-' * len(S37_HDR))
+    for lbl in ('THIEF  player', 'WARDEN hunter', 'GHOST  cyan', 'GHOST  violet', 'GHOST  pink', 'GHOST  white'):
+        if lbl in cast_px: print(s37_row(cast_px[lbl]))
+    print()
+    BANDS = [
+        ('b*bot3 >= +8   (the magma reaches the underside)', lambda p: p.get('b*bot3', -99) >= 8),
+        ('b*top3 <= 0    (the top is not the warm side)', lambda p: p.get('b*top3', 99) <= 0),
+        ('b*split > 0    (bottom warmer than top -- the LIGHT, not the paint)', lambda p: p.get('b*split', -99) > 0),
+        ('lightTB3 < 0   (lit from below, like the cobbles)', lambda p: p.get('lightTB3', 99) < 0),
+        ('rim >= +0.10', lambda p: p['rim'] >= 0.10),
+    ]
+    for lbl, fn in BANDS:
+        res = ' '.join('%s:%s' % (k.split()[-1], 'ok' if fn(v) else 'MISS') for k, v in cast_px.items())
+        print('  %-62s %s' % (lbl, res))
+    print('  %-62s %s' % ('rim colour clears 3.0:1 vs the graded lane',
+                          ' '.join('%s:%.2f' % (k.split()[-1], contrast(v['rim_rgb'], lane['mean_rgb']))
+                                   for k, v in cast_px.items() if v.get('rim_rgb') is not None)))
+    print('  %-62s %s' % ('ghost body L 0.50-0.75 / S 0.55-0.80',
+                          ' '.join('%s:L%.2f/S%.2f' % (k.split()[-1], v['L'], v['S'])
+                                   for k, v in cast_px.items() if k.startswith('GHOST'))))
+    if 'WARDEN hunter' in cast_px:
+        print('  %-62s L %.3f (next darkest %.3f)' % ('warden body L 0.18-0.29, darkest of the cast',
+              cast_px['WARDEN hunter']['L'], min(v['L'] for k, v in cast_px.items() if k != 'WARDEN hunter')))
+    print('  %-62s %s' % ('sclera >= 6 % of body / thief visor >= 4 %',
+                          ' '.join('%s:%.1f%%' % (k.split()[-1],
+                                   100 * (v.get('visor', 0) if 'THIEF' in k else v.get('sclera', 0)))
+                                   for k, v in cast_px.items())))
+    print('  %-62s %s' % ('exactly ONE blob >= 150 px (one specular, not a sparkle field)',
+                          ' '.join('%s:%d' % (k.split()[-1], v.get('nblob150', -1)) for k, v in cast_px.items())))
+
     print('\ncrops -> %s' % OUT)
 
 

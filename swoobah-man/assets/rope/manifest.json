@@ -7,23 +7,25 @@
  "rows": 5,
  "clips": {
   "drop": "drop.png",
-  "hang": "hang.png"
+  "hang": "hang.png",
+  "drop_live": "drop-live.png",
+  "hang_live": "hang-live.png"
  },
  "common_bbox_512": [
-  129,
+  195,
   0,
-  406,
-  381
+  320,
+  295
  ],
- "scale": 0.5801,
+ "scale": 0.7492,
  "tile_wh": [
-  161,
+  94,
   221
  ],
  "anchor_tile_frac": [
-  0.4733,
-  0.6714
+  0.4949,
+  0.7847
  ],
- "coil_width_tile_frac": 0.5189,
- "note": "anchor = the coil centre (scene origin) as a fraction of the 256 tile; draw the tile so that the anchor sits on the appendix square and the coil spans ROPE_ART_COIL_CELLS -> tile width = COIL_CELLS / coil_width_tile_frac squares. drop plays ONCE from the rope event (frames 0..29 at 24 fps), then hang loops."
+ "coil_width_tile_frac": 0.357,
+ "note": "anchor = the coil centre (scene origin) as a fraction of the 256 tile; draw the tile so that the anchor sits on the appendix square and the coil spans ROPE_ART_COIL_CELLS -> tile width = COIL_CELLS / coil_width_tile_frac squares. drop plays ONCE from the rope event (frames 0..29 at 24 fps), then hang loops. The *-live.png pair is the SAME geometry rendered with the seam ignited: same bbox, same scale, same anchor, and alpha copied from the dead pair frame for frame, so the footprint is identical and the engine swaps sheets instead of painting one."
 }

@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟩 SESSION 36 first (THE GLIDE: Tim called the S35 gait too bouncy; every walker now pulses once per cycle like a squid, half the frequency, 3.2 px instead of 5–7; E1 start squash halved; camera 13/13, play 68/68), then 🟥 SESSION 35 (art + motion QC then BUILT: the walks were dead and are re-rendered with a real gait at a 128 box, the product had zero specular pixels and the whole cast now has glossy materials + a five-light rig + shader rim, the ghosts have four clean colours and the hem bug is fixed, the MAP is graded in place with lava + ghost house stencilled, hit/tik flash bugs fixed with a new gate; camera 13/13, play 68/68 on the graded board; Tim has seen none of it), then 🟧 SESSION 34 (EVERY character has its own Blender rig now — warden search/lunge/caught/withdraw, ghosts taunt/sprint/strike/spook in four colours, shared bboxes with compensated radii; the 1b/7a rope flake was a LILAC SQUARE = drawImage on an undecoded sheet, fixed with litSprite; camera 13/13, play 68/68; Tim has not seen any of it in the browser yet), then 🟨 SESSION 33 (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟦 SESSION 37 first (COHESION: three judges on real renders, five builders — the cast now stands in the world's light: one sun from the magma, engine pre-light screens removed (they were 3 of the 4 rejects), lava-proximity bounce, one shadow rule, obsidian/bronze warden, ghosts re-cut in albedo, R rendered, the rope a real hanging cord with a rendered live sheet, CASHOUT a carved plate, the ghost house repainted; three gates restated WITH controls; play 69/69, camera 13/13; Tim decides warden obsidian-vs-bronze and ghost WCAG-vs-world; the MOBILE FRAME is the blocking non-art item), then 🟩 SESSION 36 (THE GLIDE: Tim called the S35 gait too bouncy; every walker now pulses once per cycle like a squid, half the frequency, 3.2 px instead of 5–7; E1 start squash halved; camera 13/13, play 68/68), then 🟥 SESSION 35 (art + motion QC then BUILT: the walks were dead and are re-rendered with a real gait at a 128 box, the product had zero specular pixels and the whole cast now has glossy materials + a five-light rig + shader rim, the ghosts have four clean colours and the hem bug is fixed, the MAP is graded in place with lava + ghost house stencilled, hit/tik flash bugs fixed with a new gate; camera 13/13, play 68/68 on the graded board; Tim has seen none of it), then 🟧 SESSION 34 (EVERY character has its own Blender rig now — warden search/lunge/caught/withdraw, ghosts taunt/sprint/strike/spook in four colours, shared bboxes with compensated radii; the 1b/7a rope flake was a LILAC SQUARE = drawImage on an undecoded sheet, fixed with litSprite; camera 13/13, play 68/68; Tim has not seen any of it in the browser yet), then 🟨 SESSION 33 (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -177,6 +177,96 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 `spec-vs-artwork-agreement-gate`.
 
 ---
+
+# 🟦 SESSION 37 (2026-09-07) — COHESION: THE CAST NOW STANDS IN THE WORLD'S LIGHT. Three judges, five builders, one arbitration log. Read this first.
+
+*Tim, verbatim: "doe een art quality control op de monster, rope en warden; het voelt alsof het niet samenkomt met de art van de map;
+gebruik de QA agents, we hebben een skill om alles samen te laten komen" (the `cohesion-review` skill). HEAD at open = `605f645` (S36).
+Orchestrator Fable 5.1; judges artotty / taste-guardian / end-to-end-cohesion-reviewer on REAL renders; builders engine / cast / rope /
+map (opus). Reports: `docs/COHESION-S37-{artotty,taste,reviewer}.md` (first pass), `docs/COHESION-S37-{taste,reviewer}-rereview.md`,
+`docs/COHESION-S37-build.md` (the cast record, §11–§12). Captures: `output/cohesion-s37/` (before) … `output/cohesion-s37g/` + `-mobile/`
+(after). Tim writes Dutch and English — reply in whichever he used. Check `git status` first, always.*
+
+## 0 · What the judges found (the numbers that decided it)
+- **The map's light law is PROXIMITY, not direction** (artotty): stone within 5 px of lava is a* +20.9 / b* +32.5 warmer than far stone; the
+  cast carried 12 % of that with the wrong sign. The cast was lit by a studio key from above-left; the plate is lit from inside.
+- **Three of the four rejects were ENGINE pre-light passes, not art**: `HUNTER_ART_LIGHT #8e9ab4` screened at 0.55 (S31, from before the
+  sheets were lit in Blender) made the brown-gold warden grey-lilac; `ROPE_DEAD_LIGHT` at 0.40 made the dead rope lilac; `ROPE_LIVE_FILL
+  #ffd166` painted source-atop at 0.90 made the live rope a flat yellow UI icon. taste-guardian's line: "check the engine's tint/screen/
+  composite path BEFORE commissioning a re-render." The first taste review also misread one thing: the hem-emissive bug was already fixed (S35).
+- Ghosts got 17 % of the lava under-light (E 110 vs 650), two of four were blown white (hiBody 0.22), shadows 0.22/0.8/0.30 vs the thief's
+  0.42/1.0/1.18 (they floated), the rope read as a PADLOCK at 17 px, CASHOUT was a HUD pill in Geist with shadowBlur, and the ghost-house slab
+  was an untextured grey rectangle at the focal centre.
+
+## 1 · What was built (all gated; the ledger of decisions is in §3)
+**Engine** (`js/xlplay.js`, `_qa-xl-play.mjs`): `HUNTER_ART_LIGHT_ALPHA 0.55 → 0`, `ROPE_DEAD_LIGHT_ALPHA 0.40 → 0`; ONE shadow rule
+(`GHOST_SHADOW_ALPHA 0.42`, size 1.0, drop 0.90; rope + plaque contact shadows, rope's flattened to ry 0.145 at drop 0.47 under the coil, rx 0.62
+because the pellet budget is RADIAL); a **lava-proximity warm bounce** on every actor (pre-baked ember copies via `litSprite`, blitted in three
+clipped bands on the lava-facing side, distance to the lava cell's EDGE, memoised per square, pure function of the cell — 13k-safe;
+`_qa-lavabounce.mjs` + control; fps cost 0); the rope's tints re-pointed at the lava's measured hue family (`ROPE_LIVE_FILL #ff7a33`, core →
+gradient, halo/appendix glow all DERIVED from one constant so the `deadrope` control reaches every live surface — it had reached 1 of 4);
+**CASHOUT as a carved basalt plate** drawn through the plate's homography (`planeAxes` from `B.moveToCanvas` — measured: the plaque's top edge
+already equals the adjacent lane edge to 0.00° on four sides; the perspective on this plate lives in the columns); `ROPE_ART_PLANE_FOLLOW 0`
+(the sheet carries the camera; the grid's cell aspect would STRETCH it 1.6×). Gate changes, each with a control: **1c restated for a dark object**
+(WCAG ≥ 2.0 OR |ΔL*| ≥ 12 AND ΔE00 ≥ 18 — an obsidian warden darker than the lane can reach at most 1.91:1 by arithmetic; new control
+`camowarden`), **7b moved to the rope's own annulus** with a luminance-RATIO floor ×2.20 (hue-change ignition at near-constant lightness makes a
+WCAG floor the wrong instrument; the old 7b measured an opaque core DISC), **3a rewritten** (R is now a rendered direction; the old L-vs-mirrored-R
+was arithmetically incapable of failing for four sessions; new: IoU ≥ 0.97 + centroid + area + content ≤ 24, controls colour/facing/clip/character),
+`_qa-warden-shadow.mjs` (feet meet shadow, gap +0.024 cells, control). `HUNTER_ART_LIFT_CELLS 0.440 → 0.1595`, `GHOST_ART_LIFT_CELLS 0.42 → 0.5659`,
+`PLAYER_FILL`/`HUNTER_FILL`/`ROPE_DEAD_STROKE` re-measured off the new art (declared colours nothing draws, gated at ≤ 55).
+**Cast** (`tools/blender-cast.py` `s37_lights()`): **the sun is the world's under-light** (1.00,0.52,0.22) E 1250 for EVERY character, dim key 90,
+ember rim 560 behind-and-below, cool fill 130, cave ambient 2.0; rim = Fresnel × vertical gradient in `#ff9a52`; `lightTB3` negative on 5 of 6 bodies.
+Warden obsidian (L 0.30, darkest by 0.23, 1.22× a ghost's width, visor slit restored at emit 3.0: D 13.9 %); ghosts re-cut in albedo + value
+(cyan `#11b083` green-teal, violet `#5a3ff0`, pink `#961050` true magenta OUT of the lava band, white `#c4a14a`): all six pairs ΔE00 ≥ 20.3 on the
+DRAWN sprite at 12 px and 40 px; thief strictly brightest AND most saturated (L 0.638 / S 0.693); eyes on the crown so sclera ≥ 6 % in ALL facings
+(cyan U 5.9 marginal); **R rendered as a real direction on all 27 sets**; ghost box `[13,0,499,486]` (symmetric about 256 — a native R only
+registers when X0+X1 = 512), `GHOST_ART_RADIUS_CELLS 1.8889`, `HUNTER_ART_RADIUS_CELLS 1.9806`, thief box `[95,0,417,432]`.
+**Rope** (`tools/blender-props.py` `S37_ROPE`): a hanging 3-strand braid on a parallel-transported frame, 2-turn nested coil, 2.7-cell cord from a
+basalt ring, matte plum-basalt fibre with an ember seam; DEAD = warm desaturated stone `#8c644d` (hue 22), LIVE = a rendered sheet (seam `#ff9a4a`
+@13, fibre `#fd8f35` lit ember, glow lamp) with `ROPE_LIVE_IGNITE_ALPHA 0.84 → 0.30`; live alpha == dead alpha 60/60 frames; the S28 top fade
+restored IN CELLS (full to 0.60, 0.275 at 0.75, 0.114 at 1.0, ring 0.227; **0 opaque px above 0.778 in all 120 frames** — 4a had lost a dot);
+`mat_matte` ramp INVERTED for a prop (mid-at-high-Z is right for a character in a cave, backwards for a rope climbing away from the floor light).
+**Map** (`tools/map-grade.py` STAGE C): the ghost-house slab repainted from the plate's own cobble (Efros–Freeman quilt of 13,411 clean basalt
+sites, four detected seams as grout, 9 hand-shaped cracks, AO, lava bounce), L 0.314 S 0.44 hue 332, ruin/lane/lava bytes unchanged, idempotent.
+
+## 2 · Gates at close
+play `_qa-xl-play.mjs` **69/69 · 476 s** (`output/s37d/`…`s37i/`; 1a 2.83:1 · 1b 2.95:1 · 1c dL* +18.0 / dE00 18.8 (margin 0.8, moves with
+the walk phase) · 3b −14/+14 · 4a 458→458 · 7a 107.3 · 7b ×2.62 · 13k 64/64 · all 16 controls red incl. `camowarden`) · camera **13/13** with the
+new 3a (IoU 0.9950, content 16.99) + 4 controls red · `_qa-ghost-trace` 6/6 · `_qa-hunter-clip` 8/8 · `_qa-hit-visible` 5/5 · `_qa-warden-shadow`
+3/3 · `_qa-lavabounce` LB1/LB2 green, LB3/LB4 (+16/+26) provably unreachable by tinting · final captures `output/cohesion-s37i/` + `-mobile/`
+(0 flagged). Judges' final verdicts: see the addendum below this block (appended after the commit).
+
+## 3 · Arbitration ledger (cross-builder conflicts the orchestrator ruled on)
+- Live rope darker than dead (rope builder's `#8e2f0c` fibre) → 7a 58 / 7b 1.65×: ruled "an ignited rope is brighter than an inert one; fix the
+  SHEET, never the flat tint" (raising ignite to 0.75 would erase the braid). Rope builder re-lit the fibre; predicted 108 / 2.65×.
+- Rope shadow vs the pellet budget: drop 0.733 met the coil's base and lost a dot (3b); drop 0.473 flipped 7a — about a fifth of 7a's old
+  margin was the ENGINE's shadow darkening the sample ring. Ruled: flat ellipse ry 0.145 at 0.47, rx capped at the proven 0.62.
+- Opaque cord to the ring (rope builder's chosen cost) covered the pellet on ¼ of rope cells → 4a red in parent + 16 controls: reversed; S28 law stands.
+- 1c / 7b / 3a floors that encoded the OLD art ("lighter than the board", "WCAG on a hue change", "R is a mirror"): restated in the units the
+  claim lives in, each shipped WITH a must-fail control — a restated gate with a control is a gate; without one it is a rationalisation.
+- Ghost bbox escape (spook apex + crown eyes): option (a) grow the box, not (b) shrink the hop or (c) lower the eyes.
+
+## 4 · Learnings (banked globally: `engine-prelight-before-rerender`, `restated-gate-needs-control`)
+- When a rendered asset looks wrong on screen, check the engine's tint/screen/composite path before commissioning a re-render (3 of 4 rejects).
+- Measure ΔE00 / hierarchy on the DRAWN sprite in the running canvas at phone scale, never on the sheet (violet–pink → pink–white → pink–lava).
+- A rim light darkens a body of revolution; a warm-only sun cannot return saturation in cyan/violet — fix hue/value in albedo, add a cool fill.
+- A gate that cannot fail measures nothing (3a on a mirrored R for four sessions); a shadow can manufacture a gate's margin (7a).
+- Shared boxes must be symmetric about the tile centre once R is rendered, not mirrored.
+- Keep every derived colour on ONE constant so a poison control reaches every surface; declared-colour constants drift with every art change.
+- Bake fades in CELLS, not bbox fractions; the pellet budget is radial.
+- Diagnostic captures must be taken in canvas px (the mobile camera double-applied DPR and produced 33 black crops).
+
+## 5 · Next
+1. **TIM LOOKS** (5188 `/boardxl.html`; `output/cohesion-s37g/cast-vs-plate-detail-4x.png` is the one sheet): the obsidian warden, the four
+   re-cut ghost colours, the hanging rope + carved CASHOUT, the repainted ghost house, the magenta strength of the graded map.
+2. **TIM DECIDES**: ghosts lit by the world (violet/pink WCAG vs lane ≈ 2.4:1) vs the 3.0 UI floor — write it as a law either way.
+3. **THE MOBILE FRAME** (blocking on the primary surface; NOT art): `boardxl.html` on 412×915 letterboxes the board to ~380×181 CSS px under a
+   seven-line keyboard hint; cast at 3–4 px. Route: `mobile-portrait-ui` (board to the top, touch controls, no key hints). S28 opened it.
+4. Residuals with numbers: lava-bounce +16/+26 unreachable by tinting (cast at b* +20…+40 vs ember +61; shipped +10/+13); warden rim 1.96:1;
+   ghost S 0.37–0.54; cyan U sclera 5.9 %; house grout capped at S 0.415 (reads as a hot joint, not magma); the warden visor 30/255 clip-f0 delta
+   (a Blender material-evaluation difference, pre-existing); the rope's long-cord read on phone rests on the 11–23 % trace.
+5. Then the S35/S36 list: strike/lunge key values, pellet spin (R6), prefers-reduced-motion, mobile fps, server-seed chain, 11e.
+
 
 # 🟩 SESSION 36 (2026-09-06) — THE GLIDE: Tim called the S35 gait "te derpy, te veel bounce"; every walker now moves like a squid in water. Read this first.
 

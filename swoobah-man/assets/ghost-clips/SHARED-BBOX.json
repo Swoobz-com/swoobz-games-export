@@ -1,16 +1,24 @@
 {
  "union_bbox_512": [
-  18,
-  36,
-  494,
-  497
+  13,
+  0,
+  499,
+  486
  ],
  "walk_scale_before_D": 0.6863,
- "walk_scale_after": 0.4643,
- "radius_compensation": 1.4781,
- "GHOST_ART_RADIUS_CELLS": 1.85,
+ "walk_scale_after": 0.4547,
+ "GHOST_ART_RADIUS_CELLS": 1.8889,
+ "GHOST_ART_RADIUS_CELLS_before": 1.85,
  "visible_radius_cells": 1.2516,
- "note": "S35 MATERIAL PASS + the ghost walk re-key. ONE bbox for the ghost WALK and all four ghost CLIPS, in all four colours and all four directions, symmetric about x=256 so R stays the mirror of L. UNCHANGED at [18,36,494,497]: with the new 12-frame walk, the softened `strike` and the 24/48-frame strike/spook, the measured union over all 1512 posted frames is [29,30,483,479] (side 454) -- INSIDE the shipped box, so GHOST_ART_RADIUS_CELLS stays 1.85 and the visible ghost is still 1.2516 cells. ONE bbox for the ghost WALK and all four ghost CLIPS, in all four colours and all four directions, symmetric about x=256 so R stays the mirror of L. The clips overflow the walk's own box (the spook hop is 0.55 units up, the strike squash is 1.44 wide), and a clip that cuts in must not change the character's size -- so the walk was rebuilt on the union and GHOST_ART_RADIUS_CELLS was raised from 1.25 to 1.85 to keep the VISIBLE ghost at 1.25 cells (the thief's S32 precedent, assets/player-clips/SHARED-BBOX.json).",
+ "measured_union_s37": [
+  20,
+  0,
+  491,
+  486
+ ],
+ "measured_union_frames": 2016,
+ "invariant": "scale * 2R / BOX held: (221/476)*(2*1.8500/256) = (221/486)*(2*1.8889/256) = 0.00671038",
+ "note": "S37 \u00b7 R IS A REAL RENDERED DIRECTION and the eyes moved onto the CROWN, so the family box had to grow. The union over all twenty ghost sets in ALL FOUR facings is [20,0,491,486] at every alpha threshold including 128 -- BODY, not bloom skirt -- and the shipped box started at y=36, so the spook's apex was losing 36 source px = 6.6 board px off the ghost's crown. Re-cut symmetric about x=256 (13+499=512, which is what keeps a native R registered against L) at side 486, and GHOST_ART_RADIUS_CELLS follows the family's own invariant so the drawn ghost is unchanged: 54.87x56.06 px -> 55.21x55.61 px on cyan walk f0 at alpha>128, the +-0.4 being build-sheets' integer tile rounding. No frame touches the tile's top row now (the spook's highest is row 17). NB [10,0,502,486] is 492 WIDE, hence side 492 and R 1.9122; the side-486 box is [13,0,499,486].",
  "frames": {
   "walk": 12,
   "taunt": 30,
@@ -18,12 +26,7 @@
   "strike": 24,
   "spook": 48
  },
- "measured_union_s35": [
-  29,
-  30,
-  483,
-  479
- ],
- "post": "--lift 1.00 --gamma 0.94 --bloom 0.62 --radius 7   (S35; was the blender-post defaults 1.0 / 1.0 / 0.55)",
- "how_to_rebuild": "blender -b output/blender/cast.blend --python tools/blender-cast.py -- rewalk ghost_<c> D,U,L --tag <walkTag> ; blender ... --python tools/blender-clips-ghost.py -- render <c> strike D,U,L --frames 24 --base 701 (spook: --frames 48 --base 801) ; python tools/blender-post.py <tag> D,U,L --lift 1.00 --gamma 0.94 --bloom 0.62 --radius 7 ; python tools/build-sheets.py --out <dir> --L ..L --U ..U --D ..D --every 1 --frames <n> --bbox 18,36,494,497 ; python tools/build-ghost-small.py [--clips]"
+ "facings": "D, U, L, R -- R rendered, never mirrored (camera gate 3a)",
+ "post": "--lift 1.00 --gamma 0.94 --bloom 0.62 --radius 7",
+ "how_to_rebuild": "bash output/s37/render-final.sh ; bash output/s37/finish.sh   (sheets are cut by output/s37/sheets-all.sh with --bbox 13,0,499,486 and a real --R tag per set; output/s37/anchor-copy.py must run BEFORE the sheets)"
 }

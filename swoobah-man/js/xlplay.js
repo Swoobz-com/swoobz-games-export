@@ -203,7 +203,17 @@
    * 98.4% of the 569px footprint.
    * The volt itself did not leave: it is PLAYER_PLACEHOLDER_FILL, and it still
    * paints the fallback disc, unchanged, until all four sheets have landed. */
-  var PLAYER_FILL = '#b48f60';   // S35 material pass: RE-DECLARED off the paint, exactly as S32 declared it off the paint
+  /* S37d - RE-MEASURED OFF THE NEW CAST, the fourth time this declaration has followed the art
+   * (S32, S35, S36, now). It draws NOTHING: the placeholder disc before the sheets load is the
+   * only thing that reads it, and its whole job is to make play-gate 1a go red when the drawn
+   * ink moves more than 55 away from what this file claims the thief is. It did: the cast
+   * builder's thief moved dE00 7.4 and 1a measured 51.7 from '#b48f60' - inside the ceiling, but
+   * with 3.3 units of room on a number that shifts with the walk phase, i.e. one pose away from
+   * a red that would have meant nothing. Measured drawn annulus ink: rgb(133,134,115). */
+  var PLAYER_FILL = '#9a9b88';   // S37i: was '#b48f60'. RE-MEASURED off the drawn annulus ink rgb(154,155,137)
+                                 // after the cast re-cut; 1a had drifted to 36.5 of its 55 ceiling, i.e. two thirds
+                                 // of the way to a red that would have meant nothing. Draws nothing (the pre-load
+                                 // placeholder disc is its only reader); its whole job is to notice when the art moves.
                                  // before. Nothing draws this — it is the colour the engine SAYS the thief is, and gate 1a
                                  // fails when the drawing drifts more than 55 units from it. The S35 gloss + warm key moved
                                  // his annulus ink to _qa-xl-play 1a rgb(180,143,96) (was rgb(172,102,50) = the old #ac6632,
@@ -487,13 +497,51 @@
    * HAS TO BE RE-MEASURED, which is precisely what 1b going red would be
    * telling you. It still paints: it is the fallback ring's stroke below.
    * (121,85,106 and 124,89,111 as re-measured after the light became a screen.) */
-  var ROPE_DEAD_STROKE = '#9a93aa';   // S32: the DECLARED dead ink = the landed Blender rope's annulus under the 0.62 moonlight, off gate 1b (154,147,170); was #7a576c for the S28 braid
+  /* S37f - FOLLOWS THE PAINT, as the note above requires. The rope builder's warm-stone sheet
+   * moved the drawn annulus to rgb(141,100,76) and 1b read 30.4 away from '#7f5d66' - inside the
+   * 55 ceiling, but this constant's whole job is to notice when the art moves, and it had. */
+  var ROPE_DEAD_STROKE = '#8d644c';   // S37f: was '#7f5d66'. S37: the moon came off (ROPE_DEAD_LIGHT_ALPHA 0.40 -> 0) and the coil got a contact shadow, so 1b's annulus re-measured (127,93,102) — the constant follows the paint, exactly as the note above requires. Was '#9a93aa' (S32, the same annulus under the 0.40 screen, 154,147,170); '#7a576c' for the S28 braid
   var ROPE_DEAD_FILL = 'rgba(9,11,16,0.72)';
   var ROPE_DEAD_WIDTH_FRAC = 0.34;
-  var ROPE_LIVE_FILL = '#ffd166';
-  var ROPE_LIVE_CORE = '#fffbe8';
-  var ROPE_LIVE_HALO = 'rgba(255,209,102,0.42)';
-  var ROPE_LIVE_HALO_EDGE = 'rgba(255,209,102,0)';   // the same gold, faded out
+  /* S37 · THE ROPE IGNITES, IT DOES NOT TURN INTO A UI ICON.
+   * `#ffd166` / `#fffbe8` were a HUD gold — the only yellow in the world, and the four brightest
+   * pixels on a board whose one light source is magma. The live family is now the map's own ember,
+   * MEASURED off characterpacman/board-plate-XL.png rather than picked: the lava stencil
+   * (H<=45, S>=0.45, L>=0.20, 682,420 px) has median hue 8.1 deg, and its hottest decile — the seam
+   * cores, which is what an ignited object should read as — averages #fb5d0a at hue 19.8, its top
+   * 0.5 % #f6712c at hue 19.0. `#ff7a33` is that hue at full chroma (L* 66.1, b* 59.9); `#ffb070`
+   * is the pale end of the same family (L* 78.2, b* 44.1) and replaces the near-white core. */
+  var ROPE_LIVE_FILL = '#ff7a33';       // S37: was '#ffd166' — the lava seam's own hue (19 deg), measured
+  /* S37b: was the literal '#ffb070' (and '#fffbe8' before that). It is now ROPE_LIVE_FILL itself.
+   * Two reasons, one of each kind. GATE: this disc is opaque and 0.34r wide, i.e. wider than 7b's
+   * own 0.30r core sample, so 7b measures THIS AND ONLY THIS — and a constant the `deadrope`
+   * control cannot reach was carrying the whole assertion. ART: a pale disc a shade lighter than
+   * everything around it is what made the live rope read as a flat lozenge with a hot dot in it;
+   * the coil's hole should glow with the rope's own ember, not with a second, paler one.
+   * Measured consequence: 7b normal goes 7.6:1 -> 5.2:1 (floor 3.0), and under the control it
+   * collapses to 2.17:1 — red, at every ignite alpha. */
+  var ROPE_LIVE_CORE = ROPE_LIVE_FILL;
+  /* S37b · THE LIVE FAMILY NOW HAS ONE SOURCE, AND THAT IS A GATE FIX AS MUCH AS AN ART ONE.
+   *
+   * The live rope is drawn from four things: the tinted sheet, this HALO under it, the CORE disc
+   * over it, and the appendix glow. Three of the four were hand-written copies of the same ember,
+   * so `_qa-xl-play.mjs`'s `deadrope` control — which poisons ROPE_LIVE_FILL and nothing else —
+   * only ever reached ONE of them. That was survivable while the tint was 0.84 (the sheet WAS the
+   * live rope). With the live state rendered instead of painted, ROPE_LIVE_IGNITE_ALPHA drops to
+   * 0.30 and the control loses its grip: measured off the sheets, at 0.30 a poisoned ROPE_LIVE_FILL
+   * leaves the CORE disc still #ffb070 and 7b reads 7.6:1 — green, on a rope that is being drawn in
+   * the dead colour. That is the exact defect class this project has banked twice.
+   *
+   * So the halo AND the core are derived here. Poison ROPE_LIVE_FILL and the whole live
+   * presentation goes grey, which is what the control's sentence has always claimed to test.
+   * The halo's value is byte-identical to the literal it replaces. */
+  function ropeLiveRGBA(a) {
+    return 'rgba(' + parseInt(ROPE_LIVE_FILL.slice(1, 3), 16) + ',' +
+                     parseInt(ROPE_LIVE_FILL.slice(3, 5), 16) + ',' +
+                     parseInt(ROPE_LIVE_FILL.slice(5, 7), 16) + ',' + a + ')';
+  }
+  var ROPE_LIVE_HALO = ropeLiveRGBA(0.42);
+  var ROPE_LIVE_HALO_EDGE = ropeLiveRGBA(0);        // the same ember, faded out
   var ROPE_LIVE_HALO_FRAC = 1.40;
   var ROPE_LIVE_CORE_FRAC = 0.34;
 
@@ -553,15 +601,80 @@
    * index is a function of play.clockMs and play.ropeDropAtMs only (13k: same picture two runs). */
   var ROPE_ART_DROP_SRC = 'assets/rope/drop.png';
   var ROPE_ART_HANG_SRC = 'assets/rope/hang.png';
+  /* S37b · THE LIVE PAIR. The same two clips rendered again from the same blend, camera and rig
+   * with the seam ignited and a warm lamp inside the coil (tools/blender-props.py ROPE_S37_LIVE).
+   * Same bbox, same scale, same anchor fractions, and alpha copied from the dead pair frame for
+   * frame, so the footprint is identical and nothing moves when the rope catches. */
+  var ROPE_ART_DROP_LIVE_SRC = 'assets/rope/drop-live.png';
+  var ROPE_ART_HANG_LIVE_SRC = 'assets/rope/hang-live.png';
   var ROPE_ART_BOX = 256;                 // one frame's box in the sheet (manifest.box)
   var ROPE_ART_COLS = 6;
   var ROPE_ART_FRAMES = 30;
   var ROPE_ART_FPS = 24;
-  var ROPE_ART_ANCHOR_X_FRAC = 0.4733;    // the coil's centre, as a fraction of the TILE (manifest.anchor_tile_frac)
-  var ROPE_ART_ANCHOR_Y_FRAC = 0.6714;
-  var ROPE_ART_COIL_TILE_FRAC = 0.5189;   // how much of the tile's width the coil spans (manifest.coil_width_tile_frac)
+  var ROPE_ART_ANCHOR_X_FRAC = 0.4949;    // the coil's centre, as a fraction of the TILE (manifest.anchor_tile_frac)
+  var ROPE_ART_ANCHOR_Y_FRAC = 0.7847;
+  var ROPE_ART_COIL_TILE_FRAC = 0.3570;   // how much of the tile's width the coil spans (manifest.coil_width_tile_frac)
   var ROPE_ART_COIL_CELLS = 1.35;       // how wide the coil is drawn, in squares. STAYS 1.35: the nearest pellet is 0.778 squares away (S28); wider covers a dot that is still on the board. Tried 1.80 pushed 0.30 outward (S32) — the gate's core/annulus sit 0.11 squares apart around the CELL centre, so any offset breaks one of them; the rope's size lives in its shaft and seams, not the coil.
   var ROPE_ART_OUT_CELLS = 0.0;         // the coil centre offset along outwardAt(); must stay 0 (see above)
+  /* S37 · HOW MUCH OF THE BOARD'S PLANE THE ROPE SPRITE TAKES. 0 = none, 1 = the full planeAxes()
+   * basis. It is 0, and that is not a retreat from fix 4b — it is the measurement fix 4b was
+   * missing.
+   *
+   * `planeAxes` is normalised on |ex| and then applies ey/|ex|. Measured on this board's own
+   * homography at eight cells: |ey|/|ex| runs 1.01 (top edge) → 1.59 (bottom edge), with a shear of
+   * under 1°. That ratio is NOT the plate's camera. It is the 57×29 MOVEMENT grid's own cell
+   * aspect: 57 columns span ~2000 plate px and 29 rows span ~1260, so one row is simply taller on
+   * screen than one column is wide. Feeding it to ctx.transform STRETCHES a sprite vertically by up
+   * to 1.6× — the opposite of foreshortening.
+   *
+   * And the rope sheet does not want foreshortening applied to it anyway: assets/rope/*.png is
+   * rendered from Tim's LOCKED cast camera at 35° elevation, so a coil built in Blender as a true
+   * circle already arrives on this page as an ellipse at sin 35° = 0.574. The perspective is in the
+   * render, the way it is for every other actor in the cast. Doing it twice — once in Blender, once
+   * here, in the wrong direction — is what the coil would pay for.
+   *
+   * It stays a constant rather than a deleted branch because the CASHOUT plaque next to it is a
+   * flat quad this file draws itself, in square units, with no camera of its own: that one genuinely
+   * needs the board's plane, and the two must not be confused again. */
+  var ROPE_ART_PLANE_FOLLOW = 0;
+  /* S37 · the rope's contact shadow — the thief's constants, the coil's own footprint */
+  /* S37f - THE SHADOW FOLLOWS THE COIL, AND THE COIL MOVED AGAIN.
+   *
+   * The rope builder's new prop re-synced the whole tile (ANCHOR 0.4949/0.7847, COIL_TILE_FRAC
+   * 0.3570, so one tile now spans 3.7815 cells instead of 2.730). Re-measured on the new sheets,
+   * stable across the whole hang loop (f0/1/15/21/29): the coil's BASE sits +0.504 cells below the
+   * anchor with a half-width of 0.687 -- his own coil-only figures are 0.489 and 0.672, and the
+   * 0.015 difference is my softer alpha threshold picking up the edge. His numbers are used: he
+   * owns the prop.
+   *
+   * THE ELLIPSE IS SHAPED BY TWO CONSTRAINTS THAT NEARLY MEET.
+   *   - it must sit UNDER the coil's base, so its centre goes at 0.47 (the base, less a whisker)
+   *   - its lower edge must stay above 0.638 cells, the neighbour-pellet ceiling MEASURED in S37e
+   *     when drop 0.733 ate a dot and turned play-gate 3b red ("canvas 470 -> 455 (-15) - round
+   *     dotsEaten +14"). The nearest pellet over all 154 LEGAL_ROPE cells is 0.778 away, radius
+   *     0.14, so 0.778 - 0.14 = 0.638 and there is no arguing with it.
+   * 0.47 + 0.145 = 0.615, which clears the dot by 0.023 cells. That forces a FLAT ellipse -- 0.145
+   * against a walker's 0.26 -- and flat is also the fix for the second complaint: at 0.26 the
+   * rope's shadow read as a hard black plinth at both scales. A coil is 0.5 cells of ink lying on
+   * stone, not a body standing on it, and its shadow should be a smear, not a pedestal.
+   *
+   * RX IS *NOT* THE COIL'S FULL 0.672 FOOTPRINT, AND A GATE HAD TO TELL ME SO. I set it to the
+   * measured coil half-width and play-gate 4a went red: "back over the same 12: 0 dots / 0 calls -
+   * canvas 458 -> 457". Zero eaten by the round, one lost off the canvas. The rope DROPS on dot 10,
+   * inside 4a's own out-and-back window, so the newly-landed shadow swallowed a pellet the round
+   * never touched -- and it failed in all 16 control children too, which is how you tell a
+   * baseline regression from a control's own damage.
+   * THE PELLET BUDGET IS RADIAL, NOT VERTICAL. I had applied the 0.638 ceiling only downwards; the
+   * 0.778-cell nearest-pellet figure is a DISTANCE in any direction, so growing rx 0.62 -> 0.672
+   * reached a dot sideways while the vertical axis was still legal. rx goes back to 0.62 - the
+   * widest value this board has ever proven safe, over every previously green run - which is 92 %
+   * of the coil's real ink width and visually indistinguishable at 18 px per square. The vertical
+   * reach is 0.615 against the last green run's 0.60, a change of 0.015.
+   * The ALPHA and the ink stay PLAYER_SHADOW_FILL -- that part of the actors' rule is untouched. */
+  var ROPE_SHADOW_DROP_CELLS = 0.47;    // S37f: 0.34 -> 0.47. Just under the coil's measured base (0.489)
+  var ROPE_SHADOW_RX_CELLS = 0.62;      // S37f: 0.672 (the coil's ink) failed 4a laterally; 0.62 is the proven-safe width
+  var ROPE_SHADOW_RY_CELLS = 0.145;     // 0.47 + 0.145 = 0.615, inside the 0.638 pellet ceiling; flat, so it reads as contact not plinth
+  var ROPE_SHADOW_SIZE_FRAC = 1.0;      // PLAYER_SHADOW_RX_CELLS 0.62 ~ the coil's own half-width 0.675
 
   /* THE COLD LIGHT ON A DEAD ROPE, and the gold that replaces it.
    *
@@ -585,7 +698,13 @@
    *     a live pass that LIGHTENS whatever colour it is given would survive the
    *     poison and quietly disarm the control. A tint carries the poison. */
   var ROPE_DEAD_LIGHT = '#8e9ab4';      // moonlight on cold stone — not an accent
-  var ROPE_DEAD_LIGHT_ALPHA = 0.40;   // 0.42 -> 0.62 (S32): the Blender rope is a RING with the board showing through its centre; the screen lifts only rope pixels, so the dead annulus clears the deadrope control's grey while the core (board) stays dark for 7b
+  /* S37 · 0.40 -> 0, for the same reason the warden's screen went (see HUNTER_ART_LIGHT_ALPHA):
+   * `#8e9ab4` is a cool grey-lilac and there is no cool light in this world. The dead rope is the
+   * basalt+ember prop as the prop builder rendered it. If gate 1b's 2.0:1 floor then fails, the
+   * answer is the PROP getting a hotter ember seam, not a second moon here — and 1b has the same
+   * arithmetic ceiling 1c has (the stone it lands on reads Lrel 0.0186, so a darker object can
+   * never clear 2.0; the rope has to be the lighter of the pair). Measured numbers in the report. */
+  var ROPE_DEAD_LIGHT_ALPHA = 0;      // S37: was 0.40. 0.42 -> 0.62 (S32): the Blender rope is a RING with the board showing through its centre; the screen lifted only rope pixels, so the dead annulus cleared the deadrope control's grey while the core (board) stayed dark for 7b
   /* HOW FAR THE EMBER GOES TOWARDS ROPE_LIVE_FILL. 0.78, not 0.72, because the
    * gate asks for >=100 colour units between the dead ink and the live ink at
    * the same pixels and 0.72 measured 111.4 — eleven units of room on a number
@@ -593,7 +712,41 @@
    * constant the `deadrope` control leans on: with ROPE_LIVE_FILL poisoned to a
    * cold grey the live ink lands 35 units from the dead one and DARKER than it,
    * which is 7a and 7b red, both of them, as that control requires. */
-  var ROPE_LIVE_IGNITE_ALPHA = 0.90;   // 0.78 -> 0.90 (S32): the Blender rope is lighter stone than the S28 braid, so the dead ink sits closer to gold; 0.90 keeps 7a's >=100 distance (and the deadrope control's grey lands below the dead ink, 7b)
+  /* S37 · 0.90 -> 0.84. THE LIVE ROPE MUST READ AS THE SAME OBJECT IGNITING, not as a second
+   * object swapped in: at 0.90 the tint had eaten 90 % of the prop's own basalt and ember and what
+   * was left was a flat silhouette in one colour. The floor is 7a's >= 100 units between the dead
+   * ink and the live ink at the same pixels; measured on this seed the dead ink is (139,103,107)
+   * and the tint pulls towards (255,122,51), so the distance is very nearly linear in the alpha —
+   * 112.3 at 0.90 gives 124.8 units per unit alpha, i.e. the floor is crossed at 0.801. 0.84 is
+   * the lowest round step that keeps ~4 units of the room the note below asks for. */
+  /* S37e - ⚠ 7a AND 7b ARE RED AGAINST THE ROPE SHEETS THAT LANDED AT 16:54, AND THE FIX IS NOT
+   * THIS CONSTANT. The dead sheet is now exactly what the taste re-review asked for - measured on
+   * its own annulus it went rgb(136,88,100) #875764 hue 344 (magenta-lilac) to rgb(131,93,71)
+   * #835d47 hue 21.9 S 0.296 L 0.397, a warm desaturated stone. Good. But the LIVE sheet went the
+   * other way: tools/blender-props.py now renders it with fibre '#8e2f0c', commented "deep ember:
+   * DARKER than the seam, on purpose" - so the ignited rope is now DARKER than the inert one, and
+   * both gates on this object measure exactly that gap.
+   *
+   * MEASURED off the new pair with the gate's own annulus (0.341-0.451 cells) and its own
+   * formulae, before running anything:
+   *     ignite   normal dist / ratio      deadrope control dist / ratio
+   *      0.30       60.5  /  1.65x              13.3  /  1.10x      <- shipped; 7a needs >=100,
+   *      0.45       74.8  /  1.86x              17.6  /  1.05x         7b needs >=2.20
+   *      0.55       84.3  /  2.00x              23.3  /  1.02x
+   *      0.65       93.9  /  2.16x              29.8  /  1.00x
+   *      0.75      103.4  /  2.32x              36.8  /  0.97x      <- the first setting that
+   *                                                                    clears both floors
+   * The gate agrees with the model: at 0.30 it measured 58.2 against a predicted 60.5.
+   *
+   * 0.75 would clear both gates and it is the WRONG fix: this constant is a flat source-atop wash,
+   * and at 0.75 it erases three quarters of the braid, the coil crossing and the drop's whole
+   * build - which is the exact defect the rendered live pair was created to remove (S37b took it
+   * DOWN from 0.84 to 0.30 for that reason). Turning it back up undoes the rope builder's pass to
+   * satisfy a gate about brightness.
+   *
+   * THE DECISION IS THE LIVE SHEET'S, NOT THE ENGINE'S: an ignited rope brighter than an inert one
+   * costs nothing artistically and fixes both gates at ignite 0.30. Left at 0.30 and reported. */
+  var ROPE_LIVE_IGNITE_ALPHA = 0.30;   // 0.78 -> 0.90 (S32) -> 0.84 (S37) -> 0.30 (S37b). It used to be the thing that MADE the live rope, which is why it had to be near-opaque and why the live state was a flat ember lozenge with the braid and the coil crossing erased. The live state is now RENDERED (ROPE_ART_*_LIVE_SRC), so this is only the last nudge toward the declared ember — and the one thing that still makes the `deadrope` control bite on 7a. Predicted off the sheets with the gate's own annulus (0.341-0.451 cells) and its own distance formula: normal 127.4 apart at 0.30 (floor 100) against 131.2 at 0.00, and the control 82.9 (needs < 100) against 130.5 at 0.00. 0.20 is where the control stops biting (98.5); 0.30 is the highest value that still leaves 70 % of the rendered braid, and it is the value with margin on both sides.
 
   /* THE APPENDIX. Tim, 2026-08-27: "die square wordt opgelicht, gloeiend warm
    * met gele kleur." It is drawn UNDER the rope and only while the rope is live,
@@ -604,8 +757,17 @@
    * at 0.86 the coil covered the whole outline and Tim's lit square did not
    * read. Its inward edge sits 0.20 of a square clear of the nearest pellet. */
   var APPENDIX_SQUARE_CELLS = 1.15;     // the opened square itself
-  var APPENDIX_GLOW_CORE = 'rgba(255,209,102,0.42)';
-  var APPENDIX_GLOW_EDGE = 'rgba(255,209,102,0)';
+  /* S37c · THE LAST HUD GOLD IN THE ROPE'S NEIGHBOURHOOD, AND THE LAST LIVE SURFACE THE CONTROL
+   * COULD NOT REACH. `rgba(255,209,102,...)` is `#ffd166` — the UI gold the whole S37 pass took off
+   * the rope, still being painted UNDER the live rope out to 0.66 squares, i.e. across the entire
+   * ring 7a and 7b sample. It was also the fourth hand-written copy of the live ember, so the
+   * `deadrope` control (which poisons ROPE_LIVE_FILL and nothing else) left the appendix glowing
+   * gold under a rope drawn in the dead colour. Both stops now come from ropeLiveRGBA at the SAME
+   * alphas, so the opened square is lit by the same ember the rope ignites in and the poison
+   * reaches every live surface without exception. Tim's ruling is unchanged — the square still
+   * "wordt opgelicht, gloeiend warm" — it is the family that changed, from gold to magma. */
+  var APPENDIX_GLOW_CORE = ropeLiveRGBA(0.42);
+  var APPENDIX_GLOW_EDGE = ropeLiveRGBA(0);
   var APPENDIX_EDGE_FRAC = 0.075;       // its stroke width, as a fraction of a square
 
   /* THE CASHOUT SIGN. The plate is `sign-plate.png` — the blank stone plaque
@@ -631,7 +793,35 @@
   var SIGN_FONT_FAMILY = 'Geist';
   var SIGN_FONT_STACK = 'Geist, ui-sans-serif, system-ui, sans-serif';
   var SIGN_TEXT = 'CASHOUT';
-  var SIGN_TEXT_FILL = '#ffd166';
+  /* S37 · THE PLAQUE IS A CARVED BASALT PLATE, NOT A HUD PILL (fix 4b).
+   * What shipped was a rounded rect with a hairline stroke, a webfont word in UI gold and
+   * `ctx.shadowBlur` behind it, floating at a fixed SCREEN angle 2.15 squares off the board —
+   * "the only typography inside the board" and, per both reviews, the clearest generic-AI tell on
+   * the canvas. It is now a slab of the board's own stone lying IN the board's plane (planeAxes),
+   * quarried out of the graded lane's family — `#612c41` is the lane's own measured shadow and
+   * `#8a4a5e` its lit side, the two colours tools/map-grade.py put on every cobble — with the
+   * word CUT INTO it: a darker groove offset one canvas pixel, then the ember face on top. No
+   * blur, no stroke, no gold. There is no display face in boardxl.html (only Geist and Geist
+   * Mono are loaded), so Geist stays and the treatment carries the change. */
+  var SIGN_TEXT_FILL = '#ff9a52';       // S37: was '#ffd166' — the ember family the lava is lit in
+  var SIGN_TEXT_GROOVE = '#3a1a20';     // the cut, one canvas pixel below the face
+  var SIGN_TEXT_HOT = '#ffb070';        // the pulse: the pale end of the same ember, never a bloom
+  var SIGN_PLATE_LIT = '#8a4a5e';       // the graded lane's lit stone
+  var SIGN_PLATE_SHADOW = '#612c41';    // the graded lane's shadow stone (tools/map-grade.py)
+  var SIGN_PLATE_RECESS = '#4a2333';    // the recessed panel the word is cut into
+  var SIGN_PLATE_EMBER = 'rgba(255,122,51,0.55)';  // the lower lip catching the magma, as every cobble does
+  var SIGN_H_CELLS = 1.25;              // the plate's height, in squares (the shipped plate's 1774x671 aspect at SIGN_W_CELLS)
+  var SIGN_CORNER_CELLS = 0.16;
+  var SIGN_PROJ_K = 100;                // local units per square inside the plane transform, so the font size stays a sane number of px
+  /* S37e - THE PLAQUE IS ANCHORED TOO. The taste re-review's point is that the rope+plaque
+   * assembly was the one thing on the board with nothing under it once the actors and the coil
+   * had shadows. It takes the actors' OWN constants - PLAYER_SHADOW_FILL and
+   * PLAYER_SHADOW_RY_CELLS - and its own width, the same way the coil's does.
+   * STATED HONESTLY: the plaque hangs SIGN_OUT_CELLS clear of the board, so what this ellipse
+   * falls on is painted scenery the engine knows nothing about. It is a GROUNDING device, not
+   * a derived contact shadow, and it is inset to 0.85 of the plate's width so it reads as cast
+   * rather than as a black bar ruled under the sign. */
+  var SIGN_SHADOW_RX_FRAC = 0.85;       // of the plate's own half-width
   var SIGN_W_CELLS = 3.30;              // the plaque's width, in squares
   var SIGN_OUT_CELLS = 2.15;            // how far out its centre hangs
   var SIGN_TEXT_CY_FRAC = 0.44;         // the recessed panel's centre, of the plate's height
@@ -647,7 +837,7 @@
   var SIGN_WORD_DEAD_ALPHA = 0.42;      // present, readable, plainly not yet yours
   var SIGN_BLINK_MS = 1100;
   var SIGN_BLINK_FLOOR = 0.55;          // the dim end of the live pulse
-  var SIGN_GLOW_FRAC = 0.55;            // the word's warm bloom, of its cap height
+  var SIGN_GLOW_FRAC = 0.55;            // S37: UNUSED — the word's warm bloom was ctx.shadowBlur, and a bloom behind a word is HUD chrome. Kept as the record of what was removed.
 
   /* THE HUNTER — blood. Same rim treatment as the player so it reads over the
    * orange lava as well as over the stone. */
@@ -658,7 +848,13 @@
    * i.e. 46.8 -> 57.6 from the old declaration and RED. Same class as S35's PLAYER_FILL drift — a
    * declared-colour constant nothing draws still gates, and it is updated WITH the art. The
    * placeholder disc drawn before the sheets load is the only thing that reads it. */
-  var HUNTER_FILL = '#978384';           // the warden's measured annulus ink (151,131,132)
+  /* S37d - RE-MEASURED OFF THE NEW WARDEN. '#6d4a3c' was taken this session off the OLD brown-gold
+   * sheet; the cast builder's obsidian warden is far darker and warmer at the ring, and 1c read
+   * 29.6 away from it. Measured drawn annulus ink: rgb(138,81,56). Same class as PLAYER_FILL -
+   * a declared colour nothing draws, whose only job is to notice when the art moves. */
+  var HUNTER_FILL = '#9f5448';           // S37i: was '#914b3b'. RE-MEASURED off the drawn annulus ink rgb(159,84,72)
+                                         // after the cast builder moved the warden's albedo off the lane hue for 1c.
+                                         // Same class as PLAYER_FILL: a declared colour nothing draws, gated at <= 55.
   var HUNTER_PLACEHOLDER_FILL = '#ff5d5d';
   var HUNTER_CORE = '#ffe3e3';
   var HUNTER_RIM = 'rgba(16,2,4,0.88)';
@@ -687,19 +883,58 @@
    *     old  (221/391) * (2 * 1.752  / 256) = 0.00773673
    *     new  (111/420) * (2 * 1.8736 / 128) = 0.00773673
    * so he is still Tim's 1.38 squares on the board. */
-  var HUNTER_ART_RADIUS_CELLS = 1.9092; // box radius; visible 1.38 (1.0 -> 1.2 -> 1.38, Tim S32).
+  /* S37 · 1.9092 -> 1.9806, and the VISIBLE HEIGHT IS AGAIN UNCHANGED. The warden's mesh was widened
+   * x1.45 on its own X and squared at the shoulders (tools/blender-cast.py s37_warden_silhouette),
+   * and his clipped-white emissive rim went away, so his union moved on both axes: [39,36,430,456]
+   * side 420 -> [34,62,478,506] side 444 (it is now WIDTH-dominated, by design). Same invariant:
+   *     old  (111/420) * (2 * 1.8736 / 128) = 0.00773673
+   *     S35  (111/428) * (2 * 1.9092 / 128) = 0.00773673
+   *     new  (111/444) * (2 * 1.9806 / 128) = 0.00773673
+   * so one SOURCE pixel is still the same number of screen pixels: his drawn HEIGHT is unchanged at
+   * 62.4 px and only his WIDTH grows, 44.3 -> 67.3 px (a ghost is 54.9, so 0.81x -> 1.22x).
+   * REQUIRED WITH THIS, and NOT done here: HUNTER_ART_LIFT_CELLS 0.440 -> 0.1595. The union's top
+   * row moved 36 -> 62 in source px, so the body sits higher inside its tile; measured with
+   * output/s35/lift.py on the shipped f0 tiles the correction is -0.2805 cells (top -0.2590,
+   * bottom -0.2936, centroid -0.2890), i.e. 7.7 screen px of drop. */
+  var HUNTER_ART_RADIUS_CELLS = 1.9806; // box radius; visible 1.38 (1.0 -> 1.2 -> 1.38, Tim S32).
                                         // S35 material pass: the union over all six warden sets went [39,36,430,456]
                                         // side 420 to [39,35,430,463] side 428 (the rim's alpha), same arithmetic:
                                         //   old (111/420) * (2 * 1.8736 / 128) = 0.00773673
                                         //   new (111/428) * (2 * 1.9092 / 128) = 0.00773673
-  var HUNTER_ART_LIFT_CELLS = 0.440;    // S35: 0.345 -> 0.440, MEASURED the same way as the thief's — the warden's
+  /* S37d · 0.440 -> 0.1595. The cast builder's warden sits HIGHER inside his own tile than the S36
+   * one did — the union's top row moved 36 -> 62 in source px — so the shipped lift was dropping
+   * him 7.7 screen px below the square he walks on and his feet no longer met his shadow.
+   * MEASURED, not guessed, on the shipped f0 tiles (`output/s35/lift.py`): top -0.2590, bottom
+   * -0.2936, centroid -0.2890, taken as -0.2805 cells. 0.440 - 0.2805 = 0.1595.
+   * Verified on a real render, not just in arithmetic: _qa-player-art 4a/4b weigh the THIEF's
+   * shadow, so the warden's is checked by eye in output/cohesion-s37d/warden-context-1x.png and by
+   * 1c's coverage term (his footprint has to still be where the gate predicts it). */
+  var HUNTER_ART_LIFT_CELLS = 0.1595;   // S37d: 0.440 -> 0.1595 (see above). S35: 0.345 -> 0.440, MEASURED the same way as the thief's — the warden's
                                         // box grew UPWARD (the union's top went 67 -> 36), which would have dropped
                                         // him down the lane; his f0 top/bottom/mid rows in the new tile put the
                                         // correction at 0.0935..0.0958 squares, and 0.440 holds him where he stood.
   var HUNTER_ART_BOB_FRAC = 0.0;        // the sheet hovers; see PLAYER_BOB_FRAC
   var HUNTER_ART_SHADOW_DROP_CELLS = 0.97;  // UNCHANGED by the shared box: his feet still land at +0.85 squares (measured, was 0.34 - 1.38*0.859)
   var HUNTER_ART_LIGHT = '#8e9ab4';
-  var HUNTER_ART_LIGHT_ALPHA = 0.55;    // 0.72 read 3.66:1 once the warden was drawn at 1.2 cells (more body in the annulus); 0.55 keeps the floor with margin and more obsidian    // 0.30 read 1.42:1 on the lane (gate 1c); obsidian needs more moon than the ball did
+  /* S37 · 0.55 -> 0. THERE IS NO MOON IN THIS GAME.
+   *
+   * This screen is S31 work, from before the warden's sheets were lit in Blender: a 55 % wash of a
+   * cool grey-lilac over every warden sheet (walk, loom and all four clips go through the SAME
+   * alpha, buildHunterSprite / buildLoomSprite / buildHunterClipSprite). The map is lit from INSIDE
+   * — every cobble carries a hot orange line on the edge facing a magma seam — and this was the one
+   * constant painting a second, cool, external key onto the one character who is specced as
+   * obsidian. Both cohesion reviews named it the largest single break in the product
+   * (docs/COHESION-S37-reviewer.md §1(1), docs/COHESION-S37-taste.md REJECT-3).
+   *
+   * ⚠ AND IT WAS HOLDING GATE 1c UP, WHICH IS A GATE BUG, NOT A REASON TO KEEP IT. 1c asks for a
+   * WCAG ratio >= 2.0 between the warden's ink and the board under him. WCAG is
+   * (max+0.05)/(min+0.05) on relative luminance, and the graded lane the gate samples reads
+   * Lrel 0.0496. For a DARKER object to clear 2.0 it would need Lrel <= (0.0496+0.05)/2 - 0.05 =
+   * -0.0002 — negative, i.e. arithmetically impossible. The 2.0 floor can only ever be met by an
+   * object LIGHTER than Lrel 0.149. So "the warden passes 1c from the dark side" cannot be built;
+   * the floor forbids the obsidian warden by construction. See the report for the measured number
+   * and the two honest ways out (a rim-aware read, or a floor stated in L* rather than WCAG). */
+  var HUNTER_ART_LIGHT_ALPHA = 0;       // S37: was 0.55 (S31 pre-light). 0.72 read 3.66:1 once the warden was drawn at 1.2 cells (more body in the annulus); 0.55 kept the floor with margin    // 0.30 read 1.42:1 on the lane (gate 1c)
   var HUNTER_FACING_AT_SPAWN = 'D';
 
   /* ── R5 · THE LOOM (docs/ALIVENESS-MARIO-PARTY.md §2) ────────────────────────────────────────────
@@ -802,11 +1037,117 @@
    * (assets/ghost-clips/SHARED-BBOX.json), because a clip that cuts in must not change the
    * character's size — the walk now fills 0.4643/0.6863 = 0.677 of the box, so 1.85 * 0.677 = 1.25
    * cells is still the ghost Tim sees. The thief's precedent is PLAYER_ART_RADIUS_CELLS 1.64. */
-  var GHOST_ART_RADIUS_CELLS = 1.85;    // manifest.art_radius_cells
-  var GHOST_ART_LIFT_CELLS = 0.42;      // a hover over the lane (S32: Tim — 'ze moeten gewoon lopen zoals in Pac-Man'; the S26 'monsters fly' now only describes the tik dive)
+  /* S37 · 1.85 -> 1.8889, and the VISIBLE SIZE IS UNCHANGED. Two things made the ghost taller than
+   * the shipped box: the eyes moved onto the CROWN so they read from behind (a sclera pressed onto
+   * the -Y face is invisible from +Y by construction), and R became a real rendered direction. The
+   * union over all twenty ghost sets x four facings is [20,0,491,486] AT EVERY ALPHA THRESHOLD
+   * INCLUDING 128 — body, not bloom skirt — against a box that started at y=36, so the spook's apex
+   * was losing 36 source px = 6.6 board px off its crown. The box is re-cut symmetric about x=256 at
+   * side 486 and the radius follows the family's own invariant:
+   *     old  (221/476) * (2 * 1.85   / 256) = 0.00671038
+   *     new  (221/486) * (2 * 1.8889 / 256) = 0.00671038      i.e. R = C * 486 * 256 / (221 * 2)
+   * so one SOURCE pixel is still the same number of screen pixels and the drawn ghost is unchanged
+   * (measured on cyan walk f0, alpha > 128: 54.87 x 56.06 px -> 55.21 x 55.61 px, the +-0.4 being
+   * build-sheets' integer tile rounding). No frame touches the tile's top row now; the spook's
+   * highest is row 17. NB the box is [13,0,499,486] and not [10,0,502,486]: the latter is 492 wide,
+   * which is side 492 and would be R 1.9122. */
+  var GHOST_ART_RADIUS_CELLS = 1.8889;  // manifest.art_radius_cells
+  var GHOST_ART_LIFT_CELLS = 0.5659;    // S37g: 0.42 -> 0.5659 — the ghost box top moved 36 -> 0 (side 486, [13,0,499,486]) so the body sits 0.1459 cells lower in its tile (output/s35/lift.py on cyan walk f0: top +0.1435 / bottom +0.1439 / centroid +0.1502); the VISIBLE hover stays Tim's 0.42. Was: a hover over the lane (S32: Tim — 'ze moeten gewoon lopen zoals in Pac-Man'; the S26 'monsters fly' now only describes the tik dive)
   var GHOST_SPEED_CELLS_PER_S = 3.6;    // half the player's 7.2: a walker you can outpace
   var GHOST_SEED = 0x5aab;              // the lane walk is a hash of (this, ghost, step) — indexed by nothing that pays
-  var GHOST_SHADOW_ALPHA = 0.22;
+  /* S37 · ONE SHADOW RULE FOR EVERY ACTOR (docs/COHESION-S37-reviewer.md §1(4), fix 3).
+   * The table that shipped was thief 0.42/1.0/1.18 · warden 0.42/1.2/0.97 · ghost 0.22/0.8/0.30,
+   * and the ghost hovers GHOST_ART_LIFT_CELLS 0.42 squares off the lane — so its shadow was a
+   * fainter, smaller ellipse drawn INSIDE its own body, which is why the thief stands on the board
+   * and the ghosts float. Alpha and size now match the thief exactly (PLAYER_SHADOW_FILL is the
+   * shared ink, so there is one number to change, not two).
+   * THE DROP IS DERIVED, not copied. The ghost's drawn bottom sits at
+   *   -LIFT + FIT * RADIUS = -0.42 + 0.771 * 1.85 = +1.006 squares below the cell centre
+   * (0.771 is the WALK's own bbox bottom inside the shared 256 box: the union [18,36,494,497] maps
+   * to a 214 px tile, the measured S35 walk union [29,30,483,479] ends 98.7 px below the box
+   * centre). At 0.90 the ellipse's lower edge lands at 0.90 + PLAYER_SHADOW_RY_CELLS = 1.16, so
+   * 0.15 squares of it show as a crescent under the body. The thief's crescent is 0.33 squares
+   * (base 1.109, edge 1.44); matching him exactly would be 1.08 here, which reaches 1.34 squares
+   * down — into the next square's levitating pellet. 0.90 is the reviewer's number and it is the
+   * most the pellet budget allows for an actor that is already lifted. */
+  var GHOST_SHADOW_ALPHA = 0.42;        // S37: 0.22 -> 0.42, the thief's
+  var GHOST_SHADOW_SIZE_FRAC = 1.0;     // S37: 0.8 -> 1.0, the thief's
+  var GHOST_SHADOW_DROP_CELLS = 0.90;   // S37: 0.30 -> 0.90 (see above)
+
+  /* ── S37 · THE LAVA BOUNCE ───────────────────────────────────────────────────────────────────
+   *
+   * docs/COHESION-S37-artotty.md, measured: THE MAP'S LIGHT LAW IS PROXIMITY, NOT DIRECTION.
+   * Plate stone within ~5 px of a lava field reads a* +20.9 / b* +32.5 warmer than the same stone
+   * far from it. The cast carried 12 % of that, with the WRONG SIGN (mean da* -3.1, db* +4.0):
+   * a Blender sheet is lit once, in a room, and cannot know which side of THIS square the magma
+   * is on. So the engine puts it back.
+   *
+   * WHAT IT IS. A warm copy of each walk sheet is baked once at load — the hit flash's own idiom,
+   * `litSprite(img, colour, 1, 'source-atop')`, so it is an Image and not a canvas (exportSprite's
+   * note: a canvas blitted onto the board's context changes its rasterisation and that is what 13k
+   * caught in S28). At draw time it is blitted over the sprite just drawn, CLIPPED to the bands of
+   * the box nearest the lava, at an alpha that falls off with distance. Three axis-aligned bands,
+   * no mask canvas, no per-frame composite: 3 drawImage calls per actor.
+   *
+   * WHERE THE LAVA IS. `B.MAP.grid_rows` on the 40x22 LAVA grid — Tim's own painted cell types,
+   * '0' is lava — which is exactly what js/boardxl.js's lava breath reads. Static, so the whole
+   * per-square answer is computed once and memoised.
+   *
+   * ⚠ 13k. The strength and the direction are a pure function of the actor's SQUARE. No clock, no
+   * random, no read of the seal — so a fake Buster and a real one on the same square get the same
+   * three blits, which is the property 13k weighs byte for byte.
+   *
+   * LIMIT, STATED: the CLIP sheets get no warm copy. 4 warden clips + 4 thief clips + 64 ghost
+   * clip sheets is four times the texture the walk sheets cost, and texture pressure on this page
+   * is not free (the same S28 note). A clip is a one-shot; the bounce drops for its 0.5-2 s and
+   * comes back, the way the hit flash is skipped until its own hot sheet is in. */
+  var LAVA_BOUNCE_RGB = '#ff6a2a';      // artotty's family; the lava's own measured seam hue (19 deg) is #f6712c
+  /* S37h - 0.85 -> 0.45, AND THE ALPHA WAS NEVER THE REAL LEVER. Tim's read of the S37g board was
+   * that the ghosts and the WALKING warden came out bleached - "a pale gold-brown tube, not
+   * obsidian" - against a cast composite that reads saturated. Bracketed on the real board at
+   * 0.85 / 0.55 / 0.35 / 0.20 (output/cohesion-s37h-a*), the diagnosis was not the strength, it was
+   * the SHAPE: see LAVA_BOUNCE_BANDS. Alpha only scaled a wash that covered the whole body.
+   * Measured body b* LIFT against the 0.20 reference, on the drawn board:
+   *     alpha        0.85    0.55    0.35    0.20  |  0.45 with the new bands
+   *     ghost cyan   +7.4    +4.0    +1.7     0.0  |  +1.2
+   *     warden       +6.8    +4.4    +2.7     0.0  |  +1.3
+   * and the SIDE GRADIENT (near half minus far half) barely moved with alpha at all - cyan's x-axis
+   * split went -19.2 -> -20.6 across that whole range, and on pink and white it SHRANK as alpha
+   * rose, because the far band saturated too. 0.45 on the new bands is the highest setting that
+   * keeps both lifts inside +2 (cyan +1.2, warden +1.3; at 0.65 cyan breaks it at +2.6). */
+  var LAVA_BOUNCE_ALPHA = 0.45;         // S37h: was 0.85. The near band's peak, over the drawn sprite
+  var LAVA_BOUNCE_REACH_CELLS = 2.2;    // movement squares; 0 beyond
+  /* S37h - [1.0, 0.72, 0.42] -> [1.0, 0.45, 0.0]. THE FAR THIRD NOW GETS NOTHING, and this is the
+   * fix the alpha bracket was looking for. The three bands tile [0,1/3], [1/3,2/3], [2/3,1] of the
+   * sprite along the bounce axis, so together they cover ONE HUNDRED PER CENT OF THE BODY - the
+   * old set washed even the shadow side at alpha x 0.42 and averaged alpha x 0.713 over the whole
+   * silhouette. That is a body-wide tint with a mild gradient, which is exactly what a bleached
+   * tube looks like; it was never a lava-facing half.
+   * Zeroing the far band drops mean coverage 0.713 -> 0.483 and, measured on the board, GROWS the
+   * side gradient on every subject at the same time as it cuts the lift:
+   *     x-axis near-minus-far da* / db*      old bands @0.35      new bands @0.45
+   *       warden                +16.5/+15.0          +16.9/+15.6
+   *       ghost cyan            -28.4/-19.7          -29.5/-20.4
+   *       ghost pink (y)        +15.6/+30.5          +16.0/+31.9
+   *       ghost white (y)       +12.2/+17.3          +12.8/+18.2
+   * The warden reads L p50 0.14 against the lane ring's 0.23 (dS -0.24, hue 358) instead of 0.22
+   * and dS -0.06 at the old 0.85 - obsidian again rather than the stone's own chroma. The thief is
+   * unaffected either way: PLAYER_LAVA_BOUNCE_MUL 0.40 on a low-s square, which is why he never
+   * looked bleached and why his row is flat across the whole bracket. */
+  var LAVA_BOUNCE_BANDS = [1.0, 0.45, 0.0];   // S37h: was [1.0, 0.72, 0.42]. The falloff ACROSS the sprite, nearest band first; the far third is ZERO on purpose
+  var LAVA_BOUNCE_NORM = 3.2;           // how much accumulated near-lava weight counts as a full-strength bounce. Measured over all 1653 squares with the EDGE distance the weight runs 0 .. 6.77 (208 squares at exactly 0, p25 0.45, p50 1.62, p75 3.17, p90 4.43), so 3.2 puts the top quartile — the lanes that run along an open magma field — at full strength, and leaves the ruin side of the board with almost none
+  /* The rope's own multiplier. Its warm copy is the LIVE sheet (see drawRope), which is already
+   * 84 % of the way to the ember, so the same alpha would over-cook it — and gate 7a asks for >=
+   * 100 units between the dead ink and the live ink at those same pixels, which this eats into. */
+  var ROPE_LAVA_BOUNCE_MUL = 0.55;
+  /* The THIEF's multiplier, and it is an art decision before it is a gate one. artotty's own
+   * measurement is that the thief is the ONE cast member who already carries the lava (b* +40, his
+   * shadow side goes orange-brown) — the fault was the ghosts at 17 % of the world's bounce and the
+   * warden at none. A full-strength pass on top of a character who is already ember-coloured also
+   * walks him INTO the board: gate 1a measured his contrast against the stone falling 2.68 -> 2.00,
+   * i.e. onto the floor, because warm ink on a warm lane is the one place this pass can cost
+   * legibility. 0.40 keeps him at ~2.5 and still turns his lava side. */
+  var PLAYER_LAVA_BOUNCE_MUL = 0.40;
   /* THE TIK (S26 §5b, Tim: "the monsters are the tik — a tax, never a death; they FLY"). On a 'tik' /
    * 'runup-tik' dot event the next ghost in turn leaves its patrol line, dives at the player, STRIKES
    * and flies back. The meter already moved on the event (11a: the HUD is the event's own number);
@@ -2039,7 +2380,8 @@
 
   var art = {
     rope: null, ropeReady: false,          // legacy single-image slot (unused since S32; kept so old probes read null, not undefined)
-    ropeDropRaw: null, ropeHangRaw: null,  // the two sheets as shipped
+    ropeDropRaw: null, ropeHangRaw: null,  // the two DEAD sheets as shipped
+    ropeDropLiveRaw: null, ropeHangLiveRaw: null,  // S37b: and the two LIVE ones, same geometry ignited
     ropeDrop: { dead: null, live: null },  // the same two, LIT — what is drawn
     ropeHang: { dead: null, live: null },
     sign: null, signReady: false,
@@ -2066,6 +2408,14 @@
      * rings. playerHot[facing] and clipHot[clip][facing] for the clips in PLAYER_HOT_CLIPS. */
     playerHot: { U: null, D: null, L: null, R: null },
     clipHot: {},
+    /* S37 · THE LAVA BOUNCE. The same sheets baked EMBER (a full-strength source-atop fill of
+     * LAVA_BOUNCE_RGB on the sheet's own alpha) — walk sheets only, on purpose (see the
+     * LAVA_BOUNCE_* block). Never counted in any *Ready(): the character must not wait on a
+     * bounce, and drawLavaBounce is a no-op until the copy is in. */
+    playerWarm: { U: null, D: null, L: null, R: null },
+    hunterWarm: { U: null, D: null, L: null, R: null },
+    loomWarm: { U: null, D: null, L: null, R: null },
+    ghostWarm: {},                                        // ghostWarm[colour][facing]
   };
 
   /** All four sheets, or none: a walker whose 'up' is a sprite and whose 'left'
@@ -2089,6 +2439,10 @@
     if (!root.document || typeof root.Image !== 'function') return false;
     art.ropeDropRaw = loadImage('rope drop', ROPE_ART_DROP_SRC, function () { buildLitSprites(); });
     art.ropeHangRaw = loadImage('rope hang', ROPE_ART_HANG_SRC, function () { buildLitSprites(); });
+    /* S37b · the LIVE pair, through the identical pipe. Four files now, and buildLitSprites is
+     * called on each arrival because the two halves of one clip no longer land together. */
+    art.ropeDropLiveRaw = loadImage('rope drop live', ROPE_ART_DROP_LIVE_SRC, function () { buildLitSprites(); });
+    art.ropeHangLiveRaw = loadImage('rope hang live', ROPE_ART_HANG_LIVE_SRC, function () { buildLitSprites(); });
     PLAYER_ART_KEYS.forEach(function (k) {
       art.hunterRaw[k] = loadImage('hunter walk_' + k, HUNTER_ART_SRC[k], function () {
         buildHunterSprite(k);
@@ -2113,8 +2467,16 @@
     });
     GHOST_COLOURS.forEach(function (c) {
       art.ghost[c] = { U: null, D: null, L: null, R: null };
+      art.ghostWarm[c] = { U: null, D: null, L: null, R: null };
       PLAYER_ART_KEYS.forEach(function (k) {
-        var im = loadImage('ghost ' + c + ' ' + k, GHOST_ART_SRC(c, k), function () { art.ghost[c][k] = im; art.ghostLoaded += 1; });
+        var im = loadImage('ghost ' + c + ' ' + k, GHOST_ART_SRC(c, k), function () {
+          art.ghost[c][k] = im; art.ghostLoaded += 1;
+          /* S37 · the lava bounce. The ghosts are the actors artotty measured as carrying NONE of
+           * the world's under-light (`under_warm` E 110 vs 650), and the small sheets are 128-box,
+           * so their ember copies are the cheapest in the set. */
+          litSprite(im, LAVA_BOUNCE_RGB, 1, 'source-atop',
+                    'ghost warm ' + c + ' ' + k, function (v) { art.ghostWarm[c][k] = v; });
+        });
       });
       /* R7: the four clip sheets per colour, through the SAME pipe as the walk sheet above (raw —
        * the ghosts carry their own light) and counted in ghostClipsReady, which __artReady().all
@@ -2142,6 +2504,10 @@
         .then(function (m) { if (m && m.frames > 0) GHOST_CLIP_FRAMES[clip] = m.frames | 0; done(); },
               function () { done(); });
     });
+    /* S37: nothing DRAWS this any more — drawSign carves the plate out of the lane's own stone.
+     * The load stays because 13k is sensitive to what is in the texture cache when the board
+     * plate is rescaled (see exportSprite's note), and dropping a 1774x671 texture is a change to
+     * that cache, not a no-op. It goes when someone re-measures 13k on purpose. */
     art.sign = loadImage('cash-out sign', SIGN_ART_SRC, function () { art.signReady = true; });
     PLAYER_ART_KEYS.forEach(function (k) {
       art.playerRaw[k] = loadImage('player walk_' + k, PLAYER_ART_SRC[k], function () {
@@ -2252,13 +2618,29 @@
   }
 
   function buildLitSprites() {
-    /* each sheet, lit twice — the whole 6x5 sheet through the same two lights the
-     * single rope image went through, so 7a/7b measure the same thing they did */
+    /* S37b · FOUR SHEETS, NOT TWO. The live state used to be the dead sheet painted
+     * ROPE_LIVE_IGNITE_ALPHA of a flat ember — at 0.84 that erased the braid, the coil crossing and
+     * everything the drop clip builds, in the one state a player cashes out on. The live state is
+     * now its own render (same blend, same camera, same rig, seam ignited, a warm lamp inside the
+     * coil), so this swaps SHEETS and the tint is only the last nudge toward the declared ember.
+     *
+     * Each of the four is built independently the moment its own file lands: the dead and live
+     * halves of one clip are separate downloads and no longer arrive together. The `|| ...dead`
+     * guard is therefore per-half, not per-clip.
+     *
+     * ROPE_LIVE_FILL is still read at BUILD time on the live half — that is what keeps the
+     * `deadrope` control biting on 7a (predicted: the control drags the live annulus from 130.5 to
+     * 82.9 apart from dead, under 7a's floor of 100). Its grip on 7b now comes from ROPE_LIVE_CORE
+     * and ROPE_LIVE_HALO deriving from the same constant. */
     [['ropeDropRaw', 'ropeDrop', 'drop'], ['ropeHangRaw', 'ropeHang', 'hang']].forEach(function (t) {
       var img = art[t[0]];
-      if (!img || !img.naturalWidth || art[t[1]].dead || art[t[1]].live) return;
+      if (!img || !img.naturalWidth || art[t[1]].dead) return;
       litSprite(img, ROPE_DEAD_LIGHT, ROPE_DEAD_LIGHT_ALPHA, 'screen',
                    'dead rope ' + t[2], function (v) { art[t[1]].dead = v; });
+    });
+    [['ropeDropLiveRaw', 'ropeDrop', 'drop'], ['ropeHangLiveRaw', 'ropeHang', 'hang']].forEach(function (t) {
+      var img = art[t[0]];
+      if (!img || !img.naturalWidth || art[t[1]].live) return;
       litSprite(img, ROPE_LIVE_FILL, ROPE_LIVE_IGNITE_ALPHA, 'source-atop',
                    'live rope ' + t[2], function (v) { art[t[1]].live = v; });
     });
@@ -2272,6 +2654,8 @@
                    if (!art.hunter[k]) art.hunterLoaded += 1;
                    art.hunter[k] = v;
                  });
+    litSprite(img, LAVA_BOUNCE_RGB, 1, 'source-atop',
+                 'hunter warm walk_' + k, function (v) { art.hunterWarm[k] = v; });   // S37 · the lava bounce
   }
   function hunterArtReady() { return art.hunterLoaded >= PLAYER_ART_KEYS.length; }
 
@@ -2285,6 +2669,8 @@
                    if (!art.loom[k]) art.loomLoaded += 1;
                    art.loom[k] = v;
                  });
+    litSprite(img, LAVA_BOUNCE_RGB, 1, 'source-atop',
+                 'hunter loom warm walk_' + k, function (v) { art.loomWarm[k] = v; });   // S37 · the lava bounce
   }
   function loomArtReady() { return art.loomLoaded >= PLAYER_ART_KEYS.length; }
 
@@ -2362,6 +2748,9 @@
      * the character must not wait on the flash, and drawPlayer skips the wash if it is not in. */
     litSprite(img, ALIVE_HIT_FLASH_RGB, 1, 'source-atop',
                  'player hot walk_' + k, function (v) { art.playerHot[k] = v; });
+    /* S37 · and the ember copy for the lava bounce, through the same pipe */
+    litSprite(img, LAVA_BOUNCE_RGB, 1, 'source-atop',
+                 'player warm walk_' + k, function (v) { art.playerWarm[k] = v; });
   }
 
   /** The rope's sheet and frame for THIS instant: the drop clip once, from the
@@ -2390,6 +2779,147 @@
     var here = B.cellToScreen(cell[0], cell[1]);
     var there = B.cellToScreen(nb[0], nb[1]);
     var dx = here[0] - there[0], dy = here[1] - there[1];
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (!(len > 0)) return [0, -1];
+    return [dx / len, dy / len];
+  }
+
+  /** S37 · THE BOARD'S OWN PLANE, AT ONE SQUARE.
+   *
+   *  The plate is a painted 60-degree view and js/boardxl.js already knows the homography that
+   *  maps the movement grid onto it — `moveToCanvas`. Everything this file draws FLAT ON THE
+   *  FLOOR (the rope's coil, the CASHOUT plaque) used to be drawn in screen axes at 0 degrees,
+   *  which is what made a coil read as a perfect circle and a plaque read as a HUD pill
+   *  (docs/COHESION-S37-reviewer.md §1(5), fix 4b).
+   *
+   *  This returns the two canvas-space vectors ONE SQUARE of the grid spans at (col,row): `ex`
+   *  along +col, `ey` along +row. They are not parallel to the canvas axes and they are not the
+   *  same length — that difference IS the perspective, and it is READ from the board rather than
+   *  guessed at from a camera angle. Feed them to ctx.transform and anything drawn in square
+   *  units lands in the board's plane, foreshortened and sheared exactly like the cobbles under
+   *  it. */
+  function planeAxes(col, row) {
+    var o = B.moveToCanvas(col + 0.5, row + 0.5);
+    var a = B.moveToCanvas(col + 1.5, row + 0.5);
+    var b = B.moveToCanvas(col + 0.5, row + 1.5);
+    return { o: o, ex: [a[0] - o[0], a[1] - o[1]], ey: [b[0] - o[0], b[1] - o[1]] };
+  }
+
+  /** S37 · WHERE THE MAGMA IS, FROM THIS SQUARE. Returns {s, dx, dy}: `s` is 0..1, how much lava
+   *  bounce this square receives, and (dx,dy) is the unit direction TOWARDS it in MOVEMENT-grid
+   *  coordinates. Pure, static, memoised — the lava mask is Tim's painted 40x22 grid and it never
+   *  changes, so a square is answered once and remembered (13k: no clock, no seal, no random). */
+  var lavaMask = null, lavaBounceMemo = null;
+  function buildLavaMask() {
+    var L = B.LAVA, rows = B.MAP.grid_rows, m = [];
+    for (var r = 0; r < L.rows; r++) {
+      var line = rows[r] || '';
+      for (var c = 0; c < L.cols; c++) m.push(line.charAt(c) === '0' ? 1 : 0);
+    }
+    lavaMask = m;
+  }
+  function lavaBounceAt(col, row) {
+    if (!lavaMask) buildLavaMask();
+    var W = B.MOVE.cols, H = B.MOVE.rows;
+    if (col < 0 || col >= W || row < 0 || row >= H) return { s: 0, dx: 0, dy: 0 };
+    if (!lavaBounceMemo) lavaBounceMemo = [];
+    var key = row * W + col;
+    var got = lavaBounceMemo[key];
+    if (got) return got;
+    var L = B.LAVA;
+    var kx = L.cols / W, ky = L.rows / H;               // lava cells per movement cell
+    /* the actor's square, in lava-grid coordinates */
+    var px = col + 0.5, py = row + 0.5;                 // the actor's square, in movement coordinates
+    var lc = px * kx, lr = py * ky;
+    var span = Math.ceil(LAVA_BOUNCE_REACH_CELLS * Math.max(kx, ky)) + 2;
+    var wx = 0, wy = 0, sw = 0;
+    for (var j = Math.floor(lr) - span; j <= Math.floor(lr) + span; j++) {
+      if (j < 0 || j >= L.rows) continue;
+      for (var i = Math.floor(lc) - span; i <= Math.floor(lc) + span; i++) {
+        if (i < 0 || i >= L.cols) continue;
+        if (!lavaMask[j * L.cols + i]) continue;
+        /* ⚠ THE DISTANCE IS TO THE LAVA CELL'S EDGE, NOT ITS CENTRE, and that is not a refinement:
+         * one lava square is 1.43 x 1.32 MOVEMENT squares, so a lane running along the lip of an
+         * open magma field measures 2.5 squares to the nearest lava CENTRE and reads as "far".
+         * Photographed: `output/cohesion-s37b/ghost-white-2x.png` on the first pass — a white
+         * ghost one square from open lava with no warm on it at all, which is the exact frame
+         * artotty's review holds up. Measured in MOVEMENT squares, the unit everything else is in. */
+        var x0 = i / kx, x1 = (i + 1) / kx, y0 = j / ky, y1 = (j + 1) / ky;
+        var nx = Math.min(Math.max(px, x0), x1), ny = Math.min(Math.max(py, y0), y1);
+        var dx = nx - px, dy = ny - py;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d >= LAVA_BOUNCE_REACH_CELLS) continue;
+        var w = 1 - d / LAVA_BOUNCE_REACH_CELLS;
+        if (d < 1e-6) {                                  // standing ON it: aim at the cell's centre
+          dx = (x0 + x1) / 2 - px; dy = (y0 + y1) / 2 - py;
+          d = Math.sqrt(dx * dx + dy * dy) || 1;
+        }
+        wx += w * dx / d; wy += w * dy / d;
+        sw += w;
+      }
+    }
+    var len = Math.sqrt(wx * wx + wy * wy);
+    var out = {
+      s: Math.max(0, Math.min(1, sw / LAVA_BOUNCE_NORM)),
+      dx: len > 1e-6 ? wx / len : 0,
+      dy: len > 1e-6 ? wy / len : 0,
+    };
+    lavaBounceMemo[key] = out;
+    return out;
+  }
+
+  /** S37 · the warm blit itself. `warm` is the pre-baked ember copy of the sheet being drawn;
+   *  (dx,dy,w,h) is the destination rect the real sprite was just drawn into, in the SAME
+   *  transformed space. The lava direction is converted from squares to canvas through the board's
+   *  own plane, then collapsed to the dominant axis so the bands are plain rectangles — a clip, not
+   *  a mask. Nothing here allocates. */
+  /* THE ONE SEAM. `__lavaBounceOff(true)` suppresses the pass so a gate can weigh the SAME
+   * character, the same frame, the same square, with and without it — which is the only way to
+   * measure what the pass contributes without the board or the pose moving. It is off by default,
+   * it is settable only through the export, it is read in exactly one place (the line below), and
+   * nothing in the game ever sets it. Same shape as __setManual / __ghostsVisible. */
+  var lavaBounceOff = false;
+  function drawLavaBounce(ctx, warm, sx, sy, box, dx, dy, w, h, cell, mul) {
+    if (lavaBounceOff || !warm || !cell) return;
+    var lb = lavaBounceAt(cell[0], cell[1]);
+    if (lb.s <= 0) return;
+    var pax = planeAxes(cell[0], cell[1]);
+    var vx = pax.ex[0] * lb.dx + pax.ey[0] * lb.dy;      // the lava direction, in canvas pixels
+    var vy = pax.ex[1] * lb.dx + pax.ey[1] * lb.dy;
+    var horiz = Math.abs(vx) >= Math.abs(vy);
+    var sign = horiz ? (vx >= 0 ? 1 : -1) : (vy >= 0 ? 1 : -1);
+    var n = LAVA_BOUNCE_BANDS.length;
+    var ga = ctx.globalAlpha;
+    for (var k = 0; k < n; k++) {
+      var a = ga * LAVA_BOUNCE_ALPHA * lb.s * LAVA_BOUNCE_BANDS[k] * (mul === undefined ? 1 : mul);
+      if (a <= 0.002) continue;
+      /* band k counts from the lava side inwards: [k/n, (k+1)/n] of the box along the axis */
+      var t0 = k / n, t1 = (k + 1) / n;
+      var bx = dx, by = dy, bw = w, bh = h;
+      if (horiz) {
+        bx = sign > 0 ? dx + w * (1 - t1) : dx + w * t0;
+        bw = w / n;
+      } else {
+        by = sign > 0 ? dy + h * (1 - t1) : dy + h * t0;
+        bh = h / n;
+      }
+      ctx.save();
+      ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+      ctx.globalAlpha = a;
+      ctx.drawImage(warm, sx, sy, box, box, dx, dy, w, h);
+      ctx.restore();
+    }
+    ctx.globalAlpha = ga;
+  }
+
+  /** The same outward step as outwardAt(), but in SQUARES rather than canvas pixels — one of
+   *  [1,0] / [-1,0] / [0,1] / [0,-1], because the appendix's neighbour is always a lane
+   *  neighbour. What the plaque hangs along, once the plaque lives in the board's plane. */
+  function outwardCellsAt(cell) {
+    var nb = play.ropeNeighbourCell || ropeNeighbourCellFor(cell);
+    if (!nb) return [0, -1];
+    var dx = cell[0] - nb[0], dy = cell[1] - nb[1];
+    if (Math.abs(dx) > 1) dx = dx > 0 ? -1 : 1;      // the tunnel wrap
     var len = Math.sqrt(dx * dx + dy * dy);
     if (!(len > 0)) return [0, -1];
     return [dx / len, dy / len];
@@ -2536,6 +3066,12 @@
     if (cl) { sheet = art.clip[cl.clip][playerFacing()]; sx = (cl.frame % PLAYER_ART_COLS) * PLAYER_ART_BOX; sy = Math.floor(cl.frame / PLAYER_ART_COLS) * PLAYER_ART_BOX; }
     ctx.drawImage(sheet, sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
                   x - r, y - lift - r, 2 * r, 2 * r);
+    /* S37 · THE LAVA BOUNCE, on the walk sheet only (a clip carries no warm copy — see the
+     * LAVA_BOUNCE_* block) and on the square the thief is standing on. */
+    if (!cl) {
+      drawLavaBounce(ctx, art.playerWarm[playerFacing()], sx, sy, PLAYER_ART_BOX,
+                     x - r, y - lift - r, 2 * r, 2 * r, [play.col, play.row], PLAYER_LAVA_BOUNCE_MUL);
+    }
     /* S35 D1 · THE HIT FLASH. The white-hot copy of the SAME sheet and the SAME tile, blitted over
      * the one just drawn. The wash lands on the character's own alpha because the alpha it is
      * carrying IS the character's — no composite operation is set on the board's opaque context,
@@ -2561,9 +3097,25 @@
    *  are drawn in UNROTATED space, concentric on the square, because that is
    *  where the gate measures them and because a halo that turned with the rope
    *  would be a different shape on the four board edges. */
-  function drawRope(ctx, x, y, s, isLive, out) {
+  function drawRope(ctx, x, y, s, isLive, out, cell) {
     var r = ROPE_RADIUS_CELLS * s;
     var sprite = ropeSprite(isLive);
+
+    /* S37 · THE CONTACT SHADOW. Every other actor on this board sits on one (thief, warden, and
+     * from this session the ghosts); the rope was the one object with nothing under it, which is
+     * half of why it read as an icon composited on rather than an object lying on the cobbles.
+     * SAME CONSTANTS as the thief's — PLAYER_SHADOW_FILL, PLAYER_SHADOW_RX/RY_CELLS — and it is
+     * drawn in BOTH states, because a coil of rope casts a shadow whether or not it will take
+     * you. Its half-width 0.62 squares is the coil's own radius (ROPE_ART_COIL_CELLS 1.35 / 2 =
+     * 0.675), so this is the object's footprint and not a disc guessed at. */
+    ctx.save();
+    ctx.fillStyle = PLAYER_SHADOW_FILL;
+    ctx.beginPath();
+    ctx.ellipse(x, y + ROPE_SHADOW_DROP_CELLS * s,
+                ROPE_SHADOW_RX_CELLS * s * ROPE_SHADOW_SIZE_FRAC,
+                ROPE_SHADOW_RY_CELLS * s * ROPE_SHADOW_SIZE_FRAC, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
 
     if (!sprite) {
       /* NO ART YET — the original placeholder, unchanged. */
@@ -2618,13 +3170,67 @@
      * plate's own rasterization.
      *
      * `out` still places the SIGN — that one genuinely belongs outside the board. */
+    /* S37 · AND IT LIES IN THE BOARD'S PLANE (fix 4b, second half). The coil was drawn axis-
+     * aligned at 0 degrees — a perfect circle on a 60-degree board, the single loudest "this was
+     * composited on" tell in `detail-rope-live-4x.png`. The square's own two axes are read off
+     * the board's homography and applied as the sprite's basis, normalised on `ex` so the coil
+     * keeps the width ROPE_ART_COIL_CELLS asks for and only the foreshortening and the shear
+     * come in. PRESENTATION ONLY: the drop/hang sheets are untouched and the anchor fractions
+     * still mean what they meant. */
+    var pax = (ROPE_ART_PLANE_FOLLOW > 0 && cell) ? planeAxes(cell[0], cell[1]) : null;
+    if (pax) {
+      var exl = Math.sqrt(pax.ex[0] * pax.ex[0] + pax.ex[1] * pax.ex[1]);
+      if (exl > 0) ctx.transform(pax.ex[0] / exl, pax.ex[1] / exl, pax.ey[0] / exl, pax.ey[1] / exl, 0, 0);
+    }
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(sprite.img, fx, fy, ROPE_ART_BOX, ROPE_ART_BOX,
                   -ROPE_ART_ANCHOR_X_FRAC * w, -ROPE_ART_ANCHOR_Y_FRAC * h, w, h);
+    /* S37 · THE LAVA BOUNCE, FOR FREE. The dead rope's warm copy is the sheet that already exists:
+     * `live` IS the same two sheets tinted towards LAVA_BOUNCE's own family at
+     * ROPE_LIVE_IGNITE_ALPHA. So the coil catches the magma on its lava side with NO new texture —
+     * which matters here more than anywhere: the rope sheets are 1536x1280, four times the pixels
+     * of every other warm copy in the set, and texture pressure on this page is what 13k caught in
+     * S28. The LIVE rope needs none: it is already ignited everywhere. */
+    if (!isLive) {
+      var warmRope = ropeSprite(true);
+      if (warmRope) {
+        drawLavaBounce(ctx, warmRope.img, fx, fy, ROPE_ART_BOX,
+                       -ROPE_ART_ANCHOR_X_FRAC * w, -ROPE_ART_ANCHOR_Y_FRAC * h, w, h,
+                       cell, ROPE_LAVA_BOUNCE_MUL);
+      }
+    }
     ctx.restore();
 
-    if (isLive) disc(ctx, x, y, r * ROPE_LIVE_CORE_FRAC, ROPE_LIVE_CORE);
+    /* S37c · THE CORE IS A GLOW, NOT A LID.
+     *
+     * This was an OPAQUE disc of ROPE_LIVE_CORE at 0.34r, painted over the coil's hole. Two
+     * separate problems, and the second one is the reason it survived so long:
+     *   ART   — the hole is an ELLIPSE now (a circular coil foreshortened by the 60 deg camera,
+     *           tools/blender-props.py's whole rebuild), and a hard-edged CIRCLE of flat ember
+     *           pasted over an elliptical hole is a sticker. Photographed at 4x.
+     *   GATE  — 7b samples the core at 0..0.30r, and this disc is 0.34r and opaque, so 7b was
+     *           measuring THIS DISC and nothing else. An assertion about "the object's own ink"
+     *           was reading a constant the object never touches. Same defect class as S32's
+     *           derived-residual and S28's outcome-record read; banked in the HANDOFF.
+     * It is now a radial gradient in the rope's OWN live colour (ropeLiveRGBA, so the `deadrope`
+     * poison reaches it like every other live surface): opaque only at the very centre, 0.62 by
+     * 0.30 of the way out, and gone by 0.34r — so the hole GLOWS, and what the player sees
+     * through it is the appendix's own warm stone, not a lid.
+     * PREDICTED off the sheets before the run (annulus 0.341-0.451 cells, core 0-0.165, lane
+     * 58,25,54, ignite 0.30): 7b's core sample goes 5.00:1 -> 3.80:1 normal (floor 3.0) and
+     * 2.15:1 under the control, i.e. still RED where it must be. 7a is untouched: the gradient
+     * ends at 0.187 cells and 7a's ring starts at 0.341. */
+    if (isLive) {
+      var core = ctx.createRadialGradient(x, y, 0, x, y, r * ROPE_LIVE_CORE_FRAC);
+      core.addColorStop(0, ropeLiveRGBA(1));
+      core.addColorStop(0.30, ropeLiveRGBA(0.62));
+      core.addColorStop(1, ropeLiveRGBA(0));
+      ctx.save();
+      ctx.fillStyle = core;
+      ctx.beginPath(); ctx.arc(x, y, r * ROPE_LIVE_CORE_FRAC, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
   }
 
   /** THE OPENED SQUARE. Tim, 2026-08-27: the appendix's stone "wordt opgelicht,
@@ -2650,38 +3256,91 @@
    *  The plaque stays AXIS-ALIGNED however the rope is turned: a word rotated
    *  onto its side would be the one thing on this board a player has to tilt
    *  their head to read. Only its POSITION follows the outward axis. */
-  function drawSign(ctx, x, y, s, out, isLive) {
-    if (!art.signReady || !art.sign.naturalWidth) return;
-    var w = SIGN_W_CELLS * s;
-    var h = w * (art.sign.naturalHeight / art.sign.naturalWidth);
-    var cx = x + out[0] * SIGN_OUT_CELLS * s;
-    var cy = y + out[1] * SIGN_OUT_CELLS * s;
+  function drawSign(ctx, x, y, s, out, isLive, cell) {
+    if (!cell) return;
+    var pax = planeAxes(cell[0], cell[1]);
+    var exl = Math.sqrt(pax.ex[0] * pax.ex[0] + pax.ex[1] * pax.ex[1]);
+    if (!(exl > 0)) return;
+    var oc = outwardCellsAt(cell);
+    var K = SIGN_PROJ_K;
 
+    /* THE PLANE. ex and ey are what one square spans on the canvas at THIS square; dividing both
+     * by K gives a basis in which one local unit is 1/K of a square, so the font below is a
+     * three-digit number of units instead of a fraction of a pixel. Nothing here is axis-aligned
+     * any more — which is the whole point: the plate's top and bottom edges follow the cobbles. */
     ctx.save();
-    ctx.globalAlpha = isLive ? SIGN_PLATE_LIVE_ALPHA : SIGN_PLATE_DEAD_ALPHA;
-    ctx.drawImage(art.sign, cx - w * 0.5, cy - h * 0.5, w, h);
+    ctx.translate(pax.o[0] + (pax.ex[0] * oc[0] + pax.ey[0] * oc[1]) * SIGN_OUT_CELLS,
+                  pax.o[1] + (pax.ex[1] * oc[0] + pax.ey[1] * oc[1]) * SIGN_OUT_CELLS);
+    ctx.transform(pax.ex[0] / K, pax.ex[1] / K, pax.ey[0] / K, pax.ey[1] / K, 0, 0);
 
-    /* THE WORD, BY THE ENGINE — never baked into the plate. It is fitted to the
-     * recessed panel rather than trusted to a ratio, because the plaque is
+    var w = SIGN_W_CELLS * K, h = SIGN_H_CELLS * K;
+    var px1 = K / Math.max(exl, 1e-6);          // ONE canvas pixel, in local units
+    ctx.globalAlpha = isLive ? SIGN_PLATE_LIVE_ALPHA : SIGN_PLATE_DEAD_ALPHA;
+
+    /* THE SLAB — the lane's own two stones, lit from BELOW like every cobble on this map. */
+    /* S37e · the plaque's own contact shadow, in the plaque's plane so it shears with it */
+    ctx.save();
+    ctx.fillStyle = PLAYER_SHADOW_FILL;
+    ctx.beginPath();
+    ctx.ellipse(0, h * 0.5 + PLAYER_SHADOW_RY_CELLS * K,
+                w * 0.5 * SIGN_SHADOW_RX_FRAC, PLAYER_SHADOW_RY_CELLS * K, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    var grad = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+    grad.addColorStop(0, SIGN_PLATE_SHADOW);
+    grad.addColorStop(1, SIGN_PLATE_LIT);
+    ctx.fillStyle = grad;
+    roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, SIGN_CORNER_CELLS * K);
+    ctx.fill();
+    /* the recessed panel the word is cut into */
+    ctx.fillStyle = SIGN_PLATE_RECESS;
+    roundRectPath(ctx, -w * 0.5 + w * 0.045, -h * 0.5 + h * 0.13,
+                  w * 0.91, h * 0.74, SIGN_CORNER_CELLS * K * 0.6);
+    ctx.fill();
+    /* the lower lip catching the magma — the cobbles' own edge treatment, no stroke round the rest */
+    ctx.strokeStyle = SIGN_PLATE_EMBER;
+    ctx.lineWidth = Math.max(px1, K * 0.012);
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.5 + SIGN_CORNER_CELLS * K, h * 0.5 - ctx.lineWidth * 0.5);
+    ctx.lineTo(w * 0.5 - SIGN_CORNER_CELLS * K, h * 0.5 - ctx.lineWidth * 0.5);
+    ctx.stroke();
+
+    /* THE WORD, BY THE ENGINE — never baked into the plate, and now CUT INTO it: a groove one
+     * canvas pixel below the face, then the ember face on top. No shadowBlur: a bloom behind a
+     * word is HUD chrome, and a carved letter is lit by the same thing the cobbles are.
+     *
+     * It is fitted to the recessed panel rather than trusted to a ratio, because the plaque is
      * drawn at 14-21px a square and one clipped letter is the whole sign.
      *
      * ⚠ THE BLINK IS HERE AND ONLY HERE, and it is switched by `isLive`, which
      * is `view.ropeLive` off the frozen HUD snapshot and nothing else. */
-    var px = h * SIGN_TEXT_H_FRAC;
+    var fpx = h * SIGN_TEXT_H_FRAC;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '700 ' + px.toFixed(2) + 'px ' + SIGN_FONT_STACK;
+    ctx.font = '700 ' + fpx.toFixed(2) + 'px ' + SIGN_FONT_STACK;
     var wide = ctx.measureText(SIGN_TEXT).width;
     if (wide > w * SIGN_TEXT_MAX_FRAC) {
-      px = px * (w * SIGN_TEXT_MAX_FRAC) / wide;
-      ctx.font = '700 ' + px.toFixed(2) + 'px ' + SIGN_FONT_STACK;
+      fpx = fpx * (w * SIGN_TEXT_MAX_FRAC) / wide;
+      ctx.font = '700 ' + fpx.toFixed(2) + 'px ' + SIGN_FONT_STACK;
     }
-    ctx.globalAlpha = isLive
-      ? SIGN_BLINK_FLOOR + (1 - SIGN_BLINK_FLOOR) * blinkPhase()
-      : SIGN_WORD_DEAD_ALPHA;
-    if (isLive) { ctx.shadowColor = SIGN_TEXT_FILL; ctx.shadowBlur = px * SIGN_GLOW_FRAC; }
+    var ty = -h * 0.5 + h * SIGN_TEXT_CY_FRAC;
+    /* ⚠ THE BLINK IS NOT THE WORD'S OPACITY ANY MORE. It used to be, and that is why the engraved
+     * letters measured b* +30 against an ember family at b* +53: a translucent ember letter over
+     * dark stone is a dull ember letter, whatever colour it was asked for. The CUT is opaque — a
+     * groove and a lit face, both at the plate's own alpha — and the pulse is a second, HOTTER
+     * pass on top, so the word never dims and never blooms. */
+    var plateA = isLive ? SIGN_PLATE_LIVE_ALPHA : SIGN_PLATE_DEAD_ALPHA;
+    ctx.globalAlpha = isLive ? plateA : plateA * SIGN_WORD_DEAD_ALPHA;
+    ctx.fillStyle = SIGN_TEXT_GROOVE;
+    ctx.fillText(SIGN_TEXT, 0, ty + px1);
     ctx.fillStyle = SIGN_TEXT_FILL;
-    ctx.fillText(SIGN_TEXT, cx, cy - h * 0.5 + h * SIGN_TEXT_CY_FRAC);
+    ctx.fillText(SIGN_TEXT, 0, ty);
+    if (isLive) {
+      ctx.globalAlpha = plateA * SIGN_BLINK_FLOOR * blinkPhase();
+      ctx.fillStyle = SIGN_TEXT_HOT;
+      ctx.fillText(SIGN_TEXT, 0, ty);
+    }
     ctx.restore();
   }
 
@@ -2838,15 +3497,23 @@
       drawVisorGlow(ctx, face, x, y - lift - ra, ra,
                     Math.max(loomW, hunterClipGlow(cl.clip, cl.frame / (HUNTER_CLIP_FRAMES[cl.clip] - 1))), ht);
     } else {
+      /* S37 · the square he is STANDING on — hunterSegment(h).a, the same pure read
+       * hunterLoomWeight() makes. No clock, no seal: a fake and a real Buster get the same bounce. */
+      var hseg = hunterSegment(play.hunter);
+      var hcell = hseg && hseg.a ? hseg.a : null;
       if (loomW < HUNTER_LOOM_HARD) {
         ctx.drawImage(art.hunter[face], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
                       x - ra, y - lift - ra, 2 * ra, 2 * ra);
+        drawLavaBounce(ctx, art.hunterWarm[face], sx, sy, PLAYER_ART_BOX,
+                       x - ra, y - lift - ra, 2 * ra, 2 * ra, hcell);
       }
       if (loomW > 0) {
         var ga = ctx.globalAlpha;
         ctx.globalAlpha = ga * loomW;
         ctx.drawImage(art.loom[face], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
                       x - ra, y - lift - ra, 2 * ra, 2 * ra);
+        drawLavaBounce(ctx, art.loomWarm[face], sx, sy, PLAYER_ART_BOX,
+                       x - ra, y - lift - ra, 2 * ra, 2 * ra, hcell);
         ctx.globalAlpha = ga;
         drawVisorGlow(ctx, face, x, y - lift - ra, ra, loomW, ht);
       }
@@ -3209,7 +3876,9 @@
       }
       ctx.fillStyle = 'rgba(0,0,0,' + GHOST_SHADOW_ALPHA + ')';
       ctx.beginPath();
-      ctx.ellipse(g.x, g.y + 0.3 * g.sq, PLAYER_SHADOW_RX_CELLS * g.sq * 0.8, PLAYER_SHADOW_RY_CELLS * g.sq * 0.8, 0, 0, TAU);
+      ctx.ellipse(g.x, g.y + GHOST_SHADOW_DROP_CELLS * g.sq,
+                  PLAYER_SHADOW_RX_CELLS * g.sq * GHOST_SHADOW_SIZE_FRAC,
+                  PLAYER_SHADOW_RY_CELLS * g.sq * GHOST_SHADOW_SIZE_FRAC, 0, 0, TAU);
       ctx.fill();
       /* R4: the turn-lean, about the sprite's BASE so the feet stay on the lane while the body tips.
        * The shadow above is drawn before it and stays flat on the square. */
@@ -3225,6 +3894,15 @@
       var sy = Math.floor(fr / PLAYER_ART_COLS) * GHOST_ART_BOX;
       ctx.drawImage(sheet, sx, sy, GHOST_ART_BOX, GHOST_ART_BOX,
                     g.x - ra * wsq, g.y - g.lift * g.sq - ra * hsq, 2 * ra * wsq, 2 * ra * hsq);
+      /* S37 · THE LAVA BOUNCE. The ghosts are the reason this exists: artotty measured them
+       * carrying none of the world's warm bounce, and `ghost-white-2x.png` is a white ghost one
+       * square from open lava with not one warm pixel on its underside. Walk sheet only. */
+      if (!cl) {
+        drawLavaBounce(ctx, art.ghostWarm[GHOST_COLOURS[i]] && art.ghostWarm[GHOST_COLOURS[i]][g.dir],
+                       sx, sy, GHOST_ART_BOX,
+                       g.x - ra * wsq, g.y - g.lift * g.sq - ra * hsq, 2 * ra * wsq, 2 * ra * hsq,
+                       [play.ghosts[i].col, play.ghosts[i].row]);
+      }
       if (lean) ctx.restore();
     }
     ctx.restore();
@@ -3244,8 +3922,8 @@
        * drawn from — so the three of them can never disagree about whether the
        * appendix is open, not even in the middle of a Buster. */
       if (view.ropeLive) drawAppendixGlow(ctx, rp[0], rp[1], rs);
-      drawRope(ctx, rp[0], rp[1], rs, view.ropeLive, rout);
-      drawSign(ctx, rp[0], rp[1], rs, rout, view.ropeLive);
+      drawRope(ctx, rp[0], rp[1], rs, view.ropeLive, rout, play.ropeCell);
+      drawSign(ctx, rp[0], rp[1], rs, rout, view.ropeLive, play.ropeCell);
     }
 
     var pp = screenPos();
@@ -3482,6 +4160,20 @@
       return r;
     },
     __ghostScreen: function (i) { return ghostScreen(i); },
+    /* S37 · read-only seams for the lava bounce: what a square receives, and whether the ember
+     * copies are in. Both are diagnostics for tools/cohesion-qc.py and the camera; neither can
+     * change anything, and neither is read by the draw path. */
+    __lavaBounce: function (c, r) { return lavaBounceAt(c, r); },
+    __lavaBounceOff: function (v) { lavaBounceOff = !!v; return lavaBounceOff; },
+    __warmReady: function () {
+      var n = 0, k;
+      for (k in art.playerWarm) if (art.playerWarm[k]) n += 1;
+      for (k in art.hunterWarm) if (art.hunterWarm[k]) n += 1;
+      for (k in art.loomWarm) if (art.loomWarm[k]) n += 1;
+      var g = 0, c;
+      for (c in art.ghostWarm) for (k in art.ghostWarm[c]) if (art.ghostWarm[c][k]) g += 1;
+      return { walkers: n, ghosts: g };
+    },
     __ghostClip: function (i) { return play.ghosts ? ghostClip(i, play.ghosts[i]) : null; },   // R7
     __hunterLoom: function () { return hunterLoomWeight(); },      // R5: the loom weight the paint is using now
     __ropeSpriteReady: function (isLive) { return !!ropeSprite(!!isLive); },

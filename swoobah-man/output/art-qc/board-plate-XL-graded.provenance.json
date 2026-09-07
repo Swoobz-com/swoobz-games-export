@@ -1,7 +1,7 @@
 {
   "tool": "tools/map-grade.py",
   "spec": "docs/ART-QC-S35.md section B + B10. B9 closed three ways: SHEEN_SAT_MIN 0.15 -> 0.25, SHEEN_PRESMOOTH 1.2 (with SHEEN_GAIN re-solved 1.60 -> 3.00), and a pale-plate stencil so the ghost-house slab is not pink-washed.",
-  "generated_utc": "2026-09-06T00:21:26+00:00",
+  "generated_utc": "2026-09-07T15:15:19+00:00",
   "source": "characterpacman/board-plate-XL-ungraded.png",
   "output": "characterpacman/board-plate-XL.png",
   "dimensions": [
@@ -9,7 +9,23 @@
     1536
   ],
   "source_sha256": "04525246953ea31b1724710c4bb553abb076047d3fbcaf1961b996fa51b1f171",
-  "output_sha256": "51644d5f0e9e4be338548d5f9ae4a402b04e9bfedff3791a2ce1c9228df00411",
+  "output_sha256": "12af0edc2ab568b712a0973db33a89f426be2a093247dd0ce28570a033e77bba",
+  "house_stage": {
+    "slab_px": 105772,
+    "paint_px": 108638,
+    "seam_px": 2496,
+    "sites": 13411,
+    "cracks": 9,
+    "panels": 7,
+    "lava_predicate_px": 0,
+    "bbox": [
+      1163,
+      568,
+      1615,
+      839
+    ],
+    "bytes_changed_outside_paint": 0
+  },
   "lava_stencil_frac_of_plate": 0.15913260999576065,
   "pale_stencil_frac_of_plate": 0.025044759114583332,
   "stencil_leak": {
@@ -19,7 +35,7 @@
     "pale_onto_ruin": 0.029329089345790583
   },
   "params": {
-    "VERSION": "S35-B-r1",
+    "VERSION": "S35-B-r1 + S37-C-house-r1",
     "LAVA_H_MAX": 45.0,
     "LAVA_S_MIN": 0.45,
     "LAVA_L_MIN": 0.2,
@@ -72,6 +88,83 @@
     "PALE_FEATHER": 8,
     "PALE_SAT": 1.0,
     "PALE_KEY": 0.0,
-    "PALE_FILL": 0.0
+    "PALE_FILL": 0.0,
+    "HOUSE_ON": true,
+    "HOUSE_SEED": 3705,
+    "HOUSE_DILATE": 2,
+    "HOUSE_FEATHER": 2.5,
+    "HOUSE_PATCH": 128,
+    "HOUSE_OVERLAP": 32,
+    "HOUSE_CANDS": 48,
+    "HOUSE_SRC_CLEAR": 6,
+    "HOUSE_SRC_AWAY": 25,
+    "HOUSE_L_TARGET": 0.332,
+    "HOUSE_L_GAIN": 1.06,
+    "HOUSE_S_GAIN": 1.06,
+    "HOUSE_HUE_SHIFT": 9.0,
+    "HOUSE_SEAM_SIGMA": 6.0,
+    "HOUSE_SEAM_TH": -0.006,
+    "HOUSE_SEAM_MIN": 200,
+    "HOUSE_SEAM_ERODE": 4,
+    "HOUSE_TROUGH": [
+      7.0,
+      0.72
+    ],
+    "HOUSE_GROUT_CORE": [
+      0.3,
+      0.8
+    ],
+    "HOUSE_GROUT_HSL": [
+      20.0,
+      0.415,
+      0.5
+    ],
+    "HOUSE_GROUT_GLOW": [
+      5.0,
+      0.7
+    ],
+    "HOUSE_GROUT_BREAK": [
+      26.0,
+      0.45
+    ],
+    "HOUSE_GLOW_TINT": [
+      1.0,
+      0.35,
+      0.12
+    ],
+    "HOUSE_CRACK_N": [
+      1,
+      3
+    ],
+    "HOUSE_CRACK_SEG": [
+      4,
+      7
+    ],
+    "HOUSE_CRACK_LEN": [
+      10,
+      26
+    ],
+    "HOUSE_CRACK_JIT": 0.8,
+    "HOUSE_CRACK_W": 2,
+    "HOUSE_CRACK_DARK": [
+      0.62,
+      0.46,
+      0.56
+    ],
+    "HOUSE_CRACK_GLOW": [
+      2.6,
+      0.22
+    ],
+    "HOUSE_AO_PX": 24.0,
+    "HOUSE_AO_DEPTH": 0.34,
+    "HOUSE_LAVA_NEAR": 5.0,
+    "HOUSE_LAVA_FAR": 20.0,
+    "HOUSE_LAVA_A": 18.0,
+    "HOUSE_LAVA_B": 28.0,
+    "HOUSE_LAVA_INTERIOR": 40.0,
+    "HOUSE_HOT_H": 48.0,
+    "HOUSE_HOT_S": 0.42,
+    "HOUSE_HOT_L": 0.16,
+    "HOUSE_HOT_S_CAP": 0.415
   }
 }

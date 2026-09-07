@@ -77,6 +77,47 @@ const OUT = 'output/player-art/';
 const PORT = 5960 + (process.pid % 60);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
 
+/* ── S37g · THE MUST-FAIL CONTROLS FOR 3a ─────────────────────────────────────────────────────
+ *
+ *   node _qa-player-art.mjs --control-r=colour|facing|shift|character
+ *
+ * 3a is now a five-term assertion (see the python below) and a five-term assertion nothing can
+ * drive red is decoration. Each control SWAPS THE SHEET THE PAGE LOADS -- the same way the play
+ * gate's controls poison js/xlplay.js -- so the defect is in the picture, not in the arithmetic,
+ * and the run is inverted: it is GREEN only when 3a goes RED.
+ *
+ * The four are chosen to hit DIFFERENT terms, from the cast builder's own measured table
+ * (docs/COHESION-S37-build.md section 11.2, output/s37/mirror3a.py):
+ *   colour     same character, same pose, different paint -- IoU 0.9855, indistinguishable from
+ *              the shipped pair's 0.9852, content 35.4. ONLY the content term can catch it, which
+ *              is exactly why the old shape-blind 3a had to grow one. Uses the ghost pair the cast
+ *              builder measured (cyan L vs pink R) rather than a synthesised recolour, so the
+ *              control reproduces a number that was measured off real shipped art.
+ *   facing     the U sheet as R -- IoU 0.8887, dcx 0.72, dcy 1.31: the shape and registration terms
+ *   shift      the SAME R sheet moved 3 px -- paint and shape untouched, ONLY registration
+ *   character  the WARDEN as R -- IoU 0.5550, content 121.70: both halves at once */
+const CONTROL_R = (process.argv.find((a) => a.startsWith('--control-r')) || '').split('=')[1] ||
+                  (process.argv.includes('--control-r') ? process.argv[process.argv.indexOf('--control-r') + 1] : '') || '';
+const CONTROL_R_SWAPS = {
+  colour:    { 'assets/player/walk_L.png': 'assets/ghosts-small/cyan_L.png',
+               'assets/player/walk_R.png': 'assets/ghosts-small/pink_R.png' },
+  facing:    { 'assets/player/walk_R.png': 'assets/player/walk_U.png' },
+  /* NOT a clip swap. A clip sheet's frame 0 is byte-identical to the walk's frame 0 -- that is the
+   * ANCHOR LAW (docs/COHESION-S37-build.md section 10.5: "thief: every clip f0 == walk f0, all three
+   * facings -- 0/255"), and 3a is measured on the frame-0 still. Serving a clip sheet therefore
+   * changes nothing at all: it read IoU 0.9950 / content 16.75, identical to the shipped pair, and
+   * the inverted verdict caught it as a gate defect instead of passing quietly. A wrong-clip
+   * control is structurally unbuildable from a frame-0 still, which is worth knowing.
+   * `shift` replaces it and isolates the term nothing else does: the SAME sheet translated 3 px,
+   * so paint and shape are untouched and only registration moves. */
+  shift:     { 'assets/player/walk_R.png': 'output/s37/ctrl/thief_R_shift3.png' },
+  character: { 'assets/player/walk_R.png': 'assets/hunter/walk_R.png' },
+};
+if (CONTROL_R && !CONTROL_R_SWAPS[CONTROL_R]) {
+  console.error('  unknown --control-r "' + CONTROL_R + '" · expected one of ' + Object.keys(CONTROL_R_SWAPS).join(' | '));
+  process.exit(2);
+}
+
 const DT = 16;                 // ms a tick, the gate's own
 const WALK_TICKS = 75;         // 1.2s a direction
 const EVERY = 3;               // a crop every 3rd tick -> 25 a direction
@@ -89,7 +130,15 @@ const SEEDS = [11, 12, 13, 14, 15, 16, 17, 18];   // tried in order until a roun
 const server = createServer((q, r) => {
   try {
     const rel = normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^[/\\]+/, '') || 'boardxl.html';
-    const body = readFileSync(join(process.cwd(), rel));
+    /* S37g: a control serves ANOTHER sheet's bytes under the requested name. Every swap is
+     * required to resolve -- a control whose file has been renamed away must be a hard error, not
+     * a quietly weaker control. */
+    let src = rel;
+    if (CONTROL_R) {
+      const swap = CONTROL_R_SWAPS[CONTROL_R][rel.split(String.fromCharCode(92)).join('/')];
+      if (swap) { if (!existsSync(swap)) throw new Error('control-r ' + CONTROL_R + ': ' + swap + ' is gone'); src = swap; }
+    }
+    const body = readFileSync(join(process.cwd(), src));
     r.writeHead(200, { 'Content-Type': MIME[extname(rel)] || 'application/octet-stream', 'cache-control': 'no-store' });
     r.end(body);
   } catch { r.writeHead(404); r.end('not found'); }
@@ -365,12 +414,23 @@ try {
   /* ── THE MEASUREMENT, OFF THE FILES ──────────────────────────────────── */
   writeFileSync(OUT + '_analyse.py', pyBody().replace(/^\n/, ''));
   files.push(OUT + '_analyse.py');
-  const py = spawnSync('python', [OUT + '_analyse.py', OUT],
+  const py = spawnSync('python', [OUT + '_analyse.py', OUT, CONTROL_R],
                        { encoding: 'utf8', cwd: process.cwd(), env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
   process.stdout.write(py.stdout || '');
   if (py.stderr) process.stdout.write(py.stderr);
   if (py.status !== 0 && !/VERDICT/.test(py.stdout || '')) throw new Error(`the python step died (exit ${py.status})`);
   verdict = py.status === 0 ? 0 : 1;
+  if (CONTROL_R) {
+    /* MUST-FAIL: the control is only useful if it turns 3a red. Anything else -- green, or red
+     * somewhere else while 3a survives -- is a GATE defect and exits nonzero. */
+    let red3a = false;
+    try { red3a = (JSON.parse(readFileSync(OUT + 'REPORT.json', 'utf8')).fails || []).indexOf('3a') >= 0; } catch { red3a = false; }
+    console.log('');
+    console.log('  CONTROL-R "' + CONTROL_R + '" · ' + (red3a
+      ? '3a went RED as required'
+      : '3a SURVIVED THE SWAP — that is a gate defect, not a control defect'));
+    verdict = red3a ? 0 : 1;
+  }
   console.log('\n  FILES');
   console.log('    ' + OUT + '{U,D,L,R}-f01..f25.png · parked-f01..f06.png · still-{U,D,L,R,away,plate}.png · stills-quad.png');
   console.log('    ' + OUT + 'desktop.png · walk.gif · meta.json · REPORT.json · _analyse.py');
@@ -423,7 +483,22 @@ def load_native(name, zoom):
     return im[::zoom, ::zoom, :]
 def lum(rgb):   # relative luminance, 0..255 scale (Rec.709 weights on linear-ish values is overkill here; plain weights)
     return 0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2]
-sheets = {k: np.asarray(Image.open(os.path.join('assets', 'player', 'walk_' + k + '.png')).convert('RGBA')) for k in 'UDLR'}
+# S37g - THE ANALYSIS READS THE SAME SHEETS THE PAGE WAS SERVED.
+# The --control-r swaps happen in the gate's HTTP server, so the page draws the poisoned sheet; but
+# 3a's geometry terms are measured off the sheet on DISK, and on the first cut that meant IoU,
+# centroid and area came back byte-identical under every control while only the canvas-measured
+# content term moved. Three of the five terms could not fail. The swap table is mirrored here so
+# every term responds to the same picture.
+_CTRL = sys.argv[2] if len(sys.argv) > 2 else ''
+_SWAP = {
+    'colour':    {'L': ('assets', 'ghosts-small', 'cyan_L.png'), 'R': ('assets', 'ghosts-small', 'pink_R.png')},
+    'facing':    {'R': ('assets', 'player', 'walk_U.png')},
+    'shift':     {'R': ('output', 's37', 'ctrl', 'thief_R_shift3.png')},
+    'character': {'R': ('assets', 'hunter', 'walk_R.png')},
+}.get(_CTRL, {})
+def _sheet_path(k):
+    return os.path.join(*_SWAP[k]) if k in _SWAP else os.path.join('assets', 'player', 'walk_' + k + '.png')
+sheets = {k: np.asarray(Image.open(_sheet_path(k)).convert('RGBA')) for k in 'UDLR'}
 def tile(facing, frame):
     sx, sy = (frame % COLS) * BOX, (frame // COLS) * BOX
     return sheets[facing][sy:sy + BOX, sx:sx + BOX, :]
@@ -569,8 +644,72 @@ lr = float(np.mean(np.abs(iL[both] - iRm[both]))) if both.any() else 999.0
 mU = body_mask(S['U'], iU.shape[:2]); mD = body_mask(S['D'], iD.shape[:2])
 ud_mask = mU | mD
 ud = float(np.mean(np.abs(iU[ud_mask] - iD[ud_mask])))
-ok('3a', 'the L still and the MIRRORED R still are near-identical on the body (mean |diff| < 8)',
-   lr < 8, 'mean |diff| %.2f over %d body px (box x %d..%d) · facings %s/%s frame %d/%d' % (lr, int(both.sum()), x0, x1, S['L']['geom']['pose']['facing'], S['R']['geom']['pose']['facing'], S['L']['geom']['pose']['frame'], S['R']['geom']['pose']['frame']))
+# ── 3a, REWRITTEN S37g ──────────────────────────────────────────────────────
+# R IS NO LONGER A MIRROR OF L, AND THE OLD ASSERTION COULD NOT HAVE NOTICED.
+# Every set now ships a RENDERED R (docs/COHESION-S37-build.md section 11.1; every
+# assets/*/manifest.json names a real "...s37R" tag, not "(mirrored)"). The ember rim is a Fresnel
+# term lit by a rig whose key, spec and fill all sit OFF the mirror plane, so a left-lit body must
+# NOT mirror onto a right-lit one -- under the old sheets it did, which is why "mean |diff| < 8"
+# sat at 0.00 for four sessions. An assertion that reads 0.00 by construction is not measuring.
+# Rendered R now reads 11.8-15.0 BY DESIGN.
+#
+# The replacement separates the two things that were conflated: the shading may differ, the
+# CHARACTER may not. Four geometric terms pin identity, size and registration; one content term
+# keeps the paint honest. The load-bearing case is a same-character wrong-COLOUR sheet, which the
+# cast builder measured at IoU 0.9855 -- indistinguishable from the shipped pair's 0.9852 -- so a
+# shape-only assertion cannot catch it and the content term is not optional.
+# Bands (cast builder's measured table, worst shipped pair vs tightest control):
+#   IoU      >= 0.97   shipped 0.9852-0.9950   tightest control 0.8887
+#   |dcx|    <= 1.0px  shipped <= 0.01         controls 0.72-2.13
+#   |dcy|    <= 2.0px  shipped <= 0.71         controls 1.31-21.09
+#   area     <= 3 %
+#   content  <= 24     shipped 11.83-15.04     tightest control 35.40
+# WALK STILL ONLY. sprint is excluded exactly as the anchor law excludes it: a held run pose with
+# a signed 26 deg lean and a +-6 deg yaw is not a mirror image by design (26.7-38.7, IoU 0.883).
+# THE GEOMETRY IS MEASURED IN TILE SPACE, THE CONTENT ON THE CANVAS.
+# Two different questions want two different instruments. "Is it the same character, size and
+# place" is a property of the SHEETS, and output/s37/mirror3a.py measures it by mirroring the R
+# tile about the tile's own centre -- an exact column reverse, no resampling, and its own control
+# reads IoU 1.0000 on a mirrored R. Measuring it on the drawn crop instead put a nearest-neighbour
+# resample and a >0.5 threshold between the art and the number: the shipped pair read IoU 0.9309
+# against the same pair's 0.9950 in tile space, i.e. the instrument was eating 6 points and the
+# 0.97 band the cast builder measured could not be applied to it. "Is it still the same paint" is
+# a property of what was DRAWN, so the content term stays on the canvas crop, where it is also the
+# only term the server-side swap can reach on its own.
+def _centroid(m):
+    ys, xs = np.nonzero(m)
+    return (float(xs.mean()), float(ys.mean())) if len(xs) else (0.0, 0.0)
+# THE MIRROR AXIS IS ox + tw/2, NOT THE TILE CENTRE, and the half pixel between them is the whole
+# measurement. build-sheets.py pastes every tile at ox = (BOX - tw)//2, so the drawn sprite's axis is
+# ox + tw/2 -- for the thief 22 + 41.5 = 63.5, against a tile centre of 64.0. Reversing the columns
+# instead (an implicit axis of 64.0) shifted the mirror by one whole pixel and read IoU 0.9497 with
+# dcx 1.04 px on sheets output/s37/mirror3a.py scores 0.9950 and 0.01. Same axis, same alpha > 200
+# body threshold, same linear resample as his script: this is his instrument, not a second one.
+_man_tw = json.load(open(os.path.join('assets', 'player', 'manifest.json')))['source']['L']['tile_wh'][0]
+_ox = (BOX - _man_tw) // 2
+_cxT = _ox + _man_tw / 2.0
+_tL = tile(S['L']['geom']['pose']['facing'], S['L']['geom']['pose']['frame'])[..., 3] > 200
+_tRa = tile(S['R']['geom']['pose']['facing'], S['R']['geom']['pose']['frame'])[..., 3].astype(np.float64)
+_tRm = mirror_about((_tRa > 200).astype(np.float64), _cxT) > 0.5
+_inter = _tL & _tRm
+_union = _tL | _tRm
+iou = float(_inter.sum()) / float(_union.sum()) if _union.any() else 0.0
+_cLx, _cLy = _centroid(_tL); _cRx, _cRy = _centroid(_tRm)
+dcx, dcy = abs(_cLx - _cRx), abs(_cLy - _cRy)
+areaL, areaR = float(_tL.sum()), float(_tRm.sum())
+dArea = abs(areaL - areaR) / areaL if areaL else 1.0
+_terms = [iou >= 0.97, dcx <= 1.0, dcy <= 2.0, dArea <= 0.03, lr <= 24]
+ok('3a', 'the R still is the SAME CHARACTER, SIZE and PLACE as the L still (the rim may differ, the sun is on one side)',
+   all(_terms),
+   'IoU %.4f (>=0.97) · dcx %.2f px (<=1.0) · dcy %.2f px (<=2.0) · area %+.2f%% (<=3%%) · '
+   'content mean |diff| %.2f on %d shared canvas px (<=24) · geometry in TILE space, content on the canvas · box x %d..%d · facings %s/%s frame %d/%d'
+   % (iou, dcx, dcy, 100.0 * (areaR - areaL) / areaL if areaL else 0.0, lr, int(both.sum()),
+      x0, x1, S['L']['geom']['pose']['facing'], S['R']['geom']['pose']['facing'],
+      S['L']['geom']['pose']['frame'], S['R']['geom']['pose']['frame']))
+report['mirror3a'] = {'iou': round(iou, 4), 'dcx': round(dcx, 3), 'dcy': round(dcy, 3),
+                      'dArea': round(dArea, 4), 'content': round(lr, 3),
+                      'terms': {'iou': bool(_terms[0]), 'dcx': bool(_terms[1]), 'dcy': bool(_terms[2]),
+                                'area': bool(_terms[3]), 'content': bool(_terms[4])}}
 ok('3b', 'and the U still differs from the D still (mean |diff| > 8)', ud > 8, 'mean |diff| %.2f over %d px' % (ud, int(ud_mask.sum())))
 report['mirrorLR'], report['diffUD'] = round(lr, 3), round(ud, 3)
 

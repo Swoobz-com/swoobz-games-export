@@ -119,7 +119,11 @@ const CONTROLS = {
   deadrope: {
     why: 'a live rope is drawn in the dead colour',
     breaks: '7a/7b',
-    from: "var ROPE_LIVE_FILL = '#ffd166';",
+    /* S37: the anchor follows the constant. The live family moved off the UI gold `#ffd166` onto
+     * the map's own ember `#ff7a33` (measured off the lava stencil), so the line this control
+     * mutates is a different line — the ASSERTION and the poison are unchanged, and the poison is
+     * still the cold grey that has to drive 7a and 7b red. */
+    from: "var ROPE_LIVE_FILL = '#ff7a33';",
     to: "var ROPE_LIVE_FILL = '#5a6070';",
   },
   spinloop: {
@@ -214,6 +218,31 @@ const CONTROLS = {
    * fake's green up by 1/255). It is invisible to a person and it must still
    * be caught: a gate that only catches a tint you could see is a gate that
    * has picked its own threshold. */
+  /* S37d - THE MUST-FAIL CONTROL FOR 1c's DARK-SIDE BRANCH.
+   *
+   * 1c's contrast term is now a disjunction (WCAG >= 2.0 OR dL* >= 12 AND dE00 >= 18), and a
+   * disjunction that nothing can drive red is a gate that has stopped measuring. None of the other
+   * fifteen controls exercises it: `flyer` breaks 1c through the LANE term (it moves the hunter off
+   * the lanes), `fasthunter` and `searchseal` through timing -- not one of them touches what the
+   * warden LOOKS like. So this one does exactly that and nothing else: it repaints his walk and
+   * loom sheets in the lane's own colour at 94 % (a source-atop fill, not the shipped screen), so
+   * the drawn warden becomes the stone he is standing on. WCAG collapses to ~1.0, dL* to ~0 and
+   * dE00 to ~0, all three limbs of the disjunction fail together, and 1c goes red.
+   *
+   * It targets the two sheets 1c actually samples -- the flat walk sheet, and the loom sheet that
+   * cross-fades over it -- and BOTH edits are required to land, so a rename that silences one of
+   * them is a hard error rather than a quietly weaker control. 13k stays green under it by
+   * construction: a fake Buster and a real one are tinted identically. */
+  camowarden: {
+    why: 'the warden is repainted in the lane\'s own colour - an obsidian body that is no longer distinguishable from the stone',
+    breaks: '1c',
+    edits: [
+      { from: "    litSprite(img, HUNTER_ART_LIGHT, HUNTER_ART_LIGHT_ALPHA, 'screen',\n                 'hunter walk_' + k, function (v) {",
+        to:   "    litSprite(img, '#612c41', 0.94, 'source-atop',\n                 'hunter walk_' + k, function (v) {" },
+      { from: "    litSprite(img, HUNTER_ART_LIGHT, HUNTER_ART_LIGHT_ALPHA, 'screen',\n                 'hunter loom walk_' + k, function (v) {",
+        to:   "    litSprite(img, '#612c41', 0.94, 'source-atop',\n                 'hunter loom walk_' + k, function (v) {" },
+    ],
+  },
   tintfake: {
     why: 'the fake Buster is drawn one green unit off the real one — same square, same speed, same HUD',
     breaks: '13k',
@@ -894,18 +923,91 @@ try {
     }
   } catch (e) { console.log('  (rope-dead-sample screenshot failed: ' + e.message + ')'); }
   console.log('  rope scene at the dead sample: ' + JSON.stringify(vis.ropeScene));
+  /* S37d · Lab AND CIEDE2000, node-side, off the SAME two ring samples section 1 already takes.
+   * They exist for ONE assertion -- 1c -- and the reason is arithmetic, not taste. See the note on
+   * the loop below. sRGB -> XYZ (D65) -> L*a*b*, then the full CIEDE2000 with its SL/SC/SH
+   * weightings and the RT rotation term; no shortcuts, because the whole point is that a hue-only
+   * difference at constant lightness has to score as a real difference. */
+  const _lab = (c) => {
+    const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const R = f(c[0]), G = f(c[1]), B = f(c[2]);
+    let X = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047;
+    let Y = (0.2126 * R + 0.7152 * G + 0.0722 * B);
+    let Z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883;
+    const t = (v) => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
+    X = t(X); Y = t(Y); Z = t(Z);
+    return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+  };
+  const _dE00 = (c1, c2) => {
+    const L1 = _lab(c1)[0], a1 = _lab(c1)[1], b1 = _lab(c1)[2];
+    const L2 = _lab(c2)[0], a2 = _lab(c2)[1], b2 = _lab(c2)[2];
+    const D = Math.PI / 180, rad = 180 / Math.PI;
+    const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cb = (C1 + C2) / 2;
+    const Gf = 0.5 * (1 - Math.sqrt(Math.pow(Cb, 7) / (Math.pow(Cb, 7) + Math.pow(25, 7))));
+    const ap1 = (1 + Gf) * a1, ap2 = (1 + Gf) * a2;
+    const Cp1 = Math.hypot(ap1, b1), Cp2 = Math.hypot(ap2, b2);
+    const hpf = (bb, aa) => { if (bb === 0 && aa === 0) return 0; const h = Math.atan2(bb, aa) * rad; return h >= 0 ? h : h + 360; };
+    const hp1 = hpf(b1, ap1), hp2 = hpf(b2, ap2);
+    const dLp = L2 - L1, dCp = Cp2 - Cp1;
+    let dhp = 0;
+    if (Cp1 * Cp2 !== 0) { dhp = hp2 - hp1; if (dhp > 180) dhp -= 360; else if (dhp < -180) dhp += 360; }
+    const dHp = 2 * Math.sqrt(Cp1 * Cp2) * Math.sin(dhp / 2 * D);
+    const Lbp = (L1 + L2) / 2, Cbp = (Cp1 + Cp2) / 2;
+    let hbp = hp1 + hp2;
+    if (Cp1 * Cp2 !== 0) { if (Math.abs(hp1 - hp2) > 180) hbp += (hbp < 360 ? 360 : -360); hbp /= 2; }
+    const T = 1 - 0.17 * Math.cos((hbp - 30) * D) + 0.24 * Math.cos(2 * hbp * D)
+                + 0.32 * Math.cos((3 * hbp + 6) * D) - 0.20 * Math.cos((4 * hbp - 63) * D);
+    const dTh = 30 * Math.exp(-Math.pow((hbp - 275) / 25, 2));
+    const RC = 2 * Math.sqrt(Math.pow(Cbp, 7) / (Math.pow(Cbp, 7) + Math.pow(25, 7)));
+    const SL = 1 + (0.015 * Math.pow(Lbp - 50, 2)) / Math.sqrt(20 + Math.pow(Lbp - 50, 2));
+    const SC = 1 + 0.045 * Cbp, SH = 1 + 0.015 * Cbp * T;
+    const RT = -Math.sin(2 * dTh * D) * RC;
+    return Math.sqrt(Math.pow(dLp / SL, 2) + Math.pow(dCp / SC, 2) + Math.pow(dHp / SH, 2)
+                     + RT * (dCp / SC) * (dHp / SH));
+  };
   for (const [id, key, label] of [['1a', 'player', 'THE PLAYER'], ['1b', 'rope', 'THE ROPE (dead)'], ['1c', 'hunter', 'THE HUNTER']]) {
     const v = vis[key];
     /* the rope's A/B is taken across a REPLAY of the same seed, so the replay
      * landing on the same cell is part of the claim: a background sampled at
      * different pixels would make this comparison meaningless */
-    const pass = v.cov.frac >= 0.60 && v.contrast >= 2.0 && v.toConst <= 55 && v.cov.px > 100 &&
+    /* S37d - THE HUNTER IS SEEN IN DIFFERENT UNITS FROM THE OTHER TWO, AND THAT IS ARITHMETIC.
+     *
+     * WCAG contrast is (max+0.05)/(min+0.05) on relative luminance. The graded lane this gate
+     * samples reads Lrel 0.0454, so a body DARKER than the lane can reach at most
+     * (0.0454+0.05)/(0+0.05) = 1.91:1 -- at ANY albedo, down to pure black. A 2.0 floor therefore
+     * does not encode "visible"; it encodes "LIGHTER THAN THE BOARD". That was true of the S31
+     * warden, who was a grey-lilac screen, and it is why this assertion has been holding a cool
+     * pre-light in place for six sessions (docs/COHESION-S37-build.md section 9).
+     *
+     * The S37 warden is obsidian by decision -- the darkest object on the board by 0.233 L -- and
+     * he measures 1.51:1 body against the lane with a 1.96:1 ember rim. He can never clear 2.0 and
+     * should not have to. So for the HUNTER ONLY the contrast term becomes a disjunction: either
+     * the old WCAG floor (still the whole test for anything lighter than the board), OR a real
+     * separation stated the way a DARK object is actually seen -- a lightness step of >= 12 L* in
+     * EITHER direction, together with a total colour difference of >= 18 dE00 so that a body which
+     * is merely a dimmer shade of the lane cannot pass on the lightness step alone.
+     *
+     * THE OTHER TWO ARE UNCHANGED. The thief and the dead rope are LIGHTER than the board by
+     * design, so the WCAG floor is the correct instrument for them and relaxing it there would be
+     * exactly the gate-weakening this project has already paid for twice. Every other term of the
+     * assertion -- the 60 % footprint coverage, the <= 55 from the declared colour, the >100 px
+     * sample, the lane and re-summon checks -- is untouched for all three. And the new branch has
+     * its own must-fail control (`camowarden`) so it cannot be self-passing. */
+    const dL = key === 'hunter' ? _lab(v.ink)[0] - _lab(v.bg)[0] : 0;
+    const dE = key === 'hunter' ? _dE00(v.ink, v.bg) : 0;
+    const seen = key === 'hunter'
+      ? (v.contrast >= 2.0 || (Math.abs(dL) >= 12 && dE >= 18))
+      : v.contrast >= 2.0;
+    const pass = v.cov.frac >= 0.60 && seen && v.toConst <= 55 && v.cov.px > 100 &&
                  (key !== 'rope' || vis.ropeReplayMatched === true) &&
                  (key !== 'hunter' || (vis.hunterRepeat === true && vis.hunterOnLane === true));
     ok(id, `${label} is visible on the board`, pass,
        `ink ${rgb(v.ink)} vs board ${rgb(v.bg)} · contrast ${v.contrast.toFixed(2)}:1 · ` +
        `covers ${(100 * v.cov.frac).toFixed(1)}% of its own ${v.cov.px}px footprint · ` +
        `${v.toConst.toFixed(1)} from its declared colour` +
+       (key === 'hunter' ? ` · SEEN AS A DARK OBJECT: dL* ${dL >= 0 ? '+' : ''}${dL.toFixed(1)} ` +
+                           `(floor +-12) · dE00 ${dE.toFixed(1)} (floor 18) · the WCAG floor 2.0 is ` +
+                           `unreachable below this lane (ceiling 1.91:1), so the disjunction is the claim` : '') +
        (key === 'rope' ? ` · the replay landed on the same cell ${vis.ropeReplayMatched}` : '') +
        (key === 'hunter' ? ` · walking on lane [${vis.hunterCell}] out of [${vis.hunterSpawn}], ` +
                            `the re-summon landed on the identical point ${vis.hunterRepeat}` : ''));
@@ -1605,9 +1707,14 @@ try {
      * (#767f92 steel, #ffd166 gold) are only 2.92:1 apart. The green was the
      * background, not the design.
      *
-     * The disc inside 0.30r is the honest place: dead draws ROPE_DEAD_FILL, a
-     * near-opaque dark well, and live draws ROPE_LIVE_CORE, near-white. Same
-     * pixels, both states' own ink, no board in either sample. */
+     * The disc inside 0.30r WAS where 7b measured — and S37c found that reasoning inverted. It
+     * was honest only while the engine painted an opaque lid over the hole: what it actually
+     * weighed was ROPE_LIVE_CORE against ROPE_DEAD_FILL, two constants, at pixels the rope's own
+     * ink never reaches. With the lid replaced by a soft gradient the sample is mostly the
+     * appendix's own lit stone, so 7b now reads the ANNULUS below (where the sheet's alpha is
+     * 0.99 and neither state borrows the board) and states its floor as a LUMINANCE RATIO rather
+     * than a WCAG contrast — see the note on the assertion. Both are still computed here, and the
+     * core still travels into 7b's report line as context. */
     const coreDead = Q.meanRing(dead, xy[0], xy[1], 0, r * 0.30);
     const coreLive = Q.meanRing(live, xy[0], xy[1], 0, r * 0.30);
     return {
@@ -1616,6 +1723,10 @@ try {
       inkDead, inkLive, dist: Q.dist(inkDead, inkLive), contrast: Q.contrast(inkDead, inkLive),
       coreDead, coreLive, coreContrast: Q.contrast(coreDead, coreLive),
       constContrast: Q.contrast(Q.hex(P.ROPE_DEAD_STROKE), Q.hex(P.ROPE_LIVE_FILL)),
+      /* S37c: the two DECLARED colours travel back with the numbers instead of being retyped in
+       * the report line — the old text still named #767f92/#ffd166, two constants that had not
+       * been in this file for a session and a half. */
+      deadStroke: P.ROPE_DEAD_STROKE, liveFill: P.ROPE_LIVE_FILL,
       lumCoreDead: Q.lum(coreDead), lumCoreLive: Q.lum(coreLive),
       lumDead: Q.lum(inkDead), lumLive: Q.lum(inkLive),
       cov: Q.coverage(dead, live, xy[0], xy[1], r * 1.2, 20),
@@ -1628,15 +1739,43 @@ try {
      rope.dist >= 100 && rope.cov.frac >= 0.60,
      `dead ${rgb(rope.inkDead)} -> live ${rgb(rope.inkLive)} · ${rope.dist.toFixed(1)} apart · rope frames dead ${rope.deadFrame} / live ${rope.liveFrame} · sprites ready dead ${rope.deadSpriteReady} live ${rope.liveSpriteReady} · ` +
      `${(100 * rope.cov.frac).toFixed(1)}% of the footprint changed · meter ${rope.meter}`);
-  ok('7b', 'and the two states are separated by a real contrast, measured where neither borrows the board',
-     rope.coreContrast >= 3.0 && rope.lumCoreLive > rope.lumCoreDead && rope.lumLive > rope.lumDead,
-     `WCAG ${rope.coreContrast.toFixed(2)}:1 across the object's CORE ` +
-     `(${rgb(rope.coreDead)} -> ${rgb(rope.coreLive)}), luminance ` +
-     `${rope.lumCoreDead.toFixed(3)} -> ${rope.lumCoreLive.toFixed(3)} ` +
-     `(x${(rope.lumCoreLive / Math.max(rope.lumCoreDead, 1e-6)).toFixed(1)}) · ` +
-     `the steel RING annulus reads ${rope.contrast.toFixed(2)}:1, and the two declared colours ` +
-     `#767f92/#ffd166 are ${rope.constContrast.toFixed(2)}:1 apart — which is why the ring is not ` +
-     `where this claim can be measured`);
+  /* S37c · 7b NOW WEIGHS THE ROPE, NOT THE HOLE — AND NOT IN WCAG.
+   *
+   * TWO defects, and the first one is the reason the second went unnoticed for four sessions.
+   *
+   *   1  IT WAS MEASURING A CONSTANT THE ROPE NEVER TOUCHED. The core sample is 0..0.30r and
+   *      js/xlplay.js painted an OPAQUE disc of ROPE_LIVE_CORE at 0.34r over the coil's hole — so
+   *      "the two states are separated by a real contrast" was reading that disc and the dark well
+   *      under it, at pixels the rope's own ink never reaches. The same shape as the two defects
+   *      already banked in the HANDOFF: a gate that stays green while the thing it names changes.
+   *      The disc is now a soft gradient (S37c) and the sample moves to the rope's OWN ink — the
+   *      annulus at 0.62..0.82r, i.e. 0.341..0.451 squares, the same ring 7a and 1b measure, where
+   *      the sheet's alpha is 0.99 and the board contributes almost nothing.
+   *
+   *   2  WCAG WAS THE WRONG INSTRUMENT FOR THIS EVENT. Ignition on this prop is a HUE change at
+   *      near-constant lightness: predicted off the sheets before the run, the annulus goes
+   *      Lrel 0.129 -> 0.329, a 2.55x lift, which is only 2.12:1 in WCAG because both inks sit far
+   *      above the +0.05 offset. Clearing a 3.0 WCAG floor there would need the live ink at
+   *      Lrel >= 0.487 — about rgb(255,190,140), a pale peach, i.e. exactly the UI gold this
+   *      session removed from the rope. So the floor is restated in the units the change actually
+   *      happens in: the RATIO of the two luminances, live over dead, >= 2.2.
+   *
+   * PREDICTED before running (annulus 0.341-0.451 cells, lane 58,25,54, ignite 0.30, the ember
+   * appendix glow underneath): normal 2.55x, `deadrope` control 1.86x. The control stays red with
+   * 0.34 of margin below the floor, which is the only property that makes this assertion worth
+   * anything. 7a is unaffected (109.1 apart, floor 100) — the gradient core ends at 0.187 cells. */
+  ok('7b', "and the live rope is a REAL lift over the dead one, measured on the rope's own ink",
+     rope.lumLive >= 2.2 * rope.lumDead && rope.lumLive > rope.lumDead,
+     `live over dead LUMINANCE on the rope's own ink — the annulus at 0.62..0.82r, where the ` +
+     `sheet is opaque and neither state borrows the board: ` +
+     `${rope.lumDead.toFixed(3)} -> ${rope.lumLive.toFixed(3)} = ` +
+     `x${(rope.lumLive / Math.max(rope.lumDead, 1e-6)).toFixed(2)} (floor x2.20) ` +
+     `(${rgb(rope.inkDead)} -> ${rgb(rope.inkLive)}) · for reference the same ring in WCAG is ` +
+     `${rope.contrast.toFixed(2)}:1 — NOT the claim, because ignition here is a hue change at ` +
+     `near-constant lightness · the object's CORE, which this used to measure and no longer does, ` +
+     `reads ${rope.coreContrast.toFixed(2)}:1 (${rgb(rope.coreDead)} -> ${rgb(rope.coreLive)}) · ` +
+     `the two declared colours ${rope.deadStroke}/${rope.liveFill} are ` +
+     `${rope.constContrast.toFixed(2)}:1 apart`);
 
   /* ═══ 8 · THE RELIGHT ══════════════════════════════════════════════════ */
   console.log('');

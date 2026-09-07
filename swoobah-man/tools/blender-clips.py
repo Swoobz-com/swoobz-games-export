@@ -98,8 +98,9 @@ def render_clip(clip, dirs='D,U,L', frames=None, base=501, tag=None):
         o.hide_render = (k != 'thiefglb')
         for c in o.children_recursive: c.hide_render = (k != 'thiefglb') or c.name.endswith('_cutter')
         o.delta_location = (0, 0, 0) if k == 'thiefglb' else (99, 99, 0)
-    apply_s35_look(); s35_body_exposure('thiefglb')   # S35: the walk's materials + light rig
-    warm = bpy.data.objects['under_warm'].data; warm.energy = 650; warm.color = (1.0, 0.52, 0.22)
+    apply_s35_look(); s35_body_exposure('thiefglb'); s37_body_exposure('thiefglb')   # S35 look + S37 sun
+    if not S37_LOOK:
+        warm = bpy.data.objects['under_warm'].data; warm.energy = 650; warm.color = (1.0, 0.52, 0.22)
     root = roots['thiefglb']
     for d in dirs.split(','):
         root.delta_rotation_euler = (0, 0, math.radians(DIR_ROT[d]))

@@ -1,0 +1,25 @@
+S37 · THE CONTROL PATH
+======================
+    SWOOBAH_S37_LOOK=0 blender -b output/blender/cast.blend --python tools/blender-cast.py -- rewalk <who> D --tag _s37ctrl_<who>
+
+re-renders the S36 walk under the pre-S37 builder's materials, lights, world and geometry. Compared
+frame for frame against the raws the SHIPPED sheets were built from (assets/*/manifest.json names
+them: thiefglb_s36, wardenglb_s36, ghost_s36_<colour>):
+
+    _s37ctrl_thief   vs output/blender/thiefglb_s36/D    12 frames   max |diff| 0/255
+    _s37ctrl_warden  vs output/blender/wardenglb_s36/D   12 frames   max |diff| 0/255
+    _s37ctrl_cyan    vs output/blender/ghost_s36_cyan/D  12 frames   max |diff| 0/255
+
+and, independently, against a COPY of the pre-S37 builder run from tools/ (output/s37/blender-cast-pre-s37.py):
+
+    _s36base_thief   vs _s37ctrl_thief                   12 frames   max |diff| 0/255
+
+So the S37 pass changes materials, lights and the warden's mesh ONLY when it is switched on, and the
+S36 gait keys are untouched: every frame of the control is the shipped frame, byte for byte.
+
+NB a trap that cost half an hour and is worth writing down: `output/blender/thiefglb_s35/`,
+`wardenglb_s35/` and `ghost/` are still on disk and are the S35 TWO-BEAT walk, not S36's glide
+(measured: centroid travel 42.9 px over 12 frames in two beats, against the glide's 24.9 px in one).
+Comparing a control against those reads 255/255 on frames 1..11 and looks like a broken control when
+nothing is broken at all. The tag the sheets were actually built from is in each set's manifest.json,
+and that is the only safe way to find it.

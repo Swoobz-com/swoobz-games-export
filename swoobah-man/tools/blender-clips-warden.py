@@ -131,12 +131,19 @@ def key_warden_clips(root_name=ROOT_NAME, visor_name=VISOR_MAT):
     never assumed, so f0 of every clip is the pose the walk hands over in."""
     sc = bpy.context.scene
     root = bpy.data.objects[root_name]
-    emit = bpy.data.materials[visor_name].node_tree.nodes['EMIT'].inputs['Strength']
+    # S37 · key EVERY visor material, and take the rest value from the look, not from the scene.
+    # cast.blend holds nine `wardenglb_visor*` datablocks and the slit actually wears `.007`; keying
+    # only the base left the clip's visor evaluating to a different strength from the walk's, and
+    # search/withdraw/lunge f0 came out 30/255 (premultiplied 138/255) brighter than the walk f0 they
+    # are defined to BE -- in the D facing only, because D is the only facing the visor shows in.
+    emits = [m.node_tree.nodes['EMIT'].inputs['Strength'] for m in bpy.data.materials
+             if m.name.startswith(visor_name) and getattr(m, 'node_tree', None) and 'EMIT' in m.node_tree.nodes]
+    emit = emits[0] if emits else bpy.data.materials[visor_name].node_tree.nodes['EMIT'].inputs['Strength']
     sc.frame_set(1)
     rest_loc = tuple(root.location)
     rest_rot = tuple(root.rotation_euler)
     rest_scl = tuple(root.scale)
-    rest_emit = float(emit.default_value)
+    rest_emit = float(S37_E['w_visor_emit']) if S37_LOOK else float(emit.default_value)
     print('  warden rest pose  loc %s  rot %s  scale %s  emit %.4f'
           % (tuple(round(v, 5) for v in rest_loc), tuple(round(math.degrees(v), 3) for v in rest_rot),
              tuple(round(v, 5) for v in rest_scl), rest_emit))
@@ -148,8 +155,9 @@ def key_warden_clips(root_name=ROOT_NAME, visor_name=VISOR_MAT):
         root.keyframe_insert('location', frame=f)
         root.keyframe_insert('rotation_euler', frame=f)
         root.keyframe_insert('scale', frame=f)
-        emit.default_value = rest_emit * emit_mult
-        emit.keyframe_insert('default_value', frame=f)
+        for e in emits:
+            e.default_value = rest_emit * emit_mult
+            e.keyframe_insert('default_value', frame=f)
 
     for name in CLIPS:
         a, b = CLIPS[name]
@@ -172,10 +180,11 @@ def render_warden_clip(clip, dirs='D,U,L', frames=None, base=601, tag=None):
         for c in o.children_recursive:
             c.hide_render = (k != 'wardenglb') or c.name.endswith('_cutter')
         o.delta_location = (0, 0, 0) if k == 'wardenglb' else (99, 99, 0)
-    apply_s35_look(); s35_body_exposure('wardenglb')  # S35: the walk's materials + light rig
-    warm = bpy.data.objects['under_warm'].data
-    warm.energy = 650
-    warm.color = (1.0, 0.52, 0.22)
+    apply_s35_look(); s35_body_exposure('wardenglb'); s37_body_exposure('wardenglb')  # S35 look + S37 sun
+    if not S37_LOOK:
+        warm = bpy.data.objects['under_warm'].data
+        warm.energy = 650
+        warm.color = (1.0, 0.52, 0.22)
     root = roots['wardenglb']
     for d in dirs.split(','):
         root.delta_rotation_euler = (0, 0, math.radians(DIR_ROT[d]))
@@ -189,6 +198,11 @@ def render_warden_clip(clip, dirs='D,U,L', frames=None, base=601, tag=None):
 
 
 if ARGS and ARGS[0] == 'render':
+    # S37 · the look BEFORE the keys. key_warden_clips() reads the visor's CURRENT emission strength
+    # at frame 1 as the base its per-key multipliers are relative to, and then keyframes it -- so a
+    # look pass that raises the emission afterwards is driven straight back down at render time. Same
+    # trap as the ghosts' eye scale, which cost 112 red anchors.
+    apply_s35_look()
     key_warden_clips()
     def _o(n, dv):
         return ARGS[ARGS.index(n) + 1] if n in ARGS else dv

@@ -587,8 +587,525 @@ def apply_s35_look(force=False):
                 _gloss(m, k[0], k[1], k[2], k[3]); _rim_shader(m, '#ff9a52', k[4], k[5], lo=k[6])
                 if k is W: _dim(m, S35_E['w_dim'])
     s35_lights()
+    apply_s37_look()
     print('S35 look applied: ghost palette + gloss + hem emissive + the five-light rig')
     return True
+
+
+# ================================================================== S37 · ONE SUN, FROM THE MAGMA
+# Tim: "de monsters, het touw en de warden komen niet samen met de art van de map." Two reviewers
+# measured why, and both landed on the same sentence: the PLATE is lit FROM INSIDE (every cobble
+# carries a hot orange line on the edge facing a magma seam) and the CAST is lit from above-left with
+# a cool crown. S35 gave the cast gloss and a rim; it did not move the SUN.
+#
+# S37 keeps everything S35/S36 decided about geometry, gait, gloss, ramps, hem, anchors and boxes and
+# changes only WHERE THE LIGHT COMES FROM, WHAT COLOUR THE BODIES ARE, and the warden's silhouette:
+#
+#   1. under_warm is promoted from a bounce to THE KEY. Same colour it always had (1.00, 0.52, 0.22),
+#      and -- this is the cohesion fix -- the SAME ENERGY for every character. S35 ran it at 110 for
+#      the ghosts and 650 for everyone else, i.e. the four monsters were explicitly shielded from the
+#      one warm source in the world (17 % of the world's bounce) and then over-exposed from the top
+#      to compensate. That single asymmetry is what "the monsters don't come together with the map"
+#      measures as.
+#   2. the top-left key becomes DIM so the top of a body is no longer the brightest part of it, and a
+#      low cool fill sits camera-right.
+#   3. the Fresnel rim is biased to EMBER (#ff9a52 for the WHOLE cast -- one world, one light) and
+#      weighted toward the UNDERSIDE by an object-space vertical gradient, so it reads as lava
+#      catching a lower edge instead of a halo painted evenly round a toy.
+#   4. the four ghost pigments are re-cut DARKER and MORE SATURATED (S35's own hexes are the reason
+#      hiBody hit 0.222/0.239: violet and pink material L 0.79/0.77 under a top key is an
+#      over-exposure, not a specular), violet and pink are separated by VALUE, and the white ghost
+#      becomes a warm cream with a BLUE shadow rung instead of a grey.
+#   5. the warden becomes obsidian: his GLB's brown-gold image texture is tinted to plum-basalt
+#      (#2A2230), his rim strength drops from 38 (which CLIPPED to white -- that is the "pale keying
+#      fringe" on the caught pose, an emissive that blew past 1.0, not a matte edge) to a band that
+#      reads as ember, and his silhouette is squared and widened to ~1.25x a ghost.
+#   6. the faces get bigger: the ghosts' sclera and the thief's cyan glasses render at ~2 px today.
+#
+# SWOOBAH_S37_LOOK=0 is the control path -- with it every S35/S36 render reproduces byte for byte.
+S37_LOOK = os.environ.get('SWOOBAH_S37_LOOK', '1') != '0'
+
+# --- 4 · the pigments. mid = ramp top, dark = ramp bottom (a saturated dark of its OWN hue, never a
+# grey), hem = the emissive inner rung. Violet is now the DARK one and pink the light one: at 40 px
+# their hues are 60 deg apart and still measured dE00 15.9 under one rig, so they separate by VALUE.
+S37_GHOST = {
+    'cyan':   ('#11b083', '#063f45', '#2ff0d0'),
+    'violet': ('#5a3ff0', '#1a1560', '#5a7cff'),
+    'pink':   ('#961050', '#4c0d29', '#ff5f9a'),
+    'white':  ('#c4a14a', '#4d5f96', '#ffb44e'),
+}
+# S37 pass 5 re-cut the four pigments AGAIN, and this time against a different instrument: the two
+# re-reviews judged the DRAWN sprite on the lit board, not the sheet, and on the drawn sprite pink and
+# white measured dE00 19.5 (they merged into one cream blob) and cyan read sage-grey. The moves:
+#  · CYAN goes green-teal (#2fe0d8 -> #11b083). A blue-cyan cannot survive a (1.00, 0.52, 0.22) sun --
+#    the light has almost no blue for it to return -- but a GREEN keeps its channel, because the sun
+#    still carries 0.52 of it. Hue is the fix; saturation was never the knob.
+#  · PINK goes true magenta and DARK (#d94a7e -> #961050). The cohesion re-review measured it on the
+#    board at #e1654d, hue 10 -- CORAL, inside the lava's own 0-30 band and colliding with the thief
+#    at 21.6 -- because the engine's drawLavaBounce adds a warm pass on top of an already-warm pink.
+#    Going magenta buys the headroom that warm pass eats.
+#  · WHITE stays the warm cream but comes down in value, and pink is set 0.12 of L BELOW it, which is
+#    what finally separates them at 12 px.
+#  · every ghost sits below the thief in BOTH L and S: the hero is the brightest thing on the board.
+# Two decisions inside those twelve hexes, both measured, neither obvious:
+#  · VIOLET IS NOW A BLUE-VIOLET (#6f7ef5, rendered hue 258 where S35 rendered 282). Under a
+#    saturated orange sun every pigment is pulled toward the red end, and violet and pink -- 63 deg
+#    apart as pigments -- landed 42 deg apart as renders and measured dE00 15.9 at 40 px. Value alone
+#    did not fix it either: every setting that made violet dark enough to separate also put it under
+#    the 3:1 floor against the lane, and every setting that lifted it merged it into pink again
+#    (four probes, 17.6 / 19.0 / 19.5 / 19.8). Pushing the PIGMENT into blue is what buys the hue
+#    distance back on the far side of the sun: worst pair 22.7 (band >= 20), all six clear.
+#  · EVERY HEM RUNG IS CHOSEN SO strength 1.6 DOES NOT CLIP TO WHITE. S35's rungs (#76f9e3 / #eabbfb
+#    / #fdb9d5 / #fff0d0) all multiply past 1.0 in every channel at the shipped emissive strength, so
+#    the accent rung rendered as white glare rather than as the ghost's own colour -- the same defect
+#    class as the blown bodies, one node further down.
+S37_EYE = '#eef2ff'              # 4 · a COOL self-lit sclera. Two jobs: at 31 px a cool white on a
+                                 # warm body is the only thing that reads as an eye, and it gives
+                                 # tools/art-qc.py a stencil it can trust -- S35's exclusion was a
+                                 # dE00 16 ball round a warm cream, which swallows a cream GHOST.
+S37_RIM_HEX = '#ff9a52'          # A7's ember, 5.14:1 against the graded lane #612c41
+# S37 pass 8 · '#2A2230' -> '#503f50', AND w_dark 0.05 -> 1.00, which is the change that matters:
+# at w_dark 0.05 this hex was multiplied down to #020203 and the warden had no albedo at all -- what
+# you saw was pure specular and rim, which is why every earlier probe of his BASE COLOUR was a dead
+# knob. #503f50 is the reviewers' own second plum-basalt hex (#2A2230 / #4a3a4a family), one step
+# lighter, at FULL strength. See section 13 for why the play gate forced this and why the cooler
+# direction the decision asked for makes 1c worse, measured.
+S37_WARDEN_BASE = os.environ.get('SWOOBAH_S37_WBASE', '#503f50')   # the warden's albedo, scaled by w_dark
+
+S37_E = {
+    # ---- THE SUN. ONE energy for every body; s37_body_exposure() never scales it.
+    #      S35 ran this light at 110 for the ghosts and 650 for everyone else. That one asymmetry is
+    #      the cohesion break both reviewers measured, and removing it is the pass.
+    'under': 1250.0, 'under_size': 2.6, 'under_x': 0.0, 'under_y': -2.4, 'under_z': -3.4,
+    # ---- the dim warm key, top-left. Kept where S35 put it; the LEVEL fell 200 -> 90 and the colour
+    #      went from (1.00,0.93,0.82) to (1.00,0.94,0.86), because a yellower key pushed the thief's
+    #      rendered hue from 28 to 42 (measured) -- he is the family reference and must not drift.
+    'key': 90.0, 'key_size': 7.0, 'key_x': -3.0, 'key_y': -4.5, 'key_z': 5.0,
+    # ---- the ONE crisp specular, moved DOWN and to camera-front so its blob sits on the lower
+    #      camera-facing surface (the surface the magma actually hits), not on the crown.
+    'spec': 95.0, 'spec_size': 0.5, 'spec_x': -1.9, 'spec_y': -3.3, 'spec_z': -0.9,
+    # ---- the ember rim light, behind AND below
+    'rim': 560.0, 'rim_size': 4.0, 'rim_x': 0.0, 'rim_y': 2.6, 'rim_z': -1.5,
+    # ---- the CAVE's own ambient. The plate's darkest cobbles are still PLUM, not black, because the
+    #      cave bounces a cool violet back into every shadow; the cast had a near-black world
+    #      (0.05,0.04,0.07 at strength 1) and so its darks went neutral brown under an orange sun.
+    #      2.0 is the setting where the thief lands dE00 7.4 off his own S35 colour; 5.0 was probed
+    #      and it flattens the whole pass (lightTB goes POSITIVE on three of four ghosts).
+    'world': 2.0,
+    # ---- the low cool fill, camera-right
+    # 130, not 90: the two bodies that lose the most chroma to an orange sun are the two cool ones,
+    # and the cool fill is the only light in the rig that gives them any blue back. At 90 the drawn
+    # violet-pink pair measured dE00 19.6 and would not clear 20 at any pigment; at 130 it is 21.1.
+    'fill': 130.0, 'fill_size': 6.0, 'fill_x': 2.8, 'fill_y': -3.6, 'fill_z': 0.5,
+    # ---- the rim SHADER (S35's finding: a rim light cannot rim a body of revolution)
+    'g_rimshade': 14.0, 'g_rim_pow': 1.6, 'g_rim_lo': 0.38,
+    't_rimshade': 6.0, 't_rim_pow': 1.6, 't_rim_lo': 0.36,
+    'w_rimshade': 48.0, 'w_rim_pow': 1.5, 'w_rim_lo': 0.34,
+    # the vertical gradient the rim strength is multiplied by: TOP of the body -> `grad_top` of full
+    # strength, BOTTOM -> 1.0. This is what turns "a halo" into "lava catching the underside".
+    'grad_top': 0.06, 'grad_z_top': 1.20, 'grad_z_bot': -1.00,
+    # ---- per-body exposure of the FOUR non-sun lights (the sun is shared by law)
+    'exp_ghost': 1.00, 'exp_other': 1.00,
+    # the warden alone dims the KEY and the SPEC (never the sun, never the ember rim, never the cool
+    # fill -- dimming those last two is what made him read as brown leather instead of black glass).
+    'w_keyscale': 0.10,
+    # his share of the COOL FILL. Kept at 1.0 by default (it is what gives an obsidian body coloured
+    # darks instead of leather), but it is the one knob that moves the play gate's 1c ink along b*:
+    # the lane is a* +30.8 / b* +4.0 and the warden's ring ink is a* +28.0 / b* +23.0, so the ONLY
+    # separation 1c has is the b* gap -- and blue is what closes it.
+    'w_fillscale': 0.10,
+    # his share of the sun. Left at 1.00: "the same energy for every character" is the pass, and it
+    # is his ALBEDO, not his exposure, that makes him the darkest thing on the board.
+    'w_sunscale': 1.00,
+    # ---- the warden's obsidian
+    'w_tint': 1.00,         # how far his GLB's brown-gold texture is pulled onto the plum
+    'w_dark': 1.00,         # and how far that plum itself is taken down (S37d: 0.05 -- see above)
+    # ---- the eyes are self-lit: a Mario Party sclera is a white disc, and under a magma key an
+    #      albedo-only eye renders as a warm cream at L 0.7 and the face stops reading at 31 px
+    'eye_emit': 0.7, 'pupil_emit': 0.0,
+    # ---- the faces. S37 pass 5: the eyes move from the FRONT of the skirt onto the TOP OF THE DOME.
+    #      The cohesion re-review: "the U sheet ships a blank back and L/R nearly so -- Pac-Man ghosts
+    #      never lose their eyes." Two spheres pressed onto the -Y face are invisible from +Y by
+    #      construction; two spheres sitting ON the crown break the silhouette from every facing,
+    #      which is why this is a placement change and not a size change. `eye_sz` flattens them onto
+    #      a horizontal-ish surface now instead of a vertical one (the old 0.42 was a y-squash).
+    'ghost_eye_scale': 1.42, 'eye_x': 0.27, 'eye_y': -0.20, 'eye_z': 0.84,
+    # the pupil is placed ON THE SCLERA'S SURFACE, as an ABSOLUTE offset from the eye's centre --
+    # a multiplier of the eye's own position buries it inside the ball (probed: the first round
+    # rendered four eyeless white domes) because the sclera's y-radius is larger than the offset.
+    'eye_sy': 0.90, 'eye_sz': 0.80, 'pupil_dy': -0.30, 'pupil_dz': 0.06,
+    'thief_eye_scale': 1.35, 'thief_smile_scale': 1.20,
+    # ---- the warden's VISOR. The re-review: the red band is "lost under the dark sheet, reads as a
+    #      thin gold slit". Both halves of that are true -- the S37 body is far darker than the S32
+    #      body the 5.0 was set against, and the ember rim runs right through the hood mouth beside
+    #      it. So the emission goes up and the slit gets bigger; his BODY values are untouched.
+    # THE VISOR WRAPS. The slit is one flat bar across the FRONT of a round hood, so from L or R it is
+    # edge-on and has no pixels to light -- emission cannot fix that, and widening the bar past the
+    # hood's radius (probed at x 2.6) pushes its ends straight through the hood as two floating red
+    # slabs, which is worse than the problem. So the band gets two side segments that sit ON the
+    # hood's flanks at `w_band_r`, turned to lie along the surface: a helmet band instead of a letterbox.
+    'w_visor_emit': 3.0, 'w_visor_x': 1.9, 'w_visor_y': 1.8, 'w_visor_z': 1.6,
+    # The band segments were probed and dropped: at the hood's own radius they render as detached
+    # pink slabs beside the head (looked at, output/s37/eyes-q5.png). What replaces them is a red
+    # EMISSIVE inside the hood cavity plus a red lamp there -- the hood mouth is an opening, so an
+    # interior glow reads on the inner rim from L and R, which is where a flat front slit cannot.
+    'w_band': 0.0,          # the side segments; 0 = off (they looked like stickers)
+    'w_band_r': 0.80, 'w_band_y': -0.30, 'w_band_z': 0.576,
+    'w_band_len': 0.30, 'w_band_h': 0.075, 'w_band_t': 0.05, 'w_band_deg': 52.0,
+    'w_glow': 1.0, 'w_glow_r': 0.26, 'w_glow_y': -0.40, 'w_glow_z': 0.576,
+    'w_glow_emit': 4.0, 'w_glow_lamp': 22.0,
+    # ---- the warden's silhouette
+    'w_width': 1.45,        # a ghost's drawn width x1.22 -- broad + dark + one red eye at 10 px. 1.25
+                            # was probed first and lands 1.04x a ghost: the S36 warden was NARROWER
+                            # than a ghost (0.81x), not equal to one, so a x1.25 mesh scale only got
+                            # him back to parity. 1.55 was probed too and reads squat (looked at,
+                            # output/s37/warden-width.png).
+    'w_square': 0.80,       # how far the upper body is pushed toward a rounded SQUARE cross-section
+    'w_sq_n': 4.0,          # the superellipse exponent (2 = circle, 4 = a squared shoulder)
+    'w_sq_z0': 0.05, 'w_sq_z1': 0.45,   # the shoulder band the squaring ramps in over
+}
+for _kv in os.environ.get('SWOOBAH_S37_E', '').split(','):
+    if '=' in _kv:
+        _k, _v = _kv.split('='); S37_E[_k.strip()] = float(_v)
+for _kv in os.environ.get('SWOOBAH_S37_PAL', '').split(';'):
+    # cyan=#2ec0bd/#0b4a55/#76f9e3;violet=... -- a palette sweep with no edit
+    if '=' in _kv:
+        _c, _hx = _kv.split('='); _p = _hx.split('/')
+        if len(_p) == 3: S37_GHOST[_c.strip()] = tuple(_p)
+
+
+def _scale_hex(h, k):
+    r, g, b, _ = hexrgb(h)
+    return '#%02x%02x%02x' % tuple(int(round(min(1.0, v * k) * 255)) for v in (r, g, b))
+
+
+def _emit(mat, strength):
+    """Give a Principled material its own emission at its own base colour -- used for the ghosts'
+    sclera, which has to stay near L 0.90 under a magma key or the face stops reading at 31 px."""
+    n = _principled(mat)
+    if not n or 'Emission Strength' not in n.inputs: return False
+    if n.inputs['Emission Strength'].is_linked: return False
+    n.inputs['Emission Color'].default_value = tuple(n.inputs['Base Color'].default_value)
+    n.inputs['Emission Strength'].default_value = strength
+    return True
+
+
+def _rim_grad(mat):
+    """Object-space vertical gradient, 1.0 at the body's BOTTOM and `grad_top` at its TOP, as a
+    factor on the rim's emission strength. Object coordinates, not world: the sheets are rendered by
+    spinning the ROOT through D/U/L/R, and object coords do not spin with it, so 'the underside' stays
+    the underside in all four directions."""
+    nt = getattr(mat, 'node_tree', None)
+    if not nt: return None
+
+    def node(name, kind):
+        x = nt.nodes.get(name)
+        if x is None:
+            x = nt.nodes.new(kind); x.name = x.label = name
+        return x
+    tc = node('S37_TC', 'ShaderNodeTexCoord')
+    sp = node('S37_SEP', 'ShaderNodeSeparateXYZ')
+    mr = node('S37_GRAD', 'ShaderNodeMapRange'); mr.clamp = True
+    mr.inputs['From Min'].default_value = S37_E['grad_z_bot']; mr.inputs['To Min'].default_value = 1.0
+    mr.inputs['From Max'].default_value = S37_E['grad_z_top']; mr.inputs['To Max'].default_value = S37_E['grad_top']
+    nt.links.new(tc.outputs['Object'], sp.inputs['Vector'])
+    nt.links.new(sp.outputs['Z'], mr.inputs['Value'])
+    return mr
+
+
+def _rim_shader_s37(mat, hex_col, strength, power, lo):
+    """S35's Facing -> MapRange -> ^p -> xstrength -> Emission, with S37's vertical gradient folded
+    in as a second multiply. Reuses S35's own node names so it PATCHES the same chain."""
+    if not _rim_shader(mat, hex_col, strength, power, lo=lo): return False
+    nt = mat.node_tree
+    mr = _rim_grad(mat)
+    n = _principled(mat)
+    ml = nt.nodes.get('S35_MUL')
+    if mr is None or ml is None: return True
+    g = nt.nodes.get('S37_MUL')
+    if g is None:
+        g = nt.nodes.new('ShaderNodeMath'); g.name = g.label = 'S37_MUL'; g.operation = 'MULTIPLY'
+    nt.links.new(ml.outputs[0], g.inputs[0])
+    nt.links.new(mr.outputs['Result'], g.inputs[1])
+    nt.links.new(g.outputs[0], n.inputs['Emission Strength'])
+    return True
+
+
+def _tint(mat, hex_col, fac):
+    """Pull a material's Base Color toward `hex_col` by `fac`, whether it is a constant or a linked
+    IMAGE TEXTURE. The warden's GLB carries a brown-gold texture; S35's _dim() multiplied it, which
+    S35 itself measured as a nearly dead knob (w_dim 0.42 / 0.55 / 1.0 -> L 0.364 / 0.366 / 0.368,
+    because a multiply cannot change a hue). A MIX can, and obsidian is a hue change."""
+    n = _principled(mat)
+    nt = getattr(mat, 'node_tree', None)
+    if not n or not nt: return False
+    inp = n.inputs['Base Color']
+    mix = nt.nodes.get('S37_TINT')
+    if mix is None:
+        mix = nt.nodes.new('ShaderNodeMix'); mix.name = mix.label = 'S37_TINT'
+        mix.data_type = 'RGBA'; mix.blend_type = 'MIX'
+        if inp.is_linked:
+            nt.links.new(inp.links[0].from_socket, mix.inputs[6])
+        else:
+            mix.inputs[6].default_value = tuple(inp.default_value)
+        nt.links.new(mix.outputs[2], inp)
+    mix.inputs['Factor'].default_value = fac
+    mix.inputs[7].default_value = srgb_to_linear(hexrgb(hex_col))
+    return True
+
+
+def s37_lights():
+    """The rig of record. Same five objects, same names (cast.blend and four render entry points
+    address them by name); the SUN moved from the top-left key to the world's own under-light."""
+    O = bpy.data.objects
+    E = S37_E
+
+    def ensure(name, size):
+        o = O.get(name)
+        if o is None:
+            l = bpy.data.lights.new(name, 'AREA')
+            o = bpy.data.objects.new(name, l); bpy.context.collection.objects.link(o)
+        o.data.shape = 'DISK'; o.data.size = size
+        return o
+    u = ensure('under_warm', E['under_size']); u.data.color = (1.00, 0.52, 0.22); u.data.energy = E['under']
+    u.location = (E['under_x'], E['under_y'], E['under_z']); _aim(u)
+    k = ensure('key_cool', E['key_size']); k.data.color = (1.00, 0.94, 0.86); k.data.energy = E['key']
+    k.location = (E['key_x'], E['key_y'], E['key_z']); _aim(k)
+    ks = ensure('key_spec', E['spec_size']); ks.data.color = (1.00, 0.80, 0.55); ks.data.energy = E['spec']
+    ks.location = (E['spec_x'], E['spec_y'], E['spec_z']); _aim(ks)
+    r = ensure('rim_cool', E['rim_size']); r.data.color = (1.00, 0.58, 0.26); r.data.energy = E['rim']
+    r.location = (E['rim_x'], E['rim_y'], E['rim_z']); _aim(r)
+    r2 = ensure('rim_high', 4.0); r2.data.energy = 0.0
+    f = ensure('fill_cool', E['fill_size']); f.data.color = (0.62, 0.72, 1.00); f.data.energy = E['fill']
+    f.location = (E['fill_x'], E['fill_y'], E['fill_z']); _aim(f)
+    w = bpy.context.scene.world
+    if w and w.use_nodes and 'Background' in w.node_tree.nodes:
+        w.node_tree.nodes['Background'].inputs['Strength'].default_value = E['world']
+
+
+def s37_body_exposure(who):
+    """Scale the four NON-SUN lights for the body about to render. `under_warm` is deliberately not
+    in this list: 'the same energy for every character' is the whole point of the pass."""
+    if not S37_LOOK: return
+    k = S37_E['exp_ghost'] if str(who).startswith('ghost') else S37_E['exp_other']
+    kk = S37_E['w_keyscale'] if str(who).startswith('warden') else 1.0
+    # the warden dims the KEY and the SPEC only: the cool FILL and the ember RIM are what give an
+    # obsidian body its coloured darks and its one hot edge, and dimming them made him leather.
+    ww = str(who).startswith('warden')
+    for name, base, sc in (('key_cool', 'key', kk), ('key_spec', 'spec', kk),
+                           ('rim_cool', 'rim', 1.0),
+                           ('fill_cool', 'fill', S37_E['w_fillscale'] if ww else 1.0)):
+        o = bpy.data.objects.get(name)
+        if o: o.data.energy = S37_E[base] * k * sc
+    u = bpy.data.objects.get('under_warm')
+    if u:
+        u.data.energy = S37_E['under'] * (S37_E['w_sunscale'] if str(who).startswith('warden') else 1.0)
+        u.data.color = (1.0, 0.52, 0.22)
+
+
+_S37_BASIS = {}
+
+
+def _mesh_basis(ob):
+    """Remember a mesh's undeformed vertex coordinates once, so every deform below is idempotent and
+    a second render call in the same Blender session cannot compound it."""
+    key = ob.name
+    if key not in _S37_BASIS:
+        _S37_BASIS[key] = [tuple(v.co) for v in ob.data.vertices]
+    return _S37_BASIS[key]
+
+
+def s37_warden_silhouette():
+    """3 · broad + dark + one red eye at 10 px, instead of domed + pale + coloured.
+
+    Two terms, both radial-outward only (no folding, no self-intersection):
+      SQUARE   in the shoulder band the cross-section is pushed from a circle toward a superellipse
+               of exponent `w_sq_n` -- the corners move out, the flats stay -- so the shoulders read
+               as a slab instead of a dome.
+      WIDE     the whole body is scaled x`w_width` on its own X. The direction sheets are rendered by
+               spinning the ROOT about Z, so this is a body-local width: he is broad seen from the
+               front and from behind, and no wider than before seen from the side, which is what a
+               square-shouldered figure actually does.
+    Vertex-level, on the mesh, never on the root -- the gait keys are root transforms and are
+    untouched, so every S36 pose is bit-for-bit the pose it was."""
+    ob = bpy.data.objects.get('wardenglb_mesh')
+    if not ob: return False
+    basis = _mesh_basis(ob)
+    E = S37_E
+    n, kw, ks = E['w_sq_n'], E['w_width'], E['w_square']
+    zlo, zhi = E['w_sq_z0'], E['w_sq_z1']
+    for v, (x0, y0, z0v) in zip(ob.data.vertices, basis):
+        r = math.hypot(x0, y0)
+        x, y = x0, y0
+        if r > 1e-6 and ks > 0:
+            w = 0.0 if z0v <= zlo else (1.0 if z0v >= zhi else (z0v - zlo) / (zhi - zlo))
+            w = w * w * (3 - 2 * w)                                   # smoothstep
+            c, s_ = x0 / r, y0 / r
+            se = (abs(c) ** n + abs(s_) ** n) ** (-1.0 / n)           # 1 on the axes, 2^(1/n) at 45
+            f = 1.0 + w * ks * (se - 1.0)
+            x, y = x0 * f, y0 * f
+        v.co = (x * kw, y, z0v)
+    ob.data.update()
+    return True
+
+
+def s37_faces():
+    """4/5 · the faces. The ghosts' sclera and the thief's cyan glasses are geometry, not texture, so
+    this is a scale AND a placement on the eye objects -- both inside the body's silhouette in D, so
+    the family bbox does not move.
+
+    NB anything set here is set BEFORE the clip rigs key, never after: `key_clips` in
+    blender-clips-ghost.py and `key_warden_clips` in blender-clips-warden.py both read the CURRENT
+    value as the base their multipliers are relative to and then keyframe it, so a look pass that runs
+    afterwards is silently overwritten at render time. That ordering cost 112 red anchors once."""
+    E = S37_E
+    ex, ey, ez = E['eye_x'], E['eye_y'], E['eye_z']
+    for c in ('cyan', 'violet', 'pink', 'white'):
+        for sgn, tag in ((+1, '+0'), (-1, '-0')):
+            e = bpy.data.objects.get('ghost_%s_eye%s' % (c, tag))
+            if e:
+                e.location = (sgn * ex, ey, ez)
+                e.scale = (E['ghost_eye_scale'], E['ghost_eye_scale'] * E['eye_sy'], E['ghost_eye_scale'] * E['eye_sz'])
+            p = bpy.data.objects.get('ghost_%s_pupil%s' % (c, tag))
+            if p:
+                p.location = (sgn * ex * 1.04, ey + E['pupil_dy'], ez + E['pupil_dz'])
+                p.scale = (E['ghost_eye_scale'], E['ghost_eye_scale'], E['ghost_eye_scale'])
+    for nme in ('thiefglb_eye0', 'thiefglb_eye1'):
+        o = bpy.data.objects.get(nme)
+        if o: o.scale = (E['thief_eye_scale'], 0.5, E['thief_eye_scale'])
+    o = bpy.data.objects.get('thiefglb_smile')
+    if o: o.scale = (E['thief_smile_scale'], 0.5, 0.7 * E['thief_smile_scale'])
+    return True
+
+
+def _s37_visor_glow():
+    """The red inside the hood. An emissive ball in the cavity plus a small red lamp at the same
+    place: the ball is what the L/R camera sees through the hood's mouth, the lamp is what makes the
+    inner rim itself go red so the opening reads as lit rather than as a decal."""
+    E = S37_E
+    root = bpy.data.objects.get('wardenglb_root')
+    if root is None: return False
+    name = 'wardenglb_glow'
+    o = bpy.data.objects.get(name)
+    if o is None:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=24, ring_count=16)
+        o = bpy.context.active_object; o.name = name
+        for pp in o.data.polygons: pp.use_smooth = True
+        o.parent = root
+    mm = bpy.data.materials.get('s37_visor_glow') or mat_emissive('s37_visor_glow', MAT['warden']['visor'], E['w_glow_emit'])
+    mm.node_tree.nodes['EMIT'].inputs['Strength'].default_value = E['w_glow_emit']
+    mm.node_tree.nodes['EMIT'].inputs['Color'].default_value = srgb_to_linear(hexrgb(MAT['warden']['visor']))
+    o.data.materials.clear(); o.data.materials.append(mm)
+    o.location = (0.0, E['w_glow_y'], E['w_glow_z'])
+    o.scale = (E['w_glow_r'],) * 3
+    o.hide_render = (E['w_glow'] <= 0)
+    ln = bpy.data.objects.get('wardenglb_glowlamp')
+    if ln is None:
+        l = bpy.data.lights.new('wardenglb_glowlamp', 'POINT')
+        ln = bpy.data.objects.new('wardenglb_glowlamp', l); bpy.context.collection.objects.link(ln)
+        ln.parent = root
+    ln.data.color = hexrgb(MAT['warden']['visor'])[:3]
+    ln.data.energy = E['w_glow_lamp'] if E['w_glow'] > 0 else 0.0
+    ln.data.shadow_soft_size = 0.12
+    ln.location = (0.0, E['w_glow_y'], E['w_glow_z'])
+    return True
+
+
+def _s37_visor_band():
+    """The two side segments of the warden's visor band. Created here, never in cast.blend (the S32 R3
+    rule: the .blend is never re-saved), idempotent by name, parented to the same root so every gait
+    key and every clip pose carries them for free."""
+    E = S37_E
+    root = bpy.data.objects.get('wardenglb_root')
+    mat = None
+    for m in bpy.data.materials:
+        if m.name.startswith('wardenglb_visor'): mat = m; break
+    if root is None or mat is None: return False
+    for sgn, tag in ((+1, '+'), (-1, '-')):
+        name = 'wardenglb_band' + tag
+        o = bpy.data.objects.get(name)
+        if o is None:
+            bpy.ops.mesh.primitive_cube_add(size=1.0)
+            o = bpy.context.active_object; o.name = name
+            o.data.materials.clear(); o.data.materials.append(mat)
+            for pp in o.data.polygons: pp.use_smooth = True
+            o.parent = root
+        th = math.radians(E['w_band_deg'])
+        # ON the hood's surface: measured at z 0.576 the hood runs |x| 0.86 / -y 0.66 at its widest,
+        # so a segment placed at a RADIUS (not at a fixed y) is the only one that sits in the skin.
+        o.location = (sgn * E['w_band_r'] * math.sin(th), -E['w_band_r'] * math.cos(th), E['w_band_z'])
+        o.rotation_euler = (0, 0, sgn * -th)
+        o.scale = (E['w_band_len'], E['w_band_t'], E['w_band_h'])
+        o.hide_render = (E['w_band'] <= 0)
+    return True
+
+
+_S37_APPLIED = [False]
+
+
+def apply_s37_look(force=False):
+    """Patch the S35 look into the S37 one. Called from the tail of apply_s35_look(), so every render
+    entry point (blender-cast render/rewalk, blender-clips, -ghost, -warden) gets it for free.
+    Idempotent, and it NEVER saves the .blend."""
+    if not S37_LOOK: return False
+    if _S37_APPLIED[0] and not force: return True
+    _S37_APPLIED[0] = True
+    O, M = bpy.data.objects, bpy.data.materials
+    for colour in ('cyan', 'violet', 'pink', 'white'):
+        mid, dark, hem = S37_GHOST[colour]
+        body = O.get('ghost_%s_body' % colour)
+        if body:
+            for m in body.data.materials:
+                if m:
+                    _ramp(m, mid, dark)
+                    _rim_shader_s37(m, S37_RIM_HEX, S37_E['g_rimshade'], S37_E['g_rim_pow'], S37_E['g_rim_lo'])
+        disc = O.get('ghost_%s_innerhem' % colour)
+        if disc:
+            name = 's35_hem_%s' % colour
+            mm = M.get(name) or mat_emissive(name, hem, S35_HEM_STRENGTH)
+            mm.node_tree.nodes['EMIT'].inputs['Color'].default_value = srgb_to_linear(hexrgb(hem))
+            mm.node_tree.nodes['EMIT'].inputs['Strength'].default_value = S35_HEM_STRENGTH
+            disc.data.materials.clear(); disc.data.materials.append(mm)
+            disc.location = (0.0, 0.0, S35_HEM_Z)
+    for m in M:                                     # 4 · a self-lit sclera
+        if m.name.startswith('ghost_eye'):
+            _base_col(m, S37_EYE); _emit(m, S37_E['eye_emit'])
+        elif m.name.startswith('ghost_pupil'):
+            _base_col(m, MAT['ghost']['pupil']); _emit(m, S37_E['pupil_emit'])
+    for on, k in (('thiefglb_mesh', 't'), ('thief_cloak', 't'), ('thief_hoodrim', 't'),
+                  ('wardenglb_mesh', 'w'), ('warden_body', 'w')):
+        ob = O.get(on)
+        if not ob or ob.type != 'MESH': continue
+        for m in ob.data.materials:
+            if not m: continue
+            _rim_shader_s37(m, S37_RIM_HEX, S37_E[k + '_rimshade'], S37_E[k + '_rim_pow'], S37_E[k + '_rim_lo'])
+            if k == 'w':
+                _tint(m, _scale_hex(S37_WARDEN_BASE, S37_E['w_dark']), S37_E['w_tint'])
+                _gloss(m, S35_WARDEN[0], S35_WARDEN[1], S35_WARDEN[2], S35_WARDEN[3])
+    for nme in ('wardenglb_visor', 'warden_visor'):                 # the red band, restored
+        for mm in M:
+            if mm.name.startswith(nme) and getattr(mm, 'node_tree', None) and 'EMIT' in mm.node_tree.nodes:
+                # cast.blend CARRIES A BAKED F-CURVE on this emission (the S32/S34 clip pulse), and an
+                # F-curve beats a default_value at render time -- so setting the strength here changed
+                # the walk sheet and NOT the clip sheets, and warden search/withdraw/lunge f0 came out
+                # 26/255 brighter than the walk f0 they are supposed to BE. Clearing the animation is
+                # what makes the value the value; blender-clips-warden.py re-keys the clip pulse from
+                # it on every render, idempotently, so nothing is lost.
+                if mm.node_tree.animation_data: mm.node_tree.animation_data_clear()
+                mm.node_tree.nodes['EMIT'].inputs['Strength'].default_value = S37_E['w_visor_emit']
+                mm.node_tree.nodes['EMIT'].inputs['Color'].default_value = srgb_to_linear(hexrgb(MAT['warden']['visor']))
+    for nme in ('wardenglb_slit', 'warden_slit'):
+        o = O.get(nme)
+        if o:
+            b = _S37_BASIS.setdefault('scale:' + nme, tuple(o.scale))
+            o.scale = (b[0] * S37_E['w_visor_x'], b[1] * S37_E['w_visor_y'], b[2] * S37_E['w_visor_z'])
+    _s37_visor_band(); _s37_visor_glow()
+    s37_warden_silhouette()
+    s37_faces()
+    s37_lights()
+    print('S37 look applied: one sun from the magma + ember rim + obsidian warden + the faces')
+    return True
+
 
 # ------------------------------------------------------------------ S35 · THE WALK CYCLE
 # Measured before this rewrite (docs/MOTION-QC-S35.md §H3b): a whole 1.25 s walk cycle moved the
@@ -997,10 +1514,11 @@ def render(who, dirs='D,U,L,R', frames=FRAMES, pitch=0.0, tag=None):
         for c in o.children_recursive: c.hide_render = (k != who) or c.name.endswith('_cutter')
         o.delta_location = (0, 0, 0) if k == who else (99, 99, 0)
     root = roots[who]
-    apply_s35_look(); s35_body_exposure(who)
-    warm = bpy.data.objects['under_warm'].data
-    if who.startswith('ghost'): warm.energy = S35_E['warm_ghost'] if S35_LOOK else 260; warm.color = (1.0, 0.75, 0.55)
-    else: warm.energy = 650; warm.color = (1.0, 0.52, 0.22)
+    apply_s35_look(); s35_body_exposure(who); s37_body_exposure(who)
+    if not S37_LOOK:      # S37 gives every body the SAME sun; s37_body_exposure() has already set it
+        warm = bpy.data.objects['under_warm'].data
+        if who.startswith('ghost'): warm.energy = S35_E['warm_ghost'] if S35_LOOK else 260; warm.color = (1.0, 0.75, 0.55)
+        else: warm.energy = 650; warm.color = (1.0, 0.52, 0.22)
     for d in dirs.split(','):
         root.delta_rotation_euler = (math.radians(pitch), 0, math.radians(DIR_ROT[d]))
         od = os.path.join(OUT, tag or who, d); os.makedirs(od, exist_ok=True)

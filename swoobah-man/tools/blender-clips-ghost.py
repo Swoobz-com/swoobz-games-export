@@ -123,6 +123,41 @@ SPOOK = [
 ]
 TABLE = {'taunt': TAUNT, 'sprint': SPRINT, 'strike': STRIKE, 'spook': SPOOK}
 
+# ---------------------------------------------------------------- S37 · THE TAUNT HAS TO READ AT 31 px
+# The cohesion review, looking at a true-size strip: "taunt frame 5 is indistinguishable from walking."
+# It is, and the reason is arithmetic: at 31 px the taunt's biggest non-yaw move is loc_z 0.22 units on
+# a 2.0-unit body -- about 3 px -- and the SPIN, which is the clip's whole idea, is invisible on a body
+# of revolution seen from one side. So the readable channels (hop, squash, lean, shuffle, eye size) are
+# scaled up and the yaw is left exactly alone.
+#
+# Applied to the DEVIATION from rest, never to the pose, so frame 0 and the closing frame are still the
+# identity pose bit-for-bit and every anchor law holds by construction. `rot_z` is deliberately NOT in
+# the list: it must still land on exactly 360 deg. Gains are per-channel because they cost different
+# amounts of the shared bbox -- loc_z eats the top edge, loc_x and the scales do not.
+S37_TAUNT = os.environ.get('SWOOBAH_S37_TAUNT', '1') != '0'
+# Measured, not chosen: at scale 1.55 the taunt's widest squash frame reaches x [12, 500] of the 512
+# render, and the ghost family's SHARED bbox is [18, 36, 494, 497]. A clip is not allowed to grow the
+# family box -- that would move GHOST_ART_RADIUS_CELLS and resize all four ghosts on the board for the
+# sake of one clip -- so the gains are the largest ones whose union still fits inside it.
+S37_TAUNT_G = {'loc_x': 1.70, 'loc_z': 1.70, 'rot_x': 1.80, 'scale': 1.40, 'eye': 1.30}
+
+
+def _s37_taunt(rows):
+    """Scale TAUNT's readable channels about the rest pose. `S37_LOOK` gates it with the rest of the
+    pass so one env var reproduces the whole S36 product."""
+    if not (S37_LOOK and S37_TAUNT): return rows
+    G = S37_TAUNT_G
+    out = []
+    for (o, lx, lz, rx, rz, sx, sy, sz, ke, kp, pdx, pdz) in rows:
+        out.append((o, lx * G['loc_x'], lz * G['loc_z'], rx * G['rot_x'], rz,
+                    1 + (sx - 1) * G['scale'], 1 + (sy - 1) * G['scale'], 1 + (sz - 1) * G['scale'],
+                    1 + (ke - 1) * G['eye'], 1 + (kp - 1) * G['eye'],
+                    pdx * G['loc_x'], pdz * G['loc_z']))
+    return out
+
+
+TABLE['taunt'] = _s37_taunt(TAUNT)
+
 
 def key_clips(colour='cyan'):
     """Insert every clip's keys on ghost_<colour>_root and its eyes/pupils. Idempotent."""
@@ -177,10 +212,11 @@ def render_clip(colour, clip, dirs='D,U,L', frames=None, base=701, tag=None):
         for c in o.children_recursive:
             c.hide_render = (k != who) or c.name.endswith('_cutter')
         o.delta_location = (0, 0, 0) if k == who else (99, 99, 0)
-    apply_s35_look(); s35_body_exposure(who)          # S35: the walk's materials + light rig
-    warm = bpy.data.objects['under_warm'].data
-    warm.energy = S35_E['warm_ghost'] if S35_LOOK else 260  # blender-cast.render's ghost lighting, verbatim
-    warm.color = (1.0, 0.75, 0.55)
+    apply_s35_look(); s35_body_exposure(who); s37_body_exposure(who)   # S35 look + S37 sun
+    if not S37_LOOK:
+        warm = bpy.data.objects['under_warm'].data
+        warm.energy = S35_E['warm_ghost'] if S35_LOOK else 260  # blender-cast.render's ghost lighting, verbatim
+        warm.color = (1.0, 0.75, 0.55)
     root = roots[who]
     for d in dirs.split(','):
         root.delta_rotation_euler = (0, 0, math.radians(DIR_ROT[d]))
@@ -193,6 +229,14 @@ def render_clip(colour, clip, dirs='D,U,L', frames=None, base=701, tag=None):
 
 
 if ARGS and ARGS[0] == 'render':
+    # S37 · apply the LOOK BEFORE keying. `key_clips` reads each eye's and pupil's CURRENT scale as
+    # the base its `ke`/`kp` multipliers are relative to, and then keyframes it -- so with the look
+    # applied afterwards, s37_faces()'s 1.42 eye lived on the object while the clip's own keys drove
+    # it straight back to 1.0 at render time. The walk (which keys no eye) kept the big eye, the four
+    # clips got the small one, and every ghost anchor broke: taunt/strike/spook f0 vs walk f0 read
+    # 209-255/255 over the eye region, on all three facings, on all four colours. Nothing about the
+    # POSE was wrong -- 112 red anchors out of one call ordering.
+    apply_s35_look()
     key_clips(ARGS[1])
     def _o(n, dv):
         return ARGS[ARGS.index(n) + 1] if n in ARGS else dv
