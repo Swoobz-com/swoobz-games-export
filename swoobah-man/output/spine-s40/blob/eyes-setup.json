@@ -52,9 +52,47 @@
    }
   },
   "side": {
-   "eyes-open": null,
-   "eyes-closed": null,
-   "why": "the S39 side plate has NO eyes or mouth to segment - the parts named eyes/mouth in cast-s40 are duplicate cheeks and a shadow arc, so the side skin is body-only"
+   "eyes-open": {
+    "rig_px": {
+     "x": 5.5,
+     "y_top": 78.0,
+     "y_bottom": 67.0,
+     "w": 31,
+     "h": 11,
+     "cx": 21.0,
+     "cy": 72.5
+    },
+    "board_px": {
+     "x": 2.75,
+     "y_top": 39.0,
+     "y_bottom": 33.5,
+     "w": 15.5,
+     "h": 5.5,
+     "cx": 10.5,
+     "cy": 36.25
+    }
+   },
+   "eyes-closed": {
+    "rig_px": {
+     "x": 3.5,
+     "y_top": 80.0,
+     "y_bottom": 65.0,
+     "w": 35,
+     "h": 15,
+     "cx": 21.0,
+     "cy": 72.5
+    },
+    "board_px": {
+     "x": 1.75,
+     "y_top": 40.0,
+     "y_bottom": 32.5,
+     "w": 17.5,
+     "h": 7.5,
+     "cx": 10.5,
+     "cy": 36.25
+    }
+   },
+   "source": "REGENERATED 3/4-right plate (2026-09-09); the body attachment is lifted +0.5 rig px so its baseline matches front/back"
   },
   "back": {
    "eyes-open": null,

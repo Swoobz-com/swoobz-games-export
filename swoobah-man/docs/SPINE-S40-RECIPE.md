@@ -118,11 +118,12 @@ from the literal "12 fps" is deliberate and documented, not an oversight.
 |---|---|---|---|---|---|
 | `idle` | yes | **1.000 s** | 12 | 12 | body scale sine 1.05/0.95 ↔ 0.95/1.05, one cycle; cheeks lag ±1.6 rig px, zero at t=0; mouth never keyed (always open) |
 | `blink` | no (track 1) | 0.120 s | 3 | 25 | `eyes` attachment → `eyes-closed` for 120 ms → `eyes-open` |
-| `walk` | yes | 0.500 s nominal | 12 | 24 | 4 schuif-wobbles: body scale ±0.06 at 0.125 s, body translateX ±3 in phase, body rotate ±2.5°, face counter-rotate ∓1.5°. **ZERO root translation** |
+| `walk` | yes | 0.500 s nominal | 12 | 24 | 4 schuif-wobbles: body scale ±0.06 at 0.125 s, body translateX ±3 in phase, body rotate ±1.6°, face counter-rotate ∓1.0°. **ZERO root translation** |
 | `turn` | no | 0.120 s | 3 | 25 | one squash, scaleX 0.90 / scaleY 1.08 at the midpoint, back to 1/1 |
 | `power` | yes | 0.400 s | 12 | 30 | 10 Hz tremble on translateX (±1.6, irregular) plus ±0.025 scale; `eyes` bone held at 1.25. **No colour keys** — tint stays an engine layer |
 
 `hit`, `eat`, `down`, `cheer` (thief) and `spot`, `plant` (warden) are deliberately **absent**.
+`blink` ships for **front and side** (13 sheets in total); `back` has no face by design.
 
 ### The walk carries NO translation — say it out loud
 The rig does not move the root. **The engine moves it**, and one `walk` loop is defined to equal
@@ -139,10 +140,10 @@ which stand exactly 2 tiles apart, in exactly one wobble cycle (4 wobbles), twic
 | check | limit | Blob |
 |---|---|---|
 | idle loop length | exactly 1.000 s | **1.000 s**, first frame == last frame (`spine_close_loop` added 0 keys → already closed) |
-| idle width | ≤ 2.5 tiles | **2.400 tiles** (66 board px) front and back, 1.527 side |
-| animation excursion | ≤ 3 tiles | **2.436 tiles** (walk, back skin); every other anim below it |
-| below the ground line | none | **0 px** on all 13 sheets. Also proven analytically over the walk extremes (rotate ±2.5° × scale 1.06/0.94): minimum y = **+0.276 rig px** front/back, **+1.039** side |
-| silhouette at 32 px | recognisable every frame | front and back **pass** — 24/24 frames read as the wide two-nub blob. **side FAILS**: a featureless egg, indistinguishable from any round ghost |
+| idle width | ≤ 2.5 tiles | **2.400 tiles** (66 board px) front and back, **2.327** side |
+| animation excursion | ≤ 3 tiles | **2.400 tiles** (walk, front and back); every other anim below it |
+| below the ground line | none | **0 px on all 13 sheets** at the sprite threshold (alpha ≥ 32). `walk-side` carries a single row of **alpha-24** antialias fringe (9 % coverage, invisible); both columns are recorded in `sheets/sheets.json`. Geometry proof over the walk extremes (rotate ±1.6° × scale 1.06/0.94): minimum y = **+0.276 rig px** front/back, **+0.407** side |
+| silhouette at 32 px | recognisable every frame | **all three pass**, 12/12 frames each. Front and back read as the wide two-nub blob; **side now reads as a right-facing blob** — nub arm behind, snout-and-brow profile forward, feet under it. It was a featureless egg before the side plate was regenerated |
 | figure height | 50 board px | 50 at rest, 52–53 at stretch |
 
 **Eye boxes** (`output/spine-s40/blob/eyes-setup.json`), setup pose, origin = root, y up:
@@ -151,41 +152,60 @@ which stand exactly 2 tiles apart, in exactly one wobble cycle (4 wobbles), twic
 |---|---|---|---|
 | front | eyes-open | −19.0, 77.0, 37×12 | −9.5, 38.5, 18.5×6 |
 | front | eyes-closed | −21.0, 79.0, 41×16 | −10.5, 39.5, 20.5×8 |
-| side | — | none | none |
+| side | eyes-open | **+5.5, 78.0, 31×11** | **+2.75, 39.0, 15.5×5.5** |
+| side | eyes-closed | +3.5, 80.0, 35×15 | +1.75, 40.0, 17.5×7.5 |
 | back | — | none | none |
 
-Front matches `output/cast-s40/blob/eyes.json` exactly, which is the cross-check that the coordinate
-conversion is right. The `side` entry in that file is **wrong and must not be used** — see §6.
+Both front and side match `output/cast-s40/blob/eyes.json` exactly, which is the cross-check that the
+coordinate conversion is right. All of `eyes.json` is now usable by the hit-visible and camera gates.
 
 ---
 
-## 6. The one real defect found in the input
+## 6. The defect found in the input, and its fix — read this before the other five
 
-`docs/CAST-S40-PARTS.md` calls blob "complete — body, cheeks, eyes-open, eyes-closed, mouth all
-correct" on all three views. **That is true for front only.** The S39 side plate has no eyes and no
-mouth to segment: `side/parts/eyes-open.png` is the two **cheeks** (72 px wide),
-`side/parts/cheek-L/R` are single duplicates of those same cheeks, and `side/parts/mouth.png` is a
+`docs/CAST-S40-PARTS.md` originally called blob "complete — body, cheeks, eyes-open, eyes-closed,
+mouth all correct" on all three views. **It was true for front only.** The S39 side plate showed no
+face at all, so the segmenter had nothing to cut: its `side/parts/eyes-open.png` was the two
+**cheeks** (72 px wide), `cheek-L/R` were duplicates of those same cheeks, and `mouth.png` was a
 shadow arc off the body's own shading. Wiring them double-drew the cheeks and painted a stray arc
-across the belly.
+across the belly, so the first build shipped a body-only side skin.
 
-**The side skin is therefore body-only, like back.** Blob has a face going down (front), no face
-going up (back) and no face going sideways (side) — which will read as a defect on the board,
-because §2 of the brief makes `side` the skin for both left and right movement. Two ways out, both
-Tim's call:
+**Fixed 2026-09-09:** `output/cast-s40/blob/side/` was regenerated as a true 3/4-right view with a
+face (`parts.json` carries `source: REGENERATED`), and the `side` skin was rebuilt against it — body,
+cheek-L, cheek-R, mouth, eyes-open, eyes-closed, all six on the same slots as front. Blob now has a
+face going down and a face going sideways, `blink` works on the side, and the side silhouette passes.
 
-1. accept it — the blob only shows its face when walking toward the camera;
-2. re-cut the side view from the S39 sheet with a hand mask, or generate a true 3/4-right blob plate.
+**The lesson for the other five, and it is the expensive one:** a parts manifest that says "complete"
+is a claim, not evidence. **Open the PNGs.** Two of the six side parts were different crops of the
+same cheeks and nothing in `parts.json` said so. The face pair test that found the front face cannot
+tell you a view has no face — it hands you the two most face-shaped blobs it can find, and they
+arrive looking like a valid manifest.
 
-Until then the side silhouette also fails the 32 px identity test, and `eyes.json`'s side box
-(x −36.5, y 66, 72×13) is the **cheeks**, not eyes, so no gate should be re-measured against it.
+### The one-pixel trap the regenerated plate brought with it
+The new side body's alpha reaches **rig y = 0** — its feet touch the ground line exactly — while the
+front and back plates bottom out at **y = 1**. With the body bone at the ground, the walk lean then
+rotates that bottom row a fraction of a pixel under the floor and the rasteriser smears an alpha-24
+fringe one row below. Two changes closed it, and both belong in the recipe:
+
+* the side `body` attachment is authored at **y = 50.5**, half a rig pixel up, so every view's
+  baseline sits at the same height. It costs 0.25 board px of height, is invisible, and it stops the
+  views hopping against each other on a turn;
+* the walk lean came down from ±2.5° to **±1.6°** (face counter-lean ∓1.5° → ∓1.0°), which keeps the
+  wobble and buys four times the ground clearance.
+
+**Check every regenerated plate's bottom row against the views it will be intercut with.** A plate
+whose baseline differs by one pixel from its siblings is a visible hop on turn, and a sub-pixel
+ground violation under any rotation.
 
 ---
 
 ## 7. The checklist the other five rigs must pass
 
-1. **Input gate first.** Open every part PNG of every view before rigging. Blob cost a round because
-   the input doc said "complete" and three side parts were duplicates. For thief, nip, twitch and
-   warden the doc already says the arms and the eyes are wrong — those need the hand mask first.
+1. **Input gate first.** Open every part PNG of every view before rigging, and check each view's
+   bottom row against its siblings. Blob cost one round because the input doc said "complete" and
+   three side parts were duplicates of the cheeks, then a second because the regenerated replacement
+   sat one pixel lower than front and back. For thief, nip, twitch and warden the doc already says the
+   arms and the eyes are wrong — those need the hand mask first.
 2. Bones: root at the ground line, mid-figure; the squash/hip bone is its first child **at (0,0)**;
    face-carrying parts hang off it so squash propagates; a separate bone for anything that must lag
    (cheeks, cape, pouch, antennae, lantern) or be scaled alone (eyes).
@@ -219,11 +239,12 @@ output/spine-s40/blob/
   atlas/blob.png, blob.atlas      2× atlas, hand-packed, render-verified
   images/{front,side,back}/*.png  loose parts (copies of output/cast-s40/blob/**, originals untouched)
   sheets/<anim>-<skin>.png        13 clean transparent sheets, 96×80 cells, root at (48,72)
+                                  idle/walk/turn/power × front·side·back, plus blink × front·side
   sheets/sheets.json              per-sheet frames / loop seconds / sheet fps / root / width / below-ground
-  eyes-setup.json                 eye boxes, rig px and board px
+  eyes-setup.json                 eye boxes, rig px and board px, front and side
   idle-front-50px.gif  idle-side-50px.gif      board scale, on the lane colour
   idle-front-100px.gif idle-side-100px.gif     2x
-  walk-ruler-2tiles.gif           the 2-tiles-per-cycle proof
-  silhouette-idle-{front,side,back}-32px.png   24 frames each, black on white
-  _setup-*.png _check-*.png _atlas-check-front.png   working checks
+  walk-ruler-2tiles.gif           the 2-tiles-per-cycle proof (side skin)
+  silhouette-idle-{front,side,back}-32px.png   12 frames each, black on white
+  _setup-*.png _check-*.png _atlas-check-{front,side}.png   working checks
 ```
