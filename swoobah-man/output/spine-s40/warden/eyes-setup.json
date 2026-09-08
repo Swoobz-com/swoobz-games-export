@@ -1,0 +1,52 @@
+{
+ "figure": "warden",
+ "eyes": "none",
+ "reason": "The warden has no eye attachment in any skin. His eyes are two cold cyan glints deep in the hat-brim shadow, 1-2 px each at rig scale; neither the pair test nor SAM's eye prompt found them. The phase-1 front `eyes-open` part (38x17) was audited at 10x and is the two dark shadow columns FLANKING the face, not eyes; `mouth` (8x1) is a line on the gorget below the real mouth; `head` (16x10) is the cheek/nose skin patch. All three were dropped. The side skin's eye/mouth parts were withdrawn by the phase-1 audit for the same reason.",
+ "blink": "none - S40 brief section 2: the thief and the warden get no blink animation, so nothing needs an eye slot.",
+ "consequence": "The hit-visible and camera gates cannot be re-measured against a warden eye box. If a gate needs a face anchor, use the head attachment's own box instead.",
+ "head_box_setup_pose": {
+  "note": "origin = root (ground centre), y UP; the head attachment incl. its hidden 6 px tab below the collar cut",
+  "front": {
+   "rig_px": [
+    -46.0,
+    128.0,
+    91,
+    39
+   ],
+   "board_px": [
+    -23.0,
+    64.0,
+    45.5,
+    19.5
+   ]
+  },
+  "side": {
+   "rig_px": [
+    -27.0,
+    128.0,
+    63,
+    38
+   ],
+   "board_px": [
+    -13.5,
+    64.0,
+    31.5,
+    19.0
+   ]
+  },
+  "back": {
+   "rig_px": [
+    -43.0,
+    128.0,
+    81,
+    34
+   ],
+   "board_px": [
+    -21.5,
+    64.0,
+    40.5,
+    17.0
+   ]
+  }
+ }
+}
