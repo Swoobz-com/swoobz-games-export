@@ -1,0 +1,54 @@
+{
+ "figure": "nip",
+ "view": "back",
+ "canvas": [
+  256,
+  256
+ ],
+ "rig_height_px": 100,
+ "board_scale_px": 50.0,
+ "root": {
+  "x": 128,
+  "y": 224,
+  "note": "x right-positive, y UP-positive from the ground line"
+ },
+ "figure_size": [
+  64,
+  100
+ ],
+ "parts": {
+  "head": {
+   "file": "output/cast-s40/nip/back/parts/head.png",
+   "x": -30.0,
+   "y": 68.0,
+   "w": 60,
+   "h": 38,
+   "pivot": [
+    0.0,
+    49.0
+   ]
+  },
+  "cap": {
+   "file": "output/cast-s40/nip/back/parts/cap.png",
+   "x": -28.0,
+   "y": 97.0,
+   "w": 57,
+   "h": 32,
+   "pivot": [
+    0.5,
+    81.0
+   ]
+  },
+  "leg-L": {
+   "file": "output/cast-s40/nip/back/parts/leg-L.png",
+   "x": -20.0,
+   "y": 30.0,
+   "w": 40,
+   "h": 28,
+   "pivot": [
+    0.0,
+    16.0
+   ]
+  }
+ }
+}

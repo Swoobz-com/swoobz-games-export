@@ -1,0 +1,65 @@
+{
+ "figure": "twitch",
+ "view": "side",
+ "canvas": [
+  256,
+  256
+ ],
+ "rig_height_px": 100,
+ "board_scale_px": 50.0,
+ "root": {
+  "x": 128,
+  "y": 224,
+  "note": "x right-positive, y UP-positive from the ground line"
+ },
+ "figure_size": [
+  38,
+  100
+ ],
+ "parts": {
+  "head": {
+   "file": "output/cast-s40/twitch/side/parts/head.png",
+   "x": -18.0,
+   "y": 98.0,
+   "w": 36,
+   "h": 68,
+   "pivot": [
+    0.0,
+    64.0
+   ]
+  },
+  "antenna-L": {
+   "file": "output/cast-s40/twitch/side/parts/antenna-L.png",
+   "x": -17.0,
+   "y": 92.0,
+   "w": 17,
+   "h": 10,
+   "pivot": [
+    -8.5,
+    87.0
+   ]
+  },
+  "antenna-R": {
+   "file": "output/cast-s40/twitch/side/parts/antenna-R.png",
+   "x": 0.0,
+   "y": 98.0,
+   "w": 13,
+   "h": 16,
+   "pivot": [
+    6.5,
+    90.0
+   ]
+  },
+  "body": {
+   "file": "output/cast-s40/twitch/side/parts/body.png",
+   "x": -12.0,
+   "y": 30.0,
+   "w": 16,
+   "h": 29,
+   "pivot": [
+    -4.0,
+    15.5
+   ]
+  }
+ }
+}

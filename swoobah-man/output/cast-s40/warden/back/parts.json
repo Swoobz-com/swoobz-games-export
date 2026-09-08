@@ -1,0 +1,109 @@
+{
+ "figure": "warden",
+ "view": "back",
+ "canvas": [
+  256,
+  256
+ ],
+ "rig_height_px": 128,
+ "board_scale_px": 64.0,
+ "root": {
+  "x": 128,
+  "y": 224,
+  "note": "x right-positive, y UP-positive from the ground line"
+ },
+ "figure_size": [
+  119,
+  128
+ ],
+ "parts": {
+  "helmet": {
+   "file": "output/cast-s40/warden/back/parts/helmet.png",
+   "x": -48.5,
+   "y": 109.0,
+   "w": 97,
+   "h": 40,
+   "pivot": [
+    0.0,
+    89.0
+   ]
+  },
+  "armour": {
+   "file": "output/cast-s40/warden/back/parts/armour.png",
+   "x": -58.5,
+   "y": 69.0,
+   "w": 30,
+   "h": 53,
+   "pivot": [
+    -43.5,
+    42.5
+   ]
+  },
+  "leg-R": {
+   "file": "output/cast-s40/warden/back/parts/leg-R.png",
+   "x": 37.5,
+   "y": 41.0,
+   "w": 20,
+   "h": 18,
+   "pivot": [
+    47.5,
+    32.0
+   ]
+  },
+  "leg-L": {
+   "file": "output/cast-s40/warden/back/parts/leg-L.png",
+   "x": -57.5,
+   "y": 41.0,
+   "w": 21,
+   "h": 15,
+   "pivot": [
+    -47.0,
+    33.5
+   ]
+  },
+  "arm-L": {
+   "file": "output/cast-s40/warden/back/parts/arm-L.png",
+   "x": -57.5,
+   "y": 58.0,
+   "w": 23,
+   "h": 18,
+   "pivot": [
+    -46.0,
+    49.0
+   ]
+  },
+  "arm-R": {
+   "file": "output/cast-s40/warden/back/parts/arm-R.png",
+   "x": 34.5,
+   "y": 59.0,
+   "w": 23,
+   "h": 18,
+   "pivot": [
+    46.0,
+    50.0
+   ]
+  },
+  "lantern": {
+   "file": "output/cast-s40/warden/back/parts/lantern.png",
+   "x": 38.5,
+   "y": 20.0,
+   "w": 13,
+   "h": 11,
+   "pivot": [
+    45.0,
+    14.5
+   ]
+  },
+  "body": {
+   "file": "output/cast-s40/warden/back/parts/body.png",
+   "x": -33.5,
+   "y": 69.0,
+   "w": 90,
+   "h": 68,
+   "pivot": [
+    11.5,
+    35.0
+   ]
+  }
+ }
+}

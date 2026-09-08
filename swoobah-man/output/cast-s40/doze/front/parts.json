@@ -1,0 +1,120 @@
+{
+ "figure": "doze",
+ "view": "front",
+ "canvas": [
+  256,
+  256
+ ],
+ "rig_height_px": 100,
+ "board_scale_px": 50.0,
+ "root": {
+  "x": 128,
+  "y": 224,
+  "note": "x right-positive, y UP-positive from the ground line"
+ },
+ "figure_size": [
+  101,
+  100
+ ],
+ "parts": {
+  "leg-R": {
+   "file": "output/cast-s40/doze/front/parts/leg-R.png",
+   "x": 19.5,
+   "y": 5.0,
+   "w": 9,
+   "h": 4,
+   "pivot": [
+    24.0,
+    3.0
+   ]
+  },
+  "leg-L": {
+   "file": "output/cast-s40/doze/front/parts/leg-L.png",
+   "x": -32.5,
+   "y": 48.0,
+   "w": 65,
+   "h": 38,
+   "pivot": [
+    0.0,
+    29.0
+   ]
+  },
+  "body": {
+   "file": "output/cast-s40/doze/front/parts/body.png",
+   "x": -49.5,
+   "y": 98.0,
+   "w": 99,
+   "h": 97,
+   "pivot": [
+    0.0,
+    49.5
+   ]
+  },
+  "belly": {
+   "file": "output/cast-s40/doze/front/parts/belly.png",
+   "x": -10.5,
+   "y": 33.0,
+   "w": 22,
+   "h": 15,
+   "pivot": [
+    0.5,
+    25.5
+   ]
+  },
+  "arm-L": {
+   "file": "output/cast-s40/doze/front/parts/arm-L.png",
+   "x": -49.5,
+   "y": 75.0,
+   "w": 23,
+   "h": 55,
+   "pivot": [
+    -38.0,
+    47.5
+   ]
+  },
+  "arm-R": {
+   "file": "output/cast-s40/doze/front/parts/arm-R.png",
+   "x": 25.5,
+   "y": 75.0,
+   "w": 24,
+   "h": 55,
+   "pivot": [
+    37.5,
+    47.5
+   ]
+  },
+  "eyes-open": {
+   "file": "output/cast-s40/doze/front/parts/eyes-open.png",
+   "x": -16.5,
+   "y": 72.0,
+   "w": 32,
+   "h": 6,
+   "pivot": [
+    -0.5,
+    69.0
+   ]
+  },
+  "eyes-closed": {
+   "file": "output/cast-s40/doze/front/parts/eyes-closed.png",
+   "x": -18.5,
+   "y": 74.0,
+   "w": 36,
+   "h": 10,
+   "pivot": [
+    -0.5,
+    69.0
+   ]
+  },
+  "mouth": {
+   "file": "output/cast-s40/doze/front/parts/mouth.png",
+   "x": -40.5,
+   "y": 65.0,
+   "w": 27,
+   "h": 27,
+   "pivot": [
+    -27.0,
+    51.5
+   ]
+  }
+ }
+}

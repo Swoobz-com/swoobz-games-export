@@ -1,0 +1,87 @@
+{
+ "figure": "twitch",
+ "view": "back",
+ "canvas": [
+  256,
+  256
+ ],
+ "rig_height_px": 100,
+ "board_scale_px": 50.0,
+ "root": {
+  "x": 128,
+  "y": 224,
+  "note": "x right-positive, y UP-positive from the ground line"
+ },
+ "figure_size": [
+  50,
+  100
+ ],
+ "parts": {
+  "head": {
+   "file": "output/cast-s40/twitch/back/parts/head.png",
+   "x": -24.0,
+   "y": 96.0,
+   "w": 48,
+   "h": 66,
+   "pivot": [
+    0.0,
+    63.0
+   ]
+  },
+  "antenna-L": {
+   "file": "output/cast-s40/twitch/back/parts/antenna-L.png",
+   "x": -18.0,
+   "y": 96.0,
+   "w": 18,
+   "h": 14,
+   "pivot": [
+    -9.0,
+    89.0
+   ]
+  },
+  "antenna-R": {
+   "file": "output/cast-s40/twitch/back/parts/antenna-R.png",
+   "x": 0.0,
+   "y": 96.0,
+   "w": 18,
+   "h": 14,
+   "pivot": [
+    9.0,
+    89.0
+   ]
+  },
+  "foot-L": {
+   "file": "output/cast-s40/twitch/back/parts/foot-L.png",
+   "x": -5.0,
+   "y": 20.0,
+   "w": 6,
+   "h": 19,
+   "pivot": [
+    -2.0,
+    10.5
+   ]
+  },
+  "foot-R": {
+   "file": "output/cast-s40/twitch/back/parts/foot-R.png",
+   "x": -1.0,
+   "y": 20.0,
+   "w": 7,
+   "h": 19,
+   "pivot": [
+    2.5,
+    10.5
+   ]
+  },
+  "body": {
+   "file": "output/cast-s40/twitch/back/parts/body.png",
+   "x": -10.0,
+   "y": 30.0,
+   "w": 20,
+   "h": 29,
+   "pivot": [
+    0.0,
+    15.5
+   ]
+  }
+ }
+}

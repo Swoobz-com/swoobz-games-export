@@ -1,0 +1,87 @@
+{
+ "figure": "nip",
+ "view": "side",
+ "canvas": [
+  256,
+  256
+ ],
+ "rig_height_px": 100,
+ "board_scale_px": 50.0,
+ "root": {
+  "x": 128,
+  "y": 224,
+  "note": "x right-positive, y UP-positive from the ground line"
+ },
+ "figure_size": [
+  71,
+  100
+ ],
+ "parts": {
+  "head": {
+   "file": "output/cast-s40/nip/side/parts/head.png",
+   "x": -28.5,
+   "y": 83.0,
+   "w": 62,
+   "h": 53,
+   "pivot": [
+    2.5,
+    56.5
+   ]
+  },
+  "cap": {
+   "file": "output/cast-s40/nip/side/parts/cap.png",
+   "x": -33.5,
+   "y": 98.0,
+   "w": 51,
+   "h": 37,
+   "pivot": [
+    -8.0,
+    79.5
+   ]
+  },
+  "leg-L": {
+   "file": "output/cast-s40/nip/side/parts/leg-L.png",
+   "x": -16.5,
+   "y": 30.0,
+   "w": 28,
+   "h": 28,
+   "pivot": [
+    -2.5,
+    16.0
+   ]
+  },
+  "eyes-open": {
+   "file": "output/cast-s40/nip/side/parts/eyes-open.png",
+   "x": -32.5,
+   "y": 82.0,
+   "w": 57,
+   "h": 9,
+   "pivot": [
+    -4.0,
+    77.5
+   ]
+  },
+  "eyes-closed": {
+   "file": "output/cast-s40/nip/side/parts/eyes-closed.png",
+   "x": -34.5,
+   "y": 84.0,
+   "w": 61,
+   "h": 13,
+   "pivot": [
+    -4.0,
+    77.5
+   ]
+  },
+  "mouth": {
+   "file": "output/cast-s40/nip/side/parts/mouth.png",
+   "x": -32.5,
+   "y": 72.0,
+   "w": 35,
+   "h": 37,
+   "pivot": [
+    -15.0,
+    53.5
+   ]
+  }
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "figure": "thief",
+ "view": "back",
+ "canvas": [
+  256,
+  256
+ ],
+ "rig_height_px": 100,
+ "board_scale_px": 50.0,
+ "root": {
+  "x": 128,
+  "y": 224,
+  "note": "x right-positive, y UP-positive from the ground line"
+ },
+ "figure_size": [
+  107,
+  100
+ ],
+ "parts": {
+  "head": {
+   "file": "output/cast-s40/thief/back/parts/head.png",
+   "x": -19.5,
+   "y": 61.0,
+   "w": 38,
+   "h": 17,
+   "pivot": [
+    -0.5,
+    52.5
+   ]
+  },
+  "hood": {
+   "file": "output/cast-s40/thief/back/parts/hood.png",
+   "x": -31.5,
+   "y": 99.0,
+   "w": 67,
+   "h": 56,
+   "pivot": [
+    2.0,
+    71.0
+   ]
+  },
+  "cape": {
+   "file": "output/cast-s40/thief/back/parts/cape.png",
+   "x": -52.5,
+   "y": 43.0,
+   "w": 105,
+   "h": 33,
+   "pivot": [
+    0.0,
+    26.5
+   ]
+  },
+  "leg-L": {
+   "file": "output/cast-s40/thief/back/parts/leg-L.png",
+   "x": -24.5,
+   "y": 15.0,
+   "w": 19,
+   "h": 15,
+   "pivot": [
+    -15.0,
+    7.5
+   ]
+  },
+  "leg-R": {
+   "file": "output/cast-s40/thief/back/parts/leg-R.png",
+   "x": 8.5,
+   "y": 17.0,
+   "w": 21,
+   "h": 17,
+   "pivot": [
+    19.0,
+    8.5
+   ]
+  },
+  "arm-L": {
+   "file": "output/cast-s40/thief/back/parts/arm-L.png",
+   "x": -27.5,
+   "y": 45.0,
+   "w": 41,
+   "h": 27,
+   "pivot": [
+    -7.0,
+    31.5
+   ]
+  }
+ }
+}

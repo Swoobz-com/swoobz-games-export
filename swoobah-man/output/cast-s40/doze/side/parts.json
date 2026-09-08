@@ -1,0 +1,76 @@
+{
+ "figure": "doze",
+ "view": "side",
+ "canvas": [
+  256,
+  256
+ ],
+ "rig_height_px": 100,
+ "board_scale_px": 50.0,
+ "root": {
+  "x": 128,
+  "y": 224,
+  "note": "x right-positive, y UP-positive from the ground line"
+ },
+ "figure_size": [
+  87,
+  100
+ ],
+ "parts": {
+  "leg-R": {
+   "file": "output/cast-s40/doze/side/parts/leg-R.png",
+   "x": 15.5,
+   "y": 31.0,
+   "w": 20,
+   "h": 18,
+   "pivot": [
+    25.5,
+    22.0
+   ]
+  },
+  "leg-L": {
+   "file": "output/cast-s40/doze/side/parts/leg-L.png",
+   "x": 17.5,
+   "y": 57.0,
+   "w": 9,
+   "h": 4,
+   "pivot": [
+    22.0,
+    55.0
+   ]
+  },
+  "body": {
+   "file": "output/cast-s40/doze/side/parts/body.png",
+   "x": -42.5,
+   "y": 99.0,
+   "w": 80,
+   "h": 98,
+   "pivot": [
+    -2.5,
+    50.0
+   ]
+  },
+  "arm-L": {
+   "file": "output/cast-s40/doze/side/parts/arm-L.png",
+   "x": -42.5,
+   "y": 75.0,
+   "w": 19,
+   "h": 55,
+   "pivot": [
+    -33.0,
+    47.5
+   ]
+  },
+  "arm-R": {
+   "file": "output/cast-s40/doze/side/parts/arm-R.png",
+   "x": 22.5,
+   "y": 69.0,
+   "w": 15,
+   "h": 22,
+   "pivot": [
+    30.0,
+    58.0
+   ]
+  }
+ }
+}

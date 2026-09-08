@@ -1,0 +1,142 @@
+{
+ "figure": "twitch",
+ "view": "front",
+ "canvas": [
+  256,
+  256
+ ],
+ "rig_height_px": 100,
+ "board_scale_px": 50.0,
+ "root": {
+  "x": 128,
+  "y": 224,
+  "note": "x right-positive, y UP-positive from the ground line"
+ },
+ "figure_size": [
+  50,
+  100
+ ],
+ "parts": {
+  "head": {
+   "file": "output/cast-s40/twitch/front/parts/head.png",
+   "x": -24.0,
+   "y": 97.0,
+   "w": 48,
+   "h": 54,
+   "pivot": [
+    0.0,
+    70.0
+   ]
+  },
+  "leg-L": {
+   "file": "output/cast-s40/twitch/front/parts/leg-L.png",
+   "x": -5.0,
+   "y": 45.0,
+   "w": 10,
+   "h": 14,
+   "pivot": [
+    0.0,
+    38.0
+   ]
+  },
+  "antenna-L": {
+   "file": "output/cast-s40/twitch/front/parts/antenna-L.png",
+   "x": -18.0,
+   "y": 97.0,
+   "w": 18,
+   "h": 15,
+   "pivot": [
+    -9.0,
+    89.5
+   ]
+  },
+  "antenna-R": {
+   "file": "output/cast-s40/twitch/front/parts/antenna-R.png",
+   "x": 0.0,
+   "y": 96.0,
+   "w": 18,
+   "h": 14,
+   "pivot": [
+    9.0,
+    89.0
+   ]
+  },
+  "nose": {
+   "file": "output/cast-s40/twitch/front/parts/nose.png",
+   "x": -5.0,
+   "y": 75.0,
+   "w": 9,
+   "h": 7,
+   "pivot": [
+    -0.5,
+    71.5
+   ]
+  },
+  "foot-L": {
+   "file": "output/cast-s40/twitch/front/parts/foot-L.png",
+   "x": -5.0,
+   "y": 20.0,
+   "w": 6,
+   "h": 19,
+   "pivot": [
+    -2.0,
+    10.5
+   ]
+  },
+  "foot-R": {
+   "file": "output/cast-s40/twitch/front/parts/foot-R.png",
+   "x": -1.0,
+   "y": 20.0,
+   "w": 7,
+   "h": 19,
+   "pivot": [
+    2.5,
+    10.5
+   ]
+  },
+  "eyes-open": {
+   "file": "output/cast-s40/twitch/front/parts/eyes-open.png",
+   "x": -9.0,
+   "y": 93.0,
+   "w": 18,
+   "h": 4,
+   "pivot": [
+    0.0,
+    91.0
+   ]
+  },
+  "eyes-closed": {
+   "file": "output/cast-s40/twitch/front/parts/eyes-closed.png",
+   "x": -11.0,
+   "y": 95.0,
+   "w": 22,
+   "h": 8,
+   "pivot": [
+    0.0,
+    91.0
+   ]
+  },
+  "mouth": {
+   "file": "output/cast-s40/twitch/front/parts/mouth.png",
+   "x": -6.0,
+   "y": 67.0,
+   "w": 11,
+   "h": 5,
+   "pivot": [
+    -0.5,
+    64.5
+   ]
+  },
+  "body": {
+   "file": "output/cast-s40/twitch/front/parts/body.png",
+   "x": -10.0,
+   "y": 33.0,
+   "w": 21,
+   "h": 32,
+   "pivot": [
+    0.5,
+    17.0
+   ]
+  }
+ }
+}
