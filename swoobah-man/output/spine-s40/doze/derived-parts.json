@@ -1,0 +1,281 @@
+{
+ "figure": "doze",
+ "rig_height_px": 100,
+ "board_scale_px": 50,
+ "root": "ground line, mid-figure; x right-positive, y UP-positive",
+ "views": {
+  "front": {
+   "body": {
+    "file": "output/spine-s40/doze/images/front/body.png",
+    "x": -50.5,
+    "y": 100.0,
+    "w": 101,
+    "h": 90,
+    "pivot": [
+     0.0,
+     55.0
+    ]
+   },
+   "mouth": {
+    "file": "output/spine-s40/doze/images/front/mouth.png",
+    "x": -6.5,
+    "y": 53.0,
+    "w": 13,
+    "h": 10,
+    "pivot": [
+     0.0,
+     48.0
+    ]
+   },
+   "belly": {
+    "file": "output/spine-s40/doze/images/front/belly.png",
+    "x": -11.5,
+    "y": 34.0,
+    "w": 24,
+    "h": 17,
+    "pivot": [
+     0.5,
+     25.5
+    ]
+   },
+   "arm-L": {
+    "file": "output/spine-s40/doze/images/front/arm-L.png",
+    "x": -50.5,
+    "y": 76.0,
+    "w": 25,
+    "h": 57,
+    "pivot": [
+     -38.0,
+     47.5
+    ]
+   },
+   "arm-R": {
+    "file": "output/spine-s40/doze/images/front/arm-R.png",
+    "x": 24.5,
+    "y": 76.0,
+    "w": 26,
+    "h": 57,
+    "pivot": [
+     37.5,
+     47.5
+    ]
+   },
+   "foot-L": {
+    "file": "output/spine-s40/doze/images/front/foot-L.png",
+    "x": -33.5,
+    "y": 15.0,
+    "w": 30,
+    "h": 15,
+    "pivot": [
+     -18.5,
+     7.5
+    ]
+   },
+   "foot-R": {
+    "file": "output/spine-s40/doze/images/front/foot-R.png",
+    "x": 3.5,
+    "y": 15.0,
+    "w": 30,
+    "h": 15,
+    "pivot": [
+     18.5,
+     7.5
+    ]
+   },
+   "eyes-open": {
+    "file": "output/spine-s40/doze/images/front/eyes-open.png",
+    "x": -25.5,
+    "y": 73.0,
+    "w": 50,
+    "h": 14,
+    "pivot": [
+     -0.5,
+     66.0
+    ]
+   },
+   "eyes-closed": {
+    "file": "output/spine-s40/doze/images/front/eyes-closed.png",
+    "x": -27.5,
+    "y": 75.0,
+    "w": 54,
+    "h": 18,
+    "pivot": [
+     -0.5,
+     66.0
+    ]
+   }
+  },
+  "side": {
+   "body": {
+    "file": "output/spine-s40/doze/images/side/body.png",
+    "x": -43.5,
+    "y": 100.0,
+    "w": 87,
+    "h": 90,
+    "pivot": [
+     0.0,
+     55.0
+    ]
+   },
+   "mouth": {
+    "file": "output/spine-s40/doze/images/side/mouth.png",
+    "x": -19.5,
+    "y": 33.0,
+    "w": 21,
+    "h": 17,
+    "pivot": [
+     -9.0,
+     24.5
+    ]
+   },
+   "foot-R": {
+    "file": "output/spine-s40/doze/images/side/foot-R.png",
+    "x": -18.5,
+    "y": 15.0,
+    "w": 36,
+    "h": 15,
+    "pivot": [
+     -0.5,
+     7.5
+    ]
+   },
+   "eyes-open": {
+    "file": "output/spine-s40/doze/images/side/eyes-open.png",
+    "x": 22.5,
+    "y": 79.0,
+    "w": 12,
+    "h": 17,
+    "pivot": [
+     28.5,
+     70.5
+    ]
+   },
+   "eyes-closed": {
+    "file": "output/spine-s40/doze/images/side/eyes-closed.png",
+    "x": 20.5,
+    "y": 81.0,
+    "w": 16,
+    "h": 21,
+    "pivot": [
+     28.5,
+     70.5
+    ]
+   }
+  },
+  "back": {
+   "body": {
+    "file": "output/spine-s40/doze/images/back/body.png",
+    "x": -51.0,
+    "y": 100.0,
+    "w": 102,
+    "h": 91,
+    "pivot": [
+     0.0,
+     54.5
+    ]
+   },
+   "arm-L": {
+    "file": "output/spine-s40/doze/images/back/arm-L.png",
+    "x": -51.0,
+    "y": 76.0,
+    "w": 25,
+    "h": 57,
+    "pivot": [
+     -38.5,
+     47.5
+    ]
+   },
+   "arm-R": {
+    "file": "output/spine-s40/doze/images/back/arm-R.png",
+    "x": 25.0,
+    "y": 76.0,
+    "w": 26,
+    "h": 57,
+    "pivot": [
+     38.0,
+     47.5
+    ]
+   },
+   "foot-L": {
+    "file": "output/spine-s40/doze/images/back/foot-L.png",
+    "x": -34.0,
+    "y": 14.0,
+    "w": 29,
+    "h": 14,
+    "pivot": [
+     -19.5,
+     7.0
+    ]
+   },
+   "foot-R": {
+    "file": "output/spine-s40/doze/images/back/foot-R.png",
+    "x": 5.0,
+    "y": 14.0,
+    "w": 29,
+    "h": 14,
+    "pivot": [
+     19.5,
+     7.0
+    ]
+   }
+  }
+ },
+ "source": "output/cast-s40/doze/** (read-only); derived by tools/_s40-doze-parts.py",
+ "relabels": [
+  {
+   "input": "front/mouth (27x27 @ -40.5,65)",
+   "truth": "a dark shading crease/curl on the LEFT cheek, not the mouth",
+   "action": "not used; left baked in body. The real mouth was cut by colour (r>b+70, the component just below the eye line) -> front/mouth 13x10 @ (-6.5,53)"
+  },
+  {
+   "input": "front/leg-L (65x38 @ -32.5,48)",
+   "truth": "the lower-body rim shading crescent, not a leg",
+   "action": "not used; left baked in body"
+  },
+  {
+   "input": "front/leg-R (9x4 @ 19.5,5)",
+   "truth": "two tiny specks in the gap between the feet",
+   "action": "not used"
+  },
+  {
+   "input": "side/leg-R (20x18) and side/leg-L (9x4)",
+   "truth": "belly shading wedge + a speck, not legs",
+   "action": "not used"
+  },
+  {
+   "input": "back/leg-L, back/leg-R (28x17, 27x17 @ y18)",
+   "truth": "the dark crescent shading ABOVE the feet, not the feet",
+   "action": "not used; the real feet were cut from the silhouette below y=9"
+  },
+  {
+   "input": "side/arm-L (19x55), side/arm-R (15x22)",
+   "truth": "slices of the body's own silhouette edge / the ear nub, duplicated art",
+   "action": "not used; the side skin has no arm attachments"
+  },
+  {
+   "input": "back/arm-L, back/arm-R",
+   "truth": "body-edge slices, but coherent enough to move as flippers",
+   "action": "used, cut out of body + inpainted"
+  },
+  {
+   "input": "front/body (99x97)",
+   "truth": "has a large transparent HOLE where the light-blue belly is; only 71% of the figure was covered by parts",
+   "action": "replaced: body = assembled MINUS (eyes,mouth,belly,arms,feet), holes inpainted from the nearest surviving pixel. No hole remains."
+  },
+  {
+   "input": "feet",
+   "truth": "no view had a foot part at all",
+   "action": "cut from the silhouette below the lobe split (front y<=10, side y<=10, back y<=9) + a 3px ankle tuck, dilated 2 to catch the antialias fringe"
+  }
+ ],
+ "synthesised_attachments": [
+  {
+   "name": "mouth-open",
+   "how": "the same mouth image drawn through a larger region box, top edge pinned so the jaw drops: front 13x10 -> 17.55x24 (x1.35 / x2.4); side 21x17 -> 25.2x27.2 (x1.2 / x1.6, capped so the yawn never crosses y=0)"
+  },
+  {
+   "name": "lids-half",
+   "how": "the eyes-closed image drawn through a HALF-height region pinned to the top of the eye box - the 'eyes half shut' pose of the yawn. Its own slot (`lids`, setup attachment null) so it is switched by an attachment key, never by alpha."
+  }
+ ]
+}

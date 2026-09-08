@@ -1,0 +1,363 @@
+{
+ "figure": "doze",
+ "board_scale_px": 50,
+ "rig_height_px": 100,
+ "tile_board_px": 27.5,
+ "cell": [
+  84,
+  62
+ ],
+ "root_in_cell": [
+  42,
+  59
+ ],
+ "walk_cycle_tiles": 2,
+ "note": "cells are transparent; root pinned; y=0 is the ground line",
+ "sheets": {
+  "idle-front": {
+   "frames": 12,
+   "loop": true,
+   "loop_seconds": 1.0,
+   "sheet_fps": 12,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 55.0,
+   "max_width_tiles": 2.0,
+   "x_envelope_rig": [
+    -54.5,
+    55.5
+   ],
+   "x_envelope_tiles": 2.0,
+   "max_top_rig": 108.0,
+   "pixels_below_ground": 0
+  },
+  "idle-side": {
+   "frames": 12,
+   "loop": true,
+   "loop_seconds": 1.0,
+   "sheet_fps": 12,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 48.0,
+   "max_width_tiles": 1.745,
+   "x_envelope_rig": [
+    -47.5,
+    48.5
+   ],
+   "x_envelope_tiles": 1.745,
+   "max_top_rig": 108.0,
+   "pixels_below_ground": 0
+  },
+  "idle-back": {
+   "frames": 12,
+   "loop": true,
+   "loop_seconds": 1.0,
+   "sheet_fps": 12,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 56.0,
+   "max_width_tiles": 2.036,
+   "x_envelope_rig": [
+    -55.0,
+    57.0
+   ],
+   "x_envelope_tiles": 2.036,
+   "max_top_rig": 108.0,
+   "pixels_below_ground": 0
+  },
+  "blink-front": {
+   "frames": 3,
+   "loop": false,
+   "loop_seconds": 0.12,
+   "sheet_fps": 25,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 51.0,
+   "max_width_tiles": 1.855,
+   "x_envelope_rig": [
+    -50.5,
+    51.5
+   ],
+   "x_envelope_tiles": 1.855,
+   "max_top_rig": 100.0,
+   "pixels_below_ground": 0
+  },
+  "blink-side": {
+   "frames": 3,
+   "loop": false,
+   "loop_seconds": 0.12,
+   "sheet_fps": 25,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 44.0,
+   "max_width_tiles": 1.6,
+   "x_envelope_rig": [
+    -43.5,
+    44.5
+   ],
+   "x_envelope_tiles": 1.6,
+   "max_top_rig": 100.0,
+   "pixels_below_ground": 0
+  },
+  "blink-back": {
+   "frames": 3,
+   "loop": false,
+   "loop_seconds": 0.12,
+   "sheet_fps": 25,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 52.0,
+   "max_width_tiles": 1.891,
+   "x_envelope_rig": [
+    -51.0,
+    53.0
+   ],
+   "x_envelope_tiles": 1.891,
+   "max_top_rig": 100.0,
+   "pixels_below_ground": 0
+  },
+  "walk-front": {
+   "frames": 24,
+   "loop": true,
+   "loop_seconds": 0.8,
+   "sheet_fps": 30,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 53.0,
+   "max_width_tiles": 1.927,
+   "x_envelope_rig": [
+    -54.5,
+    55.5
+   ],
+   "x_envelope_tiles": 2.0,
+   "max_top_rig": 104.0,
+   "pixels_below_ground": 0
+  },
+  "walk-side": {
+   "frames": 24,
+   "loop": true,
+   "loop_seconds": 0.8,
+   "sheet_fps": 30,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 45.0,
+   "max_width_tiles": 1.636,
+   "x_envelope_rig": [
+    -47.5,
+    48.5
+   ],
+   "x_envelope_tiles": 1.745,
+   "max_top_rig": 104.0,
+   "pixels_below_ground": 0
+  },
+  "walk-back": {
+   "frames": 24,
+   "loop": true,
+   "loop_seconds": 0.8,
+   "sheet_fps": 30,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 53.0,
+   "max_width_tiles": 1.927,
+   "x_envelope_rig": [
+    -55.0,
+    57.0
+   ],
+   "x_envelope_tiles": 2.036,
+   "max_top_rig": 104.0,
+   "pixels_below_ground": 0
+  },
+  "turn-front": {
+   "frames": 3,
+   "loop": false,
+   "loop_seconds": 0.12,
+   "sheet_fps": 25,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 51.0,
+   "max_width_tiles": 1.855,
+   "x_envelope_rig": [
+    -50.5,
+    51.5
+   ],
+   "x_envelope_tiles": 1.855,
+   "max_top_rig": 106.0,
+   "pixels_below_ground": 0
+  },
+  "turn-side": {
+   "frames": 3,
+   "loop": false,
+   "loop_seconds": 0.12,
+   "sheet_fps": 25,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 44.0,
+   "max_width_tiles": 1.6,
+   "x_envelope_rig": [
+    -43.5,
+    44.5
+   ],
+   "x_envelope_tiles": 1.6,
+   "max_top_rig": 106.0,
+   "pixels_below_ground": 0
+  },
+  "turn-back": {
+   "frames": 3,
+   "loop": false,
+   "loop_seconds": 0.12,
+   "sheet_fps": 25,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 52.0,
+   "max_width_tiles": 1.891,
+   "x_envelope_rig": [
+    -51.0,
+    53.0
+   ],
+   "x_envelope_tiles": 1.891,
+   "max_top_rig": 106.0,
+   "pixels_below_ground": 0
+  },
+  "power-front": {
+   "frames": 16,
+   "loop": true,
+   "loop_seconds": 0.5,
+   "sheet_fps": 32,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 53.0,
+   "max_width_tiles": 1.927,
+   "x_envelope_rig": [
+    -52.5,
+    53.5
+   ],
+   "x_envelope_tiles": 1.927,
+   "max_top_rig": 102.0,
+   "pixels_below_ground": 0
+  },
+  "power-side": {
+   "frames": 16,
+   "loop": true,
+   "loop_seconds": 0.5,
+   "sheet_fps": 32,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 46.0,
+   "max_width_tiles": 1.673,
+   "x_envelope_rig": [
+    -45.5,
+    48.5
+   ],
+   "x_envelope_tiles": 1.709,
+   "max_top_rig": 102.0,
+   "pixels_below_ground": 0
+  },
+  "power-back": {
+   "frames": 16,
+   "loop": true,
+   "loop_seconds": 0.5,
+   "sheet_fps": 32,
+   "cell": [
+    84,
+    62
+   ],
+   "root_in_cell": [
+    42,
+    59
+   ],
+   "max_width_board_px": 53.0,
+   "max_width_tiles": 1.927,
+   "x_envelope_rig": [
+    -53.0,
+    55.0
+   ],
+   "x_envelope_tiles": 1.964,
+   "max_top_rig": 102.0,
+   "pixels_below_ground": 0
+  }
+ }
+}
