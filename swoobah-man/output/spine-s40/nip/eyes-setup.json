@@ -1,0 +1,130 @@
+{
+ "figure": "nip",
+ "note": "Origin = ROOT (ground line, mid-figure). x right-positive, y UP-positive. rig px = 2x board scale. Setup pose.",
+ "rig_height_px": 100,
+ "board_scale_px": 50,
+ "tile_board_px": 27.5,
+ "eyes_bone_world_rig_px": {
+  "x": 0.0,
+  "y": 56.0
+ },
+ "mouth_bone_world_rig_px": {
+  "x": 0.0,
+  "y": 48.0
+ },
+ "skins": {
+  "front": {
+   "eyes-open": {
+    "rig_px": {
+     "x": -22.0,
+     "y_top": 65.0,
+     "y_bottom": 48.0,
+     "w": 39,
+     "h": 17,
+     "cx": -2.5,
+     "cy": 56.5
+    },
+    "board_px": {
+     "x": -11.0,
+     "y_top": 32.5,
+     "y_bottom": 24.0,
+     "w": 19.5,
+     "h": 8.5,
+     "cx": -1.25,
+     "cy": 28.25
+    }
+   },
+   "eyes-closed": {
+    "rig_px": {
+     "x": -22.0,
+     "y_top": 67.0,
+     "y_bottom": 48.0,
+     "w": 39,
+     "h": 19,
+     "cx": -2.5,
+     "cy": 57.5
+    },
+    "board_px": {
+     "x": -11.0,
+     "y_top": 33.5,
+     "y_bottom": 24.0,
+     "w": 19.5,
+     "h": 9.5,
+     "cx": -1.25,
+     "cy": 28.75
+    }
+   },
+   "mouth": null,
+   "why": "cast-s40 front/parts/mouth.png is a DUPLICATE OF THE RIGHT EYE (98% inside eyes-open) - excluded; nip's front mouth stays painted in the head part"
+  },
+  "side": {
+   "eyes-open": {
+    "rig_px": {
+     "x": 17.0,
+     "y_top": 72.0,
+     "y_bottom": 55.0,
+     "w": 9,
+     "h": 17,
+     "cx": 21.5,
+     "cy": 63.5
+    },
+    "board_px": {
+     "x": 8.5,
+     "y_top": 36.0,
+     "y_bottom": 27.5,
+     "w": 4.5,
+     "h": 8.5,
+     "cx": 10.75,
+     "cy": 31.75
+    }
+   },
+   "eyes-closed": {
+    "rig_px": {
+     "x": 17.0,
+     "y_top": 73.0,
+     "y_bottom": 55.0,
+     "w": 9,
+     "h": 18,
+     "cx": 21.5,
+     "cy": 64.0
+    },
+    "board_px": {
+     "x": 8.5,
+     "y_top": 36.5,
+     "y_bottom": 27.5,
+     "w": 4.5,
+     "h": 9.0,
+     "cx": 10.75,
+     "cy": 32.0
+    }
+   },
+   "mouth": {
+    "rig_px": {
+     "x": 27.0,
+     "y_top": 49.0,
+     "y_bottom": 47.0,
+     "w": 6,
+     "h": 2,
+     "cx": 30.0,
+     "cy": 48.0
+    },
+    "board_px": {
+     "x": 13.5,
+     "y_top": 24.5,
+     "y_bottom": 23.5,
+     "w": 3.0,
+     "h": 1.0,
+     "cx": 15.0,
+     "cy": 24.0
+    }
+   },
+   "why": "mouth = the 6x2 lip line re-cut in phase 1 audit; eyes are one eye (right-facing 3/4)"
+  },
+  "back": {
+   "eyes-open": null,
+   "eyes-closed": null,
+   "mouth": null,
+   "why": "back view - no face, correct"
+  }
+ }
+}
