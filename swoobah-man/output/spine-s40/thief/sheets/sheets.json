@@ -1,0 +1,499 @@
+{
+ "figure": "thief",
+ "rig_height_px": 100,
+ "board_scale_px": 50,
+ "tile_board_px": 27.5,
+ "cell": [
+  79,
+  74
+ ],
+ "root_in_cell": [
+  39,
+  69
+ ],
+ "sheets": {
+  "idle-front.png": {
+   "animation": "idle",
+   "skin": "front",
+   "frames": 12,
+   "loop": true,
+   "loop_seconds": 1.0,
+   "sheet_fps": 12,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 129.0,
+   "max_width_board_px": 64.5,
+   "max_width_tiles": 2.345,
+   "max_top_rig_px": 103.0,
+   "min_y_rig_px": -1.0,
+   "min_y_rig_px_opaque": -1.0,
+   "max_excursion_tiles": 2.364
+  },
+  "idle-side.png": {
+   "animation": "idle",
+   "skin": "side",
+   "frames": 12,
+   "loop": true,
+   "loop_seconds": 1.0,
+   "sheet_fps": 12,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 117.0,
+   "max_width_board_px": 58.5,
+   "max_width_tiles": 2.127,
+   "max_top_rig_px": 103.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 2.127
+  },
+  "idle-back.png": {
+   "animation": "idle",
+   "skin": "back",
+   "frames": 12,
+   "loop": true,
+   "loop_seconds": 1.0,
+   "sheet_fps": 12,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 107.0,
+   "max_width_board_px": 53.5,
+   "max_width_tiles": 1.945,
+   "max_top_rig_px": 103.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 1.982
+  },
+  "walk-front.png": {
+   "animation": "walk",
+   "skin": "front",
+   "frames": 12,
+   "loop": true,
+   "loop_seconds": 0.4,
+   "sheet_fps": 30,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 129.0,
+   "max_width_board_px": 64.5,
+   "max_width_tiles": 2.345,
+   "max_top_rig_px": 110.0,
+   "min_y_rig_px": -1.0,
+   "min_y_rig_px_opaque": -1.0,
+   "max_excursion_tiles": 2.364
+  },
+  "walk-side.png": {
+   "animation": "walk",
+   "skin": "side",
+   "frames": 12,
+   "loop": true,
+   "loop_seconds": 0.4,
+   "sheet_fps": 30,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 116.0,
+   "max_width_board_px": 58.0,
+   "max_width_tiles": 2.109,
+   "max_top_rig_px": 110.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 2.127
+  },
+  "walk-back.png": {
+   "animation": "walk",
+   "skin": "back",
+   "frames": 12,
+   "loop": true,
+   "loop_seconds": 0.4,
+   "sheet_fps": 30,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 106.0,
+   "max_width_board_px": 53.0,
+   "max_width_tiles": 1.927,
+   "max_top_rig_px": 110.0,
+   "min_y_rig_px": -1.0,
+   "min_y_rig_px_opaque": -1.0,
+   "max_excursion_tiles": 2.091
+  },
+  "turn-front.png": {
+   "animation": "turn",
+   "skin": "front",
+   "frames": 3,
+   "loop": false,
+   "loop_seconds": 0.12,
+   "sheet_fps": 25,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 128.0,
+   "max_width_board_px": 64.0,
+   "max_width_tiles": 2.327,
+   "max_top_rig_px": 105.0,
+   "min_y_rig_px": -1.0,
+   "min_y_rig_px_opaque": -1.0,
+   "max_excursion_tiles": 2.327
+  },
+  "turn-side.png": {
+   "animation": "turn",
+   "skin": "side",
+   "frames": 3,
+   "loop": false,
+   "loop_seconds": 0.12,
+   "sheet_fps": 25,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 115.0,
+   "max_width_board_px": 57.5,
+   "max_width_tiles": 2.091,
+   "max_top_rig_px": 105.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 2.091
+  },
+  "turn-back.png": {
+   "animation": "turn",
+   "skin": "back",
+   "frames": 3,
+   "loop": false,
+   "loop_seconds": 0.12,
+   "sheet_fps": 25,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 106.0,
+   "max_width_board_px": 53.0,
+   "max_width_tiles": 1.927,
+   "max_top_rig_px": 105.0,
+   "min_y_rig_px": -1.0,
+   "min_y_rig_px_opaque": -1.0,
+   "max_excursion_tiles": 1.945
+  },
+  "eat-front.png": {
+   "animation": "eat",
+   "skin": "front",
+   "frames": 6,
+   "loop": false,
+   "loop_seconds": 0.15,
+   "sheet_fps": 40,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 131.0,
+   "max_width_board_px": 65.5,
+   "max_width_tiles": 2.382,
+   "max_top_rig_px": 99.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 2.436
+  },
+  "eat-side.png": {
+   "animation": "eat",
+   "skin": "side",
+   "frames": 6,
+   "loop": false,
+   "loop_seconds": 0.15,
+   "sheet_fps": 40,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 123.0,
+   "max_width_board_px": 61.5,
+   "max_width_tiles": 2.236,
+   "max_top_rig_px": 99.0,
+   "min_y_rig_px": 1.0,
+   "min_y_rig_px_opaque": 1.0,
+   "max_excursion_tiles": 2.273
+  },
+  "eat-back.png": {
+   "animation": "eat",
+   "skin": "back",
+   "frames": 6,
+   "loop": false,
+   "loop_seconds": 0.15,
+   "sheet_fps": 40,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 106.0,
+   "max_width_board_px": 53.0,
+   "max_width_tiles": 1.927,
+   "max_top_rig_px": 99.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 1.945
+  },
+  "hit-front.png": {
+   "animation": "hit",
+   "skin": "front",
+   "frames": 12,
+   "loop": false,
+   "loop_seconds": 0.4,
+   "sheet_fps": 30,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 147.0,
+   "max_width_board_px": 73.5,
+   "max_width_tiles": 2.673,
+   "max_top_rig_px": 105.0,
+   "min_y_rig_px": -1.0,
+   "min_y_rig_px_opaque": -1.0,
+   "max_excursion_tiles": 2.691
+  },
+  "hit-side.png": {
+   "animation": "hit",
+   "skin": "side",
+   "frames": 12,
+   "loop": false,
+   "loop_seconds": 0.4,
+   "sheet_fps": 30,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 141.0,
+   "max_width_board_px": 70.5,
+   "max_width_tiles": 2.564,
+   "max_top_rig_px": 106.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 2.709
+  },
+  "hit-back.png": {
+   "animation": "hit",
+   "skin": "back",
+   "frames": 12,
+   "loop": false,
+   "loop_seconds": 0.4,
+   "sheet_fps": 30,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 124.0,
+   "max_width_board_px": 62.0,
+   "max_width_tiles": 2.255,
+   "max_top_rig_px": 104.0,
+   "min_y_rig_px": -1.0,
+   "min_y_rig_px_opaque": -1.0,
+   "max_excursion_tiles": 2.455
+  },
+  "down-front.png": {
+   "animation": "down",
+   "skin": "front",
+   "frames": 22,
+   "loop": false,
+   "loop_seconds": 1.1,
+   "sheet_fps": 20,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 141.0,
+   "max_width_board_px": 70.5,
+   "max_width_tiles": 2.564,
+   "max_top_rig_px": 112.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 2.655
+  },
+  "down-side.png": {
+   "animation": "down",
+   "skin": "side",
+   "frames": 22,
+   "loop": false,
+   "loop_seconds": 1.1,
+   "sheet_fps": 20,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 143.0,
+   "max_width_board_px": 71.5,
+   "max_width_tiles": 2.6,
+   "max_top_rig_px": 112.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 2.782
+  },
+  "down-back.png": {
+   "animation": "down",
+   "skin": "back",
+   "frames": 22,
+   "loop": false,
+   "loop_seconds": 1.1,
+   "sheet_fps": 20,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 126.0,
+   "max_width_board_px": 63.0,
+   "max_width_tiles": 2.291,
+   "max_top_rig_px": 112.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 2.345
+  },
+  "cheer-front.png": {
+   "animation": "cheer",
+   "skin": "front",
+   "frames": 18,
+   "loop": false,
+   "loop_seconds": 0.6,
+   "sheet_fps": 30,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 140.0,
+   "max_width_board_px": 70.0,
+   "max_width_tiles": 2.545,
+   "max_top_rig_px": 137.0,
+   "min_y_rig_px": -1.0,
+   "min_y_rig_px_opaque": -1.0,
+   "max_excursion_tiles": 2.582
+  },
+  "cheer-side.png": {
+   "animation": "cheer",
+   "skin": "side",
+   "frames": 18,
+   "loop": false,
+   "loop_seconds": 0.6,
+   "sheet_fps": 30,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 127.0,
+   "max_width_board_px": 63.5,
+   "max_width_tiles": 2.309,
+   "max_top_rig_px": 137.0,
+   "min_y_rig_px": 0.0,
+   "min_y_rig_px_opaque": 0.0,
+   "max_excursion_tiles": 2.345
+  },
+  "cheer-back.png": {
+   "animation": "cheer",
+   "skin": "back",
+   "frames": 18,
+   "loop": false,
+   "loop_seconds": 0.6,
+   "sheet_fps": 30,
+   "cell": [
+    79,
+    74
+   ],
+   "root_in_cell": [
+    39,
+    69
+   ],
+   "max_width_rig_px": 117.0,
+   "max_width_board_px": 58.5,
+   "max_width_tiles": 2.127,
+   "max_top_rig_px": 137.0,
+   "min_y_rig_px": -1.0,
+   "min_y_rig_px_opaque": -1.0,
+   "max_excursion_tiles": 2.164
+  }
+ }
+}

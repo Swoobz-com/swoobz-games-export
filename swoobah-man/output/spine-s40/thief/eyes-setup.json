@@ -1,0 +1,68 @@
+{
+ "figure": "thief",
+ "note": "setup pose, origin = root (ground line, mid-figure), y UP-positive",
+ "rig_px_per_board_px": 2,
+ "skins": {
+  "front": {
+   "eyes-open": {
+    "rig": {
+     "x": 19.0,
+     "y_top": 67.0,
+     "w": 26,
+     "h": 14
+    },
+    "board": {
+     "x": 9.5,
+     "y_top": 33.5,
+     "w": 13.0,
+     "h": 7.0
+    }
+   },
+   "eyes-closed": {
+    "rig": {
+     "x": 19.0,
+     "y_top": 69.0,
+     "w": 26,
+     "h": 16
+    },
+    "board": {
+     "x": 9.5,
+     "y_top": 34.5,
+     "w": 13.0,
+     "h": 8.0
+    }
+   }
+  },
+  "side": {
+   "eyes-open": {
+    "rig": {
+     "x": 39.5,
+     "y_top": 67.0,
+     "w": 8,
+     "h": 14
+    },
+    "board": {
+     "x": 19.75,
+     "y_top": 33.5,
+     "w": 4.0,
+     "h": 7.0
+    }
+   },
+   "eyes-closed": {
+    "rig": {
+     "x": 39.5,
+     "y_top": 68.0,
+     "w": 8,
+     "h": 15
+    },
+    "board": {
+     "x": 19.75,
+     "y_top": 34.0,
+     "w": 4.0,
+     "h": 7.5
+    }
+   }
+  },
+  "back": "none - no eyes visible from this view"
+ }
+}
