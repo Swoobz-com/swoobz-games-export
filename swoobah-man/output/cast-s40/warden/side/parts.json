@@ -72,39 +72,6 @@
     65.5
    ]
   },
-  "eyes-open": {
-   "file": "output/cast-s40/warden/side/parts/eyes-open.png",
-   "x": -1.0,
-   "y": 110.0,
-   "w": 8,
-   "h": 4,
-   "pivot": [
-    3.0,
-    108.0
-   ]
-  },
-  "eyes-closed": {
-   "file": "output/cast-s40/warden/side/parts/eyes-closed.png",
-   "x": -3.0,
-   "y": 112.0,
-   "w": 12,
-   "h": 8,
-   "pivot": [
-    3.0,
-    108.0
-   ]
-  },
-  "mouth": {
-   "file": "output/cast-s40/warden/side/parts/mouth.png",
-   "x": -21.0,
-   "y": 105.0,
-   "w": 18,
-   "h": 8,
-   "pivot": [
-    -12.0,
-    101.0
-   ]
-  },
   "body": {
    "file": "output/cast-s40/warden/side/parts/body.png",
    "x": -11.0,
@@ -117,5 +84,10 @@
    ],
    "route": "C/residual"
   }
+ },
+ "absent": {
+  "mouth": "absent (not readable) - the warden's jaw sits deep in the hat-brim shadow on the side view; SAM returned no mask at all. His mouth animates on the front skin only.",
+  "eyes-open": "absent (not readable) - the 8x4 blob phase 1 cut was the hat-brim highlight, not an eye. The warden gets no blink (S40 brief), so the side skin carries no eye slot.",
+  "eyes-closed": "absent (see eyes-open)"
  }
 }

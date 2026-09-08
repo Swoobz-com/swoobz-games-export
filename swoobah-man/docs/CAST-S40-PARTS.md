@@ -294,3 +294,60 @@ warden/side 81.8 → 86.0 %, nip/front 68.2 → 83.4 %.
 
 **30 SAM calls and 1 nano-banana generation across 1b + 1c**, ≈ $1.50. Phase 1c added one SAM box
 call and no generations; every other 1c fix was arithmetic on parts that already existed.
+
+---
+
+## PHASE 1d · the side-view face audit
+
+The rigger was right about Blob, and checking the other five turned up two more mis-cuts. Phase 1's
+mouth rule — "the biggest dark blob below the eyes" — is sound on a front view and wrong on a side
+view, where the biggest dark thing below the eye is a cape, a cap brim or a shoulder plate.
+
+### Per-figure verdict on the SIDE view
+
+| figure | verdict |
+|---|---|
+| **thief** | face visible and correct — eye ✓. **Mouth was mis-cut onto the cape**; re-cut with a SAM "mouth" prompt to the actual 5×2 smile at the edge of the face. |
+| **warden** | **no readable face.** His jaw sits deep in the hat-brim shadow; SAM returned *zero* masks for "mouth", and phase 1's 8×4 "eye" was the brim highlight, not an eye. Both eye slots and the mouth removed and recorded absent. |
+| **doze** | face visible and correct — eye ✓, mouth ✓ (the smile with two teeth, cut in phase 1c). No change. |
+| **twitch** | eye ✓ correct. **No mouth is painted** on his side view at all — only eye and nose. Already recorded absent. No change. |
+| **nip** | eye ✓ correct. **Mouth was mis-cut onto the cap brim**; re-cut with SAM to the 6×2 lip line. |
+| **blob** | **no face at all** — `eyes-open` was the two cheeks and `mouth` a shadow arc. Regenerated. |
+
+### Blob's side view, regenerated
+
+One nano-banana/edit generation off `ghost-wide-B2` as the identity ref plus the style anchor: a true
+3/4 view turned to the right with both eyes, the wide open smiling mouth and both cheek blushes,
+same canvas, same magenta backdrop, same baseline. It came back on-model on the first take.
+
+Keyed with the same chroma-distance matte, then segmented with blob's own material groups and the
+face pair test — no SAM needed, because the palette is unchanged. `output/cast-s40/blob/side/` was
+rebuilt from scratch: **6 parts** (body, cheek-L, cheek-R, eyes-open, eyes-closed, mouth), routes
+`D/seg`, `D/seg-pair`, `D/seg+synth`, `C/residual`. `parts.json` records
+`source: REGENERATED 3/4-side view — the S39 sheet side view showed no face`.
+The raw keyed plate is kept at `output/cast-s40/_rawviews/blob-side-new.png`; the S39 sheet is
+untouched.
+
+**Blob side eye box: x +5.5, y +78.0, 31 × 11** (root coords, x right-positive, y up from the ground
+line). Front stays x −19, y +77, 37 × 12.
+
+### After 1d
+
+| figure | front | side | back |
+|---|---|---|---|
+| thief | 12 | 11 · face ✓ | 6 |
+| warden | 13 | 6 · **no face (recorded absent)** | 8 |
+| doze | 9 | 8 · face ✓ | 5 |
+| twitch | 14 | 9 · face ✓, mouth absent (not painted) | 10 |
+| nip | 10 | 8 · face ✓ | 7 |
+| blob | 6 | 6 · face ✓ **(regenerated)** | 1 |
+
+**Reassembly diff unchanged: mean 0.00, 0.00 % bad pixels, 0.0 % spill on all 18 views**
+(twitch/side 0.1 %). Five of six side views now carry eyes; the warden is the one that does not, and
+he is also the one figure the S40 brief gives no blink, so nothing downstream needs him to.
+
+**150 part PNGs · 18 parts.json · 6 eyes.json.** 1d cost **1 generation and 3 SAM calls**
+(thief, nip, warden mouths — the warden's returned nothing, which is the finding). Running totals:
+33 SAM calls, 2 nano-banana generations for phase 1, ≈ $1.60.
+`output/cast-s40/side-faces.png` is the audit picture — all six side views at 4× with the accepted
+eye box in green and mouth box in magenta.
