@@ -1,0 +1,60 @@
+============================================================================================
+SWOOBAH MAN · S39 PRELIMINARY SQUINT TEST (rule 6) — the six finals on the BARE graded plate
+COMPOSITE, NOT AN ENGINE RENDER: no pellets, no engine pre-light/screen, no lava bounce,
+no contact shadow, no HUD, no follow-cam. Geometry is the real one: plate drawn 1336.6 x 746 at
+scale 0.485677 inside the 1568x746 board rect of a 1600x900 canvas; one lava tile = 27.5 px.
+
+TOP-10 BRIGHTEST BLOBS  (Lab L*, p99 threshold 60.6)
+  #  entity                peakL   L*90   C*90  hue     area px   @xy
+  1  NIP                    86.6   82.2   60.6  128       480   (1220,501)
+  2  THIEF                  86.5   83.7   45.8  177       688   (760,532)
+  3  WARDEN                 83.0   81.0   20.1  212        32   (790,160)
+  4  lava field             81.1   73.7   90.1   59       608   (776,784)
+  5  TWITCH                 80.2   77.5   28.2  319       112   (568,328)
+  6  BLOB                   77.4   76.3   16.0  108      1504   (1328,680)
+  7  lava field             74.9   70.2   90.8   56       768   (1016,527)
+  8  lava field             72.7   63.2   90.1   52       192   (1107,450)
+  9  lava field             71.9   69.7   90.6   57       208   (978,298)
+  10 lava field             70.1   68.9   89.3   57       416   (352,600)
+
+TOP-10 MOST SATURATED BLOBS  (Lab C*, p99 threshold 97.3)
+  #  entity                peakC   L*90   C*90  hue     area px   @xy
+  1  lava field            102.1   54.9  101.4   41       560   (969,211)
+  2  lava field            101.7   54.8  101.3   41       496   (1144,233)
+  3  lava field            101.2   55.7  100.6   41       320   (640,211)
+  4  lava field            100.6   54.9  100.5   41        32   (478,208)
+  5  lava field            100.3   55.8   99.7   42       352   (988,350)
+  6  lava field            100.2   56.2   99.6   43       272   (792,504)
+  7  lava field             99.8   55.3   99.4   42       112   (1161,483)
+  8  lava field             99.8   55.5   99.4   42       208   (364,630)
+  9  lava field             99.7   56.6   99.1   43       288   (1099,353)
+  10 lava field             99.7   55.9   99.5   43        80   (1024,513)
+
+THIEF rank — brightness list: 2   saturation list: NOT in the list
+
+board baseline  L* p50 19.8 p90 39.9 p99 60.6 | C* p50 26.6 p90 66.8 p99 97.3
+LAVA (10.1% of the board)  L* p50 50.0 p90 59.2 | C* p50 91.5 p90 97.3 p99 99.6
+
+THE CAST measured where each one stands (disc r14), sorted by L*90:
+    NIP      L*90  77.5  L*50  62.9   C*90  60.0  C*50  40.9   (L* percentile on the board 100.0%, C*  89.2%)
+    BLOB     L*90  76.0  L*50  72.1   C*90  26.5  C*50  15.5   (L* percentile on the board  99.9%, C*  49.3%)
+    THIEF    L*90  74.7  L*50  57.0   C*90  35.1  C*50  22.5   (L* percentile on the board  99.9%, C*  79.6%)
+    TWITCH   L*90  60.9  L*50  33.3   C*90  31.8  C*50  26.7   (L* percentile on the board  99.1%, C*  73.7%)
+    DOZE     L*90  60.3  L*50  51.8   C*90  44.6  C*50  27.9   (L* percentile on the board  98.9%, C*  86.6%)
+    WARDEN   L*90  34.7  L*50  27.9   C*90  13.9  C*50  13.1   (L* percentile on the board  87.7%, C*  15.4%)
+
+TIM'S TWO QUESTIONS
+  thief vs BLOB on L*:  thief L*90  74.7  vs  blob L*90  76.0   -> BLOB by 1.3 L*
+  thief vs NIP  on C*:  thief C*90  35.1  vs  nip  C*90  60.0   -> NIP by 24.8 C*
+
+GATE-1a PROXY — the thief drawn at board scale (50 px tall, 1751 body px), ink vs the lane
+  lane colour (gate 1a's own): rgb(58, 25, 54)
+  thief ink, annulus 0.50-0.85r (what 1a samples): rgb(115,137,129)  ->  WCAG 4.09:1
+  thief ink, whole body mean:                      rgb(106,141,134)  ->  WCAG 4.22:1
+  floor for rule 6 / gate 1a: 3.50:1   ->  PASS
+  (for reference, the other five at board scale, same annulus:)
+    BLOB     ink rgb(167,166,139)  WCAG 6.16:1
+    NIP      ink rgb(142,148,105)  WCAG 4.80:1
+    TWITCH   ink rgb(147,132,152)  WCAG 4.38:1
+    DOZE     ink rgb(56,73,127)  WCAG 1.77:1
+    WARDEN   ink rgb(61,61,81)  WCAG 1.45:1

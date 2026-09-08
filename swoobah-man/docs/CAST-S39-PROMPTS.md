@@ -179,3 +179,91 @@ pair in row B is 0.734 and no pair is above 0.83 in either row.
 Caveat worth stating: this test normalises each figure to 32 px **tall**, per rule 5. On the board
 they share a baseline instead, so BLOB (wide) is genuinely shorter than TWITCH (tall) and the on-board
 separation is larger than these numbers suggest.
+
+---
+
+## 5 · TIM'S PICKS AND THE CORRECTIONS (2026-09-09)
+
+Tim's verdict on `pick-plate.png`: **Thief A · Warden A · Twitch B · Blob B · Nip B again · Doze A again.**
+Blob A rejected on width (66×32 at 50 px ≈ 100 px wide, nearly four lane tiles). Three colour laws
+came with it, and all three are now met.
+
+| law | what was done | result |
+|---|---|---|
+| **Doze must be a real blue, 215–225°** — teal is EXCLUSIVE to the thief, 173° vs 184° is one family | one recolour generation (`ghost-round-A2`), which **failed** — it came back at 183.1°, i.e. the edit model would not leave the source hue. Then a **post-tint on the keyed sheet**: HSV rotate +35° applied ONLY to the 150–212° band, so the ochre belly accent is untouched, S ×1.06 | **215.9°** ✓ (`ghost-round-A3`) |
+| **Nip's cap cool but not teal — berry-purple or dark blue**, outside 0–40° and outside 160–200° | one recolour generation (`ghost-small-B2`) — succeeded | cap **317.0°** (berry), was 29.1° (terracotta). Outside both bands ✓. Whole-body lava-band **22.4 % → 5.9 %** |
+| **Blob to pale mint or cream, L\* ≈ 75** | **post-tint, no generation** (Tim's preferred route): Lab L\* × 0.8803 so the body median lands on 75, a,b × 1.35 so it reads cream rather than grey. One op applied to the whole keyed sheet at once, so every view and every expression moved together | body **L\* 74.6**, hue 56.5, C\* 15.5 ✓ (`ghost-wide-B2`) |
+
+Doze and Blob are therefore **post-tints, not re-generations** — stated plainly because it matters:
+the silhouette and pose Tim picked are bit-for-bit the ones he saw, and the hue number is exact
+rather than whatever the model felt like returning. Nip is a real re-generation.
+
+### The six finals
+
+| final | file | main hue | S | L* | C* | body L* | lava band | outline | rim | semi-trans |
+|---|---|---|---|---|---|---|---|---|---|---|
+| THIEF · A | `thief-A` | 173° | 0.66 | 67.8 | 35.8 | 63.4 | 7.97 % | 59.9 % | 16.4 % | 0.00 % |
+| WARDEN · A | `warden-A` | 244° | 0.28 | 21.5 | 13.1 | 22.3 | 0.28 % | 0.0 % | 30.1 % | 0.01 % |
+| DOZE · A2 retinted | `ghost-round-A3` | **215.9°** | 0.44 | 49.5 | 27.9 | 35.0 | 3.58 % | 42.6 % | 18.1 % | 0.00 % |
+| TWITCH · B | `ghost-tall-B` | 286° | 0.22 | 70.1 | 27.4 | 51.0 | 2.04 % | 62.5 % | 2.2 % | 0.09 % |
+| NIP · B2 reroll | `ghost-small-B2` | 94.7° | 0.52 | 75.3 | 58.2 | 63.4 | **5.93 %** | 37.5 % | 0.0 % | 0.00 % |
+| BLOB · B retinted | `ghost-wide-B2` | 56.5° | 0.16 | 75.7 | 15.4 | **74.6** | 5.16 % | 74.6 % | 0.0 % | 0.00 % |
+
+Six main hues, six families: 173 · 216 · 244 · 286 · 317 (Nip's cap) · 95 · 57. No two figures share
+a hue family, and the thief's teal is now his alone.
+
+### Silhouettes — the six finals vs the S38 control
+
+| | closest pair | IoU | most distinct | IoU |
+|---|---|---|---|---|
+| **finals** | Doze vs Blob | **0.783** | Twitch vs Blob | 0.238 |
+| **S38 control** | Doze vs Twitch / Doze vs Blob / Twitch vs Blob | **1.0000** | thief vs warden | 0.694 |
+
+The four S38 ghosts are literally one shape. The finals' worst pair is 0.783 and their median pair
+is 0.64.
+
+### The preliminary squint test (rule 6)
+
+`output/cast-s39/squint-final.png`, numbers in `squint-report.txt` / `squint.json`. **This is a
+composite on the BARE plate, not an engine render**: no pellets, no engine pre-light or screen, no
+lava-proximity bounce, no contact shadow, no HUD, no follow-cam. The geometry is real — the plate is
+drawn 1336.6 × 746 at scale 0.485677 inside the 1568 × 746 board rect of a 1600 × 900 canvas, one
+lava tile = 27.5 px — and the actors stand on the S38 parked cells from `output/cohesion-s38/_meta.json`.
+
+What that omission changes, honestly: the engine's pre-light and lava bounce would push warm light
+onto every figure, lifting the darker ones (Doze, Warden) and slightly warming the thief; the
+pellets would add a whole population of bright small blobs that the thief has to out-read; and the
+contact shadow would darken each figure's base. **The bare-plate numbers are therefore optimistic
+for the cast and pessimistic for the board's competition.** Only a real run of gate 1a settles it.
+
+* **gate-1a proxy: thief ink rgb(115,137,129) vs lane rgb(58,25,54) = 4.09:1**, floor 3.50 → **PASS**
+  (whole-body mean 4.22:1). Every other figure for reference: Blob 6.16, Nip 4.80, Twitch 4.38,
+  Doze 1.77, Warden 1.45 — Doze and the Warden are darker than the lane, which for the Warden is
+  correct by decision and is why gate 1c uses the dark-object disjunction instead.
+* **thief rank: 2nd brightest** blob on the board (peak L\* 86.5, behind Nip's 86.6 — a 0.1 tie),
+  and **not in the top 10 most saturated** — all ten are lava.
+* **thief vs BLOB on L\*** (Tim's specific worry): **BLOB still wins, by 1.3 L\*** (76.0 vs 74.7 on
+  the r14 disc), and on the median it is not close — Blob L\*50 72.1 vs thief 57.0. The retint from
+  86 to 75 closed most of the gap but not all of it: Blob is a large uniform pale mass and the thief
+  is a small figure with a dark hood and dark legs.
+* **thief vs NIP on C\***: **NIP wins by 24.8 C\*** (60.0 vs 35.1).
+
+**Verdict: on this composite the thief is NOT the clearest figure.** He clears the contrast floor,
+but he is out-lit by Blob and out-saturated by Nip.
+
+### The one-step fix, predicted not applied
+
+Both options Tim pre-approved were simulated on the same composite (measurement only, nothing
+written to `front/`):
+
+| fix | thief L\* | thief C\* | vs Blob L\* | vs Nip C\* |
+|---|---|---|---|---|
+| baseline | 74.7 | 35.1 | Blob wins (76.0) | Nip wins (60.0) |
+| **A — thief cape +10 L\*, chroma ×1.10** | **80.5** | 38.8 | **thief wins** by 4.5 | Nip wins |
+| A + Nip chroma ×0.70 | 80.5 | 38.8 | thief wins | Nip wins (42.0) |
+| **A + Nip chroma ×0.55** | 80.5 | 38.8 | thief wins | **thief wins** (Nip 33.1) |
+| A + Nip chroma ×0.45 | 80.5 | 38.8 | thief wins | thief wins (Nip 27.0) |
+
+**Recommendation: A alone settles the Blob question** — one step lighter on the cape and the thief
+takes the lightness lead by 4.5 L\*. The Nip question needs a bigger step than "one greyer": ×0.70
+is not enough, ×0.55 is where the thief takes the chroma lead. Neither is applied; Tim decides.
