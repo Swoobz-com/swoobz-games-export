@@ -198,6 +198,12 @@ No duplicate images in the report (Tim: S38c showed two pairs of near-identical 
 the same; label what differs or do not pair them).
 Phase A run: `output/cast-s39/` (style anchor, `gen/` sheets + json, `front/` keyed fronts, `pick-plate.png`, `silhouette-32px.png`), prompts + bible
 `docs/CAST-S39-PROMPTS.md`. Budget cap 14 generations on nano-banana/edit (~$0.04 each). NOTHING in `assets/` or `js/` until Tim picks.
+**TIM'S PHASE-A PICKS (2026-09-09, laws):** Thief A · Warden A · Twitch B · Blob B · Nip B opnieuw · Doze A opnieuw. Doze A → hue 215–225° (true blue;
+TEAL IS EXCLUSIVE TO THE THIEF — 173° vs 184° is one family and breaks rule 6). Nip B cap cool but NOT teal (berry-purple or dark blue). Blob B → pale
+mint or cream, L* ≈ 75 (was 86: a white 50 px Blob out-brights the thief — measure it in the squint). Blob A rejected on WIDTH (66×32 = ~100 px at 50 px,
+almost four tiles on a 27.5 px lane). After the two rerolls: the same plate with all six final + silhouette test + a PRELIMINARY SQUINT TEST on the plate
+itself — Tim wants rule 6 shown in phase A, not in the end report. Pick plate of record: `output/cast-s39/pick-plate.png` (rows A/B), finals →
+`pick-plate-final.png`, `silhouette-32px-final.png`, `squint-final.png`.
 Parked from S38c (still open, Tim's list): lantern swing, warden breath rate, thief blink vs 1b/1c, LB3/LB4 floors, thief colour `#f2b45c` (superseded by
 the redesign if the new thief lands).
 
