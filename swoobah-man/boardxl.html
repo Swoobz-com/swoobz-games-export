@@ -60,6 +60,108 @@
   .bet button:disabled { opacity: .35; cursor: default; }
   .bet button.go { border-color: #00f0ff; color: #00f0ff; }
   .bet .amt { min-width: 84px; text-align: center; color: #ffd166; }
+
+  /* ── S38 · THE PORTRAIT FRAME ─────────────────────────────────────────────
+   * Same DOM, re-homed. `.grp` is `display:contents` on the desktop, so the six
+   * readout cells are flex children of `.hud` in exactly the order they were
+   * before this block existed and the desktop page renders identically; in
+   * portrait `.hud` becomes `display:contents` instead and the two groups turn
+   * into two REAL rows that can sit at opposite ends of the screen — the money
+   * strip on top (Tim's S28 ruling: the thumb lives on the pad for the whole
+   * round, so anything under it is hidden by a hand exactly when it matters),
+   * the three play facts in one legend row under the board.
+   * The class is set by resize() — the SAME function that sizes the canvas —
+   * so CSS and JS can never disagree about which layout is live. */
+  .grp { display: contents; }
+  #pad, #helpbtn, #helpsheet { display: none; }
+  /* the two lengths of one fact: the desktop reads .lg, the phone reads .sm */
+  .hud i { font-style: normal; }
+  .hud i.sm { display: none; }
+
+  body.is-portrait { overscroll-behavior: none; --padh: clamp(150px, 20vh, 190px); --legendh: 26px; }
+  body.is-portrait header { display: none; }
+  body.is-portrait footer { display: contents; padding: 0; border: 0; }
+  body.is-portrait .hud { display: contents; }
+
+  body.is-portrait .grp { display: flex; align-items: center; flex: 0 0 auto; }
+  body.is-portrait #grp-money { order: 1; height: 46px; padding: 0 12px; gap: 10px;
+    background: #0b0a0f; border-bottom: 1px solid #1a1722; }
+  body.is-portrait #grp-money .cell { flex: 1 1 0; min-width: 0; }
+  /* 11 px labels, not 9: the strip's own height is unchanged (11 x 1.25 + 15 x 1.25
+     = 32.5 of the 46 px band), so legibility here costs the board nothing. */
+  body.is-portrait #grp-money .k { font-size: 11px; letter-spacing: .09em; }
+  body.is-portrait #grp-money .v { font-size: 15px; }
+  body.is-portrait .bet { order: 2; height: 56px; margin: 0; padding: 0 12px; gap: 10px;
+    background: #0b0a0f; border-bottom: 1px solid #1a1722; }
+  body.is-portrait .bet .legend { display: none; }
+  /* 44 x 44 is the floor on BOTH axes -- a 44-wide, 36-tall button passes the census
+     that only measures width and misses the thumb every time. */
+  body.is-portrait .bet button { padding: 0; height: 44px; min-width: 44px; font-size: 15px; }
+  body.is-portrait .bet button.go { flex: 1 1 auto; letter-spacing: .18em; }
+  body.is-portrait .bet .amt { font-size: 16px; min-width: 76px; }
+  body.is-portrait #helpbtn { display: block; width: 36px; }
+
+  /* THE BOARD WINDOW — edge to edge, no padding, no radius, no shadow. What is
+   * inside it is a follow-camera on the same landscape plate (js/xlmobile.js). */
+  body.is-portrait #stage { order: 3; padding: 0; flex: 1 1 auto; min-height: 0; }
+  body.is-portrait canvas { border-radius: 0; box-shadow: none; }
+
+  body.is-portrait #grp-legend { order: 4; height: var(--legendh); padding: 0 12px; gap: 14px;
+    background: #0b0a0f; border-top: 1px solid #1a1722; }
+  /* ONE ROW AT 375 px. The row never wraps (nowrap on the row AND on every cell);
+     the labels and the rope value switch to their short forms; the gap is the only
+     thing left to give. Measured widest state (rope LIVE) is 262 px of the 351 px
+     available at 375, so the law holds with room. */
+  body.is-portrait #grp-legend { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+  body.is-portrait #grp-legend .cell { flex-direction: row; align-items: baseline; gap: 5px;
+    white-space: nowrap; flex: 0 0 auto; }
+  body.is-portrait #grp-legend .k { font-size: 11px; }
+  body.is-portrait #grp-legend .v { font-size: 11px; }
+  body.is-portrait #grp-legend i.lg { display: none; }
+  body.is-portrait #grp-legend i.sm { display: inline; }
+
+  /* The banner is a ceremony and a ceremony may not cost permanent height. */
+  /* The banner is a ceremony and a ceremony may not cost permanent height — and
+     it may not sit ON the money strip either: it floats at the FOOT of the board
+     window, over the world, where nothing else is reading. */
+  /* A CENTRED PILL, not a band across the world: the ceremony is an object at the
+     board's foot, in the same muted register as everything else. Empty = gone. */
+  body.is-portrait #banner { position: fixed; left: 50%; transform: translateX(-50%);
+    top: auto; margin: 0; bottom: calc(var(--padh) + var(--legendh) + 12px);
+    /* a fixed box anchored at left:50% shrink-to-fits into the HALF screen that is
+       left of the right edge, which wrapped "THE BUSTER GOT YOU" onto two lines and
+       made the pill a slab. max-content sizes it to the sentence instead. */
+    width: max-content; max-width: calc(100vw - 32px); text-align: center; font-size: 13px;
+    letter-spacing: .12em; pointer-events: none; z-index: 5; }
+  body.is-portrait #banner:empty { display: none; }
+  body.is-portrait #banner:not(:empty) { padding: 8px 18px; border-radius: 999px;
+    background: rgba(8,7,11,.86); border: 1px solid #2e2a3a; }
+
+  /* THE THUMB PAD. Four discrete intents, because setWant() queues a turn and
+     the thief walks on by himself — an analogue stick would be a grip that buys
+     nothing. 64 px targets, well over the 44 px floor. */
+  body.is-portrait #pad { order: 5; display: block; position: relative;
+    height: var(--padh);
+    background: radial-gradient(120% 150% at 50% -25%, rgba(255,110,40,.13), rgba(11,10,15,1) 68%);
+    border-top: 1px solid #1a1722;
+    touch-action: none; -webkit-user-select: none; user-select: none; }
+  #pad .k { position: absolute; width: 64px; height: 64px; border: 1px solid #2e2a3a;
+    background: #16131d; border-radius: 12px; color: #b9b4c8; font: 22px/62px ui-monospace, monospace;
+    text-align: center; padding: 0; }
+  #pad .k:active { background: #241f31; border-color: #00f0ff; color: #00f0ff; }
+  #pad .k.up { left: 50%; margin-left: -32px; top: 8px; }
+  #pad .k.dn { left: 50%; margin-left: -32px; top: 78px; }
+  #pad .k.lf { left: 50%; margin-left: -104px; top: 43px; }
+  #pad .k.rt { left: 50%; margin-left: 40px; top: 43px; }
+  #pad .hint { position: absolute; right: 12px; bottom: 10px; color: #4b4859;
+    font-size: 10px; letter-spacing: .1em; }
+
+  body.is-portrait #helpsheet.open { display: block; position: fixed; inset: auto 0 0 0;
+    background: #0d0b12; border-top: 1px solid #2e2a3a; padding: 16px 18px 22px; z-index: 9; }
+  #helpsheet h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .18em; color: #ffd166; }
+  #helpsheet p { margin: 0 0 8px; color: #b9b4c8; }
+  #helpsheet button { font: inherit; color: #d8d6e0; background: #16131d; border: 1px solid #2e2a3a;
+    border-radius: 4px; padding: 8px 18px; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -73,12 +175,16 @@
   <div id="stage"><canvas id="screen"></canvas></div>
   <footer>
     <div class="hud">
-      <div class="cell"><span class="k">METER</span><span class="v meter" id="hud-meter">0.000x</span></div>
-      <div class="cell"><span class="k">WORTH</span><span class="v" id="hud-value">0.00</span></div>
-      <div class="cell"><span class="k">BALANCE</span><span class="v" id="hud-balance">0.00</span></div>
-      <div class="cell"><span class="k">DOTS LEFT</span><span class="v" id="hud-dots">466</span></div>
-      <div class="cell"><span class="k">BOARDS</span><span class="v" id="hud-boards">0</span></div>
-      <div class="cell"><span class="k">ROPE</span><span class="v dead" id="hud-rope">NOT DROPPED</span></div>
+      <div class="grp" id="grp-money">
+        <div class="cell"><span class="k">METER</span><span class="v meter" id="hud-meter">0.000x</span></div>
+        <div class="cell"><span class="k">WORTH</span><span class="v" id="hud-value">0.00</span></div>
+        <div class="cell"><span class="k">BALANCE</span><span class="v" id="hud-balance">0.00</span></div>
+      </div>
+      <div class="grp" id="grp-legend">
+        <div class="cell"><span class="k"><i class="lg">DOTS LEFT</i><i class="sm">DOTS</i></span><span class="v" id="hud-dots">466</span></div>
+        <div class="cell"><span class="k">BOARDS</span><span class="v" id="hud-boards">0</span></div>
+        <div class="cell"><span class="k">ROPE</span><span class="v dead" id="hud-rope"><i class="lg" id="hud-rope-long">NOT DROPPED</i><i class="sm" id="hud-rope-short">NONE</i></span></div>
+      </div>
       <div id="banner"></div>
     </div>
     <div class="bet">
@@ -86,7 +192,8 @@
       <span class="amt" id="bet-amt">10.00</span>
       <button id="bet-up" type="button">+</button>
       <button id="go" class="go" type="button">PLAY</button>
-      <span style="margin-left:14px">
+      <button id="helpbtn" type="button" aria-label="how to play">?</button>
+      <span class="legend" style="margin-left:14px">
         <kbd>&larr;&uarr;&rarr;&darr;</kbd>/<kbd>WASD</kbd> walk &nbsp;·&nbsp;
         <kbd>SPACE</kbd> bet &nbsp;·&nbsp;
         <kbd>G</kbd> grid &nbsp;·&nbsp; <kbd>L</kbd> lava &nbsp;·&nbsp;
@@ -95,6 +202,23 @@
       </span>
     </div>
   </footer>
+  <!-- S38 · the thumb pad and the help sheet. Both are display:none until
+       js/xlmobile.js puts body.is-portrait on; the desktop page never renders
+       either of them, and neither draws on the canvas. -->
+  <div id="pad">
+    <button class="k up" type="button" data-dir="up" aria-label="up">&uarr;</button>
+    <button class="k lf" type="button" data-dir="left" aria-label="left">&larr;</button>
+    <button class="k rt" type="button" data-dir="right" aria-label="right">&rarr;</button>
+    <button class="k dn" type="button" data-dir="down" aria-label="down">&darr;</button>
+    <span class="hint">or swipe the board</span>
+  </div>
+  <div id="helpsheet">
+    <h3>HOW TO PLAY</h3>
+    <p>Tap the pad (or swipe the board) to steer. He keeps walking until a wall.</p>
+    <p>Every dot raises your METER. WORTH is what you would take home right now.</p>
+    <p>A rope drops as the way out. Walk onto it while it is LIVE to cash out.</p>
+    <button id="helpclose" type="button">GOT IT</button>
+  </div>
 </div>
 
 <script src="js/xlmath.js"></script>
@@ -102,11 +226,13 @@
 <script src="js/boardxl-map.js"></script>
 <script src="js/boardxl.js"></script>
 <script src="js/xlplay.js"></script>
+<script src="js/xlmobile.js"></script>
 <script>
 (function () {
   'use strict';
   var B = window.SwoobahBoardXL;
   var P = window.SwoobahXLPlay;
+  var M = window.SwoobahXLMobile;
   var canvas = document.getElementById('screen');
   var ctx = canvas.getContext('2d');
   var stage = document.getElementById('stage');
@@ -128,10 +254,15 @@
   function live() {
     if (document.hidden) return false;
     if (P.animating()) return true;
+    /* S38: the portrait follow-camera is one more reason to run, and takes none
+     * away. On the desktop it always answers false, so a still page still issues
+     * zero requestAnimationFrame calls. */
+    if (M.animating()) return true;
     return driftLive();
   }
 
   function paint() {
+    M.beforeDraw();
     B.draw(ctx, canvas.width, canvas.height,
       { grid: showGrid, gridLava: showLava, marks: showMarks, t: tNow, eaten: P.eatenMask() });
     if (showMarks) P.draw(ctx);
@@ -170,6 +301,8 @@
   var elDots = document.getElementById('hud-dots');
   var elBoards = document.getElementById('hud-boards');
   var elRope = document.getElementById('hud-rope');
+  var elRopeLong = document.getElementById('hud-rope-long');
+  var elRopeShort = document.getElementById('hud-rope-short');
   var elBanner = document.getElementById('banner');
   var elAmt = document.getElementById('bet-amt');
   var elGo = document.getElementById('go');
@@ -186,8 +319,15 @@
     elBoards.textContent = String(h.boardsCleared);
     /* Swoobz brand standard: no em-dashes in user-facing copy. The middot is the
      * catalogue's separator and it is already used by the line beside this one. */
-    elRope.textContent = h.ropeLive ? 'LIVE · WALK INTO IT'
+    /* S38: the SAME fact in two lengths. The long one is the desktop line, unchanged
+     * word for word; the short one is what fits one legend row on a 375-px phone.
+     * CSS picks; nothing here knows which frame is live. */
+    elRope.textContent = '';
+    elRopeLong.textContent = h.ropeLive ? 'LIVE · WALK INTO IT'
       : (P.ropeDropped() ? 'DROPPED · DEAD UNTIL 1.000x' : 'NOT DROPPED');
+    elRopeShort.textContent = h.ropeLive ? 'LIVE · WALK IN'
+      : (P.ropeDropped() ? 'DEAD < 1.000x' : 'NONE');
+    elRope.appendChild(elRopeLong); elRope.appendChild(elRopeShort);
     elRope.className = 'v' + (h.ropeLive ? ' meter' : ' dead');
     var b = P.banner();
     elBanner.textContent = b;
@@ -222,6 +362,11 @@
   elDown.addEventListener('click', function () { stepWager(-1); });
 
   function resize() {
+    /* S38: the layout predicate runs FIRST and in this one function, because it
+     * is the same measurement that sizes the canvas — body.is-portrait and the
+     * box the canvas is measured in can never come from two different opinions
+     * about the viewport. */
+    M.frame();
     var dpr = window.devicePixelRatio || 1;
     var cs = getComputedStyle(stage);
     var availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -233,6 +378,7 @@
     canvas.height = Math.max(1, Math.round(availH * dpr));
     canvas.style.width = availW + 'px';
     canvas.style.height = availH + 'px';
+    M.afterResize(canvas.width, canvas.height, dpr);
     paint();
   }
 
@@ -241,16 +387,24 @@
     a: 'left', d: 'right', w: 'up', s: 'down',
   };
 
+  /* THE ONE DOOR INTO THE WALK. The keyboard, the thumb pad and the swipe all
+   * come through here, so there is exactly one path from an intent to the
+   * engine and a touch device cannot acquire a second one. */
+  function walkIntent(dir) {
+    if (!P.roundRunning()) return false;
+    P.setWant(dir);
+    sync();
+    return true;
+  }
+
   window.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase();
     /* WALKING FIRST, and the D/L/M/G diagnostics only when they are not a walk
        key. 'd' is right in WASD and 'freeze the drift' in the diagnostics; the
        walk wins while a round is running, the diagnostic wins when it is not,
        so both survive and neither is silently shadowed. */
-    if (WALK[k] && P.roundRunning()) {
-      P.setWant(WALK[k]);
+    if (WALK[k] && walkIntent(WALK[k])) {
       e.preventDefault();
-      sync();
       return;
     }
     if (k === ' ' || k === 'spacebar') { go(); e.preventDefault(); return; }
@@ -261,6 +415,7 @@
   });
   window.addEventListener('resize', resize);
 
+  M.init({ canvas: canvas, walk: walkIntent, resize: resize, sync: sync });
   P.init({ paint: function () { sync(); } });
   B.load(function () { resize(); sync(); window.BOARD_XL_READY = true; });
   resize();

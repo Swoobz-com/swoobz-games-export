@@ -1,0 +1,41 @@
+white source: assets/ghost-white
+
+=== PHONE 12 px ===
+ghost         hex      L      S    hue
+cyan      #6d9986  0.511  0.333  155.2
+violet    #866fb4  0.576  0.411  263.3
+pink      #a36372  0.509  0.397  344.7
+white     #ad9a94  0.623  0.278   16.2
+    cyan    vs violet   33.56  ok
+    cyan    vs pink     45.01  ok
+    cyan    vs white    27.85  ok
+    violet  vs pink     20.31  ok
+    violet  vs white    27.08  ok
+    pink    vs white    21.27  ok
+  worst 20.31  PASS
+
+=== DESKTOP 40 px ===
+ghost         hex      L      S    hue
+cyan      #699882  0.496  0.420  155.3
+violet    #826cb2  0.569  0.485  261.3
+pink      #a0606e  0.495  0.479  344.9
+white     #ab9991  0.617  0.340   16.4
+    cyan    vs violet   34.59  ok
+    cyan    vs pink     45.69  ok
+    cyan    vs white    27.71  ok
+    violet  vs pink     21.09  ok
+    violet  vs white    28.27  ok
+    pink    vs white    22.32  ok
+  worst 21.09  PASS
+
+=== HIERARCHY (desktop cell) ===
+  THIEF    L 0.638  S 0.693  hue  39.9  #c2ab83
+  cyan     L 0.496  S 0.420  hue 155.3  #699882
+  violet   L 0.569  S 0.485  hue 261.3  #826cb2
+  pink     L 0.495  S 0.479  hue 344.9  #a0606e
+  white    L 0.617  S 0.340  hue  16.4  #ab9991
+  thief strictly brightest: ok   strictly most saturated: ok
+  thief hue 39.9  white hue 16.4  GAP 23.5 deg
+
+=== WHITE SCLERA PER FACING (band >= 6 %) ===
+  white  D 12.6%  U 9.4%  L 14.5%  R 11.9%

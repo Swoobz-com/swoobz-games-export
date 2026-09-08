@@ -126,6 +126,36 @@ const CONTROLS = {
     from: "var ROPE_LIVE_FILL = '#ff7a33';",
     to: "var ROPE_LIVE_FILL = '#5a6070';",
   },
+  /* S38 · THE TWO CONTROLS THAT COME WITH THE RESTATED 1b/7a/7b/7c.
+   * A restated gate without a must-fail control in the same edit is a rationalisation
+   * (~/.claude/memory/restated-gate-needs-control.md). Moving these three assertions off the fixed
+   * annulus and onto the rope's own INK MASK removes exactly one thing they used to catch — "there
+   * is barely any rope here" — because a mask measured on ink can never be diluted by the daylight
+   * around it. So that property gets its own number, 7c, and its own control. */
+  thincord: {
+    why: 'the rope is drawn as a thin cord — a tenth of the object, in the right colours',
+    breaks: '7c',
+    /* It scales the DRAWN object, not the sheet, so the ink mask shrinks with it and 1b/7a/7b stay
+     * green on the ink that is left (predicted 2.23 / 116.7 / 3.24 against 2.34 / 117.1 / 3.25).
+     * That is the point: colour is fine, there is just no rope. 7c goes 74.8 % -> 11.6 %.
+     * It also trips 1b's separate 60 % footprint-CHANGE term, which is expected and does not make
+     * 7c redundant — that term is defeated by a rope painted in the lane's colour (see `flatrope`)
+     * and 7c is not, and 7c is defeated by a thin rope while the colour terms are not. */
+    from: '  var ROPE_ART_COIL_CELLS = 1.35;',
+    to: '  var ROPE_ART_COIL_CELLS = 0.45;',
+  },
+  flatrope: {
+    why: 'the dead rope is painted flat in the lane’s own colour — full ink, no contrast',
+    breaks: '1b',
+    /* The ink mask is built from the sheet's ALPHA, so this leaves it identical and changes only
+     * what is painted inside it: the dead rope becomes the lane. If 1b were self-passing through
+     * its own mask this would stay green; predicted it goes 2.34:1 -> 1.03:1, and the declared
+     * colour is 84 away from the paint (floor 55). 7a and 7b go UP (201 / 18.6) because a black
+     * rope igniting is a bigger change than a stone one — which is why "the rope ignited" and "the
+     * rope is visible" have to be two assertions and not one. */
+    from: "litSprite(img, ROPE_DEAD_LIGHT, ROPE_DEAD_LIGHT_ALPHA, 'screen',",
+    to: "litSprite(img, '#3a1936', 1, 'source-atop',",
+  },
   spinloop: {
     why: 'the frame loop never stops',
     breaks: '9a/9e',
@@ -278,7 +308,12 @@ const CONTROLS = {
  * indistinguishability claim had no pixel behind it (13a compares three
  * computed numbers, not the canvas) so 13k was added, with `tintfake` as
  * the control that proves it is not self-passing. */
-const PLANNED_CORE = 53;
+/* was 53 — S38 restated 1b/7a/7b onto the rope's own INK MASK (the annulus form encoded the S32
+ * coil and failed any rope that is not a filled disc, on arithmetic alone), which meant the one
+ * property the annulus HAD been catching by accident — "there is barely any rope here" — needed
+ * its own number: 7c, with `thincord` as its control and `flatrope` as the control that proves
+ * the ink mask has not made 1b self-passing. 16 controls -> 18. */
+const PLANNED_CORE = 54;
 const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
 
 let ran = 0, failed = 0;
@@ -612,8 +647,109 @@ const QA_SETUP = `(function () {
     return whole;
   }
 
+  /* ═══ S38 · THE ROPE'S OWN INK, AS A MASK ═════════════════════════════════════════════════
+   *
+   * WHY THIS EXISTS. 1b, 7a and 7b all read meanRing(0.341 .. 0.451 squares) — the MEAN COLOUR of
+   * an annulus around the appendix cell centre. That is not "is the rope visible / did it ignite";
+   * it is "how much of one fixed ring does the rope happen to fill", and the two are only the same
+   * question for an object that fills the ring. The S32/S37 coil filled 97.4 % of it, so nobody
+   * noticed. Measured on the sheets with this file's own geometry:
+   *
+   *      ring ink 20 %   (one slack cord across the square)   1b 1.19:1   7a ~30
+   *      ring ink 80 %                                        1b 2.36:1   7a ~102
+   *      ring ink 90 %   (the S38 span)                       1b 2.33:1   7a ~109
+   *      ring ink 97 %   (the S37 coil)                       1b 2.94:1   7a ~109
+   *
+   * So the old form of these three assertions FORBIDS any rope that is not a filled disc — it
+   * fails a slack catenary between two anchors on arithmetic alone, whatever it looks like. That
+   * is the art director's own brief, ruled out by a gate that was never asked to rule on it. The
+   * defect class is the one already banked twice here: a gate that keeps measuring the OLD art
+   * after the claim moved (the mirrored-R 3a, the WCAG 7b). The claim was always "the rope's INK
+   * is visible / the rope's INK ignites", so it is measured on the rope's ink.
+   *
+   * WHERE THE MASK COMES FROM, and why it is not circular. Not from "where the picture changed"
+   * (that would make 1b prove itself) but from the SERVED SHEET: the gate loads assets/rope/*.png
+   * itself, takes the alpha of the frame the engine is showing, and maps it into canvas pixels by
+   * INVERTING drawRope's own transform — tile 256 px drawn at COIL_CELLS / COIL_TILE_FRAC squares
+   * with ANCHOR_X/Y_FRAC on the cell centre. Nothing about the rope's COLOUR enters the mask, so
+   * every colour assertion measured through it is still falsifiable — and the "flatrope" control
+   * proves exactly that by painting the ink flat and turning 1b red with the mask unchanged.
+   *
+   * The inversion is only valid while ROPE_ART_OUT_CELLS and ROPE_ART_PLANE_FOLLOW are 0. They
+   * are, they are exported, and ropeInk() throws if either moves — a silently wrong mask would be
+   * a worse instrument than the ring it replaces. */
+  async function ropeSheetAlpha(src, frame) {
+    var img = new Image();
+    await new Promise(function (res, rej) { img.onload = res; img.onerror = rej; img.src = src; });
+    if (typeof img.decode === 'function') { try { await img.decode(); } catch (e) { /* onload is enough */ } }
+    var BOX = P.ROPE_ART_BOX, COLS = P.ROPE_ART_COLS;
+    var c = document.createElement('canvas'); c.width = BOX; c.height = BOX;
+    var g2 = c.getContext('2d', { willReadFrequently: true });
+    g2.drawImage(img, (frame % COLS) * BOX, Math.floor(frame / COLS) * BOX, BOX, BOX, 0, 0, BOX, BOX);
+    var d = g2.getImageData(0, 0, BOX, BOX).data, a = new Uint8Array(BOX * BOX);
+    for (var i = 0; i < BOX * BOX; i++) a[i] = d[i * 4 + 3];
+    /* the same decode-proof litSprite uses: a keyed sheet's (0,0) is transparent, a failed draw is
+     * a flat rectangle. An all-opaque mask would silently pass every assertion below. */
+    if (a[0] !== 0) throw new Error('rope sheet ' + src + ' frame ' + frame + ' did not decode (corner opaque)');
+    return a;
+  }
+
+  /** the patch pixels where the rope's own sheet is opaque (alpha >= 128) and which lie inside
+   *  "r" of the cell centre. Returns a Uint8Array parallel to the patch's pixels. */
+  function ropeInk(p, cx, cy, s, alpha, r) {
+    if (P.ROPE_ART_OUT_CELLS !== 0 || P.ROPE_ART_PLANE_FOLLOW !== 0) {
+      throw new Error('ropeInk: drawRope no longer draws axis-aligned at the cell centre ' +
+                      '(OUT_CELLS ' + P.ROPE_ART_OUT_CELLS + ', PLANE_FOLLOW ' + P.ROPE_ART_PLANE_FOLLOW +
+                      ') — this mask inverts that transform and would be wrong');
+    }
+    var BOX = P.ROPE_ART_BOX;
+    var w = P.ROPE_ART_COIL_CELLS * s / P.ROPE_ART_COIL_TILE_FRAC;
+    var ox = cx - P.ROPE_ART_ANCHOR_X_FRAC * w, oy = cy - P.ROPE_ART_ANCHOR_Y_FRAC * w;
+    var m = new Uint8Array(p.n * p.n), k = BOX / w;
+    for (var j = 0; j < p.n; j++) for (var i = 0; i < p.n; i++) {
+      var px = p.x0 + i + 0.5, py = p.y0 + j + 0.5;
+      var dx = px - cx, dy = py - cy;
+      if (dx * dx + dy * dy > r * r) continue;
+      var tu = (px - ox) * k, tv = (py - oy) * k;
+      if (tu < 0 || tv < 0 || tu >= BOX || tv >= BOX) continue;
+      if (alpha[(tv | 0) * BOX + (tu | 0)] >= 128) m[j * p.n + i] = 1;
+    }
+    return m;
+  }
+
+  function maskAnd(a, b) {
+    var o = new Uint8Array(a.length);
+    for (var i = 0; i < a.length; i++) o[i] = (a[i] && b[i]) ? 1 : 0;
+    return o;
+  }
+  function maskCount(m) { var k = 0; for (var i = 0; i < m.length; i++) k += m[i]; return k; }
+
+  /** the mean colour of a patch over a mask — the rope's ink and nothing else */
+  function maskedMean(p, m) {
+    var R0 = 0, G0 = 0, B0 = 0, k = 0;
+    for (var j = 0; j < p.n; j++) for (var i = 0; i < p.n; i++) {
+      if (!m[j * p.n + i]) continue;
+      var o = (j * p.n + i) * 4;
+      R0 += p.d[o]; G0 += p.d[o + 1]; B0 += p.d[o + 2]; k++;
+    }
+    return k ? [R0 / k, G0 / k, B0 / k, k] : [0, 0, 0, 0];
+  }
+
+  /** what fraction of the 1.0 r footprint DISC the rope's ink covers — 7c's whole subject */
+  function maskDiscFrac(p, m, cx, cy, r) {
+    var hit = 0, k = 0;
+    for (var j = 0; j < p.n; j++) for (var i = 0; i < p.n; i++) {
+      var dx = p.x0 + i + 0.5 - cx, dy = p.y0 + j + 0.5 - cy;
+      if (dx * dx + dy * dy > r * r) continue;
+      k++; if (m[j * p.n + i]) hit++;
+    }
+    return { frac: k ? hit / k : 0, ink: hit, px: k };
+  }
+
   window.__qa = {
     DT: DT,
+    ropeSheetAlpha: ropeSheetAlpha, ropeInk: ropeInk, maskAnd: maskAnd, maskCount: maskCount,
+    maskedMean: maskedMean, maskDiscFrac: maskDiscFrac,
     patch: patch, meanRing: meanRing, coverage: coverage, contrast: contrast,
     dist: dist, hex: hex, lum: lum, census: census,
     walkTick: walkTick, walkReset: walkReset, fresh: fresh, seedBytes: seedBytes, pump: pump,
@@ -851,14 +987,27 @@ try {
       ghosts: (P.__play().ghosts || []).map(function (q) { return [q.col, q.row]; }), player: [P.__play().col, P.__play().row], ropeCell: cell,
       clock: Math.round(P.__play().clockMs), dropAt: Math.round(P.__play().ropeDropAtMs), spriteReady: P.__ropeSpriteReady ? P.__ropeSpriteReady(false) : null };
     out.ropeReplayMatched = !ropeBefore && cellAgain[0] === cell[0] && cellAgain[1] === cell[1];
+    /* S38 · 1b IS READ ON THE ROPE'S OWN INK, NOT ON A RING (see the ropeInk() note in QA_SETUP).
+     * The mask comes from the served sheet's alpha at the frame the engine is showing, mapped
+     * through drawRope's own transform — so `ink` is the mean of the pixels the rope actually
+     * painted and `bg` is the SAME pixels in the before-frame. The old ring numbers are still
+     * computed and still travel into the report line, because a number that used to be the claim
+     * is worth keeping visible while the new one settles. */
+    const _rk = Math.floor(Math.max(0, P.__play().clockMs - P.__play().ropeDropAtMs) / 1000 * P.ROPE_ART_FPS);
+    const _rsrc = _rk < P.ROPE_ART_FRAMES ? P.ROPE_ART_DROP_SRC : P.ROPE_ART_HANG_SRC;
+    const _rfr = _rk < P.ROPE_ART_FRAMES ? _rk : (_rk - P.ROPE_ART_FRAMES) % P.ROPE_ART_FRAMES;
+    const _rmask = Q.ropeInk(rB, rxy[0], rxy[1], rs, await Q.ropeSheetAlpha(_rsrc, _rfr), rr);
     out.rope = {
-      dropped: P.ropeDropped(), cell: cell,
-      ink: Q.meanRing(rB, rxy[0], rxy[1], rr * 0.62, rr * 0.82),
-      bg: Q.meanRing(rA, rxy[0], rxy[1], rr * 0.62, rr * 0.82),
+      dropped: P.ropeDropped(), cell: cell, sheet: _rsrc, sheetFrame: _rfr,
+      ink: Q.maskedMean(rB, _rmask),
+      bg: Q.maskedMean(rA, _rmask),
+      ringInk: Q.meanRing(rB, rxy[0], rxy[1], rr * 0.62, rr * 0.82),
+      ringBg: Q.meanRing(rA, rxy[0], rxy[1], rr * 0.62, rr * 0.82),
       cov: Q.coverage(rA, rB, rxy[0], rxy[1], rr, 20),
       want: Q.hex(P.ROPE_DEAD_STROKE), r: rr,
     };
     out.rope.contrast = Q.contrast(out.rope.ink, out.rope.bg);
+    out.rope.ringContrast = Q.contrast(out.rope.ringInk, out.rope.ringBg);
     out.rope.toConst = Q.dist(out.rope.ink, out.rope.want);
 
     /* --- the HUNTER, mid-WALK.
@@ -999,7 +1148,7 @@ try {
       ? (v.contrast >= 2.0 || (Math.abs(dL) >= 12 && dE >= 18))
       : v.contrast >= 2.0;
     const pass = v.cov.frac >= 0.60 && seen && v.toConst <= 55 && v.cov.px > 100 &&
-                 (key !== 'rope' || vis.ropeReplayMatched === true) &&
+                 (key !== 'rope' || (vis.ropeReplayMatched === true && v.ink[3] >= 150)) &&
                  (key !== 'hunter' || (vis.hunterRepeat === true && vis.hunterOnLane === true));
     ok(id, `${label} is visible on the board`, pass,
        `ink ${rgb(v.ink)} vs board ${rgb(v.bg)} · contrast ${v.contrast.toFixed(2)}:1 · ` +
@@ -1008,7 +1157,13 @@ try {
        (key === 'hunter' ? ` · SEEN AS A DARK OBJECT: dL* ${dL >= 0 ? '+' : ''}${dL.toFixed(1)} ` +
                            `(floor +-12) · dE00 ${dE.toFixed(1)} (floor 18) · the WCAG floor 2.0 is ` +
                            `unreachable below this lane (ceiling 1.91:1), so the disjunction is the claim` : '') +
-       (key === 'rope' ? ` · the replay landed on the same cell ${vis.ropeReplayMatched}` : '') +
+       (key === 'rope' ? ` · MEASURED ON THE ROPE'S OWN INK: ${v.ink[3]} px masked from ` +
+                         `${vis.rope.sheet} frame ${vis.rope.sheetFrame} (floor 150) — for reference the ` +
+                         `old 0.62..0.82r RING, which this replaces because it measured how much of a ` +
+                         `fixed annulus the object happens to fill rather than whether the rope is ` +
+                         `visible, reads ${rgb(vis.rope.ringInk)} vs ${rgb(vis.rope.ringBg)} = ` +
+                         `${vis.rope.ringContrast.toFixed(2)}:1 · the replay landed on the same cell ` +
+                         `${vis.ropeReplayMatched}` : '') +
        (key === 'hunter' ? ` · walking on lane [${vis.hunterCell}] out of [${vis.hunterSpawn}], ` +
                            `the re-summon landed on the identical point ${vis.hunterRepeat}` : ''));
   }
@@ -1688,6 +1843,12 @@ try {
     P.repaint();
     const dead = Q.patch(xy[0], xy[1], r + 3);
     const deadFrame = Math.floor(Math.max(0, P.__play().clockMs - P.__play().ropeDropAtMs) / 1000 * 24);
+    /* S38 · the rope's own ink at THIS instant, from the served sheet (see ropeInk() in QA_SETUP) */
+    const _sheetOf = (k) => (k < P.ROPE_ART_FRAMES
+      ? [P.ROPE_ART_DROP_SRC, k]
+      : [P.ROPE_ART_HANG_SRC, (k - P.ROPE_ART_FRAMES) % P.ROPE_ART_FRAMES]);
+    const _dq = _sheetOf(deadFrame);
+    const maskDead = Q.ropeInk(dead, xy[0], xy[1], s, await Q.ropeSheetAlpha(_dq[0], _dq[1]), r);
     const deadSpriteReady = P.__ropeSpriteReady ? P.__ropeSpriteReady(false) : null;
     const deadHud = P.hud().ropeLive;
     /* on to 1.00x */
@@ -1695,8 +1856,22 @@ try {
     for (let i = 0; i < 4000 && !R.isWhole(st); i++) { Q.walkTick(); P.update(Q.DT); if (P.__play().stalled) await Q.pump(); if (!P.roundRunning()) break; }
     P.__placeAt(PARK[0], PARK[1]); P.repaint();
     const live = Q.patch(xy[0], xy[1], r + 3);
-    const inkDead = Q.meanRing(dead, xy[0], xy[1], r * 0.62, r * 0.82);
-    const inkLive = Q.meanRing(live, xy[0], xy[1], r * 0.62, r * 0.82);
+    /* S38 · AND THE SAME PIXELS MEANS THE SAME PIXELS. The live sample is taken at a different
+     * frame of the hang loop from the dead one (the walk to 1.000x takes as long as it takes), so
+     * the two masks are INTERSECTED: 7a and 7b then read only pixels where BOTH states have rope.
+     * Anything else would let a sway phase supply part of the difference the ignition is supposed
+     * to. `alpha(live) == alpha(dead)` is asserted frame-for-frame in tools/build-props.py, so the
+     * only thing the intersection removes is the frame-to-frame sway, which is what it is for. */
+    const liveFrameIdx = Math.floor(Math.max(0, P.__play().clockMs - P.__play().ropeDropAtMs) / 1000 * 24);
+    const _lq = _sheetOf(liveFrameIdx);
+    const maskLive = Q.ropeInk(live, xy[0], xy[1], s, await Q.ropeSheetAlpha(_lq[0], _lq[1]), r);
+    const maskBoth = Q.maskAnd(maskDead, maskLive);
+    const inkDead = Q.maskedMean(dead, maskBoth);
+    const inkLive = Q.maskedMean(live, maskBoth);
+    /* 7c's subject: how much of the 1.0 r footprint disc is rope at all */
+    const discDead = Q.maskDiscFrac(dead, maskDead, xy[0], xy[1], r);
+    const ringDead = Q.meanRing(dead, xy[0], xy[1], r * 0.62, r * 0.82);
+    const ringLive = Q.meanRing(live, xy[0], xy[1], r * 0.62, r * 0.82);
     /* THE CORE, WHERE BOTH STATES PUT THEIR OWN INK AND THE BOARD PUTS NONE.
      *
      * The annulus at 0.62..0.82r is where the DEAD state strokes its steel ring
@@ -1719,7 +1894,11 @@ try {
     const coreLive = Q.meanRing(live, xy[0], xy[1], 0, r * 0.30);
     return {
       seed, cell, whole: R.isWhole(st), deadHud, liveHud: P.hud().ropeLive, deadFrame, deadSpriteReady, liveSpriteReady: P.__ropeSpriteReady ? P.__ropeSpriteReady(true) : null,
-      liveFrame: Math.floor(Math.max(0, P.__play().clockMs - P.__play().ropeDropAtMs) / 1000 * 24),
+      liveFrame: liveFrameIdx,
+      maskDeadPx: Q.maskCount(maskDead), maskLivePx: Q.maskCount(maskLive), maskBothPx: Q.maskCount(maskBoth),
+      discFrac: discDead.frac, discInk: discDead.ink, discPx: discDead.px,
+      ringDead, ringLive, ringDist: Q.dist(ringDead, ringLive),
+      ringRatio: Q.lum(ringLive) / Math.max(Q.lum(ringDead), 1e-6),
       inkDead, inkLive, dist: Q.dist(inkDead, inkLive), contrast: Q.contrast(inkDead, inkLive),
       coreDead, coreLive, coreContrast: Q.contrast(coreDead, coreLive),
       constContrast: Q.contrast(Q.hex(P.ROPE_DEAD_STROKE), Q.hex(P.ROPE_LIVE_FILL)),
@@ -1734,11 +1913,35 @@ try {
     };
   });
 
+  /* S38 · 7a AND 7b READ THE ROPE'S OWN INK. Same reason 1b does, and the arithmetic is in the
+   * ropeInk() note in QA_SETUP: meanRing measures how much of a fixed annulus the object fills,
+   * which was a fine proxy for a coil that filled 97 % of it and is not a claim about anything.
+   * `maskBoth` is the intersection of the dead frame's and the live frame's sheet alpha, so "at
+   * the same pixels" is now literally true instead of true-by-accident. */
   ok('7a', 'the rope is DEAD ink before 1.000x and LIVE ink after, at the same pixels',
      rope.whole === true && rope.deadHud === false && rope.liveHud === true &&
-     rope.dist >= 100 && rope.cov.frac >= 0.60,
-     `dead ${rgb(rope.inkDead)} -> live ${rgb(rope.inkLive)} · ${rope.dist.toFixed(1)} apart · rope frames dead ${rope.deadFrame} / live ${rope.liveFrame} · sprites ready dead ${rope.deadSpriteReady} live ${rope.liveSpriteReady} · ` +
-     `${(100 * rope.cov.frac).toFixed(1)}% of the footprint changed · meter ${rope.meter}`);
+     rope.dist >= 100 && rope.cov.frac >= 0.60 && rope.maskBothPx >= 150,
+     `dead ${rgb(rope.inkDead)} -> live ${rgb(rope.inkLive)} · ${rope.dist.toFixed(1)} apart (floor 100) · ` +
+     `measured on ${rope.maskBothPx} px where BOTH states have rope ink (dead mask ${rope.maskDeadPx}, ` +
+     `live ${rope.maskLivePx}) · rope frames dead ${rope.deadFrame} / live ${rope.liveFrame} · sprites ready dead ${rope.deadSpriteReady} live ${rope.liveSpriteReady} · ` +
+     `${(100 * rope.cov.frac).toFixed(1)}% of the footprint changed · for reference the old fixed ` +
+     `annulus reads ${rope.ringDist.toFixed(1)} · meter ${rope.meter}`);
+  /* S38 · 7c — THE NUMBER THE INK MASK WOULD OTHERWISE HAVE THROWN AWAY.
+   * A mask cannot be diluted by the daylight around it, which is the whole point of 1b/7a/7b; but
+   * it also means those three would stay green on a rope drawn as a single hair, in perfect
+   * colour. "Is there enough object here to walk into" was never really their claim and is now its
+   * own assertion, with `thincord` as its must-fail control.
+   * THE FLOOR IS 0.45 AND IT IS DERIVED, NOT PICKED: the shipped flake covers 74.8 % of the 1.0 r
+   * footprint disc (predicted off the sheets, `_predict-rope-gates.py`), the S37 coil covered
+   * 77.8 %, and 0.6x the measured value is 0.449. That leaves the parent 30 points clear and puts
+   * `thincord`, which measures 11.6 %, 33 points under — margin on both sides, which is the only
+   * property that makes a floor worth writing down. */
+  ok('7c', 'and there is enough of it: the rope\'s ink covers a real part of its own footprint',
+     rope.discFrac >= 0.45 && rope.discPx > 100,
+     `${(100 * rope.discFrac).toFixed(1)} % of the 1.0 r footprint disc is rope INK ` +
+     `(${rope.discInk} of ${rope.discPx} px, floor 45 % = 0.6x the 74.8 % this object measures) · ` +
+     `mask taken from the served sheet's alpha, so it is a statement about the OBJECT and not ` +
+     `about its colour — the "thincord" control drops it to 11.6 % without moving 1b, 7a or 7b`);
   /* S37c · 7b NOW WEIGHS THE ROPE, NOT THE HOLE — AND NOT IN WCAG.
    *
    * TWO defects, and the first one is the reason the second went unnoticed for four sessions.
@@ -1764,13 +1967,28 @@ try {
    * appendix glow underneath): normal 2.55x, `deadrope` control 1.86x. The control stays red with
    * 0.34 of margin below the floor, which is the only property that makes this assertion worth
    * anything. 7a is unaffected (109.1 apart, floor 100) — the gradient core ends at 0.187 cells. */
+  /* S38 · THE FLOOR MOVED 2.20 -> 2.60, AND IT MOVED BECAUSE THE INSTRUMENT GOT CLEANER.
+   * On the old fixed annulus both states were mixed with the bare lane in whatever proportion the
+   * object failed to fill the ring, which pulled the RATIO of the two toward 1 and made 2.20 the
+   * right floor for that measurement. Read on the rope's own ink there is no lane in either
+   * number, the same physical ignition reads larger, and a floor left at 2.20 stops separating
+   * anything: predicted off the sheets, the `deadrope` control — a live rope painted cold grey —
+   * comes in at 2.30 under the ink mask and would have gone GREEN, i.e. the control would have
+   * lost its grip on this assertion the moment it was restated. That is the failure mode this
+   * whole edit exists to avoid, caught before Chrome rather than after.
+   * 2.60 is derived from the three numbers, not chosen: parent 3.25, S37's shipped coil 2.76,
+   * control 2.30. It clears both real ropes (0.65 and 0.16) and fails the control by 0.30 — and
+   * the S37 margin is the one that matters, because a floor that only the NEW art can clear is a
+   * floor tuned to the art instead of to the claim. */
   ok('7b', "and the live rope is a REAL lift over the dead one, measured on the rope's own ink",
-     rope.lumLive >= 2.2 * rope.lumDead && rope.lumLive > rope.lumDead,
-     `live over dead LUMINANCE on the rope's own ink — the annulus at 0.62..0.82r, where the ` +
-     `sheet is opaque and neither state borrows the board: ` +
+     rope.lumLive >= 2.6 * rope.lumDead && rope.lumLive > rope.lumDead,
+     `live over dead LUMINANCE on the rope's own ink — the ${rope.maskBothPx} px where both states ` +
+     `have rope, masked from the served sheet's alpha, so neither number contains any board: ` +
      `${rope.lumDead.toFixed(3)} -> ${rope.lumLive.toFixed(3)} = ` +
-     `x${(rope.lumLive / Math.max(rope.lumDead, 1e-6)).toFixed(2)} (floor x2.20) ` +
-     `(${rgb(rope.inkDead)} -> ${rgb(rope.inkLive)}) · for reference the same ring in WCAG is ` +
+     `x${(rope.lumLive / Math.max(rope.lumDead, 1e-6)).toFixed(2)} (floor x2.60) ` +
+     `(${rgb(rope.inkDead)} -> ${rgb(rope.inkLive)}) · for reference the OLD fixed annulus reads ` +
+     `x${rope.ringRatio.toFixed(2)}, which is the measurement the 2.20 floor was written for · ` +
+     `the same ink in WCAG is ` +
      `${rope.contrast.toFixed(2)}:1 — NOT the claim, because ignition here is a hue change at ` +
      `near-constant lightness · the object's CORE, which this used to measure and no longer does, ` +
      `reads ${rope.coreContrast.toFixed(2)}:1 (${rgb(rope.coreDead)} -> ${rgb(rope.coreLive)}) · ` +

@@ -632,8 +632,40 @@ S37_GHOST = {
     'cyan':   ('#11b083', '#063f45', '#2ff0d0'),
     'violet': ('#5a3ff0', '#1a1560', '#5a7cff'),
     'pink':   ('#961050', '#4c0d29', '#ff5f9a'),
-    'white':  ('#c4a14a', '#4d5f96', '#ffb44e'),
+    'white':  ('#a68c28', '#6076ae', '#ffb44e'),   # S38: the BONE re-cut, see below
 }
+# S38 pass 1 - THE BONE. The cohesion re-review measured ghost-white's DRAWN hue at 24.3 deg against
+# the hero's 27.4 deg (3 deg apart: the bone ghost and the thief read as one pigment family) and asked
+# for "a true bone -- hue > 60 or negative b*, or -10 L". Nineteen probe renders later (the matrix is
+# in output/cast-s38/PROBES.md) the first two of those three are provably CLOSED by the rest of the
+# cast, and this is the third door:
+#   mid  #c4a14a -> #a68c28   a cleaner, more chromatic yellow: the warm LIT side of a bone.
+#   dark #4d5f96 -> #6076ae   a LIGHTER, bluer shadow rung: the cool SHADOW side of a bone.
+#   hem  #ffb44e unchanged    it is also the rim shader's colour (see _rim_shader) -- the one ember
+#                             the S37 pass put on every cast tile, and it is not a ghost's to move.
+# Drawn on the board over the graded lane (output/cast-s38/measure.py), against the shipped sheets:
+#   hue 22.4 -> 16.4 (40 px) / 21.6 -> 16.2 (12 px)   -- 6 deg further from the hero on both sizes
+#   b*   9.9 ->  5.6, L 0.626 -> 0.617                -- cooler and no brighter; the thief stays
+#                                                        strictly brightest AND most saturated
+#   all six ghost pairs >= 20 at BOTH sizes: cyan 27.7, violet 28.3, pink 22.3 (the family worst is
+#   still the untouched violet-pink pair, 20.31 / 21.09)
+#   U-facing sclera 7.3 % -> 9.4 % -- the cooler shadow rung is what lifts it
+# WHY NOT the other two doors, both measured, neither guessable:
+#   * hue > 60 (a khaki bone) walks into the CYAN ghost, which S37 turned green-teal at hue 155: at
+#     the saturation a pale bone can carry, the cyan-white pair collapses 28.4 -> 18.2 -> 16.4 (probes
+#     x, y). Cyan owns the whole 50-155 band; the minimum saturation that clears dE00 20 at hue 60-80
+#     is 0.31-0.38 against a pale bone's 0.19. This door is COUPLED to Tim's open decision on the
+#     "cyan" ghost (HANDOFF S37 CLOSE section 4.3) -- re-hue cyan and the bone band opens.
+#   * a COOL bone (negative b*) clears all six pairs only by rendering BRIGHTER than the thief
+#     (probes d, f: L 0.661 / 0.663 against his 0.638, so the hierarchy fails); at ghost brightness
+#     violet takes the pair (probe e, 18.07). It also breaks the cool-sclera stencil: a cool body's
+#     own highlights land within dE00 15 of the #eef2ff eye, and the eye reading doubles to a false
+#     24.7 % (probe d) -- S37 chose a COOL sclera precisely because the body was warm.
+#   * -10 L is reachable (probe z7 lands L* 66.0 -> 56.6) but it costs the PINK pair its margin
+#     (20.74 at 12 px, 0.74 off the floor) and it drags the drawn hue UP to 26 -- i.e. it buys value
+#     separation by making the hue collision worse, which is the opposite of the finding's intent.
+#   The window left for this ghost is drawn hue 15-25: pink (344.9) closes it from below and cyan
+#   closes it from above. #a68c28 sits at the bottom of that window.
 # S37 pass 5 re-cut the four pigments AGAIN, and this time against a different instrument: the two
 # re-reviews judged the DRAWN sprite on the lit board, not the sheet, and on the drawn sprite pink and
 # white measured dE00 19.5 (they merged into one cream blob) and cyan read sage-grey. The moves:

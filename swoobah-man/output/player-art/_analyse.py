@@ -8,7 +8,10 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else 'output/player-art/'
 meta = json.load(open(os.path.join(OUT, 'meta.json')))
 C = meta['consts']
 R_CELLS, LIFT_CELLS, BOB, FRAMES, FPS = C['PLAYER_ART_RADIUS_CELLS'], C['PLAYER_ART_LIFT_CELLS'], C['PLAYER_BOB_FRAC'], C['PLAYER_ART_FRAMES'], C['PLAYER_ART_FPS']
-BOX, COLS = 256, 6
+# S35: the sheets moved from a 256 tile to a 128 one (A3, docs/MOTION-QC-S35.md). This is a READ of
+# the contract, not an assertion: take the tile size from the shipped manifest instead of assuming it.
+_m = json.load(open(os.path.join('assets', 'player', 'manifest.json')))
+BOX, COLS = int(_m['box']), int(_m['cols'])
 SHADOW_RX, SHADOW_RY = C['PLAYER_SHADOW_RX_CELLS'], C['PLAYER_SHADOW_RY_CELLS']
 SHADOW_SHRINK, SHADOW_DROP = C['PLAYER_SHADOW_RISE_SHRINK'], C['PLAYER_SHADOW_DROP_CELLS']
 HIT_R_CELLS = C['PLAYER_RADIUS_CELLS']
@@ -33,7 +36,22 @@ def load_native(name, zoom):
     return im[::zoom, ::zoom, :]
 def lum(rgb):   # relative luminance, 0..255 scale (Rec.709 weights on linear-ish values is overkill here; plain weights)
     return 0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2]
-sheets = {k: np.asarray(Image.open(os.path.join('assets', 'player', 'walk_' + k + '.png')).convert('RGBA')) for k in 'UDLR'}
+# S37g - THE ANALYSIS READS THE SAME SHEETS THE PAGE WAS SERVED.
+# The --control-r swaps happen in the gate's HTTP server, so the page draws the poisoned sheet; but
+# 3a's geometry terms are measured off the sheet on DISK, and on the first cut that meant IoU,
+# centroid and area came back byte-identical under every control while only the canvas-measured
+# content term moved. Three of the five terms could not fail. The swap table is mirrored here so
+# every term responds to the same picture.
+_CTRL = sys.argv[2] if len(sys.argv) > 2 else ''
+_SWAP = {
+    'colour':    {'L': ('assets', 'ghosts-small', 'cyan_L.png'), 'R': ('assets', 'ghosts-small', 'pink_R.png')},
+    'facing':    {'R': ('assets', 'player', 'walk_U.png')},
+    'shift':     {'R': ('output', 's37', 'ctrl', 'thief_R_shift3.png')},
+    'character': {'R': ('assets', 'hunter', 'walk_R.png')},
+}.get(_CTRL, {})
+def _sheet_path(k):
+    return os.path.join(*_SWAP[k]) if k in _SWAP else os.path.join('assets', 'player', 'walk_' + k + '.png')
+sheets = {k: np.asarray(Image.open(_sheet_path(k)).convert('RGBA')) for k in 'UDLR'}
 def tile(facing, frame):
     sx, sy = (frame % COLS) * BOX, (frame // COLS) * BOX
     return sheets[facing][sy:sy + BOX, sx:sx + BOX, :]
@@ -98,7 +116,7 @@ for d in 'UDLR':
         cl_min_sep = min(cl_min_sep, sep); cl_min_mass = min(cl_min_mass, min(mass))
         (sl, _) = box_slice(fr, im.shape[:2])
         bx = im[sl]
-        pur.append(int(np.sum((bx[..., 0] > 120) & (bx[..., 2] > 180) & (bx[..., 1] < 120))))
+        pur.append(int(np.sum((bx[..., 0] < 120) & (bx[..., 1] > 160) & (bx[..., 2] > 160))))
         report['frames'][fr['file']] = {'clusters': [round(x, 1) for x in cs], 'mass': [round(x, 3) for x in mass], 'purplePx': pur[-1], 'bodyPx': int(m.sum())}
     clusters[d] = {'minSep': round(cl_min_sep, 1), 'minMass': round(cl_min_mass, 3)}
     purple[d] = {'min': min(pur), 'median': float(np.median(pur)), 'framesWith': sum(1 for p in pur if p >= 3), 'frames': len(pur)}
@@ -106,7 +124,7 @@ ok('1a', 'not a flat disc: 3 luminance clusters on the body, every frame, every 
    all(clusters[d]['minSep'] >= CLUSTER_SEP and clusters[d]['minMass'] >= 0.05 for d in 'UDLR'),
    ' · '.join('%s sep>=%.1f (%.1f raw-equivalent) mass>=%.3f' % (d, clusters[d]['minSep'], clusters[d]['minSep'] / LIGHT_COMPRESSION, clusters[d]['minMass']) for d in 'UDLR'))
 report['clusterFloor'] = {'lit': round(CLUSTER_SEP, 2), 'raw': CLUSTER_SEP_RAW, 'lightCompression': round(LIGHT_COMPRESSION, 4)}
-ok('1b', 'the purple sunglasses, STRICT (r>120,b>180,g<120), are in the D/L/R frames',
+ok('1b', 'the cyan visor-smile, STRICT (r<120,g>160,b>160), is in the D/L/R frames',
    all(purple[d]['framesWith'] >= 0.9 * purple[d]['frames'] and purple[d]['min'] >= 1 for d in 'DLR'),
    ' · '.join('%s %d/%d frames, min %d px, median %.0f' % (d, purple[d]['framesWith'], purple[d]['frames'], purple[d]['min'], purple[d]['median']) for d in 'UDLR'))
 # the same question one shade looser (r>100,b>150,g<120): the D sheet's own glasses are
@@ -117,15 +135,15 @@ for d in 'UDLR':
     for fr in by_dir[d]:
         im = load_native(fr['file'], fr['zoom'])
         (sl, _) = box_slice(fr, im.shape[:2]); bx = im[sl]
-        cnt.append(int(np.sum((bx[..., 0] > 100) & (bx[..., 2] > 150) & (bx[..., 1] < 120))))
+        cnt.append(int(np.sum((bx[..., 0] < 150) & (bx[..., 1] > 140) & (bx[..., 2] > 140))))
     loose[d] = {'min': min(cnt), 'median': float(np.median(cnt)), 'framesWith': sum(1 for c in cnt if c >= 3), 'frames': len(cnt)}
 sheet_purple = {}
 for d in 'UDLR':
     t = tile(d, 0); op = t[..., 3] > 128
-    strict = int(np.sum((t[..., 0] > 120) & (t[..., 2] > 180) & (t[..., 1] < 120) & op))
-    lo = (t[..., 0] > 100) & (t[..., 2] > 150) & (t[..., 1] < 120) & op
+    strict = int(np.sum((t[..., 0] < 120) & (t[..., 1] > 160) & (t[..., 2] > 160) & op))
+    lo = (t[..., 0] < 150) & (t[..., 1] > 140) & (t[..., 2] > 140) & op
     sheet_purple[d] = {'strictPx': strict, 'loosePx': int(lo.sum()), 'looseMedianRGB': [int(x) for x in np.median(t[lo][:, :3], axis=0)] if lo.any() else None}
-ok('1c', 'the sunglasses, LOOSE (r>100,b>150,g<120), are in the D/L/R frames',
+ok('1c', 'the visor, LOOSE (r<150,g>140,b>140), is in the D/L/R frames',
    all(loose[d]['framesWith'] >= 0.9 * loose[d]['frames'] and loose[d]['min'] >= 1 for d in 'DLR'),
    ' · '.join('%s %d/%d frames, min %d px, median %.0f' % (d, loose[d]['framesWith'], loose[d]['frames'], loose[d]['min'], loose[d]['median']) for d in 'UDLR')
    + ' · SHEET frame 0 strict/loose px: ' + ' '.join('%s %d/%d %s' % (d, sheet_purple[d]['strictPx'], sheet_purple[d]['loosePx'], sheet_purple[d]['looseMedianRGB']) for d in 'UDLR'))
@@ -147,8 +165,11 @@ sheet_frames = {d: [fr['geom']['pose']['frame'] for fr in by_dir[d]] for d in 'U
 ok('2a', 'while walking, every consecutive pair of crops differs inside the box (mean |diff| > 0.5)',
    all(min(moving[d]) > 0.5 for d in 'UDLR'),
    ' · '.join('%s min %.2f mean %.2f (sheet frames %s..)' % (d, min(moving[d]), np.mean(moving[d]), sheet_frames[d][:6]) for d in 'UDLR'))
-ok('2b', 'parked, no input: consecutive crops do not change (mean |diff| < 0.2)',
-   max(parked) < 0.2 and all(not fr['geom']['pose']['moving'] and fr['geom']['pose']['frame'] == 0 for fr in by_dir['parked']),
+# S32 (docs/ALIVENESS-MARIO-PARTY.md #1): a parked character BREATHES (a 0.9 Hz, 3 % squash on the draw), so consecutive
+# parked crops may differ a little — but the walk cycle must not run: frame stays 0, moving stays false, and the parked
+# difference stays well under the walking one (breath is small; a walk cycle is > 5).
+ok('2b', 'parked, no input: the walk cycle does not run (sheet frame 0, not moving); only the breath moves the crops (mean |diff| < 5.0)',
+   max(parked) < 5.0 and all(not fr['geom']['pose']['moving'] and fr['geom']['pose']['frame'] == 0 for fr in by_dir['parked']),
    'max %.3f over %d pairs · frame %s · moving %s' % (max(parked), len(parked), sorted(set(fr['geom']['pose']['frame'] for fr in by_dir['parked'])), sorted(set(fr['geom']['pose']['moving'] for fr in by_dir['parked']))))
 report['moving'], report['parked'] = {d: [round(x, 3) for x in moving[d]] for d in 'UDLR'}, [round(x, 4) for x in parked]
 
@@ -176,8 +197,72 @@ lr = float(np.mean(np.abs(iL[both] - iRm[both]))) if both.any() else 999.0
 mU = body_mask(S['U'], iU.shape[:2]); mD = body_mask(S['D'], iD.shape[:2])
 ud_mask = mU | mD
 ud = float(np.mean(np.abs(iU[ud_mask] - iD[ud_mask])))
-ok('3a', 'the L still and the MIRRORED R still are near-identical on the body (mean |diff| < 8)',
-   lr < 8, 'mean |diff| %.2f over %d body px (box x %d..%d) · facings %s/%s frame %d/%d' % (lr, int(both.sum()), x0, x1, S['L']['geom']['pose']['facing'], S['R']['geom']['pose']['facing'], S['L']['geom']['pose']['frame'], S['R']['geom']['pose']['frame']))
+# ── 3a, REWRITTEN S37g ──────────────────────────────────────────────────────
+# R IS NO LONGER A MIRROR OF L, AND THE OLD ASSERTION COULD NOT HAVE NOTICED.
+# Every set now ships a RENDERED R (docs/COHESION-S37-build.md section 11.1; every
+# assets/*/manifest.json names a real "...s37R" tag, not "(mirrored)"). The ember rim is a Fresnel
+# term lit by a rig whose key, spec and fill all sit OFF the mirror plane, so a left-lit body must
+# NOT mirror onto a right-lit one -- under the old sheets it did, which is why "mean |diff| < 8"
+# sat at 0.00 for four sessions. An assertion that reads 0.00 by construction is not measuring.
+# Rendered R now reads 11.8-15.0 BY DESIGN.
+#
+# The replacement separates the two things that were conflated: the shading may differ, the
+# CHARACTER may not. Four geometric terms pin identity, size and registration; one content term
+# keeps the paint honest. The load-bearing case is a same-character wrong-COLOUR sheet, which the
+# cast builder measured at IoU 0.9855 -- indistinguishable from the shipped pair's 0.9852 -- so a
+# shape-only assertion cannot catch it and the content term is not optional.
+# Bands (cast builder's measured table, worst shipped pair vs tightest control):
+#   IoU      >= 0.97   shipped 0.9852-0.9950   tightest control 0.8887
+#   |dcx|    <= 1.0px  shipped <= 0.01         controls 0.72-2.13
+#   |dcy|    <= 2.0px  shipped <= 0.71         controls 1.31-21.09
+#   area     <= 3 %
+#   content  <= 24     shipped 11.83-15.04     tightest control 35.40
+# WALK STILL ONLY. sprint is excluded exactly as the anchor law excludes it: a held run pose with
+# a signed 26 deg lean and a +-6 deg yaw is not a mirror image by design (26.7-38.7, IoU 0.883).
+# THE GEOMETRY IS MEASURED IN TILE SPACE, THE CONTENT ON THE CANVAS.
+# Two different questions want two different instruments. "Is it the same character, size and
+# place" is a property of the SHEETS, and output/s37/mirror3a.py measures it by mirroring the R
+# tile about the tile's own centre -- an exact column reverse, no resampling, and its own control
+# reads IoU 1.0000 on a mirrored R. Measuring it on the drawn crop instead put a nearest-neighbour
+# resample and a >0.5 threshold between the art and the number: the shipped pair read IoU 0.9309
+# against the same pair's 0.9950 in tile space, i.e. the instrument was eating 6 points and the
+# 0.97 band the cast builder measured could not be applied to it. "Is it still the same paint" is
+# a property of what was DRAWN, so the content term stays on the canvas crop, where it is also the
+# only term the server-side swap can reach on its own.
+def _centroid(m):
+    ys, xs = np.nonzero(m)
+    return (float(xs.mean()), float(ys.mean())) if len(xs) else (0.0, 0.0)
+# THE MIRROR AXIS IS ox + tw/2, NOT THE TILE CENTRE, and the half pixel between them is the whole
+# measurement. build-sheets.py pastes every tile at ox = (BOX - tw)//2, so the drawn sprite's axis is
+# ox + tw/2 -- for the thief 22 + 41.5 = 63.5, against a tile centre of 64.0. Reversing the columns
+# instead (an implicit axis of 64.0) shifted the mirror by one whole pixel and read IoU 0.9497 with
+# dcx 1.04 px on sheets output/s37/mirror3a.py scores 0.9950 and 0.01. Same axis, same alpha > 200
+# body threshold, same linear resample as his script: this is his instrument, not a second one.
+_man_tw = json.load(open(os.path.join('assets', 'player', 'manifest.json')))['source']['L']['tile_wh'][0]
+_ox = (BOX - _man_tw) // 2
+_cxT = _ox + _man_tw / 2.0
+_tL = tile(S['L']['geom']['pose']['facing'], S['L']['geom']['pose']['frame'])[..., 3] > 200
+_tRa = tile(S['R']['geom']['pose']['facing'], S['R']['geom']['pose']['frame'])[..., 3].astype(np.float64)
+_tRm = mirror_about((_tRa > 200).astype(np.float64), _cxT) > 0.5
+_inter = _tL & _tRm
+_union = _tL | _tRm
+iou = float(_inter.sum()) / float(_union.sum()) if _union.any() else 0.0
+_cLx, _cLy = _centroid(_tL); _cRx, _cRy = _centroid(_tRm)
+dcx, dcy = abs(_cLx - _cRx), abs(_cLy - _cRy)
+areaL, areaR = float(_tL.sum()), float(_tRm.sum())
+dArea = abs(areaL - areaR) / areaL if areaL else 1.0
+_terms = [iou >= 0.97, dcx <= 1.0, dcy <= 2.0, dArea <= 0.03, lr <= 24]
+ok('3a', 'the R still is the SAME CHARACTER, SIZE and PLACE as the L still (the rim may differ, the sun is on one side)',
+   all(_terms),
+   'IoU %.4f (>=0.97) · dcx %.2f px (<=1.0) · dcy %.2f px (<=2.0) · area %+.2f%% (<=3%%) · '
+   'content mean |diff| %.2f on %d shared canvas px (<=24) · geometry in TILE space, content on the canvas · box x %d..%d · facings %s/%s frame %d/%d'
+   % (iou, dcx, dcy, 100.0 * (areaR - areaL) / areaL if areaL else 0.0, lr, int(both.sum()),
+      x0, x1, S['L']['geom']['pose']['facing'], S['R']['geom']['pose']['facing'],
+      S['L']['geom']['pose']['frame'], S['R']['geom']['pose']['frame']))
+report['mirror3a'] = {'iou': round(iou, 4), 'dcx': round(dcx, 3), 'dcy': round(dcy, 3),
+                      'dArea': round(dArea, 4), 'content': round(lr, 3),
+                      'terms': {'iou': bool(_terms[0]), 'dcx': bool(_terms[1]), 'dcy': bool(_terms[2]),
+                                'area': bool(_terms[3]), 'content': bool(_terms[4])}}
 ok('3b', 'and the U still differs from the D still (mean |diff| > 8)', ud > 8, 'mean |diff| %.2f over %d px' % (ud, int(ud_mask.sum())))
 report['mirrorLR'], report['diffUD'] = round(lr, 3), round(ud, 3)
 

@@ -417,9 +417,10 @@ def _rope_glow(live):
         l = bpy.data.lights.new('rope_glow', 'POINT')
         o = bpy.data.objects.new('rope_glow', l); bpy.context.collection.objects.link(o)
     o.location = (0.0, 0.0, 0.10)
-    o.data.shadow_soft_size = ROPE_S37_LIVE['glow_size']
-    o.data.color = ROPE_S37_LIVE['glow_col']
-    o.data.energy = ROPE_S37_LIVE['glow_energy'] if live else 0.0
+    o.data.shadow_soft_size = ROPE_S37_LIVE['glow_size']   # unchanged between the two generations
+    _L = S38_ROPE_LIVE if ROPE_GEN != 's37' else ROPE_S37_LIVE
+    o.data.color = _L['glow_col']
+    o.data.energy = _L['glow_energy'] if live else 0.0
     return o
 
 
@@ -482,6 +483,347 @@ def render_prop(who, out_name, f0, f1, res=512):
     print('rendered', out_name, f1 - f0 + 1)
 
 
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# S38 · THE ROPE AS A SPAN BETWEEN TWO PEGS  (taste-guardian's one REJECT on the S37 art)
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# THE VERDICT THAT CAUSED THIS: "a shaded COIL reads as a vessel -- teapot/chalice at 4x,
+# bracelet/padlock when dead. A re-render is not a fix: both passes shaded a coil, and
+# circles-in-perspective read as vessels." The brief: a slack ARC between TWO VISIBLE BASALT
+# ANCHORS, crossing the lane at an angle, braid pitch coarse enough to count 4-5 lumps at 30 px,
+# silhouette-tested at 30 px AND 17 px BEFORE any material is chosen.
+#
+# WHY IT IS NOT A BARE CATENARY, AND THIS IS ARITHMETIC RATHER THAN TASTE.
+# _qa-xl-play.mjs measures this object on a RING in cells around the appendix cell centre:
+# 1b (dead ink vs the bare lane, WCAG >= 2.0), 7a (dead->live distance >= 100) and 7b (live/dead
+# luminance ratio >= 2.20) all read `meanRing(0.341 .. 0.451 cells)` -- the MEAN COLOUR of an
+# annulus, not "is there rope somewhere in it". A single 0.25-cell cord through the cell centre
+# occupies about 20 % of that ring; the other 80 % is lane, and the mean is diluted by 5x.
+# Predicted with the gate's own numbers (lane 58,25,54; dead ink ~ #8d644c):
+#       ring ink 20 %  ->  1b 1.19:1   7a ~30      (floors 2.00 and 100)
+#       ring ink 80 %  ->  1b 2.36:1   7a ~102
+#       ring ink 88 %  ->  1b 2.61:1   7a ~106     <- what this geometry is built to
+# So the object has to keep a COMPACT ~1.35-cell mass on the square. The S37 answer to that was a
+# coil, and the coil is what was rejected. The S38 answer is the honest one: a rope that has been
+# paid out onto a stone floor does not coil itself, it FLAKES -- it lies in slack passes back and
+# forth. Three passes stacked in DEPTH read on a 35-degree camera as three parallel cords, and
+# three parallel braided cords with two posts at their ends is a rope in anybody's silhouette.
+#
+# THE SHAPE, in one sentence: the rope is made fast to a basalt peg at one end of the apron, sags
+# across in a slack span to a second peg (the ARC, crossing the lane at an angle because the two
+# pegs sit at different DEPTHS), and the tail beyond the second peg drops and lies flaked in two
+# more passes on the stone under it.
+#
+# THE UNITS. Everything below is authored in WORLD units, but the engine normalises the object's
+# ink WIDTH to ROPE_ART_COIL_CELLS (1.35 cells) -- so only RATIOS matter and the world scale is
+# free. With the ink half-width W = 0.557 the implied cell is 2W/1.35 = 0.825 world, which is what
+# every "= N cells" comment below is computed against. The camera is 35 deg above the horizon
+# (tools/blender-cast.py), so a world-Y offset (depth) projects to screen-y at sin35 = 0.574 and a
+# world-Z offset at cos35 = 0.819; that is how the three passes are spaced to bracket the gate's
+# 0.4-cell sample ring on BOTH sides.
+S38_ROPE = {
+    # -- FOUR CORDS, as world-Y (depth) and world-Z (height off the stone). Round 1 of this build
+    #    put three passes at one height and the silhouette came out as one solid slab: the passes
+    #    merged, the pegs were swallowed, and there was no sag anywhere in the outline
+    #    (output/rope-s38/silhouette-s38-r1-30px-4x.png). Round 2 lifts the SPAN onto two taller
+    #    pegs so the outline has two humps and a dip between them -- the sag -- and puts the three
+    #    tail passes underneath it as the flake.
+    #    Round 2 lifted the span onto DEEP pegs and it merged again, because a peg set back in
+    #    depth has its BASE high on a 35-degree screen: the posts started above the flake and the
+    #    span had to sag under their heads onto the pile. Round 3 puts the pegs SHALLOW (y +0.15
+    #    and +0.03, so their bases sit at the anchor row) and tall, and flakes the tail in front of
+    #    them at y -0.14 and -0.50. The span is then genuinely ABOVE the pile with daylight under
+    #    it, which is the sag the judge asked for:
+    #      peg A head            -> +0.436 cells above the anchor   (base +0.030)
+    #      peg B head            -> +0.353                          (base -0.053)  <- the angle
+    #      span belly  y +0.09 z 0.290 -> +0.275                    (band +0.150 .. +0.400)
+    #      p2          y -0.14 z 0.046 -> -0.126                    (band -0.251 .. -0.001)
+    #      p3          y -0.50 z 0.046 -> -0.376                    (band -0.501 .. -0.251)
+    #    AIR between the flake's top (-0.001) and the span: 0.15 cells (4.2 px) at the belly and
+    #    0.31 cells (8.6 px) at the pegs. The whole object sits inside +0.561 .. -0.501 cells, i.e.
+    #    inside the 0.60-cell full-alpha line, so pegs and span alike are drawn OPAQUE.
+    #    19 % of the gate's 0.4-cell ring falls in that daylight -- the 81 % the table is predicted
+    #    at, and the price of a silhouette that reads.
+    'y_span': 0.090, 'z_belly': 0.290,
+    'y_p2': -0.140, 'y_p3': -0.500,
+    'z_lay': 0.046,
+    'x_half': 0.400,               # how far the passes run each side of centre
+    'x_turn': 0.455,               # how far the hairpin reaches past them (this is the ink edge)
+    # -- THE CORD. composite radius = off + r = 0.1034 world, and that number is a fixed point,
+    #    not a preference: the engine normalises the object's ink WIDTH to 1.35 cells, the ink
+    #    half-width is x_turn + this radius, so asking for a cord 0.125 cells thick solves
+    #    c = 0.125 * 2(0.455 + c)/1.35  ->  c = 0.1034. Drawn: 6.9 px on the desktop board, 4.2 px
+    #    on a phone. Three strands, no more (S28: 20 strands at 15 px is noise, not braid).
+    'strands': 3, 'tube_off': 0.0450, 'tube_r': 0.0584,
+    # -- THE BRAID PITCH IS A LAY LENGTH, NOT A DECORATION. A real rope's lay is 3-4 cord
+    #    diameters; at 0.206 world diameter that is 0.72 world, and a 3-strand braid puts a lump
+    #    every pitch/3 = 0.24 world = 0.29 cells = 8.0 px on desktop. Across the 1.35-cell flake
+    #    that is 4.6 countable lumps, which is the judge's "4-5 at 30 px" exactly. S37 ran the
+    #    pitch at 0.163 (lumps every 1.9 px) -- below the sampling limit of the screen it is drawn
+    #    at, so it rendered as grain and the eye got a smooth tube.
+    'pitch': 0.72,
+    'seam_off': 0.075, 'seam_r': 0.020,
+    # -- THE TWO PEGS. Basalt posts driven into the apron, one at each end of the span, at
+    #    DIFFERENT depths so the span crosses the lane at an angle instead of lying square to the
+    #    camera. Both sit inside the object's own 1.35-cell ink footprint and BELOW the 0.60-cell
+    #    full-alpha line, so unlike the S37 hook ring they are drawn OPAQUE: an anchor at a
+    #    quarter alpha is not a visible anchor, and "two visible basalt anchors" was the brief.
+    'peg_x': 0.400, 'pegA_y': 0.150, 'pegB_y': 0.030,
+    'peg_r': 0.115, 'peg_h': 0.410, 'peg_collar_r': 0.150, 'peg_collar_t': 0.030,
+    'anchor_z': 0.075,             # the point that lands on the appendix cell centre: the belly
+                                   # of the middle pass. The ink is 0.345 cells above it and 0.320
+                                   # below, so the gate's concentric samples stay concentric.
+    'fall': 1.05,                  # how high the free end starts on drop frame 1
+    'sway': 0.030,                 # the hang loop's bow, in the SPAN only, zero at both pegs
+    'pts': 320,                    # resampled centreline points
+}
+S38_CELL = 0.825                   # world units per drawn cell (2 * ink half-width / 1.35)
+
+# THE S38 LIVE MATERIAL. Same recipe as S37 (a deep lit ember with the seam the only bright thing
+# on the rope, so ignition does not flatten the braid to one orange) lifted 8 %, and this is not a
+# taste move -- it is what pays for the daylight the silhouette needed.
+#
+# The gate reads live-vs-dead as the MEAN of an annulus, so both states are diluted by whatever
+# fraction of that ring the object's ink does not cover. The S37 coil covered 97 % of it and 7a
+# came in at 107.3. This object covers 89.6 % on purpose (the air under the span is 10 % of the
+# ring), and at the S37 material that costs 7a 5.5 points: predicted 101.8 against a floor of 100,
+# a margin of 1.8, which is not a margin. Swept on the real sheets with the gate's own geometry
+# (_predict-rope-gates.py, calibrated to reproduce the S37 run within 4 %):
+#       ignite 0.30 . sheet x1.00   7a 101.8   7b 2.71   control 73.6 / 1.83
+#       ignite 0.30 . sheet x1.08   7a 109.1   7b 2.94   control 84.7 / 2.01
+#       ignite 0.36 . sheet x1.08   7a 110.6   7b 2.93   control 77.2 / 1.89   <- shipped
+#       ignite 0.42 . sheet x1.16   7a 117.8   7b 3.11   control 79.2 / 1.92
+# The last row is the brightest and it is NOT the choice: raising ignite past ~0.4 starts painting
+# the rendered braid out again (that is the whole reason S37 dropped it from 0.84 to 0.30), and
+# the control's grip on 7b comes from exactly the pixels the flat tint covers. The shipped row is
+# the one with real margin on BOTH sides -- 10.6 above 7a's floor and 22.8 below the control's.
+# THE PEGS' OWN VALUES (S38 round 2). taste-guardian on round 1: "the pegs do NOT survive
+# shading -- they read as rope thickenings, not basalt posts the rope is made fast to." He is
+# right and the cause is not the silhouette (in silhouette they are two clear end blocks) but the
+# ALBEDO: round 1 gave the posts the cord's own stone, so under one sun from the magma a post and
+# the cord lying over it landed within a few units of each other and the eye merged them.
+#
+# The fix is a VALUE SEPARATION IN BOTH DIRECTIONS, which is cheaper and more legible at 27 px
+# than any amount of extra geometry (and geometry would reset the silhouette test):
+#   body   roughly half the cord's value -- the darkest thing in the prop, so the cord reads as
+#          lying ACROSS something rather than swelling into it;
+#   collar the existing torus, re-materialled BRIGHT -- one lit band per post, which is what
+#          hardware driven into stone looks like when the light is on the floor.
+# TWO RENDERS TO FIND THE ACTUAL DEFECT, and neither guess was it.
+#   2a  inverted the ramp like the cord (dark head, lit base, because the sun is the magma) and
+#       BRIGHTENED the collar. The posts came out as hollow pipes.
+#   2b  un-inverted the ramp to put a lit cut-end on top. Nothing moved -- and that is the finding:
+#       under this rig ALBEDO BARELY DRIVES THIS SURFACE. The sun is 1250 and the cave ambient is
+#       2.0, so a smooth vertical shaft facing the magma is blown to the sun's own value whatever
+#       colour it is painted, and the horizontal top face, which points UP and away from the only
+#       light in the world, is dark whatever colour it is painted. A dark top on a post here is
+#       not a lighting lie to be corrected; it is what the scene does.
+#   2c  Zoomed (output/rope-s38/pegzoom-left.png) the read is not "pipe" and not "thickening" --
+#       it is a CUP: a bright FLARED lip with a dark bowl inside it. The flare is the collar, whose
+#       major radius is 1.3x the shaft's, and 2a had made it the brightest thing on the prop. So
+#       the fix is to stop lighting the lip: the collar takes the BODY's material and the body's
+#       rim, and the post becomes one smooth dark mass with a dark cut top.
+# What separates it from the cord after that is not value alone but SURFACE: the post is smooth,
+# seamless and unbraided next to a cord that is three lit strands and an ember seam. That reads at
+# 27 px, and it is the one separation the sun cannot flatten.
+#   2d  THE ALBEDO WAS A DEAD KNOB, and the project has paid for this exact lesson once before:
+#       S37 pass 8 on the warden -- "what you saw was pure specular and rim, which is why every
+#       earlier probe of his BASE COLOUR was a dead knob." Same thing here. The peg carried
+#       _gloss(0.80, spec 0.05, coat 0.35) and the cast's Fresnel RIM at 0.42, and a rim on a body
+#       of revolution lights its whole silhouette at once (the S35 finding) -- so a cylinder next
+#       to a 1250-energy sun was rendering as spec + rim with the albedo contributing almost
+#       nothing. Three albedo edits produced three visually identical posts.
+#       (There is a second reason the ramp was inert: mat_matte drives its gradient off OBJECT-space
+#       Z mapped over -1.2..1.2, and the peg is a 0.41-tall object, so its whole body samples
+#       Fac 0.42..0.58 -- the flat middle of the ramp. On this object mid and dark are one colour.)
+#       So the lever is the SPECULAR RESPONSE, not the paint: rim down to a whisper, coat off, spec
+#       near zero, roughness up. Then the albedo becomes live and can be a real basalt instead of
+#       near-black, and the post is a dark MATTE smooth mass beside a glossy braided cord.
+S38_PEG = {'body': '#4a3d3a', 'body_lo': '#241d1e',    # cord for comparison: '#2c2321' / '#6b5a55'
+           'rough': 0.96, 'spec': 0.02, 'coat': 0.0, 'rim_mul': 0.10}
+S38_ROPE_LIVE = dict(ROPE_S37_LIVE,
+                     fibre='#ff9a39', fibre_dark='#e27225',   # ROPE_S37_LIVE's ember x1.08
+                     glow_energy=ROPE_S37_LIVE['glow_energy'] * 1.08)
+
+
+def _catmull(P, n):
+    """Resample a control polyline to n points with a Catmull-Rom spline. The turns of a flaked
+    rope are what say 'this is one continuous cord and not three bars', so they have to be smooth
+    curves and not polyline corners."""
+    Q = [P[0]] + list(P) + [P[-1]]
+    segs = len(Q) - 3
+    out = []
+    for k in range(n):
+        u = k * segs / float(n - 1)
+        i = min(int(u), segs - 1)
+        t = u - i
+        p0, p1, p2, p3 = (Vector(Q[i]), Vector(Q[i + 1]), Vector(Q[i + 2]), Vector(Q[i + 3]))
+        out.append(0.5 * ((2 * p1) + (-p0 + p2) * t
+                          + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                          + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t))
+    return out
+
+
+def _rope38_laid():
+    """The LANDED cord, peg A -> span -> peg B -> down -> middle pass -> hairpin -> front pass ->
+    free end, as control points in world space."""
+    E = S38_ROPE
+    xt, ys = E['x_turn'], E['y_span']
+    y2, y3 = E['y_p2'], E['y_p3']
+    zl, zb, ph = E['z_lay'], E['z_belly'], E['peg_h']
+    pa, pb, px = E['pegA_y'], E['pegB_y'], E['peg_x']
+    return [
+        (-xt, pa + 0.025, ph * 0.58),                # a turn round peg A, made fast
+        (-px, pa, ph + 0.02),                        # over peg A's head
+        (-0.22, pa - 0.025, zb + 0.035),             # THE SPAN, sagging between the two heads
+        (0.00, ys, zb),
+        (0.20, pb + 0.025, zb + 0.040),
+        (px, pb, ph + 0.02),                         # over peg B's head
+        (xt, pb - 0.030, ph * 0.61),                 # and down the far side of peg B
+        (xt - 0.010, pb - 0.090, zl + 0.044),
+        (px, y2 + 0.005, zl),                        # pass 2, right -> left
+        (0.10, y2, zl),
+        (-0.20, y2 - 0.003, zl),
+        (-px, y2 - 0.010, zl),
+        (-xt, (y2 + y3) * 0.5 + 0.070, zl),          # the hairpin at the left end
+        (-xt + 0.005, (y2 + y3) * 0.5 - 0.060, zl),
+        (-px + 0.020, y3 + 0.005, zl),               # pass 3, left -> right
+        (-0.05, y3, zl),
+        (0.25, y3 - 0.002, zl),
+        (px + 0.020, y3 - 0.005, zl),                # the free end
+    ]
+
+
+def _rope38_centreline(f, sway_ph=None):
+    """One frame of the S38 cord. `f` 1..FRAMES is the DROP; the hang loop calls it at f = FRAMES
+    with a sway phase, so hang frame 0 is byte-identical to drop frame 29 (the anchor law).
+
+    The drop is a WHIP, not a translation: every point along the cord has its own landing time,
+    early at the peg end and late at the free end, so the rope pays out onto the stone instead of
+    arriving as a rigid object. Nothing at either peg ever moves -- the pegs are driven into the
+    apron and the rope was already made fast to them before it was thrown."""
+    E = S38_ROPE
+    laid = _catmull(_rope38_laid(), E['pts'])
+    n = len(laid)
+    u = (f - 1) / float(max(1, FRAMES - 1))
+    pts = []
+    for i, p in enumerate(laid):
+        t = i / float(n - 1)
+        t0 = 0.04 + 0.68 * t                       # this point's own landing window
+        a = min(1.0, max(0.0, (u - t0) / 0.22))
+        ease = a * a * (3 - 2 * a)
+        # airborne: lifted (the free end highest) and swung back in depth, straightening the
+        # flake's turns out into one trailing line
+        lift = E['fall'] * (t ** 0.7)
+        q = Vector((p.x * (1 - 0.10 * (1 - ease) * t),
+                    p.y + (E['y_span'] - p.y) * 0.55 * (1 - ease),
+                    p.z + lift * (1 - ease)))
+        # the settle: a short ring-down after this point touches down, dying out toward the pegs
+        if a >= 1.0:
+            w = math.exp(-5.0 * max(0.0, u - (t0 + 0.22)))
+            q.z += 0.035 * t * w * math.sin(2 * math.pi * 1.4 * (u - t0) + 1.2)
+        # the hang sway lives in the SPAN only -- between the two pegs -- and is zero at both of
+        # them, so a rope bolted to two posts cannot drift off either one
+        if sway_ph is not None:
+            tt = (t - 0.06) / 0.22
+            if 0.0 < tt < 1.0:
+                q.y += E['sway'] * math.sin(sway_ph) * math.sin(math.pi * tt)
+                q.z += 0.4 * E['sway'] * math.sin(sway_ph + 1.0) * math.sin(math.pi * tt)
+        pts.append(q)
+    return pts
+
+
+def _rope38_peg(name, x, y, mat, collar_mat=None):
+    """A basalt post with a collar: a bare cylinder at 8 px reads as a pixel, a cylinder with one
+    LIT band near its head reads as something driven into stone. `collar_mat` is that band and it
+    is a different material from the body on purpose -- see S38_PEG."""
+    E = S38_ROPE
+    bpy.ops.mesh.primitive_cylinder_add(radius=E['peg_r'], depth=E['peg_h'], vertices=24,
+                                        location=(x, y, E['peg_h'] * 0.5 - 0.02))
+    o = bpy.context.active_object; o.name = name
+    for q in o.data.polygons: q.use_smooth = True
+    o.data.materials.append(mat)
+    bpy.ops.mesh.primitive_torus_add(major_radius=E['peg_collar_r'], minor_radius=E['peg_collar_t'],
+                                     major_segments=24, minor_segments=8,
+                                     location=(x, y, E['peg_h'] * 0.72))
+    c = bpy.context.active_object; c.name = name + '_collar'
+    for q in c.data.polygons: q.use_smooth = True
+    c.data.materials.append(collar_mat or mat)
+    return o, c
+
+
+def build_rope38_frame(f, live=False, sway_ph=None):
+    """One frame of the S38 rope. `live` changes NOTHING geometric -- same centreline, same braid,
+    same frame index, same sway. Identical silhouette, identical alpha: that is the contract the
+    live sheets are built on and tools/build-props.py asserts it frame for frame."""
+    E = S38_ROPE
+    for o in [o for o in bpy.data.objects if o.name.startswith('rope')]: bpy.data.objects.remove(o, do_unlink=True)
+    for m in [m for m in bpy.data.materials if m.name.startswith('rope_') and m.users == 0]: bpy.data.materials.remove(m)
+    root = bpy.data.objects.new('rope_root', None); bpy.context.collection.objects.link(root)
+    _M = S38_ROPE_LIVE if live else ROPE_S37_MAT
+    # the ramp stays INVERTED for a prop (S37): the cord lies on the magma-lit floor and everything
+    # that climbs away from it gets darker, not lighter.
+    stone = mat_matte('rope_stone_%d' % f, _M['fibre_dark'], _M['fibre'], roughness=0.92, spec=0.10)
+    # THE PEGS ARE BASALT IN BOTH STATES. The rope ignites; the stone it is made fast to does not.
+    # That is what earns them their pixels -- two cold objects the ignited cord is measured against.
+    peg_mat = mat_matte('rope_pegstone_%d' % f, S38_PEG['body'], S38_PEG['body_lo'],
+                        roughness=S38_PEG['rough'], spec=S38_PEG['spec'])
+    peg_cap = peg_mat        # S38 2c: the collar is not a lit lip. See S38_PEG.
+    try:
+        _gloss(stone, 0.72, None, 0.06, 0.30)
+        _rim_shader(stone, S38_ROPE_LIVE['rim_col'] if live else '#ff9a52',
+                    S37_E['t_rimshade'] * 0.42 * (S38_ROPE_LIVE['rim_mul'] if live else 1.0),
+                    S37_E['t_rim_pow'], lo=S37_E['t_rim_lo'])
+        _gloss(peg_mat, S38_PEG['rough'], S38_PEG['spec'], S38_PEG['coat'], 0.35)
+        _rim_shader(peg_mat, '#ff9a52', S37_E['t_rimshade'] * S38_PEG['rim_mul'],
+                    S37_E['t_rim_pow'], lo=S37_E['t_rim_lo'])
+        # the collar carries MORE rim than the body: it is the one edge on this prop that is meant
+        # to catch the magma and say "metal-hard stone", and the rim is what separates it from the
+        # near-black shaft behind it at 27 px.
+
+    except Exception as e:
+        print('rope38: cast shader treatment skipped:', e)
+    ember = mat_emissive('rope_ember_%d' % f,
+                         S38_ROPE_LIVE['seam'] if live else ROPE_S37_MAT['seam'],
+                         S38_ROPE_LIVE['seam_emit'] if live else ROPE_S37_MAT['seam_emit'])
+    pts = _rope38_centreline(f, sway_ph)
+    ns, bs = _rope_frames(pts); L = _rope_arc(pts)
+    for k in range(E['strands']):
+        curve_from_points('rope_strand%d' % k,
+                          _rope_wind(pts, ns, bs, L, E['tube_off'], 2 * math.pi * k / E['strands'], E['pitch']),
+                          E['tube_r'], mat=stone)
+    # the seam stops short of both cut ends: use_fill_caps puts an emissive disc on the end of a
+    # bevelled curve, and a lit disc on the rope's free end renders as a fuse-tip in the DEAD state.
+    seam = _rope_wind(pts, ns, bs, L, E['seam_off'], math.pi / E['strands'], E['pitch'])
+    trim = max(2, int(len(seam) * 0.05))
+    curve_from_points('rope_seam0', seam[trim:-trim], E['seam_r'], mat=ember)
+    _rope38_peg('rope_pegA', -E['peg_x'], E['pegA_y'], peg_mat, peg_cap)
+    _rope38_peg('rope_pegB', E['peg_x'], E['pegB_y'], peg_mat, peg_cap)
+    # THE PEGS ARE NOT PARENTED TO THE ROOT, for the same reason the S37 ring was not: a post
+    # driven into the floor does not move when the rope lands on it.
+    STATIC = ('rope_pegA', 'rope_pegA_collar', 'rope_pegB', 'rope_pegB_collar')
+    for o in [o for o in bpy.data.objects
+              if o.name.startswith('rope_') and o != root and o.name not in STATIC]:
+        o.parent = root
+    return root
+
+
+# THE SWITCH. `SWOOBAH_ROPE=s37` puts the S32/S37 coil back, byte for byte, so the previous sheets
+# can be rebuilt and any regression can be bisected against them.
+ROPE_GEN = os.environ.get('SWOOBAH_ROPE', 's38').strip().lower()
+_build_rope_frame_S37 = build_rope_frame
+
+
+def build_rope_frame(f, live=False, sway_ph=None):            # noqa: F811  (deliberate override)
+    if ROPE_GEN == 's37':
+        return _build_rope_frame_S37(f, live, sway_ph)
+    return build_rope38_frame(f, live, sway_ph)
+
+
+def rope_anchor_z():
+    return S37_ROPE['anchor_z'] if ROPE_GEN == 's37' else S38_ROPE['anchor_z']
+
+
 if ARGS:
     a = ARGS
     if a[0] == 'render':
@@ -503,18 +845,39 @@ if ARGS:
         from bpy_extras.object_utils import world_to_camera_view as w2c
         sc = bpy.context.scene; sc.render.resolution_x = sc.render.resolution_y = 512
         o = w2c(sc, sc.camera, Vector((0, 0, 0)))
-        c = w2c(sc, sc.camera, Vector((0, 0, S37_ROPE['anchor_z'])))
+        c = w2c(sc, sc.camera, Vector((0, 0, rope_anchor_z())))
         # ... and the RING's own band, projected through the same camera. tools/build-props.py needs
         # it to lift the top fade over the anchor ring (S37d), and it cannot import S37_ROPE -- that
         # dict only exists inside Blender. Projected, not computed from a cells-per-world guess.
-        rz = S37_ROPE['hook_z']; rr = S37_ROPE['hook_ring_r'] + S37_ROPE['hook_ring_t']
-        rc = w2c(sc, sc.camera, Vector((0, 0.06, rz)))
-        rt = w2c(sc, sc.camera, Vector((0, 0.06, rz + rr)))
+        if ROPE_GEN == 's37':
+            rz = S37_ROPE['hook_z']; rr = S37_ROPE['hook_ring_r'] + S37_ROPE['hook_ring_t']
+            ry = 0.06
+        else:
+            # S38: there is no ring. The band that the top ramp must not stamp on is the SPAN --
+            # the arc between the two pegs -- and its highest point is a peg head. Projected, not
+            # guessed, exactly as the S37 ring band was.
+            rz = S38_ROPE['peg_h'] + 0.02; rr = S38_ROPE['peg_collar_r']
+            ry = S38_ROPE['pegA_y']
+        rc = w2c(sc, sc.camera, Vector((0, ry, rz)))
+        rt = w2c(sc, sc.camera, Vector((0, ry, rz + rr)))
+        # S38 . THE OBJECT'S OWN INK WIDTH, PROJECTED.
+        # tools/build-props.py used to find it by measuring the widest run of ink in the bottom
+        # 45 % of the bbox -- honest for a coil sitting alone on the floor, a guess for anything
+        # whose cords also live down there. It is a projection, so project it: the flake's extreme
+        # x plus the cord's composite radius, through the same camera, at the flake's own depth.
+        if ROPE_GEN == 's37':
+            fw = S37_ROPE['r_out'] + S37_ROPE['tube_off'] + S37_ROPE['tube_r']; fy = 0.0
+        else:
+            fw = S38_ROPE['x_turn'] + S38_ROPE['tube_off'] + S38_ROPE['tube_r']; fy = S38_ROPE['y_p3']
+        f0 = w2c(sc, sc.camera, Vector((-fw, fy, S38_ROPE['z_lay'] if ROPE_GEN != 's37' else 0.14)))
+        f1 = w2c(sc, sc.camera, Vector((fw, fy, S38_ROPE['z_lay'] if ROPE_GEN != 's37' else 0.14)))
         json.dump({'origin_frac_x': round(o.x, 4), 'origin_frac_y_from_top': round(1 - o.y, 4),
                    'rope_frac_x': round(c.x, 4), 'rope_frac_y_from_top': round(1 - c.y, 4),
                    'ring_frac_y_from_top': round(1 - rc.y, 4),
                    'ring_half_frac': round(abs(rc.y - rt.y), 4),
-                   'anchor_z': S37_ROPE['anchor_z'], 'res': 512},
+                   'ink_width_frac': round(abs(f1.x - f0.x), 4),
+                   'gen': ROPE_GEN,
+                   'anchor_z': rope_anchor_z(), 'res': 512},
                   open(os.path.join(OUT, 'rope-anchor.json'), 'w'), indent=1)
         print('ROPE ANCHOR x', round(c.x, 4), 'y_from_top', round(1 - c.y, 4),
               '| world origin y_from_top', round(1 - o.y, 4))

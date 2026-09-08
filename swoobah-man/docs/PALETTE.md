@@ -249,3 +249,66 @@ A palette swap that only edits `:root`/`PAL` leaks the old theme through bare li
 - Update the stale comments: `styles.css:5` ("violet is the maze") and the `game.js:28-31`
   placeholder block + `:460` ("Angular, rose" → blood).
 - Keep `prefers-reduced-motion` stripping the screen glow (`styles.css:352`) — unchanged.
+
+---
+
+## 7. THE 3D CAST PIGMENTS — the board's own palette (S37 · S38, 2026-09-08)
+
+Sections 1-6 above are the DOM chrome and the legacy 29x19 canvas (`js/game.js` `PAL`), written
+2026-08-05. They are still correct for those surfaces and say nothing about the cast that ships on
+the XL board: since S32 the thief, the warden and the four ghosts are RENDERED in Blender
+(`tools/blender-cast.py`), so their colour is an **albedo under one light rig**, not a hex the engine
+draws with. This section is the record of those albedos and of what they measure on the board.
+
+**Where the numbers come from.** A pigment hex is not what the player sees. Every figure below is
+taken on the DRAWN sprite — the sheet tile resampled to the engine's own drawn box (`2 · R_CELLS ·
+cell`) and composited over the graded lane — at the desktop cell (27.51 px, body ~40 px), by
+`output/cast-s38/measure.py`. Measuring on the 256-box sheet is what let two ghosts merge at 12 px in
+S37; do not go back to it.
+
+### The four ghosts (`S37_GHOST` in `tools/blender-cast.py`)
+
+| channel | mid (ramp top) | dark (ramp bottom) | hem (emissive rung) | drawn 40 px | L | S | hue |
+|---|---|---|---|---|---|---|---|
+| cyan | `#11b083` | `#063f45` | `#2ff0d0` | `#699882` | 0.496 | 0.420 | 155.3 |
+| violet | `#5a3ff0` | `#1a1560` | `#5a7cff` | `#826cb2` | 0.569 | 0.485 | 261.3 |
+| pink | `#961050` | `#4c0d29` | `#ff5f9a` | `#a0606e` | 0.495 | 0.479 | 344.9 |
+| **white / BONE** | **`#a68c28`** | **`#6076ae`** | `#ffb44e` | **`#ab9991`** | **0.617** | 0.340 | **16.4** |
+| thief (the hero) | — | — | — | `#c2ab83` | 0.638 | 0.693 | 39.9 |
+
+**The white ghost is the BONE, and S38 re-cut it.** The S37 value was `#c4a14a`/`#4d5f96`/`#ffb44e`
+and it drew at hue 22.4 with b\* 9.9 — on the board the cohesion re-review measured it at 24.3 deg
+against the hero's 27.4, i.e. the bone ghost and the thief read as one pigment family. S38 moved the
+mid to a cleaner, more chromatic yellow (the warm LIT side of a bone) and the shadow rung to a
+lighter, bluer grey (the cool SHADOW side): drawn hue **22.4 -> 16.4**, b\* **9.9 -> 5.6**, L
+**0.626 -> 0.617**, U-facing sclera **7.3 % -> 9.4 %**, and every one of the six ghost pairs still
+clears dE00 20 at 12 px AND 40 px (white's own worst pair is pink, 21.27 / 22.32; the family's worst
+is still the untouched violet-pink at 20.31 / 21.09). The thief stays strictly the brightest and the
+most saturated thing on the board. Nineteen probe renders and the three doors that are CLOSED are
+recorded in `output/cast-s38/PROBES.md`.
+
+**The hem rung is not a ghost's to move.** `_rim_shader` lights each body's ember rim with its own hem
+colour, so the hem is the S37 one-world device, not a third body colour.
+
+### OPEN DECISION FOR TIM — the "cyan" ghost renders GREEN
+
+`S37_GHOST['cyan']` is named cyan and draws at **hue 155 (green-teal)**; the cohesion reviewer
+measured hue 123 on the board. This contract and the pixels disagree, and it is deliberate: a
+blue-cyan cannot survive a (1.00, 0.52, 0.22) sun — the light carries almost no blue for the body to
+return, which is what "reads sage-grey" measured as in S35 — so S37 fixed the channel by moving the
+HUE into green, where the sun still carries 0.52. **Tim decides: rename the channel, or re-hue it and
+pay for the blue with a cool key.** (HANDOFF S37 CLOSE §4.3.)
+
+It is not a cosmetic naming question. The green channel is what boxes the white ghost in from above:
+at hue >= 50 the cyan-white pair collapses to 18.2 / 16.4 (probes x, y), which is why the S38 bone had
+to be bought on the red side of its window instead of as a true khaki bone. Re-hue cyan out of the
+green band and `hue > 60` opens for the bone.
+
+### The warden — a second open decision
+
+`S37_WARDEN_BASE` ships at `#503f50` with `w_dark 1.00`, which draws at **L 0.394** — dark bronze, not
+obsidian. It is the play gate's arithmetic, not a taste slip: gate 1c measures a RING of the
+composited board against the lane, the only Lab axis with room is b\*, and b\* is bought with warm
+light on a visible albedo. Obsidian (`#2A2230`, `w_dark 0.05`) draws at L 0.306. Both, at the size the
+phone delivers and at 4x, are in `output/cast-s38/warden-obsidian-vs-bronze.png`. If Tim picks
+obsidian, 1c has to be re-derived against the RIM or the VISOR rather than against the body mean.

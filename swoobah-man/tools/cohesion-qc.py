@@ -39,7 +39,13 @@ AXES  (all in CIE Lab / HSL on the composited pixels)
               which the L profile crosses the boundary) vs the plate's edge gradient.
   value       sprite L p10/p50/p90 + mean S vs the ring's.
   ground      mean L of the 8-px band under the silhouette base vs the ring, and the lift
-              (rows between the base and the darkest row).
+              (rows between the base and the darkest row).  S38 adds drop_local: the SAME
+              band, started under the alpha>0.35 footprint instead of the eroded body, against
+              THE SAME EIGHT ROWS one body-width to the side.  `drop` compares two different
+              pieces of map (the warden in cohesion-s37i stands on a lava lip, so his collar is
+              darker than the stone under his feet and his `drop` ceiling is +0.039 whatever the
+              shadow does); drop_local / drop_local_frac compare the contact band with the stone
+              beside it and are the admissible ground numbers.
   scale       mask bbox width / lane pitch, where the lane pitch is the median
               nearest-neighbour distance between pellet blobs in the same crop.
 """
@@ -122,6 +128,12 @@ def plate_cloud():
     back as off-plate, but they are 3-40 px blobs and the component test drops them."""
     pts = []
     for f in ('ref-lane-2x', 'ref-ruin-2x', 'ref-lava-2x'):
+        if f not in META['meta']:
+            # S38: the -mobile capture set has no ref-lane-2x (checked: only ref-ruin-2x /
+            # ref-lava-2x exist there). Pre-existing gap in that capture, not a rope/1c
+            # regression -- skip rather than crash, the cloud is still built from what exists.
+            print('  (plate_cloud: %s missing from this capture set, skipped)' % f)
+            continue
         rgb, _, _ = native(f)
         H, S, Lh = hsl(rgb)
         bright = Lh > 0.52
@@ -203,6 +215,15 @@ FOOTPRINT = {}   # body mask id -> the alpha>0.35 bloom footprint the ring must 
 
 SHEETS = os.path.join(SM, 'assets')
 
+# S38: --control (1) translates the rope's FITTED mask 8px sideways before it is measured --
+# a must-fail control for the alpha-mask cut: an 8px shift walks a 190-252px, ~20px-wide coil
+# mask half OFF the coil and onto plain plate, so a genuine cut must read a clearly different
+# (and visibly wrong) colour/edge signature -- and (2) forces the PERPENDICULAR axis for the
+# §1c near/far half split, a must-fail control for that re-cut. A blind gate that reads the
+# same number with and without either control is not measuring the thing it claims to.
+CONTROL_SHIFT_PX = 0
+CONTROL_AXIS_SWAP = False
+
 
 def tiles_of(png, box=128, cols=6):
     a = np.asarray(Image.open(png).convert('RGBA'), float)[..., 3] / 255
@@ -214,7 +235,7 @@ def _resize(a, side):
     return np.asarray(Image.fromarray((a * 255).astype(np.uint8)).resize((side, side), Image.BILINEAR), float) / 255
 
 
-def fit_silhouette(rgb, cand_pngs, frames, sides, centre, win=14):
+def fit_silhouette(rgb, cand_pngs, frames, sides, centre, win=14, box=128, cols=6, body_thr=0.75, body_erode=True):
     """Best (png, frame, side, dx, dy) by boundary-on-gradient score. Returns the mask."""
     H, S, Lh = hsl(rgb)
     gy, gx = np.gradient(Lh)
@@ -223,7 +244,7 @@ def fit_silhouette(rgb, cand_pngs, frames, sides, centre, win=14):
     for png in cand_pngs:
         if not os.path.exists(png):
             continue
-        tl = tiles_of(png)
+        tl = tiles_of(png, box=box, cols=cols)
         for f in frames:
             if f >= len(tl):
                 continue
@@ -246,9 +267,14 @@ def fit_silhouette(rgb, cand_pngs, frames, sides, centre, win=14):
     if best[1] is None:
         return None, {}
     png, f, side, cx, cy, t = best[1]
-    tl_ = tiles_of(png)
+    tl_ = tiles_of(png, box=box, cols=cols)   # S38 fix: this was always re-reading at the box=128
+                                               # default even when the caller passed box=256 (the
+                                               # rope's manifest.box), which is why the rope's alpha
+                                               # cut fell through -- the final mask was sliced from
+                                               # the WRONG tile grid.
     A = _resize(tl_[f], side)
-    t_body = ndimage.binary_erosion(A > 0.75, np.ones((3, 3)))   # no plate fringe inside the sprite stats
+    body = ndimage.binary_erosion(A > body_thr, np.ones((3, 3))) if body_erode else (A > body_thr)
+    t_body = body   # no plate fringe inside the sprite stats (skipped for thin shapes, e.g. the rope coil)
     t_foot = A > 0.35                                            # the bloom footprint the ring must clear
     m = np.zeros(rgb.shape[:2], bool)
     oy, ox = cy - side // 2, cx - side // 2
@@ -350,7 +376,23 @@ def edges(rgb, mask, ring):
     return o
 
 
-def ground(rgb, mask, ring):
+def ground(rgb, mask, ring, foot=None):
+    """S38 · TWO GROUND NUMBERS, and only the second one is admissible.
+
+    `drop` (the S37 number, kept so the two capture sets compare) is the band under the eroded
+    alpha>0.75 body against the 6-14 px RING. It has two confounds that a shadow cannot answer:
+      - the ring is a DIFFERENT PIECE OF MAP. In output/cohesion-s37i the warden stands on the
+        lip of an open lava field: the stone under his feet reads L 0.319 un-shadowed and his
+        collar reads 0.224, so his `drop` ceiling is +0.039 with the ellipse covering the whole
+        band. No shadow placement can reach the +0.05 the reviewer asked for at that position.
+      - the band starts under the eroded alpha>0.75 body, and between that and the sprite's own
+        silhouette lies its soft hem, which is counted as "stone under him".
+
+    `drop_local` fixes both: the band starts under the alpha>0.35 FOOTPRINT, and it is compared
+    with THE SAME EIGHT ROWS one body-width to the side — same map, same lighting, shadow or no
+    shadow. `drop_local_frac` is the same thing as a fraction (how much darker the contact band
+    is than the stone beside it), which is the form to threshold on, because the absolute L drop
+    of one 0.42 ink scales with how bright the local stone is."""
     H, S, Lh = hsl(rgb)
     ys, xs = np.nonzero(mask)
     if len(ys) == 0:
@@ -365,9 +407,26 @@ def ground(rgb, mask, ring):
         return dict(under_L=float('nan'))
     rowL = [(y, float(Lh[y, x0:x1 + 1].mean())) for y in range(base + 1, min(h, base + 15))]
     darkest = min(rowL, key=lambda t: t[1]) if rowL else (base, float('nan'))
-    return dict(under_L=float(Lh[band].mean()), ring_L=float(Lh[ring].mean()) if ring.sum() else float('nan'),
-                drop=float(Lh[ring].mean() - Lh[band].mean()) if ring.sum() else float('nan'),
-                lift_px=int(darkest[0] - base), darkest_row_L=darkest[1])
+    o = dict(under_L=float(Lh[band].mean()), ring_L=float(Lh[ring].mean()) if ring.sum() else float('nan'),
+             drop=float(Lh[ring].mean() - Lh[band].mean()) if ring.sum() else float('nan'),
+             lift_px=int(darkest[0] - base), darkest_row_L=darkest[1])
+    fp = mask if foot is None else foot
+    fys, fxs = np.nonzero(fp)
+    if len(fys) == 0:
+        return o
+    fb, fx0, fx1 = fys.max(), fxs.min(), fxs.max()
+    w = fx1 - fx0 + 1
+    lb = np.zeros_like(mask); lb[fb + 1:min(h, fb + 9), fx0:fx1 + 1] = True; lb &= ~fp
+    sx0, sx1 = fx1 + 6, fx1 + 6 + w
+    if sx1 > rgb.shape[1]:
+        sx1 = fx0 - 6; sx0 = max(0, sx1 - w)
+    sb = np.zeros_like(mask); sb[fb + 1:min(h, fb + 9), max(0, sx0):max(0, sx1)] = True; sb &= ~fp
+    if lb.sum() < 10 or sb.sum() < 10:
+        return o
+    contact, beside = float(Lh[lb].mean()), float(Lh[sb].mean())
+    o.update(contact_L=contact, beside_L=beside, drop_local=beside - contact,
+             drop_local_frac=(beside - contact) / beside if beside > 1e-6 else float('nan'))
+    return o
 
 
 def lane_pitch(rgb, mask):
@@ -424,31 +483,100 @@ def subject_defs():
         S.append((tag, cap_, xy, glob_sheets(sub), fr, range(56, 104, 2)))
     for col, cap_, xy in (('cyan', 'ghost-cyan-2x', [883, 536]), ('violet', 'ghost-violet-2x', [554, 306]),
                           ('pink', 'ghost-pink-2x', [1207, 464]), ('white', 'ghost-white-2x', [1313, 649])):
-        S.append(('ghost-' + col, cap_, xy, glob_sheets('ghost-' + col), range(12), range(48, 90, 2)))
+        # S38 INSTRUMENT FIX. This was glob_sheets('ghost-' + col) — the pre-S35 per-colour
+        # directory, which the engine has not drawn since GHOST_ART_SRC became
+        # 'assets/ghosts-small/<colour>_<facing>.png'. Its tiles carry a DIFFERENT bbox
+        # (cyan_D f7: alpha rows 0..94 of 128 there against 34..108 in ghosts-small), so
+        # every ghost walk mask — and therefore every ghost `ground` row — was fitted to a
+        # foot line the game never draws. The clip subject below was always right.
+        S.append(('ghost-' + col, cap_, xy,
+                  [os.path.join(SHEETS, 'ghosts-small', '%s_%s.png' % (col, k)) for k in DIRS],
+                  range(12), range(48, 90, 2)))
     S.append(('ghost-taunt-violet', 'ghost-taunt-2x', [550, 306], glob_sheets('ghost-clips/violet/taunt'), [5], range(48, 90, 2)))
     return S
 
 
-# the rope and its plaque have no character sheet in this shape; they keep the colour cut,
-# which their masks show is clean (they are the only steel / gold on a basalt plate).
+# S38: the rope used to keep a Lab colour cut here ("the only steel / gold on a basalt
+# plate") -- that claim is stale. Since S37 the rope's dead ink already sits inside the
+# lava/basalt Lab cloud (it is baked "84% of the way to the ember", js/xlplay.js:1139-1141),
+# so the colour cut has nothing off-plate to grab and the seed falls through to a stray
+# freckle (seedHit:false, 20x13 / 29x5 px slivers -- see output/qc-s38/before.md). The rope
+# is also being rebuilt concurrently as a hanging ARC, so a shape- or colour-dependent cut
+# would be dead on arrival for the next capture. Cut it the same way every other cast member
+# is cut: alpha-template fit against its OWN sheet (assets/rope/manifest.json: box 256,
+# cols 6, 30 frames), read-only.
+
+# S38: candidates are HANG ONLY, not drop -- both captures are well past dropAtMs (clockMs
+# 3739/8555 vs dropAtMs 2331, ROPE_ART_FRAMES=30 @ 24fps = 1250ms of drop), so the engine itself
+# is drawing the hang loop at capture time (js/xlplay.js:2760-2762). Including drop.png in the
+# candidate pool let the fftconvolve/band-normalised score (which rewards a SMALL band landing
+# on one strong edge, not full coverage) pick a drop frame whose ring happened to be thinner and
+# scored marginally higher while covering under a fifth of the true coil -- a 45-50px "sliver"
+# mask despite a nominally fine fit_score. Restricting to the sheet the engine is actually
+# drawing removes that degenerate winner outright.
+_ROPE_DEAD_SHEETS = [os.path.join(SHEETS, 'rope', 'hang.png')]
+_ROPE_LIVE_SHEETS = [os.path.join(SHEETS, 'rope', 'hang-live.png')]
+_ROPE_FRAMES = range(30)
+# side ~= COIL_CELLS * cell_px / COIL_TILE_FRAC = 1.35 * ~16.2px (this crop's own lane pitch,
+# measured off its own pellets) / 0.357 =~ 61 -- bracketed +-11px so the search still proves the
+# scale rather than assuming it, without opening the door back up to a degenerate small side.
+_ROPE_SIDES = range(50, 75, 2)
+ROPE_SUBJECTS = [
+    ('rope-dead', 'rope-dead-2x', [365, 195], _ROPE_DEAD_SHEETS, _ROPE_FRAMES, _ROPE_SIDES),
+    ('rope-live', 'rope-live-2x', [365, 195], _ROPE_LIVE_SHEETS, _ROPE_FRAMES, _ROPE_SIDES),
+]
+# kept only so an operator can diff the OLD blind numbers against the new ones by hand;
+# main() no longer routes anything through this.
 COLOUR_SUBJECTS = [('rope-dead', 'rope-dead-2x', [365, 195]), ('rope-live', 'rope-live-2x', [365, 195])]
 
 
-def run_subject(tag, fname, screen, sheets=None, frames=None, sides=None, de=PLATE_DE):
+def run_subject(tag, fname, screen, sheets=None, frames=None, sides=None, de=PLATE_DE, box=128, cols=6, lift=6, win=16,
+                 body_thr=0.75, body_erode=True, min_px=60):
     rgb, rect, m = native(fname)
+    # S38: subject_defs()'s `screen` is the DESKTOP capture's board position -- it does not
+    # hold for -mobile (portrait layout re-lays the whole board out), and using it there walks
+    # the search window off the crop entirely (empty argmax). Every crop's own _meta.json
+    # already carries this capture's own subjectScreen; prefer it when present.
+    screen = m.get('subjectScreen', screen)
     sx = (screen[0] - rect[0]); sy = (screen[1] - rect[1])
     if sheets:
         # the drawn box centre sits LIFT squares above the cell, so the search window is
-        # placed a little above the reported subject position
-        mask, info = fit_silhouette(rgb, sheets, list(frames), list(sides), (sx, sy - 6), win=16)
+        # placed a little above the reported subject position (rope: lift=0, its anchor
+        # frac IS the coil centre -- js/xlplay.js:3187-3188)
+        mask, info = fit_silhouette(rgb, sheets, list(frames), list(sides), (sx, sy - lift), win=win, box=box, cols=cols,
+                                     body_thr=body_thr, body_erode=body_erode)
         info['method'] = 'alpha-template'
     else:
         mask, info = silhouette(rgb, (sx, sy), de=de)
         info['method'] = 'plate-colour-cut'
-    if mask is None or mask.sum() < 60:
+    if mask is None or mask.sum() < min_px:
         return None
+    if CONTROL_SHIFT_PX and tag.startswith('rope'):
+        # S38 must-fail control: the SAME fitted mask, translated 8px sideways, so the ring
+        # sits half on the real coil and half on plain plate. Reported alongside the real
+        # reading below; a genuine cut must show a clearly different colour/edge signature.
+        real_basic = basic(rgb, mask)
+        shifted = np.zeros_like(mask)
+        sh = CONTROL_SHIFT_PX
+        if sh < mask.shape[1]:
+            shifted[:, sh:] = mask[:, :-sh]
+        ctl_basic = basic(rgb, shifted) if shifted.sum() >= 20 else {}
+        overlap = int((mask & shifted).sum())
+        de = float('nan')
+        if ctl_basic and real_basic:
+            de = float(np.linalg.norm([real_basic['Lab_L'] - ctl_basic['Lab_L'],
+                                        real_basic['a'] - ctl_basic['a'],
+                                        real_basic['b'] - ctl_basic['b']]))
+        flag = 'FLAG: control reads too close to real -- mask may be insensitive to position' if de < 8 else 'ok: control clearly differs'
+        print('   %-16s CONTROL(+%dpx) real %s  shifted %s  dE %.1f px-overlap %d/%d  -> %s'
+              % (tag, sh, real_basic.get('hex', '—'), ctl_basic.get('hex', '—'), de, overlap, int(mask.sum()), flag))
     ring = ring_of(FOOTPRINT.get(id(mask), mask))
     save_mask(fname, rgb, mask, ring, tag)
+    if sheets:
+        ys, xs = np.nonzero(mask)
+        bw, bh = int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)
+        print('   %-16s mask %5d px  bbox %3dx%3d  fit_score %.4f  seedHit n/a (alpha-template)'
+              % (tag, int(mask.sum()), bw, bh, info.get('fit_score', float('nan'))))
     ys, xs = np.nonzero(mask)
     pitch, npel = lane_pitch(rgb, mask)
     return dict(tag=tag, file=fname, px=int(mask.sum()),
@@ -456,12 +584,14 @@ def run_subject(tag, fname, screen, sheets=None, frames=None, sides=None, de=PLA
                 sprite=basic(rgb, mask), ring=basic(rgb, ring),
                 sHalf=half_stats(rgb, mask), rHalf=half_stats(rgb, ring),
                 bounce=bounce(rgb, mask, ring), edge=edges(rgb, mask, ring),
-                ground=ground(rgb, mask, ring), pitch=pitch, pellets=npel, **info)
+                ground=ground(rgb, mask, ring, FOOTPRINT.get(id(mask))), pitch=pitch, pellets=npel, **info)
 
 
 def plate_refs():
     out = {}
     for f, k in (('ref-lane-2x', 'lane'), ('ref-ruin-2x', 'ruin'), ('ref-lava-2x', 'lava')):
+        if f not in META['meta']:
+            continue
         rgb, _, _ = native(f)
         allm = np.ones(rgb.shape[:2], bool)
         H, S, Lh = hsl(rgb)
@@ -571,16 +701,67 @@ def bounce_law(rgb, domain=None, near=5, far=14):
                 nn=int(n.sum()), nf=int(f.sum()))
 
 
+def bounce_half(rgb, mask):
+    """S38 re-cut of the CAST side of 1c. bounce_law()'s radial near<=8px/far>=16px split has
+    no purchase on a single sprite (it is usually entirely on one side of that radius, so the
+    other bin starves under the n>=30 floor and the row silently drops out -- see
+    output/qc-s38/before.md). The lava-proximity bounce is not radial, it is DIRECTIONAL: the
+    engine picks a lava direction per actor, collapses it to the dominant screen axis, and
+    warms the sprite from that side inward (js/xlplay.js drawLavaBounce, ~2882-2899:
+    "collapsed to the dominant axis so the bands are plain rectangles"). So this splits the
+    sprite's OWN mask into a near-lava half and a far-lava half along that same dominant axis,
+    using the nearest local lava pixel in the SAME crop to find the direction -- no engine
+    state needed, the photograph already contains the evidence.
+
+    SIGN CONVENTION: warm = positive. Returned da*/db*/dL are (near half) - (far half); a
+    positive value means the lava-facing half of the sprite reads warmer/brighter than its own
+    far half, matching the direction LAVA_BOUNCE_RGB / ROPE_LAVA_BOUNCE_MUL push in."""
+    lv = lava_mask(rgb) & ~ndimage.binary_dilation(mask, np.ones((3, 3)), 3)
+    if lv.sum() < 20 or mask.sum() < 40:
+        return None
+    ys, xs = np.nonzero(mask)
+    cy, cx = ys.mean(), xs.mean()
+    lys, lxs = np.nonzero(lv)
+    d2 = (lys - cy) ** 2 + (lxs - cx) ** 2
+    i = int(np.argmin(d2))
+    ddy, ddx = float(lys[i] - cy), float(lxs[i] - cx)
+    horiz = abs(ddx) >= abs(ddy)
+    if CONTROL_AXIS_SWAP:          # S38 control: force the WRONG (perpendicular) axis
+        horiz = not horiz
+    yy, xx = np.mgrid[0:mask.shape[0], 0:mask.shape[1]]
+    if horiz:
+        toward = (xx >= cx) if ddx >= 0 else (xx < cx)
+        axis, sign = 'x', (1 if ddx >= 0 else -1)
+    else:
+        toward = (yy >= cy) if ddy >= 0 else (yy < cy)
+        axis, sign = 'y', (1 if ddy >= 0 else -1)
+    near, far = mask & toward, mask & ~toward
+    if near.sum() < 15 or far.sum() < 15:
+        return None
+    Lb = lab(rgb)
+    return dict(dL=float(Lb[..., 0][near].mean() - Lb[..., 0][far].mean()),
+                da=float(Lb[..., 1][near].mean() - Lb[..., 1][far].mean()),
+                db=float(Lb[..., 2][near].mean() - Lb[..., 2][far].mean()),
+                n_near=int(near.sum()), n_far=int(far.sum()), axis=axis, sign=sign,
+                control=CONTROL_AXIS_SWAP)
+
+
 def report_bounce(rows):
     print('\n=== 1c · THE LAVA-BOUNCE LAW — the number that decides Tim\'s complaint ===')
     print('  (stone/sprite pixels NEAR a lava field minus the same surface FAR from it)')
     print(f'  {"surface":22} {"dL":>7} {"da*":>7} {"db*":>7} {"n near":>7} {"n far":>7}')
     pl = []
     for f in ('ref-lane-2x', 'ref-ruin-2x', 'ref-lava-2x', 'detail-plate-lane-4x', 'detail-plate-lava-4x'):
+        if f not in META['meta']:
+            continue
         r = bounce_law(native(f)[0])
         if r:
             pl.append(r)
             print(f'  PLATE {f:16} {r["dL"]:+7.2f} {r["da"]:+7.2f} {r["db"]:+7.2f} {r["nn"]:>7} {r["nf"]:>7}')
+    print('\n  --- CAST rows, S38 re-cut: NEAR-lava half minus FAR-lava half of the same sprite ---')
+    print('  --- (warm = positive; axis picked per-subject from the nearest local lava pixel; %s) ---'
+          % ('*** CONTROL: perpendicular axis forced ***' if CONTROL_AXIS_SWAP else 'real axis'))
+    print(f'  {"surface":22} {"dL":>7} {"da*":>7} {"db*":>7} {"n near":>7} {"n far":>7} {"axis":>5}')
     ca = []
     for row in rows:
         mp = os.path.join(QC, 'mask-%s.png' % row['tag'])
@@ -591,10 +772,12 @@ def report_bounce(rows):
         rgb = native(row['file'])[0]
         if sub.shape != rgb.shape[:2]:
             continue
-        r = bounce_law(rgb, domain=sub, near=8, far=16)
-        if r:
-            ca.append(r)
-            print(f'  CAST  {row["tag"]:16} {r["dL"]:+7.2f} {r["da"]:+7.2f} {r["db"]:+7.2f} {r["nn"]:>7} {r["nf"]:>7}')
+        r = bounce_half(rgb, sub)
+        if r is None:
+            print(f'  CAST  {row["tag"]:16}  -- no local lava in this crop / mask too small, no reading')
+            continue
+        ca.append(r)
+        print(f'  CAST  {row["tag"]:16} {r["dL"]:+7.2f} {r["da"]:+7.2f} {r["db"]:+7.2f} {r["n_near"]:>7} {r["n_far"]:>7} {r["axis"]:>5}')
     if pl and ca:
         print(f'  {"PLATE MEAN":22} {np.mean([r["dL"] for r in pl]):+7.2f} {np.mean([r["da"] for r in pl]):+7.2f} {np.mean([r["db"] for r in pl]):+7.2f}')
         print(f'  {"CAST MEAN":22} {np.mean([r["dL"] for r in ca]):+7.2f} {np.mean([r["da"] for r in ca]):+7.2f} {np.mean([r["db"] for r in ca]):+7.2f}')
@@ -613,9 +796,19 @@ def fmt(v, n=2):
 
 
 def main():
+    global CONTROL_SHIFT_PX, CONTROL_AXIS_SWAP
     ap = argparse.ArgumentParser()
     ap.add_argument('--only')
+    ap.add_argument('--control', action='store_true',
+                     help='S38 must-fail control: shift the alpha-template search window '
+                          '8px (rope) and force the perpendicular axis for the 1c near/far '
+                          'half split. A real measurement must read materially worse/weaker '
+                          'under this; if it does not, the row is blind.')
     a = ap.parse_args()
+    if a.control:
+        CONTROL_SHIFT_PX = 8
+        CONTROL_AXIS_SWAP = True
+        print('*** --control ACTIVE: rope search window shifted 8px, 1c axis forced perpendicular ***')
 
     refs = plate_refs()
     print('\n=== PLATE REFERENCE (bare, no cast, same magnification) ===')
@@ -624,12 +817,16 @@ def main():
         print(f'{k:6} {fmt(s["L50"]):>6} {fmt(s["Lmean"]):>6} {fmt(s["S"]):>5} {fmt(s["hue"],1):>6} {fmt(s["a"],1):>6} {fmt(s["b"],1):>6} {fmt(s["outline_L"],3):>8} {fmt(s["edge_grad_p90"],3):>7} {fmt(s["b_top"],1):>6} {fmt(s["b_bot"],1):>6} {fmt(s["L_top"],1):>6} {fmt(s["L_bot"],1):>6}')
 
     rows = []
-    jobs = [(t, f, xy, sh, fr, sd) for (t, f, xy, sh, fr, sd) in subject_defs()]
-    jobs += [(t, f, xy, None, None, None) for (t, f, xy) in COLOUR_SUBJECTS]
-    for tag, fname, screen, sh, fr, sd in jobs:
+    jobs = [(t, f, xy, sh, fr, sd, 128, 6, 6, 16, 0.75, True, 60) for (t, f, xy, sh, fr, sd) in subject_defs()]
+    # the rope coil is a thin ring, not a filled body: a 0.75-alpha + erode body test (tuned for
+    # solid character silhouettes) erases it, so the rope uses a lower threshold, no erosion, and
+    # a lower px floor (the coil is genuinely a few hundred px at most).
+    jobs += [(t, f, xy, sh, fr, sd, 256, 6, 0, 30, 0.4, False, 150) for (t, f, xy, sh, fr, sd) in ROPE_SUBJECTS]
+    for tag, fname, screen, sh, fr, sd, box, cols, lift, win, bthr, berode, minpx in jobs:
         if a.only and a.only not in tag:
             continue
-        r = run_subject(tag, fname, screen, sh, fr, sd)
+        r = run_subject(tag, fname, screen, sh, fr, sd, box=box, cols=cols, lift=lift, win=win,
+                         body_thr=bthr, body_erode=berode, min_px=minpx)
         if r is None:
             print('!! no silhouette for', tag)
             continue
@@ -658,8 +855,8 @@ def main():
           lambda r: f'{r["tag"]:16} {fmt(r["sprite"]["L10"]):>6} {fmt(r["sprite"]["L50"]):>6} {fmt(r["sprite"]["L90"]):>6} {fmt(r["sprite"]["S"]):>5} | {fmt(r["ring"]["L50"]):>8} {fmt(r["ring"]["S"]):>7} | {fmt(r["sprite"]["L50"]-r["ring"]["L50"]):>6} {fmt(r["sprite"]["S"]-r["ring"]["S"]):>6} {fmt(r["sprite"]["hue"],1):>6}')
 
     table('5 · GROUNDING  (8-px band under the base vs the ring)',
-          f'{"subject":16} {"underL":>7} {"ringL":>7} {"drop":>7} {"lift px":>8}',
-          lambda r: f'{r["tag"]:16} {fmt(r["ground"].get("under_L"),3):>7} {fmt(r["ground"].get("ring_L"),3):>7} {fmt(r["ground"].get("drop"),3):>7} {str(r["ground"].get("lift_px","—")):>8}')
+          f'{"subject":16} {"underL":>7} {"ringL":>7} {"drop":>7} {"lift px":>8} {"contact":>8} {"beside":>7} {"dLocal":>7} {"dLoc%":>6}',
+          lambda r: f'{r["tag"]:16} {fmt(r["ground"].get("under_L"),3):>7} {fmt(r["ground"].get("ring_L"),3):>7} {fmt(r["ground"].get("drop"),3):>7} {str(r["ground"].get("lift_px","—")):>8} {fmt(r["ground"].get("contact_L"),3):>8} {fmt(r["ground"].get("beside_L"),3):>7} {fmt(r["ground"].get("drop_local"),3):>7} {fmt(100*r["ground"].get("drop_local_frac",float("nan")),1):>6}')
 
     table('6 · SCALE  (drawn size vs the local lane pitch from pellet spacing)',
           f'{"subject":16} {"w px":>5} {"h px":>5} {"pitch":>6} {"pellets":>8} {"w/lane":>7} {"h/lane":>7}',

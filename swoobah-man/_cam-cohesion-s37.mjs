@@ -193,7 +193,50 @@ const SETUP = `(function () {
       tik: pl.tik ? { ghost: pl.tik.ghost, striking: pl.tik.strikeAtMs !== null } : null,
     };
   }
+  /* S38 - THE PHONE HAS A FOLLOW-CAMERA NOW, so a subject is not necessarily on the
+   * canvas at all.
+   *
+   * js/xlmobile.js zooms the board about 4x on a portrait phone and scrolls it with the
+   * thief, so at any instant roughly 18 of the 57 columns are on screen. Every locator in
+   * this file (cellToScreen, __pos, __ghostScreen) already goes THROUGH that projection and
+   * is therefore correct -- but for a subject that is off-window it returns a coordinate
+   * outside the canvas, crop() clamps the window to the canvas, and the result is a
+   * perfectly sharp picture of whatever happens to be at the edge (the ghost house, in the
+   * S38 first run: 19 of 39 crops flagged).
+   *
+   * The fix is to FRAME the subject rather than to clamp to it. Both the crop centre and the
+   * subject are converted out of canvas space into PLATE space (which no camera can move),
+   * the phone camera is pinned there, the page is repainted -- synchronously, because the
+   * pin makes the mobile layer report animating() === false and the harness has already
+   * pinned the drift -- and the two points are converted back through the NEW projection.
+   * The crop is then taken in canvas px at the delivered scale, exactly as before.
+   *
+   * THE DESKTOP BRANCH IS UNTOUCHED: 'mobile' is false whenever body.is-portrait is not on,
+   * and the function then runs the same three lines it always ran. */
+  function toPlate(x, y) { var v = B.view; return [(x - v.x) / v.scale, (y - v.y) / v.scale]; }
+  function toCanvas(px, py) { var v = B.view; return [v.x + px * v.scale, v.y + py * v.scale]; }
+
   function shoot(name, cx, cy, w, h, zoom, note, subject) {
+    var M = window.SwoobahXLMobile;
+    var mobile = !!(M && M.active && M.active() && M.__pinCamera);
+    var framed = null, savedFocus = null;
+    if (mobile) {
+      /* THE CALLER'S COORDINATES ARE CANVAS PX IN THE VIEW THAT IS ON THE SCREEN RIGHT NOW,
+       * and a locator is often called once for four shots (the rope's four are all taken off
+       * one cellToScreen). So the view this function LEAVES BEHIND has to be the view it
+       * found, or every shot after the first converts a stale coordinate through a moved
+       * camera -- which is exactly how the first S38 fix still flagged all seven rope crops
+       * while the thief's and the ghosts' came out right. Hence: remember the focus, frame,
+       * shoot, put the focus back and repaint, and only then hand the camera to the thief. */
+      savedFocus = M.__pinned() || M.__state().camPlate;
+      var centrePlate = toPlate(cx, cy);
+      var subjPlate = subject ? toPlate(subject[0], subject[1]) : null;
+      M.__pinCamera(centrePlate[0], centrePlate[1]);
+      P.repaint();
+      framed = toCanvas(centrePlate[0], centrePlate[1]);
+      cx = framed[0]; cy = framed[1];
+      if (subjPlate) subject = toCanvas(subjPlate[0], subjPlate[1]);
+    }
     P.repaint();
     var c = crop(cx, cy, w, h, zoom);
     window.__shots[name] = c.canvas.toDataURL('image/png');
@@ -211,6 +254,12 @@ const SETUP = `(function () {
     m.pixels = [c.canvas.width, c.canvas.height];
     m.note = note;
     m.state = engineState();
+    if (mobile) {
+      m.mobileFramed = [Math.round(cx), Math.round(cy)];
+      m.mobileCamera = M.__pinned();
+      M.__pinCamera(savedFocus[0], savedFocus[1]);
+      P.repaint();              /* the view is now byte-for-byte the one this call found */
+    }
     window.__meta[name] = m;
     return m;
   }
@@ -288,10 +337,29 @@ const SETUP = `(function () {
     return best;
   }
 
+  /* S38 - ON A PHONE THE PROJECTION IS PINNED FOR THE WHOLE RUN.
+   *
+   * The desktop board never moves, which is the reason a coordinate taken once (the rope's
+   * cellToScreen, say) is still valid four shots and two awaits later. The phone's follow-camera
+   * breaks that: a paint during any await slides the world and every stored coordinate goes stale
+   * -- the four LIVE rope crops stayed flagged for exactly that reason. So the phone run parks the
+   * camera on the board's centre square and leaves it there; shoot() moves it to frame each subject
+   * and puts it back. The projection is then as stable as the desktop's and every locator in this
+   * file keeps meaning what it says. */
+  var MOBILE = !!(window.SwoobahXLMobile && window.SwoobahXLMobile.active && window.SwoobahXLMobile.active()
+                  && window.SwoobahXLMobile.__pinCamera);
+  if (MOBILE) {
+    var midXY = B.cellToScreen((COLS / 2) | 0, (ROWS / 2) | 0);
+    var midP = toPlate(midXY[0], midXY[1]);
+    window.SwoobahXLMobile.__pinCamera(midP[0], midP[1]);
+    P.repaint();
+  }
+
   window.__cam = {
-    DT: DT, DPR: DPR,
+    DT: DT, DPR: DPR, mobile: MOBILE,
     fresh: fresh, reachesWhole: reachesWhole, walkTick: walkTick, pump: pump, walkReset: walkReset,
     shoot: shoot, compose: compose, engineState: engineState, findLava: findLava, findStone: findStone,
+    toPlate: toPlate, toCanvas: toCanvas,
     canvasSize: [cv.width, cv.height, DPR],
     cellToScreen: function (c, r) { return B.cellToScreen(c, r); },
     isWalkable: function (c, r) { return B.isWalkable(c, r); },
@@ -539,7 +607,11 @@ try {
     const laneCands = [];
     for (let r = 4; r < C.rows - 3; r++) for (let c = 6; c < C.cols - 6; c++) {
       const xy = C.cellToScreen(c, r);
-      if (xy[0] < 240 || xy[0] > C.cssSize[0] - 240 || xy[1] < 130 || xy[1] > C.cssSize[1] - 130) continue;
+      /* S38: the margin test keeps the crop off the plate's edge on the DESKTOP, where the whole
+       * board is on the canvas. On the phone the camera shows ~18 of 57 columns and shoot() frames
+       * whatever it is given, so the test would reject every candidate and the lane reference crop
+       * would silently go missing (it did: 39 PNGs instead of 41). */
+      if (!C.mobile && (xy[0] < 240 || xy[0] > C.cssSize[0] - 240 || xy[1] < 130 || xy[1] > C.cssSize[1] - 130)) continue;
       if (C.isWalkable(c, r) && C.isWalkable(c + 1, r) && C.isWalkable(c - 1, r)) laneCands.push({ c, r, xy });
     }
     laneCands.sort((a, b) => b.xy[1] - a.xy[1]);

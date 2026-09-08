@@ -1,0 +1,99 @@
+S38 ROPE — GATE PREDICTIONS, computed off the shipped sheets with the gate's own geometry
+  BEFORE any Chrome run.   Harness: _predict-rope-gates.py   ROUND 2 (peg materials + the
+  restated 1b/7a/7b/7c)   2026-09-08
+
+===============================================================================================
+A · CALIBRATION — the harness on the S37 sheets _qa-xl-play.mjs actually measured
+    (output/rope-s38/s37-ref/, restored from git HEAD). If it cannot reproduce a real run,
+    none of its predictions are worth anything.
+
+                        harness      real S37 run      error
+      1b contrast        2.94:1        2.95:1           0.3 %
+      7a distance       109.2         107.3             1.8 %
+      7b ratio            x2.71         x2.62           3.4 %
+      deadrope 7a        65.2          82.9            21   %   harness is PESSIMISTIC here: it
+      deadrope 7b         x2.06         x1.86          11   %   omits the lava bounce and the
+                                                                appendix glow, both of which
+                                                                lift the live state.
+
+===============================================================================================
+B · THE RESTATED ASSERTIONS — 1b / 7a / 7b on the rope's OWN INK MASK, plus the new 7c.
+
+    Why they were restated: meanRing(0.341..0.451 cells) returns the MEAN COLOUR of a fixed
+    annulus, so all three were really measuring "how much of one ring does this object fill".
+
+        ring ink 20 %  (one slack cord across the square)   1b 1.19:1   7a ~30
+        ring ink 80 %                                       1b 2.36:1   7a ~102
+        ring ink 90 %  (the S38 span)                       1b 2.33:1   7a ~109
+        ring ink 97 %  (the S37 coil)                       1b 2.94:1   7a ~109
+
+    i.e. the old form fails any rope that is not a filled disc, on arithmetic alone — it forbids
+    the art director's own brief. It also nearly bit this build for real: with the darker pegs of
+    round 2 the OLD annulus 1b came in at 1.97 (floor 2.00) and the OLD annulus deadrope 7b at
+    2.31 (had to stay under 2.20). Both are artefacts of daylight in the sample, not of the art.
+
+    The mask: the served sheet's alpha at the frame the engine is showing, mapped into canvas
+    pixels by inverting drawRope's transform. No colour enters it, so the colour assertions
+    measured through it stay falsifiable — which `flatrope` proves.
+
+    case                              7c %      1b       7a       7b   deadrope 7a / 7b
+    S37 shipped coil                  77.8     2.76    110.0     2.76      58.7 / 1.97
+    S38 span  (THE PARENT RUN)        74.8     2.34    117.1     3.25      69.9 / 2.30
+    S38 + thincord (COIL 1.35→0.45)   11.6     2.23    116.7     3.24      67.8 / 2.27
+    S38 + flatrope (flat dead ink)    74.8     1.03    201.1    18.59     154.2 /13.15
+
+    FLOORS, and where each comes from:
+      1b  WCAG >= 2.00   UNCHANGED — same strength as before, on cleaner pixels.
+                         parent 2.34 (margin 0.34) · S37 2.76 · flatrope 1.03 RED.
+      7a  dist  >= 100   UNCHANGED — the units did not change, only the sample.
+                         parent 117.1 (margin 17) · S37 110.0 · deadrope 69.9 RED (margin 30).
+      7b  ratio >= 2.60  RAISED from 2.20, and it HAD to be. Off the annulus both states were
+                         mixed with bare lane, which pulled the ratio toward 1; on the ink there
+                         is no lane in either number and the same ignition reads larger. At 2.20
+                         the `deadrope` control measures 2.30 and would have gone GREEN — the
+                         control would have lost its grip the moment the gate was restated.
+                         2.60 clears parent 3.25 (0.65) AND the S37 coil 2.76 (0.16) and fails
+                         the control at 2.30 (0.30). The S37 margin is the one that matters: a
+                         floor only the new art can clear is tuned to the art, not to the claim.
+      7c  ink   >= 45 %  NEW. 0.6 x the 74.8 % this object measures, per the brief. Parent is
+                         30 points clear; `thincord` at 11.6 % is 33 points under. The S37 coil
+                         also passes (77.8 %), so it is not a floor built around one object.
+
+    CONTROLS (16 -> 18; PLANNED_CORE 53 -> 54, so the gate is 54 + 18 = 72):
+      deadrope  live rope painted cold grey        must redden 7a/7b   -> 69.9 / 2.30   RED,RED
+      thincord  ROPE_ART_COIL_CELLS 1.35 -> 0.45   must redden 7c      -> 11.6 %        RED
+                (also trips 1b's separate 60 % footprint-CHANGE term; expected, and it does not
+                 make 7c redundant — that term is defeated by a lane-coloured rope and 7c is not)
+      flatrope  dead sheet painted flat #3a1936    must redden 1b      -> 1.03:1        RED
+                (7a/7b go UP, 201 / 18.6 — a black rope igniting is a bigger change than a stone
+                 one, which is exactly why "visible" and "ignited" cannot be one assertion)
+
+===============================================================================================
+C · MEASURED ON THE FILES THAT SHIP (tools/build-props.py, all 120 frames of all four sheets)
+
+    4a  opaque px (alpha > 200) above 0.778 cells .................. 0    (must be 0)
+    4a  opaque px inside one of the FOUR pellet discs .............. 33
+          restated against a BASELINE rather than against zero: the SHIPPED S37 coil measures 50
+          (drop.png f21, its own sheets from git, same code) and gate 4a is green on it in every
+          run since S37. 33 <= 50, so this object makes no new claim on the pellet budget.
+          The earlier "(must be 0)" was the wrong bar stated with false confidence.
+    4a  opaque ink reach: 0.660 cells lateral (S37 coil 0.691), 0.504 below (shadow 0.615)
+    3b  contact-shadow region: constants UNCHANGED and the ink is inside the ellipse on both
+        axes, so the +-14 tolerance samples the same pixels. No change predicted.
+    alpha(live) == alpha(dead): 30/30 drop, 30/30 hang — asserted, the build fails otherwise.
+
+===============================================================================================
+D · COLOUR   (cohesion: dead Lab L <= 55 around #8c644d, live brighter than dead)
+
+    S38 dead sheet ink median   rgb(108,73,64)   Lab L 34.6  a 13.7  b 11.4  hue 40 deg
+    S38 dead through the mask   rgb(120,83,67)   Lab L ~38
+    S37 dead through the mask   rgb(132,94,73)   Lab L ~44.9
+        — the shipped S37 rope was ALREADY 44.9, not the 72.7 the review reported; that came off
+          the 29x5 sliver mask the reviewer himself flagged as inadmissible (S37 CLOSE 5.4).
+    hero L 70.6.  live > dead: 7b x3.25 on the same pixels.
+    ROPE_DEAD_STROKE re-measured to #775343 (the masked dead mean); 1b floor is <= 55 away.
+
+===============================================================================================
+E · WHAT THE HARNESS DOES NOT MODEL
+    drawLavaBounce (per-cell, only within 5 px of lava) and the appendix glow. Both lift the LIVE
+    state, so every 7a/7b prediction is a floor and every control prediction is a ceiling.

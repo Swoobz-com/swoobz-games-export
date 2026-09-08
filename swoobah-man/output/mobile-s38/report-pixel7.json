@@ -1,0 +1,181 @@
+{
+  "viewport": [
+    412,
+    915,
+    2.625
+  ],
+  "thief": {
+    "home": [
+      28,
+      23
+    ],
+    "away": [
+      1,
+      1
+    ],
+    "dpr": 2.6262135922330097,
+    "changedPx": 11571,
+    "inkBoxDevice": [
+      101,
+      158
+    ],
+    "inkBoxCSS": [
+      38.45841035120148,
+      60.16266173752311
+    ],
+    "cellCSS": 23.36409859674139
+  },
+  "fps": {
+    "n": 120,
+    "avgMs": 20.17,
+    "p95Ms": 24.6
+  },
+  "targets": [
+    {
+      "id": "bet-down",
+      "w": 44,
+      "h": 44,
+      "top": 52
+    },
+    {
+      "id": "bet-up",
+      "w": 44,
+      "h": 44,
+      "top": 52
+    },
+    {
+      "id": "go",
+      "w": 140,
+      "h": 44,
+      "top": 52
+    },
+    {
+      "id": "helpbtn",
+      "w": 44,
+      "h": 44,
+      "top": 52
+    },
+    {
+      "id": "pad-up",
+      "w": 64,
+      "h": 64,
+      "top": 741
+    },
+    {
+      "id": "pad-left",
+      "w": 64,
+      "h": 64,
+      "top": 776
+    },
+    {
+      "id": "pad-right",
+      "w": 64,
+      "h": 64,
+      "top": 776
+    },
+    {
+      "id": "pad-down",
+      "w": 64,
+      "h": 64,
+      "top": 811
+    }
+  ],
+  "walking": {
+    "cell": [
+      55,
+      25
+    ],
+    "cellCSS": 23.607966352951355,
+    "boardFrac": 0.6601092896174864,
+    "legend": {
+      "h": 26,
+      "scrollW": 412,
+      "clientW": 412,
+      "wraps": false,
+      "text": "DOTS LEFTDOTS438\n        BOARDS0\n        ROPEDROPPED · DEAD UNTIL 1.000xDEAD < 1.000x"
+    },
+    "labelPx": {
+      "k": "11px",
+      "v": "15px"
+    },
+    "bannerBox": [
+      0,
+      0,
+      0
+    ],
+    "canvasCSS": [
+      412,
+      604
+    ],
+    "mobile": {
+      "on": true,
+      "zoom": 3.9507967722599595,
+      "camPlate": [
+        2420.5363991451727,
+        1225.2560023965634
+      ],
+      "reduced": false,
+      "targetCellCss": 20.5,
+      "thiefBodyPerCell": 2.008
+    },
+    "banner": "",
+    "rope": {
+      "dropped": true,
+      "cell": [
+        50,
+        0
+      ],
+      "live": false
+    },
+    "phase": "runup"
+  },
+  "banner": {
+    "cell": [
+      50,
+      1
+    ],
+    "cellCSS": 17.18299771233811,
+    "boardFrac": 0.6601092896174864,
+    "legend": {
+      "h": 26,
+      "scrollW": 412,
+      "clientW": 412,
+      "wraps": false,
+      "text": "DOTS LEFTDOTS417\n        BOARDS0\n        ROPELIVE · WALK INTO ITLIVE · WALK IN"
+    },
+    "labelPx": {
+      "k": "11px",
+      "v": "15px"
+    },
+    "bannerBox": [
+      203,
+      38,
+      104
+    ],
+    "canvasCSS": [
+      412,
+      604
+    ],
+    "mobile": {
+      "on": true,
+      "zoom": 3.9507967722599595,
+      "camPlate": [
+        2126.84402871485,
+        344.9926405596051
+      ],
+      "reduced": false,
+      "targetCellCss": 20.5,
+      "thiefBodyPerCell": 2.008
+    },
+    "banner": "THE BUSTER GOT YOU",
+    "rope": {
+      "dropped": true,
+      "cell": [
+        50,
+        0
+      ],
+      "live": true
+    },
+    "phase": "game"
+  }
+}

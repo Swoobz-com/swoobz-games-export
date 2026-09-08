@@ -190,14 +190,49 @@
   /* ── THE VIEW: contain-fit the plate into the canvas, centred ───────────── */
   var view = { x: 0, y: 0, w: 0, h: 0, scale: 1 };
 
+  /* S38 THE PORTRAIT FOLLOW-CAMERA lives HERE and nowhere else.
+   *
+   * Every projected coordinate in the whole game -- the plate blit, the pellets, the cast, the
+   * rope, the plaque, the contact shadows -- is derived from `view`. So a camera is a change to
+   * `view` and to nothing else: multiply the contain-fit scale by a zoom, and place the plate so
+   * that one plate-space point (CAM.fx, CAM.fy, in PLATE pixels) sits at the middle of the canvas.
+   * No draw function learns that a camera exists.
+   *
+   * CAM.on is false everywhere except a portrait phone, and when it is false the three original
+   * lines run untouched -- that is what keeps the desktop board byte-identical. */
+  var CAM = { on: false, zoom: 1, fx: PLATE_W / 2, fy: PLATE_H / 2 };
+
   function layout(cw, ch) {
     var s = Math.min(cw / PLATE_W, ch / PLATE_H);
+    if (CAM.on) s *= CAM.zoom;
     view.scale = s;
     view.w = PLATE_W * s;
     view.h = PLATE_H * s;
-    view.x = Math.round((cw - view.w) / 2);
-    view.y = Math.round((ch - view.h) / 2);
+    if (!CAM.on) {
+      view.x = Math.round((cw - view.w) / 2);
+      view.y = Math.round((ch - view.h) / 2);
+      return view;
+    }
+    /* the focus point at the middle of the window, then clamped so the plate can never leave a
+     * gap: an edge of the world is a hard stop, not a black band. An axis the plate is smaller
+     * than falls back to the centred contain-fit for that axis. */
+    view.x = view.w <= cw ? Math.round((cw - view.w) / 2)
+      : Math.round(Math.min(0, Math.max(cw - view.w, cw / 2 - CAM.fx * s)));
+    view.y = view.h <= ch ? Math.round((ch - view.h) / 2)
+      : Math.round(Math.min(0, Math.max(ch - view.h, ch / 2 - CAM.fy * s)));
     return view;
+  }
+
+  /** S38: the ONLY camera API. `{on, zoom, fx, fy}` in PLATE pixels; omitted keys keep their
+   *  value. Returns the live struct so a caller can read back what it set. */
+  function camera(opts) {
+    if (opts) {
+      if (opts.on !== undefined) CAM.on = !!opts.on;
+      if (opts.zoom !== undefined) CAM.zoom = opts.zoom;
+      if (opts.fx !== undefined) CAM.fx = opts.fx;
+      if (opts.fy !== undefined) CAM.fy = opts.fy;
+    }
+    return CAM;
   }
 
   /** Board-space in UNIT coordinates (0..1 across the painted floor) -> canvas px. */
@@ -595,7 +630,7 @@
     CORNERS: CORNERS, MAP: MAP, MOVE: MOVE, LAVA: LAVA,
     counts: MAP.counts, hash: MAP.hash,
     load: load, draw: draw, drawGrid: drawGrid, drawBoardMarks: drawBoardMarks,
-    layout: layout, view: view,
+    layout: layout, view: view, camera: camera,
     unitToCanvas: unitToCanvas, moveToCanvas: moveToCanvas,
     cellToScreen: cellToScreen, screenToCell: screenToCell, cellSize: cellSize,
     isWalkable: isWalkable, laneAt: laneAt, pelletAt: pelletAt,

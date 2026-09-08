@@ -1,6 +1,6 @@
 # HANDOFF — SWOOBAH MAN (the Pac-Man-shaped Original)
 
-For the next Fable 5.1 session. **Read 🟪 SESSION 37 CLOSE first — the zero-context brief: state, run-book, gate numbers, Tim's three decisions, the ordered next build list with acceptance tests, the week's learnings, where everything lives; then 🟦 SESSION 37 (COHESION: three judges on real renders, five builders — the cast now stands in the world's light: one sun from the magma, engine pre-light screens removed (they were 3 of the 4 rejects), lava-proximity bounce, one shadow rule, obsidian/bronze warden, ghosts re-cut in albedo, R rendered, the rope a real hanging cord with a rendered live sheet, CASHOUT a carved plate, the ghost house repainted; three gates restated WITH controls; play 69/69, camera 13/13; Tim decides warden obsidian-vs-bronze and ghost WCAG-vs-world; the MOBILE FRAME is the blocking non-art item), then 🟩 SESSION 36 (THE GLIDE: Tim called the S35 gait too bouncy; every walker now pulses once per cycle like a squid, half the frequency, 3.2 px instead of 5–7; E1 start squash halved; camera 13/13, play 68/68), then 🟥 SESSION 35 (art + motion QC then BUILT: the walks were dead and are re-rendered with a real gait at a 128 box, the product had zero specular pixels and the whole cast now has glossy materials + a five-light rig + shader rim, the ghosts have four clean colours and the hem bug is fixed, the MAP is graded in place with lava + ghost house stencilled, hit/tik flash bugs fixed with a new gate; camera 13/13, play 68/68 on the graded board; Tim has seen none of it), then 🟧 SESSION 34 (EVERY character has its own Blender rig now — warden search/lunge/caught/withdraw, ghosts taunt/sprint/strike/spook in four colours, shared bboxes with compensated radii; the 1b/7a rope flake was a LILAC SQUARE = drawImage on an undecoded sheet, fixed with litSprite; camera 13/13, play 68/68; Tim has not seen any of it in the browser yet), then 🟨 SESSION 33 (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+For the next Fable 5.1 session. **Read 🟧 SESSION 38 first (the S37 build list built: rope as a flaked span + the gates restated on its own ink (play 72/72), the warden's shadow derived from the sheets, bone ghost, honest QC instruments, THE MOBILE FRAME as a portrait follow-camera — reviewer APPROVED_WITH_NOTES; Tim has seen none of it; his decisions §4), then 🟪 SESSION 37 CLOSE — the zero-context brief: state, run-book, gate numbers, Tim's three decisions, the ordered next build list with acceptance tests, the week's learnings, where everything lives; then 🟦 SESSION 37 (COHESION: three judges on real renders, five builders — the cast now stands in the world's light: one sun from the magma, engine pre-light screens removed (they were 3 of the 4 rejects), lava-proximity bounce, one shadow rule, obsidian/bronze warden, ghosts re-cut in albedo, R rendered, the rope a real hanging cord with a rendered live sheet, CASHOUT a carved plate, the ghost house repainted; three gates restated WITH controls; play 69/69, camera 13/13; Tim decides warden obsidian-vs-bronze and ghost WCAG-vs-world; the MOBILE FRAME is the blocking non-art item), then 🟩 SESSION 36 (THE GLIDE: Tim called the S35 gait too bouncy; every walker now pulses once per cycle like a squid, half the frequency, 3.2 px instead of 5–7; E1 start squash halved; camera 13/13, play 68/68), then 🟥 SESSION 35 (art + motion QC then BUILT: the walks were dead and are re-rendered with a real gait at a 128 box, the product had zero specular pixels and the whole cast now has glossy materials + a five-light rig + shader rim, the ghosts have four clean colours and the hem bug is fixed, the MAP is graded in place with lava + ghost house stencilled, hit/tik flash bugs fixed with a new gate; camera 13/13, play 68/68 on the graded board; Tim has seen none of it), then 🟧 SESSION 34 (EVERY character has its own Blender rig now — warden search/lunge/caught/withdraw, ghosts taunt/sprint/strike/spook in four colours, shared bboxes with compensated radii; the 1b/7a rope flake was a LILAC SQUARE = drawImage on an undecoded sheet, fixed with litSprite; camera 13/13, play 68/68; Tim has not seen any of it in the browser yet), then 🟨 SESSION 33 (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
 then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
 ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
 current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
@@ -177,6 +177,131 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 `spec-vs-artwork-agreement-gate`.
 
 ---
+
+# 🟧 SESSION 38 (2026-09-08) — THE S37 BUILD LIST, BUILT: rope as a flaked span (no more vessel), the gates restated on the rope's OWN ink, the warden's shadow derived from the sheets, bone ghost, the QC instruments made honest, and THE MOBILE FRAME (a portrait follow-camera). Read this first.
+
+*Orchestrator Fable 5.1 steering five builders (opus ×4, sonnet ×1) + two judges (taste-guardian, end-to-end-cohesion-reviewer) on real
+renders. HEAD at open = `41771627` (S37 CLOSE). Tim was NOT present — every "approved" below is a judge's eye, not his; his three
+decisions (§4 of S37 CLOSE) are still open and one of them now gates the ghost-white endgame. Tim writes Dutch and English; reply in
+whichever he used. Money files `js/xlround.js` + `js/xlmath.js` untouched (nobody opened them). Judges' verdicts: `docs/COHESION-S38-final.md`.*
+
+## 0 · What changed, in one paragraph
+Every item of S37 CLOSE §5 (1–6) was built and independently re-judged: **the rope** is no longer a coil (taste: "the vessel read is
+dead"; the S37 control silhouette reads padlock) — it is a 3-strand braid made fast to a basalt peg, a slack span to a second peg at a
+different depth, and a tail flaked in two passes, with a real lay length (a lump every 8 px; S37's 1.9 px pitch was below the sampling
+limit and rendered as grain); dead ink Lab L 34.6, live unmistakably brighter. **The play gate's 1b/7a/7b were restated on the rope's own
+ink mask** (the old annulus measured how much of a fixed ring the S32 coil filled — it forbade the art director's own brief) with a new
+coverage assertion 7c and two new controls; **play 72/72 · 18 controls red**. **The walking warden no longer floats**: his shadow drop
+was a hand constant from S32 never re-derived after S37 moved his lift; every actor's drop is now derived per facing from the sheets'
+measured foot lines (`ART_FOOT_FRAC`, written by `tools/foot-lines.py`), `_qa-warden-shadow.mjs` 6/6 + control. **Ghost-white is a bone**
+(hue gap to the hero 3° → 7°, all six pairs ΔE00 ≥ 20) — as far as the cast permits while "cyan" renders green. **`tools/cohesion-qc.py`**
+cuts the rope by alpha template (masks 733/1067 px, was a 29×5 sliver) with a control, and its §1c cast rows are a near/far half split
+(warm = positive). **THE MOBILE FRAME**: `boardxl.html` on a phone is a portrait FOLLOW-CAMERA — board window 66 % of the height edge to
+edge, thief delivered at 46.9 CSS px (was 3–4; desktop delivers 38.5), money strip top (Tim's S28 ruling), one legend row at 375/390/412,
+d-pad band bottom + swipe, 44×44 targets, banner a centred pill, `prefers-reduced-motion` honoured; desktop canvas diff **0 of 1,169,728 px**
+under a control that can fail. Reviewer: **APPROVED_WITH_NOTES — "one world on both surfaces, for the first time including the phone."**
+
+## 1 · Run-book (unchanged from S37 CLOSE §1, plus)
+```
+CAM_PORT=5188 node _qa-warden-shadow.mjs      # 6/6 (+ --control → W3 red). The gate needs CAM_PORT; default 5199 has no server.
+node _qa-xl-play.mjs                          # 72/72 = 54 core + 18 controls · 616 s · the tool backgrounds it, it completes
+CAM_PORT=5188 CAM_OUT=output/cohesion-s38/ node _cam-cohesion-s37.mjs             # desktop set (43 PNGs)
+QC_CAP=cohesion-s38 python tools/cohesion-qc.py [--control]                       # NB QC_CAP is RELATIVE TO output/
+python tools/foot-lines.py --write            # re-derives ART_FOOT_FRAC into js/xlplay.js after ANY walk-sheet change (idempotent)
+python _predict-rope-gates.py                 # predicts 1b/7a/7b/7c + the three rope controls off the sheets before Chrome
+python tools/rope-silhouette.py               # the silhouette-at-target-size test (30 px / 17 px) — run BEFORE shading any prop
+SWOOBAH_ROPE=s37 …blender-props.py            # byte-identity control: the S37 coil
+```
+Gate numbers at close: play **72/72** (1b 2.08:1 — the thinnest margin, floor 2.00 · 1c dL* +18.0 · 7a 118.0 · 7b ×3.51 (floor 2.60) ·
+7c 72.4 % (floor 45) · 4a 458→458 · 13k 64/64 · controls `thincord` → 1b/7a/7c red, `flatrope` → 1b red, `deadrope` → 7a/7b red) · camera
+13/13 · ghost-trace 6/6 · hunter-clip 8/8 · hit-visible 5/5 · warden-shadow 6/6 · art-qc unchanged residuals · cohesion-qc desktop
+`output/qc-s38/run-s38.txt`.
+
+## 2 · What each builder found (the records)
+- **Rope** (`docs/ROPE-S38.md`, `output/rope-s38/`): a bare catenary CANNOT pass a mean-annulus gate (predicted 1b 1.19:1, 7a ≈ 30 —
+  one cord covers ~20 % of the ring), so the object keeps a compact 1.35-cell mass as a FLAKE, not a coil. Three tool defects closed:
+  px-per-cell sniffed from the bottom 45 % of the bbox; the alpha ramp faded with height only (pellet budget is RADIAL → now 2-D); the
+  S28 law was checked on the one frame of 120 that could not fail. Pegs: three albedo edits changed NOTHING (rim 0.42 + gloss lit the
+  whole silhouette — "an edit that changes nothing is the wrong knob"); surface separated them (matte, seamless, rim 0.10×). The rig
+  makes a post LIGHTER than the cord — only `s37_body_exposure` reverses that (rig change, not material). `build-props.py` 4a assertion
+  restated as "no worse than the S37 baseline" (S37 coil 50 opaque px in a pellet disc on drop f21; S38 33).
+- **Gates** (`_qa-xl-play.mjs`): 1b = alpha-weighted rope ink vs the bare lane (WCAG ≥ 2.00, unchanged floor); 7a/7b on the intersection
+  of the dead and live ink masks (mask from the served sheet's alpha through the inverted `drawRope` transform; `ropeInk()` throws if
+  `OUT_CELLS`/`PLANE_FOLLOW` move); 7b floor 2.20 → **2.60** because on the ink the same ignition reads larger and at 2.20 the `deadrope`
+  control went GREEN (2.30); 7c ink ≥ 45 % of the 1.0 r footprint (0.6× the measured 74.8 %; the S37 coil passes at 77.8 % so the floor is
+  not tuned to one object). `PLANNED_CORE` 53 → 54, controls 16 → 18.
+- **Shadow** (`output/shadow-s38/diagnosis.md`): `HUNTER_ART_SHADOW_DROP_CELLS 0.97` = S32's `0.34 − 1.38×0.859`; S37d moved the lift
+  0.440 → 0.1595 and the radius → his feet at 0.954/0.970 (L/R) while the ellipse top stayed at 0.658 — 0.30 cells / 4.5 px BEHIND his
+  body. Clip sheets were NOT the cause (search 0.05 from the walk). The reviewer's `ground.drop ≥ +0.05` had a CEILING of +0.039 for the
+  warden by construction (the ring contained the shadow and a different piece of map); the admissible number is `drop_local_frac`
+  (band under the footprint vs the same rows one body-width aside): warden-approach 15.9 → 28.6 %, search 10.8 → 17.3 %. Derived drops:
+  hunter U/D/L/R 0.895/0.957/1.266/1.282, ghost 0.934/0.860/0.919/0.889. Thief NOT wired to the table (1.18 is the rule to 0.03; the
+  camera gate rebuilds his ellipse from the scalar — a per-facing thief needs `pyBody()` in the same commit). The warden's shadow now
+  reaches 1.594 cells below his square in L/R — watch it if 4a ever counts dots with a Buster live. Gate W3 carries the control (all 8
+  facings 0.000, control −0.30); W4 stays green under the control on a D/U path — do not read that as the control passing. **`search`
+  exists only under script B** — the first harness forced script A and reported "stage null".
+- **Cast** (`output/cast-s38/README.md`, `PROBES.md`, `docs/PALETTE.md` §7): white `#c4a14a/#4d5f96` → `#a68c28/#6076ae` (bone: chromatic
+  yellow lit side, bluer shadow rung), 504 frames, box `[13,0,499,486]` held (union `(20,0,491,486)`), walk f0 alpha differs only in the
+  key's soft skirt (≤ 32/255, body bbox identical). 19 probes prove all three of the reviewer's doors collide: hue > 60 collapses the
+  cyan pair (green-teal at 155 owns 50–155), negative b* only passes by out-brighting the thief, −10 L drags hue onto the hero. Window
+  left: drawn hue 15–25. **Re-hue cyan out of green (Tim §4.3) and `hue > 60` opens.** The cyan-U sclera 5.9 % is a body-brightness
+  artefact (eye CORE 5.5 % invariant, contrast rises) — re-derive on the core before any render. `output/cast-s38/anchor-white.py`
+  (ceiling α ≤ 12 for white only; prints the count over the old ceiling — must stay 1).
+- **QC instrument** (`output/qc-s38/before.md`): the rope rows used a Lab colour cut whose seed claim ("the only steel/gold on a basalt
+  plate") was stale; `fit_silhouette()` re-read tiles at box 128 when the caller passed 256 (latent bug); `subject_defs()` hardcoded
+  desktop coordinates → mobile crops walked off the canvas (now prefers each capture's own `subjectScreen`); ghost walk masks were
+  fitted against `assets/ghost-<colour>/` (pre-S35 bbox) instead of `ghosts-small/`. Residual: the +8 px position control reads dE 2.3/7.7
+  on the S38 rope (self-flagged weak) — strengthen before rope QC rows are load-bearing. §1c cast rows may NOT be quoted as proof the
+  bounce lands (violet/taunt read anti-warm; the perpendicular control does not separate).
+- **Mobile** (`docs/MOBILE-FRAME-S38.md`, `js/xlmobile.js`, `js/boardxl.js` `CAM` + `B.camera()`, `boardxl.html`): every projected
+  coordinate derives from one `view` struct, so the camera is a change to `layout()` only — zoom the contain-fit scale, place one plate
+  point at the window centre, clamp so the plate covers the window (the black letterbox is gone by construction). Zoom is DERIVED: target
+  square = desktop's own 19.9 px (body = 2.008 × square from `SHARED-BBOX.json`). `walkIntent` is the one door into the walk (pad, swipe,
+  keys). Two defects fixed mid-build: the banner was over WORTH/BALANCE; bet buttons were 44×36 (a width-only census passes them).
+  Short/long legend spans (`DOTS LEFT`→`DOTS`, `DROPPED · DEAD UNTIL 1.000x`→`DEAD < 1.000x`) switched by CSS, both written by `renderHud`.
+  A centred pill needs `width:max-content` or it shrink-fits into the right half and wraps. Landscape phone still gets the desktop frame.
+  Real-phone fps NOT measured (1.4 ms JS/frame under emulation; the 20 ms rAF interval is emulation overhead — do not quote it).
+
+## 3 · Learnings (banked in ~/.claude/memory: `gate-fixed-region-sample-encodes-old-art`, `portrait-follow-camera-for-landscape-board`,
+appended to `recorded-constants-go-stale-rederive` and `rim-light-is-a-shader-on-bodies-of-revolution`)
+- A fixed sample region smuggles the old object's SHAPE into a colour claim; restate on the object's own alpha mask + a separate coverage
+  number + controls that each fail exactly one thing; re-derive the floors (the poison control went green at the old one).
+- A hand constant derived from two other constants is orphaned the day either moves — derive it from the asset in a tool, and let the
+  gate measure the same thing in the page.
+- A metric can have a ceiling below its floor by construction — forward-model the metric before chasing it.
+- An edit that changes nothing is the wrong knob, not a weak one.
+- Art wins are cancellable by layout, and layout is fixable without art: a camera on the one view struct.
+- Every capture tool whose phone coordinates predate the camera is now blind (19/39 flagged) — re-shoot after re-teaching it.
+- Two S37 reviewer numbers (dead-rope L 72.7, the +0.05 drop floor) were instrument artefacts; both builders REPRODUCED them before
+  overturning them. That is the standard.
+
+## 4 · Decisions for Tim (unchanged + one new coupling; ask with pictures)
+1. Warden obsidian vs bronze — `output/cast-s38/warden-obsidian-vs-bronze.png` (NB its "phone delivers this" row assumes the OLD 7 px
+   cells; with the follow-cam a phone delivers ~23 px/cell, so the 4× row is the honest phone view).
+2. Ghosts lit by the world vs the 3.0 WCAG floor.
+3. The "cyan" ghost renders green (hue ~126) — rename or re-hue. **Re-hueing it is also what frees ghost-white to become a true bone.**
+4. NEW: the mobile d-pad as a BAND (66 % board) vs a FLOATING pad (~80 % board, a hand over the world) — taste call, see
+   `docs/MOBILE-FRAME-S38.md` §9; and pad-vs-swipe as primary.
+
+## 5 · Next (ordered)
+1. TIM LOOKS — desktop `output/cohesion-s38/cast-vs-plate-detail-4x.png` + `detail-rope-{dead,live}-4x.png`; phone `output/mobile-s38/pixel7-2-walking.png`
+   (open 5188 `/boardxl.html` in a phone viewport). Then his four decisions.
+2. Rope QC position control (dE floor per subject or a wrong-frame template control); live-mask halo asymmetry (1067 vs 733 px) noted.
+   Also: on the phone the rope is 31 CSS px of ink next to a 47 px thief (orchestrator's eye on `pixel7-3-rope.png`) — its mass is capped at
+   `ROPE_ART_COIL_CELLS 1.35` by the radial pellet budget; if Tim wants it bigger the room is in the appendix's dot spacing, not in the sprite.
+3. Cyan-U sclera on the eye-core metric (probably wontfix once measured).
+4. Thief per-facing drop + `pyBody()` in the camera gate (one line + one gate) if anyone touches his walk sheets.
+5. Real-phone fps; landscape-phone frame; `prefers-reduced-motion` beyond the camera (still nowhere else).
+6. The older list: warden lunge / ghost strike key values, pellet spin (R6), the cap moment, `build-boardmap.mjs` spawn drift, server-seed chain, 11e.
+
+## 6 · Where things live
+`docs/ROPE-S38.md` · `docs/MOBILE-FRAME-S38.md` · `docs/COHESION-S38-final.md` · `docs/PALETTE.md` §7 · `output/shadow-s38/diagnosis.md` ·
+`output/qc-s38/` · `output/cast-s38/` · `output/rope-s38/` · `output/mobile-s38/` · `output/cohesion-s38/` (+ `-mobile/`, see §7) ·
+`output/_s38-playgate.txt`. Tools new: `tools/foot-lines.py`, `tools/rope-silhouette.py`, `_predict-rope-gates.py`. Blender: `S38_ROPE`,
+`S38_PEG`, `S38_ROPE_LIVE` in `tools/blender-props.py`; white albedo in `tools/blender-cast.py`.
+
+## 7 · Mobile cohesion capture
+`output/cohesion-s38-mobile/` is VALID (41 PNGs, 0 flagged) after `_cam-cohesion-s37.mjs` learned the follow-cam in its `if (mobile)` branch only: subjects framed in PLATE space (a camera cannot move it), the phone camera pinned there via the new harness seam `SwoobahXLMobile.__pinCamera(px, py)` (plate-space focus; no actor moves; `animating()` reports false while set so a harness repaint is synchronous), the found view restored after every shot, and the projection pinned for the whole phone run (a paint during any await slid the world and stalled every stored coordinate — that is what kept the four live-rope crops red). Desktop branch untouched: all 39/39 crop rectangles identical to the shipped set (`output/mobile-s38/desktop-rects-control-meta.json`; PNG bytes differ on the same 31 files two runs of the SAME code differ on — per-load cast phase — so geometry is the admissible evidence). Rope on the phone: `output/mobile-s38/pixel7-3-rope.png`, LIVE, 31.4 CSS px of opaque rope ink at the rope square vs 25.9 on desktop (1.21×). The other phone frames (lobby/walking/banner) predate the S38 rope in the distance; only `pixel7-3-rope.png` and the cohesion mobile set are post-rope. Camera gate re-run on the final tree 13/13; play gate re-run `output/_s38-playgate-final.txt`.
 
 # 🟪 SESSION 37 CLOSE (2026-09-08) — ZERO-CONTEXT BRIEF FOR THE NEXT FABLE 5.1 SESSION. Read this first, top to bottom.
 

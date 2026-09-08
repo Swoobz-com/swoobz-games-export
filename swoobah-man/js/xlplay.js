@@ -500,7 +500,7 @@
   /* S37f - FOLLOWS THE PAINT, as the note above requires. The rope builder's warm-stone sheet
    * moved the drawn annulus to rgb(141,100,76) and 1b read 30.4 away from '#7f5d66' - inside the
    * 55 ceiling, but this constant's whole job is to notice when the art moves, and it had. */
-  var ROPE_DEAD_STROKE = '#8d644c';   // S37f: was '#7f5d66'. S37: the moon came off (ROPE_DEAD_LIGHT_ALPHA 0.40 -> 0) and the coil got a contact shadow, so 1b's annulus re-measured (127,93,102) — the constant follows the paint, exactly as the note above requires. Was '#9a93aa' (S32, the same annulus under the 0.40 screen, 154,147,170); '#7a576c' for the S28 braid
+  var ROPE_DEAD_STROKE = '#775343';   // S38: was '#8d644c'. Re-measured, as the note above requires, and re-measured a SECOND time when 1b moved off the fixed annulus onto the rope's own ink mask — which is the point of the note: this constant follows whatever 1b actually samples. Through the ink mask the S38 dead rope reads (119.6, 83.1, 67.2) (_predict-rope-gates.py run38). The interim annulus value was (115.5, 83.5, 71.8) — barely different, because the pegs darkened at the same time the daylight stopped diluting, and the two nearly cancelled. S37f: was '#7f5d66'. S37: the moon came off (ROPE_DEAD_LIGHT_ALPHA 0.40 -> 0) and the coil got a contact shadow, so 1b's annulus re-measured (127,93,102) — the constant follows the paint, exactly as the note above requires. Was '#9a93aa' (S32, the same annulus under the 0.40 screen, 154,147,170); '#7a576c' for the S28 braid
   var ROPE_DEAD_FILL = 'rgba(9,11,16,0.72)';
   var ROPE_DEAD_WIDTH_FRAC = 0.34;
   /* S37 · THE ROPE IGNITES, IT DOES NOT TURN INTO A UI ICON.
@@ -592,17 +592,25 @@
    * plate mid-run, and the plate comes back filtered slightly differently. It is
    * a real defect and not a gate quirk: it is the whole board flickering by a
    * shade the first time a rope is on screen. */
-  /* S32 (2026-09-05): THE ROPE IS NOW TWO SHEETS from the Blender rig (tools/blender-props.py,
-   * assets/rope/manifest.json): `drop.png` plays ONCE from the rope-drop event — the rope falls in
-   * straight, hits the square at frame 10 and piles into its coil while the shaft keeps coming —
-   * then `hang.png` loops (a sway, the magma seams pulse). Both share one bbox so the COIL CENTRE
-   * sits at the same tile fraction in every frame; that fraction is the anchor below, measured by
-   * build-props.py (the scene origin projected through the fixed camera), not guessed. The frame
-   * index is a function of play.clockMs and play.ropeDropAtMs only (13k: same picture two runs). */
+  /* S32 (2026-09-05): THE ROPE IS TWO SHEETS from the Blender rig (tools/blender-props.py,
+   * assets/rope/manifest.json): `drop.png` plays ONCE from the rope-drop event, then `hang.png`
+   * loops. Both share one bbox so the ANCHOR sits at the same tile fraction in every frame; that
+   * fraction is measured by build-props.py, not guessed. The frame index is a function of
+   * play.clockMs and play.ropeDropAtMs only (13k: same picture two runs).
+   *
+   * S38 · WHAT THE SHEETS NOW DRAW. Not a coil. A slack span between two basalt pegs driven into
+   * the apron at different DEPTHS (so the line crosses the lane at an angle), with the tail beyond
+   * the far peg flaked in two passes on the stone under it and daylight between the span and the
+   * pile. `drop.png` is that rope being paid out: every point of the cord has its own landing time,
+   * early at the pegs and late at the free end, so it whips down instead of arriving rigid; the
+   * pegs never move in either clip because they were driven in before the rope was thrown.
+   * `hang.png` sways the SPAN only, zero at both pegs, so hang frame 0 is the drop's last frame
+   * exactly. Silhouette-tested at 30 px and 17 px before any material was chosen
+   * (output/rope-s38/silhouette-*.png; the S37 coil is in there as the control and reads as a key). */
   var ROPE_ART_DROP_SRC = 'assets/rope/drop.png';
   var ROPE_ART_HANG_SRC = 'assets/rope/hang.png';
   /* S37b · THE LIVE PAIR. The same two clips rendered again from the same blend, camera and rig
-   * with the seam ignited and a warm lamp inside the coil (tools/blender-props.py ROPE_S37_LIVE).
+   * with the seam ignited and a warm lamp inside the pile (tools/blender-props.py S38_ROPE_LIVE).
    * Same bbox, same scale, same anchor fractions, and alpha copied from the dead pair frame for
    * frame, so the footprint is identical and nothing moves when the rope catches. */
   var ROPE_ART_DROP_LIVE_SRC = 'assets/rope/drop-live.png';
@@ -611,11 +619,32 @@
   var ROPE_ART_COLS = 6;
   var ROPE_ART_FRAMES = 30;
   var ROPE_ART_FPS = 24;
-  var ROPE_ART_ANCHOR_X_FRAC = 0.4949;    // the coil's centre, as a fraction of the TILE (manifest.anchor_tile_frac)
-  var ROPE_ART_ANCHOR_Y_FRAC = 0.7847;
-  var ROPE_ART_COIL_TILE_FRAC = 0.3570;   // how much of the tile's width the coil spans (manifest.coil_width_tile_frac)
-  var ROPE_ART_COIL_CELLS = 1.35;       // how wide the coil is drawn, in squares. STAYS 1.35: the nearest pellet is 0.778 squares away (S28); wider covers a dot that is still on the board. Tried 1.80 pushed 0.30 outward (S32) — the gate's core/annulus sit 0.11 squares apart around the CELL centre, so any offset breaks one of them; the rope's size lives in its shaft and seams, not the coil.
-  var ROPE_ART_OUT_CELLS = 0.0;         // the coil centre offset along outwardAt(); must stay 0 (see above)
+  /* S38 · THE THREE NUMBERS THE SHEET AND THE ENGINE HAVE TO AGREE ON, and the only writer of
+   * all three is tools/build-props.py (it regex-replaces these lines from assets/rope/manifest.json
+   * after every render). Edit them by hand and drawRope anchors a new sheet with an old fraction.
+   *
+   * The object is no longer a COIL — taste-guardian rejected the coil at the close of S37 ("a
+   * shaded coil reads as a vessel: teapot at 4x, padlock at 17 px") and S38 rebuilt it as a slack
+   * span between two basalt pegs with the tail flaked on the stone under it. The CONSTANT NAMES are
+   * kept because their MEANING is unchanged and renaming them would touch the gate, the manifest
+   * and this file at once for nothing: `..._COIL_CELLS` is and always was "how wide the object's
+   * own ink is drawn, in squares", and `..._COIL_TILE_FRAC` "what fraction of the 256 tile that
+   * ink occupies". Only the object inside them changed. */
+  var ROPE_ART_ANCHOR_X_FRAC = 0.4969;    // the anchor — the belly of the middle pass — as a fraction of the TILE (manifest.anchor_tile_frac)
+  var ROPE_ART_ANCHOR_Y_FRAC = 0.6318;
+  var ROPE_ART_COIL_TILE_FRAC = 0.7293;   // how much of the tile's width the object's ink spans (manifest.coil_width_tile_frac)
+  /* how wide the object's INK is drawn, in squares. STAYS 1.35, and the pellet reasoning behind it
+   * is unchanged BECAUSE THE FOOTPRINT DID NOT GROW: the nearest pellet is 0.778 squares away
+   * (measured over all 154 LEGAL_ROPE cells) and the S38 object's opaque ink reaches 0.660 squares
+   * to each side and 0.504 below the anchor, against the S37 coil's 0.675 and the contact shadow's
+   * 0.615 — narrower on both axes than the object gate 4a is already green on. Upward it is the
+   * S28 law that binds and tools/build-props.py now measures it on all 120 shipped frames rather
+   * than on one: 0 opaque px above 0.778 squares, and 0 opaque px inside any of the FOUR pellet
+   * discs (0.14 squares at 0.778 up, down, left and right — the sprite does not rotate, so all
+   * four have to be clear at once). Tried 1.80 pushed 0.30 outward (S32) — the gate's core and
+   * annulus sit 0.11 squares apart around the CELL centre, so any offset breaks one of them. */
+  var ROPE_ART_COIL_CELLS = 1.35;
+  var ROPE_ART_OUT_CELLS = 0.0;         // the object's centre offset along outwardAt(); must stay 0 (see above)
   /* S37 · HOW MUCH OF THE BOARD'S PLANE THE ROPE SPRITE TAKES. 0 = none, 1 = the full planeAxes()
    * basis. It is 0, and that is not a retreat from fix 4b — it is the measurement fix 4b was
    * missing.
@@ -746,7 +775,24 @@
    *
    * THE DECISION IS THE LIVE SHEET'S, NOT THE ENGINE'S: an ignited rope brighter than an inert one
    * costs nothing artistically and fixes both gates at ignite 0.30. Left at 0.30 and reported. */
-  var ROPE_LIVE_IGNITE_ALPHA = 0.30;   // 0.78 -> 0.90 (S32) -> 0.84 (S37) -> 0.30 (S37b). It used to be the thing that MADE the live rope, which is why it had to be near-opaque and why the live state was a flat ember lozenge with the braid and the coil crossing erased. The live state is now RENDERED (ROPE_ART_*_LIVE_SRC), so this is only the last nudge toward the declared ember — and the one thing that still makes the `deadrope` control bite on 7a. Predicted off the sheets with the gate's own annulus (0.341-0.451 cells) and its own distance formula: normal 127.4 apart at 0.30 (floor 100) against 131.2 at 0.00, and the control 82.9 (needs < 100) against 130.5 at 0.00. 0.20 is where the control stops biting (98.5); 0.30 is the highest value that still leaves 70 % of the rendered braid, and it is the value with margin on both sides.
+  /* S38 · 0.30 -> 0.36, AND THE REASON IS THE AIR UNDER THE SPAN.
+   *
+   * The S38 rope is a span between two basalt pegs with daylight under it, so its ink covers 89.6 %
+   * of the gate's annulus where the S37 coil covered 97.4 %. 7a and 7b read the MEAN of that ring,
+   * so both states are diluted by the missing 10 % and the DISTANCE between them shrinks with it:
+   * at the S37 material and ignite 0.30 the prediction was 7a 101.8 against a floor of 100.
+   * Swept on the shipped sheets with the gate's own geometry (_predict-rope-gates.py, calibrated
+   * to reproduce the S37 run within 4 % on all five numbers):
+   *       ignite 0.30 · sheet ×1.00   7a 101.8   7b 2.71   deadrope 73.6 / 1.83
+   *       ignite 0.30 · sheet ×1.08   7a 109.1   7b 2.94   deadrope 84.7 / 2.01
+   *       ignite 0.36 · sheet ×1.08   7a 110.6   7b 2.93   deadrope 77.2 / 1.89   <- shipped
+   *       ignite 0.42 · sheet ×1.16   7a 117.8   7b 3.11   deadrope 79.2 / 1.92
+   * The paragraph above still holds — the brightness is bought in the SHEET (tools/blender-props.py
+   * S38_ROPE_LIVE, the S37 ember ×1.08), and this constant moves by six points only because the
+   * `deadrope` control's grip on 7a IS this flat wash: at 0.30 with the brighter sheet the control
+   * came back to 84.7, and 0.36 buys 7.5 points of control margin for 1.5 points of 7a. Past ~0.42
+   * the wash starts painting the rendered braid out again, which is what S37b took it down for. */
+  var ROPE_LIVE_IGNITE_ALPHA = 0.36;   // 0.78 -> 0.90 (S32) -> 0.84 (S37) -> 0.30 (S37b) -> 0.36 (S38). It used to be the thing that MADE the live rope, which is why it had to be near-opaque and why the live state was a flat ember lozenge with the braid and the coil crossing erased. The live state is now RENDERED (ROPE_ART_*_LIVE_SRC), so this is only the last nudge toward the declared ember — and the one thing that still makes the `deadrope` control bite on 7a. Predicted off the sheets with the gate's own annulus (0.341-0.451 cells) and its own distance formula: normal 127.4 apart at 0.30 (floor 100) against 131.2 at 0.00, and the control 82.9 (needs < 100) against 130.5 at 0.00. 0.20 is where the control stops biting (98.5); 0.30 is the highest value that still leaves 70 % of the rendered braid, and it is the value with margin on both sides.
 
   /* THE APPENDIX. Tim, 2026-08-27: "die square wordt opgelicht, gloeiend warm
    * met gele kleur." It is drawn UNDER the rope and only while the rope is live,
@@ -1072,7 +1118,83 @@
    * most the pellet budget allows for an actor that is already lifted. */
   var GHOST_SHADOW_ALPHA = 0.42;        // S37: 0.22 -> 0.42, the thief's
   var GHOST_SHADOW_SIZE_FRAC = 1.0;     // S37: 0.8 -> 1.0, the thief's
-  var GHOST_SHADOW_DROP_CELLS = 0.90;   // S37: 0.30 -> 0.90 (see above)
+  var GHOST_SHADOW_DROP_CELLS = 0.90;   // S38: no longer drawn with — kept as the FALLBACK for
+                                        // shadowDrop() and as the S37 value the derivation replaced.
+
+  /* ── S38 · THE ONE SHADOW RULE, DERIVED FROM THE SHEETS ──────────────────────────────────────
+   *
+   * THE RULE, stated once for every actor: the contact ellipse's TOP EDGE sits on the sprite's
+   * own FOOT LINE. That is what the thief has always had — his drawn body ends 0.890 squares
+   * below his square and his ellipse's top edge is at 1.18 - 0.26 = 0.920, +0.030 — and it is
+   * why he stands on the board.
+   *
+   * WHAT WENT WRONG (S38 diagnosis, output/shadow-s38/diagnosis.md). The drop was a HAND
+   * CONSTANT per actor, derived once and then left behind by every re-render:
+   *   HUNTER_ART_SHADOW_DROP_CELLS 0.97 was derived in S32 as `0.34 - 1.38 * 0.859` — the S32
+   *     lift and the VISIBLE radius — and its own comment says "UNCHANGED by the shared box".
+   *     S37d then moved HUNTER_ART_LIFT_CELLS 0.440 -> 0.1595 and HUNTER_ART_RADIUS_CELLS
+   *     1.9092 -> 1.9806, which drops his feet to 0.954 (L) / 0.970 (R) squares. His ellipse's
+   *     top edge stayed at 0.658, i.e. 0.30 squares — 4.5 screen px — of it BEHIND his body,
+   *     with only the faint bottom tip of the ellipse on the stone. That is the "floating
+   *     warden": measured on the real render his contact band carried 0.321 of the ellipse
+   *     where the thief's carries 0.711.
+   *   GHOST_SHADOW_DROP_CELLS 0.90 was derived from `-0.42 + 0.771 * 1.85`, and BOTH of those
+   *     numbers were superseded in S37g (lift 0.5659, radius 1.8889).
+   *
+   * THE FIX. The foot line is MEASURED off the shipped sheets by `tools/foot-lines.py` — alpha
+   * > 0.75, eroded 2 px on the 128 tile, the MEDIAN over the set's frames (a shadow that bobbed
+   * with the walk would read as a bug), per facing because the warden's silhouette genuinely
+   * ends 0.39 squares lower in L/R than in U/D — and the engine derives the drop:
+   *
+   *     footCells = -LIFT + (2 * ART_FOOT_FRAC[set][facing] - 1) * RADIUS_CELLS
+   *     drop      = footCells + RY * SIZE_FRAC          <- the top edge lands on the foot line
+   *
+   * ⚠ ONLY THE WALK SETS ARE IN THE TABLE, and a clip does not move the shadow. A contact
+   * shadow marks the ground, and the taunt / spook / lunge / hit poses LEAVE the ground; letting
+   * the clip's own foot line drive the ellipse would make the shadow jump every time a one-shot
+   * fired. `tools/foot-lines.py` prints the clip rows for the record.
+   *
+   * ⚠ 13k. Pure function of the actor's FACING. No clock, no random, no read of the seal — a
+   * fake Buster and a real one walk the same path, so they face the same way and draw the same
+   * ellipse, byte for byte.
+   *
+   * ⚠ THE THIEF IS DELIBERATELY NOT WIRED TO THIS YET. PLAYER_SHADOW_DROP_CELLS 1.18 is already
+   * the rule to within 0.03 squares (his four facings derive 0.944 / 1.099 / 1.150 / 1.150), and
+   * the camera gate's 4a/4b read the exported SCALAR `PLAYER_SHADOW_DROP_CELLS` and rebuild the
+   * ellipse from it for all four facings — a per-facing thief needs `_qa-player-art.mjs`'s
+   * pyBody() changed in the same commit, and that gate could not be run from this seat. The
+   * table below carries his measured foot line so the swap is one line when it is. */
+  /* @generated tools/foot-lines.py */
+  var ART_FOOT_FRAC = {
+    'ghost': {
+      'D': 0.8086,
+      'L': 0.8242,
+      'R': 0.8164,
+      'U': 0.8281
+    },
+    'hunter': {
+      'D': 0.7031,
+      'L': 0.7812,
+      'R': 0.7852,
+      'U': 0.6875
+    },
+    'player': {
+      'D': 0.8516,
+      'L': 0.8672,
+      'R': 0.8672,
+      'U': 0.8047
+    }
+  };
+
+  /** The one shadow rule: the ellipse's top edge on the sprite's own foot line.
+   *  `set` is a key of ART_FOOT_FRAC (always a WALK set — clips do not move the ground),
+   *  `fallback` is the pre-S38 hand constant, used only if the table has no such row. */
+  function shadowDrop(set, facing, lift, radius, ry, fallback) {
+    var row = ART_FOOT_FRAC[set];
+    var f = row ? row[facing] : null;
+    if (typeof f !== 'number') return fallback;
+    return (-lift + (2 * f - 1) * radius) + ry;
+  }
 
   /* ── S37 · THE LAVA BOUNCE ───────────────────────────────────────────────────────────────────
    *
@@ -3105,9 +3227,12 @@
      * from this session the ghosts); the rope was the one object with nothing under it, which is
      * half of why it read as an icon composited on rather than an object lying on the cobbles.
      * SAME CONSTANTS as the thief's — PLAYER_SHADOW_FILL, PLAYER_SHADOW_RX/RY_CELLS — and it is
-     * drawn in BOTH states, because a coil of rope casts a shadow whether or not it will take
-     * you. Its half-width 0.62 squares is the coil's own radius (ROPE_ART_COIL_CELLS 1.35 / 2 =
-     * 0.675), so this is the object's footprint and not a disc guessed at. */
+     * drawn in BOTH states, because a rope casts a shadow whether or not it will take you. Its
+     * half-width 0.62 squares is the object's own ink radius (ROPE_ART_COIL_CELLS 1.35 / 2 =
+     * 0.675), so this is the footprint and not a disc guessed at. S38 left it alone on purpose:
+     * the new object's opaque ink reaches 0.660 to the side and 0.504 below the anchor, i.e.
+     * INSIDE this ellipse on both axes, so the shadow still lands under the thing that casts it
+     * and gate 3b's +-14 tolerance on this region is measuring the same pixels it always was. */
     ctx.save();
     ctx.fillStyle = PLAYER_SHADOW_FILL;
     ctx.beginPath();
@@ -3143,12 +3268,12 @@
       ctx.restore();
     }
 
-    var w = ROPE_ART_COIL_CELLS * s / ROPE_ART_COIL_TILE_FRAC;   // the coil spans COIL_TILE_FRAC of the tile
+    var w = ROPE_ART_COIL_CELLS * s / ROPE_ART_COIL_TILE_FRAC;   // the object's ink spans COIL_TILE_FRAC of the tile
     var h = w;                                                     // square tiles
     var fx = (sprite.frame % ROPE_ART_COLS) * ROPE_ART_BOX;
     var fy = Math.floor(sprite.frame / ROPE_ART_COLS) * ROPE_ART_BOX;
     ctx.save();
-    ctx.translate(x + out[0] * ROPE_ART_OUT_CELLS * s, y + out[1] * ROPE_ART_OUT_CELLS * s);   // the coil sits a little OUTWARD of the square (S32, ROPE_ART_OUT_CELLS)
+    ctx.translate(x + out[0] * ROPE_ART_OUT_CELLS * s, y + out[1] * ROPE_ART_OUT_CELLS * s);   // the object sits a little OUTWARD of the square (S32, ROPE_ART_OUT_CELLS)
     /* GRAVITY DOES NOT ROTATE.
      *
      * This used to `ctx.rotate(Math.atan2(out[0], -out[1]))`, which pointed the
@@ -3160,19 +3285,23 @@
      * A rope hangs downward whatever square it lands on, so the outward trick was
      * solving the dot problem with the wrong tool.
      *
-     * The dot problem is now solved where it belongs, in the ART: the sprite is
-     * cropped so the shaft reaches only ROPE_ART_SHAFT_CELLS above the coil,
-     * which is less than the 0.778 squares to the nearest pellet (measured over
-     * all 154 LEGAL_ROPE cells), and its top edge is FADED IN THE FILE so it
-     * reads as continuing out of view rather than cut off. The fade is baked into
-     * the PNG on purpose: doing it here would mean another canvas composite, and
+     * The dot problem is solved where it belongs, in the ART: the sheet's alpha
+     * is ramped in CELLS FROM THE ANCHOR (tools/build-props.py rope_alpha_ramp)
+     * so nothing is opaque past 0.778 squares — the distance to the nearest
+     * pellet, measured over all 154 LEGAL_ROPE cells. S38 made that ramp
+     * two-dimensional, because an object with cords running SIDEWAYS can walk
+     * over the pellet to its left while every row of a purely vertical ramp
+     * still reads 1.00; the lateral profile is the same one shifted 0.10 squares
+     * out, and the two are multiplied. The fade is baked into the PNG on purpose:
+     * doing it here would mean another canvas composite, and
      * `_qa-xl-play.mjs` 13k exists because a canvas blit changed the board
      * plate's own rasterization.
      *
      * `out` still places the SIGN — that one genuinely belongs outside the board. */
-    /* S37 · AND IT LIES IN THE BOARD'S PLANE (fix 4b, second half). The coil was drawn axis-
-     * aligned at 0 degrees — a perfect circle on a 60-degree board, the single loudest "this was
-     * composited on" tell in `detail-rope-live-4x.png`. The square's own two axes are read off
+    /* S37 · AND IT LIES IN THE BOARD'S PLANE (fix 4b, second half). The coil used to be drawn
+     * axis-aligned at 0 degrees — a perfect circle on a 60-degree board, the single loudest "this
+     * was composited on" tell in `detail-rope-live-4x.png`. (S38 removed the circle itself: the
+     * object has no body of revolution left to betray the plane.) The square's own two axes are read off
      * the board's homography and applied as the sprite's basis, normalised on `ex` so the coil
      * keeps the width ROPE_ART_COIL_CELLS asks for and only the foreshortening and the shear
      * come in. PRESENTATION ONLY: the drop/hang sheets are untouched and the anchor fractions
@@ -3188,7 +3317,7 @@
                   -ROPE_ART_ANCHOR_X_FRAC * w, -ROPE_ART_ANCHOR_Y_FRAC * h, w, h);
     /* S37 · THE LAVA BOUNCE, FOR FREE. The dead rope's warm copy is the sheet that already exists:
      * `live` IS the same two sheets tinted towards LAVA_BOUNCE's own family at
-     * ROPE_LIVE_IGNITE_ALPHA. So the coil catches the magma on its lava side with NO new texture —
+     * ROPE_LIVE_IGNITE_ALPHA. So the rope catches the magma on its lava side with NO new texture —
      * which matters here more than anywhere: the rope sheets are 1536x1280, four times the pixels
      * of every other warm copy in the set, and texture pressure on this page is what 13k caught in
      * S28. The LIVE rope needs none: it is already ignited everywhere. */
@@ -3461,14 +3590,18 @@
     var shrink = 1 - PLAYER_SHADOW_RISE_SHRINK * rise;
     var sx = (frame % PLAYER_ART_COLS) * PLAYER_ART_BOX;
     var sy = Math.floor(frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
+    /* S38 · the facing is read BEFORE the shadow now, because the shadow's drop is derived from
+     * the warden's own foot line in THAT facing (see the ONE SHADOW RULE block). */
+    var face = hunterFacing(play.hunter);
+    var hdrop = shadowDrop('hunter', face, HUNTER_ART_LIFT_CELLS, HUNTER_ART_RADIUS_CELLS,
+                           PLAYER_SHADOW_RY_CELLS * 1.2, HUNTER_ART_SHADOW_DROP_CELLS);
     ctx.fillStyle = PLAYER_SHADOW_FILL;
     ctx.beginPath();
-    ctx.ellipse(x, y + HUNTER_ART_SHADOW_DROP_CELLS * s,
+    ctx.ellipse(x, y + hdrop * s,
                 PLAYER_SHADOW_RX_CELLS * s * shrink * 1.2, PLAYER_SHADOW_RY_CELLS * s * shrink * 1.2, 0, 0, TAU);
     ctx.fill();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    var face = hunterFacing(play.hunter);
     /* R5 · THE LOOM. The weight is the lane distance from the warden's square to the player's, so it
      * is the same number for a fake and a real Buster (13k) and it moves only when one of them moves.
      * The flat sheet is skipped once the loom is essentially full, so the two are never both drawn
@@ -3874,9 +4007,13 @@
         ctx.fillStyle = flashG;
         ctx.beginPath(); ctx.arc(g.x, g.y, flashR, 0, TAU); ctx.fill();
       }
+      /* S38 · the drop is the ghost's own foot line in THIS facing (the ONE SHADOW RULE block);
+       * `g.dir` is the walk sheet's facing and a clip never moves the ground contact. */
+      var gdrop = shadowDrop('ghost', g.dir, GHOST_ART_LIFT_CELLS, GHOST_ART_RADIUS_CELLS,
+                             PLAYER_SHADOW_RY_CELLS * GHOST_SHADOW_SIZE_FRAC, GHOST_SHADOW_DROP_CELLS);
       ctx.fillStyle = 'rgba(0,0,0,' + GHOST_SHADOW_ALPHA + ')';
       ctx.beginPath();
-      ctx.ellipse(g.x, g.y + GHOST_SHADOW_DROP_CELLS * g.sq,
+      ctx.ellipse(g.x, g.y + gdrop * g.sq,
                   PLAYER_SHADOW_RX_CELLS * g.sq * GHOST_SHADOW_SIZE_FRAC,
                   PLAYER_SHADOW_RY_CELLS * g.sq * GHOST_SHADOW_SIZE_FRAC, 0, 0, TAU);
       ctx.fill();
@@ -4089,6 +4226,18 @@
     HUNTER_RADIUS_CELLS: HUNTER_RADIUS_CELLS, ROPE_RING_FRAC: ROPE_RING_FRAC,
     PLAYER_FILL: PLAYER_FILL, ROPE_DEAD_STROKE: ROPE_DEAD_STROKE,
     ROPE_LIVE_FILL: ROPE_LIVE_FILL, HUNTER_FILL: HUNTER_FILL,
+    /* S38 · THE ROPE'S DRAW CONTRACT, exported so a gate can rebuild the sprite's own INK MASK
+     * instead of guessing at a ring. `_qa-xl-play.mjs` 1b/7a/7b/7c invert exactly the transform
+     * drawRope() applies — tile 256 px drawn at COIL_CELLS/COIL_TILE_FRAC squares, anchored so
+     * ANCHOR_X/Y_FRAC land on the cell centre — and read the served sheet's alpha through it. That
+     * inversion is only valid while ROPE_ART_OUT_CELLS and ROPE_ART_PLANE_FOLLOW are both 0, so
+     * both travel with it and the gate checks them rather than assuming them. */
+    ROPE_ART_BOX: ROPE_ART_BOX, ROPE_ART_COLS: ROPE_ART_COLS,
+    ROPE_ART_FRAMES: ROPE_ART_FRAMES, ROPE_ART_FPS: ROPE_ART_FPS,
+    ROPE_ART_ANCHOR_X_FRAC: ROPE_ART_ANCHOR_X_FRAC, ROPE_ART_ANCHOR_Y_FRAC: ROPE_ART_ANCHOR_Y_FRAC,
+    ROPE_ART_COIL_TILE_FRAC: ROPE_ART_COIL_TILE_FRAC, ROPE_ART_COIL_CELLS: ROPE_ART_COIL_CELLS,
+    ROPE_ART_OUT_CELLS: ROPE_ART_OUT_CELLS, ROPE_ART_PLANE_FOLLOW: ROPE_ART_PLANE_FOLLOW,
+    ROPE_ART_HANG_SRC: ROPE_ART_HANG_SRC, ROPE_ART_DROP_SRC: ROPE_ART_DROP_SRC,
     MAX_FRAME_MS: MAX_FRAME_MS,
     /* the player's art contract, for a camera that wants to crop the sprite's
      * DRAWN box rather than the square it stands on */
@@ -4179,5 +4328,10 @@
     __ropeSpriteReady: function (isLive) { return !!ropeSprite(!!isLive); },
     __playerClip: function () { return playerClip(); },
     __hunterClip: function () { return hunterClip(play.hunter); },   // R6: the sheet + frame the Buster is painting now
+    /* S38: the facing his shadow's drop is derived from (the ONE SHADOW RULE block). A pure read
+     * of the same hunterFacing() the paint calls every frame, so it cannot disagree with it —
+     * `_qa-warden-shadow.mjs` needs it to know WHICH row of ART_FOOT_FRAC is being drawn, and
+     * mirroring the derivation in the gate is exactly the drift this file has been bitten by. */
+    __hunterFacing: function () { return play.hunter ? hunterFacing(play.hunter) : null; },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

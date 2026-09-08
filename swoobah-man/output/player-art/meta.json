@@ -1,17 +1,17 @@
 {
   "seed": 11,
   "consts": {
-    "PLAYER_ART_RADIUS_CELLS": 0.91,
-    "PLAYER_ART_LIFT_CELLS": 0.22,
+    "PLAYER_ART_RADIUS_CELLS": 1.6479,
+    "PLAYER_ART_LIFT_CELLS": 0.32,
     "PLAYER_ART_FPS": 24,
-    "PLAYER_ART_FRAMES": 30,
+    "PLAYER_ART_FRAMES": 12,
     "PLAYER_WALK_HZ": 2.6,
-    "PLAYER_BOB_FRAC": 0.09,
+    "PLAYER_BOB_FRAC": 0,
     "PLAYER_RADIUS_CELLS": 0.7,
-    "PLAYER_FILL": "#7c677c",
+    "PLAYER_FILL": "#9a9b88",
     "PLAYER_ART_LIGHT": "#8e9ab4",
-    "PLAYER_ART_LIGHT_ALPHA": 0.46,
-    "PLAYER_SHADOW_DROP_CELLS": 0.3,
+    "PLAYER_ART_LIGHT_ALPHA": 0,
+    "PLAYER_SHADOW_DROP_CELLS": 1.18,
     "PLAYER_SHADOW_RX_CELLS": 0.62,
     "PLAYER_SHADOW_RY_CELLS": 0.26,
     "PLAYER_SHADOW_RISE_SHRINK": 0.35,
@@ -22,12 +22,22 @@
     "dpr": 1
   },
   "art": {
-    "rope": true,
-    "sign": true,
-    "font": true,
-    "lit": true,
     "player": true,
-    "playerSheets": 4
+    "hunter": true,
+    "loom": true,
+    "ghosts": true,
+    "rope": true,
+    "pellets": true,
+    "clips": true,
+    "hunterClips": true,
+    "loaded": 4,
+    "hunterLoaded": 4,
+    "loomLoaded": 4,
+    "ghostLoaded": 16,
+    "hunterClipLoaded": 16,
+    "ghostClips": true,
+    "ghostClipLoaded": 64,
+    "all": true
   },
   "runs": {
     "U": {
@@ -86,10 +96,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 23,
-          "rise": 0.99848810356183
+          "frame": 0,
+          "rise": 0.008163930841694589,
+          "walkCells": 0.11520000000000001
         },
-        "clockMs": 966.3,
+        "clockMs": 966.3000000000002,
         "dir": [
           0,
           -1
@@ -98,8 +109,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60344
+      "inked": 0.8500851788756388,
+      "bytes": 63946
     },
     {
       "file": "U-f02.png",
@@ -127,10 +138,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 24,
-          "rise": 0.8254878107417061
+          "frame": 1,
+          "rise": 0.12536027570691932,
+          "walkCells": 0.46080000000000004
         },
-        "clockMs": 1014.3,
+        "clockMs": 1014.3000000000002,
         "dir": [
           0,
           -1
@@ -139,8 +151,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60965
+      "inked": 0.8500851788756388,
+      "bytes": 63931
     },
     {
       "file": "U-f03.png",
@@ -168,10 +180,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 25,
-          "rise": 0.4623992508747572
+          "frame": 2,
+          "rise": 0.35027976136814276,
+          "walkCells": 0.8064
         },
-        "clockMs": 1062.3,
+        "clockMs": 1062.3000000000002,
         "dir": [
           0,
           -1
@@ -180,8 +193,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60057
+      "inked": 0.8500851788756388,
+      "bytes": 63997
     },
     {
       "file": "U-f04.png",
@@ -209,10 +222,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 26,
-          "rise": 0.12126991960255207
+          "frame": 3,
+          "rise": 0.6182494985118622,
+          "walkCells": 1.152
         },
-        "clockMs": 1110.3,
+        "clockMs": 1110.3000000000002,
         "dir": [
           0,
           -1
@@ -221,8 +235,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60163
+      "inked": 0.8500851788756388,
+      "bytes": 63998
     },
     {
       "file": "U-f05.png",
@@ -250,10 +264,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 27,
-          "rise": 0.0013228946575890577
+          "frame": 4,
+          "rise": 0.8522180164808513,
+          "walkCells": 1.4975999999999998
         },
-        "clockMs": 1158.3,
+        "clockMs": 1158.3000000000002,
         "dir": [
           0,
           -1
@@ -262,8 +277,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60477
+      "inked": 0.8500851788756388,
+      "bytes": 64192
     },
     {
       "file": "U-f06.png",
@@ -291,10 +306,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 28,
-          "rise": 0.17260848624120229
+          "frame": 5,
+          "rise": 0.9849104857023454,
+          "walkCells": 1.8431999999999997
         },
-        "clockMs": 1206.3,
+        "clockMs": 1206.3000000000002,
         "dir": [
           0,
           -1
@@ -303,8 +319,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60533
+      "inked": 0.8500851788756388,
+      "bytes": 64485
     },
     {
       "file": "U-f07.png",
@@ -332,10 +348,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 0,
-          "rise": 0.5350941272350584
+          "frame": 6,
+          "rise": 0.9781727847160864,
+          "walkCells": 2.1888
         },
-        "clockMs": 1254.3,
+        "clockMs": 1254.3000000000002,
         "dir": [
           0,
           -1
@@ -344,8 +361,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60143
+      "inked": 0.8500851788756388,
+      "bytes": 63908
     },
     {
       "file": "U-f08.png",
@@ -373,10 +390,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 1,
-          "rise": 0.8770844328907603
+          "frame": 7,
+          "rise": 0.833942258296053,
+          "walkCells": 2.5344000000000007
         },
-        "clockMs": 1302.3,
+        "clockMs": 1302.3000000000002,
         "dir": [
           0,
           -1
@@ -385,8 +403,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60446
+      "inked": 0.8500851788756388,
+      "bytes": 63773
     },
     {
       "file": "U-f09.png",
@@ -414,10 +432,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 2,
-          "rise": 0.9988535074803913
+          "frame": 8,
+          "rise": 0.5936906572928614,
+          "walkCells": 2.8800000000000012
         },
-        "clockMs": 1350.3,
+        "clockMs": 1350.3000000000002,
         "dir": [
           0,
           -1
@@ -426,8 +445,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60663
+      "inked": 0.8500851788756388,
+      "bytes": 64166
     },
     {
       "file": "U-f10.png",
@@ -455,10 +474,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 3,
-          "rise": 0.8292869448580125
+          "frame": 9,
+          "rise": 0.3264994361362741,
+          "walkCells": 3.225600000000002
         },
-        "clockMs": 1398.3,
+        "clockMs": 1398.3000000000002,
         "dir": [
           0,
           -1
@@ -467,8 +487,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60752
+      "inked": 0.8500851788756388,
+      "bytes": 64168
     },
     {
       "file": "U-f11.png",
@@ -496,10 +516,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 4,
-          "rise": 0.46741338134804966
+          "frame": 10,
+          "rise": 0.10919621258737278,
+          "walkCells": 3.5712000000000024
         },
-        "clockMs": 1446.3,
+        "clockMs": 1446.3000000000002,
         "dir": [
           0,
           -1
@@ -508,8 +529,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61348
+      "inked": 0.8500851788756388,
+      "bytes": 64172
     },
     {
       "file": "U-f12.png",
@@ -537,10 +558,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 5,
-          "rise": 0.12457074208176167
+          "frame": 11,
+          "rise": 0.0042639115147178885,
+          "walkCells": 3.916800000000003
         },
-        "clockMs": 1494.3,
+        "clockMs": 1494.3000000000002,
         "dir": [
           0,
           -1
@@ -549,8 +571,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61231
+      "inked": 0.8500851788756388,
+      "bytes": 64257
     },
     {
       "file": "U-f13.png",
@@ -578,10 +600,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 7,
-          "rise": 0.0009826944812288962
+          "frame": 0,
+          "rise": 0.041874552353319994,
+          "walkCells": 4.262400000000003
         },
-        "clockMs": 1542.3,
+        "clockMs": 1542.3000000000002,
         "dir": [
           0,
           -1
@@ -590,8 +613,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61213
+      "inked": 0.8500851788756388,
+      "bytes": 64082
     },
     {
       "file": "U-f14.png",
@@ -619,10 +642,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 8,
-          "rise": 0.16882594385087257
+          "frame": 1,
+          "rise": 0.21121364828886757,
+          "walkCells": 4.608000000000002
         },
-        "clockMs": 1590.3,
+        "clockMs": 1590.3000000000002,
         "dir": [
           0,
           -1
@@ -631,8 +655,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61301
+      "inked": 0.8500851788756388,
+      "bytes": 64144
     },
     {
       "file": "U-f15.png",
@@ -660,10 +684,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 9,
-          "rise": 0.5300782867309666
+          "frame": 2,
+          "rise": 0.46358978169832826,
+          "walkCells": 4.953600000000002
         },
-        "clockMs": 1638.3,
+        "clockMs": 1638.3000000000002,
         "dir": [
           0,
           -1
@@ -672,8 +697,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61456
+      "inked": 0.8500851788756388,
+      "bytes": 64409
     },
     {
       "file": "U-f16.png",
@@ -701,10 +726,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 10,
-          "rise": 0.8737645972997514
+          "frame": 3,
+          "rise": 0.7264352348787365,
+          "walkCells": 5.299200000000001
         },
-        "clockMs": 1686.3,
+        "clockMs": 1686.3000000000002,
         "dir": [
           0,
           -1
@@ -713,8 +739,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61443
+      "inked": 0.8500851788756388,
+      "bytes": 64281
     },
     {
       "file": "U-f17.png",
@@ -742,10 +768,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 11,
-          "rise": 0.9991684953190074
+          "frame": 4,
+          "rise": 0.924171963312874,
+          "walkCells": 5.6448
         },
-        "clockMs": 1734.3,
+        "clockMs": 1734.3000000000002,
         "dir": [
           0,
           -1
@@ -754,8 +781,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61418
+      "inked": 0.8500851788756388,
+      "bytes": 64304
     },
     {
       "file": "U-f18.png",
@@ -783,10 +810,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 12,
-          "rise": 0.8330527999521424
+          "frame": 5,
+          "rise": 0.9999431521559081,
+          "walkCells": 5.990399999999999
         },
-        "clockMs": 1782.3,
+        "clockMs": 1782.3000000000002,
         "dir": [
           0,
           -1
@@ -795,8 +823,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61279
+      "inked": 0.8500851788756388,
+      "bytes": 64381
     },
     {
       "file": "U-f19.png",
@@ -824,10 +852,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 13,
-          "rise": 0.4724308051520387
+          "frame": 7,
+          "rise": 0.931961708596418,
+          "walkCells": 6.335999999999999
         },
-        "clockMs": 1830.3,
+        "clockMs": 1830.3000000000002,
         "dir": [
           0,
           -1
@@ -836,8 +865,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61378
+      "inked": 0.8500851788756388,
+      "bytes": 64261
     },
     {
       "file": "U-f20.png",
@@ -865,10 +894,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 15,
-          "rise": 0.12790950690516206
+          "frame": 8,
+          "rise": 0.739774878004319,
+          "walkCells": 6.681599999999999
         },
-        "clockMs": 1878.3,
+        "clockMs": 1878.3000000000002,
         "dir": [
           0,
           -1
@@ -877,8 +907,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 62081
+      "inked": 0.8500851788756388,
+      "bytes": 64523
     },
     {
       "file": "U-f21.png",
@@ -906,10 +936,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 16,
-          "rise": 0.0006929269388818993
+          "frame": 9,
+          "rise": 0.4786436689394333,
+          "walkCells": 7.027199999999998
         },
-        "clockMs": 1926.3,
+        "clockMs": 1926.3000000000002,
         "dir": [
           0,
           -1
@@ -918,8 +949,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 62328
+      "inked": 0.8500851788756388,
+      "bytes": 64736
     },
     {
       "file": "U-f22.png",
@@ -947,10 +978,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 17,
-          "rise": 0.16507687120153947
+          "frame": 10,
+          "rise": 0.22365321566883611,
+          "walkCells": 7.372799999999997
         },
-        "clockMs": 1974.3,
+        "clockMs": 1974.3000000000002,
         "dir": [
           0,
           -1
@@ -959,8 +991,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 62321
+      "inked": 0.8500851788756388,
+      "bytes": 64819
     },
     {
       "file": "U-f23.png",
@@ -988,10 +1020,11 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 18,
-          "rise": 0.5250594063979774
+          "frame": 11,
+          "rise": 0.048122952086343485,
+          "walkCells": 7.718399999999996
         },
-        "clockMs": 2022.3,
+        "clockMs": 2022.3000000000002,
         "dir": [
           0,
           -1
@@ -1000,8 +1033,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 62406
+      "inked": 0.8500851788756388,
+      "bytes": 64692
     },
     {
       "file": "U-f24.png",
@@ -1029,8 +1062,9 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 19,
-          "rise": 0.8704069876016438
+          "frame": 0,
+          "rise": 0.00252449150934958,
+          "walkCells": 8.063999999999997
         },
         "clockMs": 2070.3,
         "dir": [
@@ -1041,8 +1075,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 62759
+      "inked": 0.8500851788756388,
+      "bytes": 64988
     },
     {
       "file": "U-f25.png",
@@ -1070,8 +1104,9 @@
         "pose": {
           "facing": "U",
           "moving": true,
-          "frame": 20,
-          "rise": 0.9994330352437792
+          "frame": 1,
+          "rise": 0.09996912211767817,
+          "walkCells": 8.409599999999996
         },
         "clockMs": 2118.3,
         "dir": [
@@ -1082,8 +1117,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 62918
+      "inked": 0.8500851788756388,
+      "bytes": 65094
     },
     {
       "file": "D-f01.png",
@@ -1111,8 +1146,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 21,
-          "rise": 0.8367849954321065
+          "frame": 2,
+          "rise": 0.312437813941557,
+          "walkCells": 8.755199999999995
         },
         "clockMs": 2166.3,
         "dir": [
@@ -1123,8 +1159,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 47814
+      "inked": 0.8500851788756388,
+      "bytes": 49745
     },
     {
       "file": "D-f02.png",
@@ -1152,8 +1188,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 23,
-          "rise": 0.47745101520632105
+          "frame": 3,
+          "rise": 0.5788377534859064,
+          "walkCells": 9.100799999999994
         },
         "clockMs": 2214.3,
         "dir": [
@@ -1164,8 +1201,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 47711
+      "inked": 0.8500851788756388,
+      "bytes": 49792
     },
     {
       "file": "D-f03.png",
@@ -1193,8 +1230,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 24,
-          "rise": 0.13128587664416003
+          "frame": 4,
+          "rise": 0.8225688464875471,
+          "walkCells": 9.446399999999993
         },
         "clockMs": 2262.3,
         "dir": [
@@ -1205,8 +1243,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 47699
+      "inked": 0.8500851788756388,
+      "bytes": 49751
     },
     {
       "file": "D-f04.png",
@@ -1234,8 +1272,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 25,
-          "rise": 0.00045362131558607244
+          "frame": 5,
+          "rise": 0.9735491524973702,
+          "walkCells": 9.791999999999993
         },
         "clockMs": 2310.3,
         "dir": [
@@ -1246,8 +1285,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 47797
+      "inked": 0.8500851788756388,
+      "bytes": 49787
     },
     {
       "file": "D-f05.png",
@@ -1275,8 +1314,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 26,
-          "rise": 0.16136164718909968
+          "frame": 6,
+          "rise": 0.9883661028338022,
+          "walkCells": 10.137599999999992
         },
         "clockMs": 2358.3,
         "dir": [
@@ -1287,8 +1327,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 47530
+      "inked": 0.8500851788756388,
+      "bytes": 49495
     },
     {
       "file": "D-f06.png",
@@ -1316,8 +1356,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 27,
-          "rise": 0.5200379934637005
+          "frame": 7,
+          "rise": 0.8627592618736039,
+          "walkCells": 10.483199999999991
         },
         "clockMs": 2406.3,
         "dir": [
@@ -1328,8 +1369,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 47425
+      "inked": 0.8500851788756388,
+      "bytes": 49555
     },
     {
       "file": "D-f07.png",
@@ -1357,8 +1398,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 28,
-          "rise": 0.8670119431295624
+          "frame": 8,
+          "rise": 0.6328453640053321,
+          "walkCells": 10.828799999999992
         },
         "clockMs": 2454.3,
         "dir": [
@@ -1369,8 +1411,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 47553
+      "inked": 0.8500851788756388,
+      "bytes": 49502
     },
     {
       "file": "D-f08.png",
@@ -1398,8 +1440,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 0,
-          "rise": 0.9996471005192715
+          "frame": 9,
+          "rise": 0.36473338162307944,
+          "walkCells": 11.174399999999991
         },
         "clockMs": 2502.3,
         "dir": [
@@ -1410,8 +1453,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 47229
+      "inked": 0.8500851788756388,
+      "bytes": 49309
     },
     {
       "file": "D-f09.png",
@@ -1439,8 +1482,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 1,
-          "rise": 0.8404831541076766
+          "frame": 10,
+          "rise": 0.1355156862892991,
+          "walkCells": 11.51999999999999
         },
         "clockMs": 2550.3,
         "dir": [
@@ -1451,8 +1495,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 46910
+      "inked": 0.8500851788756388,
+      "bytes": 49425
     },
     {
       "file": "D-f10.png",
@@ -1480,8 +1524,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 2,
-          "rise": 0.48247350414890733
+          "frame": 11,
+          "rise": 0.011101065743911731,
+          "walkCells": 11.86559999999999
         },
         "clockMs": 2598.3,
         "dir": [
@@ -1492,8 +1537,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 46602
+      "inked": 0.8500851788756388,
+      "bytes": 49349
     },
     {
       "file": "D-f11.png",
@@ -1521,8 +1566,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 3,
-          "rise": 0.13469951006967734
+          "frame": 0,
+          "rise": 0.02726344575354761,
+          "walkCells": 12.21119999999999
         },
         "clockMs": 2646.3,
         "dir": [
@@ -1533,8 +1579,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 46589
+      "inked": 0.8500851788756388,
+      "bytes": 49249
     },
     {
       "file": "D-f12.png",
@@ -1562,8 +1608,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 4,
-          "rise": 0.00026480179649984725
+          "frame": 1,
+          "rise": 0.17935552859594378,
+          "walkCells": 12.556799999999988
         },
         "clockMs": 2694.3,
         "dir": [
@@ -1574,8 +1621,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 46744
+      "inked": 0.8500851788756388,
+      "bytes": 49394
     },
     {
       "file": "D-f13.png",
@@ -1603,8 +1650,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 5,
-          "rise": 0.1576806472885695
+          "frame": 2,
+          "rise": 0.4236450675508592,
+          "walkCells": 12.902399999999988
         },
         "clockMs": 2742.3,
         "dir": [
@@ -1615,8 +1663,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 46627
+      "inked": 0.8500851788756388,
+      "bytes": 49223
     },
     {
       "file": "D-f14.png",
@@ -1644,8 +1692,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 6,
-          "rise": 0.515014555411698
+          "frame": 3,
+          "rise": 0.6898895477608914,
+          "walkCells": 13.247999999999987
         },
         "clockMs": 2790.3,
         "dir": [
@@ -1656,8 +1705,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 46461
+      "inked": 0.8500851788756388,
+      "bytes": 49112
     },
     {
       "file": "D-f15.png",
@@ -1685,8 +1734,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 8,
-          "rise": 0.8635798069999314
+          "frame": 4,
+          "rise": 0.9015335754221891,
+          "walkCells": 13.593599999999986
         },
         "clockMs": 2838.3,
         "dir": [
@@ -1697,8 +1747,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 46582
+      "inked": 0.8500851788756388,
+      "bytes": 49095
     },
     {
       "file": "D-f16.png",
@@ -1726,8 +1776,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 9,
-          "rise": 0.9998106695112123
+          "frame": 5,
+          "rise": 0.9977214592878904,
+          "walkCells": 13.939199999999985
         },
         "clockMs": 2886.3,
         "dir": [
@@ -1738,8 +1789,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 46366
+      "inked": 0.8500851788756388,
+      "bytes": 49034
     },
     {
       "file": "D-f17.png",
@@ -1767,8 +1818,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 10,
-          "rise": 0.8441469022285271
+          "frame": 6,
+          "rise": 0.950795531778599,
+          "walkCells": 14.284799999999985
         },
         "clockMs": 2934.3,
         "dir": [
@@ -1779,8 +1831,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 46302
+      "inked": 0.8500851788756388,
+      "bytes": 49057
     },
     {
       "file": "D-f18.png",
@@ -1808,8 +1860,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 11,
-          "rise": 0.48749776438747366
+          "frame": 7,
+          "rise": 0.7742487782033467,
+          "walkCells": 14.630399999999984
         },
         "clockMs": 2982.3,
         "dir": [
@@ -1820,8 +1873,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 46034
+      "inked": 0.8500851788756388,
+      "bytes": 48914
     },
     {
       "file": "D-f19.png",
@@ -1849,8 +1902,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 12,
-          "rise": 0.13815006218661052
+          "frame": 8,
+          "rise": 0.5188450913349817,
+          "walkCells": 14.975999999999983
         },
         "clockMs": 3030.3,
         "dir": [
@@ -1861,8 +1915,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 45815
+      "inked": 0.8500851788756388,
+      "bytes": 49115
     },
     {
       "file": "D-f20.png",
@@ -1890,8 +1944,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 13,
-          "rise": 0.00012648746446020098
+          "frame": 9,
+          "rise": 0.25802272541163307,
+          "walkCells": 15.321599999999982
         },
         "clockMs": 3078.3,
         "dir": [
@@ -1902,8 +1957,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 45720
+      "inked": 0.8500851788756388,
+      "bytes": 48817
     },
     {
       "file": "D-f21.png",
@@ -1931,8 +1986,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 15,
-          "rise": 0.1540342435161472
+          "frame": 11,
+          "rise": 0.0667780105745383,
+          "walkCells": 15.667199999999983
         },
         "clockMs": 3126.3,
         "dir": [
@@ -1943,8 +1999,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 45870
+      "inked": 0.8500851788756388,
+      "bytes": 48991
     },
     {
       "file": "D-f22.png",
@@ -1972,8 +2028,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 16,
-          "rise": 0.5099895999301934
+          "frame": 0,
+          "rise": 0.00010106134441828507,
+          "walkCells": 16.012799999999984
         },
         "clockMs": 3174.3,
         "dir": [
@@ -1984,8 +2041,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 45923
+      "inked": 0.8500851788756388,
+      "bytes": 49172
     },
     {
       "file": "D-f23.png",
@@ -2013,8 +2070,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 17,
-          "rise": 0.8601109260778085
+          "frame": 1,
+          "rise": 0.07716403145728556,
+          "walkCells": 16.35839999999999
         },
         "clockMs": 3222.3,
         "dir": [
@@ -2025,8 +2083,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 45799
+      "inked": 0.8500851788756388,
+      "bytes": 49107
     },
     {
       "file": "D-f24.png",
@@ -2054,8 +2112,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 18,
-          "rise": 0.9999237256886823
+          "frame": 2,
+          "rise": 0.2758083919549781,
+          "walkCells": 16.703999999999994
         },
         "clockMs": 3270.3,
         "dir": [
@@ -2066,8 +2125,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 45453
+      "inked": 0.8500851788756388,
+      "bytes": 48982
     },
     {
       "file": "D-f25.png",
@@ -2095,8 +2154,9 @@
         "pose": {
           "facing": "D",
           "moving": true,
-          "frame": 19,
-          "rise": 0.8477758695219844
+          "frame": 3,
+          "rise": 0.5389163493237366,
+          "walkCells": 17.049599999999998
         },
         "clockMs": 3318.3,
         "dir": [
@@ -2107,8 +2167,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 45054
+      "inked": 0.8500851788756388,
+      "bytes": 48608
     },
     {
       "file": "L-f01.png",
@@ -2136,8 +2196,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 20,
-          "rise": 0.49252328815070695
+          "frame": 4,
+          "rise": 0.7908343791284114,
+          "walkCells": 17.395200000000003
         },
         "clockMs": 3366.3,
         "dir": [
@@ -2148,8 +2209,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60078
+      "inked": 0.8500851788756388,
+      "bytes": 62800
     },
     {
       "file": "L-f02.png",
@@ -2177,8 +2238,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 21,
-          "rise": 0.14163718426871025
+          "frame": 5,
+          "rise": 0.9591264858404825,
+          "walkCells": 17.740800000000007
         },
         "clockMs": 3414.3,
         "dir": [
@@ -2189,8 +2251,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60119
+      "inked": 0.8500851788756388,
+      "bytes": 62937
     },
     {
       "file": "L-f03.png",
@@ -2218,8 +2280,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 23,
-          "rise": 0.000038692298052478424
+          "frame": 6,
+          "rise": 0.9954023009788492,
+          "walkCells": 18.086400000000012
         },
         "clockMs": 3462.3,
         "dir": [
@@ -2230,8 +2293,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60181
+      "inked": 0.8500851788756388,
+      "bytes": 62993
     },
     {
       "file": "L-f04.png",
@@ -2259,8 +2322,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 24,
-          "rise": 0.15042280439161904
+          "frame": 7,
+          "rise": 0.8892311507835052,
+          "walkCells": 18.432000000000013
         },
         "clockMs": 3510.3,
         "dir": [
@@ -2271,8 +2335,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60255
+      "inked": 0.8500851788756388,
+      "bytes": 62960
     },
     {
       "file": "L-f05.png",
@@ -2300,8 +2364,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 25,
-          "rise": 0.5049636348607887
+          "frame": 8,
+          "rise": 0.671141270834773,
+          "walkCells": 18.777600000000017
         },
         "clockMs": 3558.3,
         "dir": [
@@ -2312,8 +2377,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59975
+      "inked": 0.8500851788756388,
+      "bytes": 62868
     },
     {
       "file": "L-f06.png",
@@ -2341,8 +2406,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 26,
-          "rise": 0.8566056509418236
+          "frame": 9,
+          "rise": 0.40384177957499257,
+          "walkCells": 19.123200000000022
         },
         "clockMs": 3606.3,
         "dir": [
@@ -2353,8 +2419,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60003
+      "inked": 0.8500851788756388,
+      "bytes": 62941
     },
     {
       "file": "L-f07.png",
@@ -2382,8 +2448,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 27,
-          "rise": 0.9999862576257834
+          "frame": 10,
+          "rise": 0.16419142652948499,
+          "walkCells": 19.468800000000023
         },
         "clockMs": 3654.3,
         "dir": [
@@ -2394,8 +2461,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59761
+      "inked": 0.8500851788756388,
+      "bytes": 62841
     },
     {
       "file": "L-f08.png",
@@ -2423,8 +2490,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 28,
-          "rise": 0.851369689230481
+          "frame": 11,
+          "rise": 0.021098784518829405,
+          "walkCells": 19.814400000000028
         },
         "clockMs": 3702.3,
         "dir": [
@@ -2435,8 +2503,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59827
+      "inked": 0.8500851788756388,
+      "bytes": 62981
     },
     {
       "file": "L-f09.png",
@@ -2465,7 +2533,8 @@
           "facing": "L",
           "moving": true,
           "frame": 0,
-          "rise": 0.49754956753957963
+          "rise": 0.015708419435690735,
+          "walkCells": 20.160000000000032
         },
         "clockMs": 3750.3,
         "dir": [
@@ -2476,8 +2545,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60179
+      "inked": 0.8500851788756388,
+      "bytes": 62928
     },
     {
       "file": "L-f10.png",
@@ -2506,7 +2575,8 @@
           "facing": "L",
           "moving": true,
           "frame": 1,
-          "rise": 0.14516052389382889
+          "rise": 0.14957026584156807,
+          "walkCells": 20.505600000000033
         },
         "clockMs": 3798.3,
         "dir": [
@@ -2517,8 +2587,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60209
+      "inked": 0.8500851788756388,
+      "bytes": 63019
     },
     {
       "file": "L-f11.png",
@@ -2547,7 +2617,8 @@
           "facing": "L",
           "moving": true,
           "frame": 2,
-          "rise": 0.000001425170198465775
+          "rise": 0.3841939619500755,
+          "walkCells": 20.851200000000038
         },
         "clockMs": 3846.3,
         "dir": [
@@ -2558,8 +2629,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60269
+      "inked": 0.8500851788756388,
+      "bytes": 63286
     },
     {
       "file": "L-f12.png",
@@ -2588,7 +2659,8 @@
           "facing": "L",
           "moving": true,
           "frame": 3,
-          "rise": 0.14684669490109215
+          "rise": 0.65211628960498,
+          "walkCells": 21.196800000000042
         },
         "clockMs": 3894.3,
         "dir": [
@@ -2599,8 +2671,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60246
+      "inked": 0.8500851788756388,
+      "bytes": 63189
     },
     {
       "file": "L-f13.png",
@@ -2629,7 +2701,8 @@
           "facing": "L",
           "moving": true,
           "frame": 4,
-          "rise": 0.499937168147097
+          "rise": 0.8762994101765924,
+          "walkCells": 21.542400000000047
         },
         "clockMs": 3942.3,
         "dir": [
@@ -2640,8 +2713,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60123
+      "inked": 0.8500851788756388,
+      "bytes": 63257
     },
     {
       "file": "L-f14.png",
@@ -2670,7 +2743,8 @@
           "facing": "L",
           "moving": true,
           "frame": 5,
-          "rise": 0.8530643358487426
+          "rise": 0.9922821672646094,
+          "walkCells": 21.88800000000005
         },
         "clockMs": 3990.3,
         "dir": [
@@ -2681,8 +2755,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60042
+      "inked": 0.8500851788756388,
+      "bytes": 63301
     },
     {
       "file": "L-f15.png",
@@ -2711,7 +2785,8 @@
           "facing": "L",
           "moving": true,
           "frame": 6,
-          "rise": 0.999998259002794
+          "rise": 0.9667151158915233,
+          "walkCells": 22.233600000000056
         },
         "clockMs": 4038.3,
         "dir": [
@@ -2722,8 +2797,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59982
+      "inked": 0.8500851788756388,
+      "bytes": 63180
     },
     {
       "file": "L-f16.png",
@@ -2751,8 +2826,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 8,
-          "rise": 0.8549279981485738
+          "frame": 7,
+          "rise": 0.8069497537662258,
+          "walkCells": 22.57920000000006
         },
         "clockMs": 4086.3,
         "dir": [
@@ -2763,8 +2839,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59569
+      "inked": 0.8500851788756388,
+      "bytes": 63111
     },
     {
       "file": "L-f17.png",
@@ -2792,8 +2868,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 9,
-          "rise": 0.5025760945787048
+          "frame": 8,
+          "rise": 0.5589246866546271,
+          "walkCells": 22.924800000000065
         },
         "clockMs": 4134.3,
         "dir": [
@@ -2804,8 +2881,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59605
+      "inked": 0.8500851788756388,
+      "bytes": 62890
     },
     {
       "file": "L-f18.png",
@@ -2833,8 +2910,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 10,
-          "rise": 0.14871972497953279
+          "frame": 9,
+          "rise": 0.2939565355472401,
+          "walkCells": 23.27040000000007
         },
         "clockMs": 4182.3,
         "dir": [
@@ -2845,8 +2923,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59499
+      "inked": 0.8500851788756388,
+      "bytes": 62908
     },
     {
       "file": "L-f19.png",
@@ -2874,8 +2952,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 11,
-          "rise": 0.000014689847259441446
+          "frame": 10,
+          "rise": 0.08823370118575591,
+          "walkCells": 23.61600000000007
         },
         "clockMs": 4230.3,
         "dir": [
@@ -2886,8 +2965,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59451
+      "inked": 0.8500851788756388,
+      "bytes": 62914
     },
     {
       "file": "L-f20.png",
@@ -2915,8 +2994,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 12,
-          "rise": 0.14330627646013355
+          "frame": 11,
+          "rise": 0.0009093069947899712,
+          "walkCells": 23.961600000000075
         },
         "clockMs": 4278.3,
         "dir": [
@@ -2927,8 +3007,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59124
+      "inked": 0.8492333901192505,
+      "bytes": 62736
     },
     {
       "file": "L-f21.png",
@@ -2956,8 +3036,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 13,
-          "rise": 0.49491070778343027
+          "frame": 0,
+          "rise": 0.05709243084405058,
+          "walkCells": 24.30720000000008
         },
         "clockMs": 4326.3,
         "dir": [
@@ -2968,8 +3049,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59291
+      "inked": 0.8492333901192505,
+      "bytes": 62877
     },
     {
       "file": "L-f22.png",
@@ -2997,8 +3078,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 14,
-          "rise": 0.8494873386976676
+          "frame": 1,
+          "rise": 0.24062829210477776,
+          "walkCells": 24.652800000000084
         },
         "clockMs": 4374.3,
         "dir": [
@@ -3009,8 +3091,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59128
+      "inked": 0.8492333901192505,
+      "bytes": 62909
     },
     {
       "file": "L-f23.png",
@@ -3038,8 +3120,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 16,
-          "rise": 0.9999597286068085
+          "frame": 2,
+          "rise": 0.49874336426156723,
+          "walkCells": 24.99840000000009
         },
         "clockMs": 4422.3,
         "dir": [
@@ -3050,8 +3133,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 58849
+      "inked": 0.8500851788756388,
+      "bytes": 62940
     },
     {
       "file": "L-f24.png",
@@ -3079,8 +3162,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 17,
-          "rise": 0.8584504366597088
+          "frame": 4,
+          "rise": 0.757219766890815,
+          "walkCells": 25.344000000000094
         },
         "clockMs": 4470.3,
         "dir": [
@@ -3091,8 +3175,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 58425
+      "inked": 0.8500851788756388,
+      "bytes": 62708
     },
     {
       "file": "L-f25.png",
@@ -3120,8 +3204,9 @@
         "pose": {
           "facing": "L",
           "moving": true,
-          "frame": 18,
-          "rise": 0.5076023612676811
+          "frame": 5,
+          "rise": 0.9417357233431981,
+          "walkCells": 25.689600000000098
         },
         "clockMs": 4518.3,
         "dir": [
@@ -3132,8 +3217,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 58483
+      "inked": 0.8500851788756388,
+      "bytes": 62646
     },
     {
       "file": "R-f01.png",
@@ -3161,8 +3246,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 19,
-          "rise": 0.152314427819087
+          "frame": 6,
+          "rise": 0.9992358925345995,
+          "walkCells": 26.035200000000103
         },
         "clockMs": 4566.3,
         "dir": [
@@ -3173,8 +3259,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 58718
+      "inked": 0.8500851788756388,
+      "bytes": 63415
     },
     {
       "file": "R-f02.png",
@@ -3202,8 +3288,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 20,
-          "rise": 0.00007848498865548059
+          "frame": 7,
+          "rise": 0.91318679330979,
+          "walkCells": 26.380800000000107
         },
         "clockMs": 4614.3,
         "dir": [
@@ -3214,8 +3301,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59135
+      "inked": 0.8500851788756388,
+      "bytes": 63562
     },
     {
       "file": "R-f03.png",
@@ -3243,8 +3330,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 21,
-          "rise": 0.1398019068772336
+          "frame": 8,
+          "rise": 0.7083308078298043,
+          "walkCells": 26.726400000000112
         },
         "clockMs": 4662.3,
         "dir": [
@@ -3255,8 +3343,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59338
+      "inked": 0.8500851788756388,
+      "bytes": 63721
     },
     {
       "file": "R-f04.png",
@@ -3284,8 +3372,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 23,
-          "rise": 0.48988476176347956
+          "frame": 9,
+          "rise": 0.4435718075631726,
+          "walkCells": 27.072000000000113
         },
         "clockMs": 4710.3,
         "dir": [
@@ -3296,8 +3385,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59615
+      "inked": 0.8500851788756388,
+      "bytes": 63655
     },
     {
       "file": "R-f05.png",
@@ -3325,8 +3414,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 24,
-          "rise": 0.8458750209938832
+          "frame": 10,
+          "rise": 0.19503805444619898,
+          "walkCells": 27.417600000000117
         },
         "clockMs": 4758.3,
         "dir": [
@@ -3337,8 +3427,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 59835
+      "inked": 0.8500851788756388,
+      "bytes": 63863
     },
     {
       "file": "R-f06.png",
@@ -3366,8 +3456,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 25,
-          "rise": 0.9998706703318585
+          "frame": 11,
+          "rise": 0.03419243600395189,
+          "walkCells": 27.763200000000122
         },
         "clockMs": 4806.3,
         "dir": [
@@ -3378,8 +3469,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60107
+      "inked": 0.8492333901192505,
+      "bytes": 63693
     },
     {
       "file": "R-f07.png",
@@ -3407,8 +3498,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 26,
-          "rise": 0.8619366487725121
+          "frame": 0,
+          "rise": 0.007284172696354008,
+          "walkCells": 28.108800000000123
         },
         "clockMs": 4854.3,
         "dir": [
@@ -3419,8 +3511,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60061
+      "inked": 0.8492333901192505,
+      "bytes": 63845
     },
     {
       "file": "R-f08.png",
@@ -3448,8 +3540,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 27,
-          "rise": 0.5126278596323873
+          "frame": 1,
+          "rise": 0.1220504115713551,
+          "walkCells": 28.454400000000128
         },
         "clockMs": 4902.3,
         "dir": [
@@ -3460,8 +3553,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60131
+      "inked": 0.8492333901192505,
+      "bytes": 63794
     },
     {
       "file": "R-f09.png",
@@ -3489,8 +3582,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 28,
-          "rise": 0.15594426911779785
+          "frame": 2,
+          "rise": 0.3454915028126234,
+          "walkCells": 28.800000000000132
         },
         "clockMs": 4950.3,
         "dir": [
@@ -3501,8 +3595,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60320
+      "inked": 0.8500851788756388,
+      "bytes": 63950
     },
     {
       "file": "R-f10.png",
@@ -3530,8 +3624,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 29,
-          "rise": 0.00019280414700051374
+          "frame": 3,
+          "rise": 0.6133596516172632,
+          "walkCells": 29.145600000000133
         },
         "clockMs": 4998.3,
         "dir": [
@@ -3542,8 +3637,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60531
+      "inked": 0.8500851788756388,
+      "bytes": 63959
     },
     {
       "file": "R-f11.png",
@@ -3571,8 +3666,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 1,
-          "rise": 0.1363339403176394
+          "frame": 4,
+          "rise": 0.8486325978314829,
+          "walkCells": 29.491200000000138
         },
         "clockMs": 5046.3,
         "dir": [
@@ -3583,8 +3679,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60386
+      "inked": 0.8500851788756388,
+      "bytes": 63821
     },
     {
       "file": "R-f12.png",
@@ -3612,8 +3708,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 2,
-          "rise": 0.4848598380289332
+          "frame": 5,
+          "rise": 0.9836604392503111,
+          "walkCells": 29.836800000000142
         },
         "clockMs": 5094.3,
         "dir": [
@@ -3624,8 +3721,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60623
+      "inked": 0.8500851788756388,
+      "bytes": 64079
     },
     {
       "file": "R-f13.png",
@@ -3653,8 +3750,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 3,
-          "rise": 0.8422277478122924
+          "frame": 6,
+          "rise": 0.9796175462638949,
+          "walkCells": 30.182400000000147
         },
         "clockMs": 5142.3,
         "dir": [
@@ -3665,8 +3763,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60888
+      "inked": 0.8500851788756388,
+      "bytes": 64165
     },
     {
       "file": "R-f14.png",
@@ -3694,8 +3792,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 4,
-          "rise": 0.9997310931785213
+          "frame": 7,
+          "rise": 0.8376664040604258,
+          "walkCells": 30.52800000000015
         },
         "clockMs": 5190.3,
         "dir": [
@@ -3706,8 +3805,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61027
+      "inked": 0.8500851788756388,
+      "bytes": 64159
     },
     {
       "file": "R-f15.png",
@@ -3735,8 +3834,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 5,
-          "rise": 0.865386282156789
+          "frame": 8,
+          "rise": 0.5986233540105136,
+          "walkCells": 30.873600000000156
         },
         "clockMs": 5238.3,
         "dir": [
@@ -3747,8 +3847,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61084
+      "inked": 0.8500851788756388,
+      "bytes": 64252
     },
     {
       "file": "R-f16.png",
@@ -3776,8 +3876,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 6,
-          "rise": 0.5176520817763913
+          "frame": 9,
+          "rise": 0.33122234627232783,
+          "walkCells": 31.21920000000016
         },
         "clockMs": 5286.3,
         "dir": [
@@ -3788,8 +3889,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61296
+      "inked": 0.8500851788756388,
+      "bytes": 64019
     },
     {
       "file": "R-f17.png",
@@ -3817,8 +3918,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 8,
-          "rise": 0.15960888202978074
+          "frame": 10,
+          "rise": 0.1123513202119602,
+          "walkCells": 31.564800000000165
         },
         "clockMs": 5334.3,
         "dir": [
@@ -3829,8 +3931,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61107
+      "inked": 0.8500851788756388,
+      "bytes": 63938
     },
     {
       "file": "R-f18.png",
@@ -3858,8 +3960,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 9,
-          "rise": 0.000357635768755471
+          "frame": 11,
+          "rise": 0.004944003428516752,
+          "walkCells": 31.91040000000017
         },
         "clockMs": 5382.3,
         "dir": [
@@ -3870,8 +3973,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61120
+      "inked": 0.8500851788756388,
+      "bytes": 63844
     },
     {
       "file": "R-f19.png",
@@ -3899,8 +4002,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 10,
-          "rise": 0.1329027272675693
+          "frame": 0,
+          "rise": 0.039884076317116546,
+          "walkCells": 32.25600000000017
         },
         "clockMs": 5430.3,
         "dir": [
@@ -3911,8 +4015,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61125
+      "inked": 0.8500851788756388,
+      "bytes": 63885
     },
     {
       "file": "R-f20.png",
@@ -3940,8 +4044,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 11,
-          "rise": 0.47983644441816325
+          "frame": 1,
+          "rise": 0.20712494171483742,
+          "walkCells": 32.601600000000175
         },
         "clockMs": 5478.3,
         "dir": [
@@ -3952,8 +4057,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60770
+      "inked": 0.8500851788756388,
+      "bytes": 63823
     },
     {
       "file": "R-f21.png",
@@ -3981,8 +4086,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 12,
-          "rise": 0.8385458877605341
+          "frame": 2,
+          "rise": 0.45857850292003705,
+          "walkCells": 32.94720000000018
         },
         "clockMs": 5526.3,
         "dir": [
@@ -3993,8 +4099,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60679
+      "inked": 0.8500851788756388,
+      "bytes": 63714
     },
     {
       "file": "R-f22.png",
@@ -4022,8 +4128,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 13,
-          "rise": 0.9995410112530068
+          "frame": 3,
+          "rise": 0.7219423167561997,
+          "walkCells": 33.292800000000184
         },
         "clockMs": 5574.3,
         "dir": [
@@ -4034,8 +4141,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60907
+      "inked": 0.8500851788756388,
+      "bytes": 63710
     },
     {
       "file": "R-f23.png",
@@ -4063,8 +4170,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 14,
-          "rise": 0.8687989881791632
+          "frame": 4,
+          "rise": 0.9214892903423537,
+          "walkCells": 33.63840000000019
         },
         "clockMs": 5622.3,
         "dir": [
@@ -4075,8 +4183,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60885
+      "inked": 0.8500851788756388,
+      "bytes": 63863
     },
     {
       "file": "R-f24.png",
@@ -4104,8 +4212,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 16,
-          "rise": 0.5226745199321836
+          "frame": 5,
+          "rise": 0.9998420946416537,
+          "walkCells": 33.984000000000194
         },
         "clockMs": 5670.3,
         "dir": [
@@ -4116,8 +4225,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61139
+      "inked": 0.8500851788756388,
+      "bytes": 64011
     },
     {
       "file": "R-f25.png",
@@ -4145,8 +4254,9 @@
         "pose": {
           "facing": "R",
           "moving": true,
-          "frame": 17,
-          "rise": 0.16330789619494468
+          "frame": 6,
+          "rise": 0.934471324409577,
+          "walkCells": 34.3296000000002
         },
         "clockMs": 5718.3,
         "dir": [
@@ -4157,8 +4267,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 61083
+      "inked": 0.8500851788756388,
+      "bytes": 63694
     },
     {
       "file": "parked-f01.png",
@@ -4187,7 +4297,8 @@
           "facing": "R",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5766.3,
         "dir": null,
@@ -4195,8 +4306,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60160
+      "inked": 0.8500851788756388,
+      "bytes": 62893
     },
     {
       "file": "parked-f02.png",
@@ -4225,7 +4336,8 @@
           "facing": "R",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5782.3,
         "dir": null,
@@ -4233,8 +4345,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60160
+      "inked": 0.8500851788756388,
+      "bytes": 63014
     },
     {
       "file": "parked-f03.png",
@@ -4263,7 +4375,8 @@
           "facing": "R",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5798.3,
         "dir": null,
@@ -4271,8 +4384,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60160
+      "inked": 0.8500851788756388,
+      "bytes": 62905
     },
     {
       "file": "parked-f04.png",
@@ -4301,7 +4414,8 @@
           "facing": "R",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5814.3,
         "dir": null,
@@ -4309,8 +4423,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60160
+      "inked": 0.8500851788756388,
+      "bytes": 62901
     },
     {
       "file": "parked-f05.png",
@@ -4339,7 +4453,8 @@
           "facing": "R",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5830.3,
         "dir": null,
@@ -4347,8 +4462,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60160
+      "inked": 0.8500851788756388,
+      "bytes": 62963
     },
     {
       "file": "parked-f06.png",
@@ -4377,7 +4492,8 @@
           "facing": "R",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5846.3,
         "dir": null,
@@ -4385,8 +4501,8 @@
         "hunter": false,
         "stalled": false
       },
-      "inked": 0.8449744463373083,
-      "bytes": 60160
+      "inked": 0.8500851788756388,
+      "bytes": 62915
     }
   ],
   "stills": {
@@ -4415,7 +4531,8 @@
           "facing": "U",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5846.3,
         "dir": null,
@@ -4432,8 +4549,8 @@
         27
       ],
       "anchorS": 20.920332055509107,
-      "inked": 0.8449744463373083,
-      "bytes": 58625
+      "inked": 0.8500851788756388,
+      "bytes": 63200
     },
     "D": {
       "file": "still-D.png",
@@ -4460,7 +4577,8 @@
           "facing": "D",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5846.3,
         "dir": null,
@@ -4477,8 +4595,8 @@
         27
       ],
       "anchorS": 20.920332055509107,
-      "inked": 0.8449744463373083,
-      "bytes": 58697
+      "inked": 0.8500851788756388,
+      "bytes": 63689
     },
     "L": {
       "file": "still-L.png",
@@ -4505,7 +4623,8 @@
           "facing": "L",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5846.3,
         "dir": null,
@@ -4522,8 +4641,8 @@
         27
       ],
       "anchorS": 20.920332055509107,
-      "inked": 0.8449744463373083,
-      "bytes": 58613
+      "inked": 0.8500851788756388,
+      "bytes": 63267
     },
     "R": {
       "file": "still-R.png",
@@ -4550,7 +4669,8 @@
           "facing": "R",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5846.3,
         "dir": null,
@@ -4567,8 +4687,8 @@
         27
       ],
       "anchorS": 20.920332055509107,
-      "inked": 0.8449744463373083,
-      "bytes": 58585
+      "inked": 0.8500851788756388,
+      "bytes": 63185
     },
     "away": {
       "file": "still-away.png",
@@ -4595,7 +4715,8 @@
           "facing": "R",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5846.3,
         "dir": null,
@@ -4612,8 +4733,8 @@
         27
       ],
       "anchorS": 20.920332055509107,
-      "inked": 0.8449744463373083,
-      "bytes": 58744
+      "inked": 0.8492333901192505,
+      "bytes": 63206
     },
     "plate": {
       "file": "still-plate.png",
@@ -4640,7 +4761,8 @@
           "facing": "R",
           "moving": false,
           "frame": 0,
-          "rise": 0
+          "rise": 0,
+          "walkCells": 34.5600000000002
         },
         "clockMs": 5846.3,
         "dir": null,
@@ -4657,14 +4779,14 @@
         27
       ],
       "anchorS": 20.920332055509107,
-      "inked": 0.8449744463373083,
-      "bytes": 57789
+      "inked": 0.8500851788756388,
+      "bytes": 62565
     }
   },
   "desktop": {
     "file": "desktop.png",
-    "bytes": 1395411,
-    "inked": 0.8449744463373083,
+    "bytes": 1616770,
+    "inked": 0.8500851788756388,
     "playerCell": [
       1,
       27
