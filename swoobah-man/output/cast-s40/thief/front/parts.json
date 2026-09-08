@@ -74,25 +74,27 @@
   },
   "eyes-open": {
    "file": "output/cast-s40/thief/front/parts/eyes-open.png",
-   "x": -24.0,
-   "y": 87.0,
-   "w": 15,
-   "h": 17,
+   "x": 19.0,
+   "y": 67.0,
+   "w": 26,
+   "h": 14,
    "pivot": [
-    -16.5,
-    78.5
-   ]
+    32.0,
+    60.0
+   ],
+   "route": "A/sam"
   },
   "eyes-closed": {
    "file": "output/cast-s40/thief/front/parts/eyes-closed.png",
-   "x": -26.0,
-   "y": 89.0,
-   "w": 19,
-   "h": 21,
+   "x": 17.0,
+   "y": 69.0,
+   "w": 30,
+   "h": 18,
    "pivot": [
-    -16.5,
-    78.5
-   ]
+    32.0,
+    60.0
+   ],
+   "route": "A/sam+synth"
   },
   "mouth": {
    "file": "output/cast-s40/thief/front/parts/mouth.png",
@@ -115,6 +117,42 @@
     59.0,
     38.5
    ]
+  },
+  "arm-R": {
+   "file": "output/cast-s40/thief/front/parts/arm-R.png",
+   "x": 39.0,
+   "y": 47.0,
+   "w": 24,
+   "h": 22,
+   "pivot": [
+    51.0,
+    36.0
+   ],
+   "route": "A/sam"
+  },
+  "arm-L": {
+   "file": "output/cast-s40/thief/front/parts/arm-L.png",
+   "x": -20.0,
+   "y": 36.0,
+   "w": 21,
+   "h": 29,
+   "pivot": [
+    -9.5,
+    21.5
+   ],
+   "route": "A/sam"
+  },
+  "leg-R": {
+   "file": "output/cast-s40/thief/front/parts/leg-R.png",
+   "x": 9.0,
+   "y": 12.0,
+   "w": 18,
+   "h": 11,
+   "pivot": [
+    18.0,
+    6.5
+   ],
+   "route": "A/sam"
   }
  }
 }

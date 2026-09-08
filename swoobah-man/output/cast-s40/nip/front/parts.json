@@ -41,47 +41,51 @@
   },
   "leg-R": {
    "file": "output/cast-s40/nip/front/parts/leg-R.png",
-   "x": -25.0,
-   "y": 30.0,
-   "w": 56,
-   "h": 28,
+   "x": 8.0,
+   "y": 25.0,
+   "w": 13,
+   "h": 23,
    "pivot": [
-    3.0,
-    16.0
-   ]
+    14.5,
+    13.5
+   ],
+   "route": "A/sam"
   },
   "leg-L": {
    "file": "output/cast-s40/nip/front/parts/leg-L.png",
-   "x": -16.0,
-   "y": 30.0,
-   "w": 31,
-   "h": 4,
+   "x": -13.0,
+   "y": 20.0,
+   "w": 14,
+   "h": 19,
    "pivot": [
-    -0.5,
-    28.0
-   ]
+    -6.0,
+    10.5
+   ],
+   "route": "A/sam"
   },
   "eyes-open": {
    "file": "output/cast-s40/nip/front/parts/eyes-open.png",
-   "x": -18.0,
-   "y": 73.0,
-   "w": 29,
-   "h": 5,
+   "x": -22.0,
+   "y": 65.0,
+   "w": 39,
+   "h": 17,
    "pivot": [
-    -3.5,
-    70.5
-   ]
+    -2.5,
+    56.5
+   ],
+   "route": "A/sam"
   },
   "eyes-closed": {
    "file": "output/cast-s40/nip/front/parts/eyes-closed.png",
-   "x": -20.0,
-   "y": 75.0,
-   "w": 33,
-   "h": 9,
+   "x": -24.0,
+   "y": 67.0,
+   "w": 43,
+   "h": 21,
    "pivot": [
-    -3.5,
-    70.5
-   ]
+    -2.5,
+    56.5
+   ],
+   "route": "A/sam+synth"
   },
   "mouth": {
    "file": "output/cast-s40/nip/front/parts/mouth.png",
@@ -93,6 +97,42 @@
     9.5,
     57.0
    ]
+  },
+  "arm-R": {
+   "file": "output/cast-s40/nip/front/parts/arm-R.png",
+   "x": 13.0,
+   "y": 35.0,
+   "w": 19,
+   "h": 11,
+   "pivot": [
+    22.5,
+    29.5
+   ],
+   "route": "A/sam"
+  },
+  "arm-L": {
+   "file": "output/cast-s40/nip/front/parts/arm-L.png",
+   "x": -27.0,
+   "y": 36.0,
+   "w": 15,
+   "h": 16,
+   "pivot": [
+    -19.5,
+    28.0
+   ],
+   "route": "A/sam"
+  },
+  "body": {
+   "file": "output/cast-s40/nip/front/parts/body.png",
+   "x": -33.0,
+   "y": 53.0,
+   "w": 64,
+   "h": 45,
+   "pivot": [
+    -1.0,
+    30.5
+   ],
+   "route": "C/residual"
   }
  }
 }

@@ -60,6 +60,69 @@
     -4.0,
     15.5
    ]
+  },
+  "arm-L": {
+   "file": "output/cast-s40/twitch/side/parts/arm-L.png",
+   "x": -12.0,
+   "y": 56.0,
+   "w": 9,
+   "h": 37,
+   "pivot": [
+    -7.5,
+    37.5
+   ],
+   "route": "A/sam"
+  },
+  "leg-R": {
+   "file": "output/cast-s40/twitch/side/parts/leg-R.png",
+   "x": -5.0,
+   "y": 30.0,
+   "w": 9,
+   "h": 27,
+   "pivot": [
+    -0.5,
+    16.5
+   ],
+   "route": "A/sam"
+  },
+  "leg-L": {
+   "file": "output/cast-s40/twitch/side/parts/leg-L.png",
+   "x": -9.0,
+   "y": 30.0,
+   "w": 10,
+   "h": 29,
+   "pivot": [
+    -4.0,
+    15.5
+   ],
+   "route": "A/sam"
+  },
+  "eyes-open": {
+   "file": "output/cast-s40/twitch/side/parts/eyes-open.png",
+   "x": 9.0,
+   "y": 82.0,
+   "w": 5,
+   "h": 11,
+   "pivot": [
+    11.5,
+    76.5
+   ],
+   "route": "A/sam"
+  },
+  "eyes-closed": {
+   "file": "output/cast-s40/twitch/side/parts/eyes-closed.png",
+   "x": 7.0,
+   "y": 84.0,
+   "w": 9,
+   "h": 15,
+   "pivot": [
+    11.5,
+    76.5
+   ],
+   "route": "A/sam+synth"
   }
+ },
+ "absent": {
+  "mouth": "absent (not visible) - no mouth is painted on the side view; the rig animates the mouth on front only"
  }
 }

@@ -30,14 +30,15 @@
   },
   "leg-L": {
    "file": "output/cast-s40/twitch/front/parts/leg-L.png",
-   "x": -5.0,
-   "y": 45.0,
-   "w": 10,
-   "h": 14,
+   "x": -10.0,
+   "y": 30.0,
+   "w": 8,
+   "h": 29,
    "pivot": [
-    0.0,
-    38.0
-   ]
+    -6.0,
+    15.5
+   ],
+   "route": "A/sam"
   },
   "antenna-L": {
    "file": "output/cast-s40/twitch/front/parts/antenna-L.png",
@@ -96,25 +97,27 @@
   },
   "eyes-open": {
    "file": "output/cast-s40/twitch/front/parts/eyes-open.png",
-   "x": -9.0,
-   "y": 93.0,
-   "w": 18,
-   "h": 4,
+   "x": -14.0,
+   "y": 83.0,
+   "w": 28,
+   "h": 10,
    "pivot": [
     0.0,
-    91.0
-   ]
+    78.0
+   ],
+   "route": "A/sam"
   },
   "eyes-closed": {
    "file": "output/cast-s40/twitch/front/parts/eyes-closed.png",
-   "x": -11.0,
-   "y": 95.0,
-   "w": 22,
-   "h": 8,
+   "x": -16.0,
+   "y": 85.0,
+   "w": 32,
+   "h": 14,
    "pivot": [
     0.0,
-    91.0
-   ]
+    78.0
+   ],
+   "route": "A/sam+synth"
   },
   "mouth": {
    "file": "output/cast-s40/twitch/front/parts/mouth.png",
@@ -137,6 +140,42 @@
     0.5,
     17.0
    ]
+  },
+  "arm-R": {
+   "file": "output/cast-s40/twitch/front/parts/arm-R.png",
+   "x": 6.0,
+   "y": 70.0,
+   "w": 18,
+   "h": 25,
+   "pivot": [
+    15.0,
+    57.5
+   ],
+   "route": "A/sam"
+  },
+  "arm-L": {
+   "file": "output/cast-s40/twitch/front/parts/arm-L.png",
+   "x": -24.0,
+   "y": 70.0,
+   "w": 19,
+   "h": 25,
+   "pivot": [
+    -14.5,
+    57.5
+   ],
+   "route": "A/sam"
+  },
+  "leg-R": {
+   "file": "output/cast-s40/twitch/front/parts/leg-R.png",
+   "x": 2.0,
+   "y": 30.0,
+   "w": 9,
+   "h": 29,
+   "pivot": [
+    6.5,
+    15.5
+   ],
+   "route": "A/sam"
   }
  }
 }
