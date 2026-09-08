@@ -422,6 +422,60 @@
   var ALIVE_LEAN_DEG = 5;               // lean into the direction of travel while walking
   var ALIVE_BREATH_HZ = 0.9;            // idle breath
   var ALIVE_BREATH = 0.03;              // its amplitude
+
+  /* ── S38c item 2 · THE IDLE PHASE OFFSETS ────────────────────────────────────────────────────
+   * Tim, 2026-09-08: "Idle-fase-offsets voor thief en warden (ghosts hebben ze al). Kies offsets
+   * die nooit met een ghost samenvallen."
+   *
+   * THE DEFECT, FIRST. The four ghosts have had per-ghost breath phases since S32 — ghost i
+   * breathes at `+ i * GHOST_BREATH_PHASE_RAD` (1.7 rad), so they sit at 0 / 1.7 / 3.4 / 5.1.
+   * The thief breathes at the SAME rate (ALIVE_BREATH_HZ 0.9) off the SAME clock (play.clockMs)
+   * with phase ZERO — which is ghost 0's phase exactly. The thief and the green-teal ghost have
+   * therefore been breathing in perfect lock-step, on every frame, for six sessions. That is the
+   * thing this constant fixes; "the ghosts have them already" was true and the hero did not.
+   *
+   * THE UNITS are the ghosts' units: RADIANS added inside the sine, so all six phases are
+   * comparable numbers on one line.
+   *
+   * THE METRIC, because "never coincide" needs a number. Rates differ (0.9 vs 0.55 Hz), so two
+   * actors' peaks cannot be kept apart by a constant gap — they drift through each other. The
+   * cast does repeat exactly: 1/0.9 = 10/9 s and 1/0.55 = 20/11 s have an exact LCM of 20 s, and
+   * that 20 s window is the whole story. So: list every breath PEAK of all six actors inside one
+   * 20 s window, take the smallest time gap between any two DIFFERENT actors' peaks, and choose
+   * the two phases that MAXIMISE that smallest gap (a minimax — minimise the worst coincidence).
+   * Solved by sweep over 14,400 phases: tools/../ the search is in the session record.
+   *
+   * THE ANSWER, and its honest limits (all figures in the 20 s window):
+   *                                shipped        chosen
+   *     worst coincidence, any pair  0.000 s   ->  0.047 s
+   *     thief vs the four ghosts     0.000 s   ->  0.105 s      <- the real fix
+   *     warden vs the four ghosts    0.025 s   ->  0.047 s
+   *     thief vs warden              0.025 s   ->  0.050 s
+   *     ghost vs ghost (untouched)   0.209 s       0.209 s
+   * The ghost-to-ghost floor of 0.209 s is what "spaced" looks like on this board, and the warden
+   * cannot be given it: at 0.55 Hz against 0.9 Hz, 0.047 s is the BEST any phase can do over 20 s.
+   * The warden's separation is a RATE problem, not a phase problem — if Tim wants him as clearly
+   * spaced as the ghosts are from each other, the thing to change is HUNTER_BREATH_HZ, not this.
+   *
+   * WHY 5.6916 for the thief and not 0.85. Because the four ghost phases leave four gaps and only
+   * one choice inside each; the widest gaps (1.7 rad) have midpoints 0.85 / 2.55 / 4.25 and each
+   * would give the thief 0.150 s from every ghost — BETTER than the 0.105 s below. But every one
+   * of them leaves the warden's own worst case at 0.025 s, so the minimax picks the narrow gap's
+   * midpoint instead: (5.1 + 2*pi)/2 = 5.69159, which nearly doubles the WORST pair at the cost of
+   * the thief's own margin. That is the declared metric doing its job, not an accident; if the
+   * thief's margin matters more than the worst pair, 2.55 is the alternative and it is one edit.
+   *
+   * LAWS. Both are module constants. Neither is indexed by a seed, a wager, an outcome, a round
+   * or an instance — the thief has one body and the warden has one, so a phase per ACTOR is a
+   * phase per constant. 13k compares the warden's drawn footprint fake-vs-real at the same frame
+   * of the same script: both traces run the same clock, so a constant added to the sine cancels. */
+  var PLAYER_BREATH_PHASE = 5.6916;     // rad. Midpoint of the ghosts' narrow phase gap, (5.1 + 2pi)/2.
+  var HUNTER_BREATH_PHASE = 4.6125;     // rad. The minimax optimum against the five fixed peak sets.
+
+  /** THE breath, for all six actors and for the probe that measures them. One expression with one
+   *  clock, so a phase table read off `__breath()` is the phase table the paint used — an
+   *  instrument that re-derives the formula proves its own arithmetic, not the build. */
+  function breathSine(hz, phase) { return Math.sin(play.clockMs / 1000 * hz * TAU + phase); }
   var ALIVE_HIT_MS = 420;               // the recoil after a tik lands on the player
   var ALIVE_HIT_SQUASH = 0.20;
   /* S35 · D1 — THE HIT FLASH IS A BAKED SHEET, NOT A source-atop RECTANGLE.
@@ -1062,6 +1116,7 @@
   var HUNTER_ALIVE_LEAN_REF = 16;       // squares/s; his own speed is 1000/HUNTER_STEP_MS = 16.1
   var HUNTER_BREATH_HZ = 0.55;          // vs the thief's 0.9 — he is heavier
   var HUNTER_BREATH = 0.03;
+  /* his idle phase is HUNTER_BREATH_PHASE, next to PLAYER_BREATH_PHASE, where the derivation is */
 
   /* THE GHOSTS (S32, Tim: "voeg ook alle andere monsters toe"). Four flying ghosts from the
    * Blender cast (assets/ghosts-small, 128-box copies of assets/ghost-<colour> so the plate is not
@@ -1332,6 +1387,10 @@
    * it is a module constant, indexed by the ghost's own index and by nothing that pays. */
   var GHOST_PHASE_OFFSET_FRAMES = 3;    // S35: 7 -> 3, because the cycle is 12 frames now, not 30 —
                                         // 3 spreads the four ghosts over 0/3/6/9 of it.
+  /* S38c: the ghosts' BREATH phase step, radians, in from S32 as the literal `i * 1.7`. Named here
+   * because PLAYER_BREATH_PHASE and HUNTER_BREATH_PHASE are derived FROM it — the four ghosts sit
+   * at 0 / 1.7 / 3.4 / 5.1 and the other two are placed in the gaps that leaves. Same value. */
+  var GHOST_BREATH_PHASE_RAD = 1.7;
 
   /* ── S34 · R7 — THE GHOSTS' OWN RIG ──────────────────────────────────────────────────────────
    * Four keyed Blender clips per colour (tools/blender-clips-ghost.py, keyed ONCE on the shared
@@ -3127,7 +3186,7 @@
         var v = since / ALIVE_STOP_MS, o = (easeOutBack(v) - 1);
         sy *= 1 - ALIVE_SQUASH * 0.8 * o * 3; sx *= 1 + ALIVE_SQUASH * 0.5 * o * 3;
       } else {                                // breath
-        var b = Math.sin(t / 1000 * ALIVE_BREATH_HZ * TAU);
+        var b = breathSine(ALIVE_BREATH_HZ, PLAYER_BREATH_PHASE);
         sy *= 1 + ALIVE_BREATH * b; sx *= 1 - ALIVE_BREATH * 0.6 * b;
       }
     }
@@ -3555,7 +3614,15 @@
       sy *= 1 - HUNTER_ALIVE_SQUASH * 1.1 * o * 3; sx *= 1 + HUNTER_ALIVE_SQUASH * 0.7 * o * 3;
     }
     if (st === 'search' || st === 'caught') {
-      var b = Math.sin(t / 1000 * HUNTER_BREATH_HZ * TAU);
+      /* S38c item 2 — ON THE SHARED CLOCK, NOT ON h.t. Everything else in this function is
+       * measured from the stage the warden is in, and correctly so: a coil belongs to the leg
+       * that starts it. The BREATH does not — it was on h.t too, which re-zeroed his breath
+       * every time he planted, so it had NO stable relation to the ghosts and a phase constant
+       * would have meant nothing. Idle breath is world time. Moved to play.clockMs, the same
+       * clock the thief and the four ghosts breathe on, which is what makes HUNTER_BREATH_PHASE
+       * a measurable 0.047 s of separation instead of a decoration. Still a pure function of the
+       * clock and two constants: 13k's two traces run the same clock, so it cancels there. */
+      var b = breathSine(HUNTER_BREATH_HZ, HUNTER_BREATH_PHASE);
       sy *= 1 + HUNTER_BREATH * b; sx *= 1 - HUNTER_BREATH * 0.6 * b;
     }
     return { sx: sx, sy: sy, rot: rot };
@@ -3992,7 +4059,7 @@
        * deformations stand down while a clip plays. The breath stays: it is the idle, and the
        * clips are one-shots over it. The warm ring flash below is engine work and stays. */
       var cl = ghostClip(i, play.ghosts[i]);
-      var br = Math.sin(play.clockMs / 1000 * ALIVE_BREATH_HZ * TAU + i * 1.7);   // four phases: no two breathe together
+      var br = breathSine(ALIVE_BREATH_HZ, i * GHOST_BREATH_PHASE_RAD);   // four phases: no two breathe together
       var sqz = cl ? 0 : g.squash;
       var wsq = (1 + 0.18 * sqz) * (1 - ALIVE_BREATH * 0.6 * br), hsq = (1 - 0.22 * sqz) * (1 + ALIVE_BREATH * br);
       if (g.chasing && !g.strike && !cl) { wsq *= 0.88; hsq *= 1.15; }    // the sprint, when no sprint SHEET is in yet
@@ -4271,6 +4338,23 @@
         frame: moving ? Math.floor(playerWalkPhase() * PLAYER_ART_FRAMES) % PLAYER_ART_FRAMES : 0,
         rise: moving ? 0.5 - 0.5 * Math.cos(playerWalkPhase() * TAU) : 0,
         walkCells: play.walkCells,
+      };
+    },
+    /* S38c item 2 · THE BREATH PROBE. Every actor's idle-breath sine at the current clock, from
+     * the SAME breathSine() the paint calls — presentation only, no seed, no seal, no outcome,
+     * and it cannot be written to. `_qa-breath-phase.mjs` reads it to prove no two peaks land
+     * together; `sy` is what the number does to the sprite (1 +- ALIVE_BREATH * b). */
+    __breath: function () {
+      var gh = [];
+      for (var i = 0; i < GHOST_COLOURS.length; i++) gh.push(breathSine(ALIVE_BREATH_HZ, i * GHOST_BREATH_PHASE_RAD));
+      return {
+        clockMs: play.clockMs,
+        thief: breathSine(ALIVE_BREATH_HZ, PLAYER_BREATH_PHASE),
+        warden: breathSine(HUNTER_BREATH_HZ, HUNTER_BREATH_PHASE),
+        ghosts: gh,
+        hz: { thief: ALIVE_BREATH_HZ, warden: HUNTER_BREATH_HZ, ghost: ALIVE_BREATH_HZ },
+        phase: { thief: PLAYER_BREATH_PHASE, warden: HUNTER_BREATH_PHASE, ghostStep: GHOST_BREATH_PHASE_RAD },
+        amp: { thief: ALIVE_BREATH, warden: HUNTER_BREATH, ghost: ALIVE_BREATH },
       };
     },
     __hunter: __hunterProbe,
