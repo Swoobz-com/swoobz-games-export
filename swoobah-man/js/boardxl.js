@@ -546,6 +546,7 @@
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(plate, 0, 0, PLATE_W, PLATE_H, view.x, view.y, view.w, view.h);
       if (opts.breath !== false) drawLavaBreath(ctx, t);
+      if (opts.lanterns !== false) drawLanternBreath(ctx, t);
     }
     if (opts.marks !== false) drawBoardMarks(ctx, t, opts.eaten);
     if (opts.grid) drawGrid(ctx, opts.gridLava !== false);
@@ -584,6 +585,153 @@
       ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath();
     }
     ctx.fill();
+    ctx.restore();
+  }
+
+  /* ── THE LANTERNS BREATHE ────────────────────────────────────────────────
+   * S38c item 1. Tim, 2026-09-08, verbatim: "1 lantern flicker as one named layer, fixed
+   * phase per lantern, stencil positions from the plate first" (HANDOFF SESSION 38b), off
+   * the brief's §4 row "lantern flicker +-10 % own seed".
+   *
+   * WHAT A LANTERN IS HERE. The board is a PAINTING. There is no lantern object in the
+   * engine and there never will be — the light on the cavern rim is the emissive mushroom
+   * caps the artist painted into characterpacman/board-plate-XL.png. So their positions are
+   * STENCILLED OUT OF THE PLATE ONCE, by tools/stencil-lanterns.py, and frozen: the table
+   * below is that tool's output, characterpacman/lanterns-xl.json, transcribed. Re-run the
+   * tool if the plate changes and re-paste; the JSON carries the plate's sha1
+   * (58b28d7a...) so a mismatch is checkable, and the tool prints the block.
+   *
+   * WHY IT IS FROZEN AND NOT DETECTED. The play gate's 13k assertion compares the drawn
+   * PIXELS of a fake Buster and a real one and demands they are byte-identical. Anything
+   * this layer drew that depended on a decode, a load order, a seed, a wager, an outcome or
+   * where the player is standing would put a difference into those bytes. So: nothing here
+   * reads state. The alpha of lantern i is a pure function of the board's own drift clock
+   * `t` and of two constants (its frozen phase, and the period pair). On the gate's pinned
+   * clock — window.pinDrift(0) — every alpha is a constant, so two runs draw one picture.
+   *
+   * AND WHY THE GATES CANNOT SEE IT AT ALL. The stencil's rule 2 keeps a lantern OUTSIDE
+   * the traced floor quad (CORNERS, dilated 24 px). The thief (1a), the warden (1c), the
+   * rope (1b/7a-7c), the pellets (3b/4a) and the appendix square all stand INSIDE it. The
+   * nearest lantern's glow, at spread 1.9, stops well short of the quad edge, so no ink the
+   * play gate counts moves by one unit. That is a property of the DATA, not of a promise:
+   * re-running the stencil can only ever produce points outside the quad.
+   *
+   * THE PERIODS ARE THE BOARD'S OWN. `t` handed to draw() is the page's drift clock, and
+   * that clock WRAPS at MAP.pellet_render.drift_period_ms = 2600 (boardxl.html:277). A
+   * period that does not divide 2600 gets a jump at the wrap — the lava breath's 4200 ms has
+   * one and always has. The lanterns do not: the fundamental IS 2600 and the second voice is
+   * its 1300 ms overtone, so the pair is seamless across the wrap. Two voices at different
+   * per-lantern phases is what keeps a lantern from reading as a metronome.
+   *
+   * ONE PRE-BAKED SPRITE PER RADIUS CLASS, blitted — never a gradient built per frame, and
+   * never a CANVAS blitted onto the board's context (that shifts the whole context's
+   * rasterisation and turns 13k red; see the marks-layer note above, and xlplay.js:1894).
+   * The canvas is exported to a PNG and the IMAGE is what lands on the board. The layer
+   * draws nothing until every class is back, so no frame catches it half-in.
+   *
+   * prefers-reduced-motion draws the MEAN, not nothing: the world keeps its light, it just
+   * stops moving. (Mirrors js/xlmobile.js:81.) */
+  var LANTERN_BREATH_PERIOD_MS = 2600;      /* == the board's drift period: seamless at the wrap */
+  var LANTERN_BREATH_OVERTONE_MS = 1300;    /* its second harmonic — the voice that breaks the metronome */
+  var LANTERN_BREATH_MIX = 0.62;            /* share of the swing the fundamental owns */
+  var LANTERN_BREATH_MIN = 0.05, LANTERN_BREATH_MAX = 0.15;   /* additive alpha; mean 0.10 */
+  var LANTERN_OVERTONE_PHASE_MUL = 1.618034;  /* the overtone's phase is the fundamental's turned by
+                                                 phi, so the two voices never line up across the set */
+  var LANTERN_GLOW_SPREAD = 1.9;            /* sprite radius / cap radius -- BAKED INTO L.g by
+                                               tools/stencil-lanterns.py, kept here as the record
+                                               of what that tool used */
+  var LANTERN_BREATH_RGB = '255,110,40';    /* the lava family — the same warm as LAVA_BREATH_RGB */
+
+  /* tools/stencil-lanterns.py -> characterpacman/lanterns-xl.json, count 21,
+   * plate sha1 58b28d7ac875f258762266427a230b24d419e50a. x,y,r in PLATE pixels;
+   * p = frac(index * phi), the fixed phase, so no two neighbours flicker together. r is the
+   * painted cap; g is the DRAWN GLOW RADIUS, r * LANTERN_GLOW_SPREAD already CLAMPED by the tool
+   * so the disc stops 6 px short of the floor quad (2 of 21 are clamped -- the top-left cluster
+   * grows right above the board's edge). That clamp is why _qa-lanterns.mjs L3 can assert the
+   * play gate cannot see this layer as a fact about the data rather than a hope. */
+  var LANTERNS = [
+    {x: 752,y: 108,r:15,g:28,p:0.000000}, {x: 722,y: 124,r:25,g:36,p:0.618034}, {x: 758,y: 130,r:19,g:31,p:0.236068},
+    {x:2376,y: 158,r:13,g:25,p:0.854102}, {x:2313,y: 222,r:11,g:21,p:0.472136}, {x:2372,y: 229,r:41,g:78,p:0.090170},
+    {x: 365,y: 411,r:21,g:40,p:0.708204}, {x: 335,y: 422,r:31,g:59,p:0.326238}, {x:2574,y: 684,r:23,g:44,p:0.944272},
+    {x:2563,y: 724,r:23,g:44,p:0.562306}, {x:2578,y: 796,r:13,g:25,p:0.180340}, {x:2604,y: 835,r:41,g:78,p:0.798374},
+    {x:2641,y: 857,r:41,g:78,p:0.416408}, {x:2670,y: 858,r:13,g:25,p:0.034442}, {x:2652,y: 888,r:27,g:51,p:0.652476},
+    {x:  84,y:1010,r:11,g:21,p:0.270510}, {x:  60,y:1038,r:27,g:51,p:0.888544}, {x:  58,y:1079,r:27,g:51,p:0.506578},
+    {x:  28,y:1123,r:13,g:25,p:0.124612}, {x:  62,y:1129,r:41,g:78,p:0.742646}, {x:  31,y:1158,r:15,g:28,p:0.360680}
+  ];
+
+  var lanternCache = {}, lanternClasses = null, lanternWarmedFor = null;
+
+  function prefersReducedMotion() {
+    var w = typeof window !== 'undefined' ? window : null;
+    return !!(w && w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /** The alpha of ONE lantern: two cosines of the board clock and its frozen phase. Nothing else. */
+  function lanternAlpha(t, phase) {
+    if (prefersReducedMotion()) return (LANTERN_BREATH_MIN + LANTERN_BREATH_MAX) / 2;
+    var a = 0.5 - 0.5 * Math.cos((t / LANTERN_BREATH_PERIOD_MS + phase) * 6.2832);
+    var b = 0.5 - 0.5 * Math.cos((t / LANTERN_BREATH_OVERTONE_MS + phase * LANTERN_OVERTONE_PHASE_MUL) * 6.2832);
+    var k = LANTERN_BREATH_MIX * a + (1 - LANTERN_BREATH_MIX) * b;
+    return LANTERN_BREATH_MIN + (LANTERN_BREATH_MAX - LANTERN_BREATH_MIN) * k;
+  }
+
+  /** One warm glow, per half-pixel radius class, exported and re-imported as an Image. */
+  function lanternSprite(R) {
+    var q = Math.round(R * 2) / 2, hit = lanternCache[q];
+    if (hit) return hit;
+    if (!spritesPossible()) return null;
+    var rr = Math.ceil(q) + 1;
+    var cv = document.createElement('canvas'); cv.width = cv.height = 2 * rr;
+    var g2 = cv.getContext('2d');
+    var g = g2.createRadialGradient(rr, rr, 0, rr, rr, q);
+    /* The stops are weighted toward the CAP, not spread over the whole disc: the light has to
+     * land on the lantern the player is looking at, and the outer half is only the falloff that
+     * keeps it from reading as a hard circle. A flat gradient spent most of the alpha on stone. */
+    g.addColorStop(0.00, 'rgba(' + LANTERN_BREATH_RGB + ',1)');
+    g.addColorStop(0.22, 'rgba(' + LANTERN_BREATH_RGB + ',0.58)');
+    g.addColorStop(0.55, 'rgba(' + LANTERN_BREATH_RGB + ',0.14)');
+    g.addColorStop(1.00, 'rgba(' + LANTERN_BREATH_RGB + ',0)');
+    g2.fillStyle = g;
+    g2.beginPath(); g2.arc(rr, rr, q, 0, 6.2832); g2.fill();
+    hit = { img: null, R: rr }; lanternCache[q] = hit;
+    spritePending += 1; exportSprite(cv, hit);
+    return hit;
+  }
+
+  /* Every class the board can ask for, the moment the layout is known — the same law as
+   * warmSprites(): nothing is built mid-frame, and the layer is all-in or all-out. */
+  function warmLanterns() {
+    var sig = view.w + 'x' + view.h;
+    if (!view.w || lanternWarmedFor === sig) return;
+    lanternWarmedFor = sig;
+    lanternClasses = [];
+    for (var i = 0; i < LANTERNS.length; i++) {
+      var R = LANTERNS[i].g * view.scale;
+      lanternClasses.push(R < 1 ? null : lanternSprite(R));
+    }
+  }
+
+  function lanternsReady() {
+    if (!lanternClasses) return false;
+    for (var i = 0; i < lanternClasses.length; i++) {
+      var c = lanternClasses[i];
+      if (c && !c.img) return false;
+    }
+    return true;
+  }
+
+  function drawLanternBreath(ctx, t) {
+    warmLanterns();
+    if (!lanternsReady()) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < LANTERNS.length; i++) {
+      var c = lanternClasses[i];
+      if (!c) continue;
+      var L = LANTERNS[i];
+      ctx.globalAlpha = lanternAlpha(t, L.p);
+      ctx.drawImage(c.img, view.x + L.x * view.scale - c.R, view.y + L.y * view.scale - c.R);
+    }
     ctx.restore();
   }
 
@@ -635,6 +783,11 @@
     cellToScreen: cellToScreen, screenToCell: screenToCell, cellSize: cellSize,
     isWalkable: isWalkable, laneAt: laneAt, pelletAt: pelletAt,
     ready: function () { return plateReady; },
+    /* S38c item 1 — the lantern layer, for the QC harness. `LANTERNS` is data (the frozen
+     * stencil) and `lanternAlpha` is the pure clock function; neither can be handed state. */
+    LANTERNS: LANTERNS, lanternAlpha: lanternAlpha, lanternsReady: lanternsReady,
+    LANTERN_BREATH_PERIOD_MS: LANTERN_BREATH_PERIOD_MS,
+    LANTERN_BREATH_MIN: LANTERN_BREATH_MIN, LANTERN_BREATH_MAX: LANTERN_BREATH_MAX,
     /* S32: the gate waits for the sprites, or a dot flips disc->sprite mid-count -- and since the
      * S32 perf pass that also means every cached marks sprite is built AND back in as an Image. */
     pelletsReady: function () {
