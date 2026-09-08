@@ -1293,6 +1293,61 @@
    * rose, because the far band saturated too. 0.45 on the new bands is the highest setting that
    * keeps both lifts inside +2 (cyan +1.2, warden +1.3; at 0.65 cyan breaks it at +2.6). */
   var LAVA_BOUNCE_ALPHA = 0.45;         // S37h: was 0.85. The near band's peak, over the drawn sprite
+  /* -- S38c item 4 . THE RIM FLICKER ----------------------------------------------------------
+   * Tim, 2026-09-08: "Rim-flikker op lava-buren, 1-2 Hz, phase-locked op de lava-adem. Een regel
+   * op de bounce-alpha."
+   *
+   * IT IS ONE LINE, AND THAT IS THE POINT. The bounce was STATIC per square: lavaBounceAt() is
+   * memoised per cell and the warm ember copies are baked once at load. None of that changes.
+   * The flicker is a multiplier applied to the ALPHA at blit time, so the memo stays a memo, the
+   * ember Images stay Images, and nothing is re-baked per frame.
+   *
+   * PHASE-LOCKED TO THE LAVA'S OWN BREATH. js/boardxl.js breathes the magma on a 4200 ms period
+   * (LAVA_BREATH_PERIOD_MS), so the character's warm side must be a HARMONIC of that number and
+   * not a free-running rate, or the cast and the world would beat against each other on a cycle
+   * neither of them owns. The harmonic is 6: 4200 / 6 = 700 ms = 1.4286 Hz, which sits in the
+   * middle of Tim's 1-2 Hz band and completes exactly six crests per breath, one of them ON the
+   * breath's own crest. Written as -cos for the slow term because the lava breath itself is
+   * `0.5 - 0.5 cos`, which peaks at half a period; the slow term therefore peaks WITH the magma,
+   * and the fast term is +cos so its crest at t = P/2 lands on that same peak.
+   *
+   * ZERO MEAN, so the shipped average is exactly the S37h alpha that was bracketed against
+   * artotty's numbers: FAST_W + SLOW_W = 1 keeps |f| <= 1 and the mean of both cosines over a
+   * period is 0. Depth 0.15 puts the alpha in [0.3825, 0.5175] -- +-0.0675 absolute on a 0.45
+   * base, the "about +-0.07" the brief asks for.
+   *
+   * THE CLOCK IS play.clockMs, never the drift clock: the board's t WRAPS at 2600 ms
+   * (MAP.pellet_render.drift_period_ms), and a 4200 ms term on a 2600 ms wrap has a jump in it --
+   * the lava breath has exactly that discontinuity and this must not inherit it. play.clockMs is
+   * monotonic, so both terms are seamless.
+   *
+   * 13k. A pure function of the clock and three constants. The gate's two traces -- fake Buster
+   * and real -- run the same clock frame for frame, so the multiplier is identical in both and
+   * cancels out of the byte comparison.
+   *
+   * prefers-reduced-motion: f = 0, i.e. the static mean, which is the pre-S38c picture exactly. */
+  var LAVA_BOUNCE_FLICKER_DEPTH = 0.15;   // +-15 % of the bounce alpha; 0 restores S37h exactly
+  /* THE SECOND SEAM, exactly the shape of lavaBounceOff above it: `__lavaFlickerOff(true)`
+   * pins the multiplier at its mean so a gate can weigh the same actor with the flicker and
+   * without it. Off by default, settable only through the export, read in one place. */
+  var lavaFlickerOff = false;
+  var LAVA_BOUNCE_FLICKER_HARMONIC = 6;   // 4200 / 6 = 700 ms = 1.4286 Hz, inside Tim's 1-2 Hz
+  var LAVA_BOUNCE_FLICKER_FAST_W = 0.65;  // the 1.43 Hz rim shimmer
+  var LAVA_BOUNCE_FLICKER_SLOW_W = 0.35;  // ... riding the magma's own 4200 ms swell. Sums to 1.
+  var LAVA_BREATH_PERIOD_MS_XL = 4200;    // == js/boardxl.js LAVA_BREATH_PERIOD_MS. Kept here as a
+                                          // named copy because boardxl does not export it and a
+                                          // silent drift between the two would unlock the phase.
+
+  /** The bounce-alpha multiplier at time t. Mean exactly 1; range [1-depth, 1+depth]. */
+  function lavaBounceFlicker(t) {
+    if (lavaFlickerOff || prefersReducedMotionXL()) return 1;
+    var P = LAVA_BREATH_PERIOD_MS_XL;
+    var fast = Math.cos(TAU * t * LAVA_BOUNCE_FLICKER_HARMONIC / P);
+    var slow = -Math.cos(TAU * t / P);
+    return 1 + LAVA_BOUNCE_FLICKER_DEPTH *
+           (LAVA_BOUNCE_FLICKER_FAST_W * fast + LAVA_BOUNCE_FLICKER_SLOW_W * slow);
+  }
+
   var LAVA_BOUNCE_REACH_CELLS = 2.2;    // movement squares; 0 beyond
   /* S37h - [1.0, 0.72, 0.42] -> [1.0, 0.45, 0.0]. THE FAR THIRD NOW GETS NOTHING, and this is the
    * fix the alpha bracket was looking for. The three bands tile [0,1/3], [1/3,2/3], [2/3,1] of the
@@ -3072,7 +3127,8 @@
     var n = LAVA_BOUNCE_BANDS.length;
     var ga = ctx.globalAlpha;
     for (var k = 0; k < n; k++) {
-      var a = ga * LAVA_BOUNCE_ALPHA * lb.s * LAVA_BOUNCE_BANDS[k] * (mul === undefined ? 1 : mul);
+      var a = ga * LAVA_BOUNCE_ALPHA * lavaBounceFlicker(play.clockMs) * lb.s *
+              LAVA_BOUNCE_BANDS[k] * (mul === undefined ? 1 : mul);
       if (a <= 0.002) continue;
       /* band k counts from the lava side inwards: [k/n, (k+1)/n] of the box along the axis */
       var t0 = k / n, t1 = (k + 1) / n;
@@ -4594,7 +4650,17 @@
      * copies are in. Both are diagnostics for tools/cohesion-qc.py and the camera; neither can
      * change anything, and neither is read by the draw path. */
     __lavaBounce: function (c, r) { return lavaBounceAt(c, r); },
+    /* S38c item 4 . the rim-flicker multiplier at a given clock (default: now), and its
+     * schedule. Presentation only -- the same lavaBounceFlicker() the blit uses. */
+    __lavaFlicker: function (t) {
+      return { mul: lavaBounceFlicker(t === undefined ? play.clockMs : t),
+               clockMs: play.clockMs,
+               depth: LAVA_BOUNCE_FLICKER_DEPTH, harmonic: LAVA_BOUNCE_FLICKER_HARMONIC,
+               periodMs: LAVA_BREATH_PERIOD_MS_XL / LAVA_BOUNCE_FLICKER_HARMONIC,
+               breathMs: LAVA_BREATH_PERIOD_MS_XL, alpha: LAVA_BOUNCE_ALPHA };
+    },
     __lavaBounceOff: function (v) { lavaBounceOff = !!v; return lavaBounceOff; },
+    __lavaFlickerOff: function (v) { lavaFlickerOff = !!v; return lavaFlickerOff; },
     __warmReady: function () {
       var n = 0, k;
       for (k in art.playerWarm) if (art.playerWarm[k]) n += 1;
