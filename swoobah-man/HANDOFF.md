@@ -185,7 +185,21 @@ other players, map ambience, timing cheatsheet) with no instruction. Saved verba
 against the build: `docs/LAVA-BOARD-GAP-S38.md`. Verdict: §1 + §3.3–§3.5 read as a NEW dice board game on the same plate (cast conflicts
 with the S31 decision; hop-per-field is the bounce Tim rejected in S36; dice/buurspeler/winst have no referent here); §2/§3.1/§3.2/§3.6/§4
 are a re-standard that is largely ALREADY BUILT (bounce, rim, shadow rule, breath, idle breaks, tik, celebrate, spook, lava pulse).
-**ASK TIM FIRST: new game, or re-standard for this cast?** Under either answer these land cheaply (pure clock functions, 13k-safe):
+**TIM ANSWERED (2026-09-08, verbatim laws): "Standaard voor deze cast. Geen nieuw spel."** Struck from the brief: §1 (chibi egg players),
+§3.3 hop per field, §3.4 dice, §3.5 buurspeler/gestolen/winst. THE GLIDE STAYS, no bounce. The money-gate stays untouched. "Mario Party" was a
+reference for cast/plate COHESION, not gameplay. BUILD ORDER (each its own commit, report what/files/how-to-check): 1 lantern flicker as one
+named layer, fixed phase per lantern, stencil positions from the plate first · 2 idle phase offsets thief + warden, never coinciding with a
+ghost · 3 blink 0.12 s every 3–5 s, fixed offset per character · 4 rim flicker on lava neighbours 1–2 Hz phase-locked to the lava breath, one
+line on the bounce alpha · 5 camera idle drift 0.5 % over 15 s under prefers-reduced-motion, NO hand-shake. DECISIONS: embers + heat haze
+NO (particle ban + fps budget win; heat may be suggested with the existing lava pulse — slightly stronger amplitude around the centre — or a
+subtle UV-wobble on the lava tiles themselves, never a separate layer, and only inside the byte-identity gate) · sound PARKED (own session,
+backlog) · outline DROPPED (STYLE-FORMULA wins) · outcome-scaled celebration DROPPED (RG-C5; celebrate is one fixed animation regardless of
+amount) · blob shadow as an extra layer NO (one shadow rule) · character scale 1.2× ONLY if the thief cannot be found after the colour check
+(scale touches collision + gate distances). THEN, no code: a zoomed-out screenshot of the plate with the whole cast — is the thief the
+brightest / most saturated point? If not, propose ONE colour correction on the thief (no outline, no glow layer); Tim decides. Tim's other
+screenshot notes: the cross-shaped centre is the largest element and does nothing visually (a slower pulse or a different colour temperature
+if it has a function); the four ghost colours must read as a SET (same silhouette family, eye style, movement language) and the hero must
+deviate from that family (other shape, other tempo). Under either answer these land cheaply (pure clock functions, 13k-safe):
 lantern flicker (stencil the lantern positions first), thief/warden idle phase offsets, blink, rim flicker phase-locked to the lava breath,
 camera idle drift under reduced-motion + pinDrift. Embers / heat haze / sound are DECISIONS (particle ban, fps budget, no audio subsystem).
 
