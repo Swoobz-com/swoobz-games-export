@@ -274,7 +274,12 @@
     if (t0 === null) { t0 = ts; tLast = ts; }
     var dt = ts - tLast;
     tLast = ts;
-    if (driftLive()) tNow = (ts - t0) % B.MAP.pellet_render.drift_period_ms;
+    if (driftLive()) {
+      tNow = (ts - t0) % B.MAP.pellet_render.drift_period_ms;
+      /* S38c item 5: the camera's own clock is the SAME elapsed time, UNWRAPPED -- a 15 s
+       * idle drift cannot live on a 2600 ms wrap. Fed here, pinned by pinDrift below. */
+      B.camClock(ts - t0);
+    }
     P.update(dt);
     /* Paint FIRST and decide afterwards, so the frame on which the round
      * settles is the frame that is left on the screen. */
@@ -285,11 +290,11 @@
     if (live()) { if (!raf) { tLast = performance.now(); raf = requestAnimationFrame(tick); } return; }
     if (raf) cancelAnimationFrame(raf);
     raf = 0; t0 = null;
-    if (!pinned) tNow = 0;
+    if (!pinned) { tNow = 0; B.camClock(0); }
     paint();
   }
   /* QA pins the drift so two screenshots differ by the thing under test */
-  window.pinDrift = function (ms) { pinned = true; tNow = ms || 0; sync(); };
+  window.pinDrift = function (ms) { pinned = true; tNow = ms || 0; B.camClock(0); sync(); };
   window.unpinDrift = function () { pinned = false; sync(); };
   document.addEventListener('visibilitychange', sync);
 

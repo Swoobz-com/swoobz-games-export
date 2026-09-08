@@ -188,7 +188,10 @@
   })();
 
   /* ── THE VIEW: contain-fit the plate into the canvas, centred ───────────── */
-  var view = { x: 0, y: 0, w: 0, h: 0, scale: 1 };
+  var view = { x: 0, y: 0, w: 0, h: 0, scale: 1, baseW: 0, baseH: 0 };
+  /* baseW/baseH are w/h BEFORE the S38c camera idle drift. Everything that must not move
+   * with a 0.5 % breath -- the sprite-cache keys here, the portrait cover floor in
+   * js/xlmobile.js -- reads those two and not w/h. */
 
   /* S38 THE PORTRAIT FOLLOW-CAMERA lives HERE and nowhere else.
    *
@@ -202,9 +205,74 @@
    * lines run untouched -- that is what keeps the desktop board byte-identical. */
   var CAM = { on: false, zoom: 1, fx: PLATE_W / 2, fy: PLATE_H / 2 };
 
+  /* -- S38c item 5 . THE CAMERA IDLE DRIFT --------------------------------------------------
+   * Tim, 2026-09-08: "Camera idle-drift 0,5 % over 15 s, onder prefers-reduced-motion. Geen
+   * hand-shake."
+   *
+   * WHAT IT IS. One multiplier on the view scale. No translation, no shake, no rotation: the
+   * plate breathes 0.5 % about the middle of the window and nothing else changes. On the desktop
+   * the centring arithmetic below already keeps the plate centred at any scale, so a scale change
+   * IS a zoom about the window centre; in portrait the focus point is held at the window centre
+   * by the same lines, so it is a zoom about the follow-cam focus. Both surfaces, as asked --
+   * the plate is never frozen on either.
+   *
+   * THE CLOCK IS NOT THE BOARD'S DRIFT CLOCK. `t` in draw() wraps at
+   * MAP.pellet_render.drift_period_ms = 2600 ms; a 15 s period on a 2600 ms wrap is a sawtooth,
+   * not a breath. So the camera has its own UNWRAPPED clock, camDriftMs, fed by the page
+   * (boardxl.html's tick, `B.camClock(ts - t0)`) through the same seam window.pinDrift already
+   * owns -- pinDrift(ms) sets it to 0, so EVERY gate that pins the drift gets sin(0) = 0 and a
+   * multiplier of exactly 1.
+   *
+   * IT DEFAULTS TO PINNED. camDriftMs starts at 0, so a page or a harness that never feeds the
+   * clock draws precisely the pre-S38c picture. And when the multiplier is 1 the two original
+   * lines in layout() run untouched -- the `if (m !== 1)` guard is there so the pinned path is
+   * not merely numerically equal to HEAD's, it is literally the same code.
+   *
+   * THE SPRITE CACHES DO NOT SEE IT, and this is the one real hazard in the whole item. The
+   * pellet / path-light / levitation-shadow caches and the lantern cache are keyed on the view's
+   * SIZE, and every one of them is blitted at its natural pixel size. A view size that changed
+   * every frame would rebuild ~1400 sprites per frame -- the exact collapse the S32 perf note
+   * above describes. So layout() also writes view.baseW / view.baseH, the size BEFORE the drift,
+   * and both warm functions key on that. The consequence, stated plainly: a pellet's POSITION
+   * drifts with the board, its own diameter does not. 0.5 % of a 3.0 px dot is 0.015 px, which
+   * nobody can see; the rebuild, everybody would.
+   *
+   * prefers-reduced-motion: multiplier 1, the mean, which is the static board. */
+  var CAM_DRIFT_DEPTH = 0.005;          // Tim: 0,5 %
+  var CAM_DRIFT_PERIOD_MS = 15000;      // Tim: over 15 s
+  var camDriftMs = 0;                   // the camera's own UNWRAPPED clock; the page feeds it
+
+  /** The page's seam. `B.camClock(ms)` sets it, `B.camClock()` reads it. pinDrift(0) -> 0. */
+  function camClock(ms) {
+    if (ms !== undefined) camDriftMs = (+ms || 0);
+    return camDriftMs;
+  }
+
+  /** The zoom multiplier at the current camera clock. Exactly 1 at clock 0 and under
+   *  prefers-reduced-motion: sin(0) is 0, and 1 + depth * 0 is 1 with no rounding at all. */
+  function camDriftZoom() {
+    if (prefersReducedMotion()) return 1;
+    return 1 + CAM_DRIFT_DEPTH * Math.sin(camDriftMs / CAM_DRIFT_PERIOD_MS * 6.2832);
+  }
+
   function layout(cw, ch) {
     var s = Math.min(cw / PLATE_W, ch / PLATE_H);
     if (CAM.on) s *= CAM.zoom;
+    /* the DRIFT-FREE size, which is what the sprite caches key on -- see the CAM_DRIFT note */
+    view.baseW = PLATE_W * s;
+    view.baseH = PLATE_H * s;
+    var m = camDriftZoom();
+    if (m !== 1) {
+      s *= m;
+      /* THE COVER FLOOR SURVIVES THE DRIFT. js/xlmobile.js afterResize() picks the portrait zoom
+       * with `z = max(z, ch/view.h, cw/view.w, 1)` precisely so the plate fills the window at
+       * every camera position -- the skill's law that a letterbox is never black. A multiplier
+       * below 1 could open a sliver at that floor, so the drifted scale is clamped to the cover
+       * scale here. When the follow-cam zoom sits above the floor (the usual case: TARGET_CELL_CSS
+       * drives it higher) the clamp never binds and the drift is whole; when it sits exactly ON
+       * the floor the down-swing is clipped and the board breathes upward only. Never a sliver. */
+      if (CAM.on) s = Math.max(s, cw / PLATE_W, ch / PLATE_H);
+    }
     view.scale = s;
     view.w = PLATE_W * s;
     view.h = PLATE_H * s;
@@ -391,7 +459,7 @@
    * sprite and its neighbour is not. Re-runs only when the layout changes. */
   function warmSprites() {
     if (!spritesPossible() || !PELLET_ART.dot.ready || !PELLET_ART.power.ready) return;
-    var sig = view.w + 'x' + view.h;
+    var sig = view.baseW + 'x' + view.baseH;   /* S38c: the DRIFT-FREE size (see CAM_DRIFT) */
     if (!view.w || warmedFor === sig) return;
     warmedFor = sig;
     for (var j = 0; j < MOVE.rows; j++) for (var i = 0; i < MOVE.cols; i++) {
@@ -661,9 +729,21 @@
 
   var lanternCache = {}, lanternClasses = null, lanternWarmedFor = null;
 
+  /* CACHED, and that is not a micro-optimisation. This predicate is asked once per LANTERN per
+   * frame (21x) and once per layout() (S38c item 5), and window.matchMedia() allocates a fresh
+   * MediaQueryList on every call. The answer changes only when the OS setting changes, so it is
+   * read once and kept current by the query's own change event; a browser too old for either
+   * listener form simply keeps the boot-time answer. */
+  var reducedMotionCache = null;
   function prefersReducedMotion() {
-    var w = typeof window !== 'undefined' ? window : null;
-    return !!(w && w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reducedMotionCache === null) {
+      var w = typeof window !== 'undefined' ? window : null;
+      var mq = (w && w.matchMedia) ? w.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      reducedMotionCache = !!(mq && mq.matches);
+      if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { reducedMotionCache = !!e.matches; });
+      else if (mq && mq.addListener) mq.addListener(function (e) { reducedMotionCache = !!e.matches; });
+    }
+    return reducedMotionCache;
   }
 
   /** The alpha of ONE lantern: two cosines of the board clock and its frozen phase. Nothing else. */
@@ -701,7 +781,7 @@
   /* Every class the board can ask for, the moment the layout is known — the same law as
    * warmSprites(): nothing is built mid-frame, and the layer is all-in or all-out. */
   function warmLanterns() {
-    var sig = view.w + 'x' + view.h;
+    var sig = view.baseW + 'x' + view.baseH;   /* S38c: the DRIFT-FREE size (see CAM_DRIFT) */
     if (!view.w || lanternWarmedFor === sig) return;
     lanternWarmedFor = sig;
     lanternClasses = [];
@@ -779,6 +859,11 @@
     counts: MAP.counts, hash: MAP.hash,
     load: load, draw: draw, drawGrid: drawGrid, drawBoardMarks: drawBoardMarks,
     layout: layout, view: view, camera: camera,
+    /* S38c item 5 . the camera's own unwrapped clock and its schedule. camClock(0) is what
+     * window.pinDrift(0) calls, and it is what makes every gate see the un-drifted board. */
+    camClock: camClock,
+    camDriftZoom: camDriftZoom,
+    CAM_DRIFT_DEPTH: CAM_DRIFT_DEPTH, CAM_DRIFT_PERIOD_MS: CAM_DRIFT_PERIOD_MS,
     unitToCanvas: unitToCanvas, moveToCanvas: moveToCanvas,
     cellToScreen: cellToScreen, screenToCell: screenToCell, cellSize: cellSize,
     isWalkable: isWalkable, laneAt: laneAt, pelletAt: pelletAt,

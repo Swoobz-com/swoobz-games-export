@@ -4230,8 +4230,18 @@
   };
 
 
+  /* CACHED for the same reason js/boardxl.js caches its own copy: lavaBounceFlicker() asks this
+   * once per BAND per actor per frame (~18x), and matchMedia() allocates a MediaQueryList on
+   * every call. Read once, kept current by the query's own change event. */
+  var reducedMotionXLCache = null;
   function prefersReducedMotionXL() {
-    return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reducedMotionXLCache === null) {
+      var mq = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      reducedMotionXLCache = !!(mq && mq.matches);
+      if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { reducedMotionXLCache = !!e.matches; });
+      else if (mq && mq.addListener) mq.addListener(function (e) { reducedMotionXLCache = !!e.matches; });
+    }
+    return reducedMotionXLCache;
   }
 
   /** Closed? A pure function of the clock and this ghost's own two constants. */
@@ -4610,6 +4620,21 @@
                             R: GHOST_EYES.R.map(function (r) { return r.length; }) } };
     },
     __ghostRect: function (i) { return ghostRectDrawn[i] ? ghostRectDrawn[i].slice() : null; },
+    /* S38c . THE PLAY-CLOCK PIN, the twin of window.pinDrift.
+     *
+     * window.pinDrift parks the BOARD's drift clock so two screenshots differ only by the thing
+     * under test. Since S38c three presentation layers read the PLAY clock as well -- the warden's
+     * idle breath (item 2), the ghosts' blink (item 3) and the lava-bounce rim flicker (item 4) --
+     * and play.clockMs is written in exactly one place, `play.clockMs += dtMs` in update(), and is
+     * reset by nothing: resetWalker() clears moveEdgeMs / hitAtMs / celebrateAtMs and leaves the
+     * clock running. So a harness that drives two traces back to back runs the second one at a
+     * clock the first one advanced, and any clock-driven pixel differs for that reason alone.
+     *
+     * This parks it, so a two-trace comparison can hold the clock as well as the frame. It is a
+     * harness seam and nothing else: it moves no actor, changes no money, and reads nothing. A
+     * player cannot rewind the clock, and a clock-driven pixel cannot carry a fake-vs-real bit,
+     * because the clock is not a function of it. */
+    __pinClock: function (ms) { play.clockMs = (+ms || 0); return play.clockMs; },
     __hunter: __hunterProbe,
     /* `forceScript` is the ONLY new parameter, and it is a harness-only
      * affordance — see buildWalk()'s own comment. A real Buster's `evt` never

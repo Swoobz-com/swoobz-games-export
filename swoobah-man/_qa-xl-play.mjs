@@ -2490,9 +2490,31 @@ try {
   const huntB = await page.evaluate(async () => {
     const Q = window.__qa, P = window.SwoobahXLPlay;
     const FRAMES = 160, DOT = 233;
+    /* ── S38c · THE TWO TRACES START AT THE SAME PLAY CLOCK ──────────────────
+     *
+     * 13a/13b/13k all compare trace A frame i against trace B frame i, and until S38c "the same
+     * frame" was enough, because everything drawn was a function of the frame. It no longer is:
+     * three presentation layers now read play.clockMs -- the warden's idle breath (S38c item 2,
+     * which had to move off the stage-relative h.t or a phase constant on it would mean nothing),
+     * the ghosts' blink, and the lava-bounce rim flicker. And play.clockMs is advanced ONLY by
+     * update() and reset by NOTHING (resetWalker clears moveEdgeMs/hitAtMs and leaves the clock
+     * alone), so trace B used to start FRAMES * DT = 2560 ms after trace A -- 1.41 periods of the
+     * warden's 0.55 Hz breath. The two wardens were then drawn at different scales (±3 % about the
+     * base line), their sprite edges landed on different pixels, and 13k read 48768 differing bytes
+     * from frame 42 -- which is ceil(682 ms of leg 1 / 16 ms) exactly, the first frame of the
+     * search hold, i.e. the first frame the breath is applied at all.
+     *
+     * So the harness holds the clock as well as the frame. This is legitimate and it does not blind
+     * the assertion: what 13k exists to catch is a renderer that READS `evt.fake`, and the clock is
+     * not a function of fake-vs-real, so pinning it removes a harness artefact and nothing else.
+     * The proof that it stays sharp is the `tintfake` control, which must still drive 13k red.
+     * 1866 ms is chosen because it is also where the rim flicker sits on its own mean, so the
+     * warden's bounce is at its shipped average for the whole comparison. */
+    const CLOCK0 = 1866;
 
     async function trace(fake) {
       await Q.fresh(71, false);
+      P.__pinClock(CLOCK0);
       P.__placeAt(28, 23);
       P.repaint();
       P.__forceBuster(fake, DOT, 'B');

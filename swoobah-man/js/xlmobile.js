@@ -112,7 +112,11 @@
     /* THE COVER FLOOR: the plate must fill the window on both axes at every
      * camera position, or the board window shows bezel -- and the skill's law is
      * that a letterbox is never black. Here there is none at all. */
-    z = Math.max(z, ch / B.view.h, cw / B.view.w, 1);
+    /* S38c item 5: measured on the DRIFT-FREE size. B.view.w/h now carry the camera's 0.5 %
+     * idle breath, and a cover floor picked from a drifted measurement would be up to 0.5 % too
+     * small -- which is exactly the sliver this floor exists to prevent. layout() clamps the
+     * drifted scale to the cover scale as a second guard; this is the first. */
+    z = Math.max(z, ch / B.view.baseH, cw / B.view.baseW, 1);
     zoom = z;
     reduced = reducedMotion();
     B.camera({ on: true, zoom: z, fx: camX, fy: camY });
