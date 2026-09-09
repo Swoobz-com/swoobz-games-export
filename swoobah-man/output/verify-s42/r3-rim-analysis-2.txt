@@ -1,0 +1,15 @@
+== 1b · baked rim hue/chroma/L bound on OPAQUE body pixels only (base alpha 255, base chroma >= 8) ==
+idle-front: opaque rim px 9148 (hued 8423) · |hue rot| max 43.9 p99 29.3 p95 27.0 mean 24.8 · px over 25.5 deg: 1800 (21.37 %) · chroma ratio min/max 0.93/1.73 (px > 1.31: 1421) · dL min/max -0.3/18.3 (px > 14.5: 223)
+    over-cap px: base chroma min/median 8.0/23.6 · base L min/median/max 12.4/49.9/96.1 · rim RGB clipped at 255 or 0 in: 233 of 1800
+idle-side: opaque rim px 9148 (hued 8428) · |hue rot| max 55.3 p99 29.2 p95 27.0 mean 24.8 · px over 25.5 deg: 1785 (21.18 %) · chroma ratio min/max 0.00/2.66 (px > 1.31: 1397) · dL min/max -0.3/18.3 (px > 14.5: 229)
+    over-cap px: base chroma min/median 8.0/23.6 · base L min/median/max 12.4/49.8/96.1 · rim RGB clipped at 255 or 0 in: 229 of 1785
+move-side: opaque rim px 12167 (hued 11250) · |hue rot| max 34.8 p99 28.9 p95 26.9 mean 24.8 · px over 25.5 deg: 2496 (22.19 %) · chroma ratio min/max 0.93/1.49 (px > 1.31: 1949) · dL min/max 0.0/15.7 (px > 14.5: 226)
+    over-cap px: base chroma min/median 8.0/23.4 · base L min/median/max 12.4/49.1/95.3 · rim RGB clipped at 255 or 0 in: 319 of 2496
+
+== 2b · live crops: per-pixel hue on rim pixels with real chroma (C_off >= 8 and C_on >= 8) ==
+right: moved rim px with chroma 98 · |hue on-off| max 28.8 p95 23.2 mean 14.6 · hue-from-body |max| 95.7 p95 91.5 · hue-from-ember min 65.1 · chroma on min/mean 9.1/24.4 vs off 9.0/21.1
+left: moved rim px with chroma 91 · |hue on-off| max 25.2 p95 23.8 mean 15.5 · hue-from-body |max| 141.0 p95 94.3 · hue-from-ember min 44.4 · chroma on min/mean 9.5/24.1 vs off 8.6/20.8
+
+== 3b · flicker: (on - flat) on the same clock, near vs far rim third, over 0..700 ms ==
+right: near-rim (on-flat) b* swing 0.44 range [-0.28,+0.16] · L* swing 1.76 · far-rim (on-flat) b* swing 0.09 range [-0.04,+0.05] · per dt: 0:+0.00 35:+0.08 70:+0.16 105:+0.14 140:+0.16 175:+0.15 210:+0.08 245:+0.01 280:-0.02 315:-0.11 350:-0.21 385:-0.26 420:-0.28 455:-0.28 490:-0.22 525:-0.14 560:-0.18 595:-0.08 630:+0.04 665:+0.12 700:+0.16
+left: near-rim (on-flat) b* swing 0.34 range [-0.19,+0.16] · L* swing 1.49 · far-rim (on-flat) b* swing 0.04 range [-0.03,+0.01] · per dt: 0:+0.05 35:+0.09 70:+0.08 105:+0.10 140:+0.09 175:+0.11 210:+0.01 245:+0.02 280:-0.01 315:-0.07 350:-0.12 385:-0.16 420:-0.19 455:-0.19 490:-0.10 525:-0.07 560:-0.07 595:-0.02 630:+0.05 665:+0.02 700:+0.16

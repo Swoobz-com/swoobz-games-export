@@ -1,0 +1,14 @@
+  _qa-hit-visible  ·  port 6124
+  art {"player":true,"hunter":true,"loom":true,"ghosts":true,"rope":true,"pellets":true,"clips":true,"hunterClips":true,"loaded":4,"hunterLoaded":4,"loomLoaded":4,"ghostLoaded":16,"hunterClipLoaded":16,"ghostClips":true,"ghostClipLoaded":64,"all":true}
+  PASS  H1a  the hit flash covers the CHARACTER, not the whole drawn box (changed fraction of the box < 0.70)
+        1035 of 3969 box px changed = 26.1 % · box 63x63
+  PASS  H1b  and the box's four corners — transparent in every sheet — do not change at all
+        0 of 100 corner px changed
+  PASS  H2a  a forced tik actually lands a blow (play.hitAtMs is set by the chase, not by the harness)
+        struck after 56 ticks · hitAtMs 1167 · clock 1167
+  PASS  H2b  on the frame after hitAtMs the thief's OWN ink is still on screen: his cyan visor (r<150,g>140,b>140) inside his drawn box > 0
+        122 cyan px (and 402 warm-cloak px) of 3969 box px · 16 ms after the blow · ghost squash 0.276
+  PASS  H3  no page errors
+        clean
+
+  VERDICT  5 of 5 passed · GREEN
