@@ -5,8 +5,9 @@ ROOT = 'output/spine-s41/cyan'
 doc = json.load(open(ROOT + '/cyan.json'))
 S = json.load(open(ROOT + '/parts.json'))['scale_tile_to_rig']
 SS = 8.0          # supersample render scale (rig px -> device px)
-CANV = 960
+CANVW, CANVH = 960, 960
 TILE_BOARD = 27.5
+GROUND = 0.0        # rig px: the lane.  Hard rule -- nothing may draw below it.
 
 # ---- world bone positions (setup) -----------------------------------------
 W = {}
@@ -51,9 +52,9 @@ def setup_bounds(skin):
 
 x0, y0, x1, y1 = setup_bounds('front')
 CX, CY = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-ROOTPX = (CANV / 2.0 - CX * SS, CANV / 2.0 + CY * SS)
+ROOTPX = (CANVW / 2.0 - CX * SS, CANVH / 2.0 + CY * SS)
 print('setup bounds front rig  x %.3f..%.3f  y %.3f..%.3f' % (x0, x1, y0, y1))
-print('camera centre rig (%.4f, %.4f)   root pixel in 960 frame = (%.2f, %.2f)' % (CX, CY, *ROOTPX))
+print('camera centre rig (%.4f, %.4f)   root pixel in %dx%d frame = (%.2f, %.2f)' % (CX, CY, CANVW, CANVH, *ROOTPX))
 for sk in ('side', 'back'):
     print('  bounds %-5s' % sk, tuple(round(v, 3) for v in setup_bounds(sk)))
 
@@ -90,9 +91,14 @@ for d in sorted(glob.glob(ROOT + '/_seq/*')):
             else:
                 miny_soft = min(miny_soft, lo)
     rows.append((name, len(files), round(miny_hard, 3), round(miny_soft, 3),
-                 round(maxw, 2), round(maxw / 2 / TILE_BOARD, 3), round(maxtop, 2)))
-print('\n%-14s %5s %10s %10s %9s %9s %8s' % ('seq', 'cells', 'minY_a32', 'minY_a1', 'width_rig', 'tiles', 'topY'))
+                 round(maxw, 2), round(maxw / 2 / TILE_BOARD, 3), round(maxtop, 2),
+                 round(miny_soft / 2.0, 3), 'OK' if miny_soft >= GROUND else 'BELOW'))
+print('\n%-18s %5s %9s %9s %9s %7s %8s %10s %6s' % ('seq', 'cells', 'minY_a32',
+      'minY_a1', 'width_rig', 'tiles', 'topY', 'clear_brd', 'ground'))
+bad = 0
 for r in rows:
-    print('%-14s %5d %10.3f %10.3f %9.2f %9.3f %8.2f' % r)
+    print('%-18s %5d %9.3f %9.3f %9.2f %7.3f %8.2f %10.3f %6s' % r)
+    bad += (r[8] != 'OK')
+print('nothing below the ground line: %d of %d sequences BELOW' % (bad, len(rows)))
 json.dump({'root_px_960': ROOTPX, 'cam_rig': [CX, CY], 'rows': rows},
           open(ROOT + '/_measure.json', 'w'), indent=1)

@@ -5,12 +5,22 @@ ROOT = 'output/spine-s41/cyan'
 doc = json.load(open(ROOT + '/cyan.json'))
 P = json.load(open(ROOT + '/parts.json'))
 S = P['scale_tile_to_rig']
-SS = 8.0; CANV = 960
+SS = 8.0; CANVW, CANVH = 960, 960
 TILE = 27.5                     # board px per tile
+# Back to the round-1 cell: the hover is a MEAN of 3 board px again, so the crown
+# fits under row 0 and 64x64 is no longer needed.  4 rows sit BELOW the ground
+# line so a violation would be visible, not cropped away.
 CELL_W, CELL_H = 60, 56         # board px
 ROOT_IN_CELL = (30, 52)         # board px
-FPS = {'idle': 12, 'blink': 25, 'move': 20, 'turn': 25, 'power': 30}
-LOOP = {'idle': True, 'blink': False, 'move': True, 'turn': False, 'power': True}
+FPS = {'idle': 12, 'blink': 25, 'move': 20, 'move-front': 20, 'move-back': 20,
+       'turn': 25, 'power': 30}
+LOOP = {'idle': True, 'blink': False, 'move': True, 'move-front': True,
+        'move-back': True, 'turn': False, 'power': True}
+# `move` is rendered with the side skin only; move-front / move-back are the
+# lean-free clips.  The sheet FILE keeps the old three names.
+SHEET_NAME = {('move', 'side'): 'move-side',
+              ('move-front', 'front'): 'move-front',
+              ('move-back', 'back'): 'move-back'}
 
 # ---------- setup-pose geometry -------------------------------------------
 W = {}
@@ -45,7 +55,7 @@ def setup_bounds(skin):
 
 x0, y0, x1, y1 = setup_bounds('front')
 CXr, CYr = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-RX, RY = CANV / 2.0 - CXr * SS, CANV / 2.0 + CYr * SS      # root pixel in the 8x frames
+RX, RY = CANVW / 2.0 - CXr * SS, CANVH / 2.0 + CYr * SS    # root pixel in the 8x frames
 FIG_TOP, FIG_BOT = y1, y0                                   # rig 96.0 .. 5.806
 
 def cell_from(path):
@@ -53,7 +63,12 @@ def cell_from(path):
     cx0 = int(round(RX - ROOT_IN_CELL[0] * 2 * SS))
     cy0 = int(round(RY - ROOT_IN_CELL[1] * 2 * SS))
     hi = im.crop((cx0, cy0, cx0 + CELL_W * 2 * int(SS), cy0 + CELL_H * 2 * int(SS)))
-    return hi.resize((CELL_W, CELL_H), Image.LANCZOS), hi.resize((CELL_W * 2, CELL_H * 2), Image.LANCZOS)
+    # BOX (area average), not LANCZOS.  At 16:1 Lanczos' negative lobes throw a
+    # ringing alpha skirt ~1.8 board px past the true silhouette, which is
+    # invisible but real -- and it put the sheet's lowest alpha>=1 row BELOW the
+    # hover floor while the 8x geometry was 3.8 board px clear of it.  BOX gives
+    # the true area coverage: the sheet's alpha edge is the geometry's edge.
+    return hi.resize((CELL_W, CELL_H), Image.BOX), hi.resize((CELL_W * 2, CELL_H * 2), Image.BOX)
 
 def rigy_of_row(row_board):           # board row inside the cell -> rig y
     return (ROOT_IN_CELL[1] - row_board) * 2.0
@@ -66,7 +81,8 @@ for d in sorted(glob.glob(ROOT + '/_seq/*')):
     tag = os.path.basename(d)
     if tag.startswith('setup'):
         continue
-    anim, skin = tag.split('-')
+    anim, skin = tag.rsplit('-', 1)
+    name = SHEET_NAME.get((anim, skin), tag)
     files = sorted(glob.glob(d + '/*.png'))
     small = []; big = []
     for f in files:
@@ -74,8 +90,8 @@ for d in sorted(glob.glob(ROOT + '/_seq/*')):
     sheet = Image.new('RGBA', (CELL_W * len(small), CELL_H), (0, 0, 0, 0))
     for i, im in enumerate(small):
         sheet.paste(im, (i * CELL_W, 0))
-    sheet.save('%s/sheets/%s.png' % (ROOT, tag))
-    cells2x[tag] = big
+    sheet.save('%s/sheets/%s.png' % (ROOT, name))
+    cells2x[name] = big
     # measure on the SHEET (the shipped pixels), threshold 32 and 1
     minrow32 = -1; minrow1 = -1; maxw = 0; toprow = CELL_H
     for im in small:
@@ -89,7 +105,7 @@ for d in sorted(glob.glob(ROOT + '/_seq/*')):
                 maxw = max(maxw, bb[2] - bb[0]); toprow = min(toprow, bb[1])
             else:
                 minrow1 = max(minrow1, bb[3] - 1)
-    sheets[tag] = {
+    sheets[name] = {
         'anim': anim, 'skin': skin, 'cells': len(small), 'sheet_fps': FPS[anim],
         'loop': LOOP[anim], 'loop_seconds': round(len(small) / FPS[anim], 6),
         'cell': [CELL_W, CELL_H], 'root_in_cell': list(ROOT_IN_CELL),
@@ -99,17 +115,32 @@ for d in sorted(glob.glob(ROOT + '/_seq/*')):
         'below_ground_rows_alpha32': max(0, minrow32 - ROOT_IN_CELL[1]),
         'below_ground_rows_alpha1': max(0, minrow1 - ROOT_IN_CELL[1]),
         'ground_line_row': ROOT_IN_CELL[1],
+        # The hard rule: NOTHING below the ground line.  The hover is a mean of
+        # 3 board px, not a floor, so the clearance at the bottom of the bob is
+        # small by design -- it just may never go negative.
+        'clearance_board_px_alpha32': ROOT_IN_CELL[1] - minrow32,
+        'clearance_board_px_alpha1': ROOT_IN_CELL[1] - minrow1,
+        'nothing_below_ground': minrow1 <= ROOT_IN_CELL[1],
     }
 json.dump({'figure': 'cyan', 'board_px': 45, 'rig_px': 90, 'tile_board_px': TILE,
-           'hover_board_px': 3.0, 'note': 'root row = the lane ground line; '
-           'the ghost hovers above it, nothing is drawn below it',
+           'hover_mean_board_px': 3.0,
+           'hover_bone_setup_y_rig_px': 6.0,
+           'bob_amplitude_rig_px': 3.0, 'bob_amplitude_board_px': 1.5,
+           'wave_amplitude_rig_px': 2.0,
+           'note': 'root row = the lane ground line.  The 3 board px hover is the '
+           'MEAN (t=0, the mean pose); the bob swings +-1.5 board px about it. '
+           'The hard rule is that nothing is ever drawn below the ground line: '
+           'clearance_board_px_alpha1 is >= 0 on every sheet.',
            'sheets': sheets}, open(ROOT + '/sheets/sheets.json', 'w'), indent=1)
 
-print('%-14s %5s %4s %6s %8s %8s %8s' % ('sheet', 'cells', 'fps', 'w(px)', 'tiles', 'below32', 'below1'))
-for k, v in sheets.items():
-    print('%-14s %5d %4d %6d %8.3f %8d %8d' % (k, v['cells'], v['sheet_fps'],
+print('%-14s %5s %4s %6s %7s %9s %9s' % ('sheet', 'cells', 'fps', 'w(px)', 'tiles',
+      'clr_a32', 'clr_a1'))
+for k, v in sorted(sheets.items()):
+    print('%-14s %5d %4d %6d %7.3f %9d %9d  %s' % (k, v['cells'], v['sheet_fps'],
           v['max_width_board_px'], v['max_width_tiles'],
-          v['below_ground_rows_alpha32'], v['below_ground_rows_alpha1']))
+          v['clearance_board_px_alpha32'],
+          v['clearance_board_px_alpha1'],
+          'OK' if v['nothing_below_ground'] else 'BELOW GROUND'))
 
 # ---------- lane crop ------------------------------------------------------
 plate = Image.open('characterpacman/board-plate-XL.png').convert('RGB')
@@ -120,7 +151,7 @@ k = 27.5 / 36.0
 LANE = lane_src.resize((int(900 * k), int(340 * k)), Image.LANCZOS)
 LANE.save(ROOT + '/_lane.png')
 
-def on_lane(frames, out, fps, zoom=1, extra=None, pan=None):
+def on_lane(frames, out, fps, zoom=1, extra=None, pan=None, durations=None):
     fw, fh = frames[0].size
     bw, bh = fw + 40, fh + 24
     imgs = []
@@ -132,8 +163,9 @@ def on_lane(frames, out, fps, zoom=1, extra=None, pan=None):
         if extra:
             extra(bg)
         imgs.append(bg.convert('P', palette=Image.ADAPTIVE, colors=255))
+    dur = durations if durations else int(round(1000 / fps))
     imgs[0].save(out, save_all=True, append_images=imgs[1:],
-                 duration=int(round(1000 / fps)), loop=0, disposal=2)
+                 duration=dur, loop=0, disposal=2)
 
 os.makedirs(ROOT, exist_ok=True)
 def small_cells(tag):
@@ -144,7 +176,11 @@ on_lane(small_cells('idle-front'), ROOT + '/idle-front-45px.gif', 12)
 on_lane(small_cells('idle-side'),  ROOT + '/idle-side-45px.gif', 12)
 on_lane(cells2x['idle-front'],     ROOT + '/idle-front-90px.gif', 12)
 on_lane(small_cells('power-front'), ROOT + '/power-45px.gif', 30)
-on_lane(small_cells('blink-front'), ROOT + '/blink-45px.gif', 25)
+# blink IN CONTEXT: six idle cells, the three blink cells, six idle cells.
+_idle = small_cells('idle-front'); _blink = small_cells('blink-front')
+_seqf = _idle[6:] + _blink + _idle[:6]
+_seqd = [83] * 6 + [40] * len(_blink) + [83] * 6
+on_lane(_seqf, ROOT + '/blink-45px.gif', 25, durations=_seqd)
 
 # ---- move ruler: two tiles wide, the sprite advanced 55 board px per loop ----
 mv = small_cells('move-side')
@@ -155,10 +191,11 @@ for rep in range(2):
         bg = LANE.resize((max(RW, LANE.width), max(RH, LANE.height)), Image.LANCZOS).crop((0, 0, RW, RH)).convert('RGBA')
         d = ImageDraw.Draw(bg)
         base = 20 + ROOT_IN_CELL[0]
+        gy = 8 + ROOT_IN_CELL[1]          # the ruler sits ON the ground line (S42: it used to sit 26 px under it, which exaggerated the hover)
         for t in range(3):
             x = base + t * TILE
-            d.line([(x, RH - 18), (x, RH - 4)], fill=(0, 255, 255, 255), width=1)
-        d.line([(base, RH - 11), (base + 2 * TILE, RH - 11)], fill=(0, 255, 255, 255), width=1)
+            d.line([(x, gy - 6), (x, gy + 6)], fill=(0, 255, 255, 255), width=1)
+        d.line([(base, gy), (base + 2 * TILE, gy)], fill=(0, 255, 255, 255), width=1)
         dx = int(round(2 * TILE * i / len(mv)))
         bg.alpha_composite(fr, (20 + dx, 8))
         frames.append(bg.convert('P', palette=Image.ADAPTIVE, colors=255))
