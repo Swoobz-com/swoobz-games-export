@@ -1,15 +1,16 @@
 {
- "control": null,
+ "control": "sync",
  "pass": [
   "K1",
-  "K2",
   "K3",
   "K4",
   "K5"
  ],
- "fail": [],
+ "fail": [
+  "K2"
+ ],
  "meta": {
-  "clockMs": 2850.1,
+  "clockMs": 2379.3,
   "closed": [
    false,
    false,
@@ -30,9 +31,9 @@
   ],
   "offsetMs": [
    0,
-   400,
-   800,
-   200
+   0,
+   0,
+   0
   ],
   "closedMs": 120,
   "eyeCounts": {
@@ -103,49 +104,53 @@
     false,
     true
    ],
-   "openBright": 88,
-   "closedBright": 14,
-   "openMean": 89.43841565407769,
-   "closedMean": 84.8638382047072
+   "openBright": 91,
+   "closedBright": 26,
+   "lidPx": 181,
+   "openMean": 157.09978011049725,
+   "closedMean": 122.60338453038658
   },
   {
    "i": 1,
-   "openAt": 5060,
-   "closedAt": 4460,
+   "openAt": 4660,
+   "closedAt": 4060,
    "flags": [
     false,
     true
    ],
-   "openBright": 75,
-   "closedBright": 23,
-   "openMean": 72.27609206349189,
-   "closedMean": 65.98683409758966
+   "openBright": 102,
+   "closedBright": 25,
+   "lidPx": 243,
+   "openMean": 150.1919349794239,
+   "closedMean": 106.7375942386829
   },
   {
    "i": 2,
-   "openAt": 6260,
-   "closedAt": 5660,
+   "openAt": 5460,
+   "closedAt": 4860,
    "flags": [
     false,
     true
    ],
-   "openBright": 101,
-   "closedBright": 23,
-   "openMean": 71.0516785416666,
-   "closedMean": 63.665400937499754
+   "openBright": 52,
+   "closedBright": 27,
+   "lidPx": 144,
+   "openMean": 141.77461249999993,
+   "closedMean": 111.60993611111113
   },
   {
    "i": 3,
-   "openAt": 4460,
-   "closedAt": 3860,
+   "openAt": 4260,
+   "closedAt": 3660,
    "flags": [
     false,
     true
    ],
-   "openBright": 69,
-   "closedBright": 3,
-   "openMean": 69.46018359375007,
-   "closedMean": 65.19744888392869
+   "openBright": 76,
+   "closedBright": 0,
+   "lidPx": 155,
+   "openMean": 158.53154838709673,
+   "closedMean": 108.13171096774201
   }
  ],
  "runsMs": [
@@ -169,48 +174,48 @@
   ],
   [
    [
-    400,
-    519
+    0,
+    119
    ],
    [
-    4400,
-    4519
+    4000,
+    4119
    ],
    [
-    8400,
-    8519
+    8000,
+    8119
    ]
   ],
   [
    [
-    800,
-    919
+    0,
+    119
    ],
    [
-    5600,
-    5719
+    4800,
+    4919
    ],
    [
-    10400,
-    10519
+    9600,
+    9719
    ]
   ],
   [
    [
-    200,
-    319
+    0,
+    119
    ],
    [
-    3800,
-    3919
+    3600,
+    3719
    ],
    [
-    7400,
-    7519
+    7200,
+    7319
    ],
    [
-    11000,
-    11119
+    10800,
+    10919
    ]
   ]
  ],
@@ -258,7 +263,7 @@
    3600
   ]
  ],
- "together": 0,
- "minGapMs": 81,
+ "together": 240,
+ "minGapMs": 0,
  "sweepMs": 12000
 }
