@@ -1,0 +1,45 @@
+open http://127.0.0.1:5188/boardxl.html?cast=s41&drawn=on
+HTTP 404 http://127.0.0.1:5188/favicon.ico
+CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)
+__castS41() {"set":"s41","variant":null,"on":true,"ghosts":{"0":"cyan"},"ready":true,"layersOff":false,"drawnArmed":true,"built":{"cyan":true},"progress":{"manifest":"ok","want":14,"got":14,"failed":0,"ready":true,"figures":["cyan","cyan-gloss"]},"blinkRect":[14.696,9.272,30.087,13.543]}
+window.SwoobahCastS41 present: object
+per-figure requests: cyan/ = 15 · cyan-gloss/ = 0 · manifest = 5 · module = 1
+requests total 325 · s41-related 17 :
+bad responses: 1 404 http://127.0.0.1:5188/favicon.ico
+shot desktop-s41-1-idle.png clock 8000 blink [false,false,false,false]
+   __s41Drawn(0..3): [{"figure":"cyan","clip":"move","skin":"front","frame":5,"flip":false,"fps":20,"loop":true,"clipMs":800,"turnMs":-1,"blink":false,"blinkFrame":-1,"rect":[648.8,252.6,35.9,33.5]},null,null,null]
+   ghosts: [{"col":20,"row":11,"dir":[0,1],"step":6,"prog":0.745},{"col":20,"row":17,"dir":[0,-1],"step":13,"prog":0.745},{"col":35,"row":11,"dir":[0,1],"step":20,"prog":0.745},{"col":35,"row":17,"dir":[0,-1],"step":27,"prog":0.745}]
+   rect vs cell*k (no-transform check): {"k":0.5987,"w":35.92,"h":33.53,"cellW_k":35.92,"cellH_k":33.53}
+   __breath(): {"clockMs":8000,"thief":0.617099858194679,"warden":0.7463685609929961,"ghosts":[0.951056516295153,0.18390288326491025,-0.9984462642826663,0.07338572474060023],"hz":{"thief":0.9,"warden":0.55,"ghost":0
+shot desktop-s41-2-walking.png clock 9062.500000000004 blink [false,false,false,false]
+   __s41Drawn(0..3): [{"figure":"cyan","clip":"move","skin":"front","frame":6,"flip":false,"fps":20,"loop":true,"clipMs":800,"turnMs":-1,"blink":false,"blinkFrame":-1,"rect":[655.4,221.2,35,32.7]},null,null,null]
+   ghosts: [{"col":21,"row":10,"dir":[-1,0],"step":4,"prog":0.825},{"col":21,"row":18,"dir":[-1,0],"step":11,"prog":0.825},{"col":34,"row":10,"dir":[1,0],"step":18,"prog":0.825},{"col":34,"row":18,"dir":[1,0],"step":25,"prog":0.825}]
+   rect vs cell*k (no-transform check): {"k":0.5831,"w":34.99,"h":32.65,"cellW_k":34.99,"cellH_k":32.65}
+   __breath(): {"clockMs":9062.500000000004,"thief":0.3803386126279753,"warden":-0.9804494137677555,"ghosts":[0.8314696123025581,0.443809168101177,-0.9458343479579856,-0.20007807160121008],"hz":{"thief":0.9,"warden"
+shot desktop-s41-3-blink-u20.png clock 16020 blink [true,false,false,false]
+   __s41Drawn(0..3): [{"figure":"cyan","clip":"move","skin":"front","frame":7,"flip":false,"fps":20,"loop":true,"clipMs":800,"turnMs":-1,"blink":true,"blinkFrame":0,"rect":[648.3,257.4,35.9,33.5]},null,null,null]
+   ghosts: [{"col":20,"row":11,"dir":[0,1],"step":6,"prog":1},{"col":20,"row":17,"dir":[0,-1],"step":13,"prog":1},{"col":35,"row":11,"dir":[0,1],"step":20,"prog":1},{"col":35,"row":17,"dir":[0,-1],"step":27,"prog":1}]
+   rect vs cell*k (no-transform check): {"k":0.5987,"w":35.92,"h":33.53,"cellW_k":35.92,"cellH_k":33.53}
+   __breath(): {"clockMs":16020,"thief":0.8942740952381009,"warden":-0.27960754219524153,"ghosts":[0.49272734154829456,-0.9264158132805402,-0.2540001876092725,0.9918688647275101],"hz":{"thief":0.9,"warden":0.55,"gho
+shot desktop-s41-3-blink-u60.png clock 16060 blink [true,false,false,false]
+   __s41Drawn(0..3): [{"figure":"cyan","clip":"move","skin":"front","frame":10,"flip":false,"fps":20,"loop":true,"clipMs":800,"turnMs":-1,"blink":true,"blinkFrame":1,"rect":[647.8,262.3,35.9,33.5]},null,null,null]
+   ghosts: [{"col":20,"row":12,"dir":[0,1],"step":7,"prog":0.255},{"col":20,"row":16,"dir":[0,-1],"step":14,"prog":0.255},{"col":35,"row":12,"dir":[0,1],"step":21,"prog":0.255},{"col":35,"row":16,"dir":[0,-1],"step":28,"prog":0.255}]
+   rect vs cell*k (no-transform check): {"k":0.5987,"w":35.92,"h":33.53,"cellW_k":35.92,"cellH_k":33.53}
+   __breath(): {"clockMs":16060,"thief":0.7711285636355408,"warden":-0.4092349243648787,"ghosts":[0.28501926246999293,-0.9872554909579023,-0.03061439352408564,0.9951444830614539],"hz":{"thief":0.9,"warden":0.55,"gho
+shot desktop-s41-3-blink-u100.png clock 16100 blink [true,false,false,false]
+   __s41Drawn(0..3): [{"figure":"cyan","clip":"move","skin":"front","frame":12,"flip":false,"fps":20,"loop":true,"clipMs":800,"turnMs":-1,"blink":true,"blinkFrame":2,"rect":[646.9,268.2,36.4,34]},null,null,null]
+   ghosts: [{"col":20,"row":12,"dir":[0,1],"step":7,"prog":0.585},{"col":20,"row":16,"dir":[0,-1],"step":14,"prog":0.585},{"col":35,"row":12,"dir":[0,1],"step":21,"prog":0.585},{"col":35,"row":16,"dir":[0,-1],"step":28,"prog":0.585}]
+   rect vs cell*k (no-transform check): {"k":0.6068,"w":36.41,"h":33.98,"cellW_k":36.41,"cellH_k":33.98}
+   __breath(): {"clockMs":16100,"thief":0.6086969200341675,"warden":-0.5310552710673686,"ghosts":[0.06279051952930238,-0.997798199208626,0.19433108924274448,0.9477212173698697],"hz":{"thief":0.9,"warden":0.55,"ghost
+shot desktop-s41-4-chase.png clock 16875 blink [false,false,false,false]
+   __s41Drawn(0..3): [{"figure":"cyan","clip":"move","skin":"side","frame":4,"flip":false,"fps":20,"loop":true,"clipMs":800,"turnMs":-1,"blink":false,"blinkFrame":-1,"rect":[806.1,499.2,41.8,39]},null,null,null]
+   ghosts: [{"col":29,"row":23,"dir":[1,0],"step":27,"prog":0.657},{"col":20,"row":13,"dir":[0,-1],"step":17,"prog":0.375},{"col":35,"row":15,"dir":[0,1],"step":24,"prog":0.375},{"col":36,"row":14,"dir":[1,0],"step":31,"prog":0.375}]
+   rect vs cell*k (no-transform check): {"k":0.6966,"w":41.79,"h":39.01,"cellW_k":41.79,"cellH_k":39.01}
+   __breath(): {"clockMs":16875,"thief":0.5534592716124433,"warden":0.09631104158212073,"ghosts":[0.9238795325112865,0.2604569022632222,-0.9909964082270555,-0.005088040129838204],"hz":{"thief":0.9,"warden":0.55,"gho
+shot desktop-s41-4b-after-chase.png clock 17870.899999999998 blink [false,false,false,false]
+   __s41Drawn(0..3): [{"figure":"cyan","clip":"power","skin":"front","frame":9,"flip":false,"fps":30,"loop":true,"clipMs":400,"turnMs":31.94444444444435,"blink":false,"blinkFrame":-1,"rect":[924.1,453.8,40.4,37.7]},null,null,null]
+   ghosts: [{"col":36,"row":21,"dir":[0,1],"step":37,"prog":0.115},{"col":20,"row":10,"dir":[1,0],"step":20,"prog":0.96},{"col":35,"row":18,"dir":[-1,0],"step":27,"prog":0.96},{"col":39,"row":14,"dir":[1,0],"step":34,"prog":0.96}]
+   rect vs cell*k (no-transform check): {"k":0.6725,"w":40.35,"h":37.66,"cellW_k":40.35,"cellH_k":37.66}
+   __breath(): {"clockMs":17870.899999999998,"thief":-0.06494580326888966,"warden":-0.3861472753771004,"ghosts":[0.5025914867311447,0.7925619118331974,-0.7068259641872342,-0.6104206440119029],"hz":{"thief":0.9,"ward
+pageerrors+console errors: 1 console: Failed to load resource: the server responded with a status of 404 (Not Found)
+bad responses at close: 1

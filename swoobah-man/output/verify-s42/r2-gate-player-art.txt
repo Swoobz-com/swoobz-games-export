@@ -1,0 +1,27 @@
+  _qa-player-art  ·  port 6012  ·  art {"player":true,"hunter":true,"loom":true,"ghosts":true,"rope":true,"pellets":true,"clips":true,"hunterClips":true,"loaded":4,"hunterLoaded":4,"loomLoaded":4,"ghostLoaded":16,"hunterClipLoaded":16,"ghostClips":true,"ghostClipLoaded":64,"all":true}
+  draw contract: radius 1.6479 cells · lift 0.32 · 24fps x 12 frames · bob 0 @ 2.6Hz · light #8e9ab4 @ 0 · shadow drop 1.18 (rx 0.62 ry 0.26) · canvas 1568x746 @ DPR 1.000
+  run U: from [1,27] · 27 squares · 20.92px squares
+  run D: from [1,18] · 10 squares · 18.15px squares
+  run L: from [10,27] · 10 squares · 20.77px squares
+  run R: from [1,27] · 40 squares · 20.92px squares
+  seed 11 · walked U D L R for 75 ticks each · 25/25/25/25 crops · parked 6
+  wrote 114 files · desktop.png 1579KB · board 85.0% inked
+  PASS  1a   not a flat disc: 3 luminance clusters on the body, every frame, every direction (separation >= 20.0 lit = 20 raw, the light compresses by 1.000)   U sep>=45.2 (45.2 raw-equivalent) mass>=0.220 · D sep>=48.3 (48.3 raw-equivalent) mass>=0.248 · L sep>=40.9 (40.9 raw-equivalent) mass>=0.220 · R sep>=40.5 (40.5 raw-equivalent) mass>=0.182
+  PASS  1b   the cyan visor-smile, STRICT (r<120,g>160,b>160), is in the D/L/R frames   U 0/25 frames, min 0 px, median 0 · D 25/25 frames, min 55 px, median 73 · L 25/25 frames, min 14 px, median 17 · R 25/25 frames, min 11 px, median 15
+  PASS  1c   the visor, LOOSE (r<150,g>140,b>140), is in the D/L/R frames   U 22/25 frames, min 0 px, median 6 · D 25/25 frames, min 78 px, median 95 · L 25/25 frames, min 22 px, median 29 · R 25/25 frames, min 21 px, median 29 · SHEET frame 0 strict/loose px: U 0/0 None D 317/354 [72, 255, 255] L 72/78 [78, 255, 255] R 60/73 [77, 255, 255]
+  PASS  2a   while walking, every consecutive pair of crops differs inside the box (mean |diff| > 0.5)   U min 10.76 mean 14.78 (sheet frames [0, 1, 2, 3, 4, 5]..) · D min 10.86 mean 15.39 (sheet frames [2, 3, 4, 5, 6, 7]..) · L min 13.58 mean 17.08 (sheet frames [4, 5, 6, 7, 8, 9]..) · R min 13.64 mean 17.02 (sheet frames [6, 7, 8, 9, 10, 11]..)
+  PASS  2b   parked, no input: the walk cycle does not run (sheet frame 0, not moving); only the breath moves the crops (mean |diff| < 5.0)   max 3.212 over 5 pairs · frame [0] · moving [False]
+  PASS  3a   the R still is the SAME CHARACTER, SIZE and PLACE as the L still (the rim may differ, the sun is on one side)   IoU 0.9950 (>=0.97) · dcx 0.01 px (<=1.0) · dcy 0.01 px (<=2.0) · area +0.10% (<=3%) · content mean |diff| 16.99 on 862 shared canvas px (<=24) · geometry in TILE space, content on the canvas · box x 29..98 · facings L/R frame 0/0
+  PASS  3b   and the U still differs from the D still (mean |diff| > 8)   mean |diff| 58.98 over 1028 px
+  PASS  4a   the contact shadow SHOWS under the ball: >= 8% of the dropped ellipse (drop 1.18) is outside the body in every facing, and 2px clear of the body it takes >= 25% of the stone's luminance (nominal 42%) against the same pixels with the player two squares away   U 217 of 217 ellipse px outside the body (100%), 217 clear px read 18.6 vs 32.2 away = 42% darker · D 217 of 217 ellipse px outside the body (100%), 183 clear px read 18.1 vs 31.6 away = 43% darker · L 201 of 217 ellipse px outside the body (93%), 161 clear px read 17.7 vs 30.9 away = 42% darker · R 199 of 217 ellipse px outside the body (92%), 159 clear px read 18.2 vs 31.7 away = 42% darker
+  PASS  4b   and the same against the bare plate (player far off), every facing   U 18.6 vs 32.2 plate = 42% darker · D 18.1 vs 31.6 plate = 43% darker · L 17.7 vs 30.9 plate = 42% darker · R 18.2 vs 31.7 plate = 42% darker
+  PASS  6a   the ball can be SEEN: the gate's 1a metric off the files, WCAG contrast of the annulus ink vs the bare plate >= 2.0 in every facing, and >= 60%% of the hit disc changed   U ink rgb(209,146,99) vs plate rgb(78,47,63) 4.45:1, covers 93% of 673px · D ink rgb(148,153,134) vs plate rgb(78,47,63) 3.99:1, covers 86% of 673px · L ink rgb(187,128,90) vs plate rgb(78,47,63) 3.52:1, covers 89% of 673px · R ink rgb(191,142,99) vs plate rgb(78,47,63) 4.03:1, covers 89% of 673px
+  PASS  5a   every shot is > 20% lit on the game canvas   min 84.9% over 113 shots
+  PASS  5b   every PNG on disk is above its size floor (crops >= 12KB, desktop >= 700KB)   smallest crop 47KB · desktop 1579KB
+  PASS  5c   no page errors   clean
+
+  VERDICT  13 of 13 passed · GREEN
+
+  FILES
+    output/player-art/{U,D,L,R}-f01..f25.png · parked-f01..f06.png · still-{U,D,L,R,away,plate}.png · stills-quad.png
+    output/player-art/desktop.png · walk.gif · meta.json · REPORT.json · _analyse.py

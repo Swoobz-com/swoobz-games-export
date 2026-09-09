@@ -37,7 +37,7 @@ page.on('console', (m) => { if (m.type() === 'error') { errs.push('console: ' + 
 page.on('request', (r) => reqs.push(r.url()));
 page.on('response', (r) => { if (r.status() >= 400) { bad.push(r.status() + ' ' + r.url()); console.log('HTTP', r.status(), r.url()); } });
 page.on('requestfailed', (r) => { bad.push('FAILED ' + r.url()); console.log('REQFAILED', r.url()); });
-const url = `http://127.0.0.1:${PORT}/boardxl.html?cast=${SET}${GLOSS ? '&variant=gloss' : ''}`;
+const url = `http://127.0.0.1:${PORT}/boardxl.html?cast=${SET}${GLOSS ? '&variant=gloss' : ''}${MODE === 'shots' ? '&drawn=on' : ''}`;
 console.log('open', url);
 await page.goto(url, { waitUntil: 'load' });
 await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 30000 });
@@ -49,9 +49,10 @@ if (SET === 's41') {
 }
 await sleep(1200);
 const cast = await page.evaluate('window.SwoobahXLPlay.__castS41()');
-console.log('__castS41()', JSON.stringify({ set: cast.set, variant: cast.variant, on: cast.on, ghosts: cast.ghosts, ready: cast.ready, layersOff: cast.layersOff, progress: cast.progress, blinkRect: cast.blinkRect }));
+console.log('__castS41()', JSON.stringify({ set: cast.set, variant: cast.variant, on: cast.on, ghosts: cast.ghosts, ready: cast.ready, layersOff: cast.layersOff, drawnArmed: cast.drawnArmed, built: cast.built, progress: cast.progress, blinkRect: cast.blinkRect }));
 console.log('window.SwoobahCastS41 present:', await page.evaluate('typeof window.SwoobahCastS41'));
 const s41reqs = reqs.filter((u) => /castset-s41|cast-s41/.test(u));
+console.log(`per-figure requests: cyan/ = ${reqs.filter((u) => /cast-s41\/cyan\//.test(u)).length} · cyan-gloss/ = ${reqs.filter((u) => /cast-s41\/cyan-gloss\//.test(u)).length} · manifest = ${reqs.filter((u) => /manifest\.json/.test(u)).length} · module = ${reqs.filter((u) => /castset-s41\.js/.test(u)).length}`);
 console.log(`requests total ${reqs.length} · s41-related ${s41reqs.length}` + (s41reqs.length ? ' :\n  ' + s41reqs.join('\n  ') : ''));
 console.log('bad responses:', bad.length, bad.join(' | '));
 await page.evaluate('window.pinDrift(0)');
@@ -84,13 +85,15 @@ const frameShot = async (name, opts = {}) => {
     B.draw(g, cv.width, cv.height, { grid: false, gridLava: true, marks: true, t: 0, eaten: P.eatenMask() });
     P.draw(g);
     const drawn = [0, 1, 2, 3].map((i) => P.__s41Drawn(i));
+    const d0 = drawn[0]; const geo = d0 && (function(){ const k = d0.sq / 27.5; const pos = P.__pos ? null : null; return { k: +k.toFixed(4), w: +d0.rect[2].toFixed(2), h: +d0.rect[3].toFixed(2), cellW_k: +(d0.cell[0]*k).toFixed(2), cellH_k: +(d0.cell[1]*k).toFixed(2) }; })();
     const gh = (P.__play().ghosts || []).map((x) => ({ col: x.col, row: x.row, dir: x.dir, step: x.step, prog: +x.prog.toFixed(3) }));
-    return { url: cv.toDataURL('image/png'), drawn, gh, clock: P.__play().clockMs, blink: P.__blink().closed, breath: P.__breath ? P.__breath() : null };
+    return { url: cv.toDataURL('image/png'), drawn, geo, gh, clock: P.__play().clockMs, blink: P.__blink().closed, breath: P.__breath ? P.__breath() : null };
   }, opts);
   writeFileSync(OUT + name, Buffer.from(r.url.split(',')[1], 'base64'));
   console.log('shot', name, 'clock', r.clock, 'blink', JSON.stringify(r.blink));
-  console.log('   __s41Drawn(0..3):', JSON.stringify(r.drawn.map((d) => d && { figure: d.figure, clip: d.clip, skin: d.skin, frame: d.frame, flip: d.flip, fps: d.fps, blink: d.blink, blinkFrame: d.blinkFrame, rect: d.rect && d.rect.map((v) => +v.toFixed(1)) })));
+  console.log('   __s41Drawn(0..3):', JSON.stringify(r.drawn.map((d) => d && { figure: d.figure, clip: d.clip, skin: d.skin, frame: d.frame, flip: d.flip, fps: d.fps, loop: d.loop, clipMs: d.clipMs, turnMs: d.turnMs, blink: d.blink, blinkFrame: d.blinkFrame, rect: d.rect && d.rect.map((v) => +v.toFixed(1)) })));
   console.log('   ghosts:', JSON.stringify(r.gh));
+  if (r.geo) console.log('   rect vs cell*k (no-transform check):', JSON.stringify(r.geo));
   if (r.breath) console.log('   __breath():', JSON.stringify(r.breath).slice(0, 200));
   return r;
 };
