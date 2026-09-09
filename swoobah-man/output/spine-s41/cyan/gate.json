@@ -1,0 +1,64 @@
+{
+ "iou": 1.0,
+ "mean_rgb_diff": 0.0,
+ "max_rgb_diff": 0,
+ "frac_gt8": 0.0,
+ "coverage": 1.0,
+ "spill": 0.0,
+ "setup_layers": [
+  "body",
+  "bottom-wave",
+  "eye-L",
+  "eye-R",
+  "pupil-L",
+  "pupil-R",
+  "mouth",
+  "highlight"
+ ],
+ "hidden_in_setup": [
+  "eyelid-L",
+  "eyelid-R"
+ ],
+ "eye_delta_board_px": {
+  "eye-L": {
+   "cut": [
+    197.0,
+    160.0,
+    211,
+    143
+   ],
+   "eyes_json": [
+    214,
+    180,
+    178,
+    112
+   ],
+   "delta": [
+    -0.884,
+    -1.04,
+    1.717,
+    1.613
+   ]
+  },
+  "eye-R": {
+   "cut": [
+    450.0,
+    160.0,
+    208,
+    143
+   ],
+   "eyes_json": [
+    465,
+    180,
+    177,
+    112
+   ],
+   "delta": [
+    -0.78,
+    -1.04,
+    1.613,
+    1.613
+   ]
+  }
+ }
+}
