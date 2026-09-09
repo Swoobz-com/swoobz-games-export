@@ -1,0 +1,85 @@
+{
+ "figure": "violet",
+ "version": 3,
+ "method": "cyan v3 reproduced: per-hole quadratic field on the untouched ring (deg 2, ring 80) + harmonic residual, then ref = normalised convolution sigma 45 of untouched body, fill = ref + lambda*(stage1 - ref), 3 px boundary ramp",
+ "lam_eye": 0.95,
+ "lam_mouth": 0.62,
+ "sigma": 45,
+ "ramp_px": 3,
+ "ring_px": 80,
+ "erode_px": 30,
+ "generations": 0,
+ "cost_estimate": 0.0,
+ "iou": 1.0,
+ "alpha_identical": true,
+ "rgb_changed_px": 122230,
+ "rgb_changed_outside_mask": 0,
+ "mask_px": 122322,
+ "per_hole": {
+  "eye-L": {
+   "cell45_dL": 0.15,
+   "cell45_dL_ring_excl_specular": 0.15,
+   "cell45_dL_before": 13.31,
+   "cell45_px_in": 129,
+   "cell45_px_ring": 48,
+   "filled_lab": [
+    37.93,
+    35.31,
+    -49.2
+   ],
+   "ring_lab": [
+    37.49,
+    38.45,
+    -54.6
+   ],
+   "dE00_vs_ring": 1.77,
+   "filled_chroma": 60.72,
+   "ring_chroma": 66.84,
+   "chroma_ratio_vs_ring": 0.092
+  },
+  "eye-R": {
+   "cell45_dL": -0.82,
+   "cell45_dL_ring_excl_specular": -0.82,
+   "cell45_dL_before": 11.36,
+   "cell45_px_in": 130,
+   "cell45_px_ring": 50,
+   "filled_lab": [
+    36.8,
+    36.16,
+    -54.74
+   ],
+   "ring_lab": [
+    37.69,
+    38.56,
+    -57.04
+   ],
+   "dE00_vs_ring": 1.11,
+   "filled_chroma": 65.75,
+   "ring_chroma": 68.89,
+   "chroma_ratio_vs_ring": 0.046
+  },
+  "mouth": {
+   "cell45_dL": -0.27,
+   "cell45_dL_ring_excl_specular": 5.48,
+   "cell45_dL_before": -20.19,
+   "cell45_px_in": 78,
+   "cell45_px_ring": 51,
+   "filled_lab": [
+    64.47,
+    34.45,
+    -45.77
+   ],
+   "ring_lab": [
+    58.36,
+    37.96,
+    -51.46
+   ],
+   "dE00_vs_ring": 5.6,
+   "filled_chroma": 57.31,
+   "ring_chroma": 64.0,
+   "chroma_ratio_vs_ring": 0.105
+  }
+ },
+ "worst_cell45_dL": 0.82,
+ "ok": true
+}

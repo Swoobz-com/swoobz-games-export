@@ -1,0 +1,232 @@
+{
+ "figure": "violet",
+ "source": "output/cast-s40r/final/violet.png",
+ "eye_ref": {
+  "eye-L": {
+   "cut_tile": [
+    219,
+    95,
+    158,
+    199
+   ],
+   "eyes_json_tile": [
+    213,
+    93,
+    172,
+    224
+   ],
+   "delta_board_px": [
+    0.319,
+    0.106,
+    -0.744,
+    -1.328
+   ],
+   "note": "the cut box includes the eye outline, which eyes.json (bright sclera only) does not - that is the whole delta"
+  },
+  "eye-R": {
+   "cut_tile": [
+    453,
+    94,
+    158,
+    199
+   ],
+   "eyes_json_tile": [
+    444,
+    93,
+    174,
+    226
+   ],
+   "delta_board_px": [
+    0.478,
+    0.053,
+    -0.85,
+    -1.434
+   ],
+   "note": "the cut box includes the eye outline, which eyes.json (bright sclera only) does not - that is the whole delta"
+  }
+ },
+ "tile": [
+  843,
+  847
+ ],
+ "figure_rows": [
+  0,
+  846
+ ],
+ "figure_h": 847,
+ "board_px": 45,
+ "rig_height_px": 90,
+ "scale_tile_to_rig": 0.106257,
+ "root": {
+  "x_tile": 421.5,
+  "y_tile": 847.0,
+  "note": "origin = ground line (bottom of bottom-wave in setup), mid-figure; x right-positive, y UP-positive"
+ },
+ "wave": {
+  "cut_row": 635,
+  "feather_px": 6,
+  "overlap_rows": [
+   632,
+   638
+  ],
+  "note": "the overlap belongs to BOTH body and bottom-wave, same RGB on each"
+ },
+ "parts": {
+  "body": {
+   "file": "output/spine-s41/violet/parts/body.png",
+   "x": -421.5,
+   "y": 847.0,
+   "w": 843,
+   "h": 639,
+   "z": 0,
+   "pivot": [
+    0.0,
+    527.5
+   ],
+   "visible_in_setup": true
+  },
+  "bottom-wave": {
+   "file": "output/spine-s41/violet/parts/bottom-wave.png",
+   "x": -344.5,
+   "y": 214.0,
+   "w": 689,
+   "h": 214,
+   "z": 1,
+   "pivot": [
+    0.0,
+    107.0
+   ],
+   "visible_in_setup": true
+  },
+  "eye-L": {
+   "file": "output/spine-s41/violet/parts/eye-L.png",
+   "x": -202.5,
+   "y": 752.0,
+   "w": 158,
+   "h": 199,
+   "z": 2,
+   "pivot": [
+    -123.5,
+    652.5
+   ],
+   "visible_in_setup": true
+  },
+  "eye-R": {
+   "file": "output/spine-s41/violet/parts/eye-R.png",
+   "x": 31.5,
+   "y": 753.0,
+   "w": 158,
+   "h": 199,
+   "z": 3,
+   "pivot": [
+    110.5,
+    653.5
+   ],
+   "visible_in_setup": true
+  },
+  "pupil-L": {
+   "file": "output/spine-s41/violet/parts/pupil-L.png",
+   "x": -145.5,
+   "y": 712.0,
+   "w": 92,
+   "h": 146,
+   "z": 4,
+   "pivot": [
+    -99.5,
+    639.0
+   ],
+   "visible_in_setup": true
+  },
+  "pupil-R": {
+   "file": "output/spine-s41/violet/parts/pupil-R.png",
+   "x": 38.5,
+   "y": 712.0,
+   "w": 92,
+   "h": 145,
+   "z": 5,
+   "pivot": [
+    84.5,
+    639.5
+   ],
+   "visible_in_setup": true
+  },
+  "mouth": {
+   "file": "output/spine-s41/violet/parts/mouth.png",
+   "x": -72.5,
+   "y": 503.0,
+   "w": 133,
+   "h": 129,
+   "z": 6,
+   "pivot": [
+    -6.0,
+    438.5
+   ],
+   "visible_in_setup": true
+  },
+  "highlight": {
+   "file": "output/spine-s41/violet/parts/highlight.png",
+   "x": -185.5,
+   "y": 790.0,
+   "w": 45,
+   "h": 43,
+   "z": 7,
+   "pivot": [
+    -163.0,
+    768.5
+   ],
+   "visible_in_setup": true
+  },
+  "brow-L": {
+   "file": "output/spine-s41/violet/parts/brow-L.png",
+   "x": -212.5,
+   "y": 784.0,
+   "w": 145,
+   "h": 92,
+   "z": 10,
+   "pivot": [
+    -140.0,
+    738.0
+   ],
+   "visible_in_setup": true
+  },
+  "brow-R": {
+   "file": "output/spine-s41/violet/parts/brow-R.png",
+   "x": 51.5,
+   "y": 784.0,
+   "w": 140,
+   "h": 85,
+   "z": 11,
+   "pivot": [
+    121.5,
+    741.5
+   ],
+   "visible_in_setup": true
+  },
+  "eyelid-L": {
+   "file": "output/spine-s41/violet/parts/eyelid-L.png",
+   "x": -203.5,
+   "y": 753.0,
+   "w": 160,
+   "h": 201,
+   "z": 8,
+   "pivot": [
+    -123.5,
+    652.5
+   ],
+   "visible_in_setup": false
+  },
+  "eyelid-R": {
+   "file": "output/spine-s41/violet/parts/eyelid-R.png",
+   "x": 30.5,
+   "y": 754.0,
+   "w": 160,
+   "h": 201,
+   "z": 9,
+   "pivot": [
+    110.5,
+    653.5
+   ],
+   "visible_in_setup": false
+  }
+ }
+}
