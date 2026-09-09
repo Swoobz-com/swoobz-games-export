@@ -1,0 +1,23 @@
+CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)
+cast {"on":true,"ready":true,"want":28,"got":28,"built":{"cyan":true,"violet":true},"drawnArmed":true}
+TURN fwd==bwd (records+canvas): false · window ms [0,110] · first non-turn at 120 ms · no pdir -> move
+      0:0 10:0 20:0 30:0 40:1 50:1 60:1 70:1 80:2 90:2 100:2 110:2 120:move 130:move 140:move 150:move 160:move 170:move 180:move 190:move 200:move
+HISTORY turn       same after 30 unrelated paints: true · turn side cell 0 hash f3fb414
+HISTORY idle       same after 30 unrelated paints: true · idle front cell 9 hash 3c9128a
+HISTORY power      same after 30 unrelated paints: true · power front cell 4 hash b3732a0e
+HISTORY blink      same after 30 unrelated paints: true · idle front cell 1 hash 94f71425
+HISTORY moveSprint same after 30 unrelated paints: true · move side cell 9 hash 88c7bbef
+POWER strike: {"powerSamples":50,"of":50,"distinct":12,"reached11":true,"wraps":1,"firstWrapDt":400,"mismatchesVs30fps":[]} 
+      cells 0,0,0,0,1,1,1,2,2,2,3,3,3,3,4,4,4,5,5,5,6,6,6,6,7,7,7,8,8,8,9,9,9,9,10,10,10,11,11,11,0,0,0,0,1,1,1,2,2,2
+POWER spook : {"powerSamples":100,"of":100,"distinct":12,"reached11":true,"wraps":2,"firstWrapDt":400,"mismatchesVs30fps":[]}
+      record says fps 30 loop true clipMs 400 · after the strike ends (dt 500): idle
+BLINK idle true (idle) 0:0 10:0 20:0 30:0 40:1 50:1 60:1 70:1 80:2 90:2 100:2 110:2 120:-1 130:-1 140:-1 150:-1 160:-1 170:-1 180:-1 190:-1 200:-1
+BLINK move true (move) 0:0 10:0 20:0 30:0 40:1 50:1 60:1 70:1 80:2 90:2 100:2 110:2 120:-1 130:-1 140:-1 150:-1 160:-1 170:-1 180:-1 190:-1 200:-1
+SPRINT allMove true · frames == floor(dt*1.8*16/1000)%16: true · (odometer alone would hold cell 10)
+       cells 0,0,0,0,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,6,6,6,6,7,7,7,8,8,8,8,9,9,9,10,10,10,10,11,11,11,12,12,12,12,13,13,13,14,14,14,14,15,15,15,0,0,0,0,1
+WALK  odometer-driven: prog 0 -> 0 · prog 0.5 -> 4 · prog 0.5 at +5 s -> 4 (clock must not matter)
+IDLE  figure violet cell [60,62] root [30,58] frames 16 clip idle
+      cell sequence over 1120 ms: 4,5,6,7,8,9,10,11,12,13,14,15,0,1,2,3,4 · monotone +1 wrap: true
+      distinct cells in 1000 ms: 0,1,2,4,5,6,7,8,9,10,11,12,13,14,15 · in one 0.9 Hz period (1112 ms): 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15
+BREATH __breath().ghosts[0] at T0 = -0.7265407907936785
+pageerrors/console errors: 1

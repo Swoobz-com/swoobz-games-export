@@ -1,0 +1,19 @@
+  PASS  LB1  the s41 rim copies are all in (idle x3 + move x3 for cyan) and the body mask is real
+        rim copies 6 of 14 sheets · alpha 0.85 · band 0.3 of mean R, fading to 1.8x · hue cap 21 deg (bake) · [CONTROL fill: the S38 whole-body bake] · body mask 811px (rim 199 / centre 270 / far 87) · pass moved 633px max 271 · mean R 11.2px, band 3.4px · drawn idle/front cell 8
+  PASS  LB2  the two test squares really are near / far from magma
+        near [28,23] s=1.000 towards [0.00,1.00] · far [1,13] s=0.000
+  INFO  LB3  SPATIAL (RIM), informational — cyan's lava-facing rim beside magma vs the same rim away from it. NOT COUNTED: mostly the plate, and green with the pass off
+        near rim rgb(152,113,90) (199px) vs far rim rgb(66,103,111) (83px) · db* +27.6 · dL* +9.7 · da* +23.0
+  PASS  LB4  EXACT (RIM) — pass on vs off, same square, same frame, on the lava-facing rim: at full proximity it is warmer (b* >= +0.2), lighter (L* >= +1.9) and its hue turns TOWARD the ember
+        rim @[28,23] s=1.00 199px rgb(107,117,112) -> rgb(152,113,90) · at s=1 db* +17.4 (floor +0.2, margin +17.2) · dL* +2.8 (floor +1.9, margin +0.9) · hue turned +104.4 deg toward the ember · da* +17.0 (NOT a floor) · far-side rim db* +0.1
+  PASS  LB5  THE FLICKER — at ONE clock, flicker-live vs flicker-pinned moves cyan's lava-facing rim (>= 0.35 L*) and NOT his far third (<= 0.1), and it moves the way the multiplier says
+        rim L* swing 0.92 (floor 0.35) · far-third swing 0.00 (ceiling 0.10) · sign tracks the multiplier: true
+        t=1866 mul 1.000  rim dL* +0.0  far dL* +0.0  (212px)
+        t=2098 mul 1.150  rim dL* +0.6  far dL* +0.0  (244px)
+        t=2280 mul 1.046  rim dL* +0.4  far dL* +0.0  (203px)
+        t=2462 mul 0.948  rim dL* -0.3  far dL* +0.0  (184px)
+  FAIL  LB6  CEILING — the pass is a RIM: cyan's CENTRE (inner 40 % of the radius) moves <= 3 L*, and the rim's hue stays within 25 deg of the body's own hue
+        centre 270px rgb(90,142,139) -> rgb(153,125,99) · dL* -1.1 (ceiling 3.0) · rim hue 162.1 deg -> 57.7 deg = drift -104.4 deg (ceiling 25) · centre da* +24.3 db* +22.5
+
+  5 assertions · 1 failed · RED  [cast=s41, cyan]
+  control=fill verdict: CORRECT (LB6 red, LB1/LB2 green) · failures ["LB6"]

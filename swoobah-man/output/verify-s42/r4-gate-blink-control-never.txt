@@ -1,0 +1,12 @@
+  FAIL K1  every ghost is visibly closed on the canvas at its own closed instant (bright eye ink collapses)
+         NEVER CLOSES: cyan, violet, pink, white have no closed instant in 12 s of swept clock
+  ok   K2  no two ghosts are ever closed on the same frame
+         0 of 12000 swept ms have two lids down · closest two closed windows null Infinity ms apart (the gcd lattice predicts 200 ms between STARTS, i.e. 200 ms of clear air; measured over 12 s)
+  ok   K3  each closure is 0.12 s and each ghost blinks once every 3-5 s
+         cyan undefined ms x0 @ 3200 ms | violet undefined ms x0 @ 4000 ms | pink undefined ms x0 @ 4800 ms | white undefined ms x0 @ 3600 ms
+  ok   K4  the lid is drawn only when NO clip is playing (a clip moves the head; a walk-position lid would be a defect)
+         the call sits inside drawGhosts's `if (!cl)` branch, the same guard the lava bounce uses
+  ok   K5  the whole picture is a pure function of the clock — same clock twice, byte-identical
+         2972970 chars of PNG · identical at the same clock: true · differs 60 ms later: true
+
+  4 ok · 1 failed  [control never: expects K1 RED]

@@ -1,0 +1,23 @@
+
+  peak-to-peak gap, ms, over one 20 s window (the exact LCM of 10/9 s and 20/11 s)
+              thief  warden  ghost0  ghost1  ghost2  ghost3
+  thief           .    50.5   104.6   405.2   405.2   104.6
+  warden       50.5       .    46.9    49.3    49.3    46.9
+  ghost0      104.6    46.9       .   300.6   509.9   209.2
+  ghost1      405.2    49.3   300.6       .   300.6   509.9
+  ghost2      405.2    49.3   509.9   300.6       .   300.6
+  ghost3      104.6    46.9   209.2   509.9   300.6       .
+  peaks found: thief 18 | warden 11 | ghost0 18 | ghost1 18 | ghost2 18 | ghost3 18
+
+  ok   B1  no two actors' breath peaks land within 40 ms of each other
+         worst pair warden/ghost0 at 46.9 ms (tolerance 40, sample step 5 ms)
+  ok   B2  the THIEF is clear of all four ghosts (he shipped on ghost 0's phase exactly, gap 0.0 ms)
+         nearest ghost 104.6 ms · thief phase 5.6916 rad vs ghosts 0.00/1.70/3.40/5.10
+  ok   B3  the WARDEN is clear of all four ghosts
+         nearest ghost 46.9 ms · warden 0.55 Hz at phase 4.6125 rad — 47 ms is the CEILING any phase can reach at 0.55 vs 0.9 Hz over this window, so this is a rate limit, not slack
+  ok   B4  the four ghosts are untouched — still one 1.7 rad step apart
+         ghost-to-ghost min 209.2 ms, max 509.9 ms
+  ok   B5  the breath table is a pure function of the clock — same clock, same numbers, and it does move
+         at clock 7777: [-0.5613229978676556,0.0718940594616116,-0.004398215534840906,0.9922219047317294,-0.251286443553… · re-read identical: true · differs at another clock: true
+
+  5 ok · 0 failed

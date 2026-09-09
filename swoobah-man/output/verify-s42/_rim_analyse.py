@@ -6,8 +6,11 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-OUT = 'output/verify-s42/rim/'
-SHEET = 'assets/cast-s41/cyan/'
+import sys
+FIG = sys.argv[1] if len(sys.argv) > 1 else 'cyan'
+OUT = 'output/verify-s42/rim/' if FIG == 'cyan' else f'output/verify-s42/rim-{FIG}/'
+SHEET = f'assets/cast-s41/{FIG}/'
+CH = 56 if FIG == 'cyan' else 62
 EMBER = (0xff, 0x6a, 0x2a)
 
 def to_lab(rgb):
@@ -46,7 +49,7 @@ for f in sorted(os.listdir(OUT)):
         Rm = np.hypot(xs - cx, ys - cy).mean(); Rmax = np.hypot(xs - cx, ys - cy).max()
         band = max(1.2, 0.30 * Rm)
         a = r[..., 3] / 255.0 * sil
-        inner40 = sil & (np.hypot(np.arange(60)[None, :] - cx, np.arange(56)[:, None] - cy) <= 0.40 * Rmax)
+        inner40 = sil & (np.hypot(np.arange(60)[None, :] - cx, np.arange(CH)[:, None] - cy) <= 0.40 * Rmax)
         core = sil & (dist > 1.8 * band)                    # where the bake says alpha must be 0
         edge = sil & (dist <= band)
         # the rim's alpha relative to the base alpha in the edge band
@@ -86,7 +89,7 @@ def mask_for(meta, w, h):
     R = meta['rect']; x0, y0 = meta['x0'], meta['y0']
     k = meta['sq'] / 27.5
     # scale the 60x56 cell to the drawn rect and place it in the crop
-    cw, ch = max(1, int(round(60 * k))), max(1, int(round(56 * k)))
+    cw, ch = max(1, int(round(60 * k))), max(1, int(round(CH * k)))
     cm = np.array(Image.fromarray(cell).resize((cw, ch), Image.BILINEAR))
     m = np.zeros((h, w), bool)
     ox, oy = int(round(R[0] - x0)), int(round(R[1] - y0))
