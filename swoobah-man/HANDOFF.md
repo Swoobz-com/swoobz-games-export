@@ -178,6 +178,34 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# 🟪 SESSION 42 CLOSE (2026-09-09) — CYAN ROUND 2 + LIVE TEST + GLOSS DELIVERED; TIM PICKS ORIGINAL vs GLOSS. Read this first.
+
+## 0 · State in one paragraph
+Tim's four fixes and three answers (block below) are BUILT into the cyan rig, cyan is WIRED into the engine behind `?cast=s41` (cyan only, S38 for everything else, `?cast=s38` byte-identical to HEAD: 6/6 agent runs + the orchestrator's own run, 0 of 4,678,912 bytes), photographed 3 s on the live board and on the bare plate in two variants (original / gloss) plus a posed idle+power run, and the approval page is REPUBLISHED in place at https://claude.ai/code/artifact/15907b45-8659-4506-8b35-f72e8dfea70c (builder `tools/s41/build-artifact-cyan-s42.py`, 10 MB). Commits: `2ebc882e` (engine switch + tools + inpaint), `e943f1b6` (rig round 2 + gloss sheets), `a4b5931b` (install + captures), then this close. **Open on Tim: ORIGINAL or GLOSS — his choice applies to all six. Then violet → pink → white → thief → warden, one at a time, each inheriting the round-2 rules.**
+
+## 1 · Numbers of record (re-measured by the orchestrator, not asserted)
+- Rig: bob ±3.0 rig px (= ±1.5 board, cyan half); hover 6.0 rig px MEAN, t=0 mean pose; 0 rows below ground on 14/14 sheets (idle clears 0.58 board px, move-side 2.51 via LEAN_COMP 3.6, move-front/back 0.83); IoU 0.9984; silhouette 36/36; blink 3 distinct cells (lid 0.70/1.00/0.85); power lids hidden; move-front / move-back without lean; cell 60×56 root (30,52); BOX downsample.
+- Inpaint v2: alpha byte-identical, ΔE00 3.9 vs ring, 0 fal generations kept (2 fal fills rejected, $0.08); side = whole-face slide 3.5 rig px (5.0 broke the outline).
+- Gloss: `tools/s41/gloss-postop.py` (highlight α×0.4; body lightest 10 % → L* 85, Lab, smooth shoulder, continuous gamut clamp); 14/14 alpha identical; P90 body L* 77.7 → 83.9, peak unchanged on the sheet; on the live board specular peak +1.4 L*, 4–6 fewer frames under the thief gate floor.
+- Live measurement finding: 25–30/90 live frames read < 2.0 thief-vs-lane, worst 1.05:1 — the denominator is open magma (posed-on-stone control 0/90). Not a sprite defect; gloss does not close it. Desktop draws cyan at ~27 canvas px (tile 16.6 canvas px → 0.6 board px per canvas px).
+
+## 2 · Learnings (bank them; the other five inherit)
+1. **"Hover in move" = MEAN 3 board px + nothing below ground**, not a floor at 3. The floor reading doubled the hover and the move-ruler GIF exposed it. The brief's letter wins over a stricter re-reading.
+2. **Lanczos downsampling throws an alpha skirt ~1.8 board px past the silhouette** and fails a ground gate on the resampler, not the geometry. Sheets are BOX-downsampled now.
+3. **A lean about any pivot drops the leading hem corner ~3.6 rig px at 6° on a 74 rig px hem**; the compensation lifts the ghost 1.8 board px in move-side. Knob = the angle, not the hover.
+4. **A blink cell at 0.75 rendered byte-identical to the closing cell**; 0.85 is what makes three cells three.
+5. **Inpainting a socket: never one band across the head** (harmonic solve averages rim light + socket rim + cyan into grey). Per-defect masks + a colour field fitted on the untouched ring + harmonic residual keeps chroma and dome shading. Measure the fill against UNTOUCHED reference patches, never against a ring inside the fill.
+6. **Gloss levels in luminance-gain clip a saturated cyan at ~81 L***; do it in Lab with a continuous per-pixel gamut clamp (bisection, not 0.8 steps → no mottling) and a smooth shoulder at the knee.
+7. **A static `<script>` tag for an inert module changed the rope's decode timing on s38 (694 px, 2/8 runs)**; the s41 module is injected by the loader only when the switch is on. Byte-identity must be re-run after EVERY edit, and a resource-graph change is an edit.
+8. **Capture harness: the page's tick keeps stepping actors while you evaluate at a pinned clock**; stub rAF and reset one-shot beats (`__s41ResetBeats`) before each pass, or the turn memo goes negative and pins a one-shot forever (59/90 frames read `turn`).
+9. **Scratch folders are storage only when trimmed**: full-canvas capture frames were 1.8 GB; crops + gifs are 37 MB and reproduce from the traces.
+
+## 3 · Next (after Tim's pick)
+1. Apply the pick: if GLOSS, `cyan-gloss` becomes the installed `cyan` (one install flag) and `gloss-postop.py` runs on every later figure's layers as the last step before render. If ORIGINAL, delete nothing; the variant hook stays for A/B.
+2. Violet → pink → white → thief → warden per S41 CLOSE §4.2 with the round-2 rules: amplitudes in BOARD px, hover mean 3 + nothing below ground, lids hidden in power/spot, blink 3 cells, move-front/back without lean, inpaint per socket with the ring-fit method (`output/spine-s41/cyan/_inpaint/_final_v2.py`), BOX downsample, ruler on the ground line. Copy `output/spine-s41/cyan/{_cut,_gate,_build,_deliver,_deliver-gloss,_measure}.py`.
+3. Engine: extend `S41_GHOST_FIGURES` per figure as each lands (loader is figure-keyed already); thief + warden need their own draw branches (S40 archive had them). Then the gate re-measure per S41 CLOSE §4.4.
+4. Optional, Tim's call: face scaleX squash for a real 3/4 side skin (3 lines).
+
 # 🟪 SESSION 42 (2026-09-09) — TIM'S ANSWERS ON CYAN + THE LIVE-TEST / GLOSS DECISION (in progress; the S41 CLOSE block below is still the zero-context brief)
 
 Tim answered the four S41 questions (verbatim, Dutch, 2026-09-09):
