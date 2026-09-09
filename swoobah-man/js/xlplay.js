@@ -4537,14 +4537,21 @@
     ctx.translate(g.x, g.y); ctx.rotate(g.lean || 0); ctx.scale(wsq, hsq); ctx.translate(-g.x, -g.y);
     var rect = s41Blit(ctx, rec, n, g.x, g.y, g.sq, flip, [gw.col, gw.row], undefined);
     /* THE BLINK, over the frame that is already down (track 1), after the lava bounce — which
-     * re-blits the warm sheet and would otherwise show the open eye through the lid. */
+     * re-blits the warm sheet and would otherwise show the open eye through the lid.
+     *
+     * THE THREE CELLS ARE HONOURED, and since round 2 they are three DIFFERENT poses (closing /
+     * closed / opening), so the timing matters: `u` is ms since this blink's own start, the span
+     * is BLINK_CLOSED_MS (120), the sheet has 3 cells — so onceFrame gives cell 0 over 0–40 ms,
+     * cell 1 over 40–80 and cell 2 over 80–120. That is 40 ms a cell = the sheet's declared
+     * 25 fps, driven off play.clockMs alone. */
+    var blinkN = -1;
     if (ghostBlinkClosed(i, t) && (clip === 'idle' || clip === 'move')) {
       var brec = C.pick(fig, 'blink', skin);
       var brect = C.blinkRect(fig, skin);
       if (brec && brect) {
         var p = BLINK_PERIOD_MS[i], u = ((t - BLINK_OFFSET_MS[i]) % p + p) % p;
-        s41BlinkOverlay(ctx, brec, C.onceFrame(brec, u, BLINK_CLOSED_MS),
-                        g.x, g.y, g.sq, flip, brect);
+        blinkN = C.onceFrame(brec, u, BLINK_CLOSED_MS);
+        s41BlinkOverlay(ctx, brec, blinkN, g.x, g.y, g.sq, flip, brect);
       }
     }
     ctx.restore();
@@ -4556,7 +4563,7 @@
     s41Drawn[i] = { figure: fig, clip: clip, skin: skin, frame: n, flip: !!flip,
                     cell: rec.cell.slice(), root: rec.root.slice(), frames: rec.frames,
                     fps: rec.fps, rect: rect, sq: g.sq, clockMs: t,
-                    blink: !!(ghostBlinkClosed(i, t) && (clip === 'idle' || clip === 'move')) };
+                    blink: blinkN >= 0, blinkFrame: blinkN };
   }
   /** The shockwave ring's radius on the s41 set: half the drawn cell width, which is what
    *  GHOST_ART_RADIUS_CELLS * sq was on the S38 box. */
@@ -4901,6 +4908,13 @@
     },
     /* S41 · the bare-plate flag. Dev only: the ghost layer alone, no contact shadow, no lava
      * bounce. It moves no actor, changes no money and is read in three places, all of them paint. */
+    /* S41 · RESET THE TURN BEAT'S MEMOS. The turn one-shot is stateful by nature — it fires on a
+     * CHANGE of facing — so a pass that starts on a page whose memo was already primed draws a
+     * different first frame from one that starts fresh. That is invisible in play and fatal to a
+     * frame-by-frame comparison of two variants, which is what this exists for: a harness calls it
+     * before every pass so every pass starts from the same memo. It moves no actor, reads nothing
+     * and changes no money — it only forgets which way cyan was last facing. */
+    __s41ResetBeats: function () { s41TurnGhost = []; s41Drawn = []; return true; },
     /* S41 · the sheet, the cell and the destination rect the paint last blitted for ghost `i`.
      * Presentation only; written by drawGhostS41, read by tools/s41/measure-live.py. */
     __s41Drawn: function (i) { return s41Drawn[i] ? s41Drawn[i] : null; },

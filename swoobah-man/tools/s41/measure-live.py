@@ -188,9 +188,10 @@ def main():
             print('  %-22s min %8.3f   mean %8.3f   max %8.3f' % (k, a['min'], a['mean'], a['max']))
     print('  contrast denominator: %s   (floor %.1f)' % (summary['contrast_denominator'], 2.0))
 
+    # measure.json | measure-bare.json | measure-<tag>.json | measure-<tag>-bare.json
     out = os.path.join(out_root, 'measure%s%s.json'
-                       % ('' if name.startswith('frames-live') else '-' + name.split('-')[1],
-                          ('-' + tag) if tag else ''))
+                       % (('-' + tag) if tag else '',
+                          '' if name.startswith('frames-live') else '-bare'))
     json.dump({'summary': summary, 'frames': rows}, open(out, 'w', encoding='utf-8'), indent=1)
     print('  wrote', os.path.relpath(out, ROOT).replace('\\', '/'))
 

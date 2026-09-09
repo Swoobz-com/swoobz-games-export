@@ -9,10 +9,13 @@ template this is a port of - `cell [w,h]`, `root [x,y]`, `board_px_tall`, `walk_
 
 TWO THINGS THE S40 INSTALLER DID NOT HAVE:
 
-1. VARIANTS.  Any sibling folder `output/spine-s41/<fig>-<variant>/sheets/` is installed as its
-   own figure `<fig>-<variant>` (e.g. `cyan-gloss`), so a gloss re-render is a second row in the
-   same manifest and `?cast=s41&variant=gloss` is a lookup, not a rebuild.  A variant that is not
-   on disk simply is not in the manifest and the loader falls back to the base figure.
+1. VARIANTS.  Any sibling SHEET FOLDER `output/spine-s41/<fig>/sheets-<variant>/` is installed as
+   its own figure `<fig>-<variant>` (e.g. `cyan-gloss`) under `assets/cast-s41/<fig>-<variant>/`,
+   so a gloss re-render is a second row in the same manifest and `?cast=s41&variant=gloss` is a
+   lookup, not a rebuild.  A variant that is not on disk simply is not in the manifest and the
+   loader falls back to the base figure.  (S41 round 2 moved the gloss render from a sibling FIGURE
+   folder to a sibling SHEETS folder; both the figure name and the asset folder keep the
+   `<fig>-<variant>` shape the loader already resolves.)
 
 2. `blink_clip`.  The rig authors `blink` on TRACK 1 - it keys the eyelids only - but a render
    sheet cannot render "just track 1", so the shipped blink sheet is the WHOLE figure in the setup
@@ -38,9 +41,14 @@ TILE = 27.5
 BLINK_PAD_PX = 3.0          # see the docstring: padding costs nothing and kills the 1-2 px sliver
 
 
-def norm(figdir):
-    """The one sheets.json -> (whole doc, clips[clip][skin])."""
-    p = os.path.join(SRC, figdir, 'sheets', 'sheets.json')
+def norm(figdir, sheetdir, figname):
+    """The one sheets.json -> (whole doc, clips[clip][skin]).
+
+    NB the clip/skin split is taken from the FILE NAME, never from the `anim` field: round 2's
+    sheets.json carries anim `move-front` / `move-back` / `move` for the three move sheets (the rig
+    needed one animation per skin to key a per-skin lean), and the engine keys on clip+skin, which
+    the file name states.  The `anim` value is carried through to the manifest as a record only."""
+    p = os.path.join(SRC, figdir, sheetdir, 'sheets.json')
     d = json.load(open(p, encoding='utf-8'))
     top = d.get('sheets', d)
     fcell = d.get('cell')
@@ -62,9 +70,9 @@ def norm(figdir):
             root = [root['x'], root['y']]
         if not cell or not root:
             raise SystemExit('%s/%s: no cell or root' % (figdir, name))
-        src = os.path.join(SRC, figdir, 'sheets', name)
+        src = os.path.join(SRC, figdir, sheetdir, name)
         if not os.path.exists(src):
-            raise SystemExit('%s: %s missing on disk' % (figdir, name))
+            raise SystemExit('%s/%s: %s missing on disk' % (figdir, sheetdir, name))
         frames = int(v.get('cells', v.get('frames')))
         secs = float(v.get('loop_seconds') or 0) or None
         fps = float(v.get('sheet_fps') or 0) or None
@@ -76,7 +84,8 @@ def norm(figdir):
         if loop is None:
             loop = clip in ('idle', 'move', 'power')
         out.setdefault(clip, {})[skin] = {
-            'file': figdir + '/' + name,
+            'file': figname + '/' + name,
+            'anim': v.get('anim'),
             'frames': frames,
             'loop': bool(loop),
             'loop_seconds': round(secs, 6) if secs else None,
@@ -94,7 +103,8 @@ def blink_clips(d, eyes, clips):
     if not eyes:
         return {}
     board_px = float(d.get('board_px') or 45)
-    hover = float(d.get('hover_board_px') or 0)
+    # round 2 renamed the key: the hover is now stated as its MEAN (t=0 is the mean pose)
+    hover = float(d.get('hover_mean_board_px') or d.get('hover_board_px') or 0)
     out = {}
     for skin, boxes in (eyes.get('skins') or {}).items():
         lids = [v for k, v in boxes.items()
@@ -118,36 +128,37 @@ def blink_clips(d, eyes, clips):
     return out
 
 
-def install(figdir, man):
-    d, clips = norm(figdir)
-    os.makedirs(os.path.join(DST, figdir), exist_ok=True)
+def install(figdir, sheetdir, figname, man):
+    d, clips = norm(figdir, sheetdir, figname)
+    os.makedirs(os.path.join(DST, figname), exist_ok=True)
     n = 0
     for clip in clips:
         for skin in clips[clip]:
             rel = clips[clip][skin]['file']
-            shutil.copy2(os.path.join(SRC, figdir, 'sheets', os.path.basename(rel)),
+            shutil.copy2(os.path.join(SRC, figdir, sheetdir, os.path.basename(rel)),
                          os.path.join(DST, rel.replace('/', os.sep)))
             n += 1
     eyes_src = os.path.join(SRC, figdir, 'eyes-setup.json')
     eyes = json.load(open(eyes_src, encoding='utf-8')) if os.path.exists(eyes_src) else None
     if eyes:
-        shutil.copy2(eyes_src, os.path.join(DST, figdir, 'eyes.json'))
+        shutil.copy2(eyes_src, os.path.join(DST, figname, 'eyes.json'))
     cells = set(tuple(s['cell']) for c in clips.values() for s in c.values())
     roots = set(tuple(s['root']) for c in clips.values() for s in c.values())
-    man['figures'][figdir] = {
+    man['figures'][figname] = {
         'cell': list(sorted(cells)[0]) if len(cells) == 1 else None,
         'root': list(sorted(roots)[0]) if len(roots) == 1 else None,
         'uniform_cell': len(cells) == 1,
         'board_px_tall': d.get('board_px') or 45,
-        'hover_board_px': d.get('hover_board_px') or 0,
+        'hover_board_px': d.get('hover_mean_board_px') or d.get('hover_board_px') or 0,
         'walk_cycle_tiles': d.get('walk_cycle_tiles', 2),
-        'eyes': (figdir + '/eyes.json') if eyes else None,
+        'source': 'output/spine-s41/%s/%s' % (figdir, sheetdir),
+        'eyes': (figname + '/eyes.json') if eyes else None,
         'blink_clip': blink_clips(d, eyes, clips),
         'clips': clips,
     }
-    print('%-12s %2d sheets  clips=%s  cell=%s root=%s eyes=%s blink_clip=%s'
-          % (figdir, n, ','.join(sorted(clips)), sorted(cells), sorted(roots), bool(eyes),
-             man['figures'][figdir]['blink_clip']))
+    print('%-12s %2d sheets  <- %-14s clips=%s  cell=%s root=%s eyes=%s blink_clip=%s'
+          % (figname, n, sheetdir, ','.join(sorted(clips)), sorted(cells), sorted(roots),
+             bool(eyes), man['figures'][figname]['blink_clip']))
 
 
 def main():
@@ -157,13 +168,14 @@ def main():
     man = {'note': 'generated by tools/s41/cast-s41-install.py - do not hand-edit',
            'tile_board_px': TILE, 'figures': {}}
     for fig in BASE_FIGURES:
-        install(fig, man)
-        for entry in sorted(os.listdir(SRC)):
-            if not entry.startswith(fig + '-'):
+        install(fig, 'sheets', fig, man)
+        for entry in sorted(os.listdir(os.path.join(SRC, fig))):
+            if not entry.startswith('sheets-'):
                 continue
-            if not os.path.isdir(os.path.join(SRC, entry, 'sheets')):
+            if not os.path.isdir(os.path.join(SRC, fig, entry)):
                 continue
-            install(entry, man)
+            variant = entry[len('sheets-'):]
+            install(fig, entry, fig + '-' + variant, man)
     json.dump(man, open(os.path.join(DST, 'manifest.json'), 'w', encoding='utf-8'),
               indent=1, sort_keys=True)
     print('wrote', os.path.relpath(os.path.join(DST, 'manifest.json'), ROOT))

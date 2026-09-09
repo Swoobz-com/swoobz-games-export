@@ -1,41 +1,55 @@
-/* S41 · THE LIVE CAPTURE — cyan on the real board, 3.0 s at 30 fps, twice.
+/* S41 · THE LIVE CAPTURE — cyan on the real board, 3.0 s at 30 fps, three passes per run.
  *
- *   node tools/s41/live-capture.mjs            # desktop, ?cast=s41
- *   node tools/s41/live-capture.mjs gloss      # ?cast=s41&variant=gloss
+ *   node tools/s41/live-capture.mjs                    # base cyan,  the LIVE trace
+ *   node tools/s41/live-capture.mjs gloss              # the gloss variant, the SAME trace
+ *   node tools/s41/live-capture.mjs "" posed           # base cyan,  the POSED trace (idle + power)
+ *   node tools/s41/live-capture.mjs gloss posed
  *
  * Headed Chrome (device-truth law: headless lies). Never asserts money, never runs a gate.
  *
- * WHY IT RECORDS A STATE TRACE FIRST AND RENDERS FROM IT TWICE.
- * The two passes must differ ONLY by which layers are drawn — same clock, same cyan position,
- * same frame of the same sheet. Calling update() twice cannot give that: update() advances
+ * WHY IT RECORDS A STATE TRACE FIRST AND RENDERS FROM IT THREE TIMES.
+ * The passes must differ ONLY by which layers are drawn — same clock, same cyan position, same
+ * frame of the same sheet. Calling update() again cannot give that: update() advances
  * play.clockMs itself and the ghosts' walk is a function of the thief's square and the tik, both
- * of which the first pass moves on. So the run is three phases:
+ * of which the first pass moves on. So every run is:
  *
- *   1. TRACE   — step the real game 90 times at exactly 1000/30 ms and record, per frame, the
- *                clock and every presentation field the ghost layer reads.
- *   2. PASS A  — replay the trace into the page, pinning the clock per frame, and paint the FULL
- *                board (lava breath, lanterns, pellets, shadow, lava bounce, the whole cast).
- *   3. PASS B  — replay the SAME trace, with B.draw's own {marks,lanterns,breath} switched off and
- *                the engine's `?layers=off` seam on, so the plate carries the sprite and nothing
- *                else: no pellets, no lantern glow, no lava breath, no contact shadow, no bounce.
+ *   0. TRACE   — built once and CACHED TO DISK (trace-<mode>.json). The gloss run reuses the base
+ *                run's trace byte for byte, which is what makes the two variants comparable frame
+ *                by frame: nothing but the sheet folder differs.
+ *   1. PASS A  — replay the trace, pinning the clock per frame, paint the FULL board.
+ *   2. PASS B  — the SAME trace with B.draw's {marks,lanterns,breath} off and the engine's
+ *                `layersOff` seam on: no pellets, no lantern glow, no lava breath, no contact
+ *                shadow, no lava bounce.
+ *   3. PASS C  — the SAME trace with the ghost layer hidden: the plate UNDER cyan, which is the
+ *                denominator the gate's own visibility metric uses.
  *
- * Every frame is read out of the canvas in the SAME tick it was painted (the S38c rule: a pinned
- * clock is gone again before page.screenshot()'s shutter, because the page's own rAF loop keeps
- * advancing play.clockMs).
+ * THE TWO TRACES
+ *   live   the real game stepped 90 times at 1000/30 ms. Cyan walks the whole window, so `move`
+ *          and `turn` and the blink are exercised and `idle`/`power` are not — a ghost on a live
+ *          board is never parked.
+ *   posed  the clock alone advances; the game is NOT stepped. Both states in it are states the
+ *          ENGINE ITSELF writes: `ghostsInit()` starts every ghost at `dir: null` (the declared
+ *          "standing" state -> the idle clip), and `spookAtMs` is the field the engine's own spook
+ *          writes. The harness fires the spook at frame 30 and lets it run its GHOST_SPOOK_MS, so
+ *          the window is idle -> power -> idle with the blink riding on the idle. It is a POSED
+ *          capture and is labelled as one; there is no power-pellet state in this game to reach it
+ *          by playing (the S40 contract records that hook as unwired).
  */
-import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { writeFileSync, readFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PORT = Number(process.env.PORT_XL || 5188);
 const OUT = 'output/live-s41/';
-const VARIANT = process.argv[2] || '';
-const TAG = VARIANT ? `-${VARIANT}` : '';
+const VARIANT = (process.argv[2] || '').trim();
+const MODE = (process.argv[3] || 'live').trim();          // live | posed
+const TAG = [VARIANT, MODE === 'live' ? '' : MODE].filter(Boolean).map((s) => '-' + s).join('');
 const FRAMES = 90;
 const DT = 1000 / 30;
 const VW = 1600, VH = 900;
 /** the clock the trace starts from, so the run is reproducible to the millisecond */
 const CLOCK0 = 8000;
+const POSED_SPOOK_FRAME = 55;   // AFTER cyan's 9600 ms blink (frames 47-50), so the posed window shows idle + blink + power
 
 mkdirSync(OUT, { recursive: true });
 for (const d of ['frames-live', 'frames-bare', 'frames-plate']) {
@@ -60,45 +74,105 @@ await page.waitForFunction('window.SwoobahBoardXL.pelletsReady()', { timeout: 30
 await page.waitForFunction('window.SwoobahXLPlay.__artReady().all', { timeout: 60000 });
 await page.waitForFunction('window.SwoobahXLPlay.__warmReady().ghosts > 0', { timeout: 30000 });
 await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 60000 });
-console.log('s41', JSON.stringify(await page.evaluate('window.SwoobahXLPlay.__castS41().progress')));
-console.log('figure', JSON.stringify(await page.evaluate('window.SwoobahXLPlay.__castS41().ghosts')));
+const cast = await page.evaluate('window.SwoobahXLPlay.__castS41()');
+console.log('s41', JSON.stringify(cast.progress), 'figure', JSON.stringify(cast.ghosts));
+if (VARIANT && cast.ghosts['0'] !== 'cyan-' + VARIANT) {
+  throw new Error(`variant "${VARIANT}" did NOT resolve — the paint is on "${cast.ghosts['0']}"`);
+}
 await sleep(800);
 await page.evaluate('window.pinDrift(0)');
 await sleep(300);
 
-/* ── 1 · THE TRACE ─────────────────────────────────────────────────────────────────────────── */
-await page.evaluate(`(function(){
-  var P = window.SwoobahXLPlay;
-  P.startRound();
-  P.__pinClock(${CLOCK0});
-})()`);
-await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
-/* let the thief take a step so the ghosts have a target and the lane chase is live */
-await page.evaluate(`window.SwoobahXLPlay.setWant('right')`);
-await page.evaluate(`(function(){ var P=window.SwoobahXLPlay; for(var i=0;i<30;i++) P.update(${DT}); })()`);
-await page.evaluate(`window.SwoobahXLPlay.__pinClock(${CLOCK0})`);
-
-const trace = await page.evaluate(`(function(){
-  var P = window.SwoobahXLPlay, p = P.__play(), out = [];
-  for (var f = 0; f < ${FRAMES}; f++) {
-    P.update(${DT});
-    out.push({
-      clockMs: p.clockMs,
-      ghosts: JSON.parse(JSON.stringify(p.ghosts)),
-      col: p.col, row: p.row, prog: p.prog, dir: p.dir, want: p.want,
-      facing: p.facing, walkCells: p.walkCells,
-      tik: p.tik ? JSON.parse(JSON.stringify(p.tik)) : null,
-    });
+/* ── 0 · THE TRACE (cached, so every variant renders the identical frames) ──────────────────── */
+const tracePath = `${OUT}trace-${MODE}.json`;
+let trace;
+if (existsSync(tracePath)) {
+  trace = JSON.parse(readFileSync(tracePath, 'utf8'));
+  console.log('trace reused from', tracePath, trace.length, 'frames');
+} else {
+  await page.evaluate(`(function(){
+    var P = window.SwoobahXLPlay;
+    P.startRound();
+    P.__pinClock(${CLOCK0});
+  })()`);
+  await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
+  if (MODE === 'live') {
+    /* let the thief take a step so the ghosts have a target and the lane chase is live */
+    await page.evaluate(`window.SwoobahXLPlay.setWant('right')`);
+    await page.evaluate(`(function(){ var P=window.SwoobahXLPlay; for(var i=0;i<30;i++) P.update(${DT}); })()`);
+    await page.evaluate(`window.SwoobahXLPlay.__pinClock(${CLOCK0})`);
+    trace = await page.evaluate(`(function(){
+      var P = window.SwoobahXLPlay, p = P.__play(), out = [];
+      for (var f = 0; f < ${FRAMES}; f++) {
+        P.update(${DT});
+        out.push({
+          clockMs: p.clockMs,
+          ghosts: JSON.parse(JSON.stringify(p.ghosts)),
+          col: p.col, row: p.row, prog: p.prog, dir: p.dir, want: p.want,
+          facing: p.facing, walkCells: p.walkCells,
+          tik: p.tik ? JSON.parse(JSON.stringify(p.tik)) : null,
+        });
+      }
+      return out;
+    })()`);
+  } else {
+    /* POSED: the clock alone moves. ghostsInit() has just parked every ghost at dir null (idle);
+     * the spook is fired at frame 30 into the field the engine's own spook writes. */
+    /* PARK CYAN. `ghostsInit()` starts every ghost at dir null, but the page's own rAF loop has
+     * been calling update() since the round started, so by now they are walking. Putting cyan back
+     * to dir null is putting him back in the state the engine itself created one frame earlier —
+     * the declared "standing" state of the mapping table — and nothing steps him again, because
+     * the posed trace advances the CLOCK ONLY. */
+    await page.evaluate(`(function(){
+      var g = window.SwoobahXLPlay.__play().ghosts[0];
+      g.dir = null; g.pdir = null; g.prog = 0;
+    })()`);
+    trace = await page.evaluate(`(function(){
+      var P = window.SwoobahXLPlay, p = P.__play(), out = [];
+      var t = ${CLOCK0};
+      for (var f = 0; f < ${FRAMES}; f++) {
+        t += ${DT};
+        if (f === ${POSED_SPOOK_FRAME}) p.ghosts[0].spookAtMs = t;
+        out.push({
+          clockMs: t,
+          ghosts: JSON.parse(JSON.stringify(p.ghosts)),
+          col: p.col, row: p.row, prog: p.prog, dir: p.dir, want: p.want,
+          facing: p.facing, walkCells: p.walkCells, tik: null,
+        });
+      }
+      return out;
+    })()`);
   }
-  return out;
-})()`);
-console.log('trace', trace.length, 'clock', trace[0].clockMs.toFixed(1), '->', trace[trace.length - 1].clockMs.toFixed(1));
+  writeFileSync(tracePath, JSON.stringify(trace));
+  console.log('trace built', trace.length, 'clock', trace[0].clockMs.toFixed(1), '->', trace[trace.length - 1].clockMs.toFixed(1));
+}
 
-/* ── 2/3 · THE TWO PASSES ──────────────────────────────────────────────────────────────────── */
+/* ── STOP THE PAGE'S OWN rAF LOOP ──────────────────────────────────────────────────────────────
+ * boardxl.html's `tick()` keeps running while `P.animating()` is true, and it calls `P.update(dt)`
+ * and repaints. Between two of this harness's per-frame `page.evaluate` round trips that loop gets
+ * to run — so the ghost is stepped behind the trace's back and, worse, the turn beat's memo is
+ * stamped with the LIVE clock while the capture paints at a PINNED one, which makes
+ * `clock - memo.at` negative and pins the turn one-shot on forever. Measured: 59 of 90 posed frames
+ * came out `turn`, and the base and gloss runs disagreed about 4 frames despite replaying the same
+ * trace.
+ *
+ * The fix is a harness action on the page, not a change to the page: stub `requestAnimationFrame`
+ * so `tick()` cannot reschedule itself. At most one already-queued callback still runs, hence the
+ * pause. Nothing in the engine is touched and the browser is closed at the end of the run. */
+await page.evaluate(`(function(){
+  window.__rafReal = window.requestAnimationFrame;
+  window.requestAnimationFrame = function () { return 0; };
+})()`);
+await sleep(250);
+
+/* ── 1/2/3 · THE THREE PASSES ──────────────────────────────────────────────────────────────── */
 const renderPass = async (dir, bare, hideGhosts) => {
   await page.evaluate(`window.SwoobahXLPlay.__layersOff(${bare ? 'true' : 'false'})`);
   await page.evaluate(`window.SwoobahXLPlay.__ghostsVisible(${hideGhosts ? 'false' : 'true'})`);
-  const rects = [];
+  /* every pass starts from the same turn-beat memo, or frame 0 differs between a page that was
+   * warmed up (the run that BUILT the trace) and one that was not (a run that reused it) */
+  await page.evaluate('window.SwoobahXLPlay.__s41ResetBeats()');
+  const rows = [];
   for (let f = 0; f < FRAMES; f++) {
     const r = await page.evaluate((st, isBare) => {
       const B = window.SwoobahBoardXL, P = window.SwoobahXLPlay;
@@ -121,26 +195,25 @@ const renderPass = async (dir, bare, hideGhosts) => {
     }, trace[f], bare);
     writeFileSync(`${OUT}${dir}${TAG}/f${String(f).padStart(3, '0')}.png`,
                   Buffer.from(r.url.split(',')[1], 'base64'));
-    rects.push({ f, rect: r.rect, drawn: r.drawn, sq: r.sq, w: r.w, h: r.h });
+    rows.push({ f, rect: r.rect, drawn: r.drawn, sq: r.sq, w: r.w, h: r.h });
   }
   await page.evaluate('window.SwoobahXLPlay.__layersOff(false)');
   await page.evaluate('window.SwoobahXLPlay.__ghostsVisible(true)');
-  return rects;
+  return rows;
 };
 
 const live = await renderPass('frames-live', false, false);
-console.log('pass A (all layers)  ', live.length, 'frames');
+console.log('pass A (all layers)    ', live.length, 'frames');
 const bare = await renderPass('frames-bare', true, false);
-console.log('pass B (bare plate)  ', bare.length, 'frames');
-/* PASS C · the same board with the ghost layer HIDDEN — the plate UNDER cyan, which is the
- * denominator the gate's own visibility metric (_qa-player-art.mjs 6a / the play gate's 1a) uses:
- * WCAG contrast of the character's ink against the SAME pixels with no character on them. */
+console.log('pass B (bare plate)    ', bare.length, 'frames');
 const plate = await renderPass('frames-plate', false, true);
 console.log('pass C (plate, no cast)', plate.length, 'frames');
 
 writeFileSync(`${OUT}capture${TAG}.json`, JSON.stringify({
-  url, variant: VARIANT || null, viewport: [VW, VH], dpr: 1,
+  url, variant: VARIANT || null, mode: MODE, figure: cast.ghosts['0'],
+  viewport: [VW, VH], dpr: 1,
   frames: FRAMES, fps: 30, dtMs: DT, clock0: CLOCK0,
+  posedSpookFrame: MODE === 'posed' ? POSED_SPOOK_FRAME : null,
   clockMs: trace.map((t) => t.clockMs),
   canvas: [live[0].w, live[0].h],
   cellPx: live.map((r) => r.sq),

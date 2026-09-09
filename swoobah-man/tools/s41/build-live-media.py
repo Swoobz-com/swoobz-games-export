@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""S41 - turn the two live-capture frame sets into the things Tim looks at.
+"""S41 - turn the captured frame sets into the things Tim looks at.
 
-    python tools/s41/build-live-media.py [variant]
+    python tools/s41/build-live-media.py            # every capture*.json found, plus the A/B pairs
 
-Reads output/live-s41/capture[-<variant>].json + frames-live/ + frames-bare/ and writes, per pass:
-  * <pass>/crop/f###.png      the 160x120 BOARD-px window around cyan, nearest-neighbour x ZOOM
-  * live-cyan[-bare]-30fps.gif   that window at 30 fps (ffmpeg, palette-gen)
-  * live-cyan[-bare]-strip.png   a contact strip of every 10th frame, labelled with its clock
+Reads output/live-s41/capture[-<tag>].json + frames-live[-<tag>]/ + frames-bare[-<tag>]/ and writes:
+  * frames-*/crop/f###.png        the 160x120 BOARD-px window around cyan, nearest-neighbour x ZOOM
+  * live-cyan[-<tag>][-bare]-30fps.gif   that window at 30 fps
+  * live-cyan[-<tag>][-bare]-strip.png   a contact strip of every 10th frame, labelled
+  * live-cyan-orig-vs-gloss.gif          ONE file, original | gloss, the SAME frame side by side
+  * live-cyan-orig-vs-gloss-bare.gif     the same on the bare plate
 
 THE WINDOW. The rig is authored at BOARD scale - tile = 27.5 board px, cyan 45 board px tall - and
-the desktop board draws a tile at ~16 canvas px, so one board px is ~0.58 canvas px and cyan is
-~26 canvas px tall on screen. The window is therefore specified in board px (160x120, the brief)
-and converted through the frame's own cellPx/27.5, which is exactly the factor the draw path uses.
+the desktop board draws a tile at ~16.6 canvas px, so one board px is ~0.60 canvas px and cyan is
+~27 canvas px tall on screen. The window is specified in board px (160x120, the brief) and
+converted through the frame's own cellPx/27.5, which is exactly the factor the draw path uses.
 
-IT FOLLOWS CYAN. Over 3 s he walks ~130 canvas px, which is more than the window is wide, so a
-fixed window would lose him. The window is centred on his ROOT (the lane ground line, mid-figure -
-the sprite's only anchor) every frame, and BOTH passes use the SAME centres, so the live and the
-bare strip are the same picture minus the layers.
+IT FOLLOWS CYAN, and both variants use the SAME centres. In the live trace he walks ~130 canvas px
+in 3 s, more than the window is wide, so a fixed window would lose him; the centres come from the
+base capture's `ghostRect`, which the gloss run reproduces exactly (same trace, same frames), so
+the A/B pair is the same picture with a different sheet under it.
 """
 import json
 import os
@@ -30,25 +32,30 @@ OUT = os.path.join(ROOT, 'output', 'live-s41')
 TILE = 27.5
 WIN_BOARD = (160, 120)     # the brief's window, in BOARD px
 ZOOM = 6                   # integer nearest-neighbour, so a canvas pixel stays square and countable
+GIF_ZOOM = 3               # the gifs are encoded at HALF that: x6 of a scrolling lava board costs
+                           # ~4 MB a gif and ~8 MB a side-by-side, which does not belong in a repo.
+                           # x3 is the brief's own figure; the x6 crop PNGs stay for pixel-peeping.
 STRIP_EVERY = 10
 
 
-def load(variant):
-    tag = ('-' + variant) if variant else ''
-    with open(os.path.join(OUT, 'capture%s.json' % tag), encoding='utf-8') as f:
-        return tag, json.load(f)
+def captures():
+    """(tag, capture) for every capture*.json in the folder; '' is the base live run."""
+    out = []
+    for f in sorted(os.listdir(OUT)):
+        if not (f.startswith('capture') and f.endswith('.json')):
+            continue
+        tag = f[len('capture'):-len('.json')]
+        out.append((tag, json.load(open(os.path.join(OUT, f), encoding='utf-8'))))
+    return out
 
 
 def centres(cap):
-    """cyan's ROOT in canvas px, per frame, from the rect the paint recorded and the manifest root."""
+    """cyan's ROOT in canvas px per frame, from the rect the paint recorded + the manifest root."""
     man = json.load(open(os.path.join(ROOT, 'assets', 'cast-s41', 'manifest.json'), encoding='utf-8'))
-    fig = list(man['figures'].values())[0]
+    fig = man['figures'].get(cap.get('figure') or 'cyan') or man['figures']['cyan']
     rx, ry = fig['root']
-    out = []
-    for rect, sq in zip(cap['ghostRect'], cap['cellPx']):
-        k = sq / TILE
-        out.append((rect[0] + rx * k, rect[1] + ry * k, k))
-    return out
+    return [(r[0] + rx * (sq / TILE), r[1] + ry * (sq / TILE), sq / TILE)
+            for r, sq in zip(cap['ghostRect'], cap['cellPx'])]
 
 
 def crop_pass(cap, tag, name, cent):
@@ -56,31 +63,27 @@ def crop_pass(cap, tag, name, cent):
     dst = os.path.join(src, 'crop')
     os.makedirs(dst, exist_ok=True)
     k0 = cent[0][2]
-    w = int(round(WIN_BOARD[0] * k0))
-    h = int(round(WIN_BOARD[1] * k0))
+    w, h = int(round(WIN_BOARD[0] * k0)), int(round(WIN_BOARD[1] * k0))
     W, H = cap['canvas']
-    files = []
     for f, (cx, cy, _k) in enumerate(cent):
         im = Image.open(os.path.join(src, 'f%03d.png' % f)).convert('RGB')
-        x0 = int(round(cx - w / 2.0))
-        y0 = int(round(cy - h * 0.62))       # the root sits low in the window: more head than floor
-        x0 = max(0, min(W - w, x0))
-        y0 = max(0, min(H - h, y0))
-        c = im.crop((x0, y0, x0 + w, y0 + h)).resize((w * ZOOM, h * ZOOM), Image.NEAREST)
-        p = os.path.join(dst, 'f%03d.png' % f)
-        c.save(p)
-        files.append(p)
-    return dst, w, h, files
+        x0 = max(0, min(W - w, int(round(cx - w / 2.0))))
+        y0 = max(0, min(H - h, int(round(cy - h * 0.62))))   # root low in the window: more head
+        im.crop((x0, y0, x0 + w, y0 + h)).resize((w * ZOOM, h * ZOOM), Image.NEAREST) \
+          .save(os.path.join(dst, 'f%03d.png' % f))
+    return dst, w, h
 
 
-def gif(dst, out_path):
-    pal = os.path.join(dst, '_pal.png')
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30',
-                    '-i', os.path.join(dst, 'f%03d.png'),
-                    '-vf', 'palettegen=stats_mode=full', pal], check=True)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30',
-                    '-i', os.path.join(dst, 'f%03d.png'), '-i', pal,
-                    '-lavfi', 'paletteuse=dither=none', '-loop', '0', out_path], check=True)
+def gif(pattern_dir, out_path, pattern='f%03d.png'):
+    """Encode at GIF_ZOOM/ZOOM of the crop, nearest-neighbour so pixels stay square."""
+    pal = os.path.join(pattern_dir, '_pal.png')
+    src = os.path.join(pattern_dir, pattern)
+    sc = 'scale=iw*%d/%d:ih*%d/%d:flags=neighbor' % (GIF_ZOOM, ZOOM, GIF_ZOOM, ZOOM)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', src,
+                    '-vf', sc + ',palettegen=stats_mode=full', pal], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', src, '-i', pal,
+                    '-lavfi', sc + '[x];[x][1:v]paletteuse=dither=none', '-loop', '0', out_path],
+                   check=True)
     os.remove(pal)
 
 
@@ -91,23 +94,60 @@ def strip(dst, cap, out_path):
     pad, top = 6, 18
     sheet = Image.new('RGB', (len(ims) * (w + pad) + pad, h + top + pad), (12, 12, 16))
     d = ImageDraw.Draw(sheet)
-    for n, (i, im) in enumerate(zip(idx, ims)):
+    for n, i in enumerate(idx):
         x = pad + n * (w + pad)
-        sheet.paste(im, (x, top))
-        d.text((x + 2, 4), 'f%d  %dms' % (i, round(cap['clockMs'][i])), fill=(210, 210, 220))
+        sheet.paste(ims[n], (x, top))
+        lab = 'f%d  %dms  %s' % (i, round(cap['clockMs'][i]), cap['drawn'][i]['clip']
+                                 if cap['drawn'][i] else '?')
+        d.text((x + 2, 4), lab, fill=(210, 210, 220))
     sheet.save(out_path)
 
 
+def side_by_side(a_dir, b_dir, frames, out_path, labels):
+    """ONE file: the same frame from two variants, left | right, with a divider."""
+    tmp = os.path.join(OUT, '_sxs')
+    os.makedirs(tmp, exist_ok=True)
+    for f in range(frames):
+        A = Image.open(os.path.join(a_dir, 'f%03d.png' % f)).convert('RGB')
+        B = Image.open(os.path.join(b_dir, 'f%03d.png' % f)).convert('RGB')
+        w, h = A.size
+        top, gap = 20, 4
+        sheet = Image.new('RGB', (w * 2 + gap, h + top), (12, 12, 16))
+        sheet.paste(A, (0, top))
+        sheet.paste(B, (w + gap, top))
+        d = ImageDraw.Draw(sheet)
+        d.text((4, 5), labels[0], fill=(210, 210, 220))
+        d.text((w + gap + 4, 5), labels[1], fill=(150, 235, 255))
+        sheet.save(os.path.join(tmp, 'f%03d.png' % f))
+    gif(tmp, out_path)
+    for f in os.listdir(tmp):
+        os.remove(os.path.join(tmp, f))
+    os.rmdir(tmp)
+
+
 def main():
-    variant = sys.argv[1] if len(sys.argv) > 1 else ''
-    tag, cap = load(variant)
-    cent = centres(cap)
-    for name, stem in (('frames-live', 'live-cyan'), ('frames-bare', 'live-cyan-bare')):
-        dst, w, h, files = crop_pass(cap, tag, name, cent)
-        gif(dst, os.path.join(OUT, '%s%s-30fps.gif' % (stem, tag)))
-        strip(dst, cap, os.path.join(OUT, '%s%s-strip.png' % (stem, tag)))
-        print('%-12s window %dx%d canvas px (= %dx%d board px) x%d  -> %s%s-30fps.gif + -strip.png'
-              % (name, w, h, WIN_BOARD[0], WIN_BOARD[1], ZOOM, stem, tag))
+    built = {}
+    for tag, cap in captures():
+        cent = centres(cap)
+        for name, bare in (('frames-live', False), ('frames-bare', True)):
+            if not os.path.isdir(os.path.join(OUT, name + tag)):
+                continue
+            dst, w, h = crop_pass(cap, tag, name, cent)
+            stem = 'live-cyan' + tag + ('-bare' if bare else '')
+            gif(dst, os.path.join(OUT, stem + '-30fps.gif'))
+            strip(dst, cap, os.path.join(OUT, stem + '-strip.png'))
+            built[(tag, bare)] = dst
+            print('%-22s window %dx%d canvas px (= %dx%d board px) x%d  -> %s-30fps.gif + -strip.png'
+                  % (name + tag, w, h, WIN_BOARD[0], WIN_BOARD[1], ZOOM, stem))
+
+    for bare, out in ((False, 'live-cyan-orig-vs-gloss.gif'),
+                      (True, 'live-cyan-orig-vs-gloss-bare.gif')):
+        a, b = built.get(('', bare)), built.get(('-gloss', bare))
+        if not (a and b):
+            continue
+        n = json.load(open(os.path.join(OUT, 'capture.json'), encoding='utf-8'))['frames']
+        side_by_side(a, b, n, os.path.join(OUT, out), ('ORIGINAL', 'GLOSS'))
+        print('%-22s -> %s' % ('A/B ' + ('bare' if bare else 'live'), out))
 
 
 if __name__ == '__main__':
