@@ -1,10 +1,69 @@
-# S41 · CYAN IN THE ENGINE — the live test (round 2: final sheets, both variants)
+# S41 · CYAN IN THE ENGINE — the live test (round 3: S42 verifier fixes, final sheets, both variants)
 
 Cyan's Spine render sheets wired into the board behind `?cast=s41`, in two variants
 (`cyan` and `cyan-gloss`, selected with `?cast=s41&variant=gloss`), photographed over the same
 3.0 seconds in two traces and three passes each. Nothing else on the board moved — the other three
 ghosts, the thief, the warden, the rope and the whole S38 draw path are untouched, and with
 `?cast=s38` the board is byte-identical to HEAD (§6).
+
+---
+
+## 0 · Round 3 — what the S42 verification changed
+
+`output/verify-s42/VERDICT.md` returned s38 clean (play 72/72, every gate green, 0 differing bytes)
+and three medium defects plus three low ones inside the s41 branch. All six are fixed; everything
+below was re-captured on the fixed engine and on the re-rendered sheets.
+
+| # | sev | finding | what changed |
+|---|---|---|---|
+| A2 | med | the `turn` clip came from a **paint-side memo** stamped with the clock the paint first *saw* a facing change — so what was drawn at clock T depended on paint history | the memo and its `__s41ResetBeats` hook are **gone**. `s41TurnMs(i)` derives the beat from the walker's own record — `g.pdir` (the heading it came in on, set by `updateGhosts` at the junction) and `g.prog × msPerCell` — which is exactly what R4's `ghostTurnLean` reads and `_qa-ghost-trace` gates. `js/xlplay.js:1350-1372` |
+| A4 | med | `rec.fps` / `rec.loop` / `rec.seconds` were in the record and **read by nothing**; `power` (manifest: loop @ 30 fps, 0.4 s) was stretched as a one-shot over 500/1000 ms | the loader grew `clipMs` / `loopFrameAt` / `onceFrameAt` / `cycleFrame` (`js/castset-s41.js:196-244`). `power` is now a **LOOP at the sheet's own 30 fps**, phase from the state's start clock; `turn` and `blink` take cell count *and* fps from the record, so a 5-cell turn is 200 ms and is not squeezed into a 120 ms constant. `S41_TURN_MS` is deleted. `js/xlplay.js:4522-4560` |
+| A3 | med | the engine's 0.9 Hz `ALIVE_BREATH` scale was multiplied into every s41 blit **in phase** with the rig's keyed bob | **no engine deformation on the rigged set.** R7's own rule ("a keyed clip stands the shorthand down") now applies to all of it: the breath scale, the strike squash, the sprint stretch, `g.stretchX/Y` and `g.lean`. What is left is the blit on the root — no transform at all. The shadow and the shockwave ring stay: they are engine work on the board, not deformation of the character. `js/xlplay.js:4572-4588` |
+| D | low | the base page fetched **and lit** all 14 `cyan-gloss` sheets it would never draw | `load({figures, variant})` builds only the resolved figures, `ensure(fig)` builds one later, and `figureFor` answers off the **manifest** rather than the loaded sheets. Measured: `progress.want` is **14** on `?cast=s41` and 14 on `&variant=gloss` (it was 28), and `__castS41().built` is `{"cyan":true}` on the base page. `js/castset-s41.js:95-160` |
+| 5 | low | a QC record + three arrays allocated on every cyan frame, for a tool | the record is built **only once an instrument arms it** — `__s41Drawn(i)` arms it, `?drawn=on` arms it before the first paint. The cell pair and the blit rect are reused scratch, and `ghostRectDrawn` is copied in place so no two figures can alias one array. `js/xlplay.js:1289-1316`, `:4592-4607` |
+| 6 | low | the odometer-driven `move` ran 14 cycles/s (224 sheet-cells/s) during the 28 cells/s tik sprint — a strobe | while the ghost is the chaser the cycle rate is **capped at the ordinary walk's** and driven off `play.tik.atMs`, still a pure function of the clock. The feet slide for the ~0.2 s of the dive; a strobing sprite is worse. `js/xlplay.js:4534-4544` |
+
+**Not fixed, documented instead (finding 6, second half).** `updateGhosts` does `g.step += 1` when a
+ghost picks a direction from standstill without travelling, which jumps the move phase by 8 of 16
+cells on every restart. It is not a 2-line paint-side fix: the odometer is `g.step + g.prog` and the
+paint cannot know how many of those increments were travel-free without new state, and `updateGhosts`
+is shared with the S38 path, where changing it would move the byte-identical default. It is visible
+only on the first frame after a spawn or a strike.
+
+**A bug of my own, found by the probe and fixed:** `var s41DrawnOn = false` was declared *below* the
+URL parser that sets it, so hoisting let `?drawn=on` be assigned and then immediately overwritten.
+The flag reported `false` while the record still worked, which is the kind of half-truth an
+instrument must not have. Declared above the parser now (`js/xlplay.js:1289`).
+
+### The proof the beats behave (`beats-s42.json`, `tools/s41/_probe-beats.mjs`)
+
+Every number below is what the PAINT recorded (`__s41Drawn(0)`) at a pinned clock and pinned walker
+state — nothing is re-derived.
+
+* **POWER loops at the sheet's own fps.** One 500 ms strike, sampled every 10 ms: the cells run
+  `0,0,0,0,1,1,1,2,2,2,3,3,3,3, … ,11,11,11` and then **wrap** to `0,0,0,0,1,1,1,2,2,2` — 12 distinct
+  cells, reaches 11, one wrap, ~33 ms a cell = **30 fps**, all inside one strike. The only sample
+  that is not `power` is dt = 500 exactly, where the strike state ends.
+* **TURN is pure.** The same `prog` sweep painted **forward and then backward** at a fixed clock
+  gives byte-identical rows (`pureUnderReversedPaintOrder: true`). Cells `0×6, 1×6, 2×6` over the
+  sweep, last turn at `prog 0.425` = **118.1 ms**, first `move` at `prog 0.45` — the 120 ms the sheet
+  declares, honoured to the sample. With `pdir` null the same clock draws `move`, not `turn`.
+* **BLINK runs its three cells.** u = 0/20/39 → 0, 40/60/79 → 1, 80/100/119 → 2, 120/200 → none.
+* **IDLE is pure.** The same clock painted after a different paint history gives the same cell.
+
+### The sheets were re-rendered again after the last install
+
+`output/spine-s41/cyan/sheets{,-gloss}/` were re-rendered at 17:28–17:30, **after** the 17:11 install
+this folder's round-2 capture used. Only the three `idle-*` PNGs changed, and they changed the thing
+the verifier measured: head-top rows went `[4,2,2,1,2,2,4,5,6,6,6,5]` (**5 board px peak-to-peak**)
+→ `[4,3,2,2,2,3,4,4,5,5,5,4]` (**3 board px**, Tim's ±1.5 ruling). Re-installed before capturing; all
+28 sheets now md5-match their rig folders.
+
+### fps, after the hot-path fixes
+
+240 frames of `update(16.7)` + a full repaint, headed Chrome: **s41 avg 1.56 ms / p95 2.30**, s38 avg
+1.88 / p95 2.60. The s41 path is now *cheaper* than s38 — removing the per-blit transform and the
+per-frame allocations more than paid for the branch (it was +0.015 ms at verification time).
 
 ---
 
@@ -16,6 +75,7 @@ ghosts, the thief, the warden, the rope and the whole S38 draw path are untouche
 | cyan on the real board, 3 s at 30 fps | `live-cyan-30fps.gif` · `live-cyan-strip.png` |
 | the same on the **bare plate** — no lava bounce, lanterns, shadow, pellets, lava breath | `live-cyan-bare-30fps.gif` · `live-cyan-bare-strip.png` |
 | the **gloss** variant, live and bare | `live-cyan-gloss-30fps.gif` · `-strip.png` · `live-cyan-gloss-bare-30fps.gif` · `-strip.png` |
+| **the beat evidence** — power loops 0..11 and wraps, turn is pure, blink runs 3 cells | `beats-s42.json` (§0) |
 | **the IDLE + BLINK + POWER window** (posed, §5) | `live-cyan-posed-30fps.gif` · `-strip.png` · `live-cyan-posed-bare-*` |
 | the cropped frames every gif is built from | `frames-*/crop/` |
 | the numbers | `measure.json` · `measure-bare.json` · `measure-gloss.json` · `measure-gloss-bare.json` · `measure-posed.json` · `measure-posed-bare.json` |
@@ -139,18 +199,18 @@ WCAG ratio of the character's mean ink RGB against the same pixels with **no cha
 
 | variant | pass | specular peak L\* min / mean / max | mean body L\* | mean lane L\* | peak − lane | ratio min / mean | frames < 2.0 |
 |---|---|---|---|---|---|---|---|
-| **original** | live | 85.26 / **90.83** / 94.98 | 53.50 | 34.41 | 56.43 | 1.051 / **1.986** | **29 / 90** |
-| **original** | bare | 89.65 / **92.60** / 96.62 | 53.73 | 32.90 | 59.69 | 1.067 / 2.005 | 30 / 90 |
-| **gloss** | live | 87.69 / **92.21** / 95.47 | 54.17 | 34.41 | 57.80 | 1.074 / **2.037** | **25 / 90** |
-| **gloss** | bare | 92.19 / **93.93** / 96.62 | 54.45 | 32.90 | 61.03 | 1.096 / 2.059 | 24 / 90 |
-| original *posed* | live | 87.14 / 90.26 / 93.44 | 53.11 | 28.63 | 61.63 | 2.022 / 2.110 | 0 / 90 |
-| original *posed* | bare | 90.09 / 92.76 / 95.62 | 53.15 | 26.94 | 65.82 | 2.046 / 2.118 | 0 / 90 |
+| **original** | live | 86.41 / **91.23** / 96.34 | 53.82 | 34.32 | 56.91 | 1.053 / **2.010** | **25 / 90** |
+| **original** | bare | 90.05 / **92.87** / 96.64 | 54.06 | 32.88 | 59.99 | 1.073 / 2.030 | 25 / 90 |
+| **gloss** | live | 88.61 / **92.27** / 96.42 | 54.50 | 34.32 | 57.94 | 1.076 / **2.063** | **25 / 90** |
+| **gloss** | bare | 91.92 / **93.91** / 96.71 | 54.80 | 32.88 | 61.03 | 1.103 / 2.086 | 24 / 90 |
+| original *posed* | live | 88.53 / 90.28 / 93.86 | 53.44 | 28.64 | 61.64 | 2.087 / 2.137 | **0 / 90** |
+| original *posed* | bare | 90.44 / 92.57 / 94.35 | 53.49 | 26.93 | 65.65 | 2.095 / 2.146 | **0 / 90** |
 
-**Gloss vs original, on identical frames:** specular peak **+1.38 L\*** live / **+1.34 L\*** bare;
-mean body **+0.67 L\*** / **+0.72**; peak − lane **+1.38** / **+1.34**; contrast **+0.051** /
-**+0.054** mean, and **4–6 fewer frames** under the gate floor. The gloss is a real but small lift:
-on one bare frame it moves 3,672 of 234,360 crop pixels, max delta 23 — a brighter vertical
-highlight band and a crisper rim.
+**Gloss vs original, on identical frames:** specular peak **+1.04 L\*** live / **+1.04 L\*** bare;
+mean body **+0.68 L\*** / **+0.74**; peak − lane **+1.03** / **+1.04**; contrast **+0.053** /
+**+0.056** mean. The gloss is a real but small lift — a brighter vertical highlight band and a
+crisper rim. Note the frames-under-floor count no longer separates them on the live pass (25 each):
+that number is dominated by which square cyan is standing on, not by the sheet.
 
 > **FINDING — cyan goes under the gate floor over open lava, in both variants.** Worst frames are
 > 55–58 of the live trace at **1.05:1** (original) / **1.07:1** (gloss): ink ≈ `rgb(120,129,117)`
@@ -185,10 +245,12 @@ Re-running `measure-live.py` needs the full-canvas frames, which §8 trims away 
 The dump pins the drift clock, pins `play.clockMs` to 8000, hides the ambient ghost layer, repaints
 through the page's own two draw calls and reads the canvas out in the same tick.
 
-**Round 2, after every edit above: 6 of 6 runs byte-identical. 0 differing pixels of 1,169,728.**
-`px-HEAD.bin` vs `px-r2v1..6.bin`, all md5 `3162599807729f39773c3412faac84f4`. Round 1 was 8 of 8
-on the same baseline, and the orchestrator's own independent run (`px-orchcheck.bin`) has the same
-md5 — three separate runs of the harness on two machines agree to the byte.
+**Round 3, after every S42 fix: 7 of 7 runs byte-identical. 0 differing pixels of 1,169,728.**
+(4 runs after the engine fixes, 3 more after the `s41DrawnOn` hoisting fix.) Round 2 was 6 of 6 and
+round 1 was 8 of 8 on the same baseline.
+All md5 `3162599807729f39773c3412faac84f4`, matching `px-HEAD.bin`. The orchestrator's own
+independent run (`px-orchcheck.bin`) and the S42 verifier's (`output/verify-s42/px-verify.bin`) have
+the same md5 — four separate runs of the harness across three sessions agree to the byte.
 
 **It was not byte-identical on the first cut, and the reason is worth banking.** A static
 `<script src="js/castset-s41.js">` in `boardxl.html` — a module that on s38 loads nothing, fetches
@@ -208,9 +270,13 @@ region and the differing pixels, kept as the record.
 * **`power` is only reachable posed.** There is no power-pellet state in this game.
 * **A gloss POSED run was not captured** — it is one command (`live-capture.mjs gloss posed`) and
   reuses `trace-posed.json`, so it would be frame-identical to the original posed run.
-* **No gate was re-run.** The 10-minute play gate was deliberately not run. `13k` and the
+* **No gate was re-run in round 3.** The S42 verifier ran the full set on this baseline (play
+  72/72, player-art 13/13, hit-visible 5/5, blink 5/5, breath 5/5, ghost-trace 6/6) and every S42 fix
+  is inside an `s41()` branch, with the s38 byte-identity re-proved 7 times. `13k` and the
   warden-shadow gate encode S38 art in fixed-region samples and will need re-pinning if the s41
   default ever changes; today the default is still `s38`.
+* **`g.step += 1` on a walk restart** jumps the move phase by half a cycle — documented above, not
+  fixed, because the fix is in shared `updateGhosts`.
 
 ## 10 · Size — 37 MB, committable
 

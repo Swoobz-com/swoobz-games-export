@@ -1282,6 +1282,11 @@
    * no contact shadow, no lava bounce — so a capture can show the sprite's own pixels against the
    * board with none of the S38 layers on top. Default false; the s38 path never reads it. */
   var layersOff = false;
+  /* S42 finding 5 (perf): the QC record is built ONLY once an instrument has asked for it. It is a
+   * measurement, read by nothing in the game, and it cost one object plus three arrays per cyan
+   * frame. `__s41Drawn(i)` arms it; `?drawn=on` arms it before the first paint. DECLARED HERE, ABOVE
+   * the URL parser that can set it — a `var` further down would hoist and then re-assign it false. */
+  var s41DrawnOn = false;
   (function () {
     try {
       var q = root.location && root.location.search;
@@ -1290,6 +1295,7 @@
         var mv = /[?&]variant=([A-Za-z0-9_-]+)/.exec(q);
         if (mv) castVariant = mv[1];
         if (/[?&]layers=off\b/.test(q)) layersOff = true;
+        if (/[?&]drawn=on\b/.test(q)) s41DrawnOn = true;
       }
     } catch (e) { /* no location (node, a worker): the defaults stand */ }
   })();
@@ -1303,10 +1309,12 @@
   /** PER FIGURE, so a later figure can be set to 1 without touching cyan. Replaces
    *  WALK_CELLS_PER_CYCLE for the s41 set only. README §2: move is exactly 2 tiles per loop. */
   var S41_WALK_TILES_PER_CYCLE = { cyan: 2 };
-  var S41_TURN_MS = 120;                // the contract's turn: 0.12 s
   var castS41Started = false;
-  var s41TurnGhost = [];                // per ghost index: { face, at } — the turn beat's memo
   var s41Drawn = [];                    // per ghost index: what the paint last blitted (QC only)
+  /* Scratch, reused every frame so the hot path allocates nothing (S42 finding 5). Neither escapes:
+   * drawLavaBounce only reads the cell, and __ghostRect copies before it hands the rect out. */
+  var s41CellScratch = [0, 0];
+  var s41RectScratch = [0, 0, 0, 0];
 
   function CS41() { return root.SwoobahCastS41 || null; }
   /** Is THIS figure's whole sheet set in and lit? Asked per figure, not per cast: cyan draws
@@ -1328,6 +1336,10 @@
       var C = CS41();
       if (!C) { console.error('swoobah-xlplay: ' + S41_MODULE_SRC + ' loaded but defined nothing'); return; }
       C.load({
+        /* S42 finding D: name the figures the paint will ask for and the variant they resolve
+         * through, so the loader fetches and lights ONLY those. A base page no longer downloads
+         * the 14 gloss sheets it will never draw. */
+        figures: s41BaseFigures(), variant: castVariant,
         lit: litSprite, warmColour: LAVA_BOUNCE_RGB,
         onProgress: function () { if (needsPaint) needsPaint(); },
       });
@@ -1343,13 +1355,59 @@
     root.document.head.appendChild(sc);
     return true;
   }
-  /** The figure this index draws, honouring `?variant=` and falling back when the variant folder
-   *  is not on disk. Returns null when the index is not on the s41 set at all. */
+  /** Every base figure the s41 paint can ask for — what the loader is told to build. */
+  function s41BaseFigures() {
+    var out = [], k;
+    for (k in S41_GHOST_FIGURES) if (out.indexOf(S41_GHOST_FIGURES[k]) < 0) out.push(S41_GHOST_FIGURES[k]);
+    return out;
+  }
+  /** The figure this index draws, honouring `?variant=` and falling back when the variant is not
+   *  in the manifest. Returns null when the index is not on the s41 set at all. */
   function s41Figure(i) {
     var base = S41_GHOST_FIGURES[i];
     if (!base) return null;
     var C = CS41();
     return C ? C.figureFor(base, castVariant) : base;
+  }
+  /** How fast ghost `i` is crossing a square right now, in ms per square. The two speeds are
+   *  `updateGhosts`'s own (`GHOST_SPEED_CELLS_PER_S`, or `TIK_RUN_CELLS_PER_S` while it is the
+   *  chaser), so a beat measured through this is measured on the walker's own clock. */
+  function s41MsPerCell(i) {
+    var chasing = !!play.tik && play.tik.ghost === i;
+    return 1000 / (chasing ? TIK_RUN_CELLS_PER_S : GHOST_SPEED_CELLS_PER_S);
+  }
+  /** THE TURN BEAT, as a PURE function of the walker's own state (S42 finding A2).
+   *
+   *  It used to be a paint-side memo stamped with `play.clockMs` on the frame the paint first SAW
+   *  a facing change — so what was drawn at clock T depended on which clocks had been painted
+   *  before T. A harness that pinned the clock read `turn` forever (59 of 90 posed frames), and a
+   *  13k-style two-trace pixel comparison would diverge on paint cadence alone.
+   *
+   *  The walker already records the turn purely and R4's `ghostTurnLean` already reads it that
+   *  way: `g.pdir` is the heading it came in on, set by `updateGhosts` at the junction where the
+   *  heading actually changed and cleared at the next one; `g.prog` is how far across the new
+   *  square it has travelled. So the ms since the turn is `g.prog * msPerCell` — distance on the
+   *  walker's own clock, no paint history, and it is what `_qa-ghost-trace` gates.
+   *
+   *  Returns ms since the direction change, or -1 when no turn is running. */
+  function s41TurnMs(i) {
+    var g = play.ghosts && play.ghosts[i];
+    if (!g || !g.pdir || !g.dir) return -1;
+    return g.prog * s41MsPerCell(i);
+  }
+  /** The blink's closure, as ms into it, or -1 — the s41 twin of `ghostBlinkClosed`.
+   *
+   *  It is a separate function ON PURPOSE: `ghostBlinkClosed` is on the s38 path, is gated by
+   *  `_qa-blink.mjs`, and must not be touched. The only difference here is that the closure lasts
+   *  the BLINK SHEET's own length when that is longer than `BLINK_CLOSED_MS` (S42 finding A4) —
+   *  for today's 3-cell 25 fps sheet the two are both 120 ms and the behaviour is identical, but a
+   *  5-cell sheet would otherwise be cut off half-closed. The schedule itself (period, offset) is
+   *  the shared S38c one, unchanged. */
+  function s41BlinkMs(i, t, closedMs) {
+    if (prefersReducedMotionXL()) return -1;
+    var p = BLINK_PERIOD_MS[i];
+    var u = ((t - BLINK_OFFSET_MS[i]) % p + p) % p;
+    return u < closedMs ? u : -1;
   }
 
   /** THE ONE S41 BLIT. `rec` is a sheet record, `n` the frame, (x,y) the LANE MIDPOINT the root
@@ -1370,10 +1428,11 @@
     if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
     ctx.drawImage(rec.img, sx, sy, rec.cell[0], rec.cell[1], dx, dy, w, h);
     if (rec.warm && !layersOff) {
-      drawLavaBounce(ctx, rec.warm, sx, sy, [rec.cell[0], rec.cell[1]], dx, dy, w, h, cell, bounceMul);
+      drawLavaBounce(ctx, rec.warm, sx, sy, rec.cell, dx, dy, w, h, cell, bounceMul);
     }
     ctx.restore();
-    return [dx, dy, w, h];
+    s41RectScratch[0] = dx; s41RectScratch[1] = dy; s41RectScratch[2] = w; s41RectScratch[3] = h;
+    return s41RectScratch;
   }
 
   /** THE BLINK OVERLAY. The blink cell, clipped to the eyelid rect, over whatever frame is already
@@ -1417,16 +1476,6 @@
     if (!rec) return 0;
     if (prefersReducedMotionXL()) return 0;
     return CS41().loopFrame(rec, play.clockMs / 1000, hz, phaseRad);
-  }
-
-  /** THE TURN BEAT. A facing change starts a 120 ms one-shot; -1 means no turn is running. The
-   *  memo is per actor and holds only presentation state. */
-  function s41Turn(memo, face) {
-    if (memo.face !== face) {
-      if (memo.face !== null) memo.at = play.clockMs;
-      memo.face = face;
-    }
-    return play.clockMs - memo.at < S41_TURN_MS ? play.clockMs - memo.at : -1;
   }
 
   /* ── S37 · THE LAVA BOUNCE ───────────────────────────────────────────────────────────────────
@@ -4488,9 +4537,13 @@
     var gw = play.ghosts[i];
     var sk = C.skinFor(g.dir), skin = sk[0], flip = sk[1];
     var cl = ghostClip(i, gw);
-    if (!s41TurnGhost[i]) s41TurnGhost[i] = { face: null, at: -1e9 };
-    var turnT = s41Turn(s41TurnGhost[i], g.dir);
     var t = play.clockMs, clip = 'idle', n = 0;
+    /* THE TURN WINDOW comes out of the SHEET, not out of a constant (S42 finding A4): the turn
+     * lasts as long as the rig authored it (3 cells at 25 fps = 120 ms today; a 5-cell turn is
+     * 200 ms and is not squeezed). So the record is picked BEFORE the clip is chosen. */
+    var turnRec = C.pick(fig, 'turn', skin);
+    var turnT = turnRec ? s41TurnMs(i) : -1;
+    if (turnT >= C.clipMs(turnRec)) turnT = -1;
     if (cl && cl.clip === 'strike') clip = 'power';
     else if (cl && cl.clip === 'sprint') clip = 'move';
     else if (cl && cl.clip === 'spook') clip = 'power';
@@ -4500,13 +4553,30 @@
     var rec = C.pick(fig, clip, skin);
     if (!rec) return;
     if (clip === 'move') {
-      n = C.walkFrame(rec, gw.step + gw.prog, S41_WALK_TILES_PER_CYCLE[S41_GHOST_FIGURES[i]]);
+      /* DISTANCE-DRIVEN: exactly 2 tiles per loop, so nothing slides at any lane speed.
+       * S42 finding 6 — EXCEPT during the tik sprint. At TIK_RUN_CELLS_PER_S (28) that is 14
+       * cycles a second = 224 sheet-cells a second, which is a strobe and not a run. While the
+       * ghost is the chaser the cycle rate is capped at the ordinary walk's and driven off the
+       * tik's own start stamp, which is still a pure function of the clock. The feet slide for the
+       * ~0.2 s of the dive; nothing else in the game can see it, and a strobing sprite can. */
+      var tpc = S41_WALK_TILES_PER_CYCLE[S41_GHOST_FIGURES[i]] || 2;
+      var k = play.tik;
+      if (k && k.ghost === i) {
+        n = C.cycleFrame(rec, (t - k.atMs) / 1000 * (GHOST_SPEED_CELLS_PER_S / tpc));
+      } else {
+        n = C.walkFrame(rec, gw.step + gw.prog, tpc);
+      }
     } else if (clip === 'turn') {
-      n = C.onceFrame(rec, turnT, S41_TURN_MS);
+      n = C.onceFrameAt(rec, turnT);                                  // cells + fps from the sheet
     } else if (clip === 'power') {
-      var span = (cl && cl.clip === 'strike') ? GHOST_STRIKE_CLIP_MS : GHOST_SPOOK_MS;
+      /* POWER IS A LOOP (S42 finding A4). The manifest declares it loop @ 30 fps over 0.4 s, so
+       * the authored 10 Hz tremble plays at the rate it was authored at and REPEATS for as long as
+       * the state lasts — a 500 ms strike shows cells 0..11 and then 0..2 again. It used to be
+       * stretched as a one-shot over the state's span, which played it at 24 fps (strike) or
+       * 12 fps (spook) and never wrapped. The phase is measured from the state's own start clock,
+       * which the engine stamps, so it stays a pure function of the clock. */
       var at = (cl && cl.clip === 'strike') ? gw.strikeAtMs : gw.spookAtMs;
-      n = C.onceFrame(rec, t - at, span);
+      n = C.loopFrameAt(rec, t - at);
     } else {
       n = s41IdleFrame(rec, ALIVE_BREATH_HZ, i * GHOST_BREATH_PHASE_RAD);
     }
@@ -4523,19 +4593,22 @@
       ctx.beginPath(); ctx.arc(g.x, g.y, flashR, 0, TAU); ctx.fill();
     }
     if (!layersOff) s41Shadow(ctx, g.x, g.y, g.sq, GHOST_SHADOW_SIZE_FRAC);
-    /* the engine's own acting, unchanged in kind: the breath, the R4 turn-lean and the R7 junction
-     * beats scale/rotate about the ROOT — which is the ground line, so the hem stays on the lane.
-     * A keyed clip already carries its own deformation, so the shorthand squash stands down while
-     * one plays (R7). */
-    var br = breathSine(ALIVE_BREATH_HZ, i * GHOST_BREATH_PHASE_RAD);
-    var sqz = cl ? 0 : g.squash;
-    var wsq = (1 + 0.18 * sqz) * (1 - ALIVE_BREATH * 0.6 * br);
-    var hsq = (1 - 0.22 * sqz) * (1 + ALIVE_BREATH * br);
-    if (g.chasing && !g.strike && !cl) { wsq *= 0.88; hsq *= 1.15; }
-    wsq *= (g.stretchX || 1); hsq *= (g.stretchY || 1);
-    ctx.save();
-    ctx.translate(g.x, g.y); ctx.rotate(g.lean || 0); ctx.scale(wsq, hsq); ctx.translate(-g.x, -g.y);
-    var rect = s41Blit(ctx, rec, n, g.x, g.y, g.sq, flip, [gw.col, gw.row], undefined);
+    /* ── NO ENGINE DEFORMATION ON THE RIGGED SET (S42 finding A3) ────────────────────────────
+     * R7's rule, which this file already states: a keyed clip carries its own deformation, so the
+     * engine's shorthand stands down while one plays. On s41 EVERY state is a keyed clip, so the
+     * shorthand stands down for all of them:
+     *   the 0.9 Hz breath scale  — the rig's `idle` IS the breath. It was being multiplied in at
+     *       the SAME phase as the frame pick (both `sin(2*pi*t)` off the same clock and the same
+     *       0.9 Hz), so it was additive, not a second voice: the sheet's own 5 board px of head
+     *       travel became ~8 on the board, against Tim's +-1.5 board px ruling;
+     *   the strike squash (0.18/-0.22) — the rig's `power` is that beat;
+     *   the sprint stretch (0.88/1.15) — the rig's `move` is the run;
+     *   `g.stretchX/Y` (R4 junction squash + lean stretch) and `g.lean` — the rig's `turn` is that
+     *       beat, and `move-side` carries the lean in the sheet.
+     * What is left is the blit itself, so there is no transform at all: the sprite is drawn on the
+     * root, which is the lane midpoint. The contact shadow above and the shockwave ring below are
+     * ENGINE work on the board, not deformation of the character, and both stay. */
+    var rect = s41Blit(ctx, rec, n, g.x, g.y, g.sq, flip, s41Cell(gw), undefined);
     /* THE BLINK, over the frame that is already down (track 1), after the lava bounce — which
      * re-blits the warm sheet and would otherwise show the open eye through the lid.
      *
@@ -4545,25 +4618,43 @@
      * cell 1 over 40–80 and cell 2 over 80–120. That is 40 ms a cell = the sheet's declared
      * 25 fps, driven off play.clockMs alone. */
     var blinkN = -1;
-    if (ghostBlinkClosed(i, t) && (clip === 'idle' || clip === 'move')) {
+    if (clip === 'idle' || clip === 'move') {
       var brec = C.pick(fig, 'blink', skin);
       var brect = C.blinkRect(fig, skin);
       if (brec && brect) {
-        var p = BLINK_PERIOD_MS[i], u = ((t - BLINK_OFFSET_MS[i]) % p + p) % p;
-        blinkN = C.onceFrame(brec, u, BLINK_CLOSED_MS);
-        s41BlinkOverlay(ctx, brec, blinkN, g.x, g.y, g.sq, flip, brect);
+        var closedMs = Math.max(BLINK_CLOSED_MS, C.clipMs(brec));
+        var u = s41BlinkMs(i, t, closedMs);
+        if (u >= 0) {
+          blinkN = C.onceFrameAt(brec, u);                            // cells + fps from the sheet
+          s41BlinkOverlay(ctx, brec, blinkN, g.x, g.y, g.sq, flip, brect);
+        }
       }
     }
-    ctx.restore();
-    if (rect) ghostRectDrawn[i] = rect;
+    /* copied IN PLACE, never aliased: `rect` is the shared scratch, so storing the reference would
+     * make every s41 figure's recorded rect the same object (S42 finding 5 without its trap). */
+    if (rect) {
+      var gr = ghostRectDrawn[i];
+      if (!gr || gr.length !== 4) gr = ghostRectDrawn[i] = [0, 0, 0, 0];
+      gr[0] = rect[0]; gr[1] = rect[1]; gr[2] = rect[2]; gr[3] = rect[3];
+    }
     /* S41 · WHAT WAS ACTUALLY BLITTED, written by the paint and read by nothing in the game. A
      * measurement that re-derives the sheet, the cell and the rect from the state is the drift
      * this file has been bitten by before (S38's `__hunterFacing` note); tools/s41/measure-live.py
-     * needs the sprite's OWN alpha as its mask, so the paint says which cell it drew. */
-    s41Drawn[i] = { figure: fig, clip: clip, skin: skin, frame: n, flip: !!flip,
-                    cell: rec.cell.slice(), root: rec.root.slice(), frames: rec.frames,
-                    fps: rec.fps, rect: rect, sq: g.sq, clockMs: t,
-                    blink: blinkN >= 0, blinkFrame: blinkN };
+     * needs the sprite's OWN alpha as its mask, so the paint says which cell it drew.
+     * S42 finding 5: built only once an instrument has armed it, so the hot path is allocation
+     * free by default. */
+    if (s41DrawnOn) {
+      s41Drawn[i] = { figure: fig, clip: clip, skin: skin, frame: n, flip: !!flip,
+                      cell: [rec.cell[0], rec.cell[1]], root: [rec.root[0], rec.root[1]],
+                      frames: rec.frames, fps: rec.fps, loop: rec.loop,
+                      clipMs: C.clipMs(rec), rect: rect.slice(), sq: g.sq, clockMs: t,
+                      turnMs: turnT, blink: blinkN >= 0, blinkFrame: blinkN };
+    }
+  }
+  /** The ghost's square, in the reused scratch pair — `drawLavaBounce` only reads it. */
+  function s41Cell(gw) {
+    s41CellScratch[0] = gw.col; s41CellScratch[1] = gw.row;
+    return s41CellScratch;
   }
   /** The shockwave ring's radius on the s41 set: half the drawn cell width, which is what
    *  GHOST_ART_RADIUS_CELLS * sq was on the S38 box. */
@@ -4882,7 +4973,14 @@
     /* S41 · which variant folder the s41 figures resolve through (`?variant=gloss`). Read with no
      * argument. A variant that is not in the manifest falls back to the base figure. */
     __castVariant: function (v) {
-      if (v !== undefined) { castVariant = v || null; if (needsPaint) needsPaint(); }
+      if (v !== undefined) {
+        castVariant = v || null;
+        /* the variant's own sheets are loaded ON DEMAND — the page did not download them (S42
+         * finding D), so switching to one is what fetches it */
+        var C = CS41();
+        if (C && s41()) s41BaseFigures().forEach(function (b) { C.ensure(C.figureFor(b, castVariant)); });
+        if (needsPaint) needsPaint();
+      }
       return castVariant;
     },
     /* S41 · what the second set has loaded, what it maps to, and the rig's setup-pose eye boxes —
@@ -4895,8 +4993,9 @@
         set: castSet, variant: castVariant, on: s41(),
         tileBoardPx: S41_TILE_BOARD_PX,
         ghosts: figs, base: S41_GHOST_FIGURES,
-        walkTilesPerCycle: S41_WALK_TILES_PER_CYCLE, turnMs: S41_TURN_MS,
-        layersOff: layersOff,
+        walkTilesPerCycle: S41_WALK_TILES_PER_CYCLE,
+        layersOff: layersOff, drawnArmed: s41DrawnOn,
+        built: C ? C.__built() : null,
         ready: !!(C && s41() && (function () {
           for (var j in S41_GHOST_FIGURES) if (!s41Ready(s41Figure(+j))) return false;
           return true;
@@ -4908,16 +5007,18 @@
     },
     /* S41 · the bare-plate flag. Dev only: the ghost layer alone, no contact shadow, no lava
      * bounce. It moves no actor, changes no money and is read in three places, all of them paint. */
-    /* S41 · RESET THE TURN BEAT'S MEMOS. The turn one-shot is stateful by nature — it fires on a
-     * CHANGE of facing — so a pass that starts on a page whose memo was already primed draws a
-     * different first frame from one that starts fresh. That is invisible in play and fatal to a
-     * frame-by-frame comparison of two variants, which is what this exists for: a harness calls it
-     * before every pass so every pass starts from the same memo. It moves no actor, reads nothing
-     * and changes no money — it only forgets which way cyan was last facing. */
-    __s41ResetBeats: function () { s41TurnGhost = []; s41Drawn = []; return true; },
     /* S41 · the sheet, the cell and the destination rect the paint last blitted for ghost `i`.
-     * Presentation only; written by drawGhostS41, read by tools/s41/measure-live.py. */
-    __s41Drawn: function (i) { return s41Drawn[i] ? s41Drawn[i] : null; },
+     * Presentation only; written by drawGhostS41, read by tools/s41/measure-live.py.
+     *
+     * S42: asking ARMS the record (it is not built on the hot path until something wants it), so
+     * the FIRST call after a page load returns null and the call after the next paint returns the
+     * record. `?drawn=on` arms it before the first paint. There is no reset hook any more: the
+     * turn beat is a pure function of the walker's state, so there is no paint-side memo to
+     * forget (S42 finding A2). */
+    __s41Drawn: function (i) {
+      s41DrawnOn = true;
+      return s41Drawn[i] ? s41Drawn[i] : null;
+    },
     __layersOff: function (v) { if (v !== undefined) { layersOff = !!v; if (needsPaint) needsPaint(); } return layersOff; },
     __setManual: function (on) { play.manual = !!on; },
     __play: function () { return play; },

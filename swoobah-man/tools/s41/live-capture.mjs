@@ -59,7 +59,7 @@ for (const d of ['frames-live', 'frames-bare', 'frames-plate']) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const url = `http://127.0.0.1:${PORT}/boardxl.html?cast=s41${VARIANT ? '&variant=' + VARIANT : ''}`;
+const url = `http://127.0.0.1:${PORT}/boardxl.html?cast=s41${VARIANT ? '&variant=' + VARIANT : ''}&drawn=on`;
 const browser = await puppeteer.launch({
   executablePath: CHROME, headless: false,
   args: [`--window-size=${VW + 16},${VH + 120}`, '--force-color-profile=srgb', '--disable-lcd-text'],
@@ -169,9 +169,10 @@ await sleep(250);
 const renderPass = async (dir, bare, hideGhosts) => {
   await page.evaluate(`window.SwoobahXLPlay.__layersOff(${bare ? 'true' : 'false'})`);
   await page.evaluate(`window.SwoobahXLPlay.__ghostsVisible(${hideGhosts ? 'false' : 'true'})`);
-  /* every pass starts from the same turn-beat memo, or frame 0 differs between a page that was
-   * warmed up (the run that BUILT the trace) and one that was not (a run that reused it) */
-  await page.evaluate('window.SwoobahXLPlay.__s41ResetBeats()');
+  /* S42: there is no beat memo to reset any more — the turn is a pure function of the walker's
+   * `pdir`/`prog` (finding A2), so a pass no longer depends on what was painted before it. What
+   * IS still needed is arming the QC record, which S42 took off the hot path (finding 5). */
+  await page.evaluate('window.SwoobahXLPlay.__s41Drawn(0)');
   const rows = [];
   for (let f = 0; f < FRAMES; f++) {
     const r = await page.evaluate((st, isBare) => {
