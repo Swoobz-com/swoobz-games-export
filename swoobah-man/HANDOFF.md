@@ -192,6 +192,11 @@ lava, no fire, no glow" · 6 one board crop as style anchor. RULES: thief/warden
 thief vs lane ≥ 3.5:1; NO new character however good a generation is — a different shape is thrown away. DELIVERABLE: one artifact, per figure S38
 left / new right at 4× and board scale on a real lane; the six composed on the bare plate; silhouette + squint; eye-box table. Tim picks per figure.
 Nothing in the engine before his pick. Max 2 generations per figure (~12).
+**TIM'S S40R VERDICT (2026-09-09, laws): ALL SIX GOOD.** Thief hue → 45–50°, saturation one step down (straw-gold, not orange); re-measure: lava-band
+< 10 %, thief vs lane ≥ 3.5:1. White → cream L* ≈ 82, silhouette + expression unchanged. WARDEN: "ogen zijn goed" — the S38 'no blink' ruling is
+REVOKED; he gets a slow blink in the rig at his own 0.55 Hz. PRODUCTION PATH: NO Blender rebuild, NO fal per frame — the six sprites become 2D SPINE
+RIGS (spine MCP); the cast's Blender clips go to the archive; the Spine brief follows separately. Order: the two tints first, then the same plate again
+with the six FINAL + eyes.json updated (`output/cast-s40r/final/` = the rig sources), THEN rigging.
 ARCHIVED: `output/archive-s39-s40/{cast-s39, cast-s40, spine-s40}` (the S39 pick plates, the parts, the six Spine rigs + recipe — history stays in
 git; docs `CAST-REDESIGN-S39-BRIEF`, `RIG-S40-BRIEF`, `CAST-S39-PROMPTS`, `CAST-S40-PARTS`, `SPINE-S40-RECIPE` remain as the record). The S40 engine
 wiring (`js/castset-s40.js`, `assets/cast-s40`, `tools/cast-s40-install.py`, `docs/ENGINE-S40-CASTSET.md`, edits to `js/xlplay.js`/`boardxl.html`)
