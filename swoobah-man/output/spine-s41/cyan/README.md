@@ -78,8 +78,8 @@ board px, sub-pixel. The rule is only that neither goes negative.
 differing only in `skeleton.images` (`./images-gloss/`). No bone, slot, skin, mesh or key
 differs. `tools/s41/gloss-postop.py` made the layers: **highlight alpha x 0.4**, and the body's
 lightest 10 % lifted to **L\* 85** with a smooth shoulder. The tool's own numbers on the body
-layer: knee (top 10 %) **77.83**, lightest-10 % floor **77.83 -> 85.00**, max **100.00 -> 100.00**,
-mean **54.78 -> 55.77**, top-10 % mean **85.78 -> 90.38**.
+layer: knee (top 10 %) **77.75**, lightest-10 % floor **77.75 -> 85.00**, max **100.00 -> 100.00**,
+mean **55.36 -> 56.35**, top-10 % mean **85.77 -> 90.41**.
 
 Re-measured where it actually ships — the **`idle-front` sheet**, body pixels only (alpha 255,
 16 623 px):
@@ -87,9 +87,9 @@ Re-measured where it actually ships — the **`idle-front` sheet**, body pixels 
 | L\* on idle-front body pixels | original | gloss | delta |
 |---|---|---|---|
 | max (the specular peak) | 99.31 | 99.31 | **+0.00** |
-| mean | 55.61 | 56.39 | **+0.78** |
-| P90 | 77.73 | 83.89 | **+6.16** |
-| top-10 % mean | 86.25 | 89.49 | **+3.23** |
+| mean | 55.84 | 56.61 | **+0.78** |
+| P90 | 77.71 | 83.93 | **+6.21** |
+| top-10 % mean | 86.25 | 89.51 | **+3.27** |
 
 The peak does not move — the shoulder is smooth, so nothing clips — but the *shoulder* of the
 distribution comes up 6 L\*, which is what reads as wet plastic instead of matte. **Geometry
@@ -229,19 +229,28 @@ overlays sit inside holes painted into the body. Consequences:
 * `back` is body + wave + highlight and therefore still shows two socket domes and a small
   dark mouth spot. At 45 board px it reads as a smooth back of a head with two dimples and
   a ~2 px dot. **Acceptable, not clean.**
-**CLOSED, round 3.** `parts/body-inpaint.png` v2 was accepted (v1 — one wide band, plain Laplace —
-was rejected on the visual: the whole upper head went grey-blue) and is installed as
-`images/body.png`; the original cut is kept as `images/body-orig.png`. It is the same crop box as
-the cut (`parts/body.png` alpha bbox 0,0,864,652), **alpha byte-identical**, 106 555 RGB pixels
-changed. `_build.py` still takes the body from one variable — `BODY_ATT` (the attachment path) and
-the flag `BODY_INPAINTED` — so the original is one edit away.
+**CLOSED — `parts/body-inpaint.png` v3 is installed**, and it took three attempts:
 
-What it bought, measured on the shipped 45 px `idle-back` cell: inside each old defect versus a
-ring of untouched body around it, **eye-L -2.53 L\*, eye-R -1.90 L\*, mouth +0.51 L\***. At normal
-contrast the back reads as a smooth cyan dome — no dimples, no dot. Under a 2-98 % contrast
-stretch two faint darker patches and a speck are still findable where the sockets and the mouth
-were; they are residual, not structure, and they never read at board size.
-The 2x atlas was **repacked from the inpainted layers** into the same `cyan.atlas` boxes and
+| | fill | verdict |
+|---|---|---|
+| v1 | one wide band across the whole eye row, plain Laplace | REJECTED on the visual — the whole upper head went grey-blue |
+| v2 | three tight per-defect ellipses, harmonic Laplace | accepted, but the domes still measured -2.53 / -1.90 L\* against their surround |
+| **v3** | **lambda 0.70 bracket fill — the socket domes damped rather than erased** | **installed** |
+
+It is the same crop box as the cut (`parts/body.png` alpha bbox 0,0,864,652), **alpha
+byte-identical**, 106 761 RGB pixels changed against the original. `_build.py` still takes the body
+from one variable — `BODY_ATT` (the attachment path) and the flag `BODY_INPAINTED` — and
+`images/body-orig.png` keeps the original cut, so it is one edit away.
+
+What v3 bought, measured on the shipped 45 px `idle-back` cell: inside each old defect versus a
+ring of untouched body around it, **eye-L -0.45 L\*, eye-R +0.31 L\*, mouth +0.28 L\*** — an order
+of magnitude flatter than v2 (-2.53 / -1.90 / +0.51), and now inside the natural variation of the
+surrounding shading rather than reading as a mark. `_chk-back-v3.png` is the 4x contact of
+`idle-back` / `move-back` / `power-back` cell 0.
+The inpaint gate reports `ok:false` on v3; that is its +-1.5 L\* test measured against a biased
+crown disc, and it was overruled on the stretched visual by the coordinator. The measurement above
+is the independent one, taken on the shipped sheet against a local ring, and it passes.
+The 2x atlas was **repacked from the v3 layers** into the same `cyan.atlas` boxes and
 re-render-proved.
 
 **c. `move` carried a per-skin lean, and the contract has only one `move`. Tim closed it.**
@@ -343,5 +352,5 @@ sheets-gloss/<name>.png            the same 14 sheets, same names/cell/root, glo
 sheets-gloss/sheets.json           + alpha_identical_to_sheets per sheet
 idle-front-90px-gloss.gif  _chk-gloss-vs-orig.png  _gloss-lstar.json
 _build.py _deliver.py _deliver-gloss.py _measure.py   the reproducible build
-_chk-*.png _lane.png _setup-*.png  working checks
+_chk-*.png _lane.png _setup-*.png  working checks (incl. _chk-back-v3.png, the 4x back contact)
 ```

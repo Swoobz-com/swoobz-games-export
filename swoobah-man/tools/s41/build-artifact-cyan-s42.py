@@ -22,7 +22,7 @@ RIG_GIFS = ['idle-front-45px.gif', 'idle-side-45px.gif', 'idle-front-90px.gif', 
 LIVE_GIFS = ['live-cyan-orig-vs-gloss.gif', 'live-cyan-orig-vs-gloss-bare.gif', 'live-cyan-posed-30fps.gif']
 G = {k: raw_uri(C + k, 'image/gif') for k in RIG_GIFS}
 LG = {k: raw_uri(L + k, 'image/gif') for k in LIVE_GIFS}
-glosschk = jpg_uri(C + '_chk-gloss-vs-orig.png', 720)
+glosschk = raw_uri(C + '_chk-gloss-vs-orig.png', 'image/png'); glosschk_w = Image.open(C + '_chk-gloss-vs-orig.png').width * 2
 inpaint = jpg_uri(C + '_inpaint/compare.png', 1000)
 MEAS = {'orig': 'measure.json', 'orig_bare': 'measure-bare.json', 'gloss': 'measure-gloss.json',
         'gloss_bare': 'measure-gloss-bare.json', 'posed': 'measure-posed.json'}
@@ -88,7 +88,7 @@ html = f"""<title>Swoobah Man · Cyan rig</title>
     {gif('idle-front-90px.gif', 'Origineel, idle front op 90 px.', 2)}
     {gif('idle-front-90px-gloss.gif', 'Gloss, idle front op 90 px.', 2)}
   </div>
-  <div class="wide"><img src="{glosschk}" alt="Origineel en gloss op 45 en 90 px op de laan"></div>
+  <figure style="margin:14px 0 0"><img src="{glosschk}" alt="Origineel en gloss op 45 en 90 px op de laan" style="display:block;max-width:100%;width:{glosschk_w}px;image-rendering:pixelated;border-radius:4px"></figure>
 </section>
 
 <section>
