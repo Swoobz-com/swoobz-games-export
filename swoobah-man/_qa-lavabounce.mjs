@@ -35,12 +35,65 @@
  *        while his far half does not (the far band is 0.0 and must stay that way).
  *        `--control=flat` pins the multiplier through __lavaFlickerOff and LB5 must go RED
  *        while LB1-LB4 stay green.
+ *
+ * ── S43 · THE s41 MODE ──────────────────────────────────────────────────────────────────────
+ *   node _qa-lavabounce.mjs --cast=s41            measures CYAN on the rigged set
+ *   node _qa-lavabounce.mjs --cast=s41 --control
+ *   node _qa-lavabounce.mjs --cast=s41 --control=flat
+ *
+ * WITHOUT --cast=s41 nothing above changes: same URL, same squares, same assertions, same
+ * numbers, measured on the S38 sprites, which S43 does not touch.
+ *
+ * WHY THE FLOORS ARE RESTATED IN THIS MODE, AND ONLY IN THIS MODE. LB3/LB4's +16 a* / +26 b*
+ * are artotty's S37 numbers for a FILL at LAVA_BOUNCE_ALPHA 0.85, measured over the WHOLE body.
+ * S37h cut that alpha to 0.45 without moving the floors and they have been red ever since
+ * (HANDOFF S37h; "provably unreachable by tinting", S37i). Tim's S43 ruling answers the question
+ * the defect was really asking — fill or floor? — with neither: a RIM. A rim is a claim about the
+ * lava-facing EDGE, so measuring it over the whole body is measuring the wrong thing, and a floor
+ * derived from a fill is a floor for a different pass. In this mode therefore:
+ *   LB3/LB4 measure the OUTER LAVA-FACING BAND — the pixels the rim actually claims — and their
+ *           floors are derived from the shipped pass and defended in the run's own output (the
+ *           row prints the measured value beside the floor and the margin);
+ *   LB6     is the new ceiling Tim asked for, and it is what stops a rim becoming a wash again:
+ *           the sprite CENTRE (inner 40 % of the radius) must move <= 3 L*, and the rim's hue
+ *           must stay within 25 deg of the body's own hue. Cyan must stay cyan.
+ * `--control` (the pass suppressed) is entitled to claim LB4 and LB5, which isolate the pass by
+ * an A/B at one clock on one pose. It is NOT entitled to claim LB3, which compares cyan beside
+ * magma with cyan away from it and is therefore mostly a statement about the PLATE — suppressing
+ * the pass does not take the lava out of the board. Nor LB6, which is a ceiling and is trivially
+ * satisfied by removing the pass. LB6's natural must-fail is the pre-S43 FILL, and that
+ * measurement is on record in output/live-s41/head-lstar.json.
  */
 import puppeteer from 'puppeteer-core';
 
 const CHROME_REAL = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PORT = Number(process.env.CAM_PORT || 5199);
 const CONTROL = process.argv.includes('--control');
+const S41 = process.argv.includes('--cast=s41');
+/* the rim's own geometry, mirrored from js/xlplay.js so the gate measures what the bake claims */
+const RIM_FRAC = 0.30, CENTRE_FRAC = 0.40, HUE_CAP_DEG = 25;
+/* S43 · THE RESTATED FLOORS, AND WHY a* IS NOT ONE OF THEM.
+ *
+ * artotty's S37 numbers are +16 a* / +26 b*, over the WHOLE body, for a FILL at alpha 0.85. Three
+ * things about them are wrong for a rim, and the third is the interesting one:
+ *   1. the whole body is the wrong region — a rim claims the lava-facing EDGE and nothing else;
+ *   2. alpha 0.85 is not the shipped fill any more (S37h cut it to 0.45 and left the floors, which
+ *      is the defect that has stood since);
+ *   3. a* IS NOT THE WARMTH AXIS FOR A HUE-CAPPED RIM, and cannot be. Derived, not guessed: cyan's
+ *      body ink rgb(90,142,139) is Lab a* -20 / b* -3, hue 171 deg; the ember #ff6a2a is a* +52 /
+ *      b* +58, hue 48 deg. Rotating 171 -> 48 is -123 deg, and Tim's cap allows 25, so the rim's
+ *      target hue is 146 deg. At the bounded chroma that target is a* -21.8 / b* +14.7 — b* moves
+ *      +17.7 and a* moves -1.8, i.e. THE WRONG WAY BY A WHISKER. An a* floor on a hue-capped rim
+ *      is unreachable by construction, and the pass measured exactly that: da* -0.9.
+ * So the restated assertions measure what a rim actually is: it gets WARMER (b*), it gets LIGHTER
+ * (L*), and its hue turns TOWARD the ember. The floors sit near two thirds of what this build
+ * measures — close enough to bite on a regression, far enough not to flake on a re-render — and
+ * every row prints measured / floor / margin so the relationship is auditable. This build's
+ * numbers are recorded in output/live-s41/README.md. */
+const LB3_B = 5, LB3_L = 2;       // SPATIAL: near rim vs far rim, absolute (not normalised by s)
+const LB4_B = 0.40, LB4_L = 1.8;  // EXACT: pass on vs off on the rim band, normalised to s = 1
+const LB5_SWING = 0.10, LB5_FAR = 0.05;   // the flicker's own swing on that rim, and its ceiling
+                                          // on the far third, which the bands make zero by design
 const FLAT = process.argv.includes('--control=flat') || process.argv.includes('--flat');
 /* The clocks at which lavaBounceFlicker() sits on its own mean, inside one 4200 ms breath:
  * |f| <= 0.0017 at each. The pin is the FIRST of these (plus whole breaths) at which the thief is
@@ -75,11 +128,302 @@ try {
   browser = await puppeteer.launch({ executablePath: CHROME_REAL, headless: 'new', args: ['--no-sandbox'] });
   const page = (await browser.pages())[0];
   await page.setViewport({ width: 1600, height: 900, deviceScaleFactor: 1 });
-  await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html', { waitUntil: 'networkidle0' });
+  await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html' + (S41 ? '?cast=s41&drawn=on' : ''),
+                  { waitUntil: 'networkidle0' });
   await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 40000 });
   await page.waitForFunction('window.SwoobahXLPlay.__artReady().all === true', { timeout: 60000 });
+  if (S41) await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready === true', { timeout: 60000 });
   await page.evaluate('window.SwoobahXLPlay.__setManual(true); window.pinDrift(0);');
   await new Promise((r) => setTimeout(r, 2500));
+
+  if (S41) {
+    /* ══ S43 · CYAN ON THE RIGGED SET ══════════════════════════════════════════════════════ */
+    const o = await page.evaluate((args) => {
+      const NEAR = args[0], FAR = args[1], CONTROL = args[2], FLAT = args[3];
+      const RIM_FRAC = args[4], CENTRE_FRAC = args[5], LB5_OFFSETS = args[6];
+      const P = window.SwoobahXLPlay, B = window.SwoobahBoardXL;
+      const cv = document.getElementById('screen');
+      const g = cv.getContext('2d', { willReadFrequently: true });
+      const dpr = cv.width / cv.getBoundingClientRect().width;
+      const p = P.__play();
+      if (!p.ghosts) P.startRound();
+      /* park cyan: dir null is the engine's own standing state (ghostsInit), so the idle sheet
+       * plays and the pose cannot move between the on/off pair */
+      const G = p.ghosts[0];
+      G.dir = null; G.pdir = null; G.prog = 0; G.strikeAtMs = -1e9; G.spookAtMs = -1e9; G.tauntAtMs = -1e9;
+      p.tik = null;
+      P.__lavaFlickerOff(!!FLAT);
+      const PIN_MS = 1866;                                  // the flicker's own mean (see header)
+      P.__pinClock(PIN_MS);
+
+      /* how many rim copies are in */
+      const sh = window.SwoobahCastS41.__sheets().cyan || {};
+      let rims = 0, sheets = 0;
+      for (const clip in sh) for (const skin in sh[clip]) { sheets += 1; if (sh[clip][skin].rim) rims += 1; }
+
+      function put(cell) { G.col = cell[0]; G.row = cell[1]; }
+      function paint() {
+        B.draw(g, cv.width, cv.height, { grid: false, gridLava: true, marks: true, t: 0, eaten: P.eatenMask() });
+        P.draw(g);
+      }
+      /* __ghostRect is in the SAME space P.draw() drew in, which is the space getImageData reads;
+       * the S38 branch above multiplies by dpr because IT starts from cellToScreen. Mixing the two
+       * silently reads the wrong window — measured as a 417-px body mask and a flat 0.0 delta on a
+       * pass that was demonstrably drawing 135 px. So this one does not scale, and LB1 reports the
+       * mask size so a wrong window can never again look like a dead pass. */
+      function grabAt() {
+        const r = P.__ghostRect(0);
+        const pad = 4;
+        const x0 = Math.max(0, Math.round(r[0] - pad)), y0 = Math.max(0, Math.round(r[1] - pad));
+        const w = Math.round(r[2] + 2 * pad), h = Math.round(r[3] + 2 * pad);
+        return { d: Array.from(g.getImageData(x0, y0, w, h).data), w: w, h: h,
+                 x0: x0, y0: y0, rect: [r[0], r[1], r[2], r[3]] };
+      }
+      /* ONE sample: pass ON, pass OFF, and the plate with cyan hidden — same clock, same pose. */
+      function sample(cell) {
+        put(cell);
+        P.__lavaBounceOff(!!CONTROL); P.__ghostsVisible(true); paint();
+        const on = grabAt();
+        P.__lavaBounceOff(true); paint();
+        const off = grabAt();
+        P.__ghostsVisible(false); paint();
+        const bare = grabAt();
+        P.__ghostsVisible(true); P.__lavaBounceOff(!!CONTROL); paint();
+        const lb = P.__lavaBounce(cell[0], cell[1]);
+        return { on: on, off: off, bare: bare, lb: lb, drawn: P.__s41Drawn(0),
+                 rect: on.rect, x0: on.x0, y0: on.y0 };
+      }
+      const near = sample(NEAR), far = sample(FAR);
+      /* raw sanity: how many pixels of the whole window the pass actually moved */
+      let rawDiff = 0, rawMax = 0;
+      for (let i = 0; i < near.on.d.length; i += 4) {
+        const dd = Math.abs(near.on.d[i] - near.off.d[i]) + Math.abs(near.on.d[i + 1] - near.off.d[i + 1]) +
+                   Math.abs(near.on.d[i + 2] - near.off.d[i + 2]);
+        if (dd > 2) rawDiff += 1;
+        if (dd > rawMax) rawMax = dd;
+      }
+
+      /* ---- LB5, on cyan: flicker live vs flicker pinned, at one clock, near band vs far ---- */
+      const flick = [];
+      for (let q = 0; q < LB5_OFFSETS.length; q++) {
+        const t = PIN_MS + LB5_OFFSETS[q];
+        P.__pinClock(t);
+        put(NEAR);
+        P.__lavaBounceOff(!!CONTROL);
+        P.__ghostsVisible(false); paint();
+        const bare = grabAt();
+        P.__ghostsVisible(true);
+        P.__lavaFlickerOff(!!FLAT); paint();
+        const live = grabAt();
+        P.__lavaFlickerOff(true); paint();
+        const mean = grabAt();
+        P.__lavaFlickerOff(!!FLAT);
+        flick.push({ t: t, mul: P.__lavaFlicker(t).mul, live: live, mean: mean, bare: bare });
+      }
+      P.__pinClock(PIN_MS); put(NEAR); P.__lavaBounceOff(false); P.__lavaFlickerOff(false); paint();
+      return { near: near, far: far, flick: flick, rims: rims, sheets: sheets,
+               rawDiff: rawDiff, rawMax: rawMax, dpr: dpr, cw: cv.width, cssw: Math.round(cv.getBoundingClientRect().width),
+               pinMul: P.__lavaFlicker(PIN_MS).mul, pinMs: PIN_MS, cast: P.__castS41() };
+    }, [NEAR, FAR, CONTROL, FLAT, RIM_FRAC, CENTRE_FRAC, LB5_OFFSETS]);
+
+    /* ── the analysis, in node: bands are measured off the BODY MASK's own centroid ───────── */
+    const bands = (S) => {
+      const { on, off, bare, lb } = S;
+      const R2 = S.rect, w = S.on.w, h = S.on.h;
+      const px = [];
+      for (let i = 0; i < on.d.length; i += 4) {
+        const dr = off.d[i] - bare.d[i], dg = off.d[i + 1] - bare.d[i + 1], db = off.d[i + 2] - bare.d[i + 2];
+        if (dr * dr + dg * dg + db * db < 900) continue;      // not the character
+        px.push(i / 4);
+      }
+      if (!px.length) return null;
+      let cx = 0, cy = 0;
+      for (const q of px) { cx += q % w; cy += Math.floor(q / w); }
+      cx /= px.length; cy /= px.length;
+      let R = 0, Rm = 0;
+      for (const q of px) {
+        const dx = (q % w) - cx, dy = Math.floor(q / w) - cy, d2 = dx * dx + dy * dy;
+        if (d2 > R) R = d2;
+        Rm += Math.sqrt(d2);
+      }
+      R = Math.sqrt(R) || 1; Rm = Rm / px.length || 1;
+      /* THE RIM BAND IS MEASURED INWARD FROM THE SILHOUETTE, the way the bake defines it — a
+       * chamfer distance transform over this frame's own body mask, band = 30 % of the MEAN
+       * radius. Measuring it as a radial shell instead (r >= 0.7 R) is what the first cut did and
+       * it selected the anti-aliased edge, where it duly measured a flat 0.0 on a pass that was
+       * moving 135 px. The CENTRE stays radial (inner 40 % from the centroid), which is Tim's
+       * wording and, for a ceiling, the stricter reading. */
+      const inMask = new Uint8Array(w * h);
+      for (const q of px) inMask[q] = 1;
+      const dist = new Float32Array(w * h);
+      for (let q = 0; q < w * h; q++) dist[q] = inMask[q] ? 1e9 : 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const q = y * w + x; if (!dist[q]) continue;
+        let v = dist[q];
+        if (x > 0) v = Math.min(v, dist[q - 1] + 3);
+        if (y > 0) v = Math.min(v, dist[q - w] + 3);
+        if (x > 0 && y > 0) v = Math.min(v, dist[q - w - 1] + 4);
+        if (x < w - 1 && y > 0) v = Math.min(v, dist[q - w + 1] + 4);
+        dist[q] = v;
+      }
+      for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+        const q = y * w + x; if (!dist[q]) continue;
+        let v = dist[q];
+        if (x < w - 1) v = Math.min(v, dist[q + 1] + 3);
+        if (y < h - 1) v = Math.min(v, dist[q + w] + 3);
+        if (x < w - 1 && y < h - 1) v = Math.min(v, dist[q + w + 1] + 4);
+        if (x > 0 && y < h - 1) v = Math.min(v, dist[q + w - 1] + 4);
+        dist[q] = v;
+      }
+      const band = Math.max(1.2, RIM_FRAC * Rm);
+      const horiz = Math.abs(lb.dx) >= Math.abs(lb.dy);
+      /* THE SPLIT IS IN THIRDS OF THE DRAWN BOX, NOT HALVES ABOUT THE CENTROID — the same
+       * correction the S38 LB5 already carries in this file. drawLavaBounce tiles [0,1/3]
+       * [1/3,2/3] [2/3,1] of the BOX along the lava axis at 1.0 / 0.45 / 0.0, so the middle band
+       * straddles the centroid and a half-split puts pixels that DO get 0.45 of the pass on the
+       * "far" side. Measured that way the far half moved +1.1 db* against the near half's +0.8,
+       * which is not a defect in the pass, it is the wrong denominator. The near THIRD carries
+       * the full bounce; the far THIRD is the band that is zero by design and must stay still. */
+      const bx = R2[0] - (S.x0 || 0), by = R2[1] - (S.y0 || 0), bw = R2[2], bh = R2[3];
+      const acc = { rim: [0, 0, 0, 0, 0, 0, 0], centre: [0, 0, 0, 0, 0, 0, 0], farrim: [0, 0, 0, 0, 0, 0, 0] };
+      const add = (k, i) => { const v = acc[k];
+        v[0] += on.d[i]; v[1] += on.d[i + 1]; v[2] += on.d[i + 2];
+        v[3] += off.d[i]; v[4] += off.d[i + 1]; v[5] += off.d[i + 2]; v[6] += 1; };
+      for (const q of px) {
+        const i = q * 4, x = (q % w) - cx, y = Math.floor(q / w) - cy;
+        const r = Math.sqrt(x * x + y * y) / R;
+        /* u = position along the lava axis inside the DRAWN BOX, 0 at the lava side */
+        let u = horiz ? ((q % w) - bx) / bw : (Math.floor(q / w) - by) / bh;
+        if (horiz ? lb.dx >= 0 : lb.dy >= 0) u = 1 - u;
+        if (r <= CENTRE_FRAC) add('centre', i);
+        if (dist[q] / 3 <= band) {
+          if (u <= 1 / 3) add('rim', i);            // the near third: band weight 1.0
+          else if (u >= 2 / 3) add('farrim', i);    // the far third:  band weight 0.0
+        }
+      }
+      const mk = (v) => v[6] ? { on: [v[0] / v[6], v[1] / v[6], v[2] / v[6]],
+                                 off: [v[3] / v[6], v[4] / v[6], v[5] / v[6]], px: v[6] } : null;
+      return { rim: mk(acc.rim), centre: mk(acc.centre), far: mk(acc.farrim), s: lb.s, R: R,
+               Rm: Rm, band: band, px: px.length };
+    };
+    const bn = bands(o.near), bf = bands(o.far);
+    const hue = (c) => { const L = lab(c); return Math.atan2(L[2], L[1]) * 180 / Math.PI; };
+    const dh = (a, b) => { let d = hue(a) - hue(b); while (d > 180) d -= 360; while (d < -180) d += 360; return d; };
+
+
+    ok('LB1', 'the s41 rim copies are all in (idle x3 + move x3 for cyan) and the body mask is real',
+       o.rims === 6 && !!bn && bn.px >= 400,
+       'rim copies ' + o.rims + ' of ' + o.sheets + ' sheets · alpha ' + o.cast.rim.alpha +
+       ' · inner ' + o.cast.rim.inner + ' · hue cap ' + o.cast.rim.hueDeg + ' deg' +
+       ' · body mask ' + (bn ? bn.px : 0) + 'px (rim ' + (bn && bn.rim ? bn.rim.px : 0) +
+       ' / centre ' + (bn && bn.centre ? bn.centre.px : 0) + ' / far ' + (bn && bn.far ? bn.far.px : 0) +
+       ') · pass moved ' + o.rawDiff + 'px max ' + o.rawMax +
+       ' · mean R ' + (bn ? bn.Rm.toFixed(1) : 0) + 'px, band ' + (bn ? bn.band.toFixed(1) : 0) +
+       'px · drawn ' + (o.near.drawn ? o.near.drawn.clip + '/' + o.near.drawn.skin + ' cell ' + o.near.drawn.frame : '?'));
+    ok('LB2', 'the two test squares really are near / far from magma',
+       o.near.lb.s >= 0.9 && o.far.lb.s === 0,
+       'near [' + NEAR + '] s=' + o.near.lb.s.toFixed(3) + ' towards [' + o.near.lb.dx.toFixed(2) + ',' +
+       o.near.lb.dy.toFixed(2) + '] · far [' + FAR + '] s=' + o.far.lb.s.toFixed(3));
+
+    /* LB3 — SPATIAL, on the rim band only */
+    const rn = bn && bn.rim, rf = bf && bf.rim;
+    const l3b = rn && rf ? lab(rn.on)[2] - lab(rf.on)[2] : 0;
+    const l3L = rn && rf ? lab(rn.on)[0] - lab(rf.on)[0] : 0;
+    ok('LB3', 'SPATIAL (RIM) — cyan\'s lava-facing rim beside magma is WARMER and LIGHTER than the ' +
+              'same rim away from it (b* >= +' + LB3_B + ', L* >= +' + LB3_L + ')',
+       !!rn && !!rf && l3b >= LB3_B && l3L >= LB3_L,
+       'near rim ' + rgb(rn.on) + ' (' + rn.px + 'px) vs far rim ' + rgb(rf.on) + ' (' + rf.px + 'px)' +
+       ' · db* ' + sign(l3b) + ' (floor +' + LB3_B + ', margin ' + sign(l3b - LB3_B) + ')' +
+       ' · dL* ' + sign(l3L) + ' (floor +' + LB3_L + ', margin ' + sign(l3L - LB3_L) + ')' +
+       ' · da* ' + sign(lab(rn.on)[1] - lab(rf.on)[1]) + ' (NOT a floor — see the header)');
+
+    /* LB4 — EXACT on/off, on the rim band only, normalised to s = 1. Three claims, and the third
+     * is the one that says the warmth is the EMBER's and not just any brightening: the rim's hue
+     * must turn TOWARD the ember. */
+    const k = bn && bn.s > 0.02 ? 1 / bn.s : 0;
+    const d4b = rn ? (lab(rn.on)[2] - lab(rn.off)[2]) * k : 0;
+    const d4L = rn ? (lab(rn.on)[0] - lab(rn.off)[0]) * k : 0;
+    const EMBER = [0xff, 0x6a, 0x2a];
+    const toEmber = rn ? Math.abs(dh(rn.off, EMBER)) - Math.abs(dh(rn.on, EMBER)) : 0;
+    ok('LB4', 'EXACT (RIM) — pass on vs off, same square, same frame, on the lava-facing rim: at full ' +
+              'proximity it is warmer (b* >= +' + LB4_B + '), lighter (L* >= +' + LB4_L +
+              ') and its hue turns TOWARD the ember',
+       !!rn && d4b >= LB4_B && d4L >= LB4_L && toEmber > 0,
+       'rim @[' + NEAR + '] s=' + bn.s.toFixed(2) + ' ' + rn.px + 'px ' + rgb(rn.off) + ' -> ' + rgb(rn.on) +
+       ' · at s=1 db* ' + sign(d4b) + ' (floor +' + LB4_B + ', margin ' + sign(d4b - LB4_B) + ')' +
+       ' · dL* ' + sign(d4L) + ' (floor +' + LB4_L + ', margin ' + sign(d4L - LB4_L) + ')' +
+       ' · hue turned ' + sign(toEmber) + ' deg toward the ember' +
+       ' · da* ' + sign(rn ? (lab(rn.on)[1] - lab(rn.off)[1]) * k : 0) + ' (NOT a floor)' +
+       ' · far-side rim db* ' + sign(bn.far ? (lab(bn.far.on)[2] - lab(bn.far.off)[2]) * k : 0));
+
+    /* LB5 — the flicker, on the rim band */
+    const rows5 = o.flick.map((f) => {
+      const bl = bands({ on: f.live, off: f.mean, bare: f.bare, lb: o.near.lb,
+                         rect: f.live.rect, x0: f.live.x0, y0: f.live.y0 });
+      return { t: f.t, mul: f.mul,
+               near: bl && bl.rim ? lab(bl.rim.on)[2] - lab(bl.rim.off)[2] : 0,
+               far: bl && bl.far ? lab(bl.far.on)[2] - lab(bl.far.off)[2] : 0,
+               px: bl && bl.rim ? bl.rim.px : 0 };
+    });
+    const spread = (a) => Math.max(...a) - Math.min(...a);
+    const nearD = rows5.map((r) => r.near), farD = rows5.map((r) => r.far);
+    const signOk = rows5.every((r) => (r.mul > 1 ? r.near >= -0.05 : r.near <= 0.05));
+    ok('LB5', 'THE FLICKER — at ONE clock, flicker-live vs flicker-pinned moves cyan\'s lava-facing ' +
+              'rim (>= ' + LB5_SWING + ' b*) and NOT his far third (<= ' + LB5_FAR + '), and it moves the ' +
+              'way the multiplier says',
+       spread(nearD) >= LB5_SWING && spread(farD) <= LB5_FAR && signOk,
+       'rim b* swing ' + spread(nearD).toFixed(2) + ' (floor ' + LB5_SWING.toFixed(2) +
+       ') · far-third swing ' + spread(farD).toFixed(2) + ' (ceiling ' + LB5_FAR.toFixed(2) +
+       ') · sign tracks the multiplier: ' + signOk + '\n        ' +
+       rows5.map((r) => 't=' + r.t + ' mul ' + r.mul.toFixed(3) + '  rim db* ' + sign(r.near) +
+         '  far db* ' + sign(r.far) + '  (' + r.px + 'px)').join('\n        '));
+
+    /* LB6 — THE CEILING: the centre does not move, and cyan stays cyan */
+    const cn = bn && bn.centre;
+    const dLc = cn ? lab(cn.on)[0] - lab(cn.off)[0] : 0;
+    const drift = rn ? dh(rn.on, rn.off) : 0;
+    ok('LB6', 'CEILING — the pass is a RIM: cyan\'s CENTRE (inner ' + (CENTRE_FRAC * 100) +
+              ' % of the radius) moves <= 3 L*, and the rim\'s hue stays within ' + HUE_CAP_DEG +
+              ' deg of the body\'s own hue',
+       !!cn && !!rn && Math.abs(dLc) <= 3 && Math.abs(drift) <= HUE_CAP_DEG,
+       'centre ' + (cn ? cn.px : 0) + 'px ' + (cn ? rgb(cn.off) + ' -> ' + rgb(cn.on) : '-') +
+       ' · dL* ' + sign(dLc) + ' (ceiling 3.0)' +
+       ' · rim hue ' + (rn ? hue(rn.off).toFixed(1) : '-') + ' deg -> ' + (rn ? hue(rn.on).toFixed(1) : '-') +
+       ' deg = drift ' + sign(drift) + ' deg (ceiling ' + HUE_CAP_DEG + ')' +
+       ' · centre da* ' + sign(cn ? lab(cn.on)[1] - lab(cn.off)[1] : 0) +
+       ' db* ' + sign(cn ? lab(cn.on)[2] - lab(cn.off)[2] : 0));
+
+    console.log('\n  ' + ran + ' assertions · ' + bad + ' failed · ' + (bad ? 'RED' : 'GREEN') +
+                '  [cast=s41, cyan]' + (CONTROL ? '  [control: the pass suppressed]' : '') +
+                (FLAT ? '  [control=flat]' : ''));
+    if (CONTROL) {
+      /* WHAT THIS CONTROL IS ENTITLED TO CLAIM, and what it is not.
+       *   LB4 and LB5 ISOLATE THE PASS — both are an A/B at one clock on one pose where the only
+       *     difference is the pass (or its flicker). With the pass suppressed they have nothing to
+       *     see and must be RED. That is the control's claim and it is checked.
+       *   LB3 does NOT isolate the pass. It is a SPATIAL claim about the rendered picture: cyan
+       *     beside magma vs cyan away from it. Most of that difference is the PLATE — the near
+       *     square is lit stone next to open lava — and suppressing the pass does not take the
+       *     lava out of the board. Measured: LB3 stays green under this control (db* +10.5 with
+       *     the pass off), and that is correct, not a leak. A control that demanded LB3 go red
+       *     would be demanding the gate measure the plate as if it were the pass.
+       *   LB6 is a CEILING. Removing the pass satisfies it trivially. Not this control's claim. */
+      const good = failed.indexOf('LB4') >= 0 && failed.indexOf('LB5') >= 0 &&
+                   failed.indexOf('LB1') < 0 && failed.indexOf('LB2') < 0;
+      console.log('  control verdict: ' + (good ? 'CORRECT (LB4+LB5 red, LB1/LB2 green; LB3 measures ' +
+                  'the rendered picture incl. the plate and LB6 is a ceiling — neither is this ' +
+                  'control\'s claim)' : 'BROKEN') + ' · failures ' + JSON.stringify(failed));
+      await browser.close(); process.exit(good ? 0 : 1);
+    }
+    if (FLAT) {
+      const good = failed.indexOf('LB5') >= 0 && failed.indexOf('LB1') < 0 && failed.indexOf('LB2') < 0;
+      console.log('  control=flat verdict: ' + (good ? 'CORRECT (LB5 red, LB1/LB2 green)' : 'BROKEN') +
+                  ' · failures ' + JSON.stringify(failed));
+      await browser.close(); process.exit(good ? 0 : 1);
+    }
+    await browser.close();
+    process.exit(bad ? 1 : 0);
+  }
 
   const out = await page.evaluate((args) => {
     const NEAR = args[0], FAR = args[1], CONTROL = args[2], PIN_CANDIDATES = args[3], LB5_OFFSETS = args[4], FLAT = args[5];

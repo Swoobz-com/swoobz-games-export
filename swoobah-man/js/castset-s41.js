@@ -40,8 +40,9 @@
   var BASE = 'assets/cast-s41/';
   /** The board scale the sheets were rendered at. sheets.json states it on every sheet. */
   var TILE_BOARD_PX = 27.5;
-  /** Which clips get the pre-baked ember copy for the lava bounce. The S37 law: the LOOPS only —
-   *  a one-shot is four times the texture for a beat that is over in 120 ms. */
+  /** Which clips get the pre-baked ember-RIM copy for the lava bounce. The S37 law: the LOOPS
+   *  only — a one-shot is four times the texture for a beat that is over in 120 ms.
+   *  S43: this is a RIM, not a fill (js/xlplay.js, s41RimSprite) — the caller bakes it. */
   var WARM_CLIPS = ['idle', 'move'];
 
   /** front / side / back, and whether the blit is mirrored. `side` is the RIGHT-facing art and the
@@ -61,10 +62,11 @@
   function each(obj, fn) { for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) fn(k, obj[k]); }
 
   /** Start the load. Idempotent: calling it twice does nothing the second time.
-   *  opts = { figures, variant, lit, warmColour, onProgress }
+   *  opts = { figures, variant, rim, onProgress }
    *    figures    the BASE figure names the paint will ask for, e.g. ['cyan']
    *    variant    null | 'gloss' — each base figure resolves through it, falling back when absent
-   *    lit(img, colour, alpha, mode, label, assign)  — xlplay's litSprite, the ONE decode+prove pipe
+   *    rim(img, cellW, cellH, label, assign)         — xlplay's s41RimSprite: the decode+prove+
+   *                                                    exportSprite pipe, baking the lava rim
    *    onProgress()                                  — rung on every arrival, for the repaint hook
    *
    *  S42 finding D: ONLY the resolved figures are built. A variant that is installed but not
@@ -113,7 +115,7 @@
         each(byskin, function (skin, s) {
           var rec = {
             figure: fig, clip: clip, skin: skin,
-            img: null, warm: null,
+            img: null, rim: null,
             cell: s.cell, root: s.root, frames: s.frames,
             loop: !!s.loop, seconds: s.loop_seconds, fps: s.fps,
           };
@@ -122,10 +124,10 @@
           var im = new root.Image();
           im.onload = function () {
             rec.img = im; got += 1;
-            if (WARM_CLIPS.indexOf(clip) >= 0 && opts.lit && opts.warmColour) {
-              opts.lit(im, opts.warmColour, 1, 'source-atop',
-                       's41 warm ' + fig + ' ' + clip + ' ' + skin,
-                       function (v) { rec.warm = v; if (opts.onProgress) opts.onProgress(); });
+            if (WARM_CLIPS.indexOf(clip) >= 0 && opts.rim) {
+              opts.rim(im, rec.cell[0], rec.cell[1],
+                       's41 rim ' + fig + ' ' + clip + ' ' + skin,
+                       function (v) { rec.rim = v; if (opts.onProgress) opts.onProgress(); });
             }
             if (opts.onProgress) opts.onProgress();
           };

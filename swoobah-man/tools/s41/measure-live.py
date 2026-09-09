@@ -19,6 +19,12 @@ WHAT IT MEASURES, and against what
   * THIEF-vs-LANE CONTRAST - the WCAG ratio the existing gate computes, formula copied verbatim
     from _qa-player-art.mjs (6a, "the ball can be SEEN", which is the play gate's own 1a metric):
     the character's mean ink RGB against the SAME pixels with no character on them, floor 2.0.
+    S43: OPEN MAGMA IS EXCLUDED FROM THAT DENOMINATOR, by the plate's own colour (Lab a* >= 40 and
+    b* >= 35), the same cut and the same thresholds _qa-player-art.mjs now uses. 6a asks whether the
+    character reads against what it stands on; where the plate is a self-lit rgb(230,45,10) field
+    the ratio is a statement about the lava, not about the LANE. Before the cut, 25 of 90 live
+    frames read under the 2.0 floor with a worst case of 1.05:1; the same figure on ordinary lane
+    stone read 2.09-2.20 throughout.
     That denominator is `frames-plate`, captured by tools/s41/live-capture.mjs as the same board
     with the ghost layer hidden.  When frames-plate is not beside the frames dir the ring is used
     instead and the report says so - the two are NOT the same number.
@@ -38,6 +44,7 @@ TILE = 27.5
 RING_GAP = 3        # px of the sprite's own anti-aliased edge kept OUT of the denominator
 RING_BAND = 5       # px of lane measured beyond that
 ALPHA_BODY = 128    # what counts as a body pixel once the cell is scaled to the drawn rect
+MAGMA_A, MAGMA_B = 40.0, 35.0   # the magma cut, in Lab on the PLATE (see the docstring)
 
 
 # ── colour ──────────────────────────────────────────────────────────────────────────────────
@@ -51,6 +58,23 @@ def lstar(rgb):
     f = _lin(rgb)
     y = 0.2126 * f[..., 0] + 0.7152 * f[..., 1] + 0.0722 * f[..., 2]
     return np.where(y > 0.008856, 116.0 * np.cbrt(y) - 16.0, 903.3 * y)
+
+
+def to_lab(rgb):
+    c = _lin(rgb)
+    X = (0.4124 * c[..., 0] + 0.3576 * c[..., 1] + 0.1805 * c[..., 2]) / 0.95047
+    Y = (0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2])
+    Z = (0.0193 * c[..., 0] + 0.1192 * c[..., 1] + 0.9505 * c[..., 2]) / 1.08883
+    def f(v):
+        return np.where(v > 0.008856, np.cbrt(np.maximum(v, 1e-12)), 7.787 * v + 16.0 / 116.0)
+    X, Y, Z = f(X), f(Y), f(Z)
+    return np.stack([116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)], axis=-1)
+
+
+def magma_mask(plate):
+    """Open magma on the PLATE, by its own colour. Same cut as _qa-player-art.mjs."""
+    L = to_lab(plate)
+    return (L[..., 1] >= MAGMA_A) & (L[..., 2] >= MAGMA_B)
 
 
 def wcag_lum(rgb):
@@ -145,9 +169,19 @@ def main():
         row['specular_over_lane_L'] = round(row['specular_peak_L'] - row['lane_ring_L_mean'], 3)
         if have_plate:
             ip = np.asarray(Image.open(os.path.join(plate_dir, 'f%03d.png' % f)).convert('RGB'))
-            bg = ip[m].mean(axis=0)
+            mag = magma_mask(ip)
+            lane = m & ~mag                       # S43: the LANE, with open magma taken out
+            row['magma_px'] = int((m & mag).sum())
+            row['lane_px'] = int(lane.sum())
+            if lane.any():
+                bg = ip[lane].mean(axis=0)
+                ink_lane = im[lane].mean(axis=0)
+            else:                                  # standing on nothing but magma
+                bg = ip[m].mean(axis=0)
+                ink_lane = ink
             row['plate_rgb'] = [round(float(v), 1) for v in bg]
-            row['contrast_vs_plate'] = round(wcag_contrast(ink, bg), 3)
+            row['contrast_vs_plate'] = round(wcag_contrast(ink_lane, bg), 3)
+            row['contrast_vs_plate_withmagma'] = round(wcag_contrast(ink, ip[m].mean(axis=0)), 3)
         bgr = im[ring].mean(axis=0)
         row['ring_rgb'] = [round(float(v), 1) for v in bgr]
         row['contrast_vs_ring'] = round(wcag_contrast(ink, bgr), 3)
@@ -174,7 +208,11 @@ def main():
         'lane_ring_L_mean': agg('lane_ring_L_mean'),
         'specular_over_lane_L': agg('specular_over_lane_L'),
         'contrast_vs_plate': agg('contrast_vs_plate'),
+        'contrast_vs_plate_withmagma': agg('contrast_vs_plate_withmagma'),
         'contrast_vs_ring': agg('contrast_vs_ring'),
+        'frames_under_2': sum(1 for r in rows if r.get('contrast_vs_plate', 9) < 2.0),
+        'frames_under_2_withmagma': sum(1 for r in rows if r.get('contrast_vs_plate_withmagma', 9) < 2.0),
+        'magma_cut': {'a_min': MAGMA_A, 'b_min': MAGMA_B},
     }
 
     print('%s  (%d frames, %s)' % (summary['frames_dir'], summary['frames'],
@@ -182,11 +220,14 @@ def main():
     print('  one board px = %.4f canvas px (tile %.2f canvas px / %.1f)'
           % (summary['board_px_per_canvas_px'], summary['cellPx_mean'], TILE))
     for k in ('specular_peak_L', 'body_L_p99', 'body_L_mean', 'lane_ring_L_mean',
-              'specular_over_lane_L', 'contrast_vs_plate', 'contrast_vs_ring'):
+              'specular_over_lane_L', 'contrast_vs_plate', 'contrast_vs_plate_withmagma',
+              'contrast_vs_ring'):
         a = summary[k]
         if a:
             print('  %-22s min %8.3f   mean %8.3f   max %8.3f' % (k, a['min'], a['mean'], a['max']))
     print('  contrast denominator: %s   (floor %.1f)' % (summary['contrast_denominator'], 2.0))
+    print('  frames under 2.0:  %d of %d  (before the magma cut: %d)'
+          % (summary['frames_under_2'], len(rows), summary['frames_under_2_withmagma']))
 
     # measure.json | measure-bare.json | measure-<tag>.json | measure-<tag>-bare.json
     out = os.path.join(out_root, 'measure%s%s.json'

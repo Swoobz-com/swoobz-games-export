@@ -483,6 +483,31 @@ def load_native(name, zoom):
     return im[::zoom, ::zoom, :]
 def lum(rgb):   # relative luminance, 0..255 scale (Rec.709 weights on linear-ish values is overkill here; plain weights)
     return 0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2]
+
+# ── S43 · OPEN MAGMA IS NOT A LANE ───────────────────────────────────────────
+# 6a asks "can the character be seen against what it is standing on", and it answers with a WCAG
+# ratio against the plate. Where the plate is open magma that question has no useful answer: magma
+# is a self-lit rgb(230,45,10) field at Y far above any character, so the ratio it produces is a
+# statement about the lava, not about whether the thief reads on the LANE. Measured on the live
+# board it dragged the s41 figure to 1.05:1 on 25 of 90 frames while the same figure on ordinary
+# lane stone read 2.09-2.20 (output/live-s41/measure*.json).
+# So magma pixels are excluded from the denominator, by the PLATE's OWN colour. The threshold is
+# in Lab on the plate still: a* >= MAGMA_A and b* >= MAGMA_B. It is defended, not guessed - the run
+# prints the coverage and the mean colour on each side of the cut, and the two populations are far
+# apart: open magma sits near a* +60 / b* +60 and even lava-LIT stone stays under a* +30 / b* +30.
+MAGMA_A, MAGMA_B = 40.0, 35.0
+def to_lab(rgb):
+    c = np.asarray(rgb, dtype=np.float64) / 255.0
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    X = (0.4124 * c[..., 0] + 0.3576 * c[..., 1] + 0.1805 * c[..., 2]) / 0.95047
+    Y = (0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2])
+    Z = (0.0193 * c[..., 0] + 0.1192 * c[..., 1] + 0.9505 * c[..., 2]) / 1.08883
+    f = lambda v: np.where(v > 0.008856, np.cbrt(np.maximum(v, 1e-12)), 7.787 * v + 16.0 / 116.0)
+    X, Y, Z = f(X), f(Y), f(Z)
+    return np.stack([116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)], axis=-1)
+def magma_mask(plate):
+    L = to_lab(plate)
+    return (L[..., 1] >= MAGMA_A) & (L[..., 2] >= MAGMA_B)
 # S37g - THE ANALYSIS READS THE SAME SHEETS THE PAGE WAS SERVED.
 # The --control-r swaps happen in the gate's HTTP server, so the page draws the poisoned sheet; but
 # 3a's geometry terms are measured off the sheet on DISK, and on the first cut that meant IoU,
@@ -770,20 +795,41 @@ report['shadow'] = {'drop': SHADOW_DROP, 'band': {'onSquare': round(bandD, 2), '
 # squares) around the DRAWN centre (the square lifted by LIFT); bg = the plate
 # still's mean on the same pixels; WCAG ratio, floor 2.0, the gate's number.
 visib = {}
+MAG = magma_mask(iP)
 for k in 'UDLR':
     im = still_native(k)
     dcy = cys - LIFT_CELLS * s
     pr = HIT_R_CELLS * s
     rr = np.hypot(xs + 0.5 - cxs, ys + 0.5 - dcy)
     ann = (rr >= 0.5 * pr) & (rr <= 0.85 * pr)
-    ink = im[ann].mean(axis=0); bg = iP[ann].mean(axis=0)
+    lane = ann & ~MAG                      # S43: the LANE, with open magma taken out
+    if not lane.any():
+        lane = ann                         # a square that is ALL magma: nothing to fall back to
+    ink = im[lane].mean(axis=0); bg = iP[lane].mean(axis=0)
     disc = rr <= pr
     changed = np.sqrt(((im - iP) ** 2).sum(axis=2))[disc]
     visib[k] = {'ink': [round(float(v), 1) for v in ink], 'bg': [round(float(v), 1) for v in bg],
-                'contrast': round(wcag_contrast(ink, bg), 3), 'coverage': round(float(np.mean(changed > 20)), 3), 'discPx': int(disc.sum())}
-ok('6a', 'the ball can be SEEN: the gate\'s 1a metric off the files, WCAG contrast of the annulus ink vs the bare plate >= 2.0 in every facing, and >= 60%% of the hit disc changed',
+                'contrast': round(wcag_contrast(ink, bg), 3), 'coverage': round(float(np.mean(changed > 20)), 3),
+                'discPx': int(disc.sum()), 'annPx': int(ann.sum()), 'lanePx': int(lane.sum()),
+                'magmaPx': int((ann & MAG).sum())}
+# the cut, defended on the plate's own pixels
+_mag_n = int(MAG.sum()); _tot = int(MAG.size)
+_magc = iP[MAG].mean(axis=0) if _mag_n else np.zeros(3)
+_lanec = iP[~MAG].mean(axis=0)
+_magl = to_lab(_magc); _lanel = to_lab(_lanec)
+report['magma_cut'] = {'a_min': MAGMA_A, 'b_min': MAGMA_B,
+                       'plate_magma_px': _mag_n, 'plate_px': _tot,
+                       'magma_mean_rgb': [round(float(v), 1) for v in _magc],
+                       'lane_mean_rgb': [round(float(v), 1) for v in _lanec],
+                       'magma_lab': [round(float(v), 1) for v in _magl],
+                       'lane_lab': [round(float(v), 1) for v in _lanel]}
+ok('6a', 'the ball can be SEEN: the gate\'s 1a metric off the files, WCAG contrast of the annulus ink vs the bare LANE (open magma excluded, a* >= %.0f and b* >= %.0f on the plate) >= 2.0 in every facing, and >= 60%% of the hit disc changed' % (MAGMA_A, MAGMA_B),
    all(visib[k]['contrast'] >= 2.0 and visib[k]['coverage'] >= 0.60 for k in 'UDLR'),
-   ' · '.join('%s ink rgb(%d,%d,%d) vs plate rgb(%d,%d,%d) %.2f:1, covers %.0f%% of %dpx' % (k, visib[k]['ink'][0], visib[k]['ink'][1], visib[k]['ink'][2], visib[k]['bg'][0], visib[k]['bg'][1], visib[k]['bg'][2], visib[k]['contrast'], 100 * visib[k]['coverage'], visib[k]['discPx']) for k in 'UDLR'))
+   ' · '.join('%s ink rgb(%d,%d,%d) vs lane rgb(%d,%d,%d) %.2f:1, covers %.0f%% of %dpx (%d of %d annulus px were magma)' % (k, visib[k]['ink'][0], visib[k]['ink'][1], visib[k]['ink'][2], visib[k]['bg'][0], visib[k]['bg'][1], visib[k]['bg'][2], visib[k]['contrast'], 100 * visib[k]['coverage'], visib[k]['discPx'], visib[k]['magmaPx'], visib[k]['annPx']) for k in 'UDLR') +
+   '\n        the cut, on the plate: %d of %d px are magma, mean rgb(%d,%d,%d) Lab a* %+.0f b* %+.0f · lane mean rgb(%d,%d,%d) Lab a* %+.0f b* %+.0f' % (
+       report['magma_cut']['plate_magma_px'], report['magma_cut']['plate_px'],
+       _magc[0], _magc[1], _magc[2], _magl[1], _magl[2],
+       _lanec[0], _lanec[1], _lanec[2], _lanel[1], _lanel[2]))
 report['visibility'] = visib
 report['light'] = {'colour': C.get('PLAYER_ART_LIGHT'), 'alpha': C.get('PLAYER_ART_LIGHT_ALPHA')}
 

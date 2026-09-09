@@ -14,18 +14,18 @@
   "contrast_floor": 2.0,
   "specular_peak_L": {
    "min": 90.444,
-   "mean": 92.574,
+   "mean": 92.57,
    "max": 94.354
   },
   "body_L_p99": {
    "min": 88.028,
-   "mean": 89.458,
-   "max": 90.704
+   "mean": 89.4,
+   "max": 90.468
   },
   "body_L_mean": {
    "min": 52.914,
-   "mean": 53.487,
-   "max": 54.096
+   "mean": 53.469,
+   "max": 54.078
   },
   "lane_ring_L_mean": {
    "min": 26.588,
@@ -34,18 +34,29 @@
   },
   "specular_over_lane_L": {
    "min": 63.156,
-   "mean": 65.649,
+   "mean": 65.645,
    "max": 67.288
   },
   "contrast_vs_plate": {
    "min": 2.095,
-   "mean": 2.146,
-   "max": 2.23
+   "mean": 2.145,
+   "max": 2.227
+  },
+  "contrast_vs_plate_withmagma": {
+   "min": 2.095,
+   "mean": 2.145,
+   "max": 2.227
   },
   "contrast_vs_ring": {
    "min": 2.547,
-   "mean": 2.629,
-   "max": 2.671
+   "mean": 2.628,
+   "max": 2.669
+  },
+  "frames_under_2": 0,
+  "frames_under_2_withmagma": 0,
+  "magma_cut": {
+   "a_min": 40.0,
+   "b_min": 35.0
   }
  },
  "frames": [
@@ -59,26 +70,29 @@
    "bodyPx": 492,
    "specular_peak_L": 91.371,
    "body_L_p99": 89.349,
-   "body_L_mean": 53.479,
+   "body_L_mean": 53.454,
    "lane_ring_L_mean": 26.599,
    "ink_rgb": [
-    70.5,
-    137.3,
-    146.5
+    70.4,
+    137.2,
+    146.4
    ],
    "specular_over_lane_L": 64.772,
+   "magma_px": 0,
+   "lane_px": 492,
    "plate_rgb": [
     106.3,
     61.4,
     78.5
    ],
-   "contrast_vs_plate": 2.194,
+   "contrast_vs_plate": 2.192,
+   "contrast_vs_plate_withmagma": 2.192,
    "ring_rgb": [
     103.5,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.66
+   "contrast_vs_ring": 2.657
   },
   {
    "f": 1,
@@ -90,26 +104,29 @@
    "bodyPx": 486,
    "specular_peak_L": 92.152,
    "body_L_p99": 89.575,
-   "body_L_mean": 53.573,
+   "body_L_mean": 53.534,
    "lane_ring_L_mean": 26.595,
    "ink_rgb": [
-    69.8,
-    137.7,
-    146.9
+    69.7,
+    137.6,
+    146.8
    ],
    "specular_over_lane_L": 65.557,
+   "magma_px": 0,
+   "lane_px": 486,
    "plate_rgb": [
     105.5,
     60.5,
     78.3
    ],
-   "contrast_vs_plate": 2.23,
+   "contrast_vs_plate": 2.227,
+   "contrast_vs_plate_withmagma": 2.227,
    "ring_rgb": [
     103.4,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.67
+   "contrast_vs_ring": 2.667
   },
   {
    "f": 2,
@@ -121,26 +138,29 @@
    "bodyPx": 486,
    "specular_peak_L": 92.152,
    "body_L_p99": 89.575,
-   "body_L_mean": 53.573,
+   "body_L_mean": 53.534,
    "lane_ring_L_mean": 26.595,
    "ink_rgb": [
-    69.8,
-    137.7,
-    146.9
+    69.7,
+    137.6,
+    146.8
    ],
    "specular_over_lane_L": 65.557,
+   "magma_px": 0,
+   "lane_px": 486,
    "plate_rgb": [
     105.5,
     60.5,
     78.3
    ],
-   "contrast_vs_plate": 2.23,
+   "contrast_vs_plate": 2.227,
+   "contrast_vs_plate_withmagma": 2.227,
    "ring_rgb": [
     103.4,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.67
+   "contrast_vs_ring": 2.667
   },
   {
    "f": 3,
@@ -152,26 +172,29 @@
    "bodyPx": 486,
    "specular_peak_L": 92.152,
    "body_L_p99": 89.575,
-   "body_L_mean": 53.573,
+   "body_L_mean": 53.534,
    "lane_ring_L_mean": 26.595,
    "ink_rgb": [
-    69.8,
-    137.7,
-    146.9
+    69.7,
+    137.6,
+    146.8
    ],
    "specular_over_lane_L": 65.557,
+   "magma_px": 0,
+   "lane_px": 486,
    "plate_rgb": [
     105.5,
     60.5,
     78.3
    ],
-   "contrast_vs_plate": 2.23,
+   "contrast_vs_plate": 2.227,
+   "contrast_vs_plate_withmagma": 2.227,
    "ring_rgb": [
     103.4,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.67
+   "contrast_vs_ring": 2.667
   },
   {
    "f": 4,
@@ -183,26 +206,29 @@
    "bodyPx": 492,
    "specular_peak_L": 91.371,
    "body_L_p99": 89.17,
-   "body_L_mean": 53.516,
+   "body_L_mean": 53.493,
    "lane_ring_L_mean": 26.631,
    "ink_rgb": [
-    70.6,
-    137.4,
-    146.6
+    70.5,
+    137.3,
+    146.5
    ],
    "specular_over_lane_L": 64.74,
+   "magma_px": 0,
+   "lane_px": 492,
    "plate_rgb": [
     106.4,
     61.6,
     78.5
    ],
-   "contrast_vs_plate": 2.191,
+   "contrast_vs_plate": 2.189,
+   "contrast_vs_plate_withmagma": 2.189,
    "ring_rgb": [
     103.6,
     42.3,
     60.9
    ],
-   "contrast_vs_ring": 2.66
+   "contrast_vs_ring": 2.658
   },
   {
    "f": 5,
@@ -214,26 +240,29 @@
    "bodyPx": 492,
    "specular_peak_L": 91.371,
    "body_L_p99": 89.17,
-   "body_L_mean": 53.516,
+   "body_L_mean": 53.493,
    "lane_ring_L_mean": 26.631,
    "ink_rgb": [
-    70.6,
-    137.4,
-    146.6
+    70.5,
+    137.3,
+    146.5
    ],
    "specular_over_lane_L": 64.74,
+   "magma_px": 0,
+   "lane_px": 492,
    "plate_rgb": [
     106.4,
     61.6,
     78.5
    ],
-   "contrast_vs_plate": 2.191,
+   "contrast_vs_plate": 2.189,
+   "contrast_vs_plate_withmagma": 2.189,
    "ring_rgb": [
     103.6,
     42.3,
     60.9
    ],
-   "contrast_vs_ring": 2.66
+   "contrast_vs_ring": 2.658
   },
   {
    "f": 6,
@@ -245,26 +274,29 @@
    "bodyPx": 492,
    "specular_peak_L": 91.371,
    "body_L_p99": 89.17,
-   "body_L_mean": 53.516,
+   "body_L_mean": 53.493,
    "lane_ring_L_mean": 26.631,
    "ink_rgb": [
-    70.6,
-    137.4,
-    146.6
+    70.5,
+    137.3,
+    146.5
    ],
    "specular_over_lane_L": 64.74,
+   "magma_px": 0,
+   "lane_px": 492,
    "plate_rgb": [
     106.4,
     61.6,
     78.5
    ],
-   "contrast_vs_plate": 2.191,
+   "contrast_vs_plate": 2.189,
+   "contrast_vs_plate_withmagma": 2.189,
    "ring_rgb": [
     103.6,
     42.3,
     60.9
    ],
-   "contrast_vs_ring": 2.66
+   "contrast_vs_ring": 2.658
   },
   {
    "f": 7,
@@ -274,28 +306,31 @@
    "frame": 5,
    "blink": false,
    "bodyPx": 500,
-   "specular_peak_L": 93.526,
+   "specular_peak_L": 93.501,
    "body_L_p99": 89.149,
-   "body_L_mean": 53.446,
+   "body_L_mean": 53.418,
    "lane_ring_L_mean": 26.689,
    "ink_rgb": [
     71.1,
-    137.1,
+    137.0,
     146.2
    ],
-   "specular_over_lane_L": 66.837,
+   "specular_over_lane_L": 66.812,
+   "magma_px": 0,
+   "lane_px": 500,
    "plate_rgb": [
     106.6,
     61.8,
     78.7
    ],
-   "contrast_vs_plate": 2.178,
+   "contrast_vs_plate": 2.176,
+   "contrast_vs_plate_withmagma": 2.176,
    "ring_rgb": [
     103.8,
     42.4,
     61.0
    ],
-   "contrast_vs_ring": 2.647
+   "contrast_vs_ring": 2.645
   },
   {
    "f": 8,
@@ -305,28 +340,31 @@
    "frame": 5,
    "blink": false,
    "bodyPx": 500,
-   "specular_peak_L": 93.526,
+   "specular_peak_L": 93.501,
    "body_L_p99": 89.149,
-   "body_L_mean": 53.446,
+   "body_L_mean": 53.418,
    "lane_ring_L_mean": 26.689,
    "ink_rgb": [
     71.1,
-    137.1,
+    137.0,
     146.2
    ],
-   "specular_over_lane_L": 66.837,
+   "specular_over_lane_L": 66.812,
+   "magma_px": 0,
+   "lane_px": 500,
    "plate_rgb": [
     106.6,
     61.8,
     78.7
    ],
-   "contrast_vs_plate": 2.178,
+   "contrast_vs_plate": 2.176,
+   "contrast_vs_plate_withmagma": 2.176,
    "ring_rgb": [
     103.8,
     42.4,
     61.0
    ],
-   "contrast_vs_ring": 2.647
+   "contrast_vs_ring": 2.645
   },
   {
    "f": 9,
@@ -337,27 +375,30 @@
    "blink": false,
    "bodyPx": 504,
    "specular_peak_L": 93.526,
-   "body_L_p99": 89.98,
-   "body_L_mean": 53.586,
+   "body_L_p99": 89.926,
+   "body_L_mean": 53.559,
    "lane_ring_L_mean": 27.065,
    "ink_rgb": [
-    71.4,
+    71.3,
     137.4,
     146.5
    ],
    "specular_over_lane_L": 66.461,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.2,
     79.4
    ],
-   "contrast_vs_plate": 2.151,
+   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate_withmagma": 2.149,
    "ring_rgb": [
     105.0,
     43.1,
     61.6
    ],
-   "contrast_vs_ring": 2.625
+   "contrast_vs_ring": 2.623
   },
   {
    "f": 10,
@@ -368,27 +409,30 @@
    "blink": false,
    "bodyPx": 504,
    "specular_peak_L": 93.526,
-   "body_L_p99": 89.98,
-   "body_L_mean": 53.586,
+   "body_L_p99": 89.926,
+   "body_L_mean": 53.559,
    "lane_ring_L_mean": 27.065,
    "ink_rgb": [
-    71.4,
+    71.3,
     137.4,
     146.5
    ],
    "specular_over_lane_L": 66.461,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.2,
     79.4
    ],
-   "contrast_vs_plate": 2.151,
+   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate_withmagma": 2.149,
    "ring_rgb": [
     105.0,
     43.1,
     61.6
    ],
-   "contrast_vs_ring": 2.625
+   "contrast_vs_ring": 2.623
   },
   {
    "f": 11,
@@ -399,27 +443,30 @@
    "blink": false,
    "bodyPx": 504,
    "specular_peak_L": 93.526,
-   "body_L_p99": 89.98,
-   "body_L_mean": 53.586,
+   "body_L_p99": 89.926,
+   "body_L_mean": 53.559,
    "lane_ring_L_mean": 27.065,
    "ink_rgb": [
-    71.4,
+    71.3,
     137.4,
     146.5
    ],
    "specular_over_lane_L": 66.461,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.2,
     79.4
    ],
-   "contrast_vs_plate": 2.151,
+   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate_withmagma": 2.149,
    "ring_rgb": [
     105.0,
     43.1,
     61.6
    ],
-   "contrast_vs_ring": 2.625
+   "contrast_vs_ring": 2.623
   },
   {
    "f": 12,
@@ -430,27 +477,30 @@
    "blink": false,
    "bodyPx": 506,
    "specular_peak_L": 92.58,
-   "body_L_p99": 90.185,
-   "body_L_mean": 53.861,
+   "body_L_p99": 89.943,
+   "body_L_mean": 53.838,
    "lane_ring_L_mean": 27.113,
    "ink_rgb": [
-    71.4,
-    138.3,
-    147.3
+    71.3,
+    138.2,
+    147.2
    ],
    "specular_over_lane_L": 65.467,
+   "magma_px": 0,
+   "lane_px": 506,
    "plate_rgb": [
     107.8,
     64.1,
     80.2
    ],
-   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate": 2.147,
+   "contrast_vs_plate_withmagma": 2.147,
    "ring_rgb": [
     104.9,
     43.4,
     62.3
    ],
-   "contrast_vs_ring": 2.646
+   "contrast_vs_ring": 2.644
   },
   {
    "f": 13,
@@ -461,27 +511,30 @@
    "blink": false,
    "bodyPx": 506,
    "specular_peak_L": 92.58,
-   "body_L_p99": 90.185,
-   "body_L_mean": 53.861,
+   "body_L_p99": 89.943,
+   "body_L_mean": 53.838,
    "lane_ring_L_mean": 27.113,
    "ink_rgb": [
-    71.4,
-    138.3,
-    147.3
+    71.3,
+    138.2,
+    147.2
    ],
    "specular_over_lane_L": 65.467,
+   "magma_px": 0,
+   "lane_px": 506,
    "plate_rgb": [
     107.8,
     64.1,
     80.2
    ],
-   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate": 2.147,
+   "contrast_vs_plate_withmagma": 2.147,
    "ring_rgb": [
     104.9,
     43.4,
     62.3
    ],
-   "contrast_vs_ring": 2.646
+   "contrast_vs_ring": 2.644
   },
   {
    "f": 14,
@@ -492,27 +545,30 @@
    "blink": false,
    "bodyPx": 506,
    "specular_peak_L": 92.58,
-   "body_L_p99": 90.185,
-   "body_L_mean": 53.861,
+   "body_L_p99": 89.943,
+   "body_L_mean": 53.838,
    "lane_ring_L_mean": 27.113,
    "ink_rgb": [
-    71.4,
-    138.3,
-    147.3
+    71.3,
+    138.2,
+    147.2
    ],
    "specular_over_lane_L": 65.467,
+   "magma_px": 0,
+   "lane_px": 506,
    "plate_rgb": [
     107.8,
     64.1,
     80.2
    ],
-   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate": 2.147,
+   "contrast_vs_plate_withmagma": 2.147,
    "ring_rgb": [
     104.9,
     43.4,
     62.3
    ],
-   "contrast_vs_ring": 2.646
+   "contrast_vs_ring": 2.644
   },
   {
    "f": 15,
@@ -523,27 +579,30 @@
    "blink": false,
    "bodyPx": 509,
    "specular_peak_L": 92.851,
-   "body_L_p99": 90.704,
-   "body_L_mean": 53.971,
+   "body_L_p99": 90.441,
+   "body_L_mean": 53.946,
    "lane_ring_L_mean": 27.106,
    "ink_rgb": [
     71.6,
-    138.7,
-    147.6
+    138.6,
+    147.5
    ],
    "specular_over_lane_L": 65.745,
+   "magma_px": 0,
+   "lane_px": 509,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.135,
+   "contrast_vs_plate": 2.134,
+   "contrast_vs_plate_withmagma": 2.134,
    "ring_rgb": [
     104.8,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.658
+   "contrast_vs_ring": 2.655
   },
   {
    "f": 16,
@@ -554,27 +613,30 @@
    "blink": false,
    "bodyPx": 509,
    "specular_peak_L": 92.851,
-   "body_L_p99": 90.704,
-   "body_L_mean": 53.971,
+   "body_L_p99": 90.441,
+   "body_L_mean": 53.946,
    "lane_ring_L_mean": 27.106,
    "ink_rgb": [
     71.6,
-    138.7,
-    147.6
+    138.6,
+    147.5
    ],
    "specular_over_lane_L": 65.745,
+   "magma_px": 0,
+   "lane_px": 509,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.135,
+   "contrast_vs_plate": 2.134,
+   "contrast_vs_plate_withmagma": 2.134,
    "ring_rgb": [
     104.8,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.658
+   "contrast_vs_ring": 2.655
   },
   {
    "f": 17,
@@ -585,27 +647,30 @@
    "blink": false,
    "bodyPx": 509,
    "specular_peak_L": 92.851,
-   "body_L_p99": 90.704,
-   "body_L_mean": 53.971,
+   "body_L_p99": 90.441,
+   "body_L_mean": 53.946,
    "lane_ring_L_mean": 27.106,
    "ink_rgb": [
     71.6,
-    138.7,
-    147.6
+    138.6,
+    147.5
    ],
    "specular_over_lane_L": 65.745,
+   "magma_px": 0,
+   "lane_px": 509,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.135,
+   "contrast_vs_plate": 2.134,
+   "contrast_vs_plate_withmagma": 2.134,
    "ring_rgb": [
     104.8,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.658
+   "contrast_vs_ring": 2.655
   },
   {
    "f": 18,
@@ -615,28 +680,31 @@
    "frame": 9,
    "blink": false,
    "bodyPx": 515,
-   "specular_peak_L": 92.877,
+   "specular_peak_L": 92.851,
    "body_L_p99": 89.106,
-   "body_L_mean": 53.74,
+   "body_L_mean": 53.718,
    "lane_ring_L_mean": 27.124,
    "ink_rgb": [
-    72.0,
-    137.9,
-    146.9
+    71.9,
+    137.8,
+    146.8
    ],
-   "specular_over_lane_L": 65.753,
+   "specular_over_lane_L": 65.727,
+   "magma_px": 0,
+   "lane_px": 515,
    "plate_rgb": [
     108.3,
     64.9,
     80.9
    ],
-   "contrast_vs_plate": 2.117,
+   "contrast_vs_plate": 2.116,
+   "contrast_vs_plate_withmagma": 2.116,
    "ring_rgb": [
     104.9,
     43.5,
     62.4
    ],
-   "contrast_vs_ring": 2.633
+   "contrast_vs_ring": 2.631
   },
   {
    "f": 19,
@@ -646,28 +714,31 @@
    "frame": 9,
    "blink": false,
    "bodyPx": 515,
-   "specular_peak_L": 92.877,
+   "specular_peak_L": 92.851,
    "body_L_p99": 89.106,
-   "body_L_mean": 53.74,
+   "body_L_mean": 53.718,
    "lane_ring_L_mean": 27.124,
    "ink_rgb": [
-    72.0,
-    137.9,
-    146.9
+    71.9,
+    137.8,
+    146.8
    ],
-   "specular_over_lane_L": 65.753,
+   "specular_over_lane_L": 65.727,
+   "magma_px": 0,
+   "lane_px": 515,
    "plate_rgb": [
     108.3,
     64.9,
     80.9
    ],
-   "contrast_vs_plate": 2.117,
+   "contrast_vs_plate": 2.116,
+   "contrast_vs_plate_withmagma": 2.116,
    "ring_rgb": [
     104.9,
     43.5,
     62.4
    ],
-   "contrast_vs_ring": 2.633
+   "contrast_vs_ring": 2.631
   },
   {
    "f": 20,
@@ -677,28 +748,31 @@
    "frame": 9,
    "blink": false,
    "bodyPx": 515,
-   "specular_peak_L": 92.877,
+   "specular_peak_L": 92.851,
    "body_L_p99": 89.106,
-   "body_L_mean": 53.74,
+   "body_L_mean": 53.718,
    "lane_ring_L_mean": 27.124,
    "ink_rgb": [
-    72.0,
-    137.9,
-    146.9
+    71.9,
+    137.8,
+    146.8
    ],
-   "specular_over_lane_L": 65.753,
+   "specular_over_lane_L": 65.727,
+   "magma_px": 0,
+   "lane_px": 515,
    "plate_rgb": [
     108.3,
     64.9,
     80.9
    ],
-   "contrast_vs_plate": 2.117,
+   "contrast_vs_plate": 2.116,
+   "contrast_vs_plate_withmagma": 2.116,
    "ring_rgb": [
     104.9,
     43.5,
     62.4
    ],
-   "contrast_vs_ring": 2.633
+   "contrast_vs_ring": 2.631
   },
   {
    "f": 21,
@@ -709,27 +783,30 @@
    "blink": false,
    "bodyPx": 510,
    "specular_peak_L": 92.851,
-   "body_L_p99": 89.797,
-   "body_L_mean": 53.902,
+   "body_L_p99": 89.525,
+   "body_L_mean": 53.876,
    "lane_ring_L_mean": 27.071,
    "ink_rgb": [
-    71.7,
-    138.4,
-    147.4
+    71.6,
+    138.3,
+    147.3
    ],
    "specular_over_lane_L": 65.78,
+   "magma_px": 0,
+   "lane_px": 510,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.13,
+   "contrast_vs_plate": 2.128,
+   "contrast_vs_plate_withmagma": 2.128,
    "ring_rgb": [
     104.7,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.654
+   "contrast_vs_ring": 2.651
   },
   {
    "f": 22,
@@ -740,27 +817,30 @@
    "blink": false,
    "bodyPx": 510,
    "specular_peak_L": 92.851,
-   "body_L_p99": 89.797,
-   "body_L_mean": 53.902,
+   "body_L_p99": 89.525,
+   "body_L_mean": 53.876,
    "lane_ring_L_mean": 27.071,
    "ink_rgb": [
-    71.7,
-    138.4,
-    147.4
+    71.6,
+    138.3,
+    147.3
    ],
    "specular_over_lane_L": 65.78,
+   "magma_px": 0,
+   "lane_px": 510,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.13,
+   "contrast_vs_plate": 2.128,
+   "contrast_vs_plate_withmagma": 2.128,
    "ring_rgb": [
     104.7,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.654
+   "contrast_vs_ring": 2.651
   },
   {
    "f": 23,
@@ -771,27 +851,30 @@
    "blink": false,
    "bodyPx": 507,
    "specular_peak_L": 94.354,
-   "body_L_p99": 90.147,
-   "body_L_mean": 53.751,
+   "body_L_p99": 89.908,
+   "body_L_mean": 53.725,
    "lane_ring_L_mean": 27.066,
    "ink_rgb": [
     71.3,
-    138.0,
-    147.0
+    137.9,
+    146.9
    ],
    "specular_over_lane_L": 67.288,
+   "magma_px": 0,
+   "lane_px": 507,
    "plate_rgb": [
     108.0,
     64.3,
     80.3
    ],
-   "contrast_vs_plate": 2.135,
+   "contrast_vs_plate": 2.133,
+   "contrast_vs_plate_withmagma": 2.133,
    "ring_rgb": [
     104.8,
     43.3,
     62.2
    ],
-   "contrast_vs_ring": 2.64
+   "contrast_vs_ring": 2.638
   },
   {
    "f": 24,
@@ -802,27 +885,30 @@
    "blink": false,
    "bodyPx": 507,
    "specular_peak_L": 94.354,
-   "body_L_p99": 90.147,
-   "body_L_mean": 53.751,
+   "body_L_p99": 89.908,
+   "body_L_mean": 53.725,
    "lane_ring_L_mean": 27.066,
    "ink_rgb": [
     71.3,
-    138.0,
-    147.0
+    137.9,
+    146.9
    ],
    "specular_over_lane_L": 67.288,
+   "magma_px": 0,
+   "lane_px": 507,
    "plate_rgb": [
     108.0,
     64.3,
     80.3
    ],
-   "contrast_vs_plate": 2.135,
+   "contrast_vs_plate": 2.133,
+   "contrast_vs_plate_withmagma": 2.133,
    "ring_rgb": [
     104.8,
     43.3,
     62.2
    ],
-   "contrast_vs_ring": 2.64
+   "contrast_vs_ring": 2.638
   },
   {
    "f": 25,
@@ -833,27 +919,30 @@
    "blink": false,
    "bodyPx": 507,
    "specular_peak_L": 94.354,
-   "body_L_p99": 90.147,
-   "body_L_mean": 53.751,
+   "body_L_p99": 89.908,
+   "body_L_mean": 53.725,
    "lane_ring_L_mean": 27.066,
    "ink_rgb": [
     71.3,
-    138.0,
-    147.0
+    137.9,
+    146.9
    ],
    "specular_over_lane_L": 67.288,
+   "magma_px": 0,
+   "lane_px": 507,
    "plate_rgb": [
     108.0,
     64.3,
     80.3
    ],
-   "contrast_vs_plate": 2.135,
+   "contrast_vs_plate": 2.133,
+   "contrast_vs_plate_withmagma": 2.133,
    "ring_rgb": [
     104.8,
     43.3,
     62.2
    ],
-   "contrast_vs_ring": 2.64
+   "contrast_vs_ring": 2.638
   },
   {
    "f": 26,
@@ -864,27 +953,30 @@
    "blink": false,
    "bodyPx": 504,
    "specular_peak_L": 93.526,
-   "body_L_p99": 90.139,
-   "body_L_mean": 53.559,
+   "body_L_p99": 90.137,
+   "body_L_mean": 53.531,
    "lane_ring_L_mean": 27.02,
    "ink_rgb": [
-    71.4,
+    71.3,
     137.3,
     146.4
    ],
    "specular_over_lane_L": 66.506,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.1,
     79.3
    ],
-   "contrast_vs_plate": 2.153,
+   "contrast_vs_plate": 2.151,
+   "contrast_vs_plate_withmagma": 2.151,
    "ring_rgb": [
     104.9,
     43.0,
     61.6
    ],
-   "contrast_vs_ring": 2.627
+   "contrast_vs_ring": 2.624
   },
   {
    "f": 27,
@@ -895,27 +987,30 @@
    "blink": false,
    "bodyPx": 504,
    "specular_peak_L": 93.526,
-   "body_L_p99": 90.139,
-   "body_L_mean": 53.559,
+   "body_L_p99": 90.137,
+   "body_L_mean": 53.531,
    "lane_ring_L_mean": 27.02,
    "ink_rgb": [
-    71.4,
+    71.3,
     137.3,
     146.4
    ],
    "specular_over_lane_L": 66.506,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.1,
     79.3
    ],
-   "contrast_vs_plate": 2.153,
+   "contrast_vs_plate": 2.151,
+   "contrast_vs_plate_withmagma": 2.151,
    "ring_rgb": [
     104.9,
     43.0,
     61.6
    ],
-   "contrast_vs_ring": 2.627
+   "contrast_vs_ring": 2.624
   },
   {
    "f": 28,
@@ -926,27 +1021,30 @@
    "blink": false,
    "bodyPx": 504,
    "specular_peak_L": 93.526,
-   "body_L_p99": 90.139,
-   "body_L_mean": 53.559,
+   "body_L_p99": 90.137,
+   "body_L_mean": 53.531,
    "lane_ring_L_mean": 27.02,
    "ink_rgb": [
-    71.4,
+    71.3,
     137.3,
     146.4
    ],
    "specular_over_lane_L": 66.506,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.1,
     79.3
    ],
-   "contrast_vs_plate": 2.153,
+   "contrast_vs_plate": 2.151,
+   "contrast_vs_plate_withmagma": 2.151,
    "ring_rgb": [
     104.9,
     43.0,
     61.6
    ],
-   "contrast_vs_ring": 2.627
+   "contrast_vs_ring": 2.624
   },
   {
    "f": 29,
@@ -956,28 +1054,31 @@
    "frame": 1,
    "blink": false,
    "bodyPx": 500,
-   "specular_peak_L": 93.526,
+   "specular_peak_L": 93.501,
    "body_L_p99": 88.549,
-   "body_L_mean": 53.397,
+   "body_L_mean": 53.363,
    "lane_ring_L_mean": 26.608,
    "ink_rgb": [
-    71.1,
-    136.9,
+    71.0,
+    136.8,
     146.1
    ],
-   "specular_over_lane_L": 66.918,
+   "specular_over_lane_L": 66.893,
+   "magma_px": 0,
+   "lane_px": 500,
    "plate_rgb": [
     106.6,
     61.8,
     78.7
    ],
-   "contrast_vs_plate": 2.175,
+   "contrast_vs_plate": 2.172,
+   "contrast_vs_plate_withmagma": 2.172,
    "ring_rgb": [
     103.5,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.65
+   "contrast_vs_ring": 2.647
   },
   {
    "f": 30,
@@ -987,28 +1088,31 @@
    "frame": 1,
    "blink": false,
    "bodyPx": 500,
-   "specular_peak_L": 93.526,
+   "specular_peak_L": 93.501,
    "body_L_p99": 88.549,
-   "body_L_mean": 53.397,
+   "body_L_mean": 53.363,
    "lane_ring_L_mean": 26.608,
    "ink_rgb": [
-    71.1,
-    136.9,
+    71.0,
+    136.8,
     146.1
    ],
-   "specular_over_lane_L": 66.918,
+   "specular_over_lane_L": 66.893,
+   "magma_px": 0,
+   "lane_px": 500,
    "plate_rgb": [
     106.6,
     61.8,
     78.7
    ],
-   "contrast_vs_plate": 2.175,
+   "contrast_vs_plate": 2.172,
+   "contrast_vs_plate_withmagma": 2.172,
    "ring_rgb": [
     103.5,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.65
+   "contrast_vs_ring": 2.647
   },
   {
    "f": 31,
@@ -1018,28 +1122,31 @@
    "frame": 1,
    "blink": false,
    "bodyPx": 500,
-   "specular_peak_L": 93.526,
+   "specular_peak_L": 93.501,
    "body_L_p99": 88.549,
-   "body_L_mean": 53.397,
+   "body_L_mean": 53.363,
    "lane_ring_L_mean": 26.608,
    "ink_rgb": [
-    71.1,
-    136.9,
+    71.0,
+    136.8,
     146.1
    ],
-   "specular_over_lane_L": 66.918,
+   "specular_over_lane_L": 66.893,
+   "magma_px": 0,
+   "lane_px": 500,
    "plate_rgb": [
     106.6,
     61.8,
     78.7
    ],
-   "contrast_vs_plate": 2.175,
+   "contrast_vs_plate": 2.172,
+   "contrast_vs_plate_withmagma": 2.172,
    "ring_rgb": [
     103.5,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.65
+   "contrast_vs_ring": 2.647
   },
   {
    "f": 32,
@@ -1051,26 +1158,29 @@
    "bodyPx": 492,
    "specular_peak_L": 91.371,
    "body_L_p99": 89.349,
-   "body_L_mean": 53.479,
+   "body_L_mean": 53.454,
    "lane_ring_L_mean": 26.599,
    "ink_rgb": [
-    70.5,
-    137.3,
-    146.5
+    70.4,
+    137.2,
+    146.4
    ],
    "specular_over_lane_L": 64.772,
+   "magma_px": 0,
+   "lane_px": 492,
    "plate_rgb": [
     106.3,
     61.4,
     78.5
    ],
-   "contrast_vs_plate": 2.194,
+   "contrast_vs_plate": 2.192,
+   "contrast_vs_plate_withmagma": 2.192,
    "ring_rgb": [
     103.5,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.66
+   "contrast_vs_ring": 2.657
   },
   {
    "f": 33,
@@ -1082,26 +1192,29 @@
    "bodyPx": 492,
    "specular_peak_L": 91.371,
    "body_L_p99": 89.349,
-   "body_L_mean": 53.479,
+   "body_L_mean": 53.454,
    "lane_ring_L_mean": 26.599,
    "ink_rgb": [
-    70.5,
-    137.3,
-    146.5
+    70.4,
+    137.2,
+    146.4
    ],
    "specular_over_lane_L": 64.772,
+   "magma_px": 0,
+   "lane_px": 492,
    "plate_rgb": [
     106.3,
     61.4,
     78.5
    ],
-   "contrast_vs_plate": 2.194,
+   "contrast_vs_plate": 2.192,
+   "contrast_vs_plate_withmagma": 2.192,
    "ring_rgb": [
     103.5,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.66
+   "contrast_vs_ring": 2.657
   },
   {
    "f": 34,
@@ -1113,26 +1226,29 @@
    "bodyPx": 486,
    "specular_peak_L": 92.152,
    "body_L_p99": 89.575,
-   "body_L_mean": 53.573,
+   "body_L_mean": 53.534,
    "lane_ring_L_mean": 26.595,
    "ink_rgb": [
-    69.8,
-    137.7,
-    146.9
+    69.7,
+    137.6,
+    146.8
    ],
    "specular_over_lane_L": 65.557,
+   "magma_px": 0,
+   "lane_px": 486,
    "plate_rgb": [
     105.5,
     60.5,
     78.3
    ],
-   "contrast_vs_plate": 2.23,
+   "contrast_vs_plate": 2.227,
+   "contrast_vs_plate_withmagma": 2.227,
    "ring_rgb": [
     103.4,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.67
+   "contrast_vs_ring": 2.667
   },
   {
    "f": 35,
@@ -1144,26 +1260,29 @@
    "bodyPx": 486,
    "specular_peak_L": 92.152,
    "body_L_p99": 89.575,
-   "body_L_mean": 53.573,
+   "body_L_mean": 53.534,
    "lane_ring_L_mean": 26.595,
    "ink_rgb": [
-    69.8,
-    137.7,
-    146.9
+    69.7,
+    137.6,
+    146.8
    ],
    "specular_over_lane_L": 65.557,
+   "magma_px": 0,
+   "lane_px": 486,
    "plate_rgb": [
     105.5,
     60.5,
     78.3
    ],
-   "contrast_vs_plate": 2.23,
+   "contrast_vs_plate": 2.227,
+   "contrast_vs_plate_withmagma": 2.227,
    "ring_rgb": [
     103.4,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.67
+   "contrast_vs_ring": 2.667
   },
   {
    "f": 36,
@@ -1175,26 +1294,29 @@
    "bodyPx": 486,
    "specular_peak_L": 92.152,
    "body_L_p99": 89.575,
-   "body_L_mean": 53.573,
+   "body_L_mean": 53.534,
    "lane_ring_L_mean": 26.595,
    "ink_rgb": [
-    69.8,
-    137.7,
-    146.9
+    69.7,
+    137.6,
+    146.8
    ],
    "specular_over_lane_L": 65.557,
+   "magma_px": 0,
+   "lane_px": 486,
    "plate_rgb": [
     105.5,
     60.5,
     78.3
    ],
-   "contrast_vs_plate": 2.23,
+   "contrast_vs_plate": 2.227,
+   "contrast_vs_plate_withmagma": 2.227,
    "ring_rgb": [
     103.4,
     42.2,
     60.9
    ],
-   "contrast_vs_ring": 2.67
+   "contrast_vs_ring": 2.667
   },
   {
    "f": 37,
@@ -1206,26 +1328,29 @@
    "bodyPx": 492,
    "specular_peak_L": 91.371,
    "body_L_p99": 89.17,
-   "body_L_mean": 53.516,
+   "body_L_mean": 53.493,
    "lane_ring_L_mean": 26.631,
    "ink_rgb": [
-    70.6,
-    137.4,
-    146.6
+    70.5,
+    137.3,
+    146.5
    ],
    "specular_over_lane_L": 64.74,
+   "magma_px": 0,
+   "lane_px": 492,
    "plate_rgb": [
     106.4,
     61.6,
     78.5
    ],
-   "contrast_vs_plate": 2.191,
+   "contrast_vs_plate": 2.189,
+   "contrast_vs_plate_withmagma": 2.189,
    "ring_rgb": [
     103.6,
     42.3,
     60.9
    ],
-   "contrast_vs_ring": 2.66
+   "contrast_vs_ring": 2.658
   },
   {
    "f": 38,
@@ -1237,26 +1362,29 @@
    "bodyPx": 492,
    "specular_peak_L": 91.371,
    "body_L_p99": 89.17,
-   "body_L_mean": 53.516,
+   "body_L_mean": 53.493,
    "lane_ring_L_mean": 26.631,
    "ink_rgb": [
-    70.6,
-    137.4,
-    146.6
+    70.5,
+    137.3,
+    146.5
    ],
    "specular_over_lane_L": 64.74,
+   "magma_px": 0,
+   "lane_px": 492,
    "plate_rgb": [
     106.4,
     61.6,
     78.5
    ],
-   "contrast_vs_plate": 2.191,
+   "contrast_vs_plate": 2.189,
+   "contrast_vs_plate_withmagma": 2.189,
    "ring_rgb": [
     103.6,
     42.3,
     60.9
    ],
-   "contrast_vs_ring": 2.66
+   "contrast_vs_ring": 2.658
   },
   {
    "f": 39,
@@ -1268,26 +1396,29 @@
    "bodyPx": 492,
    "specular_peak_L": 91.371,
    "body_L_p99": 89.17,
-   "body_L_mean": 53.516,
+   "body_L_mean": 53.493,
    "lane_ring_L_mean": 26.631,
    "ink_rgb": [
-    70.6,
-    137.4,
-    146.6
+    70.5,
+    137.3,
+    146.5
    ],
    "specular_over_lane_L": 64.74,
+   "magma_px": 0,
+   "lane_px": 492,
    "plate_rgb": [
     106.4,
     61.6,
     78.5
    ],
-   "contrast_vs_plate": 2.191,
+   "contrast_vs_plate": 2.189,
+   "contrast_vs_plate_withmagma": 2.189,
    "ring_rgb": [
     103.6,
     42.3,
     60.9
    ],
-   "contrast_vs_ring": 2.66
+   "contrast_vs_ring": 2.658
   },
   {
    "f": 40,
@@ -1297,28 +1428,31 @@
    "frame": 5,
    "blink": false,
    "bodyPx": 500,
-   "specular_peak_L": 93.526,
+   "specular_peak_L": 93.501,
    "body_L_p99": 89.149,
-   "body_L_mean": 53.446,
+   "body_L_mean": 53.418,
    "lane_ring_L_mean": 26.689,
    "ink_rgb": [
     71.1,
-    137.1,
+    137.0,
     146.2
    ],
-   "specular_over_lane_L": 66.837,
+   "specular_over_lane_L": 66.812,
+   "magma_px": 0,
+   "lane_px": 500,
    "plate_rgb": [
     106.6,
     61.8,
     78.7
    ],
-   "contrast_vs_plate": 2.178,
+   "contrast_vs_plate": 2.176,
+   "contrast_vs_plate_withmagma": 2.176,
    "ring_rgb": [
     103.8,
     42.4,
     61.0
    ],
-   "contrast_vs_ring": 2.647
+   "contrast_vs_ring": 2.645
   },
   {
    "f": 41,
@@ -1328,28 +1462,31 @@
    "frame": 5,
    "blink": false,
    "bodyPx": 500,
-   "specular_peak_L": 93.526,
+   "specular_peak_L": 93.501,
    "body_L_p99": 89.149,
-   "body_L_mean": 53.446,
+   "body_L_mean": 53.418,
    "lane_ring_L_mean": 26.689,
    "ink_rgb": [
     71.1,
-    137.1,
+    137.0,
     146.2
    ],
-   "specular_over_lane_L": 66.837,
+   "specular_over_lane_L": 66.812,
+   "magma_px": 0,
+   "lane_px": 500,
    "plate_rgb": [
     106.6,
     61.8,
     78.7
    ],
-   "contrast_vs_plate": 2.178,
+   "contrast_vs_plate": 2.176,
+   "contrast_vs_plate_withmagma": 2.176,
    "ring_rgb": [
     103.8,
     42.4,
     61.0
    ],
-   "contrast_vs_ring": 2.647
+   "contrast_vs_ring": 2.645
   },
   {
    "f": 42,
@@ -1359,28 +1496,31 @@
    "frame": 5,
    "blink": false,
    "bodyPx": 500,
-   "specular_peak_L": 93.526,
+   "specular_peak_L": 93.501,
    "body_L_p99": 89.149,
-   "body_L_mean": 53.446,
+   "body_L_mean": 53.418,
    "lane_ring_L_mean": 26.689,
    "ink_rgb": [
     71.1,
-    137.1,
+    137.0,
     146.2
    ],
-   "specular_over_lane_L": 66.837,
+   "specular_over_lane_L": 66.812,
+   "magma_px": 0,
+   "lane_px": 500,
    "plate_rgb": [
     106.6,
     61.8,
     78.7
    ],
-   "contrast_vs_plate": 2.178,
+   "contrast_vs_plate": 2.176,
+   "contrast_vs_plate_withmagma": 2.176,
    "ring_rgb": [
     103.8,
     42.4,
     61.0
    ],
-   "contrast_vs_ring": 2.647
+   "contrast_vs_ring": 2.645
   },
   {
    "f": 43,
@@ -1391,27 +1531,30 @@
    "blink": false,
    "bodyPx": 504,
    "specular_peak_L": 93.526,
-   "body_L_p99": 89.98,
-   "body_L_mean": 53.586,
+   "body_L_p99": 89.926,
+   "body_L_mean": 53.559,
    "lane_ring_L_mean": 27.065,
    "ink_rgb": [
-    71.4,
+    71.3,
     137.4,
     146.5
    ],
    "specular_over_lane_L": 66.461,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.2,
     79.4
    ],
-   "contrast_vs_plate": 2.151,
+   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate_withmagma": 2.149,
    "ring_rgb": [
     105.0,
     43.1,
     61.6
    ],
-   "contrast_vs_ring": 2.625
+   "contrast_vs_ring": 2.623
   },
   {
    "f": 44,
@@ -1422,27 +1565,30 @@
    "blink": false,
    "bodyPx": 504,
    "specular_peak_L": 93.526,
-   "body_L_p99": 89.98,
-   "body_L_mean": 53.586,
+   "body_L_p99": 89.926,
+   "body_L_mean": 53.559,
    "lane_ring_L_mean": 27.065,
    "ink_rgb": [
-    71.4,
+    71.3,
     137.4,
     146.5
    ],
    "specular_over_lane_L": 66.461,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.2,
     79.4
    ],
-   "contrast_vs_plate": 2.151,
+   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate_withmagma": 2.149,
    "ring_rgb": [
     105.0,
     43.1,
     61.6
    ],
-   "contrast_vs_ring": 2.625
+   "contrast_vs_ring": 2.623
   },
   {
    "f": 45,
@@ -1453,27 +1599,30 @@
    "blink": false,
    "bodyPx": 504,
    "specular_peak_L": 93.526,
-   "body_L_p99": 89.98,
-   "body_L_mean": 53.586,
+   "body_L_p99": 89.926,
+   "body_L_mean": 53.559,
    "lane_ring_L_mean": 27.065,
    "ink_rgb": [
-    71.4,
+    71.3,
     137.4,
     146.5
    ],
    "specular_over_lane_L": 66.461,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.2,
     79.4
    ],
-   "contrast_vs_plate": 2.151,
+   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate_withmagma": 2.149,
    "ring_rgb": [
     105.0,
     43.1,
     61.6
    ],
-   "contrast_vs_ring": 2.625
+   "contrast_vs_ring": 2.623
   },
   {
    "f": 46,
@@ -1484,27 +1633,30 @@
    "blink": false,
    "bodyPx": 506,
    "specular_peak_L": 92.58,
-   "body_L_p99": 90.185,
-   "body_L_mean": 53.861,
+   "body_L_p99": 89.943,
+   "body_L_mean": 53.838,
    "lane_ring_L_mean": 27.113,
    "ink_rgb": [
-    71.4,
-    138.3,
-    147.3
+    71.3,
+    138.2,
+    147.2
    ],
    "specular_over_lane_L": 65.467,
+   "magma_px": 0,
+   "lane_px": 506,
    "plate_rgb": [
     107.8,
     64.1,
     80.2
    ],
-   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate": 2.147,
+   "contrast_vs_plate_withmagma": 2.147,
    "ring_rgb": [
     104.9,
     43.4,
     62.3
    ],
-   "contrast_vs_ring": 2.646
+   "contrast_vs_ring": 2.644
   },
   {
    "f": 47,
@@ -1516,26 +1668,29 @@
    "bodyPx": 506,
    "specular_peak_L": 92.58,
    "body_L_p99": 89.202,
-   "body_L_mean": 53.865,
+   "body_L_mean": 53.848,
    "lane_ring_L_mean": 27.113,
    "ink_rgb": [
     69.4,
-    138.6,
+    138.5,
     147.7
    ],
    "specular_over_lane_L": 65.467,
+   "magma_px": 0,
+   "lane_px": 506,
    "plate_rgb": [
     107.8,
     64.1,
     80.2
    ],
-   "contrast_vs_plate": 2.15,
+   "contrast_vs_plate": 2.149,
+   "contrast_vs_plate_withmagma": 2.149,
    "ring_rgb": [
     104.9,
     43.4,
     62.3
    ],
-   "contrast_vs_ring": 2.648
+   "contrast_vs_ring": 2.646
   },
   {
    "f": 48,
@@ -1546,27 +1701,30 @@
    "blink": true,
    "bodyPx": 509,
    "specular_peak_L": 92.851,
-   "body_L_p99": 90.704,
-   "body_L_mean": 54.096,
+   "body_L_p99": 90.441,
+   "body_L_mean": 54.078,
    "lane_ring_L_mean": 27.106,
    "ink_rgb": [
     69.3,
     139.3,
-    148.5
+    148.4
    ],
    "specular_over_lane_L": 65.745,
+   "magma_px": 0,
+   "lane_px": 509,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.146,
+   "contrast_vs_plate": 2.145,
+   "contrast_vs_plate_withmagma": 2.145,
    "ring_rgb": [
     104.8,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.671
+   "contrast_vs_ring": 2.669
   },
   {
    "f": 49,
@@ -1577,27 +1735,30 @@
    "blink": true,
    "bodyPx": 509,
    "specular_peak_L": 92.851,
-   "body_L_p99": 90.704,
-   "body_L_mean": 53.8,
+   "body_L_p99": 90.441,
+   "body_L_mean": 53.783,
    "lane_ring_L_mean": 27.106,
    "ink_rgb": [
     67.4,
-    138.7,
-    147.9
+    138.6,
+    147.8
    ],
    "specular_over_lane_L": 65.745,
+   "magma_px": 0,
+   "lane_px": 509,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.124,
+   "contrast_vs_plate": 2.123,
+   "contrast_vs_plate_withmagma": 2.123,
    "ring_rgb": [
     104.8,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.644
+   "contrast_vs_ring": 2.642
   },
   {
    "f": 50,
@@ -1608,27 +1769,30 @@
    "blink": true,
    "bodyPx": 509,
    "specular_peak_L": 92.851,
-   "body_L_p99": 90.704,
-   "body_L_mean": 53.673,
+   "body_L_p99": 90.441,
+   "body_L_mean": 53.655,
    "lane_ring_L_mean": 27.106,
    "ink_rgb": [
     67.5,
-    138.3,
+    138.2,
     147.5
    ],
    "specular_over_lane_L": 65.745,
+   "magma_px": 0,
+   "lane_px": 509,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.115,
+   "contrast_vs_plate": 2.113,
+   "contrast_vs_plate_withmagma": 2.113,
    "ring_rgb": [
     104.8,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.632
+   "contrast_vs_ring": 2.63
   },
   {
    "f": 51,
@@ -1638,28 +1802,31 @@
    "frame": 9,
    "blink": false,
    "bodyPx": 515,
-   "specular_peak_L": 92.877,
+   "specular_peak_L": 92.851,
    "body_L_p99": 89.106,
-   "body_L_mean": 53.74,
+   "body_L_mean": 53.718,
    "lane_ring_L_mean": 27.124,
    "ink_rgb": [
-    72.0,
-    137.9,
-    146.9
+    71.9,
+    137.8,
+    146.8
    ],
-   "specular_over_lane_L": 65.753,
+   "specular_over_lane_L": 65.727,
+   "magma_px": 0,
+   "lane_px": 515,
    "plate_rgb": [
     108.3,
     64.9,
     80.9
    ],
-   "contrast_vs_plate": 2.117,
+   "contrast_vs_plate": 2.116,
+   "contrast_vs_plate_withmagma": 2.116,
    "ring_rgb": [
     104.9,
     43.5,
     62.4
    ],
-   "contrast_vs_ring": 2.633
+   "contrast_vs_ring": 2.631
   },
   {
    "f": 52,
@@ -1669,28 +1836,31 @@
    "frame": 9,
    "blink": false,
    "bodyPx": 515,
-   "specular_peak_L": 92.877,
+   "specular_peak_L": 92.851,
    "body_L_p99": 89.106,
-   "body_L_mean": 53.74,
+   "body_L_mean": 53.718,
    "lane_ring_L_mean": 27.124,
    "ink_rgb": [
-    72.0,
-    137.9,
-    146.9
+    71.9,
+    137.8,
+    146.8
    ],
-   "specular_over_lane_L": 65.753,
+   "specular_over_lane_L": 65.727,
+   "magma_px": 0,
+   "lane_px": 515,
    "plate_rgb": [
     108.3,
     64.9,
     80.9
    ],
-   "contrast_vs_plate": 2.117,
+   "contrast_vs_plate": 2.116,
+   "contrast_vs_plate_withmagma": 2.116,
    "ring_rgb": [
     104.9,
     43.5,
     62.4
    ],
-   "contrast_vs_ring": 2.633
+   "contrast_vs_ring": 2.631
   },
   {
    "f": 53,
@@ -1700,28 +1870,31 @@
    "frame": 9,
    "blink": false,
    "bodyPx": 515,
-   "specular_peak_L": 92.877,
+   "specular_peak_L": 92.851,
    "body_L_p99": 89.106,
-   "body_L_mean": 53.74,
+   "body_L_mean": 53.718,
    "lane_ring_L_mean": 27.124,
    "ink_rgb": [
-    72.0,
-    137.9,
-    146.9
+    71.9,
+    137.8,
+    146.8
    ],
-   "specular_over_lane_L": 65.753,
+   "specular_over_lane_L": 65.727,
+   "magma_px": 0,
+   "lane_px": 515,
    "plate_rgb": [
     108.3,
     64.9,
     80.9
    ],
-   "contrast_vs_plate": 2.117,
+   "contrast_vs_plate": 2.116,
+   "contrast_vs_plate_withmagma": 2.116,
    "ring_rgb": [
     104.9,
     43.5,
     62.4
    ],
-   "contrast_vs_ring": 2.633
+   "contrast_vs_ring": 2.631
   },
   {
    "f": 54,
@@ -1732,27 +1905,30 @@
    "blink": false,
    "bodyPx": 510,
    "specular_peak_L": 92.851,
-   "body_L_p99": 89.797,
-   "body_L_mean": 53.902,
+   "body_L_p99": 89.525,
+   "body_L_mean": 53.876,
    "lane_ring_L_mean": 27.071,
    "ink_rgb": [
-    71.7,
-    138.4,
-    147.4
+    71.6,
+    138.3,
+    147.3
    ],
    "specular_over_lane_L": 65.78,
+   "magma_px": 0,
+   "lane_px": 510,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.13,
+   "contrast_vs_plate": 2.128,
+   "contrast_vs_plate_withmagma": 2.128,
    "ring_rgb": [
     104.7,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.654
+   "contrast_vs_ring": 2.651
   },
   {
    "f": 55,
@@ -1772,12 +1948,15 @@
     145.7
    ],
    "specular_over_lane_L": 66.882,
+   "magma_px": 0,
+   "lane_px": 502,
    "plate_rgb": [
     107.1,
     62.5,
     79.0
    ],
    "contrast_vs_plate": 2.149,
+   "contrast_vs_plate_withmagma": 2.149,
    "ring_rgb": [
     104.8,
     42.9,
@@ -1803,12 +1982,15 @@
     145.0
    ],
    "specular_over_lane_L": 65.078,
+   "magma_px": 0,
+   "lane_px": 505,
    "plate_rgb": [
     107.6,
     63.4,
     79.6
    ],
    "contrast_vs_plate": 2.101,
+   "contrast_vs_plate_withmagma": 2.101,
    "ring_rgb": [
     103.0,
     42.7,
@@ -1834,12 +2016,15 @@
     145.1
    ],
    "specular_over_lane_L": 63.957,
+   "magma_px": 0,
+   "lane_px": 501,
    "plate_rgb": [
     107.4,
     63.0,
     79.2
    ],
    "contrast_vs_plate": 2.113,
+   "contrast_vs_plate_withmagma": 2.113,
    "ring_rgb": [
     105.7,
     43.4,
@@ -1865,12 +2050,15 @@
     145.5
    ],
    "specular_over_lane_L": 66.954,
+   "magma_px": 0,
+   "lane_px": 503,
    "plate_rgb": [
     106.8,
     62.0,
     78.8
    ],
    "contrast_vs_plate": 2.155,
+   "contrast_vs_plate_withmagma": 2.155,
    "ring_rgb": [
     104.6,
     42.7,
@@ -1896,12 +2084,15 @@
     145.0
    ],
    "specular_over_lane_L": 64.198,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.6,
     63.6,
     79.7
    ],
    "contrast_vs_plate": 2.095,
+   "contrast_vs_plate_withmagma": 2.095,
    "ring_rgb": [
     103.1,
     42.7,
@@ -1927,12 +2118,15 @@
     144.9
    ],
    "specular_over_lane_L": 63.994,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.5,
     63.1,
     79.3
    ],
    "contrast_vs_plate": 2.103,
+   "contrast_vs_plate_withmagma": 2.103,
    "ring_rgb": [
     105.7,
     43.4,
@@ -1958,12 +2152,15 @@
     145.6
    ],
    "specular_over_lane_L": 66.814,
+   "magma_px": 0,
+   "lane_px": 503,
    "plate_rgb": [
     107.3,
     62.8,
     79.1
    ],
    "contrast_vs_plate": 2.138,
+   "contrast_vs_plate_withmagma": 2.138,
    "ring_rgb": [
     105.0,
     43.0,
@@ -1989,12 +2186,15 @@
     145.3
    ],
    "specular_over_lane_L": 64.211,
+   "magma_px": 0,
+   "lane_px": 505,
    "plate_rgb": [
     107.6,
     63.8,
     79.9
    ],
    "contrast_vs_plate": 2.105,
+   "contrast_vs_plate_withmagma": 2.105,
    "ring_rgb": [
     103.0,
     42.7,
@@ -2020,12 +2220,15 @@
     145.5
    ],
    "specular_over_lane_L": 63.156,
+   "magma_px": 0,
+   "lane_px": 503,
    "plate_rgb": [
     107.5,
     63.4,
     79.5
    ],
    "contrast_vs_plate": 2.115,
+   "contrast_vs_plate_withmagma": 2.115,
    "ring_rgb": [
     105.8,
     43.4,
@@ -2051,12 +2254,15 @@
     145.9
    ],
    "specular_over_lane_L": 66.841,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.1,
     79.3
    ],
    "contrast_vs_plate": 2.14,
+   "contrast_vs_plate_withmagma": 2.14,
    "ring_rgb": [
     104.9,
     42.9,
@@ -2082,12 +2288,15 @@
     145.8
    ],
    "specular_over_lane_L": 65.44,
+   "magma_px": 0,
+   "lane_px": 502,
    "plate_rgb": [
     107.6,
     63.7,
     79.8
    ],
    "contrast_vs_plate": 2.119,
+   "contrast_vs_plate_withmagma": 2.119,
    "ring_rgb": [
     103.1,
     42.7,
@@ -2113,12 +2322,15 @@
     145.5
    ],
    "specular_over_lane_L": 64.319,
+   "magma_px": 0,
+   "lane_px": 502,
    "plate_rgb": [
     107.5,
     63.3,
     79.4
    ],
    "contrast_vs_plate": 2.119,
+   "contrast_vs_plate_withmagma": 2.119,
    "ring_rgb": [
     105.6,
     43.4,
@@ -2144,12 +2356,15 @@
     145.7
    ],
    "specular_over_lane_L": 66.882,
+   "magma_px": 0,
+   "lane_px": 502,
    "plate_rgb": [
     107.1,
     62.5,
     79.0
    ],
    "contrast_vs_plate": 2.149,
+   "contrast_vs_plate_withmagma": 2.149,
    "ring_rgb": [
     104.8,
     42.9,
@@ -2175,12 +2390,15 @@
     145.0
    ],
    "specular_over_lane_L": 65.078,
+   "magma_px": 0,
+   "lane_px": 505,
    "plate_rgb": [
     107.6,
     63.4,
     79.6
    ],
    "contrast_vs_plate": 2.101,
+   "contrast_vs_plate_withmagma": 2.101,
    "ring_rgb": [
     103.0,
     42.7,
@@ -2206,12 +2424,15 @@
     145.1
    ],
    "specular_over_lane_L": 63.957,
+   "magma_px": 0,
+   "lane_px": 501,
    "plate_rgb": [
     107.4,
     63.0,
     79.2
    ],
    "contrast_vs_plate": 2.113,
+   "contrast_vs_plate_withmagma": 2.113,
    "ring_rgb": [
     105.7,
     43.4,
@@ -2237,12 +2458,15 @@
     145.5
    ],
    "specular_over_lane_L": 66.954,
+   "magma_px": 0,
+   "lane_px": 503,
    "plate_rgb": [
     106.8,
     62.0,
     78.8
    ],
    "contrast_vs_plate": 2.155,
+   "contrast_vs_plate_withmagma": 2.155,
    "ring_rgb": [
     104.6,
     42.7,
@@ -2268,12 +2492,15 @@
     145.0
    ],
    "specular_over_lane_L": 64.198,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.6,
     63.6,
     79.7
    ],
    "contrast_vs_plate": 2.095,
+   "contrast_vs_plate_withmagma": 2.095,
    "ring_rgb": [
     103.1,
     42.7,
@@ -2299,12 +2526,15 @@
     144.9
    ],
    "specular_over_lane_L": 63.994,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.5,
     63.1,
     79.3
    ],
    "contrast_vs_plate": 2.103,
+   "contrast_vs_plate_withmagma": 2.103,
    "ring_rgb": [
     105.7,
     43.4,
@@ -2330,12 +2560,15 @@
     145.6
    ],
    "specular_over_lane_L": 66.814,
+   "magma_px": 0,
+   "lane_px": 503,
    "plate_rgb": [
     107.3,
     62.8,
     79.1
    ],
    "contrast_vs_plate": 2.138,
+   "contrast_vs_plate_withmagma": 2.138,
    "ring_rgb": [
     105.0,
     43.0,
@@ -2361,12 +2594,15 @@
     145.3
    ],
    "specular_over_lane_L": 64.211,
+   "magma_px": 0,
+   "lane_px": 505,
    "plate_rgb": [
     107.6,
     63.8,
     79.9
    ],
    "contrast_vs_plate": 2.105,
+   "contrast_vs_plate_withmagma": 2.105,
    "ring_rgb": [
     103.0,
     42.7,
@@ -2392,12 +2628,15 @@
     145.5
    ],
    "specular_over_lane_L": 63.156,
+   "magma_px": 0,
+   "lane_px": 503,
    "plate_rgb": [
     107.5,
     63.4,
     79.5
    ],
    "contrast_vs_plate": 2.115,
+   "contrast_vs_plate_withmagma": 2.115,
    "ring_rgb": [
     105.8,
     43.4,
@@ -2423,12 +2662,15 @@
     145.9
    ],
    "specular_over_lane_L": 66.841,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.4,
     63.1,
     79.3
    ],
    "contrast_vs_plate": 2.14,
+   "contrast_vs_plate_withmagma": 2.14,
    "ring_rgb": [
     104.9,
     42.9,
@@ -2454,12 +2696,15 @@
     145.8
    ],
    "specular_over_lane_L": 65.44,
+   "magma_px": 0,
+   "lane_px": 502,
    "plate_rgb": [
     107.6,
     63.7,
     79.8
    ],
    "contrast_vs_plate": 2.119,
+   "contrast_vs_plate_withmagma": 2.119,
    "ring_rgb": [
     103.1,
     42.7,
@@ -2485,12 +2730,15 @@
     145.5
    ],
    "specular_over_lane_L": 64.319,
+   "magma_px": 0,
+   "lane_px": 502,
    "plate_rgb": [
     107.5,
     63.3,
     79.4
    ],
    "contrast_vs_plate": 2.119,
+   "contrast_vs_plate_withmagma": 2.119,
    "ring_rgb": [
     105.6,
     43.4,
@@ -2516,12 +2764,15 @@
     145.7
    ],
    "specular_over_lane_L": 66.882,
+   "magma_px": 0,
+   "lane_px": 502,
    "plate_rgb": [
     107.1,
     62.5,
     79.0
    ],
    "contrast_vs_plate": 2.149,
+   "contrast_vs_plate_withmagma": 2.149,
    "ring_rgb": [
     104.8,
     42.9,
@@ -2547,12 +2798,15 @@
     145.0
    ],
    "specular_over_lane_L": 65.078,
+   "magma_px": 0,
+   "lane_px": 505,
    "plate_rgb": [
     107.6,
     63.4,
     79.6
    ],
    "contrast_vs_plate": 2.101,
+   "contrast_vs_plate_withmagma": 2.101,
    "ring_rgb": [
     103.0,
     42.7,
@@ -2578,12 +2832,15 @@
     145.1
    ],
    "specular_over_lane_L": 63.957,
+   "magma_px": 0,
+   "lane_px": 501,
    "plate_rgb": [
     107.4,
     63.0,
     79.2
    ],
    "contrast_vs_plate": 2.113,
+   "contrast_vs_plate_withmagma": 2.113,
    "ring_rgb": [
     105.7,
     43.4,
@@ -2609,12 +2866,15 @@
     145.5
    ],
    "specular_over_lane_L": 66.954,
+   "magma_px": 0,
+   "lane_px": 503,
    "plate_rgb": [
     106.8,
     62.0,
     78.8
    ],
    "contrast_vs_plate": 2.155,
+   "contrast_vs_plate_withmagma": 2.155,
    "ring_rgb": [
     104.6,
     42.7,
@@ -2640,12 +2900,15 @@
     145.0
    ],
    "specular_over_lane_L": 64.198,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.6,
     63.6,
     79.7
    ],
    "contrast_vs_plate": 2.095,
+   "contrast_vs_plate_withmagma": 2.095,
    "ring_rgb": [
     103.1,
     42.7,
@@ -2671,12 +2934,15 @@
     144.9
    ],
    "specular_over_lane_L": 63.994,
+   "magma_px": 0,
+   "lane_px": 504,
    "plate_rgb": [
     107.5,
     63.1,
     79.3
    ],
    "contrast_vs_plate": 2.103,
+   "contrast_vs_plate_withmagma": 2.103,
    "ring_rgb": [
     105.7,
     43.4,
@@ -2692,28 +2958,31 @@
    "frame": 9,
    "blink": false,
    "bodyPx": 515,
-   "specular_peak_L": 92.877,
+   "specular_peak_L": 92.851,
    "body_L_p99": 89.106,
-   "body_L_mean": 53.74,
+   "body_L_mean": 53.718,
    "lane_ring_L_mean": 27.124,
    "ink_rgb": [
-    72.0,
-    137.9,
-    146.9
+    71.9,
+    137.8,
+    146.8
    ],
-   "specular_over_lane_L": 65.753,
+   "specular_over_lane_L": 65.727,
+   "magma_px": 0,
+   "lane_px": 515,
    "plate_rgb": [
     108.3,
     64.9,
     80.9
    ],
-   "contrast_vs_plate": 2.117,
+   "contrast_vs_plate": 2.116,
+   "contrast_vs_plate_withmagma": 2.116,
    "ring_rgb": [
     104.9,
     43.5,
     62.4
    ],
-   "contrast_vs_ring": 2.633
+   "contrast_vs_ring": 2.631
   },
   {
    "f": 86,
@@ -2723,28 +2992,31 @@
    "frame": 9,
    "blink": false,
    "bodyPx": 515,
-   "specular_peak_L": 92.877,
+   "specular_peak_L": 92.851,
    "body_L_p99": 89.106,
-   "body_L_mean": 53.74,
+   "body_L_mean": 53.718,
    "lane_ring_L_mean": 27.124,
    "ink_rgb": [
-    72.0,
-    137.9,
-    146.9
+    71.9,
+    137.8,
+    146.8
    ],
-   "specular_over_lane_L": 65.753,
+   "specular_over_lane_L": 65.727,
+   "magma_px": 0,
+   "lane_px": 515,
    "plate_rgb": [
     108.3,
     64.9,
     80.9
    ],
-   "contrast_vs_plate": 2.117,
+   "contrast_vs_plate": 2.116,
+   "contrast_vs_plate_withmagma": 2.116,
    "ring_rgb": [
     104.9,
     43.5,
     62.4
    ],
-   "contrast_vs_ring": 2.633
+   "contrast_vs_ring": 2.631
   },
   {
    "f": 87,
@@ -2755,27 +3027,30 @@
    "blink": false,
    "bodyPx": 510,
    "specular_peak_L": 92.851,
-   "body_L_p99": 89.797,
-   "body_L_mean": 53.902,
+   "body_L_p99": 89.525,
+   "body_L_mean": 53.876,
    "lane_ring_L_mean": 27.071,
    "ink_rgb": [
-    71.7,
-    138.4,
-    147.4
+    71.6,
+    138.3,
+    147.3
    ],
    "specular_over_lane_L": 65.78,
+   "magma_px": 0,
+   "lane_px": 510,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.13,
+   "contrast_vs_plate": 2.128,
+   "contrast_vs_plate_withmagma": 2.128,
    "ring_rgb": [
     104.7,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.654
+   "contrast_vs_ring": 2.651
   },
   {
    "f": 88,
@@ -2786,27 +3061,30 @@
    "blink": false,
    "bodyPx": 510,
    "specular_peak_L": 92.851,
-   "body_L_p99": 89.797,
-   "body_L_mean": 53.902,
+   "body_L_p99": 89.525,
+   "body_L_mean": 53.876,
    "lane_ring_L_mean": 27.071,
    "ink_rgb": [
-    71.7,
-    138.4,
-    147.4
+    71.6,
+    138.3,
+    147.3
    ],
    "specular_over_lane_L": 65.78,
+   "magma_px": 0,
+   "lane_px": 510,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.13,
+   "contrast_vs_plate": 2.128,
+   "contrast_vs_plate_withmagma": 2.128,
    "ring_rgb": [
     104.7,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.654
+   "contrast_vs_ring": 2.651
   },
   {
    "f": 89,
@@ -2817,27 +3095,30 @@
    "blink": false,
    "bodyPx": 510,
    "specular_peak_L": 92.851,
-   "body_L_p99": 89.797,
-   "body_L_mean": 53.902,
+   "body_L_p99": 89.525,
+   "body_L_mean": 53.876,
    "lane_ring_L_mean": 27.071,
    "ink_rgb": [
-    71.7,
-    138.4,
-    147.4
+    71.6,
+    138.3,
+    147.3
    ],
    "specular_over_lane_L": 65.78,
+   "magma_px": 0,
+   "lane_px": 510,
    "plate_rgb": [
     108.2,
     65.0,
     80.9
    ],
-   "contrast_vs_plate": 2.13,
+   "contrast_vs_plate": 2.128,
+   "contrast_vs_plate_withmagma": 2.128,
    "ring_rgb": [
     104.7,
     43.4,
     62.4
    ],
-   "contrast_vs_ring": 2.654
+   "contrast_vs_ring": 2.651
   }
  ]
 }

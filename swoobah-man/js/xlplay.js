@@ -1309,6 +1309,47 @@
   /** PER FIGURE, so a later figure can be set to 1 without touching cyan. Replaces
    *  WALK_CELLS_PER_CYCLE for the s41 set only. README §2: move is exactly 2 tiles per loop. */
   var S41_WALK_TILES_PER_CYCLE = { cyan: 2 };
+  /* ── S43 · THE LAVA BOUNCE ON AN OPAQUE SPRITE IS A RIM, NOT A FILL ───────────────────────
+   * Tim, on the S42 live GIF: around frame 60 the bounce turned cyan's whole top brown-grey. The
+   * S37 pass tiles three RECTANGULAR bands over the near two thirds of the box and blits a warm
+   * copy into each, which on the S38 ghosts (small, soft-edged, low-chroma) reads as under-light
+   * and on a 45-px opaque bell reads as a wash. His ruling: a RIM.
+   *
+   * The rim is built in TWO halves, and which half does what is the whole design:
+   *   BAKED (once, per sheet, at load) — the EDGE MASK and the COLOUR BOUND. The warm copy's alpha
+   *     is multiplied by a smoothstep that is 0 inside S41_RIM_INNER of the sprite's own radius
+   *     (measured from the sprite's alpha CENTROID, per cell) and 1 at the silhouette, so the
+   *     centre of the sprite receives no warm ink at all — which is what makes Tim's "body L* at
+   *     the centre shifts <= 3 L*" true by construction rather than by tuning. The colour is moved
+   *     toward the ember in Lab with the hue rotation CAPPED at S41_RIM_HUE_DEG and the chroma
+   *     capped by S41_RIM_CHROMA_MUL/ADD, so cyan stays cyan.
+   *   DRAWN (per frame) — the DIRECTION and the FLICKER, both reused from S37 unchanged: the same
+   *     lavaBounceAt() proximity + direction, the same three bands collapsed onto the dominant
+   *     axis, the same lavaBounceFlicker() multiplier (5aad383a). The bands now weight a rim
+   *     instead of tiling a fill, which is "reuse the direction, replace the fill with an edge
+   *     mask that fades inward".
+   * Because the baked pixel IS the bounded destination colour, drawing it at any alpha <= 1 can
+   * only interpolate between the body and that bound — the hue cap is an upper bound on what the
+   * pass can ever do, not an average it happens to hit. */
+  /* THE BAND IS MEASURED INWARD FROM THE SILHOUETTE, NOT OUTWARD FROM THE CENTROID, and that is a
+   * correction the first cut earned. Tim's words are "outer ~30 % of the sprite's radius measured
+   * from the sprite's centroid", which is exact for a disc — and cyan is a BELL. Its farthest
+   * point from the centroid is a bottom hem corner, so a radial `r >= 0.70 R` shell is a thin
+   * sliver that, everywhere except the corners, lands on the ANTI-ALIASED edge: measured, the
+   * first cut moved 135 px of which NOT ONE was inside the body mask. A fringe, not a rim.
+   * So the band is `distance to the outside <= S41_RIM_FRAC of the sprite's MEAN radius`, which
+   * IS "the outer 30 %" for a disc and is the same 30 % of thickness everywhere on a bell. The
+   * weight is full at the boundary and fades INWARD over S41_RIM_FADE band-widths. */
+  var S41_RIM_FRAC = 0.30;              // band depth, as a fraction of the sprite's mean radius
+  var S41_RIM_FADE = 1.8;               // ...and it fades to nothing by this many band depths in
+  var S41_RIM_HUE_DEG = 25;             // max hue rotation toward the ember (Tim's ~25 deg)
+  var S41_RIM_CHROMA_MUL = 1.30;        // and the chroma bound, so a warm rim cannot go grey
+  var S41_RIM_CHROMA_ADD = 14;          // ... or, for a near-neutral pixel, this much absolute
+  var S41_RIM_CHROMA_MIN = 6;           // below this the body HAS no hue and the cap is vacuous
+  var S41_RIM_DL = 14;                  // max L* lift on a rim pixel
+  var S41_RIM_ALPHA = 0.85;             // the rim's own alpha, in place of LAVA_BOUNCE_ALPHA (0.45,
+                                        // an alpha chosen for a FILL). It only ever touches the
+                                        // outer 30 %, so the centre is unaffected at any value.
   var castS41Started = false;
   var s41Drawn = [];                    // per ghost index: what the paint last blitted (QC only)
   /* Scratch, reused every frame so the hot path allocates nothing (S42 finding 5). Neither escapes:
@@ -1340,7 +1381,7 @@
          * through, so the loader fetches and lights ONLY those. A base page no longer downloads
          * the 14 gloss sheets it will never draw. */
         figures: s41BaseFigures(), variant: castVariant,
-        lit: litSprite, warmColour: LAVA_BOUNCE_RGB,
+        rim: s41RimSprite,
         onProgress: function () { if (needsPaint) needsPaint(); },
       });
     };
@@ -1427,12 +1468,49 @@
     ctx.save();
     if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
     ctx.drawImage(rec.img, sx, sy, rec.cell[0], rec.cell[1], dx, dy, w, h);
-    if (rec.warm && !layersOff) {
-      drawLavaBounce(ctx, rec.warm, sx, sy, rec.cell, dx, dy, w, h, cell, bounceMul);
+    if (rec.rim && !layersOff) {
+      s41LavaRim(ctx, rec.rim, sx, sy, rec.cell, dx, dy, w, h, cell, bounceMul);
     }
     ctx.restore();
     s41RectScratch[0] = dx; s41RectScratch[1] = dy; s41RectScratch[2] = w; s41RectScratch[3] = h;
     return s41RectScratch;
+  }
+
+  /** S43 · THE RIM BLIT. The twin of drawLavaBounce, and deliberately a separate function: the
+   *  S38 one tiles a FILL and is gated by _qa-lavabounce's S37 assertions on the S38 sprites,
+   *  which are not touched. Everything about the direction is identical — the same
+   *  lavaBounceAt() proximity and direction, the same collapse onto the dominant axis, the same
+   *  three bands, the same lavaBounceFlicker() multiplier — and the ONE difference is what is
+   *  blitted: a sheet whose alpha is already zero everywhere but the outer 30 % of the sprite,
+   *  and whose colour is already hue- and chroma-bounded. So the bands weight a rim.
+   *  `__lavaBounceOff` and `__lavaFlickerOff` are honoured, so the gate's A/B still bites.
+   *  Nothing here allocates. */
+  function s41LavaRim(ctx, rim, sx, sy, cellWH, dx, dy, w, h, cell, mul) {
+    if (lavaBounceOff || !rim || !cell) return;
+    var lb = lavaBounceAt(cell[0], cell[1]);
+    if (lb.s <= 0) return;
+    var pax = planeAxes(cell[0], cell[1]);
+    var vx = pax.ex[0] * lb.dx + pax.ey[0] * lb.dy;
+    var vy = pax.ex[1] * lb.dx + pax.ey[1] * lb.dy;
+    var horiz = Math.abs(vx) >= Math.abs(vy);
+    var sgn = horiz ? (vx >= 0 ? 1 : -1) : (vy >= 0 ? 1 : -1);
+    var n = LAVA_BOUNCE_BANDS.length;
+    var ga = ctx.globalAlpha;
+    for (var k = 0; k < n; k++) {
+      var a = ga * S41_RIM_ALPHA * lavaBounceFlicker(play.clockMs) * lb.s *
+              LAVA_BOUNCE_BANDS[k] * (mul === undefined ? 1 : mul);
+      if (a <= 0.002) continue;
+      var t0 = k / n, t1 = (k + 1) / n;
+      var bx = dx, by = dy, bw = w, bh = h;
+      if (horiz) { bx = sgn > 0 ? dx + w * (1 - t1) : dx + w * t0; bw = w / n; }
+      else { by = sgn > 0 ? dy + h * (1 - t1) : dy + h * t0; bh = h / n; }
+      ctx.save();
+      ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+      ctx.globalAlpha = a;
+      ctx.drawImage(rim, sx, sy, cellWH[0], cellWH[1], dx, dy, w, h);
+      ctx.restore();
+    }
+    ctx.globalAlpha = ga;
   }
 
   /** THE BLINK OVERLAY. The blink cell, clipped to the eyelid rect, over whatever frame is already
@@ -3083,6 +3161,149 @@
       assign(canvas);
     };
     im.src = url;
+  }
+
+  /* sRGB <-> CIE Lab (D65), for the rim bake only. Runs once per sheet at load, never per frame. */
+  function s41ToLab(r, g, b) {
+    var f = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var R = f(r), G = f(g), Bl = f(b);
+    var X = (0.4124 * R + 0.3576 * G + 0.1805 * Bl) / 0.95047;
+    var Y = (0.2126 * R + 0.7152 * G + 0.0722 * Bl);
+    var Z = (0.0193 * R + 0.1192 * G + 0.9505 * Bl) / 1.08883;
+    var t = function (v) { return v > 0.008856 ? Math.pow(v, 1 / 3) : 7.787 * v + 16 / 116; };
+    X = t(X); Y = t(Y); Z = t(Z);
+    return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+  }
+  function s41FromLab(L, a, b) {
+    var fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+    var inv = function (v) { var c = v * v * v; return c > 0.008856 ? c : (v - 16 / 116) / 7.787; };
+    var X = inv(fx) * 0.95047, Y = inv(fy), Z = inv(fz) * 1.08883;
+    var R = 3.2406 * X - 1.5372 * Y - 0.4986 * Z;
+    var G = -0.9689 * X + 1.8758 * Y + 0.0415 * Z;
+    var Bl = 0.0557 * X - 0.2040 * Y + 1.0570 * Z;
+    var h = function (v) {
+      v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(Math.max(v, 0), 1 / 2.4) - 0.055;
+      return Math.max(0, Math.min(255, Math.round(v * 255)));
+    };
+    return [h(R), h(G), h(Bl)];
+  }
+
+  /** THE RIM BAKE. One warm-edge copy of `img`, cell by cell, through the SAME discipline as
+   *  litSprite — wait for decode, build, PROVE the sheet was actually drawn (a keyed sheet's
+   *  pixel (0,0) is transparent; a canvas that drew nothing is not), retry, and hand the result
+   *  back through exportSprite as an IMAGE, never a canvas (S28's 13k). It is not litSprite itself
+   *  because litSprite is a whole-sheet composite operation and this is per-pixel work with a
+   *  geometric mask; litSprite is on the s38 path and is not touched.
+   *
+   *  `cellW/cellH` are the sheet's cell size, so the centroid and radius are the SPRITE's, not the
+   *  strip's. A tainted canvas (file://, no server) cannot be read back: the rim is skipped and
+   *  the figure simply draws with no bounce, which is the honest degradation. */
+  function s41RimSprite(img, cellW, cellH, label, assign) {
+    var attempt = 0;
+    var ember = s41ToLab(parseInt(LAVA_BOUNCE_RGB.slice(1, 3), 16),
+                         parseInt(LAVA_BOUNCE_RGB.slice(3, 5), 16),
+                         parseInt(LAVA_BOUNCE_RGB.slice(5, 7), 16));
+    var hE = Math.atan2(ember[2], ember[1]);
+    var MAXH = S41_RIM_HUE_DEG * Math.PI / 180;
+    function build() {
+      var c = root.document.createElement('canvas');
+      c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+      var g2 = c.getContext('2d', { willReadFrequently: true });
+      g2.drawImage(img, 0, 0);
+      var dat;
+      try { dat = g2.getImageData(0, 0, c.width, c.height); } catch (e) {
+        console.warn('swoobah-xlplay: ' + label + ' could not be read back — no rim on this sheet');
+        return;
+      }
+      var d = dat.data, W = c.width, H = c.height, cells = Math.max(1, Math.round(W / cellW));
+      var BIG = 1e9;
+      /* pixel (0,0) transparent = the sheet really drew; a blank canvas is transparent too, so the
+       * ink count below is what separates them */
+      var ink = 0, n;
+      for (n = 3; n < d.length; n += 4) if (d[n] > 8) { ink += 1; if (ink > 64) break; }
+      if (ink <= 64) {
+        attempt += 1;
+        if (attempt > LIT_RETRIES) { console.error('swoobah-xlplay: the ' + label + ' rim never decoded'); return; }
+        root.setTimeout(build, LIT_RETRY_MS);
+        return;
+      }
+      for (var ci = 0; ci < cells; ci++) {
+        var x0 = ci * cellW, x1 = Math.min(W, x0 + cellW);
+        /* the sprite's own alpha centroid and radius, in THIS cell */
+        var sx = 0, sy = 0, k = 0, x, y, i;
+        for (y = 0; y < cellH && y < H; y++) {
+          for (x = x0; x < x1; x++) {
+            if (d[(y * W + x) * 4 + 3] >= 32) { sx += (x - x0); sy += y; k += 1; }
+          }
+        }
+        if (!k) continue;
+        var cx = sx / k, cy = sy / k, Rm = 0;
+        for (y = 0; y < cellH && y < H; y++) {
+          for (x = x0; x < x1; x++) {
+            if (d[(y * W + x) * 4 + 3] >= 32) {
+              Rm += Math.sqrt((x - x0 - cx) * (x - x0 - cx) + (y - cy) * (y - cy));
+            }
+          }
+        }
+        Rm = (Rm / k) || 1;                                   // the sprite's MEAN radius
+        var band = Math.max(1.2, S41_RIM_FRAC * Rm);          // how deep the rim reaches inward
+        /* distance to the outside, by two chamfer passes over this cell (3-4 metric / 3) */
+        var CW = x1 - x0, CH = Math.min(cellH, H), dist = new Float32Array(CW * CH);
+        for (y = 0; y < CH; y++) for (x = 0; x < CW; x++) {
+          dist[y * CW + x] = d[(y * W + x0 + x) * 4 + 3] >= 32 ? BIG : 0;
+        }
+        var q, a1, b1;
+        for (y = 0; y < CH; y++) for (x = 0; x < CW; x++) {
+          q = y * CW + x; if (dist[q] === 0) continue;
+          a1 = (x > 0 ? dist[q - 1] : 0) + 3;
+          b1 = (y > 0 ? dist[q - CW] : 0) + 3;
+          if (a1 < dist[q]) dist[q] = a1;
+          if (b1 < dist[q]) dist[q] = b1;
+          if (x > 0 && y > 0) { a1 = dist[q - CW - 1] + 4; if (a1 < dist[q]) dist[q] = a1; }
+          if (x < CW - 1 && y > 0) { a1 = dist[q - CW + 1] + 4; if (a1 < dist[q]) dist[q] = a1; }
+        }
+        for (y = CH - 1; y >= 0; y--) for (x = CW - 1; x >= 0; x--) {
+          q = y * CW + x; if (dist[q] === 0) continue;
+          a1 = (x < CW - 1 ? dist[q + 1] : 0) + 3;
+          b1 = (y < CH - 1 ? dist[q + CW] : 0) + 3;
+          if (a1 < dist[q]) dist[q] = a1;
+          if (b1 < dist[q]) dist[q] = b1;
+          if (x < CW - 1 && y < CH - 1) { a1 = dist[q + CW + 1] + 4; if (a1 < dist[q]) dist[q] = a1; }
+          if (x > 0 && y < CH - 1) { a1 = dist[q + CW - 1] + 4; if (a1 < dist[q]) dist[q] = a1; }
+        }
+        for (y = 0; y < CH; y++) {
+          for (x = 0; x < CW; x++) {
+            i = ((y) * W + x0 + x) * 4;
+            var A = d[i + 3];
+            if (!A) continue;
+            var dd = dist[y * CW + x] / 3;                    // chamfer units -> pixels
+            var t = 1 - (dd - band) / (band * (S41_RIM_FADE - 1));
+            t = t >= 1 ? 1 : (t <= 0 ? 0 : t * t * (3 - 2 * t));   // full at the edge, fades inward
+            if (t <= 0) { d[i + 3] = 0; continue; }
+            var L = s41ToLab(d[i], d[i + 1], d[i + 2]);
+            var C = Math.sqrt(L[1] * L[1] + L[2] * L[2]);
+            var h1;
+            if (C < S41_RIM_CHROMA_MIN) {
+              h1 = hE;                       // no hue to preserve: the cap binds on nothing
+            } else {
+              var h0 = Math.atan2(L[2], L[1]);
+              var dh = hE - h0;
+              while (dh > Math.PI) dh -= 2 * Math.PI;
+              while (dh < -Math.PI) dh += 2 * Math.PI;
+              if (dh > MAXH) dh = MAXH; else if (dh < -MAXH) dh = -MAXH;
+              h1 = h0 + dh;
+            }
+            var C1 = Math.min(C * S41_RIM_CHROMA_MUL, C + S41_RIM_CHROMA_ADD);
+            var out = s41FromLab(Math.min(100, L[0] + S41_RIM_DL), C1 * Math.cos(h1), C1 * Math.sin(h1));
+            d[i] = out[0]; d[i + 1] = out[1]; d[i + 2] = out[2];
+            d[i + 3] = Math.round(A * t);
+          }
+        }
+      }
+      g2.putImageData(dat, 0, 0);
+      exportSprite(c, label, assign);
+    }
+    if (typeof img.decode === 'function') { img.decode().then(build, build); } else { build(); }
   }
 
   function buildLitSprites() {
@@ -4994,6 +5215,9 @@
         tileBoardPx: S41_TILE_BOARD_PX,
         ghosts: figs, base: S41_GHOST_FIGURES,
         walkTilesPerCycle: S41_WALK_TILES_PER_CYCLE,
+        rim: { frac: S41_RIM_FRAC, fade: S41_RIM_FADE, hueDeg: S41_RIM_HUE_DEG, chromaMul: S41_RIM_CHROMA_MUL,
+               chromaAdd: S41_RIM_CHROMA_ADD, dL: S41_RIM_DL, alpha: S41_RIM_ALPHA,
+               bands: LAVA_BOUNCE_BANDS.slice() },
         layersOff: layersOff, drawnArmed: s41DrawnOn,
         built: C ? C.__built() : null,
         ready: !!(C && s41() && (function () {

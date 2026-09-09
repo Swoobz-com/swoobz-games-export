@@ -1,10 +1,140 @@
-# S41 · CYAN IN THE ENGINE — the live test (round 3: S42 verifier fixes, final sheets, both variants)
+# S41 · CYAN IN THE ENGINE — the live test (round 4: Tim's S43 rulings — the ORIGINAL, and the bounce as a RIM)
 
 Cyan's Spine render sheets wired into the board behind `?cast=s41`, in two variants
 (`cyan` and `cyan-gloss`, selected with `?cast=s41&variant=gloss`), photographed over the same
 3.0 seconds in two traces and three passes each. Nothing else on the board moved — the other three
 ghosts, the thief, the warden, the rope and the whole S38 draw path are untouched, and with
 `?cast=s38` the board is byte-identical to HEAD (§6).
+
+---
+
+## 0 · Round 4 — Tim's S43 rulings
+
+**ORIGINAL wins, gloss lapses, cyan approved.** Everything below is the original sheet. The gloss
+figure, its captures and its measurements are deleted; the `variant` hook stays and is **inert**
+(`tools/s41/cast-s41-install.py` → `VARIANTS = []`, with the comment saying so; put a name back in
+that list and `sheets-<name>/` installs again and `?cast=s41&variant=<name>` selects it).
+
+### 0.1 · The lava bounce on an opaque sprite is a RIM, not a fill
+
+Tim, on the S42 live GIF: around frame 60 the bounce turned cyan's whole top brown-grey. Measured,
+on his own frame — the head is the top 30 % of cyan's alpha (`tools/s41/head-lstar.py`):
+
+| cyan's head, over the same 3 s | BEFORE (fill) | AFTER (rim) |
+|---|---|---|
+| L\* min / mean / max | 45.88 / 49.47 / 54.14 | 45.88 / **51.01** / 59.63 |
+| **chroma C\*** min / mean / max | **4.61** / 14.27 / 30.97 | **11.53** / 17.24 / 21.47 |
+| **hue distance from the ember** min / mean / max | **7.3°** / 126.8 / 170.1 | **133.0°** / 158.5 / 170.1 |
+
+The two numbers that ARE the complaint: at its worst the old fill pulled the head to within
+**7.3° of the ember's own hue** with chroma collapsing to **4.61** — that is not cyan any more, it
+is grey-brown lava paint. The rim never comes within **133°** of the ember and never drops below
+**11.53** chroma. Cyan stays cyan. Side by side, same frames: **`live-cyan-bounce-before-after.gif`**
+(before left, after right) and `head-lstar-strip.png`; the pre-fix film is kept as
+`live-cyan-prefix-30fps.gif` / `-strip.png`.
+
+**How it is built** (`js/xlplay.js`): the rim is two halves, and which half does what is the design.
+
+* **BAKED once per sheet, at load** (`s41RimSprite`, `:3110`) — the EDGE MASK and the COLOUR BOUND.
+  Through the same discipline as `litSprite`: wait for `decode()`, build, PROVE the sheet drew,
+  retry, and hand it back through `exportSprite` as an **Image, never a canvas** (S28's 13k).
+  * the mask is **distance to the silhouette ≤ 30 % of the sprite's mean radius**, full at the
+    boundary, fading inward over 1.8 band-widths (two chamfer passes per cell);
+  * the colour is moved toward the ember **in Lab** with the hue rotation capped at **25°**
+    (`S41_RIM_HUE_DEG`) and chroma capped at ×1.30 / +14, L\* at +14. Because the baked pixel IS
+    the bounded destination colour, drawing it at any alpha ≤ 1 can only interpolate toward that
+    bound — the cap is an upper bound on what the pass can EVER do, not an average it happens to
+    hit. The centre gets alpha 0, so "the centre moves ≤ 3 L\*" is true by construction.
+* **DRAWN per frame** (`s41LavaRim`, `:1424`) — the DIRECTION and the FLICKER, both reused from S37
+  unchanged: the same `lavaBounceAt()` proximity and direction, the same three bands
+  `[1, 0.45, 0]` collapsed onto the dominant axis, the same `lavaBounceFlicker()` multiplier
+  (5aad383a) on the rim alpha. Nothing allocates. `__lavaBounceOff` / `__lavaFlickerOff` still bite.
+
+**Two corrections this earned, both worth banking.**
+1. *"Outer 30 % of the radius from the centroid" is exact for a disc and wrong for a bell.* Cyan's
+   farthest point from his centroid is a hem corner, so a radial `r ≥ 0.70 R` shell is a sliver
+   that lands on the ANTI-ALIASED edge. Measured: the first cut moved 135 px and **not one was
+   inside the body mask** — a fringe, not a rim. The band is now measured *inward from the
+   silhouette*, which is the same 30 % everywhere on any shape.
+2. *For a hue-capped rim, `b*` is the warmth axis and `a*` cannot be.* Cyan's ink is Lab a\* −20 /
+   b\* −3 (hue 171°); the ember is a\* +52 / b\* +58 (hue 48°). Rotating 171 → 48 is −123°, the cap
+   allows 25, so the target is hue 146° = a\* −21.8 / b\* +14.7: **b\* moves +17.7 and a\* moves
+   −1.8, the wrong way by a whisker.** An a\* floor on a hue-capped rim is unreachable by
+   construction, and the pass duly measured da\* −0.9. That is why the restated gate has no a\* floor.
+
+### 0.2 · `_qa-lavabounce.mjs --cast=s41` — LB3/LB4 restated, LB6 new
+
+Without `--cast=s41` **nothing changes**: same URL, same squares, same five assertions, same
+numbers, on the S38 sprites, which S43 does not touch. Re-run to confirm: `5 assertions · 2 failed`
+— LB1/LB2/LB5 green and LB3/LB4 red, exactly the S37h defect state that has stood since.
+
+The S37 floors (+16 a\* / +26 b\*, whole body, fill at alpha 0.85) are wrong for a rim three ways:
+the whole body is the wrong region, 0.45 is not 0.85 (S37h moved the alpha and left the floors —
+the standing defect), and a\* is not the warmth axis (§0.1). Tim's ruling answers the question the
+defect was really asking — floor or alpha? — with neither: **rim**. So in this mode only:
+
+```
+  PASS  LB1  rim copies 6 of 14 sheets · alpha 0.85 · hue cap 25 deg · body mask 811px
+             (rim 199 / centre 270 / far 87) · pass moved 328px max 108 · mean R 11.2px, band 3.4px
+  PASS  LB2  near [28,23] s=1.000 towards [0.00,1.00] · far [1,13] s=0.000
+  PASS  LB3  SPATIAL (RIM) — warmer AND lighter than the same rim away from the magma
+             db* +10.8 (floor +5, margin +5.8) · dL* +9.8 (floor +2, margin +7.8) · da* +5.4 (NOT a floor)
+  PASS  LB4  EXACT (RIM) — pass on vs off on the lava-facing rim, at s=1
+             db* +0.6 (floor +0.4) · dL* +2.9 (floor +1.8) · hue turned +4.0 deg TOWARD the ember
+             · da* -0.5 (NOT a floor) · far-side rim db* -0.0
+  PASS  LB5  THE FLICKER — rim b* swing 0.15 (floor 0.10) · far-third swing 0.00 (ceiling 0.05)
+             · sign tracks the multiplier: true
+  PASS  LB6  CEILING — centre 270px dL* +0.1 (ceiling 3.0) · rim hue 162.1 -> 158.1 deg
+             = drift -4.0 deg (ceiling 25) · centre da* -0.2 db* +0.1
+  6 assertions · 0 failed · GREEN  [cast=s41, cyan]
+```
+
+**The floors are derived, not copied off this run**: each sits near two thirds of what the shipped
+pass measures — the same relationship artotty's +16/+26 had to the S37 fill — and every row prints
+measured / floor / margin so the relationship stays auditable. **LB6 is the new ceiling** and it is
+what stops a rim becoming a wash again.
+
+**The controls.**
+```
+  --cast=s41 --control       6 assertions · 2 failed · RED
+    control verdict: CORRECT (LB4+LB5 red, LB1/LB2 green; LB3 measures the rendered picture
+    incl. the plate and LB6 is a ceiling — neither is this control's claim)
+  --cast=s41 --control=flat  6 assertions · 1 failed · RED
+    control=flat verdict: CORRECT (LB5 red, LB1/LB2 green)
+```
+`--control` claims LB4 and LB5 because those isolate the pass by an A/B at one clock on one pose.
+It does **not** claim LB3: that compares cyan beside magma with cyan away from it, and most of the
+difference is the PLATE — suppressing the pass does not take the lava out of the board (measured:
+LB3 stays green under the control). And a ceiling cannot be broken by removing the pass, so LB6 is
+not its claim either. LB6's natural must-fail is the pre-S43 fill, and that measurement is §0.1.
+
+### 0.3 · Gate 6a — open magma is not a lane
+
+6a asks whether the character reads against what it is standing on, and answers with a WCAG ratio
+against the plate. Where the plate is a self-lit `rgb(230,45,10)` field, that ratio is a statement
+about the lava. Magma is now excluded from the denominator **by the plate's own colour** — Lab
+a\* ≥ 40 **and** b\* ≥ 35 — in `_qa-player-art.mjs` (`magma_mask`) and in
+`tools/s41/measure-live.py`, the same cut and the same thresholds.
+
+**The cut, proven on the plate, printed by the gate:** 24 of 15,876 plate px are magma, mean
+`rgb(130,20,10)` = Lab a\* +45 / b\* +36; the lane mean is `rgb(63,26,53)` = a\* +22 / b\* −10. The
+two populations are far apart and the threshold sits between them.
+
+* **`_qa-player-art.mjs` on s38: `VERDICT 13 of 13 passed · GREEN`.** 6a reads U 4.45 / D 3.99 /
+  L 3.53 / R 4.04 — *unchanged*, because 0 of the 314 annulus px on the thief's square were magma.
+  The cut is in place and costs the s38 numbers nothing.
+* **On the s41 live capture:** frames under the 2.0 floor go **23 → 7** of 90 (live) and **25 → 8**
+  (bare); the mean ratio goes 2.094 → **2.450** and the worst 1.177 → **1.612**.
+* **The 7 that remain are honest.** They are frames 51–57, where **88–91 % of the pixels under
+  cyan are magma** (471 of 531 on f56) — he is standing over open lava with ~60 lane pixels left,
+  and those are the bright lit rim of the magma field. The cut removes the lava from the
+  denominator; it cannot invent lane where there is none. That is a board fact, not an art defect.
+
+### 0.4 · Byte identity — 3 of 3 runs, md5 exact
+
+`px-HEAD.bin` md5 `3162599807729f39773c3412faac84f4`; `px-s43v1..3.bin` all identical, 0 differing
+pixels of 1,169,728. Every S43 change is inside an `s41()` branch, a new function only the s41 path
+calls, or a gate.
 
 ---
 
@@ -199,18 +329,15 @@ WCAG ratio of the character's mean ink RGB against the same pixels with **no cha
 
 | variant | pass | specular peak L\* min / mean / max | mean body L\* | mean lane L\* | peak − lane | ratio min / mean | frames < 2.0 |
 |---|---|---|---|---|---|---|---|
-| **original** | live | 86.41 / **91.23** / 96.34 | 53.82 | 34.32 | 56.91 | 1.053 / **2.010** | **25 / 90** |
-| **original** | bare | 90.05 / **92.87** / 96.64 | 54.06 | 32.88 | 59.99 | 1.073 / 2.030 | 25 / 90 |
-| **gloss** | live | 88.61 / **92.27** / 96.42 | 54.50 | 34.32 | 57.94 | 1.076 / **2.063** | **25 / 90** |
-| **gloss** | bare | 91.92 / **93.91** / 96.71 | 54.80 | 32.88 | 61.03 | 1.103 / 2.086 | 24 / 90 |
-| original *posed* | live | 88.53 / 90.28 / 93.86 | 53.44 | 28.64 | 61.64 | 2.087 / 2.137 | **0 / 90** |
-| original *posed* | bare | 90.44 / 92.57 / 94.35 | 53.49 | 26.93 | 65.65 | 2.095 / 2.146 | **0 / 90** |
+| **original** | live | 90.38 / **93.18** / 96.97 | 55.11 | 34.32 | 58.86 | 1.612 / **2.450** | **7 / 90** (23 before the magma cut) |
+| **original** | bare | 90.05 / 92.87 / 96.64 | 54.05 | 32.88 | 59.99 | 1.492 / 2.350 | 8 / 90 (25 before) |
+| original *posed* | live | 90.44 / 92.69 / 94.92 | 54.44 | 28.64 | 64.05 | 2.115 / 2.217 | **0 / 90** |
+| original *posed* | bare | 90.44 / 92.57 / 94.35 | 53.47 | 26.93 | 65.65 | 2.095 / 2.145 | **0 / 90** |
 
-**Gloss vs original, on identical frames:** specular peak **+1.04 L\*** live / **+1.04 L\*** bare;
-mean body **+0.68 L\*** / **+0.74**; peak − lane **+1.03** / **+1.04**; contrast **+0.053** /
-**+0.056** mean. The gloss is a real but small lift — a brighter vertical highlight band and a
-crisper rim. Note the frames-under-floor count no longer separates them on the live pass (25 each):
-that number is dominated by which square cyan is standing on, not by the sheet.
+**Round 4 note.** The gloss row is gone — Tim ruled the original wins. The numbers above are the
+original sheet measured on the S43 rim engine with the magma cut in the denominator, so they are
+not comparable line-for-line with round 3's: the rim lifts the specular peak (the edge is brighter
+than the old fill made it) and the magma cut lifts every contrast figure.
 
 > **FINDING — cyan goes under the gate floor over open lava, in both variants.** Worst frames are
 > 55–58 of the live trace at **1.05:1** (original) / **1.07:1** (gloss): ink ≈ `rgb(120,129,117)`
@@ -278,7 +405,7 @@ region and the differing pixels, kept as the record.
 * **`g.step += 1` on a walk restart** jumps the move phase by half a cycle — documented above, not
   fixed, because the fix is in shared `updateGhosts`.
 
-## 10 · Size — 37 MB, committable
+## 10 · Size — 36 MB, committable
 
 Trimmed after the run, per the round-1 §8 cut:
 
@@ -289,8 +416,12 @@ Trimmed after the run, per the round-1 §8 cut:
   it produced are checked in as `measure*.json`);
 * the GIFs are encoded at **×3** (`GIF_ZOOM`, the brief's own figure) while the crop PNGs stay at
   ×6 for pixel-peeping — ×6 GIFs of a scrolling lava board cost 4 MB each and 8 MB a side-by-side;
-* `px-r2v1.bin` deleted: its md5 is identical to `px-HEAD.bin`, so it carried no information beyond
-  the line in §8. `px-HEAD.bin` is kept as the baseline a future run compares against.
+* the byte-identity dumps whose md5 matches `px-HEAD.bin` are deleted — identical bytes carry no
+  information beyond the line that records the run. `px-HEAD.bin` is kept as the baseline a future
+  run compares against (the two `px-orchcheck*.bin` are the orchestrator's own and are left alone);
+* `_prefix/crop-live` + `crop-bare` (4 MB) are the PRE-S43 crops, kept because
+  `live-cyan-bounce-before-after.gif` and `head-lstar.json` are built from them and a future run
+  must be able to rebuild that comparison.
 
 Re-running `measure-live.py` needs the full-canvas frames back: `node tools/s41/live-capture.mjs`
 (~4 min a run), and `trace-live.json` / `trace-posed.json` make it reproduce exactly.

@@ -37,6 +37,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SRC = os.path.join(ROOT, 'output', 'spine-s41')
 DST = os.path.join(ROOT, 'assets', 'cast-s41')
 BASE_FIGURES = ['cyan']
+# S43: Tim ruled ORIGINAL wins and the gloss LAPSES, so no variant is installed. The machinery
+# stays and is inert: put a variant name in this list and its `sheets-<name>` folder is installed
+# as `<fig>-<name>` again, and `?cast=s41&variant=<name>` selects it. Empty = base figures only.
+VARIANTS = []
 TILE = 27.5
 BLINK_PAD_PX = 3.0          # see the docstring: padding costs nothing and kills the 1-2 px sliver
 
@@ -174,12 +178,10 @@ def main():
            'tile_board_px': TILE, 'figures': {}}
     for fig in BASE_FIGURES:
         install(fig, 'sheets', fig, man)
-        for entry in sorted(os.listdir(os.path.join(SRC, fig))):
-            if not entry.startswith('sheets-'):
-                continue
+        for variant in VARIANTS:
+            entry = 'sheets-' + variant
             if not os.path.isdir(os.path.join(SRC, fig, entry)):
                 continue
-            variant = entry[len('sheets-'):]
             install(fig, entry, fig + '-' + variant, man)
     json.dump(man, open(os.path.join(DST, 'manifest.json'), 'w', encoding='utf-8'),
               indent=1, sort_keys=True)
