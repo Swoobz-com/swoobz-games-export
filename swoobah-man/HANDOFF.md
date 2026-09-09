@@ -178,6 +178,17 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# 🟪 SESSION 43 (2026-09-09) — TIM'S RULINGS AFTER THE VERIFY ROUND: ORIGINAL, CYAN APPROVED, ONE CAST-CONFIG, LAVA-BOUNCE AS A RIM + GATE 6a ON STONE, THEN VIOLET (in progress)
+
+Tim, verbatim in substance (2026-09-09):
+- **Keuze: ORIGINEEL.** The gloss variant LAPSES ("hij was lichter, niet matter; mijn spec was ambigu, laat zitten"). Gloss sheets/assets removed; the `&variant=` hook stays inert.
+- **Cyan approved as rig.** For the other five: the round-2 rules PLUS the CONFIG requirement — amplitudes, hover, lean-per-skin and eyelids in ONE cast-config that all six rigs read (`output/spine-s41/cast-config.json`; cyan's re-render from it must be byte-identical to the approved sheets = the refactor proof).
+- **Before violet, one engine fix (touches all six):**
+  1. **Lava-bounce on opaque sprites = a RIM, not a fill.** In the live GIF around frame ~60 the bounce turned cyan's whole top brown-grey. Mask on the lava-facing edge (outer ~30 % of the radius), warm in hue but chroma-bounded so cyan stays cyan, alpha such that the body L* at the sprite centre shifts ≤ 3 L*. This CLOSES LB3/LB4 from S37h (floor or alpha?): the answer is "rim". Re-measure LB1–LB5 and the rim flicker (5aad383a) on cyan; `?cast=s38` stays byte-identical.
+  2. **Gate 6a: thief-vs-lane measures against lane STONE; magma pixels are excluded from the denominator.** Open magma is not a lane.
+  Proof: the same live GIF before and after the bounce fix, plus the per-frame L* on cyan's head.
+- **Then violet, fully through the contract, same artifact set-up, his approval, then pink, white, thief, warden.**
+
 # 🟪 SESSION 42 CLOSE (2026-09-09) — CYAN ROUND 2 + LIVE TEST + GLOSS DELIVERED; TIM PICKS ORIGINAL vs GLOSS. Read this first.
 
 ## 0 · State in one paragraph

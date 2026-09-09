@@ -2,8 +2,9 @@
 import json, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-SRC = 'output/cast-s40r/final/cyan.png'
-OUT = 'output/spine-s41/cyan'
+FIGURE = 'cyan'                       # ONE variable; violet is this line (S42)
+SRC = 'output/cast-s40r/final/%s.png' % FIGURE
+OUT = 'output/spine-s41/' + FIGURE
 M = json.load(open(f'{OUT}/parts.json'))
 tile = Image.open(SRC).convert('RGBA')
 W, H = tile.size
@@ -33,7 +34,7 @@ print(f'  mean RGB diff     : {mean_diff:.4f} over {int(op.sum())} opaque px   '
       f'(max {maxd}, >8 on {bad*100:.4f}%)  {"PASS" if mean_diff < 1.0 else "FAIL"}')
 print(f'  coverage / spill  : {cov*100:.3f}% / {spill*100:.3f}%')
 
-E = json.load(open('output/cast-s40r/eyes.json'))['cyan']
+E = json.load(open('output/cast-s40r/eyes.json'))[FIGURE]
 k = M['scale_tile_to_rig'] / 2.0            # tile px -> BOARD px (rig is 2x board)
 print(f'\nEYE BOX vs eyes.json (delta in BOARD px, tile->board k={k:.6f})')
 rows = []
@@ -79,5 +80,5 @@ for i, (name, im) in enumerate(cells):
     img.paste(im2, (x + (C - im2.width) // 2, 46 + 20 + (C - 26 - im2.height) // 2), im2)
     lab = name if name in ('tile', 'reassembled', 'diff heat') else f"z{M['parts'][name]['z']} {name}"
     dr.text((x + 5, 50), lab, fill=(150, 30, 30) if name.startswith('eyelid') else (25, 25, 32), font=F)
-img.save(f'{OUT}/../contact-cyan.png')
-print(f'\ncontact-cyan.png {img.size}')
+img.save(f'{OUT}/../contact-{FIGURE}.png')
+print(f'\ncontact-{FIGURE}.png {img.size}')

@@ -17,8 +17,9 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 from skimage import color as skcolor
 
-SRC = 'output/cast-s40r/final/cyan.png'
-OUT = 'output/spine-s41/cyan'
+FIGURE = 'cyan'                       # ONE variable; violet is this line (S42)
+SRC = 'output/cast-s40r/final/%s.png' % FIGURE
+OUT = 'output/spine-s41/' + FIGURE
 RIG_H = 90                       # 2x the 45 px board scale
 WAVE_FRAC = 0.25                 # the bottom-wave is the lowest ~25 % of the figure
 FEATHER = 6                      # px of overlap owned by BOTH body and bottom-wave
@@ -31,7 +32,7 @@ opaque = A > 200
 body_any = A > 40
 lab = skcolor.rgb2lab(t[..., :3] / 255.0)
 L, Cc = lab[..., 0], np.hypot(lab[..., 1], lab[..., 2])
-E = json.load(open('output/cast-s40r/eyes.json'))['cyan']
+E = json.load(open('output/cast-s40r/eyes.json'))[FIGURE]
 
 
 def comps(mask, minpx):
@@ -208,7 +209,7 @@ for tag, ref in (('eye-L', 'eye_L'), ('eye-R', 'eye_R')):
                                         round((bw - rw) * kk, 3), round((bh - rh) * kk, 3)],
                         note='the cut box includes the eye outline, which eyes.json (bright sclera '
                              'only) does not - that is the whole delta')
-json.dump(dict(figure='cyan', source=SRC, eye_ref=eye_ref, tile=[W, H], figure_rows=[y0, y1], figure_h=figh,
+json.dump(dict(figure=FIGURE, source=SRC, eye_ref=eye_ref, tile=[W, H], figure_rows=[y0, y1], figure_h=figh,
                board_px=45, rig_height_px=RIG_H, scale_tile_to_rig=round(scale, 6),
                root=dict(x_tile=round(rootx, 2), y_tile=round(rooty, 2),
                          note='origin = ground line (bottom of bottom-wave in setup), mid-figure; '

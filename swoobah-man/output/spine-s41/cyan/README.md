@@ -5,8 +5,9 @@ Built 2026-09-09 against `docs/RIG-S41-BRIEF.md` (Tim's law) and `docs/SPINE-S40
 open, a blink of three distinct frames, the lean only on `side`, the body layer behind one
 variable, and this file.
 **Round 3 (same day) — the INPAINTED BODY is installed** (`images/body-orig.png` keeps the cut as
-it was), so `side` is the S38 whole-face slide and `back` is clean; and a **GLOSS variant** ships
-beside it in `sheets-gloss/` as a pure post-op on the image layers, with no rig change at all.
+it was), so `side` is the S38 whole-face slide and `back` is clean.
+**Tim approved this build as THE rig (S42) and chose the ORIGINAL.** A gloss variant was built in
+S42 and dropped by Tim: lighter, not matte.
 Nothing in `assets/`, `js/`, `output/cast-s40r/` or `output/spine-s41/cyan/parts/` was touched.
 
 The engine runs **no Spine runtime**, so `sheets/*.png` are the shipping sprites and
@@ -24,7 +25,6 @@ There is no `.spine` project — the Trial CLI cannot make one (S40 recipe §1).
 | **the 2-tiles-per-cycle proof** | `move-ruler-2tiles.gif` — the cyan ruler is exactly 2 tiles (55 board px); the ghost crosses it in exactly one `move` loop, so nothing slides at any lane speed |
 | power ("bang"), **eyes open** | `power-45px.gif` |
 | **the blink, in context** | `blink-45px.gif` — six idle cells, the three blink cells at 40 ms, six idle cells. The three blink cells are visibly different frames |
-| **the gloss variant** | `idle-front-90px-gloss.gif` · `_chk-gloss-vs-orig.png` (original vs gloss, 45 px and 90 px, on the lane) |
 | setup pose against the S40R tile | `setup-vs-tile.png` (IoU printed on it) |
 | the 32 px silhouette test, every idle frame | `silhouette-idle-{front,side,back}-32px.png` |
 
@@ -72,32 +72,6 @@ board px, sub-pixel. The rule is only that neither goes negative.
 | `blink-side` | blink | side | 3 | 25 | no (track 1) | 3 | **3.014** | 1.673 |
 
 `move-side` clears more than `idle` by design — see §6c.
-
-### the gloss variant
-
-`sheets-gloss/` is the same 14 sheets, same names, same cell, same root, rendered from
-`cyan-gloss.json` — which `_build.py` writes from the same in-memory document as `cyan.json`,
-differing only in `skeleton.images` (`./images-gloss/`). No bone, slot, skin, mesh or key
-differs. `tools/s41/gloss-postop.py` made the layers: **highlight alpha x 0.4**, and the body's
-lightest 10 % lifted to **L\* 85** with a smooth shoulder. The tool's own numbers on the body
-layer: knee (top 10 %) **77.75**, lightest-10 % floor **77.75 -> 85.00**, max **100.00 -> 100.00**,
-mean **55.36 -> 56.35**, top-10 % mean **85.77 -> 90.41**.
-
-Re-measured where it actually ships — the **`idle-front` sheet**, body pixels only (alpha 255,
-16 615 px):
-
-| L\* on idle-front body pixels | original | gloss | delta |
-|---|---|---|---|
-| max (the specular peak) | 99.31 | 99.31 | **+0.00** |
-| mean | 55.87 | 56.64 | **+0.78** |
-| P90 | 77.68 | 83.89 | **+6.21** |
-| top-10 % mean | 86.17 | 89.54 | **+3.37** |
-
-The peak does not move — the shoulder is smooth, so nothing clips — but the *shoulder* of the
-distribution comes up 6 L\*, which is what reads as wet plastic instead of matte. **Geometry
-proof: all 14 gloss sheets have an alpha channel byte-identical to their original** (0 mismatches,
-recorded as `alpha_identical_all` in `sheets-gloss/sheets.json`), so the two sets are drop-in
-interchangeable at the same anchor.
 
 Why those fps: `idle` is a 1 Hz bob, 12 fps is the brief's rate and is enough. `move`'s fastest
 oscillation is the wave at 3.75 Hz → needs ≥ 7.5 fps, 20 is comfortable. `power` trembles at
@@ -331,7 +305,7 @@ deliberate.
 ## 8. Reproducing
 
 ```
-python output/spine-s41/cyan/_build.py          # writes cyan.json AND cyan-gloss.json
+python output/spine-s41/cyan/_build.py          # reads ../cast-config.json, writes cyan.json
 spine_load(reload:true)  spine_validate         # -> ok, 0 errors 0 warnings
 spine_close_loop  idle move move-front move-back power     # -> 2 keys each, all eyelid attachment
 # then per (anim, skin), 14 of these + 1 setup frame:
@@ -349,14 +323,6 @@ spine_render_frame(scale=1/S=9.611, 1000x1000) -> _setup-tilescale.png   # the I
 python output/spine-s41/cyan/_deliver.py        # sheets, gifs, silhouettes, eyes, IoU
 python output/spine-s41/cyan/_measure.py        # the 8x clearance / width / top table
 
-# --- the gloss variant: a post-op on the LAYERS, no rig change -------------
-python tools/s41/gloss-postop.py output/spine-s41/cyan/images \
-                                 output/spine-s41/cyan/images-gloss
-spine_load(cyan-gloss.json, reload:true)  spine_validate  spine_close_loop x5
-# the same 14 (anim, skin) at the same fps / scale 8 / 960x960 / fitSetupPose,
-# into _seq-gloss/<anim>-<skin>
-python output/spine-s41/cyan/_deliver-gloss.py  # sheets-gloss/, the gif, the L* table,
-                                                # and the alpha byte-identity proof
 ```
 `fitSetupPose` + explicit `width`/`height`/`scale` pins one camera on the setup-pose bounds for
 every clip and every skin; the root pixel is then derived analytically from those bounds and
@@ -380,12 +346,8 @@ setup-vs-tile.png/.json            IoU 0.99840
 silhouette-idle-{front,side,back}-32px.png
 idle-front-45px.gif  idle-side-45px.gif  idle-front-90px.gif
 move-ruler-2tiles.gif  power-45px.gif  blink-45px.gif   (blink shows idle -> blink -> idle)
-cyan-gloss.json                    = cyan.json with skeleton.images = ./images-gloss/
-images-gloss/*.png                 the gloss post-op layers (tools/s41/gloss-postop.py)
 images/body-orig.png               the pre-inpaint body cut, kept
-sheets-gloss/<name>.png            the same 14 sheets, same names/cell/root, gloss layers
-sheets-gloss/sheets.json           + alpha_identical_to_sheets per sheet
-idle-front-90px-gloss.gif  _chk-gloss-vs-orig.png  _gloss-lstar.json
-_build.py _deliver.py _deliver-gloss.py _measure.py   the reproducible build
+../cast-config.json                every number in this rig; ../README-CAST-CONFIG.md is its schema
+_build.py _deliver.py _measure.py  the reproducible build
 _chk-*.png _lane.png _setup-*.png  working checks (incl. _chk-back-v3.png, the 4x back contact)
 ```

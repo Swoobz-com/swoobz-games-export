@@ -1,6 +1,33 @@
 import json, math, os
 
-ROOT = 'output/spine-s41/cyan'
+# ===========================================================================
+# ONE FIGURE VARIABLE, ONE CAST CONFIG.  Violet is this line plus its own
+# parts.json -- nothing else in this script is cyan-specific.
+# Every number the config defines is READ from it; no such number is a literal
+# here.  Schema: output/spine-s41/README-CAST-CONFIG.md
+# ===========================================================================
+FIGURE = 'cyan'
+
+CAST = 'output/spine-s41'
+ROOT = CAST + '/' + FIGURE
+CFG = json.load(open(CAST + '/cast-config.json'))
+
+def _merge(dflt, over):
+    out = dict(dflt)
+    for k, v in over.items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = dict(out[k], **v)
+        else:
+            out[k] = v
+    return out
+
+F = _merge(CFG['defaults'], CFG['figures'][FIGURE])   # the figure effective config
+
+def band(pair):
+    """[lo, hi] -> (mean, amplitude), snapped so float noise cannot shift a round()."""
+    lo, hi = pair
+    return round((lo + hi) / 2.0, 12), round((hi - lo) / 2.0, 12)
+
 P = json.load(open(ROOT + '/parts.json'))
 S = P['scale_tile_to_rig']            # tile px -> rig px  (0.104046)
 
@@ -13,8 +40,8 @@ S = P['scale_tile_to_rig']            # tile px -> rig px  (0.104046)
 # side skin back to the S38 "slide the whole face to the leading edge" recipe and
 # lets `back` be a clean body + wave + highlight.
 # ---------------------------------------------------------------------------
-BODY_ATT = 'body'
-BODY_INPAINTED = True
+BODY_ATT       = F['body']['attachment_path']
+BODY_INPAINTED = F['body']['inpainted']
 
 # ---------------------------------------------------------------------------
 # AMPLITUDES AND THE HOVER  (S41 fixes 1 + 2, Tim's law)
@@ -28,10 +55,10 @@ BODY_INPAINTED = True
 #     one: "niets onder de grondlijn" -- 0 rows below the ground line at
 #     alpha >= 1 on every shipped sheet.  That is what _measure.py gates.
 # ---------------------------------------------------------------------------
-BOB   = 3.0                     # rig px amplitude  = 1.5 board px
-WAVE  = 2.0                     # rig px amplitude at the hem (unchanged)
-OVER  = 0.25                    # mesh triangle growth (gotcha G) -- NOT stacked into HOVER
-HOVER = 6.0                     # rig px = 3 board px, the MEAN hover
+BOB   = F['bob_amp_rig_px']          # cyan 3.0 rig px = 1.5 board px (half a full ghost)
+WAVE  = F['wave_amp_rig_px']         # rig px amplitude at the hem
+OVER  = F['mesh']['grow_rig_px']     # mesh triangle growth (gotcha G)
+HOVER = F['hover_mean_rig_px']       # rig px = 3 board px, the MEAN hover
 # THE IDLE BODY SQUASH IS WIDTH-ONLY.  The `body` bone sits at the ground, so any
 # scaleY multiplies the WHOLE 90 rig px of the figure and moves the CROWN by
 # 90*k -- with k = 0.02 that was +-1.8 rig px landing IN PHASE with the bob, and
@@ -41,8 +68,8 @@ HOVER = 6.0                     # rig px = 3 board px, the MEAN hover
 # the bob and nothing else; the full +-2 % stays on X, where it costs the crown
 # nothing and still reads as a breath (+-0.9 board px on the widest row).
 # The other five ghosts inherit these two numbers.
-SQUASH_X = 0.02                 # body scaleX amplitude (the breath)
-SQUASH_Y = 0.00                 # body scaleY amplitude -- MUST stay 0 while `body` is at the ground
+SQUASH_X = F['squash']['x']     # body scaleX amplitude (the breath)
+SQUASH_Y = F['squash']['y']     # body scaleY amplitude -- MUST stay 0 while `body` is at the ground
 
 def piv(n):
     p = P['parts'][n]; return (p['pivot'][0] * S, p['pivot'][1] * S)
@@ -57,7 +84,7 @@ mou,  hil  = piv('mouth'), piv('highlight')
 lidT       = toprig('eyelid-L')
 waveTop    = toprig('bottom-wave')
 FACE_Y     = eyeL[1]
-LEAN_Y     = 45.0
+LEAN_Y     = F['lean']['pivot_rig_px']
 
 W = {'root': (0.0, 0.0)}
 bones = [{'name': 'root'}]
@@ -74,7 +101,7 @@ B('hover', 'root', 0, HOVER, 6)
 B('lean',  'hover', 0, LEAN_Y, 10)
 B('body',  'lean', 0, -LEAN_Y, 50)
 B('wave-root', 'body', 0, waveTop, 8)
-CX = [-24.66, 0.05, 24.70]
+CX = F['wave_control_x_rig_px']
 for i, cx in enumerate(CX, 1):
     B('wave-%d' % i, 'wave-root', cx, -waveTop, 6)
 B('face', 'body', 0, FACE_Y, 10)
@@ -104,7 +131,7 @@ for n in ORDER:
 wp = P['parts']['bottom-wave']
 mx0, mx1 = wp['x'] * S, (wp['x'] + wp['w']) * S
 my1, my0 = wp['y'] * S, (wp['y'] - wp['h']) * S
-COLS, ROWS = 12, 6
+COLS, ROWS = F['mesh']['cols'], F['mesh']['rows']
 # The MCP rasteriser clips PER TRIANGLE, so triangles that share an edge leave a
 # 1-device-px anti-aliased hole along it.  Cells are therefore authored as
 # INDEPENDENT quads whose interior edges are grown OVER rig px in BOTH position
@@ -178,14 +205,14 @@ FACE_PARTS = ['eye-L', 'eye-R', 'pupil-L', 'pupil-R', 'mouth', 'eyelid-L', 'eyel
 # far eye set (the bare socket reads as the far side of the head) and driving the
 # near pupil to the leading edge.  With BODY_INPAINTED the S38 recipe returns:
 # the WHOLE face slides toward the leading edge and nothing is dropped.
-SIDE_DROP = ('eye-L', 'pupil-L', 'eyelid-L')
-SIDE_PUPIL_LEAD = 2.5
-SIDE_HILITE = 6.0
+SIDE_DROP       = tuple(F['skin_side']['drop_far_eye_when_not_inpainted'])
+SIDE_PUPIL_LEAD = F['skin_side']['pupil_lead_rig_px']
+SIDE_HILITE     = F['skin_side']['highlight_lead_rig_px']
 # Only used when BODY_INPAINTED.  MEASURED ceiling, not a guess: the tightest face
 # part is eyelid-R, whose right edge sits 5.93 rig px inside the body's alpha edge,
 # and the body's dark outline eats ~1.5 of that.  3.5 keeps >= 2.4 rig px of body
 # (and the whole outline) outside the eye, so the silhouette never breaks.
-SIDE_FACE_SLIDE = 3.5
+SIDE_FACE_SLIDE = F['skin_side']['face_slide_rig_px']
 
 def build_skin(view):
     at = {'body': {'body': region('body', 'body', path=BODY_ATT)},
@@ -228,48 +255,53 @@ def ty(dur, n, amp, cycles, phase_deg=0.0):
 
 # idle -- 1.000 s
 anims['idle'] = {}
-D, N = 1.0, 24
-keyset('idle', 'hover', 'bone', 'translatey', ty(D, N, BOB, 1))
-for i, ph in enumerate([120.0, 0.0, -120.0], 1):
-    keyset('idle', 'wave-%d' % i, 'bone', 'translatey', ty(D, N, WAVE, 1, ph))
+D, N = F['idle_loop_s'], F['keys_per_loop']
+keyset('idle', 'hover', 'bone', 'translatey', ty(D, N, BOB, F['bob_cycles_per_idle']))
+for i, ph in enumerate(F['wave_phases_deg'], 1):
+    keyset('idle', 'wave-%d' % i, 'bone', 'translatey', ty(D, N, WAVE, F['wave_cycles']['idle'], ph))
 keyset('idle', 'body', 'bone', 'scale',
        [{'time': t, 'x': round(1 - SQUASH_X * math.sin(2 * math.pi * t), 4),
                     'y': round(1 + SQUASH_Y * math.sin(2 * math.pi * t), 4)} for t in times(D, N)])
 for lid in ('eyelid-L', 'eyelid-R'):
     keyset('idle', lid, 'slot', 'attachment', [{'time': 0, 'name': lid}])
+LID_IDLE_BASE, LID_IDLE_AMP = band(F['lids']['idle'])
 for b in ('lid-L', 'lid-R'):
     keyset('idle', b, 'bone', 'scaley',
-           [{'time': t, 'value': round(0.50 + 0.10 * math.sin(2 * math.pi * t), 4)} for t in times(D, N)])
+           [{'time': t, 'value': round(LID_IDLE_BASE + LID_IDLE_AMP * math.sin(2 * math.pi * t), 4)}
+            for t in times(D, N)])
 keyset('idle', 'mouth', 'bone', 'scale',
-       [{'time': t, 'x': round(1 + 0.06 * math.sin(2 * math.pi * t), 4),
-                    'y': round(1 + 0.18 * math.sin(2 * math.pi * t), 4)} for t in times(D, N)])
+       [{'time': t, 'x': round(1 + F['mouth_sigh']['x'] * math.sin(2 * math.pi * t), 4),
+                    'y': round(1 + F['mouth_sigh']['y'] * math.sin(2 * math.pi * t), 4)} for t in times(D, N)])
 
 # blink -- 0.120 s, track 1, THREE DISTINCT CELLS at 25 fps (t = 0, 0.04, 0.08)
 # The lid comes down from wherever idle's droop left it (base 0.50) and goes back.
 # A real blink closes fast and opens slower, so the opening cell is still further
 # closed than the closing cell -- which is also what makes the three cells differ.
 anims['blink'] = {}
-BLINK_LID = [{'time': 0.00, 'value': 0.70},    # cell 0  closing
-             {'time': 0.04, 'value': 1.00},    # cell 1  closed
-             {'time': 0.08, 'value': 0.85},    # cell 2  opening (slower than the close)
-             {'time': 0.12, 'value': 0.50}]    # back onto the idle droop
+BLINK_S = F['lids']['blink_ms'] / 1000.0
+BLINK_T = times(BLINK_S, 3)                          # the 3 cells land on the first three
+BLINK_LID = [{'time': BLINK_T[i], 'value': v}        # closing / closed / opening
+             for i, v in enumerate(F['lids']['blink'])]
+BLINK_LID.append({'time': BLINK_T[3], 'value': F['lids']['blink_return']})   # back onto the droop
 for lid, b in (('eyelid-L', 'lid-L'), ('eyelid-R', 'lid-R')):
-    keyset('blink', lid, 'slot', 'attachment', [{'time': 0, 'name': lid}, {'time': 0.12, 'name': None}])
+    keyset('blink', lid, 'slot', 'attachment', [{'time': 0, 'name': lid}, {'time': BLINK_S, 'name': None}])
     keyset('blink', b, 'bone', 'scaley', [dict(k) for k in BLINK_LID])
 
 # move -- 0.800 s loop == 2 tiles of engine travel
 # `move` carries the -6 deg lean and is rendered with the SIDE skin.
 # `move-front` / `move-back` are the same clip with NO lean (Tim, S41 fix 5):
 # front/back travel is into/out of the screen and a Z rotation cannot express it.
-D, N = 0.8, 24
-LEAN, LEAN_COMP = -6.0, 3.6   # Spine +rot = CCW; the side skin faces +x, so lean is negative
-                              # LEAN_COMP lifts the leading hem corner back onto the hover floor
+D, N = F['move_loop_s'], F['keys_per_loop']
+LEAN, LEAN_COMP = F['lean']['side'], F['lean']['comp_ty']
+# Spine +rot = CCW; the side skin faces +x, so lean is negative.
+# LEAN_COMP lifts the leading hem corner back onto the hover line.
+LID_MOVE_BASE, LID_MOVE_AMP = band(F['lids']['move'])
 
 def build_move(name, lean):
     anims[name] = {}
-    keyset(name, 'hover', 'bone', 'translatey', ty(D, N, BOB, 2))
-    for i, ph in enumerate([120.0, 0.0, -120.0], 1):
-        keyset(name, 'wave-%d' % i, 'bone', 'translatey', ty(D, N, WAVE, 3, ph))
+    keyset(name, 'hover', 'bone', 'translatey', ty(D, N, BOB, 2 * F['bob_cycles_per_idle']))
+    for i, ph in enumerate(F['wave_phases_deg'], 1):
+        keyset(name, 'wave-%d' % i, 'bone', 'translatey', ty(D, N, WAVE, F['wave_cycles']['move'], ph))
     keyset(name, 'lean', 'bone', 'rotate',
            [{'time': 0, 'value': LEAN if lean else 0.0}, {'time': D, 'value': LEAN if lean else 0.0}])
     keyset(name, 'lean', 'bone', 'translatey',
@@ -278,7 +310,7 @@ def build_move(name, lean):
         keyset(name, lid, 'slot', 'attachment', [{'time': 0, 'name': lid}])
     for b in ('lid-L', 'lid-R'):
         keyset(name, b, 'bone', 'scaley',
-               [{'time': t, 'value': round(0.50 + 0.05 * math.sin(2 * math.pi * 2 * t / D), 4)}
+               [{'time': t, 'value': round(LID_MOVE_BASE + LID_MOVE_AMP * math.sin(2 * math.pi * 2 * t / D), 4)}
                 for t in times(D, N)])
 
 build_move('move', True)
@@ -287,37 +319,42 @@ build_move('move-back', False)
 
 # turn -- 0.120 s
 anims['turn'] = {}
+TS, TSQ = F['turn']['s'], F['turn']['squash']
 keyset('turn', 'body', 'bone', 'scale',
-       [{'time': 0, 'x': 1, 'y': 1}, {'time': 0.06, 'x': 0.92, 'y': 1.06}, {'time': 0.12, 'x': 1, 'y': 1}])
+       [{'time': 0, 'x': 1, 'y': 1},
+        {'time': round(TS / 2.0, 6), 'x': TSQ[0], 'y': TSQ[1]},
+        {'time': TS, 'x': 1, 'y': 1}])
 
 # power -- 0.400 s loop.  EYES OPEN: the eyelid attachments are hidden outright
 # (Tim, S41 fix 3) -- no droop, no lids, no lid bone keys at all.
 anims['power'] = {}
-D, N = 0.4, 24
+PW = F['power']
+D, N = PW['loop_s'], F['keys_per_loop']
 keyset('power', 'hover', 'bone', 'translate',
-       [{'time': t, 'x': round(1.5 * math.sin(2 * math.pi * 10 * t), 4),
-                    'y': round(0.8 * math.sin(2 * math.pi * 10 * t + 1.9), 4)} for t in times(D, N)])
-for i, ph in enumerate([120.0, 0.0, -120.0], 1):
-    keyset('power', 'wave-%d' % i, 'bone', 'translatey', ty(D, N, 1.5, 1, ph))
+       [{'time': t, 'x': round(PW['tremble_x_rig_px'] * math.sin(2 * math.pi * PW['hz'] * t), 4),
+                    'y': round(PW['tremble_y_rig_px'] * math.sin(2 * math.pi * PW['hz'] * t
+                                                                 + PW['tremble_y_phase_rad']), 4)}
+        for t in times(D, N)])
+for i, ph in enumerate(F['wave_phases_deg'], 1):
+    keyset('power', 'wave-%d' % i, 'bone', 'translatey',
+           ty(D, N, F['wave_amp_power_rig_px'], F['wave_cycles']['power'], ph))
 for b in ('pupil-L', 'pupil-R'):
-    keyset('power', b, 'bone', 'scale', [{'time': 0, 'x': 0.6, 'y': 0.6}, {'time': D, 'x': 0.6, 'y': 0.6}])
-keyset('power', 'mouth', 'bone', 'scale', [{'time': 0, 'x': 1.35, 'y': 1.45}, {'time': D, 'x': 1.35, 'y': 1.45}])
+    keyset('power', b, 'bone', 'scale',
+           [{'time': 0, 'x': PW['pupil'], 'y': PW['pupil']},
+            {'time': D, 'x': PW['pupil'], 'y': PW['pupil']}])
+keyset('power', 'mouth', 'bone', 'scale',
+       [{'time': 0, 'x': PW['mouth'][0], 'y': PW['mouth'][1]},
+        {'time': D, 'x': PW['mouth'][0], 'y': PW['mouth'][1]}])
 for lid in ('eyelid-L', 'eyelid-R'):
     keyset('power', lid, 'slot', 'attachment', [{'time': 0, 'name': None}])
 
 doc = {'skeleton': {'hash': '', 'spine': '4.2.43', 'x': 0, 'y': 0, 'width': 0, 'height': 0,
                     'images': './images/', 'audio': './audio/', 'fps': 30},
        'bones': bones, 'slots': slots, 'skins': skins, 'animations': anims}
-json.dump(doc, open(ROOT + '/cyan.json', 'w'), indent=1)
-# The GLOSS variant is the SAME skeleton pointed at a different images folder -- no
-# rig change of any kind, so the rendered geometry (and therefore every sheet's
-# alpha) is identical by construction.  Written here, from the same doc, so the two
-# files can never drift.
-doc['skeleton'] = dict(doc['skeleton'], images='./images-gloss/')
-json.dump(doc, open(ROOT + '/cyan-gloss.json', 'w'), indent=1)
+json.dump(doc, open(ROOT + '/%s.json' % FIGURE, 'w'), indent=1)
 print('bones', len(bones), 'slots', len(slots), 'mesh verts', len(uvs) // 2, 'tris', len(tris) // 3)
-print('HOVER setup y = %.2f rig px = %.1f board px MEAN  (bob +-%.1f, wave +-%.1f)'
-      % (HOVER, HOVER / 2, BOB, WAVE))
+print('%s: HOVER %.2f rig = %.1f board MEAN | bob +-%.1f | wave +-%.1f | squash x %.2f y %.2f'
+      % (FIGURE, HOVER, HOVER / 2, BOB, WAVE, SQUASH_X, SQUASH_Y))
 
 # ===========================================================================
 # GEOMETRIC CLEARANCE PREDICTOR -- forward kinematics on the keys themselves, so
@@ -398,13 +435,11 @@ def min_y(anim, skin, ts):
                     lo = min(lo, m[2] * (a['x'] + cx2) + m[3] * (a['y'] + cy2) + py)
     return lo
 
-DUR = {'idle': 1.0, 'blink': 0.12, 'move': 0.8, 'move-front': 0.8, 'move-back': 0.8,
-       'turn': 0.12, 'power': 0.4}
-RENDER = [('idle', 'front'), ('idle', 'side'), ('idle', 'back'),
-          ('move', 'side'), ('move-front', 'front'), ('move-back', 'back'),
-          ('power', 'front'), ('power', 'side'), ('power', 'back'),
-          ('turn', 'front'), ('turn', 'side'), ('turn', 'back'),
-          ('blink', 'front'), ('blink', 'side')]
+# durations and the render matrix come from the config too -- nothing here is a literal
+DUR = {'idle': F['idle_loop_s'], 'blink': BLINK_S, 'move': F['move_loop_s'],
+       'move-front': F['move_loop_s'], 'move-back': F['move_loop_s'],
+       'turn': F['turn']['s'], 'power': F['power']['loop_s']}
+RENDER = [tuple(r) for r in F['render_matrix']]
 print('')
 print('predicted geometric clearance above the ground line (hard rule: > 0)')
 worst = 1e9

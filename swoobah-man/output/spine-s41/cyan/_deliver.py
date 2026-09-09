@@ -1,26 +1,34 @@
 import json, math, glob, os, shutil
 from PIL import Image, ImageDraw
 
-ROOT = 'output/spine-s41/cyan'
-doc = json.load(open(ROOT + '/cyan.json'))
+# ONE FIGURE VARIABLE + the shared cast config (S42).  Violet is this line.
+FIGURE = 'cyan'
+CAST = 'output/spine-s41'
+ROOT = CAST + '/' + FIGURE
+CFG = json.load(open(CAST + '/cast-config.json'))
+def _merge(d, o):
+    out = dict(d)
+    for k, v in o.items():
+        out[k] = dict(out[k], **v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+F = _merge(CFG['defaults'], CFG['figures'][FIGURE])
+doc = json.load(open(ROOT + '/%s.json' % FIGURE))
 P = json.load(open(ROOT + '/parts.json'))
 S = P['scale_tile_to_rig']
-SS = 8.0; CANVW, CANVH = 960, 960
-TILE = 27.5                     # board px per tile
+SH = F['sheet']
+SS = float(SH['render_scale']); CANVW, CANVH = SH['canvas']
+TILE = F['tile_board_px']       # board px per tile
 # Back to the round-1 cell: the hover is a MEAN of 3 board px again, so the crown
 # fits under row 0 and 64x64 is no longer needed.  4 rows sit BELOW the ground
 # line so a violation would be visible, not cropped away.
-CELL_W, CELL_H = 60, 56         # board px
-ROOT_IN_CELL = (30, 52)         # board px
-FPS = {'idle': 12, 'blink': 25, 'move': 20, 'move-front': 20, 'move-back': 20,
-       'turn': 25, 'power': 30}
+CELL_W, CELL_H = SH['cell']            # board px
+ROOT_IN_CELL = tuple(SH['root_in_cell'])   # board px
+FPS = dict(F['fps'], **{'move-front': F['fps']['move'], 'move-back': F['fps']['move']})
 LOOP = {'idle': True, 'blink': False, 'move': True, 'move-front': True,
         'move-back': True, 'turn': False, 'power': True}
 # `move` is rendered with the side skin only; move-front / move-back are the
 # lean-free clips.  The sheet FILE keeps the old three names.
-SHEET_NAME = {('move', 'side'): 'move-side',
-              ('move-front', 'front'): 'move-front',
-              ('move-back', 'back'): 'move-back'}
+SHEET_NAME = {tuple(k.split('|')): v for k, v in SH['sheet_name_overrides'].items()}
 
 # ---------- setup-pose geometry -------------------------------------------
 W = {}
@@ -74,6 +82,19 @@ def rigy_of_row(row_board):           # board row inside the cell -> rig y
     return (ROOT_IN_CELL[1] - row_board) * 2.0
 
 # ---------- sheets ---------------------------------------------------------
+# GUARD: _seq must be complete before anything is written.  A sibling process has
+# deleted _seq mid-run twice; without this, _deliver.py silently wrote a partial
+# (once 6-sheet, once empty) sheets.json over a good one.
+_want = len(F['render_matrix'])
+_have = [d for d in sorted(glob.glob(ROOT + '/_seq/*'))
+         if not os.path.basename(d).startswith('setup')]
+if len(_have) != _want:
+    raise SystemExit('_deliver.py ABORTED: _seq holds %d sequences, the config wants %d (%s). '
+                     'Re-render before delivering; nothing was written.'
+                     % (len(_have), _want, [os.path.basename(d) for d in _have]))
+if not os.path.exists(ROOT + '/_seq/setup-front/setup_0000.png'):
+    raise SystemExit('_deliver.py ABORTED: _seq/setup-front is missing; nothing was written.')
+
 os.makedirs(ROOT + '/sheets', exist_ok=True)
 sheets = {}
 cells2x = {}
@@ -122,11 +143,13 @@ for d in sorted(glob.glob(ROOT + '/_seq/*')):
         'clearance_board_px_alpha1': ROOT_IN_CELL[1] - minrow1,
         'nothing_below_ground': minrow1 <= ROOT_IN_CELL[1],
     }
-json.dump({'figure': 'cyan', 'board_px': 45, 'rig_px': 90, 'tile_board_px': TILE,
-           'hover_mean_board_px': 3.0,
-           'hover_bone_setup_y_rig_px': 6.0,
-           'bob_amplitude_rig_px': 3.0, 'bob_amplitude_board_px': 1.5,
-           'wave_amplitude_rig_px': 2.0,
+json.dump({'figure': FIGURE, 'board_px': F['board_px'], 'rig_px': F['rig_px'],
+           'tile_board_px': TILE,
+           'hover_mean_board_px': F['hover_mean_rig_px'] / 2.0,
+           'hover_bone_setup_y_rig_px': F['hover_mean_rig_px'],
+           'bob_amplitude_rig_px': F['bob_amp_rig_px'],
+           'bob_amplitude_board_px': F['bob_amp_rig_px'] / 2.0,
+           'wave_amplitude_rig_px': F['wave_amp_rig_px'],
            'note': 'root row = the lane ground line.  The 3 board px hover is the '
            'MEAN (t=0, the mean pose); the bob swings +-1.5 board px about it. '
            'The hard rule is that nothing is ever drawn below the ground line: '
@@ -213,7 +236,7 @@ for skin in ('front', 'side', 'back'):
     strip.save('%s/silhouette-idle-%s-32px.png' % (ROOT, skin))
 
 # ---------- eye boxes ------------------------------------------------------
-ej = json.load(open('output/cast-s40r/eyes.json'))['cyan']
+ej = json.load(open('output/cast-s40r/eyes.json'))[FIGURE]
 FIGW = P['tile'][0] * S            # 89.896 rig px
 def to_board(bx0, by0, bx1, by1):
     return [round(FIGW / 2 / 2 + bx0 / 2, 3), round((FIG_TOP - by1) / 2, 3),
@@ -231,7 +254,7 @@ for skin in ('front', 'side', 'back'):
 for k2, ref in (('eye-L', 'eye_L'), ('eye-R', 'eye_R'), ('mouth', 'mouth')):
     a = eyes_out['front'][k2]['board_x_y_w_h_from_top_left']; b = ej[ref]['board']
     eyes_out.setdefault('delta_vs_eyes_json_board_px', {})[k2] = [round(a[i]-b[i], 3) for i in range(4)]
-json.dump({'figure': 'cyan', 'note': 'rig px: x from mid-figure, y = TOP edge, y up from the '
+json.dump({'figure': FIGURE, 'note': 'rig px: x from mid-figure, y = TOP edge, y up from the '
            'lane ground line (the figure hovers, so its bottom sits at rig y 6.0). '
            'board px: x,y from the top-left of the 45 px figure box, matching eyes.json.',
            'skins': eyes_out}, open(ROOT + '/eyes-setup.json', 'w'), indent=1)

@@ -1,0 +1,188 @@
+{
+ "_doc": "output/spine-s41/README-CAST-CONFIG.md",
+ "_source_of_truth": "docs/RIG-S41-BRIEF.md (Tim, verbatim law) + docs/SPINE-S40-RECIPE.md",
+ "_written": "2026-09-09, S42, after Tim approved cyan as THE rig",
+ "_rule": "ONE config, all six rigs read it. A per-figure key overrides the same key in defaults (one level deep per block). No number that lives here may also live as a literal in a _build.py.",
+
+ "defaults": {
+  "rig_archetype": "ghost",
+  "board_px": 45,
+  "rig_px": 90,
+  "tile_board_px": 27.5,
+
+  "hover_mean_rig_px": 6.0,
+  "bob_amp_rig_px": 6.0,
+  "bob_cycles_per_idle": 1,
+
+  "wave_amp_rig_px": 2.0,
+  "wave_amp_power_rig_px": 1.5,
+  "wave_cycles": { "idle": 1, "move": 3, "power": 1 },
+  "wave_phases_deg": [120.0, 0.0, -120.0],
+
+  "squash": { "x": 0.02, "y": 0.0 },
+
+  "lean": { "side": -6.0, "front": 0.0, "back": 0.0, "comp_ty": 3.6, "pivot_rig_px": 45.0 },
+
+  "lids": {
+   "idle": [0.40, 0.60],
+   "move": [0.45, 0.55],
+   "power": "hidden",
+   "spot": "hidden",
+   "blink": [0.70, 1.00, 0.85],
+   "blink_return": 0.50,
+   "blink_ms": 120
+  },
+
+  "mouth_sigh": { "x": 0.06, "y": 0.18 },
+
+  "idle_loop_s": 1.0,
+  "move_loop_s": 0.8,
+  "keys_per_loop": 24,
+
+  "power": {
+   "hz": 10,
+   "pupil": 0.6,
+   "mouth": [1.35, 1.45],
+   "loop_s": 0.4,
+   "tremble_x_rig_px": 1.5,
+   "tremble_y_rig_px": 0.8,
+   "tremble_y_phase_rad": 1.9
+  },
+
+  "turn": { "s": 0.12, "squash": [0.92, 1.06] },
+
+  "fps": { "idle": 12, "move": 20, "power": 30, "turn": 25, "blink": 25 },
+
+  "sheet": {
+   "cell": [60, 56],
+   "root_in_cell": [30, 52],
+   "ground_row": 52,
+   "render_scale": 8,
+   "canvas": [960, 960],
+   "resample": "BOX",
+   "sheet_name_overrides": { "move|side": "move-side", "move-front|front": "move-front", "move-back|back": "move-back" }
+  },
+
+  "mesh": { "cols": 12, "rows": 6, "grow_rig_px": 0.25 },
+
+  "body": { "attachment_path": "body", "inpainted": true },
+
+  "skin_side": {
+   "pupil_lead_rig_px": 2.5,
+   "highlight_lead_rig_px": 6.0,
+   "face_slide_rig_px": 3.5,
+   "drop_far_eye_when_not_inpainted": ["eye-L", "pupil-L", "eyelid-L"]
+  },
+
+  "clips": ["idle", "blink", "move", "move-front", "move-back", "turn", "power"],
+  "render_matrix": [
+   ["idle", "front"], ["idle", "side"], ["idle", "back"],
+   ["move", "side"], ["move-front", "front"], ["move-back", "back"],
+   ["power", "front"], ["power", "side"], ["power", "back"],
+   ["turn", "front"], ["turn", "side"], ["turn", "back"],
+   ["blink", "front"], ["blink", "side"]
+  ]
+ },
+
+ "figures": {
+
+  "cyan": {
+   "status": "APPROVED by Tim (S42). This figure is the reference build.",
+   "bob_amp_rig_px": 3.0,
+   "wave_control_x_rig_px": [-24.66, 0.05, 24.70],
+   "character": {
+    "brief": "sloom - bob half as high, eyelids sink further each loop, mouth sighs",
+    "bob_half_height": true,
+    "lid_sink_is_within_the_loop": "a 1.000 s loop cannot accumulate per loop; built as 40-60 % droop about a 0.50 mean, zero at t=0",
+    "mouth_sigh": true,
+    "extra_clips": []
+   }
+  },
+
+  "violet": {
+   "status": "NOT BUILT",
+   "bob_amp_rig_px": 6.0,
+   "bob_cycles_per_idle": 2,
+   "wave_control_x_rig_px": null,
+   "character": {
+    "brief": "nerveus - bob twice as fast as the rest (2 per loop), pupils dart back and forth, a short jerk every 0.5 s",
+    "pupil_dart": { "period_s": null, "amp_rig_px": null, "TODO": "amplitude and rate not in the brief - measure on the plate, do not invent" },
+    "jerk": { "period_s": 0.5, "amp_rig_px": null, "duration_s": null, "TODO": "only the 0.5 s period is Tim's; shape and size are open" },
+    "extra_clips": []
+   }
+  },
+
+  "pink": {
+   "status": "NOT BUILT",
+   "bob_amp_rig_px": 6.0,
+   "wave_control_x_rig_px": null,
+   "character": {
+    "brief": "brutaal - the brow pops on every bob peak, the grin stretches with it, move has a small dance (rotation +-3 deg)",
+    "has_brow_layer": true,
+    "brow_pop": { "phase": "bob peak", "amp_rig_px": null, "TODO": "amplitude not in the brief" },
+    "grin_stretch": { "TODO": "scale range not in the brief" },
+    "move_dance_rot_deg": 3.0,
+    "move_dance_note": "this is ON TOP of the -6 deg side lean; it is a rotation the lean bone can carry, and it re-opens the ground-clearance question - re-measure lean.comp_ty for pink",
+    "extra_clips": []
+   }
+  },
+
+  "white": {
+   "status": "NOT BUILT",
+   "bob_amp_rig_px": 6.0,
+   "wave_control_x_rig_px": null,
+   "character": {
+    "brief": "dom-vrolijk - the biggest squash and stretch (scaleY 1.08/0.94), mouth always wide, head wobbles",
+    "squash_brief": { "y_up": 1.08, "y_down": 0.94 },
+    "WARNING": "defaults.squash.y is 0.0 for a REASON: `body` sits on the ground line, so any scaleY multiplies the whole rig_px and moves the CROWN by rig_px*(scale-1). White's 1.08/0.94 is +-7.2 rig px = +-3.6 board px at the crown, which would swamp its own bob. Either give white a second bone above the hem to carry the scale, or cut the amplitude until the MEASURED head-top travel is the bob. Do not just copy 1.08/0.94 onto the ground-pivot body.",
+    "mouth_always_wide": true,
+    "head_wobble": { "TODO": "amplitude and rate not in the brief" },
+    "extra_clips": []
+   }
+  },
+
+  "thief": {
+   "status": "NOT BUILT",
+   "rig_archetype": "biped",
+   "board_px": 45,
+   "rig_px": 90,
+   "TODO": "thief is NOT a ghost: no hover, no bottom-wave, no bob. Every ghost default below the archetype line is inapplicable and must be re-derived from docs/RIG-S41-BRIEF.md §2 and §3 before anything is built.",
+   "clips": ["idle", "move", "turn", "eat", "hit", "down", "cheer"],
+   "no_blink": "lenzen-ruling S38 stands - the thief does not blink",
+   "character": {
+    "brief": "licht en snel. move = echte stapjes: boot-L/R 4 stappen per 0,4 s, hoofd stuitert 4 px, cloak wappert een frame na, coin zwaait. idle: rustige adem, coin tikt.",
+    "move_steps_per_s": { "steps": 4, "per_s": 0.4 },
+    "head_bounce_board_px": 4,
+    "cloak_lag_frames": 1,
+    "eat_s": 0.15,
+    "eat_rate_per_s": 6,
+    "hit_s": 0.4,
+    "down_s": 0.8,
+    "respawn_pop_s": 0.3,
+    "respawn_pop_scale": [0, 1.1, 1],
+    "cheer_s": 0.6,
+    "TODO": "everything not listed above (bounce curve, cloak lag amount, coin swing arc, breath depth) is unspecified - measure or ask, do not invent"
+   }
+  },
+
+  "warden": {
+   "status": "NOT BUILT",
+   "rig_archetype": "biped-heavy",
+   "board_px": 58,
+   "rig_px": 116,
+   "TODO": "warden is NOT a ghost and is 116 rig px, not 90. Re-derive every number from docs/RIG-S41-BRIEF.md §2 and §3.",
+   "clips": ["idle", "blink", "move", "turn", "spot", "plant"],
+   "idle_hz": 0.55,
+   "lids": { "blink_ms": 300, "power": "hidden", "spot": "hidden" },
+   "character": {
+    "brief": "log en zwaar. move = schrijden: 2 stappen per 0,9 s met een 3 px dip van de hele rig bij elke stap; cloak sleept. idle: schouders traag omhoog-omlaag, rim ademt mee (alleen scale, geen alpha).",
+    "move_steps": 2,
+    "move_s": 0.9,
+    "step_dip_board_px": 3,
+    "spot_s": 0.3,
+    "rim_breathes_scale_only": true,
+    "TODO": "shoulder travel, cloak drag, rim scale range unspecified - measure or ask, do not invent"
+   }
+  }
+ }
+}

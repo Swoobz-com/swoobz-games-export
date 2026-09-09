@@ -1,12 +1,22 @@
 import json, math, glob, os
 from PIL import Image
 
-ROOT = 'output/spine-s41/cyan'
-doc = json.load(open(ROOT + '/cyan.json'))
+# ONE FIGURE VARIABLE + the shared cast config (S42).  Violet is this line.
+FIGURE = 'cyan'
+CAST = 'output/spine-s41'
+ROOT = CAST + '/' + FIGURE
+CFG = json.load(open(CAST + '/cast-config.json'))
+def _merge(d, o):
+    out = dict(d)
+    for k, v in o.items():
+        out[k] = dict(out[k], **v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+F = _merge(CFG['defaults'], CFG['figures'][FIGURE])
+doc = json.load(open(ROOT + '/%s.json' % FIGURE))
 S = json.load(open(ROOT + '/parts.json'))['scale_tile_to_rig']
-SS = 8.0          # supersample render scale (rig px -> device px)
-CANVW, CANVH = 960, 960
-TILE_BOARD = 27.5
+SS = float(F['sheet']['render_scale'])   # supersample render scale (rig px -> device px)
+CANVW, CANVH = F['sheet']['canvas']
+TILE_BOARD = F['tile_board_px']
 GROUND = 0.0        # rig px: the lane.  Hard rule -- nothing may draw below it.
 
 # ---- world bone positions (setup) -----------------------------------------
