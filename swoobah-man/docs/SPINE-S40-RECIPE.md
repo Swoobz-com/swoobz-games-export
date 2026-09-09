@@ -199,6 +199,21 @@ ground violation under any rotation.
 
 ---
 
+### Gotcha G (S41, cyan) — `spine_render_*` clips PER TRIANGLE, so a weighted mesh renders a 1-px transparent grid
+`src/render.ts` runs `ctx.clip()` per triangle; two triangles sharing an edge each cover ~50 % of the boundary pixel and the
+sprite gets a hole along every internal mesh edge — over a lane it reads as a grid of pinpricks, and it lands in the shipped
+sheets. Supersampling does not remove it (the hole scales with the render). **Fix:** author the mesh as INDEPENDENT triangles,
+each grown 0.25 rig px about its centroid in position AND uv, so neighbours overlap with matching texture. `output/spine-s41/cyan/_build.py`
+does it; verified gone at 8×. Cost when discovered: 2 rounds.
+
+### Gotcha H (S41, cyan) — the S40R tiles bake eye sockets + mouth cavity into the body layer
+A cut can reassemble at IoU 1.0 and still not be rig-ready: any overlay that moves reveals the painted hole. "Side = slide the
+face to the leading edge" is dead for this cast (it exposes a second pair of sockets); build side by dropping the far eye set.
+Back shows socket domes unless the body PNG is inpainted (Tim's call, HANDOFF 🟪 SESSION 41 CLOSE §3).
+
+### Gotcha I (S41, cyan) — a lean about the hem digs below the ground line
+Rotate at mid-figure and add +2 rig px translateY while leaning; measure "below ground" on the rendered alpha of every sheet, never on the keys.
+
 ## 7. The checklist the other five rigs must pass
 
 1. **Input gate first.** Open every part PNG of every view before rigging, and check each view's
