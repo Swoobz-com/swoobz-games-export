@@ -189,6 +189,8 @@ Tim, verbatim in substance (2026-09-09):
   Proof: the same live GIF before and after the bounce fix, plus the per-frame L* on cyan's head.
 - **Then violet, fully through the contract, same artifact set-up, his approval, then pink, white, thief, warden.**
 
+S43 progress (orchestrator, same day): **cast-config** `8ed8045c` (cyan reproduces byte-for-byte from it; gloss removed) · **violet cut + inpaint** `3ce7581b` (12 layers — violet HAS brows; ink threshold, sclera floor, convex-hull eye and overlap-based brow separation all re-derived; inpaint per hole λ 0.95 eyes / 0.62 mouth, alpha identical) · **lava-bounce RIM + gate 6a on stone** `0437ce4a` (rim copy baked once per sheet, edge mask ≤ 30 % of mean radius, Lab hue cap 25°, centre ΔL* +0.1; `_qa-lavabounce --cast=s41` 6/6 with LB6 new and controls biting; s38 mode of the gate unchanged = the standing S37h 2-red; 6a magma mask a* ≥ 40 & b* ≥ 35, s38 13/13 unchanged, s41 live frames < 2.0 23 → 7 and those 7 are ≥ 88 % magma under the sprite; head chroma min 4.6 → 11.5, hue distance from ember min 7° → 133°; proof `output/live-s41/live-cyan-bounce-before-after.gif` + `head-lstar.json`). Verifier round 3 (`output/verify-s42/VERDICT-3.md`) and the violet rig were in flight when this line was written — read the commits after `0437ce4a` for their outcome.
+
 # 🟪 SESSION 42 CLOSE (2026-09-09) — CYAN ROUND 2 + LIVE TEST + GLOSS DELIVERED; TIM PICKS ORIGINAL vs GLOSS. Read this first.
 
 ## 0 · State in one paragraph
