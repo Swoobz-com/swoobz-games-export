@@ -120,31 +120,75 @@ try {
       const run = runs[i][1] || runs[i][0];            /* absolute ms, from the sweep */
       const closedAt = Math.round((run[0] + run[1]) / 2);
       const openAt = closedAt + 600;
-      /* the ghost's own drawn box, from the layer's own geometry */
+      /* ── S44 · THE INSTRUMENT MEASURED THE BOARD, THEN IT MEASURED THE BODY. ──────────────
+       * v1 read every pixel of the ghost's BOX and called `L > 170` bright, skipping only
+       * `alpha === 0` — and the game canvas is OPAQUE, so nothing was skipped: on a patrol phase
+       * that parks a ghost beside open magma the box is full of lava-lit plate and S37 bounce
+       * fill, and the eye ink is a few dozen px inside it. K1 went red on a build whose lids are
+       * perfect (pink, on HEAD and on the pre-S43 tree alike — S43 verify §6 #1).
+       * Masking to the ghost's own pixels (an A/B against the same frame with the ghost layer
+       * hidden) fixed the plate but not the claim: violet and pink carry BRIGHT BODY HIGHLIGHTS
+       * in their top 45 %, so "bright px collapse by 45 %" is a statement about the body, not the
+       * eye (measured after the mask: cyan 69->13 and white 74->12 pass, violet 147->103 and pink
+       * 174->147 do not).
+       * So the region is the LID'S OWN FOOTPRINT. The ghost is PARKED first — `dir = null` is the
+       * engine's own standing state, the one `ghostsInit()` starts every ghost in — so the walk
+       * frame, the pose and the box are identical at the two instants and the only thing that can
+       * differ between them is the lid. The pixels that DO differ are the lid; within those, the
+       * open frame must be bright and the closed frame must not. That is exactly "the bright eye
+       * ink collapses", it is self-calibrating per colour, and it touches no game file. */
+      const gh = play.ghosts && play.ghosts[i];
+      const saved = gh ? { dir: gh.dir, pdir: gh.pdir, prog: gh.prog, step: gh.step,
+                           taunt: gh.tauntAtMs, spook: gh.spookAtMs, strike: gh.strikeAtMs } : null;
+      if (gh) { gh.dir = null; gh.pdir = null; gh.prog = 0;
+                gh.tauntAtMs = -1e9; gh.spookAtMs = -1e9; gh.strikeAtMs = -1e9; }
       const box = (t) => { play.clockMs = t; P.repaint(); return P.__ghostRect(i); };
       const bo = box(openAt);
-      const readBright = (b) => {
+      const grab = (b) => {
         const x = Math.max(0, Math.round(b[0])), y = Math.max(0, Math.round(b[1]));
         const w = Math.min(cv.width - x, Math.round(b[2])), h = Math.min(cv.height - y, Math.round(b[3]));
-        if (w <= 0 || h <= 0) return { bright: 0, sum: 0, n: 0 };
-        const d = g.getImageData(x, y, w, h).data;
-        let bright = 0, sum = 0, n = 0;
-        for (let p = 0; p < d.length; p += 4) {
-          if (d[p + 3] === 0) continue;
-          const L = 0.2126 * d[p] + 0.7152 * d[p + 1] + 0.0722 * d[p + 2];
-          if (L > 170) bright++;
-          sum += L; n++;
-        }
-        return { bright: bright, sum: sum, n: n };
+        if (w <= 0 || h <= 0) return null;
+        return g.getImageData(x, y, w, h).data;
       };
-      /* the eye HALF of the sprite box -- the top 45 %, where every stencilled eye lives */
+      /* one instant: the ghost's own ink (layer on minus layer off) over the eye half */
+      const shot = (b, t) => {
+        play.clockMs = t;
+        P.__ghostsVisible(true); P.repaint();
+        const on = grab(b);
+        P.__ghostsVisible(false); P.repaint();
+        const bare = grab(b);
+        P.__ghostsVisible(true); P.repaint();
+        return { on: on, bare: bare };
+      };
       const eyeHalf = (b) => [b[0], b[1], b[2], b[3] * 0.45];
-      box(openAt); const o = readBright(eyeHalf(bo));
-      const openClosedFlag = P.__blink().closed[i];
-      box(closedAt); const c = readBright(eyeHalf(bo));
-      const closedFlag = P.__blink().closed[i];
+      const eb = eyeHalf(bo);
+      const sOpen = shot(eb, openAt);
+      box(openAt); const openClosedFlag = P.__blink().closed[i];
+      const sClosed = shot(eb, closedAt);
+      box(closedAt); const closedFlag = P.__blink().closed[i];
+      if (gh && saved) { gh.dir = saved.dir; gh.pdir = saved.pdir; gh.prog = saved.prog;
+                         gh.step = saved.step; gh.tauntAtMs = saved.taunt;
+                         gh.spookAtMs = saved.spook; gh.strikeAtMs = saved.strike; }
+      const lum = (d, q) => 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2];
+      const isInk = (a, b2, q) => {
+        const dr = a[q] - b2[q], dg = a[q + 1] - b2[q + 1], db = a[q + 2] - b2[q + 2];
+        return dr * dr + dg * dg + db * db >= 900;
+      };
+      let o = { bright: 0, sum: 0, n: 0 }, c = { bright: 0, sum: 0, n: 0 }, lidPx = 0;
+      if (sOpen.on && sClosed.on && sOpen.bare && sClosed.bare) {
+        for (let q = 0; q < sOpen.on.length; q += 4) {
+          const ghostHere = isInk(sOpen.on, sOpen.bare, q) || isInk(sClosed.on, sClosed.bare, q);
+          if (!ghostHere) continue;                       /* not this ghost's ink at all */
+          if (!isInk(sOpen.on, sClosed.on, q)) continue;  /* the lid did not touch this pixel */
+          lidPx += 1;
+          const lo = lum(sOpen.on, q), lc = lum(sClosed.on, q);
+          if (lo > 170) o.bright += 1;
+          if (lc > 170) c.bright += 1;
+          o.sum += lo; c.sum += lc; o.n += 1; c.n += 1;
+        }
+      }
       out.push({ i: i, openAt: openAt, closedAt: closedAt, flags: [openClosedFlag, closedFlag],
-                 openBright: o.bright, closedBright: c.bright,
+                 openBright: o.bright, closedBright: c.bright, lidPx: lidPx,
                  openMean: o.n ? o.sum / o.n : 0, closedMean: c.n ? c.sum / c.n : 0 });
     }
     P.repaint();
@@ -157,8 +201,10 @@ try {
                        s.flags[0] === false && s.flags[1] === true),
      noRuns.length
        ? 'NEVER CLOSES: ' + noRuns.join(', ') + ' have no closed instant in ' + (SWEEP_MS / 1000) + ' s of swept clock'
-       : seen.map((s, k) => meta.colours[k] + ' ' + s.openBright + '->' + s.closedBright + ' px').join(' | ') +
-         '  (bright = L > 170 in the sprite own top 45 %)');
+       : seen.map((s, k) => meta.colours[k] + ' ' + s.openBright + '->' + s.closedBright +
+                            ' px of ' + s.lidPx + ' lid px').join(' | ') +
+         '  (bright = L > 170 ON THE LID\'S OWN FOOTPRINT: the ghost is parked so the two instants ' +
+         'differ only by the lid; pixels are the ghost\'s own ink, by an A/B against the layer hidden)');
 
   /* ── K2 · no two closed at once, and the gap matches the arithmetic ──── */
   let together = 0;

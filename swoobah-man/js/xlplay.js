@@ -1282,6 +1282,12 @@
    * no contact shadow, no lava bounce — so a capture can show the sprite's own pixels against the
    * board with none of the S38 layers on top. Default false; the s38 path never reads it. */
   var layersOff = false;
+  /* DEV ONLY (`?rimfill=on`): bake the s41 warm copy as the OLD S38 FULL-BODY FILL instead of the
+   * rim. It exists to give LB6 — the ceiling that stops a rim becoming a wash again — a real
+   * must-fail: `_qa-lavabounce.mjs --cast=s41 --control=fill` loads the page with this on, and the
+   * centre must then move far more than 3 L*. Read in exactly one place (s41RimSprite) and only at
+   * BAKE time, so the shipped path cannot reach it. */
+  var s41RimFill = false;
   /* S42 finding 5 (perf): the QC record is built ONLY once an instrument has asked for it. It is a
    * measurement, read by nothing in the game, and it cost one object plus three arrays per cyan
    * frame. `__s41Drawn(i)` arms it; `?drawn=on` arms it before the first paint. DECLARED HERE, ABOVE
@@ -1296,19 +1302,36 @@
         if (mv) castVariant = mv[1];
         if (/[?&]layers=off\b/.test(q)) layersOff = true;
         if (/[?&]drawn=on\b/.test(q)) s41DrawnOn = true;
+        if (/[?&]rimfill=on/.test(q)) s41RimFill = true;
       }
     } catch (e) { /* no location (node, a worker): the defaults stand */ }
   })();
   function s41() { return castSet === 's41'; }
-  /** The board scale the sheets were rendered at: 1 sheet px = 1 board px, tile = 27.5 board px. */
+  /** The board scale the sheets were rendered at: 1 sheet px = 1 board px, tile = 27.5 board px.
+   *  The INSTALLER writes this into the manifest (`tile_board_px`), so the draw path reads it from
+   *  there and this constant is only the fallback for a page whose manifest has not landed yet.
+   *  One number, one owner: a rig rendered at another tile size cannot silently disagree. */
   var S41_TILE_BOARD_PX = 27.5;
-  /** ghost INDEX -> figure. ONLY index 0 today. The blink schedule stays indexed as it is
-   *  (S38c, ebd18c7d): cyan 3.2 s. The other three indices are not in this table and keep the
-   *  whole S38 draw path, lid ellipse included. */
-  var S41_GHOST_FIGURES = { 0: 'cyan' };
+  function s41TileBoardPx() {
+    var C = CS41(), m = C && C.manifest();
+    return (m && m.tile_board_px) || S41_TILE_BOARD_PX;
+  }
+  /** ghost INDEX -> figure, and the index is PROVED from the S38 loader, not assumed:
+   *  `GHOST_COLOURS = ['cyan', 'violet', 'pink', 'white']` (:1129) is what
+   *  `art.ghost[GHOST_COLOURS[i]][g.dir]` (drawGhosts) blits and what `GHOST_ART_SRC(c, k)`
+   *  fetches as `assets/ghosts-small/<colour>_<facing>.png`. So index 1 IS violet, by the same
+   *  table the S38 sheets are loaded from — if that order ever changes, both sets move together.
+   *  Indices 2 and 3 (pink, white) are not in this table and keep the whole S38 draw path,
+   *  lid ellipse included. */
+  var S41_GHOST_FIGURES = { 0: 'cyan', 1: 'violet' };
+  /** THE BLINK PERIOD, per FIGURE. `BLINK_PERIOD_MS` (:4615) is the same schedule indexed by
+   *  GHOST_COLOURS position, and these two must agree — they are checked against each other at
+   *  load (see s41BlinkCheck) rather than one being silently derived from the other, because a
+   *  figure that is later moved to a different lane index must keep ITS OWN blink rate. */
+  var S41_BLINK_MS = { cyan: 3200, violet: 4000, pink: 4800, white: 3600 };
   /** PER FIGURE, so a later figure can be set to 1 without touching cyan. Replaces
    *  WALK_CELLS_PER_CYCLE for the s41 set only. README §2: move is exactly 2 tiles per loop. */
-  var S41_WALK_TILES_PER_CYCLE = { cyan: 2 };
+  var S41_WALK_TILES_PER_CYCLE = { cyan: 2, violet: 2 };
   /* ── S43 · THE LAVA BOUNCE ON AN OPAQUE SPRITE IS A RIM, NOT A FILL ───────────────────────
    * Tim, on the S42 live GIF: around frame 60 the bounce turned cyan's whole top brown-grey. The
    * S37 pass tiles three RECTANGULAR bands over the near two thirds of the box and blits a warm
@@ -1342,7 +1365,19 @@
    * weight is full at the boundary and fades INWARD over S41_RIM_FADE band-widths. */
   var S41_RIM_FRAC = 0.30;              // band depth, as a fraction of the sprite's mean radius
   var S41_RIM_FADE = 1.8;               // ...and it fades to nothing by this many band depths in
-  var S41_RIM_HUE_DEG = 25;             // max hue rotation toward the ember (Tim's ~25 deg)
+  /* THE BAKE CAP IS 21, THE CONTRACT IS 25, AND THE GAP IS THE 8-BIT ROUNDING (S43 verify §6 #5).
+   * The cap is applied in Lab and the result is then written as 8-bit sRGB; at chroma 8-24 one RGB
+   * step is 2-15 deg of hue, so a bake capped AT 25 came back measured at p95 27.0 / p99 29.3 with
+   * 21 % of opaque rim pixels past 25.5. Baking at 21 leaves the rounding its room and puts the
+   * measured p95 back inside the contract. Re-measured with the verifier's own instrument,
+   * output/verify-s42/_rim_analyse.py. */
+  var S41_RIM_HUE_DEG = 21;             // BAKE cap; the contract Tim set is 25 AFTER rounding
+  /* CHROMA IS NOT A WARMTH LEVER AT THIS HUE CAP — tried, measured, reverted. b* = C·sin(h), and
+   * with h capped 21 deg off cyan's own -171.5 the rim's target sits at 167.5 deg where |cos| is
+   * 0.98 and sin is 0.22: raising C amplifies the CYAN axis four times harder than the warm one.
+   * Measured, C x1.30 -> x1.45: db* +0.3 -> -0.1 and the hue turned 5.5 deg AWAY from the ember.
+   * The warmth a hue-capped rim on a cyan body can deliver is mostly in L*, and that is what the
+   * gate measures. */
   var S41_RIM_CHROMA_MUL = 1.30;        // and the chroma bound, so a warm rim cannot go grey
   var S41_RIM_CHROMA_ADD = 14;          // ... or, for a near-neutral pixel, this much absolute
   var S41_RIM_CHROMA_MIN = 6;           // below this the body HAS no hue and the cap is vacuous
@@ -1444,11 +1479,24 @@
    *  for today's 3-cell 25 fps sheet the two are both 120 ms and the behaviour is identical, but a
    *  5-cell sheet would otherwise be cut off half-closed. The schedule itself (period, offset) is
    *  the shared S38c one, unchanged. */
-  function s41BlinkMs(i, t, closedMs) {
+  function s41BlinkMs(i, fig, t, closedMs) {
     if (prefersReducedMotionXL()) return -1;
-    var p = BLINK_PERIOD_MS[i];
+    var base = S41_GHOST_FIGURES[i];
+    var p = S41_BLINK_MS[base] || BLINK_PERIOD_MS[i];
     var u = ((t - BLINK_OFFSET_MS[i]) % p + p) % p;
     return u < closedMs ? u : -1;
+  }
+  /** The two blink tables must say the same thing. Reported, not enforced: a figure whose S41 rate
+   *  deliberately differs from its lane's S38 rate is a decision, and this makes it visible instead
+   *  of letting the two drift apart unnoticed. */
+  function s41BlinkCheck() {
+    var out = [], k;
+    for (k in S41_GHOST_FIGURES) {
+      var f = S41_GHOST_FIGURES[k];
+      out.push({ index: +k, figure: f, s41Ms: S41_BLINK_MS[f], s38Ms: BLINK_PERIOD_MS[+k],
+                 offsetMs: BLINK_OFFSET_MS[+k], agree: S41_BLINK_MS[f] === BLINK_PERIOD_MS[+k] });
+    }
+    return out;
   }
 
   /** THE ONE S41 BLIT. `rec` is a sheet record, `n` the frame, (x,y) the LANE MIDPOINT the root
@@ -1460,7 +1508,7 @@
    *  facing figure is the side skin mirrored with its anchor unmoved. */
   function s41Blit(ctx, rec, n, x, y, s, flip, cell, bounceMul) {
     if (!rec || !rec.img) return null;
-    var k = s / S41_TILE_BOARD_PX;
+    var k = s / s41TileBoardPx();
     var w = rec.cell[0] * k, h = rec.cell[1] * k;
     var dx = x - rec.root[0] * k, dy = y - rec.root[1] * k;
     var i = ((n % rec.frames) + rec.frames) % rec.frames;
@@ -1520,7 +1568,7 @@
    *  head bobs between the setup pose and the frame underneath. */
   function s41BlinkOverlay(ctx, rec, n, x, y, s, flip, rect) {
     if (!rec || !rec.img || !rect) return;
-    var k = s / S41_TILE_BOARD_PX;
+    var k = s / s41TileBoardPx();
     var w = rec.cell[0] * k, h = rec.cell[1] * k;
     var dx = x - rec.root[0] * k, dy = y - rec.root[1] * k;
     var i = ((n % rec.frames) + rec.frames) % rec.frames;
@@ -3199,6 +3247,11 @@
    *  strip's. A tainted canvas (file://, no server) cannot be read back: the rim is skipped and
    *  the figure simply draws with no bounce, which is the honest degradation. */
   function s41RimSprite(img, cellW, cellH, label, assign) {
+    /* the must-fail control: the S38 bake, verbatim — a whole-body warm fill through litSprite */
+    if (s41RimFill) {
+      litSprite(img, LAVA_BOUNCE_RGB, 1, 'source-atop', label + ' [CONTROL fill]', assign);
+      return;
+    }
     var attempt = 0;
     var ember = s41ToLab(parseInt(LAVA_BOUNCE_RGB.slice(1, 3), 16),
                          parseInt(LAVA_BOUNCE_RGB.slice(3, 5), 16),
@@ -4844,7 +4897,7 @@
       var brect = C.blinkRect(fig, skin);
       if (brec && brect) {
         var closedMs = Math.max(BLINK_CLOSED_MS, C.clipMs(brec));
-        var u = s41BlinkMs(i, t, closedMs);
+        var u = s41BlinkMs(i, fig, t, closedMs);
         if (u >= 0) {
           blinkN = C.onceFrameAt(brec, u);                            // cells + fps from the sheet
           s41BlinkOverlay(ctx, brec, blinkN, g.x, g.y, g.sq, flip, brect);
@@ -4880,7 +4933,7 @@
   /** The shockwave ring's radius on the s41 set: half the drawn cell width, which is what
    *  GHOST_ART_RADIUS_CELLS * sq was on the S38 box. */
   function s41RingR(g, rec) {
-    return rec ? rec.cell[0] / 2 * (g.sq / S41_TILE_BOARD_PX) : g.sq;
+    return rec ? rec.cell[0] / 2 * (g.sq / s41TileBoardPx()) : g.sq;
   }
 
   /** layer 'idle' draws the ghosts on their lines (under the player); layer 'strike' draws the
@@ -5212,12 +5265,13 @@
       for (k in S41_GHOST_FIGURES) figs[k] = s41Figure(+k);
       return {
         set: castSet, variant: castVariant, on: s41(),
-        tileBoardPx: S41_TILE_BOARD_PX,
+        tileBoardPx: s41TileBoardPx(),
+        blink: s41BlinkCheck(),
         ghosts: figs, base: S41_GHOST_FIGURES,
         walkTilesPerCycle: S41_WALK_TILES_PER_CYCLE,
-        rim: { frac: S41_RIM_FRAC, fade: S41_RIM_FADE, hueDeg: S41_RIM_HUE_DEG, chromaMul: S41_RIM_CHROMA_MUL,
-               chromaAdd: S41_RIM_CHROMA_ADD, dL: S41_RIM_DL, alpha: S41_RIM_ALPHA,
-               bands: LAVA_BOUNCE_BANDS.slice() },
+        rim: { frac: S41_RIM_FRAC, fade: S41_RIM_FADE, hueDeg: S41_RIM_HUE_DEG,
+               chromaMul: S41_RIM_CHROMA_MUL, chromaAdd: S41_RIM_CHROMA_ADD, dL: S41_RIM_DL,
+               alpha: S41_RIM_ALPHA, bands: LAVA_BOUNCE_BANDS.slice(), fill: s41RimFill },
         layersOff: layersOff, drawnArmed: s41DrawnOn,
         built: C ? C.__built() : null,
         ready: !!(C && s41() && (function () {

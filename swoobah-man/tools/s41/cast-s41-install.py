@@ -36,7 +36,7 @@ import shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, 'output', 'spine-s41')
 DST = os.path.join(ROOT, 'assets', 'cast-s41')
-BASE_FIGURES = ['cyan']
+BASE_FIGURES = ['cyan', 'violet']
 # S43: Tim ruled ORIGINAL wins and the gloss LAPSES, so no variant is installed. The machinery
 # stays and is inert: put a variant name in this list and its `sheets-<name>` folder is installed
 # as `<fig>-<name>` again, and `?cast=s41&variant=<name>` selects it. Empty = base figures only.

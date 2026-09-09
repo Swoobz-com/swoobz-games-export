@@ -1,6 +1,6 @@
 /* S42 · THE BEAT PROBE — proves `turn`, `power` and `blink` behave after the S42 fixes.
  *
- *   node tools/s41/_probe-beats.mjs            # -> output/live-s41/beats-s42.json + stdout
+ *   node tools/s41/_probe-beats.mjs            # -> output/live-s41/beats-s44.json + stdout
  *
  * It records the sheet + cell the PAINT ITSELF chose (`__s41Drawn(0)`) at pinned clocks and pinned
  * walker state. Nothing here re-derives a frame; every number is what was blitted.
@@ -43,6 +43,7 @@ const cast = await page.evaluate('window.SwoobahXLPlay.__castS41()');
 console.log('s41', JSON.stringify(cast.progress), 'built', JSON.stringify(cast.built),
             'drawnArmed', cast.drawnArmed);
 await page.evaluate('window.pinDrift(0)');
+await page.evaluate('window.SwoobahXLPlay.__s41Drawn(0); window.SwoobahXLPlay.__s41Drawn(1);');
 await page.evaluate('window.SwoobahXLPlay.startRound()');
 await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
 /* stop the page's own rAF loop so nothing steps the walker between our pinned paints */
@@ -50,9 +51,10 @@ await page.evaluate('window.__rafReal = window.requestAnimationFrame; window.req
 await sleep(250);
 
 /** paint ONE frame at a pinned clock with the ghost's state forced, and read what was blitted */
-const shot = async (st) => page.evaluate((s) => {
+const GI = Number(process.env.GHOST || 0);      // which ghost the sweep drives
+const shot = async (st, gi) => page.evaluate((s, i) => {
   const B = window.SwoobahBoardXL, P = window.SwoobahXLPlay, p = P.__play();
-  const g = p.ghosts[0];
+  const g = p.ghosts[i];
   if (s.dir !== undefined) g.dir = s.dir;
   if (s.pdir !== undefined) g.pdir = s.pdir;
   if (s.prog !== undefined) g.prog = s.prog;
@@ -65,12 +67,13 @@ const shot = async (st) => page.evaluate((s) => {
   const cv = document.getElementById('screen'), c = cv.getContext('2d');
   B.draw(c, cv.width, cv.height, { grid: false, gridLava: true, marks: true, t: 0, eaten: P.eatenMask() });
   P.draw(c);
-  const d = P.__s41Drawn(0);
-  return d && { clockMs: Math.round(d.clockMs), clip: d.clip, skin: d.skin, frame: d.frame,
-                frames: d.frames, fps: d.fps, loop: d.loop, clipMs: d.clipMs,
+  const d = P.__s41Drawn(i);
+  return d && { figure: d.figure, clockMs: Math.round(d.clockMs), clip: d.clip, skin: d.skin,
+                frame: d.frame, frames: d.frames, fps: d.fps, loop: d.loop, clipMs: d.clipMs,
+                cell: d.cell, root: d.root,
                 turnMs: d.turnMs === -1 ? -1 : Math.round(d.turnMs * 10) / 10,
                 blinkFrame: d.blinkFrame };
-}, st);
+}, st, gi === undefined ? GI : gi);
 
 const out = { pageerrors: errs };
 const T0 = 20000;
@@ -133,10 +136,15 @@ out.turnCheck.noPdirClip = noTurn.clip;
 console.log('       with no pdir the same clock draws:', noTurn.clip);
 await shot(Object.assign({ clockMs: T0 }, CLEAR));
 
-/* ── 3 · BLINK: cyan's period 3200 / offset 0, so u = clock mod 3200 ────────────────────── */
+/* ── 3 · BLINK: the period and offset are the FIGURE'S, read from the engine's own table, not
+ *      assumed — cyan 3200/0, violet 4000/400. u is ms into the closure. ──────────────────── */
+const bt = (await page.evaluate('window.SwoobahXLPlay.__castS41().blink'))
+  .find((r) => r.index === GI) || { s41Ms: 3200, offsetMs: 0 };
+console.log('BLINK  ghost ' + GI + ' period ' + bt.s41Ms + ' ms offset ' + bt.offsetMs +
+            ' (s38 table says ' + bt.s38Ms + ', agree ' + bt.agree + ')');
 const blink = [];
 for (const u of [0, 20, 39, 40, 60, 79, 80, 100, 119, 120, 200]) {
-  const r = await shot({ clockMs: 3200 * 8 + u, dir: null, pdir: null, prog: 0, step: 0 });
+  const r = await shot({ clockMs: bt.s41Ms * 8 + bt.offsetMs + u, dir: null, pdir: null, prog: 0, step: 0 });
   blink.push({ u, clip: r.clip, blinkFrame: r.blinkFrame });
 }
 out.blink = blink;
@@ -153,8 +161,28 @@ await shot(Object.assign({ clockMs: T0 + 12345 }, CLEAR));
 const idleB = await shot(Object.assign({ clockMs: T0 + 777 }, CLEAR));
 out.idleCheck = { a: idleA, b: idleB, pure: JSON.stringify(idleA) === JSON.stringify(idleB) };
 console.log('IDLE   same clock after a different paint history:', out.idleCheck.pure,
-            '(clip', idleA.clip, 'cell', idleA.frame + ')');
+            '(clip ' + idleA.clip + ' cell ' + idleA.frame + ' of ' + idleA.frames +
+            ' @' + idleA.fps + 'fps, sheet ' + idleA.cell.join('x') + ')');
 
-writeFileSync(OUT + 'beats-s42.json', JSON.stringify(out, null, 1));
-console.log('pageerrors:', errs.length, '· wrote output/live-s41/beats-s42.json');
+/* ── 5 - BOTH FIGURES ON ONE PAINT: index 0 is cyan 60x56, index 1 is violet 60x62 ───────── */
+const both = await page.evaluate(`(function(){
+  var B=window.SwoobahBoardXL,P=window.SwoobahXLPlay,p=P.__play();
+  P.__pinClock(24000);
+  var cv=document.getElementById('screen'), c=cv.getContext('2d');
+  B.draw(c,cv.width,cv.height,{grid:false,gridLava:true,marks:true,t:0,eaten:P.eatenMask()});
+  P.draw(c);
+  var out=[];
+  for (var i=0;i<4;i++){ var d=P.__s41Drawn(i);
+    out.push(d ? {i:i, figure:d.figure, cell:d.cell, root:d.root, clip:d.clip, skin:d.skin,
+                  frame:d.frame, frames:d.frames, fps:d.fps} : {i:i, drawn:null}); }
+  return {rows: out, cast: P.__castS41().ghosts, blink: P.__castS41().blink};
+})()`);
+out.bothFigures = both;
+console.log('BOTH   ' + both.rows.map((r) => r.drawn === null ? ('g' + r.i + ' S38')
+  : ('g' + r.i + ' ' + r.figure + ' cell ' + r.cell.join('x') + ' root ' + r.root.join(',') +
+     ' ' + r.clip + '/' + r.skin + ' cell ' + r.frame + '/' + r.frames + ' @' + r.fps + 'fps')).join('  |  '));
+console.log('BLINK TABLE ' + JSON.stringify(both.blink));
+
+writeFileSync(OUT + 'beats-s44' + (GI ? '-g' + GI : '') + '.json', JSON.stringify(out, null, 1));
+console.log('pageerrors:', errs.length, '· wrote ' + OUT + 'beats-s44' + (GI ? '-g' + GI : '') + '.json');
 await browser.close();

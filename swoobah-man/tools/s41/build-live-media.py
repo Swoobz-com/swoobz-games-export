@@ -29,7 +29,10 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, 'output', 'live-s41')
-TILE = 27.5
+# S43/S44: the board scale is whatever the INSTALLER wrote into the manifest, never a
+# literal here - a rig rendered at another tile size must not be silently mis-scaled.
+TILE = json.load(open(os.path.join(ROOT, 'assets', 'cast-s41', 'manifest.json'),
+                     encoding='utf-8')).get('tile_board_px', 27.5)
 WIN_BOARD = (160, 120)     # the brief's window, in BOARD px
 ZOOM = 6                   # integer nearest-neighbour, so a canvas pixel stays square and countable
 GIF_ZOOM = 3               # the gifs are encoded at HALF that: x6 of a scrolling lava board costs
@@ -50,12 +53,21 @@ def captures():
 
 
 def centres(cap):
-    """cyan's ROOT in canvas px per frame, from the rect the paint recorded + the manifest root."""
+    """The figure's ROOT in canvas px per frame.
+
+    The root comes from the PAINT's own per-frame record (`drawn[i].root`) - cyan's root is (30,52)
+    and violet's is (30,58), so a manifest row read for the wrong figure would put the crop window
+    6 board px off. The manifest is only the fallback for an old capture with no `drawn` record."""
     man = json.load(open(os.path.join(ROOT, 'assets', 'cast-s41', 'manifest.json'), encoding='utf-8'))
-    fig = man['figures'].get(cap.get('figure') or 'cyan') or man['figures']['cyan']
-    rx, ry = fig['root']
-    return [(r[0] + rx * (sq / TILE), r[1] + ry * (sq / TILE), sq / TILE)
-            for r, sq in zip(cap['ghostRect'], cap['cellPx'])]
+    row = man['figures'].get(cap.get('figure')) or man['figures'][sorted(man['figures'])[0]]
+    drawn = cap.get('drawn') or []
+    out = []
+    for i, (r, sq) in enumerate(zip(cap['ghostRect'], cap['cellPx'])):
+        d = drawn[i] if i < len(drawn) and drawn[i] else None
+        rx, ry = (d['root'] if d and d.get('root') else row['root'])
+        k = sq / TILE
+        out.append((r[0] + rx * k, r[1] + ry * k, k))
+    return out
 
 
 def crop_pass(cap, tag, name, cent):
@@ -130,10 +142,19 @@ def main():
     for tag, cap in captures():
         cent = centres(cap)
         for name, bare in (('frames-live', False), ('frames-bare', True)):
-            if not os.path.isdir(os.path.join(OUT, name + tag)):
+            src = os.path.join(OUT, name + tag)
+            if not os.path.isdir(src):
+                continue
+            # S44: a set whose FULL frames were trimmed away (README section 10) keeps only crop/,
+            # and its gifs and strips are already on disk. Skip it instead of dying, so this tool
+            # stays runnable on a committed folder.
+            if not os.path.exists(os.path.join(src, 'f000.png')):
+                print('%-22s full frames trimmed - crop/ kept, gifs already built; skipped' % (name + tag))
                 continue
             dst, w, h = crop_pass(cap, tag, name, cent)
-            stem = 'live-cyan' + tag + ('-bare' if bare else '')
+            # named after the FIGURE that was captured, so violet can never overwrite live-cyan-*
+            fig = (cap.get('figure') or 'cyan').split('-')[0]
+            stem = 'live-' + fig + tag.replace('-g%d' % (cap.get('ghost') or 0), '') + ('-bare' if bare else '')
             gif(dst, os.path.join(OUT, stem + '-30fps.gif'))
             strip(dst, cap, os.path.join(OUT, stem + '-strip.png'))
             built[(tag, bare)] = dst

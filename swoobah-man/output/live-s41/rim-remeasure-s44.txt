@@ -1,0 +1,27 @@
+ember Lab [63.1 53.8 61. ] hue 48.6
+
+== 1 · baked rim copies (alpha vs distance-to-silhouette; centre; hue/chroma bound) ==
+idle-back: cells 12 · Rm 14.8 band 4.45 px · inner40 alpha max 0.0314 · core(dist>1.8band) alpha max 0.0 · edge rel-alpha mean 1.000 · alpha px / silhouette 0.596 · max dist with alpha 7.81 px = 1.74 band · hue rot max 35.6 deg (p95 23.8) · chroma ratio 0.9..1.55 · dL -0.3..18.4 · rim hue from ember min 0.4 deg
+idle-front: cells 12 · Rm 14.8 band 4.45 px · inner40 alpha max 0.0314 · core(dist>1.8band) alpha max 0.0 · edge rel-alpha mean 1.000 · alpha px / silhouette 0.596 · max dist with alpha 7.81 px = 1.74 band · hue rot max 38.3 deg (p95 24.0) · chroma ratio 0.9..1.55 · dL -0.3..18.4 · rim hue from ember min 0.4 deg
+idle-side: cells 12 · Rm 14.8 band 4.45 px · inner40 alpha max 0.0314 · core(dist>1.8band) alpha max 0.0 · edge rel-alpha mean 1.000 · alpha px / silhouette 0.596 · max dist with alpha 7.81 px = 1.74 band · hue rot max 55.3 deg (p95 23.8) · chroma ratio 0.0..2.66 · dL -0.3..18.4 · rim hue from ember min 0.4 deg
+move-back: cells 16 · Rm 14.8 band 4.45 px · inner40 alpha max 0.0275 · core(dist>1.8band) alpha max 0.0 · edge rel-alpha mean 1.000 · alpha px / silhouette 0.594 · max dist with alpha 7.21 px = 1.62 band · hue rot max 30.8 deg (p95 23.7) · chroma ratio 0.9..1.54 · dL -0.3..15.9 · rim hue from ember min 0.1 deg
+move-front: cells 16 · Rm 14.8 band 4.45 px · inner40 alpha max 0.0275 · core(dist>1.8band) alpha max 0.0 · edge rel-alpha mean 1.000 · alpha px / silhouette 0.594 · max dist with alpha 7.21 px = 1.62 band · hue rot max 30.8 deg (p95 23.8) · chroma ratio 0.9..1.54 · dL -0.3..15.9 · rim hue from ember min 0.1 deg
+move-side: cells 16 · Rm 14.8 band 4.45 px · inner40 alpha max 0.2039 · core(dist>1.8band) alpha max 0.0 · edge rel-alpha mean 1.000 · alpha px / silhouette 0.592 · max dist with alpha 7.21 px = 1.62 band · hue rot max 35.0 deg (p95 23.5) · chroma ratio 0.9..1.55 · dL 0.0..15.8 · rim hue from ember min 0.3 deg
+
+== 2 · live crops: pass on vs off (inner 40 % dL*, rim band hue/chroma, direction) ==
+right: sil 753 px · Rm 10.5 band 3.1 · lava dir vx 21.15 · magma px on plate L/R of sprite = 296/3527
+   inner40 dL* (on-off) mean +0.00 max|.| 0.00 (149 px)
+   edge band left third: db* +0.15 dL* +0.50 (103 px) · right third: db* +1.48 dL* +10.26 (105 px)
+   body hue -150.7 C 28.4 · rim hue off -155.1 -> on -162.5 (drift -7.4, from body -11.9) · rim chroma off 11.2 -> on 12.1 · ember hue 48.6
+   moved rim px 185: hue-from-body |max| 179.6 deg, p95 170.8 · hue-from-ember min 3.5 deg · chroma min 0.7 (off: 0.0)
+left: sil 753 px · Rm 10.5 band 3.1 · lava dir vx -20.61 · magma px on plate L/R of sprite = 3022/475
+   inner40 dL* (on-off) mean +0.00 max|.| 0.00 (149 px)
+   edge band left third: db* +0.51 dL* +8.69 (103 px) · right third: db* +0.05 dL* +0.42 (105 px)
+   body hue -150.2 C 28.3 · rim hue off -140.2 -> on -156.9 (drift -16.8, from body -6.7) · rim chroma off 5.7 -> on 7.1 · ember hue 48.6
+   moved rim px 183: hue-from-body |max| 179.5 deg, p95 174.7 · hue-from-ember min 3.1 deg · chroma min 1.3 (off: 2.7)
+
+== 3 · flicker sweep (rim band b* per frame; near = lava-facing third, far = opposite third) ==
+right-on: near-rim b* swing 2.23 (L* swing 2.10) · far-rim b* swing 1.11 · n 21 · near b* by dt: 0:-2.71 105:-3.63 210:-3.34 315:-4.84 420:-4.49 525:-4.04 630:-2.87
+right-flat: near-rim b* swing 1.95 (L* swing 1.07) · far-rim b* swing 1.10 · n 21 · near b* by dt: 0:-2.77 105:-3.69 210:-3.36 315:-4.72 420:-4.33 525:-3.96 630:-2.89
+left-on: near-rim b* swing 1.88 (L* swing 2.65) · far-rim b* swing 1.06 · n 21 · near b* by dt: 0:1.58 105:0.80 210:0.41 315:0.08 420:1.00 525:0.32 630:1.95
+left-flat: near-rim b* swing 1.83 (L* swing 1.78) · far-rim b* swing 1.08 · n 21 · near b* by dt: 0:1.58 105:0.70 210:0.45 315:0.11 420:1.10 525:0.28 630:1.94

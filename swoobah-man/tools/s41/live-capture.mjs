@@ -1,6 +1,7 @@
 /* S41 · THE LIVE CAPTURE — cyan on the real board, 3.0 s at 30 fps, three passes per run.
  *
- *   node tools/s41/live-capture.mjs                    # base cyan,  the LIVE trace
+ *   node tools/s41/live-capture.mjs                    # ghost 0 (cyan), the LIVE trace
+ *   GHOST=1 node tools/s41/live-capture.mjs            # ghost 1 (violet), its own trace+outputs
  *   node tools/s41/live-capture.mjs gloss              # the gloss variant, the SAME trace
  *   node tools/s41/live-capture.mjs "" posed           # base cyan,  the POSED trace (idle + power)
  *   node tools/s41/live-capture.mjs gloss posed
@@ -43,7 +44,12 @@ const PORT = Number(process.env.PORT_XL || 5188);
 const OUT = 'output/live-s41/';
 const VARIANT = (process.argv[2] || '').trim();
 const MODE = (process.argv[3] || 'live').trim();          // live | posed
-const TAG = [VARIANT, MODE === 'live' ? '' : MODE].filter(Boolean).map((s) => '-' + s).join('');
+/* WHICH GHOST. Index 0 is cyan and 1 is violet, by GHOST_COLOURS in js/xlplay.js — the same table
+ * the S38 sheets are named from. Everything downstream (the crop window, the body mask, the head
+ * measurement) reads the per-frame `drawn` record, so it follows whichever index was captured. */
+const GHOST = Number(process.env.GHOST || 0);
+const TAG = [VARIANT, GHOST ? 'g' + GHOST : '', MODE === 'live' ? '' : MODE]
+  .filter(Boolean).map((s) => '-' + s).join('');
 const FRAMES = 90;
 const DT = 1000 / 30;
 const VW = 1600, VH = 900;
@@ -75,16 +81,18 @@ await page.waitForFunction('window.SwoobahXLPlay.__artReady().all', { timeout: 6
 await page.waitForFunction('window.SwoobahXLPlay.__warmReady().ghosts > 0', { timeout: 30000 });
 await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 60000 });
 const cast = await page.evaluate('window.SwoobahXLPlay.__castS41()');
-console.log('s41', JSON.stringify(cast.progress), 'figure', JSON.stringify(cast.ghosts));
-if (VARIANT && cast.ghosts['0'] !== 'cyan-' + VARIANT) {
-  throw new Error(`variant "${VARIANT}" did NOT resolve — the paint is on "${cast.ghosts['0']}"`);
+console.log('s41', JSON.stringify(cast.progress), 'figures', JSON.stringify(cast.ghosts),
+            '· capturing ghost', GHOST, '=', cast.ghosts[String(GHOST)]);
+if (!cast.ghosts[String(GHOST)]) throw new Error('ghost ' + GHOST + ' is not on the s41 set');
+if (VARIANT && cast.ghosts[String(GHOST)] !== cast.base[String(GHOST)] + '-' + VARIANT) {
+  throw new Error(`variant "${VARIANT}" did NOT resolve — the paint is on "${cast.ghosts[String(GHOST)]}"`);
 }
 await sleep(800);
 await page.evaluate('window.pinDrift(0)');
 await sleep(300);
 
 /* ── 0 · THE TRACE (cached, so every variant renders the identical frames) ──────────────────── */
-const tracePath = `${OUT}trace-${MODE}.json`;
+const tracePath = `${OUT}trace-${MODE}${GHOST ? '-g' + GHOST : ''}.json`;
 let trace;
 if (existsSync(tracePath)) {
   trace = JSON.parse(readFileSync(tracePath, 'utf8'));
@@ -118,21 +126,25 @@ if (existsSync(tracePath)) {
   } else {
     /* POSED: the clock alone moves. ghostsInit() has just parked every ghost at dir null (idle);
      * the spook is fired at frame 30 into the field the engine's own spook writes. */
-    /* PARK CYAN. `ghostsInit()` starts every ghost at dir null, but the page's own rAF loop has
-     * been calling update() since the round started, so by now they are walking. Putting cyan back
-     * to dir null is putting him back in the state the engine itself created one frame earlier —
-     * the declared "standing" state of the mapping table — and nothing steps him again, because
-     * the posed trace advances the CLOCK ONLY. */
-    await page.evaluate(`(function(){
-      var g = window.SwoobahXLPlay.__play().ghosts[0];
-      g.dir = null; g.pdir = null; g.prog = 0;
-    })()`);
+    /* PARK THE FIGURE — INSIDE THE SAME EVALUATE THAT BUILDS THE TRACE.
+     * `ghostsInit()` starts every ghost at dir null, but the page's own rAF loop has been calling
+     * update() since the round started, so by now they are walking. Putting the figure back to
+     * dir null is putting it back in the state the engine itself created one frame earlier — the
+     * declared "standing" state of the mapping table — and nothing steps it again, because the
+     * posed trace advances the CLOCK ONLY.
+     * It has to happen in the SAME evaluate as the trace: as two evaluates the rAF loop gets to
+     * run between them and re-picks a direction. Measured — cyan's posed run survived it by luck
+     * and violet's did not (60 frames of `move/side` where idle was wanted). */
     trace = await page.evaluate(`(function(){
       var P = window.SwoobahXLPlay, p = P.__play(), out = [];
+      var g0 = p.ghosts[${GHOST}];
+      g0.dir = null; g0.pdir = null; g0.prog = 0;
+      g0.tauntAtMs = -1e9; g0.spookAtMs = -1e9; g0.strikeAtMs = -1e9;
+      p.tik = null;
       var t = ${CLOCK0};
       for (var f = 0; f < ${FRAMES}; f++) {
         t += ${DT};
-        if (f === ${POSED_SPOOK_FRAME}) p.ghosts[0].spookAtMs = t;
+        if (f === ${POSED_SPOOK_FRAME}) p.ghosts[${GHOST}].spookAtMs = t;
         out.push({
           clockMs: t,
           ghosts: JSON.parse(JSON.stringify(p.ghosts)),
@@ -172,10 +184,10 @@ const renderPass = async (dir, bare, hideGhosts) => {
   /* S42: there is no beat memo to reset any more — the turn is a pure function of the walker's
    * `pdir`/`prog` (finding A2), so a pass no longer depends on what was painted before it. What
    * IS still needed is arming the QC record, which S42 took off the hot path (finding 5). */
-  await page.evaluate('window.SwoobahXLPlay.__s41Drawn(0)');
+  await page.evaluate(`window.SwoobahXLPlay.__s41Drawn(${GHOST})`);
   const rows = [];
   for (let f = 0; f < FRAMES; f++) {
-    const r = await page.evaluate((st, isBare) => {
+    const r = await page.evaluate((st, isBare, gi) => {
       const B = window.SwoobahBoardXL, P = window.SwoobahXLPlay;
       const p = P.__play();
       p.ghosts = st.ghosts; p.col = st.col; p.row = st.row; p.prog = st.prog;
@@ -190,10 +202,10 @@ const renderPass = async (dir, bare, hideGhosts) => {
         : { grid: false, gridLava: true, marks: true, t: 0, eaten: P.eatenMask() };
       B.draw(g, cv.width, cv.height, opts);
       P.draw(g);
-      return { url: cv.toDataURL('image/png'), rect: P.__ghostRect(0), drawn: P.__s41Drawn(0),
-               sq: P.__cellPx(Math.round(p.ghosts[0].col), Math.round(p.ghosts[0].row)),
+      return { url: cv.toDataURL('image/png'), rect: P.__ghostRect(gi), drawn: P.__s41Drawn(gi),
+               sq: P.__cellPx(Math.round(p.ghosts[gi].col), Math.round(p.ghosts[gi].row)),
                w: cv.width, h: cv.height };
-    }, trace[f], bare);
+    }, trace[f], bare, GHOST);
     writeFileSync(`${OUT}${dir}${TAG}/f${String(f).padStart(3, '0')}.png`,
                   Buffer.from(r.url.split(',')[1], 'base64'));
     rows.push({ f, rect: r.rect, drawn: r.drawn, sq: r.sq, w: r.w, h: r.h });
@@ -211,7 +223,7 @@ const plate = await renderPass('frames-plate', false, true);
 console.log('pass C (plate, no cast)', plate.length, 'frames');
 
 writeFileSync(`${OUT}capture${TAG}.json`, JSON.stringify({
-  url, variant: VARIANT || null, mode: MODE, figure: cast.ghosts['0'],
+  url, variant: VARIANT || null, mode: MODE, ghost: GHOST, figure: cast.ghosts[String(GHOST)],
   viewport: [VW, VH], dpr: 1,
   frames: FRAMES, fps: 30, dtMs: DT, clock0: CLOCK0,
   posedSpookFrame: MODE === 'posed' ? POSED_SPOOK_FRAME : null,

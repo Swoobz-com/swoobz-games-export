@@ -40,7 +40,10 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TILE = 27.5
+# S43/S44: the board scale is whatever the INSTALLER wrote into the manifest, never a
+# literal here - a rig rendered at another tile size must not be silently mis-scaled.
+TILE = json.load(open(os.path.join(ROOT, 'assets', 'cast-s41', 'manifest.json'),
+                     encoding='utf-8')).get('tile_board_px', 27.5)
 RING_GAP = 3        # px of the sprite's own anti-aliased edge kept OUT of the denominator
 RING_BAND = 5       # px of lane measured beyond that
 ALPHA_BODY = 128    # what counts as a body pixel once the cell is scaled to the drawn rect
@@ -173,6 +176,9 @@ def main():
             lane = m & ~mag                       # S43: the LANE, with open magma taken out
             row['magma_px'] = int((m & mag).sum())
             row['lane_px'] = int(lane.sum())
+            # S44: the FRACTION, written out, so the README's claim about which frames read low and
+            # why is reproducible from this JSON alone - the full frames are trimmed after a run.
+            row['magma_frac'] = round(float((m & mag).sum()) / max(1, int(m.sum())), 4)
             if lane.any():
                 bg = ip[lane].mean(axis=0)
                 ink_lane = im[lane].mean(axis=0)
@@ -211,6 +217,10 @@ def main():
         'contrast_vs_plate_withmagma': agg('contrast_vs_plate_withmagma'),
         'contrast_vs_ring': agg('contrast_vs_ring'),
         'frames_under_2': sum(1 for r in rows if r.get('contrast_vs_plate', 9) < 2.0),
+        # every frame under the floor, with the number that explains it, so the claim needs no files
+        'under_2_frames': [{'f': r['f'], 'ratio': r.get('contrast_vs_plate'),
+                            'magma_frac': r.get('magma_frac'), 'clip': r['clip']}
+                           for r in rows if r.get('contrast_vs_plate', 9) < 2.0],
         'frames_under_2_withmagma': sum(1 for r in rows if r.get('contrast_vs_plate_withmagma', 9) < 2.0),
         'magma_cut': {'a_min': MAGMA_A, 'b_min': MAGMA_B},
     }

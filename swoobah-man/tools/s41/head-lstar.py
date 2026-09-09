@@ -18,15 +18,24 @@ Writes output/live-s41/head-lstar.json (per frame + summary) and
 import json
 import os
 import subprocess
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, 'output', 'live-s41')
-BEFORE = os.path.join(OUT, '_prefix', 'crop-live')
-AFTER = os.path.join(OUT, 'frames-live', 'crop')
-TILE = 27.5
+# S44: an optional capture TAG, so the same instrument runs on any figure's capture.
+#   python tools/s41/head-lstar.py            cyan, before(fill) vs after(rim)
+#   python tools/s41/head-lstar.py -g1        violet - AFTER only (there is no pre-rim violet)
+TAG = sys.argv[1] if len(sys.argv) > 1 else ''
+BEFORE = os.path.join(OUT, '_prefix', 'crop-live')          # only exists for cyan
+AFTER = os.path.join(OUT, 'frames-live' + TAG, 'crop')
+HAS_BEFORE = os.path.isdir(BEFORE) and not TAG
+# S43/S44: the board scale is whatever the INSTALLER wrote into the manifest, never a
+# literal here - a rig rendered at another tile size must not be silently mis-scaled.
+TILE = json.load(open(os.path.join(ROOT, 'assets', 'cast-s41', 'manifest.json'),
+                     encoding='utf-8')).get('tile_board_px', 27.5)
 WIN_BOARD = (160, 120)
 ZOOM = 6
 HEAD_FRAC = 0.30
@@ -67,9 +76,7 @@ def sheet_alpha(figure, clip, skin):
 
 
 def main():
-    cap = json.load(open(os.path.join(OUT, 'capture.json'), encoding='utf-8'))
-    man = json.load(open(os.path.join(ROOT, 'assets', 'cast-s41', 'manifest.json'), encoding='utf-8'))
-    rx, ry = man['figures']['cyan']['root']
+    cap = json.load(open(os.path.join(OUT, 'capture%s.json' % TAG), encoding='utf-8'))
     W, H = cap['canvas']
     k0 = cap['cellPx'][0] / TILE
     cw, ch = int(round(WIN_BOARD[0] * k0)), int(round(WIN_BOARD[1] * k0))
@@ -82,6 +89,9 @@ def main():
         sq = cap['cellPx'][f]
         k = sq / TILE
         rect = cap['ghostRect'][f]
+        # the root is the FIGURE's own, straight off the record the paint wrote - cyan's row in the
+        # manifest is not violet's, and this file must work for whichever figure was captured
+        rx, ry = d['root']
         cx, cy = rect[0] + rx * k, rect[1] + ry * k
         # the crop window, recomputed exactly as tools/s41/build-live-media.py does
         x0 = max(0, min(W - cw, int(round(cx - cw / 2.0))))
@@ -118,7 +128,7 @@ def main():
         if not len(gx):
             continue
         row = {'f': f, 'clockMs': round(cap['clockMs'][f], 1), 'headPx': int(len(gx))}
-        for tag, dirn in (('before', BEFORE), ('after', AFTER)):
+        for tag, dirn in ((('before', BEFORE), ('after', AFTER)) if HAS_BEFORE else (('after', AFTER),)):
             p = os.path.join(dirn, 'f%03d.png' % f)
             if not os.path.exists(p):
                 continue
@@ -138,9 +148,11 @@ def main():
             # wash pulls it toward 48 deg, the rim must leave it near cyan's own ~170.
             dd = abs(hdeg - EMBER_HUE)
             row[tag + '_hue_from_ember'] = round(min(dd, 360 - dd), 1)
-        if 'before_L_mean' in row and 'after_L_mean' in row:
+        if HAS_BEFORE and 'before_L_mean' in row and 'after_L_mean' in row:
             row['dL'] = round(row['after_L_mean'] - row['before_L_mean'], 3)
             row['dC'] = round(row['after_C'] - row['before_C'], 2)
+            rows.append(row)
+        elif not HAS_BEFORE and 'after_L_mean' in row:
             rows.append(row)
 
     def agg(kk):
@@ -148,37 +160,52 @@ def main():
         return {'min': round(min(v), 3), 'mean': round(sum(v) / len(v), 3), 'max': round(max(v), 3)}
 
     summary = {
-        'what': "mean CIE L* on the top %d %% of cyan's own alpha, per frame, same trace" % (HEAD_FRAC * 100),
+        'what': "mean CIE L* on the top %d %% of the figure's own alpha, per frame, same trace" % (HEAD_FRAC * 100),
+        'figure': cap.get('figure'), 'tag': TAG or None, 'has_before': HAS_BEFORE,
         'frames': len(rows),
-        'before_fill': agg('before_L_mean'),
         'after_rim': agg('after_L_mean'),
-        'dL_after_minus_before': agg('dL'),
-        'before_chroma': agg('before_C'), 'after_chroma': agg('after_C'),
-        'dChroma_after_minus_before': agg('dC'),
-        'before_hue_from_ember': agg('before_hue_from_ember'),
+        'after_chroma': agg('after_C'),
         'after_hue_from_ember': agg('after_hue_from_ember'),
         'ember_hue_deg': EMBER_HUE,
-        'worst_before_frame': max(rows, key=lambda r: abs(r['dL']))['f'],
     }
+    if HAS_BEFORE:
+        summary.update({
+            'before_fill': agg('before_L_mean'),
+            'dL_after_minus_before': agg('dL'),
+            'before_chroma': agg('before_C'),
+            'dChroma_after_minus_before': agg('dC'),
+            'before_hue_from_ember': agg('before_hue_from_ember'),
+            'worst_before_frame': max(rows, key=lambda r: abs(r['dL']))['f'],
+        })
     json.dump({'summary': summary, 'frames': rows},
-              open(os.path.join(OUT, 'head-lstar.json'), 'w', encoding='utf-8'), indent=1)
-    print('head L*  before(fill) min/mean/max %.2f / %.2f / %.2f' %
-          (summary['before_fill']['min'], summary['before_fill']['mean'], summary['before_fill']['max']))
+              open(os.path.join(OUT, 'head-lstar%s.json' % TAG), 'w', encoding='utf-8'), indent=1)
+    if HAS_BEFORE:
+        print('head L*  before(fill) min/mean/max %.2f / %.2f / %.2f' %
+              (summary['before_fill']['min'], summary['before_fill']['mean'], summary['before_fill']['max']))
     print('head L*  after(rim)   min/mean/max %.2f / %.2f / %.2f' %
           (summary['after_rim']['min'], summary['after_rim']['mean'], summary['after_rim']['max']))
-    print('head L*  after - before  min/mean/max %+.2f / %+.2f / %+.2f  over %d frames' %
-          (summary['dL_after_minus_before']['min'], summary['dL_after_minus_before']['mean'],
-           summary['dL_after_minus_before']['max'], len(rows)))
-    print('head C*  before(fill) min/mean/max %.2f / %.2f / %.2f   -> after(rim) %.2f / %.2f / %.2f' %
-          (summary['before_chroma']['min'], summary['before_chroma']['mean'], summary['before_chroma']['max'],
-           summary['after_chroma']['min'], summary['after_chroma']['mean'], summary['after_chroma']['max']))
-    print('head hue-distance FROM THE EMBER  before(fill) min/mean/max %.1f / %.1f / %.1f deg' %
-          (summary['before_hue_from_ember']['min'], summary['before_hue_from_ember']['mean'],
-           summary['before_hue_from_ember']['max']))
-    print('                                   after(rim)   min/mean/max %.1f / %.1f / %.1f deg  (cyan is ~122 deg away)' %
-          (summary['after_hue_from_ember']['min'], summary['after_hue_from_ember']['mean'],
-           summary['after_hue_from_ember']['max']))
-
+    if HAS_BEFORE:
+        print('head L*  after - before  min/mean/max %+.2f / %+.2f / %+.2f  over %d frames' %
+              (summary['dL_after_minus_before']['min'], summary['dL_after_minus_before']['mean'],
+               summary['dL_after_minus_before']['max'], len(rows)))
+        print('head C*  before(fill) min/mean/max %.2f / %.2f / %.2f   -> after(rim) %.2f / %.2f / %.2f' %
+              (summary['before_chroma']['min'], summary['before_chroma']['mean'], summary['before_chroma']['max'],
+               summary['after_chroma']['min'], summary['after_chroma']['mean'], summary['after_chroma']['max']))
+        print('head hue-distance FROM THE EMBER  before(fill) min/mean/max %.1f / %.1f / %.1f deg' %
+              (summary['before_hue_from_ember']['min'], summary['before_hue_from_ember']['mean'],
+               summary['before_hue_from_ember']['max']))
+        print('                                   after(rim)   min/mean/max %.1f / %.1f / %.1f deg' %
+              (summary['after_hue_from_ember']['min'], summary['after_hue_from_ember']['mean'],
+               summary['after_hue_from_ember']['max']))
+    else:
+        print('head C*  (rim)  min/mean/max %.2f / %.2f / %.2f   -- the wash test: min must stay high' %
+              (summary['after_chroma']['min'], summary['after_chroma']['mean'], summary['after_chroma']['max']))
+        print('head hue-distance FROM THE EMBER  min/mean/max %.1f / %.1f / %.1f deg  (a wash pulls it toward 0)' %
+              (summary['after_hue_from_ember']['min'], summary['after_hue_from_ember']['mean'],
+               summary['after_hue_from_ember']['max']))
+    if not HAS_BEFORE:
+        print('wrote head-lstar%s.json (after-only: no pre-rim capture exists for this figure)' % TAG)
+        return
     # ── the side-by-side gif, and a small plot ──────────────────────────────────────────
     tmp = os.path.join(OUT, '_ba')
     os.makedirs(tmp, exist_ok=True)

@@ -1,10 +1,104 @@
-# S41 · CYAN IN THE ENGINE — the live test (round 4: Tim's S43 rulings — the ORIGINAL, and the bounce as a RIM)
+# S41 · CYAN IN THE ENGINE — the live test (round 5: S43-verify residuals closed, and VIOLET wired in)
 
 Cyan's Spine render sheets wired into the board behind `?cast=s41`, in two variants
 (`cyan` and `cyan-gloss`, selected with `?cast=s41&variant=gloss`), photographed over the same
 3.0 seconds in two traces and three passes each. Nothing else on the board moved — the other three
 ghosts, the thief, the warden, the rope and the whole S38 draw path are untouched, and with
 `?cast=s38` the board is byte-identical to HEAD (§6).
+
+---
+
+## 0 · Round 5 — the S43-verify residuals, and VIOLET
+
+`output/verify-s42/VERDICT-3.md` returned **PASS** on the rim itself with six residuals. All are
+closed, and violet is wired in beside cyan.
+
+| # | residual | what changed |
+|---|---|---|
+| 2 | LB3's floors were 0.46/0.20 of the measured value, and LB3 stayed green under `--control` | **LB3 is now INFORMATIONAL — printed, counted toward nothing.** The pass-isolated repair does not exist: `(near on−off) − (far on−off)` has a far term that is IDENTICALLY zero (s = 0 there, so `s41LavaRim` returns before drawing), so the repair collapses into LB4 — which already measures it, at ⅔ floors, and which *does* go red under the control. Keeping both would count one claim twice. `_qa-lavabounce.mjs:352-370` |
+| 3 | LB6 had no must-fail | **`--control=fill`** bakes the s41 warm copy as the OLD S38 whole-body fill (`?rimfill=on` → `s41RimSprite` calls `litSprite(..., 'source-atop')`, the S38 bake verbatim) and LB6 goes red. `js/xlplay.js:1285-1291`, `:3305-3310`; `_qa-lavabounce.mjs:487-497` |
+| 5 | the 25° hue cap is enforced before 8-bit rounding; measured p95 27.0, 21 % of pixels over | **the bake cap is 21°** so the rounding has room. Re-measured with the verifier's own instrument (`output/verify-s42/_rim_analyse.py`, output kept as `rim-remeasure-s44.txt`): **p95 23.5–24.0°** across all six sheets (was 27.0–27.8), chroma ratio 0.9–1.55 (was up to 1.73). `js/xlplay.js:1374` |
+| 4 | `measure-live.py` not re-runnable; README contradicted its own JSON | `measure.json` now carries **`magma_frac` per frame** and **`summary.under_2_frames`**, so the claim needs no image files; the README quotes them (§6). `build-live-media.py` also skips a set whose full frames were trimmed instead of dying. |
+| 7 | `LB1 inner undefined` | prints the real fields: `band 0.3 of mean R, fading to 1.8x · hue cap 21 deg (bake)`. |
+| 1 | `_qa-blink.mjs` K1 red on s38 for pink, on HEAD *and* pre-S43 | **instrument fixed, game untouched** — see §0.2. |
+
+### 0.1 · What the tighter cap cost, and where the warmth went
+
+A 21° cap on a cyan body is a hard limit: cyan's hue is −171.5°, so the rim's target sits at 167.5°
+where `sin` is 0.22 — **b\* cannot move far**. Measured, db\* fell +0.6 → +0.3. Raising the CHROMA
+bound to compensate was tried and made it **worse** (|cos| is 0.98 there, so chroma amplifies the
+*cyan* axis: db\* −0.1 and the hue turned 5.5° AWAY from the ember); that experiment is recorded
+beside the constant in `js/xlplay.js` and reverted. So the load-bearing axis for a hue-capped rim
+on a cyan body is **L\***, and the gate follows it: LB4 keeps a small b\* floor so the warmth cannot
+vanish or reverse, and **LB5 measures the flicker on L\*** — the flicker scales the rim's ALPHA, so
+15 % of dL\* +2.9 is a swing you can weigh where 15 % of db\* +0.3 is not.
+
+```
+  PASS  LB1  rim copies 6 of 14 · alpha 0.85 · band 0.3 of mean R, fading to 1.8x · hue cap 21 deg (bake)
+             body mask 811px (rim 199 / centre 270 / far 87) · pass moved 329px max 103
+  PASS  LB2  near [28,23] s=1.000 towards [0.00,1.00] · far [1,13] s=0.000
+  INFO  LB3  near rim rgb(113,125,118) vs far rim rgb(66,103,111) · db* +10.5 · dL* +9.8   [NOT COUNTED]
+  PASS  LB4  at s=1 db* +0.3 (floor +0.2) · dL* +2.9 (floor +1.9) · hue turned +0.7 deg TOWARD the ember
+             · da* -0.8 (NOT a floor) · far-side rim db* -0.0
+  PASS  LB5  rim L* swing 0.53 (floor 0.35) · far-third swing 0.00 (ceiling 0.10) · sign tracks: true
+  PASS  LB6  centre 270px dL* +0.1 (ceiling 3.0) · rim hue drift -0.7 deg (ceiling 25)
+  5 assertions · 0 failed · GREEN  [cast=s41, cyan]
+
+  --control        CORRECT (LB4+LB5 red, LB1/LB2 green)
+  --control=flat   CORRECT (LB5 red, LB1/LB2 green)
+  --control=fill   CORRECT (LB6 red, LB1/LB2 green)
+                   centre rgb(90,142,139) -> rgb(153,125,99) · dL* -1.1 · hue drift -104.4 deg
+                   · centre da* +24.3 db* +22.5      <- Tim's complaint, reproduced on demand
+```
+
+### 0.2 · `_qa-blink.mjs` K1 — the instrument measured the board, then it measured the body
+
+K1 counted `L > 170` over the ghost's **BOX**, skipping only `alpha === 0` — and the game canvas is
+opaque, so nothing was skipped. A patrol phase that parks pink beside magma filled the box with
+lava-lit plate and S37 bounce fill; the eye ink is a few dozen px inside it, so the count barely
+moved when the lid came down. Red on a build whose lids are perfect, on HEAD and on the pre-S43
+tree alike.
+
+Two steps, because the first was not enough: masking to **the ghost's own pixels** (an A/B against
+the same frame with the ghost layer hidden) fixed the plate but not the claim — violet and pink
+carry bright BODY HIGHLIGHTS in their top 45 % (after the mask: cyan 69→13 ✓, white 74→12 ✓,
+violet 147→103 ✗, pink 174→147 ✗). So the region is now **the lid's own footprint**: the ghost is
+PARKED (`dir = null`, the state `ghostsInit()` starts every ghost in) so the two instants differ
+only by the lid, and only the pixels that differ are counted.
+
+```
+  ok   K1  cyan 74->0 px of 142 lid px | violet 76->2 px of 160 | pink 87->16 px of 184 | white 73->3 px of 165
+  5 ok · 0 failed        (3 loads, all 5/5)
+  --control=never -> K1 RED   ·   --control=sync -> K2 RED     (both still bite)
+```
+No file under `js/` was touched for this.
+
+### 0.3 · Violet
+
+Wired at ghost index **1**, proved from the code (`GHOST_COLOURS = ['cyan','violet','pink','white']`,
+`js/xlplay.js:1129`, and `art.ghost[GHOST_COLOURS[i]][g.dir]` at `:4942`). One paint, both figures:
+
+```
+BOTH   g0 cyan   cell 60x56 root 30,52 idle/front cell  7/12 @12fps
+       g1 violet cell 60x62 root 30,58 idle/front cell 13/16 @16fps
+       g2 S38   |  g3 S38
+BLINK TABLE [{"index":0,"figure":"cyan","s41Ms":3200,"s38Ms":3200,"offsetMs":0,"agree":true},
+             {"index":1,"figure":"violet","s41Ms":4000,"s38Ms":4000,"offsetMs":400,"agree":true}]
+```
+Violet's beats, swept on its own schedule (`beats-s44-g1.json`): **blink period 4000 ms offset 400 →
+cells 0/1/2 at 40 ms each**; **power 0→11 then wraps** at 30 fps inside one 500 ms strike; **idle
+cell 15 of 16 @16 fps on a 60×62 sheet** — violet's own cell count, not cyan's; turn pure under a
+reversed paint order. Captures: `live-violet-30fps.gif` · `-bare` · `-posed` (idle 2.00 s + power
+1.00 s, blink at frames 11–14) + strips, `measure-g1*.json`, `head-lstar-g1.json`.
+
+> **FINDING — violet cannot clear the 2.0 visibility floor on this board, and it is the figure, not
+> the lava.** All 90 live frames read 1.15–1.42, and **the posed run on ordinary lane stone reads
+> 1.70–1.80** — where cyan reads 2.10–2.29 on the same kind of stone. The cause is lightness:
+> violet's ink is `rgb(109,85,155)`, **L\* 41.2**, against a lane at L\* 31.9; cyan's is
+> `rgb(73,141,149)`, **L\* 54.8**. The magma cut changes nothing here (90 → 90). This is a rig
+> decision — violet needs roughly **+8 L\*** or an outline — not an engine one, so it is reported
+> rather than tuned around. The rim itself behaves on violet: head chroma min **26.8** and the head
+> never comes within **85°** of the ember hue (`head-lstar-g1.json`), so it is not washing.
 
 ---
 
@@ -339,14 +433,17 @@ original sheet measured on the S43 rim engine with the magma cut in the denomina
 not comparable line-for-line with round 3's: the rim lifts the specular peak (the edge is brighter
 than the old fill made it) and the magma cut lifts every contrast figure.
 
-> **FINDING — cyan goes under the gate floor over open lava, in both variants.** Worst frames are
-> 55–58 of the live trace at **1.05:1** (original) / **1.07:1** (gloss): ink ≈ `rgb(120,129,117)`
-> against plate `rgb(234,46,9)`. It is not the sprite going dark, it is the denominator going
-> *bright* — a WCAG ratio against open magma is a hard place for any mid-luminance character. The
-> posed run, where he stands on ordinary lane stone, reads 2.02–2.20 with **0 frames under the
-> floor**, which is the control that proves the effect is the lava and not the sheet. Reported, not
-> fixed: a rim, a darker contact or a duller lava is Tim's call, and the gloss on its own does not
-> close it.
+> **FINDING — the 7 frames that stay under the floor are the ones standing ON the lava.**
+> Quoted from `measure.json`'s own `under_2_frames`, which now carries the number that
+> explains each one: **f50, f51, f52, f53, f55, f56, f57** — magma fraction **76.9–89.9 %** of the pixels under cyan,
+> ratios 1.611–1.937. 2 of the 7 (f50, f51) are BELOW 85 %, so "88–91 %" — which is what an
+> earlier draft of this file said — was wrong on both the frame list and the range; the
+> conclusion it drew was right for the wrong numbers, which is worse than being wrong. The
+> magma cut removes magma CORES (a* ≥ 40 & b* ≥ 35, 0.15 % of the plate); the lava's bright
+> lit rim (a* 25–40) stays in the denominator, which is exactly why these seven still read
+> low. It cannot invent lane where there is none. **The claim is reproducible without the
+> trimmed frames**: `measure.json → summary.under_2_frames`, and every frame row carries
+> `magma_frac`.
 
 ## 7 · Reproducing
 

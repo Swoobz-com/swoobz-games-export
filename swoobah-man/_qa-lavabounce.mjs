@@ -40,6 +40,8 @@
  *   node _qa-lavabounce.mjs --cast=s41            measures CYAN on the rigged set
  *   node _qa-lavabounce.mjs --cast=s41 --control
  *   node _qa-lavabounce.mjs --cast=s41 --control=flat
+ *   node _qa-lavabounce.mjs --cast=s41 --control=fill   (must-fail for LB6: the rim is baked as
+ *                                                        the OLD S38 whole-body fill -> LB6 RED)
  *
  * WITHOUT --cast=s41 nothing above changes: same URL, same squares, same assertions, same
  * numbers, measured on the S38 sprites, which S43 does not touch.
@@ -51,7 +53,9 @@
  * the defect was really asking — fill or floor? — with neither: a RIM. A rim is a claim about the
  * lava-facing EDGE, so measuring it over the whole body is measuring the wrong thing, and a floor
  * derived from a fill is a floor for a different pass. In this mode therefore:
- *   LB3/LB4 measure the OUTER LAVA-FACING BAND — the pixels the rim actually claims — and their
+ *   LB3     is INFORMATIONAL and counts toward nothing — see the LB3 block for why the
+ *           pass-isolated repair collapses into LB4;
+ *   LB4     measures the OUTER LAVA-FACING BAND — the pixels the rim actually claims — and their
  *           floors are derived from the shipped pass and defended in the run's own output (the
  *           row prints the measured value beside the floor and the margin);
  *   LB6     is the new ceiling Tim asked for, and it is what stops a rim becoming a wash again:
@@ -70,6 +74,7 @@ const CHROME_REAL = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PORT = Number(process.env.CAM_PORT || 5199);
 const CONTROL = process.argv.includes('--control');
 const S41 = process.argv.includes('--cast=s41');
+const FILL = process.argv.includes('--control=fill');
 /* the rim's own geometry, mirrored from js/xlplay.js so the gate measures what the bake claims */
 const RIM_FRAC = 0.30, CENTRE_FRAC = 0.40, HUE_CAP_DEG = 25;
 /* S43 · THE RESTATED FLOORS, AND WHY a* IS NOT ONE OF THEM.
@@ -90,10 +95,21 @@ const RIM_FRAC = 0.30, CENTRE_FRAC = 0.40, HUE_CAP_DEG = 25;
  * measures — close enough to bite on a regression, far enough not to flake on a re-render — and
  * every row prints measured / floor / margin so the relationship is auditable. This build's
  * numbers are recorded in output/live-s41/README.md. */
-const LB3_B = 5, LB3_L = 2;       // SPATIAL: near rim vs far rim, absolute (not normalised by s)
-const LB4_B = 0.40, LB4_L = 1.8;  // EXACT: pass on vs off on the rim band, normalised to s = 1
-const LB5_SWING = 0.10, LB5_FAR = 0.05;   // the flicker's own swing on that rim, and its ceiling
+const LB4_B = 0.20, LB4_L = 1.9;  // EXACT: pass on vs off on the rim band, normalised to s = 1
+const LB5_SWING = 0.35, LB5_FAR = 0.10;   // the flicker's own L* swing on that rim, and its ceiling
                                           // on the far third, which the bands make zero by design
+/* S44 - WHY THE FLOORS MOVED AGAIN, AND ONTO WHICH AXIS.
+ * The bake's hue cap went 25 -> 21 deg so that AFTER 8-bit rounding the measured p95 lands inside
+ * the 25 Tim set (S43 verify: baked at 25 it measured p95 27.0 / p99 29.3, 21 % of pixels over).
+ * That costs warmth and there is no way around it: cyan's body hue is -171.5 deg, so a 21 deg cap
+ * puts the rim's target at 167.5 where sin is 0.22 - b* cannot move far. Measured on the shipped
+ * pass, db* fell +0.6 -> +0.3. Raising the CHROMA bound to compensate was tried and made it worse
+ * (|cos| is 0.98 there, so chroma amplifies the CYAN axis: db* -0.1 and the hue turned 5.5 deg
+ * AWAY from the ember) - that experiment is recorded in js/xlplay.js beside the constant.
+ * So the load-bearing axis for a hue-capped rim on a cyan body is L*, and the floors follow it:
+ * LB4 keeps a small b* floor (the warmth must not vanish or reverse) and leans on dL*, and LB5
+ * measures the flicker on L* - the flicker scales the rim's ALPHA, so it moves every axis in
+ * proportion, and 15 % of dL* +2.9 is a swing you can weigh where 15 % of db* +0.3 is not. */
 const FLAT = process.argv.includes('--control=flat') || process.argv.includes('--flat');
 /* The clocks at which lavaBounceFlicker() sits on its own mean, inside one 4200 ms breath:
  * |f| <= 0.0017 at each. The pin is the FIRST of these (plus whole breaths) at which the thief is
@@ -106,6 +122,10 @@ const LB5_OFFSETS = [0, 232, 414, 596];
 const NEAR = [28, 23], FAR = [1, 13];
 let ran = 0, bad = 0;
 const failed = [];
+/* An INFORMATIONAL line: printed, never counted. See LB3 for why one exists. */
+const info = (id, name, detail) => {
+  console.log('  INFO  ' + id + '  ' + name + '\n        ' + detail);
+};
 const ok = (id, name, pass, detail) => {
   ran++; if (!pass) { bad++; failed.push(id); }
   console.log('  ' + (pass ? 'PASS' : 'FAIL') + '  ' + id + '  ' + name + '\n        ' + detail);
@@ -128,7 +148,8 @@ try {
   browser = await puppeteer.launch({ executablePath: CHROME_REAL, headless: 'new', args: ['--no-sandbox'] });
   const page = (await browser.pages())[0];
   await page.setViewport({ width: 1600, height: 900, deviceScaleFactor: 1 });
-  await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html' + (S41 ? '?cast=s41&drawn=on' : ''),
+  await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html' +
+                  (S41 ? '?cast=s41&drawn=on' + (FILL ? '&rimfill=on' : '') : ''),
                   { waitUntil: 'networkidle0' });
   await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 40000 });
   await page.waitForFunction('window.SwoobahXLPlay.__artReady().all === true', { timeout: 60000 });
@@ -314,7 +335,9 @@ try {
     ok('LB1', 'the s41 rim copies are all in (idle x3 + move x3 for cyan) and the body mask is real',
        o.rims === 6 && !!bn && bn.px >= 400,
        'rim copies ' + o.rims + ' of ' + o.sheets + ' sheets · alpha ' + o.cast.rim.alpha +
-       ' · inner ' + o.cast.rim.inner + ' · hue cap ' + o.cast.rim.hueDeg + ' deg' +
+       ' · band ' + o.cast.rim.frac + ' of mean R, fading to ' + o.cast.rim.fade + 'x' +
+       ' · hue cap ' + o.cast.rim.hueDeg + ' deg (bake)' +
+       (o.cast.rim.fill ? ' · [CONTROL fill: the S38 whole-body bake]' : '') +
        ' · body mask ' + (bn ? bn.px : 0) + 'px (rim ' + (bn && bn.rim ? bn.rim.px : 0) +
        ' / centre ' + (bn && bn.centre ? bn.centre.px : 0) + ' / far ' + (bn && bn.far ? bn.far.px : 0) +
        ') · pass moved ' + o.rawDiff + 'px max ' + o.rawMax +
@@ -325,17 +348,29 @@ try {
        'near [' + NEAR + '] s=' + o.near.lb.s.toFixed(3) + ' towards [' + o.near.lb.dx.toFixed(2) + ',' +
        o.near.lb.dy.toFixed(2) + '] · far [' + FAR + '] s=' + o.far.lb.s.toFixed(3));
 
-    /* LB3 — SPATIAL, on the rim band only */
+    /* LB3 — DEMOTED TO INFORMATIONAL, and this is the honest reading of the S43 verdict.
+     *
+     * It compares cyan's rim beside magma with the same rim away from it, as RENDERED. Two things
+     * are wrong with counting that as a claim about the pass:
+     *   - it is mostly the PLATE. The near square is lit stone next to open lava; suppressing the
+     *     pass does not take the lava out of the board, so LB3 stayed GREEN under `--control`
+     *     (measured db* +10.5 with the pass off). A gate line that cannot go red when the thing it
+     *     names is removed is not gating that thing.
+     *   - the obvious repair does not exist. "Pass-isolated spatial" would be
+     *     (near on−off) − (far on−off); but the far square has s = 0, so `s41LavaRim` returns
+     *     before it draws and (far on−off) is IDENTICALLY zero. The repair collapses into LB4,
+     *     which already measures exactly that, at ⅔ floors, and which DOES go red under the
+     *     control. Keeping both would be one claim counted twice.
+     * So the number is still printed — it is the best single picture of what the player sees, and
+     * a collapse in it is worth noticing — but it counts toward nothing. The pass is gated by LB4
+     * (it arrives), LB5 (it flickers) and LB6 (it stays a rim). */
     const rn = bn && bn.rim, rf = bf && bf.rim;
     const l3b = rn && rf ? lab(rn.on)[2] - lab(rf.on)[2] : 0;
     const l3L = rn && rf ? lab(rn.on)[0] - lab(rf.on)[0] : 0;
-    ok('LB3', 'SPATIAL (RIM) — cyan\'s lava-facing rim beside magma is WARMER and LIGHTER than the ' +
-              'same rim away from it (b* >= +' + LB3_B + ', L* >= +' + LB3_L + ')',
-       !!rn && !!rf && l3b >= LB3_B && l3L >= LB3_L,
+    info('LB3', 'SPATIAL (RIM), informational — cyan\'s lava-facing rim beside magma vs the same ' +
+                'rim away from it. NOT COUNTED: mostly the plate, and green with the pass off',
        'near rim ' + rgb(rn.on) + ' (' + rn.px + 'px) vs far rim ' + rgb(rf.on) + ' (' + rf.px + 'px)' +
-       ' · db* ' + sign(l3b) + ' (floor +' + LB3_B + ', margin ' + sign(l3b - LB3_B) + ')' +
-       ' · dL* ' + sign(l3L) + ' (floor +' + LB3_L + ', margin ' + sign(l3L - LB3_L) + ')' +
-       ' · da* ' + sign(lab(rn.on)[1] - lab(rf.on)[1]) + ' (NOT a floor — see the header)');
+       ' · db* ' + sign(l3b) + ' · dL* ' + sign(l3L) + ' · da* ' + sign(lab(rn.on)[1] - lab(rf.on)[1]));
 
     /* LB4 — EXACT on/off, on the rim band only, normalised to s = 1. Three claims, and the third
      * is the one that says the warmth is the EMBER's and not just any brightening: the rim's hue
@@ -361,22 +396,22 @@ try {
       const bl = bands({ on: f.live, off: f.mean, bare: f.bare, lb: o.near.lb,
                          rect: f.live.rect, x0: f.live.x0, y0: f.live.y0 });
       return { t: f.t, mul: f.mul,
-               near: bl && bl.rim ? lab(bl.rim.on)[2] - lab(bl.rim.off)[2] : 0,
-               far: bl && bl.far ? lab(bl.far.on)[2] - lab(bl.far.off)[2] : 0,
+               near: bl && bl.rim ? lab(bl.rim.on)[0] - lab(bl.rim.off)[0] : 0,
+               far: bl && bl.far ? lab(bl.far.on)[0] - lab(bl.far.off)[0] : 0,
                px: bl && bl.rim ? bl.rim.px : 0 };
     });
     const spread = (a) => Math.max(...a) - Math.min(...a);
     const nearD = rows5.map((r) => r.near), farD = rows5.map((r) => r.far);
     const signOk = rows5.every((r) => (r.mul > 1 ? r.near >= -0.05 : r.near <= 0.05));
     ok('LB5', 'THE FLICKER — at ONE clock, flicker-live vs flicker-pinned moves cyan\'s lava-facing ' +
-              'rim (>= ' + LB5_SWING + ' b*) and NOT his far third (<= ' + LB5_FAR + '), and it moves the ' +
+              'rim (>= ' + LB5_SWING + ' L*) and NOT his far third (<= ' + LB5_FAR + '), and it moves the ' +
               'way the multiplier says',
        spread(nearD) >= LB5_SWING && spread(farD) <= LB5_FAR && signOk,
-       'rim b* swing ' + spread(nearD).toFixed(2) + ' (floor ' + LB5_SWING.toFixed(2) +
+       'rim L* swing ' + spread(nearD).toFixed(2) + ' (floor ' + LB5_SWING.toFixed(2) +
        ') · far-third swing ' + spread(farD).toFixed(2) + ' (ceiling ' + LB5_FAR.toFixed(2) +
        ') · sign tracks the multiplier: ' + signOk + '\n        ' +
-       rows5.map((r) => 't=' + r.t + ' mul ' + r.mul.toFixed(3) + '  rim db* ' + sign(r.near) +
-         '  far db* ' + sign(r.far) + '  (' + r.px + 'px)').join('\n        '));
+       rows5.map((r) => 't=' + r.t + ' mul ' + r.mul.toFixed(3) + '  rim dL* ' + sign(r.near) +
+         '  far dL* ' + sign(r.far) + '  (' + r.px + 'px)').join('\n        '));
 
     /* LB6 — THE CEILING: the centre does not move, and cyan stays cyan */
     const cn = bn && bn.centre;
@@ -413,6 +448,15 @@ try {
       console.log('  control verdict: ' + (good ? 'CORRECT (LB4+LB5 red, LB1/LB2 green; LB3 measures ' +
                   'the rendered picture incl. the plate and LB6 is a ceiling — neither is this ' +
                   'control\'s claim)' : 'BROKEN') + ' · failures ' + JSON.stringify(failed));
+      await browser.close(); process.exit(good ? 0 : 1);
+    }
+    if (FILL) {
+      /* the rim is baked as the old S38 whole-body fill: LB6 — the ceiling — must go RED, because
+       * a fill moves the sprite's CENTRE, which is the whole thing the ceiling forbids. LB1/LB2
+       * must stay green (the copies are still there, the squares are still near/far). */
+      const good = failed.indexOf('LB6') >= 0 && failed.indexOf('LB1') < 0 && failed.indexOf('LB2') < 0;
+      console.log('  control=fill verdict: ' + (good ? 'CORRECT (LB6 red, LB1/LB2 green)' : 'BROKEN') +
+                  ' · failures ' + JSON.stringify(failed));
       await browser.close(); process.exit(good ? 0 : 1);
     }
     if (FLAT) {
