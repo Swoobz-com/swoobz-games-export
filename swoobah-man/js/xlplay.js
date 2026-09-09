@@ -1251,6 +1251,184 @@
     return (-lift + (2 * f - 1) * radius) + ry;
   }
 
+  /* ══ S41 · THE SECOND SPRITE SET, CYAN ONLY ══════════════════════════════════════════════════
+   *
+   * A PORT of the never-committed S40 castset wiring (output/archive-s39-s40/engine-s40/, doc
+   * ENGINE-S40-CASTSET.md) onto the S41 contract (output/spine-s41/cyan/README.md §2). The S40
+   * design is not reinvented: root-on-the-lane-midpoint, scale = cellPx / 27.5, per-sheet fps out
+   * of the manifest, engine-paced idle, distance-driven move, one shadow rule, the pre-baked ember
+   * copy through litSprite. What is different is the scope — S41 ships ONE figure and it stands in
+   * a cast of five, so ONLY ghost index 0 (cyan) takes this path and everything else on the board,
+   * S38 ghosts included, is untouched.
+   *
+   * ⚠ THE FIRST LAW: with the switch OFF the board must be BYTE-IDENTICAL to HEAD. Every branch
+   * below is taken after an `s41()` test; the S41 loader is never called while the switch is off
+   * (an idle second sprite set is NOT a no-op — S28's 13k finding is that what is in the texture
+   * cache changes how the board plate is rasterised); and not one shared constant is re-valued.
+   * WALK_CELLS_PER_CYCLE, the *_ART_RADIUS/LIFT family, ART_FOOT_FRAC, GHOST_EYES and the rest all
+   * keep their values and all still drive s38.
+   *
+   * THE BLINK. The rig authors `blink` on TRACK 1 — an overlay over idle/move — but a render sheet
+   * cannot render just one track, so the shipped blink sheet is the WHOLE figure in the setup pose
+   * and its three cells are identical. Blitting it whole over a bobbing idle would draw a second
+   * body; substituting it would freeze the figure for 120 ms. So the engine overlays the blink
+   * cell CLIPPED to the eyelid rect the installer measured off the rig's own eyes-setup.json — the
+   * only region track 1 touches — and the S38 lid ellipse (drawGhostLids) does not draw for cyan.
+   */
+  var CAST_SET_DEFAULT = 's38';
+  var castSet = CAST_SET_DEFAULT;
+  var castVariant = null;               // null | 'gloss' | ... ; `?variant=<name>`, s41 only
+  /* DEV ONLY, and only reachable from the URL or the export below: draw cyan on the bare plate —
+   * no contact shadow, no lava bounce — so a capture can show the sprite's own pixels against the
+   * board with none of the S38 layers on top. Default false; the s38 path never reads it. */
+  var layersOff = false;
+  (function () {
+    try {
+      var q = root.location && root.location.search;
+      if (q && /[?&]cast=s41\b/.test(q)) castSet = 's41';
+      if (q) {
+        var mv = /[?&]variant=([A-Za-z0-9_-]+)/.exec(q);
+        if (mv) castVariant = mv[1];
+        if (/[?&]layers=off\b/.test(q)) layersOff = true;
+      }
+    } catch (e) { /* no location (node, a worker): the defaults stand */ }
+  })();
+  function s41() { return castSet === 's41'; }
+  /** The board scale the sheets were rendered at: 1 sheet px = 1 board px, tile = 27.5 board px. */
+  var S41_TILE_BOARD_PX = 27.5;
+  /** ghost INDEX -> figure. ONLY index 0 today. The blink schedule stays indexed as it is
+   *  (S38c, ebd18c7d): cyan 3.2 s. The other three indices are not in this table and keep the
+   *  whole S38 draw path, lid ellipse included. */
+  var S41_GHOST_FIGURES = { 0: 'cyan' };
+  /** PER FIGURE, so a later figure can be set to 1 without touching cyan. Replaces
+   *  WALK_CELLS_PER_CYCLE for the s41 set only. README §2: move is exactly 2 tiles per loop. */
+  var S41_WALK_TILES_PER_CYCLE = { cyan: 2 };
+  var S41_TURN_MS = 120;                // the contract's turn: 0.12 s
+  var castS41Started = false;
+  var s41TurnGhost = [];                // per ghost index: { face, at } — the turn beat's memo
+  var s41Drawn = [];                    // per ghost index: what the paint last blitted (QC only)
+
+  function CS41() { return root.SwoobahCastS41 || null; }
+  /** Is THIS figure's whole sheet set in and lit? Asked per figure, not per cast: cyan draws
+   *  beside four S38 ghosts, so a half-loaded cyan falls back to its S38 sprite alone. */
+  function s41Ready(fig) { var C = CS41(); return !!(C && C.figureReady(fig)); }
+  /* THE MODULE IS INJECTED, NOT <script>-TAGGED, and that is a byte-identity finding, not tidiness.
+   * A static <script src="js/castset-s41.js"> in boardxl.html loads nothing and draws nothing on
+   * s38 — and it still moved 694 pixels of the ROPE COIL, at delta 1, in 2 of 8 s38 runs (0 of 6
+   * on HEAD). One more resource in the graph shifts when the rope's lit sprite finishes decoding,
+   * which is the S34 lilac-square hazard's quiet cousin: `drawImage` of a not-yet-decoded Image
+   * rasterises differently. So the s38 resource graph is left exactly as HEAD had it and the
+   * module arrives only once the switch is actually on. After this the s38 dump was byte-identical
+   * in 8 of 8 runs. */
+  var S41_MODULE_SRC = 'js/castset-s41.js';
+  function s41Load() {
+    if (castS41Started) return false;
+    castS41Started = true;
+    var start = function () {
+      var C = CS41();
+      if (!C) { console.error('swoobah-xlplay: ' + S41_MODULE_SRC + ' loaded but defined nothing'); return; }
+      C.load({
+        lit: litSprite, warmColour: LAVA_BOUNCE_RGB,
+        onProgress: function () { if (needsPaint) needsPaint(); },
+      });
+    };
+    if (CS41()) { start(); return true; }
+    if (!root.document || !root.document.head) return false;
+    var sc = root.document.createElement('script');
+    sc.src = S41_MODULE_SRC;
+    sc.onload = start;
+    sc.onerror = function () {
+      console.error('swoobah-xlplay: could not load ' + S41_MODULE_SRC + ' — cyan stays on s38');
+    };
+    root.document.head.appendChild(sc);
+    return true;
+  }
+  /** The figure this index draws, honouring `?variant=` and falling back when the variant folder
+   *  is not on disk. Returns null when the index is not on the s41 set at all. */
+  function s41Figure(i) {
+    var base = S41_GHOST_FIGURES[i];
+    if (!base) return null;
+    var C = CS41();
+    return C ? C.figureFor(base, castVariant) : base;
+  }
+
+  /** THE ONE S41 BLIT. `rec` is a sheet record, `n` the frame, (x,y) the LANE MIDPOINT the root
+   *  goes on, `s` = cellPx of the square. It draws the cell root-anchored, then the lava bounce
+   *  (loops only — a one-shot carries no ember copy, the S37 law). Returns the destination rect it
+   *  drew into, for an instrument.
+   *
+   *  `flip` mirrors about the vertical line through x — the root sits ON that line, so a left-
+   *  facing figure is the side skin mirrored with its anchor unmoved. */
+  function s41Blit(ctx, rec, n, x, y, s, flip, cell, bounceMul) {
+    if (!rec || !rec.img) return null;
+    var k = s / S41_TILE_BOARD_PX;
+    var w = rec.cell[0] * k, h = rec.cell[1] * k;
+    var dx = x - rec.root[0] * k, dy = y - rec.root[1] * k;
+    var i = ((n % rec.frames) + rec.frames) % rec.frames;
+    var sx = i * rec.cell[0], sy = 0;
+    ctx.save();
+    if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+    ctx.drawImage(rec.img, sx, sy, rec.cell[0], rec.cell[1], dx, dy, w, h);
+    if (rec.warm && !layersOff) {
+      drawLavaBounce(ctx, rec.warm, sx, sy, [rec.cell[0], rec.cell[1]], dx, dy, w, h, cell, bounceMul);
+    }
+    ctx.restore();
+    return [dx, dy, w, h];
+  }
+
+  /** THE BLINK OVERLAY. The blink cell, clipped to the eyelid rect, over whatever frame is already
+   *  down. Drawn inside the SAME transform as the base blit and anchored on the same root, so the
+   *  lid lands on the eyes; the rect is padded (installer, BLINK_PAD_PX) because everything around
+   *  the lid is body colour drawn over body colour and the padding is what absorbs the 1-2 px the
+   *  head bobs between the setup pose and the frame underneath. */
+  function s41BlinkOverlay(ctx, rec, n, x, y, s, flip, rect) {
+    if (!rec || !rec.img || !rect) return;
+    var k = s / S41_TILE_BOARD_PX;
+    var w = rec.cell[0] * k, h = rec.cell[1] * k;
+    var dx = x - rec.root[0] * k, dy = y - rec.root[1] * k;
+    var i = ((n % rec.frames) + rec.frames) % rec.frames;
+    ctx.save();
+    if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+    ctx.beginPath();
+    ctx.rect(dx + rect[0] * k, dy + rect[1] * k, rect[2] * k, rect[3] * k);
+    ctx.clip();
+    ctx.drawImage(rec.img, i * rec.cell[0], 0, rec.cell[0], rec.cell[1], dx, dy, w, h);
+    ctx.restore();
+  }
+
+  /** The s41 contact shadow. The rig guarantees nothing below the ground line (README §2: 0 rows
+   *  on all 14 sheets), so the sprite's FOOT LINE IS THE ROOT — which is (x, y) exactly — and the
+   *  S38 rule ("the ellipse's top edge sits on the foot line") collapses to `drop = ry`. No
+   *  ART_FOOT_FRAC row, no tools/foot-lines.py. The ink and the radii are the thief's, which is
+   *  the one shadow rule (S37 fix 3). */
+  function s41Shadow(ctx, x, y, s, sizeFrac) {
+    var f = sizeFrac === undefined ? 1 : sizeFrac;
+    ctx.fillStyle = PLAYER_SHADOW_FILL;
+    ctx.beginPath();
+    ctx.ellipse(x, y + PLAYER_SHADOW_RY_CELLS * f * s,
+                PLAYER_SHADOW_RX_CELLS * s * f, PLAYER_SHADOW_RY_CELLS * s * f, 0, 0, TAU);
+    ctx.fill();
+  }
+
+  /** The idle loop, paced by the ENGINE (brief §2): track time = clock × frequency + phase. The
+   *  rig knows no phase; t = 0 is its mean pose, which is the reduced-motion frame and the 13k pin
+   *  frame — so reduced motion pins it there rather than freezing it wherever it was. */
+  function s41IdleFrame(rec, hz, phaseRad) {
+    if (!rec) return 0;
+    if (prefersReducedMotionXL()) return 0;
+    return CS41().loopFrame(rec, play.clockMs / 1000, hz, phaseRad);
+  }
+
+  /** THE TURN BEAT. A facing change starts a 120 ms one-shot; -1 means no turn is running. The
+   *  memo is per actor and holds only presentation state. */
+  function s41Turn(memo, face) {
+    if (memo.face !== face) {
+      if (memo.face !== null) memo.at = play.clockMs;
+      memo.face = face;
+    }
+    return play.clockMs - memo.at < S41_TURN_MS ? play.clockMs - memo.at : -1;
+  }
+
   /* ── S37 · THE LAVA BOUNCE ───────────────────────────────────────────────────────────────────
    *
    * docs/COHESION-S37-artotty.md, measured: THE MAP'S LIGHT LAW IS PROXIMITY, NOT DIRECTION.
@@ -2765,6 +2943,11 @@
                      ' — the sign falls back to the system sans');
       });
     }
+    /* S41 · the second sprite set, and ONLY when it is switched on. The S38 set above is loaded
+     * either way: it is what cyan draws until every s41 sheet is in and lit, which is the S32 rule
+     * (a half-loaded figure never shows). With the switch off nothing here is fetched at all — an
+     * idle second sprite set is not a no-op (S28's 13k). */
+    if (s41()) s41Load();
     return true;
   }
 
@@ -3115,8 +3298,13 @@
    * it is settable only through the export, it is read in exactly one place (the line below), and
    * nothing in the game ever sets it. Same shape as __setManual / __ghostsVisible. */
   var lavaBounceOff = false;
+  /* S41: `box` is the SOURCE cell. The S38 sheets are square, so it is a NUMBER and every existing
+   * call keeps its exact behaviour (bw = bh = box); the S41 sheets are 60x56, so it may also be
+   * [w,h]. Nothing else about this function moved — which is what keeps s38 byte-identical. */
   function drawLavaBounce(ctx, warm, sx, sy, box, dx, dy, w, h, cell, mul) {
     if (lavaBounceOff || !warm || !cell) return;
+    var boxW = box, boxH = box;
+    if (box && box.length === 2) { boxW = box[0]; boxH = box[1]; }
     var lb = lavaBounceAt(cell[0], cell[1]);
     if (lb.s <= 0) return;
     var pax = planeAxes(cell[0], cell[1]);
@@ -3143,7 +3331,7 @@
       ctx.save();
       ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
       ctx.globalAlpha = a;
-      ctx.drawImage(warm, sx, sy, box, box, dx, dy, w, h);
+      ctx.drawImage(warm, sx, sy, boxW, boxH, dx, dy, w, h);
       ctx.restore();
     }
     ctx.globalAlpha = ga;
@@ -4283,6 +4471,99 @@
     ctx.restore();
   }
 
+  /** ONE GHOST, on the s41 set. The state -> clip mapping is the S40 table (ENGINE-S40-CASTSET.md
+   *  §5) with `walk` renamed to the S41 contract's `move`:
+   *    strike -> power (one-shot) · sprint -> move (the chase odometer) · spook -> power
+   *    (one-shot) · taunt -> idle (declared fallback: the contract has no taunt) ·
+   *    walking -> move (distance-driven, 2 tiles per loop) · standing -> idle (0.9 Hz +
+   *    i * GHOST_BREATH_PHASE_RAD, engine-paced) · a facing change -> turn (120 ms) ·
+   *    closed eyes -> the blink sheet OVERLAID on whatever is playing, clipped to the eyelid rect.
+   *
+   *  Every layer here is a pure function of play.clockMs and the ghost's own odometer — the 13k
+   *  byte-identity law. drawGhostLids does NOT draw on this path: its eye boxes are stencilled off
+   *  the S38 sheets and mean nothing on this art. */
+  function drawGhostS41(ctx, i, fig) {
+    var C = CS41();
+    var g = ghostScreen(i);
+    var gw = play.ghosts[i];
+    var sk = C.skinFor(g.dir), skin = sk[0], flip = sk[1];
+    var cl = ghostClip(i, gw);
+    if (!s41TurnGhost[i]) s41TurnGhost[i] = { face: null, at: -1e9 };
+    var turnT = s41Turn(s41TurnGhost[i], g.dir);
+    var t = play.clockMs, clip = 'idle', n = 0;
+    if (cl && cl.clip === 'strike') clip = 'power';
+    else if (cl && cl.clip === 'sprint') clip = 'move';
+    else if (cl && cl.clip === 'spook') clip = 'power';
+    else if (cl && cl.clip === 'taunt') clip = 'idle';                // declared fallback
+    else if (turnT >= 0) clip = 'turn';
+    else if (gw.dir) clip = 'move';
+    var rec = C.pick(fig, clip, skin);
+    if (!rec) return;
+    if (clip === 'move') {
+      n = C.walkFrame(rec, gw.step + gw.prog, S41_WALK_TILES_PER_CYCLE[S41_GHOST_FIGURES[i]]);
+    } else if (clip === 'turn') {
+      n = C.onceFrame(rec, turnT, S41_TURN_MS);
+    } else if (clip === 'power') {
+      var span = (cl && cl.clip === 'strike') ? GHOST_STRIKE_CLIP_MS : GHOST_SPOOK_MS;
+      var at = (cl && cl.clip === 'strike') ? gw.strikeAtMs : gw.spookAtMs;
+      n = C.onceFrame(rec, t - at, span);
+    } else {
+      n = s41IdleFrame(rec, ALIVE_BREATH_HZ, i * GHOST_BREATH_PHASE_RAD);
+    }
+    /* the shockwave ring, unchanged in kind (S35 D2): never a disc over the thief */
+    if (g.strike) {
+      var flashR = s41RingR(g, rec) * (0.62 + 0.68 * g.squash);
+      var flashA = TIK_FLASH_ALPHA * Math.max(0, Math.min(1, g.squash));
+      var flashG = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, flashR);
+      flashG.addColorStop(0, 'rgba(' + TIK_FLASH_RGB + ',0)');
+      flashG.addColorStop(0.55, 'rgba(' + TIK_FLASH_RGB + ',0)');
+      flashG.addColorStop(0.80, 'rgba(' + TIK_FLASH_RGB + ',' + flashA.toFixed(3) + ')');
+      flashG.addColorStop(1, 'rgba(' + TIK_FLASH_RGB + ',0)');
+      ctx.fillStyle = flashG;
+      ctx.beginPath(); ctx.arc(g.x, g.y, flashR, 0, TAU); ctx.fill();
+    }
+    if (!layersOff) s41Shadow(ctx, g.x, g.y, g.sq, GHOST_SHADOW_SIZE_FRAC);
+    /* the engine's own acting, unchanged in kind: the breath, the R4 turn-lean and the R7 junction
+     * beats scale/rotate about the ROOT — which is the ground line, so the hem stays on the lane.
+     * A keyed clip already carries its own deformation, so the shorthand squash stands down while
+     * one plays (R7). */
+    var br = breathSine(ALIVE_BREATH_HZ, i * GHOST_BREATH_PHASE_RAD);
+    var sqz = cl ? 0 : g.squash;
+    var wsq = (1 + 0.18 * sqz) * (1 - ALIVE_BREATH * 0.6 * br);
+    var hsq = (1 - 0.22 * sqz) * (1 + ALIVE_BREATH * br);
+    if (g.chasing && !g.strike && !cl) { wsq *= 0.88; hsq *= 1.15; }
+    wsq *= (g.stretchX || 1); hsq *= (g.stretchY || 1);
+    ctx.save();
+    ctx.translate(g.x, g.y); ctx.rotate(g.lean || 0); ctx.scale(wsq, hsq); ctx.translate(-g.x, -g.y);
+    var rect = s41Blit(ctx, rec, n, g.x, g.y, g.sq, flip, [gw.col, gw.row], undefined);
+    /* THE BLINK, over the frame that is already down (track 1), after the lava bounce — which
+     * re-blits the warm sheet and would otherwise show the open eye through the lid. */
+    if (ghostBlinkClosed(i, t) && (clip === 'idle' || clip === 'move')) {
+      var brec = C.pick(fig, 'blink', skin);
+      var brect = C.blinkRect(fig, skin);
+      if (brec && brect) {
+        var p = BLINK_PERIOD_MS[i], u = ((t - BLINK_OFFSET_MS[i]) % p + p) % p;
+        s41BlinkOverlay(ctx, brec, C.onceFrame(brec, u, BLINK_CLOSED_MS),
+                        g.x, g.y, g.sq, flip, brect);
+      }
+    }
+    ctx.restore();
+    if (rect) ghostRectDrawn[i] = rect;
+    /* S41 · WHAT WAS ACTUALLY BLITTED, written by the paint and read by nothing in the game. A
+     * measurement that re-derives the sheet, the cell and the rect from the state is the drift
+     * this file has been bitten by before (S38's `__hunterFacing` note); tools/s41/measure-live.py
+     * needs the sprite's OWN alpha as its mask, so the paint says which cell it drew. */
+    s41Drawn[i] = { figure: fig, clip: clip, skin: skin, frame: n, flip: !!flip,
+                    cell: rec.cell.slice(), root: rec.root.slice(), frames: rec.frames,
+                    fps: rec.fps, rect: rect, sq: g.sq, clockMs: t,
+                    blink: !!(ghostBlinkClosed(i, t) && (clip === 'idle' || clip === 'move')) };
+  }
+  /** The shockwave ring's radius on the s41 set: half the drawn cell width, which is what
+   *  GHOST_ART_RADIUS_CELLS * sq was on the S38 box. */
+  function s41RingR(g, rec) {
+    return rec ? rec.cell[0] / 2 * (g.sq / S41_TILE_BOARD_PX) : g.sq;
+  }
+
   /** layer 'idle' draws the ghosts on their lines (under the player); layer 'strike' draws the
    *  one that is diving (over the player). */
   function drawGhosts(ctx, layer) {
@@ -4293,6 +4574,10 @@
     for (var i = 0; i < GHOST_COLOURS.length; i++) {
       var striking = !!play.tik && play.tik.ghost === i;   // the chaser is drawn over the player for the whole run
       if ((layer === 'strike') !== striking) continue;
+      /* S41 · this index only, and only once its whole sheet set is in. Every other index falls
+       * through to the S38 path below, unchanged. */
+      var s41fig = s41() ? s41Figure(i) : null;
+      if (s41fig && s41Ready(s41fig)) { drawGhostS41(ctx, i, s41fig); continue; }
       var g = ghostScreen(i);
       var ra = GHOST_ART_RADIUS_CELLS * g.sq;
       /* R7: which sheet is playing decides how much of the ENGINE's own acting is still wanted.
@@ -4363,6 +4648,15 @@
 
   /** Everything this layer puts on the board, in one call, over the board. */
   function draw(ctx) {
+    /* DEV ONLY (`?layers=off` / __layersOff): the ghost layer alone, with its contact shadow and
+     * its lava bounce suppressed — the bare-plate half of the S41 live capture, so the sprite's own
+     * pixels can be read against the board with none of the S38 layers over them. It is off by
+     * default, it is settable only from the URL or the export, and nothing in the game sets it. */
+    if (layersOff) {
+      drawGhosts(ctx, 'idle');
+      drawGhosts(ctx, 'strike');
+      return;
+    }
     var view = hud();
     drawGhosts(ctx, 'idle');
 
@@ -4567,6 +4861,50 @@
     PLAYER_SHADOW_RISE_SHRINK: PLAYER_SHADOW_RISE_SHRINK, PLAYER_SHADOW_FILL: PLAYER_SHADOW_FILL,
 
     /* the seam */
+    /* S41 · THE SPRITE-SET SWITCH. Read with no argument, set with 's38' / 's41'. Switching ON
+     * calls the loader, so a page opened on s38 can be flipped without a reload; switching off
+     * leaves the loaded sheets in the cache but stops every s41 branch being taken. */
+    __castSet: function (v) {
+      if (v === 's38' || v === 's41') {
+        castSet = v;
+        if (v === 's41') s41Load();
+        if (needsPaint) needsPaint();
+      }
+      return castSet;
+    },
+    /* S41 · which variant folder the s41 figures resolve through (`?variant=gloss`). Read with no
+     * argument. A variant that is not in the manifest falls back to the base figure. */
+    __castVariant: function (v) {
+      if (v !== undefined) { castVariant = v || null; if (needsPaint) needsPaint(); }
+      return castVariant;
+    },
+    /* S41 · what the second set has loaded, what it maps to, and the rig's setup-pose eye boxes —
+     * for an instrument and for the gates. Presentation only; nothing here can be written to. */
+    __castS41: function () {
+      var C = CS41();
+      var figs = {}, k;
+      for (k in S41_GHOST_FIGURES) figs[k] = s41Figure(+k);
+      return {
+        set: castSet, variant: castVariant, on: s41(),
+        tileBoardPx: S41_TILE_BOARD_PX,
+        ghosts: figs, base: S41_GHOST_FIGURES,
+        walkTilesPerCycle: S41_WALK_TILES_PER_CYCLE, turnMs: S41_TURN_MS,
+        layersOff: layersOff,
+        ready: !!(C && s41() && (function () {
+          for (var j in S41_GHOST_FIGURES) if (!s41Ready(s41Figure(+j))) return false;
+          return true;
+        })()),
+        progress: C ? C.progress() : null,
+        eyes: C ? C.eyes() : null,
+        blinkRect: C && figs[0] ? C.blinkRect(figs[0], 'front') : null,
+      };
+    },
+    /* S41 · the bare-plate flag. Dev only: the ghost layer alone, no contact shadow, no lava
+     * bounce. It moves no actor, changes no money and is read in three places, all of them paint. */
+    /* S41 · the sheet, the cell and the destination rect the paint last blitted for ghost `i`.
+     * Presentation only; written by drawGhostS41, read by tools/s41/measure-live.py. */
+    __s41Drawn: function (i) { return s41Drawn[i] ? s41Drawn[i] : null; },
+    __layersOff: function (v) { if (v !== undefined) { layersOff = !!v; if (needsPaint) needsPaint(); } return layersOff; },
     __setManual: function (on) { play.manual = !!on; },
     __play: function () { return play; },
     __pos: screenPos,

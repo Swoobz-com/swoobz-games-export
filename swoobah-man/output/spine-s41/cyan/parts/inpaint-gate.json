@@ -1,0 +1,147 @@
+{
+ "version": 2,
+ "supersedes": "v1 band-Laplace (rejected: grey wash, chroma collapse)",
+ "generations": 2,
+ "cost_estimate": 0.075,
+ "model": "fal-ai/flux-pro/v1/fill x2, BOTH REJECTED; shipped fill = Lab quadratic shading field fitted on the untouched annulus around each hole (deg 2, ring 80 px) + harmonic residual",
+ "iou": 1.0,
+ "alpha_identical": true,
+ "rgb_changed_px": 106555,
+ "rgb_changed_outside_mask": 0,
+ "mask_px": 106783,
+ "mask_px_v1_band": 160568,
+ "references": {
+  "crown_above_untouched": {
+   "n": 12677,
+   "lab": [
+    53.36,
+    -20.47,
+    -8.84
+   ],
+   "chroma": 22.75
+  },
+  "cheeks_below_untouched": {
+   "n": 36569,
+   "lab": [
+    66.84,
+    -28.87,
+    -14.11
+   ],
+   "chroma": 32.6
+  }
+ },
+ "reference_spread_dE00": 12.71,
+ "reference_spread_chroma_ratio": 0.302,
+ "filled": {
+  "eye-L": {
+   "n": 48723,
+   "lab": [
+    50.89,
+    -19.93,
+    -16.51
+   ],
+   "chroma": 26.42,
+   "local_ring_untouched": {
+    "n": 18643,
+    "lab": [
+     54.43,
+     -22.39,
+     -15.41
+    ],
+    "chroma": 27.57
+   },
+   "dE00_vs_local_ring": 3.88,
+   "chroma_ratio_vs_local_ring": 0.042,
+   "dE00_vs_crown_above_untouched": 5.55,
+   "chroma_ratio_vs_crown_above_untouched": 0.161,
+   "dE00_vs_cheeks_below_untouched": 15.22,
+   "chroma_ratio_vs_cheeks_below_untouched": 0.19
+  },
+  "eye-R": {
+   "n": 45208,
+   "lab": [
+    49.95,
+    -18.7,
+    -15.63
+   ],
+   "chroma": 25.08,
+   "local_ring_untouched": {
+    "n": 17414,
+    "lab": [
+     53.48,
+     -21.65,
+     -15.99
+    ],
+    "chroma": 27.31
+   },
+   "dE00_vs_local_ring": 3.88,
+   "chroma_ratio_vs_local_ring": 0.082,
+   "dE00_vs_crown_above_untouched": 5.88,
+   "chroma_ratio_vs_crown_above_untouched": 0.102,
+   "dE00_vs_cheeks_below_untouched": 16.26,
+   "chroma_ratio_vs_cheeks_below_untouched": 0.231
+  },
+  "mouth": {
+   "n": 12852,
+   "lab": [
+    69.27,
+    -29.72,
+    -12.75
+   ],
+   "chroma": 32.45,
+   "local_ring_untouched": {
+    "n": 12866,
+    "lab": [
+     67.9,
+     -29.04,
+     -14.33
+    ],
+    "chroma": 32.73
+   },
+   "dE00_vs_local_ring": 1.55,
+   "chroma_ratio_vs_local_ring": 0.009,
+   "dE00_vs_crown_above_untouched": 14.51,
+   "chroma_ratio_vs_crown_above_untouched": 0.426,
+   "dE00_vs_cheeks_below_untouched": 2.19,
+   "chroma_ratio_vs_cheeks_below_untouched": 0.005
+  },
+  "ALL": {
+   "n": 106783,
+   "lab": [
+    52.7,
+    -20.59,
+    -15.69
+   ],
+   "chroma": 26.58,
+   "local_ring_untouched": {
+    "n": 41855,
+    "lab": [
+     58.28,
+     -24.21,
+     -14.92
+    ],
+    "chroma": 28.93
+   },
+   "dE00_vs_local_ring": 5.69,
+   "chroma_ratio_vs_local_ring": 0.081,
+   "dE00_vs_crown_above_untouched": 4.42,
+   "chroma_ratio_vs_crown_above_untouched": 0.168,
+   "dE00_vs_cheeks_below_untouched": 13.34,
+   "chroma_ratio_vs_cheeks_below_untouched": 0.185
+  }
+ },
+ "v1_rejected_for_comparison": {
+  "n": 106783,
+  "lab": [
+   69.43,
+   -24.69,
+   -3.65
+  ],
+  "chroma": 25.14,
+  "dE00_vs_crown_above_untouched": 14.65,
+  "chroma_ratio_vs_crown_above_untouched": 0.105
+ },
+ "worst_dE00_vs_local_ring": 3.88,
+ "worst_chroma_ratio_vs_local_ring": 0.082,
+ "ok": true
+}

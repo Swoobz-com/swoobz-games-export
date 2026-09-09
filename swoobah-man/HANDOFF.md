@@ -178,6 +178,18 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# 🟪 SESSION 42 (2026-09-09) — TIM'S ANSWERS ON CYAN + THE LIVE-TEST / GLOSS DECISION (in progress; the S41 CLOSE block below is still the zero-context brief)
+
+Tim answered the four S41 questions (verbatim, Dutch, 2026-09-09):
+- **Q1 cyan: NEE** — first "de drie fixes uit mijn vorige bericht": **amplitude in bordpx** (the brief's 3 px bob is BOARD px; cyan = ±1.5 board px = ±3 rig px, was ±1.5 rig px), **hover in move** (the 3 board px hover is a FLOOR every rendered frame respects; move bottomed at 5.4 rig px), **power met ogen open** (lids hidden in power), **blink-GIF 3 frames** (closing / closed / opening, shown in idle context).
+- **Q2 sockets: INPAINTEN**, under the IoU ≥ 0.98 gate (alpha byte-identical, ≤ 2 generations). Applies to all four ghosts.
+- **Q3 lean: extra `move-front` / `move-back` WITHOUT lean; 6° only on side** (off-contract clips, engine picks by facing).
+- **Q4 lids: akkoord for idle; in `power` and `spot` the lids are HIDDEN.**
+- **NEW 5 — LIVE-TEST before the other five:** cyan rig (current version is good enough) on boardxl.html with ALL S38 layers on (lava-bounce, lanterns, shadow, pellets, engine light), 3 s recorded on desktop, next to the same 3 s on the bare plate, side by side in the artifact.
+- **NEW 6 — GLOSS VARIANT** as a post-op on the existing layers (no generation): highlight-slot alpha 0.4; body-layer levels pass where the lightest 10 % goes to 85 % L*. Also 3 s on the live board. Measure per variant: specular peak (max L* on the body) against the lane's L*; the thief-vs-lane ratio keeps holding. **Tim then picks original vs matte on the live board and that choice applies to all six.**
+
+S42 fleet (orchestrator Fable 5.1): rig-fixer (fixes 1-4 + Q3 + Q4 in `_build.py`, re-render, re-deliver) ∥ inpainter (fal edit body → `parts/body-inpaint.png` + `inpaint-gate.json`) ∥ engine (port of the archived S40 castset loader as `?cast=s41`, cyan only, `?cast=s38` byte-identical proof, live + bare 3 s captures in `output/live-s41/`, `tools/s41/measure-live.py`, `&variant=gloss` hook). Then gloss sheets → captures → artifact republished in place → Tim picks.
+
 # 🟪 SESSION 41 CLOSE (2026-09-09) — ZERO-CONTEXT BRIEF FOR THE NEXT FABLE 5.1 SESSION. Read this first, top to bottom. CYAN IS THROUGH THE CONTRACT; TIM HAS NOT ANSWERED YET.
 
 *Written at the end of session 41 for a fresh session in a fresh terminal. Everything a new session needs is in this block or in a file it names. Tim asked for exactly this: "state what you have done, your learnings, what to do next" — and he wants to be ASKED the open questions again at the start of the next session (his words: "vraag dit allemaal nog een keer in de volgende sessie").*
