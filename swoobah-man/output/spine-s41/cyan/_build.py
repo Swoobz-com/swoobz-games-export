@@ -32,6 +32,17 @@ BOB   = 3.0                     # rig px amplitude  = 1.5 board px
 WAVE  = 2.0                     # rig px amplitude at the hem (unchanged)
 OVER  = 0.25                    # mesh triangle growth (gotcha G) -- NOT stacked into HOVER
 HOVER = 6.0                     # rig px = 3 board px, the MEAN hover
+# THE IDLE BODY SQUASH IS WIDTH-ONLY.  The `body` bone sits at the ground, so any
+# scaleY multiplies the WHOLE 90 rig px of the figure and moves the CROWN by
+# 90*k -- with k = 0.02 that was +-1.8 rig px landing IN PHASE with the bob, and
+# the measured head-top travel on the shipped idle-front sheet came out
+# [4,2,2,1,2,2,4,5,6,6,6,5] = 5 board px p-p against Tim's bob of 3.  The bob was
+# never wrong; the squash was stacking on it.  SQUASH_Y = 0 makes the crown carry
+# the bob and nothing else; the full +-2 % stays on X, where it costs the crown
+# nothing and still reads as a breath (+-0.9 board px on the widest row).
+# The other five ghosts inherit these two numbers.
+SQUASH_X = 0.02                 # body scaleX amplitude (the breath)
+SQUASH_Y = 0.00                 # body scaleY amplitude -- MUST stay 0 while `body` is at the ground
 
 def piv(n):
     p = P['parts'][n]; return (p['pivot'][0] * S, p['pivot'][1] * S)
@@ -222,8 +233,8 @@ keyset('idle', 'hover', 'bone', 'translatey', ty(D, N, BOB, 1))
 for i, ph in enumerate([120.0, 0.0, -120.0], 1):
     keyset('idle', 'wave-%d' % i, 'bone', 'translatey', ty(D, N, WAVE, 1, ph))
 keyset('idle', 'body', 'bone', 'scale',
-       [{'time': t, 'x': round(1 - 0.02 * math.sin(2 * math.pi * t), 4),
-                    'y': round(1 + 0.02 * math.sin(2 * math.pi * t), 4)} for t in times(D, N)])
+       [{'time': t, 'x': round(1 - SQUASH_X * math.sin(2 * math.pi * t), 4),
+                    'y': round(1 + SQUASH_Y * math.sin(2 * math.pi * t), 4)} for t in times(D, N)])
 for lid in ('eyelid-L', 'eyelid-R'):
     keyset('idle', lid, 'slot', 'attachment', [{'time': 0, 'name': lid}])
 for b in ('lid-L', 'lid-R'):

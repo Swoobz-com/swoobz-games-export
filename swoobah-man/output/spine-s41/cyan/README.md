@@ -34,6 +34,8 @@ There is no `.spine` project — the Trial CLI cannot make one (S40 recipe §1).
 |---|---|---|
 | rig height | 90 rig px = 45 board px | **90.000** (rig y 6.000 → 96.000) |
 | **bob (cyan = half height)** | **1.5 board px** | **±3.0 rig px = ±1.5 board px** amplitude. The brief's 3 px is BOARD px and cyan is half of it, so the rig amplitude is 3.0 rig px — twice what round 1 shipped. `move` carries the same bob, two cycles per loop |
+| **head-top travel** (the bob, as it actually renders) | 3 board px p-p | **3 board px p-p on every sheet.** `idle-front` head-top row per cell = `[4,3,2,2,2,3,4,4,5,5,5,4]`, `move-front` = `[4,3,2,3,4,5,5,5,4,3,2,3,4,5,5,5]`. See "the squash is width-only" below — it used to be 5 |
+| **body squash** | — | **scaleX ±0.02, scaleY 0** (`SQUASH_X` / `SQUASH_Y` in `_build.py`). The other five inherit these two numbers |
 | wave at the hem | *(the brief gives no number)* | **±2.0 rig px = ±1.0 board px, unchanged.** It was **not** scaled with the bob: §3 of the brief names a number only for the bob |
 | **hover** | **3 board px, a MEAN** | `hover` bone setup y = **6.0 rig px = 3.0 board px**, and t = 0 is the mean pose, so the bob swings symmetrically about it: the crown of the bob is 4.5 board px up, the bottom 1.5, and the wave trough takes another 1.0 off that |
 | **below the ground line** | **none — the hard rule** | **0 rows on all 14 sheets**, at alpha ≥ 32 *and* at alpha ≥ 1. Smallest clearance measured on the 8× render: **0.576 board px** (`idle`) |
@@ -54,9 +56,9 @@ board px, sub-pixel. The rule is only that neither goes negative.
 
 | sheet | anim | skin | cells | fps | loop | sheet clr (rows) | 8× clr (board px) | width (tiles) |
 |---|---|---|---|---|---|---|---|---|
-| `idle-front` | idle | front | 12 | 12 | yes | 1 | **0.576** | 1.673 |
-| `idle-side` | idle | side | 12 | 12 | yes | 1 | **0.576** | 1.673 |
-| `idle-back` | idle | back | 12 | 12 | yes | 1 | **0.576** | 1.673 |
+| `idle-front` | idle | front | 12 | 12 | yes | 1 | **0.514** | 1.673 |
+| `idle-side` | idle | side | 12 | 12 | yes | 1 | **0.514** | 1.673 |
+| `idle-back` | idle | back | 12 | 12 | yes | 1 | **0.514** | 1.673 |
 | `move-side` | **move** | side | 16 | 20 | yes | 3 | **2.514** | 1.636 |
 | `move-front` | **move-front** | front | 16 | 20 | yes | 1 | **0.826** | 1.673 |
 | `move-back` | **move-back** | back | 16 | 20 | yes | 1 | **0.826** | 1.673 |
@@ -82,14 +84,14 @@ layer: knee (top 10 %) **77.75**, lightest-10 % floor **77.75 -> 85.00**, max **
 mean **55.36 -> 56.35**, top-10 % mean **85.77 -> 90.41**.
 
 Re-measured where it actually ships — the **`idle-front` sheet**, body pixels only (alpha 255,
-16 623 px):
+16 615 px):
 
 | L\* on idle-front body pixels | original | gloss | delta |
 |---|---|---|---|
 | max (the specular peak) | 99.31 | 99.31 | **+0.00** |
-| mean | 55.84 | 56.61 | **+0.78** |
-| P90 | 77.71 | 83.93 | **+6.21** |
-| top-10 % mean | 86.25 | 89.51 | **+3.27** |
+| mean | 55.87 | 56.64 | **+0.78** |
+| P90 | 77.68 | 83.89 | **+6.21** |
+| top-10 % mean | 86.17 | 89.54 | **+3.37** |
 
 The peak does not move — the shoulder is smooth, so nothing clips — but the *shoulder* of the
 distribution comes up 6 L\*, which is what reads as wet plastic instead of matte. **Geometry
@@ -133,6 +135,39 @@ clearance predictor** (forward kinematics run over the keys themselves, 401 samp
 `LEAN_COMP` is chosen analytically instead of by re-rendering; its worst number is
 **0.868 rig px = 0.434 board px** (`idle`), and it is conservative — it measures the mesh's
 transparent skirt, so the inked bottom sits above it (0.576 board px measured).
+
+### the squash is WIDTH-ONLY, and that is not a taste call
+
+`body` sits at the ground line (S40 recipe §2, so scaleY can never lift the hem off the floor or
+push it under). The price of that pivot is that **any scaleY multiplies the whole 90 rig px of the
+figure and moves the CROWN by 90·k**. At the shipped `k = 0.02` that was ±1.8 rig px = ±0.9 board
+px, landing **in phase with the bob** — so the head-top row of the shipped `idle-front` sheet
+travelled `[4,2,2,1,2,2,4,5,6,6,6,5]` = **5 board px p-p** against Tim's bob of 3. The bob was
+never wrong; the squash was riding on top of it, and the crown is where a player reads the hover.
+
+Fixed by moving the whole ±2 % onto X:
+
+```
+SQUASH_X = 0.02      body scaleX amplitude -- the breath
+SQUASH_Y = 0.00      body scaleY amplitude -- MUST stay 0 while `body` is at the ground
+```
+
+The crown then carries the bob and nothing else, and the breath still reads: ±2 % on a 91.75 rig px
+widest row is ±0.9 board px of width pulse, and it propagates to `face` (a child of `body`) so the
+eyes still ride it. Re-measured on the shipped sheets:
+
+| sheet | head-top row per cell | p-p |
+|---|---|---|
+| `idle-front` before | `[4,2,2,1,2,2,4,5,6,6,6,5]` | **5** |
+| `idle-front` after | `[4,3,2,2,2,3,4,4,5,5,5,4]` | **3** |
+| `move-front` before | `[4,3,2,3,4,5,5,5,4,3,2,3,4,5,5,5]` | 3 |
+| `move-front` after | `[4,3,2,3,4,5,5,5,4,3,2,3,4,5,5,5]` | 3 |
+
+`idle-side` and `idle-back` are identical to `idle-front`; `move-side` is the same array shifted 2
+rows up by the lean lift, also 3 p-p. **`move` never had the defect** — it carries the bob, the
+wave and the lean, and no body scale at all, which is why its arrays are unchanged. The only
+animation with a body scaleY left is `turn`, a 0.12 s one-shot squash where the height change is
+the point.
 
 **The bottom-wave is a weighted MESH**, not strips. A 12 × 6 grid over the wave image, each vertex
 blended between `wave-root` (weight 1 at the top edge, smoothstepped to 0 at the hem) and a linear
