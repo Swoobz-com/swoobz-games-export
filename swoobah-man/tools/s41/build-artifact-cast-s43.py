@@ -52,7 +52,7 @@ html = f"""<title>Swoobah Man · Cyan rig</title>
   <div class="eyebrow">Swoobah Man · sessie 43 · cyan goedgekeurd, origineel · violet ter goedkeuring · 9 september 2026</div>
   <h1>Violet door het contract, en de lava-bounce als rand.</h1>
   <p class="lead">Jouw keuze origineel staat; gloss is weg. Cyan is de goedgekeurde rig en leest nu, net als de andere vijf straks, uit één cast-config. Vóór violet zit de engine-fix erin die alle zes raakt: de lava-bounce is een rand op de lava-kant, geen vulling meer, en gate 6a meet tegen laansteen. Daaronder violet, helemaal door het contract, met twee beslissingen die ik heb moeten nemen en die jij bezit.</p>
-  <div class="pills"><span class="pill">origineel</span><span class="pill">één cast-config, cyan byte-identiek</span><span class="pill">bounce = rand · LB1–LB6 groen</span><span class="pill">6a tegen steen</span><span class="pill">violet IoU {n(viou,4)}</span><span class="pill warn">2 beslissingen bij violet</span></div>
+  <div class="pills"><span class="pill">origineel</span><span class="pill">één cast-config, cyan byte-identiek</span><span class="pill">bounce = rand · LB1–LB6 groen</span><span class="pill">6a tegen steen</span><span class="pill">violet IoU {n(viou,4)}</span><span class="pill warn">3 beslissingen bij violet</span></div>
 </header>
 
 <section>
@@ -74,12 +74,21 @@ html = f"""<title>Swoobah Man · Cyan rig</title>
   <div class="gifs">
     {gif(VI, 'idle-front-90px.gif', 'Idle op 2×: bob ±3 bordpx, twee cycli per seconde; de ogen schieten in stappen naar links en rechts (0,15 / 0,40 / 0,65 / 0,90 s); elke halve seconde een ruk van 1,5 bordpx omhoog waarbij de wenkbrauwen meeliften.', 2)}
     {gif(VI, 'dart-jerk-90px.gif', 'Dezelfde loop, getimed om de darts en de twee rukken te laten zien.', 2)}
-    {gif(VI, 'idle-front-45px.gif', 'Idle front op bordschaal.')}
     {gif(VI, 'idle-side-45px.gif', 'Idle side: gezicht 1,9 bordpx naar voren geschoven, beide wenkbrauwen mee (met één wenkbrauw leest hij als een eenwenkbrauwige uitdrukking).')}
     {gif(VI, 'move-ruler-2tiles.gif', 'Move: 2 tegels per loop, twee bobs, 6° lean alleen op side; move-front en move-back zonder lean.')}
     {gif(VI, 'power-45px.gif', 'Power: wenkbrauwen 1 bordpx omhoog, pupillen 0,6, mond O, oogleden verborgen.')}
     {gif(VI, 'blink-45px.gif', 'Blink: drie echte cellen, 120 ms. Trigger 4,0 s zit in de engine.')}
   </div>
+</section>
+
+<section>
+  <div class="eyebrow">Violet · levend op het bord · zelfde opzet als cyan</div>
+  <h2>3 s op het bord en op de kale plate, en geposeerd</h2>
+  <div class="gifs">
+    {gif(L, 'live-violet-30fps.gif', 'Violet 3 s op het levende bord: alle S38-lagen aan, rand-bounce, blink op 4,0 s.', 2)}
+    {gif(L, 'live-violet-posed-30fps.gif', 'Geposeerd: 2 s idle met blink, 1 s power.', 2)}
+  </div>
+  <p>De rand-bounce gedraagt zich ook op violet: kop-chroma minimaal 26,8, nooit binnen 85° van de ember. Maar violet haalt de zichtbaarheidsvloer van 2,0 niet, en dat ligt aan de figuur, niet aan de lava: zijn inkt is L* 41 op een laan van L* 32; geposeerd op gewone laansteen leest hij 1,70 tot 1,80 waar cyan 2,10 tot 2,29 leest. Zie beslissing 3.</p>
 </section>
 
 <section class="wide">
@@ -110,11 +119,12 @@ html = f"""<title>Swoobah Man · Cyan rig</title>
 </section>
 
 <section>
-  <div class="eyebrow">Twee beslissingen bij violet · jij bezit ze</div>
-  <h2>Hover van een volle ghost, en waar de darts zitten</h2>
+  <div class="eyebrow">Drie beslissingen bij violet · jij bezit ze</div>
+  <h2>Hover van een volle ghost, waar de darts zitten, en violets waarde</h2>
   <ol>
     <li><b>Hover 4,5 bordpx in plaats van 3.</b> Een volle bob van ±3 bordpx plus de zoomgolf van ±1 bordpx zakt bij een gemiddelde hover van 3 tot 1,1 bordpx ONDER de laan. De enige manier om op 3 te blijven is de bob halveren, en dan is een volle ghost gelijk aan cyan. Gebouwd op 4,5 (dezelfde speling als cyan). Alternatief: hover 3 en de bob op ±2 bordpx.</li>
     <li><b>Darts op het oog, niet op de pupil.</b> Violets iris vult zijn oogwit: 0,32 rig-px vrije ruimte. Een pupil-dart van ±2,5 rig-px hangt een derde van de iris buiten het oog. Nu beweegt het hele oog (wit, iris, ooglid) als één stuk; op 45 px leest het als dezelfde flits. Om dezelfde reden is cyans side-pupilvoorsprong nul geworden.</li>
+    <li><b>Violet is te donker voor de laan.</b> Inkt L* 41 tegen laan L* 32: ratio 1,7 tot 1,8 op steen, onder de 2,0 die de thief-gate hanteert (cyan 2,1 tot 2,3). Opties: de body-laag ongeveer +8 L* lichter (een levels-pas op de laag, zoals de inpaint: geen generatie, alpha blijft), of een lichte outline, of de vloer geldt niet voor ghosts. Jouw keuze; niets gedaan.</li>
   </ol>
   <p>Kleiner, zonder vraag: violet heeft op side beide wenkbrauwen (jouw brief zei alleen de nabije); de ooglid-droop van 40–60 % is geërfd en leest slaperig op een nerveuze ghost, niet eigenhandig veranderd.</p>
 </section>
@@ -125,7 +135,6 @@ html = f"""<title>Swoobah Man · Cyan rig</title>
   <div class="gifs">
     {gif(CY, 'idle-front-45px.gif', 'Cyan idle, de goedgekeurde rig, nu uit de cast-config (byte-identiek aan de goedkeuring).')}
     {gif(L, 'live-cyan-30fps.gif', 'Cyan 3 s op het levende bord, met de rand-bounce.', 2)}
-    {gif(L, 'live-cyan-posed-30fps.gif', 'Cyan geposeerd: 2 s idle met blink, 1 s power.', 2)}
   </div>
 </section>
 </div>

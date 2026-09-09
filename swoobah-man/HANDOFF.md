@@ -178,6 +178,48 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# 🟪 SESSION 43 CLOSE (2026-09-10) — ZERO-CONTEXT BRIEF FOR THE NEXT FABLE 5.1 SESSION. Read this first, top to bottom. VIOLET IS ON THE PAGE WITH THREE DECISIONS; TIM HAS NOT ANSWERED.
+
+## 0 · Where the work stands in one paragraph
+Tim (S43 rulings, block below): ORIGINAL wins, gloss lapsed; cyan APPROVED as rig; one cast-config for all six; before violet one engine fix (lava-bounce as a RIM on opaque sprites; gate 6a against stone). ALL BUILT and independently verified (Fable verifier rounds 3 and 4, `output/verify-s42/VERDICT-3.md`, `VERDICT-4.md`): cast-config `8ed8045c` (cyan reproduces byte-for-byte from it), rim bounce + 6a `0437ce4a`, violet cut+inpaint `3ce7581b`, violet rig `6270a243`, violet wired into `?cast=s41` + instrument fixes `0bfca7ce`. Approval page REPUBLISHED in place: **https://claude.ai/code/artifact/15907b45-8659-4506-8b35-f72e8dfea70c** (builder `tools/s41/build-artifact-cast-s43.py`): rim before/after with the head L* table, violet through the contract (GIFs, live/posed on the board, IoU 0.9967, silhouettes 48/48), THREE decisions for Tim. Engine default is still `s38`; s38 byte-identical to HEAD on every run this session (verifier + orchestrator).
+
+## 1 · ASK TIM FIRST (Dutch, one message)
+1. **Violet goedgekeurd?** (link above). Ja → pink.
+2. **Hover van een volle ghost: 4,5 bordpx** (gebouwd) of **3 bordpx met de bob op ±2**? Bij hover 3 en bob ±3 + golf ±1 zakt de zoom 1,1 bordpx onder de laan. Geldt voor violet, pink, white.
+3. **Darts op het oog** (gebouwd; violets iris vult zijn oogwit, een pupil-dart hangt buiten het oog) — akkoord?
+4. **Violet is te donker voor de laan**: inkt L* 41 tegen laan L* 32, ratio 1,7–1,8 op steen (cyan 2,1–2,3; de thief-vloer is 2,0). Opties: body-laag ~+8 L* (levels-pas op de laag, geen generatie), lichte outline, of de vloer geldt niet voor ghosts. Niets gedaan.
+Smaller, only if he brings it up: violet keeps both brows on side (brief said near brow only); the inherited 40–60 % lid droop reads sleepy on a nervous ghost.
+
+## 2 · Learnings this session (the other four inherit)
+1. **A full-bob ghost cannot hover at 3 board px**: bob ±3 + wave ±1 > hover 3 → the hem goes under the lane. Either hover rises to 4.5 or the bob shrinks. It is Tim's call, not a maker's.
+2. **Amplitudes per figure need their own sampling rate**: a 2 Hz bob at 12 fps samples at sin(kπ/3) and reads 5 board px for a 6 px bob; violet's idle is 16 fps. Read fps from sheets.json, never assume 12.
+3. **Cut constants do not transfer between tiles**: violet needed ink L<18 (not <40), sclera floor 1200, a convex-hull eye (iris breaks the white into a crescent), brows separated by OVERLAP not distance. Measure per figure; parts.json records the numbers.
+4. **Darts live on the eye bone when the iris fills the sclera** (0.32 rig px of free travel); the same reason zeroed cyan's side pupil lead.
+5. **A hue-capped warm rim on a cyan body moves a* the WRONG way by construction**; L* is the load-bearing axis (LB5 measures L* now), and b* is the warmth axis. Never put an a* floor on a chroma-bounded rim.
+6. **A near-vs-far assertion (LB3) mostly measures the plate**: with s=0 on the far square the pass-isolated form collapses into LB4. LB3 is informational; LB4/LB5/LB6 count; `--control=fill` is the must-fail for LB6 (it reproduces Tim's original complaint on demand).
+7. **8-bit rounding softens a bake cap** (25° → p95 27°); cap at 21° to land p95 ≤ 24°.
+8. **A blink gate that counts bright pixels in a BOX counts the plate and body highlights**; K1 now measures the lid's own footprint on a parked ghost. Instrument, not game.
+9. **Report numbers must be the JSON's numbers** (README said 51–57 / 88–91 %, the JSON said f50–53+55–57 / 76.9–89.9 %). measure-live now writes magma_frac per frame.
+10. **A posed capture must park the figure inside the same evaluate that builds the trace**, or the page's rAF re-picks a direction in between (violet came out 60 frames of move).
+11. **Never rmtree an asset folder a server may hold** (S42 lesson, applied: installer clears file-by-file, md5-verifies 28/28).
+12. **Scratch `_seq/` folders get deleted by concurrent agents**; `_deliver.py` now aborts on an incomplete render set instead of writing a partial sheets.json. Sequence renders and installs; do not run two agents in one figure folder.
+
+## 3 · What to do next, in order (after Tim's answers)
+1. Apply Tim's hover/dart/visibility rulings to violet (config change + re-render; if +8 L*: a levels pass on `violet/images/body.png` like the gloss post-op but on L* only, alpha untouched, then re-render + re-install + re-capture; re-measure the 2.0 ratio posed on stone).
+2. **Pink** (brow pop at each bob peak, grin stretch, move ±3° rotation — note the rotation re-opens lean.comp_ty), then **white** (squash 1.08/0.94 is the BRIEF's number but a ground-pivot scaleY moves the crown ±3.6 board px — build the squash as width + a small crown scale about mid-figure, and show Tim), then **thief** (S40 archive notes on the hood/cloak split; no blink; eat/hit/down/cheer), then **warden** (116 rig px, rim slot additive, slow blink 300 ms, spot/plant). Each: cut+inpaint (inpainter method, per-figure constants) → rig from cast-config → own-instrument gates → install → wire (S41_GHOST_FIGURES / thief+warden need their own draw branches, S40 archive had them) → verifier round → artifact section → Tim.
+3. Gate re-measure on the rigged set per S41 CLOSE §4.4 once all six are in; then the default flips to s41.
+4. Residuals parked: `g.step += 1` move-phase jump on a travel-free restart (shared updateGhosts); the 7 live frames under 2.0 on cyan are ≥ 77 % magma under the sprite (lava's lit rim stays in the denominator by design); LB3 informational.
+
+## 4 · Run-book additions
+```
+python tools/s41/cast-s41-install.py                    # installs BASE_FIGURES from output/spine-s41/<fig>/sheets, md5-verify after
+node _qa-lavabounce.mjs --cast=s41 [--control|--control=flat|--control=fill]
+node _qa-blink.mjs [--control=never|--control=sync]     # K1 = lid footprint on a parked ghost
+GHOST=1 node tools/s41/live-capture.mjs ["" posed]      # violet; GHOST=0 cyan
+python tools/s41/build-live-media.py ; python tools/s41/measure-live.py <frames-dir> ; python tools/s41/head-lstar.py
+python tools/s41/build-artifact-cast-s43.py             # -> output/spine-s41/artifact-cyan.html; Artifact tool with url=15907b45-...
+```
+
 # 🟪 SESSION 43 (2026-09-09) — TIM'S RULINGS AFTER THE VERIFY ROUND: ORIGINAL, CYAN APPROVED, ONE CAST-CONFIG, LAVA-BOUNCE AS A RIM + GATE 6a ON STONE, THEN VIOLET (in progress)
 
 Tim, verbatim in substance (2026-09-09):
