@@ -178,6 +178,18 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# 🟪 SESSION 44 (2026-09-10) — TIM'S ANSWERS ON VIOLET + THE SMOOTHNESS ROUND (a BAKE rule for cyan and violet, before pink) — in progress
+
+Tim, verbatim in substance (2026-09-10):
+- **Violet: goedgekeurd met +12 L* op de body** (levels, hue vast). **New cast-config rule: every figure ≥ 2,0 against lane stone, ghosts included.**
+- **Q2: hover 3, bob ±2 for full ghosts.** (cyan's approved ±1,5 half-bob stands.) **Q3: darts on the eye.**
+- **Before pink, the SMOOTHNESS round on cyan and violet — a bake rule, not a rig rule:**
+  1. Bake at **30 fps** for all clips (idle 30 cells, move 40, power 30; turn/blink 3@25 stay). fps per sheet in the manifest; the engine reads it already.
+  2. Bake at **2×** (90/116 rig px) and scale in the ENGINE to canvas with imageSmoothing on; **sprite cache at base size**. Proof: the same 3 s live at 30 fps, 1× against 2×, crop around the ghost at 4×.
+  3. **Curves, in cast-config as constants:** `wave_lag_ms` (the hem wave runs 80–100 ms behind the bob, own value per ghost) · `eye_drag_ms` (eyes 40–60 ms behind the head) · **squash at the bob's direction change**: scaleX 1,04 / scaleY 0,96, 2 frames · **ease-out on discrete actions** (violet jerk, pink brow, dart): no linear steps · **`move_in` / `move_out`**: 3 cells, anticipation and braking; the engine plays them at departure from and arrival on a tile.
+  4. **Gates unchanged:** idle exactly 1,0 s, t=0 mean, hover 3, 0 px below ground, silhouette every cell.
+  Artifact: cyan and violet side by side, OLD (12 fps / 1×) against NEW (30 fps / 2×), live on the board. Only then pink with the new recipe.
+
 # 🟪 SESSION 43 CLOSE (2026-09-10) — ZERO-CONTEXT BRIEF FOR THE NEXT FABLE 5.1 SESSION. Read this first, top to bottom. VIOLET IS ON THE PAGE WITH THREE DECISIONS; TIM HAS NOT ANSWERED.
 
 ## 0 · Where the work stands in one paragraph
