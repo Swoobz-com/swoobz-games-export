@@ -1,0 +1,16 @@
+_qa-ghost-trace
+
+file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-ghost-trace.mjs:107
+      throw new Error('_qa-ghost-trace: a pdir write survived the BEFORE strip');
+            ^
+
+Error: _qa-ghost-trace: a pdir write survived the BEFORE strip
+    at build (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-ghost-trace.mjs:107:13)
+    at trace (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-ghost-trace.mjs:138:25)
+    at file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/_qa-ghost-trace.mjs:169:16
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.15.0
+EXIT=1

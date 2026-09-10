@@ -1,0 +1,23 @@
+CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)
+allocprof s41: sampled total 57 KB over 600 frames = 98 B/frame
+       39 B/frame  applyH boardxl.js:146
+       19 B/frame  unitToCanvas boardxl.js:307
+       11 B/frame  lavaBounceAt xlplay.js:3894
+        7 B/frame  cellSize boardxl.js:324
+        6 B/frame  (IDLE_EXTERNAL) :0
+        4 B/frame  (V8 API) :0
+        3 B/frame  hypot :0
+        2 B/frame  (BYTECODE_COMPILER) :0
+        1 B/frame  layout boardxl.js:258
+        1 B/frame  drawGhosts xlplay.js:5317
+        1 B/frame  (PARSER) :0
+        1 B/frame  ghostWalkFrame xlplay.js:4949
+        0 B/frame  ghostPick xlplay.js:4724
+        0 B/frame  updateGhosts xlplay.js:4755
+        0 B/frame  sqrt :0
+        0 B/frame  ghostPeek xlplay.js:4737
+        0 B/frame  eatenMask xlplay.js:5565
+        0 B/frame  ghostTurnLean xlplay.js:4847
+        0 B/frame  ghostOpen xlplay.js:4676
+        0 B/frame  ghostClip xlplay.js:4899
+GREEN - allocprof · pageerrors 1

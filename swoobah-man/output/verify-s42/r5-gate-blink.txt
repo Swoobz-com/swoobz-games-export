@@ -1,0 +1,18 @@
+  ok   K1  every ghost is visibly closed on the canvas at its own closed instant (bright eye ink collapses)
+         cyan 89->26 px of 194 lid px | violet 82->9 px of 174 lid px | pink 70->7 px of 157 lid px | white 76->5 px of 173 lid px  (bright = L > 170 ON THE LID'S OWN FOOTPRINT: the ghost is parked so the two instants differ only by the lid; pixels are the ghost's own ink, by an A/B against the layer hidden)
+  ok   K2  no two ghosts are ever closed on the same frame
+         0 of 12000 swept ms have two lids down · closest two closed windows cyan/white 81 ms apart (the gcd lattice predicts 200 ms between STARTS, i.e. 80 ms of clear air; measured over 12 s)
+  ok   K3  each closure is 0.12 s and each ghost blinks once every 3-5 s
+         cyan 120 ms x4 @ 3200 ms | violet 120 ms x3 @ 4000 ms | pink 120 ms x3 @ 4800 ms | white 120 ms x4 @ 3600 ms
+  ok   K4  the lid is drawn only when NO clip is playing (a clip moves the head; a walk-position lid would be a defect)
+         the call sits inside drawGhosts's `if (!cl)` branch, the same guard the lava bounce uses
+  ok   K5  the whole picture is a pure function of the clock — same clock twice, byte-identical
+         2959438 chars of PNG · identical at the same clock: true · differs 60 ms later: true
+   strip cyan ts 2860/3260/3660 closed false/true/false rect 600.4,266.9,63.6,62.3
+   strip violet ts 4060/4460/4860 closed false/true/false rect 632.4,268.9,63.6,62.2
+   strip pink ts 5260/5660/6060 closed false/true/false rect 884.5,306.8,63.0,66.0
+   strip white ts 3460/3860/4260 closed false/true/false rect 898.3,290.3,63.7,62.4
+  strips -> output/blink-s38/blink-<colour>-{open,closed,open2}.png
+
+  5 ok · 0 failed
+EXIT=0

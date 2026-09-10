@@ -1,0 +1,48 @@
+==== VIOLET ====
+ schema: scale 2 cell_px [120, 124] root_px [60, 116] board cell [60, 62] root [30, 58] (config [60, 62]/[30, 58]) bad=[]
+ idle 30 @ 30 = 1.000 s · move [24, 30, 0.8] · power [12, 30] · turn [3, 25] · blink [3, 25] · move_in [3, 30] · move_out [3, 30]
+ below ground: 20 sheets 2x clear=True 1x clear=True · move50 3 sheets clear=True · min clearance rows(2x)=1
+    blink-front      lowest a1 row 110 ground 116 clr 6 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    blink-side       lowest a1 row 110 ground 116 clr 6 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    idle-back        lowest a1 row 115 ground 116 clr 1 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    idle-front       lowest a1 row 115 ground 116 clr 1 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    idle-side        lowest a1 row 115 ground 116 clr 1 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    move-back        lowest a1 row 115 ground 116 clr 1 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    move-front       lowest a1 row 115 ground 116 clr 1 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    move-side        lowest a1 row 111 ground 116 clr 5 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    move_in-back     lowest a1 row 111 ground 116 clr 5 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    move_in-front    lowest a1 row 111 ground 116 clr 5 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    move_in-side     lowest a1 row 110 ground 116 clr 6 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    move_out-back    lowest a1 row 111 ground 116 clr 5 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    move_out-front   lowest a1 row 111 ground 116 clr 5 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    move_out-side    lowest a1 row 110 ground 116 clr 6 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    power-back       lowest a1 row 111 ground 116 clr 5 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    power-front      lowest a1 row 111 ground 116 clr 5 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    power-side       lowest a1 row 111 ground 116 clr 5 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    turn-back        lowest a1 row 110 ground 116 clr 6 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    turn-front       lowest a1 row 110 ground 116 clr 6 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    turn-side        lowest a1 row 110 ground 116 clr 6 rows  below 0  on-ground 0  1x below 0 on-ground 0
+    move50 move-back [40, 50]  lowest a1 row 115 ground 116  below 0 on-ground 0
+    move50 move-front [40, 50]  lowest a1 row 115 ground 116  below 0 on-ground 0
+    move50 move-side [40, 50]  lowest a1 row 111 ground 116  below 0 on-ground 0
+ 8x frames -> shipped cells: origin [0, -9] root [480, 919] cell0 maxdiff 0, all-30 maxdiff 0, proven=True
+ crown (rig): [96.0, 97.625, 99.0, 96.25, 96.375, 99.5, 98.375, 99.625, 98.125, 94.375, 92.625, 88.375, 88.625, 93.0, 94.375, 96.0, 97.625, 99.0, 96.25, 96.375, 99.5, 98.375, 99.625, 98.125, 94.375, 92.625, 88.375, 88.625, 93.0, 94.375]
+ crown fit @2.0 Hz: amp 4.028 (bob 4.0) tau 0.2 ms mean 96.007 rms 0.009 · cell0-mean -0.007 · kept p-p 6.500 all p-p 11.250 · max|resid| kept 0.014
+ squash cells [3, 4, 11, 12, 18, 19, 26, 27] dips {3: 3.585, 4: 3.639, 11: 3.627, 12: 3.549, 18: 3.585, 19: 3.639, 26: 3.627, 27: 3.549} (expect 3.6) · jerk cells [6, 7, 8, 9, 10, 21, 22, 23, 24, 25] hops {6: -0.006, 7: 2.772, 8: 2.947, 9: 0.728, 10: 0.102, 21: -0.006, 22: 2.772, 23: 2.947, 24: 0.728, 25: 0.102}
+ wave lag: hem-centre - crown @1 Hz tau 80.5 ms (rel crown 80.3) amp 1.834 rms 0.040 · config 80 · left {'tau_ms': -243.4, 'implied_lag_ms': 90.0, 'amp': 1.74, 'rms': 0.032} right {'tau_ms': 406.0, 'implied_lag_ms': 72.6, 'amp': 1.758, 'rms': 0.059}
+ eye drag: eye-top abs y tau 40.3 ms (rel crown 40.1) amp 3.987 (bob 4.0) rms 0.044 · config 40 · mean lift vs cell0 1.652
+ eye top (rig): [68.562, 70.062, 71.875, 70.625, 71.625, 74.438, 74.125, 75.875, 74.625, 70.688, 68.438, 64.562, 64.0, 66.625, 67.25, 68.562, 70.188, 71.75, 70.625, 71.625, 74.5, 74.125, 75.875, 74.125, 70.688, 68.438, 64.625, 64.0, 66.625, 67.312]
+ hover: hem lowest a32 cell0 5.000 loop-mean 6.108 · hem a1 min 0.125 (cell 26) · hem centre cell0 5.000 mean 6.283
+ darts eye-R x: [11.003, 10.952, 10.939, 10.852, 10.146, 11.4, 11.345, 11.119, 11.068, 11.137, 11.329, 11.529, 12.224, 9.389, 9.294, 9.285, 9.283, 9.268, 9.125, 8.348, 11.286, 11.974, 11.976, 11.964, 11.953, 11.966, 12.379, 12.771, 9.342, 9.266]
+ darts deltas : [-0.051, -0.013, -0.087, -0.707, 1.254, -0.055, -0.227, -0.05, 0.069, 0.191, 0.2, 0.695, -2.835, -0.096, -0.008, -0.003, -0.015, -0.143, -0.776, 2.938, 0.688, 0.002, -0.013, -0.011, 0.013, 0.413, 0.392, -3.429, -0.076] · bezier [0.0, 0.7, 0.3, 1.0] y(0.5)= 0.926
+ move_in-back    c0 lean -1.97 w 90 h 91  c1 lean -0.96 w 93 h 90  c2 lean -0.25 w 90 h 92  | idle0 -1.97 90x91 move0 +0.54 90x92 | seams {'c0_vs_idle0': 0, 'c0_vs_move0': 474, 'c2_vs_move0': 624, 'c2_vs_idle0': 727, 'c0_vs_c1': 2695, 'c1_vs_c2': 2515}
+ move_in-front   c0 lean -1.97 w 90 h 91  c1 lean -0.96 w 93 h 90  c2 lean -0.25 w 90 h 92  | idle0 -1.97 90x91 move0 +0.54 90x92 | seams {'c0_vs_idle0': 0, 'c0_vs_move0': 474, 'c2_vs_move0': 861, 'c2_vs_idle0': 964, 'c0_vs_c1': 3138, 'c1_vs_c2': 2981}
+ move_in-side    c0 lean -1.97 w 90 h 91  c1 lean -0.69 w 93 h 89  c2 lean -0.30 w 90 h 92  | idle0 -1.97 90x91 move0 +0.52 90x92 | seams {'c0_vs_idle0': 0, 'c0_vs_move0': 5048, 'c2_vs_move0': 1354, 'c2_vs_idle0': 4855, 'c0_vs_c1': 2895, 'c1_vs_c2': 5119}
+ move_out-back   c0 lean +0.54 w 90 h 92  c1 lean -0.26 w 93 h 90  c2 lean -0.93 w 90 h 92  | idle0 -1.97 90x91 move0 +0.54 90x92 | seams {'c0_vs_idle0': 474, 'c0_vs_move0': 0, 'c2_vs_move0': 731, 'c2_vs_idle0': 632, 'c0_vs_c1': 2667, 'c1_vs_c2': 2530}
+ move_out-front  c0 lean +0.54 w 90 h 92  c1 lean -0.26 w 93 h 90  c2 lean -0.93 w 90 h 92  | idle0 -1.97 90x91 move0 +0.54 90x92 | seams {'c0_vs_idle0': 474, 'c0_vs_move0': 0, 'c2_vs_move0': 968, 'c2_vs_idle0': 869, 'c0_vs_c1': 3110, 'c1_vs_c2': 2996}
+ move_out-side   c0 lean +0.52 w 90 h 92  c1 lean -0.24 w 90 h 92  c2 lean -1.12 w 90 h 92  | idle0 -1.97 90x91 move0 +0.52 90x92 | seams {'c0_vs_idle0': 5048, 'c0_vs_move0': 0, 'c2_vs_move0': 4827, 'c2_vs_idle0': 1410, 'c0_vs_c1': 2870, 'c1_vs_c2': 5515}
+ silhouette 32px: {'front': {'cells': 30, 'one_component': True, 'no_holes': True, 'min_iou_vs_cell0': 0.854, 'min_fill_px': 412}, 'side': {'cells': 30, 'one_component': True, 'no_holes': True, 'min_iou_vs_cell0': 0.854, 'min_fill_px': 413}, 'back': {'cells': 30, 'one_component': True, 'no_holes': True, 'min_iou_vs_cell0': 0.854, 'min_fill_px': 412}}
+ IoU setup vs tile: {'iou_bbox_aligned_alpha32': 0.99767, 'tile_bbox_wh': [843, 847], 'render_bbox_wh': [843, 848], 'tile': 'output/cast-s40r/final/violet.png', 'scale_tile_to_rig': 0.106257}
+ blink diff px: {'diff_01': 564, 'diff_12': 559, 'diff_02': 459}
+ contrast: ink [134.83, 111.53, 184.64] L* 51.96 (n 5571) · vs lighter 2.0425 · vs darker 2.6570 · alpha-weighted 1.9842 · 1x 2.1172 · plate Y for 2.0 = 0.07554 (lighter Y 0.07293 darker 0.04450)
+ VERDICT: {'schema_ok': True, 'idle_1000ms': True, 'below_ground_all_clear': True, 'seq8x_proven_source': True, 'crown_amp_is_bob': True, 'crown_cell0_is_mean': np.True_, 'squash_dip_3_6': True, 'wave_lag_within_10ms': True, 'eye_drag_within_10ms': True, 'eye_amp_is_bob': True, 'silhouette_all': True, 'iou_ge_0_98': True, 'blink_3_distinct': True, 'contrast_ge_2_lighter': True, 'ALL': True}

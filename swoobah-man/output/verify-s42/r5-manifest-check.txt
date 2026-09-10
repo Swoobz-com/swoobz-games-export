@@ -1,0 +1,44 @@
+manifest keys ['figures', 'note', 'tile_board_px']
+tile_board_px 27.5
+== cyan {'blink_clip': {'front': [14.696, 9.272, 30.087, 13.543], 'side': [16.446, 9.272, 30.087, 13.543]}, 'board_px_tall': 45, 'cell': [120, 112], 'cell_board': [60.0, 56.0], 'eyes': 'cyan/eyes.json', 'hover_board_px': 3.0, 'root': [60.0, 104.0], 'root_board': [30.0, 52.0], 'scale': 2.0, 'source': 'output/spine-s41/cyan/sheets', 'uniform_cell': True, 'walk_cycle_tiles': 2}
+   blink     front file cyan/blink-front.png         cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 25.0 loop False secs 0.12
+   blink     side  file cyan/blink-side.png          cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 25.0 loop False secs 0.12
+   idle      back  file cyan/idle-back.png           cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 30 fps 30.0 loop True secs 1.0
+   idle      front file cyan/idle-front.png          cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 30 fps 30.0 loop True secs 1.0
+   idle      side  file cyan/idle-side.png           cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 30 fps 30.0 loop True secs 1.0
+   move      back  file cyan/move-back.png           cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 24 fps 30.0 loop True secs 0.8
+   move      front file cyan/move-front.png          cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 24 fps 30.0 loop True secs 0.8
+   move      side  file cyan/move-side.png           cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 24 fps 30.0 loop True secs 0.8
+   move_in   back  file cyan/move_in-back.png        cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   move_in   front file cyan/move_in-front.png       cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   move_in   side  file cyan/move_in-side.png        cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   move_out  back  file cyan/move_out-back.png       cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   move_out  front file cyan/move_out-front.png      cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   move_out  side  file cyan/move_out-side.png       cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   power     back  file cyan/power-back.png          cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 12 fps 30.0 loop True secs 0.4
+   power     front file cyan/power-front.png         cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 12 fps 30.0 loop True secs 0.4
+   power     side  file cyan/power-side.png          cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 12 fps 30.0 loop True secs 0.4
+   turn      back  file cyan/turn-back.png           cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 25.0 loop False secs 0.12
+   turn      front file cyan/turn-front.png          cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 25.0 loop False secs 0.12
+   turn      side  file cyan/turn-side.png           cell [120, 112] board [60.0, 56.0] root [60.0, 104.0] rootb [30.0, 52.0] scale 2.0 frames 3 fps 25.0 loop False secs 0.12
+== violet {'blink_clip': {'front': [16.082, 11.941, 26.933, 16.732], 'side': [17.982, 11.941, 26.932, 16.732]}, 'board_px_tall': 45, 'cell': [120, 124], 'cell_board': [60.0, 62.0], 'eyes': 'violet/eyes.json', 'hover_board_px': 3.0, 'root': [60.0, 116.0], 'root_board': [30.0, 58.0], 'scale': 2.0, 'source': 'output/spine-s41/violet/sheets', 'uniform_cell': True, 'walk_cycle_tiles': 2}
+   blink     front file violet/blink-front.png       cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 25.0 loop False secs 0.12
+   blink     side  file violet/blink-side.png        cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 25.0 loop False secs 0.12
+   idle      back  file violet/idle-back.png         cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 30 fps 30.0 loop True secs 1.0
+   idle      front file violet/idle-front.png        cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 30 fps 30.0 loop True secs 1.0
+   idle      side  file violet/idle-side.png         cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 30 fps 30.0 loop True secs 1.0
+   move      back  file violet/move-back.png         cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 24 fps 30.0 loop True secs 0.8
+   move      front file violet/move-front.png        cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 24 fps 30.0 loop True secs 0.8
+   move      side  file violet/move-side.png         cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 24 fps 30.0 loop True secs 0.8
+   move_in   back  file violet/move_in-back.png      cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   move_in   front file violet/move_in-front.png     cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   move_in   side  file violet/move_in-side.png      cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   move_out  back  file violet/move_out-back.png     cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   move_out  front file violet/move_out-front.png    cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   move_out  side  file violet/move_out-side.png     cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 30.0 loop False secs 0.1
+   power     back  file violet/power-back.png        cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 12 fps 30.0 loop True secs 0.4
+   power     front file violet/power-front.png       cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 12 fps 30.0 loop True secs 0.4
+   power     side  file violet/power-side.png        cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 12 fps 30.0 loop True secs 0.4
+   turn      back  file violet/turn-back.png         cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 25.0 loop False secs 0.12
+   turn      front file violet/turn-front.png        cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 25.0 loop False secs 0.12
+   turn      side  file violet/turn-side.png         cell [120, 124] board [60.0, 62.0] root [60.0, 116.0] rootb [30.0, 58.0] scale 2.0 frames 3 fps 25.0 loop False secs 0.12

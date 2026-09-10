@@ -1,0 +1,30 @@
+{
+ "mode": "alloc",
+ "arg": "s41",
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "alloc": [
+  {
+   "n": 300,
+   "usedBefore": 2579024,
+   "usedAfter": 6281272,
+   "deltaBytes": 3702248,
+   "perFrame": 12341
+  },
+  {
+   "n": 300,
+   "usedBefore": 2634360,
+   "usedAfter": 6141288,
+   "deltaBytes": 3506928,
+   "perFrame": 11690
+  },
+  {
+   "n": 600,
+   "usedBefore": 2695012,
+   "usedAfter": 6163992,
+   "deltaBytes": 3468980,
+   "perFrame": 5782
+  }
+ ]
+}

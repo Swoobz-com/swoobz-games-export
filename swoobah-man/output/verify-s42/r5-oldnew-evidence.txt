@@ -1,0 +1,24 @@
+trace trace-live.json      old 2e4e983a3749 new 2e4e983a3749 identical=True
+trace trace-live-g1.json   old ae205868d3e7 new ae205868d3e7 identical=True
+trace trace-posed.json     old 0675ae33eb60 new 0675ae33eb60 identical=True
+trace trace-posed-g1.json  old bf4c541d0aae new bf4c541d0aae identical=True
+cyan   live  old output/live-s41/old-1x12fps/crop-cyan-live new output/live-s41/frames-live/crop | identical frames 0/90 | maker json keys ['frames', 'clock_pin', 'trace_md5', 'clip_skin_mismatch', 'mean_abs_diff', 'null_run', 'labels', 'strip_frames', 'outputs']
+    inter-frame mean|d| old 12.735 new 12.996 | distinct consecutive frames old 89/89 new 89/89 | centre-window L* old 46.5 new 46.6
+    repeated (identical) consecutive frames: old 0 new 0
+    strip output/live-s41/old-vs-new-cyan-crop4x.png (1512, 394)
+    maker json: {'frames': [90, 90], 'mean_abs_diff': {'mean': 5.844553678102064, 'max': 15.775268817204301, 'identical_frames': 0}, 'null_run': False}
+violet live  old output/live-s41/old-1x12fps/crop-violet-live new output/live-s41/frames-live-g1/crop | identical frames 0/90 | maker json keys ['frames', 'clock_pin', 'trace_md5', 'clip_skin_mismatch', 'mean_abs_diff', 'null_run', 'labels', 'strip_frames', 'outputs']
+    inter-frame mean|d| old 13.260 new 13.203 | distinct consecutive frames old 89/89 new 89/89 | centre-window L* old 36.9 new 42.3
+    repeated (identical) consecutive frames: old 0 new 0
+    strip output/live-s41/old-vs-new-violet-crop4x.png (1576, 434)
+    maker json: {'frames': [90, 90], 'mean_abs_diff': {'mean': 6.552796497187521, 'max': 13.175336949375412, 'identical_frames': 0}, 'null_run': False}
+cyan   posed old output/live-s41/old-1x12fps/crop-cyan-posed new output/live-s41/frames-live-posed/crop | identical frames 0/90 | maker json keys ['frames', 'clock_pin', 'trace_md5', 'clip_skin_mismatch', 'mean_abs_diff', 'null_run', 'labels', 'strip_frames', 'outputs']
+    inter-frame mean|d| old 0.565 new 0.772 | distinct consecutive frames old 55/89 new 85/89 | centre-window L* old 43.0 new 42.9
+    repeated (identical) consecutive frames: old 34 new 4
+    strip output/live-s41/old-vs-new-cyan-posed-crop4x.png (1448, 378)
+    maker json: {'frames': [90, 90], 'mean_abs_diff': {'mean': 1.1387660010240657, 'max': 1.6431131592421915, 'identical_frames': 0}, 'null_run': False}
+violet posed old output/live-s41/old-1x12fps/crop-violet-posed new output/live-s41/frames-live-g1-posed/crop | identical frames 0/90 | maker json keys ['frames', 'clock_pin', 'trace_md5', 'clip_skin_mismatch', 'mean_abs_diff', 'null_run', 'labels', 'strip_frames', 'outputs']
+    inter-frame mean|d| old 0.986 new 1.108 | distinct consecutive frames old 59/89 new 84/89 | centre-window L* old 37.3 new 42.5
+    repeated (identical) consecutive frames: old 30 new 5
+    strip output/live-s41/old-vs-new-violet-posed-crop4x.png (1576, 442)
+    maker json: {'frames': [90, 90], 'mean_abs_diff': {'mean': 3.0279202279202266, 'max': 3.761793228139382, 'identical_frames': 0}, 'null_run': False}

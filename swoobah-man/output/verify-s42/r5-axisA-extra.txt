@@ -1,0 +1,24 @@
+ease-out bezier [0.0, 0.7, 0.3, 1.0] y at x=0.25/0.5/0.75: [0.775, 0.926, 0.985] (a LINEAR ramp would read 0.25/0.5/0.75; a STEP 1/1/1)
+cyan hover bone setup y 6.0 | idle hover.translatey keys 61 first {'time': 0.0, 'value': 0.0} last {'time': 1.0, 'value': -0.0} min/max value (-3.0, 3.0)
+violet hover bone setup y 6.0 | idle hover.translatey keys 61 first {'time': 0.0, 'value': 0.0} last {'time': 1.0, 'value': -0.0} min/max value (-3.9781, 3.9781)
+    eye-R translatex 10 keys: [(0.0, 0.0, 'lin'), (0.15, 0.0, 'curve'), (0.217, 2.5, 'lin'), (0.4, 2.5, 'curve'), (0.467, -2.5, 'lin'), (0.65, -2.5, 'curve'), (0.717, 2.5, 'lin'), (0.9, 2.5, 'curve'), (0.967, -2.5, 'curve'), (1.0, 0.0, 'lin')]
+    lean translatey 10 keys: [(0.0, 0.0, 'lin'), (0.217, 0.0, 'curve'), (0.25, 3.0, 'lin'), (0.283, 3.0, 'curve'), (0.35, 0.0, 'lin'), (0.717, 0.0, 'curve'), (0.75, 3.0, 'lin'), (0.783, 3.0, 'curve'), (0.85, 0.0, 'lin'), (1.0, 0.0, 'lin')]
+    brow-L translatey 10 keys: [(0.0, 0.0, 'lin'), (0.217, 0.0, 'curve'), (0.25, 1.5, 'lin'), (0.283, 1.5, 'curve'), (0.35, 0.0, 'lin'), (0.717, 0.0, 'curve'), (0.75, 1.5, 'lin'), (0.783, 1.5, 'curve'), (0.85, 0.0, 'lin'), (1.0, 0.0, 'lin')]
+cyan move50: {'move-back': (40, 50, 0.8, [120, 112], 2), 'move-front': (40, 50, 0.8, [120, 112], 2), 'move-side': (40, 50, 0.8, [120, 112], 2)} png (4800, 112)
+violet move50: {'move-back': (40, 50, 0.8, [120, 124], 2), 'move-front': (40, 50, 0.8, [120, 124], 2), 'move-side': (40, 50, 0.8, [120, 124], 2)} png (4800, 124)
+cyan
+   idle-side       c0 apex -0.8 hem +4.4 top 8 w 90 h 92 | c1 apex -0.7 hem +6.6 top 7 w 90 h 92 | c2 apex -1.0 hem +7.4 top 6 w 90 h 92
+   move-side       c0 apex +0.4 hem -0.1 top 4 w 90 h 92 | c1 apex +0.4 hem +2.5 top 3 w 90 h 92 | c2 apex +0.4 hem +7.1 top 1 w 90 h 92
+   move_in-side    c0 apex -0.8 hem +4.4 top 8 w 90 h 92 | c1 apex -1.1 hem -1.6 top 9 w 93 h 89 | c2 apex +0.2 hem +3.1 top 4 w 91 h 92
+   move_out-side   c0 apex +0.4 hem -0.1 top 4 w 90 h 92 | c1 apex +0.5 hem +4.9 top 3 w 90 h 91 | c2 apex -0.7 hem +2.3 top 7 w 90 h 92
+   idle-front      c0 apex -0.8 hem +4.4 top 8 w 90 h 92 | c1 apex -0.7 hem +6.6 top 7 w 90 h 92 | c2 apex -1.0 hem +7.4 top 6 w 90 h 92
+   move_in-front   c0 apex -0.8 hem +4.4 top 8 w 90 h 92 | c1 apex -1.0 hem +1.7 top 10 w 94 h 90 | c2 apex -1.0 hem -0.9 top 8 w 90 h 92
+   move_out-front  c0 apex -0.8 hem -4.0 top 8 w 90 h 92 | c1 apex -1.0 hem -1.1 top 10 w 94 h 90 | c2 apex -1.0 hem +1.4 top 8 w 90 h 92
+violet
+   idle-side       c0 apex -0.6 hem +7.2 top 20 w 90 h 91 | c1 apex -0.5 hem +8.4 top 18 w 90 h 91 | c2 apex -0.6 hem +9.1 top 17 w 90 h 91
+   move-side       c0 apex +0.6 hem +0.8 top 16 w 90 h 92 | c1 apex +0.6 hem +5.5 top 14 w 90 h 92 | c2 apex +0.5 hem +9.5 top 13 w 90 h 91
+   move_in-side    c0 apex -0.6 hem +7.2 top 20 w 90 h 91 | c1 apex -0.8 hem +1.5 top 21 w 93 h 89 | c2 apex +0.4 hem +4.6 top 16 w 90 h 92
+   move_out-side   c0 apex +0.6 hem +0.8 top 16 w 90 h 92 | c1 apex +0.8 hem +5.0 top 15 w 90 h 92 | c2 apex -0.3 hem +3.4 top 19 w 90 h 92
+   idle-front      c0 apex -0.6 hem +7.2 top 20 w 90 h 91 | c1 apex -0.5 hem +8.4 top 18 w 90 h 91 | c2 apex -0.6 hem +9.1 top 17 w 90 h 91
+   move_in-front   c0 apex -0.6 hem +7.2 top 20 w 90 h 91 | c1 apex -0.5 hem -0.0 top 22 w 93 h 90 | c2 apex -0.6 hem -0.5 top 20 w 90 h 92
+   move_out-front  c0 apex -0.6 hem -0.8 top 20 w 90 h 92 | c1 apex -0.5 hem -0.5 top 22 w 93 h 90 | c2 apex -0.6 hem +0.0 top 20 w 90 h 92

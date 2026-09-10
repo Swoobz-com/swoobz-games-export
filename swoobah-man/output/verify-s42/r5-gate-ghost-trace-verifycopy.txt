@@ -1,0 +1,11 @@
+_qa-ghost-trace
+
+  GREEN  1  2000 steps, four ghosts: (col,row,dir,prog) identical BEFORE vs AFTER
+  GREEN  2  400 steps WITH a tik chase running: identical BEFORE vs AFTER
+  GREEN  3  ghostPeek == the direction actually taken at the next square (960 turns checked)
+  GREEN  4  ghostTurnLean mutates no walker state and writes only lean/stretchX/stretchY/dir
+  GREEN  5  ghostClip mutates nothing, answers the same twice, and two runs give the same clip stream
+  GREEN  6  every clip is reachable from the deterministic triggers  {"taunt":1875,"sprint":254,"strike":150,"spook":294}
+
+6/6  GREEN
+EXIT=0

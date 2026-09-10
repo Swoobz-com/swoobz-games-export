@@ -1,0 +1,22 @@
+CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)
+census before warm: {"built":640,"building":0,"queued":0,"off":false,"totalMb":70.77}
+census after warm : {"built":640,"building":0,"queued":0,"off":false,"totalMb":70.77,"maxRatio":0.5,"keysCap":24}
+  cyan: scale 2 sheets 20 cached 20 records 320 33.65 MB (source 20.15 MB) sizes {"32x30":20,"31x29":20,"33x31":20,"34x32":20,"35x33":20,"36x34":20,"37x35":20,"38x35":20,"39x36":20,"40x37":20,"41x38":20,"42x39":20,"43x40":20,"44x41":20,"45x42":20,"46x43":20}
+  violet: scale 2 sheets 20 cached 20 records 320 37.12 MB (source 22.31 MB) sizes {"32x33":20,"31x32":20,"33x34":20,"34x35":20,"35x36":20,"36x37":20,"37x38":20,"38x39":20,"39x40":20,"40x41":20,"41x42":20,"42x43":20,"43x44":20,"44x45":20,"45x47":20,"46x48":20}
+cached copy types: {"img":{"[object HTMLImageElement]":640},"rim":{"[object HTMLImageElement]":192},"srcImg":{"[object HTMLImageElement]":40},"srcRim":{"[object HTMLImageElement]":12},"n":640,"smoothingSeen":null}
+ok   cache: every display copy and every display rim is an HTMLImageElement (never a canvas)  {"img":{"[object HTMLImageElement]":640},"rim":{"[object HTMLImageElement]":192},"srcImg":{"[object HTMLImageElement]":40},"srcRim":{"[object HTMLImageElement]":12},"n":640,"smoothingSeen":null}
+ok   cache: 200 paints at a fixed size built nothing (built unchanged, 0 in flight, 0 queued)  {"before":640,"after":640,"building":0,"queued":0,"lastDisp":{"key":"35x33","cellW":35,"cellH":33,"ratioX":0.5833333333333334,"ratioY":0.5892857142857143,"rim":true}}
+ok   cache: the paint blits FROM the cache (drawn.disp set, key = cellW x cellH, rim present)  {"key":"35x33","cellW":35,"cellH":33,"ratioX":0.5833333333333334,"ratioY":0.5892857142857143,"rim":true}
+ok   cache: cached blit lands on integer pixels at the display cell size (unflipped)  [685,221,35,33]
+ok   cache: cached blit lands on integer pixels (flipped, left-facing)  {"rect":[678,221,35,33],"flip":true,"skin":"side"}
+ok   cache: violet (index 1) also drawn from its own cache (cellBoard 60x62)  {"disp":{"key":"39x40","cellW":39,"cellH":40,"ratioX":0.65,"ratioY":0.6451612903225806,"rim":true},"cellBoard":[60,62],"rect":[670,376,39,40]}
+resize 1600x900 -> 1280x720: built 640 -> 654 (after first paint, queued 294 building 12 ) -> 960 after warm; first paint disp {"key":"26x24","cellW":26,"cellH":24,"ratioX":0.43333333333333335,"ratioY":0.42857142857142855,"rim":true} sq 11.828598218547832 | after warm disp {"key":"26x24","cellW":26,"cellH":24,"ratioX":0.43333333333333335,"ratioY":0.42857142857142855,"rim":true}
+  keys cyan before ["32x30","31x29","33x31","34x32","35x33","36x34","37x35","38x35","39x36","40x37","41x38","42x39","43x40","44x41","45x42","46x43"] after ["32x30","31x29","33x31","34x32","35x33","36x34","37x35","38x35","39x36","40x37","41x38","42x39","43x40","44x41","45x42","46x43","23x21","24x22","25x23","26x24","27x25","28x26","29x27","30x28"] MB 70.77 -> 87.43
+ok   cache: a resize builds NEW sizes only (built grew) and every old record is kept (LRU cap not hit)  {"before":640,"after":960}
+ok   cache: 100 more paints after the resize built nothing  {"before":960,"after":960}
+ok   cache: a scale-1 record takes the DIRECT path (disp null) - proved by forcing scale=1 on one sheet in-page  {"clip":"idle","disp":null,"scale":1,"rect":[684.619,221.626,34.941,32.612],"wasScale":2}
+ok   cache: restoring scale=2 returns to the cached path  {"key":"35x33","cellW":35,"cellH":33,"ratioX":0.5833333333333334,"ratioY":0.5892857142857143,"rim":true}
+screen ctx imageSmoothing: {"enabled":true,"quality":"low"}
+FAIL disp=off: the census says off, 0 built, and the paint blits DIRECT (disp null) at cellBoard x k  {"off":true,"built":0,"rect":[684.619,221.626,34.941,32.612],"cellBoard":[60,56],"sq":16.014762742353266,"k":0.5823550088128461}
+RED - 1 failure(s) · pageerrors 1
+EXIT=1

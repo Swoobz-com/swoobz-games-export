@@ -1,0 +1,22 @@
+  PASS  LB1  the ember copies are all in (12 walker sheets + 16 ghost sheets)
+        {"walkers":12,"ghosts":16} · clip-free after 41 steps
+  PASS  LB2  the two test squares really are near / far from magma
+        near [28,23] s=1.000 towards [0.00,1.00] · far [1,13] s=0.000
+  FAIL  LB3  SPATIAL — the thief beside magma is warmer than the same thief away from it (a* >= +16, b* >= +26)
+        near rgb(172,127,108) (707px) vs far rgb(139,112,101) (705px) · dL* +7.6 · da* +5.7 (floor +16) · db* +6.9 (floor +26)
+  FAIL  LB4  EXACT — with the pass vs without it, same square and same frame, on body pixels only, the cast MEAN at full proximity clears a* +16 / b* +26
+        cast mean AT s=1  da* +3.5 · db* +4.4 over 2 actors
+        thief  @[28,23] s=1.00 727px rgb(163,125,110) -> rgb(168,123,105)  da* +2.7 db* +3.0  (at s=1: da* +2.7 db* +3.0)
+        ghost0 @[19,13] s=0.32 1487px rgb(90,104,134) -> rgb(95,103,131)  da* +1.4 db* +1.9  (at s=1: da* +4.3 db* +5.9)
+        ghost1 @[20,14] s=0.03 1767px rgb(89,95,126) -> rgb(93,94,123)  da* +1.2 db* +1.7  (at s=1: da* +38.3 db* +53.3)
+        ghost2 @[35,14] s=0.02 1158px rgb(141,118,114) -> rgb(142,118,115)  da* +0.0 db* -0.0  (at s=1: da* +0.0 db* -0.2)
+        ghost3 @[35,14] s=0.02 1158px rgb(141,118,114) -> rgb(142,118,115)  da* +0.0 db* -0.0  (at s=1: da* +0.0 db* -0.2)
+  PASS  LB5  THE FLICKER — at ONE clock, flicker-live vs flicker-pinned moves the thief's lava-facing third (band 1.0) and not his far third (band 0.0), and it moves the way the multiplier says
+        near-third b* swing 0.74 (floor 0.60) · far-third swing 0.03 · sign tracks the multiplier: true · LB3/LB4 pinned at clock 113, multiplier 0.99975
+        t=113 mul 1.000  near db* +0.0  far db* +0.0  (396px)
+        t=345 mul 0.857  near db* -0.2  far db* -0.0  (388px)
+        t=527 mul 0.965  near db* -0.0  far db* +0.0  (386px)
+        t=709 mul 1.072  near db* +0.5  far db* +0.0  (398px)
+
+  5 assertions · 2 failed · RED
+EXIT=1

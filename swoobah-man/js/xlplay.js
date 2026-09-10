@@ -4769,7 +4769,7 @@
          * assignment and nothing on the s38 path reads it - the same shape as S40's `play.eatAtMs`
          * (written on both sets, read on one). It is written here rather than derived in the paint
          * because the paint cannot tell a from-standstill start from a straight-through junction:
-         * `g.pdir` is null for BOTH (it is set only when the heading actually changed). */
+         * the walker's previous-direction field is null for BOTH (it is set only when the heading actually changed). */
         if (!g.dir) { g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g); g.step += 1; g.pdir = null; if (!g.dir) break; g.moveInAtMs = play.clockMs; }
         var need = 1 - g.prog;
         if (left < need) { g.prog += left; break; }

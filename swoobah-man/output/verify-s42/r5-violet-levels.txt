@@ -1,0 +1,10 @@
+body         alpha identical True | alpha>0 387916, a255 387248 | dL* mean +11.934 p1 +10.137 p99 +12.160 (a255: mean +11.934 min +0.000)
+   UNPULLED a255 px 301180 (77.8%): da* mean -0.0039 max|.| 0.642 · db* mean -0.0049 max|.| 0.557 · dhue mean -0.017 p99|.| 0.969 max 5.93
+   PULLED   a255 px 86068 (22.2%): chroma 50.02 -> 39.08 mean · old L* mean 65.91 · new L* mean 77.62 · dhue(both C>5) mean -0.005 p99|.| 1.940
+   hue on all a255 with both C>5 (n=379367): mean -0.014 p99|.| 1.142 max 5.71 | new C<5 (whitened) px 7133
+   old L* mean 42.13 -> new 54.06 (a255) · pixels with new L*>88: 18870
+bottom-wave  alpha identical True | alpha>0 125823, a255 122238 | dL* mean +11.680 p1 +0.739 p99 +12.163 (a255: mean +11.671 min +0.000)
+   UNPULLED a255 px 115560 (94.5%): da* mean -0.0113 max|.| 0.602 · db* mean -0.0070 max|.| 0.536 · dhue mean -0.031 p99|.| 0.822 max 4.97
+   PULLED   a255 px 6678 (5.5%): chroma 13.17 -> 10.07 mean · old L* mean 79.70 · new L* mean 86.15 · dhue(both C>5) mean -0.104 p99|.| 2.496
+   hue on all a255 with both C>5 (n=117283): mean -0.032 p99|.| 0.929 max 4.97 | new C<5 (whitened) px 1240
+   old L* mean 33.62 -> new 45.29 (a255) · pixels with new L*>88: 6264

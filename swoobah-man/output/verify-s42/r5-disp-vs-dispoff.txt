@@ -1,0 +1,5 @@
+clock0 8000 8000 | url http://127.0.0.1:5188/boardxl.html?cast=s41&drawn=on | http://127.0.0.1:5188/boardxl.html?cast=s41&disp=off&drawn=on
+frames with the same clip/skin/cell in both captures: 90/90 | disp keys A ['35x33', '36x34', '37x35'] | B disp ['None']
+disp vs dispoff crops (canvas px): mean|diff| 4.80 (min 0.74 max 9.46) · horizontal 2nd-difference energy: cache 8.644 vs direct 8.169
+rects cache  [[656, 221, 35, 33], [654, 221, 35, 33], [653, 221, 35, 33]]
+rects direct [[656.323, 221.201, 34.986, 32.654], [654.399, 221.175, 34.986, 32.654], [652.541, 221.233, 34.986, 32.654]]

@@ -1,0 +1,24 @@
+CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)
+candidate squares (bounce >= 0.95, horizontal): {"n":467,"pos":[{"c":4,"r":24,"s":1,"vx":21.15,"vy":-6.24},{"c":3,"r":23,"s":1,"vx":20.5,"vy":-3.67},{"c":33,"r":24,"s":0.974,"vx":19.45,"vy":2.06}],"neg":[{"c":6,"r":23,"s":1,"vx":-20.61,"vy":6},{"c":53,"r":23,"s":1,"vx":-19.65,"vy":-3.92},{"c":23,"r":21,"s":0.982,"vx":-18.35,"vy":-3.01}]}
+cyan magmaRightOfGhost(+vx) (4,24 vx 21.15) down  front  L: dL 0.18 db 0.06 da -0.10 (204px)  M: dL 0.96 db 0.21 da -0.49 (567px)  R: dL 5.51 db -1.22 da -2.33 (187px)  -> warm right
+cyan magmaRightOfGhost(+vx) (4,24 vx 21.15) right side  L: dL 0.19 db 0.07 da -0.11 (208px)  M: dL 0.88 db 0.23 da -0.43 (569px)  R: dL 6.03 db -0.33 da -2.04 (179px)  -> warm right
+cyan magmaRightOfGhost(+vx) (4,24 vx 21.15) left  side FLIP  L: dL 0.16 db 0.06 da -0.06 (197px)  M: dL 0.90 db 0.24 da -0.45 (567px)  R: dL 5.69 db 0.12 da -3.13 (189px)  -> warm right
+cyan magmaRightOfGhost(+vx) (4,24 vx 21.15) up    back  L: dL 0.16 db 0.05 da -0.10 (206px)  M: dL 0.92 db 0.22 da -0.52 (565px)  R: dL 5.41 db -1.20 da -2.34 (185px)  -> warm right
+ok   rim cyan magmaRightOfGhost(+vx): the warm third is the magma side (right) in DOWN / RIGHT / LEFT(flipped) / UP; far third <= 0.75 L*; near >= 1.5 L*  {"allSame":true,"farQuiet":true,"nearMoved":true,"flipLeft":true}
+cyan magmaLeftOfGhost(-vx) (6,23 vx -20.61) down  front  L: dL 5.36 db 0.54 da -3.23 (223px)  M: dL 0.85 db 0.17 da -0.53 (569px)  R: dL 0.00 db 0.00 da 0.00 (150px)  -> warm left
+cyan magmaLeftOfGhost(-vx) (6,23 vx -20.61) right side  L: dL 5.50 db 0.51 da -3.15 (222px)  M: dL 0.82 db 0.18 da -0.45 (575px)  R: dL 0.00 db 0.00 da 0.00 (151px)  -> warm left
+cyan magmaLeftOfGhost(-vx) (6,23 vx -20.61) left  side FLIP  L: dL 5.66 db 0.10 da -2.18 (214px)  M: dL 0.83 db 0.19 da -0.47 (574px)  R: dL 0.00 db 0.00 da 0.00 (156px)  -> warm left
+cyan magmaLeftOfGhost(-vx) (6,23 vx -20.61) up    back  L: dL 5.35 db 0.56 da -3.26 (223px)  M: dL 0.85 db 0.17 da -0.54 (569px)  R: dL 0.00 db 0.00 da 0.00 (150px)  -> warm left
+ok   rim cyan magmaLeftOfGhost(-vx): the warm third is the magma side (left) in DOWN / RIGHT / LEFT(flipped) / UP; far third <= 0.75 L*; near >= 1.5 L*  {"allSame":true,"farQuiet":true,"nearMoved":true,"flipLeft":true}
+violet magmaRightOfGhost(+vx) (4,24 vx 21.15) down  front  L: dL 0.16 db 0.02 da 0.17 (193px)  M: dL 0.95 db 0.02 da 1.01 (555px)  R: dL 5.60 db -0.61 da 7.26 (180px)  -> warm right
+violet magmaRightOfGhost(+vx) (4,24 vx 21.15) right side  L: dL 0.18 db 0.06 da 0.34 (194px)  M: dL 0.94 db 0.07 da 0.99 (560px)  R: dL 5.29 db -0.87 da 5.67 (181px)  -> warm right
+violet magmaRightOfGhost(+vx) (4,24 vx 21.15) left  side FLIP  L: dL 0.14 db 0.02 da 0.18 (188px)  M: dL 0.97 db 0.10 da 1.13 (556px)  R: dL 5.76 db -0.61 da 6.64 (181px)  -> warm right
+violet magmaRightOfGhost(+vx) (4,24 vx 21.15) up    back  L: dL 0.16 db 0.03 da 0.25 (193px)  M: dL 0.94 db 0.05 da 1.20 (555px)  R: dL 5.59 db -0.60 da 7.25 (180px)  -> warm right
+ok   rim violet magmaRightOfGhost(+vx): the warm third is the magma side (right) in DOWN / RIGHT / LEFT(flipped) / UP; far third <= 0.75 L*; near >= 1.5 L*  {"allSame":true,"farQuiet":true,"nearMoved":true,"flipLeft":true}
+violet magmaLeftOfGhost(-vx) (6,23 vx -20.61) down  front  L: dL 5.50 db -0.06 da 5.09 (213px)  M: dL 0.90 db -0.00 da 0.86 (560px)  R: dL 0.00 db 0.00 da 0.00 (149px)  -> warm left
+violet magmaLeftOfGhost(-vx) (6,23 vx -20.61) right side  L: dL 5.62 db -0.03 da 5.81 (213px)  M: dL 0.89 db 0.04 da 0.89 (563px)  R: dL 0.00 db 0.00 da 0.00 (147px)  -> warm left
+violet magmaLeftOfGhost(-vx) (6,23 vx -20.61) left  side FLIP  L: dL 5.13 db -0.33 da 4.73 (214px)  M: dL 0.91 db 0.04 da 0.94 (561px)  R: dL 0.00 db 0.00 da 0.00 (150px)  -> warm left
+violet magmaLeftOfGhost(-vx) (6,23 vx -20.61) up    back  L: dL 5.51 db -0.01 da 5.29 (213px)  M: dL 0.90 db 0.03 da 1.02 (560px)  R: dL 0.00 db 0.00 da 0.00 (149px)  -> warm left
+ok   rim violet magmaLeftOfGhost(-vx): the warm third is the magma side (left) in DOWN / RIGHT / LEFT(flipped) / UP; far third <= 0.75 L*; near >= 1.5 L*  {"allSame":true,"farQuiet":true,"nearMoved":true,"flipLeft":true}
+GREEN - rim · pageerrors 1
+EXIT=0

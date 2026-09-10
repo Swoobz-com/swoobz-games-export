@@ -1,0 +1,652 @@
+{
+ "mode": "cache",
+ "arg": "",
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "censusWarm": {
+  "figures": {
+   "cyan": {
+    "sheets": 20,
+    "cached": 20,
+    "scale": 2,
+    "sizes": {
+     "32x30": 20,
+     "31x29": 20,
+     "33x31": 20,
+     "34x32": 20,
+     "35x33": 20,
+     "36x34": 20,
+     "37x35": 20,
+     "38x35": 20,
+     "39x36": 20,
+     "40x37": 20,
+     "41x38": 20,
+     "42x39": 20,
+     "43x40": 20,
+     "44x41": 20,
+     "45x42": 20,
+     "46x43": 20
+    },
+    "records": 320,
+    "bytes": 35285112,
+    "srcBytes": 21127680,
+    "mb": 33.65,
+    "srcMb": 20.15
+   },
+   "violet": {
+    "sheets": 20,
+    "cached": 20,
+    "scale": 2,
+    "sizes": {
+     "32x33": 20,
+     "31x32": 20,
+     "33x34": 20,
+     "34x35": 20,
+     "35x36": 20,
+     "36x37": 20,
+     "37x38": 20,
+     "38x39": 20,
+     "39x40": 20,
+     "40x41": 20,
+     "41x42": 20,
+     "42x43": 20,
+     "43x44": 20,
+     "44x45": 20,
+     "45x47": 20,
+     "46x48": 20
+    },
+    "records": 320,
+    "bytes": 38927436,
+    "srcBytes": 23391360,
+    "mb": 37.12,
+    "srcMb": 22.31
+   }
+  },
+  "totalBytes": 74212548,
+  "building": 0,
+  "built": 640,
+  "queued": 0,
+  "off": false,
+  "keysCap": 24,
+  "maxRatio": 0.5,
+  "totalMb": 70.77
+ },
+ "checks": [
+  {
+   "name": "cache: every display copy and every display rim is an HTMLImageElement (never a canvas)",
+   "ok": true,
+   "detail": {
+    "img": {
+     "[object HTMLImageElement]": 640
+    },
+    "rim": {
+     "[object HTMLImageElement]": 192
+    },
+    "srcImg": {
+     "[object HTMLImageElement]": 40
+    },
+    "srcRim": {
+     "[object HTMLImageElement]": 12
+    },
+    "n": 640,
+    "smoothingSeen": null
+   }
+  },
+  {
+   "name": "cache: 200 paints at a fixed size built nothing (built unchanged, 0 in flight, 0 queued)",
+   "ok": true,
+   "detail": {
+    "before": 640,
+    "after": 640,
+    "building": 0,
+    "queued": 0,
+    "lastDisp": {
+     "key": "35x33",
+     "cellW": 35,
+     "cellH": 33,
+     "ratioX": 0.5833333333333334,
+     "ratioY": 0.5892857142857143,
+     "rim": true
+    }
+   }
+  },
+  {
+   "name": "cache: the paint blits FROM the cache (drawn.disp set, key = cellW x cellH, rim present)",
+   "ok": true,
+   "detail": {
+    "key": "35x33",
+    "cellW": 35,
+    "cellH": 33,
+    "ratioX": 0.5833333333333334,
+    "ratioY": 0.5892857142857143,
+    "rim": true
+   }
+  },
+  {
+   "name": "cache: cached blit lands on integer pixels at the display cell size (unflipped)",
+   "ok": true,
+   "detail": [
+    685,
+    221,
+    35,
+    33
+   ]
+  },
+  {
+   "name": "cache: cached blit lands on integer pixels (flipped, left-facing)",
+   "ok": true,
+   "detail": {
+    "rect": [
+     678,
+     221,
+     35,
+     33
+    ],
+    "flip": true,
+    "skin": "side"
+   }
+  },
+  {
+   "name": "cache: violet (index 1) also drawn from its own cache (cellBoard 60x62)",
+   "ok": true,
+   "detail": {
+    "disp": {
+     "key": "39x40",
+     "cellW": 39,
+     "cellH": 40,
+     "ratioX": 0.65,
+     "ratioY": 0.6451612903225806,
+     "rim": true
+    },
+    "cellBoard": [
+     60,
+     62
+    ],
+    "rect": [
+     670,
+     376,
+     39,
+     40
+    ]
+   }
+  },
+  {
+   "name": "cache: a resize builds NEW sizes only (built grew) and every old record is kept (LRU cap not hit)",
+   "ok": true,
+   "detail": {
+    "before": 640,
+    "after": 960
+   }
+  },
+  {
+   "name": "cache: 100 more paints after the resize built nothing",
+   "ok": true,
+   "detail": {
+    "before": 960,
+    "after": 960
+   }
+  },
+  {
+   "name": "cache: a scale-1 record takes the DIRECT path (disp null) - proved by forcing scale=1 on one sheet in-page",
+   "ok": true,
+   "detail": {
+    "clip": "idle",
+    "disp": null,
+    "scale": 1,
+    "rect": [
+     684.619,
+     221.626,
+     34.941,
+     32.612
+    ],
+    "wasScale": 2
+   }
+  },
+  {
+   "name": "cache: restoring scale=2 returns to the cached path",
+   "ok": true,
+   "detail": {
+    "key": "35x33",
+    "cellW": 35,
+    "cellH": 33,
+    "ratioX": 0.5833333333333334,
+    "ratioY": 0.5892857142857143,
+    "rim": true
+   }
+  },
+  {
+   "name": "disp=off: the census says off, 0 built, and the paint blits DIRECT (disp null) at cellBoard x k",
+   "ok": false,
+   "detail": {
+    "off": true,
+    "built": 0,
+    "rect": [
+     684.619,
+     221.626,
+     34.941,
+     32.612
+    ],
+    "cellBoard": [
+     60,
+     56
+    ],
+    "sq": 16.014762742353266,
+    "k": 0.5823550088128461
+   }
+  }
+ ],
+ "resize": {
+  "before": {
+   "figures": {
+    "cyan": {
+     "sheets": 20,
+     "cached": 20,
+     "scale": 2,
+     "sizes": {
+      "32x30": 20,
+      "31x29": 20,
+      "33x31": 20,
+      "34x32": 20,
+      "35x33": 20,
+      "36x34": 20,
+      "37x35": 20,
+      "38x35": 20,
+      "39x36": 20,
+      "40x37": 20,
+      "41x38": 20,
+      "42x39": 20,
+      "43x40": 20,
+      "44x41": 20,
+      "45x42": 20,
+      "46x43": 20
+     },
+     "records": 320,
+     "bytes": 35285112,
+     "srcBytes": 21127680,
+     "mb": 33.65,
+     "srcMb": 20.15
+    },
+    "violet": {
+     "sheets": 20,
+     "cached": 20,
+     "scale": 2,
+     "sizes": {
+      "32x33": 20,
+      "31x32": 20,
+      "33x34": 20,
+      "34x35": 20,
+      "35x36": 20,
+      "36x37": 20,
+      "37x38": 20,
+      "38x39": 20,
+      "39x40": 20,
+      "40x41": 20,
+      "41x42": 20,
+      "42x43": 20,
+      "43x44": 20,
+      "44x45": 20,
+      "45x47": 20,
+      "46x48": 20
+     },
+     "records": 320,
+     "bytes": 38927436,
+     "srcBytes": 23391360,
+     "mb": 37.12,
+     "srcMb": 22.31
+    }
+   },
+   "totalBytes": 74212548,
+   "building": 0,
+   "built": 640,
+   "queued": 0,
+   "off": false,
+   "keysCap": 24,
+   "maxRatio": 0.5,
+   "totalMb": 70.77
+  },
+  "mid": {
+   "figures": {
+    "cyan": {
+     "sheets": 20,
+     "cached": 20,
+     "scale": 2,
+     "sizes": {
+      "32x30": 20,
+      "31x29": 20,
+      "33x31": 20,
+      "34x32": 20,
+      "35x33": 20,
+      "36x34": 20,
+      "37x35": 20,
+      "38x35": 20,
+      "39x36": 20,
+      "40x37": 20,
+      "41x38": 20,
+      "42x39": 20,
+      "43x40": 20,
+      "44x41": 20,
+      "45x42": 20,
+      "46x43": 20,
+      "23x21": 2,
+      "24x22": 2,
+      "25x23": 2,
+      "26x24": 3,
+      "27x25": 1,
+      "28x26": 1,
+      "29x27": 1,
+      "30x28": 1
+     },
+     "records": 333,
+     "bytes": 35524224,
+     "srcBytes": 21127680,
+     "mb": 33.88,
+     "srcMb": 20.15
+    },
+    "violet": {
+     "sheets": 20,
+     "cached": 20,
+     "scale": 2,
+     "sizes": {
+      "32x33": 20,
+      "31x32": 20,
+      "33x34": 20,
+      "34x35": 20,
+      "35x36": 20,
+      "36x37": 20,
+      "37x38": 20,
+      "38x39": 20,
+      "39x40": 20,
+      "40x41": 20,
+      "41x42": 20,
+      "42x43": 20,
+      "43x44": 20,
+      "44x45": 20,
+      "45x47": 20,
+      "46x48": 20,
+      "29x30": 1
+     },
+     "records": 321,
+     "bytes": 39136236,
+     "srcBytes": 23391360,
+     "mb": 37.32,
+     "srcMb": 22.31
+    }
+   },
+   "totalBytes": 74660460,
+   "building": 12,
+   "built": 654,
+   "queued": 294,
+   "off": false,
+   "keysCap": 24,
+   "maxRatio": 0.5,
+   "totalMb": 71.2
+  },
+  "after": {
+   "figures": {
+    "cyan": {
+     "sheets": 20,
+     "cached": 20,
+     "scale": 2,
+     "sizes": {
+      "32x30": 20,
+      "31x29": 20,
+      "33x31": 20,
+      "34x32": 20,
+      "35x33": 20,
+      "36x34": 20,
+      "37x35": 20,
+      "38x35": 20,
+      "39x36": 20,
+      "40x37": 20,
+      "41x38": 20,
+      "42x39": 20,
+      "43x40": 20,
+      "44x41": 20,
+      "45x42": 20,
+      "46x43": 20,
+      "23x21": 20,
+      "24x22": 20,
+      "25x23": 20,
+      "26x24": 20,
+      "27x25": 20,
+      "28x26": 20,
+      "29x27": 20,
+      "30x28": 20
+     },
+     "records": 480,
+     "bytes": 43516104,
+     "srcBytes": 21127680,
+     "mb": 41.5,
+     "srcMb": 20.15
+    },
+    "violet": {
+     "sheets": 20,
+     "cached": 20,
+     "scale": 2,
+     "sizes": {
+      "32x33": 20,
+      "31x32": 20,
+      "33x34": 20,
+      "34x35": 20,
+      "35x36": 20,
+      "36x37": 20,
+      "37x38": 20,
+      "38x39": 20,
+      "39x40": 20,
+      "40x41": 20,
+      "41x42": 20,
+      "42x43": 20,
+      "43x44": 20,
+      "44x45": 20,
+      "45x47": 20,
+      "46x48": 20,
+      "23x24": 20,
+      "24x25": 20,
+      "25x26": 20,
+      "26x27": 20,
+      "27x28": 20,
+      "28x29": 20,
+      "29x30": 20,
+      "30x31": 20
+     },
+     "records": 480,
+     "bytes": 48158220,
+     "srcBytes": 23391360,
+     "mb": 45.93,
+     "srcMb": 22.31
+    }
+   },
+   "totalBytes": 91674324,
+   "building": 0,
+   "built": 960,
+   "queued": 0,
+   "off": false,
+   "keysCap": 24,
+   "maxRatio": 0.5,
+   "totalMb": 87.43
+  },
+  "firstPaint": {
+   "clip": "idle",
+   "skin": "front",
+   "frame": 12,
+   "frames": 30,
+   "fps": 30,
+   "loop": true,
+   "clipMs": 1000,
+   "flip": false,
+   "disp": {
+    "key": "26x24",
+    "cellW": 26,
+    "cellH": 24,
+    "ratioX": 0.43333333333333335,
+    "ratioY": 0.42857142857142855,
+    "rim": true
+   },
+   "scale": 2,
+   "cell": [
+    120,
+    112
+   ],
+   "cellBoard": [
+    60,
+    56
+   ],
+   "rect": [
+    550,
+    164,
+    26,
+    24
+   ],
+   "sq": 11.828598218547832,
+   "blink": false,
+   "blinkFrame": -1,
+   "moveInMs": -1,
+   "moveOutMs": -1,
+   "turnMs": -1
+  },
+  "afterWarm": {
+   "clip": "idle",
+   "skin": "front",
+   "frame": 12,
+   "frames": 30,
+   "fps": 30,
+   "loop": true,
+   "clipMs": 1000,
+   "flip": false,
+   "disp": {
+    "key": "26x24",
+    "cellW": 26,
+    "cellH": 24,
+    "ratioX": 0.43333333333333335,
+    "ratioY": 0.42857142857142855,
+    "rim": true
+   },
+   "scale": 2,
+   "cell": [
+    120,
+    112
+   ],
+   "cellBoard": [
+    60,
+    56
+   ],
+   "rect": [
+    550,
+    164,
+    26,
+    24
+   ],
+   "sq": 11.828598218547832,
+   "blink": false,
+   "blinkFrame": -1,
+   "moveInMs": -1,
+   "moveOutMs": -1,
+   "turnMs": -1
+  }
+ },
+ "smoothing": {
+  "enabled": true,
+  "quality": "low"
+ },
+ "dispOff": {
+  "census": {
+   "figures": {
+    "cyan": {
+     "sheets": 20,
+     "cached": 0,
+     "scale": 2,
+     "sizes": {},
+     "records": 0,
+     "bytes": 0,
+     "srcBytes": 21127680,
+     "mb": 0,
+     "srcMb": 20.15
+    },
+    "violet": {
+     "sheets": 20,
+     "cached": 0,
+     "scale": 2,
+     "sizes": {},
+     "records": 0,
+     "bytes": 0,
+     "srcBytes": 23391360,
+     "mb": 0,
+     "srcMb": 22.31
+    }
+   },
+   "totalBytes": 0,
+   "building": 0,
+   "built": 0,
+   "queued": 0,
+   "off": true,
+   "keysCap": 24,
+   "maxRatio": 0.5,
+   "totalMb": 0
+  },
+  "idle": {
+   "clip": "idle",
+   "skin": "front",
+   "frame": 3,
+   "frames": 30,
+   "fps": 30,
+   "loop": true,
+   "clipMs": 1000,
+   "flip": false,
+   "disp": null,
+   "scale": 2,
+   "cell": [
+    120,
+    112
+   ],
+   "cellBoard": [
+    60,
+    56
+   ],
+   "rect": [
+    684.619,
+    221.626,
+    34.941,
+    32.612
+   ],
+   "sq": 16.014762742353266,
+   "blink": false,
+   "blinkFrame": -1,
+   "moveInMs": -1,
+   "moveOutMs": -1,
+   "turnMs": -1
+  },
+  "move": {
+   "clip": "move",
+   "skin": "side",
+   "frame": 3,
+   "frames": 24,
+   "fps": 30,
+   "loop": true,
+   "clipMs": 800,
+   "flip": false,
+   "disp": null,
+   "scale": 2,
+   "cell": [
+    120,
+    112
+   ],
+   "cellBoard": [
+    60,
+    56
+   ],
+   "rect": [
+    689.422,
+    221.692,
+    34.941,
+    32.612
+   ],
+   "sq": 16.014762742353266,
+   "blink": false,
+   "blinkFrame": -1,
+   "moveInMs": -1,
+   "moveOutMs": -1,
+   "turnMs": -1
+  }
+ }
+}
