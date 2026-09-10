@@ -33,6 +33,8 @@ import json
 import os
 import shutil
 
+from PIL import Image
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, 'output', 'spine-s41')
 DST = os.path.join(ROOT, 'assets', 'cast-s41')
@@ -78,6 +80,33 @@ def norm(figdir, sheetdir, figname):
         if not os.path.exists(src):
             raise SystemExit('%s/%s: %s missing on disk' % (figdir, sheetdir, name))
         frames = int(v.get('cells', v.get('frames')))
+        # S44 - THE RIG'S SCHEMA (2d9dd554): `cell` / `root_in_cell` are the BOARD-px equivalents,
+        # `cell_px` / `root_in_cell_px` the sheet's PIXEL cell and root, `scale` at the top and per
+        # sheet. Preferred when present; without them `cell` is the board cell and the pixel cell is
+        # cell x scale (a 1x sheet: the two are equal). The PNG's own size is the arbiter below.
+        sc = float(v.get('scale') or d.get('scale') or 1)
+        cell_px = v.get('cell_px') or d.get('cell_px')
+        root_px = v.get('root_in_cell_px') or d.get('root_in_cell_px')
+        if isinstance(root_px, dict):
+            root_px = [root_px['x'], root_px['y']]
+        if cell_px:
+            cell_board = v.get('cell_board') or d.get('cell_board') or cell
+            root_board = v.get('root_board') or d.get('root_board') or root
+            if not root_px:
+                root_px = [root[0] * sc, root[1] * sc]
+        else:
+            cell_board, root_board = cell, root
+            cell_px = [cell[0] * sc, cell[1] * sc]
+            root_px = [root[0] * sc, root[1] * sc]
+        if isinstance(root_board, dict):
+            root_board = [root_board['x'], root_board['y']]
+        cell_px = [int(round(cell_px[0])), int(round(cell_px[1]))]
+        # the PNG is the arbiter: a strip of `frames` cells of cell_px, or the schema was misread
+        with Image.open(src) as im:
+            if im.size != (cell_px[0] * frames, cell_px[1]):
+                raise SystemExit('%s/%s: PNG is %dx%d but sheets.json says %d cells of %s px (scale %s, board %s)'
+                                 % (figdir, name, im.size[0], im.size[1], frames, cell_px, sc, cell_board))
+        cell, root = cell_px, root_px
         secs = float(v.get('loop_seconds') or 0) or None
         fps = float(v.get('sheet_fps') or 0) or None
         if fps is None and secs:
@@ -88,18 +117,8 @@ def norm(figdir, sheetdir, figname):
         if loop is None:
             # S44: move_in / move_out are ONE-SHOTS like turn and blink
             loop = clip in ('idle', 'move', 'power')
-        # S44: the rigs bake at 2x. `scale` is per sheet or per figure; the BOARD numbers are what
-        # the engine scales by, so both are written out and neither is inferred at draw time. A
-        # sheets.json that states its own board equivalents wins over the division.
-        sc = float(v.get('scale') or d.get('scale') or 1)
-        cell_board = v.get('cell_board') or d.get('cell_board')
-        root_board = v.get('root_board') or d.get('root_board')
-        if isinstance(root_board, dict):
-            root_board = [root_board['x'], root_board['y']]
-        if not cell_board:
-            cell_board = [cell[0] / sc, cell[1] / sc]
-        if not root_board:
-            root_board = [root[0] / sc, root[1] / sc]
+        # the board numbers are what the engine scales by; both frames are written out and neither
+        # is inferred at draw time
         out.setdefault(clip, {})[skin] = {
             'file': figname + '/' + name,
             'anim': v.get('anim'),
@@ -146,6 +165,11 @@ def blink_clips(d, eyes, clips):
         x1 = min(float(rec['cell_board'][0]), x1 + BLINK_PAD_PX)
         y1 = min(float(rec['cell_board'][1]), y1 + BLINK_PAD_PX)
         out[skin] = [round(x0, 3), round(y0, 3), round(x1 - x0, 3), round(y1 - y0, 3)]
+        # S44: eyes-setup.json is in BOARD px (its own note says so); a lid box that comes out
+        # non-positive or outside the board cell means the frames were mixed - refuse to install it
+        if not (x1 > x0 and y1 > y0 and x0 >= 0 and y0 >= 0):
+            raise SystemExit('%s/%s: blink_clip %s is not a positive box inside the %s board cell - eyes frame vs sheet frame mismatch'
+                             % (d.get('figure'), skin, out[skin], rec['cell_board']))
     return out
 
 
@@ -183,11 +207,12 @@ def install(figdir, sheetdir, figname, man):
         'blink_clip': blink_clips(d, eyes, clips),
         'clips': clips,
     }
-    print('%-12s %2d sheets  <- %-14s clips=%s  scale=%s'
-          % (figname, n, sheetdir, ','.join(sorted(clips)), sorted(scales)))
-    print('             cell=%s (board %s)  root=%s (board %s)  eyes=%s  blink_clip=%s'
-          % (sorted(cells), sorted(cellsb), sorted(roots), sorted(rootsb),
-             bool(eyes), man['figures'][figname]['blink_clip']))
+    print('%-12s %2d sheets  <- %-14s scale=%s  px cell=%s root=%s  BOARD cell=%s root=%s'
+          % (figname, n, sheetdir, sorted(scales), sorted(cells), sorted(roots), sorted(cellsb), sorted(rootsb)))
+    print('             clips: ' + '  '.join('%s %d@%g%s' % (c, clips[c][sk]['frames'], clips[c][sk]['fps'] or 0,
+                                                            ' loop' if clips[c][sk]['loop'] else '')
+                                              for c in sorted(clips) for sk in sorted(clips[c])[:1]))
+    print('             eyes=%s  blink_clip=%s' % (bool(eyes), man['figures'][figname]['blink_clip']))
 
 
 def main():

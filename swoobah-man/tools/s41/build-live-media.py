@@ -55,16 +55,24 @@ def captures():
 def centres(cap):
     """The figure's ROOT in canvas px per frame.
 
-    The root comes from the PAINT's own per-frame record (`drawn[i].root`) - cyan's root is (30,52)
-    and violet's is (30,58), so a manifest row read for the wrong figure would put the crop window
-    6 board px off. The manifest is only the fallback for an old capture with no `drawn` record."""
+    The root comes from the PAINT's own per-frame record - cyan's root is (30,52) and violet's is
+    (30,58), so a manifest row read for the wrong figure would put the crop window 6 board px off.
+    S44: it is the BOARD root (`drawn[i].rootBoard`, 1x board px) that scales by cellPx/tile; the
+    source root (`root`) is 2x on a sheet baked at 2x and would put the window 52 board px off.
+    `root` is only the fallback for a pre-S44 record, whose sheets were 1x, and the manifest row
+    only the fallback for an old capture with no `drawn` record at all."""
     man = json.load(open(os.path.join(ROOT, 'assets', 'cast-s41', 'manifest.json'), encoding='utf-8'))
     row = man['figures'].get(cap.get('figure')) or man['figures'][sorted(man['figures'])[0]]
     drawn = cap.get('drawn') or []
     out = []
     for i, (r, sq) in enumerate(zip(cap['ghostRect'], cap['cellPx'])):
         d = drawn[i] if i < len(drawn) and drawn[i] else None
-        rx, ry = (d['root'] if d and d.get('root') else row['root'])
+        if d and d.get('rootBoard'):
+            rx, ry = d['rootBoard']
+        elif d and d.get('root'):
+            rx, ry = d['root']
+        else:
+            rx, ry = row.get('root_board') or row['root']
         k = sq / TILE
         out.append((r[0] + rx * k, r[1] + ry * k, k))
     return out

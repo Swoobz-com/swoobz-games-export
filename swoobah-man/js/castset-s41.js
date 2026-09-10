@@ -44,6 +44,8 @@
    *  only — a one-shot is four times the texture for a beat that is over in 120 ms.
    *  S43: this is a RIM, not a fill (js/xlplay.js, s41RimSprite) — the caller bakes it. */
   var WARM_CLIPS = ['idle', 'move'];
+  /* S44: the two one-shot transition clips. They are DATA - the loader needs no knowledge of them
+   * beyond the fact that they exist per skin like every other clip; the mapping is in xlplay. */
 
   /** front / side / back, and whether the blit is mirrored. `side` is the RIGHT-facing art and the
    *  engine flips X for left — the rig's own rule (README §4). */
@@ -116,7 +118,14 @@
           var rec = {
             figure: fig, clip: clip, skin: skin,
             img: null, rim: null,
-            cell: s.cell, root: s.root, frames: s.frames,
+            /* `cell` / `root` are the SOURCE sheet's pixels (2x when the rig baked at 2x);
+             * `cellBoard` / `rootBoard` are the same thing in 1x BOARD px, which is what the draw
+             * path scales by and what the display cache is keyed on. The installer writes both.
+             * `disp` is filled in by xlplay's s41Display - the loader only reserves the slot. */
+            cell: s.cell, root: s.root,
+            cellBoard: s.cell_board || s.cell, rootBoard: s.root_board || s.root,
+            scale: s.scale || 1, disp: null,
+            frames: s.frames,
             loop: !!s.loop, seconds: s.loop_seconds, fps: s.fps,
           };
           sheets[fig][clip][skin] = rec;

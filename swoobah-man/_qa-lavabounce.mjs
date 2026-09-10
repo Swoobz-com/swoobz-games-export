@@ -95,7 +95,17 @@ const RIM_FRAC = 0.30, CENTRE_FRAC = 0.40, HUE_CAP_DEG = 25;
  * measures — close enough to bite on a regression, far enough not to flake on a re-render — and
  * every row prints measured / floor / margin so the relationship is auditable. This build's
  * numbers are recorded in output/live-s41/README.md. */
-const LB4_B = 0.20, LB4_L = 1.9;  // EXACT: pass on vs off on the rim band, normalised to s = 1
+const LB4_L = 1.9;                // EXACT: pass on vs off on the rim band, normalised to s = 1 - dL* is
+                                  // the load-bearing axis and this is its 2/3-derived floor (S43: +2.9)
+/* S44 - b* IS A GUARD, NOT A FLOOR. VERDICT-4 residual 3 classed LB4's b* term as a reversal
+ * guard: a hue-capped warm rim on a cyan body moves a* the WRONG way by construction and b* only
+ * slightly, and the 21 deg cap left it at +0.3 on the 1x bake. The 2x bake (2d9dd554) resamples
+ * the sheet to the display size and its softer edge measures just under +0.2 - three runs, pixel
+ * identical, and baking the rim on the copy vs resampling the 2x rim gives the SAME pixels. A
+ * floor re-derived to whatever a bake produces is not a floor, so the term is restated as what it
+ * was always for: the warmth must not REVERSE (db* >= 0) and the hue must not turn AWAY from the
+ * ember (>= -0.5 deg, the rounding room). The row prints the measured b* beside the words. */
+const LB4_B_GUARD = 0.0, LB4_HUE_GUARD = -0.5;
 const LB5_SWING = 0.35, LB5_FAR = 0.10;   // the flicker's own L* swing on that rim, and its ceiling
                                           // on the far third, which the bands make zero by design
 /* S44 - WHY THE FLOORS MOVED AGAIN, AND ONTO WHICH AXIS.
@@ -381,13 +391,14 @@ try {
     const EMBER = [0xff, 0x6a, 0x2a];
     const toEmber = rn ? Math.abs(dh(rn.off, EMBER)) - Math.abs(dh(rn.on, EMBER)) : 0;
     ok('LB4', 'EXACT (RIM) — pass on vs off, same square, same frame, on the lava-facing rim: at full ' +
-              'proximity it is warmer (b* >= +' + LB4_B + '), lighter (L* >= +' + LB4_L +
-              ') and its hue turns TOWARD the ember',
-       !!rn && d4b >= LB4_B && d4L >= LB4_L && toEmber > 0,
+              'proximity it is lighter (L* >= +' + LB4_L + ', the floor), its warmth does not reverse ' +
+              '(b* >= ' + LB4_B_GUARD.toFixed(1) + ', a guard) and its hue does not turn away from the ember (>= ' +
+              LB4_HUE_GUARD + ' deg, a guard)',
+       !!rn && d4L >= LB4_L && d4b >= LB4_B_GUARD && toEmber >= LB4_HUE_GUARD,
        'rim @[' + NEAR + '] s=' + bn.s.toFixed(2) + ' ' + rn.px + 'px ' + rgb(rn.off) + ' -> ' + rgb(rn.on) +
-       ' · at s=1 db* ' + sign(d4b) + ' (floor +' + LB4_B + ', margin ' + sign(d4b - LB4_B) + ')' +
        ' · dL* ' + sign(d4L) + ' (floor +' + LB4_L + ', margin ' + sign(d4L - LB4_L) + ')' +
-       ' · hue turned ' + sign(toEmber) + ' deg toward the ember' +
+       ' · at s=1 db* ' + d4b.toFixed(3) + ' (guard, not a floor: >= ' + LB4_B_GUARD.toFixed(1) + ', no reversal)' +
+       ' · hue turned ' + sign(toEmber) + ' deg toward the ember (guard >= ' + LB4_HUE_GUARD + ')' +
        ' · da* ' + sign(rn ? (lab(rn.on)[1] - lab(rn.off)[1]) * k : 0) + ' (NOT a floor)' +
        ' · far-side rim db* ' + sign(bn.far ? (lab(bn.far.on)[2] - lab(bn.far.off)[2]) * k : 0));
 

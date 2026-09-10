@@ -48,7 +48,11 @@ const MODE = (process.argv[3] || 'live').trim();          // live | posed
  * the S38 sheets are named from. Everything downstream (the crop window, the body mask, the head
  * measurement) reads the per-frame `drawn` record, so it follows whichever index was captured. */
 const GHOST = Number(process.env.GHOST || 0);
-const TAG = [VARIANT, GHOST ? 'g' + GHOST : '', MODE === 'live' ? '' : MODE]
+/* S44 - DISP_OFF=1: the CONTROL for the smoothness round. The 2x sheets are drawn by the direct
+ * scaled blit (`?disp=off`, no display-size cache), same trace, same clock - the third column
+ * that separates the bake from the cache. Outputs carry `-dispoff`. */
+const DISP_OFF = !!process.env.DISP_OFF;
+const TAG = [VARIANT, GHOST ? 'g' + GHOST : '', DISP_OFF ? 'dispoff' : '', MODE === 'live' ? '' : MODE]
   .filter(Boolean).map((s) => '-' + s).join('');
 const FRAMES = 90;
 const DT = 1000 / 30;
@@ -65,7 +69,7 @@ for (const d of ['frames-live', 'frames-bare', 'frames-plate']) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const url = `http://127.0.0.1:${PORT}/boardxl.html?cast=s41${VARIANT ? '&variant=' + VARIANT : ''}&drawn=on`;
+const url = `http://127.0.0.1:${PORT}/boardxl.html?cast=s41${VARIANT ? '&variant=' + VARIANT : ''}${DISP_OFF ? '&disp=off' : ''}&drawn=on`;
 const browser = await puppeteer.launch({
   executablePath: CHROME, headless: false,
   args: [`--window-size=${VW + 16},${VH + 120}`, '--force-color-profile=srgb', '--disable-lcd-text'],
@@ -90,6 +94,20 @@ if (VARIANT && cast.ghosts[String(GHOST)] !== cast.base[String(GHOST)] + '-' + V
 await sleep(800);
 await page.evaluate('window.pinDrift(0)');
 await sleep(300);
+/* S44 - THE DISPLAY CACHE IS WARMED BEFORE ANYTHING IS PHOTOGRAPHED. On a 2x sheet set the paint
+ * blits a per-size resampled copy; the first ask for a size falls back to the direct scaled blit
+ * for that one frame while the copy builds. A capture must never photograph that frame, so the
+ * harness runs the board scan + every queued build now and waits for the count in flight to reach
+ * zero. On a 1x set (scale 1) the hook is a no-op and the census is empty - the HEAD blit. */
+await page.evaluate('window.SwoobahXLPlay.__s41DispWarm()');
+await page.waitForFunction(
+  '(function(){var c=window.SwoobahXLPlay.__castS41().dispCache;return c.building===0&&c.queued===0;})()',
+  { timeout: 120000 });
+const dispCache = await page.evaluate('window.SwoobahXLPlay.__castS41().dispCache');
+console.log('display cache', JSON.stringify({ built: dispCache.built, totalMb: dispCache.totalMb,
+  figures: Object.fromEntries(Object.entries(dispCache.figures).map(([f, v]) =>
+    [f, { scale: v.scale, sheets: v.sheets, cached: v.cached, records: v.records, mb: v.mb, srcMb: v.srcMb,
+          sizes: Object.keys(v.sizes) }])) }));
 
 /* ── 0 · THE TRACE (cached, so every variant renders the identical frames) ──────────────────── */
 const tracePath = `${OUT}trace-${MODE}${GHOST ? '-g' + GHOST : ''}.json`;
@@ -232,6 +250,7 @@ writeFileSync(`${OUT}capture${TAG}.json`, JSON.stringify({
   cellPx: live.map((r) => r.sq),
   ghostRect: live.map((r) => r.rect),
   drawn: live.map((r) => r.drawn),
+  dispCache: dispCache,
   pageerrors: errs,
 }, null, 1));
 console.log('pageerrors:', errs.length);

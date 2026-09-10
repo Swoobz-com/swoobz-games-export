@@ -1288,6 +1288,10 @@
    * centre must then move far more than 3 L*. Read in exactly one place (s41RimSprite) and only at
    * BAKE time, so the shipped path cannot reach it. */
   var s41RimFill = false;
+  /* DEV ONLY (`?disp=off`): draw the 2x sheets by the direct scaled blit instead of through the
+   * display-size cache - the CONTROL for the smoothness round (bake alone vs bake + cache). Read
+   * in exactly one place (s41Display). Default false; the s38 path never reads it. */
+  var s41DispOff = false;
   /* S42 finding 5 (perf): the QC record is built ONLY once an instrument has asked for it. It is a
    * measurement, read by nothing in the game, and it cost one object plus three arrays per cyan
    * frame. `__s41Drawn(i)` arms it; `?drawn=on` arms it before the first paint. DECLARED HERE, ABOVE
@@ -1303,6 +1307,7 @@
         if (/[?&]layers=off\b/.test(q)) layersOff = true;
         if (/[?&]drawn=on\b/.test(q)) s41DrawnOn = true;
         if (/[?&]rimfill=on/.test(q)) s41RimFill = true;
+        if (/[?&]disp=off\b/.test(q)) s41DispOff = true;
       }
     } catch (e) { /* no location (node, a worker): the defaults stand */ }
   })();
@@ -1390,6 +1395,79 @@
   /* Scratch, reused every frame so the hot path allocates nothing (S42 finding 5). Neither escapes:
    * drawLavaBounce only reads the cell, and __ghostRect copies before it hands the rect out. */
   var s41CellScratch = [0, 0];
+  var s41DispCellScratch = [0, 0];
+  /* -- S44 . THE DISPLAY-SIZE CACHE ---------------------------------------------------------
+   * The rigs now bake at 2x (`scale` in the manifest). A 2x sheet blitted straight to a 0.60x
+   * board is a 3.3:1 downscale done by the compositor on EVERY frame of EVERY figure; Tim's
+   * smoothness round is about exactly that. So each sheet is resampled ONCE, per display size,
+   * into a copy at the EXACT on-canvas size (cell_board x cellPx / 27.5, rounded to whole
+   * pixels) with imageSmoothingEnabled + quality 'high', through the decode -> draw -> PROVE ->
+   * exportSprite pipe (an Image at the blit, never a canvas: S28's 13k; a proven draw, never a
+   * blank: S34's lilac square), and the paint blits it 1:1 at INTEGER coordinates - mirrored
+   * blits included: the mirror pivot is chosen so the flipped rect lands on whole pixels too.
+   *
+   * SCALE 1 DOES NOT CACHE. Today's 1x sheets take exactly the HEAD blit (s41Display answers null
+   * before it does anything), so the old captures stay the reference and a 1x figure is
+   * byte-for-byte what it was. `?disp=off` puts a 2x sheet on that same direct path - the
+   * control that separates the bake from the cache.
+   *
+   * AND NEITHER DOES A DISPLAY SIZE ABOVE HALF THE SOURCE CELL (S41_DISP_MAX_RATIO). Bilinear
+   * sampling reads every source texel down to a 2:1 shrink and starts skipping texels - the
+   * shimmer Tim's round is about - only below it; so the cache exists exactly for the sizes
+   * where even the old 1x sheet was being shrunk. The desktop board (0.31 of a 2x cell) is in;
+   * a DPR-2 phone (0.74) and a DPR-3 phone (1.12, an UPSCALE) take the direct blit, where a
+   * cached copy would be as big as or bigger than the sheet itself and buy nothing.
+   *
+   * THE KEY IS THE DRIFT-FREE SIZE. `cellPx` varies across the board (the plate is in
+   * perspective: 16.0-17.9 canvas px a tile on the desktop board), with the phone follow-cam's
+   * zoom, and - by 0.5 % over 15 s - with the S38c camera breath. The first two are real sizes
+   * and get real copies (the desktop board yields a handful of integer keys, not one per square).
+   * The breath is not: keyed on the drifted size a square near a .5 boundary would flip between
+   * two keys twice a cycle. So the key is cellPx x view.baseW / view.w, the size BEFORE the
+   * drift - the rule boardxl's pellet and lantern caches already follow - and the sprite's
+   * diameter holds while its position breathes with the board (0.18 px on a 36 px sprite).
+   *
+   * WHEN IT IS BUILT. Lazily on the first ask for a (sheet, size) - that frame falls back to the
+   * direct scaled blit so a resize never shows a hole - AND, because a lazy miss means the board
+   * has sizes this cache has not seen, the miss schedules a SCAN of every walkable square's
+   * drift-free size for every cached sheet; the sizes found are QUEUED and started
+   * S41_DISP_PER_PAINT per paint, so a layout change costs a few frames of spread work and no
+   * hitch, and after the queue drains no square the board can show falls back again.
+   * `__s41DispWarm()` runs the whole scan at once for a harness that must not photograph a
+   * fallback frame. WHEN IT IS REBUILT: never, for a size already built; S41_DISP_KEYS caps the
+   * records per sheet (LRU beyond it), sized to hold one layout's sizes plus the last one's.
+   *
+   * CELL BY CELL, NOT ONE STRIP: a single downscale of a 40-cell strip lets the filter sample
+   * across cell seams and bleeds the neighbouring pose into every frame's edge. Each cell is
+   * resampled from its own source rect into its own destination rect.
+   * The rim is baked FROM the display copy (same mask maths on its own cell), and the blink
+   * overlay's clip rect is scaled by the same ratios, so nothing downstream sees the 2x. */
+  var S41_DISP_MAX_RATIO = 0.5;         // cache only below this display/source cell ratio (see above)
+  /* WHERE THE DISPLAY RIM COMES FROM. true: the loader's SOURCE-size rim (baked once at 2x by the
+   * S43 bake, the one the gates were tuned on) is resampled into the display size exactly like the
+   * sheet - so the rim is the same bake at every size. false: a fresh rim is baked on each display
+   * copy. MEASURED EQUAL on the LB4 gate (cyan, square [28,23], 2x bake): both give
+   * rgb(105,117,111) -> rgb(111,124,118), db* just under the +0.2 floor, dL* +2.7/+2.8 - the
+   * warmth the 1x bake measured (+0.3) is lost in the 2x sheet's softer downscaled edge, not in
+   * where the rim is baked. Default false = bake on the copy (the S44 spec's wording, and what the
+   * S44 captures were made with); true is kept as the documented alternative. */
+  var S41_DISP_RIM_FROM_SOURCE = false;
+  /* THE CACHE-SIZE LEVER, DOCUMENTED AND NOT APPLIED (S44). Measured at desktop 1600x900: the
+   * board's perspective spans 16 integer sizes a figure (31..46 px wide), and with idle + move
+   * carrying a rim copy the cache is cyan 33.65 MB + violet 37.12 MB = 70.77 MB decoded RGBA
+   * (the 2x sources themselves decode to 42.5 MB). The rim copies are 43 % of it (210 of 489
+   * cell-equivalents). A rim is a soft 3.4 px band, so it survives being held at HALF resolution
+   * and blitted at 2x - that halves the rim's share (~15 MB off) at the cost of one scaled blit
+   * per rim band instead of a 1:1 one. Setting this true would resample the rim to
+   * ceil(cellW/2) x ceil(cellH/2) and s41LavaRim would draw it scaled; NOT WIRED - the rim's
+   * measured b* sits on the LB4 guard (S44 report) and a softer rim moves that first. Tim's call. */
+  var S41_DISP_RIM_HALF_RES = false;     // documented lever, not applied (see above)
+  var S41_DISP_KEYS = 24;               // display records kept per sheet before the LRU one is dropped
+  var S41_DISP_PER_PAINT = 6;           // queued pre-warm builds started per paint (spreads the work)
+  var s41DispBuilding = 0;              // resamples in flight, for the probe and the harnesses
+  var s41DispBuilt = 0;                 // ...and finished, ever
+  var s41DispQueue = [];                // the pre-warm work: [rec, cw, ch, rec, cw, ch, ...]
+  var s41DispScanWanted = false;        // a lazy miss happened: scan the board's sizes next paint
   var s41RectScratch = [0, 0, 0, 0];
 
   function CS41() { return root.SwoobahCastS41 || null; }
@@ -1430,6 +1508,40 @@
     };
     root.document.head.appendChild(sc);
     return true;
+  }
+  /** THE CACHE CENSUS: every display size built, its byte cost, and the total per figure. Bytes
+   *  are the decoded RGBA footprint (w x h x 4), which is what the texture actually costs. */
+  function s41DispCensus() {
+    var C = CS41();
+    var out = { figures: {}, totalBytes: 0, building: s41DispBuilding, built: s41DispBuilt,
+                queued: s41DispQueue.length / 3, off: s41DispOff, keysCap: S41_DISP_KEYS,
+                maxRatio: S41_DISP_MAX_RATIO };
+    if (!C) return out;
+    var sh = C.__sheets(), fig, clip, skin, q;
+    for (fig in sh) {
+      var f = { sheets: 0, cached: 0, scale: null, sizes: {}, records: 0, bytes: 0, srcBytes: 0 };
+      for (clip in sh[fig]) for (skin in sh[fig][clip]) {
+        var rec = sh[fig][clip][skin];
+        f.sheets += 1;
+        if (f.scale === null) f.scale = rec.scale;
+        if (rec.img) f.srcBytes += rec.cell[0] * rec.frames * rec.cell[1] * 4 * (rec.rim ? 2 : 1);
+        if (!rec.disp) continue;
+        f.cached += 1;
+        for (q = 0; q < rec.disp.length; q++) {
+          var d = rec.disp[q];
+          if (!d.img) continue;
+          f.records += 1;
+          f.sizes[d.key] = (f.sizes[d.key] || 0) + 1;
+          f.bytes += d.cellW * rec.frames * d.cellH * 4 * (d.rim ? 2 : 1);
+        }
+      }
+      f.mb = Math.round(f.bytes / 1048576 * 100) / 100;
+      f.srcMb = Math.round(f.srcBytes / 1048576 * 100) / 100;
+      out.figures[fig] = f;
+      out.totalBytes += f.bytes;
+    }
+    out.totalMb = Math.round(out.totalBytes / 1048576 * 100) / 100;
+    return out;
   }
   /** Every base figure the s41 paint can ask for — what the loader is told to build. */
   function s41BaseFigures() {
@@ -1499,6 +1611,186 @@
     return out;
   }
 
+  /** canvas px per BOARD px for a square drawn `s` canvas px wide, with the camera breath taken
+   *  back out (see the cache note: boardxl writes view.baseW, the size before the drift). */
+  function s41DispKeyScale(s) {
+    var v = B.view;
+    var m = (v && v.w > 0 && v.baseW > 0) ? v.baseW / v.w : 1;
+    return s * m / s41TileBoardPx();
+  }
+  /** Is (cw x ch) already a record on `rec`? A linear scan of at most S41_DISP_KEYS entries - no
+   *  key string, no allocation, which is what the hot path needs. */
+  function s41DispFind(rec, cw, ch) {
+    var list = rec.disp;
+    if (!list) return null;
+    for (var q = 0; q < list.length; q++) {
+      if (list[q].cellW === cw && list[q].cellH === ch) return list[q];
+    }
+    return null;
+  }
+  /** The display-size record for `rec` at square size `s` (canvas px per tile, as ghostScreen
+   *  reports it), or null: while it is still being built, for a 1x sheet (scale 1 takes the HEAD
+   *  blit, by design), and under `?disp=off`. `rec.cellBoard` / `rec.rootBoard` are the 1x BOARD
+   *  numbers the manifest carries beside the source cell. A miss starts the build AND asks for the
+   *  board scan (the board has sizes this cache has not seen). */
+  /** Does this sheet cache at display width `cw`? Scale > 1 and a real shrink only (the note). */
+  function s41DispWants(rec, cw) {
+    return rec.scale > 1 && cw <= rec.cell[0] * S41_DISP_MAX_RATIO;
+  }
+  /** THE KEY IS THE WIDTH ALONE; the height follows the cell's own aspect from it. Rounding the two
+   *  independently doubled the key count for nothing (37x34 AND 37x35 for one square), and the
+   *  aspect error either way is under half a pixel. */
+  function s41DispHeight(rec, cw) {
+    return Math.max(1, Math.round(rec.cellBoard[1] * cw / rec.cellBoard[0]));
+  }
+  function s41Display(rec, s) {
+    if (!rec || !rec.img || s41DispOff || !(rec.scale > 1)) return null;
+    var k = s41DispKeyScale(s);
+    var cw = Math.max(1, Math.round(rec.cellBoard[0] * k));
+    var ch = s41DispHeight(rec, cw);
+    if (!s41DispWants(rec, cw)) return null;
+    var d = s41DispFind(rec, cw, ch);
+    if (d) { d.used = play.clockMs; return d.img ? d : null; }
+    s41DispScanWanted = true;
+    s41DispStart(rec, cw, ch);
+    return null;
+  }
+  /** Create the record for (rec, cw x ch) and start its resample. Callers have checked it is not
+   *  there yet. Beyond S41_DISP_KEYS the least recently used record is dropped (a build still in
+   *  flight for a dropped record completes into a detached object and is garbage). */
+  function s41DispStart(rec, cw, ch) {
+    var list = rec.disp || (rec.disp = []);
+    var rx = cw / rec.cellBoard[0], ry = ch / rec.cellBoard[1];
+    var d = { cellW: cw, cellH: ch, img: null, rim: null,
+              rootX: rec.rootBoard[0] * rx, rootY: rec.rootBoard[1] * ry,
+              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: play.clockMs };
+    if (list.length >= S41_DISP_KEYS) {
+      var oldest = 0;
+      for (var q = 1; q < list.length; q++) if (list[q].used < list[oldest].used) oldest = q;
+      list.splice(oldest, 1);
+    }
+    list.push(d);
+    s41DispBuilding += 1;
+    s41Resample(rec, d);
+    return d;
+  }
+  /** THE SCAN. Every walkable square's drift-free tile size, once (one cellPx call a square), then
+   *  for every cached sheet of every ready figure the integer (cw, ch) that size gives - deduped
+   *  per sheet in a tiny local list - and every size not yet a record goes on the queue. Runs
+   *  once per lazy miss, from drawGhosts; allocates the queue entries and nothing else. */
+  function s41DispScan() {
+    var C = CS41();
+    if (!C || !B.MOVE || s41DispOff) return 0;
+    var cols = B.MOVE.cols, rows = B.MOVE.rows, ks = [], col, row, q, n = 0;
+    for (row = 0; row < rows; row++) for (col = 0; col < cols; col++) {
+      if (B.isWalkable(col, row)) ks.push(s41DispKeyScale(cellPx(col, row)));
+    }
+    var sh = C.__sheets(), fig, clip, skin;
+    for (fig in sh) {
+      if (!s41Ready(fig)) continue;
+      for (clip in sh[fig]) for (skin in sh[fig][clip]) {
+        var rec = sh[fig][clip][skin];
+        if (!rec.img || !(rec.scale > 1)) continue;
+        var seen = [];
+        for (q = 0; q < ks.length; q++) {
+          var cw = Math.max(1, Math.round(rec.cellBoard[0] * ks[q]));
+          if (seen.indexOf(cw) >= 0) continue;
+          seen.push(cw);
+          var ch = s41DispHeight(rec, cw);
+          if (!s41DispWants(rec, cw) || s41DispFind(rec, cw, ch)) continue;
+          s41DispQueue.push(rec, cw, ch);
+          n += 1;
+        }
+      }
+    }
+    return n;
+  }
+  /** Start up to `max` queued builds (S41_DISP_PER_PAINT from the paint; everything, from the
+   *  harness hook). A queued size that arrived by a lazy miss in the meantime is skipped. */
+  function s41DispDrain(max) {
+    var n = 0;
+    while (s41DispQueue.length >= 3 && n < max) {
+      var rec = s41DispQueue.shift(), cw = s41DispQueue.shift(), ch = s41DispQueue.shift();
+      if (!s41DispFind(rec, cw, ch)) { s41DispStart(rec, cw, ch); n += 1; }
+    }
+    return n;
+  }
+
+  /** Resample every cell of `rec` into `d` at the display size, through the same discipline as
+   *  litSprite / s41RimSprite: wait for decode, draw, PROVE the copy was actually drawn (a keyed
+   *  sheet has ink; a strip drawn from an undecoded Image is a blank - S34's lilac square, which
+   *  a cache would then serve forever), retry, and hand it back through exportSprite as an IMAGE
+   *  (S28's 13k). Then bake the rim from THAT copy. Nothing here runs per frame. */
+  function s41Resample(rec, d) {
+    var C = CS41(), attempt = 0;
+    var label = 's41 disp ' + rec.figure + ' ' + rec.clip + ' ' + rec.skin + ' ' + d.key;
+    var build = function () {
+      var c = root.document.createElement('canvas');
+      c.width = d.cellW * rec.frames; c.height = d.cellH;
+      var g2 = c.getContext('2d', { willReadFrequently: true });
+      g2.imageSmoothingEnabled = true;
+      g2.imageSmoothingQuality = 'high';
+      var sw = rec.cell[0], sh = rec.cell[1];
+      for (var i = 0; i < rec.frames; i++) {
+        g2.drawImage(rec.img, i * sw, 0, sw, sh, i * d.cellW, 0, d.cellW, d.cellH);
+      }
+      var ok = true;
+      try {
+        var dat = g2.getImageData(0, 0, c.width, c.height).data, ink = 0;
+        for (var n = 3; n < dat.length; n += 4) if (dat[n] > 8) { ink += 1; if (ink > 64) break; }
+        ok = ink > 64;
+      } catch (e) { ok = true; }        // tainted (file://): cannot be proved, keep going
+      if (!ok) {
+        attempt += 1;
+        if (attempt <= LIT_RETRIES) { root.setTimeout(build, LIT_RETRY_MS); return; }
+        console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+      }
+      exportSprite(c, label, function (v) {
+        d.img = v;
+        s41DispBuilding -= 1; s41DispBuilt += 1;
+        if (C && C.WARM_CLIPS.indexOf(rec.clip) >= 0) {
+          if (S41_DISP_RIM_FROM_SOURCE && rec.rim) s41ResampleRim(rec, d);
+          else s41RimSprite(v, d.cellW, d.cellH, label.replace('disp', 'rim'),
+                            function (r) { d.rim = r; if (needsPaint) needsPaint(); });
+        }
+        if (needsPaint) needsPaint();
+      });
+    };
+    if (typeof rec.img.decode === 'function') { rec.img.decode().then(build, build); } else { build(); }
+  }
+
+  /** The display-size RIM: the loader's source rim resampled cell by cell into `d`'s size, the same
+   *  pipe as the sheet (decode -> draw -> prove -> exportSprite). The source rim is a whole-sheet
+   *  strip of the source cell, so the cell rects are the sheet's own. */
+  function s41ResampleRim(rec, d) {
+    var attempt = 0, src = rec.rim;
+    var label = 's41 rim ' + rec.figure + ' ' + rec.clip + ' ' + rec.skin + ' ' + d.key;
+    var build = function () {
+      var c = root.document.createElement('canvas');
+      c.width = d.cellW * rec.frames; c.height = d.cellH;
+      var g2 = c.getContext('2d', { willReadFrequently: true });
+      g2.imageSmoothingEnabled = true;
+      g2.imageSmoothingQuality = 'high';
+      var sw = rec.cell[0], sh = rec.cell[1];
+      for (var i = 0; i < rec.frames; i++) {
+        g2.drawImage(src, i * sw, 0, sw, sh, i * d.cellW, 0, d.cellW, d.cellH);
+      }
+      var ok = true;
+      try {
+        var dat = g2.getImageData(0, 0, c.width, c.height).data, ink = 0;
+        for (var n = 3; n < dat.length; n += 4) if (dat[n] > 8) { ink += 1; if (ink > 64) break; }
+        ok = ink > 64;
+      } catch (e) { ok = true; }
+      if (!ok) {
+        attempt += 1;
+        if (attempt <= LIT_RETRIES) { root.setTimeout(build, LIT_RETRY_MS); return; }
+        console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+      }
+      exportSprite(c, label, function (v) { d.rim = v; if (needsPaint) needsPaint(); });
+    };
+    if (typeof src.decode === 'function') { src.decode().then(build, build); } else { build(); }
+  }
+
   /** THE ONE S41 BLIT. `rec` is a sheet record, `n` the frame, (x,y) the LANE MIDPOINT the root
    *  goes on, `s` = cellPx of the square. It draws the cell root-anchored, then the lava bounce
    *  (loops only — a one-shot carries no ember copy, the S37 law). Returns the destination rect it
@@ -1508,19 +1800,37 @@
    *  facing figure is the side skin mirrored with its anchor unmoved. */
   function s41Blit(ctx, rec, n, x, y, s, flip, cell, bounceMul) {
     if (!rec || !rec.img) return null;
-    var k = s / s41TileBoardPx();
-    var w = rec.cell[0] * k, h = rec.cell[1] * k;
-    var dx = x - rec.root[0] * k, dy = y - rec.root[1] * k;
     var i = ((n % rec.frames) + rec.frames) % rec.frames;
-    var sx = i * rec.cell[0], sy = 0;
+    var d = s41Display(rec, s);
+    var src, sx, sw, sh, w, h, dx, dy, rim, rimSx, rimCell, pivot = x, left;
+    if (d) {
+      /* THE CACHED PATH: 1:1, integer, already resampled with smoothing. `left` is where the
+       * blit LANDS on screen; for a mirrored blit the pivot is chosen so that lands on a whole
+       * pixel too: a scale(-1) about p maps [dx, dx+w] onto [2p-dx-w, 2p-dx], so
+       * p = (dx + w + left) / 2 puts it exactly at the rounded mirrored position. */
+      src = d.img; sw = d.cellW; sh = d.cellH; w = sw; h = sh; sx = i * sw;
+      dx = Math.round(x - d.rootX); dy = Math.round(y - d.rootY);
+      if (flip) { left = Math.round(x - w + d.rootX); pivot = (dx + w + left) / 2; } else { left = dx; }
+      if (d.rim) { rim = d.rim; rimSx = sx; rimCell = s41DispCellScratch; rimCell[0] = sw; rimCell[1] = sh; }
+      else if (rec.rim) { rim = rec.rim; rimSx = i * rec.cell[0]; rimCell = rec.cell; }   // display rim still baking
+    } else {
+      /* THE DIRECT PATH - HEAD's blit, unchanged in every number for a 1x sheet (cellBoard ==
+       * cell, rootBoard == root), and the one-frame fallback for a 2x size not built yet. */
+      var k = s / s41TileBoardPx();
+      var cb = rec.cellBoard || rec.cell, rb = rec.rootBoard || rec.root;
+      src = rec.img; sw = rec.cell[0]; sh = rec.cell[1]; sx = i * sw;
+      w = cb[0] * k; h = cb[1] * k;
+      dx = x - rb[0] * k; dy = y - rb[1] * k; left = dx;
+      rim = rec.rim; rimSx = sx; rimCell = rec.cell;
+    }
     ctx.save();
-    if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
-    ctx.drawImage(rec.img, sx, sy, rec.cell[0], rec.cell[1], dx, dy, w, h);
-    if (rec.rim && !layersOff) {
-      s41LavaRim(ctx, rec.rim, sx, sy, rec.cell, dx, dy, w, h, cell, bounceMul);
+    if (flip) { ctx.translate(pivot, 0); ctx.scale(-1, 1); ctx.translate(-pivot, 0); }
+    ctx.drawImage(src, sx, 0, sw, sh, dx, dy, w, h);
+    if (rim && !layersOff) {
+      s41LavaRim(ctx, rim, rimSx, 0, rimCell, dx, dy, w, h, cell, bounceMul, flip);
     }
     ctx.restore();
-    s41RectScratch[0] = dx; s41RectScratch[1] = dy; s41RectScratch[2] = w; s41RectScratch[3] = h;
+    s41RectScratch[0] = left; s41RectScratch[1] = dy; s41RectScratch[2] = w; s41RectScratch[3] = h;
     return s41RectScratch;
   }
 
@@ -1532,8 +1842,16 @@
    *  blitted: a sheet whose alpha is already zero everywhere but the outer 30 % of the sprite,
    *  and whose colour is already hue- and chroma-bounded. So the bands weight a rim.
    *  `__lavaBounceOff` and `__lavaFlickerOff` are honoured, so the gate's A/B still bites.
-   *  Nothing here allocates. */
-  function s41LavaRim(ctx, rim, sx, sy, cellWH, dx, dy, w, h, cell, mul) {
+   *  Nothing here allocates.
+   *
+   *  S44 · THE BAND SIDE IS PICKED IN SCREEN SPACE BUT DRAWN INSIDE THE FLIP. `flip` is the
+   *  caller's mirror (a LEFT-facing figure is the side skin under scale(-1,1)), and under it the
+   *  pre-transform right third lands on the screen's LEFT. The rim IMAGE must mirror with the
+   *  body - it is baked per cell - so the transform stays; what flips with it is the SELECTION:
+   *  a horizontal band's sign is negated so the warm third lands on the lava-facing side on
+   *  screen for every facing. Vertical bands are untouched (the mirror is x only). Before this a
+   *  left-facing ghost wore its rim on the side away from the magma. */
+  function s41LavaRim(ctx, rim, sx, sy, cellWH, dx, dy, w, h, cell, mul, flip) {
     if (lavaBounceOff || !rim || !cell) return;
     var lb = lavaBounceAt(cell[0], cell[1]);
     if (lb.s <= 0) return;
@@ -1542,6 +1860,7 @@
     var vy = pax.ex[1] * lb.dx + pax.ey[1] * lb.dy;
     var horiz = Math.abs(vx) >= Math.abs(vy);
     var sgn = horiz ? (vx >= 0 ? 1 : -1) : (vy >= 0 ? 1 : -1);
+    if (flip && horiz) sgn = -sgn;
     var n = LAVA_BOUNCE_BANDS.length;
     var ga = ctx.globalAlpha;
     for (var k = 0; k < n; k++) {
@@ -1568,16 +1887,28 @@
    *  head bobs between the setup pose and the frame underneath. */
   function s41BlinkOverlay(ctx, rec, n, x, y, s, flip, rect) {
     if (!rec || !rec.img || !rect) return;
-    var k = s / s41TileBoardPx();
-    var w = rec.cell[0] * k, h = rec.cell[1] * k;
-    var dx = x - rec.root[0] * k, dy = y - rec.root[1] * k;
     var i = ((n % rec.frames) + rec.frames) % rec.frames;
+    var d = s41Display(rec, s);
+    /* `rect` is the eyelid box in 1x BOARD cell px (the installer's blink_clip), so it scales by
+     * whatever ratios this display size uses - cached or direct. Same pivot rule as s41Blit. */
+    var src, sw, sh, w, h, dx, dy, rx, ry, pivot = x;
+    if (d) {
+      src = d.img; sw = d.cellW; sh = d.cellH; w = sw; h = sh;
+      dx = Math.round(x - d.rootX); dy = Math.round(y - d.rootY); rx = d.ratioX; ry = d.ratioY;
+      if (flip) pivot = (dx + w + Math.round(x - w + d.rootX)) / 2;
+    } else {
+      var k = s / s41TileBoardPx();
+      var cb = rec.cellBoard || rec.cell, rb = rec.rootBoard || rec.root;
+      src = rec.img; sw = rec.cell[0]; sh = rec.cell[1];
+      w = cb[0] * k; h = cb[1] * k;
+      dx = x - rb[0] * k; dy = y - rb[1] * k; rx = k; ry = k;
+    }
     ctx.save();
-    if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+    if (flip) { ctx.translate(pivot, 0); ctx.scale(-1, 1); ctx.translate(-pivot, 0); }
     ctx.beginPath();
-    ctx.rect(dx + rect[0] * k, dy + rect[1] * k, rect[2] * k, rect[3] * k);
+    ctx.rect(dx + rect[0] * rx, dy + rect[1] * ry, rect[2] * rx, rect[3] * ry);
     ctx.clip();
-    ctx.drawImage(rec.img, i * rec.cell[0], 0, rec.cell[0], rec.cell[1], dx, dy, w, h);
+    ctx.drawImage(src, i * sw, 0, sw, sh, dx, dy, w, h);
     ctx.restore();
   }
 
@@ -4365,7 +4696,10 @@
     play.ghosts = GHOST_COLOURS.map(function (c, i) {
       var cell = cells[i] || cells[0] || [SPAWN[0], SPAWN[1]];
       return { col: cell[0], row: cell[1], dir: null, prog: 0, step: i * 7, pdir: null,
-               tauntAtMs: -1e9, spookAtMs: -1e9, strikeAtMs: -1e9 };   // R7: three PAINT timestamps
+               tauntAtMs: -1e9, spookAtMs: -1e9, strikeAtMs: -1e9,      // R7: three PAINT timestamps
+               /* S44 - the two standing<->moving stamps the s41 `move_in` / `move_out` clips are
+                * derived from. Written by updateGhosts below, read by NOTHING on the s38 path. */
+               moveInAtMs: -1e9, moveOutAtMs: -1e9 };
     });
   }
   /** R7 · THE ALIVENESS BEATS. Called once, from updateGhosts, at the moment a ghost steps ONTO a
@@ -4429,17 +4763,28 @@
       if (chasing && k.strikeAtMs !== null) continue;   // striking: it stands on the player for TIK_STRIKE_MS
       var left = (chasing ? TIK_RUN_CELLS_PER_S : GHOST_SPEED_CELLS_PER_S) * (dtMs / 1000), guard = 0;
       while (left > 0 && guard++ < 128) {
-        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.strikeAtMs = play.clockMs; g.prog = 0; g.dir = null; g.pdir = null; break; }
-        if (!g.dir) { g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g); g.step += 1; g.pdir = null; if (!g.dir) break; }
+        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.strikeAtMs = play.clockMs; g.prog = 0; g.dir = null; g.pdir = null; g.moveOutAtMs = play.clockMs; break; }
+        /* S44 - DEPARTURE FROM STANDING. This branch is the ONLY place a ghost goes from no
+         * direction to a direction, so it is the only place `move_in` can start. The stamp is one
+         * assignment and nothing on the s38 path reads it - the same shape as S40's `play.eatAtMs`
+         * (written on both sets, read on one). It is written here rather than derived in the paint
+         * because the paint cannot tell a from-standstill start from a straight-through junction:
+         * `g.pdir` is null for BOTH (it is set only when the heading actually changed). */
+        if (!g.dir) { g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g); g.step += 1; g.pdir = null; if (!g.dir) break; g.moveInAtMs = play.clockMs; }
         var need = 1 - g.prog;
         if (left < need) { g.prog += left; break; }
         left -= need;
         g.col += g.dir[0]; g.row += g.dir[1]; g.prog = 0;
         g.step += 1;
-        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.strikeAtMs = play.clockMs; g.dir = null; g.pdir = null; break; }
+        if (chasing && g.col === play.col && g.row === play.row) { k.strikeAtMs = play.clockMs; play.hitAtMs = play.clockMs; g.strikeAtMs = play.clockMs; g.dir = null; g.pdir = null; g.moveOutAtMs = play.clockMs; break; }
         var od = g.dir;                                    // R4: the heading it came in on, for the turn-lean
         g.dir = chasing ? chasePick(g, chaseDist) : ghostPick(g);
         g.pdir = (od && g.dir && (g.dir[0] !== od[0] || g.dir[1] !== od[1])) ? od : null;
+        /* S44 - ARRIVAL WITH NOWHERE TO GO: the pick came back null, so the walker has stopped on
+         * this square (moving -> standing). One assignment, read by the s41 paint only. On this
+         * maze ghostPick always has `back` and chasePick a neighbour, so it is the third stamp
+         * for completeness; the two that fire in play are the strike ones above. */
+        if (!g.dir) g.moveOutAtMs = play.clockMs;
         if (!chasing) ghostBeat(g, i);                     // R7: the taunt / spook timestamps (paint only)
       }
     }
@@ -4818,11 +5163,31 @@
     var turnRec = C.pick(fig, 'turn', skin);
     var turnT = turnRec ? s41TurnMs(i) : -1;
     if (turnT >= C.clipMs(turnRec)) turnT = -1;
+    /* -- S44 . THE DEPARTURE AND ARRIVAL BEATS ------------------------------------------------
+     * `move_in` plays for its own length when the figure DEPARTS a tile from standing, `move_out`
+     * when it ARRIVES and stops. Both are pure: the walker stamps `moveInAtMs` / `moveOutAtMs` in
+     * updateGhosts at the two places its own state actually crosses standing<->moving, and the
+     * paint reads the clock against those stamps - the same shape as `power` off `spookAtMs`, and
+     * for the same reason the turn had to stop being a paint memo.
+     * They are stamped rather than derived because the paint CANNOT tell a from-standstill start
+     * from a straight-through junction: `g.pdir` is null for both (it is set only when the heading
+     * changed), and `g.step` gains its extra tick with no travel to show for it.
+     * DURING A CONTINUOUS RUN THEY DO NOT FIRE, because the walker never crosses the transition:
+     * `updateGhosts` picks a new direction at every junction and only ever nulls `dir` on a strike.
+     * So in play they fire at a round's first step, and around a tik. The spans come from the
+     * sheets (3 cells @ 30 fps = 100 ms), not from a constant. */
+    var inRec = C.pick(fig, 'move_in', skin), outRec = C.pick(fig, 'move_out', skin);
+    var inT = (inRec && C.has(fig, 'move_in', skin)) ? t - gw.moveInAtMs : -1;
+    var outT = (outRec && C.has(fig, 'move_out', skin)) ? t - gw.moveOutAtMs : -1;
+    if (!(inT >= 0 && inT < C.clipMs(inRec))) inT = -1;
+    if (!(outT >= 0 && outT < C.clipMs(outRec))) outT = -1;
     if (cl && cl.clip === 'strike') clip = 'power';
     else if (cl && cl.clip === 'sprint') clip = 'move';
     else if (cl && cl.clip === 'spook') clip = 'power';
     else if (cl && cl.clip === 'taunt') clip = 'idle';                // declared fallback
     else if (turnT >= 0) clip = 'turn';
+    else if (!gw.dir && outT >= 0) clip = 'move_out';                 // arrived, settling
+    else if (gw.dir && inT >= 0) clip = 'move_in';                    // departing from standing
     else if (gw.dir) clip = 'move';
     var rec = C.pick(fig, clip, skin);
     if (!rec) return;
@@ -4840,6 +5205,10 @@
       } else {
         n = C.walkFrame(rec, gw.step + gw.prog, tpc);
       }
+    } else if (clip === 'move_in') {
+      n = C.onceFrameAt(rec, inT);                                    // cells + fps from the sheet
+    } else if (clip === 'move_out') {
+      n = C.onceFrameAt(rec, outT);
     } else if (clip === 'turn') {
       n = C.onceFrameAt(rec, turnT);                                  // cells + fps from the sheet
     } else if (clip === 'power') {
@@ -4918,11 +5287,18 @@
      * S42 finding 5: built only once an instrument has armed it, so the hot path is allocation
      * free by default. */
     if (s41DrawnOn) {
+      var dispRec = s41Display(rec, g.sq);                 // the record the blit above used, or null
       s41Drawn[i] = { figure: fig, clip: clip, skin: skin, frame: n, flip: !!flip,
                       cell: [rec.cell[0], rec.cell[1]], root: [rec.root[0], rec.root[1]],
+                      cellBoard: rec.cellBoard.slice(), rootBoard: rec.rootBoard.slice(),
+                      scale: rec.scale,
                       frames: rec.frames, fps: rec.fps, loop: rec.loop,
                       clipMs: C.clipMs(rec), rect: rect.slice(), sq: g.sq, clockMs: t,
-                      turnMs: turnT, blink: blinkN >= 0, blinkFrame: blinkN };
+                      turnMs: turnT, moveInMs: inT, moveOutMs: outT,
+                      disp: dispRec ? { key: dispRec.key, cellW: dispRec.cellW, cellH: dispRec.cellH,
+                                        ratioX: dispRec.ratioX, ratioY: dispRec.ratioY,
+                                        rim: !!dispRec.rim } : null,
+                      blink: blinkN >= 0, blinkFrame: blinkN };
     }
   }
   /** The ghost's square, in the reused scratch pair — `drawLavaBounce` only reads it. */
@@ -4933,7 +5309,7 @@
   /** The shockwave ring's radius on the s41 set: half the drawn cell width, which is what
    *  GHOST_ART_RADIUS_CELLS * sq was on the S38 box. */
   function s41RingR(g, rec) {
-    return rec ? rec.cell[0] / 2 * (g.sq / s41TileBoardPx()) : g.sq;
+    return rec ? (rec.cellBoard || rec.cell)[0] / 2 * (g.sq / s41TileBoardPx()) : g.sq;
   }
 
   /** layer 'idle' draws the ghosts on their lines (under the player); layer 'strike' draws the
@@ -5014,6 +5390,13 @@
         if (ghostBlinkClosed(i, play.clockMs)) drawGhostLids(ctx, i, g.dir, fr, gdx, gdy, gdw, gdh);
       }
       if (lean) ctx.restore();
+    }
+    /* S44 - THE DISPLAY CACHE'S HOUSEKEEPING, s41 only: a lazy miss above asked for the board
+     * scan; it runs here, once, and its queue is started a few builds per paint. Nothing on the
+     * s38 path reaches this branch. */
+    if (s41()) {
+      if (s41DispScanWanted) { s41DispScanWanted = false; s41DispScan(); }
+      if (s41DispQueue.length) s41DispDrain(S41_DISP_PER_PAINT);
     }
     ctx.restore();
   }
@@ -5246,6 +5629,13 @@
     },
     /* S41 · which variant folder the s41 figures resolve through (`?variant=gloss`). Read with no
      * argument. A variant that is not in the manifest falls back to the base figure. */
+    /* S44 - the display cache's harness hook: run the board scan and start EVERY queued build
+     * now, so a capture never photographs a direct-blit fallback frame. Returns the census; the
+     * caller then waits for `building === 0`. Dev/instrument only. */
+    __s41DispWarm: function () {
+      if (s41()) { s41DispScanWanted = false; s41DispScan(); s41DispDrain(1e9); }
+      return s41DispCensus();
+    },
     __castVariant: function (v) {
       if (v !== undefined) {
         castVariant = v || null;
@@ -5273,6 +5663,7 @@
                chromaMul: S41_RIM_CHROMA_MUL, chromaAdd: S41_RIM_CHROMA_ADD, dL: S41_RIM_DL,
                alpha: S41_RIM_ALPHA, bands: LAVA_BOUNCE_BANDS.slice(), fill: s41RimFill },
         layersOff: layersOff, drawnArmed: s41DrawnOn,
+        dispCache: s41DispCensus(),
         built: C ? C.__built() : null,
         ready: !!(C && s41() && (function () {
           for (var j in S41_GHOST_FIGURES) if (!s41Ready(s41Figure(+j))) return false;

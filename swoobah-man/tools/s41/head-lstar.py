@@ -91,7 +91,7 @@ def main():
         rect = cap['ghostRect'][f]
         # the root is the FIGURE's own, straight off the record the paint wrote - cyan's row in the
         # manifest is not violet's, and this file must work for whichever figure was captured
-        rx, ry = d['root']
+        rx, ry = d.get('rootBoard') or d['root']      # S44: the 1x BOARD root (2x sheets carry a 2x `root`)
         cx, cy = rect[0] + rx * k, rect[1] + ry * k
         # the crop window, recomputed exactly as tools/s41/build-live-media.py does
         x0 = max(0, min(W - cw, int(round(cx - cw / 2.0))))
