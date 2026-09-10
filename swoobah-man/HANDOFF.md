@@ -178,6 +178,49 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# 🟪 SESSION 44 CLOSE (2026-09-10) — ZERO-CONTEXT BRIEF FOR THE NEXT FABLE 5.1 SESSION. Read this first, top to bottom. THE SMOOTHNESS BAKE IS ON THE PAGE; TIM HAS NOT ANSWERED.
+
+## 0 · Where the work stands in one paragraph
+Tim (S44 rulings, block below): violet approved with +12 L*; contrast ≥ 2.0 vs lane stone for every figure; hover 3 / bob ±2 full ghosts; darts on the eye; and BEFORE pink a smoothness round as a BAKE rule (30 fps, 2× scaled in the engine through a base-size cache with smoothing, curves as cast-config constants, move_in/move_out, gates unchanged). ALL BUILT: rig bake `2d9dd554` (both figures 30 fps / 2×, curves measured on the sheets: wave lag 101.7 / 80.5 ms, eye drag 60.1 / 39.9 ms, reversal squash dip 3.6 rig, bezier ease-out, move_in/move_out 3 cells; violet +12 L* on body AND hem, contrast 2.279 / 2.042 vs the lighter posed plate; own-instrument gates 13/13 both; `sheets-move50/` = the 40-cell / 50 fps move variant for Tim's pick), engine `2d2eb42f` (display cache 70.8 MB at desktop, fps parity, per-sheet fps, move_in on the first pick after ghostsInit / move_out on strike arrival (hidden under power), a PRE-EXISTING rim-under-flip bug fixed, installer on the rig's schema, LB4 restated with reversal guards, old captures preserved, old-vs-new evidence built). Page REPUBLISHED in place: **https://claude.ai/code/artifact/15907b45-8659-4506-8b35-f72e8dfea70c** (builder `tools/s41/build-artifact-smooth-s44.py`): cyan and violet OLD (12 fps / 1×) against NEW (30 fps / 2×) live on the board + 4× crop strips (old violet L* 40 vs new 51 measured on the crops), the curves table, the gates table. Verifier round 5 (`output/verify-s42/VERDICT-5.md`) — see the line appended below. Engine default is still `s38`; s38 byte-identical to HEAD on every run (verifier + orchestrator's own).
+
+## 1 · ASK TIM FIRST (Dutch, one message)
+1. **Smoothness-bake goedgekeurd** (oud tegen nieuw op de pagina)? Ja → pink met het nieuwe recept.
+2. **Move: 24 cellen @ 30 fps** (gebouwd, de 0,8 s / 2-tegel loop) of **40 cellen @ 50 fps** (ook gebakken, `sheets-move50/`)? "40 cellen" over 0,8 s ís 50 fps.
+3. **move_out is onzichtbaar in het spel**: hij wordt gestempeld bij aankomst op de thief, maar `power` (de strike-clip, 500 ms) gaat vóór. Moet het afremmen zichtbaar zijn vóór de klap (dan verliest power 100 ms), of blijft dit zo?
+4. **Cache 71 MB op desktop** (16 maten per figuur over het perspectief; rims zijn 43 %). Akkoord, of rims op halve resolutie (~15 MB minder, één geschaalde blit per band; raakt LB4)?
+Smaller, only if he asks: violet clears 2.0 by 0.04 on the lighter stone (2.66 on the darker; +14 would give 2.11 — +12 is his number); cyan live frames 12–14 read 1.95–2.00 on plain stone with the new bake (was 2.0+); the reversal squash dips the crown 3.6 rig px for 2 cells by his own numbers.
+
+## 2 · Learnings this session (pink inherits)
+1. **A 2 Hz bob at 12 fps reads 5 px for a 6 px bob** (samples at sin(kπ/3)); at 30 fps every figure samples its peaks — 30 fps is the bake rate now, fps per sheet in the manifest.
+2. **"Move 40 cellen" and "move = 0,8 s" cannot both hold at 30 fps** (40 cells / 0.8 s = 50 fps). Bake both, ask.
+3. **Eye drag with its t=0 value subtracted lifts the face by A·sin(2π·lag/T) over the loop** (cyan 1.10 rig, violet 1.93); document it, it is the price of t=0 = mean.
+4. **The reversal squash pivots at the ground, so scaleY 0.96 dips the crown 3.6 rig px** — report it separately from the head-top law; it is Tim's number.
+5. **Levels on the body alone leaves the hem behind** (14 L* step at the wave-root seam): the +12 goes on body AND bottom-wave.
+6. **The contrast reference must be the plate that makes the rule bite**: ghosts are lighter than both stones, so the LIGHTER plate is the honest reference (the darker one flatters).
+7. **The rig's sheets.json schema is `cell_px`/`root_in_cell_px` (pixels) and `cell`/`root_in_cell` (board)**; an installer that assumes `cell` = pixels halves the board cell again (violet 30×31). The PNG size is the arbiter; blink_clip must come out positive.
+8. **A rim chosen in screen space and drawn inside a mirror lands on the wrong side of a flipped sprite** — pre-existing since S43; select in draw space (`if (flip && horiz) sgn = -sgn`). Probe: `_probe-rim-flip.mjs` (down / right / LEFT on two squares with magma on opposite sides).
+9. **A display cache keyed on the drifted size thrashes on the 0.5 % camera breath**; key on the drift-free width (boardxl's pellet/lantern idiom), width only, height by aspect.
+10. **puppeteer `waitForFunction` polls on rAF — after stubbing rAF pass `polling: N`**; and a paint helper must reset ALL actors or the canvas becomes paint-order-dependent through the other ghost.
+11. **An LB "red by < 0.01" can be the wrong term**: print unrounded values per term; the LB4 red was hue −0.1° (8-bit noise) against a strict > 0, not b*.
+12. **Opus session caps kill background builders mid-task**; relaunch on Fable with an audit-first brief (`git diff` the on-disk state, redo nothing that is correct) — both S44 halves recovered that way with no rework.
+13. **`_seq/` render scratch (100+ MB per figure) must never be tracked**; `.gitignore` in output/spine-s41 now covers `_seq*/`.
+
+## 3 · What to do next, in order (after Tim's answers)
+1. Apply the move pick (24 @ 30 or 40 @ 50: installer + manifest + `_qa` re-measure), the move_out precedence if he wants braking visible, the cache lever if he wants it.
+2. **Pink** with the NEW recipe end to end: cut + inpaint (inpainter method; pink has the brow per the brief, measure its own constants), rig from cast-config (brow pop at each bob peak with ease-out, grin stretch, move ±3° dance rotation — re-derive lean.comp_ty), bake 30 fps / 2×, curves, move_in/out, contrast ≥ 2.0, own-instrument gates, install (schema!), wire (index 2, blink 4.8 s), verifier round, old-vs-new not needed (no old pink) — live + posed on the board, page section, Tim.
+3. Then white (squash 1.08/0.94 is the brief's number but a ground-pivot scaleY moves the crown ±3.6 board px — build it as width + a crown scale about mid-figure and show him), thief, warden.
+4. Parked: `g.step += 1` move-phase jump on a travel-free restart; cyan live f12–14 at 1.95–2.00 on stone with the new bake (the 2× rim edge is softer: LB4 db* 0.247 vs 0.3 on 1×).
+
+## 4 · Run-book additions
+```
+python tools/s41/cast-s41-install.py          # rig schema: cell_px/root_in_cell_px = px, cell/root_in_cell = board; md5-verify after
+node tools/s41/_probe-rim-flip.mjs [GHOST=1]   # rim on the lava side under the flip
+node tools/s41/_probe-s44.mjs                  # cache/frame-pick/move_in-out/purity evidence
+node tools/s41/live-capture.mjs ["" posed] ; GHOST=1 ... ; DISP_OFF=1 ... (control)
+python tools/s41/build-old-vs-new.py [fig] [posed]   # refuses NULL RUN; old half = output/live-s41/old-1x12fps/
+python tools/s41/build-artifact-smooth-s44.py  # -> artifact-cyan.html; Artifact tool with url=15907b45-...
+```
+
 # 🟪 SESSION 44 (2026-09-10) — TIM'S ANSWERS ON VIOLET + THE SMOOTHNESS ROUND (a BAKE rule for cyan and violet, before pink) — in progress
 
 Tim, verbatim in substance (2026-09-10):
