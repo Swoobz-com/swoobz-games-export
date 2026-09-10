@@ -1,0 +1,306 @@
+{
+ "cell": "desktop-1x-s38",
+ "rep": 2,
+ "url": "http://127.0.0.1:5188/boardxl.html?cast=s38",
+ "viewport": {
+  "w": 1600,
+  "h": 900,
+  "dpr": 1,
+  "isMobile": false
+ },
+ "cpuThrottleRate": 1,
+ "chromeExeBeforeLaunch": 26,
+ "startedAt": "2026-09-10T10:18:01.287Z",
+ "headed": true,
+ "errors": [],
+ "variant": "",
+ "displayRefresh": {
+  "medianDeltaMs": 16.600000000000136,
+  "hz": 60
+ },
+ "throttleCheck": {
+  "busyN": 24000000,
+  "rate1Ms": 47.6,
+  "rateNMs": 46.2,
+  "ratio": 0.97,
+  "where": "about:blank before navigation"
+ },
+ "readyMs": 1729,
+ "throttleCheckAfter": {
+  "rateNMs": 49.2,
+  "ratioVsRate1Before": 1.03,
+  "where": "game page after the run"
+ },
+ "measurement": {
+  "windowMs": 10000,
+  "warmupMs": 1000,
+  "framesTotalCollected": 2176,
+  "collectorDropped": 0,
+  "rafDeltaMs": {
+   "n": 2041,
+   "mean": 4.91,
+   "median": 3.3,
+   "p95": 14,
+   "p99": 15.2,
+   "max": 32,
+   "min": 1,
+   "over16_7": 8,
+   "over33_4": 0
+  },
+  "rafTimestampDeltaMs_crosscheck": {
+   "p95": 17.1,
+   "mean": 4.9
+  },
+  "effectiveHz": 203.67,
+  "measuredSpanMs": 10017.6,
+  "ourMs": {
+   "n": 2041,
+   "mean": 2.96,
+   "median": 2.7,
+   "p95": 5.9,
+   "p99": 8.7,
+   "max": 31.9,
+   "min": 1,
+   "over16_7": 3,
+   "over33_4": 0
+  },
+  "updateMs": {
+   "n": 2041,
+   "mean": 0.01,
+   "median": 0,
+   "p95": 0,
+   "p99": 0.2,
+   "max": 0.7,
+   "min": 0,
+   "over16_7": 0,
+   "over33_4": 0
+  },
+  "boardDrawMs": {
+   "n": 2041,
+   "mean": 1.74,
+   "median": 1.4,
+   "p95": 5.3,
+   "p99": 7.9,
+   "max": 17.3,
+   "min": 0.9,
+   "over16_7": 1,
+   "over33_4": 0
+  },
+  "castDrawMs": {
+   "n": 2041,
+   "mean": 1.18,
+   "median": 1.4,
+   "p95": 2.7,
+   "p99": 4.2,
+   "max": 30.1,
+   "min": 0,
+   "over16_7": 2,
+   "over33_4": 0
+  },
+  "loopPauses": [],
+  "warmupBurst": {
+   "frames": 73,
+   "rafDeltaMs": {
+    "n": 73,
+    "mean": 13.27,
+    "median": 16.5,
+    "p95": 17.1,
+    "p99": 17.3,
+    "max": 17.3,
+    "min": 1.5,
+    "over16_7": 17,
+    "over33_4": 0
+   },
+   "ourMs": {
+    "n": 73,
+    "mean": 1.79,
+    "median": 1.8,
+    "p95": 2.3,
+    "p99": 3.3,
+    "max": 3.3,
+    "min": 1.1,
+    "over16_7": 0,
+    "over33_4": 0
+   }
+  },
+  "histogramRafDelta": {
+   "bins": [
+    0,
+    346,
+    489,
+    376,
+    183,
+    80,
+    85,
+    97,
+    83,
+    68,
+    52,
+    28,
+    21,
+    26,
+    70,
+    29,
+    0,
+    0,
+    3,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    2,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tail": 0
+  },
+  "histogramOur": {
+   "bins": [
+    0,
+    573,
+    646,
+    465,
+    200,
+    55,
+    41,
+    31,
+    13,
+    7,
+    2,
+    1,
+    0,
+    2,
+    2,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tail": 0
+  },
+  "gate": {
+   "p95LimitMs": 16.7,
+   "pass": true
+  }
+ },
+ "play": {
+  "col": 31,
+  "row": 24,
+  "eaten": 29,
+  "phase": "runup",
+  "restarts": 0,
+  "roundEndsAtMs": [],
+  "setWantCalls": 25,
+  "steerLogHead": [
+   [
+    2509,
+    28,
+    23,
+    "down"
+   ],
+   [
+    2666,
+    28,
+    23,
+    "right"
+   ],
+   [
+    3104,
+    31,
+    23,
+    "up"
+   ],
+   [
+    4154,
+    36,
+    21,
+    "down"
+   ],
+   [
+    4304,
+    36,
+    22,
+    "right"
+   ],
+   [
+    6265,
+    48,
+    23,
+    "up"
+   ],
+   [
+    6719,
+    48,
+    20,
+    "down"
+   ],
+   [
+    6866,
+    48,
+    21,
+    "right"
+   ],
+   [
+    7162,
+    48,
+    23,
+    "down"
+   ],
+   [
+    7304,
+    48,
+    23,
+    "down"
+   ],
+   [
+    7461,
+    48,
+    23,
+    "down"
+   ],
+   [
+    7603,
+    48,
+    23,
+    "right"
+   ]
+  ]
+ },
+ "valid": true,
+ "validNote": "ok"
+}

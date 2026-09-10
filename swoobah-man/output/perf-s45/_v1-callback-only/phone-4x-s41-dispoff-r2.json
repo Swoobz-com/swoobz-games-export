@@ -1,0 +1,350 @@
+{
+ "cell": "phone-4x-s41-dispoff",
+ "rep": 2,
+ "url": "http://127.0.0.1:5188/boardxl.html?cast=s41&disp=off",
+ "viewport": {
+  "w": 412,
+  "h": 915,
+  "dpr": 2.625,
+  "isMobile": true
+ },
+ "cpuThrottleRate": 4,
+ "chromeExeBeforeLaunch": 30,
+ "startedAt": "2026-09-10T10:21:54.787Z",
+ "headed": true,
+ "errors": [],
+ "variant": "",
+ "displayRefresh": {
+  "medianDeltaMs": 16.699999999999932,
+  "hz": 60
+ },
+ "throttleCheck": {
+  "busyN": 24000000,
+  "rate1Ms": 48.7,
+  "rateNMs": 204.7,
+  "ratio": 4.2,
+  "where": "about:blank before navigation"
+ },
+ "readyMs": 9366,
+ "dispCacheBeforeRound": {
+  "built": 0,
+  "totalMb": 0,
+  "building": 0,
+  "queued": 0,
+  "figures": {
+   "cyan": {
+    "scale": 2,
+    "cached": 0,
+    "records": 0,
+    "mb": 0,
+    "sizes": 0
+   },
+   "violet": {
+    "scale": 2,
+    "cached": 0,
+    "records": 0,
+    "mb": 0,
+    "sizes": 0
+   }
+  }
+ },
+ "dispCacheAfter": {
+  "built": 0,
+  "totalMb": 0,
+  "building": 0,
+  "queued": 0,
+  "figures": {
+   "cyan": {
+    "scale": 2,
+    "cached": 0,
+    "records": 0,
+    "mb": 0,
+    "sizes": 0
+   },
+   "violet": {
+    "scale": 2,
+    "cached": 0,
+    "records": 0,
+    "mb": 0,
+    "sizes": 0
+   }
+  }
+ },
+ "throttleCheckAfter": {
+  "rateNMs": 220.6,
+  "ratioVsRate1Before": 4.53,
+  "where": "game page after the run"
+ },
+ "measurement": {
+  "windowMs": 10000,
+  "warmupMs": 1000,
+  "framesTotalCollected": 871,
+  "collectorDropped": 0,
+  "rafDeltaMs": {
+   "n": 766,
+   "mean": 13.07,
+   "median": 10.6,
+   "p95": 25.6,
+   "p99": 52.8,
+   "max": 163.8,
+   "min": 1.5,
+   "over16_7": 167,
+   "over33_4": 19
+  },
+  "rafTimestampDeltaMs_crosscheck": {
+   "p95": 49.8,
+   "mean": 13.03
+  },
+  "effectiveHz": 76.51,
+  "measuredSpanMs": 10011.6,
+  "ourMs": {
+   "n": 766,
+   "mean": 9.42,
+   "median": 7.3,
+   "p95": 19.6,
+   "p99": 42.7,
+   "max": 156.2,
+   "min": 1.5,
+   "over16_7": 53,
+   "over33_4": 11
+  },
+  "updateMs": {
+   "n": 766,
+   "mean": 0.04,
+   "median": 0,
+   "p95": 0.2,
+   "p99": 0.5,
+   "max": 6.6,
+   "min": 0,
+   "over16_7": 0,
+   "over33_4": 0
+  },
+  "boardDrawMs": {
+   "n": 766,
+   "mean": 6.51,
+   "median": 5.9,
+   "p95": 10.9,
+   "p99": 20.9,
+   "max": 45.4,
+   "min": 1.2,
+   "over16_7": 10,
+   "over33_4": 1
+  },
+  "castDrawMs": {
+   "n": 766,
+   "mean": 2.54,
+   "median": 0.9,
+   "p95": 8.2,
+   "p99": 22,
+   "max": 150.4,
+   "min": 0.1,
+   "over16_7": 12,
+   "over33_4": 4
+  },
+  "loopPauses": [],
+  "warmupBurst": {
+   "frames": 60,
+   "rafDeltaMs": {
+    "n": 60,
+    "mean": 16.61,
+    "median": 16.6,
+    "p95": 17.6,
+    "p99": 22.6,
+    "max": 22.6,
+    "min": 11,
+    "over16_7": 27,
+    "over33_4": 0
+   },
+   "ourMs": {
+    "n": 60,
+    "mean": 6.27,
+    "median": 6.1,
+    "p95": 9.1,
+    "p99": 10.7,
+    "max": 10.7,
+    "min": 1.8,
+    "over16_7": 0,
+    "over33_4": 0
+   }
+  },
+  "histogramRafDelta": {
+   "bins": [
+    0,
+    1,
+    1,
+    4,
+    12,
+    59,
+    101,
+    78,
+    54,
+    46,
+    42,
+    34,
+    34,
+    27,
+    30,
+    21,
+    88,
+    27,
+    18,
+    8,
+    12,
+    9,
+    4,
+    6,
+    6,
+    8,
+    4,
+    3,
+    1,
+    3,
+    2,
+    3,
+    1,
+    0,
+    0,
+    2,
+    1,
+    1,
+    0,
+    1
+   ],
+   "tail": 14
+  },
+  "histogramOur": {
+   "bins": [
+    0,
+    1,
+    2,
+    6,
+    26,
+    106,
+    182,
+    125,
+    105,
+    56,
+    36,
+    13,
+    16,
+    16,
+    7,
+    8,
+    8,
+    8,
+    4,
+    4,
+    4,
+    6,
+    2,
+    2,
+    2,
+    3,
+    2,
+    1,
+    0,
+    1,
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tail": 10
+  },
+  "gate": {
+   "p95LimitMs": 16.7,
+   "pass": false
+  }
+ },
+ "play": {
+  "col": 5,
+  "row": 12,
+  "eaten": 50,
+  "phase": "game",
+  "restarts": 0,
+  "roundEndsAtMs": [],
+  "setWantCalls": 19,
+  "steerLogHead": [
+   [
+    10270,
+    28,
+    23,
+    "down"
+   ],
+   [
+    10409,
+    28,
+    23,
+    "right"
+   ],
+   [
+    10559,
+    29,
+    23,
+    "up"
+   ],
+   [
+    11608,
+    31,
+    18,
+    "down"
+   ],
+   [
+    11763,
+    31,
+    19,
+    "right"
+   ],
+   [
+    11896,
+    31,
+    20,
+    "down"
+   ],
+   [
+    12982,
+    31,
+    27,
+    "right"
+   ],
+   [
+    14307,
+    39,
+    27,
+    "down"
+   ],
+   [
+    14602,
+    41,
+    27,
+    "down"
+   ],
+   [
+    16209,
+    50,
+    27,
+    "down"
+   ],
+   [
+    16581,
+    52,
+    27,
+    "right"
+   ],
+   [
+    17207,
+    55,
+    27,
+    "right"
+   ]
+  ]
+ },
+ "valid": true,
+ "validNote": "ok"
+}
