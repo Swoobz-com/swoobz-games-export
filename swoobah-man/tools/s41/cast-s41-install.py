@@ -86,10 +86,26 @@ def norm(figdir, sheetdir, figname):
             secs = frames / fps
         loop = v.get('loop')
         if loop is None:
+            # S44: move_in / move_out are ONE-SHOTS like turn and blink
             loop = clip in ('idle', 'move', 'power')
+        # S44: the rigs bake at 2x. `scale` is per sheet or per figure; the BOARD numbers are what
+        # the engine scales by, so both are written out and neither is inferred at draw time. A
+        # sheets.json that states its own board equivalents wins over the division.
+        sc = float(v.get('scale') or d.get('scale') or 1)
+        cell_board = v.get('cell_board') or d.get('cell_board')
+        root_board = v.get('root_board') or d.get('root_board')
+        if isinstance(root_board, dict):
+            root_board = [root_board['x'], root_board['y']]
+        if not cell_board:
+            cell_board = [cell[0] / sc, cell[1] / sc]
+        if not root_board:
+            root_board = [root[0] / sc, root[1] / sc]
         out.setdefault(clip, {})[skin] = {
             'file': figname + '/' + name,
             'anim': v.get('anim'),
+            'scale': sc,
+            'cell_board': [round(float(cell_board[0]), 4), round(float(cell_board[1]), 4)],
+            'root_board': [round(float(root_board[0]), 4), round(float(root_board[1]), 4)],
             'frames': frames,
             'loop': bool(loop),
             'loop_seconds': round(secs, 6) if secs else None,
@@ -117,8 +133,9 @@ def blink_clips(d, eyes, clips):
         if not lids or skin not in (clips.get('blink') or {}):
             continue
         rec = clips['blink'][skin]
-        fx = rec['root'][0] - board_px / 2.0
-        fy = rec['root'][1] - hover - board_px
+        # S44: in BOARD px - blink_clip is consumed by the engine against cell_board / root_board
+        fx = rec['root_board'][0] - board_px / 2.0
+        fy = rec['root_board'][1] - hover - board_px
         bb = [b['board_x_y_w_h_from_top_left'] for b in lids]
         x0 = min(b[0] for b in bb) + fx
         y0 = min(b[1] for b in bb) + fy
@@ -126,8 +143,8 @@ def blink_clips(d, eyes, clips):
         y1 = max(b[1] + b[3] for b in bb) + fy
         x0 = max(0.0, x0 - BLINK_PAD_PX)
         y0 = max(0.0, y0 - BLINK_PAD_PX)
-        x1 = min(float(rec['cell'][0]), x1 + BLINK_PAD_PX)
-        y1 = min(float(rec['cell'][1]), y1 + BLINK_PAD_PX)
+        x1 = min(float(rec['cell_board'][0]), x1 + BLINK_PAD_PX)
+        y1 = min(float(rec['cell_board'][1]), y1 + BLINK_PAD_PX)
         out[skin] = [round(x0, 3), round(y0, 3), round(x1 - x0, 3), round(y1 - y0, 3)]
     return out
 
@@ -148,9 +165,15 @@ def install(figdir, sheetdir, figname, man):
         shutil.copy2(eyes_src, os.path.join(DST, figname, 'eyes.json'))
     cells = set(tuple(s['cell']) for c in clips.values() for s in c.values())
     roots = set(tuple(s['root']) for c in clips.values() for s in c.values())
+    cellsb = set(tuple(s['cell_board']) for c in clips.values() for s in c.values())
+    rootsb = set(tuple(s['root_board']) for c in clips.values() for s in c.values())
+    scales = set(s['scale'] for c in clips.values() for s in c.values())
     man['figures'][figname] = {
         'cell': list(sorted(cells)[0]) if len(cells) == 1 else None,
         'root': list(sorted(roots)[0]) if len(roots) == 1 else None,
+        'cell_board': list(sorted(cellsb)[0]) if len(cellsb) == 1 else None,
+        'root_board': list(sorted(rootsb)[0]) if len(rootsb) == 1 else None,
+        'scale': sorted(scales)[0] if len(scales) == 1 else None,
         'uniform_cell': len(cells) == 1,
         'board_px_tall': d.get('board_px') or 45,
         'hover_board_px': d.get('hover_mean_board_px') or d.get('hover_board_px') or 0,
@@ -160,8 +183,10 @@ def install(figdir, sheetdir, figname, man):
         'blink_clip': blink_clips(d, eyes, clips),
         'clips': clips,
     }
-    print('%-12s %2d sheets  <- %-14s clips=%s  cell=%s root=%s eyes=%s blink_clip=%s'
-          % (figname, n, sheetdir, ','.join(sorted(clips)), sorted(cells), sorted(roots),
+    print('%-12s %2d sheets  <- %-14s clips=%s  scale=%s'
+          % (figname, n, sheetdir, ','.join(sorted(clips)), sorted(scales)))
+    print('             cell=%s (board %s)  root=%s (board %s)  eyes=%s  blink_clip=%s'
+          % (sorted(cells), sorted(cellsb), sorted(roots), sorted(rootsb),
              bool(eyes), man['figures'][figname]['blink_clip']))
 
 

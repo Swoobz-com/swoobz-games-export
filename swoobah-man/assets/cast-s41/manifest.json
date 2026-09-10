@@ -3,22 +3,26 @@
   "cyan": {
    "blink_clip": {
     "front": [
-     14.696,
-     9.272,
-     30.087,
-     13.543
+     0.0,
+     0.0,
+     29.783,
+     -3.185
     ],
     "side": [
-     16.446,
-     9.272,
-     30.087,
-     13.543
+     1.446,
+     0.0,
+     28.554,
+     -3.185
     ]
    },
    "board_px_tall": 45,
    "cell": [
     60,
     56
+   ],
+   "cell_board": [
+    30.0,
+    28.0
    ],
    "clips": {
     "blink": {
@@ -27,6 +31,10 @@
       "cell": [
        60,
        56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
       ],
       "file": "cyan/blink-front.png",
       "fps": 25.0,
@@ -36,13 +44,22 @@
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      },
      "side": {
       "anim": "blink",
       "cell": [
        60,
        56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
       ],
       "file": "cyan/blink-side.png",
       "fps": 25.0,
@@ -52,7 +69,12 @@
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      }
     },
     "idle": {
@@ -62,15 +84,24 @@
        60,
        56
       ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
       "file": "cyan/idle-back.png",
-      "fps": 12.0,
-      "frames": 12,
+      "fps": 30.0,
+      "frames": 30,
       "loop": true,
       "loop_seconds": 1.0,
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      },
      "front": {
       "anim": "idle",
@@ -78,15 +109,24 @@
        60,
        56
       ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
       "file": "cyan/idle-front.png",
-      "fps": 12.0,
-      "frames": 12,
+      "fps": 30.0,
+      "frames": 30,
       "loop": true,
       "loop_seconds": 1.0,
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      },
      "side": {
       "anim": "idle",
@@ -94,15 +134,24 @@
        60,
        56
       ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
       "file": "cyan/idle-side.png",
-      "fps": 12.0,
-      "frames": 12,
+      "fps": 30.0,
+      "frames": 30,
       "loop": true,
       "loop_seconds": 1.0,
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      }
     },
     "move": {
@@ -112,15 +161,24 @@
        60,
        56
       ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
       "file": "cyan/move-back.png",
-      "fps": 20.0,
-      "frames": 16,
+      "fps": 30.0,
+      "frames": 24,
       "loop": true,
       "loop_seconds": 0.8,
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      },
      "front": {
       "anim": "move-front",
@@ -128,15 +186,24 @@
        60,
        56
       ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
       "file": "cyan/move-front.png",
-      "fps": 20.0,
-      "frames": 16,
+      "fps": 30.0,
+      "frames": 24,
       "loop": true,
       "loop_seconds": 0.8,
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      },
      "side": {
       "anim": "move",
@@ -144,15 +211,178 @@
        60,
        56
       ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
       "file": "cyan/move-side.png",
-      "fps": 20.0,
-      "frames": 16,
+      "fps": 30.0,
+      "frames": 24,
       "loop": true,
       "loop_seconds": 0.8,
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
+     }
+    },
+    "move_in": {
+     "back": {
+      "anim": "move_in-back",
+      "cell": [
+       60,
+       56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
+      "file": "cyan/move_in-back.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       52.0
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
+     },
+     "front": {
+      "anim": "move_in-front",
+      "cell": [
+       60,
+       56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
+      "file": "cyan/move_in-front.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       52.0
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
+     },
+     "side": {
+      "anim": "move_in",
+      "cell": [
+       60,
+       56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
+      "file": "cyan/move_in-side.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       52.0
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
+     }
+    },
+    "move_out": {
+     "back": {
+      "anim": "move_out-back",
+      "cell": [
+       60,
+       56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
+      "file": "cyan/move_out-back.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       52.0
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
+     },
+     "front": {
+      "anim": "move_out-front",
+      "cell": [
+       60,
+       56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
+      "file": "cyan/move_out-front.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       52.0
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
+     },
+     "side": {
+      "anim": "move_out",
+      "cell": [
+       60,
+       56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
+      ],
+      "file": "cyan/move_out-side.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       52.0
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      }
     },
     "power": {
@@ -161,6 +391,10 @@
       "cell": [
        60,
        56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
       ],
       "file": "cyan/power-back.png",
       "fps": 30.0,
@@ -170,13 +404,22 @@
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      },
      "front": {
       "anim": "power",
       "cell": [
        60,
        56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
       ],
       "file": "cyan/power-front.png",
       "fps": 30.0,
@@ -186,13 +429,22 @@
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      },
      "side": {
       "anim": "power",
       "cell": [
        60,
        56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
       ],
       "file": "cyan/power-side.png",
       "fps": 30.0,
@@ -202,7 +454,12 @@
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      }
     },
     "turn": {
@@ -211,6 +468,10 @@
       "cell": [
        60,
        56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
       ],
       "file": "cyan/turn-back.png",
       "fps": 25.0,
@@ -220,13 +481,22 @@
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      },
      "front": {
       "anim": "turn",
       "cell": [
        60,
        56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
       ],
       "file": "cyan/turn-front.png",
       "fps": 25.0,
@@ -236,13 +506,22 @@
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      },
      "side": {
       "anim": "turn",
       "cell": [
        60,
        56
+      ],
+      "cell_board": [
+       30.0,
+       28.0
       ],
       "file": "cyan/turn-side.png",
       "fps": 25.0,
@@ -252,7 +531,12 @@
       "root": [
        30.0,
        52.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       26.0
+      ],
+      "scale": 2.0
      }
     }
    },
@@ -262,6 +546,11 @@
     30.0,
     52.0
    ],
+   "root_board": [
+    15.0,
+    26.0
+   ],
+   "scale": 2.0,
    "source": "output/spine-s41/cyan/sheets",
    "uniform_cell": true,
    "walk_cycle_tiles": 2
@@ -269,22 +558,26 @@
   "violet": {
    "blink_clip": {
     "front": [
-     16.082,
-     10.441,
+     1.082,
+     0.0,
      26.933,
-     16.732
+     -0.327
     ],
     "side": [
-     17.982,
-     10.441,
+     2.982,
+     0.0,
      26.932,
-     16.732
+     -0.327
     ]
    },
    "board_px_tall": 45,
    "cell": [
     60,
     62
+   ],
+   "cell_board": [
+    30.0,
+    31.0
    ],
    "clips": {
     "blink": {
@@ -294,6 +587,10 @@
        60,
        62
       ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
       "file": "violet/blink-front.png",
       "fps": 25.0,
       "frames": 3,
@@ -302,13 +599,22 @@
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      },
      "side": {
       "anim": "blink",
       "cell": [
        60,
        62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
       ],
       "file": "violet/blink-side.png",
       "fps": 25.0,
@@ -318,7 +624,12 @@
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      }
     },
     "idle": {
@@ -328,15 +639,24 @@
        60,
        62
       ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
       "file": "violet/idle-back.png",
-      "fps": 16.0,
-      "frames": 16,
+      "fps": 30.0,
+      "frames": 30,
       "loop": true,
       "loop_seconds": 1.0,
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      },
      "front": {
       "anim": "idle",
@@ -344,15 +664,24 @@
        60,
        62
       ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
       "file": "violet/idle-front.png",
-      "fps": 16.0,
-      "frames": 16,
+      "fps": 30.0,
+      "frames": 30,
       "loop": true,
       "loop_seconds": 1.0,
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      },
      "side": {
       "anim": "idle",
@@ -360,15 +689,24 @@
        60,
        62
       ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
       "file": "violet/idle-side.png",
-      "fps": 16.0,
-      "frames": 16,
+      "fps": 30.0,
+      "frames": 30,
       "loop": true,
       "loop_seconds": 1.0,
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      }
     },
     "move": {
@@ -378,15 +716,24 @@
        60,
        62
       ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
       "file": "violet/move-back.png",
-      "fps": 20.0,
-      "frames": 16,
+      "fps": 30.0,
+      "frames": 24,
       "loop": true,
       "loop_seconds": 0.8,
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      },
      "front": {
       "anim": "move-front",
@@ -394,15 +741,24 @@
        60,
        62
       ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
       "file": "violet/move-front.png",
-      "fps": 20.0,
-      "frames": 16,
+      "fps": 30.0,
+      "frames": 24,
       "loop": true,
       "loop_seconds": 0.8,
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      },
      "side": {
       "anim": "move",
@@ -410,15 +766,178 @@
        60,
        62
       ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
       "file": "violet/move-side.png",
-      "fps": 20.0,
-      "frames": 16,
+      "fps": 30.0,
+      "frames": 24,
       "loop": true,
       "loop_seconds": 0.8,
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
+     }
+    },
+    "move_in": {
+     "back": {
+      "anim": "move_in-back",
+      "cell": [
+       60,
+       62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
+      "file": "violet/move_in-back.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       58.0
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
+     },
+     "front": {
+      "anim": "move_in-front",
+      "cell": [
+       60,
+       62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
+      "file": "violet/move_in-front.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       58.0
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
+     },
+     "side": {
+      "anim": "move_in",
+      "cell": [
+       60,
+       62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
+      "file": "violet/move_in-side.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       58.0
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
+     }
+    },
+    "move_out": {
+     "back": {
+      "anim": "move_out-back",
+      "cell": [
+       60,
+       62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
+      "file": "violet/move_out-back.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       58.0
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
+     },
+     "front": {
+      "anim": "move_out-front",
+      "cell": [
+       60,
+       62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
+      "file": "violet/move_out-front.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       58.0
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
+     },
+     "side": {
+      "anim": "move_out",
+      "cell": [
+       60,
+       62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
+      "file": "violet/move_out-side.png",
+      "fps": 30.0,
+      "frames": 3,
+      "loop": false,
+      "loop_seconds": 0.1,
+      "root": [
+       30.0,
+       58.0
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      }
     },
     "power": {
@@ -428,6 +947,10 @@
        60,
        62
       ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
       "file": "violet/power-back.png",
       "fps": 30.0,
       "frames": 12,
@@ -436,13 +959,22 @@
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      },
      "front": {
       "anim": "power",
       "cell": [
        60,
        62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
       ],
       "file": "violet/power-front.png",
       "fps": 30.0,
@@ -452,13 +984,22 @@
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      },
      "side": {
       "anim": "power",
       "cell": [
        60,
        62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
       ],
       "file": "violet/power-side.png",
       "fps": 30.0,
@@ -468,7 +1009,12 @@
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      }
     },
     "turn": {
@@ -478,6 +1024,10 @@
        60,
        62
       ],
+      "cell_board": [
+       30.0,
+       31.0
+      ],
       "file": "violet/turn-back.png",
       "fps": 25.0,
       "frames": 3,
@@ -486,13 +1036,22 @@
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      },
      "front": {
       "anim": "turn",
       "cell": [
        60,
        62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
       ],
       "file": "violet/turn-front.png",
       "fps": 25.0,
@@ -502,13 +1061,22 @@
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      },
      "side": {
       "anim": "turn",
       "cell": [
        60,
        62
+      ],
+      "cell_board": [
+       30.0,
+       31.0
       ],
       "file": "violet/turn-side.png",
       "fps": 25.0,
@@ -518,16 +1086,26 @@
       "root": [
        30.0,
        58.0
-      ]
+      ],
+      "root_board": [
+       15.0,
+       29.0
+      ],
+      "scale": 2.0
      }
     }
    },
    "eyes": "violet/eyes.json",
-   "hover_board_px": 4.5,
+   "hover_board_px": 3.0,
    "root": [
     30.0,
     58.0
    ],
+   "root_board": [
+    15.0,
+    29.0
+   ],
+   "scale": 2.0,
    "source": "output/spine-s41/violet/sheets",
    "uniform_cell": true,
    "walk_cycle_tiles": 2

@@ -1,5 +1,70 @@
 # SPINE S41 · VIOLET — the nervous ghost
 
+---
+
+## 0. S44 (2026-09-10) — TIM'S RULINGS + THE SMOOTHNESS BAKE
+
+Tim (HANDOFF 🟪 SESSION 44): **violet approved with +12 L* on the body** (levels, hue fixed) · **hover 3,
+bob ±2 for the full ghosts** (the S42 hover conflict in §3 below is retired — read §3 as history) ·
+**darts on the eye** · every figure **≥ 2.0 against lane stone** · then the smoothness bake (30 fps,
+2×, curves, `move_in` / `move_out`). Where this section and §2–§9 disagree, **this section wins**.
+Build: `python _build.py` (byte-identical to cyan's bar `FIGURE`; the brows / darts / jerk switch on
+from the config) → spine MCP (20 sequences + setup, scale 8, **960×1024**; the tile-scale frame at
+**scale 9.411 = 1/S_violet**, not cyan's 9.611) → `_deliver.py` → `_gates.py` → `_contrast.py`.
+
+### what changed
+
+| | S42 | S44 |
+|---|---|---|
+| hover / bob | 9.0 mean / ±6.0 (the override) | **6.0 mean / ±4.0 (Tim), 2 cycles per idle, 2 per move** |
+| wave | ±2.0 | **±2.0, measured on the render and kept** — at bob 4 + wave 2 the geometric predictor says −0.011 rig (it measures the mesh's grown skirt); the RENDER's lowest alpha ≥ 1 row over the 30 idle cells sits **+0.153 rig above the lane** (cell 26), move-front **+0.278** (cell 9); ground row empty on every sheet. The 1.4 written earlier in S44 was a predictor-based cut and is reverted. Margin is thin by the arithmetic of Tim's numbers, not by choice. Lag **80 ms** (measured 80.5) |
+| body art | +0 | **+12 L* in Lab on `images/body.png` AND `images/bottom-wave.png`** (+ the `parts/` copies; originals `*-preS44.png`, script `_levels12.py`): L* only, a*/b* held, chroma pulled continuously where sRGB runs out (never a per-channel clip), alpha byte-identical. Body 42.13 → 54.06, hem 33.62 → 45.29; hue on the alpha-255 pixels moved −0.014° mean, 1.14° p99; mean chroma −4.5 %; 4685 rim-light px at L* > 88 clip to white. **The hem is in the pass because it is the same body cut on its own layer** — body-only left a 14 L* step at the wave-root seam (cyan's natural body/hem relation is 55.4 / 47.4). |
+| contrast | 1.44 vs the lighter plate (HEAD sheet, own instrument) | **2.042** vs the lighter posed plate (2.657 vs the darker; 2.117 on the BOX 1× cell). The verifier's "+12 → 2.08" lifted the WHOLE cell (sclera, pupils, brows, mouth included); body+hem-only +12 clears the floor by 0.04. +14 would read ≈ 2.11 and is NOT applied — +12 is the approved number |
+| darts | stepped on the eye bones | **eased**: each beat rises to ±2.5 rig over 2 cells (67 ms) with the ease-out Bezier `[0, 0.7, 0.3, 1]`, then HOLDS flat; the return to centre at the loop end has one cell of room (the last beat lands at 0.967 s) and is a one-cell ease-out |
+| jerk | +3 rig on the hover's dense keys, 2 frames | **a sparse eased timeline on the `lean` bone** (world-identical, lean is otherwise unkeyed in idle): ease-out rise over 1 cell, hold 1, ease-out settle over 2; brows the same schedule at +1.5. Measured crown hop per cell 6..10: **0.02 / 2.79 / 2.96 / 0.73 / 0.09 rig** (and 21..25 the same) |
+| face | rigid | **eye drag 40 ms** (measured 39.9) — constant lift +1.93 rig by the formula (loop-mean +1.61 measured: −0.74 from the 8 squash cells, +0.44 from the hop) |
+| body | breath only | reversal squash **1.04 / 0.96 on cells 3-4 / 11-12 / 18-19 / 26-27** (idle), 3-4 / 9-10 / 15-16 / 21-22 (move); crown dip **3.55-3.65 rig** |
+| bake | 16 fps idle / 20 move / 30 power, 1× (60×62, root 30,58) | **30 fps idle (30) / move (24) / power (12), turn+blink 3 @ 25, 2× (120×124, root 60,116)**; the S42 16-fps sampling fix is subsumed (30 fps puts the 2 Hz peaks between cells 3-4 / 11-12 with sin 0.9945). The 62-row cell is kept as specified though the crown now peaks at 49.8 board (8 rows of headroom) |
+| clips | 7 | **13** (+ `move_in` / `move_out` × 3 skins, 3 cells @ 30 fps) |
+
+### numbers (measured off the shipped pixels — `_gates.json`, `sheets/sheets.json`)
+
+| check | law | violet S44 |
+|---|---|---|
+| idle loop | exactly 1.000 s | **30 cells @ 30 fps = 1.000 s** |
+| t = 0 mean pose | every loop | hover 0, face 0, wave sum 0.0 (`[2.0, −0.964, −1.036]`), body 1/1, lean 0/0, eyes 0/0, brows 0; **frame-0 crown row == setup** |
+| hover | 6.0 rig MEAN | **hover bone 6.000**; idle-front hem bottom (alpha ≥ 32) t=0 5.028 rig, loop-mean 6.136 |
+| below the ground line | none, alpha ≥ 1 | **0 rows on all 20 sheets + 3 move50 sheets, ground row empty on every one.** 8×: idle **+0.153 rig** (cell 26, alpha ≥ 1 AND ≥ 32), move-front/back **+0.278** (cell 9), move-side +4.03, move_in ≥ 4.40, move_out ≥ 4.03, power +4.03, turn/blink +5.90 |
+| head-top travel | = the bob (±4 rig) | **crown = setup + bob(t) on every non-squash, non-jerk cell, max residual 0.036 rig.** Kept-cell p-p 6.500 (pure bob on those cells 6.437); all cells incl. squash 11.25 (99.65 → 88.4) |
+| squash dip | reported separately | **3.554 / 3.603 / 3.647 / 3.570** rig on each pair (expected 3.6) |
+| jerk hop | reported separately | cells 6-10: 0.02 / 2.79 / 2.96 / 0.73 / 0.09 rig (authored 3.0 with a 1-cell ease-out rise, 1-cell hold, 2-cell ease-out settle) |
+| wave lag | 80 ms | **80.5 ms** (hem-centre − crown at 1 Hz, amp 1.83 rig, rms 0.04) |
+| eye drag | 40 ms | **39.9 ms** (pupil centroid vs crown at 2 Hz, amp 4.00 vs 4.03, rms 0.002) |
+| idle width | ≤ 2.5 tiles | **48 board px = 1.745 tiles** (squash cells); move 47 / 1.709 |
+| setup vs tile | ≥ 0.98 | **IoU 0.99668** (at 1/S_violet = 9.411; a first pass at cyan's 9.611 read 0.949 — instrument, not rig) |
+| 32 px silhouette | every idle cell | **30/30 × 3 skins**, one component, no holes, bbox-aligned IoU vs cell 0 ≥ 0.862 |
+| `spine_close_loop` | 0 bone keys | **0** on the five loops (2 eyelid attachment duplicates each) |
+| `spine_validate` | 0 / 0 | **ok** |
+| blink | 3 distinct cells | 564 / 559 / 459 differing px |
+| contrast | ≥ 2.0 | **2.042** (see above) |
+
+### files added or replaced in S44
+
+```
+_build.py _deliver.py _gates.py _contrast.py    cyan's, bar FIGURE
+_levels12.py                                     the +12 L* pass (body + hem), re-derives from *-preS44.png
+images/body.png images/bottom-wave.png parts/body-inpaint.png parts/bottom-wave.png   +12 L*
+images/*-preS44.png parts/*-preS44.png           the originals
+_iso-pupils.json _iso/                           eye-drag isolation
+sheets/*.png (20) sheets.json                    120x124 cells, root (60,116), 30 fps
+sheets-move50/                                   the 40-cell / 50 fps move set
+_seq/ _seq50/                                    the 8x frames
+*-old-12fps-1x.gif                               the S42 GIFs (idle was 16 fps, move 20 — the suffix names the old BAKE RULE)
+dart-jerk-90px.gif                               30 cells at 8 fps (slowed 3.75x)
+move-inout-ruler.gif move-inout-90px.gif         departure / arrival proof
+_chk-idle-front-2x.png _chk-move-inout-2x.png _chk-blink-turn-power-2x.png
+```
+
 Built 2026-09-09 (S42), the second rig through the contract after **cyan** (approved, ORIGINAL body).
 Law: `docs/RIG-S41-BRIEF.md` §3 "nerveus". Every number comes from
 `output/spine-s41/cast-config.json` → `figures.violet`; the schema is `../README-CAST-CONFIG.md`.

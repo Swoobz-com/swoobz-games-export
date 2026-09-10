@@ -1,5 +1,80 @@
 # SPINE S41 · CYAN — the pathfinder rig
 
+---
+
+## 0. S44 (2026-09-10) — THE SMOOTHNESS BAKE: 30 fps / 2×, wave lag, eye drag, reversal squash, move_in / move_out
+
+Tim's rulings (HANDOFF 🟪 SESSION 44): a BAKE rule for cyan and violet before pink. Nothing below in
+§1–§9 is wrong, but the numbers that changed are restated here; where they conflict, **this section
+wins**. Every number comes from `../cast-config.json` (schema `../README-CAST-CONFIG.md`), the build
+is `python _build.py` → spine MCP (20 sequences + setup + tile-scale frame, scale 8, 960×960,
+fitSetupPose) → `python _deliver.py` → `python _gates.py` → `python _contrast.py`.
+
+### what changed
+
+| | S42 (approved) | S44 |
+|---|---|---|
+| bake | 12 fps idle / 20 move / 30 power, 1× (60×56, root 30,52) | **30 fps idle (30 cells) / move (24) / power (12), turn+blink 3 @ 25, 2× (120×112, root 60,104)**; `sheets.json` carries `scale 2` + both cell/root sets |
+| keys | 24 per loop | **60 per second** (2 per rendered cell) |
+| hover / bob | 6.0 mean / ±3.0 | unchanged (cyan's half-bob is approved) |
+| wave | ±2.0, in phase with the bob | ±2.0, **100 ms behind the bob** (measured 101.7 ms) |
+| face | rigid | **eye drag 60 ms** (measured 60.1 ms) — `face.translateY = bob(t−0.06) − bob(t)`, t=0 value subtracted, so the face rides a constant +1.10 rig above setup over the loop (measured loop-mean +0.74: the four squash cells pull it back 0.04 × 66 rig) |
+| body | breath scaleX ±0.02 | breath **× the reversal squash 1.04 / 0.96 on cells 7-8 and 22-23** (idle), 3-4 / 9-10 / 15-16 / 21-22 (move); crown dip **3.61 / 3.61 / 3.64 / 3.64 rig** (law 3.6) |
+| clips | 7 | **13**: + `move_in` / `move_out` × {side, -front, -back}, 3 cells @ 30 fps = 100 ms each |
+| GIFs | 12 fps / 1× | 30 fps (30/30/40 ms frames = exactly 1.000 s per 30 cells) / 1× and 2×; the S42 ones kept as `*-old-12fps-1x.gif` |
+
+### numbers (measured off the shipped pixels — `_gates.json`, `sheets/sheets.json`)
+
+| check | law | cyan S44 |
+|---|---|---|
+| idle loop | exactly 1.000 s | **30 cells @ 30 fps = 1.000 s**, json duration 1.000 |
+| t = 0 mean pose | every loop | hover 0, face 0, wave sum −0.0001 (4-decimal keys; the three are `[1.989, −1.176, −0.813]`), body scale 1/1, lean 0/0; **frame-0 crown row == the setup render** |
+| hover | 6.0 rig MEAN | **hover bone 6.000**; idle-front hem bottom (alpha ≥ 32) t=0 4.778 rig, loop-mean 5.711 (the lowest control's trough sits under the bone by design) |
+| below the ground line | none, alpha ≥ 1 | **0 rows on all 20 sheets + the 3 move50 sheets, ground row empty on every one.** 8× sub-pixel worst: idle **+1.153 rig** (cell 24), move-front/back +1.028 (cell 9), move-side +4.903, move_in ≥ 4.65, move_out ≥ 4.53, power +4.03, turn/blink +5.90 |
+| head-top travel | = the bob (±3 rig) | **crown = setup + bob(t) on every non-squash cell, max residual 0.030 rig.** Kept-cell p-p 5.750 (the pure bob on those same cells is 5.706 — the extremes fall ON the squash cells by construction); all cells incl. squash 9.5 (98.9 → 89.4) |
+| squash dip | reported separately | cells 7, 8, 22, 23: **3.609 / 3.609 / 3.641 / 3.641 rig** (1.8 board), expected 3.6 |
+| wave lag | 100 ms | **101.7 ms** (hem-centre − crown at 1 Hz, amp 1.84 rig, fit rms 0.04) |
+| eye drag | 60 ms | **60.1 ms** (pupil centroid from `_iso/idle-front-pupils` vs crown, amp 3.00 vs 3.02, rms 0.005) |
+| idle width | ≤ 2.5 tiles | **48 board px = 1.745 tiles** (the squash cells; 46 elsewhere); move 47 / 1.709 |
+| setup vs tile | ≥ 0.98 | **IoU 0.99840** (unchanged — the setup pose did not move) |
+| 32 px silhouette | every idle cell | **30/30 front, 30/30 side, 30/30 back** — one component, no holes, bbox-aligned IoU vs cell 0 ≥ 0.869 (the squash cells) |
+| `spine_close_loop` | 0 bone keys | **0** on idle, move, move-front, move-back, power (2 eyelid attachment duplicates each, as always) |
+| `spine_validate` | 0 / 0 | **ok, 0 errors, 0 warnings** |
+| blink | 3 distinct cells | 511 / 478 / 415 differing px (2× cells) |
+| contrast | ≥ 2.0 vs lane stone | **2.279** vs the lighter posed plate (2.964 vs the darker); ink rgb (78, 148, 154) L* 57.1 |
+
+### the six new sheets
+
+`move_in-side`: cell 0 idle pose, cell 1 lean **+3° back** (comp 1.8) + body **1.03/0.97**, cell 2 eased
+toward the move pose (−6°, comp 3.6); the wave bones blend from idle's t=0 values to move's t=0 values
+inside the clip so the lagged hem never pops. `move_in-front/-back`: the squash only (a Z-lean cannot
+express travel into the screen). `move_out-side`: move pose → **−8°** overshoot (comp 4.8) → eased
+to the idle pose. `move_out-front/-back`: the same 1.03/0.97 as a braking settle — **flagged deviation**,
+otherwise those two clips would be three identical cells. Proof: `move-inout-ruler.gif` (idle ×6 →
+move_in → one move loop over the 2-tile ruler → move_out → idle) and `move-inout-90px.gif` at 2×.
+
+### `sheets-move50/`
+
+Tim wrote "move 40 cellen". The loop is DEFINED as 0.8 s (2 tiles); 40 cells / 0.8 s = **50 fps**.
+The shipped move sheets are 30 fps = 24 cells (the bake rule); the 50 fps / 40-cell bake of the same
+three clips is in `sheets-move50/` with its own `sheets.json` — same cell, same root, same curves —
+so Tim can pick. Pick one set; never mix.
+
+### files added or replaced in S44
+
+```
+_build.py _deliver.py            rewritten (config-driven curves; 2x sheets; identical to violet's bar FIGURE)
+_gates.py _gates.json            the S44 gate instrument + its numbers
+_contrast.py _contrast.json      the >= 2.0 gate (both plates)
+_iso-pupils.json _iso/           the isolation rig + render behind the eye-drag measurement
+sheets/*.png (20) sheets.json    120x112 cells, root (60,104), 30 fps
+sheets-move50/                   the 40-cell / 50 fps move set
+_seq/ (20 + setup)  _seq50/ (3)  the 8x frames
+*-old-12fps-1x.gif               the S42 GIFs, kept for the old-vs-new artifact
+move-inout-ruler.gif move-inout-90px.gif   departure / arrival proof
+_chk-idle-front-2x.png _chk-move-inout-2x.png _chk-blink-turn-power-2x.png   contact sheets on the lane
+```
+
 Built 2026-09-09 against `docs/RIG-S41-BRIEF.md` (Tim's law) and `docs/SPINE-S40-RECIPE.md`.
 **Revised 2026-09-09 (round 2)** — amplitude in board px, the hover corrected, power with the eyes
 open, a blink of three distinct frames, the lean only on `side`, the body layer behind one

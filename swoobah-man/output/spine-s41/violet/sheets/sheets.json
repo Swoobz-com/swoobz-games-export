@@ -3,12 +3,60 @@
  "board_px": 45,
  "rig_px": 90,
  "tile_board_px": 27.5,
- "hover_mean_board_px": 4.5,
- "hover_bone_setup_y_rig_px": 9.0,
- "bob_amplitude_rig_px": 6.0,
- "bob_amplitude_board_px": 3.0,
+ "scale": 2,
+ "cell_px": [
+  120,
+  124
+ ],
+ "root_in_cell_px": [
+  60,
+  116
+ ],
+ "cell": [
+  60,
+  62
+ ],
+ "root_in_cell": [
+  30,
+  58
+ ],
+ "hover_mean_board_px": 3.0,
+ "hover_bone_setup_y_rig_px": 6.0,
+ "bob_amplitude_rig_px": 4.0,
+ "bob_amplitude_board_px": 2.0,
  "wave_amplitude_rig_px": 2.0,
- "note": "root row = the lane ground line. The hover is the MEAN (t=0 is the mean pose); the bob swings +-3.0 board px about it. The hard rule is that nothing is ever drawn below the ground line: clearance_board_px_alpha1 is >= 0 on every sheet.",
+ "curves": {
+  "wave_lag_ms": 80,
+  "eye_drag_ms": 40,
+  "bob_reversal_squash": {
+   "scale_x": 1.04,
+   "scale_y": 0.96,
+   "frames": 2,
+   "_note": "scale_x/scale_y on the `frames` rendered cells nearest each reversal; smoothstep ramp of one cell either side."
+  },
+  "ease_out": true,
+  "ease_out_bezier": [
+   0.0,
+   0.7,
+   0.3,
+   1.0
+  ],
+  "move_in": {
+   "cells": 3,
+   "lean_back_deg": 3.0,
+   "scale_x": 1.03,
+   "scale_y": 0.97,
+   "_note": "3 cells @ 30 fps = 0.100 s, not a loop, one per skin. cell 0 = the idle pose (the handoff), cell 1 = the anticipation (side: lean +3 deg AWAY from travel with the lean comp scaled by 3/6; all skins: body 1.03/0.97 about the hem), cell 2 = eased toward the move pose, key at 0.100 s = the move pose (lean -6, comp 3.6, wave bones at move's t=0). front/back: no lean (into/out of the screen), the squash only. The wave bones blend from idle's t=0 values to move's t=0 values inside the clip, so the lagged hem never pops at the handoff."
+  },
+  "move_out": {
+   "cells": 3,
+   "overshoot_deg": 2.0,
+   "scale_x_frontback": 1.03,
+   "scale_y_frontback": 0.97,
+   "_note": "3 cells @ 30 fps = 0.100 s, not a loop. cell 0 = the move pose, cell 1 = the braking overshoot (side: lean -8 deg, i.e. 2 deg further forward, comp scaled by 8/6), cell 2 = eased toward the idle pose, key at 0.100 s = the idle pose. DEVIATION, flagged: front/back cannot show a Z-lean, so their braking is the anticipation squash (1.03/0.97) reused as a settle - otherwise those two clips would be three identical cells."
+  }
+ },
+ "note": "S44 bake: sheets are 2x board px (1 sheet px = 1 rig px), fps per sheet is the TRUE rate. `cell_px`/`root_in_cell_px` are the sheet pixels; `cell`/`root_in_cell` the board-px equivalents (divide by `scale`). The root row is the lane ground line; the hover is the MEAN (t=0 is the mean pose), the bob swings +-2.0 board px about it. Hard rule: nothing below the ground line - rows_below_ground_alpha1 is 0 and ground_row_empty_alpha1 is true on every sheet.",
  "sheets": {
   "blink-front": {
    "anim": "blink",
@@ -17,6 +65,16 @@
    "sheet_fps": 25,
    "loop": false,
    "loop_seconds": 0.12,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -25,18 +83,26 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 8,
-   "height_board_px": 46,
-   "lowest_row_alpha32": 53,
-   "lowest_row_alpha1": 53,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 5,
-   "clearance_board_px_alpha1": 5,
-   "nothing_below_ground": true
+   "max_width_px": 90,
+   "max_width_board_px": 45.0,
+   "max_width_tiles": 1.636,
+   "top_row_px": 20,
+   "height_board_px": 45.0,
+   "lowest_row_alpha32_px": 109,
+   "lowest_row_alpha1_px": 110,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 3.5,
+   "clearance_board_px_alpha1": 3.0,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
   },
   "blink-side": {
    "anim": "blink",
@@ -45,6 +111,16 @@
    "sheet_fps": 25,
    "loop": false,
    "loop_seconds": 0.12,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -53,26 +129,44 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 8,
-   "height_board_px": 46,
-   "lowest_row_alpha32": 53,
-   "lowest_row_alpha1": 53,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 5,
-   "clearance_board_px_alpha1": 5,
-   "nothing_below_ground": true
+   "max_width_px": 90,
+   "max_width_board_px": 45.0,
+   "max_width_tiles": 1.636,
+   "top_row_px": 20,
+   "height_board_px": 45.0,
+   "lowest_row_alpha32_px": 109,
+   "lowest_row_alpha1_px": 110,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 3.5,
+   "clearance_board_px_alpha1": 3.0,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
   },
   "idle-back": {
    "anim": "idle",
    "skin": "back",
-   "cells": 16,
-   "sheet_fps": 16,
+   "cells": 30,
+   "sheet_fps": 30,
    "loop": true,
    "loop_seconds": 1.0,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -81,26 +175,44 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 5,
-   "height_board_px": 53,
-   "lowest_row_alpha32": 57,
-   "lowest_row_alpha1": 57,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 1,
-   "clearance_board_px_alpha1": 1,
-   "nothing_below_ground": true
+   "max_width_px": 96,
+   "max_width_board_px": 48.0,
+   "max_width_tiles": 1.745,
+   "top_row_px": 16,
+   "height_board_px": 50.0,
+   "lowest_row_alpha32_px": 115,
+   "lowest_row_alpha1_px": 115,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 0.5,
+   "clearance_board_px_alpha1": 0.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 1.0,
+    "max_width_board_px": 48
+   }
   },
   "idle-front": {
    "anim": "idle",
    "skin": "front",
-   "cells": 16,
-   "sheet_fps": 16,
+   "cells": 30,
+   "sheet_fps": 30,
    "loop": true,
    "loop_seconds": 1.0,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -109,26 +221,44 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 5,
-   "height_board_px": 53,
-   "lowest_row_alpha32": 57,
-   "lowest_row_alpha1": 57,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 1,
-   "clearance_board_px_alpha1": 1,
-   "nothing_below_ground": true
+   "max_width_px": 96,
+   "max_width_board_px": 48.0,
+   "max_width_tiles": 1.745,
+   "top_row_px": 16,
+   "height_board_px": 50.0,
+   "lowest_row_alpha32_px": 115,
+   "lowest_row_alpha1_px": 115,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 0.5,
+   "clearance_board_px_alpha1": 0.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 1.0,
+    "max_width_board_px": 48
+   }
   },
   "idle-side": {
    "anim": "idle",
    "skin": "side",
-   "cells": 16,
-   "sheet_fps": 16,
+   "cells": 30,
+   "sheet_fps": 30,
    "loop": true,
    "loop_seconds": 1.0,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -137,26 +267,44 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 5,
-   "height_board_px": 53,
-   "lowest_row_alpha32": 57,
-   "lowest_row_alpha1": 57,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 1,
-   "clearance_board_px_alpha1": 1,
-   "nothing_below_ground": true
+   "max_width_px": 96,
+   "max_width_board_px": 48.0,
+   "max_width_tiles": 1.745,
+   "top_row_px": 16,
+   "height_board_px": 50.0,
+   "lowest_row_alpha32_px": 115,
+   "lowest_row_alpha1_px": 115,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 0.5,
+   "clearance_board_px_alpha1": 0.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 1.0,
+    "max_width_board_px": 48
+   }
   },
   "move-back": {
    "anim": "move-back",
    "skin": "back",
-   "cells": 16,
-   "sheet_fps": 20,
+   "cells": 24,
+   "sheet_fps": 30,
    "loop": true,
    "loop_seconds": 0.8,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -165,26 +313,44 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 5,
-   "height_board_px": 53,
-   "lowest_row_alpha32": 57,
-   "lowest_row_alpha1": 57,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 1,
-   "clearance_board_px_alpha1": 1,
-   "nothing_below_ground": true
+   "max_width_px": 94,
+   "max_width_board_px": 47.0,
+   "max_width_tiles": 1.709,
+   "top_row_px": 16,
+   "height_board_px": 50.0,
+   "lowest_row_alpha32_px": 115,
+   "lowest_row_alpha1_px": 115,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 0.5,
+   "clearance_board_px_alpha1": 0.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 1.0,
+    "max_width_board_px": 48
+   }
   },
   "move-front": {
    "anim": "move-front",
    "skin": "front",
-   "cells": 16,
-   "sheet_fps": 20,
+   "cells": 24,
+   "sheet_fps": 30,
    "loop": true,
    "loop_seconds": 0.8,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -193,26 +359,44 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 5,
-   "height_board_px": 53,
-   "lowest_row_alpha32": 57,
-   "lowest_row_alpha1": 57,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 1,
-   "clearance_board_px_alpha1": 1,
-   "nothing_below_ground": true
+   "max_width_px": 94,
+   "max_width_board_px": 47.0,
+   "max_width_tiles": 1.709,
+   "top_row_px": 16,
+   "height_board_px": 50.0,
+   "lowest_row_alpha32_px": 115,
+   "lowest_row_alpha1_px": 115,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 0.5,
+   "clearance_board_px_alpha1": 0.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 1.0,
+    "max_width_board_px": 48
+   }
   },
   "move-side": {
    "anim": "move",
    "skin": "side",
-   "cells": 16,
-   "sheet_fps": 20,
+   "cells": 24,
+   "sheet_fps": 30,
    "loop": true,
    "loop_seconds": 0.8,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -221,18 +405,302 @@
     30,
     58
    ],
-   "max_width_board_px": 45,
-   "max_width_tiles": 1.636,
-   "top_row": 3,
-   "height_board_px": 53,
-   "lowest_row_alpha32": 55,
-   "lowest_row_alpha1": 55,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 3,
-   "clearance_board_px_alpha1": 3,
-   "nothing_below_ground": true
+   "max_width_px": 94,
+   "max_width_board_px": 47.0,
+   "max_width_tiles": 1.709,
+   "top_row_px": 13,
+   "height_board_px": 49.5,
+   "lowest_row_alpha32_px": 111,
+   "lowest_row_alpha1_px": 111,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 2.5,
+   "clearance_board_px_alpha1": 2.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 47
+   }
+  },
+  "move_in-back": {
+   "anim": "move_in-back",
+   "skin": "back",
+   "cells": 3,
+   "sheet_fps": 30,
+   "loop": false,
+   "loop_seconds": 0.1,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
+   "cell": [
+    60,
+    62
+   ],
+   "root_in_cell": [
+    30,
+    58
+   ],
+   "ground_line_row": 58,
+   "max_width_px": 93,
+   "max_width_board_px": 46.5,
+   "max_width_tiles": 1.691,
+   "top_row_px": 20,
+   "height_board_px": 46.0,
+   "lowest_row_alpha32_px": 111,
+   "lowest_row_alpha1_px": 111,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 2.5,
+   "clearance_board_px_alpha1": 2.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
+  },
+  "move_in-front": {
+   "anim": "move_in-front",
+   "skin": "front",
+   "cells": 3,
+   "sheet_fps": 30,
+   "loop": false,
+   "loop_seconds": 0.1,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
+   "cell": [
+    60,
+    62
+   ],
+   "root_in_cell": [
+    30,
+    58
+   ],
+   "ground_line_row": 58,
+   "max_width_px": 93,
+   "max_width_board_px": 46.5,
+   "max_width_tiles": 1.691,
+   "top_row_px": 20,
+   "height_board_px": 46.0,
+   "lowest_row_alpha32_px": 111,
+   "lowest_row_alpha1_px": 111,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 2.5,
+   "clearance_board_px_alpha1": 2.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
+  },
+  "move_in-side": {
+   "anim": "move_in",
+   "skin": "side",
+   "cells": 3,
+   "sheet_fps": 30,
+   "loop": false,
+   "loop_seconds": 0.1,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
+   "cell": [
+    60,
+    62
+   ],
+   "root_in_cell": [
+    30,
+    58
+   ],
+   "ground_line_row": 58,
+   "max_width_px": 93,
+   "max_width_board_px": 46.5,
+   "max_width_tiles": 1.691,
+   "top_row_px": 16,
+   "height_board_px": 47.5,
+   "lowest_row_alpha32_px": 110,
+   "lowest_row_alpha1_px": 110,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 3.0,
+   "clearance_board_px_alpha1": 3.0,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 47
+   }
+  },
+  "move_out-back": {
+   "anim": "move_out-back",
+   "skin": "back",
+   "cells": 3,
+   "sheet_fps": 30,
+   "loop": false,
+   "loop_seconds": 0.1,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
+   "cell": [
+    60,
+    62
+   ],
+   "root_in_cell": [
+    30,
+    58
+   ],
+   "ground_line_row": 58,
+   "max_width_px": 93,
+   "max_width_board_px": 46.5,
+   "max_width_tiles": 1.691,
+   "top_row_px": 20,
+   "height_board_px": 46.0,
+   "lowest_row_alpha32_px": 111,
+   "lowest_row_alpha1_px": 111,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 2.5,
+   "clearance_board_px_alpha1": 2.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
+  },
+  "move_out-front": {
+   "anim": "move_out-front",
+   "skin": "front",
+   "cells": 3,
+   "sheet_fps": 30,
+   "loop": false,
+   "loop_seconds": 0.1,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
+   "cell": [
+    60,
+    62
+   ],
+   "root_in_cell": [
+    30,
+    58
+   ],
+   "ground_line_row": 58,
+   "max_width_px": 93,
+   "max_width_board_px": 46.5,
+   "max_width_tiles": 1.691,
+   "top_row_px": 20,
+   "height_board_px": 46.0,
+   "lowest_row_alpha32_px": 111,
+   "lowest_row_alpha1_px": 111,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 2.5,
+   "clearance_board_px_alpha1": 2.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
+  },
+  "move_out-side": {
+   "anim": "move_out",
+   "skin": "side",
+   "cells": 3,
+   "sheet_fps": 30,
+   "loop": false,
+   "loop_seconds": 0.1,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
+   "cell": [
+    60,
+    62
+   ],
+   "root_in_cell": [
+    30,
+    58
+   ],
+   "ground_line_row": 58,
+   "max_width_px": 90,
+   "max_width_board_px": 45.0,
+   "max_width_tiles": 1.636,
+   "top_row_px": 15,
+   "height_board_px": 48.0,
+   "lowest_row_alpha32_px": 110,
+   "lowest_row_alpha1_px": 110,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 3.0,
+   "clearance_board_px_alpha1": 3.0,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
   },
   "power-back": {
    "anim": "power",
@@ -241,6 +709,16 @@
    "sheet_fps": 30,
    "loop": true,
    "loop_seconds": 0.4,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -249,18 +727,26 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 8,
-   "height_board_px": 47,
-   "lowest_row_alpha32": 54,
-   "lowest_row_alpha1": 54,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 4,
-   "clearance_board_px_alpha1": 4,
-   "nothing_below_ground": true
+   "max_width_px": 90,
+   "max_width_board_px": 45.0,
+   "max_width_tiles": 1.636,
+   "top_row_px": 19,
+   "height_board_px": 46.5,
+   "lowest_row_alpha32_px": 111,
+   "lowest_row_alpha1_px": 111,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 2.5,
+   "clearance_board_px_alpha1": 2.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
   },
   "power-front": {
    "anim": "power",
@@ -269,6 +755,16 @@
    "sheet_fps": 30,
    "loop": true,
    "loop_seconds": 0.4,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -277,18 +773,26 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 8,
-   "height_board_px": 47,
-   "lowest_row_alpha32": 54,
-   "lowest_row_alpha1": 54,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 4,
-   "clearance_board_px_alpha1": 4,
-   "nothing_below_ground": true
+   "max_width_px": 90,
+   "max_width_board_px": 45.0,
+   "max_width_tiles": 1.636,
+   "top_row_px": 19,
+   "height_board_px": 46.5,
+   "lowest_row_alpha32_px": 111,
+   "lowest_row_alpha1_px": 111,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 2.5,
+   "clearance_board_px_alpha1": 2.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
   },
   "power-side": {
    "anim": "power",
@@ -297,6 +801,16 @@
    "sheet_fps": 30,
    "loop": true,
    "loop_seconds": 0.4,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -305,18 +819,26 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 8,
-   "height_board_px": 47,
-   "lowest_row_alpha32": 54,
-   "lowest_row_alpha1": 54,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 4,
-   "clearance_board_px_alpha1": 4,
-   "nothing_below_ground": true
+   "max_width_px": 90,
+   "max_width_board_px": 45.0,
+   "max_width_tiles": 1.636,
+   "top_row_px": 19,
+   "height_board_px": 46.5,
+   "lowest_row_alpha32_px": 111,
+   "lowest_row_alpha1_px": 111,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 2.5,
+   "clearance_board_px_alpha1": 2.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
   },
   "turn-back": {
    "anim": "turn",
@@ -325,6 +847,16 @@
    "sheet_fps": 25,
    "loop": false,
    "loop_seconds": 0.12,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -333,18 +865,26 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 6,
-   "height_board_px": 48,
-   "lowest_row_alpha32": 53,
-   "lowest_row_alpha1": 53,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 5,
-   "clearance_board_px_alpha1": 5,
-   "nothing_below_ground": true
+   "max_width_px": 90,
+   "max_width_board_px": 45.0,
+   "max_width_tiles": 1.636,
+   "top_row_px": 16,
+   "height_board_px": 47.0,
+   "lowest_row_alpha32_px": 109,
+   "lowest_row_alpha1_px": 110,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 3.5,
+   "clearance_board_px_alpha1": 3.0,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
   },
   "turn-front": {
    "anim": "turn",
@@ -353,6 +893,16 @@
    "sheet_fps": 25,
    "loop": false,
    "loop_seconds": 0.12,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -361,18 +911,26 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 6,
-   "height_board_px": 48,
-   "lowest_row_alpha32": 53,
-   "lowest_row_alpha1": 53,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 5,
-   "clearance_board_px_alpha1": 5,
-   "nothing_below_ground": true
+   "max_width_px": 90,
+   "max_width_board_px": 45.0,
+   "max_width_tiles": 1.636,
+   "top_row_px": 16,
+   "height_board_px": 47.0,
+   "lowest_row_alpha32_px": 109,
+   "lowest_row_alpha1_px": 110,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 3.5,
+   "clearance_board_px_alpha1": 3.0,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
   },
   "turn-side": {
    "anim": "turn",
@@ -381,6 +939,16 @@
    "sheet_fps": 25,
    "loop": false,
    "loop_seconds": 0.12,
+   "scale": 2,
+   "cell_px": [
+    120,
+    124
+   ],
+   "root_in_cell_px": [
+    60,
+    116
+   ],
+   "ground_row_px": 116,
    "cell": [
     60,
     62
@@ -389,18 +957,26 @@
     30,
     58
    ],
-   "max_width_board_px": 46,
-   "max_width_tiles": 1.673,
-   "top_row": 6,
-   "height_board_px": 48,
-   "lowest_row_alpha32": 53,
-   "lowest_row_alpha1": 53,
-   "below_ground_rows_alpha32": 0,
-   "below_ground_rows_alpha1": 0,
    "ground_line_row": 58,
-   "clearance_board_px_alpha32": 5,
-   "clearance_board_px_alpha1": 5,
-   "nothing_below_ground": true
+   "max_width_px": 90,
+   "max_width_board_px": 45.0,
+   "max_width_tiles": 1.636,
+   "top_row_px": 16,
+   "height_board_px": 47.0,
+   "lowest_row_alpha32_px": 109,
+   "lowest_row_alpha1_px": 110,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 3.5,
+   "clearance_board_px_alpha1": 3.0,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 46
+   }
   }
  }
 }

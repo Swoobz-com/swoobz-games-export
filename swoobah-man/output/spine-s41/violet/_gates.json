@@ -1,0 +1,554 @@
+{
+ "idle_seconds": 1.0,
+ "idle_cells_fps": [
+  30,
+  30
+ ],
+ "idle_json_duration": 1.0,
+ "t0_keys": {
+  "idle": {
+   "hover_ty": 0.0,
+   "face_ty": 0.0,
+   "wave_sum": 0.0,
+   "wave_each": [
+    1.9996,
+    -0.9635,
+    -1.0361
+   ],
+   "body_scale": [
+    1.0,
+    1.0
+   ],
+   "lean_rot": 0.0,
+   "lean_ty": 0.0,
+   "eye_tx": [
+    0.0,
+    0.0
+   ],
+   "brow_ty": 0.0
+  },
+  "move": {
+   "hover_ty": 0.0,
+   "face_ty": 0.0,
+   "wave_sum": 0.0,
+   "wave_each": [
+    0.4158,
+    -1.9021,
+    1.4863
+   ],
+   "body_scale": [
+    1.0,
+    1.0
+   ],
+   "lean_rot": -6.0,
+   "lean_ty": 3.6,
+   "eye_tx": [
+    0.0,
+    0.0
+   ],
+   "brow_ty": 0.0
+  }
+ },
+ "t0_frame0_vs_setup": {
+  "setup_bbox": [
+   122,
+   151,
+   837,
+   871
+  ],
+  "idle_frame0_bbox": [
+   122,
+   151,
+   837,
+   878
+  ],
+  "note": "the bboxes differ only by the three wave bones at t=0 (they were never individually zero: +-0.866*amp before the lag, [2.0, -0.96, -1.04] after); the crown row is identical when the bob and the drag are 0 at t=0",
+  "crown_row_equal": true
+ },
+ "clearance_8x": {
+  "blink-front": {
+   "cells": 3,
+   "worst_alpha1_rig": 5.903,
+   "worst_alpha32_rig": 5.903,
+   "worst_cell": 0,
+   "max_width_rig": 89.5
+  },
+  "blink-side": {
+   "cells": 3,
+   "worst_alpha1_rig": 5.903,
+   "worst_alpha32_rig": 5.903,
+   "worst_cell": 0,
+   "max_width_rig": 89.5
+  },
+  "idle-back": {
+   "cells": 30,
+   "worst_alpha1_rig": 0.153,
+   "worst_alpha32_rig": 0.153,
+   "worst_cell": 26,
+   "max_width_rig": 94.5
+  },
+  "idle-front": {
+   "cells": 30,
+   "worst_alpha1_rig": 0.153,
+   "worst_alpha32_rig": 0.153,
+   "worst_cell": 26,
+   "max_width_rig": 94.5
+  },
+  "idle-side": {
+   "cells": 30,
+   "worst_alpha1_rig": 0.153,
+   "worst_alpha32_rig": 0.153,
+   "worst_cell": 26,
+   "max_width_rig": 94.5
+  },
+  "move-back-back": {
+   "cells": 24,
+   "worst_alpha1_rig": 0.278,
+   "worst_alpha32_rig": 0.278,
+   "worst_cell": 9,
+   "max_width_rig": 93.25
+  },
+  "move-front-front": {
+   "cells": 24,
+   "worst_alpha1_rig": 0.278,
+   "worst_alpha32_rig": 0.278,
+   "worst_cell": 9,
+   "max_width_rig": 93.25
+  },
+  "move-side": {
+   "cells": 24,
+   "worst_alpha1_rig": 4.028,
+   "worst_alpha32_rig": 4.153,
+   "worst_cell": 9,
+   "max_width_rig": 92.88
+  },
+  "move_in-back-back": {
+   "cells": 3,
+   "worst_alpha1_rig": 4.403,
+   "worst_alpha32_rig": 4.403,
+   "worst_cell": 2,
+   "max_width_rig": 92.25
+  },
+  "move_in-front-front": {
+   "cells": 3,
+   "worst_alpha1_rig": 4.403,
+   "worst_alpha32_rig": 4.403,
+   "worst_cell": 2,
+   "max_width_rig": 92.25
+  },
+  "move_in-side": {
+   "cells": 3,
+   "worst_alpha1_rig": 5.028,
+   "worst_alpha32_rig": 5.028,
+   "worst_cell": 0,
+   "max_width_rig": 92.25
+  },
+  "move_out-back-back": {
+   "cells": 3,
+   "worst_alpha1_rig": 4.028,
+   "worst_alpha32_rig": 4.028,
+   "worst_cell": 0,
+   "max_width_rig": 92.25
+  },
+  "move_out-front-front": {
+   "cells": 3,
+   "worst_alpha1_rig": 4.028,
+   "worst_alpha32_rig": 4.028,
+   "worst_cell": 0,
+   "max_width_rig": 92.25
+  },
+  "move_out-side": {
+   "cells": 3,
+   "worst_alpha1_rig": 5.028,
+   "worst_alpha32_rig": 5.028,
+   "worst_cell": 2,
+   "max_width_rig": 89.62
+  },
+  "power-back": {
+   "cells": 12,
+   "worst_alpha1_rig": 4.028,
+   "worst_alpha32_rig": 4.028,
+   "worst_cell": 10,
+   "max_width_rig": 89.62
+  },
+  "power-front": {
+   "cells": 12,
+   "worst_alpha1_rig": 4.028,
+   "worst_alpha32_rig": 4.028,
+   "worst_cell": 10,
+   "max_width_rig": 89.62
+  },
+  "power-side": {
+   "cells": 12,
+   "worst_alpha1_rig": 4.028,
+   "worst_alpha32_rig": 4.028,
+   "worst_cell": 10,
+   "max_width_rig": 89.62
+  },
+  "turn-back": {
+   "cells": 3,
+   "worst_alpha1_rig": 5.903,
+   "worst_alpha32_rig": 5.903,
+   "worst_cell": 0,
+   "max_width_rig": 89.5
+  },
+  "turn-front": {
+   "cells": 3,
+   "worst_alpha1_rig": 5.903,
+   "worst_alpha32_rig": 5.903,
+   "worst_cell": 0,
+   "max_width_rig": 89.5
+  },
+  "turn-side": {
+   "cells": 3,
+   "worst_alpha1_rig": 5.903,
+   "worst_alpha32_rig": 5.903,
+   "worst_cell": 0,
+   "max_width_rig": 89.5
+  }
+ },
+ "clearance_8x_worst": 0.153,
+ "hover_mean": {
+  "hover_bone_setup_y_rig": 6.0,
+  "idle_front_t0_hem_bottom_rig_alpha32": 5.028,
+  "idle_front_mean_over_loop_hem_bottom_rig_alpha32": 6.136,
+  "note": "the hover is the hover bone (a MEAN, t=0 at the mean pose). The hem bottom is the LOWEST ink of the whole hem, so it sits below the bone by the wave trough at whichever control is lowest; its loop-mean is the geometric hover minus the mean of that minimum."
+ },
+ "sheets_below_ground": {
+  "blink-front": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 3.0,
+   "at_1x_rows_below": 0
+  },
+  "blink-side": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 3.0,
+   "at_1x_rows_below": 0
+  },
+  "idle-back": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 0.5,
+   "at_1x_rows_below": 0
+  },
+  "idle-front": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 0.5,
+   "at_1x_rows_below": 0
+  },
+  "idle-side": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 0.5,
+   "at_1x_rows_below": 0
+  },
+  "move-back": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 0.5,
+   "at_1x_rows_below": 0
+  },
+  "move-front": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 0.5,
+   "at_1x_rows_below": 0
+  },
+  "move-side": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 2.5,
+   "at_1x_rows_below": 0
+  },
+  "move_in-back": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 2.5,
+   "at_1x_rows_below": 0
+  },
+  "move_in-front": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 2.5,
+   "at_1x_rows_below": 0
+  },
+  "move_in-side": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 3.0,
+   "at_1x_rows_below": 0
+  },
+  "move_out-back": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 2.5,
+   "at_1x_rows_below": 0
+  },
+  "move_out-front": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 2.5,
+   "at_1x_rows_below": 0
+  },
+  "move_out-side": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 3.0,
+   "at_1x_rows_below": 0
+  },
+  "power-back": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 2.5,
+   "at_1x_rows_below": 0
+  },
+  "power-front": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 2.5,
+   "at_1x_rows_below": 0
+  },
+  "power-side": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 2.5,
+   "at_1x_rows_below": 0
+  },
+  "turn-back": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 3.0,
+   "at_1x_rows_below": 0
+  },
+  "turn-front": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 3.0,
+   "at_1x_rows_below": 0
+  },
+  "turn-side": {
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha1": 3.0,
+   "at_1x_rows_below": 0
+  }
+ },
+ "sheets_all_clear": true,
+ "sheets_move50_all_clear": true,
+ "silhouette_32px": {
+  "front": {
+   "cells": 30,
+   "all_one_component": true,
+   "all_no_holes": true,
+   "min_iou_vs_cell0": 0.862,
+   "min_fill_px": 398
+  },
+  "side": {
+   "cells": 30,
+   "all_one_component": true,
+   "all_no_holes": true,
+   "min_iou_vs_cell0": 0.862,
+   "min_fill_px": 398
+  },
+  "back": {
+   "cells": 30,
+   "all_one_component": true,
+   "all_no_holes": true,
+   "min_iou_vs_cell0": 0.862,
+   "min_fill_px": 398
+  }
+ },
+ "silhouette_pass": true,
+ "iou_setup_vs_tile": 0.99668,
+ "close_loop": {
+  "idle": {
+   "bone_timelines_needing_a_key": [],
+   "attachment_timelines_without_end_key": 2
+  },
+  "move": {
+   "bone_timelines_needing_a_key": [],
+   "attachment_timelines_without_end_key": 2
+  },
+  "move-front": {
+   "bone_timelines_needing_a_key": [],
+   "attachment_timelines_without_end_key": 2
+  },
+  "move-back": {
+   "bone_timelines_needing_a_key": [],
+   "attachment_timelines_without_end_key": 2
+  },
+  "power": {
+   "bone_timelines_needing_a_key": [],
+   "attachment_timelines_without_end_key": 2
+  }
+ },
+ "close_loop_bone_keys_needed": 0,
+ "blink_distinct": {
+  "diff_px_01": 564,
+  "diff_px_12": 559,
+  "diff_px_02": 459
+ },
+ "blink_pass": true,
+ "head_top": {
+  "crown_rig_per_cell": [
+   96.03,
+   97.65,
+   99.03,
+   96.28,
+   96.4,
+   99.53,
+   98.4,
+   99.65,
+   98.15,
+   94.4,
+   92.65,
+   88.4,
+   88.65,
+   93.03,
+   94.4,
+   96.03,
+   97.65,
+   99.03,
+   96.28,
+   96.4,
+   99.53,
+   98.4,
+   99.65,
+   98.15,
+   94.4,
+   92.65,
+   88.4,
+   88.65,
+   93.03,
+   94.4
+  ],
+  "squash_cells": [
+   3,
+   4,
+   11,
+   12,
+   18,
+   19,
+   26,
+   27
+  ],
+  "jerk_cells": [
+   6,
+   7,
+   8,
+   9,
+   10,
+   21,
+   22,
+   23,
+   24,
+   25
+  ],
+  "bob_pp_rig": 8.0,
+  "residual_vs_pure_bob_rig_on_kept_cells": [
+   0.0,
+   -0.002,
+   0.028,
+   0.036,
+   -0.027,
+   0.002,
+   0.0,
+   -0.002,
+   0.028,
+   0.036,
+   -0.027,
+   0.002
+  ],
+  "max_abs_residual_rig": 0.036,
+  "travel_pp_rig_excluding_squash_and_jerk": 6.5,
+  "travel_pp_rig_all_cells_incl_squash": 11.25,
+  "pure_bob_pp_on_kept_cells_rig": 6.437,
+  "squash_dip_rig_per_squash_cell": [
+   3.554,
+   3.603,
+   3.647,
+   3.57,
+   3.554,
+   3.603,
+   3.647,
+   3.57
+  ],
+  "squash_dip_expected_rig": 3.6,
+  "jerk_hop_rig_per_jerk_cell": [
+   0.024,
+   2.794,
+   2.957,
+   0.727,
+   0.09,
+   0.024,
+   2.794,
+   2.957,
+   0.727,
+   0.09
+  ]
+ },
+ "wave_lag": {
+  "config_ms": 80,
+  "measured_ms": 80.5,
+  "measured_relative_to_crown_ms": 80.3,
+  "hem_centre_minus_crown_amp_rig": 1.834,
+  "fit_rms_rig": 0.04,
+  "crown_phase_ms": 0.2,
+  "crown_amp_rig": 4.028,
+  "method": "hem-centre y (lowest alpha>=32 row within +-2 rig of the root column) minus crown y, per idle-front cell (squash/jerk cells excluded), least-squares sinusoid at the wave frequency; tau of A*sin(w(t-tau)) is the lag behind the loop clock; the crown's own tau (the bob) is the reference and is ~0."
+ },
+ "eye_drag": {
+  "config_ms": 40,
+  "measured_ms": 39.9,
+  "face_amp_rig": 4.001,
+  "crown_amp_rig": 4.028,
+  "fit_rms_rig": 0.002,
+  "face_mean_lift_rig": 1.614,
+  "expected_lift_rig": 1.927,
+  "method": "pupil centroid y from an isolation render of the front skin with only the two pupils (_iso-pupils.json), per idle cell, vs the crown y of the full render; sinusoid fit at the bob frequency, tau difference."
+ },
+ "contrast": {
+  "figure": "violet",
+  "ink_rgb": [
+   134.83,
+   111.53,
+   184.64
+  ],
+  "ink_Lstar": 51.96,
+  "alpha255_px": 5571,
+  "sheet_scale": 2,
+  "reference_rgb": [
+   107.3,
+   63.2,
+   79.5
+  ],
+  "ratio": 2.0425,
+  "reference_rgb_darker": [
+   91.4,
+   44.3,
+   65.0
+  ],
+  "ratio_vs_darker": 2.657,
+  "min_ratio": 2.0,
+  "pass": true
+ },
+ "verdict": {
+  "idle_1000ms": true,
+  "t0_mean_pose": true,
+  "hover_6_rig": true,
+  "nothing_below_ground_8x": true,
+  "nothing_below_ground_sheets": true,
+  "silhouette_every_cell": true,
+  "iou_ge_0_98": true,
+  "close_loop_0_bone_keys": true,
+  "blink_3_distinct": true,
+  "head_top_travel_is_bob": true,
+  "wave_lag_within_10ms": true,
+  "eye_drag_within_10ms": true,
+  "contrast_ge_2": true,
+  "ALL": true
+ }
+}

@@ -1,0 +1,200 @@
+{
+ "figure": "cyan",
+ "board_px": 45,
+ "rig_px": 90,
+ "tile_board_px": 27.5,
+ "scale": 2,
+ "cell_px": [
+  120,
+  112
+ ],
+ "root_in_cell_px": [
+  60,
+  104
+ ],
+ "cell": [
+  60,
+  56
+ ],
+ "root_in_cell": [
+  30,
+  52
+ ],
+ "hover_mean_board_px": 3.0,
+ "hover_bone_setup_y_rig_px": 6.0,
+ "bob_amplitude_rig_px": 3.0,
+ "bob_amplitude_board_px": 1.5,
+ "wave_amplitude_rig_px": 2.0,
+ "curves": {
+  "wave_lag_ms": 100,
+  "eye_drag_ms": 60,
+  "bob_reversal_squash": {
+   "scale_x": 1.04,
+   "scale_y": 0.96,
+   "frames": 2,
+   "_note": "scale_x/scale_y on the `frames` rendered cells nearest each reversal; smoothstep ramp of one cell either side."
+  },
+  "ease_out": true,
+  "ease_out_bezier": [
+   0.0,
+   0.7,
+   0.3,
+   1.0
+  ],
+  "move_in": {
+   "cells": 3,
+   "lean_back_deg": 3.0,
+   "scale_x": 1.03,
+   "scale_y": 0.97,
+   "_note": "3 cells @ 30 fps = 0.100 s, not a loop, one per skin. cell 0 = the idle pose (the handoff), cell 1 = the anticipation (side: lean +3 deg AWAY from travel with the lean comp scaled by 3/6; all skins: body 1.03/0.97 about the hem), cell 2 = eased toward the move pose, key at 0.100 s = the move pose (lean -6, comp 3.6, wave bones at move's t=0). front/back: no lean (into/out of the screen), the squash only. The wave bones blend from idle's t=0 values to move's t=0 values inside the clip, so the lagged hem never pops at the handoff."
+  },
+  "move_out": {
+   "cells": 3,
+   "overshoot_deg": 2.0,
+   "scale_x_frontback": 1.03,
+   "scale_y_frontback": 0.97,
+   "_note": "3 cells @ 30 fps = 0.100 s, not a loop. cell 0 = the move pose, cell 1 = the braking overshoot (side: lean -8 deg, i.e. 2 deg further forward, comp scaled by 8/6), cell 2 = eased toward the idle pose, key at 0.100 s = the idle pose. DEVIATION, flagged: front/back cannot show a Z-lean, so their braking is the anticipation squash (1.03/0.97) reused as a settle - otherwise those two clips would be three identical cells."
+  }
+ },
+ "note": "the 50 fps / 40-cell bake of the three move clips (Tim: \"move 40 cellen\"); same cell, same root, same curves; pick one of the two move sets, never mix",
+ "sheets": {
+  "move-back": {
+   "anim": "move-back",
+   "skin": "back",
+   "cells": 40,
+   "sheet_fps": 50,
+   "loop": true,
+   "loop_seconds": 0.8,
+   "scale": 2,
+   "cell_px": [
+    120,
+    112
+   ],
+   "root_in_cell_px": [
+    60,
+    104
+   ],
+   "ground_row_px": 104,
+   "cell": [
+    60,
+    56
+   ],
+   "root_in_cell": [
+    30,
+    52
+   ],
+   "ground_line_row": 52,
+   "max_width_px": 94,
+   "max_width_board_px": 47.0,
+   "max_width_tiles": 1.709,
+   "top_row_px": 5,
+   "height_board_px": 49.0,
+   "lowest_row_alpha32_px": 102,
+   "lowest_row_alpha1_px": 102,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 1.0,
+   "clearance_board_px_alpha1": 1.0,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 1.0,
+    "max_width_board_px": 48
+   }
+  },
+  "move-front": {
+   "anim": "move-front",
+   "skin": "front",
+   "cells": 40,
+   "sheet_fps": 50,
+   "loop": true,
+   "loop_seconds": 0.8,
+   "scale": 2,
+   "cell_px": [
+    120,
+    112
+   ],
+   "root_in_cell_px": [
+    60,
+    104
+   ],
+   "ground_row_px": 104,
+   "cell": [
+    60,
+    56
+   ],
+   "root_in_cell": [
+    30,
+    52
+   ],
+   "ground_line_row": 52,
+   "max_width_px": 94,
+   "max_width_board_px": 47.0,
+   "max_width_tiles": 1.709,
+   "top_row_px": 5,
+   "height_board_px": 49.0,
+   "lowest_row_alpha32_px": 102,
+   "lowest_row_alpha1_px": 102,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 1.0,
+   "clearance_board_px_alpha1": 1.0,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 1.0,
+    "max_width_board_px": 48
+   }
+  },
+  "move-side": {
+   "anim": "move",
+   "skin": "side",
+   "cells": 40,
+   "sheet_fps": 50,
+   "loop": true,
+   "loop_seconds": 0.8,
+   "scale": 2,
+   "cell_px": [
+    120,
+    112
+   ],
+   "root_in_cell_px": [
+    60,
+    104
+   ],
+   "ground_row_px": 104,
+   "cell": [
+    60,
+    56
+   ],
+   "root_in_cell": [
+    30,
+    52
+   ],
+   "ground_line_row": 52,
+   "max_width_px": 94,
+   "max_width_board_px": 47.0,
+   "max_width_tiles": 1.709,
+   "top_row_px": 2,
+   "height_board_px": 48.5,
+   "lowest_row_alpha32_px": 98,
+   "lowest_row_alpha1_px": 99,
+   "rows_below_ground_alpha32": 0,
+   "rows_below_ground_alpha1": 0,
+   "ground_row_empty_alpha1": true,
+   "clearance_board_px_alpha32": 3.0,
+   "clearance_board_px_alpha1": 2.5,
+   "nothing_below_ground": true,
+   "at_1x": {
+    "rows_below_ground_alpha1": 0,
+    "ground_row_empty_alpha1": true,
+    "clearance_board_px_alpha1": 3.0,
+    "max_width_board_px": 47
+   }
+  }
+ }
+}
