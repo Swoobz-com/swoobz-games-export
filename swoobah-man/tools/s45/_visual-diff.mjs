@@ -103,6 +103,7 @@ async function PAINT(o) {
   P.__pinClock(o.clockMs === undefined ? 8000 : o.clockMs);
   P.__ghostsVisible(!o.hideGhosts);
   B.camClock(o.camMs || 0);
+  if (B.driftLive) B.driftLive(!!o.driftLive);
   if (window.SwoobahXLMobile) window.SwoobahXLMobile.beforeDraw();
   B.draw(g, cv.width, cv.height, { grid: false, gridLava: true, marks: true, t: 0, eaten: P.eatenMask() });
   P.draw(g);
@@ -124,9 +125,12 @@ async function pinned() {
       /* paint A = the first frame at this camera clock (on NEW a rebuild frame: the layer is handed to
        * createImageBitmap and the DIRECT path draws); paint B2 200 ms later = the bitmap blit. Both are
        * compared to HEAD; the counters say which path each one took. */
+      /* A = the LAW paint (drift pinned => direct path by construction); B2 = the same layout with the drift
+       * declared live so the LAYER path draws (round 4: proves the layer's pixels at cam 0 / 3750 too) */
       const A = await page.evaluate(PAINT, { hideGhosts: true, clockMs: 8000, camMs });
-      await sleep(200);
-      const B2 = await page.evaluate(PAINT, { hideGhosts: true, clockMs: 8000, camMs });
+      for (let k = 0; k < 6; k++) { await page.evaluate(PAINT, { hideGhosts: true, clockMs: 8000, camMs, driftLive: true }); await sleep(60); }
+      const B2 = await page.evaluate(PAINT, { hideGhosts: true, clockMs: 8000, camMs, driftLive: true });
+      await page.evaluate('window.SwoobahBoardXL.driftLive && window.SwoobahBoardXL.driftLive(false)');
       const buf = Buffer.from(A.b64, 'base64'), buf2 = Buffer.from(B2.b64, 'base64');
       const key = `${build}-${cast}-cam${camMs}`;
       const path = (a, b) => !a ? '-' : (b.blits > a.blits ? 'blit' : b.direct > a.direct ? 'direct' : '?');
@@ -303,6 +307,7 @@ async function drift() {
       for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) { var a = d[(y * W + x) * 4] - 64; if (a <= 0) continue; sx += a * (x + 0.5); sy += a * (y + 0.5); sw += a; }
       return sw ? [sx / sw, sy / sw, sw] : null;
     };
+    if (B.driftLive) B.driftLive(true);                    /* round 4: the layer only draws while the drift is live */
     var samples = [], sweep = [];
     var before = B.__lightsLayer();
     var buildsAtStart = before.builds, blitsAtStart = before.blits, directAtStart = before.direct;
@@ -350,8 +355,10 @@ async function drift() {
     var after = B.__lightsLayer();
     var bm = after.buildMs.slice(buildsAtStart);
     bm.sort(function (a, b) { return a - b; });
-    B.camClock(0);
+    B.camClock(0); if (B.driftLive) B.driftLive(false);
     return { canvas: [W, H], lanes: lanes.length, pmax: after.pmax, layer: [after.w, after.h], rebuildsPerCycle: after.builds - buildsAtStart,
+      slicesTotal: after.slicesTotal - before.slicesTotal, slicesPerBuild: after.slicesPerBuild.slice(before.slicesPerBuild.length), completes: after.completes - before.completes,
+      directWhileDrift: after.directWhileDrift - before.directWhileDrift, errAtSwapPx: after.errAtSwap.slice(before.errAtSwap.length).map(function (e) { return +e.toFixed(4); }),
       bitmapsArrived: after.bitmaps - before.bitmaps, uploadInFrame: after.uploadInFrame, stepsBlit: blitSteps, stepsDirect: directSteps,
       errPxOnBlitFrames: { maxAbs: +maxAbsErrBlit.toFixed(4), min: +minErr.toFixed(4), max: +maxErr.toFixed(4), bound: B.LIGHTS_LAG_PX },
       rebuiltByScale: after.rebuiltByScale - before.rebuiltByScale, rebuiltByMove: after.rebuiltByMove - before.rebuiltByMove, maxLagPxSeenAfterDraw: maxLagSeen,
@@ -362,6 +369,7 @@ async function drift() {
   const report = { what: 'NEW build, s38 page, 1600x900. One full CAM_DRIFT cycle (0..15000 ms in 100 ms steps) driven by B.camClock + B.layout, lights-only render (all pellets eaten, opaque #404040 ground, fresh GPU canvases, ImageBitmap readback) via B.drawBoardMarks, layer mode every step; at 9 sample points the direct path is rendered too and every light\'s brightness-weighted centroid is compared (centroidErr = |layer - direct| in px; directCentroidOffTruth = the direct sprite\'s own centroid offset from cellToScreen, the instrument\'s floor). rebuildMs is UNTHROTTLED (1x) wall time of buildLightLayer; the 4x cost is in the histogram JSONs (lightsLayer.buildMs).', pageerrors: errs.length, ...r };
   writeFileSync(resolve(OUT, 'drift.json'), JSON.stringify(report, null, 1));
   console.log(`drift: bitmaps arrived ${r.bitmapsArrived}, uploadInFrame ${r.uploadInFrame}, steps drawn by blit ${r.stepsBlit} / direct ${r.stepsDirect}, signed error on blit frames min ${r.errPxOnBlitFrames.min} max ${r.errPxOnBlitFrames.max} (|e| <= ${r.errPxOnBlitFrames.bound} px bound)`);
+  console.log(`drift: incremental -- ${r.completes} builds completed in ${r.slicesTotal} slices (per build: ${JSON.stringify(r.slicesPerBuild)}), direct-while-drift steps ${r.directWhileDrift}, error at swap px ${JSON.stringify(r.errAtSwapPx)}`);
   console.log(`drift: ${r.rebuildsPerCycle} rebuilds over one 15 s cycle (${r.rebuiltByScale} by the 0.5 px scale rule, ${r.rebuiltByMove} by a view.x/y re-centring), layer ${r.layer.join('x')} px, Pmax ${r.pmax.toFixed(1)} plate px, max analytic lag after draw ${r.maxLagPxSeenAfterDraw.toFixed(4)} px, rebuild ms (1x) ${JSON.stringify(r.rebuildMs)}`);
   for (const s of r.samples) console.log(`  cam ${String(s.camMs).padStart(5)} zoom ${s.zoom} scale ${s.scale} (built ${s.scaleB}) err ${s.errPxSigned} px (${s.layerDrewBy}) | centroid err max ${s.centroidErrMaxPx} mean ${s.centroidErrMeanPx} (direct-vs-truth floor ${s.directCentroidOffTruthMaxPx}) | lights-only differing px ${s.lightsOnlyDifferingPx} max |delta| ${s.lightsOnlyMaxDelta} | rebuilds so far ${s.buildsSoFar}`);
   return report;

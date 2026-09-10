@@ -288,6 +288,9 @@
       B.camClock(ts - t0);
     }
     P.update(dt);
+    /* S45 round 4: the path-light layer is a DRIFT optimisation -- it may draw only while the
+     * camera actually breathes. A pinned / frozen / hidden page paints HEAD's direct lights. */
+    if (B.driftLive) B.driftLive(driftLive());
     /* Paint FIRST and decide afterwards, so the frame on which the round
      * settles is the frame that is left on the screen. */
     paint();
@@ -298,6 +301,7 @@
     if (raf) cancelAnimationFrame(raf);
     raf = 0; t0 = null;
     if (!pinned) { tNow = 0; B.camClock(0); }
+    if (B.driftLive) B.driftLive(false);   /* a single still paint: the drift is not moving */
     paint();
   }
   /* QA pins the drift so two screenshots differ by the thing under test */

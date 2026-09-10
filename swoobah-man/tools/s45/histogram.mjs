@@ -312,11 +312,16 @@ async function runCell(cellName, rep, opts = {}) {
       const medBoard = winIdx.length ? stats(winIdx.map((i) => raw.bdraw[i])).median : NaN;
       const excessAt = (ts) => ts.filter((t) => t >= roundT0 + WARMUP_MS && t <= roundT0 + WARMUP_MS + MEASURE_MS).map((t) => r2(raw.bdraw[idxAt(t)] - medBoard));
       const rebuildExcess = excessAt(LL.buildAt), arrivalExcess = excessAt(LL.bmpAt || []);
+      const sliceExcess = excessAt(LL.sliceAt || []);                                        /* S45 round 4: every build slice's frame */
+      const directInWin = (LL.directAt || []).filter((t) => t >= roundT0 + WARMUP_MS && t <= roundT0 + WARMUP_MS + MEASURE_MS).length;
       result.lightsLayer = { mode: LL.mode, layerPx: [LL.w, LL.h], lights: LL.n, pmaxPlatePx: r2(LL.pmax), buildsTotal: LL.builds, bitmapsTotal: LL.bitmaps, blitsTotal: LL.blits, directFrames: LL.direct, refused: LL.refused,
         uploadInFrame: LL.uploadInFrame, rebuildsInWindow: inWin.length, rebuildMsInWindow: inWin.length ? stats(inWin) : null, allBuildMs: LL.buildMs.map(r2),
         buildAtMsFromRound: LL.buildAt.map((t) => r2(t - roundT0)), bitmapAtMsFromRound: (LL.bmpAt || []).map((t) => r2(t - roundT0)),
         medianBoardDrawMs: r2(medBoard),
-        rebuildFrameBoardExcessMs: rebuildExcess.length ? stats(rebuildExcess) : null,      /* the rebuild frame: build + direct path, over the blit baseline */
+        slicesTotal: LL.slicesTotal, slicesPerBuild: LL.slicesPerBuild, sliceMsAll: (LL.sliceMs || []).map(r2), completes: LL.completes,
+        directFramesWhileDriftInWindow: directInWin, errAtSwapPx: (LL.errAtSwap || []).map(r2),
+        sliceFrameBoardExcessMs: sliceExcess.length ? stats(sliceExcess) : null,           /* S45 round 4: a slice frame over the blit baseline (must read ~<= 2 ms) */
+        rebuildFrameBoardExcessMs: rebuildExcess.length ? stats(rebuildExcess) : null,      /* the frame a build STARTED in (its first slice) */
         arrivalFrameBoardExcessMs: arrivalExcess.length ? stats(arrivalExcess) : null };    /* the first-blit frame: any upload would show here */
     }
     const tr2 = await page.evaluate(busyLoopMs, BUSY_N);
@@ -417,7 +422,7 @@ function summary() {
       const verdict = v.p95 <= GATE_MS ? 'PASS' : (v.p95 <= 17.5 ? 'PASS*' : 'FAIL');
       if (verdict === 'FAIL' && j.valid) anyFail = true; if (!j.valid) anyInvalid = true;
       const LL = j.lightsLayer;
-      const llCol = LL ? `${LL.rebuildsInWindow}${LL.rebuildMsInWindow ? ` (${LL.rebuildMsInWindow.mean}/${LL.rebuildMsInWindow.max})` : ''}${LL.rebuildFrameBoardExcessMs ? ` · rebuild-frame board excess ${LL.rebuildFrameBoardExcessMs.mean}/${LL.rebuildFrameBoardExcessMs.max}, arrival-frame ${LL.arrivalFrameBoardExcessMs ? LL.arrivalFrameBoardExcessMs.mean + '/' + LL.arrivalFrameBoardExcessMs.max : '-'}, uploadInFrame ${LL.uploadInFrame}` : ''} · ${LL.mode}, ${LL.buildsTotal} builds / ${LL.directFrames} direct frames total` : 'no layer (pre-S45r3 run)';
+      const llCol = LL ? `${LL.rebuildsInWindow}${LL.rebuildMsInWindow ? ` (${LL.rebuildMsInWindow.mean}/${LL.rebuildMsInWindow.max})` : ''}${LL.rebuildFrameBoardExcessMs ? ` · start-frame board excess ${LL.rebuildFrameBoardExcessMs.mean}/${LL.rebuildFrameBoardExcessMs.max}${LL.sliceFrameBoardExcessMs ? `, slice-frame ${LL.sliceFrameBoardExcessMs.mean}/${LL.sliceFrameBoardExcessMs.p95}/${LL.sliceFrameBoardExcessMs.max} (${LL.slicesTotal} slices)` : ''}, arrival-frame ${LL.arrivalFrameBoardExcessMs ? LL.arrivalFrameBoardExcessMs.mean + '/' + LL.arrivalFrameBoardExcessMs.max : '-'}, direct-while-drift ${LL.directFramesWhileDriftInWindow}, uploadInFrame ${LL.uploadInFrame}` : ''} · ${LL.mode}, ${LL.buildsTotal} builds / ${LL.directFrames} direct frames total` : 'no layer (pre-S45r3 run)';
       lines.push(`| ${cell} | r${j.rep} | ${j.valid ? 'yes' : 'NO'} (${j.throttleCheck.ratio}) | ${v.n} | ${v.mean} | **${v.p95}** | ${v.p99} | ${v.max} | ${v.over16_7} | ${v.over33_4} | ${cb.mean} (${cb.first2s}->${cb.last2s}) | ${r.n} | ${r.mean} | ${r.p95} | ${m.ourPerVsyncMs.mean} / ${m.ourPerVsyncMs.p95} | ${m.warmupBurst.rafDeltaMs.p95} (${m.warmupBurst.frames}) | ${m.loopPauses.length} | ${j.play.restarts} | ${llCol} | ${j.valid ? verdict : 'INVALID'} |`);
     }
   }

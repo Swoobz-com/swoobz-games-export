@@ -24,6 +24,7 @@ await sleep(1000); await page.evaluate('window.pinDrift(0)'); await sleep(300);
 const paint = (mode, cam) => page.evaluate(async (mode, cam) => {
   var B = window.SwoobahBoardXL, P = window.SwoobahXLPlay, cv = document.getElementById('screen'), g = cv.getContext('2d');
   B.__lightsMode(mode); P.__pinClock(8000); P.__ghostsVisible(false); B.camClock(cam);
+  if (B.driftLive) B.driftLive(mode === 'layer');   /* round 4: the layer path only runs while the drift is declared live */
   if (window.SwoobahXLMobile) window.SwoobahXLMobile.beforeDraw();
   B.draw(g, cv.width, cv.height, { grid: false, gridLava: true, marks: true, t: 0, eaten: P.eatenMask() }); P.draw(g); P.__ghostsVisible(true);
   var bm = await createImageBitmap(cv); var sc = document.createElement('canvas'); sc.width = cv.width; sc.height = cv.height;
