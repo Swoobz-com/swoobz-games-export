@@ -269,8 +269,15 @@
     renderHud();
   }
 
+  /* ONE CHAIN, ONE PENDING FRAME. `raf` is never cleared while a tick runs: it
+   * keeps the id of the callback that is running, and to sync() that stale id
+   * means "the loop is alive and reschedules itself". The old `raf = 0` at the
+   * top of tick let a needsPaint fired from INSIDE P.update (a commit, the rope
+   * drop, a warm-cache build) start a SECOND chain, and every such event added
+   * a permanent extra update+paint per vsync (S45 measured 1 -> 2 -> 3 -> 6 ticks
+   * per display frame over one round). The end of tick is the only place that
+   * decides: reschedule, or hand `raf` back to zero so a later sync() may start. */
   function tick(ts) {
-    raf = 0;
     if (t0 === null) { t0 = ts; tLast = ts; }
     var dt = ts - tLast;
     tLast = ts;
@@ -284,7 +291,7 @@
     /* Paint FIRST and decide afterwards, so the frame on which the round
      * settles is the frame that is left on the screen. */
     paint();
-    if (live()) raf = requestAnimationFrame(tick);
+    raf = live() ? requestAnimationFrame(tick) : 0;
   }
   function sync() {
     if (live()) { if (!raf) { tLast = performance.now(); raf = requestAnimationFrame(tick); } return; }
