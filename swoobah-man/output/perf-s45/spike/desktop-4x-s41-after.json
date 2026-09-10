@@ -1,0 +1,5812 @@
+{
+ "cell": "desktop-4x-s41",
+ "tag": "after",
+ "when": "2026-09-10T13:24:52.154Z",
+ "loads": [
+  {
+   "load": 0,
+   "throttle": 3.57,
+   "frames": 1810,
+   "p95": 33.7,
+   "over25": 495,
+   "castMax": 160.7,
+   "rounds": {
+    "started": 2,
+    "ends": []
+   },
+   "decodeCallsBeforeRound": 431,
+   "imagesBeforeRound": 515,
+   "attribution": {
+    "firstDraw": 1,
+    "slowRedraw": 8,
+    "gc": 0,
+    "other": 1,
+    "total": 10
+   },
+   "spikes": [
+    {
+     "t": 3076,
+     "cast": 160.7,
+     "our": 184.7,
+     "board": 22.6,
+     "diMs": 9.7,
+     "di": 1907,
+     "firstMs": 0,
+     "slowKnownMs": 156.2,
+     "heapDeltaMb": -0.02,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#34 1536x1280 data:1741618 [exportSprite < build] 0ms complete=1 decoded=0 at 0,0 256x256",
+      "img#36 1536x1280 data:1894910 [exportSprite < build] 0ms complete=1 decoded=0 at 0,0 256x85.33333333333334"
+     ],
+     "slow": [
+      "op:restore 151ms ",
+      "op:measureText 5.2ms "
+     ],
+     "ev": "1|-|-|1|-|-|-/-/-/taunt|loaded",
+     "evChange": "rope:0->1"
+    },
+    {
+     "t": 4504,
+     "cast": 155.7,
+     "our": 169.7,
+     "board": 13.6,
+     "diMs": 161.3,
+     "di": 941,
+     "firstMs": 0,
+     "slowKnownMs": 0,
+     "heapDeltaMb": 0.96,
+     "cause": "OTHER",
+     "firsts": [
+      "img#35 1536x1280 data:2171194 [exportSprite < build] 0ms complete=1 decoded=0 at 0,0 256x256",
+      "img#37 1536x1280 data:2275382 [exportSprite < build] 0ms complete=1 decoded=0 at 0,0 256x85.33333333333333"
+     ],
+     "slow": [
+      "img#37 153.9ms 0,85.33333333333333 256x85.33333333333333"
+     ],
+     "ev": "1|-|-|1|-|-|-/-/-/-|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 5741,
+     "cast": 25.9,
+     "our": 37.6,
+     "board": 11.4,
+     "diMs": 5.4,
+     "di": 945,
+     "firstMs": 0.2,
+     "slowKnownMs": 17.5,
+     "heapDeltaMb": -0.67,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#583 99x34 data:3794 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0ms complete=1 decoded=0 at 0,0 99x34",
+      "img#584 99x34 data:3770 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0ms complete=1 decoded=0 at 0,0 99x34",
+      "img#585 99x34 data:7174 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0ms complete=1 decoded=0 at 0,0 99x34",
+      "img#586 99x34 data:7474 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0ms complete=1 decoded=0 at 0,0 99x34",
+      "img#587 99x34 data:7602 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0.2ms complete=1 decoded=0 at 0,0 99x34",
+      "img#588 99x34 data:7170 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0ms complete=1 decoded=0 at 0,0 99x34",
+      "img#589 768x512 assets/ghost-clips/white/strike/small_L.png 0ms complete=1 decoded=0 at 384,128 128x128"
+     ],
+     "slow": [
+      "op:restore 17.5ms "
+     ],
+     "ev": "1|-|-|1|hit|-|-/taunt/-/strike|loaded",
+     "evChange": "tik:strike3->-"
+    },
+    {
+     "t": 6558,
+     "cast": 40.6,
+     "our": 58.6,
+     "board": 17,
+     "diMs": 11.6,
+     "di": 931,
+     "firstMs": 0.1,
+     "slowKnownMs": 30.6,
+     "heapDeltaMb": 0.62,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#596 132x41 data:5874 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0ms complete=1 decoded=0 at 0,0 132x41",
+      "img#597 132x41 data:5854 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0ms complete=1 decoded=0 at 0,0 132x41",
+      "img#598 132x41 data:11506 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0ms complete=1 decoded=0 at 0,0 132x41",
+      "img#599 132x41 data:11994 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0ms complete=1 decoded=0 at 0,0 132x41",
+      "img#600 132x41 data:12162 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0.1ms complete=1 decoded=0 at 0,0 132x41",
+      "img#418 792x34 data:35754 [exportSprite < build] 0ms complete=1 decoded=1 at 297,0 33x34",
+      "img#499 408x17 data:13358 [exportSprite < build] 0ms complete=1 decoded=0 at 153,0 5.666666666666666x17"
+     ],
+     "slow": [
+      "op:restore 27.9ms ",
+      "img#85 2.7ms full"
+     ],
+     "ev": "1|-|-|1|hit|-|-/-/-/-|loaded",
+     "evChange": "ghostClips:-/taunt/-/-->-/-/-/-"
+    },
+    {
+     "t": 6828,
+     "cast": 28.2,
+     "our": 41.7,
+     "board": 12.8,
+     "diMs": 7.9,
+     "di": 915,
+     "firstMs": 0,
+     "slowKnownMs": 25.7,
+     "heapDeltaMb": 0,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#607 768x640 assets/ghost-clips/white/taunt/small_L.png 0ms complete=1 decoded=0 at 0,0 128x128"
+     ],
+     "slow": [
+      "op:restore 25.7ms "
+     ],
+     "ev": "1|-|-|1|-|-|-/-/-/taunt|loaded",
+     "evChange": "playerClip:hit->- ghostClips:-/-/-/-->-/-/-/taunt"
+    },
+    {
+     "t": 23233,
+     "cast": 26.7,
+     "our": 37.9,
+     "board": 10.9,
+     "diMs": 5.2,
+     "di": 811,
+     "firstMs": 0,
+     "slowKnownMs": 25.3,
+     "heapDeltaMb": 0,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#625 768x1024 assets/ghost-clips/pink/spook/small_R.png 0ms complete=1 decoded=0 at 640,640 128x128"
+     ],
+     "slow": [
+      "op:restore 25.3ms "
+     ],
+     "ev": "1|-|-|1|-|-|-/-/spook/-|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 36133,
+     "cast": 43.8,
+     "our": 55,
+     "board": 10.8,
+     "diMs": 45.8,
+     "di": 774,
+     "firstMs": 41.7,
+     "slowKnownMs": 0,
+     "heapDeltaMb": 1.31,
+     "cause": "FIRST-DRAW",
+     "firsts": [
+      "img#126 768x1536 data:759946 [exportSprite < build] 0ms complete=1 decoded=0 at 0,0 128x128",
+      "img#127 768x1536 data:335450 [exportSprite < build] 41.7ms complete=1 decoded=0 at 0,0 128x128",
+      "img#433 432x37 data:16170 [exportSprite < build] 0ms complete=1 decoded=0 at 0,0 36x37"
+     ],
+     "slow": [
+      "img#127 41.7ms 0,0 128x128"
+     ],
+     "ev": "1|-|strike1|1|hit|-|-/strike/taunt/-|loaded",
+     "evChange": "tik:chase1->strike1 playerClip:-->hit ghostClips:-/sprint/taunt/-->-/strike/taunt/-"
+    },
+    {
+     "t": 36325,
+     "cast": 34.9,
+     "our": 42.4,
+     "board": 3.6,
+     "diMs": 1.7,
+     "di": 773,
+     "firstMs": 0,
+     "slowKnownMs": 33.7,
+     "heapDeltaMb": 0.82,
+     "cause": "SLOW-REDRAW",
+     "firsts": [],
+     "slow": [
+      "op:restore 33.7ms "
+     ],
+     "ev": "1|-|strike1|1|hit|-|-/strike/taunt/-|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 38148,
+     "cast": 87.1,
+     "our": 107.3,
+     "board": 19.7,
+     "diMs": 10.4,
+     "di": 763,
+     "firstMs": 0,
+     "slowKnownMs": 81.7,
+     "heapDeltaMb": 0.4,
+     "cause": "SLOW-REDRAW",
+     "firsts": [],
+     "slow": [
+      "op:restore 81.7ms "
+     ],
+     "ev": "1|-|-|1|hit|-|taunt/spook/-/-|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 38349,
+     "cast": 57.3,
+     "our": 81.5,
+     "board": 23.7,
+     "diMs": 13.9,
+     "di": 763,
+     "firstMs": 0.1,
+     "slowKnownMs": 54.4,
+     "heapDeltaMb": 0.81,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#128 768x1536 data:852554 [exportSprite < build] 0.1ms complete=1 decoded=0 at 384,1024 128x128"
+     ],
+     "slow": [
+      "op:restore 54.4ms "
+     ],
+     "ev": "1|-|-|1|hit|-|-/spook/-/-|loaded",
+     "evChange": ""
+    }
+   ],
+   "allFirsts": [
+    {
+     "t": -160,
+     "id": 516,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#516 2752x1536 characterpacman/board-plate-XL.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 158,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#158 30x30 data:2306 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 159,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#159 38x38 data:3558 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 160,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#160 32x32 data:2758 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 161,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#161 26x26 data:1942 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 162,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#162 22x22 data:1438 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 163,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#163 78x78 data:13362 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 164,
+     "ms": 0.1,
+     "cast": 1.2,
+     "name": "img#164 42x42 data:4206 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 165,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#165 60x60 data:8266 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 166,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#166 46x46 data:5026 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 167,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#167 52x52 data:6418 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 5,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#5 16x8 data:326 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 54,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#54 11x11 data:690 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 7,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#7 8x4 data:202 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 63,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#63 5x5 data:278 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 8,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#8 8x4 data:198 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 6,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#6 8x6 data:214 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 50,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#50 14x6 data:282 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 70,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#70 10x10 data:602 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 11,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#11 10x6 data:242 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 78,
+     "ms": 0.2,
+     "cast": 1.2,
+     "name": "img#78 6x6 data:338 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 12,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#12 10x6 data:246 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 10,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#10 10x6 data:234 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 15,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#15 10x6 data:246 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 85,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#85 7x7 data:410 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 13,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#13 12x6 data:254 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 14,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#14 12x6 data:258 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 51,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#51 20x10 data:382 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 92,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#92 16x16 data:1110 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 53,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#53 20x10 data:366 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 100,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#100 15x15 data:1006 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 189,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#189 864x34 data:37762 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 278,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#278 432x17 data:13094 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 380,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#380 912x39 data:39586 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 488,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#488 456x20 data:14922 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 517,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#517 768x256 assets/ghosts-small/pink_D.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 148,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#148 768x256 data:66174 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 518,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#518 768x256 assets/ghosts-small/white_U.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -160,
+     "id": 123,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#123 768x640 data:428046 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -97,
+     "id": 219,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#219 108x34 data:8778 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -97,
+     "id": 318,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#318 123x42 data:11110 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -97,
+     "id": 519,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#519 768x256 assets/ghosts-small/pink_R.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -97,
+     "id": 149,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#149 768x256 data:69126 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -97,
+     "id": 520,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#520 768x256 assets/ghosts-small/white_R.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -97,
+     "id": 152,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#152 768x256 data:69458 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 0,
+     "id": 190,
+     "ms": 0,
+     "cast": 1.3,
+     "name": "img#190 984x42 data:52142 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 0,
+     "id": 279,
+     "ms": 0,
+     "cast": 1.3,
+     "name": "img#279 504x21 data:17858 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 113,
+     "id": 1,
+     "ms": 0.1,
+     "cast": 1.3,
+     "name": "img#1 12x12 data:542 [exportSprite < pathLightSprite < buildLightLayer < drawPathLights < drawBoardMarks]",
+     "decoded": 0,
+     "off": 1
+    },
+    {
+     "t": 113,
+     "id": 2,
+     "ms": 0,
+     "cast": 1.3,
+     "name": "img#2 14x14 data:666 [exportSprite < pathLightSprite < pathLight < drawPathLights < drawBoardMarks]",
+     "decoded": 0,
+     "off": 1
+    },
+    {
+     "t": 113,
+     "id": 3,
+     "ms": 0.2,
+     "cast": 1.3,
+     "name": "img#3 16x16 data:738 [exportSprite < pathLightSprite < pathLight < drawPathLights < drawBoardMarks]",
+     "decoded": 0,
+     "off": 1
+    },
+    {
+     "t": 113,
+     "id": 4,
+     "ms": 0,
+     "cast": 1.3,
+     "name": "img#4 18x18 data:906 [exportSprite < pathLightSprite < pathLight < drawPathLights < drawBoardMarks]",
+     "decoded": 0,
+     "off": 1
+    },
+    {
+     "t": 113,
+     "id": 57,
+     "ms": 0,
+     "cast": 1.3,
+     "name": "img#57 14x8 data:298 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 194,
+     "id": 95,
+     "ms": 0,
+     "cast": 1.4,
+     "name": "img#95 22x10 data:398 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 243,
+     "id": 168,
+     "ms": 0,
+     "cast": 0.5,
+     "name": "img#168 768x256 data:183642 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 243,
+     "id": 170,
+     "ms": 0,
+     "cast": 0.5,
+     "name": "img#170 768x256 data:75878 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 336,
+     "id": 174,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#174 768x256 data:155854 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 336,
+     "id": 176,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#176 768x256 data:69982 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 366,
+     "id": 52,
+     "ms": 0,
+     "cast": 1.7,
+     "name": "img#52 20x8 data:350 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 578,
+     "id": 73,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#73 14x6 data:282 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 770,
+     "id": 155,
+     "ms": 0,
+     "cast": 0.6,
+     "name": "img#155 768x256 data:161366 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 770,
+     "id": 157,
+     "ms": 0,
+     "cast": 0.6,
+     "name": "img#157 768x256 data:69898 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 844,
+     "id": 17,
+     "ms": 0.2,
+     "cast": 1.1,
+     "name": "img#17 18x8 data:330 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 904,
+     "id": 241,
+     "ms": 0.2,
+     "cast": 3.5,
+     "name": "img#241 864x34 data:37862 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 904,
+     "id": 358,
+     "ms": 0,
+     "cast": 3.5,
+     "name": "img#358 432x17 data:13366 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 904,
+     "id": 381,
+     "ms": 0,
+     "cast": 3.5,
+     "name": "img#381 984x42 data:44614 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 904,
+     "id": 489,
+     "ms": 0,
+     "cast": 3.5,
+     "name": "img#489 504x21 data:16194 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 904,
+     "id": 153,
+     "ms": 0,
+     "cast": 3.5,
+     "name": "img#153 768x256 data:70430 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 904,
+     "id": 38,
+     "ms": 0,
+     "cast": 3.5,
+     "name": "img#38 768x256 data:202022 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 992,
+     "id": 250,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#250 108x34 data:6026 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 992,
+     "id": 334,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#334 123x42 data:7326 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1073,
+     "id": 9,
+     "ms": 0,
+     "cast": 1.8,
+     "name": "img#9 14x8 data:294 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1098,
+     "id": 42,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#42 768x256 data:146046 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1098,
+     "id": 43,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#43 768x256 data:67562 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1198,
+     "id": 44,
+     "ms": 0,
+     "cast": 2.2,
+     "name": "img#44 768x256 data:149190 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1198,
+     "id": 45,
+     "ms": 0.1,
+     "cast": 2.2,
+     "name": "img#45 768x256 data:68822 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1235,
+     "id": 203,
+     "ms": 0.1,
+     "cast": 1.5,
+     "name": "img#203 108x34 data:4010 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1342,
+     "id": 16,
+     "ms": 0,
+     "cast": 0.7,
+     "name": "img#16 20x10 data:362 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1379,
+     "id": 39,
+     "ms": 0,
+     "cast": 1.8,
+     "name": "img#39 768x256 data:74502 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1379,
+     "id": 40,
+     "ms": 0.2,
+     "cast": 1.8,
+     "name": "img#40 768x256 data:196358 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1379,
+     "id": 41,
+     "ms": 0,
+     "cast": 1.8,
+     "name": "img#41 768x256 data:76866 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1584,
+     "id": 58,
+     "ms": 0,
+     "cast": 1,
+     "name": "img#58 16x8 data:326 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1584,
+     "id": 119,
+     "ms": 0,
+     "cast": 1,
+     "name": "img#119 768x640 data:425518 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1775,
+     "id": 120,
+     "ms": 0,
+     "cast": 0.2,
+     "name": "img#120 768x640 data:405194 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1853,
+     "id": 263,
+     "ms": 0,
+     "cast": 1.4,
+     "name": "img#263 108x34 data:6026 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1853,
+     "id": 521,
+     "ms": 0,
+     "cast": 1.4,
+     "name": "img#521 768x640 assets/ghost-clips/white/taunt/small_U.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2045,
+     "id": 522,
+     "ms": 0,
+     "cast": 1.6,
+     "name": "img#522 768x640 assets/ghost-clips/white/taunt/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2254,
+     "id": 379,
+     "ms": 0.1,
+     "cast": 2,
+     "name": "img#379 864x37 data:35342 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 2254,
+     "id": 487,
+     "ms": 0,
+     "cast": 2,
+     "name": "img#487 432x19 data:12926 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2282,
+     "id": 523,
+     "ms": 0.3,
+     "cast": 7.7,
+     "name": "img#523 360x124 assets/cast-s41/violet/blink-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2282,
+     "id": 525,
+     "ms": 0,
+     "cast": 7.7,
+     "name": "img#525 360x124 assets/cast-s41/violet/blink-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2282,
+     "id": 527,
+     "ms": 0.2,
+     "cast": 7.7,
+     "name": "img#527 360x124 assets/cast-s41/violet/move_in-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2324,
+     "id": 524,
+     "ms": 0,
+     "cast": 8.8,
+     "name": "img#524 108x37 data:4218 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2324,
+     "id": 526,
+     "ms": 0,
+     "cast": 8.8,
+     "name": "img#526 108x37 data:4206 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2324,
+     "id": 528,
+     "ms": 0,
+     "cast": 8.8,
+     "name": "img#528 108x37 data:8394 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2324,
+     "id": 529,
+     "ms": 0.2,
+     "cast": 8.8,
+     "name": "img#529 360x124 assets/cast-s41/violet/move_in-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2324,
+     "id": 531,
+     "ms": 0.2,
+     "cast": 8.8,
+     "name": "img#531 360x124 assets/cast-s41/violet/move_in-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2324,
+     "id": 533,
+     "ms": 0,
+     "cast": 8.8,
+     "name": "img#533 360x124 assets/cast-s41/violet/move_out-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2324,
+     "id": 535,
+     "ms": 0,
+     "cast": 8.8,
+     "name": "img#535 360x124 assets/cast-s41/violet/move_out-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2368,
+     "id": 530,
+     "ms": 0.1,
+     "cast": 7.4,
+     "name": "img#530 108x37 data:8758 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2368,
+     "id": 532,
+     "ms": 0,
+     "cast": 7.4,
+     "name": "img#532 108x37 data:8814 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2368,
+     "id": 534,
+     "ms": 0,
+     "cast": 7.4,
+     "name": "img#534 108x37 data:8402 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2368,
+     "id": 536,
+     "ms": 0.3,
+     "cast": 7.4,
+     "name": "img#536 108x37 data:8778 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2368,
+     "id": 537,
+     "ms": 0.2,
+     "cast": 7.4,
+     "name": "img#537 360x124 assets/cast-s41/violet/move_out-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2368,
+     "id": 539,
+     "ms": 0,
+     "cast": 7.4,
+     "name": "img#539 360x124 assets/cast-s41/violet/turn-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2368,
+     "id": 541,
+     "ms": 0.2,
+     "cast": 7.4,
+     "name": "img#541 360x124 assets/cast-s41/violet/turn-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2368,
+     "id": 543,
+     "ms": 0.2,
+     "cast": 7.4,
+     "name": "img#543 360x124 assets/cast-s41/violet/turn-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2426,
+     "id": 538,
+     "ms": 0,
+     "cast": 1.7,
+     "name": "img#538 108x37 data:8918 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2426,
+     "id": 540,
+     "ms": 0.2,
+     "cast": 1.7,
+     "name": "img#540 108x37 data:5886 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2426,
+     "id": 542,
+     "ms": 0,
+     "cast": 1.7,
+     "name": "img#542 108x37 data:6118 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2426,
+     "id": 544,
+     "ms": 0,
+     "cast": 1.7,
+     "name": "img#544 108x37 data:6094 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2830,
+     "id": 252,
+     "ms": 0.1,
+     "cast": 1.8,
+     "name": "img#252 912x35 data:42010 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 2830,
+     "id": 401,
+     "ms": 0,
+     "cast": 1.8,
+     "name": "img#401 456x18 data:15646 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2857,
+     "id": 545,
+     "ms": 0.2,
+     "cast": 10.5,
+     "name": "img#545 360x112 assets/cast-s41/cyan/blink-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2857,
+     "id": 547,
+     "ms": 0.2,
+     "cast": 10.5,
+     "name": "img#547 360x112 assets/cast-s41/cyan/blink-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2857,
+     "id": 549,
+     "ms": 0.3,
+     "cast": 10.5,
+     "name": "img#549 360x112 assets/cast-s41/cyan/move_in-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2891,
+     "id": 546,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#546 114x35 data:4638 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2891,
+     "id": 548,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#548 114x35 data:4634 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2891,
+     "id": 550,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#550 114x35 data:8934 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2891,
+     "id": 551,
+     "ms": 0.2,
+     "cast": 8.3,
+     "name": "img#551 360x112 assets/cast-s41/cyan/move_in-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2891,
+     "id": 553,
+     "ms": 0.2,
+     "cast": 8.3,
+     "name": "img#553 360x112 assets/cast-s41/cyan/move_in-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2929,
+     "id": 552,
+     "ms": 0,
+     "cast": 9.3,
+     "name": "img#552 114x35 data:9306 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2929,
+     "id": 554,
+     "ms": 0.2,
+     "cast": 9.3,
+     "name": "img#554 114x35 data:9442 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2929,
+     "id": 555,
+     "ms": 0.3,
+     "cast": 9.3,
+     "name": "img#555 360x112 assets/cast-s41/cyan/move_out-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2929,
+     "id": 557,
+     "ms": 0,
+     "cast": 9.3,
+     "name": "img#557 360x112 assets/cast-s41/cyan/move_out-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2966,
+     "id": 556,
+     "ms": 0,
+     "cast": 11.8,
+     "name": "img#556 114x35 data:8966 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2966,
+     "id": 558,
+     "ms": 0,
+     "cast": 11.8,
+     "name": "img#558 114x35 data:9326 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2966,
+     "id": 559,
+     "ms": 0.2,
+     "cast": 11.8,
+     "name": "img#559 360x112 assets/cast-s41/cyan/move_out-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2966,
+     "id": 561,
+     "ms": 0.2,
+     "cast": 11.8,
+     "name": "img#561 360x112 assets/cast-s41/cyan/turn-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2966,
+     "id": 563,
+     "ms": 0.2,
+     "cast": 11.8,
+     "name": "img#563 360x112 assets/cast-s41/cyan/turn-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 3018,
+     "id": 560,
+     "ms": 0.1,
+     "cast": 5.7,
+     "name": "img#560 114x35 data:9442 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3018,
+     "id": 562,
+     "ms": 0,
+     "cast": 5.7,
+     "name": "img#562 114x35 data:6270 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3018,
+     "id": 564,
+     "ms": 0.1,
+     "cast": 5.7,
+     "name": "img#564 114x35 data:6502 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3018,
+     "id": 565,
+     "ms": 0.3,
+     "cast": 5.7,
+     "name": "img#565 360x112 assets/cast-s41/cyan/turn-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 3051,
+     "id": 566,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#566 114x35 data:6450 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3076,
+     "id": 34,
+     "ms": 0,
+     "cast": 160.7,
+     "name": "img#34 1536x1280 data:1741618 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3076,
+     "id": 36,
+     "ms": 0,
+     "cast": 160.7,
+     "name": "img#36 1536x1280 data:1894910 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3292,
+     "id": 420,
+     "ms": 0.2,
+     "cast": 9.8,
+     "name": "img#420 864x37 data:41002 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 3292,
+     "id": 501,
+     "ms": 0,
+     "cast": 9.8,
+     "name": "img#501 432x19 data:14254 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3292,
+     "id": 567,
+     "ms": 0,
+     "cast": 9.8,
+     "name": "img#567 768x256 assets/ghosts-small/pink_L.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 3378,
+     "id": 150,
+     "ms": 0,
+     "cast": 15.4,
+     "name": "img#150 768x256 data:68662 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3856,
+     "id": 242,
+     "ms": 0,
+     "cast": 9.8,
+     "name": "img#242 912x35 data:42138 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 3856,
+     "id": 359,
+     "ms": 0,
+     "cast": 9.8,
+     "name": "img#359 456x18 data:15102 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4133,
+     "id": 568,
+     "ms": 0.2,
+     "cast": 16.4,
+     "name": "img#568 768x256 assets/ghosts-small/white_D.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 4133,
+     "id": 154,
+     "ms": 0,
+     "cast": 16.4,
+     "name": "img#154 768x256 data:66318 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4504,
+     "id": 35,
+     "ms": 0,
+     "cast": 155.7,
+     "name": "img#35 1536x1280 data:2171194 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4504,
+     "id": 37,
+     "ms": 0,
+     "cast": 155.7,
+     "name": "img#37 1536x1280 data:2275382 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4878,
+     "id": 569,
+     "ms": 0,
+     "cast": 7.7,
+     "name": "img#569 768x256 assets/ghost-clips/white/sprint/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5039,
+     "id": 243,
+     "ms": 0.1,
+     "cast": 8.7,
+     "name": "img#243 984x38 data:47234 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 5039,
+     "id": 360,
+     "ms": 0,
+     "cast": 8.7,
+     "name": "img#360 504x19 data:16746 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5089,
+     "id": 570,
+     "ms": 0,
+     "cast": 17.5,
+     "name": "img#570 123x38 data:5066 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5089,
+     "id": 571,
+     "ms": 0,
+     "cast": 17.5,
+     "name": "img#571 123x38 data:5026 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5089,
+     "id": 572,
+     "ms": 0,
+     "cast": 17.5,
+     "name": "img#572 123x38 data:10406 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5089,
+     "id": 573,
+     "ms": 0,
+     "cast": 17.5,
+     "name": "img#573 123x38 data:10802 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5089,
+     "id": 574,
+     "ms": 0,
+     "cast": 17.5,
+     "name": "img#574 123x38 data:10842 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5121,
+     "id": 575,
+     "ms": 0,
+     "cast": 8.9,
+     "name": "img#575 123x38 data:10358 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5121,
+     "id": 576,
+     "ms": 0.1,
+     "cast": 8.9,
+     "name": "img#576 123x38 data:10754 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5121,
+     "id": 577,
+     "ms": 0,
+     "cast": 8.9,
+     "name": "img#577 123x38 data:10854 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5121,
+     "id": 578,
+     "ms": 0,
+     "cast": 8.9,
+     "name": "img#578 123x38 data:7250 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5121,
+     "id": 579,
+     "ms": 0,
+     "cast": 8.9,
+     "name": "img#579 123x38 data:7490 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5121,
+     "id": 580,
+     "ms": 0,
+     "cast": 8.9,
+     "name": "img#580 123x38 data:7530 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5195,
+     "id": 324,
+     "ms": 0,
+     "cast": 15.1,
+     "name": "img#324 1080x37 data:75814 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 5195,
+     "id": 455,
+     "ms": 0,
+     "cast": 15.1,
+     "name": "img#455 540x19 data:22974 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5255,
+     "id": 581,
+     "ms": 0,
+     "cast": 9.7,
+     "name": "img#581 768x256 assets/ghost-clips/white/sprint/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5490,
+     "id": 133,
+     "ms": 0,
+     "cast": 9.6,
+     "name": "img#133 768x1536 data:756374 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5490,
+     "id": 134,
+     "ms": 0,
+     "cast": 9.6,
+     "name": "img#134 768x1536 data:341774 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5490,
+     "id": 582,
+     "ms": 0,
+     "cast": 9.6,
+     "name": "img#582 768x512 assets/ghost-clips/white/strike/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5672,
+     "id": 322,
+     "ms": 0,
+     "cast": 14.1,
+     "name": "img#322 990x34 data:66162 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 5672,
+     "id": 453,
+     "ms": 0,
+     "cast": 14.1,
+     "name": "img#453 510x17 data:20038 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5702,
+     "id": 368,
+     "ms": 0,
+     "cast": 19.4,
+     "name": "img#368 990x34 data:69786 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 5702,
+     "id": 467,
+     "ms": 0,
+     "cast": 19.4,
+     "name": "img#467 510x17 data:20338 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5741,
+     "id": 583,
+     "ms": 0,
+     "cast": 25.9,
+     "name": "img#583 99x34 data:3794 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5741,
+     "id": 584,
+     "ms": 0,
+     "cast": 25.9,
+     "name": "img#584 99x34 data:3770 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5741,
+     "id": 585,
+     "ms": 0,
+     "cast": 25.9,
+     "name": "img#585 99x34 data:7174 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5741,
+     "id": 586,
+     "ms": 0,
+     "cast": 25.9,
+     "name": "img#586 99x34 data:7474 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5741,
+     "id": 587,
+     "ms": 0.2,
+     "cast": 25.9,
+     "name": "img#587 99x34 data:7602 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5741,
+     "id": 588,
+     "ms": 0,
+     "cast": 25.9,
+     "name": "img#588 99x34 data:7170 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5741,
+     "id": 589,
+     "ms": 0,
+     "cast": 25.9,
+     "name": "img#589 768x512 assets/ghost-clips/white/strike/small_L.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5784,
+     "id": 590,
+     "ms": 0,
+     "cast": 9.6,
+     "name": "img#590 99x34 data:7470 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5784,
+     "id": 591,
+     "ms": 0.2,
+     "cast": 9.6,
+     "name": "img#591 99x34 data:7634 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5784,
+     "id": 592,
+     "ms": 0,
+     "cast": 9.6,
+     "name": "img#592 99x34 data:5186 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5784,
+     "id": 593,
+     "ms": 0,
+     "cast": 9.6,
+     "name": "img#593 99x34 data:5370 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5784,
+     "id": 594,
+     "ms": 0,
+     "cast": 9.6,
+     "name": "img#594 99x34 data:5362 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6047,
+     "id": 595,
+     "ms": 0,
+     "cast": 11.5,
+     "name": "img#595 768x256 assets/ghosts-small/white_L.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 6047,
+     "id": 151,
+     "ms": 0.2,
+     "cast": 11.5,
+     "name": "img#151 768x256 data:69042 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6476,
+     "id": 244,
+     "ms": 0,
+     "cast": 10.6,
+     "name": "img#244 1056x41 data:53378 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 6476,
+     "id": 361,
+     "ms": 0,
+     "cast": 10.6,
+     "name": "img#361 528x21 data:18954 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6558,
+     "id": 596,
+     "ms": 0,
+     "cast": 40.6,
+     "name": "img#596 132x41 data:5874 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6558,
+     "id": 597,
+     "ms": 0,
+     "cast": 40.6,
+     "name": "img#597 132x41 data:5854 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6558,
+     "id": 598,
+     "ms": 0,
+     "cast": 40.6,
+     "name": "img#598 132x41 data:11506 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6558,
+     "id": 599,
+     "ms": 0,
+     "cast": 40.6,
+     "name": "img#599 132x41 data:11994 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6558,
+     "id": 600,
+     "ms": 0.1,
+     "cast": 40.6,
+     "name": "img#600 132x41 data:12162 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6558,
+     "id": 418,
+     "ms": 0,
+     "cast": 40.6,
+     "name": "img#418 792x34 data:35754 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 6558,
+     "id": 499,
+     "ms": 0,
+     "cast": 40.6,
+     "name": "img#499 408x17 data:13358 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6625,
+     "id": 601,
+     "ms": 0,
+     "cast": 19.2,
+     "name": "img#601 132x41 data:11478 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6625,
+     "id": 602,
+     "ms": 0,
+     "cast": 19.2,
+     "name": "img#602 132x41 data:11974 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6625,
+     "id": 603,
+     "ms": 0.2,
+     "cast": 19.2,
+     "name": "img#603 132x41 data:12282 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6625,
+     "id": 604,
+     "ms": 0,
+     "cast": 19.2,
+     "name": "img#604 132x41 data:8406 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6669,
+     "id": 605,
+     "ms": 0,
+     "cast": 10.7,
+     "name": "img#605 132x41 data:8762 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6669,
+     "id": 606,
+     "ms": 0.1,
+     "cast": 10.7,
+     "name": "img#606 132x41 data:8750 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6828,
+     "id": 607,
+     "ms": 0,
+     "cast": 28.2,
+     "name": "img#607 768x640 assets/ghost-clips/white/taunt/small_L.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7104,
+     "id": 375,
+     "ms": 0,
+     "cast": 15.5,
+     "name": "img#375 792x34 data:30706 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 7104,
+     "id": 474,
+     "ms": 0,
+     "cast": 15.5,
+     "name": "img#474 408x17 data:11642 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7461,
+     "id": 206,
+     "ms": 0,
+     "cast": 13.9,
+     "name": "img#206 1320x41 data:87218 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 7461,
+     "id": 340,
+     "ms": 0,
+     "cast": 13.9,
+     "name": "img#340 660x21 data:27530 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7662,
+     "id": 384,
+     "ms": 0,
+     "cast": 14.1,
+     "name": "img#384 792x34 data:35714 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 7662,
+     "id": 492,
+     "ms": 0.1,
+     "cast": 14.1,
+     "name": "img#492 408x17 data:12510 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7886,
+     "id": 207,
+     "ms": 0,
+     "cast": 16.5,
+     "name": "img#207 1410x44 data:98286 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 7886,
+     "id": 341,
+     "ms": 0.2,
+     "cast": 16.5,
+     "name": "img#341 720x22 data:30510 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7957,
+     "id": 608,
+     "ms": 0.2,
+     "cast": 25,
+     "name": "img#608 141x44 data:6262 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7957,
+     "id": 609,
+     "ms": 0,
+     "cast": 25,
+     "name": "img#609 141x44 data:6234 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7957,
+     "id": 610,
+     "ms": 0,
+     "cast": 25,
+     "name": "img#610 141x44 data:12890 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7957,
+     "id": 611,
+     "ms": 0,
+     "cast": 25,
+     "name": "img#611 141x44 data:13478 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7957,
+     "id": 214,
+     "ms": 0,
+     "cast": 25,
+     "name": "img#214 1410x44 data:98514 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 7957,
+     "id": 348,
+     "ms": 0,
+     "cast": 25,
+     "name": "img#348 720x22 data:30638 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8009,
+     "id": 612,
+     "ms": 0.2,
+     "cast": 19.8,
+     "name": "img#612 141x44 data:13742 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8009,
+     "id": 613,
+     "ms": 0,
+     "cast": 19.8,
+     "name": "img#613 141x44 data:12846 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8009,
+     "id": 614,
+     "ms": 0,
+     "cast": 19.8,
+     "name": "img#614 141x44 data:13442 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8009,
+     "id": 615,
+     "ms": 0.2,
+     "cast": 19.8,
+     "name": "img#615 141x44 data:13778 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8047,
+     "id": 616,
+     "ms": 0,
+     "cast": 11.6,
+     "name": "img#616 141x44 data:9018 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8047,
+     "id": 617,
+     "ms": 0,
+     "cast": 11.6,
+     "name": "img#617 141x44 data:9418 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8047,
+     "id": 618,
+     "ms": 0,
+     "cast": 11.6,
+     "name": "img#618 141x44 data:9386 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8202,
+     "id": 48,
+     "ms": 0,
+     "cast": 12.2,
+     "name": "img#48 768x256 data:146618 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8202,
+     "id": 49,
+     "ms": 0.2,
+     "cast": 12.2,
+     "name": "img#49 768x256 data:67834 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8268,
+     "id": 18,
+     "ms": 0,
+     "cast": 12.2,
+     "name": "img#18 768x256 data:186518 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8268,
+     "id": 19,
+     "ms": 0,
+     "cast": 12.2,
+     "name": "img#19 768x256 data:67950 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8736,
+     "id": 255,
+     "ms": 0,
+     "cast": 15.6,
+     "name": "img#255 1128x44 data:60678 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 8736,
+     "id": 404,
+     "ms": 0,
+     "cast": 15.6,
+     "name": "img#404 576x22 data:21246 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8837,
+     "id": 124,
+     "ms": 0,
+     "cast": 11.3,
+     "name": "img#124 768x640 data:469158 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9839,
+     "id": 386,
+     "ms": 0,
+     "cast": 19.4,
+     "name": "img#386 864x37 data:41234 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 9839,
+     "id": 494,
+     "ms": 0,
+     "cast": 19.4,
+     "name": "img#494 432x19 data:13954 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9839,
+     "id": 171,
+     "ms": 0,
+     "cast": 19.4,
+     "name": "img#171 768x256 data:156454 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9839,
+     "id": 173,
+     "ms": 17.6,
+     "cast": 19.4,
+     "name": "img#173 768x256 data:69186 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 10192,
+     "id": 619,
+     "ms": 0,
+     "cast": 13,
+     "name": "img#619 768x256 assets/ghosts-small/pink_U.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 10192,
+     "id": 147,
+     "ms": 0,
+     "cast": 13,
+     "name": "img#147 768x256 data:69458 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 10795,
+     "id": 370,
+     "ms": 0,
+     "cast": 3,
+     "name": "img#370 1080x37 data:80670 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 10795,
+     "id": 469,
+     "ms": 0,
+     "cast": 3,
+     "name": "img#469 540x19 data:23182 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11271,
+     "id": 238,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#238 1128x44 data:55554 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 11271,
+     "id": 355,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#355 576x22 data:19678 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11347,
+     "id": 620,
+     "ms": 0,
+     "cast": 23.1,
+     "name": "img#620 768x640 assets/ghost-clips/pink/taunt/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11504,
+     "id": 237,
+     "ms": 0.2,
+     "cast": 11.2,
+     "name": "img#237 1056x41 data:49474 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 11504,
+     "id": 354,
+     "ms": 0,
+     "cast": 11.2,
+     "name": "img#354 528x21 data:18198 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11826,
+     "id": 331,
+     "ms": 0,
+     "cast": 11.3,
+     "name": "img#331 1080x37 data:80754 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 11826,
+     "id": 462,
+     "ms": 0,
+     "cast": 11.3,
+     "name": "img#462 540x19 data:23154 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11914,
+     "id": 196,
+     "ms": 0,
+     "cast": 13,
+     "name": "img#196 1320x41 data:73354 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 11914,
+     "id": 285,
+     "ms": 0,
+     "cast": 13,
+     "name": "img#285 660x21 data:26502 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 12391,
+     "id": 213,
+     "ms": 0.1,
+     "cast": 11.1,
+     "name": "img#213 1320x41 data:87058 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 12391,
+     "id": 347,
+     "ms": 0,
+     "cast": 11.1,
+     "name": "img#347 660x21 data:27526 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 13172,
+     "id": 254,
+     "ms": 0,
+     "cast": 12,
+     "name": "img#254 1056x41 data:53834 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 13172,
+     "id": 403,
+     "ms": 0,
+     "cast": 12,
+     "name": "img#403 528x21 data:19262 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 13733,
+     "id": 421,
+     "ms": 0.2,
+     "cast": 8,
+     "name": "img#421 912x39 data:46442 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 13733,
+     "id": 502,
+     "ms": 0,
+     "cast": 8,
+     "name": "img#502 456x20 data:16018 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 14408,
+     "id": 371,
+     "ms": 0.1,
+     "cast": 8.7,
+     "name": "img#371 1140x39 data:88826 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 14408,
+     "id": 470,
+     "ms": 0,
+     "cast": 8.7,
+     "name": "img#470 570x20 data:25662 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 14591,
+     "id": 325,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#325 1140x39 data:83706 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 14591,
+     "id": 456,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#456 570x20 data:25410 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 16497,
+     "id": 253,
+     "ms": 0,
+     "cast": 0.9,
+     "name": "img#253 984x38 data:47226 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 16497,
+     "id": 402,
+     "ms": 0,
+     "cast": 0.9,
+     "name": "img#402 504x19 data:16714 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 17458,
+     "id": 621,
+     "ms": 0,
+     "cast": 16.3,
+     "name": "img#621 768x640 assets/ghost-clips/pink/taunt/small_L.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 18504,
+     "id": 622,
+     "ms": 0,
+     "cast": 17.1,
+     "name": "img#622 768x640 assets/ghost-clips/pink/taunt/small_U.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 20158,
+     "id": 623,
+     "ms": 0,
+     "cast": 18.3,
+     "name": "img#623 768x640 assets/ghost-clips/white/taunt/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 22328,
+     "id": 387,
+     "ms": 0.1,
+     "cast": 1,
+     "name": "img#387 912x39 data:46394 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 22328,
+     "id": 495,
+     "ms": 0,
+     "cast": 1,
+     "name": "img#495 456x20 data:15866 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 22468,
+     "id": 624,
+     "ms": 0,
+     "cast": 2.2,
+     "name": "img#624 768x1024 assets/ghost-clips/pink/spook/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 22792,
+     "id": 505,
+     "ms": 0,
+     "cast": 6.3,
+     "name": "img#505 114x39 data:4854 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 22891,
+     "id": 236,
+     "ms": 0,
+     "cast": 7.5,
+     "name": "img#236 984x38 data:44110 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 22891,
+     "id": 353,
+     "ms": 0,
+     "cast": 7.5,
+     "name": "img#353 504x19 data:16158 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 23233,
+     "id": 625,
+     "ms": 0,
+     "cast": 26.7,
+     "name": "img#625 768x1024 assets/ghost-clips/pink/spook/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 23456,
+     "id": 388,
+     "ms": 0,
+     "cast": 8.9,
+     "name": "img#388 984x42 data:52242 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 23456,
+     "id": 496,
+     "ms": 0,
+     "cast": 8.9,
+     "name": "img#496 504x21 data:17226 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24844,
+     "id": 389,
+     "ms": 0.2,
+     "cast": 9.8,
+     "name": "img#389 1056x45 data:58258 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 24844,
+     "id": 497,
+     "ms": 0,
+     "cast": 9.8,
+     "name": "img#497 528x23 data:19350 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24891,
+     "id": 626,
+     "ms": 0,
+     "cast": 16.4,
+     "name": "img#626 132x45 data:6074 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24891,
+     "id": 627,
+     "ms": 0,
+     "cast": 16.4,
+     "name": "img#627 132x45 data:6082 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24891,
+     "id": 628,
+     "ms": 0,
+     "cast": 16.4,
+     "name": "img#628 132x45 data:11662 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24891,
+     "id": 629,
+     "ms": 0,
+     "cast": 16.4,
+     "name": "img#629 132x45 data:12302 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24922,
+     "id": 630,
+     "ms": 0,
+     "cast": 15,
+     "name": "img#630 132x45 data:12534 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24922,
+     "id": 631,
+     "ms": 0.1,
+     "cast": 15,
+     "name": "img#631 132x45 data:11674 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24922,
+     "id": 632,
+     "ms": 0,
+     "cast": 15,
+     "name": "img#632 132x45 data:12330 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24922,
+     "id": 633,
+     "ms": 0,
+     "cast": 15,
+     "name": "img#633 132x45 data:12522 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24951,
+     "id": 634,
+     "ms": 0,
+     "cast": 6.9,
+     "name": "img#634 132x45 data:8626 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24951,
+     "id": 635,
+     "ms": 0,
+     "cast": 6.9,
+     "name": "img#635 132x45 data:9010 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24951,
+     "id": 636,
+     "ms": 0.2,
+     "cast": 6.9,
+     "name": "img#636 132x45 data:8974 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 25182,
+     "id": 422,
+     "ms": 0,
+     "cast": 22.8,
+     "name": "img#422 1056x45 data:58646 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 25182,
+     "id": 503,
+     "ms": 0,
+     "cast": 22.8,
+     "name": "img#503 528x23 data:19610 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 28510,
+     "id": 382,
+     "ms": 0.1,
+     "cast": 9.7,
+     "name": "img#382 1056x45 data:49626 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 28510,
+     "id": 490,
+     "ms": 0,
+     "cast": 9.7,
+     "name": "img#490 528x23 data:18054 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 29988,
+     "id": 377,
+     "ms": 0,
+     "cast": 6.2,
+     "name": "img#377 123x42 data:7630 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 30812,
+     "id": 265,
+     "ms": 0,
+     "cast": 11.5,
+     "name": "img#265 123x42 data:5222 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 34025,
+     "id": 235,
+     "ms": 0.1,
+     "cast": 1.4,
+     "name": "img#235 912x35 data:39026 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 34025,
+     "id": 352,
+     "ms": 0,
+     "cast": 1.4,
+     "name": "img#352 456x18 data:14466 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 36133,
+     "id": 126,
+     "ms": 0,
+     "cast": 43.8,
+     "name": "img#126 768x1536 data:759946 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 36133,
+     "id": 127,
+     "ms": 41.7,
+     "cast": 43.8,
+     "name": "img#127 768x1536 data:335450 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 36133,
+     "id": 433,
+     "ms": 0,
+     "cast": 43.8,
+     "name": "img#433 432x37 data:16170 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 36370,
+     "id": 440,
+     "ms": 0,
+     "cast": 2.4,
+     "name": "img#440 432x37 data:16194 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 36843,
+     "id": 204,
+     "ms": 0.1,
+     "cast": 13.9,
+     "name": "img#204 108x34 data:4018 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 36906,
+     "id": 217,
+     "ms": 0,
+     "cast": 10,
+     "name": "img#217 864x34 data:35258 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 36906,
+     "id": 351,
+     "ms": 0,
+     "cast": 10,
+     "name": "img#351 432x17 data:12946 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 36989,
+     "id": 193,
+     "ms": 0,
+     "cast": 9,
+     "name": "img#193 1080x34 data:53038 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 36989,
+     "id": 282,
+     "ms": 0,
+     "cast": 9,
+     "name": "img#282 540x17 data:19014 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 38349,
+     "id": 128,
+     "ms": 0.1,
+     "cast": 57.3,
+     "name": "img#128 768x1536 data:852554 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 38438,
+     "id": 426,
+     "ms": 0,
+     "cast": 3.6,
+     "name": "img#426 432x37 data:15922 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    }
+   ],
+   "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ]
+  },
+  {
+   "load": 1,
+   "throttle": 4.35,
+   "frames": 1897,
+   "p95": 33.6,
+   "over25": 452,
+   "castMax": 81.8,
+   "rounds": {
+    "started": 2,
+    "ends": []
+   },
+   "decodeCallsBeforeRound": 431,
+   "imagesBeforeRound": 515,
+   "attribution": {
+    "firstDraw": 2,
+    "slowRedraw": 7,
+    "gc": 0,
+    "other": 0,
+    "total": 9
+   },
+   "spikes": [
+    {
+     "t": 1758,
+     "cast": 81.8,
+     "our": 93.6,
+     "board": 10.6,
+     "diMs": 79.8,
+     "di": 957,
+     "firstMs": 0,
+     "slowKnownMs": 78.7,
+     "heapDeltaMb": 1.06,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#173 1536x1280 data:1741618 [exportSprite < build] 0ms complete=1 decoded=0 at 0,0 256x256"
+     ],
+     "slow": [
+      "img#172 74.2ms 0,170.66666666666663 128x42.66666666666667",
+      "op:measureText 4.5ms "
+     ],
+     "ev": "1|-|-|1|-|-|-/-/-/-|loaded",
+     "evChange": "rope:0->1"
+    },
+    {
+     "t": 3064,
+     "cast": 74.3,
+     "our": 85.2,
+     "board": 10.2,
+     "diMs": 77.9,
+     "di": 938,
+     "firstMs": 0,
+     "slowKnownMs": 73,
+     "heapDeltaMb": 1.05,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#566 114x35 data:6450 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw] 0ms complete=1 decoded=0 at 0,0 114x35",
+      "img#174 1536x1280 data:2171194 [exportSprite < build] 0ms complete=1 decoded=0 at 0,0 256x256"
+     ],
+     "slow": [
+      "img#172 73ms 384,170.66666666666657 128x42.66666666666667"
+     ],
+     "ev": "1|-|-|1|-|-|-/-/-/taunt|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 3753,
+     "cast": 33.8,
+     "our": 43.9,
+     "board": 9.3,
+     "diMs": 37.4,
+     "di": 930,
+     "firstMs": 32.3,
+     "slowKnownMs": 0,
+     "heapDeltaMb": 1,
+     "cause": "FIRST-DRAW",
+     "firsts": [
+      "img#131 768x1536 data:752762 [exportSprite < build] 0.1ms complete=1 decoded=0 at 0,0 128x128",
+      "img#132 768x1536 data:326130 [exportSprite < build] 32ms complete=1 decoded=0 at 0,0 128x128",
+      "img#570 768x512 assets/ghost-clips/white/strike/small_D.png 0.2ms complete=1 decoded=0 at 0,0 128x128"
+     ],
+     "slow": [
+      "img#132 32ms 0,0 128x128"
+     ],
+     "ev": "1|-|strike3|1|hit|-|-/-/-/strike|loaded",
+     "evChange": "tik:chase3->strike3 playerClip:-->hit ghostClips:-/-/-/sprint->-/-/-/strike"
+    },
+    {
+     "t": 3947,
+     "cast": 39.3,
+     "our": 49.6,
+     "board": 9.9,
+     "diMs": 6.6,
+     "di": 927,
+     "firstMs": 0,
+     "slowKnownMs": 37.9,
+     "heapDeltaMb": 0.95,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#128 768x1536 data:852554 [exportSprite < build] 0ms complete=1 decoded=0 at 384,128 128x128"
+     ],
+     "slow": [
+      "op:restore 37.9ms "
+     ],
+     "ev": "1|-|strike3|1|hit|-|-/-/-/strike|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 4296,
+     "cast": 28.6,
+     "our": 40.1,
+     "board": 11,
+     "diMs": 6.3,
+     "di": 929,
+     "firstMs": 0,
+     "slowKnownMs": 27.3,
+     "heapDeltaMb": 0,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#571 768x1024 assets/ghost-clips/white/spook/small_D.png 0ms complete=1 decoded=0 at 256,0 128x128"
+     ],
+     "slow": [
+      "op:restore 27.3ms "
+     ],
+     "ev": "1|-|-|1|hit|-|-/-/-/spook|loaded",
+     "evChange": "ghostClips:-/-/-/strike->-/-/-/spook"
+    },
+    {
+     "t": 7830,
+     "cast": 39.3,
+     "our": 51.3,
+     "board": 11.4,
+     "diMs": 43.6,
+     "di": 895,
+     "firstMs": 37.9,
+     "slowKnownMs": 0,
+     "heapDeltaMb": -0.42,
+     "cause": "FIRST-DRAW",
+     "firsts": [
+      "img#135 768x1536 data:756374 [exportSprite < build] 0ms complete=1 decoded=0 at 0,0 128x128",
+      "img#136 768x1536 data:341774 [exportSprite < build] 37.9ms complete=1 decoded=0 at 0,0 128x128"
+     ],
+     "slow": [
+      "img#136 37.9ms 0,0 128x128"
+     ],
+     "ev": "1|-|strike3|1|hit|-|taunt/-/-/strike|loaded",
+     "evChange": "tik:chase3->strike3 playerClip:-->hit ghostClips:taunt/-/-/sprint->taunt/-/-/strike"
+    },
+    {
+     "t": 8284,
+     "cast": 31.9,
+     "our": 44.7,
+     "board": 12.3,
+     "diMs": 5.2,
+     "di": 889,
+     "firstMs": 0,
+     "slowKnownMs": 31.1,
+     "heapDeltaMb": 0,
+     "cause": "SLOW-REDRAW",
+     "firsts": [],
+     "slow": [
+      "op:restore 31.1ms "
+     ],
+     "ev": "1|-|-|1|hit|-|taunt/-/-/strike|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 12847,
+     "cast": 67.1,
+     "our": 75.5,
+     "board": 7.8,
+     "diMs": 68.5,
+     "di": 867,
+     "firstMs": 0,
+     "slowKnownMs": 65.2,
+     "heapDeltaMb": 0.45,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#176 1536x1280 data:2275382 [exportSprite < build] 0ms complete=1 decoded=0 at 1024,768 256x256"
+     ],
+     "slow": [
+      "img#166 65.2ms 0,0 128x42.666666666666664"
+     ],
+     "ev": "1|-|-|1|-|-|taunt/-/-/taunt|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 34142,
+     "cast": 26.8,
+     "our": 41.4,
+     "board": 14.2,
+     "diMs": 21.6,
+     "di": 730,
+     "firstMs": 0,
+     "slowKnownMs": 14.2,
+     "heapDeltaMb": 0.39,
+     "cause": "SLOW-REDRAW",
+     "firsts": [],
+     "slow": [
+      "img#167 8.4ms 256,128 128x128",
+      "img#169 5.8ms 256,128 42.666666666666664x128"
+     ],
+     "ev": "1|-|-|1|-|-|-/-/-/-|loaded",
+     "evChange": ""
+    }
+   ],
+   "allFirsts": [
+    {
+     "t": -218,
+     "id": 516,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#516 2752x1536 characterpacman/board-plate-XL.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 75,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#75 30x30 data:2306 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 76,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#76 38x38 data:3558 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 77,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#77 32x32 data:2758 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 78,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#78 26x26 data:1942 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 79,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#79 22x22 data:1438 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 80,
+     "ms": 0.1,
+     "cast": 0.8,
+     "name": "img#80 78x78 data:13362 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 81,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#81 42x42 data:4206 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 82,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#82 60x60 data:8266 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 83,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#83 46x46 data:5026 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 84,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#84 52x52 data:6418 [exportSprite < lanternSprite < warmLanterns < drawLanternBreath < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 21,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#21 14x8 data:298 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 18,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#18 11x11 data:690 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 7,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#7 8x4 data:202 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 27,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#27 5x5 data:278 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 6,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#6 8x6 data:214 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 8,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#8 8x4 data:198 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 38,
+     "ms": 0.2,
+     "cast": 0.8,
+     "name": "img#38 14x6 data:282 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 34,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#34 10x10 data:602 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 12,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#12 10x6 data:246 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 43,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#43 6x6 data:338 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 11,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#11 10x6 data:242 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 10,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#10 10x6 data:234 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 14,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#14 12x6 data:258 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 50,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#50 7x7 data:410 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 13,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#13 12x6 data:254 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 15,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#15 10x6 data:246 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 60,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#60 20x10 data:382 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 57,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#57 16x16 data:1110 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 17,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#17 18x8 data:330 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 66,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#66 15x15 data:1006 [exportSprite < pelletSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 242,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#242 864x34 data:37862 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 354,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#354 432x17 data:13366 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 376,
+     "ms": 0.1,
+     "cast": 0.8,
+     "name": "img#376 912x39 data:39586 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 488,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#488 456x20 data:14922 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 517,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#517 768x256 assets/ghosts-small/pink_D.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 150,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#150 768x256 data:66174 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 518,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#518 768x256 assets/ghosts-small/white_U.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -218,
+     "id": 126,
+     "ms": 0,
+     "cast": 0.8,
+     "name": "img#126 768x640 data:428046 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -165,
+     "id": 219,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#219 108x34 data:8778 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -165,
+     "id": 330,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#330 123x42 data:11110 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -165,
+     "id": 519,
+     "ms": 0.2,
+     "cast": 1.5,
+     "name": "img#519 768x256 assets/ghosts-small/pink_R.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -165,
+     "id": 152,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#152 768x256 data:69126 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -165,
+     "id": 520,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#520 768x256 assets/ghosts-small/white_R.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -165,
+     "id": 156,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#156 768x256 data:69458 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -118,
+     "id": 5,
+     "ms": 0,
+     "cast": 0.5,
+     "name": "img#5 16x8 data:326 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -83,
+     "id": 9,
+     "ms": 0,
+     "cast": 1.6,
+     "name": "img#9 14x8 data:294 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -37,
+     "id": 189,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#189 864x34 data:37762 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -37,
+     "id": 277,
+     "ms": 0.2,
+     "cast": 1.2,
+     "name": "img#277 432x17 data:13094 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -37,
+     "id": 190,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#190 984x42 data:52142 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": -37,
+     "id": 278,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#278 504x21 data:17858 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 165,
+     "id": 16,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#16 20x10 data:362 [exportSprite < pelletShadowSprite < pellet < drawBoardMarks < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 198,
+     "id": 1,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#1 12x12 data:542 [exportSprite < pathLightSprite < buildLightLayer < drawPathLights < drawBoardMarks]",
+     "decoded": 0,
+     "off": 1
+    },
+    {
+     "t": 198,
+     "id": 2,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#2 14x14 data:666 [exportSprite < pathLightSprite < pathLight < drawPathLights < drawBoardMarks]",
+     "decoded": 0,
+     "off": 1
+    },
+    {
+     "t": 198,
+     "id": 3,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#3 16x16 data:738 [exportSprite < pathLightSprite < pathLight < drawPathLights < drawBoardMarks]",
+     "decoded": 0,
+     "off": 1
+    },
+    {
+     "t": 198,
+     "id": 4,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#4 18x18 data:906 [exportSprite < pathLightSprite < pathLight < drawPathLights < drawBoardMarks]",
+     "decoded": 0,
+     "off": 1
+    },
+    {
+     "t": 308,
+     "id": 167,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#167 768x256 data:183642 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 308,
+     "id": 169,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#169 768x256 data:75878 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 378,
+     "id": 170,
+     "ms": 0.1,
+     "cast": 1.3,
+     "name": "img#170 768x256 data:155854 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 378,
+     "id": 172,
+     "ms": 0,
+     "cast": 1.3,
+     "name": "img#172 768x256 data:69982 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 422,
+     "id": 22,
+     "ms": 0,
+     "cast": 1.4,
+     "name": "img#22 16x8 data:326 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 639,
+     "id": 69,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#69 20x8 data:350 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 872,
+     "id": 377,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#377 984x42 data:44614 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 872,
+     "id": 489,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#489 504x21 data:16194 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 872,
+     "id": 153,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#153 768x256 data:70430 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 953,
+     "id": 262,
+     "ms": 0,
+     "cast": 0.3,
+     "name": "img#262 108x34 data:6026 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 953,
+     "id": 387,
+     "ms": 0,
+     "cast": 0.3,
+     "name": "img#387 123x42 data:7326 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1101,
+     "id": 37,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#37 14x6 data:282 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1172,
+     "id": 70,
+     "ms": 0,
+     "cast": 1.6,
+     "name": "img#70 20x10 data:366 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1267,
+     "id": 203,
+     "ms": 0,
+     "cast": 1,
+     "name": "img#203 108x34 data:4010 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1618,
+     "id": 61,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#61 22x10 data:398 [exportSprite < pelletShadowSprite < warmSprites < a.img.onload]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1758,
+     "id": 173,
+     "ms": 0,
+     "cast": 81.8,
+     "name": "img#173 1536x1280 data:1741618 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1856,
+     "id": 263,
+     "ms": 0,
+     "cast": 24.5,
+     "name": "img#263 108x34 data:6026 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1856,
+     "id": 521,
+     "ms": 0,
+     "cast": 24.5,
+     "name": "img#521 768x640 assets/ghost-clips/white/taunt/small_U.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2041,
+     "id": 522,
+     "ms": 0,
+     "cast": 22.5,
+     "name": "img#522 768x640 assets/ghost-clips/white/taunt/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2247,
+     "id": 375,
+     "ms": 0,
+     "cast": 10.1,
+     "name": "img#375 864x37 data:35342 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 2247,
+     "id": 487,
+     "ms": 0,
+     "cast": 10.1,
+     "name": "img#487 432x19 data:12926 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2271,
+     "id": 523,
+     "ms": 0.2,
+     "cast": 15.3,
+     "name": "img#523 360x124 assets/cast-s41/violet/blink-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2271,
+     "id": 525,
+     "ms": 0,
+     "cast": 15.3,
+     "name": "img#525 360x124 assets/cast-s41/violet/blink-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2271,
+     "id": 527,
+     "ms": 0.1,
+     "cast": 15.3,
+     "name": "img#527 360x124 assets/cast-s41/violet/move_in-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2271,
+     "id": 529,
+     "ms": 0,
+     "cast": 15.3,
+     "name": "img#529 360x124 assets/cast-s41/violet/move_in-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2271,
+     "id": 531,
+     "ms": 0,
+     "cast": 15.3,
+     "name": "img#531 360x124 assets/cast-s41/violet/move_in-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2301,
+     "id": 524,
+     "ms": 0,
+     "cast": 16.2,
+     "name": "img#524 108x37 data:4218 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2301,
+     "id": 526,
+     "ms": 0,
+     "cast": 16.2,
+     "name": "img#526 108x37 data:4206 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2301,
+     "id": 528,
+     "ms": 0,
+     "cast": 16.2,
+     "name": "img#528 108x37 data:8394 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2301,
+     "id": 530,
+     "ms": 0.1,
+     "cast": 16.2,
+     "name": "img#530 108x37 data:8758 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2301,
+     "id": 532,
+     "ms": 0,
+     "cast": 16.2,
+     "name": "img#532 108x37 data:8814 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2301,
+     "id": 533,
+     "ms": 0.1,
+     "cast": 16.2,
+     "name": "img#533 360x124 assets/cast-s41/violet/move_out-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2301,
+     "id": 535,
+     "ms": 0,
+     "cast": 16.2,
+     "name": "img#535 360x124 assets/cast-s41/violet/move_out-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2301,
+     "id": 537,
+     "ms": 0,
+     "cast": 16.2,
+     "name": "img#537 360x124 assets/cast-s41/violet/move_out-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2301,
+     "id": 539,
+     "ms": 0,
+     "cast": 16.2,
+     "name": "img#539 360x124 assets/cast-s41/violet/turn-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2301,
+     "id": 541,
+     "ms": 0,
+     "cast": 16.2,
+     "name": "img#541 360x124 assets/cast-s41/violet/turn-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2335,
+     "id": 534,
+     "ms": 0,
+     "cast": 12.7,
+     "name": "img#534 108x37 data:8402 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2335,
+     "id": 536,
+     "ms": 0,
+     "cast": 12.7,
+     "name": "img#536 108x37 data:8778 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2335,
+     "id": 538,
+     "ms": 0,
+     "cast": 12.7,
+     "name": "img#538 108x37 data:8918 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2335,
+     "id": 540,
+     "ms": 0,
+     "cast": 12.7,
+     "name": "img#540 108x37 data:5886 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2335,
+     "id": 542,
+     "ms": 0,
+     "cast": 12.7,
+     "name": "img#542 108x37 data:6118 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2335,
+     "id": 543,
+     "ms": 0.1,
+     "cast": 12.7,
+     "name": "img#543 360x124 assets/cast-s41/violet/turn-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2364,
+     "id": 544,
+     "ms": 0.1,
+     "cast": 8.9,
+     "name": "img#544 108x37 data:6094 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2824,
+     "id": 251,
+     "ms": 0,
+     "cast": 9.9,
+     "name": "img#251 912x35 data:42010 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 2824,
+     "id": 400,
+     "ms": 0,
+     "cast": 9.9,
+     "name": "img#400 456x18 data:15646 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2847,
+     "id": 545,
+     "ms": 0,
+     "cast": 14.7,
+     "name": "img#545 360x112 assets/cast-s41/cyan/blink-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2847,
+     "id": 547,
+     "ms": 0,
+     "cast": 14.7,
+     "name": "img#547 360x112 assets/cast-s41/cyan/blink-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2878,
+     "id": 546,
+     "ms": 0,
+     "cast": 17.1,
+     "name": "img#546 114x35 data:4638 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2878,
+     "id": 548,
+     "ms": 0,
+     "cast": 17.1,
+     "name": "img#548 114x35 data:4634 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2878,
+     "id": 549,
+     "ms": 0.1,
+     "cast": 17.1,
+     "name": "img#549 360x112 assets/cast-s41/cyan/move_in-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2878,
+     "id": 551,
+     "ms": 0.2,
+     "cast": 17.1,
+     "name": "img#551 360x112 assets/cast-s41/cyan/move_in-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2912,
+     "id": 550,
+     "ms": 0,
+     "cast": 15.6,
+     "name": "img#550 114x35 data:8934 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2912,
+     "id": 552,
+     "ms": 0.2,
+     "cast": 15.6,
+     "name": "img#552 114x35 data:9306 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2912,
+     "id": 553,
+     "ms": 0.1,
+     "cast": 15.6,
+     "name": "img#553 360x112 assets/cast-s41/cyan/move_in-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2912,
+     "id": 555,
+     "ms": 0.2,
+     "cast": 15.6,
+     "name": "img#555 360x112 assets/cast-s41/cyan/move_out-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2942,
+     "id": 554,
+     "ms": 0,
+     "cast": 9.5,
+     "name": "img#554 114x35 data:9442 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2942,
+     "id": 556,
+     "ms": 0.1,
+     "cast": 9.5,
+     "name": "img#556 114x35 data:8966 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2942,
+     "id": 557,
+     "ms": 0.3,
+     "cast": 9.5,
+     "name": "img#557 360x112 assets/cast-s41/cyan/move_out-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2942,
+     "id": 559,
+     "ms": 0.2,
+     "cast": 9.5,
+     "name": "img#559 360x112 assets/cast-s41/cyan/move_out-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2998,
+     "id": 558,
+     "ms": 0,
+     "cast": 20.7,
+     "name": "img#558 114x35 data:9326 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2998,
+     "id": 560,
+     "ms": 0,
+     "cast": 20.7,
+     "name": "img#560 114x35 data:9442 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2998,
+     "id": 561,
+     "ms": 0.2,
+     "cast": 20.7,
+     "name": "img#561 360x112 assets/cast-s41/cyan/turn-back.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 2998,
+     "id": 563,
+     "ms": 0,
+     "cast": 20.7,
+     "name": "img#563 360x112 assets/cast-s41/cyan/turn-front.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 3037,
+     "id": 562,
+     "ms": 0,
+     "cast": 12.2,
+     "name": "img#562 114x35 data:6270 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3037,
+     "id": 564,
+     "ms": 0,
+     "cast": 12.2,
+     "name": "img#564 114x35 data:6502 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3037,
+     "id": 565,
+     "ms": 0.2,
+     "cast": 12.2,
+     "name": "img#565 360x112 assets/cast-s41/cyan/turn-side.png",
+     "decoded": 1,
+     "off": 1
+    },
+    {
+     "t": 3064,
+     "id": 566,
+     "ms": 0,
+     "cast": 74.3,
+     "name": "img#566 114x35 data:6450 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3064,
+     "id": 174,
+     "ms": 0,
+     "cast": 74.3,
+     "name": "img#174 1536x1280 data:2171194 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3177,
+     "id": 419,
+     "ms": 0,
+     "cast": 9.2,
+     "name": "img#419 864x37 data:41002 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 3177,
+     "id": 501,
+     "ms": 0.1,
+     "cast": 9.2,
+     "name": "img#501 432x19 data:14254 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3177,
+     "id": 567,
+     "ms": 0,
+     "cast": 9.2,
+     "name": "img#567 768x256 assets/ghosts-small/pink_L.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 3225,
+     "id": 161,
+     "ms": 0.2,
+     "cast": 1.8,
+     "name": "img#161 768x256 data:161366 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3225,
+     "id": 163,
+     "ms": 0,
+     "cast": 1.8,
+     "name": "img#163 768x256 data:69898 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3225,
+     "id": 568,
+     "ms": 0.1,
+     "cast": 1.8,
+     "name": "img#568 768x256 assets/ghost-clips/white/sprint/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3269,
+     "id": 151,
+     "ms": 0.2,
+     "cast": 11.3,
+     "name": "img#151 768x256 data:68662 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3317,
+     "id": 569,
+     "ms": 0,
+     "cast": 13.8,
+     "name": "img#569 768x256 assets/ghost-clips/white/sprint/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3730,
+     "id": 243,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#243 912x35 data:42138 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 3730,
+     "id": 355,
+     "ms": 0.1,
+     "cast": 8.3,
+     "name": "img#355 456x18 data:15102 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3753,
+     "id": 131,
+     "ms": 0.1,
+     "cast": 33.8,
+     "name": "img#131 768x1536 data:752762 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3753,
+     "id": 132,
+     "ms": 32,
+     "cast": 33.8,
+     "name": "img#132 768x1536 data:326130 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3753,
+     "id": 570,
+     "ms": 0.2,
+     "cast": 33.8,
+     "name": "img#570 768x512 assets/ghost-clips/white/strike/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3947,
+     "id": 128,
+     "ms": 0,
+     "cast": 39.3,
+     "name": "img#128 768x1536 data:852554 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4296,
+     "id": 571,
+     "ms": 0,
+     "cast": 28.6,
+     "name": "img#571 768x1024 assets/ghost-clips/white/spook/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4586,
+     "id": 133,
+     "ms": 0,
+     "cast": 8.9,
+     "name": "img#133 768x1536 data:759946 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4722,
+     "id": 572,
+     "ms": 0,
+     "cast": 21,
+     "name": "img#572 768x1024 assets/ghost-clips/white/spook/small_L.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4833,
+     "id": 244,
+     "ms": 0,
+     "cast": 9.7,
+     "name": "img#244 984x38 data:47234 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 4833,
+     "id": 356,
+     "ms": 0,
+     "cast": 9.7,
+     "name": "img#356 504x19 data:16746 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4889,
+     "id": 573,
+     "ms": 0,
+     "cast": 19.8,
+     "name": "img#573 123x38 data:5066 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4889,
+     "id": 574,
+     "ms": 0.1,
+     "cast": 19.8,
+     "name": "img#574 123x38 data:5026 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4889,
+     "id": 575,
+     "ms": 0,
+     "cast": 19.8,
+     "name": "img#575 123x38 data:10406 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4889,
+     "id": 576,
+     "ms": 0,
+     "cast": 19.8,
+     "name": "img#576 123x38 data:10802 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4889,
+     "id": 577,
+     "ms": 0,
+     "cast": 19.8,
+     "name": "img#577 123x38 data:10842 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4889,
+     "id": 578,
+     "ms": 0,
+     "cast": 19.8,
+     "name": "img#578 123x38 data:10358 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4934,
+     "id": 579,
+     "ms": 0,
+     "cast": 9,
+     "name": "img#579 123x38 data:10754 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4934,
+     "id": 580,
+     "ms": 0,
+     "cast": 9,
+     "name": "img#580 123x38 data:10854 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4934,
+     "id": 581,
+     "ms": 0,
+     "cast": 9,
+     "name": "img#581 123x38 data:7250 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4934,
+     "id": 582,
+     "ms": 0,
+     "cast": 9,
+     "name": "img#582 123x38 data:7490 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4934,
+     "id": 583,
+     "ms": 0.3,
+     "cast": 9,
+     "name": "img#583 123x38 data:7530 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4995,
+     "id": 321,
+     "ms": 0.1,
+     "cast": 12.4,
+     "name": "img#321 1080x37 data:75814 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 4995,
+     "id": 455,
+     "ms": 0,
+     "cast": 12.4,
+     "name": "img#455 540x19 data:22974 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5081,
+     "id": 164,
+     "ms": 0,
+     "cast": 6.5,
+     "name": "img#164 768x256 data:156454 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5081,
+     "id": 166,
+     "ms": 0,
+     "cast": 6.5,
+     "name": "img#166 768x256 data:69186 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5278,
+     "id": 584,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#584 768x640 assets/ghost-clips/white/taunt/small_L.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5396,
+     "id": 319,
+     "ms": 0,
+     "cast": 10.3,
+     "name": "img#319 990x34 data:66162 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 5396,
+     "id": 453,
+     "ms": 0,
+     "cast": 10.3,
+     "name": "img#453 510x17 data:20038 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5448,
+     "id": 585,
+     "ms": 0.1,
+     "cast": 19.1,
+     "name": "img#585 99x34 data:3794 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5448,
+     "id": 586,
+     "ms": 0,
+     "cast": 19.1,
+     "name": "img#586 99x34 data:3770 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5448,
+     "id": 587,
+     "ms": 0,
+     "cast": 19.1,
+     "name": "img#587 99x34 data:7174 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5448,
+     "id": 588,
+     "ms": 0,
+     "cast": 19.1,
+     "name": "img#588 99x34 data:7474 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5448,
+     "id": 589,
+     "ms": 0,
+     "cast": 19.1,
+     "name": "img#589 99x34 data:7602 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5448,
+     "id": 590,
+     "ms": 0,
+     "cast": 19.1,
+     "name": "img#590 99x34 data:7170 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5448,
+     "id": 364,
+     "ms": 0,
+     "cast": 19.1,
+     "name": "img#364 990x34 data:69786 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 5448,
+     "id": 467,
+     "ms": 0,
+     "cast": 19.1,
+     "name": "img#467 510x17 data:20338 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5482,
+     "id": 591,
+     "ms": 0,
+     "cast": 7.7,
+     "name": "img#591 99x34 data:7470 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5482,
+     "id": 592,
+     "ms": 0,
+     "cast": 7.7,
+     "name": "img#592 99x34 data:7634 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5482,
+     "id": 593,
+     "ms": 0,
+     "cast": 7.7,
+     "name": "img#593 99x34 data:5186 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5482,
+     "id": 594,
+     "ms": 0,
+     "cast": 7.7,
+     "name": "img#594 99x34 data:5370 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5482,
+     "id": 595,
+     "ms": 0.2,
+     "cast": 7.7,
+     "name": "img#595 99x34 data:5362 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6231,
+     "id": 245,
+     "ms": 0.2,
+     "cast": 12,
+     "name": "img#245 1056x41 data:53378 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 6231,
+     "id": 357,
+     "ms": 0,
+     "cast": 12,
+     "name": "img#357 528x21 data:18954 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6258,
+     "id": 417,
+     "ms": 0.1,
+     "cast": 18.6,
+     "name": "img#417 792x34 data:35754 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 6258,
+     "id": 499,
+     "ms": 0,
+     "cast": 18.6,
+     "name": "img#499 408x17 data:13358 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6300,
+     "id": 596,
+     "ms": 0,
+     "cast": 19.9,
+     "name": "img#596 132x41 data:5874 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6300,
+     "id": 597,
+     "ms": 0,
+     "cast": 19.9,
+     "name": "img#597 132x41 data:5854 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6300,
+     "id": 598,
+     "ms": 0,
+     "cast": 19.9,
+     "name": "img#598 132x41 data:11506 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6300,
+     "id": 599,
+     "ms": 0,
+     "cast": 19.9,
+     "name": "img#599 132x41 data:11994 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6300,
+     "id": 600,
+     "ms": 0,
+     "cast": 19.9,
+     "name": "img#600 132x41 data:12162 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6300,
+     "id": 601,
+     "ms": 0,
+     "cast": 19.9,
+     "name": "img#601 132x41 data:11478 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6300,
+     "id": 602,
+     "ms": 0,
+     "cast": 19.9,
+     "name": "img#602 132x41 data:11974 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6339,
+     "id": 603,
+     "ms": 0,
+     "cast": 10.8,
+     "name": "img#603 132x41 data:12282 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6339,
+     "id": 604,
+     "ms": 0,
+     "cast": 10.8,
+     "name": "img#604 132x41 data:8406 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6339,
+     "id": 605,
+     "ms": 0,
+     "cast": 10.8,
+     "name": "img#605 132x41 data:8762 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6339,
+     "id": 606,
+     "ms": 0,
+     "cast": 10.8,
+     "name": "img#606 132x41 data:8750 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6363,
+     "id": 607,
+     "ms": 0,
+     "cast": 12.2,
+     "name": "img#607 768x256 assets/ghosts-small/white_L.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 6363,
+     "id": 155,
+     "ms": 0,
+     "cast": 12.2,
+     "name": "img#155 768x256 data:69042 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6408,
+     "id": 608,
+     "ms": 0,
+     "cast": 10.2,
+     "name": "img#608 768x256 assets/ghosts-small/white_D.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 6408,
+     "id": 154,
+     "ms": 0,
+     "cast": 10.2,
+     "name": "img#154 768x256 data:66318 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 6828,
+     "id": 371,
+     "ms": 0.2,
+     "cast": 11.1,
+     "name": "img#371 792x34 data:30706 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 6828,
+     "id": 474,
+     "ms": 0.1,
+     "cast": 11.1,
+     "name": "img#474 408x17 data:11642 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7036,
+     "id": 609,
+     "ms": 0,
+     "cast": 1.5,
+     "name": "img#609 768x640 assets/ghost-clips/white/taunt/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7144,
+     "id": 610,
+     "ms": 0.2,
+     "cast": 14.8,
+     "name": "img#610 768x256 assets/ghost-clips/white/sprint/small_U.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7191,
+     "id": 207,
+     "ms": 0,
+     "cast": 11,
+     "name": "img#207 1320x41 data:87218 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 7191,
+     "id": 336,
+     "ms": 0,
+     "cast": 11,
+     "name": "img#336 660x21 data:27530 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7404,
+     "id": 380,
+     "ms": 0,
+     "cast": 8.5,
+     "name": "img#380 792x34 data:35714 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 7404,
+     "id": 492,
+     "ms": 0,
+     "cast": 8.5,
+     "name": "img#492 408x17 data:12510 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7615,
+     "id": 208,
+     "ms": 0.2,
+     "cast": 9.6,
+     "name": "img#208 1410x44 data:98286 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 7615,
+     "id": 337,
+     "ms": 0,
+     "cast": 9.6,
+     "name": "img#337 720x22 data:30510 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7669,
+     "id": 611,
+     "ms": 0,
+     "cast": 19,
+     "name": "img#611 141x44 data:6262 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7669,
+     "id": 612,
+     "ms": 0,
+     "cast": 19,
+     "name": "img#612 141x44 data:6234 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7669,
+     "id": 613,
+     "ms": 0,
+     "cast": 19,
+     "name": "img#613 141x44 data:12890 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7669,
+     "id": 614,
+     "ms": 0,
+     "cast": 19,
+     "name": "img#614 141x44 data:13478 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7669,
+     "id": 615,
+     "ms": 0,
+     "cast": 19,
+     "name": "img#615 141x44 data:13742 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7669,
+     "id": 215,
+     "ms": 0,
+     "cast": 19,
+     "name": "img#215 1410x44 data:98514 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 7669,
+     "id": 344,
+     "ms": 0.1,
+     "cast": 19,
+     "name": "img#344 720x22 data:30638 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7702,
+     "id": 616,
+     "ms": 0,
+     "cast": 12.6,
+     "name": "img#616 141x44 data:12846 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7702,
+     "id": 617,
+     "ms": 0,
+     "cast": 12.6,
+     "name": "img#617 141x44 data:13442 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7702,
+     "id": 618,
+     "ms": 0,
+     "cast": 12.6,
+     "name": "img#618 141x44 data:13778 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7702,
+     "id": 619,
+     "ms": 0,
+     "cast": 12.6,
+     "name": "img#619 141x44 data:9018 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7729,
+     "id": 620,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#620 141x44 data:9418 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7729,
+     "id": 621,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#621 141x44 data:9386 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7830,
+     "id": 135,
+     "ms": 0,
+     "cast": 39.3,
+     "name": "img#135 768x1536 data:756374 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7830,
+     "id": 136,
+     "ms": 37.9,
+     "cast": 39.3,
+     "name": "img#136 768x1536 data:341774 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8044,
+     "id": 622,
+     "ms": 0,
+     "cast": 21,
+     "name": "img#622 768x512 assets/ghost-clips/white/strike/small_L.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8501,
+     "id": 254,
+     "ms": 0,
+     "cast": 7.8,
+     "name": "img#254 1128x44 data:60678 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 8501,
+     "id": 403,
+     "ms": 0,
+     "cast": 7.8,
+     "name": "img#403 576x22 data:21246 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8519,
+     "id": 101,
+     "ms": 0,
+     "cast": 7.6,
+     "name": "img#101 768x256 data:146046 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8771,
+     "id": 157,
+     "ms": 0,
+     "cast": 5.7,
+     "name": "img#157 768x256 data:186518 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8792,
+     "id": 159,
+     "ms": 0,
+     "cast": 11.3,
+     "name": "img#159 768x256 data:183610 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9091,
+     "id": 102,
+     "ms": 0,
+     "cast": 9.4,
+     "name": "img#102 768x256 data:67562 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9091,
+     "id": 103,
+     "ms": 0,
+     "cast": 9.4,
+     "name": "img#103 768x256 data:149190 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9091,
+     "id": 104,
+     "ms": 0,
+     "cast": 9.4,
+     "name": "img#104 768x256 data:68822 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9158,
+     "id": 122,
+     "ms": 0.1,
+     "cast": 9,
+     "name": "img#122 768x640 data:405194 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9222,
+     "id": 125,
+     "ms": 0,
+     "cast": 8.6,
+     "name": "img#125 768x640 data:469158 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9603,
+     "id": 382,
+     "ms": 0,
+     "cast": 8,
+     "name": "img#382 864x37 data:41234 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 9603,
+     "id": 494,
+     "ms": 0,
+     "cast": 8,
+     "name": "img#494 432x19 data:13954 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9929,
+     "id": 623,
+     "ms": 0,
+     "cast": 11,
+     "name": "img#623 768x256 assets/ghosts-small/pink_U.png",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 9929,
+     "id": 149,
+     "ms": 0,
+     "cast": 11,
+     "name": "img#149 768x256 data:69458 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 10034,
+     "id": 134,
+     "ms": 4.8,
+     "cast": 5.9,
+     "name": "img#134 768x1536 data:335450 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 10205,
+     "id": 624,
+     "ms": 0,
+     "cast": 15.1,
+     "name": "img#624 768x512 assets/ghost-clips/white/strike/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 10565,
+     "id": 366,
+     "ms": 0,
+     "cast": 9,
+     "name": "img#366 1080x37 data:80670 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 10565,
+     "id": 469,
+     "ms": 0,
+     "cast": 9,
+     "name": "img#469 540x19 data:23182 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11027,
+     "id": 239,
+     "ms": 0,
+     "cast": 8,
+     "name": "img#239 1128x44 data:55554 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 11027,
+     "id": 351,
+     "ms": 0,
+     "cast": 8,
+     "name": "img#351 576x22 data:19678 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11120,
+     "id": 625,
+     "ms": 0,
+     "cast": 17.1,
+     "name": "img#625 768x640 assets/ghost-clips/pink/taunt/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11258,
+     "id": 238,
+     "ms": 0,
+     "cast": 8,
+     "name": "img#238 1056x41 data:49474 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 11258,
+     "id": 350,
+     "ms": 0,
+     "cast": 8,
+     "name": "img#350 528x21 data:18198 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11591,
+     "id": 328,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#328 1080x37 data:80754 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 11591,
+     "id": 462,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#462 540x19 data:23154 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11672,
+     "id": 196,
+     "ms": 0,
+     "cast": 7.7,
+     "name": "img#196 1320x41 data:73354 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 11672,
+     "id": 284,
+     "ms": 0,
+     "cast": 7.7,
+     "name": "img#284 660x21 data:26502 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 12150,
+     "id": 214,
+     "ms": 0,
+     "cast": 9.4,
+     "name": "img#214 1320x41 data:87058 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 12150,
+     "id": 343,
+     "ms": 0,
+     "cast": 9.4,
+     "name": "img#343 660x21 data:27526 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 12847,
+     "id": 176,
+     "ms": 0,
+     "cast": 67.1,
+     "name": "img#176 1536x1280 data:2275382 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 12967,
+     "id": 253,
+     "ms": 0,
+     "cast": 9.7,
+     "name": "img#253 1056x41 data:53834 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 12967,
+     "id": 402,
+     "ms": 0,
+     "cast": 9.7,
+     "name": "img#402 528x21 data:19262 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 13519,
+     "id": 420,
+     "ms": 0,
+     "cast": 7.1,
+     "name": "img#420 912x39 data:46442 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 13519,
+     "id": 502,
+     "ms": 0,
+     "cast": 7.1,
+     "name": "img#502 456x20 data:16018 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 14214,
+     "id": 367,
+     "ms": 0,
+     "cast": 10.6,
+     "name": "img#367 1140x39 data:88826 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 14214,
+     "id": 470,
+     "ms": 0.2,
+     "cast": 10.6,
+     "name": "img#470 570x20 data:25662 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 14410,
+     "id": 322,
+     "ms": 0,
+     "cast": 1.4,
+     "name": "img#322 1140x39 data:83706 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 14410,
+     "id": 456,
+     "ms": 0.2,
+     "cast": 1.4,
+     "name": "img#456 570x20 data:25410 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 16306,
+     "id": 252,
+     "ms": 0,
+     "cast": 13.7,
+     "name": "img#252 984x38 data:47226 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 16306,
+     "id": 401,
+     "ms": 0,
+     "cast": 13.7,
+     "name": "img#401 504x19 data:16714 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 17306,
+     "id": 626,
+     "ms": 0,
+     "cast": 25,
+     "name": "img#626 768x640 assets/ghost-clips/pink/taunt/small_L.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 18328,
+     "id": 627,
+     "ms": 0,
+     "cast": 23.1,
+     "name": "img#627 768x640 assets/ghost-clips/pink/taunt/small_U.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 22162,
+     "id": 383,
+     "ms": 0,
+     "cast": 10.3,
+     "name": "img#383 912x39 data:46394 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 22162,
+     "id": 495,
+     "ms": 0,
+     "cast": 10.3,
+     "name": "img#495 456x20 data:15866 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 22689,
+     "id": 505,
+     "ms": 0,
+     "cast": 6.7,
+     "name": "img#505 114x39 data:4854 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 22707,
+     "id": 237,
+     "ms": 0,
+     "cast": 10.1,
+     "name": "img#237 984x38 data:44110 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 22707,
+     "id": 349,
+     "ms": 0.2,
+     "cast": 10.1,
+     "name": "img#349 504x19 data:16158 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 23261,
+     "id": 384,
+     "ms": 0,
+     "cast": 11.1,
+     "name": "img#384 984x42 data:52242 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 23261,
+     "id": 496,
+     "ms": 0,
+     "cast": 11.1,
+     "name": "img#496 504x21 data:17226 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24665,
+     "id": 385,
+     "ms": 0,
+     "cast": 13.3,
+     "name": "img#385 1056x45 data:58258 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 24665,
+     "id": 497,
+     "ms": 0,
+     "cast": 13.3,
+     "name": "img#497 528x23 data:19350 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24738,
+     "id": 628,
+     "ms": 0,
+     "cast": 20.2,
+     "name": "img#628 132x45 data:6074 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24738,
+     "id": 629,
+     "ms": 0,
+     "cast": 20.2,
+     "name": "img#629 132x45 data:6082 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24738,
+     "id": 630,
+     "ms": 0,
+     "cast": 20.2,
+     "name": "img#630 132x45 data:11662 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24738,
+     "id": 631,
+     "ms": 0,
+     "cast": 20.2,
+     "name": "img#631 132x45 data:12302 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24779,
+     "id": 632,
+     "ms": 0.2,
+     "cast": 15.1,
+     "name": "img#632 132x45 data:12534 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24779,
+     "id": 633,
+     "ms": 0,
+     "cast": 15.1,
+     "name": "img#633 132x45 data:11674 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24779,
+     "id": 634,
+     "ms": 0,
+     "cast": 15.1,
+     "name": "img#634 132x45 data:12330 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24779,
+     "id": 635,
+     "ms": 0,
+     "cast": 15.1,
+     "name": "img#635 132x45 data:12522 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24779,
+     "id": 636,
+     "ms": 0,
+     "cast": 15.1,
+     "name": "img#636 132x45 data:8626 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24811,
+     "id": 637,
+     "ms": 0.2,
+     "cast": 1.2,
+     "name": "img#637 132x45 data:9010 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 24811,
+     "id": 638,
+     "ms": 0,
+     "cast": 1.2,
+     "name": "img#638 132x45 data:8974 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 25003,
+     "id": 421,
+     "ms": 0.1,
+     "cast": 7.9,
+     "name": "img#421 1056x45 data:58646 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 25003,
+     "id": 503,
+     "ms": 0,
+     "cast": 7.9,
+     "name": "img#503 528x23 data:19610 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 28322,
+     "id": 378,
+     "ms": 0.2,
+     "cast": 12.4,
+     "name": "img#378 1056x45 data:49626 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 28322,
+     "id": 490,
+     "ms": 0,
+     "cast": 12.4,
+     "name": "img#490 528x23 data:18054 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 29790,
+     "id": 428,
+     "ms": 0,
+     "cast": 7.1,
+     "name": "img#428 123x42 data:7630 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 30696,
+     "id": 315,
+     "ms": 0,
+     "cast": 7,
+     "name": "img#315 123x42 data:5222 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 33837,
+     "id": 236,
+     "ms": 0,
+     "cast": 9.4,
+     "name": "img#236 912x35 data:39026 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 33837,
+     "id": 348,
+     "ms": 0,
+     "cast": 9.4,
+     "name": "img#348 456x18 data:14466 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 36658,
+     "id": 218,
+     "ms": 0,
+     "cast": 6.5,
+     "name": "img#218 864x34 data:35258 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 36658,
+     "id": 347,
+     "ms": 0,
+     "cast": 6.5,
+     "name": "img#347 432x17 data:12946 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 36739,
+     "id": 193,
+     "ms": 0,
+     "cast": 7.5,
+     "name": "img#193 1080x34 data:53038 [exportSprite < build]",
+     "decoded": 1,
+     "off": 0
+    },
+    {
+     "t": 36739,
+     "id": 281,
+     "ms": 0,
+     "cast": 7.5,
+     "name": "img#281 540x17 data:19014 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 39894,
+     "id": 204,
+     "ms": 0,
+     "cast": 5.4,
+     "name": "img#204 108x34 data:4018 [exportSprite < s41DispBuildShot < s41DispDrainShots < drawGhosts < Object.draw]",
+     "decoded": 0,
+     "off": 0
+    }
+   ],
+   "errs": []
+  }
+ ]
+}

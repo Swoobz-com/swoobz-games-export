@@ -3747,6 +3747,68 @@
    * canvas and toDataURL throws, so the catch keeps the canvas itself. That
    * path has the shade-shift above; it is the price of no server, it is
    * cosmetic, and it is not the path anything is measured on. */
+  /* S45 · THE RESIDENT TOUCH (the spike hunt: tools/s45/_spike-hunt.mjs, _decode-bench.mjs,
+   * _decode-budget.mjs, output/perf-s45/spike/SPIKE-HUNT.md, 2026-09-10).
+   *
+   * An Image that has fired onload is NOT decoded for the canvas. Chrome decodes and uploads it the
+   * first time the ON-SCREEN canvas rasterises a draw of it, at the flush — which lands wherever the
+   * recording ends (measured: in drawRope's `ctx.restore()` right after its drawImage, or in the
+   * drawImage itself). One 1536x1280 rope sheet is 55-85 ms at 4x CPU; the dead + live pair the dead
+   * rope draws is 116 ms: the 60-200 ms cast-draw spikes at ~1.7 s (the rope drops), ~3.0 s (the drop
+   * clip hands over to the hang sheet) and ~8.5 s (the rope goes live) into every round, on s38 as on
+   * s41, display cache on or off. The 30-42 ms class at the first strike is the player's lit `hit`
+   * sheet (768x1536), same mechanism.
+   *
+   * Measured on the bench: `img.decode()` does not help (the HTML decode cache is not the canvas's);
+   * a warm draw on ANY offscreen canvas does not help (the decoded-image cache is per canvas); one
+   * draw on the target canvas does. And that cache is LRU with a budget of ~170 MB, which the round's
+   * own texture traffic (the path-light layer re-uploaded every ~3 frames, 4.7 MB a time, plus the
+   * 16 MB plate) runs through in a couple of seconds — a sheet warmed before the round was evicted
+   * again before the rope dropped (measured twice: warm-everything, warm-the-ropes-when-idle).
+   *
+   * So the big sheets are kept RESIDENT: every paint draws each of them once, full source into ONE
+   * destination pixel, `destination-over` — under the opaque plate that writes nothing (dst + src *
+   * (1 - dstA) = dst exactly; the s38 dump keeps its px-HEAD md5, tools/s45/_visual-diff.mjs live = 0
+   * px) — so they are always the most recently used and the layer's uploads are what gets evicted
+   * instead. Cached, a 1x1 draw is ~0 ms (cost reported in __artReady().touch). The set: the four rope
+   * sheets and the player's lit + hot `hit` sheets — three of the twelve a paint, round-robin, one 256 box at
+   * the paint's own scale each; wider sets (hunter/loom embers, ghost strike, s41 sheets) were
+   * measured at 0.3 ms a draw at 4x and dropped. The plate is boardxl.js's, not reachable here. */
+  var TOUCH_LABEL = /^(dead|live) rope |^player (hot )?hit /;   // 4 rope sheets + the 8 lit/hot `hit` sheets
+  var TOUCH_PER_PAINT = 3;                                      // round-robin: 3 sheets a paint, so each of the 12 is touched every 4th paint — LRU only needs "recent", and no paint carries all 12 (measured 0.4-0.7 ms a draw at 4x)
+  var TOUCH_SRC = 256, TOUCH_DST = 64;                          // one frame box at the paint's own scale (~1/4), so it is the same cache entry the paint uses
+  var touchSet = [], touchByLabel = {}, touchLastMs = 0, touchMaxMs = 0, touchDraws = 0, touchPaints = 0, touchLastDraws = 0, touchCursor = 0;
+  /* dev only: `?touch=off` measures the board without the touch (the spike hunt's A/B); nothing in the game sets it */
+  var touchOff = !!(root.location && /[?&]touch=off(&|$)/.test(root.location.search || ''));
+  /** keyed by LABEL: buildLitSprites rebuilds all four rope copies on each file's arrival, so a label's
+   *  earlier Image is garbage the moment its successor lands — touching it would keep dead sheets resident */
+  function touchSheet(img, label) {
+    if (!img || typeof img !== 'object') return;
+    var prev = touchByLabel[label];
+    if (prev) { var at = touchSet.indexOf(prev); if (at >= 0) touchSet.splice(at, 1); }
+    touchByLabel[label] = img;
+    touchSet.push(img);
+  }
+  function touchResident(ctx) {
+    if (touchOff || !touchSet.length || !ctx || typeof ctx.drawImage !== 'function') return;
+    touchPaints += 1;
+    var t0 = root.performance ? root.performance.now() : 0, i, n = touchDraws;
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-over';   // under the opaque plate: dst + src * (1 - 1) = dst
+    ctx.globalAlpha = 1;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    for (i = 0; i < TOUCH_PER_PAINT && i < touchSet.length; i++) {
+      touchCursor = (touchCursor + 1) % touchSet.length;
+      var im = touchSet[touchCursor], w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+      if (!(w > 0 && h > 0)) continue;
+      try { ctx.drawImage(im, 0, 0, Math.min(TOUCH_SRC, w), Math.min(TOUCH_SRC, h), 0, 0, TOUCH_DST, TOUCH_DST); touchDraws += 1; } catch (e) { /* not drawable yet — it pays at first use, as before */ }
+    }
+    ctx.restore();
+    if (root.performance) { touchLastMs = root.performance.now() - t0; if (touchLastMs > touchMaxMs) touchMaxMs = touchLastMs; }
+    touchLastDraws = touchDraws - n;
+  }
+
   function exportSprite(canvas, label, assign) {
     var url;
     try {
@@ -3756,7 +3818,7 @@
       return;
     }
     var im = new root.Image();
-    im.onload = function () { assign(im); if (needsPaint) needsPaint(); };
+    im.onload = function () { if (TOUCH_LABEL.test(label)) touchSheet(im, label); assign(im); if (needsPaint) needsPaint(); };
     im.onerror = function () {
       console.error('swoobah-xlplay: could not re-import the ' + label + ' sprite');
       assign(canvas);
@@ -5626,6 +5688,7 @@
 
   /** Everything this layer puts on the board, in one call, over the board. */
   function draw(ctx) {
+    touchResident(ctx);   // S45: the big sheets stay most-recently-used in the canvas's decode cache (THE RESIDENT TOUCH)
     /* DEV ONLY (`?layers=off` / __layersOff): the ghost layer alone, with its contact shadow and
      * its lava bounce suppressed — the bare-plate half of the S41 live capture, so the sprite's own
      * pixels can be read against the board with none of the S38 layers over them. It is off by
@@ -6013,7 +6076,9 @@
                 hunterClips: hunterClipsReady(),
                 loaded: art.playerLoaded, hunterLoaded: art.hunterLoaded, loomLoaded: art.loomLoaded, ghostLoaded: art.ghostLoaded,
                 hunterClipLoaded: art.hclipLoaded,
-                ghostClips: ghostClipsReady(), ghostClipLoaded: art.ghostClipLoaded };
+                ghostClips: ghostClipsReady(), ghostClipLoaded: art.ghostClipLoaded,
+                /* S45: the resident touch — sheets in the fixed set, draws in the last paint, its cost, the worst paint */
+                touch: { off: touchOff, perPaint: TOUCH_PER_PAINT, set: touchSet.length, draws: touchLastDraws, lastMs: Math.round(touchLastMs * 1000) / 1000, maxMs: Math.round(touchMaxMs * 1000) / 1000, paints: touchPaints } };
       r.all = r.player && r.hunter && r.loom && r.ghosts && r.rope && r.pellets && r.clips && r.hunterClips && r.ghostClips;
       return r;
     },

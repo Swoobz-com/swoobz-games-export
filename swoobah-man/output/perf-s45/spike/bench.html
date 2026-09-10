@@ -1,0 +1,70 @@
+<!doctype html><meta charset="utf-8"><title>decode bench</title>
+<canvas id="c" width="1600" height="900"></canvas>
+<script>
+const r2 = v => Math.round(v * 100) / 100;
+const raf = () => new Promise(r => requestAnimationFrame(r));
+const loadImg = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+async function rawSheet(file) { return loadImg('/assets/rope/' + file); }
+function litCanvas(img) {
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.4; g.fillStyle = '#8e9ab4'; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.drawImage(img, 0, 0); return c;
+}
+const DRAWS = [[0,0,256,256],[256,0,256,256],[0,0,256,256],[0,0,256,85.3333],[768,512,256,85.3333],[512,1024,256,85.3333],[512,1024,256,85.3333],[1280,1024,256,256],[0,256,256,256],[256,768,256,85.3333]];
+async function variant(name, make, quality) {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = quality || 'low';
+  const t0 = performance.now(); const src = await make(); const prep = r2(performance.now() - t0);
+  await raf(); await raf();
+  const rows = [];
+  for (const [sx, sy, sw, sh] of DRAWS) {
+    const a = performance.now(); ctx.save(); ctx.translate(100,100); ctx.transform(0.98,0.05,-0.03,0.97,0,0); ctx.drawImage(src, sx, sy, sw, sh, 0, 0, 60, 60 * sh / sw); ctx.restore(); const b = performance.now();
+    ctx.getImageData(0, 0, 1, 1); const c = performance.now();
+    rows.push([sx, sy, sw, r2(sh), r2(b - a), r2(c - b)]);
+    await raf();
+  }
+  return { name, prepMs: prep, rows, total: r2(rows.reduce((s, r) => s + r[4] + r[5], 0)) };
+}
+window.runBench = async function () {
+  const out = []; let mark = 0;
+  /* every variant gets a UNIQUE data URL (a marker pixel), so Chrome's memory cache cannot serve a decode made by an earlier variant */
+  const lit = async (file) => { const im = await rawSheet(file); const c = litCanvas(im); const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = 'rgb(' + (mark++) + ',7,9)'; g.fillRect(1535, 1279, 1, 1); return c; };
+  const T = () => document.getElementById('c').getContext('2d');
+  out.push(await variant('A  dataURL Image, onload only, LOW', async () => loadImg((await lit('drop.png')).toDataURL('image/png')), 'low'));
+  out.push(await variant('Ah dataURL Image, onload only, HIGH+transform', async () => loadImg((await lit('hang.png')).toDataURL('image/png')), 'high'));
+  out.push(await variant('B  + await img.decode()', async () => { const x = await loadImg((await lit('drop-live.png')).toDataURL('image/png')); await x.decode(); return x; }, 'high'));
+  out.push(await variant('C  + warm draw on a 64x64 offscreen + readback', async () => { const x = await loadImg((await lit('hang-live.png')).toDataURL('image/png')); const oc = document.createElement('canvas'); oc.width = 64; oc.height = 64; const g = oc.getContext('2d'); g.drawImage(x, 0, 0, 64, 64); g.getImageData(0, 0, 1, 1); return x; }, 'high'));
+  out.push(await variant('D  + warm draw on a 512x512 offscreen + readback (no decode())', async () => { const x = await loadImg((await lit('drop.png')).toDataURL('image/png')); const oc = document.createElement('canvas'); oc.width = 512; oc.height = 512; const g = oc.getContext('2d'); g.drawImage(x, 0, 0, 512, 512); g.getImageData(0, 0, 1, 1); return x; }, 'high'));
+  out.push(await variant('E  + warm full draw on a 1536x1280 offscreen + readback (no decode())', async () => { const x = await loadImg((await lit('hang.png')).toDataURL('image/png')); const oc = document.createElement('canvas'); oc.width = 1536; oc.height = 1280; const g = oc.getContext('2d'); g.drawImage(x, 0, 0); g.getImageData(0, 0, 1, 1); return x; }, 'high'));
+  out.push(await variant('F  + warm 1x1 draw on the TARGET canvas + readback', async () => { const x = await loadImg((await lit('drop-live.png')).toDataURL('image/png')); const ctx = T(); ctx.save(); ctx.globalAlpha = 0.001; ctx.drawImage(x, 0, 0, 1536, 1280, 0, 0, 1, 1); ctx.restore(); ctx.getImageData(0, 0, 1, 1); ctx.clearRect(0, 0, 2, 2); return x; }, 'high'));
+  out.push(await variant('G  + warm 1x1 draw on the TARGET canvas, NO readback, 2 rAFs', async () => { const x = await loadImg((await lit('hang-live.png')).toDataURL('image/png')); const ctx = T(); ctx.save(); ctx.globalAlpha = 0.001; ctx.drawImage(x, 0, 0, 1536, 1280, 0, 0, 1, 1); ctx.restore(); await raf(); await raf(); ctx.clearRect(0, 0, 2, 2); return x; }, 'high'));
+  out.push(await variant('H  + warm 1x1 draw on a 512x512 OFFSCREEN, NO readback, 2 rAFs', async () => { const x = await loadImg((await lit('drop.png')).toDataURL('image/png')); const oc = document.createElement('canvas'); oc.width = 512; oc.height = 512; const g = oc.getContext('2d'); g.drawImage(x, 0, 0, 1536, 1280, 0, 0, 1, 1); await raf(); await raf(); return x; }, 'high'));
+  out.push(await variant('K  + warm 1x1 on TARGET with destination-over (the game fix), NO readback, 2 rAFs', async () => { const x = await loadImg((await lit('drop-live.png')).toDataURL('image/png')); const ctx = T(); ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.globalAlpha = 1; ctx.drawImage(x, 0, 0, 1536, 1280, 0, 0, 1, 1); ctx.restore(); await raf(); await raf(); return x; }, 'high'));
+  out.push(await variant('L  K + then 20 OTHER unique sheets drawn once each (150 MB) before the measured draws', async () => { const x = await loadImg((await lit('hang.png')).toDataURL('image/png')); const ctx = T(); ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.drawImage(x, 0, 0, 1536, 1280, 0, 0, 1, 1); ctx.restore(); await raf(); for (let i = 0; i < 20; i++) { const y = await loadImg((await lit('drop.png')).toDataURL('image/png')); ctx.drawImage(y, 0, 0, 256, 256, 10, 10, 60, 60); await raf(); } return x; }, 'high'));
+  out.push(await variant('M  K + 3 s idle (no draws at all) before the measured draws', async () => { const x = await loadImg((await lit('drop.png')).toDataURL('image/png')); const ctx = T(); ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.drawImage(x, 0, 0, 1536, 1280, 0, 0, 1, 1); ctx.restore(); await raf(); await raf(); await new Promise(r => setTimeout(r, 3000)); return x; }, 'high'));
+  out.push(await variant('N  K + canvas.width = canvas.width (a resize) before the measured draws', async () => { const x = await loadImg((await lit('hang-live.png')).toDataURL('image/png')); const ctx = T(); ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.drawImage(x, 0, 0, 1536, 1280, 0, 0, 1, 1); ctx.restore(); await raf(); await raf(); const cv = document.getElementById('c'); cv.width = cv.width; await raf(); return x; }, 'high'));
+  out.push(await variant('O  K + 3 s idle + 60 frames of a 16 MB plate + 4 small sheets (a rounds frames) before the measured draws', async () => { const x = await loadImg((await lit('drop-live.png')).toDataURL('image/png')); const ctx = T(); ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.drawImage(x, 0, 0, 1536, 1280, 0, 0, 1, 1); ctx.restore(); await raf(); await new Promise(r => setTimeout(r, 3000)); const im = await rawSheet('hang.png'); const plate = document.createElement('canvas'); plate.width = 2752; plate.height = 1536; plate.getContext('2d').drawImage(im, 0, 0, 2752, 1536); const pl = await loadImg(plate.toDataURL('image/png')); const sm = []; for (let i = 0; i < 4; i++) sm.push(await loadImg((await lit('hang.png')).toDataURL('image/png'))); for (let f = 0; f < 60; f++) { ctx.drawImage(pl, 0, 0); for (const y of sm) ctx.drawImage(y, 0, 0, 256, 256, 10, 10, 60, 60); await raf(); } return x; }, 'high'));
+  out.push(await variant('P  K + 100 frames of plate + a NEW 1568x746 ImageBitmap every 3rd frame (the light layer) before the measured draws', async () => { const x = await loadImg((await lit('hang.png')).toDataURL('image/png')); const ctx = T(); ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.drawImage(x, 0, 0, 1536, 1280, 0, 0, 1, 1); ctx.restore(); await raf(); const im = await rawSheet('drop.png'); const plate = document.createElement('canvas'); plate.width = 2752; plate.height = 1536; plate.getContext('2d').drawImage(im, 0, 0, 2752, 1536); const pl = await loadImg(plate.toDataURL('image/png')); const lc = document.createElement('canvas'); lc.width = 1568; lc.height = 746; const lg = lc.getContext('2d'); let bm = null; for (let f = 0; f < 100; f++) { if (f % 3 === 0) { lg.fillStyle = 'rgba(' + (f % 255) + ',40,20,0.3)'; lg.fillRect(f, 0, 40, 746); bm = await createImageBitmap(lc); } ctx.drawImage(pl, 0, 0); if (bm) ctx.drawImage(bm, 0, 0); await raf(); } return x; }, 'high'));
+  out.push(await variant('Q  K + 100 frames of plate + the SAME light canvas redrawn in place every 3rd frame (a canvas source) before the measured draws', async () => { const x = await loadImg((await lit('drop-live.png')).toDataURL('image/png')); const ctx = T(); ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.drawImage(x, 0, 0, 1536, 1280, 0, 0, 1, 1); ctx.restore(); await raf(); const im = await rawSheet('drop.png'); const plate = document.createElement('canvas'); plate.width = 2752; plate.height = 1536; plate.getContext('2d').drawImage(im, 0, 0, 2752, 1536); const pl = await loadImg(plate.toDataURL('image/png')); const lc = document.createElement('canvas'); lc.width = 1568; lc.height = 746; const lg = lc.getContext('2d'); for (let f = 0; f < 100; f++) { if (f % 3 === 0) { lg.fillStyle = 'rgba(' + (f % 255) + ',40,20,0.3)'; lg.fillRect(f, 0, 40, 746); } ctx.drawImage(pl, 0, 0); ctx.drawImage(lc, 0, 0); await raf(); } return x; }, 'high'));
+  out.push(await variant('I  raw FILE Image (no data URL), onload only', async () => { const im = new Image(); await new Promise(r => { im.onload = r; im.src = '/assets/rope/hang.png?u=' + Math.random(); }); return im; }, 'high'));
+  out.push(await variant('J  raw FILE Image + await decode()', async () => { const im = new Image(); await new Promise(r => { im.onload = r; im.src = '/assets/rope/drop-live.png?u=' + Math.random(); }); await im.decode(); return im; }, 'high'));
+  return out;
+};
+
+/* the per-canvas image cache BUDGET: N unique 1536x1280 sheets (7.9 MB decoded each) drawn once on the
+ * target; then each is drawn again — a redraw that costs the first-draw price again was evicted. */
+window.runBudget = async function (N) {
+  const ctx = document.getElementById('c').getContext('2d'); ctx.imageSmoothingQuality = 'high';
+  const im = await rawSheet('drop.png'); const c = litCanvas(im); const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  const imgs = [];
+  for (let i = 0; i < N; i++) { g.fillStyle = 'rgb(' + (i + 50) + ',3,' + (i * 7 % 256) + ')'; g.fillRect(1535 - i, 1279, 1, 1); imgs.push(await loadImg(c.toDataURL('image/png'))); }
+  const first = [], again = [];
+  for (let i = 0; i < N; i++) { await raf(); const a = performance.now(); ctx.drawImage(imgs[i], 0, 0, 256, 256, 10, 10, 60, 60); ctx.getImageData(0, 0, 1, 1); first.push(r2(performance.now() - a)); }
+  for (let i = 0; i < N; i++) { await raf(); const a = performance.now(); ctx.drawImage(imgs[i], 256, 0, 256, 256, 10, 10, 60, 60); ctx.getImageData(0, 0, 1, 1); again.push(r2(performance.now() - a)); }
+  /* and once more, with a 16 MB plate-sized image drawn every frame in between, like the board */
+  const plate = document.createElement('canvas'); plate.width = 2752; plate.height = 1536; plate.getContext('2d').drawImage(im, 0, 0, 2752, 1536);
+  const plateImg = await loadImg(plate.toDataURL('image/png'));
+  const third = [];
+  for (let i = 0; i < N; i++) { await raf(); ctx.drawImage(plateImg, 0, 0); const a = performance.now(); ctx.drawImage(imgs[i], 512, 0, 256, 256, 10, 10, 60, 60); ctx.getImageData(0, 0, 1, 1); third.push(r2(performance.now() - a)); }
+  return { N, mbEach: r2(1536 * 1280 * 4 / 1048576), first, again, third };
+};
+</script>

@@ -1,0 +1,107 @@
+{
+ "cell": "desktop-4x-s38",
+ "tag": "probe",
+ "when": "2026-09-10T13:29:59.111Z",
+ "loads": [
+  {
+   "load": 0,
+   "throttle": 4.29,
+   "frames": 620,
+   "p95": 33.5,
+   "over25": 88,
+   "castMax": 77.2,
+   "rounds": {
+    "started": 2,
+    "ends": []
+   },
+   "decodeCallsBeforeRound": 92,
+   "imagesBeforeRound": 303,
+   "attribution": {
+    "firstDraw": 0,
+    "slowRedraw": 4,
+    "gc": 0,
+    "other": 0,
+    "total": 4
+   },
+   "spikes": [
+    {
+     "t": 2525,
+     "cast": 77.2,
+     "our": 87.3,
+     "board": 8.9,
+     "diMs": 70.6,
+     "di": 956,
+     "firstMs": 0,
+     "slowKnownMs": 71.4,
+     "heapDeltaMb": 0.51,
+     "cause": "SLOW-REDRAW",
+     "firsts": [],
+     "slow": [
+      "img#282 66ms 0,170.66666666666669 256x85.33333333333334",
+      "op:measureText 5.4ms "
+     ],
+     "ev": "1|-|-|1|-|-|-/-/-/taunt|loaded",
+     "evChange": "rope:0->1"
+    },
+    {
+     "t": 3883,
+     "cast": 64.1,
+     "our": 74.6,
+     "board": 9.5,
+     "diMs": 68,
+     "di": 942,
+     "firstMs": 0,
+     "slowKnownMs": 63.2,
+     "heapDeltaMb": 0.48,
+     "cause": "SLOW-REDRAW",
+     "firsts": [],
+     "slow": [
+      "img#283 63.2ms 0,170.6666666666667 256x85.33333333333333"
+     ],
+     "ev": "1|-|-|1|-|-|-/-/-/-|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 5027,
+     "cast": 38.1,
+     "our": 47.3,
+     "board": 8.4,
+     "diMs": 40.5,
+     "di": 935,
+     "firstMs": 0,
+     "slowKnownMs": 36.2,
+     "heapDeltaMb": -0.47,
+     "cause": "SLOW-REDRAW",
+     "firsts": [],
+     "slow": [
+      "img#283 36.2ms 256,1194.6666666666667 256x85.33333333333333"
+     ],
+     "ev": "1|withdraw|-|1|-|withdraw|-/taunt/-/spook|loaded",
+     "evChange": "ghostClips:-/-/-/-->-/taunt/-/spook"
+    },
+    {
+     "t": 5514,
+     "cast": 30.1,
+     "our": 58.2,
+     "board": 26.2,
+     "diMs": 12.2,
+     "di": 1881,
+     "firstMs": 0,
+     "slowKnownMs": 27.8,
+     "heapDeltaMb": -0.63,
+     "cause": "SLOW-REDRAW",
+     "firsts": [],
+     "slow": [
+      "op:restore 27.8ms "
+     ],
+     "ev": "1|-|chase3|1|-|-|-/taunt/-/sprint|loaded",
+     "evChange": "tik:-->chase3 ghostClips:-/taunt/-/spook->-/taunt/-/sprint"
+    }
+   ],
+   "allFirsts": [],
+   "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ]
+  }
+ ]
+}

@@ -669,7 +669,7 @@
   })();
   var lightLayer = {
     cv: null, g: null,
-    bmp: null, valid: false,                                /* the blit source (ImageBitmap) and whether it describes a layout */
+    bmp: null, valid: false,                                /* the blit source (ImageBitmap or the canvas itself) and whether it describes a layout */
     scaleB: 0, vx: 0, vy: 0, cw: 0, ch: 0, pmax: 0, n: 0,   /* the bitmap's build layout */
     pending: null,                                          /* build record whose bitmap is still being created */
     lastScale: 0, dir: 0,                                   /* the drift's direction: sign of the scale's change since the last layout seen */
@@ -678,6 +678,43 @@
     buildMs: [], buildAt: [], bmpAt: [], excess: [],        /* excess = board-draw ms of the arrival frame minus the blit baseline, filled by the instrument */
   };
   var HAS_BITMAP = typeof createImageBitmap === 'function';
+  var HAS_OFFSCREEN = typeof OffscreenCanvas === 'function';
+  /* THE BLIT SOURCE KIND (round 3, upload hunt). A detached HTMLCanvasElement is SOFTWARE-backed in
+   * Chrome: every rebuild is a CPU raster and its first use as a drawImage source is a CPU->GPU upload
+   * of the whole 1568x746x4 = 4,7 MB (that was the +5..+20 ms first-blit cost of the canvas variant;
+   * an ImageBitmap made from it is software too, uploaded on use). An OffscreenCanvas 2D context is
+   * GPU-accelerated whether or not anything displays it, so a rebuild is GPU work and a blit is a
+   * texture-to-texture draw: no upload, no decode-cache pressure on the rope sheets.
+   *   bitmap     HTMLCanvas -> createImageBitmap() (round-3 fix 1)          (DEFAULT)
+   *   offbitmap  OffscreenCanvas -> transferToImageBitmap() (GPU shared image, zero copy) --
+   *              cleanest per-blit micro-cost (0,2 ms) yet the WORST frame time in the cell:
+   *              desktop-4x-s41 board draw 7,1 ms/frame vs 4,4 on `bitmap`, FRAME P95 33,6 / 49,7
+   *              (reps 8, 9) vs 17,1 -- a cross-context shared image costs a sync in every
+   *              frame's flush, which no drawImage timer sees. Kept selectable, not default.
+   *   offscreen  OffscreenCanvas blitted as the canvas itself -- MEASURED WORST: the snapshot of a
+   *              just-redrawn OffscreenCanvas lands in the first blit (4,2 median / 25,6 max ms at 4x)
+   *   bitmap     HTMLCanvas -> createImageBitmap()  (round-3 fix 1; software bitmap)
+   *   canvas     HTMLCanvas blitted as itself       (round-3 v3)
+   * `?lightsrc=<kind>` picks one for the instrument. MEASURED (tools/s45/_probe-upload.mjs, CDP
+   * trace + a drawImage hook, 4x, ~20 s of play each): GrGpu::writePixels (the CPU->GPU pixel
+   * upload) direct 9,9/s baseline; bitmap +1,9/s; canvas +1,0/s; offscreen +0,6/s; offbitmap
+   * +0,7/s against 2,4-2,7 rebuilds/s -- no kind re-uploads per frame (35-40 frames/s), every
+   * kind uploads at most about once per rebuild. In-frame cost of the FIRST blit after a rebuild:
+   * bitmap 0,2 ms max, canvas 0,3, offbitmap 0,2, offscreen 25,6. offbitmap is the only kind whose
+   * source is created as a GPU shared image (SharedImageStub::OnCreateSharedImage once per rebuild)
+   * with no readback snapshot -- and it is the one that fails the frame-time cell (above). The
+   * histogram cell, not the micro-timer, picks the default: `bitmap` (desktop-4x-s41 P95 17,1 PASS*,
+   * first blit after a rebuild 0,2 ms max, ~one upload per rebuild). The rebuild frame ALWAYS draws
+   * the direct path and the new source is blitted from the next frame on, whatever the kind. */
+  var lightsSrc = HAS_BITMAP ? 'bitmap' : 'canvas';
+  (function () {
+    try {
+      var q = root.location && root.location.search, m = q && /[?&]lightsrc=(offscreen|offbitmap|bitmap|canvas)\b/.exec(q);
+      if (m) lightsSrc = m[1];
+      if ((lightsSrc === 'offscreen' || lightsSrc === 'offbitmap') && !HAS_OFFSCREEN) lightsSrc = HAS_BITMAP ? 'bitmap' : 'canvas';
+      if (lightsSrc === 'bitmap' && !HAS_BITMAP) lightsSrc = 'canvas';
+    } catch (e) { /* no location (tests) */ }
+  })();
 
   /** The lag of the bitmap's lights behind the drifted layout, in px (Infinity = no bitmap). With
    *  the one-step-ahead build this runs 0,5 -> 0 -> 0,5 between rebuilds; |error| <= LIGHTS_LAG_PX. */
@@ -721,15 +758,17 @@
       sp = pathLightSprite(Math.max(1.2, Math.min(s[0], s[1]) * 0.105));
       if (!sp || !sp.img) return false;
     }
+    var off = lightsSrc === 'offscreen' || lightsSrc === 'offbitmap';
     if (!lightLayer.cv) {
-      lightLayer.cv = document.createElement('canvas');
+      lightLayer.cv = off ? new OffscreenCanvas(cw, ch) : document.createElement('canvas');
+      if (!off) { lightLayer.cv.width = cw; lightLayer.cv.height = ch; }
       lightLayer.g = lightLayer.cv.getContext('2d');
     }
     var g = lightLayer.g;
     if (lightLayer.cv.width !== cw || lightLayer.cv.height !== ch) {
       lightLayer.cv.width = cw; lightLayer.cv.height = ch;   /* resizing clears and resets the context */
-    } else {
-      g.clearRect(0, 0, cw, ch);
+    } else if (lightsSrc !== 'offbitmap') {
+      g.clearRect(0, 0, cw, ch);                             /* offbitmap: transferToImageBitmap left it blank */
     }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';   /* as draw() sets the screen ctx */
     for (j = 0; j < MOVE.rows; j++) for (i = 0; i < MOVE.cols; i++) {
@@ -750,18 +789,29 @@
     if (lightLayer.pmax === 0) lightLayer.pmax = pmax;        /* Pmax is a property of the board: known from the first build on */
     var ms = (typeof performance !== 'undefined' ? performance.now() : 0) - t0;
     if (lightLayer.buildMs.length < 4096) { lightLayer.buildMs.push(ms); lightLayer.buildAt.push(t0); }
-    if (!HAS_BITMAP) return false;
     lightLayer.pending = rec;
-    createImageBitmap(lightLayer.cv).then(function (bm) {
-      if (lightLayer.pending !== rec) { bm.close(); return; }
-      if (lightLayer.bmp && lightLayer.bmp.close) lightLayer.bmp.close();
-      lightLayer.bmp = bm; lightLayer.valid = true;
+    var adopt = function (source) {
+      if (lightLayer.pending !== rec) { if (source && source.close && source !== lightLayer.cv) source.close(); return; }
+      if (lightLayer.bmp && lightLayer.bmp.close && lightLayer.bmp !== lightLayer.cv) lightLayer.bmp.close();
+      lightLayer.bmp = source; lightLayer.valid = true;
       lightLayer.scaleB = rec.scaleB; lightLayer.vx = rec.vx; lightLayer.vy = rec.vy;
       lightLayer.cw = rec.cw; lightLayer.ch = rec.ch; lightLayer.pmax = rec.pmax; lightLayer.n = rec.n;
-      lightLayer.bitmaps++; lightLayer.bmpFrame = lightLayer.frame;
+      /* bmpFrame = the frame the source became blittable. The async bitmap resolves BETWEEN frames
+       * (frame = the last painted one); the canvas kinds are adopted at the top of the frame AFTER the
+       * rebuild frame, i.e. they too became ready between frames: record the previous frame. */
+      lightLayer.bitmaps++; lightLayer.bmpFrame = rec.adoptAtFrame !== undefined ? lightLayer.frame - 1 : lightLayer.frame;
       if (lightLayer.bmpAt.length < 4096) lightLayer.bmpAt.push(typeof performance !== 'undefined' ? performance.now() : 0);
       lightLayer.pending = null;
-    }, function () { lightLayer.pending = null; });
+    };
+    if (lightsSrc === 'bitmap') {
+      createImageBitmap(lightLayer.cv).then(adopt, function () { lightLayer.pending = null; });
+    } else if (lightsSrc === 'offbitmap') {
+      var gbm = lightLayer.cv.transferToImageBitmap();     /* synchronous, GPU-backed, zero copy */
+      rec.adoptAtFrame = lightLayer.frame + 1; rec.source = gbm;
+    } else {
+      rec.adoptAtFrame = lightLayer.frame + 1; rec.source = lightLayer.cv;   /* the canvas itself, from the next frame */
+    }
+    lightLayer.adopt = adopt;
     return true;
   }
 
@@ -769,12 +819,14 @@
    *  also the rebuild frame: the build is handed off, this frame draws HEAD's lights). */
   function drawPathLights(ctx) {
     var i, j, xy, s;
-    if (lightsMode === 'layer' && HAS_BITMAP && !CAM.on && spritesPossible() && ctx.canvas) {
+    if (lightsMode === 'layer' && (HAS_BITMAP || HAS_OFFSCREEN || lightsSrc === 'canvas') && !CAM.on && spritesPossible() && ctx.canvas) {
       var cw = ctx.canvas.width, ch = ctx.canvas.height;
       /* the drift's direction, from the scale's change since the last layout this saw */
       if (lightLayer.lastScale) { var ds = view.scale - lightLayer.lastScale; lightLayer.dir = ds > 0 ? 1 : ds < 0 ? -1 : 0; }
       lightLayer.lastScale = view.scale;
       lightLayer.frame++;
+      /* the canvas kinds "arrive" on the frame after the rebuild (the rebuild frame drew direct) */
+      if (lightLayer.pending && lightLayer.pending.adoptAtFrame !== undefined && lightLayer.frame >= lightLayer.pending.adoptAtFrame) lightLayer.adopt(lightLayer.pending.source);
       if (lightLayerHolds(cw, ch)) {
         /* a bitmap that arrived inside THIS frame would mean an upload in the frame; it cannot (the
          * promise resolves between tasks) and the counter proves it */
@@ -1078,7 +1130,7 @@
      * the drift instrument (tools/s45/_visual-diff.mjs); `?lights=direct` sets it at load. */
     LIGHTS_LAG_PX: LIGHTS_LAG_PX,
     __lightsLayer: function () {
-      return { mode: lightsMode, camOn: CAM.on, valid: lightLayer.valid, pending: !!lightLayer.pending, builds: lightLayer.builds, bitmaps: lightLayer.bitmaps,
+      return { mode: lightsMode, src: lightsSrc, camOn: CAM.on, valid: lightLayer.valid, pending: !!lightLayer.pending, builds: lightLayer.builds, bitmaps: lightLayer.bitmaps,
         blits: lightLayer.blits, direct: lightLayer.direct, uploadInFrame: lightLayer.uploadInFrame,
         rebuiltByScale: lightLayer.byScale, rebuiltByMove: lightLayer.byMove, rebuiltByStill: lightLayer.byStill, refused: lightLayer.refused, dir: lightLayer.dir,
         scaleB: lightLayer.scaleB, scale: view.scale, pmax: lightLayer.pmax, w: lightLayer.cw, h: lightLayer.ch, n: lightLayer.n,

@@ -1,0 +1,694 @@
+{
+ "cell": "desktop-4x-s41-dispoff",
+ "tag": "ab-headlayer-touch",
+ "when": "2026-09-10T14:05:04.002Z",
+ "loads": [
+  {
+   "load": 0,
+   "throttle": 4.1,
+   "frames": 1601,
+   "p95": 33.4,
+   "over25": 193,
+   "castMax": 32.1,
+   "rounds": {
+    "started": 2,
+    "ends": []
+   },
+   "decodeCallsBeforeRound": 104,
+   "imagesBeforeRound": 266,
+   "attribution": {
+    "firstDraw": 0,
+    "slowRedraw": 8,
+    "gc": 0,
+    "other": 0,
+    "total": 8
+   },
+   "spikes": [
+    {
+     "t": 4942,
+     "cast": 31.9,
+     "our": 40.6,
+     "board": 8.1,
+     "diMs": 9.6,
+     "di": 935,
+     "firstMs": 0.1,
+     "slowKnownMs": 29.7,
+     "heapDeltaMb": -0.99,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#254 3600x124 data:460542 [exportSprite < build] 0.1ms complete=1 decoded=0 at 3120,0 40.00000000000001x124"
+     ],
+     "slow": [
+      "op:restore 24.1ms ",
+      "img#127 5.6ms 0,0 256x256"
+     ],
+     "ev": "1|-|-|1|hit|-|-/taunt/-/strike|loaded",
+     "evChange": "ghostClips:-/-/-/strike->-/taunt/-/strike"
+    },
+    {
+     "t": 5406,
+     "cast": 32.1,
+     "our": 40.6,
+     "board": 8.1,
+     "diMs": 9.4,
+     "di": 931,
+     "firstMs": 0.2,
+     "slowKnownMs": 30.5,
+     "heapDeltaMb": 0,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#258 3600x124 data:477122 [exportSprite < build] 0.2ms complete=1 decoded=0 at 1080,82.6666666666667 120x41.33333333333333"
+     ],
+     "slow": [
+      "op:restore 25.6ms ",
+      "img#127 4.9ms 0,0 256x256"
+     ],
+     "ev": "1|-|-|1|hit|-|-/taunt/-/-|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 7172,
+     "cast": 25.3,
+     "our": 34.7,
+     "board": 9,
+     "diMs": 8.6,
+     "di": 905,
+     "firstMs": 0.1,
+     "slowKnownMs": 24.2,
+     "heapDeltaMb": 1.38,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#245 3600x112 data:384354 [exportSprite < build] 0.1ms complete=1 decoded=0 at 2160,0 40x112"
+     ],
+     "slow": [
+      "op:restore 20ms ",
+      "img#127 4.2ms 0,0 256x256"
+     ],
+     "ev": "1|-|-|1|hit|-|taunt/-/-/-|loaded",
+     "evChange": "ghostClips:-/-/-/-->taunt/-/-/-"
+    },
+    {
+     "t": 7634,
+     "cast": 25.6,
+     "our": 34.8,
+     "board": 9.1,
+     "diMs": 8.9,
+     "di": 901,
+     "firstMs": 0,
+     "slowKnownMs": 24.3,
+     "heapDeltaMb": 0,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#247 3600x112 data:385710 [exportSprite < build] 0ms complete=1 decoded=0 at 120,0 40x112"
+     ],
+     "slow": [
+      "op:restore 20.2ms ",
+      "img#127 4.1ms 0,0 256x256"
+     ],
+     "ev": "1|-|-|1|hit|-|taunt/-/-/-|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 11533,
+     "cast": 31.8,
+     "our": 41.2,
+     "board": 9.2,
+     "diMs": 9.9,
+     "di": 847,
+     "firstMs": 0,
+     "slowKnownMs": 30.1,
+     "heapDeltaMb": -1.05,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#256 3600x124 data:476386 [exportSprite < build] 0ms complete=1 decoded=0 at 2880,0 120x41.33333333333333"
+     ],
+     "slow": [
+      "op:restore 25.2ms ",
+      "img#127 4.9ms 0,0 256x256"
+     ],
+     "ev": "1|-|-|1|-|-|-/taunt/taunt/-|loaded",
+     "evChange": ""
+    },
+    {
+     "t": 11615,
+     "cast": 27.5,
+     "our": 37,
+     "board": 9.1,
+     "diMs": 4.8,
+     "di": 833,
+     "firstMs": 0,
+     "slowKnownMs": 26.2,
+     "heapDeltaMb": 1.32,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#243 3600x112 data:365518 [exportSprite < build] 0ms complete=1 decoded=0 at 2240,0 40x112"
+     ],
+     "slow": [
+      "op:restore 26.2ms "
+     ],
+     "ev": "1|-|-|1|-|-|taunt/taunt/taunt/-|loaded",
+     "evChange": "ghostClips:-/taunt/taunt/-->taunt/taunt/taunt/-"
+    },
+    {
+     "t": 12993,
+     "cast": 28.7,
+     "our": 37.1,
+     "board": 7.6,
+     "diMs": 14.7,
+     "di": 839,
+     "firstMs": 0,
+     "slowKnownMs": 25.5,
+     "heapDeltaMb": 1.31,
+     "cause": "SLOW-REDRAW",
+     "firsts": [
+      "img#286 768x640 assets/ghost-clips/white/taunt/small_L.png 0ms complete=1 decoded=0 at 0,0 128x128"
+     ],
+     "slow": [
+      "op:restore 14.5ms ",
+      "img#127 11ms 0,0 256x256"
+     ],
+     "ev": "1|-|-|1|-|-|-/-/-/taunt|loaded",
+     "evChange": "ghostClips:-/-/-/-->-/-/-/taunt"
+    },
+    {
+     "t": 21257,
+     "cast": 29.8,
+     "our": 37.4,
+     "board": 7.4,
+     "diMs": 31.4,
+     "di": 731,
+     "firstMs": 0,
+     "slowKnownMs": 27.5,
+     "heapDeltaMb": 0.81,
+     "cause": "SLOW-REDRAW",
+     "firsts": [],
+     "slow": [
+      "img#166 23.3ms 640,0 128x128",
+      "img#127 4.2ms 0,0 256x256"
+     ],
+     "ev": "1|approach|strike1|1|hit|-|-/strike/-/-|loaded",
+     "evChange": ""
+    }
+   ],
+   "allFirsts": [
+    {
+     "t": -97,
+     "id": 267,
+     "ms": 0,
+     "cast": 0.7,
+     "name": "img#267 360x112 assets/cast-s41/cyan/move_in-side.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": -97,
+     "id": 268,
+     "ms": 0,
+     "cast": 0.7,
+     "name": "img#268 360x124 assets/cast-s41/violet/move_in-side.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 346,
+     "id": 237,
+     "ms": 0.1,
+     "cast": 1.6,
+     "name": "img#237 768x256 data:155854 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 346,
+     "id": 239,
+     "ms": 0.1,
+     "cast": 1.6,
+     "name": "img#239 768x256 data:69982 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 901,
+     "id": 269,
+     "ms": 0,
+     "cast": 1.1,
+     "name": "img#269 768x256 assets/ghost-clips/white/sprint/small_L.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1034,
+     "id": 112,
+     "ms": 0,
+     "cast": 7.3,
+     "name": "img#112 768x256 data:146618 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1034,
+     "id": 113,
+     "ms": 0,
+     "cast": 7.3,
+     "name": "img#113 768x256 data:67834 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1064,
+     "id": 270,
+     "ms": 0,
+     "cast": 0.9,
+     "name": "img#270 768x256 assets/ghost-clips/white/sprint/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1368,
+     "id": 271,
+     "ms": 0.2,
+     "cast": 6.8,
+     "name": "img#271 768x512 assets/ghost-clips/white/strike/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1580,
+     "id": 115,
+     "ms": 0,
+     "cast": 7.6,
+     "name": "img#115 768x256 data:149038 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1580,
+     "id": 116,
+     "ms": 0.2,
+     "cast": 7.6,
+     "name": "img#116 768x256 data:69074 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1616,
+     "id": 272,
+     "ms": 0.2,
+     "cast": 9.7,
+     "name": "img#272 768x512 assets/ghost-clips/white/strike/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1653,
+     "id": 209,
+     "ms": 0,
+     "cast": 8.1,
+     "name": "img#209 768x256 data:202022 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1653,
+     "id": 210,
+     "ms": 0,
+     "cast": 8.1,
+     "name": "img#210 768x256 data:74502 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1653,
+     "id": 212,
+     "ms": 0.2,
+     "cast": 8.1,
+     "name": "img#212 768x256 data:196358 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1653,
+     "id": 213,
+     "ms": 0,
+     "cast": 8.1,
+     "name": "img#213 768x256 data:76866 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1716,
+     "id": 146,
+     "ms": 0,
+     "cast": 6.5,
+     "name": "img#146 768x640 data:425518 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1791,
+     "id": 150,
+     "ms": 0,
+     "cast": 8.9,
+     "name": "img#150 768x640 data:436858 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1878,
+     "id": 273,
+     "ms": 0,
+     "cast": 6.4,
+     "name": "img#273 360x112 assets/cast-s41/cyan/turn-side.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 1915,
+     "id": 274,
+     "ms": 0,
+     "cast": 6.3,
+     "name": "img#274 768x1024 assets/ghost-clips/white/spook/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 2005,
+     "id": 275,
+     "ms": 0.1,
+     "cast": 6.9,
+     "name": "img#275 360x112 assets/cast-s41/cyan/blink-side.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3002,
+     "id": 225,
+     "ms": 0.1,
+     "cast": 6.5,
+     "name": "img#225 768x256 data:161366 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3002,
+     "id": 227,
+     "ms": 0,
+     "cast": 6.5,
+     "name": "img#227 768x256 data:69898 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3286,
+     "id": 276,
+     "ms": 0.1,
+     "cast": 14.5,
+     "name": "img#276 360x124 assets/cast-s41/violet/turn-side.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3286,
+     "id": 199,
+     "ms": 0,
+     "cast": 14.5,
+     "name": "img#199 768x256 data:68662 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3424,
+     "id": 277,
+     "ms": 0,
+     "cast": 8.3,
+     "name": "img#277 768x256 assets/ghost-clips/white/sprint/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3565,
+     "id": 278,
+     "ms": 0,
+     "cast": 6.1,
+     "name": "img#278 768x256 assets/ghost-clips/white/sprint/small_U.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 3922,
+     "id": 279,
+     "ms": 0,
+     "cast": 13.8,
+     "name": "img#279 768x512 assets/ghost-clips/white/strike/small_U.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 4942,
+     "id": 254,
+     "ms": 0.1,
+     "cast": 31.9,
+     "name": "img#254 3600x124 data:460542 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5019,
+     "id": 219,
+     "ms": 0,
+     "cast": 8.8,
+     "name": "img#219 768x256 data:66318 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5120,
+     "id": 280,
+     "ms": 0,
+     "cast": 8.1,
+     "name": "img#280 360x112 assets/cast-s41/cyan/blink-front.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 5406,
+     "id": 258,
+     "ms": 0.2,
+     "cast": 32.1,
+     "name": "img#258 3600x124 data:477122 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7172,
+     "id": 245,
+     "ms": 0.1,
+     "cast": 25.3,
+     "name": "img#245 3600x112 data:384354 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7364,
+     "id": 262,
+     "ms": 0,
+     "cast": 22.5,
+     "name": "img#262 2880x124 data:252786 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7459,
+     "id": 281,
+     "ms": 0,
+     "cast": 7.4,
+     "name": "img#281 360x124 assets/cast-s41/violet/turn-front.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7634,
+     "id": 247,
+     "ms": 0,
+     "cast": 25.6,
+     "name": "img#247 3600x112 data:385710 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 7705,
+     "id": 282,
+     "ms": 0,
+     "cast": 18.2,
+     "name": "img#282 768x640 assets/ghost-clips/white/taunt/small_D.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 8182,
+     "id": 283,
+     "ms": 0,
+     "cast": 18.4,
+     "name": "img#283 768x640 assets/ghost-clips/white/taunt/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 9860,
+     "id": 196,
+     "ms": 0,
+     "cast": 10.3,
+     "name": "img#196 768x256 data:69458 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 10072,
+     "id": 233,
+     "ms": 0,
+     "cast": 5.7,
+     "name": "img#233 768x256 data:156454 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 10072,
+     "id": 235,
+     "ms": 0,
+     "cast": 5.7,
+     "name": "img#235 768x256 data:69186 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 10964,
+     "id": 249,
+     "ms": 0.2,
+     "cast": 23.5,
+     "name": "img#249 2880x112 data:241254 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11056,
+     "id": 284,
+     "ms": 0.2,
+     "cast": 18.4,
+     "name": "img#284 360x112 assets/cast-s41/cyan/turn-back.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11056,
+     "id": 285,
+     "ms": 0,
+     "cast": 18.4,
+     "name": "img#285 768x640 assets/ghost-clips/pink/taunt/small_R.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11533,
+     "id": 256,
+     "ms": 0,
+     "cast": 31.8,
+     "name": "img#256 3600x124 data:476386 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 11615,
+     "id": 243,
+     "ms": 0,
+     "cast": 27.5,
+     "name": "img#243 3600x112 data:365518 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 12056,
+     "id": 221,
+     "ms": 0,
+     "cast": 9.9,
+     "name": "img#221 768x256 data:69042 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 12993,
+     "id": 286,
+     "ms": 0,
+     "cast": 28.7,
+     "name": "img#286 768x640 assets/ghost-clips/white/taunt/small_L.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 17172,
+     "id": 287,
+     "ms": 0,
+     "cast": 16,
+     "name": "img#287 768x640 assets/ghost-clips/pink/taunt/small_L.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 18195,
+     "id": 288,
+     "ms": 0,
+     "cast": 16.1,
+     "name": "img#288 768x640 assets/ghost-clips/pink/taunt/small_U.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 19082,
+     "id": 289,
+     "ms": 0.2,
+     "cast": 6,
+     "name": "img#289 1440x124 assets/cast-s41/violet/power-front.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 19273,
+     "id": 290,
+     "ms": 0.1,
+     "cast": 5.1,
+     "name": "img#290 1440x124 assets/cast-s41/violet/power-side.png",
+     "decoded": 0,
+     "off": 0
+    },
+    {
+     "t": 21372,
+     "id": 120,
+     "ms": 0.2,
+     "cast": 8.9,
+     "name": "img#120 768x640 data:469882 [exportSprite < build]",
+     "decoded": 0,
+     "off": 0
+    }
+   ],
+   "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "layer": {
+    "bmpCreated": 0,
+    "bmpFirstCount": 0,
+    "bmpFirstMb": 0,
+    "bigCanvasDraws": 0,
+    "bigCanvasMb": 0,
+    "frames": 1602
+   },
+   "touch": {
+    "off": false,
+    "every": 2,
+    "set": 12,
+    "draws": 0,
+    "lastMs": 4.4,
+    "maxMs": 407,
+    "paints": 1657
+   }
+  }
+ ]
+}

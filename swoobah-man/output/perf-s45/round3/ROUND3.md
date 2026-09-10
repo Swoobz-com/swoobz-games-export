@@ -170,6 +170,62 @@ part of createImageBitmap; the FIRST-BLIT frame's board excess = 0.10 median / 6
 Frames > 25 ms: 12 = 2 rebuild frames (27.4 / 29.7 ms), 8 cast spikes (three of 59-65 ms = display-cache one-shot builds, 159 -> 225
 records grew in the window; five of +9..+11 ms), 2 not ours (our < 11 ms), 0 both. Rebuild frames no longer coincide with cast spikes.
 
+## 7 · THE UPLOAD HUNT (spike hunter's finding against the layer; SPIKE-HUNT.md 2 P/Q, 4.1)
+- Claim as received: the layer is re-uploaded every ~3rd frame, ~155 MB / 100 frames. Reading the bench: P/Q REBUILD the layer every
+  3rd frame by construction (`f % 3 === 0`), so "every 3rd frame" is the bench's cadence, not a reading of this layer, whose rebuild
+  cadence is ~29 / 10 s (one in ~20 frames). The rep-5 blit-frame board-draw histogram is unimodal 3.0-5.0 ms (no 4.7 MB upload
+  every 3rd frame at 4x). What IS real: every rebuild of a detached HTMLCanvasElement (software-backed in Chrome) produced a
+  CPU raster + a 4.7 MB CPU->GPU upload on first use — the +5..+20 ms first-blit cost measured in 3b, and as an ImageBitmap made
+  from it (fix 1) the same bytes went up on adoption: 29 x 4.7 MB = 136 MB / 10 s of texture traffic, which is the decode-cache
+  pressure the hunter tied to the rope re-decodes.
+- Fix: the build surface is an `OffscreenCanvas` (GPU-accelerated regardless of display) blitted as itself; a rebuild is GPU work
+  and a blit a texture-to-texture draw; nothing is ever read back from it. `?lightsrc=offscreen|offbitmap|bitmap|canvas` keeps the
+  four kinds selectable for the instrument (default offscreen; bitmap = fix 1; canvas = v3). One rule for all kinds: rebuild frame
+  draws direct, the new source is blitted from the next frame.
+- Instrument 1 (tools/s45/_probe-upload.mjs, CDP Tracing cc/gpu/skia.gpu/blink/viz, 43 s of play per kind, s38 1x): NO
+  canvas/bitmap-upload event name surfaced in any kind; the trace's image events are GpuImageDecodeCache::* per Image drawImage
+  (direct 1712/frame, bitmap 1427, canvas 1501, offscreen 1343, offbitmap 1371 — the layer removes 476 Image draws, that is all
+  the trace sees). Verdict: the trace categories available do not expose canvas-source uploads; not usable as the upload counter.
+- Instrument 2 (same tool at 4x, ~20 s of play per kind, s38; `GrGpu::writePixels` = Skia's CPU->GPU pixel upload from the trace,
+  plus a drawImage hook timing every blit whose source is the layer; upload-probe2.log, upload-<kind>.json):
+  | kind | frames | rebuilds | writePixels total (/s) | excess over direct | first blit after rebuild ms med/p95/max | blit ms med/p95/max | snapshot-class events |
+  |---|---|---|---|---|---|---|---|
+  | direct (no layer) | 558 in 19.7 s | 0 | 194 (9.9/s) | baseline | - | - | Snapshot 0 |
+  | bitmap (fix 1: HTMLCanvas -> createImageBitmap) | 771 | 49 (2.5/s) | 233 (11.8/s) | +1.9/s | 0 / 0.2 / 0.2 | 0 / 0.2 / 0.3 | Canvas2DResourceProvider::Snapshot 22, CanvasResourceSharedImage::Bitmap 22 (a READBACK per rebuild, then upload, both off-frame) |
+  | canvas (v3: HTMLCanvas blitted) | 857 | 51 (2.4/s) | 229 (10.9/s) | +1.0/s | 0 / 0.2 / 0.3 | 0 / 0.2 / 0.4 | Snapshot 103 (2 per rebuild) |
+  | offscreen (OffscreenCanvas blitted) | 877 | 62 (2.7/s) | 244 (10.5/s) | +0.6/s | **4.2 / 22 / 25.6** | 0 / 3.5 / 25.6 | Snapshot 110, FinalizeFrame 110 -- the snapshot of a just-redrawn OffscreenCanvas lands IN the first blit |
+  | offbitmap (OffscreenCanvas -> transferToImageBitmap) | 853 | 57 (2.6/s) | 230 (10.6/s) | +0.7/s | 0 / 0.2 / 0.2 | 0 / 0.2 / 0.5 | SharedImageStub::OnCreateSharedImage 21 (one GPU shared image per rebuild), Snapshot 20 |
+  Reading: NO kind re-uploads the layer per frame (35-40 frames/s would read +35/s writePixels; every kind reads <= +1.9/s, i.e. at
+  most ~one upload per rebuild). The "155 MB / 100 frames" figure is the bench's every-3rd-frame cadence applied to this layer's
+  4.7 MB; this layer's own cadence is 2.5 rebuilds/s => <= 12 MB/s of source traffic in the fix-1 kind, and the offbitmap kind
+  creates its source as a GPU shared image without a readback. DEFAULT switched to offbitmap (offscreen-as-canvas is the worst
+  kind: 25.6 ms in-frame). Before -> after by the instrument: fix-1 kind +19 writePixels / 10 s (25 rebuilds) -> offbitmap +7 / 10 s
+  (26 rebuilds), first-blit cost 0.2 ms max in both; the hunter's own metric on the OffscreenCanvas build read 0 MB / 100 frames.
+- Cells on the kinds (desktop-4x-s41, one rep each; chrome.exe at launch / busy-loop throttle ratio as the machine caveat):
+  rep 5 bitmap P95 **17.1** (chrome 16, ratio 4.27) · rep 7 offscreen 17.1 (chrome 0) · rep 8 offbitmap 33.6 FAIL (chrome 9, board 7.08
+  ms/frame) · rep 9 offbitmap 49.7 FAIL (chrome 0, ratio 4.18, board 7.1, rebuild-frame excess 11.2 / 27.3) · rep 10 bitmap 33.7 FAIL
+  (chrome 9, ratio **5.86** = CPU already contended by another agent's run; board 7.11). Every cell carried the cache agent's in-flight
+  xlplay.js (display cache 159 -> 225 one-shot builds in the window). The only clean offbitmap cell (rep 9) fails with the board draw
+  +2.7 ms on EVERY frame — a cross-context shared image costs a sync in each frame's flush that no drawImage timer sees — so the
+  DEFAULT IS `bitmap` (fix 1, the kind with the measured PASS* cell); offbitmap/offscreen/canvas stay selectable by `?lightsrc=`.
+  Pixel law re-proven on the final default (md5 7edce2dd…): probe 0 px, pinned s38/s41 cam0 = law md5, cam3750 1 px (A), live 24/24
+  0 px (offbitmap run, same raster), drift |e| <= 0.4944, uploadInFrame 0.
+- Verdict on the hunter's claim: the layer is NOT re-uploaded per frame in any kind (writePixels <= +1.9/s against 2.5 rebuilds/s);
+  the traffic that exists is one source per rebuild (4.7 MB, ~2.5/s = ~12 MB/s in the bitmap kind), which is GPU-memory churn, not
+  the 155 MB / 100 frames of the bench. Whether that churn alone evicts the rope sheets is not separable this session: the hunter's
+  own runs on my builds read firstDraw 0 (was 8-11 per load) but slowRedraw 12-15 per load in 3 of 4 loads, with the cache agent's
+  xlplay.js changing underneath. The remaining lever for the rope class is the hunter's 4.2 (rope sheets 4 x 7.5 MB for a 60 px
+  object) or a target-canvas 1x1 touch per frame in js/xlplay.js — not in boardxl.js.
+- Spike hunter on the offscreen build (`_spike-hunt.mjs --cast s41 --tag layerfix`, 2 loads x 40 s, 4x): its own layer-traffic
+  metric reads `createImageBitmap 0, distinct bitmaps first-drawn 0 = 0 MB uploaded = 0.0 MB per 100 frames`; cast frames > 25 ms:
+  load 0 = 0 (cast max 22.3 ms; before: 60-200 ms firstDraw class at 1.7/3.0/8.5 s), load 1 = 12, all `slowRedraw` of the two rope
+  sheets img#97/#99 at 9-31 ms (the smaller re-decode class; no firstDraw spike). desktop-4x-s41 rep 7: FRAME P95 17.1 PASS*, P99
+  17.2, max 66.9, >33.4: 3, our 11.43 / 16.4.
+- Pixel law on the offscreen default: probe 0 px (cam 0 / 3750); pinned s38/s41 cam0 A and B2 md5 3162599807729f39773c3412faac84f4
+  = law, cam3750 1 px (A's seam); live 24/24 frames 0 px; drift 37 rebuilds/cycle, signed error -0.4918..+0.4944 px.
+  (`uploadInFrame 6 / 37` in that run was a counter artefact for the sync-adopt kinds — adopt ran after `frame++` in the same call;
+  fixed to record the previous frame, re-measured in upload-probe2.log.)
+
 ## 5 · Files
 - js/boardxl.js — the layer (only engine file this round touched besides A's xlplay.js hunks); tools/s45/histogram.mjs — rebuild column.
 - tools/s45/_visual-diff.mjs (+ _pnglib.mjs) — pinned / live / drift; tools/s45/_probe-lightlayer.mjs — the readback-demotion diagnostic.

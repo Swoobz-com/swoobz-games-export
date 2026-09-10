@@ -1,12 +1,12 @@
-# S45 step 2 — CACHE BREAKDOWN AFTER THE THREE LEVERS (a) rim half-res (b) one-shots lazy (c) widths collapsed <= 7 % (measured 2026-09-10T12:34:41.461Z, c8825549)
+# S45 step 2 — CACHE BREAKDOWN AFTER THE THREE LEVERS (a) rim half-res (b) one-shots lazy (c) widths collapsed <= 7 % (measured 2026-09-10T15:05:15.363Z, 9b55681a)
 
 Tim: "Uitsplitsing van de 71 MB cache per figuur / sheet / maat. Doel: cache op weergavegrootte, < 1 MB per figuur per maat." Re-run: `node tools/s45/cache-breakdown.mjs` (own server on 5189, headed Chrome, 10 s of live play per platform). Bytes = decoded RGBA, w x h x frames x 4; a rim copy (idle/move only) is counted at ITS OWN size (half the copy's under lever a). The BEFORE numbers are `CACHE-BREAKDOWN-before-levers.md` (same tool, same method, 2026-09-10T10:09Z). Budget (Tim): 60 MB desktop for 6 figures = 10 MB a figure; the six-figure number is PROJECTED (mean of the measured figures x 6).
 
 ## DESKTOP — 1600x900 DPR 1
-Board: 476 walkable squares, cellPx 14.14–21.02, tileBoardPx 27.5, drift factor 0.9954; key widths the board asks for: cyan 31/32/33/34/35/36/37/38/39/40/41/42/43/44/45/46 · violet 31/32/33/34/35/36/37/38/39/40/41/42/43/44/45/46. Cache rule: a width caches only if <= cell/2 (maxRatio 0.5).
+Board: 476 walkable squares, cellPx 14.14–21.02, tileBoardPx 27.5, drift factor 0.9950; key widths the board asks for: cyan 31/32/33/34/35/36/37/38/39/40/41/42/43/44/45/46 · violet 31/32/33/34/35/36/37/38/39/40/41/42/43/44/45/46. Cache rule: a width caches only if <= cell/2 (maxRatio 0.5).
 Levers on this page: arg null → rim half-res true, one-shots lazy true, bucket ratio 1.07 (record widths = the buckets' reference widths; a blit shrinks by < 6.54 %, see D).
 Census (engine): 19.61 MB, built 159; summed from records: 19.612 MB (exact match: true). After 10 s play: 20.77 MB (one-shot first uses during play: 99 built synchronously, 0 fell to the async build).
-Cache build (wall, the harness warm = the game's board scan started all at once): copies 0.01 s, copies + rims 0.01 s; page ready 4.9 s. Synchronous repaint cost after play (60 repaints in-page, board + cast; NOT a frame-time histogram): mean 3.203 / p50 3.1 / p95 4.2 / max 4.6 ms. Tree at measurement: bab0fa020355897d7d5e21cbfb9bff84 *js/boardxl.js a649a457da905b1d5ab2443944e3cf99 *js/xlplay.js.
+Cache build (wall, the harness warm = the game's board scan started all at once): copies 0.00 s, copies + rims 0.01 s; page ready 4.3 s. Synchronous repaint cost after play (60 repaints in-page, board + cast; NOT a frame-time histogram): mean 3.042 / p50 2.8 / p95 4.4 / max 7.2 ms. Tree at measurement: 7edce2dd7ab14c1502a49b97e498d808 *js/boardxl.js 53b211af7e2e47a8a53f323d8ec63ac4 *js/xlplay.js.
 Per figure mean 9.806 MB → six figures PROJECTED 58.835 MB vs the 60 MB budget: UNDER (per-figure budget 10 MB).
 
 ### Table A — per figure per size (Tim's unit) and per figure
@@ -80,8 +80,8 @@ Per sheet at width 38 (one size; the other sizes scale with w x h):
 |---|---|---|---|---|---|---|---|---|
 | cyan | 118 | 58 | 7 | 5 (36/38/41/44/47) | 10.062 | 2.971 | blink/front, blink/side, idle/front, idle/side, move/front, move/side, move_in/back, move_in/front, move_in/side, move_out/back, move_out/front, move_out/side, turn/back, turn/front, turn/side | 10 |
 | violet | 107 | 36 | 7 | 4 (33/36/38/41) | 10.709 | 2.277 | blink/front, blink/side, idle/back, idle/side, move/back, move/front, move/side, move_in/back, move_in/front, move_in/side, move_out/back, move_out/front, move_out/side, turn/back, turn/front, turn/side | 13 |
-Round still running at the end: true; play clock 1700 -> 11716.8 ms; 80 sampler rows.
-Lever (b) after play: **syncBuilds 0** (record builds under a blit — must be 0) · one-shots built in the budgeted slice 99 · fell to the async build 0 · still queued 0 · budget 3 ms/paint, longest single build 1.3 ms, longest slice 3.6 ms.
+Round still running at the end: true; play clock 1816.1 -> 11829.1 ms; 80 sampler rows.
+Lever (b) after play: **syncBuilds 0** (record builds under a blit — must be 0) · one-shots built in the budgeted slice 99 · fell to the async build 0 · still queued 0 · budget 3 ms/paint, longest single build 1.2 ms, longest slice 3.4 ms.
 
 ### Table C — not projected: the levers are APPLIED on this page; Table A is the measurement. The pre-lever projection for the same board is in `CACHE-BREAKDOWN-before-levers.md` Table C.
 (d) 1.5x source on the phone, per figure: cyan 2x source 20.149 MB -> 1.5x 11.334 MB; violet 2x source 22.308 MB -> 1.5x 12.548 MB. On this platform the display cache holds 19.612 MB, so (d) moves the SOURCE footprint, not the cache — see the cache rule above.
@@ -90,25 +90,25 @@ Lever (b) after play: **syncBuilds 0** (record builds under a blit — must be 0
 
 | figure | square | sq px | drawn rect w x h | record w x h | scale w | error % | ok | direct (unrounded) w x h |
 |---|---|---|---|---|---|---|---|---|
-| cyan | 24,10 | 16.08 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.07x32.74 |
-| violet | 24,18 | 17.94 | 39x40 | 41x42 | 0.9512 | 4.88 | yes | 39.14x40.45 |
-| cyan | 23,10 | 16.08 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.09x32.75 |
-| violet | 23,18 | 17.95 | 39x40 | 41x42 | 0.9512 | 4.88 | yes | 39.16x40.47 |
-| cyan | 22,10 | 16.09 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.1x32.76 |
-| violet | 22,18 | 17.96 | 39x40 | 41x42 | 0.9512 | 4.88 | yes | 39.18x40.48 |
-| cyan | 21,10 | 16.09 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.11x32.77 |
-| violet | 21,18 | 17.96 | 39x40 | 41x42 | 0.9512 | 4.88 | yes | 39.19x40.5 |
-| cyan | 20,10 | 16.30 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.56x33.19 |
-| violet | 20,18 | 17.70 | 38x39 | 38x39 | 1 | 0 | yes | 38.61x39.9 |
-| cyan | 20,11 | 16.29 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.54x33.17 |
-| violet | 20,17 | 17.69 | 38x39 | 38x39 | 1 | 0 | yes | 38.6x39.89 |
-65 distinct squares sampled, all within the rule: true; 22 of them drawn 1:1 (the reference widths); scale error 0–5.56 %; 80 of 80 sampled blits went through a cached record.
+| cyan | 24,10 | 16.08 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.09x32.75 |
+| violet | 24,18 | 17.95 | 39x40 | 41x42 | 0.9512 | 4.88 | yes | 39.16x40.47 |
+| cyan | 23,10 | 16.09 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.11x32.77 |
+| violet | 23,18 | 17.96 | 39x40 | 41x42 | 0.9512 | 4.88 | yes | 39.19x40.49 |
+| cyan | 22,10 | 16.10 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.12x32.78 |
+| violet | 22,18 | 17.97 | 39x40 | 41x42 | 0.9512 | 4.88 | yes | 39.21x40.51 |
+| cyan | 21,10 | 16.11 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.14x32.8 |
+| violet | 21,18 | 17.98 | 39x40 | 41x42 | 0.9512 | 4.88 | yes | 39.22x40.53 |
+| cyan | 20,10 | 16.31 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.59x33.22 |
+| violet | 20,18 | 17.72 | 38x39 | 38x39 | 1 | 0 | yes | 38.65x39.94 |
+| cyan | 20,11 | 16.31 | 35x33 | 36x34 | 0.9722 | 2.78 | yes | 35.58x33.21 |
+| violet | 20,17 | 17.71 | 38x39 | 38x39 | 1 | 0 | yes | 38.64x39.93 |
+65 distinct squares sampled, all within the rule: true; 21 of them drawn 1:1 (the reference widths); scale error 0–5.56 %; 80 of 80 sampled blits went through a cached record.
 
 ## PHONE — 412x915 DPR 2.625
-Board: 476 walkable squares, cellPx 45.11–67.08, tileBoardPx 27.5, drift factor 0.9951; key widths the board asks for: cyan 98/99/100/101/102/103/104/105/106/107/108/109/110/111/112/113/114/115/116/117/118/119/120/121/122/123/124/125/126/127/128/129/130/131/132/133/134/135/136/137/138/139/140/141/142/143/144/145/146 · violet 98/99/100/101/102/103/104/105/106/107/108/109/110/111/112/113/114/115/116/117/118/119/120/121/122/123/124/125/126/127/128/129/130/131/132/133/134/135/136/137/138/139/140/141/142/143/144/145/146. Cache rule: a width caches only if <= cell/2 (maxRatio 0.5).
+Board: 476 walkable squares, cellPx 45.21–67.22, tileBoardPx 27.5, drift factor 0.9952; key widths the board asks for: cyan 98/99/100/101/102/103/104/105/106/107/108/109/110/111/112/113/114/115/116/117/118/119/120/121/122/123/124/125/126/127/128/129/130/131/132/133/134/135/136/137/138/139/140/141/142/143/144/145/146 · violet 98/99/100/101/102/103/104/105/106/107/108/109/110/111/112/113/114/115/116/117/118/119/120/121/122/123/124/125/126/127/128/129/130/131/132/133/134/135/136/137/138/139/140/141/142/143/144/145/146. Cache rule: a width caches only if <= cell/2 (maxRatio 0.5).
 Levers on this page: arg null → rim half-res true, one-shots lazy true, bucket ratio 1.07 (record widths = the buckets' reference widths; a blit shrinks by < 6.54 %, see D).
 Census (engine): 0 MB, built 0; summed from records: 0 MB (exact match: true). After 10 s play: 0 MB (one-shot first uses during play: 0 built synchronously, 0 fell to the async build).
-Cache build (wall, the harness warm = the game's board scan started all at once): copies 0.00 s, copies + rims 0.01 s; page ready 3.7 s. Synchronous repaint cost after play (60 repaints in-page, board + cast; NOT a frame-time histogram): mean 1.282 / p50 1.3 / p95 1.5 / max 1.8 ms. Tree at measurement: bab0fa020355897d7d5e21cbfb9bff84 *js/boardxl.js a649a457da905b1d5ab2443944e3cf99 *js/xlplay.js.
+Cache build (wall, the harness warm = the game's board scan started all at once): copies 0.00 s, copies + rims 0.00 s; page ready 3.5 s. Synchronous repaint cost after play (60 repaints in-page, board + cast; NOT a frame-time histogram): mean 1.835 / p50 1.8 / p95 2.1 / max 2.4 ms. Tree at measurement: 7edce2dd7ab14c1502a49b97e498d808 *js/boardxl.js 53b211af7e2e47a8a53f323d8ec63ac4 *js/xlplay.js.
 Per figure mean 0 MB → six figures PROJECTED 0 MB vs the 60 MB budget: UNDER (per-figure budget 10 MB).
 
 ### Table A — per figure per size (Tim's unit) and per figure
@@ -125,7 +125,7 @@ No display records: every board width is above cell/2, the paint takes the direc
 |---|---|---|---|---|---|---|---|---|
 | cyan | 0 | 0 | 0 | 0 () | 0 | 0 | — | 0 |
 | violet | 0 | 0 | 0 | 0 () | 0 | 0 | — | 0 |
-Round still running at the end: true; play clock 1250 -> 11283.7 ms; 80 sampler rows.
+Round still running at the end: true; play clock 1257.2999999999997 -> 11270.399999999998 ms; 80 sampler rows.
 Lever (b) after play: **syncBuilds 0** (record builds under a blit — must be 0) · one-shots built in the budgeted slice 0 · fell to the async build 0 · still queued 0 · budget 3 ms/paint, longest single build 0 ms, longest slice 0 ms.
 
 ### Table C — not projected: the levers are APPLIED on this page; Table A is the measurement. The pre-lever projection for the same board is in `CACHE-BREAKDOWN-before-levers.md` Table C.
@@ -143,7 +143,7 @@ Lever (b) after play: **syncBuilds 0** (record builds under a blit — must be 0
 - desktop cyan: 74 records over 7 sizes = 9.211 MB; 2/7 sizes under Tim's 1 MB per-figure-per-size target (largest size 47 px: 1.888 MB); rim share 17.1 %.
 - desktop violet: 85 records over 7 sizes = 10.4 MB; 1/7 sizes under Tim's 1 MB per-figure-per-size target (largest size 47 px: 2.11 MB); rim share 16.7 %.
 - desktop: six figures PROJECTED 58.835 MB vs the 60 MB budget → UNDER.
-- phone cyan: sprite widths 98–146 px against a 120-px 2x source cell; 0/476 squares fall under the cache rule (<= 60 px), 201/476 squares are drawn LARGER than the 2x source (an upscale on the direct path).
-- phone violet: sprite widths 98–146 px against a 120-px 2x source cell; 0/476 squares fall under the cache rule (<= 60 px), 201/476 squares are drawn LARGER than the 2x source (an upscale on the direct path).
+- phone cyan: sprite widths 98–146 px against a 120-px 2x source cell; 0/476 squares fall under the cache rule (<= 60 px), 202/476 squares are drawn LARGER than the 2x source (an upscale on the direct path).
+- phone violet: sprite widths 98–146 px against a 120-px 2x source cell; 0/476 squares fall under the cache rule (<= 60 px), 202/476 squares are drawn LARGER than the 2x source (an upscale on the direct path).
 - phone cyan: no display records (every board width is above cell/2; the cache question does not arise on this platform).
 - phone violet: no display records (every board width is above cell/2; the cache question does not arise on this platform).

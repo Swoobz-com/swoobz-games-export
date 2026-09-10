@@ -1,6 +1,6 @@
 {
- "when": "2026-09-10T12:34:41.461Z",
- "head": "c8825549 swoobah-man: HANDOFF 🟩 Tim's S45 rulings (all five) + S46 brief verbatim (cast-idle to reference quality; reference fox video not yet on disk)",
+ "when": "2026-09-10T15:05:15.363Z",
+ "head": "9b55681a swoobah-man: S45 round 3 CHECKPOINT (Tim's rulings 1-3 + 5 built; independent verifier pass PENDING) — candidate A applied (bounce + s41 rim bands as source sub-rects); PATH-LIGHT LAYER the third way (boardxl.js: one offscreen layer, rebuilt when the far-corner drift crosses 0.5 px, built one step ahead so |error| <= 0.5 px, ImageBitmap blit so the upload never lands in a frame, uploadInFrame 0, pinned dumps == px-HEAD md5 3162…, live 24 frames 0 px diff, drift error -0.49..+0.49 px, 29 rebuilds/10 s @ 1.8 ms); CACHE LEVERS a+b+c (rims half-res, one-shots lazy in a <= 3 ms/paint slice with syncBuilds 0, widths collapsed in 1.07 buckets -> 7 keys): 19.6 MB two figures, 58.8 MB projected six (budget 60); LB floors restated on alpha 0.85 -> 0.45 (product 5/5 both casts, controls red), s44 probe H restated for lazy one-shots (21/21); gates by builders: play 72/72, ghost-trace 6/6, rim-flip GREEN, player-art 13/13; histogram 23/24 PASS* on the pre-fix tree, fix cell rep 5 PASS*; OPEN: 60-200 ms cast-draw spikes ~2-4 s into a round on desktop 4x s41 seen even with disp=off (not cache work) -> spike hunt next, then the verifier's full matrix on a quiet machine",
  "playMs": 10000,
  "platforms": {
   "desktop": {
@@ -9,7 +9,7 @@
     "VH": 900,
     "DPR": 1
    },
-   "readyS": 4.916,
+   "readyS": 4.346,
    "errors": [],
    "census": {
     "figures": {
@@ -74,8 +74,8 @@
     "syncBuilds": 0,
     "oneShotQueued": 0,
     "shotBudgetMs": 3,
-    "shotBuildMsMax": 1.3,
-    "shotSliceMsMax": 3.6,
+    "shotBuildMsMax": 0.9,
+    "shotSliceMsMax": 3.4,
     "totalMb": 19.61
    },
    "boardKeys": {
@@ -119,14 +119,14 @@
      }
     },
     "view": {
-     "w": 1342.8142008137518,
-     "h": 749.4776934774428,
+     "w": 1343.2413592224348,
+     "h": 749.7161074729868,
      "baseW": 1336.5833333333333,
-     "drift": 0.99535984391836
+     "drift": 0.9950433138144618
     },
     "tileBoardPx": 27.5,
-    "cellPxMin": 14.135143600347895,
-    "cellPxMax": 21.017858198049804,
+    "cellPxMin": 14.139640086490767,
+    "cellPxMax": 21.024544122920393,
     "walkable": 476
    },
    "A": {
@@ -2644,43 +2644,7 @@
        24,
        10
       ],
-      "sq": 16.075447659351358,
-      "rectW": 35,
-      "rectH": 33,
-      "recW": 36,
-      "recH": 34,
-      "scaleW": 0.9722,
-      "errPct": 2.78,
-      "match": true,
-      "exact": false,
-      "directW": 35.07,
-      "directH": 32.74
-     },
-     {
-      "figure": "violet",
-      "square": [
-       24,
-       18
-      ],
-      "sq": 17.941040208450428,
-      "rectW": 39,
-      "rectH": 40,
-      "recW": 41,
-      "recH": 42,
-      "scaleW": 0.9512,
-      "errPct": 4.88,
-      "match": true,
-      "exact": false,
-      "directW": 39.14,
-      "directH": 40.45
-     },
-     {
-      "figure": "cyan",
-      "square": [
-       23,
-       10
-      ],
-      "sq": 16.08145955518727,
+      "sq": 16.08299877273076,
       "rectW": 35,
       "rectH": 33,
       "recW": 36,
@@ -2695,10 +2659,10 @@
      {
       "figure": "violet",
       "square": [
-       23,
+       24,
        18
       ],
-      "sq": 17.94907971256647,
+      "sq": 17.94946764584615,
       "rectW": 39,
       "rectH": 40,
       "recW": 41,
@@ -2713,46 +2677,10 @@
      {
       "figure": "cyan",
       "square": [
-       22,
+       23,
        10
       ],
-      "sq": 16.0867557208867,
-      "rectW": 35,
-      "rectH": 33,
-      "recW": 36,
-      "recH": 34,
-      "scaleW": 0.9722,
-      "errPct": 2.78,
-      "match": true,
-      "exact": false,
-      "directW": 35.1,
-      "directH": 32.76
-     },
-     {
-      "figure": "violet",
-      "square": [
-       22,
-       18
-      ],
-      "sq": 17.956322299518014,
-      "rectW": 39,
-      "rectH": 40,
-      "recW": 41,
-      "recH": 42,
-      "scaleW": 0.9512,
-      "errPct": 4.88,
-      "match": true,
-      "exact": false,
-      "directW": 39.18,
-      "directH": 40.48
-     },
-     {
-      "figure": "cyan",
-      "square": [
-       21,
-       10
-      ],
-      "sq": 16.091368065124257,
+      "sq": 16.091245164003343,
       "rectW": 35,
       "rectH": 33,
       "recW": 36,
@@ -2767,10 +2695,10 @@
      {
       "figure": "violet",
       "square": [
-       21,
+       23,
        18
       ],
-      "sq": 17.962803413382986,
+      "sq": 17.960001772972316,
       "rectW": 39,
       "rectH": 40,
       "recW": 41,
@@ -2780,7 +2708,79 @@
       "match": true,
       "exact": false,
       "directW": 39.19,
-      "directH": 40.5
+      "directH": 40.49
+     },
+     {
+      "figure": "cyan",
+      "square": [
+       22,
+       10
+      ],
+      "sq": 16.098655200718706,
+      "rectW": 35,
+      "rectH": 33,
+      "recW": 36,
+      "recH": 34,
+      "scaleW": 0.9722,
+      "errPct": 2.78,
+      "match": true,
+      "exact": false,
+      "directW": 35.12,
+      "directH": 32.78
+     },
+     {
+      "figure": "violet",
+      "square": [
+       22,
+       18
+      ],
+      "sq": 17.96960471013987,
+      "rectW": 39,
+      "rectH": 40,
+      "recW": 41,
+      "recH": 42,
+      "scaleW": 0.9512,
+      "errPct": 4.88,
+      "match": true,
+      "exact": false,
+      "directW": 39.21,
+      "directH": 40.51
+     },
+     {
+      "figure": "cyan",
+      "square": [
+       21,
+       10
+      ],
+      "sq": 16.105006943242785,
+      "rectW": 35,
+      "rectH": 33,
+      "recW": 36,
+      "recH": 34,
+      "scaleW": 0.9722,
+      "errPct": 2.78,
+      "match": true,
+      "exact": false,
+      "directW": 35.14,
+      "directH": 32.8
+     },
+     {
+      "figure": "violet",
+      "square": [
+       21,
+       18
+      ],
+      "sq": 17.97802850086036,
+      "rectW": 39,
+      "rectH": 40,
+      "recW": 41,
+      "recH": 42,
+      "scaleW": 0.9512,
+      "errPct": 4.88,
+      "match": true,
+      "exact": false,
+      "directW": 39.22,
+      "directH": 40.53
      },
      {
       "figure": "cyan",
@@ -2788,7 +2788,7 @@
        20,
        10
       ],
-      "sq": 16.29729944532294,
+      "sq": 16.312976470067735,
       "rectW": 35,
       "rectH": 33,
       "recW": 36,
@@ -2797,8 +2797,8 @@
       "errPct": 2.78,
       "match": true,
       "exact": false,
-      "directW": 35.56,
-      "directH": 33.19
+      "directW": 35.59,
+      "directH": 33.22
      },
      {
       "figure": "violet",
@@ -2806,7 +2806,7 @@
        20,
        18
       ],
-      "sq": 17.698467188816476,
+      "sq": 17.715492052904942,
       "rectW": 38,
       "rectH": 39,
       "recW": 38,
@@ -2815,8 +2815,8 @@
       "errPct": 0,
       "match": true,
       "exact": true,
-      "directW": 38.61,
-      "directH": 39.9
+      "directW": 38.65,
+      "directH": 39.94
      },
      {
       "figure": "cyan",
@@ -2824,7 +2824,7 @@
        20,
        11
       ],
-      "sq": 16.29036841749447,
+      "sq": 16.30778025601779,
       "rectW": 35,
       "rectH": 33,
       "recW": 36,
@@ -2833,8 +2833,8 @@
       "errPct": 2.78,
       "match": true,
       "exact": false,
-      "directW": 35.54,
-      "directH": 33.17
+      "directW": 35.58,
+      "directH": 33.21
      },
      {
       "figure": "violet",
@@ -2842,7 +2842,7 @@
        20,
        17
       ],
-      "sq": 17.690940262713266,
+      "sq": 17.709849091985056,
       "rectW": 38,
       "rectH": 39,
       "recW": 38,
@@ -2851,13 +2851,13 @@
       "errPct": 0,
       "match": true,
       "exact": true,
-      "directW": 38.6,
-      "directH": 39.89
+      "directW": 38.64,
+      "directH": 39.93
      }
     ],
     "distinctSquares": 65,
     "allMatch": true,
-    "exactCount": 22,
+    "exactCount": 21,
     "maxErrPct": 5.56,
     "minErrPct": 0,
     "samplesWithRect": 80,
@@ -2865,8 +2865,8 @@
    },
    "play": {
     "ms": 10000,
-    "clock0": 1700,
-    "clock1": 11716.8,
+    "clock0": 1816.1,
+    "clock1": 11829.1,
     "running": true,
     "ghostRects": [
      [
@@ -2877,21 +2877,21 @@
      ],
      [
       719,
-      185,
+      186,
       34,
       35
      ],
      [
-      1042.479049548655,
-      591.246878442519,
-      70.89254942078593,
-      86.38023945314823
+      1042.6155368542072,
+      591.0702209427391,
+      70.11762439897684,
+      87.80879475273771
      ],
      [
-      1028.7804913574844,
-      486.94586879128656,
-      66.1975629980414,
-      81.69349799497152
+      1028.241598956165,
+      487.31707547315904,
+      66.59065285927822,
+      80.80182167049097
      ]
     ],
     "drawnAtEnd": [
@@ -2904,7 +2904,7 @@
        45,
        42
       ],
-      "sq": 20.56318937932184,
+      "sq": 20.535161439155395,
       "disp": {
        "key": "47x44",
        "cellW": 47,
@@ -2923,11 +2923,11 @@
       "clip": "move",
       "rect": [
        719,
-       185,
+       186,
        34,
        35
       ],
-      "sq": 15.577927095122286,
+      "sq": 15.556694143341995,
       "disp": {
        "key": "36x37",
        "cellW": 36,
@@ -3009,21 +3009,21 @@
     "syncBuilds": 0,
     "oneShotQueued": 0,
     "shotBudgetMs": 3,
-    "shotBuildMsMax": 1.3,
-    "shotSliceMsMax": 3.6,
+    "shotBuildMsMax": 1.2,
+    "shotSliceMsMax": 3.4,
     "totalMb": 20.77
    },
    "samplesN": 80,
-   "warmS": 0.007,
-   "warmCopiesS": 0.006,
+   "warmS": 0.005,
+   "warmCopiesS": 0.004,
    "repaint": {
     "n": 60,
-    "mean": 3.203,
-    "p50": 3.1,
-    "p95": 4.2,
-    "max": 4.6
+    "mean": 3.042,
+    "p50": 2.8,
+    "p95": 4.4,
+    "max": 7.2
    },
-   "boardxlMd5": "bab0fa020355897d7d5e21cbfb9bff84 *js/boardxl.js\na649a457da905b1d5ab2443944e3cf99 *js/xlplay.js"
+   "boardxlMd5": "7edce2dd7ab14c1502a49b97e498d808 *js/boardxl.js\n53b211af7e2e47a8a53f323d8ec63ac4 *js/xlplay.js"
   },
   "phone": {
    "viewport": {
@@ -3031,7 +3031,7 @@
     "VH": 915,
     "DPR": 2.625
    },
-   "readyS": 3.724,
+   "readyS": 3.496,
    "errors": [],
    "census": {
     "figures": {
@@ -3088,117 +3088,117 @@
     "reachable": true,
     "keys": {
      "cyan": {
-      "98": 10,
-      "99": 19,
-      "100": 19,
-      "101": 14,
-      "102": 6,
-      "103": 8,
+      "98": 7,
+      "99": 18,
+      "100": 20,
+      "101": 16,
+      "102": 7,
+      "103": 5,
       "104": 8,
-      "105": 21,
-      "106": 21,
-      "107": 7,
-      "108": 18,
-      "109": 9,
-      "110": 5,
-      "111": 17,
-      "112": 14,
-      "113": 10,
+      "105": 20,
+      "106": 20,
+      "107": 10,
+      "108": 16,
+      "109": 10,
+      "110": 8,
+      "111": 14,
+      "112": 12,
+      "113": 14,
       "114": 7,
-      "115": 12,
-      "116": 18,
-      "117": 10,
-      "118": 10,
+      "115": 9,
+      "116": 15,
+      "117": 16,
+      "118": 7,
       "119": 8,
-      "120": 4,
-      "121": 9,
+      "120": 7,
+      "121": 10,
       "122": 3,
-      "123": 8,
+      "123": 3,
       "124": 8,
       "125": 9,
-      "126": 11,
-      "127": 3,
-      "128": 4,
-      "129": 9,
-      "130": 11,
-      "131": 5,
-      "132": 13,
-      "133": 12,
-      "134": 13,
-      "135": 11,
-      "136": 5,
-      "137": 2,
-      "138": 2,
-      "139": 4,
-      "140": 12,
-      "141": 9,
-      "142": 10,
-      "143": 10,
-      "144": 8,
-      "145": 8,
-      "146": 2
+      "126": 14,
+      "127": 4,
+      "128": 5,
+      "129": 5,
+      "130": 14,
+      "131": 4,
+      "132": 11,
+      "133": 13,
+      "134": 11,
+      "135": 12,
+      "136": 7,
+      "137": 3,
+      "138": 3,
+      "139": 2,
+      "140": 10,
+      "141": 11,
+      "142": 9,
+      "143": 9,
+      "144": 9,
+      "145": 9,
+      "146": 4
      },
      "violet": {
-      "98": 10,
-      "99": 19,
-      "100": 19,
-      "101": 14,
-      "102": 6,
-      "103": 8,
+      "98": 7,
+      "99": 18,
+      "100": 20,
+      "101": 16,
+      "102": 7,
+      "103": 5,
       "104": 8,
-      "105": 21,
-      "106": 21,
-      "107": 7,
-      "108": 18,
-      "109": 9,
-      "110": 5,
-      "111": 17,
-      "112": 14,
-      "113": 10,
+      "105": 20,
+      "106": 20,
+      "107": 10,
+      "108": 16,
+      "109": 10,
+      "110": 8,
+      "111": 14,
+      "112": 12,
+      "113": 14,
       "114": 7,
-      "115": 12,
-      "116": 18,
-      "117": 10,
-      "118": 10,
+      "115": 9,
+      "116": 15,
+      "117": 16,
+      "118": 7,
       "119": 8,
-      "120": 4,
-      "121": 9,
+      "120": 7,
+      "121": 10,
       "122": 3,
-      "123": 8,
+      "123": 3,
       "124": 8,
       "125": 9,
-      "126": 11,
-      "127": 3,
-      "128": 4,
-      "129": 9,
-      "130": 11,
-      "131": 5,
-      "132": 13,
-      "133": 12,
-      "134": 13,
-      "135": 11,
-      "136": 5,
-      "137": 2,
-      "138": 2,
-      "139": 4,
-      "140": 12,
-      "141": 9,
-      "142": 10,
-      "143": 10,
-      "144": 8,
-      "145": 8,
-      "146": 2
+      "126": 14,
+      "127": 4,
+      "128": 5,
+      "129": 5,
+      "130": 14,
+      "131": 4,
+      "132": 11,
+      "133": 13,
+      "134": 11,
+      "135": 12,
+      "136": 7,
+      "137": 3,
+      "138": 3,
+      "139": 2,
+      "140": 10,
+      "141": 11,
+      "142": 9,
+      "143": 9,
+      "144": 9,
+      "145": 9,
+      "146": 4
      }
     },
     "view": {
-     "w": 4285.826566505792,
-     "h": 2392.0892464218373,
-     "baseW": 4264.880201171829,
-     "drift": 0.9951126427985535
+     "w": 4294.695141485456,
+     "h": 2397.0391487360685,
+     "baseW": 4274.128417678568,
+     "drift": 0.9952111330072724
     },
     "tileBoardPx": 27.5,
-    "cellPxMin": 45.11478499931898,
-    "cellPxMax": 67.08217338010363,
+    "cellPxMin": 45.2081401193287,
+    "cellPxMax": 67.22098517642554,
     "walkable": 476
    },
    "A": {
@@ -3381,33 +3381,33 @@
    },
    "play": {
     "ms": 10000,
-    "clock0": 1250,
-    "clock1": 11283.7,
+    "clock0": 1257.2999999999997,
+    "clock1": 11270.399999999998,
     "running": true,
     "ghostRects": [
      [
-      -274.5646705021515,
-      1229.8654120330716,
-      142.8036514098484,
-      133.2834079825252
+      -281.45361320454424,
+      1231.3437911725403,
+      143.0631214496309,
+      133.5255800196555
      ],
      [
-      6.7198821889022184,
-      -107.24497703485434,
-      108.18287132135706,
-      111.78896703206895
+      5.431098486743487,
+      -112.22871807271113,
+      108.37943642069767,
+      111.99208430138759
      ],
      [
-      1032.9387027914197,
-      1185.2799530136276,
-      233.94657059698014,
-      256.8137262522747
+      1035.7909167983496,
+      1189.6628991064265,
+      231.44537731771223,
+      265.2812784327458
      ],
      [
-      992.117600462828,
-      861.7464355836566,
-      216.65122085903695,
-      246.4685737582993
+      992.635017940796,
+      852.9776822647361,
+      214.71974798424876,
+      253.81910085746472
      ]
     ],
     "drawnAtEnd": [
@@ -3415,12 +3415,12 @@
       "figure": "cyan",
       "clip": "move",
       "rect": [
-       -274.5646705021515,
-       1229.8654120330716,
-       142.8036514098484,
-       133.2834079825252
+       -281.45361320454424,
+       1231.3437911725403,
+       143.0631214496309,
+       133.5255800196555
       ],
-      "sq": 65.45167356284719,
+      "sq": 65.57059733108083,
       "disp": null,
       "cellBoard": [
        60,
@@ -3431,12 +3431,12 @@
       "figure": "violet",
       "clip": "move",
       "rect": [
-       6.7198821889022184,
-       -107.24497703485434,
-       108.18287132135706,
-       111.78896703206895
+       5.431098486743487,
+       -112.22871807271113,
+       108.37943642069767,
+       111.99208430138759
       ],
-      "sq": 49.583816022288644,
+      "sq": 49.67390835948643,
       "disp": null,
       "cellBoard": [
        60,
@@ -3500,16 +3500,16 @@
     "totalMb": 0
    },
    "samplesN": 80,
-   "warmS": 0.006,
-   "warmCopiesS": 0.004,
+   "warmS": 0.004,
+   "warmCopiesS": 0.003,
    "repaint": {
     "n": 60,
-    "mean": 1.282,
-    "p50": 1.3,
-    "p95": 1.5,
-    "max": 1.8
+    "mean": 1.835,
+    "p50": 1.8,
+    "p95": 2.1,
+    "max": 2.4
    },
-   "boardxlMd5": "bab0fa020355897d7d5e21cbfb9bff84 *js/boardxl.js\na649a457da905b1d5ab2443944e3cf99 *js/xlplay.js"
+   "boardxlMd5": "7edce2dd7ab14c1502a49b97e498d808 *js/boardxl.js\n53b211af7e2e47a8a53f323d8ec63ac4 *js/xlplay.js"
   }
  }
 }

@@ -1,0 +1,84 @@
+diff --git a/swoobah-man/js/xlplay.js b/swoobah-man/js/xlplay.js
+index 80eea096..37a2c003 100644
+--- a/swoobah-man/js/xlplay.js
++++ b/swoobah-man/js/xlplay.js
+@@ -3747,6 +3747,52 @@
+    * canvas and toDataURL throws, so the catch keeps the canvas itself. That
+    * path has the shade-shift above; it is the price of no server, it is
+    * cosmetic, and it is not the path anything is measured on. */
++  /* S45 · THE ROPE WARM (the spike hunt: tools/s45/_spike-hunt.mjs + _decode-bench.mjs, 2026-09-10).
++   *
++   * An Image that has fired onload is NOT decoded for the canvas. Chrome decodes and uploads it the
++   * first time the ON-SCREEN canvas rasterises a draw of it, at the flush — which lands wherever the
++   * recording ends (measured: in drawRope's `ctx.restore()` right after its drawImage, or in the
++   * drawImage itself). One 1536x1280 rope sheet is 55-85 ms at 4x CPU, the dead + live pair the dead
++   * rope draws together is 116 ms: THE 60-200 ms cast-draw spikes at ~1.7 s (the rope drops), ~3.0 s
++   * (the drop clip hands over to the hang sheet) and ~8.5 s (the rope goes live) into every round,
++   * on s38 as on s41, with the display cache off as well.
++   *
++   * Measured on the bench, what does NOT help: `img.decode()` (the HTML decode cache is not the
++   * canvas's), a warm draw on ANY offscreen canvas, 64x64 or 1536x1280, with or without a readback
++   * (the decoded-image cache is per canvas). What does: one draw of the image on the target canvas
++   * itself. And the canvas keeps ~170 MB of decoded images (24 x 7.5 MB sheets: the oldest two were
++   * evicted), so warming EVERY sheet is self-defeating — the first version of this did, and the 64
++   * ghost clip sheets (~225 MB) warmed after the ropes pushed the ropes straight back out (probe:
++   * warmed 172, the rope still 77 ms at its first use).
++   *
++   * So: only the four rope sheets are the hot set, and they are drawn once per paint WHILE NO ROUND
++   * IS RUNNING — full source into ONE destination pixel, `destination-over`, which on the opaque
++   * board writes nothing (dst + src * (1 - dstA) = dst, exactly; the s38 dump keeps its px-HEAD md5)
++   * and makes Chrome decode + upload a sheet it has evicted, in a loading or bet-entry paint and not
++   * in a round frame. Cached, the four draws cost ~0. Between the last idle paint and the rope drop
++   * the round draws ~45 MB a frame, well under the budget, so the warm holds (bench: 3 s idle + 60
++   * plate frames after the warm, first draw 3.7 ms). A sheet the round itself evicts later (the
++   * live sheet, 25-40 ms, seen) is the working set's size — that is not what this fixes. */
++  var WARM_HOT_LABEL = /^(dead|live) rope /;
++  var warmHot = [], warmedCount = 0;
++  function warmSheet(img) {
++    if (!img || typeof img !== 'object' || warmHot.indexOf(img) >= 0) return;
++    warmHot.push(img);
++    if (needsPaint) needsPaint();
++  }
++  function warmDrawn(ctx) {
++    if (!warmHot.length || roundRunning() || !ctx || typeof ctx.drawImage !== 'function') return;
++    ctx.save();
++    ctx.globalCompositeOperation = 'destination-over';
++    ctx.globalAlpha = 1;
++    for (var i = 0; i < warmHot.length; i++) {
++      var im = warmHot[i], w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
++      if (!(w > 0 && h > 0)) continue;
++      try { ctx.drawImage(im, 0, 0, w, h, 0, 0, 1, 1); warmedCount += 1; } catch (e) { /* not drawable — the paint pays at first use, as before */ }
++    }
++    ctx.restore();
++  }
++
+   function exportSprite(canvas, label, assign) {
+     var url;
+     try {
+@@ -3756,7 +3802,7 @@
+       return;
+     }
+     var im = new root.Image();
+-    im.onload = function () { assign(im); if (needsPaint) needsPaint(); };
++    im.onload = function () { if (WARM_HOT_LABEL.test(label)) warmSheet(im); assign(im); if (needsPaint) needsPaint(); };
+     im.onerror = function () {
+       console.error('swoobah-xlplay: could not re-import the ' + label + ' sprite');
+       assign(canvas);
+@@ -5626,6 +5672,7 @@
+ 
+   /** Everything this layer puts on the board, in one call, over the board. */
+   function draw(ctx) {
++    warmDrawn(ctx);   // S45: the rope sheets, kept decoded by every paint outside a round (see THE ROPE WARM)
+     /* DEV ONLY (`?layers=off` / __layersOff): the ghost layer alone, with its contact shadow and
+      * its lava bounce suppressed — the bare-plate half of the S41 live capture, so the sprite's own
+      * pixels can be read against the board with none of the S38 layers over them. It is off by
+@@ -6013,7 +6060,8 @@
+                 hunterClips: hunterClipsReady(),
+                 loaded: art.playerLoaded, hunterLoaded: art.hunterLoaded, loomLoaded: art.loomLoaded, ghostLoaded: art.ghostLoaded,
+                 hunterClipLoaded: art.hclipLoaded,
+-                ghostClips: ghostClipsReady(), ghostClipLoaded: art.ghostClipLoaded };
++                ghostClips: ghostClipsReady(), ghostClipLoaded: art.ghostClipLoaded,
++                warmHot: warmHot.length, warmed: warmedCount };   // S45: rope sheets in the hot set / warm draws so far
+       r.all = r.player && r.hunter && r.loom && r.ghosts && r.rope && r.pellets && r.clips && r.hunterClips && r.ghostClips;
+       return r;
+     },
