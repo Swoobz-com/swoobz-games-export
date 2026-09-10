@@ -178,6 +178,28 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# 🟦 SESSION 45 (2026-09-10) — "EERST METEN, DAN BAKKEN" EXECUTED: measured, ROOT CAUSE FOUND, FIX 1 IN. In progress — read this block, then the 🟥 brief below it.
+
+## 0 · One paragraph
+Tim's three-step order was run literally. Step 1 (histogram, headed Chrome, CDP 4x verified 3.9-5.2x, 12 cells x 2, 10 s live play, `tools/s45/histogram.mjs`): at 1x every cell reads exactly one 60 Hz vsync (P95 17.1 = PASS*); at 4x EVERY cell FAILED per display frame (desktop 67-84 ms, phone 34-84 ms) → by Tim's rule the DRAW LOOP is the job, no bake. ROOT CAUSE (found by the orchestrator's own probe `tools/s45/_probe-ticks.mjs`, confirmed by the builder): `boardxl.html` ran 2-6 full update+paint ticks PER VSYNC — `tick` zeroed `raf` before `P.update`, so any `needsPaint → sync()` from inside update (commit / rope-drop / warm-cache build) started a second self-rescheduling chain, and every such event added one permanently (1 → 2 at ~1.5 s → 3 at ~7 s, never down). FIX 1 committed `0d67c0d9`: `raf` keeps the running id, the end of tick is the only decider. Proof: 1.00 tick/vsync every second on s38+s41 at 1x and 4x; s38 pinned-clock dump md5 `3162599807729f39773c3412faac84f4` == `px-HEAD.bin` on two independent dumps; play 72/72 (9a zero rAF idle), ghost-trace 6/6, `_probe-s44` GREEN. Result: phone 4x ALL cells PASS* (P95 17.1, our/frame 5-6.6 ms); desktop 4x P95 33-50 ms, STILL FAIL — remaining per-tick cost = lava-bounce band pass (~10 ms: up to 16 clipped drawImages under the plane transform) + pellet field 6-8 ms. Step 2 (`tools/s45/cache-breakdown.mjs`, `output/perf-s45/CACHE-BREAKDOWN.md`): desktop 70.8 MB = 640 records, EVERY figure-size 1.35-3.31 MB (> Tim's 1 MB), only 24-25 of 320 records per figure touched in 10 s; PHONE CACHE IS EMPTY by design (sprite 98-146 px vs 120 px 2x cell → ratio > 0.5 → direct blit; 202/476 squares UPSCALE the 2x sheet — Tim's "telefoon 1.5x" would make that worse, flag it); levers projected a+b+c → 6.6 / 7.3 MB per figure (0.94-1.81 MB per size), no combination gets the largest size under 1 MB without fewer frames or lower-res rims. Step 3 (bake) NOT started — gated out by desktop 4x.
+
+## 1 · In flight when this block was written
+Round-2 draw-loop builder on the lava-bounce pass + pellet field, every candidate gated by the s38 md5 (identical → keep; else revert, quantify Δ pixels + gain for Tim). Evidence folders: `output/perf-s45-before-fix/` (measurement of record), `output/perf-s45/` (after fix 1), `output/perf-s45-after-fix1/` (copied before round 2 runs).
+
+## 2 · Run-book additions
+```
+node tools/s45/histogram.mjs --matrix --reps 2 [--only 4x]   # own server 5188; --cell <cell> --rep N ; --summary ; --profile <cell>
+node tools/s45/_probe-ticks.mjs s38|s41 5187 [4x]           # callbacks per vsync per second — must read 1.00
+node tools/s45/cache-breakdown.mjs [report]                  # own server 5189; Table A/B/C
+node serve.mjs 5188 &  node tools/s41/_probe-s41.mjs dump s38 <tag>   # md5 vs output/live-s41/px-HEAD.bin
+```
+
+## 3 · Learnings
+1. A frame-time histogram must be grouped by DISTINCT rAF `ts` (one vsync); per-callback deltas were bimodal (1-3 ms + 16 ms) and FLATTERED P95 by 5x. Check callbacks/vsync before trusting any rAF histogram.
+2. A rAF loop that zeroes its handle at the top of the callback lets any synchronous repaint request inside the update start a parallel chain; the leak is invisible at 1x (frames still land on vsync) and only shows as cost.
+3. Headed + CDP throttle + busy-loop verification is the measurement; the earlier headless numbers (1.5-2 ms) were per-callback paint cost of a triple-painting page.
+4. The display cache is a DESKTOP-only object; on the phone the ratio guard makes every frame a direct (often up-scaled) 2x blit — the cache question and the phone question are different questions.
+
 # 🟥 SESSION 45 BRIEF (written 2026-09-10 at the close of S44) — TIM'S NEXT ORDER: "EERST METEN, DAN BAKKEN". FOR A FRESH FABLE 5.1 SESSION. Read this first, then 🟪 SESSION 44 CLOSE below it.
 
 ## 0 · Tim's order, verbatim (2026-09-10, after seeing the S44 page)
