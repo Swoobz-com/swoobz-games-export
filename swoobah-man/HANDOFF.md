@@ -178,6 +178,36 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# 🟩 TIM'S S45 RULINGS + THE S46 BRIEF (2026-09-10, verbatim) — S45 is being closed on these; S46 starts ONLY after S45 is green on every histogram cell with one artifact as proof. NOT in parallel (Tim: a bake before S45 is green is thrown-away work).
+
+## Tim's S45 answers (all five approved)
+> 1. Fix 1 blijft.
+> 2. Kandidaat A: ja. s38-referentie opnieuw vastleggen na visuele check. LB-vloeren herijken op alpha 0,45 (sluit S37h "vloer of alpha").
+> 3. Lichtjes: de derde weg, laag herbouwen alleen bij ≥ 0,5 px drift. Camera blijft ademen. Bewijs: desktop 4× P95 ≤ 16,7 met A + deze laag, s38 visueel identiek.
+> 4. Telefoon-bron 2,5×; één bron voor beide platforms, desktop schaalt neer.
+> 5. Cache: rims halve resolutie + one-shots lazy + maten samenvouwen binnen 7 %. Budget 60 MB desktop voor zes figuren; hermeten na de nieuwe bake.
+> Stap 3 (60 fps-bake) vervalt als losse ronde en gaat op in S46.
+> VOLGORDE: eerst S45 afronden met histogram groen op alle cellen en één artifact als bewijs. Pas daarna S46 starten.
+
+## S46 brief — cast-idle naar reference-kwaliteit (Tim, verbatim)
+> Reference: bijgevoegde Blender-rigging-video (vos). Doel is de idle aan het begin en eind van die video: traag, groot, als één lichaam, met nasleep naar buiten toe, mat materiaal. Niet de framerate maar de opbouw van de beweging is het verschil.
+> Gemeten aan de reference (gebruik dit als spec, geschaald naar onze figuurhoogte):
+> - periode gewichtsverplaatsing ~1,7 s (onze ghost-adem 0,9 Hz vervalt als leidend ritme; adem wordt secundair)
+> - heupen/onderkant leiden: 2,7 % van figuurhoogte zijwaarts; romp volgt; hoofd 1,5 % en 100–150 ms later
+> - nasleep: golfrand en cape/antennes/sleutelbos als chain van ≥ 6 segmenten met follow-through en demping, niet 3 control-bones op een sinus
+> - lichte rotatie om de as (±3–5°); in 2D faken via face-scaleX en rand-asymmetrie, in 3D echt
+> - per-frame stap onzichtbaar (< 0,5 % figuurhoogte) bij zichtbare totale slag
+> - materiaal mat: geen speculaire piek boven L* 85, zachte warme belichting van de lava-kant
+> Gereedschap: jouw keuze, Blender of Spine, met deze afweging in het rapport:
+> - Blender: 3D-model per figuur (ghost: koepel + golvende rok + ogen/mond; thief en warden apart inschatten), armature + weight-paint + chain in rok/cape zoals de staart in de video, render op 60 fps naar sheets in het bestaande contract, bron 2,5×. S38-pijplijn bestaat.
+> - Spine: bestaande rigs, golfrand naar chain van 6+ bones met physics-constraint (4.2), idle opnieuw getimed volgens de spec hierboven, render op 60 fps, bron 2,5×.
+> Kies per figuur wat het snelst de reference haalt; gemengd mag.
+> Bake-recept uit S44/S45 blijft gelden: idle 30 fps, move en korte acties 60 fps met ≥ 6 cellen, cast-config als enige bron van constanten, cache-budget 60 MB desktop.
+> Engine, ongeacht het gereedschap: crossfade tussen clips van 100–150 ms (twee cellen met alpha), geen harde cuts meer bij idle↔move↔power. Frame-time-histogram vóór en na, desktop en telefoon met 4× throttle; P95 ≤ 16,7 ms blijft de grens.
+> Eerst één ghost (cyan) door de nieuwe idle, naast de reference-idle in dezelfde GIF-opmaak en op 4×, plus een 60 fps-opname in de browser, met de metingen hierboven ingevuld. Mijn goedkeuring, dan de rest.
+
+**S46 blocker to clear first:** the fox Blender-rigging reference video was NOT on disk when this was written (only `input/motion and art/motion and art-1.mp4` from 2026-08-17 exists). Ask Tim to drop it in `input/reference/` (any name); teardotty measures it (period, hip/head amplitude, lag, chain segments, damping) before any rig is touched. Note for the 2.5× ruling: at 2.5× the s41 cell is 150 px; phone sprites are 98–146 px → ratio 0.65–0.97 > `S41_DISP_MAX_RATIO` 0.5 → still no phone cache, every phone frame a direct DOWNscale (good: no more upscaling); desktop 31–46 px → ratio ≤ 0.31 → cached as today.
+
 # 🟦 SESSION 45 CLOSE (2026-09-10) — "EERST METEN, DAN BAKKEN" EXECUTED: measured, ROOT CAUSE FOUND, FIX 1 IN, ROUND 2 = TWO PIXEL DECISIONS FOR TIM. Zero-context brief — read this block first, then the 🟥 brief below it.
 
 ## 0 · One paragraph
