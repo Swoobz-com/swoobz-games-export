@@ -287,9 +287,25 @@ for (const G of [0, 1]) {
   check(`H purity: ${states.length} states painted forward / reversed / forward after a warm-up pass — identical whole-canvas hashes`, diff.length === 0, diff.length ? diff : `${states.length}/${states.length} identical`);
   console.log(`H warm-up vs first measured pass: ${warmDiff.length} of ${states.length} states differ` + (warmDiff.length ? ' ' + JSON.stringify(warmDiff.slice(0, 4)) : ''));
   results.purity = { states: states.map((s) => s.label), warm, fwd: h1, rev: h2, fwd2: h3, warmDiff };
+  /* S45 · LEVER (b): the one-shots (move_in / move_out / power / blink...) are no longer pre-warmed —
+   * `__s41DispWarm()` builds the LOOPS only and a one-shot's first use builds its record right then,
+   * synchronously when the source can be drawn and proved (no fallback frame; the async path is the
+   * fallback and counts in oneShotAsync). So "no build happened" is the OLD design's claim. The
+   * restated claim is the lever's own: every build that happened during the probe is a one-shot
+   * record (built delta == the one-shot records that appeared, summed over the figures), none of
+   * them took the async fallback, nothing is still in flight, and the loops' size keys are the
+   * ones the warm-up chose. With the lever off the one-shots are pre-warmed, the delta is 0 on both
+   * sides and the same assertion holds. */
   const census2 = await page.evaluate('window.SwoobahXLPlay.__castS41().dispCache');
-  check(`H no lazy cache build happened during the probe (built ${census.built} -> ${census2.built}, keys per figure unchanged)`,
-        census2.built === census.built && census2.building === 0 && Object.keys(census2.figures.cyan.sizes).length === Object.keys(census.figures.cyan.sizes).length);
+  const oneShots = (c) => Object.values(c.figures).reduce((n, f) => n + (f.oneShotRecords || 0), 0);
+  const keysOf = (c, fig) => Object.keys(c.figures[fig].sizes).sort().join(',');
+  const lazyBuilt = oneShots(census2) - oneShots(census);
+  const keysSame = ['cyan', 'violet'].every((fig) => keysOf(census, fig) === keysOf(census2, fig));
+  check(`H cache builds during the probe are one-shots only (lever b): built ${census.built} -> ${census2.built} == ${lazyBuilt} one-shot records appeared, oneShotAsync ${census2.oneShotAsync}, building ${census2.building}, size keys per figure unchanged`,
+        census2.built - census.built === lazyBuilt && census2.building === 0 && census2.oneShotAsync === 0 && keysSame,
+        { lazyOneShots: census2.levers && census2.levers.lazyOneShots, oneShotSync: census2.oneShotSync,
+          oneShotRecords: { before: oneShots(census), after: oneShots(census2) },
+          keys: { cyan: keysOf(census2, 'cyan'), violet: keysOf(census2, 'violet') } });
   results.census2 = census2;
 }
 

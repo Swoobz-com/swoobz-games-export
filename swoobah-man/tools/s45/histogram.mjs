@@ -300,6 +300,25 @@ async function runCell(cellName, rep, opts = {}) {
     const pol = await page.evaluate('(function(){var s=window.__s45policy;return {restarts:s.restarts,wants:s.wants,roundEnds:s.roundEnds,log:s.log};})()');
     const play = await page.evaluate('(function(){var p=window.SwoobahXLPlay.__play(),r=window.SwoobahXLPlay.roundState();return {col:p.col,row:p.row,eaten:(p.eaten||[]).filter(Boolean).length,phase:r.phase&&r.phase.kind};})()');
     if (c.cast === 's41') result.dispCacheAfter = pickCache(await page.evaluate('window.SwoobahXLPlay.__castS41().dispCache'));
+    /* S45 round 3: the path-light layer's counters (js/boardxl.js __lightsLayer). Rebuilds inside the
+     * 10 s window are the "spike" column: count, and the wall cost of each (ms, under the cell's throttle). */
+    const LL = await page.evaluate('window.SwoobahBoardXL.__lightsLayer ? window.SwoobahBoardXL.__lightsLayer() : null');
+    if (LL) {
+      const inWin = LL.buildAt.map((t, i) => [t, LL.buildMs[i]]).filter(([t]) => t >= roundT0 + WARMUP_MS && t <= roundT0 + WARMUP_MS + MEASURE_MS).map(([, ms]) => ms);
+      /* S45r3 fix 1: attribute each rebuild and each bitmap arrival to its callback and read that callback's board-draw
+       * EXCESS over the median board draw of the window (rebuild frame = build + direct path; arrival frame = the first blit) */
+      const idxAt = (t) => { let lo = 0; for (let i = 0; i < raw.n; i++) { if (raw.now[i] <= t) lo = i; else break; } return lo; };
+      const winIdx = []; for (let i = 0; i < raw.n; i++) if (raw.now[i] >= roundT0 + WARMUP_MS && raw.now[i] <= roundT0 + WARMUP_MS + MEASURE_MS) winIdx.push(i);
+      const medBoard = winIdx.length ? stats(winIdx.map((i) => raw.bdraw[i])).median : NaN;
+      const excessAt = (ts) => ts.filter((t) => t >= roundT0 + WARMUP_MS && t <= roundT0 + WARMUP_MS + MEASURE_MS).map((t) => r2(raw.bdraw[idxAt(t)] - medBoard));
+      const rebuildExcess = excessAt(LL.buildAt), arrivalExcess = excessAt(LL.bmpAt || []);
+      result.lightsLayer = { mode: LL.mode, layerPx: [LL.w, LL.h], lights: LL.n, pmaxPlatePx: r2(LL.pmax), buildsTotal: LL.builds, bitmapsTotal: LL.bitmaps, blitsTotal: LL.blits, directFrames: LL.direct, refused: LL.refused,
+        uploadInFrame: LL.uploadInFrame, rebuildsInWindow: inWin.length, rebuildMsInWindow: inWin.length ? stats(inWin) : null, allBuildMs: LL.buildMs.map(r2),
+        buildAtMsFromRound: LL.buildAt.map((t) => r2(t - roundT0)), bitmapAtMsFromRound: (LL.bmpAt || []).map((t) => r2(t - roundT0)),
+        medianBoardDrawMs: r2(medBoard),
+        rebuildFrameBoardExcessMs: rebuildExcess.length ? stats(rebuildExcess) : null,      /* the rebuild frame: build + direct path, over the blit baseline */
+        arrivalFrameBoardExcessMs: arrivalExcess.length ? stats(arrivalExcess) : null };    /* the first-blit frame: any upload would show here */
+    }
     const tr2 = await page.evaluate(busyLoopMs, BUSY_N);
     result.throttleCheckAfter = { rateNMs: r2(tr2.ms), ratioVsRate1Before: r2(tr2.ms / t1.ms), where: 'game page after the run' };
 
@@ -387,8 +406,8 @@ function summary() {
   lines.push('');
   lines.push('FRAME = delta between DISTINCT rAF timestamps (what the display shows). CALLBACK = delta between consecutive rAF callbacks (the page runs its tick more than once per display frame - see cb/vsync). GATE reads the FRAME P95: PASS <= 16.7; PASS* = 16.7 < P95 <= 17.5 (exactly one 60 Hz vsync plus timestamp jitter - a 60 Hz display cannot read lower); FAIL above.');
   lines.push('');
-  lines.push('| cell | rep | valid (throttle ratio) | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | GATE |');
-  lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  lines.push('| cell | rep | valid (throttle ratio) | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | lights-layer rebuilds in window (ms mean/max) | GATE |');
+  lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   let anyFail = false, anyInvalid = false;
   for (const cell of CELLS) {
     const runs = (byCell[cell] || []).sort((a, b) => a.rep - b.rep);
@@ -397,7 +416,9 @@ function summary() {
       const m = j.measurement, r = m.rafDeltaMs, v = m.vsyncDeltaMs, cb = m.callbacksPerVsync;
       const verdict = v.p95 <= GATE_MS ? 'PASS' : (v.p95 <= 17.5 ? 'PASS*' : 'FAIL');
       if (verdict === 'FAIL' && j.valid) anyFail = true; if (!j.valid) anyInvalid = true;
-      lines.push(`| ${cell} | r${j.rep} | ${j.valid ? 'yes' : 'NO'} (${j.throttleCheck.ratio}) | ${v.n} | ${v.mean} | **${v.p95}** | ${v.p99} | ${v.max} | ${v.over16_7} | ${v.over33_4} | ${cb.mean} (${cb.first2s}->${cb.last2s}) | ${r.n} | ${r.mean} | ${r.p95} | ${m.ourPerVsyncMs.mean} / ${m.ourPerVsyncMs.p95} | ${m.warmupBurst.rafDeltaMs.p95} (${m.warmupBurst.frames}) | ${m.loopPauses.length} | ${j.play.restarts} | ${j.valid ? verdict : 'INVALID'} |`);
+      const LL = j.lightsLayer;
+      const llCol = LL ? `${LL.rebuildsInWindow}${LL.rebuildMsInWindow ? ` (${LL.rebuildMsInWindow.mean}/${LL.rebuildMsInWindow.max})` : ''}${LL.rebuildFrameBoardExcessMs ? ` · rebuild-frame board excess ${LL.rebuildFrameBoardExcessMs.mean}/${LL.rebuildFrameBoardExcessMs.max}, arrival-frame ${LL.arrivalFrameBoardExcessMs ? LL.arrivalFrameBoardExcessMs.mean + '/' + LL.arrivalFrameBoardExcessMs.max : '-'}, uploadInFrame ${LL.uploadInFrame}` : ''} · ${LL.mode}, ${LL.buildsTotal} builds / ${LL.directFrames} direct frames total` : 'no layer (pre-S45r3 run)';
+      lines.push(`| ${cell} | r${j.rep} | ${j.valid ? 'yes' : 'NO'} (${j.throttleCheck.ratio}) | ${v.n} | ${v.mean} | **${v.p95}** | ${v.p99} | ${v.max} | ${v.over16_7} | ${v.over33_4} | ${cb.mean} (${cb.first2s}->${cb.last2s}) | ${r.n} | ${r.mean} | ${r.p95} | ${m.ourPerVsyncMs.mean} / ${m.ourPerVsyncMs.p95} | ${m.warmupBurst.rafDeltaMs.p95} (${m.warmupBurst.frames}) | ${m.loopPauses.length} | ${j.play.restarts} | ${llCol} | ${j.valid ? verdict : 'INVALID'} |`);
     }
   }
   lines.push('');

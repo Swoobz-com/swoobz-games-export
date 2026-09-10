@@ -1,0 +1,25 @@
+e81306635de747ab20ebe1f7619e61c3js/xlplay.js
+bab0fa020355897d7d5e21cbfb9bff84js/boardxl.js
+ swoobah-man/_qa-lavabounce.mjs                     |  153 +-
+ swoobah-man/js/boardxl.js                          |  159 +-
+ swoobah-man/js/xlplay.js                           |  283 +-
+ .../live-s41/rim-flip/cyan-vxNeg-down-off.png      |  Bin 6769 -> 6752 bytes
+ .../live-s41/rim-flip/cyan-vxNeg-down-on.png       |  Bin 6829 -> 6788 bytes
+ .../live-s41/rim-flip/cyan-vxNeg-left-off.png      |  Bin 6782 -> 6760 bytes
+ .../live-s41/rim-flip/cyan-vxNeg-left-on.png       |  Bin 6847 -> 6814 bytes
+ .../live-s41/rim-flip/cyan-vxNeg-right-off.png     |  Bin 6782 -> 6758 bytes
+ .../live-s41/rim-flip/cyan-vxNeg-right-on.png      |  Bin 6843 -> 6804 bytes
+ .../live-s41/rim-flip/cyan-vxPos-down-off.png      |  Bin 7014 -> 6936 bytes
+ .../live-s41/rim-flip/cyan-vxPos-down-on.png       |  Bin 7068 -> 6995 bytes
+ .../live-s41/rim-flip/cyan-vxPos-left-off.png      |  Bin 6995 -> 6927 bytes
+ .../live-s41/rim-flip/cyan-vxPos-left-on.png       |  Bin 7040 -> 6968 bytes
+ .../live-s41/rim-flip/cyan-vxPos-right-off.png     |  Bin 6985 -> 6933 bytes
+ .../live-s41/rim-flip/cyan-vxPos-right-on.png      |  Bin 7035 -> 6979 bytes
+ swoobah-man/output/live-s41/rim-flip/rim-flip.json |  212 +-
+ .../output/live-s41/s44-probe/s44-probe.json       |  536 +-
+ swoobah-man/output/perf-s45/CACHE-BREAKDOWN.json   | 8828 ++++----------------
+ swoobah-man/output/perf-s45/CACHE-BREAKDOWN.md     |  221 +-
+ swoobah-man/tools/s41/_probe-s44.mjs               |   20 +-
+ swoobah-man/tools/s45/cache-breakdown.mjs          |  111 +-
+ swoobah-man/tools/s45/histogram.mjs                |   16 +-
+ 22 files changed, 2495 insertions(+), 8044 deletions(-)

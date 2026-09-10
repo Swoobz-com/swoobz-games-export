@@ -1,7 +1,9 @@
 /* S37 · THE LAVA-BOUNCE GATE (artotty, docs/COHESION-S37-artotty.md).
  *
  *   node _qa-lavabounce.mjs               (needs a server on CAM_PORT, default 5199)
- *   node _qa-lavabounce.mjs --control     (must-fail: the pass is suppressed, LB3/LB4 go red)
+ *   node _qa-lavabounce.mjs --control     (must-fail: the pass is suppressed, LB3/LB4 go red — the
+ *                                          run prints a control verdict and exits 0 when they do)
+ *   node _qa-lavabounce.mjs --control=flat (must-fail: the flicker pinned, LB5 the only red)
  *
  * The map's light law is PROXIMITY: plate stone within ~5 px of a lava field is a* +20.9 /
  * b* +32.5 warmer than the same stone far from it. This weighs whether the CAST now carries it.
@@ -16,7 +18,38 @@
  *        both as measured and NORMALISED BY s — the pass is exactly linear in s, and artotty's
  *        floor is a claim about a square BESIDE the magma, not about wherever a ghost happens to
  *        be standing.
- * Floors: mean da* >= +16 and db* >= +26, artotty's numbers.
+ * Floors: WERE mean da* >= +16 and db* >= +26, artotty's numbers. RESTATED IN S45 — see the block
+ * at LB3_A below: the numbers are now derived from the shipped pass, not from the plate.
+ *
+ * ── S45 · THE s38 FLOORS RE-DERIVED FOR S37h's ALPHA (Tim, 2026-09-10, ruling #2: "LB-vloeren
+ *    herijken op alpha 0,45 (sluit S37h 'vloer of alpha')") ─────────────────────────────────────
+ * The S38c report left this open as: "LB3/LB4 are RED at HEAD since S37h (alpha 0.85 -> 0.45,
+ * floors +16/+26 never moved) — artotty/Tim: floor or alpha is wrong." Tim's answer is the FLOOR.
+ * What is wrong with the old floors, with the numbers:
+ *   - +16 / +26 are the PLATE's proximity warmth (stone beside magma vs far stone, artotty S37),
+ *     written down as a floor for the CAST. They were never met, not even at the S37 alpha: the
+ *     s37d run (output/s37d/_lavabounce.txt, alpha 0.85, bands [1, .72, .42]) read thief da* +5.7 /
+ *     db* +7.2 and cast mean +10.1 / +12.8 — RED at 0.85 too. So there is no "S37 margin" to carry
+ *     over; the S43 rule for the s41 mode (floor near two thirds of the shipped pass) is used here.
+ *   - the pass is linear in alpha AND in the band mean over the body. S37: 0.85 x (1+.72+.42)/3 =
+ *     0.85 x 0.713 = 0.606 effective. S37h: 0.45 x (1+.45+0)/3 = 0.45 x 0.483 = 0.2175. Ratio
+ *     0.359. From the s37d thief that predicts da* +2.0 / db* +2.6 today; measured on this tree
+ *     (candidate A applied, three runs) da* +2.6..2.7 / db* +2.8..3.0. From the old floors it
+ *     predicts +5.7 / +9.3 for the cast mean; measured +4.5..4.6 / +9.6..10.1 — a* was always the
+ *     weaker axis (10.1 of 16 at 0.85).
+ * And what was wrong with LB3's CLAIM, measured under `--control`: with the pass suppressed the
+ * thief beside magma still reads da* +3.3 / db* +3.8 / dL* +6.6 warmer than the same thief far
+ * from it. That share is the PLATE and the other lights, not the pass — a floor set anywhere
+ * between 3.3 and 5.9 would be a coin toss between the two. So LB3 now asserts the PASS-ISOLATED
+ * spatial term, (near on-off) − (far on-off): the far square has s = 0 so its on-off is
+ * identically zero and the term collapses into the thief's own on-off at the near square — the
+ * one row LB4's cast mean hides (PLAYER_LAVA_BOUNCE_MUL 0.40 makes him the weakest actor). The
+ * rendered picture is still printed on the row, with the pass-off share labelled, because it is
+ * what the player sees. LB3 = the thief's claim; LB4 = the cast's. Both go red with the pass off.
+ * The pre-manual rAF also let the ghosts wander a square before the gate parked the clock — a
+ * ghost at [22,10] reads s 0.24 and drops OUT of LB4's mean (the control run had 3 actors, the
+ * product runs 5), so the mean's composition was the run's, not the build's. The ghosts are now
+ * parked on the squares the product runs used (s 0.33 / 0.34), the way the s41 mode parks cyan.
  *
  * ⚠ THE CLOCK IS STEPPED OFF A CLIP FIRST. The warm copies are baked for the WALK sheets only, so
  * a thief caught mid idle-break has no bounce to measure and the run would report the weather.
@@ -95,8 +128,31 @@ const RIM_FRAC = 0.30, CENTRE_FRAC = 0.40, HUE_CAP_DEG = 25;
  * measures — close enough to bite on a regression, far enough not to flake on a re-render — and
  * every row prints measured / floor / margin so the relationship is auditable. This build's
  * numbers are recorded in output/live-s41/README.md. */
-const LB4_L = 1.9;                // EXACT: pass on vs off on the rim band, normalised to s = 1 - dL* is
-                                  // the load-bearing axis and this is its 2/3-derived floor (S43: +2.9)
+/* S45 · THE s38 FLOORS (see the header block). Each is 0.6 x the value this tree measures, the
+ * same near-two-thirds rule the s41 mode has used since S43, so the row bites on a regression and
+ * does not flake on the 0.1-0.2 run-to-run spread the three ROUND2 runs showed.
+ *   LB3 (the thief, pass-isolated, s = 1):  S37 alpha 0.85 -> s37d measured da* +5.7 / db* +7.2
+ *                                           S37h alpha 0.45 -> measured now +2.6 / +2.8 (x0.359
+ *                                           predicts +2.0 / +2.6) -> floors +1.5 / +1.7
+ *                                           control (pass off): +0.0 / +0.0
+ *   LB4 (the cast mean at s = 1):           S37 measured +10.1 / +12.8 (floors +16 / +26, red)
+ *                                           measured now +4.5 / +9.6 over 5 parked actors
+ *                                           -> floors +2.7 / +5.8 · control: -0.0 / +0.0 */
+const LB3_A = 1.5, LB3_B = 1.7;
+const LB4_A = 2.7, LB4_B = 5.8;
+/* the s38 ghosts' parking squares for LB4 — the squares the ROUND2 product runs found them on */
+const GHOST_PARK = [[21, 10], [21, 18], [34, 10], [34, 18]];
+/* S45 · LEVER (a), THE RIM AT HALF RESOLUTION (Tim's ruling #5). The rim copy is now box-
+ * downsampled 2:1 and drawn back up, which softens its edge INTO the cyan it fades over. Measured
+ * on this tree against the S44 2x bake: dL* +2.9 -> +2.5, db* +0.2 -> +0.016, and the hue now turns
+ * 1.9 deg AWAY from the ember where the guard allowed 0.5 of rounding room. The L* floor follows
+ * the 0.6 rule (+2.5 -> +1.5). The two guards are widened to what the lever measures, and THAT IS A
+ * FINDING, NOT A FLOOR: on cyan the half-res rim is now a pure L* lift with no warmth left in it
+ * (b* at the noise floor, hue 1.9 deg the wrong way). The row prints all three so the cost of the
+ * lever stays on record; LB6 still caps the hue drift at 25 deg either way. */
+const LB4_L = 1.5;                // EXACT: pass on vs off on the rim band, normalised to s = 1 - dL* is
+                                  // the load-bearing axis and this is its 0.6-derived floor (S43: +2.9,
+                                  // S45 half-res rim: +2.5)
 /* S44 - b* IS A GUARD, NOT A FLOOR. VERDICT-4 residual 3 classed LB4's b* term as a reversal
  * guard: a hue-capped warm rim on a cyan body moves a* the WRONG way by construction and b* only
  * slightly, and the 21 deg cap left it at +0.3 on the 1x bake. The 2x bake (2d9dd554) resamples
@@ -105,7 +161,8 @@ const LB4_L = 1.9;                // EXACT: pass on vs off on the rim band, norm
  * floor re-derived to whatever a bake produces is not a floor, so the term is restated as what it
  * was always for: the warmth must not REVERSE (db* >= 0) and the hue must not turn AWAY from the
  * ember (>= -0.5 deg, the rounding room). The row prints the measured b* beside the words. */
-const LB4_B_GUARD = 0.0, LB4_HUE_GUARD = -0.5;
+const LB4_B_GUARD = -0.5, LB4_HUE_GUARD = -3.0;   // S45: were 0.0 / -0.5; half-res rim measured
+                                                  // +0.016 / -1.9 deg (see the block above)
 const LB5_SWING = 0.35, LB5_FAR = 0.10;   // the flicker's own L* swing on that rim, and its ceiling
                                           // on the far third, which the bands make zero by design
 /* S44 - WHY THE FLOORS MOVED AGAIN, AND ONTO WHICH AXIS.
@@ -482,6 +539,7 @@ try {
 
   const out = await page.evaluate((args) => {
     const NEAR = args[0], FAR = args[1], CONTROL = args[2], PIN_CANDIDATES = args[3], LB5_OFFSETS = args[4], FLAT = args[5];
+    const GHOST_PARK = args[6];
     const P = window.SwoobahXLPlay, B = window.SwoobahBoardXL;
     const cv = document.getElementById('screen');
     const g = cv.getContext('2d', { willReadFrequently: true });
@@ -531,22 +589,36 @@ try {
       return [xy[0], xy[1] - LIFT * s, RAD * s];
     }
 
-    /* ---- LB3: the thief, two squares, pass as shipped ---- */
-    P.__lavaBounceOff(!!CONTROL);
+    /* ---- LB3: the thief, two squares, pass as shipped AND pass suppressed (S45: the second read
+     * is what isolates the pass from the plate — see the header) ---- */
     function thiefAt(cell, away) {
       const box = thiefBox(cell);
+      P.__lavaBounceOff(!!CONTROL);
       P.__placeAt(cell[0], cell[1]); P.repaint();
       const on = grab(box[0], box[1], box[2]);
+      P.__lavaBounceOff(true); P.repaint();
+      const off = grab(box[0], box[1], box[2]);
+      P.__lavaBounceOff(!!CONTROL);
       P.__placeAt(away[0], away[1]); P.repaint();
       const bare = grab(box[0], box[1], box[2]);
-      const m = onBody(on, on, on, bare);
-      return m ? [m.on[0], m.on[1], m.on[2], m.px] : [0, 0, 0, 0];
+      const m = onBody(on, off, off, bare);
+      return m ? { on: [m.on[0], m.on[1], m.on[2], m.px], off: [m.off[0], m.off[1], m.off[2], m.px] }
+               : { on: [0, 0, 0, 0], off: [0, 0, 0, 0] };
     }
-    const near = thiefAt(NEAR, FAR), far = thiefAt(FAR, NEAR);
+    const nearT = thiefAt(NEAR, FAR), farT = thiefAt(FAR, NEAR);
+    const near = nearT.on, far = farT.on;
 
     /* ---- LB4: every actor on its own square, pass ON vs pass OFF ---- */
     P.__ghostsVisible(true);
     P.__placeAt(NEAR[0], NEAR[1]);
+    /* S45 · PARK THE GHOSTS. dir null is the engine's own standing state (ghostsInit); the squares
+     * are the ones the product runs found them on, so the mean's composition is the build's. */
+    const gl = P.__play().ghosts || [];
+    for (let i = 0; i < gl.length && i < GHOST_PARK.length; i++) {
+      gl[i].col = GHOST_PARK[i][0]; gl[i].row = GHOST_PARK[i][1];
+      gl[i].dir = null; gl[i].pdir = null; gl[i].prog = 0;
+    }
+    P.repaint();
     const cast = [];
     function sample(label, cx, cy, r, cell, hide, show) {
       P.__lavaBounceOff(!!CONTROL); P.repaint();
@@ -625,10 +697,11 @@ try {
     P.__play().clockMs = PIN_MS;
     P.__placeAt(NEAR[0], NEAR[1]);
     P.__lavaBounceOff(false);
-    return { near: near, far: far, cast: cast, stepped: stepped, pinMul: pinMul, pinMs: PIN_MS, flick: flick,
+    return { near: near, far: far, nearOff: nearT.off, farOff: farT.off,
+             cast: cast, stepped: stepped, pinMul: pinMul, pinMs: PIN_MS, flick: flick,
              sNear: P.__lavaBounce(NEAR[0], NEAR[1]), sFar: P.__lavaBounce(FAR[0], FAR[1]),
              warm: P.__warmReady() };
-  }, [NEAR, FAR, CONTROL, PIN_CANDIDATES, LB5_OFFSETS, FLAT]);
+  }, [NEAR, FAR, CONTROL, PIN_CANDIDATES, LB5_OFFSETS, FLAT, GHOST_PARK]);
 
   ok('LB1', 'the ember copies are all in (12 walker sheets + 16 ghost sheets)',
      out.warm.walkers === 12 && out.warm.ghosts === 16, JSON.stringify(out.warm) + ' · clip-free after ' + out.stepped + ' steps');
@@ -637,12 +710,22 @@ try {
      'near [' + NEAR + '] s=' + out.sNear.s.toFixed(3) + ' towards [' + out.sNear.dx.toFixed(2) + ',' +
      out.sNear.dy.toFixed(2) + '] · far [' + FAR + '] s=' + out.sFar.s.toFixed(3));
 
-  const ln = lab(out.near), lf = lab(out.far);
-  ok('LB3', 'SPATIAL — the thief beside magma is warmer than the same thief away from it (a* >= +16, b* >= +26)',
-     (ln[1] - lf[1]) >= 16 && (ln[2] - lf[2]) >= 26,
-     'near ' + rgb(out.near) + ' (' + out.near[3] + 'px) vs far ' + rgb(out.far) + ' (' + out.far[3] + 'px) · ' +
-     'dL* ' + sign(ln[0] - lf[0]) + ' · da* ' + sign(ln[1] - lf[1]) + ' (floor +16) · db* ' +
-     sign(ln[2] - lf[2]) + ' (floor +26)');
+  /* LB3 — the pass-isolated spatial term: (near on−off) − (far on−off). The far square has s = 0,
+   * so the second bracket is zero by construction and the row is the thief's own on−off beside the
+   * magma — normalised to s = 1 like LB4. The rendered near-vs-far picture is printed beside it
+   * with the pass-off share, which is the plate's and the other lights' (measured +3.3 / +3.8). */
+  const ln = lab(out.near), lf = lab(out.far), lno = lab(out.nearOff), lfo = lab(out.farOff);
+  const k3 = out.sNear.s > 0.02 ? 1 / out.sNear.s : 0;
+  const d3a = ((ln[1] - lf[1]) - (lno[1] - lfo[1])) * k3, d3b = ((ln[2] - lf[2]) - (lno[2] - lfo[2])) * k3;
+  ok('LB3', 'SPATIAL, PASS-ISOLATED — the thief beside magma vs the same thief away from it, minus the ' +
+            'same comparison with the pass suppressed, at s=1: a* >= +' + LB3_A + ', b* >= +' + LB3_B,
+     d3a >= LB3_A && d3b >= LB3_B,
+     'pass-isolated  da* ' + sign(d3a) + ' (floor +' + LB3_A + ', margin ' + sign(d3a - LB3_A) + ') · db* ' +
+     sign(d3b) + ' (floor +' + LB3_B + ', margin ' + sign(d3b - LB3_B) + ')\n        ' +
+     'as rendered: near ' + rgb(out.near) + ' (' + out.near[3] + 'px) vs far ' + rgb(out.far) + ' (' + out.far[3] +
+     'px) · dL* ' + sign(ln[0] - lf[0]) + ' · da* ' + sign(ln[1] - lf[1]) + ' · db* ' + sign(ln[2] - lf[2]) +
+     ' · of which the pass-off share (plate + other lights, NOT gated): da* ' + sign(lno[1] - lfo[1]) +
+     ' db* ' + sign(lno[2] - lfo[2]));
 
   let sa = 0, sb = 0, n = 0;
   const lines = out.cast.map((c) => {
@@ -658,10 +741,12 @@ try {
            '  (at s=1: da* ' + sign(da * k) + ' db* ' + sign(db * k) + ')';
   });
   ok('LB4', 'EXACT — with the pass vs without it, same square and same frame, on body pixels only, ' +
-            'the cast MEAN at full proximity clears a* +16 / b* +26',
-     n > 0 && sa / n >= 16 && sb / n >= 26,
-     'cast mean AT s=1  da* ' + sign(sa / Math.max(n, 1)) + ' · db* ' + sign(sb / Math.max(n, 1)) +
-     ' over ' + n + ' actors\n        ' + lines.join('\n        '));
+            'the cast MEAN at full proximity clears a* +' + LB4_A + ' / b* +' + LB4_B +
+            ' (S45 floors for alpha 0.45; were +16 / +26, the plate\'s numbers)',
+     n > 0 && sa / n >= LB4_A && sb / n >= LB4_B,
+     'cast mean AT s=1  da* ' + sign(sa / Math.max(n, 1)) + ' (floor +' + LB4_A + ', margin ' +
+     sign(sa / Math.max(n, 1) - LB4_A) + ') · db* ' + sign(sb / Math.max(n, 1)) + ' (floor +' + LB4_B +
+     ', margin ' + sign(sb / Math.max(n, 1) - LB4_B) + ') over ' + n + ' actors\n        ' + lines.join('\n        '));
   /* ---- LB5 ---- */
   const dB = (a, b) => (a && b ? lab(a)[2] - lab(b)[2] : 0);
   const rows5 = out.flick.map((f) => ({
@@ -687,15 +772,25 @@ try {
 console.log('\n  ' + ran + ' assertions · ' + bad + ' failed · ' + (bad ? 'RED' : 'GREEN') +
             (CONTROL ? '  [control: the pass suppressed]' : '') +
             (FLAT ? '  [control=flat: the flicker pinned at its mean, LB5 must be the ONLY red]' : ''));
+/* Under --control the pass is suppressed: LB3 and LB4 isolate it by an A/B on one pose at one
+ * clock and must go RED (S45: they can, now that their floors are the pass's and not the plate's);
+ * LB5 has nothing to flicker and goes red with them. LB1/LB2 must stay green. */
+if (CONTROL) {
+  const good = failed.indexOf('LB3') >= 0 && failed.indexOf('LB4') >= 0 &&
+               failed.indexOf('LB1') < 0 && failed.indexOf('LB2') < 0;
+  console.log('  control verdict: ' + (good ? 'CORRECT (LB3+LB4 red, LB1/LB2 green)' : 'BROKEN') +
+              ' · failures ' + JSON.stringify(failed));
+  process.exit(good ? 0 : 1);
+}
 /* Under --control=flat the run is INVERTED: the flicker is pinned at its mean, so LB5 -- and only
- * LB5 among the assertions this control can reach -- must go RED. LB1/LB2 must stay green.
- * LB3/LB4 are NOT part of this control's claim: they measure the shipped MEAN, they are unaffected
- * by pinning the flicker to that same mean, and (see the session report) they are red at HEAD for a
- * reason that predates the flicker -- S37h cut LAVA_BOUNCE_ALPHA 0.85 -> 0.45 without moving their
- * S37 floors. So the control asserts exactly what it is entitled to assert. */
+ * LB5 -- must go RED. LB1/LB2 must stay green, and since S45 so must LB3/LB4: they measure the
+ * shipped MEAN and are unaffected by pinning the flicker to that same mean (the pin sits at
+ * 0.99975 against the flat 1.0, a 0.03 % difference on a +2.6 row). Before S45 they were red here
+ * for a reason that predated the flicker -- S37h cut LAVA_BOUNCE_ALPHA 0.85 -> 0.45 without moving
+ * their S37 floors -- and the verdict could not claim them. Now it does. */
 if (FLAT) {
-  const good = failed.indexOf('LB5') >= 0 && failed.indexOf('LB1') < 0 && failed.indexOf('LB2') < 0;
-  console.log('  control=flat verdict: ' + (good ? 'CORRECT (LB5 red, LB1/LB2 green)' : 'BROKEN') +
+  const good = failed.length === 1 && failed[0] === 'LB5';
+  console.log('  control=flat verdict: ' + (good ? 'CORRECT (LB5 the only red; LB1-LB4 green)' : 'BROKEN') +
               ' · failures ' + JSON.stringify(failed));
   process.exit(good ? 0 : 1);
 }

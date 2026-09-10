@@ -1,89 +1,98 @@
 # S45 step 1 — frame-time histogram of 10 s of PLAY (boardxl.html), headed Chrome
 
-Generated 2026-09-10T10:50:52.287Z by tools/s45/histogram.mjs. Frame time = rAF delta (performance.now() between consecutive requestAnimationFrame callbacks of the page's own loop), 10 s window after a 1 s warm-up, real round, seeded steering policy. "our" = wall time inside the rAF callback (update + paint). Gate: P95(rAF delta) <= 16.7 ms. 4x = CDP Emulation.setCPUThrottlingRate 4 applied before navigation, verified by a busy-loop ratio (>= 2.5 required, else INVALID). 1x = no throttle (ratio ~1 by construction).
+Generated 2026-09-10T12:38:20.146Z by tools/s45/histogram.mjs. Frame time = rAF delta (performance.now() between consecutive requestAnimationFrame callbacks of the page's own loop), 10 s window after a 1 s warm-up, real round, seeded steering policy. "our" = wall time inside the rAF callback (update + paint). Gate: P95(rAF delta) <= 16.7 ms. 4x = CDP Emulation.setCPUThrottlingRate 4 applied before navigation, verified by a busy-loop ratio (>= 2.5 required, else INVALID). 1x = no throttle (ratio ~1 by construction).
 
 Display refresh measured on about:blank at rate 1 (median rAF delta): 60 Hz — so a frame delta of ~16.67 ms is one vsync here; > 16.7 ms is the 60 Hz budget missed regardless of the monitor.
 
 FRAME = delta between DISTINCT rAF timestamps (what the display shows). CALLBACK = delta between consecutive rAF callbacks (the page runs its tick more than once per display frame - see cb/vsync). GATE reads the FRAME P95: PASS <= 16.7; PASS* = 16.7 < P95 <= 17.5 (exactly one 60 Hz vsync plus timestamp jitter - a 60 Hz display cannot read lower); FAIL above.
 
-| cell | rep | valid (throttle ratio) | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | GATE |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| desktop-1x-s38 | r1 | yes (1.01) | 598 | 16.69 | **17.1** | 17.1 | 33.1 | 217 | 0 | 1 (1->1) | 599 | 16.69 | 17.1 | 3.06 / 4.6 | 17.2 (58) | 0 | 0 | PASS* |
-| desktop-1x-s38 | r2 | yes (0.99) | 596 | 16.72 | **17.1** | 17.2 | 33.4 | 225 | 0 | 2.21 (1.64->3) | 1322 | 7.57 | 14.7 | 7.95 / 12.9 | 17.2 (58) | 0 | 0 | PASS* |
-| desktop-1x-s41 | r1 | yes (0.97) | 599 | 16.67 | **17.1** | 17.2 | 17.5 | 225 | 0 | 1 (1->1) | 600 | 16.67 | 17.1 | 1.93 / 2.5 | 17.1 (59) | 0 | 0 | PASS* |
-| desktop-1x-s41 | r2 | yes (1.04) | 583 | 17.12 | **17.1** | 33.4 | 33.8 | 233 | 5 | 3.13 (1.99->4) | 1828 | 5.47 | 14.3 | 10.23 / 15.8 | 17.2 (60) | 0 | 0 | PASS* |
-| desktop-1x-s41-dispoff | r1 | yes (1.02) | 581 | 17.18 | **17.2** | 33.5 | 49.8 | 220 | 8 | 2.95 (1.64->4.21) | 1719 | 5.83 | 12.4 | 10.25 / 14.9 | 17.1 (58) | 0 | 1 | PASS* |
-| desktop-1x-s41-dispoff | r2 | yes (1) | 542 | 18.42 | **33.3** | 33.7 | 49.8 | 223 | 16 | 3.26 (1.78->5) | 1770 | 5.66 | 12.5 | 11.91 / 19.4 | 17.4 (58) | 0 | 0 | FAIL |
-| desktop-4x-s38 | r1 | yes (3.91) | 540 | 18.49 | **33.3** | 33.7 | 99.6 | 252 | 21 | 1 (1->1) | 541 | 18.49 | 25.4 | 10.27 / 19.1 | 39.2 (46) | 0 | 0 | FAIL |
-| desktop-4x-s38 | r2 | yes (4.06) | 422 | 23.66 | **49.7** | 66.4 | 100 | 270 | 67 | 1 (1->1) | 423 | 23.64 | 40.7 | 10.75 / 19.6 | 28.8 (49) | 0 | 0 | FAIL |
-| desktop-4x-s41 | r1 | yes (4.4) | 457 | 21.81 | **33.7** | 66.7 | 149.9 | 255 | 51 | 1 (1->1) | 458 | 21.82 | 36.6 | 15.33 / 24.2 | 549.1 (5) | 0 | 0 | FAIL |
-| desktop-4x-s41 | r2 | yes (4.14) | 534 | 18.7 | **33.4** | 33.7 | 133.5 | 244 | 29 | 1 (1->1) | 535 | 18.69 | 25.6 | 12.4 / 20.4 | 274.9 (13) | 0 | 0 | FAIL |
-| desktop-4x-s41-dispoff | r1 | yes (5.9) | 492 | 20.32 | **33.5** | 50 | 166.5 | 263 | 32 | 1 (1->1) | 493 | 20.3 | 28.2 | 16.89 / 23.5 | 41.9 (35) | 0 | 0 | FAIL |
-| desktop-4x-s41-dispoff | r2 | yes (4.18) | 429 | 23.27 | **33.7** | 50.4 | 183.2 | 248 | 60 | 1 (1->1) | 430 | 23.28 | 34.2 | 18.66 / 27.9 | 24.9 (52) | 0 | 0 | FAIL |
-| phone-1x-s38 | r1 | yes (1) | 599 | 16.67 | **17.1** | 17.2 | 17.4 | 228 | 0 | 2.58 (1.65->3.73) | 1550 | 6.45 | 15.4 | 4.24 / 6.8 | 17.3 (59) | 0 | 0 | PASS* |
-| phone-1x-s38 | r2 | yes (0.98) | 598 | 16.69 | **17** | 17.1 | 33.3 | 228 | 0 | 1.93 (1.64->2) | 1155 | 8.66 | 15.8 | 3.24 / 4.7 | 17.1 (58) | 0 | 0 | PASS* |
-| phone-1x-s41 | r1 | yes (0.97) | 595 | 16.78 | **17.1** | 17.3 | 33.8 | 225 | 3 | 2.48 (1.6->3.23) | 1479 | 6.76 | 15.7 | 3.63 / 5.5 | 17.4 (58) | 0 | 0 | PASS* |
-| phone-1x-s41 | r2 | yes (1.01) | 597 | 16.72 | **17.1** | 17.2 | 33.2 | 227 | 0 | 1.93 (1.65->2) | 1154 | 8.68 | 15.9 | 2.53 / 3.3 | 17.1 (57) | 0 | 0 | PASS* |
-| phone-1x-s41-dispoff | r1 | yes (0.98) | 596 | 16.75 | **17.1** | 17.2 | 33.5 | 235 | 2 | 3.33 (1.99->4.74) | 1987 | 5.03 | 14.4 | 4.13 / 5.8 | 17.3 (58) | 0 | 0 | PASS* |
-| phone-1x-s41-dispoff | r2 | yes (1.02) | 595 | 16.78 | **17.1** | 17.3 | 33.8 | 229 | 1 | 2.17 (1.25->3) | 1296 | 7.72 | 16.5 | 3.19 / 4.7 | 17.2 (56) | 0 | 0 | PASS* |
-| phone-4x-s38 | r1 | yes (4.41) | 594 | 16.81 | **17.1** | 17.4 | 50.1 | 225 | 2 | 1 (1->1) | 595 | 16.8 | 17.2 | 5.13 / 7.3 | 18.5 (60) | 0 | 0 | PASS* |
-| phone-4x-s38 | r2 | yes (4.25) | 589 | 16.95 | **17.1** | 17.4 | 133.5 | 244 | 2 | 1 (1->1) | 590 | 16.95 | 17.2 | 5.69 / 7.1 | 21.5 (59) | 0 | 0 | PASS* |
-| phone-4x-s41 | r1 | yes (4.31) | 595 | 16.81 | **17.1** | 17.3 | 66.7 | 246 | 1 | 1 (1->1) | 596 | 16.81 | 17.1 | 5.23 / 6.8 | 18.8 (58) | 0 | 1 | PASS* |
-| phone-4x-s41 | r2 | yes (4.11) | 593 | 16.78 | **17.1** | 17.4 | 50.4 | 229 | 2 | 1 (1->1) | 594 | 16.84 | 17.6 | 6.02 / 7.7 | 17.1 (60) | 0 | 0 | PASS* |
-| phone-4x-s41-dispoff | r1 | yes (4.84) | 580 | 17.21 | **17.1** | 33.4 | 133 | 226 | 5 | 1 (1->1) | 581 | 17.21 | 17.9 | 6.58 / 9.4 | 17.3 (60) | 0 | 0 | PASS* |
-| phone-4x-s41-dispoff | r2 | yes (3.89) | 589 | 16.92 | **17.1** | 33.3 | 66.2 | 252 | 4 | 1 (1->1) | 590 | 16.98 | 18.4 | 6.24 / 8.9 | 19.4 (59) | 0 | 0 | PASS* |
+| cell | rep | valid (throttle ratio) | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | lights-layer rebuilds in window (ms mean/max) | GATE |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| desktop-1x-s38 | r1 | yes (1.02) | 598 | 16.69 | **17.1** | 17.2 | 33.2 | 212 | 0 | 1 (1->1) | 599 | 16.69 | 17.1 | 2.62 / 3.9 | 17 (59) | 0 | 0 | 36 (0.52/0.9) · layer, 48 builds / 1 direct frames total | PASS* |
+| desktop-1x-s38 | r2 | yes (1.02) | 598 | 16.69 | **17.1** | 17.2 | 33.1 | 222 | 0 | 1 (1->1) | 599 | 16.69 | 17.1 | 3.12 / 4.5 | 17.1 (59) | 0 | 0 | 36 (0.59/1) · layer, 47 builds / 1 direct frames total | PASS* |
+| desktop-1x-s41 | r1 | yes (1.01) | 598 | 16.69 | **17.1** | 17.2 | 32.9 | 217 | 0 | 1 (1->1) | 599 | 16.69 | 17.1 | 2.74 / 4.1 | 17.1 (58) | 0 | 0 | 44 (0.58/1.2) · layer, 54 builds / 1 direct frames total | PASS* |
+| desktop-1x-s41 | r2 | yes (0.96) | 593 | 16.84 | **17.1** | 33 | 33.4 | 238 | 0 | 1 (1->1) | 594 | 16.83 | 17.1 | 3.22 / 4.5 | 17.1 (58) | 0 | 0 | 43 (0.63/1.3) · layer, 56 builds / 1 direct frames total | PASS* |
+| desktop-1x-s41-dispoff | r1 | yes (1.02) | 599 | 16.67 | **17.1** | 17.2 | 17.4 | 215 | 0 | 1 (1->1) | 600 | 16.67 | 17.1 | 2.55 / 3.6 | 17.2 (59) | 0 | 0 | 40 (0.51/0.8) · layer, 49 builds / 1 direct frames total | PASS* |
+| desktop-1x-s41-dispoff | r2 | yes (1.04) | 599 | 16.67 | **17.1** | 17.3 | 17.8 | 218 | 0 | 1 (1->1) | 600 | 16.67 | 17.1 | 2.83 / 4.2 | 17.1 (58) | 0 | 0 | 39 (0.61/1.2) · layer, 50 builds / 1 direct frames total | PASS* |
+| desktop-4x-s38 | r1 | yes (4.24) | 581 | 17.18 | **17.1** | 49.5 | 66.7 | 231 | 7 | 1 (1->1) | 582 | 17.18 | 19.4 | 9.14 / 14.6 | 21.9 (61) | 0 | 1 | 45 (2.08/3.1) · layer, 60 builds / 1 direct frames total | PASS* |
+| desktop-4x-s38 | r2 | yes (4.33) | 580 | 17.24 | **17.1** | 33.1 | 133.8 | 233 | 4 | 1 (1->1) | 581 | 17.22 | 19.2 | 10.09 / 14.9 | 23.2 (60) | 0 | 0 | 45 (2.03/3.1) · layer, 59 builds / 1 direct frames total | PASS* |
+| desktop-4x-s41 | r1 | yes (4.18) | 565 | 17.73 | **17.1** | 50.2 | 66.8 | 231 | 14 | 1 (1->1) | 566 | 17.74 | 25.1 | 11.6 / 18.1 | 68.9 (42) | 0 | 0 | 45 (2.47/19.7) · layer, 61 builds / 1 direct frames total | PASS* |
+| desktop-4x-s41 | r2 | yes (4.19) | 528 | 18.88 | **33.5** | 50 | 182.9 | 244 | 29 | 1 (1->1) | 529 | 18.88 | 30.2 | 14.17 / 24.1 | 24 (59) | 0 | 0 | 46 (2.64/7) · layer, 63 builds / 1 direct frames total | FAIL |
+| desktop-4x-s41 | r3 | yes (4.62) | 583 | 17.12 | **17.1** | 33.2 | 83.5 | 235 | 4 | 1 (1->1) | 584 | 17.12 | 20.2 | 11.76 / 16.9 | 21.6 (60) | 0 | 0 | 46 (2.28/3.5) · layer, 64 builds / 1 direct frames total | PASS* |
+| desktop-4x-s41 | r4 | yes (4.3) | 539 | 18.46 | **33.3** | 33.7 | 83.5 | 246 | 23 | 1 (1->1) | 540 | 18.47 | 28.9 | 13.77 / 23 | 26.1 (56) | 0 | 0 | 35 (2.54/4) · layer, 60 builds / 1 direct frames total | FAIL |
+| desktop-4x-s41 | r5 | yes (4.27) | 588 | 16.98 | **17.1** | 33.1 | 66.9 | 213 | 3 | 1 (1->1) | 589 | 16.98 | 21.1 | 9.76 / 13.6 | 20.6 (61) | 0 | 0 | 29 (1.84/2.3) · rebuild-frame board excess 6.41/12.8, arrival-frame 6.41/12.8, uploadInFrame 0 · layer, 46 builds / 47 direct frames total | PASS* |
+| desktop-4x-s41-dispoff | r1 | yes (4.18) | 574 | 17.36 | **17.1** | 34.1 | 67.1 | 236 | 8 | 1 (1->1) | 575 | 17.38 | 22.4 | 11.76 / 17.9 | 25 (59) | 0 | 0 | 36 (2.11/3.8) · layer, 52 builds / 1 direct frames total | PASS* |
+| desktop-4x-s41-dispoff | r2 | yes (4.31) | 570 | 17.51 | **17.1** | 33.7 | 150.3 | 241 | 6 | 1 (1->1) | 571 | 17.51 | 21.1 | 11.16 / 16.6 | 27.2 (56) | 0 | 0 | 35 (2.23/4.3) · layer, 54 builds / 1 direct frames total | PASS* |
+| phone-1x-s38 | r1 | yes (0.98) | 596 | 16.75 | **17.1** | 17.2 | 33.2 | 225 | 0 | 1 (1->1) | 597 | 16.75 | 17.1 | 1.71 / 2.3 | 17.1 (59) | 0 | 0 | 0 · layer, 0 builds / 723 direct frames total | PASS* |
+| phone-1x-s38 | r2 | yes (1.01) | 598 | 16.69 | **17.1** | 17.2 | 33.3 | 217 | 0 | 1 (1->1) | 599 | 16.69 | 17.1 | 1.45 / 2.1 | 17.1 (58) | 0 | 0 | 0 · layer, 0 builds / 722 direct frames total | PASS* |
+| phone-1x-s41 | r1 | yes (0.98) | 599 | 16.67 | **17.1** | 17.3 | 17.7 | 223 | 0 | 1 (1->1) | 600 | 16.67 | 17.1 | 1.59 / 2.3 | 17.1 (58) | 0 | 0 | 0 · layer, 0 builds / 729 direct frames total | PASS* |
+| phone-1x-s41 | r2 | yes (0.98) | 598 | 16.69 | **17.1** | 17.2 | 33.5 | 209 | 1 | 1 (1->1) | 599 | 16.69 | 17.1 | 1.91 / 2.8 | 17.1 (58) | 0 | 0 | 0 · layer, 0 builds / 731 direct frames total | PASS* |
+| phone-1x-s41-dispoff | r1 | yes (1) | 597 | 16.72 | **17.1** | 17.2 | 33.4 | 222 | 1 | 1 (1->1) | 598 | 16.72 | 17.1 | 1.29 / 1.8 | 17.2 (58) | 0 | 0 | 0 · layer, 0 builds / 726 direct frames total | PASS* |
+| phone-1x-s41-dispoff | r2 | yes (1) | 599 | 16.67 | **17.1** | 17.2 | 17.3 | 205 | 0 | 1 (1->1) | 600 | 16.67 | 17.1 | 1.56 / 2.3 | 17.1 (59) | 0 | 0 | 0 · layer, 0 builds / 730 direct frames total | PASS* |
+| phone-4x-s38 | r1 | yes (4.36) | 593 | 16.84 | **17.1** | 17.2 | 66.5 | 232 | 2 | 1 (1->1) | 594 | 16.83 | 17.2 | 4.93 / 6 | 19.1 (60) | 0 | 0 | 0 · layer, 0 builds / 725 direct frames total | PASS* |
+| phone-4x-s38 | r2 | yes (4.27) | 595 | 16.78 | **17.1** | 17.2 | 50.1 | 232 | 1 | 1 (1->1) | 596 | 16.78 | 17.1 | 5.14 / 6.8 | 17.8 (60) | 0 | 0 | 0 · layer, 0 builds / 730 direct frames total | PASS* |
+| phone-4x-s41 | r1 | yes (4.25) | 596 | 16.75 | **17.1** | 17.2 | 50 | 244 | 2 | 1 (1->1) | 597 | 16.75 | 17.3 | 5.68 / 7.4 | 20.5 (60) | 0 | 0 | 0 · layer, 0 builds / 731 direct frames total | PASS* |
+| phone-4x-s41 | r2 | yes (4.22) | 590 | 16.92 | **17.1** | 17.5 | 66.9 | 236 | 4 | 1 (1->1) | 591 | 16.92 | 17.5 | 5.14 / 7 | 17 (60) | 0 | 1 | 0 · layer, 0 builds / 726 direct frames total | PASS* |
+| phone-4x-s41-dispoff | r1 | yes (4.29) | 597 | 16.72 | **17.1** | 17.2 | 50.1 | 254 | 1 | 1 (1->1) | 598 | 16.72 | 17.2 | 5.2 / 6.4 | 17.4 (60) | 0 | 0 | 0 · layer, 0 builds / 732 direct frames total | PASS* |
+| phone-4x-s41-dispoff | r2 | yes (4.06) | 586 | 17.04 | **17.1** | 33.2 | 83.2 | 252 | 5 | 1 (1->1) | 587 | 17.04 | 17.7 | 5.81 / 8.8 | 17.4 (60) | 0 | 0 | 0 · layer, 0 builds / 722 direct frames total | PASS* |
 
 Verdict: at least one valid run has P95 > 16.7 ms -> by Tim's rule the DRAW LOOP is the work, no bake round (see LAYER-PROFILE.md).
 
 ## Per-run component times (ms PER CALLBACK inside the rAF callback; references wrapped at runtime, no game file edited)
 | cell | rep | update mean/P95 | board draw mean/P95 | cast draw mean/P95 | our total mean/P95 | loop pauses (>250 ms gaps; at ms:gap) | cache MB before->after (s41) |
 |---|---|---|---|---|---|---|---|
-| desktop-1x-s38 | r1 | 0.02/0.1 | 1.76/2.3 | 1.23/2.6 | 3.06/4.6 | - | - |
-| desktop-1x-s38 | r2 | 0.01/0.1 | 2.35/7.3 | 1.21/2.9 | 3.61/7.5 | - | - |
-| desktop-1x-s41 | r1 | 0.01/0.1 | 1.72/2.3 | 0.15/0.3 | 1.93/2.5 | - | 54.6->70.77 |
-| desktop-1x-s41 | r2 | 0.01/0.1 | 2.9/8.8 | 0.33/2.2 | 3.27/9 | - | 50.83->70.77 |
-| desktop-1x-s41-dispoff | r1 | 0.01/0 | 1.97/6.1 | 1.46/3 | 3.47/6.6 | - | 0->0 |
-| desktop-1x-s41-dispoff | r2 | 0/0 | 1.65/2.3 | 1.96/2.9 | 3.65/5.3 | - | 0->0 |
-| desktop-4x-s38 | r1 | 0.07/0.3 | 6.19/8 | 3.77/11.5 | 10.27/19.1 | - | - |
-| desktop-4x-s38 | r2 | 0.08/0.3 | 8/12.8 | 2.33/10.4 | 10.75/19.6 | - | - |
-| desktop-4x-s41 | r1 | 0.12/0.4 | 6.97/9.6 | 7.96/14.8 | 15.31/24.2 | - | 35.05->70.77 |
-| desktop-4x-s41 | r2 | 0.03/0.2 | 6.3/8.8 | 5.83/12.4 | 12.39/20.4 | - | 35.05->70.77 |
-| desktop-4x-s41-dispoff | r1 | 0.05/0.2 | 6.57/9.2 | 10.01/14.1 | 16.89/23.5 | - | 0->0 |
-| desktop-4x-s41-dispoff | r2 | 0.07/0.2 | 7.65/10.9 | 10.63/17.6 | 18.66/27.9 | - | 0->0 |
-| phone-1x-s38 | r1 | 0.01/0.1 | 1.29/1.9 | 0.29/0.9 | 1.64/2.6 | - | - |
-| phone-1x-s38 | r2 | 0.01/0.1 | 1.17/1.7 | 0.46/1 | 1.68/2.5 | - | - |
-| phone-1x-s41 | r1 | 0.03/0.1 | 1.22/1.8 | 0.17/0.3 | 1.46/2.2 | - | 0->0 |
-| phone-1x-s41 | r2 | 0.01/0.1 | 1.13/1.5 | 0.13/0.2 | 1.31/1.8 | - | 0->0 |
-| phone-1x-s41-dispoff | r1 | 0.01/0 | 1.08/1.7 | 0.12/0.2 | 1.24/1.9 | - | 0->0 |
-| phone-1x-s41-dispoff | r2 | 0.01/0.1 | 1.24/1.8 | 0.16/0.3 | 1.47/2.2 | - | 0->0 |
-| phone-4x-s38 | r1 | 0.04/0.2 | 4.33/6 | 0.54/0.9 | 5.13/7.3 | - | - |
-| phone-4x-s38 | r2 | 0.06/0.3 | 4.64/6 | 0.76/0.9 | 5.69/7.1 | - | - |
-| phone-4x-s41 | r1 | 0.03/0.2 | 4.41/5.7 | 0.57/0.9 | 5.23/6.8 | - | 0->0 |
-| phone-4x-s41 | r2 | 0.06/0.3 | 4.96/6.4 | 0.74/1.1 | 6.02/7.7 | - | 0->0 |
-| phone-4x-s41-dispoff | r1 | 0.07/0.3 | 4.68/6.8 | 1.57/3.3 | 6.58/9.4 | - | 0->0 |
-| phone-4x-s41-dispoff | r2 | 0.06/0.3 | 5.09/7.2 | 0.78/1.2 | 6.23/8.9 | - | 0->0 |
+| desktop-1x-s38 | r1 | 0.02/0.1 | 1.2/2 | 1.35/2.2 | 2.62/3.9 | - | - |
+| desktop-1x-s38 | r2 | 0.02/0.1 | 1.38/2.3 | 1.66/2.4 | 3.12/4.5 | - | - |
+| desktop-1x-s41 | r1 | 0.01/0.1 | 1.26/2.2 | 1.42/2.2 | 2.74/4.1 | - | 19.11->19.35 |
+| desktop-1x-s41 | r2 | 0.01/0.1 | 1.45/2.4 | 1.68/2.6 | 3.22/4.5 | - | 19.11->19.33 |
+| desktop-1x-s41-dispoff | r1 | 0.01/0.1 | 1.15/1.9 | 1.35/1.9 | 2.55/3.6 | - | 0->0 |
+| desktop-1x-s41-dispoff | r2 | 0.01/0.1 | 1.35/2.3 | 1.4/2.1 | 2.83/4.2 | - | 0->0 |
+| desktop-4x-s38 | r1 | 0.06/0.3 | 4.83/8.3 | 4.05/7.6 | 9.14/14.6 | - | - |
+| desktop-4x-s38 | r2 | 0.08/0.4 | 4.7/8.4 | 5.11/8.2 | 10.09/14.9 | - | - |
+| desktop-4x-s41 | r1 | 0.04/0.2 | 5.32/9.5 | 6/10 | 11.6/18.1 | - | 19.11->19.36 |
+| desktop-4x-s41 | r2 | 0.07/0.3 | 6.01/11.7 | 7.83/13 | 14.18/24.1 | - | 19.11->19.34 |
+| desktop-4x-s41 | r3 | 0.03/0.2 | 5.07/8.9 | 6.44/9.4 | 11.76/16.9 | - | 19.11->19.34 |
+| desktop-4x-s41 | r4 | 0.03/0.2 | 5.86/10.2 | 7.61/14.3 | 13.8/23 | - | 19.61->20.77 |
+| desktop-4x-s41 | r5 | 0.03/0.2 | 4.36/8.8 | 5.19/8.3 | 9.76/13.6 | - | 19.61->20.77 |
+| desktop-4x-s41-dispoff | r1 | 0.05/0.3 | 4.87/8.7 | 6.57/10.1 | 11.76/17.9 | - | 0->0 |
+| desktop-4x-s41-dispoff | r2 | 0.06/0.3 | 4.9/8.1 | 5.99/9.2 | 11.16/16.6 | - | 0->0 |
+| phone-1x-s38 | r1 | 0.02/0.1 | 1.28/1.8 | 0.34/0.8 | 1.71/2.3 | - | - |
+| phone-1x-s38 | r2 | 0.01/0.1 | 1.25/1.8 | 0.13/0.3 | 1.45/2.1 | - | - |
+| phone-1x-s41 | r1 | 0.03/0.1 | 1.3/1.9 | 0.18/0.3 | 1.59/2.3 | - | 0->0 |
+| phone-1x-s41 | r2 | 0.02/0.1 | 1.36/2 | 0.44/1.1 | 1.9/2.8 | - | 0->0 |
+| phone-1x-s41-dispoff | r1 | 0.01/0.1 | 1.1/1.6 | 0.13/0.2 | 1.29/1.8 | - | 0->0 |
+| phone-1x-s41-dispoff | r2 | 0.02/0.1 | 1.29/1.9 | 0.17/0.3 | 1.55/2.3 | - | 0->0 |
+| phone-4x-s38 | r1 | 0.04/0.2 | 4.15/5.1 | 0.53/0.9 | 4.93/6 | - | - |
+| phone-4x-s38 | r2 | 0.05/0.3 | 4.3/5.7 | 0.55/0.9 | 5.14/6.8 | - | - |
+| phone-4x-s41 | r1 | 0.05/0.2 | 4.73/6.1 | 0.65/1 | 5.68/7.4 | - | 0->0 |
+| phone-4x-s41 | r2 | 0.06/0.3 | 4.2/5.7 | 0.65/1.1 | 5.14/7 | - | 0->0 |
+| phone-4x-s41-dispoff | r1 | 0.04/0.3 | 4.38/5.3 | 0.55/0.8 | 5.21/6.4 | - | 0->0 |
+| phone-4x-s41-dispoff | r2 | 0.06/0.3 | 4.79/7.2 | 0.68/1.2 | 5.81/8.8 | - | 0->0 |
 
 ## Ticks (rAF callbacks) per display frame, per second from round start (second 0 = warm-up). 1.0 = one paint per frame.
 | cell | rep | s0 | s1 | s2 | s3 | s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | desktop-1x-s38 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| desktop-1x-s38 | r2 | 1 | 1.29 | 2 | 2 | 2 | 2 | 2 | 2 | 2.85 | 3 | 3 | 3.56 |
+| desktop-1x-s38 | r2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | desktop-1x-s41 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| desktop-1x-s41 | r2 | 1 | 1.98 | 2 | 2.83 | 3 | 3 | 3 | 3.61 | 4 | 4 | 4 | 4 |
-| desktop-1x-s41-dispoff | r1 | 1 | 1.28 | 2 | 2.63 | 3 | 3 | 3 | 3 | 3.34 | 4 | 4.45 | 5 |
-| desktop-1x-s41-dispoff | r2 | 1 | 1.28 | 2.31 | 3 | 3 | 3 | 3 | 3.86 | 4.67 | 5 | 5 | 5 |
+| desktop-1x-s41 | r2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| desktop-1x-s41-dispoff | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| desktop-1x-s41-dispoff | r2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | desktop-4x-s38 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | desktop-4x-s38 | r2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | desktop-4x-s41 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | desktop-4x-s41 | r2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| desktop-4x-s41 | r3 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| desktop-4x-s41 | r4 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| desktop-4x-s41 | r5 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | desktop-4x-s41-dispoff | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | desktop-4x-s41-dispoff | r2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| phone-1x-s38 | r1 | 1 | 1.3 | 2 | 2 | 2 | 2.05 | 3 | 3 | 3 | 3.48 | 4 | 4 |
-| phone-1x-s38 | r2 | 1 | 1.28 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| phone-1x-s41 | r1 | 1 | 1.22 | 2 | 2 | 2 | 2.15 | 3 | 3 | 3 | 3 | 3.47 | 4 |
-| phone-1x-s41 | r2 | 1 | 1.3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| phone-1x-s41-dispoff | r1 | 1 | 1.28 | 2.74 | 3 | 3 | 3 | 3 | 3.73 | 4 | 4.5 | 5 | 5 |
-| phone-1x-s41-dispoff | r2 | 1 | 1 | 1.5 | 2 | 2 | 2 | 2 | 2.23 | 3 | 3 | 3 | 3 |
+| phone-1x-s38 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| phone-1x-s38 | r2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| phone-1x-s41 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| phone-1x-s41 | r2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| phone-1x-s41-dispoff | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| phone-1x-s41-dispoff | r2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | phone-4x-s38 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | phone-4x-s38 | r2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | phone-4x-s41 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
