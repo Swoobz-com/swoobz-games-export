@@ -1297,6 +1297,10 @@
    * shipped behaviour); 'off' = the S44 cache, for an A/B; 'ac' etc. = that subset. Read in exactly
    * one place (s41LeverOn, at the levers' declaration); the s38 path never reads it. */
   var s41LeversArg = null;
+  /* DEV ONLY (`?shotsync=on`): the must-fail for the no-synchronous-one-shot rule. It makes
+   * s41DispQueueShot claim and build the new record immediately, while s41Display's blit guard is
+   * on, so `syncBuilds` must rise. Read in exactly one place; nothing in the game sets it. */
+  var s41DispShotSyncControl = false;
   /* S42 finding 5 (perf): the QC record is built ONLY once an instrument has asked for it. It is a
    * measurement, read by nothing in the game, and it cost one object plus three arrays per cyan
    * frame. `__s41Drawn(i)` arms it; `?drawn=on` arms it before the first paint. DECLARED HERE, ABOVE
@@ -1313,6 +1317,7 @@
         if (/[?&]drawn=on\b/.test(q)) s41DrawnOn = true;
         if (/[?&]rimfill=on/.test(q)) s41RimFill = true;
         if (/[?&]disp=off\b/.test(q)) s41DispOff = true;
+        if (/[?&]shotsync=on\b/.test(q)) s41DispShotSyncControl = true;
         var ml = /[?&]levers=([a-z]+)/.exec(q);
         if (ml) s41LeversArg = ml[1];
       }
@@ -1489,8 +1494,10 @@
    *     holds 4x). A first cut built these SYNCHRONOUSLY on first use and cost 60-180 ms inside
    *     one frame at 4x CPU - the undecoded 2x sheet decoded inside drawImage (ROUND3.md 3b) - so
    *     the rule is now instrumented: `syncBuilds` in the census counts any record build that ran
-   *     while a blit was on the stack, and must read 0. A one-shot miss never schedules the board
-   *     scan: it is not evidence of an unseen size.
+   *     while a blit OR a nested/re-entrant paint was on the stack, and must read 0. The dev-only
+   *     `?shotsync=on` control claims and builds a queued shot inside s41Display so the counter's
+   *     must-fail is real. A one-shot miss never schedules the board scan: it is not evidence of an
+   *     unseen size.
    * (c) WIDTHS COLLAPSED WITHIN 7 %. The requested width `cw` (the drift-free key above) is mapped
    *     to a geometric BUCKET b = floor(ln cw / ln S41_DISP_BUCKET_RATIO): the ladder 1.07^b
    *     anchored on 1 px, so the buckets are fixed for every board, viewport and figure - not on
@@ -1510,8 +1517,13 @@
   var s41DispShotBucket = {};           // (b) per figure: the reference width its one-shots were last queued at
   var s41DispOneShotSync = 0;           // (b) one-shot records built in the budgeted slice (kept name: the probes read it)
   var s41DispOneShotAsync = 0;          // ... and the ones that fell to the async loop build (harness warm(true) only)
-  var s41DispSyncBuilds = 0;            // (b) THE RULE: record builds that ran while a blit was on the stack - must be 0
+  var s41DispSyncBuilds = 0;            // (b) THE RULE: builds under a blit or nested paint - must be 0
   var s41DispInBlit = false;            // ... the flag the blit raises so a build can tell
+  var s41DispDraining = false;          // ... a nested paint cannot re-enter the same queue drain
+  var s41DispPaintDepth = 0;            // ... 1 is the normal paint; >1 is the sync/re-entrant must-fail
+  var s41DispShotDeadline = 0;          // ... one shared one-shot deadline across both ghost passes
+  var s41DispShotAttempted = false;     // ... the first-build allowance belongs to the whole paint
+  var s41DispShotPaintMs = 0;           // ... measured drain work accumulated across those passes
   var s41DispShotBuildMsMax = 0;        // (b) the longest single one-shot build, ms (instrument)
   var s41DispShotSliceMsMax = 0;        // (b) the longest per-paint slice, ms (instrument)
   var s41DispLastReq = 0;               // the width the LAST s41Display call was asked for (scratch)
@@ -1574,7 +1586,8 @@
   function s41DispCensus() {
     var C = CS41();
     var out = { figures: {}, totalBytes: 0, building: s41DispBuilding, built: s41DispBuilt,
-                queued: s41DispQueue.length / 3, off: s41DispOff, keysCap: S41_DISP_KEYS,
+                queued: s41DispQueue.length / 3, paintDepth: s41DispPaintDepth, draining: s41DispDraining,
+                off: s41DispOff, keysCap: S41_DISP_KEYS,
                 maxRatio: S41_DISP_MAX_RATIO,
                 /* S45: which levers this page runs, and how the one-shots' first uses were built */
                 levers: { arg: s41LeversArg, rimHalf: S41_DISP_RIM_HALF_RES, lazyOneShots: S41_DISP_LAZY_ONESHOTS,
@@ -1770,7 +1783,8 @@
     }
   }
   /** (b) One empty record for (rec, rw x rh) on the shot queue; the source's decode is requested
-   *  now and `d.ready` says when the build may run. No draw work happens here. */
+   *  now and `d.ready` says when the build may run. The shipped path does no draw work here; only
+   *  the documented `?shotsync=on` must-fail deliberately violates that rule. */
   function s41DispQueueShot(rec, rw, rh) {
     if (s41DispFind(rec, rw, rh)) return;
     var d = s41DispStart(rec, rw, rh, true);
@@ -1778,33 +1792,63 @@
     var arm = function () { d.ready = true; };
     if (typeof rec.img.decode === 'function') { rec.img.decode().then(arm, arm); } else { arm(); }
     s41DispShotQueue.push(rec, d);
-  }
-  /** (b) THE BUDGETED SLICE, from the paint's housekeeping: build ready one-shot records until
-   *  `budgetMs` of measured work is spent (the first build always runs). Entries still decoding
-   *  stay queued in order. */
-  function s41DispDrainShots(budgetMs) {
-    if (!s41DispShotQueue.length) return 0;
-    var t0 = root.performance.now(), n = 0, q = 0;
-    while (q < s41DispShotQueue.length) {
-      if (n > 0 && root.performance.now() - t0 >= budgetMs) break;
-      var d = s41DispShotQueue[q + 1];
-      if (!d.ready) { q += 2; continue; }
-      var rec = s41DispShotQueue[q];
-      var tb = root.performance.now();
-      var done = s41DispBuildShot(rec, d);
-      var ms = root.performance.now() - tb;
-      if (ms > s41DispShotBuildMsMax) s41DispShotBuildMsMax = ms;
-      if (done) { s41DispShotQueue.splice(q, 2); n += 1; } else { q += 2; }
+    /* DEV ONLY must-fail: claim exactly as the real drain does, but build now while s41Display's
+     * blit guard is on. An unproved copy goes back to the tail for the real later retry. */
+    if (s41DispShotSyncControl) {
+      s41DispShotQueue.splice(s41DispShotQueue.length - 2, 2);
+      if (!s41DispBuildShot(rec, d)) s41DispShotQueue.push(rec, d);
     }
-    var slice = root.performance.now() - t0;
-    if (slice > s41DispShotSliceMsMax) s41DispShotSliceMsMax = slice;
-    return n;
+  }
+  /** (b) THE BUDGETED SLICE, from the paint's housekeeping. The first ghost pass starts ONE
+   *  deadline for the whole paint; the second pass continues that deadline instead of receiving
+   *  another budget. Every attempted build counts, proved or not. The queue pair is claimed before
+   *  the build, so completion cannot synchronously re-drain it; an unproved pair returns at the tail
+   *  for a later drain. Entries still decoding stay queued in order. */
+  function s41DispDrainShots() {
+    if (!s41DispShotQueue.length || s41DispDraining) return 0;
+    var t0 = root.performance.now();
+    if (!(s41DispShotDeadline > 0)) s41DispShotDeadline = t0 + S41_DISP_SHOT_BUDGET_MS;
+    else if (s41DispShotAttempted && t0 >= s41DispShotDeadline) return 0;
+    var n = 0, q = 0, left = s41DispShotQueue.length / 2;
+    s41DispDraining = true;
+    try {
+      while (q < s41DispShotQueue.length && left > 0) {
+        if (s41DispShotAttempted && root.performance.now() >= s41DispShotDeadline) break;
+        var d = s41DispShotQueue[q + 1];
+        left -= 1;
+        if (!d.ready) { q += 2; continue; }
+        var rec = s41DispShotQueue[q];
+        s41DispShotQueue.splice(q, 2);       // claim before completion can request another paint
+        var tb = root.performance.now(), done;
+        try {
+          s41DispShotAttempted = true;       // the one over-deadline allowance is per paint, not per pass
+          done = s41DispBuildShot(rec, d);
+        } catch (err) {
+          /* A failed copy still owns one building record. Restore that exact claim before the
+           * exception leaves this paint; the next clean paint may retry it once its deadline resets. */
+          s41DispShotQueue.splice(q, 0, rec, d);
+          throw err;
+        } finally {
+          var ms = root.performance.now() - tb;
+          if (ms > s41DispShotBuildMsMax) s41DispShotBuildMsMax = ms;
+        }
+        if (done) n += 1;
+        else s41DispShotQueue.push(rec, d);  // unproved: one retry on a later drain, never this pass
+      }
+      return n;
+    } finally {
+      s41DispDraining = false;
+      var slice = root.performance.now() - t0;
+      s41DispShotPaintMs += slice;
+      if (s41DispShotPaintMs > s41DispShotSliceMsMax) s41DispShotSliceMsMax = s41DispShotPaintMs;
+    }
   }
   /** (b) One one-shot build: draw the cells, prove the ink (an unproved draw is retried on a later
    *  slice, LIT_RETRIES times, then drawn unproved), the canvas serves the blit from the next paint
-   *  and the exported Image replaces it. Counts toward `syncBuilds` if a blit is on the stack. */
+   *  and the exported Image replaces it. Counts toward `syncBuilds` if a blit or a nested paint
+   *  is on the stack. */
   function s41DispBuildShot(rec, d) {
-    if (s41DispInBlit) s41DispSyncBuilds += 1;
+    if (s41DispInBlit || s41DispPaintDepth > 1) s41DispSyncBuilds += 1;
     var c = s41DispDrawCopy(rec, d);
     if (!s41DispProved(c)) {
       d.attempt += 1;
@@ -1812,9 +1856,12 @@
       console.error('swoobah-xlplay: the ' + s41DispLabel(rec, d) + ' copy never decoded - drawing it unproved');
     }
     d.img = c;
-    s41DispBuilding -= 1; s41DispBuilt += 1; s41DispOneShotSync += 1;
     exportSprite(c, s41DispLabel(rec, d), function (v) { if (d.img === c) d.img = v; });
-    s41DispCopyLanded(rec, d, c);
+    /* Do not repaint synchronously here: exportSprite's onload repaints after the Image lands. */
+    s41DispCopyLanded(rec, d, c, false);
+    /* Account only after every synchronous completion step: any throw above leaves this claimed
+     * record building, so the drain can restore it without double-decrementing on its clean retry. */
+    s41DispBuilding -= 1; s41DispBuilt += 1; s41DispOneShotSync += 1;
     return true;
   }
   /** Create the record for (rec, cw x ch) and start its resample. Callers have checked it is not
@@ -1914,15 +1961,16 @@
       return false;
     } catch (e) { return true; }
   }
-  /** The copy `v` is in: bake its rim (warm clips) and repaint. Shared by every build path. */
-  function s41DispCopyLanded(rec, d, v) {
+  /** The copy `v` is in: bake its rim (warm clips), then optionally repaint. One-shot completion
+   *  passes false because exportSprite's Image onload owns that asynchronous repaint. */
+  function s41DispCopyLanded(rec, d, v, repaint) {
     var C = CS41();
     if (C && C.WARM_CLIPS.indexOf(rec.clip) >= 0) {
       if (S41_DISP_RIM_FROM_SOURCE && rec.rim) s41ResampleRim(rec, d);
       else s41RimSprite(v, d.cellW, d.cellH, s41DispLabel(rec, d).replace('disp', 'rim'),
                         function (r) { s41DispRimLanded(rec, d, r); });
     }
-    if (needsPaint) needsPaint();
+    if (repaint && needsPaint) needsPaint();
   }
   /** (a) THE RIM LANDS. `r` is the rim baked at the copy's own size (the S43 maths, unchanged).
    *  Lever off: held as is. Lever on: HELD AT HALF RESOLUTION - each cell box-downsampled 2:1 into
@@ -1967,7 +2015,7 @@
       exportSprite(c, label, function (v) {
         d.img = v;
         s41DispBuilding -= 1; s41DispBuilt += 1;
-        s41DispCopyLanded(rec, d, v);
+        s41DispCopyLanded(rec, d, v, true);
       });
     };
     if (typeof rec.img.decode === 'function') { rec.img.decode().then(build, build); } else { build(); }
@@ -3766,13 +3814,15 @@
    * 16 MB plate) runs through in a couple of seconds — a sheet warmed before the round was evicted
    * again before the rope dropped (measured twice: warm-everything, warm-the-ropes-when-idle).
    *
-   * So the big sheets are kept RESIDENT: every paint draws each of them once, full source into ONE
-   * destination pixel, `destination-over` — under the opaque plate that writes nothing (dst + src *
-   * (1 - dstA) = dst exactly; the s38 dump keeps its px-HEAD md5, tools/s45/_visual-diff.mjs live = 0
-   * px) — so they are always the most recently used and the layer's uploads are what gets evicted
-   * instead. Cached, a 1x1 draw is ~0 ms (cost reported in __artReady().touch). The set: the four rope
-   * sheets and the player's lit + hot `hit` sheets — three of the twelve a paint, round-robin, one 256 box at
-   * the paint's own scale each; wider sets (hunter/loom embers, ghost strike, s41 sheets) were
+   * So the big sheets are kept RESIDENT: every paint draws one 256x256 SOURCE frame box from each
+   * selected sheet into a 64x64 DESTINATION box, `destination-over` — under the opaque plate that
+   * writes nothing (dst + src * (1 - dstA) = dst exactly; the s38 dump keeps its px-HEAD md5,
+   * tools/s45/_visual-diff.mjs live = 0 px). The 4:1 reduction is deliberate: it asks Chrome for the
+   * same ~1/4-scale cache entry as the paint's own rope/hit blit, rather than warming unrelated 1x1
+   * geometry. Cached, that 64x64 draw is ~0 ms (cost reported in __artReady().touch), so the sheets
+   * stay most-recently-used and the layer's uploads are what gets evicted instead. The set: the four
+   * rope sheets and the player's lit + hot `hit` sheets — three of the twelve a paint, round-robin;
+   * wider sets (hunter/loom embers, ghost strike, s41 sheets) were
    * measured at 0.3 ms a draw at 4x and dropped. The plate is boardxl.js's, not reachable here. */
   var TOUCH_LABEL = /^(dead|live) rope |^player (hot )?hit /;   // 4 rope sheets + the 8 lit/hot `hit` sheets
   var TOUCH_PER_PAINT = 3;                                      // round-robin: 3 sheets a paint, so each of the 12 is touched every 4th paint — LRU only needs "recent", and no paint carries all 12 (measured 0.4-0.7 ms a draw at 4x)
@@ -5681,52 +5731,64 @@
     if (s41()) {
       if (s41DispScanWanted) { s41DispScanWanted = false; s41DispScan(); }
       if (s41DispQueue.length) s41DispDrain(S41_DISP_PER_PAINT);
-      if (s41DispShotQueue.length) s41DispDrainShots(S41_DISP_SHOT_BUDGET_MS);   // (b) the budgeted one-shot slice
+      if (s41DispShotQueue.length) s41DispDrainShots();   // (b) both ghost passes share this paint's deadline
     }
     ctx.restore();
   }
 
-  /** Everything this layer puts on the board, in one call, over the board. */
+  /** Everything this layer puts on the board, in one call, over the board. Paint ownership is
+   *  exception-safe: a failed canvas call cannot strand depth/deadline state across later paints. */
   function draw(ctx) {
-    touchResident(ctx);   // S45: the big sheets stay most-recently-used in the canvas's decode cache (THE RESIDENT TOUCH)
-    /* DEV ONLY (`?layers=off` / __layersOff): the ghost layer alone, with its contact shadow and
-     * its lava bounce suppressed — the bare-plate half of the S41 live capture, so the sprite's own
-     * pixels can be read against the board with none of the S38 layers over them. It is off by
-     * default, it is settable only from the URL or the export, and nothing in the game sets it. */
-    if (layersOff) {
+    s41DispPaintDepth += 1;
+    if (s41DispPaintDepth === 1) {
+      s41DispShotDeadline = 0; s41DispShotAttempted = false; s41DispShotPaintMs = 0;
+    }
+    try {
+      touchResident(ctx);   // S45: the big sheets stay most-recently-used in the canvas's decode cache (THE RESIDENT TOUCH)
+      /* DEV ONLY (`?layers=off` / __layersOff): the ghost layer alone, with its contact shadow and
+       * its lava bounce suppressed — the bare-plate half of the S41 live capture, so the sprite's own
+       * pixels can be read against the board with none of the S38 layers over them. It is off by
+       * default, it is settable only from the URL or the export, and nothing in the game sets it. */
+      if (layersOff) {
+        drawGhosts(ctx, 'idle');
+        drawGhosts(ctx, 'strike');
+        return;
+      }
+      var view = hud();
       drawGhosts(ctx, 'idle');
+
+      if (play.ropeCell) {
+        var rp = B.cellToScreen(play.ropeCell[0], play.ropeCell[1]);
+        var rs = cellPx(play.ropeCell[0], play.ropeCell[1]);
+        var rout = outwardAt(play.ropeCell);
+        /* UNDER the rope: the opened square's warm glow. OVER it: the sign. Both
+         * read `view.ropeLive` — the same frozen HUD snapshot the rope itself is
+         * drawn from — so the three of them can never disagree about whether the
+         * appendix is open, not even in the middle of a Buster. */
+        if (view.ropeLive) drawAppendixGlow(ctx, rp[0], rp[1], rs);
+        drawRope(ctx, rp[0], rp[1], rs, view.ropeLive, rout, play.ropeCell);
+        drawSign(ctx, rp[0], rp[1], rs, rout, view.ropeLive, play.ropeCell);
+      }
+
+      var pp = screenPos();
+      var alpha = roundRunning() || play.hunter ? 1 : PLAYER_IDLE_ALPHA;
+      drawPlayer(ctx, pp[0], pp[1], cellPx(play.col, play.row), alpha);
       drawGhosts(ctx, 'strike');
-      return;
-    }
-    var view = hud();
-    drawGhosts(ctx, 'idle');
 
-    if (play.ropeCell) {
-      var rp = B.cellToScreen(play.ropeCell[0], play.ropeCell[1]);
-      var rs = cellPx(play.ropeCell[0], play.ropeCell[1]);
-      var rout = outwardAt(play.ropeCell);
-      /* UNDER the rope: the opened square's warm glow. OVER it: the sign. Both
-       * read `view.ropeLive` — the same frozen HUD snapshot the rope itself is
-       * drawn from — so the three of them can never disagree about whether the
-       * appendix is open, not even in the middle of a Buster. */
-      if (view.ropeLive) drawAppendixGlow(ctx, rp[0], rp[1], rs);
-      drawRope(ctx, rp[0], rp[1], rs, view.ropeLive, rout, play.ropeCell);
-      drawSign(ctx, rp[0], rp[1], rs, rout, view.ropeLive, play.ropeCell);
-    }
-
-    var pp = screenPos();
-    var alpha = roundRunning() || play.hunter ? 1 : PLAYER_IDLE_ALPHA;
-    drawPlayer(ctx, pp[0], pp[1], cellPx(play.col, play.row), alpha);
-    drawGhosts(ctx, 'strike');
-
-    if (play.hunter) {
-      var hp = hunterPos(play.hunter);
-      /* sized off the square it is STANDING ON, not off the player's — the
-       * plate is drawn in perspective, so a square at the top of the board is
-       * smaller than one at the bottom and a hunter that kept one size while it
-       * walked would visibly grow and shrink against the stone it is on. */
-      var hg = hunterSegment(play.hunter);
-      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));
+      if (play.hunter) {
+        var hp = hunterPos(play.hunter);
+        /* sized off the square it is STANDING ON, not off the player's — the
+         * plate is drawn in perspective, so a square at the top of the board is
+         * smaller than one at the bottom and a hunter that kept one size while it
+         * walked would visibly grow and shrink against the stone it is on. */
+        var hg = hunterSegment(play.hunter);
+        drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));
+      }
+    } finally {
+      s41DispPaintDepth -= 1;
+      if (s41DispPaintDepth === 0) {
+        s41DispShotDeadline = 0; s41DispShotAttempted = false;
+      }
     }
   }
 
