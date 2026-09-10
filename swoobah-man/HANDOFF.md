@@ -178,6 +178,12 @@ walkable cells 4.5 %, with zero over-marking. When a human will trace it, let th
 
 ---
 
+# ⏸ S45 PAUSED 2026-09-10 (Tim installing software) — RESUME POINT. Read this first.
+HEAD `dacf898b` (round-4 checkpoint). UNCOMMITTED on the tree: `js/boardxl.js` round-4 lights layer v5 (incremental rebuild in ≤ 2 ms slices + DIRECT path whenever the drift is not live — this made `_qa-blink.mjs` 5/5 again) and gate-regenerated PNGs. Verdict of record: `output/verify-s45/VERDICT-S45.md` (OVERALL FAIL on A desktop-4x headroom + D blink K5; B/C/E PASS).
+Round-4 chain stopped (log `output/perf-s45/round3/v5-run.log`): DONE blink 5/5 · law dump md5 3162… · s44 GREEN · lightlayer probe 0 px · visual-diff pinned/live 0 px (s38 AND s41; s41 levers-off 12/12) · drift bound held on blit frames BUT a completion-prediction overshoot (F = slicesLast+2, should be +1) leaves 78/301 steps on the direct path and −0.92 px at swap → FIRST RESUME ITEM. Cells r11/r12/s38-r4 FAILED (37.5/33.3/29.1) but were contaminated (25 chrome.exe, install running, overshoot's direct frames). PENDING: dispoff r4, play gate, ghost-trace, --summary, ROUND3 §8.
+RESUME ORDER: (1) lights builder fixes F (= slicesLast + 1), re-measures swap error with `_visual-diff drift`; (2) the four desktop-4x cells on a QUIET machine (note the display cadence: the machine flipped to ~57 Hz at 16:47 via a Parsec virtual display adapter; one vsync there = 17.6 ms); (3) play 72/72 + ghost-trace; (4) verifier re-runs axis A (full matrix 2 reps) + D (blink) only; (5) if green: re-record the s38 reference (`px-HEAD.bin` → keep as `px-HEAD-s44.bin`, new dump = law; Tim's ruling 2 "na visuele check" = the visual-diff crops on the page), republish artifact 5853f828 with the close state (incl. s41 ghost crops for lever a+c, ≤172/255 on ~1300 px/frame, Tim's ruling 5 but unseen), HANDOFF close, commit. Then S46 (reference fox video still not on disk → `input/reference/`).
+Machine rule for every timing run: no other agent's Chrome/node, poll netstat 518x/519x + node command lines (exclude your own poll), record chrome.exe count; the user's own Chrome (~8) is normal.
+
 # 🟩 TIM'S S45 RULINGS + THE S46 BRIEF (2026-09-10, verbatim) — S45 is being closed on these; S46 starts ONLY after S45 is green on every histogram cell with one artifact as proof. NOT in parallel (Tim: a bake before S45 is green is thrown-away work).
 
 ## Tim's S45 answers (all five approved)
