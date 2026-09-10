@@ -711,20 +711,23 @@
    *
    * A · THE INCREMENTAL, PREDICTED REBUILD. A whole rebuild in one paint cost +7..+11 ms of board
    * draw in ~4,7 % of frames at 4x = exactly the P95 tail (VERDICT-S45 A). Now a rebuild is drawn
-   * into the NEXT slot in slices of <= LIGHTS_SLICE_MS CPU per paint while the CURRENT slot keeps
-   * being blitted; on completion the source is handed off (createImageBitmap etc.) and the slots
-   * swap when it arrives. The build is STARTED EARLY, at the layout the camera will have when the
-   * build completes:
-   *   ds      = the scale's change per paint (the drift's slope, read every frame)
-   *   F       = paints to completion = slices of the last build + 1 (hand-off) + 1 (margin)
-   *   sC      = view.scale + ds * F                      (predicted scale at completion)
-   *   scaleB  = sC + sign(ds) * 0,98 * LIGHTS_LAG_PX / Pmax  (one step AHEAD of completion)
-   *   vx, vy  = layout(sC)                                (the predicted integer origin; same
-   *                                                       rounding as layout(), desktop branch)
-   * and the build starts when the CURRENT slot's predicted error at completion,
-   * Pmax * |sC - cur.scaleB|, reaches 0,98 * LIGHTS_LAG_PX, or when the predicted origin differs
-   * from the current slot's. The sine drift's slope changes by < 1e-7 in scale over a build
-   * (period 15 s), so the prediction error is < 0,01 px.
+   * into the NEXT slot with a LIGHTS_SLICE_MS CPU budget per paint while the CURRENT slot keeps
+   * being blitted. All source kinds adopt at the next paint's top, before the blit; a bitmap
+   * promise stages its result there too, never against the previous paint's layout. The build
+   * is STARTED EARLY, at the predicted adoption layout:
+   *   ds      = the scale's change per paint (unknown on the first live paint after a reset)
+   *   F       = paintsLast[src] = frame at adopt - frame at start (initial guess 2 per kind)
+   *   sC      = view.scale + ds * F                        (predicted scale at adoption)
+   *   scaleB  = sC + sign(ds) * 0,5 * LIGHTS_LAG_PX / Pmax  (centre the forward hold window)
+   *   vx, vy  = layout(sC)                                  (the predicted integer origin; same
+   *                                                         rounding as layout(), desktop branch)
+   * and the build starts when the CURRENT slot's predicted error at adoption,
+   * Pmax * |sC - cur.scaleB|, reaches 0,98 * LIGHTS_LAG_PX, or when the predicted origin differs.
+   * There is no extra hand-off margin: the first slice runs in the start paint. A varying slice
+   * count or async delay can still miss this prediction; only slotHolds decides what is safe.
+   * Bitmap kinds retain the old slot until the new one holds once (or the next adopt); new is
+   * tried first, old second. Canvas kinds keep immediate replacement: with only two surfaces a
+   * fallback would be overwritten by the next build. They need a third surface to retain one.
    *
    * THE BOUND IS ENFORCED, NOT PREDICTED: every blit frame checks  Pmax * |view.scale - cur.scaleB|
    * < LIGHTS_LAG_PX  and  vx/vy match; a frame where no slot holds draws the direct path (HEAD's
@@ -733,10 +736,20 @@
    *
    * WHAT A SLICE COSTS. One light = one drawImage into the build canvas at the predicted layout,
    * x = vx + p_x * scaleB (p = the homography-projected lane centre in plate px, computed once
-   * per lane, scale-free). At 4x ~4-8 us per light => 476 lights ~ 2-4 ms => 1-2 slices per
-   * rebuild; counters sliceMs / sliceAt / slicesPerBuild say what it was. */
+   * per lane, scale-free). Check the budget every FOUR lights; that many draws can overrun it.
+   * Surface creation/resize/clear is indivisible: surfaceMs records that cost, and the first
+   * slice includes it (drawing no lights if it already spent the budget). sliceMs / sliceAt /
+   * slicesPerBuild measure slices; paintsLast measures adoption latency, not slice count.
+   * errAtSwap is the signed error at each new slot's FIRST BLIT, not at async arrival. */
   var driftIsLive = false;
-  function driftLive(v) { if (v !== undefined) driftIsLive = !!v; return driftIsLive; }
+  function driftLive(v) {
+    if (v !== undefined) {
+      driftIsLive = !!v;
+      /* S45 r2 item 5: a pinned/hidden interval has no per-paint slope to carry across unpin. */
+      if (!driftIsLive) { lightLayer.lastScale = 0; lightLayer.ds = 0; }
+    }
+    return driftIsLive;
+  }
 
   var lanes = null, laneP = null, lanePmax = 0;   /* lane cells, their plate-px centres, the far corner */
   function laneTable() {
@@ -754,22 +767,25 @@
   function originFor(s, cw, ch) { return [Math.round((cw - PLATE_W * s) / 2), Math.round((ch - PLATE_H * s) / 2)]; }
 
   var lightLayer = {
-    cur: null,                                              /* {src, scaleB, vx, vy, cw, ch, n} -- the blitted slot */
-    build: null,                                            /* {cv, g, rec, k, slices, cpuMs, startAt, pending, source, adoptAtFrame} */
+    cur: null, old: null, blitted: null,                     /* candidate, bitmap-only fallback, actual last blit */
+    build: null,                                            /* {cv, g, rec, k, slices, cpuMs, startAt, startFrame, pending, source, adoptAtFrame} */
     canvases: [],                                           /* build surfaces (two for the canvas kinds, one otherwise) */
     lastScale: 0, ds: 0, slicesLast: 2, frame: 0, bmpFrame: -1,
+    paintsLast: { bitmap: 2, offbitmap: 2, canvas: 2, offscreen: 2 },
     builds: 0, completes: 0, adopted: 0, blits: 0, direct: 0, directWhileDrift: 0, refused: 0, slices: 0,
-    startedByScale: 0, startedByMove: 0, startedFirst: 0, uploadInFrame: 0,
-    buildMs: [], buildAt: [], sliceMs: [], sliceAt: [], bmpAt: [], directAt: [], slicesPerBuild: [], errAtSwap: [],
+    startedByScale: 0, startedByMove: 0, startedFirst: 0, uploadInFrame: 0, fallbackBlits: 0,
+    buildMs: [], buildAt: [], surfaceMs: [], sliceMs: [], sliceAt: [], bmpAt: [], directAt: [], slicesPerBuild: [], errAtSwap: [],
   };
 
   /** The lag of the current slot's lights behind the drifted layout, px (Infinity = none). */
   function lightsLagPx() {
-    return lightLayer.cur ? lanePmax * Math.abs(view.scale - lightLayer.cur.scaleB) : Infinity;
+    var c = lightLayer.blitted || lightLayer.cur;
+    return c ? lanePmax * Math.abs(view.scale - c.scaleB) : Infinity;
   }
   /** Signed far-corner error of the current slot, px (+ = the layer is behind the drift). */
   function lightsErrPx() {
-    return lightLayer.cur ? lanePmax * (view.scale - lightLayer.cur.scaleB) : NaN;
+    var c = lightLayer.blitted || lightLayer.cur;
+    return c ? lanePmax * (view.scale - c.scaleB) : NaN;
   }
   /** Does the current slot describe THIS frame's layout? (the enforced bound) */
   function slotHolds(cur, cw, ch) {
@@ -800,14 +816,17 @@
   /** Start a build for the predicted completion layout. */
   function startBuild(cw, ch, why) {
     if (cw * ch > LIGHTS_LAYER_MAX_PX) { lightLayer.refused++; return; }
-    var F = lightLayer.slicesLast + 2;
+    var F = lightLayer.paintsLast[lightsSrc];
     var sC = view.scale + lightLayer.ds * F;
     var dir = lightLayer.ds > 0 ? 1 : lightLayer.ds < 0 ? -1 : 0;
-    var scaleB = sC + dir * 0.98 * LIGHTS_LAG_PX / lanePmax;
+    var scaleB = sC + dir * 0.5 * LIGHTS_LAG_PX / lanePmax;
     var o = originFor(sC, cw, ch);
+    var t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     var surf = buildSurface(cw, ch);
+    var surfaceMs = (typeof performance !== 'undefined' ? performance.now() : 0) - t0;
+    if (lightLayer.surfaceMs.length < 4096) lightLayer.surfaceMs.push(surfaceMs);
     lightLayer.build = { cv: surf.cv, g: surf.g, k: 0, slices: 0, cpuMs: 0,
-      startAt: typeof performance !== 'undefined' ? performance.now() : 0,
+      startAt: t0, startFrame: lightLayer.frame,
       rec: { scaleB: scaleB, vx: o[0], vy: o[1], cw: cw, ch: ch, n: 0 }, pending: false };
     lightLayer.builds++;
     if (why === 'scale') lightLayer.startedByScale++; else if (why === 'move') lightLayer.startedByMove++; else lightLayer.startedFirst++;
@@ -817,16 +836,17 @@
   /** One slice: draw lights until the CPU budget is spent or the layer is complete. Returns true when complete. */
   function buildSlice() {
     var b = lightLayer.build, g = b.g, rec = b.rec;
-    var t0 = typeof performance !== 'undefined' ? performance.now() : 0, now = t0;
+    var now = typeof performance !== 'undefined' ? performance.now() : 0;
+    var t0 = b.slices ? now : b.startAt;   /* first slice pays for surface allocation/clear too */
     var k = b.k, n = lanes.length;
-    while (k < n) {
+    while (k < n && now - t0 < LIGHTS_SLICE_MS) {
       var i = lanes[k], j = lanes[k + 1];
       var s = cellSize(i, j);
       var sp = pathLightSprite(Math.max(1.2, Math.min(s[0], s[1]) * 0.105));
       if (!sp || !sp.img) { lightLayer.build = null; return false; }   /* a sprite still importing: abort (S32 all-in-or-all-out) */
       g.drawImage(sp.img, rec.vx + laneP[k] * rec.scaleB - sp.R, rec.vy + laneP[k + 1] * rec.scaleB - sp.R);
       k += 2;
-      if ((k & 15) === 0) { now = typeof performance !== 'undefined' ? performance.now() : 0; if (now - t0 >= LIGHTS_SLICE_MS) break; }
+      if ((k & 7) === 0) { now = typeof performance !== 'undefined' ? performance.now() : 0; if (now - t0 >= LIGHTS_SLICE_MS) break; }
     }
     now = typeof performance !== 'undefined' ? performance.now() : 0;
     b.k = k; b.slices++; b.cpuMs += now - t0; lightLayer.slices++;
@@ -839,7 +859,11 @@
     if (lightLayer.slicesPerBuild.length < 4096) lightLayer.slicesPerBuild.push(b.slices);
     b.pending = true;
     if (lightsSrc === 'bitmap') {
-      createImageBitmap(b.cv).then(function (bm) { adopt(b, bm); }, function () { if (lightLayer.build === b) lightLayer.build = null; });
+      createImageBitmap(b.cv).then(function (bm) {
+        if (lightLayer.build !== b) { bm.close(); return; }
+        /* Adopt against the next paint's layout; frame-startFrame then measures first-blit latency. */
+        b.source = bm; b.adoptAtFrame = lightLayer.frame + 1;
+      }, function () { if (lightLayer.build === b) lightLayer.build = null; });
     } else if (lightsSrc === 'offbitmap') {
       b.source = b.cv.transferToImageBitmap(); b.adoptAtFrame = lightLayer.frame + 1;
     } else {
@@ -850,13 +874,14 @@
 
   function adopt(b, source) {
     if (lightLayer.build !== b) { if (source && source.close && source !== b.cv) source.close(); return; }
-    var old = lightLayer.cur;
-    if (old && old.src && old.src.close && lightLayer.canvases.every(function (c) { return c.cv !== old.src; })) old.src.close();
-    lightLayer.cur = { src: source, scaleB: b.rec.scaleB, vx: b.rec.vx, vy: b.rec.vy, cw: b.rec.cw, ch: b.rec.ch, n: b.rec.n };
+    /* Only ImageBitmaps are independent of the build pool. A canvas fallback needs THREE surfaces. */
+    if (lightLayer.old) lightLayer.old.src.close();
+    lightLayer.old = (lightsSrc === 'bitmap' || lightsSrc === 'offbitmap') ? lightLayer.cur : null;
+    lightLayer.cur = { src: source, scaleB: b.rec.scaleB, vx: b.rec.vx, vy: b.rec.vy, cw: b.rec.cw, ch: b.rec.ch, n: b.rec.n, held: false };
+    lightLayer.paintsLast[lightsSrc] = lightLayer.frame - b.startFrame;
     lightLayer.adopted++;
     lightLayer.bmpFrame = b.adoptAtFrame !== undefined ? lightLayer.frame - 1 : lightLayer.frame;
     if (lightLayer.bmpAt.length < 4096) lightLayer.bmpAt.push(typeof performance !== 'undefined' ? performance.now() : 0);
-    if (lightLayer.errAtSwap.length < 4096) lightLayer.errAtSwap.push(lanePmax * (view.scale - b.rec.scaleB));
     lightLayer.build = null;
   }
 
@@ -867,25 +892,35 @@
     if (lightsMode === 'layer' && driftIsLive && !CAM.on && spritesPossible() && ctx.canvas && (HAS_BITMAP || lightsSrc === 'canvas' || HAS_OFFSCREEN)) {
       laneTable();
       var cw = ctx.canvas.width, ch = ctx.canvas.height;
-      lightLayer.ds = lightLayer.lastScale ? view.scale - lightLayer.lastScale : 0;
+      var slopeKnown = lightLayer.lastScale !== 0;
+      lightLayer.ds = slopeKnown ? view.scale - lightLayer.lastScale : 0;
       lightLayer.lastScale = view.scale;
+      lightLayer.blitted = null;
       lightLayer.frame++;
       var b = lightLayer.build;
-      /* a completed canvas-kind source arrives at the top of the frame after completion */
+      /* all completed sources adopt at the next paint's top, before either slot is tested */
       if (b && b.pending && b.adoptAtFrame !== undefined && lightLayer.frame >= b.adoptAtFrame) { adopt(b, b.source); b = null; }
-      /* start a build when the predicted completion layout leaves the current slot */
-      if (!lightLayer.build) {
-        var F = lightLayer.slicesLast + 2, sC = view.scale + lightLayer.ds * F, o = originFor(sC, cw, ch), cur = lightLayer.cur;
+      /* A reset's first live frame establishes scale only; its ds is unknown, not a drift jump. */
+      if (slopeKnown && !lightLayer.build) {
+        var F = lightLayer.paintsLast[lightsSrc], sC = view.scale + lightLayer.ds * F, o = originFor(sC, cw, ch), cur = lightLayer.cur;
         if (!cur) startBuild(cw, ch, 'first');
         else if (cur.cw !== cw || cur.ch !== ch || o[0] !== cur.vx || o[1] !== cur.vy) startBuild(cw, ch, 'move');
         else if (lanePmax * Math.abs(sC - cur.scaleB) >= 0.98 * LIGHTS_LAG_PX) startBuild(cw, ch, 'scale');
       }
-      /* one slice of the build in progress (never in the same paint as its start? it is: the first slice
-       * runs now, so a build started F paints ahead completes in slicesLast paints) */
+      /* One slice per paint, INCLUDING the start paint; adoption latency is measured separately. */
       if (lightLayer.build && !lightLayer.build.pending) buildSlice();
-      if (slotHolds(lightLayer.cur, cw, ch)) {
-        if (lightLayer.bmpFrame === lightLayer.frame) lightLayer.uploadInFrame++;
-        ctx.drawImage(lightLayer.cur.src, 0, 0);
+      var slot = slotHolds(lightLayer.cur, cw, ch) ? lightLayer.cur : slotHolds(lightLayer.old, cw, ch) ? lightLayer.old : null;
+      if (slot) {
+        if (slot === lightLayer.cur) {
+          if (lightLayer.bmpFrame === lightLayer.frame) lightLayer.uploadInFrame++;
+          if (!slot.held) {
+            slot.held = true;
+            if (lightLayer.errAtSwap.length < 4096) lightLayer.errAtSwap.push(lanePmax * (view.scale - slot.scaleB));
+          }
+          if (lightLayer.old) { lightLayer.old.src.close(); lightLayer.old = null; }
+        } else lightLayer.fallbackBlits++;
+        ctx.drawImage(slot.src, 0, 0);
+        lightLayer.blitted = slot;
         lightLayer.blits++;
         return;
       }
@@ -1185,10 +1220,12 @@
      * the drift instrument (tools/s45/_visual-diff.mjs); `?lights=direct` sets it at load. */
     LIGHTS_LAG_PX: LIGHTS_LAG_PX,
     __lightsLayer: function () {
-      var L = lightLayer, c = L.cur;
+      var L = lightLayer, c = L.blitted || L.cur;
       return { mode: lightsMode, src: lightsSrc, driftLive: driftIsLive, camOn: CAM.on, valid: !!c, building: !!L.build, pending: !!(L.build && L.build.pending),
         builds: L.builds, completes: L.completes, bitmaps: L.adopted, blits: L.blits, direct: L.direct, directWhileDrift: L.directWhileDrift,
         uploadInFrame: L.uploadInFrame, refused: L.refused, slicesTotal: L.slices, slicesLast: L.slicesLast,
+        paintsLast: { bitmap: L.paintsLast.bitmap, offbitmap: L.paintsLast.offbitmap, canvas: L.paintsLast.canvas, offscreen: L.paintsLast.offscreen },
+        surfaceMs: L.surfaceMs.slice(), fallbackBlits: L.fallbackBlits,
         startedByScale: L.startedByScale, startedByMove: L.startedByMove, startedFirst: L.startedFirst,
         rebuiltByScale: L.startedByScale, rebuiltByMove: L.startedByMove, dir: L.ds > 0 ? 1 : L.ds < 0 ? -1 : 0, dsPerFrame: L.ds,
         scaleB: c ? c.scaleB : 0, scale: view.scale, pmax: lanePmax, w: c ? c.cw : 0, h: c ? c.ch : 0, n: c ? c.n : 0,
