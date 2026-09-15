@@ -420,10 +420,11 @@
 
   /** One levitation shadow, per (half-pixel radius, eighth-of-a-lift) class. */
   function pelletShadowSprite(rad, k) {
-    var rq = Math.round(rad * 2) / 2, kq = Math.round(k * SHADOW_K_STEPS) / SHADOW_K_STEPS;
-    var id = rq + ':' + kq, hit = shadowCache[id];
+    var ri = Math.round(rad * 2), ki = Math.round(k * SHADOW_K_STEPS);
+    var row = shadowCache[ri] || (shadowCache[ri] = []), hit = row[ki];
     if (hit) return hit;
     if (!spritesPossible()) return null;
+    var rq = ri / 2, kq = ki / SHADOW_K_STEPS;
     var rx = rq * (1.15 + 0.55 * kq), ry = rq * (0.42 + 0.18 * kq);
     var hw = Math.ceil(rx) + 1, hh = Math.ceil(ry) + 1;
     var cv = document.createElement('canvas'); cv.width = 2 * hw; cv.height = 2 * hh;
@@ -431,24 +432,25 @@
     g.globalAlpha = R.contact_shadow_alpha * (1 - 0.42 * kq);
     g.fillStyle = '#000';
     g.beginPath(); g.ellipse(hw, hh, rx, ry, 0, 0, 6.2832); g.fill();
-    hit = { img: null, hw: hw, hh: hh }; shadowCache[id] = hit;
+    hit = { img: null, hw: hw, hh: hh }; row[ki] = hit;
     spritePending += 1; exportSprite(cv, hit);
     return hit;
   }
 
   /** One pellet, downscaled from the file ONCE per half-pixel ball-radius class. */
   function pelletSprite(a, rad) {
-    var q = Math.round(rad * 2) / 2;
-    var id = (a === PELLET_ART.power ? 'p' : 'd') + q, hit = pelletCache[id];
+    var kind = a === PELLET_ART.power ? 1 : 0, ri = Math.round(rad * 2);
+    var row = pelletCache[kind] || (pelletCache[kind] = []), hit = row[ri];
     if (hit) return hit;
     if (!spritesPossible() || !a.ready) return null;
+    var q = ri / 2;
     var k = q / a.ballR;
     var w = Math.max(1, Math.ceil(a.img.naturalWidth * k)), h = Math.max(1, Math.ceil(a.img.naturalHeight * k));
     var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     var g = cv.getContext('2d');
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(a.img, 0, 0, w, h);
-    hit = { img: null, w: w, h: h }; pelletCache[id] = hit;
+    hit = { img: null, w: w, h: h }; row[ri] = hit;
     spritePending += 1; exportSprite(cv, hit);
     return hit;
   }
@@ -545,7 +547,10 @@
     var rise = pelletRise(i, j, size, t);
     if (rise > 0) {
       var k = Math.min(1, rise / (0.5 * size));
-      var sh = pelletShadowSprite(rad, k);
+      /* S45: numeric hot-cache lookup. The old path rebuilt `radius + ':' + lift` strings for
+       * every pellet every frame; warmSprites has already populated these exact quantised slots. */
+      var ri = Math.round(rad * 2), ki = Math.round(k * SHADOW_K_STEPS), sr = shadowCache[ri];
+      var sh = sr && sr[ki] ? sr[ki] : pelletShadowSprite(rad, k);
       if (sh && sh.img) { ctx.drawImage(sh.img, x - sh.hw, y - sh.hh); }
       else {                              /* no sprite yet (or no document at all) -- the original path */
         ctx.save();
@@ -561,7 +566,8 @@
     var a = power ? PELLET_ART.power : PELLET_ART.dot;
     if (a.ready) {
       /* the sprite, scaled so its ball is exactly `rad`, its ball centre on (x, cy) */
-      var sp2 = pelletSprite(a, rad);
+      var pri = Math.round(rad * 2), pk = a === PELLET_ART.power ? 1 : 0, pr = pelletCache[pk];
+      var sp2 = pr && pr[pri] ? pr[pri] : pelletSprite(a, rad);
       if (sp2 && sp2.img) { ctx.drawImage(sp2.img, x - a.cx * sp2.w, cy - a.cy * sp2.h); return; }
       var k = rad / a.ballR;
       var w = a.img.naturalWidth * k, h = a.img.naturalHeight * k;
@@ -1135,8 +1141,9 @@
     if (!view.w || lanternWarmedFor === sig) return;
     lanternWarmedFor = sig;
     lanternClasses = [];
+    var scale = view.baseW / PLATE_W;       /* same drift-free geometry that owns `sig` above */
     for (var i = 0; i < LANTERNS.length; i++) {
-      var R = LANTERNS[i].g * view.scale;
+      var R = LANTERNS[i].g * scale;
       lanternClasses.push(R < 1 ? null : lanternSprite(R));
     }
   }
