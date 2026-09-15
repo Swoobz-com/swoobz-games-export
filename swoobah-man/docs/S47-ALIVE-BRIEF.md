@@ -51,8 +51,9 @@ S36 glide (2.5–3.5 px vertical, one pulse per cycle) — copying the stride re
 
 Build order (each item = maker on `opus` alias for rig/geometry (rigotty) → gateotty verify → engine wiring on
 `sonnet` (codotty) → verotty; one figure at a time; Tim sees a preview per figure):
-A1. Tim's two open S46 answers FIRST: approve the cyan idle (preview output/spine-s46/cyan/page/preview.png)
-    and matte vs the S43 ORIGINAL gloss (original-vs-matte.gif). No figure is rigged before the answer.
+A1. CYAN IDLE APPROVED by Tim 2026-09-15 ("de nieuwe cyan idle is goed"). MATTE APPROVED 2026-09-15 ("mate is goed"): every
+    figure gets the images-matte-v2 treatment (tools/s46/matte-grade.py); the S43 gloss is retired. The cyan
+    recipe (cyan.json md5 57e08ebb21b6fb83c622c5e2b8c37ee1) is the spec for every next figure.
 A2. Violet → pink → white idle on the cyan recipe (same tools/s46/measure-idle.py bands; same numbers ±10 %;
     per-skin lean if Tim chose it). Then thief, then warden (warden period slower, 0.55 Hz breath stays).
 A3. Engine: crossfade 100–150 ms idle ↔ move ↔ power, no hard cuts (HANDOFF S46 brief). Idle-break, hit,

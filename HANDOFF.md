@@ -1,6 +1,8 @@
+> **2026-09-15 PAUSE — Swoobah Man:** S45 perf patch paused mid round 12; resume brief = `swoobah-man/output/perf-s45-20260913/PAUSE-2026-09-15.md` (then `swoobah-man/HANDOFF.md` top block). Fleet re-tiered 2026-09-14 (`~/.claude/agents/AGENTS.md` §1: 22 pinned Claude / 13 opus / 13 sonnet / 8 haiku / 1 fable; coding escalation rule).
+
 # HANDOFF — Swoobz Originals / Abyss Line session
 
-For the next Fable 5 session. Read this, then `AGENTS.md` (framework map), then continue.
+For the next `opus`-tier orchestration session. Read this, then `AGENTS.md` (framework map), then continue; model routing comes only from `~/.claude/agents/AGENTS.md` §1.
 Working dir: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
 (fallback `...\swoobz-games-export`). User is **Tim** (writes Dutch; reply in Dutch).
 Everything below is client-side; on-chain + real audio/wallet are shims in this export.
