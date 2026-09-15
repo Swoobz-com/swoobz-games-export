@@ -276,25 +276,29 @@
    * drop, a warm-cache build) start a SECOND chain, and every such event added
    * a permanent extra update+paint per vsync (S45 measured 1 -> 2 -> 3 -> 6 ticks
    * per display frame over one round). The end of tick is the only place that
-   * decides: reschedule, or hand `raf` back to zero so a later sync() may start. */
+   * decides: reschedule, or hand `raf` back to zero so a later sync() may start.
+   * The finally keeps that one decision true even when update or paint throws. */
   function tick(ts) {
-    if (t0 === null) { t0 = ts; tLast = ts; }
-    var dt = ts - tLast;
-    tLast = ts;
-    if (driftLive()) {
-      tNow = (ts - t0) % B.MAP.pellet_render.drift_period_ms;
-      /* S38c item 5: the camera's own clock is the SAME elapsed time, UNWRAPPED -- a 15 s
-       * idle drift cannot live on a 2600 ms wrap. Fed here, pinned by pinDrift below. */
-      B.camClock(ts - t0);
+    try {
+      if (t0 === null) { t0 = ts; tLast = ts; }
+      var dt = ts - tLast;
+      tLast = ts;
+      if (driftLive()) {
+        tNow = (ts - t0) % B.MAP.pellet_render.drift_period_ms;
+        /* S38c item 5: the camera's own clock is the SAME elapsed time, UNWRAPPED -- a 15 s
+         * idle drift cannot live on a 2600 ms wrap. Fed here, pinned by pinDrift below. */
+        B.camClock(ts - t0);
+      }
+      P.update(dt);
+      /* S45 round 4: the path-light layer is a DRIFT optimisation -- it may draw only while the
+       * camera actually breathes. A pinned / frozen / hidden page paints HEAD's direct lights. */
+      if (B.driftLive) B.driftLive(driftLive());
+      /* Paint FIRST and decide afterwards, so the frame on which the round
+       * settles is the frame that is left on the screen. */
+      paint();
+    } finally {
+      raf = live() ? requestAnimationFrame(tick) : 0;
     }
-    P.update(dt);
-    /* S45 round 4: the path-light layer is a DRIFT optimisation -- it may draw only while the
-     * camera actually breathes. A pinned / frozen / hidden page paints HEAD's direct lights. */
-    if (B.driftLive) B.driftLive(driftLive());
-    /* Paint FIRST and decide afterwards, so the frame on which the round
-     * settles is the frame that is left on the screen. */
-    paint();
-    raf = live() ? requestAnimationFrame(tick) : 0;
   }
   function sync() {
     if (live()) { if (!raf) { tLast = performance.now(); raf = requestAnimationFrame(tick); } return; }
