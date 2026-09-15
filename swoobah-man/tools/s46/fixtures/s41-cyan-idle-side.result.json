@@ -1,0 +1,158 @@
+{
+  "schema": "s46-idle-measurement-v1",
+  "input": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s41\\cyan\\sheets\\idle-side.png",
+  "manifest": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s41\\cyan\\sheets\\sheets.json",
+  "record": "idle-side",
+  "figure": "cyan",
+  "skin": "side",
+  "frames": 30,
+  "fps": 30.0,
+  "alpha_threshold": 0.5,
+  "figure_height_px": 92,
+  "figure_height_board_px": 46.0,
+  "source_scale": 2.0,
+  "frame_silhouette_heights_px": [
+    91,
+    91,
+    90,
+    90,
+    89,
+    90,
+    89,
+    85,
+    85,
+    89,
+    89,
+    88,
+    89,
+    89,
+    90,
+    89,
+    89,
+    90,
+    90,
+    91,
+    90,
+    91,
+    87,
+    88,
+    92,
+    92,
+    92,
+    92,
+    92,
+    91
+  ],
+  "figure_height_method": "maximum frame height after Tukey upper-outlier rejection, alpha>0.5",
+  "declared_period_s": 1.0,
+  "measured_period_s": 1.0,
+  "period_error_ms": 0.0,
+  "period_autocorrelation_peak": 1.0,
+  "period_method": "mean-removed hip/lower-body horizontal-centroid circular autocorrelation",
+  "hip_amplitude_source_px": 0.794396,
+  "hip_amplitude_board_px": 0.397198,
+  "hip_amplitude_percent": 0.863474,
+  "head_amplitude_source_px": 0.038739,
+  "head_amplitude_board_px": 0.01937,
+  "head_amplitude_percent": 0.042108,
+  "head_lag_ms": 149.873068,
+  "head_lag_sign_convention": "positive = head follows hip",
+  "head_lag_correlation_quality": 0.481402,
+  "head_lag_fit_error": 0.518598,
+  "chain_method": "not supplied",
+  "chain_segment_count": 0,
+  "chain_tracks_supplied": 0,
+  "chain_segments": [],
+  "chain_phase_delays_ms": [],
+  "chain_amplitude_ratios": [],
+  "max_landmark_step_source_px": 3.314572,
+  "max_landmark_step_board_px": 1.657286,
+  "max_landmark_step_percent": 3.602795,
+  "max_landmark_step_frame": 22,
+  "max_landmark_step_track": "head",
+  "max_silhouette_step_source_px": 3.827289,
+  "max_silhouette_step_board_px": 1.913645,
+  "max_silhouette_step_percent": 4.160097,
+  "max_silhouette_step_frame": 22,
+  "max_silhouette_step_edge": "symmetric Hausdorff",
+  "silhouette_step_method": "symmetric Hausdorff distance between subpixel alpha=0.5 silhouette-boundary crossings",
+  "matte_Lstar_max": 99.755165,
+  "matte_Lstar_p99_9": 99.408149,
+  "full_opaque_Lstar_max": 99.755165,
+  "full_opaque_Lstar_p99_9": 99.408149,
+  "matte_Lstar_max_frame_x_y": [
+    12,
+    68,
+    90
+  ],
+  "full_opaque_Lstar_max_frame_x_y": [
+    12,
+    68,
+    90
+  ],
+  "emissive_exclusion_method": "heuristic: exclude opaque pixels only when L*>90 and sRGB saturation>0.20",
+  "ground_row_px": 104,
+  "pixels_on_ground_row": 0,
+  "pixels_below_ground_row": 0,
+  "loop_seam_centroid_delta_source_px": 0.654901,
+  "loop_seam_centroid_delta_board_px": 0.32745,
+  "loop_seam_error_percent": 0.711849,
+  "checks": {
+    "period_target": {
+      "verdict": "FAIL",
+      "actual": 1.0,
+      "target": "1.70 s +/- 0.15 s"
+    },
+    "declared_vs_measured_period": {
+      "verdict": "PASS",
+      "actual": 0.0,
+      "target": "absolute error <= 150 ms"
+    },
+    "hip_amplitude": {
+      "verdict": "FAIL",
+      "actual": 0.863474,
+      "target": "2.7% +/- 0.5% H"
+    },
+    "head_amplitude": {
+      "verdict": "FAIL",
+      "actual": 0.042108,
+      "target": "1.5% +/- 0.4% H"
+    },
+    "head_follows_hip": {
+      "verdict": "PASS",
+      "actual": 149.873068,
+      "target": "positive 100-150 ms"
+    },
+    "independent_chain_segments": {
+      "verdict": "FAIL",
+      "actual": 0,
+      "target": ">= 6"
+    },
+    "landmark_step": {
+      "verdict": "FAIL",
+      "actual": 3.602795,
+      "target": "< 0.5% H"
+    },
+    "silhouette_boundary_step": {
+      "verdict": "FAIL",
+      "actual": 4.160097,
+      "target": "< 0.5% H"
+    },
+    "matte_lstar": {
+      "verdict": "FAIL",
+      "actual": 99.755165,
+      "target": "< 85"
+    },
+    "pixels_below_ground": {
+      "verdict": "PASS",
+      "actual": 0,
+      "target": "0"
+    },
+    "loop_seam": {
+      "verdict": "FAIL",
+      "actual": 0.711849,
+      "target": "frame 0 vs last silhouette-centroid delta < 0.5% H"
+    }
+  },
+  "verdict": "FAIL"
+}

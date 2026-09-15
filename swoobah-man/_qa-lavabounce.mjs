@@ -123,11 +123,10 @@ const RIM_FRAC = 0.30, CENTRE_FRAC = 0.40, HUE_CAP_DEG = 25;
  *      target hue is 146 deg. At the bounded chroma that target is a* -21.8 / b* +14.7 — b* moves
  *      +17.7 and a* moves -1.8, i.e. THE WRONG WAY BY A WHISKER. An a* floor on a hue-capped rim
  *      is unreachable by construction, and the pass measured exactly that: da* -0.9.
- * So the restated assertions measure what a rim actually is: it gets WARMER (b*), it gets LIGHTER
- * (L*), and its hue turns TOWARD the ember. The floors sit near two thirds of what this build
- * measures — close enough to bite on a regression, far enough not to flake on a re-render — and
- * every row prints measured / floor / margin so the relationship is auditable. This build's
- * numbers are recorded in output/live-s41/README.md. */
+ * The original S43 assertions described a rim that gets WARMER (b*), gets LIGHTER (L*), and turns
+ * toward the ember. Their floors sat near two thirds of that build's measurements. S45 ruling #5
+ * below keeps L* as the floor but explicitly accepts the half-res lever's softened b* and hue result;
+ * every row prints the measurement and current guard so that cost remains auditable. */
 /* S45 · THE s38 FLOORS (see the header block). Each is 0.6 x the value this tree measures, the
  * same near-two-thirds rule the s41 mode has used since S43, so the row bites on a regression and
  * does not flake on the 0.1-0.2 run-to-run spread the three ROUND2 runs showed.
@@ -145,22 +144,22 @@ const GHOST_PARK = [[21, 10], [21, 18], [34, 10], [34, 18]];
 /* S45 · LEVER (a), THE RIM AT HALF RESOLUTION (Tim's ruling #5). The rim copy is now box-
  * downsampled 2:1 and drawn back up, which softens its edge INTO the cyan it fades over. Measured
  * on this tree against the S44 2x bake: dL* +2.9 -> +2.5, db* +0.2 -> +0.016, and the hue now turns
- * 1.9 deg AWAY from the ember where the guard allowed 0.5 of rounding room. The L* floor follows
+ * 1.9 deg AWAY from the ember where the old guard allowed 0.5 deg of rounding room. The L* floor follows
  * the 0.6 rule (+2.5 -> +1.5). The two guards are widened to what the lever measures, and THAT IS A
  * FINDING, NOT A FLOOR: on cyan the half-res rim is now a pure L* lift with no warmth left in it
- * (b* at the noise floor, hue 1.9 deg the wrong way). The row prints all three so the cost of the
- * lever stays on record; LB6 still caps the hue drift at 25 deg either way. */
+ * (b* at the noise floor, hue 1.9 deg the wrong way). The old no-reversal guard is recorded here as
+ * that FINDING; the row prints all three so the cost of the lever stays on record, and LB6 still
+ * caps the hue drift at 25 deg either way. */
 const LB4_L = 1.5;                // EXACT: pass on vs off on the rim band, normalised to s = 1 - dL* is
                                   // the load-bearing axis and this is its 0.6-derived floor (S43: +2.9,
                                   // S45 half-res rim: +2.5)
-/* S44 - b* IS A GUARD, NOT A FLOOR. VERDICT-4 residual 3 classed LB4's b* term as a reversal
- * guard: a hue-capped warm rim on a cyan body moves a* the WRONG way by construction and b* only
- * slightly, and the 21 deg cap left it at +0.3 on the 1x bake. The 2x bake (2d9dd554) resamples
- * the sheet to the display size and its softer edge measures just under +0.2 - three runs, pixel
- * identical, and baking the rim on the copy vs resampling the 2x rim gives the SAME pixels. A
- * floor re-derived to whatever a bake produces is not a floor, so the term is restated as what it
- * was always for: the warmth must not REVERSE (db* >= 0) and the hue must not turn AWAY from the
- * ember (>= -0.5 deg, the rounding room). The row prints the measured b* beside the words. */
+/* S44 - b* IS A GUARD, NOT A FLOOR. VERDICT-4 residual 3 originally classed LB4's b*
+ * term as a no-reversal guard: a hue-capped warm rim on a cyan body moves a* the WRONG way by
+ * construction and b* only slightly. The 21 deg cap left it at +0.3 on the 1x bake; the 2x bake
+ * (2d9dd554) resamples the sheet to the display size and its softer edge measures just under +0.2.
+ * S45 ruling #5 accepts the half-res lever's further softening explicitly: b* may sit 0.5 below
+ * the off-lava value and hue may move at most 3 deg away from the ember. These are guards around
+ * the accepted result, not warmth floors; the S45 block above records the old stricter finding. */
 const LB4_B_GUARD = -0.5, LB4_HUE_GUARD = -3.0;   // S45: were 0.0 / -0.5; half-res rim measured
                                                   // +0.016 / -1.9 deg (see the block above)
 const LB5_SWING = 0.35, LB5_FAR = 0.10;   // the flicker's own L* swing on that rim, and its ceiling
@@ -173,9 +172,9 @@ const LB5_SWING = 0.35, LB5_FAR = 0.10;   // the flicker's own L* swing on that 
  * pass, db* fell +0.6 -> +0.3. Raising the CHROMA bound to compensate was tried and made it worse
  * (|cos| is 0.98 there, so chroma amplifies the CYAN axis: db* -0.1 and the hue turned 5.5 deg
  * AWAY from the ember) - that experiment is recorded in js/xlplay.js beside the constant.
- * So the load-bearing axis for a hue-capped rim on a cyan body is L*, and the floors follow it:
- * LB4 keeps a small b* floor (the warmth must not vanish or reverse) and leans on dL*, and LB5
- * measures the flicker on L* - the flicker scales the rim's ALPHA, so it moves every axis in
+ * So the load-bearing axis for a hue-capped rim on a cyan body is L*. The S44 version kept a
+ * no-reversal b* guard and leaned on dL*; S45 ruling #5 softens that guard as recorded above.
+ * LB5 measures the flicker on L* - the flicker scales the rim's ALPHA, so it moves every axis in
  * proportion, and 15 % of dL* +2.9 is a swing you can weigh where 15 % of db* +0.3 is not. */
 const FLAT = process.argv.includes('--control=flat') || process.argv.includes('--flat');
 /* The clocks at which lavaBounceFlicker() sits on its own mean, inside one 4200 ms breath:
@@ -439,23 +438,24 @@ try {
        'near rim ' + rgb(rn.on) + ' (' + rn.px + 'px) vs far rim ' + rgb(rf.on) + ' (' + rf.px + 'px)' +
        ' · db* ' + sign(l3b) + ' · dL* ' + sign(l3L) + ' · da* ' + sign(lab(rn.on)[1] - lab(rf.on)[1]));
 
-    /* LB4 — EXACT on/off, on the rim band only, normalised to s = 1. Three claims, and the third
-     * is the one that says the warmth is the EMBER's and not just any brightening: the rim's hue
-     * must turn TOWARD the ember. */
+    /* LB4 — EXACT on/off, on the rim band only, normalised to s = 1. L* remains the floor. Under
+     * S45 ruling #5, b* may fall at most 0.5 below the off-lava value and hue may move at most 3 deg
+     * away from the ember; the row reports all three so the accepted softening stays visible. */
     const k = bn && bn.s > 0.02 ? 1 / bn.s : 0;
     const d4b = rn ? (lab(rn.on)[2] - lab(rn.off)[2]) * k : 0;
     const d4L = rn ? (lab(rn.on)[0] - lab(rn.off)[0]) * k : 0;
     const EMBER = [0xff, 0x6a, 0x2a];
     const toEmber = rn ? Math.abs(dh(rn.off, EMBER)) - Math.abs(dh(rn.on, EMBER)) : 0;
     ok('LB4', 'EXACT (RIM) — pass on vs off, same square, same frame, on the lava-facing rim: at full ' +
-              'proximity it is lighter (L* >= +' + LB4_L + ', the floor), its warmth does not reverse ' +
-              '(b* >= ' + LB4_B_GUARD.toFixed(1) + ', a guard) and its hue does not turn away from the ember (>= ' +
-              LB4_HUE_GUARD + ' deg, a guard)',
+              'proximity it is lighter (L* >= +' + LB4_L + ', the floor); b* falls no more than 0.5 below the off-lava value ' +
+              'and hue turns away by at most 3 deg — the half-res rim’s measured softening accepted by Tim’s ' +
+              'ruling 5, 2026-09-10; the old no-reversal guard is recorded as a FINDING in the header',
        !!rn && d4L >= LB4_L && d4b >= LB4_B_GUARD && toEmber >= LB4_HUE_GUARD,
        'rim @[' + NEAR + '] s=' + bn.s.toFixed(2) + ' ' + rn.px + 'px ' + rgb(rn.off) + ' -> ' + rgb(rn.on) +
        ' · dL* ' + sign(d4L) + ' (floor +' + LB4_L + ', margin ' + sign(d4L - LB4_L) + ')' +
-       ' · at s=1 db* ' + d4b.toFixed(3) + ' (guard, not a floor: >= ' + LB4_B_GUARD.toFixed(1) + ', no reversal)' +
-       ' · hue turned ' + sign(toEmber) + ' deg toward the ember (guard >= ' + LB4_HUE_GUARD + ')' +
+       ' · at s=1 db* ' + d4b.toFixed(3) + ' (accepted guard: no more than 0.5 below off-lava; >= ' + LB4_B_GUARD.toFixed(1) + ')' +
+       ' · hue movement toward ember ' + sign(toEmber) + ' deg (negative = away; accepted guard: away by at most 3 deg; >= ' + LB4_HUE_GUARD + ')' +
+       ' · acceptance: Tim ruling 5, 2026-09-10; old no-reversal guard remains a FINDING in the header' +
        ' · da* ' + sign(rn ? (lab(rn.on)[1] - lab(rn.off)[1]) * k : 0) + ' (NOT a floor)' +
        ' · far-side rim db* ' + sign(bn.far ? (lab(bn.far.on)[2] - lab(bn.far.off)[2]) * k : 0));
 

@@ -1,0 +1,283 @@
+{
+  "schema": "s46-idle-measurement-v2",
+  "input": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\tools\\s46\\fixtures\\known-pass.png",
+  "manifest": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\tools\\s46\\fixtures\\fixtures.json",
+  "record": "known-pass",
+  "figure": "synthetic-blob",
+  "skin": "known-pass",
+  "frames": 51,
+  "fps": 30.0,
+  "alpha_threshold": 0.5,
+  "figure_height_px": 179,
+  "figure_height_board_px": 179.0,
+  "source_scale": 1.0,
+  "frame_silhouette_heights_px": [
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    179
+  ],
+  "figure_height_method": "maximum frame height after Tukey upper-outlier rejection, alpha>0.5",
+  "declared_period_s": 1.7,
+  "measured_period_s": 1.7,
+  "period_error_ms": 0.0,
+  "period_autocorrelation_peak": 1.0,
+  "period_method": "mean-removed body-hip horizontal-centroid circular autocorrelation",
+  "hip_band_percent_from_ground": [
+    38.0,
+    58.0
+  ],
+  "hip_method": "float centroid of alpha weights in a silhouette-ground-anchored horizontal band",
+  "landmark_ground_row_px": 199.0,
+  "landmark_ground_method": "maximum alpha>0.5 silhouette bottom across frames plus one pixel row",
+  "head_band_percent_from_ground": [
+    70.0,
+    100.0
+  ],
+  "hip_amplitude_source_px": 4.748951,
+  "hip_amplitude_board_px": 4.748951,
+  "hip_amplitude_percent": 2.653045,
+  "head_amplitude_source_px": 2.749456,
+  "head_amplitude_board_px": 2.749456,
+  "head_amplitude_percent": 1.536009,
+  "head_lag_ms": 117.56927,
+  "head_lag_sign_convention": "positive = head follows hip",
+  "head_lag_correlation_quality": 0.972709,
+  "head_lag_fit_error": 0.027291,
+  "hem_band_1_lag_vs_body_hip_ms": 32.713117,
+  "hem_band_1_lag_target": "informational; expected approximately 50-110 ms",
+  "chain_method": "flat-color ID render",
+  "chain_segment_count": 6,
+  "chain_tracks_supplied": 6,
+  "chain_segments": [
+    {
+      "segment_index": 1,
+      "label": "#e64646",
+      "amplitude_source_px": 4.277554,
+      "amplitude_board_px": 4.277554,
+      "amplitude_percent_H": 2.389695,
+      "phase_delay_from_above_ms": 32.713117,
+      "amplitude_ratio_to_above": 0.884442,
+      "fit_error": 0.018778,
+      "correlation_quality": 0.981331,
+      "independently_moving": true
+    },
+    {
+      "segment_index": 2,
+      "label": "#eb912d",
+      "amplitude_source_px": 3.770125,
+      "amplitude_board_px": 3.770125,
+      "amplitude_percent_H": 2.106215,
+      "phase_delay_from_above_ms": 23.109689,
+      "amplitude_ratio_to_above": 0.881374,
+      "fit_error": 0.025363,
+      "correlation_quality": 0.97793,
+      "independently_moving": true
+    },
+    {
+      "segment_index": 3,
+      "label": "#dccd37",
+      "amplitude_source_px": 3.303717,
+      "amplitude_board_px": 3.303717,
+      "amplitude_percent_H": 1.845652,
+      "phase_delay_from_above_ms": 23.491565,
+      "amplitude_ratio_to_above": 0.876288,
+      "fit_error": 0.028771,
+      "correlation_quality": 0.972933,
+      "independently_moving": true
+    },
+    {
+      "segment_index": 4,
+      "label": "#50be5a",
+      "amplitude_source_px": 2.925291,
+      "amplitude_board_px": 2.925291,
+      "amplitude_percent_H": 1.634241,
+      "phase_delay_from_above_ms": 24.430907,
+      "amplitude_ratio_to_above": 0.885455,
+      "fit_error": 0.036311,
+      "correlation_quality": 0.967459,
+      "independently_moving": true
+    },
+    {
+      "segment_index": 5,
+      "label": "#4182e6",
+      "amplitude_source_px": 2.550543,
+      "amplitude_board_px": 2.550543,
+      "amplitude_percent_H": 1.424884,
+      "phase_delay_from_above_ms": 26.318193,
+      "amplitude_ratio_to_above": 0.871893,
+      "fit_error": 0.038063,
+      "correlation_quality": 0.962813,
+      "independently_moving": true
+    },
+    {
+      "segment_index": 6,
+      "label": "#a555dc",
+      "amplitude_source_px": 2.26286,
+      "amplitude_board_px": 2.26286,
+      "amplitude_percent_H": 1.264168,
+      "phase_delay_from_above_ms": 24.119838,
+      "amplitude_ratio_to_above": 0.887207,
+      "fit_error": 0.042619,
+      "correlation_quality": 0.959659,
+      "independently_moving": true
+    }
+  ],
+  "chain_phase_delays_ms": [
+    32.713117,
+    23.109689,
+    23.491565,
+    24.430907,
+    26.318193,
+    24.119838
+  ],
+  "chain_amplitude_ratios": [
+    0.884442,
+    0.881374,
+    0.876288,
+    0.885455,
+    0.871893,
+    0.887207
+  ],
+  "max_landmark_step_source_px": 0.752748,
+  "max_landmark_step_board_px": 0.752748,
+  "max_landmark_step_percent": 0.420529,
+  "max_landmark_step_frame": 2,
+  "max_landmark_step_track": "hip",
+  "max_landmark_step_method": "largest adjacent-frame displacement of float alpha-weighted landmark centroids; verdict-bearing",
+  "max_silhouette_step_source_px": 1.0,
+  "max_silhouette_step_board_px": 1.0,
+  "max_silhouette_step_percent": 0.558659,
+  "max_silhouette_step_frame": 1,
+  "max_silhouette_step_edge": "binary-pixel symmetric Hausdorff",
+  "silhouette_step_method": "symmetric Hausdorff distance between binary alpha>0.5 boundary pixels; pixel-quantized diagnostic",
+  "silhouette_step_quantum_source_px": 1.0,
+  "silhouette_step_quantum_board_px": 1.0,
+  "silhouette_step_quantum_percent_H": 0.558659,
+  "matte_Lstar_max": 53.868524,
+  "matte_Lstar_p99_9": 52.79595,
+  "full_opaque_Lstar_max": 53.868524,
+  "full_opaque_Lstar_p99_9": 52.79595,
+  "matte_Lstar_max_frame_x_y": [
+    0,
+    64,
+    31
+  ],
+  "full_opaque_Lstar_max_frame_x_y": [
+    0,
+    64,
+    31
+  ],
+  "emissive_exclusion_method": "heuristic: exclude opaque pixels only when L*>90 and sRGB saturation>0.20",
+  "ground_row_px": 205,
+  "pixels_on_ground_row": 0,
+  "pixels_below_ground_row": 0,
+  "loop_seam_centroid_delta_source_px": 0.425516,
+  "loop_seam_centroid_delta_board_px": 0.425516,
+  "loop_seam_error_percent": 0.237718,
+  "checks": {
+    "period_target": {
+      "verdict": "PASS",
+      "actual": 1.7,
+      "target": "1.70 s +/- 0.15 s"
+    },
+    "declared_vs_measured_period": {
+      "verdict": "PASS",
+      "actual": 0.0,
+      "target": "absolute error <= 150 ms"
+    },
+    "hip_amplitude": {
+      "verdict": "PASS",
+      "actual": 2.653045,
+      "target": "2.7% +/- 0.5% H"
+    },
+    "head_amplitude": {
+      "verdict": "PASS",
+      "actual": 1.536009,
+      "target": "1.5% +/- 0.4% H"
+    },
+    "head_follows_hip": {
+      "verdict": "PASS",
+      "actual": 117.56927,
+      "target": "positive 100-150 ms"
+    },
+    "independent_chain_segments": {
+      "verdict": "PASS",
+      "actual": 6,
+      "target": ">= 6"
+    },
+    "landmark_step": {
+      "verdict": "PASS",
+      "actual": 0.420529,
+      "target": "< 0.5% H"
+    },
+    "silhouette_boundary_step": {
+      "verdict": "INFO",
+      "actual": 0.558659,
+      "target": "pixel-quantized diagnostic; not used for verdict"
+    },
+    "matte_lstar": {
+      "verdict": "PASS",
+      "actual": 53.868524,
+      "target": "< 85"
+    },
+    "pixels_below_ground": {
+      "verdict": "PASS",
+      "actual": 0,
+      "target": "0"
+    },
+    "loop_seam": {
+      "verdict": "PASS",
+      "actual": 0.237718,
+      "target": "frame 0 vs last silhouette-centroid delta < 0.5% H"
+    }
+  },
+  "verdict": "PASS"
+}

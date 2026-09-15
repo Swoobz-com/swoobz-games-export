@@ -55,17 +55,35 @@ function listeningPids(port) {
   return [...pids];
 }
 function cmdline(pid) { try { return execSync(`powershell -NoProfile -Command "(Get-CimInstance Win32_Process -Filter \\"ProcessId=${pid}\\").CommandLine"`, { encoding: 'utf8' }).trim(); } catch (e) { return ''; } }
+function normalisePathText(v) { return String(v).replace(/\\/g, '/').replace(/\/{2,}/g, '/').toLowerCase(); }
+function commandTokens(commandLine) {
+  return (String(commandLine).match(/"[^"]*"|'[^']*'|\S+/g) || [])
+    .map((token) => normalisePathText(token.replace(/^(["'])|(["'])$/g, '')));
+}
+function serverCommandOwned(commandLine, gameDir = GAME, port = PORT) {
+  const tokens = commandTokens(commandLine);
+  const serve = normalisePathText(resolve(gameDir, 'serve.mjs'));
+  return tokens.includes(serve) && tokens.includes(String(port));
+}
 async function startServer() {
-  const folder = GAME.replace(/\\/g, '/').toLowerCase().split('/').pop();
   for (const pid of listeningPids(PORT)) {
-    const cl = cmdline(pid).replace(/\\/g, '/');
-    if (/serve\.mjs/.test(cl) && cl.toLowerCase().includes(folder)) { console.log(`hygiene: killing stale serve.mjs pid ${pid}`); try { process.kill(pid); } catch (e) { /* gone */ } await sleep(400); }
-    else throw new Error(`port ${PORT} held by pid ${pid} which is NOT this folder's serve.mjs (${cl})`);
+    const cl = cmdline(pid);
+    if (serverCommandOwned(cl)) { console.log(`hygiene: killing stale serve.mjs pid ${pid}`); try { process.kill(pid); } catch (e) { /* gone */ } await sleep(400); }
+    else throw new Error(`port ${PORT} held by pid ${pid} which is NOT this folder's absolute serve.mjs (${cl})`);
   }
   const srv = spawn(process.execPath, [resolve(GAME, 'serve.mjs'), String(PORT)], { cwd: GAME, stdio: 'ignore' });   // absolute path: the hygiene check reads it back from the command line
   for (let i = 0; i < 50; i++) { try { const r = await fetch(`http://127.0.0.1:${PORT}/boardxl.html`); if (r.ok) return srv; } catch (e) { /* not yet */ } await sleep(100); }
   throw new Error('serve.mjs did not come up on ' + PORT);
 }
+function hygieneSelfTest() {
+  const own = `node "${resolve(GAME, 'serve.mjs')}" ${PORT}`;
+  if (!serverCommandOwned(own)) throw new Error('absolute owned server was refused');
+  const foreign = resolve('C:/tmp/another-project/swoobah-man');
+  const command = `node "${resolve(foreign, 'serve.mjs')}" ${PORT}`;
+  if (serverCommandOwned(command)) throw new Error('same-basename foreign server was accepted');
+  console.log('self-test: absolute owned server -> accepted; same-basename different-dir pid -> refused');
+}
+if (args.includes('--self-test')) { hygieneSelfTest(); process.exit(0); }
 
 /* ── in-page: the hooks, installed before any game script ──────────────────────────────────── */
 function installHooks() {

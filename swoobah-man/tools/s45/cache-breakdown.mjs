@@ -18,7 +18,7 @@
  *   C · costs the four levers of HANDOFF S45 §3 by arithmetic on the measured records (PROJECTED);
  *   D · compares the drawn ghost rect (__ghostRect / __s41Drawn) with the record's cellW x cellH on
  *       >= 3 distinct squares — the "cache is at display size" claim.
- * Writes output/perf-s45/CACHE-BREAKDOWN.{json,md}. Touches no game file. No gate, no money.
+ * Writes output/perf-s45/CACHE-BREAKDOWN.{json,md}. Touches no game file or money. Table D exits nonzero when a cached population exists but its three-square size proof fails.
  */
 import { spawn, execSync } from 'node:child_process';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
@@ -33,6 +33,7 @@ const PORT = 5189;
 const OUT = resolve(GAME, 'output/perf-s45');
 const PLAY_MS = Number(process.env.PLAY_MS || 10000);
 const ONLY = process.argv[2] || 'both';
+const SELF_TEST = process.argv.includes('--self-test');
 const PLATFORMS = {
   desktop: { VW: 1600, VH: 900, DPR: 1, mobile: false },
   phone:   { VW: 412,  VH: 915, DPR: 2.625, mobile: true },
@@ -63,9 +64,10 @@ function killStaleServer() {
   }
 }
 const REPORT_MODE = process.argv[2] === 'report';
-if (!REPORT_MODE) killStaleServer();
-const server = REPORT_MODE ? null : spawn(process.execPath, [resolve(GAME, 'serve.mjs'), String(PORT)], { cwd: GAME, stdio: 'ignore' });
-await sleep(700);
+const NO_BROWSER = REPORT_MODE || SELF_TEST;
+if (!NO_BROWSER) killStaleServer();
+const server = NO_BROWSER ? null : spawn(process.execPath, [resolve(GAME, 'serve.mjs'), String(PORT)], { cwd: GAME, stdio: 'ignore' });
+if (server) await sleep(700);
 
 /* ── page-side readers (serialised by puppeteer; they read exports only) ─────────────────── */
 function readRecords() {
@@ -106,6 +108,52 @@ function readBoardKeys() {
   return info;
 }
 
+/* Track the LRU stamp from the instant each record is created. Creation itself sets `used`, so
+ * a post-play stamp alone cannot distinguish creation from a later request. Wrapping each record
+ * list's push captures that baseline before any later paint can advance it. */
+function installUseTracker() {
+  const C = window.SwoobahCastS41;
+  const T = window.__s45UseTracker = { baseline: Object.create(null), advanced: Object.create(null), timer: 0 };
+  const nativePush = Array.prototype.push;
+  const idOf = (prefix, d) => prefix + '|' + d.key;
+  function watchList(list, prefix) {
+    if (!list || list.__s45UseTracked) return;
+    Object.defineProperty(list, '__s45UseTracked', { value: true });
+    for (const d of list) T.baseline[idOf(prefix, d)] = d.used;
+    list.push = function () {
+      for (const d of arguments) {
+        const id = idOf(prefix, d);
+        T.baseline[id] = d.used;
+        delete T.advanced[id];
+      }
+      return nativePush.apply(this, arguments);
+    };
+  }
+  function watchRecord(rec, prefix) {
+    if (rec.__s45UseTracked) return;
+    Object.defineProperty(rec, '__s45UseTracked', { value: true });
+    if (rec.disp) { watchList(rec.disp, prefix); return; }
+    let list;
+    Object.defineProperty(rec, 'disp', { configurable: true, enumerable: true,
+      get: () => list, set: (v) => { list = v; watchList(list, prefix); } });
+  }
+  T.scan = function () {
+    const S = C.__sheets();
+    for (const fig in S) for (const clip in S[fig]) for (const skin in S[fig][clip]) {
+      const rec = S[fig][clip][skin], prefix = fig + '|' + clip + '/' + skin;
+      watchRecord(rec, prefix);
+      for (const d of rec.disp || []) {
+        const id = idOf(prefix, d);
+        if (!(id in T.baseline)) T.baseline[id] = d.used;
+        else if (d.used > T.baseline[id]) T.advanced[id] = true;
+      }
+    }
+  };
+  T.scan();
+  T.timer = setInterval(T.scan, 16);
+  return true;
+}
+
 /* ── one platform ────────────────────────────────────────────────────────────────────────── */
 async function runPlatform(name) {
   const { VW, VH, DPR, mobile } = PLATFORMS[name];
@@ -143,13 +191,14 @@ async function runPlatform(name) {
     res.boardxlMd5 = (() => { try { return execSync('md5sum js/boardxl.js js/xlplay.js', { cwd: GAME, encoding: 'utf8' }).trim(); } catch { return '?'; } })();
     res.built = await page.evaluate(readRecords);
     res.boardKeys = await page.evaluate(readBoardKeys);
+    await page.evaluate(installUseTracker);
 
     /* B · a real round on the page's own rAF loop, steered from inside the page */
     const clock0 = res.built.clockMs;
     await page.evaluate('window.SwoobahXLPlay.startRound()');
     await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
     await page.evaluate(`(function(){
-      var P = window.SwoobahXLPlay, dirs = ['right','down','left','up'], i = 0;
+      var P = window.SwoobahXLPlay, B = window.SwoobahBoardXL, dirs = ['right','down','left','up'], i = 0;
       P.setWant('right');
       window.__s45Steer = setInterval(function () {
         var p = P.__play(); var pl = p.player || p.thief || {};
@@ -161,20 +210,24 @@ async function runPlatform(name) {
           var d = P.__s41Drawn(g); if (!d) continue;
           var gh = P.__play().ghosts && P.__play().ghosts[g];
           window.__s45Samples.push({ g: g, figure: d.figure, clip: d.clip, skin: d.skin, key: d.disp && d.disp.key,
-            rect: d.rect, sq: d.sq, disp: d.disp, col: gh && gh.col, row: gh && gh.row, cellBoard: d.cellBoard, scale: d.scale });
+            rect: d.rect, sq: d.sq,
+            drift: B && B.view && B.view.w > 0 && B.view.baseW > 0 ? B.view.baseW / B.view.w : 1,
+            disp: d.disp, col: gh && gh.col, row: gh && gh.row, cellBoard: d.cellBoard, scale: d.scale });
         }
       }, 250);
     })()`);
     await sleep(PLAY_MS);
     const after = await page.evaluate(`(function(){
       clearInterval(window.__s45Steer); clearInterval(window.__s45Sampler);
-      var P = window.SwoobahXLPlay, p = P.__play();
-      return { samples: window.__s45Samples, clockMs: p.clockMs, running: P.roundRunning(),
+      var P = window.SwoobahXLPlay, p = P.__play(), T = window.__s45UseTracker;
+      if (T) { T.scan(); clearInterval(T.timer); }
+      return { samples: window.__s45Samples, usedAdvanced: T ? Object.keys(T.advanced) : [], clockMs: p.clockMs, running: P.roundRunning(),
                ghostRects: [0,1,2,3].map(function(i){ return P.__ghostRect(i); }),
                drawn: [0,1,2,3].map(function(i){ var d = P.__s41Drawn(i); return d && { figure: d.figure, clip: d.clip, rect: d.rect, sq: d.sq, disp: d.disp, cellBoard: d.cellBoard }; }) };
     })()`);
     res.play = { ms: PLAY_MS, clock0, clock1: after.clockMs, running: after.running, ghostRects: after.ghostRects, drawnAtEnd: after.drawn };
     res.samples = after.samples;
+    res.usedAdvanced = after.usedAdvanced;
     res.afterPlay = await page.evaluate(readRecords);
     res.afterCensus = res.afterPlay.census;
     /* the paint's own cost, synchronously: N repaints of the current state through the page's two
@@ -206,7 +259,7 @@ function recBytes(sh, d, rimHalf) {
   return { copy, rim, total: copy + rim };
 }
 const leversOn = (census) => !!(census && census.levers && (census.levers.rimHalf || census.levers.lazyOneShots || census.levers.bucketRatio > 1));
-const BUDGET_MB = 60, BUDGET_FIGURES = 6;
+const BUDGET_MB = 60, BUDGET_FIGURES = 6, MIN_DISPLAY_SIZE_SQUARES = 3;
 function tableA(built) {
   const figs = {};
   for (const fig in built.figures) {
@@ -234,21 +287,29 @@ function tableA(built) {
            meanPerFigureMb: meanMb, sixFigureMb: MB(totalBytes / Math.max(1, n) * BUDGET_FIGURES), budgetMb: BUDGET_MB, perFigureBudgetMb: BUDGET_MB / BUDGET_FIGURES,
            underBudget: totalBytes / Math.max(1, n) * BUDGET_FIGURES < BUDGET_MB * 1048576 };
 }
+function peakPopulation(res) {
+  const before = tableA(res.built), after = tableA(res.afterPlay);
+  const afterIsPeak = after.totalBytes >= before.totalBytes;
+  return { before, after, peak: { ...(afterIsPeak ? after : before), population: afterIsPeak ? 'afterPlay' : 'beforePlay' } };
+}
+function recordKey(fig, sh, d) { return fig + '|' + sh.clip + '/' + sh.skin + '|' + d.key; }
 function tableB(res) {
-  const out = {};
+  const out = {}, advanced = new Set(res.usedAdvanced || []);
   const sampled = new Set(res.samples.filter((s) => s.key).map((s) => s.figure + '|' + s.clip + '/' + s.skin + '|' + s.key));
   for (const fig in res.afterPlay.figures) {
     const F = res.afterPlay.figures[fig]; let built = 0, touched = 0, bBuilt = 0, bTouched = 0; const keysTouched = new Set(), keysBuilt = new Set(), sheetsTouched = new Set(); let sampledCount = 0;
     for (const sh of F.sheets) for (const d of sh.disp) {
       if (!d.img) continue;
-      const b = recBytes(sh, d, false).total; built += 1; bBuilt += b; keysBuilt.add(d.cellW);
-      const hit = d.used > res.play.clock0;
+      const id = recordKey(fig, sh, d), b = recBytes(sh, d, false).total; built += 1; bBuilt += b; keysBuilt.add(d.cellW);
+      const sampledHit = sampled.has(id);
+      const hit = advanced.has(id);
       if (hit) { touched += 1; bTouched += b; keysTouched.add(d.cellW); sheetsTouched.add(sh.clip + '/' + sh.skin); }
-      if (sampled.has(fig + '|' + sh.clip + '/' + sh.skin + '|' + d.key)) sampledCount += 1;
+      if (sampledHit) sampledCount += 1;
     }
     out[fig] = { recordsBuilt: built, recordsTouched: touched, bytesBuilt: bBuilt, bytesTouched: bTouched, mbBuilt: MB(bBuilt), mbTouched: MB(bTouched),
-                 keysBuilt: keysBuilt.size, keysTouched: keysTouched.size, keysTouchedList: [...keysTouched].sort((a, b) => a - b),
-                 sheetsTouched: [...sheetsTouched].sort(), recordsSeenBySampler: sampledCount };
+                 keysBuilt: keysBuilt.size, keysTouched: keysTouched.size, keysTouchedList: [...keysTouched].sort((x, y) => x - y),
+                 sheetsTouched: [...sheetsTouched].sort(), recordsSeenBySampler: sampledCount,
+                 touchRule: 'record counted only when its used stamp advanced beyond the baseline captured at creation (or at play start for an existing record)' };
   }
   return out;
 }
@@ -297,29 +358,95 @@ function tableC(res, A) {
   return out;
 }
 function displaySizeCheck(res) {
-  /* D · drawn rect vs record size on distinct squares */
+  /* D · drawn rect vs record size on >= 3 DISTINCT cached-path board squares. Multiple figures or
+   * repeated 4 Hz samples on one coordinate are one square; direct-path samples do not count. */
   const seen = new Map();
-  for (const s of res.samples) {
-    if (!s.disp || !s.rect) continue;
-    const k = s.figure + '@' + s.col + ',' + s.row; if (seen.has(k)) continue;
-    const direct = { w: s.cellBoard[0] * s.sq / res.boardKeys.tileBoardPx, h: s.cellBoard[1] * s.sq / res.boardKeys.tileBoardPx };
-    /* S45 (c): the drawn rect is the REQUESTED size; the record is the bucket's reference size, so
-     * the blit scale rect/record must sit in (1/1.07, 1] - a shrink of at most 6.54 %, never an
-     * upscale. With the levers off the two are equal (scale 1). */
-    const scaleW = s.rect[2] / s.disp.cellW, scaleH = s.rect[3] / s.disp.cellH;
-    const okScale = scaleW <= 1 + 1e-9 && scaleW > 1 / 1.07 - 1e-9 && scaleH <= 1 + 1e-9 && scaleH > 1 / 1.07 - 0.02;
-    seen.set(k, { figure: s.figure, square: [s.col, s.row], sq: s.sq, rectW: s.rect[2], rectH: s.rect[3], recW: s.disp.cellW, recH: s.disp.cellH,
-                  scaleW: Math.round(scaleW * 10000) / 10000, errPct: Math.round((1 - scaleW) * 10000) / 100,
-                  match: okScale, exact: s.rect[2] === s.disp.cellW && s.rect[3] === s.disp.cellH,
-                  directW: Math.round(direct.w * 100) / 100, directH: Math.round(direct.h * 100) / 100 });
+  const drift = Number(res.boardKeys && res.boardKeys.view && res.boardKeys.view.drift) || 1;
+  const tile = Number(res.boardKeys && res.boardKeys.tileBoardPx);
+  const census = (res.afterPlay && res.afterPlay.census) || (res.built && res.built.census) || {};
+  const configuredRatio = Number(census.levers && census.levers.bucketRatio);
+  const bucketRatio = Number.isFinite(configuredRatio) && configuredRatio > 1 ? configuredRatio : 1;
+  for (const s of res.samples || []) {
+    if (!s || !s.disp || !s.rect || !Number.isInteger(s.col) || !Number.isInteger(s.row)) continue;
+    const k = s.col + ',' + s.row;
+    const numeric = Array.isArray(s.cellBoard) && s.cellBoard.length >= 2 && Array.isArray(s.rect) && s.rect.length >= 4 &&
+      Number.isFinite(tile) && tile > 0 && Number.isFinite(s.sq) && Number.isFinite(s.cellBoard[0]) && Number.isFinite(s.cellBoard[1]) &&
+      Number.isFinite(s.rect[2]) && Number.isFinite(s.rect[3]) && Number.isFinite(s.disp.cellW) && Number.isFinite(s.disp.cellH);
+    const sampleDrift = Number.isFinite(s.drift) && s.drift > 0 ? s.drift : drift;
+    const expectedW = numeric ? Math.max(1, Math.round(s.cellBoard[0] * (s.sq * sampleDrift / tile))) : NaN;
+    const expectedH = numeric ? Math.max(1, Math.round(s.cellBoard[1] * expectedW / s.cellBoard[0])) : NaN;
+    const expectedRefW = numeric ? (() => {
+      if (!(bucketRatio > 1)) return expectedW;
+      const bucket = Math.floor(Math.log(expectedW) / Math.log(bucketRatio));
+      const ref = Math.ceil(Math.pow(bucketRatio, bucket + 1)) - 1;
+      return ref < expectedW ? expectedW : ref;
+    })() : NaN;
+    const expectedRecH = numeric ? Math.max(1, Math.round(s.cellBoard[1] * expectedRefW / s.cellBoard[0])) : NaN;
+    const expectedKey = numeric ? expectedRefW + 'x' + expectedRecH : '';
+    const scaleW = numeric ? expectedW / s.disp.cellW : NaN;
+    /* Exact twins of s41DispReqW, s41DispRefW, s41DispHeight, and s41DispStart's key. */
+    const sizeEqual = numeric && s.rect[2] === expectedW && s.rect[3] === expectedH &&
+      s.disp.cellW === expectedRefW && s.disp.cellH === expectedRecH && s.disp.key === expectedKey;
+    const okScale = sizeEqual && expectedW <= expectedRefW && (bucketRatio > 1 ? expectedRefW / expectedW < bucketRatio : expectedRefW === expectedW);
+    const row = { figure: s.figure, square: [s.col, s.row], sq: s.sq, rectW: s.rect[2], rectH: s.rect[3], recW: s.disp.cellW, recH: s.disp.cellH,
+      scaleW: Number.isFinite(scaleW) ? Math.round(scaleW * 10000) / 10000 : null,
+      errPct: Number.isFinite(scaleW) ? Math.round((1 - scaleW) * 10000) / 100 : null,
+      match: sizeEqual && okScale, sizeEqual, exact: numeric && expectedW === s.disp.cellW && expectedH === s.disp.cellH,
+      directW: expectedW, directH: expectedH };
+    const prior = seen.get(k);
+    if (!prior) seen.set(k, row);
+    else {
+      prior.match = prior.match && row.match; prior.sizeEqual = prior.sizeEqual && row.sizeEqual;
+      prior.exact = prior.exact && row.exact;
+    }
   }
   const rows = [...seen.values()];
-  const cached = res.samples.filter((s) => s.rect).length, withDisp = res.samples.filter((s) => s.rect && s.disp).length;
-  const errs = rows.map((r) => r.errPct);
-  return { squares: rows.slice(0, 12), distinctSquares: rows.length, allMatch: rows.every((r) => r.match), exactCount: rows.filter((r) => r.exact).length,
+  const cached = (res.samples || []).filter((s) => s && s.rect).length;
+  const withDisp = (res.samples || []).filter((s) => s && s.rect && s.disp).length;
+  const errs = rows.map((r) => r.errPct).filter(Number.isFinite);
+  const coverageOk = rows.length >= MIN_DISPLAY_SIZE_SQUARES;
+  return { squares: rows.slice(0, 12), distinctSquares: rows.length, requiredDistinctSquares: MIN_DISPLAY_SIZE_SQUARES, coverageOk,
+           allMatch: coverageOk && rows.every((r) => r.match), exactCount: rows.filter((r) => r.exact).length,
            maxErrPct: errs.length ? Math.max(...errs) : 0, minErrPct: errs.length ? Math.min(...errs) : 0,
-           samplesWithRect: cached, samplesOnCachedPath: withDisp };
+           samplesWithRect: cached, samplesOnCachedPath: withDisp,
+           coverageNote: coverageOk ? `${rows.length} distinct cached-path squares (minimum ${MIN_DISPLAY_SIZE_SQUARES})`
+             : `FAIL: ${rows.length} distinct cached-path squares; minimum ${MIN_DISPLAY_SIZE_SQUARES} required` };
 }
+function displaySizeVerdict(A, D) {
+  if (!A || !(A.totalBytes > 0)) return 'NOT_APPLICABLE';
+  return D && D.distinctSquares >= MIN_DISPLAY_SIZE_SQUARES && D.allMatch ? 'PASS' : 'FAIL';
+}
+
+function selfTest() {
+  const MB_BYTES = 1048576;
+  const snapshot = (rows) => {
+    const disp = rows.map((r) => ({ key: r.key, cellW: r.bytes / 4, cellH: 1, img: true, rim: false, rimW: 0, rimH: 0, used: r.used }));
+    const totalBytes = rows.reduce((n, r) => n + r.bytes, 0);
+    return { clockMs: 0, census: { totalBytes, totalMb: MB(totalBytes) }, figures: { cyan: { sheets: [
+      { clip: 'idle', skin: 'U', frames: 1, cell: [2, 1], cellBoard: [1, 1], srcRim: false, disp }
+    ] } } };
+  };
+  const built = snapshot([{ key: 'pre', bytes: 9 * MB_BYTES, used: 10 }]);
+  const afterPlay = snapshot([
+    { key: 'pre', bytes: 9 * MB_BYTES, used: 20 },
+    { key: 'lazy', bytes: 2 * MB_BYTES, used: 30 },
+  ]);
+  const base = { built, afterPlay, usedAdvanced: ['cyan|idle/U|pre'], samples: [], boardKeys: { tileBoardPx: 1 } };
+  const populations = peakPopulation(base);
+  if (populations.before.sixFigureMb !== 54 || populations.after.sixFigureMb !== 66 ||
+      populations.peak.population !== 'afterPlay' || populations.peak.underBudget) {
+    throw new Error('60 MB verdict did not use the 66 MB post-play peak');
+  }
+  console.log('cache 54 MB pre / 66 MB post → over budget');
+  if (tableB(base).cyan.recordsTouched !== 1) throw new Error('creation-only lazy record counted as touched');
+  const advanced = { ...base, usedAdvanced: [...base.usedAdvanced, 'cyan|idle/U|lazy'] };
+  if (tableB(advanced).cyan.recordsTouched !== 2) throw new Error('used advancement after lazy creation was not counted');
+  console.log('cache touched → used advanced after creation; creation alone not counted');
+  const D = displaySizeCheck({ samples: [], boardKeys: { tileBoardPx: 1 } });
+  if (D.allMatch || D.coverageOk) throw new Error('zero cached-path samples passed the size check');
+  console.log('0 samples → FAIL');
+}
+if (SELF_TEST) { selfTest(); process.exit(0); }
 
 /* ── run ─────────────────────────────────────────────────────────────────────────────────── */
 const REPORT_ONLY = ONLY === 'report';
@@ -331,19 +458,24 @@ try {
     if (ONLY !== 'both' && ONLY !== name) continue;
     console.log('==', name);
     const res = await runPlatform(name);
-    const A = tableA(res.built);
+    const populations = peakPopulation(res), A = populations.peak, D = displaySizeCheck(res);
+    D.verdict = displaySizeVerdict(A, D);
     const r = { viewport: res.viewport, readyS: res.readyS, errors: res.errors, census: res.built.census, boardKeys: res.boardKeys,
-                A, B: tableB(res), C: tableC(res, A), D: displaySizeCheck(res), play: res.play,
+                A, ABefore: populations.before, AAfter: populations.after,
+                B: tableB(res), C: tableC(res, A), D, play: res.play,
                 afterPlayCensusMb: res.afterCensus.totalMb, afterCensus: res.afterCensus, samplesN: res.samples.length,
                 warmS: res.warmS, warmCopiesS: res.warmCopiesS, repaint: res.repaint, boardxlMd5: res.boardxlMd5 };
     report.platforms[name] = r;
-    console.log(name, 'census', res.built.census.totalMb, 'MB · summed', A.totalMb, 'MB · match', A.censusMatch, '· samples', res.samples.length, '· ready', res.readyS.toFixed(1), 's');
+    console.log(name, 'census before/after', res.built.census.totalMb, '/', res.afterCensus.totalMb, 'MB · budgeted peak', A.population, A.totalMb, 'MB · match', A.censusMatch, '· samples', res.samples.length, '· ready', res.readyS.toFixed(1), 's');
     console.log('   lever b: syncBuilds', res.afterCensus.syncBuilds, 'oneShotSync', res.afterCensus.oneShotSync, 'async', res.afterCensus.oneShotAsync, 'queued', res.afterCensus.oneShotQueued, 'buildMax', res.afterCensus.shotBuildMsMax, 'sliceMax', res.afterCensus.shotSliceMsMax);
     for (const fig in A.figures) console.log('  ', fig, 'records', A.figures[fig].records, 'keys', A.figures[fig].keys, 'MB', A.figures[fig].totalMb, 'per-size', JSON.stringify(A.figures[fig].perSizeMb), '· touched', r.B[fig].recordsTouched + '/' + r.B[fig].recordsBuilt);
   }
 } finally {
   try { if (server) server.kill(); } catch {}
 }
+const displaySizeFailures = Object.entries(report.platforms).filter(([, r]) => displaySizeVerdict(r.A, r.D) === 'FAIL').map(([name]) => name);
+report.tableDVerdict = displaySizeFailures.length ? 'FAIL' : 'PASS';
+report.tableDFailures = displaySizeFailures;
 if (!REPORT_ONLY) writeFileSync(resolve(OUT, 'CACHE-BREAKDOWN.json'), JSON.stringify(report, null, 1));
 
 /* ── the markdown ────────────────────────────────────────────────────────────────────────── */
@@ -360,11 +492,11 @@ for (const name in report.platforms) {
   if (bk.reachable) L.push(`Board: ${bk.walkable} walkable squares, cellPx ${bk.cellPxMin.toFixed(2)}–${bk.cellPxMax.toFixed(2)}, tileBoardPx ${bk.tileBoardPx}, drift factor ${bk.view.drift.toFixed(4)}; key widths the board asks for: ` + Object.entries(bk.keys).map(([f, k]) => f + ' ' + Object.keys(k).join('/')).join(' · ') + `. Cache rule: a width caches only if <= cell/2 (maxRatio ${r.census.maxRatio}).`);
   else L.push('Board key derivation NOT reachable from the page (B.MOVE / B.view / __cellPx missing).');
   if (r.census.levers) L.push(`Levers on this page: arg ${JSON.stringify(r.census.levers.arg)} → rim half-res ${r.census.levers.rimHalf}, one-shots lazy ${r.census.levers.lazyOneShots}, bucket ratio ${r.census.levers.bucketRatio}` + (r.census.levers.bucketRatio > 1 ? ' (record widths = the buckets\' reference widths; a blit shrinks by < 6.54 %, see D)' : '') + '.');
-  L.push(`Census (engine): ${r.census.totalMb} MB, built ${r.census.built}; summed from records: ${r.A.totalMb} MB (exact match: ${r.A.censusMatch}). After ${PLAY_MS / 1000} s play: ${r.afterPlayCensusMb} MB` +
+  L.push(`Census before play (engine): ${r.census.totalMb} MB, built ${r.census.built}; after ${PLAY_MS / 1000} s play: ${r.afterPlayCensusMb} MB. Budgeted peak population: ${r.A.population || 'legacy pre-play'} at ${r.A.totalMb} MB (record sum matches that census: ${r.A.censusMatch})` +
     (r.afterCensus && r.afterCensus.oneShotSync !== undefined ? ` (one-shot first uses during play: ${r.afterCensus.oneShotSync} built synchronously, ${r.afterCensus.oneShotAsync} fell to the async build)` : '') + '.');
   if (r.warmS !== undefined) L.push(`Cache build (wall, the harness warm = the game's board scan started all at once): copies ${r.warmCopiesS.toFixed(2)} s, copies + rims ${r.warmS.toFixed(2)} s; page ready ${r.readyS.toFixed(1)} s. Synchronous repaint cost after play (60 repaints in-page, board + cast; NOT a frame-time histogram): mean ${r.repaint.mean} / p50 ${r.repaint.p50} / p95 ${r.repaint.p95} / max ${r.repaint.max} ms.` + (r.boardxlMd5 ? ` Tree at measurement: ${r.boardxlMd5.replace(/\s+/g, ' ')}.` : ''));
-  if (r.A.sixFigureMb !== undefined) L.push(`Per figure mean ${r.A.meanPerFigureMb} MB → six figures PROJECTED ${r.A.sixFigureMb} MB vs the ${r.A.budgetMb} MB budget: ${r.A.underBudget ? 'UNDER' : 'OVER'} (per-figure budget ${r.A.perFigureBudgetMb} MB).`);
-  L.push(''); L.push('### Table A — per figure per size (Tim\'s unit) and per figure');
+  if (r.A.sixFigureMb !== undefined) L.push(`Peak-population per figure mean ${r.A.meanPerFigureMb} MB → six figures PROJECTED ${r.A.sixFigureMb} MB vs the ${r.A.budgetMb} MB budget: ${r.A.underBudget ? 'UNDER' : 'OVER'} (per-figure budget ${r.A.perFigureBudgetMb} MB).`);
+  L.push(''); L.push(`### Table A — per figure per size and per figure at the budgeted peak population (${r.A.population || 'legacy pre-play'})`);
   for (const fig in r.A.figures) {
     const F = r.A.figures[fig];
     const cf = r.census.figures && r.census.figures[fig];
@@ -379,7 +511,7 @@ for (const name in report.platforms) {
       for (const row of F.rows.filter((x) => x.w === mid)) L.push(`| ${row.sheet} | ${row.frames} | ${MB(row.copyBytes)} MB | ${row.rimBytes ? MB(row.rimBytes) + ' MB' : '—'} | ${MB(row.bytes)} MB |`);
     } else L.push('No display records: every board width is above cell/2, the paint takes the direct 2x blit (cache 0 MB; the shrink is done per frame by the compositor).');
   }
-  L.push(''); L.push(`### Table B — touched in ${PLAY_MS / 1000} s of live play vs built by the scan (LRU stamp \`used\` > clock at round start; sampler at 4 Hz as cross-check)`);
+  L.push(''); L.push('### Table B — touched in ' + (PLAY_MS / 1000) + ' s of live play vs built (counted only when the record’s used stamp advanced beyond its creation/play-start baseline; the 4 Hz sampler is a cross-check only)');
   L.push(''); L.push('| figure | records built | records touched | keys built | keys touched (widths) | MB built | MB touched | sheets touched | records seen by sampler |'); L.push('|---|---|---|---|---|---|---|---|---|');
   for (const fig in r.B) { const b = r.B[fig]; L.push(`| ${fig} | ${b.recordsBuilt} | ${b.recordsTouched} | ${b.keysBuilt} | ${b.keysTouched} (${b.keysTouchedList.join('/')}) | ${b.mbBuilt} | ${b.mbTouched} | ${b.sheetsTouched.join(', ') || '—'} | ${b.recordsSeenBySampler} |`); }
   L.push(`Round still running at the end: ${r.play.running}; play clock ${r.play.clock0} -> ${r.play.clock1} ms; ${r.samplesN} sampler rows.`);
@@ -398,10 +530,11 @@ for (const name in report.platforms) {
     L.push(''); L.push('### Table C — not projected: the levers are APPLIED on this page; Table A is the measurement. The pre-lever projection for the same board is in `CACHE-BREAKDOWN-before-levers.md` Table C.');
   }
   L.push('(d) 1.5x source on the phone, per figure: ' + Object.entries(r.C.figures).map(([f, c]) => `${f} 2x source ${c.d_source.src2xMb} MB -> 1.5x ${c.d_source.src15xMb} MB`).join('; ') + '. On this platform the display cache holds ' + r.A.totalMb + ' MB, so (d) moves the SOURCE footprint, not the cache — see the cache rule above.');
-  L.push(''); L.push('### D — is the cache at display size? drawn rect (w x h) vs the record\'s cellW x cellH' + (leversOn(r.census) && r.census.levers.bucketRatio > 1 ? ' — under lever (c) the record is the bucket\'s reference width and the blit SHRINKS it by < 6.54 %; "ok" = scale in (1/1.07, 1]' : ''));
-  L.push(''); L.push('| figure | square | sq px | drawn rect w x h | record w x h | scale w | error % | ok | direct (unrounded) w x h |'); L.push('|---|---|---|---|---|---|---|---|---|');
+  L.push(''); L.push('### D — is the cache at display size? At least ' + MIN_DISPLAY_SIZE_SQUARES + ' distinct cached-path board squares; repeated figures/samples on one coordinate count once. The drawn rect must equal the numerically expected requested size, and the record height/key must equal its expected size' + (leversOn(r.census) && r.census.levers.bucketRatio > 1 ? '; under lever (c) the record is the bucket\'s reference width and the blit SHRINKS it by < 6.54 %' : '') + '.');
+  L.push(''); L.push('| figure | square | sq px | drawn rect w x h | record w x h | scale w | error % | ok | expected requested w x h |'); L.push('|---|---|---|---|---|---|---|---|---|');
   for (const s of r.D.squares) L.push(`| ${s.figure} | ${s.square.join(',')} | ${s.sq.toFixed(2)} | ${s.rectW}x${s.rectH} | ${s.recW}x${s.recH} | ${s.scaleW} | ${s.errPct} | ${s.match ? 'yes' : 'NO'} | ${s.directW}x${s.directH} |`);
-  L.push(`${r.D.distinctSquares} distinct squares sampled, all within the rule: ${r.D.allMatch}; ${r.D.exactCount} of them drawn 1:1 (the reference widths); scale error ${r.D.minErrPct}–${r.D.maxErrPct} %; ${r.D.samplesOnCachedPath} of ${r.D.samplesWithRect} sampled blits went through a cached record.`);
+  const dVerdict = r.D.verdict || displaySizeVerdict(r.A, r.D);
+  L.push(`Table D verdict: **${dVerdict}**. ${r.D.distinctSquares} distinct integer board squares sampled, all within the rule: ${r.D.allMatch}; coverage: ${r.D.coverageNote || (r.D.samplesOnCachedPath ? 'cached-path samples present' : 'FAIL: zero samples on the cached path')}; ${r.D.exactCount} drawn 1:1; scale error ${r.D.minErrPct}–${r.D.maxErrPct} %; ${r.D.samplesOnCachedPath} of ${r.D.samplesWithRect} sampled blits used a cached record.`);
 }
 /* findings that follow from the numbers alone */
 L.push(''); L.push('## Findings (from the measured numbers)');
@@ -422,7 +555,9 @@ for (const name in report.platforms) {
     const under = F.sizes.filter((s) => s.underTarget).length;
     L.push(`- ${name} ${fig}: ${F.records} records over ${F.keys} sizes = ${F.totalMb} MB; ${under}/${F.sizes.length} sizes under Tim's 1 MB per-figure-per-size target (largest size ${F.sizes[F.sizes.length - 1].w} px: ${F.sizes[F.sizes.length - 1].mb} MB); rim share ${F.rimShare} %.`);
   }
-  if (r.A.sixFigureMb !== undefined && r.A.totalBytes) L.push(`- ${name}: six figures PROJECTED ${r.A.sixFigureMb} MB vs the ${r.A.budgetMb} MB budget → ${r.A.underBudget ? 'UNDER' : 'OVER'}.`);
+  if (r.A.sixFigureMb !== undefined && r.A.totalBytes) L.push(`- ${name}: peak-population six figures PROJECTED ${r.A.sixFigureMb} MB vs the ${r.A.budgetMb} MB budget → ${r.A.underBudget ? 'UNDER' : 'OVER'}.`);
 }
+L.push(''); L.push(`Overall Table D verdict: **${report.tableDVerdict}**${displaySizeFailures.length ? ' — failed platforms: ' + displaySizeFailures.join(', ') : ''}.`);
 writeFileSync(resolve(OUT, 'CACHE-BREAKDOWN.md'), L.join('\n') + '\n');
-console.log('wrote', resolve(OUT, 'CACHE-BREAKDOWN.md'));
+console.log('wrote', resolve(OUT, 'CACHE-BREAKDOWN.md'), '· Table D', report.tableDVerdict);
+if (report.tableDVerdict === 'FAIL') process.exitCode = 1;

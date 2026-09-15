@@ -1,16 +1,14 @@
 /* S45 round 3 — the VISUAL-IDENTITY instrument for candidate A + the path-light layer vs HEAD.
  *
- *   node tools/s45/_visual-diff.mjs pinned      # (a) pinned-clock dumps, both casts, cam 0 and cam 3750, vs HEAD + vs px-HEAD.bin
- *   node tools/s45/_visual-diff.mjs live        # (b) 6 trace frames x 2 casts, HEAD vs NEW, crops of the thief and a ghost near magma
- *   node tools/s45/_visual-diff.mjs drift       # (c) one 15 s drift cycle, layer vs direct: rebuild count, light position error
- *   node tools/s45/_visual-diff.mjs all
+ *   HEAD_DIR=<head> NEW_DIR=<new> node tools/s45/_visual-diff.mjs pinned
+ *   node tools/s45/_visual-diff.mjs live --head-dir <head> --new-dir <new>
+ *   HEAD_PORT=5194 NEW_PORT=5195 node tools/s45/_visual-diff.mjs drift --head-dir <head> --new-dir <new>
+ *   node tools/s45/_visual-diff.mjs all --head-dir <head> --new-dir <new>
  *
- * TWO BUILDS, TWO SERVERS, ONE CHROME AT A TIME. HEAD is a clean `git checkout-index` copy of
- * 840a1010 (scratchpad/head); NEW is that copy + candidate A (`_cand.mjs A apply`) + this tree's
- * js/boardxl.js (scratchpad/new). Neither is the working tree: another agent edits js/xlplay.js
- * on the tree concurrently, and a visual verdict on A + the layer must not carry those edits.
- * Set HEAD_DIR / NEW_DIR to point elsewhere. Ports 5190 (HEAD) and 5191 (NEW), own serve.mjs,
- * killed at exit (hygiene law: a port held by anything else is refused, never killed).
+ * TWO BUILDS, TWO SERVERS, ONE CHROME AT A TIME. HEAD_DIR and NEW_DIR are mandatory via env or
+ * --head-dir/--new-dir; there are no stale scratch defaults. The working tree's boardxl.js must hash
+ * exactly to NEW's before either server starts. HEAD_PORT / NEW_PORT default to 5190 / 5191; each
+ * server is killed at exit (a port held by anything else is refused, never killed).
  *
  * Every number is labelled by what it measures. "Identical" is a count of 0 and a max |delta| of 0,
  * never an adjective. Outputs in output/perf-s45/round3/.
@@ -24,13 +22,19 @@ import { createHash } from 'node:crypto';
 import puppeteer from 'puppeteer-core';
 
 const GAME = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SCR = 'C:/Users/Erstr/AppData/Local/Temp/claude/C--Users-Erstr-OneDrive-Bureaublad-swoobz-games-export/c304590e-f361-44bb-a01c-820128fdbfe3/scratchpad';
-const HEAD_DIR = process.env.HEAD_DIR || resolve(SCR, 'head');
-const NEW_DIR = process.env.NEW_DIR || resolve(SCR, 'new');
-const PORTS = { head: 5190, new: 5191 };
+const CLI_ARGS = process.argv.slice(2);
+const argValue = (name) => { const i = CLI_ARGS.indexOf(name), v = i >= 0 ? CLI_ARGS[i + 1] : undefined; return v && !v.startsWith('--') ? v : undefined; };
+const SELF_TEST = CLI_ARGS.includes('--self-test');
+const HEAD_INPUT = process.env.HEAD_DIR || argValue('--head-dir');
+const NEW_INPUT = process.env.NEW_DIR || argValue('--new-dir');
+if (!SELF_TEST && (!HEAD_INPUT || !NEW_INPUT)) throw new Error('HEAD_DIR and NEW_DIR are required; set both env vars or pass --head-dir <dir> --new-dir <dir>.');
+const HEAD_DIR = HEAD_INPUT ? resolve(HEAD_INPUT) : null;
+const NEW_DIR = NEW_INPUT ? resolve(NEW_INPUT) : null;
+const PORTS = { head: Number(process.env.HEAD_PORT || 5190), new: Number(process.env.NEW_PORT || 5191) };
+if (!SELF_TEST && (!Number.isInteger(PORTS.head) || !Number.isInteger(PORTS.new) || PORTS.head === PORTS.new)) throw new Error('HEAD_PORT and NEW_PORT must be distinct integer ports.');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT = resolve(GAME, 'output', 'perf-s45', 'round3');
-const MODE = process.argv[2] || 'all';
+const MODE = ['pinned', 'live', 'drift', 'all'].find((mode) => CLI_ARGS.includes(mode)) || 'all';
 const VW = 1600, VH = 900;
 const CASTS = (process.env.CASTS || 's38,s41').split(',');   /* CASTS=s38 for a quick single-cast pass */
 mkdirSync(OUT, { recursive: true });
@@ -375,11 +379,27 @@ async function drift() {
   return report;
 }
 
+function assertTreeMatchesNewHash(treeHash, newHash) {
+  if (treeHash !== newHash) throw new Error(`working-tree js/boardxl.js md5 ${treeHash} does not equal NEW js/boardxl.js md5 ${newHash}; refusing to compare stale inputs.`);
+}
+if (SELF_TEST) {
+  let refused = false;
+  try { assertTreeMatchesNewHash('tree', 'new'); } catch (e) { refused = /does not equal NEW/.test(e.message); }
+  if (!refused) throw new Error('working-tree/NEW hash mismatch was not refused');
+  console.log('self-test: working-tree board hash != NEW -> refused');
+  process.exit(0);
+}
+
 /* ── main ────────────────────────────────────────────────────────────────────────────────── */
 try {
-  console.log('HEAD_DIR', HEAD_DIR, 'boardxl.js md5', md5(readFileSync(resolve(HEAD_DIR, 'js', 'boardxl.js'))), 'xlplay.js md5', md5(readFileSync(resolve(HEAD_DIR, 'js', 'xlplay.js'))));
-  console.log('NEW_DIR ', NEW_DIR, 'boardxl.js md5', md5(readFileSync(resolve(NEW_DIR, 'js', 'boardxl.js'))), 'xlplay.js md5', md5(readFileSync(resolve(NEW_DIR, 'js', 'xlplay.js'))));
-  console.log('tree     boardxl.js md5', md5(readFileSync(resolve(GAME, 'js', 'boardxl.js'))), '(must equal NEW)');
+  const headBoardHash = md5(readFileSync(resolve(HEAD_DIR, 'js', 'boardxl.js')));
+  const newBoardHash = md5(readFileSync(resolve(NEW_DIR, 'js', 'boardxl.js')));
+  const treeBoardHash = md5(readFileSync(resolve(GAME, 'js', 'boardxl.js')));
+  console.log('HEAD_DIR', HEAD_DIR, 'boardxl.js md5', headBoardHash, 'xlplay.js md5', md5(readFileSync(resolve(HEAD_DIR, 'js', 'xlplay.js'))));
+  console.log('NEW_DIR ', NEW_DIR, 'boardxl.js md5', newBoardHash, 'xlplay.js md5', md5(readFileSync(resolve(NEW_DIR, 'js', 'xlplay.js'))));
+  console.log('tree     boardxl.js md5', treeBoardHash);
+  assertTreeMatchesNewHash(treeBoardHash, newBoardHash);
+  console.log('working-tree board hash equals NEW: yes');
   await startServer(HEAD_DIR, PORTS.head);
   await startServer(NEW_DIR, PORTS.new);
   if (MODE === 'pinned' || MODE === 'all') await pinned();
