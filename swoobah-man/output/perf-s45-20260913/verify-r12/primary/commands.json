@@ -1,0 +1,178 @@
+{
+ "round": 12,
+ "when": "2026-09-15T12:55:51.609Z",
+ "verifier": "verotty (opus)",
+ "tree": {
+  "head": "54c74e25",
+  "gitHead": "cdbd5b88",
+  "xlplay": "1438f96f0e81fba94c5cfc3a5d05308b",
+  "xlplayHeadLF": "18650781923c1e7ad875167239c99625",
+  "boardxljs": "a22e946b82a50fdab16510217fd0b4f9",
+  "boardxlhtml": "664c71f7c01baa3ae811117a88405097",
+  "r11backup": "eaabec481f08fa5dd58f853121325ef9",
+  "taskOnlySha256": "abd6b105e799d24b5a91a38812f9e61a29e445cd3548475cfa9e2884b87b862b",
+  "fullVsHeadSha256": "60dfe265a9957092881c30ad51181595a4c1f9c5313f902baa768a8f48aed0cf"
+ },
+ "machine": {
+  "chromeExeRange": [
+   16,
+   27
+  ],
+  "machineRuleMet": false,
+  "displayHz": [
+   59.88,
+   60.24
+  ],
+  "throttleRange": [
+   4.16,
+   6.64
+  ],
+  "launches": 45
+ },
+ "commands": [
+  [
+   "item1 churn",
+   "node churn12v.mjs <tree> <tag> <port> idle 1 55",
+   "head/r11/r12, ports 5211-5213",
+   "PASS"
+  ],
+  [
+   "item3 desktop histogram",
+   "PORT_XL=<p> node histogram12v-<tree>.mjs --cell desktop-4x-<cast> --rep <n>",
+   "head 5221 / r12 5223 / nowrf 5247; s41 9+12 reps, s38 6+6",
+   "FAIL"
+  ],
+  [
+   "item3 phone histogram",
+   "PORT_XL=<p> node histogram12v-<tree>.mjs --cell phone-4x-<cast> --rep <n>",
+   "s41 6+6, s38 3+3",
+   "FAIL"
+  ],
+  [
+   "item4 my reference",
+   "node kernelall12v.mjs <gameroot> r12 5241",
+   "1172 body + 475 rim cells, max 0",
+   "PASS"
+  ],
+  [
+   "item4 shipped gate",
+   "node dispagree12v.mjs --port 5243",
+   "GREEN, 1368+702 cells, 12/12 keys 0 px, phone arm 0",
+   "PASS"
+  ],
+  [
+   "item4 controls",
+   "node dispagree12v.mjs --port 5243 --control <strip|rounding|shotsync|demandstick> --casts s41",
+   "all four RED",
+   "PASS"
+  ],
+  [
+   "item4e my mask must-fail",
+   "node dispagree12v-nomask.mjs --port 5245 --casts s41",
+   "RED 192-242 LSB on 7 of 12 keys",
+   "PASS"
+  ],
+  [
+   "addendum3 nowrf",
+   "node dispagree12v-nowrf.mjs --port 5245 --casts s41,s38",
+   "GREEN but all-cells max 1 (flag-dependent zero)",
+   "noted"
+  ],
+  [
+   "item5 dead decode",
+   "node decodedead12v.mjs 5251 cyan 60 dead | control | (r11 copy) 5252",
+   "building 0/0 r12, 6/6 r11",
+   "PASS"
+  ],
+  [
+   "item5 rim reject",
+   "node rimreject12v.mjs 5253 cyan 45 inject | control | (r11 copy) 5254",
+   "18 rejections, 6 dead, stopped",
+   "PASS"
+  ],
+  [
+   "item6 probe-s44",
+   "cd primary/s44-r12 && PORT_XL=5255 node ../s4412v.mjs (and s44-r11 on 5257)",
+   "r12 GREEN 8/416, r11 RED 942/416, H purity 24/24 both",
+   "PASS"
+  ],
+  [
+   "item7 cell111",
+   "sh run-vis12.sh (17 reps, ports 5262/5263)",
+   "s38 0 px 17/17 + pin 17/17; s41 12/12 == r11 census",
+   "PASS"
+  ],
+  [
+   "item8 evict-cancel r12",
+   "node evict-cancel-r12v.mjs",
+   "GREEN, 3 must-fails caught",
+   "PASS"
+  ],
+  [
+   "item8 evict-cancel r10 on r12",
+   "node tools/s45/_evict-cancel-r10.mjs",
+   "DIES: source anchors missing s41DispStrip",
+   "PASS (expected)"
+  ],
+  [
+   "item8 evict-cancel r10 on r11",
+   "node evict-cancel-r10v.mjs",
+   "GREEN",
+   "PASS"
+  ],
+  [
+   "major2 rim throw",
+   "node rimthrow12v.mjs 5265 arm | control",
+   "315 fired -> 298 escaped page errors; control 0/0",
+   "FAIL (finding 2)"
+  ],
+  [
+   "item10 throws",
+   "node throw12v.mjs <gameroot> r12",
+   "7 trials, paintDepth 0/0/0, 0 page errors",
+   "PASS"
+  ],
+  [
+   "item10 lavabounce",
+   "node serve.mjs 5277 & CAM_PORT=5277 node _qa-lavabounce.mjs [--cast=s41] [--control=fill]",
+   "5/0, 5/0, RED on LB6 only",
+   "PASS"
+  ],
+  [
+   "item10 ticks",
+   "node tools/s45/_probe-ticks.mjs s38|s41 5279",
+   "1 callback per display frame",
+   "PASS"
+  ],
+  [
+   "item10 blink",
+   "node primary/blink12v.mjs",
+   "5 ok 0 failed",
+   "PASS"
+  ],
+  [
+   "item10 cache",
+   "node primary/cache12v.mjs",
+   "Table D PASS, projection 38.151 MB",
+   "PASS"
+  ],
+  [
+   "item10 play gate",
+   "node _qa-xl-play.mjs",
+   "72 of 72, 0 failed, 744.3 s",
+   "PASS"
+  ],
+  [
+   "item10 rim 1:1",
+   "node callcount12v.mjs <tree> <tag> 5281",
+   "r12 6 exact / 9 resample vs HEAD 0 / 15",
+   "PASS"
+  ],
+  [
+   "item10 eviction clock",
+   "node evictclock12v.mjs <gameroot> r12 5275",
+   "vacuous on r12 (0 evictions, populations differ); law holds by construction",
+   "PASS by construction"
+  ]
+ ]
+}

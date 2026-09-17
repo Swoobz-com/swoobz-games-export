@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B0 Lichtdrager</title>
+<style>
+  :root {
+    --bg: #09070b;
+    --surface: #151019;
+    --surface-2: #1c1520;
+    --line: #3a2a3b;
+    --ink: #f3ece7;
+    --muted: #a99eaa;
+    --lava: #ff6b1d;
+    --lane: #c29abb;
+    --pass: #8fdda9;
+    --miss: #ffb166;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  main { width: min(1880px, 100%); margin: 0 auto; padding: 28px clamp(16px, 2.4vw, 42px) 46px; }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .eyebrow, .tag, th, .meta { font-family: "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .eyebrow { color: var(--lava); text-transform: uppercase; letter-spacing: .14em; font-size: 12px; }
+  h1 { margin: 4px 0 0; font-family: "Arial Narrow", "Segoe UI", sans-serif; font-size: clamp(28px, 3vw, 48px); line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+  .intro { max-width: 56ch; color: var(--muted); line-height: 1.55; margin: 0; }
+  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+  article { min-width: 0; border-top: 3px solid var(--line); padding-top: 12px; }
+  article.option-i { border-top-color: var(--lane); }
+  article.option-ii { border-top-color: var(--lava); }
+  .head { min-height: 76px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
+  .tag { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  h2 { margin: 0; font: 700 clamp(17px, 1.6vw, 25px)/1.12 "Arial Narrow", "Segoe UI", sans-serif; text-wrap: balance; }
+  figure { margin: 12px 0 0; }
+  .board { display: block; width: 100%; aspect-ratio: 1568 / 847; object-fit: cover; background: #060508; border: 1px solid var(--line); }
+  .zoom-label { margin: 9px 0 5px; color: var(--muted); font: 10px/1.3 "Cascadia Mono", Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+  .zoom { display: block; width: 100%; height: 126px; object-fit: contain; object-position: left center; image-rendering: pixelated; background: #0d0910; border: 1px solid var(--line); }
+  .cost { margin: 10px 0 0; min-height: 48px; color: var(--muted); line-height: 1.45; }
+  .measure { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .measure-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 12px; }
+  .measure h3 { margin: 0; font: 700 23px/1.1 "Arial Narrow", "Segoe UI", sans-serif; }
+  .meta { color: var(--muted); font-size: 11px; text-align: right; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); }
+  table { width: 100%; min-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #2b202d; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: var(--surface-2); color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+  td { background: var(--surface); }
+  tr:last-child td { border-bottom: 0; }
+  .pass { color: var(--pass); font-weight: 700; }
+  .miss { color: var(--miss); font-weight: 700; }
+  .ladder { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 12px; border: 1px solid var(--line); }
+  .rung { min-width: 0; padding: 9px 8px; background: color-mix(in srgb, var(--surface) calc(100% - var(--p)), white var(--p)); border-right: 1px solid var(--line); }
+  .rung:last-child { border-right: 0; }
+  .rung b, .rung span { display: block; font-family: "Cascadia Mono", Consolas, monospace; }
+  .rung b { font-size: 11px; }
+  .rung span { color: var(--muted); font-size: 10px; margin-top: 2px; }
+  .note { margin: 11px 0 0; color: var(--muted); line-height: 1.5; max-width: 100ch; }
+  @media (max-width: 980px) {
+    header { grid-template-columns: 1fr; }
+    .intro { max-width: 70ch; }
+    .comparison { grid-template-columns: 1fr; }
+    .head, .cost { min-height: 0; }
+    .zoom { height: 170px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">S47 · Track B0 · Beslissing voor Tim</div>
+      <h1>Wie draagt het licht?</h1>
+    </div>
+    <p class="intro">Alle drie kolommen gebruiken dezelfde live boardcapture, camerastand en frame. Alleen de lichtverdeling verandert.</p>
+  </header>
+
+  <section class="comparison" aria-label="Drie lichtopties naast elkaar">
+    <article>
+      <div class="head">
+        <div class="tag">NU</div>
+        <h2>Goedgekeurde baan en cast</h2>
+      </div>
+      <figure>
+        <img class="board" src="current-board.png" alt="Huidige Swoobah Man-boardcapture">
+        <figcaption class="zoom-label">3× zoom · thief + groene ghost</figcaption>
+        <img class="zoom" src="zoom-current.png" alt="Huidige thief en groene ghost op driemaal vergroting">
+      </figure>
+      <p class="cost">Nul wijzigingskosten; de felle lava blijft de grootste lichtmassa en concurreert direct met de cast.</p>
+    </article>
+
+    <article class="option-i">
+      <div class="head">
+        <div class="tag">Optie (i)</div>
+        <h2>Baan donker, cast lichter</h2>
+      </div>
+      <figure>
+        <img class="board" src="option-i-cast-lift.png" alt="Donkere baan met uitsluitend een lichtere cast">
+        <figcaption class="zoom-label">3× zoom · thief + groene ghost</figcaption>
+        <img class="zoom" src="zoom-option-i.png" alt="Lichtere thief en groene ghost op driemaal vergroting">
+      </figure>
+      <p class="cost">Kosten: zes cast-sprites opnieuw waarderen en de art-gates opnieuw draaien; de cast popt, maar het board blijft donker en 2,50:1 wordt niet gehaald.</p>
+    </article>
+
+    <article class="option-ii">
+      <div class="head">
+        <div class="tag">Optie (ii)</div>
+        <h2>De baan draagt het licht</h2>
+      </div>
+      <figure>
+        <img class="board" src="option-ii-lane-light.png" alt="Hergrade mat met een lichtere baan en donkere lava-massa">
+        <figcaption class="zoom-label">3× zoom · thief + groene ghost</figcaption>
+        <img class="zoom" src="zoom-option-ii.png" alt="Ongewijzigde thief en groene ghost op driemaal vergroting">
+      </figure>
+      <p class="cost">Kosten: de hele plate opnieuw graden en de s38-referentie opnieuw opnemen; de baan stijgt één trede en de lava zakt twee treden.</p>
+    </article>
+  </section>
+
+  <section class="measure">
+    <div class="measure-head">
+      <h3>Gemeten op hetzelfde frame</h3>
+      <div class="meta">7 treden · 1,95× per trede · contrastdoel ≥ 2,50:1</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Meting</th><th>NU</th><th>Optie (i)</th><th>Optie (ii)</th></tr></thead>
+        <tbody>
+          <tr><td>Cast versus helderste grote oppervlakte</td><td class="miss">1,06:1</td><td class="miss">2,36:1</td><td class="pass">2,66:1</td></tr>
+          <tr><td>Thief L</td><td>0,297 · trede 4</td><td class="pass">0,726 · trede 6</td><td>0,297 · trede 4</td></tr>
+          <tr><td>Ghost minimum dE00</td><td class="pass">28,29</td><td class="pass">27,92</td><td class="pass">28,29</td></tr>
+          <tr><td>Baan L</td><td>0,063 · trede 2</td><td>0,063 · trede 2</td><td>0,081 · trede 3</td></tr>
+          <tr><td>Lava / warme massa L</td><td>0,279 · trede 4</td><td>0,279 · trede 4</td><td>0,046 · trede 2</td></tr>
+          <tr><td>Donkere massa L</td><td>0,042 · trede 2</td><td>0,042 · trede 2</td><td>0,026 · trede 1</td></tr>
+          <tr><td>Groene ghost L</td><td>0,271 · trede 4</td><td>0,497 · trede 5</td><td>0,271 · trede 4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ladder" aria-label="Zeventredige luminantieladder">
+      <div class="rung" style="--p:0%"><b>0</b><span>0,015</span></div>
+      <div class="rung" style="--p:4%"><b>1</b><span>0,029</span></div>
+      <div class="rung" style="--p:8%"><b>2</b><span>0,057</span></div>
+      <div class="rung" style="--p:14%"><b>3</b><span>0,111</span></div>
+      <div class="rung" style="--p:23%"><b>4</b><span>0,217</span></div>
+      <div class="rung" style="--p:38%"><b>5</b><span>0,423</span></div>
+      <div class="rung" style="--p:68%"><b>6</b><span>0,825</span></div>
+    </div>
+    <p class="note">Contrast gebruikt WCAG-relatieve luminantie uit dezelfde capture. Voor de thief telt na een 15 tot 90% trim de bovenste 45% van de lichaamswaarden; voor lava telt de bovenste 32% van de warme massa. Zo vergelijkt de tabel de lichte body met de dominante lichtmassa, zonder zwarte contouren mee te middelen. Optie (i) laat alle pixels buiten de zes castmaskers exact staan; optie (ii) herstelt cast en boardmarks pixel-identiek na de mat-grade.</p>
+  </section>
+</main>
+</body>
+</html>

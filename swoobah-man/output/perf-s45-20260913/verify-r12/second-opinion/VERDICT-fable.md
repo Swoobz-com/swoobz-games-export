@@ -1,0 +1,15 @@
+# VERDICT — fable diff-only second opinion, round 12 (2026-09-15)
+Read: optimization/diff/task-only-r12.diff + optimization/BRIEF-R12.md only. Filed by the orchestrator verbatim (the second-opinion agent has no write tool).
+
+**VERDICT: FAIL on the stated criterion** (the pass line moved; two comment/code contradictions on the exact things the criterion measures). Line numbers = diff-file lines.
+
+1. **The criterion moved.** BRIEF line 40 PASS = idle builds/s ≤ 1.0. Hunk @@ -1638 (diff 147-152) cap table: KEYS 4 = 7.62 builds/s, 5.47 rebuilds/s, LRU 493 — 19× the line, worse than r11's 7.19. The diff re-argues a build is now "an object" (diff 158-159, 484-485); that re-derivation is the verifier's to ratify, not the builder's. Corollary MAJOR 3: hunk @@ -2374 diff 398-402 says _probe-s44 H gates `rebuilt` at 0 over the probe while the tree idles at 5.47 rebuilds/s → only true if the probe window paints fewer widths than the cap = blind to the churn again.
+2. **Prewarm: three docblocks say gone, code keeps it.** @@ -1571 diff 79-84, @@ -1638 diff 161-165, @@ -6712 diff 802-803 ("THE PAINT NO LONGER PREWARMS") vs @@ -6435 diff 777-789 ("THE PREWARM IS KEPT", s41DispScan() still in the paint). Prewarm was the +62 % churn amplifier.
+3. **Strip backing: "stays a GPU-side surface" (diff 77-78, 423-427) vs `willReadFrequently: true` on s41DispStripG (diff 472-479).** (a) Every sprite every frame now blits from a software-backed canvas (the S28 13k configuration the PNG export avoided); the diff concedes +1.6–2.1 ms P95 vs HEAD (diff 588-589, 781: 21.0 vs 18.6) — BRIEF line 41 requires P95 ≤ HEAD within noise. (b) Agreement "0" was obtained by changing the canvas backing so the gate's read-back stops rounding, not by a raster change; the 0 is flag-dependent (law still met at ≤ 1 either way).
+4. Lazy per-cell fill vs residency law: HOLDS by construction (diff 532-538, 713, 734, 767); `d.evicted` checked before the mask fast path (diff 521-523). Caveat not new: per-sheet ink proof (diff 570, 578) + prove-2 give-up (diff 370, 677) keeps an unproved cell forever.
+5. `building` claims released on every traceable early return (diff 344, 253, 354, 373, 665, 687-688). Note: async build retries LIT_RETRIES on an already-evicted record before releasing — waste, not a leak.
+6. New state: `s41DispWantFrame` global read by drain and decode().then → which cell fills first depends on decode timing; docblock "never of wall time" (diff 126-127) false there, cost only. Census fields rimQueued/rimPerPaint/rimBakeMsMax removed (diff 172-174) — any committed consumer (cache-breakdown?) reads undefined; not checkable from the diff.
+7. **Rim strip opened INSIDE the blit, unguarded:** diff 750 s41Blit calls s41DispLandRim (kernel + getImageData) while both build paths guard it (diff 378, 689). r11's rule was "never inside a blit"; a throw abandons the actor's raster mid-paint (verify-r11 finding 8's shape, moved).
+8. PNG drop: phone and rim bake unaffected (phone never retains a record; rec.rim untouched; d.img consumers in the diff accept a canvas).
+
+Rank: 1 and 3 decide the verdict; 2 and 7 go back to the maker regardless; 4, 5, 6, 8 clear.

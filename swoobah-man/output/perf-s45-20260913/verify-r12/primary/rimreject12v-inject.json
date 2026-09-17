@@ -1,0 +1,587 @@
+{
+ "tag": "inject",
+ "port": 5253,
+ "substr": "cyan",
+ "secs": 45,
+ "inject": true,
+ "samples": [
+  {
+   "t": 2850,
+   "building": 2,
+   "rimRecords": 18,
+   "rimDeferred": 5,
+   "rimDecodeRejected": 0,
+   "rimDecodeDead": 0,
+   "rimUnproved": 0,
+   "rimScratchBlits": 9,
+   "rimCellFills": 7,
+   "scratchBlits": 5,
+   "builtEver": 55,
+   "rebuilt": 0,
+   "paintSeq": 15,
+   "totalMb": 3.17,
+   "injected": 0
+  },
+  {
+   "t": 7861,
+   "building": 0,
+   "rimRecords": 29,
+   "rimDeferred": 11,
+   "rimDecodeRejected": 4,
+   "rimDecodeDead": 1,
+   "rimUnproved": 0,
+   "rimScratchBlits": 287,
+   "rimCellFills": 168,
+   "scratchBlits": 21,
+   "builtEver": 90,
+   "rebuilt": 0,
+   "paintSeq": 315,
+   "totalMb": 4,
+   "injected": 4
+  },
+  {
+   "t": 12878,
+   "building": 0,
+   "rimRecords": 43,
+   "rimDeferred": 26,
+   "rimDecodeRejected": 8,
+   "rimDecodeDead": 1,
+   "rimUnproved": 0,
+   "rimScratchBlits": 590,
+   "rimCellFills": 285,
+   "scratchBlits": 36,
+   "builtEver": 127,
+   "rebuilt": 1,
+   "paintSeq": 615,
+   "totalMb": 4.78,
+   "injected": 8
+  },
+  {
+   "t": 17893,
+   "building": 0,
+   "rimRecords": 66,
+   "rimDeferred": 46,
+   "rimDecodeRejected": 15,
+   "rimDecodeDead": 3,
+   "rimUnproved": 0,
+   "rimScratchBlits": 829,
+   "rimCellFills": 424,
+   "scratchBlits": 53,
+   "builtEver": 178,
+   "rebuilt": 12,
+   "paintSeq": 916,
+   "totalMb": 5.83,
+   "injected": 15
+  },
+  {
+   "t": 22903,
+   "building": 0,
+   "rimRecords": 86,
+   "rimDeferred": 64,
+   "rimDecodeRejected": 16,
+   "rimDecodeDead": 4,
+   "rimUnproved": 0,
+   "rimScratchBlits": 1117,
+   "rimCellFills": 565,
+   "scratchBlits": 68,
+   "builtEver": 224,
+   "rebuilt": 46,
+   "paintSeq": 1215,
+   "totalMb": 4.85,
+   "injected": 16
+  },
+  {
+   "t": 27916,
+   "building": 0,
+   "rimRecords": 100,
+   "rimDeferred": 71,
+   "rimDecodeRejected": 17,
+   "rimDecodeDead": 5,
+   "rimUnproved": 0,
+   "rimScratchBlits": 1407,
+   "rimCellFills": 751,
+   "scratchBlits": 80,
+   "builtEver": 250,
+   "rebuilt": 57,
+   "paintSeq": 1516,
+   "totalMb": 5.35,
+   "injected": 17
+  },
+  {
+   "t": 32934,
+   "building": 0,
+   "rimRecords": 112,
+   "rimDeferred": 82,
+   "rimDecodeRejected": 17,
+   "rimDecodeDead": 5,
+   "rimUnproved": 0,
+   "rimScratchBlits": 1694,
+   "rimCellFills": 841,
+   "scratchBlits": 93,
+   "builtEver": 280,
+   "rebuilt": 74,
+   "paintSeq": 1814,
+   "totalMb": 4.99,
+   "injected": 17
+  },
+  {
+   "t": 37944,
+   "building": 0,
+   "rimRecords": 120,
+   "rimDeferred": 95,
+   "rimDecodeRejected": 17,
+   "rimDecodeDead": 5,
+   "rimUnproved": 0,
+   "rimScratchBlits": 1968,
+   "rimCellFills": 988,
+   "scratchBlits": 108,
+   "builtEver": 309,
+   "rebuilt": 98,
+   "paintSeq": 2115,
+   "totalMb": 4.63,
+   "injected": 17
+  },
+  {
+   "t": 42947,
+   "building": 0,
+   "rimRecords": 129,
+   "rimDeferred": 111,
+   "rimDecodeRejected": 17,
+   "rimDecodeDead": 5,
+   "rimUnproved": 0,
+   "rimScratchBlits": 2255,
+   "rimCellFills": 1070,
+   "scratchBlits": 121,
+   "builtEver": 341,
+   "rebuilt": 124,
+   "paintSeq": 2415,
+   "totalMb": 4.66,
+   "injected": 17
+  }
+ ],
+ "errs": [],
+ "patchedSheets": 6,
+ "quiesce": {
+  "t": 51970,
+  "building": 0,
+  "rimRecords": 130,
+  "rimDeferred": 118,
+  "rimDecodeRejected": 18,
+  "rimDecodeDead": 6,
+  "rimUnproved": 0,
+  "rimScratchBlits": 2514,
+  "rimCellFills": 1139,
+  "scratchBlits": 136,
+  "builtEver": 361,
+  "rebuilt": 138,
+  "paintSeq": 2716,
+  "totalMb": 5.03,
+  "injected": 18
+ },
+ "quiesce2": {
+  "t": 55980,
+  "building": 0,
+  "rimRecords": 130,
+  "rimDeferred": 118,
+  "rimDecodeRejected": 18,
+  "rimDecodeDead": 6,
+  "rimUnproved": 0,
+  "rimScratchBlits": 2514,
+  "rimCellFills": 1139,
+  "scratchBlits": 136,
+  "builtEver": 361,
+  "rebuilt": 138,
+  "paintSeq": 2716,
+  "totalMb": 5.03,
+  "injected": 18
+ },
+ "shotMd5": "51626b1e4ad62017876b755aa49d0d74",
+ "sheets": [
+  {
+   "fig": "cyan",
+   "clip": "idle",
+   "skin": "back",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "34x32",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x31",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "32x30",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "31x29",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "idle",
+   "skin": "front",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "46x43",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "35x33",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "34x32",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "36x34",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "idle",
+   "skin": "side",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "42x39",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "35x33",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "34x32",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "36x34",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "move",
+   "skin": "back",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "36x34",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "35x33",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "34x32",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x31",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "move",
+   "skin": "front",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "34x32",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x31",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "35x33",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "36x34",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "move",
+   "skin": "side",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "36x34",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "35x33",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "34x32",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x31",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "idle",
+   "skin": "back",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "37x38",
+     "hasRim": true,
+     "rimFilled": 6
+    },
+    {
+     "key": "36x37",
+     "hasRim": true,
+     "rimFilled": 15
+    },
+    {
+     "key": "35x36",
+     "hasRim": true,
+     "rimFilled": 2
+    },
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "idle",
+   "skin": "front",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "40x41",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "35x36",
+     "hasRim": true,
+     "rimFilled": 5
+    },
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "36x37",
+     "hasRim": true,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "idle",
+   "skin": "side",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x34",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "32x33",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "31x32",
+     "hasRim": true,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "move",
+   "skin": "back",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 24
+    },
+    {
+     "key": "33x34",
+     "hasRim": true,
+     "rimFilled": 24
+    },
+    {
+     "key": "32x33",
+     "hasRim": true,
+     "rimFilled": 24
+    },
+    {
+     "key": "31x32",
+     "hasRim": true,
+     "rimFilled": 3
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "move",
+   "skin": "front",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "32x33",
+     "hasRim": true,
+     "rimFilled": 24
+    },
+    {
+     "key": "31x32",
+     "hasRim": true,
+     "rimFilled": 4
+    },
+    {
+     "key": "33x34",
+     "hasRim": true,
+     "rimFilled": 24
+    },
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "move",
+   "skin": "side",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "33x34",
+     "hasRim": true,
+     "rimFilled": 24
+    },
+    {
+     "key": "32x33",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "31x32",
+     "hasRim": true,
+     "rimFilled": 24
+    }
+   ]
+  }
+ ],
+ "verdict": {
+  "rimBearingSheets": 12,
+  "patchedSheets": 6,
+  "rimDecodeRejected": 18,
+  "rimDecodeDead": 6,
+  "deadSheetsSeen": 6,
+  "rejectionsStopped": true,
+  "rimRecordsAtEnd": 130,
+  "buildingAtEnd": 0,
+  "askedButNeitherReadyNorDead": 0,
+  "rimScratchPerPaint": 0.928,
+  "shotMd5": "51626b1e4ad62017876b755aa49d0d74",
+  "pageErrors": 0
+ }
+}

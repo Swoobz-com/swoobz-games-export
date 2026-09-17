@@ -1,0 +1,891 @@
+{
+ "port": 5251,
+ "substr": "cyan",
+ "secs": 40,
+ "samples": [
+  {
+   "t": 2962,
+   "building": 1,
+   "queued": 0,
+   "oneShotQueued": 1,
+   "built": 56,
+   "builtEver": 56,
+   "decodeRejected": 0,
+   "decodeRetried": 0,
+   "decodeDead": 0,
+   "decodeOptional": 0,
+   "evictBy": {
+    "lru": 0,
+    "stale": 0,
+    "decode": 0,
+    "other": 0
+   },
+   "scratchBlits": 5,
+   "rimRecords": 18,
+   "paintSeq": 13,
+   "injected": 0,
+   "blanked": 0
+  },
+  {
+   "t": 7979,
+   "building": 0,
+   "queued": 0,
+   "oneShotQueued": 0,
+   "built": 66,
+   "builtEver": 91,
+   "decodeRejected": 0,
+   "decodeRetried": 0,
+   "decodeDead": 0,
+   "decodeOptional": 0,
+   "evictBy": {
+    "lru": 18,
+    "stale": 7,
+    "decode": 0,
+    "other": 0
+   },
+   "scratchBlits": 21,
+   "rimRecords": 36,
+   "paintSeq": 312,
+   "injected": 0,
+   "blanked": 0
+  },
+  {
+   "t": 12987,
+   "building": 0,
+   "queued": 0,
+   "oneShotQueued": 0,
+   "built": 70,
+   "builtEver": 128,
+   "decodeRejected": 0,
+   "decodeRetried": 0,
+   "decodeDead": 0,
+   "decodeOptional": 0,
+   "evictBy": {
+    "lru": 44,
+    "stale": 14,
+    "decode": 0,
+    "other": 0
+   },
+   "scratchBlits": 36,
+   "rimRecords": 65,
+   "paintSeq": 613,
+   "injected": 0,
+   "blanked": 0
+  },
+  {
+   "t": 17997,
+   "building": 0,
+   "queued": 0,
+   "oneShotQueued": 0,
+   "built": 71,
+   "builtEver": 179,
+   "decodeRejected": 0,
+   "decodeRetried": 0,
+   "decodeDead": 0,
+   "decodeOptional": 0,
+   "evictBy": {
+    "lru": 87,
+    "stale": 21,
+    "decode": 0,
+    "other": 0
+   },
+   "scratchBlits": 53,
+   "rimRecords": 108,
+   "paintSeq": 913,
+   "injected": 0,
+   "blanked": 0
+  },
+  {
+   "t": 23003,
+   "building": 0,
+   "queued": 0,
+   "oneShotQueued": 0,
+   "built": 73,
+   "builtEver": 225,
+   "decodeRejected": 0,
+   "decodeRetried": 0,
+   "decodeDead": 0,
+   "decodeOptional": 0,
+   "evictBy": {
+    "lru": 125,
+    "stale": 27,
+    "decode": 0,
+    "other": 0
+   },
+   "scratchBlits": 68,
+   "rimRecords": 146,
+   "paintSeq": 1211,
+   "injected": 0,
+   "blanked": 0
+  },
+  {
+   "t": 28014,
+   "building": 0,
+   "queued": 0,
+   "oneShotQueued": 0,
+   "built": 71,
+   "builtEver": 251,
+   "decodeRejected": 0,
+   "decodeRetried": 0,
+   "decodeDead": 0,
+   "decodeOptional": 0,
+   "evictBy": {
+    "lru": 146,
+    "stale": 34,
+    "decode": 0,
+    "other": 0
+   },
+   "scratchBlits": 80,
+   "rimRecords": 167,
+   "paintSeq": 1509,
+   "injected": 0,
+   "blanked": 0
+  },
+  {
+   "t": 33021,
+   "building": 0,
+   "queued": 0,
+   "oneShotQueued": 0,
+   "built": 69,
+   "builtEver": 281,
+   "decodeRejected": 0,
+   "decodeRetried": 0,
+   "decodeDead": 0,
+   "decodeOptional": 0,
+   "evictBy": {
+    "lru": 169,
+    "stale": 43,
+    "decode": 0,
+    "other": 0
+   },
+   "scratchBlits": 93,
+   "rimRecords": 190,
+   "paintSeq": 1809,
+   "injected": 0,
+   "blanked": 0
+  },
+  {
+   "t": 38025,
+   "building": 0,
+   "queued": 0,
+   "oneShotQueued": 0,
+   "built": 72,
+   "builtEver": 310,
+   "decodeRejected": 0,
+   "decodeRetried": 0,
+   "decodeDead": 0,
+   "decodeOptional": 0,
+   "evictBy": {
+    "lru": 190,
+    "stale": 48,
+    "decode": 0,
+    "other": 0
+   },
+   "scratchBlits": 108,
+   "rimRecords": 211,
+   "paintSeq": 2109,
+   "injected": 0,
+   "blanked": 0
+  }
+ ],
+ "errs": [],
+ "quiesce": {
+  "t": 51040,
+  "building": 0,
+  "queued": 0,
+  "oneShotQueued": 0,
+  "built": 74,
+  "builtEver": 342,
+  "decodeRejected": 0,
+  "decodeRetried": 0,
+  "decodeDead": 0,
+  "decodeOptional": 0,
+  "evictBy": {
+   "lru": 215,
+   "stale": 53,
+   "decode": 0,
+   "other": 0
+  },
+  "scratchBlits": 121,
+  "rimRecords": 236,
+  "paintSeq": 2409,
+  "injected": 0,
+  "blanked": 0
+ },
+ "quiesce2": {
+  "t": 58042,
+  "building": 0,
+  "queued": 0,
+  "oneShotQueued": 0,
+  "built": 74,
+  "builtEver": 342,
+  "decodeRejected": 0,
+  "decodeRetried": 0,
+  "decodeDead": 0,
+  "decodeOptional": 0,
+  "evictBy": {
+   "lru": 215,
+   "stale": 53,
+   "decode": 0,
+   "other": 0
+  },
+  "scratchBlits": 121,
+  "rimRecords": 236,
+  "paintSeq": 2409,
+  "injected": 0,
+  "blanked": 0
+ },
+ "sheets": [
+  {
+   "fig": "cyan",
+   "clip": "blink",
+   "skin": "front",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": []
+  },
+  {
+   "fig": "cyan",
+   "clip": "blink",
+   "skin": "side",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "34x32",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": 0,
+     "ready": true,
+     "decodeOptional": false,
+     "hasRim": false
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "idle",
+   "skin": "back",
+   "loop": true,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "34x32",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "33x31",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "32x30",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "31x29",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "idle",
+   "skin": "front",
+   "loop": true,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "44x41",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "43x40",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "45x42",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "46x43",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "idle",
+   "skin": "side",
+   "loop": true,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "42x39",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "44x41",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "41x38",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "43x40",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "move",
+   "skin": "back",
+   "loop": true,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "36x34",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "35x33",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "34x32",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "33x31",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "move",
+   "skin": "front",
+   "loop": true,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "41x38",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "34x32",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "33x31",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "35x33",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "move",
+   "skin": "side",
+   "loop": true,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "36x34",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "35x33",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "34x32",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    },
+    {
+     "key": "33x31",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": true
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "move_in",
+   "skin": "back",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": []
+  },
+  {
+   "fig": "cyan",
+   "clip": "move_in",
+   "skin": "front",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": []
+  },
+  {
+   "fig": "cyan",
+   "clip": "move_in",
+   "skin": "side",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": []
+  },
+  {
+   "fig": "cyan",
+   "clip": "move_out",
+   "skin": "back",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": []
+  },
+  {
+   "fig": "cyan",
+   "clip": "move_out",
+   "skin": "front",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": []
+  },
+  {
+   "fig": "cyan",
+   "clip": "move_out",
+   "skin": "side",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": []
+  },
+  {
+   "fig": "cyan",
+   "clip": "power",
+   "skin": "back",
+   "loop": true,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "35x33",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": false
+    },
+    {
+     "key": "34x32",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": false
+    },
+    {
+     "key": "36x34",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": false
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "power",
+   "skin": "front",
+   "loop": true,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "35x33",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": false
+    },
+    {
+     "key": "34x32",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": false
+    },
+    {
+     "key": "36x34",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": false
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "power",
+   "skin": "side",
+   "loop": true,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "31x29",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": false
+    },
+    {
+     "key": "42x39",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": false
+    },
+    {
+     "key": "41x38",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": false
+    },
+    {
+     "key": "43x40",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": null,
+     "ready": false,
+     "decodeOptional": false,
+     "hasRim": false
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "turn",
+   "skin": "back",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": []
+  },
+  {
+   "fig": "cyan",
+   "clip": "turn",
+   "skin": "front",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "34x32",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": 0,
+     "ready": true,
+     "decodeOptional": false,
+     "hasRim": false
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "turn",
+   "skin": "side",
+   "loop": false,
+   "dead": false,
+   "optional": false,
+   "fails": 0,
+   "records": [
+    {
+     "key": "34x32",
+     "hasImg": true,
+     "building": false,
+     "evicted": false,
+     "attempt": 0,
+     "ready": true,
+     "decodeOptional": false,
+     "hasRim": false
+    }
+   ]
+  }
+ ],
+ "final": {
+  "t": 58044,
+  "building": 0,
+  "queued": 0,
+  "oneShotQueued": 0,
+  "built": 74,
+  "builtEver": 342,
+  "decodeRejected": 0,
+  "decodeRetried": 0,
+  "decodeDead": 0,
+  "decodeOptional": 0,
+  "evictBy": {
+   "lru": 215,
+   "stale": 53,
+   "decode": 0,
+   "other": 0
+  },
+  "scratchBlits": 121,
+  "rimRecords": 236,
+  "paintSeq": 2409,
+  "injected": 0,
+  "blanked": 0
+ },
+ "quiesceVerdict": {
+  "buildingAfterRafOff": [
+   0,
+   0
+  ],
+  "decodeDead": 0,
+  "builtEverStill": [
+   342,
+   342
+  ],
+  "paintSeqStill": [
+   2409,
+   2409
+  ],
+  "queued": 0,
+  "oneShotQueued": 0
+ },
+ "verdict": {
+  "deadSheets": 0,
+  "buildingAtEnd": 0,
+  "decodeDead": 0,
+  "evictDecode": 0,
+  "recordsLeftOnDeadSheets": 0,
+  "possiblyBlankRecordsOnDeadSheets": 0,
+  "buildingSeries": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "oneShotQueuedSeries": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "scratchPerPaint": 0.048
+ }
+}
