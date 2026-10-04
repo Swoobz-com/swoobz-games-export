@@ -1,5 +1,6 @@
-// rgc5Audio (f) (AUDIO-SPEC r3 G1 + r3.1 E-L2 / N7), added early in WI-1 as its own file; later work items
-// extend this file with cases (a)-(e), (g), (h).
+// rgc5Audio (AUDIO-SPEC r3 G1). (f) (+ r3.1 E-L2 / N7) was added early in WI-1; WI-2 adds (a) the
+// fightAudio facade contract and (b) the import graph (bottom of this file). Later work items extend
+// this file with cases (c)-(e), (g), (h).
 //
 // (f) AST count of <video> elements: parse every src/ui/**/*.tsx with the TypeScript compiler API and
 // count JsxOpeningElement / JsxSelfClosingElement whose tag is `video`. Comments are excluded by
@@ -7,11 +8,14 @@
 // 5f5f302: lines 316/1187/1258/1513/1547); change it only in the commit that adds or removes one.
 // Every element needs a `muted` attribute with no initializer or exactly `{true}`, and no <video> may
 // carry a spread attribute (a spread could override `muted` at runtime).
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import path, { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import * as fightAudio from '../audio/fightAudio';
+import { audioCueLogForTests, setAudioBackendForTests } from '../audio/engine';
+import type { AudioBackend, SourceHandle } from '../audio/scheduler';
 
 interface VideoFinding {
   file: string;
@@ -102,5 +106,344 @@ describe('rgc5Audio (f): <video> elements by AST', () => {
 
   it('comments and strings that merely mention <video are not counted', () => {
     expect(scanVideos('fixture.tsx', '// <video muted />\n/* <video/> */\nconst s = "<video/>"; const a = <div/>;')).toHaveLength(0);
+  });
+});
+
+// =================================================================================================
+// WI-2: (a) facade contract, (b) import graph
+// =================================================================================================
+
+const SRC = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
+const AUDIO_DIR = path.join(SRC, 'audio');
+const FIGHT_DIR = path.join(SRC, 'fight');
+
+const EXPECTED_EXPORTS = [
+  'playClash',
+  'playClockTick',
+  'playFightBanner',
+  'playFlawless',
+  'playHitBlock',
+  'playHitStrike',
+  'playHitThrow',
+  'playKo',
+  'playLockIn',
+  'playPayout',
+  'playPickTick',
+  'playRoundBanner',
+  'playStakeCommit',
+  'playVictory',
+];
+
+afterEach(() => setAudioBackendForTests(null));
+
+describe('rgc5 (a): the fightAudio facade contract', () => {
+  it('the export set is exactly the 14 play*() functions', () => {
+    expect(Object.keys(fightAudio).sort()).toEqual([...EXPECTED_EXPORTS].sort());
+    expect(EXPECTED_EXPORTS).toHaveLength(14);
+  });
+
+  it('every export is a function with .length === 0 (zero parameters)', () => {
+    for (const [name, fn] of Object.entries(fightAudio)) {
+      expect(typeof fn, name).toBe('function');
+      expect((fn as (...a: unknown[]) => unknown).length, name).toBe(0);
+    }
+  });
+
+  it('positive control: the arity check catches a parameterised function', () => {
+    const bad = (_amount: number): void => undefined;
+    expect(bad.length).not.toBe(0);
+  });
+
+  // `.length` is blind to defaulted and rest parameters (`(x = 0) => …` has length 0), so the
+  // source is checked too: every exported declaration of fightAudio.ts is a function with an EMPTY
+  // parameter list, and there is no other kind of export.
+  function exportedSignatures(source: string): Array<{ name: string; params: number; isFunction: boolean }> {
+    const sf = ts.createSourceFile('fightAudio.ts', source, ts.ScriptTarget.ES2020, true, ts.ScriptKind.TS);
+    const out: Array<{ name: string; params: number; isFunction: boolean }> = [];
+    for (const st of sf.statements) {
+      const exported = (ts.canHaveModifiers(st) ? ts.getModifiers(st) ?? [] : []).some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+      if (ts.isExportDeclaration(st) || ts.isExportAssignment(st)) {
+        out.push({ name: '<re-export>', params: -1, isFunction: false });
+      } else if (exported && ts.isFunctionDeclaration(st)) {
+        out.push({ name: st.name?.text ?? '<anon>', params: st.parameters.length, isFunction: true });
+      } else if (exported && ts.isVariableStatement(st)) {
+        for (const d of st.declarationList.declarations) {
+          const init = d.initializer;
+          const fn = init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) ? init : null;
+          out.push({ name: d.name.getText(sf), params: fn ? fn.parameters.length : -1, isFunction: !!fn });
+        }
+      } else if (exported) {
+        out.push({ name: '<other export>', params: -1, isFunction: false });
+      }
+    }
+    return out;
+  }
+
+  it('source: every export of fightAudio.ts is a function declared with ZERO parameters (defaults and rest included)', () => {
+    const sigs = exportedSignatures(readFileSync(path.join(AUDIO_DIR, 'fightAudio.ts'), 'utf8'));
+    expect(sigs.map((s) => s.name).sort()).toEqual([...EXPECTED_EXPORTS].sort());
+    expect(sigs.filter((s) => !s.isFunction || s.params !== 0)).toEqual([]);
+  });
+
+  it('positive controls: a defaulted, a rest, an arrow-with-param and a non-function export all FAIL the source check', () => {
+    for (const fixture of [
+      'export function playKo(_x: number = 0): void {}',
+      'export function playKo(..._xs: number[]): void {}',
+      'export const playKo = (_x?: number): void => {};',
+      'export const LEVEL = 1;',
+      "export { playKo } from './x';",
+    ]) {
+      const sigs = exportedSignatures(fixture);
+      expect(sigs.length, fixture).toBe(1);
+      expect(sigs[0].isFunction && sigs[0].params === 0, fixture).toBe(false);
+    }
+    // negative control
+    const ok = exportedSignatures('export function playKo(): void {}');
+    expect(ok).toEqual([{ name: 'playKo', params: 0, isFunction: true }]);
+  });
+
+  // Every call of a member named `resume` — `x.resume()`, `x?.resume()`, `x['resume']()`, `x[`resume`]()` —
+  // found by AST, so bracket access and optional chaining cannot hide one. A string literal 'resume'
+  // anywhere (e.g. a computed name built elsewhere) is flagged separately.
+  function resumeCalls(source: string): number {
+    const sf = ts.createSourceFile('x.ts', source, ts.ScriptTarget.ES2020, true, ts.ScriptKind.TS);
+    let n = 0;
+    const visit = (node: ts.Node): void => {
+      if (ts.isCallExpression(node)) {
+        const callee = node.expression;
+        if (ts.isPropertyAccessExpression(callee) && callee.name.text === 'resume') n += 1;
+        else if (ts.isElementAccessExpression(callee) && ts.isStringLiteralLike(callee.argumentExpression) && callee.argumentExpression.text === 'resume') n += 1;
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sf);
+    return n;
+  }
+  const RESUME_LITERAL = /['"`]resume['"`]/;
+
+  it('the resume-on-every-play is gone: the facade and engine never resume or create a context; the backend resumes at ONE site', () => {
+    for (const f of ['fightAudio.ts', 'engine.ts']) {
+      const src = readFileSync(path.join(AUDIO_DIR, f), 'utf8');
+      expect(resumeCalls(src), f).toBe(0);
+      expect(src, f).not.toMatch(RESUME_LITERAL);
+      expect(src, f).not.toMatch(/new\s+\w*AudioContext/);
+    }
+    // The backend's only resume() is requestResume(), reached from the gesture and visible handlers.
+    const backend = readFileSync(path.join(AUDIO_DIR, 'webAudioBackend.ts'), 'utf8');
+    expect(resumeCalls(backend)).toBe(1);
+    expect(backend).not.toMatch(RESUME_LITERAL);
+  });
+
+  it('positive controls: dot, optional-chain, bracket and template-bracket resume calls are all counted; a mention is not', () => {
+    expect(resumeCalls('ctx.resume();')).toBe(1);
+    expect(resumeCalls('ctx?.resume();')).toBe(1);
+    expect(resumeCalls("ctx['resume']();")).toBe(1);
+    expect(resumeCalls('(ctx as any)[`resume`]();')).toBe(1);
+    expect(resumeCalls('// ctx.resume()\nconst s = "resume";')).toBe(0);
+    expect("ctx['resume']").toMatch(RESUME_LITERAL);
+  });
+
+  it('with no browser (node) every play*() is a silent no-op that does not throw', () => {
+    for (const name of EXPECTED_EXPORTS) {
+      expect(() => (fightAudio as Record<string, () => void>)[name](), name).not.toThrow();
+    }
+  });
+
+  it('a backend that THROWS never throws out of any play*()', () => {
+    const boom = (): never => {
+      throw new Error('backend exploded');
+    };
+    setAudioBackendForTests({
+      nowPerf: boom,
+      isVisible: boom,
+      isRunning: boom,
+      currentCtxTime: boom,
+      ctxAt: boom,
+      outputLatencyS: boom,
+      hasSample: boom,
+      startSample: boom,
+      startSynth: boom,
+    });
+    for (const name of EXPECTED_EXPORTS) {
+      expect(() => (fightAudio as Record<string, () => void>)[name](), name).not.toThrow();
+    }
+  });
+
+  it('each play*() routes through the engine as a synth cue of a fixed kind (block = parry, then counter 90 ms later)', () => {
+    const started: Array<{ id: string; startCtx: number }> = [];
+    let now = 1000;
+    const fake: AudioBackend = {
+      nowPerf: () => now,
+      isVisible: () => true,
+      isRunning: () => true,
+      currentCtxTime: () => now / 1000,
+      ctxAt: (perf) => perf / 1000,
+      outputLatencyS: () => 0,
+      hasSample: () => false,
+      startSample: (): SourceHandle => {
+        throw new Error('no samples in WI-2');
+      },
+      startSynth: (id, startCtx): SourceHandle => {
+        started.push({ id, startCtx });
+        return { startCtx, endCtx: startCtx + 0.5, stop: () => undefined };
+      },
+    };
+    setAudioBackendForTests(fake);
+    for (const name of EXPECTED_EXPORTS) {
+      (fightAudio as Record<string, () => void>)[name]();
+      now += 1000; // let each voice end so per-slot limits never interfere
+    }
+    const log = audioCueLogForTests();
+    const kinds = Object.fromEntries(log.map((e) => [e.cueId.split('#')[0], e.kind]));
+    expect(kinds).toEqual({
+      pickTick: 'ui',
+      lockIn: 'ui',
+      clash: 'clash',
+      strike: 'contact',
+      throw: 'contact',
+      parry: 'parry',
+      counter: 'counter',
+      ko: 'koSweet',
+      roundBanner: 'ui',
+      fightBanner: 'ui',
+      flawless: 'fanfare',
+      victory: 'fanfare',
+      clockTick: 'ui',
+      commitChime: 'ui',
+      bankNote: 'fanfare',
+    });
+    expect(log.every((e) => e.disposition === 'schedule' && e.via === 'synth')).toBe(true);
+    expect(started).toHaveLength(15); // 14 calls, the block is two cues
+    const parry = started.find((s) => s.id === 'parry');
+    const counter = started.find((s) => s.id === 'counter');
+    expect(((counter?.startCtx ?? 0) - (parry?.startCtx ?? 0)) * 1000).toBeCloseTo(90, 6);
+  });
+
+  it('repeated calls each sound (the provider scope is fire-and-forget, not dispatch-once), even while the earlier ones are STILL PLAYING', () => {
+    let n = 0;
+    setAudioBackendForTests({
+      nowPerf: () => 0,
+      isVisible: () => true,
+      isRunning: () => true,
+      currentCtxTime: () => 0, // the clock never advances …
+      ctxAt: () => 0,
+      outputLatencyS: () => 0,
+      hasSample: () => false,
+      startSample: () => ({ startCtx: 0, endCtx: 10, stop: () => undefined }),
+      startSynth: () => {
+        n += 1;
+        return { startCtx: 0, endCtx: 10, stop: () => undefined }; // … so every source is still live
+      },
+    });
+    fightAudio.playClockTick();
+    fightAudio.playClockTick();
+    fightAudio.playClockTick();
+    expect(n).toBe(3);
+    const ids = audioCueLogForTests().map((e) => e.cueId);
+    expect(new Set(ids).size).toBe(3); // a fresh id per call: a fixed id would be refused as a live duplicate
+    expect(audioCueLogForTests().every((e) => e.disposition === 'schedule')).toBe(true);
+  });
+});
+
+// ---- (b) import graph -------------------------------------------------------------------------
+
+const IMPORT_RE = /(?:^|\s|;)(?:import|export)\s+(?:type\s+)?(?:[^'";]*?\s+from\s+)?['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+
+function resolveImport(fromFile: string, spec: string): string | null {
+  if (!spec.startsWith('.')) return null; // packages (react, …) are outside the graph
+  const base = path.resolve(path.dirname(fromFile), spec);
+  for (const cand of [base, `${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts'), path.join(base, 'index.tsx')]) {
+    if (existsSync(cand) && statSync(cand).isFile()) return cand;
+  }
+  throw new Error(`unresolved import ${spec} from ${fromFile}`);
+}
+
+/** Every file reachable from `entries` through relative imports (type imports included). */
+function importClosure(entries: string[]): Set<string> {
+  const seen = new Set<string>();
+  const stack = [...entries];
+  while (stack.length) {
+    const f = stack.pop() as string;
+    if (seen.has(f)) continue;
+    seen.add(f);
+    const text = readFileSync(f, 'utf8');
+    for (const m of text.matchAll(IMPORT_RE)) {
+      const r = resolveImport(f, m[1] ?? m[2]);
+      if (r && !seen.has(r)) stack.push(r);
+    }
+  }
+  return seen;
+}
+
+function listTs(dir: string, skip: (p: string) => boolean): string[] {
+  const out: string[] = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (skip(p)) continue;
+    if (e.isDirectory()) out.push(...listTs(p, skip));
+    else if (/\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
+
+const FORBIDDEN = [
+  path.join(SRC, 'engine', 'fightStakes.ts'),
+  path.join(SRC, 'engine', 'fightCampaign.ts'),
+  path.join(SRC, 'engine', 'secureRng.ts'),
+];
+const PROVIDER_DIR = path.join(SRC, 'provider') + path.sep;
+
+function forbiddenIn(closure: Set<string>): string[] {
+  return [...closure].filter((f) => FORBIDDEN.includes(f) || f.startsWith(PROVIDER_DIR)).map((f) => path.relative(SRC, f));
+}
+
+describe('rgc5 (b): the audio import graph has no money, campaign, outcome-RNG or provider edge', () => {
+  const audioFiles = listTs(AUDIO_DIR, (p) => p === path.join(AUDIO_DIR, 'tooling'));
+  const fightFiles = existsSync(FIGHT_DIR) ? listTs(FIGHT_DIR, () => false) : [];
+
+  it('the scanned set is not empty (liveness): every WI-2 audio module is in it', () => {
+    const names = audioFiles.map((f) => path.basename(f)).sort();
+    for (const want of ['clock.ts', 'cues.ts', 'engine.ts', 'fightAudio.ts', 'prefs.ts', 'scheduler.ts', 'synthVoices.ts', 'variants.ts', 'voices.ts', 'webAudioBackend.ts']) {
+      expect(names).toContain(want);
+    }
+    expect(fightFiles.length).toBeGreaterThan(0);
+  });
+
+  it('src/audio/** (minus tooling/) and src/fight/** reach none of fightStakes, fightCampaign, secureRng, src/provider', () => {
+    const closure = importClosure([...audioFiles, ...fightFiles]);
+    expect(forbiddenIn(closure)).toEqual([]);
+  });
+
+  it('positive control: the same scanner DOES flag the provider closure', () => {
+    const closure = importClosure([path.join(SRC, 'provider', 'fightProvider.ts')]);
+    const hits = forbiddenIn(closure);
+    expect(hits).toContain(path.join('engine', 'fightCampaign.ts'));
+    expect(hits).toContain(path.join('engine', 'secureRng.ts'));
+  });
+
+  it('no app module imports src/audio/tooling/**', () => {
+    const app = listTs(SRC, (p) => p === path.join(AUDIO_DIR, 'tooling'));
+    const closure = importClosure(app);
+    expect([...closure].filter((f) => f.startsWith(path.join(AUDIO_DIR, 'tooling') + path.sep))).toEqual([]);
+  });
+
+  it('nothing in src/audio imports or calls the outcome RNG (cosmetic variation is Math.random only)', () => {
+    const USES_RNG = /from\s+['"][^'"]*secureRng['"]|import\s*\(\s*['"][^'"]*secureRng['"]|\bsecureRandom\s*\(/;
+    for (const f of audioFiles) expect(readFileSync(f, 'utf8'), path.basename(f)).not.toMatch(USES_RNG);
+    // positive controls: an import and a call are flagged; a prose mention is not
+    expect("import { secureRandom } from '../engine/secureRng';").toMatch(USES_RNG);
+    expect('const r = secureRandom();').toMatch(USES_RNG);
+    expect('// never secureRng').not.toMatch(USES_RNG);
+  });
+
+  it('scheduleCue has no gain / intensity / volume parameter (source signature)', () => {
+    const src = readFileSync(path.join(AUDIO_DIR, 'scheduler.ts'), 'utf8');
+    const sig = /\n\s*scheduleCue\(([^)]*)\)/.exec(src);
+    expect(sig).not.toBeNull();
+    const params = (sig as RegExpExecArray)[1];
+    expect(params).toMatch(/scope.*cueId.*atPerf.*voice.*kind/s);
+    expect(params).not.toMatch(/gain|intensity|volume|vol\b|level|amp/i);
+    // positive control: the same check flags a gain parameter
+    expect('scope, cueId, atPerf, voice, kind, gainDb: number').toMatch(/gain|intensity|volume|vol\b|level|amp/i);
   });
 });

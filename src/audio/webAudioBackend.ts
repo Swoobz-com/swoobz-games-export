@@ -1,0 +1,468 @@
+// The Web Audio backend (spec §B `webAudioBackend.ts`, §E). DOM glue; the browser environment is
+// INJECTED (`BackendEnv`) so the lifecycle is node-tested against a fake window, document and
+// AudioContext (webAudioBackend.test.ts).
+//
+// - The AudioContext is created INSIDE the first TRUSTED gesture (capture-phase pointerdown /
+//   keydown / touchend; `!ev.isTrusted` is ignored), never at boot: 0 audio bytes before a gesture.
+//   The gesture resumes the context and starts a 1-sample silent buffer (iOS unlock), and sets
+//   `navigator.audioSession.type = 'ambient'` where that exists. The listeners stay armed until the
+//   context is actually running, then remove themselves; if the OS later moves the context out of
+//   'running' (onstatechange: 'suspended' / 'interrupted' …) they are re-armed.
+// - A trusted but NON-activating input (Esc, Shift) makes Chrome leave resume() pending until a real
+//   activation. A pending resume therefore counts as "running" ONLY when it was asked for by a
+//   gesture, `navigator.userActivation?.isActive === true` right now, and it is younger than
+//   RESUME_GRACE_MS. Without the userActivation API (Safari < 16.4, Firefox < 120) and for the
+//   visible-resume path it NEVER counts: cues stay `drop-suspended` until the context is genuinely
+//   running (onstatechange / the resolved promise flips it). Otherwise cues would be scheduled on a
+//   frozen clock and burst out together on the first real click (the §E backlog).
+// - Bus graph: music .55 / ambience .40 / sfx 1.0 / ui .7 / voice .9 → master .8 →
+//   DynamicsCompressor limiter (−3 dB, ratio 20, knee 0, attack 2 ms, release 100 ms) → destination.
+//   Mute = master gain 0, which sits BEFORE the limiter. `masterTap` (an AnalyserNode) hangs off
+//   the limiter output in debug only (`?audiodebug=1`).
+// - visibilitychange hidden → cancel every non-music scope FIRST, then ctx.suspend(); visible →
+//   resume only if a gesture unlocked the context before. No other resume exists (the old
+//   resume-on-every-play is gone), so a hidden tab builds no backlog and replays nothing.
+// - Every entry point is synchronous and never throws.
+
+import { ctxAt, type ClockSnapshot } from './clock';
+import type { Bus } from './cues';
+import { DEFAULT_AUDIO_PREFS, loadAudioPrefs, type AudioPrefs } from './prefs';
+import type { AudioBackend, SourceHandle } from './scheduler';
+import { renderSynth, type SynthId } from './synthVoices';
+
+export const BUS_GAIN: Readonly<Record<Bus, number>> = Object.freeze({
+  music: 0.55,
+  ambience: 0.4,
+  sfx: 1.0,
+  ui: 0.7,
+  voice: 0.9,
+});
+export const MASTER_GAIN = 0.8;
+
+// Measured by the WI-2 verifier against HEAD's direct-to-destination synth (recorded, not a target;
+// WI-7 owns the mix): UI −4.8 dB, commitChime −3.3 dB, impacts −1.7 dB, fanfares −0.3 dB. The
+// limiter below adds a +6-7 ms onset delay (lookahead), which WI-3's sync measurement must account for.
+
+export const LIMITER = Object.freeze({
+  thresholdDb: -3,
+  ratio: 20,
+  kneeDb: 0,
+  attackS: 0.002,
+  releaseS: 0.1,
+});
+
+/** A pending GESTURE resume with live user activation counts as running for at most this long. */
+export const RESUME_GRACE_MS = 250;
+
+export const UNLOCK_EVENTS = Object.freeze(['pointerdown', 'keydown', 'touchend'] as const);
+const MASTER_TAP_POLL_MS = 20;
+const PEAK_LOG_LIMIT = 400;
+
+export type AudioState = 'none' | AudioContextState | 'interrupted';
+
+export interface BackendStats {
+  state: AudioState;
+  unlocked: boolean;
+  decodedBytes: number;
+  sampleRate: number | null;
+  outputLatencyS: number;
+  muted: boolean;
+}
+
+export interface MasterPeak {
+  /** Max |sample| seen on the masterTap since the last reset. */
+  peak: number;
+  peakDb: number;
+  atPerf: number | null;
+}
+
+type Listener = (ev: { readonly isTrusted?: boolean }) => void;
+
+/** The slice of the browser the backend touches. `browserEnv()` is the real one. */
+export interface BackendEnv {
+  readonly win: {
+    addEventListener(type: string, fn: Listener, opts?: AddEventListenerOptions | boolean): void;
+    removeEventListener(type: string, fn: Listener, opts?: EventListenerOptions | boolean): void;
+  } | null;
+  readonly doc: {
+    readonly visibilityState: string;
+    addEventListener(type: string, fn: () => void): void;
+  } | null;
+  readonly AudioContextCtor: (new (opts?: AudioContextOptions) => AudioContext) | null;
+  readonly nav: { readonly userActivation?: { readonly isActive: boolean }; audioSession?: { type: string } } | null;
+  now(): number;
+  readonly storage: Pick<Storage, 'getItem'> | null;
+  setInterval(fn: () => void, ms: number): unknown;
+}
+
+export function browserEnv(): BackendEnv {
+  const hasWin = typeof window !== 'undefined';
+  const w = hasWin ? (window as unknown as { AudioContext?: BackendEnv['AudioContextCtor']; webkitAudioContext?: BackendEnv['AudioContextCtor'] }) : null;
+  let storage: Pick<Storage, 'getItem'> | null = null;
+  try {
+    storage = typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    storage = null;
+  }
+  return {
+    win: hasWin ? (window as unknown as BackendEnv['win']) : null,
+    doc: typeof document !== 'undefined' ? document : null,
+    AudioContextCtor: w ? (w.AudioContext ?? w.webkitAudioContext ?? null) : null,
+    nav: typeof navigator !== 'undefined' ? (navigator as unknown as BackendEnv['nav']) : null,
+    now: () => (typeof performance !== 'undefined' ? performance.now() : Date.now()),
+    storage,
+    setInterval: (fn, ms) => setInterval(fn, ms),
+  };
+}
+
+export interface WebAudioBackend extends AudioBackend {
+  /** Arm the gesture-unlock and visibility listeners. Idempotent. */
+  install(): void;
+  setOnHidden(fn: () => void): void;
+  applyPrefs(prefs: AudioPrefs): void;
+  backendStats(): BackendStats;
+  /** Debug only (null otherwise). */
+  masterPeak(): MasterPeak | null;
+  resetMasterPeak(): void;
+  masterPeakLog(): Array<{ atPerf: number; peak: number }>;
+}
+
+function dbToGain(db: number): number {
+  return Math.pow(10, db / 20);
+}
+
+interface Graph {
+  ctx: AudioContext;
+  buses: Record<Bus, GainNode>;
+  master: GainNode;
+  limiter: DynamicsCompressorNode;
+  tap: AnalyserNode | null;
+}
+
+const SILENT_HANDLE: SourceHandle = Object.freeze({ startCtx: 0, endCtx: 0, stop: () => undefined });
+
+export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv }): WebAudioBackend {
+  const env = opts.env ?? browserEnv();
+  let graph: Graph | null = null;
+  let unlocked = false;
+  /** A resume() in flight: when it was asked for, and whether a gesture (vs. becoming visible) asked. */
+  let pending: { at: number; byGesture: boolean } | null = null;
+  let installed = false;
+  let listenersArmed = false;
+  let prefs: AudioPrefs = DEFAULT_AUDIO_PREFS;
+  let onHidden: () => void = () => undefined;
+  const buffers = new Map<string, AudioBuffer>();
+  // Grows when the WI-9 loader adds buffers; no loader exists yet (synth only), so it stays 0.
+  const decodedBytes = 0;
+
+  // debug masterTap meter
+  let tapBuf: Float32Array<ArrayBuffer> | null = null;
+  let peak: MasterPeak = { peak: 0, peakDb: -Infinity, atPerf: null };
+  const peakLog: Array<{ atPerf: number; peak: number }> = [];
+
+  const nowPerf = (): number => env.now();
+  const visible = (): boolean => !env.doc || env.doc.visibilityState !== 'hidden';
+
+  function masterLevel(): number {
+    return prefs.muted ? 0 : MASTER_GAIN * prefs.master;
+  }
+
+  function applyGains(g: Graph): void {
+    const t = g.ctx.currentTime;
+    g.master.gain.setValueAtTime(masterLevel(), t);
+    g.buses.music.gain.setValueAtTime(BUS_GAIN.music * prefs.music, t);
+    g.buses.ambience.gain.setValueAtTime(BUS_GAIN.ambience * prefs.ambience, t);
+    g.buses.sfx.gain.setValueAtTime(BUS_GAIN.sfx, t);
+    g.buses.ui.gain.setValueAtTime(BUS_GAIN.ui, t);
+    g.buses.voice.gain.setValueAtTime(BUS_GAIN.voice, t);
+  }
+
+  function startTapMeter(tap: AnalyserNode): void {
+    tapBuf = new Float32Array(tap.fftSize);
+    env.setInterval(() => {
+      try {
+        if (!tapBuf) return;
+        tap.getFloatTimeDomainData(tapBuf);
+        let m = 0;
+        for (let i = 0; i < tapBuf.length; i += 1) {
+          const a = Math.abs(tapBuf[i]);
+          if (a > m) m = a;
+        }
+        if (m > 0.0001) {
+          const at = nowPerf();
+          peakLog.push({ atPerf: at, peak: m });
+          if (peakLog.length > PEAK_LOG_LIMIT) peakLog.shift();
+          if (m > peak.peak) peak = { peak: m, peakDb: 20 * Math.log10(m), atPerf: at };
+        }
+      } catch {
+        // debug meter only
+      }
+    }, MASTER_TAP_POLL_MS);
+  }
+
+  function buildGraph(ctx: AudioContext): Graph {
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = LIMITER.thresholdDb;
+    limiter.ratio.value = LIMITER.ratio;
+    limiter.knee.value = LIMITER.kneeDb;
+    limiter.attack.value = LIMITER.attackS;
+    limiter.release.value = LIMITER.releaseS;
+    limiter.connect(ctx.destination);
+
+    // Mute lives here, BEFORE the limiter.
+    const master = ctx.createGain();
+    master.connect(limiter);
+
+    const bus = (): GainNode => {
+      const g = ctx.createGain();
+      g.connect(master);
+      return g;
+    };
+    const buses: Record<Bus, GainNode> = { music: bus(), ambience: bus(), sfx: bus(), ui: bus(), voice: bus() };
+
+    let tap: AnalyserNode | null = null;
+    if (opts.debug) {
+      // masterTap: after master → limiter, so it sees exactly what reaches the destination.
+      tap = ctx.createAnalyser();
+      tap.fftSize = 2048;
+      limiter.connect(tap);
+      startTapMeter(tap);
+    }
+    const g: Graph = { ctx, buses, master, limiter, tap };
+    applyGains(g);
+    // OS interruption (phone call, iOS audio session, device change): once unlocked, any move out of
+    // 'running' re-arms the unlock listeners so the next gesture brings audio back.
+    ctx.onstatechange = (): void => {
+      try {
+        if (ctx.state === 'running') {
+          pending = null;
+          markRunningIfSo();
+        } else if (unlocked) {
+          armUnlockListeners();
+        }
+      } catch {
+        // never throw out of an event handler
+      }
+    };
+    return g;
+  }
+
+  function ensureGraph(): Graph | null {
+    if (graph) return graph;
+    const Ctor = env.AudioContextCtor;
+    if (!Ctor) return null;
+    const ctx = new Ctor({ latencyHint: 'interactive' });
+    prefs = loadAudioPrefs(env.storage);
+    graph = buildGraph(ctx);
+    return graph;
+  }
+
+  function armUnlockListeners(): void {
+    if (!env.win || listenersArmed) return;
+    listenersArmed = true;
+    for (const ev of UNLOCK_EVENTS) env.win.addEventListener(ev, onGesture, { capture: true, passive: true });
+  }
+
+  function removeUnlockListeners(): void {
+    if (!env.win || !listenersArmed) return;
+    listenersArmed = false;
+    for (const ev of UNLOCK_EVENTS) env.win.removeEventListener(ev, onGesture, true);
+  }
+
+  function markRunningIfSo(): void {
+    if (graph && graph.ctx.state === 'running' && visible()) {
+      unlocked = true;
+      removeUnlockListeners();
+    }
+  }
+
+  function requestResume(byGesture: boolean): void {
+    if (!graph) return;
+    const ask = { at: nowPerf(), byGesture };
+    pending = ask;
+    graph.ctx
+      .resume()
+      .then(() => {
+        if (pending === ask) pending = null;
+        markRunningIfSo();
+      })
+      .catch(() => {
+        if (pending === ask) pending = null;
+      });
+  }
+
+  function onGesture(ev: { readonly isTrusted?: boolean }): void {
+    try {
+      // A script-dispatched event is not a gesture: it can neither create nor resume the context.
+      if (!ev || ev.isTrusted !== true) return;
+      if (!visible()) return;
+      const g = ensureGraph();
+      if (!g) return;
+      const { ctx } = g;
+      try {
+        const session = env.nav?.audioSession;
+        if (session) session.type = 'ambient';
+      } catch {
+        // optional API
+      }
+      if (ctx.state !== 'running') requestResume(true);
+      // iOS: a source must START inside the gesture. One silent sample.
+      const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
+      const src = ctx.createBufferSource();
+      src.buffer = silent;
+      src.connect(ctx.destination);
+      src.start(0);
+      markRunningIfSo();
+    } catch {
+      // never throw out of an input handler
+    }
+  }
+
+  function onVisibility(): void {
+    try {
+      if (!visible()) {
+        // Order matters: cancel every non-music scope BEFORE the clock freezes.
+        try {
+          onHidden();
+        } catch {
+          // a broken hook must not stop the suspend
+        }
+        pending = null;
+        if (graph) graph.ctx.suspend().catch(() => undefined);
+      } else if (graph && unlocked) {
+        requestResume(false);
+      }
+    } catch {
+      // never throw out of an event handler
+    }
+  }
+
+  /**
+   * A pending resume counts as running only if a GESTURE asked for it, the page has live user
+   * activation (`userActivation.isActive === true`; an absent API never counts) and it is younger
+   * than RESUME_GRACE_MS. A visible-resume (byGesture: false) never counts.
+   */
+  function pendingCountsAsRunning(): boolean {
+    if (!pending || !pending.byGesture) return false;
+    if (env.nav?.userActivation?.isActive !== true) return false;
+    return nowPerf() - pending.at <= RESUME_GRACE_MS;
+  }
+
+  function snapshot(ctx: AudioContext): ClockSnapshot {
+    let ts: AudioTimestamp | null = null;
+    try {
+      ts = typeof ctx.getOutputTimestamp === 'function' ? ctx.getOutputTimestamp() : null;
+    } catch {
+      ts = null;
+    }
+    return {
+      nowPerf: nowPerf(),
+      currentTime: ctx.currentTime,
+      outputTimestamp: ts,
+      outputLatency: typeof ctx.outputLatency === 'number' ? ctx.outputLatency : undefined,
+      baseLatency: typeof ctx.baseLatency === 'number' ? ctx.baseLatency : undefined,
+    };
+  }
+
+  function routeTo(g: Graph, bus: Bus, gainDb: number, pan: number): AudioNode {
+    const gain = g.ctx.createGain();
+    gain.gain.value = dbToGain(gainDb);
+    if (pan !== 0 && typeof g.ctx.createStereoPanner === 'function') {
+      const p = g.ctx.createStereoPanner();
+      p.pan.value = pan;
+      gain.connect(p);
+      p.connect(g.buses[bus]);
+    } else {
+      gain.connect(g.buses[bus]);
+    }
+    return gain;
+  }
+
+  const backend: WebAudioBackend = {
+    install(): void {
+      if (installed || !env.win) return;
+      installed = true;
+      armUnlockListeners();
+      if (env.doc) env.doc.addEventListener('visibilitychange', onVisibility);
+    },
+    setOnHidden(fn: () => void): void {
+      onHidden = fn;
+    },
+    applyPrefs(next: AudioPrefs): void {
+      prefs = next;
+      if (graph) applyGains(graph);
+    },
+    nowPerf,
+    isVisible: visible,
+    isRunning(): boolean {
+      if (!graph) return false;
+      if (graph.ctx.state === 'running') return true;
+      return pendingCountsAsRunning();
+    },
+    currentCtxTime(): number {
+      return graph ? graph.ctx.currentTime : 0;
+    },
+    ctxAt(perf: number): number {
+      if (!graph) return 0;
+      return ctxAt(perf, snapshot(graph.ctx));
+    },
+    outputLatencyS(): number {
+      if (!graph) return 0;
+      const c = graph.ctx;
+      return typeof c.outputLatency === 'number' ? c.outputLatency : typeof c.baseLatency === 'number' ? c.baseLatency : 0;
+    },
+    hasSample(url: string): boolean {
+      return buffers.has(url);
+    },
+    startSample(url: string, startCtx: number, rate: number, bus: Bus, gainDb: number, pan: number): SourceHandle {
+      const g = graph;
+      const buf = buffers.get(url);
+      if (!g || !buf) return SILENT_HANDLE;
+      const at = Math.max(startCtx, g.ctx.currentTime); // late-play: from sample start, never skip the transient
+      const src = g.ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = rate;
+      src.connect(routeTo(g, bus, gainDb, pan));
+      src.start(at);
+      return {
+        startCtx: at,
+        endCtx: at + buf.duration / rate,
+        stop(): void {
+          try {
+            src.stop(0);
+          } catch {
+            // already stopped
+          }
+        },
+      };
+    },
+    startSynth(id: SynthId, startCtx: number, bus: Bus, gainDb: number, pan: number): SourceHandle {
+      const g = graph;
+      if (!g) return SILENT_HANDLE;
+      const at = Math.max(startCtx, g.ctx.currentTime);
+      return renderSynth(g.ctx, id, at, routeTo(g, bus, gainDb, pan));
+    },
+    backendStats(): BackendStats {
+      const c = graph?.ctx ?? null;
+      return {
+        state: c ? (c.state as AudioState) : 'none',
+        unlocked,
+        decodedBytes,
+        sampleRate: c ? c.sampleRate : null,
+        outputLatencyS: backend.outputLatencyS(),
+        muted: prefs.muted,
+      };
+    },
+    masterPeak(): MasterPeak | null {
+      return opts.debug ? { ...peak } : null;
+    },
+    resetMasterPeak(): void {
+      peak = { peak: 0, peakDb: -Infinity, atPerf: null };
+      peakLog.length = 0;
+    },
+    masterPeakLog(): Array<{ atPerf: number; peak: number }> {
+      return opts.debug ? peakLog.slice() : [];
+    },
+  };
+  return backend;
+}

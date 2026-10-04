@@ -807,3 +807,14 @@ These are orchestrator rulings from 2026-10-02, during WI-1.
   - The effect slice must start at `useEffect(() => {` and contain exactly one `useEffect(`. Add a decoy-effect control.
   - The dead-code copy limit must either be documented in the test header or closed with a TypeScript AST check of the effect body.
   - The tautological `p1 + p2 === scenarios` assertion must be removed.
+- **WI-2 rulings** (2026-10-04, orchestrator, accepted by both verifiers):
+  - (a) `drop-suspended` is a disposition for a context that is not running. Cues are dropped, never queued.
+  - (b) The unlock listeners stay armed until the context really runs. They re-arm when the state leaves `running` (an OS interruption). This supersedes §E's "runs once".
+  - (c) A "play now" cue less than 1 ms late counts as `schedule`. This is a clock-read tolerance, an amendment to E-L1's "≤ 0".
+  - (d) Provider cues run in one transient scope with unique ids, so every call sounds once, as at HEAD. Dispatch-once applies to exchange scopes.
+  - (e) The `fanfare` kind uses the UI disposition row.
+  - (f) The levels through the §B bus graph versus HEAD are UI −4.8 dB, commitChime −3.3 dB, impacts −1.7 dB and fanfares −0.3 dB. These are measured pre-limiter, and the limiter's automatic makeup gain makes post-chain levels read higher. The limiter adds +6-7 ms of onset delay. WI-3 accounts for the delay, and WI-7 re-measures after the chain and sets the final mix.
+  - (g) A pending resume counts as running only if it was gesture-asked, `navigator.userActivation.isActive === true`, and it is at most 250 ms old. Without the API it never counts, and the visible-resume ask never counts.
+  - **WI-2 residuals bound to WI-3** (both verifiers rated them LOW or MINOR):
+    - `onstatechange` with any state other than `running` also clears `pending`.
+    - The engine probe asserts `visibilityState === 'visible'` through CDP before P3, and retries or aborts if the page is hidden.
