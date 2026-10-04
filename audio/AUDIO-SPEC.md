@@ -793,3 +793,17 @@ The spec is frozen at r3.1. Tim chose this over another spec round. The findings
 | N6 | WI-2 (`clock.ts`) / WI-5 | Voice late-play threshold: 250 ms, justified because voice lines are announcer calls that lag their banner by design. The report states the deadline-path whoosh drop (c0r < 200) and its effect on the swing-liveness term. Swing liveness counts the sample path only. |
 | N7 | WI-1/WI-4 (`rgc5Audio` (f)) | A `<video>` element carrying any spread attribute FAILS (control). |
 | N8 | WI-14 | The duck control runs only where the gap to the next line is ≥ 550 ms. Duck attack is 15 ms (§D), so start + 100 ms reads the plateau. |
+
+### Rulings made during the work items
+
+These are orchestrator rulings from 2026-10-02, during WI-1.
+
+- **G1 case (5) follows A5.** lich `attack_block` is a block-counter: contact 1860, **parry** 1770, exert 1610, and no swing. The spec's "swing 1800" value is witnessed by the synthetic strike case (5b).
+- **`src/fight/choreoConsts.ts` has a named exemption from the rgc5 (c) forbidden-identifier scan.** The exemption covers **only the verbatim-moved block**: HEAD FE lines 101-106 and 435-492, which are `choreoConsts.ts` lines 1-69 at WI-1. `SETTLE_EASE` is a CSS easing curve, and the comment words are presentation prose. The new code after that block is scanned normally. The scan implementation (WI-5) must scope the exemption by exact token and line range, never by whole file.
+- **A round-ending special on a block win plays the special's beats** (start, exert, swing). It does not play the block-counter parry.
+- **WI-1 test-hardening residuals are acceptance criteria for WI-4** (2026-10-04). Both verifiers rated them MINOR or LOW. WI-4 must close every item below, and its verifier must check each one:
+  - The reduced-branch "no timer" check must cover `at`, `setTimeout`, `setInterval`, `requestAnimationFrame` and `queueMicrotask` with optional whitespace before the call, or use an exact snapshot.
+  - String and template contents must be blanked before pins are counted. Add an M12s control.
+  - The effect slice must start at `useEffect(() => {` and contain exactly one `useEffect(`. Add a decoy-effect control.
+  - The dead-code copy limit must either be documented in the test header or closed with a TypeScript AST check of the effect body.
+  - The tautological `p1 + p2 === scenarios` assertion must be removed.
