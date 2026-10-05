@@ -8,13 +8,13 @@
 // The BACKEND, by contrast, only trusts a pending ask while `isActive === true` — the stricter test.
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { createWebEngine, setEngineForTests, audioCueLogForTests } from './engine';
+import { createWebEngine, fireCalCue, setEngineForTests, audioCueLogForTests } from './engine';
 import { playClockTick } from './fightAudio';
 import { createWebAudioBackend, RESUME_GRACE_MS, type BackendEnv } from './webAudioBackend';
 
 type Fn = (ev: { isTrusted?: boolean }) => void;
 
-function makeHarness(opts: { userActivationApi?: boolean } = {}) {
+function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncBiasMs?: number; tapsFactory?: BackendEnv['tapsFactory'] } = {}) {
   const log: string[] = [];
   let now = 1000;
   const ua = { isActive: false, hasBeenActive: false };
@@ -91,10 +91,14 @@ function makeHarness(opts: { userActivationApi?: boolean } = {}) {
     getOutputTimestamp(): { contextTime: number; performanceTime: number } {
       return { contextTime: this.currentTime, performanceTime: now };
     }
+    gains: Array<{ conn: unknown[] }> = [];
     node(): Record<string, unknown> {
       const self = this;
       return {
-        connect: () => undefined,
+        conn: [] as unknown[],
+        connect(to: unknown) {
+          (this as unknown as { conn: unknown[] }).conn.push(to);
+        },
         disconnect: () => undefined,
         gain: param(),
         frequency: param(),
@@ -119,7 +123,11 @@ function makeHarness(opts: { userActivationApi?: boolean } = {}) {
         },
       };
     }
-    createGain = () => this.node();
+    createGain = () => {
+      const n = this.node();
+      this.gains.push(n as { conn: unknown[] });
+      return n;
+    };
     createDynamicsCompressor = () => this.node();
     createAnalyser = () => this.node();
     createOscillator = () => this.node();
@@ -137,8 +145,9 @@ function makeHarness(opts: { userActivationApi?: boolean } = {}) {
     now: () => now,
     storage: null,
     setInterval: () => 0,
+    tapsFactory: opts.tapsFactory,
   };
-  const web = createWebAudioBackend({ debug: false, env });
+  const web = createWebAudioBackend({ debug: opts.debug ?? false, env, syncBiasMs: opts.syncBiasMs });
   const engine = createWebEngine(web, true);
   return {
     log,
@@ -380,5 +389,173 @@ describe('OS interruption (onstatechange)', () => {
     await flush();
     h.ctxs[0].setState('suspended');
     expect(h.armed()).toBe(3); // still the original set, not 6
+  });
+});
+
+describe('WI-3 residual: onstatechange with any state other than running clears the pending resume ask', () => {
+  for (const state of ['suspended', 'interrupted', 'closed']) {
+    it(`a pending gesture ask stops counting as running the moment the context reports ${state}`, async () => {
+      const h = makeHarness();
+      h.hold(true); // a slow device: the resume() stays pending although the page is activated
+      await trustedClick(h);
+      expect(h.ctxs[0].state).toBe('suspended');
+      expect(h.web.isRunning()).toBe(true); // control: inside the 250 ms window, with live activation, the ask counts
+      h.ctxs[0].setState(state);
+      expect(h.web.isRunning()).toBe(false); // cleared by the state change, still inside the window and still activated
+      expect(h.ua.isActive).toBe(true);
+      const scope = h.engine.scheduler.openScope({});
+      expect(h.engine.scheduler.scheduleCue(scope, 'c', h.now() + 100, 'strike', 'contact')).toBe('drop-suspended');
+    });
+  }
+
+  it('control: a state change to running does not strand the context (it genuinely runs)', async () => {
+    const h = makeHarness();
+    h.hold(true);
+    await trustedClick(h);
+    h.ctxs[0].setState('running');
+    expect(h.web.isRunning()).toBe(true);
+    expect(h.web.backendStats().state).toBe('running');
+  });
+});
+
+describe('WI-3 instruments: syncbias, taps routing, and being inert without the debug flag', () => {
+  it('syncBiasMs shifts every commit by exactly that much (debug only)', async () => {
+    const plain = makeHarness({ debug: true });
+    const biased = makeHarness({ debug: true, syncBiasMs: 100 });
+    await trustedClick(plain);
+    await trustedClick(biased);
+    const target = plain.now() + 200;
+    expect(biased.web.ctxAt(target) - plain.web.ctxAt(target)).toBeCloseTo(0.1, 9);
+    // and it reaches a scheduled cue's start
+    const a = plain.engine.scheduler.openScope({});
+    const b = biased.engine.scheduler.openScope({});
+    plain.engine.scheduler.scheduleCue(a, 'c', plain.now() + 300, 'strike', 'contact');
+    biased.engine.scheduler.scheduleCue(b, 'c', biased.now() + 300, 'strike', 'contact');
+    const pa = plain.engine.cueLog.find((e) => e.cueId === 'c');
+    const pb = biased.engine.cueLog.find((e) => e.cueId === 'c');
+    expect(pa?.ctxStart).not.toBeUndefined();
+    expect((pb?.ctxStart as number) - (pa?.ctxStart as number)).toBeCloseTo(0.1, 9);
+  });
+
+  it('negative control: the same bias WITHOUT debug moves nothing (a stray option cannot move a sound)', async () => {
+    const plain = makeHarness();
+    const stray = makeHarness({ syncBiasMs: 100 }); // debug: false
+    await trustedClick(plain);
+    await trustedClick(stray);
+    const target = plain.now() + 200;
+    expect(stray.web.ctxAt(target)).toBeCloseTo(plain.web.ctxAt(target), 9);
+  });
+
+  function fakeTaps() {
+    const impactIn = { id: 'impact' };
+    const swingIn = { id: 'swing' };
+    const taps = {
+      impactIn,
+      swingIn,
+      ready: () => true,
+      readyPromise: Promise.resolve(true),
+      read: () => ({ onsets: [], swings: [], masterOnsets: [], clockSamples: 0, unresolved: 0 }),
+      reset: () => undefined,
+    };
+    return { taps, impactIn, swingIn };
+  }
+  const feeds = (h: ReturnType<typeof makeHarness>, node: unknown): number => h.ctxs[0].gains.filter((g) => g.conn.includes(node)).length;
+
+  it('impact-family cues feed sfxImpactTap, swing cues feed sfxSwingTap, every other kind feeds neither', async () => {
+    const f = fakeTaps();
+    const h = makeHarness({ debug: true, tapsFactory: () => f.taps as never });
+    await trustedClick(h);
+    expect(h.web.debugTaps()).toBe(f.taps);
+    const scope = h.engine.scheduler.openScope({});
+    type Row = ['strike' | 'swing' | 'pickTick' | 'victory', 'contact' | 'swing' | 'ui' | 'fanfare', number, number];
+    const rows: Row[] = [
+      ['strike', 'contact', 1, 0],
+      ['swing', 'swing', 0, 1],
+      ['pickTick', 'ui', 0, 0],
+      ['victory', 'fanfare', 0, 0],
+    ];
+    let impact = feeds(h, f.impactIn);
+    let swing = feeds(h, f.swingIn);
+    for (const [voice, kind, wantImpact, wantSwing] of rows) {
+      const extra = kind === 'swing' ? { contact0Perf: h.now() + 600 } : {};
+      expect(['schedule', 'late-play']).toContain(h.engine.scheduler.scheduleCue(scope, `${voice}-id`, h.now() + 300, voice, kind, { slot: `${voice}-id`, ...extra }));
+      expect(feeds(h, f.impactIn) - impact).toBe(wantImpact);
+      expect(feeds(h, f.swingIn) - swing).toBe(wantSwing);
+      impact = feeds(h, f.impactIn);
+      swing = feeds(h, f.swingIn);
+    }
+  });
+
+  it('without the debug flag no tap is built, even if a factory is supplied, and debugTaps() is null', async () => {
+    const f = fakeTaps();
+    let built = 0;
+    const h = makeHarness({
+      debug: false,
+      tapsFactory: () => {
+        built += 1;
+        return f.taps as never;
+      },
+    });
+    await trustedClick(h);
+    const scope = h.engine.scheduler.openScope({});
+    h.engine.scheduler.scheduleCue(scope, 'a', h.now() + 300, 'strike', 'contact');
+    expect(built).toBe(0);
+    expect(h.web.debugTaps()).toBeNull();
+    expect(feeds(h, f.impactIn)).toBe(0);
+  });
+
+  it('a tap factory that throws never breaks the graph', async () => {
+    const h = makeHarness({
+      debug: true,
+      tapsFactory: () => {
+        throw new Error('no worklet');
+      },
+    });
+    await trustedClick(h);
+    expect(h.web.backendStats().state).toBe('running');
+    expect(h.web.debugTaps()).toBeNull();
+    const scope = h.engine.scheduler.openScope({});
+    expect(h.engine.scheduler.scheduleCue(scope, 'a', h.now() + 300, 'strike', 'contact')).toBe('schedule');
+  });
+});
+
+describe('WI-3 calibration cues (debug): a known-truth cue through the normal scheduler', () => {
+  it('an impact calibration cue sits exactly leadMs ahead and is a contact-kind synth; a swing one is accepted by the E-L1 peak rule', async () => {
+    const h = makeHarness({ debug: true });
+    await trustedClick(h);
+    const imp = fireCalCue(h.engine, 'impact', 300);
+    expect(imp.intendedPerf).toBe(h.now() + 300);
+    expect(imp.disposition).toBe('schedule');
+    const sw = fireCalCue(h.engine, 'swing', 300);
+    expect(sw.intendedPerf).toBe(h.now() + 300);
+    expect(sw.disposition).toBe('schedule'); // peak 300 ms ahead, contact_0 120 ms after it: not peak-after-impact
+    const entry = h.engine.cueLog.find((e) => e.cueId === imp.cueId);
+    expect(entry).toMatchObject({ kind: 'contact', via: 'synth', syncMs: 0 });
+    expect(h.engine.cueLog.find((e) => e.cueId === sw.cueId)).toMatchObject({ kind: 'swing', syncMs: 40 });
+  });
+
+  it('a block calibration pair schedules the tink and, 90 ms later, the smack, both ahead (the WI-5 parry -> counter pattern)', async () => {
+    const h = makeHarness({ debug: true });
+    await trustedClick(h);
+    const b = fireCalCue(h.engine, 'block', 300);
+    expect(b.disposition).toBe('schedule');
+    expect(b.counterDisposition).toBe('schedule');
+    expect((b.counterIntendedPerf as number) - b.intendedPerf).toBe(90);
+    expect(h.engine.cueLog.find((e) => e.cueId === b.cueId)).toMatchObject({ kind: 'parry', via: 'synth' });
+    expect(h.engine.cueLog.find((e) => e.cueId === b.counterCueId)).toMatchObject({ kind: 'counter', via: 'synth' });
+  });
+
+  it('ids are unique across calls (never deduplicated into silence)', async () => {
+    const h = makeHarness({ debug: true });
+    await trustedClick(h);
+    const a = fireCalCue(h.engine, 'impact', 300);
+    const b = fireCalCue(h.engine, 'impact', 300);
+    expect(a.cueId).not.toBe(b.cueId);
+    expect(b.disposition).toBe('schedule');
+  });
+
+  it('before the unlock the calibration cue is dropped like any cue (it cannot sound on a suspended context)', () => {
+    const h = makeHarness({ debug: true });
+    expect(fireCalCue(h.engine, 'impact', 300).disposition).toBe('drop-suspended');
   });
 });

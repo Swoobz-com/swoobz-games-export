@@ -52,8 +52,12 @@ export interface AudioBackend {
   ctxAt(perf: number): number;
   outputLatencyS(): number;
   hasSample(url: string): boolean;
-  startSample(url: string, startCtx: number, rate: number, bus: Bus, gainDb: number, pan: number): SourceHandle;
-  startSynth(id: SynthId, startCtx: number, bus: Bus, gainDb: number, pan: number): SourceHandle;
+  /**
+   * `kind` is a ROUTING TAG only (the WI-3 debug taps pick the impact / swing family by it). It carries no
+   * level: gain, bus and pan are the arguments before it.
+   */
+  startSample(url: string, startCtx: number, rate: number, bus: Bus, gainDb: number, pan: number, kind?: CueKind): SourceHandle;
+  startSynth(id: SynthId, startCtx: number, bus: Bus, gainDb: number, pan: number, kind?: CueKind): SourceHandle;
 }
 
 /** Optional timing / routing facts of a cue. None of them is a level. */
@@ -344,10 +348,10 @@ export class AudioScheduler {
     const profile = EVENT_PROFILE[kind];
     const startCtx = sourceStartCtx(b.ctxAt(atPerf), syncMs, rate);
     if (via === 'sample' && typeof voice !== 'string') {
-      return b.startSample(voice.url, startCtx, rate, profile.bus, profile.gainDb, pan);
+      return b.startSample(voice.url, startCtx, rate, profile.bus, profile.gainDb, pan, kind);
     }
     const synthId: SynthId = typeof voice === 'string' ? voice : (voice.fallback as SynthId);
-    return b.startSynth(synthId, startCtx, profile.bus, profile.gainDb, pan);
+    return b.startSynth(synthId, startCtx, profile.bus, profile.gainDb, pan, kind);
   }
 
   private cancelState(state: ScopeState): void {

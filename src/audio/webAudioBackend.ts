@@ -22,13 +22,18 @@
 // - visibilitychange hidden → cancel every non-music scope FIRST, then ctx.suspend(); visible →
 //   resume only if a gesture unlocked the context before. No other resume exists (the old
 //   resume-on-every-play is gone), so a hidden tab builds no backlog and replays nothing.
+// - Debug only (`?audiodebug=1`), none of it built otherwise (WI-3): the masterTap meter, the AudioWorklet
+//   onset taps (`sfxImpactTap` / `sfxSwingTap`, pre-bus, fed by cue KIND; a third worklet after the
+//   limiter measures the limiter's onset delay), and `syncBiasMs`, which adds a constant to EVERY audio
+//   commit (the +100 ms positive control of the sync drivers).
 // - Every entry point is synchronous and never throws.
 
 import { ctxAt, type ClockSnapshot } from './clock';
-import type { Bus } from './cues';
+import type { Bus, CueKind } from './cues';
 import { DEFAULT_AUDIO_PREFS, loadAudioPrefs, type AudioPrefs } from './prefs';
 import type { AudioBackend, SourceHandle } from './scheduler';
 import { renderSynth, type SynthId } from './synthVoices';
+import { createOnsetTaps, tapFamilyOf, type OnsetTaps } from './debug/onsetTaps';
 
 export const BUS_GAIN: Readonly<Record<Bus, number>> = Object.freeze({
   music: 0.55,
@@ -93,6 +98,8 @@ export interface BackendEnv {
   now(): number;
   readonly storage: Pick<Storage, 'getItem'> | null;
   setInterval(fn: () => void, ms: number): unknown;
+  /** Debug only. Builds the onset taps on a fresh graph; absent = the real AudioWorklet taps. Tests inject a fake. */
+  readonly tapsFactory?: (ctx: AudioContext, masterSource: AudioNode) => OnsetTaps | null;
 }
 
 export function browserEnv(): BackendEnv {
@@ -116,6 +123,8 @@ export function browserEnv(): BackendEnv {
 }
 
 export interface WebAudioBackend extends AudioBackend {
+  /** Debug only (null otherwise, and before the first gesture): the AudioWorklet onset taps. */
+  debugTaps(): OnsetTaps | null;
   /** Arm the gesture-unlock and visibility listeners. Idempotent. */
   install(): void;
   setOnHidden(fn: () => void): void;
@@ -137,12 +146,15 @@ interface Graph {
   master: GainNode;
   limiter: DynamicsCompressorNode;
   tap: AnalyserNode | null;
+  taps: OnsetTaps | null;
 }
 
 const SILENT_HANDLE: SourceHandle = Object.freeze({ startCtx: 0, endCtx: 0, stop: () => undefined });
 
-export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv }): WebAudioBackend {
+export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; syncBiasMs?: number }): WebAudioBackend {
   const env = opts.env ?? browserEnv();
+  // The positive-control bias exists only in debug builds; a stray option can never move a sound otherwise.
+  const syncBiasMs = opts.debug && Number.isFinite(opts.syncBiasMs) ? (opts.syncBiasMs as number) : 0;
   let graph: Graph | null = null;
   let unlocked = false;
   /** A resume() in flight: when it was asked for, and whether a gesture (vs. becoming visible) asked. */
@@ -221,14 +233,23 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv }
     const buses: Record<Bus, GainNode> = { music: bus(), ambience: bus(), sfx: bus(), ui: bus(), voice: bus() };
 
     let tap: AnalyserNode | null = null;
+    let taps: OnsetTaps | null = null;
     if (opts.debug) {
       // masterTap: after master → limiter, so it sees exactly what reaches the destination.
       tap = ctx.createAnalyser();
       tap.fftSize = 2048;
       limiter.connect(tap);
       startTapMeter(tap);
+      try {
+        // `import.meta.env.DEV` is a build-time constant: in a production bundle this whole branch, and with it the
+        // worklet source, is dead code and is dropped.
+        const make = env.tapsFactory ?? (import.meta.env.DEV && typeof ctx.audioWorklet !== 'undefined' ? (c: AudioContext, m: AudioNode) => createOnsetTaps(c, m) : null);
+        taps = make ? make(ctx, limiter) : null;
+      } catch {
+        taps = null; // debug instrument only
+      }
     }
-    const g: Graph = { ctx, buses, master, limiter, tap };
+    const g: Graph = { ctx, buses, master, limiter, tap, taps };
     applyGains(g);
     // OS interruption (phone call, iOS audio session, device change): once unlocked, any move out of
     // 'running' re-arms the unlock listeners so the next gesture brings audio back.
@@ -237,8 +258,11 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv }
         if (ctx.state === 'running') {
           pending = null;
           markRunningIfSo();
-        } else if (unlocked) {
-          armUnlockListeners();
+        } else {
+          // Any state other than 'running' ends whatever resume ask was in flight: a stale ask must not
+          // keep counting as "running" for the rest of its grace window (WI-2 residual, closed in WI-3).
+          pending = null;
+          if (unlocked) armUnlockListeners();
         }
       } catch {
         // never throw out of an event handler
@@ -364,9 +388,15 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv }
     };
   }
 
-  function routeTo(g: Graph, bus: Bus, gainDb: number, pan: number): AudioNode {
+  function routeTo(g: Graph, bus: Bus, gainDb: number, pan: number, kind?: CueKind): AudioNode {
     const gain = g.ctx.createGain();
     gain.gain.value = dbToGain(gainDb);
+    if (g.taps) {
+      // Debug taps hear the cue BEFORE pan and bus, by KIND (never by level): a parallel branch only.
+      const family = tapFamilyOf(kind);
+      if (family === 'impact') gain.connect(g.taps.impactIn);
+      else if (family === 'swing') gain.connect(g.taps.swingIn);
+    }
     if (pan !== 0 && typeof g.ctx.createStereoPanner === 'function') {
       const p = g.ctx.createStereoPanner();
       p.pan.value = pan;
@@ -404,7 +434,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv }
     },
     ctxAt(perf: number): number {
       if (!graph) return 0;
-      return ctxAt(perf, snapshot(graph.ctx));
+      return ctxAt(perf + syncBiasMs, snapshot(graph.ctx));
     },
     outputLatencyS(): number {
       if (!graph) return 0;
@@ -414,7 +444,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv }
     hasSample(url: string): boolean {
       return buffers.has(url);
     },
-    startSample(url: string, startCtx: number, rate: number, bus: Bus, gainDb: number, pan: number): SourceHandle {
+    startSample(url: string, startCtx: number, rate: number, bus: Bus, gainDb: number, pan: number, kind?: CueKind): SourceHandle {
       const g = graph;
       const buf = buffers.get(url);
       if (!g || !buf) return SILENT_HANDLE;
@@ -422,7 +452,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv }
       const src = g.ctx.createBufferSource();
       src.buffer = buf;
       src.playbackRate.value = rate;
-      src.connect(routeTo(g, bus, gainDb, pan));
+      src.connect(routeTo(g, bus, gainDb, pan, kind));
       src.start(at);
       return {
         startCtx: at,
@@ -436,11 +466,11 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv }
         },
       };
     },
-    startSynth(id: SynthId, startCtx: number, bus: Bus, gainDb: number, pan: number): SourceHandle {
+    startSynth(id: SynthId, startCtx: number, bus: Bus, gainDb: number, pan: number, kind?: CueKind): SourceHandle {
       const g = graph;
       if (!g) return SILENT_HANDLE;
       const at = Math.max(startCtx, g.ctx.currentTime);
-      return renderSynth(g.ctx, id, at, routeTo(g, bus, gainDb, pan));
+      return renderSynth(g.ctx, id, at, routeTo(g, bus, gainDb, pan, kind));
     },
     backendStats(): BackendStats {
       const c = graph?.ctx ?? null;
@@ -452,6 +482,9 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv }
         outputLatencyS: backend.outputLatencyS(),
         muted: prefs.muted,
       };
+    },
+    debugTaps(): OnsetTaps | null {
+      return opts.debug && graph ? graph.taps : null;
     },
     masterPeak(): MasterPeak | null {
       return opts.debug ? { ...peak } : null;

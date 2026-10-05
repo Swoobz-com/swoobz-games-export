@@ -5,13 +5,16 @@
 // gesture). Outside a browser (node tests, SSR) it is a null backend whose context never runs, so
 // every cue is dropped as `drop-suspended` and nothing throws.
 //
-// Debug (`?audiodebug=1`): a cue log and the masterTap meter are exposed on
-// `window.__standoffAudio`. `stats()` is always exposed (read-only, no game values).
+// Debug (`?audiodebug=1`): a cue log, the masterTap meter, the WI-3 onset taps and the calibration
+// cues are exposed on `window.__standoffAudio`. `stats()` is always exposed (read-only, no game values).
+// `&syncbias=N` (debug only) shifts every audio commit by N ms: the sync drivers' positive control.
 
 import { AudioScheduler, type AudioBackend, type CueLogEntry, type SchedulerStats } from './scheduler';
 import type { CueKind } from './cues';
 import type { SynthId } from './synthVoices';
 import { createWebAudioBackend, type BackendStats, type MasterPeak, type WebAudioBackend } from './webAudioBackend';
+import { audioDebugEnabled, syncBiasMs } from './debug/debugFlags';
+import type { TapReadout } from './debug/onsetTaps';
 
 const CUE_LOG_LIMIT = 500;
 
@@ -37,11 +40,7 @@ export interface Engine {
 let engine: Engine | null = null;
 
 function debugFlag(): boolean {
-  try {
-    return typeof location !== 'undefined' && new URLSearchParams(location.search).get('audiodebug') === '1';
-  } catch {
-    return false;
-  }
+  return audioDebugEnabled();
 }
 
 function build(backend: AudioBackend, web: WebAudioBackend | null, debug: boolean): Engine {
@@ -71,7 +70,7 @@ function expose(e: Engine, debug: boolean): void {
     },
     debug,
   };
-  if (debug) {
+  if (import.meta.env.DEV && debug) {
     api.cueLog = (): CueLogEntry[] => e.cueLog.slice();
     api.masterPeak = (): MasterPeak | null => (e.web ? e.web.masterPeak() : null);
     api.resetMasterPeak = (): void => e.web?.resetMasterPeak();
@@ -79,6 +78,12 @@ function expose(e: Engine, debug: boolean): void {
     // Fires one UI tick through the normal provider path, so a driver can observe a cue's disposition
     // in states that have no natural sound (e.g. before the unlock). Debug only; no inputs.
     api.fireTestCue = (): void => fireProviderCue('pickTick', 'ui', 0);
+    // WI-3 instruments. The taps exist once the first trusted gesture has built the graph.
+    api.syncBiasMs = syncBiasMs();
+    api.tapsReady = (): boolean => !!e.web?.debugTaps()?.ready();
+    api.tapReadout = (): TapReadout | null => e.web?.debugTaps()?.read() ?? null;
+    api.resetTaps = (): void => e.web?.debugTaps()?.reset();
+    api.calCue = (family: CalFamily, leadMs: number): CalCueResult => fireCalCue(e, family, leadMs);
   }
   try {
     (window as unknown as { __standoffAudio?: unknown }).__standoffAudio = Object.freeze(api);
@@ -103,7 +108,7 @@ export function getAudioEngine(): Engine {
   const hasWindow = typeof window !== 'undefined';
   const debug = hasWindow && debugFlag();
   if (hasWindow) {
-    const e = createWebEngine(createWebAudioBackend({ debug }), debug);
+    const e = createWebEngine(createWebAudioBackend({ debug, syncBiasMs: debug ? syncBiasMs() : 0 }), debug);
     expose(e, debug);
     engine = e;
   } else {
@@ -125,6 +130,51 @@ export function setAudioBackendForTests(backend: AudioBackend | null): void {
 /** Tests only: the cue log of a test engine. */
 export function audioCueLogForTests(): readonly CueLogEntry[] {
   return engine ? engine.cueLog.slice() : [];
+}
+
+// --- WI-3 calibration cues (debug only) -------------------------------------------------------------
+// A cue whose TRUE time is known exactly: scheduled through the same scheduler / clock mapping as any
+// game cue, at `now + leadMs`. The sync drivers measure it with the taps, so the instrument is checked
+// against a known truth (about 0 ms) and against the +100 ms bias (about 100 ms) in the same page.
+export type CalFamily = 'impact' | 'swing' | 'block';
+
+export interface CalCueResult {
+  /** For `block`: the tink (parry) cue. */
+  cueId: string;
+  family: CalFamily;
+  /** The perf time the cue's SYNC point (onset for an impact, envelope peak for a swing) was asked for. */
+  intendedPerf: number;
+  disposition: string;
+  /** `block` only: the smack (counter) cue, scheduled BLOCK_PAIR_GAP_MS after the tink: the WI-5 parry -> counter pattern. */
+  counterCueId?: string;
+  counterIntendedPerf?: number;
+  counterDisposition?: string;
+}
+
+/** Tink -> smack spacing of the block pair (AUDIO-SPEC A5: parry at contact - 90 ms, counter at contact). */
+export const BLOCK_PAIR_GAP_MS = 90;
+
+const CAL_SCOPE_KEY: object = Object.freeze({ scope: 'calibration' });
+let calSeq = 0;
+
+export function fireCalCue(e: Engine, family: CalFamily, leadMs: number): CalCueResult {
+  const scope = e.scheduler.openScope(CAL_SCOPE_KEY, { transient: true });
+  calSeq += 1;
+  const cueId = `cal-${family}#${calSeq}`;
+  const at = e.backend.nowPerf() + leadMs;
+  if (family === 'block') {
+    // both cues are scheduled AHEAD, so neither is clamped by the output latency: this is what a conductor-driven block exchange will do
+    const counterCueId = `cal-block-counter#${calSeq}`;
+    const disposition = e.scheduler.scheduleCue(scope, cueId, at, 'parry', 'parry', { slot: cueId });
+    const counterIntendedPerf = at + BLOCK_PAIR_GAP_MS;
+    const counterDisposition = e.scheduler.scheduleCue(scope, counterCueId, counterIntendedPerf, 'counter', 'counter', { slot: counterCueId });
+    return { cueId, family, intendedPerf: at, disposition, counterCueId, counterIntendedPerf, counterDisposition };
+  }
+  const disposition =
+    family === 'swing'
+      ? e.scheduler.scheduleCue(scope, cueId, at, 'swing', 'swing', { slot: cueId, contact0Perf: at + 120 })
+      : e.scheduler.scheduleCue(scope, cueId, at, 'strike', 'contact', { slot: cueId });
+  return { cueId, family, intendedPerf: at, disposition };
 }
 
 // The provider's fire-and-forget cues live in one transient scope (one key object for the module).

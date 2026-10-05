@@ -1,0 +1,52 @@
+// WI-3 debug switches, read from the page URL. Everything under src/audio/debug is inert unless
+// `?audiodebug=1` is present: no listener, no timer, no AudioWorklet, no extra graph node.
+//
+//   ?audiodebug=1               the instruments: cue log, onset taps, calibration cues, rVFC exchange log
+//   ?audiodebug=1&syncbias=100  POSITIVE CONTROL: every audio commit is shifted by +100 ms
+//
+// `syncbias` is honoured ONLY together with `audiodebug=1`, and is clamped to +-500 ms, so a stray
+// query string on a normal build can never move a sound.
+//
+// PRODUCTION GATE: every entry point below also requires `import.meta.env.DEV`. Vite replaces that with the
+// literal `false` in a production build, so in `dist` the flags are constant-false, the instruments are
+// unreachable, and the bundler drops them (proven by grep of dist and by a `vite preview` run, see
+// qa-boss/AUDIO-SYNC-BASELINE.md). The QA drivers run against the DEV server, where it is `true`.
+
+export const SYNC_BIAS_LIMIT_MS = 500;
+
+export function audioDebugFromSearch(search: string): boolean {
+  try {
+    return new URLSearchParams(search).get('audiodebug') === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function syncBiasFromSearch(search: string): number {
+  try {
+    const p = new URLSearchParams(search);
+    if (p.get('audiodebug') !== '1') return 0;
+    const raw = p.get('syncbias');
+    if (raw === null || raw.trim() === '') return 0;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(-SYNC_BIAS_LIMIT_MS, Math.min(SYNC_BIAS_LIMIT_MS, n));
+  } catch {
+    return 0;
+  }
+}
+
+function currentSearch(): string {
+  return typeof location !== 'undefined' ? location.search : '';
+}
+
+/** Compile-time constant: true on the dev server (and in vitest), the literal false in `vite build`. */
+export const DEBUG_BUILD: boolean = import.meta.env.DEV === true;
+
+export function audioDebugEnabled(): boolean {
+  return DEBUG_BUILD && audioDebugFromSearch(currentSearch());
+}
+
+export function syncBiasMs(): number {
+  return DEBUG_BUILD ? syncBiasFromSearch(currentSearch()) : 0;
+}

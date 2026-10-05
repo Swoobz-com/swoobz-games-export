@@ -64,3 +64,23 @@ Tim 2026-10-02: budget = $40 cumulative for ALL sounds of all 12 currently-playa
 | 35 | WI-2 r3 diff-only second opinion (maker opus excluded) | second-opinion | — | 0.29 | 0.71 | fable-5.1 | **0.42 (<0.6)** | — | Tim chose Fable 5.1 → fable 2026-10-04 | AGREE — MED closed; 2 LOW (clear pending on non-running statechange; makeup-gain note) |
 
 **WI-2 VERIFIED (primary PASS + second AGREE) → committed.** LOW residuals bound to WI-3 in the spec.
+| 36 | WI-3 sync instruments + drivers + baseline (+ WI-2 residuals) | general-purpose | 0.37 | 0.62 | 0.01 | sonnet-5.5 | 0.43 (<0.6) | 0.42 | Tim chose Sonnet 5.5 (2026-10-02) → sonnet 2026-10-04 | maker PARTIAL: +100 ms control 100±15 PASS (106.3/100.5/106.7; diff 100.0/100.1); liveness PASS; audio t=0 defect −623.6 ms PASS; visual i≥1 drift = (i+1)·H not i·H (194.9 vs 200) → orchestrator ruling WI-3(a) amends the baseline criterion; 501/30 tests; 60/60; 5/5; probe 10/10 |
+| 37 | WI-3 primary verification | verotty | 0.95 | 0.05 | 0.00 | opus-5.5 | 0.92 | — | opus (Opus 5.5) 2026-10-04 | FAIL 0/1/7: baseline reproduces, (a)-(e) detected, inert, gates green; MAJOR dispatch-truth fallback for unclamped clashes (69% of clash pairs); MINOR incl. prod bundle exposes ?audiodebug/syncbias |
+| 38 | WI-3 diff-only second opinion (maker sonnet excluded) | second-opinion | 0.74 | — | 0.26 | opus-5.5 | **0.48 (<0.6)** | — | Tim chose Fable 5.1 → fable 2026-10-04 | DISAGREE: 2 HIGH (dispatch-truth fallback ungated; liveness on fired fx not measured pairs), 3 MED, 2 LOW |
+| 39 | WI-3 fix round (fixed-mode judge hardening, prod gating, pairing, visual control) | general-purpose (same dispatch resumed) | | | | sonnet-5.5 (inherited) | | | sonnet (paused, 429 on old account, resumed same model) | maker PASS: dispatch rows can't rescue (self-test + mutant), missing i=0 fails, visual control fails on 2H/0, prod has 0 debug strings + preview proof, baseline rVFC-only −641 ms + (i+1)H 198.7/i·H 95.1; added re-attack onset rule for block smack; 30/505; 60/60; 5/5; probe 10/10 |
+## Tim 2026-10-04: process tempo
+"1, later kunnen we gewoon random QA test doen of er afwijkingen zijn". Let the WI-3 fix round finish. From now on, use a lighter loop:
+- each WI still gets dual cross-model verification once;
+- only HIGH/MED findings go back for a re-check round;
+- MINOR/LOW are fixed in place, or bound to a later WI, without another round;
+- deviations are caught later with random/spot sync QA instead of exhaustive re-verification.
+
+Money/RNG and the provider diff guard keep full dual verification.
+| — | WI-3 fix round PAUSED by Tim 2026-10-04 (agent stopped mid-gates; own vite :5344 + its receipt-driver Chrome killed; another project's Chrome left alone). Work uncommitted in tree; resume by SendMessage to the WI-3 maker. | | | | | | | | | |
+| — | WI-3 maker FAILED 2026-10-05: weekly limit on claude-sonnet-5-5 (HTTP 429, req_011CfhwYgUUn1MWrgxTgpkuG). Stopped + reported per no-substitution rule. Tim re-logged in on another account and said 'continue now' → resuming the SAME agent on the SAME model (Sonnet 5.5); no model change. | | | | | | | | | |
+| 40 | WI-3 r2 diff-only second opinion (single re-check; maker sonnet excluded) | second-opinion | 0.92 | — | 0.08 | opus-5.5 | 0.83 | — | opus (Opus 5.5) 2026-10-05 | DISAGREE: all r1 HIGH/MED CLOSED; 3 NEW MED (fixed-mode only: clash presence gate + n floor, re-attack stray pairing, visual share exit-2); 2 LOW |
+| 41 | WI-3 r2 delta primary verification (single re-check) | verotty | 0.63 | 0.36 | 0.01 | opus-5.5 | **0.44 (<0.6)** | — | Tim chose Opus 5.5 → opus 2026-10-05 | FAIL 0/2/5: prod clean, re-run reproduces (−648 ms, 20/20 i≥1 silent), gates green; MAJOR clash dispatch-fallback fix unpinned (T1c/d/e survive), MAJOR re-attack false onset on KO voice (10/10); MINOR liveness/coverage unpinned, clash share fragile, parry median not reproducible → escalated to Tim |
+
+**WI-3: Tim ruled 2026-10-05 "commit, fix in WI-5".** Both r2 checks FAILED, on fixed-mode-only findings, and the baseline is verified. Committed with the 2 MAJOR, 3 MED and the MINORs bound as hard WI-5 preconditions in the spec.
+
+From now on, routing uses `~/.claude/tools/jev_route.py` (model + effort, exit-code gated), per CLAUDE.md EFFORT ROUTING.

@@ -153,6 +153,25 @@ rec('P2b a trusted, NON-activating Escape: context exists but stays suspended, a
 }
 
 // ---- P3: trusted click unlocks ----------------------------------------------------------------
+// WI-2 residual, closed in WI-3: a hidden page turns the click into drop-hidden / a suspended context, so P3 would
+// read a window-manager accident as an audio defect. Assert visible through raw CDP BEFORE the click; retry by
+// bringing the page to the front; abort (exit 2, "cannot measure", not a failure of the audio) if it never shows.
+{
+  let visibility = await cdpEval('document.visibilityState');
+  let tries = 0;
+  while (visibility !== 'visible' && tries < 25) {
+    tries += 1;
+    await page.bringToFront();
+    await sleep(200);
+    visibility = await cdpEval('document.visibilityState');
+  }
+  if (visibility !== 'visible') {
+    console.log(`[ ABORT ] the page is still '${visibility}' after ${tries} bring-to-front retries: P3 cannot be measured (Windows occlusion?). Exit 2: this is NOT a pass and NOT a failure of the audio.`);
+    await browser.close();
+    process.exit(2);
+  }
+  console.log(`[ INFO ] visibilityState === 'visible' before P3 (${tries} retr${tries === 1 ? 'y' : 'ies'})`);
+}
 const clicked = await trustedClick('PRESS TO BEGIN');
 const p3 = await pollState('running');
 rec('P3 after a TRUSTED click (page.mouse.click): state === running', clicked && p3.ok, `clicked = ${clicked}, state = ${p3.s?.state} after ${p3.waitedMs} ms, unlocked = ${p3.s?.unlocked}`);

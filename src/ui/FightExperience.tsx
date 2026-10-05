@@ -42,6 +42,9 @@ import { deriveContactTimes } from '../fight/exchangePlan';
 // selection). This does NOT double-fire: the provider is silent during 'charSelect'. Every
 // in-fight sound still comes from the provider at its beat, so the UI never touches audio there.
 import { playPickTick } from '../audio/fightAudio';
+// WI-3 debug probe: null unless `?audiodebug=1`, so every `syncProbe?.x(...)` below is a no-op on a normal
+// page. It only RECORDS the beats this effect arms (never changes one) for scripts/qa-visual-sync.mjs.
+import { cssBeats, probeClip, syncProbe, type ProbeBeat, type ProbeBeginArgs, type ProbeClip, type ProbePath } from '../audio/debug/syncProbe';
 import { BetConsole, type BetConsoleTheme } from './shared/BetConsole';
 import './fight.css';
 
@@ -1720,7 +1723,22 @@ export function FightExperience(): JSX.Element {
     const set = (p1: FxUnit, p2: FxUnit, extra: Partial<FxState> = {}) =>
       dispatchFx({ p1, p2, nonce: fx.nonce + 1, spark: null, shield: null, absorbFloat: null, dust: null, clash: false, ...extra });
 
+    // WI-3 debug probe args (evaluated only when the probe exists: the call sites short-circuit).
+    const probeMove: string | null = lastOutcome.kind === 'hit' ? lastOutcome.move : (lastRecord?.p1 ?? null);
+    const probeArgs = (path: ProbePath, clips: ProbeClip[], beats: ProbeBeat[]): ProbeBeginArgs => ({
+      path,
+      outcomeKind: lastOutcome.kind,
+      move: probeMove,
+      roundEnding,
+      shield: shieldAbsorb,
+      hitstopMs: path === 'clipClash' ? CHO.CLASH_CLIP_FREEZE_MS : path === 'cssClash' ? CHO.CLASH_FREEZE_MS : roundEnding ? CHO.KO_HITSTOP_MS : CHO.HITSTOP_MS,
+      windowMs: lastOutcome.kind === 'clash' ? RESOLVE_MS : roundEnding ? RESOLVE_KO_MS : RESOLVE_HIT_MS,
+      clips,
+      beats,
+    });
+
     if (reduced) {
+      syncProbe?.begin(probeArgs('reduced', [], cssBeats(lastOutcome.kind, probeMove, roundEnding)));
       // Reduced motion: no lunges/shake/zoom/launch/videos, keep information (banners via phase).
       dispatchFx({
         p1: IDLE_UNIT,
@@ -1772,6 +1790,16 @@ export function FightExperience(): JSX.Element {
         };
         const latestT = Math.max(0, RESOLVE_MS - CHO.CLASH_CLIP_FREEZE_MS - CHO.RETURN_MS - 40);
         const clashT = Math.min(Math.max(firstContact(p1Def, p1ClashVar), firstContact(p2Def, p2ClashVar)), latestT);
+        syncProbe?.begin(
+          probeArgs(
+            'clipClash',
+            [
+              probeClip('p1', p1Def.id, atk, p1ClashVar, clipVariants(p1Def, atk)[p1ClashVar]),
+              probeClip('p2', p2Def.id, atk, p2ClashVar, clipVariants(p2Def, atk)[p2ClashVar]),
+            ],
+            [{ kind: 'clash', nominalMs: clashT, final: false }],
+          ),
+        );
         // Both fighters: switch to their chosen attack take (the state CHANGE restarts each from frame 0
         // via the Fighter effect) AND drive toward centre, easing to full CLASH_LUNGE_X extension exactly
         // at the clash moment (windup(clashT) matches the clip's swing-in).
@@ -1781,6 +1809,7 @@ export function FightExperience(): JSX.Element {
           { p1State: atk, p2State: atk, p1Var: p1ClashVar, p2Var: p2ClashVar },
         );
         at(() => {
+          syncProbe?.fire(0);
           // CLASH MOMENT: hitstop-freeze BOTH videos at extension, fire the upgraded clash fx (flash +
           // double shock ring + spark, all keyed by this nonce), and shake. Transform held frozen.
           dispatchFx({
@@ -1811,11 +1840,13 @@ export function FightExperience(): JSX.Element {
 
       // §7.4 FALLBACK (clip-less characters): CLASH plays NO impact burst — the pre-clip CSS
       // presentation stays. Both lunge to near-centre, freeze, white radial flash + CLASH pop, rebound.
+      syncProbe?.begin(probeArgs('cssClash', [], cssBeats('clash', probeMove, false)));
       set(
         { tx: CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(CHO.LUNGE_MS) },
         { tx: -CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(CHO.LUNGE_MS) },
       );
       at(() => {
+        syncProbe?.fire(0);
         dispatchFx({ clash: true, nonce: fx.nonce + 2 });
         triggerShake();
       }, CHO.LUNGE_MS);
@@ -1903,10 +1934,18 @@ export function FightExperience(): JSX.Element {
       // Attacker to its chosen take (attack or §11 special); defender stays idle (its var is 0)
       // until first contact. The victory arm rides the same dispatch (explicitly null when not
       // round-ending, so a fresh exchange can never inherit a stale arm).
+      syncProbe?.begin(
+        probeArgs(
+          'clipHit',
+          [probeClip(w, defForSide(w).id, attackerState, pickedAtkVar, clip)],
+          contactList.map((ms, i): ProbeBeat => ({ kind: 'contact', nominalMs: ms, final: i === lastIdx })),
+        ),
+      );
       setStates(attackerState, 'idle', pickedAtkVar, 0, { victoryChain: chainArm });
       contactList.forEach((contactAt, i) => {
         const isFinal = i === lastIdx;
         at(() => {
+          syncProbe?.fire(i);
           // Fresh fx per contact (distinct, ascending nonce). Normal hits: ring/glow/echo, with the
           // "-1" only on the final contact — three "-1"s would lie about HP (RG-C5 honesty). Shield
           // absorb: the deflection family instead (frost arc + SHIELDED on the final contact).
@@ -1961,9 +2000,11 @@ export function FightExperience(): JSX.Element {
     } else if (move === 'strike') {
       const lunge: FxUnit = { tx: sign(w) * CHO.LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(CHO.LUNGE_MS) };
       const wu = winnerUnit(lunge);
+      syncProbe?.begin(probeArgs('cssStrike', [], cssBeats('hit', 'strike', roundEnding)));
       set(wu.p1, wu.p2);
       const hitstop = roundEnding ? CHO.KO_HITSTOP_MS : CHO.HITSTOP_MS;
       at(() => {
+        syncProbe?.fire(0);
         // Contact: spark, impact burst, hitstop freeze, knockback + tilt, screenshake.
         const frozenW: FxUnit = { tx: sign(w) * CHO.LUNGE_X, ty: 0, rot: 0, scale: 1, transition: freeze };
         const frozenL: FxUnit = {
@@ -1991,6 +2032,7 @@ export function FightExperience(): JSX.Element {
     } else if (move === 'throw') {
       const step: FxUnit = { tx: sign(w) * CHO.STEP_X, ty: 0, rot: 0, scale: 1, transition: windup(CHO.LUNGE_MS) };
       const su = winnerUnit(step);
+      syncProbe?.begin(probeArgs('cssThrow', [], cssBeats('hit', 'throw', roundEnding)));
       set(su.p1, su.p2);
       // Grab shake on the victim.
       for (let c = 0; c < CHO.GRAB_CYCLES; c += 1) {
@@ -2008,6 +2050,7 @@ export function FightExperience(): JSX.Element {
       }
       const slamAt = CHO.LUNGE_MS + CHO.GRAB_CYCLES * CHO.GRAB_CYCLE_MS;
       at(() => {
+        syncProbe?.fire(0);
         // Slam dip + squash + dust + impact burst at the floor.
         const slam: FxUnit = { tx: 0, ty: CHO.SLAM_DIP_Y, rot: 0, scale: 1, transition: snappy(120) };
         const u = bothUnits(step, slam);
@@ -2030,8 +2073,10 @@ export function FightExperience(): JSX.Element {
       // block wins over strike: attacker (loser) lunges, shield flare on winner, attacker rebounds.
       const attackerLunge: FxUnit = { tx: sign(l) * CHO.LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(CHO.LUNGE_MS) };
       const u0 = bothUnits(IDLE_UNIT, attackerLunge);
+      syncProbe?.begin(probeArgs('cssBlock', [], cssBeats('hit', 'block', roundEnding)));
       set(u0.p1, u0.p2);
       at(() => {
+        syncProbe?.fire(0);
         const wx = w === 'p1' ? CAL.fighterP1.cx : CAL.fighterP2.cx;
         // Parry arc at the blocker, facing the attacker on the opposite slot (p1 blocker faces
         // right, p2 blocker faces left). It runs its own materialize->hold->dissipate lifetime.
@@ -2039,6 +2084,7 @@ export function FightExperience(): JSX.Element {
       }, CHO.LUNGE_MS);
       const counterAt = CHO.LUNGE_MS + CHO.BLOCK_TINK_MS;
       at(() => {
+        syncProbe?.fire(1);
         // tink pause, then counter-smack knockback of the attacker + impact burst on the attacker.
         // The parry is deliberately NOT cleared here (it kept getting cut mid-materialize); it clears
         // on its own full-lifetime timer below so the arc plays its whole eased dissipate.
