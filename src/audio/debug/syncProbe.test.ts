@@ -108,6 +108,47 @@ describe('createSyncProbe', () => {
     expect(p.exchanges()[0].beats[0].clamped).toBe(true); // 3667 / 2 = 1833.5 > the 1750 the timer was armed at
   });
 
+  it('WI-4: fire(i, true) ADDS the conductor`s absolute-time clamp; fire(i, false) never clears begin`s own flag', () => {
+    const h = harness();
+    const p = createSyncProbe(h.env);
+    // contact 1 armed at 1204 (= 2208/2 + H): not clamped by begin(), clamped by the conductor at a late anchor
+    p.begin(args({ beats: [{ kind: 'contact', nominalMs: 958.5, final: false }, { kind: 'contact', nominalMs: 1204, final: true }] }));
+    expect(p.exchanges()[0].beats.map((b) => b.clamped)).toEqual([false, false]);
+    p.fire(0, false);
+    p.fire(1, true);
+    expect(p.exchanges()[0].beats.map((b) => b.clamped)).toEqual([false, true]);
+    // a beat begin() already flagged stays flagged whatever fire() says
+    const q = createSyncProbe(h.env);
+    q.begin(args({ beats: [{ kind: 'contact', nominalMs: 900, final: true }] })); // 900 < 958.5: begin() flags it
+    q.fire(0, false);
+    expect(q.exchanges()[0].beats[0].clamped).toBe(true);
+    // the flag is applied only on the FIRST fire (a duplicate fire is ignored entirely)
+    const r = createSyncProbe(h.env);
+    r.begin(args());
+    r.fire(0);
+    r.fire(0, true);
+    expect(r.exchanges()[0].beats[0].clamped).toBe(false);
+  });
+
+  it('WI-4 mark(): conductor events land on the CURRENT exchange with the probe clock, capped at 64', () => {
+    const h = harness();
+    const p = createSyncProbe(h.env);
+    p.mark('before-any-begin', 0); // no exchange yet: ignored
+    p.begin(args());
+    h.advance(5);
+    p.mark('hitstopBegin', 0);
+    for (let i = 0; i < 70; i += 1) p.mark('x', i);
+    const [rec] = p.exchanges();
+    expect(rec.marks[0]).toEqual(['hitstopBegin', 0, 1005]);
+    // an event stamped with its OWN time (fix round): a `waiting` that fired at 1002, logged at teardown
+    const q = createSyncProbe(h.env);
+    q.begin(args());
+    h.advance(50);
+    q.mark('waiting:counted', 0, 1002);
+    expect(q.exchanges()[0].marks[0]).toEqual(['waiting:counted', 0, 1002]);
+    expect(rec.marks).toHaveLength(64);
+  });
+
   it('a clash beat is clamped against the LATER of the two first contacts', () => {
     const h = harness();
     const p = createSyncProbe(h.env);

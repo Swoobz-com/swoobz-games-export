@@ -1,12 +1,10 @@
-// GOLDEN test (AUDIO-SPEC r3 WI-1): with the i*H flag OFF, the pure planner's contact times equal the
-// times FightExperience.tsx's choreography effect schedules TODAY, for every registered take of all 12
-// fighters and every CSS path.
+// GOLDEN test (AUDIO-SPEC r3 WI-1, re-pinned in WI-4).
 //
-// JSX has no unit coverage, so "today" cannot be executed here. Instead this file carries an ORACLE:
-// a literal re-statement of the effect's timing arithmetic, written with literal numbers and NO import
-// of choreoConsts or exchangePlan (so it cannot be satisfied by the code under test). It mirrors these
-// FightExperience.tsx lines at HEAD 5f5f302 (line numbers are pre-WI-1; the WI-1 diff only removes
-// definitions above them):
+// PART 1 (unchanged since WI-1): with the i*H flag OFF, the pure planner's contact times equal the schedule
+// FightExperience.tsx's choreography effect built BEFORE WI-4, for every registered take of all 12 fighters
+// and every CSS path. That schedule is restated below as an ORACLE with literal numbers and NO import of
+// choreoConsts or exchangePlan (so it cannot be satisfied by the code under test). It mirrors these
+// FightExperience.tsx lines at HEAD 5f5f302 (pre-WI-1 line numbers):
 //   hit, clip path : 1929-1933 (atkState / attackerHasClip / defenderHasHit / useClipChoreo)
 //                    1944-1945 (winnerHasSpecial, attackerState)   1963 (the clip of the picked take)
 //                    1964 (hitstopMs)   1970-1971 (resolveWindow, contactList = deriveContactTimes)
@@ -19,8 +17,12 @@
 //   clash, CSS     : 1899 (clash at CHO.LUNGE_MS)
 //   reduced        : 1801 (the branch schedules nothing)
 //   windows        : fightProvider.ts resolveDelay (KO 2400 / hit 2000 / clash 1800)
-// A line-pin section below reads the live FE source and fails if any mirrored line changes, so the
-// oracle can never silently drift from the code it describes.
+// The planner's flag-OFF default is therefore still the pre-WI-4 timeline, and the flag-ON plan differs
+// from it ONLY by the i*H term on multi-contact strings (the positive control).
+//
+// PART 2 (WI-4): the effect no longer implements that oracle. It plans with the flag ON and fires every
+// visual beat from the ExchangeConductor; the LINE PINS below fix that wiring (see their header for how
+// a pin is counted and for the one documented limit).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FIGHTERS } from '../characters';
@@ -244,7 +246,7 @@ function runHits(accumulate: boolean): Counts {
   return out;
 }
 
-describe('GOLDEN: planner (flag OFF) == the schedule FightExperience.tsx builds today', () => {
+describe('GOLDEN: planner (flag OFF) == the schedule FightExperience.tsx built before WI-4', () => {
   it('hits: every registered take of every fighter x every move x KO/non-KO x every pairing', () => {
     const c = runHits(false);
     expect(c.mismatchesOff).toEqual([]);
@@ -277,7 +279,8 @@ describe('GOLDEN: planner (flag OFF) == the schedule FightExperience.tsx builds 
     // both attackers are exercised: every scenario ran once as p1-winner and once as p2-winner
     expect(off.bySide.p1).toBeGreaterThan(0);
     expect(off.bySide.p1).toBe(off.bySide.p2);
-    expect(off.bySide.p1 + off.bySide.p2).toBe(off.scenarios);
+    // (no `p1 + p2 === scenarios` here: each scenario increments exactly one side, so that sum equals the
+    //  scenario count by construction - a tautology, removed in WI-4 per the WI-1 residual list)
   });
 
   it('clashes: every ordered pairing x every move x every (p1 take, p2 take)', () => {
@@ -307,9 +310,9 @@ describe('GOLDEN: planner (flag OFF) == the schedule FightExperience.tsx builds 
     expect(scenarios).toBe((paths.clipClash ?? 0) + (paths.cssClash ?? 0));
   });
 
-  it('reduced motion: today schedules nothing; the plan is `reduced` with CSS-family times and no swing/exert', () => {
-    // The oracle half: the effect's `if (reduced)` branch contains no timer (comments stripped, branch bounded
-    // by the choreography effect, `if (reduced) {` required exactly once inside it).
+  it('reduced motion: the effect schedules nothing; the plan is `reduced` with CSS-family times and no swing/exert', () => {
+    // The FE half: the effect's `if (reduced)` branch equals its frozen snapshot and contains no timer or
+    // conductor call (comments dropped, string contents blanked, `if (reduced) {` exactly once in the effect).
     expect(reducedBranchProblems(feSource())).toEqual([]);
     // The plan half, for every real pairing (hits) and every move.
     for (const w of REAL) {
@@ -349,8 +352,36 @@ describe('GOLDEN: planner (flag OFF) == the schedule FightExperience.tsx builds 
 });
 
 // ------------------------------------------------------------------------------------------------
-// LINE PINS: the oracle describes these FE / provider lines. If one changes, the oracle must be
-// re-derived on purpose, so this fails loudly instead of letting the golden test pass vacuously.
+// LINE PINS (WI-4). The choreography effect no longer implements the oracle above: it builds the facts
+// ONLY through exchangeFactsFrom, plans with the planner (shape plan -> pickVariant takes -> plan with
+// the i*H flag ON), and fires EVERY visual beat from the ExchangeConductor (conductor.on / after /
+// onHitstopEnd). These pins fix that wiring; the conductor's timing itself is node-tested in
+// src/fight/exchangeConductor.test.ts. The provider pin keeps the window ladder the planner mirrors.
+//
+// HOW A PIN IS COUNTED (closes the WI-1 residuals):
+//   - The effect slice starts AT the first `useEffect(() => {` after the unique marker comment and ends at
+//     the first `}, [phase, lastOutcome, reduced]);` after it, and must contain exactly ONE `useEffect(`
+//     (a decoy effect before or inside it is a problem, see the decoy controls).
+//   - Comments are dropped and whitespace runs outside strings are squashed. String and template CONTENTS
+//     are blanked in a parallel view before a pin is located, so a pin text sitting inside a string (or a
+//     template) never counts (the M*s controls); the located occurrence is then compared on the UNBLANKED
+//     view, so a pin's own string literals ('clash', 'contact', ...) are still checked character for
+//     character.
+//   - The reduced branch is checked twice: an EXACT snapshot of its code, and a scan for every timer and
+//     scheduler entry point (at, setTimeout, setInterval, requestAnimationFrame, queueMicrotask, watchVideo,
+//     watchStageFrame, new ExchangeConductor, .start/.on/.after/.addConsumer) with optional whitespace
+//     before the call (the R4* controls).
+//   - In the whole effect there is NO wall-clock timer: zero `at(` calls (the KO zoom hangs on the final beat),
+//     and setTimeout / setInterval / queueMicrotask / requestAnimationFrame / deriveContactTimes do not occur.
+//     So no beat can be armed outside the conductor.
+//   - Lifecycle counts (blanked view): conductor.start() x6, watchStageFrame(conductor) x4, return teardown x3,
+//     and `hitstop: true` only in the two onHitstopBegin consumers (so a freeze added at contact fire, MF2,
+//     fails here and not only in the visual driver).
+//
+// KNOWN LIMIT (documented, not closed): a pin is TEXT. A pinned line moved into dead code (an `if (false)`
+// block, a closure that is never called) while the live behaviour is replaced still counts exactly once.
+// tsc's noUnusedLocals catches the uncalled-const-closure form; the `if (false)` form is caught by nothing
+// here. The conductor tests are the behavioural guard for the timing, and qa-visual-sync for the wiring.
 // ------------------------------------------------------------------------------------------------
 const NOCLIP: FighterDef = { id: 'noclip', name: 'NOCLIP', still: '', faces: 'right', clips: {}, quotes: [] };
 
@@ -360,13 +391,33 @@ function feSource(): string {
 function providerSource(): string {
   return readFileSync(new URL('../provider/fightProvider.ts', import.meta.url), 'utf8');
 }
-const squash = (s: string): string => s.replace(/\s+/g, ' ');
-const countOf = (hay: string, needle: string): number => hay.split(needle).length - 1;
 
-/** Remove `//` and block comments, leaving string / template contents alone. Code-only slices (the
- *  choreography effect, the provider) contain no JSX text or regex literals, so this scanner is enough. */
-function stripComments(src: string): string {
-  let out = '';
+/** A placeholder for a blanked string/template character (never occurs in source). */
+const BLANK = '␀';
+
+interface View {
+  /** Comments dropped, whitespace runs outside strings squashed to one space, string contents KEPT. */
+  code: string;
+  /** The same, with every string / template content character replaced by BLANK (same length). */
+  blank: string;
+}
+
+/** One pass: drop `//` and block comments, squash whitespace outside strings, and build the two views.
+ *  Code-only slices (the effect, the provider) contain no regex literals or JSX text, so this is enough;
+ *  a template literal's `${...}` is treated as template content (blanked), which only ever HIDES text. */
+function scan(src: string): View {
+  let code = '';
+  let blank = '';
+  let pendingSpace = false;
+  const emit = (c: string, b: string): void => {
+    if (pendingSpace && code.length > 0) {
+      code += ' ';
+      blank += ' ';
+    }
+    pendingSpace = false;
+    code += c;
+    blank += b;
+  };
   let i = 0;
   const n = src.length;
   while (i < n) {
@@ -374,118 +425,219 @@ function stripComments(src: string): string {
     const d = src[i + 1];
     if (c === '/' && d === '/') {
       while (i < n && src[i] !== '\n') i += 1;
+      pendingSpace = true;
       continue;
     }
     if (c === '/' && d === '*') {
       const e = src.indexOf('*/', i + 2);
       i = e < 0 ? n : e + 2;
-      out += ' ';
+      pendingSpace = true;
+      continue;
+    }
+    if (/\s/.test(c)) {
+      pendingSpace = true;
+      i += 1;
       continue;
     }
     if (c === "'" || c === '"' || c === '`') {
-      out += c;
+      emit(c, c);
       i += 1;
       while (i < n && src[i] !== c) {
-        if (src[i] === '\\') {
-          out += src[i];
-          i += 1;
+        if (src[i] === '\\' && i + 1 < n) {
+          code += src[i] + src[i + 1];
+          blank += BLANK + BLANK;
+          i += 2;
+          continue;
         }
-        out += src[i] ?? '';
+        code += src[i];
+        blank += BLANK;
         i += 1;
       }
-      out += src[i] ?? '';
-      i += 1;
+      if (i < n) {
+        code += c;
+        blank += c;
+        i += 1;
+      }
       continue;
     }
-    out += c;
+    emit(c, c);
     i += 1;
   }
-  return out;
+  return { code, blank };
 }
+
+const countOf = (hay: string, needle: string): number => (needle.length === 0 ? 0 : hay.split(needle).length - 1);
 
 const EFFECT_MARKER = "// Drive the resolve choreography when we enter 'resolve'.";
+const EFFECT_START = 'useEffect(() => {';
 const EFFECT_END = '}, [phase, lastOutcome, reduced]);';
+const EFFECT_TAIL = 'return teardown; }, [phase, lastOutcome, reduced]);';
 
-/** The choreography effect's code, comment-stripped and whitespace-squashed: from the unique marker to the
- *  end of that effect (whose last statement is its `return () => clearCho();`). Problems are returned, not thrown. */
-function effectSlice(source: string): { code: string; problems: string[] } {
+/** The choreography effect as two views (see `scan`). Problems are returned, not thrown. */
+function effectSlice(source: string): { view: View; problems: string[] } {
   const problems: string[] = [];
+  const empty = { view: { code: '', blank: '' }, problems };
   const markers = countOf(source, EFFECT_MARKER);
   if (markers !== 1) problems.push(`marker occurs ${markers}x (need exactly 1)`);
-  const start = source.indexOf(EFFECT_MARKER);
-  if (start < 0) return { code: '', problems };
-  const end = source.indexOf(EFFECT_END, start);
+  const at = source.indexOf(EFFECT_MARKER);
+  if (at < 0) return empty;
+  const tail = scan(source.slice(at + EFFECT_MARKER.length));
+  if (!tail.blank.startsWith(EFFECT_START)) {
+    problems.push('the first code after the marker is not `useEffect(() => {`');
+    return empty;
+  }
+  const end = tail.blank.indexOf(EFFECT_END);
   if (end < 0) {
     problems.push('effect end not found');
-    return { code: '', problems };
+    return empty;
   }
-  const raw = source.slice(start + EFFECT_MARKER.length, end + EFFECT_END.length);
-  const code = squash(stripComments(raw));
-  if (!code.endsWith('return () => clearCho(); }, [phase, lastOutcome, reduced]);')) {
-    problems.push('the effect does not end in `return () => clearCho();`');
-  }
-  return { code, problems };
+  const view = { code: tail.code.slice(0, end + EFFECT_END.length), blank: tail.blank.slice(0, end + EFFECT_END.length) };
+  const effects = countOf(view.blank, 'useEffect(');
+  if (effects !== 1) problems.push(`the effect slice holds ${effects} useEffect( calls (need exactly 1)`);
+  if (!view.blank.endsWith(EFFECT_TAIL)) problems.push('the effect does not end in `return teardown;`');
+  return { view, problems };
 }
 
-/** Pins that must each occur EXACTLY ONCE in `code` (comments already stripped). */
-const pinProblems = (code: string, pins: readonly string[]): string[] =>
-  pins.flatMap((p) => {
-    const n = countOf(code, squash(p));
-    return n === 1 ? [] : [`${n === 0 ? 'missing' : `duplicated x${n}`}: ${p}`];
+/** Each pin must occur EXACTLY ONCE. An occurrence counts only if it matches on BOTH views: the blanked
+ *  view (so a copy sitting inside a string or template can never match: its code characters are blanked)
+ *  AND the code view (so the pin's own string literals are compared character for character). */
+function pinProblems(view: View, pins: readonly string[]): string[] {
+  return pins.flatMap((p) => {
+    const pin = scan(p);
+    let hits = 0;
+    for (let k = view.blank.indexOf(pin.blank); k >= 0; k = view.blank.indexOf(pin.blank, k + 1)) {
+      if (view.code.slice(k, k + pin.code.length) === pin.code) hits += 1;
+    }
+    if (hits === 0) return [`missing: ${p}`];
+    return hits === 1 ? [] : [`duplicated x${hits}: ${p}`];
   });
-
-/** Every mirrored FE line, checked inside the choreography effect only, comments excluded, once each. */
-function fePinProblems(source: string): string[] {
-  const { code, problems } = effectSlice(source);
-  return [...problems, ...pinProblems(code, FE_PINS)];
 }
 
-/** The reduced branch (the `if (reduced) {` inside the effect, to the first following clearCho return)
- *  must exist exactly once and schedule nothing. */
+/** Every pinned FE line, inside the choreography effect only, comments and string contents excluded. */
+function fePinProblems(source: string): string[] {
+  const { view, problems } = effectSlice(source);
+  return [...problems, ...pinProblems(view, FE_PINS)];
+}
+
+/** Calls that schedule anything (optional whitespace before the paren), on the BLANKED view. */
+const TIMER_CALL = /\b(at|setTimeout|setInterval|requestAnimationFrame|queueMicrotask|watchVideo|watchStageFrame)\s*\(/g;
+const CONDUCTOR_USE = /\bnew\s+ExchangeConductor\b|\.\s*(start|on|after|addConsumer)\s*\(/g;
+
+/** The reduced branch: `if (reduced) {` exactly once in the effect, up to the first `return () => clearCho();`.
+ *  It must equal the frozen snapshot AND contain no timer / conductor call. */
 function reducedBranchProblems(source: string): string[] {
-  const { code, problems } = effectSlice(source);
+  const { view, problems } = effectSlice(source);
   const out = [...problems];
-  const opens = countOf(code, 'if (reduced) {');
+  const opens = countOf(view.blank, 'if (reduced) {');
   if (opens !== 1) out.push(`'if (reduced) {' occurs ${opens}x inside the effect (need exactly 1)`);
-  const start = code.indexOf('if (reduced) {');
+  const start = view.blank.indexOf('if (reduced) {');
   if (start < 0) return out;
-  const end = code.indexOf('return () => clearCho();', start);
+  const close = 'return () => clearCho();';
+  const end = view.blank.indexOf(close, start);
   if (end < 0) return [...out, 'reduced branch has no closing clearCho return'];
-  const branch = code.slice(start, end);
-  if (/\bat\(/.test(branch)) out.push('reduced branch calls at(...)');
-  if (/setTimeout/.test(branch)) out.push('reduced branch calls setTimeout');
+  const blank = view.blank.slice(start, end + close.length);
+  const code = view.code.slice(start, end + close.length);
+  for (const m of blank.matchAll(TIMER_CALL)) out.push(`reduced branch calls ${m[1]}(...)`);
+  for (const m of blank.matchAll(CONDUCTOR_USE)) out.push(`reduced branch uses the conductor (${m[0].trim()})`);
+  if (code !== REDUCED_BRANCH) out.push('reduced branch differs from its frozen snapshot');
   return out;
 }
 
+/** In the whole effect: NO wall-clock timer at all (the KO zoom hangs on the final beat since the fix round). */
+function effectTimerProblems(source: string): string[] {
+  const { view, problems } = effectSlice(source);
+  const out = [...problems];
+  const ats = [...view.blank.matchAll(/\bat\s*\(/g)].length;
+  if (ats !== 0) out.push(`the effect has ${ats} at( calls (need 0)`);
+  for (const name of ['setTimeout', 'setInterval', 'queueMicrotask', 'requestAnimationFrame', 'deriveContactTimes']) {
+    const k = [...view.blank.matchAll(new RegExp(`\\b${name}\\s*\\(`, 'g'))].length;
+    if (k) out.push(`the effect calls ${name} ${k}x`);
+  }
+  return [...out, ...pinProblems(view, KO_ZOOM_PINS), ...lifecycleProblems(view)];
+}
+
+/**
+ * LIFECYCLE COUNTS (fix round), on the blanked view: every conductor path starts its conductor exactly once
+ * (6 paths: clipClash, cssClash, clipHit, cssStrike, cssThrow, cssBlock), the four CSS paths anchor on the
+ * first stage frame, the effect returns `teardown` from its three exits, and `hitstop: true` is dispatched
+ * ONLY from the two onHitstopBegin consumers (the gate), never with the contact fx (mutant MF2).
+ */
+const LIFECYCLE: ReadonlyArray<readonly [string, number]> = [
+  ['conductor.start()', 6],
+  ['watchStageFrame(conductor)', 4],
+  ['return teardown;', 3],
+  ['hitstop: true', 2],
+  ['onHitstopBegin: () => dispatchFx({ hitstop: true })', 2],
+];
+function lifecycleProblems(view: View): string[] {
+  return LIFECYCLE.flatMap(([needle, want]) => {
+    const got = countOf(view.blank, needle);
+    return got === want ? [] : [`lifecycle: ${needle} occurs ${got}x (need ${want})`];
+  });
+}
+
+const REDUCED_BRANCH = scan(`if (reduced) {
+      syncProbe?.begin(probeArgs('reduced', [], cssBeats(lastOutcome.kind, probeMove, roundEnding)));
+      dispatchFx({ p1: IDLE_UNIT, p2: IDLE_UNIT, p1State: 'idle', p2State: 'idle', p1Var: 0, p2Var: 0, hitstop: false, impact: null,
+        victoryChain: null, spark: null, shield: null, absorbFloat: null, dust: null, clash: false, });
+      return () => clearCho();`).code;
+
+const KO_ZOOM_PINS = [
+  "const koFinalId = plan.beats.filter((b) => b.kind === 'contact').pop()?.id;",
+  'conductor.after(koFinalId, 0, () => setKoZoom((z) => (z ? { ...z, active: true } : z)));',
+  'conductor.after(koFinalId, CHO.KO_ZOOM_HOLD_MS, () => setKoZoom((z) => (z ? { ...z, active: false } : z)));',
+] as const;
+
+const M9_LINE = 'const pickedAtkVar = plan.attackerTake;';
+const M12_LINE = 'const p1ClashVar = plan.clashTakes.p1;';
+const M13_LINE = "const contactBeats = plan.beats.filter((b) => b.kind === 'contact');";
+const MF_LINE = 'plan = planExchange(facts, picks, { accumulateHitstop: true });';
+
 const FE_PINS = [
-  'const pickedAtkVar = pickVariant(clipVariants(defForSide(w), attackerState).length);',
+  // the facts: ONLY exchangeFactsFrom, from the frozen campaign-audio declaration (G5 rule 7 text)
+  'const campaignAudioFacts = { absorbed: ctl.campaign.absorbed, defenseKind: campaignNode?.defense?.kind ?? null, guarded: ctl.campaign.guarded };',
+  'const facts = exchangeFactsFrom(matchState, lastOutcome, campaignAudioFacts, reduced, p1Def, p2Def);',
+  "const shieldAbsorb = facts.absorb === 'shield';",
+  // the plan: shape -> pickVariant takes -> plan with i*H ON -> the conductor
+  'const shape = planExchange(facts, NO_PICKS);',
+  'picks = { p1: pickVariant(clipVariants(p1Def, shape.clashState).length), p2: pickVariant(clipVariants(p2Def, shape.clashState).length) };',
+  'const atkPick = pickVariant(clipVariants(defForSide(shape.attacker), shape.attackerState).length);',
+  "const defPick = shape.absorb === 'shield' ? 0 : pickVariant(clipVariants(defForSide(shape.defender), shape.defenderState).length);",
+  "picks = shape.attacker === 'p1' ? { p1: atkPick, p2: defPick } : { p1: defPick, p2: atkPick };",
+  MF_LINE,
+  'const conductor = new ExchangeConductor(plan, conductorDeps);',
+  'for (const stop of stopWatching) stop(); conductor.dispose(); clearCho(); };',
+  // clip clash: takes from the plan, the clash beat and the freeze end from the conductor, both videos watched
+  "if (plan.path === 'clipClash' && plan.clashState && plan.clashTakes) {",
+  M12_LINE,
+  'const p2ClashVar = plan.clashTakes.p2;',
+  "conductor.on('clash', (beat) => { syncProbe?.fire(0, beat.clamped);",
+  "stopWatching.push(watchVideo('p1', atk, p1ClashVar, conductor), watchVideo('p2', atk, p2ClashVar, conductor));",
+  // CSS clash
+  "if (plan.path === 'cssClash') {",
+  "conductor.after('clash', CHO.CLASH_FREEZE_MS, () =>",
+  // clip hit: every take and state from the plan, every contact a conductor beat
+  "if (plan.path === 'clipHit' && plan.attackerState) {",
+  M9_LINE,
   'const clip = clipVariants(defForSide(w), attackerState)[pickedAtkVar];',
-  'const clip = clipVariants(d, atk)[vi];',
-  'const p1ClashVar = pickVariant(clipVariants(p1Def, atk).length);',
-  'const p2ClashVar = pickVariant(clipVariants(p2Def, atk).length);',
-  'contactList.forEach((contactAt, i) => {',
-  'const atkState = ATTACK_STATE[move];',
-  'const attackerHasClip = clipVariants(defForSide(w), atkState).length > 0;',
-  "const defenderHasHit = clipVariants(defForSide(l), 'hit').length > 0;",
-  'const useClipChoreo = attackerHasClip && defenderHasHit;',
-  "const winnerHasSpecial = roundEnding && clipVariants(defForSide(w), 'special').length > 0;",
-  "const attackerState: FighterState = winnerHasSpecial ? 'special' : atkState;",
-  'const hitstopMs = roundEnding ? CHO.KO_HITSTOP_MS : CHO.HITSTOP_MS;',
-  'const resolveWindow = roundEnding ? RESOLVE_KO_MS : RESOLVE_HIT_MS;',
-  'const contactList = deriveContactTimes(clip, resolveWindow, hitstopMs);',
-  '}, contactAt); scheduleImpactClear(w, contactAt); at(() => dispatchFx({ hitstop: false }), contactAt + hitstopMs);',
-  'clashAtk != null && clipVariants(p1Def, clashAtk).length > 0 && clipVariants(p2Def, clashAtk).length > 0;',
-  'const raw = clip.contacts?.[0] ?? clip.contactMs ?? DEFAULT_CONTACT_MS;',
-  'const latestT = Math.max(0, RESOLVE_MS - CHO.CLASH_CLIP_FREEZE_MS - CHO.RETURN_MS - 40);',
-  'const clashT = Math.min(Math.max(firstContact(p1Def, p1ClashVar), firstContact(p2Def, p2ClashVar)), latestT);',
-  'triggerShake(); }, clashT);',
-  'dispatchFx({ clash: true, nonce: fx.nonce + 2 }); triggerShake(); }, CHO.LUNGE_MS);',
-  'if (roundEnding) setKoZoom({ active: false, spotX: contactX }); else triggerShake(); }, CHO.LUNGE_MS);',
-  'const slamAt = CHO.LUNGE_MS + CHO.GRAB_CYCLES * CHO.GRAB_CYCLE_MS;',
-  '}, slamAt);',
-  'nonce: fx.nonce + 5 }); }, CHO.LUNGE_MS);',
-  'const counterAt = CHO.LUNGE_MS + CHO.BLOCK_TINK_MS;',
-  '}, counterAt);',
+  'const loserState = plan.defenderState;',
+  'const pickedLoserVar = plan.defenderTake;',
+  M13_LINE,
+  'for (const contact of contactBeats) { conductor.on(contact.id, (beat) => { const i = beat.index; const isFinal = beat.final; syncProbe?.fire(i, beat.clamped);',
+  'scheduleImpactClear(conductor, w, contact.id);',
+  'conductor.addConsumer({ onHitstopBegin: () => dispatchFx({ hitstop: true }), onHitstopEnd: (beat) => dispatchFx(roundEnding && beat.final ? { hitstop: false, p1: launch.p1, p2: launch.p2 } : { hitstop: false }), });',
+  'conductor.after(finalId, CHO.HITS_HOLD_MS, () => setHitsCounter((h) => (h ? { ...h, leaving: true } : h)));',
+  'conductor.after(finalId, CHO.HITS_HOLD_MS + CHO.HITS_FADE_MS, () => setHitsCounter(null));',
+  'stopWatching.push(watchVideo(w, attackerState, pickedAtkVar, conductor));',
+  // CSS hit paths: anchored on the first stage frame, every beat from the conductor
+  "} else if (plan.path === 'cssStrike') {",
+  "conductor.after('contact-0', plan.hitstopMs, () => {",
+  "} else if (plan.path === 'cssThrow') {",
+  "conductor.after('swing', c * CHO.GRAB_CYCLE_MS, () => {",
+  "} else if (plan.path === 'cssBlock') {",
+  "conductor.on('parry', () => { syncProbe?.fire(0);",
+  "conductor.on('contact-0', () => { syncProbe?.fire(1);",
+  "conductor.after('parry', CHO.BLOCK_SHIELD_MS, () => dispatchFx({ shield: null }));",
   'if (reduced) {',
 ] as const;
 
@@ -493,91 +645,177 @@ const PROVIDER_PINS = [
   "const resolveDelay = roundEnding ? RESOLVE_KO_MS : outcome.kind === 'hit' ? RESOLVE_HIT_MS : RESOLVE_MS;",
 ] as const;
 
-describe('GOLDEN line pins: the oracle still describes the live source', () => {
-  it('every mirrored FightExperience.tsx line occurs exactly once in the choreography effect (comments excluded)', () => {
+describe('GOLDEN line pins (WI-4): the effect is wired to the planner and the conductor', () => {
+  it('every pinned FightExperience.tsx line occurs exactly once in the choreography effect (comments and strings excluded)', () => {
     expect(fePinProblems(feSource())).toEqual([]);
     expect(reducedBranchProblems(feSource())).toEqual([]);
+    expect(effectTimerProblems(feSource())).toEqual([]);
   });
 
   it('the provider resolveDelay ladder (KO > hit > clash) is unchanged (comments excluded, exactly once)', () => {
-    expect(pinProblems(squash(stripComments(providerSource())), PROVIDER_PINS)).toEqual([]);
+    expect(pinProblems(scan(providerSource()), PROVIDER_PINS)).toEqual([]);
   });
 
-  it('the comment stripper leaves strings alone and removes both comment kinds', () => {
-    expect(squash(stripComments("a // x\nb /* y */ c 'p//q' \"r/*s*/\" `t//u`"))).toBe("a b c 'p//q' \"r/*s*/\" `t//u`");
+  it('the scanner drops both comment kinds, squashes whitespace, keeps string contents in `code` and blanks them in `blank`', () => {
+    const v = scan("a // x\nb /* y */  c 'p//q' \"r/*s*/\" `t//u`");
+    expect(v.code).toBe("a b c 'p//q' \"r/*s*/\" `t//u`");
+    expect(v.blank).toBe(`a b c '${BLANK.repeat(4)}' "${BLANK.repeat(6)}" \`${BLANK.repeat(4)}\``);
+    expect(v.code.length).toBe(v.blank.length);
+    // an escaped quote stays inside its string
+    expect(scan("x('a\\'b') y").blank).toBe(`x('${BLANK.repeat(4)}') y`);
+  });
+
+  it('the WI-4 FE plans with the i*H flag ON; the planner default stays OFF (the oracle tests above)', () => {
+    expect(fePinProblems(feSource()).filter((p) => p.includes('accumulateHitstop'))).toEqual([]);
+    const thorn = FIGHTERS['thorn-warden'];
+    const facts = hitFacts(thorn, thorn, 'p1', 'throw', false);
+    const on = resolveBeatTimes(planExchange(facts, { p1: 0, p2: 0 }, { accumulateHitstop: true }));
+    expect(on.filter((b) => b.kind === 'contact').map((b) => b.absMs)).toEqual([958.5, 1204]);
   });
 });
 
 // ------------------------------------------------------------------------------------------------
-// MUTATION CONTROLS (permanent): each mutant is applied to the FE source TEXT in memory and the pin
-// checker must report it. The "d" variants keep the ORIGINAL line alive inside a comment, which is the
-// shape that fooled the first pin checker (a substring match found the commented original).
+// MUTATION CONTROLS (permanent): each mutant is applied to the FE source TEXT in memory and the checker
+// must report it. "d" keeps the ORIGINAL line alive inside a comment; "s" keeps it alive inside a string
+// literal (the M12s residual): neither may satisfy the pin.
 // ------------------------------------------------------------------------------------------------
-const M9_LINE = 'const clip = clipVariants(defForSide(w), attackerState)[pickedAtkVar];';
-const M12_LINE = 'const clip = clipVariants(d, atk)[vi];';
-const M13_LINE = 'contactList.forEach((contactAt, i) => {';
-
-function mutate(src: string, original: string, replacement: string, keepOriginalInComment: boolean): string {
+function mutate(src: string, original: string, replacement: string, decoy: 'none' | 'comment' | 'string'): string {
   expect(countOf(src, original)).toBe(1); // the line really exists exactly once in the live source
-  return src.replace(original, keepOriginalInComment ? `${replacement} // ${original}` : replacement);
+  const kept =
+    decoy === 'comment' ? `${replacement} // ${original}` : decoy === 'string' ? `${replacement} const __decoy = ${JSON.stringify(original)};` : replacement;
+  return src.replace(original, kept);
 }
 
-describe('GOLDEN mutation controls: the pin checker catches M9, M12, M13, their d-variants and R4', () => {
+describe('GOLDEN mutation controls: the pin checker catches M9, M12, M13, MF and their d / s variants', () => {
   const live = feSource();
-  const afterMarker = (m: string, offset: number): boolean => offset > live.indexOf(EFFECT_MARKER) && m.length > 0;
 
   it('control: the live source is clean (so every detection below is caused by the mutation)', () => {
     expect(fePinProblems(live)).toEqual([]);
     expect(reducedBranchProblems(live)).toEqual([]);
+    expect(effectTimerProblems(live)).toEqual([]);
   });
 
   const cases: ReadonlyArray<readonly [string, string, string]> = [
-    ['M9', M9_LINE, 'const clip = clipVariants(defForSide(w), attackerState)[0];'],
-    ['M12', M12_LINE, 'const clip = clipVariants(d, atk)[0];'],
-    ['M13', M13_LINE, 'contactList.slice(0, 1).forEach((contactAt, i) => {'],
+    ['M9', M9_LINE, 'const pickedAtkVar = 0;'],
+    ['M12', M12_LINE, 'const p1ClashVar = 0;'],
+    ['M13', M13_LINE, "const contactBeats = plan.beats.filter((b) => b.kind === 'contact').slice(0, 1);"],
+    ['MF', MF_LINE, 'plan = planExchange(facts, picks);'],
   ];
   for (const [name, original, replacement] of cases) {
     it(`${name}: plain mutation is detected`, () => {
-      const problems = fePinProblems(mutate(live, original, replacement, false));
+      const problems = fePinProblems(mutate(live, original, replacement, 'none'));
       expect(problems.some((p) => p.startsWith('missing') && p.includes(original))).toBe(true);
     });
     it(`${name}d: mutation with the original line kept in a comment is detected`, () => {
-      const mutated = mutate(live, original, replacement, true);
+      const mutated = mutate(live, original, replacement, 'comment');
       expect(mutated).toContain(`// ${original}`); // the decoy is really there
-      const problems = fePinProblems(mutated);
-      expect(problems.some((p) => p.startsWith('missing') && p.includes(original))).toBe(true);
+      expect(fePinProblems(mutated).some((p) => p.startsWith('missing') && p.includes(original))).toBe(true);
+    });
+    it(`${name}s: mutation with the original line kept inside a string literal is detected`, () => {
+      const mutated = mutate(live, original, replacement, 'string');
+      expect(mutated).toContain(JSON.stringify(original)); // the decoy is really there
+      expect(fePinProblems(mutated).some((p) => p.startsWith('missing') && p.includes(original))).toBe(true);
     });
   }
 
-  it('a duplicated live line (mutated copy added next to the original) is detected as not-exactly-once', () => {
-    const dup = live.replace(M9_LINE, `${M9_LINE} ${M9_LINE.replace('[pickedAtkVar]', '[0]')} ${M9_LINE}`);
+  it('a string literal INSIDE a pin is still compared exactly (a changed literal is reported, not blanked away)', () => {
+    // same length on purpose: 'parry' -> 'parrx' is identical on the blanked view
+    const mutated = live.replace("conductor.on('parry', () => {", "conductor.on('parrx', () => {");
+    expect(mutated).not.toBe(live);
+    expect(fePinProblems(mutated).some((p) => p.startsWith('missing') && p.includes("conductor.on('parry'"))).toBe(true);
+    // and same-length literals never collide into a false 'duplicated' (cssClash / cssThrow / cssBlock are all 8 chars)
+    expect(fePinProblems(live).some((p) => p.startsWith('duplicated'))).toBe(false);
+  });
+
+  it('a duplicated live line (a mutated copy next to the original) is detected as not-exactly-once', () => {
+    const dup = live.replace(M9_LINE, `${M9_LINE} ${M9_LINE}`);
     expect(fePinProblems(dup).some((p) => p.startsWith('duplicated') && p.includes(M9_LINE))).toBe(true);
   });
 
   it('a pin that exists only OUTSIDE the choreography effect does not count', () => {
-    const outside = live.replace(M12_LINE, '/* removed */').replace(EFFECT_MARKER, `${M12_LINE}\n${EFFECT_MARKER}`);
+    const outside = live.replace(M12_LINE, 'const p1ClashVar = 0;').replace(EFFECT_MARKER, `${M12_LINE}\n  ${EFFECT_MARKER}`);
     expect(fePinProblems(outside).some((p) => p.startsWith('missing') && p.includes(M12_LINE))).toBe(true);
   });
 
-  it('R4: a timer injected into the reduced branch is detected', () => {
-    const r4 = live.replace(/if \(reduced\) \{/g, (m, offset: number) =>
-      afterMarker(m, offset) ? `${m} at(() => dispatchFx({ hitstop: true }), 50);` : m,
-    );
-    expect(r4).not.toBe(live);
-    expect(reducedBranchProblems(r4).some((p) => p.includes('calls at('))).toBe(true);
+  it('decoy effect BEFORE the real one: the slice starts at the decoy and holds two useEffect( calls', () => {
+    const decoy = live.replace(EFFECT_MARKER, `${EFFECT_MARKER}\n  useEffect(() => { if (reduced) { } }, [phase]);`);
+    expect(fePinProblems(decoy).some((p) => p.includes('2 useEffect( calls'))).toBe(true);
   });
 
+  it('decoy effect with the SAME deps line placed first: the slice is the decoy and every pin goes missing', () => {
+    const decoy = live.replace(EFFECT_MARKER, `${EFFECT_MARKER}\n  useEffect(() => { return teardown; }, [phase, lastOutcome, reduced]);\n`);
+    const problems = fePinProblems(decoy);
+    expect(problems.some((p) => p.startsWith('missing') && p.includes(M13_LINE))).toBe(true);
+  });
+
+  it('code between the marker and the effect is detected (the slice must START at useEffect)', () => {
+    const shifted = live.replace(EFFECT_MARKER, `${EFFECT_MARKER}\n  const ${'x'.repeat(3)} = 1;`);
+    expect(fePinProblems(shifted).some((p) => p.includes('first code after the marker'))).toBe(true);
+  });
+
+  it('MT: a wall-clock beat timer added to the clip-hit branch is detected (the effect may hold no at( call)', () => {
+    const mt = live.replace(M13_LINE, `${M13_LINE} at(() => dispatchFx({ hitstop: false }), 1000);`);
+    expect(effectTimerProblems(mt).some((p) => p.includes('1 at( calls'))).toBe(true);
+    const st = live.replace(M13_LINE, `${M13_LINE} setTimeout (() => dispatchFx({ hitstop: false }), 1000);`);
+    expect(effectTimerProblems(st).some((p) => p.includes('setTimeout'))).toBe(true);
+    const dc = live.replace(M13_LINE, `${M13_LINE} const old = deriveContactTimes(clip, 2000, 100);`);
+    expect(effectTimerProblems(dc).some((p) => p.includes('deriveContactTimes'))).toBe(true);
+  });
+
+  it('lifecycle controls: a dropped start(), a dropped stage-frame watch, a dropped teardown return, and MF2 are each detected', () => {
+    const once = (from: string, to: string): string => {
+      const i = live.indexOf(from, live.indexOf(EFFECT_MARKER));
+      expect(i).toBeGreaterThan(0);
+      return live.slice(0, i) + to + live.slice(i + from.length);
+    };
+    expect(effectTimerProblems(once('conductor.start();', ';')).some((p) => p.includes('conductor.start() occurs 5x'))).toBe(true);
+    expect(effectTimerProblems(once('stopWatching.push(watchStageFrame(conductor));', ';')).some((p) => p.includes('watchStageFrame(conductor) occurs 3x'))).toBe(true);
+    expect(effectTimerProblems(once('return teardown;', 'return () => clearCho();')).some((p) => p.includes('return teardown; occurs 2x'))).toBe(true);
+    // MF2: the freeze dispatched WITH the contact fx again (the pre-gate shape); the line pins alone missed it
+    const mf2 = live.replace(/(\.\.\.fxPatch,\s*nonce: fx\.nonce \+ 3 \+ i,\s*hitRetrigger)/, 'hitstop: true, $1');
+    expect(mf2).not.toBe(live);
+    expect(fePinProblems(mf2)).toEqual([]); // the pins really do not see it...
+    expect(effectTimerProblems(mf2).some((p) => p.includes('hitstop: true occurs 3x'))).toBe(true); // ...the count does
+  });
+
+  const reducedInject = (code: string): string => {
+    const m = /if \(reduced\) \{/g;
+    const markerAt = live.indexOf(EFFECT_MARKER);
+    const out = live.replace(m, (s, offset: number) => (offset > markerAt ? `${s} ${code}` : s));
+    expect(out).not.toBe(live);
+    return out;
+  };
+
+  for (const [name, code, expectText] of [
+    ['R4 at', 'at(() => dispatchFx({ hitstop: true }), 50);', 'calls at('],
+    ['R4 at with whitespace', 'at (() => dispatchFx({ hitstop: true }), 50);', 'calls at('],
+    ['R4 setTimeout', 'setTimeout(() => dispatchFx({}), 50);', 'calls setTimeout('],
+    ['R4 setTimeout with whitespace', 'setTimeout\n (() => dispatchFx({}), 50);', 'calls setTimeout('],
+    ['R4 setInterval', 'setInterval(() => dispatchFx({}), 50);', 'calls setInterval('],
+    ['R4 requestAnimationFrame', 'requestAnimationFrame (() => dispatchFx({}));', 'calls requestAnimationFrame('],
+    ['R4 queueMicrotask', 'queueMicrotask(() => dispatchFx({}));', 'calls queueMicrotask('],
+    ['R4 watchStageFrame', 'watchStageFrame(conductor);', 'calls watchStageFrame('],
+    ['R4 conductor', 'new ExchangeConductor(planExchange(facts, NO_PICKS), conductorDeps).start();', 'uses the conductor'],
+  ] as const) {
+    it(`${name}: injected into the reduced branch is detected by the scan and by the snapshot`, () => {
+      const problems = reducedBranchProblems(reducedInject(code));
+      expect(problems.some((p) => p.includes(expectText))).toBe(true);
+      expect(problems).toContain('reduced branch differs from its frozen snapshot');
+    });
+  }
+
   it('R4b: a decoy `if (reduced) {` placed before the real one is detected (the first-match trap)', () => {
-    const r4b = live.replace(EFFECT_MARKER, `${EFFECT_MARKER}\n    if (reduced) { }`);
+    const r4b = live.replace(EFFECT_MARKER, `${EFFECT_MARKER}\n  `).replace("const facts = exchangeFactsFrom(", 'if (reduced) { } const facts = exchangeFactsFrom(');
     expect(reducedBranchProblems(r4b).some((p) => p.includes('occurs 2x'))).toBe(true);
     expect(fePinProblems(r4b).some((p) => p.startsWith('duplicated') && p.includes('if (reduced) {'))).toBe(true);
   });
 
-  it('R4d: a timer that only appears in a comment inside the reduced branch is NOT a false alarm', () => {
-    const r4d = live.replace(/if \(reduced\) \{/g, (m, offset: number) =>
-      afterMarker(m, offset) ? `${m} // at(() => dispatchFx({}), 50);` : m,
-    );
-    expect(r4d).not.toBe(live);
+  it('R4d: a timer that only appears in a comment or a string inside the reduced branch is NOT a false alarm for the scan', () => {
+    const r4d = reducedInject('// at(() => dispatchFx({}), 50); setTimeout(x)');
     expect(reducedBranchProblems(r4d)).toEqual([]);
+    const r4s = reducedInject("const note = 'setTimeout(() => {}, 1)';");
+    const problems = reducedBranchProblems(r4s);
+    expect(problems.some((p) => p.includes('calls'))).toBe(false); // the scan sees no call...
+    expect(problems).toEqual(['reduced branch differs from its frozen snapshot']); // ...the snapshot still sees the change
   });
 });

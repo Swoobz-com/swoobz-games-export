@@ -834,3 +834,16 @@ These are orchestrator rulings from 2026-10-02, during WI-1.
   4. *(MED)* `qa-visual-sync` exits 2 when the rVFC share is below `RVFC_SHARE_MIN`.
   5. *(MINOR)* Pin these with self-tests: measured-pair liveness (T4a-d), the ≥ 60-pair minimum, visual-control coverage ≥ 0.9 (T6b), and the 25 ms re-attack window. Report the parry spread across runs. Extend the prod-proof grep list (`cueLog`, `masterPeak`, `cal-block`, `sfxImpactTap`, `fireTestTick`) and run it on `marketing-demo/out`.
 - **WI-3 baseline numbers of record** (verified by re-run): the contact-audio rVFC median is −641/−648 ms; i≥1 contacts are 20/20 silent; visual drift is (i+1)·H 198.7 against 200 on an on-time start and i·H 95.1 against 100 on a late start; the impact-tap offset is 6.3 ms; the fire-now floor is ~52 ms; the limiter adds 6.0 ms.
+- **WI-4 rulings** (Tim, 2026-10-05):
+  - (a) **A3.5 "refine" (contact-0 anchor refinement) is ACCEPTED as spec.** At `T₀ − ANCHOR_REFINE_LEAD_MS` (= COMMIT_LEAD_MS, 60 ms), the median implied anchor of the playing frames presented before contact 0's frame re-anchors contact 0 and its pre-contact beats (swing, exert, parry). The move goes through the ordinary `reanchor()` path: [−40, +250] window, |Δ| ≥ 8 ms, the 25 ms re-commit guard, and both consumers move together.
+    - *Why:* A3.3's single first-frame anchor carries vsync-phase noise and a measured startup hiccup. In 5-6% of clip exchanges the first playing frame shows mediaTime ≈ 167 ms at ~45 ms, which implies an anchor 57-88 ms off.
+    - *Known limit:* swing and exert cues committed from the first anchor can already have fired before the refinement lands. WI-5 must measure that on the swing tap.
+  - (b) **The A3.6 `waiting` rule is amended.** A counted `waiting` stalls a side only until that side presents its next frame. It no longer disables re-anchoring for the whole exchange.
+  - (c) **The hitstop gate is bounded:** wait ≤ `min(50, latestFreezeStart − now)`, where `latestFreezeStart` = resolveStart + W − H − 40, minus RETURN for clashes. Hitstop-off ≤ W − 40, unless the fire itself is late. A newer freeze suppresses the end announcement of the older one.
+  - (d) **The KO zoom hangs on the final contact beat.** It is presentation-only and now engages on every KO path (spec §I.5 resolved). `KO_ZOOM_IN_MS` is dead and should be removed with its test line at the next touch.
+  - (e) **WI-4 is committed on the clean runs** (verifier run B: 10.4 / 34.2 / 33.0 vs 32.0; maker run 6). In run A target 3 failed while another project's headless Chrome held the box at 94-98% CPU.
+- **WI-4 → WI-5 additions** (bound like the WI-3 items):
+  - 6. *(load rule)* `qa-visual-sync` and `qa-audio-sync` discard and re-run, or abort with exit 2, any session whose `cpuBefore` exceeds ~85%. Verdicts must not depend on other agents' load.
+  - 7. *(KO zoom)* Cap the zoom release at W − 40, or accept the phase reset's snap.
+  - 8. *(coverage)* Steer a 3-contact string so that i = 2 has rows. i·H beyond one hitstop is not yet proven live.
+  - 9. *(refine)* Use the true median for even n (today it takes the upper middle). Re-arm refine after a late-first-sample re-anchor.

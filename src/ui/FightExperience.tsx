@@ -11,7 +11,7 @@ import { RESOLVE_HIT_MS, RESOLVE_KO_MS, RESOLVE_MS, useFightController } from '.
 import type { AiPersonality } from '../engine/fightAi';
 import type { Move } from '../engine/fightEngine';
 import { cpuWinPayout, formatUsd, potLamports, STAKE_PRESETS } from '../engine/fightStakes';
-import { ATTACK_STATE, FIGHTERS, getFighter } from '../characters';
+import { FIGHTERS, getFighter } from '../characters';
 import { bossNodeId, isFighterSelectable } from '../characters/rosterGating';
 import type { FighterDef, FighterState } from '../characters';
 import { ARENAS, getArena } from '../arenas/arenas';
@@ -36,8 +36,18 @@ import { clipVariants } from '../characters/types';
 // The choreography consts and the combo-string contact derivation now live in the pure src/fight layer
 // (AUDIO-SPEC r3 WI-1) so the planner and this file share ONE definition. deriveContactTimes is
 // re-exported so existing importers (deriveContactTimes.test.ts) keep their witness unchanged.
-import { CHO, CLIP_RATE, DEFAULT_CONTACT_MS } from '../fight/choreoConsts';
-import { deriveContactTimes } from '../fight/exchangePlan';
+import { CHO, CLIP_RATE } from '../fight/choreoConsts';
+import { deriveContactTimes, planExchange, resolveBeatTimes } from '../fight/exchangePlan';
+import type { ExchangePlan, TakePicks } from '../fight/exchangePlan';
+// AUDIO-SPEC r3 WI-4: every visual beat of the resolve choreography fires from the ExchangeConductor's
+// committed times (anchored to the attacker video's first presented frame, re-anchored after each
+// hitstop). The facts are built ONLY by exchangeFactsFrom; the conductor and the planner are pure and
+// node-tested, this file only wires them (useVideoFrameSampler is the DOM glue).
+import { exchangeFactsFrom } from '../fight/exchangeFacts';
+import { ExchangeConductor } from '../fight/exchangeConductor';
+import type { ConductorDeps } from '../fight/exchangeConductor';
+import { useVideoFrameSampler, watchStageFrame } from './useVideoFrameSampler';
+import type { VideoRegistry } from './useVideoFrameSampler';
 // The character-select screen is the ONE place the UI fires its own sound (a UI tick on tile
 // selection). This does NOT double-fire: the provider is silent during 'charSelect'. Every
 // in-fight sound still comes from the provider at its beat, so the UI never touches audio there.
@@ -120,6 +130,15 @@ function pickVariant(n: number): number {
   if (n <= 1) return 0;
   return Math.floor(Math.random() * n);
 }
+
+// WI-4: the conductor's injected clock is the page's own (performance.now + setTimeout), and the shape
+// plan is drawn with take 0 on both sides (every take list the planner indexes has a take 0).
+const conductorDeps: ConductorDeps = {
+  now: () => performance.now(),
+  setTimer: (fn, ms) => setTimeout(fn, ms),
+  clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
+};
+const NO_PICKS: TakePicks = { p1: 0, p2: 0 };
 
 // ============================================================================================
 // CALIBRATION — every HUD/stage overlay position, in PERCENT of the 2816x1536 stage box.
@@ -978,6 +997,8 @@ function Portrait({
 }
 
 function Fighter({
+  side,
+  videoRegistry,
   def,
   assetBase,
   cfg,
@@ -991,6 +1012,9 @@ function Fighter({
   mirrored,
   onClipEnd,
 }: {
+  side: 'p1' | 'p2';
+  // WI-4: the conductor's frame sampler finds this fighter's preloaded take elements through this registry.
+  videoRegistry: React.MutableRefObject<VideoRegistry>;
   def: FighterDef;
   assetBase: string;
   cfg: { cx: number; feetY: number; h: number };
@@ -1016,6 +1040,17 @@ function Fighter({
   // Keyed by `${state}-${variantIndex}` — every take of every state has its own preloaded element.
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const states = Object.keys(def.clips) as FighterState[];
+
+  // WI-4 videoRegistry exposure: a lookup of the take elements by (state, take), read at call time so it
+  // always sees the current refs. Child effects run before the parent's, so it is in place before the
+  // choreography effect of the same commit asks for it.
+  useEffect(() => {
+    const registry = videoRegistry.current;
+    registry[side] = (state, take) => videoRefs.current[`${state}-${take}`] ?? null;
+    return () => {
+      registry[side] = null;
+    };
+  }, [videoRegistry, side]);
 
   // Fallback ladder: show the requested state's clip if the character ships it, else fall
   // back to idle, else the breathing still (no clips at all). Reads through clipVariants so a
@@ -1597,9 +1632,13 @@ export function FightExperience(): JSX.Element {
   // derives ONLY from the choreography contact index — never a stake / win value (RG-C5).
   const [hitsCounter, setHitsCounter] = useState<{ count: number; key: number; leaving: boolean } | null>(null);
   const [shake, setShake] = useState(false);
+  const videoRegistry = useRef<VideoRegistry>({ p1: null, p2: null });
+  const watchVideo = useVideoFrameSampler(videoRegistry);
   const choTimers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const shakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Since WI-4 every resolve beat and derived timer lives in the ExchangeConductor (disposed by the effect's
+  // teardown); clearCho stays the effect's reset hook for any wall-clock timer, and today there is none.
   const clearCho = useCallback(() => {
     for (const t of choTimers.current) clearTimeout(t);
     choTimers.current = [];
@@ -1612,9 +1651,6 @@ export function FightExperience(): JSX.Element {
     requestAnimationFrame(() => setShake(true));
     if (shakeTimer.current) clearTimeout(shakeTimer.current);
     shakeTimer.current = setTimeout(() => setShake(false), CHO.SHAKE_MS + 40);
-  }, []);
-  const at = useCallback((fn: () => void, ms: number) => {
-    choTimers.current.push(setTimeout(fn, ms));
   }, []);
 
   // A one-shot state clip ended (or was interrupted): return that fighter to idle so the idle
@@ -1675,6 +1711,11 @@ export function FightExperience(): JSX.Element {
     const windup = (ms: number) => `transform ${ms}ms ${CHO.LUNGE_EASE}`;
     const settle = (ms: number) => `transform ${ms}ms ${CHO.SETTLE_EASE}`;
 
+    // THE FACTS (AUDIO-SPEC r3 A1/B): the closed, value-free description of this exchange, built ONLY by
+    // exchangeFactsFrom. The planner below sees nothing else, so no beat time can depend on an amount.
+    const campaignAudioFacts = { absorbed: ctl.campaign.absorbed, defenseKind: campaignNode?.defense?.kind ?? null, guarded: ctl.campaign.guarded };
+    const facts = exchangeFactsFrom(matchState, lastOutcome, campaignAudioFacts, reduced, p1Def, p2Def);
+
     const winnerSide: 'p1' | 'p2' | null = lastOutcome.kind === 'hit' ? lastOutcome.winner : null;
     // toward-opponent sign: p1 lunges +x (right), p2 lunges -x (left).
     const sign = (s: 'p1' | 'p2') => (s === 'p1' ? 1 : -1);
@@ -1686,8 +1727,9 @@ export function FightExperience(): JSX.Element {
     // the deflection family fires (the frost parry arc + "SHIELDED" floater) INSTEAD of the impact
     // family (ring/glow/"-1") and the defender never plays a hit reaction — no damage happened.
     // A 'bulk' absorb deliberately takes NO branch here: it looks like a normal hit draining the
-    // longer bar, which is the entire point of the bulk presentation.
-    const shieldAbsorb = mode === 'campaign' && ctl.campaign.absorbed && campaignNode?.defense?.kind === 'shield';
+    // longer bar, which is the entire point of the bulk presentation. (Read off the facts, which map
+    // campaign + shield-kind + absorbed exactly as the old inline test did; bulk/guard collapse to none.)
+    const shieldAbsorb = facts.absorb === 'shield';
 
     const defForSide = (s: 'p1' | 'p2') => (s === 'p1' ? p1Def : p2Def);
     // §7 impact burst at the defender's contact point: chest height, nudged toward the attacker.
@@ -1707,9 +1749,10 @@ export function FightExperience(): JSX.Element {
         absorbFloat: final ? { xPct: at.xPct, yPct: at.yPct } : null,
       };
     };
-    const scheduleImpactClear = (winner: 'p1' | 'p2', atMs: number) => {
+    // §7 impact-clear (A4): the burst clears its own duration after the contact beat actually fired.
+    const scheduleImpactClear = (c: ExchangeConductor, winner: 'p1' | 'p2', beatId: string) => {
       const dur = defForSide(winner).fxImpact?.durationMs;
-      if (dur) at(() => dispatchFx({ impact: null }), atMs + dur);
+      if (dur) c.after(beatId, dur, () => dispatchFx({ impact: null }));
     };
     // §7.5 launched-knockback: the loser flies away from the winner with a slight up + rotation.
     const launchUnit = (winner: 'p1' | 'p2'): FxUnit => ({
@@ -1759,72 +1802,105 @@ export function FightExperience(): JSX.Element {
       return () => clearCho();
     }
 
-    if (lastOutcome.kind === 'clash') {
-      // A clash = both fighters picked the SAME move, so both play the SAME attack STATE clip (strike
-      // vs strike, throw vs throw, block vs block). The clashed move is read off the just-committed
-      // history record (both picks are equal in a clash); its attack state is the exact-match key.
-      const clashMove: Move | null = lastRecord?.p1 ?? null;
-      const clashAtk = clashMove ? ATTACK_STATE[clashMove] : null;
-      // CLIP-DRIVEN CLASH GATE (contract §1): fires ONLY when BOTH defs ship clips[attack_<move>]
-      // (exact-match via clipVariants — a state counts only with >=1 take). If either lacks it, the
-      // pre-clip CSS lunge clash below runs BYTE-IDENTICALLY — zero change for future clip-less chars.
-      const clashUseClips =
-        clashAtk != null && clipVariants(p1Def, clashAtk).length > 0 && clipVariants(p2Def, clashAtk).length > 0;
+    // THE PLAN. The fallback ladder (contract §4), THE SPECIAL LAW (§11), the defender's reaction state
+    // and the clash gate (§1) are decided ONCE, by the pure planner (src/fight/exchangePlan.ts). The shape
+    // plan (take 0 everywhere) tells which take lists this exchange draws from; §10 VARIANT LAW then picks
+    // each side's take uniform-random (Math.random only, RG-C5) and the real plan is built from those
+    // picks with the A2 `i*H` term ON, so contact i is predicted AFTER the i hitstops before it.
+    let plan: ExchangePlan;
+    try {
+      const shape = planExchange(facts, NO_PICKS);
+      let picks: TakePicks = NO_PICKS;
+      if (shape.path === 'clipClash' && shape.clashState) {
+        picks = { p1: pickVariant(clipVariants(p1Def, shape.clashState).length), p2: pickVariant(clipVariants(p2Def, shape.clashState).length) };
+      } else if (shape.path === 'clipHit' && shape.attacker && shape.defender && shape.attackerState) {
+        const atkPick = pickVariant(clipVariants(defForSide(shape.attacker), shape.attackerState).length);
+        const defPick = shape.absorb === 'shield' ? 0 : pickVariant(clipVariants(defForSide(shape.defender), shape.defenderState).length);
+        picks = shape.attacker === 'p1' ? { p1: atkPick, p2: defPick } : { p1: defPick, p2: atkPick };
+      }
+      plan = planExchange(facts, picks, { accumulateHitstop: true });
+    } catch {
+      // Unreachable by the provider's invariants (a shield soak never ends a round; every pick is in range).
+      // Fail closed to a still stage rather than throwing out of the effect and blanking the game.
+      dispatchFx({ p1: IDLE_UNIT, p2: IDLE_UNIT, p1State: 'idle', p2State: 'idle', p1Var: 0, p2Var: 0, hitstop: false, impact: null });
+      return () => clearCho();
+    }
+    // THE CONDUCTOR owns every beat time from here (A1-A4): no visual beat below is a wall-clock offset
+    // from this effect any more. It is anchored to the attacker video's first presented frame (or the first
+    // stage frame on a CSS path), re-anchored after every hitstop, and disposed with the effect.
+    const conductor = new ExchangeConductor(plan, conductorDeps);
+    const stopWatching: Array<() => void> = [];
+    // WI-4 debug marks (no-op without ?audiodebug=1): what the conductor did, for qa-visual-sync's report.
+    if (syncProbe) {
+      conductor.addConsumer({
+        onHitstopBegin: (b) => syncProbe?.mark('hitstopBegin', b.index),
+        onHitstopEnd: (b) => syncProbe?.mark('hitstopEnd', b.index),
+      });
+    }
+    const teardown = () => {
+      if (syncProbe) {
+        syncProbe.mark(`anchor:${conductor.anchorMode(plan.attacker ?? 'p1') ?? conductor.anchorMode('stage')}`, 0);
+        conductor.waitings.forEach((w, i) => {
+          syncProbe?.mark(w.counted ? 'waiting:counted' : 'waiting:startup', i, w.atPerf);
+          if (w.recoveredAtPerf !== null) syncProbe?.mark('waiting:recovered', i, w.recoveredAtPerf);
+        });
+        conductor.reanchors.forEach((r, i) => syncProbe?.mark(`reanchor:${r.kind}:${r.accepted ? 'ok' : 'rejected'}:${Math.round(r.correctionMs)}`, i, r.atPerf));
+      }
+      for (const stop of stopWatching) stop();
+      conductor.dispose();
+      clearCho();
+    };
 
-      if (clashUseClips) {
-        const atk = clashAtk!;
-        // §10 VARIANT LAW: each fighter picks its OWN take of the shared attack state, independently
-        // and uniform-random (RG-C5). These indices feed BOTH the clash-timing math below AND the
-        // dispatched p1Var/p2Var the render reads — one source of truth, so a StrictMode re-run just
-        // re-picks both together (the render always reads the take the timers were scheduled from).
-        const p1ClashVar = pickVariant(clipVariants(p1Def, atk).length);
-        const p2ClashVar = pickVariant(clipVariants(p2Def, atk).length);
-        // The shared CLASH MOMENT: each fighter's FIRST contact (contract §9 COMBO-STRING form) of ITS
-        // chosen take, scaled into beat time (/CLIP_RATE). T = the LATER of the two — the frame at which
-        // BOTH weapons have reached extension. Clamped into the resolve window (same guard style as
-        // deriveContactTimes) so the freeze + rebound always fit before 'resolve' hands off.
-        const firstContact = (d: FighterDef, vi: number): number => {
-          const clip = clipVariants(d, atk)[vi];
-          const raw = clip.contacts?.[0] ?? clip.contactMs ?? DEFAULT_CONTACT_MS;
-          return raw / CLIP_RATE;
-        };
-        const latestT = Math.max(0, RESOLVE_MS - CHO.CLASH_CLIP_FREEZE_MS - CHO.RETURN_MS - 40);
-        const clashT = Math.min(Math.max(firstContact(p1Def, p1ClashVar), firstContact(p2Def, p2ClashVar)), latestT);
-        syncProbe?.begin(
-          probeArgs(
-            'clipClash',
-            [
-              probeClip('p1', p1Def.id, atk, p1ClashVar, clipVariants(p1Def, atk)[p1ClashVar]),
-              probeClip('p2', p2Def.id, atk, p2ClashVar, clipVariants(p2Def, atk)[p2ClashVar]),
-            ],
-            [{ kind: 'clash', nominalMs: clashT, final: false }],
-          ),
-        );
-        // Both fighters: switch to their chosen attack take (the state CHANGE restarts each from frame 0
-        // via the Fighter effect) AND drive toward centre, easing to full CLASH_LUNGE_X extension exactly
-        // at the clash moment (windup(clashT) matches the clip's swing-in).
-        set(
-          { tx: CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(clashT) },
-          { tx: -CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(clashT) },
-          { p1State: atk, p2State: atk, p1Var: p1ClashVar, p2Var: p2ClashVar },
-        );
-        at(() => {
-          syncProbe?.fire(0);
-          // CLASH MOMENT: hitstop-freeze BOTH videos at extension, fire the upgraded clash fx (flash +
-          // double shock ring + spark, all keyed by this nonce), and shake. Transform held frozen.
-          dispatchFx({
-            clash: true,
-            hitstop: true,
-            p1: { tx: CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: freeze },
-            p2: { tx: -CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: freeze },
-            nonce: fx.nonce + 2,
-          });
-          triggerShake();
-        }, clashT);
-        at(() => {
-          // After the freeze: CUT both back to idle (restarts idle at its anchor frame 0) and settle
-          // home from the CLASH_LUNGE_X positions on SETTLE_EASE. The combo strings are NOT played out
-          // — no damage happened, so post-freeze whiffing swings would read as noise. Both knocked to guard.
+    if (plan.path === 'clipClash' && plan.clashState && plan.clashTakes) {
+      // A clash = both fighters picked the SAME move, so both play the SAME attack STATE clip (strike
+      // vs strike, throw vs throw, block vs block). CLIP-DRIVEN CLASH (contract §1): fires ONLY when
+      // BOTH defs ship clips[attack_<move>] (the planner's gate).
+      const atk = plan.clashState;
+      // §10 VARIANT LAW: each fighter's OWN take of the shared attack state, drawn above. These indices
+      // drive BOTH the conductor's clash time AND the dispatched p1Var/p2Var the render reads.
+      const p1ClashVar = plan.clashTakes.p1;
+      const p2ClashVar = plan.clashTakes.p2;
+      // The nominal CLASH MOMENT (the later of the two first contacts, clamped into the window) shapes
+      // the advance's ease only; the conductor fires the clash itself from both videos' real anchors:
+      // min(max_k(anchor_k + c0r_k), resolveStart + 1280) (A5).
+      const clashT = resolveBeatTimes(plan).find((b) => b.kind === 'clash')?.absMs ?? CHO.LUNGE_MS;
+      syncProbe?.begin(
+        probeArgs(
+          'clipClash',
+          [
+            probeClip('p1', p1Def.id, atk, p1ClashVar, clipVariants(p1Def, atk)[p1ClashVar]),
+            probeClip('p2', p2Def.id, atk, p2ClashVar, clipVariants(p2Def, atk)[p2ClashVar]),
+          ],
+          [{ kind: 'clash', nominalMs: clashT, final: false }],
+        ),
+      );
+      // Both fighters: switch to their chosen attack take (the state CHANGE restarts each from frame 0
+      // via the Fighter effect) AND drive toward centre, easing to full CLASH_LUNGE_X extension at the
+      // clash moment (windup(clashT) matches the clip's swing-in).
+      set(
+        { tx: CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(clashT) },
+        { tx: -CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(clashT) },
+        { p1State: atk, p2State: atk, p1Var: p1ClashVar, p2Var: p2ClashVar },
+      );
+      conductor.on('clash', (beat) => {
+        syncProbe?.fire(0, beat.clamped);
+        // CLASH MOMENT: fire the upgraded clash fx (flash + double shock ring + spark, all keyed by this
+        // nonce) and shake; transform held frozen. The video hitstop-freeze of BOTH fighters follows in
+        // onHitstopBegin, once both contact frames are on screen (the conductor's hitstop gate).
+        dispatchFx({
+          clash: true,
+          p1: { tx: CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: freeze },
+          p2: { tx: -CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: freeze },
+          nonce: fx.nonce + 2,
+        });
+        triggerShake();
+      });
+      conductor.addConsumer({
+        onHitstopBegin: () => dispatchFx({ hitstop: true }),
+        // After the CLASH_CLIP_FREEZE_MS freeze: CUT both back to idle (restarts idle at its anchor frame 0)
+        // and settle home on SETTLE_EASE. The combo strings are NOT played out — no damage happened, so
+        // post-freeze whiffing swings would read as noise. Both knocked to guard.
+        onHitstopEnd: () =>
           dispatchFx({
             p1State: 'idle',
             p2State: 'idle',
@@ -1833,11 +1909,14 @@ export function FightExperience(): JSX.Element {
             hitstop: false,
             p1: { tx: 0, ty: 0, rot: 0, scale: 1, transition: settle(CHO.RETURN_MS) },
             p2: { tx: 0, ty: 0, rot: 0, scale: 1, transition: settle(CHO.RETURN_MS) },
-          });
-        }, clashT + CHO.CLASH_CLIP_FREEZE_MS);
-        return () => clearCho();
-      }
+          }),
+      });
+      conductor.start();
+      stopWatching.push(watchVideo('p1', atk, p1ClashVar, conductor), watchVideo('p2', atk, p2ClashVar, conductor));
+      return teardown;
+    }
 
+    if (plan.path === 'cssClash') {
       // §7.4 FALLBACK (clip-less characters): CLASH plays NO impact burst — the pre-clip CSS
       // presentation stays. Both lunge to near-centre, freeze, white radial flash + CLASH pop, rebound.
       syncProbe?.begin(probeArgs('cssClash', [], cssBeats('clash', probeMove, false)));
@@ -1845,24 +1924,25 @@ export function FightExperience(): JSX.Element {
         { tx: CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(CHO.LUNGE_MS) },
         { tx: -CHO.CLASH_LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(CHO.LUNGE_MS) },
       );
-      at(() => {
+      conductor.on('clash', () => {
         syncProbe?.fire(0);
         dispatchFx({ clash: true, nonce: fx.nonce + 2 });
         triggerShake();
-      }, CHO.LUNGE_MS);
-      at(() => {
+      });
+      conductor.after('clash', CHO.CLASH_FREEZE_MS, () =>
         dispatchFx({
           p1: { tx: 0, ty: 0, rot: 0, scale: 1, transition: settle(CHO.RETURN_MS) },
           p2: { tx: 0, ty: 0, rot: 0, scale: 1, transition: settle(CHO.RETURN_MS) },
-        });
-      }, CHO.LUNGE_MS + CHO.CLASH_FREEZE_MS);
-      return () => clearCho();
+        }),
+      );
+      conductor.start();
+      stopWatching.push(watchStageFrame(conductor));
+      return teardown;
     }
 
     // hit
     const w = winnerSide as 'p1' | 'p2';
     const l = loserSide as 'p1' | 'p2';
-    const move = lastOutcome.move;
     const winnerUnit = (u: FxUnit): { p1: FxUnit; p2: FxUnit } => (w === 'p1' ? { p1: u, p2: IDLE_UNIT } : { p1: IDLE_UNIT, p2: u });
     const bothUnits = (wu: FxUnit, lu: FxUnit): { p1: FxUnit; p2: FxUnit } =>
       w === 'p1' ? { p1: wu, p2: lu } : { p1: lu, p2: wu };
@@ -1876,26 +1956,11 @@ export function FightExperience(): JSX.Element {
           : { p1State: lState, p1Var: lVar, p2State: wState, p2Var: wVar, ...extra },
       );
 
-    // Fallback ladder (contract §4): play clips only when the attacker ships attack_<move> AND
-    // the defender ships hit; otherwise the pre-clip CSS choreography below runs UNCHANGED
-    // (pixel-identical to today, where no character has attack clips yet).
-    const atkState = ATTACK_STATE[move];
-    const attackerHasClip = clipVariants(defForSide(w), atkState).length > 0;
-    const defenderHasHit = clipVariants(defForSide(l), 'hit').length > 0;
-    const loserHasKo = clipVariants(defForSide(l), 'ko').length > 0;
-    const useClipChoreo = attackerHasClip && defenderHasHit;
-
-    if (useClipChoreo) {
-      // §11 THE SPECIAL LAW (finisher swap). On a ROUND-ENDING win, if the WINNER ships a `special`
-      // signature clip (>=1 take), the attacker plays `special` in place of its normal attack state
-      // — value-independent, driven purely by round state (RG-C5). It is the ONLY divergence from the
-      // normal clip beat: `special` is variant-picked and its contacts/cal drive the choreography
-      // EXACTLY like an attack clip (multi-contact machinery, KO hitstop on the final contact, KO
-      // zoom spot, loser launch — all the round-ending behavior below reads the special clip's
-      // contacts). Absent (no round end, or no special shipped) -> attackerState stays atkState, so
-      // the whole path is byte-identical to the normal attack-clip beat.
-      const winnerHasSpecial = roundEnding && clipVariants(defForSide(w), 'special').length > 0;
-      const attackerState: FighterState = winnerHasSpecial ? 'special' : atkState;
+    if (plan.path === 'clipHit' && plan.attackerState) {
+      // §11 THE SPECIAL LAW (finisher swap) is already applied by the planner: on a ROUND-ENDING win by a
+      // winner that ships `special`, plan.attackerState is 'special' (value-independent, driven purely by
+      // round state, RG-C5) and its contacts drive the choreography EXACTLY like an attack clip.
+      const attackerState = plan.attackerState;
       // VICTORY CHAIN (§1 `victory`): on a ROUND-ENDING win, if the winner ships a `victory` take,
       // arm the finisher->victory chain (dispatched WITH the attacker's state below, one source of
       // truth). The trigger is ROUND STATE only (RG-C5 — never stake / streak / value); the take is
@@ -1905,32 +1970,22 @@ export function FightExperience(): JSX.Element {
       // the winner returns straight to idle — byte-identical to the pre-victory beat.
       const victoryTakes = roundEnding ? clipVariants(defForSide(w), 'victory').length : 0;
       const chainArm = victoryTakes > 0 ? { side: w, varIdx: pickVariant(victoryTakes) } : null;
-      // §10 VARIANT LAW: the attacker picks a uniform-random take of its played state THIS exchange
-      // (RG-C5 — from Math.random only). The SAME index drives the contact/cal timing below AND the
-      // dispatched p1Var/p2Var the render reads, so the beats always match the take on screen.
-      const pickedAtkVar = pickVariant(clipVariants(defForSide(w), attackerState).length);
-      // Attacker plays its chosen take from resolve (its normal attack, or its special finisher when
-      // §11 applies); at each contact the blow lands (defender hit/ko + spark + impact burst + hitstop
-      // freeze of BOTH videos). Clips return to idle on their own end (handleClipEnd); ko holds its
-      // last frame off-anchor.
+      // §10 VARIANT LAW: the take each side plays is the PLAN's (drawn above with pickVariant), so the
+      // beats always match the take on screen.
+      const pickedAtkVar = plan.attackerTake;
       const clip = clipVariants(defForSide(w), attackerState)[pickedAtkVar];
-      const hitstopMs = roundEnding ? CHO.KO_HITSTOP_MS : CHO.HITSTOP_MS;
-      // THE COMBO-STRING LAW (contract §9). An attack clip is a 1-3 contact STRING; each blow lands
-      // at its own contact time, scaled + clamped into the resolve window (RESOLVE_HIT_MS /
-      // RESOLVE_KO_MS, sized to fit the whole beat). A single-contact clip => a list of ONE => this
-      // is byte-identical to the pre-combo beat. Damage stays 1 per exchange — the string is pure
-      // PRESENTATION: the defender re-plays ONE universal hit clip at every contact.
-      const resolveWindow = roundEnding ? RESOLVE_KO_MS : RESOLVE_HIT_MS;
-      const contactList = deriveContactTimes(clip, resolveWindow, hitstopMs);
-      const lastIdx = contactList.length - 1;
-      // The defender's reaction state is decided ONCE, at the first contact (as the single beat did).
-      // SHIELD ABSORB: the defended enemy never plays a hit reaction — no damage happened; the
-      // deflection arc carries the beat while he holds his stance (idle).
-      const loserState: FighterState = shieldAbsorb ? 'idle' : roundEnding && loserHasKo ? 'ko' : 'hit';
-      // §10: the defender's reaction take (of whichever state it resolves to — hit, or ko when
-      // round-ending) is also picked uniform-random this exchange. Single-take states force index 0.
-      const pickedLoserVar = shieldAbsorb ? 0 : pickVariant(clipVariants(defForSide(l), loserState).length);
-      const multi = contactList.length >= 2;
+      // The defender's reaction (hit, ko when round-ending, idle under a SHIELD soak: no damage happened)
+      // and its take, decided ONCE by the planner, applied at the first contact.
+      const loserState = plan.defenderState;
+      const pickedLoserVar = plan.defenderTake;
+      // THE COMBO-STRING LAW (contract §9). An attack clip is a 1-3 contact STRING; each blow lands at its
+      // OWN frame. Damage stays 1 per exchange — the string is pure PRESENTATION: the defender re-plays ONE
+      // universal hit clip at every contact. The conductor fires contact i at its committed time (the
+      // attacker video's anchor + contacts[i]/CLIP_RATE + i*H, re-anchored after every hitstop resume,
+      // clamped into the resolve window), so each hitstop now starts AT its contact's frame.
+      const contactBeats = plan.beats.filter((b) => b.kind === 'contact');
+      const finalId = contactBeats[contactBeats.length - 1].id;
+      const multi = contactBeats.length >= 2;
       // Attacker to its chosen take (attack or §11 special); defender stays idle (its var is 0)
       // until first contact. The victory arm rides the same dispatch (explicitly null when not
       // round-ending, so a fresh exchange can never inherit a stale arm).
@@ -1938,14 +1993,17 @@ export function FightExperience(): JSX.Element {
         probeArgs(
           'clipHit',
           [probeClip(w, defForSide(w).id, attackerState, pickedAtkVar, clip)],
-          contactList.map((ms, i): ProbeBeat => ({ kind: 'contact', nominalMs: ms, final: i === lastIdx })),
+          resolveBeatTimes(plan)
+            .filter((b) => b.kind === 'contact')
+            .map((b): ProbeBeat => ({ kind: 'contact', nominalMs: b.absMs, final: b.final })),
         ),
       );
       setStates(attackerState, 'idle', pickedAtkVar, 0, { victoryChain: chainArm });
-      contactList.forEach((contactAt, i) => {
-        const isFinal = i === lastIdx;
-        at(() => {
-          syncProbe?.fire(i);
+      for (const contact of contactBeats) {
+        conductor.on(contact.id, (beat) => {
+          const i = beat.index;
+          const isFinal = beat.final;
+          syncProbe?.fire(i, beat.clamped);
           // Fresh fx per contact (distinct, ascending nonce). Normal hits: ring/glow/echo, with the
           // "-1" only on the final contact — three "-1"s would lie about HP (RG-C5 honesty). Shield
           // absorb: the deflection family instead (frost arc + SHIELDED on the final contact).
@@ -1955,7 +2013,6 @@ export function FightExperience(): JSX.Element {
             // its clip. Attacker keeps its chosen take (pickedAtkVar) through the whole string.
             setStates(attackerState, loserState, pickedAtkVar, pickedLoserVar, {
               spark: { xPct: contactX, yPct: CAL.contactY },
-              hitstop: true,
               ...fxPatch,
               nonce: fx.nonce + 3 + i,
             });
@@ -1964,7 +2021,6 @@ export function FightExperience(): JSX.Element {
             // RESTART it from frame 0 mid-flow (a same-state re-set would not). No state change here.
             dispatchFx({
               spark: { xPct: contactX, yPct: CAL.contactY },
-              hitstop: true,
               ...fxPatch,
               nonce: fx.nonce + 3 + i,
               hitRetrigger: fx.hitRetrigger + i,
@@ -1981,29 +2037,32 @@ export function FightExperience(): JSX.Element {
           } else {
             triggerShake();
           }
-        }, contactAt);
-        scheduleImpactClear(w, contactAt);
-        at(() => dispatchFx({ hitstop: false }), contactAt + hitstopMs);
-      });
-      const finalAt = contactList[lastIdx];
-      if (roundEnding) {
-        // Launch the loser back only after the FINAL contact's hitstop (§7.5, MK juggle).
-        const u = bothUnits(IDLE_UNIT, launchUnit(w));
-        at(() => dispatchFx({ p1: u.p1, p2: u.p2 }), finalAt + hitstopMs);
+        });
+        scheduleImpactClear(conductor, w, contact.id);
       }
+      // Each contact's HITSTOP freezes both videos ON the contact frame (the conductor starts it once that
+      // frame is on screen) and ends plan.hitstopMs later: the videos move again, and the conductor
+      // re-anchors the next contact on the attacker's first frame after this resume. On a round-ending
+      // exchange the loser launches back only after the FINAL contact's hitstop (§7.5, MK juggle).
+      const launch = bothUnits(IDLE_UNIT, launchUnit(w));
+      conductor.addConsumer({
+        onHitstopBegin: () => dispatchFx({ hitstop: true }),
+        onHitstopEnd: (beat) => dispatchFx(roundEnding && beat.final ? { hitstop: false, p1: launch.p1, p2: launch.p2 } : { hitstop: false }),
+      });
       if (multi) {
         // Hold the tally after the last contact, then fade it (functional updaters only — no side
         // effects in the updater, StrictMode-safe; mirrors the koZoom pattern).
-        at(() => setHitsCounter((h) => (h ? { ...h, leaving: true } : h)), finalAt + CHO.HITS_HOLD_MS);
-        at(() => setHitsCounter(null), finalAt + CHO.HITS_HOLD_MS + CHO.HITS_FADE_MS);
+        conductor.after(finalId, CHO.HITS_HOLD_MS, () => setHitsCounter((h) => (h ? { ...h, leaving: true } : h)));
+        conductor.after(finalId, CHO.HITS_HOLD_MS + CHO.HITS_FADE_MS, () => setHitsCounter(null));
       }
-    } else if (move === 'strike') {
+      conductor.start();
+      stopWatching.push(watchVideo(w, attackerState, pickedAtkVar, conductor));
+    } else if (plan.path === 'cssStrike') {
       const lunge: FxUnit = { tx: sign(w) * CHO.LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(CHO.LUNGE_MS) };
       const wu = winnerUnit(lunge);
       syncProbe?.begin(probeArgs('cssStrike', [], cssBeats('hit', 'strike', roundEnding)));
       set(wu.p1, wu.p2);
-      const hitstop = roundEnding ? CHO.KO_HITSTOP_MS : CHO.HITSTOP_MS;
-      at(() => {
+      conductor.on('contact-0', () => {
         syncProbe?.fire(0);
         // Contact: spark, impact burst, hitstop freeze, knockback + tilt, screenshake.
         const frozenW: FxUnit = { tx: sign(w) * CHO.LUNGE_X, ty: 0, rot: 0, scale: 1, transition: freeze };
@@ -2018,9 +2077,9 @@ export function FightExperience(): JSX.Element {
         dispatchFx({ p1: u.p1, p2: u.p2, spark: { xPct: contactX, yPct: CAL.contactY }, ...contactFx(w, l, true), nonce: fx.nonce + 3 });
         if (roundEnding) setKoZoom({ active: false, spotX: contactX });
         else triggerShake();
-      }, CHO.LUNGE_MS);
-      scheduleImpactClear(w, CHO.LUNGE_MS);
-      at(() => {
+      });
+      scheduleImpactClear(conductor, w, 'contact-0');
+      conductor.after('contact-0', plan.hitstopMs, () => {
         const wu2: FxUnit = { ...IDLE_UNIT, transition: settle(CHO.RETURN_MS) };
         // Round-ending hit: launch the loser back (§7.5); otherwise the held knockback + tilt, settled.
         const lu2: FxUnit = roundEnding
@@ -2028,15 +2087,17 @@ export function FightExperience(): JSX.Element {
           : { tx: sign(w) * CHO.KNOCKBACK_X, ty: 0, rot: sign(w) * CHO.HURT_TILT, scale: 1, transition: settle(CHO.RETURN_MS) };
         const u = bothUnits(wu2, lu2);
         dispatchFx({ p1: u.p1, p2: u.p2, spark: null });
-      }, CHO.LUNGE_MS + hitstop);
-    } else if (move === 'throw') {
+      });
+      conductor.start();
+      stopWatching.push(watchStageFrame(conductor));
+    } else if (plan.path === 'cssThrow') {
       const step: FxUnit = { tx: sign(w) * CHO.STEP_X, ty: 0, rot: 0, scale: 1, transition: windup(CHO.LUNGE_MS) };
       const su = winnerUnit(step);
       syncProbe?.begin(probeArgs('cssThrow', [], cssBeats('hit', 'throw', roundEnding)));
       set(su.p1, su.p2);
-      // Grab shake on the victim.
+      // Grab shake on the victim, from the grab beat (LUNGE_MS after the stage anchor), one cycle each.
       for (let c = 0; c < CHO.GRAB_CYCLES; c += 1) {
-        at(() => {
+        conductor.after('swing', c * CHO.GRAB_CYCLE_MS, () => {
           const jitter: FxUnit = {
             tx: 0,
             ty: 0,
@@ -2046,10 +2107,9 @@ export function FightExperience(): JSX.Element {
           };
           const u = bothUnits(step, jitter);
           dispatchFx({ p1: u.p1, p2: u.p2 });
-        }, CHO.LUNGE_MS + c * CHO.GRAB_CYCLE_MS);
+        });
       }
-      const slamAt = CHO.LUNGE_MS + CHO.GRAB_CYCLES * CHO.GRAB_CYCLE_MS;
-      at(() => {
+      conductor.on('contact-0', () => {
         syncProbe?.fire(0);
         // Slam dip + squash + dust + impact burst at the floor.
         const slam: FxUnit = { tx: 0, ty: CHO.SLAM_DIP_Y, rot: 0, scale: 1, transition: snappy(120) };
@@ -2063,27 +2123,28 @@ export function FightExperience(): JSX.Element {
         });
         if (roundEnding) setKoZoom({ active: false, spotX: l === 'p1' ? CAL.fighterP1.cx : CAL.fighterP2.cx });
         else triggerShake();
-      }, slamAt);
-      scheduleImpactClear(w, slamAt);
-      at(() => {
+      });
+      scheduleImpactClear(conductor, w, 'contact-0');
+      conductor.after('contact-0', 260, () => {
         const end = roundEnding ? bothUnits(IDLE_UNIT, launchUnit(w)) : { p1: IDLE_UNIT, p2: IDLE_UNIT };
         dispatchFx({ p1: end.p1, p2: end.p2, dust: null });
-      }, slamAt + 260);
-    } else {
+      });
+      conductor.start();
+      stopWatching.push(watchStageFrame(conductor));
+    } else if (plan.path === 'cssBlock') {
       // block wins over strike: attacker (loser) lunges, shield flare on winner, attacker rebounds.
       const attackerLunge: FxUnit = { tx: sign(l) * CHO.LUNGE_X, ty: 0, rot: 0, scale: 1, transition: windup(CHO.LUNGE_MS) };
       const u0 = bothUnits(IDLE_UNIT, attackerLunge);
       syncProbe?.begin(probeArgs('cssBlock', [], cssBeats('hit', 'block', roundEnding)));
       set(u0.p1, u0.p2);
-      at(() => {
+      conductor.on('parry', () => {
         syncProbe?.fire(0);
         const wx = w === 'p1' ? CAL.fighterP1.cx : CAL.fighterP2.cx;
         // Parry arc at the blocker, facing the attacker on the opposite slot (p1 blocker faces
         // right, p2 blocker faces left). It runs its own materialize->hold->dissipate lifetime.
         dispatchFx({ shield: { xPct: wx, yPct: CAL.contactY, facing: w === 'p1' ? 'right' : 'left' }, nonce: fx.nonce + 5 });
-      }, CHO.LUNGE_MS);
-      const counterAt = CHO.LUNGE_MS + CHO.BLOCK_TINK_MS;
-      at(() => {
+      });
+      conductor.on('contact-0', () => {
         syncProbe?.fire(1);
         // tink pause, then counter-smack knockback of the attacker + impact burst on the attacker.
         // The parry is deliberately NOT cleared here (it kept getting cut mid-materialize); it clears
@@ -2093,24 +2154,31 @@ export function FightExperience(): JSX.Element {
         dispatchFx({ p1: u.p1, p2: u.p2, ...contactFx(w, l, true) });
         if (roundEnding) setKoZoom({ active: false, spotX: l === 'p1' ? CAL.fighterP1.cx : CAL.fighterP2.cx });
         else triggerShake();
-      }, counterAt);
-      scheduleImpactClear(w, counterAt);
+      });
+      scheduleImpactClear(conductor, w, 'contact-0');
       // Clear the parry only after its full CSS lifetime (beat ORDER unchanged: this fires last, after
       // the return beat, and is a no-op if the phase-change reset already cleared it).
-      at(() => dispatchFx({ shield: null }), CHO.LUNGE_MS + CHO.BLOCK_SHIELD_MS);
-      at(() => {
+      conductor.after('parry', CHO.BLOCK_SHIELD_MS, () => dispatchFx({ shield: null }));
+      conductor.after('contact-0', 260, () => {
         const end = roundEnding ? bothUnits(IDLE_UNIT, launchUnit(w)) : { p1: IDLE_UNIT, p2: IDLE_UNIT };
         dispatchFx({ p1: end.p1, p2: end.p2 });
-      }, counterAt + 260);
+      });
+      conductor.start();
+      stopWatching.push(watchStageFrame(conductor));
     }
 
-    // KO zoom timeline (round/match-ending hit).
-    if (roundEnding) {
-      at(() => setKoZoom((z) => (z ? { ...z, active: true } : z)), CHO.KO_ZOOM_IN_MS);
-      at(() => setKoZoom((z) => (z ? { ...z, active: false } : z)), CHO.KO_ZOOM_IN_MS + CHO.KO_ZOOM_HOLD_MS);
+    // KO zoom timeline (round/match-ending hit), hung on the FINAL contact beat (WI-4 fix round): the zoom
+    // engages the moment the finisher lands and its spot is armed (that beat's handler sets it just before),
+    // and releases KO_ZOOM_HOLD_MS later. Before WI-4 these were wall-clock at 120 / 920 ms from the effect,
+    // which only ever matched the CSS strike (contact at 120): on clip, CSS-throw and CSS-block KOs the spot
+    // was armed AFTER 120, so the functional updater saw null and the zoom never engaged (AUDIO-SPEC I.5).
+    const koFinalId = plan.beats.filter((b) => b.kind === 'contact').pop()?.id;
+    if (roundEnding && koFinalId) {
+      conductor.after(koFinalId, 0, () => setKoZoom((z) => (z ? { ...z, active: true } : z)));
+      conductor.after(koFinalId, CHO.KO_ZOOM_HOLD_MS, () => setKoZoom((z) => (z ? { ...z, active: false } : z)));
     }
 
-    return () => clearCho();
+    return teardown;
     // fx.nonce intentionally excluded — snapshotted at schedule time. p1Def/p2Def are stable
     // registry refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2270,6 +2338,8 @@ export function FightExperience(): JSX.Element {
               style={{ left: `${CAL.fighterP2.cx}%`, top: `${CAL.shadow.y}%`, width: `${CAL.shadow.w}%`, height: `${CAL.shadow.h}%` }}
             />
             <Fighter
+              side="p1"
+              videoRegistry={videoRegistry}
               def={p1Def}
               assetBase={ASSET_BASE}
               cfg={CAL.fighterP1}
@@ -2284,6 +2354,8 @@ export function FightExperience(): JSX.Element {
               onClipEnd={(s, vi) => handleClipEnd('p1', s, vi)}
             />
             <Fighter
+              side="p2"
+              videoRegistry={videoRegistry}
               def={p2Def}
               assetBase={ASSET_BASE}
               cfg={CAL.fighterP2}

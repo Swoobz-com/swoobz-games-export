@@ -81,6 +81,8 @@ export interface ExchangeRecord {
   visibility: string;
   clips: ProbeClipRecord[];
   beats: ProbeBeatRecord[];
+  /** WI-4: what the conductor did (hitstop begin/end, anchor mode, re-anchors, `waiting`), [label, index, perf]. */
+  marks: Array<[label: string, index: number, perf: number]>;
 }
 
 /** A ProbeClip from a manifest clip: `contacts` supersedes `contactMs`; neither = DEFAULT (same rule as the planner). */
@@ -122,7 +124,15 @@ export interface ProbeEnv {
 
 export interface SyncProbe {
   begin(args: ProbeBeginArgs): void;
-  fire(beatIndex: number): void;
+  /**
+   * The beat's fx were dispatched now. `clampedByConductor` (WI-4): the conductor clamped this beat on
+   * ABSOLUTE time (A2: anchor + nominal past the window), which begin() cannot know because the anchor is
+   * measured after it. It can only ADD the flag (an OR), never clear one begin() derived itself.
+   */
+  fire(beatIndex: number, clampedByConductor?: boolean): void;
+  /** WI-4 diagnostics: record a conductor event on the current exchange (label, index, perf). `atPerf` is
+   *  the event's own time (e.g. when a `waiting` fired); default = now. Reads only. */
+  mark(label: string, index: number, atPerf?: number): void;
   exchanges(): ExchangeRecord[];
   reset(): void;
 }
@@ -188,6 +198,7 @@ export function createSyncProbe(env: ProbeEnv): SyncProbe {
           reducedMotion: env.reducedMotion(),
           visibility: env.visibility(),
           clips: args.clips.map((c) => ({ ...c, contactsClipMs: [...c.contactsClipMs], videoFound: false, rvfc: false, frames: [] })),
+          marks: [],
           beats: args.beats.map((b, index) => {
             const ref = args.path === 'clipHit' || args.path === 'clipClash' ? unclampedContactMs(args.clips, b.kind, index) : null;
             return { ...b, index, firedPerf: null, rafPerf: null, clamped: ref !== null && b.nominalMs < ref - 0.5 };
@@ -214,16 +225,26 @@ export function createSyncProbe(env: ProbeEnv): SyncProbe {
         // debug instrument only: never disturb the game
       }
     },
-    fire(beatIndex: number): void {
+    fire(beatIndex: number, clampedByConductor?: boolean): void {
       try {
         const cur = current;
         if (!cur) return;
         const beat = cur.rec.beats[beatIndex];
         if (!beat || beat.firedPerf !== null) return;
         beat.firedPerf = env.now();
+        if (clampedByConductor === true) beat.clamped = true;
         env.raf(() => {
           if (beat.rafPerf === null) beat.rafPerf = env.now();
         });
+      } catch {
+        // debug instrument only
+      }
+    },
+    mark(label: string, index: number, atPerf?: number): void {
+      try {
+        const cur = current;
+        if (!cur || cur.rec.marks.length >= 64) return;
+        cur.rec.marks.push([String(label), index, typeof atPerf === 'number' ? atPerf : env.now()]);
       } catch {
         // debug instrument only
       }

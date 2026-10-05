@@ -45,6 +45,15 @@ const RAW_OUT = opt('raw', null);
 const FROM_RAW = opt('from-raw', null); // re-analyse a --raw dump of live sessions (no browser)
 const QUICK = argv.includes('--quick');
 const MAX_TOPUPS = Number(opt('topups', '6'));
+// WI-4 fix round: --min-i1 N keeps adding STEERED multi-contact sessions (thorn throws are always strings,
+// gargoyle strike-b is [583, 2500]) until N clipHit contacts with i >= 1 carry rVFC frame truth. It only adds
+// samples; no threshold or analysis changes. Capped by --max-i1-sessions (default 16), else exit 2.
+const MIN_I1 = Number(opt('min-i1', '0'));
+const MAX_I1_SESSIONS = Number(opt('max-i1-sessions', '16'));
+const I1_STEERED = [
+  { fighterName: 'THORN WARDEN', maxExchanges: 16, moveBias: 'THROW', label: 'THORN WARDEN (steered: throw, i>=1 top-up)' },
+  { fighterName: 'GARGOYLE SPEAR', maxExchanges: 16, moveBias: 'STRIKE', label: 'GARGOYLE SPEAR (steered: strike, i>=1 top-up)' },
+];
 
 const abort = (msg) => { console.log(`[ ABORT ] ${msg}`); process.exit(2); };
 const st = selfTest();
@@ -70,6 +79,13 @@ if (FROM_RAW) {
     sessions.push(...more);
     live = liveness(sessions.flatMap((s) => s.exchanges));
   }
+  const i1Rows = () => visualRows(sessions.flatMap((s) => s.exchanges)).filter((r) => r.path === 'clipHit' && r.i >= 1).length;
+  for (let k = 0; MIN_I1 > 0 && i1Rows() < MIN_I1; k += 1) {
+    if (k >= MAX_I1_SESSIONS) throw Object.assign(new Error(`only ${i1Rows()} i>=1 rows after ${k} top-up sessions (need ${MIN_I1})`), { code: 'I1_SHORT' });
+    console.log(`[ INFO ] i>=1 rows ${i1Rows()} < ${MIN_I1}: steered top-up ${k + 1}`);
+    sessions.push(...(await runPlan(browser, [I1_STEERED[k % I1_STEERED.length]], { port: PORT, calibrate: false })));
+  }
+  if (MIN_I1 > 0) console.log(`[ INFO ] i>=1 rows with rVFC truth: ${i1Rows()} (needed ${MIN_I1})`);
 } catch (e) {
   await browser.close();
   abort(`${e.code ?? 'ERR'}: ${e.message}`);
