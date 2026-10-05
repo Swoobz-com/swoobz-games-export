@@ -11,7 +11,10 @@
 // chosen fighter as p1, played with random moves until a target exchange count.
 
 import puppeteer from 'puppeteer-core';
+import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { loadDecision, CPU_BEFORE_MAX_PCT, LOAD_RETRIES } from './syncAnalysis.mjs';
 
 export const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -317,6 +320,7 @@ export async function runSession(browser, o) {
   // let the last exchange finish and every tap event resolve its clock window
   await sleep(2600);
   await pollCues();
+  const cpuAfter = cpuLoadPercent();
   const data = await page.evaluate(() => ({
     exchanges: window.__standoffSync.exchanges(),
     taps: window.__standoffAudio.tapReadout(),
@@ -331,6 +335,7 @@ export async function runSession(browser, o) {
     reduced,
     picks,
     cpuBefore,
+    cpuAfter,
     boost,
     wallMs: Date.now() - t0,
     cueLog: [...cueMap.values()],
@@ -363,27 +368,68 @@ export const DEFAULT_PLAN = [
 /** Extra sessions, appended one at a time while a liveness term is still missing. */
 export const TOP_UP_FIGHTERS = ['THORN WARDEN', 'ECLIPSE OFUDA', 'IR-37 PINK TESSEN', 'GARGOYLE SPEAR', 'HOLLOW PALE', 'LADY KUROTACHI'];
 
+/** How long to let the box settle before a session discarded for load is re-run. */
+export const LOAD_WAIT_MS = 20000;
+
 /**
  * Run sessions in order. A recoverable failure (stall, a hidden page, a navigation miss) is retried once;
  * a build-identity failure is fatal and rethrown so the driver can exit 2.
+ *
+ * THE LOAD RULE (WI-4 addition 6, WI-5a): a session whose cpuBefore is above CPU_BEFORE_MAX_PCT (or unreadable) is DISCARDED, never
+ * analysed, and re-run after LOAD_WAIT_MS, up to LOAD_RETRIES times; the next failure throws code LOAD, which the drivers map to exit 2
+ * (no verdict that depends on another agent's load). Every discard is appended to `loadLog` so the report can state it.
+ * `deps` lets the self-test replace the browser session and the sleep.
  */
-export async function runPlan(browser, plan, { port, bias = 0, calibrate = true, log = console.log }) {
+export async function runPlan(browser, plan, { port, bias = 0, calibrate = true, log = console.log, loadLog = [], deps = {} }) {
+  const d = { runSession, sleep, ...deps };
   const sessions = [];
   for (const step of plan) {
     for (let attempt = 1; attempt <= 2; attempt += 1) {
       try {
         log(`  session ${sessions.length + 1}: ${step.label ?? step.fighterName}${step.reduced ? ' [reduced motion]' : ''}${bias ? ` [syncbias ${bias}]` : ''} (target ${step.maxExchanges} exchanges)`);
-        const s = await runSession(browser, { port, bias, calibrate, ...step, log });
-        log(`    -> ${s.exchanges.length} exchanges, ${s.cueLog.length} cues, ${s.taps.onsets.length} onsets, ${Math.round(s.wallMs / 1000)} s, cpu ${s.cpuBefore}%`);
+        let s = null;
+        for (let load = 0; s === null; load += 1) {
+          const got = await d.runSession(browser, { port, bias, calibrate, ...step, log });
+          const dec = loadDecision(got.cpuBefore, got.cpuAfter);
+          if (dec.ok) {
+            s = got;
+            break;
+          }
+          loadLog.push({ label: got.label ?? step.label ?? step.fighterName, cpuBefore: got.cpuBefore, cpuAfter: got.cpuAfter, reason: dec.reason });
+          log(`    -- DISCARDED for load (${dec.reason}; limit ${CPU_BEFORE_MAX_PCT}%)${load < LOAD_RETRIES ? `: re-run ${load + 1} of ${LOAD_RETRIES}` : ''}`);
+          if (load >= LOAD_RETRIES) throw Object.assign(new Error(`the box was too loaded to measure: ${load + 1} sessions in a row were above ${CPU_BEFORE_MAX_PCT}% CPU at their start or end (last: before ${got.cpuBefore}%, after ${got.cpuAfter}%)`), { code: 'LOAD' });
+          await d.sleep(LOAD_WAIT_MS);
+        }
+        log(`    -> ${s.exchanges.length} exchanges, ${s.cueLog.length} cues, ${s.taps.onsets.length} onsets, ${Math.round(s.wallMs / 1000)} s, cpu ${s.cpuBefore}% -> ${s.cpuAfter ?? 'n/a'}%`);
         // exchange ids are a per-PAGE counter: make them unique across the whole run before anything groups by id
         for (const e of s.exchanges) e.id = (sessions.length + 1) * 1000 + e.id;
         sessions.push(s);
         break;
       } catch (e) {
-        if (e.code === 'IDENTITY') throw e;
+        if (e.code === 'IDENTITY' || e.code === 'LOAD') throw e;
         log(`    !! ${e.code ?? 'ERR'}: ${e.message}${attempt === 1 ? ' (retrying once)' : ' (giving up on this session)'}`);
       }
     }
   }
   return sessions;
+}
+
+/**
+ * The highest contact count of any take registered in src/characters (a text scan of the manifests: the drivers are plain .mjs and
+ * do not import TypeScript). WI-4 addition 8: i = 2 rows exist only if some take has 3 contacts; this says whether one does.
+ */
+// SYNC_CHARACTERS_DIR points the scan at another folder: the self-test uses it to prove that a scan which finds nothing aborts the driver.
+export function registeredContactStats(root = process.env.SYNC_CHARACTERS_DIR ? pathToFileURL(`${process.env.SYNC_CHARACTERS_DIR}/`) : new URL('../../src/characters/', import.meta.url)) {
+  let max = 0;
+  const threeContact = [];
+  for (const f of fs.readdirSync(root)) {
+    if (!f.endsWith('.ts') || f.includes('.test.')) continue;
+    const text = fs.readFileSync(new URL(f, root), 'utf8');
+    for (const m of text.matchAll(/contacts:\s*\[([^\]]*)\]/g)) {
+      const n = m[1].split(',').filter((x) => x.trim()).length;
+      if (n > max) max = n;
+      if (n >= 3) threeContact.push(`${f}: ${m[0]}`);
+    }
+  }
+  return { max, threeContact };
 }

@@ -33,7 +33,14 @@
 //
 // Liveness (else exit 2): >= 30 contacts, >= 5 with i >= 1, >= 2 clashes, >= 1 KO final, >= 1 parry, >= 1
 // reduced-motion exchange (baseline: on fired beats; fixed: on measured pairs); the taps hear >= 80% of the calibration
-// cues; rVFC truth covers >= 80% of the clipHit contacts; >= 60 measured pairs. Exit 2 also on a missing build marker.
+// cues; rVFC truth covers >= 80% of the clipHit contacts (fixed mode: and of the clash beats); >= 60 measured pairs. Exit 2 also on a
+// missing build marker.
+// WI-5a: FIXED mode also judges (all in scripts/lib/syncAnalysis.mjs, each with a self-test and a killed mutant): presence for EVERY demanded
+// beat whatever its truth source (missing-truth and clamped beats are matched on their dispatch time, presence only; the parry/tink slot is
+// gated like the others); a clash rVFC-share floor (0.8); >= 10 measured pairs per stratum; no stray onset and no attribution that rests
+// only on a re-attack (the worklet tags re-attack onsets); and sessions are topped up until every stratum has FIXED_TOPUP_TARGET fired beats.
+// LOAD RULE: a session that starts above CPU_BEFORE_MAX_PCT (85 %) is discarded and re-run (up to 3 times), then exit 2; a recorded dump holding one aborts.
+// The parry stratum is reported per session, as a spread across the runs, never as one median.
 // Declared tolerances and their derivation: the header of scripts/lib/syncAnalysis.mjs (WI-5 must re-validate them on samples).
 //
 // Usage: node scripts/qa-audio-sync.mjs [--port 5344] [--json out.json] [--raw raw.json] [--mode baseline|fixed] [--quick]
@@ -43,7 +50,8 @@ import fs from 'node:fs';
 import { launchBrowser, boostPriority, runPlan, DEFAULT_PLAN, TOP_UP_FIGHTERS } from './lib/syncDriver.mjs';
 import {
   selfTest, audioRows, calibrationErrors, limiterDelays, attributeOnsets, swingRows, liveness, livenessFailures, livenessMeasured, swingLiveness, judgeFixed,
-  clipTruthShare, stratumOf, STRATA, isRvfc, MIN_MEASURED_PAIRS, RVFC_SHARE_MIN, stats, absStats, median, r1,
+  clipTruthShare, stratumOf, STRATA, isRvfc, MIN_MEASURED_PAIRS, RVFC_SHARE_MIN, CLASH_SHARE_MIN, CLASH_CLAMPED_MAX, STRATUM_MIN_N, FIXED_TOPUP_TARGET, CPU_BEFORE_MAX_PCT, LOAD_RETRIES, loadDecision,
+  stats, absStats, median, r1,
 } from './lib/syncAnalysis.mjs';
 
 const argv = process.argv.slice(2);
@@ -54,7 +62,8 @@ const JSON_OUT = opt('json', null);
 const RAW_OUT = opt('raw', null);
 const FROM_RAW = opt('from-raw', null); // re-analyse a --raw dump of live sessions (no browser)
 const QUICK = argv.includes('--quick');
-const MAX_TOPUPS = Number(opt('topups', '6'));
+const MAX_TOPUPS = Number(opt('topups', MODE === 'fixed' ? '14' : '6'));
+const LIVENESS_MIN_BASE = { contacts: 30, contactsI1: 5, clashes: 2, koFinals: 1, parries: 1, reduced: 1 };
 const BIAS = 100;
 
 const abort = (msg) => { console.log(`[ ABORT ] ${msg}`); process.exit(2); };
@@ -66,20 +75,26 @@ const browser = FROM_RAW ? null : await launchBrowser();
 if (browser) console.log(`[ INFO ] ${boostPriority(browser)}`);
 let runA = [];
 let runB = [];
+const loadLog = [];
+console.log(`[ INFO ] load rule: a session starting above ${CPU_BEFORE_MAX_PCT}% total CPU is discarded and re-run (up to ${LOAD_RETRIES} times, then exit 2)`);
 if (FROM_RAW) {
   ({ runA, runB } = JSON.parse(fs.readFileSync(FROM_RAW, 'utf8')));
   console.log(`[ INFO ] analysing recorded sessions from ${FROM_RAW} (${runA.length} + ${runB.length} sessions); nothing is played`);
+  const loaded = [...runA, ...runB].filter((s) => !loadDecision(s.cpuBefore, s.cpuAfter).ok);
+  if (loaded.length) abort(`${loaded.length} recorded session(s) started or ended above ${CPU_BEFORE_MAX_PCT}% CPU or without a readable load (${loaded.map((s) => `${s.label}: ${s.cpuBefore}/${s.cpuAfter}`).join(', ')}): a recording cannot be re-run, so no verdict can be given (this is NOT a pass)`);
 } else try {
   console.log('[ INFO ] RUN A: current behaviour, no bias');
   const plan = QUICK ? DEFAULT_PLAN.slice(0, 2).concat(DEFAULT_PLAN.slice(-1)) : DEFAULT_PLAN;
-  runA = await runPlan(browser, plan, { port: PORT, bias: 0, calibrate: true });
+  runA = await runPlan(browser, plan, { port: PORT, bias: 0, calibrate: true, loadLog });
+  // fixed mode judges n >= STRATUM_MIN_N MEASURED pairs per stratum, so it needs FIXED_TOPUP_TARGET fired beats in each (baseline: the liveness minima only)
+  const topupMin = MODE === 'fixed' ? { ...LIVENESS_MIN_BASE, clashes: FIXED_TOPUP_TARGET, koFinals: FIXED_TOPUP_TARGET, parries: FIXED_TOPUP_TARGET, reduced: FIXED_TOPUP_TARGET } : undefined;
   let live = liveness(runA.flatMap((s) => s.exchanges));
-  for (let k = 0; k < MAX_TOPUPS && livenessFailures(live).length; k += 1) {
-    const needReduced = live.reduced < 1;
-    console.log(`[ INFO ] liveness short (${livenessFailures(live).join(', ')}): top-up session ${k + 1}`);
+  for (let k = 0; k < MAX_TOPUPS && livenessFailures(live, topupMin).length; k += 1) {
+    const needReduced = live.reduced < (topupMin ? topupMin.reduced : 1);
+    console.log(`[ INFO ] liveness short (${livenessFailures(live, topupMin).join(', ')}): top-up session ${k + 1}`);
     const more = await runPlan(browser, [needReduced
       ? { fighterName: 'GARGOYLE SPEAR', maxExchanges: 6, reduced: true, label: 'reduced-motion (top-up)' }
-      : { fighterName: TOP_UP_FIGHTERS[k % TOP_UP_FIGHTERS.length], maxExchanges: 14, label: `top-up ${TOP_UP_FIGHTERS[k % TOP_UP_FIGHTERS.length]}` }], { port: PORT, bias: 0, calibrate: true });
+      : { fighterName: TOP_UP_FIGHTERS[k % TOP_UP_FIGHTERS.length], maxExchanges: 14, label: `top-up ${TOP_UP_FIGHTERS[k % TOP_UP_FIGHTERS.length]}` }], { port: PORT, bias: 0, calibrate: true, loadLog });
     runA.push(...more);
     live = liveness(runA.flatMap((s) => s.exchanges));
   }
@@ -87,7 +102,7 @@ if (FROM_RAW) {
   runB = await runPlan(browser, [
     { fighterName: 'THORN WARDEN', maxExchanges: 8, label: 'control THORN WARDEN' },
     { fighterName: 'GARGOYLE SPEAR', maxExchanges: 6, label: 'control GARGOYLE SPEAR' },
-  ], { port: PORT, bias: BIAS, calibrate: true });
+  ], { port: PORT, bias: BIAS, calibrate: true, loadLog });
 } catch (e) {
   await browser.close();
   abort(`${e.code ?? 'ERR'}: ${e.message}`);
@@ -179,6 +194,9 @@ const missingTruth = [];
 const unassigned = [];
 const unattributedByKind = {};
 let stray = 0;
+const strayAgg = { total: 0, inExchanges: [], outside: 0, reattackOnly: 0, reattackStray: 0, tagged: false, sessionsTagged: 0 };
+const presenceAll = [];
+const parryBySession = [];
 const swingRowsAll = [];
 let gameSwingCues = 0;
 const allExchanges = runA.flatMap((s) => s.exchanges);
@@ -191,9 +209,18 @@ for (const s of runA) {
   unassigned.push(...a.unassignedCues);
   for (const [k, v] of Object.entries(a.unattributedByKind)) unattributedByKind[k] = (unattributedByKind[k] ?? 0) + v;
   stray += a.strayOnsets;
+  strayAgg.total += a.strayOnsets;
+  strayAgg.inExchanges.push(...a.strayByExchange);
+  strayAgg.outside += a.strayOutside;
+  strayAgg.reattackOnly += a.reattackOnly;
+  strayAgg.reattackStray += a.strayReattacks;
+  if (a.tagged) strayAgg.sessionsTagged += 1;
+  presenceAll.push(...a.presence);
+  parryBySession.push({ label: s.label, errs: a.rows.filter((r) => isRvfc(r.source) && r.slot === 'parry').map((r) => r.err) });
   swingRowsAll.push(...swingRows(s.exchanges, s.cueLog, s.taps.swings));
   gameSwingCues += s.cueLog.filter((c) => c.kind === 'swing' && !c.cueId.startsWith('cal-')).length;
 }
+strayAgg.tagged = runA.length > 0 && strayAgg.sessionsTagged === runA.length; // each session's `tagged` is the library's every()-based onsetsTagged
 const truthShare = clipTruthShare(allExchanges);
 const measured = livenessMeasured(rows);
 const swingLive = swingLiveness(swingRowsAll);
@@ -202,6 +229,10 @@ const swingLive = swingLiveness(swingRowsAll);
 let measuredOk = true;
 measuredOk = gate(`rVFC truth covers >= ${RVFC_SHARE_MIN * 100}% of the clipHit contacts (an unclamped beat with no presented contact frame is missing-truth, not a dispatch row)`, truthShare.share >= RVFC_SHARE_MIN,
   `${(truthShare.share * 100).toFixed(1)}%: ${truthShare.clipHit.rvfc} rVFC, ${truthShare.clipHit.missing} missing-truth, ${truthShare.clipHit.clamped} clamped; clash beats ${truthShare.clash.rvfc} rVFC, ${truthShare.clash.missing} missing-truth, ${truthShare.clash.clamped} clamped`) && measuredOk;
+if (MODE === 'fixed') {
+  measuredOk = gate(`rVFC truth covers >= ${CLASH_SHARE_MIN * 100}% of the clash beats (fixed mode; BOTH clips must show the contact frame)`, truthShare.clash.rvfc + truthShare.clash.missing > 0 && truthShare.clashShare >= CLASH_SHARE_MIN,
+    `${(truthShare.clashShare * 100).toFixed(1)}%: ${truthShare.clash.rvfc} rVFC, ${truthShare.clash.missing} missing-truth, ${truthShare.clash.clamped} clamped; clamped/all ${truthShare.clash.clamped}/${truthShare.clash.rvfc + truthShare.clash.missing + truthShare.clash.clamped} (ceiling ${CLASH_CLAMPED_MAX * 100}%, judged)`) && measuredOk;
+}
 measuredOk = gate(`>= ${MIN_MEASURED_PAIRS} measured pairs (rVFC truth AND an attributed onset)`, measured.measuredPairs >= MIN_MEASURED_PAIRS, JSON.stringify(measured)) && measuredOk;
 if (!measuredOk) {
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ tool: 'qa-audio-sync', aborted: true, ctl, control, liveA, measured, truthShare }, null, 1));
@@ -240,11 +271,22 @@ for (const m of gone) (missingBySlot[`${m.slot} ${m.slot === 'contact' ? (m.i ==
 for (const m of missingCue.filter((x) => isRvfc(x.source))) missingBySlot[`${m.slot} ${m.slot === 'contact' ? (m.i === 0 ? 'i=0' : m.i >= 1 ? 'i>=1' : 'i=-1') : ''}`.trim()].cue += 1;
 for (const m of missingOnset.filter((x) => isRvfc(x.source))) missingBySlot[`${m.slot} ${m.slot === 'contact' ? (m.i === 0 ? 'i=0' : m.i >= 1 ? 'i>=1' : 'i=-1') : ''}`.trim()].onset += 1;
 
+// The parry stratum is a SPREAD across the runs, not one median: per session medians, then the range of them.
+const spreadOf = (perSession) => {
+  const meds = perSession.filter((x) => x.errs.length).map((x) => ({ label: x.label, n: x.errs.length, median: median(x.errs) }));
+  const m = meds.map((x) => x.median);
+  return { sessions: meds.length, perSession: meds, min: m.length ? Math.min(...m) : null, max: m.length ? Math.max(...m) : null, range: m.length ? Math.max(...m) - Math.min(...m) : null, pooled: stats(perSession.flatMap((x) => x.errs)) };
+};
+const parrySpread = spreadOf(parryBySession);
+const blockCalSpread = {
+  noBias: { tink: spreadOf(runA.map((x) => ({ label: x.label, errs: calibrationErrors(x.calCues, x.cueLog, x.taps.onsets, x.taps.swings).blockParry.map((e) => e.err) }))), smack: spreadOf(runA.map((x) => ({ label: x.label, errs: calibrationErrors(x.calCues, x.cueLog, x.taps.onsets, x.taps.swings).blockCounter.map((e) => e.err) }))) },
+};
+
 const out = {
   tool: 'qa-audio-sync',
   mode: MODE,
   port: PORT,
-  sessionsA: runA.map((s) => ({ label: s.label, fighter: s.fighterName, reduced: s.reduced, exchanges: s.exchanges.length, cues: s.cueLog.length, onsets: s.taps.onsets.length, wallMs: s.wallMs, cpuBefore: s.cpuBefore })),
+  sessionsA: runA.map((s) => ({ label: s.label, fighter: s.fighterName, reduced: s.reduced, exchanges: s.exchanges.length, cues: s.cueLog.length, onsets: s.taps.onsets.length, wallMs: s.wallMs, cpuBefore: s.cpuBefore, cpuAfter: s.cpuAfter ?? null })),
   sessionsB: runB.map((s) => ({ label: s.label, fighter: s.fighterName, exchanges: s.exchanges.length, cues: s.cueLog.length, onsets: s.taps.onsets.length, wallMs: s.wallMs, cpuBefore: s.cpuBefore })),
   liveness: liveA,
   measuredLiveness: measured,
@@ -264,9 +306,14 @@ const out = {
   unattributedCuesByKind: unattributedByKind,
   unassignedCues: unassigned.length,
   strayOnsets: stray,
+  stray: { ...strayAgg, inExchangesN: strayAgg.inExchanges.length, note: 'total = onsets no cue claimed + re-attack attributions dropped for want of an attributed primary (fixed mode fails on any)' },
+  presence: { served: presenceAll.length, bySource: presenceAll.reduce((o, r) => ((o[`${r.source} / ${r.slot}`] = (o[`${r.source} / ${r.slot}`] ?? 0) + 1), o), {}), note: 'beats without rVFC truth whose cue was found by dispatch time: presence only, never an error' },
+  parrySpread,
+  blockCalSpread,
   perTake: [...perTake.entries()].sort().map(([k, v]) => ({ take: k, ...stats(v) })),
   swing: { gameSwingCues, rows: swingRowsAll.length, error: stats(swingRowsAll.map((r) => r.err)), liveness: swingLive, requiredFrom: 'WI-5 (coordinator ruling); informational in baseline' },
   ctl,
+  loadRule: { maxPct: CPU_BEFORE_MAX_PCT, retries: LOAD_RETRIES, discarded: loadLog },
   pageErrors: pageErrors.length,
 };
 if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ ...out, rows, missingCueRows: missingCue, missingOnsetRows: missingOnset, missingTruthRows: missingTruth }, null, 1));
@@ -283,13 +330,17 @@ console.log(`  contact i=0 median ${r1(out.contactI0.median)} (n=${out.contactI0
 console.log(`  beats with rVFC truth lacking a cue or an onset: ${gone.length} (${JSON.stringify(missingBySlot)})`);
 console.log(`  unattributed cues (scheduled, no onset detected) by kind: ${JSON.stringify(unattributedByKind)}; unassigned cues ${unassigned.length}; stray onsets ${stray}`);
 console.log(`  measured-pair liveness: ${JSON.stringify(measured)}`);
+console.log(`  stray onsets: ${strayAgg.total} (${strayAgg.inExchanges.length} exchanges carry one, ${strayAgg.outside} outside every exchange; ${strayAgg.reattackOnly} re-attack-only attributions dropped; onset tags ${strayAgg.tagged ? 'present' : 'ABSENT'}); presence-only matches (no truth time): ${presenceAll.length}`);
+console.log(`  parry spread across runs (rVFC-90 rows): ${parrySpread.sessions} sessions with parry rows, per-session medians min ${r1(parrySpread.min)} max ${r1(parrySpread.max)} range ${r1(parrySpread.range)} ms; pooled median ${r1(parrySpread.pooled.median)} (n=${parrySpread.pooled.n}); ${parrySpread.perSession.map((x) => `${x.median === null ? 'n/a' : r1(x.median)}(n=${x.n})`).join(' ')}`);
+console.log(`  block calibration spread (no bias, per session): tink ${r1(blockCalSpread.noBias.tink.min)}..${r1(blockCalSpread.noBias.tink.max)} ms, smack ${r1(blockCalSpread.noBias.smack.min)}..${r1(blockCalSpread.noBias.smack.max)} ms`);
+console.log(`  load rule (${CPU_BEFORE_MAX_PCT}% max, ${LOAD_RETRIES} re-runs): ${loadLog.length} session(s) discarded${loadLog.length ? ` (${loadLog.map((l) => `${l.label} ${l.cpuBefore}%`).join(', ')})` : ''}; cpuBefore/cpuAfter of the kept sessions: ${[...runA, ...runB].map((x) => `${x.cpuBefore}/${x.cpuAfter ?? 'n/a'}`).join(' ')}`);
 console.log(`swing: ${gameSwingCues} swing cues scheduled by the game; measured ${swingLive.measured}, short (c0r < 150) ${swingLive.short} (required from WI-5; informational here); calibration swings are measured above`);
 console.log(`limiter onset delay (impact tap -> post-limiter worklet, calibration cues): median ${r1(limiter.median)}  max ${r1(limiter.max)} ms  (n=${limiter.n}); add it to the pre-limiter errors for the post-limiter view`);
 
 let verdict = true;
 const check = (name, ok, detail) => { console.log(`${ok ? '[ PASS ]' : '[ FAIL ]'} ${name} :: ${detail}`); if (!ok) verdict = false; };
 if (MODE === 'fixed') {
-  const j = judgeFixed({ rows, missingCue, missingOnset, share: truthShare, swingRows: swingRowsAll });
+  const j = judgeFixed({ rows, missingCue, missingOnset, share: truthShare, swingRows: swingRowsAll, stray: strayAgg });
   out.fixedJudge = j;
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ ...out, rows, missingCueRows: missingCue, missingOnsetRows: missingOnset, missingTruthRows: missingTruth }, null, 1));
   for (const k of j.checks) check(`WI-5 ${k.name}`, k.ok, k.detail);

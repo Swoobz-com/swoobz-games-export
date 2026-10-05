@@ -2,6 +2,7 @@
 // evaluated against fake worklet globals and fed synthetic signals with known onsets and peaks.
 // Positive controls are in the same file: each "must NOT detect" case has a twin that must.
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   createOnsetTaps,
@@ -25,11 +26,13 @@ interface Msg {
   k: string;
   frame?: number;
   peak: number;
+  re?: boolean;
+  prev?: number | null;
   onsetFrame?: number;
   peakFrame?: number;
 }
 
-function makeProcessor(mode: 'onset' | 'swing') {
+function makeProcessor(mode: 'onset' | 'swing', extra: Record<string, number | string> = {}) {
   const posted: Msg[] = [];
   const scope: Record<string, unknown> = {
     sampleRate: SR,
@@ -44,7 +47,7 @@ function makeProcessor(mode: 'onset' | 'swing') {
   // `with (scope)` lets the shipped source read the worklet globals (currentFrame, sampleRate) by bare name.
   new Function('scope', `with (scope) { ${ONSET_WORKLET_SOURCE} }`)(scope);
   const Ctor = scope.ctor as new (o: unknown) => { process(inputs: Float32Array[][]): boolean };
-  const proc = new Ctor({ processorOptions: onsetTapOptions(mode) });
+  const proc = new Ctor({ processorOptions: { ...onsetTapOptions(mode), ...extra } });
   return {
     posted,
     feed(signal: Float32Array, startFrame = 0): void {
@@ -163,6 +166,11 @@ describe('onset tap (worklet source, evaluated)', () => {
     const inside = makeProcessor('onset');
     inside.feed(build(1000, [tail, { atMs: 260, lenMs: 100, amp: 0.8 }])); // 60 ms later: refractory
     expect(inside.posted).toHaveLength(1);
+    // a LOUD, LONG hit that starts inside the refractory is still well above the +10 dB line when the 80 ms refractory ends (20 ms into it):
+    // the latch (the condition must BECOME true after the refractory) is what keeps it from a second onset at +80 ms
+    const loudLong = makeProcessor('onset');
+    loudLong.feed(build(1400, [{ atMs: 200, lenMs: 500, amp: 0.1 }, { atMs: 260, lenMs: 600, amp: 0.9 }]));
+    expect(loudLong.posted.filter((m) => m.k === 'onset')).toHaveLength(1);
     const soft = makeProcessor('onset');
     soft.feed(build(1000, [tail, { atMs: 290, lenMs: 100, amp: 0.2 }])); // adds well under +10 dB over the tail
     expect(soft.posted).toHaveLength(1);
@@ -205,6 +213,108 @@ describe('onset tap (worklet source, evaluated)', () => {
     const p = makeProcessor('onset');
     p.feed(sig, 96000);
     expect(p.posted[0].frame).toBe(96000 + firstAtOrAbove(sig, ON));
+  });
+});
+
+/** A long low voice: a band-limited-free sawtooth/square/triangle sliding f0 -> f1 (log) over `lenMs`, optionally decaying, over silence. */
+function sweep(f0: number, f1: number, lenMs: number, amp: number, decayTauS: number, shape: 'saw' | 'sq' | 'tri' = 'saw'): Float32Array {
+  const out = new Float32Array(ms(lenMs + 400));
+  const len = ms(lenMs);
+  const start = ms(100);
+  let ph = 0;
+  for (let i = 0; i < len; i += 1) {
+    ph += (f0 * Math.pow(f1 / f0, i / len)) / SR;
+    const x = ph % 1;
+    const w = shape === 'saw' ? 2 * x - 1 : shape === 'sq' ? (x < 0.5 ? 1 : -1) : 4 * Math.abs(x - 0.5) - 1;
+    out[start + i] = amp * w * (decayTauS ? Math.exp(-i / SR / decayTauS) : 1) * Math.min(1, i / (SR * 0.003));
+  }
+  return out;
+}
+const onsetsOf = (sig: Float32Array, extra: Record<string, number | string> = {}): Msg[] => {
+  const p = makeProcessor('onset', extra);
+  p.feed(sig);
+  return p.posted.filter((m) => m.k === 'onset');
+};
+/** The shipped impact voices' lowest frequency, read from the source so a new lower voice breaks the pin below. */
+const lowestImpactVoiceHz = (): number => {
+  const src = readFileSync(new URL('../synthVoices.ts', import.meta.url), 'utf8');
+  const hz = [...src.matchAll(/^const ((?:CLASH|HIT_|KO|SHIELD)\w*HZ)\s*=\s*(\d+)/gm)].map((m) => Number(m[2]));
+  return Math.min(...hz);
+};
+// What the first version did (WI-3): the minimum of the RAW peak-hold over 25 ms. Kept only as the control that proves these tests can fail.
+const LEGACY_REFERENCE = { refTauMs: 0, recentMs: 25 };
+
+describe('re-attack rule on a long low voice (WI-5a binding 2)', () => {
+  it('a 500 ms sawtooth sliding 110 -> 30 Hz (the KO voice) is exactly ONE onset, at several levels and decays', () => {
+    for (const amp of [0.15, 0.3, 0.6, 0.9]) {
+      for (const decay of [0, 0.2, 0.5]) {
+        const on = onsetsOf(sweep(110, 30, 500, amp, decay));
+        expect(on, `amp ${amp} decay ${decay}`).toHaveLength(1);
+        expect(on[0].re).toBe(false);
+      }
+    }
+  });
+
+  it('CONTROL: the legacy 25 ms raw-minimum reference reports the false re-attack on that same voice (the test can fail)', () => {
+    const on = onsetsOf(sweep(110, 30, 500, 0.9, 0), LEGACY_REFERENCE);
+    expect(on.length).toBeGreaterThan(1);
+    expect(on.slice(1).every((m) => m.re === true)).toBe(true);
+  });
+
+  it('one onset on sawtooth, square and triangle sweeps down to 15 Hz (a period of 67 ms), at every tested level', () => {
+    for (const shape of ['saw', 'sq', 'tri'] as const) {
+      for (const f1 of [15, 20, 30, 45, 60]) {
+        for (const f0 of [110]) {
+          for (const amp of [0.15, 0.9]) {
+            for (const decay of [0, 0.3]) {
+              expect(onsetsOf(sweep(f0, f1, 500, amp, decay, shape)), `${shape} ${f0}->${f1} amp ${amp} decay ${decay}`).toHaveLength(1);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('the reference window spans the period of the lowest shipped impact voice (30 Hz = 33.3 ms) and is smoothed', () => {
+    const lowest = lowestImpactVoiceHz();
+    expect(lowest).toBe(30);
+    expect(ONSET_TAP.recentMs).toBeGreaterThanOrEqual(35);
+    expect(ONSET_TAP.recentMs).toBeGreaterThanOrEqual(1000 / lowest);
+    expect(ONSET_TAP.refTauMs).toBeGreaterThanOrEqual(10);
+    // both halves are load-bearing: a window alone (raw reference) and a smoothing alone (25 ms) each still false-fire on a slower sweep
+    expect(onsetsOf(sweep(110, 15, 500, 0.9, 0), { refTauMs: 0 }).length).toBeGreaterThan(1);
+    expect(onsetsOf(sweep(110, 15, 500, 0.9, 0), { refTauMs: 10, recentMs: 25 }).length).toBeGreaterThan(1);
+    expect(onsetsOf(sweep(110, 15, 500, 0.9, 0))).toHaveLength(1);
+  });
+
+  it('a genuine SLOW re-hit on a tail is found, and the 40 ms window is what finds it (25 ms and 2 ms windows miss these)', () => {
+    // case A: tail 0.1 decaying over 500 ms, a 0.2 hit with a 20 ms attack at +100 ms; case B: tail 0.05, a 0.2 hit with an 80 ms attack at +160 ms
+    const caseA = build(1000, [{ atMs: 100, lenMs: 500, amp: 0.1 }, { atMs: 200, lenMs: 200, amp: 0.2, attackMs: 20 }]);
+    const caseB = build(1000, [{ atMs: 100, lenMs: 500, amp: 0.05 }, { atMs: 260, lenMs: 200, amp: 0.2, attackMs: 80 }]);
+    expect(onsetsOf(caseA)).toHaveLength(2);
+    expect(onsetsOf(caseB)).toHaveLength(2);
+    expect(onsetsOf(caseA, { recentMs: 2 })).toHaveLength(1);
+    expect(onsetsOf(caseB, { recentMs: 25 })).toHaveLength(1);
+  });
+
+  it('tags: a rise out of silence has re=false and prev=null; a re-attack has re=true and prev = the first onset frame', () => {
+    const sig = build(1000, [
+      { atMs: 200, lenMs: 400, amp: 0.3 },
+      { atMs: 290, lenMs: 100, amp: 0.8 },
+    ]);
+    const on = onsetsOf(sig);
+    expect(on).toHaveLength(2);
+    expect(on[0].re).toBe(false);
+    expect(on[0].prev).toBeNull();
+    expect(on[1].re).toBe(true);
+    expect(on[1].prev).toBe(on[0].frame);
+  });
+
+  it('negative control: the tink alone (a decaying tail, the counter muted) gives ONE onset, so no counter can be attributed', () => {
+    const tinkOnly = build(1000, [{ atMs: 200, lenMs: 400, amp: 0.3 }]);
+    const on = onsetsOf(tinkOnly);
+    expect(on).toHaveLength(1);
+    expect(on[0].re).toBe(false);
   });
 });
 

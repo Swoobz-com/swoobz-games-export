@@ -847,3 +847,8 @@ These are orchestrator rulings from 2026-10-02, during WI-1.
   - 7. *(KO zoom)* Cap the zoom release at W − 40, or accept the phase reset's snap.
   - 8. *(coverage)* Steer a 3-contact string so that i = 2 has rows. i·H beyond one hitstop is not yet proven live.
   - 9. *(refine)* Use the true median for even n (today it takes the upper middle). Re-arm refine after a late-first-sample re-anchor.
+- **WI-5a closed** (2026-10-05). The judge is hardened, and WI-3 binding items 1-5 plus WI-4 addition 6 are DONE. Addition 8 is not reachable: no registered take has 3 contacts (max 2). The visual driver aborts if a 3-contact take ever appears with no i=2 row.
+- **WI-5a residuals, folded into WI-5b:**
+  - **Two-session tag fixture.** Add a fixture with one tagged session and one untagged. It must FAIL (mutant V4b3: `sessionsTagged === runA.length` → `> 0` survives).
+  - **Selftest signal handling.** qa-sync-selftest must restore `onsetTaps.ts` on SIGINT and SIGTERM, not only on exit.
+  - **Re-measure on the real samples.** Check the onset-tap 80 ms refractory against the 90 ms tink→smack spacing (a tink onset more than 17 ms late loses the smack). Check that the smack sits 10-12 dB above the tink tail.

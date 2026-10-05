@@ -27,17 +27,31 @@
 //  3. RE-ATTACK inside a tail (onset mode only). The spec's quiet rule cannot see the block smack 90 ms after its tink
 //     (WI-5's parry at contact - 90 ms and counter at contact): the tink's tail has not been below -50 dBFS for 40 ms,
 //     so the baseline run missed 13 of 14 counters. After an onset, once the 80 ms refractory is over and for up to
-//     400 ms (the length of a sound's tail), a rise of >= 10 dB above the lowest peak-hold level of the last 25 ms,
-//     crossing -30 dBFS, is a second onset (a decaying tail never rises 10 dB over its own recent minimum). It needs a previous onset, so a bed that steps loud with no earlier onset is
-//     still NOT an onset (tested). Cost: a voice with its own >= 10 dB re-swell 80-400 ms after its start would report
-//     an extra onset; the drivers count those as stray onsets, per kind.
+//     400 ms (the length of a sound's tail), a rise of >= 10 dB above the lowest SMOOTHED level of the last 40 ms,
+//     crossing -30 dBFS, is a second onset (a decaying tail never rises 10 dB over its own recent minimum). It needs a
+//     previous onset, so a bed that steps loud with no earlier onset is still NOT an onset (tested).
+//     THE REFERENCE IS SMOOTHED AND SPANS THE LOWEST VOICE PERIOD (WI-5a, binding 2). The first version took the minimum of the raw 4 ms
+//     peak-hold over 25 ms. A long low voice (the KO sawtooth sliding 110 -> 30 Hz: a 9 -> 33 ms period) dips toward zero at
+//     every zero crossing, so its own next lobe rose 10 dB over the dip and read as a second hit: a false onset at +91 ms in 10 of 10
+//     offline renders. The reference now follows a one-pole smoothing (refTauMs 15) of the peak-hold, and the minimum of that
+//     is taken over recentMs 40 (>= the 33 ms period of the lowest voice). Tagged: every onset message carries `re` (true when it
+//     came from this rule, never from a rise out of silence) and `prev` (the frame of the onset it follows), so the drivers
+//     can refuse an attribution that rests on a re-attack with no attributed primary behind it. Cost: a voice with its own
+//     >= 10 dB re-swell 80-400 ms after its start would still report an extra onset; the drivers fail a fixed-mode run on any stray onset.
 //  2. The levels are tested on a 4 ms peak-hold of |x|, not on raw |x|. A low-frequency voice with a slow
 //     attack crosses zero inside its first lobe, which drops raw |x| under -50 dBFS for a few samples and
 //     would restart the quiet run. The hold bridges zero crossings; it does not move the onset (the hold
 //     jumps to |x| instantly), it only delays the end of a quiet run by a few ms after a sound.
 // DECLARED (derivations in scripts/lib/syncAnalysis.mjs): riseMaxMs 30 = 2x the slowest measured off->on rise of the swing
-// synth (8-13 ms, offline, 20 cues) plus a quantum; holdMs 4 bridges the zero crossings of a 180 Hz voice; tailMs 400, recentMs 25,
-// reattackDb 10 as described above. All of them were measured on the WI-2 SYNTH voices: WI-5 must re-validate detection on sample assets.
+// synth (8-13 ms, offline, 20 cues) plus a quantum; holdMs 4 bridges the zero crossings of a 180 Hz voice; tailMs 400, refTauMs 15, recentMs 40,
+// reattackDb 10 as described above (re-validated on the shipped synth voices offline: see scripts/qa-onset-voices.mjs). All of them were measured on the WI-2 SYNTH voices: WI-5 must re-validate detection on sample assets.
+// KNOWN LIMITS, RECORDED FOR WI-5b (sample assets; not fixed here, WI-5a is tooling only):
+//  (a) The 80 ms refractory against the 90 ms tink -> smack spacing: the refractory runs from the TINK's onset, so a tink whose -30 dBFS crossing
+//      comes more than ~17 ms late (a soft or slow-attack sample) leaves the smack's rise inside the refractory and the smack loses its onset.
+//      The synth tink crosses at ~7 ms. Re-measure on the real tink sample; shorten refractoryMs, or key it to the PEAK, if it crosses later.
+//  (b) The smack must sit about 10-12 dB above the tink's tail (the re-attack rule needs +10 dB over the smoothed recent minimum). On the synth the
+//      tink has already decayed under -50 dBFS by +90 ms, so the quiet rule hears the smack and this margin is never exercised; with a long tink
+//      sample it is, and a smack less than ~10 dB over the tail is not detected.
 // The peak is envelope-smoothed so a noise whoosh's peak is not placed by one random sample; the 2 ms
 // smoother biases it about +2 ms late (a constant; the calibration cues expose it).
 
@@ -53,7 +67,8 @@ export const ONSET_TAP = Object.freeze({
   holdMs: 4,
   riseMaxMs: 30,
   tailMs: 400,
-  recentMs: 25,
+  recentMs: 40,
+  refTauMs: 15,
   reattackDb: 10,
 });
 
@@ -107,6 +122,8 @@ class StandoffOnsetTap extends AudioWorkletProcessor {
     this.k = 1 - Math.exp(-1 / ((o.envelopeTauMs / 1000) * sampleRate));
     this.hold = Math.exp(-1 / ((o.holdMs / 1000) * sampleRate));
     this.pk = 0;
+    this.sm = 0;
+    this.smK = o.refTauMs > 0 ? 1 - Math.exp(-1 / ((o.refTauMs / 1000) * sampleRate)) : 1;
     this.quiet = this.quietNeed;
     this.armed = false;
     this.sinceRise = 0;
@@ -120,6 +137,7 @@ class StandoffOnsetTap extends AudioWorkletProcessor {
     this.reBlocked = false;
     this.riseMax = Math.round((o.riseMaxMs / 1000) * sampleRate);
     this.sinceOnset = this.tailNeed; // no earlier onset: the tail window starts closed
+    this.lastOnsetFrame = null;
     this.env = 0;
     this.track = null;
   }
@@ -138,6 +156,7 @@ class StandoffOnsetTap extends AudioWorkletProcessor {
       const frame = base + i;
       this.env += (a - this.env) * this.k;
       this.pk = a > this.pk * this.hold ? a : this.pk * this.hold;
+      this.sm += (this.pk - this.sm) * this.smK;
       if (this.pk < this.off) {
         this.quiet += 1;
       } else {
@@ -147,8 +166,8 @@ class StandoffOnsetTap extends AudioWorkletProcessor {
         }
         this.quiet = 0;
       }
-      // 1 ms bins of the lowest peak-hold level, kept for the last recentMs ms: the recent minimum a re-attack must rise 10 dB above
-      if (this.pk < this.binMin) this.binMin = this.pk;
+      // 1 ms bins of the lowest SMOOTHED peak-hold level (sm), kept for the last recentMs ms: the recent minimum a re-attack must rise 10 dB above
+      if (this.sm < this.binMin) this.binMin = this.sm;
       this.binCount += 1;
       if (this.binCount >= this.binFrames) {
         this.bins[this.binAt] = this.binMin;
@@ -172,10 +191,12 @@ class StandoffOnsetTap extends AudioWorkletProcessor {
       else if (reCond && this.sinceOnset < this.refNeed) this.reBlocked = true;
       const reattack = reCond && !riseOnset && !this.reBlocked && this.sinceOnset >= this.refNeed;
       if (riseOnset || reattack) {
+        const prevFrame = this.lastOnsetFrame;
+        this.lastOnsetFrame = frame;
         this.sinceOnset = 0;
         this.armed = false;
         if (this.mode === 'onset') {
-          this.port.postMessage({ k: 'onset', frame: frame, peak: a });
+          this.port.postMessage({ k: 'onset', frame: frame, peak: a, re: !riseOnset, prev: prevFrame });
         } else {
           this.track = { onsetFrame: frame, peak: this.env, peakFrame: frame };
         }
@@ -233,6 +254,10 @@ export interface TapOnset {
   readonly tap: 'impact' | 'master';
   readonly ctxS: number;
   readonly peak: number;
+  /** True when the re-attack rule produced it (never a rise out of silence). Absent in an old dump. */
+  readonly reattack: boolean;
+  /** Context time (s) of the onset this one follows (re-attack tail rule), or null. */
+  readonly prevCtxS: number | null;
   perf: number | null;
 }
 
@@ -346,10 +371,10 @@ export function createOnsetTaps(ctx: AudioContext, masterSource: AudioNode, deps
   const wire = (node: AudioNode & { port: MessagePort }, kind: 'impact' | 'swing' | 'master'): void => {
     node.port.onmessage = (ev: MessageEvent): void => {
       try {
-        const m = ev.data as { k: string; frame?: number; peak: number; onsetFrame?: number; peakFrame?: number };
+        const m = ev.data as { k: string; frame?: number; peak: number; re?: boolean; prev?: number | null; onsetFrame?: number; peakFrame?: number };
         const sr = ctx.sampleRate;
         if (m.k === 'onset' && typeof m.frame === 'number') {
-          const o: TapOnset = { tap: kind === 'master' ? 'master' : 'impact', ctxS: m.frame / sr, peak: m.peak, perf: null };
+          const o: TapOnset = { tap: kind === 'master' ? 'master' : 'impact', ctxS: m.frame / sr, peak: m.peak, reattack: m.re === true, prevCtxS: typeof m.prev === 'number' ? m.prev / sr : null, perf: null };
           push(kind === 'master' ? masterOnsets : onsets, o);
           later(() => {
             o.perf = ctxToPerf(clock, o.ctxS);

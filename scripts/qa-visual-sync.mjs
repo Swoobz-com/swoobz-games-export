@@ -23,6 +23,11 @@
 // Input is TRUSTED (page.mouse.click). Liveness (else exit 2): >= 30 contacts, >= 5 with i >= 1, >= 2 clashes,
 // >= 1 KO final, >= 1 parry, >= 1 reduced-motion exchange (emulateMediaFeatures). Exit 2 as well when the served
 // build lacks the debug marker, or the analysis fails its own self-test.
+// WI-5a: exit 2 when the rVFC truth share of the clipHit contacts is below RVFC_SHARE_MIN (0.8): a run whose contact frames were mostly
+// not presented measures nothing, and says so instead of printing a flattering median of the survivors. Exit 2 as well when a session
+// started above CPU_BEFORE_MAX_PCT (85 %, a declared constant): such sessions are DISCARDED and re-run (up to LOAD_RETRIES = 3), and a recorded
+// dump (--from-raw) holding one cannot be re-run, so it aborts. Coverage of i = 2: no registered take has 3 contacts (max 2), so the
+// i = 2 stratum cannot have rows; the report says so, and the driver exits 2 if a 3-contact take is ever registered and no i = 2 row exists.
 //
 // Limits, stated in every report: rVFC `expectedDisplayTime` is when the frame is expected on screen, not a
 // photodiode reading; 24 fps clips at CLIP_RATE 2 quantise a contact to ~21 ms steps (+-10 ms); the box is shared
@@ -33,8 +38,8 @@
 //   --raw writes every exchange record (all presented frames) so a verifier can recompute any number;
 //   --from-raw <file> re-runs this analysis on such a dump without a browser.
 import fs from 'node:fs';
-import { launchBrowser, boostPriority, runPlan, DEFAULT_PLAN, TOP_UP_FIGHTERS } from './lib/syncDriver.mjs';
-import { selfTest, visualRows, differencedDrift, modelStrata, hitstopControl, isStallFree, clipTruthShare, MODEL_TOL_MS, liveness, livenessFailures, stats, absStats, median, pct, r1 } from './lib/syncAnalysis.mjs';
+import { launchBrowser, boostPriority, runPlan, DEFAULT_PLAN, TOP_UP_FIGHTERS, registeredContactStats } from './lib/syncDriver.mjs';
+import { selfTest, visualRows, differencedDrift, modelStrata, hitstopControl, isStallFree, clipTruthShare, MODEL_TOL_MS, i2Decision, liveness, livenessFailures, stats, absStats, median, pct, r1, RVFC_SHARE_MIN, CPU_BEFORE_MAX_PCT, LOAD_RETRIES, loadDecision } from './lib/syncAnalysis.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i === -1 ? d : argv[i + 1]; };
@@ -63,19 +68,23 @@ console.log('[ INFO ] analysis self-test passed (known drift, known hitstop, kno
 const browser = FROM_RAW ? null : await launchBrowser();
 if (browser) console.log(`[ INFO ] ${boostPriority(browser)}`);
 let sessions = [];
+const loadLog = [];
+console.log(`[ INFO ] load rule: a session starting above ${CPU_BEFORE_MAX_PCT}% total CPU is discarded and re-run (up to ${LOAD_RETRIES} times, then exit 2)`);
 if (FROM_RAW) {
   sessions = JSON.parse(fs.readFileSync(FROM_RAW, 'utf8')).map((s) => ({ pageErrors: [], cueLog: [], ...s }));
   console.log(`[ INFO ] analysing recorded sessions from ${FROM_RAW} (${sessions.length} sessions); nothing is played`);
+  const loaded = sessions.filter((s) => !loadDecision(s.cpuBefore, s.cpuAfter).ok);
+  if (loaded.length) abort(`${loaded.length} recorded session(s) started or ended above ${CPU_BEFORE_MAX_PCT}% CPU or without a readable load (${loaded.map((s) => `${s.label}: ${s.cpuBefore}/${s.cpuAfter}`).join(', ')}): a recording cannot be re-run, so no verdict can be given (this is NOT a pass)`);
 } else try {
   const plan = QUICK ? DEFAULT_PLAN.slice(0, 2).concat(DEFAULT_PLAN.slice(-1)) : DEFAULT_PLAN;
-  sessions = await runPlan(browser, plan, { port: PORT, calibrate: false });
+  sessions = await runPlan(browser, plan, { port: PORT, calibrate: false, loadLog });
   let live = liveness(sessions.flatMap((s) => s.exchanges));
   for (let k = 0; k < MAX_TOPUPS && livenessFailures(live).length; k += 1) {
     const needReduced = live.reduced < 1;
     console.log(`[ INFO ] liveness short (${livenessFailures(live).join(', ')}): top-up session ${k + 1}`);
     const more = await runPlan(browser, [needReduced
       ? { fighterName: 'GARGOYLE SPEAR', maxExchanges: 6, reduced: true, label: 'reduced-motion (top-up)' }
-      : { fighterName: TOP_UP_FIGHTERS[k % TOP_UP_FIGHTERS.length], maxExchanges: 14, label: `top-up ${TOP_UP_FIGHTERS[k % TOP_UP_FIGHTERS.length]}` }], { port: PORT, calibrate: false });
+      : { fighterName: TOP_UP_FIGHTERS[k % TOP_UP_FIGHTERS.length], maxExchanges: 14, label: `top-up ${TOP_UP_FIGHTERS[k % TOP_UP_FIGHTERS.length]}` }], { port: PORT, calibrate: false, loadLog });
     sessions.push(...more);
     live = liveness(sessions.flatMap((s) => s.exchanges));
   }
@@ -83,7 +92,7 @@ if (FROM_RAW) {
   for (let k = 0; MIN_I1 > 0 && i1Rows() < MIN_I1; k += 1) {
     if (k >= MAX_I1_SESSIONS) throw Object.assign(new Error(`only ${i1Rows()} i>=1 rows after ${k} top-up sessions (need ${MIN_I1})`), { code: 'I1_SHORT' });
     console.log(`[ INFO ] i>=1 rows ${i1Rows()} < ${MIN_I1}: steered top-up ${k + 1}`);
-    sessions.push(...(await runPlan(browser, [I1_STEERED[k % I1_STEERED.length]], { port: PORT, calibrate: false })));
+    sessions.push(...(await runPlan(browser, [I1_STEERED[k % I1_STEERED.length]], { port: PORT, calibrate: false, loadLog })));
   }
   if (MIN_I1 > 0) console.log(`[ INFO ] i>=1 rows with rVFC truth: ${i1Rows()} (needed ${MIN_I1})`);
 } catch (e) {
@@ -98,8 +107,19 @@ const live = liveness(all);
 const failures = livenessFailures(live);
 console.log(`[ INFO ] liveness ${JSON.stringify(live)}`);
 if (failures.length) abort(`liveness not met after top-ups: ${failures.join(', ')} -- this is NOT a pass`);
+if (loadLog.length) console.log(`[ INFO ] ${loadLog.length} session(s) discarded for load and re-run: ${loadLog.map((l) => `${l.label} (${l.cpuBefore}%)`).join(', ')}`);
+// WI-5a binding 4: the rVFC share gates the whole run, before any statistic is printed as a result
+const shareNow = clipTruthShare(all);
+if (!(shareNow.clipHit.rvfc + shareNow.clipHit.missing > 0 && shareNow.share >= RVFC_SHARE_MIN)) abort(`rVFC truth share of the clipHit contacts is ${(shareNow.share * 100).toFixed(1)}% (${shareNow.clipHit.rvfc} rVFC, ${shareNow.clipHit.missing} missing-truth), below the ${RVFC_SHARE_MIN * 100}% floor: the contact frames were mostly never presented, so there is nothing to measure (this is NOT a pass)`);
 const pageErrors = sessions.flatMap((s) => s.pageErrors);
 if (pageErrors.length) console.log(`[ WARN ] ${pageErrors.length} page error(s): ${JSON.stringify(pageErrors.slice(0, 3))}`);
+
+// WI-4 addition 8: i = 2 coverage. i * H beyond one hitstop can only be shown by a take with three contacts.
+const contactStats = registeredContactStats();
+const i2Rows = visualRows(all).filter((r) => r.path === 'clipHit' && r.i === 2).length;
+const i2 = i2Decision(contactStats.max, i2Rows);
+if (i2.abort) abort(`${i2.abort} (${contactStats.threeContact.join('; ') || 'no 3-contact take'}) (this is NOT a pass)`);
+console.log(contactStats.max >= 3 ? `[ INFO ] i = 2 rows measured: ${i2Rows} (3-contact take registered)` : `[ INFO ] i = 2 COVERAGE GAP: no registered take has 3 contacts (the maximum over src/characters is ${contactStats.max}), so the i = 2 stratum has ${i2Rows} rows by construction; i*H beyond one hitstop is not proven live (documented gap, WI-4 addition 8)`);
 
 const stallFree = isStallFree; // one stall definition, in the analysis library (STALL_MS and PAUSE_BAND)
 
@@ -145,7 +165,7 @@ const report = {
   tool: 'qa-visual-sync',
   mode: MODE,
   port: PORT,
-  sessions: sessions.map((s) => ({ label: s.label, fighter: s.fighterName, reduced: s.reduced, exchanges: s.exchanges.length, wallMs: s.wallMs, cpuBefore: s.cpuBefore })),
+  sessions: sessions.map((s) => ({ label: s.label, fighter: s.fighterName, reduced: s.reduced, exchanges: s.exchanges.length, wallMs: s.wallMs, cpuBefore: s.cpuBefore, cpuAfter: s.cpuAfter ?? null })),
   liveness: live,
   rowsTotal: rows.length,
   clamped: all.flatMap((e) => e.beats).filter((b) => b.clamped).length,
@@ -170,10 +190,12 @@ const report = {
   perTake,
   clipClashRows: rows.filter((r) => r.path === 'clipClash').map((r) => ({ fighters: r.fighterId, take: r.take, drift: r.drift })),
   truthShare,
+  loadRule: { maxPct: CPU_BEFORE_MAX_PCT, retries: LOAD_RETRIES, discarded: loadLog, sessionsCpuBefore: sessions.map((x) => x.cpuBefore), sessionsCpuAfter: sessions.map((x) => x.cpuAfter ?? null) },
+  i2Coverage: { registeredMaxContacts: contactStats.max, i2Rows, gap: contactStats.max < 3 },
   pageErrors: pageErrors.length,
 };
 if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ ...report, rows }, null, 1));
-if (RAW_OUT) fs.writeFileSync(RAW_OUT, JSON.stringify(sessions.map((s) => ({ label: s.label, fighterName: s.fighterName, reduced: s.reduced, wallMs: s.wallMs, cpuBefore: s.cpuBefore, exchanges: s.exchanges })), null, 0));
+if (RAW_OUT) fs.writeFileSync(RAW_OUT, JSON.stringify(sessions.map((s) => ({ label: s.label, fighterName: s.fighterName, reduced: s.reduced, wallMs: s.wallMs, cpuBefore: s.cpuBefore, cpuAfter: s.cpuAfter ?? null, exchanges: s.exchanges })), null, 0));
 
 console.log(`\n=== VISUAL SYNC (${MODE}) : ${rows.length} contacts with real frame truth from ${all.length} exchanges (${live.contacts} contacts fired, ${live.clashes} clashes, ${live.reduced} reduced) ===`);
 console.log(`|drift| all contacts : median ${r1(report.abs.median)}  p95 ${r1(report.abs.p95)}  max ${r1(report.abs.max)} ms  (n=${report.abs.n})`);
