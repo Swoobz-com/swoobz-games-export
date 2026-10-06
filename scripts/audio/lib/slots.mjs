@@ -1,0 +1,87 @@
+// The slot table of AUDIO-SPEC r3.1 F ("Slots per fighter", "Globals", "Voice"), the C loudness classes, and the
+// per-slot generation facts (class, requested duration, duration ceiling, sync kind). One place, used by plan.mjs,
+// gen.mjs, post.mjs and the prompt-kit schema test.
+//
+// CLASS ASSIGNMENTS NOT IN THE SPEC'S C TABLE (assumptions, flagged in the report): hurtMaterial -> parry level (-14),
+// koFall -> impact (-12), per-fighter victory foley -> exert level (-17), specialCharge/Release -> whoosh (-18),
+// banner (roundBanner/fightBanner) -> fanfare LUFS-I with a 1500 ms ceiling, payout/flawless -> fanfare.
+
+/** metric: 'M' = max momentary loudness (LUFS-M), 'I' = integrated (LUFS-I). tp = true-peak ceiling in dBTP. */
+export const CLASSES = {
+  impact: { metric: 'M', target: -12, tp: -3 },
+  specialContact: { metric: 'M', target: -11, tp: -3 },
+  parry: { metric: 'M', target: -14, tp: -3 },
+  whoosh: { metric: 'M', target: -18, tp: -3 },
+  exert: { metric: 'M', target: -17, tp: -3 },
+  koVocal: { metric: 'M', target: -15, tp: -3 },
+  select: { metric: 'M', target: -18, tp: -3 },
+  uiTick: { metric: 'M', target: -24, tp: -3 },
+  fanfare: { metric: 'I', target: -16, tp: -3 },
+  announcer: { metric: 'I', target: -16, tp: -2 },
+  music: { metric: 'I', target: -24, tp: -3 },
+  ambience: { metric: 'I', target: -32, tp: -6 },
+};
+
+/** Per fighter slot: variants (shipped assets), class, requested seconds, duration ceiling (ms), sync kind. */
+export const FIGHTER_SLOTS = [
+  { slot: 'select', variants: 1, cls: 'select', durS: 0.6, maxMs: 1200, sync: 'onset' },
+  { slot: 'confirm', variants: 1, cls: 'select', durS: 0.6, maxMs: 1200, sync: 'onset' },
+  { slot: 'exert', variants: 3, cls: 'exert', durS: 0.7, maxMs: 1200, sync: 'onset' },
+  { slot: 'strikeWhoosh', variants: 3, cls: 'whoosh', durS: 0.8, maxMs: 1500, sync: 'peak' },
+  { slot: 'strikeImpact', variants: 3, cls: 'impact', durS: 1.2, maxMs: 2000, sync: 'onset' },
+  { slot: 'throwGrab', variants: 3, cls: 'whoosh', durS: 0.8, maxMs: 1500, sync: 'peak' },
+  { slot: 'throwSlam', variants: 3, cls: 'impact', durS: 1.5, maxMs: 2500, sync: 'onset' },
+  { slot: 'parry', variants: 3, cls: 'parry', durS: 0.9, maxMs: 1600, sync: 'onset' },
+  { slot: 'counterImpact', variants: 3, cls: 'impact', durS: 1.2, maxMs: 2000, sync: 'onset' },
+  { slot: 'clash', variants: 3, cls: 'impact', durS: 1.2, maxMs: 2000, sync: 'onset' },
+  { slot: 'hurtMaterial', variants: 3, cls: 'parry', durS: 0.8, maxMs: 1500, sync: 'onset' },
+  { slot: 'hurtVocal', variants: 4, cls: 'exert', durS: 0.8, maxMs: 1500, sync: 'onset' },
+  { slot: 'koVocal', variants: 3, cls: 'koVocal', durS: 1.5, maxMs: 2500, sync: 'onset' },
+  { slot: 'koFall', variants: 1, cls: 'impact', durS: 1.5, maxMs: 2500, sync: 'onset', conditional: true },
+  { slot: 'victory', variants: 1, cls: 'exert', durS: 1.8, maxMs: 3000, sync: 'onset' },
+];
+
+/** Per registered special take: charge, release, contact, 1 variant each. */
+export const SPECIAL_BEATS = [
+  { slot: 'charge', variants: 1, cls: 'whoosh', durS: 1.2, maxMs: 2000, sync: 'onset' },
+  { slot: 'release', variants: 1, cls: 'whoosh', durS: 0.8, maxMs: 1500, sync: 'peak' },
+  { slot: 'contact', variants: 1, cls: 'specialContact', durS: 1.3, maxMs: 2200, sync: 'onset' },
+];
+
+export const GLOBAL_SLOTS = [
+  { slot: 'pickTick', variants: 1, cls: 'uiTick', durS: 0.5, maxMs: 600, sync: 'onset' },
+  { slot: 'lockIn', variants: 1, cls: 'select', durS: 0.6, maxMs: 1200, sync: 'onset' },
+  { slot: 'clockTick', variants: 1, cls: 'uiTick', durS: 0.5, maxMs: 600, sync: 'onset' },
+  { slot: 'roundBanner', variants: 1, cls: 'fanfare', durS: 1.0, maxMs: 1500, sync: 'onset' },
+  { slot: 'fightBanner', variants: 1, cls: 'fanfare', durS: 1.0, maxMs: 1500, sync: 'onset' },
+  { slot: 'flawless', variants: 1, cls: 'fanfare', durS: 2.2, maxMs: 2500, sync: 'onset' },
+  { slot: 'victory', variants: 1, cls: 'fanfare', durS: 2.2, maxMs: 2500, sync: 'onset' },
+  { slot: 'defeat', variants: 1, cls: 'fanfare', durS: 1.1, maxMs: 1200, sync: 'onset' },
+  { slot: 'stakeCommit', variants: 1, cls: 'select', durS: 0.6, maxMs: 1200, sync: 'onset' },
+  { slot: 'payout', variants: 1, cls: 'fanfare', durS: 2.2, maxMs: 2500, sync: 'onset' },
+  { slot: 'uiConfirm', variants: 1, cls: 'select', durS: 0.6, maxMs: 1200, sync: 'onset' },
+  { slot: 'uiBack', variants: 1, cls: 'select', durS: 0.6, maxMs: 1200, sync: 'onset' },
+  { slot: 'koSweet', variants: 3, cls: 'impact', durS: 1.5, maxMs: 2500, sync: 'onset' },
+  { slot: 'clashSweet', variants: 3, cls: 'impact', durS: 1.2, maxMs: 2000, sync: 'onset' },
+  { slot: 'shieldAbsorb', variants: 3, cls: 'parry', durS: 0.9, maxMs: 1600, sync: 'onset' },
+];
+
+export const VOICE_LINES = ['round', 'fight', 'ko', 'flawless', 'victory'];
+export const VOICE_TAKES = 10; // spec F: "about 10 takes per line"
+
+/** 10 arenas (src/arenas/arenas.ts) + 3 calm cues. */
+export const ARENAS = ['docks', 'torii', 'bamboo', 'snowfang', 'kawa', 'shrine', 'pagoda', 'gorge', 'moat', 'sanctum'];
+export const MUSIC_CUES = ['menu', 'select', 'map', ...ARENAS.map((a) => `arena-${a}`)];
+export const AMBIENCE_CUES = ['map', ...ARENAS.map((a) => `arena-${a}`)];
+export const PILOT_FIGHTERS = ['sora-yari', 'oni-tetsubo', 'ir48-hex-paper-lord'];
+export const PILOT_MUSIC = ['menu', 'arena-docks', 'arena-torii', 'arena-sanctum'];
+export const PILOT_AMBIENCE = ['arena-docks', 'arena-torii', 'arena-sanctum'];
+
+// Orchestrator ruling (a), 2026-10-06: music is requested at <= 60 s. MEASURED CORRECTION (WI-13 round 0): fal bills
+// elevenlabs/music/v2.5 in whole MINUTES of OUTPUT, and a 60 s request comes back 60.0-60.07 s (1,440,045 to 1,441,773 bytes at 192 kbps):
+// 16 of 18 such requests were billed 2 units ($1.20), only the ones that landed on exactly 60.000 s were billed 1. So the request is 58 s,
+// which returns under 60 s and bills ONE unit ($0.60). Loops are cut to <= 48 s anyway (first downbeat + 48 s + ~4.4 s fits in 58 s).
+export const MUSIC_REQUEST_S = 58;
+// Mirelo bills whole seconds of OUTPUT, rounded up, and its output runs ~16 ms over the request: a 20 s request is 21 units
+// ($0.21), a 19.5 s request is 20 units ($0.20). 19.5 s keeps the ambience category inside its 450-cent sub-cap.
+export const AMBIENCE_REQUEST_S = 19.5;

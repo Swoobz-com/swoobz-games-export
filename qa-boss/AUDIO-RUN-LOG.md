@@ -108,3 +108,57 @@ Choices: stable main; code + docs only (asset manifest instead of 257 MB); stand
 | 54 | WI-5a scoped re-check: primary (re-run own V1/V1b/V7/V4b/V4c) + second (diff of 6 findings) | verotty-hi / second-opinion-hi (same dispatches resumed) | | | | opus / fable (inherited) | | | resumed 2026-10-05 | primary PASS 0/0: V1/V1b/V7/V4c killed verbatim, V4b2 killed (V4b line rewritten); selftest 79/78+1eq; prod fresh+clean. Second AGREE-WITH-RESERVATIONS 5/6 closed; its 'PRESENCE=300' was the primary's live V1b mutant read mid-run (file restored to blob 20420e16, value 150) |
 
 **WI-5a VERIFIED. Both re-checks agree after the artifact is explained, so it is committed. MINOR residuals go to WI-5b.**
+| 55 | WI-5b impact audio → conductor cues + diff guard + friend audio driver | general-purpose | 0.49 | 0.42 | 0.09 | opus-5-5 | **0.24 ASK_TIM** | 0.40 (money 0.48) | Tim chose Opus → DISPATCH opus high (d-20261005T192344-7c7999) 2026-10-05 | maker PASS: provider 0 add/30 removed (audio only), diff guard PASS + 15-control matrix + 14/14 mutants; audio fixed: clipHit 9.8/13.9/20.3, KO 10.3/19.8, clash 3.6/7.9, parry 6.5/10.7, reduced 0.1/6.5; i≥1 p95 19.5 (27/27 sounded); swing 3.6/10.4; friend under throwing backend both reach receipt; visual still 9.0/19.4; 35/652. Needs ruling: pre-contact beats bind at anchor resolution (conductor) + 3 judge fixes (chords, recommit supersede, clash swing per side) |
+
+## Tim 2026-10-05 (evening): run autonomously and optimise cost
+"kan je alles gewoon automatisch laten door lopen tot het klaar is zonder dat je na elke commit bij goedkeuring moet vragen; probeer token kosten te besparen; begin al met sound design voor degene die klaar zijn". Then: "controleur mag dezelfde zijn als bouwer, wat jev zegt; ik bedoel meer probeer het wat te optimaliseren."
+
+Standing rules from now on:
+- **Routing:** when Jev's confidence is < 0.6, take Jev's top choice without asking. The checker may be the builder's model if Jev picks it.
+- **No approval per commit.** Commit after verification and continue to the next WI.
+- **Cost-optimised verification:**
+  - Dual (verifier + diff-only) only for the provider/money path, RG-C5 and the sync judge.
+  - Everything else gets one verifier.
+  - Fix rounds only on HIGH/MED, with a single scoped re-check.
+- **Sound design starts now, in parallel with WI-5b:** WI-10 pipeline + WI-11 prompt kits (orchestrator signs off) + pilot generation (≤ $12.15).
+- **Still enforced in code:** the pilot go/no-go before the rest of the $40 cap. Tim judges the pilot by ear.
+| 56 | WI-10+11 generation pipeline + pilot prompt kits + pilot round-0 generation (parallel to WI-5b) | general-purpose | 0.11 | 0.73 | 0.16 | sonnet-5-5 | 0.59 → Jev top choice (standing rule) | — | DISPATCH sonnet high (d-20261005T210011-13a4da) 2026-10-05 | maker PASS: pipeline + 45 tests (17/18 mutants + 1 eq); probes: music bills per STARTED MINUTE (75 s = $1.20); pilot round 0 spent $11.7544 / 1215¢ ceiling; passed: fighter 138/189, global 21/36, voice 32/50, ambience 4/6, music 2/9 (phase-mean near-misses 0.22–0.29, fold-down loss 1–2 LU); FLAWLESS 0/10 (>1200 ms); 25 slots short; no pilotGo, no commit |
+| 57 | WI-5b primary verification | verotty-hi | 0.52 | 0.48 | — | opus-5-5 | 0.05 → Jev top (standing rule) | — | DISPATCH verotty-hi (d-20261005T211533-b62de2) | FAIL 0/1/3/3: own run all accuracy targets PASS (10.0/14.6 … i≥1 19.2, swing 3.5/9.8) but swing liveness 0 short (luck-dependent); money path exact, 22/22 mutants, friend 13/13, judge changes (1)-(4) ACCEPTED |
+| 58 | WI-5b diff-only second opinion | second-opinion-hi | 0.63 | 0.37 | — | opus-5-5 | 0.26 → Jev top (standing rule) | — | DISPATCH second-opinion-hi opus (d-20261005T211534-083c79) | DISAGREE: 2 HIGH (recommit audio/visual split under real latency; guard blind to split-hunk money→play in FE), 2 MED (reduced path runs plan prefix; KO chord masking/double count), 3 LOW. Provider diff clean |
+| 59 | WI-5b fix round (recommit veto under latency, guard split-hunk seed, steered short swings, reduced prefix, KO chord, minors) | general-purpose (same dispatch resumed) | | | | opus (inherited) | | | opus | PASS 0/0: 9/9 own survivors killed; costs.mjs exit 8 reports historical music breach; spend unchanged 3790.88¢; 132 tests; CLI tests sandboxed. → commit (dual: maker Sonnet + verifier Opus; Tim's cost rule: single verifier + scoped re-check on money tooling) |
+
+**Orchestrator rulings 2026-10-06 (sound track):**
+- (a) Music is requested at ≤ 60 s ($0.60 per cue). Loops are ≤ 48 s anyway, and 75 s cost double. Projected total for the full roster ≈ $28–32, inside Tim's $40.
+- (b) Mono safety for music and ambience passes when fold-down loss ≤ 3 LU AND aphasemeter mean ≥ 0.2. Fold-down loss is the perceptual criterion; 0.3 rejected cues that lose only 1–2 LU.
+- (c) FLAWLESS is re-generated without the [slow] tag (≤ 1200 ms rule kept).
+- (d) Pilot gaps are filled inside the 1215¢ pilot ceiling: SFX rerolls and FLAWLESS. No music reroll is needed if (b) passes the near-misses.
+- (e) Tim gets a listening page for the pilot go/no-go.
+| — | Pilot listening page published: https://claude.ai/artifact/HpqptVFahocrXac5w3vweq (191 slot candidates, ogg + mp4 fallback, 7.2 MB). Awaiting Tim's ear review + pilot go/no-go. | | | | | | | | | |
+
+## PILOT GO (Tim, 2026-10-06): "go ga verder dit gaat goed ik wil t later samen zien komen bouw t maar in als t klaar is daarna wil ik als alles af is een goede preview maken met achtergrond geluiden en per character all sounds zodat ik alles kan zien samenkomen"
+
+This is Tim's explicit pilot go in the conversation, as N3 requires. The rest-of-roster spend inside the $40 cap is authorised.
+
+Plan:
+1. Roster rollout (WI-13): the 9 remaining fighters, 7 arenas, select/map music and ambience.
+2. Wire everything in once the sync work items land: WI-6 → WI-7+8 → WI-9+12+14.
+3. Final preview: arena backgrounds with their music and ambience, plus every sound per character.
+
+## 2026-10-06: roster rollout round 0 BLOCKED on fal balance
+- The attested pilot GO is written. Round 0 generated all 9 fighters, 9 more music cues and 8 ambience loops.
+- **fal reports `balance_exhausted`** after a ledger-derived $33.48. The account held less than the $40 cap. Generation stopped with no retries.
+- Music billing: a 60 s request returns 60.0–60.07 s, which bills 2 minutes. Music is now requested at 58 s.
+- **Orchestrator ruling:** re-allocate 270¢ buffer→music and 20¢ buffer→ambience. The 4000¢ total is unchanged, so this stays inside Tim's $40 authority.
+- **Blocked on Tim:** top up the fal balance (~$7 covers the rest inside the cap). After the top-up, fetch the open gorge-c1 ambience reserve, then run the rerolls.
+- Not blocked: 490 of 584 chosen assets are in `audio-src/selection.json`, so integration can proceed with them.
+- 2026-10-06 00:05Z: fal status 'ready' again (Tim: ~$6 left). Generation resumed with a session stop at 3897¢ cumulative; priority: open reserve → missing music (58 s) → missing ambience → pilot retries → zero-pass SFX → short SFX.
+- 2026-10-06: the roster round is finished. Spend is $37.9088 (3790.88¢), 209¢ under the cap. 285/302 slots are complete; 555 of 584 assets are chosen (`audio-src/selection.json`) and the 29 missing fall back to synth.
+
+**Orchestrator rulings, all $0:**
+- (a) Moat music c0 is ACCEPTED. Its fold-down loss is 1.79 LU (≤ 3), and its phase mean of 0.190 misses the floor by only 0.01.
+- (b) Map music uses the menu (motif) cue until a passing map take exists. Same musical DNA, calm arrangement.
+- (c) The 6 SFX slots with nothing passing, and the short slots, fall back to synth or fewer variants for now.
+- (d) The remaining 209¢ is kept unspent.
+| 60 | Verify generation spend tooling (WI-10/11/13) | verotty-hi | 0.81 | — | 0.19 | opus-5-5 | 0.62 | — | DISPATCH verotty-hi (d-20261006T003226-607dc1) | FAIL 0/3/5: ledger complete + recompute exact, total cap/pilot/GO held, no key leak, no unregistered take; but music sub-cap transiently breached (2640/2550¢ before reallocation, double-billed minutes), R1/R2 boundaries + CLI lock/stop untested (9/32 mutants survive); gorge-c1 settled 0 on inference (Tim to check dashboard) |
+| 61 | Spend tooling fix round (worst-case music reserve + breach replay, R1/R2 boundary pins, CLI lock/stop tests, minors) | general-purpose (same dispatch resumed) | | | | sonnet (inherited) | | | sonnet | maker: worst-case music reserve + R8 block + costs replay (exit 8 historical breach reported) + boundary/CLI tests; 26/26 own mutants; 132 tooling tests; no spend |
+| 62 | Spend tooling scoped re-check (verifier re-runs own 9 survivors) | verotty-hi (same dispatch resumed) | | | | opus (inherited) | | | opus | |

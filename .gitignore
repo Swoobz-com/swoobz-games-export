@@ -38,3 +38,14 @@ qa-boss/staged-s30/
 
 # Hand-off builds staged for someone else (phase 310). Generated, often >150MB, never tracked.
 /output/
+
+# AUDIO GENERATION RAW OUTPUT (WI-10, AUDIO-SPEC r3.1 F). Raw fal/ElevenLabs/Mirelo files (irreplaceable: ElevenLabs
+# SFX has no seed, so back them up OUTSIDE git and keep their sha256 in scripts/audio/ledger/ledger.jsonl), the post
+# chain output, plan.json and the pilot REVIEW.md. The ledger itself IS tracked.
+#
+# THE LEADING SLASH IS LOAD-BEARING (same rule as /characters/ above): without it this would match an `audio-src/`
+# directory at any depth. Positive controls (WI-10): `git check-ignore audio-src/raw/x.wav` must succeed and
+# `git check-ignore src/audio/fighters/x.ts` must fail. scripts/audio/ignore-controls.mjs runs both.
+/audio-src/
+# the ledger lock is a runtime artefact, never tracked
+/scripts/audio/ledger/ledger.lock

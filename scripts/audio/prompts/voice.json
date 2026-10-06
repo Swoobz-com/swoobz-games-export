@@ -1,0 +1,294 @@
+{
+ "kit": "voice",
+ "schemaVersion": 1,
+ "rationale": "Five announcer lines through elevenlabs/tts/eleven-v4-turbo: ROUND, FIGHT, KO, FLAWLESS, VICTORY, zero-parameter with no round numbers (E-L5: ROUND is just \"Round\", also in rounds whose banner reads FINAL ROUND). One stock voice (Brian, a deep resonant male voice) for all five, so the set sounds like one person. Delivery is a short, low, firm call, deliberately not the shouted, echoing, stretched-vowel style of existing fighting-game announcers: that shape is avoided by writing the delivery brief as \"calm, certain, clean stop\" and by using lowercase delivery tags only. 10 takes per line (seeds and stability varied across takes) so the ear can pick the best; the text and the voice stay fixed. The text of every take is fixed per line and contains no digit and no number word (E-L5 regex over the ledger text). Tags are the v4 audio-tag syntax. Round 1 (2026-10-06, orchestrator ruling c): FLAWLESS is regenerated without the [slow] and [calm] tags, which made all ten round-0 takes run 1.3 to 2.6 s against the 1200 ms rule. Prompt sign-off: delegated to the orchestrator (Tim, 2026-10-05).",
+ "voice": "Brian",
+ "brief": "ORIGINAL announcer delivery, imitating no existing fighting-game announcer: one low, resonant, commanding male voice, calm and certain rather than shouted, a short single call with a clean stop (no trailing breath, no echo), about 700 ms. Same voice and the same energy for every line, in every round and for every outcome (RG-C5: the call never scales with a result).",
+ "lines": {
+  "round": {
+   "text": "[firm, low] Round.",
+   "delivery": "low, firm, grounded; a plain statement of the word, falling slightly at the end",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 1100,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 1101,
+     "stability": 0.35,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 1102,
+     "stability": 0.4,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 1103,
+     "stability": 0.45,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 1104,
+     "stability": 0.5,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 1105,
+     "stability": 0.3,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 1106,
+     "stability": 0.35,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 1107,
+     "stability": 0.4,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 1108,
+     "stability": 0.45,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 1109,
+     "stability": 0.5,
+     "similarity_boost": 0.7
+    }
+   ]
+  },
+  "fight": {
+   "text": "[commanding, low] Fight!",
+   "delivery": "low and commanding, the strongest of the five but still not shouted; short, hard stop",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 2100,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 2101,
+     "stability": 0.35,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 2102,
+     "stability": 0.4,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 2103,
+     "stability": 0.45,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 2104,
+     "stability": 0.5,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 2105,
+     "stability": 0.3,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 2106,
+     "stability": 0.35,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 2107,
+     "stability": 0.4,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 2108,
+     "stability": 0.45,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 2109,
+     "stability": 0.5,
+     "similarity_boost": 0.7
+    }
+   ]
+  },
+  "ko": {
+   "text": "[firm, low] K.O.",
+   "delivery": "low, flat, final; two crisp letter sounds with a clean stop",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 3100,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 3101,
+     "stability": 0.35,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 3102,
+     "stability": 0.4,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 3103,
+     "stability": 0.45,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 3104,
+     "stability": 0.5,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 3105,
+     "stability": 0.3,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 3106,
+     "stability": 0.35,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 3107,
+     "stability": 0.4,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 3108,
+     "stability": 0.45,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 3109,
+     "stability": 0.5,
+     "similarity_boost": 0.7
+    }
+   ]
+  },
+  "flawless": {
+   "text": "[firm, low] Flawless.",
+   "delivery": "low and firm, a plain statement of the word, falling slightly at the end; no stretching of the vowels, no pause inside the word, under 1.2 s in total",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 4100,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 4101,
+     "stability": 0.35,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 4102,
+     "stability": 0.4,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 4103,
+     "stability": 0.45,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 4104,
+     "stability": 0.5,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 4105,
+     "stability": 0.3,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 4106,
+     "stability": 0.35,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 4107,
+     "stability": 0.4,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 4108,
+     "stability": 0.45,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 4109,
+     "stability": 0.5,
+     "similarity_boost": 0.7
+    }
+   ]
+  },
+  "victory": {
+   "text": "[firm, low, calm] Victory.",
+   "delivery": "low, calm, resonant; certain, with a gentle fall at the end, no cheer",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 5100,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 5101,
+     "stability": 0.35,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 5102,
+     "stability": 0.4,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 5103,
+     "stability": 0.45,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 5104,
+     "stability": 0.5,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 5105,
+     "stability": 0.3,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 5106,
+     "stability": 0.35,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 5107,
+     "stability": 0.4,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 5108,
+     "stability": 0.45,
+     "similarity_boost": 0.7
+    },
+    {
+     "seed": 5109,
+     "stability": 0.5,
+     "similarity_boost": 0.7
+    }
+   ]
+  }
+ }
+}

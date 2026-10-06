@@ -1,0 +1,343 @@
+{
+ "kit": "thorn-warden",
+ "fighterId": "thorn-warden",
+ "schemaVersion": 1,
+ "rationale": "THORN WARDEN (node 3, Whispering Bamboo; manifest src/characters/thorn-warden.ts). Material read: a bark-skinned forest yokai with an antler crown hung with dark-crimson blossoms and a thorned club cut from the same tree; heavy, rooted, unhurried. Tim's direction: LIVING WOOD and ROOTS. So creaking, straining timber and root fibres under every move, dry splintering cracks on impacts, leaves and blossoms for the small layers. Registered takes: overhead club smash and a horizontal thrust-sweep, grab-and-slam and a two-hand barge, guard into a counter jab and a forearm guard into a club deflect, bark-chip recoil hit. No specials are registered, so none are generated. Vocals are wordless creaking groans of straining wood. Prompt sign-off: delegated to the orchestrator (Tim, 2026-10-05); GO from Tim 2026-10-06.",
+ "sources": [
+  "src/characters/thorn-warden.ts header and take comments",
+  "Tim: living wood and roots"
+ ],
+ "slots": {
+  "select": {
+   "kind": "ONE-SHOT",
+   "action": "one dry wooden knock on a hollow trunk",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "wood on wood",
+   "weight": "light",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 350 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "clean ring",
+    "shorter ring",
+    "lower ring",
+    "brighter ring",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: one dry wooden knock on a hollow trunk · identity: living bark yokai, thorned wooden club · contact: wood on wood · weight: light · attack: sharp transient · body: compact · decay: ≤ 350 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "confirm": {
+   "kind": "ONE-SHOT",
+   "action": "two wood knocks with a creak of roots",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "wood, roots",
+   "weight": "light",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 450 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "clean ring",
+    "shorter ring",
+    "lower ring",
+    "brighter ring",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: two wood knocks with a creak of roots · identity: living bark yokai, thorned wooden club · contact: wood, roots · weight: light · attack: sharp transient · body: compact · decay: ≤ 450 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "exert": {
+   "kind": "ONE-SHOT",
+   "action": "deep creaking grunt like bending timber, wordless",
+   "identity": "bark-skinned forest yokai, creaking low voice",
+   "contact": "strained wood throat",
+   "weight": "medium",
+   "attack": "soft swell",
+   "body": "compact",
+   "decay": "≤ 250 ms, dry",
+   "durationS": 0.7,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "low, clipped",
+    "longer breath",
+    "rougher",
+    "higher",
+    "tighter"
+   ],
+   "prompt": "[ONE-SHOT] · action: deep creaking grunt like bending timber, wordless · identity: bark-skinned forest yokai, creaking low voice · contact: strained wood throat · weight: medium · attack: soft swell · body: compact · decay: ≤ 250 ms, dry · duration ≈ 0.7 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "strikeWhoosh": {
+   "kind": "ONE-SHOT",
+   "action": "heavy thorned club smashing overhead through air, wood whoomp",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "air over thorned club",
+   "weight": "heavy",
+   "attack": "fast swell, peak mid",
+   "body": "compact",
+   "decay": "≤ 300 ms, dry",
+   "durationS": 0.8,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "fast, thin",
+    "wider air",
+    "lower pitch",
+    "brighter",
+    "slower swell"
+   ],
+   "prompt": "[ONE-SHOT] · action: heavy thorned club smashing overhead through air, wood whoomp · identity: living bark yokai, thorned wooden club · contact: air over thorned club · weight: heavy · attack: fast swell, peak mid · body: compact · decay: ≤ 300 ms, dry · duration ≈ 0.8 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "strikeImpact": {
+   "kind": "ONE-SHOT",
+   "action": "thorned wooden club smashing, splintering crack, bark thud",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "thorned wood on armour",
+   "weight": "heavy",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 600 ms, dry",
+   "durationS": 1.2,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: thorned wooden club smashing, splintering crack, bark thud · identity: living bark yokai, thorned wooden club · contact: thorned wood on armour · weight: heavy · attack: sharp transient · body: compact · decay: ≤ 600 ms, dry · duration ≈ 1.2 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "throwGrab": {
+   "kind": "ONE-SHOT",
+   "action": "a claw closing, roots creaking and straining",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "wooden claw, roots",
+   "weight": "heavy",
+   "attack": "fast swell, peak mid",
+   "body": "compact",
+   "decay": "≤ 300 ms, dry",
+   "durationS": 0.8,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "fast, thin",
+    "wider air",
+    "lower pitch",
+    "brighter",
+    "slower swell"
+   ],
+   "prompt": "[ONE-SHOT] · action: a claw closing, roots creaking and straining · identity: living bark yokai, thorned wooden club · contact: wooden claw, roots · weight: heavy · attack: fast swell, peak mid · body: compact · decay: ≤ 300 ms, dry · duration ≈ 0.8 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "throwSlam": {
+   "kind": "ONE-SHOT",
+   "action": "club driven down, deep wood thud, roots snapping",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "wood and roots on ground",
+   "weight": "heavy",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 800 ms, dry",
+   "durationS": 1.5,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: club driven down, deep wood thud, roots snapping · identity: living bark yokai, thorned wooden club · contact: wood and roots on ground · weight: heavy · attack: sharp transient · body: compact · decay: ≤ 800 ms, dry · duration ≈ 1.5 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "parry": {
+   "kind": "ONE-SHOT",
+   "action": "forearm guard and club deflect, hard wood clack",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "wooden forearm, club",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 450 ms, dry",
+   "durationS": 0.9,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "clean ring",
+    "shorter ring",
+    "lower ring",
+    "brighter ring",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: forearm guard and club deflect, hard wood clack · identity: living bark yokai, thorned wooden club · contact: wooden forearm, club · weight: medium · attack: sharp transient · body: compact · decay: ≤ 450 ms, dry · duration ≈ 0.9 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "counterImpact": {
+   "kind": "ONE-SHOT",
+   "action": "counter jab, short hard wooden crack",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "wood on armour",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 400 ms, dry",
+   "durationS": 1.2,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: counter jab, short hard wooden crack · identity: living bark yokai, thorned wooden club · contact: wood on armour · weight: medium · attack: sharp transient · body: compact · decay: ≤ 400 ms, dry · duration ≈ 1.2 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "clash": {
+   "kind": "ONE-SHOT",
+   "action": "club meeting a blade, wood and steel crack, splinters",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "wood on steel",
+   "weight": "heavy",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 600 ms, dry",
+   "durationS": 1.2,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: club meeting a blade, wood and steel crack, splinters · identity: living bark yokai, thorned wooden club · contact: wood on steel · weight: heavy · attack: sharp transient · body: compact · decay: ≤ 600 ms, dry · duration ≈ 1.2 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "hurtMaterial": {
+   "kind": "ONE-SHOT",
+   "action": "bark chips flying, blossoms rattling, dry crackle",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "bark, dry blossoms",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 300 ms, dry",
+   "durationS": 0.8,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight clatter",
+    "looser rattle",
+    "duller",
+    "brighter",
+    "heavier"
+   ],
+   "prompt": "[ONE-SHOT] · action: bark chips flying, blossoms rattling, dry crackle · identity: living bark yokai, thorned wooden club · contact: bark, dry blossoms · weight: medium · attack: sharp transient · body: compact · decay: ≤ 300 ms, dry · duration ≈ 0.8 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "hurtVocal": {
+   "kind": "ONE-SHOT",
+   "action": "short creaking groan of strained wood, wordless",
+   "identity": "bark-skinned forest yokai, creaking low voice",
+   "contact": "strained wood throat",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 250 ms, dry",
+   "durationS": 0.8,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "low, clipped",
+    "longer breath",
+    "rougher",
+    "higher",
+    "tighter"
+   ],
+   "prompt": "[ONE-SHOT] · action: short creaking groan of strained wood, wordless · identity: bark-skinned forest yokai, creaking low voice · contact: strained wood throat · weight: medium · attack: sharp transient · body: compact · decay: ≤ 250 ms, dry · duration ≈ 0.8 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "koVocal": {
+   "kind": "ONE-SHOT",
+   "action": "long creaking groan of a falling tree, wordless",
+   "identity": "bark-skinned forest yokai, creaking low voice",
+   "contact": "strained wood throat",
+   "weight": "heavy",
+   "attack": "soft swell",
+   "body": "compact",
+   "decay": "≤ 900 ms, dry",
+   "durationS": 1.5,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "low, clipped",
+    "longer breath",
+    "rougher",
+    "higher",
+    "tighter"
+   ],
+   "prompt": "[ONE-SHOT] · action: long creaking groan of a falling tree, wordless · identity: bark-skinned forest yokai, creaking low voice · contact: strained wood throat · weight: heavy · attack: soft swell · body: compact · decay: ≤ 900 ms, dry · duration ≈ 1.5 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "koFall": {
+   "kind": "ONE-SHOT",
+   "action": "huge wooden body toppling, trunk crash, branches snapping, leaves",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "trunk and branches",
+   "weight": "heavy",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 1000 ms, dry",
+   "durationS": 1.5,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: huge wooden body toppling, trunk crash, branches snapping, leaves · identity: living bark yokai, thorned wooden club · contact: trunk and branches · weight: heavy · attack: sharp transient · body: compact · decay: ≤ 1000 ms, dry · duration ≈ 1.5 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "victory": {
+   "kind": "ONE-SHOT",
+   "action": "club planted in the earth, deep root creak, leaves rustle",
+   "identity": "living bark yokai, thorned wooden club",
+   "contact": "wood, roots, leaves",
+   "weight": "light",
+   "attack": "soft swell",
+   "body": "compact",
+   "decay": "≤ 700 ms, dry",
+   "durationS": 1.8,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "clean ring",
+    "shorter ring",
+    "lower ring",
+    "brighter ring",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: club planted in the earth, deep root creak, leaves rustle · identity: living bark yokai, thorned wooden club · contact: wood, roots, leaves · weight: light · attack: soft swell · body: compact · decay: ≤ 700 ms, dry · duration ≈ 1.8 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  }
+ },
+ "specials": {}
+}

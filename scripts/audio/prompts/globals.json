@@ -1,0 +1,341 @@
+{
+ "kit": "globals",
+ "schemaVersion": 1,
+ "rationale": "The 21 game-wide sounds (12 single-variant: pickTick, lockIn, clockTick, roundBanner, fightBanner, flawless, victory, defeat, stakeCommit, payout, uiConfirm, uiBack; koSweet, clashSweet, shieldAbsorb x3). Palette: lacquered wood, bronze bell, taiko skin, gong, steel, a little ice for the shield (the engine already calls it a frost tink). The stingers (banners, flawless, victory, defeat, payout) are percussive and non-melodic (taiko, gong, bell): the SFX negative reads \"no melody, no tune\" instead of \"no music\" because a percussion hit is the point. RG-C5: victory, payout, banners and flawless are ONE fixed sound each, so nothing here scales with a win value; the prompts name no amount, tier or streak. UI sounds are tiny and dry (the -24 LUFS-M tick class). Prompt sign-off: delegated to the orchestrator (Tim, 2026-10-05).",
+ "sources": [
+  "audio/AUDIO-SPEC.md F Globals (21)",
+  "src/audio/soundsets.ts (koSweet, clashSweet, shieldAbsorb)"
+ ],
+ "slots": {
+  "pickTick": {
+   "kind": "ONE-SHOT",
+   "action": "tiny dry wooden tick, a game piece touching a board",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "wood on lacquered board",
+   "weight": "light",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 120 ms, dry",
+   "durationS": 0.5,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "softer",
+    "brighter",
+    "drier",
+    "lower pitch",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: tiny dry wooden tick, a game piece touching a board · identity: game-wide sound, no single fighter · contact: wood on lacquered board · weight: light · attack: sharp transient · body: compact · decay: ≤ 120 ms, dry · duration ≈ 0.5 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "lockIn": {
+   "kind": "ONE-SHOT",
+   "action": "short solid lock-in click with a soft low thunk",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "lacquered wood latch",
+   "weight": "light",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 250 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "softer",
+    "brighter",
+    "drier",
+    "lower pitch",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: short solid lock-in click with a soft low thunk · identity: game-wide sound, no single fighter · contact: lacquered wood latch · weight: light · attack: sharp transient · body: compact · decay: ≤ 250 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "clockTick": {
+   "kind": "ONE-SHOT",
+   "action": "thin restrained shot-clock tick, one beat",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "small wooden block",
+   "weight": "light",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 100 ms, dry",
+   "durationS": 0.5,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "softer",
+    "brighter",
+    "drier",
+    "lower pitch",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: thin restrained shot-clock tick, one beat · identity: game-wide sound, no single fighter · contact: small wooden block · weight: light · attack: sharp transient · body: compact · decay: ≤ 100 ms, dry · duration ≈ 0.5 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "roundBanner": {
+   "kind": "ONE-SHOT",
+   "action": "round-start stinger: one taiko hit, bronze bell bloom, percussive",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "taiko skin, bronze bell",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 900 ms, dry",
+   "durationS": 1,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no melody, no tune, no speech, no words, no crowd",
+   "hints": [
+    "bell lead",
+    "gong-led",
+    "taiko-led",
+    "brighter metal",
+    "darker, lower"
+   ],
+   "prompt": "[ONE-SHOT] · action: round-start stinger: one taiko hit, bronze bell bloom, percussive · identity: game-wide sound, no single fighter · contact: taiko skin, bronze bell · weight: medium · attack: sharp transient · body: compact · decay: ≤ 900 ms, dry · duration ≈ 1 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no melody, no tune, no speech, no words, no crowd"
+  },
+  "fightBanner": {
+   "kind": "ONE-SHOT",
+   "action": "fight-start stinger: sharp taiko double hit, metal sweep, percussive",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "taiko skin, metal sweep",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 800 ms, dry",
+   "durationS": 1,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no melody, no tune, no speech, no words, no crowd",
+   "hints": [
+    "bell lead",
+    "gong-led",
+    "taiko-led",
+    "brighter metal",
+    "darker, lower"
+   ],
+   "prompt": "[ONE-SHOT] · action: fight-start stinger: sharp taiko double hit, metal sweep, percussive · identity: game-wide sound, no single fighter · contact: taiko skin, metal sweep · weight: medium · attack: sharp transient · body: compact · decay: ≤ 800 ms, dry · duration ≈ 1 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no melody, no tune, no speech, no words, no crowd"
+  },
+  "flawless": {
+   "kind": "ONE-SHOT",
+   "action": "flawless stinger: bright bronze bell strike, shimmering metal swell, clean stop",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "bronze bell, metal shimmer",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 1800 ms, dry",
+   "durationS": 2.2,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no melody, no tune, no speech, no words, no crowd",
+   "hints": [
+    "bell lead",
+    "gong-led",
+    "taiko-led",
+    "brighter metal",
+    "darker, lower"
+   ],
+   "prompt": "[ONE-SHOT] · action: flawless stinger: bright bronze bell strike, shimmering metal swell, clean stop · identity: game-wide sound, no single fighter · contact: bronze bell, metal shimmer · weight: medium · attack: sharp transient · body: compact · decay: ≤ 1800 ms, dry · duration ≈ 2.2 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no melody, no tune, no speech, no words, no crowd"
+  },
+  "victory": {
+   "kind": "ONE-SHOT",
+   "action": "one fixed victory stinger: taiko roll into a gong strike, bell bloom, percussive",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "taiko, gong, bronze bell",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 2000 ms, dry",
+   "durationS": 2.2,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no melody, no tune, no speech, no words, no crowd",
+   "hints": [
+    "bell lead",
+    "gong-led",
+    "taiko-led",
+    "brighter metal",
+    "darker, lower"
+   ],
+   "prompt": "[ONE-SHOT] · action: one fixed victory stinger: taiko roll into a gong strike, bell bloom, percussive · identity: game-wide sound, no single fighter · contact: taiko, gong, bronze bell · weight: medium · attack: sharp transient · body: compact · decay: ≤ 2000 ms, dry · duration ≈ 2.2 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no melody, no tune, no speech, no words, no crowd"
+  },
+  "defeat": {
+   "kind": "ONE-SHOT",
+   "action": "defeat sting: slow low gong, falling dull thud, short and heavy",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "low gong, dull drum",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 1000 ms, dry",
+   "durationS": 1.1,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no melody, no tune, no speech, no words, no crowd",
+   "hints": [
+    "bell lead",
+    "gong-led",
+    "taiko-led",
+    "brighter metal",
+    "darker, lower"
+   ],
+   "prompt": "[ONE-SHOT] · action: defeat sting: slow low gong, falling dull thud, short and heavy · identity: game-wide sound, no single fighter · contact: low gong, dull drum · weight: medium · attack: sharp transient · body: compact · decay: ≤ 1000 ms, dry · duration ≈ 1.1 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no melody, no tune, no speech, no words, no crowd"
+  },
+  "stakeCommit": {
+   "kind": "ONE-SHOT",
+   "action": "weighty chip placed on lacquered wood, short clack, soft ring",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "ceramic chip on lacquer",
+   "weight": "light",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 350 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "softer",
+    "brighter",
+    "drier",
+    "lower pitch",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: weighty chip placed on lacquered wood, short clack, soft ring · identity: game-wide sound, no single fighter · contact: ceramic chip on lacquer · weight: light · attack: sharp transient · body: compact · decay: ≤ 350 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "payout": {
+   "kind": "ONE-SHOT",
+   "action": "one fixed payout stinger: bronze bell strike, short taiko roll, clean stop",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "bronze bell, taiko",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 1800 ms, dry",
+   "durationS": 2.2,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no melody, no tune, no speech, no words, no crowd",
+   "hints": [
+    "bell lead",
+    "gong-led",
+    "taiko-led",
+    "brighter metal",
+    "darker, lower"
+   ],
+   "prompt": "[ONE-SHOT] · action: one fixed payout stinger: bronze bell strike, short taiko roll, clean stop · identity: game-wide sound, no single fighter · contact: bronze bell, taiko · weight: medium · attack: sharp transient · body: compact · decay: ≤ 1800 ms, dry · duration ≈ 2.2 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no melody, no tune, no speech, no words, no crowd"
+  },
+  "uiConfirm": {
+   "kind": "ONE-SHOT",
+   "action": "clean soft wooden confirm tap, gentle bell overtone",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "wood block, small bell",
+   "weight": "light",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 300 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "softer",
+    "brighter",
+    "drier",
+    "lower pitch",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: clean soft wooden confirm tap, gentle bell overtone · identity: game-wide sound, no single fighter · contact: wood block, small bell · weight: light · attack: sharp transient · body: compact · decay: ≤ 300 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "uiBack": {
+   "kind": "ONE-SHOT",
+   "action": "soft muted wooden tap, slightly lower pitch",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "wood block",
+   "weight": "light",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 250 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "softer",
+    "brighter",
+    "drier",
+    "lower pitch",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: soft muted wooden tap, slightly lower pitch · identity: game-wide sound, no single fighter · contact: wood block · weight: light · attack: sharp transient · body: compact · decay: ≤ 250 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "koSweet": {
+   "kind": "ONE-SHOT",
+   "action": "final-blow layer: deep sub drop, body thump, glassy crack, clean end",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "sub drop, body, glass crack",
+   "weight": "heavy",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 1200 ms, dry",
+   "durationS": 1.5,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: final-blow layer: deep sub drop, body thump, glassy crack, clean end · identity: game-wide sound, no single fighter · contact: sub drop, body, glass crack · weight: heavy · attack: sharp transient · body: compact · decay: ≤ 1200 ms, dry · duration ≈ 1.5 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "clashSweet": {
+   "kind": "ONE-SHOT",
+   "action": "weapon clash layer: crisp metal ring burst, air shockwave",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "steel on steel, air burst",
+   "weight": "heavy",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 700 ms, dry",
+   "durationS": 1.2,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: weapon clash layer: crisp metal ring burst, air shockwave · identity: game-wide sound, no single fighter · contact: steel on steel, air burst · weight: heavy · attack: sharp transient · body: compact · decay: ≤ 700 ms, dry · duration ≈ 1.2 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "shieldAbsorb": {
+   "kind": "ONE-SHOT",
+   "action": "frost shield soaking a hit: icy crystalline tink, soft deep thud",
+   "identity": "game-wide sound, no single fighter",
+   "contact": "ice crystal, soft thud",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 500 ms, dry",
+   "durationS": 0.9,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "clean ring",
+    "shorter ring",
+    "lower ring",
+    "brighter ring",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: frost shield soaking a hit: icy crystalline tink, soft deep thud · identity: game-wide sound, no single fighter · contact: ice crystal, soft thud · weight: medium · attack: sharp transient · body: compact · decay: ≤ 500 ms, dry · duration ≈ 0.9 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  }
+ }
+}

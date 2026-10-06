@@ -1,0 +1,86 @@
+# scripts/audio: the generation pipeline (WI-10 / WI-11)
+
+Spec of record: `audio/AUDIO-SPEC.md` (§F, §C, §H WI-10/11, r3.1 errata, FREEZE N3-N5). Raw output goes to `/audio-src/`
+(gitignored with a leading slash, `node scripts/audio/ignore-controls.mjs` proves it). The ledger
+`scripts/audio/ledger/ledger.jsonl` is tracked and is the ONE cumulative ledger for all generation.
+
+| file | what |
+|---|---|
+| `plan.mjs` | dry run, no network, no spend: `npx vite-node scripts/audio/plan.mjs` writes `/audio-src/plan.json` and exits 1 if any count differs from §F (584 assets, 162 pilot, 189 + 603 round-0 fighter candidates, ...) |
+| `gen.mjs` | the only thing that talks to fal. Every request passes `admitRequest` (`src/audio/tooling/genBudget.ts`, R1-R6) under an exclusive ledger lock, reserve then settle. Commands: `probe`, `run`, `reroll`, `settle`, `adjust`, `unlock`, `pilot-go`, `status`. `reroll --round 1|2` rerolls SFX/voice slots that are short of variants (never music or ambience, at most 2 rounds) |
+| `post.mjs` | SFX and voice chain, objective suite, `post` ledger record per candidate |
+| `post-loop.mjs` | music and ambience loops, seam metric, hard-cut control, `--selftest` |
+| `project.mjs` | full-roster cost projection at the measured prices vs the sub-caps and the 4000-cent total; exit 1 on a shortfall |
+| `review.mjs` | writes `/audio-src/pilot/REVIEW.md` (objective passes per slot, no ear picks) |
+| `listen.mjs` | builds the listening page `/audio-src/pilot/listen/index.html` (+ `files/`, < 12 MB) |
+| `ledger-audit.mjs` | completeness audit of the ledger (exit 1 on any gap) |
+| `costs.mjs` | per-category and cumulative report from the ledger; exit 1 if a limit is violated |
+| `prompts/*.json` | the prompt kits (identity sheets, rationale at the top of each file) |
+| `lib/` | shared code: paths, ledger I/O + lock, pricing (measured billing basis), fal client, ffmpeg/onset/FFT helpers, prompt composer, slot table |
+
+## Exit codes
+
+`0` ok, `1` usage or other error, `2` could not run (a tool that cannot run is NOT a pass), `3` refused by a spend rule (R1, R2, R4, R5, R6) or a second settle, `4` a `rest` asset before a valid GO (R3), `5` pilot-go without a TTY, `6` ledger lock busy.
+
+## pilot-go is NOT authentication
+
+`gen.mjs pilot-go --verdict go|no-go` is the only command that writes a `pilotGo` record. It needs an interactive terminal
+(exit 5 otherwise), prints the pilot spend and the candidate counts, and asks for the exact phrase
+`GO PILOT <first 8 hex of the ledger sha256>` (or `NO-GO PILOT ...`). R3 counts a record only if `writtenBy` matches and
+`ledgerSha256Before` equals the sha256 of every ledger byte before it.
+
+**This guards against accidental writes by an agent or a stray command. It is not a security boundary.** A determined
+local user can append a correctly hashed record by hand and it will be accepted (test xviii keeps that visible).
+Spending beyond the pilot additionally requires Tim's explicit go in the conversation, recorded in `qa-boss/AUDIO-RUN-LOG.md`.
+
+R6 (the 1215-cent pilot ceiling) counts until a valid **GO**. A NO-GO keeps the ceiling.
+
+## pilot-go, attested path (no TTY)
+
+`gen.mjs pilot-go --verdict go --attest-run-log` needs a line starting `## PILOT GO (Tim, <date>): "<quote>"` in
+`qa-boss/AUDIO-RUN-LOG.md` (exit 5 without it) and writes `writtenBy: 'gen.mjs pilot-go (attested)'` with the run-log line's sha256
+(`runLogLineSha256`) and `ledgerSha256Before`. R3 accepts it under the same hash rule; a record without the hashes is refused (exit 4).
+**Same limit as the TTY path: it guards against accidents and is not a security boundary.** The real GO was written on 2026-10-06.
+
+## The lock
+
+`ledger.lock` is created with `O_EXCL` and holds `{pid, ts}`. A busy lock exits 6 (not 3). Settle and pilot-go take the lock;
+the first settle for a `reserveId` wins and a second exits 3. A crash can leave a stale lock: run
+`node scripts/audio/gen.mjs unlock`. It refuses (exit 3) while the recorded PID is alive and removes the file only for a
+dead PID or an unreadable lock.
+
+## Money
+
+Integer cents for caps and allocations (4000 = 400 + 100 + 2550 + 450 + 50 + 450; pilot ceiling 1215), integer micro-dollars
+per request (1 cent = 10,000 uUSD). BigInt sums; dollars are formatted for display only.
+
+## Billing basis (measured, see `ledger/probes.md`)
+
+The API key cannot read fal billing events (needs an ADMIN scope). Cost is derived from the response header
+`x-fal-billable-units` times the catalogue unit price, and every ledger record says so. Units are rounded UP per request:
+ElevenLabs SFX bills whole seconds, Mirelo bills whole seconds of output, ElevenLabs music bills whole MINUTES (a 75 s cue
+costs $1.20, a 60 s cue $0.60), TTS bills characters / 1000, minimax bills seconds of output.
+
+## Rulings applied 2026-10-06 (orchestrator)
+
+(a) music is requested at <= 60 s (one billed minute, $0.60) and ambience at 19.5 s (20 units, $0.20); (b) loop mono safety =
+fold-down loss <= 3 LU AND aphasemeter mean >= 0.2 (`lib/rules.mjs`); (c) FLAWLESS regenerated without the [slow] tag;
+(d) short SFX slots filled by rerolls inside the pilot ceiling, no music rerolls (`lib/reroll.mjs`); (e) the limiter stays capped
+at 6 dB of peak reduction and class loudness targets are maxima, flagged `crest-limited`. Reroll requests cap SFX at 1.0 s where the
+slot asks for <= 1.5 s (whole-second billing) and add a density hint.
+
+## Roster rollout (WI-13) notes, 2026-10-06
+
+- `select.mjs` writes `/audio-src/selection.json` (best objective candidate per slot, same ranking as the listening page); `listen.mjs`
+  builds `/audio-src/pilot/listen/`; `project.mjs` projects the cost of what is left.
+- `reroll --round 3 --retry-adjusted` is the ONE exception to the 2-round cap: slots whose kit entry carries a `retry` prompt.
+- Billing facts learned in WI-13: a 60 s music request returns 60.0-60.07 s and fal bills the OUTPUT in whole minutes, so music is
+  requested at **58 s** (one unit). Settles can exceed their reserves, so a sub-cap can be passed by the last in-flight requests; run
+  music with low concurrency. A fal billing lock (`User is locked ... Exhausted balance`) stops `gen.mjs run` with exit 2.
+
+## Verifier fixes, 2026-10-06 (spend tooling)
+
+- **Music reserve = worst case.** `elevenlabs/music/v2.5` reserves `ceil((ms + 2500) / 60000)` units ($0.60 each): a 58 s request reserves 2 units and settles at 1 when the file lands under 60 s. A settle ABOVE its reserve now blocks its category (**R8**, exit 3) until `gen.mjs reconcile --category <c> --authorized-by <x> --reason <t>`.
+- **R7 session stop is a ledger control record** (`gen.mjs session-stop`); the effective stop is the lower of the record and `--stop-at-cents`. `gen.mjs check-admit` answers "would this be admitted?" offline.
+- **`costs.mjs` REPLAYS the caps record by record** (`replayLedger`) and reports every moment a cap was exceeded and every settle above its reserve. Exit 0 = clean replay, **8 = historical breach(es) / unreconciled overruns with the final state inside every cap**, 1 = a cap is violated now, 3 = unreadable. The pilot total is frozen at the GO record.
+- Tests: `genBudgetBoundaries.test.ts` pins R1/R2/R6/R7 to the micro-dollar, the R8 + replay rules, and the CLI glue (busy lock = exit 6, ledger byte-identical, lock still present; `--stop-at-cents` reaches `admitRequest`).

@@ -1,0 +1,357 @@
+{
+ "kit": "sora-yari",
+ "fighterId": "sora-yari",
+ "schemaVersion": 1,
+ "rationale": "SORA YARI (node 1, Kurohama docks; manifest src/characters/sora-yari.ts). Material read: grey lacquered steel ashigaru armour, a black cloth face mask, and a long yari whose loose iron rings sing on every thrust (Tim brief: \"ringing iron\"). His actions come from the registered takes: straight thrust and overhead chop (strike A/B, contact at the end of the held extension and at the chop), hooking haft pull and shaft shove-barge (throw A/B), shaft-up deflect into a butt-end jab and a low deflect into a rising sweep (block A/B), whip-back hit, collapse KO, spear-flourish victory. The sound signature is therefore: bright ringing iron on every spear action, light-to-medium weight, long reach, patient and controlled (never a roar). Vocals are wordless, muffled by the mask, low and restrained. No special takes are registered, so none are generated. Prompt sign-off: delegated to the orchestrator (Tim, 2026-10-05).",
+ "sources": [
+  "src/characters/sora-yari.ts clips + comments",
+  "Tim brief: ringing iron on the yari"
+ ],
+ "slots": {
+  "select": {
+   "kind": "ONE-SHOT",
+   "action": "one clean tap of a yari haft ring, single bright ring",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "iron ring on steel",
+   "weight": "light",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 300 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "clean ring",
+    "shorter ring",
+    "lower ring",
+    "brighter ring",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: one clean tap of a yari haft ring, single bright ring · identity: ringed iron yari, grey lacquered steel armour · contact: iron ring on steel · weight: light · attack: sharp transient · body: compact · decay: ≤ 300 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "confirm": {
+   "kind": "ONE-SHOT",
+   "action": "two iron rings struck together, bright chime, dead stop",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "iron on iron",
+   "weight": "light",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 350 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "clean ring",
+    "shorter ring",
+    "lower ring",
+    "brighter ring",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: two iron rings struck together, bright chime, dead stop · identity: ringed iron yari, grey lacquered steel armour · contact: iron on iron · weight: light · attack: sharp transient · body: compact · decay: ≤ 350 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "exert": {
+   "kind": "ONE-SHOT",
+   "action": "short masked exhale of effort, wordless",
+   "identity": "masked lean spearman, low controlled voice",
+   "contact": "breath through cloth mask",
+   "weight": "medium",
+   "attack": "soft swell",
+   "body": "compact",
+   "decay": "≤ 200 ms, dry",
+   "durationS": 0.7,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "low, clipped",
+    "longer breath",
+    "rougher",
+    "higher",
+    "tighter"
+   ],
+   "prompt": "[ONE-SHOT] · action: short masked exhale of effort, wordless · identity: masked lean spearman, low controlled voice · contact: breath through cloth mask · weight: medium · attack: soft swell · body: compact · decay: ≤ 200 ms, dry · duration ≈ 0.7 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "strikeWhoosh": {
+   "kind": "ONE-SHOT",
+   "action": "fast straight yari thrust cutting air, rising swish, rings chiming faintly",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "air over iron haft",
+   "weight": "medium",
+   "attack": "fast swell, peak mid",
+   "body": "compact",
+   "decay": "≤ 250 ms, dry",
+   "durationS": 0.8,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "fast, thin",
+    "wider air",
+    "lower pitch",
+    "brighter",
+    "slower swell"
+   ],
+   "prompt": "[ONE-SHOT] · action: fast straight yari thrust cutting air, rising swish, rings chiming faintly · identity: ringed iron yari, grey lacquered steel armour · contact: air over iron haft · weight: medium · attack: fast swell, peak mid · body: compact · decay: ≤ 250 ms, dry · duration ≈ 0.8 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "strikeImpact": {
+   "kind": "ONE-SHOT",
+   "action": "yari point driving into lacquered armour, dense iron thud, ring shiver",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "iron point on lacquered steel",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 500 ms, dry",
+   "durationS": 1.2,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: yari point driving into lacquered armour, dense iron thud, ring shiver · identity: ringed iron yari, grey lacquered steel armour · contact: iron point on lacquered steel · weight: medium · attack: sharp transient · body: compact · decay: ≤ 500 ms, dry · duration ≈ 1.2 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "throwGrab": {
+   "kind": "ONE-SHOT",
+   "action": "haft hooking and hauling a fighter, wood creak, rings jingling",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "wood haft on armour straps",
+   "weight": "medium",
+   "attack": "soft swell",
+   "body": "compact",
+   "decay": "≤ 300 ms, dry",
+   "durationS": 0.8,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "fast, thin",
+    "wider air",
+    "lower pitch",
+    "brighter",
+    "slower swell"
+   ],
+   "prompt": "[ONE-SHOT] · action: haft hooking and hauling a fighter, wood creak, rings jingling · identity: ringed iron yari, grey lacquered steel armour · contact: wood haft on armour straps · weight: medium · attack: soft swell · body: compact · decay: ≤ 300 ms, dry · duration ≈ 0.8 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "throwSlam": {
+   "kind": "ONE-SHOT",
+   "action": "fighter hauled onto wooden dock planks, heavy thump, plank groan",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "body on wooden planks",
+   "weight": "heavy",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 600 ms, dry",
+   "durationS": 1.5,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: fighter hauled onto wooden dock planks, heavy thump, plank groan · identity: ringed iron yari, grey lacquered steel armour · contact: body on wooden planks · weight: heavy · attack: sharp transient · body: compact · decay: ≤ 600 ms, dry · duration ≈ 1.5 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "parry": {
+   "kind": "ONE-SHOT",
+   "action": "haft raised to deflect, bright iron clack, rings jangling",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "iron on iron",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 400 ms, dry",
+   "durationS": 0.9,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "clean ring",
+    "shorter ring",
+    "lower ring",
+    "brighter ring",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: haft raised to deflect, bright iron clack, rings jangling · identity: ringed iron yari, grey lacquered steel armour · contact: iron on iron · weight: medium · attack: sharp transient · body: compact · decay: ≤ 400 ms, dry · duration ≈ 0.9 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "counterImpact": {
+   "kind": "ONE-SHOT",
+   "action": "butt-end of the haft jabbing ribs after a block, hard dry crack",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "wood butt cap on armour",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 400 ms, dry",
+   "durationS": 1.2,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: butt-end of the haft jabbing ribs after a block, hard dry crack · identity: ringed iron yari, grey lacquered steel armour · contact: wood butt cap on armour · weight: medium · attack: sharp transient · body: compact · decay: ≤ 400 ms, dry · duration ≈ 1.2 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash",
+   "retry": {
+    "action": "haft butt-end jabbing ribs after a block, thick wood thud, ringing iron rattle",
+    "contact": "wood butt cap on armour, iron rings",
+    "weight": "medium",
+    "attack": "blunt onset, no sharp crack",
+    "decay": "≤ 700 ms ring-out",
+    "hints": [
+     "thick thud, iron ring",
+     "dense body, ringing",
+     "rounded, full",
+     "long iron rattle"
+    ],
+    "why": "round 0-2: 1 of 16 passed; the dry crack is all spike (LUFS-M 19-25 under target, raw clipped on 8). Ask for a thud plus ringing iron."
+   }
+  },
+  "clash": {
+   "kind": "ONE-SHOT",
+   "action": "yari shaft meeting a heavy weapon, harsh metal crack, ring chatter",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "iron shaft on steel",
+   "weight": "heavy",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 600 ms, dry",
+   "durationS": 1.2,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: yari shaft meeting a heavy weapon, harsh metal crack, ring chatter · identity: ringed iron yari, grey lacquered steel armour · contact: iron shaft on steel · weight: heavy · attack: sharp transient · body: compact · decay: ≤ 600 ms, dry · duration ≈ 1.2 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "hurtMaterial": {
+   "kind": "ONE-SHOT",
+   "action": "lacquered steel plates rattling under a hit, short clatter",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "lacquered steel plates",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 300 ms, dry",
+   "durationS": 0.8,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight clatter",
+    "looser rattle",
+    "duller",
+    "brighter",
+    "heavier"
+   ],
+   "prompt": "[ONE-SHOT] · action: lacquered steel plates rattling under a hit, short clatter · identity: ringed iron yari, grey lacquered steel armour · contact: lacquered steel plates · weight: medium · attack: sharp transient · body: compact · decay: ≤ 300 ms, dry · duration ≈ 0.8 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "hurtVocal": {
+   "kind": "ONE-SHOT",
+   "action": "short masked grunt of pain, wordless",
+   "identity": "masked lean spearman, low controlled voice",
+   "contact": "breath through cloth mask",
+   "weight": "medium",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 250 ms, dry",
+   "durationS": 0.8,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "low, clipped",
+    "longer breath",
+    "rougher",
+    "higher",
+    "tighter"
+   ],
+   "prompt": "[ONE-SHOT] · action: short masked grunt of pain, wordless · identity: masked lean spearman, low controlled voice · contact: breath through cloth mask · weight: medium · attack: sharp transient · body: compact · decay: ≤ 250 ms, dry · duration ≈ 0.8 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "koVocal": {
+   "kind": "ONE-SHOT",
+   "action": "long fading masked groan of defeat, falling pitch, wordless",
+   "identity": "masked lean spearman, low controlled voice",
+   "contact": "breath through cloth mask",
+   "weight": "heavy",
+   "attack": "soft swell",
+   "body": "compact",
+   "decay": "≤ 900 ms, dry",
+   "durationS": 1.5,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "low, clipped",
+    "longer breath",
+    "rougher",
+    "higher",
+    "tighter"
+   ],
+   "prompt": "[ONE-SHOT] · action: long fading masked groan of defeat, falling pitch, wordless · identity: masked lean spearman, low controlled voice · contact: breath through cloth mask · weight: heavy · attack: soft swell · body: compact · decay: ≤ 900 ms, dry · duration ≈ 1.5 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "koFall": {
+   "kind": "ONE-SHOT",
+   "action": "yari dropping then a body collapsing onto planks, clatter then heavy settle",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "iron and wood on planks",
+   "weight": "heavy",
+   "attack": "sharp transient",
+   "body": "compact",
+   "decay": "≤ 900 ms, dry",
+   "durationS": 1.5,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "tight, dry",
+    "longer ring",
+    "more low end",
+    "brighter edge",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: yari dropping then a body collapsing onto planks, clatter then heavy settle · identity: ringed iron yari, grey lacquered steel armour · contact: iron and wood on planks · weight: heavy · attack: sharp transient · body: compact · decay: ≤ 900 ms, dry · duration ≈ 1.5 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  },
+  "victory": {
+   "kind": "ONE-SHOT",
+   "action": "yari spun once, rings ringing out, then planted with a tap",
+   "identity": "ringed iron yari, grey lacquered steel armour",
+   "contact": "iron rings, wood haft on planks",
+   "weight": "light",
+   "attack": "soft swell",
+   "body": "compact",
+   "decay": "≤ 700 ms, dry",
+   "durationS": 1.8,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, crowd, reverb wash",
+   "hints": [
+    "clean ring",
+    "shorter ring",
+    "lower ring",
+    "brighter ring",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: yari spun once, rings ringing out, then planted with a tap · identity: ringed iron yari, grey lacquered steel armour · contact: iron rings, wood haft on planks · weight: light · attack: soft swell · body: compact · decay: ≤ 700 ms, dry · duration ≈ 1.8 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, crowd, reverb wash"
+  }
+ },
+ "specials": {}
+}

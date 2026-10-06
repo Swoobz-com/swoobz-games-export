@@ -1,0 +1,275 @@
+{
+ "kit": "music",
+ "schemaVersion": 1,
+ "rationale": "Pilot music: the STANDOFF motif/menu cue plus three arena arrangements (docks, torii, sanctum), 2 candidates each from elevenlabs/music/v2.5 and one minimax/music-3 comparison for docks only. ONE motif ties the whole score together: a slow falling four-note figure (D C A G, D minor pentatonic) that every arrangement states in its first bar, so the sanctum arrangement is \"recognisable from the first bar\" (spec D). Palette is Japanese-inspired but cinematic (shakuhachi, shamisen, koto, taiko, low strings, brass, wordless choir pads), original, and named after no existing game. All cues are 4/4 inside the spec 90-110 BPM band (menu 96, docks 100, torii 106, sanctum 100), steady groove from the first beat to the last with no ending, so the offline bar-aligned loop cutter has clean material. SCARLET SANCTUM (final boss) is made imposing by ARRANGEMENT only (low-register full statement of the motif, choir pads, low brass, taiko ostinato, heavier harmonic weight), never by louder or faster: same BPM band and the same -24 LUFS-I loop target (RG-C5: arena music is a function of arenaId only). Note: round 0 generates from prompt text only. The spec chain that uses the chosen menu motif as an audio_reference for the arrangements needs an ear pick of the motif first, which round 0 must not do; arrangements therefore describe the motif in words. Prompt sign-off: delegated to the orchestrator (Tim, 2026-10-05). ROSTER (WI-13, 2026-10-06): the 9 remaining cues (select, map, bamboo, snowfang, kawa, shrine, pagoda, gorge, moat) and 8 ambience loops (map + the same 7 arenas) follow the pilot recipe exactly: the same falling four-note STANDOFF motif (D C A G) stated in the first bar in a different voice per place, 4/4, tempo inside 90-110 (select 94, map 98, bamboo 98, snowfang 92, kawa 102, shrine 94, pagoda 108, gorge 104, moat 100), the same loop wording, requested at 60 s (one billed minute, $0.60) instead of 75 s. The motif/menu pick is not an ear pick yet (menu c0 is the only passing candidate and Tim has not chosen it), so the arrangements again describe the motif in words instead of using an audio_reference. Ambience is requested at 19.5 s (20 billed units). Moat is the penultimate approach: dignified menace with light choir-like pads, deliberately lighter than the sanctum final-boss arrangement. MEASURED CORRECTION (2026-10-06, WI-13 round 0): a 60 s request returns 60.0-60.07 s and fal bills the OUTPUT in whole minutes, so 10 of the 18 roster cues were billed 2 units; music is now requested at 58 s (one unit).",
+ "motif": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply",
+ "cues": {
+  "menu": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "mood": "Calm, dignified title-screen theme for a versus fighter set in feudal Japan: a held breath before a duel, restrained, warm and austere",
+   "bpm": 96,
+   "key": "D minor pentatonic",
+   "instrumentation": "solo shakuhachi lead, soft koto arpeggios, low taiko pulse on beats one and three, sustained low strings, a faint bronze bell on the downbeat of every fourth bar",
+   "structure": "bars 1-4 the motif alone over the pulse, bars 5-12 koto and strings enter, bars 13-18 the motif is restated an octave lower with taiko added, then the groove continues unchanged so the end flows back into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; the shakuhachi plays it first, the koto answers",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, never stops, no fade-out, no ending, the last bar flows straight back into the first",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Calm, dignified title-screen theme for a versus fighter set in feudal Japan: a held breath before a duel, restrained, warm and austere. Tempo 96 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: solo shakuhachi lead, soft koto arpeggios, low taiko pulse on beats one and three, sustained low strings, a faint bronze bell on the downbeat of every fourth bar. Structure: bars 1-4 the motif alone over the pulse, bars 5-12 koto and strings enter, bars 13-18 the motif is restated an octave lower with taiko added, then the groove continues unchanged so the end flows back into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; the shakuhachi plays it first, the koto answers. Loop: one continuous steady groove, starts on beat one with sound, never stops, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "arena-docks": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "mood": "Kurohama lantern jetty at night: salt wind, creaking timber, patient menace, a duel about to start on wet planks",
+   "bpm": 100,
+   "key": "D minor pentatonic",
+   "instrumentation": "shamisen ostinato, low taiko and a deep frame drum groove, bowed double bass drone, sparse shakuhachi, metallic ring accents like iron rings on a spear haft",
+   "structure": "bars 1-2 the motif on shamisen over taiko, bars 3-10 steady groove with bass drone and shakuhachi lines, bars 11-16 a slightly fuller texture with added ring accents, then back to the opening groove so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; plucked on the shamisen in the first bar",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Kurohama lantern jetty at night: salt wind, creaking timber, patient menace, a duel about to start on wet planks. Tempo 100 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: shamisen ostinato, low taiko and a deep frame drum groove, bowed double bass drone, sparse shakuhachi, metallic ring accents like iron rings on a spear haft. Structure: bars 1-2 the motif on shamisen over taiko, bars 3-10 steady groove with bass drone and shakuhachi lines, bars 11-16 a slightly fuller texture with added ring accents, then back to the opening groove so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; plucked on the shamisen in the first bar. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "arena-torii": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "mood": "Ash garden court under a torii gate: drifting ash, dry wind, cold dignity, a duel between two proud fighters",
+   "bpm": 106,
+   "key": "D minor pentatonic",
+   "instrumentation": "koto arpeggios, shakuhachi, bowed cello drone, taiko and wooden clappers groove, a soft glassy bell tone, light low brass swells",
+   "structure": "bars 1-2 the motif on koto, bars 3-10 flowing arpeggio groove with cello drone, bars 11-16 clappers and taiko drive a little harder with brass swells, then back to the opening groove so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; the koto plays it in the first bar, the shakuhachi echoes it later",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Ash garden court under a torii gate: drifting ash, dry wind, cold dignity, a duel between two proud fighters. Tempo 106 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: koto arpeggios, shakuhachi, bowed cello drone, taiko and wooden clappers groove, a soft glassy bell tone, light low brass swells. Structure: bars 1-2 the motif on koto, bars 3-10 flowing arpeggio groove with cello drone, bars 11-16 clappers and taiko drive a little harder with brass swells, then back to the opening groove so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; the koto plays it in the first bar, the shakuhachi echoes it later. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "arena-sanctum": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "mood": "Scarlet Sanctum, the final boss chamber: vast, ritual, imposing and ominous, a duel with the lord of the last gate",
+   "bpm": 100,
+   "key": "D minor",
+   "instrumentation": "full low-register statement of the motif on low brass and cellos, wordless choir-like vowel pads, a heavy taiko ostinato with deep sub drum hits, bowed double basses, gong swells, dark sustained harmonic weight",
+   "structure": "bars 1-2 the motif in the low brass over taiko, bars 3-10 choir pads and taiko ostinato with heavy harmonic weight, bars 11-16 gong swells and fuller brass, then back to the opening texture so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; stated in a low register by brass and cellos from the very first bar so it is recognisable at once",
+   "loopNotes": "one continuous steady groove at a moderate tempo (imposing through weight and arrangement, not through speed), starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Scarlet Sanctum, the final boss chamber: vast, ritual, imposing and ominous, a duel with the lord of the last gate. Tempo 100 BPM, steady, 4/4, key D minor. Instrumentation: full low-register statement of the motif on low brass and cellos, wordless choir-like vowel pads, a heavy taiko ostinato with deep sub drum hits, bowed double basses, gong swells, dark sustained harmonic weight. Structure: bars 1-2 the motif in the low brass over taiko, bars 3-10 choir pads and taiko ostinato with heavy harmonic weight, bars 11-16 gong swells and fuller brass, then back to the opening texture so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; stated in a low register by brass and cellos from the very first bar so it is recognisable at once. Loop: one continuous steady groove at a moderate tempo (imposing through weight and arrangement, not through speed), starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "select": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "key": "D minor pentatonic",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "mood": "Character-select theme: poised and anticipatory, calm tension before a choice, dignified",
+   "bpm": 94,
+   "instrumentation": "shakuhachi lead, koto plucks, a soft taiko heartbeat on beats one and three, a string pad, a bronze bell on bar one",
+   "structure": "bars 1-2 the motif on shakuhachi over the heartbeat, bars 3-10 koto and strings enter, bars 11-16 the motif answered an octave lower, then back to the opening texture so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; the shakuhachi states it in the first bar",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Character-select theme: poised and anticipatory, calm tension before a choice, dignified. Tempo 94 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: shakuhachi lead, koto plucks, a soft taiko heartbeat on beats one and three, a string pad, a bronze bell on bar one. Structure: bars 1-2 the motif on shakuhachi over the heartbeat, bars 3-10 koto and strings enter, bars 11-16 the motif answered an octave lower, then back to the opening texture so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; the shakuhachi states it in the first bar. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "map": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "key": "D minor pentatonic",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "mood": "Campaign map theme: a long road across the provinces, wandering, calm determination, a little loneliness",
+   "bpm": 98,
+   "instrumentation": "shamisen, koto, shakuhachi, a light frame drum, warm sustained strings",
+   "structure": "bars 1-2 the motif on shamisen, bars 3-10 a walking groove with koto answers, bars 11-16 strings widen and the shakuhachi takes a countermelody, then back to the opening groove so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; plucked on the shamisen in the first bar",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Campaign map theme: a long road across the provinces, wandering, calm determination, a little loneliness. Tempo 98 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: shamisen, koto, shakuhachi, a light frame drum, warm sustained strings. Structure: bars 1-2 the motif on shamisen, bars 3-10 a walking groove with koto answers, bars 11-16 strings widen and the shakuhachi takes a countermelody, then back to the opening groove so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; plucked on the shamisen in the first bar. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "arena-bamboo": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "key": "D minor pentatonic",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "mood": "Bamboo stream: rooted, patient and alive, a duel among tall green stalks and running water",
+   "bpm": 98,
+   "instrumentation": "bamboo flute, wooden clappers and hollow wood blocks, koto, a double bass drone, soft taiko",
+   "structure": "bars 1-2 the motif on bamboo flute over wood blocks, bars 3-10 a steady woody groove with koto, bars 11-16 the taiko deepens and the flute doubles an octave up, then back to the opening groove so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; the bamboo flute plays it in the first bar",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Bamboo stream: rooted, patient and alive, a duel among tall green stalks and running water. Tempo 98 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: bamboo flute, wooden clappers and hollow wood blocks, koto, a double bass drone, soft taiko. Structure: bars 1-2 the motif on bamboo flute over wood blocks, bars 3-10 a steady woody groove with koto, bars 11-16 the taiko deepens and the flute doubles an octave up, then back to the opening groove so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; the bamboo flute plays it in the first bar. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "arena-snowfang": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "key": "D minor pentatonic",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "mood": "Torchlit mountain pass: cold, sparse and hard, wind and distance, a duel on snow",
+   "bpm": 92,
+   "instrumentation": "solo shakuhachi, sparse koto, a deep frame drum, a bowed cello drone, an icy high bell",
+   "structure": "bars 1-2 the motif on shakuhachi alone over the drone, bars 3-10 sparse koto and frame drum, bars 11-16 the cello rises and the icy bell marks every bar, then back to the opening so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; a lone shakuhachi states it in the first bar",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Torchlit mountain pass: cold, sparse and hard, wind and distance, a duel on snow. Tempo 92 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: solo shakuhachi, sparse koto, a deep frame drum, a bowed cello drone, an icy high bell. Structure: bars 1-2 the motif on shakuhachi alone over the drone, bars 3-10 sparse koto and frame drum, bars 11-16 the cello rises and the icy bell marks every bar, then back to the opening so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; a lone shakuhachi states it in the first bar. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "arena-kawa": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "key": "D minor pentatonic",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "mood": "Riverbank ford: flowing and steady, a calm duel beside moving water",
+   "bpm": 102,
+   "instrumentation": "flowing koto arpeggios, shamisen, hand drums, a flowing string pad, a soft low taiko",
+   "structure": "bars 1-2 the motif on koto, bars 3-10 a flowing arpeggio groove with hand drums, bars 11-16 shamisen joins and the strings swell, then back to the opening groove so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; the koto plays it in the first bar",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Riverbank ford: flowing and steady, a calm duel beside moving water. Tempo 102 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: flowing koto arpeggios, shamisen, hand drums, a flowing string pad, a soft low taiko. Structure: bars 1-2 the motif on koto, bars 3-10 a flowing arpeggio groove with hand drums, bars 11-16 shamisen joins and the strings swell, then back to the opening groove so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; the koto plays it in the first bar. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "arena-shrine": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "key": "D minor pentatonic",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "mood": "Hollow bell court: eerie, still and ritual, a duel in a shrine where nothing living stays",
+   "bpm": 94,
+   "instrumentation": "temple bells, shakuhachi, low sustained strings, sparse taiko, dry paper-like percussion",
+   "structure": "bars 1-2 the motif on temple bells, bars 3-10 low strings and sparse taiko with dry percussion, bars 11-16 the shakuhachi answers the bells, then back to the opening so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; struck on temple bells in the first bar",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Hollow bell court: eerie, still and ritual, a duel in a shrine where nothing living stays. Tempo 94 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: temple bells, shakuhachi, low sustained strings, sparse taiko, dry paper-like percussion. Structure: bars 1-2 the motif on temple bells, bars 3-10 low strings and sparse taiko with dry percussion, bars 11-16 the shakuhachi answers the bells, then back to the opening so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; struck on temple bells in the first bar. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "arena-pagoda": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "key": "D minor pentatonic",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "mood": "Ember pagoda: burning, urgent, rising heat, a duel among falling sparks",
+   "bpm": 108,
+   "instrumentation": "driving taiko, a shamisen ostinato, brass swells, crackling dry percussion, a high shakuhachi line",
+   "structure": "bars 1-2 the motif on shamisen over taiko, bars 3-10 the driving ostinato with crackling percussion, bars 11-16 brass swells and the shakuhachi climbs, then back to the opening groove so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; plucked hard on the shamisen in the first bar",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Ember pagoda: burning, urgent, rising heat, a duel among falling sparks. Tempo 108 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: driving taiko, a shamisen ostinato, brass swells, crackling dry percussion, a high shakuhachi line. Structure: bars 1-2 the motif on shamisen over taiko, bars 3-10 the driving ostinato with crackling percussion, bars 11-16 brass swells and the shakuhachi climbs, then back to the opening groove so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; plucked hard on the shamisen in the first bar. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "arena-gorge": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "key": "D minor pentatonic",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "mood": "Red mist basin: tense, drifting and dangerous, a duel on the edge of an unseen drop",
+   "bpm": 104,
+   "instrumentation": "low brass, bowed double basses, taiko, tremolo strings, a distant shakuhachi",
+   "structure": "bars 1-2 the motif on low brass over bowed basses, bars 3-10 taiko and tremolo strings build tension, bars 11-16 the shakuhachi drifts above the mist, then back to the opening so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; low brass states it in the first bar",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Red mist basin: tense, drifting and dangerous, a duel on the edge of an unseen drop. Tempo 104 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: low brass, bowed double basses, taiko, tremolo strings, a distant shakuhachi. Structure: bars 1-2 the motif on low brass over bowed basses, bars 3-10 taiko and tremolo strings build tension, bars 11-16 the shakuhachi drifts above the mist, then back to the opening so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; low brass states it in the first bar. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  },
+  "arena-moat": {
+   "timeSignature": "4/4",
+   "lengthMs": 58000,
+   "negative": "vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start",
+   "key": "D minor pentatonic",
+   "loopNotes": "one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first",
+   "mood": "Moat bridge: the last approach, dignified menace, a duel on a narrow bridge before the final gate",
+   "bpm": 100,
+   "instrumentation": "low strings and brass, a taiko ostinato, shakuhachi, light choir-like vowel pads (lighter than the final-boss arrangement)",
+   "structure": "bars 1-2 the motif on low strings and brass over taiko, bars 3-10 the ostinato with choir-like pads, bars 11-16 brass widens and the shakuhachi answers, then back to the opening texture so the end flows into bar 1",
+   "motifTreatment": "the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; low strings and brass state it in the first bar",
+   "prompt": "Instrumental only: no vocals, no lyrics, no spoken words. Moat bridge: the last approach, dignified menace, a duel on a narrow bridge before the final gate. Tempo 100 BPM, steady, 4/4, key D minor pentatonic. Instrumentation: low strings and brass, a taiko ostinato, shakuhachi, light choir-like vowel pads (lighter than the final-boss arrangement). Structure: bars 1-2 the motif on low strings and brass over taiko, bars 3-10 the ostinato with choir-like pads, bars 11-16 brass widens and the shakuhachi answers, then back to the opening texture so the end flows into bar 1. Motif: the STANDOFF motif: a slow, falling four-note figure (D, C, A, G, in D minor pentatonic) stated in the first bar, then answered by a rising two-note reply; low strings and brass state it in the first bar. Loop: one continuous steady groove, starts on beat one with sound, no fade-out, no ending, the last bar flows straight back into the first. Original composition that resembles no existing song or game score. Avoid: vocals, lyrics, spoken words, crowd, sound effects, a fade-out, a final chord, a stop, tempo changes, silence at the start."
+  }
+ },
+ "minimax": {
+  "arena-docks": {
+   "model": "minimax/music-3",
+   "note": "ONE comparison cue (R4): same brief as the ElevenLabs docks cue, instrumental via the [instrumental] lyrics tag. Charged to buffer, reserves the 600000 uUSD worst case (E-L6).",
+   "lyrics": "[instrumental]\n[instrumental]",
+   "durationS": 75
+  }
+ },
+ "ambience": {
+  "arena-docks": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "wooden harbour jetty at night",
+   "sources": "gentle water lapping against timber pilings, slow rope and plank creaks, soft steady sea wind, distant hanging lantern chains swaying",
+   "texture": "low, wet, steady, wide stereo",
+   "prompt": "SEAMLESS LOOP ambience, wooden harbour jetty at night: gentle water lapping against timber pilings, slow rope and plank creaks, soft steady sea wind, distant hanging lantern chains swaying. Texture: low, wet, steady, wide stereo. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  },
+  "arena-torii": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "ash garden court inside a shrine precinct",
+   "sources": "soft dry wind moving through stone lanterns and trees, faint falling ash and dry leaves rustling on stone, very distant quiet air",
+   "texture": "airy, dry, quiet, wide stereo",
+   "prompt": "SEAMLESS LOOP ambience, ash garden court inside a shrine precinct: soft dry wind moving through stone lanterns and trees, faint falling ash and dry leaves rustling on stone, very distant quiet air. Texture: airy, dry, quiet, wide stereo. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  },
+  "arena-sanctum": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "vast stone sanctum hall",
+   "sources": "deep low room drone, distant braziers crackling, slow cold air movement, faint paper strips rustling",
+   "texture": "dark, hollow, steady, wide stereo",
+   "prompt": "SEAMLESS LOOP ambience, vast stone sanctum hall: deep low room drone, distant braziers crackling, slow cold air movement, faint paper strips rustling. Texture: dark, hollow, steady, wide stereo. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  },
+  "map": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "open provincial road at dusk",
+   "sources": "soft wind over grass and distant trees, faint insects, the occasional dry paper-like rustle, very distant air",
+   "texture": "airy, wide, quiet, steady",
+   "prompt": "SEAMLESS LOOP ambience, open provincial road at dusk: soft wind over grass and distant trees, faint insects, the occasional dry paper-like rustle, very distant air. Texture: airy, wide, quiet, steady. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  },
+  "arena-bamboo": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "bamboo grove beside a stream",
+   "sources": "wind moving through tall bamboo with slow creaks and knocks of stalks, a small stream trickling over stones",
+   "texture": "woody, bright, wide, steady",
+   "prompt": "SEAMLESS LOOP ambience, bamboo grove beside a stream: wind moving through tall bamboo with slow creaks and knocks of stalks, a small stream trickling over stones. Texture: woody, bright, wide, steady. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  },
+  "arena-snowfang": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "snowy mountain pass at night",
+   "sources": "cold steady wind through rock, distant torch crackle, fine snow hiss",
+   "texture": "cold, sparse, wide, steady",
+   "prompt": "SEAMLESS LOOP ambience, snowy mountain pass at night: cold steady wind through rock, distant torch crackle, fine snow hiss. Texture: cold, sparse, wide, steady. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  },
+  "arena-kawa": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "shallow river ford",
+   "sources": "water flowing over pebbles, soft lapping at the bank, light breeze in reeds",
+   "texture": "wet, flowing, wide, steady",
+   "prompt": "SEAMLESS LOOP ambience, shallow river ford: water flowing over pebbles, soft lapping at the bank, light breeze in reeds. Texture: wet, flowing, wide, steady. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  },
+  "arena-shrine": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "empty shrine court",
+   "sources": "wind moving through hanging bells and paper strips, soft random metallic chimes, faint stone-court air",
+   "texture": "hollow, still, wide, steady",
+   "prompt": "SEAMLESS LOOP ambience, empty shrine court: wind moving through hanging bells and paper strips, soft random metallic chimes, faint stone-court air. Texture: hollow, still, wide, steady. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  },
+  "arena-pagoda": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "burning pagoda courtyard",
+   "sources": "fire crackling, glowing embers popping, a warm updraft of wind, distant timber creaks",
+   "texture": "warm, crackling, wide, steady",
+   "prompt": "SEAMLESS LOOP ambience, burning pagoda courtyard: fire crackling, glowing embers popping, a warm updraft of wind, distant timber creaks. Texture: warm, crackling, wide, steady. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  },
+  "arena-gorge": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "deep canyon filled with red mist",
+   "sources": "low wind funnelling through a gorge, a deep distant drone of air, slow water dripping on rock",
+   "texture": "deep, damp, wide, steady",
+   "prompt": "SEAMLESS LOOP ambience, deep canyon filled with red mist: low wind funnelling through a gorge, a deep distant drone of air, slow water dripping on rock. Texture: deep, damp, wide, steady. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  },
+  "arena-moat": {
+   "durationS": 19.5,
+   "negative": "no music, no speech, no voices, no melody, no sudden events",
+   "scene": "stone bridge over a castle moat",
+   "sources": "water lapping against stone, wind across a narrow bridge, distant chains and timber creaking",
+   "texture": "cold, wet, wide, steady",
+   "prompt": "SEAMLESS LOOP ambience, stone bridge over a castle moat: water lapping against stone, wind across a narrow bridge, distant chains and timber creaking. Texture: cold, wet, wide, steady. Steady, no events that stand out, no build, no fade. NEGATIVE: no music, no speech, no voices, no melody, no sudden events"
+  }
+ }
+}
