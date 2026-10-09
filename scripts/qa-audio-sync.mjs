@@ -47,15 +47,17 @@
 //   --raw writes every session's exchanges, cue log and tap readout so a verifier can recompute any number;
 //   --from-raw <file> re-runs this analysis on such a dump without a browser.
 import fs from 'node:fs';
-import { launchBrowser, boostPriority, runPlan, DEFAULT_PLAN, TOP_UP_FIGHTERS } from './lib/syncDriver.mjs';
+import { launchBrowser, boostPriority, runPlan, DEFAULT_PLAN, TOP_UP_FIGHTERS, setWhenQuiet } from './lib/syncDriver.mjs';
 import {
-  selfTest, audioRows, calibrationErrors, limiterDelays, attributeOnsets, swingRows, liveness, livenessFailures, livenessMeasured, swingLiveness, judgeFixed,
+  FIXED, countChordsOnce, selfTest, audioRows, calibrationErrors, limiterDelays, attributeOnsets, swingRows, swingAnalysis, vetoRows, VETO_DRIFT_MAX_MS, refineRows, holdRows, judgeHolds, liveness, livenessFailures, livenessMeasured, swingLiveness, judgeFixed,
   clipTruthShare, stratumOf, STRATA, isRvfc, MIN_MEASURED_PAIRS, RVFC_SHARE_MIN, CLASH_SHARE_MIN, CLASH_CLAMPED_MAX, STRATUM_MIN_N, FIXED_TOPUP_TARGET, CPU_BEFORE_MAX_PCT, LOAD_RETRIES, loadDecision,
   stats, absStats, median, r1,
 } from './lib/syncAnalysis.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i === -1 ? d : argv[i + 1]; };
+// WI-5b-R8: --when-quiet [--quiet-below 50] [--quiet-samples 3]: every session starts only after that many CPU samples in a row below that %
+if (argv.includes('--when-quiet')) setWhenQuiet({ belowPct: Number(opt('quiet-below', '50')), consecutive: Number(opt('quiet-samples', '3')) });
 const PORT = Number(opt('port', '5344'));
 const MODE = opt('mode', 'baseline');
 const JSON_OUT = opt('json', null);
@@ -63,6 +65,9 @@ const RAW_OUT = opt('raw', null);
 const FROM_RAW = opt('from-raw', null); // re-analyse a --raw dump of live sessions (no browser)
 const QUICK = argv.includes('--quick');
 const MAX_TOPUPS = Number(opt('topups', MODE === 'fixed' ? '14' : '6'));
+// WI-5b-R8 (verifier MINOR 4): 16 sampling sessions left n = 2 of 3 by chance in ~10% of runs (the only short take plays on 1 of 3 ir37 KO
+// wins); the sampler already loops until n >= 3, and now may run up to 48 sessions. The floor (3) and the game's RNG are untouched.
+const MAX_SHORT_TOPUPS = Number(opt('short-topups', '48'));
 const LIVENESS_MIN_BASE = { contacts: 30, contactsI1: 5, clashes: 2, koFinals: 1, parries: 1, reduced: 1 };
 const BIAS = 100;
 
@@ -97,6 +102,18 @@ if (FROM_RAW) {
       : { fighterName: TOP_UP_FIGHTERS[k % TOP_UP_FIGHTERS.length], maxExchanges: 14, label: `top-up ${TOP_UP_FIGHTERS[k % TOP_UP_FIGHTERS.length]}` }], { port: PORT, bias: 0, calibrate: true, loadLog });
     runA.push(...more);
     live = liveness(runA.flatMap((s) => s.exchanges));
+  }
+  // SHORT-SWING SAMPLING (WI-5b fix round, verifier MAJOR; relabelled honestly in fix round 3, verifier MINOR): the only take with
+  // c0r < 150 ms is ir37 `special` #0, which plays only on a round-ending ir37 win that DRAWS take 0 (1 of 3, the game's own RNG; the
+  // driver cannot force the take and does not try: it only picks the fighter). Fixed mode keeps adding ir37 sessions until
+  // >= FIXED.swingShortMin MEASURED short swings exist, or MAX_SHORT_TOPUPS sessions ran (the judge then fails the liveness by name).
+  if (MODE === 'fixed') {
+    const shortNow = () => swingLiveness(runA.flatMap((s) => swingRows(s.exchanges, s.cueLog, s.taps.swings))).short;
+    for (let k = 0; k < MAX_SHORT_TOPUPS && shortNow() < FIXED.swingShortMin; k += 1) {
+      console.log(`[ INFO ] short swings ${shortNow()} (< ${FIXED.swingShortMin}): ir37 sampling session ${k + 1} of at most ${MAX_SHORT_TOPUPS} (IR-37 PINK TESSEN as p1; special take 0 is drawn by the game's RNG on a KO win, 1 in 3)`);
+      runA.push(...(await runPlan(browser, [{ fighterName: 'IR-37 PINK TESSEN', maxExchanges: 20, label: `short-swing sampling (ir37, take 0 by chance) ${k + 1}` }], { port: PORT, bias: 0, calibrate: true, loadLog })));
+    }
+    console.log(`[ INFO ] short swings after sampling: ${shortNow()} measured (need >= ${FIXED.swingShortMin})`);
   }
   console.log(`[ INFO ] RUN B: POSITIVE CONTROL, &syncbias=${BIAS}`);
   runB = await runPlan(browser, [
@@ -194,14 +211,14 @@ const missingTruth = [];
 const unassigned = [];
 const unattributedByKind = {};
 let stray = 0;
-const strayAgg = { total: 0, inExchanges: [], outside: 0, reattackOnly: 0, reattackStray: 0, tagged: false, sessionsTagged: 0 };
+const strayAgg = { total: 0, inExchanges: [], outside: 0, reattackOnly: 0, reattackStray: 0, tagged: false, sessionsTagged: 0, swingTotal: 0, swingList: [] };
 const presenceAll = [];
 const parryBySession = [];
 const swingRowsAll = [];
 let gameSwingCues = 0;
 const allExchanges = runA.flatMap((s) => s.exchanges);
 for (const s of runA) {
-  const a = audioRows(s.exchanges, s.cueLog, s.taps.onsets);
+  const a = audioRows(s.exchanges, s.cueLog, s.taps.onsets, s.starts ?? undefined);
   rows.push(...a.rows.map((r) => ({ ...r, session: s.label })));
   missingCue.push(...a.missingCue);
   missingOnset.push(...a.missingOnset);
@@ -217,10 +234,38 @@ for (const s of runA) {
   if (a.tagged) strayAgg.sessionsTagged += 1;
   presenceAll.push(...a.presence);
   parryBySession.push({ label: s.label, errs: a.rows.filter((r) => isRvfc(r.source) && r.slot === 'parry').map((r) => r.err) });
-  swingRowsAll.push(...swingRows(s.exchanges, s.cueLog, s.taps.swings));
+  const swa = swingAnalysis(s.exchanges, s.cueLog, s.taps.swings);
+  swingRowsAll.push(...swa.rows);
+  strayAgg.swingTotal += swa.stray.length;
+  strayAgg.swingList.push(...swa.stray.map((x) => ({ ...x, session: s.label })));
   gameSwingCues += s.cueLog.filter((c) => c.kind === 'swing' && !c.cueId.startsWith('cal-')).length;
 }
 strayAgg.tagged = runA.length > 0 && strayAgg.sessionsTagged === runA.length; // each session's `tagged` is the library's every()-based onsetsTagged
+const vetoes = vetoRows(allExchanges); // WI-5b fix round 3: the FE's veto marks, joined to each beat's truth
+const refines = refineRows(allExchanges); // WI-5b-R4: the refinement's direction, live
+const holds = holdRows(allExchanges); // WI-5b-R6: exchanges whose clip presented no frame by its deadline (held; expired = silent)
+// WI-5b-R5: chord splits summed over the run's sessions (null when no session reported the scheduler counter)
+const chordSplits = runA.some((x) => x.stats && typeof x.stats.chordSplits === 'number') ? runA.reduce((a, x) => a + (x.stats && typeof x.stats.chordSplits === 'number' ? x.stats.chordSplits : 0), 0) : null;
+const vetoTable = (v) => {
+  // the full veto stratum: per beat kind and reason, the kept time's distance from the beat's OWN truth (pre-contact beats included)
+  const groups = {};
+  for (const r of v.rows) (groups[`${r.beatId.replace(/-\d+$/, '-k')} / ${r.reason ?? 'old-mark'}`] ??= []).push(r);
+  const lines = Object.entries(groups).sort().map(([k, rs]) => {
+    const offs = rs.filter((r) => r.offMs !== null).map((r) => Math.abs(r.offMs));
+    return `    ${k.padEnd(24)} n=${rs.length}  |kept - truth| median ${r1(median(offs))}  max ${offs.length ? r1(Math.max(...offs)) : 'n/a'}  no-truth ${rs.length - offs.length}`;
+  });
+  return [`  vetoes: ${v.rows.length} (refused ${v.rows.filter((r) => r.reason === 'refused').length}, failed ${v.rows.filter((r) => r.reason === 'failed').length}); no-truth ${v.noTruth}; unparseable marks ${v.unparsed.length}; report present on ${v.reported} exchanges, absent on ${v.unreported}; limit ${VETO_DRIFT_MAX_MS} ms`, ...lines].join('\n');
+};
+const refineTable = (rf) => {
+  const groups = { 'contact-0': [], 'contact i>=1': [], clash: [] };
+  for (const r of rf.rows) groups[r.beatId === 'clash' ? 'clash' : r.beatId === 'contact-0' ? 'contact-0' : 'contact i>=1'].push(r);
+  const lines = Object.entries(groups).map(([k, rs]) => {
+    const t = rs.filter((x) => Math.abs(x.errAfter) < Math.abs(x.errBefore) - 0.5).length;
+    const a = rs.filter((x) => Math.abs(x.errAfter) > Math.abs(x.errBefore) + 0.5).length;
+    return `    ${k.padEnd(14)} n=${String(rs.length).padStart(3)}  toward ${t}  away ${a}  |bound - truth| median before ${r1(median(rs.map((x) => Math.abs(x.errBefore))))} -> after ${r1(median(rs.map((x) => Math.abs(x.errAfter))))}  signed median before ${r1(median(rs.map((x) => x.errBefore)))} -> after ${r1(median(rs.map((x) => x.errAfter)))}`;
+  });
+  return [`  refinement moves (cause refine, judged at the BOUND time against rVFC truth): ${rf.rows.length}; unparseable move marks ${rf.unparsed.length}`, ...lines].join('\n');
+};
 const truthShare = clipTruthShare(allExchanges);
 const measured = livenessMeasured(rows);
 const swingLive = swingLiveness(swingRowsAll);
@@ -241,7 +286,7 @@ if (!measuredOk) {
 
 const CONTACT_CUES = new Set(['contact', 'counter', 'koSweet', 'clash', 'shieldAbsorb']);
 const rvfcRows = rows.filter((r) => isRvfc(r.source));
-const contactRows = rvfcRows.filter((r) => CONTACT_CUES.has(r.cueKind) && r.path !== 'reduced');
+const contactRows = countChordsOnce(rvfcRows.filter((r) => CONTACT_CUES.has(r.cueKind) && r.path !== 'reduced')); // a chord counts once
 const nonRvfcRows = rows.filter((r) => !isRvfc(r.source) && r.path !== 'reduced');
 const reducedRows = rows.filter((r) => r.path === 'reduced');
 const errs = (rs) => rs.map((r) => r.err);
@@ -306,7 +351,9 @@ const out = {
   unattributedCuesByKind: unattributedByKind,
   unassignedCues: unassigned.length,
   strayOnsets: stray,
-  stray: { ...strayAgg, inExchangesN: strayAgg.inExchanges.length, note: 'total = onsets no cue claimed + re-attack attributions dropped for want of an attributed primary (fixed mode fails on any)' },
+  stray: { ...strayAgg, inExchangesN: strayAgg.inExchanges.length, note: 'total = onsets no cue claimed + re-attack attributions dropped for want of an attributed primary; swingTotal = swing-tap events inside exchange windows that no swing cue claimed (fixed mode fails on any of either)' },
+  vetoes: { ...vetoes, maxOffMs: VETO_DRIFT_MAX_MS, note: 're-commits a consumer refused or could not execute (the beat kept its bound time for every consumer); offMs = the beat\'s own truth - kept time' },
+  refines,
   presence: { served: presenceAll.length, bySource: presenceAll.reduce((o, r) => ((o[`${r.source} / ${r.slot}`] = (o[`${r.source} / ${r.slot}`] ?? 0) + 1), o), {}), note: 'beats without rVFC truth whose cue was found by dispatch time: presence only, never an error' },
   parrySpread,
   blockCalSpread,
@@ -331,19 +378,35 @@ console.log(`  beats with rVFC truth lacking a cue or an onset: ${gone.length} (
 console.log(`  unattributed cues (scheduled, no onset detected) by kind: ${JSON.stringify(unattributedByKind)}; unassigned cues ${unassigned.length}; stray onsets ${stray}`);
 console.log(`  measured-pair liveness: ${JSON.stringify(measured)}`);
 console.log(`  stray onsets: ${strayAgg.total} (${strayAgg.inExchanges.length} exchanges carry one, ${strayAgg.outside} outside every exchange; ${strayAgg.reattackOnly} re-attack-only attributions dropped; onset tags ${strayAgg.tagged ? 'present' : 'ABSENT'}); presence-only matches (no truth time): ${presenceAll.length}`);
+console.log(`  stray SWINGS (swing-tap events inside exchange windows that no swing cue claimed): ${strayAgg.swingTotal}${strayAgg.swingTotal ? ` (${strayAgg.swingList.slice(0, 6).map((x) => `${x.session.slice(0, 18)} ex ${x.exchangeId} peak ${r1(x.peakPerf)}`).join('; ')})` : ''}`);
+console.log(vetoTable(vetoes));
+console.log(refineTable(refines));
+console.log(`  holds (WI-5b-R6): ${judgeHolds(holds).detail}`);
 console.log(`  parry spread across runs (rVFC-90 rows): ${parrySpread.sessions} sessions with parry rows, per-session medians min ${r1(parrySpread.min)} max ${r1(parrySpread.max)} range ${r1(parrySpread.range)} ms; pooled median ${r1(parrySpread.pooled.median)} (n=${parrySpread.pooled.n}); ${parrySpread.perSession.map((x) => `${x.median === null ? 'n/a' : r1(x.median)}(n=${x.n})`).join(' ')}`);
 console.log(`  block calibration spread (no bias, per session): tink ${r1(blockCalSpread.noBias.tink.min)}..${r1(blockCalSpread.noBias.tink.max)} ms, smack ${r1(blockCalSpread.noBias.smack.min)}..${r1(blockCalSpread.noBias.smack.max)} ms`);
 console.log(`  load rule (${CPU_BEFORE_MAX_PCT}% max, ${LOAD_RETRIES} re-runs): ${loadLog.length} session(s) discarded${loadLog.length ? ` (${loadLog.map((l) => `${l.label} ${l.cpuBefore}%`).join(', ')})` : ''}; cpuBefore/cpuAfter of the kept sessions: ${[...runA, ...runB].map((x) => `${x.cpuBefore}/${x.cpuAfter ?? 'n/a'}`).join(' ')}`);
 console.log(`swing: ${gameSwingCues} swing cues scheduled by the game; measured ${swingLive.measured}, short (c0r < 150) ${swingLive.short} (required from WI-5; informational here); calibration swings are measured above`);
+{
+  const judgedSw = swingRowsAll.filter((r) => isRvfc(r.source));
+  const longSw = judgedSw.filter((r) => !(r.c0rMs !== null && r.c0rMs < FIXED.shortC0rMs)).map((r) => r.err);
+  const shortSw = judgedSw.filter((r) => r.c0rMs !== null && r.c0rMs < FIXED.shortC0rMs).map((r) => r.err);
+  const fmt = (xs) => { const s = stats(xs); const a = absStats(xs); return `signed median ${r1(s.median)} (min ${r1(s.min)}, max ${r1(s.max)}), |median| ${r1(a.median)}, p95 ${r1(a.p95)}, n=${s.n}`; };
+  console.log(`  swing rows (rVFC truth): ALL ${fmt(judgedSw.map((r) => r.err))}`);
+  console.log(`                           long (c0r >= 150)  ${fmt(longSw)}`);
+  console.log(`                           SHORT (c0r < 150)  ${fmt(shortSw)}  values: ${shortSw.map((e) => r1(e)).join(' ')}`);
+}
 console.log(`limiter onset delay (impact tap -> post-limiter worklet, calibration cues): median ${r1(limiter.median)}  max ${r1(limiter.max)} ms  (n=${limiter.n}); add it to the pre-limiter errors for the post-limiter view`);
 
 let verdict = true;
 const check = (name, ok, detail) => { console.log(`${ok ? '[ PASS ]' : '[ FAIL ]'} ${name} :: ${detail}`); if (!ok) verdict = false; };
 if (MODE === 'fixed') {
-  const j = judgeFixed({ rows, missingCue, missingOnset, share: truthShare, swingRows: swingRowsAll, stray: strayAgg });
+  const j = judgeFixed({ rows, missingCue, missingOnset, share: truthShare, swingRows: swingRowsAll, stray: strayAgg, vetoes, refines, chordSplits, holds });
   out.fixedJudge = j;
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ ...out, rows, missingCueRows: missingCue, missingOnsetRows: missingOnset, missingTruthRows: missingTruth }, null, 1));
-  for (const k of j.checks) check(`WI-5 ${k.name}`, k.ok, k.detail);
+  for (const k of j.checks) {
+    if (k.info) console.log(`[ INFO ] WI-5 ${k.name} (NOT judged by this run) :: ${k.detail}`);
+    else check(`WI-5 ${k.name}`, k.ok, k.detail);
+  }
 } else {
   check('BASELINE (b) the t=0 defect is shown on rVFC-truth rows: contact-audio median error <= -250 ms', c.all.median !== null && c.all.median <= -250, `median ${r1(c.all.median)} ms over ${c.n} rVFC pairs`);
 }

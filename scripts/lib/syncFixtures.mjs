@@ -23,6 +23,9 @@ export function visualSession({ share = 1, cpuBefore = 20, cpuAfter = cpuBefore,
   const n = { single: 24, double: 8, ko: 2, block: 3, clash: 3, reduced: 2, ...counts };
   const exchanges = [];
   let id = 0;
+  // WI-5b fix round 3: the FE reports vetoed re-commits per exchange; the summary mark (here: none) proves the instrument was present
+  // WI-5b-R6: and no held / expired exchange (the heldExpired summary mark, 0 included)
+  const noVetoes = (begin) => [['vetoes:0', 0, begin + 100], ['heldExpired:0', 0, begin + 100]];
   const clipHit = (n, { contacts = [500], ko = false, block = false } = {}) => {
     for (let k = 0; k < n; k += 1) {
       const begin = 1000 + id * 6000;
@@ -32,6 +35,8 @@ export function visualSession({ share = 1, cpuBefore = 20, cpuAfter = cpuBefore,
         id: (id += 1), path: 'clipHit', outcomeKind: 'hit', move: block ? 'block' : 'strike', roundEnding: ko, hitstopMs: H, windowMs: 2400, beginPerf: begin, shield: false,
         clips: [{ side: 'p1', fighterId: 'x', state: 'attack_strike', take: 0, url: 'u', contactsClipMs: contacts, frames: frames(anchor, contacts, keep) }],
         beats: contacts.map((c, i) => ({ index: i, kind: 'contact', nominalMs: c / CLIP_RATE, final: i === contacts.length - 1, clamped: false, firedPerf: anchor + c / CLIP_RATE + i * H - 10 + (i ? 0 : 0), rafPerf: anchor + c / CLIP_RATE + i * H })),
+        // WI-5b-R4: a single-contact exchange whose frames are kept carries one refinement move toward its truth (-12 -> -2 ms)
+        marks: contacts.length === 1 && keep ? [...noVetoes(begin), ['moved:contact-0:refine:10.0', 0, anchor + contacts[0] / CLIP_RATE - 2]] : noVetoes(begin),
       });
     }
   };
@@ -45,6 +50,7 @@ export function visualSession({ share = 1, cpuBefore = 20, cpuAfter = cpuBefore,
       id: (id += 1), path: 'clipClash', outcomeKind: 'clash', move: 'strike', roundEnding: false, hitstopMs: H, windowMs: 2400, beginPerf: begin, shield: false,
       clips: ['p1', 'p2'].map((side) => ({ side, fighterId: 'x', state: 'attack_strike', take: 0, url: 'u', contactsClipMs: [500], frames: frames(begin + 10, [500], true) })),
       beats: [{ index: 0, kind: 'clash', nominalMs: 250, final: false, clamped: false, firedPerf: begin + 260, rafPerf: begin + 270 }],
+      marks: noVetoes(begin),
     });
   }
   for (let k = 0; k < n.reduced; k += 1) {
@@ -52,6 +58,7 @@ export function visualSession({ share = 1, cpuBefore = 20, cpuAfter = cpuBefore,
     exchanges.push({
       id: (id += 1), path: 'reduced', outcomeKind: 'hit', move: 'strike', roundEnding: false, hitstopMs: H, windowMs: 1200, beginPerf: begin, shield: false, clips: [],
       beats: [{ index: 0, kind: 'contact', nominalMs: 120, final: true, clamped: false, firedPerf: null, rafPerf: null }],
+      marks: noVetoes(begin),
     });
   }
   return { label, fighterName: 'FIXTURE', reduced: false, wallMs: 1000, cpuBefore, cpuAfter, exchanges };
@@ -65,7 +72,7 @@ export function visualSession({ share = 1, cpuBefore = 20, cpuAfter = cpuBefore,
  *   stray:    ONE extra onset that no cue claims, inside the first exchange window.
  * The judge's "no stray onset ..." check must PASS on the clean run and FAIL on each defect, by name.
  */
-export function audioRaw({ untagged = false, stray = false, cpuBefore = 30 } = {}) {
+export function audioRaw({ untagged = false, stray = false, straySwing = false, cpuBefore = 30 } = {}) {
   const base = visualSession({ share: 1, cpuBefore, label: 'audio fixture', counts: { single: 40, double: 12, ko: 6, block: 6, clash: 6, reduced: 3 } });
   const cueLog = [];
   const onsets = [];
@@ -91,6 +98,8 @@ export function audioRaw({ untagged = false, stray = false, cpuBefore = 30 } = {
     });
   }
   if (stray) onsets.push({ ctxS: 5000, perf: base.exchanges[0].beginPerf + 100, peak: 0.1, reattack: false, prevCtxS: null });
+  // straySwing (fix round 3): ONE swing-tap event inside the first exchange window that no swing cue claims (the fixture schedules no game swing)
+  const gameSwings = straySwing ? [{ onsetCtxS: 5000.1, peakCtxS: 5000.14, peak: 0.1, onsetPerf: base.exchanges[0].beginPerf + 260, peakPerf: base.exchanges[0].beginPerf + 300 }] : [];
   if (untagged) {
     delete onsets[5].reattack;
     delete onsets[5].prevCtxS;
@@ -136,7 +145,7 @@ export function audioRaw({ untagged = false, stray = false, cpuBefore = 30 } = {
   const session = (cal, extra) => ({
     label: cal.label, fighterName: 'FIXTURE', reduced: false, bias: 0, picks: 0, cpuBefore, cpuAfter: cpuBefore, wallMs: 1000, pageErrors: [], stats: {}, visLog: [],
     cueLog: [...cal.log, ...extra.cueLog], calCues: cal.calCues, exchanges: extra.exchanges,
-    taps: { onsets: [...cal.ons, ...extra.onsets], swings: cal.swings, masterOnsets: [] },
+    taps: { onsets: [...cal.ons, ...extra.onsets], swings: [...cal.swings, ...(extra.swings ?? [])], masterOnsets: [] },
   });
-  return { runA: [session(a, { cueLog, exchanges: base.exchanges, onsets })], runB: [session(b, { cueLog: [], exchanges: [], onsets: [] })] };
+  return { runA: [session(a, { cueLog, exchanges: base.exchanges, onsets, swings: gameSwings })], runB: [session(b, { cueLog: [], exchanges: [], onsets: [] })] };
 }

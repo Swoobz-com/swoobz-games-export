@@ -15,7 +15,7 @@
 //   hit, CSS block : 2117 (parry at LUNGE_MS), 2118 (counterAt = LUNGE_MS + BLOCK_TINK_MS)
 //   clash, clip    : 1831-1832 (both sides ship the attack state), 1846-1852 (firstContact, latestT, clashT)
 //   clash, CSS     : 1899 (clash at CHO.LUNGE_MS)
-//   reduced        : 1801 (the branch schedules nothing)
+//   reduced        : 1801 (the branch schedules nothing; since WI-5 it starts the conductor for AUDIO only, no visual beat)
 //   windows        : fightProvider.ts resolveDelay (KO 2400 / hit 2000 / clash 1800)
 // The planner's flag-OFF default is therefore still the pre-WI-4 timeline, and the flag-ON plan differs
 // from it ONLY by the i*H term on multi-contact strings (the positive control).
@@ -34,6 +34,7 @@ import { CHO, PLAN_RESOLVE_HIT_MS, PLAN_RESOLVE_KO_MS, PLAN_RESOLVE_MS } from '.
 import { exchangeFactsFrom } from '../fight/exchangeFacts';
 import { deriveContactTimes as plannerDerive, planExchange, resolveBeatTimes } from '../fight/exchangePlan';
 import type { Side } from '../fight/exchangePlan';
+import { ExchangeConductor } from '../fight/exchangeConductor';
 import { RESOLVE_HIT_MS, RESOLVE_KO_MS, RESOLVE_MS } from '../provider/fightProvider';
 import { deriveContactTimes as feDerive } from './FightExperience';
 
@@ -310,9 +311,11 @@ describe('GOLDEN: planner (flag OFF) == the schedule FightExperience.tsx built b
     expect(scenarios).toBe((paths.clipClash ?? 0) + (paths.cssClash ?? 0));
   });
 
-  it('reduced motion: the effect schedules nothing; the plan is `reduced` with CSS-family times and no swing/exert', () => {
-    // The FE half: the effect's `if (reduced)` branch equals its frozen snapshot and contains no timer or
-    // conductor call (comments dropped, string contents blanked, `if (reduced) {` exactly once in the effect).
+  it('reduced motion: the effect arms no VISUAL beat (the conductor runs for audio only); the plan is `reduced` with CSS-family times and no swing/exert', () => {
+    // The FE half: the effect's `if (reduced)` branch equals its frozen snapshot, contains no timer, no video or stage
+    // watch and no visual conductor consumer (on / after / addConsumer / a second conductor), and starts the conductor
+    // exactly once (WI-5: the audio consumer, attached before the branch, schedules the reduced cues). Comments
+    // dropped, string contents blanked, `if (reduced) {` exactly once in the effect.
     expect(reducedBranchProblems(feSource())).toEqual([]);
     // The plan half, for every real pairing (hits) and every move.
     for (const w of REAL) {
@@ -368,13 +371,13 @@ describe('GOLDEN: planner (flag OFF) == the schedule FightExperience.tsx built b
 //     view, so a pin's own string literals ('clash', 'contact', ...) are still checked character for
 //     character.
 //   - The reduced branch is checked twice: an EXACT snapshot of its code, and a scan for every timer and
-//     scheduler entry point (at, setTimeout, setInterval, requestAnimationFrame, queueMicrotask, watchVideo,
-//     watchStageFrame, new ExchangeConductor, .start/.on/.after/.addConsumer) with optional whitespace
-//     before the call (the R4* controls).
+//     visual scheduler entry point (at, setTimeout, setInterval, requestAnimationFrame, queueMicrotask, watchVideo,
+//     watchStageFrame, new ExchangeConductor, .on/.after/.addConsumer) with optional whitespace before the call
+//     (the R4* controls). WI-5: it must start the conductor EXACTLY once (the audio-only run, A5 reduced row).
 //   - In the whole effect there is NO wall-clock timer: zero `at(` calls (the KO zoom hangs on the final beat),
 //     and setTimeout / setInterval / queueMicrotask / requestAnimationFrame / deriveContactTimes do not occur.
 //     So no beat can be armed outside the conductor.
-//   - Lifecycle counts (blanked view): conductor.start() x6, watchStageFrame(conductor) x4, return teardown x3,
+//   - Lifecycle counts (blanked view): conductor.start() x7, watchStageFrame(conductor) x4, return teardown x4,
 //     and `hitstop: true` only in the two onHitstopBegin consumers (so a freeze added at contact fire, MF2,
 //     fails here and not only in the visual driver).
 //
@@ -521,10 +524,11 @@ function fePinProblems(source: string): string[] {
 
 /** Calls that schedule anything (optional whitespace before the paren), on the BLANKED view. */
 const TIMER_CALL = /\b(at|setTimeout|setInterval|requestAnimationFrame|queueMicrotask|watchVideo|watchStageFrame)\s*\(/g;
-const CONDUCTOR_USE = /\bnew\s+ExchangeConductor\b|\.\s*(start|on|after|addConsumer)\s*\(/g;
+const CONDUCTOR_USE = /\bnew\s+ExchangeConductor\b|\.\s*(on|after|addConsumer)\s*\(/g;
+const CONDUCTOR_START = /\bconductor\s*\.\s*start\s*\(/g;
 
-/** The reduced branch: `if (reduced) {` exactly once in the effect, up to the first `return () => clearCho();`.
- *  It must equal the frozen snapshot AND contain no timer / conductor call. */
+/** The reduced branch: `if (reduced) {` exactly once in the effect, up to the first `return teardown;` after it.
+ *  It must equal the frozen snapshot, contain no timer / visual conductor call, and start the conductor exactly once. */
 function reducedBranchProblems(source: string): string[] {
   const { view, problems } = effectSlice(source);
   const out = [...problems];
@@ -532,13 +536,15 @@ function reducedBranchProblems(source: string): string[] {
   if (opens !== 1) out.push(`'if (reduced) {' occurs ${opens}x inside the effect (need exactly 1)`);
   const start = view.blank.indexOf('if (reduced) {');
   if (start < 0) return out;
-  const close = 'return () => clearCho();';
+  const close = 'return teardown;';
   const end = view.blank.indexOf(close, start);
-  if (end < 0) return [...out, 'reduced branch has no closing clearCho return'];
+  if (end < 0) return [...out, 'reduced branch has no closing teardown return'];
   const blank = view.blank.slice(start, end + close.length);
   const code = view.code.slice(start, end + close.length);
   for (const m of blank.matchAll(TIMER_CALL)) out.push(`reduced branch calls ${m[1]}(...)`);
   for (const m of blank.matchAll(CONDUCTOR_USE)) out.push(`reduced branch uses the conductor (${m[0].trim()})`);
+  const starts = [...blank.matchAll(CONDUCTOR_START)].length;
+  if (starts !== 1) out.push(`reduced branch starts the conductor ${starts}x (need exactly 1: the audio-only run)`);
   if (code !== REDUCED_BRANCH) out.push('reduced branch differs from its frozen snapshot');
   return out;
 }
@@ -558,14 +564,14 @@ function effectTimerProblems(source: string): string[] {
 
 /**
  * LIFECYCLE COUNTS (fix round), on the blanked view: every conductor path starts its conductor exactly once
- * (6 paths: clipClash, cssClash, clipHit, cssStrike, cssThrow, cssBlock), the four CSS paths anchor on the
- * first stage frame, the effect returns `teardown` from its three exits, and `hitstop: true` is dispatched
+ * (7 paths: clipClash, cssClash, clipHit, cssStrike, cssThrow, cssBlock, and since WI-5 the audio-only reduced
+ * run), the four CSS paths anchor on the first stage frame, the effect returns `teardown` from its four exits, and `hitstop: true` is dispatched
  * ONLY from the two onHitstopBegin consumers (the gate), never with the contact fx (mutant MF2).
  */
 const LIFECYCLE: ReadonlyArray<readonly [string, number]> = [
-  ['conductor.start()', 6],
+  ['conductor.start()', 7],
   ['watchStageFrame(conductor)', 4],
-  ['return teardown;', 3],
+  ['return teardown;', 4],
   ['hitstop: true', 2],
   ['onHitstopBegin: () => dispatchFx({ hitstop: true })', 2],
 ];
@@ -580,12 +586,13 @@ const REDUCED_BRANCH = scan(`if (reduced) {
       syncProbe?.begin(probeArgs('reduced', [], cssBeats(lastOutcome.kind, probeMove, roundEnding)));
       dispatchFx({ p1: IDLE_UNIT, p2: IDLE_UNIT, p1State: 'idle', p2State: 'idle', p1Var: 0, p2Var: 0, hitstop: false, impact: null,
         victoryChain: null, spark: null, shield: null, absorbFloat: null, dust: null, clash: false, });
-      return () => clearCho();`).code;
+      conductor.start();
+      return teardown;`).code;
 
 const KO_ZOOM_PINS = [
   "const koFinalId = plan.beats.filter((b) => b.kind === 'contact').pop()?.id;",
   'conductor.after(koFinalId, 0, () => setKoZoom((z) => (z ? { ...z, active: true } : z)));',
-  'conductor.after(koFinalId, CHO.KO_ZOOM_HOLD_MS, () => setKoZoom((z) => (z ? { ...z, active: false } : z)));',
+  'conductor.after(koFinalId, CHO.KO_ZOOM_HOLD_MS, () => setKoZoom((z) => (z ? { ...z, active: false } : z)), plan.windowMs - CLAMP_TAIL_MS);',
 ] as const;
 
 const M9_LINE = 'const pickedAtkVar = plan.attackerTake;';
@@ -606,7 +613,9 @@ const FE_PINS = [
   "picks = shape.attacker === 'p1' ? { p1: atkPick, p2: defPick } : { p1: defPick, p2: atkPick };",
   MF_LINE,
   'const conductor = new ExchangeConductor(plan, conductorDeps);',
-  'for (const stop of stopWatching) stop(); conductor.dispose(); clearCho(); };',
+  // WI-5: the audio consumer, attached before any start and torn down with the conductor
+  'const stopAudio = useExchangeAudio({ conductor, p1Id: p1Def.id as FighterId, p2Id: p2Def.id as FighterId });',
+  'for (const stop of stopWatching) stop(); conductor.dispose(); stopAudio(); clearCho(); };',
   // clip clash: takes from the plan, the clash beat and the freeze end from the conductor, both videos watched
   "if (plan.path === 'clipClash' && plan.clashState && plan.clashTakes) {",
   M12_LINE,
@@ -639,11 +648,69 @@ const FE_PINS = [
   "conductor.on('contact-0', () => { syncProbe?.fire(1);",
   "conductor.after('parry', CHO.BLOCK_SHIELD_MS, () => dispatchFx({ shield: null }));",
   'if (reduced) {',
+  // WI-5b fix round: the ONLY two places the effect draws a take (pickVariant -> Math.random). The reduced-prefix proof below rests on them:
+  // a reduced plan never has path clipClash / clipHit, so neither condition can hold and the prefix draws nothing.
+  "if (shape.path === 'clipClash' && shape.clashState) {",
+  "} else if (shape.path === 'clipHit' && shape.attacker && shape.defender && shape.attackerState) {",
 ] as const;
 
 const PROVIDER_PINS = [
   "const resolveDelay = roundEnding ? RESOLVE_KO_MS : outcome.kind === 'hit' ? RESOLVE_HIT_MS : RESOLVE_MS;",
 ] as const;
+
+describe('REDUCED PREFIX (WI-5b fix round): reduced motion now runs the shared planning prefix; it changes NO non-audio behaviour', () => {
+  // What the prefix does when `reduced` is true, in order (FightExperience.tsx effect):
+  //   1 facts / campaignAudioFacts / helper closures ............ unchanged, computed before WI-5 too
+  //   2 shape = planExchange(facts, NO_PICKS) ................... pure; path 'reduced' (proved below)
+  //   3 the two pickVariant branches ............................ NOT entered: they require path clipClash / clipHit (pinned above)
+  //   4 plan = planExchange(facts, picks, { i*H on }) ............ pure; equal to the shape plan, whatever the picks (proved below)
+  //   5 new ExchangeConductor(plan, deps) ....................... pure; no timer until start()
+  //   6 useExchangeAudio({...}) ................................. audio only (its scope, its consumer)
+  //   7 the syncProbe hitstop consumer (?audiodebug only) ........ never called: a reduced plan opens no video hitstop (proved below)
+  //   8 teardown ................................................ = the old `() => clearCho()` + conductor.dispose() + stopAudio()
+  //                                                                  + debug-only probe marks; stopWatching is empty (the branch
+  //                                                                  calls no watchVideo / watchStageFrame: the branch scan)
+  // The branch itself is the pinned snapshot: the same fx dispatch as before, plus conductor.start() for the audio-only run.
+  const ALL: readonly FighterDef[] = [...Object.values(FIGHTERS), NOCLIP];
+  it('every reduced exchange (every fighter pair, move, KO / not, shield / none, every clash) plans path `reduced` from NO_PICKS, so no take is drawn', () => {
+    let n = 0;
+    for (const w of ALL) {
+      for (const l of [ALL[0], w]) {
+        for (const move of MOVES) {
+          for (const ko of [false, true]) {
+            const facts = hitFacts(w, l, 'p1', move, ko, true);
+            const shape = planExchange(facts, { p1: 0, p2: 0 });
+            expect(shape.path).toBe('reduced');
+            // 4: the picks cannot matter (and cannot throw), not even out-of-range ones
+            expect(planExchange(facts, { p1: 99, p2: 7 }, { accumulateHitstop: true })).toEqual(planExchange(facts, { p1: 0, p2: 0 }, { accumulateHitstop: true }));
+            n += 1;
+          }
+          const clash = planExchange(clashFacts(w, l, move, true), { p1: 0, p2: 0 });
+          expect(clash.path).toBe('reduced');
+          n += 1;
+        }
+      }
+    }
+    expect(n).toBeGreaterThan(200);
+  });
+
+  it('a reduced conductor run opens NO video hitstop (so the debug hitstop consumer never runs) and fires only its own beats', () => {
+    const plan = planExchange(hitFacts(FIGHTERS['thorn-warden'], FIGHTERS['gargoyle-spear'], 'p1', 'throw', true, true), { p1: 0, p2: 0 }, { accumulateHitstop: true });
+    let t = 0;
+    const q: Array<{ at: number; fn: () => void }> = [];
+    const c = new ExchangeConductor(plan, { now: () => t, setTimer: (fn, ms) => q.push({ at: t + ms, fn }), clearTimer: () => undefined });
+    const events: string[] = [];
+    c.addConsumer({ onHitstopBegin: () => events.push('hitstopBegin'), onHitstopEnd: () => events.push('hitstopEnd'), onBeat: (b) => events.push(b.id) });
+    c.start();
+    for (let k = 0; k < 50 && q.length; k += 1) {
+      q.sort((a, b) => a.at - b.at);
+      const e = q.shift() as { at: number; fn: () => void };
+      t = Math.max(t, e.at);
+      e.fn();
+    }
+    expect(events).toEqual(['contact-0', 'koCall']);
+  });
+});
 
 describe('GOLDEN line pins (WI-4): the effect is wired to the planner and the conductor', () => {
   it('every pinned FightExperience.tsx line occurs exactly once in the choreography effect (comments and strings excluded)', () => {
@@ -768,9 +835,9 @@ describe('GOLDEN mutation controls: the pin checker catches M9, M12, M13, MF and
       expect(i).toBeGreaterThan(0);
       return live.slice(0, i) + to + live.slice(i + from.length);
     };
-    expect(effectTimerProblems(once('conductor.start();', ';')).some((p) => p.includes('conductor.start() occurs 5x'))).toBe(true);
+    expect(effectTimerProblems(once('conductor.start();', ';')).some((p) => p.includes('conductor.start() occurs 6x'))).toBe(true);
     expect(effectTimerProblems(once('stopWatching.push(watchStageFrame(conductor));', ';')).some((p) => p.includes('watchStageFrame(conductor) occurs 3x'))).toBe(true);
-    expect(effectTimerProblems(once('return teardown;', 'return () => clearCho();')).some((p) => p.includes('return teardown; occurs 2x'))).toBe(true);
+    expect(effectTimerProblems(once('return teardown;', 'return () => clearCho();')).some((p) => p.includes('return teardown; occurs 3x'))).toBe(true);
     // MF2: the freeze dispatched WITH the contact fx again (the pre-gate shape); the line pins alone missed it
     const mf2 = live.replace(/(\.\.\.fxPatch,\s*nonce: fx\.nonce \+ 3 \+ i,\s*hitRetrigger)/, 'hitstop: true, $1');
     expect(mf2).not.toBe(live);
@@ -796,6 +863,9 @@ describe('GOLDEN mutation controls: the pin checker catches M9, M12, M13, MF and
     ['R4 queueMicrotask', 'queueMicrotask(() => dispatchFx({}));', 'calls queueMicrotask('],
     ['R4 watchStageFrame', 'watchStageFrame(conductor);', 'calls watchStageFrame('],
     ['R4 conductor', 'new ExchangeConductor(planExchange(facts, NO_PICKS), conductorDeps).start();', 'uses the conductor'],
+    ['R4 visual consumer on the reduced run', "conductor.on('contact-0', () => dispatchFx({ hitstop: true }));", 'uses the conductor'],
+    ['R4 derived timer on the reduced run', "conductor.after('contact-0', 10, () => dispatchFx({}));", 'uses the conductor'],
+    ['R4 second start', 'conductor.start();', 'starts the conductor 2x'],
   ] as const) {
     it(`${name}: injected into the reduced branch is detected by the scan and by the snapshot`, () => {
       const problems = reducedBranchProblems(reducedInject(code));

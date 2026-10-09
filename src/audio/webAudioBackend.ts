@@ -134,6 +134,9 @@ export interface WebAudioBackend extends AudioBackend {
   masterPeak(): MasterPeak | null;
   resetMasterPeak(): void;
   masterPeakLog(): Array<{ atPerf: number; peak: number }>;
+  /** Debug only (WI-5b fix round): every source this backend STARTED, recorded where its node is started, with the cue id it was
+   *  started for (fix round 3: the sync judge matches each chord member to its OWN start by it). Empty otherwise. */
+  startLog(): Array<{ kind: string; startCtx: number; cueId?: string }>;
 }
 
 function dbToGain(db: number): number {
@@ -155,6 +158,13 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
   const env = opts.env ?? browserEnv();
   // The positive-control bias exists only in debug builds; a stray option can never move a sound otherwise.
   const syncBiasMs = opts.debug && Number.isFinite(opts.syncBiasMs) ? (opts.syncBiasMs as number) : 0;
+  // Debug only: the start log the sync judge uses to prove each member of a co-timed chord really started (WI-5b fix round).
+  const starts: Array<{ kind: string; startCtx: number; cueId?: string }> = [];
+  const noteStart = (kind: CueKind | undefined, at: number, cueId?: string): void => {
+    if (!opts.debug || !kind) return;
+    starts.push(typeof cueId === 'string' ? { kind, startCtx: at, cueId } : { kind, startCtx: at });
+    if (starts.length > 4000) starts.shift();
+  };
   let graph: Graph | null = null;
   let unlocked = false;
   /** A resume() in flight: when it was asked for, and whether a gesture (vs. becoming visible) asked. */
@@ -444,7 +454,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
     hasSample(url: string): boolean {
       return buffers.has(url);
     },
-    startSample(url: string, startCtx: number, rate: number, bus: Bus, gainDb: number, pan: number, kind?: CueKind): SourceHandle {
+    startSample(url: string, startCtx: number, rate: number, bus: Bus, gainDb: number, pan: number, kind?: CueKind, cueId?: string): SourceHandle {
       const g = graph;
       const buf = buffers.get(url);
       if (!g || !buf) return SILENT_HANDLE;
@@ -454,6 +464,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
       src.playbackRate.value = rate;
       src.connect(routeTo(g, bus, gainDb, pan, kind));
       src.start(at);
+      noteStart(kind, at, cueId);
       return {
         startCtx: at,
         endCtx: at + buf.duration / rate,
@@ -466,11 +477,13 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
         },
       };
     },
-    startSynth(id: SynthId, startCtx: number, bus: Bus, gainDb: number, pan: number, kind?: CueKind): SourceHandle {
+    startSynth(id: SynthId, startCtx: number, bus: Bus, gainDb: number, pan: number, kind?: CueKind, cueId?: string): SourceHandle {
       const g = graph;
       if (!g) return SILENT_HANDLE;
       const at = Math.max(startCtx, g.ctx.currentTime);
-      return renderSynth(g.ctx, id, at, routeTo(g, bus, gainDb, pan, kind));
+      const handle = renderSynth(g.ctx, id, at, routeTo(g, bus, gainDb, pan, kind));
+      noteStart(kind, at, cueId);
+      return handle;
     },
     backendStats(): BackendStats {
       const c = graph?.ctx ?? null;
@@ -492,6 +505,9 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
     resetMasterPeak(): void {
       peak = { peak: 0, peakDb: -Infinity, atPerf: null };
       peakLog.length = 0;
+    },
+    startLog(): Array<{ kind: string; startCtx: number; cueId?: string }> {
+      return opts.debug ? starts.slice() : [];
     },
     masterPeakLog(): Array<{ atPerf: number; peak: number }> {
       return opts.debug ? peakLog.slice() : [];

@@ -1,0 +1,123 @@
+// Fighter sound identity (AUDIO-SPEC r3 §B `soundsets.ts`, D7). Pure: no DOM, no React, no provider.
+//
+// `bindSoundset(fighterId)` returns one frozen record of ZERO-PARAMETER selectors, one per fighter slot of the
+// A5 cue table. The presentation glue (src/ui/useExchangeAudio.ts) is the only caller: it binds p1 and p2 once per
+// exchange, and the plan's cues name a side and a slot, never a fighter (cues.ts). So identity enters the audio
+// path in exactly one place, and nothing about it can take a value: a selector has no argument to take one with.
+//
+// WI-5 status: SYNTH PLACEHOLDERS. No fighter has a sample manifest yet (src/audio/fighters arrives with WI-9, the
+// samples with WI-12), so every fighter binds the same placeholder set:
+//   - quickWhoosh (WI-5b fix round) plays the short `swingQuick` flick (8 ms pre-peak), see cues.ts QUICK_WHOOSH_BELOW_MS;
+//   - slots that today's synth tables cover play that synth voice (§C "Synth fallback"): whoosh / grab / special
+//     release -> `swing`, strike impact / special contact -> `strike`, throw slam -> `throw`, parry -> `parry`,
+//     counter impact -> `counter`; the global layers koSweet -> `ko`, clashSweet -> `clash`, shieldAbsorb ->
+//     `shieldAbsorb`;
+//   - slots with no synth voice in §C (exert, the defender's material and vocal layers, the per-side clash layer,
+//     the special charge) and the KO voice line are SILENT placeholders: the scheduler logs them `no-asset`
+//     (spec §C: "Voice lines have no synth fallback; they are silent and log `no-asset`"). Their beats and times
+//     are still scheduled and logged, so the samples of WI-12 drop into a timeline that is already proven.
+// Why the per-side clash and the defender layers are silent rather than doubled: playing the same synth twice at
+// one instant would sum to +6 dB on every hit and clash. One synth voice per impact keeps the level of the
+// provider's single sound, which is what WI-7 mixes against.
+//
+// RG-C5: the selectors are module constants, frozen; which sound plays depends on the fighter and the slot only.
+
+import type { CueVoice, SampleVoice } from './scheduler';
+import type { SynthId } from './synthVoices';
+
+/** The per-fighter slots of the A5 table. */
+export type FighterSlot =
+  | 'exert'
+  | 'strikeWhoosh'
+  | 'throwGrab'
+  | 'quickWhoosh'
+  | 'strikeImpact'
+  | 'throwSlam'
+  | 'hurtMaterial'
+  | 'hurtVocal'
+  | 'koVocal'
+  | 'parry'
+  | 'counterImpact'
+  | 'clash'
+  | 'specialCharge'
+  | 'specialRelease'
+  | 'specialContact';
+
+/** Layers that belong to no fighter (A5: global koSweet, clashSweet, shieldAbsorb; the KO voice line). */
+export type GlobalSlot = 'koSweet' | 'clashSweet' | 'shieldAbsorb' | 'voiceKo';
+
+export const FIGHTER_SLOTS: readonly FighterSlot[] = Object.freeze([
+  'exert',
+  'strikeWhoosh',
+  'throwGrab',
+  'quickWhoosh',
+  'strikeImpact',
+  'throwSlam',
+  'hurtMaterial',
+  'hurtVocal',
+  'koVocal',
+  'parry',
+  'counterImpact',
+  'clash',
+  'specialCharge',
+  'specialRelease',
+  'specialContact',
+] as const);
+
+export const GLOBAL_SLOTS: readonly GlobalSlot[] = Object.freeze(['koSweet', 'clashSweet', 'shieldAbsorb', 'voiceKo'] as const);
+
+export type Soundset = Readonly<Record<FighterSlot, () => CueVoice>>;
+
+/** A slot with no sound yet: never decoded, no synth stand-in, so the scheduler logs it `no-asset` and it stays silent. */
+function silent(slot: string): SampleVoice {
+  return Object.freeze({ url: `pending:${slot}`, syncMs: 0, fallback: null });
+}
+
+const synth = (id: SynthId): (() => CueVoice) => {
+  const voice: CueVoice = id;
+  return () => voice;
+};
+const none = (slot: string): (() => CueVoice) => {
+  const voice = silent(slot);
+  return () => voice;
+};
+
+/** The WI-5 placeholder set (identical for every fighter until the manifests of WI-9 / WI-12 exist). */
+const PLACEHOLDER_SET: Soundset = Object.freeze({
+  exert: none('exert'),
+  strikeWhoosh: synth('swing'),
+  throwGrab: synth('swing'),
+  quickWhoosh: synth('swingQuick'),
+  strikeImpact: synth('strike'),
+  throwSlam: synth('throw'),
+  hurtMaterial: none('hurtMaterial'),
+  hurtVocal: none('hurtVocal'),
+  koVocal: none('koVocal'),
+  parry: synth('parry'),
+  counterImpact: synth('counter'),
+  clash: none('clash'),
+  specialCharge: none('specialCharge'),
+  specialRelease: synth('swing'),
+  specialContact: synth('strike'),
+});
+
+export const GLOBAL_SOUNDS: Readonly<Record<GlobalSlot, () => CueVoice>> = Object.freeze({
+  koSweet: synth('ko'),
+  clashSweet: synth('clash'),
+  shieldAbsorb: synth('shieldAbsorb'),
+  voiceKo: none('voiceKo'),
+});
+
+const bound = new Map<string, Soundset>();
+
+/**
+ * The frozen zero-parameter selectors of one fighter. Never throws (audio must never break the fight): an id with
+ * no manifest binds the placeholder set, exactly as every id does in WI-5.
+ */
+export function bindSoundset(fighterId: string): Soundset {
+  const hit = bound.get(fighterId);
+  if (hit) return hit;
+  const set = PLACEHOLDER_SET;
+  bound.set(fighterId, set);
+  return set;
+}

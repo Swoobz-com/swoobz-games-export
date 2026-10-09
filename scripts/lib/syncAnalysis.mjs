@@ -65,7 +65,68 @@ export const KNOWN_MAX_CONTACTS = 2;
 export const LOAD_RETRIES = 3;
 /** The fixed-mode driver tops sessions up until every stratum has this many FIRED beats, so STRATUM_MIN_N measured pairs survive the loss to missing truth. */
 export const FIXED_TOPUP_TARGET = 14;
-export const FIXED = Object.freeze({ median: 15, p95: 30, max: 50, i1P95: 30, swingMedian: 25, swingP95: 40, swingMin: 15, shortC0rMs: 150 });
+// swingShortMin (WI-5b fix round, verifier MAJOR): >= 3 measured SHORT swings (c0r < 150 ms, only ir37 `special` #0), and the short
+// swings are ALSO judged as their own row against the swing targets: one short swing hiding in 147 long ones proved nothing.
+export const FIXED = Object.freeze({ median: 15, p95: 30, max: 50, i1P95: 30, swingMedian: 25, swingP95: 40, swingMin: 15, shortC0rMs: 150, swingShortMin: 3 });
+/**
+ * CHORDS (WI-5b): impact-family cues whose sync points lie within this many ms of each other START TOGETHER, so the tap hears
+ * ONE onset for all of them (a KO final's impact + its koSweet layer; with samples, an impact + the defender's material). Such a
+ * group is attributed as a unit: one onset, shared by every member, which then counts once (never as a stray). Derivation: the
+ * scheduler maps every cue of one beat through the same ctxAt(beat.perf), so the members of a chord share their context start to
+ * the sample (synth syncMs 0, rate 1); 1 ms is far below the 80 ms onset refractory that makes two separate onsets impossible.
+ * Cues further apart than this keep the one-to-one rule (self-tested: 30 ms apart is not a chord, mutant CH1). Limit: a chord
+ * member that the backend failed to start is not detectable by the tap (its sibling's onset serves it); the cue log still shows
+ * its ctxStart. WI-12 must re-validate CHORD_MS for samples played at a +-3 % cosmetic rate.
+ */
+export const CHORD_MS = 1;
+/**
+ * VETOED RE-COMMITS (WI-5b fix round 3, second opinion MED). The audio consumer may VETO a re-commit (its source already started on
+ * the device clock, or the new time cannot be placed exactly): the beat then keeps its bound time for EVERY consumer. A veto is
+ * invisible to the error rows (the beat still fires on time with its sound), so the FE reports every veto to the sync probe as a
+ * mark `veto:<beatId>:<delta ms>` plus one `vetoes:<n>` summary mark per exchange (n = 0 included: the summary proves the instrument
+ * is present). A vetoed beat whose kept time ends more than this far from its video truth is a FAILURE of fixed mode: the veto
+ * protected the unison at the price of the sync. 40 ms = the WI-4 visual p95 target (45) less one 2x-24 fps frame quantum
+ * (~5 ms margin), and well inside the [-40, +250] re-anchor acceptance window it refuses inside.
+ */
+export const VETO_DRIFT_MAX_MS = 40;
+/**
+ * WI-5b-R4 (verifier + second opinion, round 3): EVERY `veto:` mark must parse. Round 3's regex `([a-zA-Z]+)(?:-(\d+))?` silently
+ * dropped `veto:swing-p1:...` / `veto:swing-p2:...` (a clash swing): an unread mark is an unjudged veto. The ids are exchangePlan's
+ * beat ids (start, exert, swing, swing-p1, swing-p2, parry, clash, contact-<k>, koCall); the optional third field is the reason
+ * (refused in the veto round, failed in execution), present from round 4 on, where the mark's perf is the KEPT (bound) time.
+ */
+export const VETO_MARK_RE = /^veto:(start|exert|swing(?:-p[12])?|parry|clash|contact-\d+|koCall):(-?\d+)(?::(refused|failed|guard|sounding))?$/;
+/**
+ * WI-5b-R5 ruling 4 (the round-4 post-hoc stratum reverted in effect): a vetoed SWING (swing, swing-p1/p2) is judged with the spec's swing
+ * target (|median| <= 25, p95 <= 40) AND a max cap of 50 ms (the impact max, FIXED.max); every other vetoed beat (contact, clash, parry,
+ * start, exert, koCall) keeps the frame-beat rule: max 40 ms (VETO_DRIFT_MAX_MS).
+ */
+export const VETO_SWING_MAX_MS = 50;
+/** A move that HAPPENED (round 4): `moved:<beatId>:<cause>:<delta ms, 1 decimal>`, perf = the new bound time. */
+export const MOVED_MARK_RE = /^moved:(start|exert|swing(?:-p[12])?|parry|clash|contact-\d+|koCall):(hitstop|stall|refine):(-?\d+(?:\.\d+)?)$/;
+/** Mirrors of src/fight/choreoConsts.ts (A5): the exert lead and the koCall delay, for the truth of a vetoed exert / koCall beat. */
+export const EXERT_LEAD_MS = 250;
+export const KO_CALL_DELAY_MS = 150;
+/**
+ * A vetoed beat whose truth cannot be derived (its frames were never shown) is NOT a silent pass: it is counted in its own row, and
+ * more than this share of all veto rows (rounded DOWN, so with fewer than ten vetoes not even one) fails the veto gate.
+ * PROVENANCE (WI-5b-R7, LOW6): a MAKER'S CHOICE of round 4, not derived from a measurement or the spec. It is set stricter than the
+ * spec's own truth-coverage floor (RVFC_SHARE_MIN = 0.8: up to 20% of clipHit contacts may lack rVFC truth) because a veto is already an
+ * exception; and it is floored, so below ten vetoes a single no-truth veto fails. Measured since: 0-1 no-truth vetoes per run (rounds 5-6).
+ */
+export const VETO_NO_TRUTH_MAX_SHARE = 0.1;
+/**
+ * THE REFINEMENT'S DIRECTION (ruling WI-5b-R4: "toward truth, or remove it"), judged live on every move the conductor made with cause
+ * `refine`: each moved beat's BOUND time before and after the move (what the audio plays and the visual timer is armed at; the visual
+ * dispatch adds a ~10 ms timer lateness that is not the estimator's) against its rVFC truth. Fixed mode needs at least REFINE_MIN_N such
+ * moves (a direction is not proven by three), strictly more moves toward the truth than away from it, and a median |error| after the
+ * moves no larger than before them.
+ * PROVENANCE (WI-5b-R7, LOW6): a MAKER'S CHOICE of round 4, set from the measured spread of moves per run (6..237 on the same code), not a
+ * power calculation. Its weakness is stated, not hidden: at n = 10 an estimator no better than chance still shows toward > away with
+ * p = P(X >= 6 | Binomial(10, 0.5)) = 0.377, so the toward/away count alone is weak at the floor; the median-|error|-not-worse term and
+ * the per-stratum gates (WI-5b-R7: i >= 1 on its own at n >= 10) carry the rest. Live runs have had 11..229 moves.
+ */
+export const REFINE_MIN_N = 10;
 
 const IMPACT_KINDS = new Set(['contact', 'counter', 'clash', 'parry', 'shieldAbsorb', 'koSweet']);
 const SLOT_OF_CUE = Object.freeze({ contact: 'contact', counter: 'contact', shieldAbsorb: 'contact', koSweet: 'ko', clash: 'clash', parry: 'parry' });
@@ -344,6 +405,39 @@ export function hitstopControl(exchanges) {
 // ---------------------------------------------------------------------------------------------------
 // AUDIO: cue-log entry <-> tap onset attribution, then beat <-> cue pairing.
 
+/**
+ * RE-COMMITTED CUES (WI-5b). The scheduler moves a not-yet-started source by STOPPING it and starting a new one (A3.5 re-commit),
+ * and logs the new one with `recommitted: true`; the old entry stays in the log but its source never sounded. Such an entry is
+ * SUPERSEDED: it is dropped before attribution and pairing, or the tap's one onset would be attributed to a source that was stopped
+ * (measured in the first WI-5 session: a refined contact 0 moved +9 ms, the stale entry took the onset and the live one read as a
+ * missing onset). A re-commit supersedes the most recent earlier entry of the SAME cue id that started a source, logged at most
+ * SUPERSEDE_WINDOW_MS before it (cue ids repeat across exchanges; one exchange window is under 2.5 s). A re-commit the scheduler
+ * refused (a drop disposition, no ctxStart) supersedes nothing: the old source then still plays. Self-tested (RC*), mutant RC1.
+ *
+ * APPLY IT EXACTLY ONCE (WI-5b fix round 3, verifier MAJOR). liveCues is NOT idempotent: once exchange N's stale entry is gone, a
+ * SECOND pass lets exchange N+1's re-commit (logged < 3 s later) supersede exchange N's LIVE entry, because that is now the most recent
+ * earlier entry of the same cue id. Round 2 filtered in audioRows and again inside attributeOnsets, which cost 4-7 live contacts their
+ * onset (reported as missing onsets AND strays). attributeOnsets now returns the live set it used (`live`) and audioRows / swingRows
+ * read that, so every path filters once. Self-tested (RC6, consecutive exchanges), mutant RC6.
+ */
+export const SUPERSEDE_WINDOW_MS = 3000;
+export function liveCues(cues) {
+  const sorted = [...cues].sort((a, b) => (a.loggedPerf ?? 0) - (b.loggedPerf ?? 0));
+  const superseded = new Set();
+  for (let j = 0; j < sorted.length; j += 1) {
+    const r = sorted[j];
+    if (r.recommitted !== true || r.ctxStart === null || !(r.disposition === 'schedule' || r.disposition === 'late-play')) continue;
+    for (let k = j - 1; k >= 0; k -= 1) {
+      const e = sorted[k];
+      if ((r.loggedPerf ?? 0) - (e.loggedPerf ?? 0) > SUPERSEDE_WINDOW_MS) break;
+      if (e.cueId !== r.cueId || superseded.has(e) || e.ctxStart === null) continue;
+      superseded.add(e);
+      break;
+    }
+  }
+  return cues.filter((c) => !superseded.has(c));
+}
+
 /** Context time (s) at which a cue-log entry's SYNC point sounds: start + syncMs / rate. */
 export const expectedSyncCtx = (c) => c.ctxStart + c.syncMs / 1000 / (c.rate || 1);
 
@@ -359,15 +453,47 @@ export const onsetsTagged = (onsets) => onsets.length > 0 && onsets.every((o) =>
  * a stray) is an attribution resting only on a re-attack, and it is DROPPED: the cue goes unmatched (missing onset) and the onset
  * counts as stray. Iterated, so a chain is supported only back to a primary. Old dumps carry no tag (`reattack` undefined: treated as primary).
  */
-export function attributeOnsets(cues, onsets, { earlyMs = ATTRIBUTION.earlyMs, lateMs = ATTRIBUTION.lateMs } = {}) {
-  const cand = cues
+/**
+ * CHORD MEMBERS ARE PROVEN BY THE BACKEND (WI-5b fix round, second opinion MED; round 3 verifier MED). One onset cannot show that EVERY
+ * member of a chord sounded, so when the backend's own start log is present (`starts`, debug, recorded where the source node is started)
+ * EVERY member of a chord (a group of two or more co-timed cues, member 0 included) needs its OWN start record at the chord's context
+ * time, and a record serves one member: matched by cue id when the record carries one (the backend logs it since round 3), else by
+ * kind, consumed once (so one `contact` start cannot credit both an impact and a same-kind sibling). A lone cue (a group of one) keeps
+ * the one-to-one rule: its onset is its evidence. `starts` omitted (an older dump): only one member of a chord is attributed, so a KO
+ * layer can never be credited on the strength of its sibling's onset. Self-tested (CH-*), mutants CH5, CH7, CH8.
+ */
+export function creditChord(group, starts) {
+  if (!Array.isArray(starts)) return group.map((_, m) => m === 0);
+  if (group.length < 2) return group.map(() => true);
+  // the pool spans the chord window: two members re-committed in one turn start a few MICROSECONDS apart (two ctxAt() reads;
+  // measured 14 us), so a record is matched to the member whose own start it is nearest, never to the group's first member only
+  const at = group[0].ctxStart;
+  const pool = starts.filter((s) => Math.abs(s.startCtx - at) * 1000 <= CHORD_MS + 1e-9).map((s) => ({ ...s, used: false }));
+  const nearest = (cands, cue) => cands.sort((a, b) => Math.abs(a.startCtx - cue.ctxStart) - Math.abs(b.startCtx - cue.ctxStart))[0];
+  return group.map((cue) => {
+    const byId = nearest(pool.filter((s) => !s.used && typeof s.cueId === 'string' && s.cueId === cue.cueId), cue);
+    const byKind = byId ?? nearest(pool.filter((s) => !s.used && typeof s.cueId !== 'string' && s.kind === cue.kind), cue);
+    if (!byKind) return false;
+    byKind.used = true;
+    return true;
+  });
+}
+export function attributeOnsets(cues, onsets, { earlyMs = ATTRIBUTION.earlyMs, lateMs = ATTRIBUTION.lateMs, starts } = {}) {
+  const live = liveCues(cues);
+  const cand = live
     .filter((c) => IMPACT_KINDS.has(c.kind) && c.ctxStart !== null && c.via !== 'none' && (c.disposition === 'schedule' || c.disposition === 'late-play'))
     .map((c) => ({ cue: c, at: expectedSyncCtx(c) }))
     .sort((a, b) => a.at - b.at);
   const used = new Set();
   const matched = [];
   const unmatchedCues = [];
-  for (const { cue, at } of cand) {
+  // one group per chord (CHORD_MS): a lone cue is a group of one, so the one-to-one rule is the special case
+  for (let g = 0; g < cand.length; ) {
+    let h = g + 1;
+    while (h < cand.length && (cand[h].at - cand[g].at) * 1000 <= CHORD_MS) h += 1;
+    const group = cand.slice(g, h);
+    g = h;
+    const at = group[0].at;
     let best = null;
     for (let k = 0; k < onsets.length; k += 1) {
       if (used.has(k)) continue;
@@ -377,8 +503,12 @@ export function attributeOnsets(cues, onsets, { earlyMs = ATTRIBUTION.earlyMs, l
     }
     if (best) {
       used.add(best.k);
-      matched.push({ cue, onset: onsets[best.k], detectLagMs: best.dMs, k: best.k });
-    } else unmatchedCues.push(cue);
+      const credited = creditChord(group.map((x) => x.cue), starts);
+      group.forEach(({ cue }, m) => {
+        if (credited[m]) matched.push({ cue, onset: onsets[best.k], detectLagMs: best.dMs, k: best.k });
+        else unmatchedCues.push(cue);
+      });
+    } else for (const { cue } of group) unmatchedCues.push(cue);
   }
   const reattackOnly = [];
   for (let changed = true; changed; ) {
@@ -396,7 +526,7 @@ export function attributeOnsets(cues, onsets, { earlyMs = ATTRIBUTION.earlyMs, l
     }
   }
   const strayList = onsets.filter((_, k) => !used.has(k));
-  return { matched, unmatchedCues, strayOnsets: strayList.length, strayList, reattackOnly, tagged: onsetsTagged(onsets) };
+  return { matched, unmatchedCues, strayOnsets: strayList.length, strayList, reattackOnly, tagged: onsetsTagged(onsets), live };
 }
 
 /** Calibration cues: error = onset perf - the intended sync perf (an exact truth). */
@@ -484,8 +614,10 @@ export function limiterDelays(calCues, cueLog, onsets, masterOnsets) {
  *
  * rows: { exchangeId, fighterId, state, take, path, ko, move, slot, cueId, cueKind, beatKind, i, final, source, err, onsetPerf, truthPerf }
  */
-export function audioRows(exchanges, cues, onsets) {
-  const att = attributeOnsets(cues, onsets);
+export function audioRows(exchanges, allCues, onsets, starts) {
+  // liveCues is applied ONCE, inside attributeOnsets (see liveCues: a second pass drops live entries of consecutive exchanges)
+  const att = attributeOnsets(allCues, onsets, { starts });
+  const cues = att.live;
   const onsetOf = new Map(att.matched.filter((m) => m.onset.perf !== null).map((m) => [m.cue, m.onset]));
   const isCal = (c) => String(c.cueId).startsWith('cal-');
   const demandCues = cues.filter((c) => IMPACT_KINDS.has(c.kind) && !isCal(c) && c.via !== 'none' && (c.disposition === 'schedule' || c.disposition === 'late-play'));
@@ -513,7 +645,9 @@ export function audioRows(exchanges, cues, onsets) {
     const mine = demandCues.filter((c) => !claimed.has(c) && c.intendedPerf >= rec.beginPerf - 300 && c.intendedPerf <= rec.beginPerf + rec.windowMs + 400);
     mine.forEach((c) => claimed.add(c));
     const beats = t.beats.map((b) => ({ ...b }));
-    const isBlockCounter = rec.path === 'clipHit' && rec.move === 'block';
+    // A round-ending block win by a fighter with a special plays the SPECIAL (start, exert, release), not the block-counter, so it
+    // has no parry beat (WI-1 ruling, 2026-10-02): no tink is demanded there (WI-5b; self-tested BC*, mutant BC1).
+    const isBlockCounter = rec.path === 'clipHit' && rec.move === 'block' && rec.clips[0]?.state !== 'special';
     if (isBlockCounter && beats[0] && beats[0].truthPerf !== null) {
       beats.unshift({ kind: 'parry', index: -1, final: false, truthPerf: beats[0].truthPerf - BLOCK_TINK_MS, source: isRvfc(beats[0].source) ? 'rvfc-90' : beats[0].source, synthesised: true });
     } else if (isBlockCounter && beats[0] && beats[0].source === 'missing-truth' && beats[0].firedPerf !== null) {
@@ -551,7 +685,7 @@ export function audioRows(exchanges, cues, onsets) {
       const onset = onsetOf.get(c);
       const rec2 = { ...base, slot: d.slot, cueId: c.cueId, cueKind: c.kind, beatKind: d.b.kind, i: d.b.index, final: d.b.final, source: d.b.source };
       if (onset && d.noTruth) presence.push({ ...rec2, onsetPerf: onset.perf });
-      else if (onset) rows.push({ ...rec2, err: onset.perf - d.b.truthPerf, onsetPerf: onset.perf, truthPerf: d.b.truthPerf });
+      else if (onset) rows.push({ ...rec2, err: onset.perf - d.b.truthPerf, onsetPerf: onset.perf, truthPerf: d.b.truthPerf, onsetCtxS: onset.ctxS });
       else missingOnset.push(rec2);
     }
     for (const d of demands) if (!servedDemand.has(d)) missingCue.push({ ...base, slot: d.slot, cueKind: null, beatKind: d.b.kind, i: d.b.index, final: d.b.final, source: d.b.source });
@@ -574,9 +708,24 @@ export function audioRows(exchanges, cues, onsets) {
   };
 }
 
-/** Swing error vs CONTACT truth (N1): swingTruth = max(anchorTruth, truth(contact_0) - 60); clash swings use clash truth - 60. */
-export function swingRows(exchanges, cues, swings) {
+/**
+ * Swing error vs CONTACT truth (N1): swingTruth = max(anchorTruth, truth(contact_0) - 60).
+ * CLASH swings (WI-5b, A5): side k's whoosh belongs to side k's OWN blow, swing_k = max(anchor_k, min(anchor_k + c0r_k, clashAbs) - 60),
+ * so its truth is max(anchorTruth_k, min(ownContactFrame_k, clashTruth) - 60), the side read from the cue id (`swing-p1` / `swing-p2`).
+ * G2's "clash truth - 60, per side" is the special case of equal first contacts; for a pair whose first contacts differ it put the
+ * faster side's truth at the SLOWER side's contact (measured: one such whoosh read -708 ms against a correctly placed beat). A cue id
+ * with no side (an older dump) keeps the G2 rule. Self-tested, mutant SW1.
+ *
+ * STRAY SWINGS (WI-5b fix round 3, verifier MAJOR). The swell split (onsetTaps.ts) can post TWO swings for one cue: an on-time quiet
+ * lobe and a louder copy 70-100 ms later (H1 / H4 in onsetTaps.test.ts). The first takes the cue (and reads on time); the second, the
+ * sound a player actually hears, was never judged. Every swing-tap event that no cue claims and whose peak lies inside an exchange
+ * window [begin - 300, begin + window + 400] is a STRAY SWING, reported in `stray` and failed by fixed mode exactly like a stray impact
+ * onset (judgeFixed). Measured before the rule: 418/418 and 310/310 swing events attributed on the two round-2 runs (0 orphans), so
+ * the shipped synth whooshes, grabs and quick flicks do not split. Self-tested (SS3), mutants SW5, SW6.
+ */
+export function swingAnalysis(exchanges, allCues, swings) {
   const rows = [];
+  const cues = liveCues(allCues);
   const swingCues = cues.filter((c) => c.kind === 'swing' && !String(c.cueId).startsWith('cal-') && c.ctxStart !== null && c.via !== 'none' && (c.disposition === 'schedule' || c.disposition === 'late-play'));
   const used = new Set();
   for (const rec of exchanges) {
@@ -596,11 +745,277 @@ export function swingRows(exchanges, cues, swings) {
       if (k < 0 || swings[k].peakPerf === null) continue;
       used.add(k);
       const anchorTruth = Math.min(...Object.values(t.anchors).filter((x) => x !== null && x !== undefined), Infinity);
-      const truth = rec.path === 'clipClash' ? c0.truthPerf - WHOOSH_LEAD_MS : Math.max(Number.isFinite(anchorTruth) ? anchorTruth : -Infinity, c0.truthPerf - WHOOSH_LEAD_MS);
+      let truth;
+      if (rec.path === 'clipClash') {
+        const side = /^swing-(p[12])\b/.exec(String(cue.cueId))?.[1] ?? null;
+        const clip = side ? rec.clips.find((c) => c.side === side) : null;
+        const own = clip ? frameTruth(clip.frames, (clip.contactsClipMs[0] ?? 0) / 1000, truthLimit(rec)) : null;
+        truth = own && own.framePerf !== null ? Math.max(own.anchorPerf ?? -Infinity, Math.min(own.framePerf, c0.truthPerf) - WHOOSH_LEAD_MS) : c0.truthPerf - WHOOSH_LEAD_MS;
+      } else truth = Math.max(Number.isFinite(anchorTruth) ? anchorTruth : -Infinity, c0.truthPerf - WHOOSH_LEAD_MS);
       rows.push({ exchangeId: rec.id, cueId: cue.cueId, via: cue.via, source: c0.source, c0rMs: Number.isFinite(c0rMs) ? c0rMs : null, err: swings[k].peakPerf - truth });
     }
   }
-  return rows;
+  const stray = [];
+  swings.forEach((sw, j) => {
+    if (used.has(j)) return;
+    const p = sw.peakPerf ?? sw.onsetPerf;
+    if (p === null || p === undefined) return;
+    const rec = exchanges.find((r) => p >= r.beginPerf - 300 && p <= r.beginPerf + r.windowMs + 400);
+    if (rec) stray.push({ exchangeId: rec.id, peakPerf: p, peak: sw.peak ?? null });
+  });
+  return { rows, stray };
+}
+export const swingRows = (exchanges, allCues, swings) => swingAnalysis(exchanges, allCues, swings).rows;
+
+/**
+ * The TRUTH of the beat a veto (or a move) names, from the exchange's rVFC frames (WI-5b-R4: every beat id, not only the probe beats):
+ *   contact-<k>, clash   the probe beat's own truth (exchangeTruth; rVFC, or the beat itself when clamped)
+ *   parry                a CSS parry probe beat's own truth; on a clip block-counter, contact 0's truth - BLOCK_TINK_MS (rvfc-90)
+ *   swing                max(anchor, contact-0 truth - WHOOSH_LEAD_MS)                   (G2 / N1, as swingAnalysis)
+ *   swing-p1 / swing-p2  max(anchor_k, min(own contact frame_k, clash truth) - WHOOSH_LEAD_MS)   (A5, as swingAnalysis)
+ *   exert                max(anchor, contact-0 truth - EXERT_LEAD_MS)                    (A5)
+ *   start                the anchor (first presented frame)
+ *   koCall               the final contact's truth + hitstop + KO_CALL_DELAY_MS        (A5)
+ * Returns { truthPerf: null } when the frames needed were never shown (the caller counts that, never passes it silently).
+ */
+export function beatTruth(rec, t, beatId) {
+  const find = (kind, index = 0) => t.beats.find((b) => b.kind === kind && (kind !== 'contact' || b.index === index)) ?? null;
+  const truthOf = (b) => (b && b.truthPerf !== null && (isRvfc(b.source) || b.source === 'clamped-beat') ? b.truthPerf : null);
+  const anchors = Object.values(t.anchors).filter((x) => x !== null && x !== undefined);
+  const anchor = anchors.length ? Math.min(...anchors) : null;
+  const c0 = find('contact', 0) ?? find('clash');
+  const c0t = truthOf(c0);
+  const m = /^contact-(\d+)$/.exec(beatId);
+  if (m) {
+    const b = find('contact', Number(m[1]));
+    return { beat: b, truthPerf: truthOf(b), source: b ? b.source : 'no-beat' };
+  }
+  if (beatId === 'clash') {
+    const b = find('clash');
+    return { beat: b, truthPerf: truthOf(b), source: b ? b.source : 'no-beat' };
+  }
+  if (beatId === 'parry') {
+    const b = find('parry');
+    if (b) return { beat: b, truthPerf: b.truthPerf, source: b.source };
+    return { beat: null, truthPerf: c0t === null ? null : c0t - BLOCK_TINK_MS, source: 'rvfc-90' };
+  }
+  if (beatId === 'start') return { beat: null, truthPerf: anchor, source: 'anchor' };
+  if (beatId === 'exert') return { beat: null, truthPerf: c0t === null ? null : Math.max(anchor ?? -Infinity, c0t - EXERT_LEAD_MS), source: 'derived' };
+  if (beatId === 'swing') return { beat: null, truthPerf: c0t === null ? null : Math.max(anchor ?? -Infinity, c0t - WHOOSH_LEAD_MS), source: 'derived' };
+  const sw = /^swing-(p[12])$/.exec(beatId);
+  if (sw) {
+    const clip = rec.clips.find((c) => c.side === sw[1]);
+    const own = clip ? frameTruth(clip.frames, (clip.contactsClipMs[0] ?? 0) / 1000, truthLimit(rec)) : null;
+    if (!own || own.framePerf === null || c0t === null) return { beat: null, truthPerf: null, source: 'derived' };
+    return { beat: null, truthPerf: Math.max(own.anchorPerf ?? -Infinity, Math.min(own.framePerf, c0t) - WHOOSH_LEAD_MS), source: 'derived' };
+  }
+  if (beatId === 'koCall') {
+    const contacts = t.beats.filter((b) => b.kind === 'contact');
+    const fin = contacts.find((b) => b.final) ?? contacts[contacts.length - 1] ?? null;
+    const ft = truthOf(fin);
+    return { beat: null, truthPerf: ft === null ? null : ft + rec.hitstopMs + KO_CALL_DELAY_MS, source: 'derived' };
+  }
+  return { beat: null, truthPerf: null, source: 'unknown' };
+}
+
+/**
+ * VETOED RE-COMMITS per exchange (see VETO_DRIFT_MAX_MS): one row per `veto:` mark, joined to the beat it names and to that beat's
+ * truth (beatTruth). The KEPT time is the mark's perf (round 4 marks, which carry a reason) or, for an older mark, the probe beat's
+ * dispatch. `offMs` = truth - kept time; null when the truth (or the kept time) cannot be derived: such rows are counted as `noTruth`
+ * and bounded by the gate (VETO_NO_TRUTH_MAX_SHARE), never passed silently. A `veto:` mark that does not parse is listed in
+ * `unparsed` and fails the gate. `reported` = whether the exchange carries the `vetoes:<n>` summary mark at all.
+ */
+export function vetoRows(exchanges) {
+  const rows = [];
+  const unparsed = [];
+  let reported = 0;
+  let unreported = 0;
+  for (const rec of exchanges) {
+    const marks = Array.isArray(rec.marks) ? rec.marks : [];
+    if (marks.some((m) => /^vetoes:\d+$/.test(String(m[0])))) reported += 1;
+    else unreported += 1;
+    const t = exchangeTruth(rec);
+    for (const m of marks) {
+      const label = String(m[0]);
+      if (!label.startsWith('veto:')) continue;
+      const hit = VETO_MARK_RE.exec(label);
+      if (!hit) {
+        unparsed.push({ exchangeId: rec.id, label });
+        continue;
+      }
+      const beatId = hit[1];
+      const reason = hit[3] ?? null;
+      const truth = beatTruth(rec, t, beatId);
+      const kept = reason !== null && typeof m[2] === 'number' ? m[2] : truth.beat ? truth.beat.firedPerf : null;
+      const offMs = truth.truthPerf !== null && kept !== null && kept !== undefined ? truth.truthPerf - kept : null;
+      const cls = /^swing(-p[12])?$/.test(beatId) ? 'swing' : 'frame';
+      rows.push({ exchangeId: rec.id, path: rec.path, beatId, cls, deltaMs: Number(hit[2]), reason, keptPerf: kept ?? null, firedPerf: truth.beat ? truth.beat.firedPerf : null, truthPerf: truth.truthPerf, truthSource: truth.source, offMs });
+    }
+  }
+  // WI-5b-R5: a reverse move a consumer could not follow (`revertfail:<n>` per exchange, n > 0 only) is counted like a chord split
+  const revertFailures = exchanges.reduce((sum, rec) => sum + (Array.isArray(rec.marks) ? rec.marks : []).reduce((a, m) => {
+    const hit = /^revertfail:(\d+)$/.exec(String(m[0]));
+    return a + (hit ? Number(hit[1]) : 0);
+  }, 0), 0);
+  return { rows, unparsed, reported, unreported, noTruth: rows.filter((r) => r.offMs === null).length, revertFailures };
+}
+
+/**
+ * The veto gate (fixed mode): the instrument reported on every exchange, every `veto:` mark parsed, the vetoes whose truth could not
+ * be derived stay within VETO_NO_TRUTH_MAX_SHARE, and:
+ *   FRAME beats (contact-<k>, clash, parry: the beat IS a video frame): no vetoed beat ended more than VETO_DRIFT_MAX_MS from its truth
+ *     (round 3's rule, unchanged);
+ *   DERIVED beats (start, exert, swing, swing-p1/p2, koCall: a lead or lag from a contact; never judged before round 4, round 3 dropped
+ *     their marks): judged as their own stratum against the A5 truth with the spec's swing target (G2 / WI-5: |median| <= 25, p95 <= 40,
+ *     FIXED.swingMedian / swingP95). Their truth inherits the contact frame's presentation, including a dropped frame right at the
+ *     contact (measured: two dropped frames before a contact put its truth 41 ms after the clock's own time), which a whoosh that
+ *     started ~100 ms before cannot follow; that is the same tolerance the swing rows of the audio run are held to.
+ */
+export function judgeVetoes(v) {
+  if (!v) return { ok: false, detail: 'veto report not supplied' };
+  if (!Array.isArray(v.unparsed)) return { ok: false, detail: 'the veto report has no `unparsed` list (an analysis that does not check every mark is not a pass)' };
+  const off = v.rows.filter((r) => r.cls !== 'swing' && r.offMs !== null && Math.abs(r.offMs) > VETO_DRIFT_MAX_MS);
+  const derived = absStats(v.rows.filter((r) => r.cls === 'swing' && r.offMs !== null).map((r) => r.offMs));
+  const derivedOk = derived.n === 0 || (derived.median <= FIXED.swingMedian && derived.p95 <= FIXED.swingP95 && derived.max <= VETO_SWING_MAX_MS);
+  const reverseOk = (v.revertFailures ?? 0) === 0;
+  const noTruth = v.rows.filter((r) => r.offMs === null);
+  const noTruthMax = Math.floor(VETO_NO_TRUTH_MAX_SHARE * v.rows.length);
+  const ok = v.unreported === 0 && v.reported > 0 && v.unparsed.length === 0 && off.length === 0 && derivedOk && reverseOk && noTruth.length <= noTruthMax;
+  const deltas = v.rows.map((r) => `${r.beatId} ${r.deltaMs > 0 ? '+' : ''}${r.deltaMs}${r.reason ? ` ${r.reason}` : ''} (off ${r.offMs === null ? 'n/a' : r1(r.offMs)})`);
+  return {
+    ok,
+    detail: `${v.rows.length} veto(es)${deltas.length ? `: ${deltas.slice(0, 8).join(', ')}${deltas.length > 8 ? ', ...' : ''}` : ''}; frame-rule beats (contact, clash, parry, start, exert, koCall): ${off.length} ended > ${VETO_DRIFT_MAX_MS} ms from their truth; swings (|median| <= ${FIXED.swingMedian}, p95 <= ${FIXED.swingP95}, max <= ${VETO_SWING_MAX_MS}): ${derived.n ? `|median| ${r1(derived.median)}, p95 ${r1(derived.p95)}, max ${r1(derived.max)}, n=${derived.n}` : 'none'}${derivedOk ? '' : ' FAILS'}; failed reverse moves ${v.revertFailures ?? 0}${reverseOk ? '' : ' FAILS'}; ${noTruth.length} with no derivable truth (bound ${noTruthMax} = floor(${VETO_NO_TRUTH_MAX_SHARE} x ${v.rows.length}))${noTruth.length ? `: ${noTruth.slice(0, 4).map((r) => `${r.beatId} ex ${r.exchangeId}`).join(', ')}` : ''}; ${v.unparsed.length} unparseable veto mark(s)${v.unparsed.length ? `: ${v.unparsed.slice(0, 4).map((u) => u.label).join(', ')}` : ''}; veto report on ${v.reported} exchanges${v.unreported ? `, ABSENT on ${v.unreported} (an instrument that does not report vetoes is not a pass)` : ''}`,
+  };
+}
+
+/**
+ * WI-5b-R6 (ruling 2): HELD exchanges. A clip that presented no frame by its anchor deadline HOLDS the exchange's beats (the conductor
+ * no longer runs them on the nominal timeline); the FE marks every held beat `held:<beatId>:<ms>` and every exchange
+ * `heldExpired:<n>` (n = beats that ran SILENT because the hold expired; 0 included, so "none" differs from "not reported").
+ * A held beat is measured against its OWN truth like any beat (its sound is in the strata of the audio run; here its FIRE time against
+ * its frame: the frame rule, VETO_DRIFT_MAX_MS). An EXPIRED hold is never on time: any n > 0 fails the gate.
+ */
+export const HELD_MARK_RE = /^held:([A-Za-z0-9-]+):(-?\d+)$/;
+export const HELD_EXPIRED_RE = /^heldExpired:(\d+)$/;
+export function holdRows(exchanges) {
+  const rows = [];
+  const unparsed = [];
+  let reported = 0;
+  let unreported = 0;
+  let expired = 0;
+  const expiredIn = [];
+  for (const rec of exchanges) {
+    const marks = Array.isArray(rec.marks) ? rec.marks : [];
+    const ex = marks.map((m) => HELD_EXPIRED_RE.exec(String(m[0]))).filter(Boolean);
+    if (ex.length) {
+      reported += 1;
+      const n = ex.reduce((a, h) => a + Number(h[1]), 0);
+      expired += n;
+      if (n > 0) expiredIn.push(rec.id);
+    } else unreported += 1;
+    const t = exchangeTruth(rec);
+    for (const m of marks) {
+      const label = String(m[0]);
+      if (!label.startsWith('held:')) continue;
+      const hit = HELD_MARK_RE.exec(label);
+      if (!hit) {
+        unparsed.push({ exchangeId: rec.id, label });
+        continue;
+      }
+      const beatId = hit[1];
+      if (!/^contact-\d+$/.test(beatId) && beatId !== 'clash') continue; // the frame beats; the derived ones follow them
+      const truth = beatTruth(rec, t, beatId);
+      const fired = truth.beat && typeof truth.beat.firedPerf === 'number' ? truth.beat.firedPerf : null;
+      const offMs = truth.truthPerf !== null && fired !== null ? fired - truth.truthPerf : null;
+      rows.push({ exchangeId: rec.id, path: rec.path, beatId, heldMs: Number(hit[2]), firedPerf: fired, truthPerf: truth.truthPerf, truthSource: truth.source, offMs });
+    }
+  }
+  return { rows, unparsed, reported, unreported, expired, expiredIn };
+}
+
+/** The hold gate (fixed mode): reported on every exchange, every mark parsed, NO expired hold, every held frame beat with a truth fired
+ *  within VETO_DRIFT_MAX_MS of its frame, and held beats without a derivable truth bounded like the vetoes (VETO_NO_TRUTH_MAX_SHARE). */
+export function judgeHolds(h) {
+  if (!h || !Array.isArray(h.rows) || !Array.isArray(h.unparsed)) return { ok: false, detail: 'hold report not supplied (a run without the heldExpired marks is not a pass)' };
+  const off = h.rows.filter((r) => r.offMs !== null && Math.abs(r.offMs) > VETO_DRIFT_MAX_MS);
+  const noTruth = h.rows.filter((r) => r.offMs === null);
+  const noTruthMax = Math.floor(VETO_NO_TRUTH_MAX_SHARE * h.rows.length);
+  const a = absStats(h.rows.filter((r) => r.offMs !== null).map((r) => r.offMs));
+  const truthBounded = noTruth.length <= noTruthMax;
+  const ok = h.reported > 0 && h.unreported === 0 && h.unparsed.length === 0 && h.expired === 0 && off.length === 0 && truthBounded;
+  return {
+    ok,
+    detail: `${h.rows.length} held frame beat(s) on ${new Set(h.rows.map((r) => r.exchangeId)).size} exchange(s)${a.n ? ` (|fired - frame| median ${r1(a.median)}, max ${r1(a.max)}; held ms max ${Math.max(...h.rows.map((r) => r.heldMs))})` : ''}; ${off.length} fired > ${VETO_DRIFT_MAX_MS} ms from their frame; EXPIRED (silent) beats ${h.expired}${h.expired ? ` on exchange(s) ${h.expiredIn.slice(0, 6).join(', ')} FAILS (an expired hold is never on time)` : ''}; ${noTruth.length} with no derivable truth (bound ${noTruthMax}); ${h.unparsed.length} unparseable held mark(s); hold report on ${h.reported} exchanges${h.unreported ? `, ABSENT on ${h.unreported} (not a pass)` : ''}`,
+  };
+}
+
+/**
+ * The refinement's moves (cause `refine`), each judged at its bound time against its beat's truth: errBefore = (new time - delta) -
+ * truth, errAfter = new time - truth. Only beats with rVFC truth are judged (contact-<k>, clash); every `moved:` mark must parse.
+ */
+export function refineRows(exchanges) {
+  const rows = [];
+  const unparsed = [];
+  let reported = 0;
+  for (const rec of exchanges) {
+    const marks = Array.isArray(rec.marks) ? rec.marks : [];
+    if (marks.some((m) => /^vetoes:\d+$/.test(String(m[0])))) reported += 1;
+    const t = exchangeTruth(rec);
+    for (const m of marks) {
+      const label = String(m[0]);
+      if (!label.startsWith('moved:')) continue;
+      const hit = MOVED_MARK_RE.exec(label);
+      if (!hit) {
+        unparsed.push({ exchangeId: rec.id, label });
+        continue;
+      }
+      if (hit[2] !== 'refine') continue;
+      const beatId = hit[1];
+      if (!/^contact-\d+$/.test(beatId) && beatId !== 'clash') continue; // the pre-contact beats follow contact 0 (not the estimate itself)
+      const truth = beatTruth(rec, t, beatId);
+      if (truth.truthPerf === null || !isRvfc(truth.source) || typeof m[2] !== 'number') continue;
+      const delta = Number(hit[3]);
+      const errAfter = m[2] - truth.truthPerf;
+      const errBefore = errAfter - delta;
+      rows.push({ exchangeId: rec.id, path: rec.path, beatId, deltaMs: delta, errBefore, errAfter });
+    }
+  }
+  return { rows, unparsed, reported };
+}
+
+/** The refinement-direction gate (ruling WI-5b-R4). See REFINE_MIN_N. */
+export function judgeRefines(r) {
+  if (!r || !Array.isArray(r.rows) || !Array.isArray(r.unparsed)) return { ok: false, detail: 'refinement report not supplied' };
+  const toward = r.rows.filter((x) => Math.abs(x.errAfter) < Math.abs(x.errBefore) - 0.5).length;
+  const away = r.rows.filter((x) => Math.abs(x.errAfter) > Math.abs(x.errBefore) + 0.5).length;
+  const before = median(r.rows.map((x) => Math.abs(x.errBefore)));
+  const after = median(r.rows.map((x) => Math.abs(x.errAfter)));
+  // A run whose first anchors needed little correction makes few moves (measured: 117 in one visual run, 6 in the next, on the same
+  // code). The DIRECTION is judged (PASS or FAIL) only on >= REFINE_MIN_N moves. Fewer moves are NOT a pass of the direction: they are
+  // reported as not judged (`judged: false`, an INFO line), unless they already lean the wrong way (more away than toward, or a larger
+  // median |error| after), which FAILS at any n. An unparseable move mark FAILS at any n.
+  const enough = r.rows.length >= REFINE_MIN_N;
+  const leansWrong = away > toward || (r.rows.length > 0 && !(after !== null && before !== null && after <= before));
+  const by = (k) => r.rows.filter((x) => (k === 'clash' ? x.beatId === 'clash' : k === 'i0' ? x.beatId === 'contact-0' : /^contact-[1-9]/.test(x.beatId)));
+  // WI-5b-R7 (second opinion MED4): the i >= 1 refinement (its own estimator: the post-resume frames) is gated ON ITS OWN once it has
+  // >= REFINE_MIN_N moves, so a pooled majority from contact 0 cannot hide an i >= 1 estimator that moves beats away from their frames
+  const i1 = by('i>=1');
+  const i1Toward = i1.filter((x) => Math.abs(x.errAfter) < Math.abs(x.errBefore) - 0.5).length;
+  const i1Away = i1.filter((x) => Math.abs(x.errAfter) > Math.abs(x.errBefore) + 0.5).length;
+  const i1Before = median(i1.map((x) => Math.abs(x.errBefore)));
+  const i1After = median(i1.map((x) => Math.abs(x.errAfter)));
+  const i1Judged = i1.length >= REFINE_MIN_N;
+  const i1Ok = !i1Judged || (i1Toward > i1Away && i1After !== null && i1Before !== null && i1After <= i1Before);
+  const ok = r.unparsed.length === 0 && i1Ok && (enough ? toward > away && after !== null && before !== null && after <= before : !leansWrong);
+  const judged = enough || !ok;
+  const part = (k) => { const xs = by(k); return `${k} n=${xs.length} toward ${xs.filter((x) => Math.abs(x.errAfter) < Math.abs(x.errBefore) - 0.5).length} away ${xs.filter((x) => Math.abs(x.errAfter) > Math.abs(x.errBefore) + 0.5).length}`; };
+  return {
+    ok,
+    judged,
+    toward,
+    away,
+    detail: `${judged ? '' : `NOT JUDGED (${r.rows.length} < ${REFINE_MIN_N} moves, none leaning the wrong way; the direction is not proven by this run): `}${r.rows.length} refinement moves judged at their bound time (need >= ${REFINE_MIN_N}): toward the truth ${toward}, away ${away}; median |error| before ${r1(before)} -> after ${r1(after)} ms; ${part('i0')}, ${part('i>=1')}, ${part('clash')}; i>=1 on its own: ${i1Judged ? `JUDGED (n=${i1.length} >= ${REFINE_MIN_N}): toward ${i1Toward} away ${i1Away}, median |error| ${r1(i1Before)} -> ${r1(i1After)}${i1Ok ? '' : ' FAILS'}` : `not judged alone (n=${i1.length} < ${REFINE_MIN_N})`}; ${r.unparsed.length} unparseable move mark(s)`,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -628,7 +1043,7 @@ export function liveness(exchanges) {
         if (b.final && rec.roundEnding) koFinals += 1;
       }
     }
-    if (rec.outcomeKind === 'hit' && rec.move === 'block') parries += 1;
+    if (rec.outcomeKind === 'hit' && rec.move === 'block' && !(rec.path === 'clipHit' && rec.clips[0]?.state === 'special')) parries += 1;
   }
   return { contacts, contactsI1, clashes, koFinals, parries, reduced };
 }
@@ -641,6 +1056,17 @@ export function livenessFailures(l, min = LIVENESS_MIN) {
 }
 
 /** Liveness counted on MEASURED pairs only: rows with rVFC truth AND an attributed onset (reduced rows: nominal truth). */
+/**
+ * A CHORD COUNTS ONCE (WI-5b fix round): a KO final's impact row and KO row rest on ONE onset. The KO stratum keeps it; the contact row
+ * resting on the same onset leaves the statistics (it is not dropped as a beat: presence was judged per slot). measuredPairs counts
+ * distinct onsets. Rows without an onset tag (older dumps) are kept as they were.
+ */
+export function countChordsOnce(rows) {
+  const koOnsets = new Set(rows.filter((r) => r.slot === 'ko' && typeof r.onsetCtxS === 'number').map((r) => `${r.exchangeId}|${r.onsetCtxS}`));
+  return rows.filter((r) => !(r.slot === 'contact' && typeof r.onsetCtxS === 'number' && koOnsets.has(`${r.exchangeId}|${r.onsetCtxS}`)));
+}
+const distinctOnsets = (rs) => new Set(rs.map((x, k) => (typeof x.onsetCtxS === 'number' ? `${x.exchangeId}|${x.onsetCtxS}` : `row${k}`))).size;
+
 export function livenessMeasured(rows) {
   const r = rows.filter((x) => isRvfc(x.source));
   return {
@@ -650,7 +1076,7 @@ export function livenessMeasured(rows) {
     koFinals: r.filter((x) => x.slot === 'ko').length,
     parries: r.filter((x) => x.slot === 'parry').length,
     reduced: rows.filter((x) => x.path === 'reduced').length,
-    measuredPairs: r.length,
+    measuredPairs: distinctOnsets(r),
   };
 }
 
@@ -677,11 +1103,14 @@ export const STRATA = Object.freeze(['clipHit contact', 'KO final', 'clash', 'pa
  * input: { rows, missingCue, missingOnset, share (clipTruthShare), swingRows, swingVia, stray }.
  * Dispatch / css / clamped rows are counted and reported, never judged for ERROR: they cannot rescue a failing stratum.
  * They are, however, judged for PRESENCE: every demanded beat (any truth source) needs a cue and an onset.
- * stray: { total, inExchanges: [{ exchangeId, n }], outside, reattackOnly, tagged } summed over the run-A sessions.
+ * stray: { total, inExchanges: [{ exchangeId, n }], outside, reattackOnly, tagged, swingTotal? } summed over the run-A sessions
+ * (swingTotal = stray SWING-tap events inside exchange windows, WI-5b fix round 3; a summary without it is an older driver: not a pass).
+ * vetoes: the vetoRows() summary of the run (WI-5b fix round 3); omitted = not a pass (the instrument must report).
+ * refines: the refineRows() summary of the run (WI-5b-R4); omitted = not a pass (the direction of the refinement must be shown live).
  */
-export function judgeFixed({ rows, missingCue, missingOnset, share, swingRows: sw = [], swingVia = 'any', stray = null }) {
+export function judgeFixed({ rows, missingCue, missingOnset, share, swingRows: sw = [], swingVia = 'any', stray = null, vetoes = null, refines = null, chordSplits = null, holds = null }) {
   const checks = [];
-  const add = (name, ok, detail) => checks.push({ name, ok, detail });
+  const add = (name, ok, detail, info = false) => checks.push({ name, ok, detail, info });
   add('rVFC truth share of clipHit contacts >= 80%', share.share >= RVFC_SHARE_MIN, `${(share.share * 100).toFixed(1)}% (${share.clipHit.rvfc} rVFC, ${share.clipHit.missing} missing-truth, ${share.clipHit.clamped} clamped)`);
   const cl = share.clash ?? { rvfc: 0, missing: 0, clamped: 0 };
   const clashShare = share.clashShare ?? (cl.rvfc + cl.missing ? cl.rvfc / (cl.rvfc + cl.missing) : 0);
@@ -690,7 +1119,7 @@ export function judgeFixed({ rows, missingCue, missingOnset, share, swingRows: s
   const clAll = cl.rvfc + cl.missing + cl.clamped;
   add(`clamped share of ALL clash beats <= ${CLASH_CLAMPED_MAX * 100}% (the rVFC share above excludes clamped beats from its denominator)`, clAll > 0 && cl.clamped / clAll <= CLASH_CLAMPED_MAX,
     `${cl.clamped}/${clAll} = ${clAll ? ((cl.clamped / clAll) * 100).toFixed(1) : 'n/a'}%`);
-  const judged = rows.filter((r) => (isRvfc(r.source) || r.path === 'reduced') && stratumOf(r) !== 'other');
+  const judged = countChordsOnce(rows.filter((r) => (isRvfc(r.source) || r.path === 'reduced') && stratumOf(r) !== 'other'));
   const notJudged = rows.length - judged.length;
   for (const name of STRATA) {
     const errs = judged.filter((r) => stratumOf(r) === name).map((r) => r.err);
@@ -714,8 +1143,21 @@ export function judgeFixed({ rows, missingCue, missingOnset, share, swingRows: s
   const strayN = stray ? stray.total : null;
   add('no stray onset and no attribution resting only on a re-attack, in any exchange (onset tags must be present)', !!stray && stray.tagged === true && stray.total === 0 && stray.reattackOnly === 0,
     stray ? `${stray.total} stray (${stray.inExchanges.length} exchanges carry one, ${stray.outside} outside every exchange), ${stray.reattackOnly} re-attack-only attributions dropped, onset tags ${stray.tagged ? 'present' : 'ABSENT (the dump predates WI-5a: not a pass)'}` : `not supplied (${strayN})`);
+  const swingStray = stray && typeof stray.swingTotal === 'number' ? stray.swingTotal : null;
+  add('no stray SWING: every swing-tap event inside an exchange window is claimed by a swing cue (a split whoosh\'s second lobe is a stray)', swingStray === 0,
+    swingStray === null ? 'stray swings not counted (the driver predates fix round 3: not a pass)' : `${swingStray} stray swing(s)${swingStray && Array.isArray(stray.swingList) ? `: ${stray.swingList.slice(0, 6).map((s) => `exchange ${s.exchangeId} peak ${r1(s.peakPerf)}`).join(', ')}` : ''}`);
+  const vj = judgeVetoes(vetoes);
+  // WI-5b-R5: a chord the scheduler moved partly and could not put back (stats.chordSplits, summed over the run): must be 0, and reported
+  add('no chord split (scheduler.recommitChord could always put a failed chord back)', chordSplits === 0, chordSplits === null ? 'chordSplits not reported (a run without the counter is not a pass)' : `${chordSplits} chord split(s)`);
+  add(`vetoed re-commits reported and parsed: no vetoed FRAME beat ended > ${VETO_DRIFT_MAX_MS} ms from its video truth, vetoed DERIVED beats (swing, exert, ...) within the swing target`, vj.ok, vj.detail);
+  const rj = judgeRefines(refines);
+  add(`the refinement moves beats TOWARD their rVFC truth (>= ${REFINE_MIN_N} moves, toward > away, median |error| not worse)`, rj.ok, rj.detail, !rj.judged);
+  const hj = judgeHolds(holds);
+  add(`held exchanges (WI-5b-R6): no hold EXPIRED (silent is never on time), every held frame beat within ${VETO_DRIFT_MAX_MS} ms of its frame, reported on every exchange`, hj.ok, hj.detail);
   const sl = swingLiveness(sw, swingVia);
-  add(`swing liveness (N6, required from WI-5): >= ${FIXED.swingMin} measured swings, >= 1 with c0r < ${FIXED.shortC0rMs} ms`, sl.measured >= FIXED.swingMin && sl.short >= 1, `${sl.measured} measured, ${sl.short} short`);
+  add(`swing liveness (N6, required from WI-5): >= ${FIXED.swingMin} measured swings, >= ${FIXED.swingShortMin} with c0r < ${FIXED.shortC0rMs} ms`, sl.measured >= FIXED.swingMin && sl.short >= FIXED.swingShortMin, `${sl.measured} measured, ${sl.short} short`);
+  const ss = absStats(sw.filter((r) => isRvfc(r.source) && (swingVia === 'any' || r.via === swingVia) && r.c0rMs !== null && r.c0rMs < FIXED.shortC0rMs).map((r) => r.err));
+  add(`SHORT swings (c0r < ${FIXED.shortC0rMs} ms) as their own row: |median| <= ${FIXED.swingMedian}, p95 <= ${FIXED.swingP95} ms`, ss.n >= FIXED.swingShortMin && ss.median <= FIXED.swingMedian && ss.p95 <= FIXED.swingP95, `|median| ${r1(ss.median)}, p95 ${r1(ss.p95)}, max ${r1(ss.max)}, n=${ss.n}`);
   const se = absStats(sw.filter((r) => isRvfc(r.source) && (swingVia === 'any' || r.via === swingVia)).map((r) => r.err));
   add(`swing error vs contact truth: |median| <= ${FIXED.swingMedian}, p95 <= ${FIXED.swingP95} ms`, se.n > 0 && se.median <= FIXED.swingMedian && se.p95 <= FIXED.swingP95, `|median| ${r1(se.median)}, p95 ${r1(se.p95)}, n=${se.n}`);
   return { pass: checks.every((c) => c.ok), checks, notJudged };
@@ -851,7 +1293,10 @@ export function selfTest() {
   is('control FAILS with too few contacts', !hitstopControl(synthCtl(100).slice(0, 3)).ok);
 
   // ---- fixed-mode judgement: dispatch rows cannot rescue, a missing i=0 onset fails ----
-  const cleanStray = () => ({ total: 0, inExchanges: [], outside: 0, reattackOnly: 0, tagged: true });
+  const cleanStray = () => ({ total: 0, inExchanges: [], outside: 0, reattackOnly: 0, tagged: true, swingTotal: 0, swingList: [] });
+  const cleanVetoes = () => ({ rows: [], unparsed: [], reported: 12, unreported: 0 });
+  const cleanHolds = () => ({ rows: [], unparsed: [], reported: 12, unreported: 0, expired: 0, expiredIn: [] });
+  const cleanRefines = () => ({ rows: Array.from({ length: 12 }, (_, k) => ({ exchangeId: 700 + k, beatId: k % 3 === 2 ? 'clash' : `contact-${k % 2}`, deltaMs: 10, errBefore: -14, errAfter: -4 })), unparsed: [], reported: 12 });
   const healthy = () => {
     const rs = [];
     let id = 0;
@@ -864,11 +1309,11 @@ export function selfTest() {
     add(12, { slot: 'parry', source: 'rvfc-90' });
     add(12, { slot: 'ko' });
     add(12, { path: 'reduced', source: 'nominal' });
-    const swing = Array.from({ length: 16 }, (_, k) => ({ source: 'rvfc', via: 'synth', c0rMs: k < 2 ? 120 : 600, err: k % 2 ? 5 : -5 }));
+    const swing = Array.from({ length: 16 }, (_, k) => ({ source: 'rvfc', via: 'synth', c0rMs: k < 3 ? 120 : 600, err: k % 2 ? 5 : -5 }));
     return {
       rows: rs, missingCue: [], missingOnset: [],
       share: { share: 0.95, clipHit: { rvfc: 95, missing: 5, clamped: 0 }, clash: { rvfc: 12, missing: 1, clamped: 0 }, clashShare: 12 / 13 },
-      swingRows: swing, stray: cleanStray(),
+      swingRows: swing, stray: cleanStray(), vetoes: cleanVetoes(), refines: cleanRefines(), chordSplits: 0, holds: cleanHolds(),
     };
   };
   const failed = (j, prefix) => j.checks.some((c) => !c.ok && c.name.startsWith(prefix));
@@ -901,6 +1346,12 @@ export function selfTest() {
   const hw2 = healthy();
   hw2.swingRows = hw2.swingRows.map((r) => ({ ...r, c0rMs: 600 }));
   is('no swing with c0r < 150 fails', !judgeFixed(hw2).pass);
+  const hwTwo = healthy();
+  hwTwo.swingRows = hwTwo.swingRows.map((r, k) => ({ ...r, c0rMs: k < 2 ? 120 : 600 }));
+  is('two short swings fail the liveness (>= 3 required); three pass it', failed(judgeFixed(hwTwo), 'swing liveness') && !failed(judgeFixed(healthy()), 'swing liveness'));
+  const hwLate = healthy();
+  hwLate.swingRows = hwLate.swingRows.map((r, k) => (k < 3 ? { ...r, err: 47 } : r)).concat(Array.from({ length: 60 }, (_, k) => ({ source: 'rvfc', via: 'synth', c0rMs: 600, err: k % 2 ? 5 : -5 })));
+  is('three short swings at +47 ms FAIL their own row although the pooled swing row passes (one row cannot hide the other)', failed(judgeFixed(hwLate), 'SHORT swings') && !failed(judgeFixed(hwLate), 'swing error vs contact truth'));
   const hw3 = healthy();
   hw3.swingRows = hw3.swingRows.map((r) => ({ ...r, source: 'clamped-beat' }));
   is('swings judged on clamped/dispatch truth do not count', !judgeFixed(hw3).pass);
@@ -1052,6 +1503,235 @@ export function selfTest() {
   is('removing an unsupported link removes everything that rested on it', brokenChain.matched.length === 0 && brokenChain.reattackOnly.length === 2);
   const elsewhere = attributeOnsets([smack, cueAt('o#1', 'contact', 31, 8000)], [oPrimary, oSmack, { ctxS: 31.006, perf: 8006, reattack: false, prevCtxS: null }]);
   is('a re-attack is supported only by the onset it FOLLOWS: another attributed onset elsewhere does not rescue it', elsewhere.matched.length === 1 && elsewhere.matched[0].cue.cueId === 'o#1' && elsewhere.reattackOnly.length === 1, JSON.stringify([elsewhere.matched.length, elsewhere.reattackOnly.length]));
+  // ---- CHORDS (WI-5b): co-timed cues share ONE onset ----
+  const koImpact = cueAt('ko-impact', 'contact', 40, 9000);
+  const koSweet = cueAt('ko-sweet', 'koSweet', 40, 9000);
+  const oKo = { ctxS: 40.006, perf: 9006, reattack: false, prevCtxS: null };
+  const koStarts = [{ kind: 'contact', startCtx: 40 }, { kind: 'koSweet', startCtx: 40 }]; // the backend's own start log
+  const chord = attributeOnsets([koImpact, koSweet], [oKo], { starts: koStarts });
+  is('a chord (impact + koSweet at one instant) is attributed as a unit: both cues share the one onset, nothing stray', chord.matched.length === 2 && chord.unmatchedCues.length === 0 && chord.strayOnsets === 0 && chord.matched.every((m) => m.onset === oKo));
+  // (both members in the backend start log, so ONLY the chord window can refuse the second one: mutant CH1)
+  const apart = attributeOnsets([koImpact, cueAt('ko-late', 'koSweet', 40.03, 9030)], [oKo], { starts: [{ kind: 'contact', startCtx: 40 }, { kind: 'koSweet', startCtx: 40.03 }] });
+  is('two cues 30 ms apart are NOT a chord: the one onset serves one cue, the other is unmatched', apart.matched.length === 1 && apart.unmatchedCues.length === 1, JSON.stringify([apart.matched.length, apart.unmatchedCues.length]));
+  const chordTwo = attributeOnsets([koImpact, koSweet], [oKo, { ctxS: 40.0065, perf: 9006.5, reattack: false, prevCtxS: null }], { starts: koStarts });
+  is('a chord takes ONE onset: a second onset at the same instant stays a stray (two sounds where one was scheduled)', chordTwo.matched.length === 2 && chordTwo.strayOnsets === 1);
+  const koRec = { id: 77, path: 'clipHit', outcomeKind: 'hit', move: 'strike', roundEnding: true, hitstopMs: 120, windowMs: 2400, beginPerf: 8000, shield: false,
+    clips: [{ side: 'p1', fighterId: 'x', state: 'attack_strike', take: 0, url: 'u', contactsClipMs: [2000], frames: [[0.02, 8010, 8005], [2.0, 9000, 8995]] }],
+    beats: [{ index: 0, kind: 'contact', nominalMs: 1000, final: true, clamped: false, firedPerf: 9000, rafPerf: 9010 }] };
+  const koRows = audioRows([koRec], [koImpact, koSweet], [oKo], koStarts);
+  is('a KO final served by an impact + koSweet chord and ONE onset: a contact row AND a KO row, nothing missing, nothing stray', koRows.rows.length === 2 && koRows.rows.some((r) => r.slot === 'contact') && koRows.rows.some((r) => r.slot === 'ko') && koRows.missingOnset.length === 0 && koRows.missingCue.length === 0 && koRows.strayOnsets === 0, JSON.stringify([koRows.rows.map((r) => r.slot), koRows.missingOnset.length, koRows.missingCue.length, koRows.strayOnsets]));
+  const koMasked = audioRows([koRec], [koImpact, koSweet], [oKo], [{ kind: 'contact', startCtx: 40 }]);
+  is('CH-MASK the KO layer logged but NOT in the backend start log: its sibling\'s onset does not credit it (KO slot missing onset)', koMasked.missingOnset.length === 1 && koMasked.missingOnset[0].slot === 'ko' && koMasked.rows.length === 1, JSON.stringify([koMasked.missingOnset.map((m) => m.slot), koMasked.rows.length]));
+  const koNoLog = audioRows([koRec], [koImpact, koSweet], [oKo]);
+  is('CH-OLD a dump with no start log credits ONE chord member only (never both on one onset)', koNoLog.rows.length === 1 && koNoLog.missingOnset.length === 1);
+  is('CH-ONCE a chord counts once: the strata keep the KO row only, and measuredPairs counts one onset', countChordsOnce(koRows.rows).map((r) => r.slot).join() === 'ko' && livenessMeasured(koRows.rows).measuredPairs === 1, JSON.stringify([countChordsOnce(koRows.rows).map((r) => r.slot), livenessMeasured(koRows.rows).measuredPairs]));
+  const koMuted = audioRows([koRec], [koImpact, koSweet], [], koStarts);
+  is('the same KO with NO onset: both slots are missing onsets (a chord is never heard without an onset)', koMuted.missingOnset.length === 2 && koMuted.rows.length === 0);
+  // ---- CHORD CREDIT, fix round 3 (verifier MED): EVERY member needs its own start record, matched by cue id or consumed by kind ----
+  const koImpactOnly = audioRows([koRec], [koImpact, koSweet], [oKo], [{ kind: 'koSweet', startCtx: 40 }]);
+  is('CH-M0 the IMPACT (member 0) never started, the KO layer did: the impact is the missing onset, the KO row stands', koImpactOnly.missingOnset.length === 1 && koImpactOnly.missingOnset[0].slot === 'contact' && koImpactOnly.rows.length === 1 && koImpactOnly.rows[0].slot === 'ko', JSON.stringify([koImpactOnly.missingOnset.map((m) => m.slot), koImpactOnly.rows.map((r) => r.slot)]));
+  const koReversed = audioRows([koRec], [koSweet, koImpact], [oKo], [{ kind: 'koSweet', startCtx: 40 }]);
+  is('CH-M0b the same with the log order reversed (koSweet logged first): still the impact that is missing', koReversed.missingOnset.length === 1 && koReversed.missingOnset[0].slot === 'contact');
+  const sib = { ...koImpact, cueId: 'contact-0/p2/hurtMaterial' }; // a same-KIND sibling (with samples: the defender's material)
+  const twoContacts = attributeOnsets([koImpact, sib], [oKo], { starts: [{ kind: 'contact', startCtx: 40 }] });
+  is('CH-COUNT one `contact` start record credits ONE of two same-kind chord members, never both', twoContacts.matched.length === 1 && twoContacts.unmatchedCues.length === 1, JSON.stringify([twoContacts.matched.length, twoContacts.unmatchedCues.length]));
+  const twoContactsBoth = attributeOnsets([koImpact, sib], [oKo], { starts: [{ kind: 'contact', startCtx: 40 }, { kind: 'contact', startCtx: 40 }] });
+  is('CH-COUNT2 two `contact` start records credit both', twoContactsBoth.matched.length === 2);
+  const byId = attributeOnsets([koImpact, sib], [oKo], { starts: [{ kind: 'contact', startCtx: 40, cueId: 'contact-0/p2/hurtMaterial' }] });
+  is('CH-ID a start record that names a cue id credits THAT member only (the impact, unnamed, stays unmatched)', byId.matched.length === 1 && byId.matched[0].cue === sib && byId.unmatchedCues[0] === koImpact, JSON.stringify(byId.matched.map((m) => m.cue.cueId)));
+  const byIdWrong = attributeOnsets([koImpact, koSweet], [oKo], { starts: [{ kind: 'contact', startCtx: 40, cueId: 'contact-0/p1/strikeImpact' }, { kind: 'koSweet', startCtx: 40, cueId: 'contact-0/global/koSweet' }] });
+  is('CH-ID2 start records with cue ids that are NOT these cues credit nobody (kind alone no longer suffices once an id is present)', byIdWrong.matched.length === 0 && byIdWrong.unmatchedCues.length === 2, JSON.stringify([byIdWrong.matched.length]));
+  const loneCue = attributeOnsets([koImpact], [oKo], { starts: [] });
+  is('CH-LONE a lone cue (a group of one) needs no start record: its onset is its evidence', loneCue.matched.length === 1);
+  // the measured shape (sync3 run, gargoyle special KO): the two re-committed members started 14 us apart, each with its own record
+  const usA = { ...koImpact, ctxStart: 29.646577, intendedPerf: 32716 };
+  const usB = { ...koSweet, ctxStart: 29.646563, intendedPerf: 32716 };
+  const usOn = { ctxS: 29.6527, perf: 32722.1, reattack: false, prevCtxS: null };
+  const us = attributeOnsets([usA, usB], [usOn], { starts: [{ kind: 'contact', startCtx: 29.646577 }, { kind: 'koSweet', startCtx: 29.646563 }] });
+  is('CH-US chord members started 14 us apart (two ctxAt reads in one re-commit) are both credited by their own start records', us.matched.length === 2 && us.unmatchedCues.length === 0, JSON.stringify([us.matched.length, us.unmatchedCues.map((c) => c.cueId)]));
+  // ---- RE-COMMITTED CUES (WI-5b): a stopped source's entry never takes the onset ----
+  const rcOld = { ...cueAt('contact-0/p1/strikeImpact', 'contact', 24.8938, 28473), loggedPerf: 28300, recommitted: false };
+  const rcNew = { ...cueAt('contact-0/p1/strikeImpact', 'contact', 24.9025, 28482), loggedPerf: 28413, recommitted: true };
+  const rcOnset = { ctxS: 24.9088, perf: 28488.3, reattack: false, prevCtxS: null };
+  const rc = attributeOnsets([rcOld, rcNew], [rcOnset]);
+  is('RC1 a re-committed cue supersedes its stopped predecessor: the onset goes to the LIVE entry, nothing unmatched', rc.matched.length === 1 && rc.matched[0].cue === rcNew && rc.unmatchedCues.length === 0, JSON.stringify([rc.matched.map((m) => m.cue.intendedPerf), rc.unmatchedCues.length]));
+  const rcRec = { id: 88, path: 'clipHit', outcomeKind: 'hit', move: 'strike', roundEnding: false, hitstopMs: 100, windowMs: 2000, beginPerf: 27500, shield: false,
+    clips: [{ side: 'p1', fighterId: 'x', state: 'attack_strike', take: 0, url: 'u', contactsClipMs: [1900], frames: [[0.02, 27530, 27525], [1.9, 28490, 28485]] }],
+    beats: [{ index: 0, kind: 'contact', nominalMs: 950, final: true, clamped: false, firedPerf: 28482, rafPerf: 28490 }] };
+  const rcRows = audioRows([rcRec], [rcOld, rcNew], [rcOnset]);
+  is('RC2 through audioRows: the moved contact is a measured row (not a missing onset) and the stale entry is not an extra cue', rcRows.rows.length === 1 && rcRows.missingOnset.length === 0 && rcRows.unassignedCues.length === 0, JSON.stringify([rcRows.rows.length, rcRows.missingOnset.length, rcRows.unassignedCues.length]));
+  const rcFar = { ...rcOld, loggedPerf: 28413 - SUPERSEDE_WINDOW_MS - 1 };
+  is('RC3 the same cue id in ANOTHER exchange (logged > the window earlier) is not superseded', liveCues([rcFar, rcNew]).length === 2);
+  const rcRefused = { ...rcNew, disposition: 'drop-stale', ctxStart: null };
+  is('RC4 a REFUSED re-commit (drop, no source) supersedes nothing: the old source still plays', liveCues([rcOld, rcRefused]).includes(rcOld));
+  const rc2 = { ...rcNew, cueId: rcNew.cueId, loggedPerf: 28450, ctxStart: 24.91, intendedPerf: 28490 };
+  is('RC5 a chain of re-commits keeps only the last', JSON.stringify(liveCues([rcOld, rcNew, rc2]).map((c) => c.loggedPerf)) === JSON.stringify([28450]));
+  // ---- RC6 (fix round 3, verifier MAJOR): CONSECUTIVE exchanges, each re-committing the SAME cue id, logged < 3 s apart, through audioRows ----
+  {
+    const mkEx = (id, A) => ({ id, path: 'clipHit', outcomeKind: 'hit', move: 'strike', roundEnding: false, hitstopMs: 100, windowMs: 2000, beginPerf: A, shield: false,
+      clips: [{ side: 'p1', fighterId: 'x', state: 'attack_strike', take: 0, url: 'u', contactsClipMs: [1900], frames: [[0.02, A + 30, A + 25], [1.9, A + 990, A + 985]] }],
+      beats: [{ index: 0, kind: 'contact', nominalMs: 950, final: true, clamped: false, firedPerf: A + 982, rafPerf: A + 990 }] });
+    const id = 'contact-0/p1/strikeImpact';
+    const pair = (A, ctx) => [
+      { ...cueAt(id, 'contact', ctx, A + 973), loggedPerf: A + 800, recommitted: false },
+      { ...cueAt(id, 'contact', ctx + 0.009, A + 982), loggedPerf: A + 913, recommitted: true },
+    ];
+    const N = 27500;
+    const exA = mkEx(201, N);
+    const exB = mkEx(202, N + 1500); // the next exchange begins 1.5 s later: its re-commit is logged 1.5 s after exchange A's live entry
+    const log = [...pair(N, 24.8), ...pair(N + 1500, 26.3)];
+    const onsetsAB = [{ ctxS: 24.815, perf: N + 988, reattack: false, prevCtxS: null }, { ctxS: 26.315, perf: N + 1500 + 988, reattack: false, prevCtxS: null }];
+    const once = liveCues(log);
+    const twice = liveCues(once);
+    is('RC6a the premise: liveCues is NOT idempotent on consecutive re-commits (a second pass drops exchange A\'s live entry)', once.length === 2 && twice.length === 1, JSON.stringify([once.length, twice.length]));
+    const ab = audioRows([exA, exB], log, onsetsAB);
+    is('RC6 two consecutive exchanges, each with a re-committed contact 0: TWO measured rows, no missing onset, no stray (liveCues applied once)', ab.rows.length === 2 && ab.missingOnset.length === 0 && ab.strayOnsets === 0 && ab.unassignedCues.length === 0, JSON.stringify([ab.rows.length, ab.missingOnset.length, ab.strayOnsets, ab.unassignedCues.length]));
+    is('RC6b attributeOnsets returns the live set it attributed against (2 of the 4 entries)', attributeOnsets(log, onsetsAB).live.length === 2);
+  }
+  // ---- CLASH SWINGS (WI-5b, A5): each side's whoosh against its OWN first contact ----
+  {
+    const A = 20000;
+    const fr = (c0ms) => [[0.02, A + 10, A + 5], [c0ms / 1000, A + c0ms / CLIP_RATE, A + c0ms / CLIP_RATE - 5]];
+    const clashRec = { id: 99, path: 'clipClash', outcomeKind: 'clash', move: 'strike', roundEnding: false, hitstopMs: 260, windowMs: 1800, beginPerf: A, shield: false,
+      clips: [{ side: 'p1', fighterId: 'fast', state: 'attack_strike', take: 0, url: 'a', contactsClipMs: [600], frames: fr(600) }, { side: 'p2', fighterId: 'slow', state: 'attack_strike', take: 0, url: 'b', contactsClipMs: [2000], frames: fr(2000) }],
+      beats: [{ index: 0, kind: 'clash', nominalMs: 1000, final: true, clamped: false, firedPerf: A + 1000, rafPerf: A + 1008 }] };
+    const sCue = (side, peak) => ({ cueId: `swing-${side}/${side}/strikeWhoosh`, kind: 'swing', intendedPerf: peak, ctxStart: peak / 1000 - 0.04, syncMs: 40, rate: 1, via: 'synth', disposition: 'schedule', loggedPerf: A });
+    const sw = (peak) => ({ onsetCtxS: peak / 1000 - 0.04, peakCtxS: peak / 1000, peak: 0.1, onsetPerf: peak - 40, peakPerf: peak });
+    // A5: p1 (contact frame at A+300) peaks at A+240; p2 (contact = clash at A+1000) peaks at A+940
+    const cr = swingRows([clashRec], [sCue('p1', A + 240), sCue('p2', A + 940)], [sw(A + 240), sw(A + 940)]);
+    is('SW1 a clash swing is judged against its OWN side\'s first contact (A5): both whooshes on their beats read ~0', cr.length === 2 && cr.every((r) => Math.abs(r.err) < 1e-6), JSON.stringify(cr.map((r) => r.err)));
+    const crBad = swingRows([clashRec], [sCue('p1', A + 940)], [sw(A + 940)]);
+    is('SW2 control: the fast side whooshing at the CLASH instead of its own blow reads +700 (late), not 0', crBad.length === 1 && Math.abs(crBad[0].err - 700) < 1e-6, JSON.stringify(crBad.map((r) => r.err)));
+    const crOld = swingRows([clashRec], [{ ...sCue('p1', A + 940), cueId: 'swing#1' }], [sw(A + 940)]);
+    is('SW3 a cue id with no side keeps the G2 rule (clash truth - 60)', crOld.length === 1 && Math.abs(crOld[0].err) < 1e-6);
+    // A5's min(): a CLAMPED clash (the beat itself is the truth, earlier than the slow side's frame) pulls that side's whoosh to clash - 60
+    const clampedClash = { ...clashRec, id: 100, beats: [{ ...clashRec.beats[0], clamped: true, firedPerf: A + 640 }] };
+    const cc = swingRows([clampedClash], [sCue('p2', A + 580)], [sw(A + 580)]);
+    is('SW4 a clamped clash bounds the slow side at clash - 60 (A5 min), even though its own frame comes later', cc.length === 1 && Math.abs(cc[0].err) < 1e-6 && cc[0].source === 'clamped-beat', JSON.stringify(cc.map((r) => [r.err, r.source])));
+    // ---- STRAY SWINGS (fix round 3, verifier MAJOR): a split whoosh's second lobe, unclaimed inside the window, is a stray ----
+    const split = swingAnalysis([clashRec], [sCue('p1', A + 240)], [sw(A + 240), sw(A + 340)]);
+    is('SS3 one swing cue, TWO swing-tap events in the window: one row (on time) and ONE stray swing in that exchange', split.rows.length === 1 && split.stray.length === 1 && split.stray[0].exchangeId === 99, JSON.stringify([split.rows.length, split.stray.length]));
+    const outside = swingAnalysis([clashRec], [sCue('p1', A + 240)], [sw(A + 240), sw(A + 9000)]);
+    is('SS3b an unclaimed swing OUTSIDE every exchange window (a calibration whoosh) is not a stray swing', outside.stray.length === 0);
+    is('SS3c swingRows is the rows of swingAnalysis', swingRows([clashRec], [sCue('p1', A + 240)], [sw(A + 240)]).length === 1);
+    is('SS3d fixed mode fails on one stray swing, and when stray swings were not counted at all', failed(judgeFixed({ ...healthy(), stray: { ...cleanStray(), swingTotal: 1, swingList: split.stray } }), 'no stray SWING') && failed(judgeFixed({ ...healthy(), stray: { ...cleanStray(), swingTotal: undefined } }), 'no stray SWING') && !failed(judgeFixed(healthy()), 'no stray SWING'));
+  }
+  // ---- VETOES (fix round 3, second opinion MED): reported through the probe marks; a kept beat far from its truth fails ----
+  {
+    const V = 60000;
+    const vRec = (id, marks, truthShiftMs = 0) => ({ id, path: 'clipHit', outcomeKind: 'hit', move: 'throw', roundEnding: false, hitstopMs: 100, windowMs: 2000, beginPerf: V, shield: false,
+      clips: [{ side: 'p1', fighterId: 'x', state: 'attack_throw', take: 0, url: 'u', contactsClipMs: [1917, 2208], frames: [[0.02, V + 10, V + 5], [1.917, V + 958, V + 950], [2.208, V + 1204 + truthShiftMs, V + 1200 + truthShiftMs]] }],
+      beats: [{ index: 0, kind: 'contact', nominalMs: 958, final: false, clamped: false, firedPerf: V + 958, rafPerf: V + 965 }, { index: 1, kind: 'contact', nominalMs: 1204, final: true, clamped: false, firedPerf: V + 1204, rafPerf: V + 1210 }],
+      marks });
+    const okV = vetoRows([vRec(301, [['veto:contact-1:40', 1, V + 1150], ['vetoes:1', 0, V + 1300]], 12)]);
+    is('VT0 a veto mark joins its beat: delta +40, kept time 12 ms from the truth, reported', okV.rows.length === 1 && okV.rows[0].beatId === 'contact-1' && okV.rows[0].deltaMs === 40 && Math.abs(okV.rows[0].offMs - 12) < 1e-9 && okV.reported === 1 && okV.unreported === 0, JSON.stringify(okV));
+    is('VT1 a vetoed beat 12 ms from its truth passes the veto gate', judgeVetoes(okV).ok);
+    const farV = vetoRows([vRec(302, [['veto:contact-1:60', 1, V + 1150], ['vetoes:1', 0, V + 1300]], 41)]);
+    is('VT2 a vetoed beat 41 ms from its truth FAILS the veto gate (40 is the limit)', !judgeVetoes(farV).ok && judgeVetoes(vetoRows([vRec(303, [['veto:contact-1:60', 1, V + 1150], ['vetoes:1', 0, V + 1300]], 40)])).ok);
+    const noReport = vetoRows([vRec(304, [])]);
+    is('VT3 an exchange WITHOUT the vetoes summary mark (an instrument that does not report) fails the gate', noReport.unreported === 1 && !judgeVetoes(noReport).ok);
+    is('VT4 judgeFixed carries the veto gate: a healthy set passes it, a 41 ms veto fails it, an omitted report fails it', !failed(judgeFixed(healthy()), 'vetoed re-commits') && failed(judgeFixed({ ...healthy(), vetoes: farV }), 'vetoed re-commits') && failed(judgeFixed({ ...healthy(), vetoes: null }), 'vetoed re-commits'));
+    const clashV = vetoRows([clashRec(305, mkFrames(1000), mkFrames(1040), { marks: [['veto:clash:-12', 0, 1100], ['vetoes:1', 0, 1300]] })]);
+    is('VT5 a clash veto joins the clash beat (its truth is the later of the two frames)', clashV.rows.length === 1 && clashV.rows[0].beatId === 'clash' && clashV.rows[0].truthPerf !== null, JSON.stringify(clashV.rows));
+    is('VETO_DRIFT_MAX_MS is declared at 40', VETO_DRIFT_MAX_MS === 40);
+    // ---- WI-5b-R4 (D): every mark parses; a pre-contact beat is judged against its OWN truth; no-truth vetoes are bounded ----
+    const swingV = vetoRows([clashRec(306, mkFrames(1000), mkFrames(1040), { marks: [['veto:swing-p1:12:refused', 0, 1185], ['vetoes:1', 0, 1300]] })]);
+    const sp1 = swingV.rows[0];
+    is('VT6 a CLASH SWING veto (swing-p1, the round-3 regex dropped it) parses and is judged against its own side\'s swing truth (A5), kept time = the mark\'s perf', swingV.rows.length === 1 && swingV.unparsed.length === 0 && sp1.beatId === 'swing-p1' && sp1.reason === 'refused' && sp1.keptPerf === 1185 && sp1.truthPerf !== null && Math.abs(sp1.offMs - (sp1.truthPerf - 1185)) < 1e-9, JSON.stringify(swingV.rows));
+    const bad = vetoRows([vRec(307, [['veto:contact-1:40', 1, V + 1150], ['veto:swing-p9:4:refused', 0, V + 1], ['veto:contact-1:abc', 1, V + 2], ['vetoes:3', 0, V + 1300]], 12)]);
+    is('VT7 an UNPARSEABLE veto mark (unknown beat id, no number) is listed and FAILS the gate; the twin without it passes', bad.unparsed.length === 2 && !judgeVetoes(bad).ok && judgeVetoes(vetoRows([vRec(308, [['veto:contact-1:40', 1, V + 1150], ['vetoes:1', 0, V + 1300]], 12)])).ok, JSON.stringify(bad.unparsed));
+    // a clipHit SWING veto: truth = contact-0 truth (V+958) - 60 = V+898; kept 50 ms early fails, kept 10 ms early passes
+    const swFar = vetoRows([vRec(309, [['veto:swing:15:refused', 0, V + 848], ['vetoes:1', 0, V + 1300]])]);
+    const swNear = vetoRows([vRec(310, [['veto:swing:15:refused', 0, V + 888], ['vetoes:1', 0, V + 1300]])]);
+    is('VT8 a pre-contact (swing) veto is judged against contact-0 truth - 60: kept 50 ms early FAILS, 10 ms early passes', Math.abs(swFar.rows[0].offMs - 50) < 1e-9 && !judgeVetoes(swFar).ok && Math.abs(swNear.rows[0].offMs - 10) < 1e-9 && judgeVetoes(swNear).ok, JSON.stringify([swFar.rows[0], swNear.rows[0]]));
+    // a veto on a beat whose frames were never shown: no truth -> its own row, bounded (floor(0.1 x n))
+    const blind = { ...vRec(311, [['veto:contact-1:40:refused', 1, V + 1204], ['vetoes:1', 0, V + 1300]]), clips: [{ side: 'p1', fighterId: 'x', state: 'attack_throw', take: 0, url: 'u', contactsClipMs: [1917, 2208], frames: [[0.02, V + 10, V + 5]] }] };
+    const one = vetoRows([blind]);
+    is('VT9 a veto with no derivable truth is counted (noTruth 1), never passed silently: 1 of 1 FAILS (bound floor(0.1) = 0)', one.noTruth === 1 && one.rows[0].offMs === null && !judgeVetoes(one).ok, JSON.stringify(one));
+    const many = vetoRows([blind, ...Array.from({ length: 9 }, (_, k) => vRec(320 + k, [['veto:contact-1:40:refused', 1, V + 1204], ['vetoes:1', 0, V + 1300]]))]);
+    is('VT10 1 no-truth veto among 10 stays within the bound and passes; a report without the `unparsed` list FAILS', many.noTruth === 1 && judgeVetoes(many).ok && !judgeVetoes({ rows: [], reported: 3, unreported: 0 }).ok, judgeVetoes(many).detail);
+    // DERIVED beats (a swing) are judged as a stratum with the swing target; FRAME beats keep the 40 ms max (VT2 above)
+    const sw = (id, keptEarlyMs) => vRec(id, [['veto:swing:12:refused', 0, V + 898 - keptEarlyMs], ['vetoes:1', 0, V + 1300]]);
+    const mostlyNear = vetoRows([...Array.from({ length: 20 }, (_, k) => sw(500 + k, 16)), sw(530, 49)]); // the live shape: one dropped-frame outlier
+    is('VT11 vetoed DERIVED beats form their own stratum: twenty kept 16 ms early and one 49 ms (a dropped contact frame) pass |median| <= 25, p95 <= 40', judgeVetoes(mostlyNear).ok && mostlyNear.rows.every((r) => r.cls === 'swing'), judgeVetoes(mostlyNear).detail);
+    const tail = vetoRows([...Array.from({ length: 20 }, (_, k) => sw(540 + k, 10)), sw(561, 45), sw(562, 45)]); // under the 50 ms cap: only the p95 can catch it
+    is('VT11b ...but a tail of two at 45 ms among 22 (under the 50 ms max) FAILS the stratum p95 although its median (10) passes; a frame beat is still held to the 40 ms max', !judgeVetoes(tail).ok && okV.rows[0].cls === 'frame' && !judgeVetoes(farV).ok, judgeVetoes(tail).detail);
+    // ---- WI-5b-R5 ruling 4: swings also get the 50 ms max; every non-swing beat (start, exert, koCall too) keeps the 40 ms frame rule ----
+    const tailOne = vetoRows([...Array.from({ length: 20 }, (_, k) => sw(600 + k, 16)), sw(630, 51)]);
+    is('VT15 one vetoed swing 51 ms from its truth FAILS (max cap 50, the impact max) although median and p95 (16) pass; 50 passes', !judgeVetoes(tailOne).ok && judgeVetoes(vetoRows([...Array.from({ length: 20 }, (_, k) => sw(640 + k, 16)), sw(670, 50)])).ok, judgeVetoes(tailOne).detail);
+    // an exert veto: truth = max(anchor, contact-0 truth - 250) = V+708; kept 41 ms early fails the 40 ms frame rule, 40 passes
+    const ex = (id, early) => vRec(id, [['veto:exert:12:refused', 0, V + 708 - early], ['vetoes:1', 0, V + 1300]]);
+    is('VT16 a vetoed EXERT (or start, koCall) keeps the frame-beat rule: 41 ms FAILS, 40 passes (not the swing stratum)', vetoRows([ex(680, 41)]).rows[0].cls === 'frame' && !judgeVetoes(vetoRows([ex(681, 41)])).ok && judgeVetoes(vetoRows([ex(682, 40)])).ok);
+    const rf = (id, n) => vRec(id, [['vetoes:0', 0, V + 1300], [`revertfail:${n}`, 0, V + 1300]]);
+    is('VT17 a reverse move a consumer could not follow (revertfail:1) FAILS the veto gate; revertfail:0 passes', vetoRows([rf(690, 1)]).revertFailures === 1 && !judgeVetoes(vetoRows([rf(691, 1)])).ok && judgeVetoes(vetoRows([rf(692, 0)])).ok);
+    {
+      // WI-5b-R6: the HOLD gate. A held contact fired ON its frame passes; an EXPIRED hold fails at any n; a held contact fired 1.4 s
+      // ahead of its frame (round-5 exchange 1005, had it been marked) fails; an exchange without the report fails.
+      const hRec = (id, marks, firedShift = 0) => { const r = vRec(id, marks); return { ...r, beats: r.beats.map((b) => ({ ...b, firedPerf: b.firedPerf + firedShift })) }; };
+      const onFrame = holdRows([hRec(801, [['held:contact-0:1310', 0, V], ['held:contact-1:1310', 1, V], ['heldExpired:0', 0, V]])]);
+      is('HD1 a held exchange whose contacts fire on their frames passes the hold gate (rows judged against their truth)', onFrame.rows.length === 2 && onFrame.rows.every((r) => r.heldMs === 1310 && r.offMs !== null && Math.abs(r.offMs) <= 2) && judgeHolds(onFrame).ok, judgeHolds(onFrame).detail);
+      const expiredSet = holdRows([hRec(802, [['heldExpired:7', 0, V]])]);
+      is('HD2 an EXPIRED hold fails (silent is never on time), whatever else holds', expiredSet.expired === 7 && expiredSet.reported === 1 && !judgeHolds(expiredSet).ok);
+      const early = holdRows([hRec(803, [['held:contact-0:1310', 0, V], ['heldExpired:0', 0, V]], -1400)]);
+      is('HD3 a held contact fired 1.4 s ahead of its frame fails the frame rule', early.rows.length === 1 && early.rows[0].offMs !== null && early.rows[0].offMs < -1000 && !judgeHolds(early).ok, judgeHolds(early).detail);
+      const absent = holdRows([hRec(804, [['vetoes:0', 0, V]])]);
+      const badMark = holdRows([hRec(805, [['held:contact-0:x', 0, V], ['heldExpired:0', 0, V]])]);
+      is('HD4 an exchange without the heldExpired report fails the hold gate; an unparseable held mark fails', absent.unreported === 1 && !judgeHolds(absent).ok && badMark.unparsed.length === 1 && !judgeHolds(badMark).ok);
+      const noTruthSet = holdRows([{ ...hRec(806, [['held:contact-0:1310', 0, V], ['heldExpired:0', 0, V]]), clips: [] }]);
+      is('HD6 a held contact with no derivable truth is bounded like the vetoes (1 of 1 > floor(0.1 x 1) = 0 fails)', noTruthSet.rows.length === 1 && noTruthSet.rows[0].offMs === null && !judgeHolds(noTruthSet).ok);
+      is('HD5 judgeFixed carries the hold gate: healthy passes, an expired run fails, an omitted report fails', !failed(judgeFixed(healthy()), 'held exchanges') && failed(judgeFixed({ ...healthy(), holds: expiredSet }), 'held exchanges') && failed(judgeFixed({ ...healthy(), holds: null }), 'held exchanges'));
+    }
+    is('CS1 judgeFixed fails a run with a chord split, and a run that does not report the counter; 0 passes', failed(judgeFixed({ ...healthy(), chordSplits: 1 }), 'no chord split') && failed(judgeFixed({ ...healthy(), chordSplits: null }), 'no chord split') && !failed(judgeFixed(healthy()), 'no chord split'));
+    is('VT18 the veto mark accepts the GUARD and SOUNDING reasons and judges them like any veto', vetoRows([vRec(693, [['veto:contact-1:40:guard', 1, V + 1204], ['vetoes:1', 0, V + 1300]])]).rows[0]?.reason === 'guard' && vetoRows([vRec(694, [['veto:swing:12:sounding', 0, V + 888], ['vetoes:1', 0, V + 1300]])]).rows[0]?.reason === 'sounding');
+    // ---- the refinement's direction, judged live (ruling WI-5b-R4) ----
+    const mv = (id, beatId, deltaMs, newTime, truthShift) => vRec(id, [[`moved:${beatId}:refine:${deltaMs.toFixed(1)}`, 0, V + newTime], ['vetoes:0', 0, V + 1300]], truthShift);
+    const towardSet = refineRows(Array.from({ length: 12 }, (_, k) => mv(400 + k, 'contact-1', 10, 1204 + 10, 12))); // truth V+1216: -12 -> -2
+    is('RF0 refinement moves toward the truth (bound time -12 -> -2 ms, n=12) pass the direction gate', towardSet.rows.length === 12 && towardSet.rows.every((x) => Math.abs(x.errBefore + 12) < 1e-9 && Math.abs(x.errAfter + 2) < 1e-9) && judgeRefines(towardSet).ok, judgeRefines(towardSet).detail);
+    const awaySet = refineRows(Array.from({ length: 12 }, (_, k) => mv(420 + k, 'contact-1', 10, 1204 + 10, 0))); // truth V+1204: 0 -> +10
+    is('RF1 refinement moves AWAY from the truth (0 -> +10 ms) FAIL the direction gate', !judgeRefines(awaySet).ok);
+    // WI-5b-R7: the same on CONTACT-0 moves (no i >= 1 rows, so only the pooled direction gate can fail it)
+    const awayC0 = refineRows(Array.from({ length: 12 }, (_, k) => mv(480 + k, 'contact-0', 10, 958 + 10, 0)));
+    is('RF1b contact-0 refinement moves AWAY (0 -> +10 ms, no i >= 1 rows) FAIL the pooled direction gate', awayC0.rows.length === 12 && awayC0.rows.every((x) => x.beatId === 'contact-0') && !judgeRefines(awayC0).ok, judgeRefines(awayC0).detail);
+    // fewer than REFINE_MIN_N moves: the direction is NOT judged (an INFO, never a pass of the direction), unless the handful already leans
+    // the wrong way, which FAILS at any n; no move at all is not judged either
+    const nine = judgeRefines(refineRows(Array.from({ length: 9 }, (_, k) => mv(440 + k, 'contact-1', 10, 1214, 12))));
+    const nineWrong = judgeRefines(refineRows([...Array.from({ length: 4 }, (_, k) => mv(450 + k, 'contact-1', 10, 1214, 12)), ...Array.from({ length: 5 }, (_, k) => mv(455 + k, 'contact-1', 10, 1214, 0))]));
+    const none = judgeRefines(refineRows([vRec(463, [['vetoes:0', 0, V + 1300]])]));
+    {
+      // WI-5b-R7 (MED4): i >= 1 gated on its own at n >= 10. 30 contact-0 moves toward + 10 contact-1 moves AWAY pass the pooled count
+      // (30 vs 10) but FAIL the i >= 1 stratum; the twin (10 contact-1 moves toward) passes; 9 contact-1 away among 30 toward are not
+      // judged alone (pooled verdict only)
+      const c0Toward = Array.from({ length: 30 }, (_, k) => mv(1500 + k, 'contact-0', 10, 958 - 2, -12));
+      const i1Away = Array.from({ length: 10 }, (_, k) => mv(1600 + k, 'contact-1', 10, 1204 + 10, 0));
+      const i1Toward = Array.from({ length: 10 }, (_, k) => mv(1700 + k, 'contact-1', 10, 1214, 12));
+      const mixed = judgeRefines(refineRows([...c0Toward, ...i1Away]));
+      const twin = judgeRefines(refineRows([...c0Toward, ...i1Toward]));
+      const nineAway = judgeRefines(refineRows([...c0Toward, ...i1Away.slice(0, 9)]));
+      is('RF9 the i >= 1 refinement is gated ON ITS OWN at n >= 10: 10 away among 30 contact-0 toward FAILS; 10 toward passes; 9 away is not judged alone', !mixed.ok && /i>=1 on its own: JUDGED.*FAILS/.test(mixed.detail) && twin.ok && nineAway.ok && /not judged alone/.test(nineAway.detail), `${mixed.detail} || ${twin.detail}`);
+    }
+    is('RF2 nine moves all toward: NOT judged (judged false, an INFO line); nine leaning AWAY (5 vs 4) FAIL and count as judged; zero moves: not judged; >= 10 toward: judged PASS', nine.ok && nine.judged === false && !nineWrong.ok && nineWrong.judged === true && none.ok && none.judged === false && judgeRefines(towardSet).judged === true && REFINE_MIN_N === 10, JSON.stringify([nine.judged, nineWrong.judged, none.judged]));
+    is('RF2b judgeFixed marks a not-judged direction as INFO (it never counts as a check passed on evidence) and a leaning-wrong handful as a failure', judgeFixed({ ...healthy(), refines: refineRows(Array.from({ length: 9 }, (_, k) => mv(470 + k, 'contact-1', 10, 1214, 12))) }).checks.some((c) => c.name.startsWith('the refinement moves') && c.info === true && c.ok) && failed(judgeFixed({ ...healthy(), refines: refineRows([...Array.from({ length: 4 }, (_, k) => mv(480 + k, 'contact-1', 10, 1214, 12)), ...Array.from({ length: 5 }, (_, k) => mv(485 + k, 'contact-1', 10, 1214, 0))]) }), 'the refinement moves'));
+    const odd = refineRows([mv(460, 'contact-1', 10, 1214, 12), vRec(461, [['moved:contact-1:guess:10.0', 0, V + 1214], ['vetoes:0', 0, V + 1300]])]);
+    is('RF3 an unparseable move mark is listed and FAILS the gate', odd.unparsed.length === 1 && !judgeRefines({ ...towardSet, unparsed: odd.unparsed }).ok);
+    const other = refineRows([vRec(462, [['moved:contact-1:hitstop:10.0', 0, V + 1214], ['vetoes:0', 0, V + 1300]], 12)]);
+    is('RF4 only cause `refine` is judged (a hitstop re-anchor move is not the refinement)', other.rows.length === 0 && other.unparsed.length === 0);
+    is('RF5 judgeFixed carries the direction gate: healthy passes, an away set fails, an omitted report fails', !failed(judgeFixed(healthy()), 'the refinement moves') && failed(judgeFixed({ ...healthy(), refines: awaySet }), 'the refinement moves') && failed(judgeFixed({ ...healthy(), refines: null }), 'the refinement moves'));
+  }
+  // ---- BLOCK WON BY A SPECIAL (WI-5b): no parry is demanded, and it is not counted as a parry exchange ----
+  {
+    const B = 50000;
+    const mk = (state) => ({ id: 120, path: 'clipHit', outcomeKind: 'hit', move: 'block', roundEnding: true, hitstopMs: 120, windowMs: 2400, beginPerf: B, shield: false,
+      clips: [{ side: 'p2', fighterId: 'g', state, take: 1, url: 'u', contactsClipMs: [1300], frames: [[0.02, B + 10, B + 5], [1.3, B + 650, B + 645]] }],
+      beats: [{ index: 0, kind: 'contact', nominalMs: 650, final: true, clamped: false, firedPerf: B + 650, rafPerf: B + 660 }] });
+    const imp = { cueId: 'contact-0/p2/specialContact', kind: 'contact', intendedPerf: B + 650, ctxStart: 60, syncMs: 0, rate: 1, via: 'synth', disposition: 'schedule', loggedPerf: B };
+    const ko = { ...imp, cueId: 'contact-0/global/koSweet', kind: 'koSweet' };
+    const onset = { ctxS: 60.006, perf: B + 656, reattack: false, prevCtxS: null };
+    const sp = audioRows([mk('special')], [imp, ko], [onset], [{ kind: 'contact', startCtx: 60 }, { kind: 'koSweet', startCtx: 60 }]);
+    is('BC1 a block won by the SPECIAL demands no parry: nothing missing', sp.missingCue.length === 0 && sp.missingOnset.length === 0 && sp.rows.length === 2, JSON.stringify([sp.missingCue.map((m) => m.slot), sp.rows.length]));
+    const plain = audioRows([mk('attack_block')], [imp, ko], [onset]);
+    is('BC2 control: the same exchange as a plain block-counter DOES demand the tink (missing here)', plain.missingCue.some((m) => m.slot === 'parry'));
+    is('BC3 liveness counts a block-counter as a parry exchange, a special block win not', liveness([mk('special')]).parries === 0 && liveness([mk('attack_block')]).parries === 1);
+  }
   const oldDump = attributeOnsets([tink, smack], [{ ctxS: 30.006, perf: 7006 }, { ctxS: 30.096, perf: 7096 }]);
   is('an untagged (pre-WI-5a) dump attributes as before but reports tagged=false', oldDump.matched.length === 2 && oldDump.tagged === false);
   const tinkOnly = calibrationErrors([{ cueId: 't#1', family: 'block', counterCueId: 's#1' }], [tink, smack], [oPrimary], []);

@@ -1,6 +1,6 @@
 // rgc5Audio (AUDIO-SPEC r3 G1). (f) (+ r3.1 E-L2 / N7) was added early in WI-1; WI-2 adds (a) the
 // fightAudio facade contract and (b) the import graph (bottom of this file). Later work items extend
-// this file with cases (c)-(e), (g), (h).
+// this file with cases (c)-(e), (g), (h). WI-5 adds (c) and (d) at the bottom.
 //
 // (f) AST count of <video> elements: parse every src/ui/**/*.tsx with the TypeScript compiler API and
 // count JsxOpeningElement / JsxSelfClosingElement whose tag is `video`. Comments are excluded by
@@ -12,10 +12,24 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path, { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import * as fightAudio from '../audio/fightAudio';
 import { audioCueLogForTests, setAudioBackendForTests } from '../audio/engine';
-import type { AudioBackend, SourceHandle } from '../audio/scheduler';
+import type { AudioBackend, AudioScheduler, CueOptions, CueVoice, ScheduleResult, ScopeHandle, SourceHandle } from '../audio/scheduler';
+import type { CueKind } from '../audio/cues';
+import { FORBIDDEN_RE } from '../audio/tooling/diffGuard';
+import type { ExchangeOutcome, MatchState, Move } from '../engine/fightEngine';
+import type { FighterDef } from '../characters/types';
+import type { FIGHTERS as FIGHTER_REGISTRY } from '../characters';
+import type { CampaignAudioFacts, ExchangeFacts } from '../fight/exchangeFacts';
+import { exchangeFactsFrom } from '../fight/exchangeFacts';
+import type { ExchangeConductor } from '../fight/exchangeConductor';
+import type { ExchangeAudioArgs, FighterId } from './useExchangeAudio';
+import type { Beat, BeatKind, ExchangePlan, PlanPath, Side as PlanSide } from '../fight/exchangePlan';
+import type { FighterState } from '../characters/types';
+import { AUDIO_VIEW_KEYS, cuesForSelection, HIGHLIGHT_ATTR, MIN_VISIBLE_OPACITY, selectionChangesFrom, SELECTION_HIGHLIGHTS, SFX_CUES, toAudioView } from '../audio/gameAudio';
+import type { AudioMode, AudioPhase, AudioSource, AudioView } from '../audio/gameAudio';
+import type { FightController, Mode as ProviderMode, Phase as ProviderPhase } from '../provider/fightProvider';
 
 interface VideoFinding {
   file: string;
@@ -445,5 +459,388 @@ describe('rgc5 (b): the audio import graph has no money, campaign, outcome-RNG o
     expect(params).not.toMatch(/gain|intensity|volume|vol\b|level|amp/i);
     // positive control: the same check flags a gain parameter
     expect('scope, cueId, atPerf, voice, kind, gainDb: number').toMatch(/gain|intensity|volume|vol\b|level|amp/i);
+  });
+});
+
+// =================================================================================================
+// WI-5: (c) the forbidden-identifier scan, (d) the exact closed glue types.
+// (h) (musicSceneFor / ambienceFor arity) lands with WI-8's director.ts, which does not exist yet.
+// =================================================================================================
+
+// ---- (c) forbidden-identifier scan --------------------------------------------------------------
+//
+// The regex is G5's (one definition, shared with the diff guard). Scanned: src/audio/** (minus tooling/), src/fight/**
+// and the glue files, FULL text (comments included: prose is code here too). The ONLY exemptions, each by EXACT token
+// and place, never by whole file:
+//   E1  fightAudio.ts: the identifiers `playStakeCommit` and `playPayout` (the export names, spec G1 (c)).
+//   E2  choreoConsts.ts: the verbatim-moved WI-1 block (ruling 2026-10-02), as the exact (line, token) hits it holds:
+//       the words of its prose and the CSS easing name SETTLE_EASE. A new hit, or the same token on another line, fails.
+//   E3  the cue-log field `recommitted` (exact whole token, case-sensitive): G2 names the field, the sync driver keys its
+//       de-dup on it, and it means "moved by a re-commit". Resolution chosen over a rename: the spec field name stays.
+//       `committed` on its own, or any longer word containing it (`recommittedStake`), is still a hit.
+//   (WI-5 renamed the conductor's own `committed` vocabulary to `binding` instead of exempting it.)
+
+const GLUE_FILES = ['useExchangeAudio.ts', 'useAudioDirector.ts', 'useVideoFrameSampler.ts'].map((f) => path.join(SRC, 'ui', f)).filter((f) => existsSync(f));
+const CHOREO_FILE = path.join(FIGHT_DIR, 'choreoConsts.ts');
+const FIGHT_AUDIO_FILE = path.join(AUDIO_DIR, 'fightAudio.ts');
+const GAME_AUDIO_FILE = path.join(AUDIO_DIR, 'gameAudio.ts');
+/** E2: the exact hits of the moved block (choreoConsts.ts lines 1-69 at WI-1). */
+const CHOREO_EXEMPT: ReadonlyArray<readonly [number, string]> = [
+  [16, 'committed'],
+  [22, 'SETTLE'],
+  [32, 'committed'],
+  [48, 'SETTLE'],
+  [50, 'SETTLE'],
+  [66, 'stake'],
+  [66, 'streak'],
+];
+
+interface VocabHit {
+  file: string;
+  line: number;
+  token: string;
+  word: string;
+  /** The whole line (E4 is scoped by its exact text, not by a line number that moves). */
+  lineText: string;
+}
+
+function vocabHits(file: string, text: string): VocabHit[] {
+  const out: VocabHit[] = [];
+  const re = new RegExp(FORBIDDEN_RE.source, 'gi');
+  text.split(/\r?\n/).forEach((l, i) => {
+    for (const m of l.matchAll(re)) {
+      const at = m.index ?? 0;
+      const left = /\w*$/.exec(l.slice(0, at))?.[0] ?? '';
+      const right = /^\w*/.exec(l.slice(at + m[0].length))?.[0] ?? '';
+      out.push({ file, line: i + 1, token: m[0], word: left + m[0] + right, lineText: l });
+    }
+  });
+  return out;
+}
+
+function exempt(h: VocabHit): boolean {
+  if (h.file === FIGHT_AUDIO_FILE && (h.word === 'playStakeCommit' || h.word === 'playPayout')) return true;
+  if (h.file === CHOREO_FILE && h.line <= 69 && CHOREO_EXEMPT.some(([l, t]) => l === h.line && t === h.token)) return true;
+  if (h.word === 'recommitted') return true;
+  // E4 (WI-5b-R4): gameAudio.ts mirrors the provider's Phase union (pinned equal by (d')); one member is the wager screen's phase NAME.
+  // Exactly that line text, that word, that file: the same word anywhere else in the file (a field, a comment) is still a hit.
+  if (h.file === GAME_AUDIO_FILE && h.word === 'stake' && h.lineText === "  | 'stake'") return true;
+  return false;
+}
+
+describe('rgc5 (c): no money / streak / receipt vocabulary in the audio path', () => {
+  const files = [...listTs(AUDIO_DIR, (p) => p === path.join(AUDIO_DIR, 'tooling')), ...listTs(FIGHT_DIR, () => false), ...GLUE_FILES];
+
+  it('liveness: the scanned set holds the audio, fight and glue modules this WI touches', () => {
+    const names = files.map((f) => path.relative(SRC, f).split(path.sep).join('/'));
+    for (const want of ['audio/cues.ts', 'audio/soundsets.ts', 'audio/scheduler.ts', 'audio/fightAudio.ts', 'fight/exchangeConductor.ts', 'fight/exchangePlan.ts', 'fight/exchangeFacts.ts', 'fight/choreoConsts.ts', 'ui/useExchangeAudio.ts', 'ui/useVideoFrameSampler.ts']) {
+      expect(names).toContain(want);
+    }
+    expect(names.some((n) => n.startsWith('audio/tooling/'))).toBe(false);
+  });
+
+  it('every file is clean outside the four exact exemptions', () => {
+    const hits = files.flatMap((f) => vocabHits(f, readFileSync(f, 'utf8')));
+    expect(hits.length).toBeGreaterThan(0); // the exemptions are real hits: the scan really read the files
+    expect(hits.filter((h) => !exempt(h)).map((h) => `${path.relative(SRC, h.file)}:${h.line} ${h.word}`)).toEqual([]);
+    // every exemption is still USED (a stale exemption is a hole waiting to be filled)
+    const used = hits.filter(exempt);
+    expect(used.filter((h) => h.file === CHOREO_FILE)).toHaveLength(CHOREO_EXEMPT.length);
+    expect(used.filter((h) => h.file === FIGHT_AUDIO_FILE).map((h) => h.word).sort()).toEqual(['playPayout', 'playStakeCommit']);
+    expect(used.some((h) => h.word === 'recommitted')).toBe(true);
+    expect(used.filter((h) => h.file === GAME_AUDIO_FILE).map((h) => h.lineText)).toEqual(["  | 'stake'"]);
+  });
+
+  it('positive controls: the scanner flags each forbidden word (any case); the exemptions do not reach past their exact token and place', () => {
+    for (const src of ['const x = committedStakeRef.current;', 'bal = balanceLamports;', 'if (r.receipt) {}', 'const big = 10n;', 'multBps', 'streakLen', 'settleMatch()', 'PAYOUT', 'bigint']) {
+      expect(vocabHits('/x/fixture.ts', src).filter((h) => !exempt(h)).length, src).toBeGreaterThan(0);
+    }
+    // E3 is the exact token only
+    expect(vocabHits('/x/f.ts', 'e.recommitted').filter((h) => !exempt(h))).toEqual([]);
+    expect(vocabHits('/x/f.ts', 'recommittedStake').filter((h) => !exempt(h)).length).toBeGreaterThan(0);
+    expect(vocabHits('/x/f.ts', 'const committed = 1;').filter((h) => !exempt(h)).length).toBe(1);
+    // E4 is gameAudio.ts and the exact union-member line only
+    expect(vocabHits(GAME_AUDIO_FILE, "  | 'stake'").filter((h) => !exempt(h))).toEqual([]);
+    expect(vocabHits(GAME_AUDIO_FILE, '  readonly stakeLamports: number;').filter((h) => !exempt(h)).length).toBe(2); // stake + lamports
+    expect(vocabHits(GAME_AUDIO_FILE, "  | 'stake' // and the payout").filter((h) => !exempt(h)).length).toBe(2);
+    expect(vocabHits('/x/other.ts', "  | 'stake'").filter((h) => !exempt(h)).length).toBe(1);
+    // E1 is fightAudio.ts and the two export names only
+    expect(vocabHits(FIGHT_AUDIO_FILE, 'export function playStakeCommitLoud(): void {}').filter((h) => !exempt(h)).length).toBe(1);
+    expect(vocabHits('/x/other.ts', 'export function playPayout(): void {}').filter((h) => !exempt(h)).length).toBe(1);
+    // E2 is the exact (line, token) pairs of choreoConsts.ts
+    const pad = (n: number, s: string): string => `${'\n'.repeat(n - 1)}${s}`;
+    expect(vocabHits(CHOREO_FILE, pad(16, '// committed')).filter((h) => !exempt(h))).toEqual([]);
+    expect(vocabHits(CHOREO_FILE, pad(17, '// committed')).filter((h) => !exempt(h)).length).toBe(1);
+    expect(vocabHits(CHOREO_FILE, pad(16, '// stake')).filter((h) => !exempt(h)).length).toBe(1);
+    expect(vocabHits(CHOREO_FILE, pad(75, '// committed')).filter((h) => !exempt(h)).length).toBe(1);
+  });
+});
+
+// ---- (d) exact type equality of the closed glue shapes (checked by tsc: expectTypeOf is type-level) ----------------
+
+/** The A1 / B shapes, written out here as the frozen reference. */
+interface ClosedExchangeFacts {
+  readonly outcome: ExchangeOutcome;
+  readonly clashMove: Move | null;
+  readonly roundEnding: boolean;
+  readonly absorb: 'none' | 'shield' | 'bulk';
+  readonly guarded: boolean;
+  readonly reduced: boolean;
+  readonly p1Def: FighterDef;
+  readonly p2Def: FighterDef;
+}
+interface ClosedCampaignAudioFacts {
+  readonly absorbed: boolean;
+  readonly defenseKind: 'shield' | 'bulk' | null;
+  readonly guarded: boolean;
+}
+interface ClosedExchangeAudioArgs {
+  conductor: ExchangeConductor;
+  p1Id: keyof typeof FIGHTER_REGISTRY;
+  p2Id: keyof typeof FIGHTER_REGISTRY;
+}
+/** WI-5b fix round: the plan the audio reads (cuesForPlan) is a closed, value-free shape too. */
+interface ClosedBeat {
+  readonly id: string;
+  readonly kind: BeatKind;
+  readonly clock: PlanSide | 'stage';
+  readonly clipMs: number | null;
+  readonly nominalMs: number;
+  readonly index: number;
+  readonly final: boolean;
+  readonly heavy: boolean;
+  readonly clamped?: boolean;
+}
+interface ClosedExchangePlan {
+  readonly path: PlanPath;
+  readonly hitstopMs: number;
+  readonly windowMs: number;
+  readonly attacker: PlanSide | null;
+  readonly defender: PlanSide | null;
+  readonly move: Move | null;
+  readonly roundEnding: boolean;
+  readonly absorb: 'none' | 'shield';
+  readonly attackerState: FighterState | null;
+  readonly attackerTake: number;
+  readonly defenderState: FighterState;
+  readonly defenderTake: number;
+  readonly specialUrl: string | null;
+  readonly beats: readonly Beat[];
+  readonly accumulateHitstop: boolean;
+  readonly clashState: FighterState | null;
+  readonly clashTakes: Readonly<Record<PlanSide, number>> | null;
+  readonly firstContactMs: Readonly<Record<PlanSide, number | null>>;
+}
+/** True when `bigint` occurs in T or in any property type, up to 4 levels down. */
+type HasBigint<T, D extends unknown[] = []> = D['length'] extends 4
+  ? false
+  : [T] extends [bigint]
+    ? true
+    : T extends object
+      ? true extends { [K in keyof T]-?: HasBigint<T[K], [...D, 0]> }[keyof T]
+        ? true
+        : false
+      : false;
+
+describe('rgc5 (d): the glue arguments are exact, closed, value-free types', () => {
+  it('ExchangeFacts, CampaignAudioFacts, ExchangeAudioArgs and the exchangeFactsFrom parameters equal the frozen shapes (both directions)', () => {
+    expectTypeOf<ExchangeFacts>().toEqualTypeOf<ClosedExchangeFacts>();
+    expectTypeOf<ClosedExchangeFacts>().toEqualTypeOf<ExchangeFacts>();
+    expectTypeOf<CampaignAudioFacts>().toEqualTypeOf<ClosedCampaignAudioFacts>();
+    expectTypeOf<ClosedCampaignAudioFacts>().toEqualTypeOf<CampaignAudioFacts>();
+    expectTypeOf<ExchangeAudioArgs>().toEqualTypeOf<ClosedExchangeAudioArgs>();
+    expectTypeOf<ClosedExchangeAudioArgs>().toEqualTypeOf<ExchangeAudioArgs>();
+    expectTypeOf<FighterId>().toEqualTypeOf<keyof typeof FIGHTER_REGISTRY>();
+    expectTypeOf<Parameters<typeof exchangeFactsFrom>>().toEqualTypeOf<[MatchState, ExchangeOutcome, CampaignAudioFacts, boolean, FighterDef, FighterDef]>();
+    expectTypeOf<ReturnType<typeof exchangeFactsFrom>>().toEqualTypeOf<ExchangeFacts>();
+    expect(typeof exchangeFactsFrom).toBe('function'); // a runtime anchor: the type checks above run under tsc
+  });
+
+  it('none of them carries a bigint, and scheduleCue has exactly (scope, cueId, atPerf, voice, kind, options?) with a level-free options type', () => {
+    expectTypeOf<HasBigint<ExchangeFacts>>().toEqualTypeOf<false>();
+    expectTypeOf<HasBigint<CampaignAudioFacts>>().toEqualTypeOf<false>();
+    expectTypeOf<HasBigint<Omit<ExchangeAudioArgs, 'conductor'>>>().toEqualTypeOf<false>();
+    // WI-5b fix round: the plan (all cuesForPlan sees) is exact and bigint-free
+    expectTypeOf<ExchangePlan>().toEqualTypeOf<ClosedExchangePlan>();
+    expectTypeOf<ClosedExchangePlan>().toEqualTypeOf<ExchangePlan>();
+    expectTypeOf<Beat>().toEqualTypeOf<ClosedBeat>();
+    expectTypeOf<HasBigint<ExchangePlan>>().toEqualTypeOf<false>();
+    expectTypeOf<HasBigint<Beat>>().toEqualTypeOf<false>();
+    // @ts-expect-error a plan with a value field is not the closed plan
+    expectTypeOf<ExchangePlan & { tier: number }>().toEqualTypeOf<ClosedExchangePlan>();
+    expectTypeOf<Parameters<AudioScheduler['scheduleCue']>>().toEqualTypeOf<[ScopeHandle, string, number, CueVoice, CueKind, CueOptions?]>();
+    expectTypeOf<ReturnType<AudioScheduler['scheduleCue']>>().toEqualTypeOf<ScheduleResult>();
+    expectTypeOf<keyof CueOptions>().toEqualTypeOf<'contact0Perf' | 'slot' | 'owner'>();
+    // positive controls of the type checks themselves (each line is a tsc error WITHOUT its directive)
+    // @ts-expect-error a stake field breaks the closed args
+    expectTypeOf<ExchangeAudioArgs & { stake: bigint }>().toEqualTypeOf<ClosedExchangeAudioArgs>();
+    // @ts-expect-error a bigint is seen by HasBigint
+    expectTypeOf<HasBigint<{ a: { b: bigint } }>>().toEqualTypeOf<false>();
+    // @ts-expect-error a gain parameter breaks the scheduleCue tuple
+    expectTypeOf<[ScopeHandle, string, number, CueVoice, CueKind, CueOptions?, number?]>().toEqualTypeOf<Parameters<AudioScheduler['scheduleCue']>>();
+    expect(true).toBe(true);
+  });
+});
+
+// ---- (d') WI-5b-R4: the ONE view the UI hands to audio is closed and value-free, pinned key-for-key ----------------------------
+/** The frozen reference shape of AudioView (src/audio/gameAudio.ts). Adding ANY field (a stake, a multiplier, a receipt) fails tsc here. */
+interface ClosedAudioView {
+  readonly phase: ProviderPhase;
+  readonly mode: ProviderMode | null;
+  readonly pickLocked: boolean;
+}
+interface ClosedAudioSource {
+  readonly phase: ProviderPhase;
+  readonly mode: ProviderMode | null;
+  readonly playerPick: { readonly locked: boolean };
+}
+
+describe("rgc5 (d'): toAudioView / AudioView, the UI's only door to sound (WI-5b-R4)", () => {
+  it('AudioView, AudioSource and toAudioView equal the frozen shapes (both directions); the phase / mode unions mirror the provider exactly', () => {
+    expectTypeOf<AudioView>().toEqualTypeOf<ClosedAudioView>();
+    expectTypeOf<ClosedAudioView>().toEqualTypeOf<AudioView>();
+    expectTypeOf<AudioSource>().toEqualTypeOf<ClosedAudioSource>();
+    expectTypeOf<ClosedAudioSource>().toEqualTypeOf<AudioSource>();
+    expectTypeOf<AudioPhase>().toEqualTypeOf<ProviderPhase>();
+    expectTypeOf<AudioMode>().toEqualTypeOf<ProviderMode>();
+    expectTypeOf<Parameters<typeof toAudioView>>().toEqualTypeOf<[AudioSource]>();
+    expectTypeOf<ReturnType<typeof toAudioView>>().toEqualTypeOf<AudioView>();
+    expectTypeOf<keyof AudioView>().toEqualTypeOf<'phase' | 'mode' | 'pickLocked'>();
+    expectTypeOf<HasBigint<AudioView>>().toEqualTypeOf<false>();
+    expectTypeOf<HasBigint<AudioSource>>().toEqualTypeOf<false>();
+    // the provider's controller is accepted structurally (the FE call compiles) although the parameter type cannot NAME a money field
+    expectTypeOf<FightController>().toMatchTypeOf<AudioSource>();
+    // positive controls of the type pin (each line is a tsc error WITHOUT its directive)
+    // @ts-expect-error a stake field breaks the closed view
+    expectTypeOf<AudioView & { stake: bigint }>().toEqualTypeOf<ClosedAudioView>();
+    // @ts-expect-error a multiplier (a number, not a bigint) breaks it too: the key set itself is pinned, not only bigint-freedom
+    expectTypeOf<AudioView & { multBps: number }>().toEqualTypeOf<ClosedAudioView>();
+    // @ts-expect-error a source that could read the balance is not the closed source
+    expectTypeOf<AudioSource & { balanceLamports: bigint }>().toEqualTypeOf<ClosedAudioSource>();
+    expect(AUDIO_VIEW_KEYS).toEqual(['phase', 'mode', 'pickLocked']);
+  });
+
+  it('runtime: toAudioView copies exactly the three keys, whatever money the controller carries, and no value is a bigint', () => {
+    const ctl = { phase: 'charSelect', mode: 'cpu', playerPick: { locked: false, move: null }, stakeLamports: 25_000_000n, balanceLamports: 10n ** 9n, receipt: { payout: 1n } } as const;
+    const v = toAudioView(ctl);
+    expect(Object.keys(v).sort()).toEqual([...AUDIO_VIEW_KEYS].sort());
+    expect(v).toEqual({ phase: 'charSelect', mode: 'cpu', pickLocked: false });
+    expect(Object.values(v).some((x) => typeof x === 'bigint')).toBe(false);
+    expect(JSON.stringify(v)).not.toMatch(/stake|balance|receipt|payout/i);
+    // the view is a fresh object: it never hands the controller (or a reference into it) on
+    expect(v).not.toBe(ctl);
+    expect(toAudioView({ phase: 'picking', mode: null, playerPick: { locked: true } })).toEqual({ phase: 'picking', mode: null, pickLocked: true });
+  });
+
+  // WI-5b-R5 ruling 3: the tick is derived from the SAME state that renders the visible highlight (the tile's class), never from aria-pressed
+  const T = 'fr-select-tile';
+  const SEL = 'fr-select-tile fr-select-selected';
+  const ch = (oldClass: string | null, newClass: string | null, over: Partial<{ region: string | null; visible: boolean; tile: boolean }> = {}) => ({ region: 'pickTick', oldClass, newClass, visible: true, tile: true, ...over });
+
+  it('the pick tick is the HIGHLIGHT turning on: a visible tile gaining its highlight class inside a data-sfx region plays its frozen cue once; losing it, a re-click, a hidden tile, a highlight without its tile, an unknown region are silent', () => {
+    const tick = SFX_CUES.pickTick;
+    expect(cuesForSelection([ch(T, SEL)])).toEqual([tick]);
+    expect(cuesForSelection([ch('fr-arena-tile', 'fr-arena-tile fr-arena-selected')])).toEqual([tick]); // the arena row
+    // one selection change = the old tile loses its highlight, the new one gains it: ONE tick (arrow keys and clicks alike)
+    expect(cuesForSelection([ch(SEL, T), ch(T, SEL)])).toEqual([tick]);
+    expect(cuesForSelection([ch(SEL, SEL)])).toEqual([]); // a re-render of the selected tile
+    expect(cuesForSelection([ch(T, SEL, { visible: false })])).toEqual([]); // a hidden element cannot sound
+    expect(cuesForSelection([ch('x', 'x fr-select-selected')])).toEqual([]); // the highlight class without its tile
+    expect(cuesForSelection([ch(T, SEL, { region: null })])).toEqual([]); // outside every marked region
+    expect(cuesForSelection([ch(T, SEL, { region: 'toString' })])).toEqual([]); // not an own frozen cue
+    expect(cuesForSelection([ch(T, SEL, { tile: false })])).toEqual([]); // WI-5b-R7: not a tile (a ghost span gaining the class)
+    expect(Object.keys(SFX_CUES)).toEqual(['pickTick']);
+    expect(SFX_CUES.pickTick).toBe(fightAudio.playPickTick); // the zero-parameter facade call, nothing else
+    expect(fightAudio.playPickTick.length).toBe(0);
+    expect(HIGHLIGHT_ATTR).toBe('class');
+    expect(SELECTION_HIGHLIGHTS).toEqual({ 'fr-select-selected': 'fr-select-tile', 'fr-arena-selected': 'fr-arena-tile' });
+  });
+
+  // WI-5b-R8 (verifier MAJOR 2: `<div className="fr-select-bottom" style={{ opacity: money ? 0 : 1 }}>` ABOVE the grid hid the tiles and
+  // they still ticked 5 of 5): the visibility walk goes to the document ROOT, on the EFFECTIVE opacity, and asks checkVisibility too
+  it('an ANCESTOR ABOVE the region at opacity 0 (or an effective opacity under 0.1, or visibility hidden, or checkVisibility false) silences a tile; the twin (the same chain at opacity 1) ticks', () => {
+    const root = { parentElement: null };
+    const outer = { parentElement: root };
+    const regionEl = { getAttribute: () => 'pickTick', parentElement: outer };
+    const tile = (extra: Record<string, unknown> = {}) => ({
+      getAttribute: (n: string) => (n === 'class' ? SEL : null),
+      closest: (sel: string) => (sel === '[hidden]' ? null : regionEl),
+      getClientRects: () => ({ length: 1 }),
+      tagName: 'BUTTON',
+      parentElement: regionEl as never,
+      ...extra,
+    });
+    const rec = (target: ReturnType<typeof tile>) => ({ type: 'attributes', attributeName: 'class', oldValue: T, target });
+    type St = Map<unknown, { opacity: string; visibility: string }>;
+    const ticks = (styles: St, target = tile()) =>
+      cuesForSelection(selectionChangesFrom([rec(target)], (n) => styles.get(n) ?? { opacity: '1', visibility: 'visible' })).length;
+    expect(ticks(new Map())).toBe(1); // the twin: every ancestor opaque
+    expect(ticks(new Map([[outer, { opacity: '0', visibility: 'visible' }]]))).toBe(0); // the verifier's outer dim, ABOVE the region
+    expect(ticks(new Map([[root, { opacity: '0', visibility: 'visible' }]]))).toBe(0); // at the document root
+    expect(ticks(new Map([[outer, { opacity: '0.05', visibility: 'visible' }]]))).toBe(0); // nearly 0
+    expect(ticks(new Map<unknown, { opacity: string; visibility: string }>([[outer, { opacity: '0.3', visibility: 'visible' }], [regionEl, { opacity: '0.3', visibility: 'visible' }]]))).toBe(0); // 0.09 effective
+    expect(ticks(new Map([[outer, { opacity: '0.5', visibility: 'visible' }]]))).toBe(1); // a half-dim chain is still visible
+    expect(ticks(new Map([[outer, { opacity: '1', visibility: 'hidden' }]]))).toBe(0);
+    expect(ticks(new Map(), tile({ checkVisibility: () => false }))).toBe(0); // the browser says invisible
+    expect(ticks(new Map(), tile({ checkVisibility: () => true }))).toBe(1);
+    expect(MIN_VISIBLE_OPACITY).toBe(0.1);
+  });
+
+  it('source: the hook observes ONLY the data-sfx regions (never document.body / the whole document) and only the class attribute', () => {
+    const src = readFileSync(join(SRC, 'audio', 'gameAudio.ts'), 'utf8').replace(/\/\/.*$/gm, '');
+    const observes = [...src.matchAll(/\.observe\(\s*([\w.]+)\s*,\s*\{([^}]*)\}/g)];
+    expect(observes.map((m) => m[1])).toEqual(['region']);
+    expect(observes[0][2]).toMatch(/attributeFilter:\s*\[HIGHLIGHT_ATTR\]/);
+    expect(src).toMatch(/document\.querySelectorAll\(`\[\$\{SFX_ATTR\}\]`\)/);
+  });
+
+  it('the observer records map to highlight changes ONLY through the class attribute: an aria-pressed flip (the round-4 trigger, decouplable from the highlight) plays nothing; a hidden ancestor or a box-less element plays nothing', () => {
+    const regionEl = { getAttribute: () => 'pickTick' };
+    const el = (cls: string, opts: { region?: string | null; hidden?: boolean; boxes?: number; tag?: string; parent?: unknown } = {}) => ({
+      getAttribute: (n: string) => (n === 'class' ? cls : n === 'aria-pressed' ? 'true' : null),
+      closest: (sel: string) => (sel === '[hidden]' ? (opts.hidden ? { getAttribute: () => '' } : null) : opts.region === null ? null : opts.region ? { getAttribute: () => opts.region as string } : regionEl),
+      getClientRects: () => ({ length: opts.boxes ?? 1 }),
+      tagName: opts.tag ?? 'BUTTON',
+      parentElement: (opts.parent === undefined ? regionEl : opts.parent) as never,
+    });
+    const rec = (attributeName: string, oldValue: string | null, target: ReturnType<typeof el>) => ({ type: 'attributes', attributeName, oldValue, target });
+    expect(cuesForSelection(selectionChangesFrom([rec('class', T, el(SEL))]))).toHaveLength(1);
+    expect(cuesForSelection(selectionChangesFrom([rec('aria-pressed', 'false', el(T))]))).toHaveLength(0); // aria-pressed is not the trigger
+    expect(cuesForSelection(selectionChangesFrom([rec('aria-pressed', 'false', el(SEL))]))).toHaveLength(0);
+    expect(cuesForSelection(selectionChangesFrom([rec('class', T, el(SEL, { hidden: true }))]))).toHaveLength(0);
+    expect(cuesForSelection(selectionChangesFrom([rec('class', T, el(SEL, { boxes: 0 }))]))).toHaveLength(0);
+    expect(cuesForSelection(selectionChangesFrom([rec('class', T, el(SEL, { region: null }))]))).toHaveLength(0);
+  });
+
+  // WI-5b-R7 ruling 2 (verifier ghostConcat: an empty span inside the grid whose class gained "fr-select-" + "selected" ticked 7 times
+  // against 5 live; second opinion MED A: a second tile under opacity:0): only a VISIBLE BUTTON rendered DIRECTLY in its region counts
+  it('only a tile counts: a BUTTON directly in its region; a ghost SPAN (or any non-button) gaining the class, a button NESTED deeper, or a tile under opacity:0 / visibility:hidden (itself or an ancestor up to the region) plays nothing', () => {
+    const regionEl = { getAttribute: () => 'pickTick' };
+    const wrap = { parentElement: regionEl };
+    const mk = (tag: string, parent: unknown, extra: Record<string, unknown> = {}) => ({
+      getAttribute: (n: string) => (n === 'class' ? SEL : null),
+      closest: (sel: string) => (sel === '[hidden]' ? null : regionEl),
+      getClientRects: () => ({ length: 1 }),
+      tagName: tag,
+      parentElement: parent as never,
+      ...extra,
+    });
+    const rec = (target: ReturnType<typeof mk>) => ({ type: 'attributes', attributeName: 'class', oldValue: T, target });
+    const styles = new Map<unknown, { opacity: string; visibility: string }>();
+    const styleOf = (n: unknown) => styles.get(n) ?? { opacity: '1', visibility: 'visible' };
+    const tileBtn = mk('BUTTON', regionEl);
+    expect(cuesForSelection(selectionChangesFrom([rec(tileBtn)], styleOf))).toHaveLength(1); // the twin: a real tile
+    expect(cuesForSelection(selectionChangesFrom([rec(mk('SPAN', regionEl))], styleOf))).toHaveLength(0); // ghostConcat's span
+    expect(cuesForSelection(selectionChangesFrom([rec(mk('BUTTON', wrap))], styleOf))).toHaveLength(0); // a button nested in a wrapper
+    const hiddenTile = mk('BUTTON', regionEl);
+    styles.set(hiddenTile, { opacity: '0', visibility: 'visible' });
+    expect(cuesForSelection(selectionChangesFrom([rec(hiddenTile)], styleOf))).toHaveLength(0); // opacity:0 on the tile
+    const fadedRegion = { getAttribute: () => 'pickTick' };
+    styles.set(fadedRegion, { opacity: '0', visibility: 'visible' });
+    const inFaded = { ...mk('BUTTON', fadedRegion), closest: (sel: string) => (sel === '[hidden]' ? null : fadedRegion) };
+    expect(cuesForSelection(selectionChangesFrom([rec(inFaded)], styleOf))).toHaveLength(0); // opacity:0 on the region
+    const invisible = mk('BUTTON', regionEl);
+    styles.set(invisible, { opacity: '1', visibility: 'hidden' });
+    expect(cuesForSelection(selectionChangesFrom([rec(invisible)], styleOf))).toHaveLength(0); // visibility:hidden
   });
 });

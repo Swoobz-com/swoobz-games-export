@@ -16,7 +16,7 @@
 // Detector (one worklet processor, two modes), per §G2:
 //   onset  |x| >= -30 dBFS after >= 40 ms below -50 dBFS, with an 80 ms refractory period
 //   swing  the same onset (at -40 / -60 dBFS, see SWING_TAP_LEVELS), then the PEAK of a 2 ms one-pole |x|
-//          envelope within 200 ms after it
+//          envelope within 200 ms after it, or up to the NEXT swing onset if that comes first (WI-5b fix round)
 // Two readings, both forced by measurement (measured on 10 known impact cues: the literal rule heard 0, the rise reading alone heard 1, rise plus peak-hold heard 10):
 //  1. "After >= 40 ms below -50 dBFS" is the RISE out of that quiet run. Any attack passes through -50..-30
 //     dBFS on its way up, so a counter that restarts at every sample above -50 dBFS can never allow the
@@ -69,6 +69,7 @@ export const ONSET_TAP = Object.freeze({
   tailMs: 400,
   recentMs: 40,
   refTauMs: 15,
+  swingSplitDb: 12,
   reattackDb: 10,
 });
 
@@ -140,6 +141,7 @@ class StandoffOnsetTap extends AudioWorkletProcessor {
     this.lastOnsetFrame = null;
     this.env = 0;
     this.track = null;
+    this.split = Math.pow(10, (o.swingSplitDb || 12) / 20);
   }
   process(inputs) {
     const inp = inputs[0];
@@ -198,7 +200,26 @@ class StandoffOnsetTap extends AudioWorkletProcessor {
         if (this.mode === 'onset') {
           this.port.postMessage({ k: 'onset', frame: frame, peak: a, re: !riseOnset, prev: prevFrame });
         } else {
+          // WI-5b fix round: a NEW onset ends the previous swing's peak search (its peak cannot lie in the next whoosh)
+          if (this.track) this.port.postMessage({ k: 'swing', onsetFrame: this.track.onsetFrame, peakFrame: this.track.peakFrame, peak: this.track.peak });
           this.track = { onsetFrame: frame, peak: this.env, peakFrame: frame };
+        }
+      }
+      // SWELL SPLIT (swing mode, WI-5b fix round): two whooshes closer than the quiet rule allows (a clip clash: each side's whoosh
+      // at its own blow, often 60-140 ms apart) used to read as ONE swing whose peak was the later whoosh's. Once the smoothed
+      // level has FALLEN swingSplitDb below the track's maximum and then RISES swingSplitDb out of its trough above the on level,
+      // a new swell has begun: the current swing is posted with its own peak and a new one starts at the trough.
+      if (this.track && this.mode === 'swing') {
+        const t = this.track;
+        if (t.maxSm === undefined || this.sm > t.maxSm) t.maxSm = this.sm;
+        if (!t.fallen && this.sm < t.maxSm / this.split) t.fallen = true;
+        if (t.fallen && (t.trough === undefined || this.sm < t.trough)) {
+          t.trough = this.sm;
+          t.troughFrame = frame;
+        }
+        if (t.fallen && this.pk >= this.on && this.sm > t.trough * this.split) {
+          this.port.postMessage({ k: 'swing', onsetFrame: t.onsetFrame, peakFrame: t.peakFrame, peak: t.peak });
+          this.track = { onsetFrame: t.troughFrame, peak: this.env, peakFrame: frame };
         }
       }
       if (this.track) {

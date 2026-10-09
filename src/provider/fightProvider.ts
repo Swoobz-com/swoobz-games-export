@@ -18,14 +18,9 @@ import type { AiPersonality } from '../engine/fightAi';
 import type { MatchEvent, MatchTransport } from '../transport/matchTransport';
 import { WsTransport } from '../transport/matchTransport';
 import {
-  playClash,
   playClockTick,
   playFightBanner,
   playFlawless,
-  playHitBlock,
-  playHitStrike,
-  playHitThrow,
-  playKo,
   playLockIn,
   playPayout,
   playRoundBanner,
@@ -446,23 +441,6 @@ export interface FightController {
   sendFighterProfile: (id: string) => void;
 }
 
-function outcomeSound(outcome: ExchangeOutcome, roundEnding: boolean): void {
-  if (outcome.kind === 'clash') {
-    playClash();
-    return;
-  }
-  if (roundEnding) {
-    playKo();
-    return;
-  }
-  if (outcome.move === 'strike') {
-    playHitStrike();
-  } else if (outcome.move === 'throw') {
-    playHitThrow();
-  } else {
-    playHitBlock();
-  }
-}
 
 export function useFightController(
   // The FRIEND transport factory. Default is the real relay client; tests/sim inject a
@@ -803,14 +781,6 @@ export function useFightController(
       const outcome = next.history[next.history.length - 1].outcome;
       setLastOutcome(outcome);
       const roundEnding = Boolean(next.roundOver);
-      // Absorb sound: a SHIELD soak reads as a deflection (the block tink), not a landed hit; a
-      // BULK soak looks like a normal hit draining the longer bar, so it keeps the normal hit
-      // sound. Zero-param audio either way (RG-C5).
-      if (absorbed && getCampaignNode(campaignNodeIdRef.current)?.defense?.kind === 'shield') {
-        playHitBlock();
-      } else {
-        outcomeSound(outcome, roundEnding);
-      }
 
       // Hits get a clip-sized window (the attack clip beat is ~2s at CLIP_RATE with contact
       // at ~875ms; a 700ms window cut the swing before its contact frame). The clash window is

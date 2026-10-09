@@ -3,8 +3,11 @@
 // controller's phase + state and renders the stage, the baked-HUD overlays (positioned in
 // PERCENT of a fixed 2816x1536 stage box so they track the art at any size), the two keyed
 // fighters, and the fight choreography (transform/opacity/filter only — single authored
-// flashes, no particle systems). The provider already fires every sound at the right beat, so
-// the UI never calls the audio layer (avoids double-firing).
+// flashes, no particle systems). Sound: the provider fires its phase-anchored sounds (banners, lock-in,
+// ticks, fanfares); every in-fight IMPACT layer is scheduled from this file's exchange conductor through
+// useExchangeAudio (WI-5), so each sound and its visual beat share one time and nothing fires twice.
+// This file makes NO other audio reference (ruling WI-5b-R4): every UI-originated sound is derived inside
+// src/audio/gameAudio.ts from the one call `useGameAudio(toAudioView(ctl))` (the G5 diff guard's rule 9).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { RESOLVE_HIT_MS, RESOLVE_KO_MS, RESOLVE_MS, useFightController } from '../provider/fightProvider';
@@ -36,7 +39,7 @@ import { clipVariants } from '../characters/types';
 // The choreography consts and the combo-string contact derivation now live in the pure src/fight layer
 // (AUDIO-SPEC r3 WI-1) so the planner and this file share ONE definition. deriveContactTimes is
 // re-exported so existing importers (deriveContactTimes.test.ts) keep their witness unchanged.
-import { CHO, CLIP_RATE } from '../fight/choreoConsts';
+import { CHO, CLAMP_TAIL_MS, CLIP_RATE } from '../fight/choreoConsts';
 import { deriveContactTimes, planExchange, resolveBeatTimes } from '../fight/exchangePlan';
 import type { ExchangePlan, TakePicks } from '../fight/exchangePlan';
 // AUDIO-SPEC r3 WI-4: every visual beat of the resolve choreography fires from the ExchangeConductor's
@@ -48,10 +51,11 @@ import { ExchangeConductor } from '../fight/exchangeConductor';
 import type { ConductorDeps } from '../fight/exchangeConductor';
 import { useVideoFrameSampler, watchStageFrame } from './useVideoFrameSampler';
 import type { VideoRegistry } from './useVideoFrameSampler';
-// The character-select screen is the ONE place the UI fires its own sound (a UI tick on tile
-// selection). This does NOT double-fire: the provider is silent during 'charSelect'. Every
-// in-fight sound still comes from the provider at its beat, so the UI never touches audio there.
-import { playPickTick } from '../audio/fightAudio';
+// WI-5: the exchange's sound, attached to the same conductor as the visuals (closed argument type, rgc5 (d)).
+import { useExchangeAudio, type FighterId } from './useExchangeAudio';
+// WI-5b-R4: the UI's own sounds (today: the character-select pick tick) are derived inside src/audio from ONE closed, money-free
+// view of the controller. This file only marks WHERE a selection sounds, with the literal attribute data-sfx="pickTick".
+import { toAudioView, useGameAudio } from '../audio/gameAudio';
 // WI-3 debug probe: null unless `?audiodebug=1`, so every `syncProbe?.x(...)` below is a no-op on a normal
 // page. It only RECORDS the beats this effect arms (never changes one) for scripts/qa-visual-sync.mjs.
 import { cssBeats, probeClip, syncProbe, type ProbeBeat, type ProbeBeginArgs, type ProbeClip, type ProbePath } from '../audio/debug/syncProbe';
@@ -1525,6 +1529,8 @@ function StageVideo({ src }: { src: string }): JSX.Element {
 export function FightExperience(): JSX.Element {
   const ctl = useFightController();
   const reduced = useReducedMotion();
+  // THE one audio call of this file (rule 9: byte-literal, exactly once, here). The view carries no amount of any kind.
+  useGameAudio(toAudioView(ctl));
   const stageRef = useRef<HTMLDivElement>(null);
   useStageMetrics(stageRef);
 
@@ -1780,28 +1786,6 @@ export function FightExperience(): JSX.Element {
       beats,
     });
 
-    if (reduced) {
-      syncProbe?.begin(probeArgs('reduced', [], cssBeats(lastOutcome.kind, probeMove, roundEnding)));
-      // Reduced motion: no lunges/shake/zoom/launch/videos, keep information (banners via phase).
-      dispatchFx({
-        p1: IDLE_UNIT,
-        p2: IDLE_UNIT,
-        p1State: 'idle',
-        p2State: 'idle',
-        p1Var: 0,
-        p2Var: 0,
-        hitstop: false,
-        impact: null,
-        victoryChain: null,
-        spark: null,
-        shield: null,
-        absorbFloat: null,
-        dust: null,
-        clash: false,
-      });
-      return () => clearCho();
-    }
-
     // THE PLAN. The fallback ladder (contract §4), THE SPECIAL LAW (§11), the defender's reaction state
     // and the clash gate (§1) are decided ONCE, by the pure planner (src/fight/exchangePlan.ts). The shape
     // plan (take 0 everywhere) tells which take lists this exchange draws from; §10 VARIANT LAW then picks
@@ -1829,6 +1813,10 @@ export function FightExperience(): JSX.Element {
     // from this effect any more. It is anchored to the attacker video's first presented frame (or the first
     // stage frame on a CSS path), re-anchored after every hitstop, and disposed with the effect.
     const conductor = new ExchangeConductor(plan, conductorDeps);
+    // THE SOUND of the exchange (WI-5): the audio consumer is attached before the conductor starts, so every cue is
+    // scheduled ahead at the very time its beat binds for the visuals too (one time per beat, A1). Identity enters
+    // here only, as the two fighter ids (zero-parameter soundsets); the provider no longer plays any impact.
+    const stopAudio = useExchangeAudio({ conductor, p1Id: p1Def.id as FighterId, p2Id: p2Def.id as FighterId });
     const stopWatching: Array<() => void> = [];
     // WI-4 debug marks (no-op without ?audiodebug=1): what the conductor did, for qa-visual-sync's report.
     if (syncProbe) {
@@ -1845,11 +1833,51 @@ export function FightExperience(): JSX.Element {
           if (w.recoveredAtPerf !== null) syncProbe?.mark('waiting:recovered', i, w.recoveredAtPerf);
         });
         conductor.reanchors.forEach((r, i) => syncProbe?.mark(`reanchor:${r.kind}:${r.accepted ? 'ok' : 'rejected'}:${Math.round(r.correctionMs)}`, i, r.atPerf));
+        // WI-5b fix round 3: re-commits the audio refused (the beat kept its bound time), plus a count mark (0 included) so the sync
+        // judge can tell "no veto" from "no report".
+        // WI-5b-R4: a veto names why (refused in the veto round / failed in execution) and carries the KEPT time (its perf), so the
+        // judge can hold a beat that is not a probe beat (swing, exert, start, koCall) against its own truth; every executed move
+        // carries its cause and its new time, so a refinement's direction is judged live against the rVFC truth.
+        conductor.vetoes.forEach((v, i) => syncProbe?.mark(`veto:${v.beatId}:${Math.round(v.toPerf - v.fromPerf)}:${v.reason}`, i, v.fromPerf));
+        conductor.moves.forEach((m, i) => syncProbe?.mark(`moved:${m.beatId}:${m.cause}:${(m.toPerf - m.fromPerf).toFixed(1)}`, i, m.toPerf));
+        syncProbe.mark(`vetoes:${conductor.vetoes.length}`, 0);
+        if (conductor.revertFailures > 0) syncProbe.mark(`revertfail:${conductor.revertFailures}`, 0); // WI-5b-R5: must never appear
+        // WI-5b-R6: a clip with no frame by its deadline HELD the exchange's beats: each held beat with how long (ms), and the count of
+        // beats that ran SILENT because the hold expired (0 included, so the judge can tell "none" from "not reported").
+        const heldMs = conductor.heldMs;
+        if (heldMs !== null) plan.beats.forEach((b, i) => syncProbe?.mark(`held:${b.id}:${Math.round(heldMs)}`, i));
+        syncProbe.mark(`heldExpired:${conductor.heldExpired}`, 0);
       }
       for (const stop of stopWatching) stop();
       conductor.dispose();
+      stopAudio();
       clearCho();
     };
+
+    if (reduced) {
+      syncProbe?.begin(probeArgs('reduced', [], cssBeats(lastOutcome.kind, probeMove, roundEnding)));
+      // Reduced motion: no lunges/shake/zoom/launch/videos, keep information (banners via phase).
+      dispatchFx({
+        p1: IDLE_UNIT,
+        p2: IDLE_UNIT,
+        p1State: 'idle',
+        p2State: 'idle',
+        p1Var: 0,
+        p2Var: 0,
+        hitstop: false,
+        impact: null,
+        victoryChain: null,
+        spark: null,
+        shield: null,
+        absorbFloat: null,
+        dust: null,
+        clash: false,
+      });
+      // ...but the SOUND stays informative (A5 reduced row): the reduced plan's contact / parry / clash / KO cues and
+      // the koCall run on the conductor, anchored at this effect run. Nothing visual is attached to it.
+      conductor.start();
+      return teardown;
+    }
 
     if (plan.path === 'clipClash' && plan.clashState && plan.clashTakes) {
       // A clash = both fighters picked the SAME move, so both play the SAME attack STATE clip (strike
@@ -2175,7 +2203,9 @@ export function FightExperience(): JSX.Element {
     const koFinalId = plan.beats.filter((b) => b.kind === 'contact').pop()?.id;
     if (roundEnding && koFinalId) {
       conductor.after(koFinalId, 0, () => setKoZoom((z) => (z ? { ...z, active: true } : z)));
-      conductor.after(koFinalId, CHO.KO_ZOOM_HOLD_MS, () => setKoZoom((z) => (z ? { ...z, active: false } : z)));
+      // WI-4 addition 7: the release is capped at W - 40 from the resolve start, so a late finisher's zoom eases out
+      // inside the window instead of being snapped off by the phase reset.
+      conductor.after(koFinalId, CHO.KO_ZOOM_HOLD_MS, () => setKoZoom((z) => (z ? { ...z, active: false } : z)), plan.windowMs - CLAMP_TAIL_MS);
     }
 
     return teardown;
@@ -2207,10 +2237,8 @@ export function FightExperience(): JSX.Element {
         const dir = e.key === 'ArrowRight' ? 1 : -1;
         const cur = ids.indexOf(playerId);
         const nextId = ids[(cur + dir + ids.length) % ids.length];
-        if (nextId !== playerId) {
-          playPickTick(); // side effect kept OUT of the setState updater (StrictMode-safe)
-          setPlayerId(nextId);
-        }
+        // the pick tick is the selection's own highlight turning on (inside data-sfx="pickTick"), derived in gameAudio.ts
+        if (nextId !== playerId) setPlayerId(nextId);
       } else if (e.key === 'Enter') {
         e.preventDefault();
         ctl.confirmFighter();
@@ -2303,7 +2331,8 @@ export function FightExperience(): JSX.Element {
   };
 
   return (
-    <div className="fr-viewport">
+    // data-phase: the provider's phase, read-only, so a driver can judge the phase timings (qa-friend-audio, WI-5b)
+    <div className="fr-viewport" data-phase={phase}>
       {/* `inert` while the rotate curtain is up. Without it the curtain is a VISUAL cover only: the
           covered STRIKE/THROW/BLOCK buttons stay in the tab order and in the accessibility tree, so a
           keyboard or screen-reader user can focus one and commit a move — spending an already-
@@ -2743,7 +2772,7 @@ export function FightExperience(): JSX.Element {
               {mode !== 'campaign' && (
                 <div className="fr-arena-section">
                   <span className="fr-arena-heading">ARENA</span>
-                  <div className="fr-arena-row">
+                  <div className="fr-arena-row" data-sfx="pickTick">
                     {ARENAS.map((arena) => (
                       <ArenaTile
                         key={arena.id}
@@ -2751,10 +2780,7 @@ export function FightExperience(): JSX.Element {
                         thumbUrl={`${ASSET_BASE}${arena.file}`}
                         selected={arena.id === arenaId}
                         onSelect={() => {
-                          if (arena.id !== arenaId) {
-                            playPickTick();
-                            setArenaId(arena.id);
-                          }
+                          if (arena.id !== arenaId) setArenaId(arena.id);
                         }}
                       />
                     ))}
@@ -2783,7 +2809,7 @@ export function FightExperience(): JSX.Element {
                   its node falls, gated by ctl.campaign.beaten via rosterGating). Not-yet-beaten
                   bosses stay hidden inside the mystery "?" pool so the grid always totals
                   SELECT_ROSTER_SIZE (22) — no name/art leak. Two rows of 11 (see .fr-select-grid). */}
-              <div className="fr-select-grid">
+              <div className="fr-select-grid" data-sfx="pickTick">
                 {selectableFighters.map((def) => (
                   <CharacterTile
                     key={def.id}
@@ -2791,10 +2817,7 @@ export function FightExperience(): JSX.Element {
                     assetBase={ASSET_BASE}
                     selected={def.id === playerId}
                     onSelect={() => {
-                      if (def.id !== playerId) {
-                        playPickTick();
-                        setPlayerId(def.id);
-                      }
+                      if (def.id !== playerId) setPlayerId(def.id);
                     }}
                   />
                 ))}

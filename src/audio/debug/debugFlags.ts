@@ -3,6 +3,8 @@
 //
 //   ?audiodebug=1               the instruments: cue log, onset taps, calibration cues, rVFC exchange log
 //   ?audiodebug=1&syncbias=100  POSITIVE CONTROL: every audio commit is shifted by +100 ms
+//   ?audiodebug=1&audiofault=throw  FAULT DRILL (WI-5): every audio backend call throws, so a driver can prove the
+//                               fight (CPU and VS FRIEND) reaches its match-end screen with a broken audio layer
 //
 // `syncbias` is honoured ONLY together with `audiodebug=1`, and is clamped to +-500 ms, so a stray
 // query string on a normal build can never move a sound.
@@ -45,6 +47,20 @@ export const DEBUG_BUILD: boolean = import.meta.env.DEV === true;
 
 export function audioDebugEnabled(): boolean {
   return DEBUG_BUILD && audioDebugFromSearch(currentSearch());
+}
+
+/** The fault drill: only 'throw' is known, and only together with audiodebug=1. */
+export function audioFaultFromSearch(search: string): 'throw' | null {
+  try {
+    const p = new URLSearchParams(search);
+    return p.get('audiodebug') === '1' && p.get('audiofault') === 'throw' ? 'throw' : null;
+  } catch {
+    return null;
+  }
+}
+
+export function audioFault(): 'throw' | null {
+  return DEBUG_BUILD ? audioFaultFromSearch(currentSearch()) : null;
 }
 
 export function syncBiasMs(): number {

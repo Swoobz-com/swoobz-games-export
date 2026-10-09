@@ -25,7 +25,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const HARD_NEEDLES = [
-  'audiodebug', 'syncbias', 'syncBiasMs', '__standoffSync',
+  'audiodebug', 'syncbias', 'syncBiasMs', '__standoffSync', 'audiofault',
   'tapReadout', 'tapsReady', 'resetTaps', 'calCue', 'cal-block', 'calibration',
   'fireTestCue', 'fireTestTick',
   'sfxImpactTap', 'sfxSwingTap', 'standoff-onset-tap', 'registerProcessor', 'AudioWorkletNode',

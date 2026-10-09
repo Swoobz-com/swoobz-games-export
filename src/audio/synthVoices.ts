@@ -26,6 +26,7 @@ export type SynthId =
   | 'commitChime'
   | 'bankNote'
   | 'swing'
+  | 'swingQuick'
   | 'shieldAbsorb';
 
 export const SYNTH_IDS: readonly SynthId[] = Object.freeze([
@@ -45,6 +46,7 @@ export const SYNTH_IDS: readonly SynthId[] = Object.freeze([
   'commitChime',
   'bankNote',
   'swing',
+  'swingQuick',
   'shieldAbsorb',
 ] as const);
 
@@ -66,6 +68,7 @@ export const SYNTH_SYNC_MS: Readonly<Record<SynthId, number>> = Object.freeze({
   commitChime: 0,
   bankNote: 0,
   swing: 40,
+  swingQuick: 8,
   shieldAbsorb: 0,
 });
 
@@ -161,6 +164,13 @@ const SWING_BAND_START_HZ = 700;
 const SWING_BAND_PEAK_HZ = 2200;
 const SWING_BAND_END_HZ = 900;
 const SWING_Q = 1.1;
+// NEW (WI-5b fix round): swingQuick, the same band-passed swell compressed to 70 ms with its PEAK at 8 ms
+// (SYNTH_SYNC_MS.swingQuick). A blow with a short wind-up (its swing beat less than QUICK_WHOOSH_BELOW_MS after the
+// anchor: the ir37 special, CSS lunges) cannot place a 40 ms pre-peak: the anchor is only known ~10-25 ms after
+// clip time 0 and the device adds ~50 ms of output latency, so the long whoosh peaked a measured +47 ms late. A quick
+// flick of 8 ms pre-peak fits the time that exists. Level and spectrum are the long whoosh's (module consts).
+export const SWING_QUICK_MS = 70;
+export const SWING_QUICK_PEAK_MS = 8;
 
 // NEW: shieldAbsorb — a frost tink: two glassy high partials and a short high-passed shimmer.
 const SHIELD_TINK_HZ = [2093, 3136] as const;
@@ -250,11 +260,11 @@ class VoiceBuilder {
     this.track(noise, startTime + durationSec + STOP_TAIL_S);
   }
 
-  swing(): void {
+  swing(totalMs: number = SWING_MS, peakMs: number = SWING_PEAK_MS): void {
     const { ctx } = this;
     const t0 = this.at;
-    const dur = SWING_MS / 1000;
-    const peak = t0 + SWING_PEAK_MS / 1000;
+    const dur = totalMs / 1000;
+    const peak = t0 + peakMs / 1000;
     const noise = ctx.createBufferSource();
     noise.buffer = this.noiseBuffer(dur, () => 1);
     const band = ctx.createBiquadFilter();
@@ -388,6 +398,9 @@ export function renderSynth(ctx: BaseAudioContext, id: SynthId, at: number, dest
       break;
     case 'swing':
       v.swing();
+      break;
+    case 'swingQuick':
+      v.swing(SWING_QUICK_MS, SWING_QUICK_PEAK_MS);
       break;
     case 'shieldAbsorb':
       v.shieldAbsorb();

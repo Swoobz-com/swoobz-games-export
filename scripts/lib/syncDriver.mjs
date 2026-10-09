@@ -12,7 +12,7 @@
 
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { loadDecision, CPU_BEFORE_MAX_PCT, LOAD_RETRIES } from './syncAnalysis.mjs';
 
@@ -324,6 +324,7 @@ export async function runSession(browser, o) {
   const data = await page.evaluate(() => ({
     exchanges: window.__standoffSync.exchanges(),
     taps: window.__standoffAudio.tapReadout(),
+    starts: typeof window.__standoffAudio.startLog === 'function' ? window.__standoffAudio.startLog() : null,
     stats: window.__standoffAudio.stats(),
     visLog: window.__visLog,
   }));
@@ -342,6 +343,7 @@ export async function runSession(browser, o) {
     calCues,
     exchanges: data.exchanges,
     taps: data.taps,
+    starts: data.starts,
     stats: data.stats,
     visLog: data.visLog,
     pageErrors,
@@ -372,6 +374,75 @@ export const TOP_UP_FIGHTERS = ['THORN WARDEN', 'ECLIPSE OFUDA', 'IR-37 PINK TES
 export const LOAD_WAIT_MS = 20000;
 
 /**
+ * WI-5b-R8 (item 5): WHEN-QUIET mode (`--when-quiet`). Before EVERY session start (each load re-run included), wait until `consecutive`
+ * CPU samples IN A ROW read below `belowPct` (one sample per `intervalMs`), at most `maxWaitMs`; then start. It only delays a start: the
+ * load rule is untouched (a session above CPU_BEFORE_MAX_PCT at its start or end is still discarded, and LOAD_RETRIES discards still exit
+ * 2). It exists because foreign load on the shared box (other projects' Blender / puppeteer) discarded whole runs (round 5-7 MISSING).
+ */
+export const WHEN_QUIET_DEFAULTS = Object.freeze({ belowPct: 50, consecutive: 3, intervalMs: 5000, maxWaitMs: 2 * 60 * 60 * 1000 });
+let whenQuietOpts = null;
+/** Switch when-quiet on (an options object, merged over the defaults) or off (null) for every later runPlan. */
+export function setWhenQuiet(opts) {
+  whenQuietOpts = opts ? { ...WHEN_QUIET_DEFAULTS, ...opts } : null;
+}
+/** One CPU sample WITHOUT blocking the event loop (an async powershell, killed after `timeoutMs`): null when unreadable or late. */
+export function cpuLoadPercentAsync(timeoutMs = 15000) {
+  return new Promise((resolve) => {
+    let child = null;
+    const timer = setTimeout(() => {
+      try {
+        child?.kill();
+      } catch {
+        // already gone
+      }
+      resolve(null);
+    }, timeoutMs);
+    try {
+      child = execFile('powershell', ['-NoProfile', '-Command', "(Get-Counter '\\Processor(_Total)\\% Processor Time' -SampleInterval 1 -MaxSamples 1).CounterSamples[0].CookedValue"], { encoding: 'utf8' }, (err, out) => {
+        clearTimeout(timer);
+        const v = err ? NaN : Number(String(out).trim().replace(',', '.'));
+        resolve(Number.isFinite(v) ? Math.round(v * 10) / 10 : null);
+      });
+    } catch {
+      clearTimeout(timer);
+      resolve(null);
+    }
+  });
+}
+
+/** A sample that cannot hang the wait: a sampler that does not answer within `ms` reads as unreadable (null). */
+export function sampleWithin(sample, ms) {
+  return Promise.race([Promise.resolve().then(() => sample()).catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
+}
+
+/**
+ * Wait until the box is quiet (see WHEN_QUIET_DEFAULTS). Injected sampler / sleep / clock for the self-test. Never throws, and never hangs:
+ * the default sampler is ASYNC with its own kill timeout, and every sample is raced against `sampleTimeoutMs` (round 8, first live use: a
+ * driver in when-quiet mode stalled 58 min after a load discard with no sampler child alive; the blocking execFileSync sampler was the only
+ * call that could have held it, so the wait no longer uses it).
+ */
+export async function waitUntilQuiet(opts, { sample = () => cpuLoadPercentAsync(), sleep: sl = sleep, now = Date.now, sampleTimeoutMs = 20000 } = {}) {
+  const o = { ...WHEN_QUIET_DEFAULTS, ...opts };
+  const t0 = now();
+  let streak = 0;
+  let samples = 0;
+  for (;;) {
+    let v = null;
+    try {
+      v = await sampleWithin(sample, sampleTimeoutMs);
+    } catch {
+      v = null;
+    }
+    samples += 1;
+    if (typeof v === 'number' && v < o.belowPct) streak += 1;
+    else streak = 0; // an unreadable sample is not a quiet one
+    if (streak >= o.consecutive) return { quiet: true, waitedMs: now() - t0, samples };
+    if (now() - t0 >= o.maxWaitMs) return { quiet: false, waitedMs: now() - t0, samples };
+    await sl(o.intervalMs);
+  }
+}
+
+/**
  * Run sessions in order. A recoverable failure (stall, a hidden page, a navigation miss) is retried once;
  * a build-identity failure is fatal and rethrown so the driver can exit 2.
  *
@@ -381,7 +452,8 @@ export const LOAD_WAIT_MS = 20000;
  * `deps` lets the self-test replace the browser session and the sleep.
  */
 export async function runPlan(browser, plan, { port, bias = 0, calibrate = true, log = console.log, loadLog = [], deps = {} }) {
-  const d = { runSession, sleep, ...deps };
+  const d = { runSession, sleep, waitQuiet: (o) => waitUntilQuiet(o), ...deps };
+  const wq = 'whenQuiet' in deps ? deps.whenQuiet : whenQuietOpts;
   const sessions = [];
   for (const step of plan) {
     for (let attempt = 1; attempt <= 2; attempt += 1) {
@@ -389,6 +461,10 @@ export async function runPlan(browser, plan, { port, bias = 0, calibrate = true,
         log(`  session ${sessions.length + 1}: ${step.label ?? step.fighterName}${step.reduced ? ' [reduced motion]' : ''}${bias ? ` [syncbias ${bias}]` : ''} (target ${step.maxExchanges} exchanges)`);
         let s = null;
         for (let load = 0; s === null; load += 1) {
+          if (wq) {
+            const q = await d.waitQuiet(wq);
+            log(`    .. when-quiet: ${q.quiet ? 'quiet' : `NOT quiet after ${Math.round(q.waitedMs / 60000)} min (starting anyway; the load rule still applies)`} (${q.samples} sample(s), ${wq.consecutive} in a row < ${wq.belowPct}%)`);
+          }
           const got = await d.runSession(browser, { port, bias, calibrate, ...step, log });
           const dec = loadDecision(got.cpuBefore, got.cpuAfter);
           if (dec.ok) {

@@ -8,12 +8,13 @@
 // Debug (`?audiodebug=1`): a cue log, the masterTap meter, the WI-3 onset taps and the calibration
 // cues are exposed on `window.__standoffAudio`. `stats()` is always exposed (read-only, no game values).
 // `&syncbias=N` (debug only) shifts every audio commit by N ms: the sync drivers' positive control.
+// `&audiofault=throw` (debug only) installs a backend whose EVERY call throws (WI-5 fault drill, qa-friend-audio).
 
 import { AudioScheduler, type AudioBackend, type CueLogEntry, type SchedulerStats } from './scheduler';
 import type { CueKind } from './cues';
 import type { SynthId } from './synthVoices';
 import { createWebAudioBackend, type BackendStats, type MasterPeak, type WebAudioBackend } from './webAudioBackend';
-import { audioDebugEnabled, syncBiasMs } from './debug/debugFlags';
+import { audioDebugEnabled, audioFault, syncBiasMs } from './debug/debugFlags';
 import type { TapReadout } from './debug/onsetTaps';
 
 const CUE_LOG_LIMIT = 500;
@@ -29,6 +30,22 @@ export const NULL_BACKEND: AudioBackend = Object.freeze({
   startSample: () => ({ startCtx: 0, endCtx: 0, stop: () => undefined }),
   startSynth: () => ({ startCtx: 0, endCtx: 0, stop: () => undefined }),
 });
+
+/** Every call throws: the WI-5 fault drill. The scheduler must absorb all of it (it catches and counts `errors`). */
+export const THROWING_BACKEND: AudioBackend = Object.freeze({
+  nowPerf: fault,
+  isVisible: fault,
+  isRunning: fault,
+  currentCtxTime: fault,
+  ctxAt: fault,
+  outputLatencyS: fault,
+  hasSample: fault,
+  startSample: fault,
+  startSynth: fault,
+});
+function fault(): never {
+  throw new Error('audio fault drill');
+}
 
 export interface Engine {
   scheduler: AudioScheduler;
@@ -69,12 +86,14 @@ function expose(e: Engine, debug: boolean): void {
       }
     },
     debug,
+    fault: e.backend === THROWING_BACKEND ? 'throw' : null,
   };
   if (import.meta.env.DEV && debug) {
     api.cueLog = (): CueLogEntry[] => e.cueLog.slice();
     api.masterPeak = (): MasterPeak | null => (e.web ? e.web.masterPeak() : null);
     api.resetMasterPeak = (): void => e.web?.resetMasterPeak();
     api.masterPeakLog = (): Array<{ atPerf: number; peak: number }> => (e.web ? e.web.masterPeakLog() : []);
+    api.startLog = (): Array<{ kind: string; startCtx: number; cueId?: string }> => (e.web ? e.web.startLog() : []);
     // Fires one UI tick through the normal provider path, so a driver can observe a cue's disposition
     // in states that have no natural sound (e.g. before the unlock). Debug only; no inputs.
     api.fireTestCue = (): void => fireProviderCue('pickTick', 'ui', 0);
@@ -107,7 +126,11 @@ export function getAudioEngine(): Engine {
   if (engine) return engine;
   const hasWindow = typeof window !== 'undefined';
   const debug = hasWindow && debugFlag();
-  if (hasWindow) {
+  if (hasWindow && debug && audioFault() === 'throw') {
+    const e = build(THROWING_BACKEND, null, debug);
+    expose(e, debug);
+    engine = e;
+  } else if (hasWindow) {
     const e = createWebEngine(createWebAudioBackend({ debug, syncBiasMs: debug ? syncBiasMs() : 0 }), debug);
     expose(e, debug);
     engine = e;

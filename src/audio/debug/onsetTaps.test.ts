@@ -358,6 +358,127 @@ describe('swing tap (the same detector, then the envelope PEAK within 200 ms)', 
     expect(sw.peak).toBeLessThan(0.2);
   });
 
+  it('WI-5b fix round: a second whoosh 180 ms after the first ENDS the first one\'s peak search: two swings, the first peak before the second onset', () => {
+    const a = swell(1200, 300, 120, 40, 0.1);
+    const b = swell(1200, 480, 120, 40, 0.6); // its onset lies inside the first swing's 200 ms window, and it is LOUDER
+    const sig = new Float32Array(a.length);
+    for (let i = 0; i < sig.length; i += 1) sig[i] = a[i] + b[i];
+    const p = makeProcessor('swing');
+    p.feed(sig);
+    const sw = p.posted.filter((m) => m.k === 'swing');
+    expect(sw).toHaveLength(2);
+    expect(sw[0].peakFrame as number).toBeLessThan(sw[1].onsetFrame as number);
+    expect(sw[0].peak).toBeLessThan(0.2); // the first whoosh own peak, not the louder second one
+    expect(Math.abs((((sw[0].peakFrame as number) - (ms(300) + ms(40))) / SR) * 1000)).toBeLessThanOrEqual(8);
+  });
+
+  /** The synth whoosh's shape (synthVoices swing): linear rise to its peak at 40 ms, exponential decay to 1e-4 by 120 ms, on noise. */
+  function synthWhoosh(sig: Float32Array, atMs: number, amp: number, seed0: number): void {
+    let seed = seed0;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296) * 2 - 1;
+    for (let i = 0; i < ms(120); i += 1) {
+      const t = (i / SR) * 1000;
+      const env = t < 40 ? (amp * t) / 40 : amp * Math.pow(1e-4 / amp, (t - 40) / 80);
+      sig[ms(atMs) + i] += env * rnd();
+    }
+  }
+
+  it('WI-5b fix round, SWELL SPLIT: two clash whooshes 100-140 ms apart (no quiet gap between them) read as TWO swings, each with its own peak', () => {
+    for (const gap of [100, 112, 140]) {
+      for (const amp of [0.02, 0.05, 0.2]) {
+        const sig = new Float32Array(ms(1200));
+        synthWhoosh(sig, 200, amp, 3);
+        synthWhoosh(sig, 200 + gap, amp, 5);
+        const p = makeProcessor('swing');
+        p.feed(sig);
+        const sw = p.posted.filter((m) => m.k === 'swing');
+        expect(sw, `gap ${gap} amp ${amp}`).toHaveLength(2);
+        const at = (f: unknown): number => ((f as number) / SR) * 1000;
+        expect(Math.abs(at(sw[0].peakFrame) - 240), `gap ${gap}: the FIRST whoosh keeps its own peak`).toBeLessThanOrEqual(8);
+        expect(Math.abs(at(sw[1].peakFrame) - (240 + gap)), `gap ${gap}: the second peak`).toBeLessThanOrEqual(8);
+        // the second onset lies where the second whoosh starts (the -6..+60 ms window the analysis matches cues in)
+        expect(at(sw[1].onsetFrame) - (200 + gap)).toBeGreaterThanOrEqual(-6);
+        expect(at(sw[1].onsetFrame) - (200 + gap)).toBeLessThanOrEqual(60);
+      }
+    }
+  });
+
+  it('control: a SINGLE whoosh never splits (40 noise seeds x 4 levels = 160 whooshes, exactly one swing each)', () => {
+    let bad = 0;
+    for (let seed = 1; seed <= 40; seed += 1) {
+      for (const amp of [0.02, 0.05, 0.2, 0.5]) {
+        const sig = new Float32Array(ms(800));
+        synthWhoosh(sig, 200, amp, seed);
+        const p = makeProcessor('swing');
+        p.feed(sig);
+        if (p.posted.filter((m) => m.k === 'swing').length !== 1) bad += 1;
+      }
+    }
+    expect(bad).toBe(0);
+  });
+
+  /** A whoosh of any shape: linear rise to its peak at `pkMs`, exponential decay to 1e-4 by `lenMs`, on noise. */
+  function whooshShape(sig: Float32Array, atMs: number, amp: number, lenMs: number, pkMs: number, seed0: number): void {
+    let seed = seed0;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296) * 2 - 1;
+    for (let i = 0; i < ms(lenMs); i += 1) {
+      const t = (i / SR) * 1000;
+      const env = t < pkMs ? (amp * t) / pkMs : amp * Math.pow(1e-4 / amp, (t - pkMs) / (lenMs - pkMs));
+      sig[ms(atMs) + i] += env * rnd();
+    }
+  }
+  const atMs = (f: unknown): number => ((f as number) / SR) * 1000;
+
+  it('fix round 3 (verifier MAJOR): H4 (a quiet on-time whoosh + a LOUDER unlogged copy 100 ms later) and H1 (a two-lobe whoosh whose main body is 70 ms late) each post TWO swings, and the second one lies OUTSIDE the first cue\'s -6..+60 ms attribution window, so the analysis sees it as a STRAY swing', () => {
+    const h4 = new Float32Array(ms(1000));
+    whooshShape(h4, 200, 0.05, 120, 40, 11);
+    whooshShape(h4, 300, 0.4, 120, 40, 13);
+    const p4 = makeProcessor('swing');
+    p4.feed(h4);
+    const sw4 = p4.posted.filter((m) => m.k === 'swing');
+    expect(sw4).toHaveLength(2);
+    expect(atMs(sw4[1].onsetFrame) - 200).toBeGreaterThan(60);
+    expect(Math.abs(atMs(sw4[0].peakFrame) - 240)).toBeLessThanOrEqual(8); // the on-time lobe reads on time: the judge needs the stray rule
+    const h1 = new Float32Array(ms(1000));
+    whooshShape(h1, 200, 0.03, 60, 30, 17); // a quiet pre-lobe
+    whooshShape(h1, 270, 0.3, 120, 40, 19); // the main body, 70 ms late
+    const p1 = makeProcessor('swing');
+    p1.feed(h1);
+    const sw1 = p1.posted.filter((m) => m.k === 'swing');
+    expect(sw1).toHaveLength(2);
+    expect(atMs(sw1[1].onsetFrame) - 200).toBeGreaterThan(60);
+  });
+
+  it('fix round 3, end to end: the H4 swings through the sync analysis give ONE row (on time) and ONE stray swing, and fixed mode FAILS on it; the single whoosh gives one row and no stray', async () => {
+    // @ts-expect-error the analysis library is plain .mjs (the drivers are not TypeScript); this test exercises the very code they run
+    const A = await import('../../../scripts/lib/syncAnalysis.mjs');
+    const ctx0 = 100; // the cue's start in context seconds; the signal's 200 ms is that instant
+    const toTap = (m: Msg) => ({ onsetCtxS: ctx0 + (atMs(m.onsetFrame) - 200) / 1000, peakCtxS: ctx0 + (atMs(m.peakFrame) - 200) / 1000, peak: m.peak, onsetPerf: 50000 + atMs(m.onsetFrame) - 200, peakPerf: 50000 + atMs(m.peakFrame) - 200 });
+    const rec = {
+      id: 1, path: 'clipHit', outcomeKind: 'hit', move: 'strike', roundEnding: false, hitstopMs: 100, windowMs: 2000, beginPerf: 49900, shield: false,
+      clips: [{ side: 'p1', fighterId: 'x', state: 'attack_strike', take: 0, url: 'u', contactsClipMs: [200], frames: [[0.02, 49910, 49905], [0.2, 50100, 50095]] }],
+      beats: [{ index: 0, kind: 'contact', nominalMs: 200, final: true, clamped: false, firedPerf: 50100, rafPerf: 50108 }],
+    };
+    const cue = { cueId: 'swing/p1/strikeWhoosh', kind: 'swing', intendedPerf: 50040, ctxStart: ctx0, syncMs: 40, rate: 1, via: 'synth', disposition: 'schedule', loggedPerf: 49900 };
+    const sig = new Float32Array(ms(1000));
+    whooshShape(sig, 200, 0.05, 120, 40, 11);
+    whooshShape(sig, 300, 0.4, 120, 40, 13);
+    const p = makeProcessor('swing');
+    p.feed(sig);
+    const swings = p.posted.filter((m) => m.k === 'swing').map(toTap);
+    const a = A.swingAnalysis([rec], [cue], swings);
+    expect(a.rows).toHaveLength(1);
+    expect(Math.abs(a.rows[0].err)).toBeLessThanOrEqual(10);
+    expect(a.stray).toHaveLength(1);
+    const one = new Float32Array(ms(1000));
+    whooshShape(one, 200, 0.2, 120, 40, 11);
+    const p1 = makeProcessor('swing');
+    p1.feed(one);
+    const b = A.swingAnalysis([rec], [cue], p1.posted.filter((m) => m.k === 'swing').map(toTap));
+    expect(b.rows).toHaveLength(1);
+    expect(b.stray).toHaveLength(0);
+  });
+
   it('control: the onset-mode detector posts onsets, never swings (modes do not leak)', () => {
     const sig = swell(800, 200, 120, 40, 0.3);
     const p = makeProcessor('onset');

@@ -38,11 +38,13 @@
 //   --raw writes every exchange record (all presented frames) so a verifier can recompute any number;
 //   --from-raw <file> re-runs this analysis on such a dump without a browser.
 import fs from 'node:fs';
-import { launchBrowser, boostPriority, runPlan, DEFAULT_PLAN, TOP_UP_FIGHTERS, registeredContactStats } from './lib/syncDriver.mjs';
-import { selfTest, visualRows, differencedDrift, modelStrata, hitstopControl, isStallFree, clipTruthShare, MODEL_TOL_MS, i2Decision, liveness, livenessFailures, stats, absStats, median, pct, r1, RVFC_SHARE_MIN, CPU_BEFORE_MAX_PCT, LOAD_RETRIES, loadDecision } from './lib/syncAnalysis.mjs';
+import { launchBrowser, boostPriority, runPlan, DEFAULT_PLAN, TOP_UP_FIGHTERS, registeredContactStats, setWhenQuiet } from './lib/syncDriver.mjs';
+import { selfTest, visualRows, differencedDrift, modelStrata, hitstopControl, isStallFree, clipTruthShare, MODEL_TOL_MS, i2Decision, liveness, livenessFailures, stats, absStats, median, pct, r1, RVFC_SHARE_MIN, CPU_BEFORE_MAX_PCT, LOAD_RETRIES, loadDecision, vetoRows, judgeVetoes, VETO_DRIFT_MAX_MS, refineRows, judgeRefines, REFINE_MIN_N, holdRows, judgeHolds } from './lib/syncAnalysis.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i === -1 ? d : argv[i + 1]; };
+// WI-5b-R8: --when-quiet [--quiet-below 50] [--quiet-samples 3]: every session starts only after that many CPU samples in a row below that %
+if (argv.includes('--when-quiet')) setWhenQuiet({ belowPct: Number(opt('quiet-below', '50')), consecutive: Number(opt('quiet-samples', '3')) });
 const PORT = Number(opt('port', '5344'));
 const MODE = opt('mode', 'baseline');
 const JSON_OUT = opt('json', null);
@@ -144,6 +146,29 @@ const control = hitstopControl(all);
 const pauseStats = { nonKo: control.nonKo, ko: control.ko };
 const truthShare = clipTruthShare(all);
 const modelRows = modelStrata(pairs);
+const vetoes = vetoRows(all); // WI-5b fix round 3: re-commits the audio refused, joined to the kept beat's frame truth
+const refines = refineRows(all); // WI-5b-R4: every refinement move, judged at its bound time against the rVFC truth
+const holds = holdRows(all); // WI-5b-R6: held exchanges (no frame by the deadline); an expired hold played silent
+const vetoTable = (v) => {
+  // the full veto stratum: per beat kind and reason, the kept time's distance from the beat's OWN truth (pre-contact beats included)
+  const groups = {};
+  for (const r of v.rows) (groups[`${r.beatId.replace(/-\d+$/, '-k')} / ${r.reason ?? 'old-mark'}`] ??= []).push(r);
+  const lines = Object.entries(groups).sort().map(([k, rs]) => {
+    const offs = rs.filter((r) => r.offMs !== null).map((r) => Math.abs(r.offMs));
+    return `    ${k.padEnd(24)} n=${rs.length}  |kept - truth| median ${r1(median(offs))}  max ${offs.length ? r1(Math.max(...offs)) : 'n/a'}  no-truth ${rs.length - offs.length}`;
+  });
+  return [`  vetoes: ${v.rows.length} (refused ${v.rows.filter((r) => r.reason === 'refused').length}, failed ${v.rows.filter((r) => r.reason === 'failed').length}); no-truth ${v.noTruth}; unparseable marks ${v.unparsed.length}; report present on ${v.reported} exchanges, absent on ${v.unreported}; limit ${VETO_DRIFT_MAX_MS} ms`, ...lines].join('\n');
+};
+const refineTable = (rf) => {
+  const groups = { 'contact-0': [], 'contact i>=1': [], clash: [] };
+  for (const r of rf.rows) groups[r.beatId === 'clash' ? 'clash' : r.beatId === 'contact-0' ? 'contact-0' : 'contact i>=1'].push(r);
+  const lines = Object.entries(groups).map(([k, rs]) => {
+    const t = rs.filter((x) => Math.abs(x.errAfter) < Math.abs(x.errBefore) - 0.5).length;
+    const a = rs.filter((x) => Math.abs(x.errAfter) > Math.abs(x.errBefore) + 0.5).length;
+    return `    ${k.padEnd(14)} n=${String(rs.length).padStart(3)}  toward ${t}  away ${a}  |bound - truth| median before ${r1(median(rs.map((x) => Math.abs(x.errBefore))))} -> after ${r1(median(rs.map((x) => Math.abs(x.errAfter))))}  signed median before ${r1(median(rs.map((x) => x.errBefore)))} -> after ${r1(median(rs.map((x) => x.errAfter)))}`;
+  });
+  return [`  refinement moves (cause refine, judged at the BOUND time against rVFC truth): ${rf.rows.length}; unparseable move marks ${rf.unparsed.length}`, ...lines].join('\n');
+};
 
 // per fighter / take
 const key = (r) => `${r.fighterId} | ${r.state} #${r.take}`;
@@ -192,6 +217,9 @@ const report = {
   truthShare,
   loadRule: { maxPct: CPU_BEFORE_MAX_PCT, retries: LOAD_RETRIES, discarded: loadLog, sessionsCpuBefore: sessions.map((x) => x.cpuBefore), sessionsCpuAfter: sessions.map((x) => x.cpuAfter ?? null) },
   i2Coverage: { registeredMaxContacts: contactStats.max, i2Rows, gap: contactStats.max < 3 },
+  vetoes: { ...vetoes, maxOffMs: VETO_DRIFT_MAX_MS },
+  refines: { ...refines, judge: judgeRefines(refines) },
+  holds: { ...holds, judge: judgeHolds(holds) },
   pageErrors: pageErrors.length,
 };
 if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ ...report, rows }, null, 1));
@@ -211,6 +239,9 @@ console.log(`(a-pause) frame gap straddling each fired contact, excess over the 
 console.log(`clip truth share: clipHit contacts ${truthShare.clipHit.rvfc} rVFC / ${truthShare.clipHit.missing} missing-truth / ${truthShare.clipHit.clamped} clamped (${(truthShare.share * 100).toFixed(1)}% rVFC); clash ${truthShare.clash.rvfc} / ${truthShare.clash.missing} / ${truthShare.clash.clamped}`);
 for (const m of modelRows) console.log(`(a-model) i=${m.i} ${m.ko ? 'KO    ' : 'non-KO'} ${m.late ? 'late start (drift_0 >= 50)' : 'on-time start           '}: drift_i - drift_0 median ${r1(m.median)} p95 ${r1(m.p95)} n=${m.n}   model ${m.model}`);
 console.log(`    stall-free exchanges only (${d.stallFreeExchanges}/${d.exchangesTotal}) non-KO : median ${r1(d.stallFreeNonKoI1.median)}  n=${d.stallFreeNonKoI1.n}`);
+console.log(vetoTable(vetoes));
+console.log(refineTable(refines));
+console.log(`  holds (WI-5b-R6): ${judgeHolds(holds).detail}`);
 
 // POSITIVE CONTROL: the hitstop is a KNOWN 100 ms (120 on a KO) pause of the video. For EVERY fired clipHit contact the frame gap that
 // straddles its dispatch must show a pause of H +- 20 (median), with a gap found for >= 90% of the fired contacts. No band filter.
@@ -224,6 +255,13 @@ if (MODE === 'fixed') {
   const p0 = pct(byI(clipRows, 0).map(Math.abs), 0.95);
   const p1 = pct(clipRows.filter((r) => r.i >= 1).map((r) => Math.abs(r.drift)), 0.95);
   check('WI-4 i >= 1 p95 no worse than i = 0 + 10 ms', p1 !== null && p0 !== null && p1 <= p0 + 10, `i>=1 p95 ${r1(p1)} vs i=0 p95 ${r1(p0)}`);
+  const vj = judgeVetoes(vetoes);
+  check(`WI-5b vetoed re-commits reported on every exchange and every veto mark parsed: no vetoed FRAME beat ended > ${VETO_DRIFT_MAX_MS} ms from its frame, vetoed DERIVED beats (swing, exert, ...) within the swing target`, vj.ok, vj.detail);
+  const hj = judgeHolds(holds);
+  check(`WI-5b-R6 held exchanges: no hold EXPIRED (silent is never on time), every held frame beat within ${VETO_DRIFT_MAX_MS} ms of its frame, reported on every exchange`, hj.ok, hj.detail);
+  const rj = judgeRefines(refines);
+  if (rj.judged) check(`WI-5b-R4 the refinement moves beats TOWARD their rVFC truth (>= ${REFINE_MIN_N} moves, toward > away, median |error| not worse)`, rj.ok, rj.detail);
+  else console.log(`[ INFO ] WI-5b-R4 the refinement's direction is NOT judged by this run :: ${rj.detail}`);
 } else {
   // WI-3 ruling (a): the ruled criterion is the two-class model, +-20 ms. The literal i*H row is informational.
   const m = d.pairedNonKoI1.median;

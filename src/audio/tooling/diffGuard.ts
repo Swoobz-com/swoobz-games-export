@@ -1,0 +1,1434 @@
+// THE G5 DIFF GUARD's classifier (AUDIO-SPEC r3 G5 rules 1-7, r3.1 errata E-M1 / E-M2 (rule 8), r3.1 FREEZE N1 / N2).
+//
+// PURE: it takes file texts (base and head) and returns, per rule, ok + findings. No fs, no git, no process: the
+// command line (scripts/audio/diff-guard.mjs) reads git and the working tree and calls `classify`; the unit test
+// (diffGuard.test.ts) feeds it fixtures, including every control the spec names. NOT imported by the app (rgc5 (b)
+// asserts no app module imports src/audio/tooling/**), and outside the rgc5 (c) vocabulary scan, because this file
+// must spell out the very lines it forbids.
+//
+// Self-contained on purpose (its only import is `typescript`), so node runs it directly by type stripping.
+//
+// THE RULES (rule numbers as in G5 / E-M1):
+//   1  untouched files: every frozen file (the five money / outcome engine modules, and the CLI adds every file under
+//      src/engine/** and src/characters/**) is byte-identical (EOL-normalised) between base and head.
+//   2  every line REMOVED from fightProvider.ts byte-matches an entry of the frozen removable list (a multiset: each
+//      entry may be consumed as often as it appears in it).
+//   3  every line ADDED to fightProvider.ts, whitespace-trimmed, is one of exactly the WI-6 lines (each at most as often
+//      as allowed) or a `//` comment line. Nothing else: no free-form wrapper, no blank line.
+//   4  the forbidden-identifier regex (rgc5 (c), no exemptions) over every added fightProvider.ts line and over every
+//      added line of every FightExperience.tsx hunk that touches audio or plan code (a hunk "touches" when one of its
+//      added or removed lines matches AUDIO_HUNK_RE). Hunks are git's: 3 lines of context, overlapping ones merged.
+//   5  frozen tables: the exported fightProvider.ts timing consts (*_MS), and every exported numeric/string const of
+//      choreoConsts.ts plus every member of CHO, equal the frozen values.
+//   7  call-site allowlist over the WHOLE FightExperience.tsx: every call of an audio / plan entry point matches one
+//      frozen argument text (whitespace-normalised), and every free identifier of those texts is declared exactly once,
+//      by a frozen declaration, and written only by frozen write statements.
+//   8  declaration closure (E-M1, N1, N2) over the whole FightExperience.tsx with the TypeScript checker: seeded from
+//      every identifier in the ACTUAL arguments of every entry-point call plus the frozen seed list, closed over the
+//      declarations of every identifier found (stopping at imports; FE only) AND over every write to a closure
+//      symbol (assignment, compound assignment, ++/--, `x.current =`, useState/useReducer setter calls) with the
+//      conditions that control that write inside its function. The forbidden regex over every closure node (comments
+//      stripped, strings kept) must find nothing.
+//      Node granularity (N1): a destructured name contributes its BindingElement plus its destructure's initializer,
+//      never its sibling bindings; a simple variable its VariableDeclaration; a function its declaration; a write its
+//      own statement (or the expression body of the arrow it sits in) plus its controlling conditions.
+//      AUDIO CALL SITES (WI-5b fix rounds 2 and 3): every call of an audio entry point seeds the closure with the
+//      identifiers of its arguments and with EVERY condition that controls it: the enclosing if / ternary / && / loop /
+//      switch conditions, every PRECEDING GUARD in each enclosing block (an `if` whose body returns / throws / breaks /
+//      continues before the call's own statement), and the same again PAST every function boundary up to the site that
+//      passes or registers the function (an effect body, an event-listener registration, a JSX attribute, a ternary
+//      that picks the callback), following a NAMED function to each of its references. Controls R8a-R8f.
+//      Rule 6 of G5 is "the controls", which live in the unit test.
+//   9  (orchestrator ruling WI-5b-R4) FightExperience.tsx makes NO audio reference except a frozen allowlist: the literal hook call
+//      `useGameAudio(toAudioView(ctl));` exactly once at the top of the component, the literal exchange statement, the provider and the
+//      debug probe imports, and literal `data-sfx` attributes of frozen cues. Imports are resolved through the head file set (an import
+//      whose graph reaches src/audio is an audio import). Rule 8 stays as defence in depth; rule 9 is the guarantee. See rule9().
+
+import ts from 'typescript';
+
+// ---- the shared vocabulary -------------------------------------------------------------------------------------------
+
+/** rgc5Audio (c): the forbidden-identifier regex (case-insensitive). */
+export const FORBIDDEN_RE = /lamports|stake|payout|multBps|balance|streak|receipt|settle|committed|bigint|\d+n\b/i;
+const FORBIDDEN_RE_G = new RegExp(FORBIDDEN_RE.source, 'gi');
+/** G5 rule 4: a hunk touches audio or plan code when one of its added or removed lines matches this. */
+// (WI-5b-R4: the hook line and the data-sfx attributes are NOT added here: rule 9 makes both byte-literal, so a line scan adds nothing,
+// and the E-M2 matrix's exact rule sets stay comparable across rounds.)
+export const AUDIO_HUNK_RE = /\b(play[A-Z]\w*|scheduleCue|useExchangeAudio|useAudioDirector|useVideoFrameSampler|bindSoundset|exchangeFactsFrom|planExchange|ExchangeConductor|pickVariant)\b/;
+
+/** Rule 8 (WI-5b fix round): the callees that make a call an AUDIO call site (WI-5b-R4: the hook and its view too). */
+export const AUDIO_CALL_RE = /^(play[A-Z]\w*|scheduleCue|recommitCue|recommitChord|canRecommit|getAudioEngine|fireProviderCue|bindSoundset|useExchangeAudio|useAudioDirector|useGameAudio|toAudioView)$/;
+
+export const FP = 'src/provider/fightProvider.ts';
+export const FE = 'src/ui/FightExperience.tsx';
+export const CHOREO = 'src/fight/choreoConsts.ts';
+/** Rule 1's named files (G5). The CLI adds every file of src/engine/** and src/characters/**. */
+export const FROZEN_FILES = Object.freeze([
+  'src/engine/fightEngine.ts',
+  'src/engine/fightAi.ts',
+  'src/engine/fightCampaign.ts',
+  'src/engine/fightStakes.ts',
+  'src/engine/secureRng.ts',
+]);
+
+// ---- rule 2: the frozen removable fightProvider.ts lines (byte-exact, b795392 = 5f5f302 for these lines) ---------------
+
+export const REMOVABLE_FP_LINES: readonly string[] = Object.freeze([
+  // the five impact import names (FP:20-34)
+  '  playClash,',
+  '  playHitBlock,',
+  '  playHitStrike,',
+  '  playHitThrow,',
+  '  playKo,',
+  // outcomeSound (FP:449-465), 17 lines
+  'function outcomeSound(outcome: ExchangeOutcome, roundEnding: boolean): void {',
+  "  if (outcome.kind === 'clash') {",
+  '    playClash();',
+  '    return;',
+  '  }',
+  '  if (roundEnding) {',
+  '    playKo();',
+  '    return;',
+  '  }',
+  "  if (outcome.move === 'strike') {",
+  '    playHitStrike();',
+  "  } else if (outcome.move === 'throw') {",
+  '    playHitThrow();',
+  '  } else {',
+  '    playHitBlock();',
+  '  }',
+  '}',
+  // the resolve-time impact choice (FP:806-813), 8 lines
+  '      // Absorb sound: a SHIELD soak reads as a deflection (the block tink), not a landed hit; a',
+  '      // BULK soak looks like a normal hit draining the longer bar, so it keeps the normal hit',
+  '      // sound. Zero-param audio either way (RG-C5).',
+  "      if (absorbed && getCampaignNode(campaignNodeIdRef.current)?.defense?.kind === 'shield') {",
+  '        playHitBlock();',
+  '      } else {',
+  '        outcomeSound(outcome, roundEnding);',
+  '      }',
+  // WI-6: the single `playVictory();` of the non-campaign match end (FP:868)
+  '          playVictory();',
+]);
+
+// ---- rule 3: the only lines fightProvider.ts may gain (trimmed), with their maximum counts -----------------------------
+
+export const ADDABLE_FP_LINES: Readonly<Record<string, number>> = Object.freeze({
+  "if (next.matchOver === 'p1') playVictory();": 1,
+  'else playDefeat();': 2,
+  'playDefeat,': 1,
+});
+
+// ---- rule 5: frozen tables (values of b795392) -------------------------------------------------------------------------
+
+export const FROZEN_FP_TIMINGS: Readonly<Record<string, number>> = Object.freeze({
+  SHOT_CLOCK_MS: 5000,
+  CLOCK_TICK_INTERVAL_MS: 1000,
+  VS_INTRO_MS: 1800,
+  ROUND_BANNER_MS: 1200,
+  ROUND_INTRO_SILENCE_MS: 350,
+  FIGHT_BANNER_MS: 900,
+  REVEAL_MS: 550,
+  RESOLVE_MS: 1800,
+  RESOLVE_HIT_MS: 2000,
+  RESOLVE_KO_MS: 2400,
+  ROUND_END_MS: 2000,
+});
+export const FROZEN_CHO: Readonly<Record<string, number | string>> = Object.freeze({
+  LUNGE_MS: 120,
+  LUNGE_X: 14,
+  STEP_X: 7,
+  HITSTOP_MS: 100,
+  KO_HITSTOP_MS: 120,
+  KNOCKBACK_X: 5,
+  HURT_TILT: 9,
+  SPARK_MS: 130,
+  SHAKE_MS: 220,
+  CLASH_FREEZE_MS: 200,
+  CLASH_LUNGE_X: 9,
+  CLASH_CLIP_FREEZE_MS: 260,
+  GRAB_JITTER_DEG: 2,
+  GRAB_CYCLES: 3,
+  GRAB_CYCLE_MS: 70,
+  SLAM_DIP_Y: 2,
+  BLOCK_REBOUND_X: 4,
+  BLOCK_TINK_MS: 90,
+  BLOCK_SHIELD_MS: 600,
+  RETURN_MS: 220,
+  LUNGE_EASE: 'cubic-bezier(0.5, 0, 0.9, 0.3)',
+  SETTLE_EASE: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+  KO_ZOOM_IN_MS: 120,
+  KO_ZOOM_HOLD_MS: 800,
+  LAUNCH_X: 8,
+  LAUNCH_Y: 4,
+  LAUNCH_ROT: 14,
+  LAUNCH_MS: 260,
+  IMPACT_NUDGE_X: 4,
+  IMPACT_CHEST_FRAC: 0.62,
+  IMPACT_SIZE: 22,
+  HITS_HOLD_MS: 600,
+  HITS_FADE_MS: 260,
+});
+export const FROZEN_CHOREO_EXPORTS: Readonly<Record<string, number>> = Object.freeze({
+  CLIP_RATE: 2,
+  DEFAULT_CONTACT_MS: 1600,
+  PLAN_RESOLVE_MS: 1800,
+  PLAN_RESOLVE_HIT_MS: 2000,
+  PLAN_RESOLVE_KO_MS: 2400,
+  CLAMP_TAIL_MS: 40,
+  WHOOSH_LEAD_MS: 60,
+  EXERT_LEAD_MS: 250,
+  KO_CALL_DELAY_MS: 150,
+});
+
+// ---- rule 7: the call-site allowlist (the REAL WI-4 shape: the plan is built by planExchange, then handed over) --------
+
+export const ENTRY_POINTS = Object.freeze(['useExchangeAudio', 'useAudioDirector', 'exchangeFactsFrom', 'ExchangeConductor', 'planExchange']);
+export const FROZEN_CALLS: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  useExchangeAudio: ['useExchangeAudio({ conductor, p1Id: p1Def.id as FighterId, p2Id: p2Def.id as FighterId })'],
+  useAudioDirector: ['useAudioDirector({ phase, arenaId: effectiveArenaId, p1Id: p1Def.id as FighterId, p2Id: opponentIdOrNull, selectableIds: selectableFighterIds })'],
+  exchangeFactsFrom: ['exchangeFactsFrom(matchState, lastOutcome, campaignAudioFacts, reduced, p1Def, p2Def)'],
+  // WI-4 maker note: the conductor takes the plan by name; the i*H flag sits on planExchange.
+  ExchangeConductor: ['new ExchangeConductor(plan, conductorDeps)'],
+  planExchange: ['planExchange(facts, NO_PICKS)', 'planExchange(facts, picks, { accumulateHitstop: true })'],
+});
+/** Every free identifier of the frozen texts: its ONE frozen declaration (without `const`/`let`) and its frozen writes. */
+export const FROZEN_DECLS: Readonly<Record<string, { decl: string; writes: readonly string[] }>> = Object.freeze({
+  campaignAudioFacts: { decl: 'campaignAudioFacts = { absorbed: ctl.campaign.absorbed, defenseKind: campaignNode?.defense?.kind ?? null, guarded: ctl.campaign.guarded }', writes: [] },
+  facts: { decl: 'facts = exchangeFactsFrom(matchState, lastOutcome, campaignAudioFacts, reduced, p1Def, p2Def)', writes: [] },
+  conductor: { decl: 'conductor = new ExchangeConductor(plan, conductorDeps)', writes: [] },
+  plan: { decl: 'plan: ExchangePlan', writes: ['plan = planExchange(facts, picks, { accumulateHitstop: true })'] },
+  shape: { decl: 'shape = planExchange(facts, NO_PICKS)', writes: [] },
+  picks: {
+    decl: 'picks: TakePicks = NO_PICKS',
+    writes: [
+      'picks = { p1: pickVariant(clipVariants(p1Def, shape.clashState).length), p2: pickVariant(clipVariants(p2Def, shape.clashState).length) }',
+      "picks = shape.attacker === 'p1' ? { p1: atkPick, p2: defPick } : { p1: defPick, p2: atkPick }",
+    ],
+  },
+  atkPick: { decl: 'atkPick = pickVariant(clipVariants(defForSide(shape.attacker), shape.attackerState).length)', writes: [] },
+  defPick: { decl: "defPick = shape.absorb === 'shield' ? 0 : pickVariant(clipVariants(defForSide(shape.defender), shape.defenderState).length)", writes: [] },
+  NO_PICKS: { decl: 'NO_PICKS: TakePicks = { p1: 0, p2: 0 }', writes: [] },
+  conductorDeps: {
+    decl: 'conductorDeps: ConductorDeps = { now: () => performance.now(), setTimer: (fn, ms) => setTimeout(fn, ms), clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>), }',
+    writes: [],
+  },
+  // WI-8 (useAudioDirector); checked as soon as they exist
+  selectableFighterIds: { decl: 'selectableFighterIds = selectableFighters.map((d) => d.id as FighterId)', writes: [] },
+  opponentIdOrNull: { decl: "opponentIdOrNull = (phase === 'charSelect' ? null : (opponentId as FighterId))", writes: [] },
+});
+/** Rule 8's frozen seed list (E-M1 step 1), on top of the identifiers of the actual call arguments (N2). */
+export const RULE8_SEEDS = Object.freeze([
+  'reduced',
+  'effectiveArenaId',
+  'phase',
+  'matchState',
+  'lastOutcome',
+  'conductor',
+  'facts',
+  'picks',
+  'p1Def',
+  'p2Def',
+  'campaignAudioFacts',
+  'opponentIdOrNull',
+  'selectableFighterIds',
+  'conductorDeps',
+  'plan',
+]);
+
+// ---- small helpers -----------------------------------------------------------------------------------------------------
+
+const lf = (s: string): string => s.replace(/\r\n/g, '\n');
+const linesOf = (s: string): string[] => {
+  const t = lf(s);
+  const out = t.split('\n');
+  if (out.length && out[out.length - 1] === '') out.pop();
+  return out;
+};
+/** Whitespace-normalised call text: every whitespace run removed (the texts compared have no meaningful spaces). */
+export const normCall = (s: string): string => s.replace(/\s+/g, '');
+
+export interface Hit {
+  readonly where: string;
+  readonly token: string;
+  readonly text: string;
+}
+export function forbiddenHits(text: string, where: string): Hit[] {
+  const out: Hit[] = [];
+  for (const m of text.matchAll(FORBIDDEN_RE_G)) out.push({ where, token: m[0], text: text.trim().slice(0, 160) });
+  return out;
+}
+
+// ---- a line diff (Myers, O((N+M)D)) and git-style hunks ------------------------------------------------------------------
+
+export type Op = { t: '=' | '-' | '+'; a: number; b: number };
+
+export function diffLines(a: readonly string[], b: readonly string[]): Op[] {
+  const N = a.length;
+  const M = b.length;
+  const max = N + M;
+  const off = max + 1;
+  let v = new Int32Array(2 * max + 3);
+  const trace: Int32Array[] = [];
+  let found = false;
+  for (let d = 0; d <= max && !found; d += 1) {
+    trace.push(v.slice());
+    const nv = v.slice();
+    for (let k = -d; k <= d; k += 2) {
+      let x = k === -d || (k !== d && v[off + k - 1] < v[off + k + 1]) ? v[off + k + 1] : v[off + k - 1] + 1;
+      let y = x - k;
+      while (x < N && y < M && a[x] === b[y]) {
+        x += 1;
+        y += 1;
+      }
+      nv[off + k] = x;
+      if (x >= N && y >= M) {
+        found = true;
+        break;
+      }
+    }
+    v = nv;
+  }
+  // backtrack
+  const ops: Op[] = [];
+  let x = N;
+  let y = M;
+  for (let d = trace.length - 1; d >= 0; d -= 1) {
+    const vd = trace[d];
+    const k = x - y;
+    const prevK = k === -d || (k !== d && vd[off + k - 1] < vd[off + k + 1]) ? k + 1 : k - 1;
+    const prevX = d === 0 ? 0 : vd[off + prevK];
+    const prevY = prevX - prevK;
+    while (x > prevX && y > prevY) {
+      x -= 1;
+      y -= 1;
+      ops.push({ t: '=', a: x, b: y });
+    }
+    if (d > 0) {
+      if (x === prevX) {
+        y -= 1;
+        ops.push({ t: '+', a: x, b: y });
+      } else {
+        x -= 1;
+        ops.push({ t: '-', a: x, b: y });
+      }
+    }
+  }
+  return ops.reverse();
+}
+
+export interface Hunk {
+  readonly added: string[];
+  readonly removed: string[];
+  /** 1-based head line of the first added line (or of the hunk's position). */
+  readonly headLine: number;
+}
+
+/** git-style hunks: changes with up to 3 lines of context on each side; changes closer than 2*3 lines share a hunk. */
+export function hunksOf(base: string, head: string, context = 3): Hunk[] {
+  const ops = diffLines(linesOf(base), linesOf(head));
+  const changed = ops.map((o, i) => (o.t === '=' ? -1 : i)).filter((i) => i >= 0);
+  if (!changed.length) return [];
+  const groups: Array<[number, number]> = [];
+  let s = changed[0];
+  let e = changed[0];
+  for (const i of changed.slice(1)) {
+    // equal ops strictly between e and i
+    if (i - e - 1 <= 2 * context) e = i;
+    else {
+      groups.push([s, e]);
+      s = i;
+      e = i;
+    }
+  }
+  groups.push([s, e]);
+  const bl = linesOf(base);
+  const hl = linesOf(head);
+  return groups.map(([gs, ge]) => {
+    const added: string[] = [];
+    const removed: string[] = [];
+    let headLine = -1;
+    for (let i = gs; i <= ge; i += 1) {
+      const o = ops[i];
+      if (o.t === '+') {
+        added.push(hl[o.b]);
+        if (headLine < 0) headLine = o.b + 1;
+      } else if (o.t === '-') removed.push(bl[o.a]);
+    }
+    if (headLine < 0) headLine = ops[gs].b + 1;
+    return { added, removed, headLine };
+  });
+}
+
+// ---- TypeScript helpers ------------------------------------------------------------------------------------------------
+
+function parse(text: string, name: string): ts.SourceFile {
+  return ts.createSourceFile(name, lf(text), ts.ScriptTarget.Latest, true, name.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+}
+
+/** A literal value (number, string, negative number), or undefined for anything computed. */
+function literalOf(e: ts.Expression | undefined): number | string | undefined {
+  if (!e) return undefined;
+  let x = e;
+  while (ts.isAsExpression(x) || ts.isParenthesizedExpression(x) || ts.isSatisfiesExpression(x)) x = x.expression;
+  if (ts.isNumericLiteral(x)) return Number(x.text);
+  if (ts.isStringLiteralLike(x)) return x.text;
+  if (ts.isPrefixUnaryExpression(x) && x.operator === ts.SyntaxKind.MinusToken && ts.isNumericLiteral(x.operand)) return -Number(x.operand.text);
+  return undefined;
+}
+
+/** Top-level `export const NAME = <init>` of a file. */
+function exportedConsts(sf: ts.SourceFile): Map<string, ts.Expression | undefined> {
+  const out = new Map<string, ts.Expression | undefined>();
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st)) continue;
+    if (!(ts.getModifiers(st) ?? []).some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
+    for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) out.set(d.name.text, d.initializer);
+  }
+  return out;
+}
+
+/** The text of a node with every comment removed (string and template contents kept). */
+function codeOnly(node: ts.Node, sf: ts.SourceFile): string {
+  const text = node.getText(sf);
+  const sc = ts.createScanner(ts.ScriptTarget.Latest, false, sf.languageVariant, text);
+  let out = '';
+  for (let k = sc.scan(); k !== ts.SyntaxKind.EndOfFileToken; k = sc.scan()) {
+    if (k === ts.SyntaxKind.SingleLineCommentTrivia || k === ts.SyntaxKind.MultiLineCommentTrivia) continue;
+    out += sc.getTokenText();
+  }
+  return out;
+}
+
+const lineOf = (sf: ts.SourceFile, n: ts.Node): number => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
+
+function calleeName(n: ts.Node): string | null {
+  if (ts.isCallExpression(n)) {
+    let e: ts.Expression = n.expression;
+    while (ts.isParenthesizedExpression(e)) e = e.expression;
+    if (ts.isIdentifier(e)) return e.text;
+    if (ts.isPropertyAccessExpression(e)) return e.name.text;
+    return null;
+  }
+  if (ts.isNewExpression(n)) {
+    const e = n.expression;
+    if (ts.isIdentifier(e)) return e.text;
+    if (ts.isPropertyAccessExpression(e)) return e.name.text;
+  }
+  return null;
+}
+
+/** Every call / new of an entry point in the file. */
+function entryCalls(sf: ts.SourceFile): Array<ts.CallExpression | ts.NewExpression> {
+  const out: Array<ts.CallExpression | ts.NewExpression> = [];
+  const visit = (n: ts.Node): void => {
+    if ((ts.isCallExpression(n) || ts.isNewExpression(n)) && ENTRY_POINTS.includes(calleeName(n) ?? '')) {
+      // a plain call `planExchange(...)` or `new ExchangeConductor(...)`; `ExchangeConductor(...)` without new also counts
+      out.push(n);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return out;
+}
+
+// ---- rule 7 -----------------------------------------------------------------------------------------------------------
+
+export function rule7(feText: string): string[] {
+  const sf = parse(feText, 'FightExperience.tsx');
+  const out: string[] = [];
+  const used = new Set<string>();
+  for (const call of entryCalls(sf)) {
+    const name = calleeName(call) as string;
+    const text = normCall(call.getText(sf));
+    const allowed = (FROZEN_CALLS[name] ?? []).map(normCall);
+    if (!allowed.includes(text)) out.push(`L${lineOf(sf, call)}: ${name} call is not a frozen text: ${call.getText(sf).replace(/\s+/g, ' ').slice(0, 160)}`);
+    for (const a of call.arguments ?? []) {
+      const visit = (n: ts.Node): void => {
+        if (ts.isIdentifier(n) && FROZEN_DECLS[n.text] && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n)) used.add(n.text);
+        if (ts.isShorthandPropertyAssignment(n) && FROZEN_DECLS[n.name.text]) used.add(n.name.text);
+        ts.forEachChild(n, visit);
+      };
+      visit(a);
+    }
+  }
+  // the frozen declarations are checked for every name that is used by an entry call, or declared at all
+  const decls = new Map<string, ts.VariableDeclaration[]>();
+  const writes = new Map<string, ts.BinaryExpression[]>();
+  const visit = (n: ts.Node): void => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && FROZEN_DECLS[n.name.text]) {
+      const l = decls.get(n.name.text) ?? [];
+      l.push(n);
+      decls.set(n.name.text, l);
+    }
+    if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+      let root: ts.Expression = n.left;
+      while (ts.isPropertyAccessExpression(root) || ts.isElementAccessExpression(root) || ts.isParenthesizedExpression(root)) root = root.expression;
+      if (ts.isIdentifier(root) && FROZEN_DECLS[root.text]) {
+        const l = writes.get(root.text) ?? [];
+        l.push(n);
+        writes.set(root.text, l);
+      }
+    }
+    if ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) && (n.operator === ts.SyntaxKind.PlusPlusToken || n.operator === ts.SyntaxKind.MinusMinusToken)) {
+      if (ts.isIdentifier(n.operand) && FROZEN_DECLS[n.operand.text]) out.push(`L${lineOf(sf, n)}: ${n.operand.text} is incremented/decremented (no frozen write)`);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  for (const name of new Set([...used, ...decls.keys()])) {
+    const spec = FROZEN_DECLS[name];
+    const ds = decls.get(name) ?? [];
+    if (ds.length !== 1) out.push(`${name}: declared ${ds.length}x (need exactly 1 frozen declaration)`);
+    for (const d of ds) if (normCall(d.getText(sf)) !== normCall(spec.decl)) out.push(`L${lineOf(sf, d)}: ${name} declaration is not the frozen text: ${d.getText(sf).replace(/\s+/g, ' ').slice(0, 160)}`);
+    for (const w of writes.get(name) ?? []) {
+      if (!spec.writes.map(normCall).includes(normCall(w.getText(sf)))) out.push(`L${lineOf(sf, w)}: ${name} is written by a non-frozen statement: ${w.getText(sf).replace(/\s+/g, ' ').slice(0, 160)}`);
+    }
+  }
+  return out;
+}
+
+// ---- rule 8 -----------------------------------------------------------------------------------------------------------
+
+function checkerFor(feText: string): { sf: ts.SourceFile; checker: ts.TypeChecker } {
+  const fileName = '/virtual/FightExperience.tsx';
+  const sf = ts.createSourceFile(fileName, lf(feText), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const options: ts.CompilerOptions = { noLib: true, noResolve: true, jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.Latest, allowJs: false, types: [] };
+  const host: ts.CompilerHost = {
+    getSourceFile: (f) => (f === fileName ? sf : undefined),
+    getDefaultLibFileName: () => '/virtual/lib.d.ts',
+    writeFile: () => undefined,
+    getCurrentDirectory: () => '/virtual',
+    getCanonicalFileName: (f) => f,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => '\n',
+    fileExists: (f) => f === fileName,
+    readFile: (f) => (f === fileName ? sf.text : undefined),
+    directoryExists: () => true,
+    getDirectories: () => [],
+  };
+  const program = ts.createProgram({ rootNames: [fileName], options, host });
+  return { sf: program.getSourceFile(fileName) as ts.SourceFile, checker: program.getTypeChecker() };
+}
+
+/** True for an identifier that NAMES something rather than referencing a value (property names, keys, types, labels). */
+function isNamePosition(id: ts.Identifier): boolean {
+  const p = id.parent;
+  if (!p) return true;
+  if (ts.isPropertyAccessExpression(p) && p.name === id) return true;
+  if (ts.isQualifiedName(p) && p.right === id) return true;
+  if (ts.isPropertyAssignment(p) && p.name === id) return true;
+  if (ts.isBindingElement(p) && p.propertyName === id) return true;
+  if (ts.isJsxAttribute(p)) return true;
+  if (ts.isLabeledStatement(p) || ts.isBreakOrContinueStatement(p)) return true;
+  if (ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isMethodSignature(p)) return p.name === id;
+  for (let n: ts.Node | undefined = p; n; n = n.parent) {
+    if (ts.isTypeNode(n) && !ts.isTypeQueryNode(n)) return true;
+    if (ts.isExpression(n) || ts.isStatement(n)) break;
+  }
+  return false;
+}
+
+const isFunctionLike = (n: ts.Node): boolean =>
+  ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isFunctionDeclaration(n) || ts.isMethodDeclaration(n) || ts.isConstructorDeclaration(n) || ts.isGetAccessor(n) || ts.isSetAccessor(n);
+
+/** The node a declaration contributes to the closure (N1 granularity), plus extra nodes (a destructure's initializer). */
+function declNodes(d: ts.Declaration): ts.Node[] {
+  if (ts.isBindingElement(d)) {
+    let root: ts.Node = d;
+    while (root.parent && (ts.isBindingElement(root.parent) || ts.isObjectBindingPattern(root.parent) || ts.isArrayBindingPattern(root.parent))) root = root.parent;
+    const vd = root.parent;
+    const out: ts.Node[] = [d];
+    if (vd && ts.isVariableDeclaration(vd) && vd.initializer) out.push(vd.initializer);
+    if (vd && ts.isParameter(vd) && vd.initializer) out.push(vd.initializer);
+    return out;
+  }
+  return [d];
+}
+
+export interface ClosureReport {
+  readonly hits: Hit[];
+  readonly nodes: number;
+  readonly symbols: number;
+  readonly seeds: string[];
+  readonly writes: number;
+  /** Audio call sites whose arguments and controlling conditions seeded the closure (WI-5b fix round). */
+  readonly audioCalls: number;
+  /** Conditions (controls + preceding guards, past function boundaries) the audio call sites contributed (fix round 3). */
+  readonly audioGuards: number;
+  /** "L<line>: <first 100 chars>" of every closure node, sorted by line: what the scan actually read. */
+  readonly nodeList: string[];
+}
+
+export function rule8(feText: string): ClosureReport {
+  const { sf, checker } = checkerFor(feText);
+  // symbol -> every identifier that references it (for the write scan)
+  const refs = new Map<ts.Symbol, ts.Identifier[]>();
+  const allIds: ts.Identifier[] = [];
+  const collect = (n: ts.Node): void => {
+    if (ts.isIdentifier(n)) allIds.push(n);
+    ts.forEachChild(n, collect);
+  };
+  collect(sf);
+  const symOf = (id: ts.Identifier): ts.Symbol | undefined => {
+    if (ts.isShorthandPropertyAssignment(id.parent) && id.parent.name === id) return checker.getShorthandAssignmentValueSymbol(id.parent);
+    return checker.getSymbolAtLocation(id);
+  };
+  for (const id of allIds) {
+    const s = symOf(id);
+    if (!s) continue;
+    const l = refs.get(s) ?? [];
+    l.push(id);
+    refs.set(s, l);
+  }
+
+  const nodes = new Set<ts.Node>();
+  const seen = new Set<ts.Symbol>();
+  const queue: ts.Symbol[] = [];
+  const seedNames: string[] = [];
+  const enqueue = (s: ts.Symbol | undefined): void => {
+    if (s && !seen.has(s)) {
+      seen.add(s);
+      queue.push(s);
+    }
+  };
+  const followIdentifiersIn = (node: ts.Node): void => {
+    const visit = (n: ts.Node): void => {
+      if (ts.isIdentifier(n) && !isNamePosition(n)) enqueue(symOf(n));
+      ts.forEachChild(n, visit);
+    };
+    visit(node);
+  };
+  const addNode = (n: ts.Node): void => {
+    if (nodes.has(n)) return;
+    nodes.add(n);
+    followIdentifiersIn(n);
+  };
+
+  // SEEDS (N2): every identifier in the actual arguments of every entry-point call, plus the frozen list by name
+  for (const call of entryCalls(sf)) {
+    for (const a of call.arguments ?? []) {
+      const visit = (n: ts.Node): void => {
+        if (ts.isIdentifier(n) && !isNamePosition(n)) {
+          const s = symOf(n);
+          if (s) seedNames.push(n.text);
+          enqueue(s);
+        }
+        ts.forEachChild(n, visit);
+      };
+      visit(a);
+    }
+  }
+  for (const id of allIds) {
+    if (!RULE8_SEEDS.includes(id.text)) continue;
+    const p = id.parent;
+    const isDecl = (ts.isVariableDeclaration(p) || ts.isBindingElement(p) || ts.isFunctionDeclaration(p)) && (p as ts.NamedDeclaration).name === id;
+    if (isDecl) {
+      seedNames.push(id.text);
+      enqueue(symOf(id));
+    }
+  }
+
+  // the write sites of a symbol (N1)
+  const writeSites = (s: ts.Symbol): ts.Node[] => {
+    const out: ts.Node[] = [];
+    for (const id of refs.get(s) ?? []) {
+      // assignment / compound assignment whose left side is rooted at the symbol
+      let top: ts.Node = id;
+      while (top.parent && (ts.isPropertyAccessExpression(top.parent) || ts.isElementAccessExpression(top.parent) || ts.isParenthesizedExpression(top.parent)) && (top.parent as ts.PropertyAccessExpression).expression === top) top = top.parent;
+      const p = top.parent;
+      if (p && ts.isBinaryExpression(p) && p.left === top && p.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && p.operatorToken.kind <= ts.SyntaxKind.LastAssignment) out.push(p);
+      else if (p && (ts.isPrefixUnaryExpression(p) || ts.isPostfixUnaryExpression(p)) && (p.operator === ts.SyntaxKind.PlusPlusToken || p.operator === ts.SyntaxKind.MinusMinusToken)) out.push(p);
+    }
+    // useState / useReducer: element 0 is the state, element 1 its setter; every call of the setter writes the state
+    for (const d of s.declarations ?? []) {
+      if (!ts.isBindingElement(d) || !ts.isArrayBindingPattern(d.parent)) continue;
+      const pattern = d.parent;
+      if (pattern.elements.indexOf(d) !== 0) continue;
+      const vd = pattern.parent;
+      if (!ts.isVariableDeclaration(vd) || !vd.initializer || !ts.isCallExpression(vd.initializer)) continue;
+      const callee = calleeName(vd.initializer);
+      if (callee !== 'useState' && callee !== 'useReducer') continue;
+      const setter = pattern.elements[1];
+      if (!setter || !ts.isBindingElement(setter) || !ts.isIdentifier(setter.name)) continue;
+      const ss = checker.getSymbolAtLocation(setter.name);
+      for (const id of (ss && refs.get(ss)) ?? []) {
+        const call = id.parent;
+        if (call && ts.isCallExpression(call) && call.expression === id) out.push(call);
+      }
+    }
+    return out;
+  };
+  /** A write's own statement (or the arrow expression body it is), plus every condition controlling it inside its function. */
+  const writeNodes = (w: ts.Node): ts.Node[] => {
+    const out: ts.Node[] = [];
+    let stmt: ts.Node = w;
+    while (stmt.parent && !ts.isBlock(stmt.parent) && !ts.isSourceFile(stmt.parent) && !ts.isCaseClause(stmt.parent) && !ts.isDefaultClause(stmt.parent) && !ts.isModuleBlock(stmt.parent) && !(ts.isArrowFunction(stmt.parent) && stmt.parent.body === stmt) && !ts.isIfStatement(stmt.parent)) {
+      stmt = stmt.parent;
+    }
+    out.push(stmt);
+    for (let child: ts.Node = w, n: ts.Node | undefined = w.parent; n && !isFunctionLike(n); child = n, n = n.parent) {
+      if (ts.isIfStatement(n) && child !== n.expression) out.push(n.expression);
+      else if (ts.isConditionalExpression(n) && child !== n.condition) out.push(n.condition);
+      else if (ts.isBinaryExpression(n) && child === n.right && [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(n.operatorToken.kind)) out.push(n.left);
+      else if ((ts.isWhileStatement(n) || ts.isDoStatement(n)) && child !== n.expression) out.push(n.expression);
+      else if (ts.isForStatement(n) && n.condition && child !== n.condition) out.push(n.condition);
+      else if (ts.isSwitchStatement(n) && child !== n.expression) out.push(n.expression);
+      else if (ts.isCaseClause(n)) out.push(n.expression);
+    }
+    return out;
+  };
+
+  // AUDIO CALL SITES (WI-5b fix round, second-opinion HIGH; fix round 3, verifier MAJOR): every audio call in the file (any play*(),
+  // the scheduler, the engine, the soundsets, the glue hooks) seeds the closure with the identifiers of its arguments AND with every
+  // condition that controls it. Without this, `const hot = ctl.balance > base;` in a non-audio hunk plus `if (hot) playPickTick();`
+  // in another passed every rule: rule 4 scans only the hunk lines, and `hot` was in no entry call. Round 2 took only the ANCESTOR
+  // conditions inside the call's own function; the surviving bypasses were a preceding GUARD (`if (hot) return;` before the call,
+  // R8c), a guard on the effect that REGISTERS the listener (`if (phase !== 'charSelect' || hot) return undefined;`, R8d), and a
+  // ternary that picks the callback (`hot ? () => playX() : noop`, R8e). `controlsOf` therefore adds the preceding guards of every
+  // enclosing block and keeps walking past function boundaries to the registration site, following a named function to each of its
+  // references. The arguments are FOLLOWED, not scanned as text (an argument text is rule 4's and rule 7's), so control (iii) keeps
+  // exactly {4, 7}.
+  // WI-5b-R4: an element carrying `data-sfx` is an audio SITE too (the hook sounds its selection): the conditions that decide whether it
+  // is rendered at all (`{hot && <div data-sfx="pickTick">}`) are scanned like a play call's (defence in depth behind rule 9).
+  const audioCalls: Array<ts.CallExpression | ts.JsxElement | ts.JsxSelfClosingElement> = [];
+  const hasSfx = (el: ts.JsxOpeningElement | ts.JsxSelfClosingElement): boolean =>
+    el.attributes.properties.some((p) => ts.isJsxAttribute(p) && ts.isIdentifier(p.name) && p.name.text === 'data-sfx');
+  const findAudio = (n: ts.Node): void => {
+    if (ts.isCallExpression(n) && AUDIO_CALL_RE.test(calleeName(n) ?? '')) audioCalls.push(n);
+    else if (ts.isJsxElement(n) && hasSfx(n.openingElement)) audioCalls.push(n);
+    else if (ts.isJsxSelfClosingElement(n) && hasSfx(n)) audioCalls.push(n);
+    ts.forEachChild(n, findAudio);
+  };
+  findAudio(sf);
+  /** True when the statement contains a return / throw / break / continue outside any nested function (a GUARD when it is an `if`). */
+  const hasJump = (st: ts.Node): boolean => {
+    let found = false;
+    const visit = (x: ts.Node): void => {
+      if (found) return;
+      if (ts.isReturnStatement(x) || ts.isThrowStatement(x) || ts.isBreakStatement(x) || ts.isContinueStatement(x)) {
+        found = true;
+        return;
+      }
+      if (x !== st && isFunctionLike(x)) return;
+      ts.forEachChild(x, visit);
+    };
+    visit(st);
+    return found;
+  };
+  const statementsOf = (n: ts.Node): ts.NodeArray<ts.Statement> | null =>
+    ts.isBlock(n) || ts.isModuleBlock(n) || ts.isSourceFile(n) || ts.isCaseClause(n) || ts.isDefaultClause(n) ? n.statements : null;
+  /** Every condition controlling `start`, past function boundaries, through named-function references (see the note above). */
+  const controlsOf = (start: ts.Node, out: Set<ts.Node>, seen: Set<ts.Node>): void => {
+    if (seen.has(start)) return;
+    seen.add(start);
+    for (let child: ts.Node = start, n: ts.Node | undefined = start.parent; n; child = n, n = n.parent) {
+      if (ts.isIfStatement(n) && child !== n.expression) out.add(n.expression);
+      else if (ts.isConditionalExpression(n) && child !== n.condition) out.add(n.condition);
+      else if (ts.isBinaryExpression(n) && child === n.right && [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(n.operatorToken.kind)) out.add(n.left);
+      else if ((ts.isWhileStatement(n) || ts.isDoStatement(n)) && child !== n.expression) out.add(n.expression);
+      else if (ts.isForStatement(n) && n.condition && child !== n.condition) out.add(n.condition);
+      else if (ts.isSwitchStatement(n) && child !== n.expression) out.add(n.expression);
+      else if (ts.isCaseClause(n) && child !== n.expression) out.add(n.expression);
+      const stmts = statementsOf(n);
+      if (stmts) {
+        for (const st of stmts) {
+          if (st === child) break;
+          if (ts.isIfStatement(st) && hasJump(st)) out.add(st.expression);
+        }
+      }
+      if (isFunctionLike(n)) {
+        // a NAMED function: every reference is a site that passes or registers it; an inline one reaches its site by parentage
+        let name: ts.Identifier | undefined;
+        if (ts.isFunctionDeclaration(n) && n.name) name = n.name;
+        else if (n.parent && ts.isVariableDeclaration(n.parent) && ts.isIdentifier(n.parent.name) && n.parent.initializer === n) name = n.parent.name;
+        if (name) {
+          const s = checker.getSymbolAtLocation(name);
+          for (const ref of (s && refs.get(s)) ?? []) if (ref !== name) controlsOf(ref, out, seen);
+        }
+      }
+    }
+  };
+  let audioGuards = 0;
+  for (const call of audioCalls) {
+    if (ts.isCallExpression(call)) for (const a of call.arguments) followIdentifiersIn(a);
+    const conds = new Set<ts.Node>();
+    controlsOf(call, conds, new Set());
+    audioGuards += conds.size;
+    for (const cond of conds) addNode(cond);
+  }
+
+  let writes = 0;
+  while (queue.length) {
+    const s = queue.shift() as ts.Symbol;
+    for (const d of s.declarations ?? []) {
+      if (d.getSourceFile() !== sf) continue; // FE only
+      if (ts.isImportSpecifier(d) || ts.isImportClause(d) || ts.isNamespaceImport(d) || ts.isImportEqualsDeclaration(d)) continue; // stops at imports
+      for (const n of declNodes(d)) addNode(n);
+    }
+    for (const w of writeSites(s)) {
+      writes += 1;
+      for (const n of writeNodes(w)) addNode(n);
+    }
+  }
+
+  const hits: Hit[] = [];
+  for (const n of nodes) hits.push(...forbiddenHits(codeOnly(n, sf), `L${lineOf(sf, n)}`));
+  const nodeList = [...nodes]
+    .map((n) => ({ line: lineOf(sf, n), t: codeOnly(n, sf).replace(/\s+/g, ' ').slice(0, 100) }))
+    .sort((a, b) => a.line - b.line)
+    .map((x) => `L${x.line}: ${x.t}`);
+  return { hits, nodes: nodes.size, symbols: seen.size, seeds: [...new Set(seedNames)].sort(), writes, nodeList, audioCalls: audioCalls.length, audioGuards };
+}
+
+// ---- rule 9 (orchestrator ruling WI-5b-R4: RG-C5 by ARCHITECTURE, not by flow tracing) ------------------------------------
+//
+// Rounds 2 and 3 patched rule 8 one syntax shape at a time (an early return, a guarded registration, a ternary callback, a named
+// callback, a function passed as a value, a wrapper helper, a bare block, try/finally, an imported helper) and it never converged.
+// Rule 9 does not trace flow. It forbids FightExperience.tsx to reach the audio layer at all, except through a FROZEN allowlist,
+// each entry reviewed per item:
+//   (a) IMPORTS. Every import of FE is resolved; a module whose static import graph reaches src/audio/** ("audio-reaching") may only
+//       be imported by a byte-frozen import line (FROZEN_AUDIO_IMPORTS). Packages: only FROZEN_PACKAGES. No dynamic import(), no
+//       require(), no `export ... from`. An import that cannot be resolved is a finding (the guard cannot see past it).
+//   (b) REFERENCES. Every identifier that resolves (TypeScript checker) to an allowlisted audio-reaching import may appear only where
+//       its entry allows: useGameAudio / toAudioView only inside THE hook statement, useExchangeAudio / FighterId only inside THE
+//       exchange statement; the provider (its own audio is frozen by rules 2-3) and the debug probe (measurement only, its import graph
+//       frozen by (f)) anywhere. A reference to anything else imported from an audio-reaching module is a finding.
+//   (c) THE HOOK. `useGameAudio(toAudioView(ctl));` byte-literal (whitespace-normalised), exactly once, as a statement directly in the
+//       body of `function FightExperience`; its `ctl` is the single `const ctl = useFightController();` of that component, never
+//       written (assignment, ++/--, delete), and no statement in FE writes a field toAudioView reads (phase, mode, playerPick, locked)
+//       or calls Object.assign / defineProperty / defineProperties / setPrototypeOf / Reflect.set / Reflect.defineProperty /
+//       Reflect.deleteProperty.
+//   (d) THE EXCHANGE. `const stopAudio = useExchangeAudio({ conductor, p1Id: p1Def.id as FighterId, p2Id: p2Def.id as FighterId });`
+//       byte-literal, exactly once (closed argument type, rgc5 (d); its identifiers are rules 7 and 8's).
+//   (e) DATA-SFX. A token containing "sfx" (identifier, string, template, regex; comments are not tokens) may only be the JSX attribute
+//       name `data-sfx` on an intrinsic element with no spread attribute, whose initializer is a STRING LITERAL naming a frozen cue
+//       (FROZEN_SFX_CUES), and there are exactly FROZEN_SFX_SITES of them. FE may not write DOM attributes at all (setAttribute,
+//       setAttributeNS, toggleAttribute, removeAttribute, dataset), so no attribute the audio layer reads can be set off the JSX.
+//   (f) NO SIDE DOOR. No `<audio>` element; no AudioContext / webkitAudioContext / HTMLAudioElement / Audio / Howl / __standoffAudio
+//       token; no element access on window / globalThis / self. The debug probe's import graph is exactly FROZEN_PROBE_GRAPH (it can
+//       never reach a module that makes a sound).
+// Over-strictness is accepted (ruling): a legitimate new entry point is a reviewed change of these frozen tables.
+
+export const FROZEN_PACKAGES = Object.freeze(['react']);
+/** spec -> the exact (whitespace-normalised) import line, and how its names may be used. */
+export const FROZEN_AUDIO_IMPORTS: Readonly<Record<string, { line: string; use: 'hook' | 'exchange' | 'free' }>> = Object.freeze({
+  '../audio/gameAudio': { line: "import { toAudioView, useGameAudio } from '../audio/gameAudio';", use: 'hook' },
+  './useExchangeAudio': { line: "import { useExchangeAudio, type FighterId } from './useExchangeAudio';", use: 'exchange' },
+  // the provider: its own sound calls are frozen line-by-line by rules 2-3; FE takes its controller and three timing consts
+  '../provider/fightProvider': { line: "import { RESOLVE_HIT_MS, RESOLVE_KO_MS, RESOLVE_MS, useFightController } from '../provider/fightProvider';", use: 'free' },
+  // the WI-3 debug probe: it RECORDS beats under ?audiodebug=1 on a dev build (null otherwise); it makes no sound (graph frozen below)
+  '../audio/debug/syncProbe': { line: "import { cssBeats, probeClip, syncProbe, type ProbeBeat, type ProbeBeginArgs, type ProbeClip, type ProbePath } from '../audio/debug/syncProbe';", use: 'free' },
+});
+export const HOOK_STATEMENT = 'useGameAudio(toAudioView(ctl));';
+export const EXCHANGE_STATEMENT = 'const stopAudio = useExchangeAudio({ conductor, p1Id: p1Def.id as FighterId, p2Id: p2Def.id as FighterId });';
+export const CTL_DECL = 'ctl = useFightController()';
+export const FROZEN_PROBE_GRAPH = Object.freeze(['src/audio/debug/debugFlags.ts', 'src/audio/debug/syncProbe.ts', 'src/fight/choreoConsts.ts']);
+/** The fields toAudioView reads: no FE statement may write one. */
+export const AUDIO_SOURCE_FIELDS = Object.freeze(['phase', 'mode', 'playerPick', 'locked']);
+const SIDE_DOOR_RE = /AudioContext|HTMLAudioElement|^Audio$|^Howl|__standoffAudio/;
+const ASSET_RE = /\.(css|svg|png|webp|jpe?g|json)$/i;
+
+/** Resolve a relative module specifier from a repo-relative file against the supplied file set. */
+function resolveIn(from: string, spec: string, files: Readonly<Record<string, string | null>>): string | null {
+  const parts = from.split('/').slice(0, -1);
+  for (const seg of spec.split('/')) {
+    if (seg === '.' || seg === '') continue;
+    if (seg === '..') parts.pop();
+    else parts.push(seg);
+  }
+  const base = parts.join('/');
+  if (ASSET_RE.test(base)) return base;
+  for (const c of [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`]) if (typeof files[c] === 'string') return c;
+  return null;
+}
+
+/** The static + dynamic import graph of `start` within `files` (relative specifiers only), and the specifiers it could not resolve. */
+export function importGraph(start: string, files: Readonly<Record<string, string | null>>): { reached: string[]; unresolved: string[] } {
+  const seen = new Set<string>([start]);
+  const unresolved: string[] = [];
+  const queue = [start];
+  while (queue.length) {
+    const f = queue.shift() as string;
+    const text = files[f];
+    if (typeof text !== 'string' || ASSET_RE.test(f)) continue;
+    for (const imp of ts.preProcessFile(text, true, true).importedFiles) {
+      if (!imp.fileName.startsWith('.')) continue;
+      const r = resolveIn(f, imp.fileName, files);
+      if (r === null) unresolved.push(`${f} -> ${imp.fileName}`);
+      else if (!seen.has(r)) {
+        seen.add(r);
+        queue.push(r);
+      }
+    }
+  }
+  return { reached: [...seen].sort(), unresolved };
+}
+const reachesAudio = (g: { reached: string[] }): boolean => g.reached.some((p) => p.startsWith('src/audio/'));
+
+export function rule9(feText: string, files: Readonly<Record<string, string | null>>): string[] {
+  const out: string[] = [];
+  const { sf, checker } = checkerFor(feText);
+  const at = (n: ts.Node): string => `L${lineOf(sf, n)}`;
+  const txt = (n: ts.Node): string => n.getText(sf).replace(/\s+/g, ' ').slice(0, 140);
+  const symOf = (id: ts.Identifier): ts.Symbol | undefined =>
+    ts.isShorthandPropertyAssignment(id.parent) && id.parent.name === id ? checker.getShorthandAssignmentValueSymbol(id.parent) : checker.getSymbolAtLocation(id);
+
+  // (a) imports --------------------------------------------------------------------------------------------------------------
+  const audioImports = new Map<ts.ImportDeclaration, { spec: string; allowed: (typeof FROZEN_AUDIO_IMPORTS)[string] | null }>();
+  for (const st of sf.statements) {
+    if (ts.isExportDeclaration(st) && st.moduleSpecifier) {
+      out.push(`${at(st)}: \`export ... from\` in FE (a re-export can carry an audio entry point out of sight): ${txt(st)}`);
+      continue;
+    }
+    if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier)) continue;
+    const spec = st.moduleSpecifier.text;
+    if (!spec.startsWith('.')) {
+      if (!FROZEN_PACKAGES.includes(spec)) out.push(`${at(st)}: package import '${spec}' is not on the frozen package list (${FROZEN_PACKAGES.join(', ')})`);
+      continue;
+    }
+    const resolved = resolveIn(FE, spec, files);
+    if (resolved === null) {
+      out.push(`${at(st)}: import '${spec}' cannot be resolved against the supplied files (the guard cannot see past it)`);
+      continue;
+    }
+    if (ASSET_RE.test(resolved)) continue;
+    const g = importGraph(resolved, files);
+    for (const u of g.unresolved) out.push(`${at(st)}: import '${spec}' reaches an unresolvable module (${u})`);
+    if (!reachesAudio(g)) continue;
+    const allowed = FROZEN_AUDIO_IMPORTS[spec] ?? null;
+    audioImports.set(st, { spec, allowed });
+    if (!allowed) out.push(`${at(st)}: '${spec}' reaches src/audio (${g.reached.filter((p) => p.startsWith('src/audio/')).slice(0, 3).join(', ')}) and is not on the frozen audio import list: ${txt(st)}`);
+    else if (normCall(st.getText(sf)) !== normCall(allowed.line)) out.push(`${at(st)}: the import of '${spec}' is not the frozen line \`${allowed.line}\`: ${txt(st)}`);
+  }
+  const probe = importGraph('src/audio/debug/syncProbe.ts', files);
+  if (probe.unresolved.length || probe.reached.join('|') !== FROZEN_PROBE_GRAPH.join('|')) {
+    out.push(`the debug probe's import graph is not the frozen one (${FROZEN_PROBE_GRAPH.join(', ')}): ${probe.reached.join(', ')}${probe.unresolved.length ? `; unresolved ${probe.unresolved.join(', ')}` : ''}`);
+  }
+
+  // the HOOK and EXCHANGE statements, located through the checker (an alias or a shadow cannot pass for them)
+  const importOf = (id: ts.Identifier): { decl: ts.ImportDeclaration; name: string } | null => {
+    const s = symOf(id);
+    for (const d of s?.declarations ?? []) {
+      let decl: ts.Node | undefined;
+      let name = '';
+      if (ts.isImportSpecifier(d)) {
+        decl = d.parent.parent.parent;
+        name = (d.propertyName ?? d.name).text;
+      } else if (ts.isImportClause(d)) {
+        decl = d.parent;
+        name = 'default';
+      } else if (ts.isNamespaceImport(d)) {
+        decl = d.parent.parent;
+        name = '*';
+      }
+      if (decl && ts.isImportDeclaration(decl)) return { decl, name };
+    }
+    return null;
+  };
+  const allIds: ts.Identifier[] = [];
+  const collect = (n: ts.Node): void => {
+    if (ts.isIdentifier(n)) allIds.push(n);
+    ts.forEachChild(n, collect);
+  };
+  collect(sf);
+  const insideImport = (n: ts.Node): boolean => {
+    for (let p: ts.Node | undefined = n; p; p = p.parent) if (ts.isImportDeclaration(p)) return true;
+    return false;
+  };
+  const callsOf = (spec: string, name: string): ts.CallExpression[] =>
+    allIds
+      .filter((id) => !insideImport(id) && ts.isCallExpression(id.parent) && id.parent.expression === id)
+      .filter((id) => {
+        const o = importOf(id);
+        return !!o && audioImports.get(o.decl)?.spec === spec && o.name === name;
+      })
+      .map((id) => id.parent as ts.CallExpression);
+
+  // (c) the hook
+  const hookCalls = callsOf('../audio/gameAudio', 'useGameAudio');
+  let hookStmt: ts.Node | null = null;
+  if (hookCalls.length !== 1) out.push(`useGameAudio is called ${hookCalls.length} time(s); the ruling demands exactly one \`${HOOK_STATEMENT}\``);
+  for (const call of hookCalls) {
+    const st = call.parent;
+    const fn = st?.parent?.parent;
+    const top = !!st && ts.isExpressionStatement(st) && ts.isBlock(st.parent) && !!fn && ts.isFunctionDeclaration(fn) && fn.name?.text === 'FightExperience';
+    if (!ts.isExpressionStatement(st) || normCall(st.getText(sf)) !== normCall(HOOK_STATEMENT)) out.push(`${at(call)}: the hook call is not the byte-literal \`${HOOK_STATEMENT}\`: ${txt(st ?? call)}`);
+    else if (!top) out.push(`${at(call)}: \`${HOOK_STATEMENT}\` is not a statement directly in the body of function FightExperience (a guard, a callback or a branch around it can condition it)`);
+    else hookStmt = st;
+    const arg = call.arguments[0];
+    const inner = arg && ts.isCallExpression(arg) ? arg.arguments[0] : undefined;
+    if (inner && ts.isIdentifier(inner)) {
+      const s = symOf(inner);
+      const decls = s?.declarations ?? [];
+      const d = decls[0];
+      const okDecl =
+        decls.length === 1 && !!d && ts.isVariableDeclaration(d) && ts.isVariableDeclarationList(d.parent) && (d.parent.flags & ts.NodeFlags.Const) !== 0 && normCall(d.getText(sf)) === normCall(CTL_DECL);
+      const initCallee = okDecl && d && ts.isVariableDeclaration(d) && d.initializer && ts.isCallExpression(d.initializer) && ts.isIdentifier(d.initializer.expression) ? d.initializer.expression : null;
+      const fromProvider = initCallee ? audioImports.get(importOf(initCallee)?.decl as ts.ImportDeclaration)?.spec === '../provider/fightProvider' : false;
+      if (!okDecl || !fromProvider) out.push(`${at(call)}: the hook's \`ctl\` is not the single \`const ${CTL_DECL};\` of the provider's controller (${decls.map((x) => txt(x)).join(' | ') || 'no declaration'})`);
+      // never written
+      for (const id of allIds) {
+        if (symOf(id) !== s || id === inner) continue;
+        let top2: ts.Node = id;
+        while (top2.parent && (ts.isPropertyAccessExpression(top2.parent) || ts.isElementAccessExpression(top2.parent) || ts.isParenthesizedExpression(top2.parent)) && (top2.parent as ts.PropertyAccessExpression).expression === top2) top2 = top2.parent;
+        const p = top2.parent;
+        const written =
+          (p && ts.isBinaryExpression(p) && p.left === top2 && p.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && p.operatorToken.kind <= ts.SyntaxKind.LastAssignment) ||
+          (p && (ts.isPrefixUnaryExpression(p) || ts.isPostfixUnaryExpression(p)) && (p.operator === ts.SyntaxKind.PlusPlusToken || p.operator === ts.SyntaxKind.MinusMinusToken)) ||
+          (p && ts.isDeleteExpression(p));
+        if (written) out.push(`${at(id)}: the hook's \`ctl\` is written: ${txt(p as ts.Node)}`);
+      }
+    } else out.push(`${at(call)}: the hook's argument is not \`toAudioView(ctl)\``);
+  }
+
+  // (d) the exchange statement
+  const exchCalls = callsOf('./useExchangeAudio', 'useExchangeAudio');
+  let exchStmt: ts.Node | null = null;
+  if (exchCalls.length !== 1) out.push(`useExchangeAudio is called ${exchCalls.length} time(s); exactly one \`${EXCHANGE_STATEMENT}\` is allowed`);
+  for (const call of exchCalls) {
+    const decl = call.parent;
+    const stmt = decl && ts.isVariableDeclaration(decl) ? decl.parent?.parent : null;
+    if (!stmt || !ts.isVariableStatement(stmt) || stmt.declarationList.declarations.length !== 1 || normCall(stmt.getText(sf)) !== normCall(EXCHANGE_STATEMENT)) {
+      out.push(`${at(call)}: the exchange audio call is not the byte-literal \`${EXCHANGE_STATEMENT}\`: ${txt(stmt ?? call)}`);
+    } else exchStmt = stmt;
+  }
+
+  // (b) every reference to an audio-reaching import, against its entry's allowed place
+  const within = (n: ts.Node, root: ts.Node | null): boolean => {
+    if (!root) return false;
+    for (let p: ts.Node | undefined = n; p; p = p.parent) if (p === root) return true;
+    return false;
+  };
+  for (const id of allIds) {
+    if (insideImport(id)) continue;
+    const o = importOf(id);
+    if (!o) continue;
+    const entry = audioImports.get(o.decl);
+    if (!entry) continue;
+    if (!entry.allowed) {
+      out.push(`${at(id)}: '${id.text}' (from the non-allowlisted audio-reaching '${entry.spec}') is referenced: ${txt(id.parent)}`);
+      continue;
+    }
+    if (entry.allowed.use === 'hook' && !within(id, hookStmt)) out.push(`${at(id)}: '${id.text}' may appear only inside \`${HOOK_STATEMENT}\`: ${txt(id.parent)}`);
+    if (entry.allowed.use === 'exchange' && !within(id, exchStmt)) out.push(`${at(id)}: '${id.text}' may appear only inside the exchange statement: ${txt(id.parent)}`);
+  }
+
+  // (c, global) no write to a field toAudioView reads; no reflective writes
+  const visit = (n: ts.Node): void => {
+    const lhsField = (e: ts.Expression): string | null => {
+      let x = e;
+      while (ts.isParenthesizedExpression(x)) x = x.expression;
+      if (ts.isPropertyAccessExpression(x)) return x.name.text;
+      if (ts.isElementAccessExpression(x) && ts.isStringLiteralLike(x.argumentExpression)) return x.argumentExpression.text;
+      return null;
+    };
+    if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+      const f = lhsField(n.left);
+      if (f && AUDIO_SOURCE_FIELDS.includes(f)) out.push(`${at(n)}: FE writes '.${f}', a field toAudioView reads: ${txt(n)}`);
+    }
+    if ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) && (n.operator === ts.SyntaxKind.PlusPlusToken || n.operator === ts.SyntaxKind.MinusMinusToken)) {
+      const f = lhsField(n.operand);
+      if (f && AUDIO_SOURCE_FIELDS.includes(f)) out.push(`${at(n)}: FE writes '.${f}', a field toAudioView reads: ${txt(n)}`);
+    }
+    if (ts.isDeleteExpression(n)) {
+      const f = lhsField(n.expression);
+      if (f && AUDIO_SOURCE_FIELDS.includes(f)) out.push(`${at(n)}: FE deletes '.${f}', a field toAudioView reads: ${txt(n)}`);
+    }
+    if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && ts.isIdentifier(n.expression.expression)) {
+      const obj = n.expression.expression.text;
+      const m = n.expression.name.text;
+      if ((obj === 'Object' && ['assign', 'defineProperty', 'defineProperties', 'setPrototypeOf'].includes(m)) || (obj === 'Reflect' && ['set', 'defineProperty', 'deleteProperty', 'setPrototypeOf'].includes(m))) {
+        out.push(`${at(n)}: FE calls ${obj}.${m} (a reflective write the guard cannot follow): ${txt(n)}`);
+      }
+    }
+    if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) out.push(`${at(n)}: dynamic import() in FE: ${txt(n)}`);
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'require') out.push(`${at(n)}: require() in FE: ${txt(n)}`);
+    // (e) DOM attribute writes
+    if (ts.isPropertyAccessExpression(n) && ['setAttribute', 'setAttributeNS', 'toggleAttribute', 'removeAttribute', 'dataset'].includes(n.name.text)) {
+      out.push(`${at(n)}: FE touches DOM attributes directly (.${n.name.text}): ${txt(n.parent)}`);
+    }
+    // (f) side doors
+    if (ts.isElementAccessExpression(n) && ts.isIdentifier(n.expression) && ['window', 'globalThis', 'self'].includes(n.expression.text)) {
+      out.push(`${at(n)}: element access on ${n.expression.text} in FE: ${txt(n)}`);
+    }
+    if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && ts.isIdentifier(n.tagName) && n.tagName.text === 'audio') out.push(`${at(n)}: an <audio> element in FE`);
+    if ((ts.isIdentifier(n) || ts.isStringLiteralLike(n) || ts.isPrivateIdentifier(n)) && SIDE_DOOR_RE.test(n.text)) out.push(`${at(n)}: '${n.text}' (a direct audio API) in FE`);
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+
+  // (e, g) WI-5b-R5: data-sfx / aria-pressed / highlight-class sites and the audio-API ban are checked REPO-WIDE (rule9Repo), by site,
+  // never by an "sfx" substring
+  out.push(...rule9Repo(files));
+  return out;
+}
+
+// ---- rule 9, repo-wide (orchestrator rulings WI-5b-R5 2 and 3) ----------------------------------------------------------------------
+//
+// Round 4 checked only FightExperience.tsx and keyed the data-sfx check on the substring "sfx". The verifier escaped it five ways with
+// diff-guard exit 0: a hidden <span aria-pressed={money}> inside the grid (the hook read aria-pressed on document.body), a sibling file
+// Sib.tsx with its own data-sfx, a wrapper renamed to avoid "sfx", `aria-pressed={selected && armedFlag}` with a money-derived flag
+// (0 ticks, the highlight unchanged), and a sibling ping.ts with `new AudioContext()` / `new Audio()` fed ctl.balanceLamports. Now:
+//   (g1) AUDIO APIs: no AudioContext / webkitAudioContext / OfflineAudioContext / BaseAudioContext / HTMLAudioElement / Audio /
+//        AudioWorklet(Node) / Howl / Howler / howler / __standoffAudio token, and no <audio> element, in any src file outside
+//        src/audio/** (tests excepted by an explicit list); no element access on window / globalThis / self / document there either.
+//   (g2) AUDIO IMPORTERS: only the frozen modules (the FE, the exchange glue, the provider) may import from src/audio/**.
+//   (g3) SITES in src/ui/** (non-test): every `data-sfx` and every `aria-pressed` JSX attribute, and every occurrence of a highlight class
+//        (`fr-select-selected`, `fr-arena-selected`), is one of the FROZEN sites, identified by file + enclosing function + the exact
+//        (whitespace-normalised) opening element / attribute text, each exactly as often as frozen. The token itself anywhere else (a
+//        string, an object key for a spread, a template) is a finding; a spread attribute on an element that carries one is a finding.
+// The hook (gameAudio.ts) observes only the two frozen regions and sounds only when a tile GAINS its highlight class (ruling 3), so the
+// pinned className sites are where the tick comes from: the same `selected` that draws the highlight.
+// WI-5b-R7 (ruling 2; verifier ghostConcat / pingSplit, second opinion MED A, LOW D):
+//   (g4) DYNAMIC GLOBAL ACCESS outside src/audio (non-test): a global object (globalThis / window / self / frames / parent / top) used
+//        as a VALUE (a call argument as in Reflect.get(globalThis, k), an alias, a return) instead of a static `window.name` access;
+//        `eval`; `Function` / `new Function`; a call through `.constructor`; setTimeout / setInterval with a string.
+//   (g5) THE TILES: every `<CharacterTile>` / `<ArenaTile>` call site in src/ui is frozen (file + function + exact text), and the WHOLE
+//        JSX subtree of each data-sfx region is frozen (FNV-1a of its normalised text): nothing can be added inside a region (a ghost
+//        span with a concatenated class, a second tile under opacity:0). At runtime only a visible BUTTON directly in its region ticks.
+//   (g6) every <video> in src/ui carries `muted` (or muted={true}); speechSynthesis / SpeechSynthesisUtterance only under src/audio.
+
+export const FROZEN_API_TEST_FILES = Object.freeze(['src/ui/rgc5Audio.test.ts', 'src/ui/useExchangeAudio.test.ts']);
+const API_IDENT_RE = /^(AudioContext|webkitAudioContext|OfflineAudioContext|BaseAudioContext|HTMLAudioElement|Audio|AudioWorklet|AudioWorkletNode|Howl|Howler|__standoffAudio|speechSynthesis|SpeechSynthesisUtterance)$/;
+const API_STRING_RE = /AudioContext|HTMLAudioElement|AudioWorklet|__standoffAudio|^howler$|^Audio$|speechSynthesis|SpeechSynthesisUtterance/i;
+/** (g4) the global objects whose dynamic use (as a value) is banned outside src/audio. */
+const GLOBAL_OBJECTS = new Set(['globalThis', 'window', 'self', 'frames', 'parent', 'top']);
+/** (g5) the tile components whose call sites are frozen. */
+const TILE_COMPONENTS = new Set(['CharacterTile', 'ArenaTile']);
+export const FROZEN_TILE_CALL_SITES = Object.freeze({
+  'src/ui/FightExperience.tsx|FightExperience|<CharacterTile key={def.id} def={def} assetBase={ASSET_BASE} selected={def.id === playerId} onSelect={() => { if (def.id !== playerId) setPlayerId(def.id); }} />': 1,
+  'src/ui/FightExperience.tsx|FightExperience|<ArenaTile key={arena.id} name={arena.name} thumbUrl={`${ASSET_BASE}${arena.file}`} selected={arena.id === arenaId} onSelect={() => { if (arena.id !== arenaId) setArenaId(arena.id); }} />': 1,
+} as Record<string, number>);
+/** (g5) file|function|opening element|fnv1a(normalised subtree) -> how often. Regenerate ONLY on a reviewed change of a region. */
+export const FROZEN_SFX_REGIONS = Object.freeze({
+  'src/ui/FightExperience.tsx|FightExperience|<div className="fr-arena-row" data-sfx="pickTick">|f4573848': 1,
+  'src/ui/FightExperience.tsx|FightExperience|<div className="fr-select-grid" data-sfx="pickTick">|7efc10c3': 1,
+} as Record<string, number>);
+
+/** WI-5b-R8 (verifier MAJOR 2): file|function|region opening element|fnv1a(the opening elements of every JSX ANCESTOR of the region, inner
+ *  to outer, up to its component's root) -> how often. A money-conditioned `style={{ opacity }}` or className on ANY wrapper above a region
+ *  (the verifier's outer dim) changes this chain: rule 9 fails. Regenerate ONLY on a reviewed change of the layout around a region. */
+export const FROZEN_SFX_ANCESTRY = Object.freeze({
+  'src/ui/FightExperience.tsx|FightExperience|<div className="fr-arena-row" data-sfx="pickTick">|bba89401': 1,
+  'src/ui/FightExperience.tsx|FightExperience|<div className="fr-select-grid" data-sfx="pickTick">|b9b6cf30': 1,
+} as Record<string, number>);
+
+/** FNV-1a 32-bit, hex: a stable fingerprint of a region's normalised JSX text (no crypto dependency in the guard). */
+export function fnv1a(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+/** A binding pattern / name declares `name`. */
+function bindsName(b: ts.BindingName, name: string): boolean {
+  if (ts.isIdentifier(b)) return b.text === name;
+  return b.elements.some((e) => !ts.isOmittedExpression(e) && bindsName(e.name, name));
+}
+
+/** `name` is declared in a scope enclosing `n` (a parameter, a local / module variable, function, class or import): then it is a local
+ *  binding that shadows the global (the relay's `const self = ...`), not the global object. */
+function locallyDeclared(n: ts.Node, name: string): boolean {
+  const declares = (st: ts.Statement): boolean => {
+    if (ts.isVariableStatement(st)) return st.declarationList.declarations.some((d) => bindsName(d.name, name));
+    if ((ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st)) && st.name) return st.name.text === name;
+    if (ts.isImportDeclaration(st) && st.importClause) {
+      const c = st.importClause;
+      if (c.name && c.name.text === name) return true;
+      const nb = c.namedBindings;
+      if (nb && ts.isNamespaceImport(nb)) return nb.name.text === name;
+      if (nb && ts.isNamedImports(nb)) return nb.elements.some((e) => e.name.text === name);
+    }
+    return false;
+  };
+  for (let p: ts.Node | undefined = n.parent; p; p = p.parent) {
+    if (ts.isFunctionLike(p) && p.parameters.some((q) => bindsName(q.name, name))) return true;
+    if ((ts.isBlock(p) || ts.isSourceFile(p) || ts.isModuleBlock(p) || ts.isCaseClause(p) || ts.isDefaultClause(p)) && p.statements.some(declares)) return true;
+    if ((ts.isForStatement(p) || ts.isForOfStatement(p) || ts.isForInStatement(p)) && p.initializer && ts.isVariableDeclarationList(p.initializer) && p.initializer.declarations.some((d) => bindsName(d.name, name))) return true;
+    if (ts.isCatchClause(p) && p.variableDeclaration && bindsName(p.variableDeclaration.name, name)) return true;
+  }
+  return false;
+}
+
+/** (g4) a global object identifier in a VALUE position (not `window.x`, not `typeof window`, not a declaration / property name, not a
+ *  local binding that shadows it). */
+function globalAsValue(n: ts.Identifier): boolean {
+  const p = n.parent;
+  if (!p) return false;
+  if (locallyDeclared(n, n.text)) return false;
+  if (ts.isPropertyAccessExpression(p) && p.expression === n) return false; // window.addEventListener: a static member
+  if (ts.isPropertyAccessExpression(p) && p.name === n) return false; // x.self
+  if (ts.isTypeOfExpression(p)) return false; // typeof window
+  if ((ts.isPropertyAssignment(p) || ts.isPropertyDeclaration(p) || ts.isPropertySignature(p) || ts.isMethodDeclaration(p) || ts.isParameter(p) || ts.isVariableDeclaration(p) || ts.isBindingElement(p) || ts.isShorthandPropertyAssignment(p)) && (p as { name?: ts.Node }).name === n) return false;
+  if (ts.isTypeReferenceNode(p) || ts.isTypeQueryNode(p) || ts.isQualifiedName(p) || ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) return false;
+  if (ts.isJsxAttribute(p)) return false;
+  return true;
+}
+
+export const FROZEN_AUDIO_IMPORTERS = Object.freeze(['src/provider/fightProvider.ts', 'src/ui/FightExperience.tsx', 'src/ui/useExchangeAudio.ts']);
+/** file|function|normalised text -> how often. */
+export const FROZEN_SFX_SITES = Object.freeze({
+  'src/ui/FightExperience.tsx|FightExperience|<div className="fr-arena-row" data-sfx="pickTick">': 1,
+  'src/ui/FightExperience.tsx|FightExperience|<div className="fr-select-grid" data-sfx="pickTick">': 1,
+} as Record<string, number>);
+export const FROZEN_ARIA_PRESSED_SITES = Object.freeze({
+  'src/ui/FightExperience.tsx|CharacterTile|aria-pressed={selected}': 1,
+  'src/ui/FightExperience.tsx|ArenaTile|aria-pressed={selected}': 1,
+  'src/ui/shared/BetConsole.tsx|BetConsole|aria-pressed={on}': 2,
+} as Record<string, number>);
+export const FROZEN_HIGHLIGHT_SITES = Object.freeze({
+  "src/ui/FightExperience.tsx|CharacterTile|className={`fr-select-tile${selected ? ' fr-select-selected' : ''}`}": 1,
+  "src/ui/FightExperience.tsx|ArenaTile|className={`fr-arena-tile${selected ? ' fr-arena-selected' : ''}`}": 1,
+} as Record<string, number>);
+const HIGHLIGHT_RE = /fr-select-selected|fr-arena-selected/;
+
+/** The name of the outermost named function (declaration, or a const holding an arrow / function expression) around a node. */
+function enclosingFn(n: ts.Node): string {
+  let name = '<module>';
+  for (let p: ts.Node | undefined = n.parent; p; p = p.parent) {
+    if (ts.isFunctionDeclaration(p) && p.name) name = p.name.text;
+    else if ((ts.isArrowFunction(p) || ts.isFunctionExpression(p)) && p.parent && ts.isVariableDeclaration(p.parent) && ts.isIdentifier(p.parent.name)) name = p.parent.name.text;
+  }
+  return name;
+}
+
+export function rule9Repo(files: Readonly<Record<string, string | null>>): string[] {
+  const out: string[] = [];
+  const seen = { sfx: new Map<string, number>(), aria: new Map<string, number>(), hl: new Map<string, number>(), tile: new Map<string, number>(), region: new Map<string, number>(), ancestry: new Map<string, number>() };
+  const bump = (m: Map<string, number>, k: string): void => {
+    m.set(k, (m.get(k) ?? 0) + 1);
+  };
+  const srcFiles = Object.keys(files).filter((f) => f.startsWith('src/') && /\.tsx?$/.test(f) && typeof files[f] === 'string').sort();
+  if (!srcFiles.includes(FE)) out.push('the repo-wide scan was not given the src file set (a scan of nothing proves nothing)');
+  for (const f of srcFiles) {
+    const audioDir = f.startsWith('src/audio/');
+    const isTest = /\.test\.tsx?$/.test(f);
+    const text = lf(files[f] as string);
+    const sf = parse(text, f);
+    const at = (n: ts.Node): string => `${f}:${lineOf(sf, n)}`;
+    const txt = (n: ts.Node): string => n.getText(sf).replace(/\s+/g, ' ').slice(0, 140);
+    // (g2)
+    if (!audioDir && !isTest) {
+      for (const imp of ts.preProcessFile(text, true, true).importedFiles) {
+        if (!imp.fileName.startsWith('.')) {
+          if (/howler/i.test(imp.fileName)) out.push(`${f}: imports the audio package '${imp.fileName}' outside src/audio`);
+          continue;
+        }
+        const r = resolveIn(f, imp.fileName, files);
+        if (r && r.startsWith('src/audio/') && !FROZEN_AUDIO_IMPORTERS.includes(f)) out.push(`${f}: imports '${imp.fileName}' from src/audio but is not a frozen audio importer (${FROZEN_AUDIO_IMPORTERS.join(', ')})`);
+      }
+    }
+    const apiScan = !audioDir && !(isTest && FROZEN_API_TEST_FILES.includes(f));
+    const uiPins = f.startsWith('src/ui/') && !isTest;
+    const visit = (n: ts.Node): void => {
+      // (g1) audio APIs outside src/audio
+      if (apiScan) {
+        if (ts.isIdentifier(n) && API_IDENT_RE.test(n.text)) out.push(`${at(n)}: '${n.text}' (an audio API) outside src/audio: ${txt(n.parent ?? n)}`);
+        else if ((ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) && API_STRING_RE.test(n.text)) out.push(`${at(n)}: '${n.text}' (an audio API name) outside src/audio`);
+        if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && ts.isIdentifier(n.tagName) && n.tagName.text === 'audio') out.push(`${at(n)}: an <audio> element outside src/audio`);
+        if (!isTest && ts.isElementAccessExpression(n) && ts.isIdentifier(n.expression) && ['window', 'globalThis', 'self', 'document'].includes(n.expression.text)) out.push(`${at(n)}: element access on ${n.expression.text} outside src/audio: ${txt(n)}`);
+        // (g4) dynamic global access (WI-5b-R7 ruling 2)
+        if (!isTest) {
+          if (ts.isIdentifier(n) && GLOBAL_OBJECTS.has(n.text) && globalAsValue(n) && !(ts.isElementAccessExpression(n.parent) && n.parent.expression === n)) out.push(`${at(n)}: the global '${n.text}' used as a value (dynamic global access) outside src/audio: ${txt(n.parent ?? n)}`);
+          if (ts.isIdentifier(n) && n.text === 'eval' && !(n.parent && ts.isPropertyAccessExpression(n.parent) && n.parent.name === n)) out.push(`${at(n)}: eval outside src/audio: ${txt(n.parent ?? n)}`);
+          if (ts.isIdentifier(n) && n.text === 'Function' && n.parent && (ts.isNewExpression(n.parent) || ts.isCallExpression(n.parent)) && n.parent.expression === n) out.push(`${at(n)}: the Function constructor outside src/audio: ${txt(n.parent)}`);
+          if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'constructor') out.push(`${at(n)}: a call through .constructor outside src/audio: ${txt(n)}`);
+          if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && ['setTimeout', 'setInterval'].includes(n.expression.text) && n.arguments[0] && (ts.isStringLiteralLike(n.arguments[0]) || ts.isTemplateExpression(n.arguments[0]) || ts.isBinaryExpression(n.arguments[0]))) out.push(`${at(n)}: ${n.expression.text} with a string (an eval) outside src/audio: ${txt(n)}`);
+        }
+      }
+      // (g3) pinned sites in src/ui
+      if (uiPins) {
+        // (g5) the tile call sites, and every data-sfx region's whole subtree
+        if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && ts.isIdentifier(n.tagName) && TILE_COMPONENTS.has(n.tagName.text)) {
+          const whole = ts.isJsxOpeningElement(n) ? n.parent : n;
+          bump(seen.tile, `${f}|${enclosingFn(n)}|${normSite(whole, sf)}`);
+        }
+        if (ts.isJsxOpeningElement(n) && n.attributes.properties.some((x) => ts.isJsxAttribute(x) && ts.isIdentifier(x.name) && x.name.text === 'data-sfx')) {
+          bump(seen.region, `${f}|${enclosingFn(n)}|${normSite(n, sf)}|${fnv1a(normSite(n.parent, sf))}`);
+          const chain: string[] = [];
+          for (let p: ts.Node | undefined = n.parent.parent; p && !ts.isFunctionLike(p); p = p.parent) if (ts.isJsxElement(p)) chain.push(normSite(p.openingElement, sf));
+          bump(seen.ancestry, `${f}|${enclosingFn(n)}|${normSite(n, sf)}|${fnv1a(chain.join(' > '))}`);
+        }
+        // (g6) every <video> is muted
+        if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && ts.isIdentifier(n.tagName) && n.tagName.text === 'video') {
+          const m = n.attributes.properties.find((x) => ts.isJsxAttribute(x) && ts.isIdentifier(x.name) && x.name.text === 'muted') as ts.JsxAttribute | undefined;
+          const init = m?.initializer;
+          const on = !!m && (!init || (ts.isJsxExpression(init) && !!init.expression && init.expression.kind === ts.SyntaxKind.TrueKeyword));
+          if (!on) out.push(`${at(n)}: a <video> without a literal \`muted\` (an unmuted clip is an audio path outside src/audio): ${txt(n).slice(0, 100)}`);
+        }
+        if (ts.isJsxAttribute(n) && ts.isIdentifier(n.name) && (n.name.text === 'data-sfx' || n.name.text === 'aria-pressed')) {
+          const el = n.parent.parent;
+          const opening = ts.isJsxOpeningElement(el) || ts.isJsxSelfClosingElement(el) ? el : null;
+          if (opening && opening.attributes.properties.some((x) => ts.isJsxSpreadAttribute(x))) out.push(`${at(n)}: ${n.name.text} on an element with a spread attribute: ${txt(opening)}`);
+          if (n.name.text === 'data-sfx') bump(seen.sfx, `${f}|${enclosingFn(n)}|${opening ? normSite(opening, sf) : txt(n)}`);
+          else bump(seen.aria, `${f}|${enclosingFn(n)}|${normSite(n, sf)}`);
+        } else if ((ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n) || ts.isIdentifier(n)) && /data-sfx|aria-pressed/i.test(n.text) && !(n.parent && ts.isJsxAttribute(n.parent) && n.parent.name === n)) {
+          out.push(`${at(n)}: '${n.text}' outside a pinned JSX attribute (a spread key, a string, a DOM call)`);
+        }
+        if ((ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) && HIGHLIGHT_RE.test(n.text)) {
+          let attr: ts.Node | undefined = n.parent;
+          while (attr && !ts.isJsxAttribute(attr) && !ts.isStatement(attr)) attr = attr.parent;
+          if (attr && ts.isJsxAttribute(attr)) bump(seen.hl, `${f}|${enclosingFn(attr)}|${normSite(attr, sf)}`);
+          else out.push(`${at(n)}: the highlight class '${n.text}' outside a pinned className site`);
+        }
+        if (ts.isPropertyAccessExpression(n) && ['setAttribute', 'setAttributeNS', 'toggleAttribute', 'removeAttribute', 'dataset', 'className', 'classList'].includes(n.name.text)) {
+          out.push(`${at(n)}: DOM attribute / class write (.${n.name.text}) in src/ui: ${txt(n.parent ?? n)}`);
+        }
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  const compare = (what: string, got: Map<string, number>, want: Readonly<Record<string, number>>): void => {
+    for (const [k, n] of got) if ((want[k] ?? 0) !== n) out.push(`${what} site not frozen (or not as often): ${k} x${n} (frozen x${want[k] ?? 0})`);
+    for (const [k, n] of Object.entries(want)) if ((got.get(k) ?? 0) !== n) out.push(`${what} frozen site missing or moved: ${k} x${n} (found x${got.get(k) ?? 0})`);
+  };
+  compare('data-sfx', seen.sfx, FROZEN_SFX_SITES);
+  compare('aria-pressed', seen.aria, FROZEN_ARIA_PRESSED_SITES);
+  compare('highlight class', seen.hl, FROZEN_HIGHLIGHT_SITES);
+  compare('tile call', seen.tile, FROZEN_TILE_CALL_SITES);
+  compare('data-sfx region subtree', seen.region, FROZEN_SFX_REGIONS);
+  compare('data-sfx region ancestry', seen.ancestry, FROZEN_SFX_ANCESTRY);
+  return out;
+}
+
+/** A JSX opening element without its children, or one attribute: its text, whitespace-normalised. */
+function normSite(n: ts.Node, sf: ts.SourceFile): string {
+  return n.getText(sf).replace(/\s+/g, ' ').trim();
+}
+
+// ---- rules 1-5 and the classification ----------------------------------------------------------------------------------
+
+export interface GuardInput {
+  /** path -> text at base / at head (null = the file does not exist there). */
+  readonly base: Readonly<Record<string, string | null>>;
+  readonly head: Readonly<Record<string, string | null>>;
+  /** Rule 1's frozen set; defaults to FROZEN_FILES. The CLI passes FROZEN_FILES + src/engine/** + src/characters/**. */
+  readonly frozenFiles?: readonly string[];
+}
+
+export interface RuleResult {
+  readonly rule: number;
+  readonly ok: boolean;
+  readonly findings: string[];
+}
+
+export interface Classification {
+  readonly results: RuleResult[];
+  readonly failing: number[];
+  readonly closure: ClosureReport | null;
+}
+
+const text = (m: Readonly<Record<string, string | null>>, p: string): string => lf(m[p] ?? '');
+
+export function classify(input: GuardInput): Classification {
+  const results: RuleResult[] = [];
+  const push = (rule: number, findings: string[]): void => {
+    results.push({ rule, ok: findings.length === 0, findings });
+  };
+
+  // rule 1
+  const frozen = input.frozenFiles ?? FROZEN_FILES;
+  const r1: string[] = [];
+  for (const p of frozen) {
+    const a = input.base[p];
+    const b = input.head[p];
+    if (a === undefined && b === undefined) r1.push(`${p}: not supplied`);
+    else if ((a === null) !== (b === null) || lf(a ?? '') !== lf(b ?? '')) r1.push(`${p}: differs between base and head`);
+  }
+  push(1, r1);
+
+  // rules 2-4 on fightProvider.ts
+  const fpHunks = hunksOf(text(input.base, FP), text(input.head, FP));
+  const removable = new Map<string, number>();
+  for (const l of REMOVABLE_FP_LINES) removable.set(l, (removable.get(l) ?? 0) + 1);
+  const r2: string[] = [];
+  for (const h of fpHunks) {
+    for (const l of h.removed) {
+      const left = removable.get(l) ?? 0;
+      if (left <= 0) r2.push(`removed line not in the frozen list: ${JSON.stringify(l)}`);
+      else removable.set(l, left - 1);
+    }
+  }
+  push(2, r2);
+  const addable = new Map<string, number>(Object.entries(ADDABLE_FP_LINES));
+  const r3: string[] = [];
+  const r4: string[] = [];
+  for (const h of fpHunks) {
+    for (const l of h.added) {
+      const t = l.trim();
+      r4.push(...forbiddenHits(l, `${FP} +L${h.headLine}`).map((x) => `${x.where}: '${x.token}' in ${JSON.stringify(x.text)}`));
+      if (t.startsWith('//')) continue;
+      const left = addable.get(t) ?? 0;
+      if (left <= 0) r3.push(`added line not allowed: ${JSON.stringify(l)}`);
+      else addable.set(t, left - 1);
+    }
+  }
+  push(3, r3);
+
+  // rule 4, FightExperience.tsx hunks that touch audio / plan code
+  for (const h of hunksOf(text(input.base, FE), text(input.head, FE))) {
+    if (![...h.added, ...h.removed].some((l) => AUDIO_HUNK_RE.test(l))) continue;
+    for (const l of h.added) r4.push(...forbiddenHits(l, `${FE} hunk +L${h.headLine}`).map((x) => `${x.where}: '${x.token}' in ${JSON.stringify(x.text)}`));
+  }
+  push(4, r4);
+
+  // rule 5
+  const r5: string[] = [];
+  const fpConsts = exportedConsts(parse(text(input.head, FP), 'fightProvider.ts'));
+  const msNames = [...fpConsts.keys()].filter((n) => /_MS$/.test(n));
+  for (const [name, want] of Object.entries(FROZEN_FP_TIMINGS)) {
+    const got = literalOf(fpConsts.get(name));
+    if (got !== want) r5.push(`${FP} ${name} = ${String(got)} (frozen ${want})`);
+  }
+  for (const n of msNames) if (!(n in FROZEN_FP_TIMINGS)) r5.push(`${FP} exports a timing const that is not in the frozen table: ${n}`);
+  const choreo = input.head[CHOREO];
+  if (choreo === undefined || choreo === null) r5.push(`${CHOREO}: not supplied`);
+  else {
+    const cc = exportedConsts(parse(choreo, 'choreoConsts.ts'));
+    for (const [name, want] of Object.entries(FROZEN_CHOREO_EXPORTS)) {
+      const got = literalOf(cc.get(name));
+      if (got !== want) r5.push(`${CHOREO} ${name} = ${String(got)} (frozen ${want})`);
+    }
+    let cho = cc.get('CHO');
+    while (cho && (ts.isAsExpression(cho) || ts.isParenthesizedExpression(cho) || ts.isSatisfiesExpression(cho))) cho = cho.expression;
+    if (!cho || !ts.isObjectLiteralExpression(cho)) r5.push(`${CHOREO} CHO is not an object literal`);
+    else {
+      const got = new Map<string, number | string | undefined>();
+      for (const p of cho.properties) {
+        if (!ts.isPropertyAssignment(p) || !(ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))) {
+          r5.push(`${CHOREO} CHO has a non-literal member`);
+          continue;
+        }
+        got.set(p.name.text, literalOf(p.initializer));
+      }
+      for (const [k, v] of Object.entries(FROZEN_CHO)) if (got.get(k) !== v) r5.push(`${CHOREO} CHO.${k} = ${String(got.get(k))} (frozen ${String(v)})`);
+      for (const k of got.keys()) if (!(k in FROZEN_CHO)) r5.push(`${CHOREO} CHO.${k} is not in the frozen table`);
+    }
+  }
+  push(5, r5);
+
+  // rules 7 and 8, the whole head FightExperience.tsx
+  const fe = input.head[FE];
+  let closure: ClosureReport | null = null;
+  if (fe === undefined || fe === null) {
+    push(7, [`${FE}: not supplied`]);
+    push(8, [`${FE}: not supplied`]);
+  } else {
+    push(7, rule7(fe));
+    closure = rule8(fe);
+    const r8 = closure.hits.map((x) => `closure node ${x.where}: '${x.token}' in ${JSON.stringify(x.text)}`);
+    if (closure.nodes === 0) r8.push('the closure is EMPTY: no entry-point call and no seed was found (a scan of nothing proves nothing)');
+    push(8, r8);
+  }
+
+  // rule 9 (WI-5b-R4), the whole head FightExperience.tsx against the head file set (the import graph needs every src module)
+  if (fe === undefined || fe === null) push(9, [`${FE}: not supplied`]);
+  else push(9, rule9(fe, input.head));
+
+  return { results, failing: results.filter((r) => !r.ok).map((r) => r.rule), closure };
+}

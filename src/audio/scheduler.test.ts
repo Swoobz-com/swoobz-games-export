@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { AudioScheduler, type AudioBackend, type CueLogEntry, type CueOptions, type SampleVoice, type SourceHandle } from './scheduler';
+import { AudioScheduler, RECOMMIT_MARGIN_S, type AudioBackend, type CueLogEntry, type CueOptions, type SampleVoice, type SourceHandle } from './scheduler';
 import { CUE_KINDS, EVENT_PROFILE, type Bus } from './cues';
 import { SYNTH_SYNC_MS, type SynthId } from './synthVoices';
 
@@ -184,6 +184,180 @@ describe('AudioScheduler — re-commit replaces, never adds', () => {
     expect(s.recommitCue(scope, 'c', 300)).toBe(false);
     expect(s.recommitCue(scope, 'nope', 300)).toBe(false);
     expect(b.sources).toHaveLength(1);
+  });
+});
+
+describe('AudioScheduler — canRecommit (WI-5b fix rounds 2 and 3)', () => {
+  it('refuses a new time that would be a LATE-PLAY placement (N1c): the moved source would land late and split from its beat; a `schedule` placement is allowed', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'c', 1300, 'strike', 'contact'); // start 1.300, 300 ms ahead
+    b.now = 1100;
+    expect(s.canRecommit(scope, 'c', 1340)).toBe(true); // schedule: on time, the old source starts 200 ms from now
+    expect(s.canRecommit(scope, 'c', 1100 - 50)).toBe(false); // 50 ms late: `late-play` disposition, not exact
+    expect(s.recommitCue(scope, 'c', 1100 - 50)).toBe(true); // recommitCue itself still accepts late-play by design (the consumer asks first)
+  });
+
+  // WI-5b-R4 (N1c survived round 3: deleting `if (disposition !== 'schedule') return false;` passed every test, because each case above
+  // that is not `schedule` is ALSO refused by the start-margin line after it). Here every refusal comes from the DISPOSITION alone: the
+  // new start lies far in the future (the margin line would say yes), so only the disposition check can say no.
+  it('N1c pinned: a non-`schedule` disposition refuses even when the new start clears the margin by far (hidden, suspended, a whoosh moved past its contact); twin: the same move on a visible, running page with the contact ahead is allowed', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'w', 1200, 'swing', 'swing', { contact0Perf: 1300 }); // a whoosh 100 ms before its contact
+    expect(s.canRecommit(scope, 'w', 1240)).toBe(true); // twin: schedule, peak 1240 <= contact 1300 - 10, start 240 ms ahead
+    expect(s.canRecommit(scope, 'w', 1295)).toBe(false); // drop-stale: its peak would land after contact - 10 (start still 295 ms ahead)
+    b.visible = false;
+    expect(s.canRecommit(scope, 'w', 1240)).toBe(false); // drop-hidden
+    b.visible = true;
+    b.running = false;
+    expect(s.canRecommit(scope, 'w', 1240)).toBe(false); // drop-suspended
+    b.running = true;
+    expect(s.canRecommit(scope, 'w', 1240)).toBe(true); // control: back to the twin
+    expect(s.recommitChord(scope, ['w'], 1295)).toBe(false); // the chord execution refuses it too, and nothing moved
+    expect(b.sources).toHaveLength(1);
+    expect(b.sources[0].stoppedAtCtx).toBeNull();
+  });
+
+  // WI-5b-R5 (release run 1 of round 5): a GROUP move shifts contact 0 and its whoosh together, so the whoosh's E-L1 check must use contact
+  // 0's time AFTER the move. With the reference stored at scheduling time, every large refinement was refused (whoosh +60 vs OLD contact 0).
+  it('MOVE CONTEXT: the E-L1 check of a moved whoosh uses the moved contact 0 when given (refused against the old one), the new reference is stored with the move, and a cue scheduled without a reference never gains one', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'w', 1200, 'swing', 'swing', { contact0Perf: 1260 }); // whoosh 60 ms before its contact
+    expect(s.canRecommit(scope, 'w', 1260)).toBe(false); // twin: the stored (old) contact 0: peak 1260 > 1250
+    expect(s.canRecommit(scope, 'w', 1260, null)).toBe(false); // null = no context: the stored reference still applies
+    expect(s.canRecommit(scope, 'w', 1260, 1320)).toBe(true); // the group moved contact 0 +60 as well: peak 1260 <= 1310
+    expect(s.recommitChord(scope, ['w'], 1260, 1320)).toBe(true);
+    expect(s.canRecommit(scope, 'w', 1305)).toBe(true); // the reference MOVED with the group (1320): peak 1305 <= 1310 ...
+    expect(s.canRecommit(scope, 'w', 1315)).toBe(false); // ... and still binds: 1315 > 1310
+    s.scheduleCue(scope, 'c', 1260, 'strike', 'contact'); // a contact carries no reference
+    expect(s.canRecommit(scope, 'c', 1400, 1300)).toBe(true); // a context never applies the whoosh rule to it
+    expect(s.recommitCue(scope, 'c', 1400, 1300)).toBe(true);
+    expect(s.canRecommit(scope, 'c', 1500)).toBe(true); // and it did not gain the reference (1500 > 1290 would be refused)
+    s.scheduleCue(scope, 'w0', 1200, 'swing', 'swing'); // a whoosh scheduled WITHOUT a reference (no contact 0 in its plan)
+    expect(s.canRecommit(scope, 'w0', 1400, 1300)).toBe(true); // a context does not invent one: 1400 > 1290 would be refused
+    expect(s.recommitChord(scope, ['w0'], 1400, 1300)).toBe(true);
+  });
+
+  it('MOVE CONTEXT rollback: a chord that cannot move puts each member back at its time AND its old reference', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'w1', 1200, 'swing', 'swing', { contact0Perf: 1260 });
+    s.scheduleCue(scope, 'w2', 1200, 'swing', 'swing', { contact0Perf: 1260 });
+    const orig = b.startSynth.bind(b);
+    let n = 0;
+    b.startSynth = (...args) => {
+      n += 1;
+      if (n === 2) throw new Error('second member cannot start'); // w1 moves, w2 fails -> w1 goes back
+      return orig(...args);
+    };
+    expect(s.recommitChord(scope, ['w1', 'w2'], 1260, 1320)).toBe(false);
+    b.startSynth = orig;
+    expect(s.canRecommit(scope, 'w1', 1260)).toBe(false); // w1 is back on the OLD reference (1260): peak 1260 > 1250
+    expect(s.canRecommit(scope, 'w1', 1240)).toBe(true);
+  });
+
+  it('recommitChord: all members move together (twin), a member that has already started stops the WHOLE chord before anything moves', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'impact', 1200, 'strike', 'contact');
+    s.scheduleCue(scope, 'ko', 1200, 'ko', 'koSweet');
+    s.scheduleCue(scope, 'early', 1100, 'strike', 'contact'); // a member that will have started by the move
+    expect(s.recommitChord(scope, ['impact', 'ko'], 1240)).toBe(true);
+    expect(b.sources.filter((x) => x.stoppedAtCtx === null).map((x) => Math.round(x.startCtx * 1000)).sort()).toEqual([1100, 1240, 1240]);
+    b.now = 1150; // 'early' started at 1100
+    expect(s.recommitChord(scope, ['impact', 'ko', 'early'], 1260)).toBe(false);
+    expect(b.sources.filter((x) => x.stoppedAtCtx === null).map((x) => Math.round(x.startCtx * 1000)).sort()).toEqual([1100, 1240, 1240]); // nothing moved
+    expect(s.stats().chordSplits).toBe(0);
+  });
+
+  it('cueStarted (WI-5b-R5): true once the live source has started on the device clock (or will within one quantum); false before, for an unknown cue, and on a cancelled scope', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'w', 1200, 'swing', 'swing'); // the whoosh starts at 1160 (40 ms pre-peak)
+    expect(s.cueStarted(scope, 'w')).toBe(false);
+    b.now = 1158; // 2 ms before the start: inside one quantum
+    expect(s.cueStarted(scope, 'w')).toBe(true);
+    b.now = 1170;
+    expect(s.cueStarted(scope, 'w')).toBe(true);
+    expect(s.cueStarted(scope, 'nope')).toBe(false);
+    scope.cancel();
+    expect(s.cueStarted(scope, 'w')).toBe(false);
+  });
+
+  it('recommitChord checks EVERY member before ANY moves: a later member refused by its disposition (an exert past its contact) means not one recommit happens (no move-then-undo)', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'imp', 1200, 'strike', 'contact');
+    s.scheduleCue(scope, 'ex', 1200, 'strike', 'exert', { contact0Perf: 1230 }); // same start as the impact, listed second
+    const before = s.stats().recommits;
+    expect(s.recommitChord(scope, ['imp', 'ex'], 1240)).toBe(false); // the exert would sound after its contact at 1240
+    expect(s.stats().recommits).toBe(before); // nothing was moved and put back: the check came first
+    expect(b.sources).toHaveLength(2);
+    expect(s.recommitChord(scope, ['imp', 'ex'], 1220)).toBe(true); // twin: both placeable, both move
+    expect(s.stats().recommits).toBe(before + 2);
+  });
+
+  it('recommitChord puts every moved member BACK when a later one fails after the check (the context clock stepped past its start mid-chord); chordSplits stays 0', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'a', 1200, 'strike', 'contact');
+    s.scheduleCue(scope, 'b', 1200, 'ko', 'koSweet');
+    const orig = b.startSynth.bind(b);
+    let starts = 0;
+    b.startSynth = (...args: Parameters<FakeBackend['startSynth']>) => {
+      const h = orig(...args);
+      starts += 1;
+      if (starts === 1) b.now = 1201; // right after the FIRST member moved, the clock passes the second member's old start (1200)
+      return h;
+    };
+    b.now = 1100;
+    expect(s.recommitChord(scope, ['a', 'b'], 1240)).toBe(false);
+    const live = b.sources.filter((x) => x.stoppedAtCtx === null).map((x) => x.startCtx * 1000);
+    expect(live.every((t) => t <= 1201 + 1e-6)).toBe(true); // nothing is left at 1240: the moved member came back
+    expect(live).toHaveLength(2);
+    expect(s.stats().chordSplits).toBe(0);
+  });
+
+  it('demands RECOMMIT_MARGIN_S (one render quantum) between the context clock and BOTH the old start and the new start', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'c', 1204, 'strike', 'contact'); // old start 1.204
+    b.now = 1204 - RECOMMIT_MARGIN_S * 1000 - 0.5; // 3.4 ms before the old start: a quantum to spare
+    expect(s.canRecommit(scope, 'c', 1244)).toBe(true);
+    b.now = 1204 - RECOMMIT_MARGIN_S * 1000 + 0.5; // 2.4 ms before: inside the margin, the clock may step past it before the move
+    expect(s.canRecommit(scope, 'c', 1244)).toBe(false);
+    b.now = 1000;
+    // the NEW start must also clear the margin: a move to now + 2 ms is refused, now + 4 ms is allowed
+    expect(s.canRecommit(scope, 'c', 1002)).toBe(false);
+    expect(s.canRecommit(scope, 'c', 1004)).toBe(true);
+    expect(RECOMMIT_MARGIN_S).toBeCloseTo(128 / 44100, 12);
+    expect(RECOMMIT_MARGIN_S).toBeGreaterThanOrEqual(128 / 48000);
+  });
+
+  it('FAIL-CLOSED: a backend that throws while a source is live answers false (veto); with nothing live it answers true', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    s.scheduleCue(scope, 'c', 1300, 'strike', 'contact');
+    const orig = b.currentCtxTime.bind(b);
+    b.currentCtxTime = () => {
+      throw new Error('clock exploded');
+    };
+    expect(s.canRecommit(scope, 'c', 1340)).toBe(false); // a live source whose state cannot be read: do not split the beat
+    expect(s.canRecommit(scope, 'never-scheduled', 1340)).toBe(true); // nothing live: a broken audio layer never pins the visuals
+    expect(s.stats().errors).toBeGreaterThan(0);
+    b.currentCtxTime = orig;
+    expect(s.canRecommit(scope, 'c', 1340)).toBe(true); // control: the same question with a working clock
   });
 });
 
@@ -448,5 +622,24 @@ describe('AudioScheduler — recommit runs the disposition, stats prune', () => 
     expect(s.stats().live).toBe(1);
     b.now = 1500;
     expect(s.stats().live).toBe(0);
+  });
+});
+
+describe('AudioScheduler - cancelCue (WI-5b-R8)', () => {
+  it('stops ONE live cue by id (the others keep sounding), the id can never be scheduled again, an unknown id or scope is false, nothing throws', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'a', 1300, 'strike', 'contact');
+    s.scheduleCue(scope, 'k', 1300, 'ko', 'koSweet');
+    expect(s.cancelCue(scope, 'a')).toBe(true);
+    expect(b.sources[0].stoppedAtCtx).not.toBeNull();
+    expect(b.sources[1].stoppedAtCtx).toBeNull();
+    expect(s.liveCueIds(scope)).toEqual(['k']);
+    expect(s.scheduleCue(scope, 'a', 1310, 'strike', 'contact')).not.toBe('schedule'); // dispatched once: never again
+    expect(b.sources).toHaveLength(2);
+    expect(s.cancelCue(scope, 'a')).toBe(false); // nothing live any more
+    expect(s.cancelCue(scope, 'nope')).toBe(false);
+    expect(s.cancelCue(s.openScope({}), 'k')).toBe(false); // another scope
   });
 });

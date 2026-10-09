@@ -16,10 +16,11 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { selfTest, loadDecision, CPU_BEFORE_MAX_PCT, LOAD_RETRIES, RVFC_SHARE_MIN, KNOWN_MAX_CONTACTS } from './lib/syncAnalysis.mjs';
-import { runPlan, registeredContactStats } from './lib/syncDriver.mjs';
-import { ANALYSIS_MUTANTS, WORKLET_MUTANTS, DRIVER_MUTANTS, VISUAL_DRIVER_MUTANTS, PRODPROOF_MUTANTS } from './lib/syncMutants.mjs';
+import { runPlan, registeredContactStats, waitUntilQuiet } from './lib/syncDriver.mjs';
+import { ANALYSIS_MUTANTS, WORKLET_MUTANTS, DRIVER_MUTANTS, VISUAL_DRIVER_MUTANTS, PRODPROOF_MUTANTS, FRIEND_MUTANTS } from './lib/syncMutants.mjs';
 import { visualSession, audioRaw } from './lib/syncFixtures.mjs';
 import { selftest as prodProofSelftest } from './qa-prod-proof.mjs';
+import { selftest as friendSelftest } from './qa-friend-audio.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ANALYSIS = path.join(ROOT, 'scripts/lib/syncAnalysis.mjs');
@@ -35,6 +36,48 @@ const say = (ok, msg) => {
 };
 const count = (text, sub) => text.split(sub).length - 1;
 const blobSha = (file) => execFileSync('git', ['hash-object', file], { cwd: ROOT, encoding: 'utf8' }).trim();
+
+// ---- signal safety (WI-5a residual, folded into WI-5b) ----
+// Every temporary edit this script makes (the worklet mutants, the driver-mutant copies) is undone on a normal exit AND on SIGINT /
+// SIGTERM: Node's default signal action ends the process WITHOUT running 'exit' handlers, so the handlers below turn a signal into
+// process.exit(130 / 143), which runs them. Proven by the drill in part 5 (`--signal-drill SIGINT|SIGTERM`: a child mutates the
+// worklet, receives the signal, and the parent checks exit code, blob SHA and mtime). On Windows the drill raises the signal with
+// process.emit (the handler a console Ctrl+C reaches); an external TerminateProcess / SIGKILL cannot be caught by any process.
+const CLEANUPS = [];
+process.on('exit', () => {
+  for (const f of CLEANUPS) {
+    try {
+      f();
+    } catch {
+      // best effort on exit
+    }
+  }
+});
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.on(sig, () => {
+    console.log(`\n[ INFO ] ${sig}: undoing every temporary edit before exiting`);
+    process.exit(sig === 'SIGINT' ? 130 : 143);
+  });
+}
+const DRILL = argv.includes('--signal-drill') ? argv[argv.indexOf('--signal-drill') + 1] : null;
+if (DRILL) {
+  if (DRILL !== 'SIGINT' && DRILL !== 'SIGTERM') {
+    console.log(`[ FAIL ] drill: unknown signal ${DRILL}`);
+    process.exit(3);
+  }
+  const original = fs.readFileSync(WORKLET, 'utf8');
+  const st0 = fs.statSync(WORKLET);
+  CLEANUPS.push(() => {
+    if (fs.readFileSync(WORKLET, 'utf8') !== original) fs.writeFileSync(WORKLET, original);
+    fs.utimesSync(WORKLET, st0.atime, st0.mtime);
+  });
+  const [, , from, to] = WORKLET_MUTANTS[0];
+  fs.writeFileSync(WORKLET, original.replace(from, () => to));
+  console.log(`[ INFO ] drill: worklet mutated (blob ${blobSha(WORKLET)}), raising ${DRILL}`);
+  process.emit(DRILL);
+  console.log('[ FAIL ] drill: the signal handler did not end the process');
+  process.exit(3);
+}
 
 // ---- 1. the analysis against its known answers ----
 const base = selfTest();
@@ -136,6 +179,38 @@ console.log('\n=== driver rules ===');
   s = await runPlan(null, [step], { port: 1, log: quiet, loadLog: [], deps: { runSession: countingStall, sleep: async () => undefined } });
   say(s.length === 0 && stalls === 2, 'a recoverable failure (stall) is still retried exactly once and does not become a load error');
   say(loadDecision(CPU_BEFORE_MAX_PCT).ok && !loadDecision(CPU_BEFORE_MAX_PCT + 0.01).ok, `the declared threshold: ${CPU_BEFORE_MAX_PCT}% (${LOAD_RETRIES} re-runs)`);
+  // WI-5b-R8 when-quiet: a session starts only after K samples IN A ROW below the threshold; an unreadable or loud sample resets the
+  // streak; a box that never quiets starts anyway at maxWait (the load rule still judges the session); it only DELAYS, never passes
+  {
+    const fake = (vals) => {
+      let k = 0;
+      let t = 0;
+      return { sample: () => vals[Math.min(k++, vals.length - 1)], sleep: async (ms) => { t += ms; }, now: () => t };
+    };
+    let f = fake([90, 40, 30, 60, 20, null, 10, 5, 4, 3]);
+    let q = await waitUntilQuiet({ belowPct: 50, consecutive: 3, intervalMs: 1000, maxWaitMs: 60000 }, f);
+    say(q.quiet && q.samples === 9, `when-quiet waits for 3 in a row < 50% across 90/40/30/60/20/null/10/5/4: quiet after ${q.samples} samples (a 60, a null reset the streak)`);
+    f = fake([95]);
+    q = await waitUntilQuiet({ belowPct: 50, consecutive: 3, intervalMs: 1000, maxWaitMs: 5000 }, f);
+    say(!q.quiet && q.waitedMs >= 5000, `when-quiet gives up at maxWait on a box that never quiets (quiet ${q.quiet}, waited ${q.waitedMs} ms) and the session starts anyway`);
+    f = fake([49.9, 49.9, 50]);
+    q = await waitUntilQuiet({ belowPct: 50, consecutive: 3, intervalMs: 1000, maxWaitMs: 3000 }, f);
+    say(!q.quiet, 'exactly 50% is not quiet (strictly below)');
+    const waits = [];
+    const dq = mk([97, 40]);
+    loadLog = [];
+    const kept = await runPlan(null, [step], { port: 1, log: quiet, loadLog, deps: { ...dq, whenQuiet: { belowPct: 50, consecutive: 3 }, waitQuiet: async (o) => { waits.push(o.belowPct); return { quiet: true, waitedMs: 0, samples: 3 }; } } });
+    say(kept.length === 1 && waits.length === 2 && loadLog.length === 1, `runPlan waits for quiet before EVERY session start (${waits.length} waits for 2 starts) and the load rule still discards the 97% one (${loadLog.length} discard)`);
+    const none = [];
+    await runPlan(null, [step], { port: 1, log: quiet, loadLog: [], deps: { ...mk([40]), whenQuiet: null, waitQuiet: async () => { none.push(1); return { quiet: true, waitedMs: 0, samples: 0 }; } } });
+    say(none.length === 0, 'without --when-quiet nothing waits');
+    // a sampler that never answers cannot hang the wait: each sample is raced against sampleTimeoutMs and reads as unreadable
+    {
+      let t = 0;
+      const hung = await waitUntilQuiet({ belowPct: 50, consecutive: 3, intervalMs: 1000, maxWaitMs: 3000 }, { sample: () => new Promise(() => undefined), sleep: async (ms) => { t += ms; }, now: () => t, sampleTimeoutMs: 5 });
+      say(!hung.quiet && hung.samples >= 3, `a HUNG sampler never hangs the wait: ${hung.samples} samples timed out as unreadable, gave up at maxWait (quiet ${hung.quiet})`);
+    }
+  }
 }
 // 3b. the drivers' command lines on recorded sessions
 {
@@ -167,8 +242,9 @@ console.log('\n=== driver rules ===');
 }
 
 // ---- 3c. fixed mode through the AUDIO driver's command line: one untagged onset, one stray onset, a clean control ----
-console.log('\n=== audio driver fixed mode on recorded fixtures (V4b, V4c, V4e, V4f) ===');
+console.log('\n=== audio driver fixed mode on recorded fixtures (V4b, V4b3, V4c, V4e, V4f) ===');
 const STRAY_CHECK = /\[ (PASS|FAIL) \] WI-5 no stray onset/;
+const SWING_CHECK = /\[ (PASS|FAIL) \] WI-5 no stray SWING/; // fix round 3: driver mutants are judged on BOTH stray checks
 const MUT_FILES = [];
 process.on('exit', () => {
   for (const f of MUT_FILES) {
@@ -180,8 +256,17 @@ process.on('exit', () => {
   }
 });
 const fxDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-audio-fx-'));
-const FIXTURES = { clean: audioRaw(), untagged: audioRaw({ untagged: true }), stray: audioRaw({ stray: true }) };
-const EXPECT = { clean: 'PASS', untagged: 'FAIL', stray: 'FAIL' };
+// halfTagged (WI-5a residual, mutant V4b3): TWO sessions, the first fully tagged and the second with one untagged onset. The run is
+// tagged only if EVERY session is, so the check must FAIL; a driver that counts the run as tagged when ANY session is would pass it.
+const twoSessions = () => {
+  const a = audioRaw();
+  const b = audioRaw({ untagged: true });
+  b.runA[0].label = 'audio fixture (untagged session)';
+  return { runA: [a.runA[0], b.runA[0]], runB: a.runB };
+};
+const FIXTURES = { clean: audioRaw(), untagged: audioRaw({ untagged: true }), stray: audioRaw({ stray: true }), halfTagged: twoSessions(), straySwing: audioRaw({ straySwing: true }) };
+// [onset check, swing check] per fixture
+const EXPECT = { clean: ['PASS', 'PASS'], untagged: ['FAIL', 'PASS'], stray: ['FAIL', 'PASS'], halfTagged: ['FAIL', 'PASS'], straySwing: ['PASS', 'FAIL'] };
 const fxPath = {};
 for (const [name, data] of Object.entries(FIXTURES)) {
   fxPath[name] = path.join(fxDir, `${name}.json`);
@@ -190,12 +275,14 @@ for (const [name, data] of Object.entries(FIXTURES)) {
 const strayStatus = (script, name) => {
   const r = spawnSync(process.execPath, [script, '--from-raw', fxPath[name], '--mode', 'fixed'], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
   const m = STRAY_CHECK.exec(r.stdout);
-  return { code: r.status, status: m ? m[1] : 'none' };
+  const w = SWING_CHECK.exec(r.stdout);
+  return { code: r.status, status: m ? m[1] : 'none', swing: w ? w[1] : 'none' };
 };
+const sameAs = (r, want) => r.status === want[0] && r.swing === want[1];
 const REAL_AUDIO = path.join(ROOT, 'scripts/qa-audio-sync.mjs');
 for (const name of Object.keys(EXPECT)) {
   const r = strayStatus(REAL_AUDIO, name);
-  say(r.status === EXPECT[name] && r.code !== 2, `audio driver, fixed mode, ${name} fixture: the "no stray onset ..." check reads ${r.status} (must be ${EXPECT[name]}), exit ${r.code} (the judge was reached: not 2)`);
+  say(sameAs(r, EXPECT[name]) && r.code !== 2, `audio driver, fixed mode, ${name} fixture: "no stray onset" reads ${r.status} (must be ${EXPECT[name][0]}), "no stray SWING" reads ${r.swing} (must be ${EXPECT[name][1]}), exit ${r.code} (the judge was reached: not 2)`);
 }
 const driverSrc = fs.readFileSync(REAL_AUDIO, 'utf8');
 for (const [id, desc, from, to] of DRIVER_MUTANTS) {
@@ -212,7 +299,7 @@ for (const [id, desc, from, to] of DRIVER_MUTANTS) {
   try {
     for (const name of Object.keys(EXPECT)) {
       const r = strayStatus(file, name);
-      if (r.status !== EXPECT[name]) diffs.push(`${name} fixture reads ${r.status} (must be ${EXPECT[name]})`);
+      if (!sameAs(r, EXPECT[name])) diffs.push(`${name} fixture reads onset ${r.status} / swing ${r.swing} (must be ${EXPECT[name].join(' / ')})`);
     }
   } finally {
     fs.rmSync(file, { force: true });
@@ -313,6 +400,42 @@ console.log('\n=== qa-prod-proof (freshness, stub read regex) ===');
   }
 }
 
+// ---- 3f. the friend driver's PHASE JUDGE: its own self-test, and its mutants (WI-5b fix round 3) ----
+console.log('\n=== qa-friend-audio phase judge (known logs, no browser) ===');
+{
+  const quiet = () => undefined;
+  const base = friendSelftest(quiet);
+  say(base === 0, `qa-friend-audio phase-judge selftest on the unmutated script: ${base} failure(s)`);
+  const frPath = path.join(ROOT, 'scripts/qa-friend-audio.mjs');
+  const frSrc = fs.readFileSync(frPath, 'utf8');
+  for (const [id, desc, from, to] of FRIEND_MUTANTS) {
+    if (ONLY && !ONLY.has(id)) continue;
+    if (count(frSrc, from) !== 1) {
+      say(false, `${id} ${desc}: the edit does not apply cleanly (${count(frSrc, from)} occurrences)`);
+      table.push([id, desc, 'DOES NOT APPLY', '']);
+      continue;
+    }
+    const file = path.join(ROOT, 'scripts', `__mut_fr_${id}.mjs`);
+    MUT_FILES.push(file);
+    fs.writeFileSync(file, frSrc.replace(from, () => to));
+    let bad = 0;
+    const failures = [];
+    try {
+      const mod = await import(`${pathToFileURL(file).href}?m=${id}`);
+      bad = mod.selftest((line) => {
+        if (line.startsWith('[ FAIL ]')) failures.push(line.slice(9));
+      });
+    } catch (err) {
+      bad = 1;
+      failures.push(`module error: ${String(err.message || err).slice(0, 80)}`);
+    } finally {
+      fs.rmSync(file, { force: true });
+    }
+    table.push([id, desc, bad > 0 ? 'KILLED' : 'SURVIVED', failures.slice(0, 2).map((f) => f.slice(0, 90)).join(' || ')]);
+    say(bad > 0, `${id} ${desc}: ${bad > 0 ? 'killed' : 'SURVIVED'}`);
+  }
+}
+
 // ---- 4. worklet mutants ----
 if (!NO_WORKLET) {
   console.log('\n=== worklet mutants (src/audio/debug/onsetTaps.ts, restored after each; killed = the vitest file fails) ===');
@@ -330,6 +453,7 @@ if (!NO_WORKLET) {
     }
   };
   process.on('exit', restore);
+  CLEANUPS.push(restore); // also reached through the SIGINT / SIGTERM handlers above
   const vitest = (file) => spawnSync('npx', ['vitest', 'run', '--pool=forks', '--poolOptions.forks.singleFork=true', file], { cwd: ROOT, encoding: 'utf8', shell: true, timeout: 180000 });
   const control = vitest('src/audio/debug/onsetTaps.test.ts');
   say(control.status === 0, 'the onset-tap tests pass on the unmutated worklet');
@@ -356,6 +480,24 @@ if (!NO_WORKLET) {
     say(killed || equivalent, `${id} ${desc}: ${killed ? 'killed' : equivalent ? 'survives, EQUIVALENT (not a gap)' : 'SURVIVED'}`);
   }
   say(blobSha(WORKLET) === sha0 && Math.abs(fs.statSync(WORKLET).mtimeMs - st0.mtimeMs) < 2, `onsetTaps.ts restored byte-for-byte and with its original mtime (blob ${sha0})`);
+}
+
+// ---- 5. the signal drill: a child mutates the worklet and is interrupted; the file must come back byte- and mtime-exact ----
+if (!NO_WORKLET) {
+  console.log('\n=== signal drill (SIGINT / SIGTERM restore onsetTaps.ts) ===');
+  const sha0 = blobSha(WORKLET);
+  const m0 = fs.statSync(WORKLET).mtimeMs;
+  for (const [sig, want] of [['SIGINT', 130], ['SIGTERM', 143]]) {
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--signal-drill', sig], { cwd: ROOT, encoding: 'utf8', timeout: 60000 });
+    const mutatedSeen = /drill: worklet mutated \(blob ([0-9a-f]{40})\)/.exec(r.stdout);
+    const sha = blobSha(WORKLET);
+    const ok = r.status === want && mutatedSeen !== null && mutatedSeen[1] !== sha0 && sha === sha0 && Math.abs(fs.statSync(WORKLET).mtimeMs - m0) < 2;
+    say(ok, `${sig}: the child exited ${r.status} (want ${want}) after mutating the worklet (blob ${mutatedSeen ? mutatedSeen[1].slice(0, 10) : 'NOT SEEN'}); onsetTaps.ts is back at blob ${sha.slice(0, 10)} (want ${sha0.slice(0, 10)}) with its mtime`);
+    if (sha !== sha0) {
+      // never leave the tree mutated, even if the drill failed
+      execFileSync('git', ['checkout', '--', 'src/audio/debug/onsetTaps.ts'], { cwd: ROOT });
+    }
+  }
 }
 
 console.log('\n=== MUTANT TABLE (mutant -> killing self-test) ===');
