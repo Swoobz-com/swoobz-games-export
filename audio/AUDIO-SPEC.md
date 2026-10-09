@@ -975,3 +975,18 @@ These are orchestrator rulings from 2026-10-02, during WI-1.
   - **Item 4, short swings.** The fixed-mode sampler already looped until n ≥ 3; its session cap rose from 16 to 48 (16 left n = 2 in about 10% of runs). The floor and the game's RNG are untouched.
   - **Item 5, `--when-quiet`.** In `qa-audio-sync`, `qa-visual-sync` and `qa-audio-release` (passed through to each run's driver), every session start waits for K CPU samples IN A ROW below N% (defaults 3 and 50, one sample every 5 s, at most 2 h). It only delays starts; the load rule (85%, 3 re-runs, exit 2) is unchanged.
   - **Item 5, first live use:** an audio driver in when-quiet mode stalled for 58 minutes after a load discard. During the stall no sampler process was alive and the driver was idle. Root cause not proven, but the blocking `execFileSync` CPU sampler was the only call that could have held it. The wait now samples ASYNCHRONOUSLY (`cpuLoadPercentAsync`, with a kill timeout), and every sample is raced against a 20 s timeout, after which it reads as unreadable. A selftest proves that a hung sampler cannot hang the wait. On the rerun the driver kept sampling and kept making progress.
+- **WI-5c rulings (orchestrator, 2026-10-09), binding (only ruling 3 concerns WI-6; rulings 1 and 2 are WI-5c's and arrive with it):**
+  3. WI-6 is exactly the A7 lines (FP:859 +`else playDefeat();`, FP:868 -> `if (next.matchOver === 'p1') playVictory();` / `else playDefeat();`). The provider's expected diff vs base becomes those lines plus the 30 WI-5b removals; settle calls byte-identical, enforced by the diff guard.
+- **WI-6 (maker notes, A7 and ruling 3 above):**
+  - **The provider change is exactly the A7 lines plus the import of the new name.** Against 9858208 (= b795392 for this file, blob 0791953) the numstat is **4 added / 31 removed**.
+    - **Removed (31):** the 30 WI-5b impact lines, plus the single non-campaign `playVictory();`.
+    - **Added (4):** `playDefeat,` in the facade import, `else playDefeat();` after the campaign `if (result === 'met') playVictory();`, and the two non-campaign lines `if (next.matchOver === 'p1') playVictory();` / `else playDefeat();`.
+    - **The 4th added line** is the import. A7 names the call lines; the name must also be imported, and rule 3 already listed `playDefeat,` (x1).
+  - **The settle calls are proven byte-identical.**
+    - **Diff guard rule 2** now also compares every code line naming `settleMatch` / `settleCampaign` (5 lines: two declarations, two call sites, the deps list) byte-exactly with a frozen list.
+    - **`exactProviderDiff` (CLI `--exact`)** makes the expected diff an EQUALITY against the pre-WI-5 base: every frozen removal and every A7 addition, each exactly as often. Rules 2 + 3 remain upper bounds, because they also judge an intermediate base such as a067083.
+  - **`playDefeat()`** is zero-parameter: `fireProviderCue('defeat', 'fanfare', 0)`. The new synth voice `defeat` is the victory mirrored: DESCENDING A4 F4 D4 A3, triangle, 220 ms notes 200 ms apart, 820 ms in all (A7 caps it at 1200), volume 0.55 (victory 0.65). All are module consts; the sting is the same for every loss.
+  - **Tests.** The REAL `useFightController` runs on a minimal hook runtime (vitest, no DOM). Only its edges are stubbed: the audio facade records, `secureRandom` is pinned, the friend transport is an in-memory pair, and `localStorage` is a Map. The tests cover:
+    - the loser hears defeat and the winner hears victory in CPU, in campaign (met / failed) and on BOTH friend clients;
+    - the joiner is p1 locally: its own picks are recorded as p1.
+  - **qa-friend-audio.** The sting check is now REQUIRED (`judgeStings`, selftested, mutants FR6-FR8).

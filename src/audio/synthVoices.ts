@@ -22,6 +22,7 @@ export type SynthId =
   | 'fightBanner'
   | 'flawless'
   | 'victory'
+  | 'defeat'
   | 'clockTick'
   | 'commitChime'
   | 'bankNote'
@@ -42,6 +43,7 @@ export const SYNTH_IDS: readonly SynthId[] = Object.freeze([
   'fightBanner',
   'flawless',
   'victory',
+  'defeat',
   'clockTick',
   'commitChime',
   'bankNote',
@@ -64,6 +66,7 @@ export const SYNTH_SYNC_MS: Readonly<Record<SynthId, number>> = Object.freeze({
   fightBanner: 0,
   flawless: 0,
   victory: 0,
+  defeat: 0,
   clockTick: 0,
   commitChime: 0,
   bankNote: 0,
@@ -139,6 +142,12 @@ const VICTORY_NOTES_HZ = [523, 659, 784, 1046] as const;
 const VICTORY_NOTE_MS = 180;
 const VICTORY_NOTE_GAP_MS = 130;
 const VICTORY_VOL = 0.65;
+
+// WI-6 (A7): defeat — the victory's mirror, DESCENDING (A4 F4 D4 A3), slower and quieter. 3 x 200 + 220 = 820 ms (A7 caps it at 1200).
+export const DEFEAT_NOTES_HZ = [440, 349, 294, 220] as const;
+export const DEFEAT_NOTE_MS = 220;
+export const DEFEAT_NOTE_GAP_MS = 200;
+const DEFEAT_VOL = 0.55;
 
 const CLOCK_TICK_HZ = 1000;
 const CLOCK_TICK_MS = 30;
@@ -386,6 +395,9 @@ export function renderSynth(ctx: BaseAudioContext, id: SynthId, at: number, dest
       break;
     case 'victory':
       v.notes('triangle', VICTORY_NOTES_HZ, VICTORY_NOTE_MS, VICTORY_NOTE_GAP_MS, VICTORY_VOL);
+      break;
+    case 'defeat':
+      v.notes('triangle', DEFEAT_NOTES_HZ, DEFEAT_NOTE_MS, DEFEAT_NOTE_GAP_MS, DEFEAT_VOL);
       break;
     case 'clockTick':
       v.stab({ type: 'square', freqHz: CLOCK_TICK_HZ, startAtMs: 0, durationMs: CLOCK_TICK_MS, peakVol: CLOCK_TICK_VOL });

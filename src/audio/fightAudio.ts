@@ -65,6 +65,12 @@ export function playVictory(): void {
   fireProviderCue('victory', 'fanfare', 0);
 }
 
+/** WI-6 (A7): the LOCAL player lost the match (a non-campaign match won by p2, or a campaign node 'failed'). Zero parameters: the
+ *  same sting for every loss, it has no input at all (RG-C5). */
+export function playDefeat(): void {
+  fireProviderCue('defeat', 'fanfare', 0);
+}
+
 export function playClockTick(): void {
   fireProviderCue('clockTick', 'ui', 0);
 }

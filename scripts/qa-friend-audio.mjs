@@ -4,9 +4,8 @@
 // Scenarios (default: all three):
 //   friend        two browser contexts on one origin, CREATOR (CREATE ROOM) and JOINER (JOIN with the creator's code), play one
 //                 VS FRIEND match to the receipt with random moves. REQUIRED: both contexts reach the receipt and the two receipts
-//                 disagree (one WINS, one does not). REPORTED (WI-6, not gating here): each context's cue log should hold exactly one
-//                 of victory / defeat matching its own receipt, opposite between the two; today the provider plays `victory` for
-//                 BOTH sides and there is no `defeat` (A7: that is WI-6's fix), so this line documents the defect it will close.
+//                 disagree (one WINS, one does not); WI-6 (A7, now GATING): each context's cue log holds exactly one of victory /
+//                 defeat, matching its OWN receipt (the winner victory, the loser defeat), opposite between the two (judgeStings).
 //   friend-throw  the same match with `&audiofault=throw` on BOTH contexts: every audio backend call throws. REQUIRED: the fault
 //                 drill is live (the page reports fault 'throw' and the scheduler counted errors), and both contexts reach the
 //                 receipt within the normal phase timings (+-1 s per phase is not measurable here; the match must simply finish
@@ -259,6 +258,16 @@ export function selftest(say = console.log) {
   check('a resolve phase with NO exchange record is a finding, not a skip', noRecord.bad.length === 1 && /no exchange record/.test(noRecord.bad[0]) && noRecord.checked === 3);
   const empty = judgePhases([], []);
   check('an empty log judges nothing (checked 0: the callers require checked > 0)', empty.checked === 0 && empty.bad.length === 0);
+  // WI-6 (A7): the sting judge. The consistent pair passes; each defect it exists for fails.
+  const V = { victory: 1, defeat: 0 };
+  const D = { victory: 0, defeat: 1 };
+  const W = { win: true };
+  const L = { win: false };
+  check('stings: the winner hears victory and the loser defeat -> passes (either side may be the winner)', judgeStings(V, D, W, L).ok && judgeStings(D, V, L, W).ok);
+  check('stings: BOTH sides hear victory (the pre-WI-6 provider) -> fails', !judgeStings(V, V, W, L).ok);
+  check('stings: the loser hears nothing, or two stings, or a sting against its receipt -> fails', !judgeStings(V, { victory: 0, defeat: 0 }, W, L).ok && !judgeStings({ victory: 1, defeat: 1 }, D, W, L).ok && !judgeStings(D, V, W, L).ok);
+  check('stings: a client without a receipt -> fails', !judgeStings(V, D, W, null).ok);
+  check('stings: two receipts that BOTH say win, each with its victory -> fails (the stings must be opposite on their own, not only through the receipt check)', !judgeStings(V, V, W, W).ok && !judgeStings(D, D, L, L).ok);
   return bad;
 }
 const timingDetail = (x) => `${x.checked} phases judged ${JSON.stringify(x.counts)}; resolve minus its window: ${x.resolve.length ? `min ${Math.min(...x.resolve)} max ${Math.max(...x.resolve)} ms` : 'n/a'}${x.bad.length ? `; OUT OF RANGE: ${x.bad.slice(0, 3).join(' | ')}` : ''}`;
@@ -267,6 +276,13 @@ const stingsOf = (log) => {
   const ids = log.map((e) => String(e.cueId).split('#')[0]);
   return { victory: ids.filter((x) => x === 'victory').length, defeat: ids.filter((x) => x === 'defeat').length };
 };
+/** WI-6 (A7): each client heard exactly ONE match-end sting, it matches ITS OWN receipt (victory on a win, defeat on a loss), and the two
+ *  clients heard opposite stings. `a` / `b`: stingsOf(creator / joiner cue log); `ra` / `rb`: their receipts (null = none). */
+export function judgeStings(a, b, ra, rb) {
+  const own = (st, rc) => !!rc && st.victory + st.defeat === 1 && (st.victory === 1) === rc.win;
+  const ok = own(a, ra) && own(b, rb) && a.victory !== b.victory;
+  return { ok, detail: `creator ${JSON.stringify(a)} (receipt win=${ra?.win}), joiner ${JSON.stringify(b)} (receipt win=${rb?.win})` };
+}
 
 async function main() {
 const browser = await launchBrowser();
@@ -283,8 +299,8 @@ try {
     req('friend: every fixed phase (resolve, reveal, vsIntro, fightBanner) lasted its module const +-1 s, on BOTH clients', m.ta.checked > 0 && m.tb.checked > 0 && !m.ta.bad.length && !m.tb.bad.length, `creator ${timingDetail(m.ta)}; joiner ${timingDetail(m.tb)}`);
     const a = stingsOf(m.sa.log);
     const b = stingsOf(m.sb.log);
-    const wi6ok = m.ra && m.rb && a.victory + a.defeat === 1 && b.victory + b.defeat === 1 && (a.victory === 1) === m.ra.win && (b.victory === 1) === m.rb.win;
-    info('friend: WI-6 sting check (NOT gating in WI-5)', `creator ${JSON.stringify(a)} (receipt win=${m.ra?.win}), joiner ${JSON.stringify(b)} (receipt win=${m.rb?.win}) -> ${wi6ok ? 'consistent' : 'NOT consistent: the loser hears victory and no defeat exists; WI-6 (A7) fixes this'}`);
+    const st = judgeStings(a, b, m.ra, m.rb);
+    req('friend: WI-6 (A7) each client hears exactly one sting matching its OWN receipt (the winner victory, the loser defeat), opposite between the two', st.ok, st.detail);
     info('friend: impact cues on each side (the conductor path is live in friend mode)', `creator ${m.sa.log.filter((e) => /contact-|clash/.test(e.cueId)).length}, joiner ${m.sb.log.filter((e) => /contact-|clash/.test(e.cueId)).length} exchange cues logged`);
   }
   if (all || SCENARIO === 'friend-throw') {

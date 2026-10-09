@@ -1,6 +1,10 @@
 // THE G5 DIFF GUARD (AUDIO-SPEC r3 G5 rules 1-7 + r3.1 E-M1/E-M2 rule 8 + FREEZE N1/N2).
 //
-//   node scripts/audio/diff-guard.mjs <base> [--json out.json]
+//   node scripts/audio/diff-guard.mjs <base> [--exact] [--json out.json]
+//
+// --exact (WI-6, ruling WI-5c 3): also require fightProvider.ts's diff to be EXACTLY the intended one (exactProviderDiff: every frozen
+// removal and every A7 addition, each exactly as often). Against the pre-WI-5 base (9858208 / b795392) that is the 31 removals + the 4
+// additions; against a base that already carries WI-5b (a067083) it is WI-6's own 1 removal + the 4 additions.
 //
 // Compares the WORKING TREE against <base> (a commit) and runs the pure classifier of src/audio/tooling/diffGuard.ts
 // (unit-tested with every control in diffGuard.test.ts). Exit 0 = every rule holds, 1 = a rule failed, 2 = the guard
@@ -14,12 +18,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { classify, FP, FE, CHOREO, FROZEN_FILES } from '../../src/audio/tooling/diffGuard.ts';
+import { classify, exactProviderDiff, FP, FE, CHOREO, FROZEN_FILES } from '../../src/audio/tooling/diffGuard.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const argv = process.argv.slice(2);
 const base = argv.find((a) => !a.startsWith('--'));
 const jsonOut = argv.includes('--json') ? argv[argv.indexOf('--json') + 1] : null;
+const exact = argv.includes('--exact');
 const abort = (msg) => {
   console.log(`[ ABORT ] ${msg} (exit 2: the guard did not run, this is NOT a pass)`);
   process.exit(2);
@@ -77,7 +82,7 @@ const out = classify({ base: baseMap, head: headMap, frozenFiles });
 console.log(`=== G5 DIFF GUARD: working tree (HEAD ${headDesc} + uncommitted changes) vs base ${base} (${baseSha.slice(0, 7)}) ===`);
 const NAMES = {
   1: 'untouched files (engine + characters, byte-identical)',
-  2: 'fightProvider.ts removed lines are all in the frozen list',
+  2: 'fightProvider.ts removed lines are all in the frozen list; the settle lines are byte-identical (WI-6)',
   3: 'fightProvider.ts added lines are only the frozen WI-6 lines / comments',
   4: 'forbidden identifiers in added FP lines and in FE audio/plan hunks',
   5: 'frozen tables (FP timing consts, CHO, choreo exports)',
@@ -105,7 +110,13 @@ for (const p of ['src/engine/fightCampaign.ts', 'src/engine/fightStakes.ts', 'sr
 const fpNum = git('diff', '--numstat', baseSha, '--', FP).trim();
 console.log(`[ INFO ] ${FP}: base blob ${blobBase(FP)}, working-tree blob ${blobHead(FP)}; numstat (added, removed): ${fpNum || '0 0 (unchanged)'}`);
 
-if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ base, baseSha, results: out.results, failing: out.failing, closure: out.closure, shaRows }, null, 1));
-const pass = out.failing.length === 0;
+// WI-6 (ruling WI-5c 3): --exact, the provider diff equals the intended one
+const exactFindings = exact ? exactProviderDiff(baseMap[FP] ?? '', headMap[FP] ?? '') : null;
+if (exactFindings) {
+  console.log(`${exactFindings.length ? '[ FAIL ]' : '[ PASS ]'} --exact: ${FP}'s diff is EXACTLY the intended one (every frozen removal and every A7 addition, each exactly as often)`);
+  for (const f of exactFindings) console.log(`         - ${f}`);
+}
+if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ base, baseSha, results: out.results, failing: out.failing, closure: out.closure, shaRows, exact: exactFindings }, null, 1));
+const pass = out.failing.length === 0 && !(exactFindings && exactFindings.length > 0);
 console.log(pass ? `\n=== DIFF GUARD PASS: all rules hold vs ${base} ===` : `\n=== DIFF GUARD FAIL: rules ${out.failing.join(', ')} ===`);
 process.exit(pass ? 0 : 1);

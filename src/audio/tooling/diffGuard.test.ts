@@ -26,7 +26,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { CHOREO, classify, diffLines, FE, FORBIDDEN_RE, FP, FROZEN_FILES, hunksOf, rule8, type GuardInput } from './diffGuard';
+import { CHOREO, classify, diffLines, exactProviderDiff, FE, FORBIDDEN_RE, FP, FROZEN_FILES, FROZEN_SETTLE_LINES, hunksOf, REMOVABLE_FP_LINES, rule8, settleLines, type GuardInput } from './diffGuard';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const BASE = 'b795392';
@@ -81,6 +81,67 @@ const run = (patch: (h: Record<string, string>) => void): number[] => {
   return classify({ base, head } as GuardInput).failing;
 };
 const REAL_CALL = '    const stopAudio = useExchangeAudio({ conductor, p1Id: p1Def.id as FighterId, p2Id: p2Def.id as FighterId });\n';
+
+// ---- WI-6 (AUDIO-SPEC A7, ruling WI-5c 3): the provider's expected diff vs the pre-WI-5 base (b795392 = 9858208 for fightProvider.ts, blob
+// 0791953) is EXACTLY the 31 frozen removals and the 4 A7 additions; the settle calls are byte-identical, proven by rule 2 ----
+describe('diff guard WI-6: the EXACT intended provider diff, and the settles byte-identical', () => {
+  it('the working tree IS the intended fixture: withWi6(head) is a no-op (A7 landed byte-exactly) and exactProviderDiff finds nothing', () => {
+    expect(withWi6(headFiles[FP])).toBe(headFiles[FP]);
+    expect(exactProviderDiff(baseFiles[FP], headFiles[FP])).toEqual([]);
+    const hunks = hunksOf(baseFiles[FP], headFiles[FP]);
+    expect([hunks.reduce((a, h) => a + h.added.length, 0), hunks.reduce((a, h) => a + h.removed.length, 0)]).toEqual([4, 31]);
+  });
+
+  it('--exact is correct on a base that ALREADY carries WI-5b (a067083) too: the expected diff is WI-6 alone (1 removed, 4 added), and its controls fail', () => {
+    const post = lf(execFileSync('git', ['show', `a067083:${FP}`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }));
+    expect(post.includes('function outcomeSound(')).toBe(false); // WI-5b removed the impact block: nothing but WI-6 is left to remove
+    expect(REMOVABLE_FP_LINES.slice(-1)).toEqual(['          playVictory();']); // the last entry is WI-6's own removal (exactProviderDiff relies on it)
+    expect(exactProviderDiff(post, headFiles[FP])).toEqual([]);
+    const hunks = hunksOf(post, headFiles[FP]);
+    expect([hunks.reduce((a, h) => a + h.added.length, 0), hunks.reduce((a, h) => a + h.removed.length, 0)]).toEqual([4, 1]);
+    const fp = headFiles[FP];
+    const variants = [
+      post, // WI-6 absent altogether: nothing removed, nothing added
+      once(fp, "            if (result === 'met') playVictory();\n            else playDefeat();\n", "            if (result === 'met') playVictory();\n"), // a missing A7 line
+      once(fp, '  playDefeat,\n', ''), // a missing import
+      once(fp, "          if (next.matchOver === 'p1') playVictory();\n", "          playVictory();\n          if (next.matchOver === 'p1') playVictory();\n"), // the old playVictory kept
+    ];
+    for (const v of variants) expect(exactProviderDiff(post, v).length).toBeGreaterThan(0);
+    // the pre-WI-5 base still demands the A7 lines on top of the 30 removals: WI-5b alone (a067083 itself) fails against it
+    expect(exactProviderDiff(baseFiles[FP], post).length).toBeGreaterThan(0);
+  });
+
+  it('the settle lines are byte-identical at base and head and equal the frozen list (5 code lines)', () => {
+    const want = new Map(Object.entries(FROZEN_SETTLE_LINES));
+    expect(settleLines(baseFiles[FP])).toEqual(want);
+    expect(settleLines(headFiles[FP])).toEqual(want);
+  });
+
+  it('controls: a missing A7 line, an extra defeat, a missing import and a kept old `playVictory();` each break the EXACT equality (rules 2 + 3 are upper bounds: they let the first and the third through)', () => {
+    const fp = headFiles[FP];
+    const variants = [
+      once(fp, "            if (result === 'met') playVictory();\n            else playDefeat();\n", "            if (result === 'met') playVictory();\n"),
+      once(fp, "          else playDefeat();\n          settleMatch(next.matchOver);", "          else playDefeat();\n          settleMatch(next.matchOver);\n          playDefeat();"),
+      once(fp, '  playDefeat,\n', ''),
+      once(fp, "          if (next.matchOver === 'p1') playVictory();\n", "          playVictory();\n          if (next.matchOver === 'p1') playVictory();\n"),
+    ];
+    for (const v of variants) expect(exactProviderDiff(baseFiles[FP], v).length, v.slice(0, 0)).toBeGreaterThan(0);
+    // rules 2 + 3 alone would accept the first and the third (fewer lines than the upper bound): only the EXACT check sees them
+    const loose = (v: string): number[] => classify({ base: intended().base, head: { ...headFiles, [FP]: v } } as GuardInput).failing;
+    expect(loose(variants[0]).filter((r) => r === 2 || r === 3)).toEqual([]);
+    expect(loose(variants[2]).filter((r) => r === 2 || r === 3)).toEqual([]);
+  });
+
+  it('controls: a CHANGED settle call, a REMOVED settle call and a DUPLICATED settle call each fail rule 2 by the settle-line check itself, and so does an ADDED settle call; a comment naming a settle does not', () => {
+    const fp = headFiles[FP];
+    const finding = (v: string): string[] => (classify({ base: intended().base, head: { ...headFiles, [FP]: v } } as GuardInput).results.find((r) => r.rule === 2)?.findings ?? []).filter((f) => /settle line/.test(f));
+    expect(finding(once(fp, '          settleMatch(next.matchOver);', "          settleMatch(next.matchOver ?? 'p2');")).length).toBeGreaterThan(0);
+    expect(finding(once(fp, '              settleCampaign(result);\n', '')).length).toBeGreaterThan(0);
+    expect(finding(once(fp, '          settleMatch(next.matchOver);', '          settleMatch(next.matchOver);\n          settleMatch(next.matchOver);')).length).toBeGreaterThan(0);
+    expect(finding(once(fp, '          settleMatch(next.matchOver);', "          settleMatch(next.matchOver);\n          if (next.flawless) settleCampaign('met');")).length).toBeGreaterThan(0); // an ADDED settle call, the frozen ones intact
+    expect(finding(once(fp, '          settleMatch(next.matchOver);', '          // settleMatch(next.matchOver) settles once\n          settleMatch(next.matchOver);'))).toEqual([]);
+  });
+});
 
 describe('diff guard: the E-M2 control matrix on the real files', () => {
   it('(iv) NEGATIVE CONTROL: the intended WI-5 + WI-6 diff passes EVERY rule (the guard is not fail-always)', () => {

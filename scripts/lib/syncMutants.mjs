@@ -190,6 +190,9 @@ export const FRIEND_MUTANTS = [
   ['FR3', 'a resolve phase with no exchange record is silently skipped', "      if (want === null) { out.bad.push(`resolve at ${Math.round(t)}: no exchange record`); continue; }", '      if (want === null) continue;'],
   ['FR4', 'the resolve window is not read from the exchange record (a fixed 2000)', '      want = rec ? rec.windowMs : null;', '      want = 2000;'],
   ['FR5', 'tolerance compared one-sided (only too SHORT phases flagged)', '    if (Math.abs(dur - want) > PHASE_TOL_MS) out.bad.push(', '    if (want - dur > PHASE_TOL_MS) out.bad.push('],
+  ['FR6', 'WI-6: the sting judge passes whatever the stings (the loser hearing victory passes)', '  const ok = own(a, ra) && own(b, rb) && a.victory !== b.victory;', '  const ok = true;'],
+  ['FR7', 'WI-6: the two clients need not hear opposite stings', '  const ok = own(a, ra) && own(b, rb) && a.victory !== b.victory;', '  const ok = own(a, ra) && own(b, rb);'],
+  ['FR8', 'WI-6: a sting is not compared with its own receipt', '  const own = (st, rc) => !!rc && st.victory + st.defeat === 1 && (st.victory === 1) === rc.win;', '  const own = (st, rc) => !!rc && st.victory + st.defeat === 1;'],
 ];
 
 // Mutants of qa-prod-proof.mjs: killed when its own selftest() reports a failure.

@@ -19,6 +19,7 @@ import type { MatchEvent, MatchTransport } from '../transport/matchTransport';
 import { WsTransport } from '../transport/matchTransport';
 import {
   playClockTick,
+  playDefeat,
   playFightBanner,
   playFlawless,
   playLockIn,
@@ -827,6 +828,7 @@ export function useFightController(
             }, ROUND_END_MS);
           } else {
             if (result === 'met') playVictory();
+            else playDefeat();
             schedule(() => {
               settleCampaign(result);
               setPhaseNow('matchEnd');
@@ -835,7 +837,8 @@ export function useFightController(
           return;
         }
         if (next.matchOver) {
-          playVictory();
+          if (next.matchOver === 'p1') playVictory();
+          else playDefeat();
           settleMatch(next.matchOver);
           setPhaseNow('matchEnd');
         } else if (next.roundOver) {

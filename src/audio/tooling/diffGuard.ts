@@ -119,6 +119,56 @@ export const ADDABLE_FP_LINES: Readonly<Record<string, number>> = Object.freeze(
   'playDefeat,': 1,
 });
 
+// ---- rule 2 (WI-6, ruling WI-5c 3): the SETTLE calls are byte-identical ------------------------------------------------
+
+/** Every CODE line of fightProvider.ts that names settleMatch / settleCampaign (the two money settles, their call sites, the deps list
+ *  that carries them), byte-exact and exactly this often: identical at b795392, 9858208 and a067083. A7 adds its lines right next to
+ *  the two call sites, so this is the direct proof that the settles did not move (rules 2 + 3 prove it too, through the hunks). */
+export const FROZEN_SETTLE_LINES: Readonly<Record<string, number>> = Object.freeze({
+  "  const settleMatch = useCallback((winner: 'p1' | 'p2') => {": 1,
+  '  const settleCampaign = useCallback((result: CampaignMatchResult) => {': 1,
+  '              settleCampaign(result);': 1,
+  '          settleMatch(next.matchOver);': 1,
+  '    [schedule, beginPicking, startRoundIntro, setPhaseNow, setMatchStateNow, settleMatch, settleCampaign],': 1,
+});
+/** The code lines (comments excluded) of a provider text that name a settle, with their counts. */
+export function settleLines(fp: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const l of linesOf(fp)) {
+    const t = l.trim();
+    if (!/\bsettle(Match|Campaign)\b/.test(l) || t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) continue;
+    out.set(l, (out.get(l) ?? 0) + 1);
+  }
+  return out;
+}
+
+/**
+ * WI-6 (ruling WI-5c 3): the provider's EXPECTED diff against the pre-WI-5 base (b795392 = 9858208 for this file) is EXACTLY the frozen
+ * removals (the 30 WI-5b impact lines + the one `playVictory();` A7 replaces) and the A7 additions (`playDefeat,` and the three
+ * victory / defeat lines), each exactly as often: nothing missing, nothing extra, no comment. Against a base that already carries WI-5b
+ * (a067083: no `outcomeSound` left to remove) the 30 impact lines are gone from the base, so the expected removal is WI-6's own
+ * `playVictory();` alone. Rules 2 and 3 are UPPER bounds (they hold on either base); this is the equality (diffGuard.test, and the CLI's
+ * `--exact`).
+ */
+export function exactProviderDiff(base: string, head: string): string[] {
+  const out: string[] = [];
+  const removed = new Map<string, number>();
+  const added = new Map<string, number>();
+  for (const h of hunksOf(lf(base), lf(head))) {
+    for (const l of h.removed) removed.set(l, (removed.get(l) ?? 0) + 1);
+    for (const l of h.added) added.set(l.trim(), (added.get(l.trim()) ?? 0) + 1);
+  }
+  const wantRemoved = new Map<string, number>();
+  // the WI-5b impact block is already gone from this base: only WI-6's own removal (the LAST entry of REMOVABLE_FP_LINES) is expected
+  const wi5bLanded = !lf(base).includes('function outcomeSound(');
+  for (const l of wi5bLanded ? REMOVABLE_FP_LINES.slice(-1) : REMOVABLE_FP_LINES) wantRemoved.set(l, (wantRemoved.get(l) ?? 0) + 1);
+  for (const [l, n] of wantRemoved) if ((removed.get(l) ?? 0) !== n) out.push(`expected removal ${JSON.stringify(l)} x${n}, found x${removed.get(l) ?? 0}`);
+  for (const [l, n] of removed) if (!wantRemoved.has(l)) out.push(`unexpected removal ${JSON.stringify(l)} x${n}`);
+  for (const [l, n] of Object.entries(ADDABLE_FP_LINES)) if ((added.get(l) ?? 0) !== n) out.push(`expected addition ${JSON.stringify(l)} x${n}, found x${added.get(l) ?? 0}`);
+  for (const [l, n] of added) if (!(l in ADDABLE_FP_LINES)) out.push(`unexpected addition ${JSON.stringify(l)} x${n}`);
+  return out;
+}
+
 // ---- rule 5: frozen tables (values of b795392) -------------------------------------------------------------------------
 
 export const FROZEN_FP_TIMINGS: Readonly<Record<string, number>> = Object.freeze({
@@ -1354,6 +1404,10 @@ export function classify(input: GuardInput): Classification {
       else removable.set(l, left - 1);
     }
   }
+  // WI-6 (ruling WI-5c 3): the settle lines at head, byte-exact, exactly as frozen
+  const settles = settleLines(text(input.head, FP));
+  for (const [l, n] of settles) if ((FROZEN_SETTLE_LINES[l] ?? 0) !== n) r2.push(`settle line not frozen (or not as often): ${JSON.stringify(l)} x${n} (frozen x${FROZEN_SETTLE_LINES[l] ?? 0})`);
+  for (const [l, n] of Object.entries(FROZEN_SETTLE_LINES)) if ((settles.get(l) ?? 0) !== n) r2.push(`frozen settle line missing or changed: ${JSON.stringify(l)} x${n} (found x${settles.get(l) ?? 0})`);
   push(2, r2);
   const addable = new Map<string, number>(Object.entries(ADDABLE_FP_LINES));
   const r3: string[] = [];

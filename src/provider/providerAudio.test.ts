@@ -46,7 +46,8 @@ export function facadeImports(source: string): string[] {
 }
 
 const IMPACT = /^(playHit\w*|playClash|playKo)$/;
-/** Every call A7 keeps in the provider, with its HEAD count (playPayout: CPU + campaign; playFlawless: campaign + non-campaign). */
+/** Every call A7 keeps in the provider, with its HEAD count (playPayout: CPU + campaign; playFlawless: campaign + non-campaign; WI-6:
+ *  playVictory and playDefeat once each at the campaign end and once each at the non-campaign end). */
 const RETAINED: Readonly<Record<string, number>> = {
   playRoundBanner: 1,
   playFightBanner: 1,
@@ -55,6 +56,7 @@ const RETAINED: Readonly<Record<string, number>> = {
   playStakeCommit: 1,
   playPayout: 2,
   playVictory: 2,
+  playDefeat: 2,
   playFlawless: 2,
 };
 

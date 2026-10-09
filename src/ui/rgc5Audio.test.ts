@@ -17,6 +17,7 @@ import * as fightAudio from '../audio/fightAudio';
 import { audioCueLogForTests, setAudioBackendForTests } from '../audio/engine';
 import type { AudioBackend, AudioScheduler, CueOptions, CueVoice, ScheduleResult, ScopeHandle, SourceHandle } from '../audio/scheduler';
 import type { CueKind } from '../audio/cues';
+import { DEFEAT_NOTE_GAP_MS, DEFEAT_NOTE_MS, DEFEAT_NOTES_HZ, SYNTH_IDS } from '../audio/synthVoices';
 import { FORBIDDEN_RE } from '../audio/tooling/diffGuard';
 import type { ExchangeOutcome, MatchState, Move } from '../engine/fightEngine';
 import type { FighterDef } from '../characters/types';
@@ -134,6 +135,7 @@ const FIGHT_DIR = path.join(SRC, 'fight');
 const EXPECTED_EXPORTS = [
   'playClash',
   'playClockTick',
+  'playDefeat',
   'playFightBanner',
   'playFlawless',
   'playHitBlock',
@@ -151,9 +153,9 @@ const EXPECTED_EXPORTS = [
 afterEach(() => setAudioBackendForTests(null));
 
 describe('rgc5 (a): the fightAudio facade contract', () => {
-  it('the export set is exactly the 14 play*() functions', () => {
+  it('the export set is exactly the 15 play*() functions (the 14 of WI-2 + playDefeat, WI-6 / A7)', () => {
     expect(Object.keys(fightAudio).sort()).toEqual([...EXPECTED_EXPORTS].sort());
-    expect(EXPECTED_EXPORTS).toHaveLength(14);
+    expect(EXPECTED_EXPORTS).toHaveLength(15);
   });
 
   it('every export is a function with .length === 0 (zero parameters)', () => {
@@ -322,15 +324,24 @@ describe('rgc5 (a): the fightAudio facade contract', () => {
       fightBanner: 'ui',
       flawless: 'fanfare',
       victory: 'fanfare',
+      defeat: 'fanfare',
       clockTick: 'ui',
       commitChime: 'ui',
       bankNote: 'fanfare',
     });
     expect(log.every((e) => e.disposition === 'schedule' && e.via === 'synth')).toBe(true);
-    expect(started).toHaveLength(15); // 14 calls, the block is two cues
+    expect(started).toHaveLength(16); // 15 calls, the block is two cues
     const parry = started.find((s) => s.id === 'parry');
     const counter = started.find((s) => s.id === 'counter');
     expect(((counter?.startCtx ?? 0) - (parry?.startCtx ?? 0)) * 1000).toBeCloseTo(90, 6);
+  });
+
+  it('WI-6 (A7): playDefeat sounds the defeat voice, a module-const DESCENDING sting of at most 1200 ms (the victory mirrored, same for every loss)', () => {
+    expect([...DEFEAT_NOTES_HZ].every((hz, k, a) => k === 0 || hz < a[k - 1])).toBe(true);
+    expect((DEFEAT_NOTES_HZ.length - 1) * DEFEAT_NOTE_GAP_MS + DEFEAT_NOTE_MS).toBeLessThanOrEqual(1200);
+    expect(SYNTH_IDS).toContain('defeat');
+    const src = readFileSync(path.join(AUDIO_DIR, 'synthVoices.ts'), 'utf8');
+    expect(src.replace(/\s+/g, ' ')).toContain("case 'defeat': v.notes('triangle', DEFEAT_NOTES_HZ, DEFEAT_NOTE_MS, DEFEAT_NOTE_GAP_MS, DEFEAT_VOL);"); // module consts only
   });
 
   it('repeated calls each sound (the provider scope is fire-and-forget, not dispatch-once), even while the earlier ones are STILL PLAYING', () => {
