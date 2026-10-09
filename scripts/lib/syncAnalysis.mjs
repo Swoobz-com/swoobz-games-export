@@ -202,6 +202,12 @@ export const truthLimit = (rec) => rec.beginPerf + rec.windowMs + rec.hitstopMs 
  *   'css-beat'      a clip-less path: the beat itself (no video exists)
  *   'nominal'       reduced motion: effect run + the CSS-family offset
  *   'unfired'       the beat never fired
+ *
+ * WI-5c-R2 ruling 2 (exchange 4010): whether a beat is judged by the CLAMP rule is the conductor's LOGGED clamp decision (`beat.clamped`,
+ * recorded when the beat fired) and NOTHING else. The judge never recomputes it from the firing time against the window's latest freeze
+ * start, from the contact frame, or from the nominal time: a contact that sits exactly at that edge flips on ~1 ms of anchor noise, and a
+ * judge that decided for itself would flip the same beat between 'clamped-beat' and 'rvfc' with it. Pinned by the boundary -1 / 0 / +1 ms
+ * fixture in selfTest() and the mutants JC1 / JC2.
  */
 export function exchangeTruth(rec) {
   const out = { id: rec.id, path: rec.path, anchors: {}, beats: [] };
@@ -222,7 +228,7 @@ export function exchangeTruth(rec) {
     } else if (!clipPath || !rec.clips.length) {
       truthPerf = beat.firedPerf;
       source = 'css-beat';
-    } else if (beat.clamped) {
+    } else if (beat.clamped) { // the LOGGED decision, nothing recomputed (ruling WI-5c-R2 2)
       truthPerf = beat.firedPerf;
       source = 'clamped-beat';
     } else {
@@ -897,6 +903,15 @@ export function judgeVetoes(v) {
  */
 export const HELD_MARK_RE = /^held:([A-Za-z0-9-]+):(-?\d+)$/;
 export const HELD_EXPIRED_RE = /^heldExpired:(\d+)$/;
+/**
+ * WI-5c ruling 1 (sound never leads the picture; ruling 2: no stall allowance): the FE marks every beat the conductor silenced because its
+ * picture is later than its sound could follow `lead:<beatId>:silenced`, or whose source was already sounding when that became known
+ * `lead:<beatId>:started` (not cut: it was heard ahead of its picture), and every exchange `leads:<n>` (0 included). The hold gate fails
+ * ANY lead (a silenced beat is never on time either, like an expired hold), an exchange without the count, a mark that does not parse,
+ * and a count that disagrees with the marks.
+ */
+export const LEAD_MARK_RE = /^lead:([A-Za-z0-9-]+):(silenced|started)$/;
+export const LEADS_COUNT_RE = /^leads:(\d+)$/;
 export function holdRows(exchanges) {
   const rows = [];
   const unparsed = [];
@@ -904,6 +919,9 @@ export function holdRows(exchanges) {
   let unreported = 0;
   let expired = 0;
   const expiredIn = [];
+  const leads = [];
+  let leadReported = 0;
+  let leadUnreported = 0;
   for (const rec of exchanges) {
     const marks = Array.isArray(rec.marks) ? rec.marks : [];
     const ex = marks.map((m) => HELD_EXPIRED_RE.exec(String(m[0]))).filter(Boolean);
@@ -913,6 +931,24 @@ export function holdRows(exchanges) {
       expired += n;
       if (n > 0) expiredIn.push(rec.id);
     } else unreported += 1;
+    const lc = marks.map((m) => LEADS_COUNT_RE.exec(String(m[0]))).filter(Boolean);
+    let leadMarks = 0;
+    for (const m of marks) {
+      const label = String(m[0]);
+      if (!label.startsWith('lead:')) continue;
+      leadMarks += 1;
+      const hit = LEAD_MARK_RE.exec(label);
+      if (!hit) {
+        unparsed.push({ exchangeId: rec.id, label });
+        continue;
+      }
+      leads.push({ exchangeId: rec.id, beatId: hit[1], started: hit[2] === 'started', atPerf: typeof m[2] === 'number' ? m[2] : null });
+    }
+    if (lc.length) {
+      leadReported += 1;
+      const n = lc.reduce((a, h) => a + Number(h[1]), 0);
+      if (n !== leadMarks) unparsed.push({ exchangeId: rec.id, label: `leads:${n} with ${leadMarks} lead mark(s)` });
+    } else leadUnreported += 1;
     const t = exchangeTruth(rec);
     for (const m of marks) {
       const label = String(m[0]);
@@ -930,7 +966,7 @@ export function holdRows(exchanges) {
       rows.push({ exchangeId: rec.id, path: rec.path, beatId, heldMs: Number(hit[2]), firedPerf: fired, truthPerf: truth.truthPerf, truthSource: truth.source, offMs });
     }
   }
-  return { rows, unparsed, reported, unreported, expired, expiredIn };
+  return { rows, unparsed, reported, unreported, expired, expiredIn, leads, leadReported, leadUnreported };
 }
 
 /** The hold gate (fixed mode): reported on every exchange, every mark parsed, NO expired hold, every held frame beat with a truth fired
@@ -942,10 +978,16 @@ export function judgeHolds(h) {
   const noTruthMax = Math.floor(VETO_NO_TRUTH_MAX_SHARE * h.rows.length);
   const a = absStats(h.rows.filter((r) => r.offMs !== null).map((r) => r.offMs));
   const truthBounded = noTruth.length <= noTruthMax;
-  const ok = h.reported > 0 && h.unreported === 0 && h.unparsed.length === 0 && h.expired === 0 && off.length === 0 && truthBounded;
+  // WI-5c: a hold report without the lead fields (an old instrument) is not a pass: absent counts as unreported on every exchange
+  const leads = Array.isArray(h.leads) ? h.leads : [];
+  const leadUnreported = Array.isArray(h.leads) ? (h.leadUnreported ?? 0) : Math.max(1, h.reported + h.unreported);
+  const leadOk = leads.length === 0 && leadUnreported === 0;
+  const started = leads.filter((l) => l.started);
+  const ok = h.reported > 0 && h.unreported === 0 && h.unparsed.length === 0 && h.expired === 0 && off.length === 0 && truthBounded && leadOk;
+  const leadDetail = `; sound never leads the picture (WI-5c): ${leads.length} lead beat(s)${leads.length ? ` (${started.length} heard ahead of their picture, ${leads.length - started.length} silenced) on exchange(s) ${[...new Set(leads.map((l) => l.exchangeId))].slice(0, 6).join(', ')}: ${leads.slice(0, 6).map((l) => `${l.beatId} ${l.started ? 'started' : 'silenced'}`).join(', ')} FAILS` : ''}, lead report on ${h.leadReported ?? 0} exchanges${leadUnreported ? `, ABSENT on ${leadUnreported} (not a pass)` : ''}`;
   return {
     ok,
-    detail: `${h.rows.length} held frame beat(s) on ${new Set(h.rows.map((r) => r.exchangeId)).size} exchange(s)${a.n ? ` (|fired - frame| median ${r1(a.median)}, max ${r1(a.max)}; held ms max ${Math.max(...h.rows.map((r) => r.heldMs))})` : ''}; ${off.length} fired > ${VETO_DRIFT_MAX_MS} ms from their frame; EXPIRED (silent) beats ${h.expired}${h.expired ? ` on exchange(s) ${h.expiredIn.slice(0, 6).join(', ')} FAILS (an expired hold is never on time)` : ''}; ${noTruth.length} with no derivable truth (bound ${noTruthMax}); ${h.unparsed.length} unparseable held mark(s); hold report on ${h.reported} exchanges${h.unreported ? `, ABSENT on ${h.unreported} (not a pass)` : ''}`,
+    detail: `${h.rows.length} held frame beat(s) on ${new Set(h.rows.map((r) => r.exchangeId)).size} exchange(s)${a.n ? ` (|fired - frame| median ${r1(a.median)}, max ${r1(a.max)}; held ms max ${Math.max(...h.rows.map((r) => r.heldMs))})` : ''}; ${off.length} fired > ${VETO_DRIFT_MAX_MS} ms from their frame; EXPIRED (silent) beats ${h.expired}${h.expired ? ` on exchange(s) ${h.expiredIn.slice(0, 6).join(', ')} FAILS (an expired hold is never on time)` : ''}; ${noTruth.length} with no derivable truth (bound ${noTruthMax}); ${h.unparsed.length} unparseable held mark(s); hold report on ${h.reported} exchanges${h.unreported ? `, ABSENT on ${h.unreported} (not a pass)` : ''}${leadDetail}`,
   };
 }
 
@@ -1153,7 +1195,7 @@ export function judgeFixed({ rows, missingCue, missingOnset, share, swingRows: s
   const rj = judgeRefines(refines);
   add(`the refinement moves beats TOWARD their rVFC truth (>= ${REFINE_MIN_N} moves, toward > away, median |error| not worse)`, rj.ok, rj.detail, !rj.judged);
   const hj = judgeHolds(holds);
-  add(`held exchanges (WI-5b-R6): no hold EXPIRED (silent is never on time), every held frame beat within ${VETO_DRIFT_MAX_MS} ms of its frame, reported on every exchange`, hj.ok, hj.detail);
+  add(`held exchanges (WI-5b-R6): no hold EXPIRED (silent is never on time), every held frame beat within ${VETO_DRIFT_MAX_MS} ms of its frame, reported on every exchange; and no LEAD (WI-5c ruling 1: no beat silenced or heard ahead of its picture, reported on every exchange)`, hj.ok, hj.detail);
   const sl = swingLiveness(sw, swingVia);
   add(`swing liveness (N6, required from WI-5): >= ${FIXED.swingMin} measured swings, >= ${FIXED.swingShortMin} with c0r < ${FIXED.shortC0rMs} ms`, sl.measured >= FIXED.swingMin && sl.short >= FIXED.swingShortMin, `${sl.measured} measured, ${sl.short} short`);
   const ss = absStats(sw.filter((r) => isRvfc(r.source) && (swingVia === 'any' || r.via === swingVia) && r.c0rMs !== null && r.c0rMs < FIXED.shortC0rMs).map((r) => r.err));
@@ -1203,6 +1245,23 @@ export function selfTest() {
   is('unclamped beat with no contact frame is missing-truth', tNo.beats.every((b) => b.source === 'missing-truth' && b.truthPerf === null), JSON.stringify(tNo.beats.map((b) => b.source)));
   const clampedRec = { ...noFrames, beats: noFrames.beats.map((b) => ({ ...b, clamped: true })) };
   is('a clamped beat uses the beat itself', exchangeTruth(clampedRec).beats.every((b) => b.source === 'clamped-beat' && b.truthPerf === b.firedPerf));
+  // ---- WI-5c-R2 ruling 2 (exchange 4010): the clamp decision is the conductor's LOGGED flag, at the window edge ----
+  // A clipHit whose contact (clip 3720 ms = 1860 ms at the 2x clip rate) sits exactly at the window's latest freeze start, window 2000, hitstop
+  // 100, tail 40 -> edge = beginPerf + 1860. The clip runs slow there: the contact frame is presented 10 ms AFTER the edge. The beat fires at
+  // edge - 1 / edge / edge + 1 ms (the ~1 ms anchor noise), with the logged flag held fixed: the verdict must follow the FLAG at all three.
+  const EDGE0 = 900;
+  const edgePerf = EDGE0 + 2000 - 100 - 40;
+  const edgeRec = (clampedFlag, dMs) => ({
+    id: 4010, path: 'clipHit', outcomeKind: 'block', move: 'block', roundEnding: false, hitstopMs: 100, windowMs: 2000, beginPerf: EDGE0, shield: false,
+    clips: [{ side: 'p1', fighterId: 'x', state: 'attack_throw', take: 0, url: 'u', contactsClipMs: [3720], frames: [[0, EDGE0 + 100, EDGE0 + 100], [3.7, edgePerf, edgePerf], [3.72, edgePerf + 10, edgePerf + 10]] }],
+    beats: [{ index: 0, kind: 'contact', nominalMs: 1860, final: true, clamped: clampedFlag, firedPerf: edgePerf + dMs, rafPerf: edgePerf + dMs + 8 }],
+  });
+  for (const d of [-1, 0, 1]) {
+    const asClamped = exchangeTruth(edgeRec(true, d)).beats[0];
+    is(`edge ${d >= 0 ? '+' : ''}${d} ms: a beat LOGGED clamped is judged by the clamp rule (the beat itself is the truth)`, asClamped.source === 'clamped-beat' && asClamped.truthPerf === edgePerf + d, JSON.stringify([asClamped.source, asClamped.truthPerf]));
+    const asFrame = exchangeTruth(edgeRec(false, d)).beats[0];
+    is(`edge ${d >= 0 ? '+' : ''}${d} ms: a beat LOGGED unclamped is judged against its contact FRAME, whatever its time against the edge`, asFrame.source === 'rvfc' && asFrame.truthPerf === edgePerf + 10, JSON.stringify([asFrame.source, asFrame.truthPerf]));
+  }
   const cssRec = { ...rec, id: 4, path: 'cssStrike', clips: [] };
   is('a clip-less path uses the beat itself', exchangeTruth(cssRec).beats.every((b) => b.source === 'css-beat'));
   const audioNo = audioRows([noFrames], [{ cueId: 'k#1', kind: 'contact', intendedPerf: 900, ctxStart: 10, syncMs: 0, rate: 1, via: 'synth', disposition: 'schedule' }], [{ ctxS: 10.002, perf: 900.5 }]);
@@ -1295,7 +1354,7 @@ export function selfTest() {
   // ---- fixed-mode judgement: dispatch rows cannot rescue, a missing i=0 onset fails ----
   const cleanStray = () => ({ total: 0, inExchanges: [], outside: 0, reattackOnly: 0, tagged: true, swingTotal: 0, swingList: [] });
   const cleanVetoes = () => ({ rows: [], unparsed: [], reported: 12, unreported: 0 });
-  const cleanHolds = () => ({ rows: [], unparsed: [], reported: 12, unreported: 0, expired: 0, expiredIn: [] });
+  const cleanHolds = () => ({ rows: [], unparsed: [], reported: 12, unreported: 0, expired: 0, expiredIn: [], leads: [], leadReported: 12, leadUnreported: 0 });
   const cleanRefines = () => ({ rows: Array.from({ length: 12 }, (_, k) => ({ exchangeId: 700 + k, beatId: k % 3 === 2 ? 'clash' : `contact-${k % 2}`, deltaMs: 10, errBefore: -14, errAfter: -4 })), unparsed: [], reported: 12 });
   const healthy = () => {
     const rs = [];
@@ -1668,18 +1727,34 @@ export function selfTest() {
       // WI-5b-R6: the HOLD gate. A held contact fired ON its frame passes; an EXPIRED hold fails at any n; a held contact fired 1.4 s
       // ahead of its frame (round-5 exchange 1005, had it been marked) fails; an exchange without the report fails.
       const hRec = (id, marks, firedShift = 0) => { const r = vRec(id, marks); return { ...r, beats: r.beats.map((b) => ({ ...b, firedPerf: b.firedPerf + firedShift })) }; };
-      const onFrame = holdRows([hRec(801, [['held:contact-0:1310', 0, V], ['held:contact-1:1310', 1, V], ['heldExpired:0', 0, V]])]);
+      const onFrame = holdRows([hRec(801, [['held:contact-0:1310', 0, V], ['held:contact-1:1310', 1, V], ['heldExpired:0', 0, V], ['leads:0', 0, V]])]);
       is('HD1 a held exchange whose contacts fire on their frames passes the hold gate (rows judged against their truth)', onFrame.rows.length === 2 && onFrame.rows.every((r) => r.heldMs === 1310 && r.offMs !== null && Math.abs(r.offMs) <= 2) && judgeHolds(onFrame).ok, judgeHolds(onFrame).detail);
-      const expiredSet = holdRows([hRec(802, [['heldExpired:7', 0, V]])]);
+      const expiredSet = holdRows([hRec(802, [['heldExpired:7', 0, V], ['leads:0', 0, V]])]);
       is('HD2 an EXPIRED hold fails (silent is never on time), whatever else holds', expiredSet.expired === 7 && expiredSet.reported === 1 && !judgeHolds(expiredSet).ok);
-      const early = holdRows([hRec(803, [['held:contact-0:1310', 0, V], ['heldExpired:0', 0, V]], -1400)]);
+      const early = holdRows([hRec(803, [['held:contact-0:1310', 0, V], ['heldExpired:0', 0, V], ['leads:0', 0, V]], -1400)]);
       is('HD3 a held contact fired 1.4 s ahead of its frame fails the frame rule', early.rows.length === 1 && early.rows[0].offMs !== null && early.rows[0].offMs < -1000 && !judgeHolds(early).ok, judgeHolds(early).detail);
-      const absent = holdRows([hRec(804, [['vetoes:0', 0, V]])]);
-      const badMark = holdRows([hRec(805, [['held:contact-0:x', 0, V], ['heldExpired:0', 0, V]])]);
+      const absent = holdRows([hRec(804, [['vetoes:0', 0, V], ['leads:0', 0, V]])]);
+      const badMark = holdRows([hRec(805, [['held:contact-0:x', 0, V], ['heldExpired:0', 0, V], ['leads:0', 0, V]])]);
       is('HD4 an exchange without the heldExpired report fails the hold gate; an unparseable held mark fails', absent.unreported === 1 && !judgeHolds(absent).ok && badMark.unparsed.length === 1 && !judgeHolds(badMark).ok);
-      const noTruthSet = holdRows([{ ...hRec(806, [['held:contact-0:1310', 0, V], ['heldExpired:0', 0, V]]), clips: [] }]);
+      const noTruthSet = holdRows([{ ...hRec(806, [['held:contact-0:1310', 0, V], ['heldExpired:0', 0, V], ['leads:0', 0, V]]), clips: [] }]);
       is('HD6 a held contact with no derivable truth is bounded like the vetoes (1 of 1 > floor(0.1 x 1) = 0 fails)', noTruthSet.rows.length === 1 && noTruthSet.rows[0].offMs === null && !judgeHolds(noTruthSet).ok);
       is('HD5 judgeFixed carries the hold gate: healthy passes, an expired run fails, an omitted report fails', !failed(judgeFixed(healthy()), 'held exchanges') && failed(judgeFixed({ ...healthy(), holds: expiredSet }), 'held exchanges') && failed(judgeFixed({ ...healthy(), holds: null }), 'held exchanges'));
+      // WI-5c ruling 1: the LEAD report. A clean exchange (leads:0) passes; a beat heard ahead of its picture (started) FAILS; a beat
+      // silenced for a lead FAILS (never on time); no count, a count that disagrees, an unparseable lead mark, and a hold report from an
+      // instrument without the lead fields all FAIL
+      const leadClean = holdRows([hRec(811, [['heldExpired:0', 0, V], ['leads:0', 0, V]])]);
+      is('LD1 a clean lead report (leads:0) passes the hold gate (twin of LD2-LD6)', judgeHolds(leadClean).ok && leadClean.leadReported === 1 && leadClean.leads.length === 0, judgeHolds(leadClean).detail);
+      const leadStarted = holdRows([hRec(812, [['heldExpired:0', 0, V], ['lead:contact-1:started', 0, V + 1196], ['leads:1', 0, V]])]);
+      is('LD2 a beat heard ahead of its picture (lead:contact-1:started) FAILS the gate', leadStarted.leads.length === 1 && leadStarted.leads[0].started && !judgeHolds(leadStarted).ok, judgeHolds(leadStarted).detail);
+      const leadSilenced = holdRows([hRec(813, [['heldExpired:0', 0, V], ['lead:contact-1:silenced', 0, V + 1150], ['lead:koCall:silenced', 1, V + 1150], ['leads:2', 0, V]])]);
+      is('LD3 beats SILENCED for a lead (contact 1 and its KO call) FAIL the gate (a silent beat is never on time)', leadSilenced.leads.length === 2 && !judgeHolds(leadSilenced).ok);
+      const leadAbsent = holdRows([hRec(814, [['heldExpired:0', 0, V]])]);
+      const leadMismatch = holdRows([hRec(815, [['heldExpired:0', 0, V], ['leads:1', 0, V]])]);
+      const leadBad = holdRows([hRec(816, [['heldExpired:0', 0, V], ['lead:contact-1:early', 0, V], ['leads:1', 0, V]])]);
+      is('LD4 no lead count, a count that disagrees with the marks, and an unparseable lead mark each FAIL', leadAbsent.leadUnreported === 1 && !judgeHolds(leadAbsent).ok && leadMismatch.unparsed.length === 1 && !judgeHolds(leadMismatch).ok && leadBad.unparsed.length >= 1 && !judgeHolds(leadBad).ok);
+      const oldInstrument = { rows: [], unparsed: [], reported: 3, unreported: 0, expired: 0, expiredIn: [] };
+      is('LD5 a hold report WITHOUT the lead fields (an instrument from before WI-5c) FAILS', !judgeHolds(oldInstrument).ok && judgeHolds({ ...oldInstrument, leads: [], leadReported: 3, leadUnreported: 0 }).ok);
+      is('LD6 judgeFixed carries the lead gate: a run with one started lead fails, the healthy twin passes', failed(judgeFixed({ ...healthy(), holds: leadStarted }), 'held exchanges') && !failed(judgeFixed({ ...healthy(), holds: leadClean }), 'held exchanges'));
     }
     is('CS1 judgeFixed fails a run with a chord split, and a run that does not report the counter; 0 passes', failed(judgeFixed({ ...healthy(), chordSplits: 1 }), 'no chord split') && failed(judgeFixed({ ...healthy(), chordSplits: null }), 'no chord split') && !failed(judgeFixed(healthy()), 'no chord split'));
     is('VT18 the veto mark accepts the GUARD and SOUNDING reasons and judges them like any veto', vetoRows([vRec(693, [['veto:contact-1:40:guard', 1, V + 1204], ['vetoes:1', 0, V + 1300]])]).rows[0]?.reason === 'guard' && vetoRows([vRec(694, [['veto:swing:12:sounding', 0, V + 888], ['vetoes:1', 0, V + 1300]])]).rows[0]?.reason === 'sounding');

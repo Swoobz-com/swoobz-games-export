@@ -540,9 +540,9 @@ export function rule7(feText: string): string[] {
 
 // ---- rule 8 -----------------------------------------------------------------------------------------------------------
 
-function checkerFor(feText: string): { sf: ts.SourceFile; checker: ts.TypeChecker } {
-  const fileName = '/virtual/FightExperience.tsx';
-  const sf = ts.createSourceFile(fileName, lf(feText), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+function checkerFor(feText: string, name = 'FightExperience.tsx'): { sf: ts.SourceFile; checker: ts.TypeChecker } {
+  const fileName = `/virtual/${name.replace(/^.*\//, '')}`;
+  const sf = ts.createSourceFile(fileName, lf(feText), ts.ScriptTarget.Latest, true, fileName.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const options: ts.CompilerOptions = { noLib: true, noResolve: true, jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.Latest, allowJs: false, types: [] };
   const host: ts.CompilerHost = {
     getSourceFile: (f) => (f === fileName ? sf : undefined),
@@ -1246,9 +1246,141 @@ function enclosingFn(n: ts.Node): string {
   return name;
 }
 
+// (g7) WI-5c (verifier LOW, round 9): IMPERATIVE writes in src/ui (non-test) to an element's `.muted` / `.volume` (an audio path that
+//      bypasses the muted-video pin of g6) or `.style` (a dim / hide that bypasses the frozen JSX regions and their ancestry, g5):
+//   - any assignment, ++ / --, or delete whose target is `<x>.muted` / `<x>.volume` / `<x>.style` (or the string-keyed element access);
+//     a write through a DYNAMIC key (`x[k] = ...`), which could reach any of them, is a FROZEN site (the video registry today);
+//   - Reflect.set / Reflect.defineProperty / Object.defineProperty / Object.defineProperties naming muted / volume / style (or a dynamic key),
+//     and Object.assign onto an existing object with a muted / volume / style key;
+//   - a write INTO a style object: `<s>.<prop> = ...`, `<s>[k] = ...`, `<s>.setProperty(...)` / `.removeProperty(...)`,
+//     `Object.assign(<s>, ...)`, Reflect.set(<s>, ...), where <s> is `<x>.style` or, SCOPE-AWARE (the checker resolves the binding, so a
+//     shadowing local plain object is not one), a local bound to one: `const s = el.style`, `const { style } = el`, `{ style: s }`.
+//     These are the only legitimate kind (the map parallax, the stage metrics): each is a FROZEN site, file + function + statement text.
+//   - a style object that ESCAPES (passed to a function, returned, stored in an object / array, spread, given to JSX, assigned on): a
+//     helper `paint(el.style)` would write it out of sight of the site pins, so the escape itself is a finding.
+// Reads stay free (`video.muted` in a condition, `style={...}` JSX attributes, a local `const style: React.CSSProperties`).
+export const FROZEN_STYLE_WRITES = Object.freeze({
+  'src/ui/FightExperience.tsx|CampaignMap|el.style.transform = `scale(${MAP_SCENERY_SCALE}) translate(${(-nx * MAP_PARALLAX_MAX_PCT).toFixed(3)}%, ${(-ny * MAP_PARALLAX_MAX_PCT).toFixed(3)}%)`;': 1,
+  "src/ui/FightExperience.tsx|CampaignMap|el.style.transform = '';": 1,
+  "src/ui/FightExperience.tsx|useStageMetrics|el.style.setProperty('--sw', `${rect.width / 100}px`);": 1,
+  "src/ui/FightExperience.tsx|useStageMetrics|el.style.setProperty('--sh', `${rect.height / 100}px`);": 1,
+} as Record<string, number>);
+/** (g7) the writes through a DYNAMIC key in src/ui (non-test), which could reach .muted / .volume / .style: the video registry, frozen. */
+export const FROZEN_DYNAMIC_KEY_WRITES = Object.freeze({
+  'src/ui/FightExperience.tsx|Fighter|registry[side] = (state, take) => videoRefs.current[`${state}-${take}`] ?? null;': 1,
+  'src/ui/FightExperience.tsx|Fighter|registry[side] = null;': 1,
+  'src/ui/FightExperience.tsx|Fighter|videoRefs.current[key] = el;': 1,
+} as Record<string, number>);
+const MEDIA_WRITE_PROPS = new Set(['muted', 'volume']);
+const GUARDED_PROPS = new Set(['muted', 'volume', 'style']);
+const stripExpr = (e: ts.Expression): ts.Expression => {
+  let x = e;
+  while (ts.isParenthesizedExpression(x) || ts.isAsExpression(x) || ts.isNonNullExpression(x) || ts.isTypeAssertionExpression(x) || ts.isSatisfiesExpression(x)) x = x.expression;
+  return x;
+};
+/** The static property name of `x.name` / `x['name']`; null for anything else (a dynamic key included). */
+function staticProp(e: ts.Expression): string | null {
+  const x = stripExpr(e);
+  if (ts.isPropertyAccessExpression(x)) return x.name.text;
+  if (ts.isElementAccessExpression(x) && ts.isStringLiteralLike(x.argumentExpression)) return x.argumentExpression.text;
+  return null;
+}
+/** (g7) Is `e` an element's style object: `<x>.style`, or a local the checker resolves to a binding of one (scope-aware). */
+function isStyleObject(e: ts.Expression, checker: ts.TypeChecker): boolean {
+  const x = stripExpr(e);
+  if (staticProp(x) === 'style') return true;
+  if (!ts.isIdentifier(x)) return false;
+  const sym = checker.getSymbolAtLocation(x);
+  for (const d of sym?.declarations ?? []) {
+    if (ts.isVariableDeclaration(d) && ts.isIdentifier(d.name) && d.initializer && staticProp(d.initializer) === 'style') return true;
+    if (ts.isBindingElement(d)) {
+      const key = d.propertyName ? (ts.isIdentifier(d.propertyName) || ts.isStringLiteralLike(d.propertyName) ? d.propertyName.text : null) : ts.isIdentifier(d.name) ? d.name.text : null;
+      if (key === 'style') return true;
+    }
+  }
+  return false;
+}
+const ASSIGN_OPS = new Set<ts.SyntaxKind>([
+  ts.SyntaxKind.EqualsToken, ts.SyntaxKind.PlusEqualsToken, ts.SyntaxKind.MinusEqualsToken, ts.SyntaxKind.AsteriskEqualsToken, ts.SyntaxKind.SlashEqualsToken,
+  ts.SyntaxKind.PercentEqualsToken, ts.SyntaxKind.AsteriskAsteriskEqualsToken, ts.SyntaxKind.LessThanLessThanEqualsToken, ts.SyntaxKind.GreaterThanGreaterThanEqualsToken,
+  ts.SyntaxKind.GreaterThanGreaterThanGreaterThanEqualsToken, ts.SyntaxKind.AmpersandEqualsToken, ts.SyntaxKind.BarEqualsToken, ts.SyntaxKind.CaretEqualsToken,
+  ts.SyntaxKind.AmpersandAmpersandEqualsToken, ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken,
+]);
+const objectLiteralKeys = (e: ts.Expression): string[] => {
+  const x = stripExpr(e);
+  if (!ts.isObjectLiteralExpression(x)) return [];
+  return x.properties.map((pr) => (pr.name && (ts.isIdentifier(pr.name) || ts.isStringLiteralLike(pr.name)) ? pr.name.text : '')).filter(Boolean);
+};
+/** (g7) Scan one src/ui (non-test) file: findings for media / style writes that are never allowed, and the style-write SITES (pinned). */
+export function styleWriteScan(f: string, text: string): { findings: string[]; sites: Map<string, number>; dynamic: Map<string, number> } {
+  const { sf, checker } = checkerFor(text, f);
+  const findings: string[] = [];
+  const sites = new Map<string, number>();
+  const dynamic = new Map<string, number>();
+  const at = (n: ts.Node): string => `${f}:${lineOf(sf, n)}`;
+  const txt = (n: ts.Node): string => n.getText(sf).replace(/\s+/g, ' ').slice(0, 140);
+  const site = (n: ts.Node, into: Map<string, number> = sites): void => {
+    let st: ts.Node = n;
+    for (let q: ts.Node | undefined = n; q; q = q.parent) {
+      if (ts.isExpressionStatement(q) || ts.isVariableStatement(q) || ts.isReturnStatement(q)) {
+        st = q;
+        break;
+      }
+    }
+    const k = `${f}|${enclosingFn(n)}|${normSite(st, sf)}`;
+    into.set(k, (into.get(k) ?? 0) + 1);
+  };
+  const target = (t0: ts.Expression, n: ts.Node, how: string): void => {
+    const t = stripExpr(t0);
+    const prop = staticProp(t);
+    if (prop !== null && MEDIA_WRITE_PROPS.has(prop)) findings.push(`${at(n)}: an imperative .${prop} ${how} in src/ui (an audio path outside src/audio): ${txt(n)}`);
+    else if (prop === 'style') findings.push(`${at(n)}: the element's .style object itself ${how === 'write' ? 'replaced' : how} in src/ui: ${txt(n)}`);
+    else if ((ts.isPropertyAccessExpression(t) || ts.isElementAccessExpression(t)) && isStyleObject(t.expression, checker)) site(n);
+    else if (ts.isElementAccessExpression(t) && !ts.isStringLiteralLike(t.argumentExpression) && !ts.isNumericLiteral(t.argumentExpression)) site(n, dynamic); // a write through a DYNAMIC key could reach any of them: each is a FROZEN site
+  };
+  const WRITERS_RE = /^(Reflect\.set|Reflect\.defineProperty|Object\.defineProperty|Object\.defineProperties|Object\.assign)$/;
+  /** A style-object expression used anywhere but as the base of a member access, a tracked alias's initializer, or a writer's target. */
+  const escapes = (e: ts.Node): boolean => {
+    const q = e.parent;
+    if (!q) return false;
+    if (ts.isParenthesizedExpression(q) || ts.isAsExpression(q) || ts.isNonNullExpression(q) || ts.isTypeAssertionExpression(q) || ts.isSatisfiesExpression(q)) return escapes(q);
+    if ((ts.isPropertyAccessExpression(q) || ts.isElementAccessExpression(q)) && q.expression === e) return false;
+    if (ts.isVariableDeclaration(q) && q.initializer === e && ts.isIdentifier(q.name)) return false; // an alias: its writes are tracked
+    if (ts.isCallExpression(q) && q.arguments[0] === e && WRITERS_RE.test(normCall(stripExpr(q.expression).getText(sf)))) return false; // a site
+    return true;
+  };
+  const visit = (n: ts.Node): void => {
+    if (ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) {
+      if (staticProp(n) === 'style' && escapes(n)) findings.push(`${at(n)}: an element's style object escapes (passed, returned, stored or spread) in src/ui: ${txt(n.parent ?? n)}`);
+    } else if (ts.isIdentifier(n) && n.parent && !(ts.isVariableDeclaration(n.parent) && n.parent.name === n) && !(ts.isBindingElement(n.parent) && (n.parent.name === n || n.parent.propertyName === n)) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) && !(ts.isPropertyAssignment(n.parent) && n.parent.name === n) && !ts.isJsxAttribute(n.parent) && isStyleObject(n, checker) && escapes(n)) {
+      findings.push(`${at(n)}: a style-object alias '${n.text}' escapes (passed, returned, stored or spread) in src/ui: ${txt(n.parent)}`);
+    }
+    if (ts.isBinaryExpression(n) && ASSIGN_OPS.has(n.operatorToken.kind)) target(n.left, n, 'write');
+    else if ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) && (n.operator === ts.SyntaxKind.PlusPlusToken || n.operator === ts.SyntaxKind.MinusMinusToken)) target(n.operand, n, 'write');
+    else if (ts.isDeleteExpression(n)) target(n.expression, n, 'delete');
+    else if (ts.isCallExpression(n)) {
+      const callee = stripExpr(n.expression);
+      const name = normCall(callee.getText(sf));
+      if (ts.isPropertyAccessExpression(callee) && (callee.name.text === 'setProperty' || callee.name.text === 'removeProperty') && isStyleObject(callee.expression, checker)) site(n);
+      else if (WRITERS_RE.test(name)) {
+        const [first, second] = n.arguments;
+        const firstFresh = !!first && ts.isObjectLiteralExpression(stripExpr(first));
+        if (first && isStyleObject(first, checker)) site(n);
+        else if (name === 'Reflect.set' || name === 'Reflect.defineProperty' || name === 'Object.defineProperty') {
+          if (second && (!ts.isStringLiteralLike(stripExpr(second)) || GUARDED_PROPS.has((stripExpr(second) as ts.StringLiteralLike).text))) findings.push(`${at(n)}: ${name} on a guarded or dynamic key in src/ui (.muted / .volume / .style): ${txt(n)}`);
+        } else if (!firstFresh && n.arguments.slice(1).some((a) => objectLiteralKeys(a).some((k) => GUARDED_PROPS.has(k)))) findings.push(`${at(n)}: ${name} writes a .muted / .volume / .style key onto an existing object in src/ui: ${txt(n)}`);
+        else if (name === 'Object.defineProperties' && !firstFresh && second && objectLiteralKeys(second).some((k) => GUARDED_PROPS.has(k))) findings.push(`${at(n)}: ${name} defines a .muted / .volume / .style key in src/ui: ${txt(n)}`);
+      }
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return { findings, sites, dynamic };
+}
+
 export function rule9Repo(files: Readonly<Record<string, string | null>>): string[] {
   const out: string[] = [];
-  const seen = { sfx: new Map<string, number>(), aria: new Map<string, number>(), hl: new Map<string, number>(), tile: new Map<string, number>(), region: new Map<string, number>(), ancestry: new Map<string, number>() };
+  const seen = { sfx: new Map<string, number>(), aria: new Map<string, number>(), hl: new Map<string, number>(), tile: new Map<string, number>(), region: new Map<string, number>(), ancestry: new Map<string, number>(), style: new Map<string, number>(), dynamic: new Map<string, number>() };
   const bump = (m: Map<string, number>, k: string): void => {
     m.set(k, (m.get(k) ?? 0) + 1);
   };
@@ -1274,6 +1406,13 @@ export function rule9Repo(files: Readonly<Record<string, string | null>>): strin
     }
     const apiScan = !audioDir && !(isTest && FROZEN_API_TEST_FILES.includes(f));
     const uiPins = f.startsWith('src/ui/') && !isTest;
+    if (uiPins) {
+      // (g7) imperative .muted / .volume / .style writes (WI-5c)
+      const g7 = styleWriteScan(f, text);
+      out.push(...g7.findings);
+      for (const [k, n] of g7.sites) seen.style.set(k, (seen.style.get(k) ?? 0) + n);
+      for (const [k, n] of g7.dynamic) seen.dynamic.set(k, (seen.dynamic.get(k) ?? 0) + n);
+    }
     const visit = (n: ts.Node): void => {
       // (g1) audio APIs outside src/audio
       if (apiScan) {
@@ -1343,6 +1482,8 @@ export function rule9Repo(files: Readonly<Record<string, string | null>>): strin
   compare('tile call', seen.tile, FROZEN_TILE_CALL_SITES);
   compare('data-sfx region subtree', seen.region, FROZEN_SFX_REGIONS);
   compare('data-sfx region ancestry', seen.ancestry, FROZEN_SFX_ANCESTRY);
+  compare('imperative style write', seen.style, FROZEN_STYLE_WRITES);
+  compare('dynamic-key write', seen.dynamic, FROZEN_DYNAMIC_KEY_WRITES);
   return out;
 }
 

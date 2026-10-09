@@ -111,13 +111,30 @@ export const STALE_ANCHOR_TOLERANCE_MS = 40;
  */
 export const HITSTOP_GATE_MAX_MS = 50;
 /**
- * STALL CHECK (WI-4, measured: ~3% of hitstop resumes on the shared box showed no frame for 120-240 ms).
- * If, this long before the last moment the re-commit rule still allows a move (T - RECOMMIT_GUARD_MS), the
- * attacker has shown NO frame since the hitstop ended, the video cannot show the next contact before
- * now + (contact - last presented media)/CLIP_RATE. That lower bound is applied as a re-anchor (same
- * acceptance window, same re-commit rule, both consumers move as a unit). Skipped once `waiting` fired.
+ * STALL WATCHDOG (WI-5c ruling 1; replaces the WI-4 single stall check at T - 30).
+ * Measured: ~3% of hitstop resumes on the shared box show no frame for 120-240 ms (WI-4), and exchange 1007 of the WI-5b release
+ * attempt 1 (thorn throw KO) showed none for 150 ms after the resume: contact 1 and its KO call sounded 267 ms ahead of their picture.
+ * The single check ran at T - 30, but the audio source starts about one output latency (~50 ms) BEFORE its beat, so by then it was
+ * already playing and the move was refused. The watchdog watches the attacker's frame CADENCE instead:
+ *  - it arms only once the clip has shown STALL_CADENCE_MIN frame gaps of at most STALL_CADENCE_GAP_MS (a stream it has seen flowing:
+ *    the `playing` fallback without rVFC, or a sparse feed, never arms it);
+ *  - after contact 0 has fired (a MID-CLIP stall; contact 0 is the anchor refinement's), no attacker frame for STALL_GAP_MS while the
+ *    video should be playing (never during a freeze, the freeze pauses it) is a stall: the next contact's picture cannot come before
+ *    now + (its clip time - the last presented media)/CLIP_RATE (+ H per freeze still ahead). That lower bound is applied as a 'stall'
+ *    re-anchor (same re-commit rule, every consumer moves as a unit) and re-applied every STALL_POLL_MS until a frame comes;
+ *  - the frame that ends the stall re-anchors (kind 'stall', or the hitstop re-anchor if it is the first frame after a resume). Its
+ *    acceptance window is measured from the PRE-stall prediction (the chase was a lower bound, not a measurement: a gap of dropped frames
+ *    with the clock running is undone by the next frame), and the segment refinement restarts from that frame;
+ *  - a beat the chase (or any late re-anchor) cannot move although its picture is more than LEAD_SILENCE_MS later than its bound time
+ *    is SILENCED (ruling 1): its cue is cancelled, or, if its source started more than one render quantum ago, recorded as `leadStarted`.
+ * Under a counted `waiting` nothing chases (A3.6) but a beat whose picture is known to be late is still silenced.
  */
-export const STALL_CHECK_MARGIN_MS = 5;
+export const STALL_GAP_MS = 50;
+export const STALL_POLL_MS = 10;
+export const STALL_CADENCE_GAP_MS = 45;
+export const STALL_CADENCE_MIN = 3;
+/** WI-5c ruling 1: the frame rule. A bound beat whose picture is known to be more than this later than its time is silenced. */
+export const LEAD_SILENCE_MS = 40;
 /**
  * ANCHOR REFINEMENT (WI-4 fix round, measured). One presented frame carries the display's vsync phase (a
  * 48 fps clip on a 60 Hz output: 0-12.5 ms) and any start-up jitter, so the first playing frame alone left
@@ -257,9 +274,11 @@ export interface BeatConsumer {
   onHitstopBegin?(beat: ConductedBeat): void;
   /** ...and ends plan.hitstopMs later. */
   onHitstopEnd?(beat: ConductedBeat): void;
-  /** WI-5b-R8: this beat now plays SILENT (after a hold, the window clamps it ahead of its picture). A consumer that already scheduled
-   *  its sound must CANCEL it (the audio does, by cue id); its visual still fires. Sent once per beat. */
-  onBeatSilenced?(beat: ConductedBeat): void;
+  /** WI-5b-R8: this beat now plays SILENT (after a hold, the window clamps it ahead of its picture; WI-5c: its picture is known to be
+   *  more than LEAD_SILENCE_MS later than its time and it cannot move). A consumer that already scheduled its sound must CANCEL it (the
+   *  audio does, by cue id); its visual still fires. Sent once per beat. WI-5c ruling 1: return 'leadStarted' when a source of this beat
+   *  STARTED more than one render quantum ago (it is not cut: it is recorded and judged). */
+  onBeatSilenced?(beat: ConductedBeat): void | 'leadStarted';
 }
 
 /** A bound beat that kept its time because a consumer refused the move ('refused', the veto round), could not execute it ('failed',
@@ -280,6 +299,14 @@ export interface MoveRecord {
   readonly fromPerf: number;
   readonly toPerf: number;
   readonly cause: ReanchorRecord['kind'];
+}
+
+/** WI-5c ruling 1: a beat silenced because its picture is (or, after a hold, is clamped) later than its sound, or whose source was
+ *  already sounding when that became known (`started`: recorded and judged, never cut). */
+export interface LeadRecord {
+  readonly beatId: string;
+  readonly atPerf: number;
+  readonly started: boolean;
 }
 
 /** One record per resolution / re-anchor decision, for tests and the debug log. */
@@ -328,7 +355,8 @@ export function trueMedian(xs: readonly number[]): number {
  * the last 600 ms) presents contact j's frame EARLIER than predicted, and five 2-contact takes fired 35-45 ms late (WI-4 i >= 1 p95 38.3).
  * The segment now estimates the clip's ACTUAL rate from its own frames: the Theil-Sen slope (median of every pairwise slope, perf ms per
  * media ms, between frames >= RATE_PAIR_MIN_GAP_MS of media apart), used only with >= RATE_MIN_PAIRS pairs over >= RATE_MIN_SPAN_MS of
- * media, and clamped to +-RATE_MAX_DEVIATION of nominal (a stall or a seek must never become a wild extrapolation). The prediction is the
+ * media, and clamped to -RATE_MAX_DEVIATION of nominal (a stall or a seek must never become a wild extrapolation; only the fast side is
+ * ever used, so only the fast side is clamped). The prediction is the
  * median intercept (perf - slope * media over the frames) + slope * clipMs. With the nominal slope this is exactly the old estimate.
  * ONE-SIDED (measured offline, scratchpad v5b10 replay over 8 recorded visual runs, 165 i >= 1 contacts): the measured rate is used only
  * when the clip runs at least RATE_FAST_MIN FAST (the verifier's diagnosis: ~2.5% fast). Used both ways (any deviation) it moved 53 of
@@ -359,9 +387,8 @@ export function segmentPrediction(points: readonly SegmentPoint[], clipMs: numbe
         }
       }
       if (slopes.length >= RATE_MIN_PAIRS) {
-        const lo = nominalSlope * (1 - RATE_MAX_DEVIATION);
-        const hi = nominalSlope * (1 + RATE_MAX_DEVIATION);
-        const measured = Math.min(hi, Math.max(lo, trueMedian(slopes)));
+        // clamped on the FAST side only (WI-5c, verifier MINOR): a slow reading is never used (one-sided), so a high clamp would be dead
+        const measured = Math.max(nominalSlope * (1 - RATE_MAX_DEVIATION), trueMedian(slopes));
         if (measured <= nominalSlope * (1 - RATE_FAST_MIN)) {
           slope = measured;
           nominal = false;
@@ -395,8 +422,17 @@ export class ExchangeConductor {
   /** WI-5b-R6: a hold expired: the exchange plays SILENT (the audio consumer schedules nothing; the fx run on the expiry anchor). */
   private silentFlag = false;
   /** WI-5b-R7 ruling 3 (MED C): beats that play SILENT because, after a hold, the window clamps them ahead of their picture (a contact
-   *  i >= 1 clamped to the window latest, the clash; the KO call that follows a silenced final contact). */
-  private readonly silencedBeats = new Set<string>();
+   *  i >= 1 clamped to the window latest, the clash; the KO call that follows a silenced final contact): reason 'held'. WI-5c ruling 1:
+   *  beats silenced because their picture is known to be later than their time and they could not move: reason 'lead'. */
+  private readonly silencedBeats = new Map<string, 'held' | 'lead'>();
+  /** WI-5c ruling 1: every beat silenced for a lead, and every silenced beat whose source had already started (see LeadRecord). */
+  readonly leads: LeadRecord[] = [];
+  /** WI-5c stall watchdog (see STALL_GAP_MS): attacker frame gaps <= STALL_CADENCE_GAP_MS seen, the last frame's presented time, the
+   *  armed watchdog / poll timer, and the chase in progress (`base`: the next contact's frame prediction before the stall). */
+  private cadence = 0;
+  private lastFramePerf: number | null = null;
+  private stallTimer: unknown = null;
+  private stall: { slot: Slot; base: number } | null = null;
   /** The latest presented media time per side (s), from any sample. */
   private readonly lastMediaS = new Map<Side, number>();
   /** clipHit: implied anchors of the attacker's playing frames before contact 0's frame; clipClash: per side, before that side's
@@ -531,9 +567,12 @@ export class ExchangeConductor {
     const side = sample.side;
     if (!this.clocks.includes(side)) return;
     const implied = sample.presentedPerf - (sample.mediaTimeS * 1000) / CLIP_RATE;
-    if (implied >= this.dispatchPerf - STALE_ANCHOR_TOLERANCE_MS) {
+    let ended: { slot: Slot; base: number } | null = null;
+    const accepted = implied >= this.dispatchPerf - STALE_ANCHOR_TOLERANCE_MS; // a frame of THIS playback (not a stale one from before the dispatch)
+    if (accepted) {
       this.lastMediaS.set(side, sample.mediaTimeS);
       this.checkGate();
+      ended = this.noteAttackerFrame(sample); // WI-5c: before the refinement input (a frame that ends a stall restarts the segment)
       this.noteImpliedAnchor(sample, implied);
     }
     if (this.modes.get(side) === 'pending') {
@@ -558,8 +597,86 @@ export class ExchangeConductor {
     if (this.awaitingAfter !== null) {
       const after = this.awaitingAfter;
       this.awaitingAfter = null;
-      this.reanchor(sample, after, 'hitstop');
+      this.reanchor(sample, after, 'hitstop', ended);
       this.armSegmentRefine(after + 1);
+    } else if (ended) {
+      this.reanchor(sample, this.lastFiredContact(), 'stall', ended); // WI-5c: the frame that ends a mid-clip stall re-anchors
+    }
+    // WI-5c (verifier finding 4): only an ACCEPTED frame is a sign of life of this playback; a stale sample must not re-arm the watchdog
+    if (accepted) this.armStallWatch(sample.presentedPerf);
+  }
+
+  /**
+   * WI-5c: an attacker frame of a clipHit (not the seek frame): count the cadence (gaps <= STALL_CADENCE_GAP_MS), remember when it was
+   * presented, and END a stall chase if one runs: the chase is returned (the caller re-anchors on this frame against its pre-stall
+   * prediction) and the segment refinement restarts from this frame (the frames before the stall ran on a different clock offset).
+   */
+  private noteAttackerFrame(sample: VideoSample): { slot: Slot; base: number } | null {
+    if (this.plan.path !== 'clipHit' || sample.side !== this.plan.attacker) return null;
+    if (sample.source !== 'playing' && sample.mediaTimeS <= 0) return null; // the seek frame
+    if (this.lastFramePerf !== null) {
+      const gap = sample.presentedPerf - this.lastFramePerf;
+      if (gap > 0 && gap <= STALL_CADENCE_GAP_MS) this.cadence += 1;
+    }
+    this.lastFramePerf = this.lastFramePerf === null ? sample.presentedPerf : Math.max(this.lastFramePerf, sample.presentedPerf);
+    const ended = this.stall;
+    this.stall = null;
+    if (ended && this.segment) {
+      this.segment.implied = [];
+      this.segment.points = [];
+    }
+    return ended;
+  }
+
+  /** WI-5c: (re-)arm the stall watchdog STALL_GAP_MS after `fromPerf` (the last frame, or a freeze's end). Only on a clipHit whose
+   *  attacker has shown its cadence, never while a freeze holds the video, never on a silent exchange. */
+  private armStallWatch(fromPerf: number): void {
+    this.disarm(this.stallTimer);
+    this.stallTimer = null;
+    if (this.plan.path !== 'clipHit' || this.cadence < STALL_CADENCE_MIN || this.activeFreeze !== null || this.silentFlag || this.disposed) return;
+    this.stallTimer = this.arm(() => {
+      this.stallTimer = null;
+      this.stallPoll();
+    }, fromPerf + STALL_GAP_MS - this.deps.now());
+  }
+
+  /** The index of the latest contact that has fired (-1: none yet). */
+  private lastFiredContact(): number {
+    let k = -1;
+    for (const s of this.slots) if (s.beat.kind === 'contact' && s.fired && s.beat.index > k) k = s.beat.index;
+    return k;
+  }
+
+  /**
+   * WI-5c: the watchdog found no attacker frame for STALL_GAP_MS (or a poll found none since). After contact k (the latest fired), the
+   * next contact's picture cannot come before the lower bound `predictFrom({ now, last media })`: chase it with a 'stall' re-anchor
+   * when it is >= RECOMMIT_MIN_DELTA_MS later than the current prediction, and poll again in STALL_POLL_MS. Under a counted `waiting`
+   * (A3.6) nothing chases, but a bound beat whose picture is now known to be > LEAD_SILENCE_MS late is silenced (ruling 1).
+   */
+  private stallPoll(): void {
+    // (no freeze check here: beginHitstop disarms the watchdog and armStallWatch never arms during a freeze; mutant 5C4 pins that)
+    if (this.silentFlag || this.disposed) return;
+    const side = this.plan.attacker;
+    const last = side == null ? undefined : this.lastMediaS.get(side);
+    const k = this.lastFiredContact();
+    const next = this.contactSlot(k + 1);
+    if (side == null || last === undefined || k < 0 || !next || next.fired) return;
+    if (this.stall === null || this.stall.slot !== next) this.stall = { slot: next, base: next.raw };
+    const probe: VideoSample = { side, presentedPerf: this.deps.now(), mediaTimeS: last };
+    if (this.stalledSides.size > 0) this.silenceLeads(probe, k);
+    else if (this.predictFrom(probe, next) - next.raw >= RECOMMIT_MIN_DELTA_MS) this.reanchor(probe, k, 'stall', this.stall);
+    this.stallTimer = this.arm(() => {
+      this.stallTimer = null;
+      this.stallPoll();
+    }, STALL_POLL_MS);
+  }
+
+  /** WI-5c ruling 1 under A3.6: silence every bound, unfired contact after `afterIndex` whose picture (the lower bound from `probe`)
+   *  is more than LEAD_SILENCE_MS later than its bound time. Nothing moves. */
+  private silenceLeads(probe: VideoSample, afterIndex: number): void {
+    for (const s of this.slots) {
+      if (s.beat.kind !== 'contact' || s.fired || s.binding === null || s.beat.index <= afterIndex) continue;
+      if (Math.min(this.predictFrom(probe, s), this.hitLatest()) - s.binding > LEAD_SILENCE_MS) this.silence(s, 'lead');
     }
   }
 
@@ -623,7 +740,7 @@ export class ExchangeConductor {
   /** WI-5b-R6/R7: beats of this exchange that ran SILENT because of a hold: all of them when it expired, else the beats clamped ahead
    *  of their picture after it (0 when none). Either way never on time: the sync judge fails any n > 0. */
   get heldExpired(): number {
-    return this.silentFlag ? this.slots.length : this.silencedBeats.size;
+    return this.silentFlag ? this.slots.length : [...this.silencedBeats.values()].filter((r) => r === 'held').length;
   }
   /** True while a counted `waiting` has not been followed by a frame (A3.6: do not chase the video). */
   get videoUnreliable(): boolean {
@@ -758,7 +875,7 @@ export class ExchangeConductor {
     // would lead the picture (thornThrow, first frame at +880: contact 1 raw 2184 clamped to 1860, 324 ms early). It plays SILENT, like
     // an expired hold; its fx still run so the round completes. The KO call after a silenced final contact is silenced with it.
     // (the KO call after a silenced final contact is silenced by silence() itself, whenever the contact is silenced)
-    if (this.holds.length > 0 && !this.silentFlag && (s.beat.kind === 'contact' || s.beat.kind === 'clash') && s.clamped) this.silence(s);
+    if (this.holds.length > 0 && !this.silentFlag && (s.beat.kind === 'contact' || s.beat.kind === 'clash') && s.clamped) this.silence(s, 'held');
     const late = s.binding < now;
     this.emit('onBeatTimeKnown', this.view(s), { late, nowPerf: now });
     if (s.binding <= now) this.fire(s, late);
@@ -771,14 +888,40 @@ export class ExchangeConductor {
    * Callers: commit() (a beat that binds clamped after a hold) and the re-anchor / clash-refine apply steps (a BOUND beat whose new
    * proposal the window clamps after a hold: round 7 fired it at `latest` WITH its sound, 14-84 ms ahead of its picture).
    */
-  private silence(s: Slot): void {
+  private silence(s: Slot, reason: 'held' | 'lead'): void {
     if (this.silencedBeats.has(s.beat.id)) return;
-    this.silencedBeats.add(s.beat.id);
-    this.emit('onBeatSilenced', this.view(s));
+    this.silencedBeats.set(s.beat.id, reason);
+    // WI-5c ruling 1: a consumer whose source of this beat started more than one render quantum ago answers 'leadStarted' (not cut)
+    let started = false;
+    const view = this.view(s);
+    for (const c of [...this.consumers]) {
+      if (!c.onBeatSilenced) continue;
+      try {
+        if (c.onBeatSilenced(view) === 'leadStarted') started = true;
+      } catch (e) {
+        if (this.errors.length < MAX_ERRORS) this.errors.push(e);
+      }
+    }
+    if (reason === 'lead' || started) this.leads.push({ beatId: s.beat.id, atPerf: this.deps.now(), started });
     if (s.beat.kind === 'contact' && s.beat.final) {
       const ko = this.slots.find((x) => x.beat.kind === 'koCall' && !x.fired);
-      if (ko) this.silence(ko);
+      if (ko) this.silence(ko, reason);
     }
+  }
+
+  /**
+   * WI-5c ruling 1: a beat silenced for a lead keeps no sound to stay with, so its fx FOLLOW the picture if they still can: one move of
+   * the beat (and of the KO call that follows a final contact) through the ordinary re-commit rule (the audio consumer no longer objects
+   * to a silenced beat). Inside the 25 ms guard it fires on time.
+   */
+  private followPicture(s: Slot, to: number, now: number, cause: ReanchorRecord['kind']): void {
+    if (s.binding === null || s.fired || Math.abs(to - s.binding) < RECOMMIT_MIN_DELTA_MS) return;
+    const group: Array<{ s: Slot; to: number }> = [{ s, to }];
+    if (s.beat.kind === 'contact' && s.beat.final) {
+      const ko = this.slots.find((x) => x.beat.kind === 'koCall' && !x.fired && x.binding !== null);
+      if (ko) group.push({ s: ko, to: to + this.plan.hitstopMs + KO_CALL_DELAY_MS });
+    }
+    this.moveGroup(group, now, cause);
   }
 
   private fire(s: Slot, late: boolean): void {
@@ -856,6 +999,8 @@ export class ExchangeConductor {
       this.gate = null;
     }
     this.activeFreeze = s;
+    this.disarm(this.stallTimer); // WI-5c: the freeze pauses the video; no frame is expected until it ends
+    this.stallTimer = null;
     this.emit('onHitstopBegin', view);
     this.arm(() => {
       s.hitstopEnded = true;
@@ -866,7 +1011,7 @@ export class ExchangeConductor {
       this.emit('onHitstopEnd', view);
       if (this.plan.path === 'clipHit') {
         this.hitstopResumed(s.beat.index);
-        this.armStallCheck(s.beat.index);
+        this.armStallWatch(this.deps.now());
       }
     }, this.plan.hitstopMs);
   }
@@ -1021,7 +1166,7 @@ export class ExchangeConductor {
       // ruling 1, A5: swing_k at max(anchor_k, min(anchor_k + c0r_k, clash) - WHOOSH_LEAD_MS)); without it, each whoosh is a move of its own
       const clashMoves = big && Math.abs(to - clash.binding) >= RECOMMIT_MIN_DELTA_MS;
       // WI-5b-R8: the same on the clash path: after a hold, a bound clash whose refined meet the window clamps is SILENT
-      if (big && meet > latest && this.holds.length > 0 && !this.silentFlag) this.silence(clash);
+      if (big && meet > latest && this.holds.length > 0 && !this.silentFlag) this.silence(clash, 'held');
       const clashTo = clashMoves ? to : clash.binding;
       const group: Array<{ s: Slot; to: number }> = clashMoves ? [{ s: clash, to }] : [];
       const swingNext = new Map<Slot, number>();
@@ -1035,7 +1180,14 @@ export class ExchangeConductor {
         if (sw.binding !== null && Math.abs(next - sw.binding) >= (clashMoves ? 0.5 : RECOMMIT_MIN_DELTA_MS)) group.push({ s: sw, to: next });
       }
       if (group.length === 0) return;
-      if (!this.moveGroup(group, t, 'refine')) return;
+      if (!this.moveGroup(group, t, 'refine')) {
+        // WI-5c ruling 1: a bound clash the refinement could not move although its picture is > LEAD_SILENCE_MS later: silent, fx follow
+        if (clashMoves && !this.silentFlag && to - (clash.binding as number) > LEAD_SILENCE_MS) {
+          this.silence(clash, 'lead');
+          this.followPicture(clash, to, this.deps.now(), 'refine');
+        }
+        return;
+      }
       if (clashMoves) {
         clash.raw = meet;
         clash.clamped = meet > latest;
@@ -1080,20 +1232,6 @@ export class ExchangeConductor {
     return this.slots.find((x) => x.beat.kind === 'contact' && x.beat.index === index);
   }
 
-  /** After contact k's hitstop: check, just before the re-commit guard closes, that the video moved again. */
-  private armStallCheck(k: number): void {
-    const next = this.slots.find((x) => x.beat.kind === 'contact' && x.beat.index === k + 1);
-    const side = this.plan.attacker;
-    if (!next || next.fired || side == null) return;
-    const at = (next.binding ?? next.pred) - RECOMMIT_GUARD_MS - STALL_CHECK_MARGIN_MS;
-    this.arm(() => {
-      if (this.awaitingAfter !== k || this.stalledSides.size > 0 || next.fired) return; // a frame came (or we stopped chasing)
-      const last = this.lastMediaS.get(side);
-      if (last === undefined) return;
-      this.reanchor({ side, presentedPerf: this.deps.now(), mediaTimeS: last }, k, 'stall');
-    }, at - this.deps.now());
-  }
-
   private runDerived(d: Derived): void {
     try {
       d.fn();
@@ -1108,22 +1246,19 @@ export class ExchangeConductor {
    *   raw_j' = presentedPerf + (contacts[j] - mediaTime*1000)/CLIP_RATE + (hitstops still ahead before j)*H
    * then the A2 clamp. The correction (on the first unfired contact) must lie in [-40, +250] ms.
    */
-  private reanchor(sample: VideoSample, afterIndex: number, kind: ReanchorRecord['kind']): void {
+  private reanchor(sample: VideoSample, afterIndex: number, kind: ReanchorRecord['kind'], chase: { slot: Slot; base: number } | null = null): void {
     const now = this.deps.now();
     const H = this.plan.hitstopMs;
     const contacts = this.slots.filter((s) => s.beat.kind === 'contact');
     const unfired = contacts.filter((s) => !s.fired && s.beat.index > afterIndex);
     if (unfired.length === 0) return;
-    // A hitstop is still AHEAD of the sampled frame when its contact has not fired, or has fired but its
-    // pause has not ended yet (a frame presented before the pause took hold).
-    const predict = (s: Slot): number => {
-      const clipMs = s.beat.clipMs ?? 0;
-      const ahead = contacts.filter((c) => c.beat.index < s.beat.index && (!c.fired || !c.hitstopEnded)).length;
-      return sample.presentedPerf + (clipMs - sample.mediaTimeS * 1000) / CLIP_RATE + ahead * H;
-    };
+    const predict = (s: Slot): number => this.predictFrom(sample, s);
     const first = unfired[0];
     const correction = predict(first) - first.raw;
-    const accepted = correction >= REANCHOR_ACCEPT_MIN_MS && correction <= REANCHOR_ACCEPT_MAX_MS;
+    // WI-5c: after a stall chase the first contact's prediction is a LOWER BOUND, not a measurement: the window's lower edge is measured
+    // from the prediction before the chase (a frame that shows the clock kept running undoes the whole chase)
+    const chasedMs = chase && chase.slot === first ? Math.max(0, first.raw - chase.base) : 0;
+    const accepted = correction >= REANCHOR_ACCEPT_MIN_MS - chasedMs && correction <= REANCHOR_ACCEPT_MAX_MS;
     this.reanchors.push({ atPerf: now, kind, correctionMs: correction, accepted });
     if (!accepted) return;
 
@@ -1175,6 +1310,7 @@ export class ExchangeConductor {
     const moved = this.moveGroup(group, now, kind);
     // apply the outcome: moved contacts and every unbound contact take the new prediction; a contact the group could not move keeps its
     // binding (its prediction is still updated, as before); dependants follow the time their contact now HOLDS
+    const follow: Array<{ s: Slot; to: number }> = [];
     for (const c of unfired) {
       const pr = proposed.get(c) as { raw: number; pred: number; clamped: boolean };
       c.raw = pr.raw;
@@ -1182,7 +1318,14 @@ export class ExchangeConductor {
       c.pred = pr.pred;
       // WI-5b-R8 (verifier MAJOR 1): after a hold, a BOUND contact whose new proposal the window clamps can no longer land on its picture
       // (moved to `latest` or kept, its picture is later): SILENT, its already-scheduled sound cancelled (an unbound one: commit() does it)
-      if (this.holds.length > 0 && !this.silentFlag && c.binding !== null && pr.clamped) this.silence(c);
+      if (this.holds.length > 0 && !this.silentFlag && c.binding !== null && pr.clamped) this.silence(c, 'held');
+      // WI-5c ruling 1: a BOUND contact this re-anchor could not move (refused, guard, failed) although its picture is now known to be
+      // more than LEAD_SILENCE_MS later than its bound time never sounds early: SILENT (cue cancelled, or recorded as leadStarted), and
+      // its fx follow the picture below if they still can
+      else if (!this.silentFlag && c.binding !== null && pr.pred - c.binding > LEAD_SILENCE_MS) {
+        this.silence(c, 'lead');
+        follow.push({ s: c, to: pr.pred });
+      }
     }
     for (const d of moved ? deps : dependants(false)) {
       if (d.s.binding !== null && !moved) continue; // a refused group keeps every bound dependant where it is
@@ -1193,6 +1336,15 @@ export class ExchangeConductor {
     const ownReanchor = first.beat.index === afterIndex + 1 ? first : null;
     for (const c of unfired) if (c.binding === null) this.place(c, c === ownReanchor, now);
     for (const d of deps) if (d.s.binding === null && !d.s.fired) this.place(d.s, false, now);
+    for (const f of follow) this.followPicture(f.s, f.to, now, kind);
+  }
+
+  /** A3.5: when contact `s` is shown, predicted from one presented frame. A hitstop is still AHEAD of the sampled frame when its contact
+   *  has not fired, or has fired but its pause has not ended yet (a frame presented before the pause took hold). */
+  private predictFrom(sample: VideoSample, s: Slot): number {
+    const clipMs = s.beat.clipMs ?? 0;
+    const ahead = this.slots.filter((c) => c.beat.kind === 'contact' && c.beat.index < s.beat.index && (!c.fired || !c.hitstopEnded)).length;
+    return sample.presentedPerf + (clipMs - sample.mediaTimeS * 1000) / CLIP_RATE + ahead * this.plan.hitstopMs;
   }
 
   /** Bind an unbound beat: now if `own`, else at T - COMMIT_LEAD_MS. */

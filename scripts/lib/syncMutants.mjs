@@ -127,8 +127,14 @@ export const ANALYSIS_MUTANTS = [
   ['HD2', 'held beats are not measured against their truth (the frame rule dropped)', ' && h.expired === 0 && off.length === 0', ' && h.expired === 0'],
   ['HD3', 'an exchange without the hold report is accepted', '  const ok = h.reported > 0 && h.unreported === 0 && h.unparsed.length === 0', '  const ok = h.unparsed.length === 0'],
   ['HD4', 'an unparseable held mark is silently dropped', "      if (!hit) {\n        unparsed.push({ exchangeId: rec.id, label });\n        continue;\n      }\n      const beatId = hit[1];\n      if (!/^contact-\\d+$/.test(beatId) && beatId !== 'clash') continue; // the frame beats", "      if (!hit) continue;\n      const beatId = hit[1];\n      if (!/^contact-\\d+$/.test(beatId) && beatId !== 'clash') continue; // the frame beats"],
-  ['HD5', 'judgeFixed passes whatever the hold gate says', "  add(`held exchanges (WI-5b-R6): no hold EXPIRED (silent is never on time), every held frame beat within ${VETO_DRIFT_MAX_MS} ms of its frame, reported on every exchange`, hj.ok,", "  add(`held exchanges (WI-5b-R6): no hold EXPIRED (silent is never on time), every held frame beat within ${VETO_DRIFT_MAX_MS} ms of its frame, reported on every exchange`, true,"],
+  ['HD5', 'judgeFixed passes whatever the hold gate says', "  add(`held exchanges (WI-5b-R6): no hold EXPIRED (silent is never on time), every held frame beat within ${VETO_DRIFT_MAX_MS} ms of its frame, reported on every exchange; and no LEAD (WI-5c ruling 1: no beat silenced or heard ahead of its picture, reported on every exchange)`, hj.ok,", "  add(`held exchanges (WI-5b-R6): no hold EXPIRED (silent is never on time), every held frame beat within ${VETO_DRIFT_MAX_MS} ms of its frame, reported on every exchange; and no LEAD (WI-5c ruling 1: no beat silenced or heard ahead of its picture, reported on every exchange)`, true,"],
   ['HD7', 'held beats with no derivable truth pass silently (no bound)', '  const truthBounded = noTruth.length <= noTruthMax;', '  const truthBounded = true;'],
+  // ---- WI-5c ruling 1: the lead report (sound never leads the picture; a silenced beat is never on time) ----
+  ['LD1m', 'a lead (a beat silenced or heard ahead of its picture) counts as on time', '  const leadOk = leads.length === 0 && leadUnreported === 0;', '  const leadOk = leadUnreported === 0;'],
+  ['LD2m', 'an exchange without the leads count is accepted', '  const leadOk = leads.length === 0 && leadUnreported === 0;', '  const leadOk = leads.length === 0;'],
+  ['LD3m', 'an unparseable lead mark is silently dropped', '      const hit = LEAD_MARK_RE.exec(label);\n      if (!hit) {\n        unparsed.push({ exchangeId: rec.id, label });\n        continue;\n      }', '      const hit = LEAD_MARK_RE.exec(label);\n      if (!hit) continue;'],
+  ['LD4m', 'a leads count that disagrees with the lead marks is accepted', '      if (n !== leadMarks) unparsed.push(', '      if (false) unparsed.push('],
+  ['LD5m', 'a hold report from an instrument without the lead fields passes', ' : Math.max(1, h.reported + h.unreported);', ' : 0;'],
   ['RF9', 'the i >= 1 refinement is not gated on its own (a pooled contact-0 majority hides it)', '  const ok = r.unparsed.length === 0 && i1Ok && (enough', '  const ok = r.unparsed.length === 0 && (enough'],
   ['RF9b', 'the i >= 1 stratum never reaches its n (i1Judged always false)', '  const i1Judged = i1.length >= REFINE_MIN_N;', '  const i1Judged = false;'],
   ['HD6', 'the expired count is read as 0', '      const n = ex.reduce((a, h) => a + Number(h[1]), 0);', '      const n = 0;'],
@@ -164,6 +170,9 @@ export const ANALYSIS_MUTANTS = [
   // ---- WI-5b: clash swings against the side's own blow (A5) ----
   ['SW1', 'clash swings back to the G2 special case (clash truth - 60 for both sides)', "      if (rec.path === 'clipClash') {\n        const side =", "      if (rec.path === 'clipClash') { truth = c0.truthPerf - WHOOSH_LEAD_MS; } else if (false) {\n        const side ="],
   ['SW2', 'clash swings measured at the side\'s own contact even when the clash comes first (min dropped)', 'Math.min(own.framePerf, c0.truthPerf) - WHOOSH_LEAD_MS', 'own.framePerf - WHOOSH_LEAD_MS'],
+  // ---- WI-5c-R2 ruling 2 (exchange 4010): the judge uses the conductor's LOGGED clamp flag, never its own recomputation ----
+  ['JC1', 'the judge ORs in its own clamp (fired at or past the latest freeze start of the window) on top of the logged flag', "    } else if (beat.clamped) { // the LOGGED decision, nothing recomputed (ruling WI-5c-R2 2)", "    } else if (beat.clamped || beat.firedPerf - rec.beginPerf >= rec.windowMs - rec.hitstopMs - 40) {"],
+  ['JC2', 'the judge ignores the logged clamp flag and recomputes it from the firing time against the window edge', "    } else if (beat.clamped) { // the LOGGED decision, nothing recomputed (ruling WI-5c-R2 2)", "    } else if (beat.firedPerf - rec.beginPerf >= rec.windowMs - rec.hitstopMs - 40) {"],
 ];
 
 // Mutants of the AUDIO DRIVER (scripts/qa-audio-sync.mjs), applied to a copy next to it so its relative imports resolve. A driver mutant is killed

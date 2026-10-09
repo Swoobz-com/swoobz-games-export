@@ -668,6 +668,46 @@ function Wrapper({ on, children }: { on: boolean; children: React.ReactNode }): 
     );
   });
 
+  // ---- WI-5c (verifier LOW, round 9): (g7) imperative .muted / .volume / .style writes in src/ui, scope-aware; every control has a twin ----
+  const G7_CONTROLS = [
+    'export function f(v: HTMLVideoElement): void { v.muted = false; }',
+    'export function f(v: HTMLVideoElement): void { v.volume++; }',
+    "export function f(v: HTMLVideoElement): void { v['muted'] = false; }",
+    "export function f(v: HTMLVideoElement): void { Reflect.set(v, 'muted', false); }",
+    'export function f(v: HTMLVideoElement): void { Object.assign(v, { muted: false }); }',
+    "export function f(v: HTMLVideoElement): void { Object.defineProperty(v, 'volume', { value: 0 }); }",
+    "export function f(el: HTMLElement): void { el.style.opacity = '0'; }",
+    "export function f(el: HTMLElement): void { const s = el.style; s.opacity = '0'; }",
+    "export function f(el: HTMLElement): void { const { style } = el; style.opacity = '0'; }",
+    "export function f(el: HTMLElement): void { const { style: st } = el; st.setProperty('opacity', '0'); }",
+    "export function f(el: HTMLElement): void { Object.assign(el.style, { opacity: '0' }); }",
+    "const paint = (s: { opacity: string }): void => { s.opacity = '0'; };\nexport function f(el: HTMLElement): void { paint(el.style); }",
+    "const paint = (s: { opacity: string }): void => { s.opacity = '0'; };\nexport function f(el: HTMLElement): void { const s = el.style; paint(s); }",
+    'export function f(v: Record<string, unknown>, k: string): void { v[k] = 1; }',
+  ];
+  const G7_TWINS = [
+    'export function f(v: HTMLVideoElement): boolean { return v.muted; }',
+    "export function f(v: object): void { Reflect.set(v, 'title', 'x'); }",
+    'export const o = Object.assign({}, { muted: false });',
+    'export function f(): number { const style = { opacity: 0 }; style.opacity = 1; return style.opacity; }',
+    "export function g(style: { opacity: string }): void { style.opacity = '0'; }",
+    'export function f(el: HTMLElement): string { return el.style.opacity; }',
+    "export function f(el: HTMLElement): void { const s = el.style; void s.opacity; { const s = { opacity: '1' }; s.opacity = '0'; } }",
+    'export function f(v: Record<string, unknown>): void { v.title = 1; }',
+  ];
+  it('G7 each imperative .muted / .volume / .style write, alias (const, destructured, renamed), escape and dynamic-key write in a src/ui file FAILS {9}; its twin (a read, a fresh object, a shadowing local, a parameter, a static key) passes', () => {
+    for (const body of G7_CONTROLS) expect(run((h) => (h['src/ui/zz.ts'] = body)), body).toEqual([9]);
+    for (const body of G7_TWINS) expect(run((h) => (h['src/ui/zz.ts'] = body)), body).toEqual([]);
+  });
+
+  it('G7 the FROZEN style / dynamic-key sites in FE: a new style write, a changed pinned write and a new dynamic-key write each fail {9}; the real tree passes', () => {
+    const leave = "    if (el) el.style.transform = '';\n";
+    expect(run((h) => (h[FE] = once(h[FE], leave, `${leave}    if (el) el.style.opacity = '0';\n`)))).toEqual([9]);
+    expect(run((h) => (h[FE] = once(h[FE], leave, "    if (el) el.style.transform = 'none';\n")))).toEqual([9]);
+    expect(run((h) => (h[FE] = once(h[FE], '                videoRefs.current[key] = el;\n', '                videoRefs.current[key] = el;\n                videoRefs.current[key + 1] = el;\n')))).toEqual([9]);
+    expect(run(() => undefined)).toEqual([]);
+  });
+
   it('R7 positive control: the real tree carries exactly the frozen tile call sites and region fingerprints (a change to a region body fails)', () => {
     expect(run((h) => (h[FE] = once(h[FE], '<LockedTile key={def.id} nodeId={bossNodeId(def.id) ?? undefined} />', '<LockedTile key={def.id} nodeId={bossNodeId(def.id) ?? 0} />')))).toEqual([9]);
     expect(run(() => undefined)).toEqual([]);

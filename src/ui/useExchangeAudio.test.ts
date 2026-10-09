@@ -614,3 +614,55 @@ describe('useExchangeAudio: a bound contact clamped by a later re-anchor after a
     expect(r.fires.find((f) => f.id === 'contact-1')?.at).toBe(1854);
   });
 });
+
+// ---- WI-5c ruling 1, through the REAL scheduler: a stall detected after the source started (it is recorded leadStarted, NOT cut) and the
+// fx of the silenced beat still follow the picture; a stall detected before the start cuts the source ----
+describe('useExchangeAudio: a mid-clip stall (WI-5c ruling 1) with a 50 ms output latency', () => {
+  /** thorn throw (contacts 958.5 / 1204), frames at the nominal rate up to contact 0's frame, the freeze, frames after the resume at
+   *  `after`, then NO frame until `resumeAt`, where the clip resumes from where it stopped (its contact 1 picture moves later). */
+  function stalled(after: readonly number[], resumeAt: number) {
+    const clock = new FakeClock();
+    const fake = fakeBackend(clock, 50);
+    setAudioBackendForTests(fake.backend);
+    const plan = hitPlan(thorn, gargoyle, 'p1', 'throw', false);
+    const conductor = new ExchangeConductor(plan, clock);
+    const fires: Array<{ id: string; at: number }> = [];
+    const stop = useExchangeAudio({ conductor, p1Id: 'thorn-warden', p2Id: 'gargoyle-spear' });
+    conductor.addConsumer({ onBeat: (b) => fires.push({ id: b.id, at: clock.t }) });
+    conductor.start();
+    const feed = (t: number, m: number): void => {
+      clock.advanceTo(t);
+      conductor.videoSample({ side: 'p1', presentedPerf: t, mediaTimeS: m / 1000 });
+    };
+    for (let m = 40; m < 1917; m += 41.7) feed(m / 2, m);
+    feed(958.5, 1917);
+    const mediaAfter = (t: number): number => 1917 + 2 * (t - 1058.5);
+    for (const t of after) feed(t, mediaAfter(t));
+    const last = mediaAfter(after[after.length - 1]);
+    for (let t = resumeAt; t <= resumeAt + 200; t += 20.85) feed(t, last + 2 * (t - resumeAt) + 41.7);
+    clock.advanceTo(5000);
+    const picture1 = resumeAt + (2208 - (last + 41.7)) / 2;
+    return { conductor, fires, sources: fake.sources, stop, picture1 };
+  }
+
+  it('detected 6 ms AFTER contact 1`s source started (it is audible): recorded leadStarted, the source keeps playing, and its fx still follow the picture', () => {
+    const r = stalled([1062, 1083, 1104, 1110], 1290); // no frame after 1110: the watchdog fires at 1160; the throw source started at 1154
+    expect(r.conductor.leads).toEqual([{ beatId: 'contact-1', atPerf: 1160, started: true }]);
+    const throw1 = r.sources.filter((s) => s.id === 'throw').sort((a, b) => a.startMs - b.startMs)[1];
+    expect(throw1.startMs).toBeCloseTo(1204, 6);
+    expect(throw1.stoppedAt).toBeNull(); // NOT cut: it started > one render quantum ago
+    const fire1 = r.fires.find((f) => f.id === 'contact-1')?.at as number;
+    expect(Math.abs(fire1 - r.picture1)).toBeLessThan(1); // the fx follow the picture (the audio does not object to a silenced beat)
+    r.stop();
+  });
+
+  it('control: detected BEFORE the source started: the chase moves contact 1 WITH its sound (nothing silenced), sight and sound on the picture', () => {
+    const r = stalled([1062, 1083], 1290); // no frame after 1083: the watchdog fires at 1133, contact 1 is chased (its source moves)
+    expect(r.conductor.leads).toEqual([]); // the chase moved it WITH its sound: nothing had to be silenced
+    const fire1 = r.fires.find((f) => f.id === 'contact-1')?.at as number;
+    const live = r.sources.filter((s) => s.id === 'throw' && s.stoppedAt === null).map((s) => s.startMs);
+    expect(Math.abs(fire1 - r.picture1)).toBeLessThan(1);
+    expect(live.some((ms) => Math.abs(ms - fire1) < 0.001)).toBe(true); // the sound sits on the moved beat
+    r.stop();
+  });
+});

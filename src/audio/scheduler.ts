@@ -82,6 +82,10 @@ export interface CueOptions {
 }
 
 export type ScheduleResult = Disposition | 'duplicate' | 'cancelled' | 'no-asset' | 'voice-refused' | 'error';
+/** WI-5c ruling 1: what cancelCue did. 'cut' = a live source was stopped (it had not started, or started less than one render quantum
+ *  ago); 'leadStarted' = its source started earlier than that: it is NOT cut (it keeps playing; the caller records and judges it);
+ *  'none' = nothing live (never scheduled, already ended, an unknown id or scope), or a backend error. */
+export type CancelResult = 'cut' | 'leadStarted' | 'none';
 
 export interface CueLogEntry {
   readonly cueId: string;
@@ -453,23 +457,28 @@ export class AudioScheduler {
   }
 
   /**
-   * WI-5b-R8: cancel ONE cue of a scope by id (the conductor silenced its beat): its live source is stopped (even one already sounding:
-   * that beat must not be heard), and the id stays dispatched so it can never be scheduled again. True when a live source was stopped.
-   * Never throws.
+   * WI-5b-R8 / WI-5c ruling 1: cancel ONE cue of a scope by id (the conductor silenced its beat). Its live source is stopped when it has
+   * not started yet or started less than one render quantum (RECOMMIT_MARGIN_S) ago: 'cut'. A source that started EARLIER is not cut
+   * (cutting a sounding hit mid-way is not "silent" either): it keeps playing and the answer is 'leadStarted', which the conductor
+   * records and the sync judge fails. 'none' when nothing is live. Never throws.
+   * The id is marked dispatched even when nothing is live (defence in depth, pinned by scheduler.test): a silenced beat's cue can never
+   * be scheduled later. The conductor already guarantees that (useExchangeAudio skips a silenced beat at bind), so this mark only matters
+   * for a cancel that reaches the scheduler BEFORE the cue's bind; it is a no-op for a cue that was scheduled (scheduleCue marked it).
    */
-  cancelCue(scope: ScopeHandle, cueId: string): boolean {
+  cancelCue(scope: ScopeHandle, cueId: string): CancelResult {
     try {
       const state = this.scopes.get(scope.key);
-      if (!state) return false;
+      if (!state) return 'none';
       state.fired.add(cueId);
       const entry = state.live.get(cueId);
-      if (!entry) return false;
+      if (!entry) return 'none';
+      if (this.backend.currentCtxTime() - entry.handle.startCtx >= RECOMMIT_MARGIN_S) return 'leadStarted';
       state.live.delete(cueId);
       this.stopEntry(entry);
-      return true;
+      return 'cut';
     } catch {
       this.counters.errors += 1;
-      return false;
+      return 'none';
     }
   }
 

@@ -1847,6 +1847,10 @@ export function FightExperience(): JSX.Element {
         const heldMs = conductor.heldMs;
         if (heldMs !== null) plan.beats.forEach((b, i) => syncProbe?.mark(`held:${b.id}:${Math.round(heldMs)}`, i));
         syncProbe.mark(`heldExpired:${conductor.heldExpired}`, 0);
+        // WI-5c ruling 1: every beat silenced because its picture is later than its sound could follow (`silenced`), or whose source was
+        // already sounding when that became known (`started`: not cut), plus a count mark (0 included: "none" differs from "not reported")
+        conductor.leads.forEach((l, i) => syncProbe?.mark(`lead:${l.beatId}:${l.started ? 'started' : 'silenced'}`, i, l.atPerf));
+        syncProbe.mark(`leads:${conductor.leads.length}`, 0);
       }
       for (const stop of stopWatching) stop();
       conductor.dispose();

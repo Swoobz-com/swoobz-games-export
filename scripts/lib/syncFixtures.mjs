@@ -25,7 +25,8 @@ export function visualSession({ share = 1, cpuBefore = 20, cpuAfter = cpuBefore,
   let id = 0;
   // WI-5b fix round 3: the FE reports vetoed re-commits per exchange; the summary mark (here: none) proves the instrument was present
   // WI-5b-R6: and no held / expired exchange (the heldExpired summary mark, 0 included)
-  const noVetoes = (begin) => [['vetoes:0', 0, begin + 100], ['heldExpired:0', 0, begin + 100]];
+  // WI-5c: and no beat silenced or heard ahead of its picture (the leads summary mark, 0 included)
+  const noVetoes = (begin) => [['vetoes:0', 0, begin + 100], ['heldExpired:0', 0, begin + 100], ['leads:0', 0, begin + 100]];
   const clipHit = (n, { contacts = [500], ko = false, block = false } = {}) => {
     for (let k = 0; k < n; k += 1) {
       const begin = 1000 + id * 6000;

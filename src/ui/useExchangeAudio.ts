@@ -76,7 +76,8 @@ export function useExchangeAudio(args: ExchangeAudioArgs): () => void {
       // WI-5b-R5: 'sounding' = a cue of this beat has already STARTED on the device clock (nothing can move it); the conductor keeps a
       // sounding pre-contact beat where it is (recorded) and moves the rest of its group, or holds the group for a sounding contact.
       canMove: (beat, newPerf, ctx) => {
-        if (!live) return true;
+        // WI-5c ruling 1: a SILENCED beat has no sound to keep in step (cut, or recorded as leadStarted): its fx may follow the picture
+        if (!live || conductor.beatSilent(beat.id)) return true;
         const cues = byBeat.get(beat.id) ?? [];
         try {
           if (cues.some((cue) => scheduler.cueStarted(scope, cue.id))) return 'sounding';
@@ -92,24 +93,28 @@ export function useExchangeAudio(args: ExchangeAudioArgs): () => void {
         }
         return true;
       },
-      // WI-5b-R8: the conductor silenced a beat it had already bound (after a hold, a re-anchor clamps it ahead of its picture):
-      // cancel every cue of that beat by id, the KO call's included (the conductor silences it with its final contact)
+      // WI-5b-R8: the conductor silenced a beat it had already bound (after a hold, a re-anchor clamps it ahead of its picture; WI-5c:
+      // its picture is known to be later than its time and it could not move): cancel every cue of that beat by id, the KO call's included
+      // (the conductor silences it with its final contact). WI-5c ruling 1: a cue whose source started more than one render quantum ago is
+      // not cut; the answer 'leadStarted' lets the conductor record it (the sync judge fails it)
       onBeatSilenced: (beat) => {
-        if (!live) return;
+        if (!live) return undefined;
+        let started = false;
         for (const cue of byBeat.get(beat.id) ?? []) {
           try {
-            scheduler.cancelCue(scope, cue.id);
+            if (scheduler.cancelCue(scope, cue.id) === 'leadStarted') started = true;
           } catch {
             // the scheduler never throws; a broken audio layer never pins the visuals
           }
         }
+        return started ? 'leadStarted' : undefined;
       },
       // EXECUTION (WI-5b-R4): the conductor has asked canMove above for this very move and EVERY consumer said yes; now the beat's
       // cues move as one chord or not at all (scheduler.recommitChord). FALSE = the audio could not follow after all (the context
       // clock crossed a start since the check): the conductor then puts the beat back at its bound time for the visual too and
       // records a 'failed' veto, so a visual never moves without its sound (round 3 checked AFTER the visual had moved: a split).
       onBeatMoved: (beat, _prev, ctx) => {
-        if (!live) return true;
+        if (!live || conductor.beatSilent(beat.id)) return true; // WI-5c: a silenced beat's fx follow the picture alone
         try {
           return scheduler.recommitChord(scope, (byBeat.get(beat.id) ?? []).map((cue) => cue.id), beat.perf, ctx?.contact0Perf);
         } catch {

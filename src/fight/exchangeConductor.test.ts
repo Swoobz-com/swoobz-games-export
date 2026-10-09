@@ -30,6 +30,7 @@ import {
   segmentPrediction,
   RATE_FAST_MIN,
   RATE_MAX_DEVIATION,
+  RATE_MIN_PAIRS,
   EARLY_REFINE_FRAMES,
   EARLY_REFINE_MIN_MS,
   AUDIO_MIN_LEAD_MS,
@@ -40,7 +41,11 @@ import {
   RECOMMIT_GUARD_MS,
   RECOMMIT_MIN_DELTA_MS,
   STALE_ANCHOR_TOLERANCE_MS,
-  STALL_CHECK_MARGIN_MS,
+  STALL_GAP_MS,
+  STALL_POLL_MS,
+  STALL_CADENCE_GAP_MS,
+  STALL_CADENCE_MIN,
+  LEAD_SILENCE_MS,
   REANCHOR_ACCEPT_MAX_MS,
   REANCHOR_ACCEPT_MIN_MS,
 } from './exchangeConductor';
@@ -555,7 +560,11 @@ describe('exchangeConductor: spec constants and the re-anchor clamp', () => {
       REANCHOR_ACCEPT_MAX_MS,
       STALE_ANCHOR_TOLERANCE_MS,
       HITSTOP_GATE_MAX_MS,
-      STALL_CHECK_MARGIN_MS,
+      STALL_GAP_MS,
+      STALL_POLL_MS,
+      STALL_CADENCE_GAP_MS,
+      STALL_CADENCE_MIN,
+      LEAD_SILENCE_MS,
       ANCHOR_REFINE_LEAD_MS,
       REFINE_MIN_FRAMES,
     }).toEqual({
@@ -568,7 +577,11 @@ describe('exchangeConductor: spec constants and the re-anchor clamp', () => {
       REANCHOR_ACCEPT_MAX_MS: 250,
       STALE_ANCHOR_TOLERANCE_MS: 40,
       HITSTOP_GATE_MAX_MS: 50,
-      STALL_CHECK_MARGIN_MS: 5,
+      STALL_GAP_MS: 50,
+      STALL_POLL_MS: 10,
+      STALL_CADENCE_GAP_MS: 45,
+      STALL_CADENCE_MIN: 3,
+      LEAD_SILENCE_MS: 40,
       ANCHOR_REFINE_LEAD_MS: 180,
       REFINE_MIN_FRAMES: 3,
     });
@@ -721,37 +734,292 @@ describe('exchangeConductor: contact-0 anchor refinement (median of the playing 
   });
 });
 
-describe('exchangeConductor: the stall check (no frame since the hitstop ended)', () => {
-  it('no frame by T - 30: contact 1 moves to the lower bound now + (2208 - 1917)/2; the late resume frame then refines it', () => {
-    const { clock, c, rec } = frozenAtContact0(); // freeze [958.5, 1058.5]; last media 1917
-    clock.advanceTo(1204 - RECOMMIT_GUARD_MS - STALL_CHECK_MARGIN_MS); // 1174, still no frame since 1058.5
-    expect(c.reanchors).toEqual([{ atPerf: 1174, kind: 'stall', correctionMs: 1174 + 145.5 - 1204, accepted: true }]);
-    expect(rec.moves).toEqual([{ id: 'contact-1', at: 1174, from: 1204, to: 1319.5 }]);
-    clock.advanceTo(1290);
-    c.videoSample(frameAt('p1', 1290, 1917)); // the video finally moves again: contact 1 at 1290 + 145.5
-    expect(rec.moves[1]).toEqual({ id: 'contact-1', at: 1290, from: 1319.5, to: 1435.5 });
-    clock.advanceTo(5000);
-    expect(rec.fireOf('contact-1').at).toBe(1435.5);
+// ---- WI-5c ruling 1: the STALL WATCHDOG (replaces the single T - 30 stall check) and "sound never leads the picture" ----
+
+/** WI-5c: an AUDIO consumer with a device output latency. Each beat's source STARTS `lat` ms before its beat (measured ~50 ms, WI-3), so
+ *  it cannot move once that start has passed ('sounding', like scheduler.cueStarted). Silencing cuts a source only within one render
+ *  quantum of its start (or before it); otherwise it keeps playing and answers 'leadStarted' (scheduler.cancelCue). `refuse`: every move of
+ *  an unsilenced beat is refused (a placement this audio cannot make). A silenced beat never objects (useExchangeAudio). */
+function latencyAudio(c: ExchangeConductor, clock: FakeClock, opts: { lat?: number; refuse?: boolean } = {}) {
+  const lat = opts.lat ?? 50;
+  const Q = (128 / 44100) * 1000;
+  const src = new Map<string, { perf: number; cut: boolean; started: boolean }>();
+  c.addConsumer({
+    onBeatTimeKnown(b) {
+      if (!c.beatSilent(b.id)) src.set(b.id, { perf: b.perf, cut: false, started: false });
+    },
+    canMove(b, to) {
+      const s = src.get(b.id);
+      if (!s || s.cut || c.beatSilent(b.id)) return true;
+      if (clock.t >= s.perf - lat - Q) return 'sounding';
+      if (opts.refuse) return false;
+      return to - lat >= clock.t + Q;
+    },
+    onBeatMoved(b) {
+      const s = src.get(b.id);
+      if (s && !s.cut && !c.beatSilent(b.id)) s.perf = b.perf;
+      return true;
+    },
+    onBeatSilenced(b) {
+      const s = src.get(b.id);
+      if (!s) return undefined;
+      if (clock.t - (s.perf - lat) < Q) {
+        s.cut = true;
+        return undefined;
+      }
+      s.started = true;
+      return 'leadStarted';
+    },
+  });
+  /** The sounds that PLAY: beat id -> the beat time its source plays at. */
+  const heard = (): Map<string, number> => new Map([...src].filter(([, s]) => !s.cut).map(([id, s]) => [id, s.perf]));
+  return { heard, src };
+}
+
+/** thornThrow (or `p`) with a REAL attacker cadence: anchor 0, a frame every 41.7 media ms (20.85 ms) from media 40 up to contact 0's
+ *  frame, which is on screen exactly at contact 0 (958.5): freeze [958.5, 1058.5]. The watchdog is armed from the third gap on. */
+function cadenceToContact0(p: ExchangePlan = thornThrow()) {
+  const r = run(p);
+  const clip0 = (p.beats.find((b) => b.kind === 'contact' && b.index === 0)?.clipMs ?? 0) as number;
+  for (let m = 40; m < clip0; m += 41.7) {
+    r.clock.advanceTo(m / 2);
+    r.c.videoSample(sample('p1', m / 2, m));
+  }
+  r.clock.advanceTo(clip0 / 2);
+  r.c.videoSample(frameAt('p1', clip0 / 2, clip0));
+  return { ...r, la: null as ReturnType<typeof latencyAudio> | null };
+}
+/** Frames at the nominal rate after contact 0's freeze (resume 1058.5, media 1917 -> 1917 + 2 (t - 1058.5)) at the given times. */
+function playAfterResume(r: { clock: FakeClock; c: ExchangeConductor }, times: readonly number[]): void {
+  for (const t of times) {
+    r.clock.advanceTo(t);
+    r.c.videoSample(sample('p1', t, 1917 + 2 * (t - 1058.5)));
+  }
+}
+const every = (from: number, to: number, step = 20.85): number[] => {
+  const out: number[] = [];
+  for (let t = from; t <= to + 1e-9; t += step) out.push(t);
+  return out;
+};
+
+describe('exchangeConductor: the stall watchdog (WI-5c ruling 1)', () => {
+  it('no frame after the resume: from resume + STALL_GAP_MS the next contact is chased to its lower bound every STALL_POLL_MS; the late resume frame then binds it on its picture', () => {
+    const r = cadenceToContact0(); // freeze [958.5, 1058.5]; last media 1917
+    r.clock.advanceTo(1058.5 + STALL_GAP_MS - 1);
+    expect(r.c.reanchors.filter((x) => x.kind === 'stall')).toEqual([]);
+    r.clock.advanceTo(1058.5 + STALL_GAP_MS); // 1108.5: lower bound 1108.5 + (2208 - 1917)/2 = 1254 (contact 1 commits at its own re-anchor)
+    expect(r.c.reanchors.filter((x) => x.kind === 'stall')).toEqual([{ atPerf: 1108.5, kind: 'stall', correctionMs: 50, accepted: true }]);
+    expect(r.c.bindingTime('contact-1')).toBe(1254);
+    r.clock.advanceTo(1108.5 + 3 * STALL_POLL_MS); // three polls: +10 each
+    expect(r.c.bindingTime('contact-1')).toBe(1284);
+    expect(r.rec.moves.map((m) => m.to)).toEqual([1264, 1274, 1284]);
+    expect(r.c.moves.every((m) => m.cause === 'stall')).toBe(true);
+    // the video resumes at 1290 on the frame after the contact-0 frame: contact 1's picture is 1290 + (2208 - 1958)/2 = 1415
+    r.clock.advanceTo(1290);
+    r.c.videoSample(sample('p1', 1290, 1958));
+    expect(r.c.bindingTime('contact-1')).toBe(1415);
+    for (const t of every(1310.85, 1420)) {
+      r.clock.advanceTo(t);
+      r.c.videoSample(sample('p1', t, 1958 + 2 * (t - 1290)));
+    }
+    r.clock.advanceTo(5000);
+    expect(r.rec.fireOf('contact-1').at).toBe(1415);
+    expect(r.c.leads).toEqual([]);
+    expectUnison(r.rec);
+  });
+
+  it('control: normal playback after the resume (a frame every 20.85 ms) means the watchdog never chases', () => {
+    const r = cadenceToContact0();
+    playAfterResume(r, every(1062, 1260));
+    r.clock.advanceTo(5000);
+    expect(r.c.reanchors.filter((x) => x.kind === 'stall')).toEqual([]);
+    expect(r.c.moves.filter((m) => m.cause === 'stall')).toEqual([]);
+    expect(r.rec.fireOf('contact-1').at).toBeCloseTo(1204, 6);
+    expectUnison(r.rec);
+  });
+
+  it('control: no cadence (two frames: a sparse feed, or the `playing` fallback without rVFC) never arms the watchdog, even with no frame after the resume', () => {
+    const r = frozenAtContact0();
+    r.clock.advanceTo(5000);
+    expect(r.c.reanchors).toEqual([]);
+    expect(r.rec.fireOf('contact-1').at).toBe(1204);
+  });
+
+  it('a freeze suspends the watchdog: the 100 ms hitstop (longer than STALL_GAP_MS) is not a stall', () => {
+    const r = cadenceToContact0();
+    r.clock.advanceTo(1058.5 + STALL_GAP_MS - 0.5); // the freeze ran [958.5, 1058.5] with no frame at all
+    expect(r.c.reanchors.filter((x) => x.kind === 'stall')).toEqual([]);
+  });
+
+  // WI-5c verifier finding 4: videoSample re-armed the watchdog for EVERY sample, including a stale one (a frame of an earlier playback, its
+  // implied anchor long before this dispatch). A stale frame is no sign of life of THIS playback: it must not postpone the chase.
+  it('a STALE sample (implied anchor far before the dispatch) does not re-arm the watchdog: the chase still starts STALL_GAP_MS after the resume', () => {
+    const r = cadenceToContact0(); // freeze [958.5, 1058.5]: the watchdog is armed at the freeze end for 1108.5
+    r.clock.advanceTo(1100);
+    r.c.videoSample(sample('p1', 1100, 5000)); // implied anchor 1100 - 2500 = -1400 < dispatch (0) - STALE_ANCHOR_TOLERANCE_MS: stale
+    r.clock.advanceTo(1108.5);
+    expect(r.c.reanchors.filter((x) => x.kind === 'stall')).toEqual([{ atPerf: 1108.5, kind: 'stall', correctionMs: 50, accepted: true }]);
+  });
+
+  it('control: an ACCEPTED frame (a frame of this playback) at the same instant DOES re-arm it: no chase at 1108.5, the chase starts STALL_GAP_MS after that frame', () => {
+    const r = cadenceToContact0();
+    r.clock.advanceTo(1100);
+    r.c.videoSample(sample('p1', 1100, 1917 + 2 * (1100 - 1058.5))); // on the nominal clock: accepted
+    r.clock.advanceTo(1108.5);
+    expect(r.c.reanchors.filter((x) => x.kind === 'stall')).toEqual([]);
+    r.clock.advanceTo(1100 + STALL_GAP_MS - 0.5);
+    expect(r.c.reanchors.filter((x) => x.kind === 'stall')).toEqual([]);
+    r.clock.advanceTo(1100 + STALL_GAP_MS);
+    expect(r.c.reanchors.filter((x) => x.kind === 'stall').length).toBe(1);
+  });
+
+  it('under a counted `waiting` nothing chases (A3.6), but a bound contact whose picture is now known to be > LEAD_SILENCE_MS late is SILENCED (not cut: its source had not started)', () => {
+    const r = cadenceToContact0();
+    const la = latencyAudio(r.c, r.clock);
+    r.clock.advanceTo(1100);
+    r.c.videoWaiting('p1');
+    r.clock.advanceTo(5000);
+    expect(r.c.reanchors).toEqual([]); // nothing chased (A3.6)
+    // first poll after contact 1 bound at 1144 (T - 60): 1148.5, lower bound 1294 - 1204 = 90 > 40
+    expect(r.c.leads).toEqual([{ beatId: 'contact-1', atPerf: 1148.5, started: false }]);
+    expect(la.heard().has('contact-1')).toBe(false);
+    expect(r.rec.fireOf('contact-1').at).toBe(1204); // its fx fire on time (A3.6: the conductor does not chase a waiting video)
+    expect(r.c.heldExpired).toBe(0); // a lead silence is not a hold
+  });
+
+  it('a gap of DROPPED frames (the clock kept running) is undone by the next frame: the chase is a lower bound, measured from the pre-stall prediction', () => {
+    const r = cadenceToContact0();
+    playAfterResume(r, [1062, 1080]);
+    r.clock.advanceTo(1140); // no frame since 1080 (media 1960): chased at 1130 (to 1254) and 1140 (1264)
+    expect(r.c.moves.filter((m) => m.cause === 'stall').length).toBeGreaterThan(0);
+    const chased = r.c.bindingTime('contact-1') as number;
+    expect(chased - 1204).toBeGreaterThan(-REANCHOR_ACCEPT_MIN_MS); // more than the window's own lower edge (40)
+    playAfterResume(r, [1150]); // media 2100: the clock ran the whole time, contact 1 is still at 1204
+    expect(r.c.bindingTime('contact-1')).toBeCloseTo(1204, 6);
+    playAfterResume(r, every(1170.85, 1260));
+    r.clock.advanceTo(5000);
+    expect(r.rec.fireOf('contact-1').at).toBeCloseTo(1204, 6);
+    expectUnison(r.rec);
+  });
+
+  it('the frame that ends a stall RESTARTS the segment refinement: frames from before the stall (another clock offset) never pull contact j back ahead of its picture', () => {
+    // thorn throw take #1 (contacts 1333 / 2958): contact 0 at 666.5, resume 766.5, contact 1 nominal 1579; its segment refine runs at 1399
+    const p = plan(hitFacts(thorn, thorn, 'p1', 'throw', false), { p1: 1, p2: 0 });
+    const r = cadenceToContact0(p);
+    const S = 35; // the clock stops 35 ms after the 25th post-resume frame: 24 frames on offset 0, then every frame on offset +35
+    const media = (t: number, off: number): number => 1333 + 2 * (t - 766.5 - off);
+    let t = 770;
+    for (let k = 0; k <= 24; k += 1, t += 20.85) {
+      r.clock.advanceTo(t);
+      r.c.videoSample(sample('p1', t, media(t, 0)));
+    }
+    for (t += S; t <= 1660; t += 20.85) {
+      r.clock.advanceTo(t);
+      r.c.videoSample(sample('p1', t, media(t, S)));
+    }
+    r.clock.advanceTo(5000);
+    expect(r.c.moves.some((m) => m.cause === 'stall')).toBe(true); // the 55.85 ms gap was a stall
+    expect(r.rec.fireOf('contact-1').at).toBeCloseTo(1579 + S, 6); // on its picture; mixing the 25 old frames in would fire it 35 ms early
+    expect(r.c.moves.filter((m) => m.cause === 'refine' && m.beatId === 'contact-1')).toEqual([]);
+    expectUnison(r.rec);
+  });
+
+  it('the fx of a beat silenced for a lead FOLLOW its picture when nothing else moves it (contact 0, the early refinement, an audio that cannot move it)', () => {
+    const r = run(thornThrow());
+    const la = latencyAudio(r.c, r.clock, { refuse: true });
+    r.clock.advanceTo(20);
+    r.c.videoSample(sample('p1', 20, 40)); // implied anchor 0: contact 0 bound at 958.5, its sound scheduled
+    // the clip really runs 45 ms later: every further frame implies anchor 45; the early refinement (3rd frame) proposes +45
+    for (let m = 82; m < 1917; m += 41.7) {
+      const t = 45 + m / 2;
+      r.clock.advanceTo(t);
+      r.c.videoSample(sample('p1', t, m));
+    }
+    r.clock.advanceTo(1003.5);
+    r.c.videoSample(frameAt('p1', 1003.5, 1917));
+    // the freeze [1003.5, 1103.5], then the clip plays on at its nominal rate past contact 1 (1249)
+    for (let m = 1958.7; m < 2400; m += 41.7) {
+      const t = 1103.5 + (m - 1917) / 2;
+      r.clock.advanceTo(t);
+      r.c.videoSample(sample('p1', t, m));
+    }
+    r.clock.advanceTo(5000);
+    expect(r.c.vetoes.some((v) => v.beatId === 'contact-0' && v.reason === 'refused')).toBe(true); // the audio could not move it...
+    expect(r.c.leads.map((l) => [l.beatId, l.started])).toEqual([['contact-0', false]]); // ...so it is silent (cut before its start)
+    expect(la.heard().has('contact-0')).toBe(false);
+    expect(r.rec.fireOf('contact-0').at).toBeCloseTo(1003.5, 6); // and its fx follow the picture (no later re-anchor would move them)
+  });
+
+  it('a stall that starts after the source started (the last ~50 ms before a contact) cannot be undone: the beat is recorded `leadStarted` (not cut, judged) and fires on time', () => {
+    const r = cadenceToContact0();
+    const la = latencyAudio(r.c, r.clock);
+    playAfterResume(r, every(1062, 1150)); // last frame 1145.4 (media 2090.8); contact 1's source starts at 1154
+    r.clock.advanceTo(5000);
+    // watchdog at 1195.4: lower bound 1195.4 + 58.6 = 1254 > 1204 + 40; the source started 41.4 ms ago: sounding, not movable, not cut
+    expect(r.c.leads).toHaveLength(1);
+    expect(r.c.leads[0]).toMatchObject({ beatId: 'contact-1', started: true });
+    expect(r.c.leads[0].atPerf).toBeCloseTo(1195.4, 6);
+    expect(la.heard().get('contact-1')).toBe(1204);
+    expect(r.rec.fireOf('contact-1').at).toBe(1204); // inside the 25 ms guard: its fx fire on time
+  });
+});
+
+// ---- WI-5c: exchange 1007 of the WI-5b release attempt 1 (session 0, thorn throw KO take 0, contacts [1917, 2208], H 120, W 2400), its REAL
+// attacker frame log: [media ms, presented perf, callback perf], ms from the exchange start. After contact 0's freeze (ended 1118.8) the
+// video showed NO frame until 1268 and then nothing until 1441 (that second gap was the old code's own contact-1 freeze, begun at its
+// 60 ms gate fallback while the picture was still on media 1958). Old code: contact 1 + KO sounded at 1259, picture 1523.9 (-267 ms). ----
+const F1007: ReadonlyArray<readonly [number, number, number]> = [[42,24.4,16],[83,46.7,49.5],[125,80.6,83.3],[167,102.8,105.5],[208,136.1,138.4],[250,158.8,161.7],[333,182.1,184.4],[375,214.8,217.5],[417,236.8,239.5],[500,258.9,262.6],[542,293.1,296.8],[583,317,319.7],[625,350.1,352.9],[750,394.9,397.6],[792,417,419.2],[833,449.7,452.3],[875,471.8,474.8],[958,493.7,497.8],[1000,528.7,532.4],[1042,551.8,555],[1125,574.9,577.8],[1167,608.8,611.6],[1208,631,633.8],[1292,653,655.8],[1333,686.3,688.6],[1375,707.4,710.1],[1417,740.4,742.6],[1458,762.2,765],[1542,784.3,787],[1583,816.2,819.4],[1625,838.8,841.5],[1750,883.4,875],[1792,917.9,920.6],[1833,939.9,942.6],[1875,973.1,975.6],[1917,995,997.8],[1958,1268,1272.8],[2042,1441.2,1444.6],[2125,1467.7,1469.6],[2167,1496.6,1498],[2208,1523.9,1519.7],[2250,1546.1,1541.9],[2333,1566.9,1558.6],[2375,1602.7,1594.3],[2417,1625.1,1616.7],[2458,1657.8,1649.5],[2500,1680.1,1671.8],[2583,1701.9,1693.7],[2625,1733.4,1725.1],[2667,1755.2,1746.9],[2750,1777,1768.6],[2792,1809.3,1801],[2833,1831.2,1822.8],[2875,1865.2,1856.9],[2917,1888.2,1879.9],[3000,1911.1,1902.7],[3042,1943.9,1935.6],[3083,1966.2,1957.8],[3167,1988.9,1980.5],[3208,2020.3,2012],[3250,2042.3,2034.1],[3292,2077,2068.7],[3375,2088.3,2080],[3417,2121.7,2113.3],[3458,2143.2,2134.9],[3500,2177.1,2168.7],[3542,2199.6,2191.3],[3625,2222.2,2213.8],[3667,2255.9,2247.5],[3708,2277.3,2269],[3792,2299,2290.7],[3833,2333.1,2324.9],[3875,2355.1,2346.7],[3917,2387.1,2378.7],[3958,2409.5,2401.1],[4000,2431.1,2422.8]];
+/** The picture of a clip time in that log: the first presented frame at or past it (the sync judge's rVFC truth). */
+const truth1007 = (clipMs: number): number => (F1007.find((f) => f[0] >= clipMs) as readonly [number, number, number])[1];
+
+describe('exchangeConductor: exchange 1007 replayed from its real frame log (WI-5c ruling 1: sound never leads the picture)', () => {
+  function replay(audio: { refuse?: boolean } = {}) {
+    const p = plan(hitFacts(thorn, thorn, 'p1', 'throw', true));
+    const r = run(p);
+    const la = latencyAudio(r.c, r.clock, audio);
+    for (const [m, presented, callback] of F1007) {
+      r.clock.advanceTo(Math.max(r.clock.t, callback)); // delivered at its rVFC callback, carrying its presentation time
+      r.c.videoSample(sample('p1', presented, m));
+    }
+    r.clock.advanceTo(4000);
+    return { p, ...r, la };
+  }
+
+  it('the fixture is the real exchange: KO, H 120, W 2400, contacts [1917, 2208]; truths 995 and 1523.9', () => {
+    const { p } = replay();
+    expect([p.hitstopMs, p.windowMs, p.beats.filter((b) => b.kind === 'contact').map((b) => b.clipMs)]).toEqual([120, 2400, [1917, 2208]]);
+    expect([truth1007(1917), truth1007(2208)]).toEqual([995, 1523.9]);
+  });
+
+  it('SOUND: no beat is heard ahead of its picture; contact 1 and its KO call are chased through both gaps and sound on contact 1`s picture', () => {
+    const { c, la, p } = replay();
+    const heard = la.heard();
+    expect(c.leads).toEqual([]);
+    expect(c.beatSilent('contact-1')).toBe(false);
+    for (const [id, k] of [['contact-0', 1917], ['contact-1', 2208]] as const) {
+      expect(heard.get(id) as number, id).toBeGreaterThanOrEqual(truth1007(k) - 15);
+    }
+    expect(Math.abs((heard.get('contact-1') as number) - 1523.9)).toBeLessThan(5);
+    expect(heard.get('koCall')).toBeCloseTo((heard.get('contact-1') as number) + p.hitstopMs + 150, 6);
+    expect(c.reanchors.filter((x) => x.kind === 'stall').length).toBeGreaterThan(0);
+  });
+
+  it('SIGHT: contact 1`s fx fire on its picture (within 5 ms), and the visual and the audio hold one time per beat', () => {
+    const { rec, la } = replay();
+    expect(Math.abs(rec.fireOf('contact-1').at - 1523.9)).toBeLessThan(5);
+    expect(rec.fireOf('contact-1').at).toBe(la.heard().get('contact-1'));
     expectUnison(rec);
   });
 
-  it('control: a frame after the resume (normal playback) means the stall check does nothing', () => {
-    const { clock, c, rec } = frozenAtContact0();
-    clock.advanceTo(1070);
-    c.videoSample(frameAt('p1', 1070, 1917 + 24)); // on schedule: contact 1 at 1070 + 133.5 = 1203.5
-    clock.advanceTo(5000);
-    expect(c.reanchors.map((r) => r.kind)).toEqual(['hitstop']);
-    expect(rec.fireOf('contact-1').at).toBeCloseTo(1203.5, 6);
-    expectUnison(rec);
-  });
-
-  it('control: after `waiting` the stall check does not chase the video (A3.6)', () => {
-    const { clock, c, rec } = frozenAtContact0();
-    clock.advanceTo(1100);
-    c.videoWaiting('p1');
-    clock.advanceTo(5000);
-    expect(c.reanchors).toEqual([]);
-    expect(rec.fireOf('contact-1').at).toBe(1204);
+  it('an audio that cannot move any beat: contact 1 and its KO call are SILENCED (cut before their sources start), and their fx still follow the picture', () => {
+    const { c, la, rec } = replay({ refuse: true });
+    const heard = la.heard();
+    expect(heard.has('contact-1')).toBe(false);
+    expect(heard.has('koCall')).toBe(false);
+    expect(c.leads.map((l) => [l.beatId, l.started])).toEqual([['contact-1', false], ['koCall', false]]);
+    expect(Math.abs(rec.fireOf('contact-1').at - 1523.9)).toBeLessThan(5);
+    // nothing that IS heard leads its picture by more than the frame rule
+    expect(heard.get('contact-0') as number).toBeGreaterThanOrEqual(truth1007(1917) - LEAD_SILENCE_MS);
   });
 });
 
@@ -1355,11 +1623,11 @@ describe('exchangeConductor: clip-clash contact refinement at min(T - 180, earli
   const garg = fighter('gargoyle-spear'); // attack_strike #0: c0r 541.5 (see the clip clash case above)
   /** Both sides resolve by a playing frame BEFORE the 150 ms anchor deadline (p1 anchored at 40, p2 at 100 -> unclamped clash at
    *  641.5); then p2 shows `n` more playing frames before its contact frame whose implied anchor is `impliedP2`. */
-  function clashRefineRun(impliedP2: number, n = 3, extra?: (c: ExchangeConductor) => void) {
+  function clashRefineRun(impliedP2: number, n = 3, extra?: (c: ExchangeConductor, clock: FakeClock) => void) {
     const p = plan(clashFacts(garg, garg, 'strike'));
     expect(p.path).toBe('clipClash');
     const { clock, c, rec } = run(p);
-    extra?.(c);
+    extra?.(c, clock);
     clock.advanceTo(60);
     c.videoSample(play('p1', 40));
     clock.advanceTo(120);
@@ -1451,6 +1719,48 @@ describe('exchangeConductor: clip-clash contact refinement at min(T - 180, earli
     clock.advanceTo(5000);
     expect(c.reanchors.filter((r) => r.kind === 'refine')).toEqual([]);
     expectUnison(rec);
+  });
+
+  // WI-5c verifier finding 2: the lead-silence branch of the CLASH refinement (a bound clash whose refined meet the audio refuses to follow
+  // although its picture is now more than LEAD_SILENCE_MS later) had no test; the mutant `if (false)` survived 155 tests.
+  describe('the lead silence of the clash refinement (WI-5c ruling 1)', () => {
+    /** An audio consumer that refuses every move of an UNSILENCED beat it has not started (a placement it cannot make); a silenced beat never objects. */
+    const refusingAudio = (c: ExchangeConductor, clock: FakeClock) => latencyAudio(c, clock, { refuse: true });
+
+    it('the p2 anchor is 60 ms later (> LEAD_SILENCE_MS) and the audio refuses the group: the CLASH is SILENCED (cue cut, recorded as a lead) and its fx FOLLOW the picture to 701.5; the whoosh the audio refused keeps its time', () => {
+      let audio: ReturnType<typeof latencyAudio> | null = null;
+      const { c, rec } = clashRefineRun(160, 3, (cc, clock) => {
+        audio = refusingAudio(cc, clock);
+      });
+      expect(c.reanchors.filter((r) => r.kind === 'refine')).toEqual([{ atPerf: 401.5, kind: 'refine', correctionMs: 60, accepted: true }]);
+      expect(c.beatSilent('clash')).toBe(true);
+      expect(c.leads).toEqual([{ beatId: 'clash', atPerf: 401.5, started: false }]);
+      const heard = (audio as unknown as ReturnType<typeof latencyAudio>).heard();
+      expect(heard.has('clash')).toBe(false); // the cue was cancelled before its source started: nothing sounds early
+      expect(heard.get('swing-p2')).toBe(581.5); // the refused whoosh stays at its bound time, and sounds
+      expect(rec.moves).toEqual([{ id: 'clash', at: 401.5, from: 641.5, to: 701.5 }]); // the fx follow the picture (only the clash moved)
+      expect(rec.fireOf('clash')).toMatchObject({ at: 701.5 });
+      expect(c.vetoes.map((v) => v.beatId)).toEqual(['clash', 'swing-p2']); // the refusal itself is still on record
+      expectUnison(rec);
+    });
+
+    it('boundary: a picture exactly LEAD_SILENCE_MS later (+40) is NOT silenced (strictly greater), +41 is', () => {
+      const run40 = clashRefineRun(140, 3, refusingAudio);
+      expect(run40.c.beatSilent('clash')).toBe(false);
+      expect(run40.c.leads).toEqual([]);
+      expect(run40.rec.fireOf('clash').at).toBe(641.5); // refused and kept: on its bound time
+      const run41 = clashRefineRun(141, 3, refusingAudio);
+      expect(run41.c.beatSilent('clash')).toBe(true);
+      expect(run41.c.leads.map((l) => l.beatId)).toEqual(['clash']);
+      expect(run41.rec.fireOf('clash').at).toBe(682.5);
+    });
+
+    it('control: when the audio can follow (no refusal) the clash MOVES with its sound: nothing is silenced', () => {
+      const { c, rec } = clashRefineRun(160);
+      expect(c.beatSilent('clash')).toBe(false);
+      expect(c.leads).toEqual([]);
+      expect(rec.fireOf('clash').at).toBe(701.5);
+    });
   });
 
   it('a consumer veto keeps the clash AND its whoosh at their bound times (one group, one record per member)', () => {
@@ -2077,7 +2387,7 @@ describe('exchangeConductor: a bound contact clamped by a later re-anchor after 
   function scenario(firstFrame: number, reanchorAt: number, correction: number) {
     const r = run(thornThrow());
     const silenced: Array<{ id: string; at: number }> = [];
-    r.c.addConsumer({ onBeatSilenced: (b) => silenced.push({ id: b.id, at: r.clock.t }) });
+    r.c.addConsumer({ onBeatSilenced: (b) => void silenced.push({ id: b.id, at: r.clock.t }) });
     const anchor = firstFrame - 20;
     r.clock.advanceTo(firstFrame);
     r.c.videoSample(sample('p1', firstFrame, 40));
@@ -2120,7 +2430,7 @@ describe('exchangeConductor: a bound contact clamped by a later re-anchor after 
   it('control: NO hold (first frame inside the deadline) is the pre-existing clamp path, out of R7 3: nothing silenced', () => {
     const r = run(thornThrow());
     const silenced: string[] = [];
-    r.c.addConsumer({ onBeatSilenced: (b) => silenced.push(b.id) });
+    r.c.addConsumer({ onBeatSilenced: (b) => void silenced.push(b.id) });
     r.clock.advanceTo(30);
     r.c.videoSample(play('p1', 10));
     expect(r.c.holds).toEqual([]);
@@ -2133,7 +2443,7 @@ describe('exchangeConductor: a bound contact clamped by a later re-anchor after 
     const p = plan(clashFacts(garg, garg, 'strike'));
     const r = run(p);
     const silenced: string[] = [];
-    r.c.addConsumer({ onBeatSilenced: (b) => silenced.push(b.id) });
+    r.c.addConsumer({ onBeatSilenced: (b) => void silenced.push(b.id) });
     r.clock.advanceTo(60);
     r.c.videoSample(play('p1', 40));
     r.clock.advanceTo(600);
@@ -2153,7 +2463,7 @@ describe('exchangeConductor: a bound contact clamped by a later re-anchor after 
     expect([p.attackerState, p.windowMs, p.hitstopMs, p.firstContactMs.p1]).toEqual(['special', 2400, 120, 479]);
     const r = run(p);
     const silenced: string[] = [];
-    r.c.addConsumer({ onBeatSilenced: (b) => silenced.push(b.id) });
+    r.c.addConsumer({ onBeatSilenced: (b) => void silenced.push(b.id) });
     r.clock.advanceTo(1700);
     r.c.videoSample(play('p1', 1680)); // held since the deadline; contact 0 binds UNCLAMPED at 2159 (latest 2240)
     expect(r.c.bindingTime('contact-0')).toBe(2159);
@@ -2192,6 +2502,21 @@ describe('segmentPrediction: the i >= 1 estimate at the measured clip rate (one-
     expect(segmentPrediction(pts(0.495), 2958).nominal).toBe(true);
     expect(RATE_FAST_MIN).toBe(0.02);
   });
+  it('WI-5c (verifier MINOR): a clip 4% SLOW (slope 0.52) stays nominal: exactly the old estimate (the slow side is never used, so it is never clamped either)', () => {
+    const P = pts(0.52);
+    const r = segmentPrediction(P, 2958);
+    expect(r.nominal).toBe(true);
+    expect(r.slope).toBe(0.5);
+    expect(r.perf).toBeCloseTo(trueMedian(P.map((x) => x.p - x.m / 2)) + 2958 / 2, 9);
+  });
+  it('WI-5c (verifier MINOR): RATE_MIN_PAIRS is pinned at 3: three frames giving only TWO pairs >= 80 media ms apart stay nominal; three pairs are measured', () => {
+    expect(RATE_MIN_PAIRS).toBe(3);
+    const at = (ms: number[]) => ms.map((m) => ({ m: 1400 + m, p: 800 + 0.485 * m }));
+    const two = segmentPrediction(at([0, 200, 210]), 2958); // pairs 200 and 210 qualify, 10 does not; span 210 >= 200
+    const three = segmentPrediction(at([0, 100, 200]), 2958); // 100, 200, 100: three pairs
+    expect([two.nominal, three.nominal]).toEqual([true, false]);
+    expect(three.slope).toBeCloseTo(0.485, 9);
+  });
   it('a wild slope (a seek or a stall, 20% fast) is CLAMPED to -6%; too few frames or too short a media span stays nominal', () => {
     const r = segmentPrediction(pts(0.4), 2958);
     expect(r.slope).toBeCloseTo(0.5 * (1 - RATE_MAX_DEVIATION), 9);
@@ -2208,7 +2533,8 @@ describe('segmentPrediction: the i >= 1 estimate at the measured clip rate (one-
     const resume = 666.5 + p.hitstopMs;
     const slope = 0.485;
     const truth1 = resume + slope * (2958 - 1333);
-    for (let m = 1340; resume + slope * (m - 1333) <= truth1 - 185; m += 42) {
+    // the clip keeps playing past contact 1 (WI-5c: a feed that stopped 185 ms early would now read as a STALL and be chased)
+    for (let m = 1340; resume + slope * (m - 1333) <= truth1 + 40; m += 42) {
       const at = resume + slope * (m - 1333);
       clock.advanceTo(at);
       c.videoSample(sample('p1', at, m));

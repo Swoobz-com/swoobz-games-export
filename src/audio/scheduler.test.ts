@@ -625,21 +625,45 @@ describe('AudioScheduler — recommit runs the disposition, stats prune', () => 
   });
 });
 
-describe('AudioScheduler - cancelCue (WI-5b-R8)', () => {
-  it('stops ONE live cue by id (the others keep sounding), the id can never be scheduled again, an unknown id or scope is false, nothing throws', () => {
+describe('AudioScheduler - cancelCue (WI-5b-R8, WI-5c ruling 1)', () => {
+  it('stops ONE live cue by id before its start (the others keep sounding): cut; the id can never be scheduled again; an unknown id or scope is none; nothing throws', () => {
     const { b, s } = setup();
     const scope = s.openScope({});
     b.now = 1000;
     s.scheduleCue(scope, 'a', 1300, 'strike', 'contact');
     s.scheduleCue(scope, 'k', 1300, 'ko', 'koSweet');
-    expect(s.cancelCue(scope, 'a')).toBe(true);
+    expect(s.cancelCue(scope, 'a')).toBe('cut');
     expect(b.sources[0].stoppedAtCtx).not.toBeNull();
     expect(b.sources[1].stoppedAtCtx).toBeNull();
     expect(s.liveCueIds(scope)).toEqual(['k']);
     expect(s.scheduleCue(scope, 'a', 1310, 'strike', 'contact')).not.toBe('schedule'); // dispatched once: never again
     expect(b.sources).toHaveLength(2);
-    expect(s.cancelCue(scope, 'a')).toBe(false); // nothing live any more
-    expect(s.cancelCue(scope, 'nope')).toBe(false);
-    expect(s.cancelCue(s.openScope({}), 'k')).toBe(false); // another scope
+    expect(s.cancelCue(scope, 'a')).toBe('none'); // nothing live any more
+    expect(s.cancelCue(scope, 'nope')).toBe('none');
+    expect(s.cancelCue(s.openScope({}), 'k')).toBe('none'); // another scope
+  });
+
+  it('a source that STARTED less than one render quantum ago is still cut; one that started earlier is NOT cut: leadStarted, it keeps playing (recorded and judged)', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    s.scheduleCue(scope, 'a', 1300, 'strike', 'contact'); // the strike synth starts exactly at 1.300 s
+    s.scheduleCue(scope, 'c', 1300, 'strike', 'contact');
+    b.now = 1300 + RECOMMIT_MARGIN_S * 1000 - 0.1; // 2.8 ms after its start: inside one quantum
+    expect(s.cancelCue(scope, 'a')).toBe('cut');
+    expect(b.sources[0].stoppedAtCtx).not.toBeNull();
+    b.now = 1300 + RECOMMIT_MARGIN_S * 1000; // exactly one quantum after its start: no longer cut
+    expect(s.cancelCue(scope, 'c')).toBe('leadStarted');
+    expect(b.sources[1].stoppedAtCtx).toBeNull();
+    expect(s.liveCueIds(scope)).toEqual(['c']);
+  });
+
+  it('defence in depth: a cancel that arrives BEFORE the cue was ever scheduled marks the id dispatched, so a later schedule is refused', () => {
+    const { b, s } = setup();
+    const scope = s.openScope({});
+    b.now = 1000;
+    expect(s.cancelCue(scope, 'early')).toBe('none');
+    expect(s.scheduleCue(scope, 'early', 1300, 'strike', 'contact')).toBe('duplicate');
+    expect(b.sources).toHaveLength(0);
   });
 });

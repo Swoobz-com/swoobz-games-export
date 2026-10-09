@@ -16,7 +16,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { selfTest, loadDecision, CPU_BEFORE_MAX_PCT, LOAD_RETRIES, RVFC_SHARE_MIN, KNOWN_MAX_CONTACTS } from './lib/syncAnalysis.mjs';
-import { runPlan, registeredContactStats, waitUntilQuiet } from './lib/syncDriver.mjs';
+import { runPlan, registeredContactStats, waitUntilQuiet, cpuLoadPercentAsync } from './lib/syncDriver.mjs';
 import { ANALYSIS_MUTANTS, WORKLET_MUTANTS, DRIVER_MUTANTS, VISUAL_DRIVER_MUTANTS, PRODPROOF_MUTANTS, FRIEND_MUTANTS } from './lib/syncMutants.mjs';
 import { visualSession, audioRaw } from './lib/syncFixtures.mjs';
 import { selftest as prodProofSelftest } from './qa-prod-proof.mjs';
@@ -209,6 +209,13 @@ console.log('\n=== driver rules ===');
       let t = 0;
       const hung = await waitUntilQuiet({ belowPct: 50, consecutive: 3, intervalMs: 1000, maxWaitMs: 3000 }, { sample: () => new Promise(() => undefined), sleep: async (ms) => { t += ms; }, now: () => t, sampleTimeoutMs: 5 });
       say(!hung.quiet && hung.samples >= 3, `a HUNG sampler never hangs the wait: ${hung.samples} samples timed out as unreadable, gave up at maxWait (quiet ${hung.quiet})`);
+    }
+    // WI-5c (verifier MINOR): the DEFAULT sampler's OWN kill timeout must read as unreadable (null), never 0 % (a 0 would count as a
+    // quiet sample and start a session on a loaded box)
+    {
+      const t0 = Date.now();
+      const v = await cpuLoadPercentAsync(1);
+      say(v === null && Date.now() - t0 < 10000, `the default sampler's own timeout reads null, not 0: a 1 ms timeout answered ${v} after ${Date.now() - t0} ms`);
     }
   }
 }
