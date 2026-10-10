@@ -1504,6 +1504,116 @@
   outline: none;
 }
 
+/* ---------------- Chassis: SOUND control (WI-7) ---------------- */
+/* The player's mute toggle + level sliders (src/audio/AudioPrefsControl.tsx). Same plate language as PLAY SAFE: coal plate, gold-deep
+   hairline, 44px touch targets. Fixed to the viewport bottom-LEFT (the mirror of PLAY SAFE): the one corner that no screen uses, so it
+   never covers the fight HUD (measured at 1920x1080 a top-right control sat on the P2 medallion). A sibling of .fr-stage, so the KO zoom /
+   shake never carries it. z-index above the wordmark and PLAY SAFE (80) and ABOVE the portrait rotate curtain (100): sound can be
+   silenced from every screen, even the one that asks the player to turn the phone. Mute is aria-pressed; pressed = gold.
+   WI-7-R3: ONE layout on every viewport (no orientation or size branch). A COLUMN in the corner, bottom up: mute (lowest, under the
+   thumb), the disclosure chevron above it, and when open the level panel above that: three HORIZONTAL 44 px slider rows (no vertical
+   faders, so no WebKit writing-mode range risk), each row's name a small caption under its slider's transparent top edge (the slider
+   paints over it and owns its whole hit box, WI-7-R4). The z-index is PINNED: diff-guard rule 9 (i5) requires this rule to carry exactly CONTROL_Z (101) and the rotate curtain a
+   numeric z-index below it, and the viewport gate (touch emulated, VP6) taps the control over the live curtain. The panel closes on its chevron,
+   on Escape, on any tap outside it and on every phase change. Its WIDTH is the room left of the wager panel, which is the narrowest
+   thing beside the corner on the timed screens: that panel is 460 px wide and centred (its box starts at 50vw - 229px), so the column
+   ends 8 px before it (50vw - 249px), at least 84 px and at most 200 px. The pick row starts further right on every gate viewport
+   (measured: 26% of the stage width). So during the wager and the shot clock the open panel covers no button and no money value
+   (qa-audio-ui VP, element-at-point grid at 844x390 / 740x360 / 667x375 / 1024x768 / 1366x768 / 1920x1080). Viewport-keyed only:
+   nothing about the game reaches these rules (rule 9 (i)). */
+.fr-audio {
+  position: fixed;
+  left: 12px;
+  bottom: 10px;
+  z-index: 101;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 4px;
+}
+.fr-audio-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: rgba(13, 15, 21, 0.88);
+  border: 1px solid var(--fr-gold-deep);
+  border-radius: 8px;
+  color: var(--fr-steel-1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.fr-audio-btn:hover,
+.fr-audio-btn:focus-visible {
+  border-color: var(--fr-gold);
+  color: #fff;
+  outline: none;
+}
+/* keyboard focus shows at once (the 120 ms border fade is for the pointer hover), as a gold ring outside the plate */
+.fr-audio-btn:focus-visible {
+  transition: none;
+  outline: 2px solid var(--fr-gold);
+  outline-offset: 2px;
+}
+.fr-audio-mute[aria-pressed='true'] {
+  border-color: var(--fr-gold);
+  color: var(--fr-gold);
+}
+.fr-audio-icon {
+  width: 22px;
+  height: 22px;
+}
+/* the disclosure chevron points UP (the panel opens upward) and turns over while it is open */
+.fr-audio-more[aria-expanded='true'] .fr-audio-icon {
+  transform: rotate(180deg);
+}
+.fr-audio-panel {
+  box-sizing: border-box;
+  width: clamp(84px, calc(50vw - 249px), 200px);
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px;
+  background: rgba(13, 15, 21, 0.92);
+  border: 1px solid var(--fr-gold-deep);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.fr-audio-row {
+  position: relative;
+  display: block;
+  height: 44px;
+}
+/* the row's name: a caption in the row's top edge, drawn UNDER the slider (WI-7-R4). The slider is positioned too and comes later in the
+   DOM, so it paints over the caption and takes every tap in its 44 px box; the caption shows through the range's transparent box above
+   the track. In round 2 the caption lay on top and swallowed the taps that hit it (30 of 225). It could not move out of the box: a caption
+   line above each slider makes the open panel 36 px taller, and at 640x300 that panel then covers the wager screen's BACK button (VP3). */
+.fr-audio-label {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 10px;
+  letter-spacing: 0.1em;
+  color: var(--fr-steel-2);
+}
+.fr-audio-slider {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  /* the hit box is the full 44 px row (WI-7 fix round, verifier MAJOR). A range input draws its track and thumb at their intrinsic size,
+     centred in its box, so the tall box widens the touch target without changing what is drawn. */
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding-top: 8px;
+  accent-color: var(--fr-gold);
+}
+
 /* ---------------- Character select ---------------- */
 /* Reference language (MK1 select plate): dark plate tiles, bronze frames, selected tile lit
    with a gold accent frame + a P1 chip, "?" mystery tiles. Frost-cathedral skin via the tokens. */

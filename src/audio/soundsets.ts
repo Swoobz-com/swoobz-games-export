@@ -41,7 +41,10 @@ export type FighterSlot =
   | 'clash'
   | 'specialCharge'
   | 'specialRelease'
-  | 'specialContact';
+  | 'specialContact'
+  | 'select'
+  | 'confirm'
+  | 'victory';
 
 /** Layers that belong to no fighter (A5: global koSweet, clashSweet, shieldAbsorb; the KO voice line). */
 export type GlobalSlot = 'koSweet' | 'clashSweet' | 'shieldAbsorb' | 'voiceKo';
@@ -62,6 +65,9 @@ export const FIGHTER_SLOTS: readonly FighterSlot[] = Object.freeze([
   'specialCharge',
   'specialRelease',
   'specialContact',
+  'select',
+  'confirm',
+  'victory',
 ] as const);
 
 export const GLOBAL_SLOTS: readonly GlobalSlot[] = Object.freeze(['koSweet', 'clashSweet', 'shieldAbsorb', 'voiceKo'] as const);
@@ -99,6 +105,11 @@ const PLACEHOLDER_SET: Soundset = Object.freeze({
   specialCharge: none('specialCharge'),
   specialRelease: synth('swing'),
   specialContact: synth('strike'),
+  // WI-6b: the identity hooks the UI-side cues play (fighterCues.ts): a tile taking the highlight, the selection locking in, the local
+  // fighter winning the match. Synth placeholders until WI-12 delivers each fighter's sample.
+  select: synth('fighterSelect'),
+  confirm: synth('fighterConfirm'),
+  victory: synth('fighterVictory'),
 });
 
 export const GLOBAL_SOUNDS: Readonly<Record<GlobalSlot, () => CueVoice>> = Object.freeze({
@@ -109,15 +120,27 @@ export const GLOBAL_SOUNDS: Readonly<Record<GlobalSlot, () => CueVoice>> = Objec
 });
 
 const bound = new Map<string, Soundset>();
+/** set -> the fighter it was bound for (WI-6b: each fighter binds its OWN record, so a hook can be traced to its fighter). */
+const owners = new WeakMap<Soundset, string>();
+/** Ids beyond this many are bound but not remembered (ids can come from the page; the cache must stay bounded). */
+const BOUND_CACHE_MAX = 64;
 
 /**
  * The frozen zero-parameter selectors of one fighter. Never throws (audio must never break the fight): an id with
- * no manifest binds the placeholder set, exactly as every id does in WI-5.
+ * no manifest binds the placeholder set. WI-6b: the record is the fighter's OWN (a fresh frozen copy per id, bound once), so
+ * `select` / `confirm` / `victory` and every other slot are looked up through the fighter they belong to; until WI-12 delivers a
+ * manifest the entries are the same placeholders for every fighter.
  */
 export function bindSoundset(fighterId: string): Soundset {
   const hit = bound.get(fighterId);
   if (hit) return hit;
-  const set = PLACEHOLDER_SET;
-  bound.set(fighterId, set);
+  const set: Soundset = Object.freeze({ ...PLACEHOLDER_SET });
+  owners.set(set, fighterId);
+  if (bound.size < BOUND_CACHE_MAX) bound.set(fighterId, set);
   return set;
+}
+
+/** The fighter a bound soundset belongs to (null for a record this module did not bind). */
+export function soundsetOwner(set: Soundset): string | null {
+  return owners.get(set) ?? null;
 }

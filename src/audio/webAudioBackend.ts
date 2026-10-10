@@ -15,10 +15,13 @@
 //   visible-resume path it NEVER counts: cues stay `drop-suspended` until the context is genuinely
 //   running (onstatechange / the resolved promise flips it). Otherwise cues would be scheduled on a
 //   frozen clock and burst out together on the first real click (the §E backlog).
-// - Bus graph: music .55 / ambience .40 / sfx 1.0 / ui .7 / voice .9 → master .8 →
+// - Bus graph: music .55 / ambience .40 / sfx 1.0 / ui .7 / voice .9 → master .9 (WI-7 final mix) →
 //   DynamicsCompressor limiter (−3 dB, ratio 20, knee 0, attack 2 ms, release 100 ms) → destination.
-//   Mute = master gain 0, which sits BEFORE the limiter. `masterTap` (an AnalyserNode) hangs off
-//   the limiter output in debug only (`?audiodebug=1`).
+//   Music and ambience pass through a DUCK stage (a gain node of their own, automation owned by duck.ts) on the way to master, so a
+//   duck and a user level never fight over one AudioParam. Mute = master gain 0, which sits BEFORE the limiter; it is ONE param
+//   write (a 10 ms ramp, no click) and touches nothing else: sources keep being scheduled and started while muted, so muting never
+//   moves the scheduler's bookkeeping or the sync. `masterTap` (an AnalyserNode) hangs off the limiter output in debug only
+//   (`?audiodebug=1`).
 // - visibilitychange hidden → cancel every non-music scope FIRST, then ctx.suspend(); visible →
 //   resume only if a gesture unlocked the context before. No other resume exists (the old
 //   resume-on-every-play is gone), so a hidden tab builds no backlog and replays nothing.
@@ -30,6 +33,7 @@
 
 import { ctxAt, type ClockSnapshot } from './clock';
 import type { Bus, CueKind } from './cues';
+import { combineDuck, duckEnvelope, duckProfileFor, type DuckEnvelope, type DuckPoint } from './duck';
 import { DEFAULT_AUDIO_PREFS, loadAudioPrefs, type AudioPrefs } from './prefs';
 import type { AudioBackend, SourceHandle } from './scheduler';
 import { renderSynth, type SynthId } from './synthVoices';
@@ -42,11 +46,18 @@ export const BUS_GAIN: Readonly<Record<Bus, number>> = Object.freeze({
   ui: 0.7,
   voice: 0.9,
 });
-export const MASTER_GAIN = 0.8;
+// WI-7 FINAL MIX (scripts/qa-audio-mix.mjs, offline, the engine's own consts). Master was .8 (the spec's first table); measured against the
+// pre-WI-2 facade (every synth straight to the destination) the effects sat 1.3 dB (RMS) under what the player was used to, the fanfares
+// 0.4 dB, the UI blips 4.5 dB. Master .9 (+1.0 dB) puts the effects within -0.5 / +0.3 dB of HEAD and the fanfares at +0.5 / +0.6 dB, keeps
+// the UI under them by the spec's own bus hierarchy (ui .7: -3.7 dB of HEAD, UI ticks are the quietest class), and leaves the worst stack
+// of one KO instant (nine layers at once) at -6.2 dBFS at the limiter input, 3.2 dB under its threshold. The beds (music .55, ambience
+// .40) and the voice bus (.9) are not re-levelled here: no sample feeds them until WI-8 / WI-12, which calibrate them against their LUFS
+// targets. The limiter's automatic makeup is +1.71 dB below its threshold (measured), which is why post-chain reads higher than pre-chain.
+export const MASTER_GAIN = 0.9;
 
-// Measured by the WI-2 verifier against HEAD's direct-to-destination synth (recorded, not a target;
-// WI-7 owns the mix): UI −4.8 dB, commitChime −3.3 dB, impacts −1.7 dB, fanfares −0.3 dB. The
-// limiter below adds a +6-7 ms onset delay (lookahead), which WI-3's sync measurement must account for.
+// Measured by the WI-2 verifier against HEAD's direct-to-destination synth at master .8: UI −4.8 dB, commitChime −3.3 dB, impacts −1.7 dB,
+// fanfares −0.3 dB (peak, post-chain; WI-7 re-measured it, same numbers, table in AUDIO-SPEC). The limiter below adds a +6-7 ms onset delay
+// (lookahead), which WI-3's sync measurement must account for.
 
 export const LIMITER = Object.freeze({
   thresholdDb: -3,
@@ -60,6 +71,8 @@ export const LIMITER = Object.freeze({
 export const RESUME_GRACE_MS = 250;
 
 export const UNLOCK_EVENTS = Object.freeze(['pointerdown', 'keydown', 'touchend'] as const);
+/** A live user level change (mute included) ramps over this long: fast enough to read as instant, slow enough to be click-free. */
+export const PREFS_RAMP_S = 0.01;
 const MASTER_TAP_POLL_MS = 20;
 const PEAK_LOG_LIMIT = 400;
 
@@ -72,13 +85,34 @@ export interface BackendStats {
   sampleRate: number | null;
   outputLatencyS: number;
   muted: boolean;
+  /** The duck stages' CURRENT level in dB (0 = not ducked). Read-only: the beds are ducked by cue kind (duck.ts). */
+  musicDuckDb: number;
+  ambienceDuckDb: number;
+}
+
+/** The graph's gain params right now, linear (debug readout: the UI driver proves a slider / the mute reached the param). */
+export interface GraphGains {
+  master: number;
+  music: number;
+  ambience: number;
+  sfx: number;
+  ui: number;
+  voice: number;
+  duckMusic: number;
+  duckAmbience: number;
 }
 
 export interface MasterPeak {
-  /** Max |sample| seen on the masterTap since the last reset. */
+  /** Max |sample| seen on the masterTap since the last reset (no noise floor: a silent tap reads 0 / -Infinity). */
   peak: number;
   peakDb: number;
   atPerf: number | null;
+  /** The deepest gain reduction the limiter showed since the last reset, in dB as a POSITIVE number (0 = never limited). */
+  limiterReductionDb: number;
+  /** How many times the meter has read the tap since the last reset: a meter that never ran proves nothing. */
+  polls: number;
+  /** The gain params as they are at the moment of the read (null before the first gesture builds the graph). */
+  gains: GraphGains | null;
 }
 
 type Listener = (ev: { readonly isTrusted?: boolean }) => void;
@@ -143,9 +177,16 @@ function dbToGain(db: number): number {
   return Math.pow(10, db / 20);
 }
 
+/** A linear gain as dB, rounded to 0.01 dB; a missing / non-positive gain reads as unducked. */
+function gainDb(g: number): number {
+  return typeof g === 'number' && Number.isFinite(g) && g > 0 ? Math.round(20 * Math.log10(g) * 100) / 100 : 0;
+}
+
 interface Graph {
   ctx: AudioContext;
   buses: Record<Bus, GainNode>;
+  /** Duck stages between the music / ambience buses and master (automation owned by duck.ts; unity otherwise). */
+  ducks: { music: GainNode; ambience: GainNode };
   master: GainNode;
   limiter: DynamicsCompressorNode;
   tap: AnalyserNode | null;
@@ -172,6 +213,10 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
   let installed = false;
   let listenersArmed = false;
   let prefs: AudioPrefs = DEFAULT_AUDIO_PREFS;
+  /** True once applyPrefs() has been called: the in-memory prefs are then newer than storage (which may be blocked), so the graph keeps them. */
+  let prefsApplied = false;
+  /** The ducks that may still be sounding, as envelopes in context time (pruned as they end). */
+  let activeDucks: DuckEnvelope[] = [];
   let onHidden: () => void = () => undefined;
   const buffers = new Map<string, AudioBuffer>();
   // Grows when the WI-9 loader adds buffers; no loader exists yet (synth only), so it stays 0.
@@ -179,7 +224,8 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
 
   // debug masterTap meter
   let tapBuf: Float32Array<ArrayBuffer> | null = null;
-  let peak: MasterPeak = { peak: 0, peakDb: -Infinity, atPerf: null };
+  const freshPeak = (): MasterPeak => ({ peak: 0, peakDb: -Infinity, atPerf: null, limiterReductionDb: 0, polls: 0, gains: null });
+  let peak: MasterPeak = freshPeak();
   const peakLog: Array<{ atPerf: number; peak: number }> = [];
 
   const nowPerf = (): number => env.now();
@@ -189,17 +235,65 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
     return prefs.muted ? 0 : MASTER_GAIN * prefs.master;
   }
 
-  function applyGains(g: Graph): void {
+  /**
+   * Put the user's levels on the graph. `ramp` false = the build-time write; true = a live change, as a short ramp from wherever each
+   * param is now (cancelScheduledValues first, so repeated slider moves never stack events). Mute is one of these writes.
+   */
+  function applyGains(g: Graph, ramp: boolean): void {
     const t = g.ctx.currentTime;
-    g.master.gain.setValueAtTime(masterLevel(), t);
-    g.buses.music.gain.setValueAtTime(BUS_GAIN.music * prefs.music, t);
-    g.buses.ambience.gain.setValueAtTime(BUS_GAIN.ambience * prefs.ambience, t);
-    g.buses.sfx.gain.setValueAtTime(BUS_GAIN.sfx, t);
-    g.buses.ui.gain.setValueAtTime(BUS_GAIN.ui, t);
-    g.buses.voice.gain.setValueAtTime(BUS_GAIN.voice, t);
+    const set = (p: AudioParam, v: number): void => {
+      if (!ramp) {
+        p.setValueAtTime(v, t);
+        return;
+      }
+      p.cancelScheduledValues(t);
+      p.setValueAtTime(p.value, t);
+      p.linearRampToValueAtTime(v, t + PREFS_RAMP_S);
+    };
+    set(g.master.gain, masterLevel());
+    set(g.buses.music.gain, BUS_GAIN.music * prefs.music);
+    set(g.buses.ambience.gain, BUS_GAIN.ambience * prefs.ambience);
+    if (!ramp) {
+      g.buses.sfx.gain.setValueAtTime(BUS_GAIN.sfx, t);
+      g.buses.ui.gain.setValueAtTime(BUS_GAIN.ui, t);
+      g.buses.voice.gain.setValueAtTime(BUS_GAIN.voice, t);
+      g.ducks.music.gain.setValueAtTime(1, t);
+      g.ducks.ambience.gain.setValueAtTime(1, t);
+    }
   }
 
-  function startTapMeter(tap: AnalyserNode): void {
+  /** Lay a combined duck envelope onto one duck stage, resuming from wherever the stage is at `now`. */
+  function applyDuck(p: AudioParam, points: readonly DuckPoint[], now: number): void {
+    if (points.length === 0) return;
+    p.cancelScheduledValues(now);
+    p.setValueAtTime(points[0].gain, now);
+    for (let i = 1; i < points.length; i += 1) p.linearRampToValueAtTime(points[i].gain, points[i].t);
+  }
+
+  /**
+   * A cue that ducks the beds just started (or was placed) at `startCtx`, `lenS` long. Bookkeeping plus two param writes; the caller
+   * guards it. Overlapping ducks merge by the deepest, so a second one never lifts the first.
+   */
+  function duckFor(g: Graph, kind: CueKind | undefined, synthId: string | undefined, startCtx: number, lenS: number): void {
+    const profile = duckProfileFor(kind, synthId);
+    if (profile === null) return;
+    const now = g.ctx.currentTime;
+    activeDucks = activeDucks.filter((d) => d.endCtx > now);
+    activeDucks.push(duckEnvelope(profile, startCtx, lenS, now)); // late play: the attack is laid from now, never a step
+    applyDuck(g.ducks.music.gain, combineDuck(activeDucks.map((d) => d.music), now), now);
+    applyDuck(g.ducks.ambience.gain, combineDuck(activeDucks.map((d) => d.ambience), now), now);
+  }
+
+  /** A duck failure is never a sound failure: the cue has already started. */
+  function guardedDuck(g: Graph, kind: CueKind | undefined, synthId: string | undefined, startCtx: number, lenS: number): void {
+    try {
+      duckFor(g, kind, synthId, startCtx, lenS);
+    } catch {
+      // never throw out of a cue start
+    }
+  }
+
+  function startTapMeter(tap: AnalyserNode, limiter: DynamicsCompressorNode): void {
     tapBuf = new Float32Array(tap.fftSize);
     env.setInterval(() => {
       try {
@@ -210,11 +304,15 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
           const a = Math.abs(tapBuf[i]);
           if (a > m) m = a;
         }
+        peak.polls += 1;
+        // the limiter's gain reduction (dB, <= 0) as the browser reports it right now; a missing / non-numeric value reads as none
+        const red = typeof limiter.reduction === 'number' && Number.isFinite(limiter.reduction) ? -limiter.reduction : 0;
+        if (red > peak.limiterReductionDb) peak.limiterReductionDb = red;
+        // No noise floor on the PEAK: a muted mix must read as exactly silent, and a "below -90 dBFS" claim needs the meter to see that low.
+        if (m > peak.peak) peak = { ...peak, peak: m, peakDb: 20 * Math.log10(m), atPerf: nowPerf() };
         if (m > 0.0001) {
-          const at = nowPerf();
-          peakLog.push({ atPerf: at, peak: m });
+          peakLog.push({ atPerf: nowPerf(), peak: m });
           if (peakLog.length > PEAK_LOG_LIMIT) peakLog.shift();
-          if (m > peak.peak) peak = { peak: m, peakDb: 20 * Math.log10(m), atPerf: at };
         }
       } catch {
         // debug meter only
@@ -241,6 +339,15 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
       return g;
     };
     const buses: Record<Bus, GainNode> = { music: bus(), ambience: bus(), sfx: bus(), ui: bus(), voice: bus() };
+    // The two beds are re-routed through their duck stage: bus -> duck -> master (never bus -> master directly).
+    const duckStage = (b: GainNode): GainNode => {
+      b.disconnect();
+      const d = ctx.createGain();
+      b.connect(d);
+      d.connect(master);
+      return d;
+    };
+    const ducks = { music: duckStage(buses.music), ambience: duckStage(buses.ambience) };
 
     let tap: AnalyserNode | null = null;
     let taps: OnsetTaps | null = null;
@@ -249,7 +356,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
       tap = ctx.createAnalyser();
       tap.fftSize = 2048;
       limiter.connect(tap);
-      startTapMeter(tap);
+      startTapMeter(tap, limiter);
       try {
         // `import.meta.env.DEV` is a build-time constant: in a production bundle this whole branch, and with it the
         // worklet source, is dead code and is dropped.
@@ -259,8 +366,8 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
         taps = null; // debug instrument only
       }
     }
-    const g: Graph = { ctx, buses, master, limiter, tap, taps };
-    applyGains(g);
+    const g: Graph = { ctx, buses, ducks, master, limiter, tap, taps };
+    applyGains(g, false);
     // OS interruption (phone call, iOS audio session, device change): once unlocked, any move out of
     // 'running' re-arms the unlock listeners so the next gesture brings audio back.
     ctx.onstatechange = (): void => {
@@ -286,7 +393,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
     const Ctor = env.AudioContextCtor;
     if (!Ctor) return null;
     const ctx = new Ctor({ latencyHint: 'interactive' });
-    prefs = loadAudioPrefs(env.storage);
+    if (!prefsApplied) prefs = loadAudioPrefs(env.storage);
     graph = buildGraph(ctx);
     return graph;
   }
@@ -430,7 +537,12 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
     },
     applyPrefs(next: AudioPrefs): void {
       prefs = next;
-      if (graph) applyGains(graph);
+      prefsApplied = true;
+      try {
+        if (graph) applyGains(graph, true);
+      } catch {
+        // a level change must never throw into a click handler
+      }
     },
     nowPerf,
     isVisible: visible,
@@ -465,6 +577,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
       src.connect(routeTo(g, bus, gainDb, pan, kind));
       src.start(at);
       noteStart(kind, at, cueId);
+      guardedDuck(g, kind, undefined, at, buf.duration / rate);
       return {
         startCtx: at,
         endCtx: at + buf.duration / rate,
@@ -483,6 +596,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
       const at = Math.max(startCtx, g.ctx.currentTime);
       const handle = renderSynth(g.ctx, id, at, routeTo(g, bus, gainDb, pan, kind));
       noteStart(kind, at, cueId);
+      guardedDuck(g, kind, id, handle.startCtx, handle.endCtx - handle.startCtx);
       return handle;
     },
     backendStats(): BackendStats {
@@ -494,16 +608,32 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
         sampleRate: c ? c.sampleRate : null,
         outputLatencyS: backend.outputLatencyS(),
         muted: prefs.muted,
+        musicDuckDb: graph ? gainDb(graph.ducks.music.gain.value) : 0,
+        ambienceDuckDb: graph ? gainDb(graph.ducks.ambience.gain.value) : 0,
       };
     },
     debugTaps(): OnsetTaps | null {
       return opts.debug && graph ? graph.taps : null;
     },
     masterPeak(): MasterPeak | null {
-      return opts.debug ? { ...peak } : null;
+      if (!opts.debug) return null;
+      const g = graph;
+      const gains: GraphGains | null = g
+        ? {
+            master: g.master.gain.value,
+            music: g.buses.music.gain.value,
+            ambience: g.buses.ambience.gain.value,
+            sfx: g.buses.sfx.gain.value,
+            ui: g.buses.ui.gain.value,
+            voice: g.buses.voice.gain.value,
+            duckMusic: g.ducks.music.gain.value,
+            duckAmbience: g.ducks.ambience.gain.value,
+          }
+        : null;
+      return { ...peak, gains };
     },
     resetMasterPeak(): void {
-      peak = { peak: 0, peakDb: -Infinity, atPerf: null };
+      peak = freshPeak();
       peakLog.length = 0;
     },
     startLog(): Array<{ kind: string; startCtx: number; cueId?: string }> {

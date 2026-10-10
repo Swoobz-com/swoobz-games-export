@@ -79,7 +79,7 @@ function expose(e: Engine, debug: boolean): void {
   const api: Record<string, unknown> = {
     stats: (): AudioEngineStats | null => {
       try {
-        const b = e.web ? e.web.backendStats() : { state: 'none', unlocked: false, decodedBytes: 0, sampleRate: null, outputLatencyS: 0, muted: false };
+        const b = e.web ? e.web.backendStats() : { state: 'none', unlocked: false, decodedBytes: 0, sampleRate: null, outputLatencyS: 0, muted: false, musicDuckDb: 0, ambienceDuckDb: 0 };
         return { ...e.scheduler.stats(), ...(b as BackendStats) };
       } catch {
         return null;

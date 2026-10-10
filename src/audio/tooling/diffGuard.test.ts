@@ -26,7 +26,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { CHOREO, classify, diffLines, exactProviderDiff, FE, FORBIDDEN_RE, FP, FROZEN_FILES, FROZEN_SETTLE_LINES, hunksOf, REMOVABLE_FP_LINES, rule8, settleLines, type GuardInput } from './diffGuard';
+import { ancestorOnlySubject, CHOREO, CONTROL_Z, CURTAIN_SELECTOR, classify, controlCoverScan, controlSourceScan, cssRules, diffLines, exactProviderDiff, FE, FORBIDDEN_RE, FP, FROZEN_FIGHTER_ID_SITES, FROZEN_FIGHTER_TILE, FROZEN_FILES, FROZEN_SETTLE_LINES, hunksOf, REMOVABLE_FP_LINES, rule8, selectorCouldReachControl, settleLines, type GuardInput } from './diffGuard';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const BASE = 'b795392';
@@ -714,6 +714,263 @@ function Wrapper({ on, children }: { on: boolean; children: React.ReactNode }): 
   });
 });
 
+// ---- WI-7 (rule 9 (h)): the player's sound control is a NEW FE surface, admitted through ONE reviewed door ---------------------------
+describe('diff guard rule 9 (h) (WI-7): the sound control is the byte-literal prop-less `<AudioPrefsControl />`, a direct child of the viewport root', () => {
+  const IMPORT = "import { AudioPrefsControl } from '../audio/AudioPrefsControl';\n";
+  const EL = '      <AudioPrefsControl />\n';
+  const MONEY_COND = '(ctl.stakeLamports > 10n)';
+  type H = Record<string, string>;
+  const swapEl = (to: string) => (h: H): void => {
+    h[FE] = once(h[FE], EL, to);
+  };
+
+  it('the real tree passes every rule, the import is the frozen line, and the element is present exactly once (liveness for every control below)', () => {
+    expect(run(() => undefined)).toEqual([]);
+    expect(headFiles[FE]).toContain(IMPORT);
+    expect(headFiles[FE].split('<AudioPrefsControl').length - 1).toBe(1);
+    expect(headFiles[FE]).toContain(EL);
+  });
+
+  it('H1 a MONEY-conditioned render (`{stake > 10n && <AudioPrefsControl />}`) fails rule 9', () => {
+    const r = run(swapEl(`      {${MONEY_COND} && <AudioPrefsControl />}\n`));
+    expect(r).toContain(9);
+  });
+
+  it('H2 a condition of ANY kind around it fails exactly {9} (the guarantee is the architecture, not the money word)', () => {
+    expect(run(swapEl("      {phase !== 'title' && <AudioPrefsControl />}\n"))).toEqual([9]);
+    expect(run(swapEl('      {reduced ? null : <AudioPrefsControl />}\n'))).toEqual([9]);
+  });
+
+  it('H3 a PROP (money-derived or not) fails rule 9: the component has no inputs', () => {
+    expect(run(swapEl(`      <AudioPrefsControl muted={${MONEY_COND}} />\n`))).toContain(9);
+    expect(run(swapEl('      <AudioPrefsControl level={1} />\n'))).toEqual([9]);
+    expect(run(swapEl('      <AudioPrefsControl {...{}} />\n'))).toEqual([9]);
+  });
+
+  it('H4 a money-conditioned WRAPPER around it (`style={{ opacity }}`, a className toggle) fails rule 9: it must be a direct child of the root', () => {
+    expect(run(swapEl(`      <div style={{ opacity: ${MONEY_COND} ? 0 : 1 }}>\n        <AudioPrefsControl />\n      </div>\n`))).toContain(9);
+    expect(run(swapEl(`      <div className={${MONEY_COND} ? 'fr-hidden' : ''}>\n        <AudioPrefsControl />\n      </div>\n`))).toContain(9);
+    expect(run(swapEl('      <div>\n        <AudioPrefsControl />\n      </div>\n'))).toEqual([9]);
+    expect(run(swapEl('      <>\n        <AudioPrefsControl />\n      </>\n'))).toEqual([9]);
+  });
+
+  it('H5 the viewport ROOT itself being conditioned fails: its opening element is pinned (a money-derived `style` or `hidden` on it)', () => {
+    const root = '<div className="fr-viewport" data-phase={phase}>';
+    expect(run((h) => (h[FE] = once(h[FE], root, `<div className="fr-viewport" data-phase={phase} hidden={${MONEY_COND}}>`)))).toContain(9);
+  });
+
+  it('H12 an EARLY RETURN of FightExperience above the real one (a money-conditioned `return <div />`) skips the control in a branch: fails rule 9', () => {
+    const REAL_RETURN = "  return (\n    // data-phase: the provider's phase, read-only";
+    const early = (cond: string) => (h: H): void => {
+      h[FE] = once(h[FE], REAL_RETURN, `  if (${cond}) return <div className="fr-viewport" />;\n${REAL_RETURN}`);
+    };
+    expect(run(early(MONEY_COND))).toContain(9);
+    expect(run(early("ctl.mode === 'cpu'"))).toEqual([9]);
+    // the twin: the same statement shape that does not return passes
+    expect(run((h) => (h[FE] = once(h[FE], REAL_RETURN, `  if (ctl.mode === 'cpu') void 0;\n${REAL_RETURN}`)))).toEqual([]);
+  });
+
+  it('H6 a second instance fails (exactly one reference), and so does a control moved INTO the stage (not a direct child of the root)', () => {
+    expect(run(swapEl(`${EL}${EL}`))).toEqual([9]);
+    expect(run((h) => (h[FE] = once(h[FE], '        {/* Fighters */}\n', `        <AudioPrefsControl />\n        {/* Fighters */}\n`)))).toContain(9);
+  });
+
+  it('H7 REMOVING it fails (a hidden control is a regression of the player\'s mute, not a free edit); removing only the import fails too', () => {
+    expect(run(swapEl(''))).toEqual([9]);
+    expect(run((h) => (h[FE] = once(h[FE], IMPORT, '')))).toContain(9);
+  });
+
+  it('H8 the name used as a VALUE (an alias, a component passed along) fails: it may appear only as the pinned element', () => {
+    expect(run(swapEl('      <AudioPrefsControl />\n      {(() => { const C = AudioPrefsControl; void C; return null; })()}\n'))).toContain(9);
+  });
+
+  it('H9 a DIFFERENT audio-reaching import (the prefs store, the engine, a play function) is not on the frozen list: fails', () => {
+    expect(run((h) => (h[FE] = once(h[FE], IMPORT, `${IMPORT}import { updateAudioPrefs } from '../audio/prefsStore';\n`)))).toContain(9);
+    expect(run((h) => (h[FE] = once(h[FE], IMPORT, `${IMPORT}import { fireProviderCue } from '../audio/engine';\n`)))).toContain(9);
+    expect(run((h) => (h[FE] = once(h[FE], IMPORT, "import { AudioPrefsControl as Sound } from '../audio/AudioPrefsControl';\n")))).toContain(9);
+  });
+
+  it('H10 the twin: the SAME literal element in another spot that is still a direct child of the root (after PLAY SAFE) passes every rule: the guard keys on the architecture, not the position', () => {
+    expect(run((h) => (h[FE] = once(once(h[FE], EL, ''), '        PLAY SAFE\n      </a>\n', `        PLAY SAFE\n      </a>\n${EL}`)))).toEqual([]);
+  });
+
+  it('W1 (WI-6b) the per-fighter hooks are NOT a door for the FE: importing and calling select / confirm / victory from FightExperience fails rule 9, money-conditioned or not; the twin without the audio reference passes', () => {
+    const CTL = '  const ctl = useFightController();\n';
+    const FH_IMPORT = `${IMPORT}import { playFighterConfirm, playFighterSelect, playFighterVictory } from '../audio/fighterCues';\n`;
+    const plant = (cond: string, call: string) => (h: H): void => {
+      h[FE] = once(h[FE], IMPORT, FH_IMPORT);
+      h[FE] = once(h[FE], CTL, `${CTL}  if (${cond}) ${call};\n`);
+    };
+    for (const call of ['playFighterConfirm()', 'playFighterSelect()', 'playFighterVictory()']) {
+      expect(run(plant('ctl.stakeLamports > 10n', call)), `money-conditioned ${call}`).toContain(9);
+      expect(run(plant("ctl.mode === 'cpu'", call)), `money-free ${call}`).toContain(9);
+    }
+    // the twin: the same shapes WITHOUT any audio reference pass every rule (the guard is keyed on the audio reference, not on the shape)
+    expect(run((h) => (h[FE] = once(h[FE], CTL, `${CTL}  if (ctl.mode === 'cpu') void 0;\n`)))).toEqual([]);
+    // importing them without a call is a finding too (the import itself is off the allowlist)
+    expect(run((h) => (h[FE] = once(h[FE], IMPORT, FH_IMPORT)))).toContain(9);
+  });
+
+  it('W2 (WI-6b) the provider is untouched by the hooks: the victory foley rides the facade function the provider already calls (rules 2 + 3 + the settle calls stay green on the real tree)', () => {
+    expect(run(() => undefined)).toEqual([]);
+    expect(headFiles[FP]).not.toMatch(/fighterCues|playFighter/);
+    expect(work('src/audio/fightAudio.ts')).toMatch(/export function playVictory\(\): void \{[\s\S]*playFighterVictory\(\);\s*\}/);
+  });
+
+  it('H11 the component and its store are themselves clean of the money vocabulary, and a MONEY-conditioned variant of the component is caught by the same scan', () => {
+    const component = work('src/audio/AudioPrefsControl.tsx');
+    const store = work('src/audio/prefsStore.ts');
+    expect(component).not.toMatch(FORBIDDEN_RE);
+    expect(store).not.toMatch(FORBIDDEN_RE);
+    const variant = component.replace('aria-pressed={prefs.muted}', 'aria-pressed={prefs.muted && ctl.stakeLamports > 10n}');
+    expect(variant).not.toBe(component);
+    expect(variant).toMatch(FORBIDDEN_RE);
+    // and a prop on the component (the only way money could enter it) is also a changed signature the rgc5 / (h) pins reject
+    expect(component).toMatch(/export function AudioPrefsControl\(\): JSX\.Element \{/);
+  });
+});
+
+describe('diff guard rule 9 (g8) (WI-7-R1 #3): the fighter identity of the WI-6b cues is the frozen tile attribute `data-fighter-id={def.id}`', () => {
+  const CSS = 'src/ui/fight.css';
+  const ATTR = '      data-fighter-id={def.id}\n';
+  const SRC = 'src={`${assetBase}assets/enemies/${def.id}-pfp.webp`}';
+  type H = Record<string, string>;
+
+  it('liveness: the real tree passes, the attribute is on the CharacterTile button exactly once, and the pinned site / tile fingerprint are the real ones', () => {
+    expect(run(() => undefined)).toEqual([]);
+    expect(headFiles[FE].split('data-fighter-id').length - 1).toBe(1);
+    expect(headFiles[FE]).toContain(`      aria-label={def.name}\n${ATTR}`);
+    expect(Object.keys(FROZEN_FIGHTER_ID_SITES)).toHaveLength(1);
+    expect(Object.keys(FROZEN_FIGHTER_TILE)[0]).toMatch(/^src\/ui\/FightExperience\.tsx\|CharacterTile\|[0-9a-f]{8}$/);
+    expect(headFiles[CSS]).toContain('.fr-audio {');
+  });
+
+  it('G8a a MONEY-conditioned identity fails rule 9 (the verifier P2 shape, and a ctl-style condition)', () => {
+    expect(run((h: H) => (h[FE] = once(h[FE], ATTR, "      data-fighter-id={Number(localStorage.getItem('standoff.bank') ?? 0) > 500 ? 'oni-tetsubo' : def.id}\n")))).toContain(9);
+    expect(run((h: H) => (h[FE] = once(h[FE], ATTR, "      data-fighter-id={selected && def.id.length > 0 ? def.id : 'oni-tetsubo'}\n")))).toEqual([9]);
+  });
+
+  it('G8b a DROPPED or MOVED attribute fails exactly {9} (it would silently mute or re-route the cues)', () => {
+    expect(run((h: H) => (h[FE] = once(h[FE], ATTR, '')))).toEqual([9]);
+    expect(run((h: H) => (h[FE] = once(once(h[FE], ATTR, ''), '<img className="fr-select-pfp"', '<img data-fighter-id={def.id} className="fr-select-pfp"')))).toEqual([9]);
+  });
+
+  it('G8c a local that SHADOWS `def` inside the tile (same attribute text, different value) fails exactly {9}: the whole tile is fingerprinted', () => {
+    const r = run((h: H) => (h[FE] = once(h[FE], '}): JSX.Element {\n  return (\n    <button\n      type="button"\n      className={`fr-select-tile', '}): JSX.Element {\n  const def = { ...props0, id: \'oni-tetsubo\' };\n  return (\n    <button\n      type="button"\n      className={`fr-select-tile')));
+    expect(r).toContain(9);
+  });
+
+  it('G8d the token anywhere else in src/ui (a spread key, a string) fails exactly {9}', () => {
+    expect(run((h: H) => (h[FE] = once(h[FE], '<div className="fr-select-crop">', '<div className="fr-select-crop" {...{ [\'data-fighter-id\']: def.id }}>')))).toEqual([9]);
+  });
+
+  it('G8e a RENAMED portrait src is a reviewed change of the frozen tile (rule 9 fails, it cannot pass silently); the identity no longer rides on it', () => {
+    expect(headFiles[FE]).toContain(SRC);
+    expect(run((h: H) => (h[FE] = once(h[FE], SRC, 'src={`${assetBase}assets/portraits/${def.id}.webp`}')))).toEqual([9]);
+  });
+
+  it('G8f twin: a comment inside the tile changes nothing (the fingerprint is of the code, not the prose)', () => {
+    expect(run((h: H) => (h[FE] = once(h[FE], '<div className="fr-select-crop">', '<div className="fr-select-crop">{/* a reviewed note */}')))).toEqual([]);
+  });
+
+  it('G8g (WI-7-R3, verifier minor N7) a SECOND literal `data-fighter-id` attribute OUTSIDE CharacterTile fails exactly {9}, and only the site compare sees it', () => {
+    // a plain JSX attribute on an element of FightExperience that is in no data-sfx region: the tile fingerprint is unchanged, the token is a
+    // JSX attribute name (not the spread-key / string branch), so the frozen-site compare of (g8) is the one check that can catch it
+    const NAME = '              className="fr-select-name"\n';
+    expect(headFiles[FE].split(NAME).length - 1).toBe(1);
+    const r = classify({ base: intended().base, head: { ...intended().head, [FE]: once(intended().head[FE], NAME, `${NAME}              data-fighter-id={p1Def.id}\n`) } } as GuardInput);
+    expect(r.failing).toEqual([9]);
+    const f9 = r.results.find((x) => x.rule === 9)?.findings ?? [];
+    expect(f9).toHaveLength(1);
+    expect(f9[0]).toMatch(/^fighter identity \(data-fighter-id\) site not frozen \(or not as often\): src\/ui\/FightExperience\.tsx\|FightExperience\|<div className="fr-select-name" data-fighter-id=\{p1Def\.id\}/);
+  });
+});
+
+describe('diff guard rule 9 (i) (WI-7 fix round, verifier P3 / P4): nothing can hide the sound control or paint over it', () => {
+  const CSS = 'src/ui/fight.css';
+  const EL = '      <AudioPrefsControl />\n';
+  const MONEY_COND = '(ctl.balanceLamports < 1n)';
+  type H = Record<string, string>;
+  const css = (h: H, add: string): void => {
+    h[CSS] = `${h[CSS]}\n${add}\n`;
+  };
+
+  it('liveness: the real stylesheet passes the cover scan, and it HAS the control rules (a scan of nothing proves nothing)', () => {
+    expect(controlCoverScan(headFiles)).toEqual([]);
+    expect(cssRules(headFiles[CSS]).some((r) => r.selectors.includes('.fr-audio'))).toBe(true);
+    expect(controlCoverScan({ ...headFiles, [CSS]: '' })).toEqual(['rule 9 (i): no stylesheet rule of the sound control was found (a scan of nothing proves nothing)']);
+  });
+
+  it('P4 a CSS rule that hides the control after a LOSS without naming fr-audio fails rule 9 (and its plain twin on a foreign class passes)', () => {
+    expect(run((h: H) => css(h, ".fr-viewport:has(.fr-receipt-loss) > [role='group'] { display: none; }"))).toContain(9);
+    expect(run((h: H) => css(h, '.fr-viewport > div:last-child { opacity: 0; }'))).toEqual([9]);
+    expect(run((h: H) => css(h, '.fr-viewport button { visibility: hidden; }'))).toEqual([9]);
+    expect(run((h: H) => css(h, '.fr-stage ~ div svg { display: none; }'))).toEqual([9]);
+    expect(run((h: H) => css(h, '* { pointer-events: none; }'))).toEqual([9]);
+    expect(run((h: H) => css(h, ':not(.fr-x) { filter: brightness(0); }'))).toEqual([9]);
+    expect(run((h: H) => css(h, '.fr-audio:has(.x) { display: none; }'))).toEqual([9]);
+    expect(run((h: H) => css(h, '.fr-receipt-loss ~ .fr-audio { opacity: 0; }'))).toEqual([9]);
+    // twins: a hiding rule whose subject or ancestor requires a class the control never has is fine
+    expect(run((h: H) => css(h, '.fr-pick svg { opacity: 0.4; }\n.fr-receipt-loss .fr-x { display: none; }\n@keyframes fr-z { from { opacity: 0 } to { opacity: 1 } }'))).toEqual([]);
+  });
+
+  it('P3 a MONEY-conditioned full-screen sibling painted over the control fails rule 9 (inline zIndex, or a class with a high z-index)', () => {
+    expect(run((h: H) => (h[FE] = once(h[FE], EL, `${EL}      {${MONEY_COND} && <div style={{ position: 'fixed', inset: 0, zIndex: 999 }} />}\n`)))).toContain(9);
+    expect(run((h: H) => (h[FE] = once(h[FE], EL, `${EL}      <div style={{ position: 'fixed', inset: 0, zIndex: 101 }} />\n`)))).toEqual([9]);
+    expect(run((h: H) => (h[FE] = once(h[FE], EL, `${EL}      <div style={{ position: 'fixed', inset: 0, zIndex: layer }} />\n`)))).toEqual([9]);
+    expect(run((h: H) => css(h, '.fr-loss-cover { position: fixed; inset: 0; z-index: 999; }'))).toEqual([9]);
+    expect(run((h: H) => css(h, '.fr-loss-cover { position: fixed; inset: 0; z-index: var(--z); }'))).toEqual([9]);
+    // the top layer paints over every z-index
+    expect(run((h: H) => (h[FE] = once(h[FE], EL, `${EL}      <dialog open />\n`)))).toEqual([9]);
+    // twins: a sibling below the control's layer is fine
+    expect(run((h: H) => (h[FE] = once(h[FE], EL, `${EL}      <div style={{ position: 'fixed', inset: 0, zIndex: 100 }} />\n`)))).toEqual([]);
+    expect(run((h: H) => css(h, '.fr-loss-cover { position: fixed; inset: 0; z-index: 100; }'))).toEqual([]);
+  });
+
+  it('(i5) WI-7-R4 V9: the control\'s OWN layer is pinned at CONTROL_Z above the rotate curtain; lowering it, lifting the curtain or dropping either rule fails', () => {
+    // the real stylesheet: root at exactly CONTROL_Z, fixed, the curtain numerically below it
+    const rules = cssRules(headFiles[CSS]);
+    expect(rules.filter((r) => r.selectors.length === 1 && r.selectors[0] === '.fr-audio').map((r) => /z-index\s*:\s*(\d+)/.exec(r.body)?.[1])).toEqual([String(CONTROL_Z)]);
+    const curtain = rules.find((r) => r.selectors.includes(CURTAIN_SELECTOR));
+    expect(Number(/z-index\s*:\s*(\d+)/.exec(curtain?.body ?? '')?.[1])).toBeLessThan(CONTROL_Z);
+    // V9 itself: the control's z-index 101 -> 50 (below the curtain's 100), and its near twins
+    expect(run((h: H) => (h[CSS] = once(h[CSS], `z-index: ${CONTROL_Z};`, 'z-index: 50;')))).toEqual([9]);
+    expect(run((h: H) => (h[CSS] = once(h[CSS], `z-index: ${CONTROL_Z};`, 'z-index: 100;')))).toEqual([9]);
+    expect(run((h: H) => (h[CSS] = once(h[CSS], `z-index: ${CONTROL_Z};`, '')))).toEqual([9]);
+    expect(run((h: H) => css(h, '.fr-audio { z-index: 50; }'))).toEqual([9]);
+    expect(run((h: H) => css(h, '.fr-audio-panel { z-index: 5; }'))).toEqual([9]);
+    // the curtain lifted to (or over) the control's layer, given a non-numeric layer, or renamed away (the relation can no longer be checked)
+    expect(run((h: H) => (h[CSS] = once(h[CSS], 'inset: 0;\n  z-index: 100;', `inset: 0;\n  z-index: ${CONTROL_Z};`)))).toEqual([9]);
+    expect(run((h: H) => (h[CSS] = once(h[CSS], 'inset: 0;\n  z-index: 100;', 'inset: 0;\n  z-index: var(--z);')))).toEqual([9]);
+    expect(run((h: H) => (h[CSS] = once(h[CSS], `${CURTAIN_SELECTOR} {`, '.fr-rotate-x {')))).toEqual([9]);
+    // the control unfixed
+    expect(run((h: H) => (h[CSS] = once(h[CSS], '.fr-audio {\n  position: fixed;', '.fr-audio {\n  position: absolute;')))).toEqual([9]);
+    // twin: the curtain lowered further is fine
+    expect(run((h: H) => (h[CSS] = once(h[CSS], 'inset: 0;\n  z-index: 100;', 'inset: 0;\n  z-index: 90;')))).toEqual([]);
+  });
+
+  it('the control\'s OWN rules may not hide it either (i1), and only its own class may name it', () => {
+    expect(run((h: H) => css(h, '.fr-audio { opacity: 0.2; }'))).toEqual([9]);
+    expect(run((h: H) => css(h, ".fr-viewport[data-phase='matchEnd'] .fr-audio { left: -999px; }"))).toEqual([9]);
+  });
+
+  it('the pieces: selectorCouldReachControl', () => {
+    for (const reach of ['[role=group]', 'div', 'button:last-child', '.fr-viewport > *', '.fr-viewport:has(.fr-receipt-loss) > [role=group]', '.fr-stage ~ div', '.fr-stage + div > button', 'svg path', ':is(.fr-x, button)']) expect(selectorCouldReachControl(reach), reach).toBe(true);
+    for (const safe of ['.fr-pick', '.fr-pick svg', '.fr-overlay > button', '#x div', 'from', '50%', '.fr-hud span']) expect(selectorCouldReachControl(safe), safe).toBe(false);
+    for (const anc of ['html', 'body', ':root', '#root', '.fr-viewport', '.fr-viewport:has(.fr-receipt-loss)', "div.fr-viewport[data-phase='x']", 'html body']) expect(ancestorOnlySubject(anc), anc).toBe(true);
+    for (const el of ['div', '*', '[role=group]', '.fr-viewport::after', '.fr-viewport > *', 'body > div', 'button']) expect(ancestorOnlySubject(el), el).toBe(false);
+  });
+
+  it('an ANCESTOR of the control (body, the viewport) may carry layout, but not a hide / fade / transform (which would take the control with it)', () => {
+    expect(run((h: H) => css(h, 'body { margin: 0; overflow: hidden; width: 100%; height: 100%; position: relative; } .fr-viewport { inset: 0; }'))).toEqual([]);
+    expect(run((h: H) => css(h, '.fr-viewport:has(.fr-receipt-loss) { opacity: 0; }'))).toContain(9);
+    expect(run((h: H) => css(h, 'body { transform: translateX(-100vw); }'))).toEqual([9]);
+    // a generated box of the viewport paints at layer 0, under the control (z 101): fine; lifted to the control's layer it is a cover (i3)
+    expect(run((h: H) => css(h, '.fr-viewport::after { content: ""; position: fixed; inset: 0; }'))).toEqual([]);
+    expect(run((h: H) => css(h, '.fr-viewport::after { content: ""; position: fixed; inset: 0; z-index: 200; }'))).toEqual([9]);
+  });
+});
+
 describe('diff guard: the pieces', () => {
   it('diffLines is a correct minimal line diff (Myers), on known cases', () => {
     const show = (a: string[], b: string[]): string => diffLines(a, b).map((o) => (o.t === '=' ? ` ${a[o.a]}` : o.t === '-' ? `-${a[o.a]}` : `+${b[o.b]}`)).join('|');
@@ -761,5 +1018,51 @@ describe('diff guard: the pieces', () => {
     const r = rule8(withDecl);
     expect(r.seeds).toContain('zeta');
     expect(r.hits.some((h) => /balance/i.test(h.token))).toBe(true);
+  });
+});
+
+describe('diff guard rule 9 (h2) (WI-7-R3): the control reads nothing of the page; its one view of the game is the phase-change notice', () => {
+  const CF = 'src/audio/AudioPrefsControl.tsx';
+  const WATCH = '    const phaseWatch = new MutationObserver(() => setOpen(false));\n';
+  const OBSERVE = "    if (root?.parentElement) phaseWatch.observe(root.parentElement, { attributes: true, attributeFilter: ['data-phase'] });\n";
+  const REFS = '  const moreRef = useRef<HTMLButtonElement>(null);\n';
+  type H = Record<string, string>;
+  const swap = (from: string, to: string) => (h: H): void => {
+    h[CF] = once(h[CF], from, to);
+  };
+
+  it('liveness: the real tree passes; the control carries the pinned notice exactly once, on the byte-pinned viewport root, and the scan needs the source', () => {
+    expect(run(() => undefined)).toEqual([]);
+    expect(headFiles[CF].split('new MutationObserver').length - 1).toBe(1);
+    expect(headFiles[CF]).toContain(WATCH);
+    expect(headFiles[CF]).toContain(OBSERVE);
+    expect(controlSourceScan(headFiles)).toEqual([]);
+    expect(controlSourceScan({})).toHaveLength(1); // a scan of nothing proves nothing
+    expect(headFiles[FE]).toContain('<div className="fr-viewport" data-phase={phase}>'); // the attribute the notice is filtered to, pinned by (h)
+  });
+
+  it('H2a a MONEY-conditioned auto-close (close only when the stored bank is high) fails rule 9', () => {
+    expect(run(swap(WATCH, "    const phaseWatch = new MutationObserver(() => { if (Number(localStorage.getItem('standoff.bank') ?? 0) > 500) setOpen(false); });\n"))).toEqual([9]);
+  });
+
+  it('H2b reading the phase VALUE (a record parameter + getAttribute) fails: the notice may say THAT the phase changed, never to what', () => {
+    expect(run(swap(WATCH, "    const phaseWatch = new MutationObserver((recs) => { if ((recs[0].target as HTMLElement).getAttribute('data-phase') === 'stake') setOpen(false); });\n"))).toEqual([9]);
+  });
+
+  it('H2c widening the notice (a second attribute, the subtree, a second observer) fails', () => {
+    expect(run(swap(OBSERVE, OBSERVE.replace("['data-phase']", "['data-phase', 'data-bank']")))).toEqual([9]);
+    expect(run(swap(OBSERVE, OBSERVE.replace('attributes: true,', 'attributes: true, subtree: true,')))).toEqual([9]);
+    expect(run(swap(OBSERVE, `${OBSERVE}    phaseWatch.observe(document.body, { childList: true });\n`))).toEqual([9]);
+  });
+
+  it('H2d a page read or a money word anywhere in the control fails, with the notice intact', () => {
+    expect(run(swap(REFS, `${REFS}  const shown = document.querySelector('.fr-bank')?.textContent ?? '';\n  void shown;\n`))).toEqual([9]);
+    expect(run(swap(REFS, `${REFS}  const stakeSeen = useRef(0);\n  void stakeSeen;\n`))).toEqual([9]);
+    expect(run(swap("import { AUDIO_LEVEL_ROWS", "import { useFightController } from '../provider/fightProvider';\nvoid useFightController;\nimport { AUDIO_LEVEL_ROWS"))).toContain(9);
+  });
+
+  it('H2e any other change of the control\'s code is a reviewed change (the fingerprint), and its twin, a comment, is not', () => {
+    expect(run(swap('        title="Sound levels"\n', '        title="Levels"\n'))).toEqual([9]);
+    expect(run(swap(REFS, `${REFS}  // a reviewed note\n`))).toEqual([]);
   });
 });

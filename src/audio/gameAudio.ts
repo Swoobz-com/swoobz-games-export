@@ -22,6 +22,12 @@
 //                                   it, and it could be decoupled from the highlight). The diff guard's rule 9 pins every data-sfx,
 //                                   aria-pressed and highlight-class site in src/ui (and bans audio APIs outside src/audio).
 //
+// WI-6b (the per-fighter identity hooks, fighterCues.ts) rides the same two derivations, adding no door:
+//   select    the SAME highlight transition also sounds the highlighted fighter's select hook, once (a tile of the fighter grid names its
+//             fighter by its portrait file; the audio layer remembers who is highlighted, the provider is never asked);
+//   confirm   the view's phase leaving 'charSelect' forward (not Back) sounds that fighter's confirm hook, once.
+// The third hook, the fighter's victory foley, sounds from the provider's existing victory point (playVictory()), not from here.
+//
 // The exchange's impact layers do NOT come through here: they are scheduled from the ExchangeConductor's video-anchored beat times
 // by useExchangeAudio (the second, frozen entry on the rule-9 allowlist, closed argument type), because only the conductor knows
 // when a contact frame is on screen. That is a time source, not a value source: its argument is a conductor and two fighter ids.
@@ -29,8 +35,9 @@
 // RG-C5: the tick is the zero-parameter facade call playPickTick(), at its module-const level and timing; nothing about any amount
 // can reach it (the view has none), and it sounds the same on every selection.
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { playPickTick } from './fightAudio';
+import { FIGHTER_ID_ATTR, fighterIdFromTileAttr, noteLocalFighter, playFighterConfirm, playFighterSelect } from './fighterCues';
 
 /** The provider's phases (mirrors `Phase` of src/provider/fightProvider.ts; rgc5Audio (d') pins the two equal, both directions).
  *  Declared here because src/audio may not import the provider (rgc5 (b): no audio -> provider edge). One member is the NAME of the
@@ -97,6 +104,8 @@ export interface SelectionChange {
   /** WI-5b-R7 ruling 2: the element is a TILE, i.e. a BUTTON rendered directly in its region (what the frozen `<CharacterTile/>` /
    *  `<ArenaTile/>` call sites render). Any other element gaining the class (a ghost span, a nested node) never sounds. */
   readonly tile: boolean;
+  /** WI-6b: the fighter the tile names (its frozen `data-fighter-id`, WI-7-R1 #3), null for any other tile (an arena tile, a mystery tile). Optional: absent = none. */
+  readonly fighter?: string | null;
 }
 
 const tokens = (c: string | null): Set<string> => new Set((c ?? '').split(/\s+/).filter(Boolean));
@@ -114,9 +123,33 @@ export function cuesForSelection(changes: readonly SelectionChange[]): Array<() 
     const gained = Object.entries(SELECTION_HIGHLIGHTS).some(([hl, base]) => after.has(hl) && after.has(base) && !before.has(hl));
     if (!gained) continue;
     const play = Object.prototype.hasOwnProperty.call(SFX_CUES, c.region) ? SFX_CUES[c.region] : undefined;
-    if (play) out.push(play);
+    if (play) {
+      out.push(play);
+      // WI-6b: a fighter tile gaining the highlight also names the highlighted fighter and sounds ITS select hook (once per selection)
+      const fighter = typeof c.fighter === 'string' && c.fighter !== '' ? c.fighter : null;
+      if (fighter !== null) {
+        out.push(() => {
+          noteLocalFighter(fighter);
+          playFighterSelect();
+        });
+      }
+    }
   }
   return out;
+}
+
+/** The phases the select screen's Back returns to. Leaving the select screen for any OTHER phase is leaving it forward (the confirm). */
+export const SELECT_BACK_PHASES: readonly AudioPhase[] = Object.freeze(['mode', 'campaignMap'] as const);
+
+/** WI-6b: which phase transitions CONFIRM the fighter selection: the select screen left forward (its Back goes to SELECT_BACK_PHASES). */
+export function confirmsSelection(from: AudioPhase | null, to: AudioPhase): boolean {
+  return from === 'charSelect' && to !== 'charSelect' && !SELECT_BACK_PHASES.includes(to);
+}
+
+/** WI-6b: the fighter a root's highlighted tile shows (the initial selection is on screen before any highlight CHANGES), null when none. */
+export function selectedFighterIn(root: { querySelector(sel: string): { getAttribute(name: string): string | null } | null }): string | null {
+  const tile = root.querySelector('.fr-select-tile.fr-select-selected');
+  return fighterIdFromTileAttr(tile?.getAttribute(FIGHTER_ID_ATTR) ?? null);
 }
 
 /** The slice of a MutationRecord this module reads (so the mapping is node-testable with plain objects). */
@@ -177,7 +210,8 @@ export function selectionChangesFrom(records: readonly RecordLike[], styleOf: St
     const visible = boxed && region !== null && browserSays && opaque(el, styleOf);
     // WI-5b-R7: only a BUTTON rendered DIRECTLY in its region is a tile (the frozen call sites render exactly that)
     const tile = region !== null && String(el.tagName ?? '').toUpperCase() === 'BUTTON' && el.parentElement === region;
-    out.push({ region: region ? region.getAttribute(SFX_ATTR) : null, oldClass: r.oldValue, newClass: el.getAttribute(HIGHLIGHT_ATTR), visible, tile });
+    const fighter = tile ? fighterIdFromTileAttr(el.getAttribute(FIGHTER_ID_ATTR)) : null;
+    out.push({ region: region ? region.getAttribute(SFX_ATTR) : null, oldClass: r.oldValue, newClass: el.getAttribute(HIGHLIGHT_ATTR), visible, tile, fighter });
   }
   return out;
 }
@@ -188,6 +222,13 @@ export function selectionChangesFrom(records: readonly RecordLike[], styleOf: St
  */
 export function useGameAudio(view: AudioView): void {
   const selecting = view.phase === 'charSelect';
+  // WI-6b confirm: the phase LEAVING the select screen forward. The previous phase lives in a ref; it is updated on every phase change.
+  const lastPhase = useRef<AudioPhase | null>(null);
+  useEffect(() => {
+    const from = lastPhase.current;
+    lastPhase.current = view.phase;
+    if (confirmsSelection(from, view.phase)) playFighterConfirm();
+  }, [view.phase]);
   useEffect(() => {
     if (!selecting || typeof MutationObserver === 'undefined' || typeof document === 'undefined' || !document.body) return undefined;
     let observer: MutationObserver | null = null;
@@ -210,6 +251,9 @@ export function useGameAudio(view: AudioView): void {
       // ONLY the frozen regions (rule 9 pins them), never the whole document: a selection outside them cannot sound
       for (const region of Array.from(document.querySelectorAll(`[${SFX_ATTR}]`))) {
         observer.observe(region, { subtree: true, attributes: true, attributeFilter: [HIGHLIGHT_ATTR], attributeOldValue: true });
+        // the highlight already on screen when the select screen opens is a selection too (no change event names it)
+        const initial = selectedFighterIn(region);
+        if (initial !== null) noteLocalFighter(initial);
       }
     } catch {
       observer = null;

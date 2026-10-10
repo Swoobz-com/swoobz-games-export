@@ -855,6 +855,11 @@ export function rule8(feText: string): ClosureReport {
 //       name `data-sfx` on an intrinsic element with no spread attribute, whose initializer is a STRING LITERAL naming a frozen cue
 //       (FROZEN_SFX_CUES), and there are exactly FROZEN_SFX_SITES of them. FE may not write DOM attributes at all (setAttribute,
 //       setAttributeNS, toggleAttribute, removeAttribute, dataset), so no attribute the audio layer reads can be set off the JSX.
+//   (h) THE CONTROL (WI-7). The player's sound control is `<AudioPrefsControl />` (src/audio/AudioPrefsControl.tsx): imported by the frozen
+//       line, referenced exactly once, as that byte-literal prop-less self-closing element, a DIRECT child (no `{cond && ...}`, no fragment, no
+//       wrapper) of the byte-literal viewport root `<div className="fr-viewport" data-phase={phase}>` that `FightExperience` returns. The
+//       component has no inputs, so nothing the game knows can reach it; no condition, prop, wrapper or early `return` of FightExperience can hide,
+//       dim or vary it (that root is its only own return).
 //   (f) NO SIDE DOOR. No `<audio>` element; no AudioContext / webkitAudioContext / HTMLAudioElement / Audio / Howl / __standoffAudio
 //       token; no element access on window / globalThis / self. The debug probe's import graph is exactly FROZEN_PROBE_GRAPH (it can
 //       never reach a module that makes a sound).
@@ -862,8 +867,10 @@ export function rule8(feText: string): ClosureReport {
 
 export const FROZEN_PACKAGES = Object.freeze(['react']);
 /** spec -> the exact (whitespace-normalised) import line, and how its names may be used. */
-export const FROZEN_AUDIO_IMPORTS: Readonly<Record<string, { line: string; use: 'hook' | 'exchange' | 'free' }>> = Object.freeze({
+export const FROZEN_AUDIO_IMPORTS: Readonly<Record<string, { line: string; use: 'hook' | 'exchange' | 'free' | 'control' }>> = Object.freeze({
   '../audio/gameAudio': { line: "import { toAudioView, useGameAudio } from '../audio/gameAudio';", use: 'hook' },
+  // WI-7: the prop-less sound control; its one reference is pinned by (h) below
+  '../audio/AudioPrefsControl': { line: "import { AudioPrefsControl } from '../audio/AudioPrefsControl';", use: 'control' },
   './useExchangeAudio': { line: "import { useExchangeAudio, type FighterId } from './useExchangeAudio';", use: 'exchange' },
   // the provider: its own sound calls are frozen line-by-line by rules 2-3; FE takes its controller and three timing consts
   '../provider/fightProvider': { line: "import { RESOLVE_HIT_MS, RESOLVE_KO_MS, RESOLVE_MS, useFightController } from '../provider/fightProvider';", use: 'free' },
@@ -873,6 +880,9 @@ export const FROZEN_AUDIO_IMPORTS: Readonly<Record<string, { line: string; use: 
 export const HOOK_STATEMENT = 'useGameAudio(toAudioView(ctl));';
 export const EXCHANGE_STATEMENT = 'const stopAudio = useExchangeAudio({ conductor, p1Id: p1Def.id as FighterId, p2Id: p2Def.id as FighterId });';
 export const CTL_DECL = 'ctl = useFightController()';
+/** (h) WI-7: the one allowed reference to the sound control, and the one element it may be a direct child of. */
+export const CONTROL_ELEMENT = '<AudioPrefsControl />';
+export const CONTROL_PARENT = '<div className="fr-viewport" data-phase={phase}>';
 export const FROZEN_PROBE_GRAPH = Object.freeze(['src/audio/debug/debugFlags.ts', 'src/audio/debug/syncProbe.ts', 'src/fight/choreoConsts.ts']);
 /** The fields toAudioView reads: no FE statement may write one. */
 export const AUDIO_SOURCE_FIELDS = Object.freeze(['phase', 'mode', 'playerPick', 'locked']);
@@ -1044,6 +1054,42 @@ export function rule9(feText: string, files: Readonly<Record<string, string | nu
     } else exchStmt = stmt;
   }
 
+  // (h) the control: exactly one reference, the byte-literal prop-less element, a direct child of the viewport root FightExperience returns
+  const controlRefs = allIds.filter((id) => {
+    if (insideImport(id)) return false;
+    const o = importOf(id);
+    return !!o && audioImports.get(o.decl)?.spec === '../audio/AudioPrefsControl';
+  });
+  let controlEl: ts.Node | null = null;
+  const controlImported = [...audioImports.values()].some((v) => v.spec === '../audio/AudioPrefsControl');
+  if (controlImported && controlRefs.length !== 1) out.push(`AudioPrefsControl is referenced ${controlRefs.length} time(s); the ruling demands exactly one \`${CONTROL_ELEMENT}\``);
+  if (!controlImported) out.push(`the sound control import is missing: \`${FROZEN_AUDIO_IMPORTS['../audio/AudioPrefsControl'].line}\``);
+  for (const id of controlRefs) {
+    const el = id.parent;
+    if (!ts.isJsxSelfClosingElement(el) || el.tagName !== id || normCall(el.getText(sf)) !== normCall(CONTROL_ELEMENT)) {
+      out.push(`${at(id)}: the sound control is not the byte-literal prop-less element \`${CONTROL_ELEMENT}\`: ${txt(el)}`);
+      continue;
+    }
+    const root = el.parent;
+    let up: ts.Node | undefined = root?.parent;
+    while (up && ts.isParenthesizedExpression(up)) up = up.parent;
+    const fn = up && ts.isReturnStatement(up) && ts.isBlock(up.parent) ? up.parent.parent : undefined;
+    const rootOk = !!root && ts.isJsxElement(root) && normCall(root.openingElement.getText(sf)) === normCall(CONTROL_PARENT) && !!fn && ts.isFunctionDeclaration(fn) && fn.name?.text === 'FightExperience';
+    // FightExperience has exactly ONE return of its own (nested functions excluded): an early `return` above it would skip the control in a branch
+    const ownReturns = (n: ts.Node, depth = 0): number => {
+      let c = ts.isReturnStatement(n) ? 1 : 0;
+      ts.forEachChild(n, (k) => {
+        if (!ts.isFunctionLike(k)) c += ownReturns(k, depth + 1);
+      });
+      return c;
+    };
+    if (rootOk && fn && ts.isFunctionDeclaration(fn) && fn.body && ownReturns(fn.body) !== 1) {
+      out.push(`${at(el)}: FightExperience has ${ownReturns(fn.body)} return statements of its own; the control's root must be the ONE return (an early return skips the control in a branch)`);
+    }
+    if (!rootOk) out.push(`${at(el)}: \`${CONTROL_ELEMENT}\` is not a direct child of the viewport root \`${CONTROL_PARENT}\` that FightExperience returns (a condition, a wrapper or a fragment around it can hide or vary it): ${txt(el.parent ?? el)}`);
+    else controlEl = el;
+  }
+
   // (b) every reference to an audio-reaching import, against its entry's allowed place
   const within = (n: ts.Node, root: ts.Node | null): boolean => {
     if (!root) return false;
@@ -1062,6 +1108,7 @@ export function rule9(feText: string, files: Readonly<Record<string, string | nu
     }
     if (entry.allowed.use === 'hook' && !within(id, hookStmt)) out.push(`${at(id)}: '${id.text}' may appear only inside \`${HOOK_STATEMENT}\`: ${txt(id.parent)}`);
     if (entry.allowed.use === 'exchange' && !within(id, exchStmt)) out.push(`${at(id)}: '${id.text}' may appear only inside the exchange statement: ${txt(id.parent)}`);
+    if (entry.allowed.use === 'control' && !within(id, controlEl)) out.push(`${at(id)}: '${id.text}' may appear only as the pinned element \`${CONTROL_ELEMENT}\`: ${txt(id.parent)}`);
   }
 
   // (c, global) no write to a field toAudioView reads; no reflective writes
@@ -1378,9 +1425,277 @@ export function styleWriteScan(f: string, text: string): { findings: string[]; s
   return { findings, sites, dynamic };
 }
 
+// (g8) WI-7-R1 ruling 3: THE FIGHTER IDENTITY of the WI-6b cues. The audio layer learns which fighter is highlighted ONLY from the tile's
+//      `data-fighter-id` attribute (fighterCues.ts FIGHTER_ID_ATTR), so that attribute is pinned like the highlight class: the one site is the
+//      whole opening element of CharacterTile's button (file + function + exact text, `data-fighter-id={def.id}` on it), exactly once; the
+//      token anywhere else in src/ui is a finding; and the WHOLE CharacterTile function is frozen by fingerprint (comments excluded), so a local
+//      that shadows `def`, a value-conditioned id, a moved attribute or a dropped one fails rule 9 instead of silently re-routing or muting
+//      the cues. The portrait `src` no longer carries identity (renaming it cannot mute anything; it is still a reviewed change of the tile).
+export const FIGHTER_ID_ATTR_NAME = 'data-fighter-id';
+export const FROZEN_FIGHTER_ID_SITES = Object.freeze({
+  "src/ui/FightExperience.tsx|CharacterTile|<button type=\"button\" className={`fr-select-tile${selected ? ' fr-select-selected' : ''}`} onClick={onSelect} aria-pressed={selected} aria-label={def.name} data-fighter-id={def.id} >": 1,
+} as Record<string, number>);
+/** file|function|fnv1a(the function printed without comments) -> how often. Regenerate ONLY on a reviewed change of the tile. */
+export const FROZEN_FIGHTER_TILE = Object.freeze({
+  'src/ui/FightExperience.tsx|CharacterTile|1705dc97': 1,
+} as Record<string, number>);
+const FIGHTER_TILE_FNS = new Set(['CharacterTile']);
+const printer = ts.createPrinter({ removeComments: true });
+
+// (i) WI-7 fix round (verifier minors P3 / P4): THE CONTROL STAYS IN SIGHT AND ON TOP. Rule 9 (h) pins WHERE the control is rendered;
+//     these pin that nothing can hide it or cover it from the side:
+//   (i1) STYLESHEETS (every src/**/*.css): every selector that names the control (`fr-audio`) is its own class (optionally its own
+//        state / pseudo / descendant), and those rules carry no hiding declaration;
+//   (i2) a rule with a hiding, moving or layering declaration (display / visibility / opacity / pointer-events / clip / mask / filter /
+//        transform / animation / position / z-index / content-visibility / a size, ...) must NOT be able to match an element of the control:
+//        its subject must require a class or id the control does not have (the control's elements carry only `fr-audio*` classes), or the
+//        selector must put the subject under an ANCESTOR (through descendant / child combinators only) that requires such a class (the
+//        control's only ancestors are the pinned `.fr-viewport`, #root, body and html). `:not()` / `:is()` / `:where()` / `:has()` are
+//        stripped before the test (conservative: it can only make a selector reach MORE), so
+//        `.fr-viewport:has(.fr-receipt-loss) > [role=group] { display: none }` (P4) fails;
+//   (i3) no rule but the control's own sets a z-index at or above the control's (CONTROL_Z), or a non-numeric one (a var() could carry
+//        it): nothing in the viewport's stacking context can be painted over it (a money-conditioned full-screen class is caught here);
+//   (i4) src/ui (non-test): an inline `zIndex` must be a numeric literal below CONTROL_Z (P3: `{lost && <div style={{ position: 'fixed',
+//        inset: 0, zIndex: 999 }} />}` fails); the string 'z-index', createPortal, showModal / showPopover / requestFullscreen, a `popover`
+//        attribute and a <dialog> (the browser's top layer paints over every z-index) are findings.
+//   (i5) WI-7-R4 (verifier MAJOR V9, z-index 101 -> 50 survived): the control's OWN layer is pinned, not only everyone else's. The root rule
+//        `.fr-audio` sets `position: fixed` and `z-index: CONTROL_Z` exactly once, no other rule of the control sets a z-index, and the
+//        portrait rotate curtain's rule (`.fr-rotate`, CURTAIN_SELECTOR) exists with a numeric z-index BELOW CONTROL_Z: the relation
+//        "the control sits above the curtain" is checked against both numbers, so lowering the control (or lifting the curtain) fails here.
+//        The live half is the viewport gate's VP6 (touch emulated, the curtain really up, the control tapped over it).
+// What stays a LIVE check (scripts/qa-audio-ui.mjs, mobile probe): that the control is visible and topmost at its centre in each phase.
+export const CONTROL_Z = 101;
+/** (i5) the portrait rotate curtain's own rule: the full-screen layer the control must stay above. */
+export const CURTAIN_SELECTOR = '.fr-rotate';
+const CONTROL_ANCESTOR_CLASSES = new Set(['fr-viewport']);
+export const OWN_CONTROL_SELECTOR = /^\.fr-audio(?:-[a-z]+)*(?:\[aria-(?:pressed|expanded)='true'\])?(?::hover|:focus-visible)?(?: \.fr-audio(?:-[a-z]+)*)?$/;
+export const HIDING_DECL = /display\s*:\s*none|visibility\s*:|opacity\s*:|pointer-events\s*:|clip(?:-path)?\s*:|(?:^|;)\s*(?:width|height|max-width|max-height)\s*:\s*0|scale\(\s*0|translate/;
+/** On a selector that could be an element OF the control: anything that hides, fades, disables, moves, resizes or layers it. */
+const HIDE_OR_MOVE_DECL = /(?:^|[;{\s])(?:display\s*:\s*(?:none|contents)|visibility\s*:|opacity\s*:|pointer-events\s*:|clip\s*:|clip-path\s*:|mask(?:-image)?\s*:|-webkit-mask\s*:|filter\s*:|transform\s*:|translate\s*:|scale\s*:|rotate\s*:|zoom\s*:|animation(?:-name)?\s*:|position\s*:|z-index\s*:|content-visibility\s*:|inset\s*:|left\s*:|right\s*:|top\s*:|bottom\s*:|(?:max-)?(?:width|height)\s*:|font-size\s*:\s*0|color\s*:\s*transparent)/;
+/** On a selector that can only be an ANCESTOR of the control (html, body, :root, #root, the pinned .fr-viewport): what hides or moves
+ *  every descendant, the fixed control included (a transform re-bases position: fixed). Sizes / position / overflow of an ancestor do not. */
+const ANCESTOR_HIDE_DECL = /(?:^|[;{\s])(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:|filter\s*:|clip\s*:|clip-path\s*:|mask(?:-image)?\s*:|-webkit-mask\s*:|transform\s*:|translate\s*:|scale\s*:|rotate\s*:|zoom\s*:|animation(?:-name)?\s*:|content-visibility\s*:)/;
+
+/** (i2) the subject of `sel` can only be an ancestor of the control (html / body / :root / #root / .fr-viewport, any attribute or state). */
+export function ancestorOnlySubject(sel: string): boolean {
+  const cs = compounds(sel);
+  const subj = cs[0].text;
+  if (subj.includes('::')) return false; // a generated box is a new box, not the ancestor
+  if (/^:root(?::[a-z-]+)*$/i.test(subj)) return true;
+  const bare = subj.replace(/\[[^\]]*\]/g, '').replace(/:[a-z-]+(?:\([^()]*\))?/gi, '');
+  const toks = bare.match(/^[a-z]+|\.[\w-]+|#[\w-]+/gi) ?? [];
+  if (toks.length === 0 || toks.join('') !== bare) return false;
+  const hasAnchor = toks.some((t) => ['html', 'body', '#root', '.fr-viewport'].includes(t));
+  return hasAnchor && toks.every((t) => ['html', 'body', 'div', '#root', '.fr-viewport'].includes(t));
+}
+
+/** The CSS rules of a stylesheet as (selectors, body), comments removed; at-rule preludes (@media ...) are dropped, their inner rules kept. */
+export function cssRules(css: string): Array<{ selectors: string[]; body: string }> {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selectors: m[1].split(',').map((x) => x.trim()).filter(Boolean), body: m[2] }));
+}
+
+/** (i2) the compound selectors of a selector, RIGHT to LEFT; `comb` is the combinator between a compound and the next one to its left. */
+function compounds(sel: string): Array<{ text: string; comb: string }> {
+  // strip functional pseudo-classes (conservative: dropping a requirement can only make a compound match MORE)
+  let s = sel;
+  for (let k = 0; k < 8 && /:(?:not|is|where|has|matches|-webkit-any)\(/.test(s); k += 1) s = s.replace(/:(?:not|is|where|has|matches|-webkit-any)\([^()]*\)/g, '');
+  s = s.replace(/\s*([>+~])\s*/g, '$1').replace(/\s+/g, ' ').trim();
+  const parts: string[] = [];
+  const combs: string[] = [];
+  let cur = '';
+  let depth = 0;
+  for (const ch of s) {
+    if (ch === '[' || ch === '(') depth += 1;
+    if (ch === ']' || ch === ')') depth -= 1;
+    if (depth === 0 && (ch === ' ' || ch === '>' || ch === '+' || ch === '~')) {
+      parts.push(cur);
+      combs.push(ch);
+      cur = '';
+      continue;
+    }
+    cur += ch;
+  }
+  parts.push(cur);
+  const out: Array<{ text: string; comb: string }> = [];
+  for (let i = parts.length - 1; i >= 0; i -= 1) out.push({ text: parts[i], comb: i > 0 ? combs[i - 1] : '' });
+  return out;
+}
+
+const classesOf = (compound: string): string[] => [...compound.replace(/\[[^\]]*\]/g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]);
+const idsOf = (compound: string): string[] => [...compound.replace(/\[[^\]]*\]/g, '').matchAll(/#(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]);
+
+/** (i2) can `sel` match an element of the control (or a pseudo-element of one)? true = the guard cannot rule it out. */
+export function selectorCouldReachControl(sel: string): boolean {
+  if (/^(?:from|to|\d+(?:\.\d+)?%)$/.test(sel.trim())) return false; // a @keyframes step selects no element
+  const cs = compounds(sel);
+  // the subject must carry a class / id that no element of the control has
+  if (classesOf(cs[0].text).some((k) => !k.startsWith('fr-audio')) || idsOf(cs[0].text).some((i) => i !== 'root')) return false;
+  // walking left: through + / ~ the element stays a sibling of the subject; through ' ' / '>' it is an ANCESTOR of it. An ancestor that
+  // must carry a class / id the control's ancestors never have rules the control out, PROVIDED every combinator from the subject to it is
+  // an ancestor one (a sibling hop on the way could land on a sibling of the control's own ancestor chain).
+  let ancestorsOnly = true;
+  for (let k = 0; k < cs.length - 1; k += 1) {
+    if (cs[k].comb === '+' || cs[k].comb === '~') {
+      ancestorsOnly = false;
+      continue;
+    }
+    const anc = cs[k + 1].text;
+    const foreign = classesOf(anc).some((x) => !x.startsWith('fr-audio') && !CONTROL_ANCESTOR_CLASSES.has(x)) || idsOf(anc).some((i) => i !== 'root');
+    if (foreign && ancestorsOnly) return false;
+  }
+  return true;
+}
+
+// (h2) WI-7-R3 (ruling 2: the panel auto-closes on every phase change): WHAT THE CONTROL MAY READ. (h) pins where the control is rendered and
+//      that it has no inputs; (h2) pins its own source, so no game value can reach it from the page either:
+//   (h2a) its imports are exactly `react` and `./prefsStore` (the levels and the flag the player sets);
+//   (h2b) no token of its code (identifier, string, template; comments are not tokens) matches the money vocabulary FORBIDDEN_RE;
+//   (h2c) it reads nothing of the page: no DOM / storage / global read (CONTROL_READ_NAMES), no element access except `prefs[row.key]`,
+//         `document` only for `activeElement` / `addEventListener` / `removeEventListener`, `.value` only as the slider's own
+//         `e.currentTarget.value`, `.parentElement` only in the pinned observe call and its own `if (root?.parentElement)` guard;
+//   (h2d) its ONE view of the game is a phase-change NOTICE: exactly one `new MutationObserver(() => setOpen(false))` (no record parameter:
+//         it is told THAT the phase changed, never to what) and exactly one observe call, the byte-literal CONTROL_PHASE_WATCH.observe on its
+//         parent, the viewport root whose `data-phase={phase}` (h) pins byte-literally: the notice carries the phase transitions, nothing else;
+//   (h2e) the whole component, printed without comments, is frozen by fingerprint (FROZEN_CONTROL_COMPONENT): any other change of it is a
+//         reviewed regeneration, so a variant the scans above do not name (a money-conditioned close, a timer keyed on a game value) fails too.
+export const CONTROL_FILE = 'src/audio/AudioPrefsControl.tsx';
+export const CONTROL_IMPORTS = Object.freeze(['./prefsStore', 'react']);
+export const CONTROL_PHASE_WATCH = Object.freeze({
+  observer: 'new MutationObserver(() => setOpen(false))',
+  observe: "phaseWatch.observe(root.parentElement, { attributes: true, attributeFilter: ['data-phase'] })",
+});
+/** file|fnv1a(the component printed without comments) -> 1. Regenerate ONLY on a reviewed change of the control. */
+export const FROZEN_CONTROL_COMPONENT = Object.freeze({ 'src/audio/AudioPrefsControl.tsx|7216b300': 1 } as Record<string, number>);
+const CONTROL_READ_NAMES = new Set([
+  'getAttribute', 'getAttributeNS', 'getAttributeNode', 'getAttributeNames', 'hasAttribute', 'dataset', 'querySelector',
+  'querySelectorAll', 'closest', 'matches', 'getElementById', 'getElementsByClassName', 'getElementsByTagName', 'getElementsByName',
+  'textContent', 'innerText', 'innerHTML', 'outerHTML', 'nodeValue', 'children', 'childNodes', 'firstChild', 'lastChild', 'firstElementChild',
+  'lastElementChild', 'nextSibling', 'previousSibling', 'nextElementSibling', 'previousElementSibling', 'parentNode', 'offsetParent',
+  'ownerDocument', 'body', 'documentElement', 'cookie', 'takeRecords', 'oldValue', 'attributeOldValue', 'characterData', 'characterDataOldValue',
+  'childList', 'subtree', 'getComputedStyle', 'checkVisibility', 'getBoundingClientRect', 'localStorage', 'sessionStorage', 'indexedDB',
+  'location', 'history', 'navigator', 'window', 'globalThis', 'self', 'top', 'frames', '__standoffAudio', '__standoffSync',
+]);
+/** (h2) the control's own source. */
+export function controlSourceScan(files: Readonly<Record<string, string | null>>): string[] {
+  const out: string[] = [];
+  const src = files[CONTROL_FILE];
+  if (typeof src !== 'string') return [`rule 9 (h2): the control's source ${CONTROL_FILE} was not supplied (a scan of nothing proves nothing)`];
+  const text = lf(src);
+  const sf = parse(text, CONTROL_FILE);
+  const at = (n: ts.Node): string => `${CONTROL_FILE}:${lineOf(sf, n)}`;
+  const norm = (n: ts.Node): string => n.getText(sf).replace(/\s+/g, ' ').replace(/\(\s/g, '(').replace(/\s\)/g, ')').trim();
+  const specs = ts.preProcessFile(text, true, true).importedFiles.map((i) => i.fileName).sort();
+  if (JSON.stringify(specs) !== JSON.stringify(CONTROL_IMPORTS)) out.push(`${CONTROL_FILE}: imports ${JSON.stringify(specs)}, the control may import exactly ${JSON.stringify(CONTROL_IMPORTS)} (rule 9 (h2a))`);
+  let observers = 0;
+  let observes = 0;
+  const visit = (n: ts.Node): void => {
+    if ((ts.isIdentifier(n) || ts.isPrivateIdentifier(n) || ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) && FORBIDDEN_RE.test(n.text)) {
+      out.push(`${at(n)}: '${n.text}' carries the money vocabulary inside the sound control (rule 9 (h2b))`);
+    }
+    if (ts.isIdentifier(n) && CONTROL_READ_NAMES.has(n.text)) out.push(`${at(n)}: '${n.text}' reads the page from inside the sound control (rule 9 (h2c))`);
+    if (ts.isStringLiteralLike(n) && CONTROL_READ_NAMES.has(n.text)) out.push(`${at(n)}: the string '${n.text}' names a page read inside the sound control (rule 9 (h2c))`);
+    if (ts.isElementAccessExpression(n) && norm(n) !== 'prefs[row.key]') out.push(`${at(n)}: element access ${norm(n).slice(0, 80)} inside the sound control (rule 9 (h2c))`);
+    if (ts.isPropertyAccessExpression(n)) {
+      const name = n.name.text;
+      if (ts.isIdentifier(n.expression) && n.expression.text === 'document' && !['activeElement', 'addEventListener', 'removeEventListener'].includes(name)) out.push(`${at(n)}: document.${name} inside the sound control (rule 9 (h2c))`);
+      if (name === 'value' && norm(n) !== 'e.currentTarget.value') out.push(`${at(n)}: ${norm(n)} reads a value that is not the slider's own (rule 9 (h2c))`);
+      if (name === 'parentElement') {
+        let p: ts.Node | undefined = n.parent;
+        while (p && !ts.isCallExpression(p) && !ts.isStatement(p)) p = p.parent;
+        const inWatch = !!p && ts.isCallExpression(p) && norm(p) === CONTROL_PHASE_WATCH.observe;
+        const inGuard = !!p && ts.isIfStatement(p) && norm(p.expression) === 'root?.parentElement';
+        if (!inWatch && !inGuard) out.push(`${at(n)}: .parentElement outside the pinned phase notice (rule 9 (h2c))`);
+      }
+    }
+    if (ts.isNewExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'MutationObserver') {
+      observers += 1;
+      if (norm(n) !== CONTROL_PHASE_WATCH.observer) out.push(`${at(n)}: ${norm(n).slice(0, 120)} is not the pinned phase notice \`${CONTROL_PHASE_WATCH.observer}\` (rule 9 (h2d))`);
+    }
+    if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'observe') {
+      observes += 1;
+      if (norm(n) !== CONTROL_PHASE_WATCH.observe) out.push(`${at(n)}: ${norm(n).slice(0, 140)} is not the pinned phase notice \`${CONTROL_PHASE_WATCH.observe}\` (rule 9 (h2d))`);
+    }
+    if (ts.isIdentifier(n) && /^(ResizeObserver|IntersectionObserver|PerformanceObserver|ReportingObserver)$/.test(n.text)) out.push(`${at(n)}: ${n.text} inside the sound control (rule 9 (h2d))`);
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  if (observers !== 1 || observes !== 1) out.push(`${CONTROL_FILE}: ${observers} MutationObserver(s) and ${observes} observe call(s); the control has exactly one phase notice (rule 9 (h2d))`);
+  const fp = `${CONTROL_FILE}|${fnv1a(printer.printFile(sf).replace(/\s+/g, ' ').trim())}`;
+  for (const [k, n] of Object.entries(FROZEN_CONTROL_COMPONENT)) if (k !== fp || n !== 1) out.push(`the sound control changed: fingerprint ${fp} (frozen ${k}); a reviewed change regenerates FROZEN_CONTROL_COMPONENT (rule 9 (h2e))`);
+  return out;
+}
+
+/** (i) the stylesheet and inline-style scan. */
+export function controlCoverScan(files: Readonly<Record<string, string | null>>): string[] {
+  const out: string[] = [];
+  const cssFiles = Object.keys(files).filter((f) => f.startsWith('src/') && f.endsWith('.css') && typeof files[f] === 'string').sort();
+  let ownRules = 0;
+  const rootZ: string[] = [];
+  let rootFixed = false;
+  const childZ: string[] = [];
+  const curtainZ: string[] = [];
+  const zOf = (body: string): string[] => [...body.matchAll(/(?:^|[;{\s])z-index\s*:\s*([^;!]+)/g)].map((m) => m[1].trim());
+  for (const f of cssFiles) {
+    for (const r of cssRules(files[f] as string)) {
+      const names = r.selectors.filter((x) => x.includes('fr-audio'));
+      for (const x of names) if (!OWN_CONTROL_SELECTOR.test(x)) out.push(`${f}: '${x}' names the sound control in a context (an ancestor / sibling / state / :has()); only its own class may style it (rule 9 (i1))`);
+      const own = names.length > 0 && names.length === r.selectors.length && names.every((x) => OWN_CONTROL_SELECTOR.test(x));
+      if (own) {
+        ownRules += 1;
+        if (HIDING_DECL.test(r.body)) out.push(`${f}: the sound control's own rule '${r.selectors.join(', ')}' hides, fades, disables or moves it away (rule 9 (i1))`);
+        if (r.selectors.length === 1 && r.selectors[0] === '.fr-audio') {
+          rootZ.push(...zOf(r.body));
+          if (/(?:^|[;{\s])position\s*:\s*fixed\b/.test(r.body)) rootFixed = true;
+        } else childZ.push(...zOf(r.body).map((v) => `${r.selectors.join(', ')} -> ${v}`));
+        continue;
+      }
+      if (r.selectors.includes(CURTAIN_SELECTOR)) curtainZ.push(...zOf(r.body));
+      {
+        for (const x of r.selectors) if (!x.includes('fr-audio') && (ancestorOnlySubject(x) ? ANCESTOR_HIDE_DECL.test(r.body) : selectorCouldReachControl(x) && HIDE_OR_MOVE_DECL.test(r.body))) out.push(`${f}: '${x}' can match an element of the sound control and hides / moves / layers it (${r.body.replace(/\s+/g, ' ').trim().slice(0, 80)}) (rule 9 (i2))`);
+      }
+      for (const m of r.body.matchAll(/(?:^|[;{\s])z-index\s*:\s*([^;!]+)/g)) {
+        const v = m[1].trim();
+        if (v === 'auto') continue;
+        if (!/^-?\d+$/.test(v)) out.push(`${f}: '${r.selectors.join(', ')}' sets a non-numeric z-index '${v}' (it could carry a value above the sound control) (rule 9 (i3))`);
+        else if (Number(v) >= CONTROL_Z) out.push(`${f}: '${r.selectors.join(', ')}' sets z-index ${v}, at or above the sound control's ${CONTROL_Z}: it can paint over it (rule 9 (i3))`);
+      }
+    }
+  }
+  if (ownRules === 0) out.push('rule 9 (i): no stylesheet rule of the sound control was found (a scan of nothing proves nothing)');
+  else {
+    if (rootZ.length !== 1 || rootZ[0] !== String(CONTROL_Z)) out.push(`the sound control's root rule '.fr-audio' must set z-index ${CONTROL_Z} exactly once, found ${JSON.stringify(rootZ)}: its layer is pinned so it cannot be lowered under the rotate curtain or a cover (rule 9 (i5))`);
+    if (!rootFixed) out.push(`the sound control's root rule '.fr-audio' must be position: fixed (its layer and place are pinned) (rule 9 (i5))`);
+    if (childZ.length) out.push(`a rule of the sound control other than its root sets a z-index (${childZ.join('; ')}); only '.fr-audio' carries the control's layer (rule 9 (i5))`);
+    if (curtainZ.length === 0) out.push(`the portrait rotate curtain's rule '${CURTAIN_SELECTOR}' with a z-index was not found: the relation "control above the curtain" cannot be checked (rule 9 (i5))`);
+    for (const v of curtainZ) if (!/^-?\d+$/.test(v) || Number(v) >= CONTROL_Z) out.push(`the rotate curtain '${CURTAIN_SELECTOR}' sets z-index '${v}', which is not a number below the sound control's ${CONTROL_Z}: the curtain could paint over it (rule 9 (i5))`);
+  }
+  for (const f of Object.keys(files).filter((x) => x.startsWith('src/ui/') && /\.tsx?$/.test(x) && !/\.test\.tsx?$/.test(x) && typeof files[x] === 'string').sort()) {
+    const text = lf(files[f] as string);
+    const sf = parse(text, f);
+    const at = (n: ts.Node): string => `${f}:${lineOf(sf, n)}`;
+    const visit = (n: ts.Node): void => {
+      if (ts.isPropertyAssignment(n) && (ts.isIdentifier(n.name) || ts.isStringLiteral(n.name)) && (n.name.text === 'zIndex' || n.name.text === 'z-index')) {
+        const v = n.initializer;
+        const lit = ts.isNumericLiteral(v) ? Number(v.text) : ts.isPrefixUnaryExpression(v) && v.operator === ts.SyntaxKind.MinusToken && ts.isNumericLiteral(v.operand) ? -Number(v.operand.text) : null;
+        if (lit === null) out.push(`${at(n)}: an inline zIndex that is not a numeric literal (${n.getText(sf).slice(0, 80)}) can paint over the sound control (rule 9 (i4))`);
+        else if (lit >= CONTROL_Z) out.push(`${at(n)}: an inline zIndex ${lit}, at or above the sound control's ${CONTROL_Z} (rule 9 (i4))`);
+      }
+      if (ts.isShorthandPropertyAssignment(n) && n.name.text === 'zIndex') out.push(`${at(n)}: a shorthand inline zIndex (a variable) can paint over the sound control (rule 9 (i4))`);
+      if ((ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) && /z-?index/i.test(n.text)) out.push(`${at(n)}: the string '${n.text.slice(0, 40)}' in src/ui (a style string / key can paint over the sound control) (rule 9 (i4))`);
+      if (ts.isIdentifier(n) && ['createPortal', 'showModal', 'showPopover', 'requestFullscreen', 'webkitRequestFullscreen'].includes(n.text)) out.push(`${at(n)}: '${n.text}' (the top layer / a portal paints outside the viewport's stacking order, over the sound control) (rule 9 (i4))`);
+      if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && ts.isIdentifier(n.tagName) && n.tagName.text === 'dialog') out.push(`${at(n)}: a <dialog> element (top layer) in src/ui (rule 9 (i4))`);
+      if (ts.isJsxAttribute(n) && ts.isIdentifier(n.name) && n.name.text === 'popover') out.push(`${at(n)}: a popover attribute (top layer) in src/ui (rule 9 (i4))`);
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  return out;
+}
+
 export function rule9Repo(files: Readonly<Record<string, string | null>>): string[] {
   const out: string[] = [];
-  const seen = { sfx: new Map<string, number>(), aria: new Map<string, number>(), hl: new Map<string, number>(), tile: new Map<string, number>(), region: new Map<string, number>(), ancestry: new Map<string, number>(), style: new Map<string, number>(), dynamic: new Map<string, number>() };
+  const seen = { fid: new Map<string, number>(), ftile: new Map<string, number>(), sfx: new Map<string, number>(), aria: new Map<string, number>(), hl: new Map<string, number>(), tile: new Map<string, number>(), region: new Map<string, number>(), ancestry: new Map<string, number>(), style: new Map<string, number>(), dynamic: new Map<string, number>() };
   const bump = (m: Map<string, number>, k: string): void => {
     m.set(k, (m.get(k) ?? 0) + 1);
   };
@@ -1449,6 +1764,16 @@ export function rule9Repo(files: Readonly<Record<string, string | null>>): strin
           const on = !!m && (!init || (ts.isJsxExpression(init) && !!init.expression && init.expression.kind === ts.SyntaxKind.TrueKeyword));
           if (!on) out.push(`${at(n)}: a <video> without a literal \`muted\` (an unmuted clip is an audio path outside src/audio): ${txt(n).slice(0, 100)}`);
         }
+        // (g8) the fighter identity attribute: pinned with its whole opening element; the tile function frozen by fingerprint
+        if (ts.isJsxAttribute(n) && ts.isIdentifier(n.name) && n.name.text === FIGHTER_ID_ATTR_NAME) {
+          const el = n.parent.parent;
+          bump(seen.fid, `${f}|${enclosingFn(n)}|${ts.isJsxOpeningElement(el) || ts.isJsxSelfClosingElement(el) ? normSite(el, sf) : txt(n)}`);
+        } else if ((ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n) || ts.isIdentifier(n)) && /data-fighter-id/i.test(n.text) && !(n.parent && ts.isJsxAttribute(n.parent) && n.parent.name === n)) {
+          out.push(`${at(n)}: '${n.text}' outside the pinned tile attribute (a spread key, a string, a DOM call) (rule 9 (g8))`);
+        }
+        if (ts.isFunctionDeclaration(n) && n.name && FIGHTER_TILE_FNS.has(n.name.text)) {
+          bump(seen.ftile, `${f}|${n.name.text}|${fnv1a(printer.printNode(ts.EmitHint.Unspecified, n, sf).replace(/\s+/g, ' ').trim())}`);
+        }
         if (ts.isJsxAttribute(n) && ts.isIdentifier(n.name) && (n.name.text === 'data-sfx' || n.name.text === 'aria-pressed')) {
           const el = n.parent.parent;
           const opening = ts.isJsxOpeningElement(el) || ts.isJsxSelfClosingElement(el) ? el : null;
@@ -1476,6 +1801,10 @@ export function rule9Repo(files: Readonly<Record<string, string | null>>): strin
     for (const [k, n] of got) if ((want[k] ?? 0) !== n) out.push(`${what} site not frozen (or not as often): ${k} x${n} (frozen x${want[k] ?? 0})`);
     for (const [k, n] of Object.entries(want)) if ((got.get(k) ?? 0) !== n) out.push(`${what} frozen site missing or moved: ${k} x${n} (found x${got.get(k) ?? 0})`);
   };
+  compare('fighter identity (data-fighter-id)', seen.fid, FROZEN_FIGHTER_ID_SITES);
+  compare('fighter tile (CharacterTile)', seen.ftile, FROZEN_FIGHTER_TILE);
+  out.push(...controlCoverScan(files));
+  out.push(...controlSourceScan(files));
   compare('data-sfx', seen.sfx, FROZEN_SFX_SITES);
   compare('aria-pressed', seen.aria, FROZEN_ARIA_PRESSED_SITES);
   compare('highlight class', seen.hl, FROZEN_HIGHLIGHT_SITES);

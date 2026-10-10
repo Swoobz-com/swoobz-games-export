@@ -56,6 +56,9 @@ import { useExchangeAudio, type FighterId } from './useExchangeAudio';
 // WI-5b-R4: the UI's own sounds (today: the character-select pick tick) are derived inside src/audio from ONE closed, money-free
 // view of the controller. This file only marks WHERE a selection sounds, with the literal attribute data-sfx="pickTick".
 import { toAudioView, useGameAudio } from '../audio/gameAudio';
+// WI-7: the player's sound control (mute + levels). A prop-less component rendered once, unconditionally, as a direct child of the viewport
+// root (rule 9 (h) pins the import line, the element, its parent and every reference to the name).
+import { AudioPrefsControl } from '../audio/AudioPrefsControl';
 // WI-3 debug probe: null unless `?audiodebug=1`, so every `syncProbe?.x(...)` below is a no-op on a normal
 // page. It only RECORDS the beats this effect arms (never changes one) for scripts/qa-visual-sync.mjs.
 import { cssBeats, probeClip, syncProbe, type ProbeBeat, type ProbeBeginArgs, type ProbeClip, type ProbePath } from '../audio/debug/syncProbe';
@@ -1316,6 +1319,7 @@ function CharacterTile({
       onClick={onSelect}
       aria-pressed={selected}
       aria-label={def.name}
+      data-fighter-id={def.id}
     >
       {/* THE TILE USES THE PURPOSE-BUILT PFP, not a hand-tuned crop of the full-body still.
           It used to scale `def.still` by def.portrait {zoom, headX, headY} — a per-character head
@@ -3534,11 +3538,14 @@ export function FightExperience(): JSX.Element {
           low-opacity. Decorative chrome, not interactive. */}
       <img className="fr-wordmark" src={`${ASSET_BASE}assets/swoobz-logo.svg`} alt="SWOOBZ" aria-hidden="true" draggable={false} />
 
+      {/* WI-7 SOUND control: mute + level sliders. No props, no condition, on every screen; it sits ABOVE the rotate curtain (see .fr-audio). */}
+      <AudioPrefsControl />
 
       {/* Page-fixed PLAY SAFE pill (bottom-right, >=44px touch target). No-op
           href for this mockup — it never navigates.
           Inerted with the stage under the rotate curtain: it is the only other focusable thing on the
-          page, and the curtain covers it at z-100, so leaving it tabbable would put focus on an
+          page that the curtain hides (the SOUND control sits ABOVE the curtain and stays visible),
+          and the curtain covers it at z-100, so leaving it tabbable would put focus on an
           invisible control. */}
       <a
         className="fr-playsafe"

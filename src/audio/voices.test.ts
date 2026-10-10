@@ -62,4 +62,46 @@ describe('admitVoice', () => {
     // slot 'mine' has 2 (mine, mine2) → steal 'mine'; that also brings sfx to 15 → nothing else.
     expect(admitVoice(full, { priority: 80, slot: 'mine', bus: 'sfx' })).toEqual({ admit: true, steal: ['mine'] });
   });
+
+  it('a full slot AND a full sfx pool: the slot steal (its lowest) also frees the pool, so ONE steal; a fresh slot steals the lowest of the pool instead', () => {
+    const active: ActiveVoice[] = [v('slotA', 40, 'mine', 'sfx', 1), v('slotB', 60, 'mine', 'sfx', 2)];
+    for (let i = 0; i < 14; i += 1) active.push(v(`o${i}`, i === 5 ? 10 : 70, `other${i}`, 'sfx', 10 + i)); // 16 sfx in all, o5 is the lowest of the pool
+    expect(admitVoice(active, { priority: 70, slot: 'mine', bus: 'sfx' })).toEqual({ admit: true, steal: ['slotA'] });
+    expect(admitVoice(active, { priority: 70, slot: 'fresh', bus: 'sfx' })).toEqual({ admit: true, steal: ['o5'] });
+    // 15 voices: neither limit is hit for a fresh slot
+    expect(admitVoice(active.filter((x) => x.id !== 'slotB'), { priority: 70, slot: 'fresh', bus: 'sfx' })).toEqual({ admit: true, steal: [] });
+  });
+
+  it('equal priority: the OLDEST goes first, in the slot and in the pool', () => {
+    const slot = [v('b', 50, 's', 'sfx', 7), v('a', 50, 's', 'sfx', 3)];
+    expect(admitVoice(slot, { priority: 50, slot: 's', bus: 'sfx' })).toEqual({ admit: true, steal: ['a'] });
+  });
+
+  it('a candidate never steals a higher priority even when ANOTHER constraint has a lower victim: refused and nothing is stolen', () => {
+    const active = [v('hi1', 90, 's', 'sfx', 1), v('hi2', 90, 's', 'sfx', 2), v('low', 5, 'elsewhere', 'sfx', 3)];
+    expect(admitVoice(active, { priority: 50, slot: 's', bus: 'sfx' })).toEqual({ admit: false, steal: [] });
+  });
+
+  it('the voice line is one at a time AND still obeys the per-slot limit; ui and voice candidates are not counted in the 16', () => {
+    const lines = [v('l1', 75, 'line:x', 'voice', 1)];
+    expect(admitVoice(lines, { priority: 75, slot: 'line:x', bus: 'voice' })).toEqual({ admit: true, steal: ['l1'] });
+    const sfx: ActiveVoice[] = [];
+    for (let i = 0; i < 16; i += 1) sfx.push(v(`s${i}`, 99, `s${i}`, 'sfx', i));
+    expect(admitVoice(sfx, { priority: 1, slot: 'ui1', bus: 'ui' })).toEqual({ admit: true, steal: [] });
+    expect(admitVoice(sfx, { priority: 1, slot: 'line:y', bus: 'voice' })).toEqual({ admit: true, steal: [] });
+  });
+
+  it('custom limits are honoured; the active list is never mutated; the result depends on the arguments alone (pure, no randomness)', () => {
+    const active = Object.freeze([Object.freeze(v('a', 10, 'x', 'sfx', 1)), Object.freeze(v('b', 20, 'y', 'sfx', 2))]);
+    const tight = { sfxMax: 2, perSlot: 2, voiceLines: 1 };
+    const first = admitVoice(active, { priority: 15, slot: 'z', bus: 'sfx' }, tight);
+    expect(first).toEqual({ admit: true, steal: ['a'] });
+    for (let i = 0; i < 20; i += 1) expect(admitVoice(active, { priority: 15, slot: 'z', bus: 'sfx' }, tight)).toEqual(first);
+    expect(active).toHaveLength(2);
+  });
+
+  it('RG-C5: admission has no input but priority, slot, bus and age: every limit is a module const', () => {
+    expect(admitVoice.length).toBeLessThanOrEqual(3);
+    expect(Object.isFrozen(VOICE_LIMITS)).toBe(true);
+  });
 });

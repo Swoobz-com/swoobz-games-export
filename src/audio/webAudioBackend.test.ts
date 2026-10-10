@@ -10,11 +10,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createWebEngine, fireCalCue, setEngineForTests, audioCueLogForTests } from './engine';
 import { playClockTick } from './fightAudio';
-import { createWebAudioBackend, RESUME_GRACE_MS, type BackendEnv } from './webAudioBackend';
+import { BUS_GAIN, createWebAudioBackend, MASTER_GAIN, PREFS_RAMP_S, RESUME_GRACE_MS, type BackendEnv } from './webAudioBackend';
+import { DEFAULT_AUDIO_PREFS, serializeAudioPrefs, AUDIO_PREFS_KEY } from './prefs';
+import { DUCK_ATTACK_S, DUCK_RELEASE_S } from './duck';
 
 type Fn = (ev: { isTrusted?: boolean }) => void;
 
-function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncBiasMs?: number; tapsFactory?: BackendEnv['tapsFactory'] } = {}) {
+type ParamCall = readonly ['set' | 'ramp' | 'cancel', ...number[]];
+
+function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncBiasMs?: number; tapsFactory?: BackendEnv['tapsFactory']; storedPrefs?: string } = {}) {
   const log: string[] = [];
   let now = 1000;
   const ua = { isActive: false, hasBeenActive: false };
@@ -45,7 +49,27 @@ function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncB
     for (const fn of visListeners) fn();
   };
 
-  const param = () => ({ value: 0, setValueAtTime: () => undefined, exponentialRampToValueAtTime: () => undefined, linearRampToValueAtTime: () => undefined });
+  // every automation call is recorded (WI-7 asserts the mute / level ramps and the duck envelopes on the recorded calls)
+  const param = () => {
+    const calls: ParamCall[] = [];
+    return {
+      value: 0,
+      calls,
+      setValueAtTime(v: number, t: number): void {
+        this.value = v;
+        calls.push(['set', v, t]);
+      },
+      exponentialRampToValueAtTime: () => undefined,
+      linearRampToValueAtTime(v: number, t: number): void {
+        calls.push(['ramp', v, t]);
+      },
+      cancelScheduledValues(t: number): void {
+        calls.push(['cancel', t]);
+      },
+    };
+  };
+  /** setInterval callbacks the harness captured (the debug master meter's poll), so a test can drive them. */
+  const intervals: Array<() => void> = [];
   const ctxs: FakeCtx[] = [];
 
   class FakeCtx {
@@ -99,7 +123,12 @@ function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncB
         connect(to: unknown) {
           (this as unknown as { conn: unknown[] }).conn.push(to);
         },
-        disconnect: () => undefined,
+        // WI-7 fix round (verifier MAJOR, mutant M3c): disconnect REMOVES edges like the real AudioNode (no argument = every
+        // outgoing edge, an argument = the edges to that node), so the topology test below sees a bus that kept its direct path.
+        disconnect(to?: unknown) {
+          const me = this as unknown as { conn: unknown[] };
+          me.conn = to === undefined ? [] : me.conn.filter((c) => c !== to);
+        },
         gain: param(),
         frequency: param(),
         Q: param(),
@@ -128,8 +157,18 @@ function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncB
       this.gains.push(n as { conn: unknown[] });
       return n;
     };
-    createDynamicsCompressor = () => this.node();
-    createAnalyser = () => this.node();
+    compressors: Array<Record<string, unknown>> = [];
+    analysers: Array<Record<string, unknown>> = [];
+    createDynamicsCompressor = () => {
+      const n = this.node();
+      this.compressors.push(n);
+      return n;
+    };
+    createAnalyser = () => {
+      const n = this.node();
+      this.analysers.push(n);
+      return n;
+    };
     createOscillator = () => this.node();
     createBiquadFilter = () => this.node();
     createStereoPanner = () => this.node();
@@ -143,14 +182,18 @@ function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncB
     AudioContextCtor: FakeCtx as unknown as BackendEnv['AudioContextCtor'],
     nav: opts.userActivationApi === false ? {} : { userActivation: ua },
     now: () => now,
-    storage: null,
-    setInterval: () => 0,
+    storage: opts.storedPrefs === undefined ? null : { getItem: (k: string) => (k === AUDIO_PREFS_KEY ? (opts.storedPrefs as string) : null) },
+    setInterval: (fn) => {
+      intervals.push(fn);
+      return 0;
+    },
     tapsFactory: opts.tapsFactory,
   };
   const web = createWebAudioBackend({ debug: opts.debug ?? false, env, syncBiasMs: opts.syncBiasMs });
   const engine = createWebEngine(web, true);
   return {
     log,
+    intervals,
     ua,
     web,
     engine,
@@ -557,5 +600,342 @@ describe('WI-3 calibration cues (debug): a known-truth cue through the normal sc
   it('before the unlock the calibration cue is dropped like any cue (it cannot sound on a suspended context)', () => {
     const h = makeHarness({ debug: true });
     expect(fireCalCue(h.engine, 'impact', 300).disposition).toBe('drop-suspended');
+  });
+});
+
+// =================================================================================================================================
+// WI-7: the mix. Mute and levels are ramped writes on the master / bed params; the beds are ducked through their own stage; the debug
+// master meter reads the limiter. All against the recording fake context.
+// =================================================================================================================================
+
+type FakeParam = { value: number; calls: ParamCall[] };
+type FakeGain = { gain: FakeParam };
+
+/** The graph's gain nodes in BUILD order: master, then the five buses (music, ambience, sfx, ui, voice), then the two duck stages. */
+function graphGains(h: ReturnType<typeof makeHarness>) {
+  const g = (h.ctxs[0] as unknown as { gains: FakeGain[] }).gains;
+  return { master: g[0].gain, music: g[1].gain, ambience: g[2].gain, sfx: g[3].gain, ui: g[4].gain, voice: g[5].gain, duckMusic: g[6].gain, duckAmbience: g[7].gain };
+}
+const ramps = (p: FakeParam): Array<readonly [number, number]> => p.calls.filter((c) => c[0] === 'ramp').map((c) => [c[1] as number, c[2] as number] as const);
+/** The automation that is actually LIVE: the calls after the last cancelScheduledValues (a cancel drops everything scheduled before it). */
+const liveRamps = (p: FakeParam): Array<readonly [number, number]> => {
+  const cut = p.calls.map((c) => c[0]).lastIndexOf('cancel');
+  return p.calls.slice(cut + 1).filter((c) => c[0] === 'ramp').map((c) => [c[1] as number, c[2] as number] as const);
+};
+
+describe('WI-7 prefs: mute and levels are short ramps on the master / bed params and touch nothing else', () => {
+  it('the graph is built at the bus table gains, the duck stages at unity', async () => {
+    const h = makeHarness();
+    await trustedClick(h);
+    const p = graphGains(h);
+    expect(p.master.value).toBeCloseTo(MASTER_GAIN, 9);
+    expect(p.music.value).toBeCloseTo(BUS_GAIN.music, 9);
+    expect(p.ambience.value).toBeCloseTo(BUS_GAIN.ambience, 9);
+    expect(p.sfx.value).toBeCloseTo(BUS_GAIN.sfx, 9);
+    expect(p.ui.value).toBeCloseTo(BUS_GAIN.ui, 9);
+    expect(p.voice.value).toBeCloseTo(BUS_GAIN.voice, 9);
+    expect(p.duckMusic.value).toBe(1);
+    expect(p.duckAmbience.value).toBe(1);
+    expect(h.web.backendStats()).toMatchObject({ muted: false, musicDuckDb: 0, ambienceDuckDb: 0 });
+  });
+
+  it('muting is ONE ramp of the master to 0 over PREFS_RAMP_S, cancelling stale automation first; no bus, duck or source is touched', async () => {
+    const h = makeHarness();
+    await trustedClick(h);
+    const p = graphGains(h);
+    const others = [p.music, p.ambience, p.sfx, p.ui, p.voice, p.duckMusic, p.duckAmbience];
+    const before = others.map((x) => x.calls.length);
+    const startsBefore = (h.ctxs[0] as unknown as { starts: number }).starts;
+    h.advance(500);
+    const t = h.ctxs[0].currentTime;
+    h.web.applyPrefs({ ...DEFAULT_AUDIO_PREFS, muted: true });
+    expect(p.master.calls.slice(-3)).toEqual([['cancel', t], ['set', MASTER_GAIN, t], ['ramp', 0, t + PREFS_RAMP_S]]);
+    expect(PREFS_RAMP_S).toBeLessThanOrEqual(0.02);
+    expect(h.web.backendStats().muted).toBe(true);
+    // the music / ambience params are re-written at their (unchanged) level, the sfx / ui / voice buses and the duck stages are not touched
+    expect(others.slice(2).map((x) => x.calls.length)).toEqual(others.slice(2).map((_, i) => before[i + 2]));
+    expect((h.ctxs[0] as unknown as { starts: number }).starts).toBe(startsBefore);
+    // unmute: back up to the master level
+    h.web.applyPrefs({ ...DEFAULT_AUDIO_PREFS, muted: false });
+    expect(ramps(p.master).slice(-1)[0][0]).toBeCloseTo(MASTER_GAIN, 9);
+    expect(h.web.backendStats().muted).toBe(false);
+  });
+
+  it('muting does not stop scheduling: a cue is scheduled and its source started exactly as when unmuted (the scheduler and the sync never see the mute)', async () => {
+    const run = async (muted: boolean) => {
+      const h = makeHarness({ debug: true });
+      await trustedClick(h);
+      if (muted) h.web.applyPrefs({ ...DEFAULT_AUDIO_PREFS, muted: true });
+      const scope = h.engine.scheduler.openScope({});
+      const disposition = h.engine.scheduler.scheduleCue(scope, 'c', h.now() + 300, 'strike', 'contact', { slot: 'c' });
+      return { disposition, starts: h.web.startLog().map((s) => s.kind), log: h.engine.cueLog.map((e) => `${e.cueId}:${e.disposition}`), stats: h.engine.scheduler.stats() };
+    };
+    const a = await run(false);
+    const b = await run(true);
+    expect(b).toEqual(a);
+    expect(a.disposition).toBe('schedule');
+    expect(a.starts).toEqual(['contact']);
+  });
+
+  it('music / ambience / master levels scale the bus and master params (clamped by the prefs parser, ramped from the live value)', async () => {
+    const h = makeHarness();
+    await trustedClick(h);
+    const p = graphGains(h);
+    h.web.applyPrefs({ v: 1, muted: false, master: 0.5, music: 0.25, ambience: 0 });
+    expect(ramps(p.master).slice(-1)[0][0]).toBeCloseTo(MASTER_GAIN * 0.5, 9);
+    expect(ramps(p.music).slice(-1)[0][0]).toBeCloseTo(BUS_GAIN.music * 0.25, 9);
+    expect(ramps(p.ambience).slice(-1)[0][0]).toBe(0);
+  });
+
+  it('prefs applied BEFORE the graph exists are kept when it is built (storage may be blocked); stored prefs load when none were applied', async () => {
+    const a = makeHarness();
+    a.web.applyPrefs({ ...DEFAULT_AUDIO_PREFS, muted: true });
+    await trustedClick(a);
+    expect(graphGains(a).master.value).toBe(0);
+    expect(a.web.backendStats().muted).toBe(true);
+
+    const stored = makeHarness({ storedPrefs: serializeAudioPrefs({ ...DEFAULT_AUDIO_PREFS, muted: true, music: 0.5 }) });
+    await trustedClick(stored);
+    expect(graphGains(stored).master.value).toBe(0);
+    expect(graphGains(stored).music.value).toBeCloseTo(BUS_GAIN.music * 0.5, 9);
+
+    const fresh = makeHarness();
+    await trustedClick(fresh);
+    expect(graphGains(fresh).master.value).toBeCloseTo(MASTER_GAIN, 9);
+  });
+
+  it('applyPrefs never throws (a context that rejects automation does not reach a click handler)', async () => {
+    const h = makeHarness();
+    await trustedClick(h);
+    const p = graphGains(h);
+    (p.master as unknown as { cancelScheduledValues: () => never }).cancelScheduledValues = () => {
+      throw new Error('boom');
+    };
+    expect(() => h.web.applyPrefs({ ...DEFAULT_AUDIO_PREFS, muted: true })).not.toThrow();
+  });
+});
+
+describe('WI-7 ducking: the beds go down under the cues that matter, through their own stage', () => {
+  const duckSetup = async () => {
+    const h = makeHarness({ debug: true });
+    await trustedClick(h);
+    return { h, p: graphGains(h) };
+  };
+  const dbOf = (g: number): number => 20 * Math.log10(g);
+
+  it('a clash ducks music -6 dB and ambience -4 dB: 15 ms attack to full AT the onset, 200 ms hold, 350 ms release back to unity', async () => {
+    const { h, p } = await duckSetup();
+    const scope = h.engine.scheduler.openScope({});
+    expect(h.engine.scheduler.scheduleCue(scope, 'k', h.now() + 300, 'clash', 'clash', { slot: 'k' })).toBe('schedule');
+    const at = h.web.startLog().filter((s) => s.kind === 'clash')[0].startCtx;
+    const m = ramps(p.duckMusic);
+    expect(m).toHaveLength(4);
+    expect(m[0][1]).toBeCloseTo(at - DUCK_ATTACK_S, 9);
+    expect(m[0][0]).toBe(1);
+    expect(dbOf(m[1][0])).toBeCloseTo(-6, 6);
+    expect(m[1][1]).toBeCloseTo(at, 9);
+    expect(m[2][1]).toBeCloseTo(at + 0.2, 9);
+    expect(m[3]).toEqual([1, expect.closeTo(at + 0.2 + DUCK_RELEASE_S, 9)]);
+    const a = ramps(p.duckAmbience);
+    expect(dbOf(a[1][0])).toBeCloseTo(-4, 6);
+    expect(p.duckMusic.calls.filter((c) => c[0] === 'cancel')).toHaveLength(1);
+  });
+
+  it('late play (WI-7 fix round): a ducking cue started NOW still gets the full 15 ms attack from now: the stage is set to unity at now, never stepped', async () => {
+    const { h, p } = await duckSetup();
+    const scope = h.engine.scheduler.openScope({});
+    h.engine.scheduler.scheduleCue(scope, 'k', h.now(), 'clash', 'clash', { slot: 'k' });
+    const ctxNow = (h.ctxs[0] as unknown as { currentTime: number }).currentTime;
+    const at = h.web.startLog().filter((s) => s.kind === 'clash')[0].startCtx;
+    expect(at - ctxNow).toBeLessThan(DUCK_ATTACK_S); // the cue really is late for its attack (liveness of the case)
+    const sets = p.duckMusic.calls.filter((c) => c[0] === 'set');
+    expect(sets[sets.length - 1]).toEqual(['set', 1, ctxNow]);
+    const m = ramps(p.duckMusic);
+    expect(dbOf(m[0][0])).toBeCloseTo(-6, 6);
+    expect(m[0][1]).toBeCloseTo(ctxNow + DUCK_ATTACK_S, 9);
+  });
+
+  it('a KO ducks the music -9 dB for 800 ms and leaves the ambience alone; a plain contact and a UI tick duck nothing', async () => {
+    const { h, p } = await duckSetup();
+    const scope = h.engine.scheduler.openScope({});
+    h.engine.scheduler.scheduleCue(scope, 'c', h.now() + 300, 'strike', 'contact', { slot: 'c' });
+    h.engine.scheduler.scheduleCue(scope, 't', h.now() + 300, 'pickTick', 'ui', { slot: 't' });
+    expect(ramps(p.duckMusic)).toHaveLength(0);
+    h.engine.scheduler.scheduleCue(scope, 'ko', h.now() + 300, 'ko', 'koSweet', { slot: 'ko' });
+    const at = h.web.startLog().filter((s) => s.kind === 'koSweet')[0].startCtx;
+    const m = ramps(p.duckMusic);
+    expect(dbOf(m[1][0])).toBeCloseTo(-9, 6);
+    expect(m[2][1] - m[1][1]).toBeCloseTo(0.8, 9);
+    expect(m[1][1]).toBeCloseTo(at, 9);
+    expect(ramps(p.duckAmbience)).toHaveLength(0);
+  });
+
+  it('a banner voice ducks -3 dB for its own length (kind ui alone does not); a sting (fanfare) -12 dB for its own length', async () => {
+    const { h, p } = await duckSetup();
+    const scope = h.engine.scheduler.openScope({});
+    h.engine.scheduler.scheduleCue(scope, 'b', h.now() + 300, 'roundBanner', 'ui', { slot: 'b' });
+    const m1 = ramps(p.duckMusic);
+    expect(dbOf(m1[1][0])).toBeCloseTo(-3, 6);
+    expect(m1[2][1] - m1[1][1]).toBeGreaterThan(0.15); // the banner voice's own length (200 ms voice + tail)
+    h.advance(5000);
+    const scope2 = h.engine.scheduler.openScope({});
+    const before = ramps(p.duckMusic).length;
+    h.engine.scheduler.scheduleCue(scope2, 'v', h.now() + 300, 'victory', 'fanfare', { slot: 'v' });
+    const m2 = ramps(p.duckMusic).slice(before);
+    expect(dbOf(m2[m2.length - 3][0])).toBeCloseTo(-12, 6);
+  });
+
+  it('overlapping ducks merge by the deepest: a clash inside a sting never lifts the bed, and the bed ends at unity', async () => {
+    const { h, p } = await duckSetup();
+    const scope = h.engine.scheduler.openScope({});
+    h.engine.scheduler.scheduleCue(scope, 'v', h.now() + 300, 'victory', 'fanfare', { slot: 'v' });
+    h.engine.scheduler.scheduleCue(scope, 'k', h.now() + 400, 'clash', 'clash', { slot: 'k' });
+    const m = liveRamps(p.duckMusic);
+    const floorDb = Math.min(...m.map((r) => dbOf(r[0])));
+    expect(floorDb).toBeCloseTo(-12, 6); // never deeper than the deepest, never shallower while the sting holds
+    expect(m[m.length - 1][0]).toBe(1);
+    const times = m.map((r) => r[1]);
+    expect([...times].sort((a, b) => a - b)).toEqual(times); // monotone automation times
+  });
+
+  it('stats() reads the live duck level of each bed', async () => {
+    const { h, p } = await duckSetup();
+    p.duckMusic.value = 10 ** (-6 / 20);
+    p.duckAmbience.value = 10 ** (-4 / 20);
+    expect(h.web.backendStats()).toMatchObject({ musicDuckDb: -6, ambienceDuckDb: -4 });
+  });
+
+  it('a duck that throws never throws out of the cue start', async () => {
+    const { h, p } = await duckSetup();
+    (p.duckMusic as unknown as { cancelScheduledValues: () => never }).cancelScheduledValues = () => {
+      throw new Error('boom');
+    };
+    const scope = h.engine.scheduler.openScope({});
+    expect(h.engine.scheduler.scheduleCue(scope, 'k', h.now() + 300, 'clash', 'clash', { slot: 'k' })).toBe('schedule');
+  });
+});
+
+describe('WI-7 master meter (debug): the peak has no noise floor, the limiter reduction and the poll count are read', () => {
+  const meter = async () => {
+    const h = makeHarness({ debug: true });
+    await trustedClick(h);
+    const ctx = h.ctxs[0] as unknown as { analysers: Array<Record<string, unknown>>; compressors: Array<Record<string, unknown>> };
+    const tap = ctx.analysers[0];
+    const lim = ctx.compressors[0];
+    const poll = (level: number, reduction: number): void => {
+      tap.getFloatTimeDomainData = (buf: Float32Array) => buf.fill(level);
+      lim.reduction = reduction;
+      for (const fn of h.intervals) fn();
+    };
+    return { h, poll };
+  };
+
+  it('reads the largest sample, converts it to dBFS, counts polls, and keeps the deepest limiter reduction as a positive number', async () => {
+    const { h, poll } = await meter();
+    poll(0.5, -2);
+    poll(0.25, -4.5);
+    poll(0.1, -1);
+    expect(h.web.masterPeak()).toMatchObject({ peak: 0.5, polls: 3, limiterReductionDb: 4.5 });
+    expect(h.web.masterPeak()?.peakDb).toBeCloseTo(-6.0206, 3);
+  });
+
+  it('has no noise floor: a signal at -120 dBFS is seen (a muted mix must read as exactly silent, and "below -90" needs the meter to see that low)', async () => {
+    const { h, poll } = await meter();
+    poll(0, 0);
+    expect(h.web.masterPeak()).toMatchObject({ peak: 0, peakDb: -Infinity, polls: 1, limiterReductionDb: 0 });
+    poll(1e-6, 0);
+    expect(h.web.masterPeak()?.peakDb).toBeCloseTo(-120, 3);
+  });
+
+  it('reset clears the peak, the reduction and the poll count; the peak log keeps only audible polls', async () => {
+    const { h, poll } = await meter();
+    poll(0.3, -3);
+    expect(h.web.masterPeakLog()).toHaveLength(1);
+    poll(1e-6, 0);
+    expect(h.web.masterPeakLog()).toHaveLength(1);
+    h.web.resetMasterPeak();
+    expect(h.web.masterPeak()).toMatchObject({ peak: 0, peakDb: -Infinity, atPerf: null, limiterReductionDb: 0, polls: 0 });
+    expect(h.web.masterPeak()?.gains).toMatchObject({ sfx: BUS_GAIN.sfx, ui: BUS_GAIN.ui, voice: BUS_GAIN.voice, duckMusic: 1 });
+    expect(h.web.masterPeakLog()).toEqual([]);
+  });
+
+  it('a limiter without a numeric reduction reads as none', async () => {
+    const { h, poll } = await meter();
+    poll(0.2, Number.NaN);
+    expect(h.web.masterPeak()?.limiterReductionDb).toBe(0);
+  });
+
+  it('without the debug flag there is no meter at all', async () => {
+    const h = makeHarness({ debug: false });
+    await trustedClick(h);
+    expect(h.intervals).toHaveLength(0);
+    expect(h.web.masterPeak()).toBeNull();
+  });
+});
+
+describe('WI-7 topology: every edge of the graph is pinned (bus -> duck -> master -> limiter -> destination / masterTap)', () => {
+  type N = { conn: unknown[] };
+  const graph = async (debug: boolean) => {
+    const h = makeHarness({ debug });
+    await trustedClick(h);
+    const ctx = h.ctxs[0] as unknown as { gains: N[]; compressors: N[]; analysers: N[]; destination: N };
+    const [master, music, ambience, sfx, ui, voice, duckMusic, duckAmbience] = ctx.gains;
+    return { h, ctx, master, music, ambience, sfx, ui, voice, duckMusic, duckAmbience, limiter: ctx.compressors[0], dest: ctx.destination };
+  };
+  const edges = (g: Awaited<ReturnType<typeof graph>>): string[] => {
+    const name = new Map<unknown, string>([
+      [g.master, 'master'], [g.music, 'music'], [g.ambience, 'ambience'], [g.sfx, 'sfx'], [g.ui, 'ui'], [g.voice, 'voice'],
+      [g.duckMusic, 'duckMusic'], [g.duckAmbience, 'duckAmbience'], [g.limiter, 'limiter'], [g.dest, 'destination'],
+    ]);
+    g.ctx.analysers.forEach((a, i) => name.set(a, i === 0 ? 'masterTap' : `analyser${i}`));
+    const out: string[] = [];
+    for (const [node, n] of name) for (const to of (node as N).conn) out.push(`${n} -> ${name.get(to) ?? 'UNKNOWN'}`);
+    return out.sort();
+  };
+
+  it('debug: exactly the 10 edges, with masterTap AFTER the limiter (it measures what reaches the destination)', async () => {
+    const g = await graph(true);
+    expect(g.ctx.gains).toHaveLength(8);
+    expect(g.ctx.compressors).toHaveLength(1);
+    expect(g.ctx.analysers).toHaveLength(1);
+    expect(edges(g)).toEqual([
+      'ambience -> duckAmbience',
+      'duckAmbience -> master',
+      'duckMusic -> master',
+      'limiter -> destination',
+      'limiter -> masterTap',
+      'master -> limiter',
+      'music -> duckMusic',
+      'sfx -> master',
+      'ui -> master',
+      'voice -> master',
+    ]);
+  });
+
+  it('release: the same 9 audio edges and no meter at all', async () => {
+    const g = await graph(false);
+    expect(g.ctx.analysers).toHaveLength(0);
+    expect(edges(g)).toEqual([
+      'ambience -> duckAmbience',
+      'duckAmbience -> master',
+      'duckMusic -> master',
+      'limiter -> destination',
+      'master -> limiter',
+      'music -> duckMusic',
+      'sfx -> master',
+      'ui -> master',
+      'voice -> master',
+    ]);
+  });
+
+  it('positive control: the FAKE disconnect removes edges like the real node (else a kept bus -> master path would be invisible)', async () => {
+    const g = await graph(true);
+    const music = g.music as N & { connect(to: unknown): void; disconnect(to?: unknown): void };
+    music.connect(g.master);
+    expect(edges(g)).toContain('music -> master'); // the M3c shape is visible to the edge list
+    music.disconnect(g.master);
+    expect(music.conn).toEqual([g.duckMusic]);
+    music.disconnect();
+    expect(music.conn).toEqual([]);
   });
 });

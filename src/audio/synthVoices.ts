@@ -28,7 +28,10 @@ export type SynthId =
   | 'bankNote'
   | 'swing'
   | 'swingQuick'
-  | 'shieldAbsorb';
+  | 'shieldAbsorb'
+  | 'fighterSelect'
+  | 'fighterConfirm'
+  | 'fighterVictory';
 
 export const SYNTH_IDS: readonly SynthId[] = Object.freeze([
   'pickTick',
@@ -50,6 +53,9 @@ export const SYNTH_IDS: readonly SynthId[] = Object.freeze([
   'swing',
   'swingQuick',
   'shieldAbsorb',
+  'fighterSelect',
+  'fighterConfirm',
+  'fighterVictory',
 ] as const);
 
 /** Each synth voice's sync point offset (onset; the swing's PEAK). Everything but `swing` hits at 0. */
@@ -73,6 +79,9 @@ export const SYNTH_SYNC_MS: Readonly<Record<SynthId, number>> = Object.freeze({
   swing: 40,
   swingQuick: 8,
   shieldAbsorb: 0,
+  fighterSelect: 0,
+  fighterConfirm: 0,
+  fighterVictory: 0,
 });
 
 // --- Module-const timing/pitch tables (moved verbatim from fightAudio.ts) ---
@@ -189,6 +198,27 @@ const SHIELD_SHIMMER_MS = 50;
 const SHIELD_SHIMMER_VOL = 0.25;
 const SHIELD_SHIMMER_HP_HZ = 6000;
 
+// NEW (WI-6b): the per-fighter identity hooks' synth PLACEHOLDERS (the samples of WI-12 replace them, fighter by fighter, through
+// soundsets.ts). Fixed module-const tables, identical for every fighter until a manifest says otherwise.
+//  - fighterSelect: a soft two-note blip up, the sound of a tile taking the highlight (once per selection);
+//  - fighterConfirm: a rising triad, the selection being locked in;
+//  - fighterVictory: a low saw swell with a short cloth-like noise flourish under the victory sting.
+const FIGHTER_SELECT_NOTES_HZ = [620, 930] as const;
+const FIGHTER_SELECT_NOTE_MS = 70;
+const FIGHTER_SELECT_NOTE_GAP_MS = 55;
+const FIGHTER_SELECT_VOL = 0.42;
+const FIGHTER_CONFIRM_NOTES_HZ = [392, 523, 659] as const;
+const FIGHTER_CONFIRM_NOTE_MS = 80;
+const FIGHTER_CONFIRM_NOTE_GAP_MS = 60;
+const FIGHTER_CONFIRM_VOL = 0.5;
+const FIGHTER_VICTORY_HZ = 220;
+const FIGHTER_VICTORY_END_HZ = 440;
+const FIGHTER_VICTORY_MS = 280;
+const FIGHTER_VICTORY_VOL = 0.45;
+const FIGHTER_VICTORY_NOISE_DELAY_MS = 40;
+const FIGHTER_VICTORY_NOISE_MS = 120;
+const FIGHTER_VICTORY_NOISE_VOL = 0.25;
+
 const STOP_TAIL_S = 0.02;
 
 interface Stab {
@@ -221,10 +251,25 @@ class VoiceBuilder {
     this.end = at;
   }
 
+  /**
+   * WI-7-R4 (mix headroom): a voice's gain node, SILENT until its first automation event. A GainNode's intrinsic value is 1.0, and that is
+   * what an AudioParam holds before its first event; when a source starts exactly on a render frame (the backend's late-play path starts a
+   * cue at ctx.currentTime, a render-quantum boundary) the rounding of `at + offset` can let the source's first sample through BEFORE the
+   * setValueAtTime lands, at gain 1.0: a one-sample full-scale transient (a noise burst's first sample is up to 1.0, so x master .9 it read
+   * -0.9 dBFS on the masterTap at a victory). Measured over 120 quantum-aligned starts: fighterVictory spiked to 0.884 in 7, throw to 1.037
+   * in 8 (scripts/qa-audio-mix.mjs, start-phase sweep). An intrinsic 0 makes the pre-event value silence, so no start phase can leak it.
+   * A module-const fix of the synth itself: nothing about a result reaches it.
+   */
+  private voiceGain(): GainNode {
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    return gain;
+  }
+
   stab(stab: Stab): void {
     const { ctx } = this;
     const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    const gain = this.voiceGain();
     osc.type = stab.type;
     const startTime = this.at + stab.startAtMs / 1000;
     const endTime = startTime + stab.durationMs / 1000;
@@ -259,7 +304,7 @@ class VoiceBuilder {
     const durationSec = durationMs / 1000;
     const noise = ctx.createBufferSource();
     noise.buffer = this.noiseBuffer(durationSec, (i, n) => 1 - i / n);
-    const gain = ctx.createGain();
+    const gain = this.voiceGain();
     gain.gain.setValueAtTime(peakVol * MASTER_VOL, startTime);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec);
     noise.connect(gain);
@@ -282,7 +327,7 @@ class VoiceBuilder {
     band.frequency.setValueAtTime(SWING_BAND_START_HZ, t0);
     band.frequency.exponentialRampToValueAtTime(SWING_BAND_PEAK_HZ, peak);
     band.frequency.exponentialRampToValueAtTime(SWING_BAND_END_HZ, t0 + dur);
-    const gain = ctx.createGain();
+    const gain = this.voiceGain();
     // Swell: rises to its peak at exactly SWING_PEAK_MS, then decays out by SWING_MS.
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.linearRampToValueAtTime(SWING_VOL * MASTER_VOL, peak);
@@ -307,7 +352,7 @@ class VoiceBuilder {
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
     hp.frequency.setValueAtTime(SHIELD_SHIMMER_HP_HZ, t0);
-    const gain = ctx.createGain();
+    const gain = this.voiceGain();
     gain.gain.setValueAtTime(SHIELD_SHIMMER_VOL * MASTER_VOL, t0);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     noise.connect(hp);
@@ -416,6 +461,16 @@ export function renderSynth(ctx: BaseAudioContext, id: SynthId, at: number, dest
       break;
     case 'shieldAbsorb':
       v.shieldAbsorb();
+      break;
+    case 'fighterSelect':
+      v.notes('sine', FIGHTER_SELECT_NOTES_HZ, FIGHTER_SELECT_NOTE_MS, FIGHTER_SELECT_NOTE_GAP_MS, FIGHTER_SELECT_VOL);
+      break;
+    case 'fighterConfirm':
+      v.notes('triangle', FIGHTER_CONFIRM_NOTES_HZ, FIGHTER_CONFIRM_NOTE_MS, FIGHTER_CONFIRM_NOTE_GAP_MS, FIGHTER_CONFIRM_VOL);
+      break;
+    case 'fighterVictory':
+      v.stab({ type: 'sawtooth', freqHz: FIGHTER_VICTORY_HZ, endFreqHz: FIGHTER_VICTORY_END_HZ, startAtMs: 0, durationMs: FIGHTER_VICTORY_MS, peakVol: FIGHTER_VICTORY_VOL });
+      v.noiseBurst(FIGHTER_VICTORY_NOISE_DELAY_MS, FIGHTER_VICTORY_NOISE_MS, FIGHTER_VICTORY_NOISE_VOL);
       break;
     default: {
       const never: never = id;

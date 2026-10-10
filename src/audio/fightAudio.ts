@@ -15,6 +15,7 @@
 // delays a phase.
 
 import { bootAudio, fireProviderCue } from './engine';
+import { playFighterVictory } from './fighterCues';
 
 /** The block's smack follows its tink by this much (today's two-stage block sound, FA:217). */
 const HIT_BLOCK_SMACK_DELAY_MS = 90;
@@ -63,6 +64,9 @@ export function playFlawless(): void {
 
 export function playVictory(): void {
   fireProviderCue('victory', 'fanfare', 0);
+  // WI-6b: the local fighter's victory foley under the fanfare. Called only where the provider calls this (the local player's own win);
+  // silent when the audio layer has not been told who is highlighted. Zero-parameter, a fixed kind and level.
+  playFighterVictory();
 }
 
 /** WI-6 (A7): the LOCAL player lost the match (a non-campaign match won by p2, or a campaign node 'failed'). Zero parameters: the
