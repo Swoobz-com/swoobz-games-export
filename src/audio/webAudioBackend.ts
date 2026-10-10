@@ -38,6 +38,9 @@ import { DEFAULT_AUDIO_PREFS, loadAudioPrefs, type AudioPrefs } from './prefs';
 import type { AudioBackend, SourceHandle } from './scheduler';
 import { renderSynth, type SynthId } from './synthVoices';
 import { createOnsetTaps, tapFamilyOf, type OnsetTaps } from './debug/onsetTaps';
+import { createBedTap, type BedTap } from './debug/bedTap';
+import { MAX_DECODED_LOOPS_PER_BUS, type BedBackend, type BedBus, type BedHandle, type BedRetain } from './bedDirector';
+import type { LoopRef } from './loops';
 
 export const BUS_GAIN: Readonly<Record<Bus, number>> = Object.freeze({
   music: 0.55,
@@ -134,6 +137,29 @@ export interface BackendEnv {
   setInterval(fn: () => void, ms: number): unknown;
   /** Debug only. Builds the onset taps on a fresh graph; absent = the real AudioWorklet taps. Tests inject a fake. */
   readonly tapsFactory?: (ctx: AudioContext, masterSource: AudioNode) => OnsetTaps | null;
+  /** WI-8: fetch a bed loop's bytes (absent = window.fetch of the URL under the app's base path). Tests inject a fake. */
+  readonly fetchBytes?: (url: string) => Promise<ArrayBuffer>;
+}
+
+/** WI-8-R2: a failed bed fetch or decode is tried again this many times (a fresh fetch, then a decode); after that the bed is absent. */
+export const BED_RETRIES = 1;
+
+/** WI-8-R2 (debug): one decoded bed buffer as held right now: its decoded bytes and how many of its sources are still playing or fading. */
+export interface BedDecoded {
+  readonly url: string;
+  readonly bytes: number;
+  readonly playing: number;
+}
+
+/** WI-8: one bed loop's load, as decoded (debug log; the director gate checks decoded length == the table's samples). */
+export interface BedLoad {
+  readonly url: string;
+  readonly bytes: number;
+  readonly decodedLength: number;
+  readonly sampleRate: number;
+  /** The table's exact decoded length at its own rate (48 kHz), and that length at the context's rate. */
+  readonly samples: number;
+  readonly expectedAtRate: number;
 }
 
 export function browserEnv(): BackendEnv {
@@ -156,7 +182,13 @@ export function browserEnv(): BackendEnv {
   };
 }
 
-export interface WebAudioBackend extends AudioBackend {
+export interface WebAudioBackend extends AudioBackend, BedBackend {
+  /** Debug only (null otherwise): the WI-8 bed tap after master -> limiter. */
+  bedTap(): BedTap | null;
+  /** Debug only (empty otherwise): every bed loop decoded so far. */
+  bedLoads(): BedLoad[];
+  /** Debug only (empty otherwise): the bed buffers decoded RIGHT NOW (WI-8-R2: evicted ones are gone from it). */
+  bedDecoded(): BedDecoded[];
   /** Debug only (null otherwise, and before the first gesture): the AudioWorklet onset taps. */
   debugTaps(): OnsetTaps | null;
   /** Arm the gesture-unlock and visibility listeners. Idempotent. */
@@ -191,11 +223,12 @@ interface Graph {
   limiter: DynamicsCompressorNode;
   tap: AnalyserNode | null;
   taps: OnsetTaps | null;
+  bedTap: BedTap | null;
 }
 
 const SILENT_HANDLE: SourceHandle = Object.freeze({ startCtx: 0, endCtx: 0, stop: () => undefined });
 
-export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; syncBiasMs?: number }): WebAudioBackend {
+export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; syncBiasMs?: number; bedEviction?: boolean }): WebAudioBackend {
   const env = opts.env ?? browserEnv();
   // The positive-control bias exists only in debug builds; a stray option can never move a sound otherwise.
   const syncBiasMs = opts.debug && Number.isFinite(opts.syncBiasMs) ? (opts.syncBiasMs as number) : 0;
@@ -219,8 +252,35 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
   let activeDucks: DuckEnvelope[] = [];
   let onHidden: () => void = () => undefined;
   const buffers = new Map<string, AudioBuffer>();
-  // Grows when the WI-9 loader adds buffers; no loader exists yet (synth only), so it stays 0.
-  const decodedBytes = 0;
+  // Grows as bed loops decode (WI-8) and shrinks as they are evicted (WI-8-R2); the WI-9 loader adds the sample buffers.
+  let decodedBytes = 0;
+  // WI-8 bed loops: fetched by PHASE (the director's preload set), decoded once a context exists. WI-8-R2: the fetched bytes are kept for the
+  // session (compressed, small); the DECODED buffers are bounded by the director's retain set (spec C: at most 2 music buffers decoded).
+  const loopBytes = new Map<string, ArrayBuffer>();
+  const loopRefs = new Map<string, LoopRef>();
+  const loopFetching = new Set<string>();
+  const loopDecoding = new Set<string>();
+  const loopFailed = new Set<string>();
+  const loopBuffers = new Map<string, AudioBuffer>();
+  /** WI-8-R2: each decoded buffer's bytes (what eviction subtracts), its sources still playing or fading (never evicted while > 0), the bus
+   *  it last played on, and the failed attempts of a loop (BED_RETRIES). */
+  const loopSize = new Map<string, number>();
+  const loopPlaying = new Map<string, number>();
+  const loopBus = new Map<string, BedBus>();
+  const loopTries = new Map<string, number>();
+  /** The director's last retain request (null before the first: everything fetched may decode). */
+  let retainReq: BedRetain | null = null;
+  // The gate's positive control only (`&bedevict=0`, debug builds): no retain set is applied, every fetched loop decodes and stays.
+  const evictionOn = !(opts.debug && opts.bedEviction === false);
+  const loads: BedLoad[] = [];
+  let onBedsReady: () => void = () => undefined;
+  const bedsReady = (): void => {
+    try {
+      onBedsReady();
+    } catch {
+      // a broken hook never breaks the backend
+    }
+  };
 
   // debug masterTap meter
   let tapBuf: Float32Array<ArrayBuffer> | null = null;
@@ -348,6 +408,19 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
       return d;
     };
     const ducks = { music: duckStage(buses.music), ambience: duckStage(buses.ambience) };
+    // WI-8: keep both bed buses (and their duck stages) RENDERING between beds: a zero-offset constant source on each. Chrome stops
+    // processing a gain node whose inputs have all ended, and its AudioParam `.value` then keeps the stale number from the last rendered
+    // quantum (measured: after the arena ambience faded out at matchEnd, setting AMBIENCE to 0 left the ambience bus reading 0.104). The
+    // param's timeline is absolute, so nothing was audibly wrong, but the debug gains / duck readouts and the gates that read them were.
+    // Adds exactly 0 to the signal.
+    if (typeof ctx.createConstantSource === 'function') {
+      for (const b of [buses.music, buses.ambience]) {
+        const keep = ctx.createConstantSource();
+        keep.offset.value = 0;
+        keep.connect(b);
+        keep.start();
+      }
+    }
 
     let tap: AnalyserNode | null = null;
     let taps: OnsetTaps | null = null;
@@ -366,7 +439,15 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
         taps = null; // debug instrument only
       }
     }
-    const g: Graph = { ctx, buses, ducks, master, limiter, tap, taps };
+    let bedTap: BedTap | null = null;
+    if (opts.debug && import.meta.env.DEV && typeof ctx.audioWorklet !== 'undefined' && !env.tapsFactory) {
+      try {
+        bedTap = createBedTap(ctx, limiter);
+      } catch {
+        bedTap = null; // debug instrument only
+      }
+    }
+    const g: Graph = { ctx, buses, ducks, master, limiter, tap, taps, bedTap };
     applyGains(g, false);
     // OS interruption (phone call, iOS audio session, device change): once unlocked, any move out of
     // 'running' re-arms the unlock listeners so the next gesture brings audio back.
@@ -375,6 +456,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
         if (ctx.state === 'running') {
           pending = null;
           markRunningIfSo();
+          bedsReady(); // WI-8: the director retries a scene it could not start while the context was not running
         } else {
           // Any state other than 'running' ends whatever resume ask was in flight: a stale ask must not
           // keep counting as "running" for the rest of its grace window (WI-2 residual, closed in WI-3).
@@ -395,7 +477,109 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
     const ctx = new Ctor({ latencyHint: 'interactive' });
     if (!prefsApplied) prefs = loadAudioPrefs(env.storage);
     graph = buildGraph(ctx);
+    for (const url of loopBytes.keys()) decodeLoop(url); // bytes fetched before the first gesture decode now
     return graph;
+  }
+
+  // ---- WI-8 bed loops -----------------------------------------------------------------------------------------------------------------
+  function fetchLoopBytes(url: string): Promise<ArrayBuffer> {
+    if (env.fetchBytes) return env.fetchBytes(url);
+    const base = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
+    return fetch(`${base}${url}`).then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.arrayBuffer();
+    });
+  }
+
+  function fetchLoop(url: string): void {
+    if (loopBytes.has(url) || loopFetching.has(url) || loopFailed.has(url)) return;
+    loopFetching.add(url);
+    Promise.resolve()
+      .then(() => fetchLoopBytes(url))
+      .then((b) => {
+        loopFetching.delete(url);
+        loopBytes.set(url, b);
+        decodeLoop(url);
+      })
+      .catch(() => {
+        loopFetching.delete(url);
+        bedFailed(url);
+      });
+  }
+
+  /** A failed fetch or decode: drop the bytes and try a fresh fetch (then a decode) BED_RETRIES time(s); after that the bed is absent. */
+  function bedFailed(url: string): void {
+    loopBytes.delete(url);
+    const tries = (loopTries.get(url) ?? 0) + 1;
+    loopTries.set(url, tries);
+    if (tries > BED_RETRIES) {
+      loopFailed.add(url);
+      return;
+    }
+    fetchLoop(url);
+  }
+
+  /** The loops that may be decoded now (null: no retain request yet, or the eviction control: all of them). Per bus: the loops still
+   *  playing or fading, the `need` ones, then the preload set in order while the bus holds fewer than MAX_DECODED_LOOPS_PER_BUS. */
+  function allowedLoops(): Set<string> | null {
+    const req = retainReq;
+    if (!evictionOn || !req) return null;
+    const out = new Set<string>();
+    for (const bus of ['music', 'ambience'] as const) {
+      const mine = new Set<string>();
+      for (const [url, n] of loopPlaying) if (n > 0 && loopBus.get(url) === bus) mine.add(url);
+      for (const url of req[bus]?.need ?? []) mine.add(url);
+      for (const url of req[bus]?.preload ?? []) {
+        if (mine.size >= MAX_DECODED_LOOPS_PER_BUS) break;
+        mine.add(url);
+      }
+      for (const url of mine) out.add(url);
+    }
+    return out;
+  }
+
+  /** Evict every decoded bed buffer outside the allowed set that no source plays any more; decode the allowed ones already fetched. */
+  function applyRetain(): void {
+    const allowed = allowedLoops();
+    if (!allowed) return;
+    for (const url of [...loopBuffers.keys()]) {
+      if (allowed.has(url) || (loopPlaying.get(url) ?? 0) > 0) continue;
+      loopBuffers.delete(url);
+      decodedBytes -= loopSize.get(url) ?? 0;
+      loopSize.delete(url);
+    }
+    for (const url of allowed) decodeLoop(url);
+  }
+
+  function decodeLoop(url: string): void {
+    const g = graph;
+    const bytes = loopBytes.get(url);
+    const ref = loopRefs.get(url);
+    if (!g || !bytes || !ref || loopBuffers.has(url) || loopDecoding.has(url) || loopFailed.has(url)) return;
+    const allowed = allowedLoops();
+    if (allowed && !allowed.has(url)) return; // fetched, not needed now: decoded when the retain set names it
+    loopDecoding.add(url);
+    // decodeAudioData detaches its argument, so it gets a copy
+    Promise.resolve()
+      .then(() => g.ctx.decodeAudioData(bytes.slice(0)))
+      .then((buf) => {
+        loopDecoding.delete(url);
+        const still = allowedLoops();
+        if (still && !still.has(url)) return; // un-needed while it decoded: never held
+        const size = buf.length * buf.numberOfChannels * 4;
+        loopBuffers.set(url, buf);
+        loopSize.set(url, size);
+        decodedBytes += size;
+        if (opts.debug) {
+          loads.push({ url, bytes: bytes.byteLength, decodedLength: buf.length, sampleRate: buf.sampleRate, samples: ref.samples, expectedAtRate: Math.round((ref.samples * buf.sampleRate) / ref.sampleRate) });
+        }
+        bedsReady();
+      })
+      .catch(() => {
+        // the static server answers a missing file with the SPA page: it decodes as a failure; after the retry the bed is absent (spec C)
+        loopDecoding.delete(url);
+        bedFailed(url);
+      });
   }
 
   function armUnlockListeners(): void {
@@ -598,6 +782,119 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
       noteStart(kind, at, cueId);
       guardedDuck(g, kind, id, handle.startCtx, handle.endCtx - handle.startCtx);
       return handle;
+    },
+    // ---- WI-8 bed loops (BedBackend) -------------------------------------------------------------------------------------------------
+    bedsRunning(): boolean {
+      return !!graph && graph.ctx.state === 'running';
+    },
+    bedCtxNow(): number {
+      return graph ? graph.ctx.currentTime : 0;
+    },
+    hasLoop(url: string): boolean {
+      return loopBuffers.has(url);
+    },
+    loadLoop(url: string, ref: LoopRef): void {
+      try {
+        loopRefs.set(url, ref);
+        if (loopBytes.has(url)) {
+          decodeLoop(url);
+          return;
+        }
+        fetchLoop(url);
+      } catch {
+        // never throw out of a load request
+      }
+    },
+    retainLoops(keep: BedRetain): void {
+      try {
+        if (!keep || typeof keep !== 'object') return;
+        retainReq = keep;
+        applyRetain();
+      } catch {
+        // never throw out of a retain request
+      }
+    },
+    startLoop(bus: BedBus, url: string, ref: LoopRef, atCtx: number, fadeInS: number): BedHandle | null {
+      const g = graph;
+      const buf = loopBuffers.get(url);
+      if (!g || !buf) return null;
+      const at = Math.max(atCtx, g.ctx.currentTime);
+      const fadeIn = Math.max(fadeInS, 0.001);
+      const src = g.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.loopStart = ref.loopStartS;
+      src.loopEnd = ref.loopEndS;
+      const env1 = g.ctx.createGain();
+      env1.gain.value = 0; // silent before its first event (WI-7-R4: a gain node's intrinsic 1.0 must never leak)
+      env1.gain.setValueAtTime(0, at);
+      env1.gain.linearRampToValueAtTime(1, at + fadeIn);
+      src.connect(env1);
+      env1.connect(g.buses[bus]);
+      src.start(at, ref.loopStartS); // bar 0 of the loop region
+      // WI-8-R2: the buffer is protected from eviction until this source has ended (a fade's scheduled stop, or stop())
+      loopPlaying.set(url, (loopPlaying.get(url) ?? 0) + 1);
+      loopBus.set(url, bus);
+      let ended = false;
+      const release = (): void => {
+        if (ended) return;
+        ended = true;
+        loopPlaying.set(url, Math.max(0, (loopPlaying.get(url) ?? 1) - 1));
+        applyRetain();
+      };
+      src.onended = (): void => {
+        try {
+          release();
+        } catch {
+          // never throw out of an event handler
+        }
+      };
+      let stopped = false;
+      return {
+        startCtx: at,
+        fadeOut(t: number, s: number): void {
+          try {
+            if (stopped) return;
+            const from = Math.max(t, g.ctx.currentTime);
+            const len = Math.max(s, 0.001);
+            const p = env1.gain as AudioParam & { cancelAndHoldAtTime?: (t: number) => AudioParam };
+            if (typeof p.cancelAndHoldAtTime === 'function') p.cancelAndHoldAtTime(from);
+            else {
+              p.cancelScheduledValues(from);
+              p.setValueAtTime(from >= at + fadeIn ? 1 : 0, from);
+            }
+            p.linearRampToValueAtTime(0, from + len);
+            src.stop(from + len + 0.02);
+          } catch {
+            // never throw out of a fade
+          }
+        },
+        stop(): void {
+          stopped = true;
+          try {
+            src.stop(0);
+          } catch {
+            // already stopped
+          }
+          try {
+            release();
+          } catch {
+            // never throw out of a stop
+          }
+        },
+      };
+    },
+    setOnBedsReady(fn: () => void): void {
+      onBedsReady = fn;
+    },
+    bedTap(): BedTap | null {
+      return opts.debug && graph ? graph.bedTap : null;
+    },
+    bedLoads(): BedLoad[] {
+      return opts.debug ? loads.slice() : [];
+    },
+    bedDecoded(): BedDecoded[] {
+      return opts.debug ? [...loopBuffers.keys()].map((url) => ({ url, bytes: loopSize.get(url) ?? 0, playing: loopPlaying.get(url) ?? 0 })) : [];
     },
     backendStats(): BackendStats {
       const c = graph?.ctx ?? null;

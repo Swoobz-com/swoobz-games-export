@@ -17,6 +17,7 @@
 //                    the prefs write and the graph write) has p95 <= 5 ms and the scheduler counted 0 errors.
 //   V   LEVELS       master slider on the masterTap: a known cue at master 100 % vs 50 % differs by -6.0 +- 1 dB, at 0 % it is < -90 dBFS;
 //                    the music and ambience sliders reach their bus params (BUS_GAIN.music / .ambience x the slider).
+//                    WI-8: the beds are silenced through the prefs store for V1-V4 (V0 proves a cue-free window silent), so a reading is the cue alone.
 //   R   PERSISTENCE  after a RELOAD: aria-pressed is true on the first paint (no gesture yet), the sliders show the stored levels, and
 //                    once the first trusted click builds the audio graph it is built MUTED (master gain 0, the cue is scheduled and
 //                    silent on the tap); unmuting restores it (the cue peaks > -30 dBFS).
@@ -367,14 +368,59 @@ await shot('04-muted');
 }
 
 // ---- V: levels, on the masterTap -------------------------------------------------------------------------
+// WI-8: a reading counts only if the test cue was the ONLY source started in its window (from 0.5 s before it to the read): the level rows
+// run during a live match, where the shot clock's ticks and the exchange cues can land in a 350 ms window and pass for the cue (run 2 of
+// the WI-8 round read -0.85 dB where -6.02 was due). The start log is the backend's own record of every source it started; a window with
+// any other start is discarded and the cue re-fired (up to 8 times; no clean window at all reads as null and fails its row).
 const testCue = async () => {
-  await resetPeak();
-  await page.evaluate(() => window.__standoffAudio.fireTestCue());
-  await sleep(350);
-  return peak();
+  for (let k = 0; k < 8; k += 1) {
+    const t0 = await page.evaluate(() => window.__standoffAudio.ctxTime());
+    await resetPeak();
+    await page.evaluate(() => window.__standoffAudio.fireTestCue());
+    await sleep(350);
+    const t1 = await page.evaluate(() => window.__standoffAudio.ctxTime());
+    // a short UI tick rings out in well under 0.5 s; anything else (an impact, a sting of up to 2.5 s) disqualifies the window for 3 s
+    const others = (await page.evaluate(() => window.__standoffAudio.startLog())).filter((e) => e.startCtx >= t0 - (e.kind === 'ui' ? 0.5 : 3) && e.startCtx <= t1 && !String(e.cueId ?? '').startsWith('pickTick#'));
+    const p = await peak();
+    if (others.length === 0) return { ...p, cleanAfter: k + 1 };
+    await sleep(450);
+  }
+  return null;
 };
 await clickSel('.fr-audio-mute', 200); // unmute
 {
+  // WI-8: the beds (music + ambience) now play under every screen. The level rows below compare ONE known cue at two master levels, so they
+  // must hear the cue alone: the beds are silenced through the prefs store (the same store the sliders write) for V1-V4, proven silent by a
+  // cue-free window (V0), and restored before V5. Without this, a louder moment of the bed in one window passed for the cue (run 1: -2.77 dB
+  // where -6.02 was due, a bed peak in the 50 % window).
+  // the APP's own prefsStore instance (after a dev-server HMR update the app imports it as ...prefsStore.ts?t=<stamp>; a bare import would be a
+  // second instance whose levels the app's control overwrites on its next write: measured in the WI-8 round, V3 run 2-4)
+  const setBeds = (level) => page.evaluate(async (l) => { const m = await import(performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\/src\/audio\/prefsStore\.ts(\?|$)/.test(n)) ?? '/src/audio/prefsStore.ts'); m.updateAudioPrefs({ music: l, ambience: l }); }, level);
+  // and in a QUIET scene: the level rows used to run mid-match, where the shot clock and the exchanges keep sounding (run 3 of the WI-8
+  // round read -2.69 dB where -6.02 was due with no foreign start in the window: a sting's tail started > 0.5 s before it). The match is
+  // left to run out (the shot clock auto-picks) until no source has started for 3 s; the panel opened in V2 then lives in that one phase.
+  {
+    const tq = Date.now();
+    let quiet = false;
+    while (Date.now() - tq < 300000 && !quiet) {
+      const ph = await phase();
+      // play the match out with trusted STRIKE clicks (left to the 5 s shot clock alone it took 150 s in one run and > 180 s in the next)
+      if (ph === 'picking') await trustedClick(page, 'STRIKE', { wait: 300, within: '.fr-pickbar' });
+      const q = await page.evaluate(() => { const a = window.__standoffAudio; const now = a.ctxTime(); const last = a.startLog().reduce((m, e) => Math.max(m, e.startCtx), -1); return { now, last }; });
+      // matchEnd is the one quiet scene that stays: a roundEnd can be silent for 3 s and then the next round starts (run 5)
+      quiet = q.now - q.last >= 3 && ph === 'matchEnd';
+      if (!quiet) await sleep(500);
+    }
+    rec('V0a (WI-8) the level rows run in a quiet scene: the match was played out to matchEnd (trusted STRIKE clicks) and no source started for >= 3 s', quiet, `phase ${await phase()}, waited ${((Date.now() - tq) / 1000).toFixed(1)} s`);
+  }
+  await setBeds(0);
+  await sleep(200);
+  await resetPeak();
+  await sleep(500);
+  const floor = await peak();
+  rec('V0 (WI-8) the beds are silenced for the level rows (music = ambience = 0 through the prefs store), so a cue reading is the cue alone: a cue-free 500 ms window reads < -90 dBFS',
+    dbOfLin(floor?.peak) < -90 && (floor?.polls ?? 0) >= 10 && near(floor?.gains?.music ?? -1, 0, 1e-3) && near(floor?.gains?.ambience ?? -1, 0, 1e-3),
+    `floor ${dbStr(dbOfLin(floor?.peak))} over ${floor?.polls} polls, music bus ${floor?.gains?.music}, ambience bus ${floor?.gains?.ambience}`);
   const full = await testCue();
   rec('V1 unmuted again: aria-pressed is false, and a known UI cue peaks above -30 dBFS (the instrument hears it)', (await pressed()) === 'false' && dbOfLin(full?.peak) > -30 && near(full?.gains?.master ?? 0, BUS.master),
     `aria-pressed = ${await pressed()}, test cue peak = ${dbStr(dbOfLin(full?.peak))}, master gain = ${full?.gains?.master}`);
@@ -394,7 +440,7 @@ await clickSel('.fr-audio-mute', 200); // unmute
   const wantDb = 20 * Math.log10(masterPct / 100);
   rec('V3 MASTER slider at its middle: the same cue is quieter on the masterTap by the slider ratio (20 log10(level)) +- 1 dB, and the stored level matches',
     masterPct >= 40 && masterPct <= 60 && Math.abs(diff - wantDb) <= 1 && near((await storedPrefs())?.master ?? -1, masterPct / 100, 1e-6),
-    `slider = ${masterPct} %, cue ${dbStr(dbOfLin(full?.peak))} -> ${dbStr(dbOfLin(half?.peak))} (${diff.toFixed(2)} dB, want ${wantDb.toFixed(2)} +- 1), master gain = ${half?.gains?.master?.toFixed?.(4)}, stored master = ${(await storedPrefs())?.master}`);
+    `slider = ${masterPct} %, cue ${dbStr(dbOfLin(full?.peak))} -> ${dbStr(dbOfLin(half?.peak))} (${diff.toFixed(2)} dB, want ${wantDb.toFixed(2)} +- 1), master gain = ${half?.gains?.master?.toFixed?.(4)}, stored master = ${(await storedPrefs())?.master}; clean windows after ${full?.cleanAfter} / ${half?.cleanAfter} attempt(s)`);
   // master to 0 with the keyboard (Home): silent although NOT muted
   await page.focus('input[aria-label="MASTER level"]');
   await page.keyboard.press('Home');
@@ -404,7 +450,9 @@ await clickSel('.fr-audio-mute', 200); // unmute
     `aria-pressed = ${await pressed()}, peak = ${dbStr(dbOfLin(zero?.peak))} (linear ${zero?.peak}), polls = ${zero?.polls}`);
   await page.keyboard.press('End');
   await sleep(150);
-  // music and ambience: no source feeds them yet (WI-8), so the proof is that the slider reaches the bus PARAM (post-ramp)
+  await setBeds(1); // WI-8: the beds back on before the music / ambience sliders are exercised
+  await sleep(150);
+  // music and ambience: the proof is that the slider reaches the bus PARAM (post-ramp); the beds' own silencing is qa-audio-director M
   const mu = await sliderCentre('MUSIC');
   await page.mouse.click(mu.x, mu.y);
   const am = await sliderCentre('AMBIENCE');

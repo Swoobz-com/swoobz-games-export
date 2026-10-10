@@ -29,6 +29,8 @@ export const HARD_NEEDLES = [
   'tapReadout', 'tapsReady', 'resetTaps', 'calCue', 'cal-block', 'calibration',
   'fireTestCue', 'fireTestTick',
   'sfxImpactTap', 'sfxSwingTap', 'standoff-onset-tap', 'registerProcessor', 'AudioWorkletNode',
+  // WI-8: the director's live-gate positive control switch and the bed tap's worklet
+  'bedbias', 'standoff-bed-tap',
 ];
 /** Member names a production bundle keeps as inert stubs: needle -> the ONLY allowed shape of an occurrence (regexes are global). */
 export const STUB_SHAPES = {

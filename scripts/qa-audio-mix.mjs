@@ -32,6 +32,24 @@
 // changes). S1's judge must flag it. So a sweep that stops exercising the start phase (a constant seed per voice, a start that is not on a
 // quantum boundary, a judge that never counts) fails here even when the product is clean and S1 has no spike to find.
 //
+// WI-8 (ruling WI-7-R1: MASTER .9 stands ON CONDITION that this gate and the G2 headroom are re-measured once the WI-8 beds feed master).
+// HB re-renders every same-instant stack WITH THE BEDS underneath: the loudest music loop (music bus) and the loudest ambience loop (ambience
+// bus) of src/audio/loops.ts, decoded from the shipped files, UNDUCKED (the duck stage at unity: a sting ducks the music -12 dB in the game,
+// so unducked is the worst case), each bed placed so that its own loudest sample lands on the stack's own loudest limiter-input sample (the
+// worst alignment; one channel, the one holding the bed's peak). Judged by the SAME hPass (<= -1 dBFS post-chain), plus a bound: the stack's
+// sum-of-voices bound plus both beds' own peaks at their bus gains, at the limiter input. Liveness: the beds alone must read > -40 dBFS
+// post-chain (they really are in the render) and every decoded loop must have its table length.
+//
+// WI-8-R1 (ruling WI-8-R1: the -1 dBFS limit stays; MASTER, the bus gains and the loop levels are not touched). The UNDUCKED HB figures above are
+// INFORMATION now (printed, labelled "not gated"): the game never meets an unducked bed under these stacks, because the cues themselves duck it.
+// The JUDGED HB is the stack AS THE GAME PLAYS IT: the same stacks over the same loudest beds, but through the REAL backend (createWebAudioBackend on
+// an injected OfflineAudioContext: the real bus -> duck stage -> master -> limiter graph, the cues started with backend.startSynth and their cue KIND,
+// the beds with backend.startLoop), so the ducks are the ones src/audio/duck.ts and the backend's duckFor / applyDuck lay. Nothing of the duck is
+// re-implemented in this gate. Both start paths are judged: scheduled ahead of the clock, and late (fired AT the clock: ctx.suspend at a render
+// quantum), with the beds' loudest samples landed 0, 3, ... 15 ms ahead of the stack's own peak (inside the late path's 15 ms attack a bed is less ducked): the worst counts. Two positive controls: (HB control) the SAME real-backend run with the cues started WITHOUT their kind (the page-only override, no duck)
+// must FAIL the limit, so HB guards the duck itself; (DK) the duck stage's depth is read off the real backend per profile (sting -12, ko -9, clash
+// -6 / -4, banner -3 dB, AUDIO-SPEC section D) mid-hold, and the same cue without its kind (reads 0 dB) must be REJECTED by the same judge.
+//
 // Usage: node scripts/qa-audio-mix.mjs [--port 5344] [--json out.json]
 import fs from 'node:fs';
 import puppeteer from 'puppeteer-core';
@@ -59,6 +77,18 @@ const H_CAL_TOL_DB = 0.01;
 // WI-7-R6: the voice the real-render S1 control runs with the gain-1.0 default restored.
 const LEAK_ID = 'fighterVictory';
 const db = (x) => (x > 0 ? 20 * Math.log10(x) : -Infinity); // node-side dBFS (the page has its own)
+// WI-8-R1: the duck table of AUDIO-SPEC section D, per profile a synth voice can trigger (id = the voice, kind = the cue kind the facade starts it as).
+// The page reads the duck stage's gain nodes off the real backend mid-hold; duckPass is the judge (readout rounded to 0.01 dB by the backend).
+const DUCK_SPEC = [
+  { name: 'sting', id: 'victory', kind: 'fanfare', music: -12, amb: 0 },
+  { name: 'ko', id: 'ko', kind: 'koSweet', music: -9, amb: 0 },
+  { name: 'clash', id: 'clash', kind: 'clash', music: -6, amb: -4 },
+  { name: 'banner', id: 'roundBanner', kind: 'ui', music: -3, amb: 0 },
+];
+const DUCK_TOL_DB = 0.05;
+const duckPass = (m, spec) => Math.abs(m.music - spec.music) <= DUCK_TOL_DB && Math.abs(m.amb - spec.amb) <= DUCK_TOL_DB;
+// WI-8-R1: the page-only override of the positive controls: true = the control runs start the cues WITHOUT their cue kind (no duck, duckProfileFor(undefined) = null).
+const CONTROL_STRIPS_KINDS = true;
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ARGS.filter((a) => !a.startsWith('--window-size')), defaultViewport: null });
 const page = await browser.newPage();
@@ -66,7 +96,7 @@ page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle2', timeout: 120000 });
 await sleep(500);
 
-const report = await page.evaluate(async (hTargets, leakId) => {
+const report = await page.evaluate(async (hTargets, leakId, duckSpec, stripKinds) => {
   const synth = await import('/src/audio/synthVoices.ts');
   const be = await import('/src/audio/webAudioBackend.ts');
   const cues = await import('/src/audio/cues.ts');
@@ -208,8 +238,172 @@ const report = await page.evaluate(async (hTargets, leakId) => {
     const trimDb = (lo + hi) / 2;
     controls.push({ target, trimDb, postDb: await postAt(trimDb) });
   }
-  return { rows, curve, sweep, leakSweep, stacks, controls, quantumStarts: QUANTUM_STARTS, consts: { BUS_GAIN: be.BUS_GAIN, MASTER_GAIN: be.MASTER_GAIN, LIMITER: be.LIMITER } };
-}, H_CONTROLS.map((c) => c.target), LEAK_ID);
+  // (4) WI-8 HB: the stacks WITH THE BEDS (see the header). Every music and ambience loop of the shipped table is decoded at 48 kHz; the
+  //     loudest of each (sample peak of its loop region) is the bed. Mono render, so each bed is the ONE channel that holds its peak.
+  const loopsMod = await import('/src/audio/loops.ts');
+  const decodeLoop = async (ref) => {
+    const bytes = await fetch(`/${ref.url}`).then((r) => r.arrayBuffer());
+    const buf = await new OfflineAudioContext(2, 1, SR).decodeAudioData(bytes);
+    const a = Math.round(ref.loopStartS * SR);
+    const b = Math.round(ref.loopEndS * SR);
+    let best = { peak: 0, ch: 0, at: a };
+    for (let c = 0; c < buf.numberOfChannels; c += 1) { const d = buf.getChannelData(c); for (let i = a; i < b; i += 1) { const v = Math.abs(d[i]); if (v > best.peak) best = { peak: v, ch: c, at: i }; } }
+    return { url: ref.url, ref, buf, decodedLength: buf.length, lengthOk: buf.length === ref.samples, ...best };
+  };
+  const pickLoudest = async (table) => { const all = []; for (const r of Object.values(table)) all.push(await decodeLoop(r)); return { all, loudest: all.reduce((x, y) => (y.peak > x.peak ? y : x)) }; };
+  const music = await pickLoudest(loopsMod.MUSIC_LOOPS);
+  const amb = await pickLoudest(loopsMod.AMBIENCE_LOOPS);
+  /** A mono bed buffer of `len` frames whose bed peak sample lands on frame `land`. */
+  const bedSlice = (ctx, bed, len, land) => {
+    const out = ctx.createBuffer(1, len, SR);
+    const o = out.getChannelData(0);
+    const d = bed.buf.getChannelData(bed.ch);
+    const a = Math.round(bed.ref.loopStartS * SR);
+    const L = Math.round(bed.ref.loopEndS * SR) - a;
+    for (let i = 0; i < len; i += 1) { const k = bed.at - land + i; o[i] = d[a + ((((k - a) % L) + L) % L)]; } // the loop, wrapped
+    return out;
+  };
+  /** The stack + both beds through the chain (post) and without the limiter (pre). `land` = the frame the beds' peaks land on. */
+  async function renderBeds(voices, land, withStack = true) {
+    const len = Math.ceil(SR * (1.6 + T0));
+    const go = async (limited) => {
+      const ctx = new OfflineAudioContext(1, len, SR);
+      let head = ctx.destination;
+      if (limited) { const l = ctx.createDynamicsCompressor(); l.threshold.value = be.LIMITER.thresholdDb; l.ratio.value = be.LIMITER.ratio; l.knee.value = be.LIMITER.kneeDb; l.attack.value = be.LIMITER.attackS; l.release.value = be.LIMITER.releaseS; l.connect(ctx.destination); head = l; }
+      const master = ctx.createGain(); master.gain.value = be.MASTER_GAIN; master.connect(head);
+      const buses = {};
+      for (const b of ['music', 'ambience', 'sfx', 'ui', 'voice']) { const g = ctx.createGain(); g.gain.value = be.BUS_GAIN[b]; g.connect(master); buses[b] = g; }
+      if (withStack) for (const v of voices) { const p = cues.EVENT_PROFILE[v.kind]; const g = ctx.createGain(); g.gain.value = Math.pow(10, p.gainDb / 20); g.connect(buses[p.bus]); synth.renderSynth(ctx, v.id, T0, g); }
+      for (const [bed, bus] of [[music.loudest, 'music'], [amb.loudest, 'ambience']]) {
+        const src = ctx.createBufferSource();
+        src.buffer = bedSlice(ctx, bed, len, land);
+        src.connect(buses[bus]);
+        src.start(0);
+      }
+      return ctx.startRendering();
+    };
+    return { post: await go(true), pre: await go(false) };
+  }
+  const argmax = (buf) => { const d = buf.getChannelData(0); let m = 0, at = 0; for (let i = 0; i < d.length; i += 1) { const a = Math.abs(d[i]); if (a > m) { m = a; at = i; } } return at; };
+  const bedStacks = [];
+  for (const st of STACKS) {
+    seed(0xB0D5);
+    const alone = await render(st.voices, 'chain');
+    const land = argmax(alone.pre); // the stack's own loudest limiter-input sample
+    seed(0xB0D5);
+    const r = await renderBeds(st.voices, land);
+    const bound = stacks.find((x) => x.name === st.name).sumBoundPreDb;
+    const boundLin = Math.pow(10, bound / 20) + be.MASTER_GAIN * (be.BUS_GAIN.music * music.loudest.peak + be.BUS_GAIN.ambience * amb.loudest.peak);
+    bedStacks.push({ name: st.name, preDb: db(peakOf(r.pre)), postDb: db(peakOf(r.post)), alonePostDb: db(peakOf(alone.post)), landFrame: land, boundPreDb: db(boundLin) });
+  }
+  const bedsAlone = await renderBeds([], Math.round(0.5 * SR), false);
+  // (5) WI-8-R1 (ruling WI-8-R1): HB AS THE GAME PLAYS IT. The stack and the two beds run through the REAL backend (createWebAudioBackend, the real
+  //     bus -> DUCK stage -> master -> limiter graph) on an OfflineAudioContext injected through BackendEnv.AudioContextCtor; the cues are started with
+  //     backend.startSynth(id, startCtx, bus, gainDb, pan, KIND) exactly as the facade starts them, so the duck each cue triggers is the one duck.ts
+  //     (duckProfileFor / duckEnvelope / combineDuck) and the backend's own duckFor / applyDuck compute; the beds are started with backend.startLoop.
+  //     Nothing of the duck is re-implemented here. The beds are the loudest music and ambience loops (as in HB above), each bed's loudest sample
+  //     landed on the stack's own loudest limiter-input sample (mono: the one channel holding the bed's peak, re-wrapped as a mono WAV and served
+  //     through BackendEnv.fetchBytes, so the real decodeLoop / startLoop run on it). Two start paths, the two the backend has:
+  //       scheduled  the cues are placed AHEAD of the context clock (startCtx > currentTime), off the sample grid (T0's 0.37-sample phase): the duck is full at the onset;
+  //       late       the cues are fired AT the clock (ctx.suspend at a render-quantum boundary, startCtx <= currentTime): duck.ts lays the 15 ms attack from "now".
+  const wavOf = (data) => {
+    const n = data.length;
+    const out = new ArrayBuffer(44 + n * 4);
+    const v = new DataView(out);
+    const tag = (o, t) => { for (let i = 0; i < t.length; i += 1) v.setUint8(o + i, t.charCodeAt(i)); };
+    tag(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); tag(8, 'WAVE'); tag(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 3, true); v.setUint16(22, 1, true);
+    v.setUint32(24, SR, true); v.setUint32(28, SR * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 32, true); tag(36, 'data'); v.setUint32(40, n * 4, true);
+    new Float32Array(out, 44, n).set(data);
+    return out;
+  };
+  const wavs = new Map([music.loudest, amb.loudest].map((bed) => [bed.url, wavOf(bed.buf.getChannelData(bed.ch))]));
+  const pmOf = (bed) => bed.at - Math.round(bed.ref.loopStartS * SR); // frames from the loop start (where the runtime starts it) to the bed's loudest sample
+  const peakFrom = (buf, f0) => { const d = buf.getChannelData(0); let m = 0; for (let i = f0; i < d.length; i += 1) { const a = Math.abs(d[i]); if (a > m) m = a; } return m; };
+  /** One render of the real backend. `kinds` false = the cues are started WITHOUT their cue kind (duckProfileFor(undefined) = null: no duck, the page-only override). */
+  async function realRun({ voices, beds, onsetS, land, kinds, late, lenFrames, probes = [] }) {
+    const ctx = new OfflineAudioContext(1, lenFrames, SR);
+    const handlers = [];
+    const env = { win: { addEventListener: (t, fn) => handlers.push(fn), removeEventListener: () => undefined }, doc: null, AudioContextCtor: function Ctor() { return ctx; }, nav: null, now: () => 0, storage: null, setInterval: () => 0, fetchBytes: async (url) => wavs.get(url).slice(0) };
+    const backend = be.createWebAudioBackend({ debug: false, env });
+    backend.install();
+    handlers[0]({ isTrusted: true }); // the first-gesture handler builds the graph on the injected context
+    if (beds) {
+      backend.loadLoop(music.loudest.url, music.loudest.ref);
+      backend.loadLoop(amb.loudest.url, amb.loudest.ref);
+      for (let i = 0; i < 1000 && !(backend.hasLoop(music.loudest.url) && backend.hasLoop(amb.loudest.url)); i += 1) await new Promise((r) => setTimeout(r, 10));
+      if (!(backend.hasLoop(music.loudest.url) && backend.hasLoop(amb.loudest.url))) throw new Error('the bed loops did not decode');
+      if (!backend.startLoop('music', music.loudest.url, music.loudest.ref, (land - pmOf(music.loudest)) / SR, 0.001)) throw new Error('music startLoop null');
+      if (!backend.startLoop('ambience', amb.loudest.url, amb.loudest.ref, (land - pmOf(amb.loudest)) / SR, 0.001)) throw new Error('ambience startLoop null');
+    }
+    let firedAt = null;
+    const fire = () => {
+      firedAt = ctx.currentTime;
+      seed(0xB0D5);
+      for (const v of voices) { const p = cues.EVENT_PROFILE[v.kind]; backend.startSynth(v.id, onsetS, p.bus, p.gainDb, 0, kinds ? v.kind : undefined); }
+    };
+    const readings = [];
+    const hooks = probes.map((t) => ({ t, fn: () => { const s = backend.backendStats(); readings.push({ t, music: s.musicDuckDb, amb: s.ambienceDuckDb }); } }));
+    if (late) hooks.push({ t: onsetS, fn: fire }); else fire();
+    hooks.sort((x, y) => x.t - y.t);
+    for (const h of hooks) ctx.suspend(h.t).then(() => { h.fn(); ctx.resume(); });
+    const out = await ctx.startRendering();
+    return { out, firedAt, readings };
+  }
+  // the stack's own loudest limiter-input frame at a given onset (one draw of the seeded noise, the same draw the real run takes)
+  const stackPreFrame = async (voices, onsetS, lenFrames) => {
+    seed(0xB0D5);
+    const ctx = new OfflineAudioContext(1, lenFrames, SR);
+    const master = ctx.createGain(); master.gain.value = be.MASTER_GAIN; master.connect(ctx.destination);
+    const buses = {};
+    for (const b of ['music', 'ambience', 'sfx', 'ui', 'voice']) { const g = ctx.createGain(); g.gain.value = be.BUS_GAIN[b]; g.connect(master); buses[b] = g; }
+    for (const v of voices) { const p = cues.EVENT_PROFILE[v.kind]; const g = ctx.createGain(); g.gain.value = Math.pow(10, p.gainDb / 20); g.connect(buses[p.bus]); synth.renderSynth(ctx, v.id, onsetS, g); }
+    return argmax(await ctx.startRendering());
+  };
+  // the stack's onset: a render-quantum boundary far enough in that both beds can START (at their bar 0) and reach their loudest sample on the stack's peak
+  const F = 128 * Math.ceil((Math.max(pmOf(music.loudest), pmOf(amb.loudest)) + 24000) / 128);
+  const onsetOf = (late) => (late ? F / SR : (F + 0.37) / SR);
+  const lenFrames = Math.ceil(SR * (onsetOf(false) + 1.6)) + 128;
+  const PATHS = [{ path: 'scheduled', late: false }, { path: 'late', late: true }];
+  const SWEEP_MS = [0, 3, 6, 9, 12, 15];
+  const played = [];
+  const control = [];
+  for (const st of STACKS) {
+    for (const { path, late } of PATHS) {
+      const onsetS = onsetOf(late);
+      const land = await stackPreFrame(st.voices, onsetS, lenFrames);
+      const common = { voices: st.voices, beds: true, onsetS, land, late, lenFrames };
+      // the alignment sweep: the beds' loudest samples land 0, 3, ..., 15 ms BEFORE the stack's own peak (the late path's duck is still ramping inside
+      // the first 15 ms, so an earlier landing meets a bed that is less ducked); the judged level is the WORST of them
+      const sweepDb = [];
+      let firedAt = null;
+      for (const ms of SWEEP_MS) {
+        const real = await realRun({ ...common, land: land - Math.round((ms * SR) / 1000), kinds: true });
+        if (ms === 0) firedAt = real.firedAt;
+        sweepDb.push(db(peakFrom(real.out, Math.floor(onsetS * SR))));
+      }
+      const worstDb = Math.max(...sweepDb);
+      played.push({ stack: st.name, path, onsetFrame: Math.floor(onsetS * SR), land, post0Db: sweepDb[0], postDb: worstDb, worstMs: SWEEP_MS[sweepDb.indexOf(worstDb)], sweepDb, firedAt, onsetS });
+      if (st.name.startsWith('KO + win')) {
+        // the positive control: the SAME real-backend run, the cues started WITHOUT their kind (no duck): the unducked stack over the loudest beds
+        const off = await realRun({ ...common, kinds: !stripKinds });
+        control.push({ stack: st.name, path, postDb: db(peakFrom(off.out, Math.floor(onsetS * SR))), land });
+      }
+    }
+  }
+  // (6) WI-8-R1 DK: the duck stage's depth, read off the real backend (backendStats().musicDuckDb / ambienceDuckDb, the duck stages' own gain nodes)
+  //     before the attack starts and mid-hold, for each duck profile a synth voice can trigger, plus the same run WITHOUT the cue kind (the control).
+  const dk = [];
+  for (const sp of duckSpec) {
+    const onsetS = (SR / 2 + 0.37) / SR;
+    const runIt = async (kinds) => (await realRun({ voices: [{ id: sp.id, kind: sp.kind }], beds: false, onsetS, land: 0, kinds, late: false, lenFrames: SR * 2, probes: [onsetS - 0.05, onsetS + 0.1] })).readings;
+    dk.push({ name: sp.name, real: await runIt(true), off: await runIt(!stripKinds) });
+  }
+  const beds = {
+    music: { url: music.loudest.url, peakDb: db(music.loudest.peak) }, ambience: { url: amb.loudest.url, peakDb: db(amb.loudest.peak) },
+    alonePostDb: db(peakOf(bedsAlone.post)), lengths: [...music.all, ...amb.all].map((x) => ({ url: x.url, decodedLength: x.decodedLength, samples: x.ref.samples, ok: x.lengthOk })),
+  };
+  return { rows, curve, sweep, leakSweep, stacks, controls, bedStacks, beds, played, control, dk, quantumStarts: QUANTUM_STARTS, consts: { BUS_GAIN: be.BUS_GAIN, MASTER_GAIN: be.MASTER_GAIN, LIMITER: be.LIMITER } };
+}, H_CONTROLS.map((c) => c.target), LEAK_ID, DUCK_SPEC, CONTROL_STRIPS_KINDS);
 await browser.close();
 
 const f = (x) => (Number.isFinite(x) ? x.toFixed(1).padStart(6) : '  -inf');
@@ -270,6 +464,53 @@ for (const c of report.controls) {
   const calibrated = err <= H_CAL_TOL_DB;
   const got = hPass(c.postDb) ? 'ACCEPT' : 'REJECT';
   rec(`H control: the judge must ${want} the win stack calibrated to ${c.target > 0 ? '+' : ''}${c.target} dBFS post-chain (calibration tolerance ${H_CAL_TOL_DB} dB; limit ${H_LIMIT_DB})`, calibrated && got === want, `trim ${c.trimDb.toFixed(3)} dB -> measured ${c.postDb.toFixed(4)} dBFS (error ${err.toFixed(4)} dB, calibrated ${calibrated}), judge says ${got}`);
+}
+// ---- WI-8 HB: the stacks WITH THE BEDS (ruling WI-7-R1's re-measure) ----
+console.log(`\nWI-8 beds under the stacks (INFO, unducked, worst alignment, not gated): music ${report.beds.music.url} sample peak ${f(report.beds.music.peakDb)} dBFS, ambience ${report.beds.ambience.url} ${f(report.beds.ambience.peakDb)} dBFS; the beds alone post-chain ${f(report.beds.alonePostDb)} dBFS`);
+console.log('INFO ONLY, NOT GATED (the game never plays a stack over an unducked bed; see HB AS PLAYED below):');
+console.log('stack                      alone post   with beds pre  post   bound (pre, stack + beds)');
+for (const s of report.bedStacks) console.log(`  ${s.name.padEnd(24)} ${f(s.alonePostDb)}       ${f(s.preDb)} ${f(s.postDb)}   ${f(s.boundPreDb)}`);
+rec('HB liveness: the beds are really in the render (alone > -40 dBFS post-chain) and every decoded loop has its table length', report.beds.alonePostDb > -40 && report.beds.lengths.length === 24 && report.beds.lengths.every((x) => x.ok),
+  `beds alone ${report.beds.alonePostDb.toFixed(2)} dBFS; ${report.beds.lengths.filter((x) => x.ok).length}/${report.beds.lengths.length} loops decode to their table length`);
+for (const s of report.bedStacks) {
+  console.log(`[ INFO ] HB ${s.name} WITH THE BEDS, UNDUCKED, peaks aligned (worst case, NOT GATED): post-chain ${s.postDb.toFixed(2)} dBFS (the stack alone ${s.alonePostDb.toFixed(2)}); limiter input ${s.preDb.toFixed(2)} dBFS; bound ${s.boundPreDb.toFixed(2)} dBFS; ${hPass(s.postDb) ? 'within' : 'OVER'} the ${H_LIMIT_DB} dBFS limit`);
+}
+
+// ---- WI-8-R1 HB AS PLAYED: the judged row (real backend, the duck each cue triggers, both start paths) ----
+console.log('\nWI-8-R1 HB AS PLAYED (real backend: duck.ts + the duck stage; loudest music + ambience beds, peaks aligned on the stack\'s own peak; post-chain peak from the stack onset on):');
+console.log('stack                      path        onset frame   stack peak after onset   post-chain: aligned   worst of the sweep (bed peaks 0..15 ms earlier)');
+for (const p of report.played) console.log(`  ${p.stack.padEnd(24)} ${p.path.padEnd(10)} ${String(p.onsetFrame).padStart(11)}   ${((p.land - p.onsetFrame) / 48).toFixed(1).padStart(14)} ms   ${f(p.post0Db)}                 ${f(p.postDb)} (at ${p.worstMs} ms)   [${p.sweepDb.map((x) => x.toFixed(2)).join(' ')}]`);
+const lateRows = report.played.filter((p) => p.path === 'late');
+const schedRows = report.played.filter((p) => p.path === 'scheduled');
+rec('HB path liveness: the late-path cues really fired AT the context clock (ctx.currentTime == the quantum-aligned onset inside ctx.suspend) and the scheduled ones were placed AHEAD of it (currentTime 0)',
+  lateRows.length === report.bedStacks.length && schedRows.length === report.bedStacks.length && lateRows.every((p) => Math.abs(p.firedAt - p.onsetS) < 1e-9) && schedRows.every((p) => p.firedAt === 0 && p.onsetS > 0),
+  `late: ${lateRows.map((p) => p.firedAt.toFixed(6)).join(' / ')} s (onset ${lateRows[0] ? lateRows[0].onsetS.toFixed(6) : '?'} s); scheduled: fired at ${schedRows.map((p) => p.firedAt).join(' / ')}`);
+for (const p of report.played) {
+  rec(`HB ${p.stack} AS PLAYED, ${p.path} path: post-chain peak <= ${H_LIMIT_DB} dBFS (cues ducked by duck.ts, loudest music + ambience beds, bed peaks 0-15 ms ahead of the stack's peak, the worst counts)`, hPass(p.postDb), `worst post-chain ${p.postDb.toFixed(2)} dBFS (bed peaks ${p.worstMs} ms ahead; aligned ${p.post0Db.toFixed(2)})`);
+}
+for (const c of report.control) {
+  const real = report.played.find((p) => p.stack === c.stack && p.path === c.path);
+  rec(`HB control (duck disabled), ${c.path} path: ${c.stack} over the same beds with the cues started WITHOUT their kind (no duck) must FAIL the ${H_LIMIT_DB} dBFS limit, so HB guards the duck`, !hPass(c.postDb) && real.postDb < c.postDb,
+    `no duck ${c.postDb.toFixed(2)} dBFS (want > ${H_LIMIT_DB}); as played ${real.postDb.toFixed(2)} dBFS; the duck is worth ${(c.postDb - real.postDb).toFixed(2)} dB`);
+}
+rec('HB control liveness: both start paths ran a control', report.control.length === 2 && report.control.map((c) => c.path).sort().join() === 'late,scheduled', `${report.control.length} control run(s): ${report.control.map((c) => c.path).join(', ')}`);
+
+// ---- WI-8-R1 DK: the duck stage depth, read off the real backend ----
+console.log('\nWI-8-R1 DK duck stage depth (backendStats().musicDuckDb / ambienceDuckDb of the real backend, before the attack and 100 ms into the hold; dB):');
+for (const d of report.dk) {
+  const spec = DUCK_SPEC.find((x) => x.name === d.name);
+  const [pre, mid] = d.real;
+  const [preOff, midOff] = d.off;
+  console.log(`  ${d.name.padEnd(7)} spec ${String(spec.music).padStart(4)} / ${String(spec.amb).padStart(2)}   before ${f(pre.music)} / ${f(pre.amb)}   mid-hold ${f(mid.music)} / ${f(mid.amb)}   without kind: before ${f(preOff.music)} / ${f(preOff.amb)}  mid-hold ${f(midOff.music)} / ${f(midOff.amb)}`);
+  rec(`DK ${d.name}: the duck stage sits at ${spec.music} dB (music) / ${spec.amb} dB (ambience) mid-hold (+-${DUCK_TOL_DB} dB) and at 0 dB before the attack`, d.real.length === 2 && pre.music === 0 && pre.amb === 0 && duckPass(mid, spec), `before ${pre.music} / ${pre.amb}; mid-hold ${mid.music} / ${mid.amb}`);
+  rec(`DK control ${d.name}: the same cue started without its kind leaves the stage at 0 dB and the SAME judge REJECTS it`, d.off.length === 2 && midOff.music === 0 && midOff.amb === 0 && !duckPass(midOff, spec), `without kind: mid-hold ${midOff.music} / ${midOff.amb}; judge says ${duckPass(midOff, spec) ? 'ACCEPT' : 'REJECT'}`);
+}
+{
+  const sting = DUCK_SPEC[0];
+  const acc = duckPass({ music: sting.music - 0.04, amb: sting.amb + 0.03 }, sting);
+  const rejNear = !duckPass({ music: sting.music + 0.1, amb: 0 }, sting);
+  const rejFar = !duckPass({ music: -3, amb: 0 }, sting);
+  rec(`DK control (judge): accepts the sting reading -12.04 / 0.03 (inside +-${DUCK_TOL_DB} dB), rejects -11.90 / 0 (0.1 dB off) and -3 / 0 (the depth defect)`, acc && rejNear && rejFar, `accept inside ${acc}, reject 0.1 dB off ${rejNear}, reject -3 ${rejFar}`);
 }
 if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(report, null, 2));
 const failed = results.filter((r) => !r.p);

@@ -26,7 +26,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ancestorOnlySubject, CHOREO, CONTROL_Z, CURTAIN_SELECTOR, classify, controlCoverScan, controlSourceScan, cssRules, diffLines, exactProviderDiff, FE, FORBIDDEN_RE, FP, FROZEN_FIGHTER_ID_SITES, FROZEN_FIGHTER_TILE, FROZEN_FILES, FROZEN_SETTLE_LINES, hunksOf, REMOVABLE_FP_LINES, rule8, selectorCouldReachControl, settleLines, type GuardInput } from './diffGuard';
+import { ancestorOnlySubject, BED_BACKEND_FILE, BED_BACKEND_FNS, BED_DIRECTOR_FILE, bedRuntimeScan, CHOREO, CONTROL_Z, CURTAIN_SELECTOR, classify, controlCoverScan, controlSourceScan, cssRules, directorSourceScan, diffLines, exactProviderDiff, FE, FORBIDDEN_RE, FP, FROZEN_FIGHTER_ID_SITES, FROZEN_FIGHTER_TILE, FROZEN_FILES, FROZEN_SETTLE_LINES, hunksOf, REMOVABLE_FP_LINES, rule8, selectorCouldReachControl, settleLines, type GuardInput } from './diffGuard';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const BASE = 'b795392';
@@ -293,8 +293,8 @@ describe('diff guard: the E-M2 control matrix on the real files', () => {
 
   it('the rule-8 report counts the audio sites and the conditions they contributed (the scan read them)', () => {
     const r = rule8(headFiles[FE]);
-    // useGameAudio + toAudioView + useExchangeAudio, and the two data-sfx regions (WI-5b-R4)
-    expect(r.audioCalls).toBe(5);
+    // useGameAudio + toAudioView + useExchangeAudio, and the two data-sfx regions (WI-5b-R4), + useAudioDirector (WI-8, rule 9 (j))
+    expect(r.audioCalls).toBe(6);
     expect(r.audioGuards).toBeGreaterThan(0); // the arena row's `mode !== 'campaign'` and the screens' phase conditions
     // defence in depth: a money condition around a data-sfx region is a rule-8 hit (and a rule-9 finding if the attribute is not literal)
     const gated = once(headFiles[FE], '              {mode !== \'campaign\' && (\n                <div className="fr-arena-section">', '              {mode !== \'campaign\' && ctl.stakeLamports > 10n && (\n                <div className="fr-arena-section">');
@@ -1064,5 +1064,139 @@ describe('diff guard rule 9 (h2) (WI-7-R3): the control reads nothing of the pag
   it('H2e any other change of the control\'s code is a reviewed change (the fingerprint), and its twin, a comment, is not', () => {
     expect(run(swap('        title="Sound levels"\n', '        title="Levels"\n'))).toEqual([9]);
     expect(run(swap(REFS, `${REFS}  // a reviewed note\n`))).toEqual([]);
+  });
+});
+
+describe('diff guard rule 9 (j) (WI-8): the music and ambience director is ONE frozen call, and the director takes (phase, arenaId) only', () => {
+  const CALL = '  useAudioDirector({ phase, arenaId: effectiveArenaId, p1Id: p1Def.id as FighterId, p2Id: opponentIdOrNull, selectableIds: selectableFighterIds });\n';
+  const IMPORT = "import { useAudioDirector } from './useAudioDirector';\n";
+  const DIR = 'src/audio/director.ts';
+  const HOOK = 'src/ui/useAudioDirector.ts';
+  const SIG = 'export function musicSceneFor(phase: AudioPhase, arenaId: ArenaId): MusicScene {';
+  const UPDATE = '      getAudioEngine().beds?.update({ phase, arenaId, p1Id, p2Id, selectableIds });\n';
+  type H = Record<string, string>;
+  const swapIn = (file: string, from: string, to: string) => (h: H): void => {
+    h[file] = once(h[file], from, to);
+  };
+  const scanWith = (file: string, from: string, to: string): string[] => directorSourceScan({ ...headFiles, [file]: once(headFiles[file], from, to) });
+
+  it('the real tree passes every rule; the import, the call and the sources are present exactly once (liveness for every control below)', () => {
+    expect(run(() => undefined)).toEqual([]);
+    expect(headFiles[FE]).toContain(IMPORT);
+    expect(headFiles[FE].split('useAudioDirector(').length - 1).toBe(1);
+    expect(headFiles[FE]).toContain(CALL);
+    expect(headFiles[DIR]).toContain(SIG);
+    expect(headFiles[HOOK]).toContain(UPDATE);
+    expect(directorSourceScan(headFiles)).toEqual([]);
+    expect(directorSourceScan({})).toHaveLength(2); // a scan of nothing proves nothing
+  });
+
+  it('J1 a MODE input through the call (`mode: ctl.mode`) fails rules 7 and 9 (and tsc: the argument type is closed)', () => {
+    const r = run(swapIn(FE, CALL, CALL.replace('selectableIds: selectableFighterIds })', 'selectableIds: selectableFighterIds, mode: ctl.mode } as never)')));
+    expect(r).toEqual(expect.arrayContaining([7, 9]));
+  });
+
+  it('J2 a call CONDITIONED on the mode (or on money) fails rule 9; a second call fails rule 9', () => {
+    expect(run(swapIn(FE, CALL, `  if (ctl.mode !== 'campaign') ${CALL.trimStart()}`))).toContain(9);
+    expect(run(swapIn(FE, CALL, `${CALL}${CALL}`))).toContain(9);
+  });
+
+  it('J3 the type FighterId outside the exchange statement, the director statement and its two frozen declarations fails rule 9', () => {
+    expect(run(swapIn(FE, CALL, `${CALL}  const idOfP1 = p1Def.id as FighterId;\n  void idOfP1;\n`))).toEqual([9]);
+  });
+
+  it('J4 musicSceneFor gains a NODE input behind the frozen call (a defaulted third parameter keeps .length 2): the guard fails rule 9 (j2a)', () => {
+    expect(run(swapIn(DIR, SIG, 'export function musicSceneFor(phase: AudioPhase, arenaId: ArenaId, nodeId = 0): MusicScene {'))).toEqual([9]);
+    expect(scanWith(DIR, SIG, 'export function musicSceneFor(phase: AudioPhase, arenaId: ArenaId, mode?: string): MusicScene {')).toHaveLength(1);
+    expect(scanWith(DIR, 'export function ambienceFor(phase: AudioPhase, arenaId: ArenaId): AmbienceBed | null {', 'export function ambienceFor(phase: AudioPhase, arenaId: ArenaId, mode = \'cpu\'): AmbienceBed | null {')).toHaveLength(1);
+  });
+
+  it('J5 a module-level let / var in the director (an input a caller could set) fails (j2a)', () => {
+    expect(scanWith(DIR, 'export const MIN_LEAD_S = 0.05;', 'export const MIN_LEAD_S = 0.05;\nexport let nodeHint = 0;')).toHaveLength(1);
+  });
+
+  it('J6 the glue: an extra update field, a provider import, a money word, a widened argument type each fail (j2b); a comment does not', () => {
+    expect(scanWith(HOOK, UPDATE, '      getAudioEngine().beds?.update({ phase, arenaId, p1Id, p2Id, selectableIds, nodeId: 10 } as never);\n')).toHaveLength(1);
+    expect(scanWith(HOOK, "import { useEffect } from 'react';", "import { useEffect } from 'react';\nimport { useFightController } from '../provider/fightProvider';")).toHaveLength(1);
+    expect(scanWith(HOOK, '  const rosterKey', '  const stakeSeen = 0;\n  void stakeSeen;\n  const rosterKey').length).toBeGreaterThan(0);
+    expect(scanWith(HOOK, '  selectableIds: readonly FighterId[];\n', '  selectableIds: readonly FighterId[];\n  mode?: string;\n')).toHaveLength(1);
+    expect(scanWith(HOOK, '  const rosterKey', '  // a reviewed note\n  const rosterKey')).toEqual([]);
+  });
+});
+
+describe('diff guard rule 9 (j2c) (WI-8-R2): the bed RUNTIME (BedDirector + the backend bed code) reads no money, no campaign, no storage', () => {
+  const BD = BED_DIRECTOR_FILE;
+  const WB = BED_BACKEND_FILE;
+  const MUSIC = 'const music = musicSceneFor(req.phase, req.arenaId);';
+  const BUF = 'const buf = loopBuffers.get(url);';
+  const LOAD = 'loopRefs.set(url, ref);';
+  const scanWith = (file: string, from: string, to: string): string[] => bedRuntimeScan({ ...headFiles, [file]: once(headFiles[file], from, to) });
+  const runWith = (file: string, from: string, to: string): number[] =>
+    run((h) => {
+      h[file] = once(h[file], from, to);
+    });
+
+  it('the real tree passes; both sources are scanned (liveness: the anchors exist, every bed function is found, a scan of nothing fails)', () => {
+    expect(bedRuntimeScan(headFiles)).toEqual([]);
+    expect(bedRuntimeScan({})).toHaveLength(2);
+    for (const a of [MUSIC]) expect(headFiles[BD]).toContain(a);
+    for (const a of [BUF, LOAD]) expect(headFiles[WB]).toContain(a);
+    for (const fn of BED_BACKEND_FNS) expect(headFiles[WB]).toContain(`${fn}(`);
+    // scoping control: the backend DOES read localStorage, for the prefs (browserEnv): outside the bed code that is not a finding
+    expect(headFiles[WB]).toContain('localStorage');
+  });
+
+  it('K1 the verifier mutant R2: the BedDirector reads `beaten` from storage and picks sanctum - rule 9 fails (and tsc / the other rules do not catch it)', () => {
+    const R2 = "const beaten = (JSON.parse(globalThis.localStorage?.getItem('frozen-requiem.campaign.v1') ?? '{}') as { beaten?: boolean[] }).beaten; const music = beaten?.[9] ? ('arena:sanctum' as MusicScene) : musicSceneFor(req.phase, req.arenaId);";
+    expect(runWith(BD, MUSIC, R2)).toEqual([9]);
+    const f = scanWith(BD, MUSIC, R2).join('\n');
+    for (const w of ['beaten', 'campaign', 'localStorage', 'globalThis', 'getItem']) expect(f).toContain(w);
+  });
+
+  it('K2 the verifier mutant R2b: the BedDirector reads ANY storage key (no money or campaign word at all) - rule 9 fails on the read itself', () => {
+    const R2B = "const hint = globalThis.localStorage?.getItem('standoff.hint'); const music = hint === '1' ? ('arena:sanctum' as MusicScene) : musicSceneFor(req.phase, req.arenaId);";
+    expect(runWith(BD, MUSIC, R2B)).toEqual([9]);
+    expect(scanWith(BD, MUSIC, R2B).join('\n')).not.toMatch(/money/);
+  });
+
+  it('K3 the verifier mutant R2c: the backend startLoop swaps the loop by a stored flag - rule 9 fails', () => {
+    const R2C = "const buf = loopBuffers.get(globalThis.localStorage?.getItem('standoff.hint') === '1' ? 'assets/audio/music/arena-sanctum.opus' : url);";
+    expect(runWith(WB, BUF, R2C)).toEqual([9]);
+    expect(scanWith(WB, BUF, R2C).join('\n')).toContain('localStorage');
+  });
+
+  it('K4 each storage access is its own finding in the BedDirector: sessionStorage, indexedDB, document.cookie', () => {
+    expect(scanWith(BD, MUSIC, `const s = sessionStorage.length; void s; ${MUSIC}`).length).toBeGreaterThan(0);
+    expect(scanWith(BD, MUSIC, `const db = indexedDB; void db; ${MUSIC}`).length).toBeGreaterThan(0);
+    expect(scanWith(BD, MUSIC, `const c = document.cookie; void c; ${MUSIC}`).length).toBeGreaterThan(0);
+    expect(scanWith(BD, MUSIC, `const c = (globalThis as Record<string, unknown>)['sessionStorage']; void c; ${MUSIC}`).length).toBeGreaterThan(0);
+  });
+
+  it('K5 the campaign vocabulary (not in FORBIDDEN_RE): `campaign` / `beaten` as an identifier or a string in the BedDirector fail; the money words too', () => {
+    expect(runWith(BD, MUSIC, `const campaign = 0; void campaign; ${MUSIC}`)).toEqual([9]);
+    expect(scanWith(BD, MUSIC, `const beatenAll = false; void beatenAll; ${MUSIC}`)).toHaveLength(2);
+    expect(scanWith(BD, MUSIC, `const k = 'campaign'; void k; ${MUSIC}`)).toHaveLength(1);
+    expect(scanWith(BD, MUSIC, `const stakeSeen = 0; void stakeSeen; ${MUSIC}`)).toHaveLength(2);
+  });
+
+  it('K6 a read hidden in a helper the bed code CALLS is followed and fails; the same helper never called from the bed code is out of scope', () => {
+    const HELPER = 'function bedHint(): string | null {\n  return globalThis.localStorage?.getItem(\'x\') ?? null;\n}\n\nexport function createWebAudioBackend(';
+    const withHelper = once(headFiles[WB], 'export function createWebAudioBackend(', HELPER);
+    expect(bedRuntimeScan({ ...headFiles, [WB]: withHelper })).toEqual([]); // not called from the bed code: out of scope
+    const called = once(withHelper, BUF, `void bedHint(); ${BUF}`);
+    expect(bedRuntimeScan({ ...headFiles, [WB]: called }).join('\n')).toContain('localStorage');
+  });
+
+  it('K7 the backend\'s own storage handle (env.storage) read from the bed code fails', () => {
+    expect(scanWith(WB, LOAD, `void env.storage?.getItem('x'); ${LOAD}`).length).toBeGreaterThan(0);
+  });
+
+  it('K8 a bed function renamed out of the scan is a finding (it must be declared exactly once)', () => {
+    const renamed = headFiles[WB].split('decodeLoop').join('decodeBed');
+    expect(bedRuntimeScan({ ...headFiles, [WB]: renamed }).join('\n')).toContain('the bed function decodeLoop is declared 0 time(s)');
+  });
+
+  it('K9 twin: a comment naming every forbidden word is not a token and passes', () => {
+    expect(scanWith(BD, MUSIC, `// campaign beaten stake localStorage sessionStorage indexedDB document.cookie\n      ${MUSIC}`)).toEqual([]);
   });
 });

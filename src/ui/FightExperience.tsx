@@ -59,6 +59,8 @@ import { toAudioView, useGameAudio } from '../audio/gameAudio';
 // WI-7: the player's sound control (mute + levels). A prop-less component rendered once, unconditionally, as a direct child of the viewport
 // root (rule 9 (h) pins the import line, the element, its parent and every reference to the name).
 import { AudioPrefsControl } from '../audio/AudioPrefsControl';
+// WI-8: the music and ambience director. Called once with the frozen argument text (rules 7 and 9): a phase, an arena and identities only.
+import { useAudioDirector } from './useAudioDirector';
 // WI-3 debug probe: null unless `?audiodebug=1`, so every `syncProbe?.x(...)` below is a no-op on a normal
 // page. It only RECORDS the beats this effect arms (never changes one) for scripts/qa-visual-sync.mjs.
 import { cssBeats, probeClip, syncProbe, type ProbeBeat, type ProbeBeginArgs, type ProbeClip, type ProbePath } from '../audio/debug/syncProbe';
@@ -1690,6 +1692,11 @@ export function FightExperience(): JSX.Element {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, friend.roomCode, friend.connected, playerId]);
+
+  // WI-8: the beds follow the phase and the arena only (spec D). The opponent is unknown on the select screen.
+  const selectableFighterIds = selectableFighters.map((d) => d.id as FighterId);
+  const opponentIdOrNull = (phase === 'charSelect' ? null : (opponentId as FighterId));
+  useAudioDirector({ phase, arenaId: effectiveArenaId, p1Id: p1Def.id as FighterId, p2Id: opponentIdOrNull, selectableIds: selectableFighterIds });
 
   // Reconstruct both picks for the reveal plates from the just-committed history record.
   const lastRecord = matchState.history[matchState.history.length - 1];

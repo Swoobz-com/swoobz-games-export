@@ -10,7 +10,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createWebEngine, fireCalCue, setEngineForTests, audioCueLogForTests } from './engine';
 import { playClockTick } from './fightAudio';
-import { BUS_GAIN, createWebAudioBackend, MASTER_GAIN, PREFS_RAMP_S, RESUME_GRACE_MS, type BackendEnv } from './webAudioBackend';
+import { BED_RETRIES, BUS_GAIN, createWebAudioBackend, MASTER_GAIN, PREFS_RAMP_S, RESUME_GRACE_MS, type BackendEnv } from './webAudioBackend';
+import { MAX_DECODED_LOOPS_PER_BUS, type BedRetain } from './bedDirector';
+import { AMBIENCE_LOOPS, MUSIC_LOOPS } from './loops';
 import { DEFAULT_AUDIO_PREFS, serializeAudioPrefs, AUDIO_PREFS_KEY } from './prefs';
 import { DUCK_ATTACK_S, DUCK_RELEASE_S } from './duck';
 
@@ -18,7 +20,7 @@ type Fn = (ev: { isTrusted?: boolean }) => void;
 
 type ParamCall = readonly ['set' | 'ramp' | 'cancel', ...number[]];
 
-function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncBiasMs?: number; tapsFactory?: BackendEnv['tapsFactory']; storedPrefs?: string } = {}) {
+function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncBiasMs?: number; tapsFactory?: BackendEnv['tapsFactory']; storedPrefs?: string; fetchBytes?: BackendEnv['fetchBytes']; decodeFails?: number; bedEviction?: boolean } = {}) {
   const log: string[] = [];
   let now = 1000;
   const ua = { isActive: false, hasBeenActive: false };
@@ -71,6 +73,8 @@ function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncB
   /** setInterval callbacks the harness captured (the debug master meter's poll), so a test can drive them. */
   const intervals: Array<() => void> = [];
   const ctxs: FakeCtx[] = [];
+  /** WI-8-R2: decodeAudioData calls that fail before the next one succeeds. */
+  let decodeFails = opts.decodeFails ?? 0;
 
   class FakeCtx {
     state: string = 'suspended';
@@ -172,8 +176,39 @@ function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncB
     createOscillator = () => this.node();
     createBiquadFilter = () => this.node();
     createStereoPanner = () => this.node();
-    createBufferSource = () => this.node();
+    /** WI-8-R2: every buffer source with its start / stop calls (its `onended` is the node's own, fired by the test). */
+    sources: Array<{ node: Record<string, unknown>; starts: number[][]; stops: number[] }> = [];
+    /** WI-8-R2: while set, a decode waits until the test releases it (heldDecodes). */
+    holdDecodes = false;
+    heldDecodes: Array<() => void> = [];
+    createBufferSource = () => {
+      const node = this.node();
+      const rec = { node, starts: [] as number[][], stops: [] as number[] };
+      const start0 = node.start as () => void;
+      const stop0 = node.stop as (w?: number) => void;
+      node.start = (...a: number[]) => {
+        rec.starts.push(a);
+        start0();
+      };
+      node.stop = (w?: number) => {
+        rec.stops.push(w ?? 0);
+        stop0(w);
+      };
+      this.sources.push(rec);
+      return node;
+    };
     createBuffer = (_c: number, n: number) => ({ getChannelData: () => new Float32Array(n), duration: n / 48000 });
+    /** WI-8-R2: a decode is one stereo buffer of 100 frames per fetched byte (so a loop's size is known); `decodeFails` reject first. */
+    decodeAudioData = (b: ArrayBuffer): Promise<{ length: number; numberOfChannels: number; sampleRate: number; duration: number; tag: number }> => {
+      if (decodeFails > 0) {
+        decodeFails -= 1;
+        return Promise.reject(new Error('EncodingError'));
+      }
+      const tag = new Uint8Array(b)[0] ?? 0;
+      const buf = { length: b.byteLength * 100, numberOfChannels: 2, sampleRate: 48000, duration: (b.byteLength * 100) / 48000, tag };
+      if (this.holdDecodes) return new Promise((res) => void this.heldDecodes.push(() => res(buf)));
+      return Promise.resolve(buf);
+    };
   }
 
   const env: BackendEnv = {
@@ -188,8 +223,9 @@ function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncB
       return 0;
     },
     tapsFactory: opts.tapsFactory,
+    fetchBytes: opts.fetchBytes,
   };
-  const web = createWebAudioBackend({ debug: opts.debug ?? false, env, syncBiasMs: opts.syncBiasMs });
+  const web = createWebAudioBackend({ debug: opts.debug ?? false, env, syncBiasMs: opts.syncBiasMs, bedEviction: opts.bedEviction });
   const engine = createWebEngine(web, true);
   return {
     log,
@@ -937,5 +973,238 @@ describe('WI-7 topology: every edge of the graph is pinned (bus -> duck -> maste
     expect(music.conn).toEqual([g.duckMusic]);
     music.disconnect();
     expect(music.conn).toEqual([]);
+  });
+});
+
+// ---- WI-8 bed loops: load, start, fade, and the WI-8-R2 eviction + retry -----------------------------------------------------------------
+describe('WI-8 bed loops (WI-8-R2): loadLoop / startLoop / fadeOut, eviction to the retain set, one retry', () => {
+  const MENU = MUSIC_LOOPS.menu;
+  const SELECT = MUSIC_LOOPS.select;
+  const DOCKS = MUSIC_LOOPS['arena:docks'];
+  const AMB = AMBIENCE_LOOPS['arena:docks'];
+  /** Each url's bytes carry a distinct first byte (the decoded buffer's `tag`), 10 bytes long: 1000 frames x 2 ch x 4 B = 8000 B decoded. */
+  const TAGS: Record<string, number> = { [MENU.url]: 1, [SELECT.url]: 2, [DOCKS.url]: 3, [AMB.url]: 4 };
+  const ONE = 1000 * 2 * 4;
+  const settle = async (): Promise<void> => {
+    for (let i = 0; i < 4; i += 1) await flush();
+  };
+  const keep = (music: { need: string[]; preload?: string[] }, ambience: { need: string[]; preload?: string[] } = { need: [] }): BedRetain => ({
+    music: { need: music.need, preload: music.preload ?? [] },
+    ambience: { need: ambience.need, preload: ambience.preload ?? [] },
+  });
+  async function bedRig(o: { fetchFails?: number; decodeFails?: number; bedEviction?: boolean; debug?: boolean } = {}) {
+    const fetched: string[] = [];
+    let fetchFails = o.fetchFails ?? 0;
+    const h = makeHarness({
+      debug: o.debug ?? true,
+      decodeFails: o.decodeFails,
+      bedEviction: o.bedEviction,
+      fetchBytes: (url) => {
+        fetched.push(url);
+        if (fetchFails > 0) {
+          fetchFails -= 1;
+          return Promise.reject(new Error('net'));
+        }
+        const b = new Uint8Array(10);
+        b[0] = TAGS[url] ?? 9;
+        return Promise.resolve(b.buffer);
+      },
+    });
+    await trustedClick(h);
+    const ctx = h.ctxs[0] as unknown as { sources: Array<{ node: Record<string, unknown>; starts: number[][]; stops: number[] }>; gains: unknown[]; currentTime: number; holdDecodes: boolean; heldDecodes: Array<() => void> };
+    const decoded = (): string[] => h.web.bedDecoded().map((d) => d.url).sort();
+    const bytes = (): number => h.web.backendStats().decodedBytes;
+    const ended = (i: number): void => (ctx.sources[i].node.onended as () => void)();
+    return { h, ctx, fetched, decoded, bytes, ended };
+  }
+
+  it('loadLoop fetches a loop ONCE and decodes it once; hasLoop then holds; decodedBytes counts it; the debug log has its row', async () => {
+    const r = await bedRig();
+    r.h.web.loadLoop(MENU.url, MENU);
+    r.h.web.loadLoop(MENU.url, MENU);
+    await settle();
+    expect(r.fetched).toEqual([MENU.url]);
+    expect(r.h.web.hasLoop(MENU.url)).toBe(true);
+    expect(r.bytes()).toBe(ONE);
+    expect(r.h.web.bedLoads()).toHaveLength(1);
+    r.h.web.loadLoop(MENU.url, MENU);
+    await settle();
+    expect(r.fetched).toHaveLength(1);
+    expect(r.h.web.bedLoads()).toHaveLength(1);
+  });
+
+  it('startLoop plays exactly the requested loop: its own buffer, its loop region, bar 0, a 0 -> 1 fade-in, on the requested bus; null if not decoded', async () => {
+    const r = await bedRig();
+    expect(r.h.web.startLoop('music', MENU.url, MENU, 1, 0.05)).toBeNull();
+    r.h.web.loadLoop(MENU.url, MENU);
+    r.h.web.loadLoop(AMB.url, AMB);
+    await settle();
+    const n0 = r.ctx.sources.length;
+    const h1 = r.h.web.startLoop('music', MENU.url, MENU, 2, 0.05);
+    const h2 = r.h.web.startLoop('ambience', AMB.url, AMB, 3, 1.5);
+    expect(h1?.startCtx).toBe(2);
+    expect(h2?.startCtx).toBe(3);
+    const [m, a] = r.ctx.sources.slice(n0);
+    expect((m.node.buffer as { tag: number }).tag).toBe(TAGS[MENU.url]);
+    expect((a.node.buffer as { tag: number }).tag).toBe(TAGS[AMB.url]);
+    expect(m.node).toMatchObject({ loop: true, loopStart: MENU.loopStartS, loopEnd: MENU.loopEndS });
+    expect(m.starts).toEqual([[2, MENU.loopStartS]]);
+    const env = (m.node.conn as Array<{ gain: FakeParam; conn: unknown[] }>)[0];
+    expect(env.gain.calls).toEqual([['set', 0, 2], ['ramp', 1, 2.05]]);
+    expect(env.conn[0]).toBe(r.ctx.gains[1]); // the music bus
+    expect((a.node.conn as Array<{ conn: unknown[] }>)[0].conn[0]).toBe(r.ctx.gains[2]); // the ambience bus
+    // a start in the past starts now
+    r.ctx.currentTime = 5;
+    expect(r.h.web.startLoop('music', MENU.url, MENU, 1, 0.05)?.startCtx).toBe(5);
+  });
+
+  it('fadeOut ramps the loop to 0 from its time over its length and stops it 20 ms after; after stop() a fade is a no-op', async () => {
+    const r = await bedRig();
+    r.h.web.loadLoop(MENU.url, MENU);
+    await settle();
+    const n0 = r.ctx.sources.length;
+    const hd = r.h.web.startLoop('music', MENU.url, MENU, 1, 0.05);
+    const src = r.ctx.sources[n0];
+    const env = (src.node.conn as Array<{ gain: FakeParam }>)[0];
+    hd?.fadeOut(4, 1.5);
+    expect(env.gain.calls.slice(2)).toEqual([['cancel', 4], ['set', 1, 4], ['ramp', 0, 5.5]]);
+    expect(src.stops).toHaveLength(1);
+    expect(src.stops[0]).toBeCloseTo(5.52, 9);
+    const hd2 = r.h.web.startLoop('music', MENU.url, MENU, 1, 0.05);
+    const src2 = r.ctx.sources[n0 + 1];
+    hd2?.stop();
+    expect(src2.stops).toEqual([0]);
+    hd2?.fadeOut(4, 1.5);
+    expect(src2.stops).toEqual([0]);
+  });
+
+  it('EVICTION: only the retain set decodes; a loop leaving it is dropped and leaves decodedBytes; its bytes stay (no refetch when needed again)', async () => {
+    const r = await bedRig();
+    r.h.web.retainLoops(keep({ need: [MENU.url] }));
+    for (const l of [MENU, SELECT, DOCKS]) r.h.web.loadLoop(l.url, l);
+    await settle();
+    expect(r.fetched).toHaveLength(3);
+    expect(r.decoded()).toEqual([MENU.url]);
+    expect(r.bytes()).toBe(ONE);
+    r.h.web.retainLoops(keep({ need: [SELECT.url] }));
+    await settle();
+    expect(r.decoded()).toEqual([SELECT.url]);
+    expect(r.bytes()).toBe(ONE);
+    r.h.web.retainLoops(keep({ need: [MENU.url] }));
+    await settle();
+    expect(r.decoded()).toEqual([MENU.url]);
+    expect(r.fetched).toHaveLength(3); // decoded again from the kept bytes
+    expect(r.h.web.hasLoop(SELECT.url)).toBe(false);
+  });
+
+  it(`the preload part fills a bus only up to MAX_DECODED_LOOPS_PER_BUS (${MAX_DECODED_LOOPS_PER_BUS}), in its order; need is never refused`, async () => {
+    const r = await bedRig();
+    r.h.web.retainLoops(keep({ need: [MENU.url], preload: [DOCKS.url, SELECT.url] }, { need: [], preload: [AMB.url] }));
+    for (const l of [MENU, SELECT, DOCKS, AMB]) r.h.web.loadLoop(l.url, l);
+    await settle();
+    expect(r.decoded()).toEqual([AMB.url, DOCKS.url, MENU.url].sort());
+    expect(MAX_DECODED_LOOPS_PER_BUS).toBe(2);
+    r.h.web.retainLoops(keep({ need: [MENU.url, SELECT.url, DOCKS.url] }));
+    await settle();
+    expect(r.decoded()).toEqual([DOCKS.url, MENU.url, SELECT.url].sort());
+  });
+
+  it('NEVER evicts a loop that is playing or fading: it leaves when its source ENDS (fade) or is stopped, not before', async () => {
+    const r = await bedRig();
+    r.h.web.retainLoops(keep({ need: [MENU.url] }));
+    for (const l of [MENU, SELECT, DOCKS]) r.h.web.loadLoop(l.url, l);
+    await settle();
+    const n0 = r.ctx.sources.length;
+    const menu = r.h.web.startLoop('music', MENU.url, MENU, 1, 0.05);
+    r.h.web.retainLoops(keep({ need: [SELECT.url] }));
+    await settle();
+    expect(r.decoded()).toEqual([MENU.url, SELECT.url].sort()); // menu plays on
+    menu?.fadeOut(2, 1.5);
+    r.h.web.retainLoops(keep({ need: [SELECT.url] }));
+    await settle();
+    expect(r.decoded()).toContain(MENU.url); // fading
+    expect(r.h.web.bedDecoded().find((d) => d.url === MENU.url)?.playing).toBe(1);
+    r.ended(n0);
+    await settle();
+    expect(r.decoded()).toEqual([SELECT.url]);
+    expect(r.bytes()).toBe(ONE);
+    // stop() releases at once (a superseded start that never sounded)
+    const sel = r.h.web.startLoop('music', SELECT.url, SELECT, 5, 0.05);
+    r.h.web.retainLoops(keep({ need: [DOCKS.url] }));
+    await settle();
+    expect(r.decoded()).toEqual([DOCKS.url, SELECT.url].sort());
+    sel?.stop();
+    await settle();
+    expect(r.decoded()).toEqual([DOCKS.url]);
+    expect(r.bytes()).toBe(ONE);
+    r.ended(n0 + 1); // a late onended after stop() changes nothing (released once)
+    expect(r.h.web.bedDecoded().find((d) => d.url === DOCKS.url)?.playing).toBe(0);
+  });
+
+  it('a loop un-needed while it decodes is never held', async () => {
+    const r = await bedRig();
+    r.ctx.holdDecodes = true;
+    r.h.web.retainLoops(keep({ need: [MENU.url] }));
+    r.h.web.loadLoop(MENU.url, MENU);
+    await settle();
+    expect(r.ctx.heldDecodes).toHaveLength(1); // the decode is in flight
+    r.h.web.retainLoops(keep({ need: [SELECT.url] }));
+    r.ctx.heldDecodes.splice(0).forEach((f) => f());
+    await settle();
+    expect(r.decoded()).toEqual([]);
+    expect(r.bytes()).toBe(0);
+  });
+
+  it('the positive control `bedEviction: false` (debug only) keeps everything; the same option without debug changes nothing', async () => {
+    const off = await bedRig({ bedEviction: false });
+    off.h.web.retainLoops(keep({ need: [MENU.url] }));
+    for (const l of [MENU, SELECT, DOCKS]) off.h.web.loadLoop(l.url, l);
+    await settle();
+    expect(off.bytes()).toBe(3 * ONE);
+    const rel = await bedRig({ bedEviction: false, debug: false });
+    rel.h.web.retainLoops(keep({ need: [MENU.url] }));
+    for (const l of [MENU, SELECT, DOCKS]) rel.h.web.loadLoop(l.url, l);
+    await settle();
+    expect(rel.bytes()).toBe(ONE);
+    expect(rel.h.web.bedDecoded()).toEqual([]); // the debug list is empty without debug
+  });
+
+  it(`RETRY: a failed fetch is tried again ${BED_RETRIES} time; two failures leave the bed absent and nothing fetches it again`, async () => {
+    const once = await bedRig({ fetchFails: 1 });
+    once.h.web.loadLoop(MENU.url, MENU);
+    await settle();
+    expect(once.fetched).toEqual([MENU.url, MENU.url]);
+    expect(once.h.web.hasLoop(MENU.url)).toBe(true);
+    const twice = await bedRig({ fetchFails: 2 });
+    twice.h.web.loadLoop(MENU.url, MENU);
+    await settle();
+    twice.h.web.loadLoop(MENU.url, MENU);
+    await settle();
+    expect(twice.fetched).toEqual([MENU.url, MENU.url]);
+    expect(twice.h.web.hasLoop(MENU.url)).toBe(false);
+  });
+
+  it('RETRY: a failed decode refetches and decodes once more; a second failed decode leaves the bed absent', async () => {
+    const once = await bedRig({ decodeFails: 1 });
+    once.h.web.loadLoop(MENU.url, MENU);
+    await settle();
+    expect(once.fetched).toEqual([MENU.url, MENU.url]);
+    expect(once.h.web.hasLoop(MENU.url)).toBe(true);
+    expect(once.bytes()).toBe(ONE);
+    const twice = await bedRig({ decodeFails: 2 });
+    twice.h.web.loadLoop(MENU.url, MENU);
+    await settle();
+    twice.h.web.loadLoop(MENU.url, MENU);
+    await settle();
+    expect(twice.fetched).toEqual([MENU.url, MENU.url]);
+    expect(twice.h.web.hasLoop(MENU.url)).toBe(false);
+    expect(twice.bytes()).toBe(0);
+  });
+
+  it('retainLoops / loadLoop never throw (a malformed request is absorbed)', async () => {
+    const r = await bedRig();
+    expect(() => r.h.web.retainLoops(null as unknown as BedRetain)).not.toThrow();
+    expect(() => r.h.web.retainLoops({} as unknown as BedRetain)).not.toThrow();
+    expect(() => r.h.web.loadLoop(MENU.url, null as unknown as typeof MENU)).not.toThrow();
   });
 });

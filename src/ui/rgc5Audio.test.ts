@@ -28,6 +28,12 @@ import type { ExchangeConductor } from '../fight/exchangeConductor';
 import type { ExchangeAudioArgs, FighterId } from './useExchangeAudio';
 import type { Beat, BeatKind, ExchangePlan, PlanPath, Side as PlanSide } from '../fight/exchangePlan';
 import type { FighterState } from '../characters/types';
+import { ambienceFor, MATCH_PHASES, musicLoopFor, musicSceneFor, type ArenaId } from '../audio/director';
+import { BedDirector, type BedBackend, type BedBus, type DirectorRequest } from '../audio/bedDirector';
+import { createWebAudioBackend, type BackendEnv } from '../audio/webAudioBackend';
+import { AMBIENCE_LOOPS, MUSIC_LOOPS, type LoopRef } from '../audio/loops';
+import { ARENAS } from '../arenas/arenas';
+import type { AudioDirectorArgs } from './useAudioDirector';
 import { AUDIO_VIEW_KEYS, cuesForSelection, HIGHLIGHT_ATTR, MIN_VISIBLE_OPACITY, selectionChangesFrom, SELECTION_HIGHLIGHTS, SFX_CUES, toAudioView } from '../audio/gameAudio';
 import type { AudioMode, AudioPhase, AudioSource, AudioView } from '../audio/gameAudio';
 import type { FightController, Mode as ProviderMode, Phase as ProviderPhase } from '../provider/fightProvider';
@@ -475,7 +481,7 @@ describe('rgc5 (b): the audio import graph has no money, campaign, outcome-RNG o
 
 // =================================================================================================
 // WI-5: (c) the forbidden-identifier scan, (d) the exact closed glue types.
-// (h) (musicSceneFor / ambienceFor arity) lands with WI-8's director.ts, which does not exist yet.
+// (h) (musicSceneFor / ambienceFor arity, parameters, purity, sanctum invariance) landed with WI-8's director.ts: see the end of this file.
 // =================================================================================================
 
 // ---- (c) forbidden-identifier scan --------------------------------------------------------------
@@ -853,5 +859,318 @@ describe("rgc5 (d'): toAudioView / AudioView, the UI's only door to sound (WI-5b
     const invisible = mk('BUTTON', regionEl);
     styles.set(invisible, { opacity: '1', visibility: 'hidden' });
     expect(cuesForSelection(selectionChangesFrom([rec(invisible)], styleOf))).toHaveLength(0); // visibility:hidden
+  });
+});
+
+// =================================================================================================
+// WI-8: (h) the director's scene functions; (d) the closed AudioDirectorArgs; (b) the director glue's import closure.
+// =================================================================================================
+const DIRECTOR_FILE = path.join(AUDIO_DIR, 'director.ts');
+const DIRECTOR_GLUE = path.join(SRC, 'ui', 'useAudioDirector.ts');
+
+/** The parameter list (as written) of every top-level function declaration named in `names`. */
+function sceneParams(text: string, names: readonly string[]): Record<string, string[]> {
+  const sf = ts.createSourceFile('director.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const out: Record<string, string[]> = {};
+  for (const st of sf.statements) {
+    if (ts.isFunctionDeclaration(st) && st.name && names.includes(st.name.text)) out[st.name.text] = st.parameters.map((p) => p.getText(sf).replace(/\s+/g, ' '));
+  }
+  return out;
+}
+
+/** Identifiers a scene function's BODY reads that are neither its parameters nor an allowed module const (property names excluded). */
+function foreignReads(text: string, fn: string, allowed: readonly string[]): string[] {
+  const sf = ts.createSourceFile('director.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const decl = sf.statements.find((st): st is ts.FunctionDeclaration => ts.isFunctionDeclaration(st) && st.name?.text === fn);
+  if (!decl?.body) return [`${fn}: no body`];
+  const own = new Set([...decl.parameters.map((p) => p.name.getText(sf)), ...allowed]);
+  const out: string[] = [];
+  const visit = (n: ts.Node): void => {
+    if (ts.isIdentifier(n)) {
+      const p = n.parent;
+      const isPropName = (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n);
+      if (!isPropName && !own.has(n.text)) out.push(n.text);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(decl.body);
+  return out;
+}
+
+describe('rgc5 (h): musicSceneFor / ambienceFor see (phase, arenaId) and nothing else; sanctum is the same in every calling context', () => {
+  const text = readFileSync(DIRECTOR_FILE, 'utf8');
+  const WANT = ['phase: AudioPhase', 'arenaId: ArenaId'];
+
+  it('arity 2, the parameter TYPES are exactly [phase, arenaId], and the AST parameter list is exactly (phase: AudioPhase, arenaId: ArenaId)', () => {
+    expect(musicSceneFor.length).toBe(2);
+    expect(ambienceFor.length).toBe(2);
+    expectTypeOf<Parameters<typeof musicSceneFor>>().toEqualTypeOf<[ProviderPhase, ArenaId]>();
+    expectTypeOf<Parameters<typeof ambienceFor>>().toEqualTypeOf<[ProviderPhase, ArenaId]>();
+    expect(sceneParams(text, ['musicSceneFor', 'ambienceFor'])).toEqual({ musicSceneFor: WANT, ambienceFor: WANT });
+  });
+
+  it('positive controls: the AST check flags a third parameter, a DEFAULTED node (arity still 2) and a rest parameter', () => {
+    const SIG = 'export function musicSceneFor(phase: AudioPhase, arenaId: ArenaId): MusicScene {';
+    expect(text.split(SIG).length - 1).toBe(1);
+    const mut = (sig: string): string[] => sceneParams(text.replace(SIG, sig), ['musicSceneFor']).musicSceneFor;
+    expect(mut('export function musicSceneFor(phase: AudioPhase, arenaId: ArenaId, mode: string): MusicScene {')).not.toEqual(WANT);
+    expect(mut('export function musicSceneFor(phase: AudioPhase, arenaId: ArenaId, node = 0): MusicScene {')).not.toEqual(WANT);
+    expect(mut('export function musicSceneFor(phase: AudioPhase, arenaId: ArenaId, ...ctx: unknown[]): MusicScene {')).not.toEqual(WANT);
+    // a defaulted parameter really does keep .length at 2, which is why the AST check exists
+    const defaulted = (a: string, b: string, node = 0): string => `${a}${b}${node}`;
+    expect(defaulted.length).toBe(2);
+  });
+
+  it('purity: the bodies read only their parameters and the two frozen phase lists; director.ts has no module-level let / var', () => {
+    const allowed = ['MENU_PHASES', 'MATCH_PHASES'];
+    expect(foreignReads(text, 'musicSceneFor', allowed)).toEqual([]);
+    expect(foreignReads(text, 'ambienceFor', allowed)).toEqual([]);
+    expect(text).not.toMatch(/^\s*(?:export\s+)?(?:let|var)\s/m);
+    // positive control: a body that reads a module-level variable is flagged
+    const leaky = text.replace("if (phase === 'campaignMap') return 'map';", "if (phase === 'campaignMap' || nodeHint > 9) return 'map';");
+    expect(foreignReads(leaky, 'musicSceneFor', allowed)).toEqual(['nodeHint']);
+  });
+
+  it('sanctum: every match phase gives arena:sanctum (music and ambience), identically after any other calls, in any order, with any global state', () => {
+    const baseline = MATCH_PHASES.map((p) => [musicSceneFor(p, 'sanctum'), ambienceFor(p, 'sanctum')]);
+    expect(new Set(baseline.flat())).toEqual(new Set(['arena:sanctum']));
+    const g = globalThis as Record<string, unknown>;
+    const saved = { mode: g.mode, nodeId: g.nodeId, multiplier: g.multiplier };
+    let seed = 99;
+    const rnd = (): number => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    try {
+      for (let k = 0; k < 200; k += 1) {
+        // a different "calling context" each time: a quick duel or the final node, any arena first, any phase order
+        g.mode = k % 2 ? 'campaign' : 'cpu';
+        g.nodeId = k % 10;
+        g.multiplier = k % 2 ? 4 : 1.92;
+        musicSceneFor(MATCH_PHASES[Math.floor(rnd() * MATCH_PHASES.length)], ['docks', 'torii', 'moat'][k % 3]);
+        ambienceFor('campaignMap', 'sanctum');
+        const again = MATCH_PHASES.map((p) => [musicSceneFor(p, 'sanctum'), ambienceFor(p, 'sanctum')]);
+        expect(again).toEqual(baseline);
+      }
+    } finally {
+      Object.assign(g, saved);
+    }
+  });
+
+  it('the runtime request carries no field that could tell a quick duel from the final node (closed key set)', () => {
+    expectTypeOf<keyof DirectorRequest>().toEqualTypeOf<'phase' | 'arenaId' | 'p1Id' | 'p2Id' | 'selectableIds'>();
+    expect(true).toBe(true);
+  });
+});
+
+/** The B shape of AudioDirectorArgs, written out as the frozen reference. */
+interface ClosedAudioDirectorArgs {
+  phase: ProviderPhase;
+  arenaId: string;
+  p1Id: keyof typeof FIGHTER_REGISTRY;
+  p2Id: keyof typeof FIGHTER_REGISTRY | null;
+  selectableIds: readonly (keyof typeof FIGHTER_REGISTRY)[];
+}
+
+describe('rgc5 (d), WI-8: AudioDirectorArgs is exact, closed and value-free', () => {
+  it('equals the frozen shape both ways and carries no bigint; a mode or a stake field breaks it', () => {
+    expectTypeOf<AudioDirectorArgs>().toEqualTypeOf<ClosedAudioDirectorArgs>();
+    expectTypeOf<ClosedAudioDirectorArgs>().toEqualTypeOf<AudioDirectorArgs>();
+    expectTypeOf<HasBigint<AudioDirectorArgs>>().toEqualTypeOf<false>();
+    // @ts-expect-error a mode field breaks the closed args
+    expectTypeOf<AudioDirectorArgs & { mode: ProviderMode }>().toEqualTypeOf<ClosedAudioDirectorArgs>();
+    // @ts-expect-error a stake field breaks the closed args
+    expectTypeOf<AudioDirectorArgs & { stake: bigint }>().toEqualTypeOf<ClosedAudioDirectorArgs>();
+    expect(true).toBe(true);
+  });
+});
+
+describe('rgc5 (b), WI-8: the director glue reaches no money, campaign, outcome-RNG or provider module', () => {
+  it('the closure of useAudioDirector.ts (with director.ts and bedDirector.ts in it) has no forbidden edge', () => {
+    const closure = importClosure([DIRECTOR_GLUE]);
+    const rel = [...closure].map((f) => path.relative(SRC, f).split(path.sep).join('/'));
+    expect(rel).toEqual(expect.arrayContaining(['ui/useAudioDirector.ts', 'audio/director.ts', 'audio/bedDirector.ts', 'audio/loops.ts']));
+    expect(forbiddenIn(closure)).toEqual([]);
+  });
+});
+
+// ---- rgc5 (h3) WI-8-R2: BEHAVIOURAL. (h) pins the two pure scene functions and (b) the import graph; neither can see a read that the
+// runtime makes on its own (a storage key, a global). Here the page is POISONED - localStorage / sessionStorage answer every key with a
+// "campaign done / flag set" value, indexedDB, document.cookie and the globals beaten / campaign / stake / balance / mode all exist - and
+// every read of them is recorded. Over EVERY phase x arena the bed director must target exactly musicSceneFor / ambienceFor and ask for
+// exactly their loops, and the Web Audio backend's startLoop must play exactly the requested loop; and NONE of the poison may be read.
+const H3_PHASES: readonly AudioPhase[] = ['title', 'mode', 'campaignMap', 'charSelect', 'stake', 'vsIntro', 'roundIntro', 'fightBanner', 'picking', 'reveal', 'resolve', 'roundEnd', 'matchEnd'];
+const H3_GLOBALS = ['beaten', 'campaign', 'stake', 'balance', 'mode'] as const;
+
+function poisonPage(): { reads: string[]; restore: () => void } {
+  const reads: string[] = [];
+  const g = globalThis as unknown as Record<string, unknown>;
+  const saved = new Map<string, PropertyDescriptor | undefined>();
+  const storage = (name: string): unknown =>
+    new Proxy({} as Record<string, unknown>, {
+      get(_t, k) {
+        reads.push(`${name}.${String(k)}`);
+        if (k === 'getItem') return (key: string) => (reads.push(`${name}.getItem(${key})`), /campaign|requiem/i.test(key) ? JSON.stringify({ v: 2, beaten: Array(10).fill(true) }) : '1');
+        if (k === 'length') return 1;
+        return () => '1';
+      },
+    });
+  const define = (k: string, value: () => unknown): void => {
+    saved.set(k, Object.getOwnPropertyDescriptor(g, k));
+    Object.defineProperty(g, k, {
+      configurable: true,
+      get() {
+        reads.push(k);
+        return value();
+      },
+    });
+  };
+  define('localStorage', () => storage('localStorage'));
+  define('sessionStorage', () => storage('sessionStorage'));
+  define('indexedDB', () => storage('indexedDB'));
+  define('document', () => storage('document'));
+  for (const k of H3_GLOBALS) define(k, () => (k === 'beaten' ? Array(10).fill(true) : k === 'mode' ? 'campaign' : 1e12));
+  return {
+    reads,
+    restore: () => {
+      for (const [k, d] of saved) {
+        if (d) Object.defineProperty(g, k, d);
+        else delete g[k];
+      }
+    },
+  };
+}
+
+describe('rgc5 (h3) behavioural (WI-8-R2): with storage and globals poisoned, the beds follow (phase, arenaId) alone and read none of it', () => {
+  it('positive control: the poison is live - a read of localStorage / a global through it IS recorded (else a clean run proves nothing)', () => {
+    const p = poisonPage();
+    try {
+      const g = globalThis as unknown as { localStorage: Storage; beaten: unknown };
+      expect(g.localStorage.getItem('frozen-requiem.campaign.v1')).toContain('beaten');
+      expect(g.beaten).toEqual(Array(10).fill(true));
+    } finally {
+      p.restore();
+    }
+    expect(p.reads).toEqual(expect.arrayContaining(['localStorage', 'localStorage.getItem(frozen-requiem.campaign.v1)', 'beaten']));
+    expect((globalThis as unknown as { beaten?: unknown }).beaten).toBeUndefined(); // restored
+  });
+
+  it('the BedDirector targets exactly musicSceneFor / ambienceFor and asks the backend for exactly their loops, over every phase x arena', () => {
+    const arenas = ARENAS.map((a) => a.id as ArenaId);
+    expect(arenas).toHaveLength(10);
+    const st = { now: 10 };
+    const asked: Array<{ bus: BedBus; url: string }> = [];
+    const be: BedBackend = {
+      bedsRunning: () => true,
+      bedCtxNow: () => st.now,
+      hasLoop: () => true,
+      loadLoop: () => undefined,
+      startLoop: (bus, url, _ref, at) => {
+        asked.push({ bus, url });
+        return { startCtx: at, fadeOut: () => undefined, stop: () => undefined };
+      },
+      setOnBedsReady: () => undefined,
+      retainLoops: () => undefined,
+    };
+    const d = new BedDirector(be, true);
+    const p = poisonPage();
+    const bad: string[] = [];
+    try {
+      for (const arenaId of arenas) {
+        for (const phase of H3_PHASES) {
+          st.now += 5; // past every bar wait and fade: each request is judged on its own
+          d.update({ phase, arenaId, p1Id: 'gargoyle-spear', p2Id: 'sora-yari', selectableIds: ['gargoyle-spear'] });
+          const s = d.debugState();
+          const wantM = musicSceneFor(phase, arenaId);
+          const wantA = ambienceFor(phase, arenaId);
+          if (s?.target?.music !== wantM || s?.target?.ambience !== wantA) bad.push(`${phase}/${arenaId}: target ${JSON.stringify(s?.target)}`);
+          if (s?.music?.scene !== wantM || s?.music?.url !== musicLoopFor(wantM)?.url) bad.push(`${phase}/${arenaId}: music ${s?.music?.scene}`);
+          if ((s?.ambience?.bed ?? null) !== wantA) bad.push(`${phase}/${arenaId}: ambience ${s?.ambience?.bed}`);
+          const lastM = asked.filter((x) => x.bus === 'music').pop();
+          if (lastM?.url !== musicLoopFor(wantM)?.url) bad.push(`${phase}/${arenaId}: last music start ${lastM?.url}`);
+        }
+      }
+    } finally {
+      p.restore();
+    }
+    expect(bad).toEqual([]);
+    expect(d.debugState()?.errors).toBe(0);
+    expect(p.reads).toEqual([]);
+  });
+
+  it('the Web Audio backend: startLoop plays exactly the requested loop (its own decoded buffer), for every music and ambience loop', async () => {
+    const all: LoopRef[] = [...Object.values(MUSIC_LOOPS), ...Object.values(AMBIENCE_LOOPS)];
+    const tagOf = new Map(all.map((l, i) => [l.url, i + 1]));
+    const sources: Array<Record<string, unknown>> = [];
+    const listeners: Array<(ev: { isTrusted?: boolean }) => void> = [];
+    const param = () => ({ value: 0, setValueAtTime: () => undefined, linearRampToValueAtTime: () => undefined, exponentialRampToValueAtTime: () => undefined, cancelScheduledValues: () => undefined, setTargetAtTime: () => undefined });
+    const node = (): Record<string, unknown> => ({
+      connect: () => undefined, disconnect: () => undefined, start: () => undefined, stop: () => undefined, buffer: null,
+      gain: param(), frequency: param(), Q: param(), pan: param(), playbackRate: param(), detune: param(), threshold: param(), ratio: param(), knee: param(), attack: param(), release: param(),
+      fftSize: 2048, getFloatTimeDomainData: () => undefined,
+    });
+    class Ctx {
+      state = 'suspended';
+      currentTime = 0;
+      sampleRate = 48000;
+      outputLatency = 0.01;
+      baseLatency = 0.005;
+      onstatechange: (() => void) | null = null;
+      destination = node();
+      resume(): Promise<void> {
+        this.state = 'running';
+        this.onstatechange?.();
+        return Promise.resolve();
+      }
+      suspend(): Promise<void> {
+        return Promise.resolve();
+      }
+      getOutputTimestamp() {
+        return { contextTime: this.currentTime, performanceTime: 0 };
+      }
+      createGain = node;
+      createDynamicsCompressor = node;
+      createAnalyser = node;
+      createOscillator = node;
+      createBiquadFilter = node;
+      createStereoPanner = node;
+      createBufferSource = () => {
+        const n = node();
+        sources.push(n);
+        return n;
+      };
+      createBuffer = (_c: number, n: number) => ({ getChannelData: () => new Float32Array(n), duration: n / 48000 });
+      decodeAudioData = (b: ArrayBuffer) => Promise.resolve({ length: 1000, numberOfChannels: 2, sampleRate: 48000, duration: 1000 / 48000, tag: new Uint8Array(b)[0] });
+    }
+    const env: BackendEnv = {
+      win: { addEventListener: (_t: string, fn: (ev: { isTrusted?: boolean }) => void) => void listeners.push(fn), removeEventListener: () => undefined } as unknown as BackendEnv['win'],
+      doc: { visibilityState: 'visible', addEventListener: () => undefined } as unknown as BackendEnv['doc'],
+      AudioContextCtor: Ctx as unknown as BackendEnv['AudioContextCtor'],
+      nav: { userActivation: { isActive: true, hasBeenActive: true } } as unknown as BackendEnv['nav'],
+      now: () => 0,
+      storage: null,
+      setInterval: () => 0 as unknown as ReturnType<typeof setInterval>,
+      fetchBytes: (url: string) => Promise.resolve(new Uint8Array([tagOf.get(url) ?? 255, 0, 0, 0]).buffer),
+    };
+    const web = createWebAudioBackend({ debug: false, env });
+    web.install();
+    listeners.forEach((fn) => fn({ isTrusted: true })); // the trusted gesture builds the graph
+    for (const l of all) web.loadLoop(l.url, l);
+    for (let i = 0; i < 30; i += 1) await Promise.resolve();
+    expect(all.every((l) => web.hasLoop(l.url))).toBe(true);
+    const p = poisonPage();
+    const bad: string[] = [];
+    try {
+      for (const l of all) {
+        for (const bus of ['music', 'ambience'] as const) {
+          const n0 = sources.length;
+          const h = web.startLoop(bus, l.url, l, 1, 0.05);
+          const got = (sources[n0]?.buffer as { tag?: number } | null)?.tag;
+          if (!h || sources.length !== n0 + 1 || got !== tagOf.get(l.url)) bad.push(`${bus} ${l.url}: played tag ${got}, want ${tagOf.get(l.url)}`);
+          h?.stop();
+        }
+      }
+    } finally {
+      p.restore();
+    }
+    expect(bad).toEqual([]);
+    expect(p.reads).toEqual([]);
   });
 });

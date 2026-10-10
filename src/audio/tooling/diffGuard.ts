@@ -860,6 +860,12 @@ export function rule8(feText: string): ClosureReport {
 //       wrapper) of the byte-literal viewport root `<div className="fr-viewport" data-phase={phase}>` that `FightExperience` returns. The
 //       component has no inputs, so nothing the game knows can reach it; no condition, prop, wrapper or early `return` of FightExperience can hide,
 //       dim or vary it (that root is its only own return).
+//   (j) THE DIRECTOR (WI-8). `useAudioDirector({ phase, arenaId: effectiveArenaId, p1Id: p1Def.id as FighterId, p2Id: opponentIdOrNull,
+//       selectableIds: selectableFighterIds });` byte-literal, exactly once, as a statement directly in the body of `function FightExperience`
+//       (its argument text is also rule 7's; its free identifiers rules 7 and 8's). The import is the frozen line. The TYPE `FighterId` (from the
+//       exchange import) may appear inside the exchange statement, inside the director statement, and inside the two frozen declaration
+//       statements of `selectableFighterIds` / `opponentIdOrNull` (FROZEN_DECLS), nowhere else. Repo-wide, directorSourceScan pins the
+//       director's two scene functions to (phase, arenaId) and the glue hook's imports, argument type and single update call.
 //   (f) NO SIDE DOOR. No `<audio>` element; no AudioContext / webkitAudioContext / HTMLAudioElement / Audio / Howl / __standoffAudio
 //       token; no element access on window / globalThis / self. The debug probe's import graph is exactly FROZEN_PROBE_GRAPH (it can
 //       never reach a module that makes a sound).
@@ -867,7 +873,9 @@ export function rule8(feText: string): ClosureReport {
 
 export const FROZEN_PACKAGES = Object.freeze(['react']);
 /** spec -> the exact (whitespace-normalised) import line, and how its names may be used. */
-export const FROZEN_AUDIO_IMPORTS: Readonly<Record<string, { line: string; use: 'hook' | 'exchange' | 'free' | 'control' }>> = Object.freeze({
+export const FROZEN_AUDIO_IMPORTS: Readonly<Record<string, { line: string; use: 'hook' | 'exchange' | 'free' | 'control' | 'director' }>> = Object.freeze({
+  // WI-8: the music and ambience director's glue hook; its one call is pinned by (j) below
+  './useAudioDirector': { line: "import { useAudioDirector } from './useAudioDirector';", use: 'director' },
   '../audio/gameAudio': { line: "import { toAudioView, useGameAudio } from '../audio/gameAudio';", use: 'hook' },
   // WI-7: the prop-less sound control; its one reference is pinned by (h) below
   '../audio/AudioPrefsControl': { line: "import { AudioPrefsControl } from '../audio/AudioPrefsControl';", use: 'control' },
@@ -880,6 +888,10 @@ export const FROZEN_AUDIO_IMPORTS: Readonly<Record<string, { line: string; use: 
 export const HOOK_STATEMENT = 'useGameAudio(toAudioView(ctl));';
 export const EXCHANGE_STATEMENT = 'const stopAudio = useExchangeAudio({ conductor, p1Id: p1Def.id as FighterId, p2Id: p2Def.id as FighterId });';
 export const CTL_DECL = 'ctl = useFightController()';
+/** (j) WI-8: the director statement (spec G5 rule 7's frozen call text, as a statement). */
+export const DIRECTOR_STATEMENT = 'useAudioDirector({ phase, arenaId: effectiveArenaId, p1Id: p1Def.id as FighterId, p2Id: opponentIdOrNull, selectableIds: selectableFighterIds });';
+/** (j) WI-8: the frozen declarations (FROZEN_DECLS) whose statements may name the type FighterId. */
+export const DIRECTOR_FIGHTER_ID_DECLS = Object.freeze(['selectableFighterIds', 'opponentIdOrNull']);
 /** (h) WI-7: the one allowed reference to the sound control, and the one element it may be a direct child of. */
 export const CONTROL_ELEMENT = '<AudioPrefsControl />';
 export const CONTROL_PARENT = '<div className="fr-viewport" data-phase={phase}>';
@@ -1054,6 +1066,29 @@ export function rule9(feText: string, files: Readonly<Record<string, string | nu
     } else exchStmt = stmt;
   }
 
+  // (j) the director statement
+  const dirCalls = callsOf('./useAudioDirector', 'useAudioDirector');
+  let dirStmt: ts.Node | null = null;
+  if (dirCalls.length !== 1) out.push(`useAudioDirector is called ${dirCalls.length} time(s); exactly one \`${DIRECTOR_STATEMENT}\` is allowed (rule 9 (j))`);
+  for (const call of dirCalls) {
+    const st = call.parent;
+    const fn = st?.parent?.parent;
+    const top = !!st && ts.isExpressionStatement(st) && ts.isBlock(st.parent) && !!fn && ts.isFunctionDeclaration(fn) && fn.name?.text === 'FightExperience';
+    if (!st || !ts.isExpressionStatement(st) || normCall(st.getText(sf)) !== normCall(DIRECTOR_STATEMENT)) out.push(`${at(call)}: the director call is not the byte-literal \`${DIRECTOR_STATEMENT}\`: ${txt(st ?? call)}`);
+    else if (!top) out.push(`${at(call)}: \`${DIRECTOR_STATEMENT}\` is not a statement directly in the body of function FightExperience (a guard, a callback or a branch around it can condition it)`);
+    else dirStmt = st;
+  }
+  // the frozen declaration statements that may name the type FighterId (their text is rule 7's FROZEN_DECLS)
+  const fighterIdDecls: ts.Node[] = [];
+  const findDecls = (n: ts.Node): void => {
+    if (ts.isVariableStatement(n) && n.declarationList.declarations.length === 1) {
+      const d = n.declarationList.declarations[0];
+      if (ts.isIdentifier(d.name) && DIRECTOR_FIGHTER_ID_DECLS.includes(d.name.text) && normCall(d.getText(sf)) === normCall(FROZEN_DECLS[d.name.text].decl)) fighterIdDecls.push(n);
+    }
+    ts.forEachChild(n, findDecls);
+  };
+  findDecls(sf);
+
   // (h) the control: exactly one reference, the byte-literal prop-less element, a direct child of the viewport root FightExperience returns
   const controlRefs = allIds.filter((id) => {
     if (insideImport(id)) return false;
@@ -1107,7 +1142,12 @@ export function rule9(feText: string, files: Readonly<Record<string, string | nu
       continue;
     }
     if (entry.allowed.use === 'hook' && !within(id, hookStmt)) out.push(`${at(id)}: '${id.text}' may appear only inside \`${HOOK_STATEMENT}\`: ${txt(id.parent)}`);
-    if (entry.allowed.use === 'exchange' && !within(id, exchStmt)) out.push(`${at(id)}: '${id.text}' may appear only inside the exchange statement: ${txt(id.parent)}`);
+    if (entry.allowed.use === 'exchange') {
+      // (j) the TYPE FighterId may also sit in the director statement and in its two frozen declarations; useExchangeAudio may not
+      const typeOk = id.text === 'FighterId' && (within(id, dirStmt) || fighterIdDecls.some((d) => within(id, d)));
+      if (!within(id, exchStmt) && !typeOk) out.push(`${at(id)}: '${id.text}' may appear only inside the exchange statement: ${txt(id.parent)}`);
+    }
+    if (entry.allowed.use === 'director' && !within(id, dirStmt)) out.push(`${at(id)}: '${id.text}' may appear only inside \`${DIRECTOR_STATEMENT}\`: ${txt(id.parent)}`);
     if (entry.allowed.use === 'control' && !within(id, controlEl)) out.push(`${at(id)}: '${id.text}' may appear only as the pinned element \`${CONTROL_ELEMENT}\`: ${txt(id.parent)}`);
   }
 
@@ -1266,7 +1306,7 @@ function globalAsValue(n: ts.Identifier): boolean {
   return true;
 }
 
-export const FROZEN_AUDIO_IMPORTERS = Object.freeze(['src/provider/fightProvider.ts', 'src/ui/FightExperience.tsx', 'src/ui/useExchangeAudio.ts']);
+export const FROZEN_AUDIO_IMPORTERS = Object.freeze(['src/provider/fightProvider.ts', 'src/ui/FightExperience.tsx', 'src/ui/useExchangeAudio.ts', 'src/ui/useAudioDirector.ts']);
 /** file|function|normalised text -> how often. */
 export const FROZEN_SFX_SITES = Object.freeze({
   'src/ui/FightExperience.tsx|FightExperience|<div className="fr-arena-row" data-sfx="pickTick">': 1,
@@ -1577,6 +1617,146 @@ const CONTROL_READ_NAMES = new Set([
   'location', 'history', 'navigator', 'window', 'globalThis', 'self', 'top', 'frames', '__standoffAudio', '__standoffSync',
 ]);
 /** (h2) the control's own source. */
+// ---- rule 9 (j2), WI-8: the director's own sources ------------------------------------------------------------------------------------
+// The music is a function of (phase, arenaId) only (spec D, RG-C5). The FE call is frozen by (j) and rule 7; this pins the other end, so an
+// input added BEHIND the frozen call (a third parameter, a default, a module read) is a guard finding, not only an rgc5 (h) test failure:
+//   (j2a) src/audio/director.ts: `musicSceneFor` and `ambienceFor` are function declarations with exactly the parameter list
+//         `phase: AudioPhase, arenaId: ArenaId`, and director.ts has no module-level `let` / `var` (nothing a caller could set);
+//   (j2b) src/ui/useAudioDirector.ts imports exactly DIRECTOR_HOOK_IMPORTS, declares the frozen AudioDirectorArgs members, calls the director
+//         only as the frozen DIRECTOR_HOOK_UPDATE text (exactly once), and carries no money vocabulary (FORBIDDEN_RE, comments included).
+export const DIRECTOR_FILE = 'src/audio/director.ts';
+export const DIRECTOR_HOOK_FILE = 'src/ui/useAudioDirector.ts';
+export const DIRECTOR_SCENE_FNS = Object.freeze(['musicSceneFor', 'ambienceFor']);
+export const DIRECTOR_SCENE_PARAMS = 'phase: AudioPhase, arenaId: ArenaId';
+export const DIRECTOR_HOOK_IMPORTS = Object.freeze(['../audio/director', '../audio/engine', '../audio/gameAudio', './useExchangeAudio', 'react']);
+export const DIRECTOR_HOOK_ARGS = Object.freeze(['phase: AudioPhase;', 'arenaId: ArenaId;', 'p1Id: FighterId;', 'p2Id: FighterId | null;', 'selectableIds: readonly FighterId[];']);
+export const DIRECTOR_HOOK_UPDATE = 'getAudioEngine().beds?.update({ phase, arenaId, p1Id, p2Id, selectableIds })';
+
+export function directorSourceScan(files: Readonly<Record<string, string | null>>): string[] {
+  const out: string[] = [];
+  const dir = files[DIRECTOR_FILE];
+  const hook = files[DIRECTOR_HOOK_FILE];
+  if (typeof dir !== 'string') out.push(`rule 9 (j2): ${DIRECTOR_FILE} was not supplied (a scan of nothing proves nothing)`);
+  if (typeof hook !== 'string') out.push(`rule 9 (j2): ${DIRECTOR_HOOK_FILE} was not supplied (a scan of nothing proves nothing)`);
+  if (typeof dir === 'string') {
+    const sf = parse(lf(dir), DIRECTOR_FILE);
+    const found = new Map<string, number>();
+    for (const st of sf.statements) {
+      if (ts.isFunctionDeclaration(st) && st.name && DIRECTOR_SCENE_FNS.includes(st.name.text)) {
+        found.set(st.name.text, (found.get(st.name.text) ?? 0) + 1);
+        const params = st.parameters.map((p) => p.getText(sf).replace(/\s+/g, ' ').trim()).join(', ');
+        if (params !== DIRECTOR_SCENE_PARAMS) out.push(`${DIRECTOR_FILE}:${lineOf(sf, st)}: ${st.name.text}(${params}) - the scene functions take exactly (${DIRECTOR_SCENE_PARAMS}) (rule 9 (j2a))`);
+      }
+      if (ts.isVariableStatement(st) && (st.declarationList.flags & (ts.NodeFlags.Let | ts.NodeFlags.Const)) !== ts.NodeFlags.Const) {
+        out.push(`${DIRECTOR_FILE}:${lineOf(sf, st)}: a module-level let / var in the pure director (rule 9 (j2a)): ${st.getText(sf).slice(0, 80)}`);
+      }
+    }
+    for (const name of DIRECTOR_SCENE_FNS) if (found.get(name) !== 1) out.push(`${DIRECTOR_FILE}: ${name} is declared ${found.get(name) ?? 0} time(s) as a function declaration (want exactly 1, rule 9 (j2a))`);
+  }
+  if (typeof hook === 'string') {
+    const text = lf(hook);
+    const sf = parse(text, DIRECTOR_HOOK_FILE);
+    const specs = ts.preProcessFile(text, true, true).importedFiles.map((i) => i.fileName).sort();
+    if (JSON.stringify(specs) !== JSON.stringify(DIRECTOR_HOOK_IMPORTS)) out.push(`${DIRECTOR_HOOK_FILE}: imports ${JSON.stringify(specs)}, the hook may import exactly ${JSON.stringify(DIRECTOR_HOOK_IMPORTS)} (rule 9 (j2b))`);
+    text.split('\n').forEach((l, i) => {
+      const m = FORBIDDEN_RE.exec(l);
+      if (m) out.push(`${DIRECTOR_HOOK_FILE}:${i + 1}: '${m[0]}' (money vocabulary) in the director's glue (rule 9 (j2b))`);
+    });
+    let args: string[] | null = null;
+    let updates = 0;
+    const visit = (n: ts.Node): void => {
+      if (ts.isInterfaceDeclaration(n) && n.name.text === 'AudioDirectorArgs') args = n.members.map((m) => m.getText(sf).replace(/\s+/g, ' ').trim());
+      if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'update') {
+        updates += 1;
+        if (normCall(n.getText(sf)) !== normCall(DIRECTOR_HOOK_UPDATE)) out.push(`${DIRECTOR_HOOK_FILE}:${lineOf(sf, n)}: the director update is not the frozen \`${DIRECTOR_HOOK_UPDATE}\` (rule 9 (j2b)): ${n.getText(sf).slice(0, 100)}`);
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+    if (updates !== 1) out.push(`${DIRECTOR_HOOK_FILE}: the director is updated ${updates} time(s) (want exactly the one frozen call, rule 9 (j2b))`);
+    const got = (args ?? []) as string[];
+    if (JSON.stringify(got) !== JSON.stringify(DIRECTOR_HOOK_ARGS)) out.push(`${DIRECTOR_HOOK_FILE}: AudioDirectorArgs is ${JSON.stringify(got)}, frozen ${JSON.stringify(DIRECTOR_HOOK_ARGS)} (rule 9 (j2b))`);
+  }
+  return out;
+}
+
+// ---- rule 9 (j2c), WI-8-R2: the bed RUNTIME behind the scene functions -----------------------------------------------------------------
+// (j2a) pins musicSceneFor / ambienceFor and (j2b) the glue; neither sees a read the runtime makes on its own (the verifier's mutants: a
+// localStorage read of `beaten` in the BedDirector, a read of an arbitrary storage key there, a backend startLoop that swaps the loop by a
+// stored flag). So the runtime's own code is scanned too:
+//   (j2c) src/audio/bedDirector.ts (the whole file) and the bed code of src/audio/webAudioBackend.ts (BED_BACKEND_FNS, each declared exactly
+//         once, plus every local function they call, followed transitively so a helper cannot hide a read) carry, in no code token
+//         (identifier, string, template; comments are not tokens): the money vocabulary FORBIDDEN_RE, the campaign vocabulary
+//         BED_FORBIDDEN_RE (beaten, campaign), a storage / page read by name (BED_READ_NAMES: localStorage, sessionStorage, indexedDB,
+//         document.cookie, the page globals, the backend's own `storage` / getItem) or a string naming one (BED_READ_RE).
+export const BED_DIRECTOR_FILE = 'src/audio/bedDirector.ts';
+export const BED_BACKEND_FILE = 'src/audio/webAudioBackend.ts';
+export const BED_BACKEND_FNS = Object.freeze(['fetchLoopBytes', 'fetchLoop', 'bedFailed', 'allowedLoops', 'applyRetain', 'decodeLoop', 'loadLoop', 'retainLoops', 'startLoop', 'fadeOut']);
+export const BED_FORBIDDEN_RE = /beaten|campaign/i;
+export const BED_READ_RE = /localStorage|sessionStorage|indexedDB|cookie|getItem/i;
+const BED_READ_NAMES = new Set([
+  'localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'document', 'window', 'globalThis', 'self', 'top', 'parent', 'frames', 'location',
+  'history', 'navigator', 'storage', 'getItem', 'key', '__standoffAudio', '__standoffSync',
+]);
+
+export function bedRuntimeScan(files: Readonly<Record<string, string | null>>): string[] {
+  const out: string[] = [];
+  const bed = files[BED_DIRECTOR_FILE];
+  const web = files[BED_BACKEND_FILE];
+  if (typeof bed !== 'string') out.push(`rule 9 (j2c): ${BED_DIRECTOR_FILE} was not supplied (a scan of nothing proves nothing)`);
+  if (typeof web !== 'string') out.push(`rule 9 (j2c): ${BED_BACKEND_FILE} was not supplied (a scan of nothing proves nothing)`);
+  const tokens = (file: string, sf: ts.SourceFile, root: ts.Node): void => {
+    const visit = (n: ts.Node): void => {
+      const at = `${file}:${lineOf(sf, n)}`;
+      if (ts.isIdentifier(n) || ts.isPrivateIdentifier(n)) {
+        if (FORBIDDEN_RE.test(n.text) || BED_FORBIDDEN_RE.test(n.text)) out.push(`${at}: '${n.text}' (money / campaign vocabulary) in the bed runtime (rule 9 (j2c))`);
+        if (BED_READ_NAMES.has(n.text)) out.push(`${at}: '${n.text}' reads storage or the page from the bed runtime (rule 9 (j2c))`);
+      } else if (ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) {
+        if (FORBIDDEN_RE.test(n.text) || BED_FORBIDDEN_RE.test(n.text)) out.push(`${at}: the string '${n.text.slice(0, 60)}' carries money / campaign vocabulary in the bed runtime (rule 9 (j2c))`);
+        if (BED_READ_RE.test(n.text) || BED_READ_NAMES.has(n.text)) out.push(`${at}: the string '${n.text.slice(0, 60)}' names a storage / page read in the bed runtime (rule 9 (j2c))`);
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(root);
+  };
+  if (typeof bed === 'string') {
+    const sf = parse(lf(bed), BED_DIRECTOR_FILE);
+    tokens(BED_DIRECTOR_FILE, sf, sf);
+  }
+  if (typeof web === 'string') {
+    const sf = parse(lf(web), BED_BACKEND_FILE);
+    const fns = new Map<string, ts.Node[]>();
+    const add = (name: string, node: ts.Node): void => {
+      fns.set(name, [...(fns.get(name) ?? []), node]);
+    };
+    const collect = (n: ts.Node): void => {
+      if (ts.isFunctionDeclaration(n) && n.name) add(n.name.text, n);
+      if (ts.isMethodDeclaration(n) && ts.isIdentifier(n.name)) add(n.name.text, n);
+      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && (ts.isArrowFunction(n.initializer) || ts.isFunctionExpression(n.initializer))) add(n.name.text, n);
+      ts.forEachChild(n, collect);
+    };
+    collect(sf);
+    for (const name of BED_BACKEND_FNS) {
+      const k = fns.get(name)?.length ?? 0;
+      if (k !== 1) out.push(`${BED_BACKEND_FILE}: the bed function ${name} is declared ${k} time(s) (want exactly 1, rule 9 (j2c))`);
+    }
+    const seen = new Set<ts.Node>();
+    const queue: ts.Node[] = BED_BACKEND_FNS.flatMap((name) => fns.get(name) ?? []);
+    while (queue.length > 0) {
+      const n = queue.shift() as ts.Node;
+      if (seen.has(n)) continue;
+      seen.add(n);
+      tokens(BED_BACKEND_FILE, sf, n);
+      const calls = (c: ts.Node): void => {
+        if (ts.isCallExpression(c) && ts.isIdentifier(c.expression)) queue.push(...(fns.get(c.expression.text) ?? []));
+        ts.forEachChild(c, calls);
+      };
+      calls(n);
+    }
+  }
+  return out;
+}
+
 export function controlSourceScan(files: Readonly<Record<string, string | null>>): string[] {
   const out: string[] = [];
   const src = files[CONTROL_FILE];
@@ -1805,6 +1985,8 @@ export function rule9Repo(files: Readonly<Record<string, string | null>>): strin
   compare('fighter tile (CharacterTile)', seen.ftile, FROZEN_FIGHTER_TILE);
   out.push(...controlCoverScan(files));
   out.push(...controlSourceScan(files));
+  out.push(...directorSourceScan(files));
+  out.push(...bedRuntimeScan(files));
   compare('data-sfx', seen.sfx, FROZEN_SFX_SITES);
   compare('aria-pressed', seen.aria, FROZEN_ARIA_PRESSED_SITES);
   compare('highlight class', seen.hl, FROZEN_HIGHLIGHT_SITES);

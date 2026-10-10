@@ -8,13 +8,16 @@
 // Debug (`?audiodebug=1`): a cue log, the masterTap meter, the WI-3 onset taps and the calibration
 // cues are exposed on `window.__standoffAudio`. `stats()` is always exposed (read-only, no game values).
 // `&syncbias=N` (debug only) shifts every audio commit by N ms: the sync drivers' positive control.
-// `&audiofault=throw` (debug only) installs a backend whose EVERY call throws (WI-5 fault drill, qa-friend-audio).
+// `&audiofault=throw` (debug only) installs a backend whose EVERY call throws (WI-5 fault drill, qa-friend-audio); WI-8-R2: the drill
+// also builds the bed director, over a bed backend whose every call throws, so the drill reaches the beds too.
+// `&bedevict=0` (debug only) turns the bed eviction off: the director gate's positive control (WI-8-R2).
 
 import { AudioScheduler, type AudioBackend, type CueLogEntry, type SchedulerStats } from './scheduler';
 import type { CueKind } from './cues';
 import type { SynthId } from './synthVoices';
 import { createWebAudioBackend, type BackendStats, type MasterPeak, type WebAudioBackend } from './webAudioBackend';
-import { audioDebugEnabled, audioFault, syncBiasMs } from './debug/debugFlags';
+import { audioDebugEnabled, audioFault, bedBiasMs, bedEviction, syncBiasMs } from './debug/debugFlags';
+import { BedDirector, type BedBackend } from './bedDirector';
 import type { TapReadout } from './debug/onsetTaps';
 
 const CUE_LOG_LIMIT = 500;
@@ -47,11 +50,24 @@ function fault(): never {
   throw new Error('audio fault drill');
 }
 
+/** WI-8-R2: the fault drill's bed backend. Every call throws; the director must absorb all of it (it catches and counts `errors`). */
+export const THROWING_BED_BACKEND: BedBackend = Object.freeze({
+  bedsRunning: fault,
+  bedCtxNow: fault,
+  hasLoop: fault,
+  loadLoop: fault,
+  startLoop: fault,
+  setOnBedsReady: fault,
+  retainLoops: fault,
+});
+
 export interface Engine {
   scheduler: AudioScheduler;
   backend: AudioBackend;
   web: WebAudioBackend | null;
   cueLog: CueLogEntry[];
+  /** WI-8: the music and ambience director over the Web Audio backend (absent without one: node, the fault drill). */
+  beds?: BedDirector | null;
 }
 
 let engine: Engine | null = null;
@@ -103,6 +119,16 @@ function expose(e: Engine, debug: boolean): void {
     api.tapReadout = (): TapReadout | null => e.web?.debugTaps()?.read() ?? null;
     api.resetTaps = (): void => e.web?.debugTaps()?.reset();
     api.calCue = (family: CalFamily, leadMs: number): CalCueResult => fireCalCue(e, family, leadMs);
+    // WI-8 instruments: the director's state and transition log, the decoded bed loops, the bed tap's clicks (after master -> limiter)
+    api.beds = (): unknown => e.beds?.debugState() ?? null;
+    api.bedLoads = (): unknown => e.web?.bedLoads() ?? [];
+    api.bedDecoded = (): unknown => e.web?.bedDecoded() ?? [];
+    api.bedEviction = bedEviction();
+    api.bedTapReady = (): boolean => !!e.web?.bedTap()?.ready();
+    api.bedTap = (): unknown => e.web?.bedTap()?.read() ?? null;
+    api.resetBedTap = (): void => e.web?.bedTap()?.reset();
+    api.bedBiasMs = bedBiasMs();
+    api.ctxTime = (): number | null => e.web?.bedCtxNow() ?? null;
   }
   try {
     (window as unknown as { __standoffAudio?: unknown }).__standoffAudio = Object.freeze(api);
@@ -117,6 +143,7 @@ function expose(e: Engine, debug: boolean): void {
  */
 export function createWebEngine(web: WebAudioBackend, debug: boolean): Engine {
   const e = build(web, web, debug);
+  e.beds = new BedDirector(web, debug, debug ? bedBiasMs() / 1000 : 0);
   web.setOnHidden(() => e.scheduler.cancelAll());
   web.install();
   return e;
@@ -128,10 +155,11 @@ export function getAudioEngine(): Engine {
   const debug = hasWindow && debugFlag();
   if (hasWindow && debug && audioFault() === 'throw') {
     const e = build(THROWING_BACKEND, null, debug);
+    e.beds = new BedDirector(THROWING_BED_BACKEND, debug);
     expose(e, debug);
     engine = e;
   } else if (hasWindow) {
-    const e = createWebEngine(createWebAudioBackend({ debug, syncBiasMs: debug ? syncBiasMs() : 0 }), debug);
+    const e = createWebEngine(createWebAudioBackend({ debug, syncBiasMs: debug ? syncBiasMs() : 0, bedEviction: debug ? bedEviction() : true }), debug);
     expose(e, debug);
     engine = e;
   } else {

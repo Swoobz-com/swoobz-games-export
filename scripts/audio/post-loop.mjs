@@ -589,10 +589,65 @@ export async function selftest() {
   return ok ? 0 : 1;
 }
 
+// ------------------------------------------------------------------------------------------------------------
+// WI-8: the SHIPPED loops (src/audio/loops.ts, today the ffmpeg placeholders). Every loop file is decoded and judged as it ships:
+//   length    the decoded length equals the table's `samples` exactly (the runtime loops on loopEnd = samples / 48000)
+//   seam      seamMetric on the decoded body (3x concatenation; music with its bar + beat grid, ambience the literal p95)
+//   CONTROL 1 hardCutControl on the SAME decoded body (music: a splice 0.37 of a beat off the grid; ambience: the quiet-to-loud splice)
+//   CONTROL 2 (music) the SAME body cut 0.37 of a beat short of its last bar and looped with no crossfade: a hard cut at a non-bar point
+// Both controls MUST FAIL the metric. A control that passes means the metric is blind for that material: exit 2 (never a pass).
+// ------------------------------------------------------------------------------------------------------------
+export function judgeShippedLoop(kind, ref, decoded) {
+  const isMusic = kind === 'music';
+  const decodedN = decoded[0].length;
+  // the loop REGION the runtime plays (loopStartS..loopEndS; the file's roll-in / roll-out around it is never looped)
+  const a = Math.round(ref.loopStartS * SR);
+  const b = Math.round(ref.loopEndS * SR);
+  const channels = decoded.map((c) => c.subarray(a, b));
+  const n = channels[0].length;
+  const lengthOk = decodedN === ref.samples && b <= decodedN && n > 0;
+  const beatS = isMusic ? 60 / ref.bpm : null;
+  const barSamples = isMusic ? Math.round(ref.beatsPerBar * beatS * SR) : null;
+  const metric = seamMetric(channels, isMusic ? { barSamples, beatS } : {});
+  const control1 = hardCutControl(channels, isMusic ? Math.round(beatS * SR) : Math.round(0.5 * SR), { level: !isMusic });
+  let control2 = null;
+  if (isMusic) {
+    const short = n - Math.round(0.37 * beatS * SR);
+    control2 = seamMetric(channels.map((c) => Float32Array.from(c.subarray(0, short))), { barSamples, beatS });
+  }
+  const controlsFail = control1.failsAsRequired && (control2 ? control2.pass === false : true);
+  return { lengthOk, decoded: decodedN, samples: ref.samples, loopSamples: n, metric, control1, control2, controlsFail, pass: lengthOk && metric.pass };
+}
+
+export async function checkShippedLoops({ tableFile = path.join(ROOT, 'src', 'audio', 'loops.ts'), publicDir = path.join(ROOT, 'public'), log = console.log } = {}) {
+  const t = await import(pathToFileURL(tableFile).href);
+  const rows = [
+    ...Object.entries(t.MUSIC_LOOPS).map(([id, ref]) => ({ kind: 'music', id, ref })),
+    ...Object.entries(t.AMBIENCE_LOOPS).map(([id, ref]) => ({ kind: 'ambience', id, ref })),
+  ];
+  const out = [];
+  for (const row of rows) {
+    const dec = decodeF32(path.join(publicDir, row.ref.url));
+    const j = judgeShippedLoop(row.kind, row.ref, dec.channels);
+    const m = j.metric;
+    const c1 = j.control1;
+    const c2 = j.control2;
+    log(`${j.pass ? '[ ok ]' : '[FAIL]'} ${row.kind.padEnd(8)} ${row.id.padEnd(16)} length ${j.decoded}/${j.samples} | seam flux ${m.seamFlux.toFixed(2)} <= ${m.threshold.toFixed(2)} ${m.fluxOk ? 'ok' : 'FAIL'}, jump ${m.jump.toFixed(4)} ${m.jumpOk ? 'ok' : 'FAIL'}, grid ${m.grid ? (m.grid.deltaMs === null ? 'n/a' : `${m.grid.deltaMs.toFixed(1)}/${m.grid.limitMs.toFixed(1)} ms`) : '-'} ${m.gridOk ? 'ok' : 'FAIL'}`);
+    log(`       ${j.controlsFail ? '[ ok ]' : '[BLIND]'} control 1 (hard splice): flux ${c1.seamFlux.toFixed(2)} vs p95 ${c1.p95.toFixed(2)} ${c1.fluxOk ? 'ok' : 'fails'}, jump ${c1.jump.toFixed(4)} ${c1.jumpOk ? 'ok' : 'fails'}, grid ${c1.gridDeltaMs === null ? 'n/a' : `${c1.gridDeltaMs.toFixed(1)} ms`} ${c1.gridOk ? 'ok' : 'fails'} -> ${c1.failsAsRequired ? 'FAILS (as required)' : 'PASSES (blind)'}` +
+      (c2 ? ` | control 2 (non-bar cut, looped): flux ${c2.seamFlux.toFixed(2)} vs ${c2.threshold.toFixed(2)} ${c2.fluxOk ? 'ok' : 'fails'}, jump ${c2.jump.toFixed(4)} ${c2.jumpOk ? 'ok' : 'fails'}, grid ${c2.grid?.deltaMs === null || c2.grid?.deltaMs === undefined ? 'n/a' : `${c2.grid.deltaMs.toFixed(1)} ms`} ${c2.gridOk ? 'ok' : 'fails'} -> ${c2.pass ? 'PASSES (blind)' : 'FAILS (as required)'}` : ''));
+    out.push({ kind: row.kind, id: row.id, ...j });
+  }
+  const failed = out.filter((r) => !r.pass);
+  const blind = out.filter((r) => !r.controlsFail);
+  log(`\n${out.length} shipped loops: ${out.length - failed.length} pass the seam metric + exact length; ${out.length - blind.length} of ${out.length} have every hard-cut control FAILING as required.`);
+  return { rows: out, code: blind.length ? 2 : failed.length ? 1 : out.length === 0 ? 2 : 0 };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   if (process.argv.includes('--selftest')) selftest().then((c) => process.exit(c), (e) => (console.error(e), process.exit(2)));
+  else if (process.argv.includes('--loops')) checkShippedLoops().then((r) => process.exit(r.code), (e) => (console.error(e), process.exit(2)));
   else {
-    console.error('usage: node scripts/audio/post-loop.mjs --selftest   (real candidates are posted by scripts/audio/post.mjs)');
+    console.error('usage: node scripts/audio/post-loop.mjs --selftest | --loops   (real candidates are posted by scripts/audio/post.mjs)');
     process.exit(1);
   }
 }

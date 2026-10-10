@@ -63,6 +63,41 @@ export function audioFault(): 'throw' | null {
   return DEBUG_BUILD ? audioFaultFromSearch(currentSearch()) : null;
 }
 
+/** WI-8 positive control: `&bedbias=N` (with audiodebug=1) moves every MUSIC scene change N ms off its computed time, so the director
+ *  gate must measure it. Clamped like syncbias; 0 when absent or non-numeric. */
+export function bedBiasFromSearch(search: string): number {
+  try {
+    const p = new URLSearchParams(search);
+    if (p.get('audiodebug') !== '1') return 0;
+    const raw = p.get('bedbias');
+    if (raw === null || raw.trim() === '') return 0;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(-SYNC_BIAS_LIMIT_MS, Math.min(SYNC_BIAS_LIMIT_MS, n));
+  } catch {
+    return 0;
+  }
+}
+
+/** WI-8-R2 positive control: `&bedevict=0` (with audiodebug=1) turns the bed eviction off, so the director gate's memory walk must FAIL.
+ *  True (eviction on) whenever the flag is absent or anything else. */
+export function bedEvictionFromSearch(search: string): boolean {
+  try {
+    const p = new URLSearchParams(search);
+    return !(p.get('audiodebug') === '1' && p.get('bedevict') === '0');
+  } catch {
+    return true;
+  }
+}
+
+export function bedEviction(): boolean {
+  return DEBUG_BUILD ? bedEvictionFromSearch(currentSearch()) : true;
+}
+
+export function bedBiasMs(): number {
+  return DEBUG_BUILD ? bedBiasFromSearch(currentSearch()) : 0;
+}
+
 export function syncBiasMs(): number {
   return DEBUG_BUILD ? syncBiasFromSearch(currentSearch()) : 0;
 }
