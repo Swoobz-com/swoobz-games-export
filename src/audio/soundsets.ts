@@ -5,6 +5,10 @@
 // exchange, and the plan's cues name a side and a slot, never a fighter (cues.ts). So identity enters the audio
 // path in exactly one place, and nothing about it can take a value: a selector has no argument to take one with.
 //
+// PREVIEW BAKE-IN: a fighter whose chosen samples are in manifest.ts binds a SAMPLE selector for every slot the manifest covers (sampleBank.ts:
+// the chosen files, variants rotating, the synth below as the stand-in while a file is not decoded). A slot with no chosen sample (the
+// manifest's `none` slots), and quickWhoosh (no sample slot), keep the placeholder described next. Specials play the first take.
+//
 // WI-5 status: SYNTH PLACEHOLDERS. No fighter has a sample manifest yet (src/audio/fighters arrives with WI-9, the
 // samples with WI-12), so every fighter binds the same placeholder set:
 //   - quickWhoosh (WI-5b fix round) plays the short `swingQuick` flick (8 ms pre-peak), see cues.ts QUICK_WHOOSH_BELOW_MS;
@@ -23,6 +27,7 @@
 // RG-C5: the selectors are module constants, frozen; which sound plays depends on the fighter and the slot only.
 
 import type { CueVoice, SampleVoice } from './scheduler';
+import { fighterSlotSelector, globalSelector, voiceSelector } from './sampleBank';
 import type { SynthId } from './synthVoices';
 
 /** The per-fighter slots of the A5 table. */
@@ -112,11 +117,33 @@ const PLACEHOLDER_SET: Soundset = Object.freeze({
   victory: synth('fighterVictory'),
 });
 
+/** The synth that sounds for a slot while its sample is not decoded (null: silent, as the placeholder is). */
+const SLOT_FALLBACK: Readonly<Record<FighterSlot, SynthId | null>> = Object.freeze({
+  exert: null,
+  strikeWhoosh: 'swing',
+  throwGrab: 'swing',
+  quickWhoosh: 'swingQuick',
+  strikeImpact: 'strike',
+  throwSlam: 'throw',
+  hurtMaterial: null,
+  hurtVocal: null,
+  koVocal: null,
+  parry: 'parry',
+  counterImpact: 'counter',
+  clash: null,
+  specialCharge: null,
+  specialRelease: 'swing',
+  specialContact: 'strike',
+  select: 'fighterSelect',
+  confirm: 'fighterConfirm',
+  victory: 'fighterVictory',
+});
+
 export const GLOBAL_SOUNDS: Readonly<Record<GlobalSlot, () => CueVoice>> = Object.freeze({
-  koSweet: synth('ko'),
-  clashSweet: synth('clash'),
-  shieldAbsorb: synth('shieldAbsorb'),
-  voiceKo: none('voiceKo'),
+  koSweet: globalSelector('koSweet', 'ko') ?? synth('ko'),
+  clashSweet: globalSelector('clashSweet', 'clash') ?? synth('clash'),
+  shieldAbsorb: globalSelector('shieldAbsorb', 'shieldAbsorb') ?? synth('shieldAbsorb'),
+  voiceKo: voiceSelector('ko') ?? none('voiceKo'),
 });
 
 const bound = new Map<string, Soundset>();
@@ -134,7 +161,12 @@ const BOUND_CACHE_MAX = 64;
 export function bindSoundset(fighterId: string): Soundset {
   const hit = bound.get(fighterId);
   if (hit) return hit;
-  const set: Soundset = Object.freeze({ ...PLACEHOLDER_SET });
+  const slots: Record<FighterSlot, () => CueVoice> = { ...PLACEHOLDER_SET };
+  for (const slot of FIGHTER_SLOTS) {
+    const chosen = fighterSlotSelector(fighterId, slot, SLOT_FALLBACK[slot]);
+    if (chosen) slots[slot] = chosen;
+  }
+  const set: Soundset = Object.freeze(slots);
   owners.set(set, fighterId);
   if (bound.size < BOUND_CACHE_MAX) bound.set(fighterId, set);
   return set;

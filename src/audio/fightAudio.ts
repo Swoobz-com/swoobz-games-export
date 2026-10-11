@@ -14,7 +14,7 @@
 // A play*() before that, or while hidden, is dropped and counted; it never throws, blocks or
 // delays a phase.
 
-import { bootAudio, fireProviderCue } from './engine';
+import { bootAudio, fireProviderCue, fireProviderVoice } from './engine';
 import { playFighterVictory } from './fighterCues';
 
 /** The block's smack follows its tink by this much (today's two-stage block sound, FA:217). */
@@ -52,18 +52,22 @@ export function playKo(): void {
 
 export function playRoundBanner(): void {
   fireProviderCue('roundBanner', 'ui', 0);
+  fireProviderVoice('round', 0);
 }
 
 export function playFightBanner(): void {
   fireProviderCue('fightBanner', 'ui', 0);
+  fireProviderVoice('fight', 0);
 }
 
 export function playFlawless(): void {
   fireProviderCue('flawless', 'fanfare', 0);
+  fireProviderVoice('flawless', 0);
 }
 
 export function playVictory(): void {
   fireProviderCue('victory', 'fanfare', 0);
+  fireProviderVoice('victory', 0);
   // WI-6b: the local fighter's victory foley under the fanfare. Called only where the provider calls this (the local player's own win);
   // silent when the audio layer has not been told who is highlighted. Zero-parameter, a fixed kind and level.
   playFighterVictory();

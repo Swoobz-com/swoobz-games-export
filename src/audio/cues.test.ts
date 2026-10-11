@@ -328,7 +328,8 @@ describe('soundsets (WI-5 synth placeholders)', () => {
   });
 
   it('impact-family slots play a synth; slots with no synth in §C are silent placeholders (no-asset), never a doubled synth', () => {
-    const set = bindSoundset('thorn-warden');
+    // a fighter with no manifest binds the placeholder set (a fighter WITH chosen samples binds SampleVoices, see sampleBank.test.ts)
+    const set = bindSoundset('no-such-fighter');
     const synthOf = (v: unknown): string | null => (typeof v === 'string' ? v : null);
     expect(synthOf(set.strikeImpact())).toBe('strike');
     expect(synthOf(set.throwSlam())).toBe('throw');
@@ -339,9 +340,10 @@ describe('soundsets (WI-5 synth placeholders)', () => {
     expect(synthOf(set.specialRelease())).toBe('swing');
     expect(synthOf(set.quickWhoosh())).toBe('swingQuick');
     expect(synthOf(set.specialContact())).toBe('strike');
-    expect(synthOf(GLOBAL_SOUNDS.koSweet())).toBe('ko');
-    expect(synthOf(GLOBAL_SOUNDS.clashSweet())).toBe('clash');
-    expect(synthOf(GLOBAL_SOUNDS.shieldAbsorb())).toBe('shieldAbsorb');
+    // the global layers are the chosen samples now, each standing in as its synth until decoded
+    expect(GLOBAL_SOUNDS.koSweet()).toMatchObject({ fallback: 'ko' });
+    expect(GLOBAL_SOUNDS.clashSweet()).toMatchObject({ fallback: 'clash' });
+    expect(GLOBAL_SOUNDS.shieldAbsorb()).toMatchObject({ fallback: 'shieldAbsorb' });
     for (const v of [set.exert(), set.hurtMaterial(), set.hurtVocal(), set.koVocal(), set.clash(), set.specialCharge(), GLOBAL_SOUNDS.voiceKo()]) {
       expect(typeof v).toBe('object');
       expect(v).toMatchObject({ fallback: null });

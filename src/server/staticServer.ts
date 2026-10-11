@@ -40,6 +40,8 @@ const MIME: Record<string, string> = {
   '.webp': 'image/webp',
   '.webm': 'video/webm',
   '.mp4': 'video/mp4',
+  '.opus': 'audio/ogg',
+  '.m4a': 'audio/mp4',
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
 };

@@ -15,6 +15,7 @@
 import { AudioScheduler, type AudioBackend, type CueLogEntry, type SchedulerStats } from './scheduler';
 import type { CueKind } from './cues';
 import type { SynthId } from './synthVoices';
+import { announcerVoice, providerVoice } from './sampleBank';
 import { createWebAudioBackend, type BackendStats, type MasterPeak, type WebAudioBackend } from './webAudioBackend';
 import { audioDebugEnabled, audioFault, bedBiasMs, bedEviction, syncBiasMs } from './debug/debugFlags';
 import { BedDirector, type BedBackend } from './bedDirector';
@@ -241,7 +242,24 @@ export function fireProviderCue(synth: SynthId, kind: CueKind, offsetMs: number)
     const e = getAudioEngine();
     const scope = e.scheduler.openScope(PROVIDER_SCOPE_KEY, { transient: true });
     providerSeq += 1;
-    e.scheduler.scheduleCue(scope, `${synth}#${providerSeq}`, e.backend.nowPerf() + offsetMs, synth, kind, { slot: synth });
+    e.scheduler.scheduleCue(scope, `${synth}#${providerSeq}`, e.backend.nowPerf() + offsetMs, providerVoice(synth), kind, { slot: synth });
+  } catch {
+    // audio must never throw, block or delay a phase
+  }
+}
+
+/** The announcer lines of the provider facade (round / fight / flawless / victory; the KO line is the exchange plan's `voiceKo`). Never throws. */
+export type AnnouncerLine = 'round' | 'fight' | 'flawless' | 'victory';
+
+/** Fire one announcer line "now" (+ a fixed module-const offset). No sample chosen, or not decoded yet: silent (a voice line has no synth). */
+export function fireProviderVoice(line: AnnouncerLine, offsetMs: number): void {
+  try {
+    const voice = announcerVoice(line);
+    if (!voice) return;
+    const e = getAudioEngine();
+    const scope = e.scheduler.openScope(PROVIDER_SCOPE_KEY, { transient: true });
+    providerSeq += 1;
+    e.scheduler.scheduleCue(scope, `voice-${line}#${providerSeq}`, e.backend.nowPerf() + offsetMs, voice, 'voice', { slot: `voice:${line}` });
   } catch {
     // audio must never throw, block or delay a phase
   }

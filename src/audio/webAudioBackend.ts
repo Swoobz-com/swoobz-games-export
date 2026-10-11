@@ -252,8 +252,14 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
   let activeDucks: DuckEnvelope[] = [];
   let onHidden: () => void = () => undefined;
   const buffers = new Map<string, AudioBuffer>();
-  // Grows as bed loops decode (WI-8) and shrinks as they are evicted (WI-8-R2); the WI-9 loader adds the sample buffers.
+  // Grows as bed loops and one-shot samples decode (WI-8, preview bake-in) and shrinks as bed loops are evicted (WI-8-R2).
   let decodedBytes = 0;
+  // One-shot samples (preview bake-in): fetched on request (by phase, sampleBank.ts), decoded once a context exists. The url is the .opus;
+  // when it does not fetch or decode (iOS Safari before 17.4, an SPA page answering a missing file) the .m4a beside it is tried once.
+  const sampleBytes = new Map<string, ArrayBuffer>();
+  const sampleBusy = new Set<string>();
+  const sampleAlt = new Set<string>();
+  const sampleFailed = new Set<string>();
   // WI-8 bed loops: fetched by PHASE (the director's preload set), decoded once a context exists. WI-8-R2: the fetched bytes are kept for the
   // session (compressed, small); the DECODED buffers are bounded by the director's retain set (spec C: at most 2 music buffers decoded).
   const loopBytes = new Map<string, ArrayBuffer>();
@@ -478,7 +484,51 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
     if (!prefsApplied) prefs = loadAudioPrefs(env.storage);
     graph = buildGraph(ctx);
     for (const url of loopBytes.keys()) decodeLoop(url); // bytes fetched before the first gesture decode now
+    for (const url of sampleBytes.keys()) decodeSample(url);
     return graph;
+  }
+
+  // ---- one-shot samples (preview bake-in) ---------------------------------------------------------------------------------------------
+  function sampleFailedOnce(url: string): void {
+    sampleBusy.delete(url);
+    sampleBytes.delete(url);
+    if (!sampleAlt.has(url)) {
+      sampleAlt.add(url);
+      fetchSample(url);
+    } else {
+      sampleFailed.add(url);
+    }
+  }
+
+  function fetchSample(url: string): void {
+    if (buffers.has(url) || sampleFailed.has(url) || sampleBytes.has(url)) return;
+    sampleBusy.add(url);
+    const from = sampleAlt.has(url) ? url.replace(/\.opus$/, '.m4a') : url;
+    Promise.resolve()
+      .then(() => fetchLoopBytes(from))
+      .then((b) => {
+        sampleBytes.set(url, b);
+        sampleBusy.delete(url);
+        decodeSample(url);
+      })
+      .catch(() => sampleFailedOnce(url));
+  }
+
+  function decodeSample(url: string): void {
+    const g = graph;
+    const bytes = sampleBytes.get(url);
+    if (!g || !bytes || buffers.has(url) || sampleBusy.has(url)) return;
+    sampleBusy.add(url);
+    // decodeAudioData detaches its argument, so it gets a copy
+    Promise.resolve()
+      .then(() => g.ctx.decodeAudioData(bytes.slice(0)))
+      .then((buf) => {
+        sampleBusy.delete(url);
+        sampleBytes.delete(url);
+        buffers.set(url, buf);
+        decodedBytes += buf.length * buf.numberOfChannels * 4;
+      })
+      .catch(() => sampleFailedOnce(url));
   }
 
   // ---- WI-8 bed loops -----------------------------------------------------------------------------------------------------------------
@@ -749,6 +799,17 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
     },
     hasSample(url: string): boolean {
       return buffers.has(url);
+    },
+    loadSamples(urls: readonly string[]): void {
+      try {
+        for (const url of urls) {
+          if (buffers.has(url) || sampleBusy.has(url) || sampleFailed.has(url)) continue;
+          if (sampleBytes.has(url)) decodeSample(url);
+          else fetchSample(url);
+        }
+      } catch {
+        // never throw out of a load request
+      }
     },
     startSample(url: string, startCtx: number, rate: number, bus: Bus, gainDb: number, pan: number, kind?: CueKind, cueId?: string): SourceHandle {
       const g = graph;

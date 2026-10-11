@@ -315,7 +315,14 @@ describe('rgc5 (a): the fightAudio facade contract', () => {
       (fightAudio as Record<string, () => void>)[name]();
       now += 1000; // let each voice end so per-slot limits never interfere
     }
-    const log = audioCueLogForTests();
+    const all = audioCueLogForTests();
+    // preview bake-in: four of the calls also fire an announcer line (kind voice). A voice line has no synth: with no sample decoded it is
+    // logged `no-asset` and silent (spec C), so the synth-only assertions below are over the other cues.
+    const voices = all.filter((e) => e.cueId.startsWith('voice-'));
+    expect(voices.map((e) => [e.cueId.split('#')[0], e.kind, e.disposition, e.via].join(' ')).sort()).toEqual(
+      ['voice-fight', 'voice-flawless', 'voice-round', 'voice-victory'].map((n) => [n, 'voice', 'no-asset', 'none'].join(' ')),
+    );
+    const log = all.filter((e) => !e.cueId.startsWith('voice-'));
     const kinds = Object.fromEntries(log.map((e) => [e.cueId.split('#')[0], e.kind]));
     expect(kinds).toEqual({
       pickTick: 'ui',
@@ -1081,10 +1088,12 @@ describe('rgc5 (h3) behavioural (WI-8-R2): with storage and globals poisoned, th
           const wantM = musicSceneFor(phase, arenaId);
           const wantA = ambienceFor(phase, arenaId);
           if (s?.target?.music !== wantM || s?.target?.ambience !== wantA) bad.push(`${phase}/${arenaId}: target ${JSON.stringify(s?.target)}`);
-          if (s?.music?.scene !== wantM || s?.music?.url !== musicLoopFor(wantM)?.url) bad.push(`${phase}/${arenaId}: music ${s?.music?.scene}`);
+          // a scene with a loop plays it; a scene with none (arena:moat: ambience only) plays no music at all
+          const wantLoop = musicLoopFor(wantM);
+          if (wantLoop ? s?.music?.scene !== wantM || s?.music?.url !== wantLoop.url : s?.music !== null) bad.push(`${phase}/${arenaId}: music ${s?.music?.scene}`);
           if ((s?.ambience?.bed ?? null) !== wantA) bad.push(`${phase}/${arenaId}: ambience ${s?.ambience?.bed}`);
           const lastM = asked.filter((x) => x.bus === 'music').pop();
-          if (lastM?.url !== musicLoopFor(wantM)?.url) bad.push(`${phase}/${arenaId}: last music start ${lastM?.url}`);
+          if (wantLoop && lastM?.url !== wantLoop.url) bad.push(`${phase}/${arenaId}: last music start ${lastM?.url}`);
         }
       }
     } finally {

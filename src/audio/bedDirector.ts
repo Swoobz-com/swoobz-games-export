@@ -37,6 +37,7 @@ import {
 } from './director';
 import type { AudioPhase } from './gameAudio';
 import { AMBIENCE_LOOPS, MUSIC_LOOPS, type LoopRef } from './loops';
+import { samplePreloadFor } from './sampleBank';
 
 export type BedBus = 'music' | 'ambience';
 
@@ -78,6 +79,8 @@ export interface BedBackend {
   /** WI-8-R2: the loops the director still needs. Every other decoded bed buffer is dropped (and leaves decodedBytes), except one a source
    *  of which is still playing or fading; fetched bytes stay, so a dropped loop decodes again when it is needed. Never throws. */
   retainLoops(keep: BedRetain): void;
+  /** Preview bake-in: the one-shot samples a phase needs (sampleBank.ts samplePreloadFor). Optional; never throws. */
+  loadSamples?(urls: readonly string[]): void;
 }
 
 /** The glue's arguments, minus the identities the director itself never needs for the beds (they only select preload sets). */
@@ -176,6 +179,7 @@ export class BedDirector {
       this.target = { music, ambience: ambienceFor(req.phase, req.arenaId) };
       this.preload = preloadSetFor(req.phase, req.p1Id, req.p2Id, req.arenaId, req.selectableIds);
       this.retain(); // drop what this phase no longer needs BEFORE its loads decode
+      this.be.loadSamples?.(samplePreloadFor(req.phase, req.p1Id, req.p2Id, req.selectableIds)); // the phase's one-shot samples (never blocks a phase)
       for (const url of this.preload) {
         const ref = refOf(url);
         if (ref) this.be.loadLoop(url, ref);
@@ -273,7 +277,21 @@ export class BedDirector {
     const want = this.target?.music ?? null;
     if (!want || !sceneChanges(this.music?.scene ?? null, want)) return; // the same scene again: nothing at all
     const ref = musicLoopFor(want);
-    if (!ref) return;
+    if (!ref) {
+      // no music for this scene (arena:moat: ambience only): whatever plays fades out on its bar, nothing starts
+      const prev = this.music;
+      if (prev) {
+        const gone = sceneTransition(this.be.bedCtxNow(), { anchorCtx: prev.anchorCtx, bpm: prev.ref.bpm, beatsPerBar: prev.ref.beatsPerBar }, this.musicAskedCtx ?? undefined);
+        prev.handle.fadeOut(gone.atCtx, gone.fadeOutS);
+        this.note({ bus: 'music', from: prev.scene, to: want, requestCtx: this.musicAskedCtx ?? gone.atCtx, atCtx: gone.atCtx, on: gone.on, waitS: gone.waitS, fadeOutS: gone.fadeOutS, fadeInS: 0, loopStartS: null, bpm: null, beatsPerBar: null });
+        this.music = null;
+      }
+      return;
+    }
+    if (this.music && this.music.url === ref.url) {
+      this.music = { ...this.music, scene: want }; // the scene shares the loop already playing (map plays the menu cue): no restart
+      return;
+    }
     // not ready: remembered, pump() retries on ready. Fetching is the PRELOAD SET's job alone (keyed by phase: title fetches nothing)
     if (!this.ready(ref.url)) return;
     const now = this.be.bedCtxNow();

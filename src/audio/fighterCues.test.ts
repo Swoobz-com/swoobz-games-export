@@ -68,14 +68,19 @@ describe('each fighter binds its OWN select / confirm / victory hooks (soundsets
       seen.add(set);
       for (const h of HOOKS) {
         expect(set[h].length, `${id}.${h}`).toBe(0);
+        // preview bake-in: the fighter's OWN chosen sample (its synth is the stand-in until decoded); the bare synth where none is chosen
         const v = set[h]();
-        expect(typeof v, `${id}.${h}`).toBe('string');
-        expect(SYNTH_IDS).toContain(v);
+        if (typeof v === 'string') expect(SYNTH_IDS).toContain(v);
+        else {
+          expect(v.url, `${id}.${h}`).toContain(`/sfx/${id}/${h}-`);
+          expect(SYNTH_IDS).toContain(v.fallback);
+        }
       }
     }
-    expect(bindSoundset(IDS[0]).select()).toBe('fighterSelect');
-    expect(bindSoundset(IDS[0]).confirm()).toBe('fighterConfirm');
-    expect(bindSoundset(IDS[0]).victory()).toBe('fighterVictory');
+    const standIn = (v: unknown): unknown => (typeof v === 'string' ? v : (v as { fallback: unknown }).fallback);
+    expect(standIn(bindSoundset(IDS[0]).select())).toBe('fighterSelect');
+    expect(standIn(bindSoundset(IDS[0]).confirm())).toBe('fighterConfirm');
+    expect(standIn(bindSoundset(IDS[0]).victory())).toBe('fighterVictory');
   });
 
   it('an unknown id binds its own placeholder record and never throws; the cache is bounded', () => {
@@ -131,10 +136,12 @@ describe('the hooks sound the HIGHLIGHTED fighter\'s selectors, once, with a fix
     }
   });
 
-  it('positive control: the owner test distinguishes fighters even though their placeholder sounds are identical', () => {
+  it('positive control: the owner test distinguishes fighters, and each plays from its OWN folder', () => {
     const a = bindSoundset(IDS[0]);
     const b = bindSoundset(IDS[1]);
-    expect(a.select()).toBe(b.select()); // identical sound: the sound alone could never catch a wrong binding
+    const urlOf = (v: unknown): string => (typeof v === 'string' ? v : (v as { url: string }).url);
+    expect(urlOf(a.select())).toContain(`/sfx/${IDS[0]}/`);
+    expect(urlOf(b.select())).toContain(`/sfx/${IDS[1]}/`);
     expect(soundsetOwner(a)).not.toBe(soundsetOwner(b));
   });
 

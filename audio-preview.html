@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STANDOFF audio preview</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #14110f; color: #eee6d8; font: 15px/1.4 system-ui, sans-serif; padding: 12px 12px 80px; max-width: 920px; margin-inline: auto; }
+      h1 { font-size: 20px; margin: 4px 0 2px; }
+      h2 { font-size: 16px; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #4a3f33; color: #e8b866; }
+      .note { color: #a89c8a; font-size: 13px; margin: 2px 0 8px; }
+      #status { position: sticky; top: 0; z-index: 5; background: #14110f; padding: 6px 0; font: 12px ui-monospace, monospace; color: #a89c8a; border-bottom: 1px solid #33291f; }
+      .card, details { background: #1d1813; border: 1px solid #3a3027; border-radius: 8px; margin: 8px 0; padding: 8px 10px; }
+      summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+      .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 0; border-top: 1px solid #2a221b; }
+      .row:first-of-type { border-top: 0; }
+      .name { flex: 1 1 130px; min-width: 120px; font-weight: 600; }
+      .files { flex: 3 1 260px; display: flex; flex-wrap: wrap; gap: 6px; }
+      .file { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+      .file small { font: 10.5px ui-monospace, monospace; color: #8f8472; word-break: break-all; }
+      button { font: inherit; min-height: 40px; min-width: 44px; padding: 6px 12px; border-radius: 6px; border: 1px solid #6b5a43; background: #2c241b; color: #f3ead9; cursor: pointer; }
+      button:active { background: #5b4a32; }
+      button.stop { border-color: #8a4a40; }
+      button.on { background: #5b3a2c; border-color: #e8b866; }
+      .none { color: #8f8472; font-style: italic; font-size: 13px; }
+      .bad { color: #ff8a7a; font-size: 12px; }
+      .arena .info { font: 12px ui-monospace, monospace; color: #a89c8a; margin: 2px 0 6px; word-break: break-all; }
+      .arena .btns { display: flex; gap: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>STANDOFF audio preview</h1>
+    <p class="note">Tap any button to start audio. Samples play through the game's own scheduler, buses and limiter. A row shows the file each button plays.</p>
+    <div id="status">starting...</div>
+    <div id="app"></div>
+    <script type="module" src="/src/audio/preview/main.ts"></script>
+  </body>
+</html>

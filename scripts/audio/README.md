@@ -84,3 +84,13 @@ slot asks for <= 1.5 s (whole-second billing) and add a density hint.
 - **R7 session stop is a ledger control record** (`gen.mjs session-stop`); the effective stop is the lower of the record and `--stop-at-cents`. `gen.mjs check-admit` answers "would this be admitted?" offline.
 - **`costs.mjs` REPLAYS the caps record by record** (`replayLedger`) and reports every moment a cap was exceeded and every settle above its reserve. Exit 0 = clean replay, **8 = historical breach(es) / unreconciled overruns with the final state inside every cap**, 1 = a cap is violated now, 3 = unreadable. The pilot total is frozen at the GO record.
 - Tests: `genBudgetBoundaries.test.ts` pins R1/R2/R6/R7 to the micro-dollar, the R8 + replay rules, and the CLI glue (busy lock = exit 6, ledger byte-identical, lock still present; `--stop-at-cents` reaches `admitRequest`).
+
+## Preview bake-in, 2026-10-11 (Tim: "bak de geluiden in voor nu")
+
+- `emit-manifest.mjs` copies every CHOSEN asset (`audio-src/selection.json`) into `public/assets/audio/{sfx,global,voice,music,ambience}` (opus + its m4a
+  sibling) and emits `src/audio/manifest.ts` + `src/audio/loops.ts`. Re-runnable; never hand-edit the outputs. Two global slots are renamed on the way
+  (`stakeCommit` -> `commitChime`, `payout` -> `bankNote`): the audio path may not carry money words (rgc5Audio.test (c)).
+- The game plays the sample when it is decoded and its synth when it is not (`src/audio/sampleBank.ts`). Slots with no chosen asset keep the synth.
+- Listen: start `npx vite --port <p> --strictPort --host 127.0.0.1` and open `/audio-preview.html` (every arena's music + ambience, every character slot
+  and variant, the global sounds and the announcer; each button shows its file).
+- Check once: `node scripts/qa-audio-bakein.mjs --port <p> --out <dir>` (files, slots, one CPU match per fighter, the beds). Exit 0 / 1 / 2.

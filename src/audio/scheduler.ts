@@ -52,6 +52,8 @@ export interface AudioBackend {
   ctxAt(perf: number): number;
   outputLatencyS(): number;
   hasSample(url: string): boolean;
+  /** Preview bake-in: fetch (once) and decode (once the context exists) these one-shot samples. Optional; never throws; a failed one stays absent (synth). */
+  loadSamples?(urls: readonly string[]): void;
   /**
    * `kind` is a ROUTING TAG only (the WI-3 debug taps pick the impact / swing family by it). It carries no
    * level: gain, bus and pan are the arguments before it. `cueId` (WI-5b fix round 3) is a DEBUG tag for the
@@ -98,6 +100,8 @@ export interface CueLogEntry {
   readonly disposition: ScheduleResult;
   readonly recommitted: boolean;
   readonly via: 'sample' | 'synth' | 'none';
+  /** What was asked for: the sample url, or the synth id (debug log only: lets a gate see WHICH file a cue meant). */
+  readonly voice: string;
   readonly loggedPerf: number;
 }
 
@@ -272,12 +276,12 @@ export class AudioScheduler {
         if (disposition === 'drop-hidden') this.counters.dropHidden += 1;
         else if (disposition === 'drop-stale') this.counters.dropStale += 1;
         else this.counters.dropSuspended += 1;
-        this.emit(cueId, kind, atPerf, null, syncMs, rate, disposition, false, via);
+        this.emit(cueId, kind, atPerf, null, syncMs, rate, disposition, false, via, voice);
         return disposition;
       }
       if (via === 'none') {
         this.counters.noAsset += 1;
-        this.emit(cueId, kind, atPerf, null, 0, 1, 'no-asset', false, 'none');
+        this.emit(cueId, kind, atPerf, null, 0, 1, 'no-asset', false, 'none', voice);
         return 'no-asset';
       }
 
@@ -286,7 +290,7 @@ export class AudioScheduler {
       const admission = admitVoice(this.activeVoices(), { priority: profile.priority, slot, bus: profile.bus });
       if (!admission.admit) {
         this.counters.voiceRefused += 1;
-        this.emit(cueId, kind, atPerf, null, syncMs, rate, 'voice-refused', false, via);
+        this.emit(cueId, kind, atPerf, null, syncMs, rate, 'voice-refused', false, via, voice);
         return 'voice-refused';
       }
       for (const victim of admission.steal) this.stealById(victim);
@@ -296,7 +300,7 @@ export class AudioScheduler {
       state.live.set(cueId, { cueId, kind, voice, via, syncMs, rate, slot, pan, opts: timing, handle, seq: (this.seq += 1), atPerf });
       if (disposition === 'late-play') this.counters.latePlayed += 1;
       else this.counters.scheduled += 1;
-      this.emit(cueId, kind, atPerf, handle.startCtx, syncMs, rate, disposition, false, via);
+      this.emit(cueId, kind, atPerf, handle.startCtx, syncMs, rate, disposition, false, via, voice);
       return disposition;
     } catch {
       this.counters.errors += 1;
@@ -380,7 +384,7 @@ export class AudioScheduler {
         contact0Perf: ref,
       });
       if (disposition !== 'schedule' && disposition !== 'late-play') {
-        this.emit(cueId, entry.kind, atPerf, null, entry.syncMs, entry.rate, disposition, true, entry.via);
+        this.emit(cueId, entry.kind, atPerf, null, entry.syncMs, entry.rate, disposition, true, entry.via, entry.voice);
         return false;
       }
       // Take the entry out of `live` FIRST: whatever stop() or start() do (throw included), no dead
@@ -393,7 +397,7 @@ export class AudioScheduler {
       if (entry.opts.contact0Perf != null) entry.opts = { ...entry.opts, contact0Perf: ref }; // the reference moved with its group
       state.live.set(cueId, entry);
       this.counters.recommits += 1;
-      this.emit(cueId, entry.kind, atPerf, handle.startCtx, entry.syncMs, entry.rate, disposition, true, entry.via);
+      this.emit(cueId, entry.kind, atPerf, handle.startCtx, entry.syncMs, entry.rate, disposition, true, entry.via, entry.voice);
       return true;
     } catch {
       this.counters.errors += 1;
@@ -575,6 +579,7 @@ export class AudioScheduler {
     disposition: ScheduleResult,
     recommitted: boolean,
     via: 'sample' | 'synth' | 'none',
+    voice: CueVoice,
   ): void {
     if (!this.log) return;
     try {
@@ -589,6 +594,7 @@ export class AudioScheduler {
         disposition,
         recommitted,
         via,
+        voice: typeof voice === 'string' ? voice : voice.url,
         loggedPerf: this.backend.nowPerf(),
       });
     } catch {

@@ -58,16 +58,19 @@ describe('director: the spec D scene table', () => {
       expect(ambienceFor('vsIntro', a.id)).toBe(`arena:${a.id}`);
     }
   });
-  it('a loop exists for every scene and bed the table can name (13 music, 11 ambience), all placeholders', () => {
-    expect(LOOP_STATUS).toBe('placeholder');
+  it('a loop exists for every scene and bed the table can name (11 music, 11 ambience): map plays the menu cue, moat has no music', () => {
+    expect(LOOP_STATUS).toBe('pilot');
     for (const p of ALL_PHASES) {
       for (const a of ARENAS) {
-        expect(musicLoopFor(musicSceneFor(p, a.id)), `${p}/${a.id}`).not.toBeNull();
+        const loop = musicLoopFor(musicSceneFor(p, a.id));
+        if (a.id === 'moat' && MATCH_PHASES.includes(p)) expect(loop, `${p}/${a.id}: ambience only`).toBeNull();
+        else expect(loop, `${p}/${a.id}`).not.toBeNull();
         const bed = ambienceFor(p, a.id);
         if (bed) expect(AMBIENCE_LOOPS[bed], `${p}/${a.id}`).toBeDefined();
       }
     }
-    expect(Object.keys(MUSIC_LOOPS)).toHaveLength(13);
+    expect(Object.keys(MUSIC_LOOPS)).toHaveLength(11);
+    expect(MUSIC_LOOPS['arena:moat']).toBeUndefined();
     expect(Object.keys(AMBIENCE_LOOPS)).toHaveLength(11);
   });
   it('the map cue falls back to the menu cue while no map asset exists', () => {
@@ -75,7 +78,8 @@ describe('director: the spec D scene table', () => {
     const { map: _drop, ...noMap } = MUSIC_LOOPS;
     void _drop;
     expect(musicLoopFor('map', noMap)).toBe(menu);
-    expect(musicLoopFor('map')).toBe(MUSIC_LOOPS.map);
+    expect(MUSIC_LOOPS.map).toBeUndefined(); // no map track was chosen: the live table plays the menu cue
+    expect(musicLoopFor('map')).toBe(MUSIC_LOOPS.menu);
     expect(musicLoopFor('arena:nowhere')).toBeNull();
   });
   it('requesting the scene that plays is a no-op; any other is a change', () => {
@@ -237,22 +241,26 @@ describe('bedDirector: the runtime', () => {
   it('a scene change WAITS for the outgoing loop\'s bar line: the incoming starts there and the outgoing fades there over min(1 bar, 1.5 s)', () => {
     const r = rig();
     r.d.update(r.req('mode'));
-    const menu = r.music()[0]; // anchored at 10.05, menu is 100 BPM: bar 2.4 s
+    const menu = r.music()[0]; // anchored at 10.05; the bar is the menu loop's own
+    const bar = 240 / (MUSIC_LOOPS.menu.bpm as number);
     r.st.now = 11.0;
     r.d.update(r.req('charSelect'));
     const sel = r.music()[1];
     expect(sel.url).toBe(MUSIC_LOOPS.select.url);
-    expect(sel.at).toBeCloseTo(10.05 + 2.4, 9); // the next bar line, 1.45 s away (<= 2 s)
+    expect(sel.at).toBeCloseTo(10.05 + bar, 9); // the next bar line, within 2 s of the request
     expect(menu.fade?.at).toBeCloseTo(sel.at, 9);
     expect(menu.fade?.s).toBe(XFADE_MAX_S);
     expect(sel.fadeIn).toBe(FADE_IN_S);
   });
   it('past the cap the change takes the next BEAT of the outgoing grid', () => {
     const r = rig();
-    r.d.update(r.req('mode')); // menu, 100 BPM, anchor 10.05: bars at 12.45, 14.85; beats every 0.6 s
-    r.st.now = 12.5; // the next bar (14.85) is 2.35 s away: beat 13.05
-    r.d.update(r.req('campaignMap'));
-    expect(r.music()[1].at).toBeCloseTo(13.05, 9);
+    r.d.update(r.req('mode')); // menu at anchor 10.05 on its own grid
+    const bar = 240 / (MUSIC_LOOPS.menu.bpm as number);
+    const beat = bar / 4;
+    r.st.now = 10.05 + bar + 0.05; // just past a bar line: the next bar is bar - 0.05 s away, over the 2 s cap, so the next beat is taken
+    expect(bar - 0.05).toBeGreaterThan(MAX_WAIT_S);
+    r.d.update(r.req('charSelect'));
+    expect(r.music()[1].at).toBeCloseTo(10.05 + bar + beat, 9);
   });
   it('NO restart between rounds: vsIntro .. roundEnd .. next round is ONE arena start and ONE ambience start, every repeat a no-op', () => {
     const r = rig();
@@ -316,19 +324,40 @@ describe('bedDirector: the runtime', () => {
   });
   it('the wait counts from the REQUEST: a loop that decodes late keeps the 2 s deadline (the bar 2.25 s after the ask is refused for the beat)', () => {
     const r = rig();
-    r.d.update(r.req('mode')); // menu at 10.05, bars 12.45 / 14.85, beats every 0.6 s
-    r.loaded.delete(MUSIC_LOOPS.map.url); // the map loop is still decoding when it is asked for
-    r.st.now = 12.6;
+    r.d.update(r.req('mode')); // menu at 10.05 on its own grid
+    const bar = 240 / (MUSIC_LOOPS.menu.bpm as number);
+    const beat = bar / 4;
+    const nextBar = 10.05 + 2 * bar;
+    r.loaded.delete(MUSIC_LOOPS.select.url); // the select loop is still decoding when it is asked for
+    const ask = nextBar - (MAX_WAIT_S + 0.45); // the bar is 2.45 s after the ask: over the cap
+    r.st.now = ask;
+    r.d.update(r.req('charSelect'));
+    expect(r.music()).toHaveLength(1);
+    r.st.now = nextBar - 1.85; // ready: from NOW the bar is 1.85 s away, but it is 2.45 s after the ask
+    r.loaded.add(MUSIC_LOOPS.select.url);
+    r.st.ready();
+    const k = Math.ceil((r.st.now + MIN_LEAD_S - 10.05) / beat - 1e-9);
+    expect(r.music()[1].at).toBeCloseTo(10.05 + k * beat, 9); // the next beat, not the bar
+    const row = r.d.debugState()?.transitions.find((t) => t.bus === 'music' && t.to === 'select');
+    expect(row?.on).toBe('beat');
+    expect(row?.requestCtx).toBe(ask);
+    expect(row?.waitS).toBeCloseTo(10.05 + k * beat - ask, 9);
+  });
+  it('the map shares the menu loop: no restart, the scene is only relabelled; the moat has no music: the playing loop fades out, nothing starts, the ambience does', () => {
+    const r = rig();
+    r.d.update(r.req('mode'));
+    r.st.now = 11;
     r.d.update(r.req('campaignMap'));
     expect(r.music()).toHaveLength(1);
-    r.st.now = 12.9; // ready: from NOW the bar 14.85 is 1.95 s away, but it is 2.25 s after the ask
-    r.loaded.add(MUSIC_LOOPS.map.url);
-    r.st.ready();
-    expect(r.music()[1].at).toBeCloseTo(13.05, 9);
-    const row = r.d.debugState()?.transitions.find((t) => t.bus === 'music' && t.to === 'map');
-    expect(row?.on).toBe('beat');
-    expect(row?.requestCtx).toBe(12.6);
-    expect(row?.waitS).toBeCloseTo(0.45, 9);
+    expect(r.music()[0].fade).toBeNull();
+    expect(r.d.debugState()?.music).toMatchObject({ scene: 'map', url: MUSIC_LOOPS.menu.url });
+    expect(r.amb()).toHaveLength(1);
+    r.st.now = 20;
+    r.d.update(r.req('vsIntro', 'moat'));
+    expect(r.music()).toHaveLength(1); // no moat loop started
+    expect(r.music()[0].fade).not.toBeNull(); // the map/menu loop leaves
+    expect(r.d.debugState()?.music).toBeNull();
+    expect(r.amb().map((s) => s.url)).toContain(AMBIENCE_LOOPS['arena:moat'].url);
   });
   it('the title phase fetches nothing: the menu cue it names waits for the preload set of the next phase', () => {
     const r = rig({ running: false, loaded: false });
