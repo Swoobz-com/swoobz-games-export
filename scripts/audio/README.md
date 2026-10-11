@@ -94,3 +94,17 @@ slot asks for <= 1.5 s (whole-second billing) and add a density hint.
 - Listen: start `npx vite --port <p> --strictPort --host 127.0.0.1` and open `/audio-preview.html` (every arena's music + ambience, every character slot
   and variant, the global sounds and the announcer; each button shows its file).
 - Check once: `node scripts/qa-audio-bakein.mjs --port <p> --out <dir>` (files, slots, one CPU match per fighter, the beds). Exit 0 / 1 / 2.
+
+## Shared set, 2026-10-11 (Tim: one soundset for every fighter + a male and a female voice set)
+
+- `select-shared.mjs` (`npx vite-node scripts/audio/select-shared.mjs`) writes `/audio-src/shared-selection.json`: for every shared slot the 3 best PASSING candidates
+  of ALL fighters (the rank of `lib/rank.mjs`; a clean candidate beats a crest-limited one; at most one per source fighter while possible; ties break by file hash),
+  and for the vocal slots (exert, hurtVocal, koVocal) the 3 best per voice, male fighters' candidates for the male set, female fighters' for the female set.
+  Every pick keeps its source fighter and candidate id. The three special takes pool into one shared special set (charge, release, contact).
+- Which fighter is male or female: `src/audio/voiceMap.ts` (the one small file to correct; runtime follows at once, re-run both scripts to re-pick the voice sets).
+- `emit-manifest.mjs` now reads that file (plus `selection.json` for the globals, the announcer, music and ambience) and writes `public/assets/audio/{shared,vox/male,vox/female,global,voice,music,ambience}`,
+  `src/audio/manifest.ts` (`SHARED_SAMPLES`, `VOICE_SET_SAMPLES`, `GLOBAL_SAMPLES`, `VOICE_SAMPLES`) and `src/audio/preview/sampleSources.ts` (the list page's source column).
+  The old per-fighter `sfx/` folder is removed. Whole chain: `npx vite-node scripts/audio/select-shared.mjs && node scripts/audio/emit-manifest.mjs`.
+- Listen: `/audio-list.html` (Shared combat, Male voice, Female voice, Global, Announcer, Music, Ambience; each row shows the source fighter) and `/audio-preview.html` (the stage).
+- Check once: `npx vite-node scripts/qa-audio-shared.mjs -- --port <p> --only <male-id>,<female-id>` (every file served 200 and byte-identical, disk == manifest, one CPU match per fighter named).
+  `qa-audio-bakein.mjs` / `qa-audio-bakein-slots.mjs` describe the superseded per-fighter layout and no longer apply.

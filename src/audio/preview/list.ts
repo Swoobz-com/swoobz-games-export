@@ -1,15 +1,18 @@
 // The "only the sounds" page (audio-list.html): every audio file of the game in one list, to listen through and mark the ones that do not fit.
 // Preview-only: nothing in the game imports this. It plays the files through a plain Audio element (no game scheduler, no mixing) so what you
 // hear is the raw file. Marks live in localStorage; "kopieer lijst" copies the marked rows as plain text.
+// Sections (Tim's ruling 2026-10-11, one shared set): Shared combat, Male voice, Female voice, Global, Announcer, Music, Ambience. Every shared / voice
+// row carries its SOURCE: the fighter whose generated candidate the file is (sampleSources.ts), so a sound that does not fit can be traced to its origin.
 import { ARENAS } from '../../arenas/arenas';
 import { FIGHTERS } from '../../characters';
 import { AMBIENCE_LOOPS, MUSIC_LOOPS, type LoopRef } from '../loops';
-import { FIGHTER_SAMPLES, GLOBAL_SAMPLES, VOICE_SAMPLES } from '../manifest';
 import { m4aOf } from '../sampleBank';
 import { BASE, el, sleep } from './dom';
-import { fighterRows, globalRows, voiceRows, type SoundRow } from './sounds';
+import { VOICE_MAP } from '../voiceMap';
+import { SAMPLE_SOURCES } from './sampleSources';
+import { globalRows, sharedRows, voiceRows, voiceSetRows, type SoundRow } from './sounds';
 
-const MARKS_KEY = 'standoff-audio-list-marks-v1';
+const MARKS_KEY = 'standoff-audio-list-marks-v2';
 const VOLUME_KEY = 'standoff-audio-list-volume-v1';
 const GAP_MS = 400;
 
@@ -21,9 +24,9 @@ const SLOT_DOC: Readonly<Record<string, string>> = Object.freeze({
   quickWhoosh: 'a short flick for a very fast move',
   strikeImpact: 'the strike landing',
   throwSlam: 'the throw slamming down',
-  hurtMaterial: 'the body layer when this fighter is hit',
-  hurtVocal: 'the voice when this fighter is hit',
-  koVocal: 'the voice when this fighter is knocked out',
+  hurtMaterial: 'the body layer when a fighter is hit',
+  hurtVocal: 'the voice when a fighter is hit',
+  koVocal: 'the voice when a fighter is knocked out',
   koFall: 'the knocked-out body falling',
   parry: 'the block / parry',
   counterImpact: 'a counter hit landing',
@@ -31,9 +34,9 @@ const SLOT_DOC: Readonly<Record<string, string>> = Object.freeze({
   specialCharge: 'special move: the build-up',
   specialRelease: 'special move: the release',
   specialContact: 'special move: it lands',
-  select: 'this fighter is highlighted on the select screen',
-  confirm: 'this fighter is confirmed on the select screen',
-  victory: 'this fighter wins the match',
+  select: 'a fighter is highlighted on the select screen',
+  confirm: 'a fighter is confirmed on the select screen',
+  victory: 'a fighter wins the match',
   koSweet: 'the KO sweep layer (every fighter)',
   clashSweet: 'the clash sweep layer (every fighter)',
   shieldAbsorb: 'a shield soaking a hit',
@@ -58,6 +61,7 @@ interface Item {
   readonly id: string; // stable mark key: owner/slot/variant
   readonly text: string; // the line "kopieer lijst" writes (without the file)
   readonly file: string;
+  readonly source: string; // which fighter's candidate the file is ('' for a file with no fighter source)
   readonly url: string; // relative to the site base
   readonly rowEl: HTMLElement;
   readonly btn: HTMLButtonElement;
@@ -195,7 +199,7 @@ let outEl: HTMLTextAreaElement;
 
 function markedText(): string {
   const lines: string[] = [];
-  for (const sec of sections) for (const it of sec.items) if (marks.has(it.id)) lines.push(`${it.text}  ${it.file}`);
+  for (const sec of sections) for (const it of sec.items) if (marks.has(it.id)) lines.push(`${it.text}  ${it.file}${it.source ? `  from ${it.source}` : ''}`);
   return lines.join('\n');
 }
 
@@ -240,13 +244,17 @@ async function copyList(btn: HTMLButtonElement): Promise<void> {
 const fmtDur = (ms: number): string => `${(ms / 1000).toFixed(2)} s`;
 const slug = (s: string): string => s.replace(/\s+/g, '-').replace(/[^A-Za-z0-9:_-]/g, '');
 
-function describe(name: string): string {
-  const key = name.startsWith('special ') ? `special${name.endsWith('charge') ? 'Charge' : name.endsWith('release') ? 'Release' : 'Contact'}` : name;
-  const base = SLOT_DOC[key] ?? '';
-  return name.startsWith('special ') && base ? `${base} (extra take ${name.split(' ')[1]}, not yet in the game)` : base;
+const describe = (name: string): string => SLOT_DOC[name] ?? '';
+
+/** The source column text of one file: the fighter and candidate it was generated as (nothing for the globals, the announcer and the loops). */
+function sourceOf(url: string): string {
+  const r = SAMPLE_SOURCES[url];
+  if (!r) return '';
+  const take = r[2].startsWith('special-') ? ` (special ${r[2].split('/')[0].slice(-1).toUpperCase()})` : '';
+  return `${r[0]} · ${r[1]}${take}`;
 }
 
-function addItem(sec: Section, body: HTMLElement, c: { owner: string; ownerName: string; slot: string; variant: string; doc: string; file: string; url: string; durMs: number; tags: readonly [string, string][] }): void {
+function addItem(sec: Section, body: HTMLElement, c: { owner: string; ownerName: string; slot: string; variant: string; doc: string; file: string; url: string; durMs: number; source: string; tags: readonly [string, string][] }): void {
   const id = `${c.owner}/${slug(c.slot)}/${c.variant}`;
   const rowEl = el('div', 'item');
   const btn = el('button', 'play', '▶');
@@ -259,15 +267,16 @@ function addItem(sec: Section, body: HTMLElement, c: { owner: string; ownerName:
   label.append(title);
   if (c.doc) label.append(el('div', 'doc', `${c.slot} = ${c.doc}`));
   const file = el('div', 'file mono', c.file);
+  const src = el('div', 'src mono', c.source || '—');
   const dur = el('div', 'dur mono', fmtDur(c.durMs));
   const markLabel = el('label', 'markbox');
   const mark = el('input');
   mark.type = 'checkbox';
   markLabel.append(mark, el('span', undefined, 'past niet'));
-  rowEl.append(btn, label, file, dur, markLabel);
+  rowEl.append(btn, label, src, file, dur, markLabel);
   rowEl.dataset.id = id;
   rowEl.dataset.url = c.url;
-  const item: Item = { id, text: id, file: c.file, url: c.url, rowEl, btn, mark };
+  const item: Item = { id, text: id, file: c.file, source: c.source, url: c.url, rowEl, btn, mark };
   btn.addEventListener('click', () => {
     if (currentItem === item) {
       stopAll();
@@ -284,19 +293,6 @@ function addItem(sec: Section, body: HTMLElement, c: { owner: string; ownerName:
   sec.items.push(item);
   itemById.set(id, item);
   body.append(rowEl);
-}
-
-function addMutedRow(body: HTMLElement, ownerName: string, row: SoundRow): void {
-  const r = el('div', 'item muted');
-  const label = el('div', 'label');
-  const title = el('div', 'title');
-  title.append(el('b', undefined, `${ownerName} · ${row.name}`));
-  title.append(el('span', `tag ${row.status}`, row.status === 'synth' ? 'synth' : 'silent'));
-  label.append(title);
-  const doc = describe(row.name);
-  label.append(el('div', 'doc', `${doc ? `${row.name} = ${doc}. ` : ''}${row.note}`));
-  r.append(el('div', 'play ghost', '–'), label, el('div', 'file mono', row.status === 'synth' ? 'synth (no file)' : 'no file'));
-  body.append(r);
 }
 
 function newSection(nav: HTMLElement, key: string, title: string, sub: string, portrait: string | null): { sec: Section; body: HTMLElement } {
@@ -331,27 +327,12 @@ function newSection(nav: HTMLElement, key: string, title: string, sub: string, p
 
 function fillRows(sec: Section, body: HTMLElement, owner: string, ownerName: string, rows: readonly SoundRow[]): void {
   for (const row of rows) {
-    if (row.status !== 'sample') {
-      addMutedRow(body, ownerName, row);
-      continue;
-    }
     row.variants.forEach((v, i) => {
       if (!v.url) return;
       const tags: [string, string][] = row.unhooked ? [['unhooked', 'not yet in the game']] : [];
-      addItem(sec, body, { owner, ownerName, slot: row.name, variant: String(i + 1), doc: describe(row.name), file: v.file, url: v.url, durMs: manifestDur(row, i), tags });
+      addItem(sec, body, { owner, ownerName, slot: row.name, variant: String(i + 1), doc: describe(row.name), file: v.file, url: v.url, durMs: v.durMs, source: sourceOf(v.url), tags });
     });
   }
-}
-
-/** Duration of variant i of a row, from the manifest (the row's variants carry only the sync point, so read it back from the spec). */
-const durCache = new WeakMap<SoundRow, readonly number[]>();
-function manifestDur(row: SoundRow, i: number): number {
-  let d = durCache.get(row);
-  if (!d) {
-    d = row.variants.map(() => 0);
-    durCache.set(row, d);
-  }
-  return d[i];
 }
 
 function loopRows(sec: Section, body: HTMLElement, owner: string, loops: Readonly<Record<string, LoopRef>>, kind: string): void {
@@ -359,7 +340,7 @@ function loopRows(sec: Section, body: HTMLElement, owner: string, loops: Readonl
     const arena = scene.startsWith('arena:') ? ARENAS.find((a) => a.id === scene.slice(6)) : undefined;
     const name = arena ? `${scene} (${arena.name})` : scene;
     const doc = `${kind} loop for ${arena ? `the ${arena.name} arena` : scene === 'map' ? 'the campaign map' : `the ${scene} screen`}`;
-    addItem(sec, body, { owner, ownerName: owner, slot: name, variant: '1', doc, file: ref.url.split('/').pop() as string, url: ref.url, durMs: ref.loopEndS * 1000, tags: [['loop', `loop, ${ref.bpm ? `${ref.bpm} bpm` : 'ambience'}`]] });
+    addItem(sec, body, { owner, ownerName: owner, slot: name, variant: '1', doc, file: ref.url.split('/').pop() as string, url: ref.url, durMs: ref.loopEndS * 1000, source: '', tags: [['loop', `loop, ${ref.bpm ? `${ref.bpm} bpm` : 'ambience'}`]] });
   }
 }
 
@@ -420,27 +401,28 @@ function build(): void {
   const main = el('main');
   app.append(main);
 
-  // fighters
-  for (const id of Object.keys(FIGHTER_SAMPLES)) {
-    const name = FIGHTERS[id]?.name ?? id;
-    const rows = fighterRows(id);
-    fillDurations(rows, FIGHTER_SAMPLES[id]);
-    const { sec, body } = newSection(nav, id, name, id, `${BASE}assets/enemies/${id}-pfp.webp`);
-    fillRows(sec, body, id, name, rows);
-    finishSection(main, sec);
+  // the shared set, then the two voice sets
+  const sh = newSection(nav, 'shared', 'Shared combat', 'one set for all 12 fighters: blows, whooshes, foley, specials, select, confirm, victory (3 variants each)', null);
+  fillRows(sh.sec, sh.body, 'shared', 'Shared', sharedRows());
+  finishSection(main, sh.sec);
+
+  for (const kind of ['male', 'female'] as const) {
+    const who = Object.keys(VOICE_MAP)
+      .filter((id) => VOICE_MAP[id].voice === kind)
+      .map((id) => FIGHTERS[id]?.name ?? id)
+      .join(', ');
+    const vs = newSection(nav, `voice-${kind}`, kind === 'male' ? 'Male voice' : 'Female voice', `exert, hurt and KO voice (3 variants each), spoken by: ${who}`, null);
+    fillRows(vs.sec, vs.body, kind, kind === 'male' ? 'Male voice' : 'Female voice', voiceSetRows(kind));
+    finishSection(main, vs.sec);
   }
 
   // global, announcer
   const g = newSection(nav, 'global', 'Global sounds', 'UI, banners, stings and sweep layers shared by every fighter', null);
-  const gRows = globalRows();
-  fillDurations(gRows, undefined, 'global');
-  fillRows(g.sec, g.body, 'global', 'global', gRows);
+  fillRows(g.sec, g.body, 'global', 'global', globalRows());
   finishSection(main, g.sec);
 
   const v = newSection(nav, 'announcer', 'Announcer', 'the voice lines', null);
-  const vRows = voiceRows();
-  fillDurations(vRows, undefined, 'voice');
-  fillRows(v.sec, v.body, 'announcer', 'announcer', vRows);
+  fillRows(v.sec, v.body, 'announcer', 'announcer', voiceRows());
   finishSection(main, v.sec);
 
   // music + ambience
@@ -453,7 +435,7 @@ function build(): void {
 
   // the text box
   const foot = el('section', 'foot');
-  foot.append(el('h2', undefined, 'Gemarkeerd (fighter/slot/variant  file)'));
+  foot.append(el('h2', undefined, 'Gemarkeerd (set/slot/variant  file  from source fighter)'));
   outEl = el('textarea', 'out mono');
   outEl.readOnly = true;
   outEl.rows = 8;
@@ -473,21 +455,6 @@ function finishSection(main: HTMLElement, sec: Section): void {
   const sub = sec.root.querySelector('.sectitle small');
   if (sub) sub.textContent = `${sub.textContent} · ${n} files`;
   main.append(sec.root);
-}
-
-/** The rows carry no durations (Variant has only the sync point), so read each variant's length out of the manifest spec by the same keys. */
-function fillDurations(rows: readonly SoundRow[], fighterSpec: Readonly<Record<string, readonly (readonly [number, number])[]>> | undefined, group?: 'global' | 'voice'): void {
-  for (const row of rows) {
-    const durs: number[] = [];
-    row.variants.forEach((v, i) => {
-      const stem = v.file.replace(/-\d+\.opus$/, '');
-      let spec: readonly (readonly [number, number])[] | undefined;
-      if (fighterSpec) spec = fighterSpec[stem.replace(/-(?=charge$|release$|contact$)/, '/')] ?? fighterSpec[stem];
-      else spec = (group === 'global' ? GLOBAL_SAMPLES : VOICE_SAMPLES)[stem];
-      durs.push(spec?.[i]?.[1] ?? 0);
-    });
-    durCache.set(row, durs);
-  }
 }
 
 build();

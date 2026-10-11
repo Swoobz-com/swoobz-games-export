@@ -9,9 +9,6 @@ import { getAudioEngine } from '../engine';
 import { contact0BeatId, cuesForPlan, type Cue } from '../cues';
 import { bindSoundset, GLOBAL_SOUNDS } from '../soundsets';
 import type { CueVoice } from '../scheduler';
-import { FIGHTER_SAMPLES } from '../manifest';
-import { rotating, voicesOf } from '../sampleBank';
-import type { SynthId } from '../synthVoices';
 import { playDefeat, playFightBanner, playFlawless, playRoundBanner, playVictory } from '../fightAudio';
 import { noteLocalFighter, playFighterConfirm, playFighterSelect } from '../fighterCues';
 import { planExchange, resolveBeatTimes, type ExchangePlan, type TakePicks } from '../../fight/exchangePlan';
@@ -45,13 +42,6 @@ const LOSER_MOVE: Readonly<Record<Move, Move>> = { strike: 'throw', throw: 'bloc
 
 const TAKE_LETTER = ['A', 'B', 'C'];
 
-/** `special.webm` -> 'special', `special-b.webm` -> 'special-b' (how the sample manifest names the three takes). */
-function specialTakeName(def: FighterDef, take: number): string | null {
-  const clip = clipVariants(def, 'special')[take];
-  const m = clip ? /(special(?:-[bc])?)\.webm$/.exec(clip.url) : null;
-  return m ? m[1] : null;
-}
-
 /** The buttons for a fighter. Every one is a real exchange the game can plan. */
 export function exchangeSpecs(p1: FighterDef): ExchangeSpec[] {
   const out: ExchangeSpec[] = [];
@@ -76,30 +66,11 @@ export function exchangeSpecs(p1: FighterDef): ExchangeSpec[] {
       move: 'strike',
       roundEnding: true,
       picks: { p1: i, p2: 0 },
-      note: i === 0 ? 'round-ending finisher' : 'plays its own sounds; a match plays take A’s (not yet in the game)',
+      note: i === 0 ? 'round-ending finisher' : 'a round-ending finisher; every take plays the shared special sounds',
     });
   }
   if (specials === 0) out.push({ label: 'Finisher KO', winner: 'p1', move: 'strike', roundEnding: true, picks: { p1: 0, p2: 0 }, note: 'no special clip: the plain strike ends the round' });
   return out;
-}
-
-const voiceCache = new Map<string, () => CueVoice>();
-const PHASE_SYNTH: Readonly<Record<string, SynthId | null>> = { charge: null, release: 'swing', contact: 'strike' };
-
-/** The sound a special cue plays for the take being shown (the game plays take A's; a b/c clip plays its own, so Tim can hear them). */
-function specialVoice(id: string, take: string, slot: string): CueVoice | null {
-  const phase = slot === 'specialCharge' ? 'charge' : slot === 'specialRelease' ? 'release' : slot === 'specialContact' ? 'contact' : null;
-  if (!phase) return null;
-  const key = `${take}/${phase}`;
-  const spec = FIGHTER_SAMPLES[id]?.[key];
-  if (!spec || spec.length === 0) return null;
-  const ck = `${id}|${key}`;
-  let sel = voiceCache.get(ck);
-  if (!sel) {
-    sel = rotating(voicesOf(spec, 'sfx', id, key, PHASE_SYNTH[phase]));
-    voiceCache.set(ck, sel);
-  }
-  return sel();
 }
 
 export interface RunOptions {
@@ -145,17 +116,13 @@ export async function runExchange(stage: Stage, p1Id: string, p2Id: string, spec
     const engine = getAudioEngine();
     const scope = engine.scheduler.openScope({});
     const sets = { p1: bindSoundset(p1Id), p2: bindSoundset(p2Id) };
-    const ids = { p1: p1Id, p2: p2Id };
     const byBeat = new Map<string, Cue[]>();
     for (const cue of cuesForPlan(plan)) byBeat.set(cue.beatId, [...(byBeat.get(cue.beatId) ?? []), cue]);
     const c0 = contact0BeatId(plan);
     const c0Abs = c0 === null ? null : (beats.find((b) => b.id === c0)?.absMs ?? null);
-    const attackerSpecial = plan.attackerState === 'special' && plan.attacker ? specialTakeName(plan.attacker === 'p1' ? p1Def : p2Def, plan.attackerTake) : null;
     for (const beat of beats) {
       for (const cue of byBeat.get(beat.id) ?? []) {
-        let voice: CueVoice | null = null;
-        if (attackerSpecial && cue.owner !== null && cue.owner === plan.attacker && cue.slot.startsWith('special')) voice = specialVoice(ids[cue.owner], attackerSpecial, cue.slot);
-        if (!voice) voice = cue.owner === null ? GLOBAL_SOUNDS[cue.slot]() : sets[cue.owner][cue.slot]();
+        const voice: CueVoice = cue.owner === null ? GLOBAL_SOUNDS[cue.slot]() : sets[cue.owner][cue.slot]();
         const result = engine.scheduler.scheduleCue(scope, cue.id, base + beat.absMs, voice, cue.kind, {
           owner: cue.owner,
           slot: `${cue.owner ?? 'global'}:${cue.slot}`,

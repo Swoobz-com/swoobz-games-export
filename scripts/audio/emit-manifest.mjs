@@ -1,16 +1,19 @@
-// BAKE-IN (preview): copy the CHOSEN audio into public/assets/audio and emit the two tables the runtime reads.
+// BAKE-IN (preview): copy the CHOSEN audio into public/assets/audio and emit the tables the runtime reads.
 //
-//   node scripts/audio/emit-manifest.mjs
+//   npx vite-node scripts/audio/select-shared.mjs && node scripts/audio/emit-manifest.mjs
 //
-// Input : audio-src/selection.json (slots[<key>].chosen[], best first; files.opus / files.m4a are repo-relative, gitignored).
-// Output: public/assets/audio/{sfx,global,voice,music,ambience}/...   (the .opus AND its .m4a sibling, same stem)
-//         src/audio/manifest.ts  (one-shot samples: per variant [syncMs, durMs]; the url is derived by sampleUrl() in sampleBank.ts)
-//         src/audio/loops.ts     (music + ambience loop tables, bpm / loop region from the generation metadata)
-// Reproducible: the target folders are emptied first, so a re-run leaves exactly what selection.json names. Never hand-edit the outputs.
+// SHARED SET (Tim's ruling 2026-10-11): one sound set for all fighters + a male and a female voice set, not one set per fighter.
+// Input : audio-src/shared-selection.json  (select-shared.mjs: the shared slots + the two voice sets, 3 variants each, with their source fighter)
+//         audio-src/selection.json         (select.mjs: only the global slots, the announcer lines, music and ambience are read from it now)
+// Output: public/assets/audio/{shared,vox/male,vox/female,global,voice,music,ambience}/...   (the .opus AND its .m4a sibling, same stem)
+//         src/audio/manifest.ts     (one-shot samples: per variant [syncMs, durMs]; the url is derived by sampleUrl() in sampleBank.ts)
+//         src/audio/loops.ts        (music + ambience loop tables, bpm / loop region from the generation metadata)
+//         src/audio/preview/sampleSources.ts  (url -> the fighter candidate a shared / voice file came from; read by the preview list only)
+// Reproducible: the target folders are emptied first (the old per-fighter sfx/ folder included), so a re-run leaves exactly what the two
+// selection files name. Never hand-edit the outputs.
 //
-// Layout:  sfx/<fighterId>/<slotKey>-<n>.opus   slotKey 'special/charge' -> 'special-charge'
+// Layout:  shared/<slotKey>-<n>.opus   vox/<male|female>/<slot>-<n>.opus   slotKey 'special/charge' -> 'special-charge'
 //          global/<slot>-<n>.opus   voice/<line>.opus   music/<scene>.opus   ambience/<bed>.opus
-// Slots with no chosen asset (status none) emit nothing: the runtime falls back (synth; map -> menu cue; moat -> no music).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,8 +24,9 @@ const OUT = path.join(ROOT, 'public', 'assets', 'audio');
 // chosen GLOBAL slots are named with them in selection.json. Their files and manifest keys use the engine's own neutral synth names instead.
 const GLOBAL_ALIAS = { stakeCommit: 'commitChime', payout: 'bankNote' };
 const sel = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'selection.json'), 'utf8'));
+const shared = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'shared-selection.json'), 'utf8'));
 
-for (const d of ['sfx', 'global', 'voice', 'music', 'ambience']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
+for (const d of ['sfx', 'shared', 'vox', 'global', 'voice', 'music', 'ambience']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
 
 let files = 0;
 let bytes = 0;
@@ -38,7 +42,9 @@ function put(slotKey, chosen, relStem) {
   }
 }
 
-const FIGHTERS = {};
+const SHARED = {};
+const VOX = { male: {}, female: {} };
+const SOURCES = {};
 const GLOBALS = {};
 const VOICES = {};
 const MUSIC = {};
@@ -53,6 +59,8 @@ for (const [key, slot] of Object.entries(sel.slots)) {
   slot.chosen.forEach((c, i) => {
     if (c.variant !== i + 1) throw new Error(`${key}: variant ${c.variant} at position ${i + 1} (variants must be 1..n in order)`);
   });
+  // Per-fighter slots are superseded by the shared set (select-shared.mjs): only global / voice / music / ambience are read from selection.json.
+  if (head !== 'global' && head !== 'voice' && head !== 'music' && head !== 'ambience') continue;
   if (head === 'music' || head === 'ambience') {
     const c = slot.chosen[0];
     put(key, c, `${head}/${rest}`);
@@ -83,27 +91,43 @@ for (const [key, slot] of Object.entries(sel.slots)) {
   } else if (head === 'voice') {
     slot.chosen.forEach((c, i) => put(key, c, `voice/${rest}-${i + 1}`));
     VOICES[rest] = spec;
-  } else {
-    const stem = rest.replace(/\//g, '-');
-    slot.chosen.forEach((c, i) => put(key, c, `sfx/${head}/${stem}-${i + 1}`));
-    (FIGHTERS[head] ??= {})[rest] = spec;
   }
 }
+
+// The shared set and the two voice sets (select-shared.mjs). Variants are 1..n in order, best first.
+function putSet(group, slotKey, picks) {
+  const stem = slotKey.replace(/\//g, '-');
+  const base = group === 'shared' ? `shared/${stem}` : `vox/${group}/${stem}`;
+  picks.forEach((c, i) => {
+    if (c.variant !== i + 1) throw new Error(`${group}/${slotKey}: variant ${c.variant} at position ${i + 1}`);
+    put(`${group}/${slotKey}`, c, `${base}-${i + 1}`);
+    SOURCES[`assets/audio/${base}-${i + 1}.opus`] = [c.sourceFighter, `c${c.cand}.r${c.round}`, c.sourceSlot];
+  });
+  return picks.map((c) => [num(c.syncMs), Math.round(c.durMs)]);
+}
+for (const [key, picks] of Object.entries(shared.shared)) if (picks.length) SHARED[key] = putSet('shared', key, picks);
+for (const kind of ['male', 'female']) for (const [slot, picks] of Object.entries(shared.vox[kind])) if (picks.length) VOX[kind][slot] = putSet(kind, slot, picks);
 
 const sortObj = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
 const lines = (obj, ind) => Object.entries(sortObj(obj)).map(([k, v]) => `${ind}'${k}': ${JSON.stringify(v)},`);
 
 const manifest = [
-  '// EMITTED by scripts/audio/emit-manifest.mjs from audio-src/selection.json. Do not edit by hand: re-run the generator.',
-  '// The chosen one-shot samples (preview bake-in). Per slot, per variant (best first): [syncMs, durMs]. The url is derived (sampleBank.ts sampleUrl).',
+  '// EMITTED by scripts/audio/emit-manifest.mjs from audio-src/shared-selection.json + selection.json. Do not edit by hand: re-run the generator.',
+  '// The chosen one-shot samples (preview bake-in): the shared set, the male and female voice sets, the globals and the announcer lines.',
+  '// Per slot, per variant (best first): [syncMs, durMs]. The url is derived (sampleBank.ts sampleUrl).',
   '// Slots absent here have no chosen asset and keep their synth stand-in (or stay silent, for the voice lines).',
   '',
   '/** One slot: its variants, best first, each [syncMs, durMs]. */',
   'export type SampleSpec = readonly (readonly [number, number])[];',
   '',
-  '/** Fighter id -> slot key (a FighterSlot name, koFall, or special[-b|-c]/charge|release|contact) -> variants. */',
-  'export const FIGHTER_SAMPLES: Readonly<Record<string, Readonly<Record<string, SampleSpec>>>> = {',
-  ...Object.entries(sortObj(FIGHTERS)).flatMap(([f, slots]) => [`  '${f}': {`, ...lines(slots, '    '), '  },']),
+  '/** The shared set, for every fighter: slot key (a FighterSlot name, koFall, or special/charge|release|contact) -> variants. */',
+  'export const SHARED_SAMPLES: Readonly<Record<string, SampleSpec>> = {',
+  ...lines(SHARED, '  '),
+  '};',
+  '',
+  '/** The two voice sets (the vocal slots exert, hurtVocal, koVocal). Which fighter speaks with which set: voiceMap.ts. */',
+  'export const VOICE_SET_SAMPLES: Readonly<Record<string, Readonly<Record<string, SampleSpec>>>> = {',
+  ...['male', 'female'].flatMap((k) => [`  '${k}': {`, ...lines(VOX[k], '    '), '  },']),
   '};',
   '',
   '/** Global (fighter-less) slot -> variants. */',
@@ -118,6 +142,22 @@ const manifest = [
   '',
 ].join('\n');
 fs.writeFileSync(path.join(ROOT, 'src', 'audio', 'manifest.ts'), manifest);
+
+const srcLines = Object.entries(SOURCES).sort(([x], [y]) => x.localeCompare(y)).map(([u, v]) => `  '${u}': ${JSON.stringify(v)},`);
+fs.mkdirSync(path.join(ROOT, 'src', 'audio', 'preview'), { recursive: true });
+fs.writeFileSync(
+  path.join(ROOT, 'src', 'audio', 'preview', 'sampleSources.ts'),
+  [
+    '// EMITTED by scripts/audio/emit-manifest.mjs from audio-src/shared-selection.json. Do not edit by hand: re-run the generator.',
+    '// Where each shared / voice-set file came from: url -> [source fighter, candidate (c<n>.r<round>), the source slot]. Read by the preview list only,',
+    '// so the game bundle never carries it. The globals and the announcer lines have no source fighter and no row here.',
+    '',
+    'export const SAMPLE_SOURCES: Readonly<Record<string, readonly [string, string, string]>> = {',
+    ...srcLines,
+    '};',
+    '',
+  ].join('\n'),
+);
 
 const row = (k, r) => `  '${k}': { url: '${r.url}', samples: ${r.samples}, sampleRate: ${r.sampleRate}, bpm: ${r.bpm}, beatsPerBar: ${r.beatsPerBar}, loopStartS: ${r.loopStartS}, loopEndS: ${r.loopEndS}, lufsI: ${r.lufsI}, tpDb: ${r.tpDb}, bytes: ${r.bytes} },`;
 const order = (o, first) => [...first.filter((k) => k in o), ...Object.keys(o).filter((k) => !first.includes(k)).sort()];
@@ -161,4 +201,4 @@ const loops = [
 ].join('\n');
 fs.writeFileSync(path.join(ROOT, 'src', 'audio', 'loops.ts'), loops);
 
-console.log(`emit-manifest: ${files} files (${(bytes / 1048576).toFixed(2)} MiB) -> public/assets/audio; fighters ${Object.keys(FIGHTERS).length}, global ${Object.keys(GLOBALS).length}, voice ${Object.keys(VOICES).length}, music ${Object.keys(MUSIC).length}, ambience ${Object.keys(AMBIENCE).length}`);
+console.log(`emit-manifest: ${files} files (${(bytes / 1048576).toFixed(2)} MiB) -> public/assets/audio; shared ${Object.keys(SHARED).length} slots, voice sets male ${Object.keys(VOX.male).length} / female ${Object.keys(VOX.female).length} slots, global ${Object.keys(GLOBALS).length}, voice ${Object.keys(VOICES).length}, music ${Object.keys(MUSIC).length}, ambience ${Object.keys(AMBIENCE).length}`);

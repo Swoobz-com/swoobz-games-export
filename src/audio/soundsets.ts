@@ -5,9 +5,11 @@
 // exchange, and the plan's cues name a side and a slot, never a fighter (cues.ts). So identity enters the audio
 // path in exactly one place, and nothing about it can take a value: a selector has no argument to take one with.
 //
-// PREVIEW BAKE-IN: a fighter whose chosen samples are in manifest.ts binds a SAMPLE selector for every slot the manifest covers (sampleBank.ts:
-// the chosen files, variants rotating, the synth below as the stand-in while a file is not decoded). A slot with no chosen sample (the
-// manifest's `none` slots), and quickWhoosh (no sample slot), keep the placeholder described next. Specials play the first take.
+// PREVIEW BAKE-IN, SHARED SET (Tim's ruling 2026-10-11): every fighter binds the SAME sample selectors for the slots the manifest covers (blows, whooshes,
+// foley, specials, select, confirm, victory: sampleBank.ts, the chosen files, variants rotating, the synth below as the stand-in while a file is not
+// decoded), except the three vocal slots (exert, hurtVocal, koVocal), which bind the fighter's own voice set (male or female, voiceMap.ts). Identity
+// is kept: the record is still bound per fighter id; only what it points at is shared. A slot with no chosen sample, and quickWhoosh (no sample slot),
+// keep the placeholder described next.
 //
 // WI-5 status: SYNTH PLACEHOLDERS. No fighter has a sample manifest yet (src/audio/fighters arrives with WI-9, the
 // samples with WI-12), so every fighter binds the same placeholder set:
@@ -93,7 +95,7 @@ const none = (slot: string): (() => CueVoice) => {
   return () => voice;
 };
 
-/** The WI-5 placeholder set (identical for every fighter until the manifests of WI-9 / WI-12 exist). */
+/** The WI-5 placeholder set (identical for every fighter; the shared and voice samples replace its entries slot by slot). */
 const PLACEHOLDER_SET: Soundset = Object.freeze({
   exert: none('exert'),
   strikeWhoosh: synth('swing'),
@@ -154,9 +156,9 @@ const BOUND_CACHE_MAX = 64;
 
 /**
  * The frozen zero-parameter selectors of one fighter. Never throws (audio must never break the fight): an id with
- * no manifest binds the placeholder set. WI-6b: the record is the fighter's OWN (a fresh frozen copy per id, bound once), so
- * `select` / `confirm` / `victory` and every other slot are looked up through the fighter they belong to; until WI-12 delivers a
- * manifest the entries are the same placeholders for every fighter.
+ * no voice binds the shared set with silent vocal slots. WI-6b: the record is the fighter's OWN (a fresh frozen copy per id, bound once), so
+ * `select` / `confirm` / `victory` and every other slot are looked up through the fighter they belong to; with the shared set the non-vocal
+ * entries point at the same samples for every fighter, and the vocal ones at that fighter's voice set.
  */
 export function bindSoundset(fighterId: string): Soundset {
   const hit = bound.get(fighterId);

@@ -68,11 +68,12 @@ describe('each fighter binds its OWN select / confirm / victory hooks (soundsets
       seen.add(set);
       for (const h of HOOKS) {
         expect(set[h].length, `${id}.${h}`).toBe(0);
-        // preview bake-in: the fighter's OWN chosen sample (its synth is the stand-in until decoded); the bare synth where none is chosen
+        // shared set: the chosen shared sample (its synth is the stand-in until decoded); the identity is the record's owner, not the file
+        // (the file is the same for every fighter: Tim's ruling 2026-10-11); the bare synth where none is chosen
         const v = set[h]();
         if (typeof v === 'string') expect(SYNTH_IDS).toContain(v);
         else {
-          expect(v.url, `${id}.${h}`).toContain(`/sfx/${id}/${h}-`);
+          expect(v.url, `${id}.${h}`).toContain(`/shared/${h}-`);
           expect(SYNTH_IDS).toContain(v.fallback);
         }
       }
@@ -136,12 +137,12 @@ describe('the hooks sound the HIGHLIGHTED fighter\'s selectors, once, with a fix
     }
   });
 
-  it('positive control: the owner test distinguishes fighters, and each plays from its OWN folder', () => {
+  it('positive control: the owner test distinguishes fighters, while every fighter plays the one shared file set', () => {
     const a = bindSoundset(IDS[0]);
     const b = bindSoundset(IDS[1]);
     const urlOf = (v: unknown): string => (typeof v === 'string' ? v : (v as { url: string }).url);
-    expect(urlOf(a.select())).toContain(`/sfx/${IDS[0]}/`);
-    expect(urlOf(b.select())).toContain(`/sfx/${IDS[1]}/`);
+    expect(urlOf(a.select())).toContain('/shared/select-');
+    expect(urlOf(b.select())).toContain('/shared/select-');
     expect(soundsetOwner(a)).not.toBe(soundsetOwner(b));
   });
 

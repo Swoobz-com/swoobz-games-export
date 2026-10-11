@@ -1,10 +1,11 @@
-// The preview's SOUND LISTS and one-shot player. Every sound of the chosen fighter, the global sounds and the announcer lines, each with the file
-// it plays, and a button that fires it through the game's own scheduler (so buses, limiter and ducking are the game's). Preview-only.
+// The preview's SOUND LISTS and one-shot player. Every sound of the chosen fighter (the shared set plus its voice set), the global sounds and the
+// announcer lines, each with the file it plays, and a button that fires it through the game's own scheduler (so buses, limiter and ducking are the game's). Preview-only.
 import { getAudioEngine } from '../engine';
 import type { CueKind } from '../cues';
 import type { SynthId } from '../synthVoices';
-import { FIGHTER_SAMPLES, GLOBAL_SAMPLES, VOICE_SAMPLES, type SampleSpec } from '../manifest';
-import { PROVIDER_GLOBAL_SLOT, SPECIAL_TAKES, fighterSampleKey, fighterUrls, globalUrls, sampleUrl, voiceUrls } from '../sampleBank';
+import { GLOBAL_SAMPLES, SHARED_SAMPLES, VOICE_SAMPLES, VOICE_SET_SAMPLES, type SampleSpec } from '../manifest';
+import { PROVIDER_GLOBAL_SLOT, fighterSampleSource, fighterUrls, globalUrls, sampleUrl, voiceUrls, type SampleGroup } from '../sampleBank';
+import { voiceOf, type VoiceKind } from '../voiceMap';
 import { FIGHTER_SLOTS, GLOBAL_SLOTS, bindSoundset, type FighterSlot } from '../soundsets';
 import { until } from './dom';
 
@@ -16,6 +17,8 @@ export interface Variant {
   readonly synth: SynthId | null;
   /** What the button shows under it: the file name, or "synth". */
   readonly file: string;
+  /** The file's length in ms (0 for a synth voice). */
+  readonly durMs: number;
 }
 
 export interface SoundRow {
@@ -51,8 +54,6 @@ const SLOT_KIND: Readonly<Record<FighterSlot, CueKind>> = Object.freeze({
   victory: 'fanfare',
 });
 
-const PHASE_SLOT: Readonly<Record<string, FighterSlot>> = Object.freeze({ charge: 'specialCharge', release: 'specialRelease', contact: 'specialContact' });
-
 const GLOBAL_KIND: Readonly<Record<string, CueKind>> = Object.freeze({
   koSweet: 'koSweet',
   clashSweet: 'clash',
@@ -63,51 +64,80 @@ const GLOBAL_KIND: Readonly<Record<string, CueKind>> = Object.freeze({
   bankNote: 'fanfare',
 });
 
-function variantsOf(spec: SampleSpec, group: 'sfx' | 'global' | 'voice', owner: string | null, key: string): Variant[] {
-  return spec.map(([syncMs], i) => {
-    const url = sampleUrl(group, owner, key, i + 1);
-    return { label: String(i + 1), url, syncMs, synth: null, file: url.split('/').pop() as string };
+function variantsOf(spec: SampleSpec, group: SampleGroup, key: string): Variant[] {
+  return spec.map(([syncMs, durMs], i) => {
+    const url = sampleUrl(group, key, i + 1);
+    return { label: String(i + 1), url, syncMs, synth: null, file: url.split('/').pop() as string, durMs };
   });
 }
 
 function slotRow(id: string, slot: FighterSlot): SoundRow {
-  const key = fighterSampleKey(id, slot);
-  const spec = key ? FIGHTER_SAMPLES[id]?.[key] : undefined;
+  const src = fighterSampleSource(id, slot);
   const kind = SLOT_KIND[slot];
-  if (key && spec && spec.length > 0) {
-    const takeNote = slot.startsWith('special') && !key.startsWith('special/') ? ` (plays take ${key.split('/')[0].replace('special-', '').toUpperCase()}: the first take that has this sound)` : '';
-    return { name: slot, kind, variants: variantsOf(spec, 'sfx', id, key), status: 'sample', unhooked: false, note: takeNote };
+  if (src) {
+    const spec = src.group === 'shared' ? SHARED_SAMPLES[src.key] : VOICE_SET_SAMPLES[src.group][src.key];
+    const note = src.group === 'shared' ? 'shared set (every fighter)' : `${src.group} voice set (${id} speaks with it)`;
+    return { name: slot, kind, variants: variantsOf(spec, src.group, src.key), status: 'sample', unhooked: false, note };
   }
   const v = bindSoundset(id)[slot]();
   if (typeof v === 'string') {
     const note = slot === 'quickWhoosh' ? 'the game plays its short synth flick here' : 'no chosen file: the game plays its synth voice';
-    return { name: slot, kind, variants: [{ label: 'synth', url: null, syncMs: 0, synth: v, file: 'synth' }], status: 'synth', unhooked: false, note };
+    return { name: slot, kind, variants: [{ label: 'synth', url: null, syncMs: 0, synth: v, file: 'synth', durMs: 0 }], status: 'synth', unhooked: false, note };
   }
   return { name: slot, kind, variants: [], status: 'silent', unhooked: false, note: 'no sound here in the game (silent)' };
 }
 
-/** Every sound slot of one fighter, in the order a fight uses them, then the chosen sounds no hook plays yet. */
+/** Every sound slot of one fighter, in the order a fight uses them (shared set + its voice set), then the shared sound no hook plays yet. */
 export function fighterRows(id: string): SoundRow[] {
   const rows: SoundRow[] = FIGHTER_SLOTS.map((s) => slotRow(id, s));
-  const all = FIGHTER_SAMPLES[id] ?? {};
-  for (const take of SPECIAL_TAKES) {
-    for (const phase of ['charge', 'release', 'contact']) {
-      const key = `${take}/${phase}`;
-      const slot = PHASE_SLOT[phase];
-      if (all[key]?.length && key !== fighterSampleKey(id, slot)) {
-        rows.push({
-          name: `special ${take === 'special' ? 'A' : take.slice(-1).toUpperCase()} ${phase}`,
-          kind: SLOT_KIND[slot],
-          variants: variantsOf(all[key], 'sfx', id, key),
-          status: 'sample',
-          unhooked: true,
-          note: 'not yet in the game (a match plays one special take)',
-        });
-      }
-    }
+  if (voiceOf(id) && SHARED_SAMPLES.koFall?.length) {
+    rows.push({ name: 'koFall', kind: 'contact', variants: variantsOf(SHARED_SAMPLES.koFall, 'shared', 'koFall'), status: 'sample', unhooked: true, note: 'shared set; not yet in the game' });
   }
-  if (all.koFall?.length) rows.push({ name: 'koFall', kind: 'contact', variants: variantsOf(all.koFall, 'sfx', id, 'koFall'), status: 'sample', unhooked: true, note: 'not yet in the game' });
   return rows;
+}
+
+/** The shared set, in the order a fight uses it (the same for every fighter). */
+const SHARED_ORDER: readonly (readonly [string, FighterSlot | null])[] = [
+  ['select', 'select'],
+  ['confirm', 'confirm'],
+  ['strikeWhoosh', 'strikeWhoosh'],
+  ['strikeImpact', 'strikeImpact'],
+  ['throwGrab', 'throwGrab'],
+  ['throwSlam', 'throwSlam'],
+  ['parry', 'parry'],
+  ['counterImpact', 'counterImpact'],
+  ['clash', 'clash'],
+  ['hurtMaterial', 'hurtMaterial'],
+  ['special/charge', 'specialCharge'],
+  ['special/release', 'specialRelease'],
+  ['special/contact', 'specialContact'],
+  ['koFall', null],
+  ['victory', 'victory'],
+];
+
+export function sharedRows(): SoundRow[] {
+  return SHARED_ORDER.filter(([key]) => SHARED_SAMPLES[key]?.length).map(([key, slot]) => ({
+    name: slot ?? key,
+    kind: slot ? SLOT_KIND[slot] : 'contact',
+    variants: variantsOf(SHARED_SAMPLES[key], 'shared', key),
+    status: 'sample' as const,
+    unhooked: slot === null,
+    note: slot === null ? 'not yet in the game' : '',
+  }));
+}
+
+/** One voice set (male or female): the three vocal slots. */
+export function voiceSetRows(kind: VoiceKind): SoundRow[] {
+  return (['exert', 'hurtVocal', 'koVocal'] as const)
+    .filter((slot) => VOICE_SET_SAMPLES[kind]?.[slot]?.length)
+    .map((slot) => ({
+      name: slot,
+      kind: SLOT_KIND[slot],
+      variants: variantsOf(VOICE_SET_SAMPLES[kind][slot], kind, slot),
+      status: 'sample' as const,
+      unhooked: false,
+      note: '',
+    }));
 }
 
 export function globalRows(): SoundRow[] {
@@ -115,7 +145,7 @@ export function globalRows(): SoundRow[] {
   return Object.entries(GLOBAL_SAMPLES).map(([slot, spec]) => ({
     name: slot,
     kind: GLOBAL_KIND[slot] ?? 'ui',
-    variants: variantsOf(spec, 'global', null, slot),
+    variants: variantsOf(spec, 'global', slot),
     status: 'sample' as const,
     unhooked: !hooked.has(slot),
     note: hooked.has(slot) ? '' : 'not yet in the game',
@@ -126,7 +156,7 @@ export function voiceRows(): SoundRow[] {
   return Object.entries(VOICE_SAMPLES).map(([line, spec]) => ({
     name: line,
     kind: 'voice' as const,
-    variants: variantsOf(spec, 'voice', null, line),
+    variants: variantsOf(spec, 'voice', line),
     status: 'sample' as const,
     unhooked: false,
     note: '',

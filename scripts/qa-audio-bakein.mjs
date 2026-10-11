@@ -1,3 +1,4 @@
+// SUPERSEDED 2026-10-11: this checks the per-fighter layout (public/assets/audio/sfx/<fighter>/), which the shared set replaced. Use scripts/qa-audio-shared.mjs.
 // qa-audio-bakein: ONE look at whether every baked-in sound sits right (Tim 2026-10-11: "1x per geluid", no mutant rounds).
 //
 //   node scripts/qa-audio-bakein.mjs [--port 5356] [--out <dir>] [--exchanges 8] [--skip-matches] [--only <fighter-id>]

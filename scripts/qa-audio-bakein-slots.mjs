@@ -1,3 +1,4 @@
+// SUPERSEDED 2026-10-11: this checks the per-fighter layout (public/assets/audio/sfx/<fighter>/), which the shared set replaced. Use scripts/qa-audio-shared.mjs.
 // qa-audio-bakein-slots: the B look of qa-audio-bakein.mjs WITHOUT a browser (pure modules, run by vite-node):
 //
 //   npx vite-node scripts/qa-audio-bakein-slots.mjs
