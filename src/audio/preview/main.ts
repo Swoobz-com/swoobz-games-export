@@ -1,229 +1,418 @@
-// The audio PREVIEW page (audio-preview.html, dev server: /audio-preview.html). For Tim's ears, not a gate.
+// The LISTENING PREVIEW (audio-preview.html, dev server: /audio-preview.html). For Tim's eyes and ears, not a gate.
 //
-// Everything plays through the game's own engine: the same scheduler, buses, limiter and bed director as a match. Samples are loaded with
-// the backend's own loader and fired as cues of the kind the exchange plan uses for that slot; music and ambience are driven by the real
-// BedDirector (phase 'vsIntro' for an arena, 'mode' for the menu cue, 'charSelect' for select, 'campaignMap' for the map). No game value
-// reaches it: the page knows file names and slot names only.
+// One page that puts it together: an arena on the stage with its music and ambience (the real BedDirector, so the game's crossfade and mix), a
+// fighter standing on it with its idle clip, and that fighter's sounds landing on its moves (the game's own exchange plan, cue table, soundsets
+// and scheduler, so the buses, the limiter and the ducking are the game's). Below: every sound of the fighter, the global sounds and the announcer
+// lines, and a mixer on the real prefs store. No game value reaches the page: it knows ids, file names and slot names only (RG-C5).
 import { getAudioEngine } from '../engine';
 import { ARENAS } from '../../arenas/arenas';
-import type { CueKind } from '../cues';
+import { FIGHTERS } from '../../characters';
 import { ambienceFor, ambienceLoopFor, musicLoopFor, musicSceneFor } from '../director';
 import type { AudioPhase } from '../gameAudio';
-import { FIGHTER_SAMPLES, GLOBAL_SAMPLES, VOICE_SAMPLES, type SampleSpec } from '../manifest';
-import { FIGHTER_SAMPLE_KEY, sampleUrl } from '../sampleBank';
+import { AUDIO_LEVEL_ROWS, getAudioPrefs, levelPatch, subscribeAudioPrefs, updateAudioPrefs } from '../prefsStore';
+import { BASE, el, sleep } from './dom';
+import { Stage } from './stage';
+import { exchangeSpecs, runDefeat, runDemo, runExchange, runSelect, runVictory, playFlawless, type CueLine } from './moves';
+import { fighterRows, fireVariant, globalRows, preload, readiness, voiceRows, whenReady, type SoundRow } from './sounds';
 
 // Build the engine NOW: it arms the gesture-unlock listeners (pointerdown / keydown / touchend), and the first tap must already be heard by them.
 getAudioEngine();
 
 const app = document.getElementById('app') as HTMLElement;
 const statusEl = document.getElementById('status') as HTMLElement;
-const SCOPE_KEY: object = Object.freeze({ scope: 'audio-preview' });
-let seq = 0;
-let lastMsg = 'tap a button to start audio';
-function say(msg: string): void {
-  lastMsg = msg;
+
+// ---- state --------------------------------------------------------------------------------------------------------------------------------
+interface Scene {
+  readonly key: string;
+  readonly label: string;
+  readonly phase: AudioPhase;
+  /** The arena this scene shows and plays (null: keeps the current picture). */
+  readonly arena: string | null;
+}
+const SCENES: readonly Scene[] = [
+  { key: 'menu', label: 'Menu', phase: 'mode', arena: null },
+  { key: 'select', label: 'Select', phase: 'charSelect', arena: null },
+  { key: 'map', label: 'Map', phase: 'campaignMap', arena: null },
+  ...ARENAS.map((a): Scene => ({ key: a.id, label: a.name, phase: 'vsIntro', arena: a.id })),
+];
+const IDS = Object.keys(FIGHTERS);
+
+let started = false;
+let held = false;
+let scene: Scene = SCENES[3];
+let arenaId = ARENAS[0].id;
+let p1Id = IDS.includes('gargoyle-spear') ? 'gargoyle-spear' : IDS[0];
+let p2Id = IDS.find((id) => id !== p1Id) as string;
+let busy = false;
+let demoRunning = false;
+let demoAbort = false;
+let lastMsg = 'tap the stage to start the sound';
+
+const say = (m: string): void => {
+  lastMsg = m;
   refreshStatus();
-}
+};
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
+// ---- layout -------------------------------------------------------------------------------------------------------------------------------
+const main = el('div', 'pv-main');
+const left = el('div', 'pv-left');
+const side = el('div', 'pv-side');
+main.append(left, side);
+app.append(main);
 
-function until(test: () => boolean, ms: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const t0 = performance.now();
-    const tick = (): void => {
-      if (test()) return resolve(true);
-      if (performance.now() - t0 > ms) return resolve(false);
-      setTimeout(tick, 40);
-    };
-    tick();
-  });
-}
+const stage = new Stage(left);
+const tap = el('div');
+tap.id = 'tap';
+tap.append(el('div', undefined, 'TAP TO START'), el('small', undefined, 'sound begins on your first tap'));
+stage.root.append(tap);
 
-// ---- one-shots ----------------------------------------------------------------------------------------------------------------------------
-/** The cue kind the exchange plan (or the provider facade) uses for a slot: it picks the bus, the priority and the duck. */
-function kindOf(group: 'sfx' | 'global' | 'voice', slotKey: string): CueKind {
-  if (group === 'voice') return 'voice';
-  if (group === 'global') {
-    if (slotKey === 'koSweet') return 'koSweet';
-    if (slotKey === 'clashSweet') return 'clash';
-    if (slotKey === 'shieldAbsorb') return 'shieldAbsorb';
-    if (['flawless', 'victory', 'defeat', 'bankNote'].includes(slotKey)) return 'fanfare';
-    return 'ui';
+// scenes
+const sceneInfo = el('div');
+sceneInfo.id = 'sceneInfo';
+left.append(sceneInfo);
+const sceneChips = el('div', 'chips');
+const sceneButtons = new Map<string, HTMLButtonElement>();
+for (const s of SCENES) {
+  const b = el('button', undefined, s.label);
+  b.dataset.scene = s.key;
+  b.addEventListener('click', () => void goScene(s));
+  sceneButtons.set(s.key, b);
+  sceneChips.append(b);
+}
+left.append(sceneChips);
+
+// ---- side: demo + mixer -------------------------------------------------------------------------------------------------------------------
+side.append(el('h2', undefined, 'Auto demo'));
+const demoRow = el('div', 'row2');
+const demoBtn = el('button', undefined, 'Play demo (about 35 s)');
+demoBtn.id = 'demoBtn';
+const demoLog = el('span');
+demoLog.id = 'demoLog';
+demoRow.append(demoBtn, demoLog);
+side.append(demoRow);
+
+side.append(el('h2', undefined, 'Mixer'));
+const mixer = el('div', 'mixer');
+const sliders = new Map<string, { input: HTMLInputElement; value: HTMLElement }>();
+for (const row of AUDIO_LEVEL_ROWS) {
+  const input = el('input');
+  input.type = 'range';
+  input.min = '0';
+  input.max = '100';
+  input.step = '1';
+  input.addEventListener('input', () => void updateAudioPrefs(levelPatch(row.key, Number(input.value))));
+  const value = el('span', 'v', '');
+  sliders.set(row.key, { input, value });
+  mixer.append(el('span', undefined, row.label), input, value);
+}
+const muteBtn = el('button', undefined, 'Mute');
+muteBtn.style.gridColumn = '1 / -1';
+muteBtn.addEventListener('click', () => void updateAudioPrefs({ muted: !getAudioPrefs().muted }));
+mixer.append(muteBtn);
+side.append(mixer);
+function syncMixer(): void {
+  const p = getAudioPrefs();
+  for (const row of AUDIO_LEVEL_ROWS) {
+    const s = sliders.get(row.key);
+    if (!s) continue;
+    const pct = Math.round(p[row.key] * 100);
+    s.input.value = String(pct);
+    s.value.textContent = `${pct}%`;
   }
-  const base = slotKey.split('/').pop() as string;
-  if (slotKey.startsWith('special')) return base === 'charge' ? 'charge' : base === 'release' ? 'swing' : 'contact';
-  switch (slotKey) {
-    case 'exert':
-    case 'hurtVocal':
-    case 'koVocal':
-      return 'exert';
-    case 'strikeWhoosh':
-    case 'throwGrab':
-      return 'swing';
-    case 'parry':
-      return 'parry';
-    case 'counterImpact':
-      return 'counter';
-    case 'clash':
-      return 'clash';
-    case 'select':
-    case 'confirm':
-      return 'ui';
-    case 'victory':
-      return 'fanfare';
-    default:
-      return 'contact';
-  }
+  muteBtn.textContent = p.muted ? 'Muted: tap to unmute' : 'Mute';
+  muteBtn.classList.toggle('on', p.muted);
+}
+subscribeAudioPrefs(syncMixer);
+syncMixer();
+
+// ---- side: fighters -----------------------------------------------------------------------------------------------------------------------
+const pickerRows: Array<{ row: HTMLElement; current: () => string }> = [];
+function markPickers(): void {
+  for (const { row, current } of pickerRows) for (const o of row.children) o.classList.toggle('on', (o as HTMLElement).dataset.fighter === current());
 }
 
-async function playSample(btn: HTMLButtonElement, url: string, syncMs: number, kind: CueKind, label: string): Promise<void> {
-  const e = getAudioEngine();
-  const web = e.web;
-  if (!web) {
-    say('no Web Audio backend in this browser');
-    return;
+function pickerRow(title: string, small: boolean, current: () => string, onPick: (id: string) => void): HTMLElement {
+  const wrap = el('div');
+  wrap.append(el('h2', undefined, title));
+  const row = el('div', small ? 'picks small' : 'picks');
+  for (const id of IDS) {
+    const b = el('button', 'pick');
+    b.dataset.fighter = id;
+    const img = el('img');
+    img.src = `${BASE}assets/enemies/${id}-pfp.webp`;
+    img.alt = '';
+    img.loading = 'lazy';
+    b.append(img, el('span', undefined, FIGHTERS[id].name));
+    b.addEventListener('click', () => onPick(id));
+    if (id === current()) b.classList.add('on');
+    row.append(b);
   }
-  btn.classList.add('on');
-  web.loadSamples?.([url]);
-  const ok = await until(() => web.hasSample(url), 8000);
-  if (!ok) {
-    btn.classList.remove('on');
-    btn.title = 'did not decode';
-    say(`NOT DECODED: ${url}`);
-    return;
-  }
-  const scope = e.scheduler.openScope(SCOPE_KEY, { transient: true });
-  seq += 1;
-  const r = e.scheduler.scheduleCue(scope, `pv#${seq}`, e.backend.nowPerf() + 20, { url, syncMs, fallback: null }, kind, { slot: `pv:${label}:${seq % 2}` });
-  say(`${r}: ${url}`);
-  setTimeout(() => btn.classList.remove('on'), 600);
-}
-
-function fileCell(group: 'sfx' | 'global' | 'voice', owner: string | null, slotKey: string, spec: SampleSpec): HTMLElement {
-  const wrap = el('div', 'files');
-  spec.forEach(([syncMs, durMs], i) => {
-    const url = sampleUrl(group, owner, slotKey, i + 1);
-    const cell = el('div', 'file');
-    const b = el('button', undefined, String(i + 1));
-    b.addEventListener('click', () => void playSample(b, url, syncMs, kindOf(group, slotKey), `${owner ?? group}/${slotKey}`));
-    cell.append(b, el('small', undefined, `${url.replace('assets/audio/', '')} | sync ${syncMs} ms | ${durMs} ms`));
-    wrap.append(cell);
-  });
+  pickerRows.push({ row, current });
+  wrap.append(row);
   return wrap;
 }
+side.append(
+  pickerRow('Your fighter (left)', false, () => p1Id, (id) => setP1(id)),
+  pickerRow('Opponent (right, mirrored)', true, () => p2Id, (id) => setP2(id)),
+);
 
-function slotRow(name: string, files: HTMLElement | null, note?: string): HTMLElement {
-  const row = el('div', 'row');
-  row.append(el('div', 'name', name));
-  if (files) row.append(files);
-  else row.append(el('div', 'none', note ?? 'none'));
-  return row;
+// ---- side: moves + cue panel --------------------------------------------------------------------------------------------------------------
+const movesTitle = el('h2', undefined, 'Moves');
+const moves = el('div', 'moves');
+side.append(movesTitle, moves);
+left.append(el('h2', undefined, 'What fired (time from the clip start, side, slot, file)'));
+const cuePanel = el('div');
+cuePanel.id = 'cues';
+cuePanel.textContent = 'press a move';
+left.append(cuePanel);
+
+function showCues(title: string, lines: readonly CueLine[]): void {
+  cuePanel.replaceChildren();
+  cuePanel.append(el('div', 'dim', title));
+  for (const l of [...lines].sort((a, b) => a.atMs - b.atMs)) {
+    const row = el('div', 'cue');
+    const ok = /^(schedule|late-play)$/.test(l.result);
+    const cls = l.file.startsWith('synth') ? 'synth' : ok || l.who === 'preview' ? undefined : 'bad';
+    row.append(el('span', undefined, `+${l.atMs} ms`), el('span', undefined, l.who), el('span', cls, `${l.what}  ${l.file}${l.result === 'schedule' ? '' : `  [${l.result}]`}`));
+    cuePanel.append(row);
+  }
 }
 
-// ---- beds (music + ambience) --------------------------------------------------------------------------------------------------------------
-const bedButtons: HTMLButtonElement[] = [];
-let held = false;
-
-function playBed(btn: HTMLButtonElement, phase: AudioPhase, arenaId: string): void {
-  const e = getAudioEngine();
-  const beds = e.beds;
-  if (!beds) {
-    say('no bed director in this browser');
-    return;
+function buildMoves(): void {
+  moves.replaceChildren();
+  const def = FIGHTERS[p1Id];
+  for (const spec of exchangeSpecs(def)) {
+    const b = el('button', 'move');
+    b.append(el('span', undefined, spec.label));
+    if (spec.note) b.append(el('small', undefined, spec.note));
+    b.addEventListener('click', () => void guarded(async () => {
+      say(`${spec.label}: ${FIGHTERS[p1Id].name} vs ${FIGHTERS[p2Id].name}`);
+      await whenReady([p1Id, p2Id], 6000);
+      const lines = await runExchange(stage, p1Id, p2Id, spec, { onScheduled: (l) => showCues(spec.label, l) });
+      showCues(spec.label, lines);
+    }));
+    moves.append(b);
   }
-  if (!held) {
+  const extra: Array<[string, string, () => Promise<void>]> = [
+    ['Victory', 'clip + sting + announcer + foley', () => runVictory(stage, p1Id)],
+    ['Defeat', 'KO clip + defeat sting', () => runDefeat(stage)],
+    ['Select', 'tile highlight foley', async () => runSelect(p1Id, 'select')],
+    ['Confirm', 'selection locks in', async () => runSelect(p1Id, 'confirm')],
+    ['Flawless', 'sting + announcer', async () => playFlawless()],
+  ];
+  for (const [label, note, fn] of extra) {
+    const b = el('button', 'move');
+    b.append(el('span', undefined, label), el('small', undefined, note));
+    b.addEventListener('click', () => void guarded(async () => {
+      await whenReady([p1Id, p2Id], 6000);
+      showCues(label, []);
+      await fn();
+    }));
+    moves.append(b);
+  }
+}
+
+async function guarded(fn: () => Promise<void>): Promise<void> {
+  if (!started) await startAudio();
+  if (busy || demoRunning) return;
+  busy = true;
+  moves.classList.add('busy');
+  try {
+    await fn();
+  } finally {
+    busy = false;
+    moves.classList.remove('busy');
+  }
+}
+
+// ---- scenes: music + ambience through the real bed director -------------------------------------------------------------------------------
+function ensureBeds(): void {
+  const beds = getAudioEngine().beds;
+  if (beds && !held) {
     beds.acquire();
     held = true;
   }
-  beds.update({ phase, arenaId, p1Id: 'gargoyle-spear', p2Id: null, selectableIds: [] });
-  for (const b of bedButtons) b.classList.remove('on');
-  btn.classList.add('on');
-  say(`playing: ${musicSceneFor(phase, arenaId)} + ${ambienceFor(phase, arenaId) ?? 'no ambience'}`);
 }
 
-function stopBeds(): void {
+function updateBeds(): void {
   const beds = getAudioEngine().beds;
-  if (beds && held) {
-    beds.release();
-    held = false;
+  if (!beds) return;
+  ensureBeds();
+  beds.update({ phase: scene.phase, arenaId, p1Id, p2Id, selectableIds: IDS });
+}
+
+function describeScene(): void {
+  const musicScene = musicSceneFor(scene.phase, arenaId);
+  const music = musicLoopFor(musicScene);
+  const bed = ambienceFor(scene.phase, arenaId);
+  const amb = bed ? ambienceLoopFor(bed) : null;
+  const short = (u: string): string => u.replace('assets/audio/', '');
+  let m: string;
+  if (music) m = `${short(music.url)} | ${music.bpm} bpm | ${music.loopEndS.toFixed(1)} s loop${musicScene === 'map' ? ' | the map has no track of its own: the MENU cue plays here' : ''}`;
+  else m = 'none: this arena plays ambience only';
+  sceneInfo.replaceChildren();
+  const l1 = el('div');
+  l1.append(el('b', undefined, `${scene.label}  `), document.createTextNode(`music: ${m}`));
+  const l2 = el('div', undefined, `ambience: ${amb ? `${short(amb.url)} | ${amb.loopEndS.toFixed(1)} s loop` : 'none in this scene'}`);
+  sceneInfo.append(l1, l2);
+}
+
+function applyScene(): void {
+  stage.setArena(arenaId);
+  for (const [k, b] of sceneButtons) b.classList.toggle('on', k === scene.key);
+  describeScene();
+  updateBeds();
+  say(`scene: ${scene.label}`);
+}
+
+async function goScene(s: Scene): Promise<void> {
+  scene = s;
+  if (s.arena) arenaId = s.arena;
+  if (!started) await startAudio();
+  else applyScene();
+}
+
+// ---- fighters ---------------------------------------------------------------------------------------------------------------------------
+function setP1(id: string): void {
+  p1Id = id;
+  markPickers();
+  stage.p1.load(id);
+  preload([p1Id, p2Id]);
+  buildMoves();
+  buildLists();
+  if (started) updateBeds();
+}
+function setP2(id: string): void {
+  p2Id = id;
+  markPickers();
+  stage.p2.load(id);
+  preload([p1Id, p2Id]);
+  if (started) updateBeds();
+}
+
+// ---- the sound lists ----------------------------------------------------------------------------------------------------------------------
+const lists = el('div', 'lists');
+app.append(lists);
+
+function rowEl(row: SoundRow, label: string): HTMLElement {
+  const r = el('div', 'srow');
+  r.append(el('div', 'sname', row.name));
+  const files = el('div', 'sfiles');
+  for (const v of row.variants) {
+    const cell = el('div', 'sfile');
+    const b = el('button', undefined, row.variants.length > 1 || v.url ? v.label : 'synth');
+    b.addEventListener('click', () => void guarded(async () => {
+      b.classList.add('on');
+      const res = await fireVariant(v, row.kind, `${label}/${row.name}`);
+      say(`${label} ${row.name}: ${res}`);
+      setTimeout(() => b.classList.remove('on'), 500);
+    }));
+    cell.append(b, el('small', undefined, v.url ? `${v.file} | sync ${v.syncMs} ms` : 'synth voice'));
+    files.append(cell);
   }
-  for (const b of bedButtons) b.classList.remove('on');
-  say('music and ambience stopped');
+  if (row.variants.length === 0) files.append(el('span', 'tag silent', 'silent'));
+  r.append(files);
+  const tags = el('div');
+  if (row.status === 'synth') tags.append(el('span', 'tag synth', 'synth'));
+  if (row.status === 'silent') tags.append(el('span', 'tag silent', 'no sound'));
+  if (row.unhooked) tags.append(el('span', 'tag unhooked', 'not yet in the game'));
+  if (row.note && !row.unhooked) tags.append(el('span', 'tag note', row.note));
+  r.append(tags);
+  return r;
 }
 
-function bedCard(title: string, phase: AudioPhase, arenaId: string, extra?: string): HTMLElement {
-  const card = el('div', 'card arena');
-  card.append(el('strong', undefined, title));
-  const music = musicLoopFor(musicSceneFor(phase, arenaId));
-  const amb = ambienceFor(phase, arenaId);
-  const ambRef = amb ? ambienceLoopFor(amb) : null;
-  const scene = musicSceneFor(phase, arenaId);
-  const musicTxt = music ? `music: ${music.url.replace('assets/audio/', '')}${scene === 'map' ? ' (map has no track: the menu cue plays)' : ''} | ${music.bpm} bpm | ${music.loopEndS.toFixed(1)} s loop` : 'music: none (this arena plays ambience only)';
-  card.append(el('div', 'info', `${musicTxt}${extra ? ` ${extra}` : ''}`));
-  card.append(el('div', 'info', ambRef ? `ambience: ${ambRef.url.replace('assets/audio/', '')} | ${ambRef.loopEndS.toFixed(1)} s loop` : 'ambience: none'));
-  const btns = el('div', 'btns');
-  const play = el('button', undefined, 'Play');
-  play.addEventListener('click', () => playBed(play, phase, arenaId));
-  bedButtons.push(play);
-  const stop = el('button', 'stop', 'Stop');
-  stop.addEventListener('click', stopBeds);
-  btns.append(play, stop);
-  card.append(btns);
-  return card;
+function section(title: string, rows: readonly SoundRow[], label: string, open = true): HTMLElement {
+  const d = el('details', 'card');
+  d.open = open;
+  d.append(el('summary', undefined, title));
+  for (const r of rows) d.append(rowEl(r, label));
+  return d;
 }
 
-// ---- the page -----------------------------------------------------------------------------------------------------------------------------
-app.append(el('h2', undefined, 'Music + ambience'));
-app.append(el('p', 'note', 'Each Play runs the real bed director: the arena track and its ambience start together. A new Play crossfades on the bar.'));
-app.append(bedCard('Menu cue (title, mode, after a match)', 'mode', 'docks'));
-app.append(bedCard('Character select', 'charSelect', 'docks'));
-app.append(bedCard('Campaign map', 'campaignMap', 'docks'));
-for (const a of ARENAS) app.append(bedCard(`${a.name} (${a.id})${a.id === 'sanctum' ? ' - final boss arrangement' : ''}`, 'vsIntro', a.id));
+function buildLists(): void {
+  lists.replaceChildren();
+  const def = FIGHTERS[p1Id];
+  const rows = fighterRows(p1Id);
+  const samples = rows.filter((r) => r.status === 'sample').length;
+  lists.append(el('h2', undefined, `${def.name}: every sound (${samples} slots with chosen files)`));
+  lists.append(section(def.name, rows, p1Id));
+  lists.append(el('h2', undefined, 'Global sounds'));
+  lists.append(section('Global sounds', globalRows(), 'global'));
+  lists.append(el('h2', undefined, 'Announcer'));
+  lists.append(section('Announcer lines', voiceRows(), 'voice'));
+}
 
-app.append(el('h2', undefined, 'Global sounds'));
-const globals = el('div', 'card');
-for (const [slot, spec] of Object.entries(GLOBAL_SAMPLES)) globals.append(slotRow(slot, fileCell('global', null, slot, spec)));
-app.append(globals);
-
-app.append(el('h2', undefined, 'Announcer'));
-const voices = el('div', 'card');
-for (const [line, spec] of Object.entries(VOICE_SAMPLES)) voices.append(slotRow(line, fileCell('voice', null, line, spec)));
-app.append(voices);
-
-app.append(el('h2', undefined, 'Characters'));
-const ORDER = ['select', 'confirm', 'exert', 'strikeWhoosh', 'strikeImpact', 'throwGrab', 'throwSlam', 'parry', 'counterImpact', 'clash', 'hurtMaterial', 'hurtVocal', 'koVocal', 'koFall', 'victory'];
-const SPECIALS = ['special', 'special-b', 'special-c'].flatMap((s) => ['charge', 'release', 'contact'].map((p) => `${s}/${p}`));
-for (const id of Object.keys(FIGHTER_SAMPLES).sort()) {
-  const slots = FIGHTER_SAMPLES[id];
-  const d = el('details');
-  d.append(el('summary', undefined, `${id} (${Object.keys(slots).length} slots)`));
-  for (const key of [...ORDER, ...SPECIALS]) {
-    const spec = slots[key];
-    if (spec && spec.length > 0) d.append(slotRow(key, fileCell('sfx', id, key, spec)));
-    else d.append(slotRow(key, null, 'not generated: the game keeps its synth for this slot'));
+// ---- demo -------------------------------------------------------------------------------------------------------------------------------
+demoBtn.addEventListener('click', () => {
+  if (demoRunning) {
+    demoAbort = true;
+    demoBtn.textContent = 'stopping after this step...';
+    return;
   }
-  d.append(slotRow('quickWhoosh', null, 'no sample slot: the game plays its short synth flick'));
-  app.append(d);
-}
-void FIGHTER_SAMPLE_KEY;
+  void (async () => {
+    if (!started) await startAudio();
+    if (busy) return;
+    demoRunning = true;
+    demoAbort = false;
+    demoBtn.textContent = 'Stop demo';
+    ensureBeds();
+    await whenReady([p1Id, p2Id], 8000);
+    await runDemo(stage, p1Id, p2Id, {
+      aborted: () => demoAbort,
+      ensureBeds,
+      log: (line) => {
+        demoLog.textContent = line;
+      },
+      onScheduled: (lines) => showCues('demo', lines),
+    });
+    demoRunning = false;
+    demoBtn.textContent = 'Play demo (about 35 s)';
+  })();
+});
 
-const stopAll = el('button', 'stop', 'Stop music + ambience');
-stopAll.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:9';
-stopAll.addEventListener('click', stopBeds);
-document.body.append(stopAll);
+// ---- audio start + status -----------------------------------------------------------------------------------------------------------------
+async function startAudio(): Promise<void> {
+  if (started) return;
+  started = true;
+  tap.remove();
+  preload([p1Id, p2Id]);
+  applyScene();
+  await sleep(0);
+}
+
+tap.addEventListener('click', () => {
+  void startAudio();
+});
 
 function refreshStatus(): void {
   try {
     const s = (window as unknown as { __standoffAudio?: { stats(): { state?: string; decodedBytes?: number } | null } }).__standoffAudio?.stats();
-    statusEl.textContent = `${lastMsg} | audio ${s?.state ?? '?'} | decoded ${((s?.decodedBytes ?? 0) / 1048576).toFixed(1)} MiB`;
+    const r = readiness([p1Id, p2Id]);
+    statusEl.textContent = `${lastMsg} | audio ${s?.state ?? '?'} | sounds ${r.have}/${r.total} | decoded ${((s?.decodedBytes ?? 0) / 1048576).toFixed(1)} MiB`;
   } catch {
     // display only
   }
 }
-setInterval(refreshStatus, 1000);
+setInterval(refreshStatus, 800);
+
+// ---- boot ---------------------------------------------------------------------------------------------------------------------------------
+stage.setArena(arenaId);
+stage.p1.load(p1Id);
+stage.p2.load(p2Id);
+for (const [k, b] of sceneButtons) b.classList.toggle('on', k === scene.key);
+describeScene();
+buildMoves();
+buildLists();
 refreshStatus();
+
+// A small read-only handle for the page's own checks (no game value: ids, state names, booleans).
+(window as unknown as { __pv?: unknown }).__pv = Object.freeze({
+  scenes: SCENES.map((s) => s.key),
+  fighters: IDS,
+  goScene: (key: string): Promise<void> => goScene(SCENES.find((s) => s.key === key) ?? SCENES[0]),
+  setP1: (id: string): void => setP1(id),
+  setP2: (id: string): void => setP2(id),
+  visible: (side: 'p1' | 'p2'): string | null => stage.fighter(side).visibleKey(),
+  idleRunning: (side: 'p1' | 'p2'): boolean => stage.fighter(side).idleRunning(),
+  demoRunning: (): boolean => demoRunning,
+});

@@ -3,38 +3,123 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>STANDOFF audio preview</title>
+    <title>STANDOFF listening preview</title>
     <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
     <style>
-      :root { color-scheme: dark; }
+      :root { color-scheme: dark; --bg: #100d0b; --card: #1b1612; --line: #3a3027; --ink: #efe6d6; --dim: #9d9181; --gold: #e8b866; --red: #d86a58; --blue: #7fb0e8; --amber: #e0953c; }
       * { box-sizing: border-box; }
-      body { margin: 0; background: #14110f; color: #eee6d8; font: 15px/1.4 system-ui, sans-serif; padding: 12px 12px 80px; max-width: 920px; margin-inline: auto; }
-      h1 { font-size: 20px; margin: 4px 0 2px; }
-      h2 { font-size: 16px; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #4a3f33; color: #e8b866; }
-      .note { color: #a89c8a; font-size: 13px; margin: 2px 0 8px; }
-      #status { position: sticky; top: 0; z-index: 5; background: #14110f; padding: 6px 0; font: 12px ui-monospace, monospace; color: #a89c8a; border-bottom: 1px solid #33291f; }
-      .card, details { background: #1d1813; border: 1px solid #3a3027; border-radius: 8px; margin: 8px 0; padding: 8px 10px; }
-      summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
-      .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 0; border-top: 1px solid #2a221b; }
-      .row:first-of-type { border-top: 0; }
-      .name { flex: 1 1 130px; min-width: 120px; font-weight: 600; }
-      .files { flex: 3 1 260px; display: flex; flex-wrap: wrap; gap: 6px; }
-      .file { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
-      .file small { font: 10.5px ui-monospace, monospace; color: #8f8472; word-break: break-all; }
-      button { font: inherit; min-height: 40px; min-width: 44px; padding: 6px 12px; border-radius: 6px; border: 1px solid #6b5a43; background: #2c241b; color: #f3ead9; cursor: pointer; }
+      html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 'Space Grotesk', system-ui, sans-serif; }
+      body { padding: 8px 10px 60px; max-width: 1500px; margin-inline: auto; }
+      button { font: inherit; color: inherit; min-height: 38px; min-width: 40px; padding: 5px 11px; border-radius: 6px; border: 1px solid #6b5a43; background: #2a2219; cursor: pointer; }
+      button:hover { border-color: var(--gold); }
       button:active { background: #5b4a32; }
-      button.stop { border-color: #8a4a40; }
-      button.on { background: #5b3a2c; border-color: #e8b866; }
-      .none { color: #8f8472; font-style: italic; font-size: 13px; }
-      .bad { color: #ff8a7a; font-size: 12px; }
-      .arena .info { font: 12px ui-monospace, monospace; color: #a89c8a; margin: 2px 0 6px; word-break: break-all; }
-      .arena .btns { display: flex; gap: 8px; }
+      button.on { background: #5b3a2c; border-color: var(--gold); }
+      button:disabled { opacity: .45; cursor: default; }
+      h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin: 12px 0 6px; font-weight: 700; }
+      small, .dim { color: var(--dim); }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+      /* top bar */
+      #bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 4px 0 8px; border-bottom: 1px solid var(--line); }
+      #bar h1 { font: 22px Anton, Impact, sans-serif; letter-spacing: .04em; margin: 0; font-weight: 400; }
+      #status { font: 11.5px 'JetBrains Mono', ui-monospace, monospace; color: var(--dim); }
+
+      /* layout */
+      .pv-main { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(330px, 1fr); gap: 14px; margin-top: 10px; align-items: start; }
+      .pv-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+      /* the stage */
+      .pv-stage { position: relative; width: 100%; max-width: calc((100vh - 150px) * 1.79167); aspect-ratio: 2752 / 1536; margin-inline: auto; overflow: hidden; border-radius: 8px; background: #07080c; box-shadow: 0 0 0 1px var(--line), 0 10px 40px #000a; }
+      .pv-world { position: absolute; inset: 0; }
+      .pv-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: opacity .5s; }
+      .pv-fighter { position: absolute; aspect-ratio: 1 / 1; transform: translate(-50%, -100%); pointer-events: none; }
+      .pv-fighter-inner { position: absolute; inset: 0; }
+      .pv-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom center; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .55)); }
+      .pv-clip { position: absolute; width: auto; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .55)); }
+      .pv-caption { position: absolute; left: 0; right: 0; top: 5%; text-align: center; font: clamp(18px, 4.5vw, 54px) Anton, Impact, sans-serif; letter-spacing: .08em; color: #fff; text-shadow: 0 2px 14px #000, 0 0 3px #000; opacity: 0; transition: opacity .15s; pointer-events: none; }
+      .pv-flash { position: absolute; width: 12%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff 0%, #ffd58a 35%, #ff9a3c00 70%); mix-blend-mode: screen; animation: pv-pop .3s ease-out forwards; pointer-events: none; }
+      @keyframes pv-pop { from { opacity: 1; transform: translate(-50%, -50%) scale(.4); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.5); } }
+      #tap { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #000b; backdrop-filter: blur(3px); cursor: pointer; font: clamp(20px, 4vw, 44px) Anton, Impact, sans-serif; letter-spacing: .1em; }
+      #tap small { font: 13px 'Space Grotesk', system-ui, sans-serif; letter-spacing: 0; }
+
+      /* scenes */
+      #sceneInfo { font: 11.5px 'JetBrains Mono', ui-monospace, monospace; color: var(--dim); margin: 6px 0 4px; min-height: 2.8em; word-break: break-all; }
+      #sceneInfo b { color: var(--gold); font-weight: 600; }
+      .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+      .chips button { min-height: 34px; padding: 3px 9px; font-size: 12.5px; }
+
+      /* pickers */
+      .picks { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: thin; }
+      .pick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; min-width: 62px; max-width: 62px; font-size: 9.5px; line-height: 1.15; text-align: center; }
+      .pick img { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; background: #000; }
+      .pick span { height: 2.3em; overflow: hidden; }
+      .picks.small .pick { min-width: 52px; max-width: 52px; }
+      .picks.small .pick img { width: 36px; height: 36px; }
+
+      /* moves */
+      .moves { display: flex; flex-wrap: wrap; gap: 6px; }
+      .move { display: flex; flex-direction: column; align-items: flex-start; min-height: 40px; padding: 4px 11px; text-align: left; }
+      .move small { font-size: 10px; max-width: 150px; line-height: 1.15; }
+      .row2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      #demoBtn { border-color: var(--gold); background: #3a2a14; font-weight: 700; }
+      #demoLog { font: 11.5px 'JetBrains Mono', ui-monospace, monospace; color: var(--dim); }
+
+      /* mixer */
+      .mixer { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+      .mixer input[type=range] { width: 100%; accent-color: var(--gold); min-height: 28px; }
+      .mixer .v { font: 11.5px 'JetBrains Mono', ui-monospace, monospace; color: var(--dim); min-width: 3.2em; text-align: right; }
+
+      /* cue panel */
+      #cues { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: 11.5px/1.5 'JetBrains Mono', ui-monospace, monospace; min-height: 4em; max-height: 220px; overflow: auto; }
+      #cues .cue { display: grid; grid-template-columns: 5.2em 3.4em 1fr; gap: 6px; }
+      #cues .synth { color: var(--amber); }
+      #cues .bad { color: var(--red); }
+
+      /* sound lists */
+      .lists { margin-top: 12px; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; margin: 6px 0; }
+      .srow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; border-top: 1px solid #2a221b; }
+      .srow:first-child { border-top: 0; }
+      .sname { flex: 0 0 150px; font-weight: 700; font-size: 13px; }
+      .sfiles { flex: 1 1 260px; display: flex; flex-wrap: wrap; gap: 6px; }
+      .sfile { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+      .sfile small { font: 10px 'JetBrains Mono', ui-monospace, monospace; color: var(--dim); word-break: break-all; max-width: 150px; }
+      .tag { font: 10.5px 'JetBrains Mono', ui-monospace, monospace; padding: 1px 6px; border-radius: 9px; border: 1px solid; }
+      .tag.synth { color: var(--amber); border-color: var(--amber); }
+      .tag.silent { color: var(--dim); border-color: var(--dim); }
+      .tag.unhooked { color: var(--blue); border-color: var(--blue); }
+      .tag.note { color: var(--dim); border-color: transparent; padding-left: 0; }
+
+      /* phone landscape: stage left, controls right, both fit the short screen */
+      @media (orientation: landscape) and (max-height: 540px) {
+        body { padding: 4px 6px 40px; }
+        #bar { padding: 0 0 4px; }
+        #bar h1 { font-size: 16px; }
+        .pv-main { grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr); gap: 8px; margin-top: 4px; }
+        .pv-stage { max-width: calc((100vh - 74px) * 1.79167); }
+        .pv-side { max-height: calc(100vh - 44px); overflow-y: auto; padding-right: 4px; }
+        .pick { min-width: 54px; max-width: 54px; }
+        .pick img { width: 38px; height: 38px; }
+        h2 { margin: 6px 0 3px; }
+      }
+      /* portrait / narrow: one column */
+      @media (max-width: 860px) and (orientation: portrait) {
+        .pv-main { grid-template-columns: 1fr; }
+        .pv-stage { max-width: 100%; }
+      }
     </style>
   </head>
   <body>
-    <h1>STANDOFF audio preview</h1>
-    <p class="note">Tap any button to start audio. Samples play through the game's own scheduler, buses and limiter. A row shows the file each button plays.</p>
-    <div id="status">starting...</div>
+    <div id="bar">
+      <h1>STANDOFF LISTENING PREVIEW</h1>
+      <div id="status">starting...</div>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/audio/preview/main.ts"></script>
   </body>
