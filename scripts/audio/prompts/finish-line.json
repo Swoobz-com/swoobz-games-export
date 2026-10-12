@@ -1,0 +1,31 @@
+{
+ "kit": "finish-line",
+ "schemaVersion": 1,
+ "rationale": "Tim's ruling 2026-10-12 (finish line): one extra announcer line, \"Finish it.\", in the SAME stock voice and v4 tag style as the five lines of voice.json (Brian, lowercase delivery tags, calm and certain rather than shouted, clean stop). It is played when a fighter first drops to 1 HP in a round (Tim 2026-10-12, \"doe dit wanneer iemand 1 hp nog heeft\"), never on the blow that ends the match. Text fixed, no digit and no number word (E-L5). 3 takes (seeds and stability varied, text and voice fixed); the objective rank auto-picks one, all three stay on the list page. Kept in its own kit so voice.json keeps exactly its five line ids. Prompt sign-off: delegated to the orchestrator (Tim, 2026-10-05).",
+ "voice": "Brian",
+ "brief": "ORIGINAL announcer delivery, imitating no existing fighting-game announcer: the same low, resonant, commanding male voice as the five lines of voice.json, a short call of two words with a clean stop (no trailing breath, no echo), about 700 ms. Same voice and the same energy every time it plays (RG-C5: the call never scales with a result).",
+ "lines": {
+  "finish": {
+   "text": "[firm, low] Finish it.",
+   "delivery": "low, firm, certain; two plain words, the second falling to a clean stop, not shouted",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 6100,
+     "stability": 0.35,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 6101,
+     "stability": 0.4,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 6102,
+     "stability": 0.45,
+     "similarity_boost": 0.8
+    }
+   ]
+  }
+ }
+}

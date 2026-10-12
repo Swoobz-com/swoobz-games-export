@@ -3,7 +3,7 @@
 import { getAudioEngine } from '../engine';
 import type { CueKind } from '../cues';
 import type { SynthId } from '../synthVoices';
-import { GLOBAL_CANDIDATES, GLOBAL_SAMPLES, SHARED_SAMPLES, UNIVERSAL_HIT_CANDIDATES, VOICE_SAMPLES, VOICE_SET_SAMPLES, type GlobalCandidate, type SampleSpec, type UniversalHitCandidate } from '../manifest';
+import { GLOBAL_CANDIDATES, GLOBAL_SAMPLES, SHARED_SAMPLES, UNIVERSAL_HIT_CANDIDATES, VOICE_CANDIDATES, VOICE_SAMPLES, VOICE_SET_SAMPLES, type GlobalCandidate, type SampleSpec, type UniversalHitCandidate } from '../manifest';
 import { REMOVED_SLOTS, UNIVERSAL_HIT_ACTIVE } from '../universalHit';
 import { PROVIDER_GLOBAL_SLOT, fighterSampleSource, fighterUrls, globalUrls, sampleUrl, universalHitSpecs, voiceUrls, type SampleGroup } from '../sampleBank';
 import { voiceOf, type VoiceKind } from '../voiceMap';
@@ -102,7 +102,7 @@ function slotRow(id: string, slot: FighterSlot): SoundRow {
 export function fighterRows(id: string): SoundRow[] {
   const rows: SoundRow[] = FIGHTER_SLOTS.map((s) => slotRow(id, s));
   if (voiceOf(id) && SHARED_SAMPLES.koFall?.length) {
-    rows.push({ name: 'koFall', kind: 'contact', variants: variantsOf(SHARED_SAMPLES.koFall, 'shared', 'koFall'), status: 'sample', unhooked: true, note: 'shared set; not yet in the game' });
+    rows.push({ name: 'koFall', kind: 'contact', variants: variantsOf(SHARED_SAMPLES.koFall, 'shared', 'koFall'), status: 'sample', unhooked: false, note: 'shared set; the knocked-out body landing (koFall.ts, after the KO call)' });
   }
   return rows;
 }
@@ -132,8 +132,8 @@ export function sharedRows(): SoundRow[] {
     kind: slot ? SLOT_KIND[slot] : 'contact',
     variants: variantsOf(SHARED_SAMPLES[key], 'shared', key),
     status: 'sample' as const,
-    unhooked: slot === null,
-    note: slot === null ? 'not yet in the game' : '',
+    unhooked: false,
+    note: key === 'koFall' ? 'the knocked-out body landing (koFall.ts, after the KO call)' : '',
   }));
 }
 
@@ -162,7 +162,8 @@ export function voiceSetRows(kind: VoiceKind): SoundRow[] {
 }
 
 export function globalRows(): SoundRow[] {
-  const hooked = new Set<string>([...Object.values(PROVIDER_GLOBAL_SLOT), ...GLOBAL_SLOTS]);
+  // uiConfirm / uiBack: gameAudio.ts menuCueFor (Tim 2026-10-12, wire everything)
+  const hooked = new Set<string>([...Object.values(PROVIDER_GLOBAL_SLOT), ...GLOBAL_SLOTS, 'uiConfirm', 'uiBack']);
   return Object.entries(GLOBAL_SAMPLES).map(([slot, spec]) => ({
     name: slot,
     kind: GLOBAL_KIND[slot] ?? 'ui',
@@ -174,14 +175,30 @@ export function globalRows(): SoundRow[] {
 }
 
 export function voiceRows(): SoundRow[] {
-  return Object.entries(VOICE_SAMPLES).map(([line, spec]) => ({
+  const rows: SoundRow[] = Object.entries(VOICE_SAMPLES).map(([line, spec]) => ({
     name: line,
     kind: 'voice' as const,
     variants: variantsOf(spec, 'voice', line),
     status: 'sample' as const,
     unhooked: false,
-    note: '',
+    note: line === 'finish' ? '"Finish it." - the first time in a round a fighter is at 1 HP (gameAudio.ts callsFinishIt)' : '',
   }));
+  // Tim 2026-10-12: every take of the later lines, numbered as generated; the one the game plays is marked
+  for (const line of [...new Set(VOICE_CANDIDATES.map((c) => c.line))]) {
+    const takes = VOICE_CANDIDATES.filter((c) => c.line === line);
+    rows.push({
+      name: `${line} - alle takes`,
+      kind: 'voice',
+      variants: takes.map((c) => {
+        const url = sampleUrl('voicecand', line, c.k);
+        return { label: `#${c.k}${c.variant > 0 ? ' (game)' : ''}`, url, syncMs: c.syncMs, synth: null, file: url.split('/').pop() as string, durMs: c.durMs };
+      }),
+      status: 'sample',
+      unhooked: false,
+      note: takes.map((c) => `#${c.k}: rank ${c.rank ?? '-'}, ${c.durMs} ms, ${c.lufs ?? '-'} LUFS${c.variant > 0 ? ', the game plays this one' : ''}`).join(' | '),
+    });
+  }
+  return rows;
 }
 
 // ---- loading + firing ---------------------------------------------------------------------------------------------------------------------

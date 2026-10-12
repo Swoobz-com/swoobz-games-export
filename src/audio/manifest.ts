@@ -148,8 +148,28 @@ export const GLOBAL_CANDIDATES: readonly GlobalCandidate[] = [
 /** Announcer line -> variants. */
 export const VOICE_SAMPLES: Readonly<Record<string, SampleSpec>> = {
   'fight': [[50.33,736]],
+  'finish': [[26.9,841]],
   'flawless': [[33.21,1147]],
   'ko': [[11.79,1129]],
   'round': [[21.23,846]],
   'victory': [[14.27,961]],
 };
+
+/** Every take of the later announcer lines (Tim 2026-10-12: "Finish it."), numbered k = 1..n as generated; `variant` > 0 marks the take the game plays
+ *  (the best take by the objective rank, scripts/audio/select-finish.mjs), `rank` is that objective rank (1 = best). Read by the list page. */
+export interface VoiceCandidate {
+  readonly line: string;
+  readonly k: number;
+  readonly variant: number;
+  readonly pass: boolean;
+  readonly rank: number | null;
+  readonly syncMs: number;
+  readonly durMs: number;
+  readonly lufs: number | null;
+  readonly tpDb: number | null;
+}
+export const VOICE_CANDIDATES: readonly VoiceCandidate[] = [
+  {"line":"finish","k":1,"variant":0,"pass":true,"rank":3,"syncMs":66.08,"durMs":906,"lufs":-16.6,"tpDb":-3.1},
+  {"line":"finish","k":2,"variant":0,"pass":true,"rank":2,"syncMs":21.65,"durMs":904,"lufs":-16.2,"tpDb":-3.1},
+  {"line":"finish","k":3,"variant":1,"pass":true,"rank":1,"syncMs":26.9,"durMs":841,"lufs":-16.1,"tpDb":-3.1},
+];

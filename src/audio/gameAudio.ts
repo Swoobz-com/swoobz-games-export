@@ -28,6 +28,14 @@
 //   confirm   the view's phase leaving 'charSelect' forward (not Back) sounds that fighter's confirm hook, once.
 // The third hook, the fighter's victory foley, sounds from the provider's existing victory point (playVictory()), not from here.
 //
+// Tim's ruling 2026-10-12 (finish line, wire everything) adds three more derivations from the same view (src/audio/viewCues.ts):
+//   uiConfirm  a menu screen left forward (menuCueFor: 'confirm'), except where a sound already plays (the fighter confirm, the match-entry chime)
+//   uiBack     a menu screen left back (menuCueFor: 'back')
+//   finish     the announcer's "Finish it.": the FIRST time in a round a fighter stands at exactly 1 HP (the view's `oneHp`), right after the
+//              exchange that put them there, i.e. when the phase goes from 'resolve' back to 'picking' (callsFinishIt). A KO ends the round
+//              instead, so the exchange that ends a round never calls it. Both picks of that exchange were locked long before, so it tells
+//              nobody anything a choice could still use; in VS FRIEND both clients derive it from the same match state.
+//
 // The exchange's impact layers do NOT come through here: they are scheduled from the ExchangeConductor's video-anchored beat times
 // by useExchangeAudio (the second, frozen entry on the rule-9 allowlist, closed argument type), because only the conductor knows
 // when a contact frame is on screen. That is a time source, not a value source: its argument is a conductor and two fighter ids.
@@ -37,6 +45,7 @@
 
 import { useEffect, useRef } from 'react';
 import { playPickTick } from './fightAudio';
+import { playFinishIt, playUiBack, playUiConfirm } from './viewCues';
 import { FIGHTER_ID_ATTR, fighterIdFromTileAttr, noteLocalFighter, playFighterConfirm, playFighterSelect } from './fighterCues';
 
 /** The provider's phases (mirrors `Phase` of src/provider/fightProvider.ts; rgc5Audio (d') pins the two equal, both directions).
@@ -64,6 +73,8 @@ export interface AudioView {
   readonly phase: AudioPhase;
   readonly mode: AudioMode | null;
   readonly pickLocked: boolean;
+  /** A fighter stands at exactly 1 HP and neither is down (Tim 2026-10-12, the "Finish it." moment). A flag, never the HP itself. */
+  readonly oneHp: boolean;
 }
 
 /** The ONLY controller fields toAudioView can read (a structural subset of the provider's FightController). */
@@ -71,14 +82,52 @@ export interface AudioSource {
   readonly phase: AudioPhase;
   readonly mode: AudioMode | null;
   readonly playerPick: { readonly locked: boolean };
+  /** The two fighters' HP (the round's hit points, what the HP bars draw). Only `oneHp` leaves this function. */
+  readonly matchState: { readonly p1: { readonly hp: number }; readonly p2: { readonly hp: number } };
 }
 
 /** The frozen key list of AudioView, for the runtime half of the pin. */
-export const AUDIO_VIEW_KEYS = Object.freeze(['phase', 'mode', 'pickLocked'] as const);
+export const AUDIO_VIEW_KEYS = Object.freeze(['phase', 'mode', 'pickLocked', 'oneHp'] as const);
 
-/** Build the closed view from the controller. Copies three primitives; never spreads, never passes the controller on. */
+/** The HP the "Finish it." line waits for. */
+export const FINISH_HP = 1;
+
+/** A fighter at exactly FINISH_HP and neither at 0. */
+export function oneHpOf(p1Hp: number, p2Hp: number): boolean {
+  return (p1Hp === FINISH_HP || p2Hp === FINISH_HP) && p1Hp > 0 && p2Hp > 0;
+}
+
+/** Build the closed view from the controller. Copies three primitives and one derived flag; never spreads, never passes the controller on. */
 export function toAudioView(ctl: AudioSource): AudioView {
-  return { phase: ctl.phase, mode: ctl.mode, pickLocked: ctl.playerPick.locked === true };
+  return { phase: ctl.phase, mode: ctl.mode, pickLocked: ctl.playerPick.locked === true, oneHp: oneHpOf(ctl.matchState.p1.hp, ctl.matchState.p2.hp) };
+}
+
+/** The phases of a round in play. Any other phase ends the round's "Finish it." memory (the next round may call it again). */
+export const ROUND_PLAY_PHASES: readonly AudioPhase[] = Object.freeze(['fightBanner', 'picking', 'reveal', 'resolve'] as const);
+
+/** The "Finish it." moment: back to picking right after an exchange (resolve -> picking), a fighter at 1 HP, not yet called this round. */
+export function callsFinishIt(from: AudioPhase | null, to: AudioPhase, oneHp: boolean, calledThisRound: boolean): boolean {
+  return from === 'resolve' && to === 'picking' && oneHp && !calledThisRound;
+}
+
+/** The phases of a match itself (intro to end). Every other phase is a menu screen. */
+export const MATCH_PHASES: readonly AudioPhase[] = Object.freeze(['vsIntro', 'roundIntro', 'fightBanner', 'picking', 'reveal', 'resolve', 'roundEnd', 'matchEnd'] as const);
+/** The menu screens in their forward order; the wager screen (the one menu phase not listed) is the last step before the match. */
+export const MENU_ORDER: readonly AudioPhase[] = Object.freeze(['title', 'mode', 'campaignMap', 'charSelect'] as const);
+const menuRank = (p: AudioPhase): number => (MENU_ORDER.includes(p) ? MENU_ORDER.indexOf(p) : MENU_ORDER.length);
+const isMenu = (p: AudioPhase): boolean => !MATCH_PHASES.includes(p);
+
+/** Which UI click a phase change sounds: 'confirm' (a menu step forward, or out of the match end onto a menu), 'back' (a menu step back, or out
+ *  of a running match onto a menu), or null. The select screen's forward exit is the fighter's own confirm (confirmsSelection), and entering the
+ *  match from the wager screen has its own chime, so neither gets a click on top. */
+export function menuCueFor(from: AudioPhase | null, to: AudioPhase): 'confirm' | 'back' | null {
+  if (from === null || from === to || !isMenu(to)) return null;
+  if (isMenu(from)) {
+    if (confirmsSelection(from, to)) return null;
+    const d = menuRank(to) - menuRank(from);
+    return d > 0 ? 'confirm' : d < 0 ? 'back' : null;
+  }
+  return from === 'matchEnd' ? 'confirm' : 'back';
 }
 
 /** The UI cues an element may name in a LITERAL `data-sfx` attribute, each a zero-parameter facade call. */
@@ -224,10 +273,21 @@ export function useGameAudio(view: AudioView): void {
   const selecting = view.phase === 'charSelect';
   // WI-6b confirm: the phase LEAVING the select screen forward. The previous phase lives in a ref; it is updated on every phase change.
   const lastPhase = useRef<AudioPhase | null>(null);
+  // Tim 2026-10-12: "Finish it." at most once per round (cleared whenever the phase leaves the round in play)
+  const finishCalled = useRef(false);
   useEffect(() => {
     const from = lastPhase.current;
     lastPhase.current = view.phase;
     if (confirmsSelection(from, view.phase)) playFighterConfirm();
+    const click = menuCueFor(from, view.phase);
+    if (click === 'confirm') playUiConfirm();
+    else if (click === 'back') playUiBack();
+    if (!ROUND_PLAY_PHASES.includes(view.phase)) finishCalled.current = false;
+    if (callsFinishIt(from, view.phase, view.oneHp, finishCalled.current)) {
+      finishCalled.current = true;
+      playFinishIt();
+    }
+    // the phase change is the trigger; oneHp is read as it stands at that change
   }, [view.phase]);
   useEffect(() => {
     if (!selecting || typeof MutationObserver === 'undefined' || typeof document === 'undefined' || !document.body) return undefined;

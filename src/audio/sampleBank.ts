@@ -20,7 +20,7 @@ import type { SynthId } from './synthVoices';
 import { pickSampleVariant } from './variants';
 import { voiceOf, type VoiceKind } from './voiceMap';
 
-export type SampleGroup = 'shared' | VoiceKind | 'global' | 'globalcand' | 'voice' | 'universal';
+export type SampleGroup = 'shared' | VoiceKind | 'global' | 'globalcand' | 'voice' | 'voicecand' | 'universal';
 
 /** The url (relative to the site base) of one variant (1-based) of a slot. `shared` is the set every fighter plays, `male` / `female` the voice
  *  sets, `global` the UI layers, `globalcand` every candidate of the global set (the list page only), `voice` the announcer lines, `universal` the universal-hit candidates (key `hit`, n = the candidate number). */

@@ -21,6 +21,7 @@ import {
   SPECIAL_BEATS,
   UNIVERSAL_SLOTS,
   WARM_SLOTS,
+  FINISH_LINES,
   VOICE_LINES,
   VOICE_TAKES,
 } from './lib/slots.mjs';
@@ -161,6 +162,15 @@ counts.warm = { slots: count(slots, (s) => s.slotId.startsWith('warm/')), candid
 expect('warm globals (Tim 2026-10-12): 15 slots, 45 round-0 candidates', counts.warm, { slots: 15, candidatesRound0: 45 });
 expect('every asset id unique (incl. warm)', new Set(assets.map((a) => a.assetId)).size, assets.length);
 expect('every slot id unique (incl. warm)', new Set(slots.map((s) => s.slotId)).size, slots.length);
+
+// ---- Tim's ruling 2026-10-12 (finish line): the announcer's "Finish it.", added after the F counts and checked on its own ----
+for (const d of FINISH_LINES) {
+  addSlot({ slotId: `announcer/${d.line}`, kind: 'voice', category: 'announcer', batch: 'rest', slot: d.line, cls: 'announcer', variants: 1, candidatesRound0: d.candidatesRound0, maxMs: 1200, sync: 'onset' });
+}
+counts.finishLine = { slots: count(slots, (s) => s.slotId.startsWith('announcer/')), candidatesRound0: sum(slots.filter((s) => s.slotId.startsWith('announcer/')), (s) => s.candidatesRound0) };
+expect('finish line (Tim 2026-10-12): 1 slot, 3 round-0 takes', counts.finishLine, { slots: 1, candidatesRound0: 3 });
+expect('every asset id unique (incl. finish line)', new Set(assets.map((a) => a.assetId)).size, assets.length);
+expect('every slot id unique (incl. finish line)', new Set(slots.map((s) => s.slotId)).size, slots.length);
 
 // ---- positive control: unregistered clip files on disk get NOTHING ----
 const unregistered = [];

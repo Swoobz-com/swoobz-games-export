@@ -103,6 +103,12 @@ function kitEntryFor(slot) {
     if (!e) throw new Error(`no prompt-kit entry for ${slot.slotId}`);
     return e;
   }
+  if (head === 'announcer') {
+    // Tim's ruling 2026-10-12 (finish line): "Finish it." (scripts/audio/prompts/finish-line.json), the same voice as voice.json, charged to the announcer sub-cap
+    const e = kit('finish-line').lines?.[rest[0]];
+    if (!e) throw new Error(`no prompt-kit entry for ${slot.slotId}`);
+    return e;
+  }
   if (slot.category === 'fighter') {
     const k = kit(slot.fighterId);
     const e = rest.length === 1 ? k.slots?.[rest[0]] : k.specials?.[rest.join('/')];

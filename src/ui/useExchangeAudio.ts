@@ -4,7 +4,7 @@
 //   - the TIMES from the conductor: a cue is scheduled ahead on the AudioContext exactly when its beat becomes
 //     binding (`onBeatTimeKnown`, at `beat.perf`; the scheduler maps it through getOutputTimestamp, A6), and a
 //     re-commit moves it through `recommitCue` in the same call that re-arms the visual timer (`onBeatMoved`).
-//     So sound and sight hold one time per beat (A1 invariant); this file never computes a time.
+//     So sound and sight hold one time per beat (A1 invariant); this file computes no beat time (its one offset: the KO fall, src/audio/koFall.ts).
 //   - one exchange = one scheduler scope, keyed by the conductor object: at most one live source per cue id
 //     (dispatch-once), and the returned teardown cancels the scope (stops every source of the exchange that is
 //     scheduled or still sounding) when the effect is torn down: phase change, rematch, unmount, StrictMode re-run.
@@ -21,7 +21,8 @@ import type { FIGHTERS } from '../characters';
 import { getAudioEngine } from '../audio/engine';
 import { contact0BeatId, cuesForPlan, type Cue } from '../audio/cues';
 import { bindSoundset, GLOBAL_SOUNDS } from '../audio/soundsets';
-import type { CueVoice } from '../audio/scheduler';
+import type { CueVoice, ScopeHandle } from '../audio/scheduler';
+import { KO_FALL_KIND, KO_FALL_SLOT, koFallAfterCallMs, koFallVoice } from '../audio/koFall';
 import type { ExchangeConductor } from '../fight/exchangeConductor';
 
 export type FighterId = keyof typeof FIGHTERS;
@@ -33,6 +34,11 @@ export interface ExchangeAudioArgs {
 }
 
 const NOOP = (): void => undefined;
+
+/** The KO fall's own transient scope (src/audio/koFall.ts): the resolve effect's teardown at the roundEnd phase change must not cut a body that
+ *  lands after it. One key for every exchange; each fall has its own cue id. */
+const KO_FALL_SCOPE_KEY: object = Object.freeze({ scope: 'ko-fall' });
+let koFallSeq = 0;
 
 /** Attach the audio consumer to `conductor`. Returns the teardown (cancel every source of this exchange). */
 export function useExchangeAudio(args: ExchangeAudioArgs): () => void {
@@ -52,6 +58,20 @@ export function useExchangeAudio(args: ExchangeAudioArgs): () => void {
     // The first contact (or the clash) as currently bound or predicted: the E-L1 reference for pre-contact layers.
     const contact0Perf = (): number | null => (c0 === null ? null : (conductor.bindingTime(c0) ?? conductor.predictedTime(c0)));
     let live = true;
+    // Tim 2026-10-12 (wire everything): the KO fall rides the KO call beat at a fixed, measured distance (koFall.ts). It follows that beat's
+    // silence and moves; it is NOT cancelled by the teardown below (its own transient scope), since the body may land after the phase change.
+    const fallDefender = conductor.plan.defender === null ? null : conductor.plan.defender === 'p1' ? p1Id : p2Id;
+    let fall: { scope: ScopeHandle; id: string; afterMs: number } | null = null;
+    const scheduleFall = (koCallPerf: number): void => {
+      if (fall !== null || fallDefender === null) return;
+      const afterMs = koFallAfterCallMs(conductor.plan, fallDefender, koCallPerf, contact0Perf());
+      const voice = afterMs === null ? null : koFallVoice();
+      if (afterMs === null || voice === null) return;
+      const fallScope = scheduler.openScope(KO_FALL_SCOPE_KEY, { transient: true });
+      koFallSeq += 1;
+      fall = { scope: fallScope, id: `${KO_FALL_SLOT}#${koFallSeq}`, afterMs };
+      scheduler.scheduleCue(fallScope, fall.id, koCallPerf + afterMs, voice, KO_FALL_KIND, { owner: conductor.plan.defender, slot: `${conductor.plan.defender}:${KO_FALL_SLOT}` });
+    };
     const detach = conductor.addConsumer({
       onBeatTimeKnown: (beat) => {
         // WI-5b-R6: an exchange whose clip never presented a frame within the hold cap is SILENT: its beats bind on the expiry
@@ -68,6 +88,13 @@ export function useExchangeAudio(args: ExchangeAudioArgs): () => void {
             });
           } catch {
             // never let one cue stop the others (the scheduler itself does not throw; this guards the selectors)
+          }
+        }
+        if (beat.kind === 'koCall') {
+          try {
+            scheduleFall(beat.perf);
+          } catch {
+            // the fall never stops the exchange's own cues
           }
         }
       },
@@ -100,6 +127,13 @@ export function useExchangeAudio(args: ExchangeAudioArgs): () => void {
       onBeatSilenced: (beat) => {
         if (!live) return undefined;
         let started = false;
+        if (beat.kind === 'koCall' && fall !== null) {
+          try {
+            scheduler.cancelCue(fall.scope, fall.id);
+          } catch {
+            // the scheduler never throws
+          }
+        }
         for (const cue of byBeat.get(beat.id) ?? []) {
           try {
             if (scheduler.cancelCue(scope, cue.id) === 'leadStarted') started = true;
@@ -116,7 +150,10 @@ export function useExchangeAudio(args: ExchangeAudioArgs): () => void {
       onBeatMoved: (beat, _prev, ctx) => {
         if (!live || conductor.beatSilent(beat.id)) return true; // WI-5c: a silenced beat's fx follow the picture alone
         try {
-          return scheduler.recommitChord(scope, (byBeat.get(beat.id) ?? []).map((cue) => cue.id), beat.perf, ctx?.contact0Perf);
+          const moved = scheduler.recommitChord(scope, (byBeat.get(beat.id) ?? []).map((cue) => cue.id), beat.perf, ctx?.contact0Perf);
+          // the fall keeps its distance to the KO call; if it cannot follow (already sounding), it stays where it is
+          if (moved && beat.kind === 'koCall' && fall !== null) scheduler.recommitCue(fall.scope, fall.id, beat.perf + fall.afterMs);
+          return moved;
         } catch {
           return true; // the scheduler never throws; a broken audio layer never pins the visuals (VS FRIEND)
         }

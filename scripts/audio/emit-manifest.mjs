@@ -45,7 +45,13 @@ const hitGain = fs.existsSync(path.join(ROOT, 'audio-src', 'universal-hit-gain.j
 const warmFile = path.join(ROOT, 'audio-src', 'warm-selection.json');
 const warm = fs.existsSync(warmFile) ? JSON.parse(fs.readFileSync(warmFile, 'utf8')) : null;
 
-for (const d of ['sfx', 'shared', 'vox', 'global', 'globalcand', 'voice', 'music', 'ambience', 'universal']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
+// Tim 2026-10-12 (finish line): the announcer's "Finish it." comes from audio-src/finish-selection.json (scripts/audio/select-finish.mjs: the objective
+// rank's best take). The chosen take ships as voice/<line>-1 (VOICE_SAMPLES); ALL takes are copied to voicecand/<line>-<k> (k = take number + 1) and listed
+// in VOICE_CANDIDATES, so the list page plays every one. Absent file = no finish line (the game's call stays silent, logged no-asset).
+const finishFile = path.join(ROOT, 'audio-src', 'finish-selection.json');
+const finish = fs.existsSync(finishFile) ? JSON.parse(fs.readFileSync(finishFile, 'utf8')) : null;
+
+for (const d of ['sfx', 'shared', 'vox', 'global', 'globalcand', 'voice', 'voicecand', 'music', 'ambience', 'universal']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
 
 let files = 0;
 let bytes = 0;
@@ -175,6 +181,24 @@ const UNIVERSAL = [...universal.candidates].sort((a, b) => a.number - b.number).
   };
 });
 
+const VOICE_CANDS = [];
+if (finish) {
+  for (const [line, f] of Object.entries(finish.lines)) {
+    if (f.chosen.length) {
+      f.chosen.forEach((c, i) => {
+        if (c.variant !== i + 1) throw new Error(`finish ${line}: variant ${c.variant} at position ${i + 1}`);
+        put(`announcer/${line}`, c, `voice/${line}-${i + 1}`);
+      });
+      VOICES[line] = f.chosen.map((c) => [num(c.syncMs), Math.round(c.durMs)]);
+    }
+    for (const c of f.candidates) {
+      put(`announcer/${line}#${c.cand}`, c, `voicecand/${line}-${c.cand + 1}`);
+      const variant = f.chosen.find((x) => x.cand === c.cand)?.variant ?? 0;
+      VOICE_CANDS.push({ line, k: c.cand + 1, variant, pass: c.pass, rank: c.rank, syncMs: num(c.syncMs), durMs: Math.round(c.durMs), lufs: c.lufs, tpDb: c.tp });
+    }
+  }
+}
+
 const sortObj = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
 const lines = (obj, ind) => Object.entries(sortObj(obj)).map(([k, v]) => `${ind}'${k}': ${JSON.stringify(v)},`);
 
@@ -249,6 +273,23 @@ const manifest = [
   'export const VOICE_SAMPLES: Readonly<Record<string, SampleSpec>> = {',
   ...lines(VOICES, '  '),
   '};',
+  '',
+  '/** Every take of the later announcer lines (Tim 2026-10-12: "Finish it."), numbered k = 1..n as generated; `variant` > 0 marks the take the game plays',
+  ' *  (the best take by the objective rank, scripts/audio/select-finish.mjs), `rank` is that objective rank (1 = best). Read by the list page. */',
+  'export interface VoiceCandidate {',
+  '  readonly line: string;',
+  '  readonly k: number;',
+  '  readonly variant: number;',
+  '  readonly pass: boolean;',
+  '  readonly rank: number | null;',
+  '  readonly syncMs: number;',
+  '  readonly durMs: number;',
+  '  readonly lufs: number | null;',
+  '  readonly tpDb: number | null;',
+  '}',
+  'export const VOICE_CANDIDATES: readonly VoiceCandidate[] = [',
+  ...VOICE_CANDS.map((c) => `  ${JSON.stringify(c)},`),
+  '];',
   '',
 ].join('\n');
 fs.writeFileSync(path.join(ROOT, 'src', 'audio', 'manifest.ts'), manifest);

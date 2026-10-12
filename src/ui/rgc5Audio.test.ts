@@ -712,11 +712,15 @@ interface ClosedAudioView {
   readonly phase: ProviderPhase;
   readonly mode: ProviderMode | null;
   readonly pickLocked: boolean;
+  // Tim 2026-10-12 (the "Finish it." line): one derived FLAG (a fighter at exactly 1 HP), never the HP number itself
+  readonly oneHp: boolean;
 }
 interface ClosedAudioSource {
   readonly phase: ProviderPhase;
   readonly mode: ProviderMode | null;
   readonly playerPick: { readonly locked: boolean };
+  // the round's hit points only (what the HP bars draw); no other field of the match state can be named
+  readonly matchState: { readonly p1: { readonly hp: number }; readonly p2: { readonly hp: number } };
 }
 
 describe("rgc5 (d'): toAudioView / AudioView, the UI's only door to sound (WI-5b-R4)", () => {
@@ -729,7 +733,7 @@ describe("rgc5 (d'): toAudioView / AudioView, the UI's only door to sound (WI-5b
     expectTypeOf<AudioMode>().toEqualTypeOf<ProviderMode>();
     expectTypeOf<Parameters<typeof toAudioView>>().toEqualTypeOf<[AudioSource]>();
     expectTypeOf<ReturnType<typeof toAudioView>>().toEqualTypeOf<AudioView>();
-    expectTypeOf<keyof AudioView>().toEqualTypeOf<'phase' | 'mode' | 'pickLocked'>();
+    expectTypeOf<keyof AudioView>().toEqualTypeOf<'phase' | 'mode' | 'pickLocked' | 'oneHp'>();
     expectTypeOf<HasBigint<AudioView>>().toEqualTypeOf<false>();
     expectTypeOf<HasBigint<AudioSource>>().toEqualTypeOf<false>();
     // the provider's controller is accepted structurally (the FE call compiles) although the parameter type cannot NAME a money field
@@ -741,19 +745,22 @@ describe("rgc5 (d'): toAudioView / AudioView, the UI's only door to sound (WI-5b
     expectTypeOf<AudioView & { multBps: number }>().toEqualTypeOf<ClosedAudioView>();
     // @ts-expect-error a source that could read the balance is not the closed source
     expectTypeOf<AudioSource & { balanceLamports: bigint }>().toEqualTypeOf<ClosedAudioSource>();
-    expect(AUDIO_VIEW_KEYS).toEqual(['phase', 'mode', 'pickLocked']);
+    expect(AUDIO_VIEW_KEYS).toEqual(['phase', 'mode', 'pickLocked', 'oneHp']);
   });
 
-  it('runtime: toAudioView copies exactly the three keys, whatever money the controller carries, and no value is a bigint', () => {
-    const ctl = { phase: 'charSelect', mode: 'cpu', playerPick: { locked: false, move: null }, stakeLamports: 25_000_000n, balanceLamports: 10n ** 9n, receipt: { payout: 1n } } as const;
+  it('runtime: toAudioView copies exactly the four keys, whatever money the controller carries, and no value is a bigint', () => {
+    const ctl = { phase: 'charSelect', mode: 'cpu', playerPick: { locked: false, move: null }, matchState: { p1: { hp: 3, roundsWon: 0 }, p2: { hp: 1, roundsWon: 1 } }, stakeLamports: 25_000_000n, balanceLamports: 10n ** 9n, receipt: { payout: 1n } } as const;
     const v = toAudioView(ctl);
     expect(Object.keys(v).sort()).toEqual([...AUDIO_VIEW_KEYS].sort());
-    expect(v).toEqual({ phase: 'charSelect', mode: 'cpu', pickLocked: false });
+    expect(v).toEqual({ phase: 'charSelect', mode: 'cpu', pickLocked: false, oneHp: true });
     expect(Object.values(v).some((x) => typeof x === 'bigint')).toBe(false);
     expect(JSON.stringify(v)).not.toMatch(/stake|balance|receipt|payout/i);
     // the view is a fresh object: it never hands the controller (or a reference into it) on
     expect(v).not.toBe(ctl);
-    expect(toAudioView({ phase: 'picking', mode: null, playerPick: { locked: true } })).toEqual({ phase: 'picking', mode: null, pickLocked: true });
+    const hp = (p1: number, p2: number) => ({ p1: { hp: p1 }, p2: { hp: p2 } });
+    expect(toAudioView({ phase: 'picking', mode: null, playerPick: { locked: true }, matchState: hp(3, 3) })).toEqual({ phase: 'picking', mode: null, pickLocked: true, oneHp: false });
+    // the flag: exactly 1 HP on either side, and nobody down (a KO is never the "Finish it." moment)
+    expect([hp(1, 3), hp(3, 1), hp(1, 1), hp(2, 3), hp(1, 0), hp(0, 1), hp(2, 2)].map((m) => toAudioView({ phase: 'picking', mode: 'cpu', playerPick: { locked: false }, matchState: m }).oneHp)).toEqual([true, true, true, false, false, false, false]);
   });
 
   // WI-5b-R5 ruling 3: the tick is derived from the SAME state that renders the visible highlight (the tile's class), never from aria-pressed

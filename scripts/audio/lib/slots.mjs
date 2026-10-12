@@ -82,6 +82,11 @@ export const WARM_SLOTS = GLOBAL_SLOTS.map((d) => ({ ...d, keep: d.variants, var
 export const VOICE_LINES = ['round', 'fight', 'ko', 'flawless', 'victory'];
 export const VOICE_TAKES = 10; // spec F: "about 10 takes per line"
 
+/** Tim's ruling 2026-10-12 (finish line): one extra announcer line, "Finish it." (prompt kit scripts/audio/prompts/finish-line.json, the same voice
+ *  as voice.json). Generated AFTER the r3.1 F plan was frozen, so it is NOT an F asset: plan.mjs adds it after the F count checks, with its own check.
+ *  Slot id `announcer/<line>`, category `announcer`, batch `rest`, 3 round-0 takes; the objective rank auto-picks one (select.mjs). */
+export const FINISH_LINES = [{ line: 'finish', candidatesRound0: 3 }];
+
 /** 10 arenas (src/arenas/arenas.ts) + 3 calm cues. */
 export const ARENAS = ['docks', 'torii', 'bamboo', 'snowfang', 'kawa', 'shrine', 'pagoda', 'gorge', 'moat', 'sanctum'];
 export const MUSIC_CUES = ['menu', 'select', 'map', ...ARENAS.map((a) => `arena-${a}`)];
