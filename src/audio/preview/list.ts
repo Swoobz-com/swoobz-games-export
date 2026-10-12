@@ -1,12 +1,15 @@
 // The "only the sounds" page (audio-list.html): every audio file of the game in one list, to listen through and mark the ones that do not fit.
-// Preview-only: nothing in the game imports this. It plays the files through a plain Audio element (no game scheduler, no mixing) so what you
-// hear is the raw file. Marks live in localStorage; "kopieer lijst" copies the marked rows as plain text.
+// Preview-only: nothing in the game imports this. It plays the files through a plain Audio element (no game scheduler, no mixing). The element is routed
+// through Web Audio: [gain for the row's gainDb] -> the game's tone stage (createToneStage, the same constants) -> out, for the rows that sit on the sfx / ui
+// bus in the game (shared, global, universal hit); voice, announcer, music and ambience bypass it, as in the game. The bar toggle switches between
+// "zoals in de game (gefilterd)" and "ruw bestand" (no gain, no filter). Marks live in localStorage; "kopieer lijst" copies the marked rows as plain text.
 // Sections (Tim's ruling 2026-10-11, one shared set): Shared combat, Male voice, Female voice, Global, Announcer, Music, Ambience. Every shared / voice
 // row carries its SOURCE: the fighter whose generated candidate the file is (sampleSources.ts), so a sound that does not fit can be traced to its origin.
 import { ARENAS } from '../../arenas/arenas';
 import { FIGHTERS } from '../../characters';
 import { AMBIENCE_LOOPS, MUSIC_LOOPS, type LoopRef } from '../loops';
 import { m4aOf } from '../sampleBank';
+import { createToneStage } from '../webAudioBackend';
 import { BASE, el, sleep } from './dom';
 import { VOICE_MAP } from '../voiceMap';
 import { SAMPLE_SOURCES } from './sampleSources';
@@ -63,6 +66,8 @@ interface Item {
   readonly file: string;
   readonly source: string; // which fighter's candidate the file is ('' for a file with no fighter source)
   readonly url: string; // relative to the site base
+  readonly tone: boolean; // the game sends this row through the tone stage (sfx / ui bus)
+  readonly gainDb: number; // the fixed per-file gain the game applies (the universal hit candidates); 0 for every other row
   readonly rowEl: HTMLElement;
   readonly btn: HTMLButtonElement;
   readonly mark: HTMLInputElement;
@@ -86,6 +91,41 @@ let volume = 0.8;
 let runId = 0;
 let finishClip: ((r: ClipResult) => void) | null = null;
 let currentItem: Item | null = null;
+let gameMix = true; // true: "zoals in de game (gefilterd)", false: "ruw bestand"
+
+// ---- web audio graph (built once, on the first click: the autoplay rule) ---------------------------------------------------------------------
+interface Graph {
+  readonly ctx: AudioContext;
+  readonly gain: GainNode;
+  readonly toneIn: AudioNode;
+}
+let graph: Graph | null = null;
+let graphFailed = false;
+
+function ensureGraph(): Graph | null {
+  if (graph || graphFailed) return graph;
+  try {
+    const ctx = new AudioContext();
+    const gain = ctx.createGain();
+    const toneIn = createToneStage(ctx, ctx.destination);
+    ctx.createMediaElementSource(player).connect(gain);
+    gain.connect(ctx.destination);
+    graph = { ctx, gain, toneIn };
+  } catch {
+    graphFailed = true; // no Web Audio: the page falls back to the plain element (raw file)
+  }
+  return graph;
+}
+
+/** Point the graph at one row: its gainDb and the tone stage or not, per the toggle. Works mid-clip too. */
+function route(item: Item | null): void {
+  const g = graph;
+  if (!g) return;
+  const filtered = gameMix && item !== null && item.tone;
+  g.gain.gain.value = gameMix && item ? 10 ** (item.gainDb / 20) : 1;
+  g.gain.disconnect();
+  g.gain.connect(filtered ? g.toneIn : g.ctx.destination);
+}
 
 type ClipResult = 'ended' | 'error' | 'skipped' | 'stopped';
 
@@ -123,6 +163,11 @@ function setPlayingUi(item: Item, on: boolean): void {
 /** Play one file; resolves when it ended, failed, was skipped or was stopped. Starting a clip ends the one before it. */
 function startClip(item: Item): Promise<ClipResult> {
   finishClip?.('stopped');
+  const g = ensureGraph();
+  if (g) {
+    route(item);
+    void g.ctx.resume().catch(() => undefined);
+  }
   return new Promise<ClipResult>((resolve) => {
     let triedM4a = false;
     const done = (r: ClipResult): void => {
@@ -254,7 +299,7 @@ function sourceOf(url: string): string {
   return `${r[0]} · ${r[1]}${take}`;
 }
 
-function addItem(sec: Section, body: HTMLElement, c: { owner: string; ownerName: string; slot: string; variant: string; doc: string; file: string; url: string; durMs: number; source: string; tags: readonly [string, string][] }): void {
+function addItem(sec: Section, body: HTMLElement, c: { owner: string; ownerName: string; slot: string; variant: string; doc: string; file: string; url: string; durMs: number; source: string; tags: readonly [string, string][]; tone?: boolean; gainDb?: number }): void {
   const id = `${c.owner}/${slug(c.slot)}/${c.variant}`;
   const rowEl = el('div', 'item');
   const btn = el('button', 'play', '▶');
@@ -276,7 +321,7 @@ function addItem(sec: Section, body: HTMLElement, c: { owner: string; ownerName:
   rowEl.append(btn, label, src, file, dur, markLabel);
   rowEl.dataset.id = id;
   rowEl.dataset.url = c.url;
-  const item: Item = { id, text: id, file: c.file, source: c.source, url: c.url, rowEl, btn, mark };
+  const item: Item = { id, text: id, file: c.file, source: c.source, url: c.url, tone: c.tone ?? false, gainDb: c.gainDb ?? 0, rowEl, btn, mark };
   btn.addEventListener('click', () => {
     if (currentItem === item) {
       stopAll();
@@ -325,12 +370,12 @@ function newSection(nav: HTMLElement, key: string, title: string, sub: string, p
   return { sec, body };
 }
 
-function fillRows(sec: Section, body: HTMLElement, owner: string, ownerName: string, rows: readonly SoundRow[]): void {
+function fillRows(sec: Section, body: HTMLElement, owner: string, ownerName: string, rows: readonly SoundRow[], tone = false): void {
   for (const row of rows) {
     row.variants.forEach((v, i) => {
       if (!v.url) return;
       const tags: [string, string][] = row.unhooked ? [['unhooked', 'not yet in the game']] : [];
-      addItem(sec, body, { owner, ownerName, slot: row.name, variant: String(i + 1), doc: describe(row.name), file: v.file, url: v.url, durMs: v.durMs, source: sourceOf(v.url), tags });
+      addItem(sec, body, { owner, ownerName, slot: row.name, variant: String(i + 1), doc: describe(row.name), file: v.file, url: v.url, durMs: v.durMs, source: sourceOf(v.url), tags, tone });
     });
   }
 }
@@ -392,7 +437,19 @@ function build(): void {
     saveMarks();
     refreshMarks();
   });
-  row1.append(stop, next, volLabel, countEl, copy, clear);
+  const mixLabel = el('label', 'mixtoggle');
+  const mix = el('input');
+  mix.type = 'checkbox';
+  mix.checked = gameMix;
+  const mixText = el('span', undefined, 'zoals in de game (gefilterd)');
+  mix.addEventListener('change', () => {
+    gameMix = mix.checked;
+    mixText.textContent = gameMix ? 'zoals in de game (gefilterd)' : 'ruw bestand';
+    route(currentItem);
+  });
+  mixLabel.title = 'aan: de tooncurve en de vaste gain van de game; uit: het ruwe bestand';
+  mixLabel.append(mix, mixText);
+  row1.append(stop, next, volLabel, mixLabel, countEl, copy, clear);
   nowEl = el('div', 'now mono');
   const nav = el('nav', 'nav');
   bar.append(row1, nowEl, nav);
@@ -414,13 +471,13 @@ function build(): void {
       ['meas', `${c.lufsM} LUFS-M`],
       ['meas', `rank ${c.rank}`],
     ];
-    addItem(uh.sec, uh.body, { owner: 'universal', ownerName: 'Hit', slot: `#${c.n}`, variant: String(c.n), doc: `"${c.hint}", decay ${c.decayMs} ms, onset ${c.syncMs} ms`, file: url.split('/').pop() as string, url, durMs: c.durMs, source: c.hint, tags });
+    addItem(uh.sec, uh.body, { owner: 'universal', ownerName: 'Hit', slot: `#${c.n}`, variant: String(c.n), doc: `"${c.hint}", decay ${c.decayMs} ms, onset ${c.syncMs} ms`, file: url.split('/').pop() as string, url, durMs: c.durMs, source: c.hint, tags, tone: true, gainDb: c.gainDb });
   }
   finishSection(main, uh.sec);
 
   // the shared set, then the two voice sets
   const sh = newSection(nav, 'shared', 'Shared combat', 'one set for all 12 fighters: blows, whooshes, foley, specials, select, confirm, victory (3 variants each)', null);
-  fillRows(sh.sec, sh.body, 'shared', 'Shared', sharedRows());
+  fillRows(sh.sec, sh.body, 'shared', 'Shared', sharedRows(), true);
   finishSection(main, sh.sec);
 
   for (const kind of ['male', 'female'] as const) {
@@ -435,7 +492,7 @@ function build(): void {
 
   // global, announcer
   const g = newSection(nav, 'global', 'Global sounds', 'UI, banners, stings and sweep layers shared by every fighter', null);
-  fillRows(g.sec, g.body, 'global', 'global', globalRows());
+  fillRows(g.sec, g.body, 'global', 'global', globalRows(), true);
   finishSection(main, g.sec);
 
   const v = newSection(nav, 'announcer', 'Announcer', 'the voice lines', null);
