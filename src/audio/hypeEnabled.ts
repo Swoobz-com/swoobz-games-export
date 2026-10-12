@@ -19,6 +19,27 @@ export const HYPE_ENABLED = Object.freeze({
   koBoom: false,
   /** LEFT OUT 2026-10-12: 0 of 5 passed (4 above the 4 kHz limit, 1 with a late transient). The six current hits keep rotating. */
   hit: false,
+  /** ROUND b/c 2026-10-12 (Tim: "het geluid zelf klinkt heel gek"; the round-0 SFX measured as near-pure sine tones). Real drums / wood / foley,
+   *  behind the sine screen in scripts/audio/hype.mjs. ON = shipped and playing; the four below passed. */
+  /** The cursor as a real knuckle-on-wood knock (replaces `cursor` while on; `cursor` stays as the fallback). */
+  rimKnock: true,
+  /** FIGHT!: a taiko + brass hit instead of the old fightBanner tone. */
+  taikoFight: true,
+  /** ROUND ONE..FINAL ROUND: the same taikoFight hit under the call, instead of the old roundBanner tone (needs taikoFight on). */
+  taikoFightOnRound: true,
+  /** LEFT OUT 2026-10-12 (round b/c): no candidate passed the sine screen / clipping / tone / transient rules. The current sound stays. */
+  cursorKnock: false,
+  pickTaiko: false,
+  taikoPick: false,
+  roundHit: false,
+  taikoRound: false,
+  riseFight: false,
+  drumRoll: false,
+  fightSlam: false,
+  tick: false,
+  woodTick: false,
+  heartbeat: false,
+  hitBody: false,
   /** The shouted round calls: ROUND ONE / TWO / THREE / FOUR and FINAL ROUND (one switch each). */
   round1: true,
   round2: true,
@@ -58,3 +79,13 @@ export const HYPE_ENABLED = Object.freeze({
 } as const satisfies Record<string, boolean>);
 
 export type HypeSlot = keyof typeof HYPE_ENABLED;
+
+/** THE MIX SWITCHES (round b, Tim 2026-10-12 "de geluiden blenden niet goed in"), so each blend change can be A/B'd on its own:
+ *  duckDryHold  a hype file holds the bed duck for its OWN dry part only (hypeManifest.ts `duckMs`: a call's speech, a slam's body) instead of the
+ *               whole file; measured before: the bed sat 6-12 dB down for 6.6 s straight from the pick to 1.3 s into picking.
+ *  sfxRoom      a light shared room on the sfx + ui buses (webAudioBackend.ts ROOM_*), so the dry SFX sit in a space next to the announcer's hall.
+ *  Module consts; nothing here can see the match. */
+export const HYPE_MIX = Object.freeze({
+  duckDryHold: true,
+  sfxRoom: true,
+} as const satisfies Record<string, boolean>);

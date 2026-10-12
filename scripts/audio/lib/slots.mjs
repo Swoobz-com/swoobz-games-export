@@ -114,6 +114,23 @@ export const HYPE_SLOTS = [
   { slot: 'vsSlam', variants: 1, cls: 'fanfare', durS: 3, maxMs: 3600, sync: 'onset', candidatesRound0: 5 },
   { slot: 'koBoom', variants: 1, cls: 'fanfare', durS: 3, maxMs: 3600, sync: 'onset', candidatesRound0: 5 },
   { slot: 'hit', variants: 1, cls: 'impact', durS: 0.7, maxMs: 1000, sync: 'onset', candidatesRound0: 5 },
+  // ROUND 2026-10-12b (Tim: "het geluid zelf klinkt heel gek", "het aftellen ... helemaal niks"): real drums / wood / foley instead of sine tones,
+  // and the match start built up (roundHit under ROUND ONE, riseFight into FIGHT, fightSlam on FIGHT, tick + heartbeat on the shot clock).
+  { slot: 'cursorKnock', variants: 1, cls: 'select', durS: 0.5, maxMs: 900, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'pickTaiko', variants: 1, cls: 'fanfare', durS: 1.5, maxMs: 2600, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'roundHit', variants: 1, cls: 'fanfare', durS: 1.5, maxMs: 2600, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'riseFight', variants: 1, cls: 'fanfare', durS: 1.5, maxMs: 2200, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'fightSlam', variants: 1, cls: 'fanfare', durS: 1.5, maxMs: 2200, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'tick', variants: 1, cls: 'uiTick', durS: 0.5, maxMs: 700, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'heartbeat', variants: 1, cls: 'select', durS: 0.8, maxMs: 1000, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'hitBody', variants: 1, cls: 'impact', durS: 0.7, maxMs: 1000, sync: 'onset', candidatesRound0: 6 },
+  // ROUND c (same day): round b came back sine-dominated; the same jobs described as plain foley in natural words (prompts/hype.json rationale).
+  { slot: 'woodTick', variants: 1, cls: 'uiTick', durS: 0.5, maxMs: 700, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'rimKnock', variants: 1, cls: 'select', durS: 0.5, maxMs: 900, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'taikoRound', variants: 1, cls: 'fanfare', durS: 1.5, maxMs: 2600, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'taikoFight', variants: 1, cls: 'fanfare', durS: 1.5, maxMs: 2200, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'taikoPick', variants: 1, cls: 'fanfare', durS: 1.5, maxMs: 2600, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'drumRoll', variants: 1, cls: 'fanfare', durS: 1.5, maxMs: 2200, sync: 'onset', candidatesRound0: 4 },
 ];
 /** The hype announcer lines: line id -> takes. maxMs is the raw (pre-reverb) length ceiling post.mjs checks. */
 export const HYPE_LINE_MAX_MS = 4000; // the IR names run 3.0-3.7 s shouted ("I.R. Fifty-Six, Lion Serpent wins!")

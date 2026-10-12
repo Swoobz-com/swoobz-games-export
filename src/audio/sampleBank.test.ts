@@ -94,7 +94,7 @@ describe('sampleBank', () => {
     const tick = providerVoice('pickTick');
     expect(typeof tick).toBe('object');
     // the hype pass (Tim 2026-10-12): the cursor move replaces the tick while it ships and is switched on (hypeEnabled.ts)
-    expect((tick as { url: string }).url).toMatch(hypeActive('cursor') ? /hype\/cursor-\d\.opus$/ : /global\/pickTick-1\.opus$/);
+    expect((tick as { url: string }).url).toMatch(hypeActive('rimKnock') ? /hype\/rimKnock-\d+\.opus$/ : hypeActive('cursor') ? /hype\/cursor-\d\.opus$/ : /global\/pickTick-1\.opus$/); // round c: the knock on wood first
     expect(providerVoice('strike')).toBe('strike');
     const line = announcerVoice('fight') as { url: string; fallback: unknown };
     expect(line.url).toMatch(hypeActive('fight') ? /hype\/fight-\d\.opus$/ : /voice\/fight-1\.opus$/);

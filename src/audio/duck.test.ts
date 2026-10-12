@@ -1,4 +1,4 @@
-// Ducking (spec §D): the profile table, the 15 ms attack / 350 ms release trapezoids, and the exact merge of overlapping ducks.
+// Ducking (spec §D): the profile table, the 15 ms attack / 500 ms release trapezoids (round b, Tim 2026-10-12: release 350 -> 500 ms, line -6 -> -8 dB), and the exact merge of overlapping ducks.
 import { describe, expect, it } from 'vitest';
 import { CUE_KINDS, EVENT_PROFILE, type DuckProfile } from './cues';
 import { BANNER_SYNTHS, combineDuck, DUCK_ATTACK_S, DUCK_PROFILES, DUCK_RELEASE_S, duckEnvelope, duckProfileFor, envelopeAt, type DuckPoint } from './duck';
@@ -8,9 +8,9 @@ const dbOf = (g: number): number => 20 * Math.log10(g);
 const PROFILES = Object.keys(DUCK_PROFILES) as DuckProfile[];
 
 describe('the duck table (spec §D)', () => {
-  it('attack 15 ms, release 350 ms', () => {
+  it('attack 15 ms, release 500 ms', () => {
     expect(DUCK_ATTACK_S).toBe(0.015);
-    expect(DUCK_RELEASE_S).toBe(0.35);
+    expect(DUCK_RELEASE_S).toBe(0.5);
   });
 
   it('depths and holds equal the spec table, frozen', () => {
@@ -18,7 +18,7 @@ describe('the duck table (spec §D)', () => {
     expect(t('clash')).toEqual([-6, -4, 200]);
     expect(t('ko')).toEqual([-9, 0, 800]);
     expect(t('banner')).toEqual([-3, 0, null]);
-    expect(t('line')).toEqual([-6, 0, null]);
+    expect(t('line')).toEqual([-8, 0, null]);
     expect(t('sting')).toEqual([-12, 0, null]);
     expect(PROFILES.sort()).toEqual(['banner', 'clash', 'ko', 'line', 'sting']);
     expect(Object.isFrozen(DUCK_PROFILES)).toBe(true);
@@ -57,17 +57,17 @@ describe('the duck table (spec §D)', () => {
 });
 
 describe('duckEnvelope: one trapezoid per bed, FULL at the cue onset', () => {
-  it('clash at 10 s: music -6 dB, ambience -4 dB, 15 ms attack ending at the onset, 200 ms hold, 350 ms release', () => {
+  it('clash at 10 s: music -6 dB, ambience -4 dB, 15 ms attack ending at the onset, 200 ms hold, 500 ms release', () => {
     const e = duckEnvelope('clash', 10);
     expect(e.music).toHaveLength(4);
     expect(e.music[0]).toEqual({ t: 10 - 0.015, gain: 1 });
     expect(e.music[1].t).toBe(10);
     expect(dbOf(e.music[1].gain)).toBeCloseTo(-6, 9);
     expect(e.music[2]).toEqual({ t: 10.2, gain: e.music[1].gain });
-    expect(e.music[3].t).toBeCloseTo(10.55, 9);
+    expect(e.music[3].t).toBeCloseTo(10.7, 9);
     expect(e.music[3].gain).toBe(1);
     expect(dbOf(e.ambience[1].gain)).toBeCloseTo(-4, 9);
-    expect(e.endCtx).toBeCloseTo(10.55, 9);
+    expect(e.endCtx).toBeCloseTo(10.7, 9);
   });
 
   it('ko: music -9 dB for the 800 ms KO zoom hold; no ambience duck at all', () => {
@@ -77,12 +77,12 @@ describe('duckEnvelope: one trapezoid per bed, FULL at the cue onset', () => {
     expect(e.ambience).toEqual([]);
   });
 
-  it('banner / line / sting hold for the cue\'s OWN length (the hold of a fixed voice), at -3 / -6 / -12 dB', () => {
-    for (const [p, db] of [['banner', -3], ['line', -6], ['sting', -12]] as const) {
+  it('banner / line / sting hold for the cue\'s OWN length (the hold of a fixed voice), at -3 / -8 / -12 dB', () => {
+    for (const [p, db] of [['banner', -3], ['line', -8], ['sting', -12]] as const) {
       const e = duckEnvelope(p, 5, 0.82);
       expect(dbOf(e.music[1].gain)).toBeCloseTo(db, 9);
       expect(e.music[2].t - e.music[1].t).toBeCloseTo(0.82, 9);
-      expect(e.endCtx).toBeCloseTo(5 + 0.82 + 0.35, 9);
+      expect(e.endCtx).toBeCloseTo(5 + 0.82 + 0.5, 9);
     }
   });
 
@@ -168,7 +168,7 @@ describe('combineDuck: the pointwise MINIMUM of several envelopes, exact', () =>
     expect(c[0].t).toBe(10.3);
     expect(c[0].gain).toBeCloseTo(e[1].gain, 12);
     expect(c[c.length - 1].gain).toBe(1);
-    expect(c[c.length - 1].t).toBeCloseTo(10 + 0.8 + 0.35, 9);
+    expect(c[c.length - 1].t).toBeCloseTo(10 + 0.8 + 0.5, 9);
   });
 
   it('nothing to duck (no envelope, all finished, empty) yields no points', () => {

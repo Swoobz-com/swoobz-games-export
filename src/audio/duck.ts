@@ -2,14 +2,15 @@
 //
 // Music and ambience sit UNDER the cues that matter: a clash, the KO, a banner, an announcer line, a victory or defeat sting. A duck is
 // a fixed trapezoid on the linear gain of the music (and ambience) duck stage: an ATTACK of 15 ms down to the profile's depth, a HOLD,
-// then a RELEASE of 350 ms back to unity. The attack is placed so the duck is FULL at the cue's onset (the ramp starts 15 ms before the
+// then a RELEASE of 500 ms back to unity (350 ms until round b, Tim 2026-10-12 "de geluiden blenden niet goed in": with the shorter hold of a hype
+// file, duckHold.ts, the bed now comes back between calls, and 500 ms brings it back smoothly under the call's hall tail). The attack is placed so the duck is FULL at the cue's onset (the ramp starts 15 ms before the
 // cue is heard), so the bed never masks the first transient.
 //
 //   profile   music   ambience  hold
 //   clash     -6 dB   -4 dB     200 ms
 //   ko        -9 dB    -        800 ms (the KO zoom hold)
 //   banner    -3 dB    -        the banner's own length
-//   line      -6 dB    -        the line's own length
+//   line      -8 dB    -        the line's own length (round b: -8, was -6; a hype call: its dry speech, duckHold.ts)
 //   sting     -12 dB   -        the sting's own length
 //
 // RG-C5: the profile of a cue is a function of its KIND (EVENT_PROFILE) and, for the two banner voices, of its synth id: both fixed,
@@ -22,8 +23,8 @@ import { EVENT_PROFILE, type CueKind, type DuckProfile } from './cues';
 
 /** Spec §D: the music / ambience come down in 15 ms ... */
 export const DUCK_ATTACK_S = 0.015;
-/** ... and return over 350 ms. */
-export const DUCK_RELEASE_S = 0.35;
+/** ... and return over 500 ms (round b; 350 ms before). */
+export const DUCK_RELEASE_S = 0.5;
 
 export interface DuckSpec {
   /** dB applied to the music duck stage (0 = untouched). */
@@ -40,7 +41,7 @@ export const DUCK_PROFILES: Readonly<Record<DuckProfile, DuckSpec>> = Object.fre
   clash: spec(-6, -4, 200),
   ko: spec(-9, 0, 800),
   banner: spec(-3, 0, null),
-  line: spec(-6, 0, null),
+  line: spec(-8, 0, null),
   sting: spec(-12, 0, null),
 });
 

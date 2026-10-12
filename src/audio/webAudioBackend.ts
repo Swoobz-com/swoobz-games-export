@@ -34,6 +34,8 @@
 import { ctxAt, type ClockSnapshot } from './clock';
 import type { Bus, CueKind } from './cues';
 import { combineDuck, duckEnvelope, duckProfileFor, type DuckEnvelope, type DuckPoint } from './duck';
+import { duckHoldS } from './duckHold';
+import { HYPE_MIX } from './hypeEnabled';
 import { DEFAULT_AUDIO_PREFS, loadAudioPrefs, type AudioPrefs } from './prefs';
 import type { AudioBackend, SourceHandle } from './scheduler';
 import { renderSynth, type SynthId } from './synthVoices';
@@ -82,6 +84,56 @@ export const TONE_SHELF_DB = -8;
 export const TONE_LOWPASS_HZ = 10000;
 /** A low-pass Q is in dB in Web Audio: 20 log10(1/sqrt 2) = -3.01 dB is the flat (Butterworth) corner, no resonance bump. */
 export const TONE_LOWPASS_Q_DB = 20 * Math.log10(Math.SQRT1_2);
+
+// THE SHARED ROOM (round b, Tim 2026-10-12 "de geluiden blenden niet goed in"). Measured live before: the sfx + ui stem fell to digital silence
+// (-120 dB) within ~0.3 s of every hit, while the announcer carries a baked 2.0 s hall at -9 dB wet; nothing else in the mix had a room, so the calls
+// sat in a space the hits were not in. A light send from the sfx and ui buses into one short, dark room puts them in the same arena: a synthetic
+// impulse (deterministic noise, fixed seed) under an ROOM_RT60_S decay, ROOM_PREDELAY_MS late, darkened by a one-pole low-pass at ROOM_LP_HZ, unit
+// energy, at ROOM_WET_DB into master. Module constants: the same room for every sound, every play (RG-C5). Off: HYPE_MIX.sfxRoom (hypeEnabled.ts).
+export const ROOM_RT60_S = 0.8;
+export const ROOM_LENGTH_S = 1.0;
+export const ROOM_PREDELAY_MS = 12;
+export const ROOM_LP_HZ = 2500;
+export const ROOM_WET_DB = -18;
+
+/** The room impulse (2 channels, decorrelated by seed), unit energy per channel. Pure: the same numbers on every call. */
+export function roomImpulse(sampleRate: number): Float32Array[] {
+  const n = Math.round(ROOM_LENGTH_S * sampleRate);
+  const pre = Math.round((ROOM_PREDELAY_MS / 1000) * sampleRate);
+  const k = Math.log(1000) / ROOM_RT60_S;
+  const a = Math.exp((-2 * Math.PI * ROOM_LP_HZ) / sampleRate);
+  return [0x2468ace, 0x13579bd].map((s0) => {
+    let seed = s0;
+    const rnd = (): number => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296) * 2 - 1;
+    const h = new Float32Array(n);
+    let y = 0;
+    for (let i = pre; i < n; i += 1) {
+      y = (1 - a) * rnd() + a * y;
+      h[i] = y * Math.exp((-k * (i - pre)) / sampleRate);
+    }
+    let e = 0;
+    for (let i = 0; i < n; i += 1) e += h[i] * h[i];
+    const g = e > 0 ? 1 / Math.sqrt(e) : 0;
+    for (let i = 0; i < n; i += 1) h[i] *= g;
+    return h;
+  });
+}
+
+/** The room send: returns its input node (a convolver); its wet output goes to `destination` at ROOM_WET_DB. Null where the context cannot build one. */
+export function createRoomSend(ctx: BaseAudioContext, destination: AudioNode): AudioNode | null {
+  if (typeof ctx.createConvolver !== 'function' || typeof ctx.createBuffer !== 'function') return null;
+  const ir = roomImpulse(ctx.sampleRate || 48000);
+  const buf = ctx.createBuffer(2, ir[0].length, ctx.sampleRate || 48000);
+  ir.forEach((h, c) => buf.getChannelData(c).set(h));
+  const conv = ctx.createConvolver();
+  conv.normalize = false;
+  conv.buffer = buf;
+  const wet = ctx.createGain();
+  wet.gain.value = Math.pow(10, ROOM_WET_DB / 20);
+  conv.connect(wet);
+  wet.connect(destination);
+  return conv;
+}
 
 /** The tone stage: returns its input node; its output is connected to `destination`. Nodes and AudioParams only (no element property is touched). */
 export function createToneStage(ctx: BaseAudioContext, destination: AudioNode): AudioNode {
@@ -438,6 +490,15 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
     for (const b of [buses.sfx, buses.ui]) {
       b.disconnect();
       b.connect(tone);
+    }
+    // the shared room: a light send from the sfx and ui buses (the dry path above is untouched); a room that cannot be built is no room, never an error
+    if (HYPE_MIX.sfxRoom) {
+      try {
+        const room = createRoomSend(ctx, master);
+        if (room) for (const b of [buses.sfx, buses.ui]) b.connect(room);
+      } catch {
+        // mix colour only
+      }
     }
     // The two beds are re-routed through their duck stage: bus -> duck -> master (never bus -> master directly).
     const duckStage = (b: GainNode): GainNode => {
@@ -856,7 +917,7 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
       src.connect(routeTo(g, bus, gainDb, pan, kind));
       src.start(at);
       noteStart(kind, at, cueId);
-      guardedDuck(g, kind, undefined, at, buf.duration / rate);
+      guardedDuck(g, kind, undefined, at, duckHoldS(url, buf.duration / rate)); // a hype file holds the duck for its own dry part (duckHold.ts)
       return {
         startCtx: at,
         endCtx: at + buf.duration / rate,

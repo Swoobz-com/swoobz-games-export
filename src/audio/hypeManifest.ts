@@ -10,6 +10,10 @@ export interface HypeSample {
   readonly durMs: number;
   /** A fixed per-FILE gain (the hits only; 0 elsewhere). Never a function of anything in the match. */
   readonly gainDb: number;
+  /** The HOLD of the bed duck this file asks for, ms (a voice line: its dry speech; an SFX: its body). src/audio/duckHold.ts. */
+  readonly duckMs: number;
+  /** ms from the file start to its loudest 50 ms (a riser lands it on the banner: viewCues.ts). */
+  readonly peakMs: number;
 }
 export interface HypeCandidate {
   readonly slot: string;
@@ -28,7 +32,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 0.25,
    "durMs": 600,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 120,
+   "peakMs": 20
   }
  ],
  "pickSlam": [
@@ -36,7 +42,29 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 0.25,
    "durMs": 2000,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 600,
+   "peakMs": 100
+  }
+ ],
+ "rimKnock": [
+  {
+   "n": 3,
+   "syncMs": 1.58,
+   "durMs": 207,
+   "gainDb": 0,
+   "duckMs": 120,
+   "peakMs": 15
+  }
+ ],
+ "taikoFight": [
+  {
+   "n": 1,
+   "syncMs": 0.19,
+   "durMs": 1480,
+   "gainDb": 0,
+   "duckMs": 405,
+   "peakMs": 75
   }
  ],
  "fight": [
@@ -44,7 +72,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 157.33,
    "durMs": 2206,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 705,
+   "peakMs": 0
   }
  ],
  "final": [
@@ -52,7 +82,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 35.85,
    "durMs": 2753,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1325,
+   "peakMs": 0
   }
  ],
  "finish": [
@@ -60,7 +92,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 3,
    "syncMs": 161.31,
    "durMs": 2346,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 915,
+   "peakMs": 0
   }
  ],
  "flawless": [
@@ -68,7 +102,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 43.13,
    "durMs": 3256,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1755,
+   "peakMs": 0
   }
  ],
  "ko": [
@@ -76,7 +112,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 10.65,
    "durMs": 2864,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1435,
+   "peakMs": 0
   }
  ],
  "name-eclipse-ofuda": [
@@ -84,7 +122,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 20.58,
    "durMs": 3257,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1650,
+   "peakMs": 0
   }
  ],
  "name-gargoyle-spear": [
@@ -92,7 +132,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 63.94,
    "durMs": 3231,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1770,
+   "peakMs": 0
   }
  ],
  "name-hollow-pale": [
@@ -100,7 +142,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 28.46,
    "durMs": 2826,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1355,
+   "peakMs": 0
   }
  ],
  "name-ir37-pink-tessen": [
@@ -108,7 +152,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 11.08,
    "durMs": 4443,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 2995,
+   "peakMs": 0
   }
  ],
  "name-ir48-hex-paper-lord": [
@@ -116,7 +162,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 1.29,
    "durMs": 4562,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 3110,
+   "peakMs": 0
   }
  ],
  "name-ir56-lion-serpent": [
@@ -124,7 +172,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 0.29,
    "durMs": 4517,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 3075,
+   "peakMs": 0
   }
  ],
  "name-lady-kurotachi": [
@@ -132,7 +182,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 16.33,
    "durMs": 3160,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1600,
+   "peakMs": 0
   }
  ],
  "name-lich-scythe": [
@@ -140,7 +192,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 6.9,
    "durMs": 2695,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1370,
+   "peakMs": 0
   }
  ],
  "name-oni-tetsubo": [
@@ -148,7 +202,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 0.4,
    "durMs": 2823,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1390,
+   "peakMs": 0
   }
  ],
  "name-satoshi-odachi": [
@@ -156,7 +212,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 40.25,
    "durMs": 3508,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 2025,
+   "peakMs": 0
   }
  ],
  "name-sora-yari": [
@@ -164,7 +222,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 103,
    "durMs": 2999,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1530,
+   "peakMs": 0
   }
  ],
  "name-thorn-warden": [
@@ -172,7 +232,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 120.23,
    "durMs": 2746,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1350,
+   "peakMs": 0
   }
  ],
  "round1": [
@@ -180,7 +242,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 68.15,
    "durMs": 2789,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1260,
+   "peakMs": 0
   }
  ],
  "round2": [
@@ -188,7 +252,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 15.17,
    "durMs": 2801,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1275,
+   "peakMs": 0
   }
  ],
  "round3": [
@@ -196,7 +262,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 24.96,
    "durMs": 2962,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1380,
+   "peakMs": 0
   }
  ],
  "round4": [
@@ -204,7 +272,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 21.06,
    "durMs": 2677,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1385,
+   "peakMs": 0
   }
  ],
  "wins-eclipse-ofuda": [
@@ -212,7 +282,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 6.31,
    "durMs": 3424,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 2050,
+   "peakMs": 0
   }
  ],
  "wins-gargoyle-spear": [
@@ -220,7 +292,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 49.81,
    "durMs": 3613,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 2200,
+   "peakMs": 0
   }
  ],
  "wins-hollow-pale": [
@@ -228,7 +302,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 20.13,
    "durMs": 3139,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1700,
+   "peakMs": 0
   }
  ],
  "wins-ir37-pink-tessen": [
@@ -236,7 +312,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 8.77,
    "durMs": 4917,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 3475,
+   "peakMs": 0
   }
  ],
  "wins-ir48-hex-paper-lord": [
@@ -244,7 +322,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 6.48,
    "durMs": 4572,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 3215,
+   "peakMs": 0
   }
  ],
  "wins-ir56-lion-serpent": [
@@ -252,7 +332,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 1.94,
    "durMs": 4895,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 3540,
+   "peakMs": 0
   }
  ],
  "wins-lady-kurotachi": [
@@ -260,7 +342,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 17.83,
    "durMs": 3621,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 2220,
+   "peakMs": 0
   }
  ],
  "wins-lich-scythe": [
@@ -268,7 +352,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 20.42,
    "durMs": 2968,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1690,
+   "peakMs": 0
   }
  ],
  "wins-oni-tetsubo": [
@@ -276,7 +362,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 8.04,
    "durMs": 3312,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1850,
+   "peakMs": 0
   }
  ],
  "wins-satoshi-odachi": [
@@ -284,7 +372,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 24.52,
    "durMs": 3699,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 2250,
+   "peakMs": 0
   }
  ],
  "wins-sora-yari": [
@@ -292,7 +382,9 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 2,
    "syncMs": 23.23,
    "durMs": 3333,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1950,
+   "peakMs": 0
   }
  ],
  "wins-thorn-warden": [
@@ -300,13 +392,15 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "n": 1,
    "syncMs": 113.29,
    "durMs": 3215,
-   "gainDb": 0
+   "gainDb": 0,
+   "duckMs": 1910,
+   "peakMs": 0
   }
  ]
 };
 
-/** Slots with no passing candidate (left out, the current sound stays): ["hit","koBoom","vsSlam"]. */
-export const HYPE_LEFT_OUT: readonly string[] = ["hit","koBoom","vsSlam"];
+/** Slots with no passing candidate (left out, the current sound stays): ["cursorKnock","drumRoll","fightSlam","heartbeat","hit","hitBody","koBoom","pickTaiko","riseFight","roundHit","taikoPick","taikoRound","tick","vsSlam","woodTick"]. */
+export const HYPE_LEFT_OUT: readonly string[] = ["cursorKnock","drumRoll","fightSlam","heartbeat","hit","hitBody","koBoom","pickTaiko","riseFight","roundHit","taikoPick","taikoRound","tick","vsSlam","woodTick"];
 
 export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
  {
@@ -344,6 +438,150 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 600,
   "note": "HF 0%, 600 ms"
+ },
+ {
+  "slot": "cursorKnock",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 176 Hz partial 33.3 dB (max 30)"
+ },
+ {
+  "slot": "cursorKnock",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "sine tone: flatness 0.0045 (min 0.01), 70 Hz partial 49.4 dB (max 30)"
+ },
+ {
+  "slot": "cursorKnock",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "sine tone: flatness 0.0001 (min 0.01), 88 Hz partial 28.9 dB (max 30)"
+ },
+ {
+  "slot": "cursorKnock",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "sine tone: flatness 0.0032 (min 0.01), 76 Hz partial 44.5 dB (max 30)"
+ },
+ {
+  "slot": "drumRoll",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0011 (min 0.01), 88 Hz partial 19.9 dB (max 30)"
+ },
+ {
+  "slot": "drumRoll",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0001 (min 0.01), 76 Hz partial 36.3 dB (max 30)"
+ },
+ {
+  "slot": "drumRoll",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0005 (min 0.01), 94 Hz partial 38.5 dB (max 30)"
+ },
+ {
+  "slot": "drumRoll",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 100 Hz partial 33.1 dB (max 30)"
+ },
+ {
+  "slot": "fightSlam",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0022 (min 0.01), 76 Hz partial 23.0 dB (max 30)"
+ },
+ {
+  "slot": "fightSlam",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0005 (min 0.01), 76 Hz partial 25.9 dB (max 30)"
+ },
+ {
+  "slot": "fightSlam",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0008 (min 0.01), 59 Hz partial 20.1 dB (max 30)"
+ },
+ {
+  "slot": "fightSlam",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0009 (min 0.01), 59 Hz partial 27.8 dB (max 30)"
+ },
+ {
+  "slot": "heartbeat",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 800,
+  "note": "sine tone: flatness 0.0000 (min 0.01), 100 Hz partial 40.9 dB (max 30)"
+ },
+ {
+  "slot": "heartbeat",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 741,
+  "note": "sine tone: flatness 0.0000 (min 0.01), 105 Hz partial 23.3 dB (max 30)"
+ },
+ {
+  "slot": "heartbeat",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 800,
+  "note": "sine tone: flatness 0.0000 (min 0.01), 41 Hz partial 24.6 dB (max 30)"
+ },
+ {
+  "slot": "heartbeat",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 800,
+  "note": "sine tone: flatness 0.0000 (min 0.01), 59 Hz partial 27.1 dB (max 30)"
  },
  {
   "slot": "hit",
@@ -391,13 +629,67 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "note": "raw energy above 4 kHz 22.37% > 5%; transient peak 338.5 ms > 5 ms"
  },
  {
+  "slot": "hitBody",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 680,
+  "note": "raw energy above 4 kHz 7.53% > 5%; transient peak 22.9 ms > 5 ms"
+ },
+ {
+  "slot": "hitBody",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 680,
+  "note": "transient peak 28.7 ms > 5 ms"
+ },
+ {
+  "slot": "hitBody",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 680,
+  "note": "transient peak 10.9 ms > 5 ms"
+ },
+ {
+  "slot": "hitBody",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 680,
+  "note": "transient peak 7.4 ms > 5 ms"
+ },
+ {
+  "slot": "hitBody",
+  "n": 5,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 680,
+  "note": "raw clipping: 4 flat-top run(s); transient peak 6.1 ms > 5 ms"
+ },
+ {
+  "slot": "hitBody",
+  "n": 6,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 680,
+  "note": "raw clipping: 1 flat-top run(s); transient peak 7.5 ms > 5 ms"
+ },
+ {
   "slot": "koBoom",
   "n": 1,
   "pass": false,
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
-  "note": "raw clipping: 9 flat-top run(s)"
+  "note": "raw clipping: 9 flat-top run(s); sine tone: flatness 0.0002 (min 0.01), 53 Hz partial 28.0 dB (max 30)"
  },
  {
   "slot": "koBoom",
@@ -406,7 +698,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
-  "note": "raw clipping: 19 flat-top run(s)"
+  "note": "raw clipping: 19 flat-top run(s); sine tone: flatness 0.0002 (min 0.01), 41 Hz partial 25.3 dB (max 30)"
  },
  {
   "slot": "koBoom",
@@ -415,7 +707,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
-  "note": "tone/whistle; raw clipping: 14 flat-top run(s)"
+  "note": "tone/whistle; raw clipping: 14 flat-top run(s); sine tone: flatness 0.0001 (min 0.01), 47 Hz partial 26.9 dB (max 30)"
  },
  {
   "slot": "koBoom",
@@ -424,7 +716,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
-  "note": "tone/whistle; raw clipping: 4 flat-top run(s)"
+  "note": "tone/whistle; raw clipping: 4 flat-top run(s); sine tone: flatness 0.0001 (min 0.01), 53 Hz partial 27.3 dB (max 30)"
  },
  {
   "slot": "koBoom",
@@ -433,7 +725,52 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
-  "note": "tone/whistle; raw clipping: 11 flat-top run(s)"
+  "note": "tone/whistle; raw clipping: 11 flat-top run(s); sine tone: flatness 0.0002 (min 0.01), 41 Hz partial 25.2 dB (max 30)"
+ },
+ {
+  "slot": "koBoom",
+  "n": 6,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3000,
+  "note": "tone/whistle; sine tone: flatness 0.0003 (min 0.01), 47 Hz partial 27.5 dB (max 30)"
+ },
+ {
+  "slot": "koBoom",
+  "n": 7,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3000,
+  "note": "tone/whistle; sine tone: flatness 0.0003 (min 0.01), 47 Hz partial 34.6 dB (max 30)"
+ },
+ {
+  "slot": "koBoom",
+  "n": 8,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3000,
+  "note": "raw clipping: 1 flat-top run(s); sine tone: flatness 0.0004 (min 0.01), 41 Hz partial 21.6 dB (max 30)"
+ },
+ {
+  "slot": "koBoom",
+  "n": 9,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3000,
+  "note": "sine tone: flatness 0.0000 (min 0.01), 53 Hz partial 31.3 dB (max 30)"
+ },
+ {
+  "slot": "koBoom",
+  "n": 10,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3000,
+  "note": "tone/whistle; sine tone: flatness 0.0004 (min 0.01), 41 Hz partial 21.8 dB (max 30)"
  },
  {
   "slot": "pickSlam",
@@ -472,6 +809,294 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "note": "raw clipping: 1 flat-top run(s)"
  },
  {
+  "slot": "pickTaiko",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0034 (min 0.01), 70 Hz partial 40.9 dB (max 30)"
+ },
+ {
+  "slot": "pickTaiko",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0040 (min 0.01), 47 Hz partial 31.7 dB (max 30)"
+ },
+ {
+  "slot": "pickTaiko",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0018 (min 0.01), 59 Hz partial 24.4 dB (max 30)"
+ },
+ {
+  "slot": "pickTaiko",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 76 Hz partial 17.4 dB (max 30)"
+ },
+ {
+  "slot": "rimKnock",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "raw clipping: 8 flat-top run(s)"
+ },
+ {
+  "slot": "rimKnock",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 479,
+  "note": "tone/whistle; raw clipping: 4 flat-top run(s); sine tone: flatness 0.0025 (min 0.01), 105 Hz partial 39.7 dB (max 30)"
+ },
+ {
+  "slot": "rimKnock",
+  "n": 3,
+  "pass": true,
+  "chosen": true,
+  "gainDb": 0,
+  "durMs": 207,
+  "note": "HF 0.092%, 207 ms"
+ },
+ {
+  "slot": "rimKnock",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "tone/whistle; sine tone: flatness 0.0018 (min 0.01), 88 Hz partial 42.3 dB (max 30)"
+ },
+ {
+  "slot": "riseFight",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 100 Hz partial 31.7 dB (max 30)"
+ },
+ {
+  "slot": "riseFight",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0000 (min 0.01), 70 Hz partial 31.8 dB (max 30)"
+ },
+ {
+  "slot": "riseFight",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0012 (min 0.01), 76 Hz partial 27.5 dB (max 30)"
+ },
+ {
+  "slot": "riseFight",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0009 (min 0.01), 76 Hz partial 35.4 dB (max 30)"
+ },
+ {
+  "slot": "roundHit",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0012 (min 0.01), 41 Hz partial 31.1 dB (max 30)"
+ },
+ {
+  "slot": "roundHit",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0002 (min 0.01), 47 Hz partial 13.5 dB (max 30)"
+ },
+ {
+  "slot": "roundHit",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0001 (min 0.01), 100 Hz partial 31.3 dB (max 30)"
+ },
+ {
+  "slot": "roundHit",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0002 (min 0.01), 82 Hz partial 26.1 dB (max 30)"
+ },
+ {
+  "slot": "taikoFight",
+  "n": 1,
+  "pass": true,
+  "chosen": true,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "HF 0.001%, 1480 ms"
+ },
+ {
+  "slot": "taikoFight",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle"
+ },
+ {
+  "slot": "taikoFight",
+  "n": 3,
+  "pass": true,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "HF 0.002%, 1480 ms"
+ },
+ {
+  "slot": "taikoFight",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0115 (min 0.01), 129 Hz partial 35.0 dB (max 30)"
+ },
+ {
+  "slot": "taikoPick",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0000 (min 0.01), 100 Hz partial 36.1 dB (max 30)"
+ },
+ {
+  "slot": "taikoPick",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 100 Hz partial 23.0 dB (max 30)"
+ },
+ {
+  "slot": "taikoPick",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1479,
+  "note": "sine tone: flatness 0.0001 (min 0.01), 105 Hz partial 39.6 dB (max 30)"
+ },
+ {
+  "slot": "taikoPick",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0003 (min 0.01), 82 Hz partial 33.2 dB (max 30)"
+ },
+ {
+  "slot": "taikoRound",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0066 (min 0.01), 82 Hz partial 28.3 dB (max 30)"
+ },
+ {
+  "slot": "taikoRound",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "tone/whistle; sine tone: flatness 0.0008 (min 0.01), 70 Hz partial 24.3 dB (max 30)"
+ },
+ {
+  "slot": "taikoRound",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0000 (min 0.01), 82 Hz partial 29.0 dB (max 30)"
+ },
+ {
+  "slot": "taikoRound",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1480,
+  "note": "sine tone: flatness 0.0001 (min 0.01), 70 Hz partial 38.3 dB (max 30)"
+ },
+ {
+  "slot": "tick",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "tone/whistle; sine tone: flatness 0.0000 (min 0.01), 111 Hz partial 46.2 dB (max 30)"
+ },
+ {
+  "slot": "tick",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 64 Hz partial 44.5 dB (max 30)"
+ },
+ {
+  "slot": "tick",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "tone/whistle; sine tone: flatness 0.0005 (min 0.01), 41 Hz partial 33.3 dB (max 30)"
+ },
+ {
+  "slot": "tick",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "tone/whistle; sine tone: flatness 0.0003 (min 0.01), 82 Hz partial 12.7 dB (max 30)"
+ },
+ {
   "slot": "vsSlam",
   "n": 1,
   "pass": false,
@@ -487,7 +1112,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
-  "note": "tone/whistle; raw clipping: 5 flat-top run(s)"
+  "note": "tone/whistle; raw clipping: 5 flat-top run(s); sine tone: flatness 0.0006 (min 0.01), 53 Hz partial 17.7 dB (max 30)"
  },
  {
   "slot": "vsSlam",
@@ -496,7 +1121,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
-  "note": "raw clipping: 16 flat-top run(s)"
+  "note": "raw clipping: 16 flat-top run(s); sine tone: flatness 0.0006 (min 0.01), 53 Hz partial 20.1 dB (max 30)"
  },
  {
   "slot": "vsSlam",
@@ -505,7 +1130,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2999,
-  "note": "tone/whistle; raw clipping: 9 flat-top run(s)"
+  "note": "tone/whistle; raw clipping: 9 flat-top run(s); sine tone: flatness 0.0007 (min 0.01), 47 Hz partial 15.4 dB (max 30)"
  },
  {
   "slot": "vsSlam",
@@ -514,7 +1139,88 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2578,
-  "note": "raw clipping: 9 flat-top run(s)"
+  "note": "raw clipping: 9 flat-top run(s); sine tone: flatness 0.0076 (min 0.01), 47 Hz partial 21.4 dB (max 30)"
+ },
+ {
+  "slot": "vsSlam",
+  "n": 6,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3000,
+  "note": "raw clipping: 11 flat-top run(s)"
+ },
+ {
+  "slot": "vsSlam",
+  "n": 7,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3000,
+  "note": "raw clipping: 1 flat-top run(s)"
+ },
+ {
+  "slot": "vsSlam",
+  "n": 8,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3000,
+  "note": "raw clipping: 7 flat-top run(s)"
+ },
+ {
+  "slot": "vsSlam",
+  "n": 9,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3000,
+  "note": "tone/whistle; raw clipping: 13 flat-top run(s)"
+ },
+ {
+  "slot": "vsSlam",
+  "n": 10,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3000,
+  "note": "raw clipping: 6 flat-top run(s)"
+ },
+ {
+  "slot": "woodTick",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "raw clipping: 2 flat-top run(s); sine tone: flatness 0.0093 (min 0.01), 41 Hz partial 12.7 dB (max 30)"
+ },
+ {
+  "slot": "woodTick",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "tone/whistle; sine tone: flatness 0.0055 (min 0.01), 47 Hz partial 37.8 dB (max 30)"
+ },
+ {
+  "slot": "woodTick",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "sine tone: flatness 0.0288 (min 0.01), 41 Hz partial 35.8 dB (max 30)"
+ },
+ {
+  "slot": "woodTick",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 480,
+  "note": "sine tone: flatness 0.0032 (min 0.01), 47 Hz partial 29.9 dB (max 30)"
  },
  {
   "slot": "fight",

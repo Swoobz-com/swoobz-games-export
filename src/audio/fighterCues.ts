@@ -54,7 +54,7 @@ function fire(hook: FighterHook): void {
     const id = localFighter;
     if (id === null) return;
     // the hype pass: the cursor move replaces the select sound (it plays as the pick tick, gameAudio's SFX_CUES), so the hook stays silent
-    if (hook === 'select' && hypeActive('cursor')) return;
+    if (hook === 'select' && (hypeActive('rimKnock') || hypeActive('cursor'))) return;
     const e = getAudioEngine();
     const scope = e.scheduler.openScope(FIGHTER_SCOPE_KEY, { transient: true });
     seq += 1;

@@ -48,7 +48,30 @@ export const HIT_MIN_PASSING = 2;
 /** The file START (first sample above the final peak - 50 dB, startMs) must be at sample 0, within this. */
 export const START_MAX_MS = 0.5;
 export const SFX_LOWPASS = 'lowpass=f=4500:p=2,lowpass=f=4500:p=2';
-export const SFX_MIN_MS = { cursor: 120, pickSlam: 800, vsSlam: 800, koBoom: 800, hit: 80 };
+export const SFX_MIN_MS = { cursor: 120, pickSlam: 800, vsSlam: 800, koBoom: 800, hit: 80, cursorKnock: 80, pickTaiko: 600, roundHit: 600, riseFight: 700, fightSlam: 500, tick: 60, heartbeat: 150, hitBody: 80, woodTick: 60, rimKnock: 80, taikoRound: 600, taikoFight: 500, taikoPick: 600, drumRoll: 700 };
+/** The hits: every passing candidate rotates, each needs its transient peak within 5 ms (the old `hit` and the round-b `hitBody`). */
+export const HIT_SLOTS = ['hit', 'hitBody'];
+/** Slots that ship EVERY passing candidate in the manifest (the hits rotate). taikoFight is NOT here: its second passing take (c2) has 81 % of its
+ *  energy in one 76 Hz partial (more single-partial than the old roundBanner it would replace, 28 %), so only the best take ships and both banners
+ *  play it (sampleBank.ts). */
+export const KEEP_ALL_PASSING = [...HIT_SLOTS];
+/** Response-critical slots (they answer an input): the file starts at the -30 dB onset instead of -40 dB, so a quiet lead-in can never delay the knock
+ *  (rimKnock c2 had 110 ms of -47..-62 dB room noise before it). */
+export const TRIM_TO_ONSET_SLOTS = ['cursorKnock', 'rimKnock', 'tick', 'woodTick'];
+export const TRIM_ONSET_DB = -30;
+/** THE SINE SCREEN (round b, Tim 2026-10-12 "het geluid zelf klinkt heel gek"): the round-0 SFX measured as near-pure sine tones (spectral flatness
+ *  100 Hz-4 kHz 0.000-0.003; one 40-400 Hz partial 20-37 dB above its neighbours). A candidate of a round-b slot ships only with flatness >= SINE_FLAT_MIN
+ *  AND its strongest 40-400 Hz partial <= SINE_PROM_MAX dB above the median of its +-30 bins. The two round-0 picks this round replaces (cursor c0,
+ *  pickSlam c1) are the positive controls: `--selftest-sine` must see both fail. The round-0 slots themselves are not re-screened (they stay switchable). */
+export const SINE_FLAT_MIN = 0.01;
+export const SINE_PROM_MAX = 30;
+export const SINE_SCREEN_SLOTS = ['cursorKnock', 'pickTaiko', 'roundHit', 'riseFight', 'fightSlam', 'tick', 'heartbeat', 'hitBody', 'vsSlam', 'koBoom', 'woodTick', 'rimKnock', 'taikoRound', 'taikoFight', 'taikoPick', 'drumRoll'];
+/** The duck a hype file asks for (ms of HOLD, data in the manifest, read by src/audio/duckHold.ts): a voice line holds the bed down for its DRY speech
+ *  only (the baked hall tail then rings into the returning bed instead of keeping it ducked for 2 s more); an SFX holds it for its body (until the
+ *  50 ms envelope is DUCK_BODY_DB under its peak), clamped. A constant of the FILE, never of anything in the match. */
+export const DUCK_BODY_DB = 12;
+export const DUCK_SFX_CLAMP_MS = [120, 600];
+export const DUCK_SPEECH_DB = 30;
 export const REVERB = { rt60S: 2.0, lengthS: 2.4, preDelayMs: 22, lpHz: 3000, wetDb: -9 };
 export const VOICE_TARGET_I = -16;
 export const VOICE_TP_MAX = -2;
@@ -187,10 +210,71 @@ function startMs(x) {
   while (i < x.length && Math.abs(x[i]) <= thr) i++;
   return (i / SR) * 1000;
 }
-function tightStart(x) {
+/** Flatness (100 Hz-4 kHz, 0 = a pure tone) and the prominence of the strongest 40-400 Hz partial of a whole file (8192-point STFT, summed). */
+export function sineScreen(x) {
+  const n = 8192;
+  const hop = 2048;
+  const tot = new Float64Array(n / 2 + 1);
+  const win = Float64Array.from({ length: n }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1)));
+  for (let s = 0; s < Math.max(1, x.length); s += hop) {
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    for (let i = 0; i < n; i++) re[i] = (x[s + i] ?? 0) * win[i];
+    fftInPlace(re, im, false);
+    for (let k = 0; k <= n / 2; k++) tot[k] += re[k] * re[k] + im[k] * im[k];
+    if (s + n >= x.length) break;
+  }
+  const binHz = SR / n;
+  let lg = 0;
+  let ar = 0;
+  let cnt = 0;
+  for (let k = Math.ceil(100 / binHz); k < 4000 / binHz; k++) {
+    lg += Math.log(tot[k] + 1e-30);
+    ar += tot[k];
+    cnt++;
+  }
+  const flatness = Math.exp(lg / cnt) / (ar / cnt || 1e-30);
+  let best = Math.ceil(40 / binHz);
+  for (let k = best; k < 400 / binHz; k++) if (tot[k] > tot[best]) best = k;
+  const neigh = [];
+  for (let k = Math.max(1, best - 30); k <= best + 30; k++) if (Math.abs(k - best) > 3) neigh.push(tot[k]);
+  neigh.sort((a, b) => a - b);
+  const promDb = 10 * Math.log10(tot[best] / (neigh[Math.floor(neigh.length / 2)] || 1e-30));
+  return { flatness, lowPeakHz: Math.round(best * binHz), promDb, sine: flatness < SINE_FLAT_MIN || promDb > SINE_PROM_MAX };
+}
+/** 50 ms RMS envelope (dB) of x, hop 5 ms. */
+function env50(x) {
+  const w = Math.round(0.05 * SR);
+  const hop = Math.round(0.005 * SR);
+  const out = [];
+  for (let s = 0; ; s += hop) {
+    let e = 0;
+    for (let i = s; i < Math.min(x.length, s + w); i++) e += x[i] * x[i];
+    out.push(10 * Math.log10(e / w + 1e-20));
+    if (s + w >= x.length) break;
+  }
+  return { env: out, hopMs: (hop / SR) * 1000 };
+}
+/** ms from the start to the envelope peak (a riser's climax, a slam's hit). */
+function peakAtMs(x) {
+  const { env, hopMs } = env50(x);
+  let k = 0;
+  for (let i = 1; i < env.length; i++) if (env[i] > env[k]) k = i;
+  return Math.round(k * hopMs);
+}
+/** ms until the envelope has fallen `db` under its peak for good (counted from the start). */
+function bodyEndMs(x, db) {
+  const { env, hopMs } = env50(x);
+  let k = 0;
+  for (let i = 1; i < env.length; i++) if (env[i] > env[k]) k = i;
+  let last = k;
+  for (let i = k; i < env.length; i++) if (env[i] > env[k] - db) last = i;
+  return Math.round((last + 1) * hopMs);
+}
+function tightStart(x, db = -40) {
   let peak = 0;
   for (const v of x) peak = Math.max(peak, Math.abs(v));
-  const thr = peak * Math.pow(10, -40 / 20);
+  const thr = peak * Math.pow(10, db / 20);
   let on = 0;
   while (on < x.length && Math.abs(x[on]) <= thr) on++;
   const y = Float32Array.from(x.subarray(on));
@@ -250,7 +334,7 @@ function finishSfx({ c, p }, slot, transcript) {
   const raw = decodeF32(master, { channels: 1 }).channels[0];
   const rawBands = bandRatios(raw);
   const tone = toneScreen(raw);
-  const { y, cutMs } = tightStart(raw);
+  const { y, cutMs } = tightStart(raw, TRIM_TO_ONSET_SLOTS.includes(slot.slot) ? TRIM_ONSET_DB : -40);
   const dir = path.join(AUDIO_SRC, 'hype', slot.slot, `c${c.cand}.r${c.round}`);
   ensureDir(dir);
   const tight = path.join(dir, 'tight.wav');
@@ -268,7 +352,11 @@ function finishSfx({ c, p }, slot, transcript) {
   if (clipRuns([fin]) > 0) reasons.push('full-scale after processing');
   if (rawBands.hfRatio > HF_RAW_MAX) reasons.push(`raw energy above 4 kHz ${(rawBands.hfRatio * 100).toFixed(2)}% > ${HF_RAW_MAX * 100}%`);
   if (m.hfRatio > HF_MAX) reasons.push(`shipped energy above 4 kHz ${(m.hfRatio * 100).toFixed(2)}% > ${HF_MAX * 100}%`);
-  if (slot.slot === 'hit' && m.peakMs > 5) reasons.push(`transient peak ${m.peakMs.toFixed(1)} ms > 5 ms`);
+  if (HIT_SLOTS.includes(slot.slot) && m.peakMs > 5) reasons.push(`transient peak ${m.peakMs.toFixed(1)} ms > 5 ms`);
+  const sine = sineScreen(raw);
+  if (SINE_SCREEN_SLOTS.includes(slot.slot) && sine.sine) reasons.push(`sine tone: flatness ${sine.flatness.toFixed(4)} (min ${SINE_FLAT_MIN}), ${sine.lowPeakHz} Hz partial ${sine.promDb.toFixed(1)} dB (max ${SINE_PROM_MAX})`);
+  const shipped = decodeF32(files.opus, { channels: 1 }).channels[0];
+  const duckMs = Math.min(DUCK_SFX_CLAMP_MS[1], Math.max(DUCK_SFX_CLAMP_MS[0], bodyEndMs(shipped, DUCK_BODY_DB)));
   if (m.durMs < SFX_MIN_MS[slot.slot] || m.durMs > slot.maxMs) reasons.push(`length ${Math.round(m.durMs)} ms outside ${SFX_MIN_MS[slot.slot]}..${slot.maxMs}`);
   const st = startMs(decodeF32(files.opus, { channels: 1 }).channels[0]);
   if (st > START_MAX_MS) reasons.push(`start ${st.toFixed(2)} ms`);
@@ -277,7 +365,8 @@ function finishSfx({ c, p }, slot, transcript) {
     transcript: transcript?.text ?? null, postVerdict: p.verdict, startCutMs: Number(cutMs.toFixed(2)),
     rawHfPct: Number((rawBands.hfRatio * 100).toFixed(3)), hfPct: Number((m.hfRatio * 100).toFixed(3)), lowMidPct: Number((m.lowMidRatio * 100).toFixed(1)),
     tone: tone.tone, rawClipRuns: p.post.rawClipRuns ?? 0, onsetMs: m.onsetMs, peakMs: Number(m.peakMs.toFixed(2)), durMs: Math.round(m.durMs),
-    lufsMMax: m.lufsMMax, truePeakDb: m.truePeakDb, pass: reasons.length === 0, reasons, files: { opus: rel(files.opus), m4a: rel(files.m4a) }, outSha256: sha256(files.opus),
+    lufsMMax: m.lufsMMax, truePeakDb: m.truePeakDb, flatness: Number(sine.flatness.toFixed(4)), lowPeakHz: sine.lowPeakHz, lowPromDb: Number(sine.promDb.toFixed(1)), duckMs, peakAtMs: peakAtMs(shipped),
+    pass: reasons.length === 0, reasons, files: { opus: rel(files.opus), m4a: rel(files.m4a) }, outSha256: sha256(files.opus),
   };
 }
 
@@ -285,6 +374,7 @@ function finishVoice({ c, p }, slot, intended, transcript, boom) {
   const master = masterOf(p);
   const raw = decodeF32(master, { channels: 1 }).channels[0];
   const { y, cutMs } = tightStart(raw);
+  const duckMs = bodyEndMs(y, DUCK_SPEECH_DB);
   const wet = convolve(y, hallImpulse());
   const wetGain = Math.pow(10, REVERB.wetDb / 20);
   let mix = new Float32Array(wet.length);
@@ -321,7 +411,7 @@ function finishVoice({ c, p }, slot, intended, transcript, boom) {
   return {
     kind: 'voice', startMs: Number(st.toFixed(3)), syncMs: Number((m.onsetMs ?? 0).toFixed(2)), slot: slot.slot, cand: c.cand, round: c.round, requestId: c.requestId, text: intended, transcript: transcript?.text ?? null, match,
     postVerdict: p.verdict, startCutMs: Number(cutMs.toFixed(2)), rawDurMs: Math.round(p.post.durMs), durMs: Math.round(m.durMs), onsetMs: m.onsetMs,
-    hfPct: Number((m.hfRatio * 100).toFixed(3)), lufsI: l2.I, truePeakDb: l2.truePeak, boom: boom ? `koBoom c${boom.cand}` : null,
+    hfPct: Number((m.hfRatio * 100).toFixed(3)), lufsI: l2.I, truePeakDb: l2.truePeak, boom: boom ? `koBoom c${boom.cand}` : null, duckMs, peakAtMs: null,
     pass: reasons.length === 0, reasons, files: { opus: rel(files.opus), m4a: rel(files.m4a) }, outSha256: sha256(files.opus),
   };
 }
@@ -333,7 +423,17 @@ function objectiveScore(p) {
   return Math.abs((metric ?? q.target) - q.target) + Math.max(0, (q.truePeakDb ?? -99) + 2);
 }
 
+function selfTestSine() {
+  const ctl = ['public/assets/audio/hype/cursor-1.opus', 'public/assets/audio/hype/pickSlam-2.opus'];
+  for (const f of ctl) {
+    const r = sineScreen(decodeF32(path.join(ROOT, f), { channels: 1 }).channels[0]);
+    console.log(`sine control ${f}: flatness ${r.flatness.toFixed(4)}, ${r.lowPeakHz} Hz partial ${r.promDb.toFixed(1)} dB -> ${r.sine ? 'FLAGGED (control works)' : 'NOT flagged'}`);
+    if (!r.sine) throw new Error(`sine screen positive control failed on ${f}: the screen cannot fail`);
+  }
+}
+
 function main() {
+  if (fs.existsSync(path.join(ROOT, 'public/assets/audio/hype/cursor-1.opus'))) selfTestSine();
   const plan = JSON.parse(fs.readFileSync(PLAN, 'utf8'));
   const slotOf = new Map(plan.slots.map((s) => [s.slotId, s]));
   const kit = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'audio', 'prompts', 'hype-voice.json'), 'utf8'));
@@ -349,11 +449,10 @@ function main() {
     (results[slot.slot] ??= []).push(r);
   }
   const pickSfx = (list) => list.filter((r) => r.pass).sort((a, b) => a.rawHfPct - b.rawHfPct || scoreOf.get(a) - scoreOf.get(b));
-  const koBoom = pickSfx(results.koBoom ?? [])[0] ?? null;
   for (const x of all) {
     const slot = slotOf.get(x.c.slotId);
     if (!slot || !String(x.c.slotId).startsWith('hypevox/')) continue;
-    const r = finishVoice(x, slot, kit.lines[slot.slot].text, transcripts[`${x.c.slotId}#${x.c.round}#${x.c.cand}`], slot.slot === 'ko' ? koBoom : null);
+    const r = finishVoice(x, slot, kit.lines[slot.slot].text, transcripts[`${x.c.slotId}#${x.c.round}#${x.c.cand}`], null); // Tim 2026-10-12 'keep the announcer calls': the K.O. call is never re-rendered with a boom (a koBoom that passes must be wired as its own SFX; none has passed, 2026-10-12)
     scoreOf.set(r, objectiveScore(x.p));
     (results[slot.slot] ??= []).push(r);
   }
@@ -363,13 +462,13 @@ function main() {
   const leftOut = [];
   for (const [slot, list] of Object.entries(results)) {
     const passing = list[0].kind === 'voice' ? list.filter((r) => r.pass).sort((a, b) => scoreOf.get(a) - scoreOf.get(b) || a.hfPct - b.hfPct) : pickSfx(list);
-    if (passing.length === 0 || (slot === 'hit' && passing.length < HIT_MIN_PASSING)) {
+    if (passing.length === 0 || (HIT_SLOTS.includes(slot) && passing.length < HIT_MIN_PASSING)) {
       leftOut.push(slot);
       continue;
     }
-    const keep = slot === 'hit' ? passing : passing.slice(0, 1);
+    const keep = KEEP_ALL_PASSING.includes(slot) ? passing : passing.slice(0, 1);
     chosen[slot] = keep.map((r) => {
-      const gainDb = slot === 'hit' ? Math.min(HIT_GAIN_CLAMP[1], Math.max(HIT_GAIN_CLAMP[0], Math.round((ref - kShortDb(path.join(ROOT, r.files.opus), 50)) * 10) / 10)) : 0;
+      const gainDb = HIT_SLOTS.includes(slot) ? Math.min(HIT_GAIN_CLAMP[1], Math.max(HIT_GAIN_CLAMP[0], Math.round((ref - kShortDb(path.join(ROOT, r.files.opus), 50)) * 10) / 10)) : 0;
       return { cand: r.cand, gainDb };
     });
   }
@@ -386,7 +485,7 @@ function main() {
       rows.push({ slot, n, pass: r.pass, chosen: !!pick, gainDb: pick?.gainDb ?? 0, durMs: r.durMs, note: r.pass ? (r.kind === 'voice' ? `heard "${r.transcript}"` : `HF ${r.rawHfPct}%, ${r.durMs} ms`) : r.reasons.join('; ') });
     }
   }
-  const doc = { schema: 1, generatedAt: new Date().toISOString(), rules: { HF_RAW_MAX, HIT_MIN_PASSING, START_MAX_MS, SPELL_TOLERANCE_MIN, SPELL_TOLERANCE_FRAC, HF_MAX, SFX_LOWPASS, SFX_MIN_MS, REVERB, VOICE_TARGET_I, VOICE_TP_MAX, KO_BOOM_UNDER_DB }, chosen, leftOut, results };
+  const doc = { schema: 1, generatedAt: new Date().toISOString(), rules: { KEEP_ALL_PASSING, TRIM_TO_ONSET_SLOTS, TRIM_ONSET_DB, SINE_FLAT_MIN, SINE_PROM_MAX, SINE_SCREEN_SLOTS, DUCK_BODY_DB, DUCK_SFX_CLAMP_MS, DUCK_SPEECH_DB, HF_RAW_MAX, HIT_MIN_PASSING, START_MAX_MS, SPELL_TOLERANCE_MIN, SPELL_TOLERANCE_FRAC, HF_MAX, SFX_LOWPASS, SFX_MIN_MS, REVERB, VOICE_TARGET_I, VOICE_TP_MAX, KO_BOOM_UNDER_DB }, chosen, leftOut, results };
   fs.writeFileSync(OUT_JSON, JSON.stringify(doc, null, 1));
   const ts = [
     '// GENERATED by scripts/audio/hype.mjs (the hype pass, Tim 2026-10-12). Do not edit by hand: re-run `npx vite-node scripts/audio/hype.mjs`.',
@@ -401,6 +500,10 @@ function main() {
     '  readonly durMs: number;',
     '  /** A fixed per-FILE gain (the hits only; 0 elsewhere). Never a function of anything in the match. */',
     '  readonly gainDb: number;',
+    '  /** The HOLD of the bed duck this file asks for, ms (a voice line: its dry speech; an SFX: its body). src/audio/duckHold.ts. */',
+    '  readonly duckMs: number;',
+    '  /** ms from the file start to its loudest 50 ms (a riser lands it on the banner: viewCues.ts). */',
+    '  readonly peakMs: number;',
     '}',
     'export interface HypeCandidate {',
     '  readonly slot: string;',
@@ -413,7 +516,7 @@ function main() {
     '  readonly note: string;',
     '}',
     '',
-    `export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = ${JSON.stringify(Object.fromEntries(Object.entries(chosen).map(([s, ks]) => [s, ks.map((k) => ({ n: k.cand + 1, syncMs: results[s].find((r) => r.cand === k.cand).syncMs, durMs: results[s].find((r) => r.cand === k.cand).durMs, gainDb: k.gainDb }))])), null, 1)};`,
+    `export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = ${JSON.stringify(Object.fromEntries(Object.entries(chosen).map(([s, ks]) => [s, ks.map((k) => ({ n: k.cand + 1, syncMs: results[s].find((r) => r.cand === k.cand).syncMs, durMs: results[s].find((r) => r.cand === k.cand).durMs, gainDb: k.gainDb, duckMs: results[s].find((r) => r.cand === k.cand).duckMs, peakMs: results[s].find((r) => r.cand === k.cand).peakAtMs ?? 0 }))])), null, 1)};`,
     '',
     `/** Slots with no passing candidate (left out, the current sound stays): ${JSON.stringify(leftOut)}. */`,
     `export const HYPE_LEFT_OUT: readonly string[] = ${JSON.stringify(leftOut)};`,
@@ -423,7 +526,7 @@ function main() {
   ].join('\n');
   fs.writeFileSync(MANIFEST_TS, ts);
   for (const [slot, list] of Object.entries(results)) {
-    const ch = (chosen[slot] ?? []).map((k) => `c${k.cand}${slot === 'hit' ? ` (${k.gainDb >= 0 ? '+' : ''}${k.gainDb} dB)` : ''}`).join(', ');
+    const ch = (chosen[slot] ?? []).map((k) => `c${k.cand}${HIT_SLOTS.includes(slot) ? ` (${k.gainDb >= 0 ? '+' : ''}${k.gainDb} dB)` : ''}`).join(', ');
     console.log(`${slot.padEnd(30)} ${list.filter((r) => r.pass).length}/${list.length} pass  chosen ${ch || 'NONE (left out)'}`);
     for (const r of list.filter((x) => !x.pass)) console.log(`   c${r.cand} REJECT ${r.reasons.join('; ')}`);
   }

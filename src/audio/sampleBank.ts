@@ -192,9 +192,21 @@ export const PROVIDER_GLOBAL_SLOT: Readonly<Partial<Record<SynthId, string>>> = 
 const providerSelectors = new Map<SynthId, () => CueVoice>();
 /** What a provider cue sounds: the chosen global sample (the synth while it is not decoded), or the synth itself where no sample is chosen. */
 export function providerVoice(synth: SynthId): CueVoice {
-  // the hype pass: the pick tick becomes the weighty cursor move while that switch is on (the tick's synth stands in until it is decoded)
+  // the hype pass: the pick tick becomes the knock on wood (round c) or else the round-0 cursor move while that switch is on (the tick's synth
+  // stands in until it is decoded)
   if (synth === 'pickTick') {
-    const h = hypeVoice('cursor', 'pickTick');
+    const h = hypeVoice('rimKnock', 'pickTick') ?? hypeVoice('cursor', 'pickTick');
+    if (h) return h;
+  }
+  // round c (Tim 2026-10-12, "het aftellen ... helemaal niks"): the two banners get a real taiko + brass hit instead of their tone, the SAME fixed take
+  // under ROUND ONE..FINAL ROUND and FIGHT! (the slot's only shipped take; its runner-up was too single-partial, hype.mjs KEEP_ALL_PASSING), each
+  // banner behind its own switch.
+  if (synth === 'fightBanner') {
+    const h = hypeTake('taikoFight', 0, 'fightBanner');
+    if (h) return h;
+  }
+  if (synth === 'roundBanner' && HYPE_ENABLED.taikoFightOnRound) {
+    const h = hypeTake('taikoFight', 0, 'roundBanner');
     if (h) return h;
   }
   let sel = providerSelectors.get(synth);
@@ -223,6 +235,12 @@ export function hypeSelector(slot: string, fallback: SynthId | null): (() => Cue
     hypeSelectors.set(key, sel);
   }
   return sel;
+}
+/** One FIXED take (0-based) of a shipped, switched-on hype slot, or null. No rotation: the same file every time. */
+export function hypeTake(slot: string, index: number, fallback: SynthId | null): CueVoice | null {
+  if (!hypeActive(slot)) return null;
+  const h = HYPE_SAMPLES[slot][index];
+  return h ? Object.freeze({ url: sampleUrl('hype', slot, h.n), syncMs: h.syncMs, fallback }) : null;
 }
 /** One draw of a hype slot (null when it is off or not shipped). */
 export function hypeVoice(slot: string, fallback: SynthId | null = null): CueVoice | null {
