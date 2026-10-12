@@ -97,6 +97,12 @@ function kitEntryFor(slot) {
     if (!e) throw new Error(`no prompt-kit entry for ${slot.slotId}`);
     return e;
   }
+  if (head === 'warm') {
+    // Tim's ruling 2026-10-12: the 15 globals again in a warm, low register (scripts/audio/prompts/warm-globals.json), charged to the global sub-cap
+    const e = kit('warm-globals').slots?.[rest[0]];
+    if (!e) throw new Error(`no prompt-kit entry for ${slot.slotId}`);
+    return e;
+  }
   if (slot.category === 'fighter') {
     const k = kit(slot.fighterId);
     const e = rest.length === 1 ? k.slots?.[rest[0]] : k.specials?.[rest.join('/')];

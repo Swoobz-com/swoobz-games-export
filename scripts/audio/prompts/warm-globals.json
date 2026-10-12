@@ -1,0 +1,342 @@
+{
+ "kit": "warm-globals",
+ "schemaVersion": 1,
+ "rationale": "Tim 2026-10-12: 'global sounds hoor ik nog steeds super hoge tonen' (the sharp-sound complaint, 'waarom toch scherpe geluiden'). The 15 game-wide sounds are regenerated in a WARM, LOW register: taiko and low drums, wood blocks and clacks, low brass swells, a soft low gong, muted plucks. Same slot meaning and duration as globals.json; the style and negative change. UI ticks = soft wooden clicks or low thumps; banners = a taiko hit with a short low swell; victory, defeat, flawless and the payout sting = a low brass or taiko sting; ko, clash and shield = low punchy impacts and thuds. The negative names every bright family (bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine, voice). Pattern of scripts/audio/prompts/universal.json (every take there landed under 0.25% of its energy above 4 kHz). RG-C5: victory, defeat, flawless and the payout sting stay ONE fixed sound each; no prompt mentions value, tier or streak. 3 round-0 candidates per slot (hint index = candidate index); the first 3 hints are the ones used.",
+ "sources": [
+  "scripts/audio/prompts/globals.json (slot meaning + duration)",
+  "scripts/audio/prompts/universal.json (the prompt style that stayed under 0.25% HF)",
+  "Tim 2026-10-12 (global sounds still sharp)"
+ ],
+ "slots": {
+  "pickTick": {
+   "kind": "ONE-SHOT",
+   "action": "tiny soft wood-block tick",
+   "identity": "game-wide",
+   "contact": "wood on wood, hollow",
+   "weight": "light",
+   "attack": "soft, rounded",
+   "body": "hollow, 150-600 Hz",
+   "decay": "≤ 120 ms, dry",
+   "durationS": 0.5,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "softer, lower",
+    "hollow wood block",
+    "low muted thump",
+    "dull wooden knock",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: tiny soft wood-block tick · identity: game-wide · contact: wood on wood, hollow · weight: light · attack: soft, rounded · body: hollow, 150-600 Hz · decay: ≤ 120 ms, dry · duration ≈ 0.5 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "lockIn": {
+   "kind": "ONE-SHOT",
+   "action": "soft wooden latch clack, low thunk",
+   "identity": "game-wide",
+   "contact": "wood latch, low thump",
+   "weight": "light",
+   "attack": "soft, rounded",
+   "body": "hollow, 100-500 Hz",
+   "decay": "≤ 250 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "wood clack, thunk",
+    "low drum thump",
+    "muted wooden knock",
+    "softer, lower",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: soft wooden latch clack, low thunk · identity: game-wide · contact: wood latch, low thump · weight: light · attack: soft, rounded · body: hollow, 100-500 Hz · decay: ≤ 250 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "clockTick": {
+   "kind": "ONE-SHOT",
+   "action": "one low muted wooden tick, restrained",
+   "identity": "game-wide",
+   "contact": "small wood block, padded",
+   "weight": "light",
+   "attack": "soft, rounded",
+   "body": "hollow, 150-500 Hz",
+   "decay": "≤ 100 ms, dry",
+   "durationS": 0.5,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "muted wood tick",
+    "low soft thump",
+    "dull knock",
+    "softer, lower",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: one low muted wooden tick, restrained · identity: game-wide · contact: small wood block, padded · weight: light · attack: soft, rounded · body: hollow, 150-500 Hz · decay: ≤ 100 ms, dry · duration ≈ 0.5 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "roundBanner": {
+   "kind": "ONE-SHOT",
+   "action": "one taiko hit with a short low swell",
+   "identity": "game-wide",
+   "contact": "taiko skin, low horn swell",
+   "weight": "medium",
+   "attack": "round, firm",
+   "body": "deep, 60-400 Hz",
+   "decay": "≤ 900 ms, dry",
+   "durationS": 1,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "taiko led",
+    "low horn swell",
+    "low gong under",
+    "darker, lower",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: one taiko hit with a short low swell · identity: game-wide · contact: taiko skin, low horn swell · weight: medium · attack: round, firm · body: deep, 60-400 Hz · decay: ≤ 900 ms, dry · duration ≈ 1 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "fightBanner": {
+   "kind": "ONE-SHOT",
+   "action": "taiko double hit, short low brass swell",
+   "identity": "game-wide",
+   "contact": "taiko skin, low brass",
+   "weight": "medium",
+   "attack": "round, firm",
+   "body": "deep, 60-400 Hz",
+   "decay": "≤ 800 ms, dry",
+   "durationS": 1,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "taiko led",
+    "low brass swell",
+    "low drum rolls",
+    "darker, lower",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: taiko double hit, short low brass swell · identity: game-wide · contact: taiko skin, low brass · weight: medium · attack: round, firm · body: deep, 60-400 Hz · decay: ≤ 800 ms, dry · duration ≈ 1 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "flawless": {
+   "kind": "ONE-SHOT",
+   "action": "low brass sting over a taiko roll, soft low gong, clean stop",
+   "identity": "game-wide",
+   "contact": "low brass, taiko, gong",
+   "weight": "medium",
+   "attack": "round, firm",
+   "body": "deep, 60-500 Hz",
+   "decay": "≤ 1800 ms, dry",
+   "durationS": 2.2,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "brass led",
+    "taiko led",
+    "low gong led",
+    "darker, lower",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: low brass sting over a taiko roll, soft low gong, clean stop · identity: game-wide · contact: low brass, taiko, gong · weight: medium · attack: round, firm · body: deep, 60-500 Hz · decay: ≤ 1800 ms, dry · duration ≈ 2.2 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "victory": {
+   "kind": "ONE-SHOT",
+   "action": "one fixed low brass sting, taiko roll, soft gong, clean stop",
+   "identity": "game-wide",
+   "contact": "low brass, taiko, gong",
+   "weight": "medium",
+   "attack": "round, firm",
+   "body": "deep, 60-500 Hz",
+   "decay": "≤ 2000 ms, dry",
+   "durationS": 2.2,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "brass led",
+    "taiko led",
+    "low gong led",
+    "darker, lower",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: one fixed low brass sting, taiko roll, soft gong, clean stop · identity: game-wide · contact: low brass, taiko, gong · weight: medium · attack: round, firm · body: deep, 60-500 Hz · decay: ≤ 2000 ms, dry · duration ≈ 2.2 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "defeat": {
+   "kind": "ONE-SHOT",
+   "action": "slow low gong, falling dull thud, short, heavy",
+   "identity": "game-wide",
+   "contact": "soft low gong, dull drum",
+   "weight": "medium",
+   "attack": "round, soft",
+   "body": "deep, 50-300 Hz",
+   "decay": "≤ 1000 ms, dry",
+   "durationS": 1.1,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "gong led",
+    "low drum led",
+    "low brass drop",
+    "darker, lower",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: slow low gong, falling dull thud, short, heavy · identity: game-wide · contact: soft low gong, dull drum · weight: medium · attack: round, soft · body: deep, 50-300 Hz · decay: ≤ 1000 ms, dry · duration ≈ 1.1 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "stakeCommit": {
+   "kind": "ONE-SHOT",
+   "action": "soft low wooden clack, a piece set down",
+   "identity": "game-wide",
+   "contact": "wood on lacquer, dull",
+   "weight": "light",
+   "attack": "soft, rounded",
+   "body": "hollow, 100-500 Hz",
+   "decay": "≤ 350 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "wood clack, thud",
+    "low drum thump",
+    "muted wooden knock",
+    "softer, lower",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: soft low wooden clack, a piece set down · identity: game-wide · contact: wood on lacquer, dull · weight: light · attack: soft, rounded · body: hollow, 100-500 Hz · decay: ≤ 350 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "payout": {
+   "kind": "ONE-SHOT",
+   "action": "one fixed low brass sting, short taiko roll, clean stop",
+   "identity": "game-wide",
+   "contact": "low brass, taiko",
+   "weight": "medium",
+   "attack": "round, firm",
+   "body": "deep, 60-500 Hz",
+   "decay": "≤ 1800 ms, dry",
+   "durationS": 2.2,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "brass led",
+    "taiko led",
+    "low gong under",
+    "darker, lower",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: one fixed low brass sting, short taiko roll, clean stop · identity: game-wide · contact: low brass, taiko · weight: medium · attack: round, firm · body: deep, 60-500 Hz · decay: ≤ 1800 ms, dry · duration ≈ 2.2 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "uiConfirm": {
+   "kind": "ONE-SHOT",
+   "action": "soft wooden confirm tap, low and round",
+   "identity": "game-wide",
+   "contact": "wood block, padded",
+   "weight": "light",
+   "attack": "soft, rounded",
+   "body": "hollow, 150-600 Hz",
+   "decay": "≤ 300 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "wood block tap",
+    "low soft thump",
+    "muted pluck",
+    "softer, lower",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: soft wooden confirm tap, low and round · identity: game-wide · contact: wood block, padded · weight: light · attack: soft, rounded · body: hollow, 150-600 Hz · decay: ≤ 300 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "uiBack": {
+   "kind": "ONE-SHOT",
+   "action": "muted low wooden tap, slightly lower pitch",
+   "identity": "game-wide",
+   "contact": "wood block, padded",
+   "weight": "light",
+   "attack": "soft, rounded",
+   "body": "hollow, 100-400 Hz",
+   "decay": "≤ 250 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "wood block tap",
+    "low soft thump",
+    "muted pluck",
+    "softer, lower",
+    "shorter"
+   ],
+   "prompt": "[ONE-SHOT] · action: muted low wooden tap, slightly lower pitch · identity: game-wide · contact: wood block, padded · weight: light · attack: soft, rounded · body: hollow, 100-400 Hz · decay: ≤ 250 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "koSweet": {
+   "kind": "ONE-SHOT",
+   "action": "low punchy final-blow thud, deep sub drop",
+   "identity": "game-wide",
+   "contact": "taiko body, sub drop",
+   "weight": "heavy",
+   "attack": "round, punchy",
+   "body": "deep, 40-300 Hz",
+   "decay": "≤ 1200 ms, dry",
+   "durationS": 1.5,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "tight, dry",
+    "longer tail",
+    "more sub",
+    "wood crack, low",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: low punchy final-blow thud, deep sub drop · identity: game-wide · contact: taiko body, sub drop · weight: heavy · attack: round, punchy · body: deep, 40-300 Hz · decay: ≤ 1200 ms, dry · duration ≈ 1.5 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "clashSweet": {
+   "kind": "ONE-SHOT",
+   "action": "low punchy clash: heavy wood clacks, dull taiko thud",
+   "identity": "game-wide",
+   "contact": "wood on wood, taiko",
+   "weight": "heavy",
+   "attack": "round, punchy",
+   "body": "deep, 60-400 Hz",
+   "decay": "≤ 700 ms, dry",
+   "durationS": 1.2,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "tight, dry",
+    "longer tail",
+    "more sub",
+    "wood crack, low",
+    "grittier"
+   ],
+   "prompt": "[ONE-SHOT] · action: low punchy clash: heavy wood clacks, dull taiko thud · identity: game-wide · contact: wood on wood, taiko · weight: heavy · attack: round, punchy · body: deep, 60-400 Hz · decay: ≤ 700 ms, dry · duration ≈ 1.2 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  },
+  "shieldAbsorb": {
+   "kind": "ONE-SHOT",
+   "action": "shield soaking a hit: padded low thud, wood clack",
+   "identity": "game-wide",
+   "contact": "padded drum, wood",
+   "weight": "medium",
+   "attack": "round, soft",
+   "body": "deep, 60-400 Hz",
+   "decay": "≤ 500 ms, dry",
+   "durationS": 0.9,
+   "perspective": "close mic, mono, centred",
+   "style": "warm, low, dull",
+   "negative": "no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine",
+   "hints": [
+    "softer thud",
+    "shorter thud",
+    "lower thud",
+    "wood clack led",
+    "drier"
+   ],
+   "prompt": "[ONE-SHOT] · action: shield soaking a hit: padded low thud, wood clack · identity: game-wide · contact: padded drum, wood · weight: medium · attack: round, soft · body: deep, 60-400 Hz · decay: ≤ 500 ms, dry · duration ≈ 0.9 s · perspective: close mic, mono, centred · style: warm, low, dull · NEGATIVE: no music, speech, words, voice, bells, chimes, glass, high metal, whistle, sparkle, shimmer, high sine"
+  }
+ }
+}

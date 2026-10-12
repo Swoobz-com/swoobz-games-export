@@ -39,7 +39,13 @@ const universal = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'unive
 // impacts). Run that script first; without its file every candidate gets 0 dB. A constant per file, never value-dependent (RG-C5).
 const hitGain = fs.existsSync(path.join(ROOT, 'audio-src', 'universal-hit-gain.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'universal-hit-gain.json'), 'utf8')).gainDb : {};
 
-for (const d of ['sfx', 'shared', 'vox', 'global', 'voice', 'music', 'ambience', 'universal']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
+// Tim 2026-10-12: the 15 GLOBAL slots come from audio-src/warm-selection.json (scripts/audio/select-warm.mjs: the warm, low regenerated set, auto-picked by the
+// lowest energy above 4 kHz); selection.json's old global/* picks are used only when that file is absent. All 3 candidates of every slot are copied to
+// globalcand/ and listed in GLOBAL_CANDIDATES, so the list page shows every one, like the universal hits.
+const warmFile = path.join(ROOT, 'audio-src', 'warm-selection.json');
+const warm = fs.existsSync(warmFile) ? JSON.parse(fs.readFileSync(warmFile, 'utf8')) : null;
+
+for (const d of ['sfx', 'shared', 'vox', 'global', 'globalcand', 'voice', 'music', 'ambience', 'universal']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
 
 let files = 0;
 let bytes = 0;
@@ -62,6 +68,7 @@ const GLOBALS = {};
 const VOICES = {};
 const MUSIC = {};
 const AMBIENCE = {};
+const GLOBAL_CANDS = [];
 const num = (x) => Math.round(x * 100) / 100;
 
 for (const [key, slot] of Object.entries(sel.slots)) {
@@ -74,6 +81,7 @@ for (const [key, slot] of Object.entries(sel.slots)) {
   });
   // Per-fighter slots are superseded by the shared set (select-shared.mjs): only global / voice / music / ambience are read from selection.json.
   if (head !== 'global' && head !== 'voice' && head !== 'music' && head !== 'ambience') continue;
+  if (head === 'global' && warm) continue; // superseded by the warm set below
   if (head === 'music' || head === 'ambience') {
     const c = slot.chosen[0];
     put(key, c, `${head}/${rest}`);
@@ -113,6 +121,24 @@ for (const [key, slot] of Object.entries(sel.slots)) {
   } else if (head === 'voice') {
     chosen.forEach((c, i) => put(key, c, `voice/${rest}-${i + 1}`));
     VOICES[rest] = spec;
+  }
+}
+
+// The warm globals (select-warm.mjs): the chosen variants as global/<name>-<n>, every candidate as globalcand/<name>-<k> (k = candidate number + 1).
+if (warm) {
+  for (const [slot, w] of Object.entries(warm.slots)) {
+    const name = GLOBAL_ALIAS[slot] ?? slot;
+    if (w.chosen.length) {
+      w.chosen.forEach((c, i) => {
+        if (c.variant !== i + 1) throw new Error(`warm ${slot}: variant ${c.variant} at position ${i + 1}`);
+        put(`warm/${slot}`, c, `global/${name}-${i + 1}`);
+      });
+      GLOBALS[name] = w.chosen.map((c) => [num(c.syncMs), Math.round(c.durMs)]);
+    }
+    for (const c of w.candidates) {
+      put(`warm/${slot}#${c.cand}`, c, `globalcand/${name}-${c.cand + 1}`);
+      GLOBAL_CANDS.push({ slot: name, k: c.cand + 1, variant: c.variant, pass: c.pass, syncMs: num(c.syncMs), durMs: Math.round(c.durMs), hfDb: num(c.hfDb), hf2kDb: num(c.hf2kDb), lufs: c.lufs, hfBeforeDb: w.hfBeforeDb === null ? null : num(w.hfBeforeDb) });
+    }
   }
 }
 
@@ -199,6 +225,25 @@ const manifest = [
   ...UNIVERSAL.map((c) => `  ${JSON.stringify(c)},`),
   '];',
   `export const UNIVERSAL_HIT_RECOMMENDED: number | null = ${JSON.stringify(universal.recommended)};`,
+  '',
+  "/** Every candidate of the warm, low global set (Tim 2026-10-12): file assets/audio/globalcand/<slot>-<k>.opus. variant = the variant number it became in",
+  " *  GLOBAL_SAMPLES (0 = not shipped). hfDb / hf2kDb = energy above 4 / 2 kHz relative to its total in dB (0 = all of it is high, -20 = dull); hfBeforeDb = the same",
+  " *  split-at-4-kHz measure of the sound this slot played before (the sharpest of its variants), null when unknown. lufs = the loudness metric of its class. */",
+  'export interface GlobalCandidate {',
+  '  readonly slot: string;',
+  '  readonly k: number;',
+  '  readonly variant: number;',
+  '  readonly pass: boolean;',
+  '  readonly syncMs: number;',
+  '  readonly durMs: number;',
+  '  readonly hfDb: number;',
+  '  readonly hf2kDb: number;',
+  '  readonly lufs: number | null;',
+  '  readonly hfBeforeDb: number | null;',
+  '}',
+  'export const GLOBAL_CANDIDATES: readonly GlobalCandidate[] = [',
+  ...GLOBAL_CANDS.map((c) => `  ${JSON.stringify(c)},`),
+  '];',
   '',
   '/** Announcer line -> variants. */',
   'export const VOICE_SAMPLES: Readonly<Record<string, SampleSpec>> = {',

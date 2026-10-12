@@ -1,8 +1,8 @@
 // sampleBank (preview bake-in): the chosen samples as voices. Pure; no browser.
 import { describe, expect, it } from 'vitest';
-import { GLOBAL_SAMPLES, SHARED_SAMPLES, UNIVERSAL_HIT_CANDIDATES, UNIVERSAL_HIT_RECOMMENDED, VOICE_SAMPLES, VOICE_SET_SAMPLES } from './manifest';
+import { GLOBAL_CANDIDATES, GLOBAL_SAMPLES, SHARED_SAMPLES, UNIVERSAL_HIT_CANDIDATES, UNIVERSAL_HIT_RECOMMENDED, VOICE_SAMPLES, VOICE_SET_SAMPLES } from './manifest';
 import { UNIVERSAL_HIT_ACTIVE } from './universalHit';
-import { announcerVoice, fighterSampleSource, fighterSlotSelector, fighterUrls, globalUrls, m4aOf, providerVoice, sampleUrl, samplePreloadFor, voiceUrls } from './sampleBank';
+import { announcerVoice, fighterSampleSource, fighterSlotSelector, fighterUrls, globalUrls, m4aOf, providerVoice, rotating, sampleUrl, samplePreloadFor, universalHitSpecs, universalHitUrls, voiceUrls } from './sampleBank';
 import { GLOBAL_SOUNDS, bindSoundset } from './soundsets';
 import { VOICE_MAP, voiceOf } from './voiceMap';
 
@@ -101,35 +101,73 @@ describe('sampleBank', () => {
     expect(announcerVoice('no-such-line')).toBeNull();
   });
 
-  it("the universal hit (Tim 2026-10-11): every hit slot of every fighter plays the ONE active candidate; hurtMaterial plays nothing", () => {
+  it("the universal hit (Tim 2026-10-11, all six rotate 2026-10-12): every hit slot of every fighter plays one of the listed candidates, never the same one twice running; hurtMaterial plays nothing", () => {
     expect(UNIVERSAL_HIT_CANDIDATES.map((c) => c.n)).toEqual([1, 2, 3, 4, 5, 6]);
-    const active = UNIVERSAL_HIT_CANDIDATES.find((c) => c.n === UNIVERSAL_HIT_ACTIVE);
-    expect(active, 'universalHit.ts names a real candidate').toBeDefined();
+    expect([...UNIVERSAL_HIT_ACTIVE]).toEqual([1, 2, 3, 4, 5, 6]); // Tim: "je mag alle hit effect gebruiken"
+    for (const n of UNIVERSAL_HIT_ACTIVE) expect(UNIVERSAL_HIT_CANDIDATES.some((c) => c.n === n), `universalHit.ts names candidate ${n}`).toBe(true);
     expect(UNIVERSAL_HIT_CANDIDATES.some((c) => c.n === UNIVERSAL_HIT_RECOMMENDED)).toBe(true);
-    const url = `assets/audio/universal/hit-${UNIVERSAL_HIT_ACTIVE}.opus`;
-    expect(sampleUrl('universal', 'hit', UNIVERSAL_HIT_ACTIVE)).toBe(url);
+    const urlOf = (n: number): string => `assets/audio/universal/hit-${n}.opus`;
+    expect(sampleUrl('universal', 'hit', 3)).toBe(urlOf(3));
+    expect(universalHitUrls()).toEqual(UNIVERSAL_HIT_ACTIVE.map(urlOf));
     const fallbacks = { strikeImpact: 'strike', counterImpact: 'counter', throwSlam: 'throw', specialContact: 'strike' } as const;
     for (const id of FIGHTERS) {
       const set = bindSoundset(id);
       for (const slot of ['strikeImpact', 'counterImpact', 'throwSlam', 'specialContact'] as const) {
         expect(fighterSampleSource(id, slot), `${id}/${slot}`).toEqual({ group: 'universal', key: 'hit' });
-        // twice: one file, no variant rotation
-        for (let k = 0; k < 2; k++) expect(set[slot](), `${id}/${slot}`).toEqual({ url, syncMs: active?.syncMs, fallback: fallbacks[slot], gainDb: active?.gainDb });
+        // 60 draws: each is a listed candidate with ITS OWN fixed gain and sync, none repeats the one before, and all six turn up
+        const seen = new Set<number>();
+        let last = '';
+        for (let k = 0; k < 60; k++) {
+          const v = set[slot]() as { url: string; syncMs: number; fallback: unknown; gainDb: number };
+          const n = UNIVERSAL_HIT_ACTIVE.find((x) => urlOf(x) === v.url);
+          expect(n, `${id}/${slot} draw ${k}: ${v.url}`).toBeDefined();
+          const c = UNIVERSAL_HIT_CANDIDATES.find((x) => x.n === n);
+          expect(v, `${id}/${slot}`).toEqual({ url: urlOf(n as number), syncMs: c?.syncMs, fallback: fallbacks[slot], gainDb: c?.gainDb });
+          expect(v.url, `${id}/${slot} repeats`).not.toBe(last);
+          last = v.url;
+          seen.add(n as number);
+        }
+        expect([...seen].sort(), `${id}/${slot}`).toEqual([...UNIVERSAL_HIT_ACTIVE].sort());
       }
       expect(fighterSampleSource(id, 'hurtMaterial')).toBeNull();
       expect(set.hurtMaterial()).toEqual({ url: 'removed:hurtMaterial', syncMs: 0, fallback: null }); // deliberately empty: no sample, no synth
-      expect(fighterUrls(id).filter((u) => u.includes('/universal/'))).toEqual([url]); // only the active one is preloaded
+      expect(fighterUrls(id).filter((u) => u.includes('/universal/'))).toEqual(UNIVERSAL_HIT_ACTIVE.map(urlOf)); // every rotating one is preloaded
     }
+    // narrowed to one candidate, the rotation is that one file (no draw): the order in the list is the order of the variants
+    expect(rotating(universalHitSpecs().slice(0, 1).map((c) => ({ url: urlOf(c.n), syncMs: c.syncMs, fallback: null, gainDb: c.gainDb })))()).toMatchObject({ url: urlOf(1) });
     for (const gone of ['strikeImpact', 'counterImpact', 'throwSlam', 'hurtMaterial', 'special/contact']) expect(SHARED_SAMPLES[gone], gone).toBeUndefined();
-    // the onset sits at sample 0 and the transient peak within 5 ms (measured on the decoded file by scripts/audio/universal-hit.mjs)
-    expect(active?.syncMs).toBeLessThanOrEqual(0.5);
-    expect(active?.peakMs).toBeLessThanOrEqual(5);
-    expect(active?.tone).toBe(false);
+    // every rotating candidate starts at sample 0 and carries no whistle tone; #4 and #5 peak late (8.6 and 14.5 ms) and #5/#6 clip in the raw file, which Tim
+    // accepted knowingly on 2026-10-12 ("alle hit effect"): the peak bound is therefore 15 ms, not the 5 ms of the `eligible` flag
+    for (const c of UNIVERSAL_HIT_CANDIDATES.filter((x) => UNIVERSAL_HIT_ACTIVE.includes(x.n))) {
+      expect(c.syncMs, `hit-${c.n}`).toBeLessThanOrEqual(0.5);
+      expect(c.peakMs, `hit-${c.n}`).toBeLessThanOrEqual(15);
+      expect(c.tone, `hit-${c.n}`).toBe(false);
+    }
     // Tim 2026-10-12: every candidate carries ONE fixed gain (scripts/audio/hit-gain.mjs, clamped to [-3, +6] dB); it is data of the file, so every hit of every fighter gets the same
     for (const c of UNIVERSAL_HIT_CANDIDATES) {
       expect(Number.isFinite(c.gainDb), `hit-${c.n}`).toBe(true);
       expect(c.gainDb, `hit-${c.n}`).toBeGreaterThanOrEqual(-3);
       expect(c.gainDb, `hit-${c.n}`).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it('the warm global set (Tim 2026-10-12): 3 candidates per slot, the shipped variants are the passing ones with the lowest energy above 4 kHz', () => {
+    const slots = Object.keys(GLOBAL_SAMPLES).sort();
+    expect([...new Set(GLOBAL_CANDIDATES.map((c) => c.slot))].sort()).toEqual(slots);
+    for (const slot of slots) {
+      const cands = GLOBAL_CANDIDATES.filter((c) => c.slot === slot);
+      expect(cands.map((c) => c.k), slot).toEqual([1, 2, 3]);
+      const shipped = cands.filter((c) => c.variant > 0).sort((a, b) => a.variant - b.variant);
+      expect(shipped.length, slot).toBe(GLOBAL_SAMPLES[slot].length);
+      expect(shipped.map((c) => c.variant), slot).toEqual(shipped.map((_, i) => i + 1));
+      expect(shipped.every((c) => c.pass), `${slot}: only passing candidates ship`).toBe(true);
+      expect(shipped.map((c) => [c.syncMs, c.durMs]), slot).toEqual(GLOBAL_SAMPLES[slot].map(([s, d]) => [s, d]));
+      expect(shipped.length, slot).toBeLessThanOrEqual(['koSweet', 'shieldAbsorb', 'clashSweet'].includes(slot) ? 3 : 1);
+      if (['koSweet', 'shieldAbsorb', 'clashSweet'].includes(slot)) expect(shipped.length, slot).toBeGreaterThanOrEqual(2);
+      // the first variant is the passing candidate with the lowest HF (1 dB steps; inside a step the objective rank decides, which is not in the manifest)
+      const bestHf = Math.min(...cands.filter((c) => c.pass).map((c) => c.hfDb));
+      expect(shipped[0].hfDb, slot).toBeLessThanOrEqual(bestHf + 1);
+      for (const c of shipped) expect(c.hfDb, `${slot} c${c.k}`).toBeLessThan(0);
     }
   });
 

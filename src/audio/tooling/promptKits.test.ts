@@ -149,6 +149,33 @@ describe('universal hit kit (Tim 2026-10-11)', () => {
   });
 });
 
+describe('warm globals kit (Tim 2026-10-12)', () => {
+  it('the 15 globals again in a warm, low register: same slots, classes and durations as globals.json, no bright family in the positive part', () => {
+    const k = kit('warm-globals');
+    const old = kit('globals');
+    const want: string[] = slotsLib.WARM_SLOTS.map((s: Any) => s.slot);
+    expect(want.length).toBe(15);
+    expect(Object.keys(k.slots).sort()).toEqual([...want].sort());
+    const problems: string[] = [];
+    for (const [key, e] of Object.entries(k.slots)) problems.push(...pk.validateSfxEntry(`warm:${key}`, e));
+    expect(problems).toEqual([]);
+    expect(slotsLib.WARM_SLOTS.reduce((a: number, s: Any) => a + s.candidatesRound0, 0)).toBe(45);
+    for (const d of slotsLib.WARM_SLOTS) {
+      const e: Any = k.slots[d.slot];
+      expect(e.durationS, d.slot).toBe(old.slots[d.slot].durationS); // the slot's meaning and length do not change
+      expect(e.durationS, d.slot).toBe(d.durS);
+      expect(e.hints.length, d.slot).toBeGreaterThanOrEqual(d.candidatesRound0);
+      for (const w of ['bells', 'chimes', 'glass', 'high metal', 'whistle', 'sparkle', 'shimmer', 'high sine', 'voice']) expect(e.negative, `${d.slot} negative`).toContain(w);
+      expect(pk.positivePart(e), d.slot).not.toMatch(/(bell|bells|chime|chimes|glass|glassy|whistle|sparkle|shimmer|sine|metal|steel|crystal|ring|ringing|bright|sharp)/i);
+      for (const h of e.hints) expect(h, `${d.slot} hint`).not.toMatch(/(bell|bells|chime|glass|whistle|sparkle|shimmer|sine|metal|brighter|bright|sharp)/i);
+      // RG-C5: no value, tier or streak vocabulary
+      expect(e.prompt, d.slot).not.toMatch(/(big win|mega|jackpot|streak|multiplier|tier|amount|bigger|escalat)/i);
+    }
+    // the fixed stingers stay ONE sound each: the kit asks for "one fixed" sting where the old kit did, and the slot keeps a single shipped variant
+    for (const s of ['victory', 'payout', 'defeat', 'flawless']) expect(slotsLib.WARM_SLOTS.find((x: Any) => x.slot === s).keep, s).toBe(1);
+  });
+});
+
 describe('music + ambience kit', () => {
   const k = kit('music');
   it('all 13 cues (menu, select, map + 10 arenas) filled; 90-110 BPM, 4/4; one motif everywhere; requested at <= 60 s', () => {

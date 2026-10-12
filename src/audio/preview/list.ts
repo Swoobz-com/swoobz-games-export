@@ -13,7 +13,7 @@ import { createToneStage } from '../webAudioBackend';
 import { BASE, el, sleep } from './dom';
 import { VOICE_MAP } from '../voiceMap';
 import { SAMPLE_SOURCES } from './sampleSources';
-import { globalRows, sharedRows, universalHitRows, voiceRows, voiceSetRows, type SoundRow } from './sounds';
+import { globalCandidateRows, globalRows, sharedRows, universalHitRows, voiceRows, voiceSetRows, type SoundRow } from './sounds';
 
 const MARKS_KEY = 'standoff-audio-list-marks-v2';
 const VOLUME_KEY = 'standoff-audio-list-volume-v1';
@@ -459,7 +459,7 @@ function build(): void {
   app.append(main);
 
   // the universal hit (Tim 2026-10-11): every candidate, numbered as Tim picks, the active one marked, each with its measurements
-  const uh = newSection(nav, 'universal-hit', 'Universele hit — kies er één', 'elke treffer, elke vechter: één geluid. Zeg het nummer (1-6); het actieve nummer staat in src/audio/universalHit.ts', null);
+  const uh = newSection(nav, 'universal-hit', 'Universele hit — alle zes wisselen af', 'elke treffer, elke vechter: een van deze zes, nooit twee keer dezelfde achter elkaar. De lijst staat in src/audio/universalHit.ts', null);
   for (const { c, url, active } of universalHitRows()) {
     const tags: [string, string][] = [
       ...(active ? ([['active', 'ACTIEF']] as [string, string][]) : []),
@@ -494,6 +494,21 @@ function build(): void {
   const g = newSection(nav, 'global', 'Global sounds', 'UI, banners, stings and sweep layers shared by every fighter', null);
   fillRows(g.sec, g.body, 'global', 'global', globalRows(), true);
   finishSection(main, g.sec);
+
+  // the warm, low global set (Tim 2026-10-12): all 3 candidates of every slot, the ones the game plays marked, with energy above 4 kHz before and after
+  const gc = newSection(nav, 'global-cand', 'Global sounds — warm set, alle kandidaten', 'drie per slot (1-3); ACTIEF = speelt de game; HF>4k = aandeel energie boven 4 kHz in dB (0 = alles hoog, -20 = dof); voorheen = het oude geluid van dit slot', null);
+  for (const { c, url } of globalCandidateRows()) {
+    const tags: [string, string][] = [
+      ...(c.variant > 0 ? ([['active', c.variant === 1 ? 'ACTIEF' : `ACTIEF v${c.variant}`]] as [string, string][]) : []),
+      [c.pass ? 'ok' : 'warn', c.pass ? 'voldoet' : 'voldoet niet'],
+      ['meas', `HF>4k ${c.hfDb} dB`],
+      ['meas', `HF>2k ${c.hf2kDb} dB`],
+      ...(c.hfBeforeDb === null ? [] : ([['meas', `voorheen ${c.hfBeforeDb} dB`]] as [string, string][])),
+      ['meas', `${c.durMs} ms`],
+    ];
+    addItem(gc.sec, gc.body, { owner: 'global-cand', ownerName: c.slot, slot: c.slot, variant: String(c.k), doc: `candidate ${c.k} of 3`, file: url.split('/').pop() as string, url, durMs: c.durMs, source: `warm/${c.slot}`, tags, tone: true });
+  }
+  finishSection(main, gc.sec);
 
   const v = newSection(nav, 'announcer', 'Announcer', 'the voice lines', null);
   fillRows(v.sec, v.body, 'announcer', 'announcer', voiceRows());

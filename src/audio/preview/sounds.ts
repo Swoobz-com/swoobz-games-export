@@ -3,9 +3,9 @@
 import { getAudioEngine } from '../engine';
 import type { CueKind } from '../cues';
 import type { SynthId } from '../synthVoices';
-import { GLOBAL_SAMPLES, SHARED_SAMPLES, UNIVERSAL_HIT_CANDIDATES, VOICE_SAMPLES, VOICE_SET_SAMPLES, type SampleSpec, type UniversalHitCandidate } from '../manifest';
+import { GLOBAL_CANDIDATES, GLOBAL_SAMPLES, SHARED_SAMPLES, UNIVERSAL_HIT_CANDIDATES, VOICE_SAMPLES, VOICE_SET_SAMPLES, type GlobalCandidate, type SampleSpec, type UniversalHitCandidate } from '../manifest';
 import { REMOVED_SLOTS, UNIVERSAL_HIT_ACTIVE } from '../universalHit';
-import { PROVIDER_GLOBAL_SLOT, fighterSampleSource, fighterUrls, globalUrls, sampleUrl, voiceUrls, type SampleGroup } from '../sampleBank';
+import { PROVIDER_GLOBAL_SLOT, fighterSampleSource, fighterUrls, globalUrls, sampleUrl, universalHitSpecs, voiceUrls, type SampleGroup } from '../sampleBank';
 import { voiceOf, type VoiceKind } from '../voiceMap';
 import { FIGHTER_SLOTS, GLOBAL_SLOTS, bindSoundset, type FighterSlot } from '../soundsets';
 import { until } from './dom';
@@ -76,10 +76,11 @@ function slotRow(id: string, slot: FighterSlot): SoundRow {
   const src = fighterSampleSource(id, slot);
   const kind = SLOT_KIND[slot];
   if (src && src.group === 'universal') {
-    const c = UNIVERSAL_HIT_CANDIDATES.find((x) => x.n === UNIVERSAL_HIT_ACTIVE);
-    const url = sampleUrl('universal', 'hit', UNIVERSAL_HIT_ACTIVE);
-    const variants: Variant[] = c ? [{ label: `#${c.n}`, url, syncMs: c.syncMs, synth: null, file: url.split('/').pop() as string, durMs: c.durMs }] : [];
-    return { name: slot, kind, variants, status: 'sample', unhooked: false, note: `the universal hit #${UNIVERSAL_HIT_ACTIVE} (every hit, every fighter)` };
+    const variants: Variant[] = universalHitSpecs().map((c) => {
+      const url = sampleUrl('universal', 'hit', c.n);
+      return { label: `#${c.n}`, url, syncMs: c.syncMs, synth: null, file: url.split('/').pop() as string, durMs: c.durMs };
+    });
+    return { name: slot, kind, variants, status: 'sample', unhooked: false, note: `the universal hits #${UNIVERSAL_HIT_ACTIVE.join(', #')} rotate (every hit, every fighter)` };
   }
   if (REMOVED_SLOTS.has(slot)) {
     return { name: slot, kind, variants: [], status: 'silent', unhooked: false, note: 'removed (Tim 2026-10-11): a hit plays only the universal hit' };
@@ -138,7 +139,12 @@ export function sharedRows(): SoundRow[] {
 
 /** The universal hit candidates (Tim 2026-10-11), numbered 1-6 as Tim picks them; `active` marks the one the game plays. */
 export function universalHitRows(): { readonly c: UniversalHitCandidate; readonly url: string; readonly active: boolean }[] {
-  return UNIVERSAL_HIT_CANDIDATES.map((c) => ({ c, url: sampleUrl('universal', 'hit', c.n), active: c.n === UNIVERSAL_HIT_ACTIVE }));
+  return UNIVERSAL_HIT_CANDIDATES.map((c) => ({ c, url: sampleUrl('universal', 'hit', c.n), active: UNIVERSAL_HIT_ACTIVE.includes(c.n) }));
+}
+
+/** Every candidate of the warm, low global set (Tim 2026-10-12), slot by slot, numbered 1-3 as generated; `variant` > 0 marks the ones the game plays. */
+export function globalCandidateRows(): { readonly c: GlobalCandidate; readonly url: string }[] {
+  return GLOBAL_CANDIDATES.map((c) => ({ c, url: sampleUrl('globalcand', c.slot, c.k) }));
 }
 
 /** One voice set (male or female): the three vocal slots. */

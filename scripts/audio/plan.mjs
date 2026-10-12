@@ -20,6 +20,7 @@ import {
   PILOT_MUSIC,
   SPECIAL_BEATS,
   UNIVERSAL_SLOTS,
+  WARM_SLOTS,
   VOICE_LINES,
   VOICE_TAKES,
 } from './lib/slots.mjs';
@@ -151,6 +152,15 @@ for (const d of UNIVERSAL_SLOTS) {
 counts.universal = { slots: count(slots, (s) => s.slotId.startsWith('universal/')), candidatesRound0: sum(slots.filter((s) => s.slotId.startsWith('universal/')), (s) => s.candidatesRound0) };
 expect('universal hit (Tim 2026-10-11): 1 slot, 6 round-0 candidates', counts.universal, { slots: 1, candidatesRound0: 6 });
 expect('every asset id unique (incl. universal)', new Set(assets.map((a) => a.assetId)).size, assets.length);
+
+// ---- Tim's ruling 2026-10-12: the 15 globals again in a WARM, LOW register, added after the F counts and checked on their own ----
+for (const d of WARM_SLOTS) {
+  addSlot({ slotId: `warm/${d.slot}`, kind: 'sfx', category: 'global', batch: 'rest', slot: d.slot, cls: d.cls, variants: d.variants, durS: d.durS, maxMs: d.maxMs, sync: d.sync, candidatesRound0: d.candidatesRound0 });
+}
+counts.warm = { slots: count(slots, (s) => s.slotId.startsWith('warm/')), candidatesRound0: sum(slots.filter((s) => s.slotId.startsWith('warm/')), (s) => s.candidatesRound0) };
+expect('warm globals (Tim 2026-10-12): 15 slots, 45 round-0 candidates', counts.warm, { slots: 15, candidatesRound0: 45 });
+expect('every asset id unique (incl. warm)', new Set(assets.map((a) => a.assetId)).size, assets.length);
+expect('every slot id unique (incl. warm)', new Set(slots.map((s) => s.slotId)).size, slots.length);
 
 // ---- positive control: unregistered clip files on disk get NOTHING ----
 const unregistered = [];

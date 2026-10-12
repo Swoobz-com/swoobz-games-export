@@ -20,10 +20,10 @@ import type { SynthId } from './synthVoices';
 import { pickSampleVariant } from './variants';
 import { voiceOf, type VoiceKind } from './voiceMap';
 
-export type SampleGroup = 'shared' | VoiceKind | 'global' | 'voice' | 'universal';
+export type SampleGroup = 'shared' | VoiceKind | 'global' | 'globalcand' | 'voice' | 'universal';
 
 /** The url (relative to the site base) of one variant (1-based) of a slot. `shared` is the set every fighter plays, `male` / `female` the voice
- *  sets, `global` the UI layers, `voice` the announcer lines, `universal` the universal-hit candidates (key `hit`, n = the candidate number). */
+ *  sets, `global` the UI layers, `globalcand` every candidate of the global set (the list page only), `voice` the announcer lines, `universal` the universal-hit candidates (key `hit`, n = the candidate number). */
 export function sampleUrl(group: SampleGroup, slotKey: string, n: number): string {
   const stem = slotKey.replace(/\//g, '-');
   if (group === 'male' || group === 'female') return `assets/audio/vox/${group}/${stem}-${n}.opus`;
@@ -91,29 +91,32 @@ export function fighterSampleSource(fighterId: string, slot: string): SlotSource
   const key = FIGHTER_SAMPLE_KEY[slot];
   const voice = voiceOf(fighterId);
   if (!key || !voice || REMOVED_SLOTS.has(slot)) return null;
-  if (UNIVERSAL_HIT_SLOTS.has(slot)) return universalHitSpec() ? { group: 'universal', key: 'hit' } : null;
+  if (UNIVERSAL_HIT_SLOTS.has(slot)) return universalHitSpecs().length > 0 ? { group: 'universal', key: 'hit' } : null;
   if (VOCAL_SLOTS.has(slot)) return VOICE_SET_SAMPLES[voice]?.[key]?.length ? { group: voice, key } : null;
   return SHARED_SAMPLES[key]?.length ? { group: 'shared', key } : null;
 }
 
 // ---- the universal hit (Tim's ruling 2026-10-11) ------------------------------------------------------------------------------------------
-/** The ACTIVE universal-hit candidate (universalHit.ts names it), or null when that number has no candidate (the hit slots then keep their
- *  placeholders: a typo can never play a wrong file). */
-export function universalHitSpec(): { readonly n: number; readonly syncMs: number; readonly durMs: number; readonly gainDb: number } | null {
-  return UNIVERSAL_HIT_CANDIDATES.find((c) => c.n === UNIVERSAL_HIT_ACTIVE) ?? null;
+export interface UniversalHitSpec {
+  readonly n: number;
+  readonly syncMs: number;
+  readonly durMs: number;
+  readonly gainDb: number;
 }
 
-/** The url of the active universal hit (null: none). */
-export function universalHitUrl(): string | null {
-  const c = universalHitSpec();
-  return c ? sampleUrl('universal', 'hit', c.n) : null;
+/** The candidates that rotate as the universal hit (universalHit.ts lists their numbers; a number with no candidate is skipped, so a typo can never
+ *  play a wrong file). Empty: the hit slots then keep their placeholders. */
+export function universalHitSpecs(): readonly UniversalHitSpec[] {
+  return UNIVERSAL_HIT_ACTIVE.flatMap((n) => UNIVERSAL_HIT_CANDIDATES.filter((c) => c.n === n));
+}
+
+/** The urls of the rotating universal hits (empty: none). */
+export function universalHitUrls(): readonly string[] {
+  return universalHitSpecs().map((c) => sampleUrl('universal', 'hit', c.n));
 }
 
 function specOf(src: SlotSource): SampleSpec {
-  if (src.group === 'universal') {
-    const c = universalHitSpec();
-    return c ? [[c.syncMs, c.durMs]] : [];
-  }
+  if (src.group === 'universal') return universalHitSpecs().map((c) => [c.syncMs, c.durMs] as const);
   return src.group === 'shared' ? SHARED_SAMPLES[src.key] : VOICE_SET_SAMPLES[src.group][src.key];
 }
 
@@ -122,11 +125,10 @@ export function fighterSlotSelector(fighterId: string, slot: string, fallback: S
   const src = fighterSampleSource(fighterId, slot);
   if (!src) return null;
   if (src.group === 'universal') {
-    // one file, the active candidate: its url carries the candidate number, not a variant index
-    const c = universalHitSpec();
-    if (!c) return null;
-    const voice: SampleVoice = Object.freeze({ url: sampleUrl('universal', 'hit', c.n), syncMs: c.syncMs, fallback, gainDb: c.gainDb });
-    return () => voice;
+    // the rotating candidates: each url carries the candidate number (not a variant index) and its own fixed gainDb; one candidate = always that one
+    const specs = universalHitSpecs();
+    if (specs.length === 0) return null;
+    return rotating(Object.freeze(specs.map((c) => Object.freeze({ url: sampleUrl('universal', 'hit', c.n), syncMs: c.syncMs, fallback, gainDb: c.gainDb }))));
   }
   return rotating(voicesOf(specOf(src), src.group, src.key, fallback));
 }
@@ -138,12 +140,12 @@ function setUrls(group: 'shared' | VoiceKind, keys: readonly string[] | null): s
   return out;
 }
 
-/** Every one-shot url a fighter can play: the shared set (all slots, all variants, koFall and the specials), the active universal hit, and its
+/** Every one-shot url a fighter can play: the shared set (all slots, all variants, koFall and the specials), the rotating universal hits, and its
  *  voice set. */
 export function fighterUrls(fighterId: string): readonly string[] {
   const voice = voiceOf(fighterId);
-  const hit = voice ? universalHitUrl() : null;
-  return [...setUrls('shared', null), ...(hit ? [hit] : []), ...(voice ? setUrls(voice, null) : [])];
+  const hits = voice ? universalHitUrls() : [];
+  return [...setUrls('shared', null), ...hits, ...(voice ? setUrls(voice, null) : [])];
 }
 
 /** The select + confirm samples (the character-select screen): shared, the same for every fighter. */

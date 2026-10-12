@@ -16,7 +16,12 @@ function meanVolumeDb(file, af) {
 
 /** Energy above 4 kHz relative to the file's total, dB. `preAf` is an optional filter chain applied first, e.g. "highshelf=f=4000:g=-8,". */
 export function hfDb(file, preAf = '') {
-  return meanVolumeDb(file, `${preAf}highpass=f=4000,`) - meanVolumeDb(file, preAf);
+  return hfDbAt(file, 4000, preAf);
+}
+
+/** The same ratio with the split at `hz` (the warm-globals report also quotes the 2 kHz split: a sound can be dull above 4 kHz and still sit high). */
+export function hfDbAt(file, hz, preAf = '') {
+  return meanVolumeDb(file, `${preAf}highpass=f=${hz},`) - meanVolumeDb(file, preAf);
 }
 
 function decodeMono(file) {

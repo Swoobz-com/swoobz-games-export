@@ -72,6 +72,13 @@ export const GLOBAL_SLOTS = [
  *  Requested at 0.5 s (the model's minimum, one billed second); the prompt asks for a <= 250 ms dry decay. */
 export const UNIVERSAL_SLOTS = [{ slot: 'hit', variants: 1, cls: 'impact', durS: 0.5, maxMs: 600, sync: 'onset', candidatesRound0: 6 }];
 
+/** Tim's ruling 2026-10-12 ("global sounds hoor ik nog steeds super hoge tonen"): the 15 globals are regenerated in a WARM, LOW register (prompt kit
+ *  scripts/audio/prompts/warm-globals.json). Same slot meaning, class and duration as GLOBAL_SLOTS; 3 round-0 candidates each, all kept visible on the list page,
+ *  the auto-pick (scripts/audio/select-warm.mjs) takes the passing candidate with the lowest energy above 4 kHz. Generated AFTER the r3.1 F plan was frozen,
+ *  so, like the universal hit, they are NOT F assets: plan.mjs adds them after the F count checks, with their own check. Category `global`, batch `rest`.
+ *  `keep` = how many variants the slot ships (the 3 multi-variant globals keep up to 3, every other slot keeps 1). */
+export const WARM_SLOTS = GLOBAL_SLOTS.map((d) => ({ ...d, keep: d.variants, variants: 1, candidatesRound0: 3 }));
+
 export const VOICE_LINES = ['round', 'fight', 'ko', 'flawless', 'victory'];
 export const VOICE_TAKES = 10; // spec F: "about 10 takes per line"
 
