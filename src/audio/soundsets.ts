@@ -33,7 +33,7 @@
 // RG-C5: the selectors are module constants, frozen; which sound plays depends on the fighter and the slot only.
 
 import type { CueVoice, SampleVoice } from './scheduler';
-import { fighterSlotSelector, globalSelector, voiceSelector } from './sampleBank';
+import { fighterSlotSelector, globalSelector, hypeVoice, voiceSelector } from './sampleBank';
 import type { SynthId } from './synthVoices';
 
 /** The per-fighter slots of the A5 table. */
@@ -158,7 +158,8 @@ export const GLOBAL_SOUNDS: Readonly<Record<GlobalSlot, () => CueVoice>> = Objec
   koSweet: globalSelector('koSweet', 'ko') ?? synth('ko'),
   clashSweet: globalSelector('clashSweet', 'clash') ?? synth('clash'),
   shieldAbsorb: globalSelector('shieldAbsorb', 'shieldAbsorb') ?? synth('shieldAbsorb'),
-  voiceKo: voiceSelector('ko') ?? none('voiceKo'),
+  // the hype pass (Tim 2026-10-12): the shouted, hall-reverbed K.O. while that switch is on, else the old call
+  voiceKo: ((old: () => CueVoice) => (): CueVoice => hypeVoice('ko') ?? old())(voiceSelector('ko') ?? none('voiceKo')),
 });
 
 const bound = new Map<string, Soundset>();

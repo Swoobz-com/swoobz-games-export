@@ -20,6 +20,7 @@
 import { getAudioEngine } from './engine';
 import type { CueKind } from './cues';
 import { bindSoundset, type FighterSlot } from './soundsets';
+import { hypeActive, hypeVoice } from './sampleBank';
 
 /** The three hooks' slots and the cue kind each plays as (a fixed table: kind decides bus, level and duck). */
 export const FIGHTER_HOOKS = Object.freeze({
@@ -45,13 +46,27 @@ export function noteLocalFighter(id: string | null): void {
 const FIGHTER_SCOPE_KEY: object = Object.freeze({ scope: 'fighter' });
 let seq = 0;
 
+/** The hype pass (Tim 2026-10-12): the announcer's shouted name lands this long after the pick slam's hit (the slam's transient is at sample 0). */
+export const NAME_AFTER_SLAM_MS = 120;
+
 function fire(hook: FighterHook): void {
   try {
     const id = localFighter;
     if (id === null) return;
+    // the hype pass: the cursor move replaces the select sound (it plays as the pick tick, gameAudio's SFX_CUES), so the hook stays silent
+    if (hook === 'select' && hypeActive('cursor')) return;
     const e = getAudioEngine();
     const scope = e.scheduler.openScope(FIGHTER_SCOPE_KEY, { transient: true });
     seq += 1;
+    if (hook === 'confirm') {
+      // the hype pass: the pick = the cinematic slam (replacing the confirm sound) + the announcer SHOUTING the picked fighter's name
+      const now = e.backend.nowPerf();
+      const slam = hypeVoice('pickSlam', 'fighterConfirm');
+      e.scheduler.scheduleCue(scope, `${id}/confirm#${seq}`, now, slam ?? bindSoundset(id).confirm(), slam ? 'fanfare' : FIGHTER_HOOKS.confirm, { slot: slam ? 'hype:pickSlam' : `${id}:confirm` });
+      const name = hypeVoice(`name-${id}`);
+      if (name) e.scheduler.scheduleCue(scope, `${id}/name#${seq}`, now + (slam ? NAME_AFTER_SLAM_MS : 0), name, 'voice', { slot: `hype:name-${id}` });
+      return;
+    }
     e.scheduler.scheduleCue(scope, `${id}/${hook}#${seq}`, e.backend.nowPerf(), bindSoundset(id)[hook](), FIGHTER_HOOKS[hook], { slot: `${id}:${hook}` });
   } catch {
     // audio must never throw, block or delay the UI

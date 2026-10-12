@@ -77,6 +77,8 @@ export function playVictory(): void {
  *  same sting for every loss, it has no input at all (RG-C5). */
 export function playDefeat(): void {
   fireProviderCue('defeat', 'fanfare', 0);
+  // the hype pass (Tim 2026-10-12): the announcer shouts the WINNER's name (the opponent's "<NAME> WINS"); silent without that line
+  fireProviderVoice('defeat', 0);
 }
 
 export function playClockTick(): void {

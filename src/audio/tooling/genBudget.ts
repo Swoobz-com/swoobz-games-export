@@ -20,7 +20,9 @@
 // recorded in qa-boss/AUDIO-RUN-LOG.md.
 
 export const MICRO_PER_CENT = 10_000;
-export const CAP_CENTS = 4000;
+// Tim ruling 2026-10-12 (budget, quality bar; qa-boss/AUDIO-RUN-LOG.md): the total cap goes from 4000 to 5000 cents, the category caps move with it
+// (global 100 -> 700, announcer 50 -> 450; the others unchanged) and the session stop moves 1000 cents up (a sessionStop record).
+export const CAP_CENTS = 5000;
 export const PILOT_CEILING_CENTS = 1215;
 export const MINIMAX_MODEL = 'minimax/music-3';
 /** E-L6: 300 s x $0.002/s. The reserve for a minimax request is this worst case until it settles. */
@@ -38,10 +40,10 @@ export const EXIT_LOCK_BUSY = 6;
 
 export const ALLOCATION_CENTS = {
   fighter: 400,
-  global: 100,
+  global: 700,
   music: 2550,
   ambience: 450,
-  announcer: 50,
+  announcer: 450,
   buffer: 450,
 } as const;
 
@@ -288,7 +290,7 @@ export function parseLedger(text: string): ParseResult {
       if (typeof r.authorizedBy !== 'string' || r.authorizedBy.trim() === '') return { ok: false, reason: `line ${lineNo}: sessionStop without authorizedBy` };
       state.sessionStopCents = r.cents;
     } else if (r.kind === 'reallocate') {
-      // A reallocation moves cents between sub-caps and NEVER changes the total (the 4000-cent cap is untouched). A malformed one corrupts the ledger (R5).
+      // A reallocation moves cents between sub-caps and NEVER changes the total (the total cap, CAP_CENTS, is untouched). A malformed one corrupts the ledger (R5).
       const { from, to, cents: moved } = r as { from?: unknown; to?: unknown; cents?: unknown };
       if (!isCategory(from) || !isCategory(to) || from === to) return { ok: false, reason: `line ${lineNo}: reallocate needs two different known categories` };
       if (typeof moved !== 'number' || !Number.isSafeInteger(moved) || moved <= 0) return { ok: false, reason: `line ${lineNo}: reallocate cents must be a positive safe integer` };

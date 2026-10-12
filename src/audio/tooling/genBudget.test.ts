@@ -80,10 +80,10 @@ describe('genBudget: spend rules R1-R6', () => {
     }
   });
 
-  it('(i) R1: $39.90 spent + a $0.20 estimate refuses with exit 3', () => {
-    const ledger = postPilot(spent('music', cents(2550)) + spent('ambience', cents(450)) + spent('fighter', cents(390)) + spent('buffer', cents(600)));
+  it('(i) R1: $49.90 spent (cap $50 since Tim 2026-10-12) + a $0.20 estimate refuses with exit 3', () => {
+    const ledger = postPilot(spent('music', cents(2550)) + spent('ambience', cents(450)) + spent('fighter', cents(390)) + spent('buffer', cents(600)) + spent('global', cents(600)) + spent('announcer', cents(400)));
     const st = parseLedger(ledger);
-    expect(st.ok && st.state.totalMicro).toBe(BigInt(cents(3990)));
+    expect(st.ok && st.state.totalMicro).toBe(BigInt(cents(4990)));
     const d = admitRequest(ledger, req({ category: 'global', estimateMicro: cents(20) })); // 20 cents
     expect(d.ok).toBe(false);
     if (!d.ok) {
@@ -160,9 +160,9 @@ describe('genBudget: spend rules R1-R6', () => {
     }
   });
 
-  it('(vi) E-L7: allocations sum to exactly 4000 cents; 792 x 3000 uUSD fits; no stored amount is fractional', () => {
+  it('(vi) E-L7: allocations sum to exactly 5000 cents (Tim 2026-10-12: was 4000); 792 x 3000 uUSD fits; no stored amount is fractional', () => {
     const sum = Object.values(ALLOCATION_CENTS).reduce((a, b) => a + b, 0);
-    expect(sum).toBe(4000);
+    expect(sum).toBe(5000);
     expect(sum).toBe(CAP_CENTS);
     expect(DEFAULT_POLICY.pilotCeilingCents).toBe(1215);
     expect(792 * 3000).toBe(2_376_000);

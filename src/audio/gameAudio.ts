@@ -45,7 +45,8 @@
 
 import { useEffect, useRef } from 'react';
 import { playPickTick } from './fightAudio';
-import { playFinishIt, playUiBack, playUiConfirm } from './viewCues';
+import { playFinishIt, playUiBack, playUiConfirm, playVsSlam } from './viewCues';
+import { noteRoundCall, roundCallFor, type RoundCall } from './announcerState';
 import { FIGHTER_ID_ATTR, fighterIdFromTileAttr, noteLocalFighter, playFighterConfirm, playFighterSelect } from './fighterCues';
 
 /** The provider's phases (mirrors `Phase` of src/provider/fightProvider.ts; rgc5Audio (d') pins the two equal, both directions).
@@ -75,6 +76,9 @@ export interface AudioView {
   readonly pickLocked: boolean;
   /** A fighter stands at exactly 1 HP and neither is down (Tim 2026-10-12, the "Finish it." moment). A flag, never the HP itself. */
   readonly oneHp: boolean;
+  /** The hype pass (Tim 2026-10-12): the round the NEXT round banner names (the round in play; on the round-end screen, the round about to start),
+   *  as the announcer line: ROUND ONE..FOUR or FINAL ROUND. The same fact the banner prints; a phase fact, never an amount. */
+  readonly roundCall: RoundCall;
 }
 
 /** The ONLY controller fields toAudioView can read (a structural subset of the provider's FightController). */
@@ -82,12 +86,28 @@ export interface AudioSource {
   readonly phase: AudioPhase;
   readonly mode: AudioMode | null;
   readonly playerPick: { readonly locked: boolean };
-  /** The two fighters' HP (the round's hit points, what the HP bars draw). Only `oneHp` leaves this function. */
-  readonly matchState: { readonly p1: { readonly hp: number }; readonly p2: { readonly hp: number } };
+  /** The two fighters' HP (the round's hit points, what the HP bars draw) and the 1-based round number. Only `oneHp` and `roundCall` leave this function. */
+  readonly matchState: { readonly p1: { readonly hp: number }; readonly p2: { readonly hp: number }; readonly round: number };
+  /** The conquest node in play (null outside one): only its match FORMAT (first to 2 or 3) is read, through NODE_ROUNDS_TO_WIN. */
+  readonly campaign: { readonly nodeId: number | null };
 }
 
 /** The frozen key list of AudioView, for the runtime half of the pin. */
-export const AUDIO_VIEW_KEYS = Object.freeze(['phase', 'mode', 'pickLocked', 'oneHp'] as const);
+export const AUDIO_VIEW_KEYS = Object.freeze(['phase', 'mode', 'pickLocked', 'oneHp', 'roundCall'] as const);
+
+/** The match format of each conquest node (first to 2 or 3 round wins), so the round call matches the banner's FINAL ROUND. A copy of the node
+ *  table's `roundsToWin` column only (src/audio may not import the conquest module, rgc5 (b)); hypeCalls.test.ts pins it equal to that table. */
+export const NODE_ROUNDS_TO_WIN: Readonly<Record<number, 2 | 3>> = Object.freeze({ 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 3, 7: 3, 8: 2, 9: 2, 10: 3 });
+
+/** First to how many round wins: the node's format inside the conquest, 2 everywhere else (as FightExperience's `roundsNeeded`). */
+export function roundsToWinOf(mode: AudioMode | null, nodeId: number | null): 2 | 3 {
+  return mode === 'campaign' && nodeId !== null && Object.prototype.hasOwnProperty.call(NODE_ROUNDS_TO_WIN, nodeId) ? NODE_ROUNDS_TO_WIN[nodeId] : 2;
+}
+
+/** The round the next round banner names: on the round-end screen the next round, otherwise the round in play. */
+export function roundCallOf(phase: AudioPhase, round: number, roundsToWin: 2 | 3): RoundCall {
+  return roundCallFor(phase === 'roundEnd' ? round + 1 : round, roundsToWin);
+}
 
 /** The HP the "Finish it." line waits for. */
 export const FINISH_HP = 1;
@@ -99,7 +119,13 @@ export function oneHpOf(p1Hp: number, p2Hp: number): boolean {
 
 /** Build the closed view from the controller. Copies three primitives and one derived flag; never spreads, never passes the controller on. */
 export function toAudioView(ctl: AudioSource): AudioView {
-  return { phase: ctl.phase, mode: ctl.mode, pickLocked: ctl.playerPick.locked === true, oneHp: oneHpOf(ctl.matchState.p1.hp, ctl.matchState.p2.hp) };
+  return {
+    phase: ctl.phase,
+    mode: ctl.mode,
+    pickLocked: ctl.playerPick.locked === true,
+    oneHp: oneHpOf(ctl.matchState.p1.hp, ctl.matchState.p2.hp),
+    roundCall: roundCallOf(ctl.phase, ctl.matchState.round, roundsToWinOf(ctl.mode, ctl.campaign.nodeId)),
+  };
 }
 
 /** The phases of a round in play. Any other phase ends the round's "Finish it." memory (the next round may call it again). */
@@ -287,8 +313,14 @@ export function useGameAudio(view: AudioView): void {
       finishCalled.current = true;
       playFinishIt();
     }
+    // the hype pass (Tim 2026-10-12): the VS screen's slam as it appears (silent unless that slot shipped and is switched on)
+    if (view.phase === 'vsIntro' && from !== 'vsIntro') playVsSlam();
     // the phase change is the trigger; oneHp is read as it stands at that change
   }, [view.phase]);
+  // the hype pass: the round the next round banner names, for the provider's round call (announcerState.ts; read when the banner fires)
+  useEffect(() => {
+    noteRoundCall(view.roundCall);
+  }, [view.roundCall]);
   useEffect(() => {
     if (!selecting || typeof MutationObserver === 'undefined' || typeof document === 'undefined' || !document.body) return undefined;
     let observer: MutationObserver | null = null;

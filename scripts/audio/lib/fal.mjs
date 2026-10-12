@@ -120,3 +120,18 @@ export async function falResult(endpoint, requestId) {
   if (!rs.ok) throw Object.assign(new Error(redact(`result ${requestId} -> HTTP ${rs.status}: ${rsText.slice(0, 300)}`)), { phase: 'result', status: rs.status });
   return { status, result: JSON.parse(rsText), responseHeaders: Object.fromEntries([...rs.headers.entries()].filter(([k]) => /billable|cost|price|request-id|x-fal/i.test(k))) };
 }
+
+/** Upload a local file to fal storage (the transcription gate, Tim 2026-10-12: fal-ai/wizper refuses a data URL) and return its public url.
+ *  Two steps: initiate (an upload url + the file url), then PUT the bytes. The key travels only in the Authorization header. */
+export async function falUpload(buf, contentType, fileName) {
+  const init = await fetch('https://rest.alpha.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3', {
+    method: 'POST',
+    headers: { Authorization: `Key ${key()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content_type: contentType, file_name: fileName }),
+  });
+  if (!init.ok) throw new Error(`upload initiate HTTP ${init.status}`);
+  const { upload_url: uploadUrl, file_url: fileUrl } = await init.json();
+  const put = await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: buf });
+  if (!put.ok) throw new Error(`upload PUT HTTP ${put.status}`);
+  return fileUrl;
+}

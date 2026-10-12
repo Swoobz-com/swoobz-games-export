@@ -44,7 +44,7 @@ import {
 } from './lib/ledger.mjs';
 import { AUDIO_SRC, PLAN, ROOT, ensureDir, nowIso, redact, safeName } from './lib/common.mjs';
 import { estimateMicro, settleFrom } from './lib/pricing.mjs';
-import { audioUrlsOf, download, falResult, falRun } from './lib/fal.mjs';
+import { audioUrlsOf, download, falResult, falRun, falUpload } from './lib/fal.mjs';
 import { candidateSfxPrompt, loadKit } from './lib/promptkit.mjs';
 import { MAX_REROLL_ROUNDS, REROLL_CATEGORIES, planRerolls, rerollSfxPrompt, retrySfxPrompt } from './lib/reroll.mjs';
 import { DEFAULT_POLICY, admitRequest, buildReallocateRecord, buildReconcileRecord, buildSessionStopRecord, decideReallocate, buildPilotGoRecord, decideAttestedPilotGo, ledgerSha8, pilotGoPhrase, pilotGoPreflight, MINIMAX_ASSET_ID, MINIMAX_MODEL } from '../../src/audio/tooling/genBudget.ts';
@@ -100,6 +100,18 @@ function kitEntryFor(slot) {
   if (head === 'warm') {
     // Tim's ruling 2026-10-12: the 15 globals again in a warm, low register (scripts/audio/prompts/warm-globals.json), charged to the global sub-cap
     const e = kit('warm-globals').slots?.[rest[0]];
+    if (!e) throw new Error(`no prompt-kit entry for ${slot.slotId}`);
+    return e;
+  }
+  if (head === 'hype') {
+    // Tim feedback 2026-10-12 (hype): the hype SFX (scripts/audio/prompts/hype.json), charged to the global sub-cap
+    const e = kit('hype').slots?.[rest[0]];
+    if (!e) throw new Error(`no prompt-kit entry for ${slot.slotId}`);
+    return e;
+  }
+  if (head === 'hypevox') {
+    // Tim feedback 2026-10-12 (hype): the shouted announcer (scripts/audio/prompts/hype-voice.json), charged to the announcer sub-cap
+    const e = kit('hype-voice').lines?.[rest[0]];
     if (!e) throw new Error(`no prompt-kit entry for ${slot.slotId}`);
     return e;
   }
@@ -591,6 +603,66 @@ async function cmdNote() {
   });
 }
 
+// TRANSCRIBE (Tim ruling 2026-10-12, "budget, quality bar"): every posted candidate of the slots under --only is run through the cheapest
+// Whisper-class speech-to-text model on fal (STT_ENDPOINT, $0.000625 per compute second per the fal pricing API) so scripts/audio/hype.mjs can
+// reject a voice take whose words are not EXACTLY the intended line, and an SFX candidate in which any words are detected. Every request
+// goes through reserve() -> admitRequest -> settle() like a generation, charged to the slot's own category. The transcripts land in
+// /audio-src/transcripts.json (key `<slotId>#<round>#<cand>`); a candidate already transcribed is skipped.
+//   node scripts/audio/gen.mjs transcribe --only <slotId prefix> [--concurrency N]
+const STT_ENDPOINT = 'fal-ai/wizper';
+const STT_RESERVE_MS = 5_000; // 5 compute seconds reserved per request (the probe ran ~4 s submit-to-result, wall clock); fal sends no billable-units header for this model, so the settle stays at this reserve (conservative)
+const TRANSCRIPTS = path.join(AUDIO_SRC, 'transcripts.json');
+async function cmdTranscribe() {
+  const only = flag('only', null);
+  if (typeof only !== 'string') fail(1, 'usage: gen.mjs transcribe --only <slotId prefix> [--concurrency N]');
+  const conc = Number(flag('concurrency', 6));
+  const plan = JSON.parse(fs.readFileSync(PLAN, 'utf8'));
+  const slotOf = new Map(plan.slots.map((s) => [s.slotId, s]));
+  const done = fs.existsSync(TRANSCRIPTS) ? JSON.parse(fs.readFileSync(TRANSCRIPTS, 'utf8')) : {};
+  const recs = readLedgerText().split(String.fromCharCode(10)).filter(Boolean).map((l) => JSON.parse(l));
+  const posts = new Map();
+  for (const r of recs) if (r.kind === 'post') posts.set(`${r.assetId}#${r.round}#${r.cand}#${r.rawSha256}`, r);
+  const queue = [];
+  for (const c of recs) {
+    if (c.kind !== 'candidate' || !String(c.slotId).startsWith(only)) continue;
+    const p = posts.get(`${c.assetId}#${c.round}#${c.cand}#${c.rawSha256}`);
+    const file = p?.post?.outFiles?.m4a ?? p?.post?.outFiles?.opus;
+    const key = `${c.slotId}#${c.round}#${c.cand}`;
+    if (!file || done[key]) continue;
+    queue.push({ c, key, file, slot: slotOf.get(c.slotId) });
+  }
+  console.log(`${queue.length} candidate(s) to transcribe with ${STT_ENDPOINT}`);
+  let i = 0;
+  const worker = async () => {
+    while (i < queue.length) {
+      const q = queue[i++];
+      const category = q.slot?.category ?? q.c.category;
+      const est = estimateMicro(STT_ENDPOINT, STT_RESERVE_MS);
+      const rsv = await reserve({ assetId: `stt/${q.key}`, batch: 'rest', category, model: STT_ENDPOINT, estimateMicro: est, fromBuffer: false }, { endpoint: STT_ENDPOINT });
+      if (!rsv.ok) fail(3, `transcribe refused for ${q.key}: ${rsv.reason ?? rsv.rule}`);
+      const abs = path.join(ROOT, q.file);
+      const mime = abs.endsWith('.m4a') ? 'audio/mp4' : 'audio/ogg';
+      let run;
+      try {
+        const url = await falUpload(fs.readFileSync(abs), mime, path.basename(abs));
+        run = await falRun(STT_ENDPOINT, { audio_url: url, task: 'transcribe', language: 'en', chunk_level: 'segment', version: '3' });
+      } catch (e) {
+        const notBilled = e && e.phase === 'submit' && e.status >= 400 && e.status < 500;
+        if (notBilled) await settle(rsv.reserveId, 0, { requestId: null, costBasis: `not-billed: submit rejected (HTTP ${e.status})` });
+        else await settle(rsv.reserveId, est, { requestId: null, costBasis: 'failed after submit (or before it, at the upload): kept at the reserve, conservative' });
+        console.error(redact(`  ${q.key}: ${e && e.message}`));
+        continue;
+      }
+      const { actualMicro, billableUnits, costBasis } = settleFrom(STT_ENDPOINT, run.responseHeaders, est);
+      await settle(rsv.reserveId, actualMicro, { requestId: run.requestId, costBasis, billableUnits });
+      done[q.key] = { text: String(run.result?.text ?? '').trim(), file: q.file, requestId: run.requestId, actualMicro, at: nowIso() };
+      fs.writeFileSync(TRANSCRIPTS, JSON.stringify(done, null, 1));
+      console.log(`  ${q.key}: "${done[q.key].text}" (${actualMicro} uUSD)`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, conc) }, worker));
+}
+
 function cmdCheckAdmit() {
   // OFFLINE, writes nothing, spends nothing: would this request be admitted by the ledger as it stands, under the flags given
   // (--stop-at-cents reaches the same runtime policy that reserve() uses)? Exit 0 = admitted, otherwise the refusal's exit code.
@@ -697,6 +769,7 @@ function cmdStatus() {
     if (cmd === 'session-stop') return await cmdSessionStop();
     if (cmd === 'reconcile') return await cmdReconcile();
     if (cmd === 'note') return await cmdNote();
+    if (cmd === 'transcribe') return await cmdTranscribe();
     if (cmd === 'check-admit') return cmdCheckAdmit();
     if (cmd === 'recover') return await cmdRecover();
     if (cmd === 'status') return cmdStatus();

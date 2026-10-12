@@ -37,6 +37,12 @@ export const PRICING = {
     unit: '1000chars', microPerUnit: 40_000, basis: 'chars', verified: 'round0', headerUnitMeaning: 'characters / 1000',
     reserve: 'chars', source: 'get_pricing $0.04 per 1000 chars; round 0: 18 chars -> 0.018 units',
   },
+  // Tim ruling 2026-10-12 (quality bar): the transcription gate. The unit meaning comes from the fal pricing API ("compute seconds", $0.000625);
+  // the reserve is a worst case of 10 compute seconds per request (gen.mjs STT_RESERVE_MS) and the settle is the header units x the unit price.
+  'fal-ai/wizper': {
+    unit: 'compute-second', microPerUnit: 625, basis: 'compute-seconds', verified: 'fal pricing API 2026-10-12', headerUnitMeaning: 'compute seconds',
+    reserve: 'seconds', source: 'fal pricing API: fal-ai/wizper $0.000625 per compute second',
+  },
   'minimax/music-3': {
     unit: 'second', microPerUnit: 2000, basis: 'requested-seconds', verified: 'round0', headerUnitMeaning: 'seconds of output',
     reserve: 'seconds', source: 'get_pricing $0.002/s; worst case 300 s reserved by admitRequest (E-L6)',

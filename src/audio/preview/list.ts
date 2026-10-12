@@ -13,7 +13,7 @@ import { createToneStage } from '../webAudioBackend';
 import { BASE, el, sleep } from './dom';
 import { VOICE_MAP } from '../voiceMap';
 import { SAMPLE_SOURCES } from './sampleSources';
-import { globalCandidateRows, globalRows, sharedRows, universalHitRows, voiceRows, voiceSetRows, type SoundRow } from './sounds';
+import { globalCandidateRows, globalRows, hypeCandidateRows, sharedRows, universalHitRows, voiceRows, voiceSetRows, type SoundRow } from './sounds';
 
 const MARKS_KEY = 'standoff-audio-list-marks-v2';
 const VOLUME_KEY = 'standoff-audio-list-volume-v1';
@@ -489,6 +489,19 @@ function build(): void {
     fillRows(vs.sec, vs.body, kind, kind === 'male' ? 'Male voice' : 'Female voice', voiceSetRows(kind));
     finishSection(main, vs.sec);
   }
+
+  // the hype pass (Tim 2026-10-12): every candidate, the one the game plays marked; rejected ones with the reason (the quality bar)
+  const hy = newSection(nav, 'hype', 'Hype — alle kandidaten', 'cursor, pick-slam, VS-slam, KO-boom, hits en de geschreeuwde omroeper; ACTIEF = speelt de game; GEKOZEN = door de kwaliteitslat maar uitgezet in hypeEnabled.ts; afgekeurd = met reden', null);
+  for (const { c, url, on } of hypeCandidateRows()) {
+    const tags: [string, string][] = [
+      ...(on ? ([['active', 'ACTIEF']] as [string, string][]) : c.chosen ? ([['meas', 'GEKOZEN (uit)']] as [string, string][]) : []),
+      [c.pass ? 'ok' : 'warn', c.pass ? 'voldoet' : 'afgekeurd'],
+      ['meas', c.note],
+      ...(c.gainDb ? ([['meas', `gain ${c.gainDb} dB`]] as [string, string][]) : []),
+    ];
+    addItem(hy.sec, hy.body, { owner: 'hype', ownerName: 'hype', slot: c.slot, variant: String(c.n), doc: `candidate ${c.n}`, file: url.split('/').pop() as string, url, durMs: c.durMs, source: `hype/${c.slot}`, tags, tone: !c.slot.startsWith('name-') && !c.slot.startsWith('wins-') && !['round1', 'round2', 'round3', 'round4', 'final', 'fight', 'finish', 'flawless', 'ko'].includes(c.slot), gainDb: c.gainDb });
+  }
+  finishSection(main, hy.sec);
 
   // global, announcer
   const g = newSection(nav, 'global', 'Global sounds', 'UI, banners, stings and sweep layers shared by every fighter', null);

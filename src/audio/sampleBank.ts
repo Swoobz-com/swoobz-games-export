@@ -19,8 +19,11 @@ import type { CueVoice, SampleVoice } from './scheduler';
 import type { SynthId } from './synthVoices';
 import { pickSampleVariant } from './variants';
 import { voiceOf, type VoiceKind } from './voiceMap';
+import { HYPE_SAMPLES } from './hypeManifest';
+import { HYPE_ENABLED } from './hypeEnabled';
+import { currentRoundCall, matchFighter } from './announcerState';
 
-export type SampleGroup = 'shared' | VoiceKind | 'global' | 'globalcand' | 'voice' | 'voicecand' | 'universal';
+export type SampleGroup = 'shared' | VoiceKind | 'global' | 'globalcand' | 'voice' | 'voicecand' | 'universal' | 'hype';
 
 /** The url (relative to the site base) of one variant (1-based) of a slot. `shared` is the set every fighter plays, `male` / `female` the voice
  *  sets, `global` the UI layers, `globalcand` every candidate of the global set (the list page only), `voice` the announcer lines, `universal` the universal-hit candidates (key `hit`, n = the candidate number). */
@@ -125,6 +128,9 @@ export function fighterSlotSelector(fighterId: string, slot: string, fallback: S
   const src = fighterSampleSource(fighterId, slot);
   if (!src) return null;
   if (src.group === 'universal') {
+    // the hype pass (Tim 2026-10-12): the new hits replace the six only when their switch is on AND they passed the quality bar
+    const hype = hypeSelector('hit', fallback);
+    if (hype) return hype;
     // the rotating candidates: each url carries the candidate number (not a variant index) and its own fixed gainDb; one candidate = always that one
     const specs = universalHitSpecs();
     if (specs.length === 0) return null;
@@ -186,6 +192,11 @@ export const PROVIDER_GLOBAL_SLOT: Readonly<Partial<Record<SynthId, string>>> = 
 const providerSelectors = new Map<SynthId, () => CueVoice>();
 /** What a provider cue sounds: the chosen global sample (the synth while it is not decoded), or the synth itself where no sample is chosen. */
 export function providerVoice(synth: SynthId): CueVoice {
+  // the hype pass: the pick tick becomes the weighty cursor move while that switch is on (the tick's synth stands in until it is decoded)
+  if (synth === 'pickTick') {
+    const h = hypeVoice('cursor', 'pickTick');
+    if (h) return h;
+  }
   let sel = providerSelectors.get(synth);
   if (!sel) {
     const slot = PROVIDER_GLOBAL_SLOT[synth];
@@ -195,9 +206,65 @@ export function providerVoice(synth: SynthId): CueVoice {
   return sel();
 }
 
+// ---- the hype pass (Tim 2026-10-12, qa-boss/AUDIO-RUN-LOG.md "hype" + "budget, quality bar") ----------------------------------------------
+/** A shipped hype slot (hypeManifest.ts: it passed the quality bar) whose switch is on (hypeEnabled.ts). */
+export function hypeActive(slot: string): boolean {
+  const on = Object.prototype.hasOwnProperty.call(HYPE_ENABLED, slot) && (HYPE_ENABLED as Readonly<Record<string, boolean>>)[slot] === true;
+  return on && (HYPE_SAMPLES[slot]?.length ?? 0) > 0;
+}
+const hypeSelectors = new Map<string, () => CueVoice>();
+/** A rotating selector over a hype slot's shipped files (each with its fixed per-file gainDb), or null when the slot is off or not shipped. */
+export function hypeSelector(slot: string, fallback: SynthId | null): (() => CueVoice) | null {
+  if (!hypeActive(slot)) return null;
+  const key = `${slot}|${fallback ?? ''}`;
+  let sel = hypeSelectors.get(key);
+  if (!sel) {
+    sel = rotating(Object.freeze(HYPE_SAMPLES[slot].map((h) => Object.freeze({ url: sampleUrl('hype', slot, h.n), syncMs: h.syncMs, fallback, ...(h.gainDb ? { gainDb: h.gainDb } : {}) }))));
+    hypeSelectors.set(key, sel);
+  }
+  return sel;
+}
+/** One draw of a hype slot (null when it is off or not shipped). */
+export function hypeVoice(slot: string, fallback: SynthId | null = null): CueVoice | null {
+  const sel = hypeSelector(slot, fallback);
+  return sel ? sel() : null;
+}
+/** The urls of every shipped, switched-on hype file. */
+export function hypeUrls(): readonly string[] {
+  const out: string[] = [];
+  for (const [slot, list] of Object.entries(HYPE_SAMPLES)) if (hypeActive(slot)) for (const h of list) out.push(sampleUrl('hype', slot, h.n));
+  return out;
+}
+/** Which hype line stands in for an announcer line: the round the banner names, the winner's name, or the same call re-voiced. Null = none. */
+export function hypeLineFor(line: string): string | null {
+  switch (line) {
+    case 'round':
+      return currentRoundCall();
+    case 'victory': {
+      // the provider calls the victory for the LOCAL player's own win, and the local fighter is p1 of the match
+      const id = matchFighter('p1');
+      return id ? `wins-${id}` : null;
+    }
+    case 'defeat': {
+      const id = matchFighter('p2');
+      return id ? `wins-${id}` : null;
+    }
+    case 'fight':
+    case 'flawless':
+    case 'finish':
+    case 'ko':
+      return line;
+    default:
+      return null;
+  }
+}
+
 const lineSelectors = new Map<string, () => CueVoice>();
-/** The announcer line `line` as a voice (null when no sample is chosen for it). */
+/** The announcer line `line` as a voice (null when no sample is chosen for it): the hype line when it ships and is switched on, else the old one. */
 export function announcerVoice(line: string): CueVoice | null {
+  const hype = hypeLineFor(line);
+  const h = hype === null ? null : hypeVoice(hype);
+  if (h) return h;
   let sel = lineSelectors.get(line);
   if (!sel) {
     sel = voiceSelector(line) ?? (() => null as unknown as CueVoice);
@@ -223,7 +290,7 @@ export function voiceUrls(): readonly string[] {
 /** The one-shot samples a phase needs (pure; the bed director hands them to the backend). Title fetches nothing. */
 export function samplePreloadFor(phase: AudioPhase, p1Id: string, p2Id: string | null, selectableIds: readonly string[]): readonly string[] {
   if (phase === 'title') return [];
-  const out: string[] = [...globalUrls(), ...voiceUrls()];
+  const out: string[] = [...globalUrls(), ...voiceUrls(), ...hypeUrls()];
   if (phase === 'charSelect') for (const id of selectableIds) out.push(...fighterSelectUrls(id));
   if (!MENU_PHASES.includes(phase) && phase !== 'campaignMap' && phase !== 'charSelect') {
     out.push(...fighterUrls(p1Id));

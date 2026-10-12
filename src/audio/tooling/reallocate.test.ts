@@ -108,7 +108,7 @@ describe('reallocate', () => {
     expect(ok.status, ok.stderr + ok.stdout).toBe(0);
     const text = fs.readFileSync(path.join(dir, 'ledger.jsonl'), 'utf8');
     const last = JSON.parse(text.trimEnd().split('\n').pop() as string);
-    expect(last).toMatchObject({ kind: 'reallocate', from: 'buffer', to: 'music', cents: 100, totalCentsUnchanged: 4000 });
+    expect(last).toMatchObject({ kind: 'reallocate', from: 'buffer', to: 'music', cents: 100, totalCentsUnchanged: CAP_CENTS });
     const p = parseLedger(text);
     expect(p.ok && p.state.deltaCents.music).toBe(100);
     const refused = run(100); // buffer would keep 250 < 300 spent

@@ -1,0 +1,122 @@
+{
+ "kit": "hype",
+ "schemaVersion": 1,
+ "rationale": "Tim 2026-10-12 (qa-boss/AUDIO-RUN-LOG.md \"Tim feedback 2026-10-12 (hype)\"): 'waar is de MAX dopamine'. Big, heavy, cinematic, NOT shrill: the energy is low end, weight, slams and tails, never high frequencies (Tim earlier: 'waarom toch scherpe geluiden', 'super hoge tonen'). cursor = the select-screen cursor move (a low thunk-swish, no tick or bell); pickSlam = the fighter pick (sub boom, taiko, low brass stab, short hall tail) under the shouted name; vsSlam = the versus screen (a short riser into a huge low slam); koBoom = a slow-motion low boom mixed offline under the K.O. call; hit = the universal hit again, a deep body thump plus a mid crunch layer (1-3 kHz) and a short room tail, nothing above 4 kHz (scripts/audio/hype.mjs adds a 4 kHz low-pass offline). The negative names every bright family. 3 round-0 candidates per slot (6 for the hit, all rotating). RG-C5: every sound is one fixed cue per phase or identity; nothing names an amount or a run of wins.",
+ "sources": [
+  "qa-boss/AUDIO-RUN-LOG.md \"Tim feedback 2026-10-12 (hype)\"",
+  "scripts/audio/prompts/warm-globals.json (the low register that stayed dull)",
+  "scripts/audio/prompts/universal.json (the hit template)"
+ ],
+ "slots": {
+  "cursor": {
+   "kind": "ONE-SHOT",
+   "action": "cursor move, low thunk + short swish",
+   "identity": "fighter select",
+   "contact": "felt mallet, low drum",
+   "weight": "medium, weighty",
+   "attack": "soft, rounded",
+   "body": "low 60-500 Hz",
+   "decay": "≤ 200 ms, dry",
+   "durationS": 0.6,
+   "perspective": "close mic, mono, centred",
+   "style": "cinematic arena, dark, heavy",
+   "negative": "no music, speech, words, tick, click, bells, chimes, glass, whistle, hiss",
+   "hints": [
+    "low drum thunk, short swish",
+    "deep wood thud, air whoosh",
+    "muffled low knock, cloth swish",
+    "soft low boom, quick swish",
+    "padded drum hit, air swoop"
+   ],
+   "prompt": "[ONE-SHOT] · action: cursor move, low thunk + short swish · identity: fighter select · contact: felt mallet, low drum · weight: medium, weighty · attack: soft, rounded · body: low 60-500 Hz · decay: ≤ 200 ms, dry · duration ≈ 0.6 s · perspective: close mic, mono, centred · style: cinematic arena, dark, heavy · NEGATIVE: no music, speech, words, tick, click, bells, chimes, glass, whistle, hiss"
+  },
+  "pickSlam": {
+   "kind": "ONE-SHOT",
+   "action": "cinematic slam: sub boom, taiko, low brass stab",
+   "identity": "fighter chosen",
+   "contact": "giant taiko, sub drop",
+   "weight": "massive",
+   "attack": "hard, instant, punchy",
+   "body": "deep 30-400 Hz, wide",
+   "decay": "≈ 1.2 s short hall tail",
+   "durationS": 2,
+   "perspective": "mono, centred",
+   "style": "cinematic, dark, epic",
+   "negative": "no music, melody, speech, words, crowd, bells, chimes, glass, whistle, hiss",
+   "hints": [
+    "sub boom, taiko, brass stab",
+    "trailer slam, low horn blast",
+    "giant drum hit, low brass",
+    "deep boom, taiko, horn stab",
+    "sub drop, war drum slam"
+   ],
+   "prompt": "[ONE-SHOT] · action: cinematic slam: sub boom, taiko, low brass stab · identity: fighter chosen · contact: giant taiko, sub drop · weight: massive · attack: hard, instant, punchy · body: deep 30-400 Hz, wide · decay: ≈ 1.2 s short hall tail · duration ≈ 2 s · perspective: mono, centred · style: cinematic, dark, epic · NEGATIVE: no music, melody, speech, words, crowd, bells, chimes, glass, whistle, hiss"
+  },
+  "vsSlam": {
+   "kind": "ONE-SHOT",
+   "action": "fast swell (0.3 s) into huge low slam",
+   "identity": "versus screen",
+   "contact": "sub drop, war drum",
+   "weight": "colossal",
+   "attack": "swell, then hard slam",
+   "body": "deep 25-400 Hz, wide",
+   "decay": "≈ 2 s low rumble tail",
+   "durationS": 3,
+   "perspective": "mono, centred",
+   "style": "cinematic, dark, epic",
+   "negative": "no music, melody, speech, words, crowd, bells, chimes, glass, whistle, hiss",
+   "hints": [
+    "short riser into sub slam",
+    "swell into war drum boom",
+    "reverse boom into impact",
+    "quick rise, giant low hit",
+    "clean sub slam, soft-limited"
+   ],
+   "prompt": "[ONE-SHOT] · action: fast swell (0.3 s) into huge low slam · identity: versus screen · contact: sub drop, war drum · weight: colossal · attack: swell, then hard slam · body: deep 25-400 Hz, wide · decay: ≈ 2 s low rumble tail · duration ≈ 3 s · perspective: mono, centred · style: cinematic, dark, epic · NEGATIVE: no music, melody, speech, words, crowd, bells, chimes, glass, whistle, hiss"
+  },
+  "koBoom": {
+   "kind": "ONE-SHOT",
+   "action": "slow-motion knockout boom",
+   "identity": "knockout",
+   "contact": "sub drop, distant thunder",
+   "weight": "massive",
+   "attack": "heavy, immediate",
+   "body": "sub 25-250 Hz",
+   "decay": "≈ 2 s slow rumble",
+   "durationS": 3,
+   "perspective": "mono, centred",
+   "style": "cinematic, slow motion, dark",
+   "negative": "no music, melody, speech, words, crowd, bells, chimes, glass, whistle, hiss",
+   "hints": [
+    "slow-mo sub boom",
+    "deep thunder impact, rumble",
+    "low cannon boom, long tail",
+    "huge slowed impact, sub",
+    "clean deep boom, soft-limited"
+   ],
+   "prompt": "[ONE-SHOT] · action: slow-motion knockout boom · identity: knockout · contact: sub drop, distant thunder · weight: massive · attack: heavy, immediate · body: sub 25-250 Hz · decay: ≈ 2 s slow rumble · duration ≈ 3 s · perspective: mono, centred · style: cinematic, slow motion, dark · NEGATIVE: no music, melody, speech, words, crowd, bells, chimes, glass, whistle, hiss"
+  },
+  "hit": {
+   "kind": "ONE-SHOT",
+   "action": "brutal blow, deep thump + bone crunch",
+   "identity": "generic, no weapon",
+   "contact": "fist on flesh",
+   "weight": "heavy",
+   "attack": "punchy, rounded transient",
+   "body": "low thump, 1-3 kHz crunch",
+   "decay": "≤ 300 ms, short room tail",
+   "durationS": 0.7,
+   "perspective": "close mic, mono, centred",
+   "style": "gritty, visceral",
+   "negative": "no music, speech, words, crowd, metal ring, blade, whistle, swoosh, glass, hiss",
+   "hints": [
+    "punch to ribs, bone crunch",
+    "kick to torso, deep crack",
+    "heavy fist, meaty crunch",
+    "body slam, knuckle crack",
+    "uppercut to jaw, crunch"
+   ],
+   "prompt": "[ONE-SHOT] · action: brutal blow, deep thump + bone crunch · identity: generic, no weapon · contact: fist on flesh · weight: heavy · attack: punchy, rounded transient · body: low thump, 1-3 kHz crunch · decay: ≤ 300 ms, short room tail · duration ≈ 0.7 s · perspective: close mic, mono, centred · style: gritty, visceral · NEGATIVE: no music, speech, words, crowd, metal ring, blade, whistle, swoosh, glass, hiss"
+  }
+ }
+}

@@ -1,0 +1,629 @@
+{
+ "kit": "hype-voice",
+ "schemaVersion": 1,
+ "rationale": "Tim 2026-10-12 (hype): the announcer RE-VOICED with shouted arena-announcer energy, in the SAME stock voice and model as voice.json and finish-line.json (Brian, elevenlabs/tts/eleven-v4-turbo, v4 lowercase tags). Lines: ROUND ONE/TWO/THREE/FOUR, FINAL ROUND (a first-to-3 match reaches round 4 without it being the decider, so FOUR exists), FIGHT, FINISH IT, FLAWLESS VICTORY, K.O., the 12 fighter names (the pick callout) and <NAME> WINS for each of the 12 (display names from src/characters/<id>.ts, the IR numbers spelled for speech). DELIBERATE DEPARTURE from E-L5 (voice.json: no number words), by the orchestrator's hype design: the round number is a PHASE fact the banner already shows, never an amount; the same line plays at any wager or node. A big hall reverb is baked offline (scripts/audio/hype.mjs), the dry onset kept at sample 0; the KO call carries the slow-motion koBoom underneath. 3 takes per announcer line, 2 per name and per win line; the objective rank plus the lowest energy above 4 kHz auto-picks, every take stays on the list page.",
+ "voice": "Brian",
+ "brief": "ORIGINAL arena-announcer delivery, imitating no existing announcer: the same low, resonant male voice as voice.json, now SHOUTED with big arena energy, a held vowel and a hard stop. Same voice and the same energy every time a line plays (RG-C5: no line scales with a result).",
+ "names": {
+  "eclipse-ofuda": "Eclipse Ofuda",
+  "gargoyle-spear": "Gargoyle Spear",
+  "hollow-pale": "Hollow Pale",
+  "ir37-pink-tessen": "I.R. Thirty-Seven, Pink Tessen",
+  "ir48-hex-paper-lord": "I.R. Forty-Eight, Hex Paper Lord",
+  "ir56-lion-serpent": "I.R. Fifty-Six, Lion Serpent",
+  "lady-kurotachi": "Lady Kurotachi",
+  "lich-scythe": "Lich Scythe",
+  "oni-tetsubo": "Oni Tetsubo",
+  "satoshi-odachi": "Satoshi Odachi",
+  "sora-yari": "Sora Yari",
+  "thorn-warden": "Thorn Warden"
+ },
+ "lines": {
+  "round1": {
+   "text": "[shouting, epic, arena announcer] Round one!",
+   "delivery": "a huge shouted arena call, the vowel held, a hard stop",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7100,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7101,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7102,
+     "stability": 0.46,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "round2": {
+   "text": "[shouting, epic, arena announcer] Round two!",
+   "delivery": "a huge shouted arena call, the vowel held, a hard stop",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7110,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7111,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7112,
+     "stability": 0.46,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "round3": {
+   "text": "[shouting, epic, arena announcer] Round three!",
+   "delivery": "a huge shouted arena call, the vowel held, a hard stop",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7120,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7121,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7122,
+     "stability": 0.46,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "round4": {
+   "text": "[shouting, epic, arena announcer] Round four!",
+   "delivery": "a huge shouted arena call, the vowel held, a hard stop",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7130,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7131,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7132,
+     "stability": 0.46,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "final": {
+   "text": "[shouting, epic, arena announcer] Final round!",
+   "delivery": "a huge shouted arena call, the deciding round, a hard stop",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7140,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7141,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7142,
+     "stability": 0.46,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "fight": {
+   "text": "[shouting, epic, arena announcer] Fight!",
+   "delivery": "one explosive shouted word",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7150,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7151,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7152,
+     "stability": 0.46,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "finish": {
+   "text": "[shouting, epic, arena announcer] Finish it!",
+   "delivery": "a menacing shouted command, two words, the second slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7160,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7161,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7162,
+     "stability": 0.46,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "flawless": {
+   "text": "[shouting, epic, arena announcer] Flawless victory!",
+   "delivery": "a big shouted arena call, both words full",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7170,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7171,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7172,
+     "stability": 0.46,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "ko": {
+   "text": "[shouting, epic, arena announcer] K. O.!",
+   "delivery": "a huge shouted knockout call, two letters, the O held",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7180,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7181,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7182,
+     "stability": 0.46,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-eclipse-ofuda": {
+   "text": "[shouting, epic, arena announcer] Eclipse Ofuda!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7200,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7201,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-gargoyle-spear": {
+   "text": "[shouting, epic, arena announcer] Gargoyle Spear!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7210,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7211,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-hollow-pale": {
+   "text": "[shouting, epic, arena announcer] Hollow Pale!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7220,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7221,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-ir37-pink-tessen": {
+   "text": "[shouting, epic, arena announcer] I.R. Thirty-Seven, Pink Tessen!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7230,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7231,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-ir48-hex-paper-lord": {
+   "text": "[shouting, epic, arena announcer] I.R. Forty-Eight, Hex Paper Lord!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7240,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7241,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-ir56-lion-serpent": {
+   "text": "[shouting, epic, arena announcer] I.R. Fifty-Six, Lion Serpent!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7250,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7251,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-lady-kurotachi": {
+   "text": "[shouting, epic, arena announcer] Lady Kurotachi!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7260,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7261,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-lich-scythe": {
+   "text": "[shouting, epic, arena announcer] Lich Scythe!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7270,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7271,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-oni-tetsubo": {
+   "text": "[shouting, epic, arena announcer] Oni Tetsubo!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7280,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7281,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-satoshi-odachi": {
+   "text": "[shouting, epic, arena announcer] Satoshi Odachi!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7290,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7291,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-sora-yari": {
+   "text": "[shouting, epic, arena announcer] Sora Yari!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7300,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7301,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "name-thorn-warden": {
+   "text": "[shouting, epic, arena announcer] Thorn Warden!",
+   "delivery": "the chosen fighter's name, shouted big",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7310,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7311,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-eclipse-ofuda": {
+   "text": "[shouting, epic, arena announcer] Eclipse Ofuda wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7320,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7321,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-gargoyle-spear": {
+   "text": "[shouting, epic, arena announcer] Gargoyle Spear wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7330,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7331,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-hollow-pale": {
+   "text": "[shouting, epic, arena announcer] Hollow Pale wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7340,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7341,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-ir37-pink-tessen": {
+   "text": "[shouting, epic, arena announcer] I.R. Thirty-Seven, Pink Tessen wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7350,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7351,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-ir48-hex-paper-lord": {
+   "text": "[shouting, epic, arena announcer] I.R. Forty-Eight, Hex Paper Lord wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7360,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7361,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-ir56-lion-serpent": {
+   "text": "[shouting, epic, arena announcer] I.R. Fifty-Six, Lion Serpent wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7370,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7371,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-lady-kurotachi": {
+   "text": "[shouting, epic, arena announcer] Lady Kurotachi wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7380,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7381,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-lich-scythe": {
+   "text": "[shouting, epic, arena announcer] Lich Scythe wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7390,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7391,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-oni-tetsubo": {
+   "text": "[shouting, epic, arena announcer] Oni Tetsubo wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7400,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7401,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-satoshi-odachi": {
+   "text": "[shouting, epic, arena announcer] Satoshi Odachi wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7410,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7411,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-sora-yari": {
+   "text": "[shouting, epic, arena announcer] Sora Yari wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7420,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7421,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  },
+  "wins-thorn-warden": {
+   "text": "[shouting, epic, arena announcer] Thorn Warden wins!",
+   "delivery": "the winner's name, shouted big, \"wins\" slammed",
+   "voice": "Brian",
+   "takes": [
+    {
+     "seed": 7430,
+     "stability": 0.3,
+     "similarity_boost": 0.8
+    },
+    {
+     "seed": 7431,
+     "stability": 0.38,
+     "similarity_boost": 0.8
+    }
+   ]
+  }
+ }
+}

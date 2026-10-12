@@ -48,9 +48,9 @@ const withGo = (ledger: string) => ledger + line(buildPilotGoRecord('go', ledger
 const req = (category: Category, micro: number, o: Partial<GenRequest> = {}): GenRequest => ({ assetId: 'a/b', batch: 'pilot', category, model: 'fal-ai/elevenlabs/sound-effects/v2', estimateMicro: micro, ...o });
 const rule = (d: ReturnType<typeof admitRequest>) => (d.ok ? 'ADMIT' : d.rule);
 
-describe('R1: the 4000-cent cap, exact to the micro-dollar, with another category already overspent so R2 cannot mask it', () => {
-  // music 3550 c is 1000 c over its own 2550 sub-cap (a historical breach) + fighter 10 c: total 3560 c. ambience has 450 c of room.
-  const ledger = withGo(spent('music', cents(3550)) + spent('fighter', cents(10)));
+describe('R1: the 5000-cent cap (Tim 2026-10-12, was 4000), exact to the micro-dollar, with another category already overspent so R2 cannot mask it', () => {
+  // music 4550 c is 2000 c over its own 2550 sub-cap (a historical breach) + fighter 10 c: total 4560 c. ambience has 450 c of room.
+  const ledger = withGo(spent('music', cents(4550)) + spent('fighter', cents(10)));
   it('lands exactly on the cap: +0 admitted', () => {
     expect(rule(admitRequest(ledger, req('ambience', cents(440))))).toBe('ADMIT');
   });
@@ -212,7 +212,7 @@ describe('replayLedger: caps re-applied record by record', () => {
     if (!r.ok) return;
     expect(r.openBreaches.map((b) => b.rule)).toContain('R2');
     expect(r.openBreaches.map((b) => b.rule)).toContain('R6'); // 3000 c > the 1215 c ceiling and no GO
-    const total = spent('music', cents(2550)) + spent('ambience', cents(450)) + spent('fighter', cents(400)) + spent('buffer', cents(450)) + spent('global', cents(100)) + spent('announcer', cents(50));
+    const total = spent('music', cents(2550)) + spent('ambience', cents(450)) + spent('fighter', cents(400)) + spent('buffer', cents(450)) + spent('global', cents(700)) + spent('announcer', cents(450));
     const full = withGo(total) + spent('fighter', 1);
     const r1 = replayLedger(full);
     expect(r1.ok && r1.breaches.some((b) => b.rule === 'R1')).toBe(true);

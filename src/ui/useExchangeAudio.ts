@@ -23,6 +23,7 @@ import { contact0BeatId, cuesForPlan, type Cue } from '../audio/cues';
 import { bindSoundset, GLOBAL_SOUNDS } from '../audio/soundsets';
 import type { CueVoice, ScopeHandle } from '../audio/scheduler';
 import { KO_FALL_KIND, KO_FALL_SLOT, koFallAfterCallMs, koFallVoice } from '../audio/koFall';
+import { noteMatchFighters } from '../audio/announcerState';
 import type { ExchangeConductor } from '../fight/exchangeConductor';
 
 export type FighterId = keyof typeof FIGHTERS;
@@ -44,6 +45,8 @@ let koFallSeq = 0;
 export function useExchangeAudio(args: ExchangeAudioArgs): () => void {
   try {
     const { conductor, p1Id, p2Id } = args;
+    // the hype pass (Tim 2026-10-12): the match-end call shouts the WINNER's name, so the announcer remembers who is fighting (ids only)
+    noteMatchFighters(p1Id, p2Id);
     const scheduler = getAudioEngine().scheduler;
     const scope = scheduler.openScope(conductor);
     const sets = { p1: bindSoundset(p1Id), p2: bindSoundset(p2Id) };

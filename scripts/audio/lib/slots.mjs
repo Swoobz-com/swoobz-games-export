@@ -103,3 +103,17 @@ export const MUSIC_REQUEST_S = 58;
 // Mirelo bills whole seconds of OUTPUT, rounded up, and its output runs ~16 ms over the request: a 20 s request is 21 units
 // ($0.21), a 19.5 s request is 20 units ($0.20). 19.5 s keeps the ambience category inside its 450-cent sub-cap.
 export const AMBIENCE_REQUEST_S = 19.5;
+
+/** Tim feedback 2026-10-12 (hype, qa-boss/AUDIO-RUN-LOG.md) + Tim ruling 2026-10-12 (budget, quality bar): the HYPE pass. SFX kit
+ *  scripts/audio/prompts/hype.json (slot id `hype/<slot>`, category `global`), voice kit scripts/audio/prompts/hype-voice.json (slot id
+ *  `hypevox/<line>`, category `announcer`). Generated AFTER the r3.1 F plan was frozen, so NOT F assets: plan.mjs adds them after the F counts.
+ *  Up to 5 candidates per slot (the ruling). scripts/audio/hype.mjs finishes, gates and picks; a slot with no passing candidate is NOT added. */
+export const HYPE_SLOTS = [
+  { slot: 'cursor', variants: 1, cls: 'select', durS: 0.6, maxMs: 900, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'pickSlam', variants: 1, cls: 'fanfare', durS: 2, maxMs: 2600, sync: 'onset', candidatesRound0: 4 },
+  { slot: 'vsSlam', variants: 1, cls: 'fanfare', durS: 3, maxMs: 3600, sync: 'onset', candidatesRound0: 5 },
+  { slot: 'koBoom', variants: 1, cls: 'fanfare', durS: 3, maxMs: 3600, sync: 'onset', candidatesRound0: 5 },
+  { slot: 'hit', variants: 1, cls: 'impact', durS: 0.7, maxMs: 1000, sync: 'onset', candidatesRound0: 5 },
+];
+/** The hype announcer lines: line id -> takes. maxMs is the raw (pre-reverb) length ceiling post.mjs checks. */
+export const HYPE_LINE_MAX_MS = 4000; // the IR names run 3.0-3.7 s shouted ("I.R. Fifty-Six, Lion Serpent wins!")

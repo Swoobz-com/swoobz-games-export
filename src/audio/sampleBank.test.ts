@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { GLOBAL_CANDIDATES, GLOBAL_SAMPLES, SHARED_SAMPLES, UNIVERSAL_HIT_CANDIDATES, UNIVERSAL_HIT_RECOMMENDED, VOICE_SAMPLES, VOICE_SET_SAMPLES } from './manifest';
 import { UNIVERSAL_HIT_ACTIVE } from './universalHit';
-import { announcerVoice, fighterSampleSource, fighterSlotSelector, fighterUrls, globalUrls, m4aOf, providerVoice, rotating, sampleUrl, samplePreloadFor, universalHitSpecs, universalHitUrls, voiceUrls } from './sampleBank';
+import { announcerVoice, hypeActive, hypeUrls, fighterSampleSource, fighterSlotSelector, fighterUrls, globalUrls, m4aOf, providerVoice, rotating, sampleUrl, samplePreloadFor, universalHitSpecs, universalHitUrls, voiceUrls } from './sampleBank';
 import { GLOBAL_SOUNDS, bindSoundset } from './soundsets';
 import { VOICE_MAP, voiceOf } from './voiceMap';
 
@@ -93,10 +93,11 @@ describe('sampleBank', () => {
   it('provider cues and announcer lines come from the global and voice sets; unmapped provider hits keep their synth', () => {
     const tick = providerVoice('pickTick');
     expect(typeof tick).toBe('object');
-    expect((tick as { url: string }).url).toMatch(/global\/pickTick-1\.opus$/);
+    // the hype pass (Tim 2026-10-12): the cursor move replaces the tick while it ships and is switched on (hypeEnabled.ts)
+    expect((tick as { url: string }).url).toMatch(hypeActive('cursor') ? /hype\/cursor-\d\.opus$/ : /global\/pickTick-1\.opus$/);
     expect(providerVoice('strike')).toBe('strike');
     const line = announcerVoice('fight') as { url: string; fallback: unknown };
-    expect(line.url).toMatch(/voice\/fight-1\.opus$/);
+    expect(line.url).toMatch(hypeActive('fight') ? /hype\/fight-\d\.opus$/ : /voice\/fight-1\.opus$/);
     expect(line.fallback).toBeNull(); // a voice line has no synth
     expect(announcerVoice('no-such-line')).toBeNull();
   });
@@ -173,8 +174,8 @@ describe('sampleBank', () => {
 
   it('the preload is keyed by phase: title fetches nothing; select fetches select + confirm only; a match fetches the shared set once plus both voice sets', () => {
     expect(samplePreloadFor('title', 'gargoyle-spear', null, [])).toEqual([]);
-    const ui = [...globalUrls(), ...voiceUrls()];
-    expect(ui.length).toBe(Object.values(GLOBAL_SAMPLES).flat().length + Object.values(VOICE_SAMPLES).flat().length);
+    const ui = [...globalUrls(), ...voiceUrls(), ...hypeUrls()];
+    expect(ui.length).toBe(Object.values(GLOBAL_SAMPLES).flat().length + Object.values(VOICE_SAMPLES).flat().length + hypeUrls().length);
     const sel = samplePreloadFor('charSelect', 'gargoyle-spear', null, ['lich-scythe']);
     expect(sel).toEqual(expect.arrayContaining([...ui, 'assets/audio/shared/select-1.opus', 'assets/audio/shared/confirm-1.opus']));
     expect(sel.some((u) => u.includes('strikeImpact'))).toBe(false);

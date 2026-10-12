@@ -248,8 +248,10 @@ export function fireProviderCue(synth: SynthId, kind: CueKind, offsetMs: number)
   }
 }
 
-/** The announcer lines of the provider facade (round / fight / flawless / victory; the KO line is the exchange plan's `voiceKo`). Never throws. */
-export type AnnouncerLine = 'round' | 'fight' | 'flawless' | 'victory';
+/** The announcer lines of the provider facade (round / fight / flawless / victory; the KO line is the exchange plan's `voiceKo`). Never throws.
+ *  `defeat` (the hype pass, Tim 2026-10-12): the WINNER's name when the local player lost; it has no line of its own, so it is silent unless the
+ *  hype "<NAME> WINS" line for the opponent ships and is switched on (sampleBank.ts hypeLineFor). */
+export type AnnouncerLine = 'round' | 'fight' | 'flawless' | 'victory' | 'defeat';
 
 /** Fire one announcer line "now" (+ a fixed module-const offset). No sample chosen, or not decoded yet: silent (a voice line has no synth). */
 export function fireProviderVoice(line: AnnouncerLine, offsetMs: number): void {

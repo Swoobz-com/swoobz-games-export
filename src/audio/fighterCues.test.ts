@@ -11,6 +11,13 @@ import { confirmsSelection, cuesForSelection, selectedFighterIn, selectionChange
 import type { AudioBackend, SourceHandle } from './scheduler';
 import { bindSoundset, FIGHTER_SLOTS, soundsetOwner } from './soundsets';
 import { SYNTH_IDS } from './synthVoices';
+import { hypeActive } from './sampleBank';
+
+// The hype pass (Tim 2026-10-12): while the cursor ships and is switched on, the select hook is silent (the cursor plays as the pick tick); while
+// the pick slam ships and is on, the confirm hook plays the slam (a fanfare, on the confirm synth until decoded) plus the shouted name (a voice
+// line: no synth, logged no-asset here). Each expectation below follows the switch, so the old behaviour stays pinned when a switch is off.
+const CURSOR = hypeActive('cursor');
+const SLAM = hypeActive('pickSlam');
 
 // WI-7 fix round (verifier MAJOR, mutant M8): the placeholders are identical for every fighter, so the SOUND cannot tell which fighter's
 // record was played. The binder is therefore observed directly: a pass-through spy records every bindSoundset call and the record it
@@ -111,11 +118,14 @@ describe('the hooks sound the HIGHLIGHTED fighter\'s selectors, once, with a fix
       playFighterConfirm();
       playFighterVictory();
       const fresh = audioCueLogForTests().slice(before);
-      expect(fresh.map((e) => e.cueId.replace(/#\d+$/, '')), id).toEqual([`${id}/select`, `${id}/confirm`, `${id}/victory`]);
-      expect(fresh.map((e) => e.kind), id).toEqual(['ui', 'ui', 'fanfare']);
-      expect(fresh.every((e) => e.disposition === 'schedule' && e.via === 'synth'), id).toBe(true);
+      const name = hypeActive(`name-${id}`);
+      const want = [...(CURSOR ? [] : [[`${id}/select`, 'ui']]), [`${id}/confirm`, SLAM ? 'fanfare' : 'ui'], ...(name ? [[`${id}/name`, 'voice']] : []), [`${id}/victory`, 'fanfare']];
+      expect(fresh.map((e) => [e.cueId.replace(/#\d+$/, ''), e.kind]), id).toEqual(want);
+      expect(fresh.filter((e) => e.kind !== 'voice').every((e) => e.disposition === 'schedule' && e.via === 'synth'), id).toBe(true);
+      // the shouted name is a voice line: no synth stands in, so with nothing decoded it is logged no-asset and silent
+      expect(fresh.filter((e) => e.kind === 'voice').every((e) => e.disposition === 'no-asset'), id).toBe(true);
     }
-    expect(started.filter((s) => s === 'fighterSelect')).toHaveLength(IDS.length);
+    expect(started.filter((s) => s === 'fighterSelect')).toHaveLength(CURSOR ? 0 : IDS.length);
     expect(started.filter((s) => s === 'fighterConfirm')).toHaveLength(IDS.length);
     expect(started.filter((s) => s === 'fighterVictory')).toHaveLength(IDS.length);
   });
@@ -124,7 +134,8 @@ describe('the hooks sound the HIGHLIGHTED fighter\'s selectors, once, with a fix
     fake();
     for (const id of IDS) {
       noteLocalFighter(id);
-      for (const play of [playFighterSelect, playFighterConfirm, playFighterVictory]) {
+      // a hype hook that does not play the fighter's record (the cursor, the slam) has nothing to bind; the victory always plays it
+      for (const play of [...(CURSOR ? [] : [playFighterSelect]), ...(SLAM ? [] : [playFighterConfirm]), playFighterVictory]) {
         bindSpy.mockClear();
         play();
         expect(bindSpy.mock.calls.length, `${id}: the hook did not bind a soundset`).toBeGreaterThanOrEqual(1);
@@ -153,11 +164,11 @@ describe('the hooks sound the HIGHLIGHTED fighter\'s selectors, once, with a fix
     playFighterVictory();
     expect(started).toEqual([]);
     noteLocalFighter('sora-yari');
-    playFighterSelect();
-    expect(started).toEqual(['fighterSelect']);
+    playFighterConfirm();
+    expect(started).toEqual(['fighterConfirm']);
     noteLocalFighter(null);
-    playFighterSelect();
-    expect(started).toEqual(['fighterSelect']);
+    playFighterConfirm();
+    expect(started).toEqual(['fighterConfirm']);
   });
 
   it('only a plain id is accepted as an identity (anything else clears it)', () => {
@@ -227,7 +238,7 @@ describe('select: the SAME highlight transition that draws the selection (gameAu
     const { started } = fake();
     plays[1]();
     expect(localFighterId()).toBe('sora-yari');
-    expect(started).toEqual(['fighterSelect']);
+    expect(started).toEqual(CURSOR ? [] : ['fighterSelect']);
   });
 
   it('every silent case of the tick is silent for the hook too: losing the highlight, a re-render, a hidden tile, a non-tile, no region, an unknown region', () => {

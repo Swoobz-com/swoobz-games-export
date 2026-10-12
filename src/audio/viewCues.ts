@@ -7,7 +7,7 @@
 // RG-C5: no parameters, fixed kinds, fixed slots, no offsets; the same sound at any node, in any mode. Audio never throws.
 import { getAudioEngine } from './engine';
 import type { CueKind } from './cues';
-import { announcerVoice, globalSelector } from './sampleBank';
+import { announcerVoice, globalSelector, hypeVoice } from './sampleBank';
 import type { CueVoice } from './scheduler';
 
 const VIEW_SCOPE_KEY: object = Object.freeze({ scope: 'view-cues' });
@@ -38,4 +38,10 @@ export function playUiBack(): void {
 
 export function playFinishIt(): void {
   fire('voice:finish', announcerVoice('finish'), 'voice');
+}
+
+/** The hype pass (Tim 2026-10-12): the VS screen's riser-into-slam as the phase enters vsIntro. Silent unless the vsSlam slot shipped and its switch
+ *  is on (2026-10-12: left out, no candidate passed the quality bar). A fanfare kind: it ducks the music (cues.ts fanfare -> 'sting'). */
+export function playVsSlam(): void {
+  fire('hype:vsSlam', hypeVoice('vsSlam'), 'fanfare');
 }

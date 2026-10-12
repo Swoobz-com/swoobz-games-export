@@ -22,6 +22,8 @@ import {
   UNIVERSAL_SLOTS,
   WARM_SLOTS,
   FINISH_LINES,
+  HYPE_SLOTS,
+  HYPE_LINE_MAX_MS,
   VOICE_LINES,
   VOICE_TAKES,
 } from './lib/slots.mjs';
@@ -171,6 +173,19 @@ counts.finishLine = { slots: count(slots, (s) => s.slotId.startsWith('announcer/
 expect('finish line (Tim 2026-10-12): 1 slot, 3 round-0 takes', counts.finishLine, { slots: 1, candidatesRound0: 3 });
 expect('every asset id unique (incl. finish line)', new Set(assets.map((a) => a.assetId)).size, assets.length);
 expect('every slot id unique (incl. finish line)', new Set(slots.map((s) => s.slotId)).size, slots.length);
+
+// ---- Tim feedback 2026-10-12 (hype) + ruling (budget, quality bar): the hype SFX and the shouted announcer, added after the F counts ----
+for (const d of HYPE_SLOTS) {
+  addSlot({ slotId: `hype/${d.slot}`, kind: 'sfx', category: 'global', batch: 'rest', slot: d.slot, cls: d.cls, variants: d.variants, durS: d.durS, maxMs: d.maxMs, sync: d.sync, candidatesRound0: d.candidatesRound0 });
+}
+const hypeVoice = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'audio', 'prompts', 'hype-voice.json'), 'utf8'));
+for (const [line, e] of Object.entries(hypeVoice.lines)) {
+  addSlot({ slotId: `hypevox/${line}`, kind: 'voice', category: 'announcer', batch: 'rest', slot: line, cls: 'announcer', variants: 1, candidatesRound0: e.takes.length, maxMs: HYPE_LINE_MAX_MS, sync: 'onset' });
+}
+counts.hype = { sfxSlots: count(slots, (s) => s.slotId.startsWith('hype/')), voiceLines: count(slots, (s) => s.slotId.startsWith('hypevox/')) };
+expect('hype (Tim 2026-10-12): 5 SFX slots, 33 announcer lines', counts.hype, { sfxSlots: 5, voiceLines: 33 });
+expect('every asset id unique (incl. hype)', new Set(assets.map((a) => a.assetId)).size, assets.length);
+expect('every slot id unique (incl. hype)', new Set(slots.map((s) => s.slotId)).size, slots.length);
 
 // ---- positive control: unregistered clip files on disk get NOTHING ----
 const unregistered = [];

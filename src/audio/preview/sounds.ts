@@ -9,6 +9,8 @@ import { PROVIDER_GLOBAL_SLOT, fighterSampleSource, fighterUrls, globalUrls, sam
 import { voiceOf, type VoiceKind } from '../voiceMap';
 import { FIGHTER_SLOTS, GLOBAL_SLOTS, bindSoundset, type FighterSlot } from '../soundsets';
 import { until } from './dom';
+import { HYPE_CANDIDATES, type HypeCandidate } from '../hypeManifest';
+import { hypeActive } from '../sampleBank';
 
 export interface Variant {
   readonly label: string;
@@ -140,6 +142,12 @@ export function sharedRows(): SoundRow[] {
 /** The universal hit candidates (Tim 2026-10-11), numbered 1-6 as Tim picks them; `active` marks the one the game plays. */
 export function universalHitRows(): { readonly c: UniversalHitCandidate; readonly url: string; readonly active: boolean }[] {
   return UNIVERSAL_HIT_CANDIDATES.map((c) => ({ c, url: sampleUrl('universal', 'hit', c.n), active: UNIVERSAL_HIT_ACTIVE.includes(c.n) }));
+}
+
+/** Every candidate of the hype pass (Tim 2026-10-12), slot by slot: `c.chosen` = it passed the quality bar and ships, `on` = it ships AND its
+ *  switch in hypeEnabled.ts is on (the game plays it). A rejected candidate carries its reason in `c.note`. */
+export function hypeCandidateRows(): { readonly c: HypeCandidate; readonly url: string; readonly on: boolean }[] {
+  return HYPE_CANDIDATES.map((c) => ({ c, url: sampleUrl('hype', c.slot, c.n), on: c.chosen && hypeActive(c.slot) }));
 }
 
 /** Every candidate of the warm, low global set (Tim 2026-10-12), slot by slot, numbered 1-3 as generated; `variant` > 0 marks the ones the game plays. */
