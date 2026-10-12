@@ -638,7 +638,16 @@ const STT_RESERVE_MS = 5_000; // 5 compute seconds reserved per request (the pro
 const TRANSCRIPTS = path.join(AUDIO_SRC, 'transcripts.json');
 async function cmdTranscribe() {
   const local = flag('local', false) === true;
-  const only = local ? 'hype/' : flag('only', null);
+  // --local (pv13, 2026-10-12): the speech check runs on THIS machine (scripts/audio/stt-local.mjs, faster-whisper), never on fal. Calibrate
+  // with --controls first; an uncalibrated run refuses (exit 4). No ledger record: nothing is spent.
+  if (local) {
+    const { cmdLocal } = await import('./stt-local.mjs');
+    const only = flag('only', null);
+    const code = await cmdLocal({ controls: flag('controls', false) === true, only: typeof only === 'string' ? only : null });
+    if (code !== 0) process.exit(code);
+    return;
+  }
+  const only = flag('only', null);
   if (typeof only !== 'string') fail(1, 'usage: gen.mjs transcribe --only <slotId prefix> | --local [--concurrency N]');
   const conc = Number(flag('concurrency', 6));
   const plan = JSON.parse(fs.readFileSync(PLAN, 'utf8'));

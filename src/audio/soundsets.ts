@@ -35,6 +35,8 @@
 import type { CueVoice, SampleVoice } from './scheduler';
 import { fighterSlotSelector, globalSelector, hypeVoice, voiceSelector } from './sampleBank';
 import type { SynthId } from './synthVoices';
+import { actionMuted } from './mutedActions';
+import { voiceOf } from './voiceMap';
 
 /** The per-fighter slots of the A5 table. */
 export type FighterSlot =
@@ -163,6 +165,18 @@ export const GLOBAL_SOUNDS: Readonly<Record<GlobalSlot, () => CueVoice>> = Objec
   voiceKo: ((old: () => CueVoice) => (): CueVoice => hypeVoice('ko') ?? old())(voiceSelector('ko') ?? none('voiceKo')),
 });
 
+/** The three slots a fighter's voice set plays (voiceMap.ts); every other slot is the shared set. */
+const VOCAL_SET_SLOTS: readonly FighterSlot[] = Object.freeze(['exert', 'hurtVocal', 'koVocal'] as const);
+/** One frozen `muted:` voice per slot (no sample, no synth), so a log reader can tell a mute switch from "not delivered" and from a ruling. */
+const MUTED_VOICE: Readonly<Record<FighterSlot, () => CueVoice>> = Object.freeze(
+  Object.fromEntries(
+    FIGHTER_SLOTS.map((slot) => {
+      const voice: SampleVoice = Object.freeze({ url: `muted:${slot}`, syncMs: 0, fallback: null });
+      return [slot, () => voice];
+    }),
+  ) as Record<FighterSlot, () => CueVoice>,
+);
+
 const bound = new Map<string, Soundset>();
 /** set -> the fighter it was bound for (WI-6b: each fighter binds its OWN record, so a hook can be traced to its fighter). */
 const owners = new WeakMap<Soundset, string>();
@@ -182,6 +196,10 @@ export function bindSoundset(fighterId: string): Soundset {
   for (const slot of FIGHTER_SLOTS) {
     const chosen = fighterSlotSelector(fighterId, slot, SLOT_FALLBACK[slot]);
     if (chosen) slots[slot] = chosen;
+    // pv13: an action muted by mutedActions.ts plays nothing at all (no sample, no synth stand-in): its set is the fighter's voice for the
+    // three vocal slots, the shared set for every other slot
+    const set = VOCAL_SET_SLOTS.includes(slot) ? voiceOf(fighterId) : 'shared';
+    if (set && actionMuted(set, slot)) slots[slot] = MUTED_VOICE[slot];
   }
   const set: Soundset = Object.freeze(slots);
   owners.set(set, fighterId);

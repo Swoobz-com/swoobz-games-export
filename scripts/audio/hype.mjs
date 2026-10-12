@@ -370,7 +370,8 @@ export function finishSfx({ c, p }, slot, transcript) {
   const sine = sineScreen(raw);
   if (SINE_SCREEN_SLOTS.includes(slot.slot) && sine.sine) reasons.push(`sine tone: flatness ${sine.flatness.toFixed(4)} (min ${SINE_FLAT_MIN}), ${sine.lowPeakHz} Hz partial ${sine.promDb.toFixed(1)} dB (max ${SINE_PROM_MAX})`);
   const shipped = decodeF32(files.opus, { channels: 1 }).channels[0];
-  const duckMs = Math.min(DUCK_SFX_CLAMP_MS[1], Math.max(DUCK_SFX_CLAMP_MS[0], bodyEndMs(shipped, DUCK_BODY_DB)));
+  // pv13: never longer than the file itself (tickClock c12 is 91 ms: the 120 ms clamp floor alone gave a hold past its end)
+  const duckMs = Math.min(Math.floor((shipped.length / SR) * 1000), DUCK_SFX_CLAMP_MS[1], Math.max(DUCK_SFX_CLAMP_MS[0], bodyEndMs(shipped, DUCK_BODY_DB)));
   if (m.durMs < SFX_MIN_MS[slot.slot] || m.durMs > slot.maxMs) reasons.push(`length ${Math.round(m.durMs)} ms outside ${SFX_MIN_MS[slot.slot]}..${slot.maxMs}`);
   const st = startMs(decodeF32(files.opus, { channels: 1 }).channels[0]);
   if (st > START_MAX_MS) reasons.push(`start ${st.toFixed(2)} ms`);

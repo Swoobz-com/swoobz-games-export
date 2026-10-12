@@ -155,7 +155,9 @@ function putSet(group, slotKey, picks) {
   picks.forEach((c, i) => {
     if (c.variant !== i + 1) throw new Error(`${group}/${slotKey}: variant ${c.variant} at position ${i + 1}`);
     put(`${group}/${slotKey}`, c, `${base}-${i + 1}`);
-    SOURCES[`assets/audio/${base}-${i + 1}.opus`] = [c.sourceFighter, `c${c.cand}.r${c.round}`, c.sourceSlot];
+    // pv13 (Tim's "past niet" marks): a recorded CC0 replacement names its pack and file, and carries its round as a 4th field, so the list
+    // page shows the new source and keys its mark apart from the file it replaced (that mark no longer applies)
+    SOURCES[`assets/audio/${base}-${i + 1}.opus`] = c.cc0 ? [c.cc0.pack, c.cc0.file, 'cc0', c.cc0.rev] : [c.sourceFighter, `c${c.cand}.r${c.round}`, c.sourceSlot];
   });
   return picks.map((c) => [num(c.syncMs), Math.round(c.durMs)]);
 }
@@ -303,9 +305,22 @@ fs.writeFileSync(
     '// Where each shared / voice-set file came from: url -> [source fighter, candidate (c<n>.r<round>), the source slot]. Read by the preview list only,',
     '// so the game bundle never carries it. The globals and the announcer lines have no source fighter and no row here.',
     '',
-    'export const SAMPLE_SOURCES: Readonly<Record<string, readonly [string, string, string]>> = {',
+    '// pv13: a recorded CC0 replacement reads [pack, file, \'cc0\', round]; the 4th field keys its list-page mark apart from the file it replaced.',
+    '',
+    'export const SAMPLE_SOURCES: Readonly<Record<string, readonly string[]>> = {',
     ...srcLines,
     '};',
+    '',
+    '/** Rows Tim marked "past niet" that were REMOVED (no replacement passed the gate) or whose action was MUTED: id = owner/slot/variant as the',
+    ' *  list page keyed the mark, the file it was, and why. Shown in the list page\'s "verwijderd" section. */',
+    'export interface RemovedRow {',
+    '  readonly id: string;',
+    '  readonly file: string;',
+    '  readonly was: string;',
+    "  readonly outcome: 'removed' | 'muted';",
+    '  readonly reason: string;',
+    '}',
+    `export const REMOVED_ROWS: readonly RemovedRow[] = ${JSON.stringify(shared.removed ?? [], null, 1)};`,
     '',
   ].join('\n'),
 );

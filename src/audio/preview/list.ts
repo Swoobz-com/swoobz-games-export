@@ -12,7 +12,7 @@ import { m4aOf } from '../sampleBank';
 import { createToneStage } from '../webAudioBackend';
 import { BASE, el, sleep } from './dom';
 import { VOICE_MAP } from '../voiceMap';
-import { SAMPLE_SOURCES } from './sampleSources';
+import { REMOVED_ROWS, SAMPLE_SOURCES } from './sampleSources';
 import { SFX_BAKEOFF_SLOTS, bakeoffTrack, globalCandidateRows, globalRows, hypeCandidateRows, sharedRows, universalHitRows, voiceRows, voiceSetRows, type SoundRow } from './sounds';
 
 const MARKS_KEY = 'standoff-audio-list-marks-v2';
@@ -249,7 +249,8 @@ function markedText(): string {
 }
 
 function refreshMarks(): void {
-  countEl.textContent = `${marks.size} gemarkeerd`;
+  // pv13: a mark whose row is gone (a replaced or removed file) is not counted; only rows on the page are
+  countEl.textContent = `${[...marks].filter((id) => itemById.has(id)).length} gemarkeerd`;
   outEl.value = markedText();
 }
 
@@ -295,12 +296,15 @@ const describe = (name: string): string => SLOT_DOC[name] ?? '';
 function sourceOf(url: string): string {
   const r = SAMPLE_SOURCES[url];
   if (!r) return '';
+  if (r.length === 4) return `${r[0]} · ${r[1]}`; // pv13: a recorded CC0 replacement (pack · file)
   const take = r[2].startsWith('special-') ? ` (special ${r[2].split('/')[0].slice(-1).toUpperCase()})` : '';
   return `${r[0]} · ${r[1]}${take}`;
 }
 
 function addItem(sec: Section, body: HTMLElement, c: { owner: string; ownerName: string; slot: string; variant: string; doc: string; file: string; url: string; durMs: number; source: string; tags: readonly [string, string][]; tone?: boolean; gainDb?: number }): void {
-  const id = `${c.owner}/${slug(c.slot)}/${c.variant}`;
+  // pv13: a replaced file carries its round in SAMPLE_SOURCES; the mark key takes it as a suffix, so the old file's "past niet" no longer applies
+  const rev = SAMPLE_SOURCES[c.url]?.[3];
+  const id = `${c.owner}/${slug(c.slot)}/${c.variant}${rev ? `~${rev}` : ''}`;
   const rowEl = el('div', 'item');
   const btn = el('button', 'play', '▶');
   btn.type = 'button';
@@ -488,6 +492,21 @@ function build(): void {
     const vs = newSection(nav, `voice-${kind}`, kind === 'male' ? 'Male voice' : 'Female voice', `exert, hurt and KO voice (3 variants each), spoken by: ${who}`, null);
     fillRows(vs.sec, vs.body, kind, kind === 'male' ? 'Male voice' : 'Female voice', voiceSetRows(kind));
     finishSection(main, vs.sec);
+  }
+
+  // pv13: the rows Tim marked "past niet" that were removed (no replacement passed the gate) or whose action is muted; nothing to play
+  if (REMOVED_ROWS.length) {
+    const rm = newSection(nav, 'removed', 'Verwijderd', 'gemarkeerd als "past niet" en geen vervanger haalde de kwaliteitslat: uit de rotatie gehaald (removed) of de hele actie stil (muted)', null);
+    for (const r of REMOVED_ROWS) {
+      const row = el('div', 'item');
+      const label = el('div', 'label');
+      const title = el('div', 'title');
+      title.append(el('b', undefined, r.id), el('span', 'tag warn', r.outcome === 'muted' ? 'stil (muted)' : 'verwijderd'));
+      label.append(title, el('div', 'doc', r.reason));
+      row.append(el('div', 'play'), label, el('div', 'src mono', r.was), el('div', 'file mono', r.file), el('div', 'dur mono', ''), el('div', 'markbox'));
+      rm.body.append(row);
+    }
+    main.append(rm.sec.root);
   }
 
   // round d, the SFX bake-off (Tim 2026-10-12): every candidate of both tracks per slot, labelled by its source, so Tim can compare by ear

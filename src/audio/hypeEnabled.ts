@@ -45,7 +45,10 @@ export const HYPE_ENABLED = Object.freeze({
    *  takes precedence over the sound it replaces (named per switch) only when it ships AND its switch is on.
    *  NOT SHIPPED 2026-10-12: the gate's speech check could not run (the fal account was locked for lack of credit, so no transcript exists for
    *  any round-d candidate and the gate rejects each one for "no transcript"). Every other rule passed for 20 of 24 CC0 candidates and 9 of 36
-   *  fal candidates. Once fal works again: `node scripts/audio/gen.mjs transcribe --only hype/<slot>` + `--local`, re-run hype.mjs, then switch on. */
+   *  fal candidates. Once fal works again: `node scripts/audio/gen.mjs transcribe --only hype/<slot>` + `--local`, re-run hype.mjs, then switch on.
+   *  pv13 2026-10-12: the speech check RAN, on a local calibrated Whisper (`gen.mjs transcribe --local`, faster-whisper small int8; controls 5/5
+   *  exact, 6/6 clean). With it the gate passes hitCrunch 7/14, slamPick 5/9, slamVs 3/9, boomKo 4/9, tickClock 4/10, confirmUi 5/9, and each slot
+   *  now has a chosen take in hypeManifest.ts. The switches STAY OFF: Tim decides by ear. */
   /** The universal hit (sampleBank.ts fighterSlotSelector, before `hit` and the six). */
   hitCrunch: false,
   /** The fighter pick (fighterCues.ts, before `pickSlam`). */

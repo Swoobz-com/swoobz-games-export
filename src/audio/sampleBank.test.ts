@@ -5,6 +5,7 @@ import { UNIVERSAL_HIT_ACTIVE } from './universalHit';
 import { announcerVoice, hypeActive, hypeUrls, fighterSampleSource, fighterSlotSelector, fighterUrls, globalUrls, m4aOf, providerVoice, rotating, sampleUrl, samplePreloadFor, universalHitSpecs, universalHitUrls, voiceUrls } from './sampleBank';
 import { GLOBAL_SOUNDS, bindSoundset } from './soundsets';
 import { VOICE_MAP, voiceOf } from './voiceMap';
+import { MUTED_ACTIONS, actionMuted } from './mutedActions';
 
 const VOCALS = ['exert', 'hurtVocal', 'koVocal'];
 const FIGHTERS = Object.keys(VOICE_MAP);
@@ -20,7 +21,7 @@ describe('sampleBank', () => {
     expect(m4aOf('assets/audio/global/pickTick-1.opus')).toBe('assets/audio/global/pickTick-1.m4a');
   });
 
-  it('the voice map names a male or female voice for every fighter, with a reason; both sets hold all three vocal slots, 3 variants each', () => {
+  it('the voice map names a male or female voice for every fighter, with a reason; every vocal slot of both sets holds 1-3 variants OR is muted', () => {
     expect(FIGHTERS.length).toBe(12);
     for (const id of FIGHTERS) {
       expect(['male', 'female']).toContain(VOICE_MAP[id].voice);
@@ -28,16 +29,27 @@ describe('sampleBank', () => {
       expect(voiceOf(id)).toBe(VOICE_MAP[id].voice);
     }
     expect(voiceOf('no-such-fighter')).toBeNull();
+    // pv13 (Tim's "past niet" marks): a vocal action whose every take was marked and for which no CC0 replacement passed the gate has NO variants
+    // and is switched off in mutedActions.ts; it is never silently missing, and a slot that has takes is never muted
     for (const kind of ['male', 'female']) {
-      expect(Object.keys(VOICE_SET_SAMPLES[kind]).sort()).toEqual([...VOCALS].sort());
-      for (const slot of VOCALS) expect(VOICE_SET_SAMPLES[kind][slot].length, `${kind}/${slot}`).toBe(3);
+      for (const key of Object.keys(VOICE_SET_SAMPLES[kind])) expect(VOCALS, `${kind}/${key}`).toContain(key);
+      for (const slot of VOCALS) {
+        const n = VOICE_SET_SAMPLES[kind][slot]?.length ?? 0;
+        expect(n, `${kind}/${slot}`).toBeLessThanOrEqual(3);
+        expect(actionMuted(kind, slot), `${kind}/${slot}`).toBe(n === 0);
+      }
     }
     // 2026-10-12: select-shared.mjs drops the shared variants that are too sharp (SHARP_HF_DB), but every slot keeps at least one and never more than 3
     for (const [slot, spec] of Object.entries(SHARED_SAMPLES)) {
       expect(spec.length, slot).toBeGreaterThanOrEqual(1);
       expect(spec.length, slot).toBeLessThanOrEqual(3);
     }
-    expect(Object.keys(SHARED_SAMPLES).length).toBe(10);
+    // the ten shared slots: each ships OR is muted (pv13: clash, 0 of 12 CC0 candidates passed), never both
+    for (const key of ['clash', 'confirm', 'koFall', 'parry', 'select', 'special/charge', 'special/release', 'strikeWhoosh', 'throwGrab', 'victory']) {
+      const muted = actionMuted('shared', key);
+      expect(Boolean(SHARED_SAMPLES[key]?.length) !== muted, key).toBe(true);
+    }
+    expect(Object.keys(SHARED_SAMPLES).length + Object.keys(MUTED_ACTIONS).filter((k) => k.startsWith('shared/')).length).toBe(10);
   });
 
   it('a slot rotates its variants and never repeats one twice running; a slot with no sample has no selector', () => {
@@ -65,14 +77,20 @@ describe('sampleBank', () => {
     for (const id of FIGHTERS) {
       for (const slot of ['strikeWhoosh', 'throwGrab', 'parry', 'clash', 'select', 'confirm', 'victory', 'specialCharge', 'specialRelease']) {
         expect(fighterSampleSource(id, slot), `${id}/${slot}`).toEqual(fighterSampleSource('gargoyle-spear', slot));
-        expect(fighterSampleSource(id, slot)?.group, `${id}/${slot}`).toBe('shared');
+        // a muted shared action (mutedActions.ts) binds the `muted:` voice for EVERY fighter: no sample, no synth stand-in
+        if (actionMuted('shared', slot)) expect((bindSoundset(id)[slot as 'clash']() as { url: string }).url, `${id}/${slot}`).toBe(`muted:${slot}`);
+        else expect(fighterSampleSource(id, slot)?.group, `${id}/${slot}`).toBe('shared');
       }
-      for (const slot of VOCALS) expect(fighterSampleSource(id, slot), `${id}/${slot}`).toEqual({ group: VOICE_MAP[id].voice, key: slot });
+      for (const slot of VOCALS) {
+        const voice = VOICE_MAP[id].voice;
+        if (actionMuted(voice, slot)) expect((bindSoundset(id)[slot as 'exert']() as { url: string }).url, `${id}/${slot}`).toBe(`muted:${slot}`);
+        else expect(fighterSampleSource(id, slot), `${id}/${slot}`).toEqual({ group: voice, key: slot });
+      }
     }
-    const male = (fighterSlotSelector('gargoyle-spear', 'exert', null) as () => { url: string })();
-    const female = (fighterSlotSelector('eclipse-ofuda', 'exert', null) as () => { url: string })();
-    expect(male.url).toMatch(/vox\/male\/exert-\d\.opus$/);
-    expect(female.url).toMatch(/vox\/female\/exert-\d\.opus$/);
+    // the vocal slots differ only by voice: a female fighter's hurt take is a female-set file (pv13: female/hurtVocal kept one take)
+    const female = (fighterSlotSelector('eclipse-ofuda', 'hurtVocal', null) as () => { url: string })();
+    expect(female.url).toMatch(/vox\/female\/hurtVocal-\d\.opus$/);
+    expect(fighterSlotSelector('gargoyle-spear', 'hurtVocal', null)).toBeNull(); // male/hurtVocal is muted: no take, no selector
   });
 
   it('a special slot plays the one shared special set (no fighter has its own take any more)', () => {

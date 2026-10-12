@@ -29,6 +29,26 @@ export interface HypeCandidate {
 }
 
 export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
+ "boomKo": [
+  {
+   "n": 12,
+   "syncMs": 0.5,
+   "durMs": 1953,
+   "gainDb": 0,
+   "duckMs": 600,
+   "peakMs": 200
+  }
+ ],
+ "confirmUi": [
+  {
+   "n": 13,
+   "syncMs": 0.25,
+   "durMs": 241,
+   "gainDb": 0,
+   "duckMs": 120,
+   "peakMs": 0
+  }
+ ],
  "cursor": [
   {
    "n": 1,
@@ -37,6 +57,56 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "gainDb": 0,
    "duckMs": 120,
    "peakMs": 20
+  }
+ ],
+ "hitCrunch": [
+  {
+   "n": 18,
+   "syncMs": 0.27,
+   "durMs": 438,
+   "gainDb": 0.6,
+   "duckMs": 125,
+   "peakMs": 5
+  },
+  {
+   "n": 12,
+   "syncMs": 0.33,
+   "durMs": 443,
+   "gainDb": 0.2,
+   "duckMs": 185,
+   "peakMs": 0
+  },
+  {
+   "n": 15,
+   "syncMs": 0.33,
+   "durMs": 432,
+   "gainDb": 0.6,
+   "duckMs": 125,
+   "peakMs": 10
+  },
+  {
+   "n": 14,
+   "syncMs": 0.27,
+   "durMs": 386,
+   "gainDb": -0.4,
+   "duckMs": 120,
+   "peakMs": 0
+  },
+  {
+   "n": 11,
+   "syncMs": 0.21,
+   "durMs": 514,
+   "gainDb": 1.3,
+   "duckMs": 135,
+   "peakMs": 15
+  },
+  {
+   "n": 16,
+   "syncMs": 0.23,
+   "durMs": 513,
+   "gainDb": 1.8,
+   "duckMs": 205,
+   "peakMs": 15
   }
  ],
  "pickSlam": [
@@ -59,6 +129,26 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "peakMs": 15
   }
  ],
+ "slamPick": [
+  {
+   "n": 12,
+   "syncMs": 0.52,
+   "durMs": 1952,
+   "gainDb": 0,
+   "duckMs": 600,
+   "peakMs": 205
+  }
+ ],
+ "slamVs": [
+  {
+   "n": 12,
+   "syncMs": 60.85,
+   "durMs": 2270,
+   "gainDb": 0,
+   "duckMs": 600,
+   "peakMs": 500
+  }
+ ],
  "taikoFight": [
   {
    "n": 1,
@@ -67,6 +157,16 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
    "gainDb": 0,
    "duckMs": 405,
    "peakMs": 75
+  }
+ ],
+ "tickClock": [
+  {
+   "n": 13,
+   "syncMs": 0.15,
+   "durMs": 91,
+   "gainDb": 0,
+   "duckMs": 91,
+   "peakMs": 0
   }
  ],
  "fight": [
@@ -401,8 +501,8 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
  ]
 };
 
-/** Slots with no passing candidate (left out, the current sound stays): ["boomKo","confirmUi","cursorKnock","drumRoll","fightSlam","heartbeat","hit","hitBody","hitCrunch","koBoom","pickTaiko","riseFight","roundHit","slamPick","slamVs","taikoPick","taikoRound","tick","tickClock","vsSlam","woodTick"]. */
-export const HYPE_LEFT_OUT: readonly string[] = ["boomKo","confirmUi","cursorKnock","drumRoll","fightSlam","heartbeat","hit","hitBody","hitCrunch","koBoom","pickTaiko","riseFight","roundHit","slamPick","slamVs","taikoPick","taikoRound","tick","tickClock","vsSlam","woodTick"];
+/** Slots with no passing candidate (left out, the current sound stays): ["cursorKnock","drumRoll","fightSlam","heartbeat","hit","hitBody","koBoom","pickTaiko","riseFight","roundHit","taikoPick","taikoRound","tick","vsSlam","woodTick"]. */
+export const HYPE_LEFT_OUT: readonly string[] = ["cursorKnock","drumRoll","fightSlam","heartbeat","hit","hitBody","koBoom","pickTaiko","riseFight","roundHit","taikoPick","taikoRound","tick","vsSlam","woodTick"];
 
 export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
  {
@@ -413,17 +513,17 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1903,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; sine tone: flatness 0.0040 (min 0.01), 64 Hz partial 13.7 dB (max 30)"
+  "note": "sine tone: flatness 0.0040 (min 0.01), 64 Hz partial 13.7 dB (max 30)"
  },
  {
   "slot": "boomKo",
   "n": 2,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 1104,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript"
+  "note": "HF 0.222%, 1104 ms"
  },
  {
   "slot": "boomKo",
@@ -433,7 +533,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1977,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; tone/whistle; sine tone: flatness 0.0014 (min 0.01), 41 Hz partial 17.5 dB (max 30)"
+  "note": "tone/whistle; sine tone: flatness 0.0014 (min 0.01), 41 Hz partial 17.5 dB (max 30)"
  },
  {
   "slot": "boomKo",
@@ -443,7 +543,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 2020,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; tone/whistle; sine tone: flatness 0.0003 (min 0.01), 129 Hz partial 8.9 dB (max 30)"
+  "note": "tone/whistle; sine tone: flatness 0.0003 (min 0.01), 129 Hz partial 8.9 dB (max 30)"
  },
  {
   "slot": "boomKo",
@@ -453,7 +553,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 2020,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; raw clipping: 4 flat-top run(s)"
+  "note": "raw clipping: 4 flat-top run(s)"
  },
  {
   "slot": "boomKo",
@@ -463,37 +563,37 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 2020,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; sine tone: flatness 0.0005 (min 0.01), 111 Hz partial 6.9 dB (max 30)"
+  "note": "sine tone: flatness 0.0005 (min 0.01), 111 Hz partial 6.9 dB (max 30)"
  },
  {
   "slot": "boomKo",
   "n": 11,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 1638,
   "source": "CC0 Kenney: low boom + crunch + punch + plate (lowFrequency_explosion_000.ogg + explosionCrunch_001.ogg + impactPunch_heavy_002.ogg + impactPlate_heavy_004.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.017%, 1638 ms"
  },
  {
   "slot": "boomKo",
   "n": 12,
-  "pass": false,
-  "chosen": false,
+  "pass": true,
+  "chosen": true,
   "gainDb": 0,
   "durMs": 1953,
   "source": "CC0 Kenney: crunch boom + low boom + body fall (explosionCrunch_004.ogg + lowFrequency_explosion_000.ogg + dropLeather.ogg + impactPunch_heavy_000.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.009%, 1953 ms"
  },
  {
   "slot": "boomKo",
   "n": 13,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 1638,
   "source": "CC0 Kenney: crunch + sub boom + plate + punch (explosionCrunch_002.ogg + lowFrequency_explosion_000.ogg + impactPlate_heavy_001.ogg + impactPunch_heavy_004.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.022%, 1638 ms"
  },
  {
   "slot": "confirmUi",
@@ -503,7 +603,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 240,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; raw energy above 4 kHz 12.16% > 5%"
+  "note": "raw energy above 4 kHz 12.16% > 5%"
  },
  {
   "slot": "confirmUi",
@@ -513,37 +613,37 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 560,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; sine tone: flatness 0.0044 (min 0.01), 47 Hz partial 31.7 dB (max 30)"
+  "note": "sine tone: flatness 0.0044 (min 0.01), 47 Hz partial 31.7 dB (max 30)"
  },
  {
   "slot": "confirmUi",
   "n": 3,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 994,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript"
+  "note": "HF 0.055%, 994 ms"
  },
  {
   "slot": "confirmUi",
   "n": 4,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 1022,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript"
+  "note": "HF 1.09%, 1022 ms"
  },
  {
   "slot": "confirmUi",
   "n": 5,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 1021,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript"
+  "note": "HF 0.799%, 1021 ms"
  },
  {
   "slot": "confirmUi",
@@ -553,17 +653,17 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1021,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; raw energy above 4 kHz 73.78% > 5%; shipped energy above 4 kHz 8.43% > 1%"
+  "note": "raw energy above 4 kHz 73.78% > 5%; shipped energy above 4 kHz 8.43% > 1%"
  },
  {
   "slot": "confirmUi",
   "n": 11,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 350,
   "source": "CC0 Kenney: wood door thud (low-passed) (doorClose_4.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.216%, 350 ms"
  },
  {
   "slot": "confirmUi",
@@ -573,17 +673,17 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 220,
   "source": "CC0 Kenney: leather drop + wood knock (dropLeather.ogg + impactWood_heavy_001.ogg)",
-  "note": "no transcript; sine tone: flatness 0.0071 (min 0.01), 164 Hz partial 15.6 dB (max 30)"
+  "note": "sine tone: flatness 0.0071 (min 0.01), 164 Hz partial 15.6 dB (max 30)"
  },
  {
   "slot": "confirmUi",
   "n": 13,
-  "pass": false,
-  "chosen": false,
+  "pass": true,
+  "chosen": true,
   "gainDb": 0,
   "durMs": 241,
   "source": "CC0 Kenney: book place + soft punch (bookPlace2.ogg + impactPunch_medium_001.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.191%, 241 ms"
  },
  {
   "slot": "cursor",
@@ -903,7 +1003,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 195,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; transient peak 49.3 ms > 5 ms"
+  "note": "transient peak 49.3 ms > 5 ms"
  },
  {
   "slot": "hitCrunch",
@@ -913,7 +1013,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 416,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; transient peak 7.8 ms > 5 ms; sine tone: flatness 0.0089 (min 0.01), 64 Hz partial 25.4 dB (max 30)"
+  "note": "transient peak 7.8 ms > 5 ms; sine tone: flatness 0.0089 (min 0.01), 64 Hz partial 25.4 dB (max 30)"
  },
  {
   "slot": "hitCrunch",
@@ -923,17 +1023,17 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 276,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; transient peak 10.4 ms > 5 ms"
+  "note": "transient peak 10.4 ms > 5 ms"
  },
  {
   "slot": "hitCrunch",
   "n": 4,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 269,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript"
+  "note": "HF 1.701%, 269 ms"
  },
  {
   "slot": "hitCrunch",
@@ -943,7 +1043,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 644,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; transient peak 7.1 ms > 5 ms; sine tone: flatness 0.0058 (min 0.01), 41 Hz partial 11.2 dB (max 30)"
+  "note": "transient peak 7.1 ms > 5 ms; sine tone: flatness 0.0058 (min 0.01), 41 Hz partial 11.2 dB (max 30)"
  },
  {
   "slot": "hitCrunch",
@@ -953,27 +1053,27 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 559,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; raw clipping: 1 flat-top run(s); raw energy above 4 kHz 5.99% > 5%; transient peak 17.8 ms > 5 ms"
+  "note": "raw clipping: 1 flat-top run(s); raw energy above 4 kHz 5.99% > 5%; transient peak 17.8 ms > 5 ms"
  },
  {
   "slot": "hitCrunch",
   "n": 11,
-  "pass": false,
-  "chosen": false,
-  "gainDb": 0,
+  "pass": true,
+  "chosen": true,
+  "gainDb": 1.3,
   "durMs": 514,
   "source": "CC0 Kenney: punch heavy 0 + crunch + plate (impactPunch_heavy_000.ogg + explosionCrunch_000.ogg + impactPlate_heavy_001.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.018%, 514 ms"
  },
  {
   "slot": "hitCrunch",
   "n": 12,
-  "pass": false,
-  "chosen": false,
-  "gainDb": 0,
+  "pass": true,
+  "chosen": true,
+  "gainDb": 0.2,
   "durMs": 443,
   "source": "CC0 Kenney: punch heavy 1 + crunch + low boom (impactPunch_heavy_001.ogg + explosionCrunch_002.ogg + lowFrequency_explosion_001.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.011%, 443 ms"
  },
  {
   "slot": "hitCrunch",
@@ -983,37 +1083,37 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 372,
   "source": "CC0 Kenney: punch heavy 2 + crunch + plate (impactPunch_heavy_002.ogg + explosionCrunch_001.ogg + impactPlate_heavy_003.ogg)",
-  "note": "no transcript; transient peak 11.2 ms > 5 ms"
+  "note": "transient peak 11.2 ms > 5 ms"
  },
  {
   "slot": "hitCrunch",
   "n": 14,
-  "pass": false,
-  "chosen": false,
-  "gainDb": 0,
+  "pass": true,
+  "chosen": true,
+  "gainDb": -0.4,
   "durMs": 386,
   "source": "CC0 Kenney: punch heavy 3 + crunch + leather (impactPunch_heavy_003.ogg + explosionCrunch_000.ogg + dropLeather.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.027%, 386 ms"
  },
  {
   "slot": "hitCrunch",
   "n": 15,
-  "pass": false,
-  "chosen": false,
-  "gainDb": 0,
+  "pass": true,
+  "chosen": true,
+  "gainDb": 0.6,
   "durMs": 432,
   "source": "CC0 Kenney: punch heavy 4 + crunch + plate (impactPunch_heavy_004.ogg + explosionCrunch_003.ogg + impactPlate_heavy_000.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.027%, 432 ms"
  },
  {
   "slot": "hitCrunch",
   "n": 16,
-  "pass": false,
-  "chosen": false,
-  "gainDb": 0,
+  "pass": true,
+  "chosen": true,
+  "gainDb": 1.8,
   "durMs": 513,
   "source": "CC0 Kenney: punch heavy 0 + crunch + sub boom + plate (impactPunch_heavy_000.ogg + explosionCrunch_002.ogg + lowFrequency_explosion_001.ogg + impactPlate_heavy_002.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.124%, 513 ms"
  },
  {
   "slot": "hitCrunch",
@@ -1023,17 +1123,17 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 559,
   "source": "CC0 Kenney: punch heavy 1 + plate 4 + crunch (impactPunch_heavy_001.ogg + impactPlate_heavy_004.ogg + explosionCrunch_003.ogg)",
-  "note": "no transcript; transient peak 6.8 ms > 5 ms"
+  "note": "transient peak 6.8 ms > 5 ms"
  },
  {
   "slot": "hitCrunch",
   "n": 18,
-  "pass": false,
-  "chosen": false,
-  "gainDb": 0,
+  "pass": true,
+  "chosen": true,
+  "gainDb": 0.6,
   "durMs": 438,
   "source": "CC0 Kenney: punch heavy 4 + crunch + leather (impactPunch_heavy_004.ogg + explosionCrunch_001.ogg + dropLeather.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.02%, 438 ms"
  },
  {
   "slot": "koBoom",
@@ -1343,7 +1443,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1734,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; sine tone: flatness 0.0067 (min 0.01), 53 Hz partial 19.4 dB (max 30)"
+  "note": "sine tone: flatness 0.0067 (min 0.01), 53 Hz partial 19.4 dB (max 30)"
  },
  {
   "slot": "slamPick",
@@ -1353,7 +1453,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1165,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; tone/whistle; sine tone: flatness 0.0063 (min 0.01), 111 Hz partial 8.0 dB (max 30)"
+  "note": "tone/whistle; sine tone: flatness 0.0063 (min 0.01), 111 Hz partial 8.0 dB (max 30)"
  },
  {
   "slot": "slamPick",
@@ -1363,7 +1463,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1426,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; sine tone: flatness 0.0001 (min 0.01), 53 Hz partial 18.7 dB (max 30)"
+  "note": "sine tone: flatness 0.0001 (min 0.01), 53 Hz partial 18.7 dB (max 30)"
  },
  {
   "slot": "slamPick",
@@ -1373,57 +1473,57 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1745,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; sine tone: flatness 0.0058 (min 0.01), 64 Hz partial 19.5 dB (max 30)"
+  "note": "sine tone: flatness 0.0058 (min 0.01), 64 Hz partial 19.5 dB (max 30)"
  },
  {
   "slot": "slamPick",
   "n": 5,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 1513,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript"
+  "note": "HF 0.723%, 1513 ms"
  },
  {
   "slot": "slamPick",
   "n": 6,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 1762,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript"
+  "note": "HF 1.173%, 1762 ms"
  },
  {
   "slot": "slamPick",
   "n": 11,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 1639,
   "source": "CC0 Kenney: low boom + punch + plate + crunch (lowFrequency_explosion_000.ogg + impactPunch_heavy_000.ogg + impactPlate_heavy_000.ogg + explosionCrunch_001.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.014%, 1639 ms"
  },
  {
   "slot": "slamPick",
   "n": 12,
-  "pass": false,
-  "chosen": false,
+  "pass": true,
+  "chosen": true,
   "gainDb": 0,
   "durMs": 1952,
   "source": "CC0 Kenney: sub boom + wood door + crunch + punch (lowFrequency_explosion_000.ogg + doorClose_4.ogg + explosionCrunch_004.ogg + impactPunch_heavy_001.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.006%, 1952 ms"
  },
  {
   "slot": "slamPick",
   "n": 13,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 1570,
   "source": "CC0 Kenney: crunch slam + punch + low boom (explosionCrunch_003.ogg + impactPunch_heavy_002.ogg + lowFrequency_explosion_000.ogg + impactPlate_heavy_002.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.052%, 1570 ms"
  },
  {
   "slot": "slamVs",
@@ -1433,7 +1533,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 2004,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; tone/whistle; raw clipping: 10 flat-top run(s)"
+  "note": "tone/whistle; raw clipping: 10 flat-top run(s)"
  },
  {
   "slot": "slamVs",
@@ -1443,7 +1543,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 2250,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; raw clipping: 8 flat-top run(s); raw energy above 4 kHz 7.53% > 5%"
+  "note": "raw clipping: 8 flat-top run(s); raw energy above 4 kHz 7.53% > 5%"
  },
  {
   "slot": "slamVs",
@@ -1453,7 +1553,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1593,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; tone/whistle"
+  "note": "tone/whistle"
  },
  {
   "slot": "slamVs",
@@ -1463,7 +1563,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 3017,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript"
+  "note": "words detected: \"Thank you for watching!\""
  },
  {
   "slot": "slamVs",
@@ -1473,7 +1573,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 3015,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; tone/whistle; raw energy above 4 kHz 30.08% > 5%; shipped energy above 4 kHz 2.89% > 1%"
+  "note": "tone/whistle; raw energy above 4 kHz 30.08% > 5%; shipped energy above 4 kHz 2.89% > 1%"
  },
  {
   "slot": "slamVs",
@@ -1483,37 +1583,37 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 2818,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; tone/whistle; start 1.19 ms"
+  "note": "words detected: \"Thank you for watching!\"; tone/whistle; start 1.19 ms"
  },
  {
   "slot": "slamVs",
   "n": 11,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 2824,
   "source": "CC0 Kenney: reversed crunch riser + boom slam (explosionCrunch_003.ogg + lowFrequency_explosion_000.ogg + impactPunch_heavy_000.ogg + impactPlate_heavy_000.ogg + explosionCrunch_001.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.067%, 2824 ms"
  },
  {
   "slot": "slamVs",
   "n": 12,
-  "pass": false,
-  "chosen": false,
+  "pass": true,
+  "chosen": true,
   "gainDb": 0,
   "durMs": 2270,
   "source": "CC0 Kenney: reversed sub riser + crunch slam (lowFrequency_explosion_001.ogg + explosionCrunch_004.ogg + explosionCrunch_001.ogg + impactPunch_heavy_002.ogg + lowFrequency_explosion_000.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.015%, 2270 ms"
  },
  {
   "slot": "slamVs",
   "n": 13,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 2296,
   "source": "CC0 Kenney: reversed crunch riser + punch slam (explosionCrunch_000.ogg + explosionCrunch_002.ogg + lowFrequency_explosion_000.ogg + impactPunch_heavy_004.ogg + impactPlate_heavy_002.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.046%, 2296 ms"
  },
  {
   "slot": "taikoFight",
@@ -1678,12 +1778,12 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
  {
   "slot": "tickClock",
   "n": 1,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 209,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript"
+  "note": "HF 0.032%, 209 ms"
  },
  {
   "slot": "tickClock",
@@ -1693,7 +1793,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 175,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; raw energy above 4 kHz 15.51% > 5%; shipped energy above 4 kHz 2.84% > 1%"
+  "note": "raw energy above 4 kHz 15.51% > 5%; shipped energy above 4 kHz 2.84% > 1%"
  },
  {
   "slot": "tickClock",
@@ -1703,7 +1803,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 135,
   "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
-  "note": "no transcript; raw energy above 4 kHz 24.33% > 5%; shipped energy above 4 kHz 1.68% > 1%"
+  "note": "raw energy above 4 kHz 24.33% > 5%; shipped energy above 4 kHz 1.68% > 1%"
  },
  {
   "slot": "tickClock",
@@ -1713,7 +1813,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1022,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; length 1022 ms outside 60..700"
+  "note": "length 1022 ms outside 60..700"
  },
  {
   "slot": "tickClock",
@@ -1723,7 +1823,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1021,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; raw energy above 4 kHz 27.33% > 5%; shipped energy above 4 kHz 1.45% > 1%; length 1021 ms outside 60..700"
+  "note": "raw energy above 4 kHz 27.33% > 5%; shipped energy above 4 kHz 1.45% > 1%; length 1021 ms outside 60..700"
  },
  {
   "slot": "tickClock",
@@ -1733,7 +1833,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 1013,
   "source": "fal-ai/mmaudio-v2/text-to-audio",
-  "note": "no transcript; raw energy above 4 kHz 22.83% > 5%; length 1013 ms outside 60..700"
+  "note": "raw energy above 4 kHz 22.83% > 5%; length 1013 ms outside 60..700"
  },
  {
   "slot": "tickClock",
@@ -1743,37 +1843,37 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "gainDb": 0,
   "durMs": 205,
   "source": "CC0 Kenney: wood knock (pitched down) + book place grain (impactWood_medium_000.ogg + bookPlace2.ogg)",
-  "note": "no transcript; sine tone: flatness 0.0050 (min 0.01), 217 Hz partial 20.8 dB (max 30)"
+  "note": "words detected: \"Thank you for watching!\"; sine tone: flatness 0.0050 (min 0.01), 217 Hz partial 20.8 dB (max 30)"
  },
  {
   "slot": "tickClock",
   "n": 12,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 154,
   "source": "CC0 Kenney: book close (low-passed) (bookClose.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.124%, 154 ms"
  },
  {
   "slot": "tickClock",
   "n": 13,
-  "pass": false,
-  "chosen": false,
+  "pass": true,
+  "chosen": true,
   "gainDb": 0,
   "durMs": 91,
   "source": "CC0 Kenney: wooden footstep + chop grain (footstep_wood_001.ogg + chop.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.006%, 91 ms"
  },
  {
   "slot": "tickClock",
   "n": 14,
-  "pass": false,
+  "pass": true,
   "chosen": false,
   "gainDb": 0,
   "durMs": 241,
   "source": "CC0 Kenney: die on wood (low-passed) (die-throw-2.ogg)",
-  "note": "no transcript"
+  "note": "HF 0.096%, 241 ms"
  },
  {
   "slot": "vsSlam",

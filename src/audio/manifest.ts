@@ -8,29 +8,23 @@ export type SampleSpec = readonly (readonly [number, number])[];
 
 /** The shared set, for every fighter: slot key (a FighterSlot name, koFall, or special/charge|release|contact) -> variants. */
 export const SHARED_SAMPLES: Readonly<Record<string, SampleSpec>> = {
-  'clash': [[5.38,1205],[5.13,1205],[5.08,1205]],
-  'confirm': [[5.08,605],[5.1,605],[5.08,605]],
-  'koFall': [[5.1,1485],[5.23,1485],[5.23,1005]],
-  'parry': [[5.17,885]],
-  'select': [[5.1,605],[5.19,605]],
-  'special/charge': [[5.33,1205],[7.79,854],[18.48,1098]],
-  'special/release': [[415.69,805],[169.46,805]],
-  'strikeWhoosh': [[403.25,805],[43.38,805]],
-  'throwGrab': [[180.92,805],[103.17,805]],
+  'confirm': [[0.42,397],[5.1,605],[0,507]],
+  'koFall': [[0.15,963],[0.17,823],[0.38,888]],
+  'parry': [[0.21,559]],
+  'select': [[0.23,240],[0.23,240]],
+  'special/charge': [[0.29,1356],[0.27,1000],[23.13,1395]],
+  'special/release': [[180.34,623]],
+  'strikeWhoosh': [[66.29,575],[131.37,603]],
+  'throwGrab': [[110.25,413],[30.08,603]],
   'victory': [[5.17,1765]],
 };
 
 /** The two voice sets (the vocal slots exert, hurtVocal, koVocal). Which fighter speaks with which set: voiceMap.ts. */
 export const VOICE_SET_SAMPLES: Readonly<Record<string, Readonly<Record<string, SampleSpec>>>> = {
   'male': {
-    'exert': [[5.21,685],[5.27,685],[5.13,685]],
-    'hurtVocal': [[5.06,805],[5.08,805],[5.23,805]],
-    'koVocal': [[5.17,1485],[5.29,1485],[5.06,1485]],
   },
   'female': {
-    'exert': [[5.35,685],[5.06,685],[5.04,685]],
-    'hurtVocal': [[5.06,805],[5.38,805],[113.83,804]],
-    'koVocal': [[5.13,1485],[5.6,1485],[5.17,1485]],
+    'hurtVocal': [[0.85,454]],
   },
 };
 
