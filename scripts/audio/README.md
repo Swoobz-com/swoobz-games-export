@@ -108,3 +108,20 @@ slot asks for <= 1.5 s (whole-second billing) and add a density hint.
 - Listen: `/audio-list.html` (Shared combat, Male voice, Female voice, Global, Announcer, Music, Ambience; each row shows the source fighter) and `/audio-preview.html` (the stage).
 - Check once: `npx vite-node scripts/qa-audio-shared.mjs -- --port <p> --only <male-id>,<female-id>` (every file served 200 and byte-identical, disk == manifest, one CPU match per fighter named).
   `qa-audio-bakein.mjs` / `qa-audio-bakein-slots.mjs` describe the superseded per-fighter layout and no longer apply.
+
+## Universal hit, 2026-10-11 (Tim: "geef het een geluid wat we voor alles kunnen gebruiken", and not sharp)
+
+- strikeImpact, counterImpact, throwSlam and the special contact all play ONE universal hit; hurtMaterial is removed (a deliberate `removed:hurtMaterial`
+  voice: no sample, no synth; its cue stays in the plan and logs `no-asset`). `select-shared.mjs` no longer selects those five shared slots
+  (`REMOVED_BY_UNIVERSAL_HIT`); their old candidates stay in the ledger.
+- Kit: `prompts/universal.json` (slot `hit`, 6 hints). Slot table: `UNIVERSAL_SLOTS` in `lib/slots.mjs`; `plan.mjs` adds `universal/hit` AFTER the F count
+  checks (it is not an F asset), category `global`, batch `rest`. Generate + post: `node scripts/audio/gen.mjs run --batch rest --round 0 --only universal/`
+  then `node scripts/audio/post.mjs --only universal/`.
+- `universal-hit.mjs` (`npx vite-node scripts/audio/universal-hit.mjs`, `--selftest <files>` for controls) cuts each posted master so the onset sits at
+  sample 0 and the transient peak within 5 ms, encodes opus + m4a, measures the DECODED file (onset, transient peak, HF > 4 kHz, 60-400 Hz share, a
+  whistle/tone screen with a positive control, decay, LUFS-M, true peak) and ranks: `/audio-src/universal-hit.json`.
+- `emit-manifest.mjs` copies every candidate to `public/assets/audio/universal/hit-<n>` and emits `UNIVERSAL_HIT_CANDIDATES` into `src/audio/manifest.ts`.
+- **Tim's pick = one number in `src/audio/universalHit.ts` (`UNIVERSAL_HIT_ACTIVE`).** No re-emit needed. `/audio-list.html` shows all candidates
+  numbered at the top ("Universele hit — kies er één"), the active one marked.
+- Known: all six round-0 candidates are REJECTED by post.mjs's loudness rule (crest-limited 6-11 LU under the -12 LUFS-M impact class; LUFS-M uses a
+  400 ms window and these hits are ~200 ms) and two show raw flat-top clipping. The active one is wired anyway by the ruling's own acceptance list.

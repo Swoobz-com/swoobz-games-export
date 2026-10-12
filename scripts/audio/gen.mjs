@@ -91,6 +91,12 @@ const kit = (name) => {
 
 function kitEntryFor(slot) {
   const [head, ...rest] = slot.slotId.split('/');
+  if (head === 'universal') {
+    // Tim's ruling 2026-10-11: the one universal hit (scripts/audio/prompts/universal.json), charged to the global sub-cap
+    const e = kit('universal').slots?.[rest[0]];
+    if (!e) throw new Error(`no prompt-kit entry for ${slot.slotId}`);
+    return e;
+  }
   if (slot.category === 'fighter') {
     const k = kit(slot.fighterId);
     const e = rest.length === 1 ? k.slots?.[rest[0]] : k.specials?.[rest.join('/')];

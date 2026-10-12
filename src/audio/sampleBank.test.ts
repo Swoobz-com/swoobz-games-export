@@ -1,6 +1,7 @@
 // sampleBank (preview bake-in): the chosen samples as voices. Pure; no browser.
 import { describe, expect, it } from 'vitest';
-import { GLOBAL_SAMPLES, SHARED_SAMPLES, VOICE_SAMPLES, VOICE_SET_SAMPLES } from './manifest';
+import { GLOBAL_SAMPLES, SHARED_SAMPLES, UNIVERSAL_HIT_CANDIDATES, UNIVERSAL_HIT_RECOMMENDED, VOICE_SAMPLES, VOICE_SET_SAMPLES } from './manifest';
+import { UNIVERSAL_HIT_ACTIVE } from './universalHit';
 import { announcerVoice, fighterSampleSource, fighterSlotSelector, fighterUrls, globalUrls, m4aOf, providerVoice, sampleUrl, samplePreloadFor, voiceUrls } from './sampleBank';
 import { GLOBAL_SOUNDS, bindSoundset } from './soundsets';
 import { VOICE_MAP, voiceOf } from './voiceMap';
@@ -35,16 +36,16 @@ describe('sampleBank', () => {
   });
 
   it('a slot rotates its variants and never repeats one twice running; a slot with no sample has no selector', () => {
-    const spec = SHARED_SAMPLES.strikeImpact;
+    const spec = SHARED_SAMPLES.strikeWhoosh;
     expect(spec.length).toBeGreaterThan(1);
-    const sel = fighterSlotSelector('gargoyle-spear', 'strikeImpact', 'strike');
+    const sel = fighterSlotSelector('gargoyle-spear', 'strikeWhoosh', 'swing');
     expect(sel).not.toBeNull();
     let last = '';
     const seen = new Set<string>();
     for (let i = 0; i < 60; i += 1) {
       const v = (sel as () => { url: string; fallback: string })();
-      expect(v.url).toMatch(/^assets\/audio\/shared\/strikeImpact-\d\.opus$/);
-      expect(v.fallback).toBe('strike');
+      expect(v.url).toMatch(/^assets\/audio\/shared\/strikeWhoosh-\d\.opus$/);
+      expect(v.fallback).toBe('swing');
       expect(v.url).not.toBe(last);
       last = v.url;
       seen.add(v.url);
@@ -57,7 +58,7 @@ describe('sampleBank', () => {
 
   it('every fighter plays the SAME shared set; only the three vocal slots differ, and only by voice', () => {
     for (const id of FIGHTERS) {
-      for (const slot of ['strikeWhoosh', 'strikeImpact', 'throwGrab', 'throwSlam', 'parry', 'counterImpact', 'clash', 'hurtMaterial', 'select', 'confirm', 'victory', 'specialCharge', 'specialRelease', 'specialContact']) {
+      for (const slot of ['strikeWhoosh', 'throwGrab', 'parry', 'clash', 'select', 'confirm', 'victory', 'specialCharge', 'specialRelease']) {
         expect(fighterSampleSource(id, slot), `${id}/${slot}`).toEqual(fighterSampleSource('gargoyle-spear', slot));
         expect(fighterSampleSource(id, slot)?.group, `${id}/${slot}`).toBe('shared');
       }
@@ -72,7 +73,7 @@ describe('sampleBank', () => {
   it('a special slot plays the one shared special set (no fighter has its own take any more)', () => {
     expect(fighterSampleSource('gargoyle-spear', 'specialCharge')).toEqual({ group: 'shared', key: 'special/charge' });
     expect(fighterSampleSource('sora-yari', 'specialRelease')).toEqual({ group: 'shared', key: 'special/release' }); // sora-yari had none of its own before
-    expect(fighterSampleSource('oni-tetsubo', 'specialContact')).toEqual({ group: 'shared', key: 'special/contact' });
+    expect(fighterSampleSource('oni-tetsubo', 'specialContact')).toEqual({ group: 'universal', key: 'hit' }); // the contact is the universal hit (2026-10-11)
     expect(fighterSampleSource('gargoyle-spear', 'quickWhoosh')).toBeNull();
     const v = (fighterSlotSelector('oni-tetsubo', 'specialCharge', null) as () => { url: string })();
     expect(v.url).toMatch(/^assets\/audio\/shared\/special-charge-\d\.opus$/);
@@ -93,6 +94,32 @@ describe('sampleBank', () => {
     expect(line.url).toMatch(/voice\/fight-1\.opus$/);
     expect(line.fallback).toBeNull(); // a voice line has no synth
     expect(announcerVoice('no-such-line')).toBeNull();
+  });
+
+  it("the universal hit (Tim 2026-10-11): every hit slot of every fighter plays the ONE active candidate; hurtMaterial plays nothing", () => {
+    expect(UNIVERSAL_HIT_CANDIDATES.map((c) => c.n)).toEqual([1, 2, 3, 4, 5, 6]);
+    const active = UNIVERSAL_HIT_CANDIDATES.find((c) => c.n === UNIVERSAL_HIT_ACTIVE);
+    expect(active, 'universalHit.ts names a real candidate').toBeDefined();
+    expect(UNIVERSAL_HIT_CANDIDATES.some((c) => c.n === UNIVERSAL_HIT_RECOMMENDED)).toBe(true);
+    const url = `assets/audio/universal/hit-${UNIVERSAL_HIT_ACTIVE}.opus`;
+    expect(sampleUrl('universal', 'hit', UNIVERSAL_HIT_ACTIVE)).toBe(url);
+    const fallbacks = { strikeImpact: 'strike', counterImpact: 'counter', throwSlam: 'throw', specialContact: 'strike' } as const;
+    for (const id of FIGHTERS) {
+      const set = bindSoundset(id);
+      for (const slot of ['strikeImpact', 'counterImpact', 'throwSlam', 'specialContact'] as const) {
+        expect(fighterSampleSource(id, slot), `${id}/${slot}`).toEqual({ group: 'universal', key: 'hit' });
+        // twice: one file, no variant rotation
+        for (let k = 0; k < 2; k++) expect(set[slot](), `${id}/${slot}`).toEqual({ url, syncMs: active?.syncMs, fallback: fallbacks[slot] });
+      }
+      expect(fighterSampleSource(id, 'hurtMaterial')).toBeNull();
+      expect(set.hurtMaterial()).toEqual({ url: 'removed:hurtMaterial', syncMs: 0, fallback: null }); // deliberately empty: no sample, no synth
+      expect(fighterUrls(id).filter((u) => u.includes('/universal/'))).toEqual([url]); // only the active one is preloaded
+    }
+    for (const gone of ['strikeImpact', 'counterImpact', 'throwSlam', 'hurtMaterial', 'special/contact']) expect(SHARED_SAMPLES[gone], gone).toBeUndefined();
+    // the onset sits at sample 0 and the transient peak within 5 ms (measured on the decoded file by scripts/audio/universal-hit.mjs)
+    expect(active?.syncMs).toBeLessThanOrEqual(0.5);
+    expect(active?.peakMs).toBeLessThanOrEqual(5);
+    expect(active?.tone).toBe(false);
   });
 
   it('the preload is keyed by phase: title fetches nothing; select fetches select + confirm only; a match fetches the shared set once plus both voice sets', () => {

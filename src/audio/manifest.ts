@@ -10,18 +10,13 @@ export type SampleSpec = readonly (readonly [number, number])[];
 export const SHARED_SAMPLES: Readonly<Record<string, SampleSpec>> = {
   'clash': [[5.38,1205],[5.13,1205],[5.08,1205]],
   'confirm': [[5.08,605],[5.1,605],[5.08,605]],
-  'counterImpact': [[5.42,1205],[5.13,1205],[5.19,1205]],
-  'hurtMaterial': [[5.13,805],[5.19,805],[5.08,805]],
   'koFall': [[5.1,1485],[5.23,1485],[5.23,1005]],
   'parry': [[5.17,885],[5.54,651],[5.04,885]],
   'select': [[5.1,605],[5.19,605],[94.06,491]],
   'special/charge': [[5.33,1205],[7.79,854],[18.48,1098]],
-  'special/contact': [[5.23,1285],[5.15,1285],[5.17,1285]],
   'special/release': [[415.69,805],[169.46,805],[101.88,805]],
-  'strikeImpact': [[5.15,1205],[5.21,1205],[5.04,1205]],
   'strikeWhoosh': [[403.25,805],[43.38,805],[328.77,805]],
   'throwGrab': [[180.92,805],[103.17,805],[79.31,805]],
-  'throwSlam': [[5.08,1005],[5.02,1485],[5.02,1485]],
   'victory': [[6.75,1765],[5.08,1765],[5.17,1765]],
 };
 
@@ -57,6 +52,33 @@ export const GLOBAL_SAMPLES: Readonly<Record<string, SampleSpec>> = {
   'uiConfirm': [[5.04,605]],
   'victory': [[5.08,2205]],
 };
+
+/** The universal hit candidates (Tim's ruling 2026-10-11): n = the number Tim picks by (1-6); src/audio/universalHit.ts names the active one.
+ *  syncMs = onset (ms); peakMs = transient peak; hfPct = energy above 4 kHz; lowMidPct = 60-400 Hz; tone = the whistle screen tripped;
+ *  lufsM = LUFS-M max; rank = the objective rank (scripts/audio/universal-hit.mjs); eligible = onset <= 0.5 ms, peak <= 5 ms, no tone, no clipping. */
+export interface UniversalHitCandidate {
+  readonly n: number;
+  readonly syncMs: number;
+  readonly durMs: number;
+  readonly peakMs: number;
+  readonly hfPct: number;
+  readonly lowMidPct: number;
+  readonly tone: boolean;
+  readonly decayMs: number;
+  readonly lufsM: number;
+  readonly rank: number;
+  readonly eligible: boolean;
+  readonly hint: string;
+}
+export const UNIVERSAL_HIT_CANDIDATES: readonly UniversalHitCandidate[] = [
+  {"n":1,"syncMs":0.06,"durMs":480,"peakMs":0.38,"hfPct":0.02,"lowMidPct":77.92,"tone":false,"decayMs":178,"lufsM":-23.2,"rank":3,"eligible":true,"hint":"fist on padded armour"},
+  {"n":2,"syncMs":0.1,"durMs":480,"peakMs":1.1,"hfPct":0.05,"lowMidPct":89.97,"tone":false,"decayMs":213,"lufsM":-19.4,"rank":1,"eligible":true,"hint":"dull round body blow"},
+  {"n":3,"syncMs":0.17,"durMs":479,"peakMs":4,"hfPct":0.08,"lowMidPct":67.11,"tone":false,"decayMs":194,"lufsM":-20.9,"rank":2,"eligible":true,"hint":"heavy kick to torso"},
+  {"n":4,"syncMs":0.04,"durMs":475,"peakMs":8.6,"hfPct":0.02,"lowMidPct":46.34,"tone":false,"decayMs":299,"lufsM":-22,"rank":6,"eligible":false,"hint":"stylised arcade thump"},
+  {"n":5,"syncMs":0.08,"durMs":480,"peakMs":14.48,"hfPct":0,"lowMidPct":60.25,"tone":false,"decayMs":264,"lufsM":-18.2,"rank":4,"eligible":false,"hint":"deep soft padded hit"},
+  {"n":6,"syncMs":0,"durMs":480,"peakMs":1.13,"hfPct":0.23,"lowMidPct":76.08,"tone":false,"decayMs":276,"lufsM":-18.5,"rank":5,"eligible":false,"hint":"shoulder slam, chest"},
+];
+export const UNIVERSAL_HIT_RECOMMENDED: number | null = 2;
 
 /** Announcer line -> variants. */
 export const VOICE_SAMPLES: Readonly<Record<string, SampleSpec>> = {

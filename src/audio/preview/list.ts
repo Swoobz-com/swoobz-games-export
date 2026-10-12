@@ -10,7 +10,7 @@ import { m4aOf } from '../sampleBank';
 import { BASE, el, sleep } from './dom';
 import { VOICE_MAP } from '../voiceMap';
 import { SAMPLE_SOURCES } from './sampleSources';
-import { globalRows, sharedRows, voiceRows, voiceSetRows, type SoundRow } from './sounds';
+import { globalRows, sharedRows, universalHitRows, voiceRows, voiceSetRows, type SoundRow } from './sounds';
 
 const MARKS_KEY = 'standoff-audio-list-marks-v2';
 const VOLUME_KEY = 'standoff-audio-list-volume-v1';
@@ -400,6 +400,23 @@ function build(): void {
 
   const main = el('main');
   app.append(main);
+
+  // the universal hit (Tim 2026-10-11): every candidate, numbered as Tim picks, the active one marked, each with its measurements
+  const uh = newSection(nav, 'universal-hit', 'Universele hit — kies er één', 'elke treffer, elke vechter: één geluid. Zeg het nummer (1-6); het actieve nummer staat in src/audio/universalHit.ts', null);
+  for (const { c, url, active } of universalHitRows()) {
+    const tags: [string, string][] = [
+      ...(active ? ([['active', 'ACTIEF']] as [string, string][]) : []),
+      [c.eligible ? 'ok' : 'warn', c.eligible ? 'voldoet' : 'voldoet niet'],
+      ['meas', `piek ${c.peakMs} ms`],
+      ['meas', `HF>4k ${c.hfPct}%`],
+      ['meas', `60-400 Hz ${c.lowMidPct}%`],
+      [c.tone ? 'warn' : 'meas', c.tone ? 'toon: JA' : 'toon: nee'],
+      ['meas', `${c.lufsM} LUFS-M`],
+      ['meas', `rank ${c.rank}`],
+    ];
+    addItem(uh.sec, uh.body, { owner: 'universal', ownerName: 'Hit', slot: `#${c.n}`, variant: String(c.n), doc: `"${c.hint}", decay ${c.decayMs} ms, onset ${c.syncMs} ms`, file: url.split('/').pop() as string, url, durMs: c.durMs, source: c.hint, tags });
+  }
+  finishSection(main, uh.sec);
 
   // the shared set, then the two voice sets
   const sh = newSection(nav, 'shared', 'Shared combat', 'one set for all 12 fighters: blows, whooshes, foley, specials, select, confirm, victory (3 variants each)', null);

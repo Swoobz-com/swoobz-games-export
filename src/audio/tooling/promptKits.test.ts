@@ -132,6 +132,23 @@ describe('globals kit', () => {
   });
 });
 
+describe('universal hit kit (Tim 2026-10-11)', () => {
+  it('one slot, 6 hints, filled template, steered away from sharp', () => {
+    const k = kit('universal');
+    const want: string[] = slotsLib.UNIVERSAL_SLOTS.map((s: Any) => s.slot);
+    expect(Object.keys(k.slots).sort()).toEqual([...want].sort());
+    const problems: string[] = [];
+    for (const [key, e] of Object.entries(k.slots)) problems.push(...pk.validateSfxEntry(`universal:${key}`, e));
+    expect(problems).toEqual([]);
+    const e: Any = k.slots.hit;
+    expect(e.hints.length).toBe(slotsLib.UNIVERSAL_SLOTS[0].candidatesRound0);
+    expect(e.attack).not.toMatch(/sharp/i);
+    expect(pk.positivePart(e)).not.toMatch(/\b(sharp|crack|metal|blade|glass|whistle)\b/i);
+    for (const w of ['metal ring', 'blade', 'whistle', 'swoosh', 'high crack', 'glass', 'voice']) expect(e.negative).toContain(w);
+    expect(e.prompt).not.toMatch(/\b(big win|mega|jackpot|streak|multiplier|tier|amount|bigger|escalat)/i);
+  });
+});
+
 describe('music + ambience kit', () => {
   const k = kit('music');
   it('all 13 cues (menu, select, map + 10 arenas) filled; 90-110 BPM, 4/4; one motif everywhere; requested at <= 60 s', () => {

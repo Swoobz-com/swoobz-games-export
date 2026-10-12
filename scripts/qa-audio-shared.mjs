@@ -11,12 +11,15 @@
 //              set (any fighter, either side), a vocal slot from the voice set of the fighter that owns it (p1: the fighter played, per the voice map in
 //              shared-selection.json; p2: one of the two voice sets), the globals and the announcer from their own sets. A synth where a sample is
 //              chosen, a file from the old per-fighter folder, or the wrong voice set is WRONG.
+//              UNIVERSAL HIT (Tim 2026-10-11): strikeImpact, counterImpact, throwSlam and specialContact must play the ACTIVE universal hit
+//              (src/audio/universalHit.ts, written out below from that file's number, not from sampleBank.ts); hurtMaterial must sound NOTHING.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser, runSession } from './lib/syncDriver.mjs';
-import { GLOBAL_SAMPLES, SHARED_SAMPLES, VOICE_SAMPLES, VOICE_SET_SAMPLES } from '../src/audio/manifest.ts';
+import { GLOBAL_SAMPLES, SHARED_SAMPLES, UNIVERSAL_HIT_CANDIDATES, VOICE_SAMPLES, VOICE_SET_SAMPLES } from '../src/audio/manifest.ts';
+import { UNIVERSAL_HIT_ACTIVE } from '../src/audio/universalHit.ts';
 import { AMBIENCE_LOOPS, MUSIC_LOOPS } from '../src/audio/loops.ts';
 import { sampleUrl } from '../src/audio/sampleBank.ts';
 
@@ -41,10 +44,13 @@ const NAMES = {
 };
 // FighterSlot -> its key in the shared / voice set (written out here, not read from sampleBank.ts, so the check does not share the code under test)
 const SLOT_KEY = {
-  exert: 'exert', hurtVocal: 'hurtVocal', koVocal: 'koVocal', strikeWhoosh: 'strikeWhoosh', throwGrab: 'throwGrab', strikeImpact: 'strikeImpact', throwSlam: 'throwSlam',
-  hurtMaterial: 'hurtMaterial', parry: 'parry', counterImpact: 'counterImpact', clash: 'clash', specialCharge: 'special/charge', specialRelease: 'special/release',
-  specialContact: 'special/contact', select: 'select', confirm: 'confirm', victory: 'victory',
+  exert: 'exert', hurtVocal: 'hurtVocal', koVocal: 'koVocal', strikeWhoosh: 'strikeWhoosh', throwGrab: 'throwGrab',
+  parry: 'parry', clash: 'clash', specialCharge: 'special/charge', specialRelease: 'special/release',
+  select: 'select', confirm: 'confirm', victory: 'victory',
 };
+const HIT_SLOTS = new Set(['strikeImpact', 'counterImpact', 'throwSlam', 'specialContact']);
+const REMOVED = new Set(['hurtMaterial']);
+const HIT_URL = `assets/audio/universal/hit-${UNIVERSAL_HIT_ACTIVE}.opus`;
 const VOCAL = new Set(['exert', 'hurtVocal', 'koVocal']);
 const GLOBAL_ALIAS = { stakeCommit: 'commitChime', payout: 'bankNote' };
 
@@ -58,6 +64,9 @@ const result = { files: { checked: 0, bad: [] }, matches: [] };
 // ---- the files the world must contain (derived from the SELECTION files) ----------------------------------------------------------------------------
 const expectUrl = new Map(); // url (opus) -> expected sha256 {opus, m4a} or null (global / announcer / loops: served-only)
 for (const [key, picks] of Object.entries(shared.shared)) picks.forEach((c, i) => expectUrl.set(sampleUrl('shared', key, i + 1), c.outSha256));
+const universal = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'universal-hit.json'), 'utf8'));
+for (const c of universal.candidates) expectUrl.set(`assets/audio/universal/hit-${c.number}.opus`, c.outSha256);
+if (!universal.candidates.some((c) => c.number === UNIVERSAL_HIT_ACTIVE)) result.files.bad.push(`universalHit.ts names #${UNIVERSAL_HIT_ACTIVE}, which is not a candidate`);
 for (const kind of ['male', 'female']) for (const [slot, picks] of Object.entries(shared.vox[kind])) picks.forEach((c, i) => expectUrl.set(sampleUrl(kind, slot, i + 1), c.outSha256));
 for (const [key, slot] of Object.entries(sel.slots)) {
   const [head, ...r] = key.split('/');
@@ -74,6 +83,7 @@ for (const k of Object.keys(SHARED_SAMPLES)) SHARED_SAMPLES[k].forEach((_, i) =>
 for (const kind of ['male', 'female']) for (const k of Object.keys(VOICE_SET_SAMPLES[kind])) VOICE_SET_SAMPLES[kind][k].forEach((_, i) => manifestUrls.add(sampleUrl(kind, k, i + 1)));
 for (const k of Object.keys(GLOBAL_SAMPLES)) GLOBAL_SAMPLES[k].forEach((_, i) => manifestUrls.add(sampleUrl('global', k, i + 1)));
 for (const k of Object.keys(VOICE_SAMPLES)) VOICE_SAMPLES[k].forEach((_, i) => manifestUrls.add(sampleUrl('voice', k, i + 1)));
+for (const c of UNIVERSAL_HIT_CANDIDATES) manifestUrls.add(`assets/audio/universal/hit-${c.n}.opus`);
 for (const r of [...Object.values(MUSIC_LOOPS), ...Object.values(AMBIENCE_LOOPS)]) manifestUrls.add(r.url);
 const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
 if (!sameSet(manifestUrls, new Set(expectUrl.keys()))) result.files.bad.push(`manifest url set differs from the selection files (${manifestUrls.size} vs ${expectUrl.size})`);
@@ -141,7 +151,7 @@ if (!SKIP_MATCHES && ONLY.length) {
   try {
     for (const id of ONLY) {
       const kind = shared.voiceMap[id];
-      const r = { fighter: id, voice: kind, exchanges: 0, cues: 0, shared: 0, ownVoice: 0, otherVoice: 0, global: 0, announcer: 0, synth: [], wrong: [], vocalFired: new Set(), sharedFired: new Set(), errors: [] };
+      const r = { fighter: id, voice: kind, exchanges: 0, cues: 0, hits: 0, hitSlots: new Set(), removedSilent: 0, shared: 0, ownVoice: 0, otherVoice: 0, global: 0, announcer: 0, synth: [], wrong: [], vocalFired: new Set(), sharedFired: new Set(), errors: [] };
       try {
         process.stdout.write(`... playing ${id} (${new Date().toISOString().slice(11, 19)})\n`);
         const run = await Promise.race([
@@ -151,6 +161,7 @@ if (!SKIP_MATCHES && ONLY.length) {
         r.exchanges = run.exchanges.length;
         r.errors = run.pageErrors.filter((e) => !/favicon|Failed to load resource/i.test(e)).slice(0, 5);
         for (const c of run.cueLog) {
+          if (c.disposition === 'no-asset' && /\/(p1|p2)\/hurtMaterial$/.test(c.cueId) && /^removed:/.test(c.voice || '')) r.removedSilent += 1;
           if (!/^(schedule|late-play)$/.test(c.disposition) || c.recommitted) continue;
           r.cues += 1;
           if (/assets\/audio\/sfx\//.test(c.voice || '')) {
@@ -188,6 +199,17 @@ if (!SKIP_MATCHES && ONLY.length) {
             else r.wrong.push(`${c.cueId}: ${c.via} ${c.voice}, wanted one of ${g.map((u) => u.split('/').pop()).join('/')}`);
             continue;
           }
+          if (HIT_SLOTS.has(slot)) {
+            if (c.via === 'sample' && c.voice === HIT_URL) {
+              r.hits += 1;
+              r.hitSlots.add(slot);
+            } else r.wrong.push(`${c.cueId}: ${c.via} ${c.voice}, wanted the universal hit ${HIT_URL}`);
+            continue;
+          }
+          if (REMOVED.has(slot)) {
+            r.wrong.push(`${c.cueId}: ${c.via} ${c.voice} SOUNDED, but ${slot} is removed (it must play nothing)`);
+            continue;
+          }
           const key = SLOT_KEY[slot];
           if (!key) {
             if (c.via === 'sample') r.wrong.push(`${c.cueId}: a sample (${c.voice}) played for a slot with no sample`);
@@ -214,6 +236,8 @@ if (!SKIP_MATCHES && ONLY.length) {
       result.matches.push(r);
       out(`${r.wrong.length === 0 && !r.error ? 'OK   ' : 'WRONG'} ${id.padEnd(18)} (${kind}) exchanges ${r.exchanges}, cues ${r.cues}: shared samples ${r.shared}, own ${kind} voice ${r.ownVoice}, opponent voice ${r.otherVoice}, global ${r.global}, announcer ${r.announcer}${r.synth.length ? `, synth stand-in ${r.synth.length}` : ''}`);
       out(`        shared slots heard: ${[...r.sharedFired].sort().join(', ') || 'none'}; own vocal slots heard: ${[...r.vocalFired].sort().join(', ') || 'none'}`);
+      out(`        universal hit #${UNIVERSAL_HIT_ACTIVE}: ${r.hits} hit cue(s) played it (slots ${[...r.hitSlots].sort().join(', ') || 'none'}); hurtMaterial cues kept silent (removed:): ${r.removedSilent}`);
+      if (r.hits === 0 && !r.error) r.wrong.push('no hit cue played the universal hit (liveness)');
       for (const w of r.wrong.slice(0, 8)) out(`        ${w}`);
       for (const e of r.errors) out(`        page error: ${e}`);
     }
@@ -227,6 +251,6 @@ if (!SKIP_MATCHES && ONLY.length) {
 const matchWrong = result.matches.reduce((n, m) => n + m.wrong.length, 0) + result.matches.filter((m) => m.error).length;
 out(`\nTOTALS: files ${result.files.checked - result.files.bad.length}/${result.files.checked} OK; matches ${result.matches.length} played, ${matchWrong} wrong cue(s)`);
 fs.writeFileSync(path.join(OUT, 'shared-table.txt'), lines.join('\n'));
-fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify({ files: result.files, matches: result.matches.map((m) => ({ ...m, vocalFired: [...m.vocalFired], sharedFired: [...m.sharedFired] })) }, null, 1));
+fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify({ files: result.files, matches: result.matches.map((m) => ({ ...m, vocalFired: [...m.vocalFired], sharedFired: [...m.sharedFired], hitSlots: [...m.hitSlots] })) }, null, 1));
 if (abort) process.exit(2);
 process.exit(result.files.bad.length === 0 && matchWrong === 0 && (SKIP_MATCHES || result.matches.length > 0) ? 0 : 1);

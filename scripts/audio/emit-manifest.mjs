@@ -25,8 +25,12 @@ const OUT = path.join(ROOT, 'public', 'assets', 'audio');
 const GLOBAL_ALIAS = { stakeCommit: 'commitChime', payout: 'bankNote' };
 const sel = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'selection.json'), 'utf8'));
 const shared = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'shared-selection.json'), 'utf8'));
+// Tim's ruling 2026-10-11: the ONE universal hit. audio-src/universal-hit.json (scripts/audio/universal-hit.mjs) lists every finished candidate with its
+// measurements; ALL of them are copied (universal/hit-<n>, n = the number Tim picks by) so the list page can play each, and the game plays the one
+// src/audio/universalHit.ts names. Switching = edit that one number; no re-emit needed.
+const universal = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'universal-hit.json'), 'utf8'));
 
-for (const d of ['sfx', 'shared', 'vox', 'global', 'voice', 'music', 'ambience']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
+for (const d of ['sfx', 'shared', 'vox', 'global', 'voice', 'music', 'ambience', 'universal']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
 
 let files = 0;
 let bytes = 0;
@@ -108,6 +112,24 @@ function putSet(group, slotKey, picks) {
 for (const [key, picks] of Object.entries(shared.shared)) if (picks.length) SHARED[key] = putSet('shared', key, picks);
 for (const kind of ['male', 'female']) for (const [slot, picks] of Object.entries(shared.vox[kind])) if (picks.length) VOX[kind][slot] = putSet(kind, slot, picks);
 
+const UNIVERSAL = [...universal.candidates].sort((a, b) => a.number - b.number).map((c) => {
+  put(`universal/hit#${c.number}`, c, `universal/hit-${c.number}`);
+  return {
+    n: c.number,
+    syncMs: num(c.onsetMs),
+    durMs: c.durMs,
+    peakMs: num(c.peakMs),
+    hfPct: num(c.hfRatio * 100),
+    lowMidPct: num(c.lowMidRatio * 100),
+    tone: c.tone.tone,
+    decayMs: c.decayMs,
+    lufsM: c.lufsMMax,
+    rank: c.rank,
+    eligible: c.eligible,
+    hint: c.hint,
+  };
+});
+
 const sortObj = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
 const lines = (obj, ind) => Object.entries(sortObj(obj)).map(([k, v]) => `${ind}'${k}': ${JSON.stringify(v)},`);
 
@@ -134,6 +156,28 @@ const manifest = [
   'export const GLOBAL_SAMPLES: Readonly<Record<string, SampleSpec>> = {',
   ...lines(GLOBALS, '  '),
   '};',
+  '',
+  "/** The universal hit candidates (Tim's ruling 2026-10-11): n = the number Tim picks by (1-6); src/audio/universalHit.ts names the active one.",
+  ' *  syncMs = onset (ms); peakMs = transient peak; hfPct = energy above 4 kHz; lowMidPct = 60-400 Hz; tone = the whistle screen tripped;',
+  ' *  lufsM = LUFS-M max; rank = the objective rank (scripts/audio/universal-hit.mjs); eligible = onset <= 0.5 ms, peak <= 5 ms, no tone, no clipping. */',
+  'export interface UniversalHitCandidate {',
+  '  readonly n: number;',
+  '  readonly syncMs: number;',
+  '  readonly durMs: number;',
+  '  readonly peakMs: number;',
+  '  readonly hfPct: number;',
+  '  readonly lowMidPct: number;',
+  '  readonly tone: boolean;',
+  '  readonly decayMs: number;',
+  '  readonly lufsM: number;',
+  '  readonly rank: number;',
+  '  readonly eligible: boolean;',
+  '  readonly hint: string;',
+  '}',
+  'export const UNIVERSAL_HIT_CANDIDATES: readonly UniversalHitCandidate[] = [',
+  ...UNIVERSAL.map((c) => `  ${JSON.stringify(c)},`),
+  '];',
+  `export const UNIVERSAL_HIT_RECOMMENDED: number | null = ${JSON.stringify(universal.recommended)};`,
   '',
   '/** Announcer line -> variants. */',
   'export const VOICE_SAMPLES: Readonly<Record<string, SampleSpec>> = {',

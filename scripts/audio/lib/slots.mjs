@@ -66,6 +66,12 @@ export const GLOBAL_SLOTS = [
   { slot: 'shieldAbsorb', variants: 3, cls: 'parry', durS: 0.9, maxMs: 1600, sync: 'onset' },
 ];
 
+/** Tim's ruling 2026-10-11 ("one universal hit", qa-boss/AUDIO-RUN-LOG.md): ONE game-wide hit replaces every per-fighter hit sound. Generated
+ *  AFTER the r3.1 F plan was frozen, so it is NOT one of the 584 F assets: plan.mjs adds it after the F count checks, with its own check.
+ *  Category `global` (it belongs to no fighter, charged to the global sub-cap), batch `rest` (post-GO). 6 round-0 candidates, Tim picks one by ear.
+ *  Requested at 0.5 s (the model's minimum, one billed second); the prompt asks for a <= 250 ms dry decay. */
+export const UNIVERSAL_SLOTS = [{ slot: 'hit', variants: 1, cls: 'impact', durS: 0.5, maxMs: 600, sync: 'onset', candidatesRound0: 6 }];
+
 export const VOICE_LINES = ['round', 'fight', 'ko', 'flawless', 'victory'];
 export const VOICE_TAKES = 10; // spec F: "about 10 takes per line"
 

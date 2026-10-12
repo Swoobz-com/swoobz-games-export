@@ -19,6 +19,7 @@ import {
   PILOT_FIGHTERS,
   PILOT_MUSIC,
   SPECIAL_BEATS,
+  UNIVERSAL_SLOTS,
   VOICE_LINES,
   VOICE_TAKES,
 } from './lib/slots.mjs';
@@ -142,6 +143,14 @@ expect('round-0 ambience candidates all (22)', counts.round0.ambienceAll, 22);
 expect('round-0 announcer takes (50)', counts.round0.announcer, 50);
 expect('every asset id unique', new Set(assets.map((a) => a.assetId)).size, assets.length);
 expect('every slot id unique', new Set(slots.map((s) => s.slotId)).size, slots.length);
+
+// ---- Tim's ruling 2026-10-11: the ONE universal hit, added AFTER the F counts above (it is not an F asset) and checked on its own ----
+for (const d of UNIVERSAL_SLOTS) {
+  addSlot({ slotId: `universal/${d.slot}`, kind: 'sfx', category: 'global', batch: 'rest', slot: d.slot, cls: d.cls, variants: d.variants, durS: d.durS, maxMs: d.maxMs, sync: d.sync, candidatesRound0: d.candidatesRound0 });
+}
+counts.universal = { slots: count(slots, (s) => s.slotId.startsWith('universal/')), candidatesRound0: sum(slots.filter((s) => s.slotId.startsWith('universal/')), (s) => s.candidatesRound0) };
+expect('universal hit (Tim 2026-10-11): 1 slot, 6 round-0 candidates', counts.universal, { slots: 1, candidatesRound0: 6 });
+expect('every asset id unique (incl. universal)', new Set(assets.map((a) => a.assetId)).size, assets.length);
 
 // ---- positive control: unregistered clip files on disk get NOTHING ----
 const unregistered = [];

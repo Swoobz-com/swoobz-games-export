@@ -19,24 +19,25 @@ import { VOICE_MAP } from '../../src/audio/voiceMap.ts';
 
 export const VARIANTS = 3;
 export const VOCAL_SLOTS = ['exert', 'hurtVocal', 'koVocal'];
+/** Tim's ruling 2026-10-11 ("one universal hit"): these per-fighter hit slots are NOT selected any more. strikeImpact, throwSlam, counterImpact and
+ *  the special contact all play the ONE universal hit (scripts/audio/universal-hit.mjs, src/audio/universalHit.ts); hurtMaterial is removed so a
+ *  hit never doubles. Their generated candidates stay in the ledger, untouched. */
+export const REMOVED_BY_UNIVERSAL_HIT = ['strikeImpact', 'throwSlam', 'counterImpact', 'hurtMaterial', 'special/contact'];
+
 /** shared slot key -> the per-fighter slot ids (without the fighter) that feed it. */
 export const SHARED_SOURCES = {
   select: ['select'],
   confirm: ['confirm'],
   strikeWhoosh: ['strikeWhoosh'],
-  strikeImpact: ['strikeImpact'],
   throwGrab: ['throwGrab'],
-  throwSlam: ['throwSlam'],
   parry: ['parry'],
-  counterImpact: ['counterImpact'],
   clash: ['clash'],
-  hurtMaterial: ['hurtMaterial'],
   koFall: ['koFall'],
   victory: ['victory'],
   'special/charge': ['special/charge', 'special-b/charge', 'special-c/charge'],
   'special/release': ['special/release', 'special-b/release', 'special-c/release'],
-  'special/contact': ['special/contact', 'special-b/contact', 'special-c/contact'],
 };
+for (const k of REMOVED_BY_UNIVERSAL_HIT) if (k in SHARED_SOURCES) throw new Error(`${k} is removed by the universal-hit ruling`);
 
 const argv = process.argv.slice(2);
 const out = argv.includes('--out') ? path.resolve(argv[argv.indexOf('--out') + 1]) : path.join(AUDIO_SRC, 'shared-selection.json');

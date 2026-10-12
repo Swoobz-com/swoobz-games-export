@@ -26,6 +26,10 @@
 // one instant would sum to +6 dB on every hit and clash. One synth voice per impact keeps the level of the
 // provider's single sound, which is what WI-7 mixes against.
 //
+// UNIVERSAL HIT (Tim's ruling 2026-10-11): strikeImpact, counterImpact, throwSlam and specialContact all bind the ONE universal hit (universalHit.ts,
+// sampleBank.ts); hurtMaterial is REMOVED: it binds a deliberate `removed:` voice with no sample and no synth, so the defender never doubles a hit.
+// Its cue stays in the plan (the timeline is proven) and logs `no-asset`, never a sound.
+//
 // RG-C5: the selectors are module constants, frozen; which sound plays depends on the fighter and the slot only.
 
 import type { CueVoice, SampleVoice } from './scheduler';
@@ -86,6 +90,12 @@ function silent(slot: string): SampleVoice {
   return Object.freeze({ url: `pending:${slot}`, syncMs: 0, fallback: null });
 }
 
+/** A slot REMOVED by a ruling (universalHit.ts REMOVED_SLOTS): no sample, no synth, ever. Distinct from `pending:` so a log reader can tell
+ *  "deliberately empty" from "not delivered yet". */
+function removed(slot: string): SampleVoice {
+  return Object.freeze({ url: `removed:${slot}`, syncMs: 0, fallback: null });
+}
+
 const synth = (id: SynthId): (() => CueVoice) => {
   const voice: CueVoice = id;
   return () => voice;
@@ -103,7 +113,10 @@ const PLACEHOLDER_SET: Soundset = Object.freeze({
   quickWhoosh: synth('swingQuick'),
   strikeImpact: synth('strike'),
   throwSlam: synth('throw'),
-  hurtMaterial: none('hurtMaterial'),
+  hurtMaterial: (() => {
+    const voice = removed('hurtMaterial');
+    return () => voice;
+  })(),
   hurtVocal: none('hurtVocal'),
   koVocal: none('koVocal'),
   parry: synth('parry'),

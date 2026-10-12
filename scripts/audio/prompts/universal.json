@@ -1,0 +1,34 @@
+{
+ "kit": "universal",
+ "schemaVersion": 1,
+ "rationale": "Tim's ruling 2026-10-11 (qa-boss/AUDIO-RUN-LOG.md, 'one universal hit'): the per-fighter hit sounds are removed and every hit slot (strikeImpact, counterImpact, throwSlam, special contact) plays ONE game-wide hit; hurtMaterial is removed so a hit never doubles. Tim: 'waarom toch scherpe geluiden', so the house template is kept but steered AWAY from sharp: heavy, a ROUNDED transient with a firm body thump, low-mid emphasis (60-400 Hz), a short dry decay, no weapon; the negative adds voice, metal ring, blade, whistle, swoosh, high crack and glass. 6 round-0 candidates, one hint each; Tim picks the final one by ear (src/audio/universalHit.ts). The style block names no existing game (promptkit.mjs rule).",
+ "sources": [
+  "qa-boss/AUDIO-RUN-LOG.md \"Tim ruling 2026-10-11 (one universal hit)\"",
+  "audio/AUDIO-SPEC.md F \"Prompt template\""
+ ],
+ "slots": {
+  "hit": {
+   "kind": "ONE-SHOT",
+   "action": "blow lands, firm body thump",
+   "identity": "generic, no weapon",
+   "contact": "padded thud",
+   "weight": "heavy",
+   "attack": "rounded transient, punchy",
+   "body": "compact, low-mid 60-400 Hz",
+   "decay": "≤ 250 ms, dry",
+   "durationS": 0.5,
+   "perspective": "close mic, mono, centred",
+   "style": "arcade fighter, punchy",
+   "negative": "no music, speech, words, voice, crowd, reverb wash, metal ring, blade, whistle, swoosh, high crack, glass",
+   "hints": [
+    "fist on padded armour",
+    "dull round body blow",
+    "heavy kick to torso",
+    "stylised arcade thump",
+    "deep soft padded hit",
+    "shoulder slam, chest"
+   ],
+   "prompt": "[ONE-SHOT] · action: blow lands, firm body thump · identity: generic, no weapon · contact: padded thud · weight: heavy · attack: rounded transient, punchy · body: compact, low-mid 60-400 Hz · decay: ≤ 250 ms, dry · duration ≈ 0.5 s · perspective: close mic, mono, centred · style: arcade fighter, punchy · NEGATIVE: no music, speech, words, voice, crowd, reverb wash, metal ring, blade, whistle, swoosh, high crack, glass"
+  }
+ }
+}
