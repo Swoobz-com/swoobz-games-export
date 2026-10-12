@@ -99,7 +99,7 @@ export function fighterSampleSource(fighterId: string, slot: string): SlotSource
 // ---- the universal hit (Tim's ruling 2026-10-11) ------------------------------------------------------------------------------------------
 /** The ACTIVE universal-hit candidate (universalHit.ts names it), or null when that number has no candidate (the hit slots then keep their
  *  placeholders: a typo can never play a wrong file). */
-export function universalHitSpec(): { readonly n: number; readonly syncMs: number; readonly durMs: number } | null {
+export function universalHitSpec(): { readonly n: number; readonly syncMs: number; readonly durMs: number; readonly gainDb: number } | null {
   return UNIVERSAL_HIT_CANDIDATES.find((c) => c.n === UNIVERSAL_HIT_ACTIVE) ?? null;
 }
 
@@ -125,7 +125,7 @@ export function fighterSlotSelector(fighterId: string, slot: string, fallback: S
     // one file, the active candidate: its url carries the candidate number, not a variant index
     const c = universalHitSpec();
     if (!c) return null;
-    const voice: SampleVoice = Object.freeze({ url: sampleUrl('universal', 'hit', c.n), syncMs: c.syncMs, fallback });
+    const voice: SampleVoice = Object.freeze({ url: sampleUrl('universal', 'hit', c.n), syncMs: c.syncMs, fallback, gainDb: c.gainDb });
     return () => voice;
   }
   return rotating(voicesOf(specOf(src), src.group, src.key, fallback));

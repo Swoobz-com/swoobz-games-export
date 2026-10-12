@@ -70,6 +70,34 @@ export const LIMITER = Object.freeze({
   releaseS: 0.1,
 });
 
+// TONE STAGE (Tim 2026-10-12: "ik hoor nog steeds hoge scherpe geluiden"). The sfx and ui buses share one fixed filter on their way to master: a
+// high shelf that takes TONE_SHELF_DB off everything above TONE_SHELF_HZ, then a gentle low-pass at TONE_LOWPASS_HZ that rounds off the air above
+// it. Module constants: the same for every sound, every fighter, every play, never a function of how much was won or of the session (RG-C5).
+// 4 kHz is where the sharp part of the shared set and the synth stand-ins lives (whooshes, parries, chimes measured 0 to -3 dB of their energy above
+// 4 kHz); -8 dB there is clearly audible as "rounder" while the body below 3 kHz (the universal hit, the whoosh bodies) stays nearly untouched, and a
+// 2nd-order low-pass at 10 kHz (flat Butterworth corner, -3 dB there) takes the last fizz without dulling the transient. Not on the voice bus (the announcer
+// must stay intelligible), the music bus or the ambience bus. Pure attenuation: it can only lower what reaches the limiter, so no headroom row moves up.
+export const TONE_SHELF_HZ = 4000;
+export const TONE_SHELF_DB = -8;
+export const TONE_LOWPASS_HZ = 10000;
+/** A low-pass Q is in dB in Web Audio: 20 log10(1/sqrt 2) = -3.01 dB is the flat (Butterworth) corner, no resonance bump. */
+export const TONE_LOWPASS_Q_DB = 20 * Math.log10(Math.SQRT1_2);
+
+/** The tone stage: returns its input node; its output is connected to `destination`. Nodes and AudioParams only (no element property is touched). */
+export function createToneStage(ctx: BaseAudioContext, destination: AudioNode): AudioNode {
+  const shelf = ctx.createBiquadFilter();
+  shelf.type = 'highshelf';
+  shelf.frequency.value = TONE_SHELF_HZ;
+  shelf.gain.value = TONE_SHELF_DB;
+  const lowpass = ctx.createBiquadFilter();
+  lowpass.type = 'lowpass';
+  lowpass.frequency.value = TONE_LOWPASS_HZ;
+  lowpass.Q.value = TONE_LOWPASS_Q_DB;
+  shelf.connect(lowpass);
+  lowpass.connect(destination);
+  return shelf;
+}
+
 /** A pending GESTURE resume with live user activation counts as running for at most this long. */
 export const RESUME_GRACE_MS = 250;
 
@@ -405,6 +433,12 @@ export function createWebAudioBackend(opts: { debug: boolean; env?: BackendEnv; 
       return g;
     };
     const buses: Record<Bus, GainNode> = { music: bus(), ambience: bus(), sfx: bus(), ui: bus(), voice: bus() };
+    // The sfx and ui buses are re-routed through the tone stage: bus -> tone -> master (never bus -> master directly).
+    const tone = createToneStage(ctx, master);
+    for (const b of [buses.sfx, buses.ui]) {
+      b.disconnect();
+      b.connect(tone);
+    }
     // The two beds are re-routed through their duck stage: bus -> duck -> master (never bus -> master directly).
     const duckStage = (b: GainNode): GainNode => {
       b.disconnect();

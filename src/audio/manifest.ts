@@ -11,13 +11,13 @@ export const SHARED_SAMPLES: Readonly<Record<string, SampleSpec>> = {
   'clash': [[5.38,1205],[5.13,1205],[5.08,1205]],
   'confirm': [[5.08,605],[5.1,605],[5.08,605]],
   'koFall': [[5.1,1485],[5.23,1485],[5.23,1005]],
-  'parry': [[5.17,885],[5.54,651],[5.04,885]],
-  'select': [[5.1,605],[5.19,605],[94.06,491]],
+  'parry': [[5.17,885]],
+  'select': [[5.1,605],[5.19,605]],
   'special/charge': [[5.33,1205],[7.79,854],[18.48,1098]],
-  'special/release': [[415.69,805],[169.46,805],[101.88,805]],
-  'strikeWhoosh': [[403.25,805],[43.38,805],[328.77,805]],
-  'throwGrab': [[180.92,805],[103.17,805],[79.31,805]],
-  'victory': [[6.75,1765],[5.08,1765],[5.17,1765]],
+  'special/release': [[415.69,805],[169.46,805]],
+  'strikeWhoosh': [[403.25,805],[43.38,805]],
+  'throwGrab': [[180.92,805],[103.17,805]],
+  'victory': [[5.17,1765]],
 };
 
 /** The two voice sets (the vocal slots exert, hurtVocal, koVocal). Which fighter speaks with which set: voiceMap.ts. */
@@ -37,7 +37,7 @@ export const VOICE_SET_SAMPLES: Readonly<Record<string, Readonly<Record<string, 
 /** Global (fighter-less) slot -> variants. */
 export const GLOBAL_SAMPLES: Readonly<Record<string, SampleSpec>> = {
   'bankNote': [[5.08,2205]],
-  'clashSweet': [[5.08,1205],[5.06,1205],[5.08,1205]],
+  'clashSweet': [[5.08,1205],[5.08,1205]],
   'clockTick': [[5.46,485]],
   'commitChime': [[5.13,605]],
   'defeat': [[5.04,1005]],
@@ -59,6 +59,8 @@ export const GLOBAL_SAMPLES: Readonly<Record<string, SampleSpec>> = {
 export interface UniversalHitCandidate {
   readonly n: number;
   readonly syncMs: number;
+  /** The fixed playback gain of this file in dB (hit-gain.mjs): the same on every play, never a function of how much was won. */
+  readonly gainDb: number;
   readonly durMs: number;
   readonly peakMs: number;
   readonly hfPct: number;
@@ -71,12 +73,12 @@ export interface UniversalHitCandidate {
   readonly hint: string;
 }
 export const UNIVERSAL_HIT_CANDIDATES: readonly UniversalHitCandidate[] = [
-  {"n":1,"syncMs":0.06,"durMs":480,"peakMs":0.38,"hfPct":0.02,"lowMidPct":77.92,"tone":false,"decayMs":178,"lufsM":-23.2,"rank":3,"eligible":true,"hint":"fist on padded armour"},
-  {"n":2,"syncMs":0.1,"durMs":480,"peakMs":1.1,"hfPct":0.05,"lowMidPct":89.97,"tone":false,"decayMs":213,"lufsM":-19.4,"rank":1,"eligible":true,"hint":"dull round body blow"},
-  {"n":3,"syncMs":0.17,"durMs":479,"peakMs":4,"hfPct":0.08,"lowMidPct":67.11,"tone":false,"decayMs":194,"lufsM":-20.9,"rank":2,"eligible":true,"hint":"heavy kick to torso"},
-  {"n":4,"syncMs":0.04,"durMs":475,"peakMs":8.6,"hfPct":0.02,"lowMidPct":46.34,"tone":false,"decayMs":299,"lufsM":-22,"rank":6,"eligible":false,"hint":"stylised arcade thump"},
-  {"n":5,"syncMs":0.08,"durMs":480,"peakMs":14.48,"hfPct":0,"lowMidPct":60.25,"tone":false,"decayMs":264,"lufsM":-18.2,"rank":4,"eligible":false,"hint":"deep soft padded hit"},
-  {"n":6,"syncMs":0,"durMs":480,"peakMs":1.13,"hfPct":0.23,"lowMidPct":76.08,"tone":false,"decayMs":276,"lufsM":-18.5,"rank":5,"eligible":false,"hint":"shoulder slam, chest"},
+  {"n":1,"syncMs":0.06,"gainDb":3.2,"durMs":480,"peakMs":0.38,"hfPct":0.02,"lowMidPct":77.92,"tone":false,"decayMs":178,"lufsM":-23.2,"rank":3,"eligible":true,"hint":"fist on padded armour"},
+  {"n":2,"syncMs":0.1,"gainDb":0.3,"durMs":480,"peakMs":1.1,"hfPct":0.05,"lowMidPct":89.97,"tone":false,"decayMs":213,"lufsM":-19.4,"rank":1,"eligible":true,"hint":"dull round body blow"},
+  {"n":3,"syncMs":0.17,"gainDb":1.2,"durMs":479,"peakMs":4,"hfPct":0.08,"lowMidPct":67.11,"tone":false,"decayMs":194,"lufsM":-20.9,"rank":2,"eligible":true,"hint":"heavy kick to torso"},
+  {"n":4,"syncMs":0.04,"gainDb":2.7,"durMs":475,"peakMs":8.6,"hfPct":0.02,"lowMidPct":46.34,"tone":false,"decayMs":299,"lufsM":-22,"rank":6,"eligible":false,"hint":"stylised arcade thump"},
+  {"n":5,"syncMs":0.08,"gainDb":1,"durMs":480,"peakMs":14.48,"hfPct":0,"lowMidPct":60.25,"tone":false,"decayMs":264,"lufsM":-18.2,"rank":4,"eligible":false,"hint":"deep soft padded hit"},
+  {"n":6,"syncMs":0,"gainDb":0.2,"durMs":480,"peakMs":1.13,"hfPct":0.23,"lowMidPct":76.08,"tone":false,"decayMs":276,"lufsM":-18.5,"rank":5,"eligible":false,"hint":"shoulder slam, chest"},
 ];
 export const UNIVERSAL_HIT_RECOMMENDED: number | null = 2;
 

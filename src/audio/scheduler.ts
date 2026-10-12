@@ -30,6 +30,9 @@ export interface SampleVoice {
   readonly url: string;
   readonly syncMs: number;
   readonly fallback: SynthId | null;
+  /** A fixed gain of THIS FILE in dB, added to its cue profile's (the universal hit: sampleBank.ts, measured by scripts/audio/hit-gain.mjs). A constant
+   *  of the asset, the same on every play: never an argument of a cue and never a function of how much was won (RG-C5). Absent = 0. */
+  readonly gainDb?: number;
 }
 
 export type CueVoice = SynthId | SampleVoice;
@@ -501,7 +504,7 @@ export class AudioScheduler {
     const profile = EVENT_PROFILE[kind];
     const startCtx = sourceStartCtx(b.ctxAt(atPerf), syncMs, rate);
     if (via === 'sample' && typeof voice !== 'string') {
-      return b.startSample(voice.url, startCtx, rate, profile.bus, profile.gainDb, pan, kind, cueId);
+      return b.startSample(voice.url, startCtx, rate, profile.bus, profile.gainDb + (voice.gainDb ?? 0), pan, kind, cueId);
     }
     const synthId: SynthId = typeof voice === 'string' ? voice : (voice.fallback as SynthId);
     return b.startSynth(synthId, startCtx, profile.bus, profile.gainDb, pan, kind, cueId);

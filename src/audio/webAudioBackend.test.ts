@@ -10,7 +10,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createWebEngine, fireCalCue, setEngineForTests, audioCueLogForTests } from './engine';
 import { playClockTick } from './fightAudio';
-import { BED_RETRIES, BUS_GAIN, createWebAudioBackend, MASTER_GAIN, PREFS_RAMP_S, RESUME_GRACE_MS, type BackendEnv } from './webAudioBackend';
+import { BED_RETRIES, BUS_GAIN, createWebAudioBackend, MASTER_GAIN, PREFS_RAMP_S, RESUME_GRACE_MS, TONE_LOWPASS_HZ, TONE_LOWPASS_Q_DB, TONE_SHELF_DB, TONE_SHELF_HZ, type BackendEnv } from './webAudioBackend';
 import { MAX_DECODED_LOOPS_PER_BUS, type BedRetain } from './bedDirector';
 import { AMBIENCE_LOOPS, MUSIC_LOOPS } from './loops';
 import { DEFAULT_AUDIO_PREFS, serializeAudioPrefs, AUDIO_PREFS_KEY } from './prefs';
@@ -174,7 +174,12 @@ function makeHarness(opts: { userActivationApi?: boolean; debug?: boolean; syncB
       return n;
     };
     createOscillator = () => this.node();
-    createBiquadFilter = () => this.node();
+    filters: Array<Record<string, unknown>> = [];
+    createBiquadFilter = () => {
+      const n = this.node();
+      this.filters.push(n);
+      return n;
+    };
     createStereoPanner = () => this.node();
     /** WI-8-R2: every buffer source with its start / stop calls (its `onended` is the node's own, fired by the test). */
     sources: Array<{ node: Record<string, unknown>; starts: number[][]; stops: number[] }> = [];
@@ -909,19 +914,19 @@ describe('WI-7 master meter (debug): the peak has no noise floor, the limiter re
   });
 });
 
-describe('WI-7 topology: every edge of the graph is pinned (bus -> duck -> master -> limiter -> destination / masterTap)', () => {
+describe('WI-7 topology: every edge of the graph is pinned (bus -> duck | tone -> master -> limiter -> destination / masterTap)', () => {
   type N = { conn: unknown[] };
   const graph = async (debug: boolean) => {
     const h = makeHarness({ debug });
     await trustedClick(h);
-    const ctx = h.ctxs[0] as unknown as { gains: N[]; compressors: N[]; analysers: N[]; destination: N };
+    const ctx = h.ctxs[0] as unknown as { gains: N[]; compressors: N[]; analysers: N[]; filters: N[]; destination: N };
     const [master, music, ambience, sfx, ui, voice, duckMusic, duckAmbience] = ctx.gains;
-    return { h, ctx, master, music, ambience, sfx, ui, voice, duckMusic, duckAmbience, limiter: ctx.compressors[0], dest: ctx.destination };
+    return { h, ctx, master, music, ambience, sfx, ui, voice, duckMusic, duckAmbience, shelf: ctx.filters[0], lowpass: ctx.filters[1], limiter: ctx.compressors[0], dest: ctx.destination };
   };
   const edges = (g: Awaited<ReturnType<typeof graph>>): string[] => {
     const name = new Map<unknown, string>([
       [g.master, 'master'], [g.music, 'music'], [g.ambience, 'ambience'], [g.sfx, 'sfx'], [g.ui, 'ui'], [g.voice, 'voice'],
-      [g.duckMusic, 'duckMusic'], [g.duckAmbience, 'duckAmbience'], [g.limiter, 'limiter'], [g.dest, 'destination'],
+      [g.duckMusic, 'duckMusic'], [g.duckAmbience, 'duckAmbience'], [g.limiter, 'limiter'], [g.dest, 'destination'], [g.shelf, 'toneShelf'], [g.lowpass, 'toneLowpass'],
     ]);
     g.ctx.analysers.forEach((a, i) => name.set(a, i === 0 ? 'masterTap' : `analyser${i}`));
     const out: string[] = [];
@@ -929,7 +934,7 @@ describe('WI-7 topology: every edge of the graph is pinned (bus -> duck -> maste
     return out.sort();
   };
 
-  it('debug: exactly the 10 edges, with masterTap AFTER the limiter (it measures what reaches the destination)', async () => {
+  it('debug: exactly the 12 edges (sfx and ui through the tone stage, 2026-10-12), with masterTap AFTER the limiter (it measures what reaches the destination)', async () => {
     const g = await graph(true);
     expect(g.ctx.gains).toHaveLength(8);
     expect(g.ctx.compressors).toHaveLength(1);
@@ -942,13 +947,15 @@ describe('WI-7 topology: every edge of the graph is pinned (bus -> duck -> maste
       'limiter -> masterTap',
       'master -> limiter',
       'music -> duckMusic',
-      'sfx -> master',
-      'ui -> master',
+      'sfx -> toneShelf',
+      'toneLowpass -> master',
+      'toneShelf -> toneLowpass',
+      'ui -> toneShelf',
       'voice -> master',
     ]);
   });
 
-  it('release: the same 9 audio edges and no meter at all', async () => {
+  it('release: the same 11 audio edges and no meter at all', async () => {
     const g = await graph(false);
     expect(g.ctx.analysers).toHaveLength(0);
     expect(edges(g)).toEqual([
@@ -958,10 +965,23 @@ describe('WI-7 topology: every edge of the graph is pinned (bus -> duck -> maste
       'limiter -> destination',
       'master -> limiter',
       'music -> duckMusic',
-      'sfx -> master',
-      'ui -> master',
+      'sfx -> toneShelf',
+      'toneLowpass -> master',
+      'toneShelf -> toneLowpass',
+      'ui -> toneShelf',
       'voice -> master',
     ]);
+  });
+
+  it('tone stage (Tim 2026-10-12): a high shelf then a low-pass, on the sfx and ui buses only, with the module constants', async () => {
+    const g = await graph(false);
+    const sh = g.shelf as unknown as { type: string; frequency: { value: number }; gain: { value: number } };
+    const lp = g.lowpass as unknown as { type: string; frequency: { value: number }; Q: { value: number } };
+    expect([sh.type, sh.frequency.value, sh.gain.value]).toEqual(['highshelf', TONE_SHELF_HZ, TONE_SHELF_DB]);
+    expect([lp.type, lp.frequency.value]).toEqual(['lowpass', TONE_LOWPASS_HZ]);
+    expect(lp.Q.value).toBeCloseTo(TONE_LOWPASS_Q_DB, 6); // dB in Web Audio: the flat corner, no resonance bump
+    expect(TONE_SHELF_DB).toBeLessThan(0); // pure attenuation: it can never add to the limiter's input
+    for (const bus of [g.music, g.ambience, g.voice]) expect(bus.conn).not.toContain(g.shelf); // beds and the announcer stay untouched
   });
 
   it('positive control: the FAKE disconnect removes edges like the real node (else a kept bus -> master path would be invisible)', async () => {

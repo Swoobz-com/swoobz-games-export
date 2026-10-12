@@ -59,6 +59,8 @@ const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i === -1 ? d : argv[i + 1]; };
 const PORT = opt('port', '5344');
 const JSON_OUT = opt('json', null);
+// `--no-tone` renders the graph WITHOUT the 2026-10-12 tone stage: the before/after comparison for the headroom rows (the engine always has it).
+const TONE_ON = !argv.includes('--no-tone');
 
 // --- the judges (node side, so the positive controls below run the SAME functions as the real checks) ---
 // S1: no exact-quantum start may peak above S1_RATIO x the voice's median. Why 2.5x (7.96 dB) and not 1.5x: with a different noise draw per
@@ -96,7 +98,7 @@ page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle2', timeout: 120000 });
 await sleep(500);
 
-const report = await page.evaluate(async (hTargets, leakId, duckSpec, stripKinds) => {
+const report = await page.evaluate(async (hTargets, leakId, duckSpec, stripKinds, toneOn) => {
   const synth = await import('/src/audio/synthVoices.ts');
   const be = await import('/src/audio/webAudioBackend.ts');
   const cues = await import('/src/audio/cues.ts');
@@ -124,6 +126,9 @@ const report = await page.evaluate(async (hTargets, leakId, duckSpec, stripKinds
   const peakOf = (buf) => { let m = 0; for (let c = 0; c < buf.numberOfChannels; c += 1) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i += 1) { const a = Math.abs(d[i]); if (a > m) m = a; } } return m; };
   const rmsOf = (buf) => { const d = buf.getChannelData(0); let s = 0; for (let i = 0; i < d.length; i += 1) s += d[i] * d[i]; return Math.sqrt(s / d.length); };
 
+  // 2026-10-12 TONE STAGE (webAudioBackend.ts createToneStage): the sfx and ui buses reach master through the engine's own high-shelf + low-pass, so the
+  // rows below measure the mix AS PLAYED. It only attenuates; it is wired here by the engine's own function, not re-implemented.
+  const wireTone = (ctx, master, buses) => { if (!toneOn) return; const tone = be.createToneStage(ctx, master); for (const b of ['sfx', 'ui']) { buses[b].disconnect(); buses[b].connect(tone); } };
   /** Render `voices` (a list of {id, kind}) at t = `t0` (default T0, off the sample grid) through the chain, or straight to the destination
    *  (direct). `trimDb` is added to every voice's cue level (the H positive controls calibrate a stack to a known level with it).
    *  Returns the limiter-input and the output buffers. */
@@ -137,7 +142,7 @@ const report = await page.evaluate(async (hTargets, leakId, duckSpec, stripKinds
       limiter.connect(ctx.destination);
       const master = ctx.createGain(); master.gain.value = be.MASTER_GAIN; master.connect(limiter);
       const buses = {};
-      for (const b of ['music', 'ambience', 'sfx', 'ui', 'voice']) { const g = ctx.createGain(); g.gain.value = be.BUS_GAIN[b]; g.connect(master); buses[b] = g; }
+      for (const b of ['music', 'ambience', 'sfx', 'ui', 'voice']) { const g = ctx.createGain(); g.gain.value = be.BUS_GAIN[b]; g.connect(master); buses[b] = g; } wireTone(ctx, master, buses);
       return { into: (voice) => { const p = cues.EVENT_PROFILE[voice.kind]; const g = ctx.createGain(); g.gain.value = Math.pow(10, (p.gainDb + trimDb) / 20); g.connect(buses[p.bus]); return g; }, limiter, master };
     };
     // pre-limiter: the same graph with the limiter replaced by a pass-through
@@ -150,7 +155,7 @@ const report = await page.evaluate(async (hTargets, leakId, duckSpec, stripKinds
       const ctx = mk();
       const master = ctx.createGain(); master.gain.value = be.MASTER_GAIN; master.connect(ctx.destination);
       const buses = {};
-      for (const b of ['music', 'ambience', 'sfx', 'ui', 'voice']) { const g = ctx.createGain(); g.gain.value = be.BUS_GAIN[b]; g.connect(master); buses[b] = g; }
+      for (const b of ['music', 'ambience', 'sfx', 'ui', 'voice']) { const g = ctx.createGain(); g.gain.value = be.BUS_GAIN[b]; g.connect(master); buses[b] = g; } wireTone(ctx, master, buses);
       for (const v of voices) { const p = cues.EVENT_PROFILE[v.kind]; const g = ctx.createGain(); g.gain.value = Math.pow(10, (p.gainDb + trimDb) / 20); g.connect(buses[p.bus]); synth.renderSynth(defaultGain ? withDefaultGain(ctx) : ctx, v.id, t0, g); }
       pre = await ctx.startRendering();
     }
@@ -272,7 +277,7 @@ const report = await page.evaluate(async (hTargets, leakId, duckSpec, stripKinds
       if (limited) { const l = ctx.createDynamicsCompressor(); l.threshold.value = be.LIMITER.thresholdDb; l.ratio.value = be.LIMITER.ratio; l.knee.value = be.LIMITER.kneeDb; l.attack.value = be.LIMITER.attackS; l.release.value = be.LIMITER.releaseS; l.connect(ctx.destination); head = l; }
       const master = ctx.createGain(); master.gain.value = be.MASTER_GAIN; master.connect(head);
       const buses = {};
-      for (const b of ['music', 'ambience', 'sfx', 'ui', 'voice']) { const g = ctx.createGain(); g.gain.value = be.BUS_GAIN[b]; g.connect(master); buses[b] = g; }
+      for (const b of ['music', 'ambience', 'sfx', 'ui', 'voice']) { const g = ctx.createGain(); g.gain.value = be.BUS_GAIN[b]; g.connect(master); buses[b] = g; } wireTone(ctx, master, buses);
       if (withStack) for (const v of voices) { const p = cues.EVENT_PROFILE[v.kind]; const g = ctx.createGain(); g.gain.value = Math.pow(10, p.gainDb / 20); g.connect(buses[p.bus]); synth.renderSynth(ctx, v.id, T0, g); }
       for (const [bed, bus] of [[music.loudest, 'music'], [amb.loudest, 'ambience']]) {
         const src = ctx.createBufferSource();
@@ -355,7 +360,7 @@ const report = await page.evaluate(async (hTargets, leakId, duckSpec, stripKinds
     const ctx = new OfflineAudioContext(1, lenFrames, SR);
     const master = ctx.createGain(); master.gain.value = be.MASTER_GAIN; master.connect(ctx.destination);
     const buses = {};
-    for (const b of ['music', 'ambience', 'sfx', 'ui', 'voice']) { const g = ctx.createGain(); g.gain.value = be.BUS_GAIN[b]; g.connect(master); buses[b] = g; }
+    for (const b of ['music', 'ambience', 'sfx', 'ui', 'voice']) { const g = ctx.createGain(); g.gain.value = be.BUS_GAIN[b]; g.connect(master); buses[b] = g; } wireTone(ctx, master, buses);
     for (const v of voices) { const p = cues.EVENT_PROFILE[v.kind]; const g = ctx.createGain(); g.gain.value = Math.pow(10, p.gainDb / 20); g.connect(buses[p.bus]); synth.renderSynth(ctx, v.id, onsetS, g); }
     return argmax(await ctx.startRendering());
   };
@@ -403,7 +408,7 @@ const report = await page.evaluate(async (hTargets, leakId, duckSpec, stripKinds
     alonePostDb: db(peakOf(bedsAlone.post)), lengths: [...music.all, ...amb.all].map((x) => ({ url: x.url, decodedLength: x.decodedLength, samples: x.ref.samples, ok: x.lengthOk })),
   };
   return { rows, curve, sweep, leakSweep, stacks, controls, bedStacks, beds, played, control, dk, quantumStarts: QUANTUM_STARTS, consts: { BUS_GAIN: be.BUS_GAIN, MASTER_GAIN: be.MASTER_GAIN, LIMITER: be.LIMITER } };
-}, H_CONTROLS.map((c) => c.target), LEAK_ID, DUCK_SPEC, CONTROL_STRIPS_KINDS);
+}, H_CONTROLS.map((c) => c.target), LEAK_ID, DUCK_SPEC, CONTROL_STRIPS_KINDS, TONE_ON);
 await browser.close();
 
 const f = (x) => (Number.isFinite(x) ? x.toFixed(1).padStart(6) : '  -inf');

@@ -376,6 +376,16 @@ describe('AudioScheduler — timing, fallback, drops', () => {
     expect(log[0].ctxStart).toBeCloseTo(src.startCtx, 12);
   });
 
+  it("a sample's own fixed gain (SampleVoice.gainDb, the universal hit) is added to the profile's; a voice without it plays at the profile's", () => {
+    const { b, s } = setup();
+    b.samples.add('/a/hit.opus');
+    const scope = s.openScope({});
+    s.scheduleCue(scope, 'g', 1000, { url: '/a/hit.opus', syncMs: 0, fallback: 'strike', gainDb: 2.5 }, 'contact');
+    s.scheduleCue(scope, 'n', 1000, { url: '/a/hit.opus', syncMs: 0, fallback: 'strike' }, 'contact');
+    expect(b.sources[0].gainDb).toBeCloseTo(EVENT_PROFILE.contact.gainDb + 2.5, 9);
+    expect(b.sources[1].gainDb).toBeCloseTo(EVENT_PROFILE.contact.gainDb, 9);
+  });
+
   it('a MISSING buffer plays the synth fallback at the identical context time (same sync instant)', () => {
     const { b, s } = setup();
     const scope = s.openScope({});

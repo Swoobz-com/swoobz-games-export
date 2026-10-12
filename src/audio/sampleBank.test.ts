@@ -32,7 +32,12 @@ describe('sampleBank', () => {
       expect(Object.keys(VOICE_SET_SAMPLES[kind]).sort()).toEqual([...VOCALS].sort());
       for (const slot of VOCALS) expect(VOICE_SET_SAMPLES[kind][slot].length, `${kind}/${slot}`).toBe(3);
     }
-    for (const [slot, spec] of Object.entries(SHARED_SAMPLES)) expect(spec.length, slot).toBe(3);
+    // 2026-10-12: select-shared.mjs drops the shared variants that are too sharp (SHARP_HF_DB), but every slot keeps at least one and never more than 3
+    for (const [slot, spec] of Object.entries(SHARED_SAMPLES)) {
+      expect(spec.length, slot).toBeGreaterThanOrEqual(1);
+      expect(spec.length, slot).toBeLessThanOrEqual(3);
+    }
+    expect(Object.keys(SHARED_SAMPLES).length).toBe(10);
   });
 
   it('a slot rotates its variants and never repeats one twice running; a slot with no sample has no selector', () => {
@@ -109,7 +114,7 @@ describe('sampleBank', () => {
       for (const slot of ['strikeImpact', 'counterImpact', 'throwSlam', 'specialContact'] as const) {
         expect(fighterSampleSource(id, slot), `${id}/${slot}`).toEqual({ group: 'universal', key: 'hit' });
         // twice: one file, no variant rotation
-        for (let k = 0; k < 2; k++) expect(set[slot](), `${id}/${slot}`).toEqual({ url, syncMs: active?.syncMs, fallback: fallbacks[slot] });
+        for (let k = 0; k < 2; k++) expect(set[slot](), `${id}/${slot}`).toEqual({ url, syncMs: active?.syncMs, fallback: fallbacks[slot], gainDb: active?.gainDb });
       }
       expect(fighterSampleSource(id, 'hurtMaterial')).toBeNull();
       expect(set.hurtMaterial()).toEqual({ url: 'removed:hurtMaterial', syncMs: 0, fallback: null }); // deliberately empty: no sample, no synth
@@ -120,6 +125,12 @@ describe('sampleBank', () => {
     expect(active?.syncMs).toBeLessThanOrEqual(0.5);
     expect(active?.peakMs).toBeLessThanOrEqual(5);
     expect(active?.tone).toBe(false);
+    // Tim 2026-10-12: every candidate carries ONE fixed gain (scripts/audio/hit-gain.mjs, clamped to [-3, +6] dB); it is data of the file, so every hit of every fighter gets the same
+    for (const c of UNIVERSAL_HIT_CANDIDATES) {
+      expect(Number.isFinite(c.gainDb), `hit-${c.n}`).toBe(true);
+      expect(c.gainDb, `hit-${c.n}`).toBeGreaterThanOrEqual(-3);
+      expect(c.gainDb, `hit-${c.n}`).toBeLessThanOrEqual(6);
+    }
   });
 
   it('the preload is keyed by phase: title fetches nothing; select fetches select + confirm only; a match fetches the shared set once plus both voice sets', () => {

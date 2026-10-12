@@ -17,18 +17,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hfDb } from './lib/measure.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = path.join(ROOT, 'public', 'assets', 'audio');
 // The audio path may not carry money words (src/ui/rgc5Audio.test.ts (c) scans every src/audio file, comments included), and two of the
 // chosen GLOBAL slots are named with them in selection.json. Their files and manifest keys use the engine's own neutral synth names instead.
 const GLOBAL_ALIAS = { stakeCommit: 'commitChime', payout: 'bankNote' };
+// Tim 2026-10-12 (still hears sharp sounds): a global variant whose energy above 4 kHz (lib/measure.mjs hfDb, 0 dB = all of it) is ABOVE the slot's
+// limit is not emitted, as long as one variant remains (else the least-sharp one stays). The sharp globals that have a single variant are left to the
+// sfx / ui bus tone shelf (webAudioBackend.ts TONE_*). The drops are printed below, so a re-run reproduces them.
+const GLOBAL_SHARP_HF_DB = { clashSweet: -2 };
+const DROPPED_GLOBALS = [];
 const sel = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'selection.json'), 'utf8'));
 const shared = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'shared-selection.json'), 'utf8'));
 // Tim's ruling 2026-10-11: the ONE universal hit. audio-src/universal-hit.json (scripts/audio/universal-hit.mjs) lists every finished candidate with its
 // measurements; ALL of them are copied (universal/hit-<n>, n = the number Tim picks by) so the list page can play each, and the game plays the one
 // src/audio/universalHit.ts names. Switching = edit that one number; no re-emit needed.
 const universal = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'universal-hit.json'), 'utf8'));
+// Tim 2026-10-12: the fixed per-file gain of each candidate (scripts/audio/hit-gain.mjs: the 50 ms K-weighted level matched to the median of the old
+// impacts). Run that script first; without its file every candidate gets 0 dB. A constant per file, never value-dependent (RG-C5).
+const hitGain = fs.existsSync(path.join(ROOT, 'audio-src', 'universal-hit-gain.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-src', 'universal-hit-gain.json'), 'utf8')).gainDb : {};
 
 for (const d of ['sfx', 'shared', 'vox', 'global', 'voice', 'music', 'ambience', 'universal']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
 
@@ -87,13 +96,22 @@ for (const [key, slot] of Object.entries(sel.slots)) {
     (isMusic ? MUSIC : AMBIENCE)[scene] = ref;
     continue;
   }
-  const spec = slot.chosen.map((c) => [num(c.syncMs), Math.round(c.durMs)]);
+  let chosen = slot.chosen;
+  const limit = head === 'global' ? GLOBAL_SHARP_HF_DB[rest] : undefined;
+  if (limit !== undefined) {
+    const hf = chosen.map((c) => hfDb(path.join(ROOT, c.files.opus)));
+    let keep = hf.map((h) => h <= limit);
+    if (!keep.some(Boolean)) keep = hf.map((h) => h === Math.min(...hf));
+    chosen.forEach((c, i) => { if (!keep[i]) DROPPED_GLOBALS.push(`${key} variant ${c.variant} (${c.files.opus}) hf ${hf[i].toFixed(1)} dB > ${limit}`); });
+    chosen = chosen.filter((_, i) => keep[i]);
+  }
+  const spec = chosen.map((c) => [num(c.syncMs), Math.round(c.durMs)]);
   if (head === 'global') {
     const name = GLOBAL_ALIAS[rest] ?? rest;
-    slot.chosen.forEach((c, i) => put(key, c, `global/${name}-${i + 1}`));
+    chosen.forEach((c, i) => put(key, c, `global/${name}-${i + 1}`));
     GLOBALS[name] = spec;
   } else if (head === 'voice') {
-    slot.chosen.forEach((c, i) => put(key, c, `voice/${rest}-${i + 1}`));
+    chosen.forEach((c, i) => put(key, c, `voice/${rest}-${i + 1}`));
     VOICES[rest] = spec;
   }
 }
@@ -117,6 +135,7 @@ const UNIVERSAL = [...universal.candidates].sort((a, b) => a.number - b.number).
   return {
     n: c.number,
     syncMs: num(c.onsetMs),
+    gainDb: hitGain[c.number] ?? 0,
     durMs: c.durMs,
     peakMs: num(c.peakMs),
     hfPct: num(c.hfRatio * 100),
@@ -163,6 +182,8 @@ const manifest = [
   'export interface UniversalHitCandidate {',
   '  readonly n: number;',
   '  readonly syncMs: number;',
+  '  /** The fixed playback gain of this file in dB (hit-gain.mjs): the same on every play, never a function of how much was won. */',
+  '  readonly gainDb: number;',
   '  readonly durMs: number;',
   '  readonly peakMs: number;',
   '  readonly hfPct: number;',
@@ -246,3 +267,4 @@ const loops = [
 fs.writeFileSync(path.join(ROOT, 'src', 'audio', 'loops.ts'), loops);
 
 console.log(`emit-manifest: ${files} files (${(bytes / 1048576).toFixed(2)} MiB) -> public/assets/audio; shared ${Object.keys(SHARED).length} slots, voice sets male ${Object.keys(VOX.male).length} / female ${Object.keys(VOX.female).length} slots, global ${Object.keys(GLOBALS).length}, voice ${Object.keys(VOICES).length}, music ${Object.keys(MUSIC).length}, ambience ${Object.keys(AMBIENCE).length}`);
+for (const d of DROPPED_GLOBALS) console.log(`emit-manifest: dropped sharp global ${d}`);

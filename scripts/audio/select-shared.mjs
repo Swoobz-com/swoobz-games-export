@@ -14,10 +14,16 @@ import path from 'node:path';
 import { AUDIO_SRC, ROOT } from './lib/common.mjs';
 import { readLedgerText } from './lib/ledger.mjs';
 import { candidatesBySlot } from './lib/rank.mjs';
+import { hfDb } from './lib/measure.mjs';
 import { parseLedger, sha256Hex } from '../../src/audio/tooling/genBudget.ts';
 import { VOICE_MAP } from '../../src/audio/voiceMap.ts';
 
 export const VARIANTS = 3;
+/** Tim 2026-10-12 ("ik hoor nog steeds hoge scherpe geluiden"): a shared variant whose energy above 4 kHz, relative to its total (lib/measure.mjs
+ *  hfDb), is ABOVE this many dB is too sharp and is dropped from its slot, EXCEPT that every slot keeps at least its least-sharp variant. The rule
+ *  runs on the picked set (no back-fill: a drop never brings in a sound nobody has heard), the measurement is recorded per variant in the output
+ *  (`hfDb`) and the drops in the report, so a re-run reproduces them. 0 dB = all energy is high, -20 dB = dull. */
+export const SHARP_HF_DB = -3;
 export const VOCAL_SLOTS = ['exert', 'hurtVocal', 'koVocal'];
 /** Tim's ruling 2026-10-11 ("one universal hit"): these per-fighter hit slots are NOT selected any more. strikeImpact, throwSlam, counterImpact and
  *  the special contact all play the ONE universal hit (scripts/audio/universal-hit.mjs, src/audio/universalHit.ts); hurtMaterial is removed so a
@@ -109,13 +115,14 @@ const row = (c, i) => ({
   truePeakDb: c.tp,
   crestLimited: c.crestLimited,
   score: Number(c.score.toFixed(3)),
+  ...(c.hfDb === undefined ? {} : { hfDb: c.hfDb }),
 });
 
 const doc = {
   schema: 2,
   generatedAt: new Date().toISOString(),
   ledgerSha256: sha256Hex(text),
-  rule: `${VARIANTS} best PASSING candidates per slot by objective rank (lib/rank.mjs), at most one per source fighter while possible; shared slots pool all fighters, vocal slots pool per voice (src/audio/voiceMap.ts)`,
+  rule: `${VARIANTS} best PASSING candidates per slot by objective rank (lib/rank.mjs), at most one per source fighter while possible; shared slots pool all fighters, vocal slots pool per voice (src/audio/voiceMap.ts); then shared variants above ${SHARP_HF_DB} dB of energy over 4 kHz are dropped, keeping at least the least-sharp one per slot (2026-10-12)`,
   variants: VARIANTS,
   voiceMap: Object.fromEntries(Object.entries(VOICE_MAP).map(([id, v]) => [id, v.voice])),
   shared: {},
@@ -123,11 +130,22 @@ const doc = {
   report: { shared: {}, vox: { male: {}, female: {} } },
 };
 
+/** Drop the sharp variants of one shared slot (SHARP_HF_DB), keeping the rank order and always at least the least-sharp one. */
+function dropSharp(picked) {
+  const hf = picked.map((c) => hfDb(path.join(ROOT, c.files.opus)));
+  let keep = hf.map((h) => h <= SHARP_HF_DB);
+  if (!keep.some(Boolean)) {
+    const least = hf.indexOf(Math.min(...hf));
+    keep = hf.map((_, i) => i === least);
+  }
+  return { kept: picked.filter((_, i) => keep[i]).map((c) => ({ ...c, hfDb: Number(hf[picked.indexOf(c)].toFixed(2)) })), dropped: picked.filter((_, i) => !keep[i]).map((c) => ({ from: `${c.sourceFighter}/${c.sourceSlot} c${c.cand}.r${c.round}`, hfDb: Number(hf[picked.indexOf(c)].toFixed(2)) })) };
+}
+
 for (const [key, sids] of Object.entries(SHARED_SOURCES)) {
   const list = pool(sids, fighterIds);
-  const picked = take(list, VARIANTS);
-  doc.shared[key] = picked.map(row);
-  doc.report.shared[key] = { passing: list.length, fighters: new Set(list.map((c) => c.sourceFighter)).size, chosen: picked.length };
+  const { kept, dropped } = dropSharp(take(list, VARIANTS));
+  doc.shared[key] = kept.map(row);
+  doc.report.shared[key] = { passing: list.length, fighters: new Set(list.map((c) => c.sourceFighter)).size, chosen: kept.length, droppedSharp: dropped };
 }
 for (const kind of ['male', 'female']) {
   const fighters = fighterIds.filter((f) => VOICE_MAP[f].voice === kind);
