@@ -29,7 +29,8 @@ function fire(name: string, voice: CueVoice | null, kind: CueKind): void {
 }
 
 export function playUiConfirm(): void {
-  fire('uiConfirm', uiConfirm ? uiConfirm() : null, 'ui');
+  // round d (the SFX bake-off): the confirmUi slot when it shipped and is on, else the chosen global
+  fire('uiConfirm', hypeVoice('confirmUi') ?? (uiConfirm ? uiConfirm() : null), 'ui');
 }
 
 export function playUiBack(): void {
@@ -43,5 +44,6 @@ export function playFinishIt(): void {
 /** The hype pass (Tim 2026-10-12): the VS screen's riser-into-slam as the phase enters vsIntro. Silent unless the vsSlam slot shipped and its switch
  *  is on (2026-10-12: left out, no candidate passed the quality bar). A fanfare kind: it ducks the music (cues.ts fanfare -> 'sting'). */
 export function playVsSlam(): void {
-  fire('hype:vsSlam', hypeVoice('vsSlam'), 'fanfare');
+  // round d (the SFX bake-off): the slamVs slot (a riser into the slam) first, else the round-0 vsSlam
+  fire('hype:vsSlam', hypeVoice('slamVs') ?? hypeVoice('vsSlam'), 'fanfare');
 }

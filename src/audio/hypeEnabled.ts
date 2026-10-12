@@ -40,6 +40,24 @@ export const HYPE_ENABLED = Object.freeze({
   woodTick: false,
   heartbeat: false,
   hitBody: false,
+  /** ROUND d 2026-10-12, the SFX bake-off (Tim: "ja probeer wat uit geluids effecte zijn nog steeds kinda badd"): recorded CC0 samples (Kenney,
+   *  layered) against two other fal SFX models, one gate (scripts/audio/hype.mjs), the pick in scripts/audio/prompts/sfx-pick.json. Each slot
+   *  takes precedence over the sound it replaces (named per switch) only when it ships AND its switch is on.
+   *  NOT SHIPPED 2026-10-12: the gate's speech check could not run (the fal account was locked for lack of credit, so no transcript exists for
+   *  any round-d candidate and the gate rejects each one for "no transcript"). Every other rule passed for 20 of 24 CC0 candidates and 9 of 36
+   *  fal candidates. Once fal works again: `node scripts/audio/gen.mjs transcribe --only hype/<slot>` + `--local`, re-run hype.mjs, then switch on. */
+  /** The universal hit (sampleBank.ts fighterSlotSelector, before `hit` and the six). */
+  hitCrunch: false,
+  /** The fighter pick (fighterCues.ts, before `pickSlam`). */
+  slamPick: false,
+  /** The VS screen, a riser into the slam (viewCues.ts playVsSlam, before `vsSlam`). */
+  slamVs: false,
+  /** The K.O. layer (soundsets.ts GLOBAL_SOUNDS.koSweet and the provider's `ko` cue, before the koSweet sample). */
+  boomKo: false,
+  /** The shot-clock tick (sampleBank.ts providerVoice `clockTick`, before the clockTick sample). */
+  tickClock: false,
+  /** The menu confirm (viewCues.ts playUiConfirm, before the global uiConfirm). */
+  confirmUi: false,
   /** The shouted round calls: ROUND ONE / TWO / THREE / FOUR and FINAL ROUND (one switch each). */
   round1: true,
   round2: true,

@@ -13,7 +13,7 @@ import { createToneStage } from '../webAudioBackend';
 import { BASE, el, sleep } from './dom';
 import { VOICE_MAP } from '../voiceMap';
 import { SAMPLE_SOURCES } from './sampleSources';
-import { globalCandidateRows, globalRows, hypeCandidateRows, sharedRows, universalHitRows, voiceRows, voiceSetRows, type SoundRow } from './sounds';
+import { SFX_BAKEOFF_SLOTS, bakeoffTrack, globalCandidateRows, globalRows, hypeCandidateRows, sharedRows, universalHitRows, voiceRows, voiceSetRows, type SoundRow } from './sounds';
 
 const MARKS_KEY = 'standoff-audio-list-marks-v2';
 const VOLUME_KEY = 'standoff-audio-list-volume-v1';
@@ -490,9 +490,25 @@ function build(): void {
     finishSection(main, vs.sec);
   }
 
+  // round d, the SFX bake-off (Tim 2026-10-12): every candidate of both tracks per slot, labelled by its source, so Tim can compare by ear
+  const bo = newSection(nav, 'sfx-bakeoff', 'SFX bake-off', 'per slot: CC0 opnames (Kenney, gelaagd) tegen twee andere fal-modellen, allemaal door dezelfde kwaliteitslat; ACTIEF = speelt de game; afgekeurd = met reden', null);
+  for (const slot of Object.keys(SFX_BAKEOFF_SLOTS)) {
+    for (const { c, url, on } of hypeCandidateRows().filter((r) => r.c.slot === slot)) {
+      const tags: [string, string][] = [
+        ...(on ? ([['active', 'ACTIEF']] as [string, string][]) : c.chosen ? ([['meas', 'GEKOZEN (uit)']] as [string, string][]) : []),
+        ['meas', bakeoffTrack(c.source)],
+        [c.pass ? 'ok' : 'warn', c.pass ? 'voldoet' : 'afgekeurd'],
+        ['meas', c.note],
+        ...(c.gainDb ? ([['meas', `gain ${c.gainDb} dB`]] as [string, string][]) : []),
+      ];
+      addItem(bo.sec, bo.body, { owner: 'sfx-bakeoff', ownerName: SFX_BAKEOFF_SLOTS[slot], slot: c.slot, variant: String(c.n), doc: c.source, file: url.split('/').pop() as string, url, durMs: c.durMs, source: `hype/${c.slot}`, tags, tone: true, gainDb: c.gainDb });
+    }
+  }
+  finishSection(main, bo.sec);
+
   // the hype pass (Tim 2026-10-12): every candidate, the one the game plays marked; rejected ones with the reason (the quality bar)
   const hy = newSection(nav, 'hype', 'Hype — alle kandidaten', 'cursor, pick-slam, VS-slam, KO-boom, hits en de geschreeuwde omroeper; ACTIEF = speelt de game; GEKOZEN = door de kwaliteitslat maar uitgezet in hypeEnabled.ts; afgekeurd = met reden', null);
-  for (const { c, url, on } of hypeCandidateRows()) {
+  for (const { c, url, on } of hypeCandidateRows().filter((r) => !Object.prototype.hasOwnProperty.call(SFX_BAKEOFF_SLOTS, r.c.slot))) {
     const tags: [string, string][] = [
       ...(on ? ([['active', 'ACTIEF']] as [string, string][]) : c.chosen ? ([['meas', 'GEKOZEN (uit)']] as [string, string][]) : []),
       [c.pass ? 'ok' : 'warn', c.pass ? 'voldoet' : 'afgekeurd'],

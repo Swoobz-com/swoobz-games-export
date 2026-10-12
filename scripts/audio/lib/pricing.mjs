@@ -43,6 +43,16 @@ export const PRICING = {
     unit: 'compute-second', microPerUnit: 625, basis: 'compute-seconds', verified: 'fal pricing API 2026-10-12', headerUnitMeaning: 'compute seconds',
     reserve: 'seconds', source: 'fal pricing API: fal-ai/wizper $0.000625 per compute second',
   },
+  // ROUND d, the SFX bake-off (Tim 2026-10-12): two non-ElevenLabs SFX models, unit prices from the fal pricing API (2026-10-12, saved in the run's
+  // pv12/trackB/pricing.json). Unit meanings NOT probed yet, so both are unverified: settleFrom keeps max(header x price, reserve estimate).
+  'fal-ai/stable-audio-3/small/sfx/text-to-audio': {
+    unit: 'audio', microPerUnit: 20_600, basis: 'per-request', verified: null, headerUnitMeaning: 'audios (one per request), unprobed',
+    reserve: 'per-request', source: 'fal pricing API 2026-10-12: $0.0206 per audio',
+  },
+  'fal-ai/mmaudio-v2/text-to-audio': {
+    unit: 'second', microPerUnit: 1000, basis: 'requested-seconds', verified: null, headerUnitMeaning: 'seconds, unprobed',
+    reserve: 'ceil-seconds-plus-one', source: 'fal pricing API 2026-10-12: $0.001 per second; reserve one second extra (unprobed rounding)',
+  },
   'minimax/music-3': {
     unit: 'second', microPerUnit: 2000, basis: 'requested-seconds', verified: 'round0', headerUnitMeaning: 'seconds of output',
     reserve: 'seconds', source: 'get_pricing $0.002/s; worst case 300 s reserved by admitRequest (E-L6)',
@@ -65,6 +75,8 @@ export function estimateMicro(model, quantity) {
       return p.microPerUnit * Math.ceil((q + MUSIC_BOUNDARY_MARGIN_MS) / 60_000);
     case 'ceil-seconds':
       return p.microPerUnit * Math.ceil(q / 1000);
+    case 'per-request':
+      return p.microPerUnit;
     case 'ceil-seconds-plus-one':
       return p.microPerUnit * (Math.ceil(q / 1000) + 1);
     default:

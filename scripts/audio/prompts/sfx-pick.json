@@ -1,0 +1,11 @@
+{
+  "rationale": "Round d, the SFX bake-off (2026-10-12). The pick per slot, by candidate number, applied by scripts/audio/hype.mjs ONLY when every listed candidate passes the gate (else its default order picks). Ranked by TypeSafe Jev (one Choice per slot over the candidates that passed every rule except the then-missing speech check; the measured features as criteria; the run's pv12/jev-rank.json). hitCrunch: the six that rotate, in Jev's best-first order; Jev's 'drop' Choice left out c3 (mmaudio-v2, p 0.97). Low-confidence picks (best < 0.6): hitCrunch order 0.33, slamPick 0.54, boomKo 0.33 - Tim's ear on the list page decides those.",
+  "pick": {
+    "hitCrunch": [17, 11, 14, 13, 10, 15],
+    "slamPick": [11],
+    "slamVs": [11],
+    "boomKo": [11],
+    "tickClock": [12],
+    "confirmUi": [12]
+  }
+}

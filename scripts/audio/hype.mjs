@@ -48,16 +48,16 @@ export const HIT_MIN_PASSING = 2;
 /** The file START (first sample above the final peak - 50 dB, startMs) must be at sample 0, within this. */
 export const START_MAX_MS = 0.5;
 export const SFX_LOWPASS = 'lowpass=f=4500:p=2,lowpass=f=4500:p=2';
-export const SFX_MIN_MS = { cursor: 120, pickSlam: 800, vsSlam: 800, koBoom: 800, hit: 80, cursorKnock: 80, pickTaiko: 600, roundHit: 600, riseFight: 700, fightSlam: 500, tick: 60, heartbeat: 150, hitBody: 80, woodTick: 60, rimKnock: 80, taikoRound: 600, taikoFight: 500, taikoPick: 600, drumRoll: 700 };
+export const SFX_MIN_MS = { cursor: 120, pickSlam: 800, vsSlam: 800, koBoom: 800, hit: 80, cursorKnock: 80, pickTaiko: 600, roundHit: 600, riseFight: 700, fightSlam: 500, tick: 60, heartbeat: 150, hitBody: 80, woodTick: 60, rimKnock: 80, taikoRound: 600, taikoFight: 500, taikoPick: 600, drumRoll: 700, hitCrunch: 80, slamPick: 800, slamVs: 800, boomKo: 800, tickClock: 60, confirmUi: 120 };
 /** The hits: every passing candidate rotates, each needs its transient peak within 5 ms (the old `hit` and the round-b `hitBody`). */
-export const HIT_SLOTS = ['hit', 'hitBody'];
+export const HIT_SLOTS = ['hit', 'hitBody', 'hitCrunch'];
 /** Slots that ship EVERY passing candidate in the manifest (the hits rotate). taikoFight is NOT here: its second passing take (c2) has 81 % of its
  *  energy in one 76 Hz partial (more single-partial than the old roundBanner it would replace, 28 %), so only the best take ships and both banners
  *  play it (sampleBank.ts). */
 export const KEEP_ALL_PASSING = [...HIT_SLOTS];
 /** Response-critical slots (they answer an input): the file starts at the -30 dB onset instead of -40 dB, so a quiet lead-in can never delay the knock
  *  (rimKnock c2 had 110 ms of -47..-62 dB room noise before it). */
-export const TRIM_TO_ONSET_SLOTS = ['cursorKnock', 'rimKnock', 'tick', 'woodTick'];
+export const TRIM_TO_ONSET_SLOTS = ['cursorKnock', 'rimKnock', 'tick', 'woodTick', 'tickClock', 'confirmUi'];
 export const TRIM_ONSET_DB = -30;
 /** THE SINE SCREEN (round b, Tim 2026-10-12 "het geluid zelf klinkt heel gek"): the round-0 SFX measured as near-pure sine tones (spectral flatness
  *  100 Hz-4 kHz 0.000-0.003; one 40-400 Hz partial 20-37 dB above its neighbours). A candidate of a round-b slot ships only with flatness >= SINE_FLAT_MIN
@@ -65,7 +65,7 @@ export const TRIM_ONSET_DB = -30;
  *  pickSlam c1) are the positive controls: `--selftest-sine` must see both fail. The round-0 slots themselves are not re-screened (they stay switchable). */
 export const SINE_FLAT_MIN = 0.01;
 export const SINE_PROM_MAX = 30;
-export const SINE_SCREEN_SLOTS = ['cursorKnock', 'pickTaiko', 'roundHit', 'riseFight', 'fightSlam', 'tick', 'heartbeat', 'hitBody', 'vsSlam', 'koBoom', 'woodTick', 'rimKnock', 'taikoRound', 'taikoFight', 'taikoPick', 'drumRoll'];
+export const SINE_SCREEN_SLOTS = ['cursorKnock', 'pickTaiko', 'roundHit', 'riseFight', 'fightSlam', 'tick', 'heartbeat', 'hitBody', 'vsSlam', 'koBoom', 'woodTick', 'rimKnock', 'taikoRound', 'taikoFight', 'taikoPick', 'drumRoll', 'hitCrunch', 'slamPick', 'slamVs', 'boomKo', 'tickClock', 'confirmUi'];
 /** The duck a hype file asks for (ms of HOLD, data in the manifest, read by src/audio/duckHold.ts): a voice line holds the bed down for its DRY speech
  *  only (the baked hall tail then rings into the returning bed instead of keeping it ducked for 2 s more); an SFX holds it for its body (until the
  *  50 ms envelope is DUCK_BODY_DB under its peak), clamped. A constant of the FILE, never of anything in the match. */
@@ -329,7 +329,21 @@ function candidates() {
   return out.sort((a, b) => a.c.slotId.localeCompare(b.c.slotId) || a.c.cand - b.c.cand);
 }
 
-function finishSfx({ c, p }, slot, transcript) {
+/** Round d, Track A: the recorded CC0 candidates (scripts/audio/sfx-cc0.mjs: baked, then posted by post.mjs's own postSfxCandidate), in the same
+ *  { c, p } shape as a ledger candidate + its post record. Absent index = none. */
+function localCandidates() {
+  const f = path.join(AUDIO_SRC, 'cc0', 'index.json');
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
+}
+/** Where a candidate came from (the list page labels the bake-off with it): the CC0 recipe, or the generating model. */
+function sourceOf(c) {
+  return c.model === 'cc0-recorded' ? `CC0 Kenney: ${c.label} (${c.sources.map((s) => s.file.replace(/^Audio\//, '')).join(' + ')})` : String(c.model ?? c.endpoint ?? 'unknown');
+}
+/** Round d: the pick for a bake-off slot, by candidate number, in order (scripts/audio/prompts/sfx-pick.json, written after the Jev ranking over the
+ *  measured features). Used only when EVERY listed candidate passed the gate; otherwise the default order below picks. */
+const PICK_FILE = path.join(ROOT, 'scripts', 'audio', 'prompts', 'sfx-pick.json');
+
+export function finishSfx({ c, p }, slot, transcript) {
   const master = masterOf(p);
   const raw = decodeF32(master, { channels: 1 }).channels[0];
   const rawBands = bandRatios(raw);
@@ -438,13 +452,14 @@ function main() {
   const slotOf = new Map(plan.slots.map((s) => [s.slotId, s]));
   const kit = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'audio', 'prompts', 'hype-voice.json'), 'utf8'));
   const transcripts = JSON.parse(fs.readFileSync(path.join(AUDIO_SRC, 'transcripts.json'), 'utf8'));
-  const all = candidates();
+  const all = [...candidates(), ...localCandidates()];
   const results = {};
   const scoreOf = new Map();
   for (const x of all) {
     const slot = slotOf.get(x.c.slotId);
     if (!slot || !String(x.c.slotId).startsWith('hype/')) continue;
     const r = finishSfx(x, slot, transcripts[`${x.c.slotId}#${x.c.round}#${x.c.cand}`]);
+    r.source = sourceOf(x.c);
     scoreOf.set(r, objectiveScore(x.p));
     (results[slot.slot] ??= []).push(r);
   }
@@ -452,7 +467,8 @@ function main() {
   for (const x of all) {
     const slot = slotOf.get(x.c.slotId);
     if (!slot || !String(x.c.slotId).startsWith('hypevox/')) continue;
-    const r = finishVoice(x, slot, kit.lines[slot.slot].text, transcripts[`${x.c.slotId}#${x.c.round}#${x.c.cand}`], null); // Tim 2026-10-12 'keep the announcer calls': the K.O. call is never re-rendered with a boom (a koBoom that passes must be wired as its own SFX; none has passed, 2026-10-12)
+    const r = finishVoice(x, slot, kit.lines[slot.slot].text, transcripts[`${x.c.slotId}#${x.c.round}#${x.c.cand}`], null);
+    r.source = sourceOf(x.c); // Tim 2026-10-12 'keep the announcer calls': the K.O. call is never re-rendered with a boom (a koBoom that passes must be wired as its own SFX; none has passed, 2026-10-12)
     scoreOf.set(r, objectiveScore(x.p));
     (results[slot.slot] ??= []).push(r);
   }
@@ -460,13 +476,17 @@ function main() {
   const ref = JSON.parse(fs.readFileSync(path.join(AUDIO_SRC, 'universal-hit-gain.json'), 'utf8')).referenceDb;
   const chosen = {};
   const leftOut = [];
+  const pickFile = fs.existsSync(PICK_FILE) ? JSON.parse(fs.readFileSync(PICK_FILE, 'utf8')).pick ?? {} : {};
   for (const [slot, list] of Object.entries(results)) {
     const passing = list[0].kind === 'voice' ? list.filter((r) => r.pass).sort((a, b) => scoreOf.get(a) - scoreOf.get(b) || a.hfPct - b.hfPct) : pickSfx(list);
     if (passing.length === 0 || (HIT_SLOTS.includes(slot) && passing.length < HIT_MIN_PASSING)) {
       leftOut.push(slot);
       continue;
     }
-    const keep = KEEP_ALL_PASSING.includes(slot) ? passing : passing.slice(0, 1);
+    const override = (pickFile[slot] ?? []).map((n) => passing.find((r) => r.cand === n));
+    const useOverride = override.length > 0 && override.every(Boolean);
+    if (override.length > 0 && !useOverride) console.log(`${slot}: sfx-pick.json lists a candidate that did not pass; the default order picks`);
+    const keep = useOverride ? override : KEEP_ALL_PASSING.includes(slot) ? passing : passing.slice(0, 1);
     chosen[slot] = keep.map((r) => {
       const gainDb = HIT_SLOTS.includes(slot) ? Math.min(HIT_GAIN_CLAMP[1], Math.max(HIT_GAIN_CLAMP[0], Math.round((ref - kShortDb(path.join(ROOT, r.files.opus), 50)) * 10) / 10)) : 0;
       return { cand: r.cand, gainDb };
@@ -482,10 +502,10 @@ function main() {
       fs.copyFileSync(path.join(ROOT, r.files.opus), path.join(PUBLIC_DIR, `${slot}-${n}.opus`));
       fs.copyFileSync(path.join(ROOT, r.files.m4a), path.join(PUBLIC_DIR, `${slot}-${n}.m4a`));
       const pick = (chosen[slot] ?? []).find((k) => k.cand === r.cand);
-      rows.push({ slot, n, pass: r.pass, chosen: !!pick, gainDb: pick?.gainDb ?? 0, durMs: r.durMs, note: r.pass ? (r.kind === 'voice' ? `heard "${r.transcript}"` : `HF ${r.rawHfPct}%, ${r.durMs} ms`) : r.reasons.join('; ') });
+      rows.push({ slot, n, pass: r.pass, chosen: !!pick, gainDb: pick?.gainDb ?? 0, durMs: r.durMs, source: r.source, note: r.pass ? (r.kind === 'voice' ? `heard "${r.transcript}"` : `HF ${r.rawHfPct}%, ${r.durMs} ms`) : r.reasons.join('; ') });
     }
   }
-  const doc = { schema: 1, generatedAt: new Date().toISOString(), rules: { KEEP_ALL_PASSING, TRIM_TO_ONSET_SLOTS, TRIM_ONSET_DB, SINE_FLAT_MIN, SINE_PROM_MAX, SINE_SCREEN_SLOTS, DUCK_BODY_DB, DUCK_SFX_CLAMP_MS, DUCK_SPEECH_DB, HF_RAW_MAX, HIT_MIN_PASSING, START_MAX_MS, SPELL_TOLERANCE_MIN, SPELL_TOLERANCE_FRAC, HF_MAX, SFX_LOWPASS, SFX_MIN_MS, REVERB, VOICE_TARGET_I, VOICE_TP_MAX, KO_BOOM_UNDER_DB }, chosen, leftOut, results };
+  const doc = { schema: 1, generatedAt: new Date().toISOString(), pick: pickFile, rules: { KEEP_ALL_PASSING, TRIM_TO_ONSET_SLOTS, TRIM_ONSET_DB, SINE_FLAT_MIN, SINE_PROM_MAX, SINE_SCREEN_SLOTS, DUCK_BODY_DB, DUCK_SFX_CLAMP_MS, DUCK_SPEECH_DB, HF_RAW_MAX, HIT_MIN_PASSING, START_MAX_MS, SPELL_TOLERANCE_MIN, SPELL_TOLERANCE_FRAC, HF_MAX, SFX_LOWPASS, SFX_MIN_MS, REVERB, VOICE_TARGET_I, VOICE_TP_MAX, KO_BOOM_UNDER_DB }, chosen, leftOut, results };
   fs.writeFileSync(OUT_JSON, JSON.stringify(doc, null, 1));
   const ts = [
     '// GENERATED by scripts/audio/hype.mjs (the hype pass, Tim 2026-10-12). Do not edit by hand: re-run `npx vite-node scripts/audio/hype.mjs`.',
@@ -512,6 +532,8 @@ function main() {
     '  readonly chosen: boolean;',
     '  readonly gainDb: number;',
     '  readonly durMs: number;',
+    '  /** Where it came from: the generating model, or (round d, Track A) the CC0 recipe and its Kenney files. */',
+    '  readonly source: string;',
     '  /** pass: what was measured / heard; fail: why it was rejected. */',
     '  readonly note: string;',
     '}',
@@ -533,4 +555,5 @@ function main() {
   console.log(`wrote ${rel(OUT_JSON)}, ${rel(MANIFEST_TS)}, ${rel(PUBLIC_DIR)}/ (${rows.length} files x2); left out: ${leftOut.join(', ') || 'none'}`);
 }
 
-main();
+// HYPE_IMPORT=1: import the gate's measurements (sfx-cc0.mjs scouting) without running the pass. Unset (the normal run): the pass runs.
+if (process.env.HYPE_IMPORT !== '1') main();

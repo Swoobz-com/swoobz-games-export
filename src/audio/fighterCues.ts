@@ -61,8 +61,10 @@ function fire(hook: FighterHook): void {
     if (hook === 'confirm') {
       // the hype pass: the pick = the cinematic slam (replacing the confirm sound) + the announcer SHOUTING the picked fighter's name
       const now = e.backend.nowPerf();
-      const slam = hypeVoice('pickSlam', 'fighterConfirm');
-      e.scheduler.scheduleCue(scope, `${id}/confirm#${seq}`, now, slam ?? bindSoundset(id).confirm(), slam ? 'fanfare' : FIGHTER_HOOKS.confirm, { slot: slam ? 'hype:pickSlam' : `${id}:confirm` });
+      // round d (the SFX bake-off): the slamPick slot first when it shipped and is on, else the round-0 pickSlam, else the confirm sound
+      const slamD = hypeVoice('slamPick', 'fighterConfirm');
+      const slam = slamD ?? hypeVoice('pickSlam', 'fighterConfirm');
+      e.scheduler.scheduleCue(scope, `${id}/confirm#${seq}`, now, slam ?? bindSoundset(id).confirm(), slam ? 'fanfare' : FIGHTER_HOOKS.confirm, { slot: slamD ? 'hype:slamPick' : slam ? 'hype:pickSlam' : `${id}:confirm` });
       const name = hypeVoice(`name-${id}`);
       if (name) e.scheduler.scheduleCue(scope, `${id}/name#${seq}`, now + (slam ? NAME_AFTER_SLAM_MS : 0), name, 'voice', { slot: `hype:name-${id}` });
       return;

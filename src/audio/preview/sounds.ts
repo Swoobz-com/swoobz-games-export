@@ -150,6 +150,24 @@ export function hypeCandidateRows(): { readonly c: HypeCandidate; readonly url: 
   return HYPE_CANDIDATES.map((c) => ({ c, url: sampleUrl('hype', c.slot, c.n), on: c.chosen && hypeActive(c.slot) }));
 }
 
+/** Round d, the SFX bake-off (Tim 2026-10-12, "ja probeer wat uit"): the six slots where recorded CC0 samples (Track A) and two other fal SFX models
+ *  (Track B) compete through the same gate, with what each replaces in the game. */
+export const SFX_BAKEOFF_SLOTS: Readonly<Record<string, string>> = Object.freeze({
+  hitCrunch: 'universal hit (6 rotate)',
+  slamPick: 'pick slam',
+  slamVs: 'VS slam (riser into slam)',
+  boomKo: 'K.O. boom (replaces koSweet)',
+  tickClock: 'shot-clock tick',
+  confirmUi: 'menu confirm (replaces uiConfirm)',
+});
+/** Short track label of a candidate's source: CC0 (recorded) or the fal model. */
+export function bakeoffTrack(source: string): string {
+  if (source.startsWith('CC0')) return 'CC0 opname (Kenney)';
+  if (source.includes('stable-audio-3')) return 'fal: stable-audio-3 sfx';
+  if (source.includes('mmaudio')) return 'fal: mmaudio-v2';
+  return source;
+}
+
 /** Every candidate of the warm, low global set (Tim 2026-10-12), slot by slot, numbered 1-3 as generated; `variant` > 0 marks the ones the game plays. */
 export function globalCandidateRows(): { readonly c: GlobalCandidate; readonly url: string }[] {
   return GLOBAL_CANDIDATES.map((c) => ({ c, url: sampleUrl('globalcand', c.slot, c.k) }));

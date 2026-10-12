@@ -128,8 +128,9 @@ export function fighterSlotSelector(fighterId: string, slot: string, fallback: S
   const src = fighterSampleSource(fighterId, slot);
   if (!src) return null;
   if (src.group === 'universal') {
-    // the hype pass (Tim 2026-10-12): the new hits replace the six only when their switch is on AND they passed the quality bar
-    const hype = hypeSelector('hit', fallback);
+    // the hype pass (Tim 2026-10-12): the new hits replace the six only when their switch is on AND they passed the quality bar. Round d (the SFX
+    // bake-off) first: the hitCrunch set rotates when it shipped and is on, else the round-0 hit, else the six.
+    const hype = hypeSelector('hitCrunch', fallback) ?? hypeSelector('hit', fallback);
     if (hype) return hype;
     // the rotating candidates: each url carries the candidate number (not a variant index) and its own fixed gainDb; one candidate = always that one
     const specs = universalHitSpecs();
@@ -207,6 +208,15 @@ export function providerVoice(synth: SynthId): CueVoice {
   }
   if (synth === 'roundBanner' && HYPE_ENABLED.taikoFightOnRound) {
     const h = hypeTake('taikoFight', 0, 'roundBanner');
+    if (h) return h;
+  }
+  // round d (the SFX bake-off, Tim 2026-10-12): the shot-clock tick and the K.O. layer, each only when its slot shipped and its switch is on
+  if (synth === 'clockTick') {
+    const h = hypeVoice('tickClock', 'clockTick');
+    if (h) return h;
+  }
+  if (synth === 'ko') {
+    const h = hypeVoice('boomKo', 'ko');
     if (h) return h;
   }
   let sel = providerSelectors.get(synth);

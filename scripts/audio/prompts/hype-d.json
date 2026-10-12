@@ -1,0 +1,58 @@
+{
+  "kit": "hype-d",
+  "schemaVersion": 1,
+  "rationale": "ROUND d, the SFX bake-off (Tim 2026-10-12: 'ja probeer wat uit geluids effecte zijn nog steeds kinda badd'). elevenlabs/sound-effects/v2 returned near-pure sine tones for impacts (flatness 0.000-0.004, 75 of 78 rerolls failed), so Track B tries two OTHER fal SFX models on the same six jobs: candidates 0-2 = models[0], 3-5 = models[1], the SAME three prompts per model so the comparison is fair. Track A (recorded CC0 samples) is scripts/audio/sfx-cc0.mjs. Every candidate of both tracks goes through the unchanged gate in scripts/audio/hype.mjs. Plain foley words, no sharp or high sounds (Tim).",
+  "models": ["fal-ai/stable-audio-3/small/sfx/text-to-audio", "fal-ai/mmaudio-v2/text-to-audio"],
+  "perModel": 3,
+  "negative": "music, melody, speech, voice, sine tone, beep, synth, whistle, hiss, high pitched, glass, bells, clipping, distortion",
+  "slots": {
+    "hitCrunch": {
+      "durationS": 1,
+      "prompts": [
+        "heavy punch to the body, meaty low thud with a crunchy snap, close mic foley, dry, one single hit",
+        "fist hitting a heavy leather punching bag very hard, deep thump with a crack, martial arts film foley, one impact",
+        "brutal fighting game body blow, low punchy thud and a short crunch, one hit, no reverb"
+      ]
+    },
+    "slamPick": {
+      "durationS": 2,
+      "prompts": [
+        "huge cinematic impact, deep low boom with a heavy metal slam, one trailer hit with a low rumble tail",
+        "massive bass drum and taiko hit together with a dull metal clang, epic, one single hit",
+        "giant stone slab slammed onto the ground, deep heavy boom, one hit, rumbling decay"
+      ]
+    },
+    "slamVs": {
+      "durationS": 3,
+      "prompts": [
+        "a short rushing air riser building up for one second into a huge deep cinematic boom impact",
+        "reverse cymbal swell rising for one second, then a massive deep drum slam",
+        "low tension riser of rushing wind, then one heavy low impact hit with rumble"
+      ]
+    },
+    "boomKo": {
+      "durationS": 2,
+      "prompts": [
+        "deep explosion boom, heavy low thud with a long rumble, cinematic knockout impact",
+        "massive body slam onto a wooden floor, deep boom and crunch, one single impact",
+        "huge low drum hit with a distant thunder rumble, one impact"
+      ]
+    },
+    "tickClock": {
+      "durationS": 1,
+      "prompts": [
+        "one single low wooden knock on a thick wooden block, dry, short",
+        "one single clock tick, low, wooden and mechanical, close mic, dry",
+        "one soft woodblock hit, low pitch, short and dry"
+      ]
+    },
+    "confirmUi": {
+      "durationS": 1,
+      "prompts": [
+        "soft wooden thunk of a heavy button being pressed, warm, dry, short",
+        "deep woody knock with a soft low thump, menu confirm, short",
+        "one muted low drum tap, soft and warm, very short"
+      ]
+    }
+  }
+}

@@ -22,6 +22,8 @@ export interface HypeCandidate {
   readonly chosen: boolean;
   readonly gainDb: number;
   readonly durMs: number;
+  /** Where it came from: the generating model, or (round d, Track A) the CC0 recipe and its Kenney files. */
+  readonly source: string;
   /** pass: what was measured / heard; fail: why it was rejected. */
   readonly note: string;
 }
@@ -399,10 +401,190 @@ export const HYPE_SAMPLES: Readonly<Record<string, readonly HypeSample[]>> = {
  ]
 };
 
-/** Slots with no passing candidate (left out, the current sound stays): ["cursorKnock","drumRoll","fightSlam","heartbeat","hit","hitBody","koBoom","pickTaiko","riseFight","roundHit","taikoPick","taikoRound","tick","vsSlam","woodTick"]. */
-export const HYPE_LEFT_OUT: readonly string[] = ["cursorKnock","drumRoll","fightSlam","heartbeat","hit","hitBody","koBoom","pickTaiko","riseFight","roundHit","taikoPick","taikoRound","tick","vsSlam","woodTick"];
+/** Slots with no passing candidate (left out, the current sound stays): ["boomKo","confirmUi","cursorKnock","drumRoll","fightSlam","heartbeat","hit","hitBody","hitCrunch","koBoom","pickTaiko","riseFight","roundHit","slamPick","slamVs","taikoPick","taikoRound","tick","tickClock","vsSlam","woodTick"]. */
+export const HYPE_LEFT_OUT: readonly string[] = ["boomKo","confirmUi","cursorKnock","drumRoll","fightSlam","heartbeat","hit","hitBody","hitCrunch","koBoom","pickTaiko","riseFight","roundHit","slamPick","slamVs","taikoPick","taikoRound","tick","tickClock","vsSlam","woodTick"];
 
 export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
+ {
+  "slot": "boomKo",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1903,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; sine tone: flatness 0.0040 (min 0.01), 64 Hz partial 13.7 dB (max 30)"
+ },
+ {
+  "slot": "boomKo",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1104,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript"
+ },
+ {
+  "slot": "boomKo",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1977,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; tone/whistle; sine tone: flatness 0.0014 (min 0.01), 41 Hz partial 17.5 dB (max 30)"
+ },
+ {
+  "slot": "boomKo",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 2020,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; tone/whistle; sine tone: flatness 0.0003 (min 0.01), 129 Hz partial 8.9 dB (max 30)"
+ },
+ {
+  "slot": "boomKo",
+  "n": 5,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 2020,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; raw clipping: 4 flat-top run(s)"
+ },
+ {
+  "slot": "boomKo",
+  "n": 6,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 2020,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; sine tone: flatness 0.0005 (min 0.01), 111 Hz partial 6.9 dB (max 30)"
+ },
+ {
+  "slot": "boomKo",
+  "n": 11,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1638,
+  "source": "CC0 Kenney: low boom + crunch + punch + plate (lowFrequency_explosion_000.ogg + explosionCrunch_001.ogg + impactPunch_heavy_002.ogg + impactPlate_heavy_004.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "boomKo",
+  "n": 12,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1953,
+  "source": "CC0 Kenney: crunch boom + low boom + body fall (explosionCrunch_004.ogg + lowFrequency_explosion_000.ogg + dropLeather.ogg + impactPunch_heavy_000.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "boomKo",
+  "n": 13,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1638,
+  "source": "CC0 Kenney: crunch + sub boom + plate + punch (explosionCrunch_002.ogg + lowFrequency_explosion_000.ogg + impactPlate_heavy_001.ogg + impactPunch_heavy_004.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "confirmUi",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 240,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; raw energy above 4 kHz 12.16% > 5%"
+ },
+ {
+  "slot": "confirmUi",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 560,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; sine tone: flatness 0.0044 (min 0.01), 47 Hz partial 31.7 dB (max 30)"
+ },
+ {
+  "slot": "confirmUi",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 994,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript"
+ },
+ {
+  "slot": "confirmUi",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1022,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript"
+ },
+ {
+  "slot": "confirmUi",
+  "n": 5,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1021,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript"
+ },
+ {
+  "slot": "confirmUi",
+  "n": 6,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1021,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; raw energy above 4 kHz 73.78% > 5%; shipped energy above 4 kHz 8.43% > 1%"
+ },
+ {
+  "slot": "confirmUi",
+  "n": 11,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 350,
+  "source": "CC0 Kenney: wood door thud (low-passed) (doorClose_4.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "confirmUi",
+  "n": 12,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 220,
+  "source": "CC0 Kenney: leather drop + wood knock (dropLeather.ogg + impactWood_heavy_001.ogg)",
+  "note": "no transcript; sine tone: flatness 0.0071 (min 0.01), 164 Hz partial 15.6 dB (max 30)"
+ },
+ {
+  "slot": "confirmUi",
+  "n": 13,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 241,
+  "source": "CC0 Kenney: book place + soft punch (bookPlace2.ogg + impactPunch_medium_001.ogg)",
+  "note": "no transcript"
+ },
  {
   "slot": "cursor",
   "n": 1,
@@ -410,6 +592,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 600,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "HF 0%, 600 ms"
  },
  {
@@ -419,6 +602,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 600,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "HF 0%, 600 ms"
  },
  {
@@ -428,6 +612,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 600,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "HF 0.004%, 600 ms"
  },
  {
@@ -437,6 +622,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 600,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "HF 0%, 600 ms"
  },
  {
@@ -446,6 +632,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 176 Hz partial 33.3 dB (max 30)"
  },
  {
@@ -455,6 +642,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0045 (min 0.01), 70 Hz partial 49.4 dB (max 30)"
  },
  {
@@ -464,6 +652,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0001 (min 0.01), 88 Hz partial 28.9 dB (max 30)"
  },
  {
@@ -473,6 +662,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0032 (min 0.01), 76 Hz partial 44.5 dB (max 30)"
  },
  {
@@ -482,6 +672,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0011 (min 0.01), 88 Hz partial 19.9 dB (max 30)"
  },
  {
@@ -491,6 +682,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0001 (min 0.01), 76 Hz partial 36.3 dB (max 30)"
  },
  {
@@ -500,6 +692,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0005 (min 0.01), 94 Hz partial 38.5 dB (max 30)"
  },
  {
@@ -509,6 +702,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 100 Hz partial 33.1 dB (max 30)"
  },
  {
@@ -518,6 +712,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0022 (min 0.01), 76 Hz partial 23.0 dB (max 30)"
  },
  {
@@ -527,6 +722,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0005 (min 0.01), 76 Hz partial 25.9 dB (max 30)"
  },
  {
@@ -536,6 +732,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0008 (min 0.01), 59 Hz partial 20.1 dB (max 30)"
  },
  {
@@ -545,6 +742,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0009 (min 0.01), 59 Hz partial 27.8 dB (max 30)"
  },
  {
@@ -554,6 +752,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 800,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0000 (min 0.01), 100 Hz partial 40.9 dB (max 30)"
  },
  {
@@ -563,6 +762,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 741,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0000 (min 0.01), 105 Hz partial 23.3 dB (max 30)"
  },
  {
@@ -572,6 +772,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 800,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0000 (min 0.01), 41 Hz partial 24.6 dB (max 30)"
  },
  {
@@ -581,6 +782,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 800,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0000 (min 0.01), 59 Hz partial 27.1 dB (max 30)"
  },
  {
@@ -590,6 +792,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 680,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw energy above 4 kHz 42.62% > 5%; shipped energy above 4 kHz 3.25% > 1%"
  },
  {
@@ -599,6 +802,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 680,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "transient peak 8.6 ms > 5 ms"
  },
  {
@@ -608,6 +812,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 680,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw energy above 4 kHz 20.67% > 5%; shipped energy above 4 kHz 1.52% > 1%"
  },
  {
@@ -617,6 +822,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 577,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 1 flat-top run(s); raw energy above 4 kHz 17.10% > 5%; shipped energy above 4 kHz 2.94% > 1%; transient peak 113.7 ms > 5 ms"
  },
  {
@@ -626,6 +832,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 640,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw energy above 4 kHz 22.37% > 5%; transient peak 338.5 ms > 5 ms"
  },
  {
@@ -635,6 +842,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 680,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw energy above 4 kHz 7.53% > 5%; transient peak 22.9 ms > 5 ms"
  },
  {
@@ -644,6 +852,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 680,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "transient peak 28.7 ms > 5 ms"
  },
  {
@@ -653,6 +862,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 680,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "transient peak 10.9 ms > 5 ms"
  },
  {
@@ -662,6 +872,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 680,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "transient peak 7.4 ms > 5 ms"
  },
  {
@@ -671,6 +882,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 680,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 4 flat-top run(s); transient peak 6.1 ms > 5 ms"
  },
  {
@@ -680,7 +892,148 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 680,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 1 flat-top run(s); transient peak 7.5 ms > 5 ms"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 195,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; transient peak 49.3 ms > 5 ms"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 416,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; transient peak 7.8 ms > 5 ms; sine tone: flatness 0.0089 (min 0.01), 64 Hz partial 25.4 dB (max 30)"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 276,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; transient peak 10.4 ms > 5 ms"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 269,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 5,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 644,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; transient peak 7.1 ms > 5 ms; sine tone: flatness 0.0058 (min 0.01), 41 Hz partial 11.2 dB (max 30)"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 6,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 559,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; raw clipping: 1 flat-top run(s); raw energy above 4 kHz 5.99% > 5%; transient peak 17.8 ms > 5 ms"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 11,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 514,
+  "source": "CC0 Kenney: punch heavy 0 + crunch + plate (impactPunch_heavy_000.ogg + explosionCrunch_000.ogg + impactPlate_heavy_001.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 12,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 443,
+  "source": "CC0 Kenney: punch heavy 1 + crunch + low boom (impactPunch_heavy_001.ogg + explosionCrunch_002.ogg + lowFrequency_explosion_001.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 13,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 372,
+  "source": "CC0 Kenney: punch heavy 2 + crunch + plate (impactPunch_heavy_002.ogg + explosionCrunch_001.ogg + impactPlate_heavy_003.ogg)",
+  "note": "no transcript; transient peak 11.2 ms > 5 ms"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 14,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 386,
+  "source": "CC0 Kenney: punch heavy 3 + crunch + leather (impactPunch_heavy_003.ogg + explosionCrunch_000.ogg + dropLeather.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 15,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 432,
+  "source": "CC0 Kenney: punch heavy 4 + crunch + plate (impactPunch_heavy_004.ogg + explosionCrunch_003.ogg + impactPlate_heavy_000.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 16,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 513,
+  "source": "CC0 Kenney: punch heavy 0 + crunch + sub boom + plate (impactPunch_heavy_000.ogg + explosionCrunch_002.ogg + lowFrequency_explosion_001.ogg + impactPlate_heavy_002.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 17,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 559,
+  "source": "CC0 Kenney: punch heavy 1 + plate 4 + crunch (impactPunch_heavy_001.ogg + impactPlate_heavy_004.ogg + explosionCrunch_003.ogg)",
+  "note": "no transcript; transient peak 6.8 ms > 5 ms"
+ },
+ {
+  "slot": "hitCrunch",
+  "n": 18,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 438,
+  "source": "CC0 Kenney: punch heavy 4 + crunch + leather (impactPunch_heavy_004.ogg + explosionCrunch_001.ogg + dropLeather.ogg)",
+  "note": "no transcript"
  },
  {
   "slot": "koBoom",
@@ -689,6 +1042,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 9 flat-top run(s); sine tone: flatness 0.0002 (min 0.01), 53 Hz partial 28.0 dB (max 30)"
  },
  {
@@ -698,6 +1052,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 19 flat-top run(s); sine tone: flatness 0.0002 (min 0.01), 41 Hz partial 25.3 dB (max 30)"
  },
  {
@@ -707,6 +1062,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; raw clipping: 14 flat-top run(s); sine tone: flatness 0.0001 (min 0.01), 47 Hz partial 26.9 dB (max 30)"
  },
  {
@@ -716,6 +1072,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; raw clipping: 4 flat-top run(s); sine tone: flatness 0.0001 (min 0.01), 53 Hz partial 27.3 dB (max 30)"
  },
  {
@@ -725,6 +1082,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; raw clipping: 11 flat-top run(s); sine tone: flatness 0.0002 (min 0.01), 41 Hz partial 25.2 dB (max 30)"
  },
  {
@@ -734,6 +1092,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0003 (min 0.01), 47 Hz partial 27.5 dB (max 30)"
  },
  {
@@ -743,6 +1102,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0003 (min 0.01), 47 Hz partial 34.6 dB (max 30)"
  },
  {
@@ -752,6 +1112,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 1 flat-top run(s); sine tone: flatness 0.0004 (min 0.01), 41 Hz partial 21.6 dB (max 30)"
  },
  {
@@ -761,6 +1122,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0000 (min 0.01), 53 Hz partial 31.3 dB (max 30)"
  },
  {
@@ -770,6 +1132,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0004 (min 0.01), 41 Hz partial 21.8 dB (max 30)"
  },
  {
@@ -779,6 +1142,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 7 flat-top run(s)"
  },
  {
@@ -788,6 +1152,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "HF 0%, 2000 ms"
  },
  {
@@ -797,6 +1162,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; raw clipping: 21 flat-top run(s)"
  },
  {
@@ -806,6 +1172,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 1 flat-top run(s)"
  },
  {
@@ -815,6 +1182,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0034 (min 0.01), 70 Hz partial 40.9 dB (max 30)"
  },
  {
@@ -824,6 +1192,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0040 (min 0.01), 47 Hz partial 31.7 dB (max 30)"
  },
  {
@@ -833,6 +1202,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0018 (min 0.01), 59 Hz partial 24.4 dB (max 30)"
  },
  {
@@ -842,6 +1212,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 76 Hz partial 17.4 dB (max 30)"
  },
  {
@@ -851,6 +1222,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 8 flat-top run(s)"
  },
  {
@@ -860,6 +1232,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 479,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; raw clipping: 4 flat-top run(s); sine tone: flatness 0.0025 (min 0.01), 105 Hz partial 39.7 dB (max 30)"
  },
  {
@@ -869,6 +1242,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 207,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "HF 0.092%, 207 ms"
  },
  {
@@ -878,6 +1252,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0018 (min 0.01), 88 Hz partial 42.3 dB (max 30)"
  },
  {
@@ -887,6 +1262,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 100 Hz partial 31.7 dB (max 30)"
  },
  {
@@ -896,6 +1272,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0000 (min 0.01), 70 Hz partial 31.8 dB (max 30)"
  },
  {
@@ -905,6 +1282,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0012 (min 0.01), 76 Hz partial 27.5 dB (max 30)"
  },
  {
@@ -914,6 +1292,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0009 (min 0.01), 76 Hz partial 35.4 dB (max 30)"
  },
  {
@@ -923,6 +1302,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0012 (min 0.01), 41 Hz partial 31.1 dB (max 30)"
  },
  {
@@ -932,6 +1312,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0002 (min 0.01), 47 Hz partial 13.5 dB (max 30)"
  },
  {
@@ -941,6 +1322,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0001 (min 0.01), 100 Hz partial 31.3 dB (max 30)"
  },
  {
@@ -950,7 +1332,188 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0002 (min 0.01), 82 Hz partial 26.1 dB (max 30)"
+ },
+ {
+  "slot": "slamPick",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1734,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; sine tone: flatness 0.0067 (min 0.01), 53 Hz partial 19.4 dB (max 30)"
+ },
+ {
+  "slot": "slamPick",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1165,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; tone/whistle; sine tone: flatness 0.0063 (min 0.01), 111 Hz partial 8.0 dB (max 30)"
+ },
+ {
+  "slot": "slamPick",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1426,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; sine tone: flatness 0.0001 (min 0.01), 53 Hz partial 18.7 dB (max 30)"
+ },
+ {
+  "slot": "slamPick",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1745,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; sine tone: flatness 0.0058 (min 0.01), 64 Hz partial 19.5 dB (max 30)"
+ },
+ {
+  "slot": "slamPick",
+  "n": 5,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1513,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript"
+ },
+ {
+  "slot": "slamPick",
+  "n": 6,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1762,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript"
+ },
+ {
+  "slot": "slamPick",
+  "n": 11,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1639,
+  "source": "CC0 Kenney: low boom + punch + plate + crunch (lowFrequency_explosion_000.ogg + impactPunch_heavy_000.ogg + impactPlate_heavy_000.ogg + explosionCrunch_001.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "slamPick",
+  "n": 12,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1952,
+  "source": "CC0 Kenney: sub boom + wood door + crunch + punch (lowFrequency_explosion_000.ogg + doorClose_4.ogg + explosionCrunch_004.ogg + impactPunch_heavy_001.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "slamPick",
+  "n": 13,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1570,
+  "source": "CC0 Kenney: crunch slam + punch + low boom (explosionCrunch_003.ogg + impactPunch_heavy_002.ogg + lowFrequency_explosion_000.ogg + impactPlate_heavy_002.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "slamVs",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 2004,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; tone/whistle; raw clipping: 10 flat-top run(s)"
+ },
+ {
+  "slot": "slamVs",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 2250,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; raw clipping: 8 flat-top run(s); raw energy above 4 kHz 7.53% > 5%"
+ },
+ {
+  "slot": "slamVs",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1593,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; tone/whistle"
+ },
+ {
+  "slot": "slamVs",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3017,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript"
+ },
+ {
+  "slot": "slamVs",
+  "n": 5,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 3015,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; tone/whistle; raw energy above 4 kHz 30.08% > 5%; shipped energy above 4 kHz 2.89% > 1%"
+ },
+ {
+  "slot": "slamVs",
+  "n": 6,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 2818,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; tone/whistle; start 1.19 ms"
+ },
+ {
+  "slot": "slamVs",
+  "n": 11,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 2824,
+  "source": "CC0 Kenney: reversed crunch riser + boom slam (explosionCrunch_003.ogg + lowFrequency_explosion_000.ogg + impactPunch_heavy_000.ogg + impactPlate_heavy_000.ogg + explosionCrunch_001.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "slamVs",
+  "n": 12,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 2270,
+  "source": "CC0 Kenney: reversed sub riser + crunch slam (lowFrequency_explosion_001.ogg + explosionCrunch_004.ogg + explosionCrunch_001.ogg + impactPunch_heavy_002.ogg + lowFrequency_explosion_000.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "slamVs",
+  "n": 13,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 2296,
+  "source": "CC0 Kenney: reversed crunch riser + punch slam (explosionCrunch_000.ogg + explosionCrunch_002.ogg + lowFrequency_explosion_000.ogg + impactPunch_heavy_004.ogg + impactPlate_heavy_002.ogg)",
+  "note": "no transcript"
  },
  {
   "slot": "taikoFight",
@@ -959,6 +1522,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "HF 0.001%, 1480 ms"
  },
  {
@@ -968,6 +1532,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle"
  },
  {
@@ -977,6 +1542,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "HF 0.002%, 1480 ms"
  },
  {
@@ -986,6 +1552,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0115 (min 0.01), 129 Hz partial 35.0 dB (max 30)"
  },
  {
@@ -995,6 +1562,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0000 (min 0.01), 100 Hz partial 36.1 dB (max 30)"
  },
  {
@@ -1004,6 +1572,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 100 Hz partial 23.0 dB (max 30)"
  },
  {
@@ -1013,6 +1582,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1479,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0001 (min 0.01), 105 Hz partial 39.6 dB (max 30)"
  },
  {
@@ -1022,6 +1592,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0003 (min 0.01), 82 Hz partial 33.2 dB (max 30)"
  },
  {
@@ -1031,6 +1602,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0066 (min 0.01), 82 Hz partial 28.3 dB (max 30)"
  },
  {
@@ -1040,6 +1612,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0008 (min 0.01), 70 Hz partial 24.3 dB (max 30)"
  },
  {
@@ -1049,6 +1622,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0000 (min 0.01), 82 Hz partial 29.0 dB (max 30)"
  },
  {
@@ -1058,6 +1632,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 1480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0001 (min 0.01), 70 Hz partial 38.3 dB (max 30)"
  },
  {
@@ -1067,6 +1642,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0000 (min 0.01), 111 Hz partial 46.2 dB (max 30)"
  },
  {
@@ -1076,6 +1652,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0001 (min 0.01), 64 Hz partial 44.5 dB (max 30)"
  },
  {
@@ -1085,6 +1662,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0005 (min 0.01), 41 Hz partial 33.3 dB (max 30)"
  },
  {
@@ -1094,7 +1672,108 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0003 (min 0.01), 82 Hz partial 12.7 dB (max 30)"
+ },
+ {
+  "slot": "tickClock",
+  "n": 1,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 209,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript"
+ },
+ {
+  "slot": "tickClock",
+  "n": 2,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 175,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; raw energy above 4 kHz 15.51% > 5%; shipped energy above 4 kHz 2.84% > 1%"
+ },
+ {
+  "slot": "tickClock",
+  "n": 3,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 135,
+  "source": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+  "note": "no transcript; raw energy above 4 kHz 24.33% > 5%; shipped energy above 4 kHz 1.68% > 1%"
+ },
+ {
+  "slot": "tickClock",
+  "n": 4,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1022,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; length 1022 ms outside 60..700"
+ },
+ {
+  "slot": "tickClock",
+  "n": 5,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1021,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; raw energy above 4 kHz 27.33% > 5%; shipped energy above 4 kHz 1.45% > 1%; length 1021 ms outside 60..700"
+ },
+ {
+  "slot": "tickClock",
+  "n": 6,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 1013,
+  "source": "fal-ai/mmaudio-v2/text-to-audio",
+  "note": "no transcript; raw energy above 4 kHz 22.83% > 5%; length 1013 ms outside 60..700"
+ },
+ {
+  "slot": "tickClock",
+  "n": 11,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 205,
+  "source": "CC0 Kenney: wood knock (pitched down) + book place grain (impactWood_medium_000.ogg + bookPlace2.ogg)",
+  "note": "no transcript; sine tone: flatness 0.0050 (min 0.01), 217 Hz partial 20.8 dB (max 30)"
+ },
+ {
+  "slot": "tickClock",
+  "n": 12,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 154,
+  "source": "CC0 Kenney: book close (low-passed) (bookClose.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "tickClock",
+  "n": 13,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 91,
+  "source": "CC0 Kenney: wooden footstep + chop grain (footstep_wood_001.ogg + chop.ogg)",
+  "note": "no transcript"
+ },
+ {
+  "slot": "tickClock",
+  "n": 14,
+  "pass": false,
+  "chosen": false,
+  "gainDb": 0,
+  "durMs": 241,
+  "source": "CC0 Kenney: die on wood (low-passed) (die-throw-2.ogg)",
+  "note": "no transcript"
  },
  {
   "slot": "vsSlam",
@@ -1103,6 +1782,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 12 flat-top run(s)"
  },
  {
@@ -1112,6 +1792,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; raw clipping: 5 flat-top run(s); sine tone: flatness 0.0006 (min 0.01), 53 Hz partial 17.7 dB (max 30)"
  },
  {
@@ -1121,6 +1802,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 16 flat-top run(s); sine tone: flatness 0.0006 (min 0.01), 53 Hz partial 20.1 dB (max 30)"
  },
  {
@@ -1130,6 +1812,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2999,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; raw clipping: 9 flat-top run(s); sine tone: flatness 0.0007 (min 0.01), 47 Hz partial 15.4 dB (max 30)"
  },
  {
@@ -1139,6 +1822,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2578,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 9 flat-top run(s); sine tone: flatness 0.0076 (min 0.01), 47 Hz partial 21.4 dB (max 30)"
  },
  {
@@ -1148,6 +1832,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 11 flat-top run(s)"
  },
  {
@@ -1157,6 +1842,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 1 flat-top run(s)"
  },
  {
@@ -1166,6 +1852,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 7 flat-top run(s)"
  },
  {
@@ -1175,6 +1862,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; raw clipping: 13 flat-top run(s)"
  },
  {
@@ -1184,6 +1872,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3000,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 6 flat-top run(s)"
  },
  {
@@ -1193,6 +1882,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "raw clipping: 2 flat-top run(s); sine tone: flatness 0.0093 (min 0.01), 41 Hz partial 12.7 dB (max 30)"
  },
  {
@@ -1202,6 +1892,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "tone/whistle; sine tone: flatness 0.0055 (min 0.01), 47 Hz partial 37.8 dB (max 30)"
  },
  {
@@ -1211,6 +1902,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0288 (min 0.01), 41 Hz partial 35.8 dB (max 30)"
  },
  {
@@ -1220,6 +1912,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 480,
+  "source": "fal-ai/elevenlabs/sound-effects/v2",
   "note": "sine tone: flatness 0.0032 (min 0.01), 47 Hz partial 29.9 dB (max 30)"
  },
  {
@@ -1229,6 +1922,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2206,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Fight!\""
  },
  {
@@ -1238,6 +1932,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2275,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Fight!\""
  },
  {
@@ -1247,6 +1942,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2315,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Fight!\""
  },
  {
@@ -1256,6 +1952,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2707,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Final Round!\""
  },
  {
@@ -1265,6 +1962,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2753,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Final round!\""
  },
  {
@@ -1274,6 +1972,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2661,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Final round!\""
  },
  {
@@ -1283,6 +1982,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2393,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "start 0.71 ms"
  },
  {
@@ -1292,6 +1992,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2470,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Finish it!\""
  },
  {
@@ -1301,6 +2002,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2346,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Finish it!\""
  },
  {
@@ -1310,6 +2012,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3256,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Flawless victory!\""
  },
  {
@@ -1319,6 +2022,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3060,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Flawless victory!\""
  },
  {
@@ -1328,6 +2032,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3289,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Flawless victory!\""
  },
  {
@@ -1337,6 +2042,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2624,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "transcript \"Oh,\" != \"K. O.!\" (distance 2 > 0)"
  },
  {
@@ -1346,6 +2052,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2864,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"K.O.,\""
  },
  {
@@ -1355,6 +2062,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2953,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "transcript \"Oh,\" != \"K. O.!\" (distance 2 > 0)"
  },
  {
@@ -1364,6 +2072,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3213,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Eclipse of Huda!\""
  },
  {
@@ -1373,6 +2082,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3257,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Eclipse of Fuda!\""
  },
  {
@@ -1382,6 +2092,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3354,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Gargoyle Spear!\""
  },
  {
@@ -1391,6 +2102,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3231,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Gargoyle Spear!\""
  },
  {
@@ -1400,6 +2112,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2826,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Hollow Pail!\""
  },
  {
@@ -1409,6 +2122,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3045,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "transcript \"pale.\" != \"Hollow Pale!\" (distance 6 > 2)"
  },
  {
@@ -1418,6 +2132,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 4567,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"IR37, Pink Tessin.\""
  },
  {
@@ -1427,6 +2142,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 4443,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"IR37, Pink Tessin.\""
  },
  {
@@ -1436,6 +2152,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 4491,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"IR48, Hex Paper Lord!\""
  },
  {
@@ -1445,6 +2162,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 4562,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"IR48, Hex Paper Lord!\""
  },
  {
@@ -1454,6 +2172,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 4434,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"I.R. 56, Lion Serpent.\""
  },
  {
@@ -1463,6 +2182,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 4517,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"I-R-56, Lion Serpent.\""
  },
  {
@@ -1472,6 +2192,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3337,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Lady Kuro Tachi!\""
  },
  {
@@ -1481,6 +2202,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3160,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Lady Kuro Tachi!\""
  },
  {
@@ -1490,6 +2212,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2615,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Lich Scythe!\""
  },
  {
@@ -1499,6 +2222,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2695,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Lich Scythe!\""
  },
  {
@@ -1508,6 +2232,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2823,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Oni Tetsubou!\""
  },
  {
@@ -1517,6 +2242,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2934,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Oni Tetsubou!\""
  },
  {
@@ -1526,6 +2252,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3512,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Satoshi Odachi!\""
  },
  {
@@ -1535,6 +2262,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3508,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Satoshi Odachi!\""
  },
  {
@@ -1544,6 +2272,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2999,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Sora Yari!\""
  },
  {
@@ -1553,6 +2282,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2863,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "transcript \"For a Yachty!\" != \"Sora Yari!\" (distance 5 > 1)"
  },
  {
@@ -1562,6 +2292,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2746,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Thorn Warden!\""
  },
  {
@@ -1571,6 +2302,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2709,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "start 0.90 ms"
  },
  {
@@ -1580,6 +2312,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2789,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round one.\""
  },
  {
@@ -1589,6 +2322,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2789,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round 1\""
  },
  {
@@ -1598,6 +2332,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2715,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round one.\""
  },
  {
@@ -1607,6 +2342,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3032,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round two.\""
  },
  {
@@ -1616,6 +2352,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2801,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round two.\""
  },
  {
@@ -1625,6 +2362,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2841,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round two.\""
  },
  {
@@ -1634,6 +2372,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2962,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round three.\""
  },
  {
@@ -1643,6 +2382,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2870,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round three.\""
  },
  {
@@ -1652,6 +2392,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2912,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round three.\""
  },
  {
@@ -1661,6 +2402,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2677,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round four.\""
  },
  {
@@ -1670,6 +2412,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2662,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round four.\""
  },
  {
@@ -1679,6 +2422,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 2887,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Round four.\""
  },
  {
@@ -1688,6 +2432,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3424,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Eclipse Ofuda wins!\""
  },
  {
@@ -1697,6 +2442,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3406,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Eclipse Ofuda wins!\""
  },
  {
@@ -1706,6 +2452,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3613,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Gargoyle Spear wins!\""
  },
  {
@@ -1715,6 +2462,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3608,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Gargoyle Spear wins!\""
  },
  {
@@ -1724,6 +2472,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3307,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Hollow Pale wins!\""
  },
  {
@@ -1733,6 +2482,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3139,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Hollow Pale wins!\""
  },
  {
@@ -1742,6 +2492,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 4917,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"IR 37, Pink Tessin wins.\""
  },
  {
@@ -1751,6 +2502,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 4561,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"IR37, Pink Tessin wins!\""
  },
  {
@@ -1760,6 +2512,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 4572,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"IR48, Hex Paper Lord wins!\""
  },
  {
@@ -1769,6 +2522,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 4936,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"IR48, Hex Paper Lord wins!\""
  },
  {
@@ -1778,6 +2532,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 4895,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"IR56, Lion Serpent wins!\""
  },
  {
@@ -1787,6 +2542,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 4934,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"IR56, Lion Serpent wins!\""
  },
  {
@@ -1796,6 +2552,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3621,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Lady Kurotachi wins!\""
  },
  {
@@ -1805,6 +2562,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3614,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Lady Kurotachi wins!\""
  },
  {
@@ -1814,6 +2572,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3103,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Lich Scythe wins!\""
  },
  {
@@ -1823,6 +2582,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 2968,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Lich Scythe wins!\""
  },
  {
@@ -1832,6 +2592,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3345,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Oni Tetsubou wins!\""
  },
  {
@@ -1841,6 +2602,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3312,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Oni Tetsubou wins!\""
  },
  {
@@ -1850,6 +2612,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3699,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Satoshi Odachi wins!\""
  },
  {
@@ -1859,6 +2622,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3693,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Satoshi Odachi wins!\""
  },
  {
@@ -1868,6 +2632,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3452,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Sorayari wins!\""
  },
  {
@@ -1877,6 +2642,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3333,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Sorayari wins!\""
  },
  {
@@ -1886,6 +2652,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": true,
   "gainDb": 0,
   "durMs": 3215,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Thorn Warden wins!\""
  },
  {
@@ -1895,6 +2662,7 @@ export const HYPE_CANDIDATES: readonly HypeCandidate[] = [
   "chosen": false,
   "gainDb": 0,
   "durMs": 3265,
+  "source": "elevenlabs/tts/eleven-v4-turbo",
   "note": "heard \"Thorn Warden wins!\""
  }
 ];

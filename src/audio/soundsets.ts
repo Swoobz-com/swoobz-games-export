@@ -155,7 +155,8 @@ const SLOT_FALLBACK: Readonly<Record<FighterSlot, SynthId | null>> = Object.free
 });
 
 export const GLOBAL_SOUNDS: Readonly<Record<GlobalSlot, () => CueVoice>> = Object.freeze({
-  koSweet: globalSelector('koSweet', 'ko') ?? synth('ko'),
+  // round d (the SFX bake-off): the boomKo slot replaces the K.O. layer when it shipped and its switch is on
+  koSweet: ((old: () => CueVoice) => (): CueVoice => hypeVoice('boomKo', 'ko') ?? old())(globalSelector('koSweet', 'ko') ?? synth('ko')),
   clashSweet: globalSelector('clashSweet', 'clash') ?? synth('clash'),
   shieldAbsorb: globalSelector('shieldAbsorb', 'shieldAbsorb') ?? synth('shieldAbsorb'),
   // the hype pass (Tim 2026-10-12): the shouted, hall-reverbed K.O. while that switch is on, else the old call

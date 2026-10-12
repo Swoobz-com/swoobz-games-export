@@ -105,7 +105,8 @@ function kitEntryFor(slot) {
   }
   if (head === 'hype') {
     // Tim feedback 2026-10-12 (hype): the hype SFX (scripts/audio/prompts/hype.json), charged to the global sub-cap
-    const e = kit('hype').slots?.[rest[0]];
+    // round d (the SFX bake-off, Tim 2026-10-12): the Track B slots live in prompts/hype-d.json (two other fal SFX models, see buildRequest)
+    const e = kit('hype').slots?.[rest[0]] ?? trackBEntry(rest[0]);
     if (!e) throw new Error(`no prompt-kit entry for ${slot.slotId}`);
     return e;
   }
@@ -150,9 +151,32 @@ function kitEntryFor(slot) {
   throw new Error(`unroutable slot ${slot.slotId}`);
 }
 
+/** A round-d Track B entry (prompts/hype-d.json) with its kit-level models / perModel / negative, or undefined. */
+function trackBEntry(name) {
+  const k = kit('hype-d');
+  const e = k.slots?.[name];
+  return e ? { ...e, trackB: { models: k.models, perModel: k.perModel }, negative: k.negative } : undefined;
+}
+
+/** Track B request (round d): candidate `cand` -> models[floor(cand / perModel)], prompt prompts[cand % perModel]. Each model's own input schema
+ *  (fal get-schema 2026-10-12); the price is lib/pricing.mjs, admitted like every other request. */
+function buildTrackBRequest(e, cand) {
+  const model = e.trackB.models[Math.floor(cand / e.trackB.perModel)];
+  if (!model) throw new Error(`track B: no model for candidate ${cand}`);
+  const prompt = e.prompts[cand % e.trackB.perModel];
+  const durationS = Math.max(1, e.durationS); // both models take at least 1 s
+  let input;
+  if (model === 'fal-ai/stable-audio-3/small/sfx/text-to-audio') input = { prompt, negative_prompt: e.negative, duration: durationS, output_format: 'wav', enable_prompt_expansion: false };
+  else if (model === 'fal-ai/mmaudio-v2/text-to-audio') input = { prompt, negative_prompt: e.negative, duration: durationS };
+  else throw new Error(`track B: unknown model ${model}`);
+  const { prompt: _p, negative_prompt: _n, ...settings } = input;
+  return { endpoint: model, model, input, prompt: `${prompt} · alt: ${model}`, negative: e.negative, settings, estimate: estimateMicro(model, durationS * 1000) };
+}
+
 /** One concrete request for (slot, cand). Returns { endpoint, model, input, prompt, negative, settings, estimate, quantity }. */
 function buildRequest(slot, cand, variant = 'default', round = 0) {
   const e = kitEntryFor(slot);
+  if (slot.kind === 'sfx' && e.trackB) return buildTrackBRequest(e, cand);
   if (slot.kind === 'sfx') {
     // round >= 1 (a reroll): duration capped at 1.0 s where the slot asks for <= 1.5 s (whole-second billing) + a density hint
     const rr = round > MAX_REROLL_ROUNDS ? retrySfxPrompt(e, cand) : round >= 1 ? rerollSfxPrompt(e, slot.cls, cand) : null;
@@ -613,13 +637,17 @@ const STT_ENDPOINT = 'fal-ai/wizper';
 const STT_RESERVE_MS = 5_000; // 5 compute seconds reserved per request (the probe ran ~4 s submit-to-result, wall clock); fal sends no billable-units header for this model, so the settle stays at this reserve (conservative)
 const TRANSCRIPTS = path.join(AUDIO_SRC, 'transcripts.json');
 async function cmdTranscribe() {
-  const only = flag('only', null);
-  if (typeof only !== 'string') fail(1, 'usage: gen.mjs transcribe --only <slotId prefix> [--concurrency N]');
+  const local = flag('local', false) === true;
+  const only = local ? 'hype/' : flag('only', null);
+  if (typeof only !== 'string') fail(1, 'usage: gen.mjs transcribe --only <slotId prefix> | --local [--concurrency N]');
   const conc = Number(flag('concurrency', 6));
   const plan = JSON.parse(fs.readFileSync(PLAN, 'utf8'));
   const slotOf = new Map(plan.slots.map((s) => [s.slotId, s]));
   const done = fs.existsSync(TRANSCRIPTS) ? JSON.parse(fs.readFileSync(TRANSCRIPTS, 'utf8')) : {};
-  const recs = readLedgerText().split(String.fromCharCode(10)).filter(Boolean).map((l) => JSON.parse(l));
+  // --local (round d, Track A): the recorded CC0 candidates of /audio-src/cc0/index.json (sfx-cc0.mjs; not in the ledger: they cost nothing to make).
+  // Their transcription is a fal request like any other: reserved, admitted and settled in the ledger.
+  const cc0 = local ? JSON.parse(fs.readFileSync(path.join(AUDIO_SRC, 'cc0', 'index.json'), 'utf8')) : [];
+  const recs = local ? cc0.flatMap((x) => [x.c, { ...x.p, assetId: x.c.assetId, round: x.c.round, cand: x.c.cand, rawSha256: x.c.rawSha256 }]) : readLedgerText().split(String.fromCharCode(10)).filter(Boolean).map((l) => JSON.parse(l));
   const posts = new Map();
   for (const r of recs) if (r.kind === 'post') posts.set(`${r.assetId}#${r.round}#${r.cand}#${r.rawSha256}`, r);
   const queue = [];
