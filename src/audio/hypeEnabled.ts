@@ -27,6 +27,9 @@ export const HYPE_ENABLED = Object.freeze({
   taikoFight: true,
   /** ROUND ONE..FINAL ROUND: the same taikoFight hit under the call, instead of the old roundBanner tone (needs taikoFight on). */
   taikoFightOnRound: true,
+  /** 2026-10-13 Tim ("round one fight hoor je een snare erdoor heen, dit klinkt een beetje gek"): no hit under ROUND..FINAL ROUND and FIGHT!
+   *  at all, neither the taiko nor the old banner tone; the shouted call stands alone. On: the banner cue plays again (taiko or tone, per the two switches above). */
+  bannerHit: false,
   /** LEFT OUT 2026-10-12 (round b/c): no candidate passed the sine screen / clipping / tone / transient rules. The current sound stays. */
   cursorKnock: false,
   pickTaiko: false,
@@ -48,19 +51,19 @@ export const HYPE_ENABLED = Object.freeze({
    *  fal candidates. Once fal works again: `node scripts/audio/gen.mjs transcribe --only hype/<slot>` + `--local`, re-run hype.mjs, then switch on.
    *  pv13 2026-10-12: the speech check RAN, on a local calibrated Whisper (`gen.mjs transcribe --local`, faster-whisper small int8; controls 5/5
    *  exact, 6/6 clean). With it the gate passes hitCrunch 7/14, slamPick 5/9, slamVs 3/9, boomKo 4/9, tickClock 4/10, confirmUi 5/9, and each slot
-   *  now has a chosen take in hypeManifest.ts. The switches STAY OFF: Tim decides by ear. */
+   *  now has a chosen take in hypeManifest.ts. 2026-10-13 Tim ("bouw het maar in"): all six switched ON. */
   /** The universal hit (sampleBank.ts fighterSlotSelector, before `hit` and the six). */
-  hitCrunch: false,
+  hitCrunch: true,
   /** The fighter pick (fighterCues.ts, before `pickSlam`). */
-  slamPick: false,
+  slamPick: true,
   /** The VS screen, a riser into the slam (viewCues.ts playVsSlam, before `vsSlam`). */
-  slamVs: false,
+  slamVs: true,
   /** The K.O. layer (soundsets.ts GLOBAL_SOUNDS.koSweet and the provider's `ko` cue, before the koSweet sample). */
-  boomKo: false,
+  boomKo: true,
   /** The shot-clock tick (sampleBank.ts providerVoice `clockTick`, before the clockTick sample). */
-  tickClock: false,
+  tickClock: true,
   /** The menu confirm (viewCues.ts playUiConfirm, before the global uiConfirm). */
-  confirmUi: false,
+  confirmUi: true,
   /** The shouted round calls: ROUND ONE / TWO / THREE / FOUR and FINAL ROUND (one switch each). */
   round1: true,
   round2: true,

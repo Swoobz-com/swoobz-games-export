@@ -15,6 +15,7 @@ import ts from 'typescript';
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import * as fightAudio from '../audio/fightAudio';
 import { audioCueLogForTests, setAudioBackendForTests } from '../audio/engine';
+import { HYPE_ENABLED } from '../audio/hypeEnabled';
 import type { AudioBackend, AudioScheduler, CueOptions, CueVoice, ScheduleResult, ScopeHandle, SourceHandle } from '../audio/scheduler';
 import type { CueKind } from '../audio/cues';
 import { DEFEAT_NOTE_GAP_MS, DEFEAT_NOTE_MS, DEFEAT_NOTES_HZ, SYNTH_IDS } from '../audio/synthVoices';
@@ -333,8 +334,9 @@ describe('rgc5 (a): the fightAudio facade contract', () => {
       parry: 'parry',
       counter: 'counter',
       ko: 'koSweet',
-      roundBanner: 'ui',
-      fightBanner: 'ui',
+      // the banner hit under ROUND../FIGHT! is a switch (hypeEnabled.ts bannerHit, Tim 2026-10-13): off, playRoundBanner/playFightBanner fire the voice only
+      // and NO banner cue; on, each fires its fixed `ui` cue. Either way the kind is fixed and the function takes no parameter (checked above).
+      ...(HYPE_ENABLED.bannerHit ? { roundBanner: 'ui', fightBanner: 'ui' } : {}),
       flawless: 'fanfare',
       victory: 'fanfare',
       defeat: 'fanfare',
@@ -343,7 +345,8 @@ describe('rgc5 (a): the fightAudio facade contract', () => {
       bankNote: 'fanfare',
     });
     expect(log.every((e) => e.disposition === 'schedule' && e.via === 'synth')).toBe(true);
-    expect(started).toHaveLength(16); // 15 calls, the block is two cues
+    if (!HYPE_ENABLED.bannerHit) expect(log.some((e) => /^(roundBanner|fightBanner)#/.test(e.cueId)), 'no banner cue while bannerHit is off').toBe(false);
+    expect(started).toHaveLength(HYPE_ENABLED.bannerHit ? 16 : 14); // 15 calls, the block is two cues; the two banner cues only while bannerHit is on
     const parry = started.find((s) => s.id === 'parry');
     const counter = started.find((s) => s.id === 'counter');
     expect(((counter?.startCtx ?? 0) - (parry?.startCtx ?? 0)) * 1000).toBeCloseTo(90, 6);

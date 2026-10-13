@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { GLOBAL_CANDIDATES, GLOBAL_SAMPLES, SHARED_SAMPLES, UNIVERSAL_HIT_CANDIDATES, UNIVERSAL_HIT_RECOMMENDED, VOICE_SAMPLES, VOICE_SET_SAMPLES } from './manifest';
 import { UNIVERSAL_HIT_ACTIVE } from './universalHit';
+import { HYPE_SAMPLES } from './hypeManifest';
 import { announcerVoice, hypeActive, hypeUrls, fighterSampleSource, fighterSlotSelector, fighterUrls, globalUrls, m4aOf, providerVoice, rotating, sampleUrl, samplePreloadFor, universalHitSpecs, universalHitUrls, voiceUrls } from './sampleBank';
 import { GLOBAL_SOUNDS, bindSoundset } from './soundsets';
 import { VOICE_MAP, voiceOf } from './voiceMap';
@@ -133,20 +134,28 @@ describe('sampleBank', () => {
       const set = bindSoundset(id);
       for (const slot of ['strikeImpact', 'counterImpact', 'throwSlam', 'specialContact'] as const) {
         expect(fighterSampleSource(id, slot), `${id}/${slot}`).toEqual({ group: 'universal', key: 'hit' });
-        // 60 draws: each is a listed candidate with ITS OWN fixed gain and sync, none repeats the one before, and all six turn up
-        const seen = new Set<number>();
+        // 60 draws: each is a listed candidate with ITS OWN fixed gain and sync, none repeats the one before, and all of them turn up.
+        // Which list: the hype slot that takes precedence (sampleBank.ts fighterSlotSelector: hitCrunch, then hit) while its switch is on AND it shipped,
+        // else the six old ones. Read from the switches so the test stays right when one is flipped back.
+        const hitSlot = hypeActive('hitCrunch') ? 'hitCrunch' : hypeActive('hit') ? 'hit' : null;
+        const expectedHits: ReadonlyArray<{ url: string; syncMs: number; gainDb?: number }> = hitSlot
+          ? HYPE_SAMPLES[hitSlot].map((h) => ({ url: sampleUrl('hype', hitSlot, h.n), syncMs: h.syncMs, ...(h.gainDb ? { gainDb: h.gainDb } : {}) }))
+          : UNIVERSAL_HIT_ACTIVE.map((x) => {
+              const c = UNIVERSAL_HIT_CANDIDATES.find((y) => y.n === x);
+              return { url: urlOf(x), syncMs: c?.syncMs as number, gainDb: c?.gainDb };
+            });
+        const seen = new Set<string>();
         let last = '';
         for (let k = 0; k < 60; k++) {
-          const v = set[slot]() as { url: string; syncMs: number; fallback: unknown; gainDb: number };
-          const n = UNIVERSAL_HIT_ACTIVE.find((x) => urlOf(x) === v.url);
-          expect(n, `${id}/${slot} draw ${k}: ${v.url}`).toBeDefined();
-          const c = UNIVERSAL_HIT_CANDIDATES.find((x) => x.n === n);
-          expect(v, `${id}/${slot}`).toEqual({ url: urlOf(n as number), syncMs: c?.syncMs, fallback: fallbacks[slot], gainDb: c?.gainDb });
+          const v = set[slot]() as { url: string; syncMs: number; fallback: unknown; gainDb?: number };
+          const e = expectedHits.find((x) => x.url === v.url);
+          expect(e, `${id}/${slot} draw ${k}: ${v.url}`).toBeDefined();
+          expect(v, `${id}/${slot}`).toEqual({ ...e, fallback: fallbacks[slot] });
           expect(v.url, `${id}/${slot} repeats`).not.toBe(last);
           last = v.url;
-          seen.add(n as number);
+          seen.add(v.url);
         }
-        expect([...seen].sort(), `${id}/${slot}`).toEqual([...UNIVERSAL_HIT_ACTIVE].sort());
+        expect([...seen].sort(), `${id}/${slot}`).toEqual(expectedHits.map((x) => x.url).sort());
       }
       expect(fighterSampleSource(id, 'hurtMaterial')).toBeNull();
       expect(set.hurtMaterial()).toEqual({ url: 'removed:hurtMaterial', syncMs: 0, fallback: null }); // deliberately empty: no sample, no synth

@@ -5,7 +5,7 @@ import { currentRoundCall, matchFighter, noteMatchFighters, noteRoundCall, reset
 import { NODE_ROUNDS_TO_WIN, roundCallOf, roundsToWinOf, toAudioView } from './gameAudio';
 import { HYPE_ENABLED } from './hypeEnabled';
 import { HYPE_CANDIDATES, HYPE_LEFT_OUT, HYPE_SAMPLES } from './hypeManifest';
-import { announcerVoice, hypeActive, hypeLineFor, hypeUrls } from './sampleBank';
+import { announcerVoice, hypeActive, hypeLineFor, hypeUrls, sampleUrl } from './sampleBank';
 import { playVsSlam } from './viewCues';
 
 afterEach(() => resetAnnouncerStateForTests());
@@ -62,7 +62,12 @@ describe('the switches (Tim: one per hype slot)', () => {
   });
   it('only candidates that PASSED ship, and every url the game preloads is a shipped candidate', () => {
     for (const [slot, list] of Object.entries(HYPE_SAMPLES)) for (const s of list) expect(HYPE_CANDIDATES.find((c) => c.slot === slot && c.n === s.n)?.pass, `${slot}-${s.n}`).toBe(true);
-    for (const u of hypeUrls()) expect(u).toMatch(/^assets\/audio\/hype\/[a-z0-9-]+-\d\.opus$/i);
+    // the take number is one OR TWO digits (round d ships boomKo-12, hitCrunch-15, ...), so the shape is `-\d+`, and each preloaded url must be exactly a shipped take
+    const shipped = new Set(Object.entries(HYPE_SAMPLES).flatMap(([slot, list]) => list.map((s) => sampleUrl('hype', slot, s.n))));
+    for (const u of hypeUrls()) {
+      expect(u).toMatch(/^assets\/audio\/hype\/[a-z0-9-]+-\d+\.opus$/i);
+      expect(shipped.has(u), `${u} is a shipped take`).toBe(true);
+    }
   });
   it('playVsSlam takes no parameter and never throws (silent while the slot is left out)', () => {
     expect(playVsSlam.length).toBe(0);

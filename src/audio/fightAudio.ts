@@ -16,6 +16,7 @@
 
 import { bootAudio, fireProviderCue, fireProviderVoice } from './engine';
 import { playFighterVictory } from './fighterCues';
+import { HYPE_ENABLED } from './hypeEnabled';
 
 /** The block's smack follows its tink by this much (today's two-stage block sound, FA:217). */
 const HIT_BLOCK_SMACK_DELAY_MS = 90;
@@ -51,12 +52,12 @@ export function playKo(): void {
 }
 
 export function playRoundBanner(): void {
-  fireProviderCue('roundBanner', 'ui', 0);
+  if (HYPE_ENABLED.bannerHit) fireProviderCue('roundBanner', 'ui', 0);
   fireProviderVoice('round', 0);
 }
 
 export function playFightBanner(): void {
-  fireProviderCue('fightBanner', 'ui', 0);
+  if (HYPE_ENABLED.bannerHit) fireProviderCue('fightBanner', 'ui', 0);
   fireProviderVoice('fight', 0);
 }
 
