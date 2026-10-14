@@ -179,10 +179,17 @@ describe('sampleBank', () => {
     }
   });
 
-  it('the warm global set (Tim 2026-10-12): 3 candidates per slot, the shipped variants are the passing ones with the lowest energy above 4 kHz', () => {
+  it('the warm global set (Tim 2026-10-12): every slot ships its variants; when the candidates are published, 3 per slot and the shipped variants are the passing ones with the lowest energy above 4 kHz', () => {
     const slots = Object.keys(GLOBAL_SAMPLES).sort();
-    expect([...new Set(GLOBAL_CANDIDATES.map((c) => c.slot))].sort()).toEqual(slots);
+    // fix1 2026-10-14 (M1): the unchosen candidates are no longer shipped (emit-manifest.mjs PUBLISH_CANDIDATES false), so GLOBAL_CANDIDATES is empty by default and
+    // names no file that is missing (candidateFiles.test.ts). The per-slot shipped counts are checked from GLOBAL_SAMPLES either way; the candidate checks run whenever the table has rows.
+    const published = GLOBAL_CANDIDATES.length > 0;
+    if (published) expect([...new Set(GLOBAL_CANDIDATES.map((c) => c.slot))].sort()).toEqual(slots);
     for (const slot of slots) {
+      const three = ['koSweet', 'shieldAbsorb', 'clashSweet'].includes(slot);
+      expect(GLOBAL_SAMPLES[slot].length, slot).toBeGreaterThanOrEqual(three ? 2 : 1);
+      expect(GLOBAL_SAMPLES[slot].length, slot).toBeLessThanOrEqual(three ? 3 : 1);
+      if (!published) continue;
       const cands = GLOBAL_CANDIDATES.filter((c) => c.slot === slot);
       expect(cands.map((c) => c.k), slot).toEqual([1, 2, 3]);
       const shipped = cands.filter((c) => c.variant > 0).sort((a, b) => a.variant - b.variant);

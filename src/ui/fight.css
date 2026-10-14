@@ -190,277 +190,311 @@
   transform: translateX(-50%);
 }
 
-/* ---------------- HUD name plates (RONIN ZERO lacquer-blade language, phase 19) ---------------- */
-/* Cover-plate law: the OUTER rect stays a FULLY-OPAQUE lacquer backing (alpha 1.0) masking the baked
-   'PLAYER 1'/'PLAYER 2' plate across its full footprint; the angled steel face leans toward screen
-   center (mirrored p1/p2, like the 17b health plates) and rides on top of that opaque backing. */
-.fr-nameplate {
+/* ============================================================================================
+   THE BLADE: the in-fight HUD (replaces the lacquer plates, name plates, pips and timer plate).
+   Ported from the approved round-5 preview. All sizes are stage units (--sw = stage width / 100,
+   --sh = stage height / 100), set by useStageMetrics, so desktop and phone landscape run the same
+   rules. Text floors are 10px. Markup + effects: src/ui/bladeHud.tsx, bladeFx.ts. Timings are the
+   BLADE_MS module consts in bladeAssets.ts; the CSS-only idle loops below have no gameplay coupling.
+   RG-C5: nothing here depends on a stake, streak, multiplier or payout. Reduced motion: every loop and
+   every one-shot stops (see the .fr-reduced block at the end of this section).
+   ============================================================================================ */
+.fr-blade {
   position: absolute;
-  display: flex;
-  align-items: center;
-  /* Horizontal padding mirrors the cover-plate expansion (pctRectPad 0.7 in the JSX) plus the
-     original 0.6sw inset, so the name text stays ~on its pre-cover position. */
-  padding: 0 calc(var(--sw) * 1.3);
-  background: linear-gradient(180deg, #12121a 0%, #07080c 100%);
-  border: 1px solid rgba(191, 138, 26, 0.5);
-  border-radius: calc(var(--sw) * 0.25);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--fr-steel-1);
-  text-shadow: 0 1px 2px #000;
-  line-height: 1;
-  white-space: nowrap;
-  overflow: hidden;
+  inset: 0;
+  pointer-events: none;
+  --ub: calc(var(--sw) * 0.0375); /* one blade unit: the blade svg is 1000 units drawn 37.5 stage-widths wide */
 }
-/* Leaning steel face — gold hairline (face bg) + dark steel plate (::after inset). Dark so the name
-   reads at full contrast. The lean is mirrored so both plates angle toward the screen center. */
-.fr-nameplate-face {
-  position: absolute;
-  inset: calc(var(--sh) * 0.5) calc(var(--sw) * 0.28);
-  background: linear-gradient(180deg, #c79a2a 0%, #6b5410 100%);
-}
-.fr-nameplate-p1 .fr-nameplate-face {
-  clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
-}
-.fr-nameplate-p2 .fr-nameplate-face {
-  clip-path: polygon(0 0, 93% 0, 100% 100%, 7% 100%);
-}
-.fr-nameplate-face::after {
+.fr-blade.fr-blade-warm { opacity: 0.01; } /* the warm-up mount: painted, effectively invisible */
+.fr-blade::before {
   content: '';
   position: absolute;
-  inset: calc(var(--sw) * 0.1);
-  clip-path: inherit;
-  background: linear-gradient(178deg, #232d3a 0%, #131c28 48%, #0a0e16 100%);
-  box-shadow: inset 0 calc(var(--sh) * 0.12) 0 rgba(217, 246, 255, 0.22),
-    inset 0 calc(var(--sh) * -0.14) 0 rgba(4, 10, 16, 0.55);
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 8, 12, 0.62) 0, rgba(7, 8, 12, 0) 26%);
 }
-.fr-nameplate-name {
-  position: relative;
-  z-index: 1;
-}
-
-/* ---------------- Health bars ---------------- */
-/* RONIN ZERO season restyle: the health bar is a row of LACQUERED ARMOR PLATES with an angled
-   blade cut (fighting-game parallelograms), on a near-black lacquer backing with a gold hairline.
-   The OUTER container stays rectangular + opaque (cover-plate law: it is what hides the baked
-   bar); only the inner segments are angled. */
-.fr-hpbar {
-  position: absolute;
-  display: flex;
-  gap: calc(var(--sw) * 0.22);
-  padding: calc(var(--sw) * 0.14) calc(var(--sw) * 0.22);
-  background: linear-gradient(180deg, #12121a 0%, #07080c 100%);
-  border: calc(var(--sw) * 0.06) solid rgba(191, 138, 26, 0.5);
-  border-radius: calc(var(--sw) * 0.18);
-  box-shadow: inset 0 calc(var(--sh) * 0.15) calc(var(--sh) * 0.3) rgba(0, 0, 0, 0.75), 0 calc(var(--sh) * 0.2) calc(var(--sh) * 0.5) rgba(0, 0, 0, 0.5);
+.fr-blade .a-side { position: absolute; top: 0; width: 50%; height: 30%; }
+.fr-blade .a-p1 { left: 0; }
+.fr-blade .a-p2 { right: 0; }
+/* living ink portrait */
+.fr-blade .a-paint { position: absolute; top: calc(var(--sh) * 1.2); width: calc(var(--sh) * 18); height: calc(var(--sh) * 18); }
+.fr-blade .a-p1 .a-paint { left: calc(var(--sw) * 0.8); }
+.fr-blade .a-p2 .a-paint { right: calc(var(--sw) * 0.8); }
+.fr-blade .a-paint .clip {
+  position: absolute; inset: 0;
+  -webkit-mask: var(--b-blob) center / 100% 100% no-repeat; mask: var(--b-blob) center / 100% 100% no-repeat;
+  background: #e9e3d3 var(--b-wash) center / 160% auto;
   overflow: hidden;
 }
-.fr-hpseg {
-  flex: 1 1 0;
-  position: relative;
-  overflow: hidden;
-  /* Steel-to-glacial blade face + bone specular top edge + dark honed bottom edge. */
-  background: linear-gradient(178deg, #d9f6ff 0%, #29e6ff 22%, #0ea5e9 58%, #085e86 100%);
-  box-shadow: inset 0 calc(var(--sh) * 0.14) 0 rgba(242, 243, 239, 0.5), inset 0 calc(var(--sh) * -0.16) 0 rgba(4, 10, 16, 0.55);
+.fr-blade .a-paint .pfp { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: cover; filter: url(#frInkify); mix-blend-mode: multiply; }
+.fr-blade .a-paint .stain {
+  position: absolute; inset: 0;
+  background: radial-gradient(60% 55% at 60% 62%, rgba(255, 65, 53, 0.95), rgba(190, 20, 20, 0.5) 45%, rgba(255, 65, 53, 0) 72%);
+  mix-blend-mode: multiply; opacity: var(--stain, 0);
 }
-/* Angled plate cut, mirrored per side so both bars lean toward screen center. */
-.fr-hpbar-p1 .fr-hpseg {
-  clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+.fr-blade .a-paint .ash { position: absolute; inset: 0; background: var(--b-ash) center / 120% auto; clip-path: inset(100% 0 0 0); }
+.fr-blade .a-paint .ember {
+  position: absolute; left: -5%; right: -5%; height: 7%; bottom: 0; opacity: 0;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255, 200, 61, 0.95), rgba(255, 65, 53, 0.6) 50%, rgba(255, 65, 53, 0) 75%);
+  filter: blur(calc(var(--sh) * 0.2));
 }
-.fr-hpbar-p2 .fr-hpseg {
-  clip-path: polygon(0 0, 86% 0, 100% 100%, 14% 100%);
+.fr-blade .a-paint .rim {
+  position: absolute; inset: -3%;
+  -webkit-mask: var(--b-blob) center / 100% 100% no-repeat; mask: var(--b-blob) center / 100% 100% no-repeat;
+  background: rgba(7, 8, 12, 0); box-shadow: inset 0 0 calc(var(--sh) * 1.2) rgba(7, 8, 12, 0.85); pointer-events: none;
 }
-/* "lost" = opaque lacquer plate with a faint ember undertone covering the segment. */
-.fr-hpseg-cover {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(14, 9, 11, 0.97), rgba(6, 4, 6, 0.98));
-  box-shadow: inset 0 0 0 1px rgba(255, 65, 53, 0.14);
-  transform: scaleX(1);
-  transform-origin: center;
-  opacity: 1;
-  border-radius: inherit;
+.fr-blade .a-paint.ko .pfp { filter: url(#frInkify) grayscale(1) brightness(0.55); }
+/* name */
+.fr-blade .a-name {
+  position: absolute; top: calc(var(--sh) * 10.6);
+  font-family: 'Yuji Syuku', 'Yu Mincho', serif; font-size: max(11px, calc(var(--sh) * 2.5)); letter-spacing: 0.08em; color: var(--fr-steel-1);
+  text-shadow: 0 0 calc(var(--sh) * 0.6) rgba(7, 8, 12, 0.95), 0 0 calc(var(--sh) * 0.2) #000; white-space: nowrap;
 }
-.fr-hpseg.fr-hp-present .fr-hpseg-cover {
-  opacity: 0;
-  transform: scaleX(0);
+.fr-blade .a-p1 .a-name { left: calc(var(--sw) * 11.2); }
+.fr-blade .a-p2 .a-name { right: calc(var(--sw) * 11.2); }
+.fr-blade .a-name.dead { color: var(--fr-steel-3); }
+/* the blade */
+.fr-blade .a-bladewrap { position: absolute; top: calc(var(--sh) * 2.6); }
+.fr-blade .a-p1 .a-bladewrap { left: calc(var(--sw) * 10.9); }
+.fr-blade .a-p2 .a-bladewrap { right: calc(var(--sw) * 10.9); transform: scaleX(-1); }
+.fr-blade .a-blade { display: block; width: 100%; height: auto; overflow: visible; }
+.fr-blade .a-blade g.seg { transform-box: fill-box; transform-origin: 50% 50%; }
+.fr-blade .a-blade .glint { animation: fr-b-glint 5.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
+@keyframes fr-b-glint { 0%, 62% { transform: translateX(0); } 100% { transform: translateX(1250px); } }
+.fr-blade .a-blade .heat { animation: fr-b-heat 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes fr-b-heat { from { opacity: 0.45; } to { opacity: 1; } }
+/* seals (round wins) */
+.fr-blade .a-seals { --sz: 3.3; --gp: 0.7; position: absolute; top: calc(var(--sh) * 10.4); display: flex; gap: calc(var(--sh) * var(--gp)); }
+.fr-blade .a-seals.n3 { --sz: 3; --gp: 0.55; top: calc(var(--sh) * 10.6); } /* first to 3: three smaller seals clear the bowl */
+.fr-blade .a-p1 .a-seals { left: calc(var(--sw) * 41); }
+.fr-blade .a-p2 .a-seals { right: calc(var(--sw) * 41); flex-direction: row-reverse; }
+.fr-blade .seal { width: calc(var(--sh) * var(--sz)); height: calc(var(--sh) * var(--sz)); border-radius: 12%; position: relative; }
+.fr-blade .seal.empty { border: max(1px, calc(var(--sh) * 0.18)) dashed rgba(242, 243, 239, 0.42); background: rgba(7, 8, 12, 0.35); }
+.fr-blade .seal.won {
+  background: var(--fr-danger); -webkit-mask: var(--b-grain) center / 220% auto; mask: var(--b-grain) center / 220% auto;
+  display: grid; place-items: center; font: 400 calc(var(--sh) * var(--sz) * 0.76) / 1 'Yuji Syuku', serif; color: var(--fr-steel-1);
+  box-shadow: inset 0 0 0 calc(var(--sh) * 0.25) var(--fr-steel-1);
 }
-.fr-hpseg.fr-hp-collapsing .fr-hpseg-cover {
-  /* Eased drain (was 300ms ease-in): the dark cover bleeds across the lost segment in ~260ms with
-     an ease-out settle, so the bar visibly loses the segment instead of popping to empty. */
-  animation: fr-hp-collapse 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.fr-blade .seal.fr-seal-pop { animation: fr-b-seal 170ms cubic-bezier(0.55, 0, 1, 1) 1 both; }
+@keyframes fr-b-seal { 0% { opacity: 0; transform: scale(2.3) rotate(-6deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+/* THE BIG SEAL FLIGHT (src/ui/sealFlight.tsx; timings = BLADE_MS.SEAL_*, sizes = sealFlightConsts.ts). A big 勝 seal slams in at the stage centre,
+   rests and flies onto the winner's next empty tally slot; the small seal then LANDS there (a thump, not the stamp-in). The fly layer sits above the
+   banners (40) and below the comic cards (60), is pointer-events: none and never takes focus. Only transform and opacity animate; will-change exists
+   only while the flight is mounted. Reduced motion: the big seal only fades; the landing is a fade-in. */
+.fr-blade .a-flyhost { position: absolute; inset: 0; z-index: 44; pointer-events: none; }
+.fr-blade .a-flight { position: absolute; inset: 0; }
+.fr-blade .a-flyshade { position: absolute; inset: 0; background: #07080c; opacity: 0; will-change: opacity; }
+.fr-blade .a-flysplash {
+  position: absolute; left: 50%; top: 46%; width: calc(var(--sh) * 58); height: calc(var(--sh) * 58); margin: calc(var(--sh) * -29) 0 0 calc(var(--sh) * -29);
+  background: center / contain no-repeat; opacity: 0; filter: brightness(0.6); will-change: transform, opacity;
 }
-.fr-hpseg.fr-hp-flashing .fr-hpseg-flash {
-  /* Single eased flash bleed (was a 2x hard strobe): the segment whites out then fades smoothly,
-     matching the resolve beat's smoothness language. */
-  animation: fr-hp-flash 240ms ease-out 1;
+.fr-blade .a-bigseal {
+  position: absolute; left: 50%; top: 46%; width: calc(var(--sh) * 30); height: calc(var(--sh) * 30); margin: calc(var(--sh) * -15) 0 0 calc(var(--sh) * -15);
+  background: var(--fr-danger); -webkit-mask: var(--b-grain) center / 160% auto; mask: var(--b-grain) center / 160% auto;
+  box-shadow: inset 0 0 0 calc(var(--sh) * 1.2) var(--fr-steel-1); border-radius: 6%;
+  display: grid; place-items: center; font: 400 calc(var(--sh) * 21) / 1 'Yuji Syuku', serif; color: var(--fr-steel-1);
+  opacity: 0; will-change: transform, opacity;
 }
-.fr-hpseg-flash {
-  position: absolute;
-  inset: 0;
-  background: #ffffff;
-  opacity: 0;
-  border-radius: inherit;
-  pointer-events: none;
+.fr-blade .seal.fr-seal-land { animation: fr-b-seal-land 130ms ease-out 1 both; }
+@keyframes fr-b-seal-land { 0% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.fr-reduced .fr-blade .seal.fr-seal-land { animation: fr-b-seal-fade 160ms linear 1 both !important; }
+@keyframes fr-b-seal-fade { 0% { opacity: 0; } 100% { opacity: 1; } }
+.fr-reduced .fr-blade .a-flysplash { display: none; }
+.fr-blade .a-cap {
+  position: absolute; top: calc(var(--sh) * 14.6); font: 700 max(10px, calc(var(--sh) * 1.75)) 'Space Grotesk', sans-serif; letter-spacing: 0.26em;
+  color: var(--fr-danger); text-shadow: 0 0 calc(var(--sh) * 0.5) rgba(7, 8, 12, 0.95); white-space: nowrap;
 }
-@keyframes fr-hp-flash {
-  0% { opacity: 0.85; }
-  100% { opacity: 0; }
+.fr-blade .a-p1 .a-cap { left: calc(var(--sw) * 11.2); }
+.fr-blade .a-p2 .a-cap { right: calc(var(--sw) * 11.2); }
+.fr-blade .a-cap.gold { color: var(--fr-gold); }
+/* wards: the enemy's shield buffer as gold rings on the blade (the aria-label lives on .fr-shieldpips) */
+.fr-shieldpips, .fr-shieldpips-warm { position: absolute; inset: 0; pointer-events: none; }
+.fr-shieldpip, .fr-blade .a-ward {
+  position: absolute; top: 11.25%; height: 72.5%; border-radius: 36% / 8%;
+  border: max(1px, calc(var(--sw) * 0.05)) dashed rgba(255, 200, 61, 0.38); background: rgba(7, 8, 12, 0.3);
 }
-@keyframes fr-hp-collapse {
-  0% { transform: scaleX(0); opacity: 0; }
-  100% { transform: scaleX(1); opacity: 1; }
+.fr-shieldpip-filled, .fr-blade .a-ward-filled {
+  border: 0; background: linear-gradient(180deg, #fff1bf, #ffc83d 50%, #b8860b);
+  box-shadow: 0 0 0 max(1px, calc(var(--sw) * 0.05)) #5a3d05;
+  animation: fr-b-ward-seat 220ms cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
-/* last remaining segment: red pulse ~2Hz */
-.fr-hpseg.fr-hp-critical .fr-hpseg-crit {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(ellipse at center, rgba(255, 65, 53, 0.7), rgba(255, 65, 53, 0.1));
-  mix-blend-mode: screen;
-  animation: fr-hp-crit 500ms ease-in-out infinite;
-  pointer-events: none;
+@keyframes fr-b-ward-seat { from { opacity: 0; transform: translateY(calc(var(--ub) * -14)); } to { opacity: 1; transform: translateY(0); } }
+.fr-shieldpip-falling { animation: fr-b-ward-fall 820ms cubic-bezier(0.4, 0, 0.9, 0.6) 1 forwards; }
+@keyframes fr-b-ward-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  20% { opacity: 1; transform: translate(calc(var(--ub) * -6), calc(var(--ub) * -14)) rotate(-30deg); }
+  100% { opacity: 0; transform: translate(calc(var(--ub) * -30), calc(var(--ub) * 190)) rotate(-200deg); }
 }
-@keyframes fr-hp-crit {
-  0%, 100% { opacity: 0.15; }
-  50% { opacity: 0.85; }
+/* incense clock */
+.fr-blade .a-clock { position: absolute; left: 50%; top: 0; width: calc(var(--sh) * 12); margin-left: calc(var(--sh) * -6); height: calc(var(--sh) * 22); }
+.fr-blade .a-stickwrap { position: absolute; left: 50%; bottom: calc(var(--sh) * 12.2); width: calc(var(--sh) * 0.9); margin-left: calc(var(--sh) * -0.45); height: calc(var(--sh) * 6.2); }
+.fr-blade .a-stick {
+  position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(var(--b, 1)); transition: transform 1000ms linear;
+  background: linear-gradient(90deg, #4a3a22, #8a6f40 45%, #3a2c18); border-radius: 1px; box-shadow: 0 0 calc(var(--sh) * 0.3) rgba(0, 0, 0, 0.8);
 }
+.fr-blade .a-fire { position: absolute; left: 0; right: 0; bottom: 0; height: 0; transform: translateY(calc(var(--b, 1) * var(--sh) * -6.2)); transition: transform 1000ms linear; }
+.fr-blade .a-clock.relit .a-stick, .fr-blade .a-clock.relit .a-fire { transition: none; }
+.fr-blade .a-ember {
+  position: absolute; left: 50%; bottom: 0; width: calc(var(--sh) * 3.4); height: calc(var(--sh) * 3.4); margin: 0 0 calc(var(--sh) * -1.7) calc(var(--sh) * -1.7); border-radius: 50%;
+  background: radial-gradient(circle, #fff3c4 0, var(--fr-gold) 18%, rgba(255, 120, 40, 0.55) 40%, rgba(255, 65, 53, 0) 70%); animation: fr-b-ember 2.4s ease-in-out infinite alternate;
+}
+@keyframes fr-b-ember { from { opacity: 0.7; transform: scale(0.85); } to { opacity: 1; transform: scale(1.08); } }
+.fr-blade .a-smoke {
+  position: absolute; left: 50%; bottom: 0; width: calc(var(--sh) * 4.4); height: calc(var(--sh) * 6.5); margin-left: calc(var(--sh) * -2.2);
+  background: var(--b-smoke) center bottom / contain no-repeat; opacity: 0; animation: fr-b-smoke 3.6s linear infinite; transform-origin: 50% 100%;
+}
+.fr-blade .a-smoke.s2 { animation-delay: -1.8s; }
+@keyframes fr-b-smoke { 0% { opacity: 0; transform: translateY(0) scale(0.7, 0.6); } 20% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(calc(var(--sh) * -3)) scale(1.15, 1.2); } }
+.fr-blade .a-clock.danger .a-ember {
+  background: radial-gradient(circle, #ffd7cf 0, var(--fr-danger) 22%, rgba(255, 65, 53, 0.55) 45%, rgba(255, 65, 53, 0) 72%);
+  width: calc(var(--sh) * 4.6); height: calc(var(--sh) * 4.6); margin: 0 0 calc(var(--sh) * -2.3) calc(var(--sh) * -2.3);
+}
+.fr-blade .a-clock.danger .a-smoke { filter: sepia(1) saturate(6) hue-rotate(-45deg) brightness(0.85); }
+.fr-blade .a-bowl {
+  position: absolute; left: 50%; bottom: calc(var(--sh) * 6.6); width: calc(var(--sh) * 9.6); height: calc(var(--sh) * 5.8); margin-left: calc(var(--sh) * -4.8);
+  border-radius: 12% 12% 48% 48% / 18% 18% 82% 82%; background: radial-gradient(120% 90% at 40% 10%, #3a3022, #15120d 60%, #07080c);
+  box-shadow: inset 0 calc(var(--sh) * 0.35) 0 var(--fr-gold-deep), 0 calc(var(--sh) * 0.4) calc(var(--sh) * 1) rgba(0, 0, 0, 0.7); display: grid; place-items: center;
+}
+.fr-blade .a-clock.danger .a-bowl { animation: fr-b-dangerRim 0.5s ease-in-out infinite alternate; }
+@keyframes fr-b-dangerRim {
+  from { box-shadow: inset 0 calc(var(--sh) * 0.35) 0 var(--fr-gold-deep), 0 0 calc(var(--sh) * 0.5) rgba(255, 65, 53, 0.2); }
+  to { box-shadow: inset 0 calc(var(--sh) * 0.35) 0 var(--fr-danger), 0 0 calc(var(--sh) * 2) rgba(255, 65, 53, 0.75); }
+}
+.fr-blade .a-num {
+  font: 700 calc(var(--sh) * 4.1) / 1 'JetBrains Mono', monospace; color: var(--fr-steel-1); margin-top: calc(var(--sh) * 0.6);
+  text-shadow: 0 0 calc(var(--sh) * 0.6) rgba(0, 0, 0, 0.9); font-variant-numeric: tabular-nums;
+}
+.fr-blade .a-clock.danger .a-num { color: var(--fr-danger); }
+.fr-blade .a-round {
+  position: absolute; left: -100%; right: -100%; bottom: calc(var(--sh) * 3.7); text-align: center; font: 700 max(10px, calc(var(--sh) * 1.6)) 'Space Grotesk', sans-serif;
+  letter-spacing: 0.3em; color: var(--fr-steel-1); text-shadow: 0 0 calc(var(--sh) * 0.5) #000; white-space: nowrap;
+}
+.fr-blade .a-round.red { color: var(--fr-danger); }
+.fr-blade .a-pay, .fr-blade .a-hint {
+  position: absolute; left: -300%; right: -300%; text-align: center; white-space: nowrap; text-shadow: 0 0 calc(var(--sh) * 0.5) #000, 0 0 calc(var(--sh) * 0.2) #000;
+  transition: opacity 100ms linear;
+}
+.fr-blade .a-pay { bottom: calc(var(--sh) * 1.2); font: 500 max(10px, calc(var(--sh) * 1.45)) 'Space Grotesk', sans-serif; letter-spacing: 0.18em; color: var(--fr-steel-2); }
+.fr-blade .a-hint {
+  top: calc(var(--sh) * 22.6 + var(--i, 0) * max(13px, calc(var(--sh) * 1.9))); font: 500 max(10px, calc(var(--sh) * 1.25)) 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--fr-ice);
+}
+.fr-blade .a-hint.fr-guard-hint { color: var(--fr-ice-1, #7fd4ff); }
+/* the card is up: the payout + hints step aside (the card's folder tab sits where they are) */
+.fr-stage.fr-card-on .fr-blade .a-pay, .fr-stage.fr-card-on .fr-blade .a-hint { opacity: 0; }
+/* K.O. ink tide */
+.fr-blade .a-fxhost { position: absolute; inset: 0; overflow: hidden; }
+.fr-blade .a-tide { position: absolute; top: -5%; height: 110%; width: 70%; background: var(--b-tide) right center / 100% 100% no-repeat; }
+/* reduced motion: every loop and one-shot stops; the K.O. ash and tide fade (see bladeFx.ts) */
+.fr-reduced .fr-blade *, .fr-reduced .fr-blade *::before, .fr-reduced .fr-blade *::after { animation: none !important; transition: none !important; }
+.fr-reduced .fr-blade .a-smoke { opacity: 0.35; transform: translateY(calc(var(--sh) * -1)); }
 
-/* ---------------- Pips ---------------- */
-.fr-pips {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  /* COVER strip: a near-opaque glass strip over the baked icy pip strip's footprint (the row is
-     expanded past the CAL box via pctRectPad in the JSX); the drawn pip dots render on top, so
-     the baked pips never double-chrome behind them. Horizontal padding mirrors the 0.6 expansion
-     so the dots stay ~on their pre-cover positions. */
-  padding: 0 calc(var(--sw) * 0.6);
-  background: var(--fr-plate-cover);
-  border: calc(var(--sw) * 0.06) solid var(--fr-plate-edge);
-  border-radius: calc(var(--sw) * 0.25);
-}
-/* Round pips as HINOMARU discs (Ronin Zero season): empty = coal disc with a bone brush ring;
-   won = the rising-sun blood disc with a thin gold rim. */
-.fr-pip {
-  border-radius: 50%;
-  border: calc(var(--sw) * 0.1) solid rgba(242, 243, 239, 0.35);
-  background: radial-gradient(circle at 42% 38%, #16181f, #0a0b10 70%);
-  transition: transform 200ms ease;
-}
-.fr-pip.fr-pip-won {
-  background: radial-gradient(circle at 38% 34%, #ff8a7a 0%, #ff4135 52%, #8f1010 100%);
-  border-color: rgba(255, 200, 61, 0.85);
-  box-shadow: 0 0 calc(var(--sw) * 0.5) rgba(255, 65, 53, 0.7), inset 0 calc(var(--sh) * 0.1) 0 rgba(255, 255, 255, 0.25);
-}
-.fr-pip.fr-pip-pop {
-  animation: fr-pip-pop 200ms ease-out;
-}
-@keyframes fr-pip-pop {
-  0% { transform: scale(1.6); }
-  100% { transform: scale(1); }
-}
 
-/* ---------------- Timer plate (RONIN ZERO lacquer-blade language, phase 19) ---------------- */
-/* Cover-plate law: the OUTER rect is a FULLY-OPAQUE lacquer backing (alpha 1.0) that masks the baked
-   '03' completely; the angled steel blade + gold hairline are inner faces, so the chamfer corners
-   reveal lacquer, never the baked art. Same pattern as the 17b health plates. */
-.fr-timer {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(180deg, #12121a 0%, #07080c 100%);
-  border: calc(var(--sw) * 0.08) solid rgba(191, 138, 26, 0.55);
-  border-radius: calc(var(--sw) * 0.3);
-  box-shadow: 0 0 calc(var(--sw) * 0.6) rgba(0, 0, 0, 0.6) inset,
-    0 calc(var(--sh) * 0.2) calc(var(--sh) * 0.4) rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-/* Bladed steel plate clipped inside the opaque rect. The face carries the gold hairline (its bg),
-   the ::after is the dark steel plate inset by the hairline width so the gold reads as a thin frame.
-   Dark steel (not the bright health-bar cyan) so the bone digit stays high-contrast. */
-.fr-timer-face {
-  position: absolute;
-  inset: calc(var(--sh) * 0.7) calc(var(--sw) * 0.5);
-  clip-path: polygon(16% 0, 84% 0, 100% 50%, 84% 100%, 16% 100%, 0 50%);
-  background: linear-gradient(180deg, #c79a2a 0%, #6b5410 100%);
-}
-.fr-timer-face::after {
-  content: '';
-  position: absolute;
-  inset: calc(var(--sw) * 0.12);
-  clip-path: inherit;
-  background: linear-gradient(178deg, #2b3644 0%, #172230 46%, #0a0f18 100%);
-  box-shadow: inset 0 calc(var(--sh) * 0.14) 0 rgba(217, 246, 255, 0.35),
-    inset 0 calc(var(--sh) * -0.16) 0 rgba(4, 10, 16, 0.6);
-}
-.fr-timer-digit {
-  position: relative;
-  z-index: 1;
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--fr-steel-1);
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 calc(var(--sw) * 0.3) rgba(41, 230, 255, 0.45);
-}
-/* Danger (<=2s): the blade goes blood, framing the pulsing red digit. The digit pulse + its
-   reduced-motion gate below are UNCHANGED (functionally identical to pre-phase-19). */
-.fr-timer.fr-timer-danger {
-  border-color: rgba(255, 65, 53, 0.6);
-}
-.fr-timer.fr-timer-danger .fr-timer-face {
-  background: linear-gradient(180deg, #9a1414 0%, #4a0808 100%);
-}
-.fr-timer.fr-timer-danger .fr-timer-face::after {
-  background: linear-gradient(178deg, #3a1416 0%, #240a0c 46%, #120406 100%);
-}
-.fr-timer.fr-timer-danger .fr-timer-digit {
-  color: transparent;
-  background: linear-gradient(180deg, #ffb3ae 0%, #ff4135 45%, #a3140c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: fr-timer-pulse 500ms ease-in-out infinite;
-}
-@keyframes fr-timer-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.08); }
-}
-
-/* ---------------- Portraits (RONIN ZERO lacquer-blade frame, phase 21) ---------------- */
-/* The FRAME is a FULLY-OPAQUE lacquer disc (cover-plate law: masks the baked gold portrait ring on
-   the cathedral across its full footprint) carrying a gold hairline ring + a thin blood accent, in
-   the 17b lacquer-blade language. The head window (.fr-portrait) sits centered on top; the ring
-   band between them shows the lacquer + gold. Same drawn frame on every arena. */
-.fr-portrait-frame {
-  position: absolute;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  /* Opaque lacquer base — radial sheen top-left, deepening to near-black at the rim. */
-  background: radial-gradient(circle at 38% 32%, #1b1f2a 0%, #10131b 52%, #07080c 100%);
-  /* Ring stack, outer -> inner: drop, blood accent hairline, lacquer band, gold hairline, inner lip. */
-  box-shadow: 0 calc(var(--sh) * 0.22) calc(var(--sw) * 0.55) rgba(0, 0, 0, 0.62),
-    inset 0 0 0 calc(var(--sw) * 0.05) rgba(255, 65, 53, 0.42),
-    inset 0 0 0 calc(var(--sw) * 0.14) #0a0c12,
-    inset 0 0 0 calc(var(--sw) * 0.26) rgba(199, 154, 42, 0.95),
-    inset 0 0 0 calc(var(--sw) * 0.4) #0d0f15;
-}
-.fr-portrait {
+/* ============================================================================================
+   THE COMIC-CON VS CARD: an overlay card, never a takeover. Markup + timeline: src/ui/vsCard.tsx,
+   timings: src/ui/vsCardConsts.ts (PANEL). It is a SIBLING of the stage (the K.O. stage zoom and
+   shake do not carry it) laid over the exact stage box, aria-hidden and pointer-events: none, so it
+   can never take focus or block a pick. Only transform, opacity and clip-path animate; will-change
+   is set only while a card is live. RG-C5: identical for every K.O., whoever wins, whatever the
+   stake; no money copy. Reduced motion: the card only fades (see vsCard.tsx), the speed lines do
+   not stream, nothing shakes.
+   ============================================================================================ */
+.fr-vs-layer {
   position: absolute;
   left: 50%;
   top: 50%;
-  border-radius: 50%;
+  --lw: min(100vw, calc(100vh * var(--stage-ar, 1.79167)));
+  --lh: min(100vh, calc(100vw / var(--stage-ar, 1.79167)));
+  width: var(--lw);
+  height: var(--lh);
+  transform: translate(-50%, -50%);
+  --sw: calc(var(--lw) / 100);
+  --sh: calc(var(--lh) / 100);
+  --cw: calc(var(--sh) * 112); /* the card width: 112 stage heights on a desktop stage... */
+  z-index: 60; /* above the banners (40) and the overlays (50), below the rotate curtain (100) */
+  pointer-events: none;
   overflow: hidden;
-  background: #07080c;
-  /* Subtle dark inner rim so the head edge reads clean against the gold hairline (no cyan — the
-     season palette is gold + lacquer + blood only). */
-  box-shadow: inset 0 0 0 calc(var(--sw) * 0.05) rgba(0, 0, 0, 0.55),
-    inset 0 calc(var(--sh) * 0.16) calc(var(--sw) * 0.3) rgba(0, 0, 0, 0.4);
 }
-.fr-portrait img {
-  position: absolute;
+@media (max-height: 500px) {
+  .fr-vs-layer { --cw: calc(var(--sh) * 118); } /* ...a touch larger on a phone-landscape stage */
 }
+.fr-vs-card { position: absolute; inset: 0; pointer-events: none; }
+.fr-vs-card .pdim { position: absolute; inset: 0; background: var(--fr-base); opacity: 0; }
+.fr-vs-card .pcard { position: absolute; left: 50%; top: 54%; width: var(--cw); aspect-ratio: 1000 / 600; margin: calc(var(--cw) * -0.3) 0 0 calc(var(--cw) * -0.5); opacity: 0; }
+.fr-vs-card.warm .pcard { opacity: 0.02; }
+.fr-vs-card.live .pcard, .fr-vs-card.live .pshake, .fr-vs-card.live .pstrip, .fr-vs-card.live .prays, .fr-vs-card.live .pface, .fr-vs-card.live .phead { will-change: transform, opacity; }
+.fr-vs-card .pshake { position: absolute; inset: 0; }
+.fr-vs-card .pframe { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fr-vs-card .ptab {
+  position: absolute; left: 3.9%; top: 3.2%; width: 29%; height: 5.7%; display: flex; align-items: center;
+  font: 700 max(10px, calc(var(--cw) * 0.0215)) 'Space Grotesk', sans-serif; letter-spacing: 0.26em; color: var(--fr-gold); white-space: nowrap;
+}
+.fr-vs-card .pwin { position: absolute; left: 4.4%; top: 13%; width: 91.2%; height: 60.33%; overflow: hidden; background: var(--fr-base); }
+.fr-vs-card .pstrip { position: absolute; inset: 0; }
+.fr-vs-card .pstrip.p1 { --c0: #01142b; --c1: #0a56a6; --c2: #1fb8ff; --c3: #e6fcff; --glow: #29e6ff; }
+.fr-vs-card .pstrip.p2 { --c0: #2b0504; --c1: #b3150c; --c2: #ff6a1a; --c3: #ffe27a; --glow: #ff7a2a; }
+.fr-vs-card .pstrip.top { --mid: 23%; }
+.fr-vs-card .pstrip.bot { --mid: 77%; }
+.fr-vs-card .pbg {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, var(--c0) calc(var(--mid) - 42%), var(--c1) calc(var(--mid) - 24%), var(--c2) calc(var(--mid) - 7%), var(--c3) var(--mid), var(--c2) calc(var(--mid) + 7%), var(--c1) calc(var(--mid) + 24%), var(--c0) calc(var(--mid) + 42%));
+}
+.fr-vs-card .prays { position: absolute; left: 0; top: 0; width: 200%; height: 100%; background-repeat: repeat-x; background-size: 50% 100%; }
+.fr-vs-card .pvig { position: absolute; inset: 0; background: radial-gradient(110% 120% at 50% var(--mid), rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.6) 100%); }
+.fr-vs-card .phalf {
+  position: absolute; inset: 0; opacity: 0.55; mix-blend-mode: multiply;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.55) 0 1.1px, rgba(0, 0, 0, 0) 1.7px) 0 0 / 6px 6px;
+  -webkit-mask: linear-gradient(90deg, #000 0, rgba(0, 0, 0, 0) 46%); mask: linear-gradient(90deg, #000 0, rgba(0, 0, 0, 0) 46%);
+}
+.fr-vs-card .pstrip.p2 .phalf { -webkit-mask: linear-gradient(270deg, #000 0, rgba(0, 0, 0, 0) 46%); mask: linear-gradient(270deg, #000 0, rgba(0, 0, 0, 0) 46%); }
+.fr-vs-card .pface { position: absolute; aspect-ratio: 1; } /* width is set inline from FACE_W * FACE_FIT (vsCardConsts) */
+.fr-vs-card .pface img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 calc(var(--cw) * 0.014) var(--glow)); }
+/* a missing crop: the keyed cutout, head-first (the card still renders) */
+.fr-vs-card .pface img.fb { object-fit: cover; object-position: 50% 0; transform: scale(2.1); transform-origin: 50% 6%; }
+.fr-vs-card .pstrip.lose .pbg { filter: saturate(0.6) brightness(0.72); }
+.fr-vs-card .pstrip.lose .prays { opacity: 0.55; }
+.fr-vs-card .pstrip.lose .pface img { filter: grayscale(0.92) brightness(0.6) contrast(1.15); transform: rotate(-6deg); transform-origin: 50% 70%; }
+.fr-vs-card .pslashw { position: absolute; left: -10%; width: 120%; top: var(--sy); height: 3.2%; margin-top: -1.6%; transform: rotate(var(--sa)); }
+.fr-vs-card .pslash { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 22%, #fff 78%, rgba(255, 255, 255, 0)); box-shadow: 0 0 calc(var(--cw) * 0.012) rgba(255, 255, 255, 0.9); }
+.fr-vs-card .phead { position: absolute; left: 3%; right: 3%; top: 74%; height: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.fr-vs-card .phead .t {
+  font-family: 'Anton', 'Impact', sans-serif; font-size: calc(var(--cw) * var(--k, 0.06)); line-height: 1; white-space: nowrap; text-transform: uppercase; color: #fff;
+  transform: skewX(-9deg); display: flex; align-items: baseline; gap: 0.32em; letter-spacing: 0.015em;
+}
+.fr-vs-card .phead .t span { -webkit-text-stroke: calc(var(--cw) * 0.0072) var(--oc); paint-order: stroke fill; text-shadow: calc(var(--cw) * 0.0055) calc(var(--cw) * 0.0065) 0 #000; }
+.fr-vs-card .phead .n1 { --oc: #1fb8ff; }
+.fr-vs-card .phead .n2 { --oc: #ff5a1f; }
+.fr-vs-card .phead .vs { --oc: #07080c; color: var(--fr-gold); font-size: 1.3em; }
+.fr-vs-card .phead .psub {
+  margin-top: calc(var(--cw) * 0.006); font: 700 max(10px, calc(var(--cw) * 0.0215)) 'Space Grotesk', sans-serif; letter-spacing: 0.3em; color: var(--fr-gold); white-space: nowrap; text-shadow: 0 0 calc(var(--cw) * 0.006) #000;
+}
+.fr-vs-card .phead.ko { top: 51%; height: 46%; display: block; left: 0; right: 0; }
+.fr-vs-card .phead.ko .t { position: absolute; right: 4.5%; top: 0; font-size: calc(var(--cw) * 0.205); transform: rotate(-4deg) skewX(-9deg); gap: 0; }
+.fr-vs-card .phead.ko .t span { color: #fff; --oc: #ff4135; -webkit-text-stroke-width: calc(var(--cw) * 0.0115); text-shadow: calc(var(--cw) * 0.009) calc(var(--cw) * 0.011) 0 #000; }
+.fr-vs-card .phead.ko.vic .t { font-size: calc(var(--cw) * 0.138); letter-spacing: 0.02em; } /* the K.O. layout (word right, line left) with a longer word: it stays clear of the loser's face */
+.fr-vs-card .phead.ko.vic .t span { --oc: #ffb02e; }
+.fr-vs-card .phead.ko.vic .psub { letter-spacing: 0.2em; }
+/* DEFEAT (the player lost the match, Tim 2026-10-14): the same card in a cooler steel treatment instead of gold: ink-steel frame, steel outline on the word, steel rule under the
+   line. Colour only: the timeline, the motion and the length are the VICTORY card's (RG-C5). */
+.fr-vs-card .pcard[data-tone='defeat'] .pframe stop:nth-child(1) { stop-color: #e4eaf2; }
+.fr-vs-card .pcard[data-tone='defeat'] .pframe stop:nth-child(2) { stop-color: #8d9db3; }
+.fr-vs-card .pcard[data-tone='defeat'] .pframe stop:nth-child(3) { stop-color: #3f4d62; }
+.fr-vs-card .pcard[data-tone='defeat'] .ptab { color: #b9c6d8; }
+.fr-vs-card .phead.ko.vic.def .t span { --oc: #5f7898; }
+.fr-vs-card .phead.ko.vic.def .psub { border-bottom-color: #8d9db3; }
+.fr-vs-card .phead.ko .psub {
+  position: absolute; left: 5.5%; bottom: 17%; margin: 0; font-size: max(11px, calc(var(--cw) * 0.0245)); letter-spacing: 0.24em; color: var(--fr-steel-1);
+  padding-bottom: calc(var(--cw) * 0.008); border-bottom: calc(var(--cw) * 0.0045) solid var(--fr-gold);
+}
+/* FINISH (kind 'finish'): the card is the same family at 76 % of the size and sits higher, so it clears the pick bar (it appears while the player is choosing):
+   on a desktop stage it spans ~21 % to ~72 % of the stage height, the pick bar starts at ~77 %; on a phone ~21 % to ~67 %, the pick bar's hint line starts at ~68 %. The slam is the whole card (vsCard.tsx), the stage does the shaking. */
+.fr-vs-card.fin { --cw: calc(var(--sh) * 85); }
+.fr-vs-card.fin .pcard { top: 46.5%; }
+/* phone landscape: the pick bar is sized from the stage WIDTH (floored at 1 px units), so it is taller against the stage height there: a smaller card, a touch higher */
+@media (max-height: 500px) { .fr-vs-card.fin { --cw: calc(var(--sh) * 78); } .fr-vs-card.fin .pcard { top: 43.5%; } }
+.fr-vs-card .phead.ko.fin .psub { max-width: 44%; white-space: normal; line-height: 1.3; }
+/* FINISH (kind 'finish'): the K.O. layout (headline right, line left) with a two-line headline, "FINISH" over "HIM!" / "HER!". */
+.fr-vs-card .phead.ko.fin .t { flex-direction: column; align-items: flex-end; font-size: calc(var(--cw) * 0.2); line-height: 0.84; top: -2%; }
+.fr-vs-card .phead.ko.fin .t .l1 { font-size: 0.56em; --oc: #ffb02e; letter-spacing: 0.05em; }
 
 /* ---------------- Banners ---------------- */
 .fr-banner-layer {
@@ -549,9 +583,6 @@
   letter-spacing: 0.08em;
   color: var(--fr-ice);
   line-height: 1;
-}
-.fr-reveal-plate .fr-move-icon {
-  color: var(--fr-steel-1);
 }
 
 /* ---------------- Effects: sparks, flares, clash ---------------- */
@@ -667,7 +698,7 @@
 .fr-hits-counter {
   position: absolute;
   left: 50%;
-  top: 22%;
+  top: 30%; /* was 22%: the BLADE clock column (round label, payout line, hints) now runs down to ~28% */
   transform: translate(-50%, -50%);
   font-family: 'JetBrains Mono', monospace;
   font-weight: 800;
@@ -919,10 +950,7 @@
   50% { opacity: 1; }
 }
 .fr-reduced .fr-press,
-.fr-reduced .fr-fighter-breathe,
-.fr-reduced .fr-timer.fr-timer-danger .fr-timer-digit,
-.fr-reduced .fr-hpseg.fr-hp-critical .fr-hpseg-crit,
-.fr-reduced .fr-pip.fr-pip-pop {
+.fr-reduced .fr-fighter-breathe {
   animation: none;
 }
 
@@ -1096,194 +1124,391 @@
   letter-spacing: 0.14em;
 }
 
-/* ---------------- Pick controls ---------------- */
+/* ---------------- Pick controls (the pick menu: src/ui/pickMenu.tsx; timings = PICK_MS in pickMenuConsts.ts) ----------------
+   Tim, 2026-10-14: round ink discs with a gold rim, the move name under each, the glyph = the COMBAT MOVE, a gold coin on
+   the rim = the rock / scissors / paper sign. Everything is sized in --pu = max(1px, --sw * 0.1): 1px on a phone stage,
+   1.92px at 1920, so desktop and phone landscape are the same code. Only transform, opacity and clip-path ever animate. */
 .fr-pickbar {
+  --pu: max(1px, calc(var(--sw) * 0.1));
   position: absolute;
   left: 50%;
-  bottom: calc(var(--sh) * 3);
+  bottom: calc(var(--pu) * 6);
   transform: translateX(-50%);
   z-index: 45;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--sh) * 1);
-  width: 100%;
-  padding: 0 calc(var(--sw) * 2);
 }
-.fr-legend {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--sw) * 0.5);
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 600;
-  font-size: calc(var(--sw) * 0.95);
-  letter-spacing: 0.08em;
-  color: var(--fr-steel-2);
-  background: rgba(7, 8, 12, 0.7);
-  border: 1px solid rgba(41, 230, 255, 0.18);
-  border-radius: calc(var(--sw) * 0.3);
-  padding: calc(var(--sh) * 0.35) calc(var(--sw) * 0.9);
-}
-.fr-legend b {
-  color: var(--fr-ice);
-}
-.fr-legend .fr-arrow {
-  color: var(--fr-gold);
-}
-.fr-picks {
-  display: flex;
-  gap: max(8px, calc(var(--sw) * 1.2));
-  justify-content: center;
-  /* `stretch`, not `flex-end`: once the tip font hits its legibility floor on a phone the three tips
-     wrap to different line counts (BLOCK's wraps to 3), and bottom-aligning unequal cards made the
-     BLOCK plate visibly jut upward out of the row. Screenshot-caught, not gate-caught — the geometry
-     measured fine. Inert on desktop, where all three cards already come out the same height. */
-  align-items: stretch;
-  width: 100%;
-}
-/* Pick buttons (RONIN ZERO lacquer-blade language, phase 19). NOT over baked HUD art, so the plate
-   itself may be clipped — but the LOCKED tag sits ABOVE the button, so the blade lives on the ::before
-   (gold hairline) + ::after (dark steel plate) pseudos and the button box stays unclipped. Behavior
-   classes (fr-pick-chosen / fr-pick-dim), the >=44px hit target and the icon/label/tip structure are
-   all unchanged; only the skin moves to the 17b family. Hover/chosen glows use filter drop-shadow so
-   they follow the bladed silhouette (a clipped box-shadow would be cut off). */
-/* PHASE 283 — LEGIBILITY FLOORS ON THE PICK CONTROLS.
-   Every size in this file derives from --sw (stage width / 100), and .fr-stage is deliberately locked
-   to the ARENA ART's aspect (2816/1536) so the background never crops. The consequence, MEASURED on
-   the production build: a 393x852 portrait phone gets a 393x214 stage, so --sw is 3.93px and the fight
-   controls render at 3-5px type — the STRIKE label at 5.31px, the RPS badge at 3.38px, its glyph at
-   4.52px. Unreadable, and the RPS icons might as well not be there.
-   The stage aspect is NOT the thing to change (that is what fixed Tim's "backgrounds are getting
-   cropped" report). Instead the CONTROLS decouple from the stage below a legible minimum.
-   `max(floor, fluid)` is chosen precisely so the floors are INERT above phone sizes: at desktop
-   --sw = 14.4px every fluid value already exceeds its floor, so the desktop layout is unchanged. */
-.fr-pick {
+.pk {
   position: relative;
-  flex: 1 1 0;
-  max-width: max(104px, calc(var(--sw) * 15));
-  min-width: 0;
+  padding-top: calc(var(--pu) * 30); /* the tag / status zone */
+}
+.pk-row {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: max(3px, calc(var(--sh) * 0.5));
-  padding: max(6px, calc(var(--sh) * 1)) max(8px, calc(var(--sw) * 0.9)) max(8px, calc(var(--sh) * 1.4));
+  gap: calc(var(--pu) * 12);
+}
+.pk-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--fr-bone, #f2f3ef);
   cursor: pointer;
-  background: transparent;
-  border: none;
-  color: var(--fr-steel-1);
-  transition: transform 90ms ease, opacity 150ms ease, filter 150ms ease;
-  min-height: 44px;
-  filter: drop-shadow(0 calc(var(--sh) * 0.3) calc(var(--sh) * 0.5) rgba(0, 0, 0, 0.5));
-}
-.fr-pick::before,
-.fr-pick::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%);
-  z-index: 0;
-}
-/* gold hairline frame */
-.fr-pick::before {
-  background: linear-gradient(180deg, rgba(199, 154, 42, 0.85) 0%, rgba(107, 84, 16, 0.8) 100%);
-}
-/* dark steel plate, inset by the hairline width + a bone specular top edge */
-.fr-pick::after {
-  inset: calc(var(--sw) * 0.12);
-  background: linear-gradient(180deg, #1a1d26 0%, #0d0f15 100%);
-  box-shadow: inset 0 calc(var(--sh) * 0.16) 0 rgba(217, 246, 255, 0.14);
-}
-.fr-pick > * {
   position: relative;
-  z-index: 1;
+  display: block;
+  width: calc(var(--pu) * 78); /* >= 44px at every size: --pu never drops under 1px */
+  height: calc(var(--pu) * 96);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  border-radius: calc(var(--pu) * 3);
 }
-.fr-pick:hover:not(:disabled),
-.fr-pick:focus-visible:not(:disabled) {
-  transform: translateY(-6px);
-  filter: drop-shadow(0 calc(var(--sh) * 0.6) calc(var(--sh) * 0.8) rgba(0, 0, 0, 0.5))
-    drop-shadow(0 0 calc(var(--sw) * 0.7) rgba(255, 200, 61, 0.5));
+.pk-btn:disabled {
+  cursor: default;
+}
+.pk-btn:focus {
   outline: none;
 }
-.fr-pick:hover:not(:disabled)::before,
-.fr-pick:focus-visible:not(:disabled)::before {
-  background: linear-gradient(180deg, #ffd873 0%, #b8860b 100%);
+.pk-btn:focus-visible {
+  outline: max(2px, calc(var(--pu) * 2.5)) solid #29e6ff;
+  outline-offset: max(2px, calc(var(--pu) * 2.5));
 }
-.fr-pick:active:not(:disabled) {
-  transform: translateY(0) scale(0.96);
-}
-.fr-pick-label {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  font-size: max(12px, calc(var(--sw) * 1.35)); /* floor: see .fr-pick — 5.31px on a portrait phone */
-}
-/* ROCK-PAPER-SCISSORS badge on the pick buttons (Tim, 2026-08-07) — tells a new player what beats what
-   at a glance. Sits between the move name and its tip: quieter than the name, louder than the tip.
-   Sized in --sw like everything else here, so it scales with the stage instead of needing a mobile
-   override. */
-.fr-pick-rps {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
-  font-size: max(10px, calc(var(--sw) * 0.86)); /* floor: 3.38px on a portrait phone without it */
-  letter-spacing: 0.1em;
-  color: var(--fr-ice-1, #7fd4ff);
-  opacity: 0.92;
-  line-height: 1;
-}
-.fr-pick-rps-glyph {
-  /* Emoji ignore `color`, so the glyph carries its own colour — keep it a touch larger than the label
-     so it reads as an icon rather than punctuation. */
-  font-size: max(13px, calc(var(--sw) * 1.15)); /* floor: 4.52px on a portrait phone without it */
-  line-height: 1;
-  filter: saturate(0.85);
-}
-.fr-pick-dim .fr-pick-rps {
-  opacity: 0.45;
-}
-.fr-pick-tip {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 500;
-  font-size: max(9px, calc(var(--sw) * 0.82)); /* floor: 3.22px on a portrait phone without it */
-  color: var(--fr-steel-2);
-  text-align: center;
-  line-height: 1.15;
-  min-height: calc(var(--sw) * 2);
-}
-.fr-pick .fr-move-icon {
-  width: max(26px, calc(var(--sw) * 3.4));
-  height: max(26px, calc(var(--sw) * 3.4));
-  color: var(--fr-ice);
-}
-/* Chosen = decisive blood lock (the season red): blood hairline + darkened blood plate + red glow. */
-.fr-pick.fr-pick-chosen {
-  transform: translateY(-3px) scale(1.04);
-  filter: drop-shadow(0 calc(var(--sh) * 0.5) calc(var(--sh) * 0.7) rgba(0, 0, 0, 0.5))
-    drop-shadow(0 0 calc(var(--sw) * 1.2) rgba(255, 65, 53, 0.75));
-}
-.fr-pick.fr-pick-chosen::before {
-  background: linear-gradient(180deg, #ff8a7a 0%, #8f1010 100%);
-}
-.fr-pick.fr-pick-chosen::after {
-  background: linear-gradient(180deg, #201017 0%, #120a0c 100%);
-  box-shadow: inset 0 calc(var(--sh) * 0.16) 0 rgba(255, 138, 122, 0.18);
-}
-/* Dim = the un-chosen picks after a lock. grayscale still reads through the pseudo skin. */
-.fr-pick.fr-pick-dim {
-  opacity: 0.4;
-  filter: grayscale(0.6);
-}
-.fr-locked-tag {
+/* .pk-lift is the inner wrapper that moves; the button (the hit box) never moves, so the pointer can't fall off the
+   edge while it lifts. */
+.pk-lift {
   position: absolute;
-  top: calc(var(--sh) * -1.4);
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
+  inset: 0;
+  transition: transform var(--pk-t-lift) ease-out;
+}
+.pk-btn.rel-clash:not(:disabled) .pk-lift {
+  transform: translateY(calc(var(--pu) * -4));
+}
+.pk-btn:active:not(:disabled) .pk-lift {
+  transform: translateY(calc(var(--pu) * -1)) scale(0.97);
+}
+.pk-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity var(--pk-t-glow) ease-out;
+}
+.pk-disc {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(var(--pu) * 60);
+  height: calc(var(--pu) * 60);
+  margin-left: calc(var(--pu) * -30);
+  border-radius: 50%;
+}
+.pk-ring {
+  opacity: 1;
+  background: linear-gradient(180deg, #c79a2a, #6b5410);
+}
+.pk-face {
+  opacity: 1;
+  inset: calc(var(--pu) * 2.5);
+  background: radial-gradient(circle at 50% 38%, rgba(34, 37, 48, 0.94), rgba(7, 8, 12, 0.98) 72%);
+  box-shadow: inset 0 calc(var(--pu) * 2) 0 rgba(217, 246, 255, 0.1);
+}
+.pk-hot {
+  background: linear-gradient(180deg, #ffe08a, #c79a2a);
+}
+.pk-rel-win {
+  inset: calc(var(--pu) * -2.5);
+  background: conic-gradient(#ffe08a, #c79a2a, #ffe08a);
+}
+.pk-rel-lose {
+  inset: calc(var(--pu) * -2.5);
+  background: linear-gradient(180deg, #ff8a7a, #8f1010);
+}
+.pk-cool {
+  inset: calc(var(--pu) * -2.5);
+  background: linear-gradient(180deg, #8ff3ff, #0b8ea0);
+}
+.pk-em {
+  background: linear-gradient(180deg, #ffb07a, #a2260f);
+}
+
+/* the glyph: ink outline pass under a currentColor fill pass (see pickGlyphs.tsx) */
+.pk-gl {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pk-gl-out {
+  fill: var(--gl-line);
+  stroke: var(--gl-line);
+  stroke-linejoin: round;
+}
+.pk-gl-out-5 {
+  stroke-width: 5;
+}
+.pk-gl-out-3 {
+  stroke-width: 3.4;
+}
+.pk-gl-cfill {
+  fill: currentColor;
+}
+.pk-gl-cstroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.pk-gl-sout {
+  fill: none;
+  stroke: var(--gl-line);
+  stroke-linecap: round;
+}
+.pk-gl-sfill {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+.pk-gl-det {
+  fill: none;
+  stroke: var(--gl-line);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.pk-gl-head {
+  fill: currentColor;
+  stroke: var(--gl-line);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+/* MoveIcon: the move glyph + its hand-sign coin. --pk-icon-size is set by the parent. */
+.pk-icon {
+  position: relative;
+  display: block;
+  width: var(--pk-icon-size, 28px);
+  height: var(--pk-icon-size, 28px);
+  color: #efe8d6; /* cream ink, never a tinted hand */
+  --gl-line: #07080c;
+}
+.pk-coin {
+  position: absolute;
+  right: calc(var(--pk-icon-size, 28px) * -0.2);
+  bottom: calc(var(--pk-icon-size, 28px) * -0.16);
+  width: calc(var(--pk-icon-size, 28px) * 0.6);
+  height: calc(var(--pk-icon-size, 28px) * 0.6);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe08a, #c79a2a);
+  box-shadow: 0 0 0 calc(var(--pk-icon-size, 28px) * 0.045) #07080c;
+  color: #07080c; /* ink hand on the gold coin */
+  --gl-line: #e0b23a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pk-coin-gl {
+  width: 76%;
+  height: 76%;
+}
+.pk-disc .pk-icon {
+  --pk-icon-size: calc(var(--pu) * 42);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -48%);
+}
+.pk-btn.rel-clash .pk-icon {
+  color: #fff;
+}
+.pk-btn.chosen .pk-icon {
+  color: #8ff3ff;
+}
+
+.pk-namebg {
+  position: absolute;
+  left: calc(var(--pu) * 2);
+  right: calc(var(--pu) * 2);
+  top: calc(var(--pu) * 62);
+  height: calc(var(--pu) * 33);
+  background: rgba(7, 8, 12, 0.84);
+  clip-path: polygon(calc(var(--pu) * 5) 0, 100% 0, calc(100% - var(--pu) * 5) 100%, 0 100%);
+}
+.pk-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--pu) * 64);
+  text-align: center;
+  font: 400 calc(var(--pu) * 16) / 1 'Anton', 'Impact', sans-serif;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 0 #000, 0 0 calc(var(--pu) * 6) rgba(0, 0, 0, 0.9);
+}
+.pk-rps {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--pu) * 83);
+  text-align: center;
+  font: 700 calc(var(--pu) * 10) / 1 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  color: #c9cfda;
+  text-shadow: 0 1px 0 #000, 0 0 calc(var(--pu) * 5) rgba(0, 0, 0, 1);
+}
+
+/* relation tags: a sentence about the disc it sits on, two lines (verb over the move it is measured against) */
+.pk-tag {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--pu) * -33);
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--pu) * 1.5);
+  white-space: nowrap;
+  font: 400 calc(var(--pu) * 11) / 1 'Anton', 'Impact', sans-serif;
+  letter-spacing: 0.1em;
+  padding: calc(var(--pu) * 3) calc(var(--pu) * 6) calc(var(--pu) * 2.5);
+  border-radius: calc(var(--pu) * 2);
+  animation: pk-fade var(--pk-t-rel) ease-out both;
+}
+.pk-tag-subj {
+  font-size: calc(var(--pu) * 12);
+}
+.pk-tag.k-win {
+  background: #ffc83d;
+  color: #07080c;
+}
+.pk-tag.k-lose {
+  background: #c81f16;
+  color: #fff;
+}
+.pk-tag.k-clash {
+  background: #2a2f3c;
+  color: #f2f3ef;
+}
+@keyframes pk-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pk-btn.rel-clash .pk-hot,
+.pk-btn.rel-win .pk-rel-win,
+.pk-btn.rel-lose .pk-rel-lose,
+.pk-btn.chosen .pk-cool {
+  opacity: 1;
+}
+
+/* status line: shares the tag zone, so it hides while a preview shows tags */
+.pk-status {
+  position: absolute;
+  top: calc(var(--pu) * 4);
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 calc(var(--pu) * 10.5) / 1 'JetBrains Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: calc(var(--pu) * 4) calc(var(--pu) * 8);
+  background: rgba(7, 8, 12, 0.84);
+  border-radius: calc(var(--pu) * 2);
+  color: #98a1b3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pk[data-preview] .pk-status {
+  opacity: 0;
+}
+.pk[data-state='locked'] .pk-status {
+  color: #00d0de;
+}
+.pk[data-state='low'] .pk-status {
+  color: #ff7a3d;
+}
+.pk-hint-touch {
+  display: none;
+}
+@media (hover: none) {
+  .pk-hint-touch { display: inline; }
+  .pk-hint-ptr { display: none; }
+}
+.pk-dot {
+  display: inline-block;
+  opacity: 0.25;
+  animation: pk-dot var(--pk-t-wait) ease-in-out infinite;
+}
+.pk-dot:nth-child(2) { animation-delay: calc(var(--pk-t-wait) / 3); }
+.pk-dot:nth-child(3) { animation-delay: calc(var(--pk-t-wait) * 2 / 3); }
+@keyframes pk-dot {
+  0%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+
+.pk[data-state='locked'] .pk-btn:not(.chosen) {
+  opacity: 0.3;
+  transition: opacity var(--pk-t-dim) ease-out;
+}
+.pk-seal {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--pu) * -3);
+  transform: translateX(-50%);
+  z-index: 3;
+  font: 400 calc(var(--pu) * 11) / 1 'Anton', 'Impact', sans-serif;
   letter-spacing: 0.16em;
-  color: var(--fr-ice);
-  font-size: calc(var(--sw) * 0.9);
-  text-shadow: 0 1px 3px #000;
+  color: #07080c;
+  background: #29e6ff;
+  padding: calc(var(--pu) * 2.5) calc(var(--pu) * 6) calc(var(--pu) * 2);
+  border-radius: calc(var(--pu) * 1.5);
+  animation: pk-fade var(--pk-t-lock) ease-out both;
+}
+
+/* low shot clock (<= 2 s): an ember rim breathing at 0.5 Hz (PICK_MS.LOW_PULSE each way), nowhere near 3 Hz */
+.pk[data-state='low'] .pk-em {
+  opacity: 1;
+  animation: pk-low var(--pk-t-pulse) ease-in-out infinite alternate;
+}
+@keyframes pk-low {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
+}
+
+/* reduced motion: fades only, nothing moves, nothing pulses */
+.fr-reduced .pk-lift,
+.fr-reduced .pk-btn.rel-clash .pk-lift,
+.fr-reduced .pk-btn:active .pk-lift {
+  transform: none;
+  transition: none;
+}
+.fr-reduced .pk[data-state='low'] .pk-em,
+.fr-reduced .pk-dot {
+  animation: none;
+}
+.fr-reduced .pk-dot {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-lift,
+  .pk-btn.rel-clash .pk-lift,
+  .pk-btn:active .pk-lift {
+    transform: none;
+    transition: none;
+  }
+  .pk[data-state='low'] .pk-em,
+  .pk-dot {
+    animation: none;
+  }
+  .pk-dot {
+    opacity: 1;
+  }
+}
+
+/* the reveal plate shares the glyph and the coin */
+.fr-reveal-plate .pk-icon {
+  --pk-icon-size: max(32px, calc(var(--sh) * 6));
+  /* the coin hangs off the glyph's lower right: leave it room so it never sits on the move name */
+  margin: calc(var(--pk-icon-size) * 0.05) calc(var(--pk-icon-size) * 0.2) calc(var(--pk-icon-size) * 0.2) 0;
 }
 
 /* Finish them / match point */
@@ -1294,6 +1519,61 @@
   pointer-events: none;
   background: radial-gradient(ellipse at var(--fr-spot-x, 50%) 60%, rgba(7, 8, 12, 0) 20%, rgba(7, 8, 12, 0.55) 75%);
 }
+
+/* FINISH HIM! / FINISH HER!: the dark-red edge under the comic panel of kind 'finish' (src/ui/finishHim.tsx; the panel itself is the .fr-vs-card family,
+   vsCard.tsx, so there is ONE headline, not a text word stacked on a card). A vignette, never a blackout, for FINISH_TOTAL_MS (--fc-total), and the
+   visually hidden live line a screen reader hears. pointer-events: none. Same timing every time, whatever the stake or node (RG-C5). Reduced motion: a fade only. */
+.fr-finish-call { position: absolute; inset: 0; z-index: 42; pointer-events: none; overflow: hidden; }
+.fr-finish-call .fc-vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 42%, rgba(7, 8, 12, 0) 24%, rgba(46, 3, 3, 0.34) 58%, rgba(7, 8, 12, 0.66) 100%);
+  animation: fc-vig var(--fc-total, 1440ms) ease-out 1 both;
+}
+.fr-finish-call .fc-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+@keyframes fc-vig { 0% { opacity: 0; } 11% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
+/* B + D (finishHim.tsx): the SCENE shakes as the letters land and creeps toward the fighter at 1 HP. `.fr-scene-fx` is the arena video + fighters wrapper
+   and the two contact layers; the HUD, the pick bar and the banners are never in it. The individual `translate` / `scale` properties are used so a
+   fighter's own transform (the facing mirror) is never fought. `.fr-finish-fx` is only on the stage while the effect runs, and never under reduced
+   motion, so will-change exists only while active. Every value comes from the --fx-* consts that finishFxVars() writes. */
+.fr-scene-fx { position: absolute; inset: 0; pointer-events: none; }
+.fr-stage.fr-finish-fx .fr-scene-fx {
+  transform-origin: var(--fx-x, 50%) var(--fx-y, 50%);
+  will-change: translate, scale;
+  animation:
+    fx-shake var(--fx-shake-ms, 280ms) ease-out var(--fx-shake-delay, 160ms) 1 backwards,
+    fx-push-in var(--fx-push-in-ms, 1200ms) ease-in-out 0s 1 forwards,
+    fx-push-out var(--fx-push-out-ms, 660ms) ease-in-out var(--fx-push-in-ms, 1200ms) 1 forwards;
+}
+.fr-reduced .fr-scene-fx { animation: none !important; will-change: auto; }
+@keyframes fx-shake {
+  0% { translate: 0 0; }
+  16% { translate: calc(var(--sw) * var(--fx-shake-k, 0.85) * -1) calc(var(--sh) * var(--fx-shake-k, 0.85) * 0.7); }
+  34% { translate: calc(var(--sw) * var(--fx-shake-k, 0.85) * 0.8) calc(var(--sh) * var(--fx-shake-k, 0.85) * -0.55); }
+  54% { translate: calc(var(--sw) * var(--fx-shake-k, 0.85) * -0.5) calc(var(--sh) * var(--fx-shake-k, 0.85) * 0.35); }
+  74% { translate: calc(var(--sw) * var(--fx-shake-k, 0.85) * 0.25) calc(var(--sh) * var(--fx-shake-k, 0.85) * -0.17); }
+  100% { translate: 0 0; }
+}
+@keyframes fx-push-in { from { scale: 1; } to { scale: var(--fx-push-scale, 1.06); } }
+@keyframes fx-push-out { from { scale: var(--fx-push-scale, 1.06); } to { scale: 1; } }
+
+/* E (finishHim.tsx): a dark-red heartbeat edge for as long as a fighter stands at 1 HP. One smooth swell per beat, 830 ms = 1.2 Hz (far under 3 Hz),
+   swinging the vignette between --hv-low and 1 of its own opacity: a gentle change, never a flash. Sits over the scene and UNDER the HUD and the
+   pick bar (DOM order), pointer-events none. Reduced motion: the same edge, static, faded in and out slowly, no beat. */
+.fr-hp1-vig { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity var(--hv-fade, 360ms) ease-out; }
+.fr-hp1-vig.on { opacity: 1; }
+.fr-hp1-vig .hv-beat {
+  position: absolute; inset: 0; opacity: var(--hv-low, 0.6);
+  background: radial-gradient(ellipse at 50% 46%, rgba(40, 0, 4, 0) 38%, rgba(130, 6, 18, 0.42) 68%, rgba(40, 0, 6, 0.84) 100%);
+}
+.fr-hp1-vig.on .hv-beat { animation: hv-beat var(--hv-ms, 830ms) linear infinite; will-change: opacity; }
+@keyframes hv-beat {
+  0% { opacity: var(--hv-low, 0.6); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  24% { opacity: 1; animation-timing-function: ease-in-out; }
+  100% { opacity: var(--hv-low, 0.6); }
+}
+.fr-reduced .fr-hp1-vig .hv-beat { animation: none; opacity: 0.85; will-change: auto; }
+@keyframes fc-fade { 0% { opacity: 0; } 11% { opacity: 1; } 83% { opacity: 1; } 100% { opacity: 0; } }
+.fr-reduced .fr-finish-call .fc-vignette { animation: fc-fade var(--fc-total, 1440ms) linear 1 both; }
 
 /* Victory screen */
 .fr-victory-quote {
@@ -1617,16 +1897,23 @@
 /* ---------------- Character select ---------------- */
 /* Reference language (MK1 select plate): dark plate tiles, bronze frames, selected tile lit
    with a gold accent frame + a P1 chip, "?" mystery tiles. Frost-cathedral skin via the tokens. */
-/* Bottom roster strip: two rows of 11 (registry tiles first, then the "?" mystery tiles),
-   pinned to the bottom of the stage and centred. grid-template-columns fixes the 11-wide shape
-   so 22 tiles wrap into exactly two rows. */
+/* Bottom roster strip: 22 tiles (registry tiles first, then the "?" mystery tiles) in two rows, pinned to the
+   bottom of the stage and centred. Row one holds 12, row two the other 10 CENTRED under it. (Was 11 + 11: with the
+   12-fighter roster fully unlocked the 12th fighter sat alone at the start of row two, next to "?" plates.)
+   Built on a 24-half-column grid: every tile spans two half-columns, and the 13th starts at the third, which
+   centres a 10-tile second row. --st is one tile (the old width / 44px floor), --sg the gap. */
 .fr-select-grid {
+  --st: max(calc(var(--sw) * 4.4), 44px);
+  --sg: calc(var(--sw) * 0.5);
   display: grid;
-  grid-template-columns: repeat(11, auto);
+  grid-template-columns: repeat(24, calc((var(--st) - var(--sg)) / 2));
+  column-gap: var(--sg);
+  row-gap: var(--sg);
   justify-content: center;
-  gap: calc(var(--sw) * 0.5);
   max-width: calc(var(--sw) * 96);
 }
+.fr-select-grid > * { grid-column: span 2; width: auto; min-width: 0; }
+.fr-select-grid > :nth-child(13) { grid-column: 3 / span 2; }
 .fr-select-tile {
   position: relative;
   /* Shrunk from the old single-row size so 11 across x 2 rows fits the stage width with margins. */
@@ -1676,7 +1963,7 @@
 }
 .fr-p1-chip {
   position: absolute;
-  top: calc(var(--sh) * 0.5);
+  bottom: calc(var(--sh) * 0.5); /* on the shoulders, never across the face / crown / hat */
   left: calc(var(--sw) * 0.5);
   z-index: 2;
   font-family: 'Space Grotesk', system-ui, sans-serif;
@@ -1794,6 +2081,25 @@
   display: none;
 }
 
+
+/* Phone landscape (a ~412px-tall stage): the bottom stack (arena rows + 2 roster rows, each tile floored at 44px
+   for touch) is taller than the share of the stage it was drawn for, so at f04db98 and before it covered the
+   highlighted fighter's name plate (inline top/left from SELECT_CAL, hence !important) and the 12th column of the
+   roster ran under CONFIRM. The name moves to the free top-centre band under the title; the stack nudges left and
+   tightens its gap. Desktop is untouched. */
+@media (max-height: 500px) {
+  .fr-select-name {
+    left: 50% !important;
+    top: calc(var(--sh) * 15) !important;
+    transform: translateX(-50%);
+    font-size: calc(var(--sh) * 5) !important;
+    text-align: center;
+  }
+  .fr-select-bottom { left: calc(50% - 14px); }
+  .fr-select-grid { --sg: calc(var(--sw) * 0.3); }
+  /* the 44px touch-floor tile is narrower than the one-line lock + CONQUEST label (it read CONQUE): stack the lock over the word */
+  .fr-select-gate { flex-direction: column; gap: 3px; letter-spacing: 0; }
+}
 
 /* ---------------- Title 'by SWOOBZ' mark ---------------- */
 .fr-title-wordmark {
@@ -2176,45 +2482,6 @@
 .fr-reduced .fr-map-frontier .fr-map-disc {
   animation: none;
   box-shadow: 0 0 calc(var(--sw) * 0.7) rgba(255, 65, 53, 0.7), 0 calc(var(--sh) * 0.3) calc(var(--sh) * 0.6) rgba(0, 0, 0, 0.7);
-}
-
-/* ---------------- In-fight objective strip ---------------- */
-/* Cover-plate law: an OPAQUE coal plate under the timer, its own footprint, over the baked bg. */
-.fr-objective-strip {
-  position: absolute;
-  left: 50%;
-  top: 19.5%;
-  transform: translateX(-50%);
-  z-index: 41;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--sh) * 0.25);
-  padding: calc(var(--sh) * 0.5) calc(var(--sw) * 1.2);
-  background: var(--fr-plate-cover);
-  border: calc(var(--sw) * 0.06) solid var(--fr-plate-edge);
-  border-radius: calc(var(--sw) * 0.35);
-  white-space: nowrap;
-  box-shadow: 0 calc(var(--sh) * 0.3) calc(var(--sh) * 0.6) rgba(0, 0, 0, 0.6);
-}
-.fr-objective-main {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fr-steel-1);
-}
-.fr-objective-main,
-.fr-objective-hint {
-  font-variant-numeric: tabular-nums;
-}
-.fr-objective-hint {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 500;
-  font-size: 0.8em;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--fr-ice);
 }
 
 /* ---------------- Node card (campaign stake) ---------------- */
@@ -2698,201 +2965,6 @@
    PHASE 17 — enemy DEFENSE presentation (shield pips + bulk bar + absorb beat + node-card copy).
    DS tokens only; the shield family is frost/ice (never gold — gold stays the money family).
    ============================================================================================ */
-
-/* Enemy shield pips: small diamond outlines ABOVE his HP bar (distinct shape from the HP
-   segments), on an opaque coal chip (cover-plate law). Refill at round start (re-keyed). */
-/* ============================================================================================
-   ENEMY SHIELD — "KABUTO LAMELLAR". Drop-in replacement for the gold-shard pips.
-
-   The row is ONE strip of armour, not N icons: a lacquer bed wearing the SAME material, gold
-   hairline and radius as .fr-hpbar, seated FLUSH on the enemy HP bar (its bottom edge sits on
-   CAL.hpP2.y0, its left edge on CAL.hpP2.x0), so it reads as the top row of lames on the same
-   cuirass instead of a chip floating over the HUD.
-     FULL  = a lacquered gold kozane laced into the row: bright, opaque, convex (bone specular
-             along the TOP edge, honed dark bottom), lapping over its neighbour.
-     SPENT = the plate is GONE. The empty lacing socket is left behind: a black recess, concave
-             (hard shadow under the top edge, a lit steel lip at the bottom).
-   ✔ SPENT STATE VERIFIED IN THE RUNNING GAME (phase 253), not just in a harness: played node 8
-   (RED MIST GORGE, shield 2) headless until the boss actually absorbed a hit — it fired on the 3rd
-   pick, aria "Enemy shield: 1 of 2", and the screenshot shows one solid gold plate beside one black
-   empty socket. Reproduce with scripts/render-hud-element.mjs for the static case, or drive
-   localhost/?dev -> CONQUER ALL -> RED MIST GORGE and watch .fr-shieldpip-filled drop below
-   .fr-shieldpip. The old mark's spent state was a horizontal red dash reading as "disabled"; this
-   one cannot be mistaken for a toggle.
-   So FULL vs SPENT is BRIGHT SOLID MASS vs DARK EMPTY HOLE — it reads in greyscale, with any
-   colour vision, and on a bright arena (the bed under both states is opaque coal).
-   NO rotate() anywhere: the old mark authored its detail in unrotated space and then shipped it
-   rotated 45deg, which is why its "crack" came out as a horizontal minus sign. skewX shears x
-   only, so every authored horizontal edge stays horizontal on screen.
-
-   ✔ THREE LAMES FIT UNCHANGED (phase 261, the DEFENCE +3 finale on map 10). MK's rule is that a
-   resource is discrete chunks you COUNT and the chunks are BIG, so the third lame had to arrive by
-   RE-FLOWING, never by shrinking the other two. Measured against this stylesheet at the real node-10
-   stage (sanctum 2752x1536 -> 1920x1071.6, --sw 19.2px --sh 10.716px):
-     lame boxes        layout 20.0 x 23.8px (calc 1.05*sw x 2.2*sh); PAINTED ~35.9 x 23.8px — the
-                       extra ~15.9px of width is the skew's horizontal reach, h * tan(33.7).
-                       INVARIANT IN N, proven by pixels not by reasoning: lames 1 and 2 are
-                       byte-identical between the 2-lame strip (RED MIST GORGE) and the 3-lame strip
-                       (ZERO CITADEL). Nothing shrank; the third lame arrived by RE-FLOW, because the
-                       strip is a shrink-to-fit absolute box that grows rightward instead of dividing
-                       a fixed width.
-     pitch             17.00px (sub-pixel autocorrelation, sd 0.033 over 32 rows).
-     strip width       50.00px (2 lames) -> 68.00px (3).
-                       ⚠ THE DELTA IS 18.00 BUT THE PITCH IS 17.00, AND BOTH ARE CORRECT. They are two
-                       INDEPENDENT device-pixel roundings of the same un-snapped 0.9*--sw = 17.28.
-                       NEVER derive one from the other — that inconsistency is the paint, not a bug.
-     seating           the strip's left border-box edge is PIXEL-IDENTICAL to the p2 HP bar's own left
-                       edge (57.40% of stage); right edge 60.94%; the bar runs far past it, so the
-                       strip can never overflow it.
-     clearance         95.0px (4.95pp) to the p2 nameplate's PAINTED left edge at 65.89% — which is
-                       NOT CAL.nameP2.x0 (69.0%): NamePlate expands it by pctRectPad 0.7 +
-                       CENTER_REACH 2.4. Use the painted edge, never the CAL value.
-     overflow cut      the outermost lames lose a corner to this strip's own overflow:hidden — <1% of
-                       a lame's ~480px^2 painted area. ⚠ WHICH corners depends on the skew SIGN: after
-                       the phase-262 flip it is the leftmost lame's TOP-LEFT (~4px^2) and the rightmost
-                       lame's BOTTOM-RIGHT (~3px^2). Before the flip it was the opposite pair.
-     greyscale         full lame Rec.709 luma 168.4/255 vs a spent socket's 3.9/255 — a 43.6x MASS
-                       ratio, so full-vs-spent survives desaturation and colour-blindness.
-   ⚠ MEASURE THESE WITH MULTI-EDGE CORRELATION, NOT A THRESHOLDED EDGE SCAN. A leftmost-gold-pixel fit
-   on these lames returns a bogus dx/dy of +0.98, because the plate's gradient ends at #5c3f08 and its
-   bottom third falls below any gold threshold. That is a third way this element fools a reader,
-   alongside the two sign mistakes recorded below.
-   Verified in the RUNNING game, not just the harness: drove node 10 (ZERO CITADEL) and played until
-   the boss actually soaked a hit — the strip shows two gold plates beside one black empty socket —
-   then 2/3, 1/3 and 0/3 in turn. The seat animation was proved by PAUSING it at currentTime=40ms: all
-   three lames lifted 2.0px and at ~0.6 opacity, and the shear measured +33.76deg, i.e. it does not
-   change mid-animation. Translate and fade only, no jump.
-   Reproduce: scripts/drive-game.mjs --node "ZERO CITADEL" --clip 1080,50,400,120
-     --until "document.querySelectorAll('.fr-shieldpip-filled').length < document.querySelectorAll('.fr-shieldpip').length"
-   ============================================================================================ */
-.fr-shieldpips {
-  position: absolute;
-  left: 57.4%; /* == CAL.hpP2.x0: the strip and the bar share a left edge */
-  top: 9.4%; /* == CAL.hpP2.y0: with translateY(-100%) the strip's bottom IS the bar's top */
-  transform: translateY(-100%);
-  display: flex;
-  align-items: flex-end;
-  gap: 0; /* lames OVERLAP — the pitch is set by the lame's negative margin below */
-  padding: calc(var(--sh) * 0.26) calc(var(--sw) * 0.26) calc(var(--sh) * 0.2) calc(var(--sw) * 0.3);
-  /* .fr-hpbar's own lacquer backing + gold hairline, verbatim (still a fully OPAQUE cover plate).
-     The bottom edge is left open so the bar's top hairline is the seam between the two rows. */
-  background: linear-gradient(180deg, #12121a 0%, #07080c 100%);
-  border: calc(var(--sw) * 0.06) solid rgba(191, 138, 26, 0.5);
-  border-bottom: 0;
-  border-radius: calc(var(--sw) * 0.18) calc(var(--sw) * 0.18) 0 0;
-  box-shadow:
-    inset 0 calc(var(--sh) * 0.1) 0 rgba(255, 200, 61, 0.1),
-    inset 0 calc(var(--sh) * 0.16) calc(var(--sh) * 0.3) rgba(0, 0, 0, 0.75);
-  overflow: hidden;
-  z-index: 30;
-}
-/* The lacing BED the lames are laced onto: one continuous channel running the whole row and a
-   touch past the outermost lame on each side. It is what makes N marks read as one strip. */
-.fr-shieldpips::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--sw) * 0.12);
-  right: calc(var(--sw) * 0.12);
-  bottom: calc(var(--sh) * 0.16);
-  height: calc(var(--sh) * 2.2);
-  border-radius: calc(var(--sw) * 0.04);
-  background: linear-gradient(180deg, #04050a 0%, #0b0c13 100%);
-  box-shadow: inset 0 calc(var(--sh) * 0.14) calc(var(--sh) * 0.22) rgba(0, 0, 0, 0.9);
-}
-
-/* ---- one lame: base state is SPENT (the markup adds .fr-shieldpip-filled for a full one) ---- */
-.fr-shieldpip {
-  --fr-shield-seat: 220ms; /* mirror of the module const; the ONE motion in this element */
-  position: relative;
-  z-index: 1; /* a socket always sits UNDER a plate, never over it */
-  flex: 0 0 auto;
-  width: calc(var(--sw) * 1.05);
-  height: calc(var(--sh) * 2.2);
-  /* Same lean as the p2 HP plates (clip-path 0 0, 86% 0, 100% 100%, 14% 100%).
-     ⛔ THE SIGN HAS NOW BEEN WRONG TWICE. DERIVE IT, DO NOT COPY IT FROM A COMMIT BODY.
-     The two bars are MIRRORED on purpose (fight.css:266 "mirrored per side so both bars lean
-     toward screen center"), so quoting the wrong side inverts the answer:
-       p1 polygon(14% 0, 100% 0, 86% 100%, 0 100%)  left edge (14%,0)->(0,100%)   dx/dy < 0  "/"
-       p2 polygon(0 0, 86% 0, 100% 100%, 14% 100%)  left edge (0,0)->(14%,100%)   dx/dy > 0  "\"
-     skewX(a) is x' = x + y*tan(a), so x must GROW with y to match p2 => a is POSITIVE.
-     This element is the ENEMY's shield (ShieldPips renders aria-label "Enemy shield" immediately
-     after the p2 HealthBar, FightExperience.tsx:2338-2346), so it welds to the p2 bar — never p1.
-     Phase 254 shipped skewX(-33.7deg) after quoting the p1 polygon while labelling it "enemy"
-     (commit 62e6eee), which mirrored the defect instead of fixing it; measured live, the lames ran
-     -33.70 against a p2 segment at +33.78. Verify against the p2 bar in a real render, not the CSS. */
-  transform: skewX(33.7deg);
-  border-radius: calc(var(--sw) * 0.04);
-  /* SPENT: an empty socket — opaque void, hard shadow under the top rim, a lit steel lip at the
-     bottom. Light from above hitting the BOTTOM of a shape is what makes it read as a hole. */
-  background: #05060a;
-  box-shadow:
-    inset 0 calc(var(--sh) * 0.34) calc(var(--sh) * 0.34) rgba(0, 0, 0, 0.95),
-    inset 0 calc(var(--sh) * -0.16) 0 rgba(122, 132, 150, 0.42);
-}
-/* Lamellar overlap: every lame laps over the one before it. */
-.fr-shieldpip + .fr-shieldpip {
-  margin-left: calc(var(--sw) * -0.15);
-}
-/* Layer 2 — the depth inside the shape: dark at the top for the socket, hidden on a full plate. */
-.fr-shieldpip::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.2) 60%, rgba(0, 0, 0, 0) 100%);
-}
-/* Layer 3 — the bevel + the vertical edges. Same job in both states, opposite lighting:
-   SPENT is concave (dark top / lit bottom). */
-.fr-shieldpip::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: calc(var(--sw) * 0.05) solid;
-  border-color: rgba(0, 0, 0, 0.92) rgba(74, 82, 97, 0.45) rgba(122, 132, 150, 0.6) rgba(74, 82, 97, 0.45);
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.45) 100%);
-  background-clip: padding-box;
-  pointer-events: none;
-}
-
-/* ---- FULL: a lacquered gold kozane ---- */
-.fr-shieldpip-filled {
-  z-index: 2; /* a plate always laps OVER an empty socket */
-  /* ONE monotone value ramp, light -> dark down the plate. Never a radial: a radial with a dark
-     centre is what turned the old pip to khaki mud. Both mid stops are raw gold tokens. */
-  background: linear-gradient(180deg, #ffe7a2 0%, var(--fr-gold) 30%, var(--fr-gold-deep) 72%, #5c3f08 100%);
-  box-shadow: calc(var(--sw) * -0.05) 0 0 rgba(0, 0, 0, 0.6); /* laps over the lame to its left */
-  animation: fr-shieldpip-seat var(--fr-shield-seat) cubic-bezier(0.22, 1, 0.36, 1) 1;
-}
-.fr-shieldpip-filled::before {
-  opacity: 0; /* the plate fills the socket — no recess to draw */
-}
-.fr-shieldpip-filled::after {
-  /* convex: bone specular on the top edge, honed dark bottom — the .fr-hpseg lighting. */
-  border-color: rgba(255, 248, 222, 0.8) rgba(70, 44, 4, 0.7) rgba(28, 16, 3, 0.9) rgba(150, 100, 14, 0.5);
-  background: linear-gradient(
-    90deg,
-    rgba(38, 22, 2, 0.5) 0%,
-    rgba(38, 22, 2, 0) 28%,
-    rgba(255, 255, 255, 0) 62%,
-    rgba(255, 255, 255, 0.16) 76%,
-    rgba(38, 22, 2, 0.42) 100%
-  );
-}
-/* The one motion: at round start each restored lame drops back into its socket. */
-@keyframes fr-shieldpip-seat {
-  0% {
-    transform: skewX(33.7deg) translateY(calc(var(--sh) * -0.5));
-    opacity: 0;
-  }
-  100% {
-    transform: skewX(33.7deg) translateY(0);
-    opacity: 1;
-  }
-}
-.fr-reduced .fr-shieldpip-filled {
-  animation: none;
-}
 
 /* SHIELDED absorb floater: the "-1" slot's frost sibling — same drift curve, ice text, fixed
    copy (value-independent, RG-C5). */

@@ -183,7 +183,7 @@ for (const [line, e] of Object.entries(hypeVoice.lines)) {
   addSlot({ slotId: `hypevox/${line}`, kind: 'voice', category: 'announcer', batch: 'rest', slot: line, cls: 'announcer', variants: 1, candidatesRound0: e.takes.length, maxMs: HYPE_LINE_MAX_MS, sync: 'onset' });
 }
 counts.hype = { sfxSlots: count(slots, (s) => s.slotId.startsWith('hype/')), voiceLines: count(slots, (s) => s.slotId.startsWith('hypevox/')) };
-expect('hype (Tim 2026-10-12 + rounds b, c, d): 25 SFX slots, 33 announcer lines', counts.hype, { sfxSlots: 25, voiceLines: 33 });
+expect('hype (Tim 2026-10-12 + rounds b, c, d + hud18 2026-10-14 match start: stingVs, accentBanner): 27 SFX slots, 33 announcer lines', counts.hype, { sfxSlots: 27, voiceLines: 33 });
 expect('every asset id unique (incl. hype)', new Set(assets.map((a) => a.assetId)).size, assets.length);
 expect('every slot id unique (incl. hype)', new Set(slots.map((s) => s.slotId)).size, slots.length);
 

@@ -48,6 +48,11 @@ const warm = fs.existsSync(warmFile) ? JSON.parse(fs.readFileSync(warmFile, 'utf
 // Tim 2026-10-12 (finish line): the announcer's "Finish it." comes from audio-src/finish-selection.json (scripts/audio/select-finish.mjs: the objective
 // rank's best take). The chosen take ships as voice/<line>-1 (VOICE_SAMPLES); ALL takes are copied to voicecand/<line>-<k> (k = take number + 1) and listed
 // in VOICE_CANDIDATES, so the list page plays every one. Absent file = no finish line (the game's call stays silent, logged no-asset).
+// fix1 2026-10-14 (M1): the dev listening pages pointed at 454 deleted files. The unchosen candidates (globalcand/, voicecand/, the unchosen hype takes) were removed from
+// public/ in the audio cleanup, and a table must never name a file that is not on disk. So by default the candidate folders are NOT written and GLOBAL_CANDIDATES /
+// VOICE_CANDIDATES come out EMPTY (the shipped variants stay in GLOBAL_SAMPLES / VOICE_SAMPLES and on the list page's global / voice sections). true = write the folders
+// and list every candidate again (a listening round); the tables then name exactly the files that were written.
+const PUBLISH_CANDIDATES = false;
 const finishFile = path.join(ROOT, 'audio-src', 'finish-selection.json');
 const finish = fs.existsSync(finishFile) ? JSON.parse(fs.readFileSync(finishFile, 'utf8')) : null;
 
@@ -141,7 +146,7 @@ if (warm) {
       });
       GLOBALS[name] = w.chosen.map((c) => [num(c.syncMs), Math.round(c.durMs)]);
     }
-    for (const c of w.candidates) {
+    for (const c of PUBLISH_CANDIDATES ? w.candidates : []) {
       put(`warm/${slot}#${c.cand}`, c, `globalcand/${name}-${c.cand + 1}`);
       GLOBAL_CANDS.push({ slot: name, k: c.cand + 1, variant: c.variant, pass: c.pass, syncMs: num(c.syncMs), durMs: Math.round(c.durMs), hfDb: num(c.hfDb), hf2kDb: num(c.hf2kDb), lufs: c.lufs, hfBeforeDb: w.hfBeforeDb === null ? null : num(w.hfBeforeDb) });
     }
@@ -193,7 +198,7 @@ if (finish) {
       });
       VOICES[line] = f.chosen.map((c) => [num(c.syncMs), Math.round(c.durMs)]);
     }
-    for (const c of f.candidates) {
+    for (const c of PUBLISH_CANDIDATES ? f.candidates : []) {
       put(`announcer/${line}#${c.cand}`, c, `voicecand/${line}-${c.cand + 1}`);
       const variant = f.chosen.find((x) => x.cand === c.cand)?.variant ?? 0;
       VOICE_CANDS.push({ line, k: c.cand + 1, variant, pass: c.pass, rank: c.rank, syncMs: num(c.syncMs), durMs: Math.round(c.durMs), lufs: c.lufs, tpDb: c.tp });
@@ -254,7 +259,8 @@ const manifest = [
   '',
   "/** Every candidate of the warm, low global set (Tim 2026-10-12): file assets/audio/globalcand/<slot>-<k>.opus. variant = the variant number it became in",
   " *  GLOBAL_SAMPLES (0 = not shipped). hfDb / hf2kDb = energy above 4 / 2 kHz relative to its total in dB (0 = all of it is high, -20 = dull); hfBeforeDb = the same",
-  " *  split-at-4-kHz measure of the sound this slot played before (the sharpest of its variants), null when unknown. lufs = the loudness metric of its class. */",
+  " *  split-at-4-kHz measure of the sound this slot played before (the sharpest of its variants), null when unknown. lufs = the loudness metric of its class.",
+  " *  EMPTY unless emit-manifest.mjs ran with PUBLISH_CANDIDATES: a row exists only for a file the generator wrote (the unchosen candidates are not shipped). */",
   'export interface GlobalCandidate {',
   '  readonly slot: string;',
   '  readonly k: number;',
@@ -277,7 +283,8 @@ const manifest = [
   '};',
   '',
   '/** Every take of the later announcer lines (Tim 2026-10-12: "Finish it."), numbered k = 1..n as generated; `variant` > 0 marks the take the game plays',
-  ' *  (the best take by the objective rank, scripts/audio/select-finish.mjs), `rank` is that objective rank (1 = best). Read by the list page. */',
+  ' *  (the best take by the objective rank, scripts/audio/select-finish.mjs), `rank` is that objective rank (1 = best). Read by the list page.',
+  ' *  EMPTY unless emit-manifest.mjs ran with PUBLISH_CANDIDATES: a row exists only for a file the generator wrote. */',
   'export interface VoiceCandidate {',
   '  readonly line: string;',
   '  readonly k: number;',

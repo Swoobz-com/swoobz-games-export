@@ -202,6 +202,13 @@ export function providerVoice(synth: SynthId): CueVoice {
   // round c (Tim 2026-10-12, "het aftellen ... helemaal niks"): the two banners get a real taiko + brass hit instead of their tone, the SAME fixed take
   // under ROUND ONE..FINAL ROUND and FIGHT! (the slot's only shipped take; its runner-up was too single-partial, hype.mjs KEEP_ALL_PASSING), each
   // banner behind its own switch.
+  // hud18 2026-10-14 (Tim: "en geluid tijdens de first roundpanels"): a NEW dry accent under ROUND N / FINAL ROUND and FIGHT! (hype slot accentBanner,
+  // recorded CC0: punch + leather + a short low-passed grit + sub, energy under 300 Hz), ahead of the taiko. The same fixed take under both banners and
+  // every round; the synth tone stands in until it is decoded. Plays only while hypeEnabled.ts bannerHit is on.
+  if (synth === 'roundBanner' || synth === 'fightBanner') {
+    const h = hypeTake('accentBanner', 0, synth);
+    if (h) return h;
+  }
   if (synth === 'fightBanner') {
     const h = hypeTake('taikoFight', 0, 'fightBanner');
     if (h) return h;

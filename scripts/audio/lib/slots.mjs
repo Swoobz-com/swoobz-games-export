@@ -140,6 +140,11 @@ export const HYPE_SLOTS = [
   { slot: 'boomKo', variants: 1, cls: 'impact', durS: 2, maxMs: 2500, sync: 'onset', candidatesRound0: 6 },
   { slot: 'tickClock', variants: 1, cls: 'uiTick', durS: 1, maxMs: 700, sync: 'onset', candidatesRound0: 6 },
   { slot: 'confirmUi', variants: 1, cls: 'select', durS: 1, maxMs: 1200, sync: 'onset', candidatesRound0: 6 },
+  // hud18 2026-10-14 (Tim: "wanneer de banner op komt aan t begin moet er ook niet iets van een soundtrack komen ?" + "en geluid tijdens de first
+  // roundpanels"): the match start. stingVs = a dry MK-style sting under the VS card, landing with the card (1.0-1.8 s); accentBanner = one dry low drum
+  // accent under every ROUND N / FINAL ROUND and FIGHT! banner, under the shouted call. Recorded CC0 only (Track A, cand >= 10).
+  { slot: 'stingVs', variants: 1, cls: 'fanfare', durS: 1.5, maxMs: 1800, sync: 'onset', candidatesRound0: 3 },
+  { slot: 'accentBanner', variants: 1, cls: 'impact', durS: 0.7, maxMs: 900, sync: 'onset', candidatesRound0: 3 },
 ];
 /** The hype announcer lines: line id -> takes. maxMs is the raw (pre-reverb) length ceiling post.mjs checks. */
 export const HYPE_LINE_MAX_MS = 4000; // the IR names run 3.0-3.7 s shouted ("I.R. Fifty-Six, Lion Serpent wins!")

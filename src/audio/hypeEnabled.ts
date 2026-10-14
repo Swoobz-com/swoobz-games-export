@@ -28,8 +28,13 @@ export const HYPE_ENABLED = Object.freeze({
   /** ROUND ONE..FINAL ROUND: the same taikoFight hit under the call, instead of the old roundBanner tone (needs taikoFight on). */
   taikoFightOnRound: true,
   /** 2026-10-13 Tim ("round one fight hoor je een snare erdoor heen, dit klinkt een beetje gek"): no hit under ROUND..FINAL ROUND and FIGHT!
-   *  at all, neither the taiko nor the old banner tone; the shouted call stands alone. On: the banner cue plays again (taiko or tone, per the two switches above). */
-  bannerHit: false,
+   *  at all, neither the taiko nor the old banner tone; the shouted call stands alone. On: the banner cue plays again (taiko or tone, per the two switches above).
+   *  2026-10-14 hud18 (Tim: "en geluid tijdens de first roundpanels"): ON again, but NOT with the taiko. The banner cue now plays the new dry `accentBanner`
+   *  (below) first. Why the taiko stays out: taikoFight-1 is an ElevenLabs take asked for with a "short hall ring" (prompts/hype.json), 90 % of its energy
+   *  is one sub thud (centroid 86 Hz, the near-sine family Tim called "heel gek"), and it sat under the call when Tim heard the snare. The bursts Tim heard
+   *  were later traced to the music bed (hud15: music off took them to 0, and the beds were softened), but the taiko itself was never cleared by ear, so it
+   *  is not brought back. Off again: no banner hit at all, as before. */
+  bannerHit: true,
   /** LEFT OUT 2026-10-12 (round b/c): no candidate passed the sine screen / clipping / tone / transient rules. The current sound stays. */
   cursorKnock: false,
   pickTaiko: false,
@@ -64,6 +69,13 @@ export const HYPE_ENABLED = Object.freeze({
   tickClock: true,
   /** The menu confirm (viewCues.ts playUiConfirm, before the global uiConfirm). */
   confirmUi: true,
+  /** hud18 2026-10-14 (Tim: "wanneer de banner op komt aan t begin moet er ook niet iets van een soundtrack komen ?" + "en geluid tijdens de first
+   *  roundpanels"): two dry recorded CC0 sounds for the match start, through the same gate (scripts/audio/sfx-cc0.mjs + hype.mjs), picked by a Jev Choice
+   *  on measurements; nobody has listened yet. */
+  /** The sting under the VS card, landing with the card's slam-in (viewCues.ts playVsSting, VS_STING_AT_MS). */
+  stingVs: true,
+  /** The accent under every ROUND N / FINAL ROUND and FIGHT! banner (sampleBank.ts providerVoice, ahead of the taiko; needs bannerHit on). */
+  accentBanner: true,
   /** The shouted round calls: ROUND ONE / TWO / THREE / FOUR and FINAL ROUND (one switch each). */
   round1: true,
   round2: true,
@@ -107,9 +119,10 @@ export type HypeSlot = keyof typeof HYPE_ENABLED;
 /** THE MIX SWITCHES (round b, Tim 2026-10-12 "de geluiden blenden niet goed in"), so each blend change can be A/B'd on its own:
  *  duckDryHold  a hype file holds the bed duck for its OWN dry part only (hypeManifest.ts `duckMs`: a call's speech, a slam's body) instead of the
  *               whole file; measured before: the bed sat 6-12 dB down for 6.6 s straight from the pick to 1.3 s into picking.
- *  sfxRoom      a light shared room on the sfx + ui buses (webAudioBackend.ts ROOM_*), so the dry SFX sit in a space next to the announcer's hall.
+ *  sfxRoom      a light shared room on the sfx + ui buses (webAudioBackend.ts ROOM_*). OFF since Tim 2026-10-14 ('de kunstmatige galm moet overal weg'): the
+ *               announcer is dry now (no baked hall) and the room was a synthetic noise convolution, the same kind of ring. The code stays for A/B only.
  *  Module consts; nothing here can see the match. */
 export const HYPE_MIX = Object.freeze({
   duckDryHold: true,
-  sfxRoom: true,
+  sfxRoom: false,
 } as const satisfies Record<string, boolean>);

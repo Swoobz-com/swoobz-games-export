@@ -222,12 +222,14 @@ export function hardCutControl(body, beatSamples, { level = false } = {}) {
 // ------------------------------------------------------------------------------------------------------------
 // tempo / downbeat / bars
 // ------------------------------------------------------------------------------------------------------------
-export function analyseMusic(chs, requestedBpm) {
+export function analyseMusic(chs, requestedBpm, tempoBand = null) {
   const mono = MONO(chs);
-  let t = estimateTempo(mono, SR, { lo: 75, hi: 135 });
+  let t = estimateTempo(mono, SR, tempoBand ? { lo: tempoBand[0], hi: tempoBand[1] } : { lo: 75, hi: 135 });
   let folded = t.bpm;
-  let foldNote = 'none';
-  if (folded < 88) {
+  let foldNote = tempoBand ? `explicit tempo band ${tempoBand[0]}-${tempoBand[1]} (no octave fold)` : 'none';
+  if (tempoBand) {
+    // an explicit band (opts.tempoBand): the caller states the cue's tempo range, so no octave folding into the default band
+  } else if (folded < 88) {
     const alt = estimateTempo(mono, SR, { lo: 88, hi: 125 });
     folded = alt.bpm;
     foldNote = 'octave-folded up (a half-time estimate was out of band)';
@@ -372,6 +374,11 @@ export async function postLoopCandidate(cand, slot, opts = {}) {
   const rawClips = clipCount(src.channels);
   const rawClipRuns = clipRuns(src.channels);
   let requestedBpm = opts.bpm ?? null;
+  // Tim 2026-10-14 (the chosen 8-bit style is 160 BPM, the long fight cues ~96 s): a caller may widen the tempo band and the body length
+  // EXPLICITLY, per call. Unset = the spec defaults ([88, 112] BPM, <= MAX_BODY_S); both values are recorded in the post record.
+  const tempoBand = opts.tempoBand ?? null;
+  const bpmBand = tempoBand ?? [88, 112];
+  const maxBodyS = opts.maxBodyS ?? MAX_BODY_S;
   if (isMusic && requestedBpm === null) {
     const k = loadKit('music');
     requestedBpm = k.cues?.[slot.slot]?.bpm ?? null;
@@ -381,8 +388,8 @@ export async function postLoopCandidate(cand, slot, opts = {}) {
   let meta = {};
   let beatSamples = null;
   if (isMusic) {
-    const a = analyseMusic(src.channels, requestedBpm);
-    const bars = barsFor(a.barS, a.firstDownbeatS, src.n / SR);
+    const a = analyseMusic(src.channels, requestedBpm, tempoBand);
+    const bars = barsFor(a.barS, a.firstDownbeatS, src.n / SR, maxBodyS);
     if (bars < 8) {
       return { verdict: 'reject', rejectReason: `source too short for a loop: only ${bars} bars fit after the first downbeat (${a.firstDownbeatS.toFixed(2)} s, ${(src.n / SR).toFixed(1)} s source)`, post: { chain, tempo: a } };
     }
@@ -398,7 +405,7 @@ export async function postLoopCandidate(cand, slot, opts = {}) {
     if (s + L0 + Math.round((CROSSFADE_MS / 1000) * SR) > src.n) return { verdict: 'reject', rejectReason: 'source ends before the crossfade tail', post: { chain, tempo: a } };
     body = makeLoopBody(src.channels, s, L0, Math.round((CROSSFADE_MS / 1000) * SR));
     beatSamples = L0 / (bars * 4);
-    meta = { lengthRefinedBySamples: useRef ? ref.shiftSamples : 0, refineRejectedShiftSamples: useRef ? 0 : ref.shiftSamples, selfSimilarity: ref.corr, bpmSnappedToRequest: a.snapped, effectiveBpm: (60 * SR) / beatSamples, bpm: a.bpm, requestedBpm, bpmFold: a.foldNote, beatsPerBar: 4, bars, firstDownbeatS: a.firstDownbeatS, downbeatBeatIndex: a.downbeatBeatIndex, cutJitterSamples: cut.d, cutJump: cut.jump, sourceStartS: s / SR, loopStartS: 0 };
+    meta = { lengthRefinedBySamples: useRef ? ref.shiftSamples : 0, refineRejectedShiftSamples: useRef ? 0 : ref.shiftSamples, selfSimilarity: ref.corr, bpmSnappedToRequest: a.snapped, effectiveBpm: (60 * SR) / beatSamples, bpm: a.bpm, requestedBpm, bpmFold: a.foldNote, bpmBand, maxBodyS, beatsPerBar: 4, bars, firstDownbeatS: a.firstDownbeatS, downbeatBeatIndex: a.downbeatBeatIndex, cutJitterSamples: cut.d, cutJump: cut.jump, sourceStartS: s / SR, loopStartS: 0 };
     chain.push({ step: `loop body: ${bars} bars at ${a.bpm.toFixed(2)} BPM from ${(s / SR).toFixed(3)} s, 80 ms equal-power crossfade of the audio after the cut end onto the head`, argv: ['node', 'scripts/audio/post-loop.mjs'] });
   } else {
     const n = src.n;
@@ -478,8 +485,8 @@ export async function postLoopCandidate(cand, slot, opts = {}) {
   check('codecPeak', codec.truePeak !== null && codec.truePeak <= cls.tp + 1.0, `decoded Opus true peak ${codec.truePeak?.toFixed(2)} dBTP vs ceiling ${cls.tp} + 1.0`);
   check('decodedLength', Math.abs(decodedSamples - samples) <= 960, `decoded ${decodedSamples} samples vs ${samples} (diff ${decodedSamples - samples}; allowed one 20 ms Opus frame)`);
   if (isMusic) {
-    check('bpmBand', meta.bpm >= 88 && meta.bpm <= 112, `measured ${meta.bpm?.toFixed(2)} BPM (${meta.bpmFold}); requested ${requestedBpm}; band 88-112`);
-    check('duration', samples / SR >= 8 && samples / SR <= MAX_BODY_S + 0.01, `body ${(samples / SR).toFixed(2)} s (${meta.bars} bars) vs 8..${MAX_BODY_S} s`);
+    check('bpmBand', meta.bpm >= bpmBand[0] && meta.bpm <= bpmBand[1], `measured ${meta.bpm?.toFixed(2)} BPM (${meta.bpmFold}); requested ${requestedBpm}; band ${bpmBand[0]}-${bpmBand[1]}`);
+    check('duration', samples / SR >= 8 && samples / SR <= maxBodyS + 0.01, `body ${(samples / SR).toFixed(2)} s (${meta.bars} bars) vs 8..${maxBodyS} s`);
   } else {
     check('duration', samples / SR >= 10 && samples / SR <= 21, `loop ${(samples / SR).toFixed(2)} s vs 10..21 s`);
   }

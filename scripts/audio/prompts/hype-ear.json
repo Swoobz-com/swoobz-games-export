@@ -1,0 +1,14 @@
+{
+ "rationale": "Takes Tim chose BY EAR from processed renders. scripts/audio/hype.mjs finishes each one DRY (no hall), at the announcer level, through the same quality bar, and picks it for its slot. The source files live under /audio-src/hype-ear/ (gitignored, like every candidate source). n in the manifest = cand + 1.",
+ "takes": [
+  {
+   "slot": "finish",
+   "cand": 10,
+   "date": "2026-10-14",
+   "label": "W1 'langzaam droog': voicecand/finish-3.m4a, rubberband tempo 0.78 + pitch 0.8, compressor, loudnorm -14 LUFS, dry",
+   "file": "audio-src/hype-ear/finish-w1-langzaam-droog.wav",
+   "sourceSha256": "876fca6409374d6b991813ed4edebdc26837b6455e0b27b85e7786c985d6325b",
+   "transcript": { "text": "Finish it!", "by": "faster-whisper small, local (scripts/audio/stt_local.py settings), 2026-10-14, no_speech_prob 0.05" }
+  }
+ ]
+}

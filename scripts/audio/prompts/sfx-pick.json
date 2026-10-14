@@ -1,11 +1,16 @@
 {
-  "rationale": "Round d, the SFX bake-off (2026-10-12). The pick per slot, by candidate number, applied by scripts/audio/hype.mjs ONLY when every listed candidate passes the gate (else its default order picks). Ranked by TypeSafe Jev (one Choice per slot over the candidates that passed every rule except the then-missing speech check; the measured features as criteria; the run's pv12/jev-rank.json). hitCrunch: the six that rotate, in Jev's best-first order; Jev's 'drop' Choice left out c3 (mmaudio-v2, p 0.97). Low-confidence picks (best < 0.6): hitCrunch order 0.33, slamPick 0.54, boomKo 0.33 - Tim's ear on the list page decides those.",
+  "rationale": "Round d, the SFX bake-off (2026-10-12). The pick per slot, by candidate number, applied by scripts/audio/hype.mjs ONLY when every listed candidate passes the gate (else its default order picks). Ranked by TypeSafe Jev (one Choice per slot over the candidates that passed every rule except the then-missing speech check; the measured features as criteria; the run's pv12/jev-rank.json). hitCrunch: the six that rotate, in Jev's best-first order; Jev's 'drop' Choice left out c3 (mmaudio-v2, p 0.97). Low-confidence picks (best < 0.6): hitCrunch order 0.33, slamPick 0.54, boomKo 0.33 - Tim's ear on the list page decides those. 2026-10-14 (dry voice): round1, name-thorn-warden and wins-ir56-lion-serpent are PINNED to the take that shipped with the hall (c1, c0, c0): with the hall off the default tie-break (lower energy above 4 kHz of the SHIPPED file) flipped these three to another take, and a dry re-render must keep Tim's takes. hud18 2026-10-14 (match start): stingVs c10 and accentBanner c11, each a TypeSafe Jev Choice over the three passing CC0 candidates on measured features (scratchpad hud18/start-sound/jev-pick.json): stingVs c10 p 0.54 vs c12 0.30 (confidence 0.31, LOW: Tim's ear on the A/B page decides); accentBanner c10 p 0.61 vs c11 0.37 (confidence 0.41, LOW; jev-pick2.json, over the second, shorter accent set that replaced a first set masking the ROUND call's onset).",
   "pick": {
     "hitCrunch": [17, 11, 14, 13, 10, 15],
     "slamPick": [11],
     "slamVs": [11],
     "boomKo": [11],
     "tickClock": [12],
-    "confirmUi": [12]
+    "confirmUi": [12],
+    "round1": [1],
+    "name-thorn-warden": [0],
+    "wins-ir56-lion-serpent": [0],
+    "stingVs": [10],
+    "accentBanner": [10]
   }
 }

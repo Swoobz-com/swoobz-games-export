@@ -50,6 +50,14 @@ import { exchangeFactsFrom } from '../fight/exchangeFacts';
 import { ExchangeConductor } from '../fight/exchangeConductor';
 import type { ConductorDeps } from '../fight/exchangeConductor';
 import { useVideoFrameSampler, watchStageFrame } from './useVideoFrameSampler';
+// THE BLADE HUD + the comic-con VS card (hud-pass). Presentation only: the BLADE reads numbers the provider already decided;
+// the card is an aria-hidden overlay and its timings are PANEL module consts. Neither reads anything that is worth money.
+import { BladeHud } from './bladeHud';
+import type { BladeSideData } from './bladeHud';
+import { VsCardLayer, preloadVsCard, useVictoryKey } from './vsCard';
+import { FinishCallout, HeartbeatVignette, finishFxVars, finishPossessive, useFinishCallout, useFinishFx, useHeartbeat } from './finishHim';
+import type { VsCardSpec } from './vsCard';
+import { FINISH_KEY_BASE, KO_EXIT_BY_MS, KO_EXIT_SAFETY_MS, PANEL, VICTORY_KEY_BASE, VICTORY_TAB, koHoldFit, matchEndToneOf, roundTitle, victoryWinnerSide } from './vsCardConsts';
 import type { VideoRegistry } from './useVideoFrameSampler';
 // WI-5: the exchange's sound, attached to the same conductor as the visuals (closed argument type, rgc5 (d)).
 import { useExchangeAudio, type FighterId } from './useExchangeAudio';
@@ -65,6 +73,8 @@ import { useAudioDirector } from './useAudioDirector';
 // page. It only RECORDS the beats this effect arms (never changes one) for scripts/qa-visual-sync.mjs.
 import { cssBeats, probeClip, syncProbe, type ProbeBeat, type ProbeBeginArgs, type ProbeClip, type ProbePath } from '../audio/debug/syncProbe';
 import { BetConsole, type BetConsoleTheme } from './shared/BetConsole';
+import { MoveIcon, PickMenu } from './pickMenu';
+import { PICK_LABEL, PICK_ORDER } from './pickMenuConsts';
 import './fight.css';
 
 export { deriveContactTimes };
@@ -262,9 +272,10 @@ const MAP_SCENERY_SCALE = 1.035;
 function defenseLine(node: CampaignNodeDef): string | null {
   const d = node.defense;
   if (!d) return null;
+  const his = finishPossessive(node.enemy.id); // HIS / HER from the same map as FINISH HIM / FINISH HER (Lady Kurotachi is a she)
   return d.kind === 'shield'
-    ? `HIS SHIELD ABSORBS THE FIRST ${d.amount} ${d.amount === 1 ? 'HIT' : 'HITS'} EACH ROUND`
-    : `TOUGHER FOE: HIS HEALTH BAR HAS ${3 + d.amount} SEGMENTS`;
+    ? `${his} SHIELD ABSORBS THE FIRST ${d.amount} ${d.amount === 1 ? 'HIT' : 'HITS'} EACH ROUND`
+    : `TOUGHER FOE: ${his} HEALTH BAR HAS ${3 + d.amount} SEGMENTS`;
 }
 
 /** The PLAYER's guard one-liner, the mirror of defenseLine. Disclosed for the same reason: the ~4x
@@ -444,29 +455,10 @@ function CampaignMap({
 }
 
 
-const MOVE_LABEL: Record<Move, string> = { strike: 'STRIKE', throw: 'THROW', block: 'BLOCK' };
-const MOVE_TIP: Record<Move, string> = {
-  strike: 'a fist is faster than a grab',
-  throw: "you can't block a grab",
-  block: 'blocked hits leave them wide open',
-};
-const MOVE_ORDER: Move[] = ['strike', 'throw', 'block'];
-
-// ROCK-PAPER-SCISSORS MAPPING (Tim, 2026-08-07: "add the rock paper scissor icon in there to pick so
-// you know"). STANDOFF's triangle IS rock-paper-scissors, and showing that on the pick buttons is the
-// fastest way for a new player to know what beats what without reading three tips.
-//
-// DERIVED FROM THE ENGINE, not chosen by taste — fightEngine.ts BEATS is
-//   strike -> throw,  throw -> block,  block -> strike
-// and RPS is rock -> scissors, scissors -> paper, paper -> rock. Lining the two cycles up gives exactly
-// one solution: strike=ROCK, throw=SCISSORS, block=PAPER. Verified as a cycle in fightEngine.test.ts's
-// companion assertion — if BEATS is ever re-pointed, that test fails rather than this label going quietly
-// wrong. Glyphs are the standard hand emoji so they read instantly at any size, including mobile.
-const MOVE_RPS: Record<Move, { glyph: string; name: string }> = {
-  strike: { glyph: '✊', name: 'ROCK' },      // ✊ rock crushes scissors  == strike beats throw
-  throw: { glyph: '✌️', name: 'SCISSORS' }, // ✌️ scissors cut paper == throw beats block
-  block: { glyph: '✋', name: 'PAPER' },      // ✋ paper covers rock      == block beats strike
-};
+// The labels, the order and the ROCK-PAPER-SCISSORS mapping (STRIKE = ROCK, THROW = SCISSORS, BLOCK = PAPER, derived
+// from the engine's BEATS table) live in pickMenuConsts.ts, with the pick menu itself in pickMenu.tsx.
+const MOVE_LABEL = PICK_LABEL;
+const MOVE_ORDER: Move[] = [...PICK_ORDER];
 
 interface PersonalityInfo {
   key: AiPersonality;
@@ -479,54 +471,6 @@ const PERSONALITIES: PersonalityInfo[] = [
   { key: 'warden', name: 'WARDEN', diff: 'MEDIUM', hint: 'Counters your favourite move.' },
   { key: 'oracle', name: 'ORACLE', diff: 'HARD', hint: 'Reads the pattern in your picks.' },
 ];
-
-// ============================================================================================
-// Move icons — inline chunky SVGs, ice-blue via currentColor.
-// ============================================================================================
-function MoveIcon({ move }: { move: Move }): JSX.Element {
-  if (move === 'strike') {
-    // A fist.
-    return (
-      <svg className="fr-move-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path
-          d="M13 20c0-2 1.6-3.4 3.5-3.4S20 18 20 20v-3.2c0-2 1.6-3.4 3.5-3.4S27 14.8 27 16.8V20c0-1.9 1.6-3.2 3.4-3.2s3.4 1.3 3.4 3.2v2.2c1-1.4 2.4-2 3.6-1.4 1.5.7 1.9 2.4 1.2 4.2l-2.6 6.6C38 36 34.6 40 28 40h-4c-5.6 0-8.8-2.4-10.8-6.6L10 26c-.8-1.8-.3-3.6 1.2-4.3 1.2-.6 2.7 0 3.6 1.4"
-          fill="currentColor"
-          fillOpacity="0.9"
-        />
-        <path d="M20 20v-4M27 20v-5M33.8 22v-2.5" stroke="#0a1018" strokeWidth="1.4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (move === 'throw') {
-    // Two grasping hands.
-    return (
-      <svg className="fr-move-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path
-          d="M6 30c3-1 5-3 8-3 2.5 0 4 1.4 6 1.4M6 30l3 6c1.4 2.6 3.6 3.6 6.4 3l4-1"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M42 18c-3 1-5 3-8 3-2.5 0-4-1.4-6-1.4M42 18l-3-6c-1.4-2.6-3.6-3.6-6.4-3l-4 1"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path d="M19 26c2-1 4-1 6 0M23 22c2 1 4 1 6 0" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  // Block — crossed forearms.
-  return (
-    <svg className="fr-move-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M12 12l24 24M36 12L12 36" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-      <path d="M12 12l24 24M36 12L12 36" stroke="#0a1018" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 // ============================================================================================
 // Hooks
@@ -755,198 +699,14 @@ function transformFor(u: FxUnit): string {
 // ============================================================================================
 // Sub-components
 // ============================================================================================
-function pctRect(r: { x0: number; x1: number; y0: number; y1: number }): React.CSSProperties {
-  return {
-    left: `${r.x0}%`,
-    top: `${r.y0}%`,
-    width: `${r.x1 - r.x0}%`,
-    height: `${r.y1 - r.y0}%`,
-  };
-}
-
-/** COVER-PLATE expansion. The CAL boxes map the baked art's inner footprint; the drawn Swoobz
- *  plates must cover the baked chrome COMPLETELY (CAL box + a small margin) so no baked pixels
- *  ghost out around them on the current background. Expands a CAL rect symmetrically WITHOUT
- *  touching the CAL values themselves — padX in % of stage width, padY in % of stage height. */
-function pctRectPad(
-  r: { x0: number; x1: number; y0: number; y1: number },
-  padX: number,
-  padY: number,
-): React.CSSProperties {
-  return {
-    left: `${r.x0 - padX}%`,
-    top: `${r.y0 - padY}%`,
-    width: `${r.x1 - r.x0 + padX * 2}%`,
-    height: `${r.y1 - r.y0 + padY * 2}%`,
-  };
-}
-
-// BULK-DEFENSE bar extension (campaign 'bulk' nodes): the enemy bar grows PAST its CAL box so a
-// 4/5-segment bar reads visibly LONGER than the player's 3. Bounded by the neighbours: center
-// reach stops short of the timer plate (padded to ~55.4%), outer reach short of the portrait ring
-// (~88.25%). CAL values themselves never change (cover-plate discipline).
+// BULK-DEFENSE / GUARD bar extension (campaign nodes with a longer bar): a 4/5-segment BLADE is drawn
+// LONGER than the standard 3-segment one (the enemy's bulk bar, the player's guard bar), so "longer
+// bar" still reads at a glance. The two reach constants are the same tuning surface as before; the
+// blade's tip grows by CENTER toward the clock and its hilt by OUTER toward the edge, in % of stage width
+// (BladeSideData.reach). CAL values themselves
+// never change.
 const BULK_REACH_CENTER = 1.7; // % stage width, toward screen center
 const BULK_REACH_OUTER = 1.4; // % stage width, toward the stage edge
-
-function HealthBar({
-  hp,
-  side,
-  reduced,
-  total = 3,
-}: {
-  hp: number;
-  side: 'p1' | 'p2';
-  reduced: boolean;
-  /** Segment count. 3 everywhere except the campaign bulk-defense enemy bar (3+amount): the
-   *  absorb buffer renders as extra leading segments of ONE seamless longer bar. */
-  total?: number;
-}): JSX.Element {
-  const rect = side === 'p1' ? CAL.hpP1 : CAL.hpP2;
-  const prevHp = useRef(hp);
-  const [flashIndex, setFlashIndex] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (hp < prevHp.current) {
-      // Newly-lost segment index for this side (p1 fills left-to-right, p2 right-to-left).
-      const lost = side === 'p1' ? hp : total - 1 - hp;
-      setFlashIndex(lost);
-      const t = setTimeout(() => setFlashIndex(null), 520);
-      prevHp.current = hp;
-      return () => clearTimeout(t);
-    }
-    prevHp.current = hp;
-    return undefined;
-  }, [hp, side, total]);
-
-  // Extended footprint for the longer bulk bar (p2 only ever gets total > 3).
-  const style: React.CSSProperties =
-    total > 3
-      ? side === 'p2'
-        ? { ...pctRect(rect), left: `${rect.x0 - BULK_REACH_CENTER}%`, width: `${rect.x1 - rect.x0 + BULK_REACH_CENTER + BULK_REACH_OUTER}%` }
-        : { ...pctRect(rect), left: `${rect.x0 - BULK_REACH_OUTER}%`, width: `${rect.x1 - rect.x0 + BULK_REACH_CENTER + BULK_REACH_OUTER}%` }
-      : pctRect(rect);
-
-  return (
-    <div className={`fr-hpbar fr-hpbar-${side}`} style={style}>
-      {Array.from({ length: total }, (_, i) => {
-        const present = side === 'p1' ? i < hp : i >= total - hp;
-        const critical = hp === 1 && present;
-        const flashing = flashIndex === i && !reduced;
-        const collapsing = flashIndex === i && !reduced;
-        const cls = [
-          'fr-hpseg',
-          present ? 'fr-hp-present' : '',
-          !present && collapsing ? 'fr-hp-collapsing' : '',
-          flashing ? 'fr-hp-flashing' : '',
-          critical ? 'fr-hp-critical' : '',
-        ]
-          .filter(Boolean)
-          .join(' ');
-        return (
-          <div key={`${i}-${flashing ? flashIndex : 'x'}`} className={cls}>
-            <div className="fr-hpseg-cover" />
-            <div className="fr-hpseg-flash" />
-            {critical && <div className="fr-hpseg-crit" />}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function Pips({ won, side, slots = 2 }: { won: number; side: 'p1' | 'p2'; slots?: number }): JSX.Element {
-  const rect = side === 'p1' ? CAL.pipP1 : CAL.pipP2;
-  const prev = useRef(won);
-  const [popIndex, setPopIndex] = useState<number | null>(null);
-  useEffect(() => {
-    if (won > prev.current) {
-      setPopIndex(won - 1);
-      const t = setTimeout(() => setPopIndex(null), 240);
-      prev.current = won;
-      return () => clearTimeout(t);
-    }
-    prev.current = won;
-    return undefined;
-  }, [won]);
-  return (
-    // Cover strip: expanded past the CAL box and given a near-opaque glass background (CSS) so
-    // the baked icy pip strip is fully covered — the drawn pip dots render on top of our strip,
-    // never double-chromed against the baked one. `slots` = round wins needed to take the match
-    // (2 everywhere; 3 on the campaign's first-to-3 nodes so the format is readable at a glance).
-    <div
-      className="fr-pips"
-      style={{
-        ...pctRectPad(rect, 0.6, 0.5),
-        justifyContent: side === 'p1' ? 'flex-start' : 'flex-end',
-        gap: 'calc(var(--sw) * 0.6)',
-      }}
-    >
-      {Array.from({ length: slots }, (_, i) => {
-        const filled = i < won;
-        const cls = ['fr-pip', filled ? 'fr-pip-won' : '', popIndex === i ? 'fr-pip-pop' : ''].filter(Boolean).join(' ');
-        return <div key={i} className={cls} style={{ width: 'calc(var(--sh) * 1.8)', height: 'calc(var(--sh) * 1.8)' }} />;
-      })}
-    </div>
-  );
-}
-
-// CAMPAIGN SHIELD PIPS ('shield' defense nodes): the enemy's absorb buffer as small diamond
-// outlines ABOVE his HP bar — a distinct shape from HP segments so "shield" reads as its own
-// resource. Refills at every round start (re-keyed by round for the refill pop); a soaked hit
-// empties one diamond at the absorb beat. Cover-plate law: the row sits on an opaque coal chip.
-function ShieldPips({ remaining, total, round }: { remaining: number; total: number; round: number }): JSX.Element {
-  return (
-    <div className="fr-shieldpips" aria-label={`Enemy shield: ${remaining} of ${total}`}>
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={`${round}-${i}`}
-          className={`fr-shieldpip${i < remaining ? ' fr-shieldpip-filled' : ''}`}
-          aria-hidden="true"
-        />
-      ))}
-    </div>
-  );
-}
-
-function TimerPlate({ seconds, danger }: { seconds: number; danger: boolean }): JSX.Element {
-  return (
-    // Cover plate: expanded past the CAL box so the baked '03' plate is fully covered
-    // (opaque coal bg in CSS) — the big baked digits never show behind the live digit.
-    <div className={`fr-timer${danger ? ' fr-timer-danger' : ''}`} style={pctRectPad(CAL.timer, 0.6, 1.0)}>
-      {/* Lacquer-blade inner face (17b HUD language). The face is CLIPPED to an angled plate
-          silhouette; the OUTER .fr-timer stays a fully-opaque rectangle (cover-plate law) so the
-          chamfer corners reveal lacquer backing, never the baked '03'. */}
-      <span className="fr-timer-face" aria-hidden="true" />
-      <span className="fr-timer-digit" style={{ fontSize: 'calc(var(--sh) * 7.2)' }}>
-        {Math.max(0, seconds)}
-      </span>
-    </div>
-  );
-}
-
-function NamePlate({ name, side }: { name: string; side: 'p1' | 'p2' }): JSX.Element {
-  const rect = side === 'p1' ? CAL.nameP1 : CAL.nameP2;
-  // Cover plate: expanded past the CAL box so the baked 'PLAYER 1'/'PLAYER 2' plate is fully
-  // covered (opaque coal bg in CSS). The baked label runs PAST the CAL box toward the screen
-  // center, so the center-facing edge gets extra reach (asymmetric: the name itself, anchored
-  // at the outer edge by justifyContent, never shifts).
-  const CENTER_REACH = 2.4; // % stage width past the symmetric pad, toward screen center
-  const padded = pctRectPad(rect, 0.7, 0.6);
-  const width = `${rect.x1 - rect.x0 + 0.7 * 2 + CENTER_REACH}%`;
-  const style: React.CSSProperties =
-    side === 'p1'
-      ? { ...padded, width, justifyContent: 'flex-start' }
-      : { ...padded, left: `${rect.x0 - 0.7 - CENTER_REACH}%`, width, justifyContent: 'flex-end' };
-  return (
-    <div className={`fr-nameplate fr-nameplate-${side}`} style={{ ...style, fontSize: 'calc(var(--sh) * 1.9)' }}>
-      {/* Lacquer-blade face, mirrored lean toward screen center (17b HUD language). The OUTER
-          .fr-nameplate stays a fully-opaque rectangle (cover-plate law) covering the baked label;
-          the angled face + name ride on top of that opaque backing. */}
-      <span className="fr-nameplate-face" aria-hidden="true" />
-      <span className="fr-nameplate-name">{name}</span>
-    </div>
-  );
-}
 
 /** THE FACING RULE (contract §4), now slot-DYNAMIC. The player's pick is always the p1/left
  *  slot and the opponent the p2/right slot; the left slot must face right and the right slot
@@ -955,54 +715,6 @@ function NamePlate({ name, side }: { name: string; side: 'p1' | 'p2' }): JSX.Ele
  *  slot, forever — the only input is the def's art facing plus its runtime slot. */
 function isMirrored(def: FighterDef, slot: 'p1' | 'p2'): boolean {
   return def.faces !== (slot === 'p1' ? 'right' : 'left');
-}
-
-// Phase 21: the drawn portrait FRAME extends this factor past the CAL portrait radius so its
-// opaque lacquer ring fully COVERS the baked gold portrait ring on the cathedral (a few px larger
-// than CAL.r) — cover-plate law. The clean phase-21 arenas have no baked ring; the same drawn frame
-// renders on every arena (HUD completeness: the ring is code, not art, everywhere).
-const PORTRAIT_FRAME_RATIO = 1.36;
-
-function Portrait({
-  url,
-  cfg,
-  mirrored,
-  fit = 'crop',
-}: {
-  url: string;
-  // crop mode consumes headX/headY/zoom (per-character head window); cover mode ignores them.
-  cfg: { cx: number; cy: number; r: number; headX?: number; headY?: number; zoom?: number };
-  mirrored: boolean;
-  fit?: 'crop' | 'cover';
-}): JSX.Element {
-  const inner = `calc(var(--sw) * ${cfg.r * 2})`;
-  const frame = `calc(var(--sw) * ${cfg.r * 2 * PORTRAIT_FRAME_RATIO})`;
-  // crop = per-character head window (fighter stills); cover = fill the circle (enemy PFPs).
-  const imgStyle: React.CSSProperties =
-    fit === 'cover'
-      ? { width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', left: 0, top: 0 }
-      : {
-          width: `${(cfg.zoom ?? 1) * 100}%`,
-          height: 'auto',
-          left: `${50 - (cfg.headX ?? 0.5) * (cfg.zoom ?? 1) * 100}%`,
-          top: `${50 - (cfg.headY ?? 0.5) * (cfg.zoom ?? 1) * 100}%`,
-        };
-  return (
-    <div
-      className="fr-portrait-frame"
-      // The frame is the positioned element (CAL cx/cy); its opaque lacquer disc + gold hairline
-      // ring + blood accent mask the baked ring. Symmetric, so it is NOT mirrored — only the head
-      // window inside flips (same rule as the fighter: the medallion looks INTO the fight).
-      style={{ left: `${cfg.cx}%`, top: `${cfg.cy}%`, width: frame, height: frame }}
-    >
-      <div
-        className="fr-portrait"
-        style={{ width: inner, height: inner, transform: `translate(-50%, -50%)${mirrored ? ' scaleX(-1)' : ''}` }}
-      >
-        <img src={url} alt="" style={imgStyle} />
-      </div>
-    </div>
-  );
 }
 
 function Fighter({
@@ -1244,7 +956,7 @@ function ImpactLayer({
     );
   };
   return (
-    <div className="fr-impact-layer" aria-hidden="true">
+    <div className="fr-impact-layer fr-scene-fx" aria-hidden="true">
       {burst('p1', p1Def, p1Ref)}
       {burst('p2', p2Def, p2Ref)}
     </div>
@@ -1294,7 +1006,7 @@ function RevealPlate({ move, cx, faceDown }: { move: Move | null; cx: number; fa
 // ============================================================================================
 // Character select — reference language (MK1 select plate), our frost-cathedral skin.
 // ============================================================================================
-// The fixed size of the charSelect roster grid (MK1-style: two rows of 11). Selectable tiles fill
+// The fixed size of the charSelect roster grid (two rows: 12 on the first so the whole 12-fighter roster is one clean row, 10 centred under it; see .fr-select-grid). Selectable tiles fill
 // it FIRST; the remainder are locked mystery "?" tiles. A newly-unlocked boss takes the place of a
 // mystery slot so the total never changes and no locked boss leaks its name/art.
 const SELECT_ROSTER_SIZE = 22;
@@ -1625,6 +1337,15 @@ export function FightExperience(): JSX.Element {
         ? friendOpponentId
         : derivedOpponentId;
   const p2Def = getFighter(opponentId);
+  // The P2 side's identity on the HUD and the VS card: the campaign NODE ENEMY, else the FighterDef (what the name plate showed).
+  const p2HudName = ctl.mode === 'campaign' && campaignNode ? campaignNode.enemy.name : p2Def.name;
+  const p2PortraitId = ctl.mode === 'campaign' && campaignNode ? campaignNode.enemy.id : p2Def.id;
+  // FINISH HIM! / FINISH HER!: the visual half of the announcer's "Finish it." (the same phase edge + 1 HP, see finishHim.tsx)
+  const finishCall = useFinishCallout(ctl.phase, ctl.matchState.p1.hp, ctl.matchState.p2.hp, p1Def.id, p2PortraitId);
+  // B (shake) + D (push-in) ride on `finishFx` (the callout plus the push-in's ease back); E (heartbeat vignette) rides on the 1 HP fact itself.
+  const finishFx = useFinishFx(finishCall);
+  const heartOn = useHeartbeat(ctl.phase, ctl.matchState.p1.hp, ctl.matchState.p2.hp);
+  const victory = useVictoryKey(ctl.phase === 'matchEnd');
   // NB no p1Still/p2Still here any more (phase 307): the medallions were their only consumers and
   // now render the PFP plate. `def.still` is still MANDATORY and still has its other consumers —
   // the fighter box behind the clip, the select preview, and the whole character under
@@ -1644,6 +1365,11 @@ export function FightExperience(): JSX.Element {
   // derives ONLY from the choreography contact index — never a stake / win value (RG-C5).
   const [hitsCounter, setHitsCounter] = useState<{ count: number; key: number; leaving: boolean } | null>(null);
   const [shake, setShake] = useState(false);
+  // THE BLADE holds its hp / ward drawing until the blow LANDS: the engine drops hp at the START of a resolve, ~1 s before the
+  // contact beat. `hudLandedFor` = the exchange (its outcome object) whose final contact beat has fired.
+  const [hudLandedFor, setHudLandedFor] = useState<unknown>(null);
+  // The K.O. comic-con card (the match-start card is derived from the phase). Set from the conductor's final contact beat.
+  const [koCard, setKoCard] = useState<VsCardSpec | null>(null);
   const videoRegistry = useRef<VideoRegistry>({ p1: null, p2: null });
   const watchVideo = useVideoFrameSampler(videoRegistry);
   const choTimers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
@@ -1824,6 +1550,21 @@ export function FightExperience(): JSX.Element {
     // from this effect any more. It is anchored to the attacker video's first presented frame (or the first
     // stage frame on a CSS path), re-anchored after every hitstop, and disposed with the effect.
     const conductor = new ExchangeConductor(plan, conductorDeps);
+    // THE BLADE + THE K.O. CARD hang on the exchange's FINAL contact beat (presentation only; nothing here reads a value).
+    // The HUD held its last hp / ward drawing since the resolve started; the blow lands now, so release it (the tip breaks).
+    // On a round-ending exchange the comic-con K.O. card slams in PANEL.KO_LEAD later; its hold is fitted so the whole run
+    // (IN + HOLD + OUT) ends inside the resolve window when it can (koHoldFit: pure timing, never a value).
+    const resolveT0 = performance.now();
+    const finalContactId = plan.beats.filter((b) => b.kind === 'contact').pop()?.id;
+    const koWinner = matchState.roundOver;
+    const koSpec: VsCardSpec | null =
+      roundEnding && koWinner
+        ? { kind: 'ko', key: matchState.history.length, title: roundTitle(matchState.round, roundsNeeded), toWin: roundsNeeded, top: vsStrip(koWinner), bot: vsStrip(koWinner === 'p1' ? 'p2' : 'p1') }
+        : null;
+    if (finalContactId) {
+      conductor.after(finalContactId, 0, () => setHudLandedFor(lastOutcome));
+      if (koSpec) conductor.after(finalContactId, PANEL.KO_LEAD, () => setKoCard({ ...koSpec, holdMs: koHoldFit(performance.now() - resolveT0, plan.windowMs) }));
+    }
     // THE SOUND of the exchange (WI-5): the audio consumer is attached before the conductor starts, so every cue is
     // scheduled ahead at the very time its beat binds for the visuals too (one time per beat, A1). Identity enters
     // here only, as the two fighter ids (zero-parameter soundsets); the provider no longer plays any impact.
@@ -2229,6 +1970,23 @@ export function FightExperience(): JSX.Element {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, lastOutcome, reduced]);
 
+  // ------- VS card: decode both strip crops, the speed lines and the fonts BEFORE the card can show -------
+  useEffect(() => {
+    if (phase === 'charSelect' || phase === 'stake') void preloadVsCard([p1Def.id, p2PortraitId]);
+  }, [phase, p1Def.id, p2PortraitId]);
+  // The K.O. card belongs to the resolve (and, if its exit overruns, the first beat of the round end); never further.
+  useEffect(() => {
+    if (phase !== 'resolve' && phase !== 'roundEnd') setKoCard(null);
+  }, [phase]);
+  // ...and in the round end it is LEAVING (VsCardLayer `leave`): the banner waits for its exit (bannerNode), which ends by KO_EXIT_BY_MS.
+  // Failure net only: a card that never reports its exit is removed KO_EXIT_SAFETY_MS after that, so it can never hide the banner.
+  const koUp = koCard !== null;
+  useEffect(() => {
+    if (phase !== 'roundEnd' || !koUp) return undefined;
+    const t = setTimeout(() => setKoCard(null), KO_EXIT_BY_MS + KO_EXIT_SAFETY_MS);
+    return () => clearTimeout(t);
+  }, [phase, koUp]);
+
   // ------- keyboard: pick with 1/2/3 during picking -------
   useEffect(() => {
     if (phase !== 'picking' || playerPick.locked) return undefined;
@@ -2296,7 +2054,8 @@ export function FightExperience(): JSX.Element {
     return '';
   };
 
-  // Match point / FINISH THEM (presentation-only, derived from matchState during picking).
+  // Match point spotlight (presentation-only, derived from matchState during picking). Its old "FINISH THEM!" text is retired: the 1 HP moment's headline is the
+  // comic panel of kind 'finish' (finishHim.tsx / vsCard.tsx), and a second FINISH word on top of the heartbeat vignette only repeated it.
   // Format-aware: fires only when a fighter is ONE round from taking the MATCH (roundsNeeded - 1)
   // and someone is one hit from losing the round. The enemy's "one hit" reads DISPLAY hp (bulk
   // defense counts as health: a buffered enemy is not on the ropes yet).
@@ -2305,8 +2064,6 @@ export function FightExperience(): JSX.Element {
     (matchState.p1.roundsWon === roundsNeeded - 1 || matchState.p2.roundsWon === roundsNeeded - 1) &&
     (matchState.p1.hp === 1 || p2BarHp === 1);
   const finishSpotX = matchState.p1.hp === 1 ? CAL.fighterP1.cx : CAL.fighterP2.cx;
-
-  const timerDanger = phase === 'picking' && shotClockSeconds <= 2;
 
   // Banner text per phase.
   const bannerNode = useMemo(() => {
@@ -2318,16 +2075,76 @@ export function FightExperience(): JSX.Element {
     }
     if (phase === 'fightBanner') return <Banner key="fight" text="FIGHT!" slamMs={100} />;
     if (phase === 'resolve' && lastOutcome?.kind === 'clash') return <Banner key={`clash-${fx.nonce}`} text="CLASH!" slamMs={120} />;
-    if (phase === 'resolve' && matchState.roundOver) return <Banner key="ko" text="K.O." kind="danger" slamMs={140} />;
+    // (the K.O. word is the comic-con card's headline now: one overlay, not two; see VsCardLayer)
     if (phase === 'roundEnd') {
+      // the banner never slams in under the K.O. card: it mounts the moment the card's exit has finished (<= KO_EXIT_BY_MS into the round end)
+      if (koUp) return null;
       if (matchState.flawless) return <Banner key="flawless" text="FLAWLESS" kind="gold" slamMs={150} />;
       const wn = roundWinner === 'p1' ? p1Def.name : p2Def.name;
       return <Banner key="roundwin" text={`${wn} WINS THE ROUND`} slamMs={150} />;
     }
     return null;
-  }, [phase, matchState.round, matchState.roundOver, matchState.flawless, lastOutcome, roundWinner, fx.nonce, roundsNeeded]);
+  }, [phase, matchState.round, matchState.roundOver, matchState.flawless, lastOutcome, roundWinner, fx.nonce, roundsNeeded, koUp]);
 
-  const stageClasses = ['fr-stage', reduced ? 'fr-reduced' : '', koZoom ? 'fr-ko-zoom' : '', koZoom?.active ? 'fr-ko-zoom-active' : '', shake && !reduced ? 'fr-shake' : '']
+  // ---- THE BLADE inputs + the VS card specs (pure derivations of what the provider already decided) ----
+  const shieldDef = mode === 'campaign' && campaignNode?.defense?.kind === 'shield' ? campaignNode.defense : null;
+  const bladeP1: BladeSideData = {
+    name: p1Def.name,
+    portrait: `${ASSET_BASE}assets/enemies/${p1Def.id}-pfp.webp`,
+    hp: p1BarHp,
+    total: p1BarTotal,
+    wins: matchState.p1.roundsWon,
+    winsNeeded: roundsNeeded,
+    shield: null,
+    reach: p1BarTotal > 3 ? { center: BULK_REACH_CENTER, outer: BULK_REACH_OUTER } : { center: 0, outer: 0 },
+  };
+  const bladeP2: BladeSideData = {
+    name: p2HudName,
+    portrait: `${ASSET_BASE}assets/enemies/${p2PortraitId}-pfp.webp`,
+    hp: p2BarHp,
+    total: p2BarTotal,
+    wins: matchState.p2.roundsWon,
+    winsNeeded: roundsNeeded,
+    shield: shieldDef ? { remaining: ctl.campaign.defenseRemaining, total: shieldDef.amount, key: matchState.round } : null,
+    reach: p2BarTotal > 3 ? { center: BULK_REACH_CENTER, outer: BULK_REACH_OUTER } : { center: 0, outer: 0 },
+  };
+  const bladeHints: Array<{ text: string; kind: 'defense' | 'guard' }> = [];
+  if (mode === 'campaign' && campaignNode) {
+    const dl = defenseLine(campaignNode);
+    const gl = guardLine(campaignNode);
+    if (dl) bladeHints.push({ text: dl, kind: 'defense' });
+    if (gl) bladeHints.push({ text: gl, kind: 'guard' });
+  }
+  const hudDeferHp = phase === 'resolve' && hudLandedFor !== lastOutcome;
+  const vsStrip = (side: 'p1' | 'p2'): VsCardSpec['top'] => ({ side, id: side === 'p1' ? p1Def.id : p2PortraitId, name: side === 'p1' ? p1Def.name : p2HudName });
+  // MATCH START keeps the naming the old VS screen used: in a quick duel the CPU opponent is announced by its personality.
+  const startP2: VsCardSpec['bot'] = { ...vsStrip('p2'), name: mode === 'cpu' ? PERSONALITIES.find((p) => p.key === aiPersonality)?.name ?? p2HudName : p2HudName };
+  const startCardSpec: VsCardSpec = { kind: 'start', key: 1, title: roundTitle(1, roundsNeeded), toWin: roundsNeeded, top: vsStrip('p1'), bot: startP2 };
+  // THE FINISH PANEL (kind 'finish'): the comic card at the 1 HP moment, derived from the same callout state the voice trigger drives (finishCall lives
+  // FINISH_TOTAL_MS, the card's own length). top = the attacker, bottom = the fighter standing at 1 HP; the headline word is the voice's own HIM / HER.
+  const finishCardSpec: VsCardSpec | null = finishCall
+    ? {
+        kind: 'finish',
+        key: FINISH_KEY_BASE + finishCall.key,
+        title: roundTitle(matchState.round, roundsNeeded),
+        toWin: roundsNeeded,
+        finishWord: finishCall.word,
+        top: vsStrip(finishCall.side === 'p1' ? 'p2' : 'p1'),
+        bot: vsStrip(finishCall.side),
+      }
+    : null;
+  const cardOn = phase === 'vsIntro' || koCard !== null || finishCardSpec !== null;
+
+  // THE VICTORY CARD at matchEnd: the match winner on top (the settled verdict in a campaign), the loser slumped; an overlay on the receipt that clears itself.
+  // When the PLAYER (always p1, on each friend client too) lost, the same card says DEFEAT in the cooler steel treatment (Tim 2026-10-14); it still names the winner.
+  const vicSide = victoryWinnerSide(mode, endWinner, ctl.campaignReceipt ? ctl.campaignReceipt.met : null);
+  const vicSpec: VsCardSpec | null =
+    victory.key !== null && vicSide
+      ? { kind: 'victory', key: victory.key, title: VICTORY_TAB, toWin: roundsNeeded, tone: matchEndToneOf(vicSide), top: vsStrip(vicSide), bot: vsStrip(vicSide === 'p1' ? 'p2' : 'p1') }
+      : null;
+  // ONE card layer: the match-start card, else the VICTORY card, else the K.O. card, else the FINISH panel (the panel leaves when the player picks, see vsCardConsts FINISH_READ_MS)
+  const layerSpec: VsCardSpec | null = phase === 'vsIntro' ? startCardSpec : vicSpec ?? koCard ?? finishCardSpec;
+  const stageClasses = ['fr-stage', cardOn ? 'fr-card-on' : '', reduced ? 'fr-reduced' : '', koZoom ? 'fr-ko-zoom' : '', koZoom?.active ? 'fr-ko-zoom-active' : '', shake && !reduced ? 'fr-shake' : '', finishFx && !reduced ? 'fr-finish-fx' : '']
     .filter(Boolean)
     .join(' ');
 
@@ -2343,6 +2160,8 @@ export function FightExperience(): JSX.Element {
     // 2752-wide arenas stop losing ~2.3% of their sky/floor. fight.css derives width/height/
     // aspect-ratio from this var.
     ['--stage-ar' as never]: `${(effectiveArena.width / effectiveArena.height).toFixed(5)}`,
+    // B + D: the push-in aims at the fighter standing at 1 HP; every duration and amplitude is a module const (finishHim.tsx)
+    ...(finishFx && !reduced ? (finishFxVars(finishFx.side === 'p1' ? CAL.fighterP1.cx : CAL.fighterP2.cx) as React.CSSProperties) : {}),
   };
 
   return (
@@ -2367,6 +2186,10 @@ export function FightExperience(): JSX.Element {
             campaign MAP (its overlay has its OWN fr-map-video; never decode two stage videos at
             once) and under reduced motion. Keyed by arena id so a picker/node change hard-remounts
             it (no stale previous-arena frame; the fade resets). */}
+        {/* THE SCENE WRAPPER (`.fr-scene-fx`): the arena video + the fighters. The FINISH shake (B) and push-in (D) transform THIS, the impact layer and
+            the contact-fx layer (they carry the same class), so the picture moves while the HUD, the pick bar and the banners stay put. At rest it is a plain
+            full-size box with no transform, so it changes nothing; the facing rule is untouched (the mirror lives on each fighter). */}
+        <div className="fr-scene-fx">
         {!reduced && stageLoopUrl && phase !== 'campaignMap' && (
           <StageVideo key={effectiveArenaId} src={stageLoopUrl} />
         )}
@@ -2415,6 +2238,7 @@ export function FightExperience(): JSX.Element {
             />
           </>
         )}
+        </div>
 
         {/* §7 impact-burst overlay — above the fighters, below the banners. Nothing renders
             until a fighter ships an fx_impact clip. */}
@@ -2422,7 +2246,7 @@ export function FightExperience(): JSX.Element {
 
         {/* Effects layer */}
         {inFight && (
-          <div className="fr-fx-layer">
+          <div className="fr-fx-layer fr-scene-fx">
             {/* Contact fx — a soft radial glow, an expanding shockwave ring, and the damage floater
                 — all DERIVED from the single impact dispatch (fires on every damage-dealing hit:
                 strike/throw/block/clip, never a clash) and anchored at the defender's chest via
@@ -2554,6 +2378,9 @@ export function FightExperience(): JSX.Element {
           </div>
         )}
 
+        {/* E: the dark-red heartbeat edge while a fighter stands at 1 HP. Over the scene, UNDER the HUD and the pick bar (DOM order), decorative. */}
+        <HeartbeatVignette on={heartOn} />
+
         {/* §9 COMBO-STRING hits tally — near the stage centre-top, above the fighters. Re-keyed by
             the contact index so the eased pop re-fires per update ("2 HITS" -> "3 HITS"); fades after
             the last contact. Text is the contact COUNT only, never a stake / win value (RG-C5). */}
@@ -2575,44 +2402,30 @@ export function FightExperience(): JSX.Element {
           </>
         )}
 
-        {/* Baked-HUD overlays */}
-        {inFight && (
+        {/* THE BLADE: the in-fight HUD (health = a katana, clock = incense, rounds = seals, wards = gold rings).
+            Campaign: the P2 side is the NODE ENEMY (name + PFP), not the fighter clip's own identity (the animated body
+            stays the fighterId clip set); quick duel + friend keep the FighterDef. BULK nodes draw the absorb buffer as
+            extra segments of one longer blade (display hp = engine hp + buffer); SHIELD nodes draw it as gold rings on the
+            blade (aria-label "Enemy shield: n of m" stays). The medallions render the purpose-built 512 PFP plate and are
+            NEVER mirrored (phase 307: a frontal bust gains nothing from a flip and the flip would mirror the kanji on
+            eclipse-ofuda's and ir48's paper tags). */}
+        {(inFight || phase === 'stake' || phase === 'vsIntro') && (
           <>
-            <NamePlate name={p1Def.name} side="p1" />
-            {/* Campaign: the P2 side is the NODE ENEMY (name + PFP), not the fighter clip's own
-                identity (the animated body stays the fighterId clip set, VOLTA — identity layer
-                only). Quick duel + friend keep the FighterDef name (unchanged). */}
-            <NamePlate name={mode === 'campaign' && campaignNode ? campaignNode.enemy.name : p2Def.name} side="p2" />
-            <HealthBar hp={p1BarHp} side="p1" reduced={reduced} total={p1BarTotal} />
-            {/* Enemy bar: on campaign BULK nodes the absorb buffer renders as extra segments of one
-                seamless longer bar (display hp = engine hp + buffer); everywhere else this is the
-                exact 3-segment bar as before. */}
-            <HealthBar hp={p2BarHp} side="p2" reduced={reduced} total={p2BarTotal} />
-            {/* Enemy SHIELD pips (campaign 'shield' nodes): the absorb buffer as its own resource,
-                distinct in shape from HP; refills each round. */}
-            {mode === 'campaign' && campaignNode?.defense?.kind === 'shield' && (
-              <ShieldPips
-                remaining={ctl.campaign.defenseRemaining}
-                total={campaignNode.defense.amount}
-                round={matchState.round}
-              />
-            )}
-            <Pips won={matchState.p1.roundsWon} side="p1" slots={roundsNeeded} />
-            <Pips won={matchState.p2.roundsWon} side="p2" slots={roundsNeeded} />
-            <TimerPlate seconds={shotClockSeconds} danger={timerDanger} />
-            {/* CAMPAIGN STRIP: one minimal line under the timer — the format + the price — plus the
-                defense hint on defended nodes (fresh-player comprehension; the pips above carry the
-                live score). Cover-plate law: an OPAQUE coal plate, own footprint, over the baked
-                background. Space Grotesk copy, JetBrains Mono numbers, no em-dashes. */}
-            {mode === 'campaign' && campaignNode && (
-              <div className="fr-objective-strip" style={{ fontSize: 'calc(var(--sh) * 1.5)' }}>
-                <span className="fr-objective-main">
-                  FIRST TO {campaignNode.roundsToWin} ROUNDS · PAYS x{formatMult(campaignNode.multBps)}
-                </span>
-                {campaignNode.defense && <span className="fr-objective-hint">{defenseLine(campaignNode)}</span>}
-                {guardLine(campaignNode) && <span className="fr-objective-hint fr-guard-hint">{guardLine(campaignNode)}</span>}
-              </div>
-            )}
+            <BladeHud
+              visible={inFight}
+              p1={bladeP1}
+              p2={bladeP2}
+              deferHp={hudDeferHp}
+              deferWins={phase === 'resolve'}
+              roundEnd={phase === 'roundEnd'}
+              round={matchState.round}
+              finalRound={matchState.round >= 2 * roundsNeeded - 1}
+              seconds={shotClockSeconds}
+              picking={phase === 'picking'}
+              pay={campaignNode ? `FIRST TO ${campaignNode.roundsToWin} ROUNDS · PAYS ×${formatMult(campaignNode.multBps)}` : null}
+              hints={bladeHints}
+              reduced={reduced}
+            />
             {/* One banner slot, two states. GRACE (connectionLost): the rival's socket dropped
                 and the server holds the room open — pulsing danger text. AUTO PLAY (autoPlay):
                 the rival is gone for good; the match continues with the ghost's picks generated
@@ -2625,109 +2438,27 @@ export function FightExperience(): JSX.Element {
                 {friend.autoPlay ? 'RIVAL LEFT, AUTO PLAY' : 'RIVAL CONNECTION LOST'}
               </div>
             )}
-            {/* BOTH medallions render the purpose-built 512² PFP plate, cover-fit — phase 307.
-                Until now only the campaign ENEMY did. p1 (and the CPU p2) scaled `def.still` — the
-                full-body cutout — by a hand-tuned {headX, headY, zoom}, which is the same mechanism
-                phase 288 removed from the select tiles and left standing here. Tim, playing:
-                "make sure character that are playable fix perfect in those banners in the top".
-
-                Measured on all 12 before switching (montages + per-character read): BETTER on 8,
-                EQUAL on 4, WORSE on none — and FOUR were genuinely broken in the circle, two of them
-                showing no face whatsoever: eclipse-ofuda rendered only the top of its kasa hat,
-                ir37-pink-tessen the rear quarter of its helmet, gargoyle-spear sat hard against the
-                left edge with ~42% of the circle empty, thorn-warden small and low-right with its
-                crown cut. The PFP is authored FOR a square, so every fighter now fits BY
-                CONSTRUCTION rather than by twelve magic numbers that no gate could check.
-
-                mirrored={false} IS DELIBERATE ON ALL THREE, not copied. All 12 PFPs are frontal
-                camera-facing busts, so a mirror buys no directionality — and passing the slot flag
-                through would actively damage two of them: `p2Mirrored` is TRUE for the entire
-                roster (every fighter is faces:'right', and isMirrored flips anything in the p2
-                slot), which would mirror the authored kanji on eclipse-ofuda's and ir48's paper
-                tags AND render the same fighter flipped as a CPU opponent but unflipped as a
-                campaign boss. The select tile already renders these plates unmirrored — one
-                identity everywhere. THE FACING RULE still governs the FIGHTER stack; it does not
-                reach a frontal bust. */}
-            <Portrait
-              url={`${ASSET_BASE}assets/enemies/${p1Def.id}-pfp.webp`}
-              cfg={CAL.portraitP1}
-              mirrored={false}
-              fit="cover"
-            />
-            {mode === 'campaign' && campaignNode ? (
-              <Portrait
-                url={`${ASSET_BASE}assets/enemies/${campaignNode.enemy.id}-pfp.webp`}
-                cfg={CAL.portraitP2}
-                mirrored={false}
-                fit="cover"
-              />
-            ) : (
-              <Portrait
-                url={`${ASSET_BASE}assets/enemies/${p2Def.id}-pfp.webp`}
-                cfg={CAL.portraitP2}
-                mirrored={false}
-                fit="cover"
-              />
-            )}
           </>
         )}
 
-        {/* Match-point spotlight + FINISH THEM */}
-        {matchPoint && (
-          <>
-            <div className="fr-finish-vignette" style={{ ['--fr-spot-x' as string]: `${finishSpotX}%` }} />
-            <div className="fr-banner-layer" style={{ alignItems: 'flex-start', paddingTop: 'calc(var(--sh) * 24)' }}>
-              <div className="fr-banner fr-banner-danger" style={{ fontSize: 'calc(var(--sh) * 8)' }}>
-                FINISH THEM!
-              </div>
-            </div>
-          </>
-        )}
+        {/* FINISH HIM! / FINISH HER!: the dark-red edge and the screen-reader line; the visible headline is the comic panel (VsCardLayer, kind 'finish') */}
+        <FinishCallout spec={finishCall} />
+
+        {/* Match-point spotlight (no text: the finish panel carries the headline) */}
+        {matchPoint && !finishCall && <div className="fr-finish-vignette" style={{ ['--fr-spot-x' as string]: `${finishSpotX}%` }} />}
 
         {/* Banners */}
         {bannerNode}
 
         {/* Pick controls */}
         {phase === 'picking' && (
-          <div className="fr-pickbar">
-            <div className="fr-legend">
-              <b>STRIKE</b>
-              <span className="fr-arrow">&gt;</span>
-              <b>THROW</b>
-              <span className="fr-arrow">&gt;</span>
-              <b>BLOCK</b>
-              <span className="fr-arrow">&gt;</span>
-              <b>STRIKE</b>
-            </div>
-            <div className="fr-picks">
-              {MOVE_ORDER.map((m) => {
-                const chosen = playerPick.locked && playerPick.move === m;
-                const dim = playerPick.locked && playerPick.move !== m;
-                return (
-                  <button
-                    key={m}
-                    type="button"
-                    className={`fr-pick${chosen ? ' fr-pick-chosen' : ''}${dim ? ' fr-pick-dim' : ''}`}
-                    disabled={playerPick.locked}
-                    onClick={() => ctl.pick(m)}
-                    title={`${MOVE_LABEL[m]} = ${MOVE_RPS[m].name} · ${MOVE_TIP[m]}`}
-                    aria-label={`${MOVE_LABEL[m]}, ${MOVE_RPS[m].name}: ${MOVE_TIP[m]}`}
-                  >
-                    {chosen && <span className="fr-locked-tag">LOCKED</span>}
-                    <MoveIcon move={m} />
-                    <span className="fr-pick-label">{MOVE_LABEL[m]}</span>
-                    {/* The RPS badge: the glyph is decorative (the name next to it carries the meaning
-                        for a screen reader, and the whole button's aria-label states it too). */}
-                    <span className="fr-pick-rps">
-                      <span className="fr-pick-rps-glyph" aria-hidden="true">{MOVE_RPS[m].glyph}</span>
-                      {MOVE_RPS[m].name}
-                    </span>
-                    <span className="fr-pick-tip">{MOVE_TIP[m]}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <PickMenu
+            locked={playerPick.locked}
+            chosen={playerPick.locked ? playerPick.move : null}
+            onPick={ctl.pick}
+            shotClockSeconds={shotClockSeconds}
+            waitingForOpponent={mode === 'friend' && !friend.autoPlay}
+          />
         )}
 
         {/* ---------------- Character select ---------------- */}
@@ -3298,30 +3029,8 @@ export function FightExperience(): JSX.Element {
           </div>
         )}
 
-        {phase === 'vsIntro' && (
-          <div className="fr-overlay">
-            <div className="fr-scrim" />
-            <div className="fr-overlay-content">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'calc(var(--sw) * 2)' }}>
-                <div className="fr-nameplate fr-nameplate-p1" style={{ position: 'relative', fontSize: 'calc(var(--sh) * 3.4)', padding: '0 calc(var(--sw) * 1.4)', height: 'calc(var(--sh) * 6)' }}>
-                  <span className="fr-nameplate-face" aria-hidden="true" />
-                  <span className="fr-nameplate-name">{p1Def.name}</span>
-                </div>
-                <div className="fr-banner" style={{ fontSize: 'calc(var(--sh) * 12)' }}>VS</div>
-                <div className="fr-nameplate fr-nameplate-p2" style={{ position: 'relative', fontSize: 'calc(var(--sh) * 3.4)', padding: '0 calc(var(--sw) * 1.4)', height: 'calc(var(--sh) * 6)' }}>
-                  <span className="fr-nameplate-face" aria-hidden="true" />
-                  <span className="fr-nameplate-name">
-                    {mode === 'campaign' && campaignNode
-                      ? campaignNode.enemy.name
-                      : mode === 'cpu'
-                        ? PERSONALITIES.find((p) => p.key === aiPersonality)?.name ?? p2Def.name
-                        : p2Def.name}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* MATCH START: no scrim, no takeover. The comic-con card slams in OVER the picture (VsCardLayer, a sibling of
+            the stage) and is out before the phase ends (PANEL.START fits VS_INTRO_MS). */}
 
         {phase === 'matchEnd' && mode !== 'campaign' && endWinner && (
           <div className="fr-overlay">
@@ -3540,6 +3249,23 @@ export function FightExperience(): JSX.Element {
           </div>
         )}
       </div>
+
+      {/* THE COMIC-CON VS CARD (overlay): a SIBLING of the stage, never a child, so the K.O. zoom and shake do not carry it and
+          it never takes focus or blocks a pick (aria-hidden, pointer-events none). Match start: during vsIntro (PANEL.START
+          fits VS_INTRO_MS). K.O.: on the final contact beat of EVERY round-ending exchange (the effect that drives the resolve).
+          A hidden warm pass paints one card on the stake screen so the first slam does not pay for decode + raster. */}
+      <VsCardLayer
+        spec={layerSpec}
+        warm={phase === 'stake' ? { ...startCardSpec, key: 0 } : null}
+        reduced={reduced}
+        onDone={(key) => {
+          if (key >= FINISH_KEY_BASE) return; // the finish panel is derived from finishCall, which clears itself
+          if (key >= VICTORY_KEY_BASE) victory.done(key);
+          else setKoCard((c) => (c && c.key === key ? null : c));
+        }}
+        leave={layerSpec?.kind === 'finish' ? phase !== 'picking' : phase !== 'vsIntro' && phase !== 'resolve'}
+        stageAr={`${(effectiveArena.width / effectiveArena.height).toFixed(5)}`}
+      />
 
       {/* Quiet SWOOBZ maker's-mark — the official wordmark SVG, DOM-level, corner,
           low-opacity. Decorative chrome, not interactive. */}

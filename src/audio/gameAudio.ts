@@ -45,7 +45,7 @@
 
 import { useEffect, useRef } from 'react';
 import { playPickTick } from './fightAudio';
-import { playFinishIt, playUiBack, playUiConfirm, playVsSlam } from './viewCues';
+import { playFinishIt, playUiBack, playUiConfirm, playVsSlam, playVsSting } from './viewCues';
 import { noteRoundCall, roundCallFor, type RoundCall } from './announcerState';
 import { FIGHTER_ID_ATTR, fighterIdFromTileAttr, noteLocalFighter, playFighterConfirm, playFighterSelect } from './fighterCues';
 
@@ -314,7 +314,11 @@ export function useGameAudio(view: AudioView): void {
       playFinishIt();
     }
     // the hype pass (Tim 2026-10-12): the VS screen's slam as it appears (silent unless that slot shipped and is switched on)
-    if (view.phase === 'vsIntro' && from !== 'vsIntro') playVsSlam();
+    if (view.phase === 'vsIntro' && from !== 'vsIntro') {
+      playVsSlam();
+      // hud18 2026-10-14: the dry sting under the VS card, scheduled to land with the card's slam-in (viewCues.ts VS_STING_AT_MS)
+      playVsSting();
+    }
     // the phase change is the trigger; oneHp is read as it stands at that change
   }, [view.phase]);
   // the hype pass: the round the next round banner names, for the provider's round call (announcerState.ts; read when the banner fires)

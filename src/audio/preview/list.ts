@@ -544,19 +544,23 @@ function build(): void {
   finishSection(main, g.sec);
 
   // the warm, low global set (Tim 2026-10-12): all 3 candidates of every slot, the ones the game plays marked, with energy above 4 kHz before and after
-  const gc = newSection(nav, 'global-cand', 'Global sounds — warm set, alle kandidaten', 'drie per slot (1-3); ACTIEF = speelt de game; HF>4k = aandeel energie boven 4 kHz in dB (0 = alles hoog, -20 = dof); voorheen = het oude geluid van dit slot', null);
-  for (const { c, url } of globalCandidateRows()) {
-    const tags: [string, string][] = [
-      ...(c.variant > 0 ? ([['active', c.variant === 1 ? 'ACTIEF' : `ACTIEF v${c.variant}`]] as [string, string][]) : []),
-      [c.pass ? 'ok' : 'warn', c.pass ? 'voldoet' : 'voldoet niet'],
-      ['meas', `HF>4k ${c.hfDb} dB`],
-      ['meas', `HF>2k ${c.hf2kDb} dB`],
-      ...(c.hfBeforeDb === null ? [] : ([['meas', `voorheen ${c.hfBeforeDb} dB`]] as [string, string][])),
-      ['meas', `${c.durMs} ms`],
-    ];
-    addItem(gc.sec, gc.body, { owner: 'global-cand', ownerName: c.slot, slot: c.slot, variant: String(c.k), doc: `candidate ${c.k} of 3`, file: url.split('/').pop() as string, url, durMs: c.durMs, source: `warm/${c.slot}`, tags, tone: true });
+  // Only candidates whose file the generator wrote are listed (emit-manifest.mjs PUBLISH_CANDIDATES): none by default, and then there is no section.
+  const gcRows = globalCandidateRows();
+  if (gcRows.length > 0) {
+    const gc = newSection(nav, 'global-cand', 'Global sounds — warm set, alle kandidaten', 'drie per slot (1-3); ACTIEF = speelt de game; HF>4k = aandeel energie boven 4 kHz in dB (0 = alles hoog, -20 = dof); voorheen = het oude geluid van dit slot', null);
+    for (const { c, url } of gcRows) {
+      const tags: [string, string][] = [
+        ...(c.variant > 0 ? ([['active', c.variant === 1 ? 'ACTIEF' : `ACTIEF v${c.variant}`]] as [string, string][]) : []),
+        [c.pass ? 'ok' : 'warn', c.pass ? 'voldoet' : 'voldoet niet'],
+        ['meas', `HF>4k ${c.hfDb} dB`],
+        ['meas', `HF>2k ${c.hf2kDb} dB`],
+        ...(c.hfBeforeDb === null ? [] : ([['meas', `voorheen ${c.hfBeforeDb} dB`]] as [string, string][])),
+        ['meas', `${c.durMs} ms`],
+      ];
+      addItem(gc.sec, gc.body, { owner: 'global-cand', ownerName: c.slot, slot: c.slot, variant: String(c.k), doc: `candidate ${c.k} of 3`, file: url.split('/').pop() as string, url, durMs: c.durMs, source: `warm/${c.slot}`, tags, tone: true });
+    }
+    finishSection(main, gc.sec);
   }
-  finishSection(main, gc.sec);
 
   const v = newSection(nav, 'announcer', 'Announcer', 'the voice lines', null);
   fillRows(v.sec, v.body, 'announcer', 'announcer', voiceRows());

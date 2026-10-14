@@ -22,7 +22,11 @@
 // PROCESSING. SFX: the onset at sample 0 (the file starts at the first sample above peak - 40 dB, 0.25 ms fade-in), a 4.5 kHz 2-pole low-pass
 // (nothing sharp above 4 kHz), then opus + m4a as post.mjs encodes. Voice: the same tight start, then a HALL REVERB baked offline (a synthetic
 // 2.0 s RT60 impulse, 22 ms pre-delay, darkened by a one-pole low-pass at 3 kHz, convolved by FFT; the dry signal is untouched so the onset stays
-// at sample 0), the tail cut at -60 dB with a 60 ms fade, the line brought to the announcer class (-16 LUFS-I, true peak <= -2 dBTP). The KO call
+// at sample 0), the tail cut at -60 dB with a 60 ms fade, the line brought to the announcer class (-16 LUFS-I, true peak <= -2 dBTP).
+// Tim 2026-10-14 ('er zit een robotic snare in de sound effects', 'bij gargoyle spear / round 1 hoor ik een snaar'): the baked hall RINGS. A short fixed
+// noise impulse convolved with a voice resonates at its own spectral peaks (234 / 340 / 457 / 1031 Hz lines, 20-30 dB above anything in the speech, measured
+// on the shipped tails of all 32 hall lines): the 'string'. So a voice line now ships DRY (VOICE_HALL false, the default), exactly like the finish call that
+// Tim chose dry; HYPE_HALL=1 restores the old hall for comparison only. The KO call
 // carries the chosen koBoom underneath WHEN a koBoom candidate passes (none did on 2026-10-12: the call then ships without it).
 //
 // THE PICK (no ear involved): passing candidates only; voice: post.mjs's objective score, then the lower energy above 4 kHz; sfx: the lower raw
@@ -48,7 +52,7 @@ export const HIT_MIN_PASSING = 2;
 /** The file START (first sample above the final peak - 50 dB, startMs) must be at sample 0, within this. */
 export const START_MAX_MS = 0.5;
 export const SFX_LOWPASS = 'lowpass=f=4500:p=2,lowpass=f=4500:p=2';
-export const SFX_MIN_MS = { cursor: 120, pickSlam: 800, vsSlam: 800, koBoom: 800, hit: 80, cursorKnock: 80, pickTaiko: 600, roundHit: 600, riseFight: 700, fightSlam: 500, tick: 60, heartbeat: 150, hitBody: 80, woodTick: 60, rimKnock: 80, taikoRound: 600, taikoFight: 500, taikoPick: 600, drumRoll: 700, hitCrunch: 80, slamPick: 800, slamVs: 800, boomKo: 800, tickClock: 60, confirmUi: 120 };
+export const SFX_MIN_MS = { cursor: 120, pickSlam: 800, vsSlam: 800, koBoom: 800, hit: 80, cursorKnock: 80, pickTaiko: 600, roundHit: 600, riseFight: 700, fightSlam: 500, tick: 60, heartbeat: 150, hitBody: 80, woodTick: 60, rimKnock: 80, taikoRound: 600, taikoFight: 500, taikoPick: 600, drumRoll: 700, hitCrunch: 80, slamPick: 800, slamVs: 800, boomKo: 800, tickClock: 60, confirmUi: 120, stingVs: 1000, accentBanner: 300 };
 /** The hits: every passing candidate rotates, each needs its transient peak within 5 ms (the old `hit` and the round-b `hitBody`). */
 export const HIT_SLOTS = ['hit', 'hitBody', 'hitCrunch'];
 /** Slots that ship EVERY passing candidate in the manifest (the hits rotate). taikoFight is NOT here: its second passing take (c2) has 81 % of its
@@ -59,20 +63,42 @@ export const KEEP_ALL_PASSING = [...HIT_SLOTS];
  *  (rimKnock c2 had 110 ms of -47..-62 dB room noise before it). */
 export const TRIM_TO_ONSET_SLOTS = ['cursorKnock', 'rimKnock', 'tick', 'woodTick', 'tickClock', 'confirmUi'];
 export const TRIM_ONSET_DB = -30;
+/** hud18 2026-10-14: a riser whose CLIMAX has to land a fixed time after a play-now cue. The VS slam (slamVs, a reversed sub riser into a crunch slam)
+ *  fires as the phase enters vsIntro, but its riser crept in under -30 dBFS for 60.85 ms (its syncMs) against the 60 ms late window of its class
+ *  (src/audio/clock.ts LATE_PLAY_MS.ui, fanfare -> ui), so it was dropped as stale in ~74 % of matches (it only fit when the random +-3 % rate came out
+ *  >= 1.014). The gate is right (it keeps sync); the file was wrong: its slam peaked 500 ms in, ~260 ms after the VS card had already landed. The head of
+ *  the riser is now cut so the 50 ms envelope peak (window centre) sits HEAD_TO_PEAK_MS into the file, with a HEAD_CUT_FADE_MS fade-in: the file is
+ *  loud almost from sample 0, so its onset (syncMs) is a few ms and the cue always plays. 180 ms because src/audio/viewCues.ts schedules the slam's file
+ *  start VS_SLAM_AT_MS (60) after vsIntro begins: 60 + 180 = 240 = the VS card's slam-in (src/ui/vsCardConsts.ts PANEL.START.IN) = VS_STING_AT_MS, so
+ *  slam, sting and card land together. (A first cut at 240 with the slam played "now" put the slam 46 ms behind the sting: a play-now cue is heard one
+ *  output latency late, a scheduled one is not.) A constant per SLOT. */
+export const HEAD_TO_PEAK_MS = Object.freeze({ slamVs: 180 });
+export const HEAD_CUT_FADE_MS = 2;
 /** THE SINE SCREEN (round b, Tim 2026-10-12 "het geluid zelf klinkt heel gek"): the round-0 SFX measured as near-pure sine tones (spectral flatness
  *  100 Hz-4 kHz 0.000-0.003; one 40-400 Hz partial 20-37 dB above its neighbours). A candidate of a round-b slot ships only with flatness >= SINE_FLAT_MIN
  *  AND its strongest 40-400 Hz partial <= SINE_PROM_MAX dB above the median of its +-30 bins. The two round-0 picks this round replaces (cursor c0,
  *  pickSlam c1) are the positive controls: `--selftest-sine` must see both fail. The round-0 slots themselves are not re-screened (they stay switchable). */
 export const SINE_FLAT_MIN = 0.01;
 export const SINE_PROM_MAX = 30;
-export const SINE_SCREEN_SLOTS = ['cursorKnock', 'pickTaiko', 'roundHit', 'riseFight', 'fightSlam', 'tick', 'heartbeat', 'hitBody', 'vsSlam', 'koBoom', 'woodTick', 'rimKnock', 'taikoRound', 'taikoFight', 'taikoPick', 'drumRoll', 'hitCrunch', 'slamPick', 'slamVs', 'boomKo', 'tickClock', 'confirmUi'];
+export const SINE_SCREEN_SLOTS = ['cursorKnock', 'pickTaiko', 'roundHit', 'riseFight', 'fightSlam', 'tick', 'heartbeat', 'hitBody', 'vsSlam', 'koBoom', 'woodTick', 'rimKnock', 'taikoRound', 'taikoFight', 'taikoPick', 'drumRoll', 'hitCrunch', 'slamPick', 'slamVs', 'boomKo', 'tickClock', 'confirmUi', 'stingVs', 'accentBanner'];
 /** The duck a hype file asks for (ms of HOLD, data in the manifest, read by src/audio/duckHold.ts): a voice line holds the bed down for its DRY speech
- *  only (the baked hall tail then rings into the returning bed instead of keeping it ducked for 2 s more); an SFX holds it for its body (until the
+ *  only (while a hall was baked, its tail rang into the returning bed instead of keeping it ducked for 2 s more; the voice is dry now, so the file ends with the speech); an SFX holds it for its body (until the
  *  50 ms envelope is DUCK_BODY_DB under its peak), clamped. A constant of the FILE, never of anything in the match. */
 export const DUCK_BODY_DB = 12;
 export const DUCK_SFX_CLAMP_MS = [120, 600];
 export const DUCK_SPEECH_DB = 30;
 export const REVERB = { rt60S: 2.0, lengthS: 2.4, preDelayMs: 22, lpHz: 3000, wetDb: -9 };
+/** The baked hall on the announcer lines is OFF (Tim 2026-10-14, the 'snaar'): it rang at its own spectral peaks. HYPE_HALL=1 renders the old hall, for A/B only. */
+export const VOICE_HALL = process.env.HYPE_HALL === '1';
+/** fix1 2026-10-14 (M1, the dev listening pages pointed at 454 deleted files): the hype folder and HYPE_CANDIDATES name ONLY the files that ship: every CHOSEN take
+ *  (HYPE_SAMPLES) plus the swap alternates below. The unchosen candidates stay in /audio-src/ (hype-selection.json keeps the full result list); they are no longer
+ *  copied to public/ and no longer listed, so no table can name a file that is not on disk. n = candidate + 1. */
+export const SWAP_ALTERNATES = Object.freeze({ accentBanner: [12, 13], stingVs: [12, 13] });
+/** fix1 (m1): a voice line is levelled to VOICE_TP_MAX BEFORE the opus encode, and the encoder overshoots that peak by up to ~0.4 dB (wins-ir56-lion-serpent: -1.9 dBTP,
+ *  0.1 dB over the announcer ceiling). The ENCODED file is measured, and a line over the ceiling is levelled down by the overshoot plus this margin and encoded again
+ *  (VOICE_TP_RETRIES at most). A line already under the ceiling is encoded once, as before: byte-identical. A constant per FILE (RG-C5). */
+export const VOICE_TP_MARGIN_DB = 0.1;
+export const VOICE_TP_RETRIES = 3;
 export const VOICE_TARGET_I = -16;
 export const VOICE_TP_MAX = -2;
 export const KO_BOOM_UNDER_DB = -4;
@@ -282,6 +308,20 @@ function tightStart(x, db = -40) {
   for (let i = 0; i < fade && i < y.length; i++) y[i] *= i / fade;
   return { y, cutMs: (on / SR) * 1000 };
 }
+/** HEAD_TO_PEAK_MS: cut the head of a riser so its 50 ms envelope peak (window centre) lands `targetMs` into the file; a short fade-in on the cut. */
+function headToPeak({ y, cutMs }, targetMs) {
+  if (targetMs === undefined) return { y, cutMs };
+  const { env, hopMs } = env50(y);
+  let k = 0;
+  for (let i = 1; i < env.length; i++) if (env[i] > env[k]) k = i;
+  const peakCentreMs = k * hopMs + 25;
+  const cut = Math.round(((peakCentreMs - targetMs) / 1000) * SR);
+  if (cut <= 0) return { y, cutMs };
+  const z = Float32Array.from(y.subarray(cut));
+  const fade = Math.round((HEAD_CUT_FADE_MS / 1000) * SR);
+  for (let i = 0; i < fade && i < z.length; i++) z[i] *= i / fade;
+  return { y: z, cutMs: cutMs + (cut / SR) * 1000 };
+}
 function cutTail(x, db = -60, fadeMs = 60) {
   let peak = 0;
   for (const v of x) peak = Math.max(peak, Math.abs(v));
@@ -302,6 +342,17 @@ function encode(wav, dir, stem) {
 }
 function gainTo(wav, out, db) {
   must(run(['-hide_banner', '-nostats', '-v', 'error', '-y', '-i', wav, '-af', `volume=${db.toFixed(2)}dB`, '-c:a', 'pcm_f32le', out]), 'gain');
+}
+/** Level `pre` by `gain0` dB into `lev` and encode it; when the ENCODED opus is over VOICE_TP_MAX, lower the gain by the overshoot + VOICE_TP_MARGIN_DB and encode again. */
+function encodeUnderCeiling(pre, lev, dir, gain0) {
+  let gain = gain0;
+  for (let i = 0; ; i++) {
+    gainTo(pre, lev, gain);
+    const files = encode(lev, dir, 'asset');
+    const tp = measureLoudness(files.opus, { padS: 0 }).truePeak;
+    if (!(tp > VOICE_TP_MAX) || i >= VOICE_TP_RETRIES) return { files, gain };
+    gain -= tp - VOICE_TP_MAX + VOICE_TP_MARGIN_DB;
+  }
 }
 
 // ---- the candidates ---------------------------------------------------------------------------------------------------------------------------
@@ -348,7 +399,8 @@ export function finishSfx({ c, p }, slot, transcript) {
   const raw = decodeF32(master, { channels: 1 }).channels[0];
   const rawBands = bandRatios(raw);
   const tone = toneScreen(raw);
-  const { y, cutMs } = tightStart(raw, TRIM_TO_ONSET_SLOTS.includes(slot.slot) ? TRIM_ONSET_DB : -40);
+  const tight0 = tightStart(raw, TRIM_TO_ONSET_SLOTS.includes(slot.slot) ? TRIM_ONSET_DB : -40);
+  const { y, cutMs } = headToPeak(tight0, HEAD_TO_PEAK_MS[slot.slot]);
   const dir = path.join(AUDIO_SRC, 'hype', slot.slot, `c${c.cand}.r${c.round}`);
   ensureDir(dir);
   const tight = path.join(dir, 'tight.wav');
@@ -390,10 +442,13 @@ function finishVoice({ c, p }, slot, intended, transcript, boom) {
   const raw = decodeF32(master, { channels: 1 }).channels[0];
   const { y, cutMs } = tightStart(raw);
   const duckMs = bodyEndMs(y, DUCK_SPEECH_DB);
-  const wet = convolve(y, hallImpulse());
-  const wetGain = Math.pow(10, REVERB.wetDb / 20);
-  let mix = new Float32Array(wet.length);
-  for (let i = 0; i < wet.length; i++) mix[i] = (i < y.length ? y[i] : 0) + wetGain * wet[i];
+  let mix = y;
+  if (VOICE_HALL) {
+    const wet = convolve(y, hallImpulse());
+    const wetGain = Math.pow(10, REVERB.wetDb / 20);
+    mix = new Float32Array(wet.length);
+    for (let i = 0; i < wet.length; i++) mix[i] = (i < y.length ? y[i] : 0) + wetGain * wet[i];
+  }
   if (boom) {
     const b = decodeF32(path.join(ROOT, boom.files.opus), { channels: 1 }).channels[0];
     const g = Math.pow(10, KO_BOOM_UNDER_DB / 20);
@@ -404,13 +459,12 @@ function finishVoice({ c, p }, slot, intended, transcript, boom) {
   mix = cutTail(mix);
   const dir = path.join(AUDIO_SRC, 'hype', slot.slot, `c${c.cand}.r${c.round}`);
   ensureDir(dir);
-  const pre = path.join(dir, 'hall.wav');
+  const pre = path.join(dir, VOICE_HALL ? 'hall.wav' : 'dry.wav');
   writeWavF32(pre, [mix]);
   const l1 = measureLoudness(pre, { padS: 0 });
-  const gain = Math.min(VOICE_TARGET_I - l1.I, VOICE_TP_MAX - 0.3 - l1.truePeak);
+  const gain0 = Math.min(VOICE_TARGET_I - l1.I, VOICE_TP_MAX - 0.3 - l1.truePeak);
   const lev = path.join(dir, 'level.wav');
-  gainTo(pre, lev, gain);
-  const files = encode(lev, dir, 'asset');
+  const { files } = encodeUnderCeiling(pre, lev, dir, gain0);
   const dec = decodeF32(files.opus, { channels: 1 }).channels[0];
   const m = measure(dec, files.opus);
   const l2 = measureLoudness(files.opus, { padS: 0 });
@@ -428,6 +482,50 @@ function finishVoice({ c, p }, slot, intended, transcript, boom) {
     postVerdict: p.verdict, startCutMs: Number(cutMs.toFixed(2)), rawDurMs: Math.round(p.post.durMs), durMs: Math.round(m.durMs), onsetMs: m.onsetMs,
     hfPct: Number((m.hfRatio * 100).toFixed(3)), lufsI: l2.I, truePeakDb: l2.truePeak, boom: boom ? `koBoom c${boom.cand}` : null, duckMs, peakAtMs: null,
     pass: reasons.length === 0, reasons, files: { opus: rel(files.opus), m4a: rel(files.m4a) }, outSha256: sha256(files.opus),
+  };
+}
+
+// Tim 2026-10-14 (EAR PICKS): a take Tim chose BY EAR from a processed render (scripts/audio/prompts/hype-ear.json; the source lives under
+// /audio-src/, like every candidate). It ships DRY, as he heard it (no hall: that is part of what he chose), through the same tight start, tail
+// cut, announcer level (VOICE_TARGET_I, VOICE_TP_MAX) and encode as every other line, and through the same quality bar: the transcript matches
+// the intended line, the start is tight, no raw clipping, the raw length fits the slot. An ear pick is PICKED for its slot (merged into the
+// pick map below), so it ships only if it passes. RG-C5: a fixed file at a fixed level, nothing in the match reaches it.
+const EAR_FILE = path.join(ROOT, 'scripts', 'audio', 'prompts', 'hype-ear.json');
+function earTakes() {
+  return fs.existsSync(EAR_FILE) ? JSON.parse(fs.readFileSync(EAR_FILE, 'utf8')).takes ?? [] : [];
+}
+function finishEar(e, slot, intended) {
+  const raw = decodeF32(path.join(ROOT, e.file), { channels: 1 }).channels[0];
+  const rawClipRuns = clipRuns([raw]);
+  const rawDurMs = (raw.length / SR) * 1000;
+  const { y, cutMs } = tightStart(raw);
+  const duckMs = bodyEndMs(y, DUCK_SPEECH_DB);
+  const dry = cutTail(y);
+  const dir = path.join(AUDIO_SRC, 'hype', slot.slot, `ear${e.cand}`);
+  ensureDir(dir);
+  const pre = path.join(dir, 'dry.wav');
+  writeWavF32(pre, [dry]);
+  const l1 = measureLoudness(pre, { padS: 0 });
+  const gain0 = Math.min(VOICE_TARGET_I - l1.I, VOICE_TP_MAX - 0.3 - l1.truePeak);
+  const lev = path.join(dir, 'level.wav');
+  const { files, gain } = encodeUnderCeiling(pre, lev, dir, gain0);
+  const dec = decodeF32(files.opus, { channels: 1 }).channels[0];
+  const m = measure(dec, files.opus);
+  const l2 = measureLoudness(files.opus, { padS: 0 });
+  const match = e.transcript?.text ? transcriptMatches(intended, e.transcript.text) : null;
+  const reasons = [];
+  if (!match) reasons.push('no transcript');
+  else if (!match.ok) reasons.push(`transcript "${e.transcript.text}" != "${intended.replace(/\[[^\]]*\]\s*/, '')}" (distance ${match.dist} > ${match.tol})`);
+  if (rawClipRuns > 0) reasons.push(`raw clipping: ${rawClipRuns} flat-top run(s)`);
+  if (rawDurMs > slot.maxMs) reasons.push(`raw length ${Math.round(rawDurMs)} ms > ${slot.maxMs}`);
+  if (clipRuns([dec]) > 0) reasons.push('full-scale after processing');
+  const st = startMs(dec);
+  if (st > START_MAX_MS) reasons.push(`start ${st.toFixed(2)} ms`);
+  return {
+    kind: 'voice', startMs: Number(st.toFixed(3)), syncMs: Number((m.onsetMs ?? 0).toFixed(2)), slot: slot.slot, cand: e.cand, round: 'ear', requestId: null, text: intended, transcript: e.transcript?.text ?? null, match,
+    postVerdict: 'ear', startCutMs: Number(cutMs.toFixed(2)), rawDurMs: Math.round(rawDurMs), durMs: Math.round(m.durMs), onsetMs: m.onsetMs,
+    hfPct: Number((m.hfRatio * 100).toFixed(3)), lufsI: l2.I, truePeakDb: l2.truePeak, boom: null, duckMs, peakAtMs: null, gainAppliedDb: Number(gain.toFixed(2)),
+    pass: reasons.length === 0, reasons, files: { opus: rel(files.opus), m4a: rel(files.m4a) }, outSha256: sha256(files.opus), source: `ear pick (Tim ${e.date}): ${e.label}`,
   };
 }
 
@@ -473,11 +571,18 @@ function main() {
     scoreOf.set(r, objectiveScore(x.p));
     (results[slot.slot] ??= []).push(r);
   }
+  for (const e of earTakes()) {
+    const slot = slotOf.get(`hypevox/${e.slot}`);
+    if (!slot) throw new Error(`hype-ear.json: no slot hypevox/${e.slot}`);
+    const r = finishEar(e, slot, kit.lines[slot.slot].text);
+    scoreOf.set(r, 0);
+    (results[slot.slot] ??= []).push(r);
+  }
   // the chosen: hit = every passing candidate (they rotate, each with its own fixed gain); every other slot = the best passing one; none = left out
   const ref = JSON.parse(fs.readFileSync(path.join(AUDIO_SRC, 'universal-hit-gain.json'), 'utf8')).referenceDb;
   const chosen = {};
   const leftOut = [];
-  const pickFile = fs.existsSync(PICK_FILE) ? JSON.parse(fs.readFileSync(PICK_FILE, 'utf8')).pick ?? {} : {};
+  const pickFile = { ...(fs.existsSync(PICK_FILE) ? JSON.parse(fs.readFileSync(PICK_FILE, 'utf8')).pick ?? {} : {}), ...Object.fromEntries(earTakes().map((e) => [e.slot, [e.cand]])) };
   for (const [slot, list] of Object.entries(results)) {
     const passing = list[0].kind === 'voice' ? list.filter((r) => r.pass).sort((a, b) => scoreOf.get(a) - scoreOf.get(b) || a.hfPct - b.hfPct) : pickSfx(list);
     if (passing.length === 0 || (HIT_SLOTS.includes(slot) && passing.length < HIT_MIN_PASSING)) {
@@ -493,13 +598,14 @@ function main() {
       return { cand: r.cand, gainDb };
     });
   }
-  // publish every finished candidate (the list page plays them all) + the TS manifest
+  // publish what ships (every CHOSEN take + the swap alternates; the dev list page plays these) + the TS manifest. The other finished candidates stay in /audio-src/.
   fs.rmSync(PUBLIC_DIR, { recursive: true, force: true });
   ensureDir(PUBLIC_DIR);
   const rows = [];
   for (const [slot, list] of Object.entries(results)) {
     for (const r of list) {
       const n = r.cand + 1;
+      if (!(chosen[slot] ?? []).some((k) => k.cand === r.cand) && !(SWAP_ALTERNATES[slot] ?? []).includes(n)) continue;
       fs.copyFileSync(path.join(ROOT, r.files.opus), path.join(PUBLIC_DIR, `${slot}-${n}.opus`));
       fs.copyFileSync(path.join(ROOT, r.files.m4a), path.join(PUBLIC_DIR, `${slot}-${n}.m4a`));
       const pick = (chosen[slot] ?? []).find((k) => k.cand === r.cand);
@@ -512,7 +618,8 @@ function main() {
     '// GENERATED by scripts/audio/hype.mjs (the hype pass, Tim 2026-10-12). Do not edit by hand: re-run `npx vite-node scripts/audio/hype.mjs`.',
     '// Pure data. HYPE_SAMPLES = the candidates that PASSED the quality bar and ship (file assets/audio/hype/<slot>-<n>.opus, n = candidate + 1);',
     '// a slot that is absent had no passing candidate and is NOT added (the game keeps its current sound). HYPE_CANDIDATES = every finished',
-    '// candidate, for the list page. Whether a shipping slot actually plays is src/audio/hypeEnabled.ts (one switch per slot).',
+    '// candidate that ships (the chosen takes + the swap alternates; every row names a file that is on disk), for the list page. Whether a shipping slot actually',
+    '// plays is src/audio/hypeEnabled.ts (one switch per slot).',
     '',
     'export interface HypeSample {',
     '  readonly n: number;',
