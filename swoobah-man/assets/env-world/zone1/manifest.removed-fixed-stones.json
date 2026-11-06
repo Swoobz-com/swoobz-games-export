@@ -1,0 +1,193 @@
+{
+ "removed_on": "2026-10-02",
+ "reason": "orchestrator ruling: bank cobbles S08,S10,S11,S12,S14 are FIXED (never move); their under-fills and stone layers are unnecessary and the under-fills show as straight-edged rectangles at phone scale. Files stay on disk (clean/S*-under.png, layers/S*.png).",
+ "cleanPatches": [
+  {
+   "id": "S08-under",
+   "file": "clean/S08-under.png",
+   "x": 2048,
+   "y": 623,
+   "w": 56,
+   "h": 45,
+   "fill": "shift_clone",
+   "shift": [
+    -80,
+    74
+   ],
+   "ring_rms": 0.167,
+   "residual_px": 0
+  },
+  {
+   "id": "S10-under",
+   "file": "clean/S10-under.png",
+   "x": 1918,
+   "y": 624,
+   "w": 65,
+   "h": 75,
+   "fill": "shift_clone",
+   "shift": [
+    34,
+    -29
+   ],
+   "ring_rms": 0.0858,
+   "residual_px": 103
+  },
+  {
+   "id": "S11-under",
+   "file": "clean/S11-under.png",
+   "x": 2115,
+   "y": 640,
+   "w": 55,
+   "h": 57,
+   "fill": "shift_clone",
+   "shift": [
+    -91,
+    65
+   ],
+   "ring_rms": 0.169,
+   "residual_px": 38
+  },
+  {
+   "id": "S12-under",
+   "file": "clean/S12-under.png",
+   "x": 2054,
+   "y": 651,
+   "w": 55,
+   "h": 69,
+   "fill": "shift_clone",
+   "shift": [
+    -69,
+    -79
+   ],
+   "ring_rms": 0.0877,
+   "residual_px": 143
+  },
+  {
+   "id": "S14-under",
+   "file": "clean/S14-under.png",
+   "x": 1920,
+   "y": 668,
+   "w": 66,
+   "h": 54,
+   "fill": "shift_clone",
+   "shift": [
+    56,
+    -4
+   ],
+   "ring_rms": 0.0495,
+   "residual_px": 47
+  }
+ ],
+ "layers": [
+  {
+   "id": "S08",
+   "file": "layers/S08.png",
+   "x": 2044,
+   "y": 619,
+   "w": 64,
+   "h": 53,
+   "pivot": [
+    2074.0,
+    644.0
+   ],
+   "kind": "stone",
+   "group": "S08",
+   "parent": null,
+   "depthRow": 13.69,
+   "motion": {
+    "amp_px": 2,
+    "tilt_deg": 3,
+    "hz": 0.1
+   },
+   "pass": "mid"
+  },
+  {
+   "id": "S10",
+   "file": "layers/S10.png",
+   "x": 1912,
+   "y": 618,
+   "w": 77,
+   "h": 87,
+   "pivot": [
+    1948.5,
+    661.2
+   ],
+   "kind": "stone",
+   "group": "S10",
+   "parent": null,
+   "depthRow": 14.45,
+   "motion": {
+    "amp_px": 3,
+    "tilt_deg": 5,
+    "hz": 0.08
+   },
+   "pass": "mid"
+  },
+  {
+   "id": "S11",
+   "file": "layers/S11.png",
+   "x": 2112,
+   "y": 637,
+   "w": 61,
+   "h": 63,
+   "pivot": [
+    2142.3,
+    668.1
+   ],
+   "kind": "stone",
+   "group": "S11",
+   "parent": null,
+   "depthRow": 14.41,
+   "motion": {
+    "amp_px": 1,
+    "tilt_deg": 3,
+    "hz": 0.09
+   },
+   "pass": "mid"
+  },
+  {
+   "id": "S12",
+   "file": "layers/S12.png",
+   "x": 2049,
+   "y": 646,
+   "w": 65,
+   "h": 79,
+   "pivot": [
+    2081.5,
+    684.9
+   ],
+   "kind": "stone",
+   "group": "S12",
+   "parent": null,
+   "depthRow": 14.97,
+   "motion": {
+    "amp_px": 2,
+    "tilt_deg": 3,
+    "hz": 0.11
+   },
+   "pass": "mid"
+  },
+  {
+   "id": "S14",
+   "file": "layers/S14.png",
+   "x": 1914,
+   "y": 662,
+   "w": 78,
+   "h": 66,
+   "pivot": [
+    1952.3,
+    697.9
+   ],
+   "kind": "stone",
+   "group": "S14",
+   "parent": null,
+   "depthRow": 15.24,
+   "motion": {
+    "amp_px": 3,
+    "tilt_deg": 5,
+    "hz": 0.12
+   },
+   "pass": "mid"
+  }
+ ]
+}
