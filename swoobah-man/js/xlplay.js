@@ -3657,7 +3657,8 @@
       console.error('swoobah-xlplay: could not load the ' + what + ' art (' + src +
                     ') — the board falls back to its placeholder for that layer');
     };
-    img.src = src;
+    var IT = root.SwoobahImgTier;          /* load weight r1: opt-in ?img= tier (js/boardxl.js), PNG when off */
+    if (IT && IT.active) IT.setSrc(img, src); else img.src = src;
     return img;
   }
 

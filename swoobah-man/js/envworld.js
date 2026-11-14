@@ -349,7 +349,13 @@
     im.onload = function () { fin(null); };
     im.onerror = function () { fin(new Error(url)); };
     if (list) list.push(h);
-    im.src = url;
+    /* load weight r1-r3: the ?img= tier of js/boardxl.js, ON by default (ship) since r2; ?img=png turns it off and every path loads its PNG.
+     * r3: a tier copy is used only for an env path whose copy is a string that passes safeEnvUrl too, or for the plate (B.PLATE_SRC, a code
+     * constant outside ENV_DIR, whose copy tierUrl builds from plain segments). Any other URL, and any URL tierUrl does not map (null), takes
+     * the plain `im.src = url` line, unchanged from before r1. safeEnvUrl is only ever handed a string here. */
+    var IT = root.SwoobahImgTier, envPath = typeof url === 'string' && safeEnvUrl(url), tu = null;
+    if (IT && IT.active && (envPath || url === B.PLATE_SRC)) tu = IT.tierUrl(url);
+    if (typeof tu === 'string' && (!envPath || safeEnvUrl(tu))) IT.setSrc(im, url); else im.src = url;
     return h;
   }
   function loadJSON(url, cb, list, onBytes) {

@@ -481,7 +481,8 @@
       var a = PELLET_ART[k]; a.img = new Image();
       a.img.onload = function () { a.ready = true; warmedFor = null; warmSprites(); };
       a.img.onerror = function () { console.error('BoardXL: could not load ' + a.src + ' — pellets stay discs'); };
-      a.img.src = a.src;
+      var IT = typeof window !== 'undefined' ? window.SwoobahImgTier : null;   /* load weight r1/r2: ?img= tier (default ship), PNG with ?img=png */
+      if (IT && IT.active) IT.setSrc(a.img, a.src); else a.img.src = a.src;
     });
   }
 
@@ -500,7 +501,8 @@
       if (cb) cb();
     };
     plate.onerror = function () { console.error('BoardXL: could not load ' + PLATE_SRC); };
-    plate.src = PLATE_SRC;
+    var IT = typeof window !== 'undefined' ? window.SwoobahImgTier : null;     /* load weight r1/r2: ?img= tier (default ship), PNG with ?img=png */
+    if (IT && IT.active) IT.setSrc(plate, PLATE_SRC); else plate.src = PLATE_SRC;
     loadPellets();
   }
 
@@ -1259,5 +1261,211 @@
       return PELLET_ART.dot.ready && PELLET_ART.power.ready &&
         (!spritesPossible() || (warmedFor !== null && spritePending === 0));
     },
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+/* LOAD WEIGHT r1 (2026-11-13) . THE IMAGE TIER SWITCH.  r2 (2026-11-14, owner ruling "10 MB"): `ship` IS THE DEFAULT.
+ * `ship` is one full-resolution tier with its quality allocated per asset (output/loadweight-20261113/r2/ship-alloc.tsv,
+ * encoder r2/tools/lw2encode.py): the page downloads <= 10 MiB on boardxl.html and on boardxl.html?env=new.
+ *   no `img` parameter, or a value that is not a key of TIERS  -> DEFAULT_TIER (ship). This is the intended rule: an
+ *        unknown, misspelt or hostile value never turns the tier off and never reaches a path; it gets the default
+ *   `?img=png` (r3: any case, URL-decoded, trimmed: PNG, png%20, +png+)  -> `active` is false and every loader keeps
+ *        its own `img.src = <png>` line: the same requests and the same pixels as before r1 (the original PNGs)
+ *   `?img=webp90|webp80|webp70|sd90|sd80` (exact, as before)  -> the r1 tiers, unchanged
+ * With a tier on, a loader hands its PNG path to setSrc(): the request goes to `<dir>/_img/<tier>/<name>.webp`, in the
+ * PNG's OWN folder (so the env loader's assets/env-world/ rule still holds), and a WebP that is missing or does not
+ * decode falls back to that file's PNG, never to a blank. Nothing from the URL reaches a path: the parameter is only
+ * looked up in TIERS, the folder name is TIERS' own constant, and only plain relative paths ending in .png are mapped.
+ * sd tiers are half resolution. The half-size image is redrawn at the PNG's own size (assets/_img/sd-dims.json,
+ * written by the encoder) and handed back in the SAME Image element, so naturalWidth/Height and every source rect
+ * the game uses stay as they were: layout untouched, and decoded memory equal to the PNG's. */
+(function (root) {
+  'use strict';
+  var TIERS = {
+    ship: { dir: 'ship', sd: false },
+    webp90: { dir: 'webp90', sd: false }, webp80: { dir: 'webp80', sd: false }, webp70: { dir: 'webp70', sd: false },
+    sd90: { dir: 'sd90', sd: true }, sd80: { dir: 'sd80', sd: true }
+  };
+  var DEFAULT_TIER = 'ship';
+  var PNG_VALUE = 'png';                                /* the one value that turns the switch off */
+  var DIMS_URL = 'assets/_img/sd-dims.json';
+  var SEG = /^[A-Za-z0-9_\-][A-Za-z0-9_.\-]*$/;
+  var search = (root.location && typeof root.location.search === 'string') ? root.location.search : '';
+  var m = /[?&]img=([^&#]*)/.exec(search);
+  var asked = m ? m[1] : null;
+  var askedPng = false;                                 /* r3: `png` in any case, URL-decoded and trimmed; a value that does not decode is not png */
+  if (asked !== null) { try { askedPng = decodeURIComponent(asked.replace(/\+/g, ' ')).trim().toLowerCase() === PNG_VALUE; } catch (e) { askedPng = false; } }
+  var name = askedPng ? null
+    : (asked !== null && Object.prototype.hasOwnProperty.call(TIERS, asked) ? asked : DEFAULT_TIER);
+  var tier = name ? TIERS[name] : null;
+  var stats = { tier: name, mapped: 0, webp: 0, sdScaled: 0, fallback: [] };
+
+  /* the tier copy of one PNG path, or null (tier off, or not a plain relative .png path: then the PNG is loaded) */
+  function tierUrl(src) {
+    if (!tier || typeof src !== 'string' || !/\.png$/.test(src)) return null;
+    var seg = src.split('/');
+    for (var i = 0; i < seg.length; i++) if (!SEG.test(seg[i])) return null;
+    var file = seg.pop();
+    return seg.concat('_img', tier.dir, file.slice(0, -4) + '.webp').join('/');
+  }
+
+  var dims = null, dimsState = 0, dimsWait = [];      /* 0 not asked, 1 in flight, 2 in, 3 failed */
+  function withDims(cb) {
+    if (dimsState >= 2) { cb(dims); return; }
+    dimsWait.push(cb);
+    if (dimsState === 1) return;
+    dimsState = 1;
+    var done = function (d) {
+      dims = d; dimsState = d ? 2 : 3;
+      var w = dimsWait; dimsWait = [];
+      for (var i = 0; i < w.length; i++) w[i](dims);
+    };
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', DIMS_URL, true);
+      x.onload = function () {
+        var d = null;
+        if (x.status >= 200 && x.status < 300) { try { d = JSON.parse(x.responseText); } catch (e) { d = null; } }
+        done(d && typeof d === 'object' ? d : null);
+      };
+      x.onerror = function () { done(null); };
+      x.send();
+    } catch (e) { done(null); }
+  }
+
+  /* RGBA ImageData -> 32-bit BMP (BITMAPV4HEADER, BI_BITFIELDS with an alpha mask, top-down rows, pixels at byte 124) */
+  function toBmp(id) {
+    var W = id.width, H = id.height, n = W * H * 4, buf = new ArrayBuffer(124 + n), dv = new DataView(buf);
+    dv.setUint16(0, 0x4d42, true); dv.setUint32(2, buf.byteLength, true); dv.setUint32(10, 124, true);
+    dv.setUint32(14, 108, true); dv.setInt32(18, W, true); dv.setInt32(22, -H, true);
+    dv.setUint16(26, 1, true); dv.setUint16(28, 32, true); dv.setUint32(30, 3, true); dv.setUint32(34, n, true);
+    dv.setUint32(54, 0x00ff0000, true); dv.setUint32(58, 0x0000ff00, true); dv.setUint32(62, 0x000000ff, true); dv.setUint32(66, 0xff000000, true);
+    dv.setUint32(70, 0x73524742, true);
+    var s = new Uint32Array(id.data.buffer, id.data.byteOffset, W * H), d = new Uint32Array(buf, 124, W * H);
+    for (var i = 0; i < s.length; i++) { var v = s[i]; d[i] = (v & 0xff00ff00) | ((v & 0xff) << 16) | ((v >>> 16) & 0xff); }
+    return new root.Blob([buf], { type: 'image/bmp' });
+  }
+
+  /* the browser's own onload / onerror accessors (GlobalEventHandlers on HTMLElement.prototype); without them no tier */
+  var NATIVE = (function () {
+    var P = root.HTMLElement && root.HTMLElement.prototype;
+    var l = P && Object.getOwnPropertyDescriptor(P, 'onload'), e = P && Object.getOwnPropertyDescriptor(P, 'onerror');
+    return l && e && l.get && l.set && e.get && e.set ? { load: l, error: e } : null;
+  })();
+
+  /* in place of `im.src = src`: the loader's own onload/onerror are set first and fire exactly as for the PNG.
+   * r3 (second opinion on r2): while the wrapper HOLDS the element, the element's real handlers are the wrapper's and
+   * `im.onload` / `im.onerror` are an own get/set pair on `im` that reads and writes the loader's handlers, so a loader
+   * that replaces a handler mid-flight is followed (its latest handler fires once, as on the PNG path) and is never
+   * overwritten. The wrapper lets go of the element (release) on its own result, or the moment it sees that the
+   * loader put its OWN src on the element (`src = ''` to cancel, or another file): from then on it does nothing -
+   * no PNG, no counting, no call of its own; the event of the loader's own request goes to the loader's current
+   * handler, exactly as on a plain element, and an sd decode still in flight is aborted. Every handler gets its Event.
+   * r4: a second setSrc on the same element first tears down the wrapper still busy on it (helper aborted, blob URL
+   * revoked, the loader's handlers back on the element), as a new src aborts a plain element's request; a torn-down
+   * wrapper never writes src or calls a handler again. `removeAttribute('src')` is the loader's cancel on every path
+   * (seen through an own `removeAttribute` while held: removing an absent src makes no event and no mutation). In the
+   * sd wait before the wrapper's own src, a change of `src` (a MutationObserver, and the value at setSrc) is the
+   * loader's own src; an event then without one is a request from before this setSrc: dropped, as a plain element
+   * aborts it - unless setSrc was called inside that very event's dispatch, whose handler still runs on a plain one. */
+  var OWNER = typeof root.WeakMap === 'function' ? new root.WeakMap() : null;   /* element -> release() of its live wrapper */
+  function setSrc(im, src) {
+    var prev = OWNER && OWNER.get(im);
+    if (prev) prev();                                   /* r4: the earlier wrapper on this element lets go first */
+    var t = tierUrl(src);
+    if (!t || !NATIVE || !OWNER) { im.src = src; return; }
+    stats.mapped += 1;
+    var user = { load: im.onload, error: im.onerror };   /* the loader's handlers, kept current while the wrapper holds */
+    var held = true, expect = null, half = null, blob = null, mo = null;  /* expect: the src the wrapper itself put on `im` (none yet: null) */
+    var pre = im.getAttribute('src'), evAtStart = root.event;   /* r4: the element's src, and the event in dispatch, at setSrc */
+    var mine = { load: function (ev) { onEvent('load', ev); }, error: function (ev) { onEvent('error', ev); } };
+    var hand = function (k) {
+      return { configurable: true, enumerable: true, get: function () { return user[k]; },
+        set: function (v) { user[k] = typeof v === 'function' ? v : null; } };
+    };
+    function release() {                                /* the element is the loader's again; true if it was ours to hand back */
+      if (!held) return false;
+      held = false;
+      if (OWNER.get(im) === release) OWNER.delete(im);
+      if (mo) { mo.disconnect(); mo = null; }
+      if (blob) { root.URL.revokeObjectURL(blob); blob = null; }
+      if (half) { var h = half; half = null; h.onload = null; h.onerror = null; h.src = ''; }   /* an sd decode in flight: cancelled */
+      delete im.removeAttribute;
+      if (NATIVE.load.get.call(im) !== mine.load || NATIVE.error.get.call(im) !== mine.error) return false;   /* not ours any more */
+      delete im.onload; delete im.onerror;
+      NATIVE.load.set.call(im, user.load); NATIVE.error.set.call(im, user.error);
+      return true;
+    }
+    function lost() { return im.getAttribute('src') !== pre || !!(mo && mo.takeRecords().length); }   /* sd wait: loader set a src */
+    function fallback(why) {
+      if (!release()) return;                           /* r4: logged only when it happens */
+      stats.fallback.push(src + ' (' + why + ')');
+      console.warn('SwoobahImgTier: ' + t + ' ' + why + '; loading ' + src);
+      im.src = src;
+    }
+    function onEvent(k, ev) {
+      if (!held) return;
+      if (expect === null && !lost()) {                 /* sd wait, no src of the loader's: a request from before this setSrc */
+        if (ev === evAtStart && user[k]) user[k].call(im, ev);
+        return;
+      }
+      if (expect === null || im.getAttribute('src') !== expect) {
+        if (release() && user[k]) user[k].call(im, ev);   /* the loader's own request (it cancelled or re-pointed): a plain element */
+        return;
+      }
+      if (k === 'load') { stats.webp += 1; if (tier.sd) stats.sdScaled += 1; release(); if (user.load) user.load.call(im, ev); return; }
+      fallback(tier.sd ? 'scaled copy did not decode' : 'did not load');
+    }
+    NATIVE.load.set.call(im, mine.load); NATIVE.error.set.call(im, mine.error);
+    Object.defineProperty(im, 'onload', hand('load')); Object.defineProperty(im, 'onerror', hand('error'));
+    Object.defineProperty(im, 'removeAttribute', { configurable: true, writable: true, value: function (n) {
+      if (String(n).toLowerCase() === 'src') release();  /* r4: the loader's cancel; the element's own removal follows */
+      return root.Element.prototype.removeAttribute.apply(this, arguments);
+    } });
+    OWNER.set(im, release);
+    if (!tier.sd) { expect = t; im.src = t; return; }
+    /* sd: the half-size file is decoded in a SEPARATE Image and the game's own element gets exactly one src, the
+     * full-size copy. The game never sees a half-size or half-loaded state in its element (r1 4g run: buildLitSprites
+     * reads a sibling sheet's naturalWidth outside that sheet's onload, and caught one mid-swap). */
+    var hf = new root.Image();
+    half = hf;
+    if (root.MutationObserver) {
+      mo = new root.MutationObserver(function () { if (held && expect === null) release(); });
+      mo.observe(im, { attributes: true, attributeFilter: ['src'] });
+    }
+    hf.onload = function () {
+      half = null;
+      withDims(function (d) {
+        if (!held || OWNER.get(im) !== release) return;  /* r4: only the wrapper that still owns the element writes */
+        if (lost()) { release(); return; }              /* the loader set its own src meanwhile */
+        var wh = d && Object.prototype.hasOwnProperty.call(d, src) ? d[src] : null;
+        if (!wh || !(wh[0] > 0) || !(wh[1] > 0)) { fallback('has no size in ' + DIMS_URL); return; }
+        var u;
+        try {
+          var c = root.document.createElement('canvas');
+          c.width = wh[0]; c.height = wh[1];
+          var g = c.getContext('2d', { willReadFrequently: true });
+          g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+          g.drawImage(hf, 0, 0, wh[0], wh[1]);
+          /* handed back as an uncompressed 32-bit BMP: same pixels as a canvas.toBlob PNG (measured 0 of 16.9 M
+           * bytes apart on the plate) for a third of the cost, and synchronous, so it never waits for an idle slot */
+          u = root.URL.createObjectURL(toBmp(g.getImageData(0, 0, wh[0], wh[1])));
+        } catch (e) { fallback('could not be scaled up (' + (e && e.message) + ')'); return; }
+        if (mo) { mo.disconnect(); mo = null; }         /* from here the wrapper's own src is `expect` */
+        blob = u; expect = u; im.src = u;
+      });
+    };
+    hf.onerror = function () {
+      half = null;
+      if (!held) return;
+      if (lost()) { release(); return; }
+      fallback('did not load');
+    };
+    hf.src = t;
+  }
+
+  if (tier && tier.sd) withDims(function () {});        /* ask for the size table at once, beside the first images */
+  root.SwoobahImgTier = {
+    active: !!tier, tier: name, tierUrl: tierUrl, setSrc: setSrc,
+    stats: function () { return { tier: stats.tier, mapped: stats.mapped, webp: stats.webp, sdScaled: stats.sdScaled, fallback: stats.fallback.slice() }; }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
