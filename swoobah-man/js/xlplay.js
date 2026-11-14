@@ -250,8 +250,9 @@
    *     drawn radius at PLAYER_WALK_HZ while walking. Parked = lift only.
    *   - a contact shadow in the board's own pellet grammar (rx 0.62 / ry 0.26
    *     of a square), tightening as the ball rises, centred
-   *     PLAYER_SHADOW_DROP_CELLS BELOW the square it stands on — see the
-   *     constant for why it is not ON the square.
+   *     PLAYER_SHADOW_DROP_CELLS (0 since S46: ON the square, the point where
+   *     dots are eaten) below the square it stands on; the body stands above
+   *     it with its hem just over the shadow — see the two constants.
    *   - every sheet is LIT once at load — a screen of PLAYER_ART_LIGHT — and the
    *     lit copy is what is drawn; see PLAYER_ART_LIGHT for why.
    *   - the sheet frame is Math.floor(walkCells / WALK_CELLS_PER_CYCLE * frames) % frames while
@@ -334,10 +335,20 @@
                                         // documented arithmetic — hold scale * 2R / BOX constant:
                                         //   old (111/428) * (2 * 1.6326 / 128) = 0.00661580
                                         //   new (111/432) * (2 * 1.6479 / 128) = 0.00661580
-  var PLAYER_ART_LIFT_CELLS = 0.320;    // the hover: box centre this many squares above the cell. S35: 0.34 -> 0.320,
-                                        // MEASURED, not assumed — the thief's f0 top/bottom/mid rows in the new 128 tile
-                                        // against the same rows in the old 256 tile agree on a 0.020-square correction,
-                                        // so the character does not move on screen (see the SHARED-BBOX note).
+  var PLAYER_ART_LIFT_CELLS = 1.500;    // the hover: box centre this many squares above the cell.
+                                        // S46 (2026-11-13, Tim: variant C) 0.320 -> 1.500, together with
+                                        // PLAYER_SHADOW_DROP_CELLS 1.18 -> 0: the shadow moves ONTO the square (where the
+                                        // dots are eaten) and the body moves up by the same 1.18, so the approved hover
+                                        // between hem and shadow is unchanged. Derived off the sprite's own numbers:
+                                        //   base line (fit bottom) below box centre = FIT * R = 111/128 * 1.6479 = 1.4290
+                                        //   S35 gap base -> shadow centre = 1.18 - (1.4290 - 0.320)              = 0.0710
+                                        //   lift = 1.4290 + 0.0710 - drop(0)                                    = 1.5000
+                                        // so the base line sits at -0.071 (0.071 above the square) and the ellipse spans
+                                        // -0.26..+0.26 around the square; the walk sheets' hem (alpha > 0.75) lands 0.16-0.52
+                                        // above the shadow centre by facing and frame, the same numbers as before the move.
+                                        // S35: 0.34 -> 0.320, MEASURED, not assumed — the thief's f0 top/bottom/mid rows in
+                                        // the new 128 tile against the same rows in the old 256 tile agree on a 0.020-square
+                                        // correction (see the SHARED-BBOX note).
   var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
   var PLAYER_BOB_FRAC = 0.0;            // bob amplitude as a fraction of the drawn radius (0.09 -> 0 S32: the Blender sheets carry the hover; two stacked oscillations read as jitter)
   var PLAYER_SHADOW_RX_CELLS = 0.62;    // contact shadow half-width, in squares (pellet grammar)
@@ -381,7 +392,20 @@
    * proxy, which over-reads the real gate by ~0.2 on D (builder's 0.58: proxy 2.46,
    * gate 2.25). The raw sheets are kept in assets/player-raw/. */
 
-  /* WHERE THE SHADOW SITS (2026-09-04, SESSION 31 round 2). Drawn ON the
+  /* WHERE THE SHADOW SITS — S46 (2026-11-13): ON THE SQUARE. Tim, on the vertical lanes: the thief
+   * did not pass over the dots. The drop was 1.18, so the ellipse — the picture's "where he
+   * stands" — was 1.18 squares below the square where a dot is eaten, and walking up or down a
+   * lane the dot vanished more than a square away from it (measured 1.27-1.43 squares at the eat
+   * frame, output/thief-anchor-20261113/before). Tim chose variant C: the shadow's centre is the
+   * logical square itself, and the body was lifted by the same 1.18 (PLAYER_ART_LIFT_CELLS
+   * 0.320 -> 1.500), so hem, shadow and the foot-line relation below move together and nothing
+   * about how he hovers changes. Why 0 and not the 0.10 of the mock: the dot hovers 0.18 +- 0.055
+   * above its square, and at 0.10 the shadow-to-dot distance at the eat frame reaches 0.35
+   * squares walking down; at 0 it stays at or under 0.25 both ways (measured at 8 ms steps).
+   * The cost: the body now covers the dot of the square ABOVE him while he stands still, where
+   * before it partly covered the one below.
+   *
+   * THE HISTORY BELOW (S31-S35) is why the drop used to be 1.18. Drawn ON the
    * square, as round 1 did, the ellipse was dead paint: the ball is 0.786
    * squares in radius (the 221 fit in the 256 box, at 0.91) and hovers only
    * 0.22, so its silhouette reaches 0.57 squares BELOW the square's centre and
@@ -395,7 +419,7 @@
    * inside the ball's own 0.57 reach, and clear of the square below's dot,
    * whose top edge is at 0.625 at full drift (lift 0.18 + 0.055, radius 0.14).
    * 0.36 would touch it. */
-  var PLAYER_SHADOW_DROP_CELLS = 1.18;  // sprite base = lift - 0.863 * 1.64 = -1.08 (the shared-bbox box)
+  var PLAYER_SHADOW_DROP_CELLS = 0;     // S46 variant C: shadow centre ON the square (was 1.18); base line = -lift + FIT * R = -0.071
   /* ALIVENESS (S32, docs/ALIVENESS-MARIO-PARTY.md). Draw-time deformations of the sprite, never of the
    * walker: anticipation squash when a walk starts, an overshoot that settles when it stops, a lean into
    * the direction of travel, a slow breath when parked, a recoil when a tik lands. Every value is a
@@ -524,7 +548,7 @@
   var PLAYER_CLIP_SRC = function (clip, k) { return 'assets/player-clips/' + clip + '/walk_' + k + '.png'; };
   var IDLE_FIRST_MS = 2600;             // standing still this long before the first look-around
   var IDLE_BREAK_EVERY_MS = 4800;       // and then one every this often
-  var CLIP_MS = 1250;                   // 30 frames at 24 fps  // shadow centre this many squares BELOW the square (castdraw 0.30; S32: sprite bottom = lift - 0.863*r = 0.34 - 0.95 = -0.61 at r 1.10, the shadow sits just under it)
+  var CLIP_MS = 1250;                   // 30 frames at 24 fps
 
   /* THE ROPE — gold when it can take you, dead steel when it cannot.
    * The two states are drawn with DIFFERENT INK AT THE SAME PIXELS: the annulus
@@ -1168,7 +1192,8 @@
    * to a 214 px tile, the measured S35 walk union [29,30,483,479] ends 98.7 px below the box
    * centre). At 0.90 the ellipse's lower edge lands at 0.90 + PLAYER_SHADOW_RY_CELLS = 1.16, so
    * 0.15 squares of it show as a crescent under the body. The thief's crescent is 0.33 squares
-   * (base 1.109, edge 1.44); matching him exactly would be 1.08 here, which reaches 1.34 squares
+   * (S37: base 1.109, edge 1.44; since S46 both sit 1.18 higher, at -0.071 and +0.26, the crescent
+   * itself unchanged); matching him exactly would be 1.08 here, which reaches 1.34 squares
    * down — into the next square's levitating pellet. 0.90 is the reviewer's number and it is the
    * most the pellet budget allows for an actor that is already lifted. */
   var GHOST_SHADOW_ALPHA = 0.42;        // S37: 0.22 -> 0.42, the thief's
@@ -1179,9 +1204,9 @@
   /* ── S38 · THE ONE SHADOW RULE, DERIVED FROM THE SHEETS ──────────────────────────────────────
    *
    * THE RULE, stated once for every actor: the contact ellipse's TOP EDGE sits on the sprite's
-   * own FOOT LINE. That is what the thief has always had — his drawn body ends 0.890 squares
-   * below his square and his ellipse's top edge is at 1.18 - 0.26 = 0.920, +0.030 — and it is
-   * why he stands on the board.
+   * own FOOT LINE. That is what the thief has always had — his drawn body (L/R) ends 0.290 squares
+   * ABOVE his square and his ellipse's top edge is at 0 - 0.26 = -0.260, +0.030 (until S46 the
+   * same pair sat 1.18 lower: 0.890 and 0.920) — and it is why he stands on the board.
    *
    * WHAT WENT WRONG (S38 diagnosis, output/shadow-s38/diagnosis.md). The drop was a HAND
    * CONSTANT per actor, derived once and then left behind by every re-render:
@@ -1213,8 +1238,10 @@
    * fake Buster and a real one walk the same path, so they face the same way and draw the same
    * ellipse, byte for byte.
    *
-   * ⚠ THE THIEF IS DELIBERATELY NOT WIRED TO THIS YET. PLAYER_SHADOW_DROP_CELLS 1.18 is already
-   * the rule to within 0.03 squares (his four facings derive 0.944 / 1.099 / 1.150 / 1.150), and
+   * ⚠ THE THIEF IS DELIBERATELY NOT WIRED TO THIS YET. PLAYER_SHADOW_DROP_CELLS 0 (S46: on the
+   * square) is the rule to within 0.03 squares in L/R (his four facings U / D / L / R derive
+   * -0.236 / -0.081 / -0.030 / -0.030 at lift 1.500; at the old 0.320 / 1.18 the same rule gave
+   * 0.944 / 1.099 / 1.150 / 1.150, the identical offsets, because S46 moved both by 1.18), and
    * the camera gate's 4a/4b read the exported SCALAR `PLAYER_SHADOW_DROP_CELLS` and rebuild the
    * ellipse from it for all four facings — a per-facing thief needs `_qa-player-art.mjs`'s
    * pyBody() changed in the same commit, and that gate could not be run from this seat. The
@@ -2358,6 +2385,15 @@
    * impact uses, so the ring is the shockwave and the two characters are the picture. */
   var TIK_FLASH_RGB = '255,120,60';
   var TIK_FLASH_ALPHA = 0.55;
+  /* S46 r2 (2026-11-13, Tim: "ghosts and warden the same rule as the thief") · WHERE THE STRIKE IS
+   * DRAWN. The striking ghost sits on the player's logical point, and until S46 its box centre was
+   * TIK_STRIKE_LIFT_CELLS 0.30 above it — 0.02 under the thief's own 0.320, so the blow covered his
+   * body. S46 lifted the thief 1.18 squares (PLAYER_ART_LIFT_CELLS 0.320 -> 1.500, his shadow onto the
+   * square), so the strike — the ghost body, its contact shadow's anchor and the shockwave ring — is
+   * raised by the SAME amount and the blow lands on his body again, not on his shadow. Derived off the
+   * thief's live lift, so a later re-lift of the thief carries the strike with it. Paint only. */
+  var TIK_STRIKE_LIFT_CELLS = 0.30;                         // the ghost box over the pre-S46 anchor (unchanged)
+  var TIK_STRIKE_GROUND_CELLS = PLAYER_ART_LIFT_CELLS - 0.320;  // the thief's S46 raise: 1.500 - 0.320 = 1.180
   /* THE LANE WALK. Each ghost is {col,row,dir,prog,step}; it walks the same walkability the player
    * has (B.isWalkable, no tunnel), at each square choosing among the open directions by a hash of
    * (GHOST_SEED, ghost, step) — never turning back unless the lane dead-ends. Pure function of the
@@ -4395,8 +4431,9 @@
    *  — and the disc is drawn exactly as it always was.
    *
    *  `x, y` is the square's screen position (interpolated between squares while
-   *  walking). The shadow sits PLAYER_SHADOW_DROP_CELLS below it, where the
-   *  ball's silhouette ends; the ball is drawn lifted above it. The
+   *  walking). The shadow is centred PLAYER_SHADOW_DROP_CELLS below it (0: on
+   *  the square, where the dots are eaten); the body is drawn lifted above it,
+   *  its base line just over the shadow. The
    *  frame and the bob are both functions of play.clockMs alone, so two runs of
    *  one seed at one dt paint the same pixels (13k's property). */
   function easeOutBack(t) { var c = 1.70158; t = t - 1; return t * t * ((c + 1) * t + c) + 1; }
@@ -4460,8 +4497,8 @@
     spot.addColorStop(1, 'rgba(' + SPOT_RGB + ',0)');
     ctx.fillStyle = spot;
     ctx.beginPath(); ctx.ellipse(x, y, SPOT_R_CELLS * s, SPOT_R_CELLS * s * 0.55, 0, 0, TAU); ctx.fill();
-    /* the contact shadow, dropped below the square so it shows under the ball
-     * (see PLAYER_SHADOW_DROP_CELLS), under everything */
+    /* the contact shadow, centred on the square (PLAYER_SHADOW_DROP_CELLS, 0 since S46) with the
+     * body lifted above it, under everything */
     ctx.fillStyle = PLAYER_SHADOW_FILL;
     ctx.beginPath();
     ctx.ellipse(x, y + PLAYER_SHADOW_DROP_CELLS * s,
@@ -4885,18 +4922,22 @@
     var hph = ht / HUNTER_STEP_MS / HUNTER_WALK_CELLS_PER_CYCLE;
     var frame = Math.floor(hph * PLAYER_ART_FRAMES) % PLAYER_ART_FRAMES;
     var rise = 0.5 - 0.5 * Math.cos(hph * TAU);
-    var lift = HUNTER_ART_LIFT_CELLS * s + rise * HUNTER_ART_BOB_FRAC * ra;
-    var shrink = 1 - PLAYER_SHADOW_RISE_SHRINK * rise;
-    var sx = (frame % PLAYER_ART_COLS) * PLAYER_ART_BOX;
-    var sy = Math.floor(frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
     /* S38 · the facing is read BEFORE the shadow now, because the shadow's drop is derived from
      * the warden's own foot line in THAT facing (see the ONE SHADOW RULE block). */
     var face = hunterFacing(play.hunter);
     var hdrop = shadowDrop('hunter', face, HUNTER_ART_LIFT_CELLS, HUNTER_ART_RADIUS_CELLS,
                            PLAYER_SHADOW_RY_CELLS * 1.2, HUNTER_ART_SHADOW_DROP_CELLS);
+    /* S46 r2 (Tim, 2026-11-13: the thief's rule for the warden too) · the contact shadow is centred
+     * ON his logical point and the whole figure — sheet, clip, loom, lava bounce, visor glow, the
+     * aliveness pivot — is raised by that same per-facing drop (0.90-1.28 squares), so his feet meet
+     * the ellipse's top edge exactly as the one shadow rule had it; only the anchor moved. */
+    var lift = (HUNTER_ART_LIFT_CELLS + hdrop) * s + rise * HUNTER_ART_BOB_FRAC * ra;
+    var shrink = 1 - PLAYER_SHADOW_RISE_SHRINK * rise;
+    var sx = (frame % PLAYER_ART_COLS) * PLAYER_ART_BOX;
+    var sy = Math.floor(frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
     ctx.fillStyle = PLAYER_SHADOW_FILL;
     ctx.beginPath();
-    ctx.ellipse(x, y + hdrop * s,
+    ctx.ellipse(x, y,
                 PLAYER_SHADOW_RX_CELLS * s * shrink * 1.2, PLAYER_SHADOW_RY_CELLS * s * shrink * 1.2, 0, 0, TAU);
     ctx.fill();
     ctx.imageSmoothingEnabled = true;
@@ -5258,17 +5299,26 @@
     var p = ghostPose(i);
     var xy = B.cellToScreen(p.x, p.y);
     var sq = cellPx(Math.max(0, Math.min(B.MOVE.cols - 1, Math.round(p.x))), Math.max(0, Math.min(B.MOVE.rows - 1, Math.round(p.y))));
-    var out = { x: xy[0], y: xy[1], sq: sq, dir: p.dir, squash: 0, strike: false, lift: GHOST_ART_LIFT_CELLS };
+    /* S46 r2 · THE THIEF'S RULE FOR THE GHOSTS (Tim, 2026-11-13): the contact shadow ON the
+     * logical square, the body above it. `ground` is how far the whole figure is raised so that
+     * happens: exactly the S38 foot-line drop for this facing, so the shadow-to-foot relation the
+     * one shadow rule approved is unchanged in every facing and only the anchor moved (0.86-0.93
+     * squares). `lift` is the TOTAL box-centre lift above the logical point, ground included. */
+    var ground = shadowDrop('ghost', p.dir, GHOST_ART_LIFT_CELLS, GHOST_ART_RADIUS_CELLS,
+                            PLAYER_SHADOW_RY_CELLS * GHOST_SHADOW_SIZE_FRAC, GHOST_SHADOW_DROP_CELLS);
+    var out = { x: xy[0], y: xy[1], sq: sq, dir: p.dir, squash: 0, strike: false,
+                ground: ground, lift: GHOST_ART_LIFT_CELLS + ground };
     ghostTurnLean(i, out);
     var k = play.tik;
     if (!k || k.ghost !== i) return out;
     out.chasing = true;
     if (k.strikeAtMs !== null) {
       var u = Math.min(1, (play.clockMs - k.strikeAtMs) / TIK_STRIKE_MS);
-      out.strike = true; out.squash = Math.sin(u * Math.PI); out.lift = 0.30;
+      out.strike = true; out.squash = Math.sin(u * Math.PI);
+      out.ground = TIK_STRIKE_GROUND_CELLS; out.lift = TIK_STRIKE_LIFT_CELLS + TIK_STRIKE_GROUND_CELLS;
       var pp = screenPos(); out.x = pp[0]; out.y = pp[1];   // on the player, where the blow lands
     } else {
-      out.lift = GHOST_ART_LIFT_CELLS * 0.8;                 // running low
+      out.lift = GHOST_ART_LIFT_CELLS * 0.8 + ground;        // running low
     }
     return out;
   }
@@ -5673,23 +5723,26 @@
       var wsq = (1 + 0.18 * sqz) * (1 - ALIVE_BREATH * 0.6 * br), hsq = (1 - 0.22 * sqz) * (1 + ALIVE_BREATH * br);
       if (g.chasing && !g.strike && !cl) { wsq *= 0.88; hsq *= 1.15; }    // the sprint, when no sprint SHEET is in yet
       if (g.strike) {                       // S35 D2: the shockwave ring, never a disc over the thief
+        /* S46 r2: centred where it was against the BODIES (g.ground squares up with them), not on
+         * the logical point, which since S46 is the thief's shadow */
+        var flashY = g.y - g.ground * g.sq;
         var flashR = ra * (0.62 + 0.68 * g.squash);
         var flashA = TIK_FLASH_ALPHA * Math.max(0, Math.min(1, g.squash));
-        var flashG = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, flashR);
+        var flashG = ctx.createRadialGradient(g.x, flashY, 0, g.x, flashY, flashR);
         flashG.addColorStop(0, 'rgba(' + TIK_FLASH_RGB + ',0)');
         flashG.addColorStop(0.55, 'rgba(' + TIK_FLASH_RGB + ',0)');
         flashG.addColorStop(0.80, 'rgba(' + TIK_FLASH_RGB + ',' + flashA.toFixed(3) + ')');
         flashG.addColorStop(1, 'rgba(' + TIK_FLASH_RGB + ',0)');
         ctx.fillStyle = flashG;
-        ctx.beginPath(); ctx.arc(g.x, g.y, flashR, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(g.x, flashY, flashR, 0, TAU); ctx.fill();
       }
       /* S38 · the drop is the ghost's own foot line in THIS facing (the ONE SHADOW RULE block);
-       * `g.dir` is the walk sheet's facing and a clip never moves the ground contact. */
-      var gdrop = shadowDrop('ghost', g.dir, GHOST_ART_LIFT_CELLS, GHOST_ART_RADIUS_CELLS,
-                             PLAYER_SHADOW_RY_CELLS * GHOST_SHADOW_SIZE_FRAC, GHOST_SHADOW_DROP_CELLS);
+       * `g.dir` is the walk sheet's facing and a clip never moves the ground contact.
+       * S46 r2: that drop is now g.ground, the amount the body was RAISED in ghostScreen, so the
+       * ellipse is centred ON the logical square (g.y) and the foot line still meets its top edge. */
       ctx.fillStyle = 'rgba(0,0,0,' + GHOST_SHADOW_ALPHA + ')';
       ctx.beginPath();
-      ctx.ellipse(g.x, g.y + gdrop * g.sq,
+      ctx.ellipse(g.x, g.y,
                   PLAYER_SHADOW_RX_CELLS * g.sq * GHOST_SHADOW_SIZE_FRAC,
                   PLAYER_SHADOW_RY_CELLS * g.sq * GHOST_SHADOW_SIZE_FRAC, 0, 0, TAU);
       ctx.fill();
