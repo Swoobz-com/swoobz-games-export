@@ -1,6 +1,8 @@
 # HANDOFF — Maze Runner (for the next Claude session)
 
-# START HERE — instructions for a new Fable 5 session (rewritten 2026-07-22 evening, after R17)
+# START HERE — instructions for a new `opus`-tier orchestration session (rewritten 2026-07-22 evening, after R17)
+
+Current model routing comes only from `~/.claude/agents/AGENTS.md` §1. The launcher maps aliases per native/fleet mode; do not auto-substitute a concrete model ID.
 
 **WHAT THIS IS NOW**: the TRAP CASTLE reskin of Maze Runner is BUILT through seventeen gated
 batches (R1-R17, all committed on main, HEAD `c64ce21`; ~80% toward ship). On-screen title is
